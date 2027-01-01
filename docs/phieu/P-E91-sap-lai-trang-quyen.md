@@ -81,6 +81,7 @@ Trang Quyển 2 có tab «Chương 25», «Bản thảo 2», «Tiến độ 6/25
 - ⋯ thêm vào menu của [P-E33](P-E33-luu-tru-tu-trang-truyen.md): Đổi tên, Đổi ảnh bìa…, Quyển trước, Quyển sau, «Đưa lên trước», «Đưa xuống sau» (có Hoàn tác, bảng ca dưới đây), Xuất Markdown…. Mục không có đích thì mờ kèm lý do. Bộ công cụ… chỉ hiện khi [P-E04](P-E04-noi-bo-cong-cu.md) đã gộp.
 - Quyển trước, sau giữ tab đang xem.
 - **Dời Quyển thì Chương đi theo** (chủ dự án chốt 1/1 07:20), qua `lib_volume_chapters_move` của [P-G80](P-G80-doi-quyen-thi-chuong-di-theo.md):
+  - **Xem trước chỗ đứng:** P-G80 lấy cả Chương đang cất làm mốc, nên màn không tự suy từ danh sách. Lõi trả thêm ở mỗi Quyển mã Chương đang dùng đứng ngay trước chỗ của Quyển trong mạch kể (một trường đọc, phiếu cho phép `n2_library/`, `lenh_nen_v0.toml`). Ca: Quyển 2 có Chương đầu đang cất, một Chương ngoài Quyển đứng giữa (TL 1/1, câu hỏi ở #1834).
 
 | # | Tình huống | Được |
 |---|---|---|
