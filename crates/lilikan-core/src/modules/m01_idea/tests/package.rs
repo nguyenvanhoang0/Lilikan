@@ -98,6 +98,7 @@ pub(super) fn backup(
                 config_version: 1,
                 tz_offset_min: 0,
                 shared_dependencies: None,
+                journal_mark: None,
             },
             &capture_codecs(),
             &AtomicBool::new(false),

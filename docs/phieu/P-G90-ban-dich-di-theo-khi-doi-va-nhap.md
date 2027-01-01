@@ -104,6 +104,8 @@ Bất kỳ màn nào.
 
 **Trạng thái:** đủ ba phần, xin duyệt vòng 1. Đã đọc 12/12, mô phỏng #1846. Không có màn nào.
 
+**Lấy main 2/1 (sau đợt #1949):** xung đột chỉ ở tệp sinh `commands.ts`, đã sinh lại; không đổi mã của phiếu.
+
 **Đã có**
 
 - **Dời:** `DraftMoveHook` thêm `followers`, `leader`, `restored` (có sẵn cài đặt trống). N2 gom nhóm ở `draft_companions.rs`; M10 đăng ký `TranslationDraftMoves`. Lưu trữ, lấy lại Bản thảo cũng hỏi danh sách này (`vault_archive_with_hooks`, `vault_restore_with_hooks`).

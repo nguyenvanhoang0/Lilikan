@@ -22,6 +22,11 @@ pub(super) fn is_case(mode: &str) -> bool {
     mode.starts_with("replacement-")
 }
 
+/// Ca có dựng lại cửa sổ chính: nhóm P-B34, và nút «Mở lại giao diện» của P-B17 từ P-G51.
+pub(super) fn replaces_window(mode: &str) -> bool {
+    is_case(mode) || mode == "unresponsive"
+}
+
 pub(super) fn mark(data: &Path, name: &str) {
     fs::write(data.join(name), []).unwrap();
 }

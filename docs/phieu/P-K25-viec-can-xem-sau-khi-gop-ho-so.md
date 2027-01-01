@@ -21,9 +21,9 @@
 | 6 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 301–345 | 301–345 | 185 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/review_commands.rs` | dòng 32–87 | 32–87 | 227 |
 | 8 | `docs/phat-trien/sqlite/workspace/nen/0005_n2_vi_tri_anh_can_xu_ly.sql` | dòng 117–133 | 117–133 | 85 |
-| 9 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 375–396 | 375–396 | 37 |
+| 9 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 375–396 | 375–396 | 38 |
 | 10 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 250–268 | 250–268 | 62 |
-| 11 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 214–233 | 214–233 | 319 |
+| 11 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 214–233 | 214–233 | 313 |
 
 ## Mục tiêu
 

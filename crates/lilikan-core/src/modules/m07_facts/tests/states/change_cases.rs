@@ -68,7 +68,10 @@ fn undo_extends_the_previous_fact_and_update_touches_one_row() {
         assert_eq!(x.at_chapters(f), [RIVER; 5].map(val));
         assert_eq!(live_rows(tx), before);
         // Hàng mới chỉ bị đánh dấu gỡ.
-        assert_eq!(row(tx, change.fact_id).last(), Some(&Cell::Integer(9)));
+        assert_eq!(
+            removal(&row(tx, change.fact_id)),
+            [&Cell::Integer(9), &Cell::Text("undo".into())]
+        );
 
         let market = x.from(MARKET, f.c(4)).fact_id;
         let [river_row, market_row] = [river, market].map(|id| row(tx, id));
@@ -379,7 +382,10 @@ fn undo_checks_the_profile_after_a_merge() {
                 let before = rows(tx);
                 if allowed {
                     x.undo(&change).unwrap();
-                    assert_eq!(row(tx, change.fact_id).last(), Some(&Cell::Integer(9)));
+                    assert_eq!(
+                        removal(&row(tx, change.fact_id)),
+                        [&Cell::Integer(9), &Cell::Text("undo".into())]
+                    );
                 } else {
                     state_conflict(x.undo(&change));
                     assert_eq!(rows(tx), before);
@@ -568,7 +574,7 @@ fn restoring_after_undo_needs_review() {
     })
 }
 
-// Nghiệm thu P-K06: 17. Chương 4 vào Lưu trữ thật nên không còn trong mạch.
+// Nghiệm thu P-K06: 17. Chương 4 vào Lưu trữ thật nên chỉ còn giữ chỗ (P-G71).
 #[test]
 fn undo_returns_to_an_archived_chapter() {
     with_story(|vault, story, f| {
@@ -585,14 +591,15 @@ fn undo_returns_to_an_archived_chapter() {
         archive_chapter(vault, req, 6, &[]).unwrap();
         run_write(vault, |tx| {
             let x = f.facts(tx);
-            let lost = Status::Undetermined("boundary_missing");
-            assert_eq!(x.at(f.c(3)), lost);
+            let ended = [val(A), val(A), val(A), Status::Empty];
+            let read = || [1, 2, 3, 5].map(|n| x.at(f.c(n)));
+            assert_eq!(read(), ended);
             let seen = snap(A, f.c(1), f.c(4));
             let change = x.update_fact(id, &seen, A, f.c(1), Ongoing, 7).unwrap();
             assert_eq!(x.at(f.c(5)), val(A));
             x.undo(&change).unwrap();
             assert_eq!(rows(tx), before);
-            assert_eq!(x.at(f.c(3)), lost);
+            assert_eq!(read(), ended);
             Ok(())
         })
     })

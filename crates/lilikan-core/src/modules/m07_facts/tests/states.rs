@@ -11,6 +11,7 @@ mod cases;
 mod change_cases;
 mod history_cases;
 mod many_cases;
+mod neighbour_cases;
 mod query_cases;
 mod recheck_cases;
 mod relation_cases;
@@ -124,28 +125,49 @@ impl TimelineProvider<Transaction<'_>> for Fixture {
         tx: &Transaction,
         r: NarrativeUnitsRequest,
     ) -> Result<Vec<NarrativeUnit>, AppError> {
+        let request = UnitPlacesRequest {
+            context_id: r.context_id,
+        };
+        let mut places = self.unit_places(tx, request)?;
+        places.retain(|place| !place.archived);
+        Ok(places.into_iter().map(|place| place.unit).collect())
+    }
+    // Như Timeline thật: Chương ở Lưu trữ giữ chỗ mà không chiếm chỉ số.
+    fn unit_places(
+        &self,
+        tx: &Transaction,
+        r: UnitPlacesRequest,
+    ) -> Result<Vec<UnitPlace>, AppError> {
         assert_eq!(r.context_id, self.context);
         if self.off {
             return Err(AppError::new("contract.provider_off"));
         }
-        let mut units = vec![];
+        let mut places = vec![];
+        let mut index = 1_u64;
         let mut stmt = tx.prepare(
-            "SELECT chapter_id FROM chapter_placements JOIN objects ON object_id=chapter_id
-             WHERE context_id=? AND lifecycle='active' ORDER BY sort_key",
+            "SELECT chapter_id,lifecycle='archived' FROM chapter_placements
+             JOIN objects ON object_id=chapter_id WHERE context_id=? ORDER BY sort_key",
         )?;
-        for row in stmt.query_map([self.context.to_bytes()], |row| row.get::<_, [u8; 16]>(0))? {
-            let ch = ChapterId::from_bytes(row?);
+        for row in stmt.query_map([self.context.to_bytes()], |row| {
+            Ok((row.get::<_, [u8; 16]>(0)?, row.get::<_, bool>(1)?))
+        })? {
+            let (ch, archived) = row?;
+            let ch = ChapterId::from_bytes(ch);
             let mut add = |scene: Option<Uuid>| {
-                units.push(NarrativeUnit {
-                    index: (units.len() as u64 + 1).try_into().unwrap(),
-                    chapter_id: Some(ch),
-                    scene_id: scene,
-                    kind: if scene.is_some() {
-                        NarrativeUnitKind::Scene
-                    } else {
-                        NarrativeUnitKind::Chapter
+                places.push(UnitPlace {
+                    unit: NarrativeUnit {
+                        index: index.try_into().unwrap(),
+                        chapter_id: Some(ch),
+                        scene_id: scene,
+                        kind: if scene.is_some() {
+                            NarrativeUnitKind::Scene
+                        } else {
+                            NarrativeUnitKind::Chapter
+                        },
                     },
-                })
+                    archived,
+                });
+                index += u64::from(!archived);
             };
             if ch == self.chapters[1] {
                 add(Some(self.scenes[0]));
@@ -156,17 +178,19 @@ impl TimelineProvider<Transaction<'_>> for Fixture {
                 add(None)
             }
         }
-        for _ in 0..self.extra {
-            let n = units.len() as u64 + 1;
-            units.push(NarrativeUnit {
-                index: n.try_into().unwrap(),
-                // ID suy từ vị trí để mọi lượt đọc thấy cùng một dãy.
-                chapter_id: Some(ChapterId(Uuid::from_u128(n.into()))),
-                scene_id: None,
-                kind: NarrativeUnitKind::Chapter,
+        for n in index..index + self.extra as u64 {
+            places.push(UnitPlace {
+                unit: NarrativeUnit {
+                    index: n.try_into().unwrap(),
+                    // ID suy từ vị trí để mọi lượt đọc thấy cùng một dãy.
+                    chapter_id: Some(ChapterId(Uuid::from_u128(n.into()))),
+                    scene_id: None,
+                    kind: NarrativeUnitKind::Chapter,
+                },
+                archived: false,
             });
         }
-        Ok(units)
+        Ok(places)
     }
 }
 
@@ -304,10 +328,18 @@ fn rows(tx: &Transaction) -> Vec<Vec<rusqlite::types::Value>> {
     .unwrap()
 }
 
-// Hàng đang dùng. Cột giờ gỡ đứng cuối bảng.
+/// Giờ gỡ và lý do gỡ là hai cột cuối bảng.
+fn removal(row: &[rusqlite::types::Value]) -> [&rusqlite::types::Value; 2] {
+    let [.., at, reason] = row else {
+        unreachable!()
+    };
+    [at, reason]
+}
+
+// Hàng đang dùng.
 fn live_rows(tx: &Transaction) -> Vec<Vec<rusqlite::types::Value>> {
     let mut rows = rows(tx);
-    rows.retain(|row| row.last() == Some(&rusqlite::types::Value::Null));
+    rows.retain(|row| removal(row)[0] == &rusqlite::types::Value::Null);
     rows
 }
 

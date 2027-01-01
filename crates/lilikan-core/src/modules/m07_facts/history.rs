@@ -1,4 +1,5 @@
 //! Lịch sử dữ kiện theo thứ tự kể hiện tại của M7.
+use super::storage::Rows;
 use super::*;
 use std::collections::BTreeMap;
 
@@ -15,6 +16,8 @@ pub struct HistoryItem {
     pub conflicting: bool,
     /// Giờ gỡ. Trống là bản ghi đang dùng.
     pub removed_utc_ms: Option<UtcMs>,
+    /// Khoảng thật sự phủ, như tra tại mốc: biên ở Lưu trữ tính từ đơn vị kế tiếp.
+    covered: (Option<u64>, Option<u64>),
 }
 
 impl HistoryItem {
@@ -31,11 +34,7 @@ impl HistoryItem {
         self.removed_utc_ms.is_none()
             && !self.value.is_null()
             && matches!(
-                coverage_at(
-                    (self.start, self.start_index),
-                    (self.end, self.end_index),
-                    i
-                ),
+                coverage_at((self.start, self.covered.0), (self.end, self.covered.1), i),
                 Coverage::Certain
             )
     }
@@ -49,7 +48,7 @@ fn mark_conflicts(group: &mut [HistoryItem], last_unit: Option<u64>) {
     let covered: BTreeMap<_, _> = group
         .iter()
         .filter(|item| item.only_here() && item.removed_utc_ms.is_none())
-        .filter_map(|item| item.start_index.zip(item.end_index))
+        .filter_map(|item| item.covered.0.zip(item.covered.1))
         .collect();
     let first_free = |mut i: u64| {
         while let Some((_, &end)) = covered.range(..=i).next_back().filter(|(_, end)| **end > i) {
@@ -57,24 +56,23 @@ fn mark_conflicts(group: &mut [HistoryItem], last_unit: Option<u64>) {
         }
         i
     };
-    for n in 0..group.len() {
-        let Some(start) = group[n].start_index else {
+    // Thứ tự trình bày để đầu ở Lưu trữ xuống cuối, nên ở đây xếp riêng theo khoảng thật sự phủ.
+    let mut by_start: Vec<_> = (0..group.len()).collect();
+    by_start.sort_by_key(|&n| group[n].covered.0);
+    for (at, &n) in by_start.iter().enumerate() {
+        let Some(start) = group[n].covered.0 else {
             continue;
         };
         let here = group[n].only_here();
         let i = if here { start } else { first_free(start) };
-        if last_unit.is_some_and(|last| i > last) {
+        if last_unit.is_some_and(|last| i > last) || !group[n].certain_at(i) {
             continue;
         }
-        let (earlier, rest) = group.split_at_mut(n);
-        let current = &mut rest[0];
-        if !current.certain_at(i) {
-            continue;
-        }
-        for other in earlier {
-            if other.only_here() == here && other.certain_at(i) && other.value != current.value {
-                other.conflicting = true;
-                current.conflicting = true;
+        for &m in &by_start[..at] {
+            let other = &group[m];
+            if other.only_here() == here && other.certain_at(i) && other.value != group[n].value {
+                group[m].conflicting = true;
+                group[n].conflicting = true;
             }
         }
     }
@@ -106,7 +104,11 @@ pub fn history<'db>(
         context_id,
         Some(view.profile),
         attribute_code,
-        include_removed,
+        if include_removed {
+            Rows::All
+        } else {
+            Rows::InUse
+        },
     )?;
     Ok(ordered(&view, rows))
 }
@@ -115,7 +117,7 @@ pub(super) fn ordered(view: &View, rows: Vec<Fact>) -> Vec<HistoryItem> {
     let mut items: Vec<_> = rows
         .into_iter()
         .map(|f| {
-            let (start_index, end_index) = view.span(f.start, f.end);
+            let (start_index, end_index) = view.live_span(f.start, f.end);
             HistoryItem {
                 fact_id: f.id,
                 attribute_code: f.attribute_code,
@@ -126,6 +128,7 @@ pub(super) fn ordered(view: &View, rows: Vec<Fact>) -> Vec<HistoryItem> {
                 end_index,
                 conflicting: false,
                 removed_utc_ms: f.removed_utc_ms,
+                covered: view.span(f.start, f.end),
             }
         })
         .collect();

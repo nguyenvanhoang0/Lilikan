@@ -62,6 +62,7 @@ mod structure;
 mod translation_places;
 pub(super) mod update;
 mod volume;
+mod volume_chapters_move;
 mod volume_lifecycle;
 mod volume_order;
 mod volume_restore_items;
@@ -84,6 +85,9 @@ pub use translation_places::{
 };
 pub use update::*;
 pub use volume::*;
+pub use volume_chapters_move::{
+    LibVolumeChaptersMoveReq, LibVolumeChaptersMoveRes, lib_volume_chapters_move,
+};
 pub use volume_lifecycle::{
     PreviousVolumePlacement, VolumeLifecycleAction, VolumeLifecycleHook, VolumeLifecycleOperation,
     VolumePlacement, invalidate_volume_undo_placement,
