@@ -200,6 +200,31 @@ rel_family_get = { loai = "query", buoc = 7, mo_ta = "Cây gia đình tại mộ
 rel_kinship_get = { loai = "query", buoc = 7, mo_ta = "Vai và từ xưng hô tại một Chương qua kinship, thứ bậc tuổi là chưa biết (dùng: E36, E38; TL 31/12)" }
 rel_place_tree = { loai = "query", buoc = 7, mo_ta = "Cây nơi chốn tại một Chương qua place_tree (dùng: E36, E38; TL 31/12)" }
 rel_occupants_list = { loai = "query", buoc = 7, mo_ta = "Hồ sơ đang ở hoặc đặt tại một nơi và các nơi trong nó qua occupants (dùng: E36, E38; TL 31/12)" }
+rel_rank_system_list = { loai = "query", buoc = 7, mo_ta = "Hệ bậc của một Truyện kèm các bậc từ thấp tới cao, cả hệ ở Lưu trữ; đọc được khi tắt Wiki và công tắc cấp bậc (dùng: E62, E38; TL 31/12)" }
+rel_rank_system_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo hệ chưa có bậc qua create_rank_system; op_id là ID hệ (dùng: E62, E38; TL 31/12)" }
+rel_rank_system_rename = { loai = "mutation", buoc = 7, mo_ta = "Đổi tên hệ qua rename_rank_system (dùng: E62, E38; TL 31/12)" }
+rel_rank_system_archive = { loai = "mutation", buoc = 7, mo_ta = "Cất hệ vào Lưu trữ qua set_rank_system_archived, giữ lịch sử; đã cất thì thành công (dùng: E62, E38; TL 31/12)" }
+rel_rank_system_restore = { loai = "mutation", buoc = 7, mo_ta = "Lấy hệ ở Lưu trữ về qua set_rank_system_archived; đang dùng thì thành công (dùng: E62, E38; TL 31/12)" }
+rel_rank_levels_set = { loai = "mutation", buoc = 7, mo_ta = "Thay cả danh sách bậc qua set_ranks_seen; khác seen trả conflict.stale; bỏ bậc còn người từng giữ trả conflict.state, detail là JSON RelRanksHeld (tên bậc, từng người và Chương) (dùng: E62, E38; TL 31/12)" }
+rel_rank_history_get = { loai = "query", buoc = 7, mo_ta = "Mọi lần giữ của một người ở mọi hệ theo thứ tự kể, kèm cờ chỉ trong Chương này (dùng: E62, E38; TL 31/12)" }
+rel_rank_at_get = { loai = "query", buoc = 7, mo_ta = "Bậc của một người trong một hệ tại một Chương hoặc cảnh qua rank_at (dùng: E62, E38; TL 31/12)" }
+rel_rank_holders_get = { loai = "query", buoc = 7, mo_ta = "Mọi bậc của một hệ kèm người đang giữ tại một Chương hoặc cảnh qua ranks_at (dùng: E62, E38; TL 31/12)" }
+rel_rank_holding_add = { loai = "mutation", buoc = 7, mo_ta = "Ghi một lần giữ hoặc rời hệ qua hold_rank; op_id là ID lần giữ; nhận only_here; hồ sơ Dùng chung trả lý do shared_profile (dùng: E62, E38; TL 31/12)" }
+rel_rank_holding_update = { loai = "mutation", buoc = 7, mo_ta = "Sửa bậc, mốc, only_here của đúng một lần giữ qua edit_holding_seen; khác seen trả conflict.stale (dùng: E62, E38; TL 31/12)" }
+rel_rank_holding_remove = { loai = "mutation", buoc = 7, mo_ta = "Xóa một lần giữ qua delete_holding; đã xóa thì thành công (dùng: E62, E38; TL 31/12)" }
+rel_skill_tree_list = { loai = "query", buoc = 7, mo_ta = "Cây kỹ năng của một Truyện: tên, số kỹ năng, đang ở Lưu trữ; đọc được khi tắt Wiki và công tắc cấp bậc (dùng: E62, E38; TL 31/12)" }
+rel_skill_tree_get = { loai = "query", buoc = 7, mo_ta = "Một cây kèm kỹ năng, tầng, điều kiện và hồ sơ gắn với kỹ năng qua skill_tree (dùng: E62, E38; TL 31/12)" }
+rel_skill_at_get = { loai = "query", buoc = 7, mo_ta = "Trạng thái mọi kỹ năng của một người tại một Chương hoặc cảnh, kèm điều kiện còn thiếu, qua skills_at (dùng: E62, E38; TL 31/12)" }
+rel_skill_tree_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo cây rỗng qua create_skill_tree; op_id là ID cây (dùng: E62, E38; TL 31/12)" }
+rel_skill_tree_rename = { loai = "mutation", buoc = 7, mo_ta = "Đổi tên cây qua rename_skill_tree (dùng: E62, E38; TL 31/12)" }
+rel_skill_tree_archive = { loai = "mutation", buoc = 7, mo_ta = "Cất cây vào Lưu trữ qua set_skill_tree_archived, giữ hàng đã học; đã cất thì thành công (dùng: E62, E38; TL 31/12)" }
+rel_skill_tree_restore = { loai = "mutation", buoc = 7, mo_ta = "Lấy cây ở Lưu trữ về qua set_skill_tree_archived; đang dùng thì thành công (dùng: E62, E38; TL 31/12)" }
+rel_skill_history_get = { loai = "query", buoc = 7, mo_ta = "Mọi hàng học, mất của một người trong một cây theo thứ tự kể, kèm mốc và ID, qua skill_history (dùng: E62, E38; TL 31/12)" }
+rel_skill_save = { loai = "mutation", buoc = 7, mo_ta = "Thêm hoặc sửa một kỹ năng qua save_skill; thêm mới không có seen, mã đã dùng trả conflict.state; sửa khác seen trả conflict.stale (dùng: E62, E38; TL 31/12)" }
+rel_skill_remove = { loai = "mutation", buoc = 7, mo_ta = "Bỏ một kỹ năng qua remove_skill; đã bỏ thì thành công; đang được dùng trả conflict.state, detail là JSON RelSkillUsed (người từng học, kỹ năng đang cần nó) (dùng: E62, E38; TL 31/12)" }
+rel_skill_prereqs_set = { loai = "mutation", buoc = 7, mo_ta = "Thay cả nhóm điều kiện qua set_prerequisites_seen; khác seen trả conflict.stale; khép vòng trả input.invalid, detail là JSON RelSkillCycle (đường đi) (dùng: E62, E38; TL 31/12)" }
+rel_skill_record_add = { loai = "mutation", buoc = 7, mo_ta = "Ghi học hoặc mất qua record_skill; op_id là ID hàng; nhận only_here; trả điều kiện còn thiếu; hồ sơ Dùng chung trả lý do shared_profile (dùng: E62, E38; TL 31/12)" }
+rel_skill_record_remove = { loai = "mutation", buoc = 7, mo_ta = "Xóa một hàng đã học qua delete_skill_record; đã xóa thì thành công (dùng: E62, E38; TL 31/12)" }
 cal_list = { loai = "query", buoc = 7, mo_ta = "Mọi lịch của một Truyện kèm tên, mẫu, giờ tạo, đang dùng hay ở Lưu trữ; đọc được khi tl.cal tắt (dùng: E39; E40, TL 29/12)" }
 cal_get = { loai = "query", buoc = 7, mo_ta = "Trọn một lịch qua load_calendar: bậc, tên gọi, mẫu, neo; parts là bản chụp để hoàn tác dựng lại; tl.cal tắt trả module.off (dùng: E39; E40, TL 29/12)" }
 cal_template_list = { loai = "query", buoc = 7, mo_ta = "Bốn mẫu lịch Cơ bản đi cùng ứng dụng, không đọc kho (dùng: E39; E40, TL 29/12)" }

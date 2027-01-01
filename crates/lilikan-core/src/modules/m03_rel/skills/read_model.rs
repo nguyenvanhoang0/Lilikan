@@ -20,6 +20,14 @@ pub struct SkillTree {
     pub archived: bool,
     pub skills: Vec<Skill>,
 }
+/// Một cây trong danh sách của Truyện.
+#[derive(Debug, PartialEq, Eq)]
+pub struct SkillTreeSummary {
+    pub tree_id: Uuid,
+    pub name: String,
+    pub archived: bool,
+    pub skill_count: u32,
+}
 /// Trạng thái của người học tại mốc tra.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SkillState {
@@ -152,6 +160,26 @@ impl Skills<'_, '_> {
             group.node_ids.push(requires);
         }
         Ok(conditions)
+    }
+    /// Mọi cây của Truyện theo tên, cả cây ở Lưu trữ. Đọc được khi tắt công tắc.
+    pub fn list_skill_trees(&self, scope: Uuid) -> Result<Vec<SkillTreeSummary>, AppError> {
+        Ok(self
+            .tx
+            .prepare(
+                "SELECT t.tree_id,t.name,o.lifecycle='archived',(SELECT count(*) FROM
+                 rel_skill_nodes n WHERE n.tree_id=t.tree_id) FROM rel_skill_trees t
+                 JOIN objects o ON o.object_id=t.tree_id
+                 WHERE t.scope_id=? AND o.presence='present' ORDER BY t.name,t.tree_id",
+            )?
+            .query_map([scope.as_bytes()], |r| {
+                Ok(SkillTreeSummary {
+                    tree_id: id(r, 0)?,
+                    name: r.get(1)?,
+                    archived: r.get(2)?,
+                    skill_count: r.get(3)?,
+                })
+            })?
+            .collect::<Result<_, _>>()?)
     }
     /// Đọc cả cây đang Lưu trữ. Tắt wiki.prof trả contract.provider_off,
     /// nhóm điều kiện trộn mode hoặc khép vòng trả db.integrity.
