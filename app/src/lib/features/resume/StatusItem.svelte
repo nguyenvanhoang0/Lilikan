@@ -4,7 +4,8 @@
     text: string;
     tip: string;
     tone?: "plain" | "ok" | "warn" | "error";
-    // Chấm màu trước chữ; màu không đứng một mình vì chữ đã nói đủ.
+    // Dấu trước chữ, khác hình chứ không chỉ khác màu (A1.1 §3): ổn là chấm đặc, đang chờ là vòng rỗng, lỗi là ô
+    // vuông kèm chữ đậm.
     dot?: boolean;
     // Vắng thì mục chỉ là chữ.
     onclick?: () => void;
@@ -14,18 +15,17 @@
 </script>
 
 {#if onclick}
-  <button type="button" class={tone} title={tip} {onclick}>
-    {#if dot}<i aria-hidden="true"></i>{/if}{text}
+  <button type="button" class="item {tone}" title={tip} {onclick}>
+    {#if dot}<i aria-hidden="true"></i>{/if}<span data-status-text>{text}</span>
   </button>
 {:else}
-  <span class={tone} title={tip}>
-    {#if dot}<i aria-hidden="true"></i>{/if}{text}
+  <span class="item {tone}" title={tip}>
+    {#if dot}<i aria-hidden="true"></i>{/if}<span data-status-text>{text}</span>
   </span>
 {/if}
 
 <style>
-  button,
-  span {
+  .item {
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
@@ -40,6 +40,13 @@
     font: inherit;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+  }
+
+  /* Chữ đứng đủ, trừ khi nơi chứa hẹp lại. */
+  .item > span {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   button {
@@ -62,9 +69,11 @@
 
   .error {
     color: var(--color-error);
+    font-weight: var(--font-weight-strong);
   }
 
   i {
+    box-sizing: border-box;
     flex: none;
     inline-size: var(--space-2);
     block-size: var(--space-2);
@@ -74,5 +83,14 @@
 
   .ok i {
     background: var(--color-accent);
+  }
+
+  .warn i {
+    border: calc(2 * var(--border-width)) solid currentColor;
+    background: transparent;
+  }
+
+  .error i {
+    border-radius: 0;
   }
 </style>

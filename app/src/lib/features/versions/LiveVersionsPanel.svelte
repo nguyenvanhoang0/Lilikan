@@ -4,6 +4,7 @@
   import { t } from "../../i18n/translate";
   import type { FeatureViewProps } from "../../shell/registry";
   import type { CheckpointInfo } from "../../types/gen/CheckpointInfo";
+  import type { RevisionInfo } from "../../types/gen/RevisionInfo";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import { studioContext } from "../../workspace/studio-context";
@@ -41,6 +42,12 @@
       void book.write(target, { kind: "set_main", versionId })}
     onopen={(versionId: string) => void book.openVersion(target, versionId)}
     oncompare={(versionId: string) => void book.compare(target, versionId)}
+    dayActions={{
+      words: book.words,
+      count: (revisionId: string) => book.countWords(target, revisionId),
+      open: (mark: RevisionInfo, name: string, command: string) =>
+        book.openRevision(target, mark, name, command),
+    }}
     onopenmark={(mark: CheckpointInfo) => book.openMark(target, mark)}
   />
 {:else if !error}

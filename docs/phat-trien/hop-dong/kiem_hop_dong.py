@@ -370,6 +370,16 @@ def _moc_bang(x, y):
     return json.dumps(x, sort_keys=True) == json.dumps(y, sort_keys=True)
 
 
+def _moc_tron_chuong(f):
+    """«Chỉ trong Chương này»: hai biên cùng một Chương (P-G14)."""
+    return f['start']['mode'] == f['end']['mode'] == 'chapter' and f['start']['chapter_id'] == f['end']['chapter_id']
+
+
+def _moc_nhieu_dieu(db, context_id, attribute_code):
+    return db.execute('SELECT 1 FROM wiki_attribute_defs d JOIN contexts c ON c.scope_id = d.scope_id WHERE c.context_id = ? '
+                      'AND d.attribute_code = ? AND d.many = 1', (B(context_id), attribute_code)).fetchone() is not None
+
+
 def _moc_ban_ghi(db, units, context_id, profile_id=None, attribute_code=None):
     out = []
     for f, p, a, v, sm, sc, ss, em, ec, es in db.execute(
@@ -380,10 +390,15 @@ def _moc_ban_ghi(db, units, context_id, profile_id=None, attribute_code=None):
         out.append({'fact_id': U(f), 'profile_id': U(p), 'attribute_code': a, 'value': json.loads(v),
                     'start': {'mode': sm, 'chapter_id': U(sc), 'scene_id': U(ss)}, 'end': {'mode': em, 'chapter_id': U(ec), 'scene_id': U(es)},
                     'start_index': _moc_chi_so(units, sm, U(sc), U(ss)), 'end_index': _moc_chi_so(units, em, U(ec), U(es))})
+        if _moc_tron_chuong(out[-1]) and out[-1]['start_index']:
+            out[-1]['end_index'] = _moc_chi_so_cuoi(units, em, U(ec), None) + 1
     return out
 
 
 def _moc_tai(units, facts, i):
+    # Bản ghi trọn Chương thắng khoảng đang phủ; Chương của nó mất thì nó không phủ đâu cả.
+    facts = [f for f in facts if not _moc_tron_chuong(f) or f['start_index']]
+    facts = [f for f in facts if _moc_tron_chuong(f) and f['start_index'] <= i < f['end_index']] or [f for f in facts if not _moc_tron_chuong(f)]
     ids, gia_tri, ly_do, xung_dot = [], [], None, False
     for f in facts:
         s, e, sm, em = f['start_index'], f['end_index'], f['start']['mode'], f['end']['mode']
@@ -404,6 +419,26 @@ def _moc_tai(units, facts, i):
             'reason': ly_do if status == 'undetermined' else None, 'fact_ids': ids}
 
 
+def _moc_theo_dieu(facts):
+    nhom = {}
+    for f in facts:
+        nhom.setdefault(json.dumps(f['value'], sort_keys=True), []).append(f)
+    return list(nhom.values())
+
+
+def _moc_dieu(units, facts, i):
+    """Từng điều của trường nhiều điều tại một đơn vị: chắc chắn trước, rồi chưa rõ, mỗi nhóm theo mốc đầu."""
+    out = []
+    for nhom in _moc_theo_dieu(facts):
+        tung = [(f, _moc_tai(units, [f], i)) for f in nhom]
+        tung = [(f, t) for f, t in tung if t['status'] != 'empty']
+        if tung:
+            thu_tu, t = min((((t['status'] != 'value', f['start_index'] or 0), t) for f, t in tung), key=lambda x: x[0])
+            ids = [f['fact_id'] for f, _ in tung]
+            out.append((thu_tu, ids[0], {'status': t['status'], 'value': nhom[0]['value'], 'reason': t['reason'], 'fact_ids': ids}))
+    return [d for *_, d in sorted(out, key=lambda x: x[:2])]
+
+
 def _moc_phu_chac(units, f, i):
     s, e, em = f['start_index'], f['end_index'], f['end']['mode']
     if s is None or s > i or i > units[-1]['index'] or (e and i >= e) or f['value'] is None:
@@ -414,7 +449,20 @@ def _moc_phu_chac(units, f, i):
 def moc_state_at(db, context_id, profile_id, attribute_code, chapter_id, scene_id, phase):
     units = tl_narrative_units(db, context_id, None, None)
     i = _moc_chi_so(units, 'scene' if scene_id else 'chapter', chapter_id, scene_id) + {'before': -1, 'during': 0, 'after': 1}[phase]
-    return _moc_tai(units, _moc_ban_ghi(db, units, context_id, wiki_resolve(db, profile_id), attribute_code), i)
+    ho_so = wiki_resolve(db, profile_id)
+    facts = _moc_ban_ghi(db, units, context_id, ho_so, attribute_code)
+    if _moc_nhieu_dieu(db, context_id, attribute_code):
+        dieu = _moc_dieu(units, facts, i)
+        dau = dieu[0] if dieu else {'status': 'empty', 'value': None, 'reason': None}
+        kq = {'status': dau['status'], 'value': dau['value'] if dau['status'] == 'value' else None, 'reason': dau['reason'],
+              'fact_ids': sorted(f for d in dieu for f in d['fact_ids']), 'items': dieu}
+    else:
+        kq = _moc_tai(units, facts, i)
+    nen = db.execute('SELECT value FROM wiki_attributes WHERE profile_id = ? AND attribute_code = ? '
+                     'ORDER BY section_code, position, attribute_id', (B(ho_so), attribute_code)).fetchone()
+    if kq['status'] == 'empty' and nen:
+        kq['base'] = json.loads(nen[0])
+    return kq
 
 
 def moc_fact_history(db, context_id, profile_id, attribute_code):
@@ -423,8 +471,10 @@ def moc_fact_history(db, context_id, profile_id, attribute_code):
     ds.sort(key=lambda f: (f['attribute_code'], 0 if f['start']['mode'] == 'unknown' else 1 if f['start_index'] else 2, f['start_index'] or 0, f['fact_id']))
     xung_dot = set()
     for u in units:
-        for ma in {f['attribute_code'] for f in ds}:
+        for ma in {f['attribute_code'] for f in ds if not _moc_nhieu_dieu(db, context_id, f['attribute_code'])}:
             chac = [f for f in ds if f['attribute_code'] == ma and _moc_phu_chac(units, f, u['index'])]
+            tron = [f for f in ds if f['attribute_code'] == ma and _moc_tron_chuong(f) and (f['start_index'] or 0) <= u['index'] < (f['end_index'] or 0)]
+            chac = [f for f in chac if f in tron] if tron else chac
             if any(not _moc_bang(f['value'], chac[0]['value']) for f in chac):
                 xung_dot.update(f['fact_id'] for f in chac)
     return [{k: v for k, v in f.items() if k != 'profile_id'} | {'conflicting': f['fact_id'] in xung_dot} for f in ds]
@@ -440,10 +490,16 @@ def moc_states_query(db, context_id, attribute_code, value, from_chapter_id, fro
                       '(SELECT 1 FROM wiki_redirects WHERE from_profile_id = ?1)', (B(f['profile_id']),)).fetchone():
             theo_ho_so.setdefault(f['profile_id'], []).append(f)
     hits, unresolved = [], []
-    for pid, facts in sorted(theo_ho_so.items()):
-        tt = {i: _moc_tai(units, facts, i) for i in range(a, b + 1)}
+    nhieu = _moc_nhieu_dieu(db, context_id, attribute_code)
+    # Trường nhiều điều: mỗi điều là một chuỗi riêng.
+    for pid, facts in [(p, n) for p, fs in sorted(theo_ho_so.items()) for n in (_moc_theo_dieu(fs) if nhieu else [fs])]:
+        if nhieu:
+            tt = {i: (_moc_dieu(units, facts, i) or [{'status': 'empty', 'value': None, 'fact_ids': []}])[0] for i in range(a, b + 1)}
+        else:
+            tt = {i: _moc_tai(units, facts, i) for i in range(a, b + 1)}
         if any(t['status'] in ('undetermined', 'conflict') for t in tt.values()):
-            unresolved.append(pid)
+            if pid not in unresolved:
+                unresolved.append(pid)
         def hop(t):
             return t['status'] == 'value' and (value is None or _moc_bang(t['value'], value))
         def them(x, y):
@@ -563,8 +619,9 @@ def kiem_moc(kq, db):
         [(ch[1], None), (ch[2], canh[21]), (ch[2], canh[22]), (ch[3], None), (ch[4], None), (ch[5], None)], 1)]
 
     def ban_ghi(n, pid, value, start, end, em='chapter'):
+        # ID Chương dựng khác nhau ở hai biên, trừ ca «chỉ trong Chương này» đặt lại bên dưới.
         return {'fact_id': f'f{n}', 'profile_id': pid, 'attribute_code': 'nghe', 'value': value, 'start_index': start, 'end_index': end,
-                'start': {'mode': 'chapter' if start else 'unknown'}, 'end': {'mode': em}}
+                'start': {'mode': 'chapter' if start else 'unknown', 'chapter_id': 'dau'}, 'end': {'mode': em, 'chapter_id': 'cuoi'}}
     ds = [ban_ghi(1, cha, 'chài lưới', 1, 3, 'scene'), ban_ghi(2, cha, 'buôn ghe', 3, None, 'ongoing'),
           ban_ghi(3, me, 'chài lưới', 4, None, 'ongoing'), ban_ghi(4, ong, 'chài lưới', None, 4)]
     goc = globals()['tl_narrative_units'], globals()['_moc_ban_ghi']
@@ -592,6 +649,17 @@ def kiem_moc(kq, db):
         kq.kiem(hoi('chài lưới', 1, 5)[1] == [], 'HD-MOC hồ sơ đã gộp không trả')
         ds[:] = [ban_ghi(5, me, 1, 1, 2), ban_ghi(6, me, True, 2, 3, 'scene'), ban_ghi(7, me, 1.0, 3, None, 'ongoing')]
         kq.kiem([h[2:] for h in hoi(None, 1, 5)[0]] == [(1, 1), (2, 2), (3, 6)], 'HD-MOC so giá trị có phân biệt kiểu')
+        # P-G14: trọn Chương 2 (hai cảnh) thắng khoảng dài và không đổi Chương khác.
+        tron = ban_ghi(9, cha, 'còn sống', 2, 4)
+        tron['end']['chapter_id'] = 'dau'
+        ds[:] = [ban_ghi(8, cha, 'đã chết', 1, None, 'ongoing'), tron]
+        kq.kiem(hoi(None, 1, 5) == ([('21', 'đã chết', 1, 1), ('21', 'còn sống', 2, 3), ('21', 'đã chết', 4, 6)], []), 'HD-MOC chỉ trong Chương này', str(hoi(None, 1, 5)))
+        db.execute("INSERT INTO wiki_attribute_defs (scope_id, attribute_code, name, value_kind, created_utc_ms, many) "
+                   "SELECT scope_id, 'nghe', 'Nghề', 'text', 1, 1 FROM contexts WHERE context_id = ?", (B(ngu_canh),))
+        ds[:] = [ban_ghi(1, cha, 'gãy tay', 1, None, 'ongoing'), ban_ghi(2, cha, 'sốt', 4, 6), ban_ghi(3, cha, 'mất ngủ', None, 5)]
+        kq.kiem(hoi(None, 3, 5) == ([('21', 'gãy tay', 4, 6), ('21', 'sốt', 4, 5)], ['21']), 'HD-MOC nhiều điều cùng lúc', str(hoi(None, 3, 5)))
+        dieu = [(d['value'], d['reason']) for d in _moc_dieu(units, ds, 4)]
+        kq.kiem(dieu == [('gãy tay', None), ('sốt', None), ('mất ngủ', 'uncertain_boundary')], 'HD-MOC thứ tự các điều', str(dieu))
     finally:
         db.execute('ROLLBACK TO moc')
         db.execute('RELEASE moc')

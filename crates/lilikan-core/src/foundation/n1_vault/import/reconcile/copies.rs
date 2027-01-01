@@ -79,6 +79,19 @@ impl<'a> Reconciliation<'a> {
                 )));
             }
         }
+        // Hai bản sao sẽ trỏ chung một Doc: sửa một bản là đổi cả bản kia. Codec chủ cũng từ
+        // chối, nhưng chỉ sau khi chữ và Truyện đã chép.
+        let mut owners = BTreeMap::new();
+        for &(kind, id, doc) in &self.owned_docs {
+            if self.copies.contains_key(&(self.namespace(kind, id), id))
+                && let Some(other) = owners.insert(doc, id)
+                && other != id
+            {
+                return Err(super::unreadable(format!(
+                    "Copied records {other} and {id} share document {doc}"
+                )));
+            }
+        }
         for &((kind, id), reason) in &self.copy_blocks {
             if self.copies_object(id) {
                 let mut error = AppError::new("conflict.state")

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 11:15 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết, danh sách Timeline.
-- **Bản sửa của** Không có. Gộp P-G58 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [kiểm định mã nguồn 31/12 9:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0948.md), mục 1 đến 4. TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 31/12 theo [kiểm định mã nguồn 17:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1748.md). TL sửa 31/12 theo mô phỏng [#1665](https://github.com/nguyenvanhoang0/Lilikan/pull/1665). TL sửa 31/12 theo mô phỏng [#1701](https://github.com/nguyenvanhoang0/Lilikan/pull/1701). TL sửa 1/1 theo mô phỏng [#1701](https://github.com/nguyenvanhoang0/Lilikan/pull/1701). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2230.md).
+- **Bản sửa của** Không có. Gộp P-G58 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [kiểm định mã nguồn 31/12 9:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0948.md), mục 1 đến 4. TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 31/12 theo [kiểm định mã nguồn 17:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1748.md). TL sửa 31/12 theo mô phỏng [#1665](https://github.com/nguyenvanhoang0/Lilikan/pull/1665). TL sửa 1/1 theo mô phỏng [#1701](https://github.com/nguyenvanhoang0/Lilikan/pull/1701). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2230.md). TL sửa 1/1 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0030.md).
 
 - **Làn** C · **Bước** Đợt 3 (dọn mã) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3, M8), Hợp đồng · **Mô phỏng** #1701 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-F05](P-F05-menu-tai-lieu-du-lenh.md)
@@ -90,13 +90,14 @@ Viết ba tối ở nháp rời, được 2.010 tiếng, rồi tạo Truyện v�
 | 6 | Mục tiêu viết của Truyện | như nay, không tính ngược |
 | 7 | Sao lưu, phục hồi có nhật ký | số như cũ |
 | 8 | Phút của ba tối đó, còn chi tiết từng quãng | sang Truyện cùng số tiếng, trừ ở «Bản thảo độc lập» đúng bằng số đó. Nay tiếng sang mà phút ở lại thì Truyện ghi 2.010 tiếng, 0 phút |
-| 8b | Như vậy nhưng ngày đó đã quá hạn giữ chi tiết | tiếng vẫn sang; phút của ngày đó ở Truyện để trống, không ghi 0; ở «Bản thảo độc lập» giữ như lúc ghi |
+| 8b | Như vậy nhưng ngày đó đã quá hạn giữ chi tiết, và ngày đó Truyện **không** có phút riêng | tiếng vẫn sang; phút của ngày đó ở Truyện để trống, không ghi 0, và **không** làm trống tổng của cả khoảng |
+| 8d | Ngày quá hạn chi tiết, viết 2 giờ ở Chương 3 và 30 phút ở nháp | Truyện ghi 2 giờ, kèm dấu «chưa gồm phút lúc còn là bản thảo»; tổng cộng phần đã có, cùng dấu đó |
 | 8c | Phiên chỉ viết ở nháp độc lập, Truyện chưa có ngày nào | vẫn có trong danh sách Phiên của Truyện |
 | 9 | Nhật ký ba năm | số câu SQL không theo số phiên; ghi số đo |
 
 ### Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m08_journey/` và bộ thử; mô tả lệnh đọc Sản lượng và Phiên ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (phiếu cho phép); [P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md) (một dòng); `app/src/lib/features/journey/` (một câu ở ca 4, ô phút trống ở ca 8b), `app/tests/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/modules/m08_journey/` và bộ thử; mô tả lệnh đọc Sản lượng và Phiên ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (phiếu cho phép); [P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md) (một dòng); `app/src/lib/features/journey/` (một câu ở ca 4, ô phút trống và dấu ở ca 8b, 8d), `app/tests/`; tệp sinh. Không migration.
 
 ### Hợp đồng
 

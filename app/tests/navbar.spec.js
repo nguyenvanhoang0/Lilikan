@@ -194,18 +194,22 @@ for (const width of [1440, 820]) {
   }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(VAULT_CLOSED);
-    for (const name of ["Cài đặt", "Trợ giúp"]) {
+    // «Trợ giúp» mở được khi chưa có kho (phiếu P-F70), nên không có lý do.
+    for (const [name, reason, hint] of [
+      ["Cài đặt", "Mở kho trước", "Cài đặt. Mở kho trước"],
+      ["Trợ giúp", "", "Trợ giúp"],
+    ]) {
       const item = closedItem(page, name);
       const box = await item.boundingBox();
       expect([box.width, box.height]).toEqual([40, 40]);
-      await expect(item).toHaveAccessibleDescription("Mở kho trước");
+      await expect(item).toHaveAccessibleDescription(reason);
       await expect(tip(item)).toBeHidden();
 
       await tabTo(page, item);
-      await expectTipOnPage(page, item, `${name}. Mở kho trước`);
+      await expectTipOnPage(page, item, hint);
       await item.evaluate((node) => node.blur());
       await item.hover();
-      await expectTipOnPage(page, item, `${name}. Mở kho trước`);
+      await expectTipOnPage(page, item, hint);
       await page.mouse.move(width - 1, 1);
       await expect(tip(item)).toBeHidden();
     }

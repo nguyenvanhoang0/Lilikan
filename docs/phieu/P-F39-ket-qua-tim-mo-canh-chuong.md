@@ -2,32 +2,34 @@
 
 - **Tạo lúc** 2026-12-30 05:55 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm, Soạn thảo.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-E81](P-E81-tro-lai-dung-cho-dang-viet.md) (Phần 2, từ P-E86 cũ) theo mô phỏng [#1328](https://github.com/nguyenvanhoang0/Lilikan/pull/1328). Thêm mục Nên sửa của P-F10 (duyệt [#1284](https://github.com/nguyenvanhoang0/Lilikan/pull/1284)). TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 3, 4; chờ P-E25 đã gộp. TL sửa 30/12 theo [đối chiếu mục đích 19:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1914-viet-hang-ngay.md). Chủ dự án chốt 30/12 21:05. TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md). TL sửa 31/12 theo [đối chiếu mục đích 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1210-cai-dat.md), MD-266. TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 20:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2016-viet-hang-ngay.md), MD-295. TL sửa 31/12 theo mô phỏng [#1686](https://github.com/nguyenvanhoang0/Lilikan/pull/1686). TL sửa 31/12 theo mô phỏng [#1703](https://github.com/nguyenvanhoang0/Lilikan/pull/1703). TL sửa 1/1 theo mô phỏng [#1703](https://github.com/nguyenvanhoang0/Lilikan/pull/1703).
+- **Bản sửa của** Không có. Tách 30/12 từ [P-E81](P-E81-tro-lai-dung-cho-dang-viet.md) (Phần 2, từ P-E86 cũ) theo mô phỏng [#1328](https://github.com/nguyenvanhoang0/Lilikan/pull/1328). Thêm mục Nên sửa của P-F10 (duyệt [#1284](https://github.com/nguyenvanhoang0/Lilikan/pull/1284)). TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 3, 4; chờ P-E25 đã gộp. TL sửa 30/12 theo [đối chiếu mục đích 19:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1914-viet-hang-ngay.md). Chủ dự án chốt 30/12 21:05. TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md). TL sửa 31/12 theo [đối chiếu mục đích 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1210-cai-dat.md), MD-266. TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 20:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2016-viet-hang-ngay.md), MD-295. TL sửa 31/12 theo mô phỏng [#1686](https://github.com/nguyenvanhoang0/Lilikan/pull/1686). TL sửa 1/1 theo mô phỏng [#1703](https://github.com/nguyenvanhoang0/Lilikan/pull/1703). TL sửa 1/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2330.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1703 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E81](P-E81-tro-lai-dung-cho-dang-viet.md) đã gộp #1410); **Mở khóa** [P-F19](P-F19-trang-ung-dung-thanh-tab.md)
 
 ## Mục lục đọc
 
-**15 mục · khoảng 6.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F39`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
+**17 mục · khoảng 6.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F39`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 477–534 | 477–534 | 305 |
-| 2 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 410–458 | 410–458 | 211 |
+| 2 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 410–458 | 410–458 | 224 |
 | 3 | `app/src/app/writing-place.svelte.ts` | dòng 1–182 | 1–182 | 862 |
 | 4 | `app/src/lib/editor/FindBar.svelte` | dòng 1–120 | 1–120 | 531 |
 | 5 | `app/src/lib/features/search/SearchPage.svelte` | dòng 75–130 | 75–130 | 250 |
-| 6 | `app/src/app/App.svelte` | dòng 670–720 | 670–720 | 263 |
-| 7 | `app/src/app/App.svelte` | dòng 800–832 | 800–832 | 120 |
-| 8 | `app/src/app/DocPane.svelte` | dòng 362–492 | 362–492 | 602 |
-| 9 | `app/src/app/DocPane.svelte` | dòng 560–628 | 560–628 | 294 |
+| 6 | `app/src/app/App.svelte` | dòng 670–720 | 670–720 | 262 |
+| 7 | `app/src/app/App.svelte` | dòng 800–832 | 800–832 | 220 |
+| 8 | `app/src/app/DocPane.svelte` | dòng 362–492 | 362–492 | 520 |
+| 9 | `app/src/app/DocPane.svelte` | dòng 560–628 | 560–628 | 269 |
 | 10 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–75 | 1–75 | 496 |
 | 11 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 600–777 | 600–777 | 867 |
-| 12 | `app/src/app/StudioPage.svelte` | dòng 320–365 | 320–365 | 310 |
-| 13 | `app/src/app/StudioPage.svelte` | dòng 1645–1670 | 1645–1670 | 169 |
-| 14 | `app/src/app/StudioPage.svelte` | dòng 2234–2268 | 2234–2268 | 84 |
+| 12 | `app/src/app/StudioPage.svelte` | dòng 320–365 | 320–365 | 244 |
+| 13 | `app/src/app/StudioPage.svelte` | dòng 1645–1670 | 1645–1670 | 115 |
+| 14 | `app/src/app/StudioPage.svelte` | dòng 2234–2268 | 2234–2268 | 136 |
 | 15 | `app/src/lib/editor/find-match.ts` | dòng 1–117 | 1–117 | 590 |
+| 16 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 474–499 | 474–499 | 153 |
+| 17 | `app/src/lib/editor/find-replace.ts` | dòng 1–120 | 1–120 | 593 |
 
 ## Mục tiêu
 
@@ -72,7 +74,7 @@
 | 9 | Chương của kết quả vừa bị xóa | báo lỗi ở khung phụ, Chương 80 không ảnh hưởng |
 | 10 | 1.100 px, Hai cột đang hiện thành một khung, còn một khung phụ, đóng bản chính | cạnh tiêu đề có «Viết tiếp», «Chọn Chương…» của P-F10; nay không có lối nào vì không có ô trống |
 | 11 | Đang viết Chương 80, mở tab mới, Mở nhanh gõ «12», Enter | Chương 12 mở **vào ô trống của tab mới**, chỉ đọc, như «Chọn Chương khác…»; Chương 80 ở tab cũ còn nguyên. Nay Chương 12 thay chỗ Chương 80, tab mới vẫn trống (MD-189). Dòng «Viết tiếp» vẫn về bản chính |
-| 11b | Đang viết Chương 80, Mở nhanh hay trang Truyện mở Chương 12 vào khung Chính (không qua Tìm kiếm) | hiện «← Về Chương 80 đang viết» như khi mở từ Tìm kiếm, ở mọi cỡ cửa sổ; gõ ở Chương 12 thì dòng này mất. Nay không có lối về, và nút «Trở lại vùng viết» vẫn ở Chương 12 (MD-295) |
+| 11b | Đang viết Chương 80, **mọi lối** mở Chương khác vào khung Chính không qua Tìm kiếm: Mở nhanh, trang Truyện, Chương trước, Chương sau ([P-E85](P-E85-chuong-truoc-sau-trong-soan-thao.md), bên gộp sau nối); trừ «Chương mới» | hiện «← Về Chương 80 đang viết» như khi mở từ Tìm kiếm, ở mọi cỡ cửa sổ; gõ ở Chương 12 thì dòng này mất. Nay không có lối về, và nút «Trở lại vùng viết» vẫn ở Chương 12 (MD-295) |
 | 11c | Hết chỗ, đang viết, gọi «@Hạnh» rồi «@ông Sáu» mở ở khung bên (chủ dự án 31/12 22:03, đổi chốt A1.2 #116) | hồ sơ sau **thay** khung hồ sơ vừa mở bằng «@», không hỏi; khung Chương, khung đang sửa, hồ sơ mở bằng cách khác thì vẫn hỏi như nay |
 
 ## Phạm vi sửa

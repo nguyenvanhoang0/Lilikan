@@ -753,6 +753,14 @@
           {t("library.resume.line", { place: point.line })}
           {#if point.note !== null}<span>{point.note}</span>{/if}
         </p>
+      {:else if ready && point.kind === "archived"}
+        <div class="archived" data-resume-line>
+          <span>{point.line}</span>
+          <Button
+            label={t("resume.notice.view_archive")}
+            onclick={point.view}
+          />
+        </div>
       {:else if ready && point.kind === "error"}
         <div data-resume-line>
           <ErrorState error={point.error} onretry={point.retry} />
@@ -763,16 +771,20 @@
       <div class="actions">
         {#if !empty}
           {#if point.kind === "point"}
-            <Button
-              variant="primary"
-              label={t("resume.card.resume")}
-              {busy}
-              onclick={open}
-            />
+            <span class="resume-action" data-resume-action>
+              <Button
+                variant="primary"
+                label={t("resume.card.resume")}
+                {busy}
+                onclick={open}
+              />
+            </span>
           {/if}
           <NewDraftButton
             label={t("library.draft.new")}
-            variant={point.kind === "none" ? "primary" : "secondary"}
+            variant={point.kind === "none" || point.kind === "archived"
+              ? "primary"
+              : "secondary"}
             busy={creatingDraft}
             locked={draftLocked}
             shortcut
@@ -884,6 +896,23 @@
 
   .resume span::before {
     content: "· ";
+  }
+
+  .archived {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin-block-start: var(--space-1);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  /* Chỉ để tìm lại nút khi trả focus. */
+  .resume-action {
+    display: contents;
   }
 
   h1 {

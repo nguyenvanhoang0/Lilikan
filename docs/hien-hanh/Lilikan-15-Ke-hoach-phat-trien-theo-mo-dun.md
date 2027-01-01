@@ -141,7 +141,7 @@ Mỗi bước có thể chia thành nhiều phiên nhỏ. Chia theo kết quả 
 | Viết tiếp (dải báo, thanh trạng thái; màn P-B76) | P-E26 | P-B95 đã gộp. Viết tiếp theo khung đang sửa, không theo bản chính. Sửa cách chọn câu: có `lost_version_id` thì là mất phiên bản, kể cả khi mở từ khung dự phòng; `notfound.object` không nói «đang ở Lưu trữ», không có «Xem trong Lưu trữ»; không có gì để mở thì không hiện dải |
 | Bộ công cụ (bật tắt mô-đun) | P-E04 | P-C25 (P-C24, P-C26, P-C27 đã gộp) |
 | Ý tưởng | P-B46 (ghi, sửa, thẻ) | P-E06 (nơi dùng, đổi tên và bỏ thẻ); Ghi ý nhanh, Duyệt nhanh P-E29; ca tìm trong danh sách kiểm sau P-B54, P-B87 |
-| Wiki | P-B47 (đọc), P-E05 (tạo, đổi tên, Lưu trữ) | P-M77 cho bí danh đã gộp; P-M81 cho trang soạn; trang soạn P-E31; gộp hồ sơ P-E30 (lõi P-M82 đã gộp); khi trang Tìm kiếm hiện hồ sơ thì trả lại câu nhắc tìm theo tên; Wiki ở trang Quyển P-E32, chờ P-M87 |
+| Wiki | P-B47 (đọc), P-E05 (tạo, đổi tên, Lưu trữ) | P-M77 cho bí danh đã gộp; P-M81 cho trang soạn; trang soạn P-E31; gộp hồ sơ P-E30 (lõi P-M82 đã gộp); khi trang Tìm kiếm hiện hồ sơ thì trả lại câu nhắc tìm theo tên; Wiki ở trang Quyển P-F41, Phần 2 |
 | Hành trình viết | P-B49 (Phiên, Cột mốc) | P-E07 (Mục tiêu viết); Sản lượng: lõi P-M95, màn P-E34 |
 | Cần xử lý | P-E10 | — |
 | Tiến độ | P-E09 | — |

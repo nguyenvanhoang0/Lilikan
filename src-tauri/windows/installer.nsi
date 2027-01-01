@@ -474,7 +474,8 @@ FunctionEnd
 
 ; Uninstaller Pages
 ; 1. Confirm uninstall page
-; Lilikan: không có ô xóa dữ liệu ở trang này.
+; Lilikan: không có ô xóa dữ liệu ở trang này; câu đầu trang nói bản đang viết còn lại ở đâu (P-F70).
+!define MUI_UNCONFIRMPAGE_TEXT_TOP "$(uninstallKeepsWork)"
 !define MUI_PAGE_CUSTOMFUNCTION_PRE un.SkipIfPassive
 !insertmacro MUI_UNPAGE_CONFIRM
 

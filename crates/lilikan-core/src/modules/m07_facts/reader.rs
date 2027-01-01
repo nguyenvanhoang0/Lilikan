@@ -1,7 +1,7 @@
 //! Bên cung cấp hợp đồng đọc `moc.v1` (phiếu P-M59).
 use super::*;
 use crate::contracts::{ID_BATCH_SIZE, facts::v1 as facts};
-use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Đọc dữ kiện theo thứ tự kể của Timeline và chuyển hướng của Wiki do bên gọi nối vào.
 pub struct FactsReader<'a, T, W> {
@@ -30,7 +30,7 @@ where
             profile_id: request.profile_id,
             attribute_code: &request.attribute_code,
         }
-        .state_at(unit, request.phase)
+        .read_at(unit, request.phase)
         .and_then(TryInto::try_into)
         .map_err(provider_off)
     }
@@ -67,7 +67,8 @@ where
         )?;
         let to = unit(request.to_chapter_id, request.to_scene_id, "to_chapter_id")?;
         let attribute_code = Some(request.attribute_code.as_str());
-        readable_story(tx, request.context_id, attribute_code).map_err(provider_off)?;
+        let story = readable_story(tx, request.context_id, attribute_code).map_err(provider_off)?;
+        let many = many_value_codes(tx, Uuid::from_bytes(story))?.contains(&request.attribute_code);
         let units = narrative_units(tx, self.timeline, request.context_id).map_err(provider_off)?;
         let positions = Positions::new(&units);
         let first = positions.first(from).ok_or_else(missing)?;
@@ -80,10 +81,12 @@ where
             return Err(invalid(field, "invalid"));
         }
 
-        let mut by_profile = BTreeMap::<_, Vec<_>>::new();
+        // Ở trường nhiều điều, mỗi điều có đoạn riêng nên tính riêng từng giá trị.
+        let mut series = BTreeMap::<_, Vec<_>>::new();
         for fact in Fact::load(tx, request.context_id, None, attribute_code, false)? {
-            by_profile
-                .entry(fact.subject)
+            let item = many.then(|| fact.value.to_string());
+            series
+                .entry((fact.subject, item))
                 .or_default()
                 .push(Placed::new(fact, &positions));
         }
@@ -91,8 +94,8 @@ where
             hits: vec![],
             unresolved: vec![],
         };
-        for (&profile, placed) in &by_profile {
-            let runs = runs(placed, first, last);
+        for (&(profile, _), placed) in &series {
+            let runs = runs(placed, first, last, many);
             if runs
                 .iter()
                 .any(|r| matches!(r.state.status, Status::Undetermined(_) | Status::Conflict))
@@ -132,6 +135,7 @@ where
         ids.sort_unstable();
         ids.dedup();
         let current = self.current_profiles(tx, &ids)?;
+        result.unresolved.dedup();
         result.unresolved.retain(|id| current.contains(id));
         result.hits.retain(|h| current.contains(&h.profile_id));
         result.hits.sort_by_key(|h| (h.from_index, h.profile_id));
@@ -234,15 +238,20 @@ struct Placed {
 
 impl Placed {
     fn new(fact: Fact, positions: &Positions) -> Self {
-        Self {
-            start: positions.first(fact.start),
-            end: positions.first(fact.end),
-            fact,
-        }
+        let (start, end) = span(
+            fact.start,
+            fact.end,
+            |b| positions.first(b),
+            |b| positions.last(b),
+        );
+        Self { start, end, fact }
     }
 
     // Khoảng hỏi luôn nằm trong dãy nên không cần nhánh «sau đơn vị cuối» của `coverage_within`.
     fn coverage(&self, i: u64) -> Coverage {
+        if self.fact.nowhere(self.start) {
+            return Coverage::Outside;
+        }
         coverage_at((self.fact.start, self.start), (self.fact.end, self.end), i)
     }
 }
@@ -255,7 +264,7 @@ struct Run {
 }
 
 // Cách phủ chỉ đổi tại đầu, ngay sau đầu (cuối chưa rõ chỉ chắc chắn ở đúng đơn vị đầu) và tại cuối.
-fn runs(placed: &[Placed], first: u64, last: u64) -> Vec<Run> {
+fn runs(placed: &[Placed], first: u64, last: u64, many: bool) -> Vec<Run> {
     let mut starts = BTreeSet::from([first]);
     for p in placed {
         starts.extend(
@@ -266,13 +275,21 @@ fn runs(placed: &[Placed], first: u64, last: u64) -> Vec<Run> {
         );
     }
     let starts: Vec<_> = starts.into_iter().collect();
+    let state = |i| {
+        if many {
+            let covered = placed.iter().map(|p| (&p.fact, p.coverage(i), p.start));
+            StateAt::of_items(&items(covered))
+        } else {
+            StateAt::pick(placed.iter().map(|p| (&p.fact, p.coverage(i))))
+        }
+    };
     starts
         .iter()
         .enumerate()
         .map(|(n, &from)| Run {
             from,
             to: starts.get(n + 1).map_or(last, |next| next - 1),
-            state: StateAt::pick(placed.iter().map(|p| (&p.fact, p.coverage(from)))),
+            state: state(from),
         })
         .collect()
 }
@@ -328,23 +345,44 @@ fn changes(runs: &[Run]) -> Vec<Stretch<'_>> {
         .collect()
 }
 
-impl TryFrom<StateAt> for facts::StateAt {
+fn reason(code: &str) -> Result<facts::UndeterminedReason, AppError> {
+    use facts::UndeterminedReason as Reason;
+    match code {
+        "boundary_missing" => Ok(Reason::BoundaryMissing),
+        "uncertain_boundary" => Ok(Reason::UncertainBoundary),
+        "author_undecided" => Ok(Reason::AuthorUndecided),
+        _ => Err(AppError::new("internal.bug").with_detail(code)),
+    }
+}
+
+impl TryFrom<StateItem> for facts::StateItem {
     type Error = AppError;
 
-    fn try_from(state: StateAt) -> Result<Self, AppError> {
-        use facts::{StateStatus, UndeterminedReason as Reason};
+    fn try_from(item: StateItem) -> Result<Self, AppError> {
+        Ok(Self {
+            status: match item.reason {
+                None => facts::StateStatus::Value,
+                Some(_) => facts::StateStatus::Undetermined,
+            },
+            value: item.value,
+            reason: item.reason.map(reason).transpose()?,
+            fact_ids: item.fact_ids,
+        })
+    }
+}
+
+impl TryFrom<Reading> for facts::StateAt {
+    type Error = AppError;
+
+    fn try_from(reading: Reading) -> Result<Self, AppError> {
+        use facts::StateStatus;
+        let Reading { state, items, base } = reading;
         let (status, value, reason) = match state.status {
             Status::Value(value) => (StateStatus::Value, value, None),
             Status::Conflict => (StateStatus::Conflict, Value::Null, None),
             Status::Empty => (StateStatus::Empty, Value::Null, None),
             Status::Undetermined(code) => {
-                let reason = match code {
-                    "boundary_missing" => Reason::BoundaryMissing,
-                    "uncertain_boundary" => Reason::UncertainBoundary,
-                    "author_undecided" => Reason::AuthorUndecided,
-                    _ => return Err(AppError::new("internal.bug").with_detail(code)),
-                };
-                (StateStatus::Undetermined, Value::Null, Some(reason))
+                (StateStatus::Undetermined, Value::Null, Some(reason(code)?))
             }
         };
         Ok(Self {
@@ -352,6 +390,10 @@ impl TryFrom<StateAt> for facts::StateAt {
             value,
             reason,
             fact_ids: state.fact_ids,
+            items: items
+                .map(|items| items.into_iter().map(TryInto::try_into).collect())
+                .transpose()?,
+            base,
         })
     }
 }

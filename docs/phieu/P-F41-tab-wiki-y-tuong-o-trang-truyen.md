@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 05:55 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, Wiki, Ý tưởng.
-- **Bản sửa của** Không có. Gộp P-E32 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Tách 30/12 từ [P-F18](P-F18-trang-truyen-co-tab.md) theo mô phỏng [#1329](https://github.com/nguyenvanhoang0/Lilikan/pull/1329). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 31/12 theo mô phỏng [#1696](https://github.com/nguyenvanhoang0/Lilikan/pull/1696).
+- **Bản sửa của** Không có. Gộp P-E32 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Tách 30/12 từ [P-F18](P-F18-trang-truyen-co-tab.md) theo mô phỏng [#1329](https://github.com/nguyenvanhoang0/Lilikan/pull/1329). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 31/12 theo mô phỏng [#1696](https://github.com/nguyenvanhoang0/Lilikan/pull/1696). TL sửa 1/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2330.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 0:24](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0024-ho-so-wiki.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1696 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249) ([P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) đã gộp #1313) ([P-F18](P-F18-trang-truyen-co-tab.md) đã gộp #1387); **Mở khóa** —
@@ -13,21 +13,21 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–89 | 1–89 | 382 |
-| 2 | `app/src/lib/features/wiki-browse/live.ts` | dòng 66–155 | 66–155 | 381 |
+| 1 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–89 | 1–89 | 384 |
+| 2 | `app/src/lib/features/wiki-browse/live.ts` | dòng 66–155 | 66–155 | 387 |
 | 3 | `app/src/lib/features/ideas/CaptureDialog.svelte` | dòng 59–134 | 59–134 | 281 |
-| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 406–469 | 406–469 | 122 |
+| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 406–469 | 406–469 | 114 |
 | 5 | `app/src/lib/features/ideas/leave.ts` | dòng 1–40 | 1–40 | 171 |
 | 6 | `docs/thiet-ke/bang/B2-Chi-tiet-truyen.dc.html` | dòng 166–173 | 166–173 | 123 |
 | 7 | `docs/phieu/P-M87-ho-so-wiki-theo-quyen.md` | dòng 28–60 | 28–60 | 493 |
-| 8 | `app/src/lib/features/wiki-browse/WikiBrowse.svelte` | dòng 1–90 | 1–90 | 336 |
+| 8 | `app/src/lib/features/wiki-browse/WikiBrowse.svelte` | dòng 1–90 | 1–90 | 382 |
 | 9 | `app/src/lib/features/library/VolumePage.svelte` | dòng 1–69 | 1–69 | 419 |
 | 10 | `docs/thiet-ke/van-ban/B3-Chi-tiet-quyen.md` | dòng 1–37 | 1–37 | 169 |
-| 11 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 160–246 | 160–246 | 385 |
-| 12 | `app/src/lib/features/wiki-browse/live.ts` | dòng 55–155 | 55–155 | 436 |
-| 13 | `app/src/lib/shell/registry.ts` | dòng 10–129 | 10–129 | 601 |
-| 14 | `app/src/app/router.ts` | dòng 94–110 | 94–110 | 124 |
-| 15 | `app/src/app/App.svelte` | dòng 573–638 | 573–638 | 390 |
+| 11 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 160–246 | 160–246 | 400 |
+| 12 | `app/src/lib/features/wiki-browse/live.ts` | dòng 55–155 | 55–155 | 453 |
+| 13 | `app/src/lib/shell/registry.ts` | dòng 10–129 | 10–129 | 620 |
+| 14 | `app/src/app/router.ts` | dòng 94–110 | 94–110 | 107 |
+| 15 | `app/src/app/App.svelte` | dòng 573–638 | 573–638 | 255 |
 | 16 | `app/src/lib/features/wiki-browse/new-profile.ts` | dòng 50–82 | 50–82 | 108 |
 | 17 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–60 | 1–60 | 424 |
 
@@ -47,6 +47,7 @@
 | 6 | Còn chữ chưa lưu ở Ý tưởng mà đổi tab | qua `leave.ts` và cổng chung, một câu hỏi |
 | 7 | Tắt Wiki, tắt Ý tưởng khi đang đứng ở tab đó | tab mất, về «Quyển và Chương» |
 | 8 | Truyện chưa có ý nào, chưa có hồ sơ nào | câu lần đầu, không phải «không khớp» |
+| 8b | Bộ hai: Truyện mới chưa có hồ sơ, Dùng chung có 20 (MD-310) | tab có «Thêm từ Dùng chung…»: hộp danh sách có ô tìm, đánh dấu nhiều hồ sơ, bấm một lần. Tab trống thì câu lần đầu nêu số và kèm nút này. Gọi `wiki_profile_share` lần lượt; lỗi giữa chừng thì nói đã thêm mấy, còn mấy, có Thử lại |
 | 10 | Ở cột Ý tưởng của Soạn thảo, mở một ý ra trang đầy đủ (`#/p/ideas?id=…`) | trang Ý tưởng của Thư viện, đúng ý đó: địa chỉ không có `story` thì giữ trang riêng và mọi tham số; có `story` thì mở tab của Truyện |
 | 11 | «Xem cả Thư viện» rồi Lùi | về đúng tab |
 | 9 | Kho chỉ đọc | đọc được, nút ghi mờ kèm lý do |
@@ -85,6 +86,7 @@
 | 2 | Tạo hồ sơ từ đó | thuộc Quyển 2 |
 | 3 | «Đổi Quyển…» rồi Hoàn tác; mất phản hồi, gửi lại rồi Hoàn tác | về đúng Quyển cũ ở cả hai |
 | 4 | Quyển 2 tắt Wiki | không có lối vào, ô chọn Quyển không có Quyển 2 |
+| 4b | Truyện tắt Wiki, Quyển 2 bật riêng | có lối vào, đọc được; nút tạo và «Đổi Quyển…» mờ, kèm «Bật Wiki cho cả Truyện để tạo và sửa hồ sơ», như hàng 5 của [P-F62](P-F62-bo-cong-cu-noi-that.md). Không đổi lõi: hồ sơ thuộc Truyện |
 | 5 | Hồ sơ mở bằng địa chỉ | biết đang ở Quyển nào, «Đổi Quyển…» chọn sẵn |
 | 6 | Mở hồ sơ rồi «Quay lại» | đúng danh sách của Quyển 2, đúng chỗ cuộn |
 

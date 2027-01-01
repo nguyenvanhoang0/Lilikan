@@ -23,6 +23,9 @@
     settingsHref?: string;
     inSettings?: boolean;
     vaultClosed?: boolean;
+    // Mở hay đóng Trợ giúp ngay trên màn chưa mở kho (phiếu P-F70).
+    onhelp?: () => void;
+    inHelp?: boolean;
     position?: "left" | "right" | "top" | "bottom";
   }
 
@@ -38,6 +41,8 @@
     settingsHref,
     inSettings = false,
     vaultClosed = false,
+    onhelp,
+    inHelp = false,
     position = "left",
   }: Props = $props();
 
@@ -174,14 +179,19 @@
     "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1",
   )}
   {#if vaultClosed}
-    {@render navItem(
-      undefined,
-      false,
-      t("shell.nav.help"),
-      t("shell.nav.vault_closed_hint", { name: t("shell.nav.help") }),
-      t("shell.nav.vault_closed_reason"),
-      "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM9 9a3 3 0 1 1 4.6 2.5c-1 .6-1.6 1.2-1.6 2.5M12 17h.01",
-    )}
+    <button
+      type="button"
+      class="item"
+      aria-label={t("shell.nav.help")}
+      aria-pressed={inHelp}
+      onclick={onhelp}
+    >
+      {@render icon(
+        "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM9 9a3 3 0 1 1 4.6 2.5c-1 .6-1.6 1.2-1.6 2.5M12 17h.01",
+      )}
+      <span data-nav-label>{t("shell.nav.help")}</span>
+      {@render tip(t("shell.nav.help"))}
+    </button>
   {/if}
 </nav>
 

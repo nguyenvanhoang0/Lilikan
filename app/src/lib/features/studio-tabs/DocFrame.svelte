@@ -27,6 +27,8 @@
     canSwap: boolean;
     // Liền khung và Một khung: quyền sửa báo bằng chấm ở đầu khung thay viền.
     flat: boolean;
+    // Vùng khung chỉ còn một ô: khung là một tờ giấy đứng giữa nền bàn (P-F01, Phần 2).
+    single: boolean;
     onmain: () => void;
     onedit: () => void;
     onswap: () => void;
@@ -45,11 +47,20 @@
     readOnly,
     canSwap,
     flat,
+    single,
     onmain,
     onedit,
     onswap,
     onclose,
   }: Props = $props();
+
+  // Khung vẫn chiếm cả ô để bấm và lăn chuột ở nền bàn hai bên tới được bài; chỉ tờ giấy vẽ hẹp lại. Độ rộng giấy do
+  // CSS tính, ở đây chỉ đo phần bàn để đầu khung và dải báo nằm trong giấy.
+  let frameWidth = $state(0);
+  let sheetWidth = $state(0);
+  const desk = $derived(
+    single && sheetWidth > 0 ? Math.max(0, (frameWidth - sheetWidth) / 2) : 0,
+  );
 
   // Nút mờ nói lý do thay cho việc nó làm; tên nút giữ nguyên để trình đọc màn hình đọc cả hai.
   const hintFor = (hint: string) =>
@@ -88,6 +99,9 @@
 <section
   class="frame"
   class:flat
+  class:single
+  style:--desk={`${desk}px`}
+  bind:clientWidth={frameWidth}
   data-editing={editing}
   data-role={frame.role}
   aria-label={t(
@@ -99,6 +113,9 @@
     { role, doc: frame.label },
   )}
 >
+  {#if single}
+    <div class="sheet" data-sheet bind:offsetWidth={sheetWidth}></div>
+  {/if}
   <header hidden={bare}>
     {#if editing && flat}<span class="dot" aria-hidden="true"></span>{/if}
     {#if !unnamedRole}<span class="role">{role}</span>{/if}
@@ -184,6 +201,9 @@
 
 <style>
   .frame {
+    /* Lề của thân khung; vùng viết lấn hết lề này để bấm đâu trên giấy cũng tới bài (DocPane). */
+    --frame-side: calc(var(--space-5) + var(--desk));
+    --frame-end: var(--space-4);
     position: relative;
     display: flex;
     flex-direction: column;
@@ -202,6 +222,37 @@
     border: 0;
     border-radius: 0;
     box-shadow: none;
+  }
+
+  .frame.single {
+    isolation: isolate;
+    background: transparent;
+  }
+
+  /* `ch` tính theo phông của chính phần tử, nên tờ giấy mang phông và cỡ chữ của vùng viết. Đệm hai bên theo A0
+     (76 + 64 px), chia đều. */
+  .sheet {
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline: 0;
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: calc(
+      var(--writing-measure) + var(--space-8) + var(--space-1) + 2 *
+        var(--space-6) + 2 * var(--border-width)
+    );
+    margin-inline: auto;
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-paper);
+    background: var(--color-paper);
+    box-shadow: var(--shadow-paper);
+    font-family: var(--font-writing);
+    font-size: var(--font-size-writing);
+  }
+
+  .frame.single > header {
+    margin-inline: calc(var(--desk) + var(--border-width));
   }
 
   .frame[data-editing="true"]:not(.flat) {
@@ -356,7 +407,14 @@
     flex: 1;
     min-height: 0;
     overflow: auto;
-    padding: 0 var(--space-5) var(--space-4);
+    padding: 0 var(--frame-side) var(--frame-end);
+  }
+
+  /* Luôn chừa chỗ thanh cuộn, và báo bề rộng chỗ đó để vùng viết giữ cột chữ ở giữa tờ giấy. Chừa cả hai bên thì
+     dải bên trái bấm vào không tới bài. */
+  .frame.single .body {
+    --frame-gutter: var(--scrollbar-size);
+    scrollbar-gutter: stable;
   }
 
   /* So sánh đặt hai bản cạnh nhau: lề hẹp để mỗi bản đủ `COMPARE_PANE_TEXT_MIN` (`layout.ts`). */
@@ -367,7 +425,8 @@
   /* Khoảng trống đầu bài cuộn theo bài: đệm của khung cuộn sẽ đẩy thanh tìm dính xuống, chữ lọt lên phía trên. */
   .body::before {
     display: block;
-    block-size: var(--space-5);
+    /* `--focus-lead`: chỗ trống tạm khi Tập trung ở đầu Chương (P-E87). */
+    block-size: calc(var(--space-5) + var(--focus-lead, 0px));
     content: "";
   }
 

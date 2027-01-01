@@ -28,6 +28,8 @@
     features: ScopeFeatures;
     // Khung đang sửa; không khung nào sửa được thì là khung Chính.
     pane: DocPaneApi | undefined;
+    // Khung đang xem khi Tập trung: số tiếng theo khung này, trạng thái lưu vẫn theo `pane` (P-E87).
+    viewed?: DocPaneApi;
     target: DocTarget | null;
     // `undefined` khi chưa đọc được chỗ của Doc.
     story: StoryId | null | undefined;
@@ -43,12 +45,15 @@
     // Mở cột Kiểm tra (phiếu P-E27).
     onwords: () => void;
     onleave: () => void;
+    // Có khi đang Tập trung.
+    onexit?: () => void;
   }
 
   let {
     commands,
     features,
     pane,
+    viewed = pane,
     target,
     story,
     frames,
@@ -62,6 +67,7 @@
     onwords,
     enabled,
     ontoggle,
+    chapterLength,
     readBackup,
     backupChanges,
     onreview,
@@ -70,6 +76,7 @@
     vaultFolder,
     onconnected,
     onleave,
+    onexit,
   }: Props = $props();
 
   const CLOCK = new Intl.DateTimeFormat("vi", {
@@ -85,7 +92,6 @@
 
   let versions = $state.raw<VerListRes | null>(null);
   let reviewCount = $state(0);
-  let goal = $state<number | null>(null);
   let todayGoal = $state<string | null>(null);
   let backup = $state.raw<LastBackup | null>(null);
   // Tăng khi tác giả trở lại cửa sổ: số có thể đã đổi ở nơi khác, hoặc đã sang ngày mới.
@@ -95,7 +101,7 @@
     new Set(LIVE_STATUS_ITEMS.filter((item) => enabled[item])),
   );
   const opened = $derived(pane?.openedDoc() ?? null);
-  const counts = $derived(pane?.counts() ?? null);
+  const counts = $derived(viewed?.counts() ?? null);
   const savedAt = $derived(pane?.savedAt() ?? null);
   const saveError = $derived(pane?.saveError() ?? null);
   const retryingSince = $derived(pane?.retryingSince() ?? null);
@@ -168,16 +174,6 @@
     );
   });
 
-  $effect(() => {
-    void visit;
-    return load(
-      () => commands.cfgLocalGet({ key: "ed.chapter_length", target: null }),
-      (value) =>
-        // Kho chưa đặt thì lõi trả mặc định của danh mục.
-        (goal = typeof value?.value === "number" ? value.value : null),
-    );
-  });
-
   // Chuỗi như `docKey`. Bản thảo độc lập là một phạm vi sao lưu riêng.
   const backupKey = $derived.by(() => {
     if (story === undefined || !target) return null;
@@ -241,7 +237,7 @@
     language: "",
     languages: 0,
     reviewCount,
-    goal,
+    goal: chapterLength,
     todayGoal,
     ideas: 0,
     sessionMinutes: 0,
@@ -288,6 +284,7 @@
     onretry={() => void pane?.saveAgain()}
     {onbackup}
     {onleave}
+    {onexit}
   />
 </div>
 {#if recovery}

@@ -2,23 +2,23 @@
 
 - **Tạo lúc** 2026-12-29 18:45 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo.
-- **Bản sửa của** Không có. Gộp P-F72 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu mục đích 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1811-viet-hang-ngay.md), nửa đầu MD-09; 16 §Duyệt nhanh trong Soạn thảo. TL sửa 30/12 theo [đối chiếu mục đích 11:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1112-cai-dat.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md). TL sửa 31/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2130.md).
+- **Bản sửa của** Không có. Gộp P-F72 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu mục đích 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1811-viet-hang-ngay.md), nửa đầu MD-09; 16 §Duyệt nhanh trong Soạn thảo. TL sửa 30/12 theo [đối chiếu mục đích 11:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1112-cai-dat.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md). TL sửa 31/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2130.md). TL sửa 1/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2330.md).
 
 - **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp #1139) ([P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) đã gộp #1296); **Mở khóa** —
 
 ## Mục lục đọc
 
-**7 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E85`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E85`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 724–756 | 724–756 | 113 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 724–756 | 724–756 | 155 |
 | 2 | `app/src/lib/features/library/story-reader.svelte.ts` | dòng 100–126 | 100–126 | 113 |
 | 3 | `docs/hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md` | dòng 147–154 | 147–154 | 201 |
 | 4 | `app/src/lib/features/command-palette/StudioPalette.svelte` | dòng 1–163 | 1–163 | 512 |
-| 5 | `app/src/lib/features/command-palette/commands.ts` | dòng 55–110 | 55–110 | 185 |
-| 6 | `app/src/lib/features/command-palette/studio-commands.ts` | dòng 1–131 | 1–131 | 473 |
+| 5 | `app/src/lib/features/command-palette/commands.ts` | dòng 55–110 | 55–110 | 229 |
+| 6 | `app/src/lib/features/command-palette/studio-commands.ts` | dòng 1–131 | 1–131 | 494 |
 | 7 | `docs/thiet-ke/van-ban/T2-Quy-tac-bo-cong-cu.md` | dòng 40–52 | 40–52 | 406 |
 
 ## Mục tiêu
@@ -51,7 +51,7 @@ Viết xong Chương 3, cuộn tới cuối bài có «Chương mới»: bấm l
 - Hàng này nằm **dưới** chữ cuối bài, trong vùng cuộn, không chiếm chỗ khi đang viết giữa bài; không đè thanh trạng thái.
 - Tạo Chương dùng đúng đường của trang Truyện, giữ `op_id` khi thử lại.
 - **Mở ở đâu:** Chương trước, Chương sau mở ngay trong khung đang đứng, giữ vai trò của khung, gồm cả quyền sửa; chỉ «Chương mới» mở ở khung Chính.
-- Phím đặt sẵn **Alt+PageUp**, **Alt+PageDown** cho Chương trước, Chương sau, bắt ở `StudioPage.svelte` theo khung đang có con trỏ; `shortcuts.ts` chỉ là bảng phím hiện ở Cài đặt, thêm dòng ở đó nữa: app chưa cho tác giả tự gán phím (MD-142).
+- Phím đặt sẵn **Alt+PageUp**, **Alt+PageDown** cho Chương trước, Chương sau, bắt ở `StudioPage.svelte` theo khung đang có con trỏ; khai hai lệnh trong `COMMANDS` ở `shortcuts.ts` và chỗ bắt phím đọc tổ hợp từ đó, không ghi cứng: [P-F33](P-F33-cai-dat-chung-tim-duoc-dat-lai-duoc.md) sẽ cho tác giả tự gán (MD-142).
 - Thiết kế chưa vẽ hàng này: ghi Chỗ lệch.
 
 ## Miền hỗ trợ

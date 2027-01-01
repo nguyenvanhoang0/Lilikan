@@ -88,6 +88,7 @@ pub(super) struct Style {
     pub run: RunStyle,
     pub list: ListRef,
     pub page_break: Option<bool>,
+    pub centered: Option<bool>,
 }
 
 #[derive(Default)]
@@ -217,6 +218,7 @@ impl Definition {
             "basedOn" => self.parent = value(element)?.map(Into::into),
             "outlineLvl" => self.outline = outline(element)?,
             "pageBreakBefore" => self.style.page_break = Some(toggle(element)?),
+            "jc" => self.style.centered = Some(is_centered(element)?),
             "numId" => self.style.list.list = value(element)?.map(Into::into),
             "ilvl" => self.style.list.level = level(element)?,
             _ => {}
@@ -254,6 +256,7 @@ impl Definition {
                 level: own.list.level.or(parent.list.level),
             },
             page_break: own.page_break.or(parent.page_break),
+            centered: own.centered.or(parent.centered),
         }
     }
 }
@@ -265,6 +268,10 @@ pub(super) fn outline(element: &BytesStart<'_>) -> Result<Option<u8>, AppError> 
 
 pub(super) fn level(element: &BytesStart<'_>) -> Result<Option<usize>, AppError> {
     Ok(value(element)?.and_then(|level| level.trim().parse().ok()))
+}
+
+pub(super) fn is_centered(element: &BytesStart<'_>) -> Result<bool, AppError> {
+    Ok(value(element)?.as_deref() == Some("center"))
 }
 
 /// Cấp đề mục 1–9 từ `w:outlineLvl`.

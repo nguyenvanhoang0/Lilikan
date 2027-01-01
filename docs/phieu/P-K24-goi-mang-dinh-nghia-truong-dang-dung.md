@@ -2,20 +2,23 @@
 
 - **Tạo lúc** 2026-12-31 22:55 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu, phục hồi, nhập gói; [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md).
-- **Bản sửa của** Không có. Câu 1 của lượt duyệt [#1651](https://github.com/nguyenvanhoang0/Lilikan/pull/1651) ([P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md)); TL chọn cách A 31/12. Việc «định nghĩa chưa dùng» mà [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) để lại, chưa phiếu nào nhận.
+- **Bản sửa của** Không có. Câu 1 của lượt duyệt [#1651](https://github.com/nguyenvanhoang0/Lilikan/pull/1651) ([P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md)); TL chọn cách A 31/12. Việc «định nghĩa chưa dùng» mà [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) để lại, chưa phiếu nào nhận. TL sửa 1/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2330.md). TL sửa 1/1 theo mô phỏng [#1751](https://github.com/nguyenvanhoang0/Lilikan/pull/1751). TL sửa 1/1 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0530.md).
 
-- **Làn** A · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, M2) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md); **Mở khóa** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
+- **Làn** A · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, M2) · **Mô phỏng** #1751 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) đã gộp #1651); **Mở khóa** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K24`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**6 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K24`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 300–400 | 300–400 | 301 |
+| 1 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 300–400 | 300–400 | 309 |
 | 2 | `crates/lilikan-core/src/modules/m02_wiki/package/load/fields.rs` | dòng 1–190 | 1–190 | 502 |
 | 3 | `docs/phieu/P-M34-codec-goi-wiki.md` | dòng 30–60 | 30–60 | 796 |
+| 4 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 140–170 | 140–170 | 98 |
+| 5 | `crates/lilikan-core/src/modules/m02_wiki/package/conflicts.rs` | dòng 1–66 | 1–66 | 202 |
+| 6 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 1–60 | 1–60 | 209 |
 
 ## Mục tiêu
 
@@ -23,8 +26,8 @@ Trường «Tình trạng» của Ông Sáu ghi được nhiều điều cùng l
 
 ## Bất biến
 
-1. Trường nào còn được dùng ở **bất kỳ** bảng nào trong gói thì định nghĩa đi theo đủ: tên, kiểu, đơn vị, cờ «nhiều điều».
-2. Gói cũ nhập được như nay. Không đè định nghĩa đang có ở máy này.
+1. Trường nào còn được dùng ở **bất kỳ** bảng nào trong gói thì định nghĩa đi theo đủ: tên, kiểu, đơn vị, cờ «nhiều điều», và các lựa chọn của trường kiểu chọn.
+2. Gói cũ nhập được như nay. Không đè định nghĩa đang có ở máy này, trừ bật «nhiều điều» ở ca 5.
 
 ## Bảng ca
 
@@ -34,7 +37,10 @@ Trường «Tình trạng» của Ông Sáu ghi được nhiều điều cùng l
 | 2 | Trường tự tạo chỉ có bản ghi theo Chương; trường trỏ tới hồ sơ khác | — | tên, kiểu còn |
 | 3 | Trường chỉ còn ở bản ghi đã gỡ, ở lượt gộp có thể hoàn tác | — | đi theo, để hoàn tác sau phục hồi vẫn chạy |
 | 4 | Trường tự tạo chưa dùng ở đâu | — | đi theo gói của phạm vi chứa nó; nay mất khi phục hồi |
-| 5 | Hai bên cùng mã trường, khác tên hay khác cờ | — | giữ bản máy này; khác **kiểu** thì theo luật từ chối sẵn có, không ghi nửa chừng |
+| 5 | Hai bên cùng mã trường: gói **bật** «nhiều điều», máy này tắt | — | bật theo; không bản ghi nào mất, Chương 8 đọc như máy kia |
+| 5b | Gói tắt, máy này bật; khác tên | — | giữ bản máy này |
+| 5c | Khác **kiểu** | — | theo luật từ chối sẵn có, không ghi nửa chừng |
+| 5d | Hai máy cùng tự thêm lựa chọn «Lái đò» cho trường Nghề, khác ID; nhập gói; Chương 8 có bản ghi dùng lựa chọn đó | — | Chương 8 đọc ra «Lái đò»: giá trị trong bản ghi theo Chương đổi sang ID của máy này. Phục hồi cả kho thì ID giữ nguyên |
 | 6 | Gói tạo trước phiếu này | — | nhập như nay |
 | 7 | Nhập lại đúng gói; ngắt giữa chừng rồi làm lại | giữa hai lô | không trùng dòng |
 | 8 | Hồ sơ Dùng chung có trường tự tạo, dùng ở Truyện | — | định nghĩa theo phạm vi của hồ sơ, không chép sang Truyện |
@@ -46,8 +52,11 @@ Trường «Tình trạng» của Ông Sáu ghi được nhiều điều cùng l
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
-- Phần Wiki của gói chủ ghi định nghĩa; phần Dữ kiện không chép định nghĩa lần hai. Thêm dòng định nghĩa đứng riêng, không cần giá trị nền; trình đọc cũ gặp dòng lạ thì theo luật phiên bản codec sẵn có, nêu ở thân PR.
+- Phần Wiki của gói chủ ghi định nghĩa; phần Dữ kiện không chép định nghĩa lần hai. Thêm trường tùy chọn `attribute_defs` (kèm lựa chọn) vào bản ghi `wiki_catalog` **sẵn có**, giữ số phiên bản codec: trình đọc cũ bỏ qua trường lạ, gói cũ vắng trường thì như nay. Không thêm loại bản ghi. Chụp theo định nghĩa thuộc phạm vi của gói và phạm vi của các hồ sơ đi cùng, không đọc bảng của `m07_facts`.
+- Ca 5c: `conflicts.rs` nay chỉ xét hồ sơ, phải xét cả định nghĩa đứng riêng trước lô đầu.
+- Báo «đã bật nhiều điều» trên màn nhập: chưa có chỗ trong kết quả nhập, để ngoài phiếu này.
 - Định nghĩa nạp **trước** bản ghi theo mốc.
+- Ca 5d: phần Wiki trả bảng đổi ID lựa chọn của lượt nhập, phần Dữ kiện đổi giá trị theo bảng đó trước khi ghi. Bảng giữ được qua lần ngắt (ca 7), ở bảng sẵn có của N1; `crates/lilikan-core/src/foundation/n1_vault/import/` thêm vào Phạm vi đúng cho việc chuyển bảng này (phiếu cho phép).
 
 ## Miền hỗ trợ
 
