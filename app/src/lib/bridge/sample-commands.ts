@@ -39,6 +39,7 @@ import {
   type ImageSampleOptions,
 } from "./sample-images";
 import type { BackupSample } from "./backup-commands";
+import { sampleRegistry } from "./sample-registry";
 import {
   backupSampleOptions,
   INITIAL_VAULT,
@@ -951,6 +952,9 @@ export function sampleCommands(
   if (options.firstRun) backup.open(FIRST_RUN_VAULT);
   let hasVaultTarget =
     options.backup?.missing !== undefined || options.firstRun === true;
+  const registry = options.backup?.registry
+    ? sampleRegistry(options.backup.registry)
+    : null;
   const vaultTarget = (): VaultLastTarget | null =>
     hasVaultTarget
       ? {
@@ -1672,14 +1676,25 @@ export function sampleCommands(
         last_attempt: vaultTarget(),
       }),
     vaultRegistryList: () =>
-      Promise.resolve({ vaults: backup.vaults(), rebuilt: false }),
+      Promise.resolve(
+        registry?.list() ?? { vaults: backup.vaults(), rebuilt: false },
+      ),
     vaultRegistrySetPrimary: ({ vault_folder, take_backup_destination }) => {
       const result = backup.setPrimary(vault_folder, take_backup_destination);
       return result === null
         ? rejectWith(appError("vault.not_found"))
         : Promise.resolve(result);
     },
-    vaultOpen: ({ vault_folder, create_new }) => {
+    vaultOpen: ({ vault_folder, create_new, workspace }) => {
+      if (registry !== null && vault_folder === null && registry.waiting()) {
+        return registry.readable()
+          ? Promise.resolve({ status: "cancelled" })
+          : rejectWith(appError("io.unreadable"));
+      }
+      const listed = registry?.open({ vault_folder, workspace }) ?? false;
+      if (workspace !== undefined && !listed) {
+        return rejectWith(appError("vault.not_found"));
+      }
       if (vault_folder === null && options.backup?.found && !hasVaultTarget) {
         return Promise.resolve({ status: "cancelled" });
       }

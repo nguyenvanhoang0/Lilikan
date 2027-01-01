@@ -1659,12 +1659,16 @@
   ) {
     let targets: VaultLastGetRes | null = null;
     let lookupError: unknown = null;
+    let rebuilt: readonly VaultRegistryItem[] | null = null;
     try {
       targets = await commands.vaultLastGet({});
+      // Chỉ đọc số Chương của từng kho khi sổ vừa dựng lại, nên kho chưa từng mở thì mới phải hỏi.
+      if (targets.last_opened === null) rebuilt = await readRebuiltVaults();
     } catch (received) {
       lookupError = received;
     }
     if (activeVaultAction !== action) return;
+    rebuiltVaults = rebuilt;
     vaultTargets = targets;
     vaultLookupError = lookupError;
     // Nếu IPC trả sổ hợp lệ mà thiếu đích đang bị giữ, hiện lỗi mở kho chung như trước.
@@ -1676,6 +1680,19 @@
     const firstVault =
       lastOpen?.request.vault_folder === null && targets?.last_opened === null;
     phase = shown === "failed" && firstVault ? "closed" : shown;
+  }
+
+  // Sổ kho bị mất và vừa dựng lại từ các bản làm việc còn đọc được (phiếu P-C47); rỗng khi sổ còn nguyên.
+  let rebuiltVaults = $state.raw<readonly VaultRegistryItem[] | null>(null);
+
+  async function readRebuiltVaults() {
+    try {
+      const { vaults, rebuilt } = await commands.vaultRegistryList({});
+      return rebuilt ? vaults : null;
+    } catch {
+      // Màn vẫn còn các lối mở kho khác.
+      return null;
+    }
   }
 
   async function continueStartup() {
@@ -1874,6 +1891,18 @@
 
   function openFolder(folder: string) {
     void start({ op_id: newOpId(), vault_folder: folder }, "library");
+  }
+
+  // Hai bản làm việc cùng trỏ một thư mục thì phải nói rõ bản nào (phiếu P-C47).
+  function openListed({ vault_folder, workspace }: VaultRegistryItem) {
+    return start(
+      {
+        op_id: newOpId(),
+        vault_folder,
+        ...(workspace === null ? {} : { workspace }),
+      },
+      "library",
+    );
   }
 
   // Nơi sao lưu riêng của kho cũ, khi lõi hỏi trước lúc đổi kho chính.
@@ -2149,7 +2178,10 @@
               unfinishedFolder={vaultTargets?.last_attempt?.vault_folder ??
                 null}
               neverOpened={vaultTargets !== null &&
-                vaultTargets.last_opened === null}
+                vaultTargets.last_opened === null &&
+                rebuiltVaults === null}
+              rebuilt={rebuiltVaults}
+              openListed={(item: VaultRegistryItem) => void openListed(item)}
               open={() => chooseVaultFolder("open")}
               create={() => chooseVaultFolder("create")}
               restore={settingsBackup && (() => chooseVaultFolder("restore"))}
@@ -2286,6 +2318,7 @@
           returnLabel={settingsReturnLabel}
           onreturn={() => navigate(settingsReturn)}
           onopen={openFolder}
+          onopenlisted={openListed}
           vaults={{
             items: vaultItems,
             error: vaultItemsError,

@@ -20,6 +20,7 @@ import type { VaultRegistryItem } from "../types/gen/VaultRegistryItem";
 import type { VaultRegistrySetPrimaryRes } from "../types/gen/VaultRegistrySetPrimaryRes";
 import { ERROR_RETRY } from "../types/gen/codes";
 import { PARAMS } from "../types/gen/params";
+import { REGISTRY_STATES, type SampleRegistryState } from "./sample-registry";
 
 const SAMPLE_VAULT_ID = "00000000-0000-4000-8000-0000000000a1";
 export const INITIAL_VAULT = "D:\\Viết\\Kho Lilikan";
@@ -38,6 +39,8 @@ export interface BackupSampleOptions {
   sameDrive?: boolean;
   // Mở app khi chưa có kho nào; thư mục tác giả chọn có đúng thứ này (P-E71).
   found?: VaultFolderBackup["kind"] | "registered";
+  // Sổ kho vừa bị mất (P-C47).
+  registry?: SampleRegistryState;
 }
 
 const VAULT_PROBLEMS: readonly VaultBackupUnavailable[] = [
@@ -61,6 +64,7 @@ export function backupSampleOptions(
   const missing = params.get("backup-missing");
   const found = params.get("backup-found");
   const vault = params.get("backup-vault");
+  const registry = params.get("backup-registry");
   return {
     generations:
       count !== null && /^\d$/.test(count)
@@ -76,6 +80,7 @@ export function backupSampleOptions(
     vault: VAULT_PROBLEMS.find((problem) => problem === vault),
     sameDrive: params.get("backup-same-drive") === "1",
     found: FOUND_KINDS.find((kind) => kind === found),
+    registry: REGISTRY_STATES.find((state) => state === registry),
   };
 }
 

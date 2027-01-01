@@ -33,6 +33,7 @@
   } from "./backup-text";
   import { JobRun, type Job, type RestoreIntent } from "./job-run.svelte";
   import VaultList from "./VaultList.svelte";
+  import type { VaultRegistryItem } from "../../types/gen/VaultRegistryItem";
   import type { VaultListSource } from "./vault-list";
   import { parentFolder } from "./vault-path";
 
@@ -46,6 +47,8 @@
     returnLabel: string;
     onreturn: () => void;
     onopen: (folder: string) => void;
+    // Mở một kho trong danh sách trên máy.
+    onopenlisted: (item: VaultRegistryItem) => void;
     // Các kho trên máy và lối mở kho khác (phiếu P-G43).
     vaults?: VaultListSource;
     // Mở màn xuất Markdown (phiếu P-B97); không có thì ẩn khối «Nhập và xuất».
@@ -75,6 +78,7 @@
     returnLabel,
     onreturn,
     onopen,
+    onopenlisted,
     vaults,
     onexport,
     onimport,
@@ -700,7 +704,7 @@
                   source={vaults}
                   current={vaultFolder}
                   added={restored}
-                  {onopen}
+                  onopen={onopenlisted}
                 />
               {/if}
             </section>
