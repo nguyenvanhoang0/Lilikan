@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Wiki, Tìm kiếm.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-34. Đặc tả 09 xếp Cơ bản. TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). TL sửa 31/12 theo [đối chiếu mục đích 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md). TL sửa 1/1 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1330.md).
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) đã gộp #1314) ([P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md) đã gộp #1344) ([P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) đã gộp #1365) ([P-G02](P-G02-tim-y-bang-vai-tu-roi.md) đã gộp #1688); **Mở khóa** —
 
 ## Mục lục đọc
@@ -82,7 +82,7 @@ Nhớ có một nhân vật phụ «bị sẹo ở cổ tay» mà quên tên. G�
 - **Số đo** Bản release trên Linux, 5.000 hồ sơ, mỗi hồ sơ 18 mục có bài: «sẹo cổ tay» 9 ms, câu có một từ hay gặp và một từ hiếm 15 ms. Từ có ở mọi hồ sơ: «và» 1,0 giây, «chèo đò» 1,1 giây. Chưa đo trên Windows.
 - **Ngoài phạm vi** `n5_search/objects.rs`, `positions.rs`, `mod.rs`: cần biết hàng nào khớp, và cách cũ đọc mọi hàng của 90.000 bài trước khi tìm. `sample-wiki.ts` nhận `wikiIndexLag` cho bộ thử.
 - **Chưa có** Ca 8 phần «ông Sáu» ra cả đoạn gọi «chú Sáu»: chờ P-G08, nút đang ẩn. Nút «‹ 3 / 12 ›»: chờ P-F54.
-- **Câu hỏi cho TL** 1) Từ có ở mọi hồ sơ vượt 200 ms; tên vẫn lọc ngay, nhóm nội dung tới sau. Có cần phiếu tối ưu không? 2) Trường đã ẩn khỏi từ điển cũng ghi «mục ẩn». Giữ không? 3) Truyện tắt Wiki thì màn Tìm kiếm không kể hồ sơ, trang Wiki vẫn tìm được. Đúng ý không?
+- **Câu hỏi cho TL** 1) Từ có ở mọi hồ sơ («và») mất khoảng 1 giây; tên vẫn lọc ngay, nhóm nội dung tới sau. Có cần phiếu tối ưu không? 2) Trường đã ẩn khỏi từ điển cũng ghi «mục ẩn». Giữ không? 3) Truyện tắt Wiki thì màn Tìm kiếm không kể hồ sơ, trang Wiki vẫn tìm được. Đúng ý không?
 - **Tiêu hao** Một phiên; không có số đo hạn mức.
 
 ### Chỗ lệch bản sao
