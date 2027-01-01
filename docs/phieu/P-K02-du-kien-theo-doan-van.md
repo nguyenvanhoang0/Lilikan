@@ -9,17 +9,17 @@
 
 ## Mục lục đọc
 
-**7 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K02`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K02`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/sqlite/workspace/m07_moc/0002_bo_sung_bien_va_dong.sql` | dòng 1–110 | 1–110 | 709 |
-| 2 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 1–174 | 1–174 | 817 |
+| 2 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 1–174 | 1–174 | 813 |
 | 3 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 21–241 | 21–241 | 683 |
-| 4 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 80–130 | 80–130 | 169 |
+| 4 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 80–130 | 80–130 | 141 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 270–365 | 270–365 | 399 |
-| 6 | `crates/lilikan-core/src/modules/m07_facts/package/rows.rs` | dòng 1–101 | 1–101 | 253 |
-| 7 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 240–335 | 240–335 | 407 |
+| 6 | `crates/lilikan-core/src/modules/m07_facts/package/rows.rs` | dòng 1–101 | 1–101 | 264 |
+| 7 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 240–335 | 240–335 | 460 |
 
 ## Mục tiêu
 

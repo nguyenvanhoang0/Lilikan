@@ -15,9 +15,9 @@
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1033–1080 | 1033–1080 | 1.161 |
 | 2 | `docs/phat-trien/sqlite/workspace/m07_moc/0002_bo_sung_bien_va_dong.sql` | dòng 1–110 | 1–110 | 709 |
-| 3 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 80–130 | 80–130 | 169 |
-| 4 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 208–355 | 208–355 | 499 |
-| 5 | `docs/phat-trien/hop-dong/doc/moc.v1.toml` | dòng 1–40 | 1–40 | 612 |
+| 3 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 80–130 | 80–130 | 141 |
+| 4 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 208–355 | 208–355 | 540 |
+| 5 | `docs/phat-trien/hop-dong/doc/moc.v1.toml` | dòng 1–40 | 1–40 | 637 |
 
 ## Mục tiêu
 

@@ -15,8 +15,8 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 276–336 | 276–336 | 292 |
 | 2 | `crates/lilikan-core/src/foundation/n2_library/review_commands.rs` | dòng 412–461 | 412–461 | 214 |
-| 3 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 1–325 | 1–325 | 1.186 |
-| 4 | `crates/lilikan-core/src/modules/m07_facts/history.rs` | dòng 44–147 | 44–147 | 367 |
+| 3 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 1–325 | 1–325 | 1.199 |
+| 4 | `crates/lilikan-core/src/modules/m07_facts/history.rs` | dòng 44–147 | 44–147 | 382 |
 
 ## Mục tiêu
 

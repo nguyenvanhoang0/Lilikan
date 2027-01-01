@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 30–110 | 30–110 | 283 |
+| 1 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 30–110 | 30–110 | 259 |
 | 2 | `docs/phieu/P-G75-nhap-co-y-tuong-vao-truyen-duoc.md` | dòng 28–75 | 28–75 | 1.105 |
 
 ## Mục tiêu

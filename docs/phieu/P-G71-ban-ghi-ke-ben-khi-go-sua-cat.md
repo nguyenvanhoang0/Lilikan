@@ -9,21 +9,21 @@
 
 ## Mục lục đọc
 
-**11 mục · khoảng 6.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G71`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 6.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G71`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 205–325 | 205–325 | 436 |
-| 2 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 1–174 | 1–174 | 817 |
-| 3 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 47–270 | 47–270 | 886 |
-| 4 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 330–498 | 330–498 | 618 |
-| 5 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 205–297 | 205–297 | 222 |
-| 6 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 330–593 | 330–593 | 1.155 |
-| 7 | `crates/lilikan-core/src/modules/m07_facts/change.rs` | dòng 1–202 | 1–202 | 882 |
+| 1 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 205–325 | 205–325 | 447 |
+| 2 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 1–174 | 1–174 | 813 |
+| 3 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 47–270 | 47–270 | 969 |
+| 4 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 330–498 | 330–498 | 568 |
+| 5 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 205–297 | 205–297 | 254 |
+| 6 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 330–593 | 330–593 | 1.021 |
+| 7 | `crates/lilikan-core/src/modules/m07_facts/change.rs` | dòng 1–202 | 1–202 | 901 |
 | 8 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 22–80 | 22–80 | 195 |
-| 9 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 240–335 | 240–335 | 407 |
-| 10 | `crates/lilikan-core/src/contracts/facts.rs` | dòng 104–173 | 104–173 | 354 |
-| 11 | `crates/lilikan-core/src/modules/m07_facts/package/rows.rs` | dòng 1–60 | 1–60 | 163 |
+| 9 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 240–335 | 240–335 | 460 |
+| 10 | `crates/lilikan-core/src/contracts/facts.rs` | dòng 104–173 | 104–173 | 413 |
+| 11 | `crates/lilikan-core/src/modules/m07_facts/package/rows.rs` | dòng 1–60 | 1–60 | 175 |
 
 ## Mục tiêu
 

@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**8 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G80`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G80`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,9 +18,9 @@
 | 3 | `docs/phieu/P-A96-chuong-moi-dung-cuoi-quyen.md` | dòng 95–110 | 95–110 | 302 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/volume_order.rs` | dòng 20–223 | 20–223 | 855 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 475–672 | 475–672 | 591 |
-| 6 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 315–339 | 315–339 | 104 |
-| 7 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 408–526 | 408–526 | 460 |
-| 8 | `src-tauri/src/library.rs` | dòng 125–150 | 125–150 | 50 |
+| 6 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 315–339 | 315–339 | 96 |
+| 7 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 408–526 | 408–526 | 410 |
+| 8 | `src-tauri/src/library.rs` | dòng 125–150 | 125–150 | 46 |
 
 ## Mục tiêu
 

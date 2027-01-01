@@ -18,8 +18,8 @@
 | 3 | `app/src/lib/workspace/autosave.ts` | dòng 260–385 | 260–385 | 523 |
 | 4 | `app/src/lib/workspace/writing-session.ts` | dòng 269–306 | 269–306 | 235 |
 | 5 | `app/src/lib/workspace/writing-session.ts` | dòng 372–472 | 372–472 | 508 |
-| 6 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 540–578 | 540–578 | 83 |
-| 7 | `crates/lilikan-core/src/foundation/n4_versions/mod.rs` | dòng 176–206 | 176–206 | 111 |
+| 6 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 540–578 | 540–578 | 84 |
+| 7 | `crates/lilikan-core/src/foundation/n4_versions/mod.rs` | dòng 176–206 | 176–206 | 127 |
 
 ## Mục tiêu
 

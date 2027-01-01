@@ -9,24 +9,24 @@
 
 ## Mục lục đọc
 
-**15 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G79`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
+**15 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G79`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 330–498 | 330–498 | 618 |
-| 2 | `crates/lilikan-core/src/modules/m07_facts/change.rs` | dòng 1–202 | 1–202 | 882 |
-| 3 | `docs/phat-trien/hop-dong/doc/moc.v1.toml` | dòng 1–47 | 1–47 | 743 |
+| 1 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 330–498 | 330–498 | 568 |
+| 2 | `crates/lilikan-core/src/modules/m07_facts/change.rs` | dòng 1–202 | 1–202 | 901 |
+| 3 | `docs/phat-trien/hop-dong/doc/moc.v1.toml` | dòng 1–47 | 1–47 | 857 |
 | 4 | `crates/lilikan-core/src/contracts/wiki.rs` | dòng 175–235 | 175–235 | 411 |
 | 5 | `crates/lilikan-core/src/contracts/wiki.rs` | dòng 340–418 | 340–418 | 347 |
-| 6 | `crates/lilikan-core/src/modules/m07_facts/reader.rs` | dòng 50–95 | 50–95 | 141 |
-| 7 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 240–265 | 240–265 | 97 |
-| 8 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 160–190 | 160–190 | 90 |
+| 6 | `crates/lilikan-core/src/modules/m07_facts/reader.rs` | dòng 50–95 | 50–95 | 140 |
+| 7 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 240–265 | 240–265 | 101 |
+| 8 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 160–190 | 160–190 | 94 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 48–108 | 48–108 | 162 |
-| 10 | `crates/lilikan-core/src/contracts/facts.rs` | dòng 115–140 | 115–140 | 165 |
+| 10 | `crates/lilikan-core/src/contracts/facts.rs` | dòng 115–140 | 115–140 | 221 |
 | 11 | `docs/phat-trien/hop-dong/doc/wiki.v1.toml` | dòng 1–15 | 1–15 | 163 |
-| 12 | `crates/lilikan-core/src/modules/m07_facts/tests/states/many_cases.rs` | dòng 405–425 | 405–425 | 76 |
+| 12 | `crates/lilikan-core/src/modules/m07_facts/tests/states/many_cases.rs` | dòng 405–425 | 405–425 | 75 |
 | 13 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 10–20 | 10–20 | 40 |
-| 14 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 5–15 | 5–15 | 48 |
+| 14 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 5–15 | 5–15 | 40 |
 | 15 | `src-tauri/src/module_hooks.rs` | dòng 25–35 | 25–35 | 30 |
 
 ## Mục tiêu
