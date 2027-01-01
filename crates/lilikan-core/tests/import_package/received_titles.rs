@@ -14,6 +14,8 @@ use serde_json::Value;
 
 use super::*;
 
+#[path = "received_titles/chapter_drafts.rs"]
+mod chapter_drafts;
 #[path = "leftovers.rs"]
 mod leftovers;
 

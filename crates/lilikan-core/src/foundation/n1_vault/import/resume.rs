@@ -14,7 +14,7 @@ use uuid::{Builder, Uuid};
 
 use super::{
     StagedImport,
-    apply::{ImportRequest, check_references, conflict},
+    apply::{ImportRequest, conflict},
     staging::staging_io,
 };
 use crate::{
@@ -179,7 +179,6 @@ impl ImportProof {
                     AppError::new("db.integrity").with_detail("Invalid import commit evidence")
                 );
             }
-            check_references(tx)?;
             Ok(target.map(Uuid::from_bytes))
         })?;
         if exists(directory, clock)? {

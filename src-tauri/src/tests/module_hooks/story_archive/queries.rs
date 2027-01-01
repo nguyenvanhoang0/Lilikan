@@ -176,6 +176,12 @@ fn requests(f: &Shelf) -> Vec<(&'static str, WhenStored, Value)> {
         ("ed_layout_get", Reads, json!({})),
         ("ver_list", Reads, place.clone()),
         (
+            "lib_chapter_split_preview",
+            Refuses,
+            json!({"context_id":x,"doc_id":doc,"expected_rev":revision,
+                   "paragraph_id":"p-viet","offset":3}),
+        ),
+        (
             "ver_compare",
             Reads,
             at(json!({"doc_id":doc,"before_revision_id":revision,"after_revision_id":revision})),
@@ -415,6 +421,7 @@ fn requests(f: &Shelf) -> Vec<(&'static str, WhenStored, Value)> {
             json!({"key":"lib.page_size","target":null}),
         ),
         ("cfg_incident_get", Reads, json!({})),
+        ("cfg_diag_report_get", Reads, json!({})),
         (
             "vault_chapter_markdown_get",
             Reads,

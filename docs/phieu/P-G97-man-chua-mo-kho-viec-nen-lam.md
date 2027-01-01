@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. [đối chiếu giao diện 1/1 19:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1910-su-co.md), HD-485 đến HD-489. TL sửa 1/1 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2030.md). TL thêm ca 7 ngày 1/1 theo [đối chiếu giao diện 1/1 22:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/2211-cai-dat-du-lieu.md), HD-507. TL sửa 2/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2330.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md), [P-F42](P-F42-thanh-phan-chung-cong-tac-o-nhap-dai-bao.md), [P-F88](P-F88-don-sau-cac-dot-31-12.md); **Mở khóa** —
+- **Cần có trước** [P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md), [P-F42](P-F42-thanh-phan-chung-cong-tac-o-nhap-dai-bao.md) ([P-F88](P-F88-don-sau-cac-dot-31-12.md) đã gộp #1706); **Mở khóa** —
 
 ## Mục lục đọc
 

@@ -27,6 +27,10 @@ impl Leftovers {
         if plan.record_decision(row) == Some(ImportDecision::KeepLocal) {
             return;
         }
+        // Bản thảo đã thành Chương ở máy kia: mọi thứ bị giữ lại cùng Chương đó là một mục.
+        if let Some(chapter) = plan.withheld_by(row) {
+            return self.add(plan, chapter, "chapter", result);
+        }
         // Dòng sổ của một phiên bản thuộc về Doc của nó.
         let doc = plan.document(row).map(|doc| plan.item_of(doc));
         let id = doc.or_else(|| plan.row_item(row)).or_else(|| {

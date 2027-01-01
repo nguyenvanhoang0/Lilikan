@@ -35,6 +35,7 @@ pub use review::{
     card_position, close_review, next_card, open_review, rate_card, undo_review, view_review,
 };
 mod tags;
+mod text_move;
 mod text_positions;
 mod use_targets;
 mod uses;
@@ -53,6 +54,7 @@ pub use text_positions::{IdeaText, read_idea_text, read_seen_idea_text};
 
 pub use tags::{Tag, create_tag, link_tag, list_tags, remove_tag, rename_tag, tags_for_idea};
 
+pub use text_move::IdeaTextMove;
 pub use uses::{
     IdeaUse, IdeaUseSummary, IdeaUseTargetState, attach_idea_use, detach_idea_use, list_idea_uses,
     restore_idea_use, set_idea_use_code, summarize_idea_uses,

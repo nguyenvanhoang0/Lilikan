@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 34 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 1/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0430.md). TL sửa 1/1 theo mô phỏng [#1909](https://github.com/nguyenvanhoang0/Lilikan/pull/1909). TL sửa 1/1 theo mô phỏng [#1919](https://github.com/nguyenvanhoang0/Lilikan/pull/1919).
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng · **Mô phỏng** #1919 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md), [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md) ([P-G62](P-G62-diem-goi-truoc-khi-doi-chuong.md) đã gộp #1649); **Mở khóa** —
+- **Cần có trước** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md) ([P-G62](P-G62-diem-goi-truoc-khi-doi-chuong.md) đã gộp #1649) ([P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md) đã gộp #1786); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -15,8 +15,8 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m07_facts/reader.rs` | dòng 1–140 | 1–140 | 394 |
 | 2 | `app/src/lib/features/review-queue/live-row.ts` | dòng 1–93 | 1–93 | 328 |
-| 3 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 1–325 | 1–325 | 1.183 |
-| 4 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 277–364 | 277–364 | 327 |
+| 3 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 1–325 | 1–325 | 1.186 |
+| 4 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 277–364 | 277–364 | 364 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 55–137 | 55–137 | 394 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 191–247 | 191–247 | 204 |
 | 7 | `crates/lilikan-core/src/contracts/rel.rs` | dòng 145–164 | 145–164 | 74 |

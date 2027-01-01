@@ -116,6 +116,7 @@ use crate::{
         object_registry::read_object,
         package::{IncomingSupport, PackageScope, RestoreCodec, identity::record_uuid as uuid},
     },
+    foundation::n2_library::chapter_no_sql,
 };
 use rusqlite::{Connection, OptionalExtension, params};
 use serde_json::Value;
@@ -247,10 +248,8 @@ pub(super) fn chapter_order(
     context: Uuid,
     archived: Option<Uuid>,
 ) -> Result<Vec<(Uuid, Option<i64>)>, AppError> {
-    let mut stmt=db.prepare_cached(
-        "SELECT c.chapter_id, CASE k.numbering
-          WHEN 'main_seq' THEN COUNT(*) FILTER (WHERE k.numbering='main_seq') OVER story
-          WHEN 'own_seq' THEN COUNT(*) OVER kind END
+    let mut stmt=db.prepare_cached(concat!(
+        "SELECT c.chapter_id, ", chapter_no_sql!("(SELECT scope_id FROM contexts WHERE context_id = ?1)"), "
          FROM chapter_placements p JOIN chapters c USING(chapter_id)
          JOIN chapter_kinds k ON k.story_id=c.story_id AND k.kind_id=c.kind_id
          JOIN objects o ON o.object_id=c.chapter_id
@@ -258,7 +257,7 @@ pub(super) fn chapter_order(
          WHERE p.context_id=?1 AND (c.chapter_id IS ?2 OR (c.detached=0 AND o.lifecycle='active' AND o.presence='present'
           AND (p.volume_id IS NULL OR (v.detached=0 AND vo.lifecycle='active' AND vo.presence='present'))))
          WINDOW story AS (ORDER BY p.sort_key,c.chapter_id), kind AS (PARTITION BY c.kind_id ORDER BY p.sort_key,c.chapter_id)
-         ORDER BY p.sort_key,c.chapter_id")?;
+         ORDER BY p.sort_key,c.chapter_id"))?;
     Ok(stmt
         .query_map(
             params![context.as_bytes(), archived.as_ref().map(Uuid::as_bytes)],
@@ -377,6 +376,13 @@ fn core_changes(
                     FIELD_CONFLICT
                 });
             }
+        }
+    }
+    for (chapter, settled) in plan.chapter_drafts() {
+        if settled {
+            changes.remove(&chapter);
+        } else {
+            changes.entry(chapter).or_default().offers = true;
         }
     }
     Ok(changes)
@@ -579,7 +585,9 @@ impl PreviewRows<'_> {
             });
             // Một dòng giữ chỗ chưa có thân để so. Chỉ xung đột kiểu trường
             // hoặc định danh có thể cần báo ngay cả khi đích chưa có mục.
+            // Chương mà kho đang giữ bài ở dạng bản thảo thì không mới, phải hỏi.
             if (state != Some(ImportLocalState::Present) || plan.unfinished_object(id))
+                && !plan.is_chapter_draft(id)
                 && !diff
                     .as_ref()
                     .is_some_and(|d| d.identity || d.field_conflict)

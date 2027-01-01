@@ -80,12 +80,12 @@ fn p_c13_rebuild_uses_the_selected_main_version_in_context() {
     .unwrap()
     .version_id;
     let newer = save(&editor, target, "bến vắng");
-    set_main(workspace.vault(), target, original, newer);
+    set_main(workspace.vault(), target, original);
     workspace.update();
     assert_eq!(workspace.query("sông quê")[0].revision_id, Some(initial));
     assert!(workspace.query("bến vắng").is_empty());
 
-    set_main(workspace.vault(), target, selected, initial);
+    set_main(workspace.vault(), target, selected);
     workspace
         .vault()
         .write(DbFile::Workspace, |tx| {
