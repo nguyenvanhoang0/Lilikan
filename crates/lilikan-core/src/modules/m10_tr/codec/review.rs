@@ -8,7 +8,7 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use super::{ImportLoadContext, TR_CODEC_VERSION, unreadable};
-use crate::common::error::AppError;
+use crate::{common::error::AppError, foundation::n1_vault::import::REFERENCE_ONLY};
 
 pub(super) const KIND: &str = "tr_review";
 pub(super) const REFERENCE_TARGETS: &[(&str, &str)] = &[
@@ -201,19 +201,22 @@ pub(super) fn verify(db: &Connection, value: &Value) -> Result<(), AppError> {
 
 /// Mốc nguồn của gói đã thay bằng mốc do lượt nhập ghi, có thể nằm ở phiên bản khác với mốc của liên kết.
 fn has_replaced_source(db: &Connection, record: &ReviewRecord) -> Result<bool, AppError> {
+    let (code, part) = REFERENCE_ONLY;
     Ok(db
         .prepare_cached(
             "SELECT 1 FROM tr_sources s JOIN doc_revisions r ON r.revision_id IN (s.source_revision_id, ?2)
              WHERE s.source_binding_id = ?1 AND s.source_doc_id = ?3 AND s.translated_doc_id = ?4
                AND (r.save_kind = 'import' OR EXISTS (
                     SELECT 1 FROM doc_pins p WHERE p.revision_id = r.revision_id
-                      AND p.reason_part = 'n1_reference'))",
+                      AND p.reason_code = ?5 AND p.reason_part = ?6))",
         )?
         .exists(params![
             record.source_binding_id.as_bytes(),
             record.source_revision_id.as_bytes(),
             record.source_doc_id.as_bytes(),
             record.translated_doc_id.as_bytes(),
+            code,
+            part,
         ])?)
 }
 

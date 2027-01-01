@@ -24,6 +24,7 @@ pub use apply::{
     vault_import_with_cancel,
 };
 pub use discovery::{FoundPackage, FoundPackages, discover_packages};
+pub(crate) use reference_revision::REFERENCE_ONLY;
 pub use staging::{StagedImport, stage_import_package, stage_import_package_with_cancel};
 
 use std::{

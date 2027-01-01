@@ -23,7 +23,7 @@ use crate::{
 
 /// Dấu «chỉ để tham chiếu» ở `doc_pins`: mốc không phải do tác giả viết ở máy này, nên phép so bên nào mới hơn
 /// bỏ qua nó. `reason_ref` là ID của mốc trong gói, giữ mốc khỏi lượt dọn lịch sử.
-pub(in crate::foundation) const REFERENCE_ONLY: (&str, &str) = ("review", "n1_reference");
+pub(crate) const REFERENCE_ONLY: (&str, &str) = ("review", "n1_reference");
 
 /// Mốc ở kho thay cho mốc `row` của gói: chính nó, mốc đã nạp cho nó ở lượt trước, hoặc mốc cùng chữ của đúng
 /// Doc, ưu tiên cùng phiên bản. `row` theo ID đích.

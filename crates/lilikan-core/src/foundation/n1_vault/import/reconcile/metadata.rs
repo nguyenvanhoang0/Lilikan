@@ -385,8 +385,8 @@ fn translation_change(
     }
     Ok(match state {
         Match::New if is_draft_beside(db, mapped)? => Some(MetadataChange::Role),
-        // Cùng Doc, cùng Chương, cùng vai: chỉ còn thứ tự là khác. Vai khác đã bị khóa ở `moved_docs`.
-        Match::Different => Some(MetadataChange::Placement),
+        // Cùng Doc, cùng Chương, cùng vai: chỉ còn thứ tự là khác. Vai khác đi theo `moved_docs`.
+        Match::Different if !has_other_place(db, mapped)? => Some(MetadataChange::Placement),
         _ => None,
     })
 }

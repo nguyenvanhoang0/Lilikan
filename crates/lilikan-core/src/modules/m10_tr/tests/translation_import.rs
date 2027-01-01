@@ -639,3 +639,22 @@ fn case_13_a_moved_chapter_reads_the_same_in_preview_and_import() {
     let left = result.status.receipt.unwrap()["unresolved_items"].clone();
     assert_eq!(left.as_array().unwrap().len(), 1, "{left}");
 }
+
+// Ca 7 kề bên: hai máy thêm bản dịch theo thứ tự khác nhau. Thứ tự không phải một câu hỏi, và không khóa mục.
+#[test]
+fn case_07_the_order_of_translations_is_not_a_question() {
+    let pair = Pair::new(|f| {
+        f.save(f.en_doc, "Windmill.");
+    });
+    let (home, laptop) = (&pair.home, &pair.laptop);
+    translate(home, home.vi_doc, "Home bridge.");
+    bind(home, home.en_doc, home.vi_doc);
+    bind(laptop, home.en_doc, home.vi_doc);
+    laptop.save(home.en_doc, "Laptop windmill.");
+    let (_out, package) = export(laptop);
+    let listed = items(home, &package);
+    assert_eq!(shown(&listed), [(home.en_doc.0, Some(1), Some("en"), true)]);
+    import(home, &package, &[(home.en_doc.0, TAKE)]);
+    assert_eq!(working(home, home.en_doc), "Laptop windmill.");
+    assert_eq!(place(home, home.en_doc), "translation 1");
+}
