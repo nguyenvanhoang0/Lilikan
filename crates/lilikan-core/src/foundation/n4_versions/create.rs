@@ -44,15 +44,47 @@ pub struct VerCreateRes {
     pub revision_id: Uuid,
 }
 
+/// Phiên bản vừa tạo, báo trong cùng giao dịch.
+pub struct VersionCreated {
+    pub context_id: ContextId,
+    pub doc_id: DocId,
+    /// Phiên bản chứa mốc được sao.
+    pub source_version_id: Uuid,
+    pub version_id: Uuid,
+    pub now: UtcMs,
+}
+
+/// Mô-đun giữ dữ liệu theo phiên bản. Lỗi làm quay lui cả lượt.
+pub trait VersionHook {
+    /// Chép phần của mô-đun sang phiên bản mới.
+    fn created(&self, tx: &Transaction<'_>, version: &VersionCreated) -> Result<(), AppError>;
+
+    /// Gỡ phần [`VersionHook::created`] đã chép, trước khi N4 xét phiên bản còn được dùng ở đâu. Phần tác giả
+    /// đã sửa hay thêm thì để nguyên, để lượt hoàn tác bị từ chối.
+    fn undo_created(
+        &self,
+        tx: &Transaction<'_>,
+        context_id: ContextId,
+        doc_id: DocId,
+        version_id: Uuid,
+    ) -> Result<(), AppError>;
+}
+
 /// Tạo phiên bản độc lập, dùng chung blob của nguồn và ghim revision nguồn.
 /// Đầu làm việc chuyển sang bản mới, bản chính theo lần ghi nội dung.
 /// Lỗi `notfound.*` báo nguồn hoặc đích không dùng được.
 /// Lỗi `conflict.stale` báo đầu làm việc đã đổi, `conflict.state` báo mã lượt xung đột.
 /// Tên theo cùng luật với `ver_rename`, sai thì `input.invalid`.
-pub fn ver_create(
+pub fn ver_create(vault: &Vault, req: VerCreateReq, now: UtcMs) -> Result<VerCreateRes, AppError> {
+    ver_create_with_hooks(vault, req, now, &[])
+}
+
+/// [`ver_create`] kèm các mô-đun giữ dữ liệu theo phiên bản, ghi trong cùng giao dịch.
+pub fn ver_create_with_hooks(
     vault: &Vault,
     mut req: VerCreateReq,
     now: UtcMs,
+    hooks: &[&dyn VersionHook],
 ) -> Result<VerCreateRes, AppError> {
     req.label = checked_label(req.label.as_deref())?;
     vault.write(DbFile::Workspace, |tx| {
@@ -123,6 +155,16 @@ pub fn ver_create(
             },
             now,
         )?;
+        let created = VersionCreated {
+            context_id: req.context_id,
+            doc_id: req.doc_id,
+            source_version_id: source.version_id,
+            version_id,
+            now,
+        };
+        for hook in hooks {
+            hook.created(tx, &created)?;
+        }
         Ok(VerCreateRes {
             version_id,
             version_no,

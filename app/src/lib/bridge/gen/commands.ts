@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 8ec29c77e0164807672bb419c8785cc7707e84435c818a6fce4637e8fbe2c57d
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 2dc4b05f5bf0703086376be8c1383a6e34270c2149795bb48da0133f054f8243
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 import { invoke } from "@tauri-apps/api/core";
@@ -493,10 +493,16 @@ import type { TrReviewRecordReq } from "../../types/gen/TrReviewRecordReq";
 import type { TrReviewRecordRes } from "../../types/gen/TrReviewRecordRes";
 import type { TrReviewUndoReq } from "../../types/gen/TrReviewUndoReq";
 import type { TrReviewUndoRes } from "../../types/gen/TrReviewUndoRes";
+import type { TrSourceClearReq } from "../../types/gen/TrSourceClearReq";
+import type { TrSourceClearRes } from "../../types/gen/TrSourceClearRes";
+import type { TrSourceClearUndoReq } from "../../types/gen/TrSourceClearUndoReq";
+import type { TrSourceClearUndoRes } from "../../types/gen/TrSourceClearUndoRes";
 import type { TrSourceListReq } from "../../types/gen/TrSourceListReq";
 import type { TrSourceListRes } from "../../types/gen/TrSourceListRes";
 import type { TrSourceSetReq } from "../../types/gen/TrSourceSetReq";
 import type { TrSourceSetRes } from "../../types/gen/TrSourceSetRes";
+import type { TrStoryStatusReq } from "../../types/gen/TrStoryStatusReq";
+import type { TrStoryStatusRes } from "../../types/gen/TrStoryStatusRes";
 import type { TrTermListReq } from "../../types/gen/TrTermListReq";
 import type { TrTermListRes } from "../../types/gen/TrTermListRes";
 import type { TrTermMissingListReq } from "../../types/gen/TrTermMissingListReq";
@@ -1721,12 +1727,24 @@ export function trReviewUndo(req: TrReviewUndoReq): Promise<TrReviewUndoRes> {
   return invoke<TrReviewUndoRes>("tr_review_undo", { req }).catch(throwAppError);
 }
 
+export function trSourceClear(req: TrSourceClearReq): Promise<TrSourceClearRes> {
+  return invoke<TrSourceClearRes>("tr_source_clear", { req }).catch(throwAppError);
+}
+
+export function trSourceClearUndo(req: TrSourceClearUndoReq): Promise<TrSourceClearUndoRes> {
+  return invoke<TrSourceClearUndoRes>("tr_source_clear_undo", { req }).catch(throwAppError);
+}
+
 export function trSourceList(req: TrSourceListReq): Promise<TrSourceListRes> {
   return invoke<TrSourceListRes>("tr_source_list", { req }).catch(throwAppError);
 }
 
 export function trSourceSet(req: TrSourceSetReq): Promise<TrSourceSetRes> {
   return invoke<TrSourceSetRes>("tr_source_set", { req }).catch(throwAppError);
+}
+
+export function trStoryStatus(req: TrStoryStatusReq): Promise<TrStoryStatusRes> {
+  return invoke<TrStoryStatusRes>("tr_story_status", { req }).catch(throwAppError);
 }
 
 export function trTermList(req: TrTermListReq): Promise<TrTermListRes> {

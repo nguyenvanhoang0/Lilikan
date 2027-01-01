@@ -16,8 +16,9 @@ enum WhenStored {
 use WhenStored::*;
 
 /// Không gọi trong lượt quét, kèm lý do.
-const SKIPPED: [(&str, &str); 5] = [
+const SKIPPED: [(&str, &str); 6] = [
     ("vault_folder_pick", "opens a file dialog"),
+    ("vault_replaced_folder_show", "opens the file manager"),
     ("vault_job_status", "takes a job, not a story"),
     ("lib_image_read", "takes an image file, not a story"),
     ("jour_note_list", "takes a writing session, not a story"),
@@ -53,6 +54,16 @@ fn requests(f: &Shelf) -> Vec<(&'static str, WhenStored, Value)> {
         json!({"context_id":x,"type_id":kind,"source_id":a,"target_id":b,"variant":null,
                "note":null,"important":null,"spans":[]}),
     )["written"]["relation"]["relation_id"]
+        .clone();
+    let ranks = made(
+        "rel_rank_system_create",
+        json!({"story_id":s,"name":"Cảnh giới","applies_to":"character"}),
+    )["system_id"]
+        .clone();
+    let skills = made(
+        "rel_skill_tree_create",
+        json!({"story_id":s,"name":"Kiếm pháp"}),
+    )["tree_id"]
         .clone();
     let calendar = made(
         "cal_create",
@@ -98,6 +109,7 @@ fn requests(f: &Shelf) -> Vec<(&'static str, WhenStored, Value)> {
         app.call("tl_timeline_list", json!({"context_id":x}))["timelines"][0]["timeline_id"]
             .clone();
     let place = json!({"context_id":x,"doc_id":doc});
+    let unit = json!({"mode":"chapter","chapter_id":chapter});
     let search = json!({"query":"Bến","scope":{"kind":"context","context_id":x},"limit":20});
     // Chỉ mục bắt kịp ở luồng nền.
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
@@ -126,6 +138,7 @@ fn requests(f: &Shelf) -> Vec<(&'static str, WhenStored, Value)> {
         ("vault_last_get", Reads, json!({})),
         ("vault_registry_list", Reads, json!({})),
         ("vault_app_info_get", Reads, json!({})),
+        ("vault_workspace_check", Reads, json!({"vault_folder":null})),
         ("vault_archive_list", Differs, json!({"limit":200})),
         (
             "vault_archive_doc_get",
@@ -267,6 +280,30 @@ fn requests(f: &Shelf) -> Vec<(&'static str, WhenStored, Value)> {
             Refuses,
             at(json!({"place_id":a,"chapter_id":null})),
         ),
+        ("rel_rank_system_list", Reads, json!({"story_id":s})),
+        ("rel_rank_history_get", Refuses, at(json!({"holder_id":a}))),
+        (
+            "rel_rank_at_get",
+            Refuses,
+            at(json!({"system_id":ranks,"holder_id":a,"unit":unit})),
+        ),
+        (
+            "rel_rank_holders_get",
+            Refuses,
+            at(json!({"system_id":ranks,"unit":unit})),
+        ),
+        ("rel_skill_tree_list", Reads, json!({"story_id":s})),
+        ("rel_skill_tree_get", Refuses, json!({"tree_id":skills})),
+        (
+            "rel_skill_at_get",
+            Refuses,
+            at(json!({"tree_id":skills,"learner_id":a,"unit":unit})),
+        ),
+        (
+            "rel_skill_history_get",
+            Refuses,
+            at(json!({"tree_id":skills,"learner_id":a})),
+        ),
         ("cal_list", Reads, json!({"story_id":s})),
         ("cal_get", Refuses, json!({"calendar_id":calendar})),
         ("cal_template_list", Reads, json!({})),
@@ -390,6 +427,7 @@ fn requests(f: &Shelf) -> Vec<(&'static str, WhenStored, Value)> {
             json!({"story_id":s,"offset":null,"limit":null,"name_filter":null}),
         ),
         ("ed_check_dismissal_list", Refuses, place),
+        ("tr_story_status", Refuses, at(json!({"story_id":s}))),
         (
             "lib_progress_get",
             Reads,

@@ -2,6 +2,6 @@
 
 /**
  * Lượt rà mới nhất của liên kết đang hiệu lực. `translation_changed` báo riêng việc bản dịch
- * có mốc mới sau lượt rà, không làm thành `needs_review`.
+ * khác chữ so với lúc rà, không làm thành `needs_review`.
  */
 export type SourceReview = { review_id: string, source_revision_id: string, translated_revision_id: string, reviewed_utc_ms: number, translation_changed: boolean, };

@@ -26,7 +26,7 @@ use tauri::State;
 
 use crate::{
     editor::{retry_with_released_rights, with_released_rights},
-    module_hooks::{DRAFT_MOVE, NARRATIVE, VOLUME},
+    module_hooks::{DRAFT_CHAPTER, DRAFT_MOVE, NARRATIVE, VOLUME},
     state::{AppState, utc_now_ms},
     vault::fill_wiki_defaults,
 };
@@ -275,7 +275,12 @@ pub(crate) fn lib_draft_to_chapter(
     state: State<'_, AppState>,
     req: LibDraftToChapterReq,
 ) -> Result<LibDraftToChapterRes, AppError> {
-    n2_library::lib_draft_to_chapter(&state.session()?.vault, req, utc_now_ms()?)
+    n2_library::lib_draft_to_chapter_with_hooks(
+        &state.session()?.vault,
+        req,
+        utc_now_ms()?,
+        DRAFT_CHAPTER,
+    )
 }
 
 use lilikan_core::{
