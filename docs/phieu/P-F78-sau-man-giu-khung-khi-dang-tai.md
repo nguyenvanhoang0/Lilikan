@@ -119,6 +119,7 @@ Chương có tên dài cả câu, cửa sổ thu còn 820 px: trang đứng yên
 - **Kiểm tại máy:** cargo fmt, clippy, test; các bộ kiểm Python; svelte-check, lint, format, `node --test`. Playwright: 42 bộ chạm vùng sửa đạt; phần còn lại do CI.
 
 - **Sửa vòng 1:** ca cuộn ở Tìm kiếm đo ở 1.100 × 620 (cỡ thấp nhất app cho kéo) thay 500; khung Xem nhanh hết tràn ở cỡ đó nên ca đệm thêm. Bốn ca mới, hai ca đỏ trên mã cũ («a write keeps…», «a failed read drops…»). Lặp 10/10; Playwright vùng sửa 483 ca đạt.
+- **Sửa vòng 2:** ca «every target is at least 24 px…» ở `translation.spec.js` đặt vùng khung đúng 928 px. Trước đó ca đo theo cửa sổ 1.100 px; với phông DejaVu Sans, chỗ giữ cho chữ đậm ở thanh điều hướng làm vùng khung còn 923 px nên màn xếp thành tab. Không sửa mã.
 
 **Câu hỏi cho TL**
 
