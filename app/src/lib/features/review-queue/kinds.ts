@@ -3,6 +3,7 @@ export const KINDS = [
   ["rule_hit", "kt", null],
   ["wiki_duplicate", "kt", "wiki.prof"],
   ["moc_shift_impact", "wt", "wiki.time"],
+  ["rel_shift_impact", "wt", "wiki.rel"],
   ["moc_unresolved", "wt", "wiki.time"],
   ["anchor_relink", "gl", "tl.lin"],
   ["turn_orphaned", "gl", "wiki.prop"],

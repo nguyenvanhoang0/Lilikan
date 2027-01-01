@@ -4,26 +4,26 @@
 - **Ảnh hưởng đến** màn Chưa mở kho, Cài đặt › Dữ liệu, Soạn thảo, Wiki, bộ thử.
 - **Bản sửa của** Không có. [đối chiếu giao diện 31/12 11:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1115-su-co.md), HD-339; các mục Nên sửa ở lượt duyệt #1521 (P-F63), #1577 (P-E78), #1581 (P-F16), #1275 (P-B89). TL sửa 31/12: thêm các mục từ [đối chiếu mục đích 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1210-cai-dat.md), MD-268, từ [kiểm định mã nguồn 31/12 11:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1148.md), mục 3, và lượt duyệt #1571 (P-E28), #1586 (P-F07), #1545 (P-G43). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 17:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1711-hoc-cach-dung.md), MD-284, MD-288. TL sửa 31/12 theo [kiểm định mã nguồn 17:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1748.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1811-rieng-tu.md), MD-289. TL sửa 31/12 theo mô phỏng [#1657](https://github.com/nguyenvanhoang0/Lilikan/pull/1657). TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 19:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1917-bat-dau-viet.md), MD-292, MD-293. TL sửa 31/12 theo mô phỏng [#1672](https://github.com/nguyenvanhoang0/Lilikan/pull/1672). TL sửa 31/12 theo [đối chiếu mục đích 31/12 20:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2016-viet-hang-ngay.md), MD-297. TL sửa 31/12 theo [đối chiếu mục đích 31/12 21:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2121-giu-ban-thao.md), MD-299.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1672 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1672 đã duyệt 31/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-F63](P-F63-soan-thao-sat-mep-bot-tang.md) đã gộp #1521) ([P-E78](P-E78-lan-dau-mo-app-viet-ngay.md) đã gộp #1577) ([P-G43](P-G43-phuc-hoi-canh-kho-dang-mo-va-mo-kho-khac.md) đã gộp #1545) ([P-E28](P-E28-noi-man-nhap-goi.md) đã gộp #1571) ([P-F07](P-F07-gach-chan-gach-ngang-lien-ket.md) đã gộp #1586); **Mở khóa** —
 
 ## Mục lục đọc
 
-**11 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F88`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F88`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/settings/backup-text.ts` | dòng 180–229 | 180–229 | 158 |
-| 2 | `app/src/lib/features/settings/VaultRestore.svelte` | dòng 1–221 | 1–221 | 725 |
-| 3 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 1–120 | 1–120 | 432 |
-| 4 | `src-tauri/src/vault/first_run.rs` | dòng 105–132 | 105–132 | 89 |
-| 5 | `src-tauri/src/tests/first_run.rs` | dòng 160–176 | 160–176 | 52 |
-| 6 | `src-tauri/src/vault/restore.rs` | dòng 60–100 | 60–100 | 163 |
+| 1 | `app/src/lib/features/settings/backup-text.ts` | dòng 180–229 | 180–229 | 143 |
+| 2 | `app/src/lib/features/settings/VaultRestore.svelte` | dòng 1–221 | 1–221 | 993 |
+| 3 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 1–120 | 1–120 | 492 |
+| 4 | `src-tauri/src/vault/first_run.rs` | dòng 105–132 | 105–132 | 152 |
+| 5 | `src-tauri/src/tests/first_run.rs` | dòng 160–176 | 160–176 | 69 |
+| 6 | `src-tauri/src/vault/restore.rs` | dòng 60–100 | 60–100 | 160 |
 | 7 | `app/src/lib/features/timeline/LiveTimeline.svelte` | dòng 55–82 | 55–82 | 95 |
-| 8 | `.github/workflows/kiem.yml` | dòng 180–200 | 180–200 | 109 |
-| 9 | `.github/workflows/kiem.yml` | dòng 255–288 | 255–288 | 130 |
+| 8 | `.github/workflows/kiem.yml` | dòng 180–200 | 180–200 | 83 |
+| 9 | `.github/workflows/kiem.yml` | dòng 255–288 | 255–288 | 193 |
 | 10 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 60–130 | 60–130 | 339 |
-| 11 | `app/src/app/VaultQuestion.svelte` | dòng 60–110 | 60–110 | 120 |
+| 11 | `app/src/app/VaultQuestion.svelte` | dòng 60–110 | 60–110 | 113 |
 
 ## Mục tiêu
 
@@ -83,15 +83,18 @@ Phục hồi từ một thư mục có ba gói, gói mới nhất hỏng: bấm 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1, 2 đỏ trước khi sửa.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1706 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1706 đã duyệt Đạt.
 - [ ] **Người kiểm:** thử ca 1 trên Windows với một gói bị sửa hỏng.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -99,4 +102,31 @@ Phục hồi từ một thư mục có ba gói, gói mới nhất hỏng: bấm 
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Sáu phiên, ba phiên đầu dừng ở mốc 150k token; phiên 5, 6 sửa theo góp ý vòng 1, 2. Đã đọc 11/11. Đọc thêm: mô phỏng #1672 và các tệp sửa trực tiếp.
+
+**Đã làm → bộ thử**
+
+- **1, 1b:** `restoreError()` tách khỏi `backupError()`; câu báo và nhãn «không đọc được» dùng chung `brokenPackage()`, nên mất nơi đặt kho không làm gói lành bị gắn nhãn. Nhãn gắn theo đường dẫn của gói, vì bản chép sang USB trùng mã mà vẫn lành. Lượt thay kho hỏng của P-G11 đi cùng đường: hết gói thì «Chọn thư mục khác…» tìm bản của đúng kho đó. `vault-gate`, `backup-settings`, `damaged-vault`.
+- **2, 3:** `tests/first_run.rs`. Ca 2 chỉ chạy trên Linux. Ca 3 xanh sẵn trên mã cũ ở Linux.
+- **4, 4e, 14, 16:** `first-run`, `live-timeline`, `wiki-edit`, `studio-flush`. 14 thêm theo TL 1/1 (HD-465): câu báo thẳng cột chữ, nút định dạng mờ nêu «Viết bằng bản Lilikan mới hơn»; `editor-marks`. **6:** ba ca hồi quy.
+- **4b:** `Registry::check_free`; không xét khi phục hồi đè đúng kho hỏng (P-G11), vì chỗ đặt không đổi. `side_vault.rs`, `damaged_vault.rs`, `vault-gate`. **4c, 4d:** `backup-settings`.
+- **5:** hồi quy; `side_vault.rs`, `first-run`. **10:** `package_jobs::WAIT`, `editor.spec.js`.
+- **12, 13, 15:** `link-paste.ts`, `completeAddress()`; `editor-marks`. Địa chỉ có `@` thì không tự thêm `https://`.
+- **15b, 19, 20, 20b:** `live-settings`, `help`, `vault-gate`, `settings-general`, `feature-library.test.js`. Lượt đọc báo lỗi và bộ ghi chờ nhau bằng một khóa trong tiến trình (`diagnostics/storage.rs`), SQLite vẫn không chờ khóa như A10-Q1: `reading_failure_lines_never_drops_one`, gửi theo nhịp bộ ghi nên không phụ thuộc tốc độ đĩa.
+- **17:** gỡ job `do-ngan-xep-tauri`, bước «Bật mốc đo…» và `desktop_diagnostics.ps1` (Quyết định TL 1/1). `find_debugger.ps1` còn job `lap-tauri-windows` dùng nên giữ.
+- **18:** `icon-tip.svelte.ts`, `IconTipLayer.svelte`; `icon-tip.spec.js`, `structure.spec.js` (nhãn Chương, cả khi chỉ đọc). Bút chì sát tên bài không làm.
+- **21:** mục «Nhập gói của một Truyện…» ở menu kho trống; đang mở kho thì hộp gói Truyện dẫn sang Nhập gói, không còn «Tạo kho mới». `first-run`.
+- **22, 23:** `ui/overlay/modal.ts`, `NewTimelineDialog`. `live-timelines`, `studio-profiles` («Thôi», ×, «Thay khung phụ đang mở»). «Mở ở tab mới» đưa sang hồ sơ, không có vùng viết nên không có ca gõ tiếp.
+- **24, 24b:** sổ kho có `last_written_utc_ms`, ghi ở lượt lưu đầu có chữ mới và lúc đóng kho; sổ bận thì không chờ, lượt lưu sau ghi. Ẩn dòng ở Thư viện rồi viết thêm ở bản sao thì dòng hiện lại. `side_vault.rs`, `vault-list`; `sample-vault-registry.test.js` so cầu mẫu với lõi.
+
+**Đổi kỳ vọng ca cũ:** hai ca đổi nơi sao lưu (4c); «a failed restore can run again» (1); ca giấy phép (15b); ba chỗ xét `title` (18); menu kho trống (21).
+
+**Ngoài Phạm vi sửa:** `ui/basic/TextField.svelte` (15), `ui/basic/SelectableList.svelte` (15b), `shell/registry.ts` (19), `structure/StageButton.svelte` (18, nút chỉ đọc đi cùng `MenuButton`), `src-tauri/src/state.rs`, `editor.rs` (24), `tools/ci_scope.sh` một dòng tên tệp mẫu (phien-code.md §3).
+
+**Chỗ lệch:** B4 dòng 267 viết chung câu lỗi cho nhập gói và phục hồi; chờ sửa thiết kế.
+
+**Câu hỏi cho TL:** không còn. Hai câu cũ TL đã trả lời 1/1 (giữ dòng 24b ngay sau khi bấm «Về kho đang viết»; mốc 18 giờ để ở `draft-text.ts`).
+
+**Tiêu hao:** sáu phiên; không đo được % hạn mức. Kết quả bộ kiểm ở bình luận PR. Hình: `no-hinh/P-F88.md`.
+
+**Đóng phiếu (TL, 2/1):** PR #1706 đã gộp vào `main` qua PR ghép #1935. Phục hồi gặp gói hỏng chọn được gói khác; kho bản sao có chữ mới thì nói rõ.

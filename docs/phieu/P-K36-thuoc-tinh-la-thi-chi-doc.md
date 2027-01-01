@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/editor/foreign-content.ts` | dòng 1–65 | 1–65 | 318 |
-| 2 | `app/src/lib/editor/create-editor.ts` | dòng 240–290 | 240–290 | 186 |
+| 2 | `app/src/lib/editor/create-editor.ts` | dòng 240–290 | 240–290 | 188 |
 
 ## Mục tiêu
 

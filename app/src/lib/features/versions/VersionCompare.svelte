@@ -13,13 +13,15 @@
   import Button from "../../ui/basic/Button.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
-  import type { Place, PlaceKind } from "./compare";
+  import type { Place, PlaceKind, TextRange } from "./compare";
   import { versionName, versionNumber } from "./labels";
   import VersionPane from "./VersionPane.svelte";
 
   export interface VersionText {
     readonly version: DocVersionInfo;
     readonly content: JsonValue;
+    // Tên của mốc khi không phải bản mới nhất của phiên bản.
+    readonly name?: string;
   }
 
   interface Props {
@@ -61,6 +63,17 @@
         return position === null ? [] : [[position, item.kinds] as const];
       }),
     );
+  const wordsOf = (side: "before" | "after") =>
+    new Map<number, readonly TextRange[]>(
+      places.flatMap((item) => {
+        const position = item[side];
+        return position === null || !item.words
+          ? []
+          : [[position, item.words[side]] as const];
+      }),
+    );
+  const beforeWords = $derived(wordsOf("before"));
+  const afterWords = $derived(wordsOf("after"));
   const beforeMarks = $derived(marksOf("before"));
   const afterMarks = $derived(marksOf("after"));
 
@@ -154,8 +167,8 @@
     <div class="bar" role="region" aria-label={t("versions.compare.label")}>
       <b>
         {t("versions.compare.pair", {
-          before: versionNumber(before.version),
-          after: versionNumber(after.version),
+          before: before.name ?? versionNumber(before.version),
+          after: after.name ?? versionNumber(after.version),
         })}
       </b>
       {#if places.length === 0}
@@ -187,17 +200,19 @@
     </div>
     <div class="split two">
       <VersionPane
-        heading={versionName(before.version)}
+        heading={before.name ?? versionName(before.version)}
         content={before.content}
         marks={beforeMarks}
+        words={beforeWords}
         {place}
         side="before"
         compared
       />
       <VersionPane
-        heading={versionName(after.version)}
+        heading={after.name ?? versionName(after.version)}
         content={after.content}
         marks={afterMarks}
+        words={afterWords}
         {place}
         side="after"
         compared

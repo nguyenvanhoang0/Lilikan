@@ -429,19 +429,7 @@ fn replays_final_receipt_before_and_after_cleanup() {
                 params![orphan.as_bytes(), Uuid::new_v4().as_bytes()],
             )
             .unwrap();
-        assert_eq!(
-            receive(&target, &path, job, &codecs, &request)
-                .unwrap_err()
-                .code,
-            "io.unreadable"
-        );
-        assert!(directory.is_dir());
-        writer
-            .execute(
-                "DELETE FROM test_import_links WHERE id=?1",
-                [orphan.as_bytes()],
-            )
-            .unwrap();
+        // P-C46 ca 5: dòng treo không thuộc gói không chặn lượt đã xong; lượt dọn vẫn chạy trọn.
     }
     for _ in 0..2 {
         let replay = receive(&target, &path, job, &codecs, &request).unwrap();

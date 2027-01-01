@@ -195,7 +195,15 @@ fn undo_hides_the_version_and_never_reuses_its_number() {
     let res = ver_create_undo(&f.editor, req, 7).unwrap();
     assert_eq!(res.working_revision_id, v2_tip);
     assert_eq!(res.working_version_id, before.versions[1].version_id);
-    assert_eq!(f.list(), before);
+    let list = f.list();
+    assert_eq!(list.next_version_no, Some(4));
+    assert_eq!(
+        VerListRes {
+            next_version_no: before.next_version_no,
+            ..list
+        },
+        before
+    );
     assert_eq!(count_event(&f.vault, "version.removed", req.op_id.0), 1);
     let pins: i64 = f
         .vault
@@ -408,8 +416,7 @@ fn undo_after_leaving_keeps_the_current_place_and_grant() {
     write_text(&f.editor, f.target, "Chữ của v1");
     let v1 = f.list().versions[0].version_id;
     let (_, v2) = f.create(5);
-    let selected = main_req(&f.editor, f.target, Some(v1));
-    ver_set_main(&f.vault, selected, 6).unwrap();
+    work_on(&f.vault, f.target, v1, 6);
     let tip = write_text(&f.editor, f.target, "Viết tiếp ở v1");
     let token = f.editor.acquire_edit_rights(f.target, PANE).unwrap();
     let res = f.undo(v2.version_id, Uuid::new_v4()).unwrap();

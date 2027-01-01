@@ -71,6 +71,8 @@
     story: StoryRead["story"];
     chapters: Chapter[];
     stamp: string | null;
+    // Số của Chương đầu tiên trong dãy chính (phiếu P-G69).
+    first_chapter_no: number;
     stages: StoryRead["stages"];
     library: LibraryCommands;
     // Đọc `lib.pub` theo Quyển hoặc Truyện của danh sách.
@@ -98,6 +100,7 @@
     story,
     chapters,
     stamp,
+    first_chapter_no,
     stages,
     volumeId,
     label,
@@ -114,13 +117,13 @@
   }: Props = $props();
 
   // Có cách đánh số của các loại thì tính trước được mọi Chương. Đọc nhãn lỗi thì chỉ tính được khi mọi Chương cùng
-  // loại và số của lõi là một dãy liền; không thì không cho dời, để bước xem trước không ghi số sai.
+  // loại và số của lõi là một dãy liền từ số đầu của Truyện; không thì không cho dời, để bước xem trước không ghi số sai.
   const predictable = $derived(
     stages !== null ||
       chapters.every(
         (item, index) =>
           item.kind_id === chapters[0]?.kind_id &&
-          item.chapter_no === index + 1,
+          item.chapter_no === first_chapter_no + index,
       ),
   );
   const kinds = $derived<ChapterKind[]>(
@@ -176,6 +179,7 @@
       reader_marks: 0,
     })),
     kinds,
+    first_chapter_no,
     progress_read: stages !== null,
     reader_marks_read: false,
   });
