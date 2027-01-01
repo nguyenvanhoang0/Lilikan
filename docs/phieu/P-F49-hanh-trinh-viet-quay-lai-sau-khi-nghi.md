@@ -96,6 +96,7 @@ Sản lượng (P-E34).
 - **Chạm #1714** ở `features/journey/`: bên gộp sau lấy `main`. `change(period)`, `visible`, `loading` của `Journal.svelte` không còn; đọc lại Phiên là đổi `request`.
 - **Chỗ lệch bản sao (A26):** ô Kỳ là nút lùi, tiến thay hai đoạn; cột giờ từ 192 px và nở theo chữ, thay 120 px, để giờ qua đêm ở một dòng; «Thêm ghi chú…» và ghi chú ở hàng; hai dòng ở Thư viện. Hình vào [nợ hình](../phat-trien/no-hinh/P-F49.md).
 - **Sửa vòng 1:** cột giờ nở theo chữ, cả danh sách chung một cột, nên không tràn dù máy rơi vào phông nào. Ca 17 mới thử ba bề rộng chữ ở hai cỡ cửa sổ: bốn ca đỏ trên mã cũ (tràn 15 và 71 px). Tên bài đọc lỗi được đọc lại khi đổi kỳ hay phạm vi (ca 4 mới, đỏ trên mã cũ). Đã lấy `main`, sinh lại `commands.ts`, khai `jour_note_latest_get` (đọc như trước khi Truyện ở Lưu trữ) vào ca quét lệnh đọc mới của `main`.
+- **Sửa vòng 2:** chỉ đổi bộ thử: ca cũ «500 sessions…» đòi cột giờ rộng đúng 192 px, nay từ 192 px như ca 17. Với phông DejaVu Sans: bản cũ đỏ 2/2, bản mới xanh 10/10. Tự tìm thêm một ca chập chờn ở `journey-library-lines.spec.js`: trang cũ ghi bộ mẫu (`cfgDiagMark`) đè mất dữ liệu ca vừa đặt; nay đặt qua khóa riêng lúc trang mới nạp, cả tệp 10/10. Đã lấy `main` và sinh lại `commands.ts`.
 - **Câu hỏi cho TL:**
   1. Ca 11 «kho chỉ đọc»: hiểu là nút ghi mờ, còn hai dòng ở Thư viện chỉ ẩn khi tắt công cụ. Đúng không?
   2. Ngày tắt ghi lấy từ `jour_output_get`, vì chỉ lệnh đó biết. Lệnh này lỗi thì phiên vẫn hiện, kèm một câu.

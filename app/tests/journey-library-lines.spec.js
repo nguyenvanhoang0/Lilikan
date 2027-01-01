@@ -14,6 +14,8 @@ const [early] = w.act_sessions;
 const late = w.act_sessions.find((item) => item.local_day === "2026-12-05");
 const story = w.stories[0];
 const TEXT = "mai cho Hạnh phát hiện lá thư";
+const SAMPLE_KEY = "lilikan.sample";
+const PATCH_KEY = "lilikan.sample.patch";
 
 const ipc = (page) => sampleIpc((run, arg) => page.evaluate(run, arg));
 const button = (scope, name) =>
@@ -26,34 +28,48 @@ const faults = (page, items) =>
     globalThis.lilikanSample.faults.push(...list);
   }, items);
 
-// Ghi thẳng vào bộ mẫu như tác giả đã ghi từ trước, rồi mở Thư viện.
+// Đặt ghi chú và cột mốc như tác giả đã ghi từ trước, rồi mở Thư viện. Trang cũ còn ghi bộ mẫu sau khi đầu trang hiện
+// nên không sửa bộ mẫu ngay: gửi qua khóa riêng, lần tải kế gộp vào trước khi app đọc.
 async function seed(page, { notes = {}, milestones = [] }) {
   await library(page);
+  const sessionNotes = Object.fromEntries(
+    Object.entries(notes).map(([id, list]) => [
+      id,
+      {
+        last: list.length,
+        notes: list.map(([body, created_utc_ms], index) => ({
+          note_no: index + 1,
+          body,
+          created_utc_ms,
+        })),
+      },
+    ]),
+  );
+  const patch = {
+    sessionNotes,
+    milestones,
+    pins: milestones.map((item) => item.milestone_id),
+  };
   await page.evaluate(
-    ({ notes, milestones }) => {
-      const state = JSON.parse(sessionStorage.getItem("lilikan.sample"));
-      state.sessionNotes = Object.fromEntries(
-        Object.entries(notes).map(([id, list]) => [
-          id,
-          {
-            last: list.length,
-            notes: list.map(([body, created_utc_ms], index) => ({
-              note_no: index + 1,
-              body,
-              created_utc_ms,
-            })),
-          },
-        ]),
-      );
-      state.milestones = milestones;
-      state.pins = milestones.map((item) => item.milestone_id);
-      sessionStorage.setItem("lilikan.sample", JSON.stringify(state));
-    },
-    { notes, milestones },
+    ([key, value]) => sessionStorage.setItem(key, value),
+    [PATCH_KEY, JSON.stringify(patch)],
   );
   await page.reload();
   await expect(line(page)).toContainText("Cầu Bến Gió");
 }
+
+const applySeed = ([sampleKey, patchKey]) => {
+  const patch = sessionStorage.getItem(patchKey);
+  if (patch === null) return;
+  sessionStorage.removeItem(patchKey);
+  sessionStorage.setItem(
+    sampleKey,
+    JSON.stringify({
+      ...JSON.parse(sessionStorage.getItem(sampleKey)),
+      ...JSON.parse(patch),
+    }),
+  );
+};
 
 async function library(page) {
   await page.goto("/#/library");
@@ -73,6 +89,7 @@ const milestone = (no, name, scope, extra = {}) => ({
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(installSampleHook);
+  await page.addInitScript(applySeed, [SAMPLE_KEY, PATCH_KEY]);
   await page.clock.setFixedTime(new Date(2026, 11, 26, 9));
   // Mở Chương một lần để Thư viện có chỗ viết tiếp.
   await page.goto(`/#/studio/${story.context_id}/${DOC}`);
