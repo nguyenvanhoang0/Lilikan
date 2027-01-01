@@ -339,7 +339,7 @@ fn skills_open_the_copy_and_return_to_the_shared_profile() {
     let copy = a.call("wiki_profile_copy", req);
     assert_eq!(copy["moved"], uses);
     let own = &copy["profile_id"];
-    assert_eq!(opened(&a, &own_tree), [own.clone()]);
+    assert_eq!(opened(&a, &own_tree), std::slice::from_ref(own));
 
     skill(&a, &own_tree, "Chiêu cuối", 1, own);
     let back = json!({"op_id":op(),"copy_op_id":own});
