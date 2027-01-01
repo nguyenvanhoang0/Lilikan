@@ -177,6 +177,8 @@ test("case 4, 6: a session names its docs, and a name opens that doc", async ({
   await expect(names.last()).toHaveText("Chương 1");
   await expect(names.last()).toHaveAttribute("title", /^Chương 1 · /);
   await expect(rows(page).first()).toContainText("Bài đã dời đi hoặc đã xóa");
+  // Mục thứ hai của cùng một bài không được đếm thành bài khác.
+  await expect(rows(page).first()).not.toContainText("bài khác");
   await expect(rows(page).first()).toContainText("118 phút");
   await expect(rows(page).last()).toContainText(
     /Bài đang ở Lưu trữ, Chưa đọc được tên bài\s+và 2 bài khác/,
@@ -196,6 +198,27 @@ test("case 4, 6: a session names its docs, and a name opens that doc", async ({
   await expect(page).toHaveURL(/#\/p\/journey/);
   await names.last().click();
   await expect(page).toHaveURL(new RegExp("#/studio/.*" + FIRST));
+});
+
+test("case 4: a name that failed to read is read again with the next period", async ({
+  page,
+}) => {
+  const away = "00000000-0000-0000-0000-0000000000fc";
+  await faults(page, [
+    {
+      command: "libDocPlaceGet",
+      match: { doc_id: away },
+      code: "db.busy",
+    },
+  ]);
+  const same = listed([session({ docs: [doc(away)] })]);
+  await sessionsAre(page, same, same);
+  await page.goto(url);
+  await expect(rows(page)).toContainText("Chưa đọc được tên bài");
+  // Lượt đọc sau biết bài đã mất: câu «chưa đọc được» phải nhường chỗ.
+  await button(period(page), "Bảy ngày trước").click();
+  await expect(rows(page)).toContainText("Bài đã dời đi hoặc đã xóa");
+  await expect(rows(page)).not.toContainText("Chưa đọc được tên bài");
 });
 
 test("case 5: a volume is filtered by the core", async ({ page }) => {
@@ -283,6 +306,71 @@ test("case 7, 17, 19: times of open, overnight and last year's sessions", async 
     }
   }
 });
+
+// Phông dự phòng của máy rộng hẹp khác nhau: giãn chữ để thử đúng một bề rộng ở mọi máy.
+for (const [font, spacing] of [
+  ["narrow", "-0.5px"],
+  ["wide", "1px"],
+  ["very wide", "3px"],
+])
+  for (const width of [1440, 1100])
+    test(`case 17: session times fit at ${width} px in a ${font} font`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.clock.setFixedTime(new Date(2027, 0, 3, 9));
+      const row = (no, extra) => session({ session_id: String(no), ...extra });
+      await sessionsAre(
+        page,
+        listed([
+          row(1, {
+            started_utc_ms: at(1, 2, 8, 0, 2027),
+            ended_utc_ms: at(1, 2, 8, 5, 2027),
+          }),
+          row(2, {
+            started_utc_ms: at(12, 30, 23, 48),
+            ended_utc_ms: at(12, 31, 0, 13),
+            end_estimated: true,
+          }),
+          row(3, {
+            started_utc_ms: at(12, 28, 23, 48),
+            ended_utc_ms: at(12, 30, 0, 13),
+            end_estimated: true,
+          }),
+        ]),
+      );
+      await page.goto(url);
+      await expect(rows(page)).toHaveCount(3);
+      await page.addStyleTag({
+        content: `[data-session] > .day { letter-spacing: ${spacing} }`,
+      });
+      const size = await rows(page).evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const [time, text, number] = node.children;
+          const edge = (item) => item.getBoundingClientRect();
+          return {
+            spill: time.scrollWidth - time.clientWidth,
+            oneLine:
+              edge(time).height <
+              1.5 * parseFloat(getComputedStyle(time).lineHeight),
+            time: edge(time).width,
+            left: edge(text).left,
+            inOrder:
+              edge(time).right <= edge(text).left &&
+              edge(text).right <= edge(number).left,
+            row: node.scrollWidth - node.clientWidth,
+          };
+        }),
+      );
+      for (const item of size) {
+        expect(item).toMatchObject({ oneLine: true, inOrder: true });
+        expect(item.spill).toBeLessThanOrEqual(0);
+        expect(item.row).toBeLessThanOrEqual(0);
+        expect(item.time).toBeGreaterThanOrEqual(192);
+        // Cột tên bài thẳng hàng giữa các hàng.
+        expect(item.left).toBe(size[0].left);
+      }
+    });
 
 test("case 8, 8b: a note is added, edited, deleted and brought back as it was", async ({
   page,

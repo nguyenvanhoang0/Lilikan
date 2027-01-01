@@ -94,7 +94,8 @@ Sản lượng (P-E34).
 - **Đã làm:** mục Phiên tự đọc theo bộ lọc của lõi (`SessionList.svelte`), nên lỗi của nó không chạm mục khác; phép lọc theo nơi bắt đầu chỉ còn ở `sample-rules.ts` của màn mẫu. Lượt ghi cột mốc và ghi chú trả lỗi về đúng ô, đúng hàng. Lõi: `jour_note_latest_get`; `jour_note_add` nhận `created_utc_ms`. Hai dòng ở Thư viện: `resume/journey-lines.ts`.
 - **Điểm nối:** mở Hành trình viết ở đúng chỗ bằng `journeyParams()` (`journey-link.ts`). P-F61 nối `params: null` của `journey-lines.ts` khi kho chưa có Truyện.
 - **Chạm #1714** ở `features/journey/`: bên gộp sau lấy `main`. `change(period)`, `visible`, `loading` của `Journal.svelte` không còn; đọc lại Phiên là đổi `request`.
-- **Chỗ lệch bản sao (A26):** ô Kỳ là nút lùi, tiến thay hai đoạn; cột giờ 192 px thay 120 px để giờ qua đêm ở một dòng; «Thêm ghi chú…» và ghi chú ở hàng; hai dòng ở Thư viện. Hình vào [nợ hình](../phat-trien/no-hinh/P-F49.md).
+- **Chỗ lệch bản sao (A26):** ô Kỳ là nút lùi, tiến thay hai đoạn; cột giờ từ 192 px và nở theo chữ, thay 120 px, để giờ qua đêm ở một dòng; «Thêm ghi chú…» và ghi chú ở hàng; hai dòng ở Thư viện. Hình vào [nợ hình](../phat-trien/no-hinh/P-F49.md).
+- **Sửa vòng 1:** cột giờ nở theo chữ, cả danh sách chung một cột, nên không tràn dù máy rơi vào phông nào. Ca 17 mới thử ba bề rộng chữ ở hai cỡ cửa sổ: bốn ca đỏ trên mã cũ (tràn 15 và 71 px). Tên bài đọc lỗi được đọc lại khi đổi kỳ hay phạm vi (ca 4 mới, đỏ trên mã cũ). Đã lấy `main`, sinh lại `commands.ts`.
 - **Câu hỏi cho TL:**
   1. Ca 11 «kho chỉ đọc»: hiểu là nút ghi mờ, còn hai dòng ở Thư viện chỉ ẩn khi tắt công cụ. Đúng không?
   2. Ngày tắt ghi lấy từ `jour_output_get`, vì chỉ lệnh đó biết. Lệnh này lỗi thì phiên vẫn hiện, kèm một câu.

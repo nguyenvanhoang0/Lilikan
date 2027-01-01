@@ -113,6 +113,9 @@
     try {
       const result = await read(wanted);
       if (own === turn) {
+        // Tên bài đọc lỗi ở lượt trước được đọc lại cùng danh sách mới.
+        for (const [doc, found] of places)
+          if (found === "unread") places.delete(doc);
         page = result;
         await reveal();
       }
@@ -157,12 +160,14 @@
   const placeOf = (doc: JourSessionDoc) =>
     docs.find((item) => item.doc_id === doc.doc_id) ?? places.get(key(doc));
 
-  // Chỉ tra tên bài và đọc ghi chú của các hàng đã nạp.
+  // Chỉ tra tên bài và đọc ghi chú của các hàng đã nạp. Ghi chú của mỗi phiên đọc một lần, còn tên bài thì tra lại khi
+  // chưa có; `place` tự gộp các lượt tra trùng đang chờ.
   const looked: Record<string, true> = {};
   function prepare(session: JourSession): void {
-    if (looked[session.session_id]) return;
-    looked[session.session_id] = true;
-    if (session.note_count > 0) void notes.load(session.session_id);
+    if (!looked[session.session_id]) {
+      looked[session.session_id] = true;
+      if (session.note_count > 0) void notes.load(session.session_id);
+    }
     for (const doc of sessionDocs(session).slice(0, SHOWN_DOCS))
       if (placeOf(doc) === undefined)
         void place(doc).then(
@@ -357,20 +362,27 @@
     margin: 0;
   }
 
+  /* Cột giờ rộng hơn 120 px của bản sao (A26 `.jr`) để «03/12 · 23:48–~00:13 hôm sau» ở một dòng, và nở theo chữ vì bề
+     rộng của phông dự phòng mỗi máy một khác. Các hàng dùng chung cột nên tên bài vẫn thẳng hàng; cột đầu gồm cả lề
+     trái 12 px của hàng. */
   ul {
+    display: grid;
+    grid-template-columns:
+      minmax(calc(var(--space-6) * 6 + var(--space-3)), max-content)
+      minmax(0, 1fr)
+      auto;
+    column-gap: var(--space-3);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  /* A26 `.jr`: hàng cao ít nhất 50 px. Cột giờ rộng hơn 120 px của bản sao để «03/12 · 23:48–~00:13 hôm sau» ở một dòng. */
+  /* A26 `.jr`: hàng cao ít nhất 50 px. */
   li {
     display: grid;
-    grid-template-columns:
-      calc(var(--space-6) * 6) minmax(0, 1fr)
-      auto;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     align-items: center;
-    gap: var(--space-3);
     min-block-size: calc(var(--space-7) + 2px);
     padding: var(--space-1) var(--space-3);
     border-block-end: var(--border-width) solid var(--color-line);
