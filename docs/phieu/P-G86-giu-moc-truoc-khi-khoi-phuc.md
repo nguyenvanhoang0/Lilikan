@@ -49,7 +49,7 @@ Chiều thứ hai viết lại xong Chương 12 mà không ưng, khôi phục b�
 | 4b | «Thôi giữ» ở hàng «trước khi khôi phục» | được, như ca 4; Hoàn tác trả lại đúng nhãn «trước khi khôi phục» |
 | 5 | Mốc đang được lý do khác giữ (đã đăng, đã gửi, nguồn của phiên bản) | «Thôi giữ» chỉ bỏ dấu của tác giả, lý do kia còn |
 | 6 | Mốc vừa bị dọn lúc danh sách đang mở, bấm «Giữ mốc này» | `notfound.object`, đọc lại danh sách, nói mốc không còn |
-| 7 | Mọi Chương, bản thảo, bản dịch, bài viết ở Wiki | như nhau |
+| 7 | Mọi Chương, bản thảo, bản dịch, bài viết ở Wiki | như nhau; hộp của bài Wiki do [P-K40](P-K40-ban-truoc-cua-y-tuong.md) làm |
 | 9 | Lượt Khôi phục đã có từ trước phiếu này | không có dấu, theo luật dọn như thường: app chưa phát hành nên không cần bù |
 | 10 | Gửi lại cùng `op_id`; kho chỉ đọc | không ghi lần hai; mục mờ kèm lý do |
 | 11 | Sao lưu, phục hồi, nhập gói, Sao chép Truyện | dấu giữ đi theo |

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-02 01:41 (UTC+07:00)
 - **Ảnh hưởng đến** Trang Ý tưởng; bài viết ở hồ sơ Wiki.
-- **Bản sửa của** Không có. [đối chiếu mục đích 2/1 1:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0120-y-tuong.md), MD-389.
+- **Bản sửa của** Không có. [đối chiếu mục đích 2/1 1:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0120-y-tuong.md), MD-389. TL sửa 2/1 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0230.md).
 
 - **Làn** D · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F38](P-F38-viet-tu-y-nay.md), [P-E53](P-E53-viet-bai-o-muc-ho-so.md); **Mở khóa** —
@@ -26,20 +26,21 @@ Mở một ý ba dòng ghi từ năm ngoái, tưởng đang ở ô tìm nên Ctr
 |---|---|---|
 | 1 | Ca ở Mục tiêu | chữ cũ trở lại, ghi thành một lần sửa mới; có Hoàn tác |
 | 2 | Một lần ngồi sửa sinh 200 mốc | gom theo lần sửa: cách nhau dưới 10 phút là một dòng, lấy mốc cuối |
-| 3 | Bài viết ở hồ sơ Wiki, ở từng mục | cùng hộp, cùng lệnh |
+| 2b | Viết năm phút rồi lỡ Ctrl+A gõ đè ngay sau đó | mốc ngay trước lần đè có dòng riêng: lần lưu kế bỏ hơn nửa số chữ thì mốc trước nó luôn được kê |
+| 3 | Bài viết ở hồ sơ Wiki, ở từng mục | cùng hộp; lấy lại bằng `ver_restore` để bản bị thay được ghim như [P-G86](P-G86-giu-moc-truoc-khi-khoi-phuc.md) |
 | 4 | Ý chưa từng sửa | «Ý này chưa có bản nào trước đó.» |
 | 5 | Đang gõ dở rồi mở «Bản trước…» | lưu xong mới mở; lưu lỗi thì nói, không mất chữ đang gõ |
 | 6 | Bản cũ viết bằng bản app mới hơn | xem được chữ, không lấy lại, nói lý do |
 | 7 | Kho chỉ đọc; ý ở Lưu trữ | xem được, nút lấy lại mờ kèm lý do |
-| 8 | Lượt dọn lịch sử | không đổi cách giữ mốc |
+| 8 | Lượt dọn lịch sử | theo [P-G70](P-G70-don-lich-su-chay-that.md): quá 30 ngày thì giữ đúng các mốc mà danh sách này kê |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n3_editor/` hoặc `n4_versions/` (một hàm đọc mốc của bài không phải Chương) và bộ thử; `src-tauri/src/`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh, phiếu cho phép), ca quét `story_archive/queries.rs`; `app/src/lib/features/ideas/`, `wiki-edit/`, một hộp chung ở `app/src/lib/ui/`, `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/foundation/n3_editor/` hoặc `n4_versions/` (một hàm đọc mốc của bài không phải Chương) và bộ thử; `src-tauri/src/`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả hai lệnh đọc, phiếu cho phép), ca quét `story_archive/queries.rs`; `app/src/lib/features/ideas/`, `wiki-edit/`, một hộp chung ở `app/src/lib/ui/`, `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
 
 ## Hợp đồng
 
-- Hai lệnh đọc: danh sách mốc của một bài (giờ, số tiếng, tối đa 50 dòng, có con trỏ) và nội dung của một mốc. Lấy lại thì dùng lệnh lưu sẵn có của ý, của bài Wiki.
+- Dùng lại `ver_list`, `ver_revision_get`: hai lệnh không chặn loại bài này, chỉ từ chối bài ở Lưu trữ. Thêm lối đọc cho ý ở Lưu trữ (ca 7). Lấy lại một ý thì qua lệnh lưu của ý.
 - A26 chưa vẽ: dựng theo cột Phiên bản, ghi Chỗ lệch.
 
 ## Miền hỗ trợ
