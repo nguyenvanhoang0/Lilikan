@@ -377,3 +377,24 @@ test("case 9: back to writing shows the frame being edited and keeps the tab", a
   await expect(writing(page)).toBeFocused();
   await expect(tabs(page)).toHaveCount(2);
 });
+
+test("P-F79 a read-only vault says so once, above the tabs, for both pages", async ({
+  page,
+}) => {
+  await page.goto(`/?terms=design&vault=read-only#/story/${STORY}`);
+  await page
+    .getByRole("link", { name: /Cầu Bến Gió/ })
+    .first()
+    .click();
+  await expect(strip(page)).toBeVisible();
+  const notice = page.getByText("Kho đang mở chỉ đọc.");
+  await expect(notice).toHaveCount(1);
+  for (const name of [JOURNEY, TERMS]) {
+    await openFromPlus(page, name);
+    await expect(
+      page.getByRole("tab", { name, exact: true, selected: true }),
+    ).toBeVisible();
+    await expect(panel(page).getByRole("button").first()).toBeVisible();
+    await expect(notice, name).toHaveCount(1);
+  }
+});

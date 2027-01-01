@@ -1,6 +1,7 @@
 <!-- Một dòng của mục Kiểm tra: phần chữ bấm để tới chỗ trên trang, các lệnh ở cuối dòng và hộp hỏi phạm vi bỏ qua
      (phiếu P-B98; A0 `.ck-r`, `.ck-ask`). -->
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import { t } from "../../i18n/translate";
   import { isComposing } from "../../ui/overlay/keyboard";
   import type { ActiveWalk } from "./live-text";
@@ -15,9 +16,19 @@
     // Thiếu thì dòng chỉ để đọc.
     ongo?: () => void;
     onask?: (open: boolean) => void;
+    // Lượt ghi vừa hỏng của chính dòng này.
+    failure?: Snippet;
   }
 
-  let { row, asking = false, active, onstep, ongo, onask }: Props = $props();
+  let {
+    row,
+    asking = false,
+    active,
+    onstep,
+    ongo,
+    onask,
+    failure,
+  }: Props = $props();
 
   const id = $props.id();
   let ask = $state<HTMLButtonElement>();
@@ -86,6 +97,7 @@
         {/if}
       {/each}
     </div>
+    {@render failure?.()}
     {#if active?.many}
       <div class="walk" data-check-walk>
         <span role="status">

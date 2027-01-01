@@ -500,7 +500,7 @@
         {/if}
       </div>
     {/if}
-    {#if readOnly}<ViewStateNotice state="read_only" />{/if}
+    {#if readOnly && !embedded}<ViewStateNotice state="read_only" />{/if}
     {#if view.wiki_off}
       <p class="notice" role="status" data-wiki-off>
         {t("translation_terms.wiki_off")}

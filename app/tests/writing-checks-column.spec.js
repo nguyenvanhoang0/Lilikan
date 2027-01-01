@@ -3,7 +3,7 @@ import { borderContrast, SURFACES, THEMES } from "./support/border-contrast.js";
 import { paperName } from "./support/paper-name.js";
 import { sampleIpc } from "./support/sample-ipc.js";
 
-// Cột Kiểm tra trên bài thật của Soạn thảo (phiếu P-F79): ca 1 đến 4b, 6 đến 10, 12, 13, 15 đến 16.
+// Cột Kiểm tra trên bài thật của Soạn thảo (phiếu P-F79): ca 1 đến 4b, 6 đến 10, 12, 13, 15 đến 16, 18 đến 21.
 const SUDDEN =
   "Trời bỗng tối. Đò bỗng nghiêng, nước bỗng dâng. Hạnh bỗng đứng dậy, đèn bỗng tắt.";
 const LULLABY = "Ầu ơ, gió đưa cây cải về trời.";
@@ -501,4 +501,158 @@ test("the middle spellcheck choice underlines every version but the Vietnamese o
   await expect(editor(page)).toHaveAttribute("spellcheck", "false");
   await reopenAs(page, "en");
   await expect(editor(page)).toHaveAttribute("spellcheck", "true");
+});
+
+async function openWindow(page) {
+  await page.getByRole("button", { name: "Lệnh của bảng Kiểm tra" }).click();
+  await page.getByRole("menuitem", { name: "Mở cửa sổ lớn" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+}
+const inColumn = (page) => page.locator("[data-tool-body]");
+
+test("18 a row pressed in the large window is marked after it closes, with the focus on that row", async ({
+  page,
+}) => {
+  await openChecks(page, [SUDDEN]);
+  await openWindow(page);
+  await go(page.getByRole("dialog"), "“bỗng” × 5").click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(hits(page)).toHaveCount(5);
+  const row = inColumn(page)
+    .locator("[data-go]")
+    .filter({ hasText: "“bỗng” × 5" });
+  await expect(row).toBeFocused();
+  await expect(row).toHaveAttribute("aria-pressed", "true");
+  await expect(inColumn(page)).toContainText("1 / 5");
+});
+
+test("18 what is marked survives opening and closing the large window", async ({
+  page,
+}) => {
+  await openChecks(page, [SUDDEN]);
+  await go(page, "“bỗng” × 5").click();
+  await expect(hits(page)).toHaveCount(5);
+  await openWindow(page);
+  await expect(hits(page)).toHaveCount(5);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(hits(page)).toHaveCount(5);
+  await expect(inColumn(page)).toContainText("1 / 5");
+  // Đóng cả cột thì thôi tô.
+  await button(page, "Kiểm tra").click();
+  await expect(hits(page)).toHaveCount(0);
+});
+
+test("19 a failed dismissal is told right under its row", async ({ page }) => {
+  await openChecks(page, [SUDDEN, FEELING]);
+  await ipcOf(page).fail("edCheckDismissalAdd", 1, "db.busy");
+  await dismiss(page, "“cảm giác” × 4", "Chương này");
+  const row = checks(page).locator("[data-check-row]").filter({
+    hasText: "“cảm giác” × 4",
+  });
+  const failure = page.locator("[data-check-failure]");
+  await expect(failure).toHaveCount(1);
+  await expect(row.locator("[data-check-failure]")).toContainText(
+    "Chưa bỏ qua được “cảm giác” × 4.",
+  );
+  // Dòng không còn trên màn thì câu lỗi lên đầu cột.
+  await turnOff(page, "Từ lặp gần nhau");
+  await expect(row).toHaveCount(0);
+  await expect(failure).toBeVisible();
+  await button(failure, "Thử lại").click();
+  await expect(failure).toHaveCount(0);
+  await expect(button(checks(page), "Đã bỏ qua · 1")).toBeVisible();
+});
+
+test("19 a failed report-again is told under its row in the dismissed list", async ({
+  page,
+}) => {
+  await openChecks(page, [SUDDEN]);
+  await dismiss(page, "“bỗng” × 5", "Chương này");
+  await button(checks(page), "Đã bỏ qua · 1").click();
+  await ipcOf(page).fail("edCheckDismissalRemove", 1, "db.busy");
+  await button(checks(page), "Báo lại “bỗng” × 5").click();
+  await expect(
+    page.locator("[data-check-dismissed] li [data-check-failure]"),
+  ).toContainText("Chưa báo lại được “bỗng” × 5.");
+  await expect(page.locator("[data-check-failure]")).toHaveCount(1);
+});
+
+test("20 a read-only vault arranges the column for the session and writes nothing", async ({
+  page,
+}) => {
+  await openChecks(page, [SUDDEN]);
+  const { hash } = new URL(page.url());
+  await page.goto(`/?vault=read-only${hash}`);
+  await button(page, "Kiểm tra").click();
+  await expect(go(page, "“bỗng” × 5")).toBeVisible();
+  await turnOff(page, "Từ lặp gần nhau");
+  await expect(go(page, "“bỗng” × 5")).toHaveCount(0);
+  await expect(checks(page)).toContainText("Đang tắt báo từ lặp");
+  await expect(button(inColumn(page), "Thử lại")).toHaveCount(0);
+  expect(await sent(page, "cfgLocalSet")).toHaveLength(0);
+  await button(page, "Kiểm tra").click();
+  await button(page, "Kiểm tra").click();
+  await expect(checks(page)).toContainText("Đang tắt báo từ lặp");
+});
+
+async function openFailing(page, command) {
+  await openChecks(page, [SUDDEN]);
+  await button(page, "Kiểm tra").click();
+  const at = (await sent(page, command)).length + 1;
+  await ipcOf(page).fail(command, at, "db.busy");
+  await ipcOf(page).fail(command, at + 1, "db.busy");
+  await button(page, "Kiểm tra").click();
+  return at;
+}
+
+async function retryTwice(page, scope, command, at) {
+  const again = button(scope, "Thử lại");
+  await again.focus();
+  await page.keyboard.press("Enter");
+  await expect
+    .poll(async () => (await sent(page, command)).length)
+    .toBe(at + 1);
+  await expect(again).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(again).toHaveCount(0);
+  await expect(button(checks(page), "Sắp xếp và ẩn")).toBeFocused();
+}
+
+test("21 failing to read Wiki names is told inside Từ khóa Wiki", async ({
+  page,
+}) => {
+  const at = await openFailing(page, "wikiProfileList");
+  const wiki = section(page, "wiki");
+  await expect(wiki).toContainText("Chưa đọc được tên trong Wiki.");
+  await expect(button(inColumn(page), "Thử lại")).toHaveCount(1);
+  await expect(go(page, "“bỗng” × 5")).toBeVisible();
+  await retryTwice(page, wiki, "wikiProfileList", at);
+});
+
+test("21 failing to read what was dismissed keeps the counts and 16 px between parts", async ({
+  page,
+}) => {
+  // Bài khác đang giữ sổ thì điều đã bỏ qua của bài này chưa đọc được lần nào.
+  await page.addInitScript(() => {
+    globalThis.lilikanSample.faults.push(
+      { command: "edCheckDismissalList", callNumber: 1, code: "db.busy" },
+      { command: "edCheckDismissalList", callNumber: 2, code: "db.busy" },
+    );
+  });
+  await openChecks(page, [SUDDEN]);
+  await expect(section(page, "totals")).toContainText("Tiếng 16");
+  await expect(section(page, "repeat")).toContainText(
+    "Chưa báo ở đây vì chưa đọc được các điều đã bỏ qua.",
+  );
+  const part = checks(page).locator("[data-check-dismissed]");
+  await expect(part).toContainText("Chưa đọc được các điều đã bỏ qua.");
+  const gap = await part.evaluate(
+    (element) =>
+      element.getBoundingClientRect().top -
+      element.previousElementSibling.getBoundingClientRect().bottom,
+  );
+  expect(Math.round(gap)).toBe(16);
+  await retryTwice(page, part, "edCheckDismissalList", 1);
+  await expect(go(page, "“bỗng” × 5")).toBeVisible();
 });

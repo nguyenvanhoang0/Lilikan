@@ -411,7 +411,10 @@
           </div>
         {/if}
       </div>
-      <ViewStateNotice state={situation} onretry={retry} onreopen={retry} />
+      <!-- Trong tab, Soạn thảo đã có dải «chỉ đọc» ở đầu trang (phiếu P-F79). -->
+      {#if !(embedded && situation === "read_only")}
+        <ViewStateNotice state={situation} onretry={retry} onreopen={retry} />
+      {/if}
       {#if situation === "loading"}
         <div aria-busy="true"><LoadingState /></div>
       {:else if readable || situation === "first"}

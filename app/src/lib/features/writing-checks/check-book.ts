@@ -42,6 +42,8 @@ export interface FailedWrite {
   readonly id: string;
   readonly kind: "add" | "remove";
   readonly title: string;
+  // Dòng mà tác giả đã bấm: `key` của điều được báo, hoặc ID ở «Đã bỏ qua».
+  readonly rowKey: string;
   readonly error: unknown;
 }
 
@@ -127,7 +129,17 @@ export class CheckBook {
 
   get failures(): readonly FailedWrite[] {
     return this.#writesHere().flatMap(({ opId, kind, row, error }) =>
-      error === undefined ? [] : [{ id: opId, kind, title: row.title, error }],
+      error === undefined
+        ? []
+        : [
+            {
+              id: opId,
+              kind,
+              title: row.title,
+              rowKey: kind === "add" ? row.key : row.id,
+              error,
+            },
+          ],
     );
   }
 

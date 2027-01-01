@@ -39,6 +39,8 @@
     list: VerListRes;
     docTitle: string;
     situation: ViewState;
+    // Trang chứa cột đã có dải báo tình trạng kho thì cột không vẽ lại.
+    showNotice?: boolean;
     // Số chỗ gắn sẽ dò lại khi đổi bản chính.
     impact?: { readonly notes: number; readonly scenes: number };
     // Phiên bản đã biết là không còn.
@@ -69,6 +71,7 @@
     list,
     docTitle,
     situation,
+    showNotice = true,
     impact,
     gone,
     returnTo,
@@ -162,7 +165,7 @@
 </script>
 
 <div class="versions" bind:this={root}>
-  <ViewStateNotice state={situation} />
+  {#if showNotice}<ViewStateNotice state={situation} />{/if}
   {#if situation === "loading"}
     <LoadingState />
   {:else}

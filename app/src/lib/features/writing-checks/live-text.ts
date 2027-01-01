@@ -140,6 +140,9 @@ export interface ActiveWalk {
 
 const walkKey = new PluginKey<Walk | null>("writing-check");
 
+// Số bảng đang dùng chỗ tô của một editor: cột, và bản của nó trong cửa sổ lớn.
+const users = new WeakMap<Editor, number>();
+
 const placesOf = ({ marks }: Walk): Decoration[] =>
   marks.find().sort((a, b) => a.from - b.from);
 
@@ -263,6 +266,14 @@ export class CheckMarker {
   constructor(editor: Editor) {
     this.#editor = editor;
     addCheckMarks(editor);
+    users.set(editor, (users.get(editor) ?? 0) + 1);
+  }
+
+  // Bảng đóng. Bảng cuối cùng đóng thì mới thôi tô.
+  release(): void {
+    const left = (users.get(this.#editor) ?? 1) - 1;
+    users.set(this.#editor, left);
+    if (left === 0) this.clear();
   }
 
   get #walk(): Walk | null {

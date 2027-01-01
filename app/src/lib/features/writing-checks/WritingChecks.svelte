@@ -67,6 +67,12 @@
     reviewCount?: number;
     // Trang chứa cột đã có dải báo tình trạng kho thì cột không vẽ lại.
     showNotice?: boolean;
+    // Lỗi đọc điều đã bỏ qua: có thì chỉ hiện phần không cần tới nó (phiếu P-F79).
+    unread?: unknown;
+    onreread?: () => void;
+    // Lỗi đọc tên Wiki, nằm trong mục Từ khóa Wiki.
+    wikiError?: unknown;
+    onrereadwiki?: () => void;
     // Dòng đang tô trên trang và lượt đi qua các chỗ của nó.
     active?: ActiveWalk;
     // Sang chỗ trước hay chỗ sau của dòng đang tô.
@@ -89,6 +95,10 @@
     goal,
     reviewCount = 0,
     showNotice = true,
+    unread,
+    onreread,
+    wikiError,
+    onrereadwiki,
     active,
     onstep,
     onclear,
@@ -141,7 +151,7 @@
   const available = $derived(
     CHECK_SECTIONS.filter((section) =>
       section === "wiki"
-        ? wiki !== null
+        ? wiki !== null || wikiError !== undefined
         : section === "totals" || limits !== null,
     ),
   );
@@ -202,6 +212,24 @@
     };
   }
 
+  const rowsOf = (section: Section): readonly PlacedRow[] =>
+    (section.groups ?? [section]).flatMap(({ rows }) =>
+      shownRows(
+        rows,
+        section.id === "wiki" ? WIKI_ROW_LIMIT : ROW_LIMIT,
+        book.expanded.includes(section.id),
+      ),
+    );
+  // Các dòng đang hiện: lượt ghi hỏng nằm ngay dưới dòng của nó, dòng không còn thì lên đầu cột (phiếu P-F79).
+  const visibleKeys = $derived(
+    new Set([
+      ...sections
+        .filter(({ id }) => !book.hidden.includes(id))
+        .flatMap((section) => rowsOf(section).map(({ key }) => key)),
+      ...(dismissedOpen ? book.dismissed.map((row) => row.id) : []),
+    ]),
+  );
+
   // Dòng đang đi luôn thấy, kể cả khi thứ tự mới đẩy nó xuống dưới «Xem thêm».
   const shownRows = (
     rows: readonly PlacedRow[],
@@ -220,6 +248,21 @@
       PARAMS.cua_so.thong_bao_tu_an,
     );
     return () => globalThis.clearTimeout(timer);
+  });
+
+  // Đọc lại xong thì khối báo lỗi rời cây cùng nút Thử lại.
+  let reread = false;
+  function readAgain(run: (() => void) | undefined): void {
+    reread = true;
+    run?.();
+  }
+  $effect(() => {
+    void [unread, wikiError, report];
+    if (!reread || !report) return;
+    const page = root?.ownerDocument;
+    if (page?.activeElement !== page?.body) return;
+    reread = false;
+    root?.querySelector<HTMLElement>("[data-arrange]")?.focus();
   });
 
   // Chỉ báo xong sau khi kho đã nhận. Lượt hỏng hiện ở đầu cột; cột không còn mở thì báo bằng thông báo ngắn.
@@ -363,7 +406,8 @@
   function wikiRows(current: CheckReport, names: WikiNames): PlacedRow[] {
     const dismissed = book.dismissed.map(({ key }) => key);
     const pending = candidateRows(current, names).filter(
-      ({ candidate }) => !dismissed.includes(candidateKey(candidate.id)),
+      ({ candidate }) =>
+        unread === undefined && !dismissed.includes(candidateKey(candidate.id)),
     );
     return [
       ...pending.map(({ candidate, entry, match }): PlacedRow => {
@@ -489,9 +533,18 @@
       return {
         ...base,
         rows,
-        note: rows.length === 0 ? t("writing_checks.wiki.none") : "",
+        note:
+          rows.length === 0 && wikiError === undefined
+            ? t("writing_checks.wiki.none")
+            : "",
       };
     }
+    if (unread !== undefined)
+      return {
+        ...base,
+        totals: section === "length" ? lengthTotals(current) : [],
+        note: t("writing_checks.unread.section"),
+      };
     if (section === "repeat") {
       const [phrases, words] = [true, false].map((phrase) =>
         current.repeats
@@ -662,6 +715,22 @@
   });
 </script>
 
+{#snippet failed(failure: FailedWrite)}
+  <div data-check-failure>
+    <ErrorState
+      error={failure.error}
+      message={`${failedText(failure.kind, failure.title)} ${errorText(failure.error)}`}
+      onretry={() => void retry(failure)}
+    />
+  </div>
+{/snippet}
+
+{#snippet failuresOf(key: string)}
+  {#each book.failures.filter(({ rowKey }) => rowKey === key) as failure (failure.id)}
+    {@render failed(failure)}
+  {/each}
+{/snippet}
+
 <!-- Các nút trong cột nhận phím; Esc chỉ được giữ lại khi đang có chỗ tô. -->
 <div
   class="checks"
@@ -677,14 +746,8 @@
   data-writing-checks
 >
   {#if showNotice}<ViewStateNotice state={situation} />{/if}
-  {#each book.failures as failure (failure.id)}
-    <div data-check-failure>
-      <ErrorState
-        error={failure.error}
-        message={`${failedText(failure.kind, failure.title)} ${errorText(failure.error)}`}
-        onretry={() => void retry(failure)}
-      />
-    </div>
+  {#each book.failures.filter(({ rowKey }) => !visibleKeys.has(rowKey)) as failure (failure.id)}
+    {@render failed(failure)}
   {/each}
   {#if situation === "loading" || !report}
     <LoadingState />
@@ -793,6 +856,13 @@
                 <i style:inline-size={`${Math.min(goalPercent, 100)}%`}></i>
               </div>
             {/if}
+            {#if section.id === "wiki" && wikiError !== undefined}
+              <ErrorState
+                error={wikiError}
+                message={`${t("writing_checks.failed.wiki")} ${errorText(wikiError)}`}
+                onretry={() => readAgain(onrereadwiki)}
+              />
+            {/if}
             {#if section.note}
               <p>
                 {section.note}
@@ -826,7 +896,11 @@
                       ongo={() => ongo(row.key, row.paragraphNos)}
                       onask={(open: boolean) =>
                         (asking = open ? row.key : undefined)}
-                    />
+                    >
+                      {#snippet failure()}{@render failuresOf(
+                          row.key,
+                        )}{/snippet}
+                    </CheckRow>
                   {/each}
                 </ul>
               {/if}
@@ -849,7 +923,16 @@
         </section>
       {/each}
     </div>
-    {#if book.dismissed.length > 0}
+    {#if unread !== undefined}
+      <section data-check-dismissed>
+        <h3>{t("writing_checks.unread.title")}</h3>
+        <ErrorState
+          error={unread}
+          message={`${t("writing_checks.failed.dismissed")} ${errorText(unread)}`}
+          onretry={() => readAgain(onreread)}
+        />
+      </section>
+    {:else if book.dismissed.length > 0}
       <section data-check-dismissed>
         <h3>
           <button
@@ -886,7 +969,9 @@
                     },
                   ],
                 }}
-              />
+              >
+                {#snippet failure()}{@render failuresOf(row.id)}{/snippet}
+              </CheckRow>
             {/each}
           </ul>
         {/if}
