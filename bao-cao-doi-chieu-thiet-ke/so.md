@@ -456,3 +456,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-446 | 🟠 | Kiểm tra trong lúc viết | «Bỏ qua» lỗi khi đã cuộn xuống: thẻ lỗi ở trên khung nhìn, không có thông báo nổi; cùng loại HD-247, nên vào P-F79 | mở |
 | HD-447 | 🟡 | Kiểm tra trong lúc viết | Kho chỉ đọc: «Sắp xếp và ẩn» vẫn bấm được rồi hiện thẻ đỏ không lý do, không đóng được; nên vào P-F79 | mở |
 | HD-448 | 🟡 | Kiểm tra trong lúc viết | Đọc tên Wiki lỗi: mục biến mất không lời, thẻ lỗi dính sát nút; đọc điều đã bỏ qua lỗi: mất cả Lượng chữ; nên vào P-F79 | mở |
+| HD-449 | 🟠 | Thành phần chung | Khung danh sách (`ListReader`): đang tìm mà mục đang xem không khớp thì trang đọc và nút vẫn thuộc mục cũ; nên vào P-F67 | mở |
+| HD-450 | 🟡 | Thành phần chung | Khung danh sách, Tương phản cao: chấm «Xong nháp», «Đang viết», «Chưa viết» cùng là vòng tròn rỗng; nên vào P-F42 | mở |
+| HD-451 | 🟡 | Thành phần chung | Khung danh sách: vùng hẹp không giới hạn 720 px (dòng rộng tới 832 px); ô tìm thiếu kính lúp; nên vào P-F67 | mở |
+| HD-452 | 🟡 | Thành phần chung | Khung danh sách: đọc lỗi chỉ có một câu chữ thường, thiếu «chưa có gì bị đổi» như A26; nên vào P-F67 | mở |
