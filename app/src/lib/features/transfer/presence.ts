@@ -33,18 +33,27 @@ export class Presence {
     return !this.#here && (active || !this.#seen);
   }
 
-  // Chờ tới lượt hỏi tiến độ kế.
+  // Chờ tới lượt hỏi tiến độ kế. Cửa sổ thu nhỏ thì thôi hỏi, trở lại thì hỏi ngay, như `JobRun` của Cài đặt.
   pause(): Promise<void> {
     const { chu_ky_hoi_tien_do, chu_ky_hoi_khi_thu_gon } = PARAMS.goi;
     return new Promise((resolve) => {
-      const timer = setTimeout(
-        resolve,
-        this.#here ? chu_ky_hoi_tien_do : chu_ky_hoi_khi_thu_gon,
-      );
-      this.#wake = () => {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const wake = () => {
         clearTimeout(timer);
+        document.removeEventListener("visibilitychange", onvisibility);
         resolve();
       };
+      const onvisibility = () => {
+        if (document.hidden) clearTimeout(timer);
+        else wake();
+      };
+      document.addEventListener("visibilitychange", onvisibility);
+      this.#wake = wake;
+      if (!document.hidden)
+        timer = setTimeout(
+          wake,
+          this.#here ? chu_ky_hoi_tien_do : chu_ky_hoi_khi_thu_gon,
+        );
     });
   }
 }

@@ -88,6 +88,24 @@ test("forced colors tick only the chosen option (2e)", async ({ page }) => {
   expect(await style(active, "outline-style")).toBe("solid");
 });
 
+test("forced colors gray out a button at its limit (2f)", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await openCatalog(page);
+  const buttons = entry(page, "Pagination").getByRole("button");
+  const gray = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement("i"));
+    probe.style.color = "GrayText";
+    const { color } = getComputedStyle(probe);
+    probe.remove();
+    return color;
+  });
+  await expect(buttons.first()).toHaveAttribute("aria-disabled", "true");
+  for (const name of ["color", "border-top-color"]) {
+    expect(await style(buttons.first(), name)).toBe(gray);
+    expect(await style(buttons.last(), name)).not.toBe(gray);
+  }
+});
+
 test("forced colors underline only the open tab (2f)", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await openCatalog(page);
@@ -226,7 +244,107 @@ for (const [name, top, height] of [
   });
 }
 
-test("hover answers on every shared button, not on a locked one (P3-1, P3-2)", async ({
+// Trong hộp thì hộp là khung: danh sách không thò ra ngoài, dù ô nằm sát mép nào.
+for (const side of ["start", "end"])
+  test(`a long list opened at the ${side} of a dialog stays inside it (6c)`, async ({
+    page,
+  }) => {
+    await openCatalog(page);
+    await entry(page, "Dialog").getByRole("button").nth(1).click();
+    const dialog = page.locator("dialog[open]");
+    const box = dialog.getByRole("combobox").first();
+    await box.evaluate((node, edge) => {
+      node.style.width = "120px";
+      node.parentElement.style.display = "grid";
+      node.style.justifySelf = edge;
+    }, side);
+    await box.click();
+    const list = page.locator(".floating:popover-open");
+    await list.evaluate((node) => {
+      node.querySelector("[role=option] .text > span").textContent =
+        "Người giữ đèn ở bến sông cũ ".repeat(6);
+      window.dispatchEvent(new Event("resize"));
+    });
+    const outer = await dialog.boundingBox();
+    const shown = await list.boundingBox();
+    expect(shown.width).toBeGreaterThan(300);
+    expect(shown.x).toBeGreaterThanOrEqual(outer.x);
+    expect(shown.x + shown.width).toBeLessThanOrEqual(outer.x + outer.width);
+  });
+
+test("a picker keeps its whole label when narrow, and its edge pales when locked (HD-203, HD-270)", async ({
+  page,
+}) => {
+  await openCatalog(page);
+  const box = entry(page, "Picker").locator(".trigger").first();
+  const open = await style(box, "border-top-color");
+  await box.evaluate((node) => {
+    node.style.width = "130px";
+    node.querySelector(".value").textContent = "Người giữ đèn ở bến sông cũ";
+  });
+  const cut = (part) =>
+    box
+      .locator(part)
+      .evaluate((node) => node.scrollWidth - node.clientWidth > 0);
+  expect(await cut(".label")).toBe(false);
+  expect(await cut(".value")).toBe(true);
+  await box.evaluate((node) => {
+    node.disabled = true;
+  });
+  const locked = await style(box, "border-top-color");
+  expect(locked).not.toBe(open);
+  const dropdown = entry(page, "Dropdown").getByRole("combobox").first();
+  await dropdown.evaluate((node) => {
+    node.disabled = true;
+  });
+  expect(await style(dropdown, "border-top-color")).toBe(locked);
+});
+
+test("hover answers on menus, tabs, lists, cards and page numbers, not on the chosen one (P3-1)", async ({
+  page,
+}) => {
+  await openCatalog(page);
+  const hovered = async (control) => {
+    await page.mouse.move(0, 0);
+    const before = await style(control, "background-color");
+    await control.hover();
+    return [before, await style(control, "background-color")];
+  };
+  const selected = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement("i"));
+    probe.style.color = "var(--color-selected)";
+    const { color } = getComputedStyle(probe);
+    probe.remove();
+    return color;
+  });
+  for (const control of [
+    entry(page, "Menu").locator(".trigger").first(),
+    entry(page, "Tabs").locator('[role="tab"][aria-selected="false"]').first(),
+    entry(page, "SelectableList")
+      .locator('[role="option"][aria-selected="false"]')
+      .first(),
+    entry(page, "SelectionCards").locator(".card:not(.selected)").first(),
+    entry(page, "Pagination")
+      .locator(".pages > button:not([aria-current]):not(.button)")
+      .first(),
+  ]) {
+    const [before, after] = await hovered(control);
+    expect(before, String(control)).not.toBe(selected);
+    expect(after, String(control)).toBe(selected);
+  }
+  for (const control of [
+    entry(page, "Tabs").locator('[role="tab"][aria-selected="true"]'),
+    entry(page, "SelectableList").locator(
+      '[role="option"][aria-selected="true"]',
+    ),
+    entry(page, "Pagination").locator('[aria-current="page"]'),
+  ]) {
+    const [before, after] = await hovered(control);
+    expect(after, String(control)).toBe(before);
+  }
+});
+
+test("hover answers on a button, not on a locked one, and an open list is edged (P3-1, P3-2)", async ({
   page,
 }) => {
   await openCatalog(page);

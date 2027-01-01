@@ -9,13 +9,23 @@
     crumb: string;
     // Mã bước đang hiện.
     step?: string;
+    // Hộp đổi tên: mở ra với chữ cũ đã bôi sẵn (phiếu P-F42, hàng 6b).
+    selectOnOpen?: boolean;
     // Gọi khi hộp đã đóng hẳn và focus đã về nơi mở.
     onclosed: () => void;
     children: Snippet;
     footer: Snippet;
   }
 
-  let { title, crumb, step = "", onclosed, children, footer }: Props = $props();
+  let {
+    title,
+    crumb,
+    step = "",
+    selectOnOpen = false,
+    onclosed,
+    children,
+    footer,
+  }: Props = $props();
 
   let open = $state(true);
   let root: HTMLElement;
@@ -44,7 +54,7 @@
 </script>
 
 <div bind:this={root}>
-  <Dialog bind:open {title} size="medium" {footer}>
+  <Dialog bind:open {title} size="medium" {selectOnOpen} {footer}>
     <p class="crumb">{crumb}</p>
     {@render children()}
   </Dialog>

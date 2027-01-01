@@ -164,6 +164,7 @@
   title={heading}
   {crumb}
   step={pending ? "preview" : "edit"}
+  selectOnOpen={before !== null}
   onclosed={() => onclosed(result)}
 >
   {#if pending}

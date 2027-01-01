@@ -32,6 +32,8 @@ export interface PlacementOptions {
   readonly margin: number;
   // Mép trên lớp nổi không được vượt, khi khác `margin`: dải khung của cửa sổ nằm ở đó (HD-464).
   readonly topEdge?: number;
+  // Khung ngang phải nằm trong, khi hẹp hơn cửa sổ: hộp đang chứa neo (phiếu P-F42, hàng 6c).
+  readonly within?: { readonly left: number; readonly right: number };
   // Có thì đặt phía trên neo trước, miễn không vượt lên khỏi mép này (px trong cửa sổ).
   readonly aboveFrom?: number;
 }
@@ -43,7 +45,7 @@ export function placeFloating(
   anchor: Box,
   floating: Size,
   viewport: Size,
-  { gap, margin, topEdge = margin, aboveFrom }: PlacementOptions,
+  { gap, margin, topEdge = margin, within, aboveFrom }: PlacementOptions,
 ): Placement {
   const anchorBottom = anchor.top + anchor.height;
   const spaceBelow = Math.max(0, viewport.height - anchorBottom - gap - margin);
@@ -70,12 +72,16 @@ export function placeFloating(
     viewport.height - margin - height,
   );
 
-  const maxWidth = Math.max(0, viewport.width - 2 * margin);
+  const leftLimit = Math.max(margin, within?.left ?? margin);
+  const rightLimit = Math.min(
+    viewport.width - margin,
+    within?.right ?? Infinity,
+  );
+  const maxWidth = Math.max(0, rightLimit - leftLimit);
   const width = Math.min(floating.width, maxWidth);
-  const rightLimit = viewport.width - margin;
   let left = anchor.left;
   if (left + width > rightLimit) left = anchor.left + anchor.width - width;
-  left = Math.min(Math.max(left, margin), rightLimit - width);
+  left = Math.min(Math.max(left, leftLimit), rightLimit - width);
 
   return { top, left, side, maxHeight, maxWidth };
 }

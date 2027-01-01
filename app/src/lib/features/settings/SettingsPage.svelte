@@ -299,6 +299,11 @@
     return empty && !backupPaused ? "settings.vault.no_backup" : null;
   });
   const chosenDestination = $derived(destination !== "" && !followsVault);
+  // Chưa đọc xong mà thư mục kho đang mất: gói nằm trong đó thì lượt đọc sẽ báo tạm dừng, nên khung chờ giữ chỗ cho
+  // câu đó.
+  const expectsPause = $derived(
+    loading && !listed && !folderAvailable && !chosenDestination,
+  );
   const currentVaultFolder = $derived(vaultFolder ?? sample?.folder() ?? "");
   // Vì sao không quay về thư mục kho được. Thư mục đang mất mà đầu mục đã nói tạm dừng thì không nhắc lại.
   const vaultFolderNote = $derived.by(() => {
@@ -859,16 +864,17 @@
         <h2 id="settings-data-title" bind:this={heading} tabindex="-1">
           {t("settings.page.data")}
         </h2>
-        <p class="lead" aria-busy={loading && !destinationRead}>
-          {#if destinationRead}
-            {t(
-              destination === ""
-                ? "settings.page.lead_no_backup"
-                : "settings.page.lead",
-            )}
-          {:else}
-            &nbsp;
-          {/if}
+        <!-- Chưa biết nơi lưu thì câu vẫn giữ chỗ nhưng chưa hiện, để trang không dịch xuống khi đọc xong. -->
+        <p
+          class="lead"
+          class:unknown={!destinationRead}
+          aria-busy={loading && !destinationRead}
+        >
+          {t(
+            destinationRead && destination === ""
+              ? "settings.page.lead_no_backup"
+              : "settings.page.lead",
+          )}
         </p>
         {#if readOnly}
           <div class="read-only"><ViewStateNotice state="read_only" /></div>
@@ -926,10 +932,10 @@
         {#if sample}
           <section class="block" aria-label={t("settings.backup.title")}>
             <h3>{t("settings.backup.title")}</h3>
-            {#if backupPaused && destinationRead}
-              <p role="status">
+            {#if backupPaused || expectsPause}
+              <p role="status" class:unknown={expectsPause}>
                 {t(
-                  destination === ""
+                  !expectsPause && destination === ""
                     ? "shell.vault.missing_hint_no_backup"
                     : "shell.vault.missing_hint",
                 )}
@@ -1021,20 +1027,24 @@
                 onbackup={beginBackup}
               />
             {:else if loading && !listError}
-              <BackupWaiting stories={sample.stories().length} />
+              <BackupWaiting
+                stories={sample.stories().length}
+                paused={expectsPause}
+              />
             {/if}
 
             {#snippet location()}
               <strong
                 class="path"
+                class:unknown={!destinationRead}
                 data-backup-destination
                 title={destination || undefined}
               >
-                {#if followsVault}
+                {#if followsVault || !destinationRead}
                   {t("settings.vault.folder")}
                 {:else if destination}
                   {middlePath(destination)}
-                {:else if destinationRead}
+                {:else}
                   {t("settings.backup.ask_destination")}
                 {/if}
               </strong>
@@ -1430,6 +1440,10 @@
     padding: calc(var(--space-5) + var(--space-1))
       calc(var(--space-6) + var(--space-2))
       calc(var(--space-8) + var(--space-7));
+  }
+
+  .unknown {
+    visibility: hidden;
   }
 
   .lead {

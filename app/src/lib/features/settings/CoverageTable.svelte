@@ -5,6 +5,7 @@
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
   import { backupDate } from "./backup-text";
+  import CoverageRow from "./CoverageRow.svelte";
   import { rowsInShort, type ScopeRow } from "./scope-rows";
   import StateMark from "./StateMark.svelte";
 
@@ -38,15 +39,10 @@
 </script>
 
 <div class="coverage" role="table" aria-label={t("settings.backup.coverage")}>
-  <div class="coverage-row coverage-header" role="row">
-    <span role="columnheader">{t("settings.backup.scope")}</span>
-    <span role="columnheader">{t("settings.backup.latest")}</span>
-    <span role="columnheader">{t("settings.backup.state")}</span>
-    <span role="columnheader" aria-label={t("settings.backup.actions")}></span>
-  </div>
+  <CoverageRow />
   {#each shown as row (scopeKey(row.scope))}
-    <div class="coverage-row" role="row">
-      <span role="cell"><strong>{row.title}</strong></span>
+    <CoverageRow>
+      <span role="cell"><strong title={row.title}>{row.title}</strong></span>
       <span role="cell" class="when">{latest(row)}</span>
       <span
         role="cell"
@@ -65,7 +61,7 @@
           onclick={() => onbackup(row)}
         />
       </span>
-    </div>
+    </CoverageRow>
   {/each}
 </div>
 {#if short.length < rows.length}
@@ -83,37 +79,12 @@
   .coverage {
     margin-block-start: var(--space-3);
   }
-  .coverage-row {
-    display: grid;
-    grid-template-columns:
-      minmax(0, 1fr) minmax(
-        0,
-        calc(2 * var(--space-8) + var(--space-7) + var(--space-2))
-      )
-      minmax(0, calc(2 * var(--space-8) + var(--space-5) + var(--space-1) / 2))
-      minmax(
-        0,
-        calc(
-          var(--space-8) + var(--space-7) + var(--space-2) + var(--space-1) / 2
-        )
-      );
-    box-sizing: border-box;
-    align-items: center;
-    gap: var(--space-3);
-    min-block-size: calc(var(--space-6) + var(--space-3));
-    padding: var(--space-1) var(--space-1) var(--space-1)
-      calc(var(--space-3) + var(--space-1) / 2);
-    border-block-end: var(--border-width) solid var(--color-line);
-    font-size: var(--font-size-secondary);
-    overflow-wrap: anywhere;
-  }
-
-  .coverage-header {
-    font-size: var(--font-size-label);
-    line-height: var(--line-height-label);
-    min-block-size: calc(var(--space-6) - var(--space-1) / 2);
-    color: var(--color-text-muted);
-    font-weight: var(--font-weight-strong);
+  /* Một dòng dù tên dài: khung chờ giữ đúng chỗ của bảng. Đủ tên ở chú giải. */
+  strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .when {
@@ -128,23 +99,6 @@
   .state.failed {
     color: var(--color-error-text);
     font-weight: bold;
-  }
-
-  /* Cột nút rộng cố định: mỗi hàng là một lưới riêng, `auto` thì hàng tiêu đề (ô trống) lệch hàng dữ liệu. */
-  @container (width < 1080px) {
-    .coverage-row {
-      grid-template-columns:
-        minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr)
-        calc(2 * var(--space-8) + var(--space-2));
-    }
-  }
-  @container (width < 540px) {
-    .coverage-row {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .coverage-header {
-      padding-block: var(--space-2);
-    }
   }
 
   .more {

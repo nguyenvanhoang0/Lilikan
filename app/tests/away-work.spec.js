@@ -109,6 +109,50 @@ test.describe("row 2b: Markdown export", () => {
     await expect(slot(page)).toHaveCount(0);
   });
 
+  test("a minimized window asks nothing about the export, and asks once as soon as it is back", async ({
+    page,
+  }) => {
+    await freezePageClock(page);
+    const ipc = await open(page, "/#/p/export-markdown");
+    const { resume } = await startExport(
+      page,
+      ipc,
+      status({ phase: "running" }),
+    );
+    await library(page);
+    const asked = async () =>
+      (await ipc.calls()).filter(({ command }) => command === "vaultJobStatus")
+        .length;
+    const visibility = (hidden) =>
+      page.evaluate((value) => {
+        Object.defineProperty(document, "hidden", {
+          configurable: true,
+          get: () => value,
+        });
+        document.dispatchEvent(new Event("visibilitychange"));
+      }, hidden);
+    // Thu nhỏ khi đang chờ trả lời, rồi khi đang chờ tới nhịp kế: cả hai đều thôi hỏi.
+    await visibility(true);
+    await resume();
+    await page.clock.runFor(10_000);
+    expect(await asked()).toBe(1);
+    await addFaults(page, [
+      {
+        command: "vaultJobStatus",
+        callNumber: 2,
+        replace: status({ phase: "running" }),
+      },
+    ]);
+    await visibility(false);
+    await expect.poll(asked).toBe(2);
+    await visibility(true);
+    await page.clock.runFor(10_000);
+    expect(await asked()).toBe(2);
+    await visibility(false);
+    await expect.poll(asked).toBe(3);
+    await expect(mark(page, "up_to_date")).toHaveCount(1);
+  });
+
   test("a cancelled export leaves no slot", async ({ page }) => {
     const ipc = await open(page, "/#/p/export-markdown");
     const { resume } = await startExport(page, ipc);

@@ -94,6 +94,17 @@ test.describe("forced colors", () => {
       await systemColor(page, "HighlightText"),
     ]);
     expect(await style(bold, "background-color")).not.toBe(off);
+    // Thanh nổi trên vùng chọn cũng vậy.
+    await page.keyboard.insertText("Gió chướng về sớm.");
+    await page.keyboard.press("Shift+Home");
+    const floating = page
+      .locator("[data-selection-bar]")
+      .getByRole("button", { name: "Đậm" });
+    await expect(floating).toHaveAttribute("aria-pressed", "true");
+    expect(await styles(floating, ["background-color", "color"])).toEqual([
+      await systemColor(page, "Highlight"),
+      await systemColor(page, "HighlightText"),
+    ]);
     await page.goto("/#/p/studio");
     const dot = page.locator("[data-tab-strip] .dot, [data-cell] .dot").first();
     await expect(dot).toBeVisible();
@@ -269,6 +280,52 @@ test("renaming starts with the old name selected (6b)", async ({ page }) => {
   await page.keyboard.type("Xong nháp");
   await expect(field).toHaveValue("Xong nháp");
 });
+
+test("renaming an item of a writing list selects the old name, and going back does not (6b)", async ({
+  page,
+}) => {
+  await page.goto("/#/p/settings-writing");
+  const first = page
+    .locator("[data-feature-frame]")
+    .getByRole("listitem")
+    .first();
+  const old = await first.locator("b").innerText();
+  await button(page, `Đổi tên hoặc màu của ${old}…`).click();
+  const field = dialog(page).getByRole("textbox");
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue(old);
+  const selection = () =>
+    field.evaluate((node) => [node.selectionStart, node.selectionEnd]);
+  expect(await selection()).toEqual([0, old.length]);
+  await page.keyboard.type("Tên mới");
+  await expect(field).toHaveValue("Tên mới");
+  // Quay lại từ bước xem trước là gõ tiếp, không phải đổi tên từ đầu.
+  await button(dialog(page), "Tiếp").click();
+  await button(dialog(page), "Quay lại").click();
+  await expect(field).toBeFocused();
+  const [start, end] = await selection();
+  expect(start).toBe(end);
+});
+
+for (const width of [1100, 1440])
+  test(`the list of a picker in a dialog stays inside the dialog at ${width} px (6c)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/#/p/ideas");
+    await button(page, "Ghi ý").first().click();
+    await dialog(page).getByRole("combobox", { name: "Nơi chứa" }).click();
+    const list = page.locator(".floating:popover-open");
+    await expect(list).toBeVisible();
+    const outer = await dialog(page).boundingBox();
+    const shown = await list.boundingBox();
+    expect(shown.x).toBeGreaterThanOrEqual(outer.x);
+    expect(shown.x + shown.width).toBeLessThanOrEqual(outer.x + outer.width);
+    // Tên dài vẫn cắt bằng «…», không tạo thanh cuộn ngang.
+    expect(
+      await list.evaluate((node) => node.scrollWidth - node.clientWidth),
+    ).toBe(0);
+  });
 
 test("a hidden item stays readable in every theme (7)", async ({ page }) => {
   await page.goto("/#/p/settings-writing");

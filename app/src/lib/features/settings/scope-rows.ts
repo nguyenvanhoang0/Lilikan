@@ -12,7 +12,7 @@ export interface ScopeRow {
 }
 
 // Phiếu chốt: tối đa năm Truyện khi chưa bấm «Xem cả».
-const STORIES_SHOWN = 5;
+export const STORIES_SHOWN = 5;
 
 const ATTENTION: Partial<Record<BackupListing["state"], number>> = {
   failed: 1,

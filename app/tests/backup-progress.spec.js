@@ -293,34 +293,65 @@ test("row 5b: a missing vault folder is unread, not never backed up", async ({
   await expect(card(page)).toContainText("Kho đang trỏ tới");
 });
 
-test("row 6: the first read holds the place of the card and the table", async ({
+for (const [width, query] of [
+  [1100, ""],
+  [1440, ""],
+  [1100, "?vault=read-only"],
+  [1440, "?vault=read-only"],
+  [1100, "?backup-missing=workspace"],
+])
+  test(`row 6: nothing moves when the first read ends, at ${width} px${query && ` with ${query}`}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.addInitScript(installSampleHook);
+    await page.goto(`/${query}#/library`);
+    const ipc = sampleIpc(page.evaluate.bind(page));
+    if (query.includes("missing"))
+      await button(page, "Để sau, vẫn viết").click();
+    await expect(
+      page.getByRole("heading", { name: "Thư viện", exact: true }),
+    ).toBeVisible();
+    // Màn khác có thể đã hỏi trước, nên giữ lượt kế.
+    const next =
+      1 +
+      (await ipc.calls()).filter(({ command }) => command === "vaultBackupList")
+        .length;
+    await ipc.hold("vaultBackupList", next);
+    await page.evaluate(() => (globalThis.location.hash = "#/settings/data"));
+    const waiting = page.locator("[data-backup-waiting]");
+    await expect(waiting).toHaveAttribute("aria-busy", "true");
+    // Mép trên của từng dòng thiết lập, trên và dưới bảng sao lưu.
+    const tops = () =>
+      page
+        .locator(".settings-content .setting-row")
+        .evaluateAll((rows) =>
+          rows.map((line) => [
+            line.querySelector("strong, p").textContent.trim(),
+            Math.round(line.getBoundingClientRect().top),
+          ]),
+        );
+    const held = await tops();
+    expect(held.map(([name]) => name)).toContain("Nơi lưu gói");
+    await ipc.release("vaultBackupList", next);
+    await expect(table(page)).toBeVisible();
+    await expect(waiting).toHaveCount(0);
+    expect(await tops()).toEqual(held);
+  });
+
+test("row 6, 7: a long story name stays on one line with the full name at hand", async ({
   page,
 }) => {
-  await page.addInitScript(installSampleHook);
-  await page.goto("/#/library");
-  const ipc = sampleIpc(page.evaluate.bind(page));
-  await expect(
-    page.getByRole("heading", { name: "Thư viện", exact: true }),
-  ).toBeVisible();
-  // Màn khác có thể đã hỏi trước, nên giữ lượt kế.
-  const next =
-    1 +
-    (await ipc.calls()).filter(({ command }) => command === "vaultBackupList")
-      .length;
-  await ipc.hold("vaultBackupList", next);
-  await page.evaluate(() => (globalThis.location.hash = "#/settings/data"));
-  const waiting = page.locator("[data-backup-waiting]");
-  await expect(waiting).toHaveAttribute("aria-busy", "true");
-  const held = (await waiting.boundingBox()).height;
-  await ipc.release("vaultBackupList", next);
-  await expect(table(page)).toBeVisible();
-  await expect(waiting).toHaveCount(0);
-  const first = await summary(page).boundingBox();
-  const last = await table(page).boundingBox();
-  // Tên Truyện dài xuống dòng làm cao thêm; phần chờ không được thấp hơn nửa nội dung thật.
-  const real = last.y + last.height - first.y;
-  expect(held).toBeGreaterThan(real * 0.7);
-  expect(held).toBeLessThan(real * 1.1);
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await settings(page);
+  const name = row(page, "Những lá thư gửi từ").locator("strong");
+  await expect(name).toHaveAttribute("title", /^Những lá thư gửi từ .+/);
+  const heights = await table(page)
+    .getByRole("row")
+    .evaluateAll((rows) =>
+      rows.slice(1).map((line) => line.getBoundingClientRect().height),
+    );
+  expect(new Set(heights).size).toBe(1);
 });
 
 test("row 7: the table lists the Library and five stories until asked for all", async ({
