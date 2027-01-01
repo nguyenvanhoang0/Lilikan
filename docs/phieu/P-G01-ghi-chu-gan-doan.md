@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 22:50 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, sao lưu.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2210-cot-cong-cu.md), HD-57. Bảng `doc_notes` và bảng Ghi chú trên dữ liệu mẫu đã có; chưa có ca dùng ghi, lệnh hay chỗ nối nào. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 1. TL sửa 30/12 theo mô phỏng [#1359](https://github.com/nguyenvanhoang0/Lilikan/pull/1359). TL chốt 30/12 theo mô phỏng vòng 2 [#1393](https://github.com/nguyenvanhoang0/Lilikan/pull/1393). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md). TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md).
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2210-cot-cong-cu.md), HD-57. Bảng `doc_notes` và bảng Ghi chú trên dữ liệu mẫu đã có; chưa có ca dùng ghi, lệnh hay chỗ nối nào. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 1. TL sửa 30/12 theo mô phỏng [#1359](https://github.com/nguyenvanhoang0/Lilikan/pull/1359). TL chốt 30/12 theo mô phỏng vòng 2 [#1393](https://github.com/nguyenvanhoang0/Lilikan/pull/1393). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md). TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md).
 
 - **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1393 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md) đã gộp) ([P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) đã gộp #1462); **Mở khóa** —
@@ -58,8 +58,8 @@
 | 10 | Mất phản hồi, gửi lại cùng `op_id` | một ghi chú **và một neo** |
 | 11 | Lọc «Chưa xong», «Tất cả»; huy hiệu trên ray | đúng số chưa xong |
 | 12 | Enter ngay trước chỗ có ghi chú, chữ sang đoạn mới | ghi chú theo chữ sang đoạn đó, không ghi «chữ đã đổi» |
-| 13 | Đang gõ hay sửa dở một ghi chú mà đóng cửa sổ (Alt+F4), đổi màn, đổi Chương | hỏi một lần; ở lại thì chữ và con trỏ còn nguyên. Đăng ký qua `registerPendingSave`; [P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md) chưa gộp thì chỉ có phần đóng cửa sổ, bên gộp sau nối phần đổi màn |
-| 13 | Backspace nối đoạn có ghi chú vào đoạn trên; ghi chú cho cả đoạn bị nối | theo sang đoạn nhận chữ |
+| 13 | Đang gõ hay sửa dở một ghi chú mà đóng cửa sổ (Alt+F4), đổi màn, đổi Chương | hỏi một lần; ở lại thì chữ và con trỏ còn nguyên. Đăng ký qua `registerPendingSave`; nối cả đóng cửa sổ, đổi màn, đổi kho, theo cách [P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md) đã làm |
+| 13b | Backspace nối đoạn có ghi chú vào đoạn trên; ghi chú cho cả đoạn bị nối | theo sang đoạn nhận chữ |
 | 14 | Chữ trích có hai chỗ ở các đoạn liền kề | không đoán: giữ «chữ đã đổi» hoặc «Cần gắn lại» |
 
 ## Phạm vi sửa
