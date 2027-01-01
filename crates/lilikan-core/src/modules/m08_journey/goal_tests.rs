@@ -945,6 +945,10 @@ const WEEK_MS: i64 = 7 * 24 * 60 * MINUTE_MS;
 const SECOND_WEEK: &str = "2026-12-23";
 
 fn confirm_draft(vault: &Vault, now: i64) -> Uuid {
+    confirm_draft_in(vault, "vi", now)
+}
+
+fn confirm_draft_in(vault: &Vault, language_tag: &str, now: i64) -> Uuid {
     use crate::common::id::{ChapterId, ContextId, DocId};
     use crate::foundation::n2_library::{ConfirmProgress, confirm_progress};
 
@@ -956,7 +960,7 @@ fn confirm_draft(vault: &Vault, now: i64) -> Uuid {
                     progress_id: None,
                     context_id: ContextId(Uuid::from_u128(0x11)),
                     chapter_id: ChapterId(Uuid::from_u128(0x13)),
-                    language_tag: "vi",
+                    language_tag,
                     stage_code: "draft_done",
                     doc_id: Some(DocId(Uuid::from_u128(0x14))),
                     revision_id: Some(Uuid::from_u128(0x16)),
@@ -1062,4 +1066,48 @@ fn m50_same_day_counts_once() {
         daily(&Journey::new(&vault, LIBRARY), goal, DAY).value,
         Some(1.)
     );
+}
+
+// Nghiệm thu P-C44 phần 1, ca 1: đổi ngôn ngữ của Chương, hoặc chỉ đổi vùng, rồi xác nhận lại thì vẫn là
+// một lần xong nháp, ở tuần đầu. Đổi hai lần cũng vậy.
+#[test]
+fn c44_changing_the_language_keeps_the_first_week() {
+    for languages in [&["en"][..], &["vi-VN"], &["en", "vi"]] {
+        let (_dir, vault) = open_vault();
+        confirm_draft(&vault, START);
+        for (step, language) in (1..).zip(languages) {
+            set_doc_language(&vault, language);
+            let now = START + WEEK_MS + step * MINUTE_MS;
+            confirm_draft_in(&vault, language, now);
+        }
+        assert_eq!(
+            chapter_weeks(&vault, [DAY, SECOND_WEEK]),
+            [1., 0.],
+            "{languages:?}"
+        );
+    }
+}
+
+// Nghiệm thu P-C44 phần 1, ca 3 và Bất biến 1: hồi quy, xanh trên mã cũ. Rút lại rồi mới xác nhận lại thì
+// tính tuần sau, kể cả khi ngôn ngữ đổi ở giữa.
+#[test]
+fn c44_revoking_before_a_language_change_still_moves_the_week() {
+    let (_dir, vault) = open_vault();
+    let id = confirm_draft(&vault, START);
+    revoke_draft(&vault, id, START + MINUTE_MS);
+    set_doc_language(&vault, "en");
+    confirm_draft_in(&vault, "en", START + WEEK_MS);
+    assert_eq!(chapter_weeks(&vault, [DAY, SECOND_WEEK]), [0., 1.]);
+}
+
+fn set_doc_language(vault: &Vault, language: &str) {
+    vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE docs SET language_tag = ?1 WHERE doc_id = ?2",
+                params![language, Uuid::from_u128(0x14).as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
 }

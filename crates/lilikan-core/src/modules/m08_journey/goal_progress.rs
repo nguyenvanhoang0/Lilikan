@@ -266,10 +266,12 @@ fn chapter_confirmations(
 ) -> Result<BTreeMap<String, i64>, AppError> {
     // P-M50: N2 thu hồi hàng cũ đúng lúc xác nhận lại. Lần ngược từ mốc
     // còn hiệu lực trước khi lọc kỳ, kể cả khi đồng hồ chạy lùi.
+    // P-C44: nối theo Doc của mốc, không theo ngôn ngữ lúc ghi. Doc đổi ngôn ngữ thì mốc đi theo,
+    // còn bản dịch là Doc khác nên vẫn tính riêng.
     // UNION gộp các lượt trùng mili giây để không lặp vô hạn.
     let mut stmt = workspace.prepare(
         "WITH RECURSIVE drafts AS MATERIALIZED (
-             SELECT p.context_id, p.chapter_id, p.language_tag,
+             SELECT p.context_id, p.chapter_id, p.doc_id,
                     p.confirmed_utc_ms, p.revoked_utc_ms
              FROM work_progress p
              JOIN contexts c USING (context_id)
@@ -278,16 +280,16 @@ fn chapter_confirmations(
                AND (?4 = 'all' OR (?4 = 'story' AND cp.story_id = ?5)
                                OR (?4 = 'volume' AND cp.volume_id = ?5))
          ), chain AS (
-             SELECT context_id, chapter_id, language_tag, confirmed_utc_ms
+             SELECT context_id, chapter_id, doc_id, confirmed_utc_ms
              FROM drafts WHERE revoked_utc_ms IS NULL
              UNION
-             SELECT d.context_id, d.chapter_id, d.language_tag, d.confirmed_utc_ms
-             FROM chain c JOIN drafts d USING (context_id, chapter_id, language_tag)
+             SELECT d.context_id, d.chapter_id, d.doc_id, d.confirmed_utc_ms
+             FROM chain c JOIN drafts d USING (context_id, chapter_id, doc_id)
              WHERE d.revoked_utc_ms = c.confirmed_utc_ms
          ), roots AS (
              SELECT * FROM chain
              EXCEPT
-             SELECT context_id, chapter_id, language_tag, revoked_utc_ms
+             SELECT context_id, chapter_id, doc_id, revoked_utc_ms
              FROM drafts WHERE revoked_utc_ms <> confirmed_utc_ms
          ), confirmations AS (
              SELECT MIN(confirmed_utc_ms) AS first_utc_ms
