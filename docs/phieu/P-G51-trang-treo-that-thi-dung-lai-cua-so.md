@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** vỏ Tauri, màn sự cố.
 - **Bản sửa của** Không có. Câu 1 của lượt duyệt [#1556](https://github.com/nguyenvanhoang0/Lilikan/pull/1556) (P-G42): trên Chromium 159, trang chạy vòng lặp vô hạn không hồi sau `Page.reload`; bộ thử của P-G42 dùng sự kiện giả nên không thấy. TL sửa 1/1 theo mô phỏng [#1750](https://github.com/nguyenvanhoang0/Lilikan/pull/1750). TL sửa 1/1 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1030.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6) · **Mô phỏng** #1750 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6) · **Mô phỏng** #1750 đã duyệt 1/1 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-G42](P-G42-giao-dien-khong-dung-duoc-tu-mo-lai.md) đã gộp #1556); **Mở khóa** —
 
 ## Mục lục đọc
@@ -68,7 +68,9 @@ Một trang kẹt trong vòng lặp vô hạn: Lilikan tự mở lại giao di�
 - [x] Ca 1, 3 chạy với trang treo thật trên WebView2, không dùng sự kiện giả.
 - [x] Bộ thử của P-G42, P-B17 đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1857 đã duyệt Đạt.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -92,3 +94,5 @@ Tìm nguyên nhân trang treo.
 - **Tiêu hao:** 1 phiên; không đo được % hạn mức.
 
 **Câu hỏi cho TL:** trang treo mà không ai bấm hay gõ thì WebView2 không báo «không phản hồi» trong 30 giây đo được, nên lượt tự mở lại có thể không bắt đầu; có cần phiếu để app tự hỏi định kỳ không? Chưa đo khi có gõ phím.
+
+**Đóng phiếu (TL, 2/1):** PR #1857 đã gộp vào `main` qua PR ghép #1949. Trang treo thật thì dựng lại được; ca không ai bấm đo ở P-C30.

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Dữ kiện theo mốc, Cần xử lý.
 - **Bản sửa của** Không có. Tách 31/12 từ Phần 2 của [P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) theo mô phỏng [#1624](https://github.com/nguyenvanhoang0/Lilikan/pull/1624); MD-232 đến MD-235. TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1730.md). TL sửa 31/12 theo mô phỏng [#1757](https://github.com/nguyenvanhoang0/Lilikan/pull/1757). TL sửa 31/12 theo mô phỏng [#1763](https://github.com/nguyenvanhoang0/Lilikan/pull/1763). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md).
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1763 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1763 đã duyệt 1/1 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) đã gộp #1651); **Mở khóa** [P-G79](P-G79-du-kien-gia-tri-chung-va-chi-trong-chuong.md), [P-K01](P-K01-du-kien-theo-moc-the-gioi.md), [P-K02](P-K02-du-kien-theo-doan-van.md), [P-G77](P-G77-cat-chuong-giu-moc-bac-ky-nang-quan-he.md), [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
 
 ## Mục lục đọc
@@ -95,6 +95,7 @@ Hạnh «mất tích» từ Chương 3, chưa rõ tới đâu; ghi «đã về l
 - [x] Mọi ca của Bảng ca; ca 11, 12, 13, 15 đỏ trước khi sửa.
 - [x] Bộ thử của P-M47, P-M58, P-M63, P-M69, P-K06 đạt, chỉ đổi kỳ vọng ở các ca về biên mất và biên chưa rõ, kể tên ở Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1821 đã duyệt Đạt.
 
 ## Không làm
 
@@ -113,3 +114,5 @@ Lệnh và giao diện.
 - **Kiểm** `cargo fmt`, clippy sạch; `cargo test --workspace` đạt trừ ba ca `rebuild_faults` của N5 vì máy chạy bằng root, bằng tài khoản thường thì 8/8; SQLite 2585, hợp đồng 971, `tools/check_*`, `node --test` 778 đạt (số sau khi lấy `main`). Ca đỏ: trả từng cơ chế về hành vi cũ thì ca 11 đến 11c, 12, 12b, 12d, 12e, 13, 14, 15 đến 15e, 16b, 17 đỏ; 12b2, 12c, 15f, 16 không đỏ riêng. Chuyển mốc 1.000 trong 5.000 dữ kiện: 0,21 giây (bản gỡ lỗi).
 - **Sửa vòng 1** (1/1) `mark_conflicts` xét theo khoảng thật sự phủ nên lịch sử và việc «cần đối chiếu» khớp với tra tại mốc khi đầu bị cất; ca 11c theo cách B của TL. Ca mới `a_conflict_stays_marked_after_archiving_a_start`, `an_unknown_start_is_never_cut_to_nothing`, `an_unknown_start_outlasts_an_archived_first_chapter` đều đỏ trên `61afd2dd`.
 - **Tiêu hao** một phiên; không có số đo hạn mức.
+
+**Đóng phiếu (TL, 2/1):** PR #1821 đã gộp vào `main` qua PR ghép #1949. Dữ kiện theo mốc: gỡ, sửa hay cất Chương thì bản ghi kề bên không bị bỏ quên.

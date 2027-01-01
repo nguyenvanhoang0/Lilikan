@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Lịch sử bản văn, Soạn thảo.
 - **Bản sửa của** Không có. Câu 2 của [#1262](https://github.com/nguyenvanhoang0/Lilikan/pull/1262) (P-E25): `Autosave.flush` không gửi gì khi hết chữ mới, nên phiên đã tự lưu xong thì khép mà không có mốc, trái A13 «cuối mỗi phiên có sửa». TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 6. TL sửa 1/1 theo mô phỏng [#1710](https://github.com/nguyenvanhoang0/Lilikan/pull/1710). TL sửa 1/1 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1030.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1710 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1710 đã duyệt 1/1 · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262) ([P-E93](P-E93-tu-thu-lai-khi-luu-loi.md) đã gộp #1324); **Mở khóa** —
 
 ## Mục lục đọc
@@ -74,8 +74,11 @@ Viết hai tiếng ở Chương 12, dừng vài giây rồi sang Chương khác.
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1 đỏ trước khi sửa, qua lệnh thật.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1894 đã duyệt Đạt).
 - [ ] Bộ thử phiên viết, chuyển quyền, đóng cửa sổ, sao lưu cuối phiên đạt.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1894 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1894 đã duyệt Đạt.
 
 ## Không làm
 
@@ -114,3 +117,5 @@ Màn Phiên bản.
 **Còn mở.** Hai chú thích ngoài Phạm vi sửa đã cũ: `DocPane.svelte` (trên `markSaved`) và `src-tauri/src/editor.rs` (trên `after_save`) ghi chữ đã tự lưu hết thì không có lượt chốt. #1678 cũng sửa `writing-session.test.js`: bên gộp sau lấy `main`.
 
 Tiêu hao: một phiên; không đo được % hạn mức.
+
+**Đóng phiếu (TL, 2/1):** PR #1894 đã gộp vào `main` qua PR ghép #1949. Khép phiên luôn có mốc cuối, kể cả khi chữ đã tự lưu. Hai chú thích cũ ở P-C50 hàng 15.
