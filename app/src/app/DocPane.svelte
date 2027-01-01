@@ -60,7 +60,12 @@
     type WritingSession,
   } from "../lib/workspace/writing-session";
   import { docCounts } from "./doc-counts";
-  import type { DocCounts, DocPaneApi, SavedBody } from "./doc-pane";
+  import type {
+    DocCounts,
+    DocPaneApi,
+    SavedBody,
+    WritingPoint,
+  } from "./doc-pane";
   import { textOf } from "./doc-text";
   import DocTitle from "./DocTitle.svelte";
   import IncidentBanner from "./IncidentBanner.svelte";
@@ -107,7 +112,7 @@
     onretryedit: () => void;
     // Điểm Viết tiếp lúc khởi động đã dùng: dựng lại khung thì không dùng nữa.
     onresumed: () => void;
-    onopened: (revisionId: string) => void;
+    onopened: () => void;
     onedited: () => void;
     // Một lượt lưu bền vừa tạo revision mới; lưu lỗi hay lưu không đổi nội dung thì không gọi (phiếu P-E81).
     onsavededit: () => void;
@@ -203,6 +208,8 @@
   let startupPlaced = false;
   // Lượt nhận quyền kế tiếp mở bản đang viết, đặt con trỏ này (P-E25). Giữ tới khi mở được, để Thử lại vẫn đúng bản.
   let toWorking: { readonly caret: Caret | null } | null = null;
+  // Chỗ đang viết ở khung cũ, khi bài vừa sang ngữ cảnh khác và khung dựng lại (P-F89).
+  let continued: WritingPoint | null = null;
   // Con trỏ cho lượt mở không kèm điểm Viết tiếp.
   let keptCaret: Caret | null = null;
   // Dòng vừa được đặt vào giữa khi đầu giấy chưa hiện; không vẽ theo.
@@ -429,6 +436,11 @@
       caret: currentCaret,
       markSaved,
       openWorkingNext: () => (toWorking = { caret: currentCaret() }),
+      writingPoint: () =>
+        opened?.can_edit
+          ? { versionId: opened.version_id, caret: currentCaret() }
+          : null,
+      continueAt: (point) => (continued = point),
       screenText,
       rename: () => title?.edit(),
     });
@@ -456,7 +468,9 @@
   // Nhận quyền sửa. Có khóa không gian thì lõi trả bản chính, nên lượt mở sau khi ghi phiên bản, và lượt nhận lại
   // quyền trên bài vừa sửa, hỏi bản đang viết trước. Bài vừa sửa mà bản đang viết là bản khác thì vẫn theo bản chính.
   async function claim(): Promise<EdDocOpenRes> {
-    const shownVersion = opened?.can_edit ? opened.version_id : undefined;
+    const shownVersion = opened?.can_edit
+      ? opened.version_id
+      : continued?.versionId;
     if (!searchOpening && (toWorking !== null || shownVersion !== undefined)) {
       const working = await read(true, null);
       if (toWorking !== null || working.version_id === shownVersion)
@@ -540,8 +554,9 @@
       return;
     }
     const instance = editor?.docEditor();
-    keptCaret = toWorking ? toWorking.caret : currentCaret();
+    keptCaret = (toWorking ?? continued)?.caret ?? currentCaret();
     toWorking = null;
+    continued = null;
     // Nhận lại quyền trên đúng bài đang hiện, kể cả khi bài vừa chép sang phiên bản mới: giữ trình soạn để còn hoàn
     // tác, con trỏ và vị trí cuộn.
     if (
@@ -568,7 +583,7 @@
       // Dựng trình soạn và phiên viết ngay, để lúc quyền đổi xong thì phiên đã có.
       flushSync();
     }
-    onopened(res.revision_id);
+    onopened();
   }
 
   // Nội dung lạ chỉ hiện bản dựng để đọc, nên không bao giờ «đang hiện đúng».

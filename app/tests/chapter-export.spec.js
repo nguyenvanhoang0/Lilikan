@@ -37,6 +37,18 @@ const calls = (page, command) =>
         .map((call) => call.req),
     command,
   );
+// Lượt đọc chỗ của bài lúc mở đã xong: ⋯ biết bài có xuất được không.
+const placeRead = (page) =>
+  expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          window.lilikanSample.calls.filter(
+            ({ command, done }) => command === "libDocPlaceGet" && done,
+          ).length,
+      ),
+    )
+    .toBeGreaterThan(0);
 const heldCount = (page) =>
   page.evaluate(() => window.lilikanSample.held.length);
 const releaseHeld = (page) =>
@@ -72,10 +84,8 @@ test("B51-1 copies Markdown from vault_chapter_markdown_get verbatim and waits f
 }) => {
   await installHooks(page);
   await openNewChapter(page);
-  // Chờ lượt đọc siêu dữ liệu lúc mở xong để kiểm tra rõ Copy không gọi lại trước khi lưu xong.
-  await expect
-    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
-    .toBe(1);
+  // Mở bài không dựng Markdown (P-F89, ca 7); Copy chỉ gọi sau khi lưu xong.
+  await placeRead(page);
   await editor(page).click();
   await page.keyboard.type("Dòng NFD a\u0302\u0301");
   await addFault(page, { command: "edDocSave", hold: true });
@@ -84,7 +94,7 @@ test("B51-1 copies Markdown from vault_chapter_markdown_get verbatim and waits f
   await page.getByRole("menuitem", { name: "Sao chép Markdown" }).click();
 
   await expect.poll(() => heldCount(page)).toBe(1);
-  expect((await calls(page, "vaultChapterMarkdownGet")).length).toBe(1);
+  expect(await calls(page, "vaultChapterMarkdownGet")).toEqual([]);
   expect(await clipboardWrites(page)).toEqual([]);
 
   await releaseHeld(page);
@@ -93,7 +103,7 @@ test("B51-1 copies Markdown from vault_chapter_markdown_get verbatim and waits f
     .toBe(1);
 
   const mdCalls = await calls(page, "vaultChapterMarkdownGet");
-  expect(mdCalls.length).toBe(2);
+  expect(mdCalls.length).toBe(1);
   const lastReq = mdCalls.at(-1);
   const state = await sampleState(page);
   expect(lastReq.revision_id).toBe(state.docs[lastReq.doc_id].revision_id);
@@ -174,9 +184,7 @@ test("B51-4 cancels folder picker without calling export, then exports and confi
 }) => {
   await installHooks(page);
   await openNewChapter(page, "?backup-picker=cancel");
-  await expect
-    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
-    .toBe(1);
+  await placeRead(page);
   const listCallsBefore = (await calls(page, "libChapterList")).length;
   await menuButton(page).click();
   await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();
@@ -236,9 +244,7 @@ test("B51-5 hides export menu item for non-main docs while allowing copy", async
   );
   await page.goto(`/?reloaded=1${studioHash}`);
   await expect(editor(page)).toBeVisible();
-  await expect
-    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
-    .toBe(1);
+  await placeRead(page);
 
   await menuButton(page).click();
   await expect(
@@ -279,9 +285,7 @@ test("B51-6 passes include_archived true when open chapter is archived", async (
   );
   await page.goto(`/?reloaded=1${studioHash}`);
   await expect(editor(page)).toBeVisible();
-  await expect
-    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
-    .toBe(1);
+  await placeRead(page);
 
   await menuButton(page).click();
   await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();
@@ -292,28 +296,33 @@ test("B51-6 passes include_archived true when open chapter is archived", async (
   expect(exports.at(-1).include_archived).toBe(true);
 });
 
-test("B51-7 shows catalog toast and retry when initial metadata read fails, restoring export after retry", async ({
+test("B51-7 shows catalog toast and retry when the place of the document cannot be read, restoring export after retry", async ({
   page,
 }) => {
-  await page.addInitScript((key) => {
-    sessionStorage.setItem(
-      key,
-      JSON.stringify([
-        { command: "vaultChapterMarkdownGet", callNumber: 1, code: "db.busy" },
-        { command: "vaultChapterMarkdownGet", callNumber: 2, code: "db.busy" },
-      ]),
-    );
-  }, FAULTS_KEY);
   await installHooks(page);
   await openNewChapter(page);
-  await expect
-    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
-    .toBe(1);
+  await placeRead(page);
+  const studioHash = new URL(page.url()).hash;
+  await page.getByRole("link", { name: "Thư viện", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện");
+  await page.evaluate(
+    ([key, doc_id]) => {
+      const fault = { command: "libDocPlaceGet", code: "db.busy" };
+      sessionStorage.setItem(
+        key,
+        JSON.stringify(
+          Array.from({ length: 2 }, () => ({ ...fault, match: { doc_id } })),
+        ),
+      );
+    },
+    [FAULTS_KEY, decodeURIComponent(studioHash.split("/")[3])],
+  );
+  await page.goto(`/?reloaded=1${studioHash}`);
+  await expect(editor(page)).toBeVisible();
 
   const toast = page.locator('[data-presentation="toast"]');
   await expect(toast).toBeVisible();
   await expect(toast).toContainText("Kho đang bận. Thử lại sau giây lát.");
-  await expect(toast.getByRole("button", { name: "Thử lại" })).toBeVisible();
 
   await menuButton(page).click();
   await expect(
@@ -322,41 +331,15 @@ test("B51-7 shows catalog toast and retry when initial metadata read fails, rest
   await expect(
     page.getByRole("menuitem", { name: "Xuất Markdown…" }),
   ).toHaveCount(0);
+  await page.keyboard.press("Escape");
 
-  // Thử lại lần đầu vẫn gặp db.busy → toast và nút Thử lại còn nguyên.
   await toast.getByRole("button", { name: "Thử lại" }).click();
-  await expect
-    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
-    .toBe(2);
-  await expect(toast).toBeVisible();
-  await expect(toast.getByRole("button", { name: "Thử lại" })).toBeVisible();
-
-  // Sửa và lưu lên revision mới trước khi thử lại → lượt thử lại phải gửi revision mới nhất.
-  await editor(page).click();
-  await page.keyboard.type("Chữ mới");
-  await expect
-    .poll(() => calls(page, "edDocSave").then((l) => l.length))
-    .toBe(1);
-  await expect(
-    page.locator("[data-status-save]").filter({ hasText: /đã lưu/i }),
-  ).toBeVisible();
-  const stateAfterSave = await sampleState(page);
-
-  // Thử lại lần hai thành công → ẩn toast và hiện lại mục Xuất Markdown….
-  await toast.getByRole("button", { name: "Thử lại" }).click();
-  await expect
-    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
-    .toBe(3);
-  const thirdReq = (await calls(page, "vaultChapterMarkdownGet")).at(-1);
-  expect(thirdReq.revision_id).toBe(
-    stateAfterSave.docs[thirdReq.doc_id].revision_id,
-  );
   await expect(toast).toHaveCount(0);
-
   await menuButton(page).click();
   await expect(
     page.getByRole("menuitem", { name: "Xuất Markdown…" }),
   ).toBeVisible();
+  expect(await calls(page, "vaultChapterMarkdownGet")).toEqual([]);
 });
 
 test("B51-8 keeps Markdown query errors separate from save errors and clears them on copy retry", async ({
@@ -364,13 +347,11 @@ test("B51-8 keeps Markdown query errors separate from save errors and clears the
 }) => {
   await installHooks(page);
   await openNewChapter(page);
-  await expect
-    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
-    .toBe(1);
+  await placeRead(page);
 
   await addFault(page, {
     command: "vaultChapterMarkdownGet",
-    callNumber: 2,
+    callNumber: 1,
     code: "db.busy",
   });
   await menuButton(page).click();
@@ -384,9 +365,8 @@ test("B51-8 keeps Markdown query errors separate from save errors and clears the
   await expect(page.locator('[data-presentation="banner"]')).toHaveCount(0);
   expect(await clipboardWrites(page)).toEqual([]);
 
-  // Thử lại Sao chép Markdown thành công → xóa sạch lỗi truy vấn.
-  await menuButton(page).click();
-  await page.getByRole("menuitem", { name: "Sao chép Markdown" }).click();
+  // Nút «Thử lại» chép lại và xóa sạch lỗi truy vấn.
+  await toast.getByRole("button", { name: "Thử lại" }).click();
   await expect
     .poll(() => clipboardWrites(page).then((list) => list.length))
     .toBe(1);
@@ -401,9 +381,7 @@ test("B51-9 catches rejected folder picker promise without unhandled rejection o
   page.on("pageerror", (err) => pageErrors.push(err.message));
   await installHooks(page);
   await openNewChapter(page);
-  await expect
-    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
-    .toBe(1);
+  await placeRead(page);
 
   await addFault(page, { command: "vaultFolderPick", code: "io.permission" });
   const listCallsBefore = (await calls(page, "libChapterList")).length;
@@ -426,9 +404,7 @@ test("B51-10 returns focus on Escape and keeps replace dialog and job card insid
   await page.setViewportSize({ width: 1500, height: 950 });
   await installHooks(page);
   await openNewChapter(page, "?export-conflict=1");
-  await expect
-    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
-    .toBe(1);
+  await placeRead(page);
 
   // Mở menu bằng bàn phím rồi Esc → đóng menu và trả focus về nút ⋯.
   await menuButton(page).focus();
@@ -509,9 +485,7 @@ test("B51-11 shows verbatim receipt.file_name (sanitized/truncated), wraps long 
   );
   await page.goto(`/?reloaded=1${studioHash}`);
   await expect(editor(page)).toBeVisible();
-  await expect
-    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
-    .toBe(1);
+  await placeRead(page);
 
   // Tiêm receipt rút gọn không khoảng trắng khác với tiêu đề để chắc UI hiện nguyên văn.
   const longShortened = `001-${"chuongdai".repeat(12)}.md`;
@@ -575,9 +549,7 @@ test("B51-12 sends include_archived true for archived main doc inside active cha
   );
   await page.goto(`/?reloaded=1${studioHash}`);
   await expect(editor(page)).toBeVisible();
-  await expect
-    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
-    .toBe(1);
+  await placeRead(page);
   const listCallsBefore = (await calls(page, "libChapterList")).length;
 
   await menuButton(page).click();
@@ -721,9 +693,7 @@ const RUNNING = { phase: "running", item_count: 0, receipt: null, error: null };
 async function startExport(page, faults) {
   await installHooks(page);
   await openNewChapter(page);
-  await expect
-    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
-    .toBe(1);
+  await placeRead(page);
   for (const fault of faults) await addFault(page, fault);
   await menuButton(page).click();
   await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();
@@ -812,9 +782,7 @@ const exportsOf = (page) => calls(page, "vaultExport");
 async function exportWith(page, faults, search = "") {
   await installHooks(page);
   await openNewChapter(page, search);
-  await expect
-    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
-    .toBe(1);
+  await placeRead(page);
   for (const fault of faults) await addFault(page, fault);
   await menuButton(page).click();
   await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();
@@ -849,9 +817,7 @@ test("P-E70 a failed export is retried as a new run of the same chapter", async 
   await page.getByRole("link", { name: /^(← |Về )/ }).click();
   await page.getByRole("button", { name: "Chương mới" }).click();
   await expect(editor(page)).toBeFocused();
-  await expect
-    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
-    .toBe(2);
+  await placeRead(page);
   await addFault(page, failedJob);
   await menuButton(page).click();
   await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();

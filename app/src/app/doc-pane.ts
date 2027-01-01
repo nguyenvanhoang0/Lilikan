@@ -34,6 +34,11 @@ export interface DocCounts {
   readonly paragraphs: number;
 }
 
+export interface WritingPoint {
+  readonly versionId: EdDocOpenRes["version_id"];
+  readonly caret: Caret | null;
+}
+
 export interface DocPaneApi extends EditPane {
   openedDoc(): EdDocOpenRes | null;
   openingLine(): string;
@@ -70,6 +75,10 @@ export interface DocPaneApi extends EditPane {
   markSaved(): Promise<void>;
   // Lượt nhận quyền kế tiếp mở bản đang viết thay bản chính, giữ con trỏ (phiếu P-E25).
   openWorkingNext(): void;
+  // Phiên bản và con trỏ đang viết; `null` khi khung không giữ quyền sửa.
+  writingPoint(): WritingPoint | null;
+  // Lượt nhận quyền kế tiếp mở đúng chỗ đó, kể cả khi khung vừa được dựng lại vì bài sang ngữ cảnh khác (P-F89).
+  continueAt(point: WritingPoint): void;
   // Chữ đang trên màn, gồm phần chưa lưu và từ đang ghép; không chạm kho (P-E93). `null`: khung chưa có bài.
   screenText(): Promise<string | null>;
   // Mở ô đổi tên trên trang giấy; chỉ khung Chính có ô này (phiếu P-F63).
