@@ -4,6 +4,6 @@ import type { TrTranslationStatus } from "./TrTranslationStatus";
 
 /**
  * Một bản dịch của Chương. `source_has_newer_version` báo bản gốc đang viết ở phiên bản mới hơn phiên bản
- * mà bản dịch gắn.
+ * mà bản dịch gắn. `translation_changed` báo chữ của bản dịch khác lúc rà, độc lập với `status`; chưa rà thì `false`.
  */
-export type TrStoryTranslation = { doc_id: DocId, language_tag: string, title: string, status: TrTranslationStatus, has_text: boolean, source_has_newer_version: boolean, };
+export type TrStoryTranslation = { doc_id: DocId, language_tag: string, title: string, status: TrTranslationStatus, has_text: boolean, source_has_newer_version: boolean, translation_changed: boolean, };

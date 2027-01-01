@@ -71,7 +71,7 @@ fn a_translation_belongs_to_its_chapter_through_ipc() {
         p.status(),
         json!([{"chapter_id":chapter,"translations":[{
             "doc_id":doc,"language_tag":"en","title":"Windmill Bridge","status":"unreviewed",
-            "has_text":false,"source_has_newer_version":false
+            "has_text":false,"source_has_newer_version":false,"translation_changed":false
         }]}])
     );
 

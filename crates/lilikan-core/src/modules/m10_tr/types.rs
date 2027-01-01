@@ -78,7 +78,7 @@ pub struct RecordReviewReq {
 }
 
 /// Lượt rà mới nhất của liên kết đang hiệu lực. `translation_changed` báo riêng việc bản dịch
-/// có mốc mới sau lượt rà, không làm thành `needs_review`.
+/// khác chữ so với lúc rà, không làm thành `needs_review`.
 #[derive(Debug, PartialEq, Eq, Serialize, TS)]
 #[ts(export)]
 pub struct SourceReview {
@@ -90,7 +90,7 @@ pub struct SourceReview {
 }
 
 /// Nguồn hiệu lực trong ngữ cảnh đang đọc. Nguồn ngoài để trống phiên bản nguồn và trạng thái.
-/// `status` so với mốc nguồn của lượt rà mới nhất, chưa rà thì với mốc đã liên kết.
+/// `status` so chữ với mốc nguồn của lượt rà mới nhất, chưa rà thì với mốc đã liên kết.
 #[derive(Debug, PartialEq, Eq, Serialize, TS)]
 #[ts(export)]
 pub struct ActiveSource {
@@ -330,7 +330,7 @@ pub enum TrTranslationStatus {
 }
 
 /// Một bản dịch của Chương. `source_has_newer_version` báo bản gốc đang viết ở phiên bản mới hơn phiên bản
-/// mà bản dịch gắn.
+/// mà bản dịch gắn. `translation_changed` báo chữ của bản dịch khác lúc rà, độc lập với `status`; chưa rà thì `false`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, TS)]
 #[ts(export)]
 pub struct TrStoryTranslation {
@@ -340,6 +340,7 @@ pub struct TrStoryTranslation {
     pub status: TrTranslationStatus,
     pub has_text: bool,
     pub source_has_newer_version: bool,
+    pub translation_changed: bool,
 }
 
 /// Mọi bản dịch của một Chương, theo lúc tạo. Trống là Chương chưa dịch.

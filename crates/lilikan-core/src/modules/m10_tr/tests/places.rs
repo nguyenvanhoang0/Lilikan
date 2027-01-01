@@ -317,6 +317,7 @@ fn moving_drafts_rejects_a_translation() {
             }],
         },
         33,
+        &[],
     )
     .unwrap_err();
     assert_eq!(error.code, "conflict.state");
@@ -529,6 +530,82 @@ fn story_status_lists_every_translation_with_its_state() {
             (unreviewed, false, true)
         ]
     );
+}
+
+// Ca 9d, 9e: gõ rồi xóa, chữ y như mốc đang so thì không có gì đổi, ở cả khung lẫn danh sách. Chữ bản dịch
+// đổi sau lượt rà thì vẫn là đã rà, kèm dấu đã sửa.
+#[test]
+fn text_typed_and_removed_changes_no_state() {
+    let f = Fixture::new();
+    f.save(f.vi_doc, "Chương một.");
+    let made = make(&f, f.vi_doc, "en");
+    f.save(made, "Chapter one.");
+    let version = f.versions(made)[0].version_id;
+    let seen = || {
+        let listed = status_of(&f, made);
+        let panel = list_sources(&f.vault, f.context_id, made).unwrap()[0]
+            .source
+            .take()
+            .unwrap();
+        let bound = list_translations(&f.vault, f.context_id, f.vi_doc).unwrap();
+        assert_eq!(bound.translations[0].source, panel);
+        (
+            (listed.status, listed.translation_changed),
+            (
+                panel.status.unwrap(),
+                panel
+                    .review
+                    .is_some_and(|review| review.translation_changed),
+            ),
+        )
+    };
+    let retype = |doc: DocId, text: &str| {
+        let before = f.versions(doc)[0].tip_revision_id;
+        f.save(doc, &format!("{text}x"));
+        let typed = seen();
+        f.save(doc, text);
+        assert_ne!(f.versions(doc)[0].tip_revision_id, before);
+        typed
+    };
+    let needs_review = (TrTranslationStatus::NeedsReview, SourceStatus::NeedsReview);
+
+    // Chưa rà: so với mốc đã gắn.
+    let unreviewed = (
+        (TrTranslationStatus::Unreviewed, false),
+        (SourceStatus::Current, false),
+    );
+    assert_eq!(seen(), unreviewed);
+    let typed = retype(f.vi_doc, "Chương một.");
+    assert_eq!((typed.0.0, typed.1.0), needs_review);
+    assert_eq!(seen(), unreviewed);
+    retype(made, "Chapter one.");
+    assert_eq!(seen(), unreviewed);
+
+    // Đã rà: so với mốc của lượt rà.
+    f.save(f.vi_doc, "Chương một, sửa.");
+    review(&f, made, version, f.vi_doc);
+    let reviewed = (
+        (TrTranslationStatus::Reviewed, false),
+        (SourceStatus::Current, false),
+    );
+    assert_eq!(seen(), reviewed);
+    let typed = retype(f.vi_doc, "Chương một, sửa.");
+    assert_eq!((typed.0.0, typed.1.0), needs_review);
+    assert_eq!(seen(), reviewed);
+    let edited = retype(made, "Chapter one.");
+    assert_eq!(
+        edited,
+        (
+            (TrTranslationStatus::Reviewed, true),
+            (SourceStatus::Current, true)
+        )
+    );
+    assert_eq!(seen(), reviewed);
+
+    // Trả bản gốc về chữ lúc gắn: lượt rà so với chữ đã sửa nên vẫn cần rà.
+    f.save(f.vi_doc, "Chương một.");
+    let back = seen();
+    assert_eq!((back.0.0, back.1.0), needs_review);
 }
 
 // Ca 8: liên kết có trước phiếu này, Doc còn ở Bản thảo.

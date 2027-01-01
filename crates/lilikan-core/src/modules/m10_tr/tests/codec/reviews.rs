@@ -26,7 +26,7 @@ fn reviewed() -> (Fixture, [Uuid; 2]) {
     (f, [first, second])
 }
 
-fn story_package(f: &Fixture, out: &TempDir) -> PathBuf {
+pub(in super::super) fn story_package(f: &Fixture, out: &TempDir) -> PathBuf {
     let scope = PackageScope::Story(f.story_id.0);
     capture_with_m10(&f.vault, &out.0, scope, HistoryPolicy::Automatic).unwrap()
 }

@@ -21,7 +21,8 @@ use crate::{
 
 // Bản dịch lấy theo vai ở Chương, kèm bản có từ trước P-G25: còn đứng ở Bản thảo mà nguồn là Doc của Chương.
 // `compared` là mốc nguồn mà trạng thái so với: mốc của lượt rà mới nhất, chưa rà thì mốc đã gắn. Bản gốc
-// đang viết ở phiên bản mới hơn thì so chữ của phiên bản đó, để v2 vừa tạo mà chưa sửa chưa bắt rà lại.
+// đang viết ở phiên bản mới hơn thì so với phiên bản đó, để v2 vừa tạo mà chưa sửa chưa bắt rà lại.
+// Mọi phép so đều so chữ, như khung Dịch ở `comparison.rs`: gõ rồi xóa không đổi trạng thái.
 // Bản dịch còn chữ khi mốc đang viết khác nội dung của mốc trắng lúc tạo Doc.
 const TRANSLATIONS: &str = "
 WITH placed AS (
@@ -35,7 +36,7 @@ WITH placed AS (
       AND NOT EXISTS (SELECT 1 FROM chapter_docs own
                       WHERE own.context_id = s.context_id AND own.doc_id = s.translated_doc_id)
 ), latest AS (
-    SELECT source_binding_id, source_revision_id,
+    SELECT source_binding_id, source_revision_id, translated_revision_id,
            ROW_NUMBER() OVER (PARTITION BY source_binding_id
                               ORDER BY write_order DESC, review_id DESC) AS place
     FROM tr_reviews
@@ -47,12 +48,13 @@ SELECT placed.chapter_id, d.doc_id, d.language_tag, d.title,
                 AND svo.lifecycle = 'active' AND svo.presence = 'present', 0)
            AND tip.revision_id IS NOT NULL,
        v.source_binding_id IS NOT NULL,
-       tip.revision_id IS NOT COALESCE(v.source_revision_id, s.source_revision_id),
+       source_now.content_key IS NOT compared.content_key,
        COALESCE(newest.version_no > sv.version_no, 0),
        newest_tip.content_key IS NOT compared.content_key,
        NOT EXISTS (SELECT 1 FROM doc_revisions blank
                    WHERE blank.doc_id = d.doc_id AND blank.parent_revision_id IS NULL
-                     AND blank.is_content_write = 0 AND blank.content_key = written.content_key)
+                     AND blank.is_content_write = 0 AND blank.content_key = written.content_key),
+       v.source_binding_id IS NOT NULL AND translated_then.content_key IS NOT written.content_key
 FROM placed
 JOIN docs d ON d.doc_id = placed.doc_id
 JOIN objects o ON o.object_id = d.doc_id AND o.lifecycle = 'active' AND o.presence = 'present'
@@ -71,6 +73,8 @@ LEFT JOIN doc_version_tips tip ON tip.context_id = ?1 AND tip.doc_id = s.source_
     AND tip.version_id = bound.version_id
 LEFT JOIN doc_revisions compared
     ON compared.revision_id = COALESCE(v.source_revision_id, s.source_revision_id)
+LEFT JOIN doc_revisions source_now ON source_now.revision_id = tip.revision_id
+LEFT JOIN doc_revisions translated_then ON translated_then.revision_id = v.translated_revision_id
 LEFT JOIN doc_heads sh ON sh.context_id = ?1 AND sh.doc_id = s.source_doc_id
 LEFT JOIN doc_revisions newest_tip ON newest_tip.revision_id = sh.working_revision_id
 LEFT JOIN doc_versions newest ON newest.version_id = newest_tip.version_id
@@ -133,6 +137,7 @@ pub(super) fn read_story_status(
                 status,
                 has_text,
                 source_has_newer_version,
+                translation_changed: row.get(12)?,
             });
     }
     let chapters = read_chapters(conn, req.context_id)?
