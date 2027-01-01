@@ -88,7 +88,7 @@ Tối thứ Ba viết thêm Chương 40, app sao lưu Truyện ra USB. Sáng th�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca (xong ở lõi: 1–5b, 11b–11e, 12, 12b, 13; xong bằng lệnh thật: 1, 3, 4, 5, 5b, 6, một phần 7 và 8)
+- [ ] Ca đỏ theo Bảng ca (xong ở lõi: 1–5b, 11b–11e, 12, 12b, 13; xong bằng lệnh thật: 1–8, 10; đã đo ca 11; còn ca 9 và phần hộp của mọi ca)
 - [ ] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
@@ -104,23 +104,22 @@ Tối thứ Ba viết thêm Chương 40, app sao lưu Truyện ra USB. Sáng th�
 
 ## Bàn giao
 
-**Trạng thái:** xong phần lõi, phần dò và các lệnh; PR [#1734](https://github.com/nguyenvanhoang0/Lilikan/pull/1734) giữ nháp. **Còn thiếu giao diện:** hộp Phục hồi chưa gửi `include_later`, nên tác giả chưa thấy gì đổi.
+**Trạng thái:** xong phần lõi, phần dò, các lệnh, cầu mẫu và số đo; PR [#1734](https://github.com/nguyenvanhoang0/Lilikan/pull/1734) giữ nháp. **Chỉ còn giao diện, chờ [#1689](https://github.com/nguyenvanhoang0/Lilikan/pull/1689) gộp** (TL trả lời 1/1 8:40: giữ một PR, không tách). Hộp Phục hồi chưa gửi `include_later`, nên tác giả chưa thấy gì đổi.
 
 - **Đã có:**
-  - `backup/later.rs`: `later_writing` đếm Truyện, bản thảo rời sao lưu sau từng thế hệ cả kho; `newer_packages` trả các thế hệ để ghép. So bằng `commit_seq`; Truyện không có gói mới hơn chỉ mở một kê khai.
-  - `vault_open`, `vault_backup_list`: mỗi thế hệ cả kho có `later { stories, library_items, latest_utc_ms }`.
-  - `vault_backup_restore` nhận `include_later`, mặc định `false`. Biên nhận có `later { merged, skipped }`, giữ trong sổ phục hồi nên mở lại app hỏi vẫn đúng.
-- **Bộ thử:** `tests/restore_merge.rs` (lõi, 10 ca), `src-tauri/src/tests/restore_later.rs` (lệnh thật, 3 ca).
-- **Bước kế, giao diện:**
-  1. `backup-commands.ts`, `tauri-backup.ts` (`parseReceipt` nay bỏ mọi trường ngoài `vault_folder`), `sample-backup.ts`.
-  2. `RestoreDialog.svelte`: câu «Có N Truyện được sao lưu sau đó, mới nhất …»; ô «Lấy cả phần viết sau bản này», chọn sẵn chỉ khi thế hệ có `commit_seq` lớn nhất (ca 6); câu ca 9; ở hộp «Đã phục hồi» nêu `skipped` và mục `fell_back` kèm giờ. `VaultRestore.svelte` chuyển lựa chọn và kết quả.
-  3. Ca so cầu mẫu với lõi thật, ca Playwright, tệp nợ hình, Chỗ lệch với bảng B4 mục 2.
-  4. Số đo ca 11; ca 8 ngắt giữa chừng khi có gói mới hơn; ca 7 với gói của kho khác; ca 2 (bản thảo rời) và ca 10 bằng lệnh thật.
+  - Lõi và lệnh: `backup/later.rs`, `rebuild/merge.rs`; `later` ở `vault_open`, `vault_backup_list`; `include_later` và biên nhận `later { merged, skipped }` ở `vault_backup_restore`.
+  - Cầu: kiểu `LaterOutcome`, `tauri-backup.ts` chuyển đủ `later`, `include_later`; cầu mẫu có `?backup-later=taken` và `?backup-later=damaged`. Mốc của cầu mẫu nay tăng chung cả kho.
+- **Phiên này sửa hai lỗi:** lượt rà bản dịch đã hoàn tác buổi tối sống lại sau khi ghép (bản ghi không có ngữ cảnh, nay tìm chủ qua liên kết nguồn); hai gói cùng `commit_seq` thì «mới nhất» có thể là giờ của gói cũ hơn.
+- **Bộ thử:** `tests/restore_merge.rs` (lõi); `tests/restore_later.rs`, `vault/restore/tests.rs` (lệnh thật, ca 2, 7, 8, 10); `tests/module_hooks/later_backup.rs`: dữ liệu ở mọi mô-đun M2 đến M7, M9, M10, kho ghép giống hệt kho dựng từ gói cả kho chụp cùng lúc; `mau-kho/later_writing.json` so cầu mẫu với lõi.
+- **Số đo ca 11:** 20 triệu từ, 40 gói Truyện mới hơn, bản release trên máy ảo Linux: 50,7 s, so với 23,6 s khi chỉ có gói cả kho; một gói hỏng thì 69,7 s. Bộ nhớ tăng thêm 36 MB so với 12 MB. Chạy lại: `large_vault`, ca `restore_twenty_million`. Bảng đủ ở thân PR.
+- **Bước kế, sau khi #1689 gộp:**
+  1. `RestoreDialog.svelte`: câu «Có N Truyện được sao lưu sau đó, mới nhất …»; ô «Lấy cả phần viết sau bản này», chọn sẵn chỉ khi thế hệ có `commit_seq` lớn nhất (ca 6); câu ca 9; ở hộp «Đã phục hồi» nêu `skipped` và mục `fell_back` kèm giờ. `VaultRestore.svelte` và `SettingsPage.svelte` chuyển lựa chọn và kết quả.
+  2. Ca Playwright, tệp nợ hình, Chỗ lệch với bảng B4 mục 2.
 - **Chỗ dễ sai:**
   - Khi bản mới nhất được chọn thì gửi `include_later: true` cả khi `later` trống: Truyện chỉ có gói hỏng không được đếm ở `later`, chỉ nêu trong `skipped`.
   - `vault_backup_list` và `vault_open` trả thế hệ theo thứ tự khác nhau.
   - Dấu của việc gồm cả các gói mới hơn. App tắt giữa chừng, rồi có thêm gói mới, gửi lại cùng `op_id` thì ra `conflict.state`; giao diện nay dùng `op_id` mới nên chưa gặp.
-- **Chưa kiểm:** bộ thử ghép chỉ có codec M1, M2. M3 đến M10 theo luật chung, chưa có ca riêng; gói vướng thì bị bỏ theo ca 11b.
-- **Môi trường:** `setup_env.sh` lỗi ở bước tải Chromium (mạng chặn), máy có sẵn Chromium.
-- **Câu hỏi cho TL:** 1) Tách giao diện thành phiếu riêng để gộp phần lõi và lệnh trước được không? 2) Có chờ #1689 gộp rồi mới sửa hộp Phục hồi không? #1689 sửa 163 dòng của hộp đó.
-- **Tiêu hao:** 3 phiên; phiên này dừng ở mốc 150k token (ước lượng, không đo được chính xác).
+- **Ngoài Phạm vi sửa:** `docs/phat-trien/hop-dong/mau-kho/later_writing.json`, tệp mẫu chung cho hai bộ thử, cùng cách với #1689.
+- **Môi trường:** `setup_env.sh` lỗi ở bước tải Chromium (mạng chặn), dùng Chromium có sẵn của máy.
+- **Câu hỏi cho TL:** không còn.
+- **Tiêu hao:** 4 phiên; phiên này dừng vì phần còn lại chờ #1689, ngữ cảnh đã quanh mốc 150k token (ước lượng).

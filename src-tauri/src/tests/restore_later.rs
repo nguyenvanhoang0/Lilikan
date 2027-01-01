@@ -68,12 +68,35 @@ impl Writer {
         );
     }
 
+    /// Bản thảo rời ở Thư viện.
+    fn draft(&self, text: &str) -> Chapter {
+        let shelf = self.app.call(
+            "lib_shelf_list",
+            json!({ "offset": 0, "limit": 1, "title_filter": null, "sort": null }),
+        );
+        let context = &shelf["library_context_id"];
+        let created = self.app.call(
+            "ed_doc_create",
+            json!({ "op_id": op(), "context_id": context, "title": "",
+                    "doc_kind": "prose", "language_tag": "" }),
+        );
+        let draft = Chapter {
+            story_id: Value::Null,
+            target: json!({ "context_id": context, "doc_id": created["doc_id"] }),
+        };
+        self.write(&draft, text);
+        draft
+    }
+
     fn back_up_story(&self, story_id: &Value) -> PathBuf {
+        self.back_up(&json!({ "kind": "story", "id": story_id }))
+    }
+
+    fn back_up(&self, scope: &Value) -> PathBuf {
         let id = Uuid::new_v4();
         self.app.call(
             "vault_backup_now",
-            json!({ "op_id": id, "destination": self.usb,
-                    "scope": { "kind": "story", "id": story_id } }),
+            json!({ "op_id": id, "destination": self.usb, "scope": scope }),
         );
         let done = finish(&self.app, id);
         assert_eq!(done["phase"], "done", "{done}");
@@ -247,4 +270,178 @@ fn each_library_backup_counts_only_what_follows_it() {
     assert_eq!(listed.len(), 2);
     assert_eq!(listed[0]["later"]["stories"], 1);
     assert_eq!(listed[1]["later"], Value::Null);
+}
+
+// Ca 2: hai Truyện và một bản thảo rời cùng có bản mới hơn.
+#[test]
+fn two_stories_and_a_loose_draft_all_come_back() {
+    let old = old_machine();
+    let [one, two] = ["Mùa gió chướng", "Bến cũ"].map(|title| {
+        let story = old.story(title);
+        old.chapter(&story, "Buổi sáng.")
+    });
+    let draft = old.draft("Nháp buổi sáng.");
+    vault_discovery::back_up(&old.app, &old.usb);
+    for (written, text) in [
+        (&one, "Tối một."),
+        (&two, "Tối hai."),
+        (&draft, "Nháp buổi tối."),
+    ] {
+        old.write(written, text);
+    }
+    old.back_up_story(&one.story_id);
+    old.back_up(&json!({ "kind": "library_item", "id": draft.target["doc_id"] }));
+    let last = old.back_up_story(&two.story_id);
+
+    let (app, folder) = old.new_machine("new");
+    let found = old.found(&app);
+    let publication: Value =
+        serde_json::from_slice(&fs::read(last.join("publication.json")).unwrap()).unwrap();
+    assert_eq!(
+        found[0]["later"],
+        json!({ "stories": 2, "library_items": 1,
+                "latest_utc_ms": publication["published_utc_ms"] })
+    );
+    let (_, receipt) = restore(&app, &found[0], &folder, true);
+    assert_eq!(receipt["later"]["merged"].as_array().unwrap().len(), 3);
+    assert_eq!(receipt["later"]["skipped"], json!([]));
+    assert!(has_text(&app, &one, "Tối một."));
+    assert!(has_text(&app, &two, "Tối hai."));
+    assert!(has_text(&app, &draft, "Nháp buổi tối."));
+}
+
+/// Nhân một thế hệ thành `count` thế hệ của cùng phạm vi, chỉ khác số và ID.
+fn repeat_generation(generation: &Path, count: u64) {
+    let publication = fs::read(generation.join("publication.json")).unwrap();
+    let publication: Value = serde_json::from_slice(&publication).unwrap();
+    let first = publication["generation"]["number"].as_u64().unwrap();
+    for number in first + 1..first + count {
+        let id = Uuid::new_v4();
+        let copy = generation.with_file_name(format!("{number}-{id}"));
+        for (path, bytes) in files(generation) {
+            let target = copy.join(path.strip_prefix(generation).unwrap());
+            fs::create_dir_all(target.parent().unwrap()).unwrap();
+            fs::write(target, bytes).unwrap();
+        }
+        let mut publication = publication.clone();
+        publication["generation"] = json!({ "number": number, "id": id });
+        fs::write(copy.join("publication.json"), publication.to_string()).unwrap();
+    }
+}
+
+// Ca 7: gói của kho khác ở chung thư mục, và Truyện có 180 thế hệ đều cũ hơn gói cả kho.
+#[test]
+fn other_vaults_and_older_generations_change_nothing() {
+    let old = old_machine();
+    let first = old.story("Mùa gió chướng");
+    let one = old.chapter(&first, "Một.");
+    let generation = old.back_up_story(&first);
+    repeat_generation(&generation, 180);
+    vault_discovery::back_up(&old.app, &old.usb);
+
+    let other = Writer {
+        usb: old.usb.clone(),
+        ..old_machine()
+    };
+    let foreign = other.story("Truyện kho khác");
+    let foreign_chapter = other.chapter(&foreign, "Chữ kho khác.");
+    for number in 0..20 {
+        other.write(&foreign_chapter, &format!("Chữ kho khác {number}."));
+    }
+    other.back_up_story(&foreign);
+
+    let (app, folder) = old.new_machine("new");
+    let found = old.found(&app);
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0]["later"], Value::Null);
+    let (_, receipt) = restore(&app, &found[0], &folder, true);
+    assert_eq!(receipt["later"], json!({ "merged": [], "skipped": [] }));
+    assert_eq!(vault_discovery::story_count(&app), 1);
+    assert!(has_text(&app, &one, "Một."));
+}
+
+// Ca 10: bản sao cạnh kho đang viết trên cùng máy theo cùng một luật; kho đang viết không đổi.
+#[test]
+fn a_copy_beside_the_open_vault_has_the_evening_too() {
+    let old = old_machine();
+    let first = old.story("Mùa gió chướng");
+    let one = old.chapter(&first, "Buổi sáng.");
+    vault_discovery::back_up(&old.app, &old.usb);
+    old.write(&one, "Buổi tối.");
+    old.back_up_story(&first);
+    old.write(&one, "Sau lượt sao lưu.");
+    let listed = old.app.call(
+        "vault_backup_list",
+        json!({ "destination": old.usb, "scope": { "kind": "library" } }),
+    );
+    let main = old.app.call("vault_last_get", json!({}))["last_opened"]["vault_folder"].clone();
+
+    let folder = old.root.path().join("Kho bản sao");
+    fs::create_dir(&folder).unwrap();
+    let (_, receipt) = restore(&old.app, &listed["generations"][0], &folder, true);
+    assert_eq!(receipt["later"]["merged"][0]["title"], "Mùa gió chướng");
+    assert!(has_text(&old.app, &one, "Buổi tối."));
+    let vaults = old.app.call("vault_registry_list", json!({}))["vaults"].clone();
+    assert_eq!(vaults.as_array().unwrap().len(), 2);
+    assert_eq!(vaults[0]["copy_of"]["source_folder"], main);
+
+    vault_discovery::open(&old.app, &PathBuf::from(main.as_str().unwrap()), false);
+    assert!(has_text(&old.app, &one, "Sau lượt sao lưu."));
+}
+
+// Cùng tệp mẫu với `app/src/lib/bridge/sample-later-writing.test.js`: cầu mẫu và lõi trả cùng hình dạng.
+#[test]
+fn the_sample_bridge_reports_later_writing_alike() {
+    let expected: Value = serde_json::from_str(include_str!(
+        "../../../docs/phat-trien/hop-dong/mau-kho/later_writing.json"
+    ))
+    .unwrap();
+    let old = old_machine();
+    let [one, two] = ["Mùa gió chướng", "Bến cũ"].map(|title| {
+        let story = old.story(title);
+        old.chapter(&story, "Buổi sáng.")
+    });
+    vault_discovery::back_up(&old.app, &old.usb);
+    let evening = |chapter: &Chapter, text| {
+        old.write(chapter, text);
+        old.back_up_story(&chapter.story_id)
+    };
+    evening(&one, "Trưa một.");
+    let newest = evening(&one, "Tối một.");
+    let only = evening(&two, "Tối hai.");
+
+    let seen = |name: &str, include_later| {
+        let (app, folder) = old.new_machine(name);
+        let found = old.found(&app);
+        let mut outcome = restore(&app, &found[0], &folder, include_later).1["later"].take();
+        for part in ["merged", "skipped"] {
+            let parts = outcome[part].as_array_mut().unwrap();
+            for part in parts.iter_mut() {
+                let fields = part.as_object_mut().unwrap();
+                if let Some(at) = fields.remove("created_utc_ms") {
+                    assert!(at.is_i64());
+                }
+                fields["scope"] = fields["scope"]["kind"].clone();
+            }
+            // Thứ tự theo ID của Truyện, không phải điều màn cần.
+            parts.sort_by_key(|part| std::cmp::Reverse(part["title"].to_string()));
+        }
+        (found[0]["later"].clone(), outcome)
+    };
+    let (mut later, taken) = seen("taken", true);
+    assert!(
+        later
+            .as_object_mut()
+            .unwrap()
+            .remove("latest_utc_ms")
+            .is_some()
+    );
+    assert_eq!(later, expected["later"]);
+    assert_eq!(taken, expected["taken"]);
+    assert_eq!(seen("left_out", false).1, expected["left_out"]);
+
+    // Một Truyện còn gói liền trước, một Truyện không còn gói nào đọc được.
+    fs::remove_dir_all(newest.join("package/records")).unwrap();
+    fs::remove_file(only.join("package/manifest.json")).unwrap();
+    assert_eq!(seen("damaged", true).1, expected["damaged"]);
 }

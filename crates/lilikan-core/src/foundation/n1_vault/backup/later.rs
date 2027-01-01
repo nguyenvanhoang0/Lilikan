@@ -71,7 +71,10 @@ pub(super) fn later_than(parts: &[LatestPart], commit_seq: i64) -> Option<LaterW
         .iter()
         .filter(|part| part.commit_seq > commit_seq)
         .collect();
-    let last = later.iter().max_by_key(|part| part.commit_seq)?;
+    // Không viết gì giữa hai lượt sao lưu thì hai gói cùng `commit_seq`: lúc đó lấy giờ sau cùng.
+    let last = later
+        .iter()
+        .max_by_key(|part| (part.commit_seq, part.published_utc_ms))?;
     let stories = later
         .iter()
         .filter(|part| matches!(part.scope, PackageScope::Story(_)))

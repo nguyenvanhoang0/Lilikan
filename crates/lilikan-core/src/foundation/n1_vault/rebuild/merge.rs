@@ -17,7 +17,7 @@ use super::super::package::{
 };
 
 /// Trường chỉ về bản ghi mang chủ, theo thứ tự ưu tiên khi bản ghi không tự khai phạm vi.
-const PARENTS: [&str; 11] = [
+const PARENTS: [&str; 12] = [
     "target_id",
     "holder_id",
     "profile_id",
@@ -29,6 +29,8 @@ const PARENTS: [&str; 11] = [
     "op_id",
     "asset_id",
     "set_id",
+    // Lượt rà bản dịch đi theo liên kết nguồn của nó.
+    "source_binding_id",
 ];
 /// Phạm vi khai thẳng trong bản ghi.
 const SCOPES: [&str; 5] = [

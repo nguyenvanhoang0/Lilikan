@@ -86,7 +86,7 @@ pub fn repeat(limits: Limits, mut run: impl FnMut(usize) -> Duration) -> Vec<Dur
     samples
 }
 
-fn timed<T>(action: impl FnOnce() -> T) -> (Duration, T) {
+pub fn timed<T>(action: impl FnOnce() -> T) -> (Duration, T) {
     let started = Instant::now();
     let result = action();
     (started.elapsed(), result)
@@ -225,7 +225,7 @@ fn open_latest_chapter(large: &mut LargeVault, plan: &Plan, groups: &mut Groups)
 }
 
 /// Thêm một đoạn có từ đánh dấu, để đếm được đúng các bản vừa lưu sau khi chỉ mục bắt kịp.
-fn mark(mut content: Value) -> Value {
+pub fn mark(mut content: Value) -> Value {
     let text = format!("{SAVE_MARK} {}", Uuid::new_v4());
     let paragraphs = content["content"].as_array_mut().unwrap();
     paragraphs.push(paragraph(Uuid::new_v4(), &text));
