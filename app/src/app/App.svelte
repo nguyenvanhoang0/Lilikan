@@ -404,6 +404,7 @@
   let studioPage = $state<{
     focusWriting(): void;
     writingName(): string | null;
+    searchText(): string;
   }>();
 
   function keepSpace(next: Workspace) {
@@ -667,6 +668,24 @@
   let searchReturnName = $state(placeName({ page: "library" }, null));
   let searchHint = $state<SearchHint>({});
   let searchPage = $state<{ focusQuery(): void }>();
+  // Tới Tìm kiếm bằng Ctrl+Shift+F thì gõ câu mới ngay; lối khác thì về dòng đang xem (phiếu P-F39, ca 14).
+  let searchFocusRow = $state(true);
+  // Lượt kế tiếp tìm trong cả Truyện đang mở, không theo nơi đã chọn lần trước.
+  let wholeStory = false;
+
+  function searchFor(text: string) {
+    if (text === "") return;
+    searchPreferences.query = text;
+    searchPreferences.override = null;
+    searchPreferences.aliasProfile = null;
+  }
+
+  function searchStory(text: string) {
+    searchFor(text);
+    wholeStory = true;
+    searchFocusRow = false;
+    navigate({ page: "search" });
+  }
   // Kết quả vừa chọn, chờ Soạn thảo tìm chỗ; rồi kết quả mà từng khung đang hiện, theo ID khung (phiếu P-F39).
   let searchArrival = $state.raw<SearchArrival | null>(null);
   let searchOpenings = $state.raw<SearchOpenings>(new Map());
@@ -1275,8 +1294,13 @@
       )
         return;
       void (event.isComposing ? commitWord() : Promise.resolve()).then(() => {
-        if (route.page === "search") searchPage?.focusQuery();
-        else navigate({ page: "search" });
+        if (route.page === "search") {
+          searchPage?.focusQuery();
+          return;
+        }
+        if (route.page === "studio") searchFor(studioPage?.searchText() ?? "");
+        searchFocusRow = false;
+        navigate({ page: "search" });
       });
       return;
     }
@@ -1493,17 +1517,26 @@
         searchReturnName = placeName(opener, null);
       searchReturn = opener;
     }
-    if (next.page === "search" && route.page !== "search" && !returning) {
-      searchPreferences.preferCurrentDraft = route.page === "studio";
+    if (
+      next.page === "search" &&
+      route.page !== "search" &&
+      (!returning || wholeStory)
+    ) {
+      searchPreferences.preferCurrentDraft =
+        route.page === "studio" && !wholeStory;
       if (route.page === "studio") searchHint = { target: route.target };
       else if (route.page === "volume")
         searchHint = { storyId: route.storyId, volumeId: route.volumeId };
       else if (route.page === "story") searchHint = { storyId: route.storyId };
       // Chưa mở Truyện nào thì không giữ gợi ý của lần trước, để «Truyện đang mở» luôn đúng.
       else searchHint = lastStudio ? { target: lastStudio.target } : {};
-      const { kind } = searchPreferences.scope;
-      searchPreferences.scope = { kind, key: null };
+      const { kind, key, was } = searchPreferences.scope;
+      searchPreferences.scope = wholeStory
+        ? { kind: "story", key: null }
+        : { kind, key: null, was: key ?? was };
     }
+    wholeStory = false;
+    if (next.page !== "search") searchFocusRow = true;
     if (next.page !== "studio") searchArrival = null;
     // Rời Soạn thảo thì chỉ khung để xem còn giữ kết quả; khung viết được mở lại ở con trỏ của nó.
     if (next.page !== "studio" && studioSpace)
@@ -2780,6 +2813,8 @@
       bind:preferences={searchPreferences}
       hint={searchHint}
       backLabel={searchBackLabel}
+      vault={vaultKey}
+      focusRow={searchFocusRow}
       onback={() => {
         const target = writingPlace.address;
         navigate(target ? { page: "studio", target } : searchReturn);
@@ -2823,6 +2858,7 @@
         vaultUsable();
       }}
       onopenmain={openMainFromSnapshot}
+      onsearchstory={searchStory}
       readOnly={vaultReadOnly}
       {libraryHref}
       {docOpener}

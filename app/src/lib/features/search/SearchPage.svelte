@@ -27,6 +27,7 @@
   import SearchResults from "./SearchResults.svelte";
   import { withStoryScopes } from "../../bridge/search";
   import { choiceOf, pickScope, storyOf } from "./scopes";
+  import { keepPlace, keptPlace, nearestKey } from "./seen-place";
   import {
     CONDITIONS,
     DOC_KINDS,
@@ -65,6 +66,10 @@
     onopen: (target: SearchOpenTarget) => void;
     // Nằm trong tab của Soạn thảo: tên ở thanh tab, không có lối rời trang (A1.2 #99, phiếu P-B77).
     embedded?: boolean;
+    // Kho đang mở: kho khác thì không nhớ chỗ đang xem.
+    vault?: string | null;
+    // Quay lại danh sách đã xem thì focus ở dòng đang chọn; tới bằng phím tắt thì ở ô tìm (phiếu P-F39, ca 14).
+    focusRow?: boolean;
   }
 
   let {
@@ -75,6 +80,8 @@
     onback,
     onopen,
     embedded = false,
+    vault = null,
+    focusRow = false,
   }: Props = $props();
 
   // Tần suất chỉ dùng cho mô phỏng tiến độ; P-B29 nhận vòng đời nền thật.
@@ -286,6 +293,7 @@
       searchesWiki && (activeFilters.wiki_type ?? []),
     ]),
   );
+  const listKey = $derived(JSON.stringify([searchKey, unit, sort, size]));
   const pending = $derived(canSearch && !error && loadedKey !== searchKey);
   const emptyState = $derived(
     !commands
@@ -541,6 +549,7 @@
         data = drafts;
         wiki = profiles ? groupWiki(profiles) : [];
         loadedKey = key;
+        returnToSeen();
         if (focusInList) void restoreFocus(() => input);
       },
       (received: unknown) => {
@@ -587,6 +596,46 @@
   }
   onMount(focusQuery);
 
+  // Chỗ đang xem lúc rời trang. Phạm vi đọc dần nên thử lại tới khi gặp đúng danh sách đó.
+  let returned = false;
+  function returnToSeen() {
+    const place = keptPlace(vault, listKey);
+    if (!place || returned) return;
+    returned = true;
+    const key = nearestKey(
+      place,
+      rows.length === 0
+        ? []
+        : [...titles, ...wiki, ...pageRows].map((row) => row.key),
+    );
+    if (key === null) return;
+    const index = pageRows.findIndex((row) => row.key === key);
+    if (index >= 0) page = Math.floor(index / size) + 1;
+    selectedKey = key;
+    segment = key === place.selected ? place.segment : 0;
+    // Tác giả đã sang chỗ khác, hay đã sửa câu tìm trong lúc chờ, thì để yên.
+    if (focusRow && globalThis.document.activeElement === input)
+      focusResult(key);
+  }
+  $effect(() => {
+    if (loadedKey !== searchKey || !selected) return;
+    const place = {
+      vault,
+      list: listKey,
+      keys: [...titles, ...wiki, ...pageRows].map((row) => row.key),
+      selected: selected.key,
+      segment,
+    };
+    return () => keepPlace(place);
+  });
+
+  function searchStory() {
+    preferences.scope = { kind: "story", key: null };
+    preferences.preferCurrentDraft = false;
+    resetPosition();
+    void restoreFocus(() => input);
+  }
+
   // Nút vừa bấm đã rời màn thì focus rơi về trang: đưa tới phần vừa đổi. Tác giả đã sang chỗ khác thì để yên.
   async function restoreFocus(target: () => HTMLElement | null | undefined) {
     await tick();
@@ -605,6 +654,8 @@
 
   function writeQuery(text: string) {
     if (preferences.query === text && !preferences.aliasProfile) return;
+    // Gõ câu mới thì xem từ đầu, kể cả khi gõ lại đúng câu cũ.
+    returned = true;
     preferences.query = text;
     preferences.override = null;
     preferences.aliasProfile = null;
@@ -1246,6 +1297,10 @@
                 />
               </strong>
               <div class="empty-actions">
+                {#if scope.kind !== "story" && scopes.some(({ kind }) => kind === "story")}<Button
+                    label={t("search.empty.whole_story")}
+                    onclick={searchStory}
+                  />{/if}
                 {#if !preferences.aliasProfile && mode === "accented"}<span
                     class="switch"
                     title={switchLabel()}

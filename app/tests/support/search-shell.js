@@ -30,25 +30,24 @@ export function desktopShell() {
       case "search_status":
         return status;
       case "search_query":
+        // `searchRows`: số Chương có khớp, để danh sách có nhiều trang; 0 là không có kết quả.
         return {
-          hits: [
-            {
-              source_part: "n3",
-              source_kind: "doc",
-              source_id: found.doc_id,
-              context_id: found.context_id,
-              revision_id: found.revision_id ?? revision_id(),
-              segment_key: found.segment_key,
-              excerpt: "ông Sáu",
-              match_utf16: [0, 3],
-              title: "",
-              volume_title: null,
-              chapter_title: "Kết quả",
-            },
-          ],
+          hits: Array.from({ length: window.searchRows ?? 1 }, (_, row) => ({
+            source_part: "n3",
+            source_kind: "doc",
+            source_id: row === 0 ? found.doc_id : `row-${row}`,
+            context_id: found.context_id,
+            revision_id: found.revision_id ?? revision_id(),
+            segment_key: found.segment_key,
+            excerpt: "ông Sáu",
+            match_utf16: [0, 3],
+            title: "",
+            volume_title: null,
+            chapter_title: row === 0 ? "Kết quả" : `Kết quả ${row}`,
+          })),
           counts: {
-            segments: 1,
-            chapters_matched: 1,
+            segments: window.searchRows ?? 1,
+            chapters_matched: window.searchRows ?? 1,
             chapters_in_scope: 1,
             drafts_matched: 0,
           },

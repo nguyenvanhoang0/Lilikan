@@ -234,6 +234,8 @@
     ) => void;
     notice: IncidentNotice | null;
     onacknowledge: () => void;
+    // Sang Tìm kiếm với câu này, trong cả Truyện (phiếu P-F39, ca 16b).
+    onsearchstory: (query: string) => void;
     // Chế độ Tập trung: cờ ở vỏ app vì thanh điều hướng và dải khung cũng cất (P-E87).
     focusing: boolean;
     onfocusing: (on: boolean) => void;
@@ -303,6 +305,7 @@
     draftToChapter,
     notice,
     onacknowledge,
+    onsearchstory,
     focusing,
     onfocusing,
   }: Props = $props();
@@ -394,6 +397,11 @@
     return statusFrame && places.has(docKey(targetOf(statusFrame)))
       ? namesOf(statusFrame).label
       : null;
+  }
+
+  // Chữ để điền sẵn khi sang Tìm kiếm (phiếu P-F39, ca 16).
+  export function searchText(): string {
+    return (barPane ?? editPane)?.searchText() ?? "";
   }
 
   // Đưa focus về vùng viết, con trỏ giữ nguyên. Khung đó ở tab khác hoặc đang bị che thì tới khung đó.
@@ -2783,6 +2791,9 @@
                 {oneditable}
                 onopenmain={() => openTip(frame.id)}
                 {onacknowledge}
+                onsearchstory={places.get(key)?.story_id
+                  ? onsearchstory
+                  : undefined}
                 onretrynames={() => readNamesAgain(doc)}
                 onretryedit={() =>
                   void askEdit((now) => takeEdit(now, frame.id))}

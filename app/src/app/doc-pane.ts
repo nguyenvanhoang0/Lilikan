@@ -96,6 +96,8 @@ export interface DocPaneApi extends EditPane {
   closeTopLayer(): boolean;
   canFind(): boolean;
   find(withReplace: boolean): Promise<void>;
+  // Chữ ở thanh tìm đang mở, không có thì chữ đang bôi trong một đoạn; rỗng khi không có cả hai (phiếu P-F39).
+  searchText(): string;
   savedBody(): Promise<SavedBody | null>;
   // Con trỏ hiện tại, kể cả khi phiên viết đã khép.
   caret(): Caret | null;

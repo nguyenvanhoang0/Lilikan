@@ -105,6 +105,8 @@
     oneditable?: () => void;
     onopenmain: () => Promise<TargetResult["status"] | undefined>;
     onacknowledge: () => void;
+    // Bài này thuộc một Truyện: tìm câu ở thanh tìm trong cả Truyện.
+    onsearchstory?: (query: string) => void;
     onretrynames: () => void;
     // Xin lại quyền sửa cho khung này.
     onretryedit: () => void;
@@ -143,6 +145,7 @@
     oneditable,
     onopenmain,
     onacknowledge,
+    onsearchstory,
     onretrynames,
     onretryedit,
     onresumed,
@@ -159,6 +162,7 @@
   let findBar = $state<{
     show(withReplace: boolean): Promise<void>;
     dismiss(): void;
+    text(): string;
   }>();
   let selectionLayer = $state<{ dismiss(): boolean }>();
   let finding = $state(false);
@@ -343,6 +347,18 @@
     } satisfies AppError;
   }
 
+  function searchText(): string {
+    const typed = findBar?.text() ?? "";
+    const tiptap = shownEditor;
+    if (typed !== "" || !tiptap) return typed;
+    const { selection } = tiptap.state;
+    const { from, to } = selection;
+    return selection.$from.sameParent(selection.$to) &&
+      selection.$from.parent.isTextblock
+      ? tiptap.state.doc.textBetween(from, to, " ", " ").trim()
+      : "";
+  }
+
   async function screenText(): Promise<string | null> {
     await settle();
     const tiptap = editor?.docEditor()?.editor;
@@ -433,6 +449,7 @@
       },
       canFind: () => findBar !== undefined,
       find: (withReplace) => findBar?.show(withReplace) ?? Promise.resolve(),
+      searchText,
       savedBody,
       caret: currentCaret,
       markSaved,
@@ -893,6 +910,7 @@
         docEditor={() => editor?.docEditor() ?? null}
         target={findTarget}
         covered={coveredTop}
+        {onsearchstory}
       />
       {#if !finding}<WritingSpotLine spot={shownDocEditor?.spot ?? null} />{/if}
     </div>
