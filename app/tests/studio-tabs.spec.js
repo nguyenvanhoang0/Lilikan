@@ -211,7 +211,7 @@ test("moving_main_from_other_tab_asks_first", async ({ page }) => {
   });
   await makeMain.click();
   await expect(dialog(page)).toContainText(CHAPTER_12);
-  await expect(dialog(page)).toContainText(`tab “${CHAPTER_12_TITLE}”`);
+  await expect(dialog(page)).toContainText(`tab «${CHAPTER_12_TITLE}»`);
   await dialog(page).getByRole("button", { name: "Hủy" }).click();
   await expectOneMain(page, CHAPTER_12);
   await makeMain.click();

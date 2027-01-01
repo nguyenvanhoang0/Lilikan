@@ -836,9 +836,7 @@ test("P-F70 case 1c: «gắn cảnh» on an empty paragraph says why no form ope
   await page.keyboard.press("Control+End");
   await page.keyboard.press("Enter");
   await runCommand(page, "gan canh");
-  const notice = page.getByText(
-    "Đoạn đang đặt con trỏ gõ, trên tổng số đoạn chưa có chữ.",
-  );
+  const notice = page.getByText("Đoạn có con trỏ chưa có chữ.");
   await expect(notice).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await writing(page).click();

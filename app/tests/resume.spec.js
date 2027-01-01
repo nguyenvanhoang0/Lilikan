@@ -13,8 +13,7 @@ import { paperName } from "./support/paper-name.js";
 const SAVE_WAIT = PARAMS.luu.tu_luu_lang;
 const PLACE = "Mùa gió chướng › Chương 1 · Cầu Bến Gió";
 const DRAFT_CARD = `${PLACE} · bản đang viết`;
-const SAVE_ERROR =
-  "Chưa lưu được. Phần bạn đang viết vẫn được giữ lại trên màn hình.";
+const SAVE_ERROR = "Phần bạn đang viết vẫn được giữ lại trên màn hình.";
 const BACKUP_ERROR = "Sao lưu lỗi";
 
 const card = (page) => page.locator("[data-resume-card]");
@@ -645,13 +644,13 @@ test.describe("the real studio and library", () => {
         reason: lost("notfound.archived"),
         lost_archive_item: { kind: "chapter", id: "gone" },
       },
-      "Chương đang viết lần trước đang ở Lưu trữ nên mở «Chương 1 · Bến đợi»",
+      "Bài bạn viết lần trước đã vào Lưu trữ nên Lilikan mở «Chương 1 · Bến đợi»",
       1,
     ],
     [
       "a chapter that is gone",
       { point_source: "main_pane", reason: lost("notfound.object") },
-      "Chương đang viết lần trước không còn nên mở «Chương 1 · Bến đợi»",
+      "Bài bạn viết lần trước không còn nên Lilikan mở «Chương 1 · Bến đợi»",
     ],
   ]) {
     test(`reopening after ${name} says so`, async ({ page }) => {
@@ -1008,7 +1007,7 @@ test.describe("the real studio and library", () => {
     for (let sent = 0; sent <= PARAMS.luu.gui_lai_toi_da; sent += 1)
       await page.clock.runFor(PARAMS.luu.cho_ket_qua_toi_da + 100);
     await expect(save(page)).toContainText(
-      /Chưa lưu được từ \d\d:\d\d\. Lilikan đang thử lại\./,
+      /Phần gõ từ \d\d:\d\d đến giờ chưa lưu được\. Lilikan đang thử lại\./,
     );
     await button(save(page), "Thử lại").click();
     await expect(save(page)).toContainText("Đã lưu trên máy");

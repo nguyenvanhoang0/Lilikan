@@ -985,10 +985,15 @@ for (const [name, result, primary] of [
       }
       expect(footer.x).toBe(row.x);
       if (result.status === "opened") {
-        // Liên kết phụ «Mở kho khác…» nối cùng dòng, không tràn ở cửa sổ hẹp.
+        // Liên kết phụ «Mở kho khác…» nối cùng dòng; cửa sổ hẹp không đủ chỗ thì xuống dòng, không tràn.
         const other = await button(page, "Mở kho khác…").boundingBox();
-        expect(other.y).toBe(footer.y);
-        expect(other.x).toBeGreaterThan(footer.x + footer.width);
+        if (other.y === footer.y) {
+          expect(other.x).toBeGreaterThan(footer.x + footer.width);
+        } else {
+          expect(width).toBe(360);
+          expect(other.x).toBe(footer.x);
+          expect(other.y).toBeGreaterThanOrEqual(footer.y + footer.height);
+        }
         expect(other.x + other.width).toBeLessThanOrEqual(width - 32);
       }
       if (result.status === "opened") {

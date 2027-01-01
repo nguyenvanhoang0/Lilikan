@@ -309,7 +309,7 @@ test("B20-3 keyboard reaches the view choice and covers have readable names", as
     article.getByRole("link", { name: "Mở trang Quyển 2", exact: true }),
   ).toHaveAttribute("href", new RegExp(`${ids[1]}$`));
 
-  await page.getByRole("button", { name: "Chương mới" }).focus();
+  await page.getByRole("button", { name: "Chương mới", exact: true }).focus();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "+ Bản thảo" })).toBeFocused();
   // Hàng tab của trang Truyện, rồi nội dung tab (phiếu P-F18).
