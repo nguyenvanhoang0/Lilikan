@@ -152,12 +152,12 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-142 | 🟠 | Cài đặt và mặc định | Không đổi được phím; P-E85 lại dựa vào «tác giả tự gán»; không có trong bảng đợt nào | TL nhận: P-E85 (phím sẵn); đổi phím ở Kế hoạch đợt 6 |
 | MD-143 | 🟡 | Cài đặt và mặc định | Mặc định cho Truyện mới không có ở Cài đặt mà chiếm một nút lớn ở Thư viện; P-E04 đặt tạm, không ai dời | TL nhận: P-F62 hàng 11; nút ở Thư viện đã dời vào ⋯ 31/12 (P-E73) |
 | MD-144 | 🟡 | Cài đặt và mặc định | Chọn phông, cỡ chữ mà không thấy chữ mẫu; nên thêm vào P-E57 trước khi có người nhận | đã sửa 31/12: P-E57 |
-| MD-145 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Mang gói Truyện từ máy kia về: Chương đã đặt lại tên hay đổi chỗ thì không nhận được, kể cả chữ mới, không nêu lý do; sửa trước P-E28 | TL nhận: P-G28 |
+| MD-145 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Mang gói Truyện từ máy kia về: Chương đã đặt lại tên hay đổi chỗ thì không nhận được, kể cả chữ mới, không nêu lý do; sửa trước P-E28 | đã sửa 1/1: P-G28 (#1652) |
 | MD-146 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Tệp xuất đánh số lại từ 001 ở mỗi lượt, màn lại nói theo thứ tự trong Truyện; hai Quyển trộn nhau, xuất lại để sót tệp cũ; sửa trước P-A94 | đã sửa 30/12: P-G29 (#1523) |
 | MD-147 | 🟠 | Đưa truyện vào, mang ra, đổi máy | «Sao chép» cả Chương từ ⋯ thì hoặc ra dấu sao, hoặc mất chữ nghiêng; Ctrl+C thì giữ được | TL nhận: P-F05 |
 | MD-148 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Xuất Word chốt cho đợt phát hành (A1.2 #106) mà không phiếu, không bảng đợt nào nhận | TL nhận: Kế hoạch đợt 6, sau beta, trước bản bán đầu |
 | MD-149 | 🟡 | Đưa truyện vào, mang ra, đổi máy | Kho chỉ đọc không xuất Markdown được, chọn xong hết mới báo | TL nhận: P-A90 |
-| MD-150 | 🟡 | Đưa truyện vào, mang ra, đổi máy | Gói xuất tên `.zip`, không có ngày, trái chốt «Tên Truyện · ngày.lilikan» (A1.2 #102); sửa trước khi có người nhận P-A90, P-E28 | TL nhận: P-A90, P-E28 |
+| MD-150 | 🟡 | Đưa truyện vào, mang ra, đổi máy | Gói xuất tên `.zip`, không có ngày, trái chốt «Tên Truyện · ngày.lilikan» (A1.2 #102); sửa trước khi có người nhận P-A90, P-E28 | nhập: đã sửa 31/12, P-E28; xuất: TL nhận: P-A90 (#1698) |
 | MD-151 | 🟠 | Lưu trữ, xóa, khôi phục | Chương, bản thảo trong Lưu trữ không đọc được và không tìm được theo chữ; phải khôi phục vào mạch truyện mới biết bên trong là gì | TL nhận: P-F65 (lõi P-G30 đã gộp 31/12) |
 | MD-152 | 🟠 | Lưu trữ, xóa, khôi phục | Nháp và ý chưa đặt tên vào Lưu trữ thì cùng thành «Chưa đặt tên», dù thông báo lúc cất gọi bằng câu đầu | TL nhận: P-F65 (lõi P-G30 đã gộp 31/12) |
 | MD-153 | 🟠 | Lưu trữ, xóa, khôi phục | App nói «Arc vào Lưu trữ» nhưng Lưu trữ không có Arc nào; lỡ thông báo Hoàn tác là không lấy lại được | TL nhận: P-F65 (lõi P-G30 đã gộp 31/12) |
@@ -276,10 +276,10 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-266 | 🟠 | Cài đặt và mặc định | Ctrl+F gõ "Mưa không ra câu thoại vừa viết, vì bài lưu ngoặc cong còn ô tìm giữ ngoặc thẳng (từ P-F75) | TL nhận: P-F39 |
 | MD-267 | 🟡 | Cài đặt và mặc định | Gạch chân chính tả sẽ chỉ có một công tắc cho cả máy: bật để soát bản tiếng Anh thì bản tiếng Việt bên cạnh cũng bị kiểm (chưa xem trên Windows) | TL nhận: P-F79 (#1724) |
 | MD-268 | 🟠 | Cài đặt và mặc định | Đổi nơi sao lưu sang ổ khác thì ổ mới còn trống tới lần rời trang viết hoặc mở app sau, app không nói; cắm USB, chọn, rút ra là USB không có gì | TL nhận: P-F88 (#1706) |
-| MD-269 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Nhập Word mà tên Chương ở dòng dưới «Chương 1»: mọi Chương mất tên; cả hai dòng là Heading 1 thì ra gấp đôi số Chương, một nửa trống; nên vào P-G35 trước khi có người nhận | TL nhận: P-G67 |
-| MD-270 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Chỉ nhập Chương 41 đến 60 thì trong app thành 1 đến 20, số trong tệp bị bỏ mà bản xem trước không nói; P-G35, P-F66 | TL nhận: P-G67, P-F66; số khởi đầu: P-G69 (chủ dự án chốt 31/12 16:06) |
-| MD-271 | 🟠 | Đưa truyện vào, mang ra, đổi máy | P-G35 tự trái nhau: chọn một hay nhiều tệp Word; chọn nhiều tệp thì tệp có 30 Chương dồn thành một Chương, không báo | TL nhận: P-G67, P-G35 |
-| MD-272 | 🟠 | Đưa truyện vào, mang ra, đổi máy | «Chap 1», «[Chương 1]», «1. Tên» không được nhận: cả bộ thành một Chương, bản xem trước không có lối tách thêm; «Vĩ thanh» gõ tay dính vào Chương cuối | TL nhận: P-G67, P-F66 |
+| MD-269 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Nhập Word mà tên Chương ở dòng dưới «Chương 1»: mọi Chương mất tên; cả hai dòng là Heading 1 thì ra gấp đôi số Chương, một nửa trống; nên vào P-G35 trước khi có người nhận | lõi đã sửa 1/1: P-G67 (#1668); màn: P-F66 |
+| MD-270 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Chỉ nhập Chương 41 đến 60 thì trong app thành 1 đến 20, số trong tệp bị bỏ mà bản xem trước không nói; P-G35, P-F66 | lõi đã sửa 1/1: P-G67; câu báo: P-F66 ca 2c; số khởi đầu: P-G69 (chủ dự án chốt 31/12 16:06) |
+| MD-271 | 🟠 | Đưa truyện vào, mang ra, đổi máy | P-G35 tự trái nhau: chọn một hay nhiều tệp Word; chọn nhiều tệp thì tệp có 30 Chương dồn thành một Chương, không báo | lõi đã sửa 1/1: P-G67; hộp chọn nhiều tệp: TL nhận: P-G35 |
+| MD-272 | 🟠 | Đưa truyện vào, mang ra, đổi máy | «Chap 1», «[Chương 1]», «1. Tên» không được nhận: cả bộ thành một Chương, bản xem trước không có lối tách thêm; «Vĩ thanh» gõ tay dính vào Chương cuối | lõi đã sửa 1/1: P-G67; màn: TL nhận: P-F66 ca 2b |
 | MD-273 | 🟠 | Lưu trữ, xóa, khôi phục | Timeline độc lập không đổi tên, không cất được, chưa phiếu nào nhận; xóa hay dời mục trong đó luôn báo `input.invalid` trên kho thật (đã báo TL ở #1557) | TL nhận: P-G68 |
 | MD-274 | 🟠 | Lưu trữ, xóa, khôi phục | Cảnh ở Lưu trữ chỉ có tên, không Quyển, Chương hay tóm tắt; lấy lại khi Chương của nó còn ở Lưu trữ thì báo xong mà không hiện ở đâu; P-F65 không có ca cho cảnh | TL nhận: P-G31, P-F65 |
 | MD-275 | 🟡 | Lưu trữ, xóa, khôi phục | Cất cả Truyện (P-G31) thì hồ sơ, ý của nó không xem được; muốn mang sang truyện khác phải lấy cả Truyện ra | TL nhận: P-G31, P-F65 |
@@ -367,9 +367,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-357 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | P-F62 để Thư viện luôn bật đúng bốn công cụ, không có Đối chiếu bản dịch: nháp ngoài Truyện sẽ không còn cách nào tạo bản dịch (nay phải thêm gói Dịch vào mặc định); chờ câu hỏi 01/01 1212 | TL nhận: chờ Kế hoạch mục 4 câu 57 |
 | MD-358 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Nút «Bật…» của Hành trình viết ở Thư viện chức năng và ở tab (P-F51 hàng 8b) mở «Mặc định cho Truyện mới», mà P-F62 bỏ dòng đó khỏi trang này; nên thêm một hàng vào P-F62 | TL nhận: P-F62 hàng 12d |
 | MD-359 | 🟡 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Hộp Dời Chương không nói Quyển đến đang tắt công cụ mà Chương đang dùng, trong khi xóa Quyển thì P-A95 có nói; nên vào P-F90 | TL nhận: P-F90 ca 12 |
-| MD-360 | 🟠 | Cài đặt và mặc định | Nhập hay dán bản thảo ngoặc thẳng rồi viết tiếp thì lẫn hai kiểu ngoặc, kể cả sau P-G69: lúc nhập chỉ điền sẵn số Chương đầu, không phiếu nào nhắc kiểu ngoặc; nên vào P-F66 cạnh ca 2c4, P-G35 | mở |
-| MD-361 | 🟡 | Cài đặt và mặc định | Gạch chân chính tả để «Tắt» mà ô nội dung ý tưởng vẫn để trình duyệt kiểm, vì `textarea` không theo thiết lập (chưa xem trên Windows); nên vào P-F94 hàng 1 | mở |
-| MD-362 | 🟡 | Cài đặt và mặc định | Đặt Độ dài Chương dự kiến xong không thấy gì đổi: mục trên thanh trạng thái tắt sẵn, chỗ bật ở nhóm khác, câu tả không nói; nên vào P-F94 hàng 1 | mở |
+| MD-360 | 🟠 | Cài đặt và mặc định | Nhập hay dán bản thảo ngoặc thẳng rồi viết tiếp thì lẫn hai kiểu ngoặc, kể cả sau P-G69: lúc nhập chỉ điền sẵn số Chương đầu, không phiếu nào nhắc kiểu ngoặc; nên vào P-F66 cạnh ca 2c4, P-G35 | TL nhận: P-F66 ca 2c6 |
+| MD-361 | 🟡 | Cài đặt và mặc định | Gạch chân chính tả để «Tắt» mà ô nội dung ý tưởng vẫn để trình duyệt kiểm, vì `textarea` không theo thiết lập (chưa xem trên Windows); nên vào P-F94 hàng 1 | TL nhận: P-F94 hàng 1b |
+| MD-362 | 🟡 | Cài đặt và mặc định | Đặt Độ dài Chương dự kiến xong không thấy gì đổi: mục trên thanh trạng thái tắt sẵn, chỗ bật ở nhóm khác, câu tả không nói; nên vào P-F94 hàng 1 | TL nhận: P-F94 hàng 1c |
+| MD-363 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Nhập gói không nói bản nào mới hơn: Chương chỉ sửa ở nhà cũng bị hỏi, hai mốc cùng ngày trông y nhau, hỏi lại ở mỗi gói; nhận tất cả thì bản mới ở nhà về bản cũ, để nguyên thì chữ viết ở máy kia không vào mà không nhắc (thử ở lõi); nên vào P-F98 và một phiếu lõi trước P-C30 | mở |
+| MD-364 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Hai máy cùng thêm Chương: nhập xong các Chương xen vào nhau vì trùng khóa thứ tự, không hỏi, không báo, dời tiếp cũng lệch chỗ (thử ở lõi); chung phiếu lõi với MD-363 | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -447,3 +449,4 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 01/01 0914 | Ngừng tay bao lâu thì thôi tính là đang viết (nay 60 giây, 09 `:1349`, «ngưỡng thử») | Ba phút; ba nhịp giả lập đều ra 119 trên 120 phút, chưa thử với người thật; chốt trước beta | chưa |
 | 01/01 1115 | Có cho nhập bản dịch có sẵn vào đúng các Chương đang có không, và lúc nào (nay tệp nhập vào luôn thành Chương mới) | Có, sau beta và trước bản bán đầu; trong beta hộp Nhập nói rõ là chưa làm được | chưa |
 | 01/01 1212 | Bản thảo để ngoài Truyện có dịch được không, và bật ở đâu (chốt 31/12 16:06 chưa kể Đối chiếu bản dịch; P-F62 sẽ bỏ lối duy nhất hôm nay) | Có; một công tắc ở Cài đặt › Công cụ, mặc định tắt, ai đang bật nhờ gói Dịch thì giữ bật; nên trả lời trước khi P-F62 có người nhận | chưa |
+| 01/01 1420 | Nhập gói: Chương chỉ sửa ở máy kia, máy này không chạm, có chọn sẵn «Nhận từ gói» không (nay mọi mục chọn sẵn Giữ, B4 `:201`) | Có, chỉ cho Chương và bản thảo; cả hai máy cùng sửa, hồ sơ và ý tưởng vẫn chọn sẵn Giữ | chưa |
