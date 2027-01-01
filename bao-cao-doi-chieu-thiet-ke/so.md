@@ -162,7 +162,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-152 | 🟡 | Wiki: danh sách, hồ sơ | Đọc lại lỗi: câu báo ngoài khung nhìn 499 đến 622 px; «Thử lại» xong focus về `body` | TL nhận: P-F54; con trỏ ở trang hồ sơ đã sửa, danh sách còn |
 | HD-153 | 🟡 | Wiki: danh sách, hồ sơ | Đang tải: mất ô tìm và bộ lọc, không `aria-busy`; nên vào P-E79 | TL nhận: P-F54 |
 | HD-154 | 🟡 | Wiki: danh sách, hồ sơ | Mọi hồ sơ cùng một biểu tượng; bộ biểu tượng theo loại chưa phiếu nào nhận | TL nhận: P-F54 |
-| HD-155 | 🟡 | Wiki: danh sách, hồ sơ | Trang hồ sơ: «Nguồn» vừa là nơi chứa vừa là căn cứ, sẽ trùng với dòng của P-K20 | TL nhận: P-F54 |
+| HD-155 | 🟡 | Wiki: danh sách, hồ sơ | Trang hồ sơ: «Nguồn» vừa là nơi chứa vừa là căn cứ, sẽ trùng với dòng của P-K20 | đã sửa 31/12 (P-K20, chữ «Phạm vi»); hàng 9 của P-F54 nên bỏ |
 | HD-156 | 🟡 | Wiki: danh sách, hồ sơ | Ngày sửa xuống hai dòng, «Tên khớp» in hết mọi tên, «Đang ở Lưu trữ» trông như nội dung | TL nhận: P-F54 |
 | HD-157 | 🟠 | Wiki: tạo và soạn hồ sơ (mẫu) | Sang Điền trường thì bài đã viết biến mất, không có câu nào nói bài vẫn còn; P-E53 chưa nói | TL nhận: P-E53 |
 | HD-158 | 🟠 | Wiki: tạo và soạn hồ sơ (mẫu) | Bản thảo: mục chưa có bài chỉ là khoảng trắng, không chữ gợi ý, không nhắc trường còn trống; P-F01 bỏ vòng focus thì càng khó thấy | TL nhận: P-E53 |
@@ -520,6 +520,12 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-510 | 🟡 | Cài đặt soạn thảo (mẫu) | Hộp «Ghi ý» vẫn 14 px phông giao diện dù đã chọn «Rất lớn»; lưu xong ô «Nội dung» mới thành 26 px; nên vào P-F94 hàng 1b | TL nhận: P-F94 (hàng 1b) |
 | HD-511 | 🟠 | Ý tưởng | Chỉ mục đang cập nhật mà có kết quả: «Đang cập nhật tìm kiếm…» nằm dưới 24 hàng, y 1.576 px, ngoài khung nhìn; B5 đặt băng trên kết quả; nên vào P-F94 hàng 9 | TL nhận: P-F94 (hàng 9) |
 | HD-512 | 🟡 | Ý tưởng | Kho chỉ đọc: trang riêng không có dải báo, «Ghi ý» mờ không lý do; ở Thư viện thì câu báo lặp trong cột; nên vào P-F45 hàng 7, P-F97 hàng 8 | TL nhận: P-F45 (hàng 7) |
-| HD-513 | 🟠 | Ghi ý nhanh, cột Ý tưởng | Vừa «Tạo Chương» trong Soạn thảo: ô ghi ý, tiêu đề cửa sổ, đầu trang, chân trang thiếu số Chương tới khi mở lại bài (`StudioPage.svelte:2365`); chưa có phiếu, nên vào P-F89 | mở |
-| HD-514 | 🟡 | Ghi ý nhanh, cột Ý tưởng | Thẻ ý của cảnh: «ở cảnh chưa đặt tên» dính vào «Mới · Tham khảo · 1» trên một dòng; tên cảnh dài chiếm bốn dòng; nên vào P-F45 hàng 17 | mở |
-| HD-515 | 🟡 | Ghi ý nhanh, cột Ý tưởng | Ở bản thảo mà cột báo «Chưa có ý gắn với Chương này.»; nên vào P-F45 hàng 22 | mở |
+| HD-513 | 🟠 | Ghi ý nhanh, cột Ý tưởng | Vừa «Tạo Chương» trong Soạn thảo: ô ghi ý, tiêu đề cửa sổ, đầu trang, chân trang thiếu số Chương tới khi mở lại bài (`StudioPage.svelte:2365`); chưa có phiếu, nên vào P-F89 | TL nhận: P-F94 (hàng 35) |
+| HD-514 | 🟡 | Ghi ý nhanh, cột Ý tưởng | Thẻ ý của cảnh: «ở cảnh chưa đặt tên» dính vào «Mới · Tham khảo · 1» trên một dòng; tên cảnh dài chiếm bốn dòng; nên vào P-F45 hàng 17 | TL nhận: P-F45 (hàng 17) |
+| HD-515 | 🟡 | Ghi ý nhanh, cột Ý tưởng | Ở bản thảo mà cột báo «Chưa có ý gắn với Chương này.»; nên vào P-F45 hàng 22 | TL nhận: P-F45 (hàng 22) |
+| HD-516 | 🟠 | Wiki: danh sách, hồ sơ | Bấm một tag ở hồ sơ ra `#/p/wiki` trơ: không tiêu đề, không hàng tab, không nút về; cùng loại HD-441, nên vào P-F97 ca 7b | mở |
+| HD-517 | 🟠 | Wiki: danh sách, hồ sơ | Truyện chưa đặt tên: cột nơi chứa, «Phạm vi», nút và danh sách «Thuộc về» để trắng; chưa phiếu nào nhận, nên vào P-F54 | mở |
+| HD-518 | 🟠 | Wiki: danh sách, hồ sơ | «Thêm tag…» không có ô lọc khi trên 7 tag, «Tạo tag mới…» ngoài khung nhìn từ 30 tag (A11); nên vào P-F54 hoặc P-F45 | mở |
+| HD-519 | 🟠 | Wiki: danh sách, hồ sơ | Thêm tên theo ngôn ngữ từ hồ sơ: con trỏ ở «Ngôn ngữ gốc», phải Tab ba lần mới tới Đích (A28: focus Gốc); nên vào P-F54 Phần 2 | mở |
+| HD-520 | 🟡 | Wiki: danh sách, hồ sơ | «Thử lại» ở dòng Nguồn và Tên theo ngôn ngữ xong thì focus về `body`; nên vào P-F54 hàng 6 | mở |
+| HD-521 | 🟡 | Wiki: danh sách, hồ sơ | Đầu hồ sơ: dòng Nguồn hiện sau đẩy trang 30 px, lệch lề 12 px với Tag, «Thêm tag…» đổi cỡ khi mờ, viền «Thêm…» 1,29 đến 1,60 : 1, viên tag mất ranh giới ở Tương phản cao; nên vào P-F54 hàng 18 | mở |
