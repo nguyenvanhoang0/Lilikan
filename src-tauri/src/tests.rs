@@ -68,6 +68,9 @@ mod rename;
 mod drafts;
 mod edit_rights;
 
+// Mốc cuối phiên theo chuỗi lượt lưu của giao diện (P-F44).
+mod session_end;
+
 // Mốc cũ hỏng không chặn lượt mở (P-G40).
 mod damaged_history;
 
