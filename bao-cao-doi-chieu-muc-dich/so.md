@@ -187,10 +187,10 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-177 | 🟡 | Tự hiểu app | «Bản thảo» khi là cả truyện, khi là bài chưa thành Chương: Truyện 40 Chương vẫn ghi «Chưa có bản thảo nào» | đã sửa 01/01: P-F70 |
 | MD-178 | 🟡 | Tự hiểu app | Timeline trống không nói Timeline dùng để làm gì | đã sửa 01/01: P-F70 |
 | MD-179 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | WebView2 để mặc định nên báo cáo sập có thể tới Microsoft; chưa phiếu nào đo mạng trên bản cài, còn web sắp viết trang dữ liệu; sửa trước P-W05 | chặn: đã sửa 31/12: P-G42; đo mạng: TL nhận: P-C30 |
-| MD-180 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | App không nói nó ghi gì về tác giả; tắt «Ghi hoạt động» rồi tệp chẩn đoán vẫn ghi giờ mở app | TL nhận: P-F70, P-F51 |
-| MD-181 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Gói một Truyện mang cả bản cũ, ý tưởng, hồ sơ, mục đã cất mà nút xuất không nói; sửa trước P-A90 | TL nhận: P-A90 |
+| MD-180 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | App không nói nó ghi gì về tác giả; tắt «Ghi hoạt động» rồi tệp chẩn đoán vẫn ghi giờ mở app | Trợ giúp: đã sửa 01/01: P-F70; công tắc: TL nhận: P-F51 (#1714), câu ở đó xem MD-380 |
+| MD-181 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Gói một Truyện mang cả bản cũ, ý tưởng, hồ sơ, mục đã cất mà nút xuất không nói; sửa trước P-A90 | TL nhận: P-A90 (#1698) |
 | MD-182 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Lưu, sao lưu, phục hồi lỗi không để lại số đo nào (DL-03, DL-04, DL-09 mức P0); chưa phiếu nào nhận | đã sửa 31/12: P-G41; lối lấy ra: MD-289 |
-| MD-183 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Gỡ cài xong truyện vẫn nằm trên máy mà bộ gỡ không nói, cũng không chỉ chỗ | TL nhận: P-F70 Phần 3 |
+| MD-183 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Gỡ cài xong truyện vẫn nằm trên máy mà bộ gỡ không nói, cũng không chỉ chỗ | đã sửa 01/01: P-F70; trang web: P-W10 |
 | MD-184 | 🟡 | Ngoại tuyến, dữ liệu ở máy, số đo | «Nhật ký» vừa là giờ viết của tác giả, vừa là tệp lỗi của app; sửa ở P-F28 | đã sửa 31/12: P-F28 |
 | MD-185 | 🔴 | Mở app tới chữ đầu tiên | Một mốc cũ của một Chương bị hỏng thì khởi động dừng ở màn lỗi chỉ có «Đọc lại»; không vào được Thư viện hay Truyện nào khác | đã sửa 31/12: P-G40 |
 | MD-186 | 🟠 | Mở app tới chữ đầu tiên | Đã có hồ sơ, ý tưởng hay Timeline mà Thư viện vẫn ghi «Chưa có gì trong Thư viện»; tab không có số | đã sửa 31/12: P-E73, P-E78 |
@@ -296,7 +296,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-286 | 🟠 | Tự hiểu app | Hướng dẫn «Đổi sang máy khác» (PR #1588) bảo bấm nút chỉ có khi Thư viện còn trống; gõ thử một nháp là mất nút; nên dẫn tới Cài đặt › Dữ liệu trước khi gộp #1588 | đã sửa 01/01: P-F70 |
 | MD-287 | 🟡 | Tự hiểu app | Bộ công cụ tả «Mệnh đề» bằng «mệnh đề và lượt xuất hiện», «Dữ kiện theo mốc» bằng «mốc kể»: người viết trinh thám không nhận ra công cụ mình cần; thêm vào P-F62 | TL nhận: P-F62 hàng 3b |
 | MD-288 | 🟡 | Tự hiểu app | Nút chỉ có hình trong Soạn thảo không hiện tên khi đi bằng Tab; P-F22 chỉ sửa thanh điều hướng, P-B06 hẹn phiếu dọn dẹp mà chưa có; thêm vào P-F88 | TL nhận: P-F88 hàng 18 |
-| MD-289 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Lỗi lưu đã để lại dấu (P-G41) mà người thử không có lối lấy ra: «Mở thư mục báo lỗi» chỉ hiện khi giao diện sập lần ba, Trợ giúp › «Báo lỗi» (#1588) chỉ sao chép số phiên bản; cùng gốc với PK-13 ở #521; nên có trước P-C30 | TL nhận: P-F88 hàng 20 |
+| MD-289 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Lỗi lưu đã để lại dấu (P-G41) mà người thử không có lối lấy ra: «Mở thư mục báo lỗi» chỉ hiện khi giao diện sập lần ba, Trợ giúp › «Báo lỗi» (#1588) chỉ sao chép số phiên bản; cùng gốc với PK-13 ở #521; nên có trước P-C30 | TL nhận: P-F88 hàng 20 (#1706); phần sập, treo: MD-379 |
 | MD-290 | 🟡 | Ngoại tuyến, dữ liệu ở máy, số đo | «Dữ liệu của bạn» (PR #1588) ghi phần ghi lỗi không có chữ của truyện, còn bản chụp lúc sập ở lại máy tới 14 ngày thì có thể có; thêm một câu trước khi gộp #1588 | đã sửa 31/12: P-F70 |
 | MD-291 | 🟡 | Ngoại tuyến, dữ liệu ở máy, số đo | Bản nháp web (PR #1100) còn bảo chọn thư mục kho lúc mở lần đầu, trái P-E78, và chưa nói app ghi gì; sửa trong lượt đang chờ của #1100 | TL nhận: P-W05 (#1100) |
 | MD-292 | 🟠 | Mở app tới chữ đầu tiên | Mang gói một Truyện từ máy cũ sang: «Đã có truyện ở máy khác?» không có Nhập gói, hộp bảo «Tạo kho mới» ngay trên USB dù kho đã có sẵn; nhập từ thư mục đó thì báo «có thể bị hỏng»; nên vào P-F88, P-A90 | TL nhận: P-F88 hàng 21, P-A90 ca 14 |
@@ -383,9 +383,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-373 | 🟠 | Kiểm tra trong lúc viết | «Hoà» và «Hòa» vẫn là hai tên ở cột Kiểm tra: hồ sơ Hòa đếm 1 trên 3 chỗ, trong khi Tìm kiếm và thanh Tìm đã coi là một (P-G16); P-G66 không kể cột này | TL nhận: P-G95 ca 3 |
 | MD-374 | 🟡 | Kiểm tra trong lúc viết | Câu, đoạn đã bỏ qua không bao giờ báo lại dù viết dài thêm: đoạn 210 thành 810 tiếng vẫn im, trái CFG-12 «khi nguồn đổi thì đánh giá lại» | TL nhận: P-G95 ca 4 |
 | MD-375 | 🟡 | Kiểm tra trong lúc viết | Nháp ngoài Truyện không đọc tên nào của Wiki Dùng chung (09 `:361` muốn có), nên tên nhân vật đứng đầu câu bị báo là từ lặp; «@» ở cùng khung thì tìm được | TL nhận: P-G95 ca 5 |
-| MD-376 | 🟠 | Tự hiểu app | «Thư viện chức năng» thiếu nhóm Cài đặt › Soạn thảo: gõ «phông», «cỡ chữ», «chính tả» thì bị chỉ sang Bảng lệnh, mà phím đó không chạy ở trang này và Bảng lệnh cũng không có; nên vào P-F88 hàng 19 (#1706) | mở |
-| MD-377 | 🟡 | Tự hiểu app | Trợ giúp chậm hơn app: chưa chỉ tới «Các mốc › 24 giờ qua» (P-E95) để lấy lại đoạn lỡ xóa, chưa nói ngừng gõ 10 phút cũng tự sao lưu (P-E97); nên vào P-F94 | mở |
-| MD-378 | 🟡 | Tự hiểu app | Gõ «đăng» ở Thư viện chức năng, Bảng lệnh ra «Tìm và thay», «Hoàn tác» trước Tiến độ vì khớp «đang», «dạng»; nên cho khớp đúng dấu đứng trước, thêm vào P-F94 hàng 10 | mở |
+| MD-376 | 🟠 | Tự hiểu app | «Thư viện chức năng» thiếu nhóm Cài đặt › Soạn thảo: gõ «phông», «cỡ chữ», «chính tả» thì bị chỉ sang Bảng lệnh, mà phím đó không chạy ở trang này và Bảng lệnh cũng không có; nên vào P-F88 hàng 19 (#1706) | TL nhận: P-F94 hàng 28 |
+| MD-377 | 🟡 | Tự hiểu app | Trợ giúp chậm hơn app: chưa chỉ tới «Các mốc › 24 giờ qua» (P-E95) để lấy lại đoạn lỡ xóa, chưa nói ngừng gõ 10 phút cũng tự sao lưu (P-E97); nên vào P-F94 | TL nhận: P-F94 hàng 29 |
+| MD-378 | 🟡 | Tự hiểu app | Gõ «đăng» ở Thư viện chức năng, Bảng lệnh ra «Tìm và thay», «Hoàn tác» trước Tiến độ vì khớp «đang», «dạng»; nên cho khớp đúng dấu đứng trước, thêm vào P-F94 hàng 10 | TL nhận: P-F94 hàng 30 |
+| MD-379 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | «Sao chép báo lỗi» (#1706) không đọc dấu sập, treo của giao diện nên đáp «Máy chưa ghi lỗi nào gần đây»; hai lần sập đầu còn không để lại dấu; là cách báo lỗi của bản beta (P-C30) nên cần trước P-C30 | mở |
+| MD-380 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Màn tắt ghi (#1714) nói nhật ký không rời máy «trừ khi bạn bật» đưa vào bản sao lưu, mà mục đó bật sẵn; sửa câu và P-F51 `:120` trước khi gộp | mở |
 
 ## Câu hỏi chờ chủ dự án
 
