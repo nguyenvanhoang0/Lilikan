@@ -72,6 +72,7 @@ fn hooked() -> BTreeSet<String> {
                     "NarrativeChangeHook]",
                     "VolumeLifecycleHook]",
                     "SceneChangeHook]",
+                    "DraftMoveHook]",
                 ]
                 .iter()
                 .any(|list| signature.contains(list))
@@ -115,6 +116,7 @@ fn violations(files: &[(PathBuf, String)], hooked: &BTreeSet<String>) -> Vec<Str
             "NarrativeChangeHook",
             "VolumeLifecycleHook",
             "SceneChangeHook",
+            "DraftMoveHook",
         ] {
             if code.contains(list) {
                 found.push(format!("{file} names {list}"));
@@ -142,6 +144,9 @@ fn commands_take_every_hook_from_the_shared_list() {
         "tl_scene_archive",
         "tl_scene_restore",
         "move_scene_with_hooks",
+        "lib_draft_move",
+        "lib_drafts_move",
+        "lib_drafts_move_undo",
     ] {
         assert!(hooked.contains(name), "{name} not found in {hooked:?}");
     }

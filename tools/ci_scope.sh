@@ -102,6 +102,7 @@ while IFS= read -r path; do
     app/tests/backup-journal.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-e57/local-settings.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-k20/citation-list.json) rust=true; giao_dien=true ;;
+    app/tests/fixtures/p-g75/idea-steps.json) rust=true; giao_dien=true ;;
     app/*) giao_dien=true ;;
     crates/*|src-tauri/*|Cargo.toml|Cargo.lock) rust=true ;;
     */*) rust=true; giao_dien=true ;;

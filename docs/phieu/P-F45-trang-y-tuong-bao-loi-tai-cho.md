@@ -22,7 +22,7 @@
 | 7 | `app/src/lib/ui/overlay/Dropdown.svelte` | dòng 75–100 | 75–100 | 66 |
 | 8 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 160–175 | 160–175 | 279 |
 | 9 | `app/src/lib/features/idea-capture/LiveIdeaPanel.svelte` | dòng 190–260 | 190–260 | 234 |
-| 10 | `app/src/lib/features/idea-capture/LiveIdeaPanel.svelte` | dòng 360–470 | 360–470 | 233 |
+| 10 | `app/src/lib/features/idea-capture/LiveIdeaPanel.svelte` | dòng 360–470 | 360–470 | 238 |
 | 11 | `app/src/lib/features/idea-capture/LiveQuickIdea.svelte` | dòng 1–193 | 1–193 | 672 |
 | 12 | `app/src/lib/features/ideas/VaultUses.svelte` | dòng 1–120 | 1–120 | 546 |
 | 13 | `app/src/lib/features/ideas/VaultUses.svelte` | dòng 225–235 | 225–235 | 21 |

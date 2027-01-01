@@ -191,6 +191,23 @@ graph LR
 | 4 | [P-G77](../phieu/P-G77-cat-chuong-giu-moc-bac-ky-nang-quan-he.md) | Cất Chương thì mốc bậc, kỹ năng, quan hệ được lo (tách từ P-G13, 1/1) | P-G13, P-G71 |
 | 4 | [P-G78](../phieu/P-G78-me-ke-em-chong-co-ten-goi.md) | Mẹ kế, em chồng, em vợ có tên gọi (lõi, tách từ P-G56, 1/1) | — |
 | 4 | [P-G79](../phieu/P-G79-du-kien-gia-tri-chung-va-chi-trong-chuong.md) | Dữ kiện theo mốc: giá trị chung ở trường nhiều điều, đổi «Chỉ trong Chương này» (lõi, thêm 1/1) | P-G71 |
+| 3 | [P-G80](../phieu/P-G80-doi-quyen-thi-chuong-di-theo.md) | Dời một Quyển thì Chương đi theo (lõi) (thêm 1/1) | — |
+| 4 | [P-G82](../phieu/P-G82-ban-rieng-nhan-cho-noi-cua-truyen.md) | Bản riêng của hồ sơ Dùng chung nhận chỗ nối (lõi) (thêm 1/1) | — |
+| 4 | [P-G83](../phieu/P-G83-qua-doi-thi-con-ho-hang.md) | Qua đời thì họ hàng vẫn gọi như cũ (lõi) (thêm 1/1) | P-G78 |
+| 4 | [P-G84](../phieu/P-G84-su-kien-chi-biet-nam.md) | Sự kiện chỉ biết năm (lõi) (thêm 1/1) | — |
+| 5 | [P-G86](../phieu/P-G86-giu-moc-truoc-khi-khoi-phuc.md) | Bản trước khi khôi phục luôn còn, «Giữ mốc này» (thêm 1/1) | P-F46 |
+| 4 | [P-G87](../phieu/P-G87-sua-lich-doi-ten-thang-giu-ngay.md) | Sửa lịch: tên tháng, giữ ngày đã ghi (lõi, tách từ P-F31 1/1) | P-G84 |
+| 5 | [P-G88](../phieu/P-G88-lan-dang-giu-so-chuong.md) | Lần đăng nhớ số Chương lúc đăng (thêm 1/1) | — |
+| 4 | [P-G89](../phieu/P-G89-ba-cho-nho-timeline-quan-he.md) | Ba chỗ nhỏ ở lõi Timeline, Quan hệ (thêm 1/1) | — |
+| 3 | [P-G90](../phieu/P-G90-ban-dich-di-theo-khi-doi-va-nhap.md) | Bản dịch đi theo khi dời nháp, khi nhập gói (lõi, thêm 1/1) | P-G25 |
+| 5 | [P-G91](../phieu/P-G91-lay-thuat-ngu-tu-truyen-khac.md) | Lấy thuật ngữ từ Truyện khác (thêm 1/1) | P-F76 |
+| 5 | [P-G92](../phieu/P-G92-kho-hong-mot-phan.md) | Kho hỏng một phần (thêm 1/1) | P-G11, P-G65 |
+| 3 | [P-F99](../phieu/P-F99-mo-tu-cho-gan-toi-ban-dang-viet.md) | Bấm cảnh, tên, ý: mở bản đang viết (thêm 1/1) | P-F46 |
+| 6 | [P-G81](../phieu/P-G81-quyen-ngoai-truyen.md) | Quyển ngoại truyện (thêm 1/1) | P-F13, P-C30 |
+| 6 | [P-G85](../phieu/P-G85-giu-ban-truoc-khi-nhap-goi.md) | Giữ một bản trước khi nhập gói (thêm 1/1) | P-F98, P-A90, P-C30 |
+| 6 | [P-K26](../phieu/P-K26-hai-nhan-vat-goi-nhau.md) | Hai nhân vật gọi nhau (lõi) (thêm 1/1) | P-G83, P-C30 |
+| 6 | [P-K27](../phieu/P-K27-canh-du-kien-dung-sau-chuong.md) | Cảnh dự kiến đứng sau một Chương (thêm 1/1) | P-C30 |
+| 6 | [P-K28](../phieu/P-K28-menh-de-o-chuong-hoi-tuong.md) | «Ai biết gì» ở Chương hồi tưởng (lõi) (thêm 1/1) | P-K01, P-C30 |
 | 3 | [P-K01](../phieu/P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | P-M85 |
 | 3 | [P-K02](../phieu/P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở giữa Chương, gắn đoạn văn (lõi) | P-G36, P-M85 |
 | 6 | [P-K23](../phieu/P-K23-nguon-cua-du-kien.md) | Nguồn của dữ kiện (lõi và lệnh) (tách 30/12) | P-K20, P-E43, P-M85 |
