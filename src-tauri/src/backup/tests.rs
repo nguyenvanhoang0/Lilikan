@@ -353,7 +353,12 @@ fn a_restored_vault_without_its_index_is_not_a_failed_restore() {
             assert!(std::panic::catch_unwind(poison).is_err());
             let job = Uuid::new_v4();
             let reporter = recorder.sample_reporter();
-            let error = restore(&data, &package, &destination, &jobs, job, &reporter).unwrap_err();
+            let places = Places {
+                data: &data,
+                source: &package,
+                destination: &destination,
+            };
+            let error = restore(&places, None, &jobs, job, &reporter).unwrap_err();
             assert_eq!(error.detail.as_deref(), Some("Job table mutex poisoned"));
             let registered = RegistryRestore(&data).registered_job(job).unwrap();
             assert!(registered.unwrap().vault_folder.is_some());

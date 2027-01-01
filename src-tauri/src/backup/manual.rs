@@ -32,7 +32,7 @@ use crate::{
     import_export::choose_path,
     jobs::JobSubmission,
     state::AppState,
-    vault::{package_scope::VaultPackageScope, restore::same_folder},
+    vault::{machine_settings, package_scope::VaultPackageScope, restore::same_folder},
 };
 
 #[derive(Deserialize)]
@@ -78,6 +78,8 @@ pub(crate) fn vault_backup_now<R: Runtime>(
     let identity = json!(["vault_backup_now", session.vault_id, destination, req.scope]);
     let codec = state.extra_codec();
     let automatic = session.automatic.clone();
+    let vault_id = session.vault_id;
+    let data = state.data_directory().clone();
     state.jobs.start(
         job_id,
         identity,
@@ -118,6 +120,7 @@ pub(crate) fn vault_backup_now<R: Runtime>(
                             crate::state::utc_now_ms()?,
                         )?;
                         automatic.destination_saved(path);
+                        machine_settings::keep_copy(&data, vault_id, &vault);
                     }
                     backup.run(job_id, request, &codecs, cancel)
                 });

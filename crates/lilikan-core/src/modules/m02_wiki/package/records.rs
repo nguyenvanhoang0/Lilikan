@@ -83,6 +83,16 @@ impl Record {
                 unique(data.types.iter().map(|item| &item.type_code))?;
                 unique(data.sections.iter().map(|item| &item.section_code))?;
                 unique(data.outside_profile_ids.iter().copied())?;
+                unique(data.attribute_defs.iter().map(|item| &item.attribute_code))?;
+                unique(
+                    data.attribute_defs
+                        .iter()
+                        .flat_map(|item| &item.options)
+                        .map(|option| option.option_id),
+                )?;
+                for item in &data.attribute_defs {
+                    item.validate()?;
+                }
                 Ok(Self::Catalog(data))
             }
             Some(MERGE) => {
@@ -263,8 +273,7 @@ pub(super) struct Attribute {
 
 impl Attribute {
     fn validate(&self) -> Result<(), AppError> {
-        let kind = ValueKind::parse(&self.definition.value_kind)
-            .map_err(|_| unreadable("Unknown Wiki field value kind"))?;
+        let kind = self.definition.kind()?;
         unique(self.refs.iter().map(|item| item.position))?;
         if self
             .refs
@@ -272,8 +281,6 @@ impl Attribute {
             .any(|item| item.target_kind != PROFILE_KIND)
             || (kind != ValueKind::Ref && !self.refs.is_empty())
             || (kind == ValueKind::Option) != self.option.is_some()
-            || self.definition.ref_kind.as_deref()
-                != (kind == ValueKind::Ref).then_some(PROFILE_KIND)
         {
             return Err(unreadable("Invalid Wiki field dependencies"));
         }
@@ -313,11 +320,45 @@ pub(super) struct Definition {
     pub many: bool,
 }
 
+impl Definition {
+    fn kind(&self) -> Result<ValueKind, AppError> {
+        let kind = ValueKind::parse(&self.value_kind)
+            .map_err(|_| unreadable("Unknown Wiki field value kind"))?;
+        if self.ref_kind.as_deref() != (kind == ValueKind::Ref).then_some(PROFILE_KIND) {
+            return Err(unreadable("Invalid Wiki field dependencies"));
+        }
+        Ok(kind)
+    }
+}
+
+/// Một trường trong từ điển của phạm vi, kèm mọi lựa chọn, kể cả khi chưa hồ sơ nào dùng. Trường đã
+/// đổi sang kiểu khác vẫn giữ lựa chọn cũ trong kho, nên kiểu nào cũng có thể kèm lựa chọn.
+#[derive(Debug, Deserialize, PartialEq, Serialize)]
+pub(super) struct AttributeDef {
+    pub attribute_code: String,
+    #[serde(flatten)]
+    pub definition: Definition,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub options: Vec<FieldOption>,
+}
+
+impl AttributeDef {
+    fn validate(&self) -> Result<(), AppError> {
+        if self.definition.kind()? != ValueKind::Text && self.definition.many {
+            return Err(unreadable("Invalid Wiki field definition"));
+        }
+        Ok(())
+    }
+}
+
 #[derive(Debug, Deserialize, PartialEq, Serialize)]
 pub(super) struct FieldOption {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub builtin_code: Option<String>,
     pub option_id: Uuid,
+    /// ID trong gói khi `option_id` đã đổi theo phạm vi được chép.
+    #[serde(skip)]
+    pub package_id: Option<Uuid>,
     pub name: String,
     pub sort: i64,
     #[serde(with = "flag")]
@@ -417,6 +458,9 @@ pub(super) struct Catalog {
     pub sections: Vec<SectionCatalog>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub outside_profile_ids: Vec<Uuid>,
+    /// Từ điển trường của phạm vi. Vắng ở gói cũ, chỉ có định nghĩa kèm trong trường của hồ sơ.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub attribute_defs: Vec<AttributeDef>,
 }
 
 #[derive(Debug, Deserialize, PartialEq, Serialize)]

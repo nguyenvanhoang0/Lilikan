@@ -2,13 +2,13 @@ import type {
   DocResult,
   DraftResults,
   MatchMode,
-  ScopeKind,
   ScopeChapter,
   WikiNameMatch,
   WikiProfile,
   WikiResults,
 } from "../../bridge/search";
 import { foldVi } from "../../text/fold-vi";
+import type { ScopeChoice } from "./scopes";
 
 export const LEVELS = ["basic", "advanced"] as const;
 export const UNITS = ["segment", "chapter", "volume"] as const;
@@ -29,7 +29,7 @@ export type Filters = Partial<Record<Condition, string[]>>;
 export interface SearchPreferences {
   query: string;
   aliasProfile: WikiProfile | null;
-  scope: ScopeKind;
+  scope: ScopeChoice;
   preferCurrentDraft: boolean;
   override: MatchMode | null;
   level: (typeof LEVELS)[number];
@@ -43,7 +43,7 @@ export function initialSearch(): SearchPreferences {
   return {
     query: "",
     aliasProfile: null,
-    scope: "story",
+    scope: { kind: "story", key: null },
     preferCurrentDraft: false,
     override: null,
     level: "basic",
@@ -66,7 +66,8 @@ export interface WikiRow extends RowBase {
 }
 
 export interface DocRow extends RowBase {
-  kind: "chapter" | "segment";
+  // `title`: Chương hay nháp khớp ở tên, một dòng riêng không tính vào số đoạn (phiếu P-F43).
+  kind: "chapter" | "segment" | "title";
   hits: DocResult[];
 }
 
@@ -134,6 +135,22 @@ export function groupChapters(rows: DocResult[]): DocRow[] {
   );
 }
 
+/** Tách dòng khớp tên khỏi các đoạn khớp: tên không phải một đoạn, nên không vào số đoạn hay dải mật độ. */
+export function splitTitles(data: DraftResults): {
+  titles: DocRow[];
+  body: DraftResults;
+} {
+  const isTitle = ({ hit }: DocResult) => hit.segment_key === "";
+  return {
+    titles: groupChapters(data.rows.filter(isTitle)).map((row) => ({
+      ...row,
+      kind: "title",
+      key: `title:${row.key}`,
+    })),
+    body: { ...data, rows: data.rows.filter((row) => !isTitle(row)) },
+  };
+}
+
 export function draftRows(
   data: DraftResults,
   unit: Unit,
@@ -190,13 +207,16 @@ export function readSegments({ rows }: DraftResults): number {
   return rows.filter(({ hit }) => hit.segment_key !== "").length;
 }
 
-// Đoạn khớp của một Chương theo thứ tự trong Chương; dòng tiêu đề đứng đầu.
+// Đoạn khớp của một Chương theo thứ tự trong Chương.
 export function chapterHits(rows: DocResult[], docId: string): DocResult[] {
   const order = ({ hit }: DocResult) => segmentNumber(hit.segment_key) ?? 0;
   return rows
     .filter(({ hit }) => hit.source_id === docId)
     .sort((a, b) => order(a) - order(b));
 }
+
+/** Đưa vào chỗ `{query}` của câu dịch, để `QueryLine` biết câu tìm nằm ở đâu. */
+export const QUERY_MARK = "\u001f";
 
 // Bỏ dấu để hiện cho tác giả, giữ hoa thường; so khớp vẫn dùng foldVi.
 export function withoutAccents(text: string): string {

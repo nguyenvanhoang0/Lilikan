@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-31 11:50 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm, Mệnh đề, Wiki, Quan hệ.
-- **Bản sửa của** Không có. Câu người làm để lại ở [#1595](https://github.com/nguyenvanhoang0/Lilikan/pull/1595) (P-G16, câu 2, 3), [#1576](https://github.com/nguyenvanhoang0/Lilikan/pull/1576) (P-E41, câu 6), [#1607](https://github.com/nguyenvanhoang0/Lilikan/pull/1607) (P-E36, câu 1); TL gom một phiếu để chỉ chạy CI một lần. TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). Duyệt [#1607](https://github.com/nguyenvanhoang0/Lilikan/pull/1607) (P-E36). TL sửa 31/12 theo [kiểm định mã nguồn 17:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1748.md). TL sửa 31/12 theo [kiểm định mã nguồn 19:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1948.md). TL sửa 31/12 theo mô phỏng [#1687](https://github.com/nguyenvanhoang0/Lilikan/pull/1687). TL sửa 31/12 theo mô phỏng [#1692](https://github.com/nguyenvanhoang0/Lilikan/pull/1692). TL sửa 31/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2130.md). TL sửa 1/1 theo [kiểm định mã nguồn 1/1 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0348.md).
+- **Bản sửa của** Không có. Câu người làm để lại ở [#1595](https://github.com/nguyenvanhoang0/Lilikan/pull/1595) (P-G16, câu 2, 3), [#1576](https://github.com/nguyenvanhoang0/Lilikan/pull/1576) (P-E41, câu 6), [#1607](https://github.com/nguyenvanhoang0/Lilikan/pull/1607) (P-E36, câu 1); TL gom một phiếu để chỉ chạy CI một lần. TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). Duyệt [#1607](https://github.com/nguyenvanhoang0/Lilikan/pull/1607) (P-E36). TL sửa 31/12 theo [kiểm định mã nguồn 17:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1748.md). TL sửa 31/12 theo [kiểm định mã nguồn 19:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1948.md). TL sửa 31/12 theo mô phỏng [#1687](https://github.com/nguyenvanhoang0/Lilikan/pull/1687). TL sửa 31/12 theo mô phỏng [#1692](https://github.com/nguyenvanhoang0/Lilikan/pull/1692). TL sửa 31/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2130.md). TL sửa 1/1 theo [kiểm định mã nguồn 1/1 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0348.md). Ca 12 từ [kiểm định mã nguồn 1/1 15:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/1548.md).
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N5) · **Mô phỏng** #1692 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E41](P-E41-lenh-tauri-menh-de.md) đã gộp #1576) ([P-E36](P-E36-lenh-tauri-quan-he.md) đã gộp #1607) ([P-G16](P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md) đã gộp #1595); **Mở khóa** —
 
 ## Mục lục đọc
 
-**14 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G66`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G66`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,11 +20,11 @@
 | 5 | `crates/lilikan-core/src/modules/m06_prop/reader.rs` | dòng 400–445 | 400–445 | 127 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 140–175 | 140–175 | 106 |
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/candidates.rs` | dòng 150–278 | 150–278 | 435 |
-| 8 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 285–400 | 285–400 | 427 |
-| 9 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 440–530 | 440–530 | 404 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 285–400 | 285–400 | 422 |
+| 9 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 440–530 | 440–530 | 300 |
 | 10 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 585–625 | 585–625 | 146 |
 | 11 | `crates/lilikan-core/src/modules/m01_idea/use_targets.rs` | dòng 30–55 | 30–55 | 181 |
-| 12 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 158–180 | 158–180 | 59 |
+| 12 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 225–250 | 225–250 | 134 |
 | 13 | `crates/lilikan-core/src/modules/m02_wiki/candidates/scan.rs` | dòng 180–205 | 180–205 | 72 |
 | 14 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 125–160 | 125–160 | 195 |
 
@@ -53,6 +53,7 @@ Nhập một gói có 40 Chương, máy mất điện đúng lúc app vừa thay
 | 9 | `wiki_review_next` hỏi kèm một hồ sơ, Truyện 1.000 Chương, mỗi Chương 3.000 tiếng | — | lọc trước các Chương có chứa một tên của hồ sơ đó rồi mới dò kỹ; dưới 200 ms ở bản phát hành, ghi số đo. Kết quả như cũ. Nay giải nén và dò mọi tên ở mọi Chương |
 | 10 | `lib_shelf_list` ở kho 500 Truyện, mỗi Truyện 200 Chương; gọi từ ô chọn Truyện, trang Lưu trữ, màn xuất, nhập gói | — | chỉ trang Kệ mới xin số Quyển, số Chương và lần sửa cuối; nơi khác không phải chờ tính. Một trang ở Kệ dưới 100 ms, «Sửa gần nhất» dưới 200 ms, ghi số đo. Nay khoảng 70 ms và 0,9 giây, tính cho mọi nơi gọi |
 | 11 | Số Chương ở Kệ, trang Truyện, Ý tưởng, màn nhập gói, dòng «Nguồn: Chương 12» của hồ sơ | — | cùng một đoạn SQL ở N2; một ca so cả năm nơi. Nay năm câu chép nhau. Trang Lưu trữ giữ cách tính riêng, vì Chương ở đó đã rời mạch |
+| 12 | Cất một Quyển rồi so danh sách «Chương còn trong mạch» ở Quan hệ, Timeline, Mệnh đề, Dữ kiện, Đăng kỳ, Cần xử lý | — | cùng một đoạn điều kiện SQL ở N2, tách riêng khỏi phần đánh số; một ca so mọi nơi. Nay tám nơi ở sáu mô-đun tự chép (nêu ở báo cáo); mô-đun chưa nối được trong Phạm vi này thì kể ở Bàn giao |
 
 ## Phạm vi sửa
 

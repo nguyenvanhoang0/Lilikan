@@ -20,6 +20,7 @@ use crate::{
 
 mod edit;
 mod flow;
+mod follow;
 mod hunks;
 mod rebind;
 mod span;
@@ -74,6 +75,12 @@ pub trait AnchorSaveHook: Send + Sync {
     /// Vai của neo được thử gắn lại khi lượt lưu đưa chữ đã mất về đúng chỗ cũ (P-G03).
     /// Mặc định không có vai nào: neo đã mất đứng yên tới khi phần sở hữu tự gắn lại.
     fn returning_roles(&self) -> &'static [&'static str] {
+        &[]
+    }
+
+    /// Vai của neo giữ đúng chữ trích mà đi theo đoạn bị tách, nối, hay cắt đi dán chỗ khác (P-G47).
+    /// Neo đã mất của vai này cũng trở lại khi cả đoạn chứa nó được dán lại ở đúng một chỗ.
+    fn paragraph_roles(&self) -> &'static [&'static str] {
         &[]
     }
 
@@ -175,6 +182,7 @@ pub(in crate::foundation::n3_editor) fn scan_saved_doc(
 
     let mut scanned = Vec::new();
     let mut returning: BTreeMap<_, Vec<ReturningAnchor>> = BTreeMap::new();
+    let mut lost_with_paragraph = Vec::new();
     let mut spans: BTreeMap<_, (Vec<_>, Vec<_>)> = BTreeMap::new();
     for Candidate {
         anchor_id,
@@ -194,6 +202,7 @@ pub(in crate::foundation::n3_editor) fn scan_saved_doc(
                 });
                 continue;
             }
+            let follows_paragraph = hook.paragraph_roles().contains(&role.as_str());
             if is_lost {
                 if sources.brings_back(&original)? {
                     let mut range = original.range.clone();
@@ -206,6 +215,8 @@ pub(in crate::foundation::n3_editor) fn scan_saved_doc(
                         rivals: Vec::new(),
                         came_back: true,
                     });
+                } else if follows_paragraph {
+                    lost_with_paragraph.push((owner, anchor_id, original));
                 }
                 continue;
             }
@@ -215,6 +226,30 @@ pub(in crate::foundation::n3_editor) fn scan_saved_doc(
                 hook,
                 original,
                 outcome,
+                follows_paragraph,
+            });
+        }
+    }
+    let mut following: Vec<_> = scanned
+        .iter_mut()
+        .filter(|item| item.follows_paragraph)
+        .map(|item| (&item.original, &mut item.outcome))
+        .collect();
+    follow::follow_paragraphs(&mut sources, &mut following)?;
+    let lost: Vec<_> = lost_with_paragraph
+        .iter()
+        .map(|(_, _, lost)| lost)
+        .collect();
+    let pasted = follow::find_pasted(&mut sources, &lost)?;
+    for ((owner, anchor_id, lost), place) in lost_with_paragraph.into_iter().zip(pasted) {
+        if let Some(place) = place {
+            returning.entry(owner).or_default().push(ReturningAnchor {
+                anchor_id,
+                range: place.range(&lost.range, revision_id),
+                excerpt: lost.boundary_excerpt.clone(),
+                lost,
+                rivals: Vec::new(),
+                came_back: false,
             });
         }
     }
@@ -228,15 +263,14 @@ pub(in crate::foundation::n3_editor) fn scan_saved_doc(
         hook,
         original,
         outcome,
+        ..
     } in &scanned
     {
         let change = match outcome {
             Outcome::Untouched => continue,
-            Outcome::Found(place) if place.offsets == offsets(&original.range) => continue,
+            Outcome::Found(place) if place.is_at(&original.range) => continue,
             Outcome::Found(place) => {
-                let mut range = original.range.clone();
-                range.revision_id = revision_id;
-                (range.start.offset, range.end.offset) = place.offsets;
+                let range = place.range(&original.range, revision_id);
                 let excerpt = original.boundary_excerpt.as_deref();
                 AnchorSaveChange::Relinked(relink_found(
                     tx, *anchor_id, original, &range, excerpt, now,
@@ -361,6 +395,7 @@ struct Scanned<'a> {
     hook: &'a dyn AnchorSaveHook,
     original: AnchorBinding,
     outcome: Outcome,
+    follows_paragraph: bool,
 }
 
 enum Outcome {
@@ -369,10 +404,49 @@ enum Outcome {
     Problem(AnchorProblem),
 }
 
-/// Chỗ có đúng chữ trích trong bản mới, vẫn ở các đoạn biên cũ.
+/// Chỗ có đúng chữ trích trong bản mới.
 struct Place {
     offsets: (i64, i64),
     score: usize,
+    /// Đoạn khác đang chứa cả neo; `None` là vẫn ở các đoạn biên cũ.
+    paragraph_id: Option<String>,
+}
+
+impl Place {
+    fn is_at(&self, range: &AnchorRange) -> bool {
+        self.paragraph_id.is_none() && self.offsets == offsets(range)
+    }
+
+    fn range(&self, old: &AnchorRange, revision_id: Uuid) -> AnchorRange {
+        let mut range = old.clone();
+        range.revision_id = revision_id;
+        (range.start.offset, range.end.offset) = self.offsets;
+        if let Some(paragraph_id) = &self.paragraph_id {
+            range.start.paragraph_id.clone_from(paragraph_id);
+            range.end.paragraph_id.clone_from(paragraph_id);
+        }
+        range
+    }
+
+    /// Đoạn đầu, đoạn cuối và hai biên, để so hai chỗ.
+    fn spot<'a>(&'a self, old: &'a AnchorRange) -> Spot<'a> {
+        let moved = self.paragraph_id.as_deref();
+        (
+            moved.unwrap_or(&old.start.paragraph_id),
+            moved.unwrap_or(&old.end.paragraph_id),
+            self.offsets,
+        )
+    }
+}
+
+type Spot<'a> = (&'a str, &'a str, (i64, i64));
+
+fn spot_of(range: &AnchorRange) -> Spot<'_> {
+    (
+        &range.start.paragraph_id,
+        &range.end.paragraph_id,
+        offsets(range),
+    )
 }
 
 fn offsets(range: &AnchorRange) -> (i64, i64) {
@@ -385,14 +459,11 @@ fn contest_losers(scanned: &[Scanned<'_>]) -> Vec<(usize, AnchorProblem)> {
     let mut contests: BTreeMap<_, Vec<(usize, usize)>> = BTreeMap::new();
     for (index, item) in scanned.iter().enumerate() {
         if let Outcome::Found(place) = &item.outcome {
-            let range = &item.original.range;
             contests
                 .entry((
                     &item.original.owner_part,
                     &item.original.boundary_excerpt,
-                    &range.start.paragraph_id,
-                    &range.end.paragraph_id,
-                    place.offsets,
+                    place.spot(&item.original.range),
                 ))
                 .or_default()
                 .push((index, place.score));
@@ -404,7 +475,7 @@ fn contest_losers(scanned: &[Scanned<'_>]) -> Vec<(usize, AnchorProblem)> {
         let mut origins: BTreeMap<_, usize> = BTreeMap::new();
         for &(index, score) in &members {
             let best = origins
-                .entry(offsets(&scanned[index].original.range))
+                .entry(spot_of(&scanned[index].original.range))
                 .or_default();
             *best = score.max(*best);
         }
@@ -415,7 +486,7 @@ fn contest_losers(scanned: &[Scanned<'_>]) -> Vec<(usize, AnchorProblem)> {
         let leads = |origin| origins.get(&origin) == Some(&top);
         let tied = origins.values().filter(|&&score| score == top).count() > 1;
         for &(index, _) in &members {
-            let origin = offsets(&scanned[index].original.range);
+            let origin = spot_of(&scanned[index].original.range);
             if !leads(origin) || (tied && leads(goal) && origin != goal) {
                 losers.push((index, AnchorProblem::Lost));
             } else if tied && origin != goal {
@@ -467,6 +538,7 @@ impl Sources<'_> {
                         Ok(spot) => Outcome::Found(Place {
                             offsets: (spot.start as i64, (spot.start + excerpt.len()) as i64),
                             score: spot.score,
+                            paragraph_id: None,
                         }),
                         Err(problem) => Outcome::Problem(problem),
                     });
@@ -480,7 +552,11 @@ impl Sources<'_> {
             passage.locate(excerpt)
         };
         Ok(match found {
-            Ok(offsets) => Outcome::Found(Place { offsets, score: 0 }),
+            Ok(offsets) => Outcome::Found(Place {
+                offsets,
+                score: 0,
+                paragraph_id: None,
+            }),
             Err(problem) => Outcome::Problem(problem),
         })
     }

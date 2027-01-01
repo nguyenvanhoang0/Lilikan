@@ -93,7 +93,7 @@ Giao diện.
 - **Đã đọc** 8/8. Đọc thêm: `progress.rs` của N2, `marks.rs`, `records.rs`, `summary.rs` của M9 và `reconcile.rs` của N1, vì phiếu sửa hoặc phải nối đúng vào đó.
 - **Đã xong:** `pub_story_progress_get` trả `chapter_targets` và dấu `imported` ở `saves`; `pub_record_add_many` nhận `is_update`; ba lệnh `lib_progress_confirm_many_preview`, `_many`, `_many_undo`; migration `0022_n2_luot_dat_nhan.sql`; cầu mẫu có đủ các lệnh và trường này cho [P-F57](P-F57-ghi-lan-dang-dung-ban.md), [P-E91](P-E91-sap-lai-trang-quyen.md).
 - **Ca mới:** bảng «ô Bảng ca → bộ thử» ở thân PR. 13 ca đỏ trên mã cũ, ca 7b là hồi quy; ca của ba lệnh mới không chạy được trên mã cũ vì chưa có lệnh.
-- **Ngoài Phạm vi sửa:** `n1_vault/import/reconcile.rs` thêm một dòng đổi mã lượt khi nhập thành bản sao, nếu không Hoàn tác ở bản gốc sẽ kéo theo bản sao. `du_lieu_mau/workspace.sql` và `story_copy.rs` chèn hàng theo vị trí cột nên phải sửa theo cột mới. `import/records.rs` không phải sửa: nó đọc cột từ lược đồ.
+- **Ngoài Phạm vi sửa:** `n1_vault/import/reconcile.rs` thêm một dòng đổi mã lượt khi nhập thành bản sao, nếu không Hoàn tác ở bản gốc sẽ kéo theo bản sao. `du_lieu_mau/workspace.sql` và `story_copy.rs` chèn hàng theo vị trí cột nên phải sửa theo cột mới. `import/records.rs` không phải sửa: nó đọc cột từ lược đồ. `StoryProgress.svelte` thêm một dòng `chapter_targets: []` cho khung trống, không đổi hiển thị.
 - **Migration:** số 0022 vì 0021 đang ở #1823. Hai tệp không chạm chung bảng nên chạy thứ tự nào cũng được.
 - **Số đo** (máy thử, bản chưa tối ưu, 3.000 Chương, 3.000 lần đăng, 45.000 bản lưu): đọc trang 6,8 đến 7,0 giây trước, 7,0 đến 7,1 giây sau. Đặt nhãn 300 Chương 65 ms, hoàn tác 85 ms.
 

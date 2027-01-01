@@ -62,7 +62,11 @@ async function start(page, scenario = "khop", beside = false) {
           window.searchIpc.push({ command, req: args?.req });
           const replaced = window.searchReply?.(command, args?.req);
           if (replaced) return replaced;
-          const story = { story_id: storyId, title: "Truyện thử" };
+          const story = {
+            story_id: storyId,
+            context_id: contextId,
+            title: "Truyện thử",
+          };
           const volume = { volume_id: volumeId, title: "Quyển 1" };
           switch (command) {
             case "plugin:event|listen":
@@ -86,6 +90,7 @@ async function start(page, scenario = "khop", beside = false) {
                   ? [
                       ...Array.from({ length: 24 }, (_, i) => ({
                         story_id: `shelf-${i}`,
+                        context_id: `shelf-context-${i}`,
                         title: "Truyện khác",
                       })),
                       story,
@@ -97,6 +102,7 @@ async function start(page, scenario = "khop", beside = false) {
                 stories: stories.slice(offset, offset + limit),
                 total_stories: stories.length,
                 library_context_id: libraryContext,
+                library_id: "library",
               };
             }
             case "lib_story_get":
@@ -876,12 +882,13 @@ test("R1 finds the active Story, Volume and Chapter beyond the first shelf page"
   await expect(page.locator(".tiptap")).toBeVisible();
   await page.getByRole("link", { name: "Tìm kiếm", exact: true }).click();
   await search(page);
-  const scope = page.getByRole("combobox", { name: "Trong" });
+  const scope = page.getByRole("combobox", { name: "Trong", exact: true });
   await expect(scope).toHaveText("Truyện · Truyện thử");
   await scope.click();
   await expect(
     page.getByRole("listbox", { name: "Trong" }).getByRole("option"),
   ).toHaveText([
+    ...Array(24).fill(/^\s*Truyện · Truyện khác/),
     /^\s*Truyện · Truyện thử/,
     /^\s*Quyển · Quyển 1/,
     /^\s*Chương · Chương 1/,
@@ -1142,7 +1149,7 @@ test("P-E13 density strip follows the chapter of the selected segment", async ({
   }
   // Nháp không có cột trên dải.
   await results.filter({ hasText: "Nháp 1" }).click();
-  await expect(density.locator(".viewed")).toBeEmpty();
+  await expect(density.locator(".viewed")).toHaveText(/^Bấm vào cột/);
   await expect(pressed).toHaveCount(0);
   // Từ Chương 5, mũi tên phải sang Chương 6 chứ không về đầu dải.
   await results.filter({ hasText: "Chương 5" }).click();
@@ -1237,4 +1244,243 @@ test("P-E13 volume note stays on one line beside a 200 character name", async ({
       ).size;
     }),
   ).toBe(1);
+});
+
+// Phiếu P-F43, hàng 1 đến 4: hai Truyện trên bộ lệnh thật giả lập.
+const otherStory = id(41);
+const otherContext = id(42);
+async function twoStories(page, total = 2) {
+  await page.addInitScript(
+    ({
+      storyId,
+      contextId,
+      otherStory,
+      otherContext,
+      libraryContext,
+      total,
+    }) => {
+      const shelf = [
+        { story_id: otherStory, context_id: otherContext, title: "Vừa viết" },
+        ...Array.from({ length: total - 2 }, (_, index) => ({
+          story_id: `more-${index}`,
+          context_id: `more-context-${index}`,
+          title: `Truyện ${index + 3}`,
+        })),
+        { story_id: storyId, context_id: contextId, title: "Truyện thử" },
+      ];
+      window.searchReply = (command, req) => {
+        if (command === "lib_shelf_list") {
+          const offset = req.offset ?? 0;
+          // Kệ không xin xếp theo lần viết thì Truyện vừa viết không đứng đầu.
+          const ordered =
+            req.sort === "edited_utc_ms" ? shelf : [...shelf].reverse();
+          return Promise.resolve({
+            stories: ordered.slice(offset, offset + 24),
+            total_stories: shelf.length,
+            library_context_id: libraryContext,
+            library_id: "library",
+          });
+        }
+        if (command === "lib_story_get" && req.story_id === otherStory)
+          return Promise.resolve({
+            story: shelf[0],
+            context_id: otherContext,
+            volumes: [
+              { volume_id: "other-1", title: "Quyển A" },
+              { volume_id: "other-2", title: "Quyển B" },
+            ],
+            chapter_count: 1,
+          });
+        return undefined;
+      };
+    },
+    { storyId, contextId, otherStory, otherContext, libraryContext, total },
+  );
+}
+const scopeOptions = (page) =>
+  page.getByRole("listbox", { name: "Trong" }).getByRole("option");
+const lastScope = async (page) =>
+  (await calls(page, "search_query")).at(-1)?.req.scope;
+
+test("P-F43 rows 1 to 3: the last written story comes first and any of 60 can be chosen", async ({
+  page,
+}) => {
+  await start(page);
+  await twoStories(page, 60);
+  await page.goto("/#/search");
+  await page.reload();
+  await page.getByRole("searchbox", { name: "Truy vấn" }).fill("ông Sáu");
+  const scope = page.getByRole("combobox", { name: "Trong", exact: true });
+  await expect(scope).toHaveText("Truyện · Vừa viết");
+  await expect
+    .poll(() => lastScope(page))
+    .toEqual({ kind: "context", context_id: otherContext });
+  await scope.click();
+  await expect(
+    scopeOptions(page).filter({ hasText: /^\s*Truyện ·/ }),
+  ).toHaveCount(60);
+  await expect(scopeOptions(page).nth(1)).toHaveText(/^\s*Quyển · Quyển A/);
+  await expect(scopeOptions(page).nth(2)).toHaveText(/^\s*Quyển · Quyển B/);
+  // Chưa mở Truyện nào thì không Truyện nào là «đang mở».
+  await expect(scopeOptions(page).getByText("Truyện đang mở")).toHaveCount(0);
+  await scope.press("Escape");
+
+  await pickScope(page, /Quyển B/);
+  await expect
+    .poll(() => lastScope(page))
+    .toEqual({
+      kind: "volume",
+      context_id: otherContext,
+      volume_id: "other-2",
+    });
+  await pickScope(page, /Truyện thử/);
+  await expect
+    .poll(() => lastScope(page))
+    .toEqual({ kind: "context", context_id: contextId });
+  // Mục lục đọc lại theo Truyện vừa chọn.
+  expect((await calls(page, "lib_chapter_list")).at(-1)?.req.story_id).toBe(
+    storyId,
+  );
+  await scope.click();
+  await expect(scopeOptions(page).filter({ hasText: "Quyển A" })).toHaveCount(
+    0,
+  );
+  await expect(scopeOptions(page).filter({ hasText: "Quyển 1" })).toHaveCount(
+    1,
+  );
+});
+
+test("P-F43 row 3: only the story open for writing is called the open one", async ({
+  page,
+}) => {
+  await start(page);
+  await twoStories(page);
+  await page.goto(`/#/studio/${contextId}/${docId}`);
+  await page.reload();
+  await expect(page.locator(".tiptap")).toBeVisible();
+  await page.getByRole("link", { name: "Tìm kiếm", exact: true }).click();
+  const scope = page.getByRole("combobox", { name: "Trong", exact: true });
+  await expect(scope).toHaveText("Truyện · Truyện thử");
+  await scope.click();
+  await expect(
+    scopeOptions(page).filter({ hasText: "Truyện đang mở" }),
+  ).toHaveText([/Truyện thử/]);
+  await expect(scopeOptions(page).first()).toHaveText(/^\s*Truyện · Vừa viết/);
+});
+
+test("P-F43 row 12: a long chapter name is cut inside the header", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await start(page);
+  const title = "Đêm dài bên bến ".repeat(12).trim();
+  await page.addInitScript(
+    ({ storyId, volumeId, docId, title }) => {
+      window.searchReply = (command) =>
+        command === "lib_doc_place_get"
+          ? Promise.resolve({
+              kind: "chapter",
+              story_id: storyId,
+              story_title: "Truyện thử",
+              volume_id: volumeId,
+              volume_title: "Quyển 1",
+              chapter_id: docId,
+              title,
+            })
+          : undefined;
+    },
+    { storyId, volumeId, docId, title },
+  );
+  await page.goto(`/#/studio/${contextId}/${docId}`);
+  await page.reload();
+  await expect(page.locator(".tiptap")).toBeVisible();
+  await page.getByRole("link", { name: "Tìm kiếm", exact: true }).click();
+  const header = page.locator("[data-search-header]");
+  const back = header.getByRole("button");
+  await expect(back).toContainText(title);
+  await expect(back).toHaveAttribute("title", "Esc · câu tìm vẫn được giữ");
+  const shape = await back.evaluate((node) => ({
+    cut: node.scrollWidth > node.clientWidth,
+    overflow: getComputedStyle(node).textOverflow,
+  }));
+  expect(shape).toEqual({ cut: true, overflow: "ellipsis" });
+  // Tên dài không đẩy tiêu đề hay ô Mức xuống dòng khác.
+  const middle = async (item) => {
+    const { y, height } = await item.boundingBox();
+    return Math.round(y + height / 2);
+  };
+  expect(await middle(back)).toBe(
+    await middle(header.getByRole("radiogroup", { name: "Mức" })),
+  );
+});
+
+test("P-F43 row 4: an independent draft still offers every story", async ({
+  page,
+}) => {
+  await start(page, "library-drafts");
+  await twoStories(page);
+  await page.goto(`/#/studio/${libraryContext}/${docId}`);
+  await page.reload();
+  await expect(page.locator(".tiptap")).toBeVisible();
+  await page.getByRole("link", { name: "Tìm kiếm", exact: true }).click();
+  await page.getByRole("combobox", { name: "Trong", exact: true }).click();
+  await expect(scopeOptions(page)).toHaveText([
+    /^\s*Nháp/,
+    /^\s*Truyện · Vừa viết/,
+    /^\s*Truyện · Truyện thử/,
+    /^\s*Thư viện/,
+  ]);
+});
+
+test("P-F43 row 9: the words go to the tools that are on for the chosen story", async ({
+  page,
+}) => {
+  await start(page);
+  await twoStories(page);
+  await page.addInitScript((otherStory) => {
+    const reply = window.searchReply;
+    window.searchReply = (command, req) => {
+      if (command === "search_query")
+        return Promise.resolve({
+          hits: [],
+          counts: {
+            segments: 0,
+            chapters_matched: 0,
+            chapters_in_scope: 1,
+            drafts_matched: 0,
+          },
+          counts_capped: false,
+        });
+      if (command === "cfg_scope_get") {
+        // Truyện vừa viết bật cả hai; phạm vi khác tắt Wiki.
+        const wiki = req.target.id === otherStory;
+        return Promise.resolve({
+          features: {
+            m01_idea: { value: true },
+            m02_wiki: { value: wiki },
+          },
+        });
+      }
+      return reply(command, req);
+    };
+  }, otherStory);
+  await page.goto("/#/search");
+  await page.reload();
+  await page.getByRole("searchbox", { name: "Truy vấn" }).fill("hải đăng xa");
+  const found = page.getByRole("region", { name: "Kết quả tìm", exact: true });
+  const ideas = found.getByRole("button", { name: "Tìm trong Ý tưởng" });
+  const wiki = found.getByRole("button", { name: "Tìm trong Wiki" });
+  await expect(ideas).toBeVisible();
+  await expect(wiki).toBeVisible();
+  await pickScope(page, /^Truyện · Truyện thử/);
+  await expect(wiki).toHaveCount(0);
+  await expect(ideas).toBeVisible();
+  await pickScope(page, /^Thư viện/);
+  await expect
+    .poll(async () => (await calls(page, "cfg_scope_get")).at(-1)?.req.target)
+    .toEqual({ kind: "library", id: "library" });
+  await ideas.click();
+  await expect(page.locator("[data-search] input").first()).toHaveValue(
+    "hải đăng xa",
+  );
 });
