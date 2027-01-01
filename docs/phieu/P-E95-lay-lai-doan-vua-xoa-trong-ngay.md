@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** cột Phiên bản, dọn lịch sử.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md), MD-13. Luật giữ phải đổi **trước** khi có phiếu nối `prune_history`. TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md). TL sửa 31/12 theo mô phỏng [#1540](https://github.com/nguyenvanhoang0/Lilikan/pull/1540). TL sửa 31/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0430.md). [kiểm định mã nguồn 31/12 15:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1548.md), mục 1. TL sửa 31/12 theo mô phỏng [#1623](https://github.com/nguyenvanhoang0/Lilikan/pull/1623).
 
-- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N4), UI/UX · **Mô phỏng** #1623 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N4), UI/UX · **Mô phỏng** #1623 đã duyệt 31/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262); **Mở khóa** [P-G70](P-G70-don-lich-su-chay-that.md)
 
 ## Mục lục đọc
@@ -72,15 +72,16 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2 đỏ trước khi sửa.
-- [ ] Bộ thử dọn lịch sử sẵn có đạt; ca đếm đúng 12 bản đổi theo Bất biến 1, kể tên ở Bàn giao.
+- [x] Mọi ca của Bảng ca; ca 1, 2 đỏ trước khi sửa.
+- [x] Bộ thử dọn lịch sử sẵn có đạt; ca đếm đúng 12 bản đổi theo Bất biến 1, kể tên ở Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1636 đã duyệt Đạt.
 
 ## Không làm
 
@@ -88,4 +89,20 @@
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Trạng thái:** đủ Bảng ca, PR [#1636](https://github.com/nguyenvanhoang0/Lilikan/pull/1636). Đã đọc 6/6.
+- **Lõi:** `retention.rs` có `select_day_history`, chọn mốc 10 phút và 12 lần tự lưu cuối; lượt dọn và `ver_list` cùng gọi. `ver_list` trả thêm `last_day`; `ver_list_at` nhận giờ cho bộ thử. Vượt trần thì bỏ mốc 10 phút, rồi mốc phiên, rồi lần tự lưu.
+- **Mốc cuối phiên** gắn vào bản được giữ trong ngày thì ở lại cùng. Bỏ riêng mốc phiên thì lượt dọn sau coi bản đó là lần tự lưu thường và đẩy mất một lần tự lưu khác.
+- **Ca 12:** hai câu nối thêm `doc_id`; `ver_revision_get` chỉ đọc đầu Doc. Đo ở bản phát hành, Truyện 1.000 Doc, 303.000 mốc: trung vị khoảng 5 ms, lâu nhất 7,8 ms.
+- **Giao diện:** `DayMarks.svelte` trong «Các mốc»; đọc lần lượt mốc nằm trong vùng thấy được, đóng nhóm là thôi. Bản đang viết đọc lỗi thì đọc lại đúng một lần, vì thiếu nó thì không hàng nào có số chênh. Bản cuối của phiên bản không kê vì là chữ đang có. `content-words.ts` trích chữ từ JSON rồi đếm.
+- **Ca đỏ:** ca 1, 2, 3, 3b, 5, 8, 10 đỏ khi bỏ phần mốc 10 phút khỏi lượt dọn (luật cũ), ca 12 đỏ khi bỏ `doc_id`. Ca 4, 6, 11 là hồi quy, xanh cả khi bỏ. Ca 9 kiểm danh sách mới, mã cũ chưa có. Ca 7 ở `versions-live.spec.js`.
+- **Bộ thử cũ:** hai ca đếm của P-A08 không phải đổi, vì 12 lần tự lưu nằm chung một khung 10 phút. `review_a08_q1_…` dọn muộn thêm 5 giờ: trong 24 giờ, phiên cũ nay được giữ theo Bất biến 1.
+- **Cầu mẫu và lõi:** cùng đọc `app/tests/fixtures/versions-last-day.json` (thêm một dòng ở `tools/ci_scope.sh`).
+- **Duyệt vòng 1:** ca 3.000 Chương của `studio-palette.spec.js` tràn `sessionStorage` vì sổ mẫu giữ thêm mốc; `openStory` nay bỏ sổ phiên bản khi nhân Doc, vẫn 3.000 Chương. Ca đó và hai ca «P-E95: … current text», «… keeps failing» đỏ trước khi sửa; ba ca mới lặp 10/10.
+- **Đọc ngoài mục lục:** `n4_versions/{mod,storage,restore,relocation}.rs`, `retention/storage.rs`, vì phiếu sửa phần này.
+- **Chỗ lệch bản sao:** nhóm mới chưa có mẫu. Nợ hình: [P-E95](../phat-trien/no-hinh/P-E95.md).
+- **Câu hỏi cho TL:**
+  1. Đồng hồ lùi để lại mốc mang giờ tương lai. Tôi giữ từng khung tới 24 giờ phía trước, xa hơn thì dồn vào một khung. Đồng ý không?
+  2. `ver_list` không xét ghim và neo khi đếm 12 lần tự lưu cuối, vì phải đọc nhiều bảng; mốc có ghim, neo luôn được giữ nên không kê mốc sắp mất. Đủ chưa?
+- **Tiêu hao:** 2 phiên; không đo được % hạn mức.
+
+**Đóng phiếu (TL, 1/1):** PR #1636 đã gộp vào `main` qua PR ghép #1761. Các mốc trong hôm nay, mỗi 10 phút. TL đồng ý hai câu ở Bàn giao: giờ tương lai giữ tới 24 giờ, không xét ghim khi đếm 12 lần tự lưu cuối.

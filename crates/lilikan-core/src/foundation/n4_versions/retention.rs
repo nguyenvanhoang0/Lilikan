@@ -1,6 +1,7 @@
 //! Rút gọn lịch sử N4 theo chính sách lưu trữ 17 §5.3.
 
 use std::{
+    cmp::Reverse,
     collections::{HashMap, HashSet},
     sync::OnceLock,
 };
@@ -20,7 +21,8 @@ use crate::{
 };
 use storage::{read_revisions, read_sessions, release_restore_source_pins};
 
-const HOUR_MS: i64 = 60 * 60 * 1_000;
+const MINUTE_MS: i64 = 60 * 1_000;
+const HOUR_MS: i64 = 60 * MINUTE_MS;
 const DAY_MS: i64 = 24 * HOUR_MS;
 
 #[derive(Deserialize)]
@@ -30,11 +32,13 @@ struct Defaults {
 }
 
 #[derive(Deserialize)]
-struct RetentionPolicy {
+pub(super) struct RetentionPolicy {
     #[serde(rename = "moc_ky_thuat_so_luong")]
     technical_count: DefaultValue<usize>,
     #[serde(rename = "moc_ky_thuat_cua_so")]
     technical_hours: DefaultValue<i64>,
+    #[serde(rename = "moc_trong_ngay_moi")]
+    day_point_minutes: DefaultValue<i64>,
     #[serde(rename = "moc_phien_hang_ngay")]
     daily_days: DefaultValue<i64>,
     #[serde(rename = "moc_phien_hang_tuan_den")]
@@ -58,9 +62,8 @@ pub struct HistoryCleanup {
     pub automatic_bytes: u64,
 }
 
-/// Dọn lịch sử của Thư viện trong một giao dịch, giữ mốc có tham chiếu nghiệp vụ.
-/// Hàng ghi của Kho tuần tự hóa việc dọn với lần lưu; lỗi lưu trữ trả theo mã `db.*` hoặc `vault.*`.
-pub fn prune_history(vault: &Vault, now: UtcMs) -> Result<HistoryCleanup, AppError> {
+/// Chính sách giữ lịch sử của `tham_so_mac_dinh.toml`, đọc một lần cho cả tiến trình.
+pub(super) fn default_policy() -> Result<&'static RetentionPolicy, AppError> {
     static DEFAULTS: OnceLock<Result<Defaults, AppError>> = OnceLock::new();
     let defaults = DEFAULTS
         .get_or_init(|| {
@@ -72,14 +75,76 @@ pub fn prune_history(vault: &Vault, now: UtcMs) -> Result<HistoryCleanup, AppErr
         })
         .as_ref()
         .map_err(Clone::clone)?;
+    Ok(&defaults.history)
+}
+
+/// Dọn lịch sử của Thư viện trong một giao dịch, giữ mốc có tham chiếu nghiệp vụ.
+/// Hàng ghi của Kho tuần tự hóa việc dọn với lần lưu; lỗi lưu trữ trả theo mã `db.*` hoặc `vault.*`.
+pub fn prune_history(vault: &Vault, now: UtcMs) -> Result<HistoryCleanup, AppError> {
+    let policy = default_policy()?;
     with_content_cleanup(vault, |can_delete_blob| {
         vault.write(DbFile::Workspace, |tx| {
-            prune_transaction(tx, now, &defaults.history, can_delete_blob)
+            prune_transaction(tx, now, policy, can_delete_blob)
         })
     })
 }
 
-type HistoryKey = ([u8; 16], [u8; 16], [u8; 16]);
+// Ngữ cảnh, Doc và phiên bản: mỗi phiên bản giữ mốc riêng.
+pub(super) type HistoryKey = ([u8; 16], [u8; 16], [u8; 16]);
+
+/// Phần của một revision mà luật giữ trong ngày cần.
+pub(super) struct SavedPoint {
+    pub(super) key: HistoryKey,
+    pub(super) id: Uuid,
+    pub(super) saved: UtcMs,
+    pub(super) write_order: i64,
+    /// Lần tự lưu không được giữ vì lý do nào khác.
+    pub(super) technical: bool,
+}
+
+/// Các mốc giữ trong 24 giờ gần nhất, mới ghi đứng trước. Một mốc có thể nằm ở cả hai danh sách.
+pub(super) struct DayHistory {
+    /// Bản sau cùng của mỗi khung 10 phút có viết.
+    pub(super) day_points: Vec<Uuid>,
+    /// Các lần tự lưu mới nhất.
+    pub(super) latest_saves: Vec<Uuid>,
+}
+
+/// Chọn mốc giữ trong ngày (17 §5.3, phiếu P-E95). Lượt dọn và `ver_list` cùng gọi hàm này, để cột
+/// Phiên bản không kê mốc mà lượt dọn sẽ bỏ. Thứ tự ghi quyết định bản nào sau cùng, kể cả khi đồng hồ lùi.
+pub(super) fn select_day_history(
+    mut points: Vec<SavedPoint>,
+    now: UtcMs,
+    policy: &RetentionPolicy,
+) -> DayHistory {
+    let window = policy.technical_hours.value * HOUR_MS;
+    let interval = policy.day_point_minutes.value * MINUTE_MS;
+    let since = now.saturating_sub(window);
+    // Đồng hồ lùi để lại mốc mang giờ sau `now`. Giữ từng khung tới 24 giờ phía trước để không mất phần vừa
+    // viết; xa hơn thì dồn vào một khung, nếu không chúng được giữ mãi.
+    let latest = now.saturating_add(window);
+    points.retain(|point| point.saved >= since);
+    points.sort_unstable_by_key(|point| Reverse(point.write_order));
+    let mut intervals = HashSet::new();
+    let mut counts: HashMap<HistoryKey, usize> = HashMap::new();
+    let mut history = DayHistory {
+        day_points: Vec::new(),
+        latest_saves: Vec::new(),
+    };
+    for point in points {
+        if intervals.insert((point.key, point.saved.min(latest).div_euclid(interval))) {
+            history.day_points.push(point.id);
+        }
+        if point.technical {
+            let count = counts.entry(point.key).or_default();
+            if *count < policy.technical_count.value {
+                *count += 1;
+                history.latest_saves.push(point.id);
+            }
+        }
+    }
+    history
+}
 
 struct RevisionEntry {
     key: HistoryKey,
@@ -107,7 +172,6 @@ struct Session {
 
 #[derive(PartialEq, Eq, Hash)]
 enum RetentionBucket {
-    Technical(HistoryKey),
     Daily(HistoryKey, i64),
     Weekly(HistoryKey, i64),
 }
@@ -140,18 +204,23 @@ struct Retained {
     checkpoints: Vec<Uuid>,
 }
 
+/// Các nhóm mốc được giữ, nhóm bỏ trước khi vượt ngân sách nằm cuối: mốc 10 phút cũ nhất, rồi mốc phiên cũ
+/// nhất, sau cùng mới tới các lần tự lưu mới nhất. Kèm mọi mốc phiên đang có để dọn phần không giữ.
 fn retention_candidates(
     revisions: &[RevisionEntry],
     sessions: Vec<Session>,
     now: UtcMs,
     policy: &RetentionPolicy,
 ) -> (Vec<RetainedGroup>, Vec<Uuid>) {
-    let mut session_revisions = HashSet::new();
+    let mut session_checkpoints: HashMap<Uuid, Vec<Uuid>> = HashMap::new();
     let mut checkpoints = Vec::new();
     let mut candidates = Vec::new();
     for session in sessions {
         for point in &session.points {
-            session_revisions.insert(point.revision);
+            session_checkpoints
+                .entry(point.revision)
+                .or_default()
+                .extend(point.checkpoint_id);
             checkpoints.extend(point.checkpoint_id);
         }
         if let Some(last) = session.points.last()
@@ -170,39 +239,44 @@ fn retention_candidates(
             });
         }
     }
-    let technical_since = now.saturating_sub(policy.technical_hours.value * HOUR_MS);
-    for revision in revisions.iter().filter(|entry| {
-        entry.technical
-            && !entry.protected
-            && entry.saved >= technical_since
-            && !session_revisions.contains(&entry.id)
-    }) {
-        candidates.push(Retained {
-            write_order: (revision.write_order, 0),
-            bucket: RetentionBucket::Technical(revision.key),
-            revisions: vec![revision.id],
+    let points = revisions
+        .iter()
+        .map(|entry| SavedPoint {
+            key: entry.key,
+            id: entry.id,
+            saved: entry.saved,
+            write_order: entry.write_order,
+            technical: entry.technical
+                && !entry.protected
+                && !session_checkpoints.contains_key(&entry.id),
+        })
+        .collect();
+    let day = select_day_history(points, now, policy);
+    let mut selected: Vec<_> = day
+        .latest_saves
+        .into_iter()
+        .map(|id| RetainedGroup {
+            revisions: vec![id],
             checkpoints: Vec::new(),
-        });
-    }
+        })
+        .collect();
     // UTC xác định cửa sổ và kỳ lưu. Thứ tự ghi quyết định mốc nào mới hơn.
     candidates.sort_unstable_by_key(|entry| (entry.write_order, entry.revisions.last().copied()));
-    let mut counts = HashMap::new();
-    let mut selected = Vec::new();
+    let mut periods = HashSet::new();
     for entry in candidates.into_iter().rev() {
-        let limit = match entry.bucket {
-            RetentionBucket::Technical(_) => policy.technical_count.value,
-            _ => 1,
-        };
-        let count = counts.entry(entry.bucket).or_insert(0);
-        if *count < limit {
-            *count += 1;
+        if periods.insert(entry.bucket) {
             selected.push(RetainedGroup {
                 revisions: entry.revisions,
                 checkpoints: entry.checkpoints,
             });
         }
     }
-    // Lấy mốc cũ nhất từ cuối danh sách khi ngân sách bị vượt.
+    // Mốc phiên đi cùng revision được giữ. Bỏ riêng mốc phiên thì lượt dọn sau coi revision là lần tự lưu
+    // thường và đẩy mất một lần tự lưu khác.
+    selected.extend(day.day_points.into_iter().map(|id| RetainedGroup {
+        checkpoints: session_checkpoints.get(&id).cloned().unwrap_or_default(),
+        revisions: vec![id],
+    }));
     (selected, checkpoints)
 }
 
