@@ -610,6 +610,9 @@ impl ProfileMergeHook for Trace {
         );
         Ok(())
     }
+    fn holdings(&self, _: &Transaction, _: Uuid) -> Result<Vec<&'static str>, AppError> {
+        Ok(Vec::new())
+    }
     fn merge(&self, _: &Transaction, _: &ProfileMerge) -> Result<MergePart, AppError> {
         unreachable!("only previews are traced")
     }

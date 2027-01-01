@@ -41,7 +41,7 @@ pub use decide::{
     decide_candidates,
 };
 pub use marks::ReviewedAt;
-pub(super) use marks::{purge_marks, sync_reviews};
+pub(super) use marks::{move_marks, purge_marks, sync_reviews};
 pub use scan::Doubt;
 use scan::NameIndex;
 

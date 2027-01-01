@@ -226,6 +226,7 @@ fn a_batch_still_sees_the_chapter_as_published() {
             language_tag,
             target_id: scope.target_id,
             items: &items,
+            is_update: false,
         };
         let outcome = record_publications(&f.vault, OpId::new(), &batch, 22).unwrap();
         assert!(matches!(outcome, BatchOutcome::Blocked(ref list) if list.len() == 1));

@@ -74,13 +74,22 @@ pub fn confirm_progress(
     tx: &Transaction<'_>,
     request: &ConfirmProgress<'_>,
 ) -> Result<Uuid, AppError> {
+    confirm_in_batch(tx, request, None)
+}
+
+/// Như [`confirm_progress`], kèm mã lượt khi nhãn thuộc một lượt nhiều Chương.
+pub(super) fn confirm_in_batch(
+    tx: &Transaction<'_>,
+    request: &ConfirmProgress<'_>,
+    batch_id: Option<Uuid>,
+) -> Result<Uuid, AppError> {
     require_chapter(tx, request.context_id, request.chapter_id)?;
     validate_confirmation(tx, request)?;
 
     // Bên gọi có thể xử lý lỗi và vẫn commit việc khác, nên hai lượt ghi phải cùng thành công.
     tx.execute_batch("SAVEPOINT n2_confirm_progress")?;
     let progress_id = request.progress_id.unwrap_or_else(Uuid::new_v4);
-    let result = replace_progress(tx, request, progress_id).and_then(|()| {
+    let result = replace_progress(tx, request, progress_id, batch_id).and_then(|()| {
         tx.execute_batch("RELEASE n2_confirm_progress")?;
         Ok(progress_id)
     });
@@ -318,6 +327,7 @@ fn replace_progress(
     tx: &Transaction<'_>,
     request: &ConfirmProgress<'_>,
     progress_id: Uuid,
+    batch_id: Option<Uuid>,
 ) -> Result<(), AppError> {
     tx.execute(
         &format!(
@@ -337,12 +347,13 @@ fn replace_progress(
     )?;
     tx.execute(
         "INSERT INTO work_progress
-             (progress_id, context_id, chapter_id, language_tag, stage_code, doc_id, revision_id, confirmed_utc_ms)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+             (progress_id, context_id, chapter_id, language_tag, stage_code, doc_id, revision_id, confirmed_utc_ms,
+              batch_id)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
         params![
             progress_id.as_bytes(), request.context_id.to_bytes(), request.chapter_id.to_bytes(),
             request.language_tag, request.stage_code, request.doc_id.map(|id| id.to_bytes()),
-            request.revision_id.map(Uuid::into_bytes), request.now,
+            request.revision_id.map(Uuid::into_bytes), request.now, batch_id.map(Uuid::into_bytes),
         ],
     )?;
     Ok(())

@@ -53,6 +53,9 @@ import {
   libChapterUpdate,
   libProgressUndo,
   libProgressConfirm,
+  libProgressConfirmManyPreview,
+  libProgressConfirmMany,
+  libProgressConfirmManyUndo,
   libChaptersMove,
   libChaptersMoveUndo,
   libDocPlaceGet,
@@ -135,6 +138,8 @@ import {
   wikiProfileShare,
   wikiProfileUnshare,
   wikiProfileCopy,
+  wikiProfileTakeOverPreview,
+  wikiProfileTakeOverUndo,
   wikiProfileCreate,
   wikiProfileRename,
   wikiProfileTypesSet,
@@ -217,6 +222,8 @@ export interface WritingCommands {
   readonly wikiProfileShare: typeof wikiProfileShare;
   readonly wikiProfileUnshare: typeof wikiProfileUnshare;
   readonly wikiProfileCopy: typeof wikiProfileCopy;
+  readonly wikiProfileTakeOverPreview: typeof wikiProfileTakeOverPreview;
+  readonly wikiProfileTakeOverUndo: typeof wikiProfileTakeOverUndo;
   readonly wikiProfileCreate: typeof wikiProfileCreate;
   readonly wikiProfileRename: typeof wikiProfileRename;
   readonly wikiProfileTypesSet: typeof wikiProfileTypesSet;
@@ -301,6 +308,9 @@ export interface WritingCommands {
   readonly libChaptersMoveUndo: typeof libChaptersMoveUndo;
   readonly libProgressConfirm: typeof libProgressConfirm;
   readonly libProgressUndo: typeof libProgressUndo;
+  readonly libProgressConfirmManyPreview: typeof libProgressConfirmManyPreview;
+  readonly libProgressConfirmMany: typeof libProgressConfirmMany;
+  readonly libProgressConfirmManyUndo: typeof libProgressConfirmManyUndo;
   readonly jourGoalList: typeof jourGoalList;
   readonly jourGoalPinList: typeof jourGoalPinList;
   readonly jourGoalProgressGet: typeof jourGoalProgressGet;
@@ -386,6 +396,8 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   wikiProfileShare,
   wikiProfileUnshare,
   wikiProfileCopy,
+  wikiProfileTakeOverPreview,
+  wikiProfileTakeOverUndo,
   wikiProfileCreate,
   wikiProfileRename,
   wikiProfileTypesSet,
@@ -470,6 +482,9 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   libChaptersMoveUndo,
   libProgressConfirm,
   libProgressUndo,
+  libProgressConfirmManyPreview,
+  libProgressConfirmMany,
+  libProgressConfirmManyUndo,
   jourGoalList,
   jourGoalPinList,
   jourGoalProgressGet,

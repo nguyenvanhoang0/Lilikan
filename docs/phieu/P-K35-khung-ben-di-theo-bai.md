@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2027-01-01 22:55 (UTC+07:00)
 - **Ảnh hưởng đến** Người viết với hồ sơ mở bên cạnh; người viết hai Truyện song song.
-- **Bản sửa của** Không có. [đối chiếu mục đích 1/1 22:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/2216-viet-hang-ngay.md), MD-384. Chốt A1.2 #64 (24/11), 09 dòng 294. TL sửa 1/1 theo mô phỏng [#1907](https://github.com/nguyenvanhoang0/Lilikan/pull/1907).
+- **Bản sửa của** Không có. [đối chiếu mục đích 1/1 22:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/2216-viet-hang-ngay.md), MD-384. Chốt A1.2 #64 (24/11), 09 dòng 294. TL sửa 1/1 theo mô phỏng [#1907](https://github.com/nguyenvanhoang0/Lilikan/pull/1907). TL sửa 1/1 theo mô phỏng [#1918](https://github.com/nguyenvanhoang0/Lilikan/pull/1918).
 
-- **Làn** B · **Bước** Đợt 6 (sau beta) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1907 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** Đợt 6 (sau beta) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1918 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F39](P-F39-ket-qua-tim-mo-canh-chuong.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md); **Mở khóa** —
 
 ## Mục lục đọc
@@ -57,7 +57,8 @@ Viết Chương 80 với hồ sơ Hạnh và Ông Sáu bên cạnh. Sang sửa m
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - Nhớ lúc **rời** bài ở khung Chính. Tệp bố cục của P-E68 thêm một phần «theo bài»; bản cũ không có phần đó thì như nay, giữ `v: 1`. Khóa là `doc_id`, để bản thảo thành Chương không mất bố cục. Chỉ lưu mã, loại khung, cách chia, tỉ lệ; không lưu tên: đủ cả tên thì 200 bài đã hơn 200 KB, trần là 256 KB.
-- `layout-keeper.ts` nay coi là đã lưu cả khi lệnh trả `saved: false`: sửa kèm.
+- `layout-keeper.ts` nay coi là đã lưu cả khi lệnh trả `saved: false`: sửa kèm, và không gửi lại mãi cùng một bố cục đã bị từ chối.
+- Bản thảo ở khung nhớ đã thành Chương thì `context_id` cũng đổi: dùng lại chỗ P-E68 đang dời (`movedDocs`).
 - Kiểm mục còn hay không **lúc mở bài**, không kiểm cả 200 bài lúc mở kho. Khung nhớ thay hết khung bên đang có; biết bài đích thuộc Truyện nào rồi mới đổi khung.
 - Tài liệu hợp nhất 30/11 dòng 38 bảo bài mới mở một khung, A0 giữ khung đang có: TL chọn ca 2 và 3.
 

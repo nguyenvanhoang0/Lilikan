@@ -2,7 +2,7 @@
 //! Không đọc công tắc tính năng hay vòng đời, để bật lại hoặc khôi phục không còn hồ sơ đã gộp.
 use super::*;
 use crate::contracts::profile_merge::{
-    MergePart, MergeSurvey, ProfileMerge, ProfileMergeHook, ReviewItem, ReviewKind,
+    MergePart, MergeSurvey, ProfileMerge, ProfileMergeHook, ReviewItem, ReviewKind, held_kinds,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -496,6 +496,20 @@ impl Log {
 impl ProfileMergeHook for PropositionMerge {
     fn part(&self) -> &'static str {
         "m06_prop"
+    }
+
+    fn holdings(&self, tx: &Transaction<'_>, profile: Uuid) -> Result<Vec<&'static str>, AppError> {
+        held_kinds(
+            tx,
+            profile,
+            &[(
+                "propositions",
+                "SELECT 1 FROM prop_participants WHERE subject_id=?1
+                 UNION ALL SELECT 1 FROM prop_turn_people WHERE subject_id=?1
+                 UNION ALL SELECT 1 FROM prop_answers WHERE answer_profile_id=?1
+                 UNION ALL SELECT 1 FROM prop_pins WHERE profile_id=?1",
+            )],
+        )
     }
 
     fn survey(

@@ -450,9 +450,9 @@ test("B10-8 a failed startup read shows the error with retry", async ({
     [FAULTS_KEY, [{ command: "edResumeGet", code: "internal.bug" }]],
   );
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Đọc lại" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Thử lại" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Thư viện" })).toHaveCount(0);
-  await page.getByRole("button", { name: "Đọc lại" }).click();
+  await page.getByRole("button", { name: "Thử lại" }).click();
   await expect(editor(page)).toHaveText("Có điểm");
   expect(page.url()).toBe(studioUrl);
 });
@@ -460,7 +460,7 @@ test("B10-8 a failed startup read shows the error with retry", async ({
 // Nghiệm thu P-G40: đọc điểm Viết tiếp lỗi thì vẫn vào được Thư viện, điểm cũ không mất.
 test.describe("P-G40 resume read keeps failing", () => {
   const readFault = { command: "edResumeGet", code: "db.integrity" };
-  const readAgain = (page) => page.getByRole("button", { name: "Đọc lại" });
+  const readAgain = (page) => page.getByRole("button", { name: "Thử lại" });
   const openLibrary = (page) =>
     page.getByRole("button", { name: "Mở Thư viện" });
 

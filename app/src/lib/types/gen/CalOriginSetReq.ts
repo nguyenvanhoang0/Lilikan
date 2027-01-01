@@ -4,7 +4,7 @@ import type { StoryId } from "./StoryId";
 import type { JsonValue } from "./serde_json/JsonValue";
 
 /**
- * Yêu cầu đặt mốc gốc, thay cả ba trường. Trường trống là xóa.
+ * Yêu cầu đặt mốc gốc, thay cả hai mốc và ngưỡng. Trường trống là xóa.
  */
 export type CalOriginSetReq = { 
 /**
@@ -26,4 +26,13 @@ narrator: JsonValue | null,
 /**
  * Ngưỡng nhảy thời gian, số phút lớn hơn 0.
  */
-gap_threshold_min: number | null, };
+gap_threshold_min: number | null, 
+/**
+ * Độ dài, theo phút, của bậc nhỏ nhất đã nhập ở mốc thế giới bắt đầu dạng `w`. Vắng là chính
+ * xác tới phút. Mốc theo lịch thì không gửi, lõi tự tính.
+ */
+world_start_length_min?: number, 
+/**
+ * Như trên, cho mốc truyện bắt đầu kể.
+ */
+narrator_length_min?: number, };

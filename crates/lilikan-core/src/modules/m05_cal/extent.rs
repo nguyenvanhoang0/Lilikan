@@ -1,5 +1,5 @@
-//! Mốc của cảnh là một khoảng: từ phút của mốc, dài bằng bậc nhỏ nhất tác giả đã nhập (phiếu
-//! P-G07). Mọi phép so ở đây chỉ dùng hai số đã lưu, không đọc lịch, nên chạy được khi tắt `tl.cal`.
+//! Mốc của cảnh, của sự kiện và mốc gốc là một khoảng: từ phút của mốc, dài bằng bậc nhỏ nhất tác
+//! giả đã nhập (phiếu P-G07, P-G84). Khoảng không tính điểm cuối. Mọi phép so ở đây chỉ dùng hai số đã lưu, không đọc lịch, nên chạy được khi tắt `tl.cal`.
 use super::{marks::in_range, *};
 
 /// Khoảng mà một mốc phủ.
@@ -25,6 +25,33 @@ impl Extent {
         (self.length.is_some() || other.length.is_some())
             && !self.is_before(other)
             && !other.is_before(self)
+    }
+
+    /// Chắc chắn không sớm hơn `other`. Hai mốc đủ phút bằng nhau thì biết chắc, còn mốc chưa đủ
+    /// bậc chồng lên `other` thì chưa kết luận được.
+    pub(super) fn is_not_before(self, other: Self) -> bool {
+        other.is_before(self)
+            || (self.start == other.start && self.length.is_none() && other.length.is_none())
+    }
+}
+
+/// Giờ của một sự kiện: mốc đầu, và mốc cuối nếu đã biết.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct Span {
+    pub start: Extent,
+    pub end: Option<Extent>,
+}
+
+impl Span {
+    /// Hai sự kiện có thể cùng lúc. Giờ cuối chưa đủ bậc thì sự kiện kéo tới hết bậc đó.
+    pub(super) fn touches(self, other: Self) -> bool {
+        self.reaches(other.start.start) && other.reaches(self.start.start)
+    }
+
+    /// Sự kiện chưa kết thúc trước `minute`. Điểm cuối chỉ được tính khi mốc cuối đủ phút.
+    fn reaches(self, minute: f64) -> bool {
+        let last = self.end.unwrap_or(self.start);
+        last.end() > minute || (last.length.is_none() && last.start == minute)
     }
 }
 
