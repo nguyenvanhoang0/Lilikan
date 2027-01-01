@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sao lưu, phục hồi, nhập gói; [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md).
 - **Bản sửa của** Không có. Câu 1 của lượt duyệt [#1651](https://github.com/nguyenvanhoang0/Lilikan/pull/1651) ([P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md)); TL chọn cách A 31/12. Việc «định nghĩa chưa dùng» mà [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) để lại, chưa phiếu nào nhận. TL sửa 1/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2330.md). TL sửa 1/1 theo mô phỏng [#1751](https://github.com/nguyenvanhoang0/Lilikan/pull/1751). TL sửa 1/1 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0530.md).
 
-- **Làn** A · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, M2) · **Mô phỏng** #1751 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, M2) · **Mô phỏng** #1751 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) đã gộp #1651); **Mở khóa** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
 
 ## Mục lục đọc
@@ -65,14 +65,14 @@ Trường «Tình trạng» của Ông Sáu ghi được nhiều điều cùng l
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2, 4 đỏ trước khi sửa.
-- [ ] Bộ thử gói của Wiki, Dữ kiện đạt, không đổi kỳ vọng.
+- [x] Mọi ca của Bảng ca; ca 1, 2, 4 đỏ trước khi sửa.
+- [x] Bộ thử gói của Wiki, Dữ kiện đạt, không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -81,4 +81,15 @@ Trường «Tình trạng» của Ông Sáu ghi được nhiều điều cùng l
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 6/6 mục của phiếu, `bat-dau`, `ma-rust`, mô phỏng #1751. Ngoài mục lục: `m02_wiki/package/` (`load.rs`, `copies.rs`), `m07_facts/package/`, `m07_facts/merge.rs`, `n1_vault/import/`.
+- **Trạng thái:** `cho_duyet`, PR #1787. CI chưa chạy lúc ghi nên ô cuối của Nghiệm thu để trống.
+- **Đã làm:** `wiki_catalog` mang `attribute_defs` (định nghĩa kèm mọi lựa chọn) của phạm vi thuộc gói và phạm vi của hồ sơ đi cùng; vẫn `codec_version` 1. Nhập giữ định nghĩa ở máy, chỉ bật «nhiều điều». Lựa chọn cùng tên về ID ở máy; N1 đổi giá trị của Dữ kiện và nhật ký gộp theo bảng ID, ghi bảng ở `op_item_results` (khóa `value:m02_wiki:<ID>`) nên qua được lần ngắt.
+- **Ca đỏ → xanh:** 13 ca đỏ trên mã cũ (6 ở `package_tests/definitions.rs`, 7 ở `tests/fact_package/definitions.rs`), 1 ca hồi quy. Hai ca của 5c viết lại khi đã có mã nên chưa chạy trên mã cũ.
+- **Ca 5c:** chỉ từ chối khi gói có dùng trường đó, ở hồ sơ hoặc bản ghi theo Chương chưa gỡ. Trường lệch kiểu không ai dùng thì giữ bản ở máy. Lý do: ca sẵn có `field_kind_still_blocks_before_writing` (P-E28) đòi «xóa giá trị ở máy kia rồi xuất lại thì nhập được».
+- **Ngoài Phạm vi sửa:** `n1_vault/package/codecs.rs` (bốn hàm mặc định của `RestoreCodec`), `import/preview.rs` và `import/apply.rs` (gom trường đang dùng cho ca 5c).
+- **Sửa kèm:** nhập lại đúng gói có lượt gộp trả `db.integrity`, vì lượt gộp đã có vẫn ghi `take_incoming`; nay ghi `keep_local`. Ca 7 cần điều này.
+- **Sửa bộ thử cũ:** `rejects_two_sections_sharing_a_body` lấy hồ sơ theo `kind` thay vì dòng đầu tệp; kỳ vọng giữ nguyên.
+- **Chạm #1652** ở `import/apply.rs`, `apply/receipts.rs`, `reconcile.rs`, `reconcile/children.rs`: bên gộp sau lấy `main`.
+- **Câu hỏi cho TL:** (1) Cách hiểu ca 5c ở trên đúng ý chưa? (2) Gói một Truyện có hồ sơ Dùng chung mang cả từ điển Dùng chung, gồm trường Truyện không dùng, nên kho nhận có thêm các trường đó. Giữ vậy chứ?
+- **Bộ kiểm:** đạt. Ba ca chỉ mục chỉ đọc ở `n5_search::tests::rebuild_faults` đỏ khi chạy bằng root, xanh khi chạy lại bằng người dùng thường.
+- **Tiêu hao:** 1 phiên; không đo được % hạn mức.
