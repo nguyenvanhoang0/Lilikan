@@ -79,7 +79,7 @@ Bản chữ ở `docs/thiet-ke/van-ban/`, HTML ở `docs/thiet-ke/bang/`. Mục 
 - **Nợ hình đã xem** (Chromium, chưa thay lượt duyệt trên Windows):
   - P-F78, phần thanh điều hướng: nhãn nổi không đẩy trang, viền khi rê ở Tương phản cao: khớp. Phần sáu màn không thuộc lượt này.
   - P-E87, phần dải khung: khớp, trừ HD-484. Hàng chân và dòng lỗi lưu không thuộc lượt này.
-  - P-F63, phần dải khung ghi đường dẫn: khớp; sáu chủ đề mới xem màu, chưa xem từng cỡ.
+  - P-F63, phần dải khung ghi đường dẫn: khớp; năm chủ đề mới xem màu, chưa xem từng cỡ.
   - P-F70, Trợ giúp khi chưa mở kho: mới xem nút trên thanh, lệch HD-483.
 
 **Không ghi là lệch vì đã chốt hoặc đã có phiếu:** tiêu đề màn mô-đun chỉ là «Lilikan» (P-F33 hàng 11); menu cửa sổ khi nhấp logo và gợi ý phím khi nhấn Alt (P-B23 Bàn giao; P-F63 để ngoài miền); cắt phần đầu thay vì cắt giữa (P-F63); nhãn cạnh biểu tượng (P-B40); logo 20 px (P-F22); đóng khi lưu lỗi thì lần đầu báo ở vùng viết, lần sau mới hiện hộp (có ca thử ở `save-retry.spec.js`).
