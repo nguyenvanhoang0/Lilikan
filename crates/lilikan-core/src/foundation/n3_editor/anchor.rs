@@ -419,6 +419,16 @@ fn locate(
     Ok((index, offset))
 }
 
+/// Các đoạn có ID của một bản văn, theo thứ tự đọc, kèm chữ đúng như biên neo và con trỏ đếm: nút xuống
+/// dòng là một ký tự `\n`, nút khác chữ không chiếm ký tự nào.
+pub(crate) fn paragraph_texts(content: &Value) -> impl Iterator<Item = (&str, String)> {
+    let mut paragraphs = Vec::new();
+    collect_paragraphs(content, &mut paragraphs);
+    paragraphs
+        .into_iter()
+        .filter_map(|node| Some((node["attrs"]["id"].as_str()?, paragraph_text(node))))
+}
+
 fn paragraph_text(paragraph: &Value) -> String {
     paragraph["content"]
         .as_array()

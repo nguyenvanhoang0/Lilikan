@@ -6,7 +6,6 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use rusqlite::{Connection, OptionalExtension, params};
-use serde_json::Value;
 use uuid::Uuid;
 
 use super::{
@@ -27,7 +26,7 @@ use crate::{
         n2_library::read_chapters,
         n3_editor::{
             DocTarget,
-            anchor::{Attachment, Boundary},
+            anchor::{Attachment, Boundary, paragraph_texts},
         },
         n4_versions::{find_visible_revision, revision_content},
     },
@@ -319,8 +318,6 @@ impl Known {
         revision: Uuid,
     ) -> Result<Vec<OpenPlace>, AppError> {
         let content = revision_content(conn, target.context_id, target.doc_id, revision)?;
-        let mut paragraphs = Vec::new();
-        collect_paragraphs(&content, &mut paragraphs);
         let mut decided = HashMap::<_, Vec<_>>::new();
         for place in read_places(conn, target, None)? {
             if place.attachment != Attachment::Lost && place.decided.is_some() {
@@ -331,7 +328,7 @@ impl Known {
             }
         }
         let mut open = Vec::new();
-        for (id, text) in paragraphs {
+        for (id, text) in paragraph_texts(&content) {
             let decided = decided.get(id).map_or(&[][..], Vec::as_slice);
             for hit in self.names.scan(&text) {
                 let boundary = |offset| {
@@ -353,27 +350,6 @@ impl Known {
             }
         }
         Ok(open)
-    }
-}
-
-/// Đoạn và chữ theo đúng cách N3 đếm biên neo: một `hardBreak` là một ký tự xuống dòng.
-fn collect_paragraphs<'a>(node: &'a Value, paragraphs: &mut Vec<(&'a str, String)>) {
-    let children = node["content"].as_array().map_or(&[][..], Vec::as_slice);
-    if matches!(node["type"].as_str(), Some("paragraph" | "heading"))
-        && let Some(id) = node["attrs"]["id"].as_str()
-    {
-        let text = children
-            .iter()
-            .map(|inline| match inline["type"].as_str() {
-                Some("text") => inline["text"].as_str().unwrap_or_default(),
-                Some("hardBreak") => "\n",
-                _ => "",
-            })
-            .collect();
-        paragraphs.push((id, text));
-    }
-    for child in children {
-        collect_paragraphs(child, paragraphs);
     }
 }
 
