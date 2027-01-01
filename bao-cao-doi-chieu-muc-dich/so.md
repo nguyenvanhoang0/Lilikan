@@ -15,7 +15,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-05 | 🟠 | Viết hằng ngày | Sau khi mở kết quả Tìm kiếm, «Trở lại vùng viết» và Esc về Chương vừa tra, không về Chương đang viết | đã sửa 30/12: P-E81 |
 | MD-06 | 🟠 | Viết hằng ngày | «Trở lại vùng viết» tắt ở mọi trang trừ Tìm kiếm, báo «Chưa mở tài liệu nào» dù vừa viết xong | đã sửa 30/12: P-E81 |
 | MD-07 | 🟠 | Viết hằng ngày | Khung phụ chỉ mời Chương liền kề; đặt Chương ở xa bên cạnh phải đi vòng 7 lần bấm | đã sửa 30/12: P-E84 |
-| MD-08 | 🟠 | Viết hằng ngày | Chưa có chế độ Đơn giản, Tập trung (ED-06, P0); chưa phiếu nào nhận | TL nhận: P-E87 |
+| MD-08 | 🟠 | Viết hằng ngày | Chưa có chế độ Đơn giản, Tập trung (ED-06, P0); chưa phiếu nào nhận | đã sửa 01/01: P-E87 |
 | MD-09 | 🟠 | Viết hằng ngày | Sang Chương kế hay tạo Chương mới phải rời Soạn thảo; mở lại app thì nút quay lại không về Truyện | TL nhận: P-E85; nút quay lại đã sửa 30/12: P-E81 |
 | MD-10 | 🟡 | Viết hằng ngày | Mở lại app: dòng đang viết nằm sát mép dưới và bị cắt | đã sửa 30/12: P-E81 |
 | MD-11 | 🔴 | Giữ bản thảo | Lỗi lưu thoáng qua làm tự lưu dừng hẳn; chữ viết sau đó chỉ nằm trong bộ nhớ tới khi bấm «Thử lại» | đã sửa 30/12: P-E93 |
@@ -194,8 +194,8 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-184 | 🟡 | Ngoại tuyến, dữ liệu ở máy, số đo | «Nhật ký» vừa là giờ viết của tác giả, vừa là tệp lỗi của app; sửa ở P-F28 | đã sửa 31/12: P-F28 |
 | MD-185 | 🔴 | Mở app tới chữ đầu tiên | Một mốc cũ của một Chương bị hỏng thì khởi động dừng ở màn lỗi chỉ có «Đọc lại»; không vào được Thư viện hay Truyện nào khác | đã sửa 31/12: P-G40 |
 | MD-186 | 🟠 | Mở app tới chữ đầu tiên | Đã có hồ sơ, ý tưởng hay Timeline mà Thư viện vẫn ghi «Chưa có gì trong Thư viện»; tab không có số | đã sửa 31/12: P-E73, P-E78 |
-| MD-187 | 🟠 | Viết hằng ngày | Chương dài không có mục lục theo tiêu đề, dấu cảnh (ED-06, P0; Ctrl+Shift+O đã chốt); chưa phiếu, chưa đợt nào nhận | TL nhận: P-F72 |
-| MD-188 | 🟠 | Viết hằng ngày | Rời Soạn thảo rồi về thì khung bên cạnh mất chỗ đang đọc, về đầu bài; nên thêm vào P-E68 trước khi có người nhận | TL nhận: P-E68 |
+| MD-187 | 🟠 | Viết hằng ngày | Chương dài không có mục lục theo tiêu đề, dấu cảnh (ED-06, P0; Ctrl+Shift+O đã chốt); chưa phiếu, chưa đợt nào nhận | TL nhận: P-E85 Phần 2 (P-F72 cũ) |
+| MD-188 | 🟠 | Viết hằng ngày | Rời Soạn thảo rồi về thì khung bên cạnh mất chỗ đang đọc, về đầu bài; nên thêm vào P-E68 trước khi có người nhận | đã sửa 01/01: P-E68 |
 | MD-189 | 🟠 | Viết hằng ngày | Ở tab mới, Mở nhanh một Chương thì tab mới vẫn trống còn Chương đang viết ở tab kia bị thay; nên thêm vào P-F39 | TL nhận: P-F39 |
 | MD-190 | 🔴 | Giữ bản thảo | «Phục hồi toàn Thư viện…» ở Cài đặt luôn bị lõi từ chối trên máy đang viết: gói nào cũng mang mã của kho đang mở; tác giả dễ tin bản sao lưu hỏng | đã sửa 31/12: P-G43 |
 | MD-191 | 🟠 | Giữ bản thảo | Đã có một kho thì không còn lối «Mở kho khác…» (KHO-05): không lấy được bản sao lưu của máy cũ, không mở lại được kho vừa phục hồi; chưa phiếu, chưa đợt nào nhận | đã sửa 31/12: P-G43 |
@@ -303,7 +303,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-293 | 🟠 | Mở app tới chữ đầu tiên | Kho chưa có Truyện, bấm «+ Timeline» rồi gõ tên ngay: chữ mất, dấu cách đổi sang «Thuộc Truyện», không tạo được; con trỏ vào nút không được chọn; nên vào P-F88 | TL nhận: P-F88 hàng 22 |
 | MD-294 | 🟡 | Mở app tới chữ đầu tiên | Danh sách gọi nháp bằng câu đầu, hộp «Đưa vào Truyện» và thông báo lại gọi «Chưa đặt tên»: nhiều nháp thì không biết đang dời cái nào; nên vào P-F08 | TL nhận: P-F08 ca 5g |
 | MD-295 | 🟠 | Viết hằng ngày | Mở Chương khác bằng Mở nhanh hay từ trang Truyện để tra thì không có lối về Chương đang viết; «Trở lại vùng viết» trỏ vào chính Chương vừa mở, gõ tiếp là vào nhầm Chương; nên vào P-F39 | TL nhận: P-F39 hàng 11b |
-| MD-296 | 🟠 | Viết hằng ngày | Gõ hay dán dòng `***` thì chỉ là chữ, nhập từ Word lại thành dấu phân cảnh; mục lục (P-F72) sẽ báo Chương chưa có cảnh; `:canh:` (ED-14) chưa phiếu nào nhận; nên vào P-F72 | TL nhận: P-F72 ca 8b |
+| MD-296 | 🟠 | Viết hằng ngày | Gõ hay dán dòng `***` thì chỉ là chữ, nhập từ Word lại thành dấu phân cảnh; mục lục (P-F72) sẽ báo Chương chưa có cảnh; `:canh:` (ED-14) chưa phiếu nào nhận; nên vào P-F72 | TL nhận: P-E85 Phần 2 ca 8b (P-F72 cũ) |
 | MD-297 | 🟠 | Viết hằng ngày | Bấm chuột trong hộp «Không đủ chỗ để mở thêm khung» xong thì vùng viết sáng viền mà chữ gõ tiếp mất, không báo; nên vào P-F88 | TL nhận: P-F88 hàng 23 |
 | MD-298 | 🔴 | Giữ bản thảo | Máy hỏng, phục hồi trên máy mới: báo xong nhưng thiếu cả buổi viết cuối, vì gói Toàn Thư viện 24 giờ mới làm lại; gói Truyện của buổi đó nằm ngay trong thư mục mà app không nói; nên chặn P-C30 | TL nhận: P-G72 |
 | MD-299 | 🟠 | Giữ bản thảo | Viết tiếp trong kho bản sao thì hôm sau app mở kho cũ, không nói; tác giả tưởng mất chữ tối qua; nên vào P-F88 | TL nhận: P-F88 hàng 24 |
@@ -372,7 +372,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-362 | 🟡 | Cài đặt và mặc định | Đặt Độ dài Chương dự kiến xong không thấy gì đổi: mục trên thanh trạng thái tắt sẵn, chỗ bật ở nhóm khác, câu tả không nói; nên vào P-F94 hàng 1 | TL nhận: P-F94 hàng 1c |
 | MD-363 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Nhập gói không nói bản nào mới hơn: Chương chỉ sửa ở nhà cũng bị hỏi, hai mốc cùng ngày trông y nhau, hỏi lại ở mỗi gói; nhận tất cả thì bản mới ở nhà về bản cũ, để nguyên thì chữ viết ở máy kia không vào mà không nhắc (thử ở lõi); nên vào P-F98 và một phiếu lõi trước P-C30 | TL nhận: P-G94 (ý 2, 3), P-F98; chọn sẵn «Nhận»: P-G94 ca 3b |
 | MD-364 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Hai máy cùng thêm Chương: nhập xong các Chương xen vào nhau vì trùng khóa thứ tự, không hỏi, không báo, dời tiếp cũng lệch chỗ (thử ở lõi); chung phiếu lõi với MD-363 | TL nhận: P-G94 ca 8 đến 11 |
-| MD-365 | 🟠 | Lưu trữ, xóa, khôi phục | Dời cả Quyển (P-G80) thì Chương đã cất của Quyển đó ở lại chỗ cũ: lấy lại nó đứng sau mọi Chương của Quyển khác, bản xuất cũng sai thứ tự (thử ở lõi); nên sửa ca 9 của P-G80 trước khi có người nhận | mở |
+| MD-365 | 🟠 | Lưu trữ, xóa, khôi phục | Dời cả Quyển (P-G80) thì Chương đã cất của Quyển đó ở lại chỗ cũ: lấy lại nó đứng sau mọi Chương của Quyển khác, bản xuất cũng sai thứ tự (thử ở lõi); nên sửa ca 9 của P-G80 trước khi có người nhận | TL nhận: P-G80 ca 9, 9b (#1834) |
 | MD-366 | 🟡 | Lưu trữ, xóa, khôi phục | Lấy lại Quyển khi Quyển bên cạnh đã đổi chỗ: đặc tả bảo hỏi chỗ đặt, app không hỏi và thông báo không nói đã đặt ở đâu (thử ở lõi); nên thêm một ca vào P-F65 | TL nhận: P-F65 |
 | MD-367 | 🟡 | Lưu trữ, xóa, khôi phục | Trang Lưu trữ nhận là có đủ mọi thứ đã bỏ, nhưng quan hệ, lịch, hệ bậc, cây kỹ năng, sự kiện nằm ở màn khác; hộp Gộp hồ sơ nói quan hệ «vào Lưu trữ» mà không nơi nào có; nên vào P-F65, P-F24, P-F30, P-K22 | TL nhận: P-F65, P-F24, P-F30, P-K22 |
 | MD-368 | 🟠 | Cần xử lý | Việc «Để sau» của Duyệt Wiki không nói hồ sơ nào, Chương nào: ba hồ sơ thành ba hàng giống hệt nhau, lọc theo Quyển thì không thấy (thử ở lõi và trên màn); P-G37 làm trước P-K05 nên thiếu loại này, P-F67 và P-E48 chưa nhắc | TL nhận: P-E48 ca 14 |
@@ -387,10 +387,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-377 | 🟡 | Tự hiểu app | Trợ giúp chậm hơn app: chưa chỉ tới «Các mốc › 24 giờ qua» (P-E95) để lấy lại đoạn lỡ xóa, chưa nói ngừng gõ 10 phút cũng tự sao lưu (P-E97); nên vào P-F94 | TL nhận: P-F94 hàng 29 |
 | MD-378 | 🟡 | Tự hiểu app | Gõ «đăng» ở Thư viện chức năng, Bảng lệnh ra «Tìm và thay», «Hoàn tác» trước Tiến độ vì khớp «đang», «dạng»; nên cho khớp đúng dấu đứng trước, thêm vào P-F94 hàng 10 | TL nhận: P-F94 hàng 30 |
 | MD-379 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | «Sao chép báo lỗi» (#1706) không đọc dấu sập, treo của giao diện nên đáp «Máy chưa ghi lỗi nào gần đây»; hai lần sập đầu còn không để lại dấu; là cách báo lỗi của bản beta (P-C30) nên cần trước P-C30 | TL nhận: P-F94 hàng 31 |
-| MD-380 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Màn tắt ghi (#1714) nói nhật ký không rời máy «trừ khi bạn bật» đưa vào bản sao lưu, mà mục đó bật sẵn; sửa câu và P-F51 `:120` trước khi gộp | mở |
-| MD-381 | 🟠 | Mở app tới chữ đầu tiên | Viết Chương 2, mở Chương 1 để tra rồi đóng app: mở lại vào Chương 1, «Trở lại vùng viết» cũng ghi Chương 1, gõ luôn là vào nhầm Chương; có từ P-E68; nên thêm ca mở lại app vào P-F39 cạnh 11b | mở |
-| MD-382 | 🟡 | Mở app tới chữ đầu tiên | Nháp chưa đặt tên: câu đầu hiện lại bằng chữ lớn, xuống tới ba dòng, đẩy dòng đang gõ tụt 42 px hai lần; nên giữ tên mờ trên một dòng, vào P-F94 cạnh hàng 26 | mở |
-| MD-383 | 🟠 | Cần xử lý | Bỏ qua một mâu thuẫn của một dữ kiện thì mâu thuẫn khác của chính dữ kiện đó, hay mốc thứ hai bị mất, không được báo nữa (thử ở lõi): lõi chỉ nhớ loại lý do, không nhớ căn cứ; P-G13 dùng lại hàm này; nên thêm ca cạnh ca 8 của P-G13 | mở |
+| MD-380 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Màn tắt ghi (#1714) nói nhật ký không rời máy «trừ khi bạn bật» đưa vào bản sao lưu, mà mục đó bật sẵn; sửa câu và P-F51 `:120` trước khi gộp | TL nhận: P-F51 (#1714) |
+| MD-381 | 🟠 | Mở app tới chữ đầu tiên | Viết Chương 2, mở Chương 1 để tra rồi đóng app: mở lại vào Chương 1, «Trở lại vùng viết» cũng ghi Chương 1, gõ luôn là vào nhầm Chương; có từ P-E68; nên thêm ca mở lại app vào P-F39 cạnh 11b | TL nhận: P-F39 ca 11d; mở vào đâu: câu 60 chờ chủ dự án |
+| MD-382 | 🟡 | Mở app tới chữ đầu tiên | Nháp chưa đặt tên: câu đầu hiện lại bằng chữ lớn, xuống tới ba dòng, đẩy dòng đang gõ tụt 42 px hai lần; nên giữ tên mờ trên một dòng, vào P-F94 cạnh hàng 26 | TL nhận: P-F94 hàng 34 |
+| MD-383 | 🟠 | Cần xử lý | Bỏ qua một mâu thuẫn của một dữ kiện thì mâu thuẫn khác của chính dữ kiện đó, hay mốc thứ hai bị mất, không được báo nữa (thử ở lõi): lõi chỉ nhớ loại lý do, không nhớ căn cứ; P-G13 dùng lại hàm này; nên thêm ca cạnh ca 8 của P-G13 | TL nhận: P-G77 ca 9d |
+| MD-384 | 🟠 | Viết hằng ngày | Khung bên không đi theo bản thảo, trái chốt A1.2 #64: sang Truyện khác thì Chương của Truyện cũ vẫn nằm bên; đóng khung ở Chương 12 rồi về Chương 80 thì hai hồ sơ cũng mất; P-E68 chỉ nhớ bố cục chung cho cả kho, không phiếu nào nhận phần này; nên viết phiếu mới, làm sau P-F39 | mở |
 
 ## Câu hỏi chờ chủ dự án
 
