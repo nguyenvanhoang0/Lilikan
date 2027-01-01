@@ -320,10 +320,10 @@ for (const width of [1100, 1440])
     expect(after.y).toBeCloseTo(before.y, 0);
     expect(after.height).toBeCloseTo(before.height, 0);
     const record = await button(page, "Ghi lần đăng…").boundingBox();
-    const many = await button(page, "Ghi nhiều Chương đã đăng…").boundingBox();
+    const places = await button(page, "Nơi đăng…").boundingBox();
     const lastTab = await tab(page, "Lần đăng").boundingBox();
     const middle = (box) => box.y + box.height / 2;
     expect(Math.abs(middle(record) - middle(lastTab))).toBeLessThan(8);
-    expect(many.x).toBeGreaterThan(lastTab.x + lastTab.width);
+    expect(places.x).toBeGreaterThan(lastTab.x + lastTab.width);
     expect(record.x + record.width).toBeCloseTo(after.x + after.width, 0);
   });

@@ -586,6 +586,21 @@ export const isUpdate = (data: ProgressData, ready: Readiness): boolean =>
   ready.is_update ??
   liveRecord(data, ready.chapter_id, ready.target_id) !== null;
 
+// Các mốc sẵn sàng ở nơi mặc định nay dời được sang `to`. Chương đã đăng đúng bản đó ở `to` thì không còn gì để chờ.
+export function movableReadiness(data: ProgressData, to: string): Readiness[] {
+  const from = defaultTarget(data.targets)?.target_id;
+  return data.readiness.filter((item) => {
+    if (item.target_id !== from || from === to) return false;
+    const live = latestRecord(data, item.chapter_id, to);
+    return (
+      data.chapters.some((chapter) => chapter.chapter_id === item.chapter_id) &&
+      (live === null ||
+        live.record_kind === "unpublish" ||
+        live.revision_id !== item.revision_id)
+    );
+  });
+}
+
 export const defaultTarget = (
   targets: readonly PublishTarget[],
 ): PublishTarget | undefined =>

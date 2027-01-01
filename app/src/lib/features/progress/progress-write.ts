@@ -248,3 +248,21 @@ export async function attempt<T>(send: () => Promise<T>) {
     clearTimeout(timer);
   }
 }
+
+// Gửi lần lượt từng bước; mất phản hồi thì gửi lại bước đó một lần. Bước đã xong không gửi lại ở lần gọi sau, nên mỗi
+// bước phải giữ nguyên `op_id`.
+export function sendSteps(steps: readonly (() => Promise<unknown>)[]) {
+  const left = [...steps];
+  return async (): Promise<void> => {
+    for (let step = left[0]; step; step = left[0]) {
+      try {
+        await attempt(step);
+      } catch (e) {
+        const { retry, code } = e as { retry?: boolean; code?: string };
+        if (!retry || code === "db.disk_full") throw e;
+        await attempt(step);
+      }
+      left.shift();
+    }
+  };
+}

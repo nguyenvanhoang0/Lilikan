@@ -68,6 +68,8 @@
     warning?: Snippet;
     blocked?: boolean;
     onadd?: () => void;
+    // Mở hộp «Nơi đăng»; việc đang chờ Hoàn tác được gửi đi trước.
+    ontargets?: () => void;
     data: ProgressData;
     situation: ViewState;
     initialFilter?: ProgressFilter;
@@ -90,6 +92,7 @@
     warning,
     blocked = false,
     onadd,
+    ontargets,
     data,
     situation,
     initialFilter = NO_FILTER,
@@ -842,6 +845,13 @@
         />
       {/if}
       {#if publishing && (!onadd || data.targets.length)}
+        {#if ontargets}
+          <Button
+            label={t("progress.targets.command")}
+            disabled={readOnly || blocked}
+            onclick={ontargets}
+          />
+        {/if}
         {#if data.connected}
           <Button
             label={t("progress.many.command")}

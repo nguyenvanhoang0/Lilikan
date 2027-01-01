@@ -18,12 +18,14 @@
   import Button from "../../ui/basic/Button.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import ProgressPage from "./ProgressPage.svelte";
-  import { prepare, attempt } from "./progress-write";
+  import TargetsDialog from "./TargetsDialog.svelte";
+  import { prepare, attempt, sendSteps } from "./progress-write";
   import { isComposing } from "../../ui/overlay/keyboard";
   import {
     chaptersOfAction,
     type ProgressAction,
     type ProgressData,
+    type Readiness,
   } from "./progress";
   let { params }: FeatureViewProps = $props();
   const story = untrack(() => params.get("story")) as StoryId | null;
@@ -36,6 +38,7 @@
     keepFocus: (prefer?: "record") => Promise<void>;
   }>();
   let failedChapters = $state.raw<readonly string[]>([]);
+  let places = $state(false);
   let adding = $state(false),
     name = $state(""),
     saving = $state(false),
@@ -171,7 +174,7 @@
     app.features.invalidate();
   }
   function acknowledge() {
-    if (!refused || error || addError) return;
+    if (!refused || error || addError || places) return;
     refused = false;
     app.features.invalidate();
   }
@@ -237,6 +240,54 @@
     addError = "";
     acknowledge();
   }
+  // Đổi nơi mặc định xen giữa các lần ghi thì lõi từ chối lần ghi vào nơi cũ, nên gửi hết việc đang chờ trước.
+  async function openPlaces() {
+    page?.flush();
+    await Promise.resolve();
+    while (running) await running;
+    if (!error) places = true;
+  }
+  // Mỗi lần gọi gửi tiếp các bước chưa xong, cùng `op_id`, rồi đọc lại.
+  function placeJob(steps: readonly (() => Promise<unknown>)[]) {
+    const send = sendSteps(steps);
+    return async (): Promise<string | null> => {
+      warned = false;
+      let problem: unknown;
+      try {
+        await send();
+      } catch (e) {
+        problem = e;
+      }
+      await load();
+      if (!problem) return null;
+      noteRefusal(problem);
+      return describe(problem);
+    };
+  }
+  function renamePlace(target_id: string, name: string) {
+    const req = { op_id: newOpId(), target_id, name };
+    return placeJob([() => app.pubTargetRename(req)]);
+  }
+  function setDefaultPlace(target_id: string, moved: readonly Readiness[]) {
+    const { language_tag, chapters } = data!;
+    const req = { op_id: newOpId(), target_id };
+    const confirms = moved.flatMap(({ chapter_id, revision_id }) => {
+      const chapter = chapters.find((c) => c.chapter_id === chapter_id);
+      if (!chapter?.doc_id) return [];
+      const confirm = {
+        op_id: newOpId(),
+        context_id: context,
+        chapter_id: chapter.chapter_id,
+        language_tag,
+        target_id,
+        doc_id: chapter.doc_id,
+        revision_id,
+      };
+      return [() => app.pubReadinessConfirm(confirm)];
+    });
+    // Lõi chỉ nhận mốc sẵn sàng ở nơi mặc định, nên đặt mặc định trước rồi mới chuyển.
+    return placeJob([() => app.pubTargetDefaultSet(req), ...confirms]);
+  }
   // Khi chưa biết lõi đã tạo hay chưa, chỉ được gửi lại cùng yêu cầu.
   let uncertainTarget = $state(false);
   let lastTarget:
@@ -264,10 +315,13 @@
 
       uncertainTarget = false;
       lastTarget = undefined;
+      const more = (data?.targets.length ?? 0) > 0;
       adding = false;
       name = "";
       await load();
-      await page?.keepFocus("record");
+      // Thêm từ hộp «Nơi đăng» thì về lại hộp đó.
+      if (more) places = true;
+      else await page?.keepFocus("record");
     } catch (e) {
       addError = describe(e);
       noteRefusal(e);
@@ -337,7 +391,19 @@
     onretry={retry}
     onstory={() => (globalThis.location.hash = "#/story/" + story)}
     onadd={() => (adding = true)}
+    ontargets={() => void openPlaces()}
     embedded
+  />
+  <TargetsDialog
+    bind:open={places}
+    data={view}
+    onrename={renamePlace}
+    ondefault={setDefaultPlace}
+    onadd={() => {
+      places = false;
+      adding = true;
+    }}
+    onclosed={acknowledge}
   />
 {:else if error}{@render warning()}{:else}<LoadingState />{/if}
 <Dialog busy={saving} bind:open={adding} title={t("progress.add_target")}>

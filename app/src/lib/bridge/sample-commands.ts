@@ -1595,6 +1595,26 @@ export function sampleCommands(
         });
         return { target_id: req.op_id };
       }),
+    pubTargetRename: (req) =>
+      once(req.op_id, () => {
+        if (!req.name.trim()) return failField("name");
+        const found = allPages()
+          .flatMap((page) => page.targets)
+          .find((t) => t.target_id === req.target_id);
+        if (!found) return fail("notfound.object");
+        found.name = req.name;
+        return {};
+      }),
+    pubTargetDefaultSet: (req) =>
+      once(req.op_id, () => {
+        const page = allPages().find((item) =>
+          item.targets.some((t) => t.target_id === req.target_id),
+        );
+        if (!page) return fail("notfound.object");
+        for (const target of page.targets)
+          target.is_default = target.target_id === req.target_id;
+        return {};
+      }),
     pubRecordAdd: (req) =>
       once(req.op_id, () => {
         const page = publications(req.context_id);
