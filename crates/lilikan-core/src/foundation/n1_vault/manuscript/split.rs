@@ -6,7 +6,7 @@ use unicode_normalization::UnicodeNormalization;
 
 use super::{
     cut::title_text,
-    label::{LabelKind, heading_label, paragraph_label},
+    label::{LabelKind, heading_label, paragraph_label, unnumbered_name},
     limits::Limits,
     model::{Block, BlockKind, Inline, Loss, Manuscript, Marks, Report},
     numbers::{SourceNumber, VolumeNumbers, summarize},
@@ -63,7 +63,7 @@ pub struct SplitChapter {
     pub kind: ChapterKind,
     /// Số tác giả ghi ở nhãn trong tệp.
     pub source_number: Option<SourceNumber>,
-    /// «Mở đầu», «Vĩ thanh»… trong lượt có «Chương N»: Chương không mang số.
+    /// «Mở đầu», «Vĩ thanh»… trong lượt có «Chương N», hoặc là tên tệp: Chương không mang số.
     pub unnumbered: bool,
     /// «Phần đầu»: chữ đứng trước Chương đầu tiên của tệp hay của Quyển.
     pub front_matter: bool,
@@ -154,6 +154,7 @@ pub fn split_files_by(files: &[Manuscript], by: SplitBy) -> Result<Split, AppErr
         for chapter in &mut builder.split.chapters[first..] {
             if unnamed {
                 (chapter.title, chapter.kind) = stem_title(&manuscript.stem, limits.title);
+                chapter.unnumbered = stem_is_unnumbered(&manuscript.stem);
             }
             match group {
                 ExportGroup::Main => {}
@@ -201,6 +202,18 @@ fn stem_title(stem: &str, title_limit: usize) -> (Option<String>, ChapterKind) {
     let title: String = title.chars().take(title_limit).collect();
     let title = title.trim().to_owned();
     ((!title.is_empty()).then_some(title), kind)
+}
+
+// «Mở đầu», «00 - Vĩ thanh» ở tên tệp: Chương không số, như đề mục cùng tên trong tệp. Tệp Lilikan
+// xuất mà có số thì giữ số.
+fn stem_is_unnumbered(stem: &str) -> bool {
+    let name = match read_prefix(stem) {
+        Some((ExportGroup::Main | ExportGroup::Side, _)) => return false,
+        Some((_, name)) => name,
+        None => stem,
+    };
+    let name: String = one_line(name).nfc().collect();
+    unnumbered_name(strip_file_number(&name)).is_some()
 }
 
 // «12 - Bến sớm», «03. Bến sớm» thành «Bến sớm»; «3 ngày mưa», «1.5 triệu» giữ nguyên.

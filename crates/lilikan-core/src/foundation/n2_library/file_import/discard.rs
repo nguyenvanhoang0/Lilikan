@@ -22,7 +22,7 @@ use crate::{
             narrative::Sequence,
             storage::story_context,
             structure::{Change, record_changes},
-            volume::delete_volume,
+            volume::{EmptyVolume, delete_volume},
         },
         n3_editor::Editor,
     },
@@ -42,6 +42,7 @@ pub struct VaultFileImportDiscardRes {}
 
 /// Đưa các Quyển, Chương, bản thảo của lượt nhập vào Lưu trữ; mục tác giả đã tự cất thì để nguyên.
 /// Mỗi Quyển, mỗi Chương và bản thảo ngoài Quyển là một mục riêng, nên khôi phục được từng mục.
+/// Không xóa gì: Quyển không có Chương cũng vào Lưu trữ.
 ///
 /// Lỗi: không có lượt đó thì `notfound.object`; mục nào đã sửa chữ, hay Quyển của lượt có thêm
 /// Chương, bản thảo khác thì `conflict.state`; bản thảo đang mở để viết thì `conflict.edit_rights`;
@@ -60,6 +61,13 @@ pub fn vault_file_import_discard(
             return Ok(VaultFileImportDiscardRes {});
         }
         require_untouched(tx, &items)?;
+        // Xét trước khi cất mục nào, kể cả bản thảo sẽ đi theo Quyển của nó.
+        if let Some(doc_id) = editing
+            && items.draft_ids.contains(&doc_id.0)
+            && is_active(tx, doc_id.0)?
+        {
+            return Err(AppError::new("conflict.edit_rights"));
+        }
         let story_id = items.story_id;
         let context_id = story_context(tx, story_id, None)?;
         // Mã lượt của tác giả đứng ở mục đầu, để lần gửi lại nhận ra.
@@ -74,7 +82,7 @@ pub fn vault_file_import_discard(
                     volume_id: *volume_id,
                     mode: Some(VolumeDeleteMode::Archive),
                 };
-                delete_volume(tx, &req, now, hooks, narrative)?;
+                delete_volume(tx, &req, EmptyVolume::Archive, now, (hooks, narrative))?;
             }
         }
         // Quyển đã mang các mục của nó theo; còn lại là mục ngoài Quyển hoặc ở Quyển có sẵn.
@@ -93,9 +101,6 @@ pub fn vault_file_import_discard(
         }
         for draft_id in &items.draft_ids {
             if is_active(tx, *draft_id)? {
-                if editing.is_some_and(|doc_id| doc_id.0 == *draft_id) {
-                    return Err(AppError::new("conflict.edit_rights"));
-                }
                 archive(tx, &operation(next_op(), *draft_id, now), &[])?;
             }
         }

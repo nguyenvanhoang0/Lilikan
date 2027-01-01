@@ -2,7 +2,7 @@
 
 use std::{collections::HashMap, sync::atomic::AtomicBool};
 
-use rusqlite::{Connection, OptionalExtension, Transaction, params};
+use rusqlite::{Connection, Transaction, params};
 use serde_json::json;
 use uuid::Uuid;
 
@@ -20,6 +20,7 @@ use crate::{
     foundation::{
         n1_vault::{
             jobs::JobBatch,
+            manuscript::{FileImportReceipt, file_import_result, record_file_import},
             storage::{DbFile, Vault},
         },
         n2_library::{
@@ -287,22 +288,15 @@ fn record_receipt(
         "initial_revision_ids": revisions,
         "drop_blank_paragraphs": request.drop_blank_paragraphs,
     });
-    tx.execute(
-        "INSERT INTO import_receipts
-         (receipt_id, job_id, source_kind, source_name, source_hash, target_scope_id, result, imported_utc_ms)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
-        params![
-            Uuid::new_v4().as_bytes(),
-            request.op_id.to_bytes(),
-            prepared.source_kind,
-            prepared.source_name,
-            prepared.source_hash,
-            story_id.to_bytes(),
-            result.to_string(),
-            now,
-        ],
-    )?;
-    Ok(())
+    let receipt = FileImportReceipt {
+        import_id: request.op_id,
+        source_kind: prepared.source_kind,
+        source_name: &prepared.source_name,
+        source_hash: &prepared.source_hash,
+        target_scope_id: story_id.0,
+        result: &result,
+    };
+    record_file_import(tx, &receipt, now)
 }
 
 /// Danh sách của một lượt nhập tệp, đọc lại từ biên nhận.
@@ -319,16 +313,8 @@ pub(super) fn read_receipt(
     conn: &Connection,
     import_id: OpId,
 ) -> Result<Option<ImportedItems>, AppError> {
-    let result: Option<String> = conn
-        .query_row(
-            "SELECT result FROM import_receipts
-             WHERE job_id = ?1 AND source_kind IN ('docx', 'md', 'txt')",
-            [import_id.to_bytes()],
-            |row| row.get(0),
-        )
-        .optional()?;
-    result
-        .map(|result| serde_json::from_str(&result))
+    file_import_result(conn, import_id)?
+        .map(serde_json::from_value)
         .transpose()
         .map_err(|error| AppError::new("db.integrity").with_detail(error.to_string()))
 }

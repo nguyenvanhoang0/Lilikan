@@ -16,15 +16,15 @@ use crate::{
         },
         n2_library::{
             Chapter, ChapterListScope, LibChapterCreateReq, LibChapterListReq, LibStoryGetReq,
-            VaultRestoreReq, lib_chapter_create, lib_chapter_list, lib_story_get,
+            lib_chapter_create, lib_chapter_list, lib_story_get,
             tests::{TestVault, story, volume},
-            vault_restore,
         },
         n3_editor::{DocTarget, Editor},
         n4_versions::{revision_content, write_fixture_revisions},
     },
 };
 
+mod discard;
 mod storage;
 
 const NOW: UtcMs = 1_000;
@@ -310,6 +310,16 @@ fn imports_sixty_chapters_into_a_new_story() {
         })
         .unwrap();
     assert_eq!(language, "en");
+}
+
+// Báo cáo vòng 1 của #1797: tên tệp ở dạng tách dấu thì tên Truyện vẫn là NFC, như tên Chương.
+#[test]
+fn names_the_story_in_composed_form() {
+    let case = Case::new();
+    let path = case.file("Be\u{302}\u{301}n.md", &book(1..=2));
+    let story_id = story_of(&case.run(&case.request(&[path], new_story())).unwrap());
+    let found = lib_story_get(case.vault(), LibStoryGetReq { story_id }).unwrap();
+    assert_eq!(found.story.title, "B\u{1ebf}n");
 }
 
 // Nghiệm thu P-G35, ca 2, 3, 6: Quyển mới, Quyển đang có ở giữa Truyện, cuối Truyện.
@@ -662,94 +672,6 @@ fn refuses_a_changed_file_and_an_archived_story() {
         .unwrap();
     assert_eq!(case.run(&request).unwrap_err().code, "notfound.archived");
     assert_eq!(before.last(), case.rows().last());
-}
-
-// Nghiệm thu P-G35, ca 4d: bỏ lượt nhập đưa đúng các mục của lượt vào Lưu trữ, kể cả sau khi mở lại.
-#[test]
-fn discards_exactly_what_the_import_made() {
-    let mut case = Case::new();
-    let path = case.file("Bỏ.md", VOLUMES);
-    let request = case.request(&[path], new_story());
-    let receipt = case.run(&request).unwrap();
-    let story_id = story_of(&receipt);
-    let own = lib_chapter_create(
-        case.vault(),
-        LibChapterCreateReq {
-            op_id: OpId::new(),
-            story_id,
-            context_id: None,
-            volume_id: None,
-        },
-        NOW,
-    )
-    .unwrap();
-    case.vault.reopen();
-    let op_id = OpId::new();
-    case.discard(request.op_id, op_id).unwrap();
-    case.discard(request.op_id, op_id).unwrap();
-    let left: Vec<_> = case
-        .chapters(story_id)
-        .iter()
-        .map(|c| c.chapter_id)
-        .collect();
-    assert_eq!(left, [own.chapter_id]);
-    assert_eq!(case.lifecycles("volume"), ["archived", "archived"]);
-    assert_eq!(
-        case.lifecycles("doc"),
-        ["active", "active", "active", "active", "archived"]
-    );
-    let again = case.discard(request.op_id, OpId::new()).unwrap_err();
-    assert_eq!(again.code, "notfound.archived");
-    let unknown = case.discard(OpId::new(), OpId::new()).unwrap_err();
-    assert_eq!(unknown.code, "notfound.object");
-
-    // Khôi phục từng Quyển bằng đường sẵn có.
-    for volume in receipt["volume_ids"].as_array().unwrap() {
-        let req = VaultRestoreReq {
-            op_id: OpId::new(),
-            object_id: serde_json::from_value(volume.clone()).unwrap(),
-            outside_volume: false,
-        };
-        vault_restore(case.vault(), req, NOW + 2, &[], &[]).unwrap();
-    }
-    assert_eq!(case.chapters(story_id).len(), 4);
-}
-
-// Nghiệm thu P-G35, ca 4d: đã sửa chữ, hay thêm Chương vào Quyển của lượt, thì không bỏ được.
-#[test]
-fn refuses_to_discard_touched_items() {
-    let case = Case::new();
-    let path = case.file("Giữ.md", &book(1..=3));
-    let story_id = story(case.vault());
-    let into = FileImportDestination::NewVolume {
-        story_id,
-        title: None,
-    };
-    let request = case.request(std::slice::from_ref(&path), into);
-    let receipt = case.run(&request).unwrap();
-    let volume_id: VolumeId = serde_json::from_value(receipt["volume_ids"][0].clone()).unwrap();
-    let extra = LibChapterCreateReq {
-        op_id: OpId::new(),
-        story_id,
-        context_id: None,
-        volume_id: Some(volume_id),
-    };
-    lib_chapter_create(case.vault(), extra, NOW).unwrap();
-    assert_eq!(
-        case.discard(request.op_id, OpId::new()).unwrap_err().code,
-        "conflict.state"
-    );
-
-    let request = case.request(&[path], FileImportDestination::StoryEnd { story_id });
-    case.run(&request).unwrap();
-    let last = case.chapters(story_id).pop().unwrap();
-    case.edit(last.doc_id.unwrap());
-    assert_eq!(
-        case.discard(request.op_id, OpId::new()).unwrap_err().code,
-        "conflict.state"
-    );
-    let chapters = case.lifecycles("chapter");
-    assert!(chapters.iter().all(|state| state == "active"));
 }
 
 // Nghiệm thu P-G35, ca 12: chạy tay ở bản phát hành, in thời gian giữ khóa ghi.

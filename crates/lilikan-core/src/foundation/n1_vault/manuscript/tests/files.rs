@@ -95,6 +95,33 @@ fn names_untitled_files_after_the_file() {
     assert_eq!(split.chapters[0].title, None);
 }
 
+// Báo cáo vòng 1 của #1797: tên tệp «Mở đầu», «Vĩ thanh» là Chương không số như đề mục cùng tên
+// trong tệp. Tệp Lilikan xuất có số thì giữ loại của dấu, nhập lại không đổi số Chương.
+#[test]
+fn files_named_as_unnumbered_chapters_take_no_number() {
+    use ChapterKind::{Main, Side};
+    for (stem, kind, unnumbered) in [
+        ("Mở đầu", Main, true),
+        ("00 - Mở đầu", Main, true),
+        ("99. VĨ THANH", Main, true),
+        ("KS-Kết", Main, true),
+        ("001-Mở đầu", Main, false),
+        ("NT-001-Mở đầu", Side, false),
+        ("Chương 1 - Mở đầu", Main, false),
+        ("Mở đầu câu chuyện", Main, false),
+    ] {
+        let files = [named(stem, "Mưa."), named("Chương 1 - Một", "Nắng.")];
+        let split = split_files(&files).unwrap();
+        let chapter = split.chapters.iter().find(|chapter| chapter.file == 0);
+        let chapter = chapter.unwrap();
+        assert_eq!(
+            (chapter.kind, chapter.unnumbered),
+            (kind, unnumbered),
+            "{stem}"
+        );
+    }
+}
+
 // Chữ trần của `w:t` trong thân tệp, lấy thẳng từ XML mà không qua bộ đọc.
 fn raw_text(docx: &[u8]) -> String {
     let mut archive = zip::ZipArchive::new(Cursor::new(docx)).unwrap();

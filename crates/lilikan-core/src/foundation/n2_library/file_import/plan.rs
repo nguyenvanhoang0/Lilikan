@@ -3,6 +3,7 @@
 use std::{collections::HashMap, path::Path, sync::atomic::AtomicBool};
 
 use sha2::{Digest, Sha256};
+use unicode_normalization::UnicodeNormalization;
 
 use super::{FileImportKind, VaultFileImportReq, check_cancel};
 use crate::{
@@ -126,7 +127,8 @@ impl Batch {
             volumes,
             items,
             stem: match self.files.as_slice() {
-                [only] => limited(&only.stem),
+                // macOS ghi tên tệp ở dạng tách dấu.
+                [only] => limited(&only.stem.nfc().collect::<String>()),
                 _ => String::new(),
             },
             source_kind: match self.files.first().map(|file| file.format) {

@@ -194,7 +194,7 @@ pub fn lib_volume_delete_with_narrative_hooks(
         let archived = if let Some(archived) = previous_delete(tx, &req)? {
             archived
         } else {
-            delete_volume(tx, &req, now, hooks, narrative)?
+            delete_volume(tx, &req, EmptyVolume::Purge, now, (hooks, narrative))?
         };
         Ok(LibVolumeDeleteRes {
             volume_id: req.volume_id,
@@ -244,12 +244,28 @@ fn previous_delete(
     Ok(None)
 }
 
+/// Cách xử lý Quyển không còn gì bên trong khi lượt xóa chọn Lưu trữ.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum EmptyVolume {
+    /// Xóa hẳn, như lệnh xóa Quyển.
+    Purge,
+    /// Vào Lưu trữ như Quyển có nội dung, cho lượt hứa không xóa gì.
+    Archive,
+}
+
+/// Điểm nối vòng đời Quyển và điểm nối mạch kể của một lượt xóa.
+pub(super) type DeleteHooks<'a> = (
+    &'a [&'a dyn VolumeLifecycleHook],
+    &'a [&'a dyn super::NarrativeChangeHook],
+);
+
+/// Xóa hoặc Lưu trữ một Quyển trong giao dịch của bên gọi; trả `true` khi Quyển vào Lưu trữ.
 pub(super) fn delete_volume(
     tx: &Transaction<'_>,
     req: &LibVolumeDeleteReq,
+    empty: EmptyVolume,
     now: UtcMs,
-    hooks: &[&dyn VolumeLifecycleHook],
-    narrative: &[&dyn super::NarrativeChangeHook],
+    (hooks, narrative): DeleteHooks<'_>,
 ) -> Result<bool, AppError> {
     let context_id = story_context(tx, req.story_id, None)?;
     let archive_requested = matches!(req.mode, Some(VolumeDeleteMode::Archive));
@@ -326,7 +342,8 @@ pub(super) fn delete_volume(
 
     // Cảnh dự kiến hoặc bản thảo chưa xóa vĩnh viễn cũng làm Quyển có nội dung.
     if archive_requested
-        && (placements.iter().any(|entry| entry.3)
+        && (empty == EmptyVolume::Archive
+            || placements.iter().any(|entry| entry.3)
             || doc_placements.iter().any(|entry| entry.3)
             || !moved.is_empty())
     {
