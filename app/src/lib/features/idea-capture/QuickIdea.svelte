@@ -114,8 +114,9 @@
     {onkeydown}></textarea>
   <small id={`${id}-hint`}>
     <span class="error" role="alert">{error ?? ""}</span>
-    <span role="status">{slow ? t("idea_capture.quick.saving") : ""}</span>
-    {#if !slow}{t("idea_capture.quick.hint")}{/if}
+    {#if slow}
+      <span role="status">{t("idea_capture.quick.saving")}</span>
+    {:else}{t("idea_capture.quick.hint")}{/if}
   </small>
 </div>
 

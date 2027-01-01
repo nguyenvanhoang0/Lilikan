@@ -389,7 +389,7 @@ test("the feature off hides the box and dims attaching, the list stays", async (
   await expect(field(panel(page))).toHaveCount(0);
   await button(cards(page), `Lệnh của ý «${LINE}»`).click();
   await expect(
-    page.getByRole("menuitem", { name: /^Gắn vào Chương…/ }),
+    page.getByRole("menuitem", { name: /^Gắn nơi dùng…/ }),
   ).toBeDisabled();
   await page.keyboard.press("Escape");
   await writing(page).click();
