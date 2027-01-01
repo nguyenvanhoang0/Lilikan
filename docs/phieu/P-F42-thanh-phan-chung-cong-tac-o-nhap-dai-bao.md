@@ -155,6 +155,7 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 - [ ] **Người kiểm:** xem trên Windows, cả Tương phản cao.
 - [ ] Phần 2: Mọi hàng đạt; hàng 1 đến 6 có ca đỏ trước khi sửa, hàng 1 có cả lượt xong và lượt lỗi.
 - [ ] Phần 2: **Người kiểm:** xem hình trên Windows.
+- [ ] Phần 3: Mọi hàng đạt (TL 1/1: tính mọi hàng của cả ba phần; Phần 1 hàng 2 đến 2l và 3 thử bằng `forced-colors: active`).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
