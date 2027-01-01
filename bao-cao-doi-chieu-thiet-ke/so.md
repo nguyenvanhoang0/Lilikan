@@ -350,13 +350,13 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-340 | 🟡 | Sự cố và Chưa mở kho | Hộp hỏi và hộp kết quả mở với focus ở nút × (Enter là hủy); hủy thì focus về nút chính, không về nút đã bấm; nên vào P-F42 | TL nhận: P-F42 |
 | HD-341 | 🟡 | Sự cố và Chưa mở kho | Hộp đóng khi lưu lỗi: nút bỏ chữ nền đỏ đặc, một mình ở hàng trên; A19, A0 vẽ chữ đỏ viền đỏ; nên vào P-F42 hàng 4 | TL nhận: P-F42 |
 | HD-342 | 🟡 | Sự cố và Chưa mở kho | Dải mở lại dừng ở 1.116 px, lệch mép ở Cài đặt, Tìm kiếm, Wiki, Lưu trữ | TL nhận: P-F42 |
-| HD-343 | 🟠 | Tìm kiếm | ← → ↑ ↓ chỉ chạy khi con trỏ ở dòng kết quả; bấm đoạn trích hay nút ‹ › rồi thì phím không có tác dụng; chưa có phiếu | TL nhận: P-F43 |
-| HD-344 | 🟠 | Tìm kiếm | «← Trở lại vùng viết» ở đầu trang vẫn sáng khi chưa viết gì và đưa về Thư viện, Cài đặt; có nơi viết thì không ghi tên; chưa có phiếu | TL nhận: P-F43 |
-| HD-345 | 🟡 | Tìm kiếm | Không có kết quả với câu từ 41 ký tự (1.100 px): nút và câu báo tràn khỏi khung, bị cắt | TL nhận: P-F43 |
-| HD-346 | 🟡 | Tìm kiếm | Chữ: băng điều kiện ở Cơ bản không nói là chưa áp; ô trống vẫn ghi «vì truy vấn không dấu» (nên sửa cả B5) | TL nhận: P-F43 |
-| HD-347 | 🟡 | Tìm kiếm | Dải mật độ: không có lời chỉ cách dùng, rê chuột không hiện tên Chương ngay | TL nhận: P-F43 |
+| HD-343 | 🟠 | Tìm kiếm | ← → ↑ ↓ chỉ chạy khi con trỏ ở dòng kết quả; bấm đoạn trích hay nút ‹ › rồi thì phím không có tác dụng; chưa có phiếu | đã sửa 01/01 (P-F43) |
+| HD-344 | 🟠 | Tìm kiếm | «← Trở lại vùng viết» ở đầu trang vẫn sáng khi chưa viết gì và đưa về Thư viện, Cài đặt; có nơi viết thì không ghi tên; chưa có phiếu | đã sửa 01/01 (P-F43) |
+| HD-345 | 🟡 | Tìm kiếm | Không có kết quả với câu từ 41 ký tự (1.100 px): nút và câu báo tràn khỏi khung, bị cắt | đã sửa 01/01 (P-F43) |
+| HD-346 | 🟡 | Tìm kiếm | Chữ: băng điều kiện ở Cơ bản không nói là chưa áp; ô trống vẫn ghi «vì truy vấn không dấu» (nên sửa cả B5) | đã sửa 01/01 (P-F43) |
+| HD-347 | 🟡 | Tìm kiếm | Dải mật độ: không có lời chỉ cách dùng, rê chuột không hiện tên Chương ngay | đã sửa 01/01 (P-F43) |
 | HD-348 | 🟡 | Tìm kiếm | Tương phản cao: dòng đang chọn chỉ khác màu viền 1 px; nên vào P-F42 | TL nhận: P-F42 |
-| HD-349 | 🟡 | Tìm kiếm | Tìm lỗi: nút «Thử lại» cách khối lỗi 0 px | TL nhận: P-F43 |
+| HD-349 | 🟡 | Tìm kiếm | Tìm lỗi: nút «Thử lại» cách khối lỗi 0 px | đã sửa 01/01 (P-F43) |
 | HD-350 | 🟡 | Cài đặt chung | Tương phản cao: cột trái không cho biết đang ở nhóm nào, rê chuột không đổi gì; nên vào P-F42 | TL nhận: P-F42 (hàng 2k) |
 | HD-351 | 🟡 | Cài đặt chung | Danh sách giấy phép 362 mục không có ô lọc, gõ chữ không nhảy tới tên; A22 chưa vẽ; nên vào P-F70 Phần 3 | TL nhận: P-F88 (hàng 15b) |
 | HD-352 | 🟡 | Cài đặt chung | Chú giải nhắc mục Ngôn ngữ không có ô nào; kho chỉ đọc vẫn ghi «Thay đổi áp dụng ngay»; nên vào P-F33 | TL nhận: P-F33 (hàng 13) |
@@ -492,9 +492,16 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-482 | 🟠 | Khung app | Bản thảo chưa đặt tên: ngoài Soạn thảo, chú giải «Trở lại vùng viết» và nút về ở Tìm kiếm ghi «Bản thảo chưa đặt tên», còn Thư viện và Soạn thảo gọi bằng dòng đầu; chưa có phiếu | TL nhận: P-F94 |
 | HD-483 | 🟡 | Khung app | Chưa mở kho: đang ở Trợ giúp mà nút trên thanh trông như chưa bấm, rê chuột cũng không đổi nền; tiêu đề vẫn «Lilikan»; chưa có phiếu | TL nhận: P-F94 |
 | HD-484 | 🟡 | Khung app | Tập trung: dải khung trượt xuống không có bóng như A0; Tối và Tương phản cao thì lẫn vào thanh định dạng; nên vào P-F91 hoặc P-F42 | TL nhận: P-F91 |
-| HD-485 | 🟠 | Sự cố và Chưa mở kho | Kho đầu tiên đã tạo nhưng chưa mở được: bảo «Thử lại» mà không có nút, Enter ở «Tạo kho mới…» là tạo thêm kho; nên vào P-F88 | mở |
-| HD-486 | 🟠 | Sự cố và Chưa mở kho | Kho hỏng: nút chính và con trỏ ở «Thử lại» (vô ích), «Phục hồi từ bản sao lưu…» chỉ là liên kết 12,5 px; cần vẽ thêm vào A19; chưa có phiếu | mở |
-| HD-487 | 🟡 | Sự cố và Chưa mở kho | Kho hỏng: đã tìm mà không thấy bản sao lưu thì không nói; câu báo của lượt «Tìm ở nơi khác…» còn lại sau khi hủy hộp; chưa có phiếu | mở |
-| HD-488 | 🟡 | Sự cố và Chưa mở kho | Đang phục hồi: «Mở kho khác…», «Thử lại» cùng quay vòng, liên kết đã khóa trông vẫn bấm được; nên vào P-F42 | mở |
-| HD-489 | 🟡 | Sự cố và Chưa mở kho | Hộp «Đã phục hồi»: bấm «Dùng tiếp» thì focus về `body`; «Chọn nơi khác…» rớt xuống hàng riêng; chưa có phiếu | mở |
-| HD-490 | 🟡 | Sự cố và Chưa mở kho | Chương đọc lỗi: hộp «Không mở được trang này» che lối phục hồi, focus không về nút phục hồi, mở lại app thì tên là «Chương này»; nên vào P-G92 | mở |
+| HD-485 | 🟠 | Sự cố và Chưa mở kho | Kho đầu tiên đã tạo nhưng chưa mở được: bảo «Thử lại» mà không có nút, Enter ở «Tạo kho mới…» là tạo thêm kho; nên vào P-F88 | TL nhận: P-G97 |
+| HD-486 | 🟠 | Sự cố và Chưa mở kho | Kho hỏng: nút chính và con trỏ ở «Thử lại» (vô ích), «Phục hồi từ bản sao lưu…» chỉ là liên kết 12,5 px; cần vẽ thêm vào A19; chưa có phiếu | TL nhận: P-G97 |
+| HD-487 | 🟡 | Sự cố và Chưa mở kho | Kho hỏng: đã tìm mà không thấy bản sao lưu thì không nói; câu báo của lượt «Tìm ở nơi khác…» còn lại sau khi hủy hộp; chưa có phiếu | TL nhận: P-G97 |
+| HD-488 | 🟡 | Sự cố và Chưa mở kho | Đang phục hồi: «Mở kho khác…», «Thử lại» cùng quay vòng, liên kết đã khóa trông vẫn bấm được; nên vào P-F42 | TL nhận: P-G97 |
+| HD-489 | 🟡 | Sự cố và Chưa mở kho | Hộp «Đã phục hồi»: bấm «Dùng tiếp» thì focus về `body`; «Chọn nơi khác…» rớt xuống hàng riêng; chưa có phiếu | TL nhận: P-G97 |
+| HD-490 | 🟡 | Sự cố và Chưa mở kho | Chương đọc lỗi: hộp «Không mở được trang này» che lối phục hồi, focus không về nút phục hồi, mở lại app thì tên là «Chương này»; nên vào P-G92 | TL nhận: P-G92 |
+| HD-491 | 🟠 | Tìm kiếm | Khối «Khớp tên Chương» không tiêu đề, không thu gọn: 10 tên khớp che hết kết quả, sang trang 2 trông như chưa đổi, dòng đang xem ngoài tầm nhìn; chưa có phiếu | mở |
+| HD-492 | 🟡 | Tìm kiếm | Dòng khớp tên Chương: Xem nhanh chỉ lặp lại tên, nút «Mở ở đoạn này», không tô chỗ khớp, dòng đếm ghi «0 đoạn trong 0 Chương»; chưa có phiếu | mở |
+| HD-493 | 🟡 | Tìm kiếm | Kết quả theo Đoạn: đoạn kề cũng khớp mà Xem nhanh hiện chữ nhạt, không tô (do P-F43); chưa có phiếu | mở |
+| HD-494 | 🟡 | Tìm kiếm | Theo Quyển: nháp chưa vào Quyển ghi «Ngoài Quyển · 0 / 0 Chương có khớp»; Quyển có nháp không nói số nháp; chưa có phiếu | mở |
+| HD-495 | 🟡 | Tìm kiếm | Tìm trong một Chương vẫn hiện dải mật độ một vạch, cao 113 px ở 1.100 px; chưa có phiếu | mở |
+| HD-496 | 🟡 | Tìm kiếm | Tên Truyện 93 ký tự: ô «Trong» rộng 711 px, danh sách 795 × 686 px (B5: 420 × 340); bề rộng danh sách ở P-F42 hàng 6c, phần còn lại chưa có phiếu (nên sửa cả B5) | mở |
+| HD-497 | 🟡 | Tìm kiếm | Bố cục: kẻ phân trang không hết cột; 1.100 px Nâng cao, trang 2 và 3 hàng phân trang gãy, danh sách nhảy 19 px; không có kết quả vẫn «Chọn một kết quả…» và chân trống 17 px; đầu Xem nhanh hai hàng ở 1.100 px; chưa có phiếu | mở |
