@@ -425,6 +425,66 @@ fn failed_note_insert_does_not_consume_the_next_number() {
     );
 }
 
+// Nghiệm thu P-G65 ca 1b: thêm, sửa hay ẩn đều đổi dấu, kể cả khi không có giờ nào đổi theo; ghim thì không.
+#[test]
+fn the_stamp_follows_goals_milestones_and_notes_but_not_pins() {
+    let (_directory, vault) = open_vault();
+    let journey = Journey::new(&vault, LIBRARY);
+    let session = fixture_session(&vault, "writing", START, Some(END));
+    let stamp = || vault.read(DbFile::Journal, super::journey_stamp).unwrap();
+    let mut seen = vec![stamp()];
+    let changed = |seen: &mut Vec<String>, what: &str| {
+        let now = stamp();
+        assert!(!seen.contains(&now), "{what}");
+        assert_eq!(now, stamp());
+        seen.push(now);
+    };
+    let milestone = journey
+        .create_milestone(MilestoneScope::Personal, "Bản thảo đầu", START)
+        .unwrap();
+    changed(&mut seen, "create milestone");
+    journey.rename_milestone(milestone, "Bản thảo hai").unwrap();
+    changed(&mut seen, "rename milestone");
+    journey
+        .set_milestone_reached_day(milestone, Some(NEXT_DAY))
+        .unwrap();
+    changed(&mut seen, "reach milestone");
+    journey.pin_milestone(milestone).unwrap();
+    assert_eq!(Some(&stamp()), seen.last());
+    journey.set_milestone_hidden(milestone, true).unwrap();
+    changed(&mut seen, "hide milestone");
+    for (table, sql) in [
+        (
+            "note",
+            "INSERT INTO journey_session_notes (session_id, note_no, body, created_utc_ms) VALUES (?1, 900, 'Xong cảnh cầu', 1)",
+        ),
+        (
+            "note body",
+            "UPDATE journey_session_notes SET body = 'Xong cảnh mưa' WHERE session_id = ?1 AND note_no = 900",
+        ),
+        (
+            "goal",
+            "INSERT INTO journey_goals (goal_id, measure, scope_kind, period_kind, created_utc_ms) VALUES (?1, 'words', 'all', 'day', 1)",
+        ),
+        (
+            "goal target",
+            "INSERT INTO journey_goal_periods (goal_id, period_no, start_day, target) VALUES (?1, 1, '2026-12-16', 500)",
+        ),
+        (
+            "manual entry",
+            "INSERT INTO journey_manual_entries (entry_id, day, minutes, work_kind, scope_kind, created_utc_ms) VALUES (?1, '2026-12-16', 30, 'writing', 'all', 1)",
+        ),
+    ] {
+        vault
+            .write(DbFile::Journal, |tx| {
+                assert_eq!(tx.execute(sql, [session.as_bytes()])?, 1);
+                Ok(())
+            })
+            .unwrap();
+        changed(&mut seen, table);
+    }
+}
+
 #[test]
 fn retains_hidden_pin_and_rejects_pin_on_hidden_milestone() {
     // Nghiệm thu P-M23: ẩn cột mốc vẫn giữ thứ tự ghim, ghim khi ẩn bị từ chối.

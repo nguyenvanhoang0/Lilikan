@@ -222,7 +222,7 @@ fn journey_ipc_flow() {
     assert_eq!(pins(), json!([]));
 }
 
-fn set_enabled(app: &Harness, enabled: bool) {
+pub(super) fn set_enabled(app: &Harness, enabled: bool) {
     let session = app.state().session().unwrap();
     let configure = |change| {
         cfg_module_set(
@@ -434,10 +434,10 @@ fn journey_ipc_hidden_slots() {
     }
 }
 
-const TODAY: &str = "2026-12-28";
+pub(super) const TODAY: &str = "2026-12-28";
 const TOMORROW: &str = "2026-12-29";
 
-fn goal_create(id: &str) -> serde_json::Value {
+pub(super) fn goal_create(id: &str) -> serde_json::Value {
     json!({"op_id":id,"start_day":TODAY,"measure":"words","scope":"all","period":"day","target":800,"pin":true})
 }
 

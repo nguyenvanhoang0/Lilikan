@@ -24,6 +24,7 @@ use lilikan_core::{
             RelSkillTreeCreateReq, RelSkillTreeCreateRes, RelSkillTreeGetReq, RelSkillTreeGetRes,
             RelSkillTreeListReq, RelSkillTreeListRes, RelSkillTreeRenameReq, RelSkillTreeRenameRes,
             RelSkillTreeRestoreReq, RelSkillTreeRestoreRes, RelSpansSetReq, RelSpansSetRes,
+            RelTransferReq, RelTransferRes, RelTransferUndoReq, RelTransferUndoRes,
             RelTypeCreateReq, RelTypeCreateRes, RelTypeListReq, RelTypeListRes,
             RelTypeRemovalPreviewReq, RelTypeRemovalPreviewRes, RelTypeRemoveReq, RelTypeRemoveRes,
             RelTypeRestoreReq, RelTypeRestoreRes, RelTypeSeedReq, RelTypeSeedRes, RelUpdateReq,
@@ -560,5 +561,33 @@ pub(crate) fn rel_skill_record_remove(
         &WikiReadProvider,
         &TimelineReadProvider,
         req,
+    )
+}
+
+#[tauri::command]
+pub(crate) fn rel_transfer(
+    state: State<'_, AppState>,
+    req: RelTransferReq,
+) -> Result<RelTransferRes, AppError> {
+    commands::rel_transfer(
+        &state.session()?.vault,
+        &WikiReadProvider,
+        &TimelineReadProvider,
+        req,
+        utc_now_ms()?,
+    )
+}
+
+#[tauri::command]
+pub(crate) fn rel_transfer_undo(
+    state: State<'_, AppState>,
+    req: RelTransferUndoReq,
+) -> Result<RelTransferUndoRes, AppError> {
+    commands::rel_transfer_undo(
+        &state.session()?.vault,
+        &WikiReadProvider,
+        &TimelineReadProvider,
+        req,
+        utc_now_ms()?,
     )
 }

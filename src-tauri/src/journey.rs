@@ -1,5 +1,5 @@
 //! Lệnh Hành trình viết trên Thư viện của phiên kho hiện hành.
-use crate::state::{AppState, utc_now_ms};
+use crate::state::{AppState, Session, utc_now_ms};
 use lilikan_core::{
     common::error::AppError,
     modules::m08_journey::{
@@ -8,6 +8,14 @@ use lilikan_core::{
     },
 };
 use tauri::State;
+
+/// Lượt ghi xong là phần chưa sao lưu (P-G65). Ghim chỉ là lựa chọn hiển thị nên không tính.
+fn noted<T>(session: &Session, result: Result<T, AppError>) -> Result<T, AppError> {
+    if result.is_ok() {
+        session.automatic.note_journal_saved();
+    }
+    result
+}
 
 // Lọc theo Quyển có thể dò xa trong nhật ký (P-G20, ca 8) nên không chạy trên luồng cửa sổ.
 #[tauri::command(async)]
@@ -44,10 +52,13 @@ pub(crate) fn jour_note_add(
     req: JourNoteAddReq,
 ) -> Result<JourNoteAddRes, AppError> {
     let session = state.session()?;
-    commands::jour_note_add(
-        &Journey::new(&session.vault, session.library_id()?),
-        req,
-        utc_now_ms()?,
+    noted(
+        &session,
+        commands::jour_note_add(
+            &Journey::new(&session.vault, session.library_id()?),
+            req,
+            utc_now_ms()?,
+        ),
     )
 }
 
@@ -57,7 +68,10 @@ pub(crate) fn jour_note_edit(
     req: JourNoteEditReq,
 ) -> Result<JourNoteEditRes, AppError> {
     let session = state.session()?;
-    commands::jour_note_edit(&Journey::new(&session.vault, session.library_id()?), req)
+    noted(
+        &session,
+        commands::jour_note_edit(&Journey::new(&session.vault, session.library_id()?), req),
+    )
 }
 
 #[tauri::command]
@@ -66,7 +80,10 @@ pub(crate) fn jour_note_delete(
     req: JourNoteDeleteReq,
 ) -> Result<JourNoteDeleteRes, AppError> {
     let session = state.session()?;
-    commands::jour_note_delete(&Journey::new(&session.vault, session.library_id()?), req)
+    noted(
+        &session,
+        commands::jour_note_delete(&Journey::new(&session.vault, session.library_id()?), req),
+    )
 }
 
 #[tauri::command]
@@ -84,10 +101,13 @@ pub(crate) fn jour_milestone_create(
     req: JourMilestoneCreateReq,
 ) -> Result<JourMilestoneCreateRes, AppError> {
     let session = state.session()?;
-    commands::jour_milestone_create(
-        &Journey::new(&session.vault, session.library_id()?),
-        req,
-        utc_now_ms()?,
+    noted(
+        &session,
+        commands::jour_milestone_create(
+            &Journey::new(&session.vault, session.library_id()?),
+            req,
+            utc_now_ms()?,
+        ),
     )
 }
 
@@ -97,7 +117,10 @@ pub(crate) fn jour_milestone_rename(
     req: JourMilestoneRenameReq,
 ) -> Result<JourMilestoneRenameRes, AppError> {
     let session = state.session()?;
-    commands::jour_milestone_rename(&Journey::new(&session.vault, session.library_id()?), req)
+    noted(
+        &session,
+        commands::jour_milestone_rename(&Journey::new(&session.vault, session.library_id()?), req),
+    )
 }
 
 #[tauri::command]
@@ -106,7 +129,13 @@ pub(crate) fn jour_milestone_reached_set(
     req: JourMilestoneReachedSetReq,
 ) -> Result<JourMilestoneReachedSetRes, AppError> {
     let session = state.session()?;
-    commands::jour_milestone_reached_set(&Journey::new(&session.vault, session.library_id()?), req)
+    noted(
+        &session,
+        commands::jour_milestone_reached_set(
+            &Journey::new(&session.vault, session.library_id()?),
+            req,
+        ),
+    )
 }
 
 #[tauri::command]
@@ -115,7 +144,13 @@ pub(crate) fn jour_milestone_hidden_set(
     req: JourMilestoneHiddenSetReq,
 ) -> Result<JourMilestoneHiddenSetRes, AppError> {
     let session = state.session()?;
-    commands::jour_milestone_hidden_set(&Journey::new(&session.vault, session.library_id()?), req)
+    noted(
+        &session,
+        commands::jour_milestone_hidden_set(
+            &Journey::new(&session.vault, session.library_id()?),
+            req,
+        ),
+    )
 }
 
 #[tauri::command]
@@ -178,10 +213,13 @@ pub(crate) fn jour_goal_create(
     req: JourGoalCreateReq,
 ) -> Result<JourGoalCreateRes, AppError> {
     let session = state.session()?;
-    commands::jour_goal_create(
-        &Journey::new(&session.vault, session.library_id()?),
-        req,
-        utc_now_ms()?,
+    noted(
+        &session,
+        commands::jour_goal_create(
+            &Journey::new(&session.vault, session.library_id()?),
+            req,
+            utc_now_ms()?,
+        ),
     )
 }
 
@@ -191,7 +229,10 @@ pub(crate) fn jour_goal_target_set(
     req: JourGoalTargetSetReq,
 ) -> Result<JourGoalTargetSetRes, AppError> {
     let session = state.session()?;
-    commands::jour_goal_target_set(&Journey::new(&session.vault, session.library_id()?), req)
+    noted(
+        &session,
+        commands::jour_goal_target_set(&Journey::new(&session.vault, session.library_id()?), req),
+    )
 }
 
 #[tauri::command]
@@ -200,7 +241,10 @@ pub(crate) fn jour_goal_paused_set(
     req: JourGoalPausedSetReq,
 ) -> Result<JourGoalPausedSetRes, AppError> {
     let session = state.session()?;
-    commands::jour_goal_paused_set(&Journey::new(&session.vault, session.library_id()?), req)
+    noted(
+        &session,
+        commands::jour_goal_paused_set(&Journey::new(&session.vault, session.library_id()?), req),
+    )
 }
 
 #[tauri::command]
@@ -209,7 +253,10 @@ pub(crate) fn jour_goal_archive(
     req: JourGoalArchiveReq,
 ) -> Result<JourGoalArchiveRes, AppError> {
     let session = state.session()?;
-    commands::jour_goal_archive(&Journey::new(&session.vault, session.library_id()?), req)
+    noted(
+        &session,
+        commands::jour_goal_archive(&Journey::new(&session.vault, session.library_id()?), req),
+    )
 }
 
 #[tauri::command]
@@ -218,7 +265,10 @@ pub(crate) fn jour_goal_restore(
     req: JourGoalRestoreReq,
 ) -> Result<JourGoalRestoreRes, AppError> {
     let session = state.session()?;
-    commands::jour_goal_restore(&Journey::new(&session.vault, session.library_id()?), req)
+    noted(
+        &session,
+        commands::jour_goal_restore(&Journey::new(&session.vault, session.library_id()?), req),
+    )
 }
 
 #[tauri::command]

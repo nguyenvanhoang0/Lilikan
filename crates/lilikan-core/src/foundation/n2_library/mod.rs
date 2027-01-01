@@ -2,6 +2,12 @@
 
 mod chapter;
 mod chapter_moves;
+mod chapter_split;
+pub use chapter_split::{
+    ChapterSplitPoint, LibChapterSplitPreviewReq, LibChapterSplitPreviewRes, LibChapterSplitReq,
+    LibChapterSplitRes, LibChapterSplitUndoReq, LibChapterSplitUndoRes, lib_chapter_split,
+    lib_chapter_split_preview, lib_chapter_split_undo, split_docs,
+};
 mod chapter_stages;
 pub use chapter_moves::*;
 pub use chapter_stages::*;
@@ -46,6 +52,7 @@ mod review_commands;
 pub use review_commands::*;
 mod review_places;
 pub use review_places::*;
+mod numbering;
 pub mod shared_refs;
 mod storage;
 mod story;
@@ -53,6 +60,7 @@ mod structure;
 mod translation_places;
 pub(super) mod update;
 mod volume;
+mod volume_chapters_move;
 mod volume_lifecycle;
 mod volume_order;
 mod volume_restore_items;
@@ -63,6 +71,7 @@ pub(in crate::foundation) use draft_placement::{
     draft_sort_key, draft_volume, place_draft, require_draft_volume,
 };
 pub use images::*;
+pub(crate) use numbering::{chapter_no_sql, main_offset_sql};
 pub use progress::*;
 pub(super) use storage::ensure_library_scope;
 pub use storage::library_scope_id;
@@ -73,6 +82,9 @@ pub use translation_places::{
 };
 pub use update::*;
 pub use volume::*;
+pub use volume_chapters_move::{
+    LibVolumeChaptersMoveReq, LibVolumeChaptersMoveRes, lib_volume_chapters_move,
+};
 pub use volume_lifecycle::{
     PreviousVolumePlacement, VolumeLifecycleAction, VolumeLifecycleHook, VolumeLifecycleOperation,
     VolumePlacement, invalidate_volume_undo_placement,

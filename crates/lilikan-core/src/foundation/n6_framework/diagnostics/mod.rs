@@ -78,6 +78,27 @@ pub fn previous_run_outcome(directory: &Path) -> Result<Option<RunOutcome>, AppE
     storage::previous_run_outcome(directory)
 }
 
+/// Một lần lưu, sao lưu hay phục hồi không xong mà máy này đã ghi. Chỉ có mã và giờ, không có tên, chữ của
+/// truyện hay đường dẫn, để tác giả gửi đi được (P-F88, ca 20).
+#[derive(Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct DiagFailureLine {
+    pub kind: SampleKind,
+    /// Mã ở `loi.toml`.
+    pub code: String,
+    /// Từ lúc bắt đầu tới lúc hết hoặc tới lượt lỗi cuối.
+    #[ts(type = "number")]
+    pub duration_ms: i64,
+    #[ts(type = "number")]
+    pub recorded_utc_ms: i64,
+}
+
+/// Các dòng lỗi còn trong hạn giữ `giu_chan_doan`, cũ trước. Chỉ đọc, và không cần kho nào đang mở. Rỗng khi máy
+/// chưa ghi dòng nào.
+pub fn failure_lines(directory: &Path) -> Result<Vec<DiagFailureLine>, AppError> {
+    storage::failure_lines(directory, utc_now_ms())
+}
+
 codes! {
     /// Các mốc HP-01, dùng chung cho mọi cửa sổ trong tiến trình.
     #[derive(Clone, Copy, Debug, Deserialize, Serialize, TS)]
@@ -117,7 +138,8 @@ codes! {
 codes! {
     /// Loại của mẫu chỉ gồm một mã, một khoảng thời gian và mốc lịch (P-G26, P-G41). Thêm loại mới thì
     /// thêm khóa `<loại>_kind` ở `danh_muc_ma.toml [diagnostics]`.
-    #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, TS)]
+    #[ts(export)]
     SampleKind {
         SearchIndex => "search_index",
         /// Đợt lỗi lưu của một bài đã qua: khoảng thời gian từ lượt lỗi đầu tới lượt lưu được.

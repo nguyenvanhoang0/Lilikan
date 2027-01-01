@@ -13,6 +13,10 @@ mod automatic;
 mod backup;
 mod library;
 
+/// Hạn tổng cho một lượt sao lưu, nhập hay phục hồi trong bộ thử. Ca chờ theo tiến độ của lượt; hạn chỉ để ca
+/// treo thì đỏ, nên dài hơn nhiều so với một lượt trên máy CI chậm (phiếu P-F88, ca 10).
+pub(crate) const WAIT: Duration = Duration::from_secs(60);
+
 #[test]
 fn job_status_reads_committed_progress_and_cancel_keeps_done() {
     // Nghiệm thu P-B24: lệnh trạng thái đọc tiến độ bền, hủy việc đã xong giữ Done.
@@ -104,7 +108,7 @@ fn running_job_cancels_at_batch_boundary_and_status_keeps_error() {
                 vault.run_job(job_id, cancel, |_, position| {
                     if position == 0 {
                         entered.send(()).unwrap();
-                        wait_release.recv_timeout(Duration::from_secs(15)).unwrap();
+                        wait_release.recv_timeout(WAIT).unwrap();
                         return Ok(JobBatch::More(std::num::NonZeroU32::MIN));
                     }
                     assert_eq!(position, 1);
@@ -116,7 +120,7 @@ fn running_job_cancels_at_batch_boundary_and_status_keeps_error() {
             },
         )
         .unwrap();
-    wait_entered.recv_timeout(Duration::from_secs(15)).unwrap();
+    wait_entered.recv_timeout(WAIT).unwrap();
     let request = json!({"op_id": Uuid::new_v4(), "job_id": job_id});
     assert_eq!(
         app.call("vault_job_cancel", request.clone()),
@@ -672,7 +676,7 @@ fn story_package(
 }
 
 pub(crate) fn finish(app: &Harness, job_id: Uuid) -> serde_json::Value {
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
+    let deadline = std::time::Instant::now() + WAIT;
     loop {
         let status = app.call("vault_job_status", json!({ "job_id": job_id }));
         if matches!(
@@ -682,7 +686,8 @@ pub(crate) fn finish(app: &Harness, job_id: Uuid) -> serde_json::Value {
             return status;
         }
         assert!(std::time::Instant::now() < deadline, "{status}");
-        std::thread::yield_now();
+        // Nhường máy cho lượt đang chạy, không quay vòng chiếm một nhân.
+        std::thread::sleep(Duration::from_millis(5));
     }
 }
 
@@ -797,9 +802,9 @@ fn journal_backup_setting_is_written_through_cfg_local_set() {
         );
         let status = finish(&app, job);
         assert_eq!(status["phase"], "done", "{status}");
-        status["receipt"]["journal_included"].clone()
+        status["receipt"]["journal"]["status"].clone()
     };
-    assert_eq!(backup(Uuid::new_v4()), true);
+    assert_eq!(backup(Uuid::new_v4()), "present");
     let request = json!({"op_id": Uuid::new_v4(), "key": "journal.in_backup", "target": null, "value": false});
     for _ in 0..2 {
         assert_eq!(
@@ -817,7 +822,7 @@ fn journal_backup_setting_is_written_through_cfg_local_set() {
     )
     .unwrap();
     assert_eq!(setting.value, false);
-    assert_eq!(backup(Uuid::new_v4()), false);
+    assert_eq!(backup(Uuid::new_v4()), "not_included");
     assert!(journal.is_file());
     let mut invalid = request;
     invalid["op_id"] = json!(Uuid::new_v4());

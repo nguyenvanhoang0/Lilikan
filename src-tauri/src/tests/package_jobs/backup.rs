@@ -36,7 +36,7 @@ impl PackageCodec for WikiFixture {
         let capture = self.capture.lock().unwrap().take();
         if let Some((entered, release)) = capture {
             entered.send(()).unwrap();
-            release.recv_timeout(Duration::from_secs(15)).unwrap();
+            release.recv_timeout(WAIT).unwrap();
         }
         Ok(ModuleRecords::default())
     }
@@ -133,7 +133,7 @@ fn backup_list_keeps_verified_coverage_while_shared_wiki_is_being_captured() {
         app.call("vault_backup_now", backup.clone())["job_id"],
         second.to_string()
     );
-    wait_entered.recv_timeout(Duration::from_secs(15)).unwrap();
+    wait_entered.recv_timeout(WAIT).unwrap();
     let running = app.call("vault_backup_list", request.clone());
     assert_eq!(running["state"], "running");
     assert_eq!(running["generations"], covered["generations"]);
@@ -162,7 +162,7 @@ fn backup_list_keeps_verified_coverage_while_shared_wiki_is_being_captured() {
         app.call("vault_backup_now", backup)["job_id"],
         cancelled.to_string()
     );
-    wait_entered.recv_timeout(Duration::from_secs(15)).unwrap();
+    wait_entered.recv_timeout(WAIT).unwrap();
     let cancel = app.call(
         "vault_job_cancel",
         json!({"job_id": cancelled, "op_id": Uuid::new_v4()}),

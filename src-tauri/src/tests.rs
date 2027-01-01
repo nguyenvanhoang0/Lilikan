@@ -51,7 +51,9 @@ mod archive_doc;
 // Đọc cấu hình hiệu lực và library_id cho màn (P-C26).
 mod configuration;
 // Đặt ngôn ngữ mặc định cho Truyện, Quyển (P-C40).
+mod recording_setting;
 mod scope_setting;
+mod story_settings;
 mod writing_settings;
 
 // Đóng và đọc kết cục sự cố cửa sổ (P-B16).
@@ -66,6 +68,9 @@ mod rename;
 // Tạo và liệt kê Bản thảo (P-B59).
 mod drafts;
 mod edit_rights;
+
+// Mốc cuối phiên theo chuỗi lượt lưu của giao diện (P-F44).
+mod session_end;
 
 // Mốc cũ hỏng không chặn lượt mở (P-G40).
 mod damaged_history;
@@ -91,6 +96,7 @@ mod missing_folder;
 mod package_export;
 mod package_jobs;
 mod relation;
+mod restore_journal;
 mod resume_archive;
 mod search;
 mod search_sources;

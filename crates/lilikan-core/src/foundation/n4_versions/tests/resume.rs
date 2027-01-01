@@ -3,7 +3,7 @@ use serde_json::json;
 use super::*;
 use crate::foundation::n3_editor::{EdResumeGetReq, EdResumeSetReq, ResumePoint, ResumeScope};
 
-// Nghiệm thu P-A08 · A05-B1: hai phạm vi Viết tiếp đổi cùng bản chính, giữ đích không gian khác Doc.
+// Nghiệm thu P-A08 · A05-B1: hai phạm vi Viết tiếp đổi cùng chỗ viết, giữ đích không gian khác Doc.
 #[test]
 fn choosing_main_retargets_doc_and_only_the_matching_space() {
     let dir = TestDirectory::new();
@@ -75,6 +75,9 @@ fn choosing_main_retargets_doc_and_only_the_matching_space() {
 
     let req = main_req(&editor, target, Some(v1));
     let set = ver_set_main(&vault, req, 3).unwrap();
+    // Đặt bản chính không dời điểm nào (P-F46); chuyển chỗ viết mới dời.
+    assert_eq!(read("matching", ResumeScope::Space).revision_id, tip_v2);
+    work_on(&vault, target, v1, 3);
     for (key, scope) in [
         ("matching", ResumeScope::Doc(target)),
         ("matching", ResumeScope::Space),
@@ -215,6 +218,7 @@ fn review_a08_b1_resume_opens_and_saves_on_the_selected_tip() {
         }
 
         ver_set_main(&vault, main_req(&editor, target, Some(old_version)), 3).unwrap();
+        work_on(&vault, target, old_version, 3);
         let scope = if space {
             ResumeScope::Space
         } else {
@@ -411,9 +415,9 @@ fn check_resume_destination(choose_main: bool, saved: SavedPoint) {
     match saved {
         SavedPoint::OlderMain => {}
         SavedPoint::OnTip if choose_main => {
-            // A08-B1: chọn lại bản chính khi đang ở phiên bản khác chuyển cả hai điểm.
+            // A08-B1: chuyển chỗ viết về bản chính khi đang ở phiên bản khác chuyển cả hai điểm.
             remember(copy.version_id, copy_tip);
-            ver_set_main(&vault, main_req(&editor, target, Some(main)), 4).unwrap();
+            work_on(&vault, target, main, 4);
         }
         SavedPoint::OnTip => remember(main, main_tip),
         SavedPoint::OtherVersion => remember(copy.version_id, copy_tip),

@@ -6,9 +6,11 @@
   import {
     blocksOf,
     runsOf,
+    splitRuns,
     typeOf,
     type Place,
     type PlaceKind,
+    type TextRange,
   } from "./compare";
 
   interface Props {
@@ -16,6 +18,8 @@
     content: JsonValue;
     // Kiểu khác của từng đoạn, theo vị trí.
     marks?: ReadonlyMap<number, readonly PlaceKind[]>;
+    // Chữ khác với bản kia trong từng đoạn «Sửa», theo vị trí.
+    words?: ReadonlyMap<number, readonly TextRange[]>;
     // Chỗ đang xem, và khung này là bản nào của chỗ đó.
     place?: Place;
     side?: "before" | "after";
@@ -30,6 +34,7 @@
     heading,
     content,
     marks = new Map(),
+    words = new Map(),
     place,
     side = "before",
     actions,
@@ -64,7 +69,7 @@
   });
 </script>
 
-<section class="pane" aria-label={heading}>
+<section class="pane" class:bare aria-label={heading}>
   {#if !bare}
     <header>
       <h2>{heading}</h2>
@@ -105,15 +110,18 @@
             </span>
           {/if}
           <p>
-            {#each runsOf(node) as { text, bold, italic, underline, strike, link }, run (run)}<span
+            {#each splitRuns(runsOf(node), words.get(position) ?? []) as { text, differs, bold, italic, underline, strike, link }, run (run)}<svelte:element
+                this={differs ? (side === "before" ? "del" : "ins") : "span"}
                 class:bold
                 class:italic
                 class:underline={underline || link}
                 class:strike
                 class:link
               >
-                {text}
-              </span>{/each}
+                {#if differs}<span class="spoken">
+                    {t(`versions.compare.word_${side}`)}
+                  </span>{/if}{text}
+              </svelte:element>{/each}
           </p>
         </div>
       {/if}
@@ -131,6 +139,20 @@
     border-radius: var(--radius-control);
     background: var(--color-paper);
     overflow: hidden;
+  }
+
+  /* Khung của Soạn thảo đã có viền và lề: thêm một lớp nữa chỉ bớt chỗ của chữ. */
+  .pane.bare {
+    border: 0;
+    border-radius: 0;
+  }
+
+  .bare .text {
+    padding-inline: 0;
+  }
+
+  .bare .block {
+    padding-inline: var(--space-2);
   }
 
   header {
@@ -230,6 +252,32 @@
     margin: 0;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
+  }
+
+  /* «Sửa» chỉ tô đoạn; đây là đúng chữ khác. Gạch chân bằng bóng để không lẫn với chữ gạch chân của tác giả. */
+  del,
+  ins {
+    border-radius: var(--radius-paper);
+    background: color-mix(in srgb, var(--color-accent) 32%, transparent);
+    box-shadow: inset 0 calc(-1 * var(--focus-ring-width)) var(--color-accent);
+    text-decoration: none;
+    box-decoration-break: clone;
+  }
+
+  del {
+    background: color-mix(in srgb, var(--color-error) 24%, transparent);
+    box-shadow: inset 0 calc(-1 * var(--focus-ring-width)) var(--color-error);
+  }
+
+  /* Chỉ cho trình đọc màn hình; không theo chữ khi sao chép. */
+  .spoken {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    user-select: none;
   }
 
   .bold {

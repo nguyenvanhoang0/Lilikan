@@ -1,7 +1,10 @@
-// Trí nhớ theo máy của hai dòng nhắc ở Thư viện (phiếu P-E78): dòng chỗ đặt kho, và dòng bản sao lưu cùng ổ với
-// bản đang viết. Không đọc hay ghi được `localStorage` thì coi như chưa nhớ gì; app vẫn chạy như thường.
+// Trí nhớ theo máy của các dòng nhắc ở Thư viện: dòng chỗ đặt kho, dòng bản sao lưu cùng ổ với bản đang viết
+// (phiếu P-E78), và dòng kho bản sao có chữ mới (phiếu P-F88). Không đọc hay ghi được `localStorage` thì coi như chưa nhớ gì; app vẫn chạy như thường.
+import type { VaultRegistryItem } from "../../types/gen/VaultRegistryItem";
+
 const PLACE_KEY = "lilikan.vault-place-hidden";
 const SAME_DRIVE_KEY = "lilikan.same-drive";
+const WRITTEN_COPY_KEY = "lilikan.written-copy-hidden";
 // Nhắc từ ngày thứ ba mở app với kho này (chủ dự án chốt 30/12).
 const NOTICE_DAY = 3;
 
@@ -36,6 +39,34 @@ export function sameDriveDue(vaultId: string, now = new Date()): boolean {
 export function hideSameDriveNotice(vaultId: string): void {
   write(sameDriveKey(vaultId), { ...readSameDrive(vaultId), hidden: true });
 }
+
+// Kho bản sao của `primary` vừa có chữ mới gần đây nhất mà tác giả chưa ẩn dòng nhắc; `null` khi không có.
+export function writtenCopyOf(
+  items: readonly VaultRegistryItem[],
+  primary: string,
+): (VaultRegistryItem & { last_written_utc_ms: number }) | null {
+  const written = items.filter(
+    (item): item is VaultRegistryItem & { last_written_utc_ms: number } =>
+      item.copy_of !== null &&
+      item.primary_folder === primary &&
+      item.last_written_utc_ms !== null &&
+      item.last_written_utc_ms > hiddenWriting(item.vault_folder),
+  );
+  written.sort((a, b) => b.last_written_utc_ms - a.last_written_utc_ms);
+  return written[0] ?? null;
+}
+
+// Nhớ tới lượt viết này: viết thêm ở bản sao thì dòng hiện lại.
+export function hideWrittenCopy(folder: string, writtenMs: number): void {
+  write(writtenCopyKey(folder), writtenMs);
+}
+
+function hiddenWriting(folder: string): number {
+  const stored = read(writtenCopyKey(folder));
+  return typeof stored === "number" ? stored : 0;
+}
+
+const writtenCopyKey = (folder: string) => `${WRITTEN_COPY_KEY}.${folder}`;
 
 // Theo mã kho, không theo đường dẫn: dời thư mục kho không làm dòng nhắc hiện lại.
 const sameDriveKey = (vaultId: string) => `${SAME_DRIVE_KEY}.${vaultId}`;

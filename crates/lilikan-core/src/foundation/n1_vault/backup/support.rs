@@ -17,11 +17,17 @@ use crate::{
             package::{PackageScope, StagingIo},
             storage::{DbFile, Vault},
         },
-        n6_framework::configuration::{CfgLocalGetReq, cfg_local_get},
+        n6_framework::{
+            configuration::{CfgLocalGetReq, cfg_local_get},
+            session_recorder::journal_continues,
+        },
     },
 };
 
-use super::publications::{JOURNAL, Source, hash_file};
+use super::{
+    JournalMark, JournalMarkReader,
+    publications::{JOURNAL, Source, hash_file},
+};
 
 pub(super) fn source(vault: &Vault, scope: PackageScope) -> Result<Source, AppError> {
     vault.read(DbFile::Workspace, |conn| {
@@ -303,10 +309,15 @@ pub(super) struct JournalSnapshot {
     path: PathBuf,
     pub bytes: u64,
     pub hash: String,
+    /// Đọc trong chính ảnh chụp.
+    pub mark: Option<JournalMark>,
 }
 
 impl JournalSnapshot {
-    pub fn prepare(vault: &Vault) -> Result<Self, AppError> {
+    pub fn prepare(
+        vault: &Vault,
+        read_mark: Option<&JournalMarkReader<'_>>,
+    ) -> Result<Self, AppError> {
         let path = vault.directory().join(JOURNAL_SNAPSHOT);
         // Chỉ lượt đã giữ hàng đợi kho mới sở hữu ảnh chụp cục bộ này.
         File::create_new(&path)?;
@@ -314,6 +325,7 @@ impl JournalSnapshot {
             path,
             bytes: 0,
             hash: String::new(),
+            mark: None,
         };
         let target = snapshot.path.to_str().ok_or_else(|| {
             AppError::new("io.unreadable").with_detail("Journal snapshot has no Unicode path")
@@ -330,9 +342,21 @@ impl JournalSnapshot {
         if checked != "ok" {
             return Err(AppError::new("io.unreadable").with_detail("Invalid journal snapshot"));
         }
+        snapshot.mark = read_mark.map(|read| read(&copy)).transpose()?;
         snapshot.bytes = snapshot.path.metadata()?.len();
         snapshot.hash = hash_file(&snapshot.path)?;
         Ok(snapshot)
+    }
+
+    /// Nhật ký trong thế hệ `older` có phải phần trước của ảnh chụp này không. Không đọc được thì coi là không.
+    pub fn continues(&self, older: &Path) -> bool {
+        let open = |path: &Path| {
+            Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)
+                .map_err(AppError::from)
+        };
+        open(&older.join(JOURNAL))
+            .and_then(|older| journal_continues(&older, &open(&self.path)?))
+            .unwrap_or(false)
     }
 
     pub fn save(&self, io: StagingIo<'_>, stage: &Path) -> Result<(), AppError> {

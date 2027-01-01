@@ -131,6 +131,8 @@ pub use places::{PropositionPlaces, set_orphan_hidden};
 pub use review_places::{PropositionReviewNames, PropositionReviewPlaces};
 mod turns;
 pub use turns::{add_profile_answer, create_turn, reorder_turns, set_turn_hidden, update_turn};
+mod text_move;
+pub use text_move::PropositionTextMove;
 mod turn_removal;
 pub use turn_removal::{remove_turn, restore_turn};
 mod summaries;
