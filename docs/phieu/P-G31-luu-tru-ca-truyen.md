@@ -104,8 +104,8 @@ Giao diện: mục ở ⋯ của Truyện do [P-E82](P-E82-sap-lai-trang-truyen.
 - **Lỗi có sẵn, ngoài phạm vi:** `tl_scene_archive` với cảnh ở Timeline độc lập trả `input.invalid`, vì điểm nối của `m07_facts` coi Thư viện là Truyện (`readable_story`). Bộ thử ca 14 gọi thẳng lõi để tránh.
 - **Tiêu hao:** một phiên; không đo được % hạn mức.
 
-**Câu hỏi cho TL:**
+- **Sửa vòng 1** (Quyết định TL 1/1 08:40, câu 1): lõi từ chối vì khung chính còn giữ Doc của Truyện thì adapter trả quyền rồi cất lại một lần. Không trả quyền khi lượt lưu cuối của Doc đó lỗi hoặc chưa trả kết quả, nên vẫn `conflict.edit_rights`; đây là phần còn lại của ca 4. Cất lỗi sau khi trả thì khung nhận lại quyền. Năm ca: hai ca TL nêu, ba ca kề bên.
+- **P-E82 cần biết:** adapter không thấy chữ chưa gửi đi. Màn phải chờ lưu xong rồi mới gọi `vault_archive`, như khi rời Soạn thảo.
+- **Giới hạn:** lượt lưu lỗi rồi tác giả chọn bỏ chữ thì Truyện vẫn chưa cất được tới khi Doc đó lưu được, hoặc khung chính mở Doc ở Truyện khác, vì adapter không biết chữ đã bỏ.
 
-1. Khung chính giữ quyền sửa tới khi mở Doc khác. Vừa viết Truyện rồi về Kệ bấm Lưu trữ thì luôn nhận `conflict.edit_rights`, và chưa có lệnh nào trả quyền. Đã làm đúng phiếu (không tự xả khóa). Đề xuất: adapter xả quyền của khung chính như đang làm với Chương, bản thảo, sau khi app đã lưu xong.
-2. Thứ tự trong Truyện đã cất: từng Quyển theo danh sách Quyển, trong đó Chương rồi bản thảo; mục ngoài Quyển đứng sau. Có cần xen Chương ngoài Quyển theo mạch kể không?
-3. `ver_*`, `tr_*`, `pub_*`, một số `cal_*` vẫn đọc được theo ID khi Truyện ở Lưu trữ (danh sách ở thân PR). Có chặn hết không? Chặn `ver_*` thì cần lối khác để đọc bài viết của hồ sơ.
+Câu 2, 3 TL đã chốt: giữ như PR.

@@ -124,7 +124,7 @@ impl Shelf {
         req["op_id"] = json!(op());
         self.app().invoke(cmd, req).unwrap_err()
     }
-    /// Mở Chương của Truyện khác ở khung chính, vì khung chính giữ quyền sửa tới khi mở Doc khác.
+    /// Mở Chương của Truyện khác ở khung chính.
     fn leave(&self) {
         let context = self
             .app()
@@ -134,7 +134,7 @@ impl Shelf {
         self.app()
             .open_main(&json!({"context_id":context,"doc_id":chapter["doc_id"]}));
     }
-    /// Cất Truyện, trả mã lượt. Khung chính phải đang ở Truyện khác.
+    /// Cất Truyện, trả mã lượt.
     fn store(&self) -> Value {
         let request = self.case.archive(self.case.story.0);
         self.app().call("vault_archive", request.clone());

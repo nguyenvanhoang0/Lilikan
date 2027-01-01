@@ -1,4 +1,6 @@
 //! Cất, khôi phục và hoàn tác cả một Truyện (Bảng ca 1–10, 13).
+use lilikan_core::{common::id::DocId, foundation::n3_editor::DocTarget};
+
 use super::*;
 use crate::tests::{
     vault_discovery::{back_up, restore as restore_package},
@@ -33,6 +35,39 @@ impl Shelf {
             .flat_map(|sql| self.case.rows(sql))
             .map(|row| row.iter().map(|cell| json!(format!("{cell:?}"))).collect())
             .collect()
+    }
+    /// Khung chính lưu một đoạn cho Doc của Truyện.
+    fn write(&self, doc: &Value, revision: &Value, text: &str) -> Result<Value, Value> {
+        self.write_at(&json!(self.case.context), doc, revision, text)
+    }
+    fn write_at(
+        &self,
+        context: &Value,
+        doc: &Value,
+        revision: &Value,
+        text: &str,
+    ) -> Result<Value, Value> {
+        self.app().invoke(
+            "ed_doc_save",
+            json!({"op_id":op(),"context_id":context,"doc_id":doc,"pane_id":PANE_ID,
+                   "expected_rev":revision,"save_kind":"manual","content":text_content(text)}),
+        )
+    }
+    /// Đích và mã quyền khung chính đang giữ.
+    fn grant(&self) -> Option<(DocTarget, Uuid)> {
+        let session = self.app().state().session().unwrap();
+        let grant = session.lock_grant().unwrap();
+        grant.as_ref().map(|held| (held.target, held.token))
+    }
+    /// Cất Truyện bị từ chối vì khung chính còn giữ `doc`, và khung vẫn giữ đúng quyền cũ.
+    fn assert_held_by(&self, doc: &Value) {
+        let held = self.grant();
+        let error = self.fail("vault_archive", json!({"object_id":self.story()}));
+        assert_eq!(error["code"], "conflict.edit_rights");
+        let detail: Value = serde_json::from_str(error["detail"].as_str().unwrap()).unwrap();
+        assert_eq!(detail, json!({"doc_id":doc}));
+        assert!(self.on_shelf());
+        assert_eq!(self.grant(), held);
     }
     fn on_shelf(&self) -> bool {
         let shelf = self.app().call("lib_shelf_list", json!({}));
@@ -115,26 +150,92 @@ fn an_item_cannot_leave_a_stored_story_alone() {
     );
 }
 
-// Ca 4: khung chính còn giữ quyền sửa một Doc của Truyện.
+// Ca 4: vừa viết xong rồi cất. Chữ đã lưu hết thì khung chính trả quyền, không phải mở Truyện khác trước.
 #[test]
-fn a_document_held_for_editing_keeps_the_story_out_of_the_archive() {
+fn a_story_just_written_can_be_stored() {
     let f = Shelf::new();
     let doc = f.case.doc(f.case.chapters[3]);
     let revision = f.case.revision(&doc);
-    let error = f.fail("vault_archive", json!({"object_id":f.story()}));
-    assert_eq!(error["code"], "conflict.edit_rights");
-    let detail: Value = serde_json::from_str(error["detail"].as_str().unwrap()).unwrap();
-    assert_eq!(detail, json!({"doc_id":doc}));
-    assert!(f.on_shelf());
-    // Quyền không bị xả: khung vẫn lưu tiếp được.
-    f.made(
-        "ed_doc_save",
-        json!({"context_id":f.case.context,"doc_id":doc,"pane_id":PANE_ID,"expected_rev":revision,
-               "save_kind":"manual","content":text_content("Chữ chưa lưu.")}),
-    );
-    // Quyền ở Truyện khác không cản.
-    f.archive();
+    let saved = f.write(&doc, &revision, "Vừa viết xong.").unwrap();
+    f.store();
     assert!(!f.on_shelf());
+    // Khung cũ hết quyền thật: lượt lưu muộn không ghi vào Truyện đã cất.
+    let late = f.write(&doc, &saved["revision_id"], "Muộn.").unwrap_err();
+    assert_eq!(late["code"], "conflict.edit_rights");
+
+    f.restore();
+    assert_eq!(f.case.revision(&doc), saved["revision_id"]);
+    f.write(&doc, &saved["revision_id"], "Viết tiếp.").unwrap();
+}
+
+// Ca 4: lượt lưu cuối bị lỗi thì chữ còn ở khung, Truyện không được cất.
+#[test]
+fn text_that_failed_to_save_keeps_the_story_out_of_the_archive() {
+    let f = Shelf::new();
+    let doc = f.case.doc(f.case.chapters[3]);
+    let revision = f.case.revision(&doc);
+    let stale = json!(Uuid::new_v4());
+    f.write(&doc, &stale, "Chữ chưa lưu.").unwrap_err();
+    f.assert_held_by(&doc);
+    // Quyền không bị xả: khung vẫn lưu lại được, lưu xong thì cất được.
+    f.write(&doc, &revision, "Chữ chưa lưu.").unwrap();
+    f.store();
+    assert!(!f.on_shelf());
+}
+
+// Ca 4, kề bên: lượt lưu chưa trả kết quả cũng là chữ chưa chắc đã lưu.
+#[test]
+fn a_save_still_running_keeps_the_story_out_of_the_archive() {
+    let f = Shelf::new();
+    let doc = f.case.doc(f.case.chapters[3]);
+    f.case.revision(&doc);
+    let target = DocTarget {
+        context_id: f.case.context,
+        doc_id: DocId(id(&doc)),
+    };
+    let session = f.app().state().session().unwrap();
+    let saving = session.save_outages.observe(target, || {
+        f.assert_held_by(&doc);
+        Ok(())
+    });
+    saving.unwrap();
+    f.store();
+    assert!(!f.on_shelf());
+}
+
+// Ca 4, kề bên: bài ở Truyện khác không cản, kể cả khi lưu lỗi, và khung của bài đó giữ nguyên quyền.
+#[test]
+fn writing_in_another_story_neither_blocks_nor_loses_its_rights() {
+    let f = Shelf::new();
+    f.leave();
+    let held = f.grant().unwrap();
+    let write = |rev: &Value| {
+        f.write_at(
+            &json!(held.0.context_id),
+            &json!(held.0.doc_id),
+            rev,
+            "Đảo.",
+        )
+    };
+    write(&json!(Uuid::new_v4())).unwrap_err();
+    f.store();
+    assert!(!f.on_shelf());
+    assert_eq!(f.grant(), Some(held));
+}
+
+// Ca 4, kề bên: trả quyền rồi mà lượt cất vẫn lỗi thì khung nhận lại quyền và lưu tiếp được.
+#[test]
+fn rights_come_back_when_storing_fails_after_the_release() {
+    let f = Shelf::new();
+    let doc = f.case.doc(f.case.chapters[3]);
+    let revision = f.case.revision(&doc);
+    let session = f.app().state().session().unwrap();
+    let codes = RefCell::new(vec!["db.busy", "conflict.edit_rights"]);
+    let failed = crate::editor::retry_with_released_rights(&session, || {
+        Err::<(), _>(AppError::new(codes.borrow_mut().pop().unwrap()))
+    });
+    assert_eq!(failed.unwrap_err().code, "db.busy");
+    f.write(&doc, &revision, "Viết tiếp.").unwrap();
 }
 
 // Ca 5: mục Dùng chung giữ nguyên, chỉ tạm bớt Truyện khỏi danh sách nơi dùng.
