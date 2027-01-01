@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 08:50 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo.
-- **Bản sửa của** Không có. Tách 31/12 từ Phần 2 của [P-F05](P-F05-menu-tai-lieu-du-lenh.md) theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md), mục 8; chủ dự án chốt việc này 29/12 22:00. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 8:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0817-phien-ban.md), MD-246. TL sửa 1/1 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1530.md).
+- **Bản sửa của** Không có. Tách 31/12 từ Phần 2 của [P-F05](P-F05-menu-tai-lieu-du-lenh.md) theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md), mục 8; chủ dự án chốt việc này 29/12 22:00. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 8:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0817-phien-ban.md), MD-246. TL sửa 1/1 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1530.md). TL sửa 1/1 theo câu hỏi ở [#1823](https://github.com/nguyenvanhoang0/Lilikan/pull/1823) (P-A99).
 
 - **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A99](P-A99-chia-chuong-loi.md); **Mở khóa** —
@@ -27,7 +27,7 @@
 | 1 | Ca trên, chuột và chỉ bàn phím | như trên; thông báo có Hoàn tác |
 | 2 | Con trỏ ở đầu hoặc cuối bài | mục mờ, lý do «Hai bên đều phải có chữ» |
 | 3 | Đang bôi chọn một đoạn | chia ở **đầu** vùng chọn |
-| 4 | Có mục vắt qua điểm chia; có bản dịch; đã đăng; có việc của mệnh đề gắn cả Chương | hộp nêu từng điều một câu, không chặn: «3 việc của mệnh đề gắn cả Chương 14 sẽ ở lại Chương 14» |
+| 4 | Có mục vắt qua điểm chia; có bản dịch; đã đăng; có việc của mệnh đề gắn cả Chương | hộp nêu từng điều một câu, không chặn: «3 việc của mệnh đề gắn cả Chương 14 sẽ ở lại Chương 14»; ghi chú, ý gắn cả Chương cũng vậy |
 | 5 | Chữ chưa lưu; bản văn đổi khi hộp đang mở | lưu xong mới xem trước; tính lại, không chia theo số cũ |
 | 6 | Chương đang mở ở khung khác | khung đó đọc lại, giữ chỗ cuộn |
 | 7 | Đặt tên «Bến vắng» cho Chương mới rồi Hoàn tác | một Chương như cũ (ca 13b của P-A99) |

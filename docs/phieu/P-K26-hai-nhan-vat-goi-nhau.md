@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 07:45 (UTC+07:00)
 - **Ảnh hưởng đến** hồ sơ nhân vật, tra cứu lúc viết.
-- **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 49 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). MD-321. Màn thiết kế và viết phiếu riêng khi vào đợt 6. TL sửa 31/12 theo mô phỏng [#1803](https://github.com/nguyenvanhoang0/Lilikan/pull/1803). TL sửa 1/1 theo mô phỏng [#1826](https://github.com/nguyenvanhoang0/Lilikan/pull/1826). TL sửa 31/12 theo mô phỏng [#1826](https://github.com/nguyenvanhoang0/Lilikan/pull/1826).
+- **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 49 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). MD-321. Màn thiết kế và viết phiếu riêng khi vào đợt 6. TL sửa 31/12 theo mô phỏng [#1803](https://github.com/nguyenvanhoang0/Lilikan/pull/1803). TL sửa 1/1 theo mô phỏng [#1826](https://github.com/nguyenvanhoang0/Lilikan/pull/1826).
 
 - **Làn** D · **Bước** Đợt 6 (sau beta) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10), Hợp đồng · **Mô phỏng** #1826 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A99](P-A99-chia-chuong-loi.md), [P-G83](P-G83-qua-doi-thi-con-ho-hang.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md); **Mở khóa** —
