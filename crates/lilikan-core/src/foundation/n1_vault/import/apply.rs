@@ -194,7 +194,8 @@ pub fn vault_import_with_cancel(
             crate::common::breakpoint::breakpoint!("import.after_batch_commit");
         }
         let now = vault.utc_now_ms()?;
-        // Doc mới có khóa ngoại vòng giữa phiên bản, revision, tip và đầu.
+        // Doc mới có khóa ngoại vòng giữa phiên bản, revision, tip và đầu. Tham chiếu còn treo ở cuối lô bị
+        // `write_batch` từ chối lúc chốt.
         tx.pragma_update(None, "defer_foreign_keys", true)?;
         let mut count = 0;
         if first {
@@ -303,14 +304,12 @@ pub fn vault_import_with_cancel(
             import.changed = import.committed.values().any(|item| item.changed());
             count = import.core(tx, plan, &mut assets, now)?;
             if let Some(count) = NonZeroU32::new(count) {
-                check_references(tx)?;
                 return Ok(JobBatch::More(count));
             }
         }
         for (name, records) in batches.by_ref() {
             count = import.module(tx, codecs, name, records, now)?;
             if let Some(count) = NonZeroU32::new(count) {
-                check_references(tx)?;
                 return Ok(JobBatch::More(count));
             }
         }
@@ -318,7 +317,6 @@ pub fn vault_import_with_cancel(
             linked = true;
             count = import.links(tx, codecs, now)?;
             if let Some(count) = NonZeroU32::new(count) {
-                check_references(tx)?;
                 return Ok(JobBatch::More(count));
             }
         }
@@ -350,7 +348,6 @@ pub fn vault_import_with_cancel(
             now,
             (&import.child_results, &import.parent_effects),
         )?;
-        check_references(tx)?;
         Ok(JobBatch::Done {
             item_count: count,
             receipt: Some(report),
@@ -1002,22 +999,6 @@ fn target_scope(
          UNION SELECT s.scope_id FROM objects o JOIN scopes s ON s.scope_id = o.owner_scope_id WHERE o.object_id = ?1",
         [id.as_bytes()], |row| Ok(Uuid::from_bytes(row.get(0)?)),
     ).optional()?)
-}
-
-pub(super) fn check_references(tx: &Transaction<'_>) -> Result<(), AppError> {
-    let bad: Option<(String, String)> = tx
-        .query_row(
-            r#"SELECT "table", parent FROM pragma_foreign_key_check LIMIT 1"#,
-            [],
-            |row| Ok((row.get(0)?, row.get(1)?)),
-        )
-        .optional()?;
-    if let Some((table, parent)) = bad {
-        return Err(unreadable(format!(
-            "Invalid reference from {table} to {parent}"
-        )));
-    }
-    Ok(())
 }
 
 /// Đầu và ghim nguồn của phiên bản đã bỏ trong kho. Hoàn tác đã gỡ hai dòng này nên gói cũ không được nạp lại.
