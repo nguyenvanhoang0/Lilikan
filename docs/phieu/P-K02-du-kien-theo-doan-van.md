@@ -17,8 +17,8 @@
 | 2 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 1–174 | 1–174 | 817 |
 | 3 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 21–241 | 21–241 | 677 |
 | 4 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 80–130 | 80–130 | 169 |
-| 5 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 270–365 | 270–365 | 359 |
-| 6 | `crates/lilikan-core/src/modules/m07_facts/package/rows.rs` | dòng 1–101 | 1–101 | 252 |
+| 5 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 270–365 | 270–365 | 399 |
+| 6 | `crates/lilikan-core/src/modules/m07_facts/package/rows.rs` | dòng 1–101 | 1–101 | 253 |
 | 7 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 240–335 | 240–335 | 407 |
 
 ## Mục tiêu

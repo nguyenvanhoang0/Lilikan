@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 1–215 | 1–215 | 781 |
+| 1 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 1–215 | 1–215 | 780 |
 | 2 | `crates/lilikan-core/src/modules/m04_tl/timeline.rs` | dòng 100–230 | 100–230 | 431 |
 | 3 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 857–891 | 857–891 | 124 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 55–164 | 55–164 | 744 |

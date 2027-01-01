@@ -19,15 +19,15 @@
 | 4 | `crates/lilikan-core/src/contracts/wiki.rs` | dòng 175–235 | 175–235 | 411 |
 | 5 | `crates/lilikan-core/src/contracts/wiki.rs` | dòng 340–418 | 340–418 | 347 |
 | 6 | `crates/lilikan-core/src/modules/m07_facts/reader.rs` | dòng 50–95 | 50–95 | 141 |
-| 7 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 240–265 | 240–265 | 79 |
-| 8 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 160–190 | 160–190 | 89 |
+| 7 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 240–265 | 240–265 | 97 |
+| 8 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 160–190 | 160–190 | 90 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 48–108 | 48–108 | 162 |
 | 10 | `crates/lilikan-core/src/contracts/facts.rs` | dòng 115–140 | 115–140 | 165 |
 | 11 | `docs/phat-trien/hop-dong/doc/wiki.v1.toml` | dòng 1–15 | 1–15 | 163 |
 | 12 | `crates/lilikan-core/src/modules/m07_facts/tests/states/many_cases.rs` | dòng 405–425 | 405–425 | 76 |
 | 13 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 10–20 | 10–20 | 40 |
-| 14 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 5–15 | 5–15 | 49 |
-| 15 | `src-tauri/src/module_hooks.rs` | dòng 25–35 | 25–35 | 56 |
+| 14 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 5–15 | 5–15 | 48 |
+| 15 | `src-tauri/src/module_hooks.rs` | dòng 25–35 | 25–35 | 55 |
 
 ## Mục tiêu
 

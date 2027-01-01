@@ -13,11 +13,11 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 1–120 | 1–120 | 413 |
+| 1 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 1–120 | 1–120 | 398 |
 | 2 | `crates/lilikan-core/src/modules/m03_rel/direct/family/terms.rs` | dòng 1–159 | 1–159 | 506 |
 | 3 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 90–449 | 90–449 | 1.340 |
 | 4 | `crates/lilikan-core/src/modules/m03_rel/commands/read_models.rs` | dòng 62–196 | 62–196 | 546 |
-| 5 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 35–88 | 35–88 | 184 |
+| 5 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 35–88 | 35–88 | 192 |
 | 6 | `crates/lilikan-core/src/modules/m03_rel/package/wire.rs` | dòng 28–55 | 28–55 | 40 |
 
 ## Mục tiêu

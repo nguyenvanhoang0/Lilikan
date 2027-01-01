@@ -23,9 +23,9 @@
 | 8 | `app/src/lib/features/settings-general/settings.ts` | dòng 10–110 | 10–110 | 440 |
 | 9 | `app/src/lib/ui/token/tokens.css` | dòng 28–50 | 28–50 | 121 |
 | 10 | `app/src/lib/editor/DocEditor.svelte` | dòng 145–175 | 145–175 | 79 |
-| 11 | `app/src/lib/features/library/StoryPage.svelte` | dòng 405–416 | 405–416 | 42 |
-| 12 | `app/src/lib/features/library/StoryPage.svelte` | dòng 595–680 | 595–680 | 163 |
-| 13 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 305–322 | 305–322 | 540 |
+| 11 | `app/src/lib/features/library/StoryPage.svelte` | dòng 405–416 | 405–416 | 34 |
+| 12 | `app/src/lib/features/library/StoryPage.svelte` | dòng 595–680 | 595–680 | 188 |
+| 13 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 305–322 | 305–322 | 505 |
 
 ## Mục tiêu
 
