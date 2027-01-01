@@ -401,7 +401,8 @@ test("P-E56 case 7 retrying a pin by keyboard keeps the focus on the page", asyn
   await button(p, "Thử lại").focus();
   await p.keyboard.press("Enter");
   await expect(button(p, "Thử lại")).toHaveCount(0);
-  await expect(p.getByRole("heading", { level: 1 })).toBeFocused();
+  // Lỗi nằm ở hàng, nên xong thì về nút của hàng đó (phiếu P-F95, ca 1; cùng lời giải với P-F49).
+  await expect(button(p, "Lệnh cho cột mốc Xong Quyển 1")).toBeFocused();
   await expect.poll(() => calls(p, "jourPinAdd")).toHaveLength(2);
 });
 

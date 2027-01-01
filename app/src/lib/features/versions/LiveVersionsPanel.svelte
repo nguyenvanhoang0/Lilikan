@@ -74,6 +74,7 @@
         )}
     writing={book.writing}
     oncreate={() => book.creation(target)}
+    unsavedName={book.unsavedName}
     onrename={(versionId: string, label: string | null) =>
       book.rename(target, versionId, label)}
     onwork={(versionId: string) =>

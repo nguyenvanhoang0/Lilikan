@@ -104,8 +104,12 @@ async function profileCommand(page, name) {
 }
 async function editProfile(page) {
   await openProfile(page);
-  await button(page, "Soạn").click();
-  await expect(button(page, "+ Mục nhỏ").first()).toBeVisible();
+  await go(page, (await hash(page)).replace("wiki-profile", "wiki-edit"));
+  await button(page, "Mục Wiki").click();
+  await page.getByRole("menuitem", { name: "Thêm hoặc bỏ mục…" }).click();
+  await box(page).getByRole("checkbox", { name: "Tổng quan" }).check();
+  await button(box(page), "Xong").click();
+  await button(page, "Thêm nội dung cho Tổng quan").click();
 }
 
 // ---------- ca 1: ghi lỗi thì hộp ở lại ----------
@@ -183,29 +187,49 @@ test("case 1b: a version with a lost answer is sent again as the same one", asyn
   await expect(versionRow(page, 3)).toHaveCount(0);
 });
 
-test("case 1: the kept name that fails after the version is made is retried alone, in the box", async ({
+test("case 1d: a kept name that fails after the version is made goes on in its row", async ({
   page,
 }) => {
   await openCreateVersion(page);
   await ipc(page).fail("verRename", 1, "db.busy");
   await button(box(page), "Tạo phiên bản").click();
-  await expect(box(page).getByRole("alert")).toContainText(
-    "Đã tạo phiên bản mới",
-  );
-  await expect(box(page).getByLabel(/^Tên cho v1/)).toHaveValue(
-    "Bản gửi chị Lam",
-  );
-  await button(box(page), "Thử lại").click();
   await expect(box(page)).toHaveCount(0);
+  const field = page.locator("[data-tool-body]").getByRole("textbox", {
+    name: /v1/,
+  });
+  await expect(field).toHaveValue("Bản gửi chị Lam");
+  await expect(field).toBeFocused();
+  await expect(page.getByText("Kho đang bận")).toHaveCount(1);
+  await expect(button(page, "Thử lại")).toHaveCount(1);
+  await field.press("Enter");
+  await expect(field).toHaveCount(0);
   await expect(versionRow(page, 1).locator("b")).toHaveText(
     "v1 · Bản gửi chị Lam",
   );
+  await expect(button(page, "Thử lại")).toHaveCount(0);
   expect(await calls(page, "verCreate")).toHaveLength(1);
-  const renames = await calls(page, "verRename");
-  expect(renames).toEqual([renames[0], renames[0]]);
+  await expect(versionRow(page, 3)).toHaveCount(0);
+  // Hoàn tác lượt tạo trả cả tên cũ của v1.
   await button(toast(page), "Hoàn tác").click();
   await expect(versionRow(page, 2)).toHaveCount(0);
   await expect(versionRow(page, 1).locator("b")).toHaveText("v1");
+});
+
+test("case 1b: words changed after a refusal go out as a new request", async ({
+  page,
+}) => {
+  await openCreateVersion(page);
+  await ipc(page).fail("verCreate", 1, "input.invalid");
+  await button(box(page), "Tạo phiên bản").click();
+  await expect(box(page).getByRole("alert")).toBeVisible();
+  await box(page)
+    .getByLabel(/^Tên cho v2/)
+    .fill("Bản nắng");
+  await button(box(page), "Thử lại").click();
+  await expect(box(page)).toHaveCount(0);
+  await expect(versionRow(page, 2).locator("b")).toHaveText("v2 · Bản nắng");
+  const [first, second] = await calls(page, "verCreate");
+  expect(second.op_id).not.toBe(first.op_id);
 });
 
 test("case 1c: a chapter that cannot be saved stops the version and says so in the box", async ({
@@ -599,13 +623,13 @@ const PLACES = {
   },
   "a new field of a profile": async (page) => {
     await editProfile(page);
-    await button(page, "+ Trường").first().click();
-    await page.getByRole("option", { name: "Tạo trường mới…" }).click();
+    await button(page, "Thêm trường vào Tổng quan").click();
+    await page.getByRole("menuitem", { name: "Tạo trường mới…" }).click();
     return box(page).getByLabel("Tên trường");
   },
   "a part of a section": async (page) => {
     await editProfile(page);
-    await button(page, "+ Mục nhỏ").first().click();
+    await button(page, "+ Mục nhỏ").click();
     return box(page).getByRole("textbox");
   },
 };
@@ -657,8 +681,8 @@ test("case 4b: a name being corrected among the other names is asked about", asy
   const added = await PLACES["another name of a profile"](page);
   await added.fill("Hạt");
   await page.keyboard.press("Enter");
-  await button(box(page), "Sửa tên Hạt").click();
-  const field = box(page).getByLabel("Sửa tên «Hạt»");
+  await button(box(page), "Sửa tên «Hạt»").click();
+  const field = box(page).getByLabel("Sửa «Hạt»", { exact: true });
   await field.fill(WORDS);
   await go(page, "#/library");
   await button(question(page, LEAVE), KEEP).click();

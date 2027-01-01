@@ -11,12 +11,7 @@ import type { DocTarget } from "../../types/gen/DocTarget";
 import type { DocVersionInfo } from "../../types/gen/DocVersionInfo";
 import type { RevisionInfo } from "../../types/gen/RevisionInfo";
 import type { VerListRes } from "../../types/gen/VerListRes";
-import {
-  canResend,
-  TIMED_OUT,
-  toAppError,
-  withDeadline,
-} from "../../workspace/autosave";
+import { TIMED_OUT, toAppError, withDeadline } from "../../workspace/autosave";
 import { contentWords } from "./content-words";
 import {
   dayMonth,
@@ -87,14 +82,19 @@ export interface CreateProblem {
   readonly resend: boolean;
 }
 
+export interface UnsavedName {
+  readonly versionId: string;
+  readonly name: string;
+}
+
 // Một lượt tạo phiên bản từ hộp: lỗi về hộp, hộp còn mở thì gửi lại được (phiếu P-F95, ca 1).
 export interface VersionCreation {
-  // `null` là đã ghi xong, hộp đóng được. Gọi lại thì làm tiếp từ bước lỗi; tên mới chỉ dùng khi bước đó chưa gửi.
+  // `null` là đã có phiên bản mới, hộp đóng được. Chưa rõ lượt trước đã ghi chưa thì gọi lại là gửi đúng lượt đó.
   send(
     label: string | null,
     kept: string | null | undefined,
   ): Promise<CreateProblem | null>;
-  // Hộp đã đóng hẳn: báo phiên bản vừa tạo, kể cả khi tên của bản giữ lại chưa đổi được.
+  // Hộp đã đóng hẳn: báo phiên bản vừa tạo; tên của bản giữ lại chưa đổi được thì sửa tiếp ở hàng của nó.
   closed(): void;
 }
 
@@ -118,12 +118,18 @@ export class LiveVersions {
   // Tăng sau mỗi lượt ghi xong.
   writes = $state(0);
   failure = $state.raw<WriteFailure | null>(null);
+  // Tên gõ cho bản giữ lại mà lượt tạo chưa ghi được: hàng của bản đó mở sẵn ô đổi tên.
+  unsavedName = $state.raw<UnsavedName>();
   #undoable: ToastRequest | undefined;
-  // Phiên bản mà Hoàn tác đang chờ sẽ bỏ, và tên cũ của bản được chép nếu lượt tạo đã đổi.
+  // Phiên bản mà Hoàn tác đang chờ sẽ bỏ, và tên cũ của bản được chép.
   #created:
     | {
         readonly versionId: string;
-        renamed?: { readonly versionId: string; readonly label: string | null };
+        copied?: {
+          readonly versionId: string;
+          readonly label: string | null;
+          renamed: boolean;
+        };
       }
     | undefined;
   #left = false;
@@ -196,68 +202,58 @@ export class LiveVersions {
       ? before && versionOf(before, source.versionId)
       : this.writesTo(target);
     let retry: (() => Promise<VersionWriteResult>) | null = null;
-    let made: { action: VersionAction; undo: VersionAction } | null = null;
-    let rename: (() => Promise<AppError | null>) | null = null;
-    let renamed = false;
+    let made: { action: VersionAction; undo: VersionAction | null } | null =
+      null;
+    // Lượt đặt tên cho bản giữ lại, chạy sau khi đã có phiên bản mới.
+    let naming: {
+      readonly name: string;
+      readonly run: (() => Promise<AppError | null>) | null;
+      readonly error: AppError | null;
+    } | null = null;
     const failed = (message: string, resend: boolean): CreateProblem => {
       if (this.#left) showToast({ message });
       return { message, resend };
     };
     return {
       send: async (label, kept) => {
-        if (!made) {
-          const action: VersionAction = {
-            kind: "create",
-            label,
-            ...(source && { sourceRevisionId: source.revisionId }),
-          };
-          const run = retry ?? this.#runner(target, action);
-          const result = run && (await this.#attempt(target, run));
-          if (!result) return failed(t("versions.mark.cannot_write"), false);
-          if (result.status === "unsaved")
-            return failed(t("versions.create.unsaved"), false);
-          if (result.status === "failed") {
-            retry = result.retry;
-            void this.load(target);
-            return failed(t(`loi.${result.error.code}`), retry !== null);
-          }
-          await this.#settled(target, result);
-          // Lượt tạo nào cũng có lượt hoàn tác.
-          if (!result.undo) return null;
-          made = { action, undo: result.undo };
+        const action: VersionAction = {
+          kind: "create",
+          label,
+          ...(source && { sourceRevisionId: source.revisionId }),
+        };
+        const create = retry ?? this.#runner(target, action);
+        const result = create && (await this.#attempt(target, create));
+        if (!result) return failed(t("versions.mark.cannot_write"), false);
+        if (result.status === "unsaved")
+          return failed(t("versions.create.unsaved"), false);
+        if (result.status === "failed") {
+          retry = result.retry;
+          void this.load(target);
+          return failed(t(`loi.${result.error.code}`), retry !== null);
         }
+        await this.#settled(target, result);
+        made = { action, undo: result.undo };
         if (kept === undefined || !copied) return null;
-        rename ??= this.#renamer(target, copied.version_id, kept);
-        const error = rename && (await rename());
-        if (rename && !error) {
-          renamed = true;
-          return null;
-        }
-        const code =
-          error?.code ??
-          (this.readOnly ? "vault.read_only" : "notfound.object");
-        const resend = error !== null && canResend(error);
-        // Lõi đã từ chối hẳn thì lần sau gửi theo danh sách vừa đọc lại.
-        if (!resend) rename = null;
-        return failed(
-          t("versions.create.kept_failed", {
-            kept: versionNumber(copied),
-            reason: t(`loi.${code}`),
-          }),
-          resend,
-        );
+        const run = this.#renamer(target, copied.version_id, kept);
+        naming = { name: kept ?? "", run, error: run && (await run()) };
+        return null;
       },
       closed: () => {
         const list = this.listOf(target);
         if (!made || !list) return;
-        if (!this.#left) this.#host.focus(target);
+        const unsaved = naming !== null && (!naming.run || naming.error);
+        if (!this.#left && !unsaved) this.#host.focus(target);
         this.#report(target, made.action, false, before, list, made.undo);
+        if (!naming || !copied) return;
+        const { version_id: versionId, label } = copied;
         // Hoàn tác phải trả cả tên cũ của bản được chép.
-        if (renamed && copied && this.#created)
-          this.#created.renamed = {
-            versionId: copied.version_id,
-            label: copied.label,
-          };
+        if (this.#created)
+          this.#created.copied = { versionId, label, renamed: !unsaved };
+        if (!unsaved) return;
+        // Phiên bản đã có rồi: phần còn lại là một lượt đổi tên ở hàng (phiếu P-F95, ca 1d).
+        this.unsavedName = { versionId, name: naming.name };
+        if (naming.run && naming.error)
+          this.#renameFailed(target, versionId, naming.error, naming.run);
       },
     };
   }
@@ -269,16 +265,41 @@ export class LiveVersions {
     label: string | null,
   ): Promise<boolean> {
     const run = this.#renamer(target, versionId, label);
-    if (!run) return false;
-    const send = async (): Promise<boolean> => {
-      this.failure = null;
-      const error = await run();
-      if (!error) return true;
-      if (this.#left) showToast({ message: t(`loi.${error.code}`) });
-      else this.failure = { error, retry: () => void send() };
+    return run !== null && this.#sendName(target, versionId, run);
+  }
+
+  async #sendName(
+    target: DocTarget,
+    versionId: string,
+    run: () => Promise<AppError | null>,
+  ): Promise<boolean> {
+    this.failure = null;
+    const error = await run();
+    if (error) {
+      this.#renameFailed(target, versionId, error, run);
       return false;
-    };
-    return send();
+    }
+    // Tên gõ ở hộp Tạo phiên bản, tới đây mới ghi được.
+    if (this.unsavedName?.versionId === versionId) {
+      this.unsavedName = undefined;
+      const copied = this.#created?.copied;
+      if (copied?.versionId === versionId) copied.renamed = true;
+    }
+    return true;
+  }
+
+  #renameFailed(
+    target: DocTarget,
+    versionId: string,
+    error: AppError,
+    run: () => Promise<AppError | null>,
+  ): void {
+    if (this.#left) showToast({ message: t(`loi.${error.code}`) });
+    else
+      this.failure = {
+        error,
+        retry: () => void this.#sendName(target, versionId, run),
+      };
   }
 
   // Trả hàm gửi, gọi lại thì gửi đúng yêu cầu đó; `null` khi chưa ghi được.
@@ -476,9 +497,11 @@ export class LiveVersions {
   }
 
   async #undo(target: DocTarget, undo: VersionAction): Promise<void> {
-    const renamed = this.#created?.renamed;
-    if ((await this.#write(target, undo, true)) && renamed)
-      await this.rename(target, renamed.versionId, renamed.label);
+    const copied = this.#created?.copied;
+    if (!(await this.#write(target, undo, true)) || !copied) return;
+    this.unsavedName = undefined;
+    if (copied.renamed)
+      await this.rename(target, copied.versionId, copied.label);
   }
 
   async openVersion(target: DocTarget, versionId: string): Promise<void> {

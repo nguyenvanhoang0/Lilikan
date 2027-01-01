@@ -3,7 +3,7 @@
   Chỉ nhận dữ liệu và hàm xử lý qua props; tên «Phiên bản» là đầu bảng của ray.
 -->
 <script lang="ts">
-  import { onMount, tick } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import { t } from "../../i18n/translate";
   import type { ViewState } from "../../shell/view-state";
@@ -27,7 +27,7 @@
     versionNumber,
     dayMonth,
   } from "./labels";
-  import type { VersionCreation } from "./live-versions.svelte";
+  import type { UnsavedName, VersionCreation } from "./live-versions.svelte";
   import type { PublishedVersion } from "./published";
   import type { OpenedRow } from "./return-focus";
   import SetMainDialog from "./SetMainDialog.svelte";
@@ -61,6 +61,8 @@
     oncreate: () => VersionCreation;
     // Có thì đổi được tên ngay ở hàng, bằng F2 hay ⋯. Tên trống thì là `null`; `false` là chưa ghi được.
     onrename?: (versionId: string, label: string | null) => Promise<boolean>;
+    // Tên vừa ghi lỗi ở hộp Tạo phiên bản: ô đổi tên của hàng đó mở sẵn.
+    unsavedName?: UnsavedName;
     // Có thì hàng của bản không đang viết có «Viết bản này».
     onwork?: (versionId: string) => void;
     // `null` là để bản chính tự theo bản viết gần nhất.
@@ -92,6 +94,7 @@
     expanded = new SvelteSet(),
     oncreate,
     onrename,
+    unsavedName,
     onwork,
     onsetmain,
     onopen,
@@ -185,9 +188,13 @@
 
   async function startRename(version: DocVersionInfo): Promise<void> {
     if (!onrename || readOnly || gone.has(version.version_id)) return;
-    draftName = versionLabel(version);
-    failedName = undefined;
-    renaming = version.version_id;
+    await editName(version.version_id, versionLabel(version));
+  }
+
+  async function editName(id: string, name: string, failed?: string) {
+    draftName = name;
+    failedName = failed;
+    renaming = id;
     // Menu ⋯ trả focus về nút của nó khi đóng, nên đợi xong mới vào ô.
     await tick();
     globalThis.requestAnimationFrame(() => {
@@ -215,6 +222,12 @@
     if (renaming === id) renaming = undefined;
     return true;
   }
+
+  $effect(() => {
+    if (!unsavedName) return;
+    const { versionId, name } = unsavedName;
+    untrack(() => void editName(versionId, name, name));
+  });
 
   // Cổng chờ lưu của cửa sổ: rời màn hay đóng cửa sổ thì ghi tên trước (phiếu P-F95, ca 4c).
   $effect(() => {
