@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2027-01-01 07:45 (UTC+07:00)
 - **Ảnh hưởng đến** sự kiện, hai mốc gốc, trục thế giới.
-- **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 51 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). [Đối chiếu mục đích 1/1 4:17](https://github.com/nguyenvanhoang0/Lilikan/tree/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01). Thay điều chốt 28/12 ở [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) là không nhớ cách nhập. Khuôn: [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md). TL sửa 1/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0730.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 51 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). [Đối chiếu mục đích 1/1 4:17](https://github.com/nguyenvanhoang0/Lilikan/tree/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01). Thay điều chốt 28/12 ở [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) là không nhớ cách nhập. Khuôn: [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md). TL sửa 1/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0730.md). TL sửa 31/12 theo mô phỏng [#1796](https://github.com/nguyenvanhoang0/Lilikan/pull/1796).
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng · **Mô phỏng** #1796 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) đã gộp) ([P-E63](P-E63-lenh-tauri-su-kien-va-moc-goc.md) đã gộp) ([P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
 
-**7 mục · khoảng 3.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G84`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**15 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G84`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,8 +18,16 @@
 | 3 | `crates/lilikan-core/src/modules/m05_cal/event_list.rs` | dòng 1–230 | 1–230 | 1.028 |
 | 4 | `crates/lilikan-core/src/modules/m05_cal/origins.rs` | dòng 1–121 | 1–121 | 479 |
 | 5 | `crates/lilikan-core/src/modules/m05_cal/reader.rs` | dòng 78–175 | 78–175 | 327 |
-| 6 | `crates/lilikan-core/src/modules/m05_cal/package/load.rs` | dòng 428–475 | 428–475 | 90 |
-| 7 | `docs/phieu/P-G07-lich-chi-ghi-toi-bac-da-biet.md` | dòng 34–75 | 34–75 | 877 |
+| 6 | `docs/phieu/P-G07-lich-chi-ghi-toi-bac-da-biet.md` | dòng 34–75 | 34–75 | 877 |
+| 7 | `crates/lilikan-core/src/modules/m05_cal/package/load.rs` | dòng 370–384 | 370–384 | 29 |
+| 8 | `crates/lilikan-core/src/modules/m05_cal/package/load.rs` | dòng 428–475 | 428–475 | 90 |
+| 9 | `crates/lilikan-core/src/modules/m05_cal/package/records.rs` | dòng 90–135 | 90–135 | 142 |
+| 10 | `crates/lilikan-core/src/modules/m05_cal/package/storage.rs` | dòng 133–202 | 133–202 | 196 |
+| 11 | `crates/lilikan-core/src/modules/m05_cal/marks.rs` | dòng 111–135 | 111–135 | 103 |
+| 12 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 560–600 | 560–600 | 209 |
+| 13 | `crates/lilikan-core/src/modules/m05_cal/commands/events.rs` | dòng 53–95 | 53–95 | 143 |
+| 14 | `crates/lilikan-core/src/modules/m05_cal/commands/origins.rs` | dòng 13–84 | 13–84 | 287 |
+| 15 | `crates/lilikan-core/src/contracts/calendar.rs` | dòng 162–202 | 162–202 | 213 |
 
 ## Mục tiêu
 
@@ -54,12 +62,14 @@ Ghi sự kiện «Vỡ đê» năm 812, và mốc «Truyện bắt đầu» là 
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m05_cal/` gồm phần gói, và bộ thử; `contracts/calendar.rs`, bản giả, mô tả và JSON Schema của `lich.v1`; **một** migration ở `docs/phat-trien/sqlite/workspace/m05_cal/`; `src-tauri/src/calendar.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (trường mới của `cal_event_time_set`, `cal_event_list`, `cal_event_conflict_get`, `cal_origin_get`, `cal_origin_set`; phiếu cho phép); `app/src/lib/bridge/` (cầu mẫu); tệp sinh. Không lệnh mới, không màn.
+`crates/lilikan-core/src/modules/m05_cal/` gồm phần gói, và bộ thử; `contracts/calendar.rs`, bản giả, mô tả và JSON Schema của `lich.v1`; **một** migration ở `docs/phat-trien/sqlite/workspace/m05_cal/`; `src-tauri/src/calendar.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (trường mới của `cal_event_time_set`, `cal_event_list`, `cal_origin_get`, `cal_origin_set`; phiếu cho phép); `app/src/lib/bridge/` (cầu mẫu); tệp sinh. Không lệnh mới, không màn.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
-- Cột `length_min` ở `cal_world_points`; `world_start_length_min`, `narrator_length_min` ở `cal_story_origins`. Trống là chính xác tới phút. Cách nhập, cách tính và phép so dùng lại `marks.rs`, `extent.rs`; phép kiểm bậc liền nhau dời ra chỗ cả hai dùng được.
+- Cột `length_min` ở `cal_world_points`; `world_start_length_min`, `narrator_length_min` ở `cal_story_origins`. Trống là chính xác tới phút. Cách nhập, cách tính và phép so dùng lại `marks.rs`, `extent.rs`; phép kiểm bậc liền nhau là `marks::mark_extent`, đã dùng chung được; `sent_length` ở `scene_times.rs` dời ra cạnh đó. Gửi độ dài kèm mốc theo lịch thì `input.invalid`, như P-G07.
+- **Khoảng có độ dài không tính điểm cuối** (`[đầu, đầu + dài)`), ở mọi phép so: «đồng thời» và `events_in_range`. «Năm 812» và 0 giờ ngày 1/1/813 là không chạm. Hai mốc đủ phút giữ phép so cũ: bằng giờ nhau mà ghi «trước» thì vẫn trái.
+- Tên trường: `start_length_min`, `end_length_min`, `world_start_length_min`, `narrator_length_min`.
 - `EventTime` và `StoryOrigins` mang độ dài của từng mốc; mốc gửi bằng phút thì màn gửi độ dài, mốc theo lịch thì lõi tự tính, như `SceneTimeInput`.
 - `before_story`: `true` khi sự kiện `is_before` mốc truyện; `false` khi mốc truyện `is_before` sự kiện **hoặc** hai mốc đủ phút bằng nhau; còn lại trống.
 - Giờ cuối của sự kiện có độ dài thì khoảng kéo tới hết bậc đó.

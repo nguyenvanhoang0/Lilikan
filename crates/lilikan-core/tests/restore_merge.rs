@@ -29,8 +29,8 @@ use lilikan_core::{
     },
     modules::{
         m01_idea::{
-            CreateIdea, EditIdea, IdeaPackageCodec, attach_idea_use, create_idea, edit_idea,
-            read_idea,
+            CreateIdea, EditIdea, IdeaDraftMoves, IdeaPackageCodec, attach_idea_use, create_idea,
+            edit_idea, read_idea,
         },
         m02_wiki::{
             WikiAnchorSave, WikiPackageCodec,
@@ -264,7 +264,9 @@ impl Machine {
                 before_doc_id: None,
             }],
         };
-        let context_id = lib_drafts_move(&self.editor, req, 5).unwrap().context_id;
+        let context_id = lib_drafts_move(&self.editor, req, 5, &[&IdeaDraftMoves])
+            .unwrap()
+            .context_id;
         DocTarget {
             doc_id: draft.doc_id,
             context_id,

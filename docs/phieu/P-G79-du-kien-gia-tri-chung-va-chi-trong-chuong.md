@@ -2,21 +2,32 @@
 
 - **Tạo lúc** 2027-01-01 06:40 (UTC+07:00)
 - **Ảnh hưởng đến** Dữ kiện theo mốc, hồ sơ, Wiki × Timeline.
-- **Bản sửa của** Không có. MD-334, MD-336 ở [đối chiếu mục đích 1/1 6:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0616-du-kien-theo-moc.md); mục 1 của [kiểm định mã nguồn 1/1 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0548.md). Gom một phiếu vì cùng sửa `m07_facts/` và đều cần trước [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md).
+- **Bản sửa của** Không có. MD-334, MD-336 ở [đối chiếu mục đích 1/1 6:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0616-du-kien-theo-moc.md); mục 1 của [kiểm định mã nguồn 1/1 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0548.md). Gom một phiếu vì cùng sửa `m07_facts/` và đều cần trước [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md). TL sửa 31/12 theo mô phỏng [#1793](https://github.com/nguyenvanhoang0/Lilikan/pull/1793). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md). TL sửa 31/12 theo mô phỏng [#1799](https://github.com/nguyenvanhoang0/Lilikan/pull/1799).
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, M2), Hợp đồng · **Trạng thái** cho · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, M2), Hợp đồng · **Mô phỏng** #1799 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md); **Mở khóa** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
 
 ## Mục lục đọc
 
-**4 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G79`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**15 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G79`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 330–498 | 330–498 | 618 |
 | 2 | `crates/lilikan-core/src/modules/m07_facts/change.rs` | dòng 1–202 | 1–202 | 882 |
-| 3 | `crates/lilikan-core/src/contracts/wiki.rs` | dòng 340–418 | 340–418 | 347 |
-| 4 | `docs/phat-trien/hop-dong/doc/moc.v1.toml` | dòng 1–47 | 1–47 | 743 |
+| 3 | `docs/phat-trien/hop-dong/doc/moc.v1.toml` | dòng 1–47 | 1–47 | 743 |
+| 4 | `crates/lilikan-core/src/contracts/wiki.rs` | dòng 175–235 | 175–235 | 411 |
+| 5 | `crates/lilikan-core/src/contracts/wiki.rs` | dòng 340–418 | 340–418 | 347 |
+| 6 | `crates/lilikan-core/src/modules/m07_facts/reader.rs` | dòng 50–95 | 50–95 | 141 |
+| 7 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 240–265 | 240–265 | 79 |
+| 8 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 160–190 | 160–190 | 89 |
+| 9 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 48–108 | 48–108 | 162 |
+| 10 | `crates/lilikan-core/src/contracts/facts.rs` | dòng 115–140 | 115–140 | 165 |
+| 11 | `docs/phat-trien/hop-dong/doc/wiki.v1.toml` | dòng 1–15 | 1–15 | 163 |
+| 12 | `crates/lilikan-core/src/modules/m07_facts/tests/states/many_cases.rs` | dòng 405–425 | 405–425 | 76 |
+| 13 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 10–20 | 10–20 | 40 |
+| 14 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 5–15 | 5–15 | 49 |
+| 15 | `src-tauri/src/module_hooks.rs` | dòng 25–35 | 25–35 | 57 |
 
 ## Mục tiêu
 
@@ -44,13 +55,15 @@ Hồ sơ Hạnh ghi «Đồ mang theo: con dao, đèn bão». Ở Chương 3 th�
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m07_facts/`, `crates/lilikan-core/src/contracts/wiki.rs`, `contracts/facts.rs`, `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` và bộ thử; `docs/phat-trien/hop-dong/doc/moc.v1.toml` cùng schema, bản giả (phiếu cho phép); `src-tauri/src/module_hooks.rs`, `wiki.rs` (truyền cổng Wiki). Không migration, không lệnh.
+`crates/lilikan-core/src/modules/m07_facts/`, `crates/lilikan-core/src/contracts/wiki.rs`, `contracts/facts.rs`, `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` và bộ thử; `docs/phat-trien/hop-dong/doc/moc.v1.toml` và `wiki.v1.toml`, cùng schema, bản giả của cả hai, `crates/lilikan-core/src/contracts/fixture.rs` (phiếu cho phép); bản `WikiProvider` giả và chỗ dựng `FactsMerge`, `FactsShift` ở bộ thử của mọi phần (chỉ thêm cho dịch được); `src-tauri/src/module_hooks.rs`, `wiki.rs` (truyền cổng Wiki). Không migration, không lệnh.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
-- `moc.v1`: ở trường nhiều điều, `base` luôn có khi hồ sơ có ghi, bất kể `status`. Trường một giá trị giữ nghĩa cũ.
-- `WikiProvider` thêm hai hàm đọc theo lô: cờ «nhiều điều», và giá trị chung của hồ sơ; đọc được cả khi Wiki tắt, như `idea_adoptions`. Hai hàm SQL `many_value_codes`, `base_value` ở `contracts/wiki.rs` bỏ đi. Lượt gộp hồ sơ và lượt dời mốc nhận cổng này từ nơi dựng.
+- `moc.v1`: ở trường nhiều điều, `base` luôn có khi hồ sơ có ghi, bất kể `status`, **kể cả** khi có cờ `empty_after_remove`. Trường một giá trị giữ nghĩa cũ: có cờ đó thì `base` trống, theo [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md).
+- `WikiProvider` thêm hai hàm đọc theo lô: cờ «nhiều điều», và giá trị chung của hồ sơ; đọc được cả khi Wiki tắt, như `idea_adoptions` (thêm vào ngoại lệ ở `wiki.v1.toml`). Không có cách làm mặc định, để bản nào thiếu thì không dịch được. Hai hàm SQL `many_value_codes`, `base_value` ở `contracts/wiki.rs` bỏ đi. Lượt gộp hồ sơ và lượt dời mốc nhận cổng này từ nơi dựng.
+- Cỡ lô của hai hàm dùng cận sẵn có của `wiki.v1` (`ID_BATCH_SIZE`, `ATTRIBUTE_CODE_BATCH_SIZE`), kiểm cận ở `contracts/fixture/tests.rs`.
+- Ca 8: một hàm đọc theo lô trong `m07_facts/`, để `moc_grid_get` của [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md) gọi; `moc.v1` không thêm hàm.
 - Chỗ kết thúc do app cắt và do tác giả đặt lưu ra cùng một hàng, không phân biệt được: **không đoán**, hàm nhận lựa chọn `extend_previous` như lượt gỡ.
 - Ca 3, 4 dùng lại hàm nối bản ghi kề bên của P-G71 (ca 13, 15).
 

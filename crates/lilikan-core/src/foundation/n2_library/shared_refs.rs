@@ -29,6 +29,32 @@ pub fn add_shared_ref(
     object_kind: &str,
     now: UtcMs,
 ) -> Result<(), AppError> {
+    let is_available = library_source(tx, using_scope_id, object_id, object_kind)?;
+    if !is_available {
+        let exists: bool = tx.query_row(
+            "SELECT EXISTS (SELECT 1 FROM scope_shared_refs
+             WHERE using_scope_id = ?1 AND object_id = ?2)",
+            params![using_scope_id.as_bytes(), object_id.as_bytes()],
+            |row| row.get(0),
+        )?;
+        return if exists {
+            Ok(())
+        } else {
+            Err(AppError::new("conflict.state").with_detail("Shared source is unavailable"))
+        };
+    }
+
+    insert_ref(tx, using_scope_id, object_id, object_kind, now)?;
+    Ok(())
+}
+
+/// Kiểm phạm vi dùng là Truyện và nguồn thuộc Thư viện. Trả nguồn có đang hoạt động không.
+fn library_source(
+    tx: &Transaction<'_>,
+    using_scope_id: Uuid,
+    object_id: Uuid,
+    object_kind: &str,
+) -> Result<bool, AppError> {
     let is_story: bool = tx.query_row(
         "SELECT EXISTS (SELECT 1 FROM scopes WHERE scope_id = ?1 AND scope_kind = 'story')",
         [using_scope_id.as_bytes()],
@@ -53,22 +79,51 @@ pub fn add_shared_ref(
                 "Source must be a library object of the given kind",
             )
         })?;
+    Ok(lifecycle == "active" && presence == "present")
+}
 
-    if lifecycle != "active" || presence != "present" {
-        let exists: bool = tx.query_row(
-            "SELECT EXISTS (SELECT 1 FROM scope_shared_refs
-             WHERE using_scope_id = ?1 AND object_id = ?2)",
-            params![using_scope_id.as_bytes(), object_id.as_bytes()],
-            |row| row.get(0),
-        )?;
-        return if exists {
-            Ok(())
-        } else {
-            Err(AppError::new("conflict.state").with_detail("Shared source is unavailable"))
-        };
-    }
+/// Cho Truyện dùng chung một nguồn vì Bản thảo đang gắn nó vừa dời vào (P-G75), kể cả nguồn ở Lưu trữ
+/// để khi lấy ra thì Truyện thấy. Trả `true` khi chính lượt này thêm, `false` khi đã dùng chung sẵn.
+/// Sai phạm vi hoặc loại trả `input.invalid`. Bên gọi đã kiểm nguồn còn tồn tại.
+pub fn carry_shared_ref(
+    tx: &Transaction<'_>,
+    using_scope_id: Uuid,
+    object_id: Uuid,
+    object_kind: &str,
+    now: UtcMs,
+) -> Result<bool, AppError> {
+    library_source(tx, using_scope_id, object_id, object_kind)?;
+    insert_ref(tx, using_scope_id, object_id, object_kind, now)
+}
 
+/// Gỡ đúng tham chiếu đã thêm lúc `added_utc_ms`. Tác giả đã tự thôi rồi dùng chung lại thì mốc khác,
+/// tham chiếu của họ được giữ.
+pub fn take_back_shared_ref(
+    tx: &Transaction<'_>,
+    using_scope_id: Uuid,
+    object_id: Uuid,
+    added_utc_ms: UtcMs,
+) -> Result<(), AppError> {
     tx.execute(
+        "DELETE FROM scope_shared_refs
+         WHERE using_scope_id = ?1 AND object_id = ?2 AND added_utc_ms = ?3",
+        params![
+            using_scope_id.as_bytes(),
+            object_id.as_bytes(),
+            added_utc_ms
+        ],
+    )?;
+    Ok(())
+}
+
+fn insert_ref(
+    tx: &Transaction<'_>,
+    using_scope_id: Uuid,
+    object_id: Uuid,
+    object_kind: &str,
+    now: UtcMs,
+) -> Result<bool, AppError> {
+    let added = tx.execute(
         "INSERT INTO scope_shared_refs (using_scope_id, object_id, object_kind, added_utc_ms)
          VALUES (?1, ?2, ?3, ?4) ON CONFLICT (using_scope_id, object_id) DO NOTHING",
         params![
@@ -78,7 +133,7 @@ pub fn add_shared_ref(
             now
         ],
     )?;
-    Ok(())
+    Ok(added != 0)
 }
 
 /// Gỡ đúng cặp trong giao dịch của bên gọi, kể cả khi bản gốc đã Lưu trữ.

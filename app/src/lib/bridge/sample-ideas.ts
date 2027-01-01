@@ -36,6 +36,20 @@ export type SampleUseTarget = Omit<
   IdeaUseItem,
   "use_id" | "target_id" | "use_code" | "created_utc_ms"
 >;
+// Chương và Doc chính của nó là một đích, như lõi (P-G75).
+export interface SampleTargets {
+  readonly find: (id: string) => SampleUseTarget | undefined;
+  // Chương mà ID này là chính nó hoặc Doc chính của nó.
+  readonly chapterOf: (id: string) => string | undefined;
+  // Cảnh có phần văn đầu tiên ở Chương, theo thứ tự kể. Timeline tắt thì trống.
+  readonly scenesOf: (
+    chapterId: string,
+  ) => readonly { readonly id: string; readonly title: string }[];
+}
+export type SampleIdeas = Commands & {
+  // Bản thảo vừa vào Truyện: Truyện dùng chung mọi ý Thư viện còn gắn với nó.
+  readonly draftEntered: (docId: string, storyId: string) => void;
+};
 const key = "lilikan.ideas";
 const normalize = (s: string) =>
   s.normalize("NFC").trim().replace(/\s+/gu, " ").toLowerCase();
@@ -44,9 +58,11 @@ export function sampleIdeas(
   storage: Storage,
   library: string,
   stories: () => Story[],
-  findTarget: (id: string) => SampleUseTarget | undefined,
+  targets: SampleTargets,
   fail: typeof import("./sample-commands").fail,
-): Commands {
+): SampleIdeas {
+  const findTarget = targets.find;
+  const targetOf = (id: string) => targets.chapterOf(id) ?? id;
   const raw = storage.getItem(key);
   const data: Data = raw ? (JSON.parse(raw) as Data) : { rows: [], tags: {} };
   const find = (id: string) =>
@@ -97,6 +113,16 @@ export function sampleIdeas(
     return {};
   }
   return {
+    draftEntered(docId, storyId) {
+      for (const { idea_id, target_id, detached } of uses)
+        if (
+          target_id === docId &&
+          !detached &&
+          find(idea_id).idea.scope_id === library
+        )
+          share(idea_id, storyId);
+      save();
+    },
     ideaCreate: (r) =>
       Promise.resolve().then(() => {
         if (!data.rows.some((row) => row.idea.id === r.op_id)) {
@@ -202,6 +228,19 @@ export function sampleIdeas(
         const titles = new Map<string, string>(
           stories().map((s) => [s.story_id, s.title]),
         );
+        const target = r.target_id && targetOf(r.target_id);
+        const chapter = r.target_id && targets.chapterOf(r.target_id);
+        const scenes = chapter ? targets.scenesOf(chapter) : [];
+        // Lượt dùng ở đích đang lọc, kể cả ở cảnh của Chương.
+        const isHere = (id: string) =>
+          targetOf(id) === target || scenes.some((s) => s.id === id);
+        // Ý gắn thẳng vào đích thì không nêu cảnh; gắn nhiều cảnh thì nêu cảnh kể trước.
+        const viaScene = (id: string) => {
+          const linked = linkedUses(id).map((u) => targetOf(u.target_id));
+          if (target && linked.includes(target)) return {};
+          const scene = scenes.find((s) => linked.includes(s.id));
+          return scene ? { via_scene_title: scene.title } : {};
+        };
         const search = r.text?.trim() ? parseSearch(r.text) : null;
         // «Chưa sử dụng» chỉ xét nơi dùng ở đích hoặc Truyện đang đứng; ở Thư viện thì xét mọi nơi.
         const inStory = !!r.scope_id && r.scope_id !== library;
@@ -210,7 +249,7 @@ export function sampleIdeas(
             (u) =>
               u.use_code === "used" &&
               (r.target_id
-                ? u.target_id === r.target_id
+                ? isHere(u.target_id)
                 : !inStory || findTarget(u.target_id)?.story_id === r.scope_id),
           );
         const scoped = data.rows.filter(
@@ -224,7 +263,7 @@ export function sampleIdeas(
             (!r.target_id ||
               linkedUses(i.id).some(
                 (u) =>
-                  u.target_id === r.target_id &&
+                  isHere(u.target_id) &&
                   (!r.use_code ||
                     r.use_code === "unused" ||
                     u.use_code === r.use_code),
@@ -287,6 +326,7 @@ export function sampleIdeas(
                 ? ("shared" as const)
                 : ("owned" as const),
             updated_utc_ms: updated,
+            ...viaScene(i.id),
           }));
         const last = items.at(-1);
         return {
@@ -359,9 +399,9 @@ export function sampleIdeas(
           uses: linkedUses(r.idea_id)
             .sort((a, b) => a.created - b.created)
             .map(({ use_id, target_id, use_code, created }) => ({
-              ...(findTarget(target_id) ?? fail("notfound.object")),
+              ...(findTarget(targetOf(target_id)) ?? fail("notfound.object")),
               use_id,
-              target_id,
+              target_id: targetOf(target_id),
               use_code,
               created_utc_ms: created,
             })),
@@ -373,7 +413,7 @@ export function sampleIdeas(
         if (!findTarget(r.target_id)) fail("input.invalid");
         shareWithTarget(r.idea_id, r.target_id);
         const known = linkedUses(r.idea_id).find(
-          (use) => use.target_id === r.target_id,
+          (use) => targetOf(use.target_id) === targetOf(r.target_id),
         );
         if (known)
           return { use_id: known.use_id, created: known.use_id === r.op_id };
@@ -408,7 +448,9 @@ export function sampleIdeas(
         writableIdea(use.idea_id);
         if (
           use.detached &&
-          linkedUses(use.idea_id).some((u) => u.target_id === use.target_id)
+          linkedUses(use.idea_id).some(
+            (u) => targetOf(u.target_id) === targetOf(use.target_id),
+          )
         )
           fail("conflict.state");
         use.detached = false;

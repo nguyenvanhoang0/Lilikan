@@ -3,9 +3,11 @@
 import { createSubscriber } from "svelte/reactivity";
 import { SAMPLE_WORKSPACE } from "../../samples/workspace";
 import type { ViewState } from "../../shell/view-state";
+import type { Gender, Kin } from "./family";
 import {
   chapterBound,
   openBound,
+  presenceAt,
   sceneBound,
   type Bound,
   type ChapterItem,
@@ -18,9 +20,21 @@ import {
   type RemovedRelation,
   type Span,
 } from "./relations";
+import {
+  ADOPTED,
+  FAMILY_PEOPLE,
+  familyKin,
+  familyRelations,
+  manyFamily,
+  NO_GENDER,
+} from "./sample-family";
+import { manySkills, sampleRanks, sampleSkills } from "./sample-tools";
 import { EXTRA_TYPES, REMOVED_TYPE, sampleTypeId } from "./sample-types";
 
-type SampleData = Omit<RelationBoard, "removed_type_ids">;
+type SampleData = Omit<RelationBoard, "removed_type_ids" | "kin"> & {
+  // Xưng hô tính sẵn theo giới tính đang ghi của Bà Tư.
+  readonly kinFor: (gender: Gender | null) => readonly Kin[];
+};
 
 const MANY_RELATIONS = 300;
 // Cảnh của bộ mẫu chưa có Chương; gắn theo thứ tự trong tệp để ô mốc chọn được tới cảnh.
@@ -63,6 +77,7 @@ function sampleTypes(): Map<string, RelationType> {
   const stored = SAMPLE_WORKSPACE.rel_types.map((type) => ({
     type_id: type.type_id,
     code: type.builtin_code,
+    family_no: type.family_no,
     name: type.name,
     inverse_name: type.inverse_name,
     directed: type.directed === 1,
@@ -82,7 +97,7 @@ function workspaceData(): SampleData {
   const merged = new Set(
     wiki_redirects.map(({ from_profile_id }) => from_profile_id),
   );
-  const profiles = wiki_profiles
+  const storedProfiles = wiki_profiles
     .filter(({ profile_id }) => !merged.has(profile_id))
     .map(({ profile_id, title }) => ({
       profile_id,
@@ -91,6 +106,8 @@ function workspaceData(): SampleData {
         wiki_profile_types.find((type) => type.profile_id === profile_id)
           ?.type_code ?? "",
     }));
+  const profiles = [...storedProfiles, ...FAMILY_PEOPLE];
+  const chapters = sampleChapters();
   const spansOf = (relationId: string): Span[] =>
     SAMPLE_WORKSPACE.rel_spans
       .filter(({ relation_id }) => relation_id === relationId)
@@ -118,17 +135,27 @@ function workspaceData(): SampleData {
   }));
   return {
     story: story?.title ?? "",
-    chapters: sampleChapters(),
+    chapters,
     profiles: new Map(profiles.map((item) => [item.profile_id, item])),
     types: sampleTypes(),
-    relations: stored.filter(({ relation_id }) => !archived.has(relation_id)),
+    relations: [
+      ...stored.filter(({ relation_id }) => !archived.has(relation_id)),
+      ...familyRelations(
+        chapters[0]?.chapter_id ?? "",
+        chapters[1]?.chapter_id ?? "",
+      ),
+    ],
     removed: stored
       .filter(({ relation_id }) => archived.has(relation_id))
       .map((relation) => ({ relation, attitudes: [] })),
+    kinFor: familyKin,
+    ranks: sampleRanks(chapters),
+    skills: sampleSkills(chapters),
   };
 }
 
-// Hồ sơ đầu tiên của bộ mẫu có 300 quan hệ với 300 người, đi qua nhiều loại, có cả một loại chỉ ở mức Nâng cao.
+// Hồ sơ đầu tiên của bộ mẫu có 300 quan hệ với 300 người, đi qua nhiều loại, có cả một loại chỉ ở mức Nâng cao. Hai quan
+// hệ đầu là cha, mẹ; cây gia đình 80 người nối qua hai người đó.
 function manyData(base: SampleData): SampleData {
   const center = [...base.profiles.keys()][0] ?? "";
   const people: ProfileItem[] = Array.from(
@@ -141,39 +168,51 @@ function manyData(base: SampleData): SampleData {
   );
   const codes = ["like", "sworn", "fear", "protect", "loyal", "oppose"];
   const first = base.chapters[0]?.chapter_id ?? "";
+  const family = manyFamily(center, (no) => `sample-profile-${no}`);
+  const parents = 2;
   return {
     ...base,
     profiles: new Map([
       ...base.profiles,
       ...people.map((item) => [item.profile_id, item] as const),
     ]),
-    relations: people.map(({ profile_id }, index) => ({
-      relation_id: `sample-relation-many-${index + 1}`,
-      type_id: sampleTypeId(codes[index % codes.length] ?? "like"),
-      source_id: index % 2 ? profile_id : center,
-      target_id: index % 2 ? center : profile_id,
-      variant: null,
-      spans:
-        index % 3
-          ? []
-          : [
-              {
-                id: `sample-span-many-${index + 1}`,
-                start: chapterBound(first),
-                end: openBound("ongoing"),
-              },
-            ],
-    })),
+    relations: [
+      ...family.relations.slice(0, parents),
+      ...people.slice(parents).map(({ profile_id }, offset): Relation => {
+        const index = offset + parents;
+        return {
+          relation_id: `sample-relation-many-${index + 1}`,
+          type_id: sampleTypeId(codes[index % codes.length] ?? "like"),
+          source_id: index % 2 ? profile_id : center,
+          target_id: index % 2 ? center : profile_id,
+          variant: null,
+          spans:
+            index % 3
+              ? []
+              : [
+                  {
+                    id: `sample-span-many-${index + 1}`,
+                    start: chapterBound(first),
+                    end: openBound("ongoing"),
+                  },
+                ],
+        };
+      }),
+      ...family.relations.slice(parents),
+    ],
+    kinFor: () => family.kin,
+    skills: manySkills(base.skills),
     removed: [],
   };
 }
 
 export class RelationSampleStore {
   readonly #data: SampleData;
-  // Hai cạnh cha mẹ làm hai ca lỗi mẫu có thật; gỡ một cạnh thì ca đó không còn.
+  // Các cạnh cha mẹ dựng sẵn làm ca vòng mẫu; gỡ một cạnh thì ca đó không còn.
   readonly #parents: readonly Relation[];
   #relations: readonly Relation[];
   #removed: readonly RemovedRelation[];
+  #gender: Gender | null = null;
   #removedTypes: ReadonlySet<string> = new Set([REMOVED_TYPE.type_id]);
   #added = 0;
   #board: RelationBoard | null = null;
@@ -193,13 +232,27 @@ export class RelationSampleStore {
 
   board(): RelationBoard {
     this.#subscribe();
-    this.#board ??= {
+    this.#board ??= this.#build();
+    return this.#board;
+  }
+
+  #build(): RelationBoard {
+    const live = new Set(this.#relations);
+    // Đường đi chạm một quan hệ vừa gỡ hay vừa sửa thì xưng hô chưa tính lại được ở bản mẫu.
+    const same = new Set(
+      this.#data.relations
+        .filter((relation) => live.has(relation))
+        .map(({ relation_id }) => relation_id),
+    );
+    return {
       ...this.#data,
+      kin: this.#data
+        .kinFor(this.#gender)
+        .filter(({ via }) => via.every((id) => same.has(id))),
       relations: this.#relations,
       removed: this.#removed,
       removed_type_ids: this.#removedTypes,
     };
-    return this.#board;
   }
 
   #refresh(): void {
@@ -211,18 +264,20 @@ export class RelationSampleStore {
   #apply(
     relations: readonly Relation[],
     removed: readonly RemovedRelation[] = this.#removed,
+    gender: Gender | null = this.#gender,
   ): () => void {
-    const previous = [this.#relations, this.#removed] as const;
+    const previous = [this.#relations, this.#removed, this.#gender] as const;
     this.#relations = relations;
     this.#removed = removed;
+    this.#gender = gender;
     this.#refresh();
     return () => {
-      [this.#relations, this.#removed] = previous;
+      [this.#relations, this.#removed, this.#gender] = previous;
       this.#refresh();
     };
   }
 
-  // Chỉ hai ca dựng sẵn của phiếu, không phải luật: Hạnh đã đủ hai cha mẹ, và Ông Sáu là ông của Hạnh.
+  // Chỉ hai ca dựng sẵn của phiếu, không phải luật: Hạnh đã đủ hai cha mẹ ruột, và Ông Sáu là ông của Hạnh.
   check(draft: RelationDraft): DraftIssue | null {
     if (this.#data.types.get(draft.type_id)?.code !== "parent") return null;
     const live = this.#parents.filter((parent) =>
@@ -232,7 +287,13 @@ export class RelationSampleStore {
     );
     const parentsOf = (id: string) =>
       live.filter(({ target_id }) => target_id === id);
-    if (parentsOf(draft.target_id).length >= 2)
+    const births = this.#relations.filter(
+      ({ type_id, target_id, variant }) =>
+        type_id === draft.type_id &&
+        target_id === draft.target_id &&
+        variant !== ADOPTED,
+    );
+    if (draft.variant !== ADOPTED && births.length >= 2)
       return { field: "type_id", reason: "max_count_exceeded" };
     const grandparent = parentsOf(draft.source_id).some(({ source_id }) =>
       parentsOf(source_id).some(
@@ -240,6 +301,32 @@ export class RelationSampleStore {
       ),
     );
     return grandparent ? { field: "target_id", reason: "cycle" } : null;
+  }
+
+  // Người đã có vợ hoặc chồng ở một Chương mà bản nháp cũng có hiệu lực. Vẫn thêm được, màn chỉ nhắc.
+  marriedAlready(draft: RelationDraft): string | null {
+    const { types, chapters } = this.#data;
+    if (types.get(draft.type_id)?.code !== "spouse") return null;
+    const ends = [draft.source_id, draft.target_id];
+    const other = this.#relations.find(
+      ({ type_id, source_id, target_id, spans }) =>
+        type_id === draft.type_id &&
+        (ends.includes(source_id) || ends.includes(target_id)) &&
+        chapters.some(({ chapter_id }) =>
+          [spans, draft.spans].every(
+            (item) =>
+              presenceAt(chapters, item, chapterBound(chapter_id)) !== "absent",
+          ),
+        ),
+    );
+    if (!other) return null;
+    return ends.includes(other.source_id) ? other.source_id : other.target_id;
+  }
+
+  setGender(profileId: string, gender: Gender): () => void {
+    return profileId === NO_GENDER
+      ? this.#apply(this.#relations, this.#removed, gender)
+      : () => undefined;
   }
 
   add(draft: RelationDraft): () => void {
@@ -303,7 +390,7 @@ export function sampleStore(state: ViewState): RelationSampleStore {
     state === "many"
       ? manyData(base)
       : state === "first"
-        ? { ...base, relations: [], removed: [] }
+        ? { ...base, relations: [], removed: [], kinFor: () => [] }
         : base;
   const store = new RelationSampleStore(data);
   stores.set(state, store);

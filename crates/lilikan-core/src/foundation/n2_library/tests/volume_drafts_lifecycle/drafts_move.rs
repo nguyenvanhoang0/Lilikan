@@ -77,7 +77,7 @@ impl Shelf {
     }
 
     fn run(&self, req: &LibDraftsMoveReq) -> Result<OpId, AppError> {
-        lib_drafts_move(&Editor::new(self.v().clone()), req.clone(), 20).map(|res| {
+        lib_drafts_move(&Editor::new(self.v().clone()), req.clone(), 20, &[]).map(|res| {
             assert_eq!(res.context_id, self.context);
             req.op_id
         })
@@ -103,7 +103,7 @@ impl Shelf {
             op_id: OpId::new(),
             move_op_id,
         };
-        lib_drafts_move_undo(editor, req, 30).map(|_| ())
+        lib_drafts_move_undo(editor, req, 30, &[]).map(|_| ())
     }
 
     /// Lượt bị từ chối không ghi gì. Trả các bản được nêu tên và lý do.
@@ -603,24 +603,24 @@ fn case_07_names_open_and_rescued_drafts_when_leaving_a_context() {
     let both = [blocked(docs[0], "rescue"), blocked(docs[2], "editing")];
     assert_eq!(
         s.refused("conflict.edit_rights", || {
-            lib_drafts_move(&editor, req.clone(), 20).map(|_| ())
+            lib_drafts_move(&editor, req.clone(), 20, &[]).map(|_| ())
         }),
         both
     );
     editor.release_edit_rights(token).unwrap();
     assert_eq!(
         s.refused("conflict.state", || {
-            lib_drafts_move(&editor, req.clone(), 20).map(|_| ())
+            lib_drafts_move(&editor, req.clone(), 20, &[]).map(|_| ())
         }),
         both[..1]
     );
     s.execute("DELETE FROM local_rescue_buffers", []);
-    lib_drafts_move(&editor, req.clone(), 20).unwrap();
+    lib_drafts_move(&editor, req.clone(), 20, &[]).unwrap();
 
     hold(s.context, docs[2]);
     s.rescue(s.context, docs[0]);
     let inside = s.req(s.context, Some(s.first), &[(docs[2], Some(docs[0]))]);
-    lib_drafts_move(&editor, inside.clone(), 20).unwrap();
+    lib_drafts_move(&editor, inside.clone(), 20, &[]).unwrap();
     s.undo_with(&editor, inside.op_id).unwrap();
     assert_eq!(
         s.refused("conflict.edit_rights", || s.undo_with(&editor, req.op_id)),
@@ -661,7 +661,7 @@ fn case_08_replays_the_same_request_only() {
         volume_id: Some(s.first),
     };
     s.refused("conflict.state", || {
-        lib_draft_move(&Editor::new(s.v().clone()), single, 20).map(|_| ())
+        lib_draft_move(&Editor::new(s.v().clone()), single, 20, &[]).map(|_| ())
     });
 
     let undo = LibDraftsMoveUndoReq {
@@ -669,9 +669,9 @@ fn case_08_replays_the_same_request_only() {
         move_op_id: req.op_id,
     };
     let editor = Editor::new(s.v().clone());
-    lib_drafts_move_undo(&editor, undo, 30).unwrap();
+    lib_drafts_move_undo(&editor, undo, 30, &[]).unwrap();
     let after = table_snapshot(s.v());
-    lib_drafts_move_undo(&editor, undo, 31).unwrap();
+    lib_drafts_move_undo(&editor, undo, 31, &[]).unwrap();
     assert_eq!(table_snapshot(s.v()), after);
     s.refused("conflict.state", || s.undo(req.op_id));
 }
@@ -696,7 +696,7 @@ fn case_09_backup_and_restore_keep_the_order() {
                 before_doc_id: Some(docs[0]),
             }],
         };
-        lib_drafts_move(&Editor::new(source.clone()), req, 20).unwrap();
+        lib_drafts_move(&Editor::new(source.clone()), req, 20, &[]).unwrap();
         create_draft(source, context_id, None, "Tạo sau");
         (context_id, manual(source, context_id))
     });

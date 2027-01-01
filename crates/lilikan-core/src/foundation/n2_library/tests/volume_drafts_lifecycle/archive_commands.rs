@@ -646,6 +646,7 @@ fn undo_across_move(move_first: bool, when: i64, in_volume: bool) {
                 volume_id,
             },
             when,
+            &[],
         )
         .unwrap();
         assert_eq!(draft_placement(v, c, d).unwrap().0, volume_id);

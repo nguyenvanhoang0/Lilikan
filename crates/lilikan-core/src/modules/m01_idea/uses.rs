@@ -6,8 +6,9 @@ use ts_rs::TS;
 use uuid::Uuid;
 
 use super::{
-    idea_target, invalid, record_idea_changed, require_active_idea, require_quick, root_context,
-    validate_code,
+    idea_target, invalid,
+    link_target::{id_list, same_target},
+    record_idea_changed, require_active_idea, require_quick, root_context, validate_code,
 };
 use crate::{
     common::{UtcMs, error::AppError, id::OpId},
@@ -64,7 +65,8 @@ pub struct IdeaUseSummary {
 /// Gắn một bản thảo, Chương hoặc cảnh ở ngữ cảnh gốc dưới dạng Tham khảo.
 /// Đích sai loại hoặc phạm vi trả `input.invalid`. Ý hay đích Lưu trữ trả `conflict.state`.
 /// Ý Thư viện gắn vào Truyện tạo tham chiếu Dùng chung trong cùng giao dịch.
-/// Gửi lại cùng thao tác giữ ID và trạng thái lượt đã ghi.
+/// Gửi lại cùng thao tác giữ ID và trạng thái lượt đã ghi. Ý đang gắn vào Doc chính của Chương mà gắn
+/// vào chính Chương đó, hay ngược lại, thì nhận lượt đang có.
 pub fn attach_idea_use(
     vault: &Vault,
     op_id: OpId,
@@ -110,9 +112,10 @@ pub fn attach_idea_use(
         let linked = tx
             .query_row(
                 "SELECT use_id FROM idea_uses
-             WHERE idea_id = ?1 AND target_id = ?2 AND detached_utc_ms IS NULL
+             WHERE idea_id = ?1 AND detached_utc_ms IS NULL
+               AND target_id IN (SELECT unhex(value) FROM json_each(?2))
              ORDER BY use_id LIMIT 1",
-                params![idea_id.as_bytes(), target_id.as_bytes()],
+                params![idea_id.as_bytes(), id_list(&same_target(tx, target_id)?)],
                 |row| row.get(0).map(Uuid::from_bytes),
             )
             .optional()?;
@@ -189,11 +192,16 @@ pub fn restore_idea_use(vault: &Vault, op_id: OpId, id: Uuid, now: UtcMs) -> Res
         if !detached {
             return Ok(());
         }
+        let target_id = tx.query_row(
+            "SELECT target_id FROM idea_uses WHERE use_id = ?1",
+            [id.as_bytes()],
+            |row| row.get(0).map(Uuid::from_bytes),
+        )?;
         let replaced: bool = tx.query_row(
             "SELECT EXISTS (SELECT 1 FROM idea_uses
              WHERE idea_id = ?1 AND detached_utc_ms IS NULL
-               AND target_id = (SELECT target_id FROM idea_uses WHERE use_id = ?2))",
-            params![idea_id.as_bytes(), id.as_bytes()],
+               AND target_id IN (SELECT unhex(value) FROM json_each(?2)))",
+            params![idea_id.as_bytes(), id_list(&same_target(tx, target_id)?)],
             |row| row.get(0),
         )?;
         if replaced {
