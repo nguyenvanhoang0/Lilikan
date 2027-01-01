@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-31 08:30 (UTC+07:00)
 - **Ảnh hưởng đến** CI, bộ thử giao diện.
-- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03. Số đo của TL 30/12: 53 ca chạy 137 giây trên máy chủ dựng, 60 giây trên bản đã gói; 1.932 ca tốn 63 phút máy. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03. Số đo của TL 30/12: 53 ca chạy 137 giây trên máy chủ dựng, 60 giây trên bản đã gói; 1.932 ca tốn 63 phút máy. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 1/1 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1730.md).
 
 - **Làn** C · **Bước** Đợt 3 (hạ tầng) · **Cỡ** L · **Hạng** Thường · **Dấu** CI · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** —; **Mở khóa** —
+- **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 

@@ -204,7 +204,7 @@ graph LR
 | 5 | [P-G92](../phieu/P-G92-kho-hong-mot-phan.md) | Kho hỏng một phần (thêm 1/1) | P-G11, P-G65 |
 | 5 | [P-G93](../phieu/P-G93-danh-sach-muc-tieu-viet.md) | Danh sách Mục tiêu viết (tách từ P-F51 1/1) | P-F51 |
 | 5 | [P-C48](../phieu/P-C48-don-not-ba-import-nguoc.md) | Dời nốt ba import ngược, bỏ hai hàm cấu hình thừa | P-C43, P-F46 |
-| 5 | [P-G94](../phieu/P-G94-nhap-goi-biet-ben-nao-moi-hon.md) | Nhập gói biết bên nào mới hơn; Chương mới của gói đứng liền nhau (trước beta) | P-G46, P-F98 |
+| 5 | [P-G94](../phieu/P-G94-nhap-goi-biet-ben-nao-moi-hon.md) | Nhập gói biết bên nào mới hơn; Chương mới của gói đứng liền nhau (trước beta) | P-A86, P-G46, P-F98 |
 | 5 | [P-C49](../phieu/P-C49-tim-luot-gui-lai-va-dem-cau-lenh.md) | Tìm lượt gửi lại bằng một hàm có chỉ mục; bộ thử đếm câu lệnh đếm thật | P-E62 |
 | 3 | [P-F99](../phieu/P-F99-mo-tu-cho-gan-toi-ban-dang-viet.md) | Bấm cảnh, tên, ý: mở bản đang viết (thêm 1/1) | P-F46 |
 | 6 | [P-G81](../phieu/P-G81-quyen-ngoai-truyen.md) | Quyển ngoại truyện (thêm 1/1) | P-F13, P-C30 |

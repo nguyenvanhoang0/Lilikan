@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 14:32 (UTC+07:00)
 - **Ảnh hưởng đến** lõi. Tác giả không thấy khác, trừ kho rất lâu năm thì đổi thiết lập nhanh hơn.
-- **Bản sửa của** Không có. [kiểm định mã nguồn 1/1 13:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/1348.md), mục 2; báo cáo duyệt [#1806](https://github.com/nguyenvanhoang0/Lilikan/pull/1806) (P-E62), mục Nên sửa 1.
+- **Bản sửa của** Không có. [kiểm định mã nguồn 1/1 13:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/1348.md), mục 2; báo cáo duyệt [#1806](https://github.com/nguyenvanhoang0/Lilikan/pull/1806) (P-E62), mục Nên sửa 1. TL sửa 1/1 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1730.md).
 
 - **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md); **Mở khóa** —
@@ -31,7 +31,8 @@ Kho dùng ba năm có 300.000 sự kiện: đổi một thiết lập của Truy
 | # | Tình huống | Ngắt | Được |
 |---|---|---|---|
 | 1 | 300.000 sự kiện, đổi một thiết lập, chưa có lượt cũ | — | dùng chỉ mục (`EXPLAIN QUERY PLAN`), dưới 1 ms; ghi số đo trước và sau |
-| 2 | Gửi lại ở cả bảy chỗ: cùng nội dung, khác nội dung | — | như nay |
+| 2b | Hai câu ở `archive_commands.rs` (`require_unchanged_restore`) hỏi thứ tự sự kiện của một bản thảo, không phải lượt gửi lại: dời bản thảo sau khi khôi phục rồi hoàn tác | — | vẫn từ chối như nay; giữ cách hỏi, không dùng hàm chung |
+| 2 | Gửi lại ở năm chỗ còn lại: cùng nội dung, khác nội dung | — | như nay |
 | 3 | Kho cũ nâng cấp, có 300.000 sự kiện | giữa lúc dựng chỉ mục | xong hoặc như chưa làm; ghi thời gian dựng |
 | 4 | Sự kiện cũ có `payload` không có `op_id`, hay không đọc được | — | bỏ qua, không lỗi |
 | 5 | Bộ thử «số câu lệnh không tăng» của P-E36 và P-E62 | — | đếm trên đúng kết nối đang đọc, khẳng định số đếm lớn hơn 0. Nay đếm ra 0 rồi so 0 với 0 |
