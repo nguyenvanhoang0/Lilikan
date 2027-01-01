@@ -437,6 +437,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-F96](P-F96-lich-dat-ngay-va-lay-tu-truyen-khac.md) | Lịch: «Đặt ngày cho lúc này…», và lấy lịch đã chỉnh từ Truyện khác | B | Đợt 5 | M | Thường | UI/UX, Hợp đồng | P-E40, P-F31 |
 | [P-F97](P-F97-luu-tru-noi-dung-muc-dang-an.md) | Lưu trữ nói đúng: mục bị ẩn không báo «đã được lấy lại», mở đúng tab, đếm đủ Arc | B | Đợt 3 (dọn lỗi) | M | Thường | UI/UX | — |
 | [P-F98](P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md) | Nhập gói nói thật: hồ sơ và ý tưởng nhận từ gói thay hẳn bản trong kho | B | Đợt 3 (dọn lỗi) | S | Thường | UI/UX | — |
+| [P-F99](P-F99-mo-tu-cho-gan-toi-ban-dang-viet.md) | Bấm cảnh, tên hay ý đã gắn vào chữ: mở đúng bản đang viết, không mở bản chính | B | Đợt 3 (dọn lỗi) | S | Thường | UI/UX | P-F46 |
 | [P-G01](P-G01-ghi-chu-gan-doan.md) | Ghi chú gắn đoạn: ghi, xem, đánh dấu xong ngay cạnh bản văn | A | Đợt 3 (3g) | L | Cơ chế | Cơ chế (N3), UI/UX, Hợp đồng | P-B64, P-G36 |
 | [P-G02](P-G02-tim-y-bang-vai-tu-roi.md) | Tìm ý tưởng bằng vài từ rời nhau | A | Đợt 3 (7A) | M | Thường | Hợp đồng, UI/UX | P-A88, P-C35 |
 | [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) | Tên nhân vật đã xác nhận: chữ trở về thì liên kết trở về | A | Đợt 5 (10) | M | Cơ chế | Cơ chế (N3), Hợp đồng | P-M93 |
@@ -500,7 +501,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-G67](P-G67-tach-chuong-hieu-nhieu-kieu-trinh-bay.md) | Đọc bản thảo Word: hiểu tên Chương ở dòng dưới, «Chap 1», «[Chương 1]», nhiều tệp nhiều Chương; nhớ số Chương trong tệp | A | Đợt 5 (phát hành) | M | Cơ chế | Cơ chế (N1) | P-G34 |
 | [P-G68](P-G68-timeline-doc-lap-doi-ten-cat-xoa.md) | Timeline độc lập: dời, xóa cảnh chạy được; đổi tên, cất và lấy lại cả Timeline | A | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N2), Hợp đồng, UI/UX | P-F27 |
 | [P-G69](P-G69-hop-cai-dat-cua-truyen.md) | Cài đặt của Truyện: kiểu ngoặc kép và số của Chương đầu tiên theo từng Truyện | B | Đợt 5 (phát hành) | M | Cơ chế | Cơ chế (N6, N2), Hợp đồng, UI/UX | P-E57 |
-| [P-G70](P-G70-don-lich-su-chay-that.md) | Lịch sử tự lưu được dọn thật: kho không phình mãi, không khựng lúc viết | A | Đợt 5 (10) | M | Cơ chế | Cơ chế (N4, N1) | P-E95 |
+| [P-G70](P-G70-don-lich-su-chay-that.md) | Lịch sử tự lưu được dọn thật: kho không phình mãi, không khựng lúc viết | A | Đợt 5 (10) | M | Cơ chế | Cơ chế (N4, N1) | P-G86, P-E95 |
 | [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md) | Dữ kiện theo mốc: gỡ, sửa hay cất Chương thì bản ghi kề bên không bị bỏ quên (lõi) | D | Đợt 4 (9) | L | Cơ chế | Cơ chế (N1), Hợp đồng | P-G14 |
 | [P-G72](P-G72-phuc-hoi-du-buoi-viet-cuoi.md) | Phục hồi trên máy mới có đủ buổi viết cuối: lấy cả gói Truyện mới hơn gói Toàn Thư viện | A | Đợt 5 (phát hành) | L | Cơ chế | Cơ chế (N1), Hợp đồng, UI/UX | P-A92, P-G43, P-E28 |
 | [P-G73](P-G73-giu-ban-truoc-khi-nang-cap-kho.md) | Lên bản app mới: giữ một bản của kho trước khi đổi định dạng | A | Đợt 5 (sau bản beta đầu) | S | Cơ chế | Cơ chế (N1) | P-G11 |
@@ -516,6 +517,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-G83](P-G83-qua-doi-thi-con-ho-hang.md) | Vợ chồng, cha mẹ nuôi: qua đời thì họ hàng vẫn gọi như cũ, chấm dứt mới hết (lõi và lệnh) | D | Đợt 4 (8A) | M | Cơ chế | Cơ chế (N5, N10), Hợp đồng | P-G78, P-G06 |
 | [P-G84](P-G84-su-kien-chi-biet-nam.md) | Sự kiện chỉ biết năm thì app nhớ là chỉ biết năm (lõi và lệnh) | D | Đợt 4 (8B) | M | Cơ chế | Cơ chế (N5), Hợp đồng | P-G07, P-E63, P-G10 |
 | [P-G85](P-G85-giu-ban-truoc-khi-nhap-goi.md) | Nhập gói thay hồ sơ, ý tưởng: tự giữ một bản của Truyện trước, lấy lại được | A | Đợt 6 (sau beta) | M | Cơ chế | Cơ chế (N1, N4), Hợp đồng, UI/UX | P-F98, P-A90, P-C30 |
+| [P-G86](P-G86-giu-moc-truoc-khi-khoi-phuc.md) | Khôi phục bản cũ thì bản vừa bị thay luôn còn; «Giữ mốc này» để một mốc không bị dọn | A | Đợt 5 (10) | M | Cơ chế | Cơ chế (N1), Hợp đồng, UI/UX | P-F46, P-E95 |
 | [P-K01](P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | D | Đợt 4 (9) | L | Cơ chế | Cơ chế (N0), Schema | P-K02, P-G71, P-M98, P-M85, P-G14 |
 | [P-K02](P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở giữa Chương, gắn với đoạn văn (lõi) | D | Đợt 4 (9) | L | Cơ chế | Cơ chế (N3, N10), Hợp đồng | P-G71, P-M85, P-G36, P-G14 |
 | [P-K03](P-K03-menh-de-bat-dau-o-nen.md) | Mệnh đề và lượt bắt đầu ở «Nền», trước Chương đầu | D | Đợt 4 (8C) | M | Cơ chế | Cơ chế (N0), Schema | P-M91, P-M92, P-M86 |

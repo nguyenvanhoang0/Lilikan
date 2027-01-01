@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 455–480 | 455–480 | 126 |
 | 3 | `crates/lilikan-core/src/modules/m06_prop/reader.rs` | dòng 145–172 | 145–172 | 94 |
 | 4 | `crates/lilikan-core/src/modules/m06_prop/narrative_place.rs` | dòng 1–61 | 1–61 | 274 |
-| 5 | `docs/phieu/P-K01-du-kien-theo-moc-the-gioi.md` | dòng 75–118 | 75–118 | 734 |
+| 5 | `docs/phieu/P-K01-du-kien-theo-moc-the-gioi.md` | dòng 75–118 | 75–118 | 732 |
 
 ## Mục tiêu
 
