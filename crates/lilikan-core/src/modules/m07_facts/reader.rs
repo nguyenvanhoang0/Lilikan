@@ -1,4 +1,5 @@
 //! Bên cung cấp hợp đồng đọc `moc.v1` (phiếu P-M59).
+use super::storage::Rows;
 use super::*;
 use crate::contracts::{ID_BATCH_SIZE, facts::v1 as facts};
 use std::collections::{BTreeMap, BTreeSet};
@@ -69,7 +70,8 @@ where
         let attribute_code = Some(request.attribute_code.as_str());
         let story = readable_story(tx, request.context_id, attribute_code).map_err(provider_off)?;
         let many = many_value_codes(tx, Uuid::from_bytes(story))?.contains(&request.attribute_code);
-        let units = narrative_units(tx, self.timeline, request.context_id).map_err(provider_off)?;
+        let (units, kept) =
+            narrative_line(tx, self.timeline, request.context_id).map_err(provider_off)?;
         let positions = Positions::new(&units);
         let first = positions.first(from).ok_or_else(missing)?;
         let last = positions.last(to).ok_or_else(missing)?;
@@ -83,12 +85,12 @@ where
 
         // Ở trường nhiều điều, mỗi điều có đoạn riêng nên tính riêng từng giá trị.
         let mut series = BTreeMap::<_, Vec<_>>::new();
-        for fact in Fact::load(tx, request.context_id, None, attribute_code, false)? {
+        for fact in Fact::load(tx, request.context_id, None, attribute_code, Rows::InUse)? {
             let item = many.then(|| fact.value.to_string());
             series
                 .entry((fact.subject, item))
                 .or_default()
-                .push(Placed::new(fact, &positions));
+                .push(Placed::new(fact, &positions, &kept));
         }
         let mut result = facts::StatesQueryResult {
             hits: vec![],
@@ -237,10 +239,11 @@ struct Placed {
 }
 
 impl Placed {
-    fn new(fact: Fact, positions: &Positions) -> Self {
+    fn new(fact: Fact, positions: &Positions, kept: &Kept) -> Self {
         let (start, end) = span(
             fact.start,
             fact.end,
+            Some(kept),
             |b| positions.first(b),
             |b| positions.last(b),
         );
@@ -376,7 +379,13 @@ impl TryFrom<Reading> for facts::StateAt {
 
     fn try_from(reading: Reading) -> Result<Self, AppError> {
         use facts::StateStatus;
-        let Reading { state, items, base } = reading;
+        let Reading {
+            state,
+            items,
+            base,
+            uncertain_fact_ids,
+            empty_after_remove,
+        } = reading;
         let (status, value, reason) = match state.status {
             Status::Value(value) => (StateStatus::Value, value, None),
             Status::Conflict => (StateStatus::Conflict, Value::Null, None),
@@ -394,6 +403,8 @@ impl TryFrom<Reading> for facts::StateAt {
                 .map(|items| items.into_iter().map(TryInto::try_into).collect())
                 .transpose()?,
             base,
+            uncertain_fact_ids,
+            empty_after_remove,
         })
     }
 }

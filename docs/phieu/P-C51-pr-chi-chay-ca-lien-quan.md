@@ -14,7 +14,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `tools/ci_scope.sh` | dòng 1–150 | 1–150 | 965 |
+| 1 | `tools/ci_scope.sh` | dòng 1–150 | 1–150 | 936 |
 | 2 | `.github/workflows/kiem.yml` | dòng 266–337 | 266–337 | 370 |
 | 3 | `tools/test_ci_scope.py` | dòng 1–60 | 1–60 | 186 |
 
@@ -107,7 +107,7 @@ Xóa ca vì chưa từng đỏ.
 
 Đã đọc 3/3. Đọc thêm: phần còn lại của `kiem.yml` và `tools/test_ci_scope.py`, `shell/registry.ts`.
 
-**Trạng thái:** xong cả hai phần, bộ chọn **đã bật** (`ENABLED = True` ở `tools/ci_specs.py`) theo Quyết định TL trên #1922. Đã lấy `main` mới, ghi nhóm cho 3 tệp thử mới, thêm nhóm cho 2 tệp có ca sang màn khác, gắn `@lap` cho 5 ca lặp mới.
+**Trạng thái:** xong cả hai phần, bộ chọn **đã bật** (`ENABLED = True` ở `tools/ci_specs.py`) theo Quyết định TL trên #1922. Đã lấy `main` mới, ghi nhóm cho 5 tệp thử mới, thêm nhóm cho 3 tệp có ca sang màn khác, gắn `@lap` cho 6 ca lặp mới.
 
 **Chạy thử, 147 lượt PR có job Giao diện đỏ từ 22/12:** 131 vẫn đỏ, 16 lọt, cả 16 không do mã của PR:
 
@@ -123,9 +123,9 @@ Xóa ca vì chưa từng đỏ.
 | D, bỏ ca lặp | 98 | 79 |
 | Chạy đủ cả ca lặp | 32 | 83 |
 
-Tổng 14.490 còn 10.838 phút, bớt 25%. Ca lặp: 171 trên 3.822 ca, khoảng 3,7 phút.
+Tổng 14.490 còn 10.838 phút, bớt 25%. Ca lặp: 172 trên 3.854 ca, khoảng 3,7 phút.
 
-**Số ca:** nhánh 3.822, `main` 3.822 (`--list`, 137 tệp); loại D chạy 3.651.
+**Số ca:** nhánh 3.854, `main` 3.854 (`--list`, 139 tệp); loại D chạy 3.682.
 
 **Năm tệp làm nhiều PR thành loại D nhất.** Đếm lại trên 168 PR phiếu gộp từ 29/12 có chạm `app/`, 104 PR loại D; một PR có thể tính ở nhiều tệp:
 
@@ -139,7 +139,7 @@ Tổng 14.490 còn 10.838 phút, bớt 25%. Ca lặp: 171 trên 3.822 ca, khoả
 
 Chỉ 11 PR là loại D riêng vì năm tệp này; thu hẹp chúng thôi thì bớt được ít.
 
-**Kiểm:** bộ thử `tools/`, mọi `check_*.py`, hợp đồng, DDL, `pnpm` check, lint, format, build, 810 ca Node, `cargo fmt`, `clippy` đạt. Playwright: 1.301 ca của 38 tệp vừa đổi đạt. Cả 3.822 ca và `cargo test`: theo CI của PR, PR không đổi mã Rust.
+**Kiểm:** bộ thử `tools/`, mọi `check_*.py`, hợp đồng, DDL, `pnpm` check, lint, format, build, 810 ca Node, `cargo fmt`, `clippy` đạt. Playwright: 1.301 ca của 38 tệp vừa đổi đạt. Cả 3.854 ca và `cargo test`: theo CI của PR, PR không đổi mã Rust.
 
 **Còn mở:** lượt CI đủ đầu tiên sau khi bật, đối chiếu số ca ghi ở bình luận PR. Tiêu hao: không đo được, 2 phiên.
 

@@ -351,7 +351,7 @@ test("B60-5 a failed save moves nothing and keeps the text", async ({
   await docMenu(page, "Dời vào Truyện…");
   await toPreview(page);
   await ipc(page).fail("edDocSave", undefined, "vault.disk_full", {
-    match: { save_kind: "session_end" },
+    match: { save_kind: "auto" },
   });
   await inDialog(page, "Dời vào Quyển 1").click();
   await expect(dialog(page)).toContainText(messages["library.move.unsaved"]);

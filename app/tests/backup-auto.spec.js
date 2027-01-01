@@ -1,4 +1,4 @@
-// nhóm: settings
+// nhóm: settings, journey
 import { expect, test } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 
@@ -146,6 +146,40 @@ test("ca 12, 13, 17: settings and search are stops on the way, any other page is
   await go(page, "#/library");
   await expect(title(page, "Thư viện")).toBeVisible();
   expect(await triggers(ipc)).toEqual(["opened", "left_studio"]);
+});
+
+test("P-G65 ca 1b: leaving the journey is reported once, and settings is a stop on the way", async ({
+  page,
+}) => {
+  await saveDestination(page);
+  const ipc = await start(page);
+  await openStory(page);
+  const story = await hashOf(page);
+  await newChapter(page, "Chương 12");
+  const chapter = await hashOf(page);
+  const journey = `#/p/journey?story=${story.split("/").at(-1)}`;
+  await go(page, journey);
+  await expect(title(page, "Hành trình viết")).toBeVisible();
+  // Rời Studio để vào Hành trình viết là rời Studio, chưa phải rời Hành trình viết.
+  const before = ["opened", "left_studio"];
+  await expect.poll(() => triggers(ipc)).toEqual(before);
+  await link(page, "Cài đặt").click();
+  await expect(page).toHaveURL(/#\/settings/);
+  await go(page, journey);
+  await expect(title(page, "Hành trình viết")).toBeVisible();
+  expect(await triggers(ipc)).toEqual(before);
+
+  await link(page, "Cài đặt").click();
+  await expect(page).toHaveURL(/#\/settings/);
+  await go(page, story);
+  await expect.poll(() => triggers(ipc)).toEqual([...before, "left_journey"]);
+  await go(page, journey);
+  await expect(title(page, "Hành trình viết")).toBeVisible();
+  await go(page, chapter);
+  await expect(editor(page)).toContainText("Chương 12");
+  await expect
+    .poll(() => triggers(ipc))
+    .toEqual([...before, "left_journey", "left_journey"]);
 });
 
 test("ca 14: closing the window from settings reports nothing", async ({

@@ -37,6 +37,8 @@ const chapterUrl = (page) => page.evaluate(() => location.hash);
 const state = (page) =>
   page.evaluate((key) => JSON.parse(sessionStorage.getItem(key)), SAMPLE_KEY);
 const ipcOf = (page) => sampleIpc(page.evaluate.bind(page));
+// Khung chưa lưu lượt nào thì chữ đi bằng `auto`, lượt `session_end` theo sau chỉ gắn mốc (P-F44).
+const UNSAVED = { save_kind: "auto" };
 const stream = async (page) =>
   (await ipcOf(page).calls()).filter(
     ({ command, req }) =>
@@ -177,7 +179,7 @@ test("case 2: a failed save keeps the edit right and shows the error in the old 
   await openPair(page);
   await type(page, "Mười hai", " Chưa lưu.");
   await ipcOf(page).fail("edDocSave", undefined, "io.disk_full", {
-    match: { save_kind: "session_end" },
+    match: UNSAVED,
   });
   const before = (await stream(page)).length;
   await takeEdit(page, "Mười một");
@@ -185,9 +187,8 @@ test("case 2: a failed save keeps the edit right and shows the error in the old 
   await expect(frame(page, "Mười một").getByRole("alert")).toHaveCount(0);
   await editable(page, "Mười hai", true);
   await editable(page, "Mười một", false);
-  expect(
-    (await stream(page)).slice(before).map(({ command }) => command),
-  ).toEqual(["edDocSave"]);
+  // Chữ chưa lưu được: không gắn mốc, không mở khung kia.
+  expect((await stream(page)).slice(before)).toEqual([]);
   await type(page, "Mười hai", " Viết tiếp.");
   await expect(text(page, "Mười hai")).toContainText("Chưa lưu. Viết tiếp.");
 });
@@ -332,7 +333,7 @@ test("case 10: a tab with the main copy stays when its save fails", async ({
   await openPair(page);
   await type(page, "Mười hai", " Chưa lưu.");
   await ipcOf(page).fail("edDocSave", undefined, "io.disk_full", {
-    match: { save_kind: "session_end" },
+    match: UNSAVED,
   });
   await page.keyboard.press("Control+w");
   const dialog = page.getByRole("dialog");
@@ -351,7 +352,7 @@ test("case 11: closing the window saves the side frame that is being edited", as
   await editable(page, "Mười một", true);
   await type(page, "Mười một", " Trước khi đóng.");
   await ipcOf(page).fail("edDocSave", undefined, "io.disk_full", {
-    match: { save_kind: "session_end" },
+    match: UNSAVED,
   });
   await requestClose(page);
   await expect.poll(() => closeResults(page)).toEqual([false]);
@@ -569,7 +570,7 @@ test("case 20: keeping on writing after a close request during the move leaves t
   // Lượt chốt của A bị giữ rồi lỗi, và mọi lượt gửi lại cũng lỗi.
   await ipcOf(page).fail("edDocSave", undefined, "io.disk_full", {
     hold: true,
-    match: { save_kind: "session_end" },
+    match: UNSAVED,
   });
   await takeEdit(page, "Mười một");
   await held(page);
