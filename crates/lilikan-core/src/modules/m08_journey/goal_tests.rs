@@ -257,6 +257,32 @@ fn days_without_recording_leave_the_weekly_target() {
     assert_eq!(week.target, (before.target * 4.0 / 7.0).ceil());
 }
 
+// Nghiệm thu P-F51 ca 5d, đúng số TL nêu: 2.100 tiếng mỗi tuần, tắt hẳn hai ngày thì chỉ tiêu tuần còn 1.500.
+#[test]
+fn two_days_without_recording_take_two_sevenths_of_the_week() {
+    let (_dir, vault) = open_vault();
+    let journey = Journey::new(&vault, LIBRARY);
+    let goal = seed_goal(&vault, "words", "week", STORY_SCOPE);
+    vault
+        .write(DbFile::Journal, |tx| {
+            tx.execute("UPDATE journey_goal_periods SET target = 2100", [])?;
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(progress(&journey, goal, DAY).target, 2100.0);
+    // `START` là 23:50 của DAY: tắt trọn hai ngày, từ nửa đêm tới nửa đêm.
+    let midnight_after = START + 10 * MINUTE_MS;
+    seed_gap(
+        &vault,
+        "story",
+        STORY.0,
+        midnight_after - 2 * 24 * 60 * MINUTE_MS,
+        Some(midnight_after),
+    );
+
+    assert_eq!(progress(&journey, goal, DAY).target, 1500.0);
+}
+
 // Nghiệm thu P-F51 ca 5c, 5d: tắt riêng một Truyện cả ngày. Mục tiêu «Mọi Truyện» giữ 900 của Truyện khác;
 // mục tiêu của chính Truyện đó không có số nào thì là tắt ghi, không phải 0.
 #[test]
