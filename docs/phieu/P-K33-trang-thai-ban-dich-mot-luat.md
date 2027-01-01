@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Đối chiếu bản dịch.
 - **Bản sửa của** Không có. [kiểm định mã nguồn 1/1 21:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/2148.md), mục 1. TL sửa 2/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2330.md).
 
-- **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** [P-F59](P-F59-noi-ra-ban-dich.md)
 
 ## Mục lục đọc
@@ -57,7 +57,7 @@ Bản dịch gắn phiên bản **cũ hơn** bản chính thì so với bản ch
 
 - [x] Ca đỏ theo Bảng ca
 - [x] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -79,6 +79,7 @@ Rà theo từng đoạn.
 - **Kỳ vọng cũ phải đổi:** ca P-M74 nêu ở Hợp đồng, và `binds_the_selected_revision_only_to_the_requested_translation_version` của P-M25, vì ca đó có VI v2 đã viết (ca 1). Ba ca P-M25, P-M38 dùng bản dịch trống để thử «cần rà»: nay cho bản dịch có chữ, kỳ vọng giữ nguyên.
 - **Ngoài phạm vi:** `app/src/lib/features/translation/sample.ts` thêm `compared_version` để khớp kiểu; màn mẫu không đổi cách hiện. `src-tauri/src/tests/translation.rs`: ca P-B45 dùng bản dịch trống, nay cho có chữ, kỳ vọng giữ nguyên, kiểm thêm `compared_version` qua lệnh thật.
 - **Số đo** (bản debug, 1.001 Chương, 20.001 bản dịch): `tr_story_status` từ 0,63–0,80 giây lên 0,91–1,09 giây, vẫn một câu SQL.
+- **Kiểm:** bộ kiểm đầy đủ chạy trước khi lấy `main`. Ba ca `p_c13_*` về chỉ mục chỉ đọc đỏ vì máy chạy bằng `root`, chạy bằng người dùng thường thì đạt. Sau khi lấy `main` chạy lại clippy, các bộ kiểm tĩnh, ca `m10_tr`, `chapter_split` và ca bản dịch của adapter.
 - **Câu hỏi cho TL:**
   1. Đặc tả 09, M10 viết đổi bản chính «có thể gợi ý xem lại nguồn». Theo luật của phiếu thì đổi bản chính sang v2 khác chữ làm bản dịch thành «Cần rà», không chỉ gợi ý. Có cần sửa câu đó không?
   2. Bản chính là v2 mà tác giả quay về viết ở v1: trạng thái so với v2, còn dấu `source_has_newer_version` vẫn theo bản đang viết nên tắt. Giữ như nay theo ca 3.
