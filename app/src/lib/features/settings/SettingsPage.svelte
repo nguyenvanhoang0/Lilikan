@@ -4,6 +4,7 @@
   import {
     scopeKey,
     type BackupGeneration,
+    type JobReceipt,
   } from "../../bridge/backup-commands";
   import type {
     BackupJobStatus,
@@ -116,7 +117,7 @@
   let restoreOpen = $state(false);
   // Nơi đặt kho mới tác giả đã chọn; chưa chọn thì gợi ý chỗ cạnh kho đang mở.
   let restoreParent = $state<string | null>(null);
-  let restored = $state<string | null>(null);
+  let restored = $state.raw<JobReceipt | null>(null);
   const besideVault = $derived.by(() => {
     const current = sample?.folder() ?? vaultFolder;
     return current === null ? null : parentFolder(current);
@@ -439,6 +440,7 @@
         : backup.vaultBackupRestore({
             package_directory: intent.directory,
             vault_folder: intent.folder,
+            include_later: intent.includeLater,
             op_id: opId,
           }),
     );
@@ -466,7 +468,7 @@
         void refresh();
       }
     } else if (status.phase === "done" && status.receipt?.vault_folder) {
-      restored = status.receipt.vault_folder;
+      restored = status.receipt;
       run.job = null;
     }
   }
@@ -699,7 +701,7 @@
                 <VaultList
                   source={vaults}
                   current={vaultFolder}
-                  added={restored}
+                  added={restored?.vault_folder ?? null}
                   {onopen}
                 />
               {/if}
@@ -1109,16 +1111,22 @@
 <RestoreDialog
   bind:open={restoreOpen}
   generations={libraryRow.listing.generations}
-  {restored}
+  restored={restored?.vault_folder ?? null}
+  later={restored?.later ?? null}
   {backupDisabled}
   parent={restoreParent ?? besideVault}
   taken={vaults?.items.map((item) => item.vault_folder) ?? []}
   onchoose={chooseRestoreParent}
-  onrestore={(generation: BackupGeneration, folder: string) =>
+  onrestore={(
+    generation: BackupGeneration,
+    folder: string,
+    includeLater: boolean,
+  ) =>
     void submit({
       kind: "restore",
       directory: generation.directory,
       folder,
+      includeLater,
     })}
   onbackup={() => beginBackup(libraryRow)}
   {onopen}

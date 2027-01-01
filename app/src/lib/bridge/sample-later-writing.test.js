@@ -38,14 +38,16 @@ after(() => server.close());
 const op_id = () => crypto.randomUUID();
 const LIBRARY = { scope: { kind: "library" } };
 
-function bridge(options) {
+function sample(options) {
   const items = new Map();
   const storage = {
     getItem: (key) => items.get(key) ?? null,
     setItem: (key, value) => items.set(key, value),
   };
-  return sampleBackup(storage, options, () => STORIES).commands;
+  return sampleBackup(storage, options, () => STORIES);
 }
+
+const bridge = (options) => sample(options).commands;
 
 async function finished(commands, job_id) {
   for (;;) {
@@ -95,6 +97,25 @@ test("the sample bridge reports later writing like the core", async () => {
     await restored(damaged, list.generations[0], true),
     expected.damaged,
   );
+});
+
+// Ca 10 với P-G11: thay kho hỏng tại chỗ cũng trả phần viết sau, như ca `a_damaged_vault_gets_the_evening_in_place`.
+test("a damaged vault restored in place reports later writing too", async () => {
+  const { commands, check, folder } = sample({
+    later: "taken",
+    workspace: "damaged",
+  });
+  const { backup } = check(null);
+  const { job_id } = await commands.vaultBackupRestore({
+    op_id: op_id(),
+    package_directory: backup.generations[0].directory,
+    vault_folder: folder(),
+    include_later: true,
+  });
+  assert.equal(backup.generations[0].later.stories, 2);
+  const { receipt } = await finished(commands, job_id);
+  assert.equal(receipt.replaced, true);
+  assert.equal(receipt.later.merged.length, 2);
 });
 
 // Ca 4, 6: sao lưu Truyện rồi cả kho thì chỉ bản cả kho cũ có phần viết sau.

@@ -158,6 +158,7 @@
         source.commands.vaultBackupRestore({
           package_directory: intent.directory,
           vault_folder: intent.folder,
+          include_later: intent.includeLater,
           op_id: opId,
         }),
     );
@@ -263,6 +264,7 @@
     {ready}
     restored={restored?.vault_folder ?? null}
     receipt={restored}
+    later={restored?.later ?? null}
     {destination}
     onkeepdestination={() =>
       (destination = restored?.backup_destination ?? null)}
@@ -272,8 +274,11 @@
     {parent}
     {taken}
     onchoose={chooseParent}
-    onrestore={({ directory }: BackupGeneration, folder: string) =>
-      void submit({ kind: "restore", directory, folder })}
+    onrestore={(
+      { directory }: BackupGeneration,
+      folder: string,
+      includeLater: boolean,
+    ) => void submit({ kind: "restore", directory, folder, includeLater })}
     onopen={(folder: string) => onopen(folder, destination)}
     onclose={() => {
       if (!leaving && run.job === null && !run.busy) replacing = null;

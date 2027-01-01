@@ -6,7 +6,9 @@ use serde_json::{Value, json};
 use tempfile::TempDir;
 use uuid::Uuid;
 
-use super::{Harness, PANE_ID, WORKSPACE_KEY, finish, op, text_content, vault_discovery};
+use super::{
+    Harness, PANE_ID, WORKSPACE_KEY, damaged_vault, finish, op, text_content, vault_discovery,
+};
 
 struct Writer {
     root: TempDir,
@@ -387,6 +389,49 @@ fn a_copy_beside_the_open_vault_has_the_evening_too() {
 
     vault_discovery::open(&old.app, &PathBuf::from(main.as_str().unwrap()), false);
     assert!(has_text(&old.app, &one, "Sau lượt sao lưu."));
+}
+
+// Ca 10 cùng P-G11: thay bản làm việc hỏng của chính kho đó cũng lấy phần viết sau, và gửi lại thì nói như cũ.
+#[test]
+fn a_damaged_vault_gets_the_evening_in_place() {
+    let old = old_machine();
+    let first = old.story("Mùa gió chướng");
+    let one = old.chapter(&first, "Buổi sáng.");
+    vault_discovery::back_up(&old.app, &old.usb);
+    old.write(&one, "Buổi tối.");
+    old.back_up_story(&first);
+    let folder = old.app.call("vault_last_get", json!({}))["last_opened"]["vault_folder"].clone();
+    let Writer { root, app, usb } = old;
+    drop(app);
+    let data = root.path().join("old");
+    let [workspace]: [PathBuf; 1] = fs::read_dir(data.join("vaults"))
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .collect::<Vec<_>>()
+        .try_into()
+        .unwrap();
+    damaged_vault::wreck(&workspace);
+
+    let app = Harness::with_picker(&data, None);
+    let found = app.call(
+        "vault_workspace_check",
+        json!({ "vault_folder": folder, "backup_folder": usb }),
+    );
+    assert_eq!(found["state"], "damaged", "{found}");
+    let generation = &found["backup"]["generations"][0];
+    assert_eq!(generation["later"]["stories"], 1);
+    let folder = PathBuf::from(folder.as_str().unwrap());
+    let (id, receipt) = restore(&app, generation, &folder, true);
+    assert_eq!(receipt["replaced"], true);
+    assert_eq!(receipt["old_copy_kept"], true);
+    assert_eq!(receipt["later"]["merged"][0]["title"], "Mùa gió chướng");
+    assert_eq!(receipt["later"]["skipped"], json!([]));
+    assert!(has_text(&app, &one, "Buổi tối."));
+
+    drop(app);
+    let app = Harness::with_picker(&data, None);
+    let status = app.call("vault_job_status", json!({ "job_id": id }));
+    assert_eq!(status["receipt"]["later"], receipt["later"]);
 }
 
 // Cùng tệp mẫu với `app/src/lib/bridge/sample-later-writing.test.js`: cầu mẫu và lõi trả cùng hình dạng.

@@ -16,6 +16,8 @@ export interface RestoreIntent {
   directory: string;
   // Thư mục kho mới; bỏ trống thì lõi mở hộp chọn.
   folder: string | null;
+  // Lấy cả Truyện, bản thảo sao lưu sau gói đã chọn (phiếu P-G72).
+  includeLater: boolean;
 }
 
 export interface Job<Intent> {
