@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi màn dùng `LoadingState`, ảnh bìa.
 - **Bản sửa của** Không có. Gộp P-E80 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án báo 29/12 18:28: «app bị nháy ở nhiều nơi». TL đo từng khung hình trên `main` ngày 29/12, Chromium 1.440 × 900, dữ liệu mẫu, mỗi lệnh trễ 25 ms; chưa đo trên Windows. **Làm sớm.** TL sửa 30/12 theo [đối chiếu giao diện 11:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1111-timeline.md). TL sửa 30/12 theo [đối chiếu giao diện 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1710-hanh-trinh.md). TL sửa 30/12 theo [đối chiếu giao diện 18:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1812-tien-do.md). TL sửa 30/12 theo [đối chiếu giao diện 19:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1909-can-xu-ly.md). TL sửa 30/12 theo [đối chiếu giao diện 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2112-nhap-xuat.md). TL sửa 30/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2210-bo-cong-cu.md). TL sửa 31/12 theo mô phỏng [#1532](https://github.com/nguyenvanhoang0/Lilikan/pull/1532). TL chốt 31/12 theo mô phỏng vòng 2 [#1555](https://github.com/nguyenvanhoang0/Lilikan/pull/1555). TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** UI/UX · **Mô phỏng** #1555 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** UI/UX · **Mô phỏng** #1555 đã duyệt 31/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -129,10 +129,13 @@ Từ Soạn thảo bấm về Thư viện: trang hiện ra một lần, đủ k�
 - [x] Mọi ca của Bảng ca, ca 1, 2, 3, 6, 8 đỏ trước khi sửa. Ca 1, 6 đếm bằng `requestAnimationFrame`, không bằng ảnh chụp đầu và cuối.
 - [x] Bộ thử sẵn có đợi chữ «Đang tải…»: sửa cách đợi, giữ điều được kiểm; kể tên từng ca ở Bàn giao.
 - [ ] **Người kiểm:** trên Windows với kho thật, làm ca 1 và mở lần lượt sáu tab của Thư viện.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [x] Phần 2: Mọi ca của Bảng ca; ca 1, 2, 8 đỏ trước khi sửa; đếm bằng bộ ghi khung hình của Phần 1.
 - [x] Phần 2: Bảng «trước và sau» theo bốn hàng ở Số đo.
 - [ ] Phần 2: **Người kiểm:** trên Windows với kho thật, đi hết bốn hàng ở Số đo.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1594 đã duyệt Đạt.
 
 ## Không làm
 
@@ -159,3 +162,5 @@ Hiệu ứng chuyển cảnh; đổi hình của «Đang tải…».
 
 1. Bản thảo cần mã ngữ cảnh từ lượt đọc Truyện, nên lần đầu vẫn đọc sau Truyện; về lại thì cùng lúc. Chấp nhận?
 2. Về lại Ý tưởng khi đang mở một ý thì đọc lại ý đó, thêm ba lượt lệnh: Bất biến 1 đòi giữ mục đang chọn, Bất biến 6 cấm giữ nội dung. Giữ vậy?
+
+**Đóng phiếu (TL, 1/1):** PR #1594 đã gộp vào `main` qua PR ghép #1819. Hết nháy khi mở màn, đổi trạng thái, tải ảnh bìa.

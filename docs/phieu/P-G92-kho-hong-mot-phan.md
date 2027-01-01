@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Câu hỏi để lại của [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md): duyệt và Bàn giao [#1689](https://github.com/nguyenvanhoang0/Lilikan/pull/1689). TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md).
 
 - **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G60](P-G60-xoa-toan-bo-nhat-ky-viet.md), [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md), [P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md); **Mở khóa** —
+- **Cần có trước** [P-G60](P-G60-xoa-toan-bo-nhat-ky-viet.md), [P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md) ([P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md) đã gộp #1689); **Mở khóa** —
 
 ## Mục lục đọc
 
