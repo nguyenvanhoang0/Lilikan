@@ -106,7 +106,9 @@ test("the goal: open notes, add one at paragraph 4, widen, read in the large win
     .click();
   await page.getByRole("menuitem", { name: "Mở cửa sổ lớn" }).click();
   await expect(noteRows(bigWindow(page))).toHaveCount(4);
-  await bigWindow(page).getByRole("button", { name: "Đóng về bảng" }).click();
+  await bigWindow(page)
+    .getByRole("button", { name: "Về bảng bên cạnh" })
+    .click();
   await toolButton(page).click();
   await expect(panel(page)).toHaveCount(0);
   await expect(toolButton(page)).toHaveAttribute("aria-pressed", "false");
@@ -288,7 +290,7 @@ test("hiding the open tool closes it and focuses the arrange button", async ({
   await expect(arrange(page)).toBeVisible();
   await expect(panel(page)).toBeVisible();
   const show = arrange(page).getByRole("checkbox", {
-    name: "Hiện Ghi chú trên ray",
+    name: "Hiện Ghi chú ở cột công cụ",
   });
   await expect(show).toBeChecked();
   await show.click();
@@ -378,7 +380,7 @@ test("Ctrl+Shift+L closes and reopens the column without taking the caret", asyn
   // Ẩn hết công cụ thì phím không mở gì.
   await arrangeButton(page).click();
   await arrange(page)
-    .getByRole("checkbox", { name: "Hiện Ghi chú trên ray" })
+    .getByRole("checkbox", { name: "Hiện Ghi chú ở cột công cụ" })
     .click();
   await page.keyboard.press("Control+Shift+L");
   await expect(panel(page)).toHaveCount(0);
@@ -597,7 +599,9 @@ test("text being typed survives the large window and closing the column", async 
   await page.getByRole("menuitem", { name: "Mở cửa sổ lớn" }).click();
   await expect(newNote(bigWindow(page))).toHaveValue("đang gõ dở");
   await newNote(bigWindow(page)).fill("gõ tiếp");
-  await bigWindow(page).getByRole("button", { name: "Đóng về bảng" }).click();
+  await bigWindow(page)
+    .getByRole("button", { name: "Về bảng bên cạnh" })
+    .click();
   await expect(newNote(panel(page))).toHaveValue("gõ tiếp");
   await toolButton(page).click();
   await toolButton(page).click();
@@ -752,7 +756,7 @@ export default [
     await expect(buttons).toHaveText(["Tài liệu", "Bản", "Ghi chú"]);
     // Ẩn một công cụ không mở: lớp nổi vẫn mở để ẩn tiếp.
     await arrange(page)
-      .getByRole("checkbox", { name: "Hiện Tài liệu trên ray" })
+      .getByRole("checkbox", { name: "Hiện Tài liệu ở cột công cụ" })
       .click();
     await expect(buttons).toHaveText(["Bản", "Ghi chú"]);
     await expect(arrange(page)).toBeVisible();

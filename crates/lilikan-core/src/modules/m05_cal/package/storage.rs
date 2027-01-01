@@ -146,7 +146,10 @@ pub(super) fn event(db: &Connection, context: Uuid, key: Uuid) -> Result<Option<
     event.placement = db
         .prepare_cached(
             "SELECT p.placement_id,p.start_point_id,p.end_point_id,p.confirmed_utc_ms,
-                    s.world_min AS start_min,e.world_min AS end_min
+                    s.world_min AS start_min,e.world_min AS end_min,
+                    s.length_min AS start_length,e.length_min AS end_length,
+                    nullif(s.coordinate_kind,'world_min') AS start_kind,
+                    nullif(e.coordinate_kind,'world_min') AS end_kind
              FROM cal_event_placements p
              JOIN cal_world_lines l ON l.context_id=p.context_id AND l.line_id=p.line_id
                AND l.line_kind='main'
@@ -162,11 +165,15 @@ pub(super) fn event(db: &Connection, context: Uuid, key: Uuid) -> Result<Option<
                 start: Point {
                     point_id: id(r, "start_point_id")?,
                     world_min: r.get("start_min")?,
+                    length_min: r.get("start_length")?,
+                    coordinate_kind: r.get("start_kind")?,
                 },
                 end: match optional_id(r, "end_point_id")? {
                     Some(point_id) => Some(Point {
                         point_id,
                         world_min: r.get("end_min")?,
+                        length_min: r.get("end_length")?,
+                        coordinate_kind: r.get("end_kind")?,
                     }),
                     None => None,
                 },
@@ -209,6 +216,10 @@ pub(super) fn origin(db: &Connection, story: Uuid) -> Result<Option<Origin>> {
                 world_start_mark: r.get("world_start_mark")?,
                 narrator_mark: r.get("narrator_mark")?,
                 gap_threshold_min: r.get("gap_threshold_min")?,
+                world_start_length_min: r.get("world_start_length_min")?,
+                narrator_length_min: r.get("narrator_length_min")?,
+                world_start_coordinate_kind: r.get("world_start_coordinate_kind")?,
+                narrator_coordinate_kind: r.get("narrator_coordinate_kind")?,
             })
         })
         .optional()?)

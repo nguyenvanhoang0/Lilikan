@@ -56,6 +56,8 @@
      "line_id": "00000000-0000-0000-0000-0000000000fc",
      "start_world_min": 2880,
      "end_world_min": null,
+     "start_length_min": null,
+     "end_length_min": null,
      "placement": "confirmed",
      "told_in": [
       "00000000-0000-0000-0000-000000000026"
@@ -79,7 +81,9 @@
       "event_id": "00000000-0000-0000-0000-000000000029",
       "lifecycle": "active",
       "start_world_min": 2880,
-      "end_world_min": null
+      "end_world_min": null,
+      "start_length_min": null,
+      "end_length_min": null
      }
     ],
     "missing": [

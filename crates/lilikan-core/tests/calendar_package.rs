@@ -19,7 +19,7 @@ use lilikan_core::{
             SceneFields, ScenePosition, TimelineCodec, TimelineKey, TimelineReadProvider,
             create_scene, create_timeline,
         },
-        m05_cal::*,
+        m05_cal::{commands::*, *},
     },
 };
 use rusqlite::{Transaction, params, types::Value as Cell};
@@ -193,7 +193,9 @@ impl Machine {
     fn event_at(&self, event: Uuid, start: f64, end: Option<f64>) {
         let time = EventTime {
             start: Mark::World(start),
+            start_length_min: None,
             end: end.map(Mark::World),
+            end_length_min: None,
         };
         self.run(|tx| set_event_time(tx, self.ctx, event, Some(time), 6));
     }
@@ -377,6 +379,7 @@ fn sample() -> Sample {
             world_start: Some(Mark::World(-12.7)),
             narrator: Some(Mark::World(400.)),
             gap_threshold_min: Some(1440.5),
+            ..Default::default()
         };
         set_story_origins(tx, &TimelineReadProvider, m.story, origins, 7)
     });
@@ -485,6 +488,101 @@ fn carries_the_precision_of_scene_times() {
     assert!(!payload(&old).values().any(text));
     let other = s.m.restored(&old);
     assert_eq!(count(&other, "start_length_min IS NULL"), 7);
+    assert_eq!(other.rows(), s.m.rows());
+}
+
+// Nghiệm thu P-G84: ca 13. Độ dài và cách nhập của giờ sự kiện, của hai mốc gốc đi đủ bốn đường:
+// phục hồi, nhập, lấy bản gói, Sao chép Truyện. Ghi và đọc qua lệnh như màn.
+#[test]
+fn carries_the_precision_of_events_and_origins() {
+    let s = sample();
+    let year = |n: i64| json!(["at", s.calendar, {"nam": n}]);
+    let request = json!({"op_id": OpId::new(), "context_id": s.m.ctx, "event_id": s.events[1],
+        "time": {"start": year(812), "end": ["w", 900_000_000], "end_length_min": 1440}});
+    cal_event_time_set(&s.m.v, serde_json::from_value(request).unwrap(), 6).unwrap();
+    let request = json!({"op_id": OpId::new(), "story_id": s.m.story, "world_start": year(1),
+        "narrator": ["w", 0], "narrator_length_min": 1440, "gap_threshold_min": 60});
+    let request = serde_json::from_value(request).unwrap();
+    cal_origin_set(&s.m.v, &TimelineReadProvider, request, 7).unwrap();
+
+    let seen = |m: &Machine, event: Uuid| {
+        let request = json!({"context_id": m.ctx, "archived": false});
+        let list = cal_event_list(&m.v, serde_json::from_value(request).unwrap()).unwrap();
+        let list = serde_json::to_value(list).unwrap();
+        let mut timed = list["timed"].as_array().unwrap().iter();
+        let event = timed.find(|e| e["event_id"] == json!(event)).unwrap();
+        [&event["start_length_min"], &event["end_length_min"]].map(Value::as_f64)
+    };
+    let origins = |m: &Machine| {
+        let request = CalOriginGetReq { story_id: m.story };
+        serde_json::to_value(cal_origin_get(&m.v, request).unwrap()).unwrap()
+    };
+    let [start, end] = seen(&s.m, s.events[1]);
+    assert!(start.unwrap() > 500_000.);
+    assert_eq!(end, Some(1440.));
+    assert!(origins(&s.m)["world_start_length_min"].as_f64() > Some(500_000.));
+    assert_eq!(origins(&s.m)["narrator_length_min"], json!(1440.));
+
+    let package = s.m.pack();
+    for other in [s.m.restored(&package), s.m.twin()] {
+        assert_eq!(other.rows(), s.m.rows());
+        assert_eq!(payload(&other.pack()), payload(&package));
+    }
+
+    // Chỉ khác độ dài vẫn là khác giờ, nên phải hỏi tác giả; lấy bản gói thì đủ lại.
+    let exact = "UPDATE cal_world_points SET length_min=NULL,coordinate_kind='world_min';
+         UPDATE cal_story_origins SET world_start_length_min=NULL,narrator_length_min=NULL,
+           world_start_coordinate_kind=NULL,narrator_coordinate_kind=NULL";
+    let b = s.m.twin();
+    b.exec(exact);
+    let error = b.try_import(&package, &[]).unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+    b.import(&package, &[(s.m.story.0, Take), (s.events[1], Take)]);
+    assert_eq!(seen(&b, s.events[1]), [start, end]);
+    assert_eq!(origins(&b), origins(&s.m));
+
+    // Sao chép Truyện: bản mới có cùng độ dài và cách nhập.
+    let b = s.m.twin();
+    b.import(&package, &[(s.m.story.0, Copy)]);
+    for (table, filled, rows) in [
+        (
+            "cal_world_points",
+            "length_min>500000 AND coordinate_kind='calendar'",
+            2,
+        ),
+        (
+            "cal_world_points",
+            "length_min=1440 AND coordinate_kind='world_min'",
+            2,
+        ),
+        (
+            "cal_story_origins",
+            "world_start_length_min>500000 AND world_start_coordinate_kind='calendar'
+             AND narrator_length_min=1440 AND narrator_coordinate_kind IS NULL",
+            2,
+        ),
+    ] {
+        let sql = format!("SELECT count(*) FROM {table} WHERE {filled}");
+        assert_eq!(b.count(&sql), rows, "{filled}");
+    }
+
+    // Hàng chính xác tới phút được ghi đúng như gói cũ, không có trường nào của phiếu này.
+    s.m.exec(exact);
+    let old = s.m.pack();
+    let has = |package: &Path, name: &str| {
+        let files = payload(package);
+        let mut files = files.values();
+        files.any(|bytes| String::from_utf8_lossy(bytes).contains(name))
+    };
+    for name in [
+        "\"length_min\"",
+        "world_start_length_min",
+        "coordinate_kind",
+    ] {
+        assert!(has(&package, name) && !has(&old, name), "{name}");
+    }
+    let other = s.m.restored(&old);
+    assert_eq!(seen(&other, s.events[1]), [None, None]);
     assert_eq!(other.rows(), s.m.rows());
 }
 

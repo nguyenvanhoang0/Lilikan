@@ -96,6 +96,8 @@ export interface ImportResult {
   readonly kinds: readonly KindTotal[];
   // Tên các mục đổi sau khi xem trước nên chưa xử lý.
   readonly unresolved: readonly string[];
+  // Tên các mục tác giả để nguyên như trong kho (phiếu P-F98).
+  readonly kept: readonly string[];
 }
 
 export type ExportScope = "chapter" | "volume" | "story";
@@ -245,6 +247,26 @@ export function sharedItems(preview: ImportPreview): readonly ImportItem[] {
   return preview.items.filter(({ stories }) => stories.length > 0);
 }
 
+// Loại mà lõi chỉ thêm mốc mới khi nhận từ gói, nên chữ cũ còn xem lại được. Mọi loại khác, kể cả loại màn chưa biết,
+// bị ghi đè tại chỗ (phiếu P-F98).
+const KEEPS_HISTORY: ReadonlySet<string> = new Set(["chapter", "doc"]);
+
+// Loại của các mục nhận được từ gói, chia theo việc bản trong kho còn hay mất.
+export function takenKinds(items: readonly ImportItem[]): {
+  readonly kept: readonly string[];
+  readonly replaced: readonly string[];
+} {
+  const kinds = new Set(
+    items
+      .filter((item) => choicesFor(item).includes("take_incoming"))
+      .map(({ kind }) => kind),
+  );
+  return {
+    kept: [...kinds].filter((kind) => KEEPS_HISTORY.has(kind)),
+    replaced: [...kinds].filter((kind) => !KEEPS_HISTORY.has(kind)),
+  };
+}
+
 export function nothingNew(preview: ImportPreview): boolean {
   return (
     preview.new_count === 0 &&
@@ -274,6 +296,21 @@ export function importedKinds(
   return [...totals]
     .filter(([, count]) => count > 0)
     .map(([kind, count]) => ({ kind, count }));
+}
+
+// Tên các mục để nguyên «Giữ trong kho». Chép cả Truyện thì chỉ kể mục Dùng chung, vì các mục khác không được hỏi.
+export function keptTitles(
+  preview: ImportPreview,
+  request: ImportRequest,
+  unresolved: ReadonlySet<string> = new Set(),
+): readonly string[] {
+  const { story } = preview;
+  const copied = story !== null && request.decisions[story.id] === "copy";
+  return (copied ? sharedItems(preview) : preview.items)
+    .filter(
+      ({ id }) => request.decisions[id] === "keep_local" && !unresolved.has(id),
+    )
+    .map(({ title }) => title);
 }
 
 export function kindSum(kinds: readonly KindTotal[]): number {

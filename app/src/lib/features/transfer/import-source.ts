@@ -6,9 +6,16 @@ import type { ImportLeftover } from "../../types/gen/ImportLeftover";
 import type { VaultImportPackage } from "../../types/gen/VaultImportPackage";
 import type { VaultImportReady } from "../../types/gen/VaultImportReady";
 import type { JsonValue } from "../../types/gen/serde_json/JsonValue";
-import { fieldKindName, kindName, partName, publishedAt } from "./labels";
+import {
+  fieldKindName,
+  kindName,
+  kindNoun,
+  partName,
+  publishedAt,
+} from "./labels";
 import {
   importedKinds,
+  keptTitles,
   type FoundPackage,
   type ImportItem,
   type ImportPreview,
@@ -33,7 +40,7 @@ function copyReason(block: ImportCopyBlock | null): string | null {
   // Lõi trả `conflict.state` khi mục vào Lưu trữ cùng một gốc.
   if (block.reason_key !== "conflict.state")
     return t("transfer.import.copy_blocked.other");
-  const parent = block.parent_title ?? kindName(block.parent_kind);
+  const parent = block.parent_title ?? kindNoun(block.parent_kind);
   return block.parent_kind === "volume"
     ? t("transfer.import.copy_blocked.volume", { volume: parent })
     : t("transfer.import.copy_blocked.archived", { parent });
@@ -176,11 +183,11 @@ export function importResult(
   for (const { id } of preview.items)
     if (request.decisions[id] === undefined) unresolved.delete(id);
   const copied = story !== null && request.decisions[story.id] === "copy";
+  const skipped = new Set(unresolved.keys());
   return {
     copied: copied ? story.title : null,
-    kinds: copied
-      ? []
-      : importedKinds(preview, request, new Set(unresolved.keys())),
+    kinds: copied ? [] : importedKinds(preview, request, skipped),
     unresolved: [...unresolved.values()],
+    kept: keptTitles(preview, request, skipped),
   };
 }
