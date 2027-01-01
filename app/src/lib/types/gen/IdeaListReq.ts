@@ -15,6 +15,7 @@ scope_id?: string,
 lifecycle_code?: string, 
 /**
  * Chỉ lấy ý đang gắn vào Chương, Doc bản thảo hoặc cảnh này. Không hợp loại thì ra trống.
+ * Chương gồm cả Doc chính và các cảnh có phần văn đầu tiên ở đó.
  */
 target_id?: string, 
 /**

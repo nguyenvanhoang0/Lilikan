@@ -16,6 +16,7 @@ fn moved(f: &Fixture, story_id: StoryId) -> (ContextId, DocId, Uuid) {
             volume_id: None,
         },
         20,
+        &[],
     )
     .unwrap();
     (library, doc_id, revision)
