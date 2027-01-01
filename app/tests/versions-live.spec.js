@@ -1003,6 +1003,32 @@ test("P-F46 case 11: the dialog says which version is kept and names both", asyn
   await expect(row(page, 1).locator("b")).toHaveText("v1");
 });
 
+test("P-F46 case 11: the dialog starts in the first name and leaves the cursor where the author moves it", async ({
+  page,
+}) => {
+  await openColumn(page);
+  // Mở hộp, sang ô thứ hai ngay, rồi chờ qua vài khung hình.
+  const focused = await button(column(page), "Tạo phiên bản…").evaluate(
+    async (open) => {
+      const field = () => {
+        const { activeElement } = document;
+        return activeElement?.labels?.[0]?.textContent.trim();
+      };
+      open.click();
+      await Promise.resolve();
+      const first = field();
+      document.querySelectorAll("dialog[open] input")[1].focus();
+      for (let left = 5; left > 0; left -= 1)
+        await new Promise(requestAnimationFrame);
+      return [first, field()];
+    },
+  );
+  expect(focused).toEqual([
+    "Tên cho v2 (bản sẽ viết)",
+    "Tên cho v1 (bản giữ lại)",
+  ]);
+});
+
 test("P-F46 case 11: undoing takes back a kept name that was only saved on retry", async ({
   page,
 }) => {

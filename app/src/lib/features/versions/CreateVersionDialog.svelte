@@ -42,17 +42,13 @@
   let keptName = $state("");
   const next = $derived(t("versions.panel.version", { number: nextNumber }));
   const kept = $derived(versionNumber(source));
-  let form = $state<HTMLElement>();
 
-  // Mỗi lần mở là một tên mới, và con trỏ vào thẳng ô tên thay vì nút đóng của hộp.
+  // Mỗi lần mở là một tên mới. `Dialog` đã đưa con trỏ vào ô đầu; đưa thêm lần nữa ở khung hình sau thì giật con trỏ
+  // khỏi ô thứ hai.
   $effect(() => {
     if (!open) return;
     name = "";
     keptName = untrack(() => versionLabel(source));
-    const frame = globalThis.requestAnimationFrame(() =>
-      form?.querySelector("input")?.focus(),
-    );
-    return () => globalThis.cancelAnimationFrame(frame);
   });
 
   askAboutForm({
@@ -78,7 +74,7 @@
 
 <Dialog bind:open title={t("versions.create.title")}>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div class="content" bind:this={form} {onkeydown}>
+  <div class="content" {onkeydown}>
     <p class="crumb">{docTitle}</p>
     {#if markName !== undefined}
       <p>{t("versions.create.from", { name: markName })}</p>
