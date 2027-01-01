@@ -4,7 +4,10 @@
 use std::{
     collections::HashMap,
     path::PathBuf,
-    sync::{Arc, Mutex, MutexGuard, OnceLock},
+    sync::{
+        Arc, Mutex, MutexGuard, OnceLock,
+        atomic::{AtomicBool, Ordering},
+    },
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
@@ -25,7 +28,8 @@ use lilikan_core::{
         n3_editor::{DocTarget, Editor, anchor::AnchorSaveHook},
         n5_search::SearchStatus,
         n6_framework::diagnostics::{
-            Recorder, RunOutcome, SampleReporter, SearchIndexReporter, previous_run_outcome,
+            Recorder, RunOutcome, SampleKind, SampleReporter, SearchIndexReporter,
+            previous_run_outcome,
         },
     },
     modules::{m02_wiki::WikiAnchorSave, m04_tl::TimelineAnchorSave},
@@ -192,6 +196,8 @@ pub(crate) struct AppState {
     session: Mutex<Option<Arc<Session>>>,
     /// Đích đã biết của lượt mở kho gần nhất, kể cả khi lượt đó trả lỗi.
     pub(crate) last_vault_attempt: Mutex<Option<String>>,
+    /// Đã để lại dòng chẩn đoán về sổ kho hỏng trong lần chạy này.
+    damaged_registry_reported: AtomicBool,
     recorder: Mutex<Option<Recorder>>,
     pub(crate) previous_outcome: Option<RunOutcome>,
     clock: Clock,
@@ -228,6 +234,7 @@ impl AppState {
             refuse_search_thread: Arc::default(),
             session: Mutex::new(None),
             last_vault_attempt: Mutex::new(None),
+            damaged_registry_reported: AtomicBool::new(false),
             recorder: Mutex::new(recorder),
             previous_outcome,
             clock: Clock::new(),
@@ -448,6 +455,16 @@ impl AppState {
             .ok()
             .and_then(|recorder| recorder.as_ref().map(Recorder::sample_reporter))
             .unwrap_or_default()
+    }
+
+    /// Để lại một dòng khi sổ kho hỏng hay mất và app phải đọc bản khác (P-C47). Danh mục chưa có loại riêng
+    /// cho sổ kho nên dùng loại phục hồi.
+    pub(crate) fn report_damaged_registry(&self) {
+        if !self.damaged_registry_reported.swap(true, Ordering::Relaxed) {
+            let now = Instant::now();
+            self.sample_reporter()
+                .failed(SampleKind::RestoreFailed, "io.unreadable", now, now);
+        }
     }
 
     /// Để lại một dòng khi adapter tự tải lại giao diện vì treo (P-G42).

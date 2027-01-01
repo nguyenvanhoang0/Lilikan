@@ -1,11 +1,12 @@
 //! Các kho đã dựng xong trong sổ của máy, và lượt chọn kho chính (P-G43).
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use lilikan_core::{
     common::{UtcMs, error::AppError, id::OpId},
     foundation::{
         n1_vault::storage::Vault,
+        n2_library::{LibShelfListReq, lib_shelf_list},
         n6_framework::configuration::{
             CfgLocalGetReq, CfgLocalSetReq, cfg_local_get, cfg_local_set,
         },
@@ -46,6 +47,11 @@ struct VaultRegistryItem {
     copy_of: Option<VaultCopyOf>,
     /// Kho chính khi kho này là bản sao hoặc đã bị thay; rỗng khi chính nó là kho chính.
     primary_folder: Option<String>,
+    /// Chỉ có khi hai bản làm việc cùng trỏ một thư mục kho: gửi lại ở `vault_open` để mở đúng bản (P-C47).
+    workspace: Option<String>,
+    /// Hai số dưới chỉ đọc khi danh sách vừa dựng lại, để tác giả nhận ra kho đang viết.
+    last_modified_utc_ms: Option<UtcMs>,
+    chapter_count: Option<i64>,
 }
 
 /// Kho mở gần nhất đứng trước, kho chưa mở lần nào đứng cuối.
@@ -53,9 +59,35 @@ struct VaultRegistryItem {
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub(crate) struct VaultRegistryListRes {
     vaults: Vec<VaultRegistryItem>,
+    /// Sổ kho bị mất nên danh sách được dựng lại từ các bản làm việc; tắt khi tác giả chọn một kho (P-C47).
+    rebuilt: bool,
 }
 
-/// Đọc sổ kho, không mở kho nào và không đọc nội dung của chúng.
+/// Lần sửa cuối và số Chương của một kho chưa mở.
+fn describe(workspace: PathBuf) -> Result<(Option<UtcMs>, i64), AppError> {
+    let vault = Vault::open(workspace)?;
+    let mut last_modified = vault.last_modified_utc_ms()?;
+    let (mut chapters, mut offset) = (0, 0);
+    loop {
+        let page = lib_shelf_list(
+            &vault,
+            LibShelfListReq {
+                offset: Some(offset),
+                ..LibShelfListReq::default()
+            },
+        )?;
+        for card in &page.stories {
+            chapters += card.chapter_count;
+            last_modified = last_modified.max(Some(card.last_edited.utc_ms));
+        }
+        offset += i64::try_from(page.stories.len()).unwrap_or(i64::MAX);
+        if page.stories.is_empty() || offset >= page.total_stories {
+            return Ok((last_modified, chapters));
+        }
+    }
+}
+
+/// Đọc sổ kho, không mở kho nào và không đọc nội dung của chúng. Trừ khi sổ vừa phải dựng lại.
 #[tauri::command(async)]
 pub(crate) fn vault_registry_list(
     state: State<'_, AppState>,
@@ -66,6 +98,15 @@ pub(crate) fn vault_registry_list(
     let registry = Registry::peek(state.data_directory())?;
     let mut entries: Vec<_> = registry.file.vaults.iter().collect();
     entries.sort_by_key(|entry| std::cmp::Reverse(entry.open_seq));
+    let rebuilt = registry.is_rebuilt();
+    let workspaces: Vec<_> = entries
+        .iter()
+        .map(|entry| entry.workspace.clone())
+        .collect();
+    let shares_folder = |entry: &RegistryEntry| {
+        let same = |other: &&RegistryEntry| other.folder == entry.folder;
+        registry.file.vaults.iter().filter(same).count() > 1
+    };
     let mut vaults: Vec<_> = entries
         .into_iter()
         .map(|entry| VaultRegistryItem {
@@ -81,6 +122,9 @@ pub(crate) fn vault_registry_list(
                     backup_utc_ms,
                 }),
             primary_folder: registry.primary(entry).map(|main| main.folder.clone()),
+            workspace: shares_folder(entry).then(|| entry.workspace.clone()),
+            last_modified_utc_ms: None,
+            chapter_count: None,
         })
         .collect();
     // Nhả khóa sổ trước khi chạm ổ đĩa: ổ chậm không giữ các lượt mở khác.
@@ -88,7 +132,17 @@ pub(crate) fn vault_registry_list(
     for item in &mut vaults {
         item.folder_exists = Path::new(&item.vault_folder).is_dir();
     }
-    Ok(VaultRegistryListRes { vaults })
+    if rebuilt {
+        let root = state.data_directory().join(VAULTS_DIRECTORY);
+        for (item, workspace) in vaults.iter_mut().zip(workspaces) {
+            // Không đọc được số nào thì kho vẫn có trong danh sách.
+            if let Ok((last_modified, chapters)) = describe(root.join(workspace)) {
+                item.last_modified_utc_ms = last_modified;
+                item.chapter_count = Some(chapters);
+            }
+        }
+    }
+    Ok(VaultRegistryListRes { vaults, rebuilt })
 }
 
 #[derive(Deserialize)]

@@ -81,8 +81,9 @@ Mở app rồi mất điện ngay: bật máy lại, app vẫn thấy kho và m�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần 1, Phần 2
+- [x] Phần 1, lõi và lệnh: ca 1, 2, 2b, 2c, 3, 4, 5, 12, ca đỏ trước
+- [ ] Phần 1, giao diện: câu ở ca 2, 2b; cột lần sửa cuối, số Chương; mở đúng bản ở ca 2c; ca so cầu mẫu với lõi
+- [ ] Phần 2: ca 6 đến 11, ca đỏ trước
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -97,4 +98,23 @@ Mở app rồi mất điện ngay: bật máy lại, app vẫn thấy kho và m�
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 12/12. Phiên 1 dừng ở mốc ngữ cảnh, sau lõi của Phần 1. PR #1814 giữ nháp.
+
+**Đã làm.** `vault/registry_file.rs` (mới) ghi sổ bền, giữ bản liền trước `vaults.json.bak`, đọc lại và dựng lại sổ. `Registry::lock` không trả lỗi vì việc dở của kho khác nữa; lỗi chỉ hiện khi mở đúng thư mục đó. `vault_open` nhận `workspace`; `vault_registry_list` trả `rebuilt`, `workspace`, `last_modified_utc_ms`, `chapter_count`. Ca 12: `cfg_journal_disabled_scopes`, một câu SQL.
+
+**Bộ thử.** `src-tauri/src/tests/registry.rs` (11 ca, đỏ cả trên mã cũ), `registry_file.rs` (ca 3), `configuration/tests/journal_scopes.rs` (ca 12). Ca 7c của P-E78 đổi kỳ vọng: mất sổ thì mở lại đúng kho còn lại, vẫn không dựng kho mới.
+
+**Cách chọn hẹp nhất.**
+
+- Danh sách dựng lại chỉ ghi xuống đĩa khi một kho được mở, nên cờ `rebuilt` tự tắt và chưa chọn mà tắt app thì lần sau vẫn hỏi lại.
+- Còn một kho đọc được nhưng có bản làm việc khác không đọc được: không tự mở.
+- Sổ chỉ giữ được một lượt nối dở: kho khác muốn nối thì nhận `conflict.state` cho tới khi lượt đó xong.
+
+**Phần 2, hướng đã xem, chưa viết mã.** Dấu đổi nội dung đặt ở `WorkspaceChanges` (bỏ thêm bảng `local_*`; tính cả bảng `WITHOUT ROWID` và lượt xóa cả bảng, vì hai loại này không gọi `update_hook`). Chỗ cần cẩn thận: lượt lưu Doc cũng phát dấu đó, nên ở màn chung hay khi chưa biết màn nó xếp mọi Truyện, làm đổi kỳ vọng của bộ thử P-E97; `take()` xóa `last_saved`, nên lượt rời Studio không được làm mất hẹn giờ của phần chưa xếp.
+
+**Câu hỏi cho TL.**
+
+1. Dòng chẩn đoán của ca 1 đang dùng loại `restore_failed`, mã `io.unreadable`, vì danh mục chưa có loại cho sổ kho. Thêm loại riêng không?
+2. Bản liền trước thiếu lần mở cuối: vừa mở kho B lần đầu mà sổ hỏng thì app mở kho A, kho gần nhất mà bản đó biết. Giữ vậy không?
+
+**Tiêu hao.** 1 phiên, ngữ cảnh vượt 150k; không đo được phần trăm hạn mức.

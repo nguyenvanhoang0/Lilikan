@@ -2,7 +2,6 @@
 
 use std::{
     fs::{self, File, OpenOptions},
-    io,
     path::{Path, PathBuf, absolute},
 };
 
@@ -34,11 +33,13 @@ use crate::{
     state::{AppState, utc_now_ms},
 };
 use first_run::Home;
+use registry_file::Recovery;
 
 pub(crate) mod desktop;
 mod first_run;
 pub(crate) mod known;
 pub(crate) mod package_scope;
+mod registry_file;
 pub(crate) mod relink;
 pub(crate) mod restore;
 
@@ -166,6 +167,10 @@ pub(crate) struct VaultOpenReq {
     #[serde(default)]
     #[cfg_attr(test, ts(optional, as = "Option<bool>"))]
     create_new: bool,
+    /// Bản làm việc lấy từ `vault_registry_list`, khi hai bản cùng trỏ một thư mục kho (P-C47).
+    #[serde(default)]
+    #[cfg_attr(test, ts(optional))]
+    workspace: Option<String>,
 }
 
 /// Kết quả mở kho qua IPC (Hợp đồng §2): đã mở, không có kho nào để tự mở, hoặc thư mục chưa phải kho
@@ -288,12 +293,23 @@ pub(crate) fn open_vault(state: &AppState, req: VaultOpenReq) -> Result<VaultOpe
         return open_at_startup(state, data, req.op_id);
     };
     let key = registry_key(&folder)?;
-    let mut registry = Registry::lock(data)?;
-    if let Some(entry) = registry.find(&key) {
+    let mut registry = lock_to_open(state, data)?;
+    let found = match &req.workspace {
+        Some(workspace) => registry.find_workspace(&key, workspace),
+        None => registry.find(&key),
+    };
+    if let Some(entry) = found {
         // Nhả khóa sổ rồi mới lấy khóa của đúng kho đó.
         drop(registry);
         record_attempt(state, &key)?;
         return open_entry(state, data, &entry, req.op_id);
+    }
+    if req.workspace.is_some() {
+        return Err(AppError::new("vault.not_found").with_detail("Workspace is not registered"));
+    }
+    if let Some(error) = registry.unfinished_error(&key) {
+        record_attempt(state, &key)?;
+        return Err(error);
     }
     registry.release_restores(|id| state.jobs.is_running(id))?;
     if registry.file.restores.blocks_folder(&key) {
@@ -321,7 +337,7 @@ pub(crate) fn open_vault(state: &AppState, req: VaultOpenReq) -> Result<VaultOpe
 
 /// Mở kho lúc khởi động. Máy chưa từng có kho thì dựng kho đầu tiên ở chỗ mặc định (P-E78).
 fn open_at_startup(state: &AppState, data: &Path, op_id: OpId) -> Result<VaultOpenRes, AppError> {
-    let mut registry = Registry::lock(data)?;
+    let mut registry = lock_to_open(state, data)?;
     // Trang giao diện tải lại trong cùng lần chạy thì ở nguyên kho đang mở, kể cả kho bản sao (P-G43).
     let current = state.session().ok().and_then(|session| {
         registry
@@ -334,6 +350,10 @@ fn open_at_startup(state: &AppState, data: &Path, op_id: OpId) -> Result<VaultOp
     let entry = if let Some(entry) = current.or_else(|| registry.startup_entry()) {
         entry
     } else {
+        // Mất cả sổ lẫn kho đọc được: nói đúng lỗi của bản làm việc để tác giả biết cần phục hồi (P-C47, ca 2).
+        if let Some(error) = registry.nothing_readable() {
+            return Err(error);
+        }
         // Giữ khóa sổ từ lúc xét tới lúc dựng xong, để hai lượt mở đầu tiên chỉ dựng một kho.
         if !registry.never_used()? {
             return Ok(VaultOpenRes::Cancelled);
@@ -355,6 +375,15 @@ fn open_at_startup(state: &AppState, data: &Path, op_id: OpId) -> Result<VaultOp
     // đang viết (P-E76, bất biến 3, 4).
     record_attempt(state, &entry.folder)?;
     open_entry(state, data, &entry, op_id)
+}
+
+/// Khóa sổ ở đường mở kho. Sổ không phải bản chính thì để lại một dòng chẩn đoán mỗi lần chạy (P-C47, ca 1).
+fn lock_to_open(state: &AppState, data: &Path) -> Result<Registry, AppError> {
+    let registry = Registry::lock(data)?;
+    if registry.recovery.is_some() {
+        state.report_damaged_registry();
+    }
+    Ok(registry)
 }
 
 const VAULTS_DIRECTORY: &str = "vaults";
@@ -390,10 +419,29 @@ fn checkpoint(step: CreateStep) -> Result<(), AppError> {
     #[cfg(test)]
     if CRASH_AFTER.with(std::cell::Cell::get) == Some(step) {
         CRASH_AFTER.with(|crash| crash.set(None));
-        return Err(AppError::new("internal.bug").with_detail("Interrupted by test"));
+        return Err(interruption());
     }
     let _ = step;
     Ok(())
+}
+
+#[cfg(test)]
+const INTERRUPTION: &str = "Interrupted by test";
+
+#[cfg(test)]
+fn interruption() -> AppError {
+    AppError::new("internal.bug").with_detail(INTERRUPTION)
+}
+
+/// Lỗi do bộ thử ngắt: tiến trình coi như đã dừng, nên lượt gọi không được đi tiếp như với lỗi thật.
+fn is_interruption(error: &AppError) -> bool {
+    #[cfg(test)]
+    return error.detail.as_deref() == Some(INTERRUPTION);
+    #[cfg(not(test))]
+    {
+        let _ = error;
+        false
+    }
 }
 
 /// Mở bản làm việc của một mục trong sổ, giữ làm phiên và ghi lại lần mở thành công. Thư mục kho vắng
@@ -521,16 +569,34 @@ struct RegistryFile {
 struct Registry {
     data: PathBuf,
     file: RegistryFile,
+    /// Nội dung bản chính đang nằm trên đĩa, để lần thay sổ kế giữ lại làm bản liền trước.
+    current: Option<Vec<u8>>,
+    /// Có khi sổ này đọc từ bản liền trước hoặc dựng lại từ `vaults/`.
+    recovery: Option<Recovery>,
+    /// Việc dở chưa làm nốt được ở lần khóa này. Việc còn trong sổ nên lần khóa sau thử lại.
+    unfinished: Vec<Unfinished>,
     _lock: File,
 }
 
+/// Lượt dựng hay phục hồi chưa đưa được kho vào sổ, và lý do.
+struct Unfinished {
+    folder: String,
+    error: AppError,
+}
+
 impl Registry {
-    /// Lấy khóa sổ, đọc sổ rồi xử lý lượt dựng kho bị ngắt trước đó.
+    /// Lấy khóa sổ, đọc sổ rồi xử lý lượt dựng kho bị ngắt trước đó. Việc dở của một kho không làm nốt được thì
+    /// chỉ chặn kho đó (P-C47, bất biến 2).
     fn lock(data: &Path) -> Result<Self, AppError> {
         let mut registry = Self::peek(data)?;
         registry.recover()?;
-        registry.recover_restores()?;
-        registry.recover_relink()?;
+        registry.recover_restores();
+        // Kho nối dở vẫn có trong sổ: lượt mở chính nó sẽ trả lỗi của nó, ở đây không cần nhớ.
+        if let Err(error) = registry.recover_relink()
+            && is_interruption(&error)
+        {
+            return Err(error);
+        }
         Ok(registry)
     }
 
@@ -545,32 +611,59 @@ impl Registry {
             .truncate(false)
             .open(data.join(VAULTS_DIRECTORY).with_extension("lock"))?;
         FileExt::lock_exclusive(&lock)?;
-        let file = match fs::read(data.join(REGISTRY_FILE)) {
-            Ok(bytes) => serde_json::from_slice(&bytes).map_err(|error| {
-                AppError::new("internal.bug").with_detail(format!("Vault registry: {error}"))
-            })?,
-            Err(error) if error.kind() == io::ErrorKind::NotFound => RegistryFile::default(),
-            Err(error) => return Err(error.into()),
-        };
+        let loaded = registry_file::load(data)?;
         Ok(Self {
             data: data.to_path_buf(),
-            file,
+            file: loaded.file,
+            current: loaded.current,
+            recovery: loaded.recovery,
+            unfinished: Vec::new(),
             _lock: lock,
         })
     }
 
+    /// Kho ở `folder`. Hai bản làm việc cùng thư mục thì lấy bản mở gần nhất.
     fn find(&self, folder: &str) -> Option<RegistryEntry> {
-        self.file
-            .vaults
-            .iter()
-            .find(|entry| {
-                entry.folder == folder
-                    || self
-                        .file
-                        .restores
-                        .matches_registered(entry.vault_id, &entry.folder, folder)
-            })
+        self.at_folder(folder)
+            .max_by_key(|entry| entry.open_seq)
             .cloned()
+    }
+
+    fn find_workspace(&self, folder: &str, workspace: &str) -> Option<RegistryEntry> {
+        self.at_folder(folder)
+            .find(|entry| entry.workspace == workspace)
+            .cloned()
+    }
+
+    fn at_folder(&self, folder: &str) -> impl Iterator<Item = &RegistryEntry> {
+        self.file.vaults.iter().filter(move |entry| {
+            entry.folder == folder
+                || self
+                    .file
+                    .restores
+                    .matches_registered(entry.vault_id, &entry.folder, folder)
+        })
+    }
+
+    fn unfinished_error(&self, folder: &str) -> Option<AppError> {
+        self.unfinished
+            .iter()
+            .find(|unfinished| restore::same_folder(&unfinished.folder, folder))
+            .map(|unfinished| unfinished.error.clone())
+    }
+
+    /// Danh sách dựng lại từ `vaults/`, chưa kho nào được chọn.
+    fn is_rebuilt(&self) -> bool {
+        self.recovery
+            .as_ref()
+            .is_some_and(|recovery| recovery.rebuilt)
+    }
+
+    fn nothing_readable(&self) -> Option<AppError> {
+        self.recovery
+            .as_ref()
+            .filter(|_| self.file.vaults.is_empty())
+            .and_then(|recovery| recovery.unreadable.clone())
     }
 
     /// Mục có `open_seq` lớn nhất trong các kho đã mở thành công ít nhất một lần (`open_seq` > 0).
@@ -616,14 +709,14 @@ impl Registry {
         (found.vault_id != entry.vault_id).then_some(found)
     }
 
-    /// Ghi một lần mở thành công: tăng `open_seq`, thay mục cùng thư mục kho.
+    /// Ghi một lần mở thành công: tăng `open_seq`, chỉ thay mục của đúng bản làm việc này (P-C47, ca 2c).
     fn record(&mut self, entry: RegistryEntry) -> Result<(), AppError> {
         self.file.open_seq += 1;
         let entry = self
             .file
             .vaults
             .iter()
-            .find(|current| current.vault_id == entry.vault_id)
+            .find(|current| current.workspace == entry.workspace)
             .cloned()
             .unwrap_or(entry);
         let entry = RegistryEntry {
@@ -631,13 +724,15 @@ impl Registry {
             last_opened_utc_ms: Some(utc_now_ms()?),
             ..entry
         };
-        self.file.vaults.retain(|kept| kept.folder != entry.folder);
+        self.file
+            .vaults
+            .retain(|kept| kept.workspace != entry.workspace);
         self.file.vaults.push(entry);
         self.save()
     }
 
     /// Dựng bản làm việc mới: ghi `pending`, dựng ở thư mục tạm `vaults.staging/<op_id>`, rồi hoàn tất
-    /// như đường phục hồi (`settle_first`). Trả mục đã chốt, chưa mở; lỗi dựng trả nguyên mã của lõi.
+    /// như đường phục hồi (`settle`). Trả mục đã chốt, chưa mở; lỗi dựng trả nguyên mã của lõi.
     fn create(
         &mut self,
         folder: String,
@@ -646,7 +741,6 @@ impl Registry {
     ) -> Result<RegistryEntry, AppError> {
         let staging_name = op_id.0.to_string();
         let staging = self.data.join(STAGING_DIRECTORY).join(&staging_name);
-        // `lock` vừa phục hồi xong nên mục này là mục `pending` duy nhất, `settle_first` xử lý đúng nó.
         self.file.pending.push(PendingEntry {
             folder,
             op_id,
@@ -679,7 +773,9 @@ impl Registry {
             }
         };
         checkpoint(CreateStep::Built)?;
-        self.settle_first(Some(vault_id))?.ok_or_else(|| {
+        // Mục vừa thêm đứng cuối; đứng trước nó chỉ còn lượt dở của kho khác.
+        let index = self.file.pending.len().saturating_sub(1);
+        self.settle(index, Some(vault_id))?.ok_or_else(|| {
             AppError::new("internal.bug").with_detail("Built workspace was not committed")
         })
     }
@@ -691,19 +787,43 @@ impl Registry {
         if self.file.pending.is_empty() && !staging_root.exists() {
             return Ok(());
         }
-        while !self.file.pending.is_empty() {
-            self.settle_first(None)?;
+        let mut index = 0;
+        while let Some(pending) = self.file.pending.get(index) {
+            let (op_id, folder) = (pending.op_id, pending.folder.clone());
+            if let Err(error) = self.settle(index, None) {
+                if is_interruption(&error) {
+                    return Err(error);
+                }
+                self.unfinished.push(Unfinished { folder, error });
+                // Mục chưa chốt thì còn nguyên chỗ; bỏ qua nó để lần khóa sau thử lại.
+                if self
+                    .file
+                    .pending
+                    .get(index)
+                    .is_some_and(|kept| kept.op_id == op_id)
+                {
+                    index += 1;
+                }
+            }
         }
-        // Mọi thư mục tạm còn lại là rác. Dọn được hay không cũng không chặn lượt mở.
+        // Mọi thư mục tạm không mục nào trỏ tới là rác. Dọn được hay không cũng không chặn lượt mở.
         if let Ok(entries) = fs::read_dir(&staging_root) {
             for entry in entries.flatten() {
-                let _ = fs::remove_dir_all(entry.path());
+                let name = entry.file_name();
+                if self
+                    .file
+                    .pending
+                    .iter()
+                    .all(|kept| name != kept.staging.as_str())
+                {
+                    let _ = fs::remove_dir_all(entry.path());
+                }
             }
         }
         Ok(())
     }
 
-    /// Đưa mục `pending` đầu tiên tới kết cục, dùng chung cho đường tạo (`built` là `vault_id` vừa dựng)
+    /// Đưa mục `pending` thứ `index` tới kết cục, dùng chung cho đường tạo (`built` là `vault_id` vừa dựng)
     /// và đường phục hồi. Mỗi bước là một lần ghi bền, và mọi trạng thái đĩa giữa hai bước đều tiếp tục
     /// được từ `pending` (P-B11, bất biến 1–2):
     /// 1. ghi `vault_id` vào `pending` nếu chưa ghi, trước mọi lần đổi tên;
@@ -712,8 +832,12 @@ impl Registry {
     ///
     /// Không biết được `vault_id` (bản tạm chưa dựng đủ) thì bỏ mục; thư mục tạm thành rác. Mục chốt
     /// ở đây chưa phải lần mở: `open_seq` giữ 0, chưa có giờ mở, không đổi "mở gần nhất" (bất biến 3).
-    fn settle_first(&mut self, built: Option<Uuid>) -> Result<Option<RegistryEntry>, AppError> {
-        let Some(pending) = self.file.pending.first().cloned() else {
+    fn settle(
+        &mut self,
+        index: usize,
+        built: Option<Uuid>,
+    ) -> Result<Option<RegistryEntry>, AppError> {
+        let Some(pending) = self.file.pending.get(index).cloned() else {
             return Ok(None);
         };
         let staging = self.data.join(STAGING_DIRECTORY).join(&pending.staging);
@@ -722,12 +846,12 @@ impl Registry {
             .or(built)
             .or_else(|| built_vault_id(&staging, pending.op_id));
         let Some(vault_id) = vault_id else {
-            self.file.pending.remove(0);
+            self.file.pending.remove(index);
             self.save()?;
             return Ok(None);
         };
         if pending.vault_id.is_none() {
-            self.file.pending[0].vault_id = Some(vault_id);
+            self.file.pending[index].vault_id = Some(vault_id);
             self.save()?;
             checkpoint(CreateStep::VaultIdSaved)?;
         }
@@ -737,7 +861,7 @@ impl Registry {
             fs::rename(&staging, &workspace)?;
             checkpoint(CreateStep::Renamed)?;
         }
-        self.file.pending.remove(0);
+        self.file.pending.remove(index);
         if !workspace.is_dir() {
             // Cả thư mục tạm lẫn bản làm việc đều không còn: không có gì để chốt.
             self.save()?;
@@ -752,21 +876,21 @@ impl Registry {
             copy_of: None,
             replaced_by: None,
         };
-        self.file.vaults.retain(|kept| kept.folder != entry.folder);
+        self.file
+            .vaults
+            .retain(|kept| kept.workspace != entry.workspace);
         self.file.vaults.push(entry.clone());
         self.save()?;
         checkpoint(CreateStep::Committed)?;
         Ok(Some(entry))
     }
 
-    /// Ghi tệp tạm rồi đổi tên để sổ không bao giờ dở dang.
-    fn save(&self) -> Result<(), AppError> {
+    /// Thay sổ bền và giữ bản liền trước (P-C47, ca 1, 3).
+    fn save(&mut self) -> Result<(), AppError> {
         let bytes = serde_json::to_vec_pretty(&self.file)
             .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
-        let path = self.data.join(REGISTRY_FILE);
-        let staging = path.with_extension("json.tmp");
-        fs::write(&staging, bytes)?;
-        fs::rename(&staging, &path)?;
+        registry_file::replace(&self.data, self.current.as_deref(), &bytes)?;
+        self.current = Some(bytes);
         Ok(())
     }
 }

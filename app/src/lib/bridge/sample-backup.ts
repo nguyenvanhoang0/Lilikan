@@ -595,6 +595,9 @@ export function sampleBackup(
           is_current: folder === activeFolder,
           copy_of: copy,
           primary_folder: primaryOf(folder),
+          workspace: null,
+          last_modified_utc_ms: null,
+          chapter_count: null,
         })),
     setPrimary(
       folder: string,

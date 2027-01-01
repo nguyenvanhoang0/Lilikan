@@ -9,4 +9,12 @@ last_opened_utc_ms: number | null, folder_exists: boolean, is_current: boolean, 
 /**
  * Kho chính khi kho này là bản sao hoặc đã bị thay; rỗng khi chính nó là kho chính.
  */
-primary_folder: string | null, };
+primary_folder: string | null, 
+/**
+ * Chỉ có khi hai bản làm việc cùng trỏ một thư mục kho: gửi lại ở `vault_open` để mở đúng bản (P-C47).
+ */
+workspace: string | null, 
+/**
+ * Hai số dưới chỉ đọc khi danh sách vừa dựng lại, để tác giả nhận ra kho đang viết.
+ */
+last_modified_utc_ms: number | null, chapter_count: number | null, };

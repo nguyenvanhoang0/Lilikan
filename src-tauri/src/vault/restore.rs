@@ -16,7 +16,7 @@ use lilikan_core::{
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use super::{CopyOf, Registry, RegistryEntry, VAULTS_DIRECTORY, utf8};
+use super::{CopyOf, Registry, RegistryEntry, Unfinished, VAULTS_DIRECTORY, utf8};
 
 #[derive(Clone, Copy, Deserialize, Eq, PartialEq, Serialize)]
 enum Phase {
@@ -49,6 +49,13 @@ impl Restores {
         self.0
             .values()
             .any(|entry| entry.phase != Phase::Registered && same_folder(&entry.folder, folder))
+    }
+
+    /// Lượt chưa xong đang giữ mã kho này.
+    pub(super) fn is_building(&self, vault_id: Uuid) -> bool {
+        self.0
+            .values()
+            .any(|entry| entry.phase != Phase::Registered && entry.vault_id == vault_id)
     }
 
     pub(super) fn matches_registered(&self, vault_id: Uuid, original: &str, folder: &str) -> bool {
@@ -186,12 +193,8 @@ impl Registry {
                 .vaults
                 .iter()
                 .any(|entry| same_folder(&entry.folder, &folder))
-            || self
-                .file
-                .restores
-                .0
-                .values()
-                .any(|entry| same_folder(&entry.folder, &folder))
+            // Lượt đã xong thì theo thư mục hiện tại của kho, vì kho có thể đã nối sang chỗ khác (P-C47, ca 5).
+            || self.file.restores.blocks_folder(&folder)
         {
             return Err(folder_in_use());
         }
@@ -277,18 +280,21 @@ impl Registry {
         Ok(vault_id)
     }
 
-    pub(super) fn recover_restores(&mut self) -> Result<(), AppError> {
+    /// Chốt các lượt đã kiểm xong. Lượt chưa chốt được giữ nguyên trong sổ và chỉ chặn thư mục của nó.
+    pub(super) fn recover_restores(&mut self) {
         let pending: Vec<_> = self
             .file
             .restores
             .0
             .iter()
-            .filter_map(|(id, entry)| (entry.phase == Phase::Verified).then_some(*id))
+            .filter(|(_, entry)| entry.phase == Phase::Verified)
+            .map(|(id, entry)| (*id, entry.folder.clone()))
             .collect();
-        for job in pending {
-            self.finish_restore(job)?;
+        for (job, folder) in pending {
+            if let Err(error) = self.finish_restore(job) {
+                self.unfinished.push(Unfinished { folder, error });
+            }
         }
-        Ok(())
     }
 }
 

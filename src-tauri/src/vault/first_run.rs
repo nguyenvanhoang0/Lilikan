@@ -34,7 +34,10 @@ impl Registry {
     pub(super) fn startup_entry(&self) -> Option<RegistryEntry> {
         self.most_recent()
             .or_else(|| match self.file.vaults.as_slice() {
-                [only] if self.has_only_vaults() => Some(only.clone()),
+                // Còn bản làm việc không đọc được thì kho duy nhất này có thể không phải kho đang viết.
+                [only] if self.has_only_vaults() && !self.has_unreadable_workspace() => {
+                    Some(only.clone())
+                }
                 _ => None,
             })
     }
@@ -46,6 +49,12 @@ impl Registry {
             return Ok(false);
         }
         is_missing_or_empty(&self.data.join(VAULTS_DIRECTORY))
+    }
+
+    fn has_unreadable_workspace(&self) -> bool {
+        self.recovery
+            .as_ref()
+            .is_some_and(|recovery| recovery.unreadable.is_some())
     }
 
     /// Không có lượt dựng, phục hồi hay nối lại thư mục nào còn ghi trong sổ.

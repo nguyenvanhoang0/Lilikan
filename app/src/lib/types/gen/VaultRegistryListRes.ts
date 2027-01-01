@@ -4,4 +4,8 @@ import type { VaultRegistryItem } from "./VaultRegistryItem";
 /**
  * Kho mở gần nhất đứng trước, kho chưa mở lần nào đứng cuối.
  */
-export type VaultRegistryListRes = { vaults: Array<VaultRegistryItem>, };
+export type VaultRegistryListRes = { vaults: Array<VaultRegistryItem>, 
+/**
+ * Sổ kho bị mất nên danh sách được dựng lại từ các bản làm việc; tắt khi tác giả chọn một kho (P-C47).
+ */
+rebuilt: boolean, };

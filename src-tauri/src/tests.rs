@@ -80,6 +80,9 @@ mod first_run;
 // Phục hồi cạnh kho đang có, danh sách kho và kho chính (P-G43).
 mod side_vault;
 
+// Sổ kho hỏng hoặc mất, và việc dở của một kho (P-C47).
+mod registry;
+
 // Thư mục kho vắng lúc khởi động (P-E76).
 mod missing_folder;
 mod package_jobs;

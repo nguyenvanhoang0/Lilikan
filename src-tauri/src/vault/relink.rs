@@ -51,6 +51,13 @@ pub(crate) fn relink(
         return Err(AppError::new("vault.not_found"));
     }
 
+    // Sổ chỉ giữ được một lượt nối dở: không đè lên lượt của kho khác.
+    if let Some(other) = &registry.file.relink
+        && other.vault_id != vault_id
+    {
+        return Err(AppError::new("conflict.state").with_detail("Another vault relink is pending"));
+    }
+
     registry.file.relink = Some(PendingRelink {
         op_id,
         vault_id,
@@ -132,6 +139,10 @@ impl Registry {
             .find(|entry| entry.vault_id == intent.vault_id)
             .ok_or_else(|| AppError::new("vault.not_found"))?;
         let workspace = self.data.join(VAULTS_DIRECTORY).join(&entry.workspace);
+        // Lượt mở sẽ dựng bản mới vào thư mục vắng, nên kiểm trước.
+        if !workspace.is_dir() {
+            return Err(AppError::new("io.unreadable").with_detail("Vault workspace is missing"));
+        }
         let (_, opened) = open_workspace(&workspace, intent.op_id)?;
         if opened.vault_id != Some(intent.vault_id) {
             return Err(AppError::new("vault.id_mismatch"));

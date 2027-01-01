@@ -22,7 +22,7 @@ use crate::common::id::{LibraryId, StoryId, VolumeId};
 pub use kit::{CfgKitApplyReq, CfgKitApplyRes, Kit, KitAction, cfg_kit_apply};
 pub use local::{
     CfgLocalGetReq, CfgLocalGetRes, CfgLocalSetReq, CfgLocalSetRes, LocalSettingSource,
-    cfg_local_get, cfg_local_set,
+    cfg_journal_disabled_scopes, cfg_local_get, cfg_local_set,
 };
 pub use module::{
     CfgModuleSetReq, CfgModuleSetRes, InheritedChoice, ModuleChange, Selection, cfg_module_set,

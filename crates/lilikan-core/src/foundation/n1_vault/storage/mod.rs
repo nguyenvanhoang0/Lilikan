@@ -28,6 +28,7 @@ use crate::common::{
     error::AppError,
 };
 
+mod last_modified;
 mod migration;
 mod probe;
 mod workspace_marks;

@@ -1671,7 +1671,8 @@ export function sampleCommands(
         last_opened: vaultTarget(),
         last_attempt: vaultTarget(),
       }),
-    vaultRegistryList: () => Promise.resolve({ vaults: backup.vaults() }),
+    vaultRegistryList: () =>
+      Promise.resolve({ vaults: backup.vaults(), rebuilt: false }),
     vaultRegistrySetPrimary: ({ vault_folder, take_backup_destination }) => {
       const result = backup.setPrimary(vault_folder, take_backup_destination);
       return result === null
