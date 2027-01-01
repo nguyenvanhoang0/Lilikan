@@ -16,10 +16,12 @@ pub use archive_preview::*;
 mod narrative;
 pub use narrative::*;
 mod draft_move;
+mod draft_move_hook;
 mod draft_moves;
 mod draft_order;
 mod draft_placement;
 pub use draft_move::*;
+pub use draft_move_hook::{DraftMoveHook, DraftRelocation, DraftReturnBlocker};
 pub use draft_moves::{
     DraftMove, LibDraftsMoveReq, LibDraftsMoveRes, LibDraftsMoveUndoReq, LibDraftsMoveUndoRes,
     drafts_leaving_library, drafts_returning_to_library, lib_drafts_move, lib_drafts_move_undo,

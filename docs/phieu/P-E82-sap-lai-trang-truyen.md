@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 18:45 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, trang Quyển (bìa).
-- **Bản sửa của** Không có. Gộp P-F93 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Gộp P-E83 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu thiết kế 18:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1810-truyen.md), HD-13, HD-16 đến HD-20, HD-22, HD-23. HD-21 đã nằm ở [P-E79](P-E79-het-nhay-anh-bia-va-dang-tai.md). Vòng 2 lần nữa [#1307](https://github.com/nguyenvanhoang0/Lilikan/pull/1307): TL sửa phần không chờ P-T25; viết lại xong thì TL tự chốt, không mô phỏng thêm. TL sửa 30/12 theo [đối chiếu mục đích 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md). TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL sửa 31/12 theo [đối chiếu giao diện 4:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0411-truyen.md). TL sửa 31/12 theo [đối chiếu giao diện 5:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0509-quyen.md). TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). [đối chiếu mục đích 31/12 15:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1518-can-xu-ly.md), MD-276. Phần «Viết tiếp» và mô tả (ca 1, 2, 4, 5 cũ) tách sang [P-E82](P-E82-sap-lai-trang-truyen.md) 31/12 theo yêu cầu của chủ dự án. TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md).
+- **Bản sửa của** Không có. Gộp P-F93 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Gộp P-E83 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu thiết kế 18:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1810-truyen.md), HD-13, HD-16 đến HD-20, HD-22, HD-23. HD-21 đã nằm ở [P-E79](P-E79-het-nhay-anh-bia-va-dang-tai.md). Vòng 2 lần nữa [#1307](https://github.com/nguyenvanhoang0/Lilikan/pull/1307): TL sửa phần không chờ P-T25; viết lại xong thì TL tự chốt, không mô phỏng thêm. TL sửa 30/12 theo [đối chiếu mục đích 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md). TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL sửa 31/12 theo [đối chiếu giao diện 4:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0411-truyen.md). TL sửa 31/12 theo [đối chiếu giao diện 5:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0509-quyen.md). TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). [đối chiếu mục đích 31/12 15:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1518-can-xu-ly.md), MD-276. Phần «Viết tiếp» và mô tả (ca 1, 2, 4, 5 cũ) tách sang [P-E82](P-E82-sap-lai-trang-truyen.md) 31/12 theo yêu cầu của chủ dự án. TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md). Hàng 16 đến 18 từ [đối chiếu giao diện 1/1 11:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1111-truyen.md).
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N1), Schema, Hợp đồng, UI/UX · **Mô phỏng** #1656 cần vòng 2 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-T25](P-T25-danh-sach-va-trang-doc.md) ([P-F73](P-F73-khung-danh-sach-va-trang-doc.md) đã gộp #1534); **Mở khóa** [P-E91](P-E91-sap-lai-trang-quyen.md)
@@ -10,7 +10,7 @@
 
 ## Mục lục đọc
 
-**26 mục · khoảng 6.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E82`; không mở cả tệp. Đọc đủ 26/26 mục trước khi sửa, ghi "Đã đọc 26/26" vào Bàn giao.
+**26 mục · khoảng 7.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E82`; không mở cả tệp. Đọc đủ 26/26 mục trước khi sửa, ghi "Đã đọc 26/26" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,12 +20,12 @@
 | 4 | `app/src/lib/features/library/library-adapter.ts` | dòng 376–392 | 376–392 | 77 |
 | 5 | `app/src/app/LiveResumeCard.svelte` | dòng 1–147 | 1–147 | 622 |
 | 6 | `docs/thiet-ke/bang/B2-Chi-tiet-truyen.dc.html` | dòng 155–166 | 155–166 | 191 |
-| 7 | `app/src/app/App.svelte` | dòng 436–518 | 436–518 | 466 |
-| 8 | `app/src/app/App.svelte` | dòng 1940–2005 | 1940–2005 | 223 |
+| 7 | `app/src/app/App.svelte` | dòng 436–518 | 436–518 | 442 |
+| 8 | `app/src/app/App.svelte` | dòng 1940–2005 | 1940–2005 | 227 |
 | 9 | `docs/thiet-ke/bang/B2-Chi-tiet-truyen.dc.html` | dòng 166–173 | 166–173 | 123 |
 | 10 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5410–5434 | 5410–5434 | 675 |
 | 11 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5460–5460 | 5460–5460 | 42 |
-| 12 | `app/src/app/App.svelte` | dòng 1265–1272 | 1265–1272 | 34 |
+| 12 | `app/src/app/App.svelte` | dòng 1265–1272 | 1265–1272 | 41 |
 | 13 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 30–75 | 30–75 | 144 |
 | 14 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 200–290 | 200–290 | 280 |
 | 15 | `crates/lilikan-core/src/foundation/n2_library/volume_undo.rs` | dòng 25–60 | 25–60 | 118 |
@@ -33,8 +33,8 @@
 | 17 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 508–535 | 508–535 | 262 |
 | 18 | `app/src/lib/features/library/StoryPage.svelte` | dòng 470–594 | 470–594 | 236 |
 | 19 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 34–46 | 34–46 | 77 |
-| 20 | `app/src/app/App.svelte` | dòng 1485–1510 | 1485–1510 | 67 |
-| 21 | `app/src/app/App.svelte` | dòng 2329–2409 | 2329–2409 | 123 |
+| 20 | `app/src/app/App.svelte` | dòng 1485–1510 | 1485–1510 | 168 |
+| 21 | `app/src/app/App.svelte` | dòng 2329–2409 | 2329–2409 | 142 |
 | 22 | `crates/lilikan-core/src/foundation/n2_library/empty_items.rs` | dòng 25–99 | 25–99 | 336 |
 | 23 | `app/src/lib/features/library/VolumePage.svelte` | dòng 301–415 | 301–415 | 223 |
 | 24 | `app/src/app/LiveResumeCard.svelte` | dòng 1–157 | 1–157 | 643 |
@@ -61,6 +61,9 @@ Mở trang Truyện «Mùa gió chướng»: mục Quyển đứng ngay dưới 
 | 14b | Tab «Cần xử lý» không có số dù đang có 52 việc (MD-276) | có số việc đang mở, cùng cách đếm với thanh trạng thái; không có việc thì không có số |
 | 14c | Cửa sổ 1.920 px: trang dừng ở 1.180 px, bên phải trống (chủ dự án 31/12 18:29) | danh sách và lưới dùng hết bề ngang vùng trang; mô tả và các câu dài vẫn giữ bề rộng dễ đọc |
 | 15 | Kiểu xem ở Cài đặt là «Lưới» ([P-F33](P-F33-cai-dat-chung-tim-duoc-dat-lai-duoc.md)) | tab đầu mở lưới bìa; đổi tại chỗ vẫn được; «Danh sách», «Tự chọn» mở khung mới |
+| 16 | Mở Chương 20, bấm «←» về trang Truyện (HD-459) | về đúng chỗ cuộn, Chương 20 được chọn và có focus, như Kệ (`ShelfReturn`); nay trang nhảy lên đầu. Quyển đang gập vẫn gập, trừ Quyển chứa Chương đó |
+| 17 | Gom Chương xong mà lượt đọc lại lỗi (HD-460) | trang còn nguyên, thông báo nổi có «Thử lại», focus không về `body`. Lần đọc đầu lỗi thì như nay |
+| 18 | Kho bị chương trình khác giữ (HD-462) | «Đóng chương trình đó rồi mở lại kho.» kèm «Mở lại kho», như Thư viện |
 
 ## Phạm vi sửa
 

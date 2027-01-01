@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Ý tưởng, Timeline, Hành trình viết, Phiên bản, Thuật ngữ, Tiến độ, Ghi chú, đổi tên.
 - **Bản sửa của** Không có. Danh sách ở Bàn giao của [P-E60](P-E60-cong-dong-chung-cho-moi-man.md) (#1235): các chỗ này chưa đăng ký với cổng chờ chung. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 1. Thêm ca 4b theo câu 1 của [#1313](https://github.com/nguyenvanhoang0/Lilikan/pull/1313) (TL 30/12). TL sửa 31/12 theo mô phỏng [#1457](https://github.com/nguyenvanhoang0/Lilikan/pull/1457). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo mô phỏng [#1625](https://github.com/nguyenvanhoang0/Lilikan/pull/1625).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1625 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1625 đã duyệt 31/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E60](P-E60-cong-dong-chung-cho-moi-man.md) đã gộp #1235); **Mở khóa** —
 
 ## Mục lục đọc
@@ -73,7 +73,9 @@ Các thư mục `app/src/lib/features/` có tên ở danh sách, `app/src/app/` 
 
 - [x] Mỗi chỗ trong danh sách một ca cho hàng 1, đỏ trước khi sửa; hàng 2 đến 5 mỗi hàng ít nhất một ca.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1635 đã duyệt Đạt.
 - [ ] **Người kiểm:** trên Windows, mở hộp Cảnh, gõ vài chữ rồi bấm Alt+←: app hỏi, «Ở lại» thì chữ còn nguyên.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -97,3 +99,5 @@ Các thư mục `app/src/lib/features/` có tên ở danh sách, `app/src/app/` 
 1. Chỉ tính chữ gõ, theo hàng 2 của Bảng ca. Đổi mỗi Loại cảnh, dãy Chương hay thành viên Arc, hồ sơ gắn thuật ngữ mà không gõ gì thì rời màn vẫn không hỏi. Có muốn hỏi cả không?
 2. Có sẵn từ P-E60: ở lại sau khi bị chặn đổi màn thì lịch sử có hai mục cùng địa chỉ, nên lần Lùi kế tiếp có thể không đi đâu. Có mở phiếu riêng không?
 3. Hai lỗi có sẵn ngoài phạm vi, chi tiết ở bình luận #1635: `Dialog` đóng bằng chuột không trả con trỏ về ô; bốn hộp đóng trước khi gửi nên gửi lỗi thì mất chữ. Có mở phiếu không?
+
+**Đóng phiếu (TL, 1/1):** PR #1635 đã gộp vào `main` qua PR ghép #1761. Các hộp nhập còn lại qua cổng chờ lưu. Chỉ hỏi khi có chữ gõ: giữ như PR. Ba lỗi có sẵn: P-F95.

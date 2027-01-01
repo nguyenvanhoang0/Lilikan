@@ -6,11 +6,11 @@ use lilikan_core::{
     contracts::{doc_language::DocLanguageHook, scene_change::SceneChangeHook},
     foundation::{
         n1_vault::storage::{DbFile, Vault},
-        n2_library::{DraftChapterHook, NarrativeChangeHook, VolumeLifecycleHook},
+        n2_library::{DraftChapterHook, DraftMoveHook, NarrativeChangeHook, VolumeLifecycleHook},
         n4_versions::VersionHook,
     },
     modules::{
-        m01_idea::IdeaVolumeLifecycle,
+        m01_idea::{IdeaDraftMoves, IdeaVolumeLifecycle},
         m02_wiki::WikiVolumeLifecycle,
         m04_tl::{TimelineReadProvider, TimelineVolumeLifecycle},
         m05_cal::{SceneTimeReviews, refresh_scene_time_reviews},
@@ -38,6 +38,10 @@ pub(crate) const VOLUME: &[&dyn VolumeLifecycleHook] = &[
     #[cfg(test)]
     &Probe,
 ];
+
+/// Mô-đun tự chuyển dữ liệu theo Bản thảo khi nó đổi chỗ giữa Thư viện và Truyện (P-G75). Mô-đun
+/// không có ở đây mà còn dữ liệu gắn với bản đó thì lượt dời bị từ chối.
+pub(crate) const DRAFT_MOVE: &[&dyn DraftMoveHook] = &[&IdeaDraftMoves];
 
 /// Mô-đun nghe dãy Chương đang được kể đổi.
 pub(crate) const NARRATIVE: &[&dyn NarrativeChangeHook] = &[

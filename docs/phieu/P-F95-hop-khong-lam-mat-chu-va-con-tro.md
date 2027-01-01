@@ -2,20 +2,20 @@
 
 - **Tạo lúc** 2027-01-01 03:55 (UTC+07:00)
 - **Ảnh hưởng đến** Mọi hộp nhập, Soạn thảo.
-- **Bản sửa của** Không có. Ba việc có sẵn mà [P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md) để lại ở Bàn giao và báo cáo duyệt [#1635](https://github.com/nguyenvanhoang0/Lilikan/pull/1635), gom một phiếu. TL sửa 1/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0430.md).
+- **Bản sửa của** Không có. Ba việc có sẵn mà [P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md) để lại ở Bàn giao và báo cáo duyệt [#1635](https://github.com/nguyenvanhoang0/Lilikan/pull/1635), gom một phiếu. TL sửa 1/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0430.md). TL sửa 1/1 theo [kiểm định mã nguồn 1/1 7:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0748.md). TL sửa 1/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0930.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md); **Mở khóa** —
+- **Cần có trước** [P-F46](P-F46-cot-phien-ban-luot-hai.md) ([P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md) đã gộp #1635); **Mở khóa** —
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F95`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F95`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/ui/overlay/modal.ts` | dòng 1–60 | 1–60 | 358 |
-| 2 | `app/src/lib/features/versions/CreateVersionDialog.svelte` | dòng 1–70 | 1–70 | 249 |
-| 3 | `app/src/lib/features/journey/GoalDialog.svelte` | dòng 1–60 | 1–60 | 239 |
+| 2 | `app/src/lib/features/versions/CreateVersionDialog.svelte` | dòng 1–70 | 1–70 | 263 |
+| 3 | `app/src/lib/features/journey/GoalDialog.svelte` | dòng 1–60 | 1–60 | 242 |
 | 4 | `docs/phieu/P-F25-hop-nhap-con-lai-qua-cong-cho.md` | dòng 24–60 | 24–60 | 697 |
 
 ## Mục tiêu
@@ -35,10 +35,13 @@ Gõ tên cho một phiên bản, bấm lưu, ổ vừa bị rút: hộp còn ngu
 | 2c | Con trỏ ở trong bài | như nay, bài tự giữ con trỏ; gõ Telex ngay sau khi đóng hộp không mất dấu |
 | 3 | Bị hỏi khi đổi màn, chọn «Ở lại», rồi bấm Lùi | một lần là về màn trước. Nay lịch sử có hai mục cùng địa chỉ |
 | 4 | Gõ dở ở hộp Cảnh dự kiến, hộp Timeline mới, hộp đổi tên hồ sơ rồi đóng cửa sổ hay đổi màn | được hỏi như các hộp của P-F25 |
+| 4b | Như ca 4 ở hộp «Tên khác», tạo tag, tạo trường mới, tên mục nhỏ, và trang Tạo hồ sơ | được hỏi. Đăng ký đặt ở hai khung chung `ProfileDialog`, `FormDialog`, hộp chỉ báo «đã gõ gì chưa»; một ca quét `features/` tìm hộp có ô chữ mà không đăng ký |
+| 4c | Đang gõ tên mới của phiên bản ở hàng trong cột Phiên bản ([P-F46](P-F46-cot-phien-ban-luot-hai.md) ca 9) rồi đóng cửa sổ hay đổi màn | tên được lưu trước khi đi, lưu lỗi thì hỏi như ca 4 |
+| 4d | Đang Tập trung, khung mở bản chính để đọc vì bản đang viết là bản khác (P-F46 ca 12c) | dải «Mở v2», «Viết bản này» vẫn hiện; nay dải bị cất nên gõ không ra chữ mà không biết vì sao |
 
 ## Phạm vi sửa
 
-`app/src/lib/ui/overlay/`; `app/src/lib/features/versions/`, `journey/`, `wiki-browse/`, `wiki-usage/`, `scene-forms/`, `studio-frames/` (chỉ các hộp ở Bảng ca); `app/src/app/` và nơi giữ lịch sử màn (ca 3); `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+`app/src/lib/ui/overlay/`; `app/src/lib/features/versions/`, `journey/`, `wiki-browse/`, `wiki-usage/`, `wiki-edit/`, `scene-forms/`, `studio-frames/` (chỉ các chỗ ở Bảng ca); `app/src/app/` và nơi giữ lịch sử màn (ca 3); `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
 
 ## Hợp đồng
 

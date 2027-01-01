@@ -22,14 +22,14 @@
 | 7 | `app/src/lib/ui/overlay/Dropdown.svelte` | dòng 75–100 | 75–100 | 66 |
 | 8 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 160–175 | 160–175 | 279 |
 | 9 | `app/src/lib/features/idea-capture/LiveIdeaPanel.svelte` | dòng 190–260 | 190–260 | 234 |
-| 10 | `app/src/lib/features/idea-capture/LiveIdeaPanel.svelte` | dòng 360–470 | 360–470 | 233 |
+| 10 | `app/src/lib/features/idea-capture/LiveIdeaPanel.svelte` | dòng 360–470 | 360–470 | 238 |
 | 11 | `app/src/lib/features/idea-capture/LiveQuickIdea.svelte` | dòng 1–193 | 1–193 | 672 |
 | 12 | `app/src/lib/features/ideas/VaultUses.svelte` | dòng 1–120 | 1–120 | 546 |
 | 13 | `app/src/lib/features/ideas/VaultUses.svelte` | dòng 225–235 | 225–235 | 21 |
 | 14 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 388–415 | 388–415 | 53 |
 | 15 | `app/src/lib/features/ideas/idea-editor.svelte.ts` | dòng 95–136 | 95–136 | 157 |
 | 16 | `app/src/lib/features/ideas/AttachDialog.svelte` | dòng 60–140 | 60–140 | 296 |
-| 17 | `app/src/lib/workspace/idea-capture.svelte.ts` | dòng 270–300 | 270–300 | 84 |
+| 17 | `app/src/lib/workspace/idea-capture.svelte.ts` | dòng 270–300 | 270–300 | 85 |
 | 18 | `app/src/lib/features/idea-capture/CaptureField.svelte` | dòng 50–75 | 50–75 | 62 |
 | 19 | `app/src/lib/features/idea-capture/QuickIdea.svelte` | dòng 50–102 | 50–102 | 159 |
 | 20 | `app/src/lib/ui/overlay/StoryDialog.svelte` | dòng 1–150 | 1–150 | 525 |

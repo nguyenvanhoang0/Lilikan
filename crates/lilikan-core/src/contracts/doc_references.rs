@@ -71,10 +71,12 @@ pub(crate) fn has_module_reference(conn: &Connection, doc: DocId) -> Result<bool
 
 /// Mã các mô-đun còn dòng gắn với Doc, hoặc với mốc, neo, căn cứ của Doc, ở ngữ cảnh đã cho.
 /// Bảng không có cột ngữ cảnh được tính theo Doc, vì Bản thảo chỉ có đầu ở một ngữ cảnh.
+/// `carried` là mã các mô-đun tự chuyển dữ liệu theo Bản thảo, không tính.
 pub(crate) fn module_references(
     conn: &Connection,
     context: ContextId,
     doc: DocId,
+    carried: &[&str],
 ) -> Result<BTreeSet<String>, AppError> {
     let ownership = read_ownership()?;
     let mut keys = conn.prepare(
@@ -106,6 +108,7 @@ pub(crate) fn module_references(
         let (table, sql) = row?;
         if let Some(owner) = ownership.workspace.get(&table)
             && owner.chu.starts_with('m')
+            && !carried.contains(&owner.chu.as_str())
             && !modules.contains(&owner.chu)
             && conn.query_row(&sql, [doc.to_bytes(), context.to_bytes()], |row| {
                 row.get::<_, bool>(0)

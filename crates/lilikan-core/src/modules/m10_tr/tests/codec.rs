@@ -227,7 +227,7 @@ fn restore_with(
     Vault::open(root.join("workspaces").join(restored.vault_id.to_string())).unwrap()
 }
 
-fn import_with_m10(
+pub(super) fn import_with_m10(
     target: &Vault,
     package_dir: &Path,
     request: &ImportRequest,
@@ -1948,6 +1948,7 @@ fn p_m30_restore_and_reimport() {
 }
 mod moved;
 pub(super) mod reviews;
+mod same_language;
 pub(super) mod sources;
 
 // P-A71, Chặn A. Cùng nguồn gốc nhập dở, chỉ bản ghi vắng mới được nạp tự động.

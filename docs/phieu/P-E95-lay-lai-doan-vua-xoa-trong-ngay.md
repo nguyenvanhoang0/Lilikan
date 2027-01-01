@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** cột Phiên bản, dọn lịch sử.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md), MD-13. Luật giữ phải đổi **trước** khi có phiếu nối `prune_history`. TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md). TL sửa 31/12 theo mô phỏng [#1540](https://github.com/nguyenvanhoang0/Lilikan/pull/1540). TL sửa 31/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0430.md). [kiểm định mã nguồn 31/12 15:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1548.md), mục 1. TL sửa 31/12 theo mô phỏng [#1623](https://github.com/nguyenvanhoang0/Lilikan/pull/1623).
 
-- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N4), UI/UX · **Mô phỏng** #1623 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N4), UI/UX · **Mô phỏng** #1623 đã duyệt 31/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262); **Mở khóa** [P-G70](P-G70-don-lich-su-chay-that.md)
 
 ## Mục lục đọc
@@ -81,6 +81,7 @@
 - [x] Mọi ca của Bảng ca; ca 1, 2 đỏ trước khi sửa.
 - [x] Bộ thử dọn lịch sử sẵn có đạt; ca đếm đúng 12 bản đổi theo Bất biến 1, kể tên ở Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1636 đã duyệt Đạt.
 
 ## Không làm
 
@@ -103,3 +104,5 @@
   1. Đồng hồ lùi để lại mốc mang giờ tương lai. Tôi giữ từng khung tới 24 giờ phía trước, xa hơn thì dồn vào một khung. Đồng ý không?
   2. `ver_list` không xét ghim và neo khi đếm 12 lần tự lưu cuối, vì phải đọc nhiều bảng; mốc có ghim, neo luôn được giữ nên không kê mốc sắp mất. Đủ chưa?
 - **Tiêu hao:** 2 phiên; không đo được % hạn mức.
+
+**Đóng phiếu (TL, 1/1):** PR #1636 đã gộp vào `main` qua PR ghép #1761. Các mốc trong hôm nay, mỗi 10 phút. TL đồng ý hai câu ở Bàn giao: giờ tương lai giữ tới 24 giờ, không xét ghim khi đếm 12 lần tự lưu cuối.

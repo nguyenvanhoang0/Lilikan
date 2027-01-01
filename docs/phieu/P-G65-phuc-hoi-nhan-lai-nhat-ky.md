@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**11 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G65`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G65`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 566–580 | 566–580 | 433 |
+| 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 566–580 | 566–580 | 316 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/support.rs` | dòng 260–352 | 260–352 | 305 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 560–580 | 560–580 | 52 |
 | 4 | `docs/phat-trien/sqlite/journal/nen/0001_n6_bo_ghi_phien.sql` | dòng 1–30 | 1–30 | 199 |
