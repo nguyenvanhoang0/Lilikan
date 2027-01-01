@@ -159,9 +159,11 @@
   import { placeName } from "./place-name";
   import { rememberPageScroll, type PageScroll } from "./page-scroll";
   import {
+    historyKey,
     navigate,
     parseRoute,
     replaceRoute,
+    returnTo,
     routeHref,
     awaitsSampleViews,
     savedTrail,
@@ -393,6 +395,8 @@
 
   // Tuyến đích đang chờ cổng kết phiên: rời Studio chỉ sau khi phiên cũ chốt xong (17 §5.2).
   let leavingTo: Route | null = null;
+  // Mục lịch sử của màn đang hiện. Bị giữ lại thì về đúng mục này (phiếu P-F95, ca 3).
+  let shownEntry: string | null = null;
   // Tăng mỗi lần đổi tuyến, để Studio mở lại kể cả khi quay về đúng Doc vừa rời.
   let routeVersion = $state(0);
   // Tab, bố cục và Doc của từng khung ở Soạn thảo, giữ suốt lần mở app nên rời đi rồi quay lại còn nguyên (P-B95).
@@ -1552,6 +1556,7 @@
     if (next.page === "studio") visitStudio(next);
     else if (route.page === "studio") void layoutKeeper.flush();
     route = next;
+    shownEntry = historyKey();
     routeVersion += 1;
     startupResume =
       cardResume &&
@@ -1623,11 +1628,26 @@
       return;
     }
     const next = parseRoute(hash);
+    // Vừa về lại mục của màn đang hiện: không rời đi đâu.
+    if (
+      leavingTo === null &&
+      historyKey() === shownEntry &&
+      routeHref(next) === routeHref(route)
+    )
+      return;
     if (isWindowClosing()) {
-      replaceRoute(route, trail);
+      void stayHere();
       return;
     }
     leaveFor(next);
+  }
+
+  // Ghi lại địa chỉ sau khi về, vì bản chính của Soạn thảo có thể đã đổi trong lúc chờ.
+  async function stayHere() {
+    await returnTo(shownEntry);
+    if (leavingTo !== null) return;
+    replaceRoute(route, trail);
+    shownEntry = historyKey();
   }
 
   function leaveFor(next: Route) {
@@ -1643,7 +1663,7 @@
       leavingTo = null;
       if (result === "left" && target !== null && !isWindowClosing())
         show(target);
-      else replaceRoute(route, trail);
+      else void stayHere();
       leaveQuestion?.finish();
     });
   }
@@ -2260,6 +2280,7 @@
   });
 
   onMount(() => {
+    shownEntry = historyKey();
     // Tải lại trang giữ đường quay lại đã ghi; mở thẳng bằng địa chỉ thì không có, quay lại về Thư viện.
     if (route.page === "feature" || route.page === "studio") {
       trail = savedTrail() ?? [];

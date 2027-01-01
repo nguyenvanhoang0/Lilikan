@@ -6,6 +6,7 @@
   import TextField from "../../ui/basic/TextField.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
   import { PendingOp } from "../../bridge/pending-op";
+  import { retyped } from "../../workspace/pending-form.svelte";
   import ProfileDialog from "./ProfileDialog.svelte";
   import type { ProfileWriter } from "./profile-writer";
 
@@ -38,6 +39,7 @@
   primary={t("wiki_browse.rename.submit")}
   close={t("wiki_browse.dialog.cancel")}
   disabled={next === "" || next === before}
+  dirty={retyped(name, before)}
   onsubmit={() => target.rename(ops, next)}
   {onclosed}
 >

@@ -14,6 +14,7 @@
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { askAboutForm, retyped } from "../../workspace/pending-form.svelte";
   import { filterRows } from "./browse";
   import { guardRoute } from "./leave-guard";
   import {
@@ -62,6 +63,8 @@
   let failure = $state.raw<{ error: unknown; again: () => void }>();
   let discardOpen = $state(false);
   let proceed: () => void = () => undefined;
+  // Tác giả đã chọn bỏ: lượt đi tiếp không hỏi lần nữa.
+  let dropped = $state(false);
 
   let page: HTMLDivElement;
   let back: HTMLButtonElement;
@@ -72,6 +75,15 @@
 
   const title = $derived(name.trim());
   const locked = $derived(phase !== "idle" || readOnly);
+  const typed = $derived(!readOnly && !dropped && retyped(name));
+  // Đổi màn thì hộp của trang này hỏi trước (`guardRoute`); cổng chung lo phần còn lại: đóng cửa sổ, đổi kho, lượt tạo
+  // đang chờ hay chưa rõ kết quả (phiếu P-F95, ca 4b).
+  askAboutForm({
+    open: () => phase !== "created",
+    dirty: () => typed,
+    sending: () => phase === "sending",
+    discard: () => (dropped = true),
+  });
   const target = $derived(scopeOf(scope, scope === choices?.libraryId));
 
   $effect(() => {
@@ -278,9 +290,13 @@
     view.addEventListener("keydown", onKey, true);
     const unguard = guardRoute(
       view,
-      () => phase === "idle" && chosen.length > 0,
+      () => phase === "idle" && !dropped && (typed || chosen.length > 0),
       (go) => {
-        proceed = go;
+        proceed = () => {
+          dropped = true;
+          // Hàm chờ của cổng chung phải gỡ xong trước khi địa chỉ đổi.
+          void tick().then(go);
+        };
         discardOpen = true;
       },
     );

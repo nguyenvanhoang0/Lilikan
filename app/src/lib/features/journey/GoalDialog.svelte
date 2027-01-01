@@ -1,5 +1,5 @@
 <!-- Hộp «Mục tiêu viết» ở mức Cơ bản (phiếu P-B72; A26 `.dlg2`, A1.2 #118): một ô «Số tiếng mỗi ngày» cho cả Truyện.
-     Nơi dùng gắn hộp khi mở, gỡ ở `onclosed`. -->
+     Nơi dùng gắn hộp khi mở, gỡ ở `onclosed`. Hộp ở lại tới khi ghi xong; lỗi hiện dưới ô (phiếu P-F95, ca 1). -->
 <script lang="ts">
   import { tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
@@ -18,6 +18,7 @@
   } from "./goals";
   import { addDays } from "./journey";
   import { dayLabel, formatNumber } from "./labels";
+  import type { WriteProblem } from "./write-problem";
 
   interface Props {
     // Mọi mục tiêu đọc được; hộp tự chọn mục tiêu ngày của Truyện.
@@ -29,15 +30,10 @@
     readonly?: boolean;
     // «Mở Hành trình viết › Mục tiêu».
     onlist?: () => void;
-    // Hộp đã đóng hẳn; `null` khi không có gì phải ghi.
-    retry?: boolean;
-    initial?: string;
-    error?: string;
-    onclosed: (
-      change: GoalChange | null,
-      text: string,
-      resending: boolean,
-    ) => void;
+    // Ghi thay đổi; `null` là đã ghi xong, hộp đóng. Gọi lại với đúng thay đổi cũ là gửi lại lượt đó.
+    onsubmit: (change: GoalChange) => Promise<WriteProblem | null>;
+    // Hộp đã đóng hẳn.
+    onclosed: () => void;
   }
 
   let {
@@ -46,10 +42,8 @@
     today,
     suggested,
     readonly = false,
-    initial,
-    error,
-    retry,
     onlist,
+    onsubmit,
     onclosed,
   }: Props = $props();
 
@@ -59,21 +53,24 @@
   const scheduled = goal?.scheduled ?? null;
 
   let open = $state(true);
-  // Số đang có, hoặc số gợi ý. Hộp mở lại sau lượt ghi lỗi thì `initial` là chữ chưa lưu.
+  // Số đang có, hoặc số gợi ý.
   const current = untrack(() =>
     formatNumber(scheduled?.target ?? goal?.target ?? suggested),
   );
-  let value = $state(untrack(() => initial ?? current));
-  let failure = $state(untrack(() => error));
+  let value = $state(current);
+  let problem = $state.raw<WriteProblem | null>(null);
+  let sending = $state(false);
+  // Chưa rõ lượt trước đã vào kho chưa: giữ nguyên điều đã gửi tới khi thử lại hay bỏ.
+  const retry = $derived(problem?.pending === true);
   let invalid = $state(false);
-  let field = $state<HTMLDivElement>();
-  let change: GoalChange | null = null;
+  let form = $state<HTMLDivElement>();
+  let sent: GoalChange | null = null;
   let toList = false;
-  let resending = false;
 
   askAboutForm({
     open: () => open && !readonly,
     dirty: () => retyped(value, current),
+    sending: () => sending,
     discard: () => (open = false),
   });
 
@@ -87,21 +84,33 @@
       : undefined,
   );
 
-  function submit(): void {
-    if (!open || readonly) return;
-    if (retry) {
-      resending = true;
+  async function send(change: GoalChange): Promise<void> {
+    if (sending) return;
+    sent = change;
+    sending = true;
+    problem = await onsubmit(change);
+    sending = false;
+    if (!problem) {
       open = false;
       return;
     }
+    // Ô đang gõ hay nút vừa bấm đã khóa thì nơi kế tiếp là «Thử lại».
+    await tick();
+    if (form?.ownerDocument.activeElement?.matches("body, :disabled"))
+      form.querySelector<HTMLElement>("[data-submit] button")?.focus();
+  }
+
+  function submit(): void {
+    if (!open || readonly || sending) return;
+    if (retry && sent) return void send(sent);
     const target = parseTarget(value);
     if (target === null) {
       invalid = true;
-      void tick().then(() => field?.querySelector("input")?.focus());
+      void tick().then(() => form?.querySelector("input")?.focus());
       return;
     }
     if (!goal)
-      change = {
+      void send({
         kind: "create",
         goal: {
           goal_id: globalThis.crypto.randomUUID(),
@@ -114,19 +123,18 @@
           scheduled: null,
           pinned: true,
         },
-      };
+      });
     else if (target !== (scheduled?.target ?? goal.target))
-      change = {
+      void send({
         kind: "update",
         goal: scheduleTarget(goal, target, addDays(today, 1)),
-      };
-    open = false;
+      });
+    else open = false;
   }
 
   function remove(): void {
     if (!goal || readonly) return;
-    change = { kind: "archive", goal: { ...goal, state: "archived" } };
-    open = false;
+    void send({ kind: "archive", goal: { ...goal, state: "archived" } });
   }
 
   function onkeydown(event: KeyboardEvent): void {
@@ -136,13 +144,18 @@
   }
 
   function closed(): void {
-    onclosed(change, value, resending);
+    onclosed();
     if (toList) onlist?.();
   }
 </script>
 
-<div use:dialogClosed={closed}>
-  <Dialog bind:open title={t("journey.goal.title")} size="medium">
+<div bind:this={form} use:dialogClosed={closed}>
+  <Dialog
+    bind:open
+    title={t("journey.goal.title")}
+    size="medium"
+    busy={sending}
+  >
     <p>{t("journey.goal.crumb")}</p>
     {#if daily.length > 1 && !onlist}
       <p>{t("journey.goal.many", { count: daily.length })}</p>
@@ -157,16 +170,16 @@
       />
     {:else}
       <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div class="field" bind:this={field} {onkeydown}>
+      <div class="field" {onkeydown}>
         <TextField
           label={t("journey.goal.label")}
           bind:value
           {hint}
-          error={invalid ? t("journey.goal.invalid") : failure}
-          disabled={readonly || !!retry}
+          error={invalid ? t("journey.goal.invalid") : problem?.message}
+          disabled={readonly || retry}
           oninput={() => {
             invalid = false;
-            failure = undefined;
+            problem = null;
           }}
         />
       </div>
@@ -175,18 +188,25 @@
         {#if goal}
           <Button
             label={t("journey.goal.remove")}
-            disabled={readonly || !!retry}
+            disabled={readonly || retry || sending}
             onclick={remove}
           />
         {/if}
         <span class="space"></span>
-        <Button label={t("journey.cancel")} onclick={() => (open = false)} />
         <Button
-          label={t(retry ? "journey.retry" : "journey.goal.save")}
-          variant="primary"
-          disabled={readonly}
-          onclick={submit}
+          label={t("journey.cancel")}
+          disabled={sending}
+          onclick={() => (open = false)}
         />
+        <span data-submit>
+          <Button
+            label={t(retry ? "journey.retry" : "journey.goal.save")}
+            variant="primary"
+            busy={sending}
+            disabled={readonly}
+            onclick={submit}
+          />
+        </span>
       </div>
     {/if}
   </Dialog>

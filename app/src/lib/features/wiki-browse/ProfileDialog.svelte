@@ -6,6 +6,7 @@
   import Button from "../../ui/basic/Button.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import { showToast } from "../../shell/toast";
+  import { askAboutForm } from "../../workspace/pending-form.svelte";
   import { errorText } from "./live";
   import NoticeBand from "./NoticeBand.svelte";
   import type { Announce } from "./profile-writer";
@@ -18,6 +19,8 @@
     close: string;
     disabled?: boolean;
     busy?: boolean;
+    // Còn chữ đã gõ mà chưa ghi: rời màn, đóng cửa sổ thì được hỏi (phiếu P-F95, ca 4).
+    dirty?: boolean;
     size?: "medium" | "preview";
     // Câu báo khi lượt ghi lỗi mà hộp đã bị gỡ cùng màn, vì lúc đó không còn chỗ hiện lỗi. Đã qua t().
     leftMessage?: string;
@@ -38,6 +41,7 @@
     close,
     disabled = false,
     busy = false,
+    dirty = false,
     size = "medium",
     leftMessage,
     closeFirst = false,
@@ -53,6 +57,13 @@
   let after: Announce | void;
   let root: HTMLDivElement;
   let left = false;
+
+  askAboutForm({
+    open: () => open,
+    dirty: () => dirty,
+    sending: () => dirty && (pending || busy),
+    discard: () => (open = false),
+  });
 
   // Rời trang giữa lúc ghi thì hộp mất trước khi có kết quả; vẫn báo, đúng một lần (phiếu P-E30).
   function announce(): void {

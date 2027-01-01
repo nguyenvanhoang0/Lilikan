@@ -11,6 +11,7 @@
   import GoalDialog from "./GoalDialog.svelte";
   import { localDay, addDays } from "./journey";
   import { dayLabel, formatNumber, goalMessage, progressLabel } from "./labels";
+  import { writeProblem, type WriteProblem } from "./write-problem";
   import {
     storyGoals,
     scheduleTarget,
@@ -38,13 +39,13 @@
   let saving = $state(false);
   let alive = true;
   let today = $state(localDay(Date.now()));
-  type Form = {
-    goals: readonly JourneyGoal[];
-    text?: string;
-    error?: string;
-    retry?: () => void;
-  };
-  let form = $state.raw<Form>();
+  // Mục tiêu lúc mở hộp.
+  let form = $state.raw<readonly JourneyGoal[]>();
+  // Lượt ghi của hộp đang mở. Gửi lại đúng cả ngày và số, kể cả sau nửa đêm.
+  let attempt: { change: GoalChange; send: () => Promise<unknown> } | null =
+    null;
+  // Việc báo khi hộp đã đóng sau một lượt ghi xong.
+  let announce: (() => Promise<void>) | null = null;
 
   // Mỗi lượt đọc chụp một ngày duy nhất. Bỏ cả kết quả lẫn lỗi của lượt về trễ.
   let generation = 0;
@@ -110,90 +111,98 @@
       globalThis.clearTimeout(timer);
     };
   });
-  function closed(change: GoalChange | null, text: string, resending: boolean) {
-    const snapshot = form;
-    form = undefined;
-    if (!snapshot) return;
-
-    if (!change) {
-      if (resending) snapshot.retry?.();
-      else if (snapshot.retry) {
-        // Đừng mở lượt tạo thứ hai trên danh sách trước lúc mất phản hồi.
-        goals = undefined;
-        void refresh();
-      }
-      return;
-    }
-    const { goal, kind } = change;
+  async function submit(change: GoalChange): Promise<WriteProblem | null> {
+    const previous = form?.[0];
     const date = localDay(Date.now());
+    if (attempt?.change !== change)
+      attempt = { change, send: request(change, date) };
+    saving = true;
+    try {
+      await attempt.send();
+    } catch (e) {
+      if (isAppError(e) && e.code === "module.off") onoff();
+      const problem = writeProblem(e);
+      // Lỗi dứt khoát kết thúc lượt này.
+      if (!problem.pending) attempt = null;
+      return problem;
+    } finally {
+      saving = false;
+    }
+    attempt = null;
+    announce = () => report(change, previous, date);
+    return null;
+  }
+
+  function request(change: GoalChange, date: string): () => Promise<unknown> {
+    const { goal, kind } = change;
     const req = {
       op_id: kind === "create" ? (goal.goal_id as OpId) : newOpId(),
       today: date,
       goal_id: goal.goal_id,
     };
-    const previous = snapshot.goals[0];
     const target = goal.scheduled?.target ?? goal.target;
-    const send = async () => {
-      if (saving || disabled || !alive) return;
-      saving = true;
-      try {
-        if (kind === "create")
-          await app.jourGoalCreate({
-            op_id: req.op_id,
-            start_day: date,
-            scope: { story },
-            measure: "words",
-            period: "day",
-            target,
-            pin: true,
-          });
-        else if (kind === "archive") await app.jourGoalArchive(req);
-        else
-          await app.jourGoalTargetSet({ ...req, effective_day: null, target });
-      } catch (e) {
-        if (!alive) return;
-        if (isAppError(e) && e.code === "module.off") onoff();
-        // Gửi lại đúng cả ngày và số, kể cả sau nửa đêm. Lỗi dứt khoát kết thúc lượt này.
-        const uncertain =
-          !isAppError(e) || e.retry || e.code === "internal.bug";
-        form = {
-          goals: snapshot.goals,
-          text,
-          error: isAppError(e) ? t("loi." + e.code) : t("loi.internal.bug"),
-          retry: uncertain ? () => void send() : undefined,
-        };
-        saving = false;
-        return;
-      }
-      await reloadAfterWrite();
-      // Hộp giữ số đã gõ nhưng chỉ tiêu hôm nay có thể đã đổi trong lúc mở.
-      // Khi lượt đọc bị thay thế, dùng chỉ tiêu đã biết tại ngày gửi.
-      const current = goals?.find((item) => item.goal_id === goal.goal_id);
-      const confirmed: GoalChange =
-        change.kind === "update"
-          ? {
-              kind: "update",
-              goal:
-                current && today === date
-                  ? current
-                  : scheduleTarget(
-                      previous.scheduled &&
-                        previous.scheduled.start_day <= date &&
-                        previous.state === "active"
-                        ? { ...previous, target: previous.scheduled.target }
-                        : previous,
-                      target,
-                      addDays(date, 1),
-                    ),
-            }
-          : change;
-      if (alive)
-        showUndo({
-          message: goalMessage(confirmed, date),
-          onundo: () => void undo(change, previous, date),
+    if (kind === "create")
+      return () =>
+        app.jourGoalCreate({
+          op_id: req.op_id,
+          start_day: date,
+          scope: { story },
+          measure: "words",
+          period: "day",
+          target,
+          pin: true,
         });
-    };
-    void send();
+    if (kind === "archive") return () => app.jourGoalArchive(req);
+    return () => app.jourGoalTargetSet({ ...req, effective_day: null, target });
+  }
+
+  function closed() {
+    form = undefined;
+    const run = announce;
+    announce = null;
+    if (run) void run();
+    else if (attempt) {
+      // Bỏ khi chưa rõ kết quả: đừng mở lượt tạo thứ hai trên danh sách trước lúc mất phản hồi.
+      attempt = null;
+      goals = undefined;
+      void refresh();
+    }
+  }
+
+  async function report(
+    change: GoalChange,
+    previous: JourneyGoal | undefined,
+    date: string,
+  ) {
+    const { goal } = change;
+    saving = true;
+    await reloadAfterWrite();
+    // Hộp giữ số đã gõ nhưng chỉ tiêu hôm nay có thể đã đổi trong lúc mở.
+    // Khi lượt đọc bị thay thế, dùng chỉ tiêu đã biết tại ngày gửi.
+    const current = goals?.find((item) => item.goal_id === goal.goal_id);
+    const confirmed: GoalChange =
+      change.kind === "update" && previous
+        ? {
+            kind: "update",
+            goal:
+              current && today === date
+                ? current
+                : scheduleTarget(
+                    previous.scheduled &&
+                      previous.scheduled.start_day <= date &&
+                      previous.state === "active"
+                      ? { ...previous, target: previous.scheduled.target }
+                      : previous,
+                    goal.scheduled?.target ?? goal.target,
+                    addDays(date, 1),
+                  ),
+          }
+        : change;
+    if (alive)
+      showUndo({
+        message: goalMessage(confirmed, date),
+        onundo: () => void undo(change, previous, date),
+      });
   }
   async function undo(
     change: GoalChange,
@@ -239,7 +248,7 @@
     label={t("journey.goal.open")}
     disabled={disabled || saving || !ready || !goals}
     onclick={() => {
-      if (goals) form = { goals };
+      form = goals;
     }}
   />
 {/snippet}
@@ -254,15 +263,13 @@
 {@render children(goalButton, goalLine)}
 {#if form}
   <GoalDialog
-    goals={form.goals}
+    goals={form}
     story_id={story}
     {today}
     suggested={SUGGESTED_TARGET}
-    onclosed={closed}
-    initial={form.text}
-    error={form.error}
     readonly={disabled}
-    retry={!!form.retry}
+    onsubmit={submit}
+    onclosed={closed}
   />
 {/if}
 

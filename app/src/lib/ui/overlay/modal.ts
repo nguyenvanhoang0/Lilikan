@@ -42,12 +42,19 @@ export class ModalFocus {
   // Con trỏ trong vùng viết trước khi mở: bấm chuột trong hộp dời vùng chọn của trang, trình duyệt trả focus mà
   // không trả con trỏ (phiếu P-F88, ca 23).
   #caret: Range | undefined;
+  // Như `#caret`, cho ô nhập một dòng hay nhiều dòng (phiếu P-F95, ca 2).
+  #typing: FieldCaret | undefined;
+  // Khung của tên sửa tại chỗ: ô tự lưu rồi đóng lúc hộp còn mở thì nơi nhận focus là tên vừa lưu (phiếu P-F95, ca 2a).
+  #title: HTMLElement | null = null;
 
   sync(node: HTMLDialogElement, open: boolean): void {
     if (open && !node.open) {
       const focused = node.ownerDocument.activeElement;
       this.#opener = focused instanceof HTMLElement ? focused : undefined;
       this.#caret = caretIn(this.#opener);
+      this.#typing = fieldCaret(this.#opener);
+      this.#title =
+        this.#opener?.closest<HTMLElement>("[data-title-edit]") ?? null;
       node.showModal();
       focusFirst(node);
     } else if (!open && node.open) {
@@ -63,14 +70,30 @@ export class ModalFocus {
     const focused = node.ownerDocument.activeElement;
     const canRestore =
       !focused || focused === node.ownerDocument.body || node.contains(focused);
-    if (canRestore && this.#opener?.isConnected) this.#opener.focus();
+    if (canRestore) {
+      if (this.#opener?.isConnected) this.#opener.focus();
+      else this.#title?.querySelector<HTMLElement>("a[href], button")?.focus();
+    }
     this.#restoreCaret(node.ownerDocument);
+    if (this.#typing) keepTyping(this.#typing.field);
     this.#opener = undefined;
     this.#caret = undefined;
+    this.#typing = undefined;
+    this.#title = null;
   }
 
   // Vùng chọn còn nằm trong vùng viết thì nơi dùng đã tự đặt con trỏ, không kéo về chỗ cũ.
   #restoreCaret(doc: Document): void {
+    const typing = this.#typing;
+    if (typing && !typing.placed && doc.activeElement === typing.field) {
+      typing.field.setSelectionRange(
+        typing.start,
+        typing.end,
+        typing.direction,
+      );
+      // Đặt đúng một lần: sự kiện `close` tới sau, khi tác giả có thể đã gõ tiếp.
+      typing.placed = true;
+    }
     const text = this.#opener;
     const caret = this.#caret;
     if (!text || !caret || doc.activeElement !== text || caretIn(text)) return;
@@ -80,6 +103,43 @@ export class ModalFocus {
       selection?.addRange(caret);
     }
   }
+}
+
+type TextEntry = HTMLInputElement | HTMLTextAreaElement;
+
+interface FieldCaret {
+  readonly field: TextEntry;
+  readonly start: number;
+  readonly end: number;
+  readonly direction: "forward" | "backward" | "none" | undefined;
+  placed: boolean;
+}
+
+// Ô số, ô ngày không có con trỏ để nhớ.
+function fieldCaret(field: HTMLElement | undefined): FieldCaret | undefined {
+  if (!(
+    field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement
+  ))
+    return undefined;
+  const { selectionStart: start, selectionEnd: end } = field;
+  if (start === null || end === null) return undefined;
+  const direction = field.selectionDirection ?? undefined;
+  return { field, start, end, direction, placed: false };
+}
+
+// Vùng viết mở lại cùng lúc hộp đóng (chọn «Ở lại» khi đóng cửa sổ) tự nhận focus ở khung hình kế. Ô đang gõ dở giữ
+// focus, để chữ kế tiếp không rơi vào bài.
+function keepTyping(field: TextEntry): void {
+  const doc = field.ownerDocument;
+  if (doc.activeElement !== field) return;
+  doc.defaultView?.requestAnimationFrame(() => {
+    const taken = doc.activeElement;
+    if (!(taken instanceof HTMLElement) || !taken.isContentEditable) return;
+    if (!field.isConnected) return;
+    const { selectionStart, selectionEnd } = field;
+    field.focus();
+    field.setSelectionRange(selectionStart, selectionEnd);
+  });
 }
 
 function caretIn(text: HTMLElement | undefined): Range | undefined {
