@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi PR có mã Rust, đợt gộp và `main`.
 - **Bản sửa của** Không có. Chủ dự án đồng ý 1/1 22:35. TL đo ngày 1/1 trên lượt CI đủ của `6760b076e` ([#1840](https://github.com/nguyenvanhoang0/Lilikan/pull/1840)). [kiểm định mã nguồn 1/1 23:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/2348.md), mục 2.
 
-- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Thường · **Dấu** CI · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Thường · **Dấu** CI · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** —
 - **Gấp** (1/1): cùng lý do với P-C51, phần bộ thử Rust.
 
@@ -72,14 +72,14 @@ Bộ thử và đồ dựng của bộ thử ở `crates/lilikan-core/` và `src
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Bảng đo trước và sau, từng hệ, ở Bàn giao; đạt mức ở Mục tiêu hoặc nói rõ còn kẹt ở đâu.
-- [ ] Mọi ca của Bảng ca.
+- [x] Mọi ca của Bảng ca.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -106,9 +106,10 @@ Giảm số ca để lấy thời gian.
 | Tauri: sao lưu tự động, Wiki, Timeline, gom | 190 | 194,5 giây | 83,9 giây |
 
   Số của CI, từng hệ: ghi ở bình luận PR khi CI xong.
-- **Kiểm** @KIEM@
+- **Kiểm** Ở Linux: fmt, clippy, mọi bộ kiểm trong `docs/` và `tools/` đạt. Mười lượt liền, mỗi lượt 6.175 ca (sáu lượt một luồng, bốn lượt hai luồng), cùng kết quả. Sau khi lấy `main`, `cargo test` cả bộ chạy 24 phút 23 giây. Ba ca `rebuild_faults` cần tệp chỉ đọc đỏ khi chạy bằng root, trên mã cũ cũng vậy; chạy bằng người dùng thường thì đạt.
 - **Ca đỏ** Cố ý làm sai rồi chạy: hai lượt mở không chung hàng ghi, lượt gửi lại tính là hoạt động, khuôn chụp sau khi có Truyện, ngưỡng SQLite cao hơn. Năm ca liên quan đều đỏ đúng chỗ.
 - **Chạm mã app** Một dòng `#[cfg(test)]` ở `src-tauri/src/vault.rs`, không vào bản phát hành.
+- **Tiêu hao** Một phiên; % hạn mức không đọc được.
 - **Còn mở** Người duyệt xem số Windows ở đợt gộp: PR không chạy Lõi Rust Windows.
 
 **Câu hỏi cho TL:** bốn luồng chạy chậm hơn bốn tiến trình vì SQLite giữ khóa bộ nhớ chung. Dựng thử với `LIBSQLITE3_FLAGS="-DSQLITE_DEFAULT_MEMSTATUS=0 -USQLITE_ENABLE_MEMORY_MANAGEMENT"`: 862 ca từ 156 giây còn 36 giây. Chưa đưa vào vì SQLite của bộ thử sẽ khác bản app dùng. Có đặt ở CI, hay cho cả app, không?
