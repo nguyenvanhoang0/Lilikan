@@ -492,6 +492,9 @@ for (const key of ["Escape", "×"])
     await expect(dialog.getByRole("alert")).toBeVisible();
     await expect(dialog.getByRole("textbox")).toHaveValue("Blog");
     expect(await close(page)).toBe(false);
+    // Hộp nhập tay hỏi ngay lần đóng đầu (P-F25).
+    await button(page, "Ở lại").click();
+    await expect(dialog).toHaveCount(1);
     await dialog.getByRole("button", { name: /^(Thêm|Thử lại)$/ }).click();
     await expect(dialog).toHaveCount(0);
     const calls = (await hook.calls()).filter(

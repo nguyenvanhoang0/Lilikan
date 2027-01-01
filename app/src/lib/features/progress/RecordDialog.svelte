@@ -10,6 +10,7 @@
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { askAboutForm, retyped } from "../../workspace/pending-form.svelte";
   import { chapterName } from "./labels";
   import {
     canConfirm,
@@ -57,13 +58,20 @@
           (defaultTarget(data.targets)?.target_id ?? "")),
     ),
   );
-  let day = $state(formatDay(bound?.published_utc_ms ?? Date.now()));
+  const filledDay = formatDay(bound?.published_utc_ms ?? Date.now());
+  let day = $state(filledDay);
   let link = $state("");
   // Chỉ báo lỗi ngày sau lần bấm ghi đầu tiên.
   let tried = $state(false);
   let root: HTMLDivElement;
   let dayField = $state<HTMLDivElement>();
   let action: ProgressAction | null = null;
+
+  askAboutForm({
+    open: () => open,
+    dirty: () => retyped(day, filledDay) || retyped(link),
+    discard: () => (open = false),
+  });
 
   const dayResult = $derived(parseDay(day, new Date()));
   const dayError = $derived(

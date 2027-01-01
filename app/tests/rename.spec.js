@@ -741,8 +741,10 @@ test("P-E56 case 12 leaving the page while a name is being saved raises no error
   await page.evaluate(() => {
     location.hash = "#/library";
   });
-  await expect(heading(page)).toHaveText("Thư viện");
+  // Lưu xong mới rời trang (P-F25, ca 3).
+  await expect(field(page)).toHaveAttribute("aria-busy", "true");
   await ipc(page).release("libStoryUpdate", 1);
+  await expect(heading(page)).toHaveText("Thư viện");
   await expect
     .poll(async () => (await ipc(page).calls()).every(({ done }) => done))
     .toBe(true);

@@ -550,6 +550,13 @@ const readAt = async (page, title, id, past) => {
     [id, past],
   );
   await expect.poll(() => readingAt(page, title)).toEqual({ block: id, past });
+  // Sự kiện cuộn tới app ở khung hình kế: máy chậm mà đóng app hay đổi màn trước đó thì app chưa biết chỗ mới.
+  await page.evaluate(
+    () =>
+      new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(done)),
+      ),
+  );
 };
 const expectReading = async (page, title, id, past) => {
   await expect(text(page, title).locator(`[data-id="${id}"]`)).toBeAttached();

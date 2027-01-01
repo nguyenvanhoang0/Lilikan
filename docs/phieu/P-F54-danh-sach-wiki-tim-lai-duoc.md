@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 1141–1193 | 1141–1193 | 174 |
+| 1 | `app/src/app/App.svelte` | dòng 1141–1193 | 1141–1193 | 214 |
 | 2 | `app/src/lib/features/wiki-browse/WikiBrowse.svelte` | dòng 96–261 | 96–261 | 386 |
 | 3 | `app/src/lib/features/wiki-browse/browse.ts` | dòng 1–106 | 1–106 | 471 |
 | 4 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 90–178 | 90–178 | 293 |

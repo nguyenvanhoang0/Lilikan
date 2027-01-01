@@ -14,6 +14,7 @@ import {
   workingVersionId,
   type VersionBook,
 } from "../features/versions/version-book";
+import { lastDay } from "./sample-last-day";
 import type { CheckpointInfo } from "../types/gen/CheckpointInfo";
 import type { VerCompareRes } from "../types/gen/VerCompareRes";
 import type { VerListRes } from "../types/gen/VerListRes";
@@ -64,15 +65,18 @@ function bookOf(doc: VersionedDoc): VersionBook {
         },
       ],
       checkpoints: [],
+      last_day: { day_points: [], latest_saves: [] },
     },
     contents: { [revision_id]: content },
   };
 }
 
-// Bản tự lưu đã qua mà không mốc, nguồn hay đầu phiên bản nào trỏ tới thì bỏ, để kho mẫu trong tab không phình.
+// Bản tự lưu đã qua mà không mốc, nguồn, đầu phiên bản hay luật giữ trong ngày nào trỏ tới thì bỏ, để kho mẫu trong tab không phình.
 function prune(book: VersionBook): VersionBook {
   const { list, contents } = book;
+  const day = lastDay(list, Date.now());
   const kept = new Set([
+    ...[...day.day_points, ...day.latest_saves].map((item) => item.revision_id),
     list.working_revision_id,
     ...list.versions.flatMap((item) => [
       item.tip_revision_id,
@@ -128,10 +132,14 @@ export const publishableRevisions = (list: VerListRes) => {
     }));
 };
 
-export const listVersions = (doc: VersionedDoc): VerListRes => {
+export function listVersions(doc: VersionedDoc): VerListRes {
   const { list } = bookOf(doc);
-  return { ...list, next_version_no: nextVersionNo(list) };
-};
+  return {
+    ...list,
+    last_day: lastDay(list, Date.now()),
+    next_version_no: nextVersionNo(list),
+  };
+}
 
 // Đầu của một phiên bản, `null` là bản chính.
 export function versionTip(doc: VersionedDoc, versionId: string | null) {

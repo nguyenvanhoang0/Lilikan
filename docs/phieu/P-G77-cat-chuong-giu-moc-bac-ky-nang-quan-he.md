@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, bậc, kỹ năng, Cần xử lý; hộp cất Chương ở [P-E44](P-E44-noi-wiki-x-timeline.md).
-- **Bản sửa của** Không có. Phần 2 của [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md), tách 1/1 theo mô phỏng [#1738](https://github.com/nguyenvanhoang0/Lilikan/pull/1738): phần này cần hàm đọc của [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md), phần kia thì không.
+- **Bản sửa của** Không có. Phần 2 của [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md), tách 1/1 theo mô phỏng [#1738](https://github.com/nguyenvanhoang0/Lilikan/pull/1738): phần này cần hàm đọc của [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md), phần kia thì không. TL sửa 1/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0430.md).
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md), [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md); **Mở khóa** [P-E44](P-E44-noi-wiki-x-timeline.md)
@@ -35,7 +35,11 @@ Hạnh lên bậc 3 ở Chương 5. Cất Chương 5: nay mọi Chương sau đ�
 | 2 | Mốc «chỉ trong Chương này» ở Chương bị cất | — | bỏ qua khi đọc, không mở việc |
 | 3 | Chuyển mốc của Chương 5 sang Chương 6 | giữa lượt ghi | hoặc xong hết, hoặc không có gì; trả số mốc đã chuyển; Hoàn tác trả đủ |
 | 4 | «Cha Hạnh giữ Lá thư từ Chương 12», cất Chương 12 và chuyển mốc sang 13 | — | giữ từ Chương 13, không có việc «mất biên» |
+| 4b | Cha Hạnh giữ **hết** Chương 12, Ông Sáu giữ từ Chương 13; cất Chương 12; chuyển mốc | — | lần giữ của Cha Hạnh thành hết Chương **11**; Chương 13 chỉ có Ông Sáu |
+| 4c | Khoảng chỉ nằm trọn trong Chương bị cất | — | không phủ đâu cả, tính vào số «ở lại», không chuyển |
 | 5 | Chương 6 đã có mốc bậc 4 của chính Hạnh, chuyển mốc bậc 3 từ Chương 5 sang | — | giữ bậc 4 ở Chương 6; mốc bậc 3 ở lại chỗ cũ và tính vào số «ở lại» |
+| 5b | Bậc 3 ở Chương 5, bậc 4 ở Chương 6; cất Chương 5 mà **chưa** chuyển | — | từ Chương 6 đọc ra bậc 4, dù ID hai hàng xếp thế nào |
+| 5c | Kỹ năng học ở Chương 5, mất ở Chương 6; cất Chương 5 | — | từ Chương 6 là đã mất |
 | 6 | Hỏi số mốc đang trỏ một Chương | — | hai số như [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md): chuyển được, và ở lại |
 | 7 | Gửi lại cùng `op_id`; hoàn tác sau khi mốc đã đổi tiếp; `wiki.rel` tắt; kho chỉ đọc | — | kết quả cũ; `conflict.state`; `module.off`; `vault.read_only` |
 
@@ -47,7 +51,9 @@ Hạnh lên bậc 3 ở Chương 5. Cất Chương 5: nay mọi Chương sau đ�
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - Lệnh: `rel_chapter_marks_count` { `context_id`, `chapter_id` }; `rel_chapter_marks_move` { `op_id`, `context_id`, `from_chapter_id`, `to_chapter_id` } và `rel_chapter_marks_move_undo` { `op_id`, `target_op_id` }. Gửi lại và Hoàn tác theo cách `rel_transfer` của P-G13: ghi trạng thái trước và sau ở `core_events`.
-- Cùng luật với dữ kiện ở P-G71: mốc ở Chương đã cất tính là Chương kế còn lại. Dùng hàm đọc đơn vị kể kèm Lưu trữ của phiếu đó, không viết phép thứ hai.
+- Bậc, kỹ năng và biên **đầu** của quan hệ: mốc ở Chương đã cất tính là Chương kế còn lại, như P-G71. Biên **cuối** của quan hệ tính hết Chương đó, nên lùi về Chương liền trước còn lại; lệnh chuyển cũng vậy.
+- Cùng một chỗ thì mốc thật của Chương đó thắng; nhiều mốc đều của Chương đã cất thì theo thứ tự kể cũ.
+- Dùng hàm đọc đơn vị kể kèm Lưu trữ của phiếu đó, không viết phép thứ hai.
 
 ## Miền hỗ trợ
 

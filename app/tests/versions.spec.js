@@ -409,9 +409,10 @@ for (const state of ["read_only", "busy"]) {
     const field = create.getByRole("textbox", {
       name: /^Tên cho v\d+ \(bản sẽ viết\)$/,
     });
-    await field.fill("Viết lại");
+    // Màn mẫu đổi trạng thái bằng địa chỉ, mà rời địa chỉ khi còn chữ ghi được thì app hỏi (P-F25): đổi trước, gõ sau.
     await go(page, `#/p/versions-sample?state=${state}`);
     await expect(button(create, "Tạo phiên bản")).toBeDisabled();
+    await field.fill("Viết lại");
     await field.press("Enter");
     // Hộp còn mở và giữ tên đã gõ: kho ghi lại được thì lưu tiếp.
     await expect(field).toHaveValue("Viết lại");

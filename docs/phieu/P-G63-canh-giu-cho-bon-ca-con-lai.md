@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-31 10:00 (UTC+07:00)
 - **Ảnh hưởng đến** Timeline, Soạn thảo.
-- **Bản sửa của** Không có. Gộp P-E88 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Câu 6 của người làm và ba mục Nên sửa ở các lượt duyệt vòng 3, 4 của [#1462](https://github.com/nguyenvanhoang0/Lilikan/pull/1462) (P-G36). TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md).
+- **Bản sửa của** Không có. Gộp P-E88 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Câu 6 của người làm và ba mục Nên sửa ở các lượt duyệt vòng 3, 4 của [#1462](https://github.com/nguyenvanhoang0/Lilikan/pull/1462) (P-G36). TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo mô phỏng [#1767](https://github.com/nguyenvanhoang0/Lilikan/pull/1767).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1767 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) đã gộp #1462); **Mở khóa** —
 
 ## Mục lục đọc
 
-**7 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G63`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**10 mục · khoảng 5.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G63`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,9 +17,12 @@
 | 2 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 1–202 | 1–202 | 636 |
 | 3 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 1–200 | 1–200 | 817 |
 | 4 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/edit.rs` | dòng 1–200 | 1–200 | 915 |
-| 5 | `app/src/lib/editor/extensions.ts` | dòng 122–202 | 122–202 | 350 |
-| 6 | `app/tests/editor.spec.js` | dòng 379–400 | 379–400 | 115 |
-| 7 | `docs/phieu/P-B04-editor-toi-thieu.md` | dòng 30–60 | 30–60 | 344 |
+| 5 | `app/tests/editor.spec.js` | dòng 379–400 | 379–400 | 115 |
+| 6 | `docs/phieu/P-B04-editor-toi-thieu.md` | dòng 30–60 | 30–60 | 344 |
+| 7 | `app/src/lib/editor/extensions.ts` | dòng 139–235 | 139–235 | 402 |
+| 8 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/span.rs` | dòng 600–695 | 600–695 | 408 |
+| 9 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/flow.rs` | dòng 545–687 | 545–687 | 714 |
+| 10 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/verbatim.rs` | dòng 50–131 | 50–131 | 336 |
 
 ## Mục tiêu
 
@@ -45,13 +48,15 @@ Sửa «nắng» thành «mưa» rồi xóa luôn từ cuối cảnh 1 sang đ�
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n3_editor/anchor.rs`, `crates/lilikan-core/src/foundation/n3_editor/anchor/` và bộ thử; `crates/lilikan-core/src/modules/m04_tl/parts/` chỉ khi ca 1b cần mở việc. Không lệnh, không migration, không giao diện. Cộng Phạm vi sửa của các phần sau.
+`crates/lilikan-core/src/foundation/n3_editor/anchor.rs`, `crates/lilikan-core/src/foundation/n3_editor/anchor/` và bộ thử; `crates/lilikan-core/src/modules/m04_tl/tests/anchor_save/` (các ca qua `ed_doc_save` thật). Không lệnh, không migration, không giao diện. Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
 - **Làm Phần 2 trước:** lỗi thật đang làm sai chỗ gắn cảnh, sửa ở giao diện, không chạm phần lõi dưới đây.
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4). Ca 1 thử ngưỡng `keeps_half` sẵn có trước; không đạt ca 5 thì chọn «Cần gắn lại», không thêm luật đoán.
 - Ca 2 do TL chọn: chỗ xuống đoạn là chỗ hết cảnh.
+- Ca 1b: việc «Cần gắn lại» như P-G36 đang mở; Chương và chữ cũ màn tự đọc từ lần gắn trước, không đổi `review.rs`.
+- Ca 2: câu mới mới chỉ có «— » chưa có chữ thì cũng dừng cảnh.
 - Ca 5 dùng hạt giống cố định, in hạt giống khi đỏ.
 
 ## Miền hỗ trợ
@@ -88,11 +93,11 @@ Cảnh «Đêm trên đò» gắn với đoạn «Hạnh bước lên cầu.». 
 
 ### Phạm vi sửa
 
-`app/src/lib/editor/extensions.ts` và bộ thử của nó, `app/tests/editor.spec.js`, một ca ở bộ thử cột Cảnh. Không Rust.
+`app/src/lib/editor/extensions.ts` và bộ thử của nó, `app/tests/editor.spec.js`, một ca ở `app/tests/live-scenes.spec.js`. Không Rust.
 
 ### Hợp đồng
 
-- Sửa ở bước chọn khối giữ ID khi hai khối trùng ID sau một lần tách: xét nội dung trước vị trí. Đường dán và đường nạp nội dung giữ luật hiện tại. Lượt đổi ID của lần tách ở đầu đoạn nằm **trong cùng bước hoàn tác**, như đường dán đang làm: để ngoài lịch sử thì Ctrl+Z nối hai đoạn lại sẽ giữ ID mới và cảnh mất chỗ. Ca 6 hôm nay đang đúng, là ca hồi quy: xanh cả trước lẫn sau.
+- Nay `BlockId` đặt `keepOnSplit: false`: sau Enter ở đầu đoạn, khối đầu **trống** giữ ID, khối sau **có chữ** không có ID, tức không có cặp trùng nào. Giữ thiết lập đó; nhận ra đúng trường hợp này trong bước gán ID rồi chuyển ID sang khối có chữ, khối trống nhận ID mới. Đường dán và đường nạp nội dung giữ luật hiện tại. Lượt đổi ID của lần tách ở đầu đoạn nằm **trong cùng bước hoàn tác**, như đường dán đang làm: để ngoài lịch sử thì Ctrl+Z nối hai đoạn lại sẽ giữ ID mới và cảnh mất chỗ. Ca 6 hôm nay đang đúng, là ca hồi quy: xanh cả trước lẫn sau.
 - **Sửa ca cũ** `keeps a paragraph id while its text is edited or split`: chờ con trỏ về đầu dòng rồi mới bấm Enter. Nay ca chỉ xanh khi con trỏ chưa kịp về đầu dòng, tức không hề kiểm điều nó nói.
 
 ### Miền hỗ trợ

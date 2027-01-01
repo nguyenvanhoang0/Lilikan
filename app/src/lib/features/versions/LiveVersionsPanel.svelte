@@ -7,6 +7,7 @@
   import type { CheckpointInfo } from "../../types/gen/CheckpointInfo";
   import type { ContextId } from "../../types/gen/ContextId";
   import type { PubStoryProgressGetRes } from "../../types/gen/PubStoryProgressGetRes";
+  import type { RevisionInfo } from "../../types/gen/RevisionInfo";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import { studioContext } from "../../workspace/studio-context";
@@ -84,6 +85,12 @@
     {published}
     onopenpublished={(versionId: string, mark: PublishedVersion) =>
       void book.openPublished(target, versionId, mark)}
+    dayActions={{
+      words: book.words,
+      count: (revisionId: string) => book.countWords(target, revisionId),
+      open: (mark: RevisionInfo, name: string, command: string) =>
+        book.openRevision(target, mark, name, command),
+    }}
     onopenmark={(mark: CheckpointInfo) => book.openMark(target, mark)}
   />
 {:else if !error}

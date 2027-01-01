@@ -2,6 +2,7 @@
 import { t } from "../../i18n/translate";
 import type { CheckpointInfo } from "../../types/gen/CheckpointInfo";
 import type { DocVersionInfo } from "../../types/gen/DocVersionInfo";
+import type { RevisionInfo } from "../../types/gen/RevisionInfo";
 
 const CLOCK = new Intl.DateTimeFormat("vi", {
   hour: "2-digit",
@@ -19,6 +20,8 @@ const DAY = new Intl.DateTimeFormat("vi", {
   month: "2-digit",
   year: "numeric",
 });
+
+const COUNT = new Intl.NumberFormat("vi-VN");
 
 export const versionNumber = ({ version_no }: DocVersionInfo): string =>
   t("versions.panel.version", { number: version_no });
@@ -56,6 +59,31 @@ export function shortMoment(utcMs: number, seconds = false): string {
         date: DAY.format(date).slice(0, "29/12".length),
         time,
       });
+}
+
+// Tên của một mốc trong «24 giờ qua». Các lần tự lưu cách nhau vài giây nên kèm giây.
+export function revisionName(
+  version: DocVersionInfo,
+  { saved_utc_ms }: RevisionInfo,
+  seconds: boolean,
+): string {
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const time =
+    DAY.format(saved_utc_ms) === DAY.format(yesterday)
+      ? t("versions.day.yesterday", {
+          time: (seconds ? PRECISE : CLOCK).format(saved_utc_ms),
+        })
+      : shortMoment(saved_utc_ms, seconds);
+  return t("versions.marks.name", { version: versionNumber(version), time });
+}
+
+// Số tiếng của một mốc so với bản đang viết.
+export function wordGap(gap: number): string {
+  if (gap === 0) return t("versions.day.same");
+  return t(gap > 0 ? "versions.day.more" : "versions.day.fewer", {
+    count: COUNT.format(Math.abs(gap)),
+  });
 }
 
 // Cùng cách ghi với «Sửa lần cuối», để lượt tạo và sửa trong ngày đứng chung một dòng. Năm khác thì ghi đủ ngày.

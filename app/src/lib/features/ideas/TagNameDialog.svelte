@@ -6,6 +6,7 @@
   import TextField from "../../ui/basic/TextField.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { askAboutForm, retyped } from "../../workspace/pending-form.svelte";
 
   interface Props {
     open: boolean;
@@ -34,6 +35,13 @@
     if (!open) return;
     name = untrack(() => initial);
     error = undefined;
+  });
+
+  askAboutForm({
+    open: () => open,
+    dirty: () => retyped(name, initial),
+    sending: () => sending,
+    discard: () => (open = false),
   });
 
   async function submit(): Promise<void> {
