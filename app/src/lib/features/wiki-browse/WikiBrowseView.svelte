@@ -7,6 +7,7 @@
   import WikiBrowse from "./WikiBrowse.svelte";
   import { session, typesOf, rowOf, profileHref, type ListData } from "./live";
   import type { FeatureViewProps } from "../../shell/registry";
+  import { paintPart } from "../../shell/first-paint.svelte";
 
   let { params }: FeatureViewProps = $props();
   const commands = appCommands();
@@ -31,6 +32,7 @@
   // Hàng phải có ngay lúc WikiBrowse gắn vào DOM để khôi phục focus và vị trí cuộn.
   let data = $derived(cache.data);
   let error = $derived(data?.retryError);
+  const settle = paintPart(untrack(() => data !== null));
   let attempt = $state(0);
   const retry = () => attempt++;
   // Hồ sơ vừa ghi ở nơi khác, ví dụ Hoàn tác trong thông báo: đọc lại từ đầu để lượt đọc đang dở không vẽ bản cũ.
@@ -59,9 +61,12 @@
           batch.rows.push(...page.items.map(rowOf));
           after = page.next;
         } while (after);
-        data = current.data = batch;
+        settle(() => {
+          if (valid()) data = current.data = batch;
+        });
       } catch (reason) {
         if (!valid()) return;
+        settle();
         // Quay lại cần cả hàng đã mở lẫn dải lỗi ngay khi gắn màn.
         // Không thay bản đầy đủ hoặc phần đã đọc dài hơn bằng một lô ngắn.
         if (

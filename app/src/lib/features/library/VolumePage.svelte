@@ -19,6 +19,7 @@
   import type { StoryId } from "../../types/gen/StoryId";
   import type { Volume } from "../../types/gen/Volume";
   import type { VolumeId } from "../../types/gen/VolumeId";
+  import { firstPaint } from "../../shell/first-paint.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import EditableTitle from "../../ui/basic/EditableTitle.svelte";
@@ -84,7 +85,9 @@
     onarchive,
   }: Props = $props();
 
+  const paint = firstPaint();
   const reader = new StoryReader({
+    part: (known) => paint.part(known),
     library: () => library,
     storyId: () => storyId,
     version: () => version,
@@ -92,6 +95,9 @@
     openDoc: (target) => openDoc(target),
   });
   const MISSING = objectMissing();
+  $effect(() => {
+    if (error !== null) paint.finish();
+  });
   // Số thứ tự của Quyển trong Truyện tính từ 1; 0 là Quyển không có trong Truyện.
   const number = $derived(
     (reader.loaded?.story.volumes.findIndex(
@@ -112,7 +118,13 @@
   });
   $effect(() => () => onplace(null));
   const error = $derived(
-    reader.error ?? (reader.loaded && number === 0 ? MISSING : null),
+    // Bản của lần trước có thể chưa có Quyển vừa tạo: đợi đọc lại rồi mới nói là không còn (phiếu P-E79).
+    reader.error ??
+      (reader.loaded && number === 0
+        ? reader.fresh
+          ? MISSING
+          : reader.staleError
+        : null),
   );
   const chapters = $derived(
     loaded?.chapters.filter((item) => item.volume_id === volumeId) ?? [],
@@ -241,30 +253,23 @@
       openDoc({ context_id: contextId, doc_id: docId });
   }
 
-  async function renameVolume(volume: Volume, opId: OpId, title: string) {
-    const renamed = await library.renameVolume(opId, storyId, volumeId, title);
-    volume.title = renamed.title;
-  }
+  const renameVolume = (opId: OpId, title: string) =>
+    reader.renameVolume(storyId, volumeId, opId, title);
 
-  async function changeCover(volume: Volume, opId: OpId, cover: CoverChange) {
-    const changed = await library.changeVolumeCover(
-      opId,
+  const changeCover = (opId: OpId, cover: CoverChange) => {
+    const id = volumeId;
+    return reader.write(
       storyId,
-      volumeId,
-      cover,
+      (adapter) => adapter.changeVolumeCover(opId, storyId, id, cover),
+      ({ story }, { cover_asset_id }) => {
+        const volume = story.volumes.find(({ volume_id }) => volume_id === id);
+        if (volume) volume.cover_asset_id = cover_asset_id;
+      },
     );
-    volume.cover_asset_id = changed.cover_asset_id;
-  }
+  };
 
-  async function renameChapter(opId: OpId, chapter: Chapter, title: string) {
-    const renamed = await library.renameChapter(
-      opId,
-      storyId,
-      chapter.chapter_id,
-      title,
-    );
-    chapter.title = renamed.title;
-  }
+  const renameChapter = (opId: OpId, { chapter_id }: Chapter, title: string) =>
+    reader.renameChapter(storyId, chapter_id, opId, title);
 </script>
 
 {#snippet chapterName(chapterId: ChapterId)}
@@ -290,7 +295,7 @@
   {/if}
 {/snippet}
 
-<article class="volume">
+<article class="volume" class:waiting={!paint.shown}>
   {#if gone}
     {@const name = t("library.story.volume_label", { number: gone.number })}
     <a class="back" href={storyHref} bind:this={backLink}>
@@ -323,6 +328,9 @@
         title: loaded.story.story.title || t("library.story.untitled"),
       })}
     </a>
+    {#if reader.staleError !== null}
+      <ErrorState error={reader.staleError} onretry={() => reader.retry()} />
+    {/if}
     <header>
       <CoverField
         {library}
@@ -333,8 +341,7 @@
           detail: volume.title || t("library.story.volume_untitled"),
         }}
         assetId={volume.cover_asset_id}
-        onchange={(opId: OpId, cover: CoverChange) =>
-          changeCover(volume, opId, cover)}
+        onchange={changeCover}
         {readOnly}
       />
       <div class="facts">
@@ -343,8 +350,7 @@
           value={volume.title}
           untitled={t("library.story.volume_untitled")}
           {readOnly}
-          onsave={(opId: OpId, title: string) =>
-            renameVolume(volume, opId, title)}
+          onsave={renameVolume}
         />
         <p class="muted">{chapterCountText(chapters.length)}</p>
         <div class="actions">
@@ -420,6 +426,11 @@
 </article>
 
 <style>
+  /* Như trang Truyện: trong suốt chứ không gỡ (phiếu P-E79). */
+  .volume.waiting > :not(.back) {
+    opacity: 0;
+  }
+
   .volume {
     display: flex;
     flex-direction: column;
