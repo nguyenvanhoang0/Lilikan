@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 03:45 (UTC+07:00)
 - **Ảnh hưởng đến** màn Mệnh đề; lệnh Mệnh đề ([P-E41](P-E41-lenh-tauri-menh-de.md)).
-- **Bản sửa của** Không có. Gộp P-G12 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Viết theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 7 (TL 29/12): P-K03 chỉ có lõi, chưa phiếu nào nhận lệnh và màn. **Bản đầu**: TL kiểm lại số dòng và tên hàm trước khi chuyển `san_sang`. TL sửa theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 10. TL sửa 30/12 theo [đối chiếu mục đích 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-74 chờ chủ dự án: chọn «đã biết từ trước» ngay ở hộp Thêm việc. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md).
+- **Bản sửa của** Không có. Gộp P-G12 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Viết theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 7 (TL 29/12): P-K03 chỉ có lõi, chưa phiếu nào nhận lệnh và màn. **Bản đầu**: TL kiểm lại số dòng và tên hàm trước khi chuyển `san_sang`. TL sửa theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 10. TL sửa 30/12 theo [đối chiếu mục đích 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-74 chờ chủ dự án: chọn «đã biết từ trước» ngay ở hộp Thêm việc. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md).
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E42](P-E42-noi-man-menh-de.md) ([P-K03](P-K03-menh-de-bat-dau-o-nen.md) đã gộp #1274) ([P-E41](P-E41-lenh-tauri-menh-de.md) đã gộp #1576) ([P-G62](P-G62-diem-goi-truoc-khi-doi-chuong.md) đã gộp #1649); **Mở khóa** —
@@ -34,6 +34,7 @@ Trên kho thật, tác giả thêm lượt «Trước truyện» cho Ông Sáu �
 - Lượt Nền chỉ ghi được khi chính mệnh đề bắt đầu ở Nền. Mệnh đề chưa bắt đầu ở đó mà chọn «Trước truyện» thì hỏi «Chuyển điểm bắt đầu về trước truyện?»; đồng ý thì gọi `prop_start_set` rồi ghi lượt.
 - Cột Nền đứng đầu bảng, có nhãn chữ; cuộn ngang thì trôi như cột lượt, chỉ cột tên dính.
 - Bản sao chưa vẽ mục này: ghi «Chỗ lệch bản sao».
+- Dời chỗ bắt đầu rồi ghi việc: thứ tự ghi, thứ tự Hoàn tác và lúc Timeline tắt theo hàng 13b, 13c của [P-F34](P-F34-menh-de-sua-sau-khi-tao.md).
 
 ## Miền hỗ trợ
 

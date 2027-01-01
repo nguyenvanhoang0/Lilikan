@@ -1,0 +1,87 @@
+# P-G86 · Khôi phục bản cũ thì bản vừa bị thay luôn còn; «Giữ mốc này» để một mốc không bị dọn
+
+- **Tạo lúc** 2027-01-01 08:55 (UTC+07:00)
+- **Ảnh hưởng đến** cột Phiên bản, Lịch sử, lượt dọn.
+- **Bản sửa của** Không có. MD-342 (mức đỏ), MD-343 ở [đối chiếu mục đích 1/1 8:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0817-phien-ban.md). Phải gộp **trước** [P-G70](P-G70-don-lich-su-chay-that.md): từ lượt dọn đầu tiên là mất thật.
+
+- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-F46](P-F46-cot-phien-ban-luot-hai.md) ([P-E95](P-E95-lay-lai-doan-vua-xoa-trong-ngay.md) đã gộp #1636); **Mở khóa** [P-G70](P-G70-don-lich-su-chay-that.md)
+
+## Mục lục đọc
+
+**6 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G86`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/foundation/n4_versions/restore.rs` | dòng 40–139 | 40–139 | 381 |
+| 2 | `crates/lilikan-core/src/foundation/n4_versions/retention/storage.rs` | dòng 1–80 | 1–80 | 328 |
+| 3 | `docs/phat-trien/sqlite/workspace/nen/0004_n4_phien_ban.sql` | dòng 60–80 | 60–80 | 116 |
+| 4 | `app/src/lib/features/versions/DayMarks.svelte` | dòng 1–90 | 1–90 | 406 |
+| 5 | `app/src/lib/features/versions/RevisionFrame.svelte` | dòng 1–110 | 1–110 | 436 |
+| 6 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 110–130 | 110–130 | 319 |
+
+## Mục tiêu
+
+Chiều thứ hai viết lại xong Chương 12 mà không ưng, khôi phục bản tuần trước rồi viết tiếp tới tối. Thứ tư nghĩ lại, mở «Các mốc»: bản viết lại hôm thứ hai còn đó, ghi «trước khi khôi phục». Thấy một mốc hay thì bấm «Giữ mốc này»: sáu tháng sau vẫn mở lại được. Nay hộp Khôi phục hứa «Chữ đang có được giữ thành một mốc», nhưng luật dọn bỏ mốc đó sau một ngày.
+
+## Bất biến
+
+1. Bản bị lượt Khôi phục thay thì không lượt dọn nào bỏ, cho tới khi tác giả tự thôi giữ.
+2. Mốc tác giả đã giữ thì không lượt dọn nào bỏ, kể cả khi vượt trần dung lượng.
+3. Giữ, thôi giữ không đổi chữ, phiên bản, bản chính, bản đang viết.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Khôi phục mốc cũ, viết tiếp một giờ; dọn sau 25 giờ, sau 200 ngày | bản bị thay còn, mở và khôi phục lại được; hàng ghi «trước khi khôi phục» |
+| 2 | Khôi phục ba lần liền, mỗi lần viết thêm | ba bản bị thay đều còn |
+| 3 | Khôi phục đúng bản đang viết (không đổi chữ nào); bản bị thay vốn là bản của một phiên bản có tên | không thêm dấu giữ thừa; không hiện «trước khi khôi phục» ở hàng phiên bản |
+| 4 | «Giữ mốc này» ở hàng mốc và ở khung mốc; «Thôi giữ» | mốc có dấu «Đang giữ»; thôi giữ thì theo luật dọn như trước, có Hoàn tác |
+| 4b | «Thôi giữ» ở hàng «trước khi khôi phục» | được, như ca 4 |
+| 5 | Mốc đang được lý do khác giữ (đã đăng, đã gửi, nguồn của phiên bản) | «Thôi giữ» chỉ bỏ dấu của tác giả, lý do kia còn |
+| 6 | Mốc vừa bị dọn lúc danh sách đang mở, bấm «Giữ mốc này» | `notfound.object`, đọc lại danh sách, nói mốc không còn |
+| 7 | Mọi Chương, bản thảo, bản dịch, bài viết ở Wiki | như nhau |
+| 8 | Cuối danh sách «Các mốc» | một dòng: «Mốc cũ thưa dần: sau 30 ngày mỗi tuần một mốc, sau 180 ngày thì bỏ. Muốn giữ hẳn, bấm «Giữ mốc này».»; số lấy từ tham số, không viết cứng |
+| 9 | Lượt Khôi phục đã có từ trước phiếu này | không có dấu, theo luật dọn như thường: app chưa phát hành nên không cần bù |
+| 10 | Gửi lại cùng `op_id`; kho chỉ đọc | không ghi lần hai; mục mờ kèm lý do |
+| 11 | Sao lưu, phục hồi, nhập gói, Sao chép Truyện | dấu giữ đi theo |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/foundation/n4_versions/` và bộ thử; `n1_vault/package/`, `n1_vault/import/` nếu dấu giữ chưa đi theo gói; `src-tauri/src/version.rs`, `main.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh, trường mới của `ver_list`, phiếu cho phép); `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` (một câu ở luật giữ lịch sử); `app/src/lib/features/versions/`, `app/src/lib/bridge/`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
+
+## Hợp đồng
+
+- **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
+- Dùng mã `author_pin` có sẵn của `doc_pins`. Lượt Khôi phục ghim bản bị thay trong cùng giao dịch, `reason_ref` là mốc mới của lượt đó; tác giả tự giữ thì `reason_ref` là chính mốc ấy. Nhờ vậy phân biệt được hai loại mà không thêm mã.
+- Lượt dọn đã giữ mọi mốc có dòng ở `doc_pins`, nên không phải sửa luật chọn; kiểm thêm phần cắt theo trần dung lượng (Bất biến 2).
+- Hai lệnh `ver_revision_keep`, `ver_revision_unkeep` { `op_id`, `context_id`, `doc_id`, `revision_id` }. `ver_list` trả ở mỗi mốc: đang giữ hay không, và có phải «trước khi khôi phục».
+- Hai hàm ghim, bỏ ghim đặt ở N4, nhận giao dịch của bên gọi, để [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md) dùng lại.
+- Chữ ở màn là «Giữ mốc này», «Thôi giữ», «Đang giữ»; A24 vẽ «Ghim»: ghi Chỗ lệch.
+- Câu ở ca 8 chỉ hiện khi lượt dọn đã có trong app (P-G70); chưa có thì không hứa điều chưa xảy ra.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05, MHT-06; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím.
+- **Ngoài miền:** cho tác giả đổi luật giữ; số ngày của luật (câu 54 ở Kế hoạch đợt 5 và 6).
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 1, 2 đỏ trước khi sửa, chạy bằng `ver_restore` và `prune_history` thật.
+- [ ] **Người kiểm:** xem hình trên Windows.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Đổi luật giữ của P-E95.
+
+## Bàn giao
+
+Điền trước khi mở PR.
