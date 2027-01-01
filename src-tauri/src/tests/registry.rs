@@ -359,6 +359,7 @@ fn a_folder_left_by_a_restored_vault_can_be_restored_into() {
             vault_folder: folder.to_path_buf(),
             source_vault_id: None,
             backup_utc_ms: 0,
+            replaces_damaged: false,
         })
     };
     assert_eq!(lookup(&left).unwrap(), None);

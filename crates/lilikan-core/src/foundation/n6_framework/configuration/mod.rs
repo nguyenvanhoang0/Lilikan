@@ -3,6 +3,7 @@
 mod catalog;
 mod kit;
 mod local;
+mod machine;
 mod module;
 pub(in crate::foundation) mod rebuild_rows;
 mod received;
@@ -23,6 +24,9 @@ pub use kit::{CfgKitApplyReq, CfgKitApplyRes, Kit, KitAction, cfg_kit_apply};
 pub use local::{
     CfgLocalGetReq, CfgLocalGetRes, CfgLocalSetReq, CfgLocalSetRes, LocalSettingSource,
     cfg_journal_disabled_scopes, cfg_local_get, cfg_local_set,
+};
+pub use machine::{
+    MachineSettings, cfg_machine_settings, cfg_machine_settings_apply, cfg_machine_settings_closed,
 };
 pub use module::{
     CfgModuleSetReq, CfgModuleSetRes, InheritedChoice, ModuleChange, Selection, cfg_module_set,

@@ -9,6 +9,8 @@ export interface ChoiceOption {
   readonly label: string;
   // Dòng mô tả dưới tên (A12 P6: thẻ có mô tả chuyển sang dropdown vẫn giữ dòng mô tả).
   readonly description?: string;
+  // Lùi vào một bậc trong danh sách: mục này thuộc mục đứng trên, ví dụ Quyển của một Truyện (phiếu P-F43).
+  readonly indented?: boolean;
 }
 
 export interface PickerOption extends ChoiceOption {

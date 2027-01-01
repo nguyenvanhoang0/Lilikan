@@ -83,6 +83,9 @@ mod side_vault;
 // Sổ kho hỏng hoặc mất, và việc dở của một kho (P-C47).
 mod registry;
 
+// Phục hồi đúng kho có bản làm việc hỏng hoặc mất (P-G11).
+mod damaged_vault;
+
 // Thư mục kho vắng lúc khởi động (P-E76).
 mod missing_folder;
 mod package_jobs;

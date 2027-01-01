@@ -14,9 +14,9 @@ use super::{
     chapter_marks::ChapterMarks,
     placed::Candidates,
     records::{
-        ADOPTION, CATALOG, CHAPTER_REVIEW, CITATION, Catalog, Details, KeptStub, MERGE, Merge,
-        MergeLog, Profile, Record, Redirect, RefState, SUGGESTION_MARK, ScopeKind, SectionCatalog,
-        TEXT_LINK, TypeCatalog, VERSION, unreadable,
+        ADOPTION, AttributeDef, CATALOG, CHAPTER_REVIEW, CITATION, Catalog, Details, KeptStub,
+        MERGE, Merge, MergeLog, Profile, Record, Redirect, RefState, SUGGESTION_MARK, ScopeKind,
+        SectionCatalog, TEXT_LINK, TypeCatalog, VERSION, unreadable,
     },
 };
 use crate::{
@@ -78,10 +78,9 @@ pub(super) fn capture(
             .as_mut()
             .ok_or_else(|| unreadable("Missing details in captured Wiki profile"))?;
         collect_dependencies(db, details, &mut output)?;
-        usage
-            .entry(profile.owner_scope_id)
-            .or_default()
-            .add(details);
+        let used = usage.entry(profile.owner_scope_id).or_default();
+        used.add(details);
+        used.definitions = true;
         // Chuyển hướng của hồ sơ đã chọn có thể là đường duy nhất tới đích đã dọn.
         let mut purged = read_purged_destination(db, id)?
             .into_iter()
@@ -139,6 +138,11 @@ pub(super) fn capture(
         }
         output.records.push(encode(PROFILE_KIND, &profile)?);
     }
+    for scope in defined_scopes(db)? {
+        if selection.contains_scope(scope) {
+            usage.entry(scope).or_default().definitions = true;
+        }
+    }
     for (scope, usage) in usage {
         let types = read_types(db, scope)?
             .into_iter()
@@ -148,7 +152,17 @@ pub(super) fn capture(
             .into_iter()
             .filter(|entry| !entry.builtin && usage.sections.contains(&entry.section_code))
             .collect::<Vec<_>>();
-        if !types.is_empty() || !sections.is_empty() || !usage.outside_profile_ids.is_empty() {
+        // Cả từ điển, không lọc theo hồ sơ: bản ghi theo Chương thuộc mô-đun khác cũng dùng nó.
+        let attribute_defs = if usage.definitions {
+            read_attribute_defs(db, scope)?
+        } else {
+            Vec::new()
+        };
+        if !types.is_empty()
+            || !sections.is_empty()
+            || !usage.outside_profile_ids.is_empty()
+            || !attribute_defs.is_empty()
+        {
             output.records.push(encode(
                 CATALOG,
                 &Catalog {
@@ -157,6 +171,7 @@ pub(super) fn capture(
                     types,
                     sections,
                     outside_profile_ids: usage.outside_profile_ids,
+                    attribute_defs,
                 },
             )?);
         }
@@ -228,6 +243,8 @@ struct CatalogUsage {
     types: BTreeSet<String>,
     sections: BTreeSet<String>,
     outside_profile_ids: Vec<Uuid>,
+    /// Phạm vi thuộc gói, hoặc có hồ sơ đi cùng gói.
+    definitions: bool,
 }
 
 impl CatalogUsage {
@@ -452,6 +469,37 @@ pub(super) fn read_sections(db: &Connection, scope: Uuid) -> Result<Vec<SectionC
         "SELECT json_object('section_code',section_code,'name',name,'applies_to',json(applies_to),
                 'feature_key',feature_key,'builtin',builtin,'sort',sort)
             FROM wiki_section_catalog WHERE scope_id=?1 ORDER BY section_code",
+    )
+}
+
+/// Phạm vi có trường, trừ phạm vi đã xóa vĩnh viễn vì gói không mang dòng `scope` của nó.
+fn defined_scopes(db: &Connection) -> Result<Vec<Uuid>, AppError> {
+    let mut query = db.prepare_cached(
+        "SELECT DISTINCT d.scope_id FROM wiki_attribute_defs d
+         JOIN objects o ON o.object_id=d.scope_id
+         WHERE o.lifecycle<>'purged_stub' ORDER BY d.scope_id",
+    )?;
+    let scopes = query.query_map([], |row| row.get(0).map(Uuid::from_bytes))?;
+    Ok(scopes.collect::<Result<_, _>>()?)
+}
+
+pub(super) fn read_attribute_defs(
+    db: &Connection,
+    scope: Uuid,
+) -> Result<Vec<AttributeDef>, AppError> {
+    read_rows(
+        db,
+        scope,
+        "SELECT json_object('attribute_code',d.attribute_code,'name',d.name,'value_kind',d.value_kind,
+                'ref_kind',d.ref_kind,'unit',d.unit,'function_key',d.function_key,
+                'time_varying',d.time_varying,'hidden',d.hidden,'builtin',d.builtin,'sort',d.sort,
+                'created_utc_ms',d.created_utc_ms,'many',d.many,
+                'options',(SELECT json_group_array(json_object('option_id',hex(op.option_id),
+                    'name',op.name,'sort',op.sort,'hidden',op.hidden,'builtin',op.builtin,
+                    'builtin_code',op.builtin_code) ORDER BY op.option_id)
+                    FROM wiki_attribute_options op
+                    WHERE op.scope_id=d.scope_id AND op.attribute_code=d.attribute_code))
+            FROM wiki_attribute_defs d WHERE d.scope_id=?1 ORDER BY d.attribute_code",
     )
 }
 

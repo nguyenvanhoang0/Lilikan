@@ -3,6 +3,7 @@
 <script lang="ts">
   import { onMount, tick, untrack, type Snippet } from "svelte";
   import { navigate } from "../../../app/router";
+  import { paintPart } from "../../shell/first-paint.svelte";
   import { currentToast, showToast } from "../../shell/toast";
   import { t } from "../../i18n/translate";
   import type { ArchiveRequest } from "../../bridge/archive-request";
@@ -244,9 +245,9 @@
   // Theo giá trị, để lượt đọc lại Truyện không đọc lại tính năng. Chưa biết thì coi là bật: hai nhãn đăng mờ.
   const storyId = $derived(story.story.story_id);
   let pubEnabled = $state(true);
+  const settlePub = paintPart();
   $effect(() => {
     let active = true;
-    pubEnabled = true;
     features
       .isEnabled(
         volumeId === null
@@ -255,10 +256,14 @@
         "lib.pub",
       )
       .then(
-        (enabled) => {
-          if (active) pubEnabled = enabled;
-        },
-        () => undefined,
+        (enabled) =>
+          settlePub(() => {
+            if (active) pubEnabled = enabled;
+          }),
+        () =>
+          settlePub(() => {
+            if (active) pubEnabled = true;
+          }),
       );
     return () => (active = false);
   });

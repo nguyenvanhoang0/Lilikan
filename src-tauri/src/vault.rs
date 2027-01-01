@@ -17,7 +17,7 @@ use lilikan_core::{
         n1_vault::{
             backup::{FoundBackup, discover_backup},
             opening::{self, VaultStatusSnapshot},
-            storage::Vault,
+            storage::{Vault, WorkspaceHealth},
         },
         n2_library::{LibStoryGetReq, lib_story_get},
     },
@@ -38,9 +38,11 @@ use registry_file::Recovery;
 pub(crate) mod desktop;
 mod first_run;
 pub(crate) mod known;
+pub(crate) mod machine_settings;
 pub(crate) mod package_scope;
 mod registry_file;
 pub(crate) mod relink;
+pub(crate) mod replaced;
 pub(crate) mod restore;
 
 #[derive(Deserialize)]
@@ -229,20 +231,28 @@ pub(crate) struct VaultFolderGeneration {
 
 /// Dò thư mục chưa có trong sổ. Gọi khi đã nhả khóa sổ: ổ chậm không giữ các lượt mở khác.
 fn inspect_folder(data: &Path, folder: &str) -> Result<VaultFolderBackup, AppError> {
-    let library = match discover_backup(Path::new(folder), &SystemClock::default())? {
-        FoundBackup::Library(library) => library,
-        FoundBackup::StoriesOnly => return Ok(VaultFolderBackup::StoriesOnly),
-        FoundBackup::Unreadable(error) => return Ok(VaultFolderBackup::Unreadable { error }),
-        FoundBackup::None => return Ok(VaultFolderBackup::None),
-    };
-    let registry = Registry::peek(data)?;
-    Ok(VaultFolderBackup::Library {
-        registered_folder: registry
+    let found = discover_backup(Path::new(folder), &SystemClock::default())?;
+    let registered_folder = match &found {
+        FoundBackup::Library(library) => Registry::peek(data)?
             .file
             .vaults
             .iter()
             .find(|entry| entry.vault_id == library.vault_id)
             .map(|entry| entry.folder.clone()),
+        _ => None,
+    };
+    Ok(folder_backup(found, registered_folder))
+}
+
+fn folder_backup(found: FoundBackup, registered_folder: Option<String>) -> VaultFolderBackup {
+    let library = match found {
+        FoundBackup::Library(library) => library,
+        FoundBackup::StoriesOnly => return VaultFolderBackup::StoriesOnly,
+        FoundBackup::Unreadable(error) => return VaultFolderBackup::Unreadable { error },
+        FoundBackup::None => return VaultFolderBackup::None,
+    };
+    VaultFolderBackup::Library {
+        registered_folder,
         generations: library
             .generations
             .into_iter()
@@ -253,7 +263,7 @@ fn inspect_folder(data: &Path, folder: &str) -> Result<VaultFolderBackup, AppErr
             .collect(),
         newer_unreadable: library.newer_unreadable,
         other_vaults: library.other_vaults,
-    })
+    }
 }
 
 impl From<opening::VaultOpenRes> for VaultOpenRes {
@@ -299,6 +309,7 @@ pub(crate) fn open_vault(state: &AppState, req: VaultOpenReq) -> Result<VaultOpe
         None => registry.find(&key),
     };
     if let Some(entry) = found {
+        registry.check_not_replacing(entry.vault_id, |id| state.jobs.is_running(id))?;
         // Nhả khóa sổ rồi mới lấy khóa của đúng kho đó.
         drop(registry);
         record_attempt(state, &key)?;
@@ -348,6 +359,7 @@ fn open_at_startup(state: &AppState, data: &Path, op_id: OpId) -> Result<VaultOp
             .cloned()
     });
     let entry = if let Some(entry) = current.or_else(|| registry.startup_entry()) {
+        registry.check_not_replacing(entry.vault_id, |id| state.jobs.is_running(id))?;
         entry
     } else {
         // Mất cả sổ lẫn kho đọc được: nói đúng lỗi của bản làm việc để tác giả biết cần phục hồi (P-C47, ca 2).
@@ -452,8 +464,7 @@ fn open_entry(
     entry: &RegistryEntry,
     op_id: OpId,
 ) -> Result<VaultOpenRes, AppError> {
-    let workspace = data.join(VAULTS_DIRECTORY).join(&entry.workspace);
-    let (vault, res) = open_workspace(&workspace, op_id)?;
+    let (vault, res) = open_registered(&entry.workspace_directory(data), entry.vault_id, op_id)?;
     checkpoint(CreateStep::WorkspaceOpened)?;
     // Giữ phiên trước rồi mới ghi thứ tự mở (P-B11, bất biến 3): bị ngắt trước khi giữ phiên thì kho
     // mở gần nhất không đổi; bị ngắt sau khi ghi thì coi như kho đã mở.
@@ -461,6 +472,7 @@ fn open_entry(
         .keep_session(res.vault_id, vault.clone())?
         .request_search_update();
     Registry::lock(data)?.record(entry.clone())?;
+    machine_settings::keep_copy(data, res.vault_id, &vault);
     fill_wiki_defaults(&vault);
     Ok(res.into())
 }
@@ -480,6 +492,37 @@ pub(crate) fn recheck_stories(vault: &Vault, stories: &[StoryId]) {
     for &story_id in stories {
         let _ = lib_story_get(vault, LibStoryGetReq { story_id })
             .and_then(|story| module_hooks::recheck(vault, story.context_id, utc_now_ms()?));
+    }
+}
+
+/// Mở bản làm việc của một kho trong sổ. Bản đã mất thì báo ngay, không để lõi dựng kho trống vào chỗ đó. Tệp
+/// có thể chỉ đang bị phần mềm khác giữ: phép kiểm chờ nó nhả rồi mở lại một lần (P-G11, ca 2, 6b). Kho trống
+/// nằm ở chỗ kho đã mất thì lõi đòi thư mục kho (`input.invalid`): với tác giả đó là kho không đọc được.
+fn open_registered(
+    workspace: &Path,
+    vault_id: Uuid,
+    op_id: OpId,
+) -> Result<(Vault, opening::VaultOpenRes), AppError> {
+    if !Vault::has_workspace(workspace)? {
+        return Err(AppError::new("io.unreadable").with_detail("Vault workspace is missing"));
+    }
+    let failure = match open_workspace(workspace, op_id) {
+        Err(error)
+            if matches!(
+                error.code.as_str(),
+                "io.unreadable" | "db.integrity" | "input.invalid"
+            ) =>
+        {
+            error
+        }
+        result => return result,
+    };
+    match Vault::check_workspace(workspace, vault_id, &SystemClock::default())? {
+        WorkspaceHealth::Sound => open_workspace(workspace, op_id),
+        WorkspaceHealth::Damaged if failure.code == "input.invalid" => {
+            Err(AppError::new("io.unreadable").with_detail("Workspace does not hold this vault"))
+        }
+        WorkspaceHealth::Damaged | WorkspaceHealth::Busy => Err(failure),
     }
 }
 
@@ -534,6 +577,12 @@ struct RegistryEntry {
     /// Kho đã thay kho này làm kho chính. Một mục không mang cả hai dấu trỏ về cùng một kho.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     replaced_by: Option<Uuid>,
+}
+
+impl RegistryEntry {
+    fn workspace_directory(&self, data: &Path) -> PathBuf {
+        data.join(VAULTS_DIRECTORY).join(&self.workspace)
+    }
 }
 
 /// Dấu của kho dựng từ bản sao lưu của một kho đang có trên máy (P-G43).

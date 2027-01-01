@@ -18,6 +18,7 @@ import type { VaultCopyOf } from "../types/gen/VaultCopyOf";
 import type { VaultFolderBackup } from "../types/gen/VaultFolderBackup";
 import type { VaultRegistryItem } from "../types/gen/VaultRegistryItem";
 import type { VaultRegistrySetPrimaryRes } from "../types/gen/VaultRegistrySetPrimaryRes";
+import type { VaultWorkspaceCheckRes } from "../types/gen/VaultWorkspaceCheckRes";
 import { ERROR_RETRY } from "../types/gen/codes";
 import { PARAMS } from "../types/gen/params";
 import { REGISTRY_STATES, type SampleRegistryState } from "./sample-registry";
@@ -41,6 +42,9 @@ export interface BackupSampleOptions {
   found?: VaultFolderBackup["kind"] | "registered";
   // Sổ kho vừa bị mất (P-C47).
   registry?: SampleRegistryState;
+  // Bản làm việc của kho lần trước đã hỏng hoặc đang bị giữ (P-G11).
+  // «chapter»: kho vẫn mở được, đọc Chương mới báo hỏng.
+  workspace?: "damaged" | "busy" | "chapter";
 }
 
 const VAULT_PROBLEMS: readonly VaultBackupUnavailable[] = [
@@ -57,12 +61,15 @@ const FOUND_KINDS = [
   "none",
 ] as const;
 
+const WORKSPACES = ["damaged", "busy", "chapter"] as const;
+
 export function backupSampleOptions(
   params: URLSearchParams,
 ): BackupSampleOptions {
   const count = params.get("backup-generations");
   const missing = params.get("backup-missing");
   const found = params.get("backup-found");
+  const workspace = params.get("backup-workspace");
   const vault = params.get("backup-vault");
   const registry = params.get("backup-registry");
   return {
@@ -81,6 +88,7 @@ export function backupSampleOptions(
     sameDrive: params.get("backup-same-drive") === "1",
     found: FOUND_KINDS.find((kind) => kind === found),
     registry: REGISTRY_STATES.find((state) => state === registry),
+    workspace: WORKSPACES.find((kind) => kind === workspace),
   };
 }
 
@@ -142,6 +150,7 @@ export function sampleBackup(
   const watchers = new Set<() => void>();
   let activeFolder = INITIAL_VAULT;
   let folderAvailable = options.missing === undefined;
+  let workspace = options.workspace;
   vaultBackups.set(activeFolder, destinations);
   // Sổ kho mẫu theo luật của lõi (phiếu P-G43): thứ tự mở, và kho nào dựng từ bản sao lưu của kho đang có.
   const known = new Map<
@@ -315,6 +324,17 @@ export function sampleBackup(
     if (failed) failures.push({ scope, title, error: failed, destination });
     for (const watcher of watchers) watcher();
   }
+
+  const libraryIn = (count: number) => ({
+    kind: "library" as const,
+    generations: seed(count).map((entry) => ({
+      ...entry,
+      story_count: stories().length,
+    })),
+    newer_unreadable: false,
+    other_vaults: false,
+    registered_folder: null,
+  });
 
   // Như adapter: lỗi đầu tiên ở nơi lưu, trừ khi hỏi dòng Toàn Thư viện mà lỗi đó là của bản thảo độc lập.
   function firstFailure(scope: BackupScope, destination: string | null) {
@@ -497,8 +517,11 @@ export function sampleBackup(
       if (prior) return Promise.resolve(prior);
       if (vault_folder !== null) checkDestination(vault_folder);
       // Lõi kiểm đích trước khi đọc gói.
+      const replaced =
+        vault_folder === INITIAL_VAULT &&
+        (workspace === "damaged" || workspace === "chapter");
       const refusal =
-        vault_folder === null
+        vault_folder === null || replaced
           ? null
           : known.has(vault_folder)
             ? "folder_in_use"
@@ -516,6 +539,18 @@ export function sampleBackup(
             return { error: error("conflict.state", refusal, "vault_folder") };
           if (selected === undefined || options.corrupt)
             return { error: error("io.unreadable") };
+          if (replaced) {
+            workspace = undefined;
+            return {
+              receipt: {
+                vault_folder,
+                backup_destination: settings["backup.destination"] || null,
+                settings_lost: false,
+                replaced,
+                old_copy_kept: true,
+              },
+            };
+          }
           const base = `${INITIAL_VAULT} (${selected.commit_seq})`;
           let folder = vault_folder ?? base;
           for (let copy = 2; vaultBackups.has(folder); copy += 1)
@@ -532,7 +567,15 @@ export function sampleBackup(
               backup_utc_ms: selected.published_utc_ms,
             },
           });
-          return { receipt: { vault_folder: folder } };
+          return {
+            receipt: {
+              vault_folder: folder,
+              backup_destination: null,
+              settings_lost: false,
+              replaced: false,
+              old_copy_kept: false,
+            },
+          };
         }),
       );
     },
@@ -590,6 +633,26 @@ export function sampleBackup(
     hasDestination: () => active().path !== null,
     stories,
     registered: (folder: string) => known.has(folder),
+    // Kho lần trước mở không được khi bản làm việc hỏng hay đang bị giữ.
+    unreadable: (folder: string | null) =>
+      (workspace === "damaged" || workspace === "busy") &&
+      (folder ?? INITIAL_VAULT) === INITIAL_VAULT,
+    chapterUnreadable: () => workspace === "chapter",
+    // Nơi tác giả tự chỉ có đúng thứ ở `?backup-found=`; «registered» là gói của kho khác.
+    check(place: string | null): VaultWorkspaceCheckRes {
+      if (workspace === undefined) return { state: "ok" };
+      if (workspace === "busy") return { state: "busy" };
+      return {
+        state: "damaged",
+        vault_folder: INITIAL_VAULT,
+        backup:
+          place !== null && options.found
+            ? this.found()
+            : libraryIn(options.generations ?? 3),
+        other_vault: place !== null && options.found === "registered",
+        workspace_lost: false,
+      };
+    },
     vaults: (): VaultRegistryItem[] =>
       [...known]
         .sort(([, left], [, right]) => right.opened - left.opened)
@@ -631,13 +694,7 @@ export function sampleBackup(
       }
       if (kind === "none" || kind === "stories_only") return { kind };
       return {
-        kind: "library",
-        generations: seed(options.generations ?? 3).map((entry) => ({
-          ...entry,
-          story_count: stories().length,
-        })),
-        newer_unreadable: false,
-        other_vaults: false,
+        ...libraryIn(options.generations ?? 3),
         registered_folder: kind === "registered" ? INITIAL_VAULT : null,
       };
     },

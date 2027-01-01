@@ -2,6 +2,7 @@
 import type { AppCommands } from "../../bridge/app-commands";
 import { isAppError } from "../../bridge/gen/commands";
 import { t } from "../../i18n/translate";
+import { vaultMemory } from "../../shell/session-memory";
 import type { LibraryId } from "../../types/gen/LibraryId";
 import type { ScopeTarget } from "../../types/gen/ScopeTarget";
 import type { StoryId } from "../../types/gen/StoryId";
@@ -73,16 +74,8 @@ function memory(folder: string | null) {
     writes: new Map<string, Promise<unknown>>(),
   };
 }
-const sessions = new WeakMap<AppCommands, ReturnType<typeof memory>>();
-export function session(commands: AppCommands) {
-  const folder = commands.vaultFolder();
-  let current = sessions.get(commands);
-  if (!current || current.folder !== folder) {
-    current = memory(folder);
-    sessions.set(commands, current);
-  }
-  return current;
-}
+export const session = (commands: AppCommands) =>
+  vaultMemory(commands, "wiki-browse", memory);
 
 export type WikiSession = ReturnType<typeof session>;
 

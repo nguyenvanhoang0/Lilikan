@@ -41,7 +41,8 @@
     problem?: string;
     archived?: boolean;
     failed?: boolean;
-    busy?: boolean;
+    // Đọc lỗi mà trước đó không ghi gì: nói rõ chưa có gì bị đổi.
+    unchanged?: boolean;
     children: Snippet;
   }
   let {
@@ -68,13 +69,17 @@
     problem,
     archived,
     failed,
-    busy,
+    unchanged = false,
     children,
   }: Props = $props();
   const unread = $derived(situation === "busy" || situation === "locked");
+  const loading = $derived(situation === "loading");
+  // Lỗi đọc đứng ở chỗ danh sách, dưới bộ lọc; lỗi ghi đứng trên cùng.
+  const readFailed = $derived(!!failed && !archived && !refreshing);
   const filtered = $derived(!isDefaultFilter(view));
 
-  // Đọc lỗi thì bộ lọc đang giữ tiêu điểm biến mất: đưa tiêu điểm tới nút Thử lại (phiếu P-E56, ca 8).
+  // Đọc lỗi thì danh sách biến mất: tiêu điểm đang ở đó thì về nút Thử lại. Ô lọc còn nguyên nên giữ tiêu điểm
+  // (phiếu P-E56, ca 8; phiếu P-F78).
   $effect.pre(() => {
     if (!failed || !root?.contains(root.ownerDocument.activeElement)) return;
     void tick().then(() => {
@@ -83,6 +88,21 @@
     });
   });
 </script>
+
+{#snippet problemBand()}
+  <Band tone="error">
+    <p>{problem}</p>
+    {#if failed && unchanged}<p>{t("review_queue.error.unchanged")}</p>{/if}
+    {#if archived}<Button
+        label={t("review_queue.action.library")}
+        onclick={onlibrary}
+      />
+    {:else if failed}<Button
+        label={t("review_queue.action.retry")}
+        onclick={retry}
+      />{/if}
+  </Band>
+{/snippet}
 
 <div class="queue" bind:this={root}>
   {#if onback}
@@ -102,25 +122,10 @@
     </h2>
   {/if}
 
-  {#if problem}
-    <Band tone="error">
-      <p>{problem}</p>
-      {#if failed && busy}<p>{t("review_queue.error.unchanged")}</p>{/if}
-      {#if archived}<Button
-          label={t("review_queue.action.library")}
-          onclick={onlibrary}
-        />
-      {:else if failed}<Button
-          label={t("review_queue.action.retry")}
-          onclick={retry}
-        />{/if}
-    </Band>
-  {/if}
+  {#if problem && !readFailed}{@render problemBand()}{/if}
   <ViewStateNotice state={situation} onretry={retry} onreopen={retry} />
-  {#if situation === "loading"}
-    <LoadingState />
-  {:else if !unread && !archived && !failed}
-    {#if showHidden}
+  {#if !unread && !archived}
+    {#if showHidden && !loading && !readFailed}
       <Band tone="info">
         <p>{t("review_queue.off.text")}</p>
         {#if hiddenCount > 0}
@@ -133,6 +138,7 @@
         label={t("review_queue.column.source")}
         options={sourceChoices}
         value={view.source}
+        disabled={loading}
         onchange={(source: string) =>
           filterBy({ source: source as ReviewFilter["source"] })}
       />
@@ -140,6 +146,7 @@
         label={t("review_queue.column.state")}
         options={stateChoices}
         value={view.state}
+        disabled={loading}
         onchange={(state: string) =>
           filterBy({ state: state as ReviewFilter["state"] })}
       />
@@ -149,12 +156,17 @@
           onclick={clearFilter}
         />
       {/if}
-      <span class="count" role="status" data-count>
-        {t("review_queue.count", { count: total })}
-      </span>
+      {#if !loading && !readFailed}
+        <span class="count" role="status" data-count>
+          {t("review_queue.count", { count: total })}
+        </span>
+      {/if}
     </div>
 
-    {#if refreshing}<LoadingState />{:else if hasRows}
+    {#if readFailed}{@render problemBand()}
+    {:else if loading || refreshing}
+      <div aria-busy="true"><LoadingState /></div>
+    {:else if hasRows}
       <div class="table">
         <div class="columns" aria-hidden="true">
           <span>{t("review_queue.column.item")}</span>

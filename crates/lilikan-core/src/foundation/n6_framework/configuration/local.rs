@@ -236,7 +236,7 @@ fn local_setting(key: &str, target: Option<ScopeTarget>) -> Result<&'static Sett
         .ok_or_else(|| invalid("key", format!("Unknown local setting {key}")))
 }
 
-fn matches_setting(setting: &Setting, value: &Value) -> bool {
+pub(super) fn matches_setting(setting: &Setting, value: &Value) -> bool {
     match setting.kind {
         SettingKind::Bool => value.is_boolean(),
         SettingKind::Enum => value

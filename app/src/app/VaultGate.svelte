@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { BackupRecoverySource } from "../lib/bridge/backup-commands";
+  import type { VaultDamage } from "../lib/features/settings/vault-damage.svelte";
   import VaultFolderRecovery from "../lib/features/settings/VaultFolderRecovery.svelte";
   import { onMount } from "svelte";
   import { isAppError } from "../lib/bridge/gen/commands";
@@ -26,6 +27,8 @@
     pickError: unknown;
     // Lỗi của lượt mở kho, chỉ hiện ở màn `failed` (P-F28).
     failure: unknown;
+    // Lượt kiểm bản làm việc của kho vừa mở lỗi (phiếu P-G11).
+    damage: VaultDamage;
     // Lỗi của lượt tự có kho lúc khởi động, khi máy chưa mở được kho nào (phiếu P-E78, ca 5).
     firstVaultError: unknown;
     // Kho đã dựng mà lần mở đầu chưa xong; rỗng khi chưa dựng được.
@@ -55,6 +58,7 @@
     vaultLookupError,
     pickError,
     failure,
+    damage,
     firstVaultError,
     unfinishedFolder,
     canRetry,
@@ -199,7 +203,18 @@
     {/if}
   {:else if screen === "failed"}
     {#if folder !== null}<p><b>{folder}</b></p>{/if}
-    <div class="cause"><ErrorState error={failure} /></div>
+    <div class="cause">
+      <ErrorState
+        error={failure}
+        message={damage.state === null
+          ? undefined
+          : t(
+              damage.state === "damaged"
+                ? "shell.vault.damaged.broken"
+                : "shell.vault.damaged.busy",
+            )}
+      />
+    </div>
   {:else}
     {#if folder !== null}
       <p>
@@ -370,6 +385,19 @@
         </button>
       {/if}
     </p>
+  {/if}
+  {#if screen === "failed" && damage.state === "damaged"}
+    <button
+      class="link below"
+      type="button"
+      disabled={busy}
+      onclick={() => void runDesktop(() => damage.restore(null))}
+    >
+      {t("shell.vault.restore")}
+    </button>
+    {#if damage.problem !== null}
+      <p class="below" role="alert">{damage.problem}</p>
+    {/if}
   {/if}
   {#if screen === "closed" && restore}
     <button
