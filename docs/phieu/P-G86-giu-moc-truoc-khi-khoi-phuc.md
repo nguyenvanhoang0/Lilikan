@@ -18,12 +18,12 @@
 | 3 | `docs/phat-trien/sqlite/workspace/nen/0004_n4_phien_ban.sql` | dòng 60–80 | 60–80 | 116 |
 | 4 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 110–130 | 110–130 | 319 |
 | 5 | `app/src/lib/features/versions/DayMarks.svelte` | dòng 1–133 | 1–133 | 508 |
-| 6 | `app/src/lib/features/versions/VersionsPanel.svelte` | dòng 255–305 | 255–305 | 119 |
+| 6 | `app/src/lib/features/versions/VersionsPanel.svelte` | dòng 255–305 | 255–305 | 122 |
 | 7 | `app/src/lib/features/versions/version-book.ts` | dòng 15–82 | 15–82 | 281 |
 | 8 | `app/src/lib/features/versions/RestoreMark.svelte` | dòng 1–60 | 1–60 | 187 |
 | 9 | `crates/lilikan-core/src/foundation/n4_versions/list.rs` | dòng 58–139 | 58–139 | 350 |
 | 10 | `crates/lilikan-core/src/foundation/n4_versions/retention.rs` | dòng 285–382 | 285–382 | 283 |
-| 11 | `docs/phieu/P-F48-ghi-da-gui-ban-nao-cho-ai.md` | dòng 50–62 | 50–62 | 287 |
+| 11 | `docs/phieu/P-F48-ghi-da-gui-ban-nao-cho-ai.md` | dòng 50–62 | 50–62 | 294 |
 | 12 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 697–733 | 697–733 | 153 |
 
 ## Mục tiêu

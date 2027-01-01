@@ -12,14 +12,16 @@
   import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
+  import ExportPackage from "./ExportPackage.svelte";
   import JobCard from "./JobCard.svelte";
-  import { middlePath } from "./labels";
+  import { middlePath, packageDone } from "./labels";
   import Pane from "./Pane.svelte";
   import {
     asksToReplace,
     emptyReason,
     existingFiles,
     type ExportEntry,
+    type ExportForm,
     type ExportRequest,
     type ExportResult,
     type ExportScope,
@@ -54,6 +56,15 @@
     // Tác giả đồng ý thay các tệp đã có.
     onreplace: () => void;
     onpickdirectory: () => void;
+    // Xuất gói của Truyện đang chọn (phiếu P-A90); trống thì màn không có khối gói.
+    onpackage?: (form: ExportForm) => void;
+    // Vào từ dòng «Xuất gói Truyện…» ở Cài đặt: đứng sẵn ở khối gói.
+    focusPackage?: boolean;
+    // Chọn nơi lưu khác cho gói vừa lỗi.
+    onrechoose?: () => void;
+    onopenfolder?: () => void;
+    // Lỗi của «Mở thư mục» vừa bấm.
+    folderError?: string | null;
     oncancel: () => void;
     // Đóng thẻ việc nền; kết quả đã có thì vẫn giữ.
     ondismiss: () => void;
@@ -76,6 +87,11 @@
     onrestart,
     onreplace,
     onpickdirectory,
+    onpackage,
+    focusPackage = false,
+    onrechoose,
+    onopenfolder,
+    folderError = null,
     oncancel,
     ondismiss,
     onretry,
@@ -96,6 +112,8 @@
   let card = $state<FocusHandle>();
   let submitSlot = $state<HTMLElement>();
   let storyField = $state<HTMLElement>();
+  let packageBox = $state<FocusHandle>();
+  let view = $state<HTMLElement>();
 
   const loading = $derived(situation === "loading");
   const blocked = $derived(
@@ -132,6 +150,9 @@
   const locked = $derived(job !== null && !asking);
   // Đang đọc danh sách Truyện: ô chưa có dữ liệu thì mờ, còn «Hủy» vẫn bấm được.
   const waiting = $derived(loading && storiesError === null);
+  const packageResult = $derived(
+    result?.size_bytes === undefined ? null : result,
+  );
   const options = (list: readonly ExportEntry[]) =>
     list.map(({ id, label }) => ({ value: id, label }));
 
@@ -153,6 +174,16 @@
     void focusCard();
   }
 
+  function submitPackage(): void {
+    onpackage?.({
+      story_id: storyId,
+      scope,
+      entry_id: scope === "story" ? null : (entry?.id ?? null),
+      include_archived: includeArchived,
+    });
+    void focusCard();
+  }
+
   function replace(): void {
     onreplace();
     void focusCard();
@@ -160,7 +191,9 @@
 
   // Hộp hỏi mở sau khi việc đã chạy thì chỗ giữ focus trước đó là thẻ đã mất: đưa về nút «Xuất».
   async function keepOld(): Promise<void> {
+    const packaging = job?.package === true;
     ondismiss();
+    if (packaging) return;
     await tick();
     const page = submitSlot?.ownerDocument;
     if (page?.activeElement === page?.body)
@@ -177,6 +210,11 @@
   function act(action: TransferError["action"]): void {
     if (action === "retry") {
       onrestart();
+      void focusCard();
+      return;
+    }
+    if (action === "choose" && job?.package) {
+      onrechoose?.();
       void focusCard();
       return;
     }
@@ -210,6 +248,30 @@
       storyField.querySelector("button")?.focus();
   });
 
+  // Thẻ của lượt xuất gói mất đi (tác giả hủy hộp lưu, giữ tệp cũ) thì trả focus về nút vừa bấm.
+  let packaging = false;
+  $effect(() => {
+    if (job !== null) {
+      packaging = job.package === true;
+      return;
+    }
+    if (!packaging) return;
+    packaging = false;
+    void tick().then(() => {
+      const page = view?.ownerDocument;
+      if (page?.activeElement === page?.body) packageBox?.focus();
+    });
+  });
+
+  // Vào từ Cài đặt › Dữ liệu: focus ở ô xuất gói, ngay khi danh sách Truyện đọc xong (phiếu P-A90, P-F78).
+  let arrived = false;
+  $effect(() => {
+    if (arrived || loading || !packageBox) return;
+    arrived = true;
+    if (focusPackage && untrack(() => job) === null)
+      void tick().then(() => packageBox?.focus());
+  });
+
   $effect(() => {
     const id = storyId;
     if (id !== "") untrack(() => onstory?.(id));
@@ -229,16 +291,18 @@
   </ul>
 {/snippet}
 
-<div class="view">
+<div class="view" bind:this={view}>
   <ViewStateNotice state={situation} {onretry} onreopen={onretry} />
   {#if situation !== "locked"}
     {#if result}
       <Pane
         bind:this={pane}
-        title={t("transfer.export.done", { count: result.count })}
+        title={packageResult
+          ? packageDone(packageResult)
+          : t("transfer.export.done", { count: result.count })}
       >
         <p title={result.directory}>{middlePath(result.directory)}</p>
-        {#if result.files.length > 0}
+        {#if result.files.length > 0 && packageResult === null}
           <p>
             {#each result.files.slice(0, SHOWN_FILES) as file, index (file)}
               {#if index > 0}·{/if}
@@ -259,8 +323,17 @@
           <p>{t("transfer.export.leftovers")}</p>
           {@render names(result.leftovers)}
         {/if}
+        {#if folderError !== null}
+          <p role="alert">{folderError}</p>
+        {/if}
         {#snippet actions()}
           <Button label={t("settings.common.close")} onclick={onback} />
+          {#if onopenfolder}
+            <Button
+              label={t("transfer.export.open_folder")}
+              onclick={onopenfolder}
+            />
+          {/if}
         {/snippet}
       </Pane>
     {:else}
@@ -394,6 +467,13 @@
             </span>
           {/snippet}
         </Pane>
+        {#if onpackage}
+          <ExportPackage
+            bind:this={packageBox}
+            story={story?.label ?? null}
+            onexport={submitPackage}
+          />
+        {/if}
       </fieldset>
     {/if}
   {/if}
@@ -403,11 +483,15 @@
   <JobCard
     bind:this={card}
     {job}
-    doneStatus={t("studio.export.job_done", { count: job.item_count })}
+    doneStatus={packageResult
+      ? packageDone(packageResult)
+      : t("studio.export.job_done", { count: job.item_count })}
+    runningStatus={job.package ? t("transfer.package.running") : undefined}
     {mapError}
     {blocked}
     onaction={act}
     {oncancel}
+    {onopenfolder}
     onclose={() => void dismiss()}
   />
 {/if}

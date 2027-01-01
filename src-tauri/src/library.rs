@@ -25,8 +25,8 @@ use lilikan_core::{
 use tauri::State;
 
 use crate::{
-    editor::with_released_rights,
-    module_hooks::{DRAFT_MOVE, NARRATIVE, VOLUME, narrative},
+    editor::{retry_with_released_rights, with_released_rights},
+    module_hooks::{DRAFT_CHAPTER, DRAFT_MOVE, NARRATIVE, VOLUME, narrative},
     state::{AppState, utc_now_ms},
     vault::fill_wiki_defaults,
 };
@@ -276,7 +276,12 @@ pub(crate) fn lib_draft_to_chapter(
     state: State<'_, AppState>,
     req: LibDraftToChapterReq,
 ) -> Result<LibDraftToChapterRes, AppError> {
-    n2_library::lib_draft_to_chapter(&state.session()?.vault, req, utc_now_ms()?)
+    n2_library::lib_draft_to_chapter_with_hooks(
+        &state.session()?.vault,
+        req,
+        utc_now_ms()?,
+        DRAFT_CHAPTER,
+    )
 }
 
 use lilikan_core::{
@@ -638,7 +643,8 @@ pub(crate) fn vault_archive(
     };
     match held {
         Some(target) => with_released_rights(&session, &[target], archive),
-        None => archive(),
+        // Cất Truyện: khung chính có thể còn giữ một Doc bên trong.
+        None => retry_with_released_rights(&session, archive),
     }
 }
 #[tauri::command]

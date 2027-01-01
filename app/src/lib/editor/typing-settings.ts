@@ -7,9 +7,14 @@ import {
   type QuoteStyle,
 } from "./auto-pair";
 
-// `not_vi` của danh mục («Trừ bản tiếng Việt») là việc của P-F79; tới lúc đó đọc ra thì coi như tắt.
-export const SPELLCHECK_MODES = ["off", "all"] as const;
+export const SPELLCHECK_MODES = ["off", "not_vi", "all"] as const;
 export type SpellcheckMode = (typeof SPELLCHECK_MODES)[number];
+
+// Mã BCP 47: «vi», «vi-VN»; chưa biết thì coi là tiếng Việt.
+export const isVietnamese = (tag = "vi"): boolean => /^vi(?:-|$)/i.test(tag);
+
+export const spellcheckOn = (mode: SpellcheckMode, lang: string): boolean =>
+  mode === "all" || (mode === "not_vi" && !isVietnamese(lang));
 
 export interface TypingSettings {
   readonly spellcheck: SpellcheckMode;

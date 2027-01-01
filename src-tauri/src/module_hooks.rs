@@ -6,7 +6,8 @@ use lilikan_core::{
     contracts::{doc_language::DocLanguageHook, scene_change::SceneChangeHook},
     foundation::{
         n1_vault::storage::{DbFile, Vault},
-        n2_library::{DraftMoveHook, NarrativeChangeHook, VolumeLifecycleHook},
+        n2_library::{DraftChapterHook, DraftMoveHook, NarrativeChangeHook, VolumeLifecycleHook},
+        n4_versions::VersionHook,
     },
     modules::{
         m01_idea::{IdeaDraftMoves, IdeaVolumeLifecycle},
@@ -15,7 +16,7 @@ use lilikan_core::{
         m05_cal::{SceneTimeReviews, refresh_scene_time_reviews},
         m06_prop::PropositionPlaces,
         m07_facts::FactsShift,
-        m10_tr::TranslationLinks,
+        m10_tr::{TranslationLinks, TranslationPlaces, TranslationVersions},
     },
 };
 
@@ -86,6 +87,12 @@ pub(crate) const SCENE: &[&dyn SceneChangeHook] = &[
 
 /// Mô-đun được hỏi trước khi đổi ngôn ngữ của một Doc.
 pub(crate) const DOC_LANGUAGE: &[&dyn DocLanguageHook] = &[&TranslationLinks];
+
+/// Mô-đun đưa bản dịch theo Bản thảo vừa thành Chương.
+pub(crate) const DRAFT_CHAPTER: &[&dyn DraftChapterHook] = &[&TranslationPlaces];
+
+/// Mô-đun chép dữ liệu của phiên bản sang phiên bản mới sao từ nó.
+pub(crate) const VERSION: &[&dyn VersionHook] = &[&TranslationVersions];
 
 /// Tính lại một ngữ cảnh chính của Truyện khi không có lời báo nào, trong một giao dịch.
 /// Lỗi của một mô-đun quay lui cả ngữ cảnh. Chạy lại khi không có gì đổi thì không ghi.

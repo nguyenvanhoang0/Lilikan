@@ -123,6 +123,8 @@ pub struct SearchHit {
     pub title: Option<String>,
     pub volume_title: Option<String>,
     pub chapter_title: Option<String>,
+    /// Chỉ có khi khớp ở bản dịch của Chương.
+    pub language_tag: Option<String>,
 }
 
 /// Thế hệ và phiên bản trên đĩa, rỗng trước lần dựng chỉ mục đầu tiên.
@@ -414,6 +416,7 @@ impl Reader<'_> {
             title: None,
             volume_title: None,
             chapter_title: None,
+            language_tag: None,
         };
         let Some(doc) = row.doc else {
             hit.excerpt = self.module_text(&row)?;
@@ -425,6 +428,7 @@ impl Reader<'_> {
         hit.title = Some(resolved.title.clone());
         hit.volume_title.clone_from(&resolved.volume_title);
         hit.chapter_title.clone_from(&resolved.chapter_title);
+        hit.language_tag.clone_from(&resolved.translation_language);
         let manuscript = resolved.manuscript;
         let key = self.key(&row)?;
         let Some((text, leading_breaks)) = self.current_text(doc, &row, &key)? else {

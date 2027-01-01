@@ -12,6 +12,18 @@ pub struct SkillRecord {
     pub missing: Option<SkillCondition>,
 }
 
+/// Một hàng học hoặc mất, kể cả hàng «chỉ trong Chương này».
+#[derive(Debug, PartialEq)]
+pub struct LearnedRow {
+    pub learn_id: Uuid,
+    pub node_id: String,
+    pub lost: bool,
+    pub only_here: bool,
+    pub from: Bound,
+    /// Trống khi mốc không xếp được vào mạch kể, và khi chưa rõ mốc.
+    pub position: Option<u64>,
+}
+
 pub(super) struct Entry {
     pub learn_id: Uuid,
     pub lost: bool,
@@ -102,6 +114,41 @@ impl Skills<'_, '_> {
             rows.sort_by_key(|e| (moment_order(&e.from, e.position), e.learn_id));
         }
         Ok(History(nodes))
+    }
+    /// Mọi hàng của một người trong một cây theo thứ tự kể, đọc bằng một câu.
+    /// Cây hoặc nhánh của Truyện khác trả notfound.object.
+    pub fn skill_history(
+        &self,
+        context: Uuid,
+        tree: Uuid,
+        learner: Uuid,
+    ) -> Result<Vec<LearnedRow>, AppError> {
+        let scope = self.ranks.scope(context)?;
+        if self.tree(tree, false)?.scope != scope {
+            return Err(missing());
+        }
+        let learner = self
+            .ranks
+            .wiki
+            .resolve(self.tx, ResolveRequest { id: learner })?;
+        let positions = self.ranks.positions(context, scope)?;
+        let history = self.history(context, tree, learner, &positions)?;
+        let mut rows: Vec<_> = history
+            .0
+            .into_iter()
+            .flat_map(|(node, entries)| {
+                entries.into_iter().map(move |e| LearnedRow {
+                    learn_id: e.learn_id,
+                    node_id: node.clone(),
+                    lost: e.lost,
+                    only_here: e.only_here,
+                    from: e.from,
+                    position: e.position,
+                })
+            })
+            .collect();
+        rows.sort_by_key(|r| (moment_order(&r.from, r.position), r.only_here, r.learn_id));
+        Ok(rows)
     }
     fn stored(&self, learn_id: Uuid) -> Result<Option<Stored>, AppError> {
         Ok(self

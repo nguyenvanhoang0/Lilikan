@@ -1,10 +1,8 @@
 //! Nghiệm thu P-E36 ở lõi: số câu SQL của `rel_list` và `rel_removed_list`.
-use super::ranks::Line;
+use super::ranks::{Line, flag};
 use super::*;
 use crate::{
-    common::id::ContextId,
-    contracts::profile_merge::ProfileMergeLog,
-    modules::m03_rel::commands::{RelListReq, RelRemovedListReq, rel_list, rel_removed_list},
+    common::id::ContextId, contracts::profile_merge::ProfileMergeLog, modules::m03_rel::commands::*,
 };
 use rusqlite::trace::TraceEventCodes;
 use std::cell::Cell;
@@ -115,5 +113,104 @@ fn statement_count_does_not_grow_with_relations() {
     ids[2..].iter().for_each(drop);
     let (many, full) = counted(&f, removed);
     assert_eq!((few, many), (2, 40));
+    assert_eq!(base, full);
+}
+
+// Nghiệm thu P-E62: số câu SQL của các lệnh đọc không tăng theo số lần giữ hay số hàng đã học.
+#[test]
+fn statement_count_does_not_grow_with_progress() {
+    let f = Fixture::new();
+    let line = Line(Uuid::nil(), [Uuid::nil(); 2]);
+    let hanh = f.wiki.0[0];
+    let context_id = ContextId(f.context);
+    let (system_id, tree_id) = f
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            for key in ["wiki.prof", "wiki.stat"] {
+                flag(tx, &f, key, true);
+            }
+            let ranks = Ranks::new(tx, &f.wiki, &line);
+            let system =
+                ranks.create_rank_system(OpId::new(), f.scope, "Cảnh giới", "character", 1)?;
+            let level = RankInput {
+                rank_id: Uuid::new_v4().to_string(),
+                name: "Trúc Cơ".into(),
+            };
+            ranks.set_ranks(system, &[level])?;
+            let skills = Skills::new(tx, &f.wiki, &line);
+            let tree = skills.create_skill_tree(OpId::new(), f.scope, "Kiếm thuật", 1)?;
+            skills.upsert_skill(tree, &Uuid::new_v4().to_string(), "Kiếm khí", None, 0)?;
+            Ok((system, tree))
+        })
+        .unwrap();
+    // Cảnh không có trong mạch kể: hàng vẫn phải hiện trong lịch sử.
+    let grow = |from: usize, to: usize| {
+        f.vault
+            .write(DbFile::Workspace, |tx| {
+                for _ in from..to {
+                    let scene = Uuid::new_v4();
+                    create_object(tx, scene, "tl_scene", Some(f.scope), 1)?;
+                    for sql in [
+                        "INSERT INTO rel_rank_holdings(holding_id,context_id,system_id,rank_id,
+                         holder_id,holder_kind,from_mode,from_scene_id)
+                         SELECT ?1,?2,system_id,rank_id,?3,'wiki_profile','scene',?4 FROM rel_ranks",
+                        "INSERT INTO rel_skill_learned(learn_id,context_id,tree_id,node_id,
+                         learner_id,learner_kind,from_mode,from_scene_id,lost)
+                         SELECT ?1,?2,tree_id,node_id,?3,'wiki_profile','scene',?4,0
+                         FROM rel_skill_nodes",
+                    ] {
+                        let key = Uuid::new_v4();
+                        let ids = [key, f.context, hanh, scene].map(|id| *id.as_bytes());
+                        tx.execute(sql, params![ids[0], ids[1], ids[2], ids[3]])?;
+                    }
+                }
+                Ok(())
+            })
+            .unwrap();
+    };
+    let unit = RelBound::from(Bound::Chapter(f.chapters[0]));
+    let read = || {
+        let holder_id = hanh;
+        let learner_id = hanh;
+        let req = RelRankHistoryGetReq {
+            context_id,
+            holder_id,
+        };
+        let held = rel_rank_history_get(&f.vault, &f.wiki, &line, req).unwrap();
+        let req = RelRankAtGetReq {
+            context_id,
+            system_id,
+            holder_id,
+            unit: unit.clone(),
+        };
+        let at = rel_rank_at_get(&f.vault, &f.wiki, &line, req).unwrap();
+        assert!(at.uncertain);
+        let req = RelRankHoldersGetReq {
+            context_id,
+            system_id,
+            unit: unit.clone(),
+        };
+        rel_rank_holders_get(&f.vault, &f.wiki, &line, req).unwrap();
+        let req = RelSkillHistoryGetReq {
+            context_id,
+            tree_id,
+            learner_id,
+        };
+        let learned = rel_skill_history_get(&f.vault, &f.wiki, &line, req).unwrap();
+        let req = RelSkillAtGetReq {
+            context_id,
+            tree_id,
+            learner_id,
+            unit: unit.clone(),
+        };
+        rel_skill_at_get(&f.vault, &f.wiki, &line, req).unwrap();
+        assert_eq!(held.holdings.len(), learned.records.len());
+        held.holdings.len()
+    };
+    grow(0, 4);
+    let (few, base) = counted(&f, read);
+    grow(4, 400);
+    let (many, full) = counted(&f, read);
+    assert_eq!((few, many), (4, 400));
     assert_eq!(base, full);
 }

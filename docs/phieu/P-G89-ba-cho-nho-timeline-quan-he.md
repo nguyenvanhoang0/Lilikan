@@ -15,13 +15,13 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m04_tl/volume_lifecycle.rs` | dòng 19–135 | 19–135 | 396 |
 | 2 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 464–594 | 464–594 | 465 |
-| 3 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 329–449 | 329–449 | 426 |
+| 3 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 329–449 | 329–449 | 433 |
 | 4 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 275–336 | 275–336 | 195 |
 | 5 | `crates/lilikan-core/src/modules/m04_tl/chapter_scenes.rs` | dòng 200–240 | 200–240 | 159 |
 | 6 | `crates/lilikan-core/src/modules/m03_rel/direct/removal/batch.rs` | dòng 1–206 | 1–206 | 853 |
 | 7 | `crates/lilikan-core/src/modules/m03_rel/direct/removal/types.rs` | dòng 1–285 | 1–285 | 988 |
-| 8 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 64–183 | 64–183 | 371 |
-| 9 | `crates/lilikan-core/src/modules/m03_rel/commands/read_models.rs` | dòng 65–200 | 65–200 | 534 |
+| 8 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 64–183 | 64–183 | 373 |
+| 9 | `crates/lilikan-core/src/modules/m03_rel/commands/read_models.rs` | dòng 65–200 | 65–200 | 547 |
 
 ## Mục tiêu
 
