@@ -189,5 +189,5 @@ Chủ dự án giao 28/12 23:39. TL chạy trong hội thoại của mình, mỗ
    Đây là lệnh gộp thường trực của chủ dự án cho PR đã Đạt ở commit cuối, CI xanh, không còn câu hỏi cho chủ dự án. PR còn câu hỏi, PR còn đỏ ở ca Windows, PR Dừng vá thì để chủ dự án quyết. TL đọc báo cáo duyệt trước khi gộp, không chỉ dựa vào lệnh.
 3. **Đóng phiếu, mở phiếu hết chặn**, viết hoặc tách phiếu mới trong phạm vi kế hoạch đợt đã có.
 4. **Mô phỏng:** kiểm bằng chứng, sửa phiếu, ghi «đã duyệt» hoặc «cần vòng 2», đóng PR mô phỏng (giữ nhánh).
-5. **Báo cáo định kỳ và PR chờ TL** (kể cả hai sổ `so.md` của [ra-soat-dinh-ky.md](ra-soat-dinh-ky.md)): đối chiếu, trả lời câu kỹ thuật bằng Quyết định TL, để lại câu của chủ dự án. Câu chữ chủ dự án đã chốt ở `so.md` của [ra-soat-chu-viet.md](ra-soat-chu-viet.md): gom vào `vi.json` bằng một PR riêng, nhiều nhất mỗi ngày một lần.
+5. **Báo cáo định kỳ và PR chờ TL** (`hang_viec.py gop` in dòng CHỜ TL ở đầu; kể cả hai sổ `so.md` của [ra-soat-dinh-ky.md](ra-soat-dinh-ky.md)): đối chiếu, trả lời câu kỹ thuật bằng Quyết định TL, để lại câu của chủ dự án. Câu chữ chủ dự án đã chốt ở `so.md` của [ra-soat-chu-viet.md](ra-soat-chu-viet.md): gom vào `vi.json` bằng một PR riêng, nhiều nhất mỗi ngày một lần.
 6. **Trang Phiếu việc** cập nhật theo repo. Báo chủ dự án ngắn gọn: đã gộp gì, kẹt gì, câu nào chờ chủ dự án.

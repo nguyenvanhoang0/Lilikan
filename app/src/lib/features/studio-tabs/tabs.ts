@@ -835,8 +835,8 @@ const comparisonFits = (
   return compareFits(cells[frameCell(index, cells.length)]?.width ?? 0);
 };
 
-// So sánh không chen vào khung hẹp, và không hỏi: thiếu chỗ thì mở ở tab mới (P-E25, P-F69).
-export function planComparison(
+// Bản cũ và So sánh không chen vào khung hẹp, và không hỏi: thiếu chỗ thì mở ở tab mới (P-E25, P-F69, P-F46).
+export function planMark(
   space: Workspace,
   docId: string,
   size: Size,
@@ -848,6 +848,7 @@ export function planComparison(
     plan.kind === "open" && space.tabs.find(({ id }) => id === plan.tabId);
   return plan.kind === "open" &&
     tab &&
+    snapshot.compareWith !== null &&
     !comparisonFits(tab, plan.layout, tab.frames.length, size, space.frameGap)
     ? { kind: "new_tab" }
     : plan;

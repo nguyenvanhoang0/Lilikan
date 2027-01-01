@@ -14,21 +14,21 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 477–534 | 477–534 | 305 |
-| 2 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 410–458 | 410–458 | 224 |
+| 2 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 410–458 | 410–458 | 215 |
 | 3 | `app/src/app/writing-place.svelte.ts` | dòng 1–182 | 1–182 | 862 |
 | 4 | `app/src/lib/editor/FindBar.svelte` | dòng 1–120 | 1–120 | 531 |
 | 5 | `app/src/lib/features/search/SearchPage.svelte` | dòng 75–130 | 75–130 | 245 |
-| 6 | `app/src/app/App.svelte` | dòng 670–720 | 670–720 | 295 |
-| 7 | `app/src/app/App.svelte` | dòng 800–832 | 800–832 | 203 |
-| 8 | `app/src/app/DocPane.svelte` | dòng 362–492 | 362–492 | 523 |
-| 9 | `app/src/app/DocPane.svelte` | dòng 560–628 | 560–628 | 255 |
+| 6 | `app/src/app/App.svelte` | dòng 670–720 | 670–720 | 247 |
+| 7 | `app/src/app/App.svelte` | dòng 800–832 | 800–832 | 163 |
+| 8 | `app/src/app/DocPane.svelte` | dòng 362–492 | 362–492 | 550 |
+| 9 | `app/src/app/DocPane.svelte` | dòng 560–628 | 560–628 | 326 |
 | 10 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–75 | 1–75 | 496 |
-| 11 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 600–777 | 600–777 | 867 |
-| 12 | `app/src/app/StudioPage.svelte` | dòng 320–365 | 320–365 | 255 |
-| 13 | `app/src/app/StudioPage.svelte` | dòng 1645–1670 | 1645–1670 | 75 |
-| 14 | `app/src/app/StudioPage.svelte` | dòng 2234–2268 | 2234–2268 | 150 |
+| 11 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 600–777 | 600–777 | 874 |
+| 12 | `app/src/app/StudioPage.svelte` | dòng 320–365 | 320–365 | 276 |
+| 13 | `app/src/app/StudioPage.svelte` | dòng 1645–1670 | 1645–1670 | 70 |
+| 14 | `app/src/app/StudioPage.svelte` | dòng 2234–2268 | 2234–2268 | 93 |
 | 15 | `app/src/lib/editor/find-match.ts` | dòng 1–117 | 1–117 | 590 |
-| 16 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 474–499 | 474–499 | 153 |
+| 16 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 474–499 | 474–499 | 141 |
 | 17 | `app/src/lib/editor/find-replace.ts` | dòng 1–120 | 1–120 | 593 |
 
 ## Mục tiêu

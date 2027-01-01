@@ -7,14 +7,16 @@
   import type { HelpPage } from "../lib/features/settings-general/settings";
   import type { AppVersion } from "../lib/features/settings-general/version";
   import { t } from "../lib/i18n/translate";
+  import type { DiagFailureLine } from "../lib/types/gen/DiagFailureLine";
   import Button from "../lib/ui/basic/Button.svelte";
 
   interface Props {
     readVersion: () => Promise<AppVersion>;
+    readFailures: () => Promise<readonly DiagFailureLine[]>;
     onback: () => void;
   }
 
-  let { readVersion, onback }: Props = $props();
+  let { readVersion, readFailures, onback }: Props = $props();
 
   let root = $state<HTMLElement>();
   let features = $state(false);
@@ -45,6 +47,7 @@
       closed
       licenses={[]}
       {readVersion}
+      {readFailures}
       onopen={(page: HelpPage) => {
         if (page === "features") show(true);
       }}

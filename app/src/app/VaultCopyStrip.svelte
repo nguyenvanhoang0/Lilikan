@@ -9,7 +9,7 @@
 
   interface Props {
     item: VaultRegistryItem;
-    // Kho chính mà «Về kho đang viết» mở.
+    // Kho chính mà «Về kho chính» mở.
     primary: string;
     // Nơi sao lưu riêng của kho cũ, khi đang hỏi có dùng tiếp không.
     asking: string | null;
@@ -31,12 +31,18 @@
     onchoose,
   }: Props = $props();
 
+  // Đã có chữ mới ở bản sao: nói trước rằng lần sau app không vào đây (phiếu P-F88, ca 24).
+  const written = $derived(
+    item.copy_of !== null && item.last_written_utc_ms !== null,
+  );
   const notice = $derived(
     item.copy_of === null
       ? t("shell.vault.copy.replaced", { name: folderName(primary) })
-      : t("shell.vault.copy.notice", {
-          date: backupDate(item.copy_of.backup_utc_ms),
-        }),
+      : written
+        ? t("shell.vault.copy.written", { name: folderName(primary) })
+        : t("shell.vault.copy.notice", {
+            date: backupDate(item.copy_of.backup_utc_ms),
+          }),
   );
 </script>
 
@@ -51,19 +57,30 @@
   data-vault-copy
 >
   <p title={shownPath(primary)}>{notice}</p>
+  {#if written}
+    <Button
+      label={t("shell.vault.copy.keep")}
+      disabled={busy}
+      onclick={onkeep}
+    />
+  {/if}
   <Button
     label={t("shell.vault.copy.return")}
     disabled={busy}
     onclick={onreturn}
   />
-  <MenuButton
-    variant="quiet"
-    label={t("shell.vault.copy.more")}
-    items={[{ id: "keep", label: t("shell.vault.copy.keep"), disabled: busy }]}
-    onselect={onkeep}
-  >
-    <span aria-hidden="true">⋯</span>
-  </MenuButton>
+  {#if !written}
+    <MenuButton
+      variant="quiet"
+      label={t("shell.vault.copy.more")}
+      items={[
+        { id: "keep", label: t("shell.vault.copy.keep"), disabled: busy },
+      ]}
+      onselect={onkeep}
+    >
+      <span aria-hidden="true">⋯</span>
+    </MenuButton>
+  {/if}
   {#if asking !== null}
     <div class="ask" role="status">
       <p>{t("shell.vault.copy.old_backup", { path: shownPath(asking) })}</p>

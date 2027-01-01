@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. [#1866](https://github.com/nguyenvanhoang0/Lilikan/pull/1866): câu 1, 2 của báo cáo duyệt và mục Nên sửa thứ nhất. TL sửa 2/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0130.md). TL sửa 1/1 theo mô phỏng [#1929](https://github.com/nguyenvanhoang0/Lilikan/pull/1929). TL sửa 1/1 theo mô phỏng [#1937](https://github.com/nguyenvanhoang0/Lilikan/pull/1937).
 
 - **Làn** A · **Bước** Đợt 4 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2) · **Mô phỏng** #1937 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-C46](P-C46-nhap-goi-khong-quet-ca-kho.md), [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md); **Mở khóa** —
+- **Cần có trước** [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md) ([P-C46](P-C46-nhap-goi-khong-quet-ca-kho.md) đã gộp #1866); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -13,9 +13,9 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 740–830 | 740–830 | 327 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 540–585 | 540–585 | 171 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1342–1375 | 1342–1375 | 105 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 740–830 | 740–830 | 309 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 540–585 | 540–585 | 173 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1342–1375 | 1342–1375 | 99 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 76–107 | 76–107 | 200 |
 | 5 | `src-tauri/src/import_export.rs` | dòng 312–334 | 312–334 | 105 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 152–247 | 152–247 | 255 |

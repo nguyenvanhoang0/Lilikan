@@ -3,14 +3,22 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
-import { blocksOf, buildPlaces, runsOf } from "./compare.ts";
+import {
+  blocksOf,
+  buildPlaces,
+  changedWords,
+  runsOf,
+  splitRuns,
+} from "./compare.ts";
 import {
   canSetMain,
   createVersion,
   lastEdited,
   newestFirst,
+  nextVersionNo,
   recordWrite,
   setMain,
+  setWorking,
   tipContent,
   workingVersionId,
 } from "./version-book.ts";
@@ -114,15 +122,16 @@ test("the automatic main version follows only new text, a chosen one never moves
   assert.deepEqual(tipContent(chosen, "v1"), V1);
 });
 
-test("setting the main version moves writing there, also when it is undone", () => {
+test("setting the main version leaves the writing place alone, moving it leaves the main version alone", () => {
   const set = setMain(write(create(book(false), 2)), "v2");
   assert.deepEqual(marks(set), ["v2", false, "v2"]);
-  assert.deepEqual(marks(setMain(set, "v1")), ["v1", false, "v1"]);
+  assert.deepEqual(marks(setMain(set, "v1")), ["v1", false, "v2"]);
+  assert.deepEqual(marks(setWorking(set, "v1")), ["v2", false, "v1"]);
 });
 
 test("back to automatic picks the version with the last written text", () => {
   const copied = setMain(create(book(true), 2), "v2");
-  assert.deepEqual(marks(setMain(copied, null)), ["v1", true, "v1"]);
+  assert.deepEqual(marks(setMain(copied, null)), ["v1", true, "v2"]);
   const written = setMain(write(create(book(true), 2)), "v2");
   assert.deepEqual(marks(setMain(written, null)), ["v2", true, "v2"]);
 });
@@ -437,4 +446,72 @@ test("the last edit skips saves that changed no text", () => {
   };
   assert.equal(lastEdited(list, "a"), 30);
   assert.equal(lastEdited(list, "b"), undefined);
+});
+
+// Các khúc chữ khác nhau, đọc thẳng bằng chữ (phiếu P-F46, ca 8).
+const wordsIn = (before, after) => {
+  const words = changedWords(before, after);
+  const cut = (text, ranges) =>
+    ranges.map(({ start, end }) => text.slice(start, end));
+  return words && [cut(before, words.before), cut(after, words.after)];
+};
+
+test("case 8: only the changed words of a long paragraph are picked, on both sides", () => {
+  const same = "gió ".repeat(149);
+  assert.deepEqual(wordsIn(`${same}bắc`, `${same}nam`), [["bắc"], ["nam"]]);
+  assert.deepEqual(wordsIn("Trời lạnh, gió to.", "Trời rất lạnh, gió to."), [
+    [],
+    ["rất"],
+  ]);
+  // Tiếng liền nhau là một khúc; tiếng chung ở giữa thì tách.
+  assert.deepEqual(
+    wordsIn("một hai ba bốn năm sáu", "một HAI BA bốn NĂM sáu"),
+    [
+      ["hai ba", "năm"],
+      ["HAI BA", "NĂM"],
+    ],
+  );
+  assert.deepEqual(wordsIn("tạm  biệt", "tạm biệt"), [[], []]);
+  // Chữ ngoài BMP: vị trí tính theo UTF-16, không cắt đôi.
+  assert.deepEqual(wordsIn("sao 🌙🌙 sáng", "sao 🌙🌙 mờ"), [["sáng"], ["mờ"]]);
+});
+
+test("case 8: a paragraph that is mostly new is not marked in bits", () => {
+  assert.equal(wordsIn("một hai ba bốn", "một năm sáu bảy"), undefined);
+  assert.equal(wordsIn("", "một"), undefined);
+  // Đúng nửa số tiếng còn chung thì vẫn tô.
+  assert.deepEqual(wordsIn("một hai ba bốn", "một hai sáu bảy"), [
+    ["ba bốn"],
+    ["sáu bảy"],
+  ]);
+});
+
+test("case 8: marking changed words keeps the format of each run", () => {
+  const plain = {
+    italic: false,
+    underline: false,
+    strike: false,
+    link: false,
+  };
+  assert.deepEqual(
+    splitRuns(
+      [
+        { ...plain, text: "gió b", bold: false },
+        { ...plain, text: "ắc to", bold: true },
+      ],
+      [{ start: 4, end: 7 }],
+    ).map(({ text, bold, differs }) => [text, bold, differs]),
+    [
+      ["gió ", false, false],
+      ["b", false, true],
+      ["ắc", true, true],
+      [" to", true, false],
+    ],
+  );
+});
+
+test("the next version number comes from the list when it says so", () => {
+  const { list } = create(book(true), 2);
+  assert.equal(nextVersionNo({ ...list, next_version_no: 7 }), 7);
+  assert.equal(nextVersionNo({ ...list, next_version_no: undefined }), 3);
 });

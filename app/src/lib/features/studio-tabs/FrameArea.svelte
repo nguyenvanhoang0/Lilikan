@@ -42,6 +42,8 @@
     // Còn đúng một khung và là khung Chính thì không cần đầu khung (P-B95).
     bareSingle: boolean;
     readOnly: boolean;
+    // Khung hiện bản khác với bản đang viết, theo `id` của khung.
+    behind?: (frameId: string) => boolean;
     // Tập trung: chỉ hiện khung này, trọn chỗ; các khung khác giữ chỗ cũ, chỉ ẩn (P-E87).
     solo: string | null;
     onratios: (layout: LayoutId, ratios: LayoutRatios | null) => void;
@@ -66,6 +68,7 @@
     active,
     bareSingle,
     readOnly,
+    behind,
     solo,
     onratios,
     onchild,
@@ -231,6 +234,7 @@
               frame.role === "main" &&
               frame.openedBy === undefined)}
           {readOnly}
+          behind={behind?.(frame.id)}
           canSwap={cellCount > 1 && tab.frames.length > 1}
           flat={flat || alone}
           single={cellCount === 1 || alone}

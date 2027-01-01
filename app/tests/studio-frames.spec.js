@@ -2,7 +2,7 @@
 // `edit-handover.test.js`; ở đây kiểm cùng các ca trên màn.
 import { expect, test } from "@playwright/test";
 import { PARAMS } from "../src/lib/types/gen/params";
-import { sampleIpc } from "./support/sample-ipc.js";
+import { isWorkingProbe, sampleIpc } from "./support/sample-ipc.js";
 import { paperName } from "./support/paper-name.js";
 
 const SAMPLE_KEY = "lilikan.sample";
@@ -39,7 +39,7 @@ const ipcOf = (page) => sampleIpc(page.evaluate.bind(page));
 const stream = async (page) =>
   (await ipcOf(page).calls()).filter(
     ({ command, req }) =>
-      command === "edDocOpen" ||
+      (command === "edDocOpen" && !isWorkingProbe(req)) ||
       (command === "edDocSave" && req.save_kind === "session_end"),
   );
 

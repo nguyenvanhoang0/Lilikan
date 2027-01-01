@@ -6,6 +6,8 @@ import type { JsonValue } from "../../types/gen/serde_json/JsonValue";
 const FIRST_LINE_LIMIT = 80;
 const DAY_MS = 86_400_000;
 const DAYS_PER_WEEK = 7;
+// Từ giờ này của hôm trước thì gọi là «Tối qua».
+const EVENING_HOUR = 18;
 
 const RELATIVE = new Intl.RelativeTimeFormat("vi", { numeric: "auto" });
 const DATE = new Intl.DateTimeFormat("vi", {
@@ -57,6 +59,18 @@ export function editedText(editedMs: number, now = new Date()): string {
   if (days < 0 || days >= DAYS_PER_WEEK) return DATE.format(edited);
   const text = RELATIVE.format(-days, "day");
   return text.charAt(0).toLocaleUpperCase("vi") + text.slice(1);
+}
+
+// Như `editedText`, thêm «Tối qua» và đủ câu khi chỉ còn ngày: dùng ở đầu câu «… bạn viết ở kho …».
+export function writtenText(writtenMs: number, now = new Date()): string {
+  const written = new Date(writtenMs);
+  const days = Math.round((dayStart(now) - dayStart(written)) / DAY_MS);
+  if (days === 1 && written.getHours() >= EVENING_HOUR)
+    return t("library.vault.last_night");
+  const text = editedText(writtenMs, now);
+  return days < 0 || days >= DAYS_PER_WEEK
+    ? t("library.vault.on_date", { date: text })
+    : text;
 }
 
 function dayStart(date: Date): number {

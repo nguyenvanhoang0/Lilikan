@@ -52,6 +52,7 @@ mod archive_doc;
 mod configuration;
 // Đặt ngôn ngữ mặc định cho Truyện, Quyển (P-C40).
 mod scope_setting;
+mod story_settings;
 mod writing_settings;
 
 // Đóng và đọc kết cục sự cố cửa sổ (P-B16).

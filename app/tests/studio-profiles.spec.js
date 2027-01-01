@@ -368,6 +368,41 @@ test("P-F39 case 11c: without room a second «@» profile takes the place of the
   await expect(page.locator("[data-frame]")).toHaveCount(2);
 });
 
+for (const name of ["Hủy", "Đóng"])
+  test(`P-F88 clicking «${name}» in the no-room question keeps the caret (23)`, async ({
+    page,
+  }) => {
+    await openStudio(page);
+    await page.setViewportSize({ width: 1100, height: 800 });
+    await openPalette(page, "@ông sáu");
+    await page.keyboard.press("Control+Enter");
+    const asked = page.getByRole("dialog", {
+      name: "Không đủ chỗ để mở thêm khung",
+    });
+    await button(asked, name).click();
+    await typesAtCaret(page);
+  });
+
+test("P-F88 clicking «Thay khung Phụ đang mở» keeps the caret (23)", async ({
+  page,
+}) => {
+  await openStudio(page);
+  // Khung Phụ là một Chương: hồ sơ gọi bằng «@» thay hồ sơ trước thì không hỏi (phiếu P-F39, ca 11c).
+  await openPalette(page, "2");
+  await page.keyboard.press("Control+Enter");
+  await expect(cells(page)).toHaveCount(2);
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await openPalette(page, "@hạnh");
+  await page.keyboard.press("Control+Enter");
+  const asked = page.getByRole("dialog", {
+    name: "Không đủ chỗ để mở thêm khung",
+  });
+  await button(asked, "Thay khung Phụ đang mở").click();
+  await expect(named(page, "Hạnh")).toBeVisible();
+  await expect(cells(page)).toHaveCount(2);
+  await typesAtCaret(page);
+});
+
 test("case 8: a link in the frame changes that frame only, by mouse and by keyboard", async ({
   page,
 }) => {
