@@ -1,4 +1,4 @@
-# P-K31 · «Sao chép báo lỗi» kể cả lần app sập, treo hay tắt đột ngột
+# P-U02 · «Sao chép báo lỗi» kể cả lần app sập, treo hay tắt đột ngột
 
 - **Tạo lúc** 2027-01-01 22:55 (UTC+07:00)
 - **Ảnh hưởng đến** Người thử bản beta.
@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K31`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U02`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
