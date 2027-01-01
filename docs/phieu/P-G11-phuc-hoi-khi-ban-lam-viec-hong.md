@@ -4,25 +4,25 @@
 - **Ảnh hưởng đến** Kho, sao lưu, màn Chưa mở kho.
 - **Bản sửa của** Không có. [Báo cáo định kỳ 30/12 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 1 (đỏ, TL đã đọc `check_restore`, `reserve` ở `restore.rs` xác nhận). **Làm trước bản cho người ngoài.** TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 10. TL sửa 30/12 theo [đối chiếu mục đích 11:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1112-cai-dat.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md). Phần «lưu lỗi thì để lại một dòng» tách ra P-G41 (báo cáo 18:30 mục 6). TL sửa 30/12 theo [đối chiếu mục đích 20:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2018-giu-ban-thao.md). TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL sửa 31/12 theo mô phỏng [#1658](https://github.com/nguyenvanhoang0/Lilikan/pull/1658). TL sửa 31/12 theo mô phỏng [#1670](https://github.com/nguyenvanhoang0/Lilikan/pull/1670).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #1670 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #1670 đã duyệt 31/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md) đã gộp #1283) ([P-F28](P-F28-man-su-co-va-hop-dong-noi-dung.md) đã gộp #1535); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**10 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G11`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G11`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-E71-mo-kho-nhan-ra-ban-sao-luu.md` | dòng 66–97 | 66–97 | 720 |
-| 2 | `src-tauri/src/vault/restore.rs` | dòng 1–366 | 1–366 | 1.113 |
-| 3 | `app/src/app/VaultGate.svelte` | dòng 1–80 | 1–80 | 363 |
-| 4 | `app/src/app/VaultGate.svelte` | dòng 155–360 | 155–360 | 441 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 545–565 | 545–565 | 66 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 835–855 | 835–855 | 115 |
+| 2 | `src-tauri/src/vault/restore.rs` | dòng 1–366 | 1–366 | 1.343 |
+| 3 | `app/src/app/VaultGate.svelte` | dòng 1–80 | 1–80 | 352 |
+| 4 | `app/src/app/VaultGate.svelte` | dòng 155–360 | 155–360 | 437 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 545–565 | 545–565 | 67 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 835–855 | 835–855 | 94 |
 | 7 | `src-tauri/src/configuration.rs` | dòng 50–90 | 50–90 | 105 |
-| 8 | `src-tauri/src/backup/manual.rs` | dòng 90–130 | 90–130 | 155 |
+| 8 | `src-tauri/src/backup/manual.rs` | dòng 90–130 | 90–130 | 132 |
 | 9 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 60–190 | 60–190 | 502 |
-| 10 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 240–300 | 240–300 | 121 |
+| 10 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 240–300 | 240–300 | 113 |
 
 ## Mục tiêu
 
@@ -76,16 +76,18 @@
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2 đỏ trước khi sửa; ca 5 ngắt ở từng bước.
+- [x] Mọi ca của Bảng ca; ca 1, 2 đỏ trước khi sửa; ca 5 ngắt ở từng bước.
 - [ ] **Người kiểm:** trên Windows, làm hỏng tệp của một kho thử rồi đi hết Mục tiêu.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1689 đã duyệt Đạt.
 
 ## Không làm
 
@@ -93,4 +95,40 @@ Quay kho đang tốt về một bản sao lưu cũ.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Trạng thái:** vòng 2 đã Đạt; đã lấy `main` có cổng rời màn mới và sửa theo Quyết định TL 1/1 07:33, chờ duyệt phần này. Đã đọc 10/10.
+
+**Sửa sau vòng 2** (`App.svelte`, bốn ca mới ở `damaged-vault.spec.js`, đều đỏ khi chỉ giữ cả hai bên)
+- `leaveScreen` nay nói rõ đã rời, tác giả chọn ở lại, hay còn phần chưa lưu được. `leaveDamagedVault` chỉ hỏi thêm ở trường hợp cuối và đóng hộp hỏi chung ở mọi nhánh.
+- Bỏ phần của màn khác rồi mà bản văn cũng không lưu được: hộp đầu đóng, hộp thứ hai hỏi về bản văn, vì là chữ khác.
+- Đóng cửa sổ lúc đang hỏi: câu hỏi đóng cửa sổ thay câu cũ; ở lại thì lượt phục hồi dừng.
+
+**Sửa vòng 1** (mỗi ca dưới đây đỏ trên mã trước khi sửa)
+- C1: thay kho đang mở đi qua `leaveScreen`, cổng kết phiên chung; phần của màn khác không lưu được thì bản văn vẫn được ghi. Lưu không xong thì ở lại, giữ chữ và hỏi «Ở lại» hay «Phục hồi và bỏ phần chưa lưu»; phiên đã bỏ không gửi thêm lượt lưu nào. Ca ở `damaged-vault.spec.js` (lỗi dừng hẳn, lỗi tự thử lại, lượt lưu chưa trả lời) và `writing-session.test.js`.
+- C2: `open_registered` kiểm cả khi lõi trả `input.invalid`; hỏng thì trả `io.unreadable`, nên màn lỗi có lối phục hồi. Ca `an_empty_workspace_left_by_an_older_build_counts_as_lost` đi từ lượt mở thật; thêm ca mở lúc khởi động.
+- Thiết lập chỉ lấy ở bản cũ còn mang đúng mã kho, không thì lấy tệp chép.
+- Ca 6 có thêm bộ thử riêng cho Windows: giữ tệp không cho đổi tên. Chỉ CI Windows chạy được ca này.
+- Ngoài Phạm vi sửa: `app/src/lib/workspace/writing-session.ts`, một hàm bỏ phiên, vì cổng kết phiên nằm ở đó.
+- Đã lấy `main` 1/1 3:00 và gỡ xung đột ở `App.svelte` (màn Trợ giúp của P-F70 bọc màn «Chưa mở được kho»), `sample-backup.ts` và tệp sinh `gen/commands.ts`: giữ đủ hai bên, không đổi cách làm.
+
+**Cách làm**
+- Phép kiểm hỏng: `Vault::check_workspace` (`storage/probe.rs`), trả `Sound`, `Damaged`, `Busy`. Chỉ `Damaged` mở đường thay kho; tệp bị giữ thì thử lại theo ngân sách sẵn có rồi trả `Busy`.
+- Thay kho: `vault/restore.rs`, `finish_replacement`. Ghi ý định vào sổ → dời bản cũ sang `vaults.replaced/<mã kho>/<ngày giờ>` → đưa bản mới vào chỗ → chốt sổ. Ngắt ở đâu thì lần khóa sổ sau làm nốt; không dời được bản cũ thì bỏ lượt.
+- Thiết lập: `vaults.settings/<mã kho>.json`, chép lại ở ba chỗ ghi thiết lập và mỗi lần mở kho.
+- Giao diện: `vault-damage.svelte.ts` dùng chung cho màn lỗi mở kho và khung Chương đọc lỗi.
+
+**Đọc ngoài mục lục:** `vault.rs`, `rebuild/restore.rs`, `probe.rs`, `state.rs`, `App.svelte`, `VaultRestore.svelte`, vì phiếu sửa chính các chỗ đó.
+
+**Chạm phiếu khác:** #1706 (`VaultRestore.svelte`, `vault.rs`), #1637, #1570 (`backup/manual.rs`, `sample-backup.ts`), #1588 (`vault.rs`), các PR sửa `App.svelte`, `vi.json`, `lenh_nen_v0.toml`: bên gộp sau lấy `main`. P-G65 (#1679) cũng lo nhật ký sau phục hồi.
+
+**Chỗ lệch bản sao:** A19 chưa vẽ trạng thái kho hỏng; lối phục hồi là liên kết dưới hai nút, đúng chỗ P-F28 đã chừa. Phần hình ở [nợ hình](../phat-trien/no-hinh/P-G11.md).
+
+**Chưa kiểm:** Windows thật (dời thư mục khi phần mềm khác giữ tệp, mở Explorer); thời gian kiểm kho 3.000 Chương chưa đo.
+
+**Câu hỏi cho TL**
+1. Chỉ `journal.sqlite3` hỏng, bản văn còn lành: kho cũng không mở được nên nay coi là hỏng và mời phục hồi. Có nên dựng nhật ký mới thay vì thay cả kho?
+2. Ổ có sector lỗi trả lỗi đọc chứ không báo hỏng, nên nay là «đang bị giữ», không mời phục hồi. Có coi mã lỗi CRC của Windows là hỏng không?
+3. Thiết lập hiển thị mang sang kho mới là mọi khóa `ui.*`, `ed.*`; đúng ý chưa?
+
+**Tiêu hao:** một phiên; không đo được % hạn mức; ngữ cảnh ước đã quá mốc 150k.
+
+**Đóng phiếu (TL, 1/1):** PR #1689 đã gộp vào `main` qua PR ghép #1819. Bản làm việc hỏng hoặc mất thì phục hồi được bản sao lưu ngay trên máy. P-G72 nối tiếp ở hộp Phục hồi.

@@ -61,7 +61,7 @@ fn explorer_directory(
 }
 
 #[cfg(windows)]
-fn show_directory(folder: &Path) -> Result<(), AppError> {
+pub(super) fn show_directory(folder: &Path) -> Result<(), AppError> {
     std::process::Command::new("explorer.exe")
         .arg(folder)
         .spawn()?;
@@ -69,7 +69,7 @@ fn show_directory(folder: &Path) -> Result<(), AppError> {
 }
 
 #[cfg(not(windows))]
-fn show_directory(_folder: &Path) -> Result<(), AppError> {
+pub(super) fn show_directory(_folder: &Path) -> Result<(), AppError> {
     Err(AppError::new("module.off").with_detail("Explorer is available on Windows"))
 }
 

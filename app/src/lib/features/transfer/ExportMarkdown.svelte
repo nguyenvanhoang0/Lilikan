@@ -43,6 +43,8 @@
     mapError: MapTransferError;
     // Lỗi đọc Quyển và Chương của Truyện đang chọn; `null` là không có lỗi.
     entriesError?: unknown;
+    // Lỗi đọc danh sách Truyện (phiếu P-F78): `situation` là `loading`, «Thử lại» gọi `onretry`.
+    storiesError?: unknown;
     // Truyện đang chọn, gọi cả lúc mở màn: nguồn đọc Quyển và Chương của Truyện đó.
     onstory?: (storyId: string) => void;
     // Mỗi lần bấm Xuất là một lượt mới.
@@ -68,6 +70,7 @@
     result,
     mapError,
     entriesError = null,
+    storiesError = null,
     onstory,
     onexport,
     onrestart,
@@ -92,8 +95,12 @@
   let pane = $state<FocusHandle>();
   let card = $state<FocusHandle>();
   let submitSlot = $state<HTMLElement>();
+  let storyField = $state<HTMLElement>();
 
-  const blocked = $derived(situation === "read_only" || situation === "busy");
+  const loading = $derived(situation === "loading");
+  const blocked = $derived(
+    loading || situation === "read_only" || situation === "busy",
+  );
   const story = $derived(stories.find(({ id }) => id === storyId));
   const loaded = $derived(
     story !== undefined && story.volumes !== null && story.chapters !== null,
@@ -123,6 +130,8 @@
   const conflicts = $derived(existingFiles(job?.error));
   // Đang hỏi thay tệp thì hộp đã chặn trang; nút «Xuất» phải còn nhận lại focus khi đóng hộp.
   const locked = $derived(job !== null && !asking);
+  // Đang đọc danh sách Truyện: ô chưa có dữ liệu thì mờ, còn «Hủy» vẫn bấm được.
+  const waiting = $derived(loading && storiesError === null);
   const options = (list: readonly ExportEntry[]) =>
     list.map(({ id, label }) => ({ value: id, label }));
 
@@ -175,6 +184,32 @@
     if (action === "choose") onpickdirectory();
   }
 
+  // Danh sách Truyện vừa đọc xong: lấy chỗ chọn sẵn, lúc dựng màn chưa có.
+  $effect.pre(() => {
+    if (loading || storyId !== "") return;
+    storyId = initial.story_id;
+    // Lúc đọc lỗi tác giả vẫn đổi được các ô khác: giữ lựa chọn đó.
+    if (scope !== "story" || includeArchived) return;
+    scope = initial.scope;
+    picked = initial.entry_id;
+    includeArchived = initial.include_archived ?? false;
+  });
+
+  // «Thử lại» xong thì hộp lỗi mất cùng nút vừa bấm: focus về ô Truyện; tác giả đã sang chỗ khác thì thôi.
+  let retrying = $state(false);
+  function retryRead(read: () => void): void {
+    retrying = true;
+    read();
+  }
+  $effect(() => {
+    if (!retrying || !storyField) return;
+    if (storiesError !== null || entriesError !== null || loading) return;
+    retrying = false;
+    const page = storyField.ownerDocument;
+    if (page.activeElement === page.body)
+      storyField.querySelector("button")?.focus();
+  });
+
   $effect(() => {
     const id = storyId;
     if (id !== "") untrack(() => onstory?.(id));
@@ -196,9 +231,7 @@
 
 <div class="view">
   <ViewStateNotice state={situation} {onretry} onreopen={onretry} />
-  {#if situation === "loading"}
-    <LoadingState />
-  {:else if situation !== "locked"}
+  {#if situation !== "locked"}
     {#if result}
       <Pane
         bind:this={pane}
@@ -235,9 +268,18 @@
       <fieldset disabled={locked}>
         <Pane bind:this={pane} title={t("transfer.export.title")}>
           <p>{t("transfer.export.lead")}</p>
-          <div class="field">
+          <div class="field" bind:this={storyField}>
             <span class="label">{t("transfer.export.story")}</span>
-            {#if stories.length > 0}
+            {#if storiesError !== null}
+              <div class="control">
+                <ErrorState
+                  error={storiesError}
+                  onretry={() => retryRead(onretry)}
+                />
+              </div>
+            {:else if loading}
+              <div aria-busy="true"><LoadingState /></div>
+            {:else if stories.length > 0}
               <div class="control dropdown">
                 <Dropdown
                   label={t("transfer.export.story")}
@@ -255,22 +297,31 @@
             <SegmentedControl
               label={t("transfer.export.scope_label")}
               options={(["chapter", "volume", "story"] as const).map(
-                (value) => ({ value, label: t(`transfer.export.${value}`) }),
+                (value) => ({
+                  value,
+                  label: t(`transfer.export.${value}`),
+                  disabled: waiting,
+                }),
               )}
               value={scope}
               onchange={(value: ExportScope) => (scope = value)}
             />
           </div>
           {#if entriesError !== null}
-            <ErrorState
-              error={entriesError}
-              onretry={() => onstory?.(storyId)}
-            />
+            <div class="field">
+              <span class="label" aria-hidden="true"></span>
+              <div class="control">
+                <ErrorState
+                  error={entriesError}
+                  onretry={() => retryRead(() => onstory?.(storyId))}
+                />
+              </div>
+            </div>
           {:else if scope !== "story" && story}
             <div class="field">
               <span class="label">{t(`transfer.export.${scope}`)}</span>
               {#if !loaded}
-                <LoadingState />
+                <div aria-busy="true"><LoadingState /></div>
               {:else if entry}
                 <div class="control dropdown">
                   <Dropdown
@@ -306,7 +357,7 @@
             <Checkbox
               label={t("transfer.export.include_archived")}
               bind:checked={includeArchived}
-              disabled={locked}
+              disabled={locked || waiting}
             />
           </div>
           <div class="field">

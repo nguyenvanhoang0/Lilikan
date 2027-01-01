@@ -14,7 +14,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/library/DraftSection.svelte` | dòng 1–128 | 1–128 | 419 |
+| 1 | `app/src/lib/features/library/DraftSection.svelte` | dòng 1–128 | 1–128 | 457 |
 | 2 | `docs/phieu/P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md` | dòng 25–60 | 25–60 | 1.073 |
 | 3 | `app/src/lib/features/structure/GatherDialog.svelte` | dòng 1–80 | 1–80 | 292 |
 

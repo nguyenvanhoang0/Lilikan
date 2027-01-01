@@ -325,7 +325,7 @@ test("asks before leaving once a label is chosen", async ({ page }) => {
 
 for (const [typed, message] of [
   ["Ông Sáu", "Đã có hồ sơ tên «Ông Sáu»."],
-  ["ong sau", "Đã có hồ sơ tên «Ông Sáu»."],
+  ["ông SÁU", "Đã có hồ sơ tên «Ông Sáu»."],
   ["Hạt", "«Hạt» là tên khác của hồ sơ «Hạnh»."],
 ])
   test(`warns that ${typed} already exists`, async ({ page }) => {
@@ -352,6 +352,37 @@ for (const [typed, message] of [
     await expect(title(page, typed)).toBeVisible();
     expect(await sent(ipc, "wikiProfileCreate")).toHaveLength(1);
   });
+
+test("P-G47: a name that differs only in accents is not a duplicate", async ({
+  page,
+}) => {
+  // Ca 10: tạo thẳng, không hỏi. Gõ tìm không dấu ra cả hai thì thử ở lõi.
+  const ipc = await open(page, "/#/p/wiki-new", {
+    profiles: [profile(HANH, "Thanh")],
+  });
+  await nameBox(page).fill("Thành");
+  await nameBox(page).press("Enter");
+  await expect(title(page, "Thành")).toBeVisible();
+  expect(await sent(ipc, "wikiProfileCreate")).toHaveLength(1);
+});
+
+test("P-G47: adds and edits other names that differ only in accents", async ({
+  page,
+}) => {
+  await open(page, profileUrl(HANH), {
+    profiles: [profile(HANH, "Thanh Lan", { aliases: ["Cô Lan"] })],
+  });
+  await command(page, "Tên khác…");
+  await newAlias(page).fill("Thánh Lan");
+  await newAlias(page).press("Enter");
+  await expect(button(page, "Sửa tên «Thánh Lan»")).toBeVisible();
+  await button(page, "Sửa tên «Cô Lan»").click();
+  const edit = page.getByRole("textbox", { name: "Sửa «Cô Lan»" });
+  await edit.fill("Thành Lan");
+  await edit.press("Enter");
+  await expect(button(page, "Sửa tên «Thành Lan»")).toBeFocused();
+  expect(await aliasesOf(page, HANH)).toEqual(["Thành Lan", "Thánh Lan"]);
+});
 
 test("drops a late lookup of the previous name", async ({ page }) => {
   const ipc = await open(page, "/#/p/wiki-new", {
@@ -699,10 +730,10 @@ test("rejects known aliases, edits and removes own names only", async ({
   });
   await command(page, "Tên khác…");
   await expect(newAlias(page)).toBeFocused();
-  await newAlias(page).fill("hanh");
+  await newAlias(page).fill("HẠNH");
   await newAlias(page).press("Enter");
   await expect(page.getByText("Trùng tên chính")).toBeVisible();
-  await newAlias(page).fill("hat");
+  await newAlias(page).fill("hạt");
   await newAlias(page).press("Enter");
   await expect(page.getByText("Đã có tên này")).toBeVisible();
   await expect(button(page, "Sửa tên «Tên cũ»")).toHaveCount(0);

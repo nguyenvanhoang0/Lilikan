@@ -114,6 +114,11 @@ export function endActiveSession(): Promise<boolean> {
   return endSession();
 }
 
+// Tác giả đã chọn bỏ phần chưa lưu để rời Doc mà không đóng cửa sổ (P-G11, ca 6c).
+export function dropActiveSession(): void {
+  activeSession?.dispose();
+}
+
 function endSession(): Promise<boolean> {
   return activeSession?.end() ?? Promise.resolve(true);
 }
@@ -375,6 +380,8 @@ export class WritingSession {
   // Bỏ phiên mà không chốt (tác giả chọn đóng cửa sổ và bỏ phần chưa lưu). Hộp hỏi của phiên này cũng hết.
   dispose(): void {
     this.#autosave.dispose();
+    // Khung gỡ sau đó vẫn gọi `end()`: phiên đã bỏ thì không gửi thêm lượt lưu nào.
+    this.#ending ??= Promise.resolve(true);
     if (activeSession === this) activeSession = null;
     if (discardAskedBy === this) discardAskedBy = null;
   }

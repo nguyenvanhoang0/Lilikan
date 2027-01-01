@@ -122,7 +122,8 @@ export function scopeName(data: JourneyData, scope: string): string {
   const volume = scopeVolume(scope);
   if (volume !== null)
     return data.volumes.find((item) => item.volume_id === volume)?.title ?? "";
-  return scope === "story" ? data.story_title : t(`journey.scope.${scope}`);
+  // Chưa đọc được tên Truyện thì ô lọc vẫn phải có chữ (phiếu P-F78).
+  return (scope === "story" && data.story_title) || t(`journey.scope.${scope}`);
 }
 
 export function goalMessage({ kind, goal }: GoalChange, today: string): string {

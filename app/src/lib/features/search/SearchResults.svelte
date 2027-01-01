@@ -13,6 +13,8 @@
   } from "./results";
 
   interface Props {
+    // Dòng khớp tên Chương: khối riêng trên đầu, ở trang nào cũng vậy (phiếu P-F43).
+    titles: DocRow[];
     wiki: ResultRow[];
     drafts: ResultRow[];
     selected: ResultRow | undefined;
@@ -33,6 +35,7 @@
   }
 
   let {
+    titles,
     wiki,
     drafts,
     selected,
@@ -103,9 +106,11 @@
             closed.includes(key) ? [] : group.rows,
           )
         : drafts;
-    return [...(closed.includes("wiki") ? [] : wiki), ...shownDrafts].map(
-      ({ key }) => key,
-    );
+    return [
+      ...titles,
+      ...(closed.includes("wiki") ? [] : wiki),
+      ...shownDrafts,
+    ].map(({ key }) => key);
   }
 
   // Hết phần còn lại thì nút «Hiện thêm» biến mất: focus tới dòng mới hiện đầu tiên.
@@ -120,10 +125,9 @@
   }
 
   function segmentTitle(hit: DocRow["hits"][number]) {
-    const number = segmentNumber(hit.hit.segment_key);
-    return number === null
-      ? t("search.results.title_match")
-      : t("search.results.segment", { number });
+    return t("search.results.segment", {
+      number: segmentNumber(hit.hit.segment_key) ?? "",
+    });
   }
 
   function toggle(key: string) {
@@ -160,6 +164,10 @@
         </span>
       {:else if row.kind === "segment"}
         <span class="count">{segmentTitle(row.hits[0])}</span>
+      {:else if row.kind === "title"}
+        <span class="chip">
+          {t(`search.results.title_match_${row.hits[0].kind}`)}
+        </span>
       {/if}
     </span>
     {#if row.kind === "wiki"}
@@ -187,22 +195,25 @@
     {:else}
       {@const { hit, kind } = row.hits[0]}
       <!-- Đã đứng dưới tiêu đề Quyển thì không lặp tên Quyển. -->
-      {#if !groupByVolume || hit.volume_title === null}<span class="path">
+      {#if row.kind === "title" || !groupByVolume || hit.volume_title === null}<span
+          class="path"
+        >
           {hit.volume_title ?? t(`search.doc_kind.${kind}`)}
         </span>{/if}
-      <span class="excerpt">
-        <Highlight
-          text={hit.excerpt}
-          range={hit.match_utf16}
-          current={active && row.kind === "segment"}
-        />
-      </span>
+      {#if row.kind !== "title"}<span class="excerpt">
+          <Highlight
+            text={hit.excerpt}
+            range={hit.match_utf16}
+            current={active && row.kind === "segment"}
+          />
+        </span>{/if}
     {/if}
   </button>
   {#if active && row.kind === "chapter"}
     <div
       class="occurrences"
       role="group"
+      data-search-excerpts
       aria-label={t("search.results.excerpts")}
     >
       {#each row.hits.slice(0, Math.max(shown, segment + 1)) as hit, index (hit.hit.segment_key)}
@@ -243,6 +254,7 @@
     <div
       class="occurrences"
       role="group"
+      data-search-excerpts
       aria-label={t(
         chapterCounts ? "search.results.chapters" : "search.results.drafts",
       )}
@@ -277,6 +289,11 @@
   {/if}
 {/snippet}
 
+{#if titles.length}
+  <section class="group" aria-label={t("search.results.titles")}>
+    {#each titles as row (row.key)}{@render result(row)}{/each}
+  </section>
+{/if}
 {#if wiki.length}
   <section class="group">
     <button

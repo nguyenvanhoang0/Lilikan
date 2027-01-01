@@ -220,6 +220,7 @@
         role="option"
         aria-selected={option.value === value}
         class:active={index === active}
+        class:indented={option.indented}
         data-overlay-active={index === active ? "" : undefined}
         onclick={() => choose(option)}
         onpointermove={() => (active = index)}
@@ -392,6 +393,10 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .indented .text {
+    padding-inline-start: var(--space-4);
   }
 
   .description {

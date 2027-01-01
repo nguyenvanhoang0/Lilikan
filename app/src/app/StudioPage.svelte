@@ -18,6 +18,8 @@
   import type { StudioActions } from "../lib/features/command-palette/studio-commands";
   import type { DraftRef } from "../lib/features/library/draft-moves";
   import { draftStandIn } from "../lib/features/library/draft-text";
+  import { placeMemory } from "../lib/features/library/place-memory";
+  import { firstPaint } from "../lib/shell/first-paint.svelte";
   import {
     asAppError,
     backupError,
@@ -299,9 +301,20 @@
   const docKey = (doc: DocTarget) =>
     JSON.stringify([doc.context_id, doc.doc_id]);
   // Doc là Chương hay Bản thảo, và tên hiện hành, theo từng Doc: nguồn chung cho đầu trang, nhãn khung và tên lúc xuất.
-  const places = new SvelteMap<string, LibDocPlaceGetRes>(
-    untrack(() => restored)?.map(({ doc, home }) => [docKey(doc), home]),
+  const places = new SvelteMap<string, LibDocPlaceGetRes>();
+  // Chỗ của Doc đã biết trong phiên, để tên đúng ngay từ khung hình đầu (phiếu P-E79).
+  const knownPlaces = placeMemory(appCommands());
+  function keepPlace(key: string, place: LibDocPlaceGetRes): void {
+    places.set(key, place);
+    knownPlaces.set(key, place);
+  }
+  // Mở lại bố cục (phiếu P-E68) thì chỗ của các Doc vừa đọc xong, mới hơn bộ nhớ.
+  untrack(() => restored)?.forEach(({ doc, home }) =>
+    keepPlace(docKey(doc), home),
   );
+  // Vùng viết, tên và các thanh hiện cùng một nhịp.
+  const paint = firstPaint();
+  const settleMain = paint.part();
   const placeErrors = new SvelteMap<string, AppError>();
   // Trạng thái sao chép và xuất Chương từ menu ⋯ (P-B51).
   let chapterMeta = $state.raw<VaultChapterMarkdownGetRes | null>(null);
@@ -536,7 +549,12 @@
           : draftStandIn("");
       if (!stopped)
         savedPoint = { target: point.target, name: home.title || untitled };
-    })().catch(() => undefined);
+    })()
+      .catch(() => undefined)
+      // Không có bản chính thì không còn phần nào khác để đợi (phiếu P-E79).
+      .then(() => {
+        if (!stopped) paint.finish();
+      });
     return () => {
       stopped = true;
     };
@@ -755,6 +773,18 @@
   );
   const homeKey = $derived(JSON.stringify(mainHome));
 
+  // Khung vừa mở lấy ngay tên đã biết; lượt đọc khi mở xong thay bằng tên mới nhất.
+  $effect.pre(() => {
+    const docs = frames.map(targetOf);
+    if (mainTarget) docs.push(mainTarget);
+    untrack(() => {
+      for (const key of docs.map(docKey)) {
+        const known = knownPlaces.get(key);
+        if (known && !places.has(key)) places.set(key, known);
+      }
+    });
+  });
+
   // Đọc lỗi thì khung chỉ thiếu số Chương và gợi ý; cột Cảnh của bản thảo báo lỗi đó, lỗi mở Doc đã có chỗ hiện riêng.
   $effect(() => {
     void version;
@@ -938,7 +968,7 @@
       ? {
           place: home,
           onrenamed: (renamed: DocTarget, named: LibDocPlaceGetRes) =>
-            places.set(docKey(renamed), named),
+            keepPlace(docKey(renamed), named),
         }
       : null;
   }
@@ -1466,11 +1496,29 @@
       ? null
       : [t("studio.page.name")];
   });
-  $effect(() => onplace(barPath));
+  // Dải khung cửa sổ đổi tên cùng nhịp với màn, khi đã có cả số Chương (phiếu P-E79).
+  $effect(() => onplace(paint.shown ? barPath : null));
   $effect(() => () => onplace(null));
 
+  // Đủ phần của bản chính cho nhịp hiện đầu: vùng viết, tên, số Chương và số phiên bản. Phần nào lỗi thì không đợi.
+  const mainPlace = $derived(places.get(mainKey) ?? null);
+  const mainSettled = $derived.by(() => {
+    if (!mainTarget || (pane?.openedDoc() ?? null) === null) return false;
+    if (chapterMeta === null && metaError?.key !== mainKey) return false;
+    if (mainPlace === null) return placeErrors.has(mainKey);
+    const { context_id } = mainTarget;
+    return (
+      (mainPlace.story_id === null ||
+        chapters.has(chapterKey(context_id, mainPlace.story_id))) &&
+      versionBook.listOf(mainTarget) !== undefined
+    );
+  });
+  $effect(() => {
+    if (mainSettled) settleMain();
+  });
+
   // Nơi về tính theo bản chính, không theo khung đang viết hay tab đang mở.
-  const mainStory = $derived(places.get(mainKey)?.story_id ?? null);
+  const mainStory = $derived(mainPlace?.story_id ?? null);
   const back = $derived(
     docOpener ??
       (mainStory !== null
@@ -1704,7 +1752,7 @@
         context_id: doc.context_id,
         doc_id: doc.doc_id,
       });
-      if (alive) places.set(key, res);
+      if (alive) keepPlace(key, res);
     } catch (reason) {
       if (alive) placeErrors.set(key, asAppError(reason));
     }
@@ -2381,7 +2429,12 @@
   onkeydowncapture={captureKeys}
 />
 
-<article class="studio" class:focusing aria-labelledby="studio-title">
+<article
+  class="studio"
+  class:focusing
+  class:waiting={!paint.shown}
+  aria-labelledby="studio-title"
+>
   <p class="said" role="status" data-focus-said>{focusSaid}</p>
   <h1 id="studio-title">
     {(mainFrame && paperOf(mainFrame)?.head.title) ??
@@ -2864,6 +2917,11 @@
     min-block-size: 0;
     font-family: var(--font-ui);
     color: var(--color-text);
+  }
+
+  /* Trong suốt chứ không gỡ: vùng viết vẫn nhận focus trong lúc đợi (phiếu P-E79). */
+  .waiting > :global(*) {
+    opacity: 0;
   }
 
   div.tuck {

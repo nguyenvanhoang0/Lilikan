@@ -10,9 +10,6 @@
   import type { StoryId } from "../../types/gen/StoryId";
   import type { VaultExportScope } from "../../types/gen/VaultExportScope";
   import type { VolumeId } from "../../types/gen/VolumeId";
-  import Button from "../../ui/basic/Button.svelte";
-  import ErrorState from "../../ui/basic/ErrorState.svelte";
-  import LoadingState from "../../ui/basic/LoadingState.svelte";
   import ExportMarkdown from "./ExportMarkdown.svelte";
   import { exportSession } from "./export-session";
   import {
@@ -51,10 +48,20 @@
     }),
   );
 
+  // Biểu mẫu đứng sẵn từ lúc mở màn (phiếu P-F78). Chưa có danh sách Truyện thì `situation` là `loading`; đọc lỗi thì
+  // kèm lỗi, để câu lỗi và «Thử lại» nằm ở ô Truyện chứ không thay cả màn.
+  const listState = $derived({
+    stories: stories ?? [],
+    initial: initial(stories ?? []),
+    situation: stories ? ("normal" as const) : ("loading" as const),
+    storiesError: stories ? null : shelfError,
+  });
+
   async function loadStories(): Promise<void> {
-    shelfError = null;
     try {
       shelf = await readStories(app);
+      // Chỉ bỏ lỗi khi đã đọc được: nút «Thử lại» không biến mất giữa chừng.
+      shelfError = null;
     } catch (reason) {
       shelfError = reason;
     }
@@ -125,32 +132,25 @@
   });
 </script>
 
-{#if stories}
-  <ExportMarkdown
-    {stories}
-    initial={initial(stories)}
-    directory={work.directory}
-    situation="normal"
-    job={work.job}
-    result={work.result}
-    mapError={exportError}
-    {entriesError}
-    onstory={(id: string) => void loadEntries(id)}
-    onexport={start}
-    onrestart={() => session.retry()}
-    onreplace={() => session.replace()}
-    onpickdirectory={() => void session.pickDirectory()}
-    oncancel={() => void session.cancel()}
-    ondismiss={() => session.dismiss()}
-    onretry={() => undefined}
-    onback={() => {
-      session.finish();
-      onback();
-    }}
-  />
-{:else if shelfError !== null}
-  <ErrorState error={shelfError} onretry={() => void loadStories()} />
-  <Button label={t("settings.common.cancel")} onclick={onback} />
-{:else}
-  <LoadingState />
-{/if}
+<!-- Một thành phần cho cả lúc đang tải, lỗi và đọc xong: focus và lựa chọn của tác giả không mất khi danh sách tới.
+     «Hủy» luôn bấm được. -->
+<ExportMarkdown
+  {...listState}
+  directory={work.directory}
+  job={work.job}
+  result={work.result}
+  mapError={exportError}
+  {entriesError}
+  onstory={(id: string) => void loadEntries(id)}
+  onexport={start}
+  onrestart={() => session.retry()}
+  onreplace={() => session.replace()}
+  onpickdirectory={() => void session.pickDirectory()}
+  oncancel={() => void session.cancel()}
+  ondismiss={() => session.dismiss()}
+  onretry={() => void loadStories()}
+  onback={() => {
+    session.finish();
+    onback();
+  }}
+/>

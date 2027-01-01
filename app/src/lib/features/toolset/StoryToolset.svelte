@@ -1,6 +1,7 @@
 <!-- Bộ công cụ của kho đang mở (phiếu P-E04): `#/p/toolset?story=<ID>`, thêm `&scope=<ID Quyển>`,
      `&focus=<mô-đun>`; `#/p/toolset?scope=new-story` chỉ có «Mặc định cho Truyện mới». -->
 <script lang="ts">
+  import { tick } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import { t } from "../../i18n/translate";
   import type { FeatureViewProps } from "../../shell/registry";
@@ -9,6 +10,7 @@
   import ErrorState from "../../ui/basic/ErrorState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import { NEW_STORY_SCOPE, STORY_SCOPE } from "./toolset";
+  import ToolsetHeader from "./ToolsetHeader.svelte";
   import ToolsetScreen from "./ToolsetScreen.svelte";
 
   let { params, onback }: FeatureViewProps = $props();
@@ -22,6 +24,8 @@
   let story = $state.raw<LibStoryGetRes | null>(null);
   let error = $state.raw<unknown>(null);
   let attempt = $state(0);
+  let header = $state<{ focus: () => void }>();
+  let root = $state<HTMLElement>();
 
   $effect(() => {
     const id = storyId;
@@ -32,7 +36,9 @@
     let current = true;
     app.libStoryGet({ story_id: id }).then(
       (read) => {
-        if (current) story = read;
+        if (!current) return;
+        story = read;
+        void keepFocus();
       },
       (reason: unknown) => {
         if (current) error = reason;
@@ -42,6 +48,22 @@
       current = false;
     };
   });
+
+  // Giữ focus ở tiêu đề: đọc được Truyện thì cả khung đổi sang trang thật.
+  let held = false;
+  function retry(): void {
+    held = true;
+    header?.focus();
+    attempt += 1;
+  }
+  async function keepFocus(): Promise<void> {
+    if (!held) return;
+    held = false;
+    const page = root?.ownerDocument;
+    if (page?.activeElement?.tagName !== "H1") return;
+    await tick();
+    if (page.activeElement === page.body) root?.querySelector("h1")?.focus();
+  }
 
   const title = $derived(
     story ? story.story.title || t("library.story.untitled") : "",
@@ -61,27 +83,51 @@
   });
   const backTo = $derived.by(() => {
     if (storyId === null) return t("toolset.page.back_library");
-    return fromScene ? t("toolset.page.back_timeline") : title;
+    if (fromScene) return t("toolset.page.back_timeline");
+    // Chưa đọc được tên Truyện, kể cả khi Truyện đã mất, thì nút về vẫn có nhãn.
+    return title || t("toolset.page.back");
   });
 </script>
 
-{#if error !== null}
-  <ErrorState {error} onretry={() => (attempt += 1)} />
-{:else if storyId !== null && story === null}
-  <LoadingState />
-{:else}
-  {#key `${storyId ?? ""} ${scope}`}
-    <ToolsetScreen
-      commands={app}
-      story={storyId === null ? null : { id: storyId, title }}
-      {volumes}
-      initialScope={scope}
-      situation={app.readOnly() ? "read_only" : "normal"}
-      focusModule={focus}
-      {fromScene}
-      {backTo}
-      onchanged={() => app.features.invalidate()}
-      {onback}
-    />
-  {/key}
-{/if}
+<div bind:this={root}>
+  {#if storyId !== null && story === null}
+    <div class="frame">
+      <ToolsetHeader
+        bind:this={header}
+        {backTo}
+        title={t("toolset.page.title")}
+        summary=""
+        {onback}
+      />
+      {#if error !== null}
+        <ErrorState {error} onretry={retry} />
+      {:else}
+        <div aria-busy="true"><LoadingState /></div>
+      {/if}
+    </div>
+  {:else}
+    {#key `${storyId ?? ""} ${scope}`}
+      <ToolsetScreen
+        commands={app}
+        story={storyId === null ? null : { id: storyId, title }}
+        {volumes}
+        initialScope={scope}
+        situation={app.readOnly() ? "read_only" : "normal"}
+        focusModule={focus}
+        {fromScene}
+        {backTo}
+        onchanged={() => app.features.invalidate()}
+        {onback}
+      />
+    {/key}
+  {/if}
+</div>
+
+<style>
+  /* Cùng khung với `ToolsetPage`. */
+  .frame {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+</style>

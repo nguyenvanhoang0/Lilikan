@@ -1,6 +1,7 @@
 <!-- Ô bìa đầu trang Truyện và Quyển (phiếu P-B58): có ảnh thì mở khung xem, chưa có thì mở thẳng hộp đổi.
      Trước và sau khi bỏ ảnh vẫn là một nút, nên khung xem đóng lại trả focus về đúng ô này. -->
 <script lang="ts">
+  import { appCommands } from "../../bridge/app-commands";
   import { newOpId } from "../../bridge/commands";
   import { t } from "../../i18n/translate";
   import type { CoverChange } from "../../types/gen/CoverChange";
@@ -12,6 +13,7 @@
   import type { CoverTarget } from "./cover-target";
   import CoverDialog from "./CoverDialog.svelte";
   import type { LibraryAdapter } from "./library-adapter";
+  import { coverMemory } from "./cover-memory";
   import StoredImage from "./StoredImage.svelte";
 
   interface Props {
@@ -36,6 +38,7 @@
   let clearOp: { assetId: string | null; opId: OpId } | null = null;
 
   const read = (id: string) => library.readImage(id);
+  const covers = coverMemory(appCommands());
 
   function activate(): void {
     clearError = null;
@@ -73,7 +76,7 @@
     {#if assetId === null}
       {t("library.cover.add")}
     {:else}
-      <StoredImage {assetId} {read} />
+      <StoredImage {assetId} {read} {covers} />
       <span class="zoom" aria-hidden="true">
         <svg viewBox="0 0 24 24">
           <circle cx="10.5" cy="10.5" r="6.5" />
@@ -89,7 +92,13 @@
   label={t("library.cover.viewer")}
   busy={clearing}
 >
-  <StoredImage {assetId} {read} fit="contain" alt={t("library.cover.image")}>
+  <StoredImage
+    {assetId}
+    {read}
+    {covers}
+    fit="contain"
+    alt={t("library.cover.image")}
+  >
     <span class="missing"></span>
   </StoredImage>
   {#snippet actions()}

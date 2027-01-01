@@ -17,7 +17,7 @@
 | 2 | `src-tauri/src/import_export.rs` | dòng 160–355 | 160–355 | 562 |
 | 3 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 616–684 | 616–684 | 259 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 113–240 | 113–240 | 530 |
-| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 39–53 | 39–53 | 917 |
+| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 39–53 | 39–53 | 941 |
 | 6 | `docs/phat-trien/sqlite/workspace/nen/0001_n1_kho.sql` | dòng 185–200 | 185–200 | 87 |
 | 7 | `docs/phat-trien/sqlite/workspace/nen/0004_n4_phien_ban.sql` | dòng 16–75 | 16–75 | 343 |
 | 8 | `src-tauri/src/state.rs` | dòng 176–325 | 176–325 | 595 |

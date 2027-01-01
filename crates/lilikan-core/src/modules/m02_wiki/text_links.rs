@@ -174,9 +174,21 @@ pub(super) fn choose_returning(
     mut returning: Vec<ReturningAnchor>,
 ) -> Result<Vec<ReturningAnchor>, AppError> {
     let ids: BTreeSet<_> = returning.iter().map(|anchor| anchor.anchor_id).collect();
-    let (back, others): (Vec<_>, Vec<_>) = read_places(conn, target, None)?
+    let (mut back, others): (Vec<_>, Vec<_>) = read_places(conn, target, None)?
         .into_iter()
         .partition(|place| ids.contains(&place.anchor_id));
+    // Neo đi theo đoạn vừa dán thì xét ở chỗ sắp tới, không phải chỗ đã mất (P-G47).
+    for place in &mut back {
+        if let Some(anchor) = returning
+            .iter()
+            .find(|anchor| anchor.anchor_id == place.anchor_id)
+        {
+            place.span = TextSpan {
+                start: anchor.range.start.clone(),
+                end: anchor.range.end.clone(),
+            };
+        }
+    }
     let refused: BTreeSet<_> = back
         .iter()
         .filter(|place| {

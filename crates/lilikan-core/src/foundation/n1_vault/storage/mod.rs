@@ -33,6 +33,7 @@ mod probe;
 mod workspace_marks;
 mod writer;
 
+pub use probe::WorkspaceHealth;
 #[cfg(test)]
 pub(in crate::foundation) use tests::index_check::on_index_check_step;
 use workspace_marks::WorkspaceChanges;
@@ -121,7 +122,7 @@ pub enum DbFile {
 }
 
 impl DbFile {
-    fn name(self) -> &'static str {
+    pub(super) fn name(self) -> &'static str {
         match self {
             Self::Workspace => "workspace.sqlite3",
             Self::Journal => "journal.sqlite3",
@@ -823,7 +824,9 @@ fn open_vault_index(directory: &Path, read_only: bool) -> Result<bool, AppError>
     };
     match open() {
         Ok(corrupt) => Ok(!corrupt),
-        Err(error) if error.code == "io.unreadable" && has_managed_index_header(&path)? => {
+        Err(error)
+            if error.code == "io.unreadable" && has_managed_header(&path, DbFile::Index)? =>
+        {
             // CANTOPEN và lỗi quyền/khóa không chứng minh tệp hỏng.
             let conn = Connection::open_with_flags(&path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
             if is_corrupt(|| index_structure_is_corrupt(&conn))? {
@@ -873,14 +876,14 @@ fn is_corrupt(check: impl FnOnce() -> Result<bool, AppError>) -> Result<bool, Ap
     }
 }
 
-fn has_managed_index_header(path: &Path) -> Result<bool, AppError> {
+fn has_managed_header(path: &Path, database: DbFile) -> Result<bool, AppError> {
     use std::io::Read;
 
     let mut header = [0; 72];
     match File::open(path)?.read_exact(&mut header) {
         Ok(()) => Ok(&header[..16] == b"SQLite format 3\0"
             && header[18..20] == [2, 2]
-            && header[68..72] == DbFile::Index.application_id().to_be_bytes()),
+            && header[68..72] == database.application_id().to_be_bytes()),
         Err(error) if error.kind() == io::ErrorKind::UnexpectedEof => Ok(false),
         Err(error) => Err(error.into()),
     }

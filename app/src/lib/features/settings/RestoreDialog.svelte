@@ -1,8 +1,12 @@
 <script lang="ts">
   import { tick } from "svelte";
-  import type { BackupGeneration } from "../../bridge/backup-commands";
+  import type {
+    BackupGeneration,
+    JobReceipt,
+  } from "../../bridge/backup-commands";
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
+  import ErrorState from "../../ui/basic/ErrorState.svelte";
   import SelectionCards from "../../ui/basic/SelectionCards.svelte";
   import TextField from "../../ui/basic/TextField.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
@@ -15,6 +19,8 @@
     shownPath,
     validFolderName,
   } from "./vault-path";
+  import type { ReplaceTarget } from "./vault-damage.svelte";
+  import RestoredDetails from "./RestoredDetails.svelte";
 
   interface Props {
     open: boolean;
@@ -35,6 +41,18 @@
     onrelink?: () => void;
     onopen: (folder: string) => void;
     onclose: () => void;
+    // Thay bản làm việc hỏng của đúng một kho (phiếu P-G11): không hỏi tên và nơi đặt kho mới.
+    replacing?: ReplaceTarget | null;
+    onsearch?: () => Promise<void>;
+    // Nơi vừa tìm không có bản sao lưu dùng được cho kho này.
+    searchProblem?: string | null;
+    // Các dòng về nơi sao lưu cũ, thiết lập và bản cũ ở bước «Đã phục hồi».
+    receipt?: JobReceipt | null;
+    ready?: boolean;
+    destination?: string | null;
+    onkeepdestination?: () => void;
+    onchoosedestination?: () => Promise<void>;
+    onshowreplaced?: () => Promise<unknown>;
   }
 
   let {
@@ -51,6 +69,15 @@
     onrelink,
     onopen,
     onclose,
+    replacing = null,
+    onsearch,
+    searchProblem = null,
+    receipt = null,
+    ready = true,
+    destination = null,
+    onkeepdestination,
+    onchoosedestination,
+    onshowreplaced,
   }: Props = $props();
   let choice = $state("");
   let reviewing = $state(false);
@@ -115,7 +142,27 @@
     }
   }
 
+  let searchError = $state<unknown>(null);
+
+  async function search() {
+    if (choosing) return;
+    choosing = true;
+    searchError = null;
+    try {
+      await onsearch?.();
+    } catch (received) {
+      searchError = received;
+    } finally {
+      choosing = false;
+    }
+  }
+
   async function confirm(generation: BackupGeneration) {
+    if (replacing !== null) {
+      onrestore(generation, replacing.folder);
+      close();
+      return;
+    }
     const folder = name.trim();
     const place = parent ?? (await choose());
     // Hủy hộp chọn thì ở lại bước này; hộp đã đóng trong lúc chờ thì thôi.
@@ -175,38 +222,71 @@
             : "settings.restore.excluded",
         )}
       </dd>
+      {#if replacing !== null}
+        <dt>{t("settings.restore.replace.vault")}</dt>
+        <dd title={shownPath(replacing.folder)}>
+          {middlePath(shownPath(replacing.folder))}
+        </dd>
+      {/if}
       <dt>{t("settings.restore.result")}</dt>
-      <dd>{t("settings.restore.result_description")}</dd>
-      <dt>{t("settings.restore.place")}</dt>
-      <dd class="place">
-        <span title={parent === null ? undefined : shownPath(parent)}>
-          {parent === null
-            ? t("settings.restore.place_unset")
-            : middlePath(shownPath(parent))}
-        </span>
-        <Button
-          label={t("settings.restore.place_choose")}
-          disabled={choosing}
-          onclick={() => void choose()}
-        />
+      <dd>
+        {t(
+          replacing === null
+            ? "settings.restore.result_description"
+            : "settings.restore.replace.result",
+        )}
       </dd>
+      {#if replacing === null}
+        <dt>{t("settings.restore.place")}</dt>
+        <dd class="place">
+          <span title={parent === null ? undefined : shownPath(parent)}>
+            {parent === null
+              ? t("settings.restore.place_unset")
+              : middlePath(shownPath(parent))}
+          </span>
+          <Button
+            label={t("settings.restore.place_choose")}
+            disabled={choosing}
+            onclick={() => void choose()}
+          />
+        </dd>
+      {/if}
     </dl>
-    <div class="name">
-      <TextField
-        label={t("settings.restore.folder_name")}
-        value={name}
-        error={nameValid ? undefined : t("settings.restore.folder_name_error")}
-        required
-        oninput={(value: string) => (typed = { id: selected.id, name: value })}
-      />
-    </div>
-    <p>
-      {t(
-        noVault
-          ? "settings.restore.safety_no_vault"
-          : "settings.restore.safety",
-      )}
-    </p>
+    {#if replacing !== null}
+      <p data-replace-loss>
+        {t(
+          replacing.lost
+            ? "settings.restore.replace.loss_no_copy"
+            : "settings.restore.replace.loss",
+          { date: backupDate(selected.published_utc_ms) },
+        )}
+      </p>
+      {#if replacing.chapter !== null}
+        <p>
+          {t("settings.restore.replace.chapter", { title: replacing.chapter })}
+        </p>
+      {/if}
+    {:else}
+      <div class="name">
+        <TextField
+          label={t("settings.restore.folder_name")}
+          value={name}
+          error={nameValid
+            ? undefined
+            : t("settings.restore.folder_name_error")}
+          required
+          oninput={(value: string) =>
+            (typed = { id: selected.id, name: value })}
+        />
+      </div>
+      <p>
+        {t(
+          noVault
+            ? "settings.restore.safety_no_vault"
+            : "settings.restore.safety",
+        )}
+      </p>
+    {/if}
   {:else}
     <p>{t("settings.restore.choose_description")}</p>
     <div bind:this={selector}>
@@ -227,6 +307,17 @@
         />
       {/if}
     </div>
+    {#if replacing !== null && onsearch}
+      <div class="search">
+        <Button
+          label={t("settings.restore.replace.search")}
+          busy={choosing}
+          onclick={() => void search()}
+        />
+        {#if searchProblem !== null}<p role="alert">{searchProblem}</p>{/if}
+        {#if searchError !== null}<ErrorState error={searchError} />{/if}
+      </div>
+    {/if}
   {/if}
   {#snippet footer()}
     {#if !selected}
@@ -282,29 +373,51 @@
   >
     <p>
       {t(
-        noVault
-          ? "settings.restore.complete_no_vault"
-          : "settings.restore.complete_description",
+        receipt?.replaced
+          ? receipt.old_copy_kept
+            ? "settings.restore.replace.complete"
+            : "settings.restore.replace.complete_no_copy"
+          : noVault
+            ? "settings.restore.complete_no_vault"
+            : "settings.restore.complete_description",
       )}
     </p>
     <dl class="details">
-      <dt>{t("settings.restore.new_folder")}</dt>
+      <dt>
+        {t(
+          receipt?.replaced
+            ? "settings.restore.replace.vault"
+            : "settings.restore.new_folder",
+        )}
+      </dt>
       <dd title={shownPath(folder)}>{middlePath(shownPath(folder))}</dd>
       <dt>{t("settings.restore.index")}</dt>
       <dd>{t("settings.restore.index_running")}</dd>
     </dl>
+    {#if receipt !== null}
+      <RestoredDetails
+        {receipt}
+        {ready}
+        {destination}
+        onkeep={() => onkeepdestination?.()}
+        onchoose={async () => onchoosedestination?.()}
+        onshow={async () => onshowreplaced?.()}
+      />
+    {/if}
     {#snippet footer()}
       <Button label={t("settings.common.close")} onclick={onclose} />
-      <Button
-        variant="primary"
-        label={t("settings.restore.open")}
-        onclick={() => {
-          // Chụp chuỗi trước khi onclose() đặt restored = null vì @const trong Svelte 5 là derived.
-          const target = folder;
-          onclose();
-          onopen(target);
-        }}
-      />
+      {#if !receipt?.replaced}
+        <Button
+          variant="primary"
+          label={t("settings.restore.open")}
+          onclick={() => {
+            // Chụp chuỗi trước khi onclose() đặt restored = null vì @const trong Svelte 5 là derived.
+            const target = folder;
+            onclose();
+            onopen(target);
+          }}
+        />
+      {/if}
     {/snippet}
   </Dialog>
 {/if}
@@ -322,6 +435,12 @@
   .details:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: var(--space-1);
+  }
+  .search {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2);
+    margin-block-start: var(--space-3);
   }
   .place {
     display: flex;
