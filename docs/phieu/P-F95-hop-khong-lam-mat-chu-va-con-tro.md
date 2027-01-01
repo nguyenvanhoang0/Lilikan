@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 03:55 (UTC+07:00)
 - **Ảnh hưởng đến** Mọi hộp nhập, Soạn thảo.
-- **Bản sửa của** Không có. Ba việc có sẵn mà [P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md) để lại ở Bàn giao và báo cáo duyệt [#1635](https://github.com/nguyenvanhoang0/Lilikan/pull/1635), gom một phiếu. TL sửa 1/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0430.md). TL sửa 1/1 theo [kiểm định mã nguồn 1/1 7:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0748.md). TL sửa 1/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0930.md). TL sửa 1/1 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1730.md).
+- **Bản sửa của** Không có. Ba việc có sẵn mà [P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md) để lại ở Bàn giao và báo cáo duyệt [#1635](https://github.com/nguyenvanhoang0/Lilikan/pull/1635), gom một phiếu. TL sửa 1/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0430.md). TL sửa 1/1 theo [kiểm định mã nguồn 1/1 7:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0748.md). TL sửa 1/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0930.md). TL sửa 1/1 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1730.md). TL sửa 2/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0330.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md) đã gộp #1635) ([P-F46](P-F46-cot-phien-ban-luot-hai.md) đã gộp #1678); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -29,7 +29,8 @@ Gõ tên cho một phiên bản, bấm lưu, ổ vừa bị rút: hộp còn ngu
 |---|---|---|
 | 1 | Ghi lỗi ở: tạo phiên bản, tạo cột mốc, đổi tên cột mốc, Mục tiêu viết | hộp **còn mở**, chữ còn, có câu lỗi **trong hộp** và Thử lại, không hiện lỗi lần hai ở cột phía sau; ghi xong mới đóng. Đang gửi thì nút chạy, Esc không đóng |
 | 1c | Tạo phiên bản khi phần đang viết chưa lưu được | trong hộp ghi «Chương chưa lưu được nên chưa tạo phiên bản.», tên còn nguyên |
-| 1b | Thử lại sau lỗi không rõ đã ghi chưa | cùng `op_id`, không ra hai mục |
+| 1b | Thử lại sau lỗi không rõ đã ghi chưa | cùng `op_id`, không ra hai mục. Sửa chữ sau một lỗi **chắc chắn chưa ghi** thì dùng `op_id` mới; chưa rõ đã ghi chưa thì đọc lại danh sách trước khi gửi |
+| 1d | Hộp Tạo phiên bản ghi hai lệnh: v2 đã tạo mà đặt tên cho v1 lỗi | đóng hộp, hàng v1 mở sẵn ô đổi tên với chữ đã gõ, kèm lỗi và Thử lại; không tạo thêm phiên bản |
 | 2 | Con trỏ ở giữa một ô không tự lưu (ô tìm), mở hộp rồi đóng bằng chuột, Esc, Enter | con trỏ về đúng chỗ, đoạn đang chọn còn nguyên; gõ tiếp vào ô, không vào bài |
 | 2a | Đang gõ dở tên Chương (ô tự lưu khi mất focus), mở hộp rồi đóng | lưu được: tên mới đã vào, focus về nút tên. Lưu lỗi: ô còn mở, con trỏ về đúng chỗ |
 | 2b | Như 2 mà ô cũ đã biến mất, hoặc tác giả đã bấm sang chỗ khác | không kéo focus về |
