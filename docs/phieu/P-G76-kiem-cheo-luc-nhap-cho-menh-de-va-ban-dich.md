@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 03:00 (UTC+07:00)
 - **Ảnh hưởng đến** nhập gói; [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md) không ảnh hưởng.
-- **Bản sửa của** Không có. Ba câu của lượt duyệt [#1650](https://github.com/nguyenvanhoang0/Lilikan/pull/1650) ([P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md)): phần M6, M10 chưa nối, và màn chưa đọc `pulled_items`.
+- **Bản sửa của** Không có. Ba câu của lượt duyệt [#1650](https://github.com/nguyenvanhoang0/Lilikan/pull/1650) ([P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md)): phần M6, M10 chưa nối, và màn chưa đọc `pulled_items`. TL sửa 1/1 theo [kiểm định mã nguồn 1/1 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0548.md), mục 3.
 
 - **Làn** A · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, M6), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md) ([P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) đã gộp #1650); **Mở khóa** —
@@ -39,6 +39,7 @@ Nhập gói, chọn Lấy «Ai đốt ghe», Giữ «Chìa khóa», mà máy nà
 | 5 | Lấy mệnh đề đang có mà gói trỏ hồ sơ đã gộp | — | từ chối như nay, `fields` nêu thêm loại của đích; xem trước đã mờ «Lấy» kèm lý do |
 | 6 | Sao chép một mệnh đề kéo theo mệnh đề khác | — | màn kể mục bị kéo, chọn sẵn «Giữ bản máy», đổi được; nhập xong. Nay màn không kể và lượt nhập báo lỗi |
 | 7 | Nhập lại đúng gói; chạy tiếp sau khi ngắt | giữa hai lô | không hỏi thêm mục nào; kiểm lại như lượt đầu |
+| 7b | Luật «bản ghi con có được nạp không» đang viết hai lần: lúc kiểm trước (`choices.rs`, `loads_children`) và lúc ghi (`children.rs`) | — | gom về một hàm; chưa gom được thì một ca so hai bên ở mọi kiểu lựa chọn của mục cha |
 | 8 | 5.000 bản ghi | — | phép kiểm thêm dưới 0,5 giây; ghi số đo |
 
 ## Phạm vi sửa

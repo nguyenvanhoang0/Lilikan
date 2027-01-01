@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2027-01-01 04:55 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, cây gia đình, bảng xưng hô.
-- **Bản sửa của** Không có. Phần 2 của [P-G56](P-G56-thu-tu-cac-con-va-xung-ho.md), tách 1/1: không cần màn nên làm trước [P-E38](P-E38-noi-man-quan-he.md). MD-320 ở [đối chiếu mục đích 1/1 2:22](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0222-quan-he.md); TL sửa 1/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0330.md). TL sửa 31/12 theo mô phỏng [#1756](https://github.com/nguyenvanhoang0/Lilikan/pull/1756).
+- **Bản sửa của** Không có. Phần 2 của [P-G56](P-G56-thu-tu-cac-con-va-xung-ho.md), tách 1/1: không cần màn nên làm trước [P-E38](P-E38-noi-man-quan-he.md). MD-320 ở [đối chiếu mục đích 1/1 2:22](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0222-quan-he.md); TL sửa 1/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0330.md). TL sửa 31/12 theo mô phỏng [#1756](https://github.com/nguyenvanhoang0/Lilikan/pull/1756). TL sửa 31/12 theo mô phỏng [#1764](https://github.com/nguyenvanhoang0/Lilikan/pull/1764). TL sửa 1/1 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0530.md).
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1756 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** —; **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md)
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1764 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** —; **Mở khóa** [P-G83](P-G83-qua-doi-thi-con-ho-hang.md), [P-E38](P-E38-noi-man-quan-he.md)
 
 ## Mục lục đọc
 
@@ -33,7 +33,8 @@ Cha Hạnh lấy vợ kế ở Chương 30. Trong cây gia đình có người �
 
 | # | Tình huống | Ngắt | Được |
 |---|---|---|---|
-| 1 | Cha Hạnh lấy vợ kế ở Chương 30; nhìn từ Hạnh ở Chương 31; ở Chương 29 | — | «mẹ kế»; chưa có vai. Chồng sau của mẹ là «cha dượng». Chỉ khi người đó không phải cha mẹ đã ghi |
+| 1 | Cha Hạnh lấy vợ kế ở Chương 30; nhìn từ Hạnh ở Chương 31; ở Chương 29 | — | «mẹ kế»; chưa có vai. Chồng sau của mẹ là «cha dượng». **Chỉ khi Hạnh đã ghi mẹ ruột (cha ruột) là người khác** |
+| 1b | Đã ghi Hải là cha Hạnh, Hải và Lan là vợ chồng, chưa ghi ai là mẹ | không gọi Lan là «mẹ kế», vì rất có thể là mẹ ruột ghi thiếu: trả đường đi «vợ của cha» |
 | 2 | Cha lấy dì ruột của Hạnh | — | vẫn «dì», kèm đường đi phụ «vợ của cha» |
 | 3 | Anh chị em của chồng, của vợ | — | «anh chồng», «chị chồng», «em chồng», «anh vợ», «chị vợ», «em vợ»; chưa biết ai lớn hơn thì hai từ |
 | 4 | Vợ của em chồng, cụ, con riêng của mẹ kế | — | không có từ: trả **đường đi bằng mã**, màn ghép chữ «vợ của em chồng» |
@@ -49,8 +50,8 @@ Cha Hạnh lấy vợ kế ở Chương 30. Trong cây gia đình có người �
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
-- Đường đi là danh sách chặng { `role`: `father`, `mother`, `parent`, `child`, `spouse`, `sibling`; `ended`: có hay không; `gender?` của người ở cuối chặng, để màn chọn «vợ» hay «chồng» }, tính từ người đang nhìn. Lên rồi xuống qua cùng cha mẹ thì gộp thành một chặng `sibling`; tối đa **bốn chặng sau khi gộp**, quá thì trống.
-- Gắn vào đâu: `path` ở từng người của `rel_family_get`, trống khi người đó đã có vai; `extra_path` ở từng người của `rel_kinship_get`, chỉ dùng cho ca 2 (vai «mẹ kế», «cha dượng» bị vai cũ che).
+- Đường đi là danh sách chặng { `role`: `father`, `mother`, `parent`, `child`, `spouse`, `sibling`; `ended`: có hay không; `gender?` và `profile_id` của người ở cuối chặng: màn chọn được «vợ» hay «chồng», và lấy tên gọi của người ở giữa từ bảng xưng hô («em chồng») để ghép «vợ của em chồng»; người đó còn hai từ thì ghi cả hai }, tính từ người đang nhìn. Lên rồi xuống qua cùng cha mẹ thì gộp thành một chặng `sibling`, chỉ khi hai chặng cùng `ended`; tối đa **bốn chặng sau khi gộp**, quá thì trống.
+- Gắn vào đâu: `path` ở từng người của `rel_family_get`, trống khi người đó đã có vai; `extra_path` ở từng người của `rel_kinship_get`, chỉ dùng cho ca 2 (vai «mẹ kế», «cha dượng» bị vai cũ che); có nhiều đường thì chọn theo ca 6.
 - Vai mới thêm vào **cuối** bảng thứ tự vai, mẹ kế trước, anh chị em của vợ chồng sau. Ca 3 so tuổi với người vợ, người chồng ở giữa. Ca 6: chắc chắn trước, chưa rõ sau, đã kết thúc sau cùng; rồi ít chặng hơn; rồi theo mã quan hệ.
 - Con riêng của mẹ kế sau khi ly hôn vẫn có đường đi, chặng vợ chồng mang `ended`.
 - `rel_family_get` nay đọc đồ thị ba lần: được gộp còn một lần để giữ ca 8.
@@ -60,7 +61,7 @@ Cha Hạnh lấy vợ kế ở Chương 30. Trong cây gia đình có người �
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-06.
-- **Ngoài miền:** nhà thông gia; xưng hô theo vùng; họ hàng bên người đã mất (câu 48 ở Kế hoạch đợt 5 và 6).
+- **Ngoài miền:** nhà thông gia; xưng hô theo vùng; họ hàng bên người đã mất ([P-G83](P-G83-qua-doi-thi-con-ho-hang.md) làm tiếp; ở phiếu này mọi cạnh đã qua là chấm dứt).
 
 ## Tiến độ
 

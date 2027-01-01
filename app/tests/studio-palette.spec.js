@@ -56,6 +56,9 @@ async function openStory(page, count, at, { query = "", titles = {} } = {}) {
       const sample = state.docs[first.doc_id];
       const make = (value, doc) => {
         const copy = structuredClone(sample);
+        // Sổ phiên bản giữ cả chữ của các mốc trong ngày: nhân 3.000 lần thì tràn sessionStorage. Bỏ sổ thì bộ
+        // lệnh mẫu coi là Doc một phiên bản.
+        delete copy.versions;
         copy.content.content[0].content = [
           { type: "text", text: `Chữ của Chương ${value}.` },
         ];

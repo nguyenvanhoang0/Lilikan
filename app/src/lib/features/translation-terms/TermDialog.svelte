@@ -14,6 +14,7 @@
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { askAboutForm, retyped } from "../../workspace/pending-form.svelte";
   import { longPair, shortLanguage, statusName } from "./labels";
   import ProfileCombo from "./ProfileCombo.svelte";
   import {
@@ -116,6 +117,16 @@
       title: term.profile?.title ?? t("translation_terms.profile.gone"),
     };
   }
+
+  askAboutForm({
+    open: () => open,
+    dirty: () =>
+      retyped(source, row?.source_text ?? prefilled?.title) ||
+      retyped(target, row?.target_text) ||
+      retyped(note, row?.note ?? undefined),
+    sending: () => busy,
+    discard: cancel,
+  });
 
   $effect(() => {
     if (open && !pickProfile)

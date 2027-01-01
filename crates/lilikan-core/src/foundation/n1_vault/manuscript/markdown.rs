@@ -61,12 +61,14 @@ impl Parser {
             return self.push(Block {
                 kind: BlockKind::Heading(level),
                 label: None,
+                mark: None,
+                centered: false,
                 content,
             });
         }
         if is_scene_break(trimmed) {
             self.close()?;
-            return self.push(Block::bare(BlockKind::SceneBreak));
+            return self.push(Block::scene_break(trimmed));
         }
         let in_list = matches!(self.open, Some((Some(_), _)));
         if let Some((label, content)) = list_item(trimmed)
@@ -101,6 +103,8 @@ impl Parser {
         self.push(Block {
             kind: BlockKind::Paragraph,
             label,
+            mark: None,
+            centered: false,
             content,
         })
     }

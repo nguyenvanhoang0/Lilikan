@@ -12,6 +12,14 @@ export interface VersionBook {
   readonly contents: Readonly<Record<string, JsonValue>>;
 }
 
+// Việc của nhóm «24 giờ qua» do nơi giữ sổ làm.
+export interface DayMarkActions {
+  // Số tiếng của các mốc đã đọc, theo mã mốc.
+  readonly words: ReadonlyMap<string, number>;
+  readonly count: (revisionId: string) => Promise<void>;
+  readonly open: (mark: RevisionInfo, name: string, command: string) => void;
+}
+
 export function versionOf(
   list: VerListRes,
   versionId: string,
@@ -48,6 +56,29 @@ export function sessionMarks(
       return true;
     });
 }
+
+// Mốc trong 24 giờ qua của một phiên bản, mới trước. Bản cuối của phiên bản là chữ đang có nên không kê.
+export function dayMarks(
+  list: VerListRes,
+  versionId: string,
+): { readonly points: RevisionInfo[]; readonly saves: RevisionInfo[] } {
+  const tip = versionOf(list, versionId)?.tip_revision_id;
+  const own = (items: readonly RevisionInfo[]) =>
+    items
+      .filter(
+        (item) => item.version_id === versionId && item.revision_id !== tip,
+      )
+      .toReversed();
+  return {
+    points: own(list.last_day.day_points),
+    saves: own(list.last_day.latest_saves),
+  };
+}
+
+export const hasDayMarks = (list: VerListRes, versionId: string): boolean => {
+  const { points, saves } = dayMarks(list, versionId);
+  return points.length + saves.length > 0;
+};
 
 // Lần lưu cuối có đổi chữ của một phiên bản; bản vừa chép, chưa sửa thì không có.
 export function lastEdited(

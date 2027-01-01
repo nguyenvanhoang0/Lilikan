@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 04:55 (UTC+07:00)
 - **Ảnh hưởng đến** Bộ lịch, hộp chọn mẫu.
-- **Bản sửa của** Không có. MD-326, MD-327 ở [đối chiếu mục đích 1/1 4:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0417-lich.md); gom một phiếu vì cùng Bộ lịch.
+- **Bản sửa của** Không có. MD-326, MD-327 ở [đối chiếu mục đích 1/1 4:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0417-lich.md); gom một phiếu vì cùng Bộ lịch. TL sửa 1/1 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0530.md).
 
 - **Làn** B · **Bước** Đợt 5 · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E40](P-E40-noi-man-lich.md), [P-F31](P-F31-doi-ten-thang-them-bot-thang.md); **Mở khóa** —
@@ -25,13 +25,13 @@
 | # | Tình huống | Được |
 |---|---|---|
 | 1 | Ca đầu ở Mục tiêu | 40 cảnh đọc theo năm 812; giờ đã ghi của cảnh không đổi; có Hoàn tác |
-| 2 | Vừa chọn mẫu mà Truyện đã có cảnh ghi giờ | mời một lần «Cảnh đầu tiên là ngày nào?», bỏ qua được, không hỏi lại |
-| 3 | Đã có cảnh ghi **theo lịch** này, đổi neo | hỏi «Giữ ngày đã ghi» hay «Giữ thời điểm» như P-F31 ca 9 |
+| 2 | Vừa chọn mẫu mà Truyện đã có cảnh ghi giờ | một bước trong chính lượt tạo lịch: «Cảnh đầu tiên là ngày nào?», bỏ qua được; tạo xong thì không hỏi nữa, nên không cần nhớ gì |
+| 3 | Đã có cảnh ghi **theo lịch** này, đổi neo | luôn **giữ thời điểm**: hộp nêu «10 cảnh ghi theo lịch sẽ đổi ngày hiện», không có lựa chọn «Giữ ngày đã ghi», vì chọn vậy thì ngày vừa đặt không có tác dụng. Là ngoại lệ của P-F31 ca 9 |
 | 4 | Ngày không có trong lịch (30 tháng 2), năm trước năm 1 | báo ngay ở ô; nhận năm âm |
 | 5 | Ô neo bằng số ngày | còn, ở dưới cùng |
-| 6 | «Lấy từ Truyện khác…» ở chỗ chọn mẫu | liệt kê Truyện có lịch: tên Truyện, tên lịch, ngày mẫu; chọn thì **chép** bậc, tên gọi, mẫu hiển thị, neo thành lịch riêng |
+| 6 | «Lấy từ Truyện khác…» ở chỗ chọn mẫu | liệt kê Truyện có lịch: tên Truyện, tên lịch, ngày mẫu; chọn thì **chép** bậc, tên gọi, mẫu hiển thị, neo, luật nhuận và mã mẫu gốc («Dựng lại từ mẫu» vẫn chạy) thành lịch riêng |
 | 7 | Sửa lịch ở Truyện này sau khi chép | Truyện kia không đổi, và ngược lại |
-| 8 | Không Truyện nào có lịch; Truyện kia ở Lưu trữ | không hiện mục; có trong danh sách, ghi «Lưu trữ» |
+| 8 | Không Truyện nào có lịch; Truyện kia ở Lưu trữ | không hiện mục; có trong danh sách, ghi «Lưu trữ». Lịch đã bỏ thì không liệt kê; Truyện đang tắt Lịch thì vẫn chép được |
 | 9 | Kho chỉ đọc; gửi lại cùng `op_id` | mờ kèm lý do; một lịch |
 
 ## Phạm vi sửa

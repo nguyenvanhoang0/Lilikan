@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E79`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E79`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -24,7 +24,7 @@
 | 9 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–73 | 1–73 | 348 |
 | 10 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 163–175 | 163–175 | 252 |
 | 11 | `app/src/lib/features/wiki-browse/live.ts` | dòng 53–74 | 53–74 | 108 |
-| 12 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 77–84 | 77–84 | 244 |
+| 12 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 77–84 | 77–84 | 270 |
 
 ## Mục tiêu
 

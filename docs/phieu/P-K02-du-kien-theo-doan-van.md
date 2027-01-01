@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** M7, `timeline.v1`, `moc.v1`.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 8. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 5, 6 (TL 29/12). TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). Phần nguồn (từ P-K21 cũ) tách ra P-K23, để phiếu đợt 4 không chờ phiếu đợt 5 (báo cáo 17:30 mục 11). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md). TL sửa 31/12 theo câu 2 của duyệt [#1536](https://github.com/nguyenvanhoang0/Lilikan/pull/1536). TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 31/12 theo mô phỏng [#1758](https://github.com/nguyenvanhoang0/Lilikan/pull/1758).
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 8. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 5, 6 (TL 29/12). TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). Phần nguồn (từ P-K21 cũ) tách ra P-K23, để phiếu đợt 4 không chờ phiếu đợt 5 (báo cáo 17:30 mục 11). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md). TL sửa 31/12 theo câu 2 của duyệt [#1536](https://github.com/nguyenvanhoang0/Lilikan/pull/1536). TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 31/12 theo mô phỏng [#1758](https://github.com/nguyenvanhoang0/Lilikan/pull/1758). TL sửa 31/12 theo mô phỏng [#1766](https://github.com/nguyenvanhoang0/Lilikan/pull/1766). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md).
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N10), Hợp đồng · **Mô phỏng** #1758 cần vòng 2 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md) ([P-M85](P-M85-codec-goi-du-kien-theo-moc.md) đã gộp #1536) ([P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) đã gộp #1462) ([P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) đã gộp #1651); **Mở khóa** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N10), Hợp đồng · **Mô phỏng** #1766 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md) ([P-M85](P-M85-codec-goi-du-kien-theo-moc.md) đã gộp #1536) ([P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) đã gộp #1462) ([P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) đã gộp #1651); **Mở khóa** [P-K01](P-K01-du-kien-theo-moc-the-gioi.md)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K02`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**7 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K02`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,8 +17,9 @@
 | 2 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 1–174 | 1–174 | 817 |
 | 3 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 21–241 | 21–241 | 677 |
 | 4 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 80–130 | 80–130 | 169 |
-| 5 | `docs/phat-trien/sqlite/workspace/m07_moc/0002_bo_sung_bien_va_dong.sql` | dòng 10–60 | 10–60 | 318 |
-| 6 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 88–128 | 88–128 | 203 |
+| 5 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 270–365 | 270–365 | 359 |
+| 6 | `crates/lilikan-core/src/modules/m07_facts/package/rows.rs` | dòng 1–101 | 1–101 | 252 |
+| 7 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 240–335 | 240–335 | 407 |
 
 ## Mục tiêu
 
@@ -48,6 +49,9 @@
 | 9 | Trường nhiều điều: Hạnh đang «gãy tay», từ đoạn 5 Chương 7 thêm «sốt» | cả hai còn |
 | 10 | Dữ kiện bắt đầu ở đoạn 7 của Chương 9, và một điều «chỉ trong Chương 9» | điều «chỉ trong Chương này» thắng trong **trọn** Chương 9; dữ kiện kia có hiệu lực từ Chương 10. Không báo mâu thuẫn |
 | 11 | Cảnh đang mất chỗ trong bài, tra dữ kiện bắt đầu giữa chính Chương đó | «không chắc»: chưa biết cảnh đứng trước hay sau |
+| 12 | Cất Chương 12; khôi phục | «cụt hai ngón» tính từ đầu Chương kế còn lại, «không chắc», như [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md) ca 12d; về đúng đoạn 7, hết «không chắc» |
+| 13 | Đếm và chuyển mốc của Chương 12 (P-G71 ca 16) | gồm cả mốc ở đoạn văn; chuyển thì thành đầu Chương đích, cả hai bản ghi dùng chung neo cùng đổi, một Hoàn tác |
+| 14 | Hai mốc ở đoạn 3 và đoạn 7 của cùng Chương, cất Chương đó | tính theo thứ tự cũ giữa chúng; bản ghi sau thắng từ Chương kế, không «Cần đối chiếu» |
 
 ## Phạm vi sửa
 
@@ -56,9 +60,9 @@
 ## Hợp đồng
 
 - Biên `anchor` là neo của N3, chủ `m07_moc`, trên bản chính của Chương.
-- `timeline.v1.narrative_units` trả thêm, đều tùy chọn: phần bản văn và thứ tự của phần đó trong Chương, mã đoạn, độ lệch, và cờ cảnh đang mất chỗ. `moc.v1` thêm biên `anchor` kèm ID neo.
+- `timeline.v1.narrative_units` trả thêm, đều tùy chọn: phần bản văn và thứ tự của phần đó trong Chương, mã đoạn, độ lệch, và cờ cảnh đang mất chỗ. `moc.v1` thêm biên `anchor` kèm `anchor_id`, trường tùy chọn, vắng ở các dạng biên khác.
 - M7 có điểm nối khi lưu Doc để neo đi theo chữ: khai vai neo ở `span_roles`, đăng ký ở **cuối** `anchor_hooks` của `state.rs` (nay chỉ có Timeline và Wiki). Chưa đăng ký thì neo đứng yên trong app dù bộ thử lõi xanh.
-- Codec [P-M85](P-M85-codec-goi-du-kien-theo-moc.md) **phải mang được neo ngay ở phiếu này**: từ chối sao lưu vì một dữ kiện là không chấp nhận được. Phép kiểm «được đè khi nhập» đang dùng chung danh sách dạng đọc được: tách ra, để lượt nhập không đè mất hàng có neo.
+- Codec [P-M85](P-M85-codec-goi-du-kien-theo-moc.md) (giữ số phiên bản 1, gói cũ vắng cột thì trống) **phải mang được neo ngay ở phiếu này**: từ chối sao lưu vì một dữ kiện là không chấp nhận được. Phép kiểm «được đè khi nhập» đang dùng chung danh sách dạng đọc được: tách ra, danh sách «mang được trong gói» riêng với «đọc được», để lượt nhập không đè mất hàng ở dạng gói chưa mang được. Làm hai phần, mỗi phần một commit: đọc ghi neo và hợp đồng; rồi codec, việc `moc_unresolved`, đăng ký ở `state.rs`.
 - **Nếu phiếu này ghi `evidence_id`:** dữ kiện có bằng chứng gắn vào hồ sơ hay quan hệ thì sao lưu, phục hồi được nhưng nhập gói báo `io.unreadable`, vì N1 ghi bằng chứng sau dữ kiện. Khi đó thêm phần sửa thứ tự ghi ở `n1_vault/import/` vào Phạm vi (phiếu cho phép) cùng một ca nhập gói.
 
 ## Miền hỗ trợ
