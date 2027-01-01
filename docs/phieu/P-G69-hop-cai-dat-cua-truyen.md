@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**14 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G69`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G69`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n6_framework/configuration/setting.rs` | dòng 1–136 | 1–136 | 526 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 93–99 | 93–99 | 38 |
-| 3 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 620–662 | 620–662 | 231 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 93–99 | 93–99 | 46 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 620–662 | 620–662 | 179 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 470–500 | 470–500 | 132 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 105–138 | 105–138 | 158 |
 | 6 | `crates/lilikan-core/src/modules/m01_idea/use_targets.rs` | dòng 20–50 | 20–50 | 205 |
@@ -26,7 +26,7 @@
 | 11 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 286–326 | 286–326 | 170 |
 | 12 | `app/src/lib/features/structure/renumber.ts` | dòng 20–45 | 20–45 | 130 |
 | 13 | `app/src/lib/features/structure/LiveChapters.svelte` | dòng 112–126 | 112–126 | 81 |
-| 14 | `app/src/lib/features/library/draft-moves.ts` | dòng 86–112 | 86–112 | 152 |
+| 14 | `app/src/lib/features/library/draft-moves.ts` | dòng 86–112 | 86–112 | 175 |
 
 ## Mục tiêu
 

@@ -16,9 +16,9 @@
 | 1 | `crates/lilikan-core/src/modules/m03_rel/direct/data.rs` | dòng 20–110 | 20–110 | 312 |
 | 2 | `crates/lilikan-core/src/modules/m03_rel/package/wire.rs` | dòng 40–110 | 40–110 | 268 |
 | 3 | `docs/phieu/P-G06-quan-he-ket-thuc-truoc-truyen.md` | dòng 29–60 | 29–60 | 595 |
-| 4 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 1–215 | 1–215 | 695 |
-| 5 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 222–380 | 222–380 | 574 |
-| 6 | `crates/lilikan-core/src/modules/m03_rel/direct/family/types.rs` | dòng 118–165 | 118–165 | 248 |
+| 4 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 1–215 | 1–215 | 678 |
+| 5 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 222–380 | 222–380 | 664 |
+| 6 | `crates/lilikan-core/src/modules/m03_rel/direct/family/types.rs` | dòng 118–165 | 118–165 | 179 |
 | 7 | `crates/lilikan-core/src/modules/m03_rel/direct/coverage.rs` | dòng 1–45 | 1–45 | 275 |
 | 8 | `crates/lilikan-core/src/modules/m03_rel/commands.rs` | dòng 85–105 | 85–105 | 78 |
 | 9 | `crates/lilikan-core/src/contracts/rel.rs` | dòng 60–80 | 60–80 | 91 |

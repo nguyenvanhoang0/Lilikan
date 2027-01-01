@@ -9,19 +9,19 @@
 
 ## Mục lục đọc
 
-**9 mục · khoảng 5.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F76`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 5.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F76`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 10–85 | 10–85 | 948 |
 | 2 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 140–160 | 140–160 | 529 |
-| 3 | `app/src/lib/features/translation-terms/TermsList.svelte` | dòng 1–200 | 1–200 | 778 |
-| 4 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 105–175 | 105–175 | 199 |
+| 3 | `app/src/lib/features/translation-terms/TermsList.svelte` | dòng 1–200 | 1–200 | 779 |
+| 4 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 105–175 | 105–175 | 198 |
 | 5 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 118–132 | 118–132 | 198 |
 | 6 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 18–28 | 18–28 | 186 |
-| 7 | `app/src/lib/features/translation-terms/TermsPage.svelte` | dòng 1–607 | 1–607 | 1.874 |
-| 8 | `app/src/lib/features/translation-terms/TermDialog.svelte` | dòng 1–200 | 1–200 | 737 |
-| 9 | `app/src/lib/features/translation-terms/terms.ts` | dòng 60–90 | 60–90 | 136 |
+| 7 | `app/src/lib/features/translation-terms/TermsPage.svelte` | dòng 1–607 | 1–607 | 1.901 |
+| 8 | `app/src/lib/features/translation-terms/TermDialog.svelte` | dòng 1–200 | 1–200 | 784 |
+| 9 | `app/src/lib/features/translation-terms/terms.ts` | dòng 60–90 | 60–90 | 134 |
 
 ## Mục tiêu
 

@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2027-01-01 10:40 (UTC+07:00)
 - **Ảnh hưởng đến** Lịch, giờ của cảnh, sự kiện, hai mốc gốc.
-- **Bản sửa của** Không có. Tách 1/1 từ [P-F31](P-F31-doi-ten-thang-them-bot-thang.md) theo mô phỏng [#1802](https://github.com/nguyenvanhoang0/Lilikan/pull/1802). MD-68, MD-69; chủ dự án chốt 31/12, câu 30. TL sửa 1/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1130.md).
+- **Bản sửa của** Không có. Tách 1/1 từ [P-F31](P-F31-doi-ten-thang-them-bot-thang.md) theo mô phỏng [#1802](https://github.com/nguyenvanhoang0/Lilikan/pull/1802). MD-68, MD-69; chủ dự án chốt 31/12, câu 30. TL sửa 1/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1130.md). TL sửa 1/1 theo mô phỏng [#1830](https://github.com/nguyenvanhoang0/Lilikan/pull/1830). TL sửa 31/12 theo mô phỏng [#1830](https://github.com/nguyenvanhoang0/Lilikan/pull/1830).
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N5), Hợp đồng · **Trạng thái** cho · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N5), Hợp đồng · **Mô phỏng** #1830 cần vòng 2 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G84](P-G84-su-kien-chi-biet-nam.md) ([P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md) đã gộp #1677); **Mở khóa** [P-F31](P-F31-doi-ten-thang-them-bot-thang.md)
 
 ## Mục lục đọc
 
-**8 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G87`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**12 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G87`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,7 +20,11 @@
 | 5 | `crates/lilikan-core/src/modules/m05_cal/label.rs` | dòng 200–220 | 200–220 | 110 |
 | 6 | `crates/lilikan-core/src/modules/m05_cal/label.rs` | dòng 265–370 | 265–370 | 450 |
 | 7 | `crates/lilikan-core/src/modules/m05_cal/commands/calendars.rs` | dòng 175–265 | 175–265 | 312 |
-| 8 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 200–210 | 200–210 | 360 |
+| 8 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 200–210 | 200–210 | 375 |
+| 9 | `crates/lilikan-core/src/modules/m05_cal/label.rs` | dòng 17–58 | 17–58 | 125 |
+| 10 | `crates/lilikan-core/src/modules/m05_cal/event_time.rs` | dòng 60–174 | 60–174 | 345 |
+| 11 | `crates/lilikan-core/src/modules/m05_cal/origins.rs` | dòng 1–121 | 1–121 | 479 |
+| 12 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 1–120 | 1–120 | 656 |
 
 ## Mục tiêu
 
@@ -51,7 +55,7 @@ Lịch của truyện có 365 ngày, 40 cảnh đã ghi giờ. Đổi năm thàn
 | 12b | Đổi neo kèm «giữ ngày đã ghi» | — | `input.invalid`, khớp ca 3 của [P-F96](P-F96-lich-dat-ngay-va-lay-tu-truyen-khac.md) |
 | 12c | Số tên thứ khác số ngày của tuần; lịch có tháng nhuận mà đặt quá 12 tên | — | nhận và trả cờ để hộp nhắc; `input.invalid`, vì năm nhuận sẽ mất chữ «nhuận» |
 | 12d | Cảnh và sự kiện «Vỡ đê» cùng ghi ngày 15 tháng 8 | — | sau khi sửa lịch, chọn giữ ngày, vẫn cùng ngày |
-| 13 | Lịch kiểu Gregory có ít nhất một tên tháng tự đặt | — | mọi dạng nhãn có tháng dùng tên, «ngày 11 Trăng Lúa năm 3»; quyết định lúc đọc |
+| 13 | Lịch kiểu Gregory có ít nhất một tên tháng tự đặt | — | mọi dạng nhãn có tháng dùng tên: «Thứ Năm, ngày 11 Trăng Lúa năm 3», dạng ngắn «11 Trăng Lúa năm 3»; quyết định lúc đọc |
 | 14 | Gửi lại cùng `op_id`; sao lưu, nhập gói; kho chỉ đọc | — | một kết quả; đủ tên; `vault.read_only` |
 | 15 | 3.000 cảnh có giờ | — | ghi số đo |
 
@@ -62,7 +66,9 @@ Lịch của truyện có 365 ngày, 40 cảnh đã ghi giờ. Đổi năm thàn
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
-- `cal_update` nhận một **danh sách** thay đổi và lựa chọn giữ ngày; vắng thì như nay. Thêm một loại thay đổi: danh sách tên của một cách gọi. Lệnh mới: xem trước (trả kèm dấu để so ở ca 10), và Hoàn tác.
+- `cal_update` nhận thêm `changes` (**danh sách** thay đổi) và `keep_dates`; trường `change` cũ vẫn nhận, gửi cả hai thì `input.invalid`, vắng `keep_dates` thì như nay. Thêm một loại thay đổi: danh sách tên của một cách gọi. Kết quả thêm `weekday_count_mismatch` cho ca 12c.
+- **Hai lệnh mới:** `cal_update_preview` (nhận `changes`, hoặc mã mẫu khi dựng lại từ mẫu; trả số mục, tên, dấu để so ở ca 10) và `cal_update_undo` (nhận `op_id` của lượt sửa). Cả hai và `cal_update` cần `TimelineReadProvider`: `src-tauri/src/calendar.rs` nay chưa truyền.
+- **Ca 13:** dạng đầy đủ «{thu}, {ngay.ten} {ngay} {thangten} {nam.ten} {nam}», dạng ngắn «{ngay} {thangten}[ {nam.ten} {nam}]». «Tự đặt» là có ít nhất một tên khác danh sách của mẫu `greg`.
 - **Mục nào phải dời:** chỉ mục được **nhập theo lịch**. Cảnh đã nhớ cách nhập; sự kiện và hai mốc gốc thì [P-G84](P-G84-su-kien-chi-biet-nam.md) ca 15 ghi thêm. Không rõ cách nhập thì coi là theo phút, giữ nguyên.
 - Dời xong thì xét lại các việc thiếu giờ **một** lần cho cả lượt.
 - Hoàn tác phải nhớ giờ cũ của mọi mục đã dời. Đề xuất một sự kiện `core_events` mang `op_id`; cách nhớ và cỡ dữ liệu ở 3.000 cảnh nêu ở kế hoạch.

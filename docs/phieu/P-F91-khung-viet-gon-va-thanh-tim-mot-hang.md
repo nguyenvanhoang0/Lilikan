@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 18:15 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo.
-- **Bản sửa của** Không có. Gộp P-F81, P-F83 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án yêu cầu 31/12 17:59, kèm ảnh ba khung và thanh Tìm bị xuống hàng; 18:01 thêm việc bỏ viền focus của vùng viết. TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md). TL sửa 1/1 theo [kiểm định mã nguồn 1/1 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0348.md). Hàng 7c và ca 5c, 10 của Phần 2 từ [đối chiếu giao diện 1/1 13:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1313-soan-thao.md). Ca 6b, 6c của Phần 3 từ [đối chiếu giao diện 1/1 14:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1412-soan-thao-tab.md).
+- **Bản sửa của** Không có. Gộp P-F81, P-F83 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án yêu cầu 31/12 17:59, kèm ảnh ba khung và thanh Tìm bị xuống hàng; 18:01 thêm việc bỏ viền focus của vùng viết. TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md). TL sửa 1/1 theo [kiểm định mã nguồn 1/1 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0348.md). Hàng 7c và ca 5c, 10 của Phần 2 từ [đối chiếu giao diện 1/1 13:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1313-soan-thao.md). Ca 6b, 6c của Phần 3 từ [đối chiếu giao diện 1/1 14:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1412-soan-thao-tab.md). Ca 11 của Phần 2 từ [đối chiếu giao diện 1/1 15:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1511-cot-cong-cu.md).
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -100,6 +100,7 @@ Bôi một câu ở đoạn 2 rồi lăn chuột xuống: thanh nổi đi theo c
 | 8 | Khung chỉ đọc có một nút «Chép» trong ô rộng 216 px | thanh ôm sát nút: dùng `autoWidth` của [P-F75](P-F75-phim-ngoac-va-tu-dong-dong-ngoac.md), ở đây chỉ thêm ca thử |
 | 9 | Menu Bố cục mở lần đầu sau khi đổi bố cục: mép phải vượt nút 110 px, che cột công cụ; lần hai thì đúng (HD-319) | `Floating` đặt lại `left` về 0 trước khi đo bề rộng |
 | 10 | Tập trung ở đầu Chương: dải lỗi lưu và thanh Tìm cách thanh định dạng 104 px (HD-467) | hai dải đứng ngay dưới thanh định dạng, khoảng giữ chỗ (`--focus-lead`) nằm dưới chúng; dòng đang viết không nhảy quá chiều cao dải |
+| 11 | Đang Tập trung, Bảng lệnh › «Thêm cảnh dự kiến», «Phiên bản…», hoặc Ctrl+Shift+L (HD-472): cột đang cất nên không thấy gì, tên cảnh gõ tiếp rơi vào **bản văn** | cả ba thoát Tập trung trước rồi mới chạy, qua `outsideFocus` như «Gắn cảnh» |
 
 ### Phạm vi sửa
 

@@ -13,12 +13,12 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 150–250 | 150–250 | 361 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 290–324 | 290–324 | 125 |
-| 3 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 534–627 | 534–627 | 315 |
-| 4 | `app/src/lib/features/structure/MoveDialog.svelte` | dòng 78–126 | 78–126 | 184 |
-| 5 | `app/src/lib/features/structure/renumber.ts` | dòng 70–90 | 70–90 | 106 |
-| 6 | `app/src/lib/features/library/draft-moves.ts` | dòng 85–113 | 85–113 | 154 |
+| 1 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 150–250 | 150–250 | 345 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 290–324 | 290–324 | 117 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 534–627 | 534–627 | 372 |
+| 4 | `app/src/lib/features/structure/MoveDialog.svelte` | dòng 78–126 | 78–126 | 172 |
+| 5 | `app/src/lib/features/structure/renumber.ts` | dòng 70–90 | 70–90 | 126 |
+| 6 | `app/src/lib/features/library/draft-moves.ts` | dòng 85–113 | 85–113 | 178 |
 | 7 | `docs/phieu/P-A96-chuong-moi-dung-cuoi-quyen.md` | dòng 26–60 | 26–60 | 430 |
 
 ## Mục tiêu

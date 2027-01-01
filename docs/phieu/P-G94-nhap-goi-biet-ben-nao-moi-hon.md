@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 14:32 (UTC+07:00)
 - **Ảnh hưởng đến** nhập gói giữa hai máy.
-- **Bản sửa của** Không có. [đối chiếu mục đích 1/1 14:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1420-nhap-xuat.md), MD-363 (ý 2, 3), MD-364.
+- **Bản sửa của** Không có. [đối chiếu mục đích 1/1 14:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1420-nhap-xuat.md), MD-363 (ý 2, 3), MD-364. Chủ dự án chốt 1/1 15:11: câu 58. TL sửa 1/1 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1430.md).
 
 - **Làn** A · **Bước** Đợt 5 (trước beta) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md), [P-F98](P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -37,8 +37,11 @@ Ban ngày ở nhà sửa 10 Chương cũ, tối viết nốt Chương 14 trên m
 |---|---|---|---|
 | 1 | Ca đầu ở Mục tiêu | — | như Mục tiêu |
 | 2 | Bản trong gói đã có trong lịch sử ở máy này | — | `local_ahead`: không hỏi, gom một dòng, mở ra xem được tên; vẫn đổi sang «Nhận» được |
+| 2b | Ở máy xách tay khôi phục Chương 14 về bản hôm qua; máy này viết tiếp | `both`, hỏi: chữ cũ có trong lịch sử ở đây nhưng máy kia **đã** sửa |
+| 2c | Ở nhà khôi phục Chương 14 về bản hôm qua; máy xách tay viết tiếp đoạn vừa bỏ | `both`, hỏi, chọn sẵn «Giữ» |
 | 3 | Bản ở máy này đã có trong lịch sử của gói | — | `incoming_ahead`: hỏi, ghi «Gói mới hơn» |
 | 4 | Hai bên cùng sửa; lịch sử đã dọn nên không so được; gói không mang lịch sử | — | `both`: hỏi, ghi «Cả hai máy đều sửa»; không so được thì «Hai bên khác nhau» |
+| 3b | Như 3, không đổi gì ở bảng rồi bấm Nhập | giữa lượt ghi | Chương nhận bản trong gói; bản cũ ở máy này vẫn trong lịch sử; kết quả nêu tên Chương đã nhận |
 | 5 | Hồ sơ Wiki, ý tưởng | — | luôn `both`, vì không có lịch sử |
 | 6 | Chữ giống nhau mà tên, nhãn, chỗ đứng khác | — | theo luật của P-G28, không gắn hướng theo chữ |
 | 7 | Đã chọn Giữ, hôm sau nhập gói mới của máy kia vẫn mang bản cũ đó | — | không hỏi lại |
@@ -55,8 +58,9 @@ Ban ngày ở nhà sửa 10 Chương cũ, tối viết nốt Chương 14 trên m
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
-- So bằng mã mốc và khóa nội dung, không so bằng giờ: đồng hồ hai máy có thể lệch.
-- **Chọn sẵn vẫn là «Giữ trong kho»** ở mọi mục; có chọn sẵn «Nhận» cho «Gói mới hơn» hay không là câu 58 của Kế hoạch đợt 5 và 6, chờ chủ dự án. Viết chỗ này thành một hàm để đổi một dòng.
+- **So cả dãy mốc**, không so một bản: «Gói mới hơn» chỉ khi toàn bộ dãy mốc của máy này, theo đúng thứ tự, là phần đầu dãy của gói; chiều ngược lại cũng vậy; còn lại là `both`. Khôi phục bản cũ tạo mốc mới có đúng chữ cũ, nên so riêng nội dung sẽ nhầm. Không so bằng giờ: đồng hồ hai máy có thể lệch.
+- **Ca 7:** nhớ cặp (mã Chương, khóa nội dung đã từ chối) ở phần thiết lập của máy, không đi theo sao lưu. Mục đã Giữ nằm trong dòng gom của ca 2, mở ra vẫn đổi sang «Nhận» được.
+- **Chọn sẵn (đã chốt 1/1):** Chương, bản thảo «Gói mới hơn» thì chọn sẵn «Nhận từ gói»; mọi mục còn lại, gồm «Cả hai máy đều sửa», hồ sơ Wiki, ý tưởng, chọn sẵn «Giữ trong kho». B4 dòng 201 ghi khác: ghi Chỗ lệch.
 - Ca 11: [P-A70](P-A70-khoa-trung-sau-hoan-tac-doi.md) đã làm cho lượt Hoàn tác, dùng lại hàm đó.
 - Bảng mục trùng: bản sao thiết kế chưa vẽ nhãn hướng, ghi Chỗ lệch.
 
