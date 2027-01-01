@@ -1,20 +1,34 @@
 <!-- Một dòng của mục Kiểm tra: phần chữ bấm để tới chỗ trên trang, các lệnh ở cuối dòng và hộp hỏi phạm vi bỏ qua
      (phiếu P-B98; A0 `.ck-r`, `.ck-ask`). -->
 <script lang="ts">
+  import type { Snippet } from "svelte";
+  import { t } from "../../i18n/translate";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import type { ActiveWalk } from "./live-text";
   import type { CheckRowData } from "./rows";
 
   interface Props {
     row: CheckRowData;
     asking?: boolean;
     // Dòng đang được tô trên trang; bấm lại thì thôi tô.
-    active?: boolean;
+    active?: ActiveWalk;
+    onstep?: (by: -1 | 1) => void;
     // Thiếu thì dòng chỉ để đọc.
     ongo?: () => void;
     onask?: (open: boolean) => void;
+    // Lượt ghi vừa hỏng của chính dòng này.
+    failure?: Snippet;
   }
 
-  let { row, asking = false, active = false, ongo, onask }: Props = $props();
+  let {
+    row,
+    asking = false,
+    active,
+    onstep,
+    ongo,
+    onask,
+    failure,
+  }: Props = $props();
 
   const id = $props.id();
   let ask = $state<HTMLButtonElement>();
@@ -44,7 +58,8 @@
         <button
           type="button"
           class="go"
-          aria-pressed={active}
+          aria-pressed={active !== undefined}
+          title={row.hint}
           data-go
           onclick={ongo}
         >
@@ -82,6 +97,43 @@
         {/if}
       {/each}
     </div>
+    {@render failure?.()}
+    {#if active?.many}
+      <div class="walk" data-check-walk>
+        <span role="status">
+          {#if active.total === 0}
+            {t("writing_checks.walk.done")}
+          {:else if active.at === null}
+            {t("writing_checks.walk.left", { count: active.total })}
+          {:else}
+            {t("writing_checks.walk.at", {
+              at: active.at,
+              count: active.total,
+            })}
+          {/if}
+        </span>
+        {#if active.total > 0}
+          <button
+            type="button"
+            class="step"
+            aria-label={t("writing_checks.walk.previous")}
+            title={t("writing_checks.walk.previous")}
+            onclick={() => onstep?.(-1)}
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            class="step"
+            aria-label={t("writing_checks.walk.next")}
+            title={t("writing_checks.walk.next")}
+            onclick={() => onstep?.(1)}
+          >
+            ›
+          </button>
+        {/if}
+      </div>
+    {/if}
     {#if asking && row.scopes}
       <div class="ask" {id} role="group" aria-label={row.question}>
         <span>{row.question}</span>
@@ -140,6 +192,11 @@
     background: var(--color-selected);
   }
 
+  /* Còn thấy dòng nào đang tô sau khi rời chuột. */
+  .go[aria-pressed="true"] {
+    background: var(--color-selected);
+  }
+
   button:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
   }
@@ -155,7 +212,9 @@
   }
 
   b {
+    font-size: var(--font-size-body);
     font-weight: var(--font-weight-strong);
+    line-height: var(--line-height-body);
   }
 
   small {
@@ -180,6 +239,14 @@
     background: transparent;
   }
 
+  /* Chế độ tương phản của Windows bỏ màu nền tự đặt. */
+  @media (forced-colors: active) {
+    .dot:not(.pending) {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+
   .action,
   .scope {
     flex: none;
@@ -197,6 +264,28 @@
   .action:disabled {
     color: var(--color-text-muted);
     cursor: default;
+  }
+
+  .walk {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding-inline-start: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .step {
+    flex: none;
+    min-inline-size: calc(var(--space-5) + var(--space-1));
+    min-block-size: calc(var(--space-5) + var(--space-1));
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-accent);
+    font: inherit;
+    font-size: var(--font-size-body);
   }
 
   .ask {
@@ -218,7 +307,7 @@
   }
 
   .scope {
-    border: var(--border-width) solid var(--color-line);
+    border: var(--border-width) solid var(--color-control-line);
     background: var(--color-paper);
     color: inherit;
   }

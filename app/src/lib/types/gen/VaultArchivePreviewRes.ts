@@ -5,4 +5,4 @@ import type { VolumeArchiveOutcome } from "./VolumeArchiveOutcome";
 /**
  * Loại, tên và số sẽ đi cùng nếu lưu trữ ngay lúc này.
  */
-export type VaultArchivePreviewRes = { "item_kind": "chapter", title: string, number: number | null, attached: ArchiveAttached, extra: boolean, } | { "item_kind": "volume", title: string, chapters: number, drafts: number, attached: ArchiveAttached, outcome: VolumeArchiveOutcome, } | { "item_kind": "doc", title: string, versions: number, };
+export type VaultArchivePreviewRes = { "item_kind": "story", title: string, volumes: number, chapters: number, drafts: number, ideas: number, profiles: number, } | { "item_kind": "chapter", title: string, number: number | null, attached: ArchiveAttached, extra: boolean, } | { "item_kind": "volume", title: string, chapters: number, drafts: number, attached: ArchiveAttached, outcome: VolumeArchiveOutcome, } | { "item_kind": "doc", title: string, versions: number, };

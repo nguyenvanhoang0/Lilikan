@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**11 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A93`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A93`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,10 +20,10 @@
 | 5 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 20–48 | 20–48 | 177 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/folder.rs` | dòng 17–174 | 17–174 | 636 |
 | 7 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 1–316 | 1–316 | 873 |
-| 8 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–116 | 1–116 | 491 |
+| 8 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–116 | 1–116 | 562 |
 | 9 | `src-tauri/src/backup/manual.rs` | dòng 54–130 | 54–130 | 234 |
 | 10 | `src-tauri/src/backup/manual.rs` | dòng 366–415 | 366–415 | 229 |
-| 11 | `src-tauri/src/vault/desktop.rs` | dòng 1–45 | 1–45 | 155 |
+| 11 | `src-tauri/src/vault/desktop.rs` | dòng 1–45 | 1–45 | 153 |
 
 ## Mục tiêu
 

@@ -13,6 +13,7 @@
   } from "./sample";
   import type { CheckParagraph } from "./tokens";
   import { namedTexts, type WikiCandidate, type WikiEntry } from "./wiki";
+  import type { ActiveWalk } from "./live-text";
   import WritingChecks from "./WritingChecks.svelte";
 
   interface Props {
@@ -26,7 +27,8 @@
     ongo: (key: string, paragraphNos: readonly number[]) => void;
     // Kết quả đang hiện, để nơi dùng tìm chỗ cần tô.
     report?: CheckReport | null;
-    active?: string;
+    active?: ActiveWalk;
+    onstep?: (by: -1 | 1) => void;
     onclear?: () => void;
   }
 
@@ -40,6 +42,7 @@
     ongo,
     report = $bindable(null),
     active,
+    onstep,
     onclear,
   }: Props = $props();
 
@@ -56,6 +59,7 @@
         limits: language && limitsFor(language),
         names,
         dismissals: sample.book.dismissed,
+        off: sample.book.off,
       }),
   );
 
@@ -88,6 +92,7 @@
   {showNotice}
   {ongo}
   {active}
+  {onstep}
   {onclear}
   onopen={(entry: WikiEntry) =>
     showToast({

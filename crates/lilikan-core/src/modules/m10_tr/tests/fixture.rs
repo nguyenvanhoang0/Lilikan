@@ -32,7 +32,7 @@ pub(super) struct Fixture {
     pub(super) chapter_id: ChapterId,
     pub(super) vi_doc: DocId,
     pub(super) en_doc: DocId,
-    directory: TempDir,
+    pub(super) directory: TempDir,
 }
 
 impl Fixture {
@@ -221,6 +221,7 @@ impl Fixture {
         source: &DocVersionInfo,
     ) -> SetSourceReq {
         SetSourceReq {
+            op_id: OpId::new(),
             context_id: self.context_id,
             translated_doc_id: self.en_doc,
             translated_version_id,

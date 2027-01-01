@@ -116,6 +116,9 @@ while IFS= read -r path; do
     app/src/lib/i18n/vi.json|app/src/lib/samples/workspace.json|app/src/lib/editor/content-schema.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-e57/local-settings.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-k20/citation-list.json) rust=true; giao_dien=true ;;
+    app/tests/fixtures/p-g74/empty-volume-place.json) rust=true; giao_dien=true ;;
+    app/tests/fixtures/p-f76/profile-terms.json) rust=true; giao_dien=true ;;
+    app/tests/fixtures/p-a90/package-export.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-g75/idea-steps.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-g47/paragraph-moves.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-f49/note-steps.json) rust=true; giao_dien=true ;;

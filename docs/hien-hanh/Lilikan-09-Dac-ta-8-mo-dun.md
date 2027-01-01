@@ -1135,7 +1135,7 @@ Một phiên sáng tác có thể gồm sửa nhiều Doc, Wiki và Timeline, du
 | **Tốc độ gõ** | Lấy ký tự gõ đã chốt trong các lượt có ít nhất hai thao tác ở thời điểm khác nhau, chia cho tổng phút của chính các lượt đó. Đổi Doc hoặc nghỉ quá ngưỡng ngắt lượt gõ bắt đầu lượt mới. Nếu tổng thời lượng bằng 0, hiện **Chưa đủ dữ liệu**. |
 | **Thời lượng viết trung bình** | Tổng thời gian viết tích cực chia cho số phiên đã kết thúc có hoạt động viết đủ điều kiện. |
 
-Các [ngưỡng thử](#tham-so-thu) độc lập với nhau. Ví dụ, ba thao tác sửa cùng Doc tại giây 0, 20 và 90 cộng 20 giây hoạt động nếu ngưỡng nghỉ đang là 60 giây.
+Các [ngưỡng thử](#tham-so-thu) độc lập với nhau. Ví dụ, ba thao tác sửa cùng Doc tại giây 0, 20 và 90 cộng 90 giây hoạt động nếu ngưỡng nghỉ đang là 3 phút, và chỉ 20 giây nếu tác giả đặt 1 phút.
 
 **Mục tiêu.** Bắt đầu với một mục tiêu theo số phiên, thời lượng, lượng chữ hoặc số cảnh/chương ở trạng thái đã chọn. Cho tác giả tự đặt kỳ, tạm dừng hoặc đổi chỉ tiêu. Mục tiêu đếm chương hoàn thành trong kỳ dùng thời điểm xác nhận mốc, đếm một lần mỗi chương cho mốc đó trong cùng kỳ. Thay đổi mục tiêu có hiệu lực từ kỳ hoặc mốc được chọn và giữ lịch sử của kỳ trước. Trên kỳ đã tạm dừng, hiển thị **Tạm dừng**. Mặc định dùng tiến độ theo kỳ do tác giả chọn. Chuỗi ngày viết là lựa chọn hiển thị riêng, mặc định tắt: khi bật, tác giả chọn tính một ngày theo có phiên viết hay đạt mục tiêu ngày và số ngày nghỉ mỗi tuần không ngắt chuỗi; mất chuỗi không có thông báo ([đặc tả 02/12 §9](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#nhat-ky)).
 
@@ -1346,7 +1346,7 @@ Phạm vi phát hành chưa chia; sẽ chia lại trên danh mục này.
 | Tham số | Giá trị hoặc ca thử |
 |---|---|
 | Giới hạn phiên | 4 giờ theo thời gian trôi qua. |
-| Ngưỡng nghỉ trong thời gian viết tích cực | 60 giây. |
+| Ngưỡng nghỉ trong thời gian viết tích cực | 3 phút; tác giả chỉnh được từ 1 đến 10 phút (chốt 1/1/2027). |
 | Ngưỡng ngắt lượt gõ | 5 giây. |
 | Mở khóa và bố cục | Thử thao tác nhấp để mở khóa cùng chọn chữ. Thử bố cục ba khung trên màn hình hẹp. |
 
