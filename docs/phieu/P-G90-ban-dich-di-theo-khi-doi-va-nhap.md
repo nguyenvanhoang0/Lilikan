@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 11:35 (UTC+07:00)
 - **Ảnh hưởng đến** bản dịch, dời bản thảo, nhập gói.
-- **Bản sửa của** Không có. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1030.md), mục 1, 2.
+- **Bản sửa của** Không có. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1030.md), mục 1, 2. Ca 12, 13 từ [kiểm định mã nguồn 1/1 11:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/1148.md).
 
 - **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N7) · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G25](P-G25-ban-dich-thuoc-chuong.md) ([P-G75](P-G75-nhap-co-y-tuong-vao-truyen-duoc.md) đã gộp #1752) ([P-G28](P-G28-nhap-goi-nhan-chuong-doi-ten.md) đã gộp #1652); **Mở khóa** [P-F58](P-F58-noi-mo-va-tao-ban-dich.md)
@@ -48,10 +48,12 @@ Sửa bản tiếng Việt ở máy nhà, dịch tiếng Anh ở máy xách tay,
 | 9 | Ngược lại: ở nhà là bản dịch, gói là bản thảo | — | giữ vai ở kho, chữ vẫn nhận được |
 | 10 | Bản dịch trong gói trỏ bản gốc mà kho không có, hay tác giả bỏ qua | — | vào thành bản thảo chưa có nguồn, nêu ở kết quả; không lỗi cả lượt |
 | 11 | Gói cũ; gửi lại cùng `op_id`; Sao chép Truyện | — | như nay; một kết quả; đủ vai và liên kết |
+| 12 | Xuất gói, đưa nháp có mười ý vào Truyện, nhập lại gói cũ; chiều ngược lại | — | ý không bị báo khác nội dung; chọn «Nhận» thì nơi dùng vẫn ở Truyện. Nay `m01_idea/package/` ghi đè ngữ cảnh về Thư viện, nơi dùng mất lối mở bài |
+| 13 | Chương chỉ bị dời chỗ, có bản dịch y hệt ở hai bên | — | xem trước và lượt ghi cho **cùng** kết luận, đọc chung một kết quả ở `ItemMetadata`; nay hai nơi tự tính |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n2_library/`, `crates/lilikan-core/src/foundation/n1_vault/import/`, `crates/lilikan-core/src/modules/m10_tr/`, `contracts/doc_references.rs` và bộ thử; `src-tauri/src/` (chỗ truyền điểm nối); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả, trường mới của kết quả), phiếu cho phép; `app/src/lib/bridge/` (cầu mẫu); tệp sinh. Không migration, không màn.
+`crates/lilikan-core/src/foundation/n2_library/`, `crates/lilikan-core/src/foundation/n1_vault/import/`, `crates/lilikan-core/src/modules/m10_tr/`, `crates/lilikan-core/src/modules/m01_idea/` (phần gói, ca 12), `contracts/doc_references.rs` và bộ thử; `src-tauri/src/` (chỗ truyền điểm nối); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả, trường mới của kết quả), phiếu cho phép; `app/src/lib/bridge/` (cầu mẫu); tệp sinh. Không migration, không màn.
 
 ## Hợp đồng
 
@@ -73,7 +75,7 @@ Sửa bản tiếng Việt ở máy nhà, dịch tiếng Anh ở máy xách tay,
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 4, 7, 8 đỏ trước khi sửa.
+- [ ] Mọi ca của Bảng ca; ca 1, 4, 7, 8, 12 đỏ trước khi sửa.
 - [ ] Bộ thử của P-G75, P-G28, P-G25 đạt; đổi kỳ vọng chỉ ở ca coi bản dịch và Chương là một mục, kể tên ở Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

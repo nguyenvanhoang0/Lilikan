@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 09:50 (UTC+07:00)
 - **Ảnh hưởng đến** Tiến độ, trang Quyển.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 9:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0912-tien-do-dang.md), MD-250, MD-251, MD-252. TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). TL sửa 1/1 theo mô phỏng [#1709](https://github.com/nguyenvanhoang0/Lilikan/pull/1709). TL sửa 1/1 theo mô phỏng [#1722](https://github.com/nguyenvanhoang0/Lilikan/pull/1722). Hàng 11, 12 từ [đối chiếu mục đích 1/1 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1010-tien-do-dang.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 9:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0912-tien-do-dang.md), MD-250, MD-251, MD-252. TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). TL sửa 1/1 theo mô phỏng [#1709](https://github.com/nguyenvanhoang0/Lilikan/pull/1709). TL sửa 1/1 theo mô phỏng [#1722](https://github.com/nguyenvanhoang0/Lilikan/pull/1722). Hàng 11, 12 từ [đối chiếu mục đích 1/1 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1010-tien-do-dang.md). TL sửa 1/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1130.md).
 
 - **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng · **Mô phỏng** #1722 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-G64](P-G64-nhieu-noi-dang-cung-luc.md)
@@ -49,8 +49,8 @@ Sửa năm Chương đã đăng, rải từ Chương 3 đến 41: lượt đọc
 | 9 | Gửi lại cùng `op_id`, cùng và khác danh sách; kho chỉ đọc | một kết quả; `conflict.state`; `vault.read_only` |
 | 9b | Kho cũ chưa có cột mới; sao lưu, phục hồi, nhập gói sau một lượt nhiều Chương | nâng cấp đúng; nhãn và mã lượt còn đủ |
 | 10 | 3.000 Chương, 2.000 lần đăng | thời gian đọc không quá 1,2 lần nay; số câu SQL không theo số Chương |
-| 11 | Đăng lại 30 Chương đã sửa (MD-349) | `pub_record_add_many` nhận thêm cờ «đăng lại»: chỉ nhận Chương **đã có** lần đăng ở nơi đó, Chương chưa đăng thì trả như lý do bị bỏ. Vắng cờ thì như nay |
-| 12 | Hỏi các lần lưu của Chương vừa nhập, đã sửa ngay trong tối nhập (MD-350) | mốc `import` luôn có trong kết quả, kèm dấu để màn ghi «Nhập từ …»; nay bị buổi viết sau đó che mất |
+| 11 | Đăng lại 30 Chương đã sửa (MD-349) | `pub_record_add_many` nhận thêm cờ «bản cập nhật»: loại lần đăng vẫn là `publish`, không phải `republish`; chỉ nhận Chương **đã có** lần đăng ở nơi đó, Chương chưa đăng thì trả như lý do bị bỏ. Vắng cờ thì như nay |
+| 12 | Hỏi các lần lưu của Chương vừa nhập, đã sửa ngay trong tối nhập (MD-350) | mốc `import` (bộ thử tự dựng, không chờ [P-G35](P-G35-ghi-ban-thao-nhap-vao-truyen.md)) luôn có trong kết quả, kèm dấu để màn ghi «Nhập từ …»; nay bị buổi viết sau đó che mất |
 
 ## Phạm vi sửa
 
