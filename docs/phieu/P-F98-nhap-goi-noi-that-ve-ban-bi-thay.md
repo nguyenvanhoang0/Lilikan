@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/transfer/vi.json` | dòng 55–127 | 55–127 | 632 |
-| 2 | `app/src/lib/features/transfer/ImportPackage.svelte` | dòng 1–120 | 1–120 | 467 |
+| 1 | `app/src/lib/features/transfer/vi.json` | dòng 55–127 | 55–127 | 643 |
+| 2 | `app/src/lib/features/transfer/ImportPackage.svelte` | dòng 1–120 | 1–120 | 488 |
 | 3 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 165–205 | 165–205 | 408 |
 
 ## Mục tiêu
@@ -53,9 +53,9 @@ Nhập gói có hồ sơ «Ông Sáu» khác bản trong kho. Màn ghi «Hồ s�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -68,4 +68,35 @@ Nhập gói có hồ sơ «Ông Sáu» khác bản trong kho. Màn ghi «Hồ s�
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 3/3. Đọc thêm đường nhận từ gói của lõi (`import/items.rs`, `apply.rs`, codec từng mô-đun) cho ca 3.
+
+**Loại nào giữ, loại nào thay khi «Nhận từ gói»** (`takenKinds` ở `transfer.ts`; P-G85 dùng bảng này)
+
+| Loại | Lõi làm | Câu |
+|---|---|---|
+| Chương, bản thảo | thêm mốc mới, đổi tên | giữ chữ |
+| Hồ sơ, ý tưởng, cảnh, Arc, quan hệ, loại quan hệ, hệ cấp bậc, cây kỹ năng, lịch, sự kiện | sửa tại chỗ, xóa phần gói không có | thay hẳn |
+| Mệnh đề | như trên; câu trả lời còn chỗ khác dùng thì giữ | thay hẳn |
+| Nơi đăng | xóa rồi ghi lại cả các lần đăng | thay hẳn |
+| Truyện, Quyển | khác tên thì khóa; khác thiết lập thì ghi đè | thay hẳn, gọi là «thiết lập của Truyện» |
+| Ảnh | khác thì khóa | thay hẳn (không hiện khi bị khóa) |
+| Thuật ngữ | không là mục riêng, đi với Truyện; khác thì khóa cả mục Truyện | không có câu |
+| Loại màn chưa biết | | thay hẳn |
+
+**Đã xong:** ca 1, 2, 3 đến 10. Có cả hai nhóm thì câu đầu nêu tên loại: «Chương và bản thảo: chữ đang có…». Mục bị khóa không tính vào câu nào. Câu «thay hẳn» nằm ngay dưới «Áp cho tất cả».
+
+**Chưa làm:** ca 1b. `ImportItem` chỉ có tên trong gói, không có tên đang ở kho; phiếu không cho sửa Rust.
+
+**Chỗ lệch bản sao B4:** dòng 198 hứa mọi bản cũ còn trong lịch sử, sai với mọi loại trừ Chương, bản thảo; cần sửa theo hai câu mới. Dòng «trong gói sửa 05/12» nay có giờ. «Wiki Dùng chung» thành «Hồ sơ Dùng chung». Dải chỉ đọc ở bước chọn gói và dòng «Giữ như máy này» chưa có ở B4.
+
+**Chạm:** #1667, #1698 ở `features/transfer/`: bên gộp sau lấy main.
+
+**Kiểm:** ở thân PR.
+
+**Câu hỏi cho TL**
+
+1. Ca 1b: thêm tên đang ở kho vào `ImportItem` ở phiếu lõi nào?
+2. Mục Truyện, Quyển gọi là «thiết lập của Truyện», vì «Truyện… sẽ thay hẳn» dễ hiểu là mất mọi Chương. Được không?
+3. Khác năm hiện tại thì vẫn ghi đủ năm kèm giờ (HD-259): «31/12/2026 08:15». Giữ vậy?
+
+**Tiêu hao:** 1 phiên.
