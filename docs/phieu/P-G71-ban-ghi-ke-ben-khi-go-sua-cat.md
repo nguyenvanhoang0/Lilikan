@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Dữ kiện theo mốc, Cần xử lý.
 - **Bản sửa của** Không có. Tách 31/12 từ Phần 2 của [P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) theo mô phỏng [#1624](https://github.com/nguyenvanhoang0/Lilikan/pull/1624); MD-232 đến MD-235. TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1730.md). TL sửa 31/12 theo mô phỏng [#1757](https://github.com/nguyenvanhoang0/Lilikan/pull/1757). TL sửa 31/12 theo mô phỏng [#1763](https://github.com/nguyenvanhoang0/Lilikan/pull/1763). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md).
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1763 đã duyệt 1/1 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1763 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) đã gộp #1651); **Mở khóa** [P-G79](P-G79-du-kien-gia-tri-chung-va-chi-trong-chuong.md), [P-K01](P-K01-du-kien-theo-moc-the-gioi.md), [P-K02](P-K02-du-kien-theo-doan-van.md), [P-G77](P-G77-cat-chuong-giu-moc-bac-ky-nang-quan-he.md), [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
 
 ## Mục lục đọc
@@ -86,14 +86,14 @@ Hạnh «mất tích» từ Chương 3, chưa rõ tới đâu; ghi «đã về l
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 11, 12, 13, 15 đỏ trước khi sửa.
-- [ ] Bộ thử của P-M47, P-M58, P-M63, P-M69, P-K06 đạt, chỉ đổi kỳ vọng ở các ca về biên mất và biên chưa rõ, kể tên ở Bàn giao.
+- [x] Mọi ca của Bảng ca; ca 11, 12, 13, 15 đỏ trước khi sửa.
+- [x] Bộ thử của P-M47, P-M58, P-M63, P-M69, P-K06 đạt, chỉ đổi kỳ vọng ở các ca về biên mất và biên chưa rõ, kể tên ở Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -102,4 +102,13 @@ Lệnh và giao diện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 11/11 mục. Đọc thêm: `history.rs`, `reader.rs`, `relations.rs`, `merge.rs`, `kiem_hop_dong.py` (cùng dựng mạch kể hay cùng luật phủ).
+- **Đã xong** ba lỗi ở Mục tiêu. `timeline.v1` có `unit_places` (kèm mục ở Lưu trữ); `moc.v1` có `uncertain_fact_ids`, `empty_after_remove`; migration `0004` thêm `removed_reason_code` (`author`, `undo`, `move`).
+- **Điểm nối cho P-E43** `update_fact_with_neighbours`, `preview_update` (nhận `FactEdit`), `remove_fact_with_neighbours`, `move_chapter_facts`, `count_chapter_facts` (nhận nhiều Chương, để đếm cả Quyển), `undo_facts`; kiểu thay đổi là `FactsChange`. **Cho P-G77** `unit_places`: mục ở Lưu trữ mang `index` của đơn vị còn lại ngay sau nó.
+- **Quyết định khi làm** hàng bị gỡ do chuyển mốc giữ biên cũ, để lấy lại riêng nó không thành «trọn Chương». Chuyển qua hẳn chỗ kết thúc (Chương 3 sang 5 khi bản ghi hết ở 4) cũng gỡ và nêu ra, như đầu trùng cuối. Hồ sơ đã gộp đi: bản trùng ẩn không đếm, không chuyển. Gộp hồ sơ vẫn nối chuỗi theo mạch đang dùng như nay.
+- **Bộ thử cũ đổi kỳ vọng** `uncertain_split` (ca 11); `undo_returns_to_an_archived_chapter`, `facts_at_archived_places_travel_and_line_up_again` (ca 12). `preserve_uncertain_ends` bỏ hàng cuối chưa rõ, nay là `preserve_lost_ends`. `removed_column_keeps_existing_rows_live` và ba ca so hàng đã gỡ chỉ thêm cột mới.
+- **Ngoài Phạm vi sửa** `kiem_hop_dong.py`, `contracts/fixture/tests.rs`, `m04_tl/tests/reader.rs`, `tests/facts_contract.rs` (phương thức và trường mới của hợp đồng); `workspace.json` của app (bộ kiểm mẫu đòi đủ cột); Bất biến 2, 7 của P-M47.
+- **Chạm** #1786 ở `shift.rs`, `package/rows.rs`, `danh_muc_ma.toml`; #1787 ở `package/rows.rs`, `tests/fact_package/`: bên gộp sau lấy `main`.
+- **Câu hỏi cho TL** (1) Tên `moc.fact_changed`, `unit_places`, `removed_reason_code` do tôi đặt vì phiếu không ghi: giữ không? (2) Ca 13 chỉ dời bản ghi **trước** khi đổi đầu; đổi **cuối** thì bản ghi sau đứng yên, như nay: đủ chưa? (3) Mẫu `facts-timeline/sample.ts` còn luật cũ của ca 11: để P-E44 thay bằng lõi thật?
+- **Kiểm** `cargo fmt`, clippy sạch; `cargo test --workspace` đạt trừ ba ca `rebuild_faults` của N5 vì máy chạy bằng root, bằng tài khoản thường thì 8/8; SQLite 2583, hợp đồng 939, `tools/check_*`, `node --test` 723 đạt. Ca đỏ: trả từng cơ chế về hành vi cũ thì ca 11 đến 11c, 12, 12b, 12d, 12e, 13, 14, 15 đến 15e, 16b, 17 đỏ; 12b2, 12c, 15f, 16 không đỏ riêng. Chuyển mốc 1.000 trong 5.000 dữ kiện: 0,21 giây (bản gỡ lỗi).
+- **Tiêu hao** một phiên; không có số đo hạn mức.

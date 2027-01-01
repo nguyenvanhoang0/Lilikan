@@ -167,21 +167,40 @@ def _chuong_cua_canh(db, ctx, scene_id):
     return r[0] if r else None
 
 
-def tl_narrative_units(db, context_id, from_chapter_id, to_chapter_id):
+def tl_unit_places(db, context_id):
     """Tham chiếu rút gọn: trong Chương, lõi thật xếp cảnh theo vị trí chữ của neo; ở đây theo plan_sort_key rồi ID."""
     ctx = B(context_id)
-    chs = [c for (c,) in db.execute('SELECT chapter_id FROM chapter_placements WHERE context_id = ? ORDER BY sort_key, chapter_id', (ctx,))]
-    scenes = db.execute("SELECT scene_id, plan_sort_key FROM tl_scenes WHERE context_id = ? AND planning_code <> 'cut'", (ctx,)).fetchall()
+    con_cho = "o.presence = 'present' AND o.lifecycle IN ('active', 'archived')"
+    chs = db.execute("SELECT p.chapter_id, o.lifecycle = 'archived' OR coalesce(vo.lifecycle = 'archived', 0) FROM chapter_placements p "
+                     'JOIN chapters c ON c.chapter_id = p.chapter_id JOIN objects o ON o.object_id = p.chapter_id '
+                     'LEFT JOIN volumes v ON v.volume_id = p.volume_id LEFT JOIN objects vo ON vo.object_id = p.volume_id '
+                     f'WHERE p.context_id = ? AND c.detached = 0 AND {con_cho} AND (p.volume_id IS NULL OR (v.detached = 0 AND '
+                     f"{con_cho.replace('o.', 'vo.')})) ORDER BY p.sort_key, p.chapter_id", (ctx,)).fetchall()
+    scenes = db.execute("SELECT s.scene_id, s.plan_sort_key, o.lifecycle = 'archived' FROM tl_scenes s JOIN objects o ON o.object_id = s.scene_id "
+                        f"WHERE s.context_id = ? AND s.planning_code <> 'cut' AND {con_cho}", (ctx,)).fetchall()
     theo_ch, chua = {}, []
-    for sid, key in scenes:
+    for sid, key, cat in scenes:
         ch = _chuong_cua_canh(db, ctx, sid)
-        (theo_ch.setdefault(ch, []) if ch else chua).append((key, sid))
-    units = []
-    for ch in chs:
+        if ch:
+            theo_ch.setdefault(ch, []).append((key, sid, cat))
+        elif not cat:
+            chua.append((key, sid))
+    places = []
+    for ch, cat_ch in chs:
         ds = sorted(theo_ch.get(ch, []))
-        units += [('scene', ch, s) for _, s in ds] if ds else [('chapter', ch, None)]
-    units += [('scene', None, s) for _, s in sorted(chua)]
-    return [{'index': i, 'kind': k, 'chapter_id': U(c), 'scene_id': U(s)} for i, (k, c, s) in enumerate(units, 1)]
+        places += [('scene', ch, s, bool(cat or cat_ch)) for _, s, cat in ds]
+        if not ds or (not cat_ch and all(cat for *_, cat in ds)):
+            places.append(('chapter', ch, None, bool(cat_ch)))
+    places += [('scene', None, s, False) for _, s in sorted(chua)]
+    out, i = [], 1
+    for k, c, s, cat in places:
+        out.append({'index': i, 'kind': k, 'chapter_id': U(c), 'scene_id': U(s), 'archived': cat})
+        i += not cat
+    return out
+
+
+def tl_narrative_units(db, context_id, from_chapter_id, to_chapter_id):
+    return [{k: v for k, v in p.items() if k != 'archived'} for p in tl_unit_places(db, context_id) if not p['archived']]
 
 
 def tl_scene_get(db, context_id, ids):
@@ -380,18 +399,47 @@ def _moc_nhieu_dieu(db, context_id, attribute_code):
                       'AND d.attribute_code = ? AND d.many = 1', (B(context_id), attribute_code)).fetchone() is not None
 
 
-def _moc_ban_ghi(db, units, context_id, profile_id=None, attribute_code=None):
-    out = []
+def _moc_cho_cu(places):
+    """Chỗ của Chương, cảnh ở Lưu trữ: chỉ số đơn vị có Chương còn lại kế tiếp, không còn thì vô cực (P-G71)."""
+    con = {p['chapter_id'] for p in places if not p['archived']}
+    cho, ke = {}, float('inf')
+    for p in reversed(places):
+        if not p['chapter_id']:
+            continue
+        if not p['archived']:
+            ke = p['index']
+            continue
+        cho[p['scene_id']] = ke
+        if p['chapter_id'] not in con:
+            cho[p['chapter_id']] = ke
+    cho.pop(None, None)
+    return cho
+
+
+def _moc_dau(f):
+    return f['start_index'] or f.get('dau_cu')
+
+
+def _moc_cuoi(f):
+    return f['end_index'] or f.get('cuoi_cu')
+
+
+def _moc_ban_ghi(db, units, context_id, profile_id=None, attribute_code=None, go=False):
+    """Bản ghi đang dùng, hoặc bản ghi tác giả đã gỡ khi `go`."""
+    out, cho = [], _moc_cho_cu(tl_unit_places(db, context_id))
+    loc = "removed_utc_ms IS NOT NULL AND removed_reason_code = 'author'" if go else 'removed_utc_ms IS NULL'
     for f, p, a, v, sm, sc, ss, em, ec, es in db.execute(
             'SELECT fact_id, profile_id, attribute_code, value, start_mode, start_chapter_id, start_scene_id, end_mode, end_chapter_id, '
             'end_scene_id FROM moc_fact_states WHERE context_id = ? AND (? IS NULL OR profile_id = ?) AND (? IS NULL OR attribute_code = ?) '
-            "AND line_id IS NULL AND removed_utc_ms IS NULL AND start_mode IN ('chapter', 'scene', 'unknown') AND end_mode IN ('chapter', 'scene', 'unknown', 'ongoing') "
+            f"AND line_id IS NULL AND {loc} AND start_mode IN ('chapter', 'scene', 'unknown') AND end_mode IN ('chapter', 'scene', 'unknown', 'ongoing') "
             'ORDER BY fact_id', (B(context_id), B(profile_id), B(profile_id), attribute_code, attribute_code)):
         out.append({'fact_id': U(f), 'profile_id': U(p), 'attribute_code': a, 'value': json.loads(v),
                     'start': {'mode': sm, 'chapter_id': U(sc), 'scene_id': U(ss)}, 'end': {'mode': em, 'chapter_id': U(ec), 'scene_id': U(es)},
                     'start_index': _moc_chi_so(units, sm, U(sc), U(ss)), 'end_index': _moc_chi_so(units, em, U(ec), U(es))})
         if _moc_tron_chuong(out[-1]) and out[-1]['start_index']:
             out[-1]['end_index'] = _moc_chi_so_cuoi(units, em, U(ec), None) + 1
+        elif not _moc_tron_chuong(out[-1]):
+            out[-1] |= {'dau_cu': cho.get(U(sc) or U(ss)), 'cuoi_cu': cho.get(U(ec) or U(es))}
     return out
 
 
@@ -401,7 +449,7 @@ def _moc_tai(units, facts, i):
     facts = [f for f in facts if _moc_tron_chuong(f) and f['start_index'] <= i < f['end_index']] or [f for f in facts if not _moc_tron_chuong(f)]
     ids, gia_tri, ly_do, xung_dot = [], [], None, False
     for f in facts:
-        s, e, sm, em = f['start_index'], f['end_index'], f['start']['mode'], f['end']['mode']
+        s, e, sm, em = _moc_dau(f), _moc_cuoi(f), f['start']['mode'], f['end']['mode']
         if (em not in ('unknown', 'ongoing') and units and i > units[-1]['index']) or (s and s > i) or (e and i >= e):
             continue
         ids.append(f['fact_id'])
@@ -440,10 +488,19 @@ def _moc_dieu(units, facts, i):
 
 
 def _moc_phu_chac(units, f, i):
-    s, e, em = f['start_index'], f['end_index'], f['end']['mode']
+    s, e, em = _moc_dau(f), _moc_cuoi(f), f['end']['mode']
     if s is None or s > i or i > units[-1]['index'] or (e and i >= e) or f['value'] is None:
         return False
     return e is not None or em == 'ongoing' or (em == 'unknown' and s == i)
+
+
+def _moc_trong_do_go(dang_dung, da_go, units, i):
+    """Ở chỗ trống: có bản ghi tác giả đã gỡ phủ chắc chắn, và trước đó còn một khoảng đang dùng (P-G71)."""
+    truoc = any(not _moc_tron_chuong(f) and (_moc_dau(f) or 0) <= i and not (_moc_dau(f) and _moc_cuoi(f) and _moc_dau(f) >= _moc_cuoi(f))
+                for f in dang_dung)
+    chac = [f for f in da_go if not f.get('dau_cu') and _moc_tai(units, [f], i)['status'] in ('value', 'undetermined')
+            and _moc_tai(units, [f], i)['reason'] in (None, 'author_undecided')]
+    return truoc and bool(chac)
 
 
 def moc_state_at(db, context_id, profile_id, attribute_code, chapter_id, scene_id, phase):
@@ -460,7 +517,12 @@ def moc_state_at(db, context_id, profile_id, attribute_code, chapter_id, scene_i
         kq = _moc_tai(units, facts, i)
     nen = db.execute('SELECT value FROM wiki_attributes WHERE profile_id = ? AND attribute_code = ? '
                      'ORDER BY section_code, position, attribute_id', (B(ho_so), attribute_code)).fetchone()
-    if kq['status'] == 'empty' and nen:
+    khong_chac = sorted(f['fact_id'] for f in facts if f.get('dau_cu') and f['fact_id'] in kq['fact_ids'])
+    if khong_chac:
+        kq['uncertain_fact_ids'] = khong_chac
+    if kq['status'] == 'empty' and _moc_trong_do_go(facts, _moc_ban_ghi(db, units, context_id, ho_so, attribute_code, go=True), units, i):
+        kq['empty_after_remove'] = True
+    if kq['status'] == 'empty' and nen and ('items' in kq or 'empty_after_remove' not in kq):
         kq['base'] = json.loads(nen[0])
     return kq
 
@@ -477,7 +539,7 @@ def moc_fact_history(db, context_id, profile_id, attribute_code):
             chac = [f for f in chac if f in tron] if tron else chac
             if any(not _moc_bang(f['value'], chac[0]['value']) for f in chac):
                 xung_dot.update(f['fact_id'] for f in chac)
-    return [{k: v for k, v in f.items() if k != 'profile_id'} | {'conflicting': f['fact_id'] in xung_dot} for f in ds]
+    return [{k: v for k, v in f.items() if k not in ('profile_id', 'dau_cu', 'cuoi_cu')} | {'conflicting': f['fact_id'] in xung_dot} for f in ds]
 
 
 def moc_states_query(db, context_id, attribute_code, value, from_chapter_id, from_scene_id, to_chapter_id, to_scene_id, mode):
@@ -604,7 +666,7 @@ THAM_CHIEU = {
     ('wiki', 'profile_get'): wiki_profile_get, ('wiki', 'find_by_name'): wiki_find_by_name,
     ('wiki', 'profiles_list'): wiki_profiles_list, ('wiki', 'resolve'): wiki_resolve,
     ('wiki', 'attribute_definitions'): wiki_attribute_definitions,
-    ('timeline', 'narrative_units'): tl_narrative_units, ('timeline', 'scene_get'): tl_scene_get, ('timeline', 'presence'): tl_presence,
+    ('timeline', 'narrative_units'): tl_narrative_units, ('timeline', 'unit_places'): tl_unit_places, ('timeline', 'scene_get'): tl_scene_get, ('timeline', 'presence'): tl_presence,
     ('lich', 'lines'): cal_lines, ('lich', 'scene_times'): cal_scene_times, ('lich', 'events_in_range'): cal_events_in_range,
     ('lich', 'events_get'): cal_events_get,
 }
@@ -654,6 +716,14 @@ def kiem_moc(kq, db):
         tron['end']['chapter_id'] = 'dau'
         ds[:] = [ban_ghi(8, cha, 'đã chết', 1, None, 'ongoing'), tron]
         kq.kiem(hoi(None, 1, 5) == ([('21', 'đã chết', 1, 1), ('21', 'còn sống', 2, 3), ('21', 'đã chết', 4, 6)], []), 'HD-MOC chỉ trong Chương này', str(hoi(None, 1, 5)))
+        # P-G71: cất Chương 3 (chỗ cũ là đơn vị 4) thì hai bản ghi kề nó vẫn chắc ở phía của mình.
+        ds[:] = [ban_ghi(10, cha, 'khỏe', 1, None) | {'cuoi_cu': 4}, ban_ghi(11, cha, 'gãy tay', None, None, 'ongoing') | {'dau_cu': 4}]
+        ds[1]['start']['mode'] = 'chapter'
+        kq.kiem(hoi(None, 1, 5) == ([('21', 'khỏe', 1, 3), ('21', 'gãy tay', 4, 6)], []), 'HD-MOC Chương ở Lưu trữ', str(hoi(None, 1, 5)))
+        kq.kiem(_moc_cho_cu([{'index': 4, 'chapter_id': 'c3', 'scene_id': None, 'archived': True}, {'index': 4, 'chapter_id': 'c4', 'scene_id': None, 'archived': False},
+                             {'index': 5, 'chapter_id': 'c5', 'scene_id': None, 'archived': True}]) == {'c3': 4, 'c5': float('inf')}, 'HD-MOC chỗ cũ của Chương ở Lưu trữ')
+        truoc, da_go = [ban_ghi(12, cha, 'gãy tay', 1, 4)], [ban_ghi(13, cha, 'lành', 4, None, 'ongoing')]
+        kq.kiem([_moc_trong_do_go(truoc, da_go, units, i) for i in (3, 4)] == [False, True] and not _moc_trong_do_go([], da_go, units, 4), 'HD-MOC trống do gỡ')
         db.execute("INSERT INTO wiki_attribute_defs (scope_id, attribute_code, name, value_kind, created_utc_ms, many) "
                    "SELECT scope_id, 'nghe', 'Nghề', 'text', 1, 1 FROM contexts WHERE context_id = ?", (B(ngu_canh),))
         ds[:] = [ban_ghi(1, cha, 'gãy tay', 1, None, 'ongoing'), ban_ghi(2, cha, 'sốt', 4, 6), ban_ghi(3, cha, 'mất ngủ', None, 5)]

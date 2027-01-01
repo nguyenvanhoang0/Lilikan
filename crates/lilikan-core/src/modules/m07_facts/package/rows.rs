@@ -47,8 +47,12 @@ pub(super) const FACT: Table = Table {
         "evidence_id",
         "created_utc_ms",
         "removed_utc_ms",
+        REMOVED_REASON,
     ],
 };
+
+/// Gói ghi trước P-G71 không có trường này: không rõ vì sao gỡ.
+const REMOVED_REASON: &str = "removed_reason_code";
 
 pub(super) const TABLES: [Table; 2] = [
     FACT,
@@ -302,8 +306,11 @@ pub(super) fn validate(record: &Value) -> Result<(), AppError> {
     }
     id(record, "id")?;
     for &field in table.columns {
+        if field == REMOVED_REASON && !fields.contains_key(field) {
+            continue;
+        }
         let value = fields.get(field).ok_or_else(|| bad(field))?;
-        let nullable = matches!(field, "evidence_id" | "removed_utc_ms")
+        let nullable = matches!(field, "evidence_id" | "removed_utc_ms" | REMOVED_REASON)
             || BOUNDS
                 .iter()
                 .any(|bound| field == bound.chapter || field == bound.scene);

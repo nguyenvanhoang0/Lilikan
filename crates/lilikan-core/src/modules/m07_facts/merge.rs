@@ -226,6 +226,7 @@ impl FactsMerge<'_> {
         let mut view = View {
             profile: destination,
             units: vec![],
+            kept: Kept::default(),
             many: HashSet::new(),
         };
         for ((context, attribute, _), rows) in groups {
@@ -272,6 +273,7 @@ impl FactsMerge<'_> {
         let mut view = View {
             profile: Uuid::nil(),
             units: vec![],
+            kept: Kept::default(),
             many: HashSet::new(),
         };
         for pair in pairs {
