@@ -126,17 +126,18 @@ Nhiều ngôn ngữ, nhiều nơi đăng cùng lúc ở đầu trang.
 
 ## Bàn giao
 
-**Làm dở, giữ nháp** ([#1725](https://github.com/nguyenvanhoang0/Lilikan/pull/1725)). Năm phiên đã dừng ở mốc ngữ cảnh; phiên sau nhận bằng `tiep-tuc`.
+**Làm dở, giữ nháp** ([#1725](https://github.com/nguyenvanhoang0/Lilikan/pull/1725)). Sáu phiên đã dừng ở mốc ngữ cảnh; phiên sau nhận bằng `tiep-tuc`.
 
 - **Đã đọc** 12/12. Đọc thêm: Bàn giao P-G22; `m09_pub/batch.rs`, `commands.rs`; `sample-commands.ts` phần `pub_`.
 - **Đã xong**
   - Phần 1: ca 1, 2, 2b (thiếu giờ khi bản không có trong `saves`), 4, 4b (trừ «Mở bản», so sánh mờ kèm lý do), 5, 6, 6b, 8. Ca 3: hai lệnh sửa, bỏ nằm ở ⋯ của hàng Lần đăng.
-  - Phần 2: ca 1, 3, 7, 8 (trong Tiến độ), 9, 10, 11, 12; ca 4, 5, 6 ở Tiến độ. Ca 4, 6 ở trang Truyện, trang Quyển cùng luật (`currentStage`), chưa có ca màn riêng.
+  - Phần 2: ca 1, 3, 7, 8 (trong Tiến độ), 9, 10, 11, 12; ca 4, 5, 6 ở cả ba trang.
+  - Ca so cầu mẫu với lõi thật: một chuỗi lệnh, hai bộ thử (`p-f57/progress-steps.json`).
   - TL báo 1/1 3:10: HD-424, 425, 426, 428.
 - **Chưa làm**
   - Phần 1: «Mở bản v1» của ca 3 (đang ở #1678); hình mới theo A26 trên `ui/list-reader/`, khi đó hai lệnh ở ⋯ dời sang trang đọc.
-  - Phần 2: ca 2 (nhóm theo nhãn, làm cùng `ui/list-reader/` vì phân trang làm số nhóm lệch số hàng); 3b, 3c, 3d (chờ cờ của P-G61); dấu «Đã đăng» của ca 5 ở trang Truyện, trang Quyển: đọc `published` của `pub_story_progress_get`.
-  - Ca so cầu mẫu với lõi thật; ca 1, 3, 4 qua lệnh thật; nợ hình; ảnh chụp.
+  - Phần 2: ca 2 (nhóm theo nhãn, làm cùng `ui/list-reader/` vì phân trang làm số nhóm lệch số hàng); 3b, 3c, 3d (chờ cờ của P-G61).
+  - Ca 1 qua lệnh thật có chọn bản (chuỗi lệnh trên chỉ ghi «Chưa rõ bản»); nợ hình; ảnh chụp.
 - **Điểm nối**
   - `record-choice.ts`: bản để chọn, bản chọn sẵn. `record-many.ts`: đoạn Chương và ngày theo nhịp. `levelCounts` ở `progress.ts` là hàm đếm duy nhất, gồm số ở Lưu trữ.
   - `labels.ts` `volumeName`, `chapterName` là chỗ duy nhất đặt tên Quyển, Chương. `RowView.group` là câu đầu nhóm: hàng có `group` tự thành một danh sách.
@@ -144,14 +145,10 @@ Nhiều ngôn ngữ, nhiều nơi đăng cùng lúc ở đầu trang.
   - `keepFocus` ở `ProgressPage`: gọi khi nút vừa bấm rời trang. `page-memory.ts` nhớ tab và bộ lọc, chưa nhớ trang và chỗ cuộn.
   - `TargetsDialog.svelte`: hộp «Nơi đăng»; `sendSteps` gửi lần lượt, lỗi thì gọi lại chỉ gửi phần còn thiếu, cùng `op_id`. Đặt mặc định đi trước, rồi mới xác nhận lại mốc sẵn sàng ở nơi mới, vì lõi chỉ nhận nơi mặc định.
   - Lượt nhiều Chương gửi ngay; «Hoàn tác cả lượt» nằm trong trang. `changedSince` so theo giá trị vì lõi đặt ID.
+  - `published.ts` `readPublished`: các Chương mang dấu «Đã đăng», vỏ đưa vào `LiveChapters` (`readpublished`); `StageButton` vẽ dấu. Đọc lỗi thì có câu kèm «Thử lại», nhãn vẫn dùng được.
+  - Làm hình A26: thay snippet `list()` của `ProgressPage` bằng `ListReader`; `RowView.detail`, `menu` chuyển sang `readerHead`, `reader`; bỏ `Pagination`, `ProgressRow`. Phần lớn ca màn của Tiến độ tìm theo `listitem` và nút của hàng nên phải đổi cùng lượt.
+- **Ngoài phạm vi ghi ở phiếu** Chỉ bộ thử Rust (`src-tauri/src/tests/publishing.rs`, mở hai hàm của `idea/draft_moves.rs`) và một dòng ở `tools/ci_scope.sh`, theo phien-code.md §3; `App.svelte` hai dòng ghép.
 - **Ca đổi kỳ vọng** `progress.spec.js`, `story-progress.spec.js`: «Bổ sung bản…» thành «Gắn bản…», ô bản luôn là dropdown, câu đếm mới; lỗi thêm nơi đăng nằm ở ô; «Thử lại» có ở cả dải lỗi và hàng lỗi.
 - **Kiểm** Xem thân PR.
-- **Câu hỏi cho TL**
-  1. Bản đã xác nhận được lưu **sau** ngày đăng vừa nhập: đang chọn mốc hợp ngày, không chọn bản đã xác nhận. Đúng ý không?
-  2. Chương đặt lại «Đang viết» mà còn mốc sẵn sàng: đang tính vào kho, không tính vào đã biên tập. Đúng ý không?
-  3. «Hoàn tác cả lượt» đặt ở một dòng trong trang thay cho thông báo nổi, vì thông báo nổi bị thay ngay khi tác giả sửa Chương 5. Đúng ý không?
-  4. Lần đăng của Chương ở Lưu trữ: đang chỉ đọc được, «Sửa…», «Bỏ lần ghi nhầm…» mờ. Đúng ý không?
-  5. Chương đã đăng đúng bản đó ở nơi mới thì không hỏi chuyển. «Giữ ở …» thì mốc vẫn ở kho của nơi cũ. Đúng ý không?
-  6. Chương chưa đặt nhãn mà đã đăng hay sẵn sàng: chỉ hiện dấu, không thêm «Đang viết». Đúng ý không?
-  7. Ghi bù một ngày trước lần đăng gần nhất thì không hiện câu «Ghi tiếp là bản cập nhật». Đúng ý không?
-- **Tiêu hao** 5 phiên; không đọc được % hạn mức.
+- **Câu hỏi cho TL** Không còn. TL 1/1 05:33: «cả sáu cách đã chọn đều đúng, giữ như PR». Câu 7 (ghi bù một ngày trước lần đăng gần nhất thì không hiện «Ghi tiếp là bản cập nhật») chưa được trả lời riêng, đang giữ như vậy.
+- **Tiêu hao** 6 phiên; không đọc được % hạn mức.

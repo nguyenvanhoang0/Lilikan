@@ -1,5 +1,11 @@
 //! Nghiệm thu P-B55 qua IPC trên kho thật.
-use super::{Harness, PANE_ID, WORKSPACE_KEY, op, package_jobs::finish, text_content};
+use super::{
+    Harness, PANE_ID, WORKSPACE_KEY,
+    idea::draft_moves::{assert_matches, real},
+    op,
+    package_jobs::finish,
+    text_content,
+};
 use crate::state::utc_now_ms;
 use lilikan_core::{
     common::id::OpId,
@@ -586,4 +592,32 @@ fn corrections_through_ipc() {
         f.error("pub_record_void", unknown)["code"],
         "notfound.object"
     );
+}
+
+// P-F57: cùng tệp mẫu với cầu mẫu (`sample-progress.test.js`), để màn chạy đúng trên cầu mẫu cũng đúng trên kho thật.
+#[test]
+fn the_sample_bridge_steps_answer_the_same_here() {
+    let f = Fixture::new();
+    let file: Value = serde_json::from_str(include_str!(
+        "../../../app/tests/fixtures/p-f57/progress-steps.json"
+    ))
+    .unwrap();
+    let mut ids = std::collections::HashMap::from([
+        ("@story".to_owned(), f.story.clone()),
+        ("@context".to_owned(), f.context.clone()),
+    ]);
+    for (index, step) in file["steps"].as_array().unwrap().iter().enumerate() {
+        let command = step["command"].as_str().unwrap();
+        let place = format!("step {index}: {command}");
+        let answer = f.app.invoke(command, real(&step["req"], &mut ids));
+        let error = answer.as_ref().err().map(|error| &error["code"]);
+        assert_eq!(error, step.get("error"), "{place}: {answer:?}");
+        for (name, field) in step["save"].as_object().into_iter().flatten() {
+            let saved = answer.as_ref().unwrap()[field.as_str().unwrap()].clone();
+            ids.insert(name.clone(), saved);
+        }
+        if let Some(expected) = step.get("expect") {
+            assert_matches(answer.as_ref().ok(), &real(expected, &mut ids), &place);
+        }
+    }
 }

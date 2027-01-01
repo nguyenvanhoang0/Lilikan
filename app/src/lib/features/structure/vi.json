@@ -52,6 +52,7 @@
   "structure.revision.saved": "bản lưu {time} {date}",
   "structure.revision.older": "bản cũ hơn",
   "structure.stage.unread": "Chưa đọc được nhãn Chương.",
+  "structure.stage.published_unread": "Chưa đọc được Chương nào đã đăng.",
   "structure.drop.before": "Trước {chapter}",
   "structure.drop.after": "Sau {chapter}",
   "structure.stage.planned": "Dự kiến",

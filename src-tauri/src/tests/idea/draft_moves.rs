@@ -483,7 +483,10 @@ fn case_12_ideas_of_the_chapters_scenes_are_listed_with_the_scene() {
 }
 
 /// Thay tên `@…` của tệp mẫu bằng ID thật; tên lạ là một `op_id` mới.
-fn real(value: &Value, ids: &mut std::collections::HashMap<String, Value>) -> Value {
+pub(in crate::tests) fn real(
+    value: &Value,
+    ids: &mut std::collections::HashMap<String, Value>,
+) -> Value {
     match value {
         Value::String(name) if name.starts_with('@') && name != "@absent" => ids
             .entry(name.clone())
@@ -499,7 +502,7 @@ fn real(value: &Value, ids: &mut std::collections::HashMap<String, Value>) -> Va
 }
 
 /// Chỉ so các trường tệp mẫu nêu; `@absent` là trường không được có.
-fn assert_matches(actual: Option<&Value>, expected: &Value, place: &str) {
+pub(in crate::tests) fn assert_matches(actual: Option<&Value>, expected: &Value, place: &str) {
     match expected {
         Value::String(text) if text == "@absent" => assert_eq!(actual, None, "{place}"),
         Value::Array(items) => {

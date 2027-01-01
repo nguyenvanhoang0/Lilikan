@@ -87,6 +87,8 @@
     focusHeading: () => void;
     // Luồng Lưu trữ do vỏ ghép (phiếu P-E33).
     onarchive: (request: ArchiveRequest) => void;
+    // Các Chương mang dấu «Đã đăng», do vỏ ghép từ Tiến độ (phiếu P-F57).
+    readpublished: (contextId: ContextId) => Promise<ReadonlySet<ChapterId>>;
     // Tiêu đề khối Chương ngoài Quyển, để nút Gom nằm cùng hàng (A21 mục 2).
     heading?: Snippet;
   }
@@ -109,6 +111,7 @@
     refresh,
     focusHeading,
     onarchive,
+    readpublished,
     heading,
   }: Props = $props();
 
@@ -142,6 +145,40 @@
     new Map(chapters.map((item) => [item.chapter_id, item.chapter_no])),
   );
 
+  // Đọc lại theo mỗi lượt đọc Truyện; trong lúc đọc thì giữ dấu cũ.
+  let published = $state.raw<ReadonlySet<ChapterId>>(new Set());
+  let publishedFailed = $state(false);
+  let publishedAttempt = $state(0);
+  $effect(() => {
+    let active = true;
+    void publishedAttempt;
+    readpublished(story.context_id).then(
+      (read) => {
+        if (!active) return;
+        const retried = publishedFailed;
+        published = read;
+        publishedFailed = false;
+        if (retried) void focusLost();
+      },
+      () => {
+        if (!active) return;
+        published = new Set();
+        publishedFailed = true;
+      },
+    );
+    return () => (active = false);
+  });
+
+  // Nút Thử lại rời trang khi đọc xong thì focus về tiêu đề khối.
+  async function focusLost(): Promise<void> {
+    await tick();
+    if (
+      mounted &&
+      globalThis.document.activeElement === globalThis.document.body
+    )
+      focusHeading();
+  }
+
   // Đổi mỗi khi vị trí kể đổi, không đổi khi chỉ sửa tên.
   let places: readonly Placed[] = [];
   let placesStamp: string | null = null;
@@ -173,6 +210,7 @@
       note: "",
       ...stageFields(stagesOf.get(item.chapter_id)),
       reader_marks: 0,
+      published: published.has(item.chapter_id),
     })),
     kinds,
     progress_read: stages !== null,
@@ -424,6 +462,16 @@
     <Button
       label={t("ui.basic.error_state.retry")}
       onclick={() => void readStages()}
+    />
+  </div>
+{/if}
+
+{#if publishedFailed && stages !== null && chapters.some((item) => item.volume_id === volumeId)}
+  <div class="unread">
+    <p role="alert">{t("structure.stage.published_unread")}</p>
+    <Button
+      label={t("ui.basic.error_state.retry")}
+      onclick={() => (publishedAttempt += 1)}
     />
   </div>
 {/if}

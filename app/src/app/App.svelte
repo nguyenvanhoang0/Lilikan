@@ -90,6 +90,7 @@
   import VolumePage from "../lib/features/library/VolumePage.svelte";
   import LiveArchive from "../lib/features/archive/LiveArchive.svelte";
   import type { ArchiveRequest } from "../lib/bridge/archive-request";
+  import { readPublished } from "../lib/features/progress/published";
   import LiveChapters from "../lib/features/structure/LiveChapters.svelte";
   import type { AppError } from "../lib/types/gen/AppError";
   import type { ContextId } from "../lib/types/gen/ContextId";
@@ -2443,6 +2444,7 @@
     {library}
     features={scopeFeatures}
     onarchive={archiveItem}
+    readpublished={(contextId: ContextId) => readPublished(commands, contextId)}
     {...block}
   />
 {/snippet}
