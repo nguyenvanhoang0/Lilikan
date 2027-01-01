@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 37, 38 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 31/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2030.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0713-tim-kiem.md). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md).
 
 - **Làn** C · **Bước** Đợt 5 (10-8) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md), [P-G08](P-G08-tim-kiem-dem-du-va-tai-trang-ke.md); **Mở khóa** —
+- **Cần có trước** [P-G08](P-G08-tim-kiem-dem-du-va-tai-trang-ke.md) ([P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md) đã gộp #1676); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 1–240 | 1–240 | 1.057 |
 | 2 | `app/src/lib/editor/find-match.ts` | dòng 1–68 | 1–68 | 330 |
-| 3 | `app/src/lib/features/search/SearchPage.svelte` | dòng 1–130 | 1–130 | 454 |
+| 3 | `app/src/lib/features/search/SearchPage.svelte` | dòng 1–130 | 1–130 | 456 |
 
 ## Mục tiêu
 

@@ -166,6 +166,7 @@
   "progress.toast.revoke_untargeted": "Đã thu hồi nhãn không đích của {name}.",
   "progress.toast.update": "Đã sửa lần đăng {name}.",
   "progress.toast.void": "Đã bỏ lần ghi của {name}.",
+  "progress.unchanged": "Chưa có gì bị đổi.",
   "progress.version": "Bản v{number}",
   "progress.views": "Xem",
   "progress.void_command": "Bỏ lần ghi nhầm…",

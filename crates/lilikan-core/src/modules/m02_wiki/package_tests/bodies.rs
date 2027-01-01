@@ -340,8 +340,12 @@ fn importing_a_package_without_bodies_keeps_local_ones() {
 fn rejects_two_sections_sharing_a_body() {
     let (f, story, _) = sau(false);
     let package = f.capture(story, &WikiCodec);
-    let record = fs::read_to_string(package.join("records/modules/m02_wiki/000001.jsonl")).unwrap();
-    let mut record: Value = serde_json::from_str(record.lines().next().unwrap()).unwrap();
+    let lines = fs::read_to_string(package.join("records/modules/m02_wiki/000001.jsonl")).unwrap();
+    let mut record: Value = lines
+        .lines()
+        .map(|line| serde_json::from_str::<Value>(line).unwrap())
+        .find(|record| record["kind"] == "wiki_profile")
+        .unwrap();
     PackageCodec::validate(&WikiCodec, &record).unwrap();
     record["sections"][0]["body_doc_id"] = record["sections"][1]["body_doc_id"].clone();
     let error = PackageCodec::validate(&WikiCodec, &record).unwrap_err();

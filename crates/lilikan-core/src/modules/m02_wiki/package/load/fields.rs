@@ -7,7 +7,9 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use super::{
-    super::records::{Attribute, FieldOption, Profile, RefState, Reference},
+    super::records::{
+        Attribute, AttributeDef, Definition, FieldOption, Profile, RefState, Reference,
+    },
     PROFILE_KIND, require_written, unreadable,
 };
 use crate::{
@@ -30,27 +32,12 @@ pub(super) fn load(
     options: &mut Options,
 ) -> Result<Vec<Uuid>, AppError> {
     let scope = profile.owner_scope_id.as_bytes();
-    let definition = &field.definition;
-    let local = local_field(tx, profile.owner_scope_id, &field.attribute_code)?;
-    match local {
-        Some(local) if local.value_kind != definition.value_kind => {
-            return Err(AppError::new("conflict.state").with_detail(format!(
-                "Wiki attribute definition has a different value kind: {}",
-                field.attribute_code
-            )));
-        }
-        Some(_) => {}
-        None => {
-            tx.execute(
-                "INSERT INTO wiki_attribute_defs (scope_id,attribute_code,name,value_kind,ref_kind,unit,
-                   function_key,time_varying,hidden,builtin,sort,created_utc_ms,many)
-                 VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13)",
-                params![scope,field.attribute_code,definition.name,definition.value_kind,definition.ref_kind,
-                    definition.unit,definition.function_key,definition.time_varying,definition.hidden,
-                    definition.builtin,definition.sort,definition.created_utc_ms,definition.many],
-            )?;
-        }
-    }
+    ensure_definition(
+        tx,
+        profile.owner_scope_id,
+        &field.attribute_code,
+        &field.definition,
+    )?;
 
     let value = match &field.option {
         Some(option) => Value::String(
@@ -110,6 +97,76 @@ pub(super) fn load(
     Ok(missing)
 }
 
+/// Thêm định nghĩa còn thiếu, trả đúng khi vừa thêm. Khác kiểu với máy thì trả `conflict.state`.
+fn ensure_definition(
+    tx: &Transaction<'_>,
+    scope: Uuid,
+    code: &str,
+    definition: &Definition,
+) -> Result<bool, AppError> {
+    if let Some(local) = local_field(tx, scope, code)? {
+        if local.value_kind != definition.value_kind {
+            return Err(AppError::new("conflict.state").with_detail(format!(
+                "Wiki attribute definition has a different value kind: {code}"
+            )));
+        }
+        return Ok(false);
+    }
+    tx.execute(
+        "INSERT INTO wiki_attribute_defs (scope_id,attribute_code,name,value_kind,ref_kind,unit,
+           function_key,time_varying,hidden,builtin,sort,created_utc_ms,many)
+         VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13)",
+        params![
+            scope.as_bytes(),
+            code,
+            definition.name,
+            definition.value_kind,
+            definition.ref_kind,
+            definition.unit,
+            definition.function_key,
+            definition.time_varying,
+            definition.hidden,
+            definition.builtin,
+            definition.sort,
+            definition.created_utc_ms,
+            definition.many
+        ],
+    )?;
+    Ok(true)
+}
+
+/// Nạp một dòng của từ điển, chưa gồm lựa chọn. Trả đúng khi kho đổi. Định nghĩa ở máy được giữ,
+/// chỉ mở thêm «nhiều điều»: tắt nó thì các bản ghi của gói thành mâu thuẫn (P-K24 ca 5). Khác kiểu
+/// thì bỏ qua, vì `conflicts` đã từ chối gói có dùng trường đó.
+pub(super) fn load_definition(
+    tx: &Transaction<'_>,
+    scope: Uuid,
+    field: &AttributeDef,
+) -> Result<bool, AppError> {
+    if clashes(tx, scope, field)? {
+        return Ok(false);
+    }
+    if ensure_definition(tx, scope, &field.attribute_code, &field.definition)? {
+        return Ok(true);
+    }
+    Ok(field.definition.many
+        && tx.execute(
+            "UPDATE wiki_attribute_defs SET many=1
+             WHERE scope_id=?1 AND attribute_code=?2 AND many=0",
+            params![scope.as_bytes(), field.attribute_code],
+        )? != 0)
+}
+
+/// Máy có cùng mã trường nhưng khác kiểu.
+pub(super) fn clashes(
+    db: &Connection,
+    scope: Uuid,
+    field: &AttributeDef,
+) -> Result<bool, AppError> {
+    Ok(local_field(db, scope, &field.attribute_code)?
+        .is_some_and(|local| local.value_kind != field.definition.value_kind))
+}
+
 /// Định nghĩa trường ở máy, phần cần để so với gói và gọi tên cho tác giả.
 pub(in crate::modules::m02_wiki::package) struct LocalField {
     pub(in crate::modules::m02_wiki::package) name: String,
@@ -160,24 +217,83 @@ impl Options {
         if let Some(&id) = self.mapped.get(&option.option_id) {
             return Ok(id);
         }
-        // Trường của tác giả chỉ nhận tên. Phục hồi giữ nguyên bản ghi nguồn.
-        let mut key = option.builtin_code.as_deref();
-        if self.importing && key.is_some() {
-            let builtin: bool = tx.query_row(
-                "SELECT builtin FROM wiki_attribute_defs WHERE scope_id=?1 AND attribute_code=?2",
-                params![scope, code],
-                |r| r.get(0),
-            )?;
-            if !builtin {
-                key = None;
+        if self.importing {
+            let key = accepted_key(tx, scope, code, option)?;
+            let matched = self.match_local(tx, scope, code, &option.name, key)?;
+            if matched.len() > 1 {
+                return Err(AppError::new("conflict.state")
+                    .with_detail("Wiki field option name is ambiguous"));
+            }
+            if let Some(&id) = matched.first() {
+                self.mapped.insert(option.option_id, id);
+                return Ok(id);
             }
         }
+        self.insert(tx, scope, code, option)
+    }
+
+    /// Lựa chọn của từ điển: như `resolve`, nhưng chưa chắc có ai dùng nên không được chặn gói
+    /// hay thêm lại một lựa chọn máy đã đổi tên.
+    pub(super) fn adopt(
+        &mut self,
+        tx: &Transaction<'_>,
+        scope: &[u8; 16],
+        code: &str,
+        option: &FieldOption,
+    ) -> Result<Uuid, AppError> {
+        if let Some(&id) = self.mapped.get(&option.option_id) {
+            return Ok(id);
+        }
         if self.importing
-            && let Some(id) = self.match_local(tx, scope, code, &option.name, key)?
+            && let Some(id) = self.find_local(tx, scope, code, option)?
         {
             self.mapped.insert(option.option_id, id);
             return Ok(id);
         }
+        self.insert(tx, scope, code, option)
+    }
+
+    /// Lựa chọn ở máy ứng với lựa chọn của gói. Chỉ đọc, nên bước so trước khi ghi dùng cùng luật.
+    pub(super) fn find_local(
+        &self,
+        db: &Connection,
+        scope: &[u8; 16],
+        code: &str,
+        option: &FieldOption,
+    ) -> Result<Option<Uuid>, AppError> {
+        let own = db
+            .prepare_cached(
+                "SELECT name FROM wiki_attribute_options
+                 WHERE option_id=?1 AND scope_id=?2 AND attribute_code=?3",
+            )?
+            .query_row(params![option.option_id.as_bytes(), scope, code], |row| {
+                row.get::<_, String>(0)
+            })
+            .optional()?;
+        if own.as_ref() == Some(&option.name) {
+            return Ok(Some(option.option_id));
+        }
+        let key = accepted_key(db, scope, code, option)?;
+        Ok(
+            match self.match_local(db, scope, code, &option.name, key)?[..] {
+                [id] => Some(id),
+                _ => own.map(|_| option.option_id),
+            },
+        )
+    }
+
+    fn insert(
+        &mut self,
+        tx: &Transaction<'_>,
+        scope: &[u8; 16],
+        code: &str,
+        option: &FieldOption,
+    ) -> Result<Uuid, AppError> {
+        let key = if self.importing {
+            accepted_key(tx, scope, code, option)?
+        } else {
+            option.builtin_code.as_deref()
+        };
         let mut id = option.option_id;
         if self.importing {
             let mut occupied =
@@ -202,36 +318,52 @@ impl Options {
 
     fn match_local(
         &self,
-        tx: &Transaction<'_>,
+        db: &Connection,
         scope: &[u8; 16],
         code: &str,
         name: &str,
         key: Option<&str>,
-    ) -> Result<Option<Uuid>, AppError> {
-        if let Some(key)=key && let Some(id)=tx.query_row(
+    ) -> Result<Vec<Uuid>, AppError> {
+        if let Some(key)=key && let Some(id)=db.query_row(
             "SELECT option_id FROM wiki_attribute_options WHERE scope_id=?1 AND attribute_code=?2 AND builtin_code=?3",
             params![scope,code,key], |r| r.get(0).map(Uuid::from_bytes)
         ).optional()? {
-            return Ok(Some(id));
+            return Ok(vec![id]);
         }
         // Gói cũ không có mã vẫn khớp theo tên với mọi lựa chọn.
-        let mut query = tx.prepare_cached(
+        let mut query = db.prepare_cached(
             "SELECT option_id FROM wiki_attribute_options WHERE scope_id=?1 AND attribute_code=?2 AND name=?3 AND (?4 IS NULL OR builtin_code IS NULL)",
         )?;
         let options = query.query_map(params![scope, code, name, key], |row| {
             row.get::<_, [u8; 16]>(0).map(Uuid::from_bytes)
         })?;
-        let mut matched = None;
-        for id in options {
-            let id = id?;
-            // Tùy chọn vừa tạo trong lô không thuộc tập tùy chọn có sẵn của kho.
-            if !self.inserted.contains(&id) && matched.replace(id).is_some() {
-                return Err(AppError::new("conflict.state")
-                    .with_detail("Wiki field option name is ambiguous"));
-            }
-        }
+        let mut matched = options.collect::<Result<Vec<_>, _>>()?;
+        // Tùy chọn vừa tạo trong lô không thuộc tập tùy chọn có sẵn của kho.
+        matched.retain(|id| !self.inserted.contains(id));
         Ok(matched)
     }
+
+    pub(super) fn added(&self) -> usize {
+        self.inserted.len()
+    }
+}
+
+// Trường của tác giả chỉ nhận tên. Phục hồi giữ nguyên bản ghi nguồn nên không đi qua đây.
+fn accepted_key<'o>(
+    db: &Connection,
+    scope: &[u8; 16],
+    code: &str,
+    option: &'o FieldOption,
+) -> Result<Option<&'o str>, AppError> {
+    let Some(key) = option.builtin_code.as_deref() else {
+        return Ok(None);
+    };
+    Ok(db
+        .prepare_cached(
+            "SELECT 1 FROM wiki_attribute_defs WHERE scope_id=?1 AND attribute_code=?2 AND builtin=1",
+        )?
+        .exists(params![scope, code])?
+        .then_some(key))
 }
 
 enum Availability {

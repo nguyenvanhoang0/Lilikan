@@ -16,18 +16,22 @@
     chapter: StructureChapter;
     // Tên Chương để đọc, đã qua t().
     name: string;
+    // Nhãn đang ghi, hiện thay nhãn của lõi.
+    sending?: Stage | undefined;
     pubEnabled: boolean;
     readOnly: boolean;
     onselect: (stage: Stage) => void;
   }
 
-  let { chapter, name, pubEnabled, readOnly, onselect }: Props = $props();
+  let { chapter, name, sending, pubEnabled, readOnly, onselect }: Props =
+    $props();
 
   // Chưa đặt nhãn mà đã đăng thì chỉ nói «Đã đăng», như Tiến độ.
   const stage = $derived(
-    chapter.published && !currentMark(chapter)
-      ? "published"
-      : currentStage(chapter),
+    sending ??
+      (chapter.published && !currentMark(chapter)
+        ? "published"
+        : currentStage(chapter)),
   );
   const marked = $derived(chapter.published && stage !== "published");
   const text = $derived(t(`structure.stage.${stage}`));

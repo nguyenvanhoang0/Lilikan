@@ -50,6 +50,7 @@ use super::{
 mod archived;
 mod bodies;
 mod copies;
+mod definitions;
 mod incoming;
 mod placement;
 mod unlabeled;

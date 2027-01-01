@@ -72,7 +72,7 @@ impl Reconciliation<'_> {
                 {
                     continue;
                 }
-                let mapped = self.remap_module(record, codec);
+                let mapped = self.remap_module(record, codec)?;
                 let comparison = codec.matches_existing_import(db, &mapped, &context)?;
                 if comparison == ImportComparison::Different
                     && let (Some(out), Some(hypothetical)) = (settled.as_deref_mut(), &hypothetical)
@@ -241,7 +241,7 @@ impl Reconciliation<'_> {
                 {
                     continue;
                 }
-                let mut mapped = self.remap_module(record, codec);
+                let mut mapped = self.remap_module(record, codec)?;
                 parents::map_child_working_version(
                     parent,
                     codec,

@@ -148,6 +148,34 @@ pub(super) fn with_file_retry<T>(
     retry_file_operation(clock, RetryPolicy::catalog()?, operation)
 }
 
+/// Hỏi lại `is_busy` theo cùng ngân sách thử lại. Trả sai khi hết lượt mà vẫn bận.
+pub(super) fn wait_while_busy(
+    clock: &dyn Clock,
+    mut is_busy: impl FnMut() -> Result<bool, AppError>,
+) -> Result<bool, AppError> {
+    let policy = RetryPolicy::catalog()?;
+    let started = clock.monotonic_elapsed();
+    let mut delay = policy.initial_delay;
+    for _ in 0..policy.retries {
+        if !is_busy()? {
+            return Ok(true);
+        }
+        let elapsed = clock.monotonic_elapsed().saturating_sub(started);
+        let remaining = policy.time_limit.saturating_sub(elapsed);
+        if remaining.is_zero() {
+            return Ok(false);
+        }
+        clock.wait(delay.min(remaining));
+        delay = delay.saturating_mul(2);
+    }
+    Ok(!is_busy()?)
+}
+
+/// Lỗi của tệp bị chương trình khác giữ quá ngân sách thử lại.
+pub(super) fn sharing_violation() -> AppError {
+    FileError::SharingViolation.into_app_error()
+}
+
 /// Ghi một khối tại đúng độ lệch, kể cả khi lần ghi trước chỉ ghi được một phần.
 pub(super) fn write_chunk_at(
     clock: &dyn Clock,

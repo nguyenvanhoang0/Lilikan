@@ -153,9 +153,10 @@ def ci_state(name, pr):
     runs = api(f"repos/{name}/commits/{pr['head']['sha']}/check-runs?per_page=100")["check_runs"]
     if not runs or any(run["status"] != "completed" for run in runs):
         return "CI chưa xong"
+    # Một commit có thể có nhiều lượt (chuyển khỏi nháp thì lượt nháp bị hủy): mỗi job chỉ xét lượt mới nhất.
+    runs = {run["name"]: run for run in sorted(runs, key=lambda run: run["id"])}.values()
     # Lượt mới nhất chạy lúc PR còn nháp nên đã bỏ qua các job nặng (tools/ci_scope.sh): chưa phải CI xanh.
-    marks = [run for run in runs if run["name"] == DRAFT_MARK]
-    if marks and max(marks, key=lambda run: run["id"])["conclusion"] == "success":
+    if any(run["name"] == DRAFT_MARK and run["conclusion"] == "success" for run in runs):
         return "CI chưa xong"
     bad = [run["name"] for run in runs if run["conclusion"] not in ("success", "skipped", "neutral")]
     return "CI đỏ: " + ", ".join(bad) if bad else "CI xanh"
