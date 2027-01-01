@@ -11,7 +11,13 @@
   import TextField from "../../ui/basic/TextField.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
-  import { backupDate, middlePath } from "./backup-text";
+  import {
+    backupDate,
+    middlePath,
+    journalResult,
+    journalState,
+    type RestoredVault,
+  } from "./backup-text";
   import {
     folderStamp,
     freeFolderName,
@@ -27,7 +33,7 @@
     generations: readonly BackupGeneration[];
     // Thư mục của các bản vừa phục hồi mà không đọc được (phiếu P-F88, ca 1): có nhãn và không được chọn sẵn.
     unreadable: ReadonlySet<string>;
-    restored: string | null;
+    restored: RestoredVault | null;
     // Mở từ màn Chưa mở kho (phiếu P-E71): chữ không nhắc tới kho đang mở, và không có lối sao lưu.
     noVault?: boolean;
     backupDisabled?: boolean;
@@ -106,12 +112,10 @@
   const nameValid = $derived(validFolderName(name));
   const cards = $derived(
     generations.map((generation) => {
-      const description = t(
-        generation.journal_included
-          ? "settings.restore.point_with_journal"
-          : "settings.restore.point",
-        { point: generation.commit_seq },
-      );
+      const description = t("settings.restore.point_with_journal", {
+        point: generation.commit_seq,
+        journal: journalState(generation),
+      });
       return {
         id: generation.id,
         title: backupDate(generation.published_utc_ms),
@@ -214,11 +218,7 @@
       <dd>{t("settings.backup.library")}</dd>
       <dt>{t("settings.restore.journal")}</dt>
       <dd>
-        {t(
-          selected.journal_included
-            ? "settings.restore.included"
-            : "settings.restore.excluded",
-        )}
+        {journalState(selected)}
       </dd>
       {#if replacing !== null}
         <dt>{t("settings.restore.replace.vault")}</dt>
@@ -350,7 +350,8 @@
 </Dialog>
 
 {#if restored !== null}
-  {@const folder = restored}
+  {@const folder = restored.folder}
+  {@const journal = journalResult(restored.journal)}
   <Dialog
     open
     title={t("settings.restore.complete")}
@@ -377,6 +378,10 @@
         )}
       </dt>
       <dd title={shownPath(folder)}>{middlePath(shownPath(folder))}</dd>
+      {#if journal !== null}
+        <dt>{t("settings.restore.journal")}</dt>
+        <dd>{journal}</dd>
+      {/if}
       <dt>{t("settings.restore.index")}</dt>
       <dd>{t("settings.restore.index_running")}</dd>
     </dl>

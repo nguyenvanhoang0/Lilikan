@@ -398,3 +398,76 @@ fn several_things_match_the_published_schema() {
         assert_eq!(arm.rows.len() + fever.rows.len(), 2);
     });
 }
+
+// Nghiệm thu P-G71: 12, 15b. Hai dấu mới trên Wiki và Timeline thật đạt schema, và vắng khi không có gì.
+#[test]
+fn new_marks_match_the_published_schema() {
+    let (vault, _dir) = sample();
+    let request = LibChapterCreateReq {
+        op_id: OpId::new(),
+        story_id: StoryId(STORY),
+        context_id: Some(CONTEXT),
+        volume_id: None,
+    };
+    let next = lib_chapter_create(&vault, request, 5).unwrap().chapter_id;
+    let ask = |chapter: ChapterId| {
+        let request = json!({"context_id": CONTEXT, "profile_id": HANH, "attribute_code": "health",
+            "chapter_id": chapter, "scene_id": null, "phase": "during"});
+        let actual = read(&vault, |tx| call(&request, |q| READER.state_at(tx, q)));
+        check_schema("state_at", &actual);
+        actual
+    };
+    let write = |run: &dyn Fn(&Facts)| {
+        read(&vault, |tx| {
+            run(&Facts {
+                tx,
+                timeline: &TimelineReadProvider,
+                wiki: &WikiReadProvider,
+                context_id: CONTEXT,
+                profile_id: HANH,
+                attribute_code: "health",
+            });
+        });
+    };
+    write(&|facts| {
+        let from = |value, chapter| {
+            facts
+                .record_from(OpId::new(), value, facts::Bound::Chapter(chapter), 6)
+                .unwrap()
+                .fact_id
+        };
+        from(r#""gãy tay""#, CHAPTER);
+        let healed = from(r#""lành""#, next);
+        facts.remove_fact(healed, 7).unwrap();
+    });
+    assert_eq!(ask(next)["empty_after_remove"], json!(true));
+    assert_eq!(ask(CHAPTER).as_object().unwrap().len(), 4);
+
+    write(&|facts| {
+        let chapter = facts::Bound::Chapter(CHAPTER);
+        facts
+            .update_fact(
+                facts.state_at(chapter, Phase::During).unwrap().fact_ids[0],
+                &facts::FactSnapshot {
+                    value: r#""gãy tay""#.into(),
+                    start: chapter,
+                    end: facts::Bound::Chapter(next),
+                },
+                r#""gãy tay""#,
+                chapter,
+                facts::Bound::Ongoing,
+                8,
+            )
+            .unwrap();
+    });
+    let archived = LifecycleReq {
+        op_id: OpId::new(),
+        story_id: StoryId(STORY),
+        context_id: Some(CONTEXT),
+        id: CHAPTER,
+    };
+    archive_chapter(&vault, archived, 9, &[]).unwrap();
+    let actual = ask(next);
+    assert_eq!(actual["value"], "gãy tay");
+    assert_eq!(actual["uncertain_fact_ids"], actual["fact_ids"]);
+}

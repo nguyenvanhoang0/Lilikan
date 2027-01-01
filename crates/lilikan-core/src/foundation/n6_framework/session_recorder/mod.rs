@@ -502,6 +502,36 @@ pub struct SessionRecorder<'a> {
     retry: Option<Batch>,
 }
 
+/// Giờ của phiên hoặc quãng viết ghi sau cùng, đọc trên một tệp nhật ký bất kỳ. Trống khi chưa có phiên nào.
+pub fn last_recorded_utc_ms(journal: &rusqlite::Connection) -> Result<Option<i64>, AppError> {
+    storage::last_recorded_utc_ms(journal)
+}
+
+/// Dấu của phần N6 trong một tệp nhật ký: đổi khi tệp là nhật ký khác, khi có thêm phiên có chữ hoặc thêm chữ.
+/// Mở app mà không viết gì thì dấu giữ nguyên (P-G65).
+pub fn writing_stamp(journal: &rusqlite::Connection) -> Result<String, AppError> {
+    storage::writing_stamp(journal)
+}
+
+/// `newer` có phải chính nhật ký `older` được viết tiếp không: cùng giờ dựng và còn đủ mọi phiên. Nhật ký bị
+/// mất rồi dựng lại từ đầu thì không.
+pub(in crate::foundation) fn journal_continues(
+    older: &rusqlite::Connection,
+    newer: &rusqlite::Connection,
+) -> Result<bool, AppError> {
+    storage::journal_continues(older, newer)
+}
+
+/// Kho vừa nhận lại nhật ký: phạm vi nào còn khoảng tắt ghi chưa khép thì tắt ghi ở đúng phạm vi đó,
+/// trước khi bộ ghi mở phiên nào (P-G65). Lựa chọn tắt nằm ở thiết lập máy nên không đi theo gói.
+pub(in crate::foundation) fn keep_recording_off(
+    vault: &Vault,
+    now: crate::common::UtcMs,
+) -> Result<(), AppError> {
+    let scopes = storage::open_recording_off(vault)?;
+    super::configuration::turn_recording_off(vault, &scopes, now)
+}
+
 impl<'a> SessionRecorder<'a> {
     /// Khép các phiên và khoảng chưa đo còn mở từ lần mở kho trước.
     /// Lỗi ghi dùng mã của Vault.

@@ -1,4 +1,6 @@
 // Cầu mẫu P-B46 giữ ý trong cùng tab qua lần tải lại.
+import type { ContextId } from "../types/gen/ContextId";
+import type { DocId } from "../types/gen/DocId";
 import { newOpId, type WritingCommands } from "./commands";
 import type { IdeaGetRes } from "../types/gen/IdeaGetRes";
 import type { IdeaTag } from "../types/gen/IdeaTag";
@@ -45,6 +47,13 @@ export interface SampleTargets {
   readonly scenesOf: (
     chapterId: string,
   ) => readonly { readonly id: string; readonly title: string }[];
+  // Bản thảo mới có sẵn chữ ở ngữ cảnh gốc của phạm vi.
+  readonly createDraft: (
+    id: DocId,
+    scopeId: string,
+    title: string,
+    lines: readonly string[],
+  ) => ContextId;
 }
 export type SampleIdeas = Commands & {
   // Bản thảo vừa vào Truyện: Truyện dùng chung mọi ý Thư viện còn gắn với nó.
@@ -206,6 +215,43 @@ export function sampleIdeas(
           save();
         }
         return { idea_id: r.op_id };
+      }),
+    // Lượt dùng mang `op_id` là dấu nhận của lượt gửi lại, như lõi (phiếu P-F38).
+    ideaDraftCreate: (r) =>
+      Promise.resolve().then(() => {
+        const { idea } = find(r.idea_id);
+        const doc_id = r.op_id as unknown as DocId;
+        const sent = uses.find((use) => use.use_id === r.op_id);
+        if (sent) {
+          const made = findTarget(doc_id);
+          const scope = made?.story_id ?? library;
+          return sent.idea_id === r.idea_id &&
+            sent.target_id === doc_id &&
+            made &&
+            scope === r.scope_id
+            ? { context_id: made.context_id, doc_id, use_id: r.op_id }
+            : fail("conflict.state");
+        }
+        if (r.scope_id !== idea.scope_id && !isShared(r.idea_id, r.scope_id))
+          fail("input.invalid");
+        if (idea.archived || !idea.revision_id || findTarget(doc_id))
+          fail("conflict.state");
+        const context_id = targets.createDraft(
+          doc_id,
+          r.scope_id,
+          idea.title.trim(),
+          idea.body.split("\n"),
+        );
+        uses.push({
+          use_id: r.op_id,
+          idea_id: r.idea_id,
+          target_id: doc_id,
+          use_code: "planned",
+          created: Date.now(),
+          detached: false,
+        });
+        saveUses(r.idea_id);
+        return { context_id, doc_id, use_id: r.op_id };
       }),
     ideaUpdate: (r) =>
       Promise.resolve().then(() => {

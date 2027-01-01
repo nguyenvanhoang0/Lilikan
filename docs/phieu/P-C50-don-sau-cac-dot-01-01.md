@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Người xuất gói Truyện; người chọn gói ở thư mục sao lưu.
 - **Bản sửa của** Không có. Các mục Nên sửa trong báo cáo duyệt của [#1698](https://github.com/nguyenvanhoang0/Lilikan/pull/1698), [#1822](https://github.com/nguyenvanhoang0/Lilikan/pull/1822), [#1836](https://github.com/nguyenvanhoang0/Lilikan/pull/1836), [#1835](https://github.com/nguyenvanhoang0/Lilikan/pull/1835). TL sửa 1/1 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2130.md). [kiểm định mã nguồn 2/1 1:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/0148.md), mục 1; [duyệt #1834](https://github.com/nguyenvanhoang0/Lilikan/pull/1834), [duyệt #1894](https://github.com/nguyenvanhoang0/Lilikan/pull/1894). TL sửa 2/1 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0230.md). [duyệt #1679](https://github.com/nguyenvanhoang0/Lilikan/pull/1679).
 
-- **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md), [P-G80](P-G80-doi-quyen-thi-chuong-di-theo.md), [P-F44](P-F44-khep-phien-luon-co-moc.md) ([P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md) đã gộp #1840) ([P-G82](P-G82-ban-rieng-nhan-cho-noi-cua-truyen.md) đã gộp #1822) ([P-F98](P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md) đã gộp #1836) ([P-G84](P-G84-su-kien-chi-biet-nam.md) đã gộp #1835) ([P-G61](P-G61-chuong-da-sua-sau-khi-dang.md) đã gộp #1848) ([P-G69](P-G69-hop-cai-dat-cua-truyen.md) đã gộp #1816); **Mở khóa** —
+- **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md) đã gộp #1840) ([P-G82](P-G82-ban-rieng-nhan-cho-noi-cua-truyen.md) đã gộp #1822) ([P-F98](P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md) đã gộp #1836) ([P-G84](P-G84-su-kien-chi-biet-nam.md) đã gộp #1835) ([P-G61](P-G61-chuong-da-sua-sau-khi-dang.md) đã gộp #1848) ([P-G69](P-G69-hop-cai-dat-cua-truyen.md) đã gộp #1816) ([P-G80](P-G80-doi-quyen-thi-chuong-di-theo.md) đã gộp #1834) ([P-F44](P-F44-khep-phien-luon-co-moc.md) đã gộp #1894) ([P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md) đã gộp #1679); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -36,6 +36,8 @@
 | 15 | Hai chú thích ở `DocPane.svelte`, `src-tauri/src/editor.rs` còn nói không gửi mốc cuối phiên khi chữ đã tự lưu (P-F44 đã đổi) | sửa chú thích |
 | 16 | P-G65: kho hỏng mất luôn bản chép thiết lập mà nhật ký tại máy còn: việc tắt ghi hoạt động lấy theo **gói**, trong khi hộp nói «thiết lập mặc định» | lấy theo nhật ký tại máy (`keep_recording_off`); gói chỉ dùng khi nhật ký cũng mất |
 | 17 | `import-package.spec.js:143` chập chờn, làm đỏ CI của PR không liên quan | tìm nguyên nhân rồi sửa phép chờ; không tăng hạn giờ |
+| 18 | P-F42: cảnh báo «cùng ổ» hiện sau lượt đọc, đẩy các hàng dưới xuống 57 px | chừa sẵn chỗ khi nơi lưu đã đặt, hoặc đưa vào dòng phụ của hàng nơi lưu; không đẩy |
+| 19 | P-C45: bỏ `fail-fast: false` hay `!cancelled()` ở bước `--doc` mà bộ thử vẫn xanh | bộ thử phần chia job kiểm cả hai |
 
 ## Phạm vi sửa
 

@@ -1,0 +1,63 @@
+[
+  {
+    "name": "everything was saved before leaving",
+    "typed": ["Tối nay viết", "Tối nay viết xong"],
+    "waiting": null,
+    "saves": [
+      { "save_kind": "auto", "text": "Tối nay viết" },
+      { "save_kind": "auto", "text": "Tối nay viết xong" },
+      { "save_kind": "session_end", "text": "Tối nay viết xong" }
+    ],
+    "new_revisions": 2,
+    "marks": 1
+  },
+  {
+    "name": "the first words are still waiting",
+    "typed": [],
+    "waiting": "Vừa gõ đã rời",
+    "saves": [
+      { "save_kind": "auto", "text": "Vừa gõ đã rời" },
+      { "save_kind": "session_end", "text": "Vừa gõ đã rời" }
+    ],
+    "new_revisions": 1,
+    "marks": 1
+  },
+  {
+    "name": "more words are waiting after a save",
+    "typed": ["Một"],
+    "waiting": "Một hai",
+    "saves": [
+      { "save_kind": "auto", "text": "Một" },
+      { "save_kind": "session_end", "text": "Một hai" }
+    ],
+    "new_revisions": 2,
+    "marks": 1
+  },
+  {
+    "name": "typed then undone before any save",
+    "typed": [],
+    "waiting": "Bản tối qua",
+    "saves": [{ "save_kind": "auto", "text": "Bản tối qua" }],
+    "new_revisions": 0,
+    "marks": 0
+  },
+  {
+    "name": "undone back to what this session saved",
+    "typed": ["Một"],
+    "waiting": "Một",
+    "saves": [
+      { "save_kind": "auto", "text": "Một" },
+      { "save_kind": "session_end", "text": "Một" }
+    ],
+    "new_revisions": 1,
+    "marks": 1
+  },
+  {
+    "name": "only read",
+    "typed": [],
+    "waiting": null,
+    "saves": [],
+    "new_revisions": 0,
+    "marks": 0
+  }
+]

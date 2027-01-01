@@ -90,6 +90,7 @@ import {
   ideaShare,
   ideaUnshare,
   ideaCopy,
+  ideaDraftCreate,
   ideaTagRename,
   ideaTagRemove,
   tlTimelineAllList,
@@ -126,6 +127,7 @@ import {
   libReviewResolve,
   libStoryGet,
   libStoryUpdate,
+  libVolumeChaptersMove,
   libVolumeCreate,
   libVolumeDelete,
   libVolumeDeleteUndo,
@@ -277,6 +279,7 @@ export interface WritingCommands {
   readonly ideaShare: typeof ideaShare;
   readonly ideaUnshare: typeof ideaUnshare;
   readonly ideaCopy: typeof ideaCopy;
+  readonly ideaDraftCreate: typeof ideaDraftCreate;
   readonly ideaTagRename: typeof ideaTagRename;
   readonly ideaTagRemove: typeof ideaTagRemove;
   readonly tlTimelineAllList: typeof tlTimelineAllList;
@@ -340,6 +343,7 @@ export interface WritingCommands {
   readonly jourPinRemove: typeof jourPinRemove;
   readonly libChapterCreate: typeof libChapterCreate;
   readonly libStoryUpdate: typeof libStoryUpdate;
+  readonly libVolumeChaptersMove: typeof libVolumeChaptersMove;
   readonly libVolumeCreate: typeof libVolumeCreate;
   readonly libVolumeDelete: typeof libVolumeDelete;
   readonly libVolumeDeleteUndo: typeof libVolumeDeleteUndo;
@@ -458,6 +462,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   ideaShare,
   ideaUnshare,
   ideaCopy,
+  ideaDraftCreate,
   ideaTagRename,
   ideaTagRemove,
   tlTimelineAllList,
@@ -521,6 +526,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   jourPinRemove,
   libChapterCreate,
   libStoryUpdate,
+  libVolumeChaptersMove,
   libVolumeCreate,
   libVolumeDelete,
   libVolumeDeleteUndo,

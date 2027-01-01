@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**17 mục · khoảng 8.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F51`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
+**17 mục · khoảng 9.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F51`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,16 +18,16 @@
 | 3 | `app/src/lib/features/journey/GoalDialog.svelte` | dòng 1–210 | 1–210 | 633 |
 | 4 | `app/src/lib/features/journey/goals.ts` | dòng 1–76 | 1–76 | 366 |
 | 5 | `docs/phieu/P-E07-noi-muc-tieu-viet.md` | dòng 24–70 | 24–70 | 908 |
-| 6 | `src-tauri/src/journal.rs` | dòng 340–440 | 340–440 | 326 |
-| 7 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 1–55 | 1–55 | 246 |
+| 6 | `src-tauri/src/journal.rs` | dòng 340–440 | 340–440 | 446 |
+| 7 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 1–55 | 1–55 | 233 |
 | 8 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 138–156 | 138–156 | 134 |
 | 9 | `docs/phieu/P-B12-noi-bo-ghi-phien-va-trang-thai-khung.md` | dòng 40–80 | 40–80 | 849 |
 | 10 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 128–155 | 128–155 | 93 |
 | 11 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 309–357 | 309–357 | 284 |
 | 12 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 198–216 | 198–216 | 47 |
-| 13 | `src-tauri/src/configuration.rs` | dòng 56–80 | 56–80 | 79 |
-| 14 | `src-tauri/src/journal/worker.rs` | dòng 65–80 | 65–80 | 96 |
-| 15 | `src-tauri/src/journal/worker.rs` | dòng 230–258 | 230–258 | 101 |
+| 13 | `src-tauri/src/configuration.rs` | dòng 56–80 | 56–80 | 90 |
+| 14 | `src-tauri/src/journal/worker.rs` | dòng 65–80 | 65–80 | 124 |
+| 15 | `src-tauri/src/journal/worker.rs` | dòng 230–258 | 230–258 | 95 |
 | 16 | `app/src/app/today-goal.ts` | dòng 1–56 | 1–56 | 261 |
 | 17 | `app/src/app/StudioStatus.svelte` | dòng 150–185 | 150–185 | 125 |
 

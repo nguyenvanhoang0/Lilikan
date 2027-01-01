@@ -20,6 +20,16 @@ impl StagingIo<'_> {
         }
     }
 
+    pub fn open(self, point: &'static str, path: &Path) -> Result<File, AppError> {
+        #[cfg(test)]
+        if self.0.is_some() {
+            return self
+                .run(|| crate::common::file_ops::open(point, OpenOptions::new().read(true), path));
+        }
+        let _ = point;
+        self.run(|| File::open(path))
+    }
+
     pub fn create(self, point: &'static str, path: &Path) -> Result<File, AppError> {
         #[cfg(test)]
         if self.0.is_some() {

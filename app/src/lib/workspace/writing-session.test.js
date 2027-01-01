@@ -144,10 +144,14 @@ test("end locks the editor, saves session_end, then records the doc and space po
   assert.deepEqual(results, [true, true]);
   // Khóa trước khi gửi lượt chốt; thành công thì không mở lại (C8).
   assert.deepEqual(editable, [false]);
-  assert.deepEqual(log, ["save", "point:doc", "point:space"]);
+  // Phiên chưa ghi ra bản nào: chữ đi trước bằng `auto`, rồi tới lượt ghi mốc (P-F44).
+  assert.deepEqual(log, ["save", "save", "point:doc", "point:space"]);
   assert.deepEqual(
     saves.map((req) => [req.save_kind, req.expected_rev, req.pane_id]),
-    [["session_end", "r0", session.MAIN_PANE_ID]],
+    [
+      ["auto", "r0", session.MAIN_PANE_ID],
+      ["session_end", "r1", session.MAIN_PANE_ID],
+    ],
   );
   for (const req of points) {
     assert.equal(req.workspace_key, session.WORKSPACE_KEY);
@@ -161,7 +165,7 @@ test("end locks the editor, saves session_end, then records the doc and space po
   }
   // Phiên đã khép: cổng không còn phiên để chốt.
   assert.equal(await session.endActiveSession(), true);
-  assert.equal(saves.length, 1);
+  assert.equal(saves.length, 2);
 });
 
 test("a session without a durable edit records only the doc point", async () => {
@@ -183,9 +187,12 @@ test("a retryable save error cancels the end, unlocks and keeps the text", async
   assert.equal(points.length, 0);
   assert.equal(writing.hasUnsaved, true);
 
-  // Lần chốt kế gửi lại nguyên lượt, cùng `op_id` (MHT-06), rồi mới khép phiên.
+  // Lần chốt kế gửi lại nguyên lượt, cùng `op_id` (MHT-06), rồi ghi mốc và khép phiên.
   assert.equal(await session.endActiveSession(), true);
-  assert.equal(saves.length, 2);
+  assert.deepEqual(
+    saves.map((req) => req.save_kind),
+    ["auto", "auto", "session_end"],
+  );
   assert.equal(saves[1].op_id, saves[0].op_id);
   assert.deepEqual(saves[1].content, content("chưa lưu"));
 });
@@ -256,7 +263,8 @@ test("while the window is closing, navigation is refused even after the session 
   });
   await tick();
   // Phiên A đã chốt; cửa sổ còn chờ mẫu SD-02 (R3-01): không được rời Doc, không mở phiên mới.
-  assert.deepEqual(log, ["save", "point:doc", "point:space"]);
+  // Phiên chưa ghi ra bản nào: chữ đi trước bằng `auto`, rồi tới lượt ghi mốc (P-F44).
+  assert.deepEqual(log, ["save", "save", "point:doc", "point:space"]);
   try {
     assert.equal(closed, null);
     assert.equal(await session.endActiveSession(), false);
@@ -628,11 +636,12 @@ for (const [caseNumber, acknowledgementMs] of [
     recorder.held[0]();
     await clock.advance(0);
 
-    const sent = [["acknowledge", requestId], ["session_end"]];
+    const sent = [["acknowledge", requestId], ["auto"]];
     assert.deepEqual(beforeAck, sent);
     assert.deepEqual(atDeadline, sent);
     assert.deepEqual(events, [
       ["acknowledge", requestId],
+      ["auto"],
       ["session_end"],
       ["finished", { id: requestId, discard: false }],
     ]);
@@ -1398,7 +1407,10 @@ test("P-E60 screens are asked before the writing session is touched", async (t) 
   assert.equal(session.hasActiveSession(), true);
   assert.equal(editable.at(-1), true);
   assert.equal(await session.requestWindowClose(), true);
-  assert.equal(recorder.saves.length, 1);
+  assert.deepEqual(
+    recorder.saves.map((req) => req.save_kind),
+    ["auto", "session_end"],
+  );
 });
 
 test("P-E60 case 10: dropping the writing keeps it when another screen refuses", async (t) => {

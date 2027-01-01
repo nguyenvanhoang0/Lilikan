@@ -121,7 +121,7 @@ fn b16_webview_failure_reloads_and_updates_the_query_for_each_attempt() {
 
 // Nghiệm thu P-G42 ca 9, 10, 11, 14: sự kiện giả đi qua đúng bộ xử lý của adapter, với hạn rút ngắn.
 #[test]
-fn g42_an_unresponsive_page_is_reloaded_only_when_it_stays_silent() {
+fn g42_an_unresponsive_page_is_reopened_only_when_it_stays_silent() {
     // Bộ ghi chẩn đoán chỉ mở được một lần mỗi tiến trình, nên ca có tiến trình riêng.
     let status = Command::new(std::env::current_exe().unwrap())
         .args([
@@ -172,7 +172,7 @@ fn g42_unresponsive_child() {
     assert!(actions.recv_timeout((LIMIT + GRACE) * 3).is_err());
 
     // Trang im: sự kiện lặp không thêm lượt; mỗi đợt một lượt, hết lượt thì ra hộp.
-    for expected in [Action::Reload(1), Action::Reload(2), Action::Dialog] {
+    for expected in [Action::Recreate(1), Action::Recreate(2), Action::Dialog] {
         let started = Instant::now();
         report();
         report();
@@ -180,6 +180,9 @@ fn g42_unresponsive_child() {
         assert_eq!(action, expected);
         assert!(started.elapsed() >= LIMIT + GRACE);
         assert!(actions.recv_timeout((LIMIT + GRACE) * 2).is_err());
+        if action != Action::Dialog {
+            window_recovery::finish_replacement(handle);
+        }
     }
     assert_eq!(app.call("cfg_incident_get", json!({}))["reloaded"], 2);
 

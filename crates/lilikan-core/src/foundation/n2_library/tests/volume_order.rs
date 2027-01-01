@@ -10,7 +10,7 @@ use super::{
 };
 use crate::common::error::AppError;
 
-fn move_req(
+pub(super) fn move_req(
     story_id: StoryId,
     volume_id: VolumeId,
     before_volume_id: Option<VolumeId>,
@@ -23,7 +23,7 @@ fn move_req(
     }
 }
 
-fn move_to(v: &Vault, s: StoryId, id: VolumeId, before: Option<VolumeId>) -> OpId {
+pub(super) fn move_to(v: &Vault, s: StoryId, id: VolumeId, before: Option<VolumeId>) -> OpId {
     let req = move_req(s, id, before);
     let res = lib_volume_move(v, req, 30).unwrap();
     assert_eq!(
@@ -36,7 +36,7 @@ fn move_to(v: &Vault, s: StoryId, id: VolumeId, before: Option<VolumeId>) -> OpI
 }
 
 /// Quyển có tên, để không bị mở lại như Quyển trống.
-fn named(v: &Vault, s: StoryId, title: &str) -> VolumeId {
+pub(super) fn named(v: &Vault, s: StoryId, title: &str) -> VolumeId {
     let id = volume(v, s);
     v.write(DbFile::Workspace, |tx| {
         tx.execute(
@@ -49,7 +49,7 @@ fn named(v: &Vault, s: StoryId, title: &str) -> VolumeId {
     id
 }
 
-fn keys(v: &Vault, s: StoryId) -> Vec<String> {
+pub(super) fn keys(v: &Vault, s: StoryId) -> Vec<String> {
     v.read(DbFile::Workspace, |db| {
         Ok(db
             .prepare("SELECT sort_key FROM volumes WHERE story_id = ?1 ORDER BY sort_key")?
@@ -60,7 +60,7 @@ fn keys(v: &Vault, s: StoryId) -> Vec<String> {
 }
 
 /// Bất biến 2: mọi Quyển, kể cả ở Lưu trữ, có khóa riêng.
-fn assert_unique_keys(v: &Vault, s: StoryId) {
+pub(super) fn assert_unique_keys(v: &Vault, s: StoryId) {
     let all = keys(v, s);
     let mut unique = all.clone();
     unique.dedup();
