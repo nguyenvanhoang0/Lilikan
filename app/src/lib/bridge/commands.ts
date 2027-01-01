@@ -175,6 +175,7 @@ import {
   vaultPackageExport,
   vaultAppInfoGet,
   vaultLastGet,
+  cfgDiagReportGet,
   cfgLocalGet,
   cfgLocalSet,
   edCheckDismissalAdd,
@@ -205,6 +206,7 @@ export interface WritingCommands {
 
   readonly vaultLastGet: typeof vaultLastGet;
   readonly vaultAppInfoGet: typeof vaultAppInfoGet;
+  readonly cfgDiagReportGet: typeof cfgDiagReportGet;
   readonly cfgLocalGet: typeof cfgLocalGet;
   readonly cfgLocalSet: typeof cfgLocalSet;
   readonly edCheckDismissalAdd: typeof edCheckDismissalAdd;
@@ -385,6 +387,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   ...SEARCH_TAURI_COMMANDS,
   vaultAppInfoGet,
   vaultLastGet,
+  cfgDiagReportGet,
   cfgLocalGet,
   cfgLocalSet,
   edCheckDismissalAdd,

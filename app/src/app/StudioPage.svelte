@@ -3,6 +3,7 @@
      (P-B57); bản thảo chưa đặt tên thì hiện mờ chữ đầu của bài. Nút quay lại về đúng nơi đã mở Doc (P-B59).
      Quyền sửa đổi khung qua `EditHandover`, lưu xong mới đổi (P-B95). -->
 <script lang="ts">
+  import { iconTip } from "../lib/ui/overlay/icon-tip.svelte";
   import { onMount, tick, untrack } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
   import { appCommands } from "../lib/bridge/app-commands";
@@ -445,7 +446,9 @@
       ? "vault"
       : moving === null && editPane?.isShown() === false
         ? "other_frame"
-        : null,
+        : moving === null && editPane?.isForeign()
+          ? "newer_version"
+          : null,
   );
   const allFrames = $derived(current.tabs.flatMap((tab) => tab.frames));
   // Khung của Doc; khung mốc chỉ hiện nội dung cũ (P-E25), khung màn không có Doc (P-F15), nên không tham gia việc nào
@@ -1168,7 +1171,14 @@
     // Esc đóng thứ đang mở trước. Xét trạng thái đang mở ở bước bắt sự kiện, nên không phụ thuộc bộ nghe nào gắn trước.
     if (!focusing || event.key !== "Escape" || isComposing(event)) return;
     // Lớp nổi đang mở (`Floating`, như ô ghi ý) tự nhận Esc; thanh nổi của vùng chọn do `closeTopLayer` đóng.
-    if (overlay || firstSeen(body, ":popover-open:not([data-selection-bar])"))
+    // Nhãn nổi của nút (`iconTip`) không nhận Esc nên không tính.
+    if (
+      overlay ||
+      firstSeen(
+        body,
+        ":popover-open:not([data-selection-bar], [data-icon-tip])",
+      )
+    )
       return;
     // Ô đổi tên trên giấy (P-F63) cũng tự nhận Esc để bỏ chữ đang sửa.
     if (
@@ -2054,6 +2064,9 @@
         // Đang xem nhiều khung thì giữ nguyên cách xếp của tác giả.
         if (activeTab?.layout === "one")
           studioTabs?.runCommand({ layout: "col2" }, null);
+        break;
+      case "focus":
+        void setFocusMode(true);
     }
   }
 
@@ -2545,7 +2558,7 @@
             class="back"
             href={back.href}
             aria-label={back.label}
-            title={back.label}
+            {@attach iconTip(back.label)}
             bind:this={backLink}
           >
             <span aria-hidden="true">←</span>

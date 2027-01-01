@@ -1,5 +1,6 @@
 <!-- Hộp «Timeline mới» (phiếu P-B71; A25 mục 3). Mỗi Truyện chỉ có một Timeline: Truyện đã có thì chỉ mở được. -->
 <script lang="ts">
+  import { tick } from "svelte";
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
   import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
@@ -66,6 +67,13 @@
       name = "";
     }
     wasOpen = open;
+  });
+
+  // Kho chưa có Truyện thì chỉ còn tên để điền: con trỏ vào ô Tên, sau khi hộp tự đặt focus (phiếu P-F88, ca 22).
+  let nameSlot = $state<HTMLElement>();
+  $effect(() => {
+    if (open && stories.length === 0)
+      void tick().then(() => nameSlot?.querySelector("input")?.focus());
   });
 
   const scopeOptions = $derived([
@@ -165,12 +173,14 @@
         </div>
       {/if}
     {/if}
-    <TextField
-      label={t("scene_forms.timelines.new.name")}
-      hint={t("scene_forms.timelines.new.name_hint")}
-      bind:value={name}
-      required
-    />
+    <div bind:this={nameSlot}>
+      <TextField
+        label={t("scene_forms.timelines.new.name")}
+        hint={t("scene_forms.timelines.new.name_hint")}
+        bind:value={name}
+        required
+      />
+    </div>
     <p class="note">
       {t(
         scope === "story"

@@ -161,10 +161,10 @@ type ErrorCode = keyof typeof ERROR_CODE;
 // Lỗi mẫu mặc định có `retry`, để trạng thái lỗi hiện cả nút Thử lại.
 const SAMPLE_LOAD_ERROR_CODE: ErrorCode = "db.busy";
 const STORAGE_KEY = "lilikan.sample";
-// `[thu_vien] ten_toi_da` như lõi, đếm Unicode scalar.
 const SAMPLE_VAULT_ID = "0198f1a2-7c00-7000-8000-000000000078";
 const OTHER_VAULT_ID = "00000000-0000-4000-8000-0000000000e9";
 const FIRST_RUN_VAULT = "C:\\Users\\Hạnh\\Documents\\Lilikan";
+// `[thu_vien] ten_toi_da` như lõi, đếm Unicode scalar.
 const TITLE_LIMIT = 200;
 const TITLE_COLLATOR = new Intl.Collator("vi");
 
@@ -278,6 +278,7 @@ export interface SampleOptions {
   readonly wikiOff?: boolean;
   // Mã bản dựng (phiếu P-F70); thiếu là bản dựng trên máy người làm.
   readonly commit?: string;
+  readonly failures?: boolean;
 }
 
 function appError(code: ErrorCode, detail: string | null = null): AppError {
@@ -499,6 +500,7 @@ export function sampleOptionsFor(search: string): SampleOptions {
           : undefined,
     wikiOff: params.get("wiki") === "off",
     commit: params.get("commit") ?? undefined,
+    failures: params.get("failures") === "1",
     failLibraryWith:
       params.get("sample") === "error"
         ? code !== null && Object.hasOwn(ERROR_CODE, code)
@@ -1837,6 +1839,26 @@ export function sampleCommands(
     // Như bản dựng trên máy người làm; `?commit=` giả bản của workflow bộ cài.
     vaultAppInfoGet: () =>
       Promise.resolve({ version: "0.1.0", commit: options.commit ?? null }),
+    // `?failures=1`: máy đã ghi một lần lưu và một lần phục hồi lỗi.
+    cfgDiagReportGet: () =>
+      Promise.resolve({
+        failures: options.failures
+          ? [
+              {
+                kind: "save_recovered",
+                code: "db.disk_full",
+                duration_ms: 40_200,
+                recorded_utc_ms: new Date(2026, 11, 30, 21, 40).getTime(),
+              },
+              {
+                kind: "restore_failed",
+                code: "io.unreadable",
+                duration_ms: 2_000,
+                recorded_utc_ms: new Date(2026, 11, 31, 8, 0).getTime(),
+              },
+            ]
+          : [],
+      }),
     vaultLastGet: () =>
       Promise.resolve({
         last_opened: vaultTarget(),
@@ -2921,6 +2943,7 @@ export function sampleCommands(
         );
         doc.blank_history = blank;
         doc.updated_utc_ms = Date.now();
+        if (revision_id !== req.expected_rev) backup.markWritten();
         return { revision_id };
       }).then((res) => once(req.op_id, () => res));
     },

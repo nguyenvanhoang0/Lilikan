@@ -18,7 +18,13 @@ export interface OpenedScene {
 
 // Cột, bảng hay việc làm kèm khi mở một Doc từ «Thư viện chức năng» (phiếu P-F70).
 export type WritingAid =
-  "versions" | "writing-checks" | "commands" | "quick" | "find" | "two_panes";
+  | "versions"
+  | "writing-checks"
+  | "commands"
+  | "quick"
+  | "find"
+  | "two_panes"
+  | "focus";
 
 export interface FeatureViewProps {
   // Phần sau dấu `?` của tuyến.

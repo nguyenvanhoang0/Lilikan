@@ -423,6 +423,7 @@
           ? (editor?.docEditor() ?? null)
           : null,
       isShown: () => shown,
+      isForeign: () => shownDocEditor?.isForeign() ?? false,
       editor: () => shownEditor,
       save,
       coveredTop,
@@ -1008,6 +1009,11 @@
   }
 
   .head {
+    padding-inline: var(--text-start) var(--text-end);
+  }
+
+  /* Câu báo bài của bản mới hơn đứng thẳng cột chữ, không ra nền bàn (phiếu P-F88, ca 14). */
+  .paper > :global(.foreign) {
     padding-inline: var(--text-start) var(--text-end);
   }
 

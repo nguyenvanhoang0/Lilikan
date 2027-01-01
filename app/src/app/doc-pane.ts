@@ -61,6 +61,8 @@ export interface DocPaneApi extends EditPane {
   formatEditor(): DocEditor | null;
   // Khung đang thấy trên màn.
   isShown(): boolean;
+  // Bài do bản app mới hơn viết: hiện phần đọc được và không sửa (phiếu P-F07).
+  isForeign(): boolean;
   // Trình soạn của bài đang hiện, kể cả khung chỉ đọc.
   editor(): Editor | null;
   // Chốt từ đang ghép rồi lưu; trả revision vừa lưu, lỗi thì ném.

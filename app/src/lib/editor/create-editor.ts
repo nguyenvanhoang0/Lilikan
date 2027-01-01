@@ -35,6 +35,7 @@ import {
 } from "./extensions";
 import { createFinder, type Finder } from "./find-replace";
 import { readDoc } from "./foreign-content";
+import { dropLinkUnderline } from "./link-paste";
 import { createFormatter, type Formatter } from "./format";
 import { INVALID_TEXT } from "./text-guard";
 
@@ -293,8 +294,11 @@ export function createDocEditor(options: EditorOptions): DocEditor {
         parsePlainText(text, view.state.schema),
       transformPastedText: (text) => checkClipboardSource(text, false),
       transformPastedHTML: (html, view) =>
-        preserveBlankHtmlParagraphs(
-          checkClipboardSource(html, true),
+        dropLinkUnderline(
+          preserveBlankHtmlParagraphs(
+            checkClipboardSource(html, true),
+            view.dom.ownerDocument,
+          ),
           view.dom.ownerDocument,
         ),
       transformPasted: (slice, { state: { schema } }, plain) => {

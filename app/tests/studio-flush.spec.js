@@ -1,6 +1,8 @@
 // Soạn thảo sát mép, chỗ đang viết ghi ở dải khung cửa sổ (phiếu P-F63, Bảng ca).
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
+import { clipboardText } from "./support/clipboard.js";
+import { installSampleHook } from "./support/sample-ipc.js";
 
 const workspace = JSON.parse(
   await readFile(
@@ -207,9 +209,7 @@ test("cases 5, 6b: the frame and ⋯ follow the pane being written", async ({
     "Tài liệu · Mười một",
   );
   await page.getByRole("menuitem", { name: "Sao chép văn bản thuần" }).click();
-  await expect
-    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
-    .toBe("Chữ của Mười một.");
+  await expect.poll(() => clipboardText(page)).toBe("Chữ của Mười một.");
   // Dải báo đứng giữa thanh trên và khung viết, có lề 16 px.
   const notice = page.locator("[data-studio-notices]");
   await expect(notice).toBeVisible();
@@ -442,9 +442,7 @@ test("case 6b: a frame of an old version only copies and exports, from its own t
     /Tập trung/,
   ]);
   await page.getByRole("menuitem", { name: "Sao chép văn bản thuần" }).click();
-  await expect
-    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
-    .toBe("Chữ của Bến.");
+  await expect.poll(() => clipboardText(page)).toBe("Chữ của Bến.");
 });
 
 test("case 6: F2 while writing opens the name of the main pane only", async ({
@@ -462,4 +460,105 @@ test("case 6: F2 while writing opens the name of the main pane only", async ({
   await expect(paper(frame(page, "Mười một"))).toBeFocused();
   await page.keyboard.press("F2");
   await expect(nameField(page)).toHaveCount(0);
+});
+
+// P-F88, ca 6 và 16. Hai ca đầu và ca tên cửa sổ là hồi quy: mã cũ đã chạy đúng.
+const openMenu = async (page, name) => {
+  await more(page).click();
+  await page.getByRole("menuitem", { name }).click();
+};
+const sampleCalls = (page, command) =>
+  page.evaluate(
+    (name) =>
+      globalThis.lilikanSample.calls
+        .filter((call) => call.command === name)
+        .map(({ req }) => req),
+    command,
+  );
+
+test("P-F88 case 6: exporting from the side pane exports its own chapter", async ({
+  page,
+}) => {
+  await page.addInitScript(installSampleHook);
+  await openStory(page, "Mười một", "Mười hai");
+  const chapterOf = (title) =>
+    page.evaluate(
+      (name) =>
+        JSON.parse(sessionStorage.getItem("lilikan.sample")).chapters.find(
+          (chapter) => chapter.title === name,
+        ).chapter_id,
+      title,
+    );
+  await openBeside(page, "Mười một");
+  await button(frame(page, "Mười một"), "Sửa ở đây").click();
+  await titleReads(page, "Truyện chưa đặt tên", "Chương 1", "Mười một");
+  await openMenu(page, "Xuất Markdown…");
+  await expect.poll(() => sampleCalls(page, "vaultExport")).toHaveLength(1);
+  const [sent] = await sampleCalls(page, "vaultExport");
+  expect(JSON.stringify(sent)).toContain(await chapterOf("Mười một"));
+  expect(JSON.stringify(sent)).not.toContain(await chapterOf("Mười hai"));
+});
+
+test("P-F88 case 6: a tab holding a screen is named after it and has no document commands", async ({
+  page,
+}) => {
+  await openStory(page, "Bến");
+  await button(strip(page), "Tab mới").click();
+  await page.getByRole("menuitem", { name: "Hành trình viết" }).click();
+  await titleReads(page, "Hành trình viết");
+  await expect(back(page)).toHaveAccessibleName("Về Truyện");
+  await button(strip(page), "Lệnh của tab").click();
+  await expect(page.getByRole("menu").locator(".heading")).toHaveText(["Tab"]);
+});
+
+test("P-F88 case 6: the window title keeps a 191 character name whole", async ({
+  page,
+}) => {
+  const long = "Đêm dài bên cầu ".repeat(12).slice(0, 190) + "!";
+  await openStory(page, long);
+  await expect(page).toHaveTitle(new RegExp(`${long}`));
+});
+
+test("P-F88 case 16: copying an old version with unknown blocks gives the readable text", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.addInitScript(installSampleHook);
+  await openStory(page, "Bến");
+  await page.locator('[data-tool-button="versions"]').click();
+  const column = page.locator("[data-studio-body] > aside");
+  await button(column, "Tạo phiên bản…").click();
+  await button(page.getByRole("dialog"), "Lưu phiên bản").click();
+  await editor(page).click();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type(" Thêm.");
+  await button(column, "So sánh").last().click();
+  await expect(strip(page).getByRole("tab")).toHaveCount(2);
+  await page.evaluate(() => {
+    globalThis.lilikanSample.faults.push({
+      command: "verRevisionGet",
+      patch: {
+        content: {
+          type: "doc",
+          content: [
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  text: "Chữ cũ",
+                  marks: [{ type: "future_mark" }],
+                },
+              ],
+            },
+            { type: "future", content: [{ type: "text", text: "Bảng mới" }] },
+          ],
+        },
+      },
+    });
+  });
+  await openMenu(page, "Sao chép văn bản thuần");
+  await expect.poll(() => clipboardText(page)).toBe("Chữ cũ\nBảng mới");
+  await expect(page.locator(".copy-error")).toHaveCount(0);
 });

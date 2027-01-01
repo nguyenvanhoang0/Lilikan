@@ -1,6 +1,7 @@
 <!-- Phục hồi từ thư mục vừa chọn, khi chưa mở kho hoặc từ «Mở kho khác…» (phiếu P-E71, P-G43): chọn thế hệ, chạy việc, báo lỗi rồi làm lại được. -->
 <script lang="ts">
   import { untrack } from "svelte";
+  import { SvelteSet } from "svelte/reactivity";
   import type {
     BackupGeneration,
     BackupJobStatus,
@@ -16,8 +17,11 @@
   import {
     asAppError,
     backupError,
+    brokenPackage,
+    restoreError,
     type BackupErrorAction,
   } from "./backup-text";
+  import { parentFolder } from "./vault-path";
   import { JobRun, type Job, type RestoreIntent } from "./job-run.svelte";
   import type { ReplaceTarget, VaultDamage } from "./vault-damage.svelte";
 
@@ -32,6 +36,10 @@
     noVault: boolean;
     // Thư mục của các kho đã có trên máy.
     taken: readonly string[];
+    // Nơi đặt kho mới giữ lại khi đọc danh sách ở thư mục sao lưu khác (phiếu P-F88, ca 1b).
+    place: string | null;
+    // Chọn thư mục khác có bản sao lưu rồi hỏi lại từ danh sách ở đó.
+    onrescan: () => void;
     // Kho có bản làm việc hỏng: có `target` thì hộp này thay đúng kho đó (phiếu P-G11).
     damage: VaultDamage;
     // Đã vào kho vừa mở: lúc đó mới đổi được nơi sao lưu và mở được chỗ cất bản cũ.
@@ -51,6 +59,8 @@
     pending = $bindable(),
     noVault,
     taken,
+    place = $bindable(),
+    onrescan,
     damage,
     ready,
     onleave,
@@ -61,27 +71,46 @@
 
   const run = new JobRun<RestoreIntent>();
   // Nơi đặt kho mới đã chọn. Chỉ dùng cho đúng thư mục sao lưu đang hỏi: hỏi thư mục khác thì `generations`
-  // là danh sách mới, và hỏi lại nơi đặt.
+  // là danh sách mới, và hỏi lại nơi đặt, trừ khi đổi thư mục vì mọi bản ở đó đều hỏng (`place`).
   let picked = $state.raw<{
     generations: readonly BackupGeneration[];
     parent: string;
   } | null>(null);
   const parent = $derived(
-    picked?.generations === generations ? picked.parent : null,
+    picked?.generations === generations ? picked.parent : place,
   );
   let restored = $state.raw<JobReceipt | null>(null);
   // Lượt thay kho hỏng đang hỏi hoặc đang chạy. Giữ qua lúc gửi, để «Chọn tệp khác…» quay lại đúng hộp.
   let replacing = $state.raw<ReplaceTarget | null>(null);
   // Hộp đã đóng vì lượt thay đang bắt đầu, không phải vì tác giả bỏ.
   let leaving = false;
+  // Danh sách đang hỏi: của kho hỏng cần thay, hoặc của thư mục vừa chọn.
+  const listing = $derived(replacing?.generations ?? generations);
   let destination = $state<string | null>(null);
   let minimized = $state(false);
   // Lỗi khi đọc tiến độ hoặc mở hộp chọn, khác lỗi của chính việc phục hồi.
   let readError = $state<AppError | null>(null);
   const failure = $derived(run.job?.status.error ?? null);
+  // Thư mục của các bản đã thử mà không đọc được. Không dùng mã bản: bản chép sang USB giữ nguyên mã mà vẫn lành.
+  const unreadable = new SvelteSet<string>();
   const shown = $derived(
-    failure ? backupError(failure, true) : readError && backupError(readError),
+    failure
+      ? restoreError(
+          failure,
+          listing.some(({ directory }) => !unreadable.has(directory)),
+        )
+      : readError && backupError(readError),
   );
+
+  // Đã sang danh sách của thư mục khác thì thẻ lỗi của lượt trước không còn đúng.
+  let listed = untrack(() => generations);
+  $effect(() => {
+    if (generations === listed) return;
+    listed = generations;
+    untrack(() => {
+      if (failure !== null) run.job = null;
+    });
+  });
 
   $effect(() => {
     pending = run.busy || (run.polling !== null && readError === null);
@@ -101,8 +130,13 @@
     );
   });
 
-  function finish(_job: Job<RestoreIntent>, status: BackupJobStatus) {
+  function markUnreadable(directory: string, error: AppError | null) {
+    if (brokenPackage(error)) unreadable.add(directory);
+  }
+
+  function finish(job: Job<RestoreIntent>, status: BackupJobStatus) {
     minimized = false;
+    markUnreadable(job.intent.directory, status.error);
     const folder = status.receipt?.vault_folder;
     if (status.phase !== "done" || !folder) return;
     restored = status.receipt;
@@ -120,6 +154,7 @@
     untrack(() => {
       replacing = target;
       damage.target = null;
+      if (failure !== null) run.job = null;
       open = true;
     });
   });
@@ -162,6 +197,7 @@
         }),
     );
     if (result === "cancelled") onclose();
+    else if (result !== "accepted") markUnreadable(request.directory, result);
   }
 
   function dismiss() {
@@ -196,6 +232,27 @@
     }
   }
 
+  // Mọi bản của kho hỏng đều không đọc được: tìm bản của đúng kho đó ở thư mục khác. Tìm thấy thì `damage.target`
+  // mở hộp với danh sách mới; không dùng được thì hộp nói vì sao; hủy thì thẻ lỗi ở lại.
+  async function searchForDamaged({ chapter }: ReplaceTarget) {
+    run.busy = true;
+    damage.problem = null;
+    try {
+      await damage.choose(chapter);
+      if (damage.problem === null) return;
+      open = true;
+    } catch (reason) {
+      readError = asAppError(reason);
+    } finally {
+      run.busy = false;
+    }
+    run.job = null;
+  }
+
+  function placeOf({ intent }: Job<RestoreIntent>): string | null {
+    return intent.folder === null ? null : parentFolder(intent.folder);
+  }
+
   function act(action: BackupErrorAction) {
     const job = run.job;
     if (run.polling) readError = null;
@@ -205,9 +262,18 @@
       action === "review" ||
       (action === "choose" && replacing !== null)
     ) {
+      // Bản hỏng thì chỉ đổi bản, nơi đặt kho mới vẫn như đã chọn.
+      if (job && replacing === null && failure?.code === "io.unreadable")
+        place = placeOf(job);
+      else picked = null;
       run.job = null;
-      picked = null;
+      readError = null;
       open = true;
+    } else if (action === "rescan" && replacing !== null) {
+      void searchForDamaged(replacing);
+    } else if (action === "rescan" && job) {
+      place = placeOf(job);
+      onrescan();
     } else dismiss();
   }
 </script>
@@ -256,7 +322,8 @@
 {#if open || restored !== null}
   <RestoreDialog
     bind:open
-    generations={replacing?.generations ?? generations}
+    generations={listing}
+    {unreadable}
     {replacing}
     onsearch={() => damage.choose(replacing?.chapter ?? null)}
     searchProblem={damage.problem}

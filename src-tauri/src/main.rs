@@ -421,6 +421,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         search::search_target_resolve,
         diagnostics::cfg_diag_mark,
         diagnostics::cfg_incident_get,
+        diagnostics::cfg_diag_report_get,
         activity::cfg_activity_mark,
     ])
 }

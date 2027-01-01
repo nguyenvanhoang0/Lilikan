@@ -36,7 +36,7 @@
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import type { ShelfSort } from "../../types/gen/ShelfSort";
   import type { ShelfStory } from "../../types/gen/ShelfStory";
-  import { editedText } from "./draft-text";
+  import { editedText, writtenText } from "./draft-text";
   import type { ResumeFailure, ResumeHead } from "./resume-head";
   import {
     PAGE_SIZE_CHOICES,
@@ -95,6 +95,10 @@
     // Hai lối vào cho người có truyện ở máy khác, hiện ở màn kho trống (phiếu P-E78, ca 8).
     openVault?: () => Promise<void>;
     restoreVault?: () => Promise<void>;
+    // Kho bản sao có chữ mới mà lần mở app này không vào (phiếu P-F88, ca 24b).
+    writtenCopy?: { name: string; writtenMs: number } | null;
+    onopencopy?: () => void;
+    onhidecopy?: () => void;
   }
 
   let {
@@ -129,6 +133,9 @@
     onhideplace,
     openVault,
     restoreVault,
+    writtenCopy = null,
+    onopencopy,
+    onhidecopy,
   }: Props = $props();
 
   const SORTS = {
@@ -284,12 +291,19 @@
     ...(restoreVault
       ? [{ id: "restore", label: t("shell.vault.restore") }]
       : []),
+    ...(importPackage
+      ? [{ id: "import", label: t("library.empty.import") }]
+      : []),
   ]);
   let elsewhereError = $state<unknown>(null);
 
   // Hủy hộp chọn thì vẫn ở màn này; chỉ lỗi của hộp chọn mới cần báo.
   async function lookElsewhere(id: string) {
     elsewhereError = null;
+    if (id === "import") {
+      importPackage?.();
+      return;
+    }
     try {
       await (id === "restore" ? restoreVault : openVault)?.();
     } catch (received) {
@@ -578,6 +592,22 @@
 
   {#if readOnly}
     <div id={readOnlyId}><ViewStateNotice state="read_only" /></div>
+  {/if}
+
+  {#if writtenCopy !== null}
+    <div class="backup-notice" data-written-copy>
+      <p>
+        {t("library.vault.written_copy", {
+          when: writtenText(writtenCopy.writtenMs),
+          name: writtenCopy.name,
+        })}
+      </p>
+      <Button label={t("library.vault.open_copy")} onclick={onopencopy} />
+      <Button
+        label={t("library.backup.hide")}
+        onclick={() => hide(onhidecopy)}
+      />
+    </div>
   {/if}
 
   {#if failedBackup !== null}
