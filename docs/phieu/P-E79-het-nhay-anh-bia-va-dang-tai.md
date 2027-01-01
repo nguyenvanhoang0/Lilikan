@@ -152,7 +152,7 @@ Hiệu ứng chuyển cảnh; đổi hình của «Đang tải…».
   - Soạn thảo: chỗ của Doc từ bố cục P-E68 thắng bộ nhớ và được ghi vào bộ nhớ; bỏ lượt đọc riêng của độ dài Chương.
   - Ca `the four rows…` (Nên sửa, vòng 2): khoảng chờ chung không hết trong ca này, và cuộn sẵn tới tab trước khi đếm. Lặp 32/32 với 4 luồng lúc máy đang biên dịch.
 - **Ngoài Phạm vi sửa:** `shell/first-paint.svelte.ts`, `shell/FirstPaintPanel.svelte`, `ui/basic/loading-delay.ts`, `app/LiveResumeCard.svelte`, `app/StudioStatus.svelte`, `structure/LiveChapters.svelte`.
-- **Kiểm:** @@KIEM@@
+- **Kiểm:** fmt, clippy, bộ kiểm Python, svelte-check, eslint, prettier đạt; `node --test` 716 ca. Playwright 3.521 ca trên bản đã có #1761: 3.514 xanh ngay; `feature-views` (móc dựng) và `idea-capture:768` hết giờ 30 giây lúc máy chạy cùng `cargo test`, chạy lại cả hai tệp thì xanh đủ. Bốn ca của phần ghép lặp 10/10. `cargo test`: chỉ ba ca chỉ đọc của `rebuild_faults` đỏ khi chạy bằng `root`, xanh với người dùng thường; phiếu không đổi mã Rust.
 - **Tiêu hao:** không đo được % hạn mức; 5 phiên.
 
 **Câu hỏi cho TL:**
