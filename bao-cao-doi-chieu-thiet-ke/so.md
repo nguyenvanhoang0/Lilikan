@@ -505,10 +505,15 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-495 | 🟡 | Tìm kiếm | Tìm trong một Chương vẫn hiện dải mật độ một vạch, cao 113 px ở 1.100 px; chưa có phiếu | TL nhận: P-G99 |
 | HD-496 | 🟡 | Tìm kiếm | Tên Truyện 93 ký tự: ô «Trong» rộng 711 px, danh sách 795 × 686 px (B5: 420 × 340); bề rộng danh sách ở P-F42 hàng 6c, phần còn lại chưa có phiếu (nên sửa cả B5) | TL nhận: P-G99 |
 | HD-497 | 🟡 | Tìm kiếm | Bố cục: kẻ phân trang không hết cột; 1.100 px Nâng cao, trang 2 và 3 hàng phân trang gãy, danh sách nhảy 19 px; không có kết quả vẫn «Chọn một kết quả…» và chân trống 17 px; đầu Xem nhanh hai hàng ở 1.100 px; chưa có phiếu | TL nhận: P-G99 |
-| HD-498 | 🟠 | Cài đặt chung | Quay lại từ Thư viện chức năng hay từ mục mở ở đó: về đầu trang, focus ở khung (Tab 15 lần), mất chữ đang tìm và Truyện đang chọn; nên vào P-F33 | mở |
-| HD-499 | 🟠 | Cài đặt chung | Thư viện chức năng đang đọc hay đọc lỗi: ghi «Cần có một Truyện» dù có 25 Truyện; hộp lỗi dính nút «Quay lại», thử lại thì focus về `body`; chưa có phiếu | mở |
-| HD-500 | 🟡 | Cài đặt chung | Bộ công cụ thiếu liên kết «Xem tất cả chức năng» ở cuối danh sách (A22, F9); trang nay đã có; nên vào P-F62 | mở |
-| HD-501 | 🟡 | Cài đặt chung | Khối «Tab và khung soạn thảo» có ở cả Giao diện và Soạn thảo, mỗi nơi một dòng; A0 chỉ có một khối; nên vào P-F33 | mở |
-| HD-502 | 🟡 | Cài đặt chung | Câu hỏi thường gặp ở Trợ giúp rộng 766 đến 825 px, chữ 12,5 px, tới 128 ký tự một dòng (A22: tối đa 540 px); nên vào P-F33 hàng 8 | mở |
-| HD-503 | 🟡 | Cài đặt chung | «Đã sao chép.» ở dòng phiên bản hiện cách nút 851 px, đẩy cả trang xuống 22 px và không tự mất; nên vào P-F33 | mở |
-| HD-504 | 🟡 | Cài đặt chung | Ô độ dài Chương: ghi «2000» mà câu lỗi ghi «50.000», trình đọc màn hình chỉ nghe «Số tiếng», câu dẫn cách 4 px thay vì 8; nên vào P-F94 | mở |
+| HD-498 | 🟠 | Cài đặt chung | Quay lại từ Thư viện chức năng hay từ mục mở ở đó: về đầu trang, focus ở khung (Tab 15 lần), mất chữ đang tìm và Truyện đang chọn; nên vào P-F33 | TL nhận: P-F33 (hàng 14) |
+| HD-499 | 🟠 | Cài đặt chung | Thư viện chức năng đang đọc hay đọc lỗi: ghi «Cần có một Truyện» dù có 25 Truyện; hộp lỗi dính nút «Quay lại», thử lại thì focus về `body`; chưa có phiếu | TL nhận: P-F94 (hàng 32) |
+| HD-500 | 🟡 | Cài đặt chung | Bộ công cụ thiếu liên kết «Xem tất cả chức năng» ở cuối danh sách (A22, F9); trang nay đã có; nên vào P-F62 | TL nhận: P-F62 |
+| HD-501 | 🟡 | Cài đặt chung | Khối «Tab và khung soạn thảo» có ở cả Giao diện và Soạn thảo, mỗi nơi một dòng; A0 chỉ có một khối; nên vào P-F33 | TL nhận: P-F33 (hàng 15) |
+| HD-502 | 🟡 | Cài đặt chung | Câu hỏi thường gặp ở Trợ giúp rộng 766 đến 825 px, chữ 12,5 px, tới 128 ký tự một dòng (A22: tối đa 540 px); nên vào P-F33 hàng 8 | TL nhận: P-F33 (hàng 16) |
+| HD-503 | 🟡 | Cài đặt chung | «Đã sao chép.» ở dòng phiên bản hiện cách nút 851 px, đẩy cả trang xuống 22 px và không tự mất; nên vào P-F33 | TL nhận: P-F33 (hàng 17) |
+| HD-504 | 🟡 | Cài đặt chung | Ô độ dài Chương: ghi «2000» mà câu lỗi ghi «50.000», trình đọc màn hình chỉ nghe «Số tiếng», câu dẫn cách 4 px thay vì 8; nên vào P-F94 | TL nhận: P-F94 (hàng 33) |
+| HD-505 | 🔴 | Cài đặt › Dữ liệu | Phục hồi xong lúc đã về viết: hộp «Đã phục hồi» bật lên, mất chừng chục chữ cái đang gõ, dấu cách đóng luôn hộp, con trỏ về `body`; đổi kho giữa lượt thì không báo kết quả; nên vào P-F42 Phần 2, bổ sung B4 | mở |
+| HD-506 | 🟠 | Cài đặt › Dữ liệu | Phục hồi lỗi vì chỗ đặt: chọn chỗ khác xong thì bản đã chọn đổi về bản mới nhất, mất tên đã gõ; nên vào P-F88 hàng 1 | mở |
+| HD-507 | 🟠 | Cài đặt › Dữ liệu | Bấm «Mở» một kho đang bị giữ hay không đọc được: cả app sang màn «Chưa mở được kho», không có lối về kho đang viết; nên vẽ thêm ở A19; nên vào P-G97 | mở |
+| HD-508 | 🟡 | Cài đặt › Dữ liệu | Ba câu lỗi sai việc: đặt kho ở OneDrive báo «không lưu gói», tên «con» hay trống báo bỏ ký tự, đọc danh sách kho lỗi báo «tệp này» và không có Thử lại; nên vào P-F88 | mở |
+| HD-509 | 🟡 | Cài đặt › Dữ liệu | «Các kho trên máy này»: nút nào cũng tên «Mở», đường dẫn cắt còn 37 ký tự dù còn chỗ, tiêu đề 12 px; nên vẽ thêm ở B4; nên vào P-F42 Phần 2 | mở |
