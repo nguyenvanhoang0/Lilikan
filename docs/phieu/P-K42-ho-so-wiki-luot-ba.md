@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-02 02:34 (UTC+07:00)
 - **Ảnh hưởng đến** Danh sách Wiki, trang hồ sơ, trang Soạn, khung bên.
-- **Bản sửa của** Không có. [đối chiếu giao diện 2/1 2:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/0213-wiki-danh-sach.md), HD-517 đến HD-521; [đối chiếu mục đích 2/1 2:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0216-ho-so-wiki.md), MD-390, MD-392, MD-393, MD-394.
+- **Bản sửa của** Không có. [đối chiếu giao diện 2/1 2:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/0213-wiki-danh-sach.md), HD-517 đến HD-521; [đối chiếu mục đích 2/1 2:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0216-ho-so-wiki.md), MD-390, MD-392, MD-393, MD-394. [đối chiếu giao diện 2/1 4:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/0411-wiki-soan.md), HD-526.
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F54](P-F54-danh-sach-wiki-tim-lai-duoc.md); **Mở khóa** —
@@ -32,7 +32,7 @@ Mở hồ sơ Hạnh để đọc, lỡ Ctrl+A rồi gõ vào ô «Giọng nói�
 | 4 | «Soạn» ở khung bên mở trang đọc (MD-393) | mở thẳng trang Soạn |
 | 5 | Đang lọc tag, loại mà tạo hồ sơ thì hồ sơ mới không có tag, loại đó (MD-394) | trang tạo chọn sẵn loại; tag đang lọc là một viên bỏ được, tạo xong thì gắn |
 | 6 | Hồ sơ của Truyện chưa đặt tên: bốn chỗ ghi tên Truyện để trắng (HD-517) | «Truyện chưa đặt tên», một hàm chung |
-| 7 | «Thêm tag…» 47 dòng không có ô lọc, «Tạo tag mới…» ngoài khung nhìn (HD-518) | trên 7 tag thì có ô lọc ở đầu; gõ tên chưa có thì dòng cuối là «Tạo tag «…»» và gắn luôn. Ý tưởng dùng cùng thành phần |
+| 7 | «Thêm tag…» 47 dòng không có ô lọc, «Tạo tag mới…» ngoài khung nhìn (HD-518) | trên 7 tag thì có ô lọc ở đầu; gõ tên chưa có thì dòng cuối là «Tạo tag «…»» và gắn luôn. Ý tưởng dùng cùng thành phần. «+ Trường» ở trang soạn hồ sơ cũng vậy (HD-526): nay gõ «nhom 12» thì dấu cách chọn luôn «Nhom 1» và ô đó nhận chữ «12». Ở mọi menu, vừa gõ chữ xong thì dấu cách là chữ, không phải lệnh chọn |
 | 8 | Thêm tên theo ngôn ngữ từ hồ sơ: con trỏ ở «Ngôn ngữ gốc» (HD-519) | Gốc đã điền thì vào Đích; chưa điền thì vào Gốc |
 | 9 | «Thử lại» ở dòng Nguồn, Tên theo ngôn ngữ xong thì con trỏ về `body` (HD-520) | về mục đầu của dòng vừa đọc, không có thì về tên hồ sơ |
 | 10 | Dòng «Nguồn:» đọc sau làm trang tụt 30 px; lệch mép trái với «Tag»; nút «Thêm tag…» đổi cỡ khi khóa; viền «Thêm…» 1,3 : 1; viên tag mất ranh giới ở Tương phản cao (HD-521) | vẽ cùng lượt với trang; chung lề, cỡ chữ; nút mờ giữ kiểu; viền từ 3 : 1; viên tag có viền |
