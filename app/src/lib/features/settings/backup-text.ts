@@ -220,15 +220,19 @@ export function backupError(error: AppError) {
   } as const;
 }
 
+// Chính gói không đọc được. Lỗi có lý do riêng (mất nơi đặt kho, thiếu mô-đun…) thì gói vẫn lành.
+export function brokenPackage(error: AppError | null): boolean {
+  return (
+    error?.code === "io.unreadable" &&
+    unreadableMessage(error) === null &&
+    backupReason(error) === undefined
+  );
+}
+
 // Lỗi của lượt phục hồi: gói hỏng thì đổi sang bản khác trong danh sách; hết bản chưa thử (`hasOther`) thì tìm ở
 // thư mục khác (phiếu P-F88, ca 1).
 export function restoreError(error: AppError, hasOther: boolean) {
-  if (
-    error.code !== "io.unreadable" ||
-    unreadableMessage(error) !== null ||
-    backupReason(error) !== undefined
-  )
-    return backupError(error);
+  if (!brokenPackage(error)) return backupError(error);
   const message = t("settings.restore.unreadable");
   return hasOther
     ? ({

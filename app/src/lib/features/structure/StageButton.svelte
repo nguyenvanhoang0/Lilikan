@@ -1,6 +1,7 @@
 <!-- Nhãn Chương: nút riêng trên dòng, chọn là áp (phiếu P-B79; A21 `.stl`). -->
 <script lang="ts">
   import { t } from "../../i18n/translate";
+  import { iconTip } from "../../ui/overlay/icon-tip.svelte";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import type { MenuItem } from "../../ui/overlay/menu";
   import { STAGES, currentStage, stageAllowed, type Stage } from "./stages";
@@ -47,7 +48,7 @@
 {#snippet dot()}<i class={stage}></i>{/snippet}
 
 {#if readOnly}
-  <button type="button" aria-label={label} title={label} disabled>
+  <button type="button" aria-label={label} {@attach iconTip(label)} disabled>
     {@render dot()}{text}
   </button>
 {:else}

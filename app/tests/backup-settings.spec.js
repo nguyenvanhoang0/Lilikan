@@ -176,6 +176,50 @@ test("P-F88 settings move on to the next package, then to another folder (1)", a
   );
 });
 
+// Rút ổ đích khi đang phục hồi: gói vẫn lành nên không gắn nhãn, không nhường chỗ cho bản cũ hơn. Gói hỏng thật ở
+// lượt sau thì mới gắn. Lỗi về ở lúc gửi lệnh hay lúc đọc tiến độ đều vậy.
+for (const command of ["vaultBackupRestore", "vaultJobStatus"])
+  test(`P-F88 a lost destination in ${command} keeps the newest package (1)`, async ({
+    page,
+  }) => {
+    const ipc = await settings(page, "?backup-corrupt=1&backup-generations=2");
+    const dialog = page.getByRole("dialog");
+    const job = page.getByRole("region", { name: "Việc nền" });
+    const lost = {
+      code: "io.unreadable",
+      retry: false,
+      detail: JSON.stringify({ reason: "target_lost" }),
+      fields: null,
+    };
+    if (command === "vaultJobStatus")
+      await page.evaluate((error) => {
+        globalThis.lilikanSample.faults.push({
+          command: "vaultJobStatus",
+          callNumber: 1,
+          patch: { phase: "failed", error },
+        });
+      }, lost);
+    else
+      await ipc.fail(command, 1, lost.code, {
+        retry: lost.retry,
+        detail: lost.detail,
+      });
+    await button(page, "Phục hồi toàn Thư viện…").click();
+    await button(dialog, "Tiếp").click();
+    await button(dialog, "Phục hồi").click();
+    await expect(job).toContainText("Không còn tới được nơi lưu");
+    await button(job, "Chọn lại nơi lưu…").click();
+    await expect(dialog.getByRole("radio")).toHaveCount(2);
+    await expect(dialog.getByText("· không đọc được")).toHaveCount(0);
+    await expect(dialog.getByRole("radio").first()).toBeChecked();
+
+    await button(dialog, "Tiếp").click();
+    await button(dialog, "Phục hồi").click();
+    await button(job, "Chọn bản khác…").click();
+    await expect(dialog.getByText("· không đọc được")).toHaveCount(1);
+    await expect(dialog.getByRole("radio").nth(1)).toBeChecked();
+  });
+
 test("rejects synced destinations without replacing the previous setting", async ({
   page,
 }) => {

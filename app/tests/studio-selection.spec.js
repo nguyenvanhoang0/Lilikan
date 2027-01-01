@@ -1,6 +1,7 @@
 // Dọn Soạn thảo, thanh nổi và menu chuột phải (phiếu P-F03), trên bộ lệnh mẫu. Tên ca: «1.n» là Bảng ca đầu,
 // «2.n» là Bảng ca của Phần 2.
 import { expect, test } from "@playwright/test";
+import { clipboardText } from "./support/clipboard.js";
 import { paperName } from "./support/paper-name.js";
 
 const SCENE = "Tạo cảnh từ vùng chọn…";
@@ -609,7 +610,7 @@ test.describe("2 · thanh nổi và menu chuột phải", () => {
     await select(side, [1, 0], [1, 6]);
     await expect(bar(page).getByRole("button")).toHaveCount(1);
     await button(bar(page), "Chép").click();
-    const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+    const clipboard = () => clipboardText(page);
     await expect.poll(clipboard).toBe("Lá thư");
     // Hết vùng chọn thì thanh hết; bôi lại đúng chỗ cũ thì hiện lại.
     await page.evaluate(() => getSelection().removeAllRanges());

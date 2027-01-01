@@ -27,6 +27,7 @@
     asAppError,
     backupDate,
     backupError,
+    brokenPackage,
     restoreError,
     failedState,
     middlePath,
@@ -497,8 +498,7 @@
     const generation = libraryRow.listing.generations.find(
       ({ directory }) => directory === intent.directory,
     );
-    if (generation && error?.code === "io.unreadable")
-      unreadable.add(generation.id);
+    if (generation && brokenPackage(error)) unreadable.add(generation.id);
   }
 
   function finish(current: Job<Intent>, status: BackupJobStatus) {

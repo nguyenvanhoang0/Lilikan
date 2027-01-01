@@ -15,6 +15,7 @@
   import {
     asAppError,
     backupError,
+    brokenPackage,
     restoreError,
     type BackupErrorAction,
   } from "./backup-text";
@@ -111,8 +112,7 @@
     const generation = generations.find(
       (candidate) => candidate.directory === directory,
     );
-    if (generation && error?.code === "io.unreadable")
-      unreadable.add(generation.id);
+    if (generation && brokenPackage(error)) unreadable.add(generation.id);
   }
 
   function finish(job: Job<RestoreIntent>, status: BackupJobStatus) {

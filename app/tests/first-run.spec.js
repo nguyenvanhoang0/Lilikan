@@ -110,6 +110,15 @@ test("P-E78 opening another vault from an empty library lands in its library (8)
   await expect(place(page)).not.toContainText(FOLDER);
 });
 
+// Chờ màn dựng xong rồi mới lùi: lùi ngay khi địa chỉ vừa đổi thì app còn đang ghi lại mục lịch sử đó.
+async function backFromImport(page) {
+  await expect(page).toHaveURL(/#\/.*import-package/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: /^Nhập gói/ }),
+  ).toBeVisible();
+  await page.goBack();
+}
+
 test("P-F88 a package of one story goes into the open vault (21)", async ({
   page,
 }) => {
@@ -121,8 +130,7 @@ test("P-F88 a package of one story goes into the open vault (21)", async ({
   await page
     .getByRole("menuitem", { name: "Nhập gói của một Truyện…" })
     .click();
-  await expect(page).toHaveURL(/#\/.*import-package/);
-  await page.goBack();
+  await backFromImport(page);
 
   // Chỉ nhầm thư mục gói Truyện ở Mở kho hay Phục hồi: dẫn sang Nhập gói, không mời tạo kho trên USB.
   for (const name of ["Mở kho…", "Phục hồi từ bản sao lưu…"]) {
@@ -137,8 +145,7 @@ test("P-F88 a package of one story goes into the open vault (21)", async ({
     ).toHaveCount(0);
     await button(question, "Nhập gói…").click();
     await expect(question).toHaveCount(0);
-    await expect(page).toHaveURL(/#\/.*import-package/);
-    await page.goBack();
+    await backFromImport(page);
   }
   const calls = await ipc.calls();
   expect(calls.some(({ req }) => req?.create_new === true)).toBe(false);

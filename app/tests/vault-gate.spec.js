@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { clipboardText } from "./support/clipboard.js";
 import { pageTop, pageWidth } from "./support/page-scroll.js";
 
 const recent = "D:\\Viết\\Kho gần nhất";
@@ -1899,6 +1900,41 @@ test("P-F88 a broken package gives way to the next one (1)", async ({
   expect(await page.evaluate(() => window.folderRequests)).toHaveLength(2);
 });
 
+// Rút ổ đích khi đang phục hồi: gói vẫn lành. Gói hỏng thật ở lượt sau thì mới gắn nhãn.
+test("P-F88 a lost destination keeps the newest package (1)", async ({
+  page,
+}) => {
+  const lost = {
+    ...error("io.unreadable", false),
+    detail: JSON.stringify({ reason: "target_lost" }),
+  };
+  await start(
+    page,
+    [cancelled, threeBackups("moi", "cu")],
+    null,
+    null,
+    copied,
+    { restores: [lost, error("io.unreadable", false)] },
+  );
+  await button(page, "Mở kho…").click();
+  await restoreFrom(page);
+  const card = page.getByRole("region", { name: "Việc nền" });
+  const dialog = page.getByRole("dialog");
+  await expect(card.getByRole("alert")).toContainText(
+    "Không còn tới được nơi lưu",
+  );
+  await button(card, "Chọn lại nơi lưu…").click();
+  await expect(dialog.getByRole("radio")).toHaveCount(2);
+  await expect(dialog.getByText("· không đọc được")).toHaveCount(0);
+  await expect(dialog.getByRole("radio").first()).toBeChecked();
+
+  await button(dialog, "Tiếp").click();
+  await button(dialog, "Phục hồi").click();
+  await button(card, "Chọn bản khác…").click();
+  await expect(dialog.getByText("· không đọc được")).toHaveCount(1);
+  await expect(dialog.getByRole("radio").nth(1)).toBeChecked();
+});
+
 test("P-F88 another backup folder is listed once every package is broken (1b)", async ({
   page,
 }) => {
@@ -2020,14 +2056,12 @@ for (const [name, results, last, screen] of [
     );
     await button(helpPage(page), "Sao chép").click();
     await expect(helpPage(page)).toContainText("Đã sao chép.");
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-      "Lilikan 0.1.0 · a1b2c3d",
-    );
+    expect(await clipboardText(page)).toBe("Lilikan 0.1.0 · a1b2c3d");
 
     // P-F88, ca 20b: sổ lỗi nằm ngoài kho nên chép được cả lúc này.
     await button(setting(page, "report_problem"), "Sao chép báo lỗi").click();
     await expect(setting(page, "report_problem")).toContainText("Đã sao chép.");
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    expect(await clipboardText(page)).toBe(
       "Lilikan 0.1.0 · a1b2c3d\n31/12 08:00 · phục hồi lỗi sau 2 giây · io.unreadable",
     );
 

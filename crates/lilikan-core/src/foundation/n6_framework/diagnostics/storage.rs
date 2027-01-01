@@ -3,6 +3,7 @@
 use std::num::NonZeroUsize;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use crossbeam_channel::Receiver;
@@ -24,6 +25,14 @@ const EVENT_SCHEMA_VERSION: i64 = 1;
 const RESUME_EVENT_SCHEMA_VERSION: i64 = 2;
 const METRIC_RULE_VERSION: i64 = 1;
 const MISSING: &str = "observation_missing";
+
+/// Lượt đọc báo lỗi và hai việc cần tệp không có người đọc (dựng tệp, dọn WAL) chờ nhau trong tiến trình. Kết nối
+/// chẩn đoán không chờ khóa của SQLite (A10-Q1), nên thiếu khóa này thì một lượt đọc làm bộ ghi bỏ cả lô (P-F88).
+static FILE_ACCESS: Mutex<()> = Mutex::new(());
+
+fn file_access() -> MutexGuard<'static, ()> {
+    FILE_ACCESS.lock().unwrap_or_else(PoisonError::into_inner)
+}
 
 struct Limits {
     retention_ms: i64,
@@ -61,6 +70,7 @@ pub(super) fn failure_lines(directory: &Path, now: i64) -> Result<Vec<DiagFailur
         SampleKind::BackupFailed,
         SampleKind::RestoreFailed,
     ];
+    let _access = file_access();
     let file = report_directory(directory).join("diagnostics.sqlite3");
     if !file.try_exists()? {
         return Ok(Vec::new());
@@ -200,7 +210,10 @@ pub(super) fn record(
 }
 
 fn open(directory: &Path, limits: &Limits) -> Result<Connection, AppError> {
-    let conn = open_machine_file(report_directory(directory), DbFile::Diagnostics)?;
+    let conn = {
+        let _access = file_access();
+        open_machine_file(report_directory(directory), DbFile::Diagnostics)?
+    };
     // Giữ tối đa một bản của mỗi trang trong WAL của một giao dịch ghi lô.
     conn.pragma_update(None, "cache_spill", false)?;
     checkpoint(&conn)?;
@@ -218,6 +231,7 @@ fn open(directory: &Path, limits: &Limits) -> Result<Connection, AppError> {
 }
 
 fn checkpoint(conn: &Connection) -> Result<(), AppError> {
+    let _access = file_access();
     let busy: bool = conn.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |row| row.get(0))?;
     if busy {
         return Err(AppError::new("db.busy"));

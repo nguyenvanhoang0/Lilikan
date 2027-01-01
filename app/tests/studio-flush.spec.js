@@ -1,6 +1,7 @@
 // Soạn thảo sát mép, chỗ đang viết ghi ở dải khung cửa sổ (phiếu P-F63, Bảng ca).
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
+import { clipboardText } from "./support/clipboard.js";
 import { installSampleHook } from "./support/sample-ipc.js";
 
 const workspace = JSON.parse(
@@ -208,9 +209,7 @@ test("cases 5, 6b: the frame and ⋯ follow the pane being written", async ({
     "Tài liệu · Mười một",
   );
   await page.getByRole("menuitem", { name: "Sao chép văn bản thuần" }).click();
-  await expect
-    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
-    .toBe("Chữ của Mười một.");
+  await expect.poll(() => clipboardText(page)).toBe("Chữ của Mười một.");
   // Dải báo đứng giữa thanh trên và khung viết, có lề 16 px.
   const notice = page.locator("[data-studio-notices]");
   await expect(notice).toBeVisible();
@@ -443,9 +442,7 @@ test("case 6b: a frame of an old version only copies and exports, from its own t
     /Tập trung/,
   ]);
   await page.getByRole("menuitem", { name: "Sao chép văn bản thuần" }).click();
-  await expect
-    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
-    .toBe("Chữ của Bến.");
+  await expect.poll(() => clipboardText(page)).toBe("Chữ của Bến.");
 });
 
 test("case 6: F2 while writing opens the name of the main pane only", async ({
@@ -562,8 +559,6 @@ test("P-F88 case 16: copying an old version with unknown blocks gives the readab
     });
   });
   await openMenu(page, "Sao chép văn bản thuần");
-  await expect
-    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
-    .toBe("Chữ cũ\nBảng mới");
+  await expect.poll(() => clipboardText(page)).toBe("Chữ cũ\nBảng mới");
   await expect(page.locator(".copy-error")).toHaveCount(0);
 });

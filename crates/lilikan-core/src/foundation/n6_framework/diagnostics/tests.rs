@@ -1054,6 +1054,33 @@ fn failure_lines_list_recent_failures_only() {
     );
 }
 
+// P-F88 ca 20b: «Sao chép báo lỗi» đọc liên tục, từ lúc tệp còn chưa có, không làm bộ ghi bỏ dòng nào.
+#[test]
+fn reading_failure_lines_never_drops_one() {
+    const LINES: usize = 40;
+    let dir = TempDir::new();
+    let done = AtomicBool::new(false);
+    thread::scope(|scope| {
+        scope.spawn(|| {
+            while !done.load(Ordering::Relaxed) {
+                failure_lines(&dir.0).unwrap();
+                thread::sleep(Duration::from_millis(1));
+            }
+        });
+        let recorder = recorder(&dir.0);
+        let reporter = recorder.sample_reporter();
+        let now = Instant::now();
+        for _ in 0..LINES {
+            reporter.failed(SampleKind::RestoreFailed, "io.unreadable", now, now);
+            // Mỗi dòng một lô, và hàng đợi của bộ thử (8 chỗ) không đầy.
+            thread::sleep(Duration::from_millis(10));
+        }
+        recorder.shutdown();
+        done.store(true, Ordering::Relaxed);
+    });
+    assert_eq!(failure_lines(&dir.0).unwrap().len(), LINES);
+}
+
 // Nghiệm thu P-G42 ca 14: hàng đợi đầy thì bỏ mẫu, không báo thiếu số đo mở app.
 #[test]
 fn a_full_queue_drops_ui_recovery_without_flagging_marks() {

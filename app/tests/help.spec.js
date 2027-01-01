@@ -1,5 +1,6 @@
 // Trợ giúp, Thư viện chức năng và các câu của phiếu P-F70 trên bộ lệnh mẫu.
 import { expect, test } from "@playwright/test";
+import { clipboardText } from "./support/clipboard.js";
 import { pageWidth } from "./support/page-scroll.js";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 
@@ -76,7 +77,7 @@ test("reporting a problem copies the version line (part 2)", async ({
       "Đã sao chép số phiên bản. Máy chưa ghi lỗi nào gần đây.",
     ),
   ).toBeInViewport();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+  expect(await clipboardText(page)).toBe(
     "Lilikan 0.1.0 · 0123456\nChưa có lần lưu, sao lưu hay phục hồi nào lỗi trong 14 ngày qua.",
   );
   await page.goto("about:blank");
@@ -93,7 +94,7 @@ test("P-F88 the error report carries the recorded failures (20)", async ({
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/?commit=0123456789abcdef&failures=1#/settings/help");
   const topic = setting(page, "report_problem");
-  const copied = () => page.evaluate(() => navigator.clipboard.readText());
+  const copied = () => clipboardText(page);
   await button(topic, "Sao chép báo lỗi").click();
   await expect(topic.getByRole("status")).toHaveText("Đã sao chép.");
   expect((await copied()).split("\n")).toEqual([
