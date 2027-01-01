@@ -2,25 +2,29 @@
 
 - **Tạo lúc** 2026-12-29 10:20 (UTC+07:00)
 - **Ảnh hưởng đến** tên đã nối hồ sơ Wiki, cảnh, ghi chú khi nhập gói.
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 09:48, từ câu 7 của mô phỏng [#1086](https://github.com/nguyenvanhoang0/Lilikan/pull/1086): hiện chọn Lấy cho Chương đã sửa ở máy thì N1 chỉ nhận chữ, còn neo của gói bị bỏ. **Bản đầu**: TL kiểm lại số dòng trước khi chuyển `san_sang`. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 7. [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 5 (TL 29/12). TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). TL sửa 31/12 theo [kiểm định mã nguồn 31/12 11:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1148.md), mục 1. TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 09:48, từ câu 7 của mô phỏng [#1086](https://github.com/nguyenvanhoang0/Lilikan/pull/1086): hiện chọn Lấy cho Chương đã sửa ở máy thì N1 chỉ nhận chữ, còn neo của gói bị bỏ. **Bản đầu**: TL kiểm lại số dòng trước khi chuyển `san_sang`. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 7. [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 5 (TL 29/12). TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). TL sửa 31/12 theo [kiểm định mã nguồn 31/12 11:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1148.md), mục 1. TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 1/1 theo mô phỏng [#1742](https://github.com/nguyenvanhoang0/Lilikan/pull/1742). TL sửa 1/1 theo mô phỏng [#1747](https://github.com/nguyenvanhoang0/Lilikan/pull/1747).
 
-- **Làn** A · **Bước** Đợt 5 (nhập gói) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (nhập gói) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Mô phỏng** #1747 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A79](P-A79-neo-khi-chu-trich-lap.md) đã gộp #1112) ([P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) đã gộp #1386) ([P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) đã gộp #1475); **Mở khóa** —
 
 ## Mục lục đọc
 
-**8 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A86`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**12 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A86`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 713–733 | 713–733 | 71 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1240–1279 | 1240–1279 | 115 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 125–232 | 125–232 | 611 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 152–169 | 152–169 | 118 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot/document_records.rs` | dòng 45–65 | 45–65 | 175 |
-| 6 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 63–201 | 63–201 | 404 |
-| 7 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 110–583 | 110–583 | 1.479 |
-| 8 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 33–63 | 33–63 | 169 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1240–1279 | 1240–1279 | 121 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 125–232 | 125–232 | 634 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 152–169 | 152–169 | 122 |
+| 4 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 63–201 | 63–201 | 404 |
+| 5 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 33–63 | 33–63 | 169 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 680–745 | 680–745 | 179 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 240–300 | 240–300 | 168 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/resume.rs` | dòng 140–182 | 140–182 | 145 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot/document_records.rs` | dòng 45–103 | 45–103 | 315 |
+| 10 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 109–583 | 109–583 | 1.483 |
+| 11 | `src-tauri/src/import_export.rs` | dòng 335–385 | 335–385 | 154 |
+| 12 | `crates/lilikan-core/tests/wiki_placed_package.rs` | dòng 835–875 | 835–875 | 126 |
 
 ## Mục tiêu
 
@@ -49,19 +53,22 @@ Hai máy cùng có Chương 12, mỗi máy sửa một ít. Ở máy kia, tác g
 | 6b | Giữ Chương 12 ở máy (đang ở lần gắn 2), **Lấy** cảnh từ gói (lần gắn 1); xong xóa đoạn chứa cảnh rồi lưu | cảnh và hàng Có mặt của cảnh nhận lần gắn hiện hành còn sống của máy; đúng một việc «Cần gắn lại». Nay cảnh giữ số cũ nên không việc nào báo |
 | 7 | Chữ trích lặp hai lần trong một đoạn | theo luật của P-A79 |
 | 8 | Ngắt sau lô của Chương rồi chạy tiếp; nhập lại cùng gói lần nữa | không thêm lần gắn, không thêm việc |
-| 9 | Bản ghi trong gói trỏ một lần gắn cũ, không phải lần hiện hành | nêu cách xử lý ở kế hoạch; không vỡ khóa ngoại |
+| 9 | Bản ghi trong gói trỏ một lần gắn cũ, không phải lần hiện hành | trỏ lần gắn mới của neo đó; không vỡ khóa ngoại |
 | 10 | Neo của gói đã mất từ trước: một của cảnh, một của tên Wiki | còn dấu mất, có chữ trích; chỉ neo của cảnh có việc «Cần gắn lại» |
 | 11 | Timeline tắt ở máy kia, sửa Chương 12 rồi mới xuất gói | neo của cảnh dò lại đúng chữ, không trỏ nhầm |
 | 12 | Ca 1 đi qua lệnh nhập thật của app | như ca 1; `WikiAnchorSave` đã đăng ký ở adapter |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/import/` và bộ thử; `crates/lilikan-core/src/foundation/n3_editor/anchor/` chỉ để N1 gọi được phép dò sẵn có (phiếu cho phép). `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` cho ca 6b (`reconcile`, `verify_link`). `src-tauri/src/import_export.rs` chỉ để truyền điểm nối neo. Không migration, không sửa codec của mô-đun, trừ `reconcile`, `mention_pair`, `verify_link` của Timeline cho ca 6b; thấy phải sửa chỗ khác thì dừng, nêu ở kế hoạch.
+`crates/lilikan-core/src/foundation/n1_vault/import/` và bộ thử; `crates/lilikan-core/src/foundation/n3_editor/anchor/` chỉ để N1 gọi được phép dò sẵn có (phiếu cho phép). `crates/lilikan-core/src/modules/m04_tl/exchange/` (`load.rs`, `verify.rs`, `matching.rs`) cho ca 6b; `crates/lilikan-core/tests/wiki_placed_package.rs` (hai dòng `keep_local` của P-K04 đổi kỳ vọng). `src-tauri/src/import_export.rs` chỉ để truyền điểm nối neo. Không migration, không sửa codec của mô-đun, trừ `reconcile`, `mention_pair`, `verify_link` của Timeline cho ca 6b; thấy phải sửa chỗ khác thì dừng, nêu ở thân PR.
 
 ## Hợp đồng
 
-- **Phiên đầu chỉ nộp kế hoạch**: cách nhập neo vào revision do `apply_head` tạo, cách đổi số lần gắn, thứ tự với lô mô-đun, ca 9.
-- Dùng lại phép dò của lượt lưu, không viết luật thứ hai. Chủ của neo (M2, M4…) được báo qua cùng điểm nối như khi lưu: lệnh nhập nay không nhận điểm nối neo nào, thêm tham số và truyền từ `src-tauri`.
+- **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4): cách nhập neo vào revision do `apply_head` tạo, thứ tự với lô mô-đun.
+- Dùng lại phép dò của lượt lưu, không viết luật thứ hai. Chủ của neo (M2, M4…) được báo qua cùng điểm nối như khi lưu: lệnh nhập nay không nhận điểm nối neo nào, thêm **một hàm mới** nhận điểm nối, `src-tauri` gọi hàm đó; `vault_import`, `vault_import_with_cancel` giữ nguyên chữ ký vì khoảng năm mươi tệp thử đang gọi.
+- **Ca 7:** chữ của bản gốc trong gói lấy thẳng từ gói đang nhập, truyền vào phép dò; không nạp lịch sử bản của gói vào kho.
+- **Ca 9:** lần gắn cũ trong gói nối vào **lần gắn mới** vừa tạo của cùng neo. Bảng đổi số giữ bền theo lượt nhập, ghi trước lô mô-đun, ở bảng sẵn có của N1 (`op_item_results` hay `op_jobs.receipt`, người làm chọn, không migration). `resume.rs` kiểm số dòng khớp `item_count`: dòng thêm phải tính vào đó. Tra bảng theo số lần gắn **trong gói**, không theo lần hiện hành.
+- [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) (#1650) sửa cùng `import/`, đã vào `main` ở #1735.
 - Neo chủ là phần đã tắt tính năng: vẫn mang theo.
 
 ## Miền hỗ trợ
@@ -71,7 +78,6 @@ Hai máy cùng có Chương 12, mỗi máy sửa một ít. Ở máy kia, tác g
 
 ## Tiến độ
 
-- [ ] Kế hoạch
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao

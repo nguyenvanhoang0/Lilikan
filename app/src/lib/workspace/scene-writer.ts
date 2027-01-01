@@ -5,7 +5,7 @@ import { newOpId } from "../bridge/commands";
 import { isAppError } from "../bridge/gen/commands";
 import { t } from "../i18n/translate";
 import type { ToastRequest } from "../shell/toast";
-import { shownName } from "../text/shown-name";
+import { shownName } from "../text/scene-label";
 import type { ContextId } from "../types/gen/ContextId";
 import type { OpId } from "../types/gen/OpId";
 import type { TlSceneUpdateReq } from "../types/gen/TlSceneUpdateReq";

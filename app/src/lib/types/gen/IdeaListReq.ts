@@ -15,10 +15,12 @@ scope_id?: string,
 lifecycle_code?: string, 
 /**
  * Chỉ lấy ý đang gắn vào Chương, Doc bản thảo hoặc cảnh này. Không hợp loại thì ra trống.
+ * Chương gồm cả Doc chính và các cảnh có phần văn đầu tiên ở đó.
  */
 target_id?: string, 
 /**
- * Lọc lượt dùng, none là chưa dùng. Có đích thì xét trên đúng đích đó.
+ * Lọc lượt dùng. Có đích thì xét trên đúng đích đó. `none` là chưa gắn vào đâu; `unused` là không
+ * có lượt Đã dùng nào ở đích hoặc Truyện đang lọc, ở Thư viện hay mọi nơi thì xét mọi lượt.
  */
 use_code?: string, 
 /**
@@ -42,6 +44,7 @@ cursor?: IdeaCursor,
  */
 limit: number, 
 /**
- * Chữ tìm, bỏ trống để liệt kê.
+ * Chữ tìm, bỏ trống để liệt kê. Ý phải có đủ mọi từ, tính trên cả tiêu đề, thẻ và thân; chữ trong
+ * `"…"` tìm nguyên cụm.
  */
 text?: string, };

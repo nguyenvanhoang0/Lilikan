@@ -55,6 +55,9 @@ pub struct ImportItem {
     /// Số chương đang hiển thị ở kho.
     #[ts(type = "number | null")]
     pub chapter_no: Option<i64>,
+    /// Mục này giống hệt, chỉ phải chọn khi một trong các mục nêu ở đây được Sao chép, vì nó
+    /// trỏ vào phần được chép. Lựa chọn sẵn là giữ bản máy. Trống khi chính mục này đã khác.
+    pub pulled_by: Vec<Uuid>,
     /// Các Truyện tham chiếu tại kho.
     pub using_stories: Vec<ImportStory>,
     /// Không được thay phiên bản trùng ID khác nội dung.
@@ -69,8 +72,12 @@ pub struct ImportItem {
     pub copy_blocked: Option<ImportCopyBlock>,
     /// Mọi dòng lệch đều có thể lấy từ gói.
     pub take_incoming_allowed: bool,
-    /// Khóa lý do khi codec từ chối riêng mục này. Trống nếu chỉ là chưa hỗ trợ.
+    /// Khóa lý do của codec, hoặc `doc_moved`, `chapter_structure`, `identity_conflict`,
+    /// `field_conflict` của N1. Luôn có khi `take_incoming_allowed` là `false`.
     pub take_incoming_blocked: Option<String>,
+    /// Phần khác nhau mà Lấy bản gói không đổi: `placement`, `language`, và `same_language` khi
+    /// bản gốc với bản dịch ở kho đang cùng ngôn ngữ.
+    pub kept_local: Vec<String>,
     /// Các Doc cần giữ để hết khác biệt.
     pub settled_by_keeping: Vec<Uuid>,
 }
@@ -78,14 +85,17 @@ pub struct ImportItem {
 use super::{
     ImportComparison, ImportConflict, ImportCopyRestriction, ImportLocalState, ImportMatch,
     RestoreCodecRegistry,
-    reconcile::{ImportRows, Reconciliation},
+    reconcile::{
+        ImportRows, Reconciliation,
+        metadata::{CHAPTER_STRUCTURE, DOC_MOVED, FIELD_CONFLICT, IDENTITY, MetadataChange},
+    },
     records::{CompareRows, Match, is_config_kind},
 };
 use crate::{
-    common::error::AppError,
+    common::{error::AppError, language::same_language},
     foundation::n1_vault::{
         object_registry::read_object,
-        package::{IncomingSupport, PackageScope, identity::record_uuid as uuid},
+        package::{IncomingSupport, PackageScope, RestoreCodec, identity::record_uuid as uuid},
     },
 };
 use rusqlite::{Connection, OptionalExtension};
@@ -112,6 +122,7 @@ pub(super) struct Summary {
     pub(super) same_count: usize,
     pub(super) kind_counts: Vec<ImportKindCount>,
     pub(super) items: Vec<ImportItem>,
+    pub(super) pulled_items: Vec<ImportItem>,
     pub(super) story_copy_blocked: Option<ImportCopyBlock>,
 }
 
@@ -119,25 +130,80 @@ pub(super) struct Summary {
 struct Difference {
     identity: bool,
     field_conflict: bool,
-    blocked: bool,
-    blocked_reason: Option<&'static str>,
+    /// Khóa lý do đầu tiên. Có thì không lấy được bản gói.
+    blocked: Option<&'static str>,
     times: Option<(i64, i64)>,
+    /// Có chữ, tên, ngôn ngữ hay bản ghi con khác nhau, không chỉ khác chỗ đứng hoặc nhãn.
+    offers: bool,
+    /// Khác vị trí, bản chính hoặc nhãn tiến độ.
+    place: bool,
+    placement: bool,
+    language: bool,
+    same_language: bool,
 }
 
 impl Difference {
     fn restrict(&mut self, support: &IncomingSupport) {
         match support {
             IncomingSupport::Allowed => {}
-            IncomingSupport::Unsupported => self.blocked = true,
-            IncomingSupport::Blocked { reason_key, .. } => {
-                self.blocked = true;
-                self.blocked_reason.get_or_insert(reason_key);
-            }
+            IncomingSupport::Unsupported => self.block(FIELD_CONFLICT),
+            // Lý do của codec nói rõ hơn mã chung.
+            IncomingSupport::Blocked { reason_key, .. } => self.blocked = Some(reason_key),
         }
+    }
+
+    fn block(&mut self, reason: &'static str) {
+        self.blocked.get_or_insert(reason);
+    }
+
+    fn differ(&mut self, change: MetadataChange) {
+        match change {
+            MetadataChange::Own {
+                title,
+                language,
+                placement,
+            } => {
+                self.offers |= title || language;
+                self.language |= language;
+                self.place |= placement;
+                self.placement |= placement;
+            }
+            MetadataChange::Placement => {
+                self.place = true;
+                self.placement = true;
+            }
+            MetadataChange::MainVersion | MetadataChange::Label => self.place = true,
+            MetadataChange::NewLabel | MetadataChange::Untitled => {}
+            MetadataChange::Fixed(reason) => self.block(reason),
+        }
+    }
+
+    /// Vì sao không lấy được bản gói, `lock` là lý do của cả mục theo phép nhập.
+    fn reason(&self, lock: Option<&'static str>) -> Option<&'static str> {
+        if self.identity {
+            return Some(IDENTITY);
+        }
+        lock.or(self.blocked)
+            .or(self.field_conflict.then_some(FIELD_CONFLICT))
+            // Chỉ khác chỗ đứng hay nhãn thì Lấy bản gói không đổi được gì.
+            .or((self.place && !self.offers).then_some(CHAPTER_STRUCTURE))
+    }
+
+    fn kept_local(&self) -> Vec<String> {
+        [
+            (self.placement, "placement"),
+            (self.language, "language"),
+            (self.same_language, "same_language"),
+        ]
+        .into_iter()
+        .filter(|(kept, _)| *kept)
+        .map(|(_, code)| code.to_owned())
+        .collect()
     }
 }
 
 type Changes = BTreeMap<Uuid, Difference>;
+type Roots<'a> = BTreeMap<Uuid, (&'a str, &'a Value, Option<&'a dyn RestoreCodec>)>;
 
 pub(super) struct PreviewRows<'a> {
     pub(super) rows: ImportRows<'a>,
@@ -218,7 +284,7 @@ fn core_changes(
         let target = match kind {
             "object" => uuid(row, "object_id"),
             "scope" => uuid(row, "scope_id"),
-            "chapter_placement" => uuid(row, "chapter_id"),
+            "chapter_placement" | "work_progress" | "chapter_note" => uuid(row, "chapter_id"),
             "story" | "volume" | "chapter" | "asset" => uuid(row, "id"),
             "provenance" => uuid(row, "dest_object_id"),
             "scope_shared_ref" => uuid(row, "using_scope_id"),
@@ -239,7 +305,7 @@ fn core_changes(
         let mapped = plan.remap(row);
         let state = probe.compare(db, &mapped)?.state;
         if state == Match::Same && plan.has_other_label(db, row, &mapped)? {
-            changes.entry(id).or_default();
+            changes.entry(id).or_default().offers = true;
             continue;
         }
         if state == Match::Same {
@@ -256,6 +322,12 @@ fn core_changes(
             changes.entry(id).or_default().identity = true;
             continue;
         }
+        if let Some(metadata) = plan.metadata(row) {
+            if !metadata.settled && metadata.change != MetadataChange::NewLabel {
+                changes.entry(id).or_default().differ(metadata.change);
+            }
+            continue;
+        }
         if plan
             .reused_working_target(db, probe, row, &mapped)?
             .is_some()
@@ -263,29 +335,80 @@ fn core_changes(
             continue;
         }
         if let Some(d) = plan.changed_document(row).filter(|_| kind != "doc") {
+            if plan.is_settled_document(d) {
+                continue;
+            }
             let diff = changes.entry(id).or_default();
-            diff.blocked |= plan.moved_docs.contains(&d)
-                || matches!(kind, "doc_placement" | "chapter_doc") && state == Match::Different;
+            if plan.moved_docs.contains(&d) {
+                diff.block(DOC_MOVED);
+            } else if kind == "chapter_doc" && state == Match::Different {
+                diff.block(CHAPTER_STRUCTURE);
+            }
             if kind == "doc_head"
-                && let Some((local, incoming, changed)) = working_times(db, &mapped, &revisions)?
+                && let Some((local, incoming, true)) = working_times(db, &mapped, &revisions)?
             {
-                diff.blocked |= !changed;
-                if changed {
-                    diff.times = Some((local, incoming))
-                }
+                diff.offers = true;
+                diff.times = Some((local, incoming));
             }
         } else if state == Match::New
             && let Some(d) = plan.missing_reused_revision_dependency(db, row)?
         {
-            changes.entry(owner(d)).or_default().blocked = true;
+            if !plan.is_settled_document(d) {
+                changes.entry(owner(d)).or_default().block(FIELD_CONFLICT);
+            }
         } else if state == Match::Different || plan.existing_config_owner(row).is_some() {
-            changes.entry(id).or_default().blocked |= !is_config_kind(kind);
+            let diff = changes.entry(id).or_default();
+            if !is_config_kind(kind) {
+                diff.block(if kind == "chapter_doc" {
+                    CHAPTER_STRUCTURE
+                } else {
+                    FIELD_CONFLICT
+                });
+            }
         }
     }
     Ok(changes)
 }
 
 impl PreviewRows<'_> {
+    /// Liên kết dịch trong gói nối hai bài mà ở kho đang cùng ngôn ngữ (P-G24 đổi được từng bên).
+    /// Vẫn nhận liên kết, chỉ đánh dấu vì ngôn ngữ giữ như kho.
+    fn mark_same_language(
+        &self,
+        db: &Connection,
+        codecs: &RestoreCodecRegistry<'_>,
+        owner: &impl Fn(Uuid) -> Uuid,
+        changes: &mut Changes,
+    ) -> Result<(), AppError> {
+        let mut local = db.prepare_cached("SELECT language_tag FROM docs WHERE doc_id = ?1")?;
+        let mut language = |doc: Uuid| -> Result<Option<String>, AppError> {
+            let stored = local
+                .query_row([doc.as_bytes()], |row| row.get::<_, String>(0))
+                .optional()?;
+            Ok(stored.or_else(|| {
+                let row = self
+                    .rows
+                    .core
+                    .iter()
+                    .find(|row| row["kind"] == "doc" && uuid(row, "id") == Some(doc))?;
+                row["language_tag"].as_str().map(str::to_owned)
+            }))
+        };
+        for (name, records) in self.rows.modules {
+            let Some(codec) = codecs.get(name) else {
+                continue;
+            };
+            for (translated, source) in records.iter().filter_map(|row| codec.language_pair(row)) {
+                if let Some(diff) = changes.get_mut(&owner(translated))
+                    && let Some((left, right)) = language(translated)?.zip(language(source)?)
+                {
+                    diff.same_language |= same_language(&left, &right);
+                }
+            }
+        }
+        Ok(())
+    }
+
     pub(super) fn summarize(
         self,
         db: &Connection,
@@ -315,7 +438,7 @@ impl PreviewRows<'_> {
         }
         let owner = |id| owners.get(&id).copied().unwrap_or(id);
         let mut changes = core_changes(db, plan, probe, rows, &owner)?;
-        let mut roots = BTreeMap::new();
+        let mut roots = Roots::new();
         for row in rows {
             let kind = row["kind"].as_str().unwrap_or_default();
             if matches!(kind, "story" | "volume" | "chapter" | "doc" | "asset")
@@ -384,6 +507,7 @@ impl PreviewRows<'_> {
         for m in self.matches.iter().filter(|m| m.kind != "doc_revision") {
             if m.conflict.is_some() {
                 let diff = changes.entry(owner(m.id)).or_default();
+                diff.offers = true;
                 if let Some(support) = self.blocked_children.get(&m.id) {
                     diff.restrict(support);
                 }
@@ -396,6 +520,7 @@ impl PreviewRows<'_> {
             }
             matched.insert(m.id, m);
         }
+        self.mark_same_language(db, codecs, &owner, &mut changes)?;
         let mut restrictions = BTreeMap::new();
         for r in self.restrictions {
             restrictions.entry(owner(r.source_id)).or_insert(r);
@@ -422,6 +547,9 @@ impl PreviewRows<'_> {
         if let PackageScope::Story(id) = self.scope {
             summary.story_copy_blocked = block(id, summary.story_title.as_ref())?;
         }
+        let mut pulled = self.pulled(db, plan, codecs, &roots, &changes, &owner, |id| {
+            restrictions.contains_key(&id)
+        })?;
         let mut counts = BTreeMap::<&str, ImportKindCount>::new();
         let mut story_query = db.prepare_cached("SELECT title FROM stories WHERE story_id=?1")?;
         for (&id, &(kind, row, codec)) in &roots {
@@ -448,16 +576,26 @@ impl PreviewRows<'_> {
                 count.new += 1;
                 continue;
             }
-            let Some(diff) = diff else {
+            let mut pulled_by = Vec::new();
+            let diff = if let Some(diff) = diff {
+                if diff.identity {
+                    count.collides += 1;
+                } else {
+                    count.different += 1;
+                }
+                diff
+            } else {
+                // Mục bị kéo vẫn giống hệt nên đếm như mọi mục giống hệt.
                 summary.same_count += 1;
                 count.same += 1;
-                continue;
+                let Some((by, support)) = pulled.remove(&id) else {
+                    continue;
+                };
+                pulled_by.extend(by);
+                let mut diff = Difference::default();
+                diff.restrict(&support);
+                diff
             };
-            if diff.identity {
-                count.collides += 1;
-            } else {
-                count.different += 1;
-            }
             let meta = if let Some(info) = metadata.remove(&id) {
                 info
             } else if let Some(codec) = codec {
@@ -485,8 +623,15 @@ impl PreviewRows<'_> {
                 }
             }
             let copy_blocked = block(id, meta.title.as_ref())?;
-            summary.items.push(ImportItem {
+            let reason = diff.reason(plan.lock_reason(id));
+            let list = if pulled_by.is_empty() {
+                &mut summary.items
+            } else {
+                &mut summary.pulled_items
+            };
+            list.push(ImportItem {
                 id,
+                pulled_by,
                 kind: kind.into(),
                 title: meta.title.filter(|s| !s.is_empty()),
                 chapter_no: order.get(&id).and_then(|t| t.1),
@@ -495,19 +640,96 @@ impl PreviewRows<'_> {
                 using_stories,
                 settled_by_keeping,
                 identity_conflict: diff.identity,
-                take_incoming_allowed: !diff.identity && !diff.blocked && !diff.field_conflict,
-                take_incoming_blocked: diff.blocked_reason.map(str::to_owned),
+                take_incoming_allowed: reason.is_none(),
+                take_incoming_blocked: reason.map(str::to_owned),
+                kept_local: diff.kept_local(),
                 copy_blocked,
             });
         }
         summary.kind_counts = counts.into_values().collect();
-        summary.items.sort_by(|a, b| {
-            let rank = |i: &ImportItem| order.get(&i.id).map_or(usize::MAX, |t| t.0);
-            rank(a)
-                .cmp(&rank(b))
-                .then_with(|| a.kind.cmp(&b.kind))
-                .then_with(|| a.title.cmp(&b.title))
-        });
+        for list in [&mut summary.items, &mut summary.pulled_items] {
+            list.sort_by(|a, b| {
+                let rank = |i: &ImportItem| order.get(&i.id).map_or(usize::MAX, |t| t.0);
+                rank(a)
+                    .cmp(&rank(b))
+                    .then_with(|| a.kind.cmp(&b.kind))
+                    .then_with(|| a.title.cmp(&b.title))
+            });
+        }
         Ok(summary)
+    }
+
+    /// Mục giống hệt mà việc Sao chép một mục trong danh sách sẽ bắt phải chọn, kèm các mục kéo
+    /// nó. Mục bị kéo cũng có thể được Sao chép, nên xét tiếp từ nó.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "dùng lại các bảng của một lượt tóm tắt"
+    )]
+    fn pulled(
+        &self,
+        db: &Connection,
+        plan: &Reconciliation<'_>,
+        codecs: &RestoreCodecRegistry<'_>,
+        roots: &Roots<'_>,
+        changes: &Changes,
+        owner: &impl Fn(Uuid) -> Uuid,
+        copy_blocked: impl Fn(Uuid) -> bool,
+    ) -> Result<BTreeMap<Uuid, (BTreeSet<Uuid>, IncomingSupport)>, AppError> {
+        let mut pulled = BTreeMap::<Uuid, (BTreeSet<Uuid>, IncomingSupport)>::new();
+        let present = |id| -> Result<bool, AppError> {
+            Ok(!plan.unfinished_object(id)
+                && read_object(db, id)?.and_then(|object| object.import_state())
+                    == Some(ImportLocalState::Present))
+        };
+        let mut pending = Vec::new();
+        for &id in changes.keys().filter(|id| roots.contains_key(id)) {
+            if present(id)? {
+                pending.push(id);
+            }
+        }
+        if pending.is_empty() || self.rows.modules.is_empty() {
+            return Ok(pulled);
+        }
+        let pulls = plan.copy_pulls(self.rows, codecs)?;
+        let mut members = BTreeMap::<Uuid, Vec<(&dyn RestoreCodec, &Value, &[Value])>>::new();
+        for (name, records) in self.rows.modules {
+            let Some(codec) = codecs.get(name) else {
+                continue;
+            };
+            for record in records {
+                if let Some((kind, id)) = record["kind"].as_str().zip(uuid(record, "id")) {
+                    let item = plan.child_parent(kind, id).map_or(id, |(_, parent)| parent);
+                    let group = members.entry(owner(item)).or_default();
+                    group.push((codec, record, records));
+                }
+            }
+        }
+        // Lấy bản gói của mục bị kéo cũng là thay bản ghi, nên codec phải cho phép.
+        let support = |item: Uuid| -> Result<IncomingSupport, AppError> {
+            for &(codec, record, records) in members.get(&item).into_iter().flatten() {
+                let support = codec.supports_incoming(db, record, records)?;
+                if support != IncomingSupport::Allowed {
+                    return Ok(support);
+                }
+            }
+            Ok(IncomingSupport::Allowed)
+        };
+        while let Some(source) = pending.pop() {
+            if copy_blocked(source) {
+                continue;
+            }
+            for item in pulls.pulled(source).into_iter().map(owner) {
+                if item == source || changes.contains_key(&item) || !roots.contains_key(&item) {
+                    continue;
+                }
+                if let Some((by, _)) = pulled.get_mut(&item) {
+                    by.insert(source);
+                } else if present(item)? {
+                    pulled.insert(item, (BTreeSet::from([source]), support(item)?));
+                    pending.push(item);
+                }
+            }
+        }
+        Ok(pulled)
     }
 }

@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-30 07:55 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết, Thư viện, thẻ Viết tiếp.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-107, MD-109, MD-110, MD-111 phần ghi chú. TL gom vào một phiếu để chạy CI một lần. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 3, 10, 11, 12. TL sửa 30/12 theo [đối chiếu giao diện 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1710-hanh-trinh.md). TL sửa 31/12 theo [đối chiếu mục đích 8:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0813-muc-tieu-hanh-trinh.md). Hợp đồng đã đổi ở [#1474](https://github.com/nguyenvanhoang0/Lilikan/pull/1474) (P-G20). TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1730.md). TL sửa 31/12 theo mô phỏng [#1697](https://github.com/nguyenvanhoang0/Lilikan/pull/1697).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-107, MD-109, MD-110, MD-111 phần ghi chú. TL gom vào một phiếu để chạy CI một lần. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 3, 10, 11, 12. TL sửa 30/12 theo [đối chiếu giao diện 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1710-hanh-trinh.md). TL sửa 31/12 theo [đối chiếu mục đích 8:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0813-muc-tieu-hanh-trinh.md). Hợp đồng đã đổi ở [#1474](https://github.com/nguyenvanhoang0/Lilikan/pull/1474) (P-G20). TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1730.md). TL sửa 31/12 theo mô phỏng [#1697](https://github.com/nguyenvanhoang0/Lilikan/pull/1697). TL sửa 1/1 theo [đối chiếu thiết kế 2:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0211-hanh-trinh.md). Ca 9, 10: «thẻ Viết tiếp» nay là một dòng dưới tiêu đề Thư viện ([P-E73](P-E73-ke-tim-sap-xep-the-du-thong-tin.md)); ghi chú và cột mốc đã ghim đặt ngay dưới dòng đó.
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1697 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E34](P-E34-noi-san-luong.md) đã gộp #1295) ([P-G20](P-G20-phien-dang-viet-va-phien-gan-nhat.md) đã gộp #1474); **Mở khóa** [P-G21](P-G21-ghi-viec-da-lam-ngoai-soan-thao.md)
 
 ## Mục lục đọc
 
-**7 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F49`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F49`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@
 | 4 | `app/src/lib/features/journey/journal.ts` | dòng 1–148 | 1–148 | 508 |
 | 5 | `app/src/lib/features/journey/vi.json` | dòng 1–134 | 1–134 | 987 |
 | 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 300–311 | 300–311 | 270 |
-| 7 | `app/src/app/LiveResumeCard.svelte` | dòng 50–112 | 50–112 | 190 |
+| 7 | `app/src/app/LiveResumeCard.svelte` | dòng 50–112 | 50–112 | 241 |
 
 ## Mục tiêu
 
@@ -46,6 +46,8 @@ Bệnh ba tuần, mở lại Hành trình viết: «Kỳ này không có phiên.
 | 15 | Phiên 0 phút; phạm vi «Tất cả» có hai Truyện | có dòng phụ nói vì sao 0 phút; có tên Truyện (HD-228) |
 | 16 | Hoàn tác mục tiêu; Thử lại; đổi kỳ lỗi | focus về nút đã bấm, không về `body` (HD-231) |
 | 17 | Phiên qua nửa đêm; Truyện tên 100 ký tự | «03/12 · 23:48–00:13 hôm sau» trên một dòng; ô Phạm vi có bề rộng tối đa, cắt bằng «…», có chú giải đủ tên (HD-233) |
+| 18 | Quyển chưa đặt tên là một dòng trắng ở ô Phạm vi; Quyển có tên thì thiếu số (HD-416) | cùng cách gọi với trang Truyện: «Quyển 2 · chưa đặt tên», «Quyển 1 · Bến sớm» |
+| 19 | Sang năm mới, «30/12/2026 · 19:10–19:40» gãy hai dòng; nút Kỳ ghi năm ở một đầu (HD-420) | hàng phiên không ghi năm; nút Kỳ ghi năm ở cả hai đầu khi hai đầu khác năm, không thì bỏ |
 
 ## Phạm vi sửa
 

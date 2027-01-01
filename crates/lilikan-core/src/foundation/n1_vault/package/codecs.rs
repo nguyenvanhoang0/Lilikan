@@ -6,7 +6,7 @@ use rusqlite::Connection;
 use serde_json::Value;
 use uuid::Uuid;
 
-use super::super::import::{ImportCompareContext, ImportComparison, ImportConflict};
+use super::super::import::{ImportChoices, ImportCompareContext, ImportComparison, ImportConflict};
 use super::manifest::{ExternalEndpoint, valid_codec_name};
 use crate::common::error::AppError;
 
@@ -149,6 +149,12 @@ pub trait RestoreCodec: Send + Sync {
     ) -> Result<crate::foundation::n1_vault::import::ImportMetadata, AppError> {
         Ok(Default::default())
     }
+    /// Bản dịch và bản gốc mà bản ghi đang nối, theo ID nguồn. Trống khi bản ghi không nối hai Doc
+    /// hoặc liên kết đã hết hiệu lực. Xem trước dùng để báo hai bên đang cùng ngôn ngữ.
+    fn language_pair(&self, _record: &Value) -> Option<(Uuid, Uuid)> {
+        None
+    }
+
     /// Bản ghi này lấy được bản gói không. `group` là mọi bản ghi cùng codec trong gói;
     /// cả hai theo ID nguồn. Chỉ đọc. Xem trước dùng để mờ lựa chọn, đường nhập gọi lại
     /// trước lô đầu nên kết quả chỉ phụ thuộc kho và gói. Lỗi đọc kho truyền nguyên.
@@ -159,6 +165,36 @@ pub trait RestoreCodec: Send + Sync {
         _group: &[Value],
     ) -> Result<IncomingSupport, AppError> {
         Ok(IncomingSupport::Unsupported)
+    }
+
+    /// Mục (loại, ID) mà một bản ghi sắp nạp cần ở bản gói, trong khi lựa chọn không đem mục đó
+    /// vào và ở máy cũng thiếu phần cần. `records` là các bản ghi của codec này sẽ được nạp,
+    /// đã ánh xạ sang ID đích; `choices` biết quyết định của mọi mục, kể cả của codec khác.
+    /// Chỉ đọc. N1 gọi trước lô đầu, gọi lại khi chạy tiếp, và trả `conflict.state`.
+    fn missing_choice(
+        &self,
+        _db: &Connection,
+        _records: &[Value],
+        _choices: &ImportChoices,
+    ) -> Result<Option<(&'static str, Uuid)>, AppError> {
+        Ok(None)
+    }
+
+    /// Bật để N1 hỏi `refused_target` cho các đích của bản ghi chọn Lấy, theo
+    /// `reference_targets`.
+    fn asks_target_owners(&self) -> bool {
+        false
+    }
+
+    /// Đích đầu tiên thuộc loại này mà kho không còn nhận tham chiếu mới, ví dụ hồ sơ đã gộp.
+    /// Chỉ codec chủ của loại đó trả lời, kể cả khi tính năng của nó đang tắt.
+    fn refused_target(
+        &self,
+        _db: &Connection,
+        _kind: &str,
+        _ids: &BTreeSet<Uuid>,
+    ) -> Result<Option<Uuid>, AppError> {
+        Ok(None)
     }
 
     /// Đường chứa (rỗng cho gốc), tên trường neo, lần gắn và Doc trong cùng phần tử.
@@ -379,6 +415,10 @@ impl<'a> RestoreCodecRegistry<'a> {
 
     pub(in crate::foundation::n1_vault) fn get(&self, name: &str) -> Option<&dyn RestoreCodec> {
         self.codecs.get(name).copied()
+    }
+
+    pub(in crate::foundation::n1_vault) fn iter(&self) -> impl Iterator<Item = &dyn RestoreCodec> {
+        self.codecs.values().copied()
     }
 
     /// Kiểm mọi đích ở `required_targets` có bản ghi trong gói. Gọi trước khi ghi: đường nhập

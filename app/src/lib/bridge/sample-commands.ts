@@ -24,6 +24,7 @@ import {
   sampleTerms,
   type TermBook,
 } from "./sample-terms";
+import { PARAMS } from "../types/gen/params";
 import type { TlTimeline } from "../types/gen/TlTimeline";
 import { foldVi } from "../text/fold-vi";
 import type { CoverChange } from "../types/gen/CoverChange";
@@ -40,6 +41,7 @@ import {
 import type { BackupSample } from "./backup-commands";
 import {
   backupSampleOptions,
+  INITIAL_VAULT,
   sampleBackup,
   type BackupSampleOptions,
   type SampleBackupRun,
@@ -108,6 +110,7 @@ import {
 import { firstLine } from "../text/first-line";
 import { DEFAULT_SHELF_PAGE_SIZE } from "../workspace/shelf-pages";
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
+import type { WikiCitationListRes } from "../types/gen/WikiCitationListRes";
 import type { WikiProfileGetRes } from "../types/gen/WikiProfileGetRes";
 import { emptyTools, sampleTools, type SampleToolsState } from "./sample-tools";
 import { sampleWiki, type SampleWikiShare } from "./sample-wiki";
@@ -126,6 +129,7 @@ const SAMPLE_LOAD_ERROR_CODE: ErrorCode = "db.busy";
 const STORAGE_KEY = "lilikan.sample";
 // `[thu_vien] ten_toi_da` như lõi, đếm Unicode scalar.
 const SAMPLE_VAULT_ID = "0198f1a2-7c00-7000-8000-000000000078";
+const OTHER_VAULT_ID = "00000000-0000-4000-8000-0000000000e9";
 const FIRST_RUN_VAULT = "C:\\Users\\Hạnh\\Documents\\Lilikan";
 const TITLE_LIMIT = 200;
 const TITLE_COLLATOR = new Intl.Collator("vi");
@@ -179,6 +183,8 @@ interface SampleState {
   wiki?: WikiProfileGetRes[];
   wikiShares?: SampleWikiShare[];
   wikiFields?: Record<string, SampleFieldBook>;
+  // Nguồn theo ID hồ sơ (P-K20).
+  wikiSources?: Record<string, WikiCitationListRes>;
   wikiUses?: SampleWikiUses;
   wikiMerges?: SampleWikiMerge[];
   reviews?: LibReviewItem[];
@@ -206,6 +212,8 @@ interface SampleState {
   space_point: ResumePoint | null;
   // Mở gần nhất ở khung chính, mới trước. Trống ở bản mẫu đã lưu trước P-B96.
   recent?: RecentDoc[];
+  // Bố cục Soạn thảo theo mã kho (P-E68). Trống khi chưa ghi lần nào.
+  layouts?: Record<string, string>;
   // Kết quả theo `op_id` của mutation đã chạy, trả lại khi gửi lại.
   ops: Record<string, unknown>;
   // Mốc chẩn đoán đã nhận, để bộ thử đọc lại như dòng trong `diagnostics.sqlite3`.
@@ -228,6 +236,8 @@ export interface SampleOptions {
   // Đối chiếu bản dịch ở mức Nâng cao (`lang.term`); "design" kèm bảng thuật ngữ của A28 (P-E12).
   readonly terms?: "on" | "design";
   readonly wikiOff?: boolean;
+  // Mã bản dựng (phiếu P-F70); thiếu là bản dựng trên máy người làm.
+  readonly commit?: string;
 }
 
 function appError(code: ErrorCode, detail: string | null = null): AppError {
@@ -256,11 +266,15 @@ function checkedTitle(raw: string): string {
   return title;
 }
 
-function failField(field: string): never {
+function failField(
+  field: string,
+  code: ErrorCode = "input.invalid",
+  reason_key = "invalid",
+): never {
   // eslint-disable-next-line @typescript-eslint/only-throw-error -- Lệnh mẫu từ chối bằng AppError như bridge.
   throw {
-    ...appError("input.invalid"),
-    fields: [{ field, reason_key: "invalid" }],
+    ...appError(code),
+    fields: [{ field, reason_key }],
   } satisfies AppError;
 }
 
@@ -437,6 +451,7 @@ export function sampleOptionsFor(search: string): SampleOptions {
           ? "on"
           : undefined,
     wikiOff: params.get("wiki") === "off",
+    commit: params.get("commit") ?? undefined,
     failLibraryWith:
       params.get("sample") === "error"
         ? code !== null && Object.hasOwn(ERROR_CODE, code)
@@ -487,6 +502,7 @@ interface SampleHook {
   callCounts?: Map<string, number>;
   // Kết thúc một lượt sao lưu tự động (phiếu P-E94).
   settleBackup?: (run: SampleBackupRun) => void;
+  loseVaultFolder?: () => void;
 }
 
 function sampleHook(): SampleHook | null {
@@ -609,6 +625,16 @@ interface SampleExportJob {
   singleChapter: boolean;
   fileNames: string[];
 }
+
+// Mặc định của danh mục cho thiết lập soạn thảo (P-E57); lõi thật so cùng tệp mẫu `app/tests/fixtures/p-e57`.
+const CATALOG_DEFAULTS: Readonly<Record<string, string | number | boolean>> = {
+  "ed.font": "serif",
+  "ed.font_size": "medium",
+  "ed.spellcheck": "off",
+  "ed.auto_pair": true,
+  "ed.quote_style": "curly",
+  "ed.chapter_length": 2000,
+};
 
 export function sampleCommands(
   storage: Storage,
@@ -918,7 +944,10 @@ export function sampleCommands(
     })),
   );
   const hook = sampleHook();
-  if (hook) hook.settleBackup = (run) => backup.settle(run);
+  if (hook) {
+    hook.settleBackup = (run) => backup.settle(run);
+    hook.loseVaultFolder = () => backup.loseFolder();
+  }
   if (options.firstRun) backup.open(FIRST_RUN_VAULT);
   let hasVaultTarget =
     options.backup?.missing !== undefined || options.firstRun === true;
@@ -1045,6 +1074,8 @@ export function sampleCommands(
             : null,
     };
   }
+  const openVaultId = () =>
+    backup.folder() === INITIAL_VAULT ? SAMPLE_VAULT_ID : OTHER_VAULT_ID;
   const settingKey = (key: string) =>
     JSON.stringify([STORAGE_KEY, backup.folder(), key]);
   // C1: móc thử có thể giữ cả hai lượt tới sau khi đổi kho. Chốt đích lúc gửi,
@@ -1078,11 +1109,25 @@ export function sampleCommands(
       ? { ...goal, target: goal.waiting.target, waiting: null }
       : goal;
   }
-  const ideas = sampleIdeas(
+  const { draftEntered, ...ideas } = sampleIdeas(
     storage,
     SAMPLE_WORKSPACE.library_id,
     () => state.stories.map((s) => s.story),
-    useTarget,
+    {
+      find: useTarget,
+      chapterOf: (id) =>
+        state.chapters.find((c) => c.chapter_id === id || c.doc_id === id)
+          ?.chapter_id,
+      scenesOf: (chapterId) => {
+        const chapter = state.chapters.find((c) => c.chapter_id === chapterId);
+        const home = state.stories.find(
+          ({ story }) => story.story_id === chapter?.story_id,
+        );
+        return chapter && home && options.timelineOff !== true
+          ? writtenIn(home.context_id, chapter.chapter_id)
+          : [];
+      },
+    },
     fail,
   );
   function chapterDoc(
@@ -1104,7 +1149,7 @@ export function sampleCommands(
       paragraphs: paragraphsOf(doc.content),
     };
   }
-  const scenes = sampleTimelines({
+  const { writtenIn, ...scenes } = sampleTimelines({
     book: timelineBook,
     persist,
     once,
@@ -1161,6 +1206,10 @@ export function sampleCommands(
     rows: () => archive.rows,
     fail,
   });
+  // Như `require_target` của lõi: mở theo không gian hay đặt điểm vào Doc đã cất thì bị từ chối (phiếu P-F20).
+  const requireInUse = ({ doc_id }: DocTarget) => {
+    if (removal.holding(doc_id)) fail("notfound.archived");
+  };
   const commands: Omit<WritingCommands, "cfgLocalSet"> = {
     ...ideas,
     ...scenes,
@@ -1181,7 +1230,7 @@ export function sampleCommands(
       ) as Awaited<ReturnType<WritingCommands["cfgLocalGet"]>>["value"];
       // Như lõi: chưa đặt thì trả mặc định của danh mục.
       return Promise.resolve({
-        value: stored ?? (key === "ed.chapter_length" ? 2000 : null),
+        value: stored ?? CATALOG_DEFAULTS[key] ?? null,
       });
     },
     edCheckDismissalList: ({ context_id, doc_id }) =>
@@ -1614,6 +1663,9 @@ export function sampleCommands(
           );
         return {};
       }),
+    // Như bản dựng trên máy người làm; `?commit=` giả bản của workflow bộ cài.
+    vaultAppInfoGet: () =>
+      Promise.resolve({ version: "0.1.0", commit: options.commit ?? null }),
     vaultLastGet: () =>
       Promise.resolve({
         last_opened: vaultTarget(),
@@ -2322,9 +2374,17 @@ export function sampleCommands(
           const doc = findDoc(from);
           const { context_id } = findStory(req.story_id);
           requireDraftHome(context_id, req.volume_id);
+          // Ý tưởng đi theo bản thảo; cảnh của Timeline thì chưa, như lõi (P-G75).
+          if (
+            timelineBook().scenes.some((scene) =>
+              scene.parts?.some((part) => part.doc_id === req.doc_id),
+            )
+          )
+            failField("m04_tl", "conflict.state", "in_use");
           const to = { context_id, doc_id: req.doc_id };
           doc.context_id = context_id;
           doc.draft = { volume_id: req.volume_id };
+          draftEntered(req.doc_id, req.story_id);
           const point = state.doc_points[targetKey(from)];
           if (point) {
             delete state.doc_points[targetKey(from)];
@@ -2422,6 +2482,7 @@ export function sampleCommands(
       attempt(() => {
         const target = { context_id: req.context_id, doc_id: req.doc_id };
         const doc = findDoc(target);
+        if (req.workspace_key !== null) requireInUse(target);
         if (req.is_main_pane) {
           const key = targetKey(target);
           const others = (state.recent ?? []).filter(
@@ -2500,47 +2561,71 @@ export function sampleCommands(
       attempt(() => ({
         content: sampleRevision(findDoc(req), req.revision_id, fail),
       })),
+    edLayoutGet: () =>
+      Promise.resolve({
+        vault_id: openVaultId(),
+        layout: state.layouts?.[openVaultId()] ?? null,
+      }),
+    edLayoutSet: (req) =>
+      once(req.op_id, () => {
+        const saved =
+          req.vault_id === openVaultId() &&
+          new TextEncoder().encode(req.layout).length <=
+            PARAMS.luu.bo_cuc_toi_da * 1024;
+        if (saved)
+          state.layouts = { ...state.layouts, [req.vault_id]: req.layout };
+        return { saved };
+      }),
     edResumeGet: (req) =>
       attempt(() => {
         const saved =
           req.scope.kind === "space"
             ? state.space_point
             : (state.doc_points[targetKey(req.scope.target)] ?? null);
+        const recent = (state.recent ?? []).filter(
+          ({ target }) => removal.holding(target.doc_id) === null,
+        );
         if (saved === null) {
           return {
             point: null,
             reason: null,
-            recent: state.recent ?? [],
+            recent,
             resume_relocated: false,
             fallback: null,
             lost_version_id: null,
+            lost_archive_item: null,
             point_source: null,
           };
         }
+        const held = removal.holding(saved.target.doc_id);
         try {
+          if (held) fail("notfound.archived");
           return {
             point: pointOn(saved.target, saved),
             reason: null,
-            recent: state.recent ?? [],
+            recent,
             resume_relocated: false,
             fallback: null,
             lost_version_id: null,
+            lost_archive_item: null,
             point_source: "saved_point",
           };
         } catch (error) {
           return {
             point: null,
             reason: error as AppError,
-            recent: state.recent ?? [],
+            recent,
             resume_relocated: false,
             fallback: null,
             lost_version_id: null,
+            lost_archive_item: held,
             point_source: null,
           };
         }
       }),
     edResumeSet: (req) =>
-      once(req.op_id, () => {
+      versionWrite(req.op_id, () => {
+        requireInUse(req.point.target);
         if (req.scope.kind === "space") state.space_point = req.point;
         else state.doc_points[targetKey(req.scope.target)] = req.point;
         return { point: req.point };
@@ -2560,6 +2645,15 @@ export function sampleCommands(
       options.terms
         ? terms.wikiProfileList(req)
         : libraryRead(() => wiki.list(req)),
+    // Hồ sơ mẫu chưa gắn nguồn nào; bộ thử đặt sẵn qua `wikiSources`.
+    // Hồ sơ của bảng thuật ngữ nằm ở bộ riêng và không có nguồn.
+    wikiCitationList: ({ profile_id }) =>
+      libraryRead(() => {
+        const id = options.terms
+          ? profile_id
+          : (wiki.get(profile_id) ?? fail("notfound.object")).id;
+        return state.wikiSources?.[id] ?? { texts: [], ideas: [] };
+      }),
     wikiProfileFind: (req) =>
       options.terms
         ? terms.wikiProfileFind(req)

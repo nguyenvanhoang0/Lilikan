@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 18:50 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki × Timeline, Lịch sử hồ sơ.
-- **Bản sửa của** Không có. Tách lại từ P-K02 (P-K21 cũ, viết 29/12) theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md) mục 10, 11: vai neo khác, lệnh khác, và thuộc đợt 5. TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md).
+- **Bản sửa của** Không có. Tách lại từ P-K02 (P-K21 cũ, viết 29/12) theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md) mục 10, 11: vai neo khác, lệnh khác, và thuộc đợt 5. TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md).
 
 - **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-K20](P-K20-nguon-cua-ho-so.md), [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md) ([P-M85](P-M85-codec-goi-du-kien-theo-moc.md) đã gộp #1536); **Mở khóa** —
+- **Cần có trước** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), [P-K02](P-K02-du-kien-theo-doan-van.md), [P-A99](P-A99-chia-chuong-loi.md) ([P-M85](P-M85-codec-goi-du-kien-theo-moc.md) đã gộp #1536) ([P-K20](P-K20-nguon-cua-ho-so.md) đã gộp #1584); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -41,15 +41,17 @@ Ghi «cụt hai ngón» từ Chương 12 và gắn nguồn là đoạn 8 của C
 | 7 | Gộp hồ sơ, hoàn tác gộp | nguồn theo bản ghi, về đúng chỗ |
 | 8 | Sao lưu, phục hồi, nhập gói, Sao chép Truyện; gói cũ | đủ, neo khớp; gói cũ đọc như không có nguồn |
 | 9 | Gửi lại cùng `op_id`; ngắt giữa lúc ghi | một nguồn, hoặc không có gì |
+| 10 | Nguồn ở đoạn 8; chia Chương giữa đoạn 7 và 8; Hoàn tác | nguồn sang Chương mới, đúng đoạn; về chỗ cũ |
+| 11 | Sửa bài rồi lưu bằng lệnh thật của app | nguồn đi theo đoạn |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m07_facts/` gồm phần gói, và bộ thử; **tối đa một** migration ở `m07_moc/`; `src-tauri/src/facts.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mở rộng lệnh của P-E43, phiếu cho phép; lệnh nguồn của P-K20 thuộc Wiki, không dùng chung); `crates/lilikan-core/src/contracts/`; tệp sinh.
+`crates/lilikan-core/src/modules/m07_facts/` gồm phần gói, và bộ thử; **tối đa một** migration ở `m07_moc/`; `src-tauri/src/facts.rs`, `state.rs`, `module_hooks.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mở rộng lệnh của P-E43, phiếu cho phép; lệnh nguồn của P-K20 thuộc Wiki, không dùng chung); `crates/lilikan-core/src/contracts/`; tệp sinh.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4). Bảng riêng của M7 trỏ dữ kiện và neo, nhận nhiều nguồn; `evidence_id` để trống như nay, vì `relation_evidence` thuộc N3 và buộc đích có trong `objects`. M7 không ghi `wiki_citations`.
-- P-K02 cũng đăng ký một vai neo của M7: bên gộp sau lấy `main`.
+- Nối vai neo mới vào hai chỗ [P-K02](P-K02-du-kien-theo-doan-van.md) đã nối cho M7: `anchor_hooks` ở `src-tauri/src/state.rs` (đi theo chữ khi lưu), và điểm nối chia Chương của [P-A99](P-A99-chia-chuong-loi.md).
 
 ## Miền hỗ trợ
 

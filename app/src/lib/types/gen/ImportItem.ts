@@ -23,6 +23,11 @@ title: string | null,
  */
 chapter_no: number | null, 
 /**
+ * Mục này giống hệt, chỉ phải chọn khi một trong các mục nêu ở đây được Sao chép, vì nó
+ * trỏ vào phần được chép. Lựa chọn sẵn là giữ bản máy. Trống khi chính mục này đã khác.
+ */
+pulled_by: Array<string>, 
+/**
  * Các Truyện tham chiếu tại kho.
  */
 using_stories: Array<ImportStory>, 
@@ -47,9 +52,15 @@ copy_blocked: ImportCopyBlock | null,
  */
 take_incoming_allowed: boolean, 
 /**
- * Khóa lý do khi codec từ chối riêng mục này. Trống nếu chỉ là chưa hỗ trợ.
+ * Khóa lý do của codec, hoặc `doc_moved`, `chapter_structure`, `identity_conflict`,
+ * `field_conflict` của N1. Luôn có khi `take_incoming_allowed` là `false`.
  */
 take_incoming_blocked: string | null, 
+/**
+ * Phần khác nhau mà Lấy bản gói không đổi: `placement`, `language`, và `same_language` khi
+ * bản gốc với bản dịch ở kho đang cùng ngôn ngữ.
+ */
+kept_local: Array<string>, 
 /**
  * Các Doc cần giữ để hết khác biệt.
  */

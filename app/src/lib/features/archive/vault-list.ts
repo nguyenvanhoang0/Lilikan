@@ -1,12 +1,14 @@
 // Đọc Lưu trữ của kho theo con trỏ (phiếu P-E20). Trang đang xem luôn đọc lại từ đầu danh sách sau mỗi lượt ghi, nên
 // hàng kế trượt vào đúng chỗ và tổng luôn khớp.
 import type { AppCommands } from "../../bridge/app-commands";
+import type { WritingCommands } from "../../bridge/commands";
 import { t } from "../../i18n/translate";
 import type { ArchiveCursor } from "../../types/gen/ArchiveCursor";
 import type { LibraryId } from "../../types/gen/LibraryId";
 import type { ReviewCount } from "../../types/gen/ReviewCount";
 import type { ScopeTarget } from "../../types/gen/ScopeTarget";
 import type { StoryId } from "../../types/gen/StoryId";
+import type { VaultArchiveListRes } from "../../types/gen/VaultArchiveListRes";
 import { readShelfStories } from "../../workspace/shelf-pages";
 import { ALL, FREE, type ArchiveFilter, type StoryRef } from "./archive";
 import {
@@ -19,7 +21,7 @@ import {
 // Bằng mặc định của `lib.page_size` trong danh_muc_ma.toml.
 export const PAGE_SIZE = 24;
 // Trần `limit` của `vault_archive_list`; dùng khi phải đọc nhiều trang liền.
-const READ_LIMIT = 200;
+export const READ_LIMIT = 200;
 
 // Phạm vi không có thật thì lõi trả danh sách rỗng, đúng với kho chưa có Thư viện.
 const NO_SCOPE = "00000000-0000-0000-0000-000000000000";
@@ -144,4 +146,25 @@ export async function extendListing(
     next = res.next;
   }
   return { ...listing, rows, next };
+}
+
+// Một hàng theo ID, cho nơi chỉ cần nêu tên mục đã cất (thẻ Viết tiếp, phiếu P-F20); `null` khi mục không còn ở đó.
+export async function findRow(
+  commands: Pick<WritingCommands, "vaultArchiveList">,
+  kind: string,
+  id: string,
+): Promise<VaultRow | null> {
+  let after: ArchiveCursor | null = null;
+  do {
+    const res: VaultArchiveListRes = await commands.vaultArchiveList({
+      scope_id: null,
+      item_kinds: [kind],
+      after,
+      limit: READ_LIMIT,
+    });
+    const found = res.items.find(({ object_id }) => object_id === id);
+    if (found) return vaultRow(found);
+    after = res.next;
+  } while (after !== null);
+  return null;
 }

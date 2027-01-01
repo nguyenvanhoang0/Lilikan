@@ -91,8 +91,16 @@ impl Case<'_, '_> {
         lost: bool,
     ) -> Result<SkillRecord, AppError> {
         let op = OpId::new();
-        self.skills
-            .record_skill(op, self.f.context, self.tree, node, learner, from, lost)
+        self.skills.record_skill(
+            op,
+            self.f.context,
+            self.tree,
+            node,
+            learner,
+            from,
+            lost,
+            false,
+        )
     }
     fn learn(&self, node: &str, from: Bound) -> Result<SkillRecord, AppError> {
         self.write(self.hanh(), node, from, false)
@@ -363,6 +371,7 @@ fn ignores_records_of_another_context() {
             c.hanh(),
             Bound::Unknown,
             false,
+            false,
         )?;
         assert_eq!(c.at(SWORD, c.chapter(5)), (NotLearned, None));
         // Điều kiện học ở nhánh khác cũng không tính là đã có.
@@ -480,8 +489,16 @@ fn reads_three_hundred_skills() {
         }
         for id in ids.iter().step_by(2) {
             let op = OpId::new();
-            c.skills
-                .record_skill(op, c.f.context, tree, id, c.hanh(), c.chapter(2), false)?;
+            c.skills.record_skill(
+                op,
+                c.f.context,
+                tree,
+                id,
+                c.hanh(),
+                c.chapter(2),
+                false,
+                false,
+            )?;
         }
         let read = c.skills.skill_tree(tree)?;
         assert_eq!(read.skills.len(), 300);
@@ -592,7 +609,7 @@ fn retries_return_the_first_record() {
         let op = OpId(first.learn_id);
         let send = |node, learner, from, lost| {
             c.skills
-                .record_skill(op, c.f.context, c.tree, node, learner, from, lost)
+                .record_skill(op, c.f.context, c.tree, node, learner, from, lost, false)
         };
         // Điều kiện học bù ở Chương 2: gửi lại tính `missing` theo dữ liệu hiện nay.
         c.learn(SWORD, c.chapter(2))?;
@@ -618,6 +635,7 @@ fn retries_return_the_first_record() {
                 SWORD,
                 learner,
                 c.chapter(2),
+                false,
                 false,
             )?;
             assert_eq!(retry.learn_id, old);

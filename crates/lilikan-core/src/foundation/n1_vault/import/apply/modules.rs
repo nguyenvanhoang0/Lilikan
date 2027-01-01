@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use rusqlite::Transaction;
+use rusqlite::{Connection, Transaction};
 use serde_json::Value;
 
 use super::{
@@ -44,6 +44,18 @@ impl ModuleAction {
             Self::Refresh | Self::Replace => "take_incoming",
         }
     }
+}
+
+/// Đường đi của một bản ghi độc lập, trước khi kể tới việc phải ghi gì.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) enum ModuleChoice {
+    Purged,
+    Copy,
+    New,
+    Same,
+    Keep,
+    Replace,
+    Unresolved,
 }
 
 // Suy lại được từ ánh xạ của lượt nhập, nên bước nạp liên kết dựng lại được khi chạy tiếp.
@@ -399,35 +411,55 @@ impl ImportRun<'_> {
         mapped: &Value,
         now: UtcMs,
     ) -> Result<ModuleAction, AppError> {
+        Ok(match self.module_choice(tx, plan, record, mapped)? {
+            ModuleChoice::Purged | ModuleChoice::Keep => ModuleAction::Retain("keep_local"),
+            ModuleChoice::Copy => ModuleAction::Load("copy"),
+            ModuleChoice::New => ModuleAction::Load("take_incoming"),
+            ModuleChoice::Same => {
+                if ensure_external_objects(tx, codec, std::slice::from_ref(mapped), now)? {
+                    ModuleAction::Refresh
+                } else {
+                    ModuleAction::Retain("reuse")
+                }
+            }
+            ModuleChoice::Replace => ModuleAction::Replace,
+            ModuleChoice::Unresolved => ModuleAction::Retain(UNRESOLVED),
+        })
+    }
+
+    /// Bản ghi độc lập này sẽ đi đường nào. Chỉ đọc, để lúc kiểm lựa chọn trước lô đầu và lúc
+    /// ghi dùng đúng một luật.
+    pub(super) fn module_choice(
+        &self,
+        db: &Connection,
+        plan: &Reconciliation<'_>,
+        record: &Value,
+        mapped: &Value,
+    ) -> Result<ModuleChoice, AppError> {
         let id = require_uuid(record, "id")?;
-        let local = local_module_object(tx, mapped)?;
+        let local = local_module_object(db, mapped)?;
         let state = local.as_ref().and_then(Object::import_state);
         if state == Some(ImportLocalState::Purged) {
-            return Ok(ModuleAction::Retain("keep_local"));
+            return Ok(ModuleChoice::Purged);
         }
         if require_uuid(mapped, "id")? != id {
-            return Ok(ModuleAction::Load("copy"));
+            return Ok(ModuleChoice::Copy);
         }
         if state == Some(ImportLocalState::Placeholder)
             || self.created_objects.contains(&id)
             || !plan.previously_had_module(record)
         {
-            return Ok(ModuleAction::Load("take_incoming"));
+            return Ok(ModuleChoice::New);
         }
         if plan.module_comparison(id) == Some(super::super::ImportComparison::Same) {
-            if ensure_external_objects(tx, codec, std::slice::from_ref(mapped), now)? {
-                Ok(ModuleAction::Refresh)
-            } else {
-                Ok(ModuleAction::Retain("reuse"))
-            }
-        } else {
-            match plan.record_decision(record) {
-                Some(ImportDecision::KeepLocal) => Ok(ModuleAction::Retain("keep_local")),
-                Some(ImportDecision::TakeIncoming) if state == Some(ImportLocalState::Present) => {
-                    Ok(ModuleAction::Replace)
-                }
-                _ => Ok(ModuleAction::Retain(UNRESOLVED)),
-            }
+            return Ok(ModuleChoice::Same);
         }
+        Ok(match plan.record_decision(record) {
+            Some(ImportDecision::KeepLocal) => ModuleChoice::Keep,
+            Some(ImportDecision::TakeIncoming) if state == Some(ImportLocalState::Present) => {
+                ModuleChoice::Replace
+            }
+            _ => ModuleChoice::Unresolved,
+        })
     }
 }

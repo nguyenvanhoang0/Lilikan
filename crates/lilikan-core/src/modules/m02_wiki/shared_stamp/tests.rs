@@ -520,3 +520,37 @@ fn section_body_changes_stamp() {
         .unwrap();
     assert_ne!(fixture.stamp(), empty);
 }
+
+// Nghiệm thu P-G14: hồ sơ Dùng chung có từ trước giữ đúng dấu cũ; chỉ cờ «nhiều điều» bật mới đổi dấu.
+#[test]
+fn only_a_field_with_many_things_changes_the_stamp() {
+    // Dấu của đúng dữ liệu này, tính bằng mã trước khi có cờ.
+    const BEFORE_THE_FLAG: &str =
+        "6fd256137bd7500f11b368992b41924759c2e58d0cdb422cd660dcc4f87820c3";
+    let fixture = Fixture::new();
+    fixture.refer_to(FIRST);
+    fixture.change(
+        "INSERT INTO wiki_attribute_defs (scope_id,attribute_code,name,value_kind,created_utc_ms)
+         SELECT owner_scope_id,'health','Sức khỏe','text',1 FROM objects WHERE object_id=?1",
+        FIRST,
+    );
+    fixture.change(
+        "INSERT INTO wiki_attributes
+            (attribute_id,profile_id,section_code,attribute_code,value,updated_utc_ms)
+         VALUES (x'00000000000000000000000000000077',?1,'status','health',json_quote('khỏe'),1)",
+        FIRST,
+    );
+    let before = fixture.stamp();
+    assert_eq!(before.as_deref(), Some(BEFORE_THE_FLAG));
+    let flag = |many: &str| {
+        let set = format!(
+            "UPDATE wiki_attribute_defs SET many={many} WHERE attribute_code='health'
+               AND scope_id=(SELECT owner_scope_id FROM objects WHERE object_id=?1)"
+        );
+        fixture.change(&set, FIRST);
+    };
+    flag("1");
+    assert_ne!(fixture.stamp(), before);
+    flag("0");
+    assert_eq!(fixture.stamp(), before);
+}

@@ -203,7 +203,7 @@ test("B60-1 Create Chapter on a Library draft moves first, then asks", async ({
   await expect(editor(page)).toBeFocused();
   // Đã là Chương: menu không còn lệnh của bản thảo.
   await page.getByRole("button", { name: "Lệnh của tài liệu" }).click();
-  await expect(page.getByRole("menuitem")).toHaveCount(6);
+  await expect(page.getByRole("menuitem")).toHaveCount(7);
   await expect(page.getByRole("menu").locator(".heading")).toHaveText([
     /^Tài liệu · /,
     "Tab",
@@ -368,12 +368,12 @@ test("B60-5 a failed move reopens the doc where it was and names the module", as
   await page.keyboard.press("Control+End");
   await page.keyboard.type(" Còn đủ");
   await ipc(page).fail("libDraftMove", 1, "conflict.state", {
-    fields: [{ field: "m01_idea", reason_key: "in_use" }],
+    fields: [{ field: "m04_tl", reason_key: "in_use" }],
   });
   await docMenu(page, "Dời vào Truyện…");
   await toPreview(page);
   await inDialog(page, "Dời vào Quyển 1").click();
-  await expect(dialog(page)).toContainText("Bản thảo còn gắn với Ý tưởng");
+  await expect(dialog(page)).toContainText("Bản thảo còn gắn với Timeline");
   await inDialog(page, "Hủy").click();
   await expect(editor(page)).toBeFocused();
   await expect(editor(page)).toContainText("Còn đủ");
@@ -721,7 +721,8 @@ test("P-E17 the draft commands form their own described group in the ⋯ menu", 
     /^Tài liệu · /,
     "Tab",
   ]);
-  await expect(page.getByRole("separator")).toHaveCount(1);
+  // Vạch thứ hai tách «Tập trung» khỏi nhóm của tab (P-E87).
+  await expect(page.getByRole("separator")).toHaveCount(2);
   await describe("Dời vào Truyện…", "giữ nguyên lịch sử");
   await describe("Tạo Chương từ bản thảo…", "thành một Chương của Truyện");
 });

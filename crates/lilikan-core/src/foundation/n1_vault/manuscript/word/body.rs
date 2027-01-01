@@ -23,7 +23,7 @@ use super::{
     container::Container,
     links::{link_field, with_anchor},
     numbering::Numbering,
-    styles::{ListRef, RunStyle, Style, Styles, level, outline, outline_heading},
+    styles::{ListRef, RunStyle, Style, Styles, is_centered, level, outline, outline_heading},
     xml::{Event, Xml, attribute, entity, toggle, value},
 };
 use crate::common::error::AppError;
@@ -145,6 +145,7 @@ struct Paragraph {
     outline: Option<u8>,
     list: ListRef,
     page_break: Option<bool>,
+    centered: Option<bool>,
     // Dấu hết đoạn đã bị xóa ở Theo dõi thay đổi: đoạn nhập vào đoạn sau.
     joined: bool,
     section_break: bool,
@@ -533,6 +534,7 @@ impl<'a> Parser<'a> {
             "outlineLvl" => paragraph.outline = outline(element)?,
             "numId" => paragraph.list.list = value(element)?.map(Into::into),
             "ilvl" => paragraph.list.level = level(element)?,
+            "jc" => paragraph.centered = Some(is_centered(element)?),
             "pageBreakBefore" => paragraph.page_break = Some(toggle(element)?),
             "sectPr" => paragraph.section_break = true,
             "type" if paragraph.section_break => {
@@ -807,6 +809,7 @@ impl<'a> Parser<'a> {
             outline: None,
             list: ListRef::default(),
             page_break: None,
+            centered: None,
             joined: false,
             section_break: false,
             rule: false,
@@ -873,6 +876,8 @@ impl<'a> Parser<'a> {
         let mut block = Block {
             kind: heading.map_or(BlockKind::Paragraph, BlockKind::Heading),
             label: label.map(String::into_boxed_str),
+            mark: None,
+            centered: paragraph.centered.or(paragraph.style.centered) == Some(true),
             content,
         };
         if block.kind == BlockKind::Paragraph
@@ -883,7 +888,7 @@ impl<'a> Parser<'a> {
                 .any(|inline| matches!(inline, Inline::Note(_)))
             && is_scene_break(&block.text())
         {
-            block = Block::bare(BlockKind::SceneBreak);
+            block = Block::scene_break(block.text().trim());
         }
         self.emit(block)
     }

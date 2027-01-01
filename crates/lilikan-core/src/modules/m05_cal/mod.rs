@@ -290,7 +290,8 @@ fn uuid(r: &rusqlite::Row, index: usize) -> rusqlite::Result<Uuid> {
 }
 /// Đọc lịch Cơ bản, báo notfound.object khi thiếu lịch và module.off khi tắt.
 pub fn load_calendar(t: &Connection, id: Uuid) -> Result<Calendar> {
-    let (s,code,name,anchor,rate,display)=t.query_row("SELECT scope_id,template_code,name,json_extract(anchor,'$.t'),world_min_per_unit,display FROM cal_calendars WHERE calendar_id=?",[id.as_bytes()],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?,r.get(5)?))).optional()?.ok_or_else(||AppError::new("notfound.object"))?;
+    // Lịch không dựng từ mẫu nào thì mã trống.
+    let (s,code,name,anchor,rate,display)=t.query_row("SELECT scope_id,template_code,name,json_extract(anchor,'$.t'),world_min_per_unit,display FROM cal_calendars WHERE calendar_id=?",[id.as_bytes()],|r|Ok((r.get(0)?,r.get::<_,Option<String>>(1)?.unwrap_or_default(),r.get(2)?,r.get(3)?,r.get(4)?,r.get(5)?))).optional()?.ok_or_else(||AppError::new("notfound.object"))?;
     let scope = Uuid::from_bytes(s);
     require(t, scope)?;
     let mut levels = BTreeMap::new();

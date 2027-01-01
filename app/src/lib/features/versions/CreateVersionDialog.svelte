@@ -6,6 +6,7 @@
   import TextField from "../../ui/basic/TextField.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { askAboutForm, retyped } from "../../workspace/pending-form.svelte";
   import { versionName } from "./labels";
 
   interface Props {
@@ -39,6 +40,12 @@
       form?.querySelector("input")?.focus(),
     );
     return () => globalThis.cancelAnimationFrame(frame);
+  });
+
+  askAboutForm({
+    open: () => open && !readOnly,
+    dirty: () => retyped(name),
+    discard: () => (open = false),
   });
 
   function submit(): void {

@@ -59,13 +59,13 @@ Người làm lỡ cho màn Ý tưởng gọi thẳng vào màn Timeline, hay ch
 ## Tiến độ
 
 - [x] Bộ thử cài sẵn vi phạm, đỏ trên bộ kiểm cũ
-- [ ] Hàng 1 đến 5 (còn câu hỏi 1, 2)
+- [x] Hàng 1 đến 5 (phần còn lại của hàng 4, 5b sang P-C48)
 - [x] Hàng 6 đến 9
 - [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi hàng của Bảng ca; hàng 1, 2, 3, 6 đỏ trước khi sửa. (Còn ba chỗ của hàng 4 và phần Rust của hàng 5b, xem Câu hỏi 1, 2.)
+- [ ] Mọi hàng của Bảng ca; hàng 1, 2, 3, 6 đỏ trước khi sửa. (Ba chỗ của hàng 4 và phần Rust của hàng 5b sang P-C48 theo Quyết định TL.)
 - [x] Bộ thử giao diện đạt, không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -77,17 +77,17 @@ Người làm lỡ cho màn Ý tưởng gọi thẳng vào màn Timeline, hay ch
 
 - **Đã đọc** 6/6. Mục 2, 4 đổi sang tệp thay thế.
 - **Đã xong**
-  - Hàng 1 đến 4: bốn luật ở `tools/check_boundaries.py`. Import chéo còn 13 cặp (tệp, thư mục) trong danh sách ngoại lệ. Mã Rust không có vi phạm hàng 2, 3.
-  - Hàng 4: ba trong sáu chỗ đã dời xuống `text/`, `workspace/`; ba chỗ còn là ngoại lệ, xem câu hỏi 1.
-  - Hàng 5: `tools/check_commands.py`; ba lệnh «chưa làm». Hàng 5b mới bỏ khỏi hợp đồng, xem câu hỏi 2.
+  - Hàng 1 đến 4: bốn luật ở `tools/check_boundaries.py`, lỗi nêu `tệp:dòng`. Import chéo còn 16 cặp (tệp, thư mục) trong danh sách ngoại lệ. Mã Rust không có vi phạm hàng 2, 3.
+  - Hàng 4: ba trong sáu chỗ đã dời xuống `text/`, `workspace/`; ba chỗ còn là ngoại lệ (P-C48). Hai chỗ mới trên `main` (`frame-reading.ts`, `open-layout.ts`) cũng vậy.
+  - Hàng 5: `tools/check_commands.py`; ba lệnh «chưa làm». Hàng 5b mới bỏ khỏi hợp đồng (P-C48).
   - Hàng 6: một luật `mayBeWritten` ở `bridge/pending-op.ts`. `toolset/change.svelte.ts` để nguyên, dùng chung là đổi hành vi.
   - Hàng 7: `workspace/shelf-pages.ts`, sáu nơi dùng. Hàng 8: `shell/leave-guard.ts`.
   - Hàng 9 (#1557 đã gộp): `workspace/scene-writer.ts`. Sửa, xóa cảnh đã có hạn chờ từ P-F27; chỗ còn thiếu là Hoàn tác, nay quá hạn thì báo và gửi lại cùng `op_id`.
-- **Kiểm** Hàng 1 đến 4 cài sẵn vi phạm: bộ kiểm cũ báo «Lỗi 0» cả năm lần, bộ kiểm mới đỏ. Hàng 6: hai ca đỏ trên luật cũ. Hàng 9: ca Hoàn tác đỏ trên mã cũ; ba ca hộp sửa, xóa là hồi quy; bốn ca mới lặp 10/10. Bộ kiểm ở `AGENTS.md` xanh; ba ca `p_c13_*` về tệp chỉ đọc chỉ đỏ khi chạy bằng root, chạy bằng người dùng thường thì đạt. Playwright chạy 1.510 ca ở các tệp liên quan, chưa chạy cả bộ.
-- **Ngoài phạm vi** `features/archive/vault-list.ts`, một trong sáu tệp của hàng 7. Khi gộp với #1570: `shownName` nay ở `text/shown-name.ts`.
-- **Tiêu hao** một phiên; không đo được hạn mức.
-- **Câu hỏi cho TL**
-  1. Tách `studio-tabs/tabs.ts`, `versions/version-book.ts` đã thử và chạy được, nhưng làm Mục lục đọc của P-F29, P-F39, P-F46 trỏ ra ngoài tệp nên CI đỏ; người làm không được sửa phiếu khác. Đề xuất: TL đổi ba mục đó, rồi một phiếu nhỏ dời nốt.
-  2. Hàng 5b đòi bỏ `cfg_kit_apply`, chuyển `cfg_module_set` thành hàm giúp bộ thử, còn Phạm vi ghi «Không sửa mã Rust». Đã theo Phạm vi: hai hàm Rust còn nguyên. Xin mở phạm vi hoặc giao phiếu khác.
-  3. `tl_arc_list`, `search_index_rebuild` chưa phiếu nào nhận phần đăng ký; danh sách đang ghi phiếu đã để lại chúng (P-E19, P-C13).
-  4. `tools/test_check_boundaries.py` chưa chạy trong CI: `kiem.yml` gọi từng tệp bộ thử theo tên và ngoài phạm vi. Xin thêm một dòng.
+- **Kiểm** Hàng 1 đến 4 cài sẵn vi phạm: bộ kiểm cũ báo «Lỗi 0» cả năm lần, bộ kiểm mới đỏ. Hàng 6: hai ca đỏ trên luật cũ. Hàng 9: ca Hoàn tác đỏ trên mã cũ. Kết quả từng lệnh ở thân PR.
+- **Vòng 1** Lấy `main`, gỡ ba tệp xung đột; bốn cặp import có sẵn trên `main` thành ngoại lệ tính năng, hai cặp thành ngoại lệ lớp dùng chung, gỡ cặp thừa của `use-targets.ts`; dùng `shownName` ở `text/scene-label.ts`. Bộ kiểm nêu số dòng và hiểu `/src/lib/…`; ca mới đỏ trên bộ kiểm trước khi sửa.
+- **Ngoài phạm vi** `features/archive/vault-list.ts`, một trong sáu tệp của hàng 7. Theo Quyết định TL 1/1 13:38: một dòng Mục lục đọc của P-F99 (`LiveTimeline.svelte` 543–593) và một bước chạy `tools/test_check_boundaries.py` ở `kiem.yml`.
+- **Tiêu hao** hai phiên; không đo được hạn mức.
+- **Câu hỏi cho TL** Không còn. Quyết định TL 1/1 13:38:
+  1. Ba chỗ import ngược của hàng 4 để nguyên ngoại lệ; P-C48 dời nốt.
+  2. Hai hàm Rust của hàng 5b giữ nguyên; P-C48 nhận.
+  3. `tl_arc_list`, `search_index_rebuild` giữ ở danh sách «chưa làm» như đang ghi.

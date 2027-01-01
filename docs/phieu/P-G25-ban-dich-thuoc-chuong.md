@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**13 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G25`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G25`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -22,10 +22,10 @@
 | 7 | `crates/lilikan-core/src/modules/m10_tr/create.rs` | dòng 92–128 | 92–128 | 139 |
 | 8 | `crates/lilikan-core/src/modules/m10_tr/comparison.rs` | dòng 86–190 | 86–190 | 409 |
 | 9 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 112–275 | 112–275 | 563 |
-| 10 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 335–407 | 335–407 | 205 |
-| 11 | `crates/lilikan-core/src/foundation/n3_editor/rename.rs` | dòng 25–59 | 25–59 | 112 |
+| 10 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 335–407 | 335–407 | 292 |
+| 11 | `crates/lilikan-core/src/foundation/n3_editor/rename.rs` | dòng 25–59 | 25–59 | 103 |
 | 12 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 108–126 | 108–126 | 119 |
-| 13 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 409–470 | 409–470 | 175 |
+| 13 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 409–470 | 409–470 | 206 |
 
 ## Mục tiêu
 

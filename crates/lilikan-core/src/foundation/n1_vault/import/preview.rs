@@ -9,7 +9,7 @@ use uuid::Uuid;
 
 use super::{
     ImportLocalState, ImportMatch, ImportPreview, RestoreCodecRegistry,
-    apply::{accepted_heads, other_library},
+    apply::{accepted_items, other_library},
     parents::{self, PreviewGroups, child_conflict},
     reconcile::{ImportRows, Reconciliation},
     records::CompareRows,
@@ -86,7 +86,7 @@ pub(super) fn compare(
             modules: &modules,
         };
         let mut probe = CompareRows::default();
-        let accepted = accepted_heads(db, package.manifest.package_id, manifest_digest)?;
+        let accepted = accepted_items(db, package.manifest.package_id, manifest_digest)?;
         let mut plan = Reconciliation::inspect(
             db,
             source,
@@ -154,6 +154,7 @@ pub(super) fn compare(
             same_count: summary.same_count,
             kind_counts: summary.kind_counts,
             items: summary.items,
+            pulled_items: summary.pulled_items,
             story_copy_blocked: summary.story_copy_blocked,
             other_library,
             copy_restrictions,

@@ -18,6 +18,8 @@ use crate::{
 use rusqlite::Transaction;
 use std::cell::RefCell;
 
+mod before;
+
 type Pair = (Option<ChapterId>, Option<Uuid>);
 
 fn pairs(units: &[NarrativeUnit]) -> Vec<Pair> {

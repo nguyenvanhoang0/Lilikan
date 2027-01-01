@@ -9,20 +9,20 @@
 
 ## Mục lục đọc
 
-**11 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F43`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F43`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/bang/B5-Tim-toan-kho.dc.html` | dòng 780–792 | 780–792 | 278 |
 | 2 | `app/src/lib/bridge/tauri-search.ts` | dòng 45–237 | 45–237 | 627 |
-| 3 | `app/src/app/App.svelte` | dòng 660–688 | 660–688 | 119 |
-| 4 | `app/src/app/App.svelte` | dòng 1335–1350 | 1335–1350 | 84 |
-| 5 | `app/src/app/App.svelte` | dòng 2405–2430 | 2405–2430 | 55 |
+| 3 | `app/src/app/App.svelte` | dòng 660–688 | 660–688 | 146 |
+| 4 | `app/src/app/App.svelte` | dòng 1335–1350 | 1335–1350 | 157 |
+| 5 | `app/src/app/App.svelte` | dòng 2405–2430 | 2405–2430 | 71 |
 | 6 | `app/src/lib/features/search/SearchPreview.svelte` | dòng 1–350 | 1–350 | 974 |
 | 7 | `app/src/lib/features/search/results.ts` | dòng 1–270 | 1–270 | 970 |
 | 8 | `app/src/lib/bridge/search.ts` | dòng 150–192 | 150–192 | 99 |
 | 9 | `app/src/lib/features/search/SearchResults.svelte` | dòng 115–230 | 115–230 | 282 |
-| 10 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 365–378 | 365–378 | 55 |
+| 10 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 365–378 | 365–378 | 41 |
 | 11 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–30 | 1–30 | 180 |
 
 ## Mục tiêu

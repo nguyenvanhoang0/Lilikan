@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-31 08:00 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, Xuất Markdown.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md), MD-245. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo mô phỏng [#1684](https://github.com/nguyenvanhoang0/Lilikan/pull/1684). TL sửa 31/12 theo mô phỏng [#1702](https://github.com/nguyenvanhoang0/Lilikan/pull/1702). TL sửa 1/1 theo mô phỏng [#1702](https://github.com/nguyenvanhoang0/Lilikan/pull/1702).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md), MD-245. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo mô phỏng [#1684](https://github.com/nguyenvanhoang0/Lilikan/pull/1684). TL sửa 1/1 theo mô phỏng [#1702](https://github.com/nguyenvanhoang0/Lilikan/pull/1702). MD-345 ở [đối chiếu mục đích 1/1 8:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0817-phien-ban.md).
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Mô phỏng** #1702 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-F63](P-F63-soan-thao-sat-mep-bot-tang.md) đã gộp #1521); **Mở khóa** [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md)
 
 ## Mục lục đọc
 
-**10 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G52`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**11 mục · khoảng 4.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G52`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,12 +17,13 @@
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/export/snapshot.rs` | dòng 310–460 | 310–460 | 563 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 46–136 | 46–136 | 317 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 150–270 | 150–270 | 489 |
-| 5 | `app/src/app/StudioPage.svelte` | dòng 1238–1410 | 1238–1410 | 608 |
-| 6 | `app/src/app/StudioPage.svelte` | dòng 1731–1945 | 1731–1945 | 777 |
+| 5 | `app/src/app/StudioPage.svelte` | dòng 1238–1410 | 1238–1410 | 685 |
+| 6 | `app/src/app/StudioPage.svelte` | dòng 1731–1945 | 1731–1945 | 1.018 |
 | 7 | `src-tauri/src/import_export.rs` | dòng 41–158 | 41–158 | 277 |
 | 8 | `crates/lilikan-core/src/foundation/n4_versions/relocation.rs` | dòng 15–55 | 15–55 | 199 |
-| 9 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 326–361 | 326–361 | 137 |
-| 10 | `app/src/lib/features/command-palette/studio-commands.ts` | dòng 90–120 | 90–120 | 86 |
+| 9 | `app/src/lib/features/command-palette/studio-commands.ts` | dòng 90–120 | 90–120 | 74 |
+| 10 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 105–125 | 105–125 | 58 |
+| 11 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 326–406 | 326–406 | 318 |
 
 ## Mục tiêu
 
@@ -58,6 +59,7 @@ Bản chính là v1, đang viết v2. Bấm ⋯ › «Xuất Markdown…» ở S
 - `role_code` chỉ thêm ở nhánh Chương của `LibDocPlaceGetRes`; nhánh bản thảo giữ nguyên.
 - [P-F70](P-F70-tim-ra-chuc-nang-va-tro-giup.md) (#1588) sửa cùng `StudioPage.svelte`, `command-palette/`: bên gộp sau lấy `main`.
 - Ca 8: `revision_id` nằm trong phần so lượt gửi lại ở `import_export.rs`.
+- Biên nhận xuất trả bản đã dùng (`revision_id`) cho **từng** Chương trong tệp, không chỉ khi xuất một Chương: [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md) ca 10 cần.
 
 ## Miền hỗ trợ
 

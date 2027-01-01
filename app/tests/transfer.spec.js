@@ -38,7 +38,8 @@ const NEXT = "Tiếp: chọn cách xử lý";
 const STEP_MS = 500;
 
 async function open(page, id, query = "") {
-  await page.clock.install();
+  // Ngày trong mẫu ở tháng 12/2026: giờ máy sang năm khác thì màn ghi thêm năm.
+  await page.clock.install({ time: new Date(2026, 11, 20, 9) });
   await page.goto(`/#/p/${id}${query}`);
   await expect(page.locator("[data-feature-frame]")).toBeVisible();
 }
@@ -52,8 +53,10 @@ async function openResolve(page, query) {
   await expect(table(page)).toBeVisible();
 }
 
-// Chọn bằng nhãn như chuột của tác giả; ô radio nằm trong suốt trên nhãn.
-const select = (radio) => radio.check({ force: true });
+// Chọn bằng nhãn như chuột của tác giả; ô radio nằm trong suốt trên nhãn. `force` không chờ hàng đứng yên: danh sách
+// vừa vẽ còn dời thì cú bấm trượt, bấm lại.
+const select = (radio) =>
+  expect(() => radio.check({ force: true, timeout: 2000 })).toPass();
 
 async function expectChoices(page, expected) {
   for (const [title, name] of Object.entries(expected))
@@ -74,6 +77,7 @@ test.describe("rules", () => {
     edited: null,
     copy_blocked: null,
     take_blocked: null,
+    kept: [],
   });
   const blocked = (id, collides) => ({
     ...item(id, collides),

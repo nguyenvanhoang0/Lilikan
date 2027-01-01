@@ -90,6 +90,22 @@ pub(crate) fn wiki_profile_types_set(
 }
 
 #[tauri::command]
+pub(crate) fn wiki_profile_tag_set(
+    state: State<'_, AppState>,
+    req: commands::WikiProfileTagSetReq,
+) -> Result<commands::WikiProfileTagSetRes, AppError> {
+    commands::wiki_profile_tag_set(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_tag_list(
+    state: State<'_, AppState>,
+    req: commands::WikiTagListReq,
+) -> Result<commands::WikiTagListRes, AppError> {
+    commands::wiki_tag_list(&state.session()?.vault, req)
+}
+
+#[tauri::command]
 pub(crate) fn wiki_profile_volume_set(
     state: State<'_, AppState>,
     req: WikiProfileVolumeSetReq,
@@ -271,6 +287,30 @@ pub(crate) fn wiki_text_link_relink(
     req: commands::WikiTextLinkRelinkReq,
 ) -> Result<commands::WikiTextLinkRelinkRes, AppError> {
     commands::wiki_text_link_relink(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_citation_add(
+    state: State<'_, AppState>,
+    req: commands::WikiCitationAddReq,
+) -> Result<commands::WikiCitationAddRes, AppError> {
+    commands::wiki_citation_add(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_citation_remove(
+    state: State<'_, AppState>,
+    req: commands::WikiCitationRemoveReq,
+) -> Result<commands::WikiCitationRemoveRes, AppError> {
+    commands::wiki_citation_remove(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_citation_list(
+    state: State<'_, AppState>,
+    req: commands::WikiCitationListReq,
+) -> Result<commands::WikiCitationListRes, AppError> {
+    commands::wiki_citation_list(&state.session()?.vault, &req)
 }
 
 #[tauri::command]

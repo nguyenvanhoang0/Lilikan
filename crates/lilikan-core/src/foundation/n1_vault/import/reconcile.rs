@@ -30,6 +30,8 @@ use super::super::package::{
 
 mod children;
 mod copies;
+pub(super) mod metadata;
+mod pulls;
 mod unfinished;
 
 type CopyGraph<'a> = BTreeMap<RecordKey<'a>, Vec<RecordKey<'a>>>;
@@ -37,6 +39,14 @@ type CopyGraph<'a> = BTreeMap<RecordKey<'a>, Vec<RecordKey<'a>>>;
 type RecordKey<'a> = (&'a str, Uuid);
 
 pub(super) type AcceptedHeads = BTreeMap<String, BTreeSet<Uuid>>;
+
+/// Kết quả các lượt đã hoàn tất của đúng gói đang xét, theo khóa mục nguồn.
+#[derive(Default)]
+pub(super) struct AcceptedItems {
+    pub(super) heads: AcceptedHeads,
+    /// Hàng siêu dữ liệu và đầu Doc mà lượt trước đã để như kho.
+    pub(super) kept: BTreeSet<String>,
+}
 
 pub(super) struct KitDivergence {
     pub(super) target_kind: &'static str,
@@ -75,6 +85,8 @@ pub(super) struct Reconciliation<'a> {
     pub(super) moved_docs: BTreeSet<Uuid>,
     changed_heads: BTreeMap<Uuid, BTreeSet<Uuid>>,
     reused_heads: BTreeMap<(Uuid, Uuid), ReusedHead>,
+    /// Đầu đã đổi mà lượt nhập trước của đúng gói này đã quyết.
+    settled_heads: BTreeSet<(Uuid, Uuid)>,
     working_heads: BTreeMap<(Uuid, Uuid), SourceWorkingHead>,
     revision_docs: BTreeMap<Uuid, (Uuid, Uuid)>,
     version_docs: BTreeMap<Uuid, Uuid>,
@@ -88,6 +100,14 @@ pub(super) struct Reconciliation<'a> {
     existing_modules: BTreeSet<RecordKey<'a>>,
     child_parents: BTreeMap<RecordKey<'a>, Parent>,
     parent_kinds: BTreeMap<Uuid, &'static str>,
+    metadata: metadata::ItemMetadata<'a>,
+}
+
+/// Codec khai tham chiếu này buộc có trong gói hay không.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Reference {
+    Required,
+    Optional,
 }
 
 struct SourceWorkingHead {
@@ -108,7 +128,7 @@ impl<'a> Reconciliation<'a> {
         source: ImportRows<'a>,
         decisions: &BTreeMap<Uuid, ImportDecision>,
         probe: &mut CompareRows,
-        accepted: &AcceptedHeads,
+        accepted: &AcceptedItems,
         codecs: &RestoreCodecRegistry<'_>,
         copy_id: &impl Fn(Uuid, Option<&str>) -> Uuid,
     ) -> Result<Self, AppError> {
@@ -241,6 +261,7 @@ impl<'a> Reconciliation<'a> {
             moved_docs: BTreeSet::new(),
             changed_heads: BTreeMap::new(),
             reused_heads: BTreeMap::new(),
+            settled_heads: BTreeSet::new(),
             working_heads: BTreeMap::new(),
             revision_docs: BTreeMap::new(),
             version_docs: records
@@ -261,6 +282,7 @@ impl<'a> Reconciliation<'a> {
             module_comparisons: BTreeMap::new(),
             child_parents,
             parent_kinds,
+            metadata: metadata::ItemMetadata::default(),
         };
         let mut config_owners = BTreeSet::new();
         let mut incoming_kits = BTreeMap::<Uuid, (&'static str, Vec<&Value>)>::new();
@@ -423,8 +445,15 @@ impl<'a> Reconciliation<'a> {
             let incoming = revisions
                 .get(&revision)
                 .ok_or_else(|| missing_revision(revision))?;
-            let reused =
-                equivalent_working_revision(db, probe, target, incoming, accepted.get(&key))?;
+            let kept = accepted.kept.contains(&key);
+            let reused = equivalent_working_revision(
+                db,
+                probe,
+                &target,
+                incoming,
+                accepted.heads.get(&key),
+                kept,
+            )?;
             if plan.parent_kinds.get(&doc) == Some(&"doc") {
                 plan.working_heads.insert(
                     (doc, context),
@@ -434,18 +463,39 @@ impl<'a> Reconciliation<'a> {
                     },
                 );
             }
-            // Khi nhận vào phiên bản đích, chỉ đầu đã nhận được dùng lại.
-            // Những hàng lịch sử của phiên bản nguồn vẫn cần quyết định của lượt nhập.
-            if reused.as_ref().is_none_or(|head| head.across_versions) {
-                plan.changed_heads.entry(doc).or_default().insert(context);
-            }
-            if let Some(reused) = reused {
-                plan.reused_heads.insert((doc, context), reused);
+            match reused {
+                Some((reused, same_main, decided)) if same_main || decided => {
+                    // Khi nhận vào phiên bản đích, chỉ đầu đã nhận được dùng lại. Hàng lịch sử của phiên bản
+                    // nguồn vẫn không vào kho, nhưng lượt trước của gói này đã quyết nên không hỏi lại.
+                    if reused.across_versions || !same_main {
+                        plan.changed_heads.entry(doc).or_default().insert(context);
+                        plan.settled_heads.insert((doc, context));
+                    }
+                    plan.reused_heads.insert((doc, context), reused);
+                }
+                other => {
+                    plan.changed_heads.entry(doc).or_default().insert(context);
+                    let same_text = other.is_some() || {
+                        let local = read_working_revision(
+                            db,
+                            ContextId(require_uuid(&target, "context_id")?),
+                            DocId(require_uuid(&target, "doc_id")?),
+                        )?;
+                        local.content_key == text(incoming, "content_key")?
+                    };
+                    if same_text {
+                        plan.metadata.keep_main(doc, context);
+                    } else {
+                        let item = plan.item_of(doc);
+                        plan.metadata.offer(item);
+                    }
+                }
             }
         }
         plan.keep_moved_documents(db, records)?;
         // Phạm vi sở hữu phải đóng trước khi đổi bất kỳ tham chiếu nào.
         plan.extend_copies(source_records, copy_id);
+        plan.inspect_metadata(db, probe, records, accepted)?;
         plan.find_unfinished(db, source, codecs)?;
         Ok(plan)
     }
@@ -682,20 +732,27 @@ impl<'a> Reconciliation<'a> {
         None
     }
 
+    /// ID đích của một tham chiếu trong lượt này. Trường tùy chọn không đi theo bí danh Thư viện.
+    fn new_id(&self, key: RecordKey<'_>, reference: Reference) -> Option<Uuid> {
+        let alias = match reference {
+            Reference::Required => self.library_aliases.get(&key),
+            Reference::Optional => None,
+        };
+        alias.or_else(|| self.copies.get(&key)).copied()
+    }
+
     fn remap_fields(
         &self,
         record: &Value,
         module_targets: Option<&[(&str, &'static str)]>,
         optional: &[(&str, &str)],
+        new_id: &mut dyn FnMut(RecordKey<'_>, Reference) -> Option<Uuid>,
     ) -> Value {
         let mut copy = record.clone();
         if let Some(fields) = copy.as_object_mut() {
             for (field, value) in fields {
                 if let Some(key) = self.field_key(record, field, module_targets, optional)
-                    && let Some(new) = self
-                        .library_aliases
-                        .get(&key)
-                        .or_else(|| self.copies.get(&key))
+                    && let Some(new) = new_id(key, Reference::Required)
                 {
                     *value = Value::String(new.to_string());
                 }
@@ -705,10 +762,21 @@ impl<'a> Reconciliation<'a> {
     }
 
     pub(super) fn remap(&self, record: &Value) -> Value {
-        self.remap_fields(record, None, &[])
+        self.remap_fields(record, None, &[], &mut |key, kind| self.new_id(key, kind))
     }
 
     pub(super) fn remap_module(&self, record: &Value, codec: &dyn RestoreCodec) -> Value {
+        self.map_module(record, codec, &mut |key, kind| self.new_id(key, kind))
+    }
+
+    /// Đi qua mọi tham chiếu mà codec khai và đổi theo `new_id`. Một phép duyệt cho cả lúc nhập
+    /// và lúc xem trước tìm mục bị kéo theo, nên hai bên không thể nói khác nhau.
+    fn map_module(
+        &self,
+        record: &Value,
+        codec: &dyn RestoreCodec,
+        new_id: &mut dyn FnMut(RecordKey<'_>, Reference) -> Option<Uuid>,
+    ) -> Value {
         let targets = codec.reference_targets(record);
         let optional = codec.optional_reference_targets(record);
         let parent = codec.import_parent(record);
@@ -716,15 +784,15 @@ impl<'a> Reconciliation<'a> {
             let mut declared = Vec::with_capacity(targets.len() + 1);
             declared.push(parent);
             declared.extend_from_slice(targets);
-            self.remap_fields(record, Some(&declared), optional)
+            self.remap_fields(record, Some(&declared), optional, new_id)
         } else {
-            self.remap_fields(record, Some(targets), optional)
+            self.remap_fields(record, Some(targets), optional, new_id)
         };
         let required_paths = targets
             .iter()
             .copied()
             .filter(|(path, _)| path.contains('.') || path.contains("[]"))
-            .map(|(path, kind)| (path, kind, true));
+            .map(|(path, kind)| (path, kind, Reference::Required));
         let optional_paths = optional
             .iter()
             .copied()
@@ -734,23 +802,16 @@ impl<'a> Reconciliation<'a> {
                     .chain(targets)
                     .any(|(required, _)| required == path)
             })
-            .map(|(path, kind)| (path, kind, false));
-        for (path, kind, required) in required_paths.chain(optional_paths) {
+            .map(|(path, kind)| (path, kind, Reference::Optional));
+        for (path, kind, reference) in required_paths.chain(optional_paths) {
             let Ok(()) = super::reference_path::visit(&mut mapped, path, &mut |value| {
                 if let Some(id) = value.as_str().and_then(|text| Uuid::parse_str(text).ok()) {
                     let key = (self.namespace(kind, id), id);
-                    let new = if required {
-                        self.library_aliases
-                            .get(&key)
-                            .or_else(|| self.copies.get(&key))
-                    } else if key.0 == OBJECTS && self.source_kinds.get(&id).copied() != Some(kind)
-                    {
-                        // Truyện và cha mô-đun cùng dùng không gian ID của sổ.
-                        None
-                    } else {
-                        self.copies.get(&key)
-                    };
-                    if let Some(new) = new {
+                    // Truyện và cha mô-đun cùng dùng không gian ID của sổ.
+                    let other_kind = reference == Reference::Optional
+                        && key.0 == OBJECTS
+                        && self.source_kinds.get(&id).copied() != Some(kind);
+                    if !other_kind && let Some(new) = new_id(key, reference) {
                         *value = Value::String(new.to_string());
                     }
                 }
@@ -853,7 +914,10 @@ impl<'a> Reconciliation<'a> {
     pub(super) fn record_decision(&self, original: &Value) -> Option<ImportDecision> {
         match original["kind"].as_str() {
             Some("doc") => self.doc_decision(uuid(original, "id")?),
-            Some("chapter_placement") => self.decision_for_object(uuid(original, "chapter_id")?),
+            Some("chapter_placement" | "work_progress" | "chapter_note") => {
+                self.decision_for_object(uuid(original, "chapter_id")?)
+            }
+            Some("doc_placement" | "doc_head") => self.doc_decision(uuid(original, "doc_id")?),
             Some("provenance") => self.doc_decision(uuid(original, "dest_object_id")?),
             Some(kind) if is_config_kind(kind) => self.config_decision(original),
             _ => self
@@ -1027,6 +1091,15 @@ impl<'a> Reconciliation<'a> {
             .then_some(doc)
     }
 
+    /// Mọi đầu đã đổi của Doc đều được quyết ở lượt nhập trước của đúng gói này.
+    pub(super) fn is_settled_document(&self, doc: Uuid) -> bool {
+        self.changed_heads.get(&doc).is_some_and(|contexts| {
+            contexts
+                .iter()
+                .all(|&context| self.settled_heads.contains(&(doc, context)))
+        })
+    }
+
     /// Các Doc giữ đầu bản máy theo ID đích, khớp điều kiện `apply::observe_head`.
     /// Khi `hypothetical` đúng (xem trước), coi mọi Doc đủ điều kiện như đã chọn Giữ.
     pub(super) fn kept_docs(&self, hypothetical: bool) -> BTreeSet<Uuid> {
@@ -1083,13 +1156,18 @@ impl<'a> Reconciliation<'a> {
     }
 }
 
+/// Đầu ở kho mang cùng chữ với đầu của gói, kèm bản chính và chế độ chọn có khớp không, và lượt trước của
+/// đúng gói này đã quyết đầu đó chưa: đã giữ, hoặc đã nhận chữ thành đúng mốc đang viết. Nhận chữ là giữ
+/// bản chính của kho (P-G28 Bất biến 1), nên khác bản chính sau đó không phải câu hỏi mới.
 fn equivalent_working_revision(
     db: &Connection,
     probe: &mut CompareRows,
-    mut head: Value,
+    head: &Value,
     incoming: &Value,
     accepted: Option<&BTreeSet<Uuid>>,
-) -> Result<Option<ReusedHead>, AppError> {
+    kept: bool,
+) -> Result<Option<(ReusedHead, bool, bool)>, AppError> {
+    let mut head = head.clone();
     let context = ContextId(require_uuid(&head, "context_id")?);
     let doc = DocId(require_uuid(&head, "doc_id")?);
     let local = read_working_revision(db, context, doc)?;
@@ -1098,30 +1176,28 @@ fn equivalent_working_revision(
     }
     let incoming_version = require_uuid(incoming, "version_id")?;
     let across_versions = local.version_id != incoming_version;
+    let taken = accepted.is_some_and(|heads| heads.contains(&local.revision_id));
     if across_versions {
-        if local.save_kind != "import"
-            || !accepted.is_some_and(|heads| heads.contains(&local.revision_id))
-        {
+        if !(taken && local.save_kind == "import") && !kept {
             return Ok(None);
         }
         if uuid(&head, "main_version_id") == Some(incoming_version) {
             head["main_version_id"] = Value::String(local.version_id.to_string());
         }
     }
-    // ID và giờ ghi của đầu sinh riêng ở mỗi kho. Bản chính và chế độ chọn vẫn phải khớp.
+    // ID và giờ ghi của đầu sinh riêng ở mỗi kho.
     head["working_revision_id"] = Value::String(local.revision_id.to_string());
     if let Some(fields) = head.as_object_mut() {
         fields.remove("last_content_write_utc_ms");
     }
-    if probe.compare(db, &head)?.state != Match::Same {
-        return Ok(None);
-    }
-    Ok(Some(ReusedHead {
+    let same_main = probe.compare(db, &head)?.state == Match::Same;
+    let reused = ReusedHead {
         source_revision: require_uuid(incoming, "id")?,
         local_revision: local.revision_id,
         local_version: local.version_id,
         across_versions,
-    }))
+    };
+    Ok(Some((reused, same_main, taken || kept)))
 }
 
 /// Từ chối Lấy bản gói cho Doc đã dời trước khi tạo việc nhập, để lượt bị từ chối không ghi gì.
@@ -1153,7 +1229,7 @@ pub(super) fn reject_moved_documents(
 
 fn moved_conflict(doc: Uuid) -> AppError {
     AppError::new("conflict.state")
-        .with_detail(format!("Document {doc} has moved to another scope"))
+        .with_detail(format!("Document {doc} has moved to another place"))
 }
 
 fn moved_documents(
@@ -1175,6 +1251,15 @@ fn moved_documents(
             local.import_state() == Some(ImportLocalState::Present)
                 && local.owner_scope_id.is_some_and(|owner| owner != incoming)
         }) {
+            moved.push(doc);
+        }
+    }
+    for record in records
+        .iter()
+        .filter(|record| record["kind"] == "chapter_doc")
+    {
+        let doc = require_uuid(record, "doc_id")?;
+        if metadata::is_present(db, doc)? && metadata::has_other_place(db, record)? {
             moved.push(doc);
         }
     }

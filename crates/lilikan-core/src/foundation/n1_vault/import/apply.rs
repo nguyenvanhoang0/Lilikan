@@ -31,7 +31,8 @@ use super::{
     },
     StagedImport, foreign, parents,
     reconcile::{
-        ImportRows, Reconciliation, apply_head, is_removed_version, reject_moved_documents,
+        ImportRows, Reconciliation, apply_head, is_removed_version, metadata::MetadataAction,
+        reject_moved_documents,
     },
     records::{self, CompareRows, Match, require_uuid, text, unreadable, uuid},
     resume::{ImportProof, completed_codec_names, job_status},
@@ -42,18 +43,21 @@ use crate::{
         n2_library::{
             review::{enqueue_shared_ref_missing, reopen_shared_ref_missing},
             shared_refs::{remove_shared_ref, remove_shared_refs_for_object},
+            update::take_chapter_title,
         },
+        n3_editor::take_doc_title,
         n4_versions::{next_write_seq, rebuild_rows::restore_blob, take_label},
     },
 };
 
 mod assets;
 mod children;
+mod choices;
 mod modules;
 mod receipts;
 
 use children::{ChildResults, ParentEffects};
-pub(super) use receipts::accepted_heads;
+pub(super) use receipts::accepted_items;
 use receipts::{
     CommittedItems, IDENTITY_CONFLICT, UNRESOLVED, committed_items, complete, receipt_item,
     signal_index,
@@ -173,6 +177,7 @@ pub fn vault_import_with_cancel(
         committed: CommittedItems::new(),
         kept_docs: Default::default(),
         created_objects: BTreeSet::new(),
+        created_docs: BTreeSet::new(),
         parent_effects: ParentEffects::default(),
         child_results: ChildResults::default(),
         reusable_child_groups: BTreeSet::new(),
@@ -195,7 +200,7 @@ pub fn vault_import_with_cancel(
         if first {
             first = false;
             import.committed = committed_items(tx, staged.job_id)?;
-            let accepted = accepted_heads(tx, manifest.package_id, &staged.manifest_sha256())?;
+            let accepted = accepted_items(tx, manifest.package_id, &staged.manifest_sha256())?;
             let rows = ImportRows {
                 core: &source.package.records,
                 modules: &source.module_records,
@@ -252,6 +257,7 @@ pub fn vault_import_with_cancel(
                 })
                 .filter_map(|(_, item)| item.target)
                 .collect();
+            import.created_docs = created_docs(&source.package.records, &import.committed);
             plan.compare_modules(
                 tx,
                 rows,
@@ -281,6 +287,7 @@ pub fn vault_import_with_cancel(
                 import.reusable_child_groups.insert(parent);
             }
             plan.check_incoming(tx, rows, codecs)?;
+            import.check_choices(tx, &plan, codecs)?;
             import.changed = import.committed.values().any(|item| item.changed());
             count = import.core(tx, plan, &mut assets, now)?;
             if let Some(count) = NonZeroU32::new(count) {
@@ -381,6 +388,8 @@ struct ImportRun<'a> {
     committed: CommittedItems,
     kept_docs: std::sync::Arc<BTreeSet<Uuid>>,
     created_objects: BTreeSet<Uuid>,
+    /// Doc mà lượt bị ngắt của việc này đã tạo.
+    created_docs: BTreeSet<Uuid>,
     parent_effects: ParentEffects,
     child_results: ChildResults,
     reusable_child_groups: BTreeSet<parents::Parent>,
@@ -511,8 +520,8 @@ impl<'a> ImportRun<'a> {
         if let Some(item) = self.committed.get(&key) {
             item.require_copy_target(target)?;
             Self::observe_head(&mut self.kept_docs, plan, original, &item.result);
-            self.parent_effects
-                .observe(plan, original, &key, &item.result);
+            let effect = self.committed_effect(plan, original, &item.result);
+            self.parent_effects.observe(plan, original, &key, effect);
             return Ok(None);
         }
         let explicit = kind == "object";
@@ -546,6 +555,7 @@ impl<'a> ImportRun<'a> {
             !copied && records::is_config_kind(kind) && plan.is_purged_config_owner(original);
         // Dấu đã bỏ nạp trước dòng chi tiết, nên phiên bản mới của gói đã mang dấu ở đây.
         let loads_removed_version = kind == "doc_version" && comparison.state == Match::New;
+        let metadata = (!copied).then(|| plan.metadata_action(original)).flatten();
         let mut changed = false;
         let result = if (state == Some(ImportLocalState::Purged) && !loads_removed_version)
             || purged_doc
@@ -666,12 +676,28 @@ impl<'a> ImportRun<'a> {
             } else {
                 IDENTITY_CONFLICT
             }
+        } else if let Some(action) = metadata {
+            match action {
+                MetadataAction::TakeTitle => {
+                    let id = require_uuid(&record, "id")?;
+                    let title = text(&record, "title")?;
+                    if kind == "chapter" {
+                        take_chapter_title(tx, id, title, self.staged.job_id, now)?;
+                    } else {
+                        take_doc_title(tx, id, title, self.staged.job_id, now)?;
+                    }
+                    changed = true;
+                    "take_incoming"
+                }
+                MetadataAction::KeepLocal => "keep_local",
+                MetadataAction::Unresolved => UNRESOLVED,
+            }
         } else if comparison.state == Match::Same
             && !copied
             && plan.has_other_label(tx, original, &record)?
         {
             let doc = require_uuid(original, "doc_id")?;
-            if plan.doc_decision(doc) == Some(ImportDecision::TakeIncoming) {
+            if plan.takes_document(doc) {
                 take_label(
                     tx,
                     require_uuid(&record, "id")?,
@@ -724,7 +750,10 @@ impl<'a> ImportRun<'a> {
         {
             match plan.doc_decision(doc) {
                 Some(ImportDecision::TakeIncoming) if kind == "doc_head" => {
-                    if let Some(revision) = apply_head(tx, &record, source, now)? {
+                    if !plan.takes_document(doc) {
+                        // Mục bị khóa thì giữ trọn bản kho và kể lại, không nhận riêng phần chữ.
+                        UNRESOLVED
+                    } else if let Some(revision) = apply_head(tx, &record, source, now)? {
                         target = Some(revision);
                         changed = true;
                         "take_incoming"
@@ -733,13 +762,17 @@ impl<'a> ImportRun<'a> {
                     }
                 }
                 Some(ImportDecision::KeepLocal | ImportDecision::TakeIncoming) => "keep_local",
+                None if plan.is_settled_document(doc) => "keep_local",
                 _ => UNRESOLVED,
             }
         } else if comparison.state == Match::New
             && !copied
             && let Some(doc) = plan.missing_reused_revision_dependency(tx, original)?
         {
-            if plan.doc_decision(doc) == Some(ImportDecision::KeepLocal) {
+            let decision = plan.doc_decision(doc);
+            if decision == Some(ImportDecision::KeepLocal)
+                || (decision.is_none() && plan.is_settled_document(doc))
+            {
                 "keep_local"
             } else {
                 UNRESOLVED
@@ -816,9 +849,45 @@ impl<'a> ImportRun<'a> {
             self.created_objects.insert(id);
         }
         Self::observe_head(&mut self.kept_docs, plan, original, result);
-        self.parent_effects.observe(plan, original, &key, result);
+        // Tên đã nhận hay phần giữ như kho không làm Doc thành Doc mới, cũng không bỏ lựa chọn của nó.
+        let effect = match metadata {
+            Some(MetadataAction::TakeTitle) => "reuse",
+            Some(MetadataAction::KeepLocal)
+                if plan.record_decision(original) != Some(ImportDecision::KeepLocal) =>
+            {
+                "reuse"
+            }
+            _ => result,
+        };
+        self.parent_effects.observe(plan, original, &key, effect);
         receipt_item(tx, self.staged.job_id, &key, result, target, Some(kind))?;
         Ok(Some(changed))
+    }
+
+    /// Kết quả của hàng đã ghi ở lượt bị ngắt, nhìn từ các bản ghi con, như lúc ghi hàng đó.
+    /// Doc có sẵn trong kho trước việc này thì `take_incoming` chỉ là nhận tên.
+    fn committed_effect<'r>(
+        &self,
+        plan: &Reconciliation<'_>,
+        original: &Value,
+        result: &'r str,
+    ) -> &'r str {
+        let kind = original["kind"].as_str();
+        if !matches!(kind, Some("doc" | "doc_head")) {
+            return result;
+        }
+        match result {
+            "take_incoming"
+                if kind == Some("doc")
+                    && uuid(original, "id").is_some_and(|id| !self.created_docs.contains(&id)) =>
+            {
+                "reuse"
+            }
+            "keep_local" if plan.record_decision(original) != Some(ImportDecision::KeepLocal) => {
+                "reuse"
+            }
+            _ => result,
+        }
     }
 
     fn apply_empty_incoming_kits(
@@ -883,6 +952,27 @@ impl<'a> ImportRun<'a> {
         }
         records::undo_kit_applies(tx, target_id, div.target_kind, &div.incoming_ids, now)
     }
+}
+
+/// Đầu của Doc mới ghi biên nhận theo ID Doc, còn đầu nhận vào Doc có sẵn ghi ID mốc vừa tạo.
+fn created_docs(records: &[Value], committed: &CommittedItems) -> BTreeSet<Uuid> {
+    if committed.is_empty() {
+        return BTreeSet::new();
+    }
+    records
+        .iter()
+        .filter(|record| record["kind"] == "doc_head")
+        .filter_map(|record| {
+            let doc = uuid(record, "doc_id")?;
+            let key = |kind: &str, fields: Value| committed.get(&format!("{kind}:{fields}"));
+            let head = key(
+                "doc_head",
+                json!({ "context_id": record["context_id"], "doc_id": record["doc_id"] }),
+            )?;
+            let target = key("doc", json!({ "doc_id": record["doc_id"] }))?.target;
+            (head.changed() && target.is_some() && head.target == target).then_some(doc)
+        })
+        .collect()
 }
 
 fn target_scope(

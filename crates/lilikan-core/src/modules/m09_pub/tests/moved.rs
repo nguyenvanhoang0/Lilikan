@@ -52,6 +52,7 @@ pub(super) fn moved(f: &Fixture) -> (ChapterId, PublishedRevision) {
             volume_id: None,
         },
         20,
+        &[],
     )
     .unwrap();
     let chapter = lib_draft_to_chapter(

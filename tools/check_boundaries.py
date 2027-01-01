@@ -20,7 +20,7 @@ RG-08  Một chủ ghi: tên bảng viết thẳng sau INSERT, REPLACE, UPDATE, 
            codec/, exchange/) vẫn theo luật chung: chỉ ghi bảng của mô-đun mình.
          - Tên bảng ghép lúc chạy, như `INSERT INTO {}`, thì không xét được: ngoài miền của P-C43.
 
-Ngoại lệ ghi theo từng cặp (tệp, đích). Cặp mới là lỗi; cặp đã gỡ khỏi mã mà còn trong danh sách cũng là lỗi.
+RG-01, 02, 06, 07, 08 báo kèm số dòng (`tệp:dòng`). Ngoại lệ ghi theo từng cặp (tệp, đích). Cặp mới là lỗi; cặp đã gỡ khỏi mã mà còn trong danh sách cũng là lỗi.
 """
 import os, re, sys, tomllib
 
@@ -36,20 +36,24 @@ FEATURE_EXCEPTIONS = {
     ('features/command-palette/studio-commands.ts', 'studio-tabs'),
     ('features/idea-capture/LiveIdeaPanel.svelte', 'ideas'),
     ('features/idea-capture/LiveIdeaPanel.svelte', 'tool-rail'),
-    ('features/ideas/use-targets.ts', 'timeline'),
     ('features/scene-forms/ChapterScenes.svelte', 'timeline'),
     ('features/scene-forms/ChapterScenes.svelte', 'tool-rail'),
+    ('features/settings-general/FeatureLibraryView.svelte', 'toolset'),
+    ('features/settings-general/FeatureLibraryView.svelte', 'transfer'),
+    ('features/settings-general/feature-library.ts', 'toolset'),
     ('features/settings-general/settings.ts', 'library'),
+    ('features/settings-writing/LiveWritingSettings.svelte', 'settings-general'),
     ('features/timeline/scene-moves.svelte.ts', 'scene-forms'),
     ('features/writing-checks/LiveWritingChecks.svelte', 'tool-rail'),
 }
 
-# Tệp ở lớp dùng chung còn import ngược lên tính năng. Tách tabs.ts, version-book.ts làm lệch số dòng ở Mục lục đọc của
-# P-F29, P-F39, P-F46 nên chờ TL sửa các phiếu đó (P-C43, Câu hỏi cho TL).
+# Tệp ở lớp dùng chung còn import ngược lên tính năng. Phiếu P-C48 dời nốt (Quyết định TL 1/1/2027 ở P-C43).
 SHARED_EXCEPTIONS = {
     ('bridge/sample-commands.ts', 'versions'),
     ('bridge/sample-versions.ts', 'versions'),
     ('workspace/edit-handover.ts', 'studio-tabs'),
+    ('workspace/frame-reading.ts', 'studio-tabs'),
+    ('workspace/open-layout.ts', 'studio-tabs'),
 }
 
 # Tệp Rust và mô-đun nó còn dùng; ghi lý do cạnh từng cặp.
@@ -83,6 +87,10 @@ SQL_WRITE = re.compile(
 # Chú thích của TypeScript, Svelte; giữ chuỗi để không cắt nhầm `//` trong địa chỉ.
 TS_COMMENT = re.compile(r'("(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\')|//[^\n]*|/\*.*?\*/|<!--.*?-->', re.S)
 TS_IMPORT = re.compile(r'(?:\bfrom|\bimport)\s*\(?\s*["\']([^"\']+)["\']')
+# Phần của chuỗi Rust thường không có trong giá trị: `\` cuối dòng kèm phần thụt đầu dòng sau, và `\` trước dấu nháy.
+RUST_ESCAPE = re.compile(r'\\\r?\n\s*|\\(?=")')
+# Vite hiểu đường dẫn bắt đầu bằng `/` là tính từ thư mục app/.
+LIB_ROOT = '/src/lib/'
 
 
 def read(path):
@@ -108,13 +116,22 @@ def relative(path, start):
     return os.path.relpath(path, start).replace(os.sep, '/')
 
 
+def blank(text):
+    """Thay bằng khoảng trắng, giữ nguyên độ dài và chỗ xuống dòng để số dòng không lệch."""
+    return re.sub(r'[^\n]', ' ', text)
+
+
+def line_at(text, at):
+    return text.count('\n', 0, at) + 1
+
+
 def use_tree(code, at, prefix):
-    """Đọc một đường dẫn hay cây `use` từ `at`; trả mọi đường dẫn đầy đủ trong đó."""
+    """Đọc một đường dẫn hay cây `use` từ `at`; trả mọi (đường dẫn đầy đủ, chỗ kết thúc) trong đó."""
     path = list(prefix)
     while True:
         rest = re.compile(r'\s*(?:(\w+|\*)|(\{))').match(code, at)
         if rest is None:
-            return [path], at
+            return [(path, at)], at
         if rest[2]:
             paths, at = [], rest.end()
             while (end := re.compile(r'[\s,]*\}').match(code, at)) is None:
@@ -128,7 +145,7 @@ def use_tree(code, at, prefix):
         at = rest.end()
         more = re.compile(r'\s*::').match(code, at)
         if more is None:
-            return [path], at
+            return [(path, at)], at
         at = more.end()
 
 
@@ -144,16 +161,16 @@ def resolve(module, path):
 
 
 def scan_rust(source, module):
-    """Trả (đường dẫn đã đổi về gốc crate, tên bảng bị ghi, tệp khai qua #[path]), bỏ câu ghi trong khối thử."""
+    """Trả ((đường dẫn từ gốc crate, dòng), (bảng bị ghi, dòng), tệp khai qua #[path]), bỏ câu ghi trong khối thử."""
     literals = []
 
-    def blank(match):
-        text = match['raw'] if match['raw'] is not None else match['text']
-        if text is not None:
-            literals.append((match.start(), text, match['raw'] is None))
-        return re.sub(r'[^\n]', ' ', match[0])
+    def take(match):
+        group = 'raw' if match['raw'] is not None else 'text'
+        if match[group] is not None:
+            literals.append((match.start(group), match[group], group == 'text'))
+        return blank(match[0])
 
-    code = RUST_LITERAL.sub(blank, source)
+    code = RUST_LITERAL.sub(take, source)
     paths, declared, tests = [], [], []
     stack, parens, pending = [], 0, None
     for token in RUST_TOKEN.finditer(code):
@@ -169,7 +186,7 @@ def scan_rust(source, module):
             # `pub(in crate::modules::m07_facts)` nói phạm vi nhìn thấy, không phải phụ thuộc.
             if not re.search(r'\bin\s+$', code[max(0, token.start() - 12):token.start()]):
                 found, _ = use_tree(code, token.start(), [])
-                paths += [resolve(inside, path) for path in found if len(path) > 1]
+                paths += [(resolve(inside, path), line_at(code, end)) for path, end in found if len(path) > 1]
         elif sign.endswith('{'):
             stack.append((token['mod'], pending and pending[1]))
             pending = None
@@ -189,9 +206,14 @@ def scan_rust(source, module):
     for start, text, escaped in literals:
         if any(begin <= start < end for begin, end in tests):
             continue
-        # `\` cuối dòng nối chuỗi: Rust bỏ cả phần thụt đầu dòng sau.
-        joined = re.sub(r'\\\r?\n\s*', '', text).replace('\\"', '"') if escaped else text
-        writes += SQL_WRITE.findall(re.sub(r'--[^\n]*', ' ', joined))
+        joined = RUST_ESCAPE.sub('', text) if escaped else text
+        for write in SQL_WRITE.finditer(re.sub(r'--[^\n]*', lambda note: blank(note[0]), joined)):
+            at = write.start(1)
+            for cut in RUST_ESCAPE.finditer(text) if escaped else ():
+                if cut.start() > at:
+                    break
+                at += len(cut[0])
+            writes.append((write[1], line_at(source, start + at)))
     return paths, writes, declared
 
 
@@ -258,22 +280,23 @@ class Boundaries:
             paths, writes, _ = scan_rust(source, modules[path])
             parts = path.split('/')
             own = parts[1] if parts[0] == 'modules' and len(parts) > 2 else None
-            for place in paths:
+            for place, line in paths:
                 if place[:1] != ['modules']:
                     continue
                 used = place[1] if len(place) > 1 else '*'
                 if parts[0] == 'foundation':
-                    self.check(False, f'RG-02 {path} dùng mô-đun {used}')
+                    self.check(False, f'RG-02 {path}:{line} dùng mô-đun {used}')
                 elif own and used != own:
-                    self.check_pair('RG-01', path, used, f'RG-01 {path} dùng mô-đun {used}')
+                    self.check_pair('RG-01', path, used, f'RG-01 {path}:{line} dùng mô-đun {used}')
             self.check(True, path)
             if is_test_file(path) or path.startswith(RESTORE_CODECS):
                 continue
             part = parts[1].split('_', 1)[0] if parts[0] in ('foundation', 'modules') and len(parts) > 2 else None
-            for table in writes:
+            for table, line in writes:
                 owner = table_owners.get(table.lower())
                 if owner and part not in {name.split('_', 1)[0] for name in owner}:
-                    self.check_pair('RG-08', path, table, f'RG-08 {path} ghi bảng {table} của {"/".join(sorted(owner))}')
+                    self.check_pair('RG-08', path, table,
+                                    f'RG-08 {path}:{line} ghi bảng {table} của {"/".join(sorted(owner))}')
 
         cargo = read(os.path.join(self.root, 'crates', 'lilikan-core', 'Cargo.toml'))
         self.check(not re.search(r'^\s*tauri', cargo, re.M), 'RG-03 lilikan-core phụ thuộc tauri')
@@ -300,17 +323,22 @@ class Boundaries:
             file = relative(path, self.lib)
             parts = file.split('/')
             own = parts[1] if parts[0] == 'features' and len(parts) > 2 else None
-            code = TS_COMMENT.sub(lambda match: match[1] or ' ', read(path))
-            for target in TS_IMPORT.findall(code):
-                if not target.startswith('.'):
+            code = TS_COMMENT.sub(lambda match: match[1] or blank(match[0]), read(path))
+            for found in TS_IMPORT.finditer(code):
+                target, line = found[1], line_at(code, found.start(1))
+                if target.startswith(LIB_ROOT):
+                    target = target[len(LIB_ROOT):]
+                elif target.startswith('.'):
+                    target = os.path.join(os.path.dirname(file), target)
+                else:
                     continue
-                place = os.path.normpath(os.path.join(os.path.dirname(file), target)).replace(os.sep, '/').split('/')
+                place = os.path.normpath(target).replace(os.sep, '/').split('/')
                 if place[0] != 'features' or len(place) < 2:
                     continue
                 if own is None:
-                    self.check_pair('RG-07', file, place[1], f'RG-07 {file} import ngược features/{place[1]}')
+                    self.check_pair('RG-07', file, place[1], f'RG-07 {file}:{line} import ngược features/{place[1]}')
                 elif place[1] != own:
-                    self.check_pair('RG-06', file, place[1], f'RG-06 {file} import features/{place[1]}')
+                    self.check_pair('RG-06', file, place[1], f'RG-06 {file}:{line} import features/{place[1]}')
             self.check(True, file)
 
 

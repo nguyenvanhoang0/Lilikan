@@ -10,7 +10,7 @@ use serde_json::{Value, json};
 use super::{
     m17::draft,
     m26::enable,
-    use_list::{chapter, scene},
+    use_list::{Scenes, chapter, scene},
     *,
 };
 use crate::foundation::n1_vault::archive;
@@ -239,8 +239,10 @@ fn skips_detached_uses_and_follows_the_archive_choice() {
             json!({"target_id":target,"archived":archive,"limit":24,"use_code":"used"}),
         ] {
             let request = serde_json::from_value(filters).unwrap();
-            let result =
-                serde_json::to_value(commands::idea_list(&vault, request).unwrap()).unwrap();
+            let result = serde_json::to_value(
+                commands::idea_list(&vault, &Scenes::default(), request).unwrap(),
+            )
+            .unwrap();
             assert_eq!(ids(&result), [expected]);
         }
     }
@@ -310,7 +312,7 @@ fn finds_linked_ideas_at_the_end_with_a_fixed_statement_count() {
                 let request =
                     serde_json::from_value(json!({"target_id":target,"archived":false,"limit":24}))
                         .unwrap();
-                let page = ideas::read_page(&vault, conn, &request)?;
+                let page = ideas::read_page(&vault, conn, &request, Some(&[target]))?;
                 conn.authorizer(None::<fn(AuthContext<'_>) -> Authorization>)?;
                 Ok(serde_json::to_value(page).unwrap())
             })

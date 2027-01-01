@@ -2,34 +2,34 @@
 
 - **Tạo lúc** 2026-12-30 06:45 (UTC+07:00)
 - **Ảnh hưởng đến** trang Ý tưởng.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 6:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0610-y-tuong.md), HD-130 (đỏ) đến HD-138. HD-139: ba lệnh mức Nâng cao để sau bản đầu. Hàng 10 đến 13 thêm 30/12 theo [đối chiếu 7:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0710-ghi-duyet-y.md). TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 12. TL sửa 31/12 theo mô phỏng [#1464](https://github.com/nguyenvanhoang0/Lilikan/pull/1464). TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 31/12 theo [đối chiếu mục đích 22:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2217-y-tuong.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 16:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1611-y-tuong.md), HD-361, HD-363 đến HD-367. TL sửa 31/12 theo mô phỏng [#1629](https://github.com/nguyenvanhoang0/Lilikan/pull/1629). TL sửa 31/12 theo [đối chiếu giao diện 31/12 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1710-ghi-duyet-y.md), HD-368 đến HD-374. TL sửa 1/1 theo [đối chiếu mục đích 31/12 23:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2318-y-tuong.md).
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 6:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0610-y-tuong.md), HD-130 (đỏ) đến HD-138. HD-139: ba lệnh mức Nâng cao để sau bản đầu. Hàng 10 đến 13 thêm 30/12 theo [đối chiếu 7:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0710-ghi-duyet-y.md). TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 12. TL sửa 31/12 theo mô phỏng [#1464](https://github.com/nguyenvanhoang0/Lilikan/pull/1464). TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 31/12 theo [đối chiếu mục đích 22:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2217-y-tuong.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 16:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1611-y-tuong.md), HD-361, HD-363 đến HD-367. TL sửa 31/12 theo mô phỏng [#1629](https://github.com/nguyenvanhoang0/Lilikan/pull/1629). TL sửa 31/12 theo [đối chiếu giao diện 31/12 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1710-ghi-duyet-y.md), HD-368 đến HD-374. TL sửa 1/1 theo [đối chiếu mục đích 31/12 23:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2318-y-tuong.md). TL sửa 1/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0330.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1629 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B46](P-B46-noi-trang-y-tuong.md), [P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp) ([P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) đã gộp #1313); **Mở khóa** —
 
 ## Mục lục đọc
 
-**20 mục · khoảng 4.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F45`; không mở cả tệp. Đọc đủ 20/20 mục trước khi sửa, ghi "Đã đọc 20/20" vào Bàn giao.
+**20 mục · khoảng 4.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F45`; không mở cả tệp. Đọc đủ 20/20 mục trước khi sửa, ghi "Đã đọc 20/20" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 95–130 | 95–130 | 116 |
-| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 283–372 | 283–372 | 331 |
-| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 400–585 | 400–585 | 362 |
-| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 610–735 | 610–735 | 297 |
-| 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 850–890 | 850–890 | 93 |
+| 1 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 95–130 | 95–130 | 133 |
+| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 283–372 | 283–372 | 373 |
+| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 400–585 | 400–585 | 353 |
+| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 610–735 | 610–735 | 279 |
+| 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 850–890 | 850–890 | 90 |
 | 6 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 195–220 | 195–220 | 47 |
 | 7 | `app/src/lib/ui/overlay/Dropdown.svelte` | dòng 75–100 | 75–100 | 66 |
 | 8 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 160–175 | 160–175 | 279 |
 | 9 | `app/src/lib/features/idea-capture/LiveIdeaPanel.svelte` | dòng 190–260 | 190–260 | 234 |
-| 10 | `app/src/lib/features/idea-capture/LiveIdeaPanel.svelte` | dòng 360–470 | 360–470 | 233 |
+| 10 | `app/src/lib/features/idea-capture/LiveIdeaPanel.svelte` | dòng 360–470 | 360–470 | 238 |
 | 11 | `app/src/lib/features/idea-capture/LiveQuickIdea.svelte` | dòng 1–193 | 1–193 | 672 |
 | 12 | `app/src/lib/features/ideas/VaultUses.svelte` | dòng 1–120 | 1–120 | 546 |
 | 13 | `app/src/lib/features/ideas/VaultUses.svelte` | dòng 225–235 | 225–235 | 21 |
 | 14 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 388–415 | 388–415 | 53 |
 | 15 | `app/src/lib/features/ideas/idea-editor.svelte.ts` | dòng 95–136 | 95–136 | 157 |
 | 16 | `app/src/lib/features/ideas/AttachDialog.svelte` | dòng 60–140 | 60–140 | 296 |
-| 17 | `app/src/lib/workspace/idea-capture.svelte.ts` | dòng 270–300 | 270–300 | 84 |
+| 17 | `app/src/lib/workspace/idea-capture.svelte.ts` | dòng 270–300 | 270–300 | 85 |
 | 18 | `app/src/lib/features/idea-capture/CaptureField.svelte` | dòng 50–75 | 50–75 | 62 |
 | 19 | `app/src/lib/features/idea-capture/QuickIdea.svelte` | dòng 50–102 | 50–102 | 159 |
 | 20 | `app/src/lib/ui/overlay/StoryDialog.svelte` | dòng 1–150 | 1–150 | 525 |
@@ -42,7 +42,7 @@
 
 | # | Nay | Sau khi sửa |
 |---|---|---|
-| 1 | Đổi vòng đời lỗi: ô giữ giá trị chưa lưu, cả cột khóa | như Mục tiêu; mở ý khác rồi quay lại vẫn đúng; Thử lại dùng cùng `op_id`. Lượt đổi sau, hay Lưu trữ, thành công thì bỏ câu lỗi và «Thử lại» cũ, để không ghi đè lựa chọn mới |
+| 1 | Đổi vòng đời lỗi: ô giữ giá trị chưa lưu, cả cột khóa | như Mục tiêu; mở ý khác rồi quay lại vẫn đúng; Thử lại dùng cùng `op_id`, qua lớp `PendingOp` chung kèm hạn chờ của [P-F77](P-F77-don-sau-dot-1500.md) hàng 8c (bên gộp sau nối). Lượt đổi sau, hay Lưu trữ, thành công thì bỏ câu lỗi và «Thử lại» cũ, để không ghi đè lựa chọn mới |
 | 2 | Lỗi mở ý, lưu trữ, thẻ, vòng đời đều báo ở đầu danh sách, cách khung nhìn tới 1.819 px | lỗi của ý đang mở báo trong cột; lỗi mở một ý báo ở cột, kèm tên ý và Thử lại; đầu danh sách chỉ còn lỗi đọc danh sách |
 | 3 | Đổi bộ lọc, gõ tìm: chèn dòng «Đang đọc ý tưởng…», danh sách nhảy 66 px, hàng cũ vẫn bấm được | giữ hàng cũ, mờ và không bấm được, `aria-busy`, không chèn dòng; lần đầu thì vẽ hàng chờ |
 | 4 | Mỗi thẻ một dòng 44 px «Bỏ tag Nhân vật khỏi ý» | thẻ bo tròn 24 px nằm ngang hàng, chữ «×», nhãn đầy đủ ở `aria-label`; dùng lại khối ở `IdeaDetail.svelte` |

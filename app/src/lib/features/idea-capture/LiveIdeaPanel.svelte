@@ -368,6 +368,15 @@
         <li data-idea={idea.id}>
           <div class="text">
             <b>{idea.display_title}</b>
+            {#if idea.via_scene_title !== undefined}
+              <small data-via-scene>
+                {idea.via_scene_title
+                  ? t("idea_capture.panel.via_scene", {
+                      scene: idea.via_scene_title,
+                    })
+                  : t("idea_capture.panel.via_scene_untitled")}
+              </small>
+            {/if}
             <small>
               {[
                 t(`idea_capture.lifecycle.${idea.lifecycle_code}`),

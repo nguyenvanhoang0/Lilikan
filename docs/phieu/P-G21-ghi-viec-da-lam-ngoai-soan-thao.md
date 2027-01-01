@@ -47,7 +47,7 @@ Ba tối vẽ sơ đồ gia tộc trên giấy. Bấm «Ghi việc đã làm…�
 
 ## Hợp đồng
 
-- **Phiên đầu chỉ nộp kế hoạch.**
+- **Kế hoạch ghi ở thân PR, không dừng chờ duyệt (`lam-tu-dong.md` §4).**
 - Hộp nhập không hỏi loại việc: cột loại việc bắt buộc nên ghi mã chung.
 - Nút đứng cạnh Kỳ ở mục Phiên; A26 chưa vẽ: ghi Chỗ lệch.
 

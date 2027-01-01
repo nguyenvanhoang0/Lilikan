@@ -51,7 +51,7 @@ pub(crate) fn idea_list(
     state: State<'_, AppState>,
     req: IdeaListReq,
 ) -> Result<IdeaListRes, AppError> {
-    commands::idea_list(&state.session()?.vault, req)
+    commands::idea_list(&state.session()?.vault, &TimelineReadProvider, req)
 }
 
 #[tauri::command]
