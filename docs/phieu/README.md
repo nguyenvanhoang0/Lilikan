@@ -324,7 +324,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) | Lệnh Tauri xác nhận tên trong bản văn và đưa ý vào Wiki | B | Đợt 5 (10) | M | Thường | — | P-K04 |
 | [P-E46](P-E46-dua-y-vao-wiki-tren-man.md) | Đưa một ý tưởng vào hồ sơ Wiki từ màn Ý tưởng | B | Đợt 5 (10) | M | Thường | UI/UX | P-T23, P-E61, P-E29, P-E45, P-E31 |
 | [P-E47](P-E47-ten-wiki-trong-vung-viet.md) | Tên Wiki trong vùng viết: gạch dưới, xem nhanh, đổi hồ sơ | B | Đợt 5 (10) | M | Thường | UI/UX | P-B95, P-B47, P-G03, P-E45 |
-| [P-E48](P-E48-man-duyet-wiki-sau-chuong.md) | Duyệt Wiki sau khi viết xong một Chương, có gợi ý tên hay gặp mà chưa có hồ sơ | B | Đợt 5 (10) | L | Thường | UI/UX, Hợp đồng | P-G66, P-E47, P-E31, P-K05 |
+| [P-E48](P-E48-man-duyet-wiki-sau-chuong.md) | Duyệt Wiki sau khi viết xong một Chương, có gợi ý tên hay gặp mà chưa có hồ sơ | B | Đợt 5 (10) | L | Thường | UI/UX, Hợp đồng | P-F67, P-G66, P-E47, P-E31, P-K05 |
 | [P-E49](P-E49-cong-cu-o-khung-phu.md) | Mở Wiki, Ý tưởng, Timeline ở khung Phụ; cột công cụ nhớ thứ tự, bề rộng, bảng đang mở | B | Đợt 5 (10) | L | Thường | UI/UX | P-E53, P-B95, P-E19, P-B47, P-B96, P-F14, P-E68 |
 | [P-E50](P-E50-diem-ket-thuc-menh-de.md) | Điểm kết thúc của mệnh đề và mẫu câu hỏi, trên dữ liệu mẫu | B | Đợt 4 (8C) | M | Thường | UI/UX | P-E21 |
 | [P-E51](P-E51-nen-tren-man-menh-de.md) | Mệnh đề: lượt «Nền» trên màn; dời Chương làm đổi ai biết, ai nói dối thì có một việc | B | Đợt 4 (nối màn) | M | Cơ chế | Cơ chế (N1), Hợp đồng, UI/UX | P-E42, P-K03, P-E41, P-G62 |
@@ -530,6 +530,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-G94](P-G94-nhap-goi-biet-ben-nao-moi-hon.md) | Nhập gói biết bên nào mới hơn; Chương mới của gói đứng liền nhau, không xen vào Chương mới ở máy này | A | Đợt 5 (trước beta) | M | Cơ chế | Cơ chế (N1), Hợp đồng, UI/UX | P-A86, P-G46, P-F98 |
 | [P-G95](P-G95-kiem-tra-xep-dung-va-noi-du.md) | Cột Kiểm tra: chỗ lặp sát nhau đứng đầu, sửa một chỗ không báo «hết» khi còn chỗ khác | B | Đợt 3 (dọn lỗi) | M | Thường | UI/UX | P-F79 |
 | [P-G96](P-G96-ghi-da-dang-lai-nhieu-chuong.md) | Đăng lại 30 Chương đã sửa thì ghi một lượt; chữ vừa nhập chính là chữ đã đăng | D | Đợt 3 (7E) | M | Thường | Hợp đồng, UI/UX | P-G35, P-F57, P-G61 |
+| [P-G97](P-G97-man-chua-mo-kho-viec-nen-lam.md) | Kho hỏng hay chưa mở được: nút chính là việc nên làm, không phải «Thử lại» vô ích | B | Đợt 3 (dọn lỗi) | S | Thường | UI/UX | P-G65, P-F42, P-F88 |
 | [P-K01](P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | D | Đợt 4 (9) | L | Cơ chế | Cơ chế (N0), Schema | P-K02, P-G71, P-M98, P-M85, P-G14 |
 | [P-K02](P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở giữa Chương, gắn với đoạn văn (lõi) | D | Đợt 4 (9) | L | Cơ chế | Cơ chế (N3, N10), Hợp đồng | P-G71, P-M85, P-G36, P-G14 |
 | [P-K03](P-K03-menh-de-bat-dau-o-nen.md) | Mệnh đề và lượt bắt đầu ở «Nền», trước Chương đầu | D | Đợt 4 (8C) | M | Cơ chế | Cơ chế (N0), Schema | P-M91, P-M92, P-M86 |

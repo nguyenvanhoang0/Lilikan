@@ -300,7 +300,7 @@ graph LR
 | 3 | [P-C30](../phieu/P-C30-nghiem-thu-ung-vien-beta.md) | Nghiệm thu ứng viên beta theo luồng viết thật | P-E71, P-A92, P-E75, P-E76, P-C29, P-A87, P-A90, P-C35, P-C36, P-E25, P-E28, P-E33 |
 | 3 | [P-E46](../phieu/P-E46-dua-y-vao-wiki-tren-man.md) | Đưa một ý tưởng vào hồ sơ Wiki từ màn Ý tưởng | P-E45, P-T23, P-E29, P-E31 |
 | 3 | [P-E47](../phieu/P-E47-ten-wiki-trong-vung-viet.md) | Tên Wiki trong vùng viết: gạch dưới, xem nhanh, đổi hồ sơ | P-E45, P-G03 |
-| 4 | [P-E48](../phieu/P-E48-man-duyet-wiki-sau-chuong.md) | Duyệt Wiki sau Chương, có gợi ý tên chưa có hồ sơ (gộp 30/12) | P-K05, P-E47, P-E31 |
+| 4 | [P-E48](../phieu/P-E48-man-duyet-wiki-sau-chuong.md) | Duyệt Wiki sau Chương, có gợi ý tên chưa có hồ sơ (gộp 30/12) | P-F67, P-G66, P-E47 |
 
 ```mermaid
 graph LR
@@ -330,7 +330,7 @@ graph LR
   PK04[P-K04] --> PE45[P-E45]
   PK04[P-K04] --> PA86[P-A86]
   PK04[P-K04] --> PK05[P-K05]
-  PK05[P-K05] --> PE48[P-E48]
+  PF67[P-F67] --> PE48[P-E48]
   PT23[P-T23] --> PE46[P-E46]
 ```
 
