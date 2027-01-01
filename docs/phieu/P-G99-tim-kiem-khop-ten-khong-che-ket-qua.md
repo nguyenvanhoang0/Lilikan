@@ -68,7 +68,3 @@ Mười Chương có chữ «Hạnh» trong tên. Tìm «Hạnh»: thấy ba tê
 ## Bàn giao
 
 Điền trước khi mở PR.
-
-## Bàn giao
-
-Điền trước khi mở PR.

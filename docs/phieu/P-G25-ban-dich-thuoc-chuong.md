@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Đối chiếu bản dịch, Thư viện, sao lưu.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0914-ban-dich.md), MD-127, phần lõi của MD-129. Bảng `chapter_docs` có sẵn vai `translation`, chỉ bộ thử ghi. TL sửa 30/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1030.md). TL sửa 30/12 theo mô phỏng [#1454](https://github.com/nguyenvanhoang0/Lilikan/pull/1454). TL chốt 30/12 theo mô phỏng vòng 2 [#1468](https://github.com/nguyenvanhoang0/Lilikan/pull/1468). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 10:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1021-ban-dich.md), MD-254. TL sửa 31/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2030.md). TL thêm ca 9d, 9e 1/1 11:35 theo [đối chiếu mục đích 1/1 11:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1115-ban-dich.md), MD-353, MD-355.
 
-- **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N7), Hợp đồng · **Mô phỏng** #1468 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N7), Hợp đồng · **Mô phỏng** #1468 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B50](P-B50-noi-doi-chieu-ban-dich.md) đã gộp #1175); **Mở khóa** [P-F58](P-F58-noi-mo-va-tao-ban-dich.md)
 
 ## Mục lục đọc
@@ -101,6 +101,7 @@ Dịch xong 40 Chương: danh sách bản thảo của Quyển không có 40 m�
 - [x] Mọi ca của Bảng ca; ca 1, 4, 5, 7 đỏ trước khi sửa.
 - [x] Số đo lượt đọc trạng thái ở 1.000 Chương.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1726 đã duyệt Đạt.
 
 ## Không làm
 
@@ -137,3 +138,5 @@ Giao diện.
 **Câu hỏi cho TL:** không còn; bốn câu cũ TL đã trả lời 1/1 11:35.
 
 **Tiêu hao:** ba phiên, vượt mốc 150k token.
+
+**Đóng phiếu (TL, 1/1):** PR #1726 đã gộp vào `main` qua PR ghép #1840. Bản dịch thuộc về Chương, đọc được Chương nào đã dịch, cần rà.

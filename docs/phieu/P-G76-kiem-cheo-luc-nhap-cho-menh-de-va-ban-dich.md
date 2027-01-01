@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m06_prop/package/mod.rs` | dòng 1–120 | 1–120 | 391 |
-| 2 | `app/src/lib/features/transfer/import-source.ts` | dòng 100–308 | 100–308 | 764 |
+| 2 | `app/src/lib/features/transfer/import-source.ts` | dòng 100–308 | 100–308 | 772 |
 | 3 | `docs/phieu/P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md` | dòng 24–75 | 24–75 | 742 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/choices.rs` | dòng 40–135 | 40–135 | 296 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 575–655 | 575–655 | 227 |

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thư viện, Lưu trữ, Tìm kiếm, Cần xử lý, Viết tiếp.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-155. Thiết kế đã có «Lưu trữ Truyện» (A21, A20); P-A74 để ở Không làm, từ đó chưa phiếu nào nhận. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 14:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1414-luu-tru-xoa.md), MD-274, MD-275. TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md). TL sửa 31/12 theo [kiểm định mã nguồn 19:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1948.md). TL sửa 31/12 theo mô phỏng [#1685](https://github.com/nguyenvanhoang0/Lilikan/pull/1685). TL sửa 31/12 theo mô phỏng [#1694](https://github.com/nguyenvanhoang0/Lilikan/pull/1694).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2), Hợp đồng · **Mô phỏng** #1694 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2), Hợp đồng · **Mô phỏng** #1694 đã duyệt 31/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md) đã gộp) ([P-G30](P-G30-luu-tru-doc-duoc-va-du-loai.md) đã gộp #1511); **Mở khóa** «Lưu trữ Truyện» ở [P-E82](P-E82-sap-lai-trang-truyen.md), [P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md)
 
 ## Mục lục đọc
@@ -85,6 +85,7 @@ Tạo một Truyện để thử rồi bỏ, hay có năm truyện bỏ dở: đ
 
 - [x] Mọi ca của Bảng ca; có một ca quét mọi lệnh `query` nhận Truyện hoặc trả danh sách Truyện.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1769 đã duyệt Đạt.
 
 ## Không làm
 
@@ -109,3 +110,5 @@ Giao diện: mục ở ⋯ của Truyện do [P-E82](P-E82-sap-lai-trang-truyen.
 - **Giới hạn:** lượt lưu lỗi rồi tác giả chọn bỏ chữ thì Truyện vẫn chưa cất được tới khi Doc đó lưu được, hoặc khung chính mở Doc ở Truyện khác, vì adapter không biết chữ đã bỏ.
 
 Câu 2, 3 TL đã chốt: giữ như PR.
+
+**Đóng phiếu (TL, 1/1):** PR #1769 đã gộp vào `main` qua PR ghép #1840. Lưu trữ cả một Truyện rồi lấy lại nguyên vẹn. Có ca quét mọi lệnh đọc: lệnh đọc mới phải khai vào đó.
