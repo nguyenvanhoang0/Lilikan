@@ -175,6 +175,7 @@
   import { sameDoc, WritingPlace } from "./writing-place.svelte";
   import FeatureFrame from "../lib/shell/FeatureFrame.svelte";
   import FeatureList from "../lib/shell/FeatureList.svelte";
+  import type { LibraryArrival } from "../lib/shell/library-arrival";
   import {
     findFeatureView,
     loadSampleViews,
@@ -616,6 +617,23 @@
   });
 
   let shelfReturn = $state<ShelfReturn | null>(null);
+  // Tab của Thư viện mà địa chỉ vừa mở (phiếu P-F97). `fresh`: vừa tới, không phải Lùi, Tiến hay tải lại trang, nên
+  // dải tab được đưa vào khung nhìn.
+  const arrivalAt = (place: Route): LibraryArrival | undefined =>
+    place.page === "library" && place.params
+      ? { params: place.params, fresh: savedTrail() === null }
+      : undefined;
+  let arrival = $state.raw(untrack(() => arrivalAt(route)));
+  // Tác giả đổi tab: ghi vào mục lịch sử đang đứng, để Lùi về đúng tab đó.
+  function keepLibraryTab(id: string | null) {
+    if (route.page !== "library") return;
+    route = {
+      page: "library",
+      ...(id !== null && { params: new URLSearchParams({ tab: id }) }),
+    };
+    replaceRoute(route, []);
+    arrival = undefined;
+  }
   // Tăng khi Hoàn tác vừa đổi Truyện từ một trang đã rời, để trang đang hiện đọc lại (phiếu P-E02).
   let storyVersion = $state(0);
   // Luồng Lưu trữ của trang Truyện hay trang Quyển đang hiện (phiếu P-E33).
@@ -1411,8 +1429,11 @@
     const returning = trail.some(({ page }) => page === next.page);
     trail = trailTo(next).map(settle);
     const opener = trail[0] ?? { page: "library" };
+    arrival = arrivalAt(next);
     if (next.page === "feature" || next.page === "studio")
       replaceRoute(next, trail);
+    // Đổi địa chỉ cũ `#/p/<id>` thành địa chỉ hiện tại, và đánh dấu mục lịch sử này đã tới một lần.
+    else if (arrival) replaceRoute(next, []);
     else if (next.page === "story") {
       // Địa chỉ cũ của một tab, hay tab vừa bị tắt, đổi thành địa chỉ hiện tại ngay trong mục lịch sử đó. Địa chỉ đã
       // sang nơi khác khi sự kiện này mới tới thì mục đó là của nơi khác, không ghi đè.
@@ -2161,8 +2182,13 @@
     pageScroll?.follow();
   });
 
+  // Đổi tab trong Thư viện không phải là sang trang khác.
   const pageKey = $derived(
-    route.page === "feature" ? route.id : routeHref(route),
+    route.page === "feature"
+      ? route.id
+      : route.page === "library"
+        ? libraryHref
+        : routeHref(route),
   );
 
   $effect(() => {
@@ -2182,7 +2208,7 @@
     if (route.page === "feature" || route.page === "studio") {
       trail = savedTrail() ?? [];
       replaceRoute(route, trail);
-    }
+    } else if (arrival) replaceRoute(route, []);
     markReady(commands, "first_window");
     incidentRead = commands.cfgIncidentGet({}).then(
       (incident) => {
@@ -2617,6 +2643,8 @@
       groups={libraryGroups}
       onready={libraryReady}
       writes={viewWrites}
+      {arrival}
+      ontab={keepLibraryTab}
       importPackage={importView &&
         (() =>
           navigate({

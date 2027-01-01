@@ -18,6 +18,7 @@ export default [
     id: "timelines",
     place: "library",
     titleKey: "scene_forms.timelines.title",
+    iconPath: "M4 12h16M6 12v-3M12 12V6M18 12v-3M6 12v3M12 12v5M18 12v3",
     order: 70,
     component: Timelines,
     count: async (app) => (await app.tlTimelineAllList({})).timelines.length,

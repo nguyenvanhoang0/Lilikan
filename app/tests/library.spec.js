@@ -33,7 +33,7 @@ function trackWarnings(page) {
 const nav = (page) =>
   page.getByRole("navigation", { name: "Điều hướng chính" });
 const storyCards = (page) =>
-  page.getByRole("region", { name: /^Truyện · / }).getByRole("listitem");
+  page.getByRole("region", { name: /^Truyện( · |$)/ }).getByRole("listitem");
 
 test("B03-1 shell has a navbar that opens the Library and comes back", async ({
   page,
@@ -855,7 +855,8 @@ const ipcOf = (page) => sampleIpc((run, arg) => page.evaluate(run, arg));
 const control = (page, name) => page.getByRole("button", { name, exact: true });
 const search = (page) => page.getByRole("textbox", { name: "Tìm Truyện" });
 const sorting = (page) => page.getByRole("combobox", { name: "Sắp xếp" });
-const shelfRegion = (page) => page.getByRole("region", { name: /^Truyện · / });
+const shelfRegion = (page) =>
+  page.getByRole("region", { name: /^Truyện( · |$)/ });
 const groupTabs = (page) =>
   page.getByRole("tablist", { name: "Mục khác trong Thư viện" });
 const shelfReads = async (page) =>

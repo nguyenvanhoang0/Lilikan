@@ -10,6 +10,7 @@ export default [
     id: "wiki",
     place: "library",
     titleKey: "wiki_browse.list.title",
+    iconPath: "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3ZM5 17a3 3 0 0 1 3-3h11",
     order: 20,
     component: WikiBrowseView,
     count: async (app) =>
