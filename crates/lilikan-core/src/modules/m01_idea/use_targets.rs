@@ -11,6 +11,7 @@ use crate::{
         id::{ContextId, DocId, StoryId},
     },
     contracts::timeline::v1::{SceneGetRequest, TimelineProvider},
+    foundation::n2_library::chapter_no_sql,
 };
 
 /// Trần một lô của `scene_get` (hợp đồng timeline.v1).
@@ -37,10 +38,7 @@ pub(super) fn read_linked(
             WHERE w.idea_id = ?1 AND w.detached_utc_ms IS NULL
          ), numbered AS MATERIALIZED (
             SELECT p.context_id, c.chapter_id,
-                   CASE k.numbering
-                     WHEN 'main_seq' THEN COUNT(*) FILTER (WHERE k.numbering = 'main_seq') OVER story
-                     WHEN 'own_seq' THEN COUNT(*) OVER kind
-                   END AS chapter_no
+                   {chapter_no} AS chapter_no
             FROM chapter_placements p
             JOIN chapters c ON c.chapter_id = p.chapter_id
             JOIN chapter_kinds k ON k.story_id = c.story_id AND k.kind_id = c.kind_id
@@ -74,7 +72,8 @@ pub(super) fn read_linked(
          LEFT JOIN chapters c ON u.target_kind = 'chapter' AND c.chapter_id = u.target_id
          LEFT JOIN docs d ON u.target_kind = 'doc' AND d.doc_id = u.target_id
          LEFT JOIN numbered n ON n.context_id = u.context_id AND n.chapter_id = u.target_id
-         ORDER BY u.created_utc_ms, u.use_id"
+         ORDER BY u.created_utc_ms, u.use_id",
+        chapter_no = chapter_no_sql!("c.story_id")
     ))?;
     let mut items = statement
         .query_map([idea_id.as_bytes()], |row| {

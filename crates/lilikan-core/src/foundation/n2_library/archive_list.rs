@@ -1,7 +1,7 @@
 //! N2 · Đọc danh sách Lưu trữ và tên mô-đun trong cùng ảnh chụp.
 use super::{
     ReviewCount, ReviewTarget, ReviewTargetNames, ReviewTitles, drafts::prose_first_lines,
-    update::invalid_field,
+    numbering::main_offset_sql, update::invalid_field,
 };
 use crate::{
     common::{
@@ -104,13 +104,14 @@ const FILTER: &str =
 // đứng trước, cộng các mục cùng lượt đứng trước. Mục cùng lượt không tính theo `visible` vì Quyển của chúng cũng
 // đang ở Lưu trữ; lượt khác thì không đếm.
 // Tính trên cả ngữ cảnh trước lọc loại và phân trang để số đổi theo thứ tự kể.
-pub(crate) const NUMBERS: &str = "WITH volume_numbers AS (
+pub(crate) const NUMBERS: &str = concat!(
+    "WITH volume_numbers AS (
  SELECT v.volume_id,1+count(*) FILTER (WHERE o.lifecycle='active' AND o.presence='present')
    OVER (PARTITION BY v.story_id ORDER BY v.sort_key,v.volume_id
          ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS num
  FROM volumes v JOIN objects o ON o.object_id=v.volume_id WHERE v.detached=0
 ), placements AS (
- SELECT cp.context_id,c.chapter_id,cp.sort_key,c.kind_id,k.numbering,o.archive_op_id,
+ SELECT cp.context_id,c.story_id,c.chapter_id,cp.sort_key,c.kind_id,k.numbering,o.archive_op_id,
         o.lifecycle='archived' AND o.presence='present' AS stored,
         o.lifecycle='active' AND o.presence='present' AND
         (cp.volume_id IS NULL OR (v.detached=0 AND vo.lifecycle='active' AND vo.presence='present')) AS visible
@@ -124,6 +125,9 @@ pub(crate) const NUMBERS: &str = "WITH volume_numbers AS (
  SELECT context_id,chapter_id,CASE numbering
    WHEN 'main_seq' THEN 1+count(*) FILTER (WHERE visible AND numbering='main_seq') OVER story
                          +count(*) FILTER (WHERE stored AND numbering='main_seq') OVER batch
+                         +",
+    main_offset_sql!("placements.story_id"),
+    "
    WHEN 'own_seq' THEN 1+count(*) FILTER (WHERE visible) OVER kind
                         +count(*) FILTER (WHERE stored) OVER batch_kind END AS num
  FROM placements
@@ -135,7 +139,8 @@ pub(crate) const NUMBERS: &str = "WITH volume_numbers AS (
                   ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING),
         batch_kind AS (PARTITION BY context_id,archive_op_id,kind_id ORDER BY sort_key,chapter_id
                        ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING)
-)";
+)"
+);
 const FIELDS: &str = "SELECT o.object_id,o.kind,coalesce(v.title,c.title,d.title,''),
  o.owner_scope_id,s.story_id,s.title,a.done_utc_ms,a.root_object_id,
  p.volume_id,p.title,parent.lifecycle='archived',ctx.context_id";

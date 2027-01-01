@@ -9,6 +9,7 @@ use uuid::Uuid;
 
 use super::{
     empty_items::empty_story,
+    numbering::chapter_no_sql,
     storage::{creation_recorded, ensure_library_scope, story_context},
     structure::publish_creation,
     volume::{Volume, read_volumes},
@@ -477,14 +478,12 @@ fn shelf_cards(
         .prepare(&format!(
             "SELECT chapter_id, chapter_no, title FROM (
                SELECT c.chapter_id, c.title,
-                      CASE k.numbering
-                        WHEN 'main_seq' THEN COUNT(*) FILTER (WHERE k.numbering = 'main_seq') OVER story
-                        WHEN 'own_seq' THEN COUNT(*) OVER kind
-                      END AS chapter_no
+                      {chapter_no} AS chapter_no
                {SHELF_CHAPTERS}
                WINDOW story AS (PARTITION BY p.context_id ORDER BY p.sort_key, c.chapter_id),
                       kind AS (PARTITION BY p.context_id, c.kind_id ORDER BY p.sort_key, c.chapter_id)
-             ) WHERE chapter_id IN (SELECT unhex(value) FROM json_each(?2))"
+             ) WHERE chapter_id IN (SELECT unhex(value) FROM json_each(?2))",
+            chapter_no = chapter_no_sql!("c.story_id")
         ))?
         .query_map([&ids, &edited], |row| {
             Ok((

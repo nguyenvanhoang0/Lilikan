@@ -292,6 +292,8 @@ trans = { nhom = "pub", ten = "Dịch, Song ngữ", tinh_nang = ["lang.pair", "l
 "tl.color_layer" = { chu = "m04_tl", kieu = "enum", mac_dinh = "scene_type", chon = ["scene_type", "chapter_status", "presence"], ten = "Lớp tô Timeline" }
 "cal.default_calendar" = { chu = "m05_cal", kieu = "uuid", mac_dinh = "", ten = "Lịch mặc định khi gắn giờ cho cảnh (rỗng: lịch đầu tiên)" }
 "prop.hide_orphans_on_delete" = { chu = "m06_prop", kieu = "bool", mac_dinh = false, ten = "Ẩn ngay lượt mất cảnh khi xóa Chương, cảnh" }
+"ed.quote_style" = { chu = "n3", kieu = "enum", mac_dinh = "curly", chon = ["curly", "straight"], ten = "Kiểu ngoặc của Truyện; Truyện chưa đặt thì theo khóa cùng tên của máy (P-G69)" }
+"lib.first_chapter_no" = { chu = "n2", kieu = "int", mac_dinh = 1, ten = "Số của Chương đầu tiên trong dãy chính, 0 đến 99.999, chỉ ở Truyện (P-G69)" }
 
 [setting.local]
 # local_settings.setting_key (theo máy, không vào gói)

@@ -83,7 +83,7 @@
 ## Tiến độ
 
 - [ ] Ca đỏ theo Bảng ca
-- [ ] Lõi: hai khóa, đánh số
+- [x] Lõi: hai khóa, đánh số (còn ca 6, 9, 10, xem Bàn giao)
 - [ ] Hộp Cài đặt của Truyện, vùng viết
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
@@ -98,4 +98,24 @@ Các mục khác của Cài đặt của Truyện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Trạng thái (1/1):** dừng ở mốc 150k token, phần lõi xong, phần giao diện chưa bắt đầu. PR giữ nháp. Đã đọc 14/14. Đọc thêm: `local.rs`, phần còn lại của `scope.rs` (nối khóa của máy).
+
+**Đã làm**
+
+- `cfg_scope_set` nhận `ed.quote_style`, `lib.first_chapter_no`, chỉ ở Truyện. Kiểu ngoặc đọc theo thứ tự ở Hợp đồng, nối một chỗ ở `selections_at` nên bản chụp lúc tạo Truyện cũng theo máy; nguồn là `ScopeSource::Local`.
+- Đánh số: một đoạn SQL chung ở `n2_library/numbering.rs`, năm câu chép nhau nay dùng nó (trùng việc với ca 11 của P-G66). Trang Lưu trữ giữ cách tính riêng, chỉ cộng cùng phần số đầu.
+- `LibChapterListRes.first_chapter_no`; mô tả hai lệnh, danh mục, hai tài liệu; cầu mẫu nay luôn trả 1.
+
+**Khác phiếu:** trang Lưu trữ cộng số đầu trong SQL, không gọi `read_scope_setting_including_archived`, để không đọc thiết lập theo từng Truyện. Đoạn SQL không xét Truyện đang dùng hay ở Lưu trữ nên kết quả như phiếu muốn.
+
+**Ca đã có bộ thử:** 2, 2a, 2b, 7, 8 (`story_settings.rs`), 4 phần lõi, Chương ở Lưu trữ (`first_number.rs`). Chưa chạy các ca này trên mã cũ.
+
+**Còn lại**
+
+1. Lõi: ca 9 (sao lưu, nhập gói, sao chép), ca 10 (đo 3.000 Chương), ca 6, kho chỉ đọc ở ca 8, một ca so số ở mọi lệnh trả số Chương.
+2. Giao diện: hộp «Cài đặt của Truyện» (A0 dòng 1638 tới 1652, 3114), mục ⋯, Hoàn tác, `numberChapters` và `previewNumber` nhận số đầu, `predictable` ở `LiveChapters.svelte`, `DocPane` truyền `quoteStyle` theo Truyện, câu ở Cài đặt soạn thảo, `cfgScopeSet` ở cầu và cầu mẫu, số đầu trong cầu mẫu, ca so cầu mẫu với lõi, nợ hình.
+3. Ca 7b chờ P-G35 (#1797).
+
+**Câu hỏi cho TL:** giới hạn 99.999 đang là hằng ở `setting.rs`, vì `tham_so_mac_dinh.toml` ngoài Phạm vi sửa. Có chuyển vào đó không?
+
+**Tiêu hao:** 1 phiên, ngữ cảnh khoảng 150k; không đo được % hạn mức.

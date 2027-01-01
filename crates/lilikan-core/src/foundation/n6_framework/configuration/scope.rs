@@ -12,9 +12,10 @@ use super::{
     ModuleLevel, RuleLevel, ScopeTarget,
     catalog::{Catalog, FeatureTier, catalog, invalid},
     kit::Kit,
-    local::{JOURNAL_ENABLED, LocalSettingSource, read_journal_setting},
+    local::{JOURNAL_ENABLED, LocalSettingSource, read_journal_setting, stored_on_machine},
     module::{ModuleAvailability, ModulePreference, ScopeLayer, resolve_scope},
     received::{DEFAULTS_VERSION, read_received},
+    setting::QUOTE_STYLE,
     tool_rows::{Draft, ToolRows},
 };
 use crate::{
@@ -352,6 +353,16 @@ pub(super) fn selections_at(
         _ => ToolRows::load(conn, scope),
     };
     let mut selections = Selections::defaults(catalog);
+    // Khóa này có ở cả máy lẫn Truyện (P-G69): máy thay mặc định danh mục, nên Truyện mới chụp được kiểu của máy
+    // và Truyện chưa đặt gì vẫn theo máy.
+    if let Some(value) = stored_on_machine(conn, QUOTE_STYLE)? {
+        set(
+            &mut selections.settings,
+            QUOTE_STYLE.into(),
+            value,
+            ScopeSource::Local(LocalSettingSource::Library),
+        );
+    }
     if let Some(story) = path.story {
         // Truyện cũ chưa có bộ đã nhận vẫn đọc được mặc định Thư viện.
         if !read_received(conn, &mut selections, catalog, story)? {

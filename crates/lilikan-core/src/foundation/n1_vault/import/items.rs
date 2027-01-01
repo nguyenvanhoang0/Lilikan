@@ -97,6 +97,7 @@ use crate::{
         object_registry::read_object,
         package::{IncomingSupport, PackageScope, RestoreCodec, identity::record_uuid as uuid},
     },
+    foundation::n2_library::chapter_no_sql,
 };
 use rusqlite::{Connection, OptionalExtension};
 use serde_json::Value;
@@ -223,10 +224,8 @@ fn title(row: &Value) -> Option<String> {
 
 // Cùng thứ tự với N2 read_chapters. Đếm trên toàn ngữ cảnh trước khi lọc mục lệch.
 fn chapter_order(db: &Connection, context: Uuid) -> Result<Vec<(Uuid, Option<i64>)>, AppError> {
-    let mut stmt=db.prepare_cached(
-        "SELECT c.chapter_id, CASE k.numbering
-          WHEN 'main_seq' THEN COUNT(*) FILTER (WHERE k.numbering='main_seq') OVER story
-          WHEN 'own_seq' THEN COUNT(*) OVER kind END
+    let mut stmt=db.prepare_cached(concat!(
+        "SELECT c.chapter_id, ", chapter_no_sql!("(SELECT scope_id FROM contexts WHERE context_id = ?1)"), "
          FROM chapter_placements p JOIN chapters c USING(chapter_id)
          JOIN chapter_kinds k ON k.story_id=c.story_id AND k.kind_id=c.kind_id
          JOIN objects o ON o.object_id=c.chapter_id
@@ -234,7 +233,7 @@ fn chapter_order(db: &Connection, context: Uuid) -> Result<Vec<(Uuid, Option<i64
          WHERE p.context_id=?1 AND c.detached=0 AND o.lifecycle='active' AND o.presence='present'
           AND (p.volume_id IS NULL OR (v.detached=0 AND vo.lifecycle='active' AND vo.presence='present'))
          WINDOW story AS (ORDER BY p.sort_key,c.chapter_id), kind AS (PARTITION BY c.kind_id ORDER BY p.sort_key,c.chapter_id)
-         ORDER BY p.sort_key,c.chapter_id")?;
+         ORDER BY p.sort_key,c.chapter_id"))?;
     Ok(stmt
         .query_map([context.as_bytes()], |r| {
             Ok((Uuid::from_bytes(r.get(0)?), r.get(1)?))

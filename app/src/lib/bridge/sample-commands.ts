@@ -1840,6 +1840,7 @@ export function sampleCommands(
           chapters: chapters.map(toChapter),
           // Như lõi: chỉ có khi hỏi cả Truyện, đổi theo Quyển và thứ tự, không theo tên.
           stamp: req.scope === "story" ? sampleStamp(chapters) : null,
+          first_chapter_no: 1,
         };
       }),
     libStoryCreate: (req) =>
