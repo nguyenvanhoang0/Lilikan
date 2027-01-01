@@ -125,16 +125,14 @@ impl ImportRun<'_> {
                 return Err(conflict("Anchor record was committed before its Doc head"));
             }
             let (result, target) = if kind == "doc_note" {
-                {
-                    let mapped = plan.remap(record);
-                    let state = self.probe.compare(tx, &mapped)?.state;
-                    let doc = require_uuid(record, "doc_id")?;
-                    let context = require_uuid(record, "context_id")?;
-                    if state == Match::New && !self.taken_heads.contains_key(&(doc, context)) {
-                        ("keep_local", None)
-                    } else {
-                        take_note(tx, rows, &mapped, state, now)?
-                    }
+                let mapped = plan.remap(record);
+                let state = self.probe.compare(tx, &mapped)?.state;
+                let doc = require_uuid(record, "doc_id")?;
+                let context = require_uuid(record, "context_id")?;
+                if state == Match::New && !self.taken_heads.contains_key(&(doc, context)) {
+                    ("keep_local", None)
+                } else {
+                    take_note(tx, rows, &mapped, state, now)?
                 }
             } else {
                 let anchor = require_uuid(record, "anchor_id")?;

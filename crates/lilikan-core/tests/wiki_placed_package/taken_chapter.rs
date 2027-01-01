@@ -96,6 +96,37 @@ fn every_linked_name_of_the_package_arrives_on_its_own_words() {
     assert_eq!(before, after);
 }
 
+// Quyết định TL trên #1914, câu 1: một liên kết có ở hai máy mà mỗi bên trỏ một hồ sơ. Lấy Chương thì
+// theo gói, Giữ thì theo máy; lần nào cũng chỉ còn một hàng.
+#[test]
+fn a_link_decided_differently_on_both_sides_follows_the_choice() {
+    for choice in [TakeIncoming, KeepLocal] {
+        let case = Case::new();
+        let shared = case.m.link(case.chapter, "Hạnh", Some(case.hanh));
+        let mother = case.m.profile(case.story, "Người mẹ");
+        let here = case.twin();
+        let again = || LinkPlace::Anchor(shared.anchor_id);
+        here.decide(case.chapter, again(), Some(case.sau));
+        here.write(case.chapter, &format!("{CHAPTER} Máy viết thêm."));
+        case.m.decide(case.chapter, again(), Some(mother));
+        case.m.write(case.chapter, PACKAGE);
+        // Cùng một liên kết ở hai bên, chỉ khác hồ sơ.
+        let ids = "SELECT link_id FROM wiki_text_links";
+        assert_eq!(here.rows(ids), case.m.rows(ids));
+        let before = here.links();
+
+        here.import(&case.package(), &[(case.chapter.doc_id.0, choice)]);
+        assert_eq!(here.rows(ids), case.m.rows(ids));
+        if choice == TakeIncoming {
+            assert_eq!(here.places(case.chapter), [Some(mother)]);
+            assert_eq!(quotes(&here, case.chapter, PACKAGE), own(&["Hạnh"]));
+        } else {
+            assert_eq!(here.places(case.chapter), [Some(case.sau)]);
+            assert_eq!(here.links(), before);
+        }
+    }
+}
+
 // Ca 2, phần Wiki: ba tên chỉ nối ở máy, một tên không còn trong bản gói.
 #[test]
 fn names_linked_only_here_are_found_again_or_listed_as_lost() {

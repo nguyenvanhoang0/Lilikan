@@ -109,8 +109,9 @@ impl TextLink {
         Ok(row)
     }
 
-    /// Lấy bản gói thì thay hàng cùng lần gắn. Doc đã đổi thì N1 không đưa neo của gói vào kho:
-    /// liên kết không có lần gắn ở máy được bỏ qua và báo cho N1 ghi `keep_local`.
+    /// Lấy bản gói thì thay hàng cùng liên kết hay cùng lần gắn: N1 đã đổi số lần gắn theo kho này, nên
+    /// hàng cũ của chính liên kết đó có thể nằm ở số khác. Liên kết không có lần gắn ở máy được bỏ qua
+    /// và báo cho N1 ghi `keep_local`.
     pub(super) fn load(
         &self,
         tx: &Transaction<'_>,
@@ -134,8 +135,15 @@ impl TextLink {
                 ctx.skip_record(TEXT_LINK, self.id);
                 return Ok(());
             }
-            tx.prepare_cached("DELETE FROM wiki_text_links WHERE anchor_id=?1 AND binding_no=?2")?
-                .execute(params![self.anchor_id.as_bytes(), self.binding_no])?;
+            tx.prepare_cached(
+                "DELETE FROM wiki_text_links
+                 WHERE link_id=?3 OR (anchor_id=?1 AND binding_no=?2)",
+            )?
+            .execute(params![
+                self.anchor_id.as_bytes(),
+                self.binding_no,
+                self.id.as_bytes()
+            ])?;
         }
         if let Some(profile) = self.profile_id {
             keep_purged_row(tx, profile)?;
