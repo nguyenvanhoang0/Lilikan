@@ -11,7 +11,11 @@ use super::{
     record_idea_changed, require_active_idea, require_quick, root_context, validate_code,
 };
 use crate::{
-    common::{UtcMs, error::AppError, id::OpId},
+    common::{
+        UtcMs,
+        error::AppError,
+        id::{ContextId, OpId},
+    },
     foundation::{
         n1_vault::storage::{DbFile, Vault},
         n2_library::shared_refs::add_shared_ref,
@@ -122,23 +126,57 @@ pub fn attach_idea_use(
         if let Some(id) = linked {
             return Ok(id);
         }
-        tx.execute(
-            "INSERT INTO idea_uses
-                (use_id, idea_id, context_id, target_id, target_kind, use_code,
-                 operation_id, created_utc_ms)
-             VALUES (?1, ?2, ?3, ?4, ?5, 'reference', ?1, ?6)",
-            params![
-                op_id.to_bytes(),
-                idea_id.as_bytes(),
-                context.to_bytes(),
-                target_id.as_bytes(),
-                target_kind,
-                now
-            ],
-        )?;
-        record_idea_changed(tx, idea_id, idea.scope_id, op_id, now)?;
-        Ok(op_id.0)
+        insert_use(
+            tx,
+            &NewUse {
+                op_id,
+                idea_id,
+                idea_scope: idea.scope_id,
+                context_id: context,
+                target_id,
+                target_kind: &target_kind,
+                use_code: "reference",
+            },
+            now,
+        )
     })
+}
+
+/// Một lượt dùng mới. `op_id` cũng là ID lượt.
+pub(super) struct NewUse<'a> {
+    pub(super) op_id: OpId,
+    pub(super) idea_id: Uuid,
+    pub(super) idea_scope: Uuid,
+    pub(super) context_id: ContextId,
+    pub(super) target_id: Uuid,
+    pub(super) target_kind: &'a str,
+    pub(super) use_code: &'a str,
+}
+
+/// Ghi lượt dùng và sự kiện của ý trong giao dịch của bên gọi. Bên gọi đã kiểm quyền ghi, đích và lượt
+/// đang gắn; hàm không tự thêm Truyện vào danh sách dùng chung.
+pub(super) fn insert_use(
+    tx: &Transaction<'_>,
+    new: &NewUse<'_>,
+    now: UtcMs,
+) -> Result<Uuid, AppError> {
+    tx.execute(
+        "INSERT INTO idea_uses
+            (use_id, idea_id, context_id, target_id, target_kind, use_code,
+             operation_id, created_utc_ms)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?1, ?7)",
+        params![
+            new.op_id.to_bytes(),
+            new.idea_id.as_bytes(),
+            new.context_id.to_bytes(),
+            new.target_id.as_bytes(),
+            new.target_kind,
+            new.use_code,
+            now
+        ],
+    )?;
+    record_idea_changed(tx, new.idea_id, new.idea_scope, new.op_id, now)?;
+    Ok(new.op_id.0)
 }
 
 /// Đặt trạng thái một lượt đang gắn. Mã lạ trả `input.invalid`, lượt đã gỡ trả `conflict.state`.

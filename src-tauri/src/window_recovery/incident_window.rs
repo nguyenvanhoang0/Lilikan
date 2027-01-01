@@ -43,6 +43,16 @@ pub(super) fn data_directory<R: Runtime>(app: &AppHandle<R>) -> PathBuf {
         .join("incident-webview")
 }
 
+/// Địa chỉ thuộc giao diện của app, kể cả khi chạy từ mã nguồn.
+pub(super) fn is_app_page<R: Runtime>(app: &AppHandle<R>, url: &tauri::Url) -> bool {
+    let dev_url = app.config().build.dev_url.as_ref();
+    dev_url.is_some_and(|dev| dev.origin() == url.origin())
+        || matches!(
+            (url.scheme(), url.host_str()),
+            ("http", Some("tauri.localhost")) | ("tauri", Some("localhost"))
+        )
+}
+
 // Gọi từ luồng ngoài: tạo controller WebView2 chờ vòng thông điệp native.
 pub(super) fn build<R: Runtime>(
     app: &AppHandle<R>,
@@ -55,7 +65,6 @@ pub(super) fn build<R: Runtime>(
     let choice = std::sync::Arc::new(choose);
     let handle = app.clone();
     let name = label.to_owned();
-    let dev_origin = app.config().build.dev_url.as_ref().map(tauri::Url::origin);
     let path = format!("index.html?{query}");
     let builder = WebviewWindowBuilder::new(app, label, WebviewUrl::App(path.into()))
         .title(title)
@@ -69,14 +78,7 @@ pub(super) fn build<R: Runtime>(
         .on_navigation({
             let choice = choice.clone();
             move |url| {
-                let local = dev_origin
-                    .as_ref()
-                    .is_some_and(|origin| *origin == url.origin())
-                    || matches!(
-                        (url.scheme(), url.host_str()),
-                        ("http", Some("tauri.localhost")) | ("tauri", Some("localhost"))
-                    );
-                if !local {
+                if !is_app_page(&handle, url) {
                     return false;
                 }
                 if let Some(action) = Choice::from_path(url.path()) {

@@ -79,6 +79,21 @@ impl TimelineProvider<Transaction<'_>> for TimelineReadProvider {
         narrative(tx, request)
     }
 
+    fn unit_places(
+        &self,
+        tx: &Transaction,
+        request: UnitPlacesRequest,
+    ) -> Result<Vec<UnitPlace>, AppError> {
+        let context_id = request.context_id;
+        require_reader(tx, context_id)?;
+        let request = NarrativeUnitsRequest {
+            context_id,
+            from_chapter_id: None,
+            to_chapter_id: None,
+        };
+        read_rows(tx, request, true)?.places(tx, context_id)
+    }
+
     fn scene_get(
         &self,
         tx: &Transaction,
@@ -205,6 +220,7 @@ enum Position {
 #[derive(Eq, PartialEq, Ord, PartialOrd)]
 struct NarrativeSceneRow {
     scene: Uuid,
+    archived: bool,
     key: String,
     position: i64,
     doc: DocId,
@@ -216,6 +232,8 @@ struct NarrativeSceneRow {
 #[derive(Default)]
 pub(super) struct NarrativeRows {
     chapters: Vec<ChapterId>,
+    /// Chương trong `chapters` mà nó hay Quyển của nó ở Lưu trữ. Chỉ có khi đọc kèm Lưu trữ.
+    archived: HashSet<ChapterId>,
     groups: HashMap<ChapterId, Vec<NarrativeSceneRow>>,
     tail: Vec<(String, Uuid)>,
 }
@@ -242,12 +260,22 @@ pub(super) fn narrative_rows(
     tx: &Connection,
     q: NarrativeUnitsRequest,
 ) -> Result<NarrativeRows, AppError> {
+    read_rows(tx, q, false)
+}
+
+// `keep_archived` giữ thêm Chương, cảnh ở Lưu trữ còn chỗ trong mạch.
+fn read_rows(
+    tx: &Connection,
+    q: NarrativeUnitsRequest,
+    keep_archived: bool,
+) -> Result<NarrativeRows, AppError> {
     breakpoint!("m4.narrative.read");
     // Giữ cả vị trí bị ẩn để kiểm cận theo tư cách thành viên nhánh.
     let mut stmt = tx.prepare(
         "SELECT p.chapter_id,
-         c.detached = 0 AND o.lifecycle = 'active' AND o.presence = 'present'
-         AND (p.volume_id IS NULL OR (v.detached = 0 AND vo.lifecycle = 'active' AND vo.presence = 'present'))
+         c.detached = 0 AND o.lifecycle IN ('active', 'archived') AND o.presence = 'present'
+         AND (p.volume_id IS NULL OR (v.detached = 0 AND vo.lifecycle IN ('active', 'archived') AND vo.presence = 'present')),
+         o.lifecycle = 'archived' OR coalesce(vo.lifecycle = 'archived', 0)
          FROM chapter_placements p JOIN chapters c ON c.chapter_id = p.chapter_id
          JOIN objects o ON o.object_id = p.chapter_id
          LEFT JOIN volumes v ON v.volume_id = p.volume_id
@@ -256,13 +284,15 @@ pub(super) fn narrative_rows(
     )?;
     let chapters = stmt
         .query_map([q.context_id.to_bytes()], |r| {
-            Ok((ChapterId::from_bytes(r.get(0)?), r.get::<_, bool>(1)?))
+            let (placed, archived): (bool, bool) = (r.get(1)?, r.get(2)?);
+            let show = placed && (keep_archived || !archived);
+            Ok((ChapterId::from_bytes(r.get(0)?), show, archived))
         })?
         .collect::<Result<Vec<_>, _>>()?;
     let bound = |id, field| {
         chapters
             .iter()
-            .position(|(c, _)| *c == id)
+            .position(|(c, ..)| *c == id)
             .ok_or_else(|| invalid(field))
     };
     let start = q
@@ -280,7 +310,11 @@ pub(super) fn narrative_rows(
     }
     let visible: Vec<_> = chapters[start..end]
         .iter()
-        .filter_map(|&(id, show)| show.then_some(id))
+        .filter_map(|&(id, show, _)| show.then_some(id))
+        .collect();
+    let archived = chapters[start..end]
+        .iter()
+        .filter_map(|&(id, show, archived)| (show && archived).then_some(id))
         .collect();
     let mut grouped: HashMap<_, Vec<NarrativeSceneRow>> =
         visible.iter().map(|&id| (id, Vec::new())).collect();
@@ -292,20 +326,23 @@ pub(super) fn narrative_rows(
              SELECT scene_id, prose_anchor_id, row_number() OVER (PARTITION BY scene_id ORDER BY part_order, scene_part_id) AS n
              FROM tl_scene_parts WHERE context_id = ?1 AND prose_anchor_id IS NOT NULL)
          SELECT s.scene_id, s.plan_sort_key, d.chapter_id, d.position, d.doc_id,
-         b.attachment_code, b.start_paragraph_id, b.start_offset
+         b.attachment_code, b.start_paragraph_id, b.start_offset, o.lifecycle = 'archived'
          FROM tl_scenes s JOIN objects o ON o.object_id = s.scene_id
          LEFT JOIN prose p ON p.scene_id = s.scene_id AND p.n = 1
          LEFT JOIN text_anchors a ON a.anchor_id = p.prose_anchor_id
          LEFT JOIN anchor_revisions b ON b.anchor_id = a.anchor_id AND b.binding_no = a.current_binding_no
          LEFT JOIN chapter_docs d ON d.context_id = s.context_id AND d.doc_id = a.doc_id AND d.role_code IN ('main', 'part')
-         WHERE s.context_id = ?1 AND s.planning_code != 'cut' AND o.lifecycle = 'active' AND o.presence = 'present'",
+         WHERE s.context_id = ?1 AND s.planning_code != 'cut' AND o.presence = 'present'
+           AND (o.lifecycle = 'active' OR (?2 AND o.lifecycle = 'archived'))",
     )?;
-    let mut rows = stmt.query([q.context_id.to_bytes()])?;
+    let mut rows = stmt.query(params![q.context_id.to_bytes(), keep_archived])?;
     while let Some(r) = rows.next()? {
         let scene = Uuid::from_bytes(r.get(0)?);
         let key: String = r.get(1)?;
+        let scene_archived: bool = r.get(8)?;
         let Some(chapter) = r.get::<_, Option<[u8; 16]>>(2)?.map(ChapterId::from_bytes) else {
-            if q.from_chapter_id.is_none() && q.to_chapter_id.is_none() {
+            // Cảnh dự kiến ở Lưu trữ chưa có chỗ nào trong bản văn để giữ.
+            if q.from_chapter_id.is_none() && q.to_chapter_id.is_none() && !scene_archived {
                 tail.push((key, scene));
             }
             continue;
@@ -315,6 +352,7 @@ pub(super) fn narrative_rows(
         };
         list.push(NarrativeSceneRow {
             scene,
+            archived: scene_archived,
             key,
             position: r.get(3)?,
             doc: DocId::from_bytes(r.get(4)?),
@@ -329,9 +367,27 @@ pub(super) fn narrative_rows(
     tail.sort_unstable();
     Ok(NarrativeRows {
         chapters: visible,
+        archived,
         groups: grouped,
         tail,
     })
+}
+
+fn narrative_unit(
+    index: std::num::NonZeroU64,
+    chapter_id: Option<ChapterId>,
+    scene_id: Option<Uuid>,
+) -> NarrativeUnit {
+    NarrativeUnit {
+        index,
+        kind: if scene_id.is_some() {
+            NarrativeUnitKind::Scene
+        } else {
+            NarrativeUnitKind::Chapter
+        },
+        chapter_id,
+        scene_id,
+    }
 }
 
 impl NarrativeRows {
@@ -412,6 +468,43 @@ impl NarrativeRows {
             .collect())
     }
 
+    // Hàng đọc kèm Lưu trữ. Mục ở Lưu trữ mang chỉ số của đơn vị còn lại ngay sau nó.
+    fn places(&self, tx: &Connection, context_id: ContextId) -> Result<Vec<UnitPlace>, AppError> {
+        let mut places = Vec::new();
+        let mut index = std::num::NonZeroU64::MIN;
+        let mut push = |chapter_id, scene_id: Option<Uuid>, archived: bool| {
+            places.push(UnitPlace {
+                unit: narrative_unit(index, chapter_id, scene_id),
+                archived,
+            });
+            if !archived {
+                index = index.saturating_add(1);
+            }
+        };
+        let mut orders = Orders::new();
+        for &chapter in &self.chapters {
+            let hidden = self.archived.contains(&chapter);
+            let rows = &self.groups[&chapter];
+            let kept: HashSet<_> = rows
+                .iter()
+                .filter(|r| r.archived)
+                .map(|r| r.scene)
+                .collect();
+            for placed in self.placed(tx, context_id, chapter, &mut orders)? {
+                let archived = hidden || kept.contains(&placed.scene);
+                push(Some(chapter), Some(placed.scene), archived);
+            }
+            // Chương không còn cảnh nào đang dùng là một đơn vị, như `units`.
+            if rows.is_empty() || (!hidden && kept.len() == rows.len()) {
+                push(Some(chapter), None, hidden);
+            }
+        }
+        for &(_, scene) in &self.tail {
+            push(None, Some(scene), false);
+        }
+        Ok(places)
+    }
+
     pub(super) fn units(
         &self,
         tx: &Connection,
@@ -422,16 +515,7 @@ impl NarrativeRows {
         let mut units = Vec::new();
         let mut index = std::num::NonZeroU64::MIN;
         let mut push = |index, chapter_id, scene_id: Option<Uuid>| {
-            units.push(NarrativeUnit {
-                index,
-                kind: if scene_id.is_some() {
-                    NarrativeUnitKind::Scene
-                } else {
-                    NarrativeUnitKind::Chapter
-                },
-                chapter_id,
-                scene_id,
-            });
+            units.push(narrative_unit(index, chapter_id, scene_id));
         };
         for &chapter in &self.chapters {
             let rows = &self.groups[&chapter];

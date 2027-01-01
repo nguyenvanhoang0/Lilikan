@@ -16,16 +16,19 @@ mo_ta = """
 Giá trị của một thuộc tính tại một đơn vị kể, pha before, during hoặc after; status và reason như P-M47; fact_ids là mọi bản ghi đã xét, theo ID.
 Bản ghi có biên đầu và biên cuối cùng một Chương là «chỉ trong Chương này» (P-G14): phủ trọn Chương đó, thắng mọi khoảng đang phủ, và khoảng bị đè không có trong fact_ids. Chương đó không còn trong mạch kể thì bản ghi không phủ đâu cả.
 items chỉ có ở trường nhiều điều (wiki.v1 many): điều chắc chắn trước, rồi điều chưa rõ kèm reason, mỗi nhóm theo mốc đầu; bản ghi cùng giá trị gộp một điều. Khi đó status, value, reason là của điều đầu, fact_ids của mọi điều, và không có conflict.
-base là giá trị nền ở hồ sơ, chỉ có khi status là empty và hồ sơ có ghi trường này. Bên đọc cũ bỏ qua items và base.
+base là giá trị nền ở hồ sơ, chỉ có khi status là empty và hồ sơ có ghi trường này; ở trường một giá trị mà có empty_after_remove thì không có. Bên đọc cũ bỏ qua items và base.
+Biên ở Chương hay cảnh đang Lưu trữ mà còn giữ chỗ tính từ đơn vị kể kế tiếp (timeline.v1 unit_places); không còn đơn vị nào sau nó thì bản ghi bắt đầu ở đó không phủ đâu cả, bản ghi hết ở đó phủ tới hết (P-G71). Biên đã xóa hẳn hay tách khỏi mạch thì vẫn là boundary_missing.
+uncertain_fact_ids là các fact_ids có biên đầu ở Lưu trữ như vậy, ở mọi chỗ bản ghi đó phủ; bản ghi chỉ có biên cuối ở Lưu trữ thì không. Vắng khi không có bản ghi nào.
+empty_after_remove chỉ có (luôn là true) khi status là empty, một bản ghi tác giả đã gỡ phủ chắc chắn chỗ này, và trước đó còn một khoảng đang dùng của cùng trường. Hoàn tác một lượt ghi không tính là gỡ.
 """
 tham_so = { context_id = "Id", profile_id = "Id", attribute_code = "string", chapter_id = "Id?", scene_id = "Id?", phase = "before | during | after" }
 ket_qua = "StateAt"
-nguon = ["moc_fact_states.fact_id", "moc_fact_states.profile_id", "moc_fact_states.attribute_code", "moc_fact_states.value", "moc_fact_states.start_mode", "moc_fact_states.end_mode", "moc_fact_states.line_id", "wiki_attribute_defs.many", "wiki_attributes.value"]
+nguon = ["moc_fact_states.fact_id", "moc_fact_states.profile_id", "moc_fact_states.attribute_code", "moc_fact_states.value", "moc_fact_states.start_mode", "moc_fact_states.end_mode", "moc_fact_states.line_id", "moc_fact_states.removed_utc_ms", "moc_fact_states.removed_reason_code", "wiki_attribute_defs.many", "wiki_attributes.value"]
 
 [phuong_thuc.fact_history]
 mo_ta = """
 Chuỗi bản ghi của một hồ sơ theo thứ tự kể hiện tại; attribute_code trống thì mọi thuộc tính. Xếp theo mã thuộc tính, đầu unknown, rồi start_index tăng dần, rồi đầu không xếp được, cuối cùng fact_id.
-start_index, end_index trống khi biên không có vị trí: chưa rõ, còn tiếp diễn, hoặc Chương hay cảnh đã mất.
+start_index, end_index trống khi biên không có vị trí: chưa rõ, còn tiếp diễn, hoặc Chương hay cảnh đã mất hay đang ở Lưu trữ.
 conflicting: có ít nhất một đơn vị mà state_at trả conflict và bản ghi phủ chắc chắn đơn vị đó với giá trị khác null (sửa 23/12, P-M58). Trường nhiều điều luôn là false.
 Bản ghi «chỉ trong Chương này» có end_index ngay sau đơn vị cuối của Chương, nên khoảng [start_index, end_index) vẫn đúng.
 """

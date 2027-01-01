@@ -3261,7 +3261,8 @@
       "evidence_id": null,
       "created_utc_ms": 1796256000000,
       "line_id": null,
-      "removed_utc_ms": null
+      "removed_utc_ms": null,
+      "removed_reason_code": null
     },
     {
       "fact_id": "1146c4fa-1a96-53e6-a265-76cc51561520",
@@ -3290,7 +3291,8 @@
       "evidence_id": null,
       "created_utc_ms": 1796256000000,
       "line_id": null,
-      "removed_utc_ms": null
+      "removed_utc_ms": null,
+      "removed_reason_code": null
     },
     {
       "fact_id": "00000000-0000-0000-0000-0000000000e5",
@@ -3319,7 +3321,8 @@
       "evidence_id": null,
       "created_utc_ms": 1796256000000,
       "line_id": null,
-      "removed_utc_ms": null
+      "removed_utc_ms": null,
+      "removed_reason_code": null
     },
     {
       "fact_id": "225da00d-9b8e-585a-a70f-80e487c45698",
@@ -3348,7 +3351,8 @@
       "evidence_id": null,
       "created_utc_ms": 1796256000000,
       "line_id": null,
-      "removed_utc_ms": null
+      "removed_utc_ms": null,
+      "removed_reason_code": null
     },
     {
       "fact_id": "4708f9a2-bfc7-5cae-9966-ea384551aead",
@@ -3377,7 +3381,8 @@
       "evidence_id": null,
       "created_utc_ms": 1796256000000,
       "line_id": null,
-      "removed_utc_ms": null
+      "removed_utc_ms": null,
+      "removed_reason_code": null
     },
     {
       "fact_id": "57ed4996-57aa-5467-b7b1-7a639d527476",
@@ -3406,7 +3411,8 @@
       "evidence_id": null,
       "created_utc_ms": 1796256000000,
       "line_id": null,
-      "removed_utc_ms": null
+      "removed_utc_ms": null,
+      "removed_reason_code": null
     }
   ],
   "wiki_attribute_defs": [

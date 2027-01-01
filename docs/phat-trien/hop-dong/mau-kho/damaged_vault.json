@@ -4,6 +4,7 @@
   "check_backup": ["generations", "kind", "newer_unreadable", "other_vaults", "registered_folder"],
   "receipt": {
     "backup_destination": null,
+    "journal": "restored",
     "old_copy_kept": true,
     "replaced": true,
     "settings_lost": false

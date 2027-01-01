@@ -9,10 +9,10 @@ import {
 // Luồng viết của phiếu P-B10 trên bộ lệnh mẫu (dữ liệu giữ trong sessionStorage của tab, như kho trên máy).
 // Bất biến (phien-code.md §6), mỗi bất biến một ca:
 //   B10-1 tạo Truyện, Chương, gõ, chờ nhịp lưu; tải lại và mở lại app đều vào đúng Doc và vị trí;
-//   B10-2 rời Studio trước nhịp lưu vẫn chốt `session_end`: chữ còn khi mở lại Chương;
+//   B10-2 rời Studio trước nhịp lưu vẫn chốt: chữ còn khi mở lại Chương;
 //   B10-3 khởi động không có điểm Viết tiếp thì vào Thư viện và báo lượt thiếu ngữ cảnh.
 // Bất biến kết phiên (17 §5.2, duyệt vòng 1 #81), chạy với móc lỗi/giữ lệnh của bộ lệnh mẫu:
-//   B10-4 cổng kết phiên chờ `session_end`: chưa có kết quả thì chưa rời Doc, vùng viết khóa (C2, C8);
+//   B10-4 cổng kết phiên chờ lượt chốt: chưa có kết quả thì chưa rời Doc, vùng viết khóa (C2, C8);
 //   B10-5 lưu lỗi có thể thử: hủy việc rời Doc, mở lại vùng viết, giữ chữ, hiện lỗi (C1);
 //   B10-6 phiên chỉ xem không đổi đích Viết tiếp cấp không gian (C3);
 //   B10-7 vị trí trong điểm Viết tiếp thuộc revision đã lưu (C4);
@@ -238,7 +238,7 @@ test("B10-2 leaving the studio before the autosave tick still saves the text", a
   await createChapter(page);
   await page.keyboard.type("Chưa tới nhịp lưu");
   await expect(saveStatus(page)).toHaveText("Đang sửa");
-  // Rời Studio ngay: `session_end` chốt chữ dù chưa tới `[luu] tu_luu_lang`.
+  // Rời Studio ngay: cổng kết phiên chốt chữ dù chưa tới `[luu] tu_luu_lang`.
   await page.getByRole("link", { name: "Thư viện", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện");
 
@@ -300,7 +300,7 @@ test("P-C10 does not mark Library readiness when startup resumed writing", async
   ).toHaveLength(0);
 });
 
-test("B10-4 changing chapters waits for session_end and locks the editor meanwhile", async ({
+test("B10-4 changing chapters waits for the closing save and locks the editor meanwhile", async ({
   page,
 }) => {
   await createChapter(page);
@@ -321,7 +321,7 @@ test("B10-4 changing chapters waits for session_end and locks the editor meanwhi
   await freezePageClock(page);
   await page.keyboard.type("Chương A");
   const closeSave = (await calls(page, "edDocSave")).length + 1;
-  await ipc.hold("edDocSave", closeSave, { save_kind: "session_end" });
+  await ipc.hold("edDocSave", closeSave);
   await page.evaluate((hash) => {
     location.hash = hash;
   }, destinationHash);
@@ -360,7 +360,7 @@ test("B10-5 a retryable save error keeps the author in the doc with the text", a
   await page.keyboard.type("Giữ lại");
   await addFault(page, {
     command: "edDocSave",
-    match: { save_kind: "session_end" },
+    match: { save_kind: "auto" },
     code: "db.busy",
   });
   await page.getByRole("link", { name: "Thư viện", exact: true }).click();
@@ -374,10 +374,13 @@ test("B10-5 a retryable save error keeps the author in the doc with the text", a
   await page.getByRole("link", { name: "Thư viện", exact: true }).click();
   await expect(pageTitle(page)).toHaveText("Thư viện");
   // Lượt lỗi được gửi lại nguyên văn, cùng `op_id`, trước lượt mới (MHT-06).
-  const ends = (await calls(page, "edDocSave")).filter(
-    (req) => req.save_kind === "session_end",
-  );
-  expect(ends[1].op_id).toBe(ends[0].op_id);
+  const saves = await calls(page, "edDocSave");
+  expect(saves.map((req) => req.save_kind)).toEqual([
+    "auto",
+    "auto",
+    "session_end",
+  ]);
+  expect(saves[1].op_id).toBe(saves[0].op_id);
   await page.getByRole("link", { name: /^Truyện chưa đặt tên/ }).click();
   await page.getByRole("link", { name: "Chương chưa đặt tên" }).click();
   await expect(editor(page)).toHaveText("Giữ lại nữa");
@@ -738,7 +741,7 @@ async function openCloseQuestion(page) {
   await addFault(page, { command: "cfgDiagMark", hold: true });
   await addFault(page, {
     command: "edDocSave",
-    match: { save_kind: "session_end" },
+    match: { save_kind: "auto" },
     code: "db.busy",
   });
   await page.keyboard.type("!");
@@ -995,15 +998,15 @@ test("B18-3 deleting an empty paragraph then composing records the caret in the 
   await reopenAt(page, { text: "Second", offset: 0 });
 });
 
-// C2: bấm vào vùng viết đã khóa khi lượt chốt `session_end` đang chờ; vị trí của lượt chốt giữ nguyên.
-test("B18-4 a click while session_end is in flight does not move the resume caret", async ({
+// C2: bấm vào vùng viết đã khóa khi lượt chốt đang chờ; vị trí của lượt chốt giữ nguyên.
+test("B18-4 a click while the closing save is in flight does not move the resume caret", async ({
   page,
 }) => {
   await createChapter(page);
   await page.keyboard.type("Mua dau mua.");
   await addFault(page, {
     command: "edDocSave",
-    match: { save_kind: "session_end" },
+    match: { save_kind: "auto" },
     hold: true,
   });
   await page.getByRole("link", { name: "Thư viện", exact: true }).click();
