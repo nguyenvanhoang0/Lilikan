@@ -75,14 +75,14 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-65 | 🟡 | Ray và cột công cụ | Lề cột tính hai lần, «Cảnh dự kiến» rơi xuống hàng hai ở 280 px | đã sửa 30/12 (P-F14) |
 | HD-66 | 🟡 | Ray và cột công cụ | Bấm lại cảnh đang tô thì không bỏ tô | đã sửa 30/12 (P-F14) |
 | HD-67 | 🟡 | Ray và cột công cụ | Cột không có lối sang Timeline đầy đủ | TL nhận: P-E49 |
-| HD-68 | 🟠 | Viết tiếp và thanh trạng thái | Dải báo khi mở lại ở mãi dù đã viết tiếp và lưu; không có nút đóng | TL nhận: P-F20 |
-| HD-69 | 🟠 | Viết tiếp và thanh trạng thái | Dải nói «đang ở Lưu trữ» nhưng không có «Xem trong Lưu trữ»; P-E20 xong mà chưa ai nối | TL nhận: P-F20 |
-| HD-70 | 🟠 | Viết tiếp và thanh trạng thái | Tên Chương dài, lại ghi hai lần, đẩy số tiếng, đoạn, phiên bản vào ⋯ | TL nhận: P-F20 |
+| HD-68 | 🟠 | Viết tiếp và thanh trạng thái | Dải báo khi mở lại ở mãi dù đã viết tiếp và lưu; không có nút đóng | đã sửa 01/01 (P-F20) |
+| HD-69 | 🟠 | Viết tiếp và thanh trạng thái | Dải nói «đang ở Lưu trữ» nhưng không có «Xem trong Lưu trữ»; P-E20 xong mà chưa ai nối | đã sửa 01/01 (P-F20) |
+| HD-70 | 🟠 | Viết tiếp và thanh trạng thái | Tên Chương dài, lại ghi hai lần, đẩy số tiếng, đoạn, phiên bản vào ⋯ | đã sửa 01/01 (P-F20) |
 | HD-71 | 🟠 | Viết tiếp và thanh trạng thái | Thanh trạng thái chỉ có ở Soạn thảo; TL chọn sửa app hay thiết kế | mở, chờ chủ dự án |
-| HD-72 | 🟡 | Viết tiếp và thanh trạng thái | Số tiếng, đoạn, phiên bản không mở cột nào; trong ⋯ trông như bấm được | đã sửa một phần 30/12 (Số tiếng, Phiên bản: P-E27, P-E25); TL nhận: P-F20 (dòng trong ⋯); còn Vị trí đoạn, nên vào P-F72 |
-| HD-73 | 🟡 | Viết tiếp và thanh trạng thái | Ổn, đang chờ, lỗi chỉ khác màu chấm; thiết kế khác cả hình, lỗi chữ đậm | TL nhận: P-F20 |
-| HD-74 | 🟡 | Viết tiếp và thanh trạng thái | Thanh hở 32 px hai bên, 16 px phía trên | TL nhận: P-F01 |
-| HD-75 | 🟡 | Viết tiếp và thanh trạng thái | Thẻ lỗi đọc: «Thử lại» xong focus về `body` | TL nhận: P-F20 |
+| HD-72 | 🟡 | Viết tiếp và thanh trạng thái | Số tiếng, đoạn, phiên bản không mở cột nào; trong ⋯ trông như bấm được | đã sửa một phần 01/01 (Số tiếng, Phiên bản: P-E27, P-E25; dòng trong ⋯: P-F20); còn Vị trí đoạn, nên vào P-E85 Phần 2 |
+| HD-73 | 🟡 | Viết tiếp và thanh trạng thái | Ổn, đang chờ, lỗi chỉ khác màu chấm; thiết kế khác cả hình, lỗi chữ đậm | đã sửa 01/01 (P-F20); Tương phản cao: HD-477 |
+| HD-74 | 🟡 | Viết tiếp và thanh trạng thái | Thanh hở 32 px hai bên, 16 px phía trên | đã sửa 01/01 (P-F01, P-F63) |
+| HD-75 | 🟡 | Viết tiếp và thanh trạng thái | Thẻ lỗi đọc: «Thử lại» xong focus về `body` | đã sửa 01/01 (P-F20); lúc bấm «Viết tiếp» gặp lỗi: HD-476 |
 | HD-76 | 🟡 | Viết tiếp và thanh trạng thái | Cài đặt không có cỡ và chỗ đứng của thanh; chưa có phiếu | mở, chờ chủ dự án |
 | HD-77 | 🟠 | Khung app | Vòng focus trên thanh điều hướng ở chủ đề Sáng chỉ đạt 1,61 : 1, gần như không thấy | đã sửa 31/12 (P-F22) |
 | HD-78 | 🟠 | Khung app | Đang viết mà nút «Trở lại vùng viết» mờ, ghi «Chưa mở tài liệu nào»; P-E81 chưa kể Soạn thảo | đã sửa 31/12 (P-E81) |
@@ -479,7 +479,10 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-469 | 🟡 | Soạn thảo: vùng viết | Menu «Thêm»: «Liên kết…», «Xóa định dạng» lệch trái 24 px so với hai mục trên; nên vào P-F94 hàng 13 | TL nhận: P-F94 |
 | HD-470 | 🟠 | Soạn thảo: tab và khung | Hộp đóng tab hứa «Viết tiếp vẫn mở lại đúng bản và vị trí này», nhưng Viết tiếp mở bài sửa gần nhất, có thể là Chương khác; nên sửa cả A0, vào P-F91 Phần 3 ca 6 | TL nhận: P-F91 |
 | HD-471 | 🟡 | Soạn thảo: tab và khung | Mở lại app vào tab trống, tab màn hay kho chỉ đọc, hoặc mở Chương ở kho chỉ đọc: focus ở `body`, Tab về thanh điều hướng; nên vào P-F94 hàng 2 | TL nhận: P-F91 |
-| HD-472 | 🟠 | Ray và cột công cụ | Đang Tập trung: «Thêm cảnh dự kiến», «Phiên bản…» ở Bảng lệnh và Ctrl+Shift+L chạy ở cột đang cất; tên cảnh gõ tiếp rơi vào bản văn; nên vào P-F91 Phần 2 | mở |
-| HD-473 | 🟠 | Ray và cột công cụ | Cửa sổ lớn của Timeline che thông báo: xóa, thêm, chuyển cảnh xong không thấy câu báo, không bấm được Hoàn tác; nên vào P-F79 Phần 2 | mở |
-| HD-474 | 🟠 | Ray và cột công cụ | Ẩn nút khỏi ray rồi bấm «v1 · bản chính», «26 tiếng» ở thanh trạng thái: không có gì, không câu nào; A0 vẫn mở cột; nên vào P-F94 hàng 7 | mở |
-| HD-475 | 🟡 | Ray và cột công cụ | Chỉ nhóm «Chưa phân bổ» đọc lỗi mà mất cả cột, kể cả cảnh đã đọc xong; nên vào P-F79 Phần 2 | mở |
+| HD-472 | 🟠 | Ray và cột công cụ | Đang Tập trung: «Thêm cảnh dự kiến», «Phiên bản…» ở Bảng lệnh và Ctrl+Shift+L chạy ở cột đang cất; tên cảnh gõ tiếp rơi vào bản văn; nên vào P-F91 Phần 2 | TL nhận: P-F91 |
+| HD-473 | 🟠 | Ray và cột công cụ | Cửa sổ lớn của Timeline che thông báo: xóa, thêm, chuyển cảnh xong không thấy câu báo, không bấm được Hoàn tác; nên vào P-F79 Phần 2 | TL nhận: P-F94 |
+| HD-474 | 🟠 | Ray và cột công cụ | Ẩn nút khỏi ray rồi bấm «v1 · bản chính», «26 tiếng» ở thanh trạng thái: không có gì, không câu nào; A0 vẫn mở cột; nên vào P-F94 hàng 7 | TL nhận: P-F94 |
+| HD-475 | 🟡 | Ray và cột công cụ | Chỉ nhóm «Chưa phân bổ» đọc lỗi mà mất cả cột, kể cả cảnh đã đọc xong; nên vào P-F79 Phần 2 | TL nhận: P-F94 |
+| HD-476 | 🟡 | Viết tiếp và thanh trạng thái | Bấm «Viết tiếp» gặp lỗi: focus về `body`, Tab bỏ qua «Thử lại», «Thử lại» không mở bài; nên vào P-F94 hàng 6 | mở |
+| HD-477 | 🟡 | Viết tiếp và thanh trạng thái | Tương phản cao: chấm «đã lưu» và ô vuông báo lỗi trùng màu nền thanh, mất hẳn; nên vào P-F42 cạnh hàng 2i, 2l | mở |
+| HD-478 | 🟡 | Viết tiếp và thanh trạng thái | Dòng «Viết tiếp»: tên Chương dài cắt mất câu «chỗ viết trước không còn mở được», chú giải cũng không có; nên vào P-F97 hàng 9 | mở |
