@@ -28,6 +28,16 @@ pub(crate) fn jour_note_list(
     commands::jour_note_list(&Journey::new(&session.vault, session.library_id()?), req)
 }
 
+// Đầu trang Thư viện gọi; dò bài của từng phiên có ghi chú nên không chạy trên luồng cửa sổ.
+#[tauri::command(async)]
+pub(crate) fn jour_note_latest_get(
+    state: State<'_, AppState>,
+    req: JourNoteLatestGetReq,
+) -> Result<JourNoteLatestGetRes, AppError> {
+    let session = state.session()?;
+    commands::jour_note_latest_get(&Journey::new(&session.vault, session.library_id()?), req)
+}
+
 #[tauri::command]
 pub(crate) fn jour_note_add(
     state: State<'_, AppState>,

@@ -229,7 +229,9 @@ test("empty sessions, story filter and geometry at 840px", async ({
   page: p,
 }) => {
   await p.setViewportSize({ width: 840, height: 720 });
-  await faults(p, [{ command: "jourSessionList", patch: { sessions: [] } }]);
+  // Cả Truyện lẫn mọi phạm vi đều chưa có phiên nào (P-F49, ca 3).
+  const blank = { command: "jourSessionList", patch: { sessions: [] } };
+  await faults(p, [blank, blank]);
   await p.goto(url);
   await save(p, "800");
   const box = async (l) => {

@@ -226,6 +226,52 @@ pub fn jour_note_list(j: &Journey<'_>, req: JourNoteListReq) -> Result<JourNoteL
     })
 }
 
+/// Yêu cầu đọc ghi chú mới nhất ở một phiên có sửa bài.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct JourNoteLatestGetReq {
+    pub doc_id: DocId,
+}
+
+/// Ghi chú mới nhất kèm phiên và ngày bắt đầu của phiên.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct JourLatestNote {
+    pub session_id: Uuid,
+    pub note_no: i64,
+    pub body: String,
+    pub local_day: String,
+    pub created_utc_ms: UtcMs,
+}
+
+/// Kết quả đọc ghi chú mới nhất; trống khi không phiên nào của bài có ghi chú.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct JourNoteLatestGetRes {
+    pub note: Option<JourLatestNote>,
+}
+
+/// Đọc ghi chú mới nhất ở một phiên có sửa bài. Không cần bật Hành trình viết.
+pub fn jour_note_latest_get(
+    j: &Journey<'_>,
+    req: JourNoteLatestGetReq,
+) -> Result<JourNoteLatestGetRes, AppError> {
+    let note = j
+        .latest_session_note(req.doc_id)?
+        .map(|latest| {
+            super::check_number(latest.note.note_no, "note_no")?;
+            Ok::<_, AppError>(JourLatestNote {
+                session_id: latest.session_id,
+                note_no: latest.note.note_no,
+                body: latest.note.body,
+                local_day: latest.local_day,
+                created_utc_ms: latest.note.created_utc_ms,
+            })
+        })
+        .transpose()?;
+    Ok(JourNoteLatestGetRes { note })
+}
+
 /// Yêu cầu thêm ghi chú một lần.
 #[derive(Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -233,6 +279,9 @@ pub struct JourNoteAddReq {
     pub op_id: OpId,
     pub session_id: Uuid,
     pub body: String,
+    /// Giờ tạo cũ của ghi chú vừa xóa, chỉ dùng khi Hoàn tác; vắng là lấy giờ lúc ghi.
+    #[ts(optional)]
+    pub created_utc_ms: Option<UtcMs>,
 }
 
 /// Kết quả thêm ghi chú một lần.
@@ -242,14 +291,17 @@ pub struct JourNoteAddRes {
     pub note_no: i64,
 }
 
-/// Thêm ghi chú một lần. Khi tắt trả `module.off`, giữ nguyên lỗi ca dùng.
+/// Thêm ghi chú một lần. Khi tắt trả `module.off`, giờ tạo ngoài miền số IPC trả `input.invalid`, giữ nguyên
+/// lỗi ca dùng.
 pub fn jour_note_add(
     j: &Journey<'_>,
     req: JourNoteAddReq,
     now: UtcMs,
 ) -> Result<JourNoteAddRes, AppError> {
+    let created = req.created_utc_ms.unwrap_or(now);
+    super::check_number(created, "created_utc_ms")?;
     Ok(JourNoteAddRes {
-        note_no: j.add_note(Some(req.op_id.0), req.session_id, &req.body, now)?,
+        note_no: j.add_note(Some(req.op_id.0), req.session_id, &req.body, created)?,
     })
 }
 

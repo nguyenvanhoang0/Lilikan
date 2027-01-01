@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, untrack, type Snippet } from "svelte";
+  import { onMount, tick, untrack, type Snippet } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import { newOpId } from "../../bridge/commands";
   import { isAppError } from "../../bridge/gen/commands";
@@ -36,6 +36,7 @@
   let line = $state("");
   let failed = $state(false);
   let saving = $state(false);
+  let opener = $state<HTMLSpanElement>();
   let alive = true;
   let today = $state(localDay(Date.now()));
   type Form = {
@@ -195,6 +196,12 @@
     };
     void send();
   }
+  // Nút «Hoàn tác» hay «Thử lại» vừa bấm đã biến mất, còn nút mở hộp vừa hết mờ (phiếu P-F49, ca 16).
+  async function refocus() {
+    await tick();
+    if (globalThis.document.activeElement === globalThis.document.body)
+      opener?.querySelector("button")?.focus();
+  }
   async function undo(
     change: GoalChange,
     previous: JourneyGoal | undefined,
@@ -229,25 +236,31 @@
         });
     } finally {
       await reloadAfterWrite();
+      await refocus();
     }
   }
 </script>
 
 <svelte:window onfocus={wake} />
 {#snippet goalButton()}
-  <Button
-    label={t("journey.goal.open")}
-    disabled={disabled || saving || !ready || !goals}
-    onclick={() => {
-      if (goals) form = { goals };
-    }}
-  />
+  <span class="opener" bind:this={opener}>
+    <Button
+      label={t("journey.goal.open")}
+      disabled={disabled || saving || !ready || !goals}
+      onclick={() => {
+        if (goals) form = { goals };
+      }}
+    />
+  </span>
 {/snippet}
 {#snippet goalLine()}
   {#if failed}
     <div role="alert">
       {t("journey.goal.error")}
-      <Button label={t("journey.retry")} onclick={() => void refresh()} />
+      <Button
+        label={t("journey.retry")}
+        onclick={() => void refresh().then(refocus)}
+      />
     </div>
   {:else if line}<p>{line}</p>{/if}
 {/snippet}
@@ -267,6 +280,11 @@
 {/if}
 
 <style>
+  /* Chỉ để tìm lại nút khi trả tiêu điểm. */
+  .opener {
+    display: contents;
+  }
+
   p,
   div {
     margin: 0 0 var(--space-3);

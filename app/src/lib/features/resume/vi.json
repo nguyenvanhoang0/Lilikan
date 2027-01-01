@@ -21,6 +21,8 @@
   "resume.doc.from_toc": "Mở từ Mục lục luôn mở bản chính. Chỉ khi bạn gõ ở đây, điểm Viết tiếp trên máy này mới dời sang bản này.",
   "resume.doc.trunk": "Trục chính",
   "resume.doc.version": "{version} · {kind}",
+  "resume.journey.hide_note": "Ẩn ghi chú này",
+  "resume.journey.pin": "{name} · {day}",
   "resume.library": "Thư viện",
   "resume.notice.archived": "Bản đang viết lần trước đang ở Lưu trữ nên mở bản chính {main} từ đầu Chương.",
   "resume.notice.document_start": "Không tìm lại được đoạn đang viết lần trước nên mở {version} từ đầu Chương.",

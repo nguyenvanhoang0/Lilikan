@@ -489,3 +489,50 @@ fn three_years_of_sessions_use_a_fixed_number_of_queries() {
     );
     check(finished, recent, [0, 0], nowhere);
 }
+
+// Nghiệm thu P-F49, ca 9: ghi chú mới nhất theo giờ tạo rồi số, ở mọi phiên có sửa bài kể cả phiên đang mở và
+// phiên bắt đầu ở bài khác; phiên không sửa bài thì không tính.
+#[test]
+fn the_latest_note_belongs_to_a_session_that_edited_the_doc() {
+    let (_dir, vault) = open_vault();
+    let journey = Journey::new(&vault, LIBRARY);
+    assert_eq!(journey.latest_session_note(OTHER_DOC).unwrap(), None);
+
+    let old = fixture_session(&vault, "writing", START - DAY_MS, Some(START - DAY_MS + 1));
+    let mut recorder = SessionRecorder::open(&vault).unwrap();
+    write(&mut recorder, DOC, IN_STORY, 0, 2, 1);
+    write(&mut recorder, OTHER_DOC, IN_STORY, 3 * MINUTE_MS, 2, 1);
+    recorder.flush().unwrap();
+    let open = listed(&journey, DAY, OutputScope::All)
+        .into_iter()
+        .find(|session| session.open)
+        .unwrap()
+        .session_id;
+
+    let latest = |doc| {
+        journey
+            .latest_session_note(doc)
+            .unwrap()
+            .map(|found| (found.session_id, found.note.note_no, found.note.body))
+    };
+    // Phiên cũ chỉ có bài lúc bắt đầu, không có dòng đếm.
+    journey.add_session_note(old, "older", START).unwrap();
+    assert_eq!(latest(DOC), Some((old, 1, "older".into())));
+    assert_eq!(latest(OTHER_DOC), None);
+
+    journey.add_session_note(open, "first", START + 5).unwrap();
+    journey.add_session_note(open, "second", START + 5).unwrap();
+    for doc in [DOC, OTHER_DOC] {
+        assert_eq!(latest(doc), Some((open, 2, "second".into())));
+    }
+    // Giờ tạo đứng trước số thứ tự: ghi chú được Hoàn tác mang giờ cũ nên không nhảy lên đầu.
+    journey
+        .add_session_note(open, "restored", START + 1)
+        .unwrap();
+    assert_eq!(latest(DOC), Some((open, 2, "second".into())));
+    let found = journey.latest_session_note(DOC).unwrap().unwrap();
+    assert_eq!(
+        (found.local_day.as_str(), found.note.created_utc_ms),
+        (DAY, START + 5)
+    );
+}

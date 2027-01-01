@@ -1,0 +1,168 @@
+{
+  "steps": [
+    {
+      "command": "jour_note_latest_get",
+      "req": {
+        "doc_id": "@doc"
+      },
+      "expect": {
+        "note": null
+      }
+    },
+    {
+      "command": "jour_note_list",
+      "req": {
+        "session_id": "@session"
+      },
+      "expect": {
+        "notes": []
+      }
+    },
+    {
+      "command": "jour_note_add",
+      "req": {
+        "op_id": "@first",
+        "session_id": "@session",
+        "body": "mai cho Hạnh phát hiện lá thư",
+        "created_utc_ms": 1000
+      },
+      "expect": {
+        "note_no": 1
+      }
+    },
+    {
+      "command": "jour_note_add",
+      "req": {
+        "op_id": "@second",
+        "session_id": "@session",
+        "body": "sửa lại đoạn cầu",
+        "created_utc_ms": 2000
+      },
+      "expect": {
+        "note_no": 2
+      }
+    },
+    {
+      "command": "jour_note_add",
+      "req": {
+        "op_id": "@second",
+        "session_id": "@session",
+        "body": "sửa lại đoạn cầu",
+        "created_utc_ms": 2000
+      },
+      "expect": {
+        "note_no": 2
+      }
+    },
+    {
+      "command": "jour_note_edit",
+      "req": {
+        "op_id": "@edit",
+        "session_id": "@session",
+        "note_no": 1,
+        "body": "mai cho Hạnh tìm thấy lá thư"
+      },
+      "expect": {}
+    },
+    {
+      "command": "jour_note_delete",
+      "req": {
+        "op_id": "@delete",
+        "session_id": "@session",
+        "note_no": 1
+      },
+      "expect": {}
+    },
+    {
+      "command": "jour_note_delete",
+      "req": {
+        "op_id": "@delete",
+        "session_id": "@session",
+        "note_no": 1
+      },
+      "error": "notfound.object"
+    },
+    {
+      "command": "jour_note_edit",
+      "req": {
+        "op_id": "@late",
+        "session_id": "@session",
+        "note_no": 1,
+        "body": "x"
+      },
+      "error": "notfound.object"
+    },
+    {
+      "command": "jour_note_add",
+      "req": {
+        "op_id": "@restore",
+        "session_id": "@session",
+        "body": "mai cho Hạnh tìm thấy lá thư",
+        "created_utc_ms": 1000
+      },
+      "expect": {
+        "note_no": 3
+      }
+    },
+    {
+      "command": "jour_note_list",
+      "req": {
+        "session_id": "@session"
+      },
+      "expect": {
+        "notes": [
+          {
+            "note_no": 2,
+            "body": "sửa lại đoạn cầu",
+            "created_utc_ms": 2000
+          },
+          {
+            "note_no": 3,
+            "body": "mai cho Hạnh tìm thấy lá thư",
+            "created_utc_ms": 1000
+          }
+        ]
+      }
+    },
+    {
+      "command": "jour_note_latest_get",
+      "req": {
+        "doc_id": "@doc"
+      },
+      "expect": {
+        "note": {
+          "session_id": "@session",
+          "note_no": 2,
+          "body": "sửa lại đoạn cầu",
+          "local_day": "@day",
+          "created_utc_ms": 2000
+        }
+      }
+    },
+    {
+      "command": "jour_note_latest_get",
+      "req": {
+        "doc_id": "@other"
+      },
+      "expect": {
+        "note": null
+      }
+    },
+    {
+      "command": "jour_note_list",
+      "req": {
+        "session_id": "@other"
+      },
+      "error": "notfound.object"
+    },
+    {
+      "command": "jour_note_add",
+      "req": {
+        "op_id": "@lost",
+        "session_id": "@other",
+        "body": "x"
+      },
+      "error": "notfound.object"
+    }
+  ]
+}
