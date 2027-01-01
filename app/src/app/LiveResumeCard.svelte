@@ -2,6 +2,7 @@
      viện, nơi có một dòng dưới tiêu đề và nút «Viết tiếp» (phiếu P-E73, quyết định TL 31/12). -->
 <script lang="ts">
   import { tick } from "svelte";
+  import { appCommands } from "../lib/bridge/app-commands";
   import type { WritingCommands } from "../lib/bridge/commands";
   import { rowName } from "../lib/features/archive/labels";
   import { findRow } from "../lib/features/archive/vault-list";
@@ -13,6 +14,8 @@
   import type { Snippet } from "svelte";
   import { versionName } from "../lib/features/versions/labels";
   import { t } from "../lib/i18n/translate";
+  import { paintPart } from "../lib/shell/first-paint.svelte";
+  import { remembered } from "../lib/shell/session-memory";
   import type { DocTarget } from "../lib/types/gen/DocTarget";
   import { WORKSPACE_KEY } from "../lib/workspace/writing-session";
 
@@ -31,7 +34,25 @@
     timeStyle: "short",
   });
 
-  let found = $state.raw<ResumeState>({ kind: "loading" });
+  // Điểm đọc được gần nhất, giữ trong phiên (phiếu P-E79). Mục ở Lưu trữ giữ mã chứ không giữ hàm mở: hàm thuộc
+  // về lần dựng này.
+  type Found =
+    | { readonly kind: "none" }
+    | {
+        readonly kind: "archived";
+        readonly line: string;
+        readonly id: string;
+      }
+    | {
+        readonly kind: "point";
+        readonly line: string;
+        readonly detail: string;
+        readonly note: string | null;
+      };
+  const memory = remembered<Found>(appCommands(), "resume.card");
+  const settle = paintPart(memory.data !== null);
+  // `null`: chưa đọc xong lần nào trong phiên.
+  let found = $state.raw<Found | null>(memory.data);
   let error = $state.raw<unknown>(null);
   let attempt = $state(0);
   let busy = $state(false);
@@ -54,7 +75,7 @@
     return draftStandIn(line);
   }
 
-  async function read(): Promise<ResumeState> {
+  async function read(): Promise<Found> {
     const res = await commands.edResumeGet({
       workspace_key: WORKSPACE_KEY,
       scope: { kind: "space" },
@@ -70,7 +91,7 @@
         line: row
           ? t("resume.card.archived", { name: rowName(row) })
           : t("resume.card.archived_unnamed"),
-        view: () => onarchive(item.id),
+        id: item.id,
       };
     }
     const { target, version_id, revision_id } = res.point;
@@ -125,9 +146,13 @@
 
   // Thay nội dung đầu trang. Nút vừa bấm biến mất cùng focus thì đưa focus tới nút của chỗ viết tiếp, không còn gì thì
   // tới tiêu đề Thư viện; focus đang ở nơi khác thì để yên (phiếu P-F20, hàng 6).
-  async function show(next: ResumeState): Promise<void> {
+  async function show(next: Found): Promise<void> {
     const { document } = globalThis;
-    const held = document.activeElement?.closest("[data-resume-line]") != null;
+    const held =
+      document.activeElement?.closest(
+        "[data-resume-line], [data-resume-failed]",
+      ) != null;
+    memory.data = next;
     found = next;
     error = null;
     await tick();
@@ -143,12 +168,14 @@
     void attempt;
     let stopped = false;
     read().then(
-      (next) => {
-        if (!stopped) void show(next);
-      },
-      (received: unknown) => {
-        if (!stopped) error = received;
-      },
+      (next) =>
+        settle(() => {
+          if (!stopped) void show(next);
+        }),
+      (received: unknown) =>
+        settle(() => {
+          if (!stopped) error = received;
+        }),
     );
     return () => {
       stopped = true;
@@ -167,11 +194,21 @@
     }
   }
 
+  // Đọc lại hay mở bị lỗi thì điểm đã biết vẫn dùng được, lỗi đứng dưới nó (phiếu P-E79).
+  const failed = $derived(
+    error === null ? null : { error, retry: () => (attempt += 1) },
+  );
+  function stateOf(known: Found | null): ResumeState {
+    if (known?.kind === "point") return { ...known, failed };
+    if (known?.kind === "archived") {
+      const { kind, line, id } = known;
+      return { kind, line, view: () => onarchive(id), failed };
+    }
+    if (failed) return { kind: "error", ...failed };
+    return { kind: known === null ? "loading" : "none" };
+  }
   const head = $derived<ResumeHead>({
-    state:
-      error !== null
-        ? { kind: "error", error, retry: () => (attempt += 1) }
-        : found,
+    state: stateOf(found),
     busy,
     open: () => void open(),
   });

@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 use tauri::State;
 use uuid::Uuid;
 
-use super::{Registry, RegistryEntry, VAULTS_DIRECTORY, registry_key};
+use super::{Registry, RegistryEntry, VAULTS_DIRECTORY, machine_settings, registry_key};
 use crate::{
     backup::manual::DESTINATION,
     state::{AppState, utc_now_ms},
@@ -196,12 +196,14 @@ pub(crate) fn vault_registry_set_primary(
             // Kho này nhận nơi lưu trước, kho cũ bỏ sau: ngắt giữa chừng thì gửi lại làm nốt, không mất nơi lưu.
             let new = Vault::open(workspace(&entry))?;
             set_destination(&new, req.op_id, &destination)?;
+            machine_settings::keep_copy(data, Some(entry.vault_id), &new);
             if let Ok(session) = state.session()
                 && session.vault_id == Some(entry.vault_id)
             {
                 session.automatic.destination_saved(&destination);
             }
             set_destination(&old, req.op_id, "")?;
+            machine_settings::keep_copy(data, Some(previous.vault_id), &old);
         }
     }
     for kept in &mut registry.file.vaults {

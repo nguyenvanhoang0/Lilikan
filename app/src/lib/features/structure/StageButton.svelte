@@ -11,14 +11,17 @@
     chapter: StructureChapter;
     // Tên Chương để đọc, đã qua t().
     name: string;
+    // Nhãn đang ghi, hiện thay nhãn của lõi.
+    sending?: Stage | undefined;
     pubEnabled: boolean;
     readOnly: boolean;
     onselect: (stage: Stage) => void;
   }
 
-  let { chapter, name, pubEnabled, readOnly, onselect }: Props = $props();
+  let { chapter, name, sending, pubEnabled, readOnly, onselect }: Props =
+    $props();
 
-  const stage = $derived(currentStage(chapter));
+  const stage = $derived(sending ?? currentStage(chapter));
   const text = $derived(t(`structure.stage.${stage}`));
   const label = $derived(
     t("structure.stage.button", { chapter: name, stage: text }),

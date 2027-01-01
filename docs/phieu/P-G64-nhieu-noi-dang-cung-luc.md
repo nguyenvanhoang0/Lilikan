@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-31 10:15 (UTC+07:00)
 - **Ảnh hưởng đến** Tiến độ, Phiên bản, Soạn thảo.
-- **Bản sửa của** Không có. Chủ dự án chốt 31/12 10:05, câu 14 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). Đặc tả 09 dòng 1206 xếp nhiều đích vào Nâng cao: nay có từ bản đầu, ở mọi mức. TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md). Hàng 13, 14 từ [đối chiếu mục đích 1/1 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1010-tien-do-dang.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 31/12 10:05, câu 14 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). Đặc tả 09 dòng 1206 xếp nhiều đích vào Nâng cao: nay có từ bản đầu, ở mọi mức. TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md). Hàng 13, 14 từ [đối chiếu mục đích 1/1 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1010-tien-do-dang.md). TL sửa 1/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1130.md).
 
 - **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F57](P-F57-ghi-lan-dang-dung-ban.md), [P-G61](P-G61-chuong-da-sua-sau-khi-dang.md); **Mở khóa** —
+- **Cần có trước** [P-G35](P-G35-ghi-ban-thao-nhap-vao-truyen.md), [P-F57](P-F57-ghi-lan-dang-dung-ban.md), [P-G61](P-G61-chuong-da-sua-sau-khi-dang.md); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -70,7 +70,7 @@ Truyện đăng ở «Trang tác giả» và «Diễn đàn». Tối nay đăng 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05, MHT-06; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI; tối đa 20 nơi.
-- **Ngoài miền:** lịch đăng; gỡ và đăng lại; nơi đăng cho bản dịch; tự đăng lên web.
+- **Ngoài miền:** lịch đăng; gỡ rồi đăng lại sau khi gỡ; nơi đăng cho bản dịch; tự đăng lên web.
 
 ## Tiến độ
 

@@ -237,6 +237,28 @@ fn checks_batch_bounds_and_reads_redirects_missing_and_archived_cards() {
 }
 
 #[test]
+fn a_search_without_accents_finds_both_names_and_marks_the_exact_one() {
+    // Nghiệm thu P-G47 ca 10, Bất biến 3. Hồi quy, xanh trên mã cũ.
+    let (_dir, vault) = vault();
+    create(&vault, STORY, HANH, "Thanh", &["character"]);
+    create(&vault, STORY, OTHER_PROFILE, "Thành", &["character"]);
+    let reader = provider();
+    vault
+        .write(DbFile::Workspace, |tx| {
+            for (text, exact) in [
+                ("thanh", vec![(HANH, true), (OTHER_PROFILE, false)]),
+                ("thành", vec![(OTHER_PROFILE, true), (HANH, false)]),
+            ] {
+                let found = reader.find_by_name(tx, find(text))?;
+                let found: Vec<_> = found.iter().map(|m| (m.profile_id, m.exact)).collect();
+                assert_eq!(found, exact);
+            }
+            Ok(())
+        })
+        .unwrap();
+}
+
+#[test]
 fn returns_both_alex_profiles_and_resolves_confirmed_names_without_duplicates() {
     // Nghiệm thu P-M19: một ứng viên cho mỗi hồ sơ khớp, kể cả tên qua gộp.
     let (_dir, vault) = vault();

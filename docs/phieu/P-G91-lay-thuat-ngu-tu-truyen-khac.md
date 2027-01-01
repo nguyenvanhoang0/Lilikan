@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 11:35 (UTC+07:00)
 - **Ảnh hưởng đến** Thuật ngữ bản dịch.
-- **Bản sửa của** Không có. MD-354 ở [đối chiếu mục đích 1/1 11:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1115-ban-dich.md). Khuôn: ca 6 của [P-F96](P-F96-lich-dat-ngay-va-lay-tu-truyen-khac.md).
+- **Bản sửa của** Không có. MD-354 ở [đối chiếu mục đích 1/1 11:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1115-ban-dich.md). Khuôn: ca 6 của [P-F96](P-F96-lich-dat-ngay-va-lay-tu-truyen-khac.md). TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md).
 
 - **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F76](P-F76-thuat-ngu-danh-sach-va-trang-doc.md); **Mở khóa** —
@@ -27,16 +27,17 @@ Dịch xong phần một với 60 thuật ngữ, có ghi chú. Mở bảng của
 |---|---|---|
 | 1 | Ca ở Mục tiêu; Hoàn tác | như Mục tiêu; gỡ đúng các mục vừa lấy, mục đã sửa sau đó thì giữ và nêu tên |
 | 2 | Chỉ lấy mục Đã duyệt của cặp ngôn ngữ đang xem | giữ ghi chú, vào thẳng trạng thái Đã duyệt |
-| 3 | Mục trùng tên gốc | bỏ qua, nêu tên, không đổi cách dịch đang có |
-| 4 | Mục gắn hồ sơ Wiki của Truyện kia | vào thành mục chưa gắn hồ sơ; Truyện này có đúng một hồ sơ cùng tên thì gợi ý gắn, không tự gắn |
-| 5 | Truyện kia không có mục nào cho cặp này; chỉ có một Truyện; Truyện kia ở Lưu trữ | mờ trong danh sách kèm lý do; mục lệnh mờ; không hiện |
+| 3 | Mục trùng tên gốc | bảng này đã có mục Đã duyệt hay Đề xuất thì bỏ qua, nêu tên; mới có «Từ chối» thì vẫn lấy. Bảng kia có hai cách dịch cùng duyệt thì lấy cả hai |
+| 4 | Mục gắn hồ sơ Wiki của Truyện kia | vào thành mục chưa gắn hồ sơ; Truyện này có đúng một hồ sơ cùng tên thì bước xem trước có «Gắn luôn 41 mục vào hồ sơ cùng tên», chọn sẵn, kể tên được, chung một Hoàn tác |
+| 4b | Lấy 58 mục, 41 mục có hồ sơ cùng tên, 2 tên trùng nhiều hồ sơ | 41 hồ sơ hết «Chưa có tên đích» và có «Tên theo ngôn ngữ»; hai tên trùng để chưa gắn |
+| 5 | Truyện kia không có mục nào cho cặp này; chỉ có một Truyện; Truyện kia ở Lưu trữ | mờ trong danh sách kèm lý do; mục lệnh mờ; **hiện**, ghi «Lưu trữ», chọn được, như ca 8 của [P-F96](P-F96-lich-dat-ngay-va-lay-tu-truyen-khac.md) |
 | 6 | Sau đó sửa ở một trong hai bảng | bảng kia không đổi |
 | 7 | Gửi lại cùng `op_id`; kho chỉ đọc; Thuật ngữ tắt | một lượt; mờ kèm lý do; không có lối |
 | 8 | 2.000 mục | một giao dịch; ghi số đo |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m10_tr/` và bộ thử; `src-tauri/src/translation.rs`, `main.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh, phiếu cho phép); `app/src/lib/features/translation-terms/`, `app/src/lib/bridge/`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/modules/m10_tr/` và bộ thử; `src-tauri/src/translation.rs`, `main.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh, phiếu cho phép), `docs/phat-trien/sqlite/danh_muc_ma.toml` (một loại sự kiện, phiếu cho phép); `app/src/lib/features/translation-terms/`, `app/src/lib/bridge/`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
 
 ## Hợp đồng
 

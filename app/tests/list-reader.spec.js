@@ -120,7 +120,8 @@ test.describe("choosing", () => {
     await openPaused(page);
     // Chương 2 trả sau 1.000 ms.
     await item(page, 2).click();
-    await page.clock.runFor(200);
+    // Khung chờ một nhịp trước khi đọc, rồi chữ chờ hiện muộn thêm `hien_dang_tai` (phiếu P-E79).
+    await page.clock.runFor(500);
     await expect(reader(page).getByRole("status")).toBeVisible();
     await item(page, 3).click();
     await page.clock.runFor(50);

@@ -131,7 +131,7 @@
     return current === null ? null : parentFolder(current);
   });
   const run = new JobRun<Intent>();
-  // Mã các bản đã thử phục hồi mà không đọc được.
+  // Thư mục của các bản đã thử phục hồi mà không đọc được.
   const unreadable = new SvelteSet<string>();
   const job = $derived(run.job);
   let minimized = $state(false);
@@ -181,7 +181,7 @@
         ? restoreError(
             job.status.error,
             libraryRow.listing.generations.some(
-              ({ id }) => !unreadable.has(id),
+              ({ directory }) => !unreadable.has(directory),
             ),
           )
         : backupError(job.status.error)
@@ -495,10 +495,7 @@
   }
 
   function markUnreadable(intent: RestoreIntent, error: AppError | null) {
-    const generation = libraryRow.listing.generations.find(
-      ({ directory }) => directory === intent.directory,
-    );
-    if (generation && brokenPackage(error)) unreadable.add(generation.id);
+    if (brokenPackage(error)) unreadable.add(intent.directory);
   }
 
   function finish(current: Job<Intent>, status: BackupJobStatus) {

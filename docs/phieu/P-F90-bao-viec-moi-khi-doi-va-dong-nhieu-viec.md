@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 15:45 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, trang Quyển, Cần xử lý.
-- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 15:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1518-can-xu-ly.md), MD-276, MD-277. TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md).
+- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 15:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1518-can-xu-ly.md), MD-276, MD-277. TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md). Ca 12 từ [đối chiếu mục đích 1/1 12:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1212-bo-cong-cu.md) (MD-359).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F67](P-F67-can-xu-ly-mo-dung-cho.md), [P-E91](P-E91-sap-lai-trang-quyen.md); **Mở khóa** —
@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 334–564 | 334–564 | 835 |
-| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 56–57 | 56–57 | 69 |
+| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 56–57 | 56–57 | 64 |
 
 ## Mục tiêu
 
@@ -41,6 +41,7 @@ Kéo Chương 5 ra sau Chương 14: «Đã dời Chương 5. 3 việc mới ở 
 | 9 | Hoàn tác sau khi một việc trong nhóm đã được mở lại hay đóng lại | `conflict.state`, nêu việc đó, không trả nửa lượt |
 | 10 | Gửi lại cùng `op_id`; kho chỉ đọc; việc của công cụ đang tắt | một lượt; lệnh mờ kèm lý do; không nằm trong nhóm được chọn |
 | 11 | Sau khi đóng cả nhóm | focus về việc kế tiếp, không về đầu trang |
+| 12 | Dời Chương có cảnh sang Quyển đang tắt Timeline | bước Xem trước có một dòng «Quyển 2 đang tắt Timeline: 5 cảnh của Chương chỉ xem được.»; không hộp hỏi, không chặn |
 
 ## Phạm vi sửa
 

@@ -6,7 +6,9 @@
     BackupGeneration,
     BackupJobStatus,
     BackupSettingsSource,
+    JobReceipt,
   } from "../../bridge/backup-commands";
+  import { newOpId } from "../../bridge/commands";
   import { t } from "../../i18n/translate";
   import type { AppError } from "../../types/gen/AppError";
   import BackgroundJob from "../../ui/basic/BackgroundJob.svelte";
@@ -21,6 +23,7 @@
   } from "./backup-text";
   import { parentFolder } from "./vault-path";
   import { JobRun, type Job, type RestoreIntent } from "./job-run.svelte";
+  import type { ReplaceTarget, VaultDamage } from "./vault-damage.svelte";
 
   interface Props {
     source: BackupSettingsSource;
@@ -37,7 +40,15 @@
     place: string | null;
     // Chọn thư mục khác có bản sao lưu rồi hỏi lại từ danh sách ở đó.
     onrescan: () => void;
-    onopen: (folder: string) => void;
+    // Kho có bản làm việc hỏng: có `target` thì hộp này thay đúng kho đó (phiếu P-G11).
+    damage: VaultDamage;
+    // Đã vào kho vừa mở: lúc đó mới đổi được nơi sao lưu và mở được chỗ cất bản cũ.
+    ready: boolean;
+    // Rời kho đang mở trước khi thay nó; trả sai khi chữ chưa lưu xong.
+    onleave: (folder: string) => Promise<boolean>;
+    onshowreplaced: () => Promise<unknown>;
+    // `destination` là nơi sao lưu tác giả vừa chọn cho kho mới.
+    onopen: (folder: string, destination: string | null) => void;
     onclose: () => void;
   }
 
@@ -50,6 +61,10 @@
     taken,
     place = $bindable(),
     onrescan,
+    damage,
+    ready,
+    onleave,
+    onshowreplaced,
     onopen,
     onclose,
   }: Props = $props();
@@ -64,18 +79,25 @@
   const parent = $derived(
     picked?.generations === generations ? picked.parent : place,
   );
-  let restored = $state<string | null>(null);
+  let restored = $state.raw<JobReceipt | null>(null);
+  // Lượt thay kho hỏng đang hỏi hoặc đang chạy. Giữ qua lúc gửi, để «Chọn tệp khác…» quay lại đúng hộp.
+  let replacing = $state.raw<ReplaceTarget | null>(null);
+  // Hộp đã đóng vì lượt thay đang bắt đầu, không phải vì tác giả bỏ.
+  let leaving = false;
+  // Danh sách đang hỏi: của kho hỏng cần thay, hoặc của thư mục vừa chọn.
+  const listing = $derived(replacing?.generations ?? generations);
+  let destination = $state<string | null>(null);
   let minimized = $state(false);
   // Lỗi khi đọc tiến độ hoặc mở hộp chọn, khác lỗi của chính việc phục hồi.
   let readError = $state<AppError | null>(null);
   const failure = $derived(run.job?.status.error ?? null);
-  // Mã các bản đã thử mà không đọc được.
+  // Thư mục của các bản đã thử mà không đọc được. Không dùng mã bản: bản chép sang USB giữ nguyên mã mà vẫn lành.
   const unreadable = new SvelteSet<string>();
   const shown = $derived(
     failure
       ? restoreError(
           failure,
-          generations.some(({ id }) => !unreadable.has(id)),
+          listing.some(({ directory }) => !unreadable.has(directory)),
         )
       : readError && backupError(readError),
   );
@@ -109,23 +131,59 @@
   });
 
   function markUnreadable(directory: string, error: AppError | null) {
-    const generation = generations.find(
-      (candidate) => candidate.directory === directory,
-    );
-    if (generation && brokenPackage(error)) unreadable.add(generation.id);
+    if (brokenPackage(error)) unreadable.add(directory);
   }
 
   function finish(job: Job<RestoreIntent>, status: BackupJobStatus) {
     minimized = false;
     markUnreadable(job.intent.directory, status.error);
-    if (status.phase === "done" && status.receipt?.vault_folder) {
-      restored = status.receipt.vault_folder;
-      run.job = null;
-    }
+    const folder = status.receipt?.vault_folder;
+    if (status.phase !== "done" || !folder) return;
+    restored = status.receipt;
+    destination = null;
+    run.job = null;
+    replacing = null;
+    damage.reset();
+    // Kho được thay là kho tác giả đang cần: mở lại luôn, hộp «Đã phục hồi» nằm trên kho đó.
+    if (status.receipt?.replaced) onopen(folder, null);
+  }
+
+  $effect(() => {
+    const target = damage.target;
+    if (target === null) return;
+    untrack(() => {
+      replacing = target;
+      damage.target = null;
+      if (failure !== null) run.job = null;
+      open = true;
+    });
+  });
+
+  async function chooseDestination() {
+    const chosen = await source.chooseFolder("backup");
+    if (chosen === null) return;
+    // Kho mới chưa mở: nơi vừa chọn được ghi ngay sau khi mở.
+    if (restored?.replaced)
+      await source.commands.cfgLocalSet({
+        key: "backup.destination",
+        target: null,
+        value: chosen,
+        op_id: newOpId(),
+      });
+    destination = chosen;
   }
 
   async function submit(request: RestoreIntent) {
-    if (run.busy || run.polling) return;
+    if (run.busy || run.polling || leaving) return;
+    if (replacing !== null) {
+      leaving = true;
+      const left = await onleave(replacing.folder);
+      leaving = false;
+      if (!left) {
+        replacing = null;
+        return;
+      }
+    }
     readError = null;
     minimized = false;
     const result = await run.submit(
@@ -146,6 +204,7 @@
     run.job = null;
     readError = null;
     picked = null;
+    replacing = null;
     onclose();
   }
 
@@ -173,6 +232,23 @@
     }
   }
 
+  // Mọi bản của kho hỏng đều không đọc được: tìm bản của đúng kho đó ở thư mục khác. Tìm thấy thì `damage.target`
+  // mở hộp với danh sách mới; không dùng được thì hộp nói vì sao; hủy thì thẻ lỗi ở lại.
+  async function searchForDamaged({ chapter }: ReplaceTarget) {
+    run.busy = true;
+    damage.problem = null;
+    try {
+      await damage.choose(chapter);
+      if (damage.problem === null) return;
+      open = true;
+    } catch (reason) {
+      readError = asAppError(reason);
+    } finally {
+      run.busy = false;
+    }
+    run.job = null;
+  }
+
   function placeOf({ intent }: Job<RestoreIntent>): string | null {
     return intent.folder === null ? null : parentFolder(intent.folder);
   }
@@ -180,14 +256,21 @@
   function act(action: BackupErrorAction) {
     const job = run.job;
     if (run.polling) readError = null;
-    else if (action === "choose") void chooseAgain();
+    else if (action === "choose" && replacing === null) void chooseAgain();
     else if (action === "retry" && job) void submit(job.intent);
-    else if (action === "review") {
+    else if (
+      action === "review" ||
+      (action === "choose" && replacing !== null)
+    ) {
       // Bản hỏng thì chỉ đổi bản, nơi đặt kho mới vẫn như đã chọn.
-      if (job && failure?.code === "io.unreadable") place = placeOf(job);
+      if (job && replacing === null && failure?.code === "io.unreadable")
+        place = placeOf(job);
       else picked = null;
       run.job = null;
+      readError = null;
       open = true;
+    } else if (action === "rescan" && replacing !== null) {
+      void searchForDamaged(replacing);
     } else if (action === "rescan" && job) {
       place = placeOf(job);
       onrescan();
@@ -239,17 +322,28 @@
 {#if open || restored !== null}
   <RestoreDialog
     bind:open
-    {generations}
+    generations={listing}
     {unreadable}
-    {restored}
+    {replacing}
+    onsearch={() => damage.choose(replacing?.chapter ?? null)}
+    searchProblem={damage.problem}
+    {ready}
+    restored={restored?.vault_folder ?? null}
+    receipt={restored}
+    {destination}
+    onkeepdestination={() =>
+      (destination = restored?.backup_destination ?? null)}
+    onchoosedestination={chooseDestination}
+    {onshowreplaced}
     {noVault}
     {parent}
     {taken}
     onchoose={chooseParent}
     onrestore={({ directory }: BackupGeneration, folder: string) =>
       void submit({ kind: "restore", directory, folder })}
-    {onopen}
+    onopen={(folder: string) => onopen(folder, destination)}
     onclose={() => {
+      if (!leaving && run.job === null && !run.busy) replacing = null;
       restored = null;
       onclose();
     }}

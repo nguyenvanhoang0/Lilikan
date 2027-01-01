@@ -57,6 +57,7 @@ async function start(
     }) => {
       window.vaultRequests = [];
       window.restoreRequests = [];
+      window.settingRequests = [];
       window.folderRequests = [];
       window.libraryFolders = [];
       window.ideaScopeReads = [];
@@ -151,6 +152,14 @@ async function start(
                 last_opened: lastOpened,
                 last_attempt: mostRecentAttempt,
               };
+            case "cfg_local_set":
+              window.settingRequests.push(args.req);
+              return { value: args.req.value };
+            case "vault_backup_list":
+              // Cầu thật kiểm nơi vừa chọn bằng lượt liệt kê trước khi ghi.
+              if (args.req.destination === null)
+                throw new Error(`Unexpected IPC command: ${command}`);
+              return { generations: [], coverage: null, failure: null };
             case "cfg_diag_mark":
               return { accepted: true };
             case "cfg_diag_report_get":
@@ -1471,6 +1480,36 @@ test("P-E71 a failed restore can run again for the same and another package (9, 
   expect(new Set(restores.map((req) => req.op_id)).size).toBe(3);
 });
 
+// P-G11 ca 10: kho chưa có trên máy. Nơi sao lưu trước đây không tự sang; chọn «Dùng tiếp» thì ghi sau khi mở.
+test("P-G11 a kept backup place is saved after the new vault opens (10)", async ({
+  page,
+}) => {
+  await start(
+    page,
+    [cancelled, foundLibrary(), opened(true)],
+    null,
+    null,
+    copied,
+    {
+      restores: [{ vault_folder: other, backup_destination: "E:\\Sao luu" }],
+    },
+  );
+  await button(page, "Mở kho…").click();
+  await restoreFrom(page);
+  const dialog = asked(page, "Đã phục hồi");
+  await expect(dialog).toContainText("Trước đây bạn sao lưu vào E:\\Sao luu");
+  const saved = () =>
+    page.evaluate(() =>
+      window.settingRequests.filter((req) => req.key === "backup.destination"),
+    );
+  await button(dialog, "Dùng tiếp").click();
+  expect(await saved()).toHaveLength(0);
+  await button(dialog, "Mở kho mới").click();
+  await expect(libraryHeading(page)).toBeVisible();
+  await expect.poll(saved).toHaveLength(1);
+  expect((await saved())[0].value).toBe("E:\\Sao luu");
+});
+
 test("P-E71 says when the folder holds packages of another vault (10)", async ({
   page,
 }) => {
@@ -1940,9 +1979,14 @@ test("P-F88 another backup folder is listed once every package is broken (1b)", 
 }) => {
   const broken = error("io.unreadable", false);
   const usb = "F:\\Sao lưu";
+  // USB là bản chép của chính thư mục hỏng: cùng mã, khác chỗ nằm.
+  const copies = ["moi", "cu"].map((id) => ({
+    ...generation(id),
+    directory: `${usb}\\${id}`,
+  }));
   await start(
     page,
-    [cancelled, foundLibrary(), threeBackups("usb")],
+    [cancelled, foundLibrary(), foundLibrary({ generations: copies })],
     null,
     null,
     [copied, other, null, usb],
@@ -1965,7 +2009,8 @@ test("P-F88 another backup folder is listed once every package is broken (1b)", 
   await button(card, "Chọn thư mục khác…").click();
   await button(asked(page, FOUND), "Phục hồi từ bản này…").click();
   await expect(card).toHaveCount(0);
-  await expect(dialog.getByRole("radio")).toHaveCount(1);
+  await expect(dialog.getByRole("radio")).toHaveCount(2);
+  await expect(dialog.getByRole("radio").first()).toBeChecked();
   await expect(dialog.getByText("· không đọc được")).toHaveCount(0);
   await button(dialog, "Tiếp").click();
   await button(dialog, "Phục hồi").click();
@@ -1975,7 +2020,7 @@ test("P-F88 another backup folder is listed once every package is broken (1b)", 
     window.restoreRequests,
   ]);
   expect(vaults.at(-1).vault_folder).toBe(usb);
-  expect(restores[2].package_directory).toBe(generation("usb").directory);
+  expect(restores[2].package_directory).toBe(copies[0].directory);
   expect(
     restores.every((req) => req.vault_folder.startsWith(`${other}\\`)),
   ).toBe(true);

@@ -13,7 +13,9 @@ use super::{
     ImportDecision, ImportRun, Reconciliation,
     children::{Action, ChildResult},
     conflict, item_count,
-    receipts::{ItemReceipt, UNRESOLVED, committed_items, receipt_item, signal_index},
+    receipts::{
+        ItemReceipt, UNRESOLVED, committed_items, receipt_item, signal_index, value_id_receipts,
+    },
 };
 use crate::{
     common::{UtcMs, error::AppError},
@@ -132,7 +134,7 @@ impl ImportRun<'_> {
                 };
                 self.parent_effects.observe(plan, record, &key, result);
             } else {
-                let mapped = plan.remap_module(record, codec);
+                let mapped = plan.remap_module(record, codec)?;
                 let action =
                     self.standalone_module_action(tx, plan, codec, record, &mapped, now)?;
                 // Thân cha đã được nhận nhưng ID đã có, để con đi qua Replace.
@@ -152,7 +154,7 @@ impl ImportRun<'_> {
             let kind = text(record, "kind")?;
             let key = plan.module_receipt_key(name, kind, id);
             let parent = plan.child_parent(kind, id);
-            let mut mapped = plan.remap_module(record, codec);
+            let mut mapped = plan.remap_module(record, codec)?;
             context.module_records.push(mapped.clone());
             if let Some(item) = self.committed.get(&key) {
                 item.require_copy_target(uuid(&mapped, "id"))?;
@@ -245,6 +247,7 @@ impl ImportRun<'_> {
         }
         // Chỉ codec biết thứ tự phụ thuộc. Biên nhận vẫn theo khóa nguồn.
         let mut ledger_count = 0;
+        let mut value_ids = BTreeMap::new();
         if !to_load.is_empty() {
             context.package_chapters = self
                 .source
@@ -323,10 +326,17 @@ impl ImportRun<'_> {
                 }
             }
             codec.verify_import(tx, &to_load, &context)?;
+            value_ids = context.value_ids.take();
         }
-        let processed = outcomes.len() + ledger_count;
+        let mut processed = outcomes.len() + ledger_count;
         for (key, result, target, kind, _) in outcomes {
             receipt_item(tx, self.staged.job_id, &key, result, target, Some(kind))?;
+        }
+        if !value_ids.is_empty() {
+            processed += value_id_receipts(tx, self.staged.job_id, name, &value_ids)?;
+            if let Some(plan) = &mut self.reconciliation {
+                plan.value_ids.extend(value_ids);
+            }
         }
         if !to_load.is_empty() || refreshed {
             signal_index(tx, now)?;
@@ -373,7 +383,7 @@ impl ImportRun<'_> {
             for record in records {
                 let id = require_uuid(record, "id")?;
                 let kind = text(record, "kind")?;
-                let mapped = plan.remap_module(record, codec);
+                let mapped = plan.remap_module(record, codec)?;
                 context.module_records.push(mapped.clone());
                 if receipts
                     .get(&plan.module_receipt_key(name, kind, id))
