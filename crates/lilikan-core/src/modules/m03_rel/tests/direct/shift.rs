@@ -100,11 +100,8 @@ impl Fixture {
 /// Cha Hạnh giữ tới Chương 8, Ông Sáu giữ từ Chương 9 tới hết `last`.
 fn letter(last: Option<usize>) -> (Fixture, Uuid, Uuid) {
     let f = ready();
-    let hanh = f.holds(HANH, vec![f.from_to(1, 8)]);
-    let sau = f.holds(
-        SAU,
-        vec![last.map_or(f.since(9), |last| f.from_to(9, last))],
-    );
+    let hanh = f.holds(HANH, vec![f.range(1, 8)]);
+    let sau = f.holds(SAU, vec![last.map_or(f.since(9), |last| f.range(9, last))]);
     (f, hanh, sau)
 }
 
@@ -131,13 +128,13 @@ fn a_reversed_holding_opens_one_job_until_it_is_fixed() {
 #[test]
 fn a_missing_boundary_opens_one_job_per_relation() {
     let f = ready();
-    let hanh = f.holds(HANH, vec![f.from_to(1, 8)]);
+    let hanh = f.holds(HANH, vec![f.range(1, 8)]);
     let other = f
         .add(&f.edge(
             "kính trọng",
             HANH,
             SAU,
-            vec![f.from_to(8, 12), f.from_to(20, 22)],
+            vec![f.range(8, 12), f.range(20, 22)],
         ))
         .unwrap();
     f.lifecycle(8, true);
@@ -170,8 +167,8 @@ fn two_holders_at_once_is_a_conflict() {
 fn types_that_only_remind_open_no_conflict() {
     let f = ready();
     for name in [MASTER, "kính trọng"] {
-        f.add(&f.edge(name, 0, 2, vec![f.from_to(1, 8)])).unwrap();
-        f.add(&f.edge(name, 1, 2, vec![f.from_to(9, 13)])).unwrap();
+        f.add(&f.edge(name, 0, 2, vec![f.range(1, 8)])).unwrap();
+        f.add(&f.edge(name, 1, 2, vec![f.range(9, 13)])).unwrap();
     }
     f.shift(8, 11);
     f.shift(8, 9);
@@ -202,7 +199,7 @@ fn a_gap_needs_a_holding_on_both_sides() {
     assert_eq!(f.jobs(), [f.job(hanh, "open", "gap")]);
 
     let f = ready();
-    f.holds(HANH, vec![f.from_to(1, 8)]);
+    f.holds(HANH, vec![f.range(1, 8)]);
     f.shift(8, 5);
     assert_eq!(f.jobs(), []);
 }
@@ -211,7 +208,7 @@ fn a_gap_needs_a_holding_on_both_sides() {
 #[test]
 fn an_open_place_that_was_already_there_is_silent() {
     let f = ready();
-    f.holds(HANH, vec![f.from_to(1, 9)]);
+    f.holds(HANH, vec![f.range(1, 9)]);
     f.holds(SAU, vec![f.since(14)]);
     f.shift(9, 6);
     f.shift(9, 12);
@@ -227,7 +224,7 @@ fn an_uncertain_holding_may_fill_the_gap() {
             start: Bound::Unknown,
             end: Bound::Unknown,
         },
-        ..f.from_to(1, 1)
+        ..f.range(1, 1)
     };
     f.holds(BA, vec![unknown]);
     f.shift(9, 14);
@@ -239,7 +236,7 @@ fn an_uncertain_holding_may_fill_the_gap() {
 fn editing_settles_the_open_job_without_opening_new_ones() {
     let (f, _, sau) = letter(Some(13));
     f.shift(9, 14);
-    replace_spans(&f.vault, f.context, sau, &[f.from_to(10, 13)]).unwrap();
+    replace_spans(&f.vault, f.context, sau, &[f.range(10, 13)]).unwrap();
     assert_eq!(f.jobs()[0].state, "done");
 
     let (f, _, sau) = letter(Some(13));
@@ -275,7 +272,7 @@ fn editing_settles_the_open_job_without_opening_new_ones() {
 fn merging_profiles_moves_the_job_and_undo_returns_it() {
     let f = ready();
     let r = f
-        .add(&f.edge("đang ở", HANH, BA, vec![f.from_to(9, 13)]))
+        .add(&f.edge("đang ở", HANH, BA, vec![f.range(9, 13)]))
         .unwrap();
     f.shift(9, 14);
     let at = |who: usize| Job {
@@ -356,7 +353,7 @@ fn scene_boundaries_follow_the_timeline() {
             start: Bound::Scene(scene),
             end: Bound::Chapter(f.chapters[12]),
         },
-        ..f.from_to(1, 1)
+        ..f.range(1, 1)
     };
     f.vault
         .write(DbFile::Workspace, |tx| {

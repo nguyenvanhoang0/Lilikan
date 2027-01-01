@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Quan hệ, Cần xử lý.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-87 phần lõi, MD-88. P-M68 để lại «lệnh chuyển người giữ trong một bước». TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 4, 5. Chủ dự án chốt 31/12 08:03, câu 34 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1730.md). TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 2:22](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0222-quan-he.md). TL sửa 1/1 theo mô phỏng [#1738](https://github.com/nguyenvanhoang0/Lilikan/pull/1738). TL sửa 1/1 theo mô phỏng [#1746](https://github.com/nguyenvanhoang0/Lilikan/pull/1746). TL sửa 1/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0330.md).
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1746 đã duyệt 1/1 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1746 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-E36](P-E36-lenh-tauri-quan-he.md) đã gộp #1607) ([P-G48](P-G48-bac-va-ky-nang-chi-trong-chuong-nay.md) đã gộp #1638) ([P-G62](P-G62-diem-goi-truoc-khi-doi-chuong.md) đã gộp #1649); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md), [P-G77](P-G77-cat-chuong-giu-moc-bac-ky-nang-quan-he.md), [P-F37](P-F37-giao-do-va-hang-chu-giu-o-luoi.md)
 
 ## Mục lục đọc
@@ -78,14 +78,14 @@ Lá thư: Cha Hạnh giữ, tới Chương 9 đưa cho Ông Sáu, Ông Sáu gi�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 4, 7, 7b, 7c đỏ trước khi sửa.
-- [ ] Bộ thử của P-M42, P-M68, P-M69 đạt.
+- [x] Mọi ca của Bảng ca; ca 1, 4, 7, 7b, 7c đỏ trước khi sửa.
+- [x] Bộ thử của P-M42, P-M68, P-M69 đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -94,4 +94,15 @@ Nút trên màn.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc 7/7.** Đọc thêm: `m07_facts/shift.rs`, `merge.rs` (khuôn phải chép), hook ở `narrative.rs`, `tool_history.rs`, `m03_rel/direct/` (phiếu sửa chính chỗ này), báo cáo #1746.
+- **Chuyển:** `direct/transfer.rs`, lệnh `rel_transfer`, `rel_transfer_undo`. Khoảng mới kéo tới trước lần giữ kế tiếp của bất kỳ ai, không có thì «còn tiếp», kể cả khi khoảng cũ đã có Chương cuối (ca 4). Bị từ chối thì `fields` nêu lý do ở `from_chapter_id` (`span_starts_here`, `before_first_span`, `uncertain_span`, `many_holders`) kèm `relation_id`, `span_id` để [P-F37](P-F37-giao-do-va-hang-chu-giu-o-luoi.md) mời sửa.
+- **Báo khi dời:** `direct/shift.rs`, `RelationsShift` ở `module_hooks.rs`. Lý do `gap` chỉ báo khi chỗ hở nằm giữa hai lần giữ và trước lượt dời chưa hở; có lần giữ chưa rõ biên thì không báo. Tác giả sửa, gỡ, chuyển thì việc đang có theo kịp, không mở việc mới.
+- **Dùng chung:** `ShiftReview` nhận `ShiftSubject` (dữ kiện hoặc quan hệ).
+- **Kiểm trùng người** chỉ tính Chương đang dùng. Khoảng có biên ở Chương đã cất không còn chặn người khác.
+- **Ngoài Phạm vi sửa:** `m07_facts/` (ba chỗ gọi hàm chung), `m03_rel/ranks/read.rs` (tách phép đọc mạch kể để dùng lại), `app/tests/live-review.spec.js` (danh sách tính năng giả lập thiếu `wiki.rel`, thêm hai ca).
+- **Số đo:** dời một Chương mà 5.000 quan hệ trỏ vào: 0,3 giây, bản debug.
+- **Câu hỏi cho TL:**
+  1. Bốn khóa lý do ở trên chưa có ở `loi.toml` (ngoài Phạm vi). Thêm ở phiếu nào?
+  2. Việc mới chưa hiện Chương và lý do như việc của dữ kiện: cần một `ReviewItemPlaces` cho M3 và một dòng ở `src-tauri/src/library.rs`, phiếu không nêu. Giao [P-E38](P-E38-noi-man-quan-he.md)?
+  3. Hoàn tác dựa vào sự kiện, mà sự kiện có hạn giữ 90 ngày. Chưa nơi nào dọn; khi có thì lượt quá hạn không hoàn tác được. Chấp nhận?
+- **Tiêu hao:** một phiên, vượt mốc 150k token vì phần đọc mã dài; phần trăm hạn mức không đọc được từ phiên tự động.

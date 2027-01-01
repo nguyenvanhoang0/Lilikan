@@ -14,7 +14,7 @@ impl Fixture {
     pub(super) fn line(&self) -> Line {
         Line(Uuid::nil(), [Uuid::nil(); 2])
     }
-    pub(super) fn from_to(&self, first: usize, last: usize) -> Span {
+    pub(super) fn range(&self, first: usize, last: usize) -> Span {
         self.span(first - 1, last - 1)
     }
     pub(super) fn since(&self, first: usize) -> Span {
@@ -23,7 +23,7 @@ impl Fixture {
                 start: Bound::Chapter(self.chapters[first - 1]),
                 end: Bound::Ongoing,
             },
-            ..self.from_to(first, first)
+            ..self.range(first, first)
         }
     }
     /// `who` giữ lá thư ở các khoảng này.
@@ -93,7 +93,7 @@ fn hands_over_and_undoes_in_one_step() {
             current: op.0
         }
     );
-    assert_eq!(f.periods(old), [f.from_to(1, 8).period]);
+    assert_eq!(f.periods(old), [f.range(1, 8).period]);
     assert_eq!(f.periods(done.current), [f.since(9).period]);
 
     // Ca 10: gửi lại cùng mã trả kết quả cũ, khác yêu cầu thì từ chối.
@@ -123,7 +123,7 @@ fn refuses_to_undo_after_later_changes() {
     let f = ready();
     let old = f.holds(HANH, vec![f.since(1)]);
     let first = f.give(SAU, 9).unwrap();
-    replace_spans(&f.vault, f.context, old, &[f.from_to(1, 5)]).unwrap();
+    replace_spans(&f.vault, f.context, old, &[f.range(1, 5)]).unwrap();
     f.reject("conflict.state", || {
         f.take_back(OpId::new(), OpId(first.current))
     });
@@ -165,7 +165,7 @@ fn points_to_the_span_that_starts_here_or_later() {
     assert_eq!(blocked(&f, SAU, 9), ("span_starts_here".into(), Some(old)));
     assert_eq!(blocked(&f, SAU, 4), ("before_first_span".into(), Some(old)));
     f.give(SAU, 10).unwrap();
-    assert_eq!(f.periods(old), [f.from_to(9, 9).period]);
+    assert_eq!(f.periods(old), [f.range(9, 9).period]);
 }
 
 // Nghiệm thu P-G13 ca 3b.
@@ -185,24 +185,24 @@ fn refuses_to_move_a_place_into_its_own_inside() {
 #[test]
 fn stops_before_the_next_recorded_holder() {
     let f = ready();
-    let old = f.holds(HANH, vec![f.from_to(3, 15)]);
+    let old = f.holds(HANH, vec![f.range(3, 15)]);
     f.holds(BA, vec![f.since(20)]);
     let done = f.give(SAU, 9).unwrap();
-    assert_eq!(f.periods(old), [f.from_to(3, 8).period]);
-    assert_eq!(f.periods(done.current), [f.from_to(9, 19).period]);
+    assert_eq!(f.periods(old), [f.range(3, 8).period]);
+    assert_eq!(f.periods(done.current), [f.range(9, 19).period]);
 }
 
 // Nghiệm thu P-G13 ca 4, kề bên: người giữ về sau là chính người giữ cũ; chỗ trống giữa hai lần giữ.
 #[test]
 fn stops_before_the_old_holder_returns_and_fills_an_open_place() {
     let f = ready();
-    let old = f.holds(HANH, vec![f.from_to(1, 12), f.since(20)]);
+    let old = f.holds(HANH, vec![f.range(1, 12), f.since(20)]);
     let gap = f.give(BA, 15).unwrap();
     assert_eq!(gap.previous, None);
-    assert_eq!(f.periods(gap.current), [f.from_to(15, 19).period]);
+    assert_eq!(f.periods(gap.current), [f.range(15, 19).period]);
     let done = f.give(SAU, 9).unwrap();
-    assert_eq!(f.periods(done.current), [f.from_to(9, 14).period]);
-    assert_eq!(f.periods(old), [f.from_to(1, 8).period, f.since(20).period]);
+    assert_eq!(f.periods(done.current), [f.range(9, 14).period]);
+    assert_eq!(f.periods(old), [f.range(1, 8).period, f.since(20).period]);
 }
 
 // Nghiệm thu P-G13 ca 5.
@@ -211,7 +211,7 @@ fn explains_an_uncertain_holder() {
     let f = ready();
     let open = |start: Bound, end: Bound| Span {
         period: Period::Between { start, end },
-        ..f.from_to(1, 1)
+        ..f.range(1, 1)
     };
     let end = Bound::Chapter(f.chapters[19]);
     let old = f.holds(HANH, vec![open(Bound::Unknown, end)]);
@@ -219,7 +219,7 @@ fn explains_an_uncertain_holder() {
     // «Trước truyện» đã qua, không cản và không đổi.
     let past = Span {
         period: Period::BeforeStory,
-        ..f.from_to(1, 1)
+        ..f.range(1, 1)
     };
     replace_spans(&f.vault, f.context, old, &[past]).unwrap();
     let done = f.give(SAU, 9).unwrap();
@@ -274,7 +274,7 @@ fn moves_a_character_to_another_place() {
     let done = f.send(op, f.ask("đang ở", 0, 3, 9)).unwrap();
     let new = get_relation(&f.vault, f.context, done.current).unwrap();
     assert_eq!((new.source, new.target), (f.wiki.0[0], f.wiki.0[3]));
-    assert_eq!(f.periods(old), [f.from_to(1, 8).period]);
+    assert_eq!(f.periods(old), [f.range(1, 8).period]);
     f.take_back(OpId::new(), op).unwrap();
     assert_eq!(f.periods(old), [f.since(1).period]);
 }
@@ -283,15 +283,15 @@ fn moves_a_character_to_another_place() {
 #[test]
 fn adds_a_span_to_the_receivers_earlier_relation() {
     let f = ready();
-    let sau = f.holds(SAU, vec![f.from_to(1, 3)]);
+    let sau = f.holds(SAU, vec![f.range(1, 3)]);
     let hanh = f.holds(HANH, vec![f.since(4)]);
     let op = OpId::new();
     let done = f.send(op, f.ask(HOLD, LETTER, SAU, 9)).unwrap();
     assert_eq!(done.current, sau);
-    assert_eq!(f.periods(sau), [f.from_to(1, 3).period, f.since(9).period]);
+    assert_eq!(f.periods(sau), [f.range(1, 3).period, f.since(9).period]);
     f.take_back(OpId::new(), op).unwrap();
     assert!(f.is_active(sau));
-    assert_eq!(f.periods(sau), [f.from_to(1, 3).period]);
+    assert_eq!(f.periods(sau), [f.range(1, 3).period]);
     assert_eq!(f.periods(hanh), [f.since(4).period]);
 }
 
@@ -302,7 +302,7 @@ fn cuts_a_whole_story_holding() {
     let old = f.holds(HANH, vec![]);
     let op = OpId::new();
     f.send(op, f.ask(HOLD, LETTER, SAU, 9)).unwrap();
-    assert_eq!(f.periods(old), [f.from_to(1, 8).period]);
+    assert_eq!(f.periods(old), [f.range(1, 8).period]);
     f.take_back(OpId::new(), op).unwrap();
     assert!(f.periods(old).is_empty());
     let done = f.give(SAU, 1).unwrap();
@@ -331,7 +331,7 @@ fn needs_the_feature_to_be_on() {
 #[test]
 fn archived_chapters_do_not_count_as_shared_time() {
     let f = ready();
-    f.holds(HANH, vec![f.from_to(1, 8)]);
+    f.holds(HANH, vec![f.range(1, 8)]);
     let req = LifecycleReq {
         op_id: OpId::new(),
         story_id: StoryId(f.scope),
