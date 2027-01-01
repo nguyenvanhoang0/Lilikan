@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 20:10 (UTC+07:00)
 - **Ảnh hưởng đến** hộp Xóa Quyển, hộp Lưu trữ cả Quyển.
-- **Bản sửa của** Không có. Gộp P-E66 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo A20 mục 1, đặc tả 02/12 §3 (chốt 25/12, chép vào repo ở [#849](https://github.com/nguyenvanhoang0/Lilikan/pull/849)). Bất biến 4 của [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đang luôn chuyển các mục này về Truyện. Chủ dự án chốt 30/12 14:09 theo đề xuất. TL sửa 30/12 theo [đối chiếu giao diện 20:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2013-luu-tru.md). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 31/12 theo [đối chiếu giao diện 5:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0509-quyen.md). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2230.md). TL sửa 1/1 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0030.md). TL sửa 31/12 theo mô phỏng [#1784](https://github.com/nguyenvanhoang0/Lilikan/pull/1784). TL sửa 31/12 theo mô phỏng [#1791](https://github.com/nguyenvanhoang0/Lilikan/pull/1791).
+- **Bản sửa của** Không có. Gộp P-E66 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo A20 mục 1, đặc tả 02/12 §3 (chốt 25/12, chép vào repo ở [#849](https://github.com/nguyenvanhoang0/Lilikan/pull/849)). Bất biến 4 của [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đang luôn chuyển các mục này về Truyện. Chủ dự án chốt 30/12 14:09 theo đề xuất. TL sửa 30/12 theo [đối chiếu giao diện 20:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2013-luu-tru.md). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 31/12 theo [đối chiếu giao diện 5:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0509-quyen.md). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2230.md). TL sửa 1/1 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0030.md). TL sửa 31/12 theo mô phỏng [#1784](https://github.com/nguyenvanhoang0/Lilikan/pull/1784). TL sửa 31/12 theo mô phỏng [#1791](https://github.com/nguyenvanhoang0/Lilikan/pull/1791). TL sửa 1/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0930.md).
 
 - **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6), UI/UX · **Mô phỏng** #1791 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M87](P-M87-ho-so-wiki-theo-quyen.md) đã gộp #1197) ([P-E33](P-E33-luu-tru-tu-trang-truyen.md) đã gộp #1247) ([P-G33](P-G33-lay-lai-quyen-du-moi-thu.md) đã gộp #1458); **Mở khóa** —
@@ -38,7 +38,7 @@ Quyển 3 có 2 hồ sơ, 3 ý tưởng, 1 cảnh dự kiến riêng. Lưu trữ
 ## Bất biến
 
 1. **Bỏ trống cả hai thì như trước phiếu này,** từng hàng; trước đó P-G33 đã cho hồ sơ, ý, cảnh dự kiến về lại Quyển khi lấy lại.
-2. Chọn và phần còn lại của lượt nằm trong một giao dịch; Hoàn tác, khôi phục trả lại đủ, kể cả mức công cụ.
+2. Chọn và phần còn lại của lượt nằm trong một giao dịch; Hoàn tác, khôi phục trả lại đủ, kể cả mức công cụ khi Hoàn tác ngay.
 3. Mục nào đi theo Quyển thì chỉ về cùng Quyển; mục đã Lưu trữ riêng trước đó vẫn ở Lưu trữ.
 4. Chỉ nâng mức hoặc bật, không bao giờ hạ hay tắt công cụ của Truyện.
 5. Ô không có dữ liệu liên quan thì không hiện.
@@ -54,6 +54,8 @@ Quyển 3 có 2 hồ sơ, 3 ý tưởng, 1 cảnh dự kiến riêng. Lưu trữ
 | 4b | Quyển 3 có 30 cảnh đã viết và 1 cảnh chưa có bản văn | hộp ghi «1 cảnh dự kiến»: chỉ cảnh **chưa có bản văn** được đếm và đi theo, đúng điều kiện của `read_planned` |
 | 4c | Một Chương đã dời từ Quyển 3 sang Quyển 4, cất Quyển 3 có chọn «đi theo» | cảnh của Chương đó còn nguyên trên Timeline: cảnh đã có bản văn theo Chương của nó |
 | 5 | Nâng mức rồi Hoàn tác khi tác giả đã tự đổi mức | Quyển về như cũ; **cả** phần công cụ của lượt đó giữ nguyên như hiện tại, màn nói rõ |
+| 5b | Cất Quyển 3, bật Timeline cho Truyện, thêm 50 cảnh ở Quyển 4; vài tháng sau lấy Quyển 3 **từ trang Lưu trữ** | **không** đổi công cụ của Truyện; 50 cảnh còn nguyên chỗ |
+| 5c | Hoàn tác ngay ở thông báo, mà Truyện đã có dữ liệu mới cần công cụ đó; lượt đổi công cụ đã quá 90 ngày | giữ công cụ, màn nói rõ; Quyển vẫn về, không lỗi |
 | 6 | Hai công cụ cùng ở mức cao hơn | mỗi công cụ một ô |
 | 6b | Truyện **tắt** Timeline, Quyển 3 bật riêng, xóa Quyển | ô «Bật Timeline ở Truyện để không ẩn 12 cảnh»; bỏ trống thì cảnh ẩn, không mất. Bật kèm công cụ gốc nếu cần; Hoàn tác trả về tắt |
 | 6c | Mở trang Lưu trữ, xem một hồ sơ, ý hay cảnh đã đi theo Quyển 3 | hàng ghi «Cất cùng Quyển 3», nút «Khôi phục Quyển 3» như Chương đang có. Nay hàng đứng riêng, không nút, không lý do |
@@ -75,6 +77,8 @@ Quyển 3 có 2 hồ sơ, 3 ý tưởng, 1 cảnh dự kiến riêng. Lưu trữ
 - N2 không ghi bảng của M1, M2, M4: `VolumeLifecycleHook` thêm hai hàm có cách làm mặc định, một hàm đếm cho bản xem trước, một hàm trả các mục đi theo Quyển; bộ thử giả không phải sửa.
 - N6: `cfg_module_set`, `change_tools` nay tự mở giao dịch. Tách phần lõi nhận `&Transaction`, lệnh cũ gọi lại; Bất biến 2 cần điều này.
 - Ca 4: «số chỗ đang nhắc» đếm tên đã nối (chỉ hàng `confirmed`) và nguồn trích của M2, không hỏi mô-đun khác.
+- **Hộp nào có ô nào:** Xóa Quyển chỉ có ô nâng mức hoặc bật công cụ. Lưu trữ có ô «đi theo Quyển»; ô nâng mức chỉ hiện khi **không** chọn đi theo mà còn mục về Truyện sẽ bị ẩn. Gửi sai cặp thì `input.invalid`.
+- Chỉ **Hoàn tác ở thông báo** trả mức cũ của công cụ; lấy lại từ trang Lưu trữ thì không đụng tới (ca 5b). `notfound.object` của phần công cụ cũng coi là giữ nguyên.
 - Ca 5: dùng nguyên luật của `change_tools`, tức hoàn tác cả lượt hoặc không. Phần công cụ trả `conflict.state` (luật đó kiểm trước khi ghi) thì bỏ qua phần ấy, vẫn hoàn tác Quyển và các mục đi theo, và `LibVolumeDeleteUndoRes` có cờ `tools_kept`. Không thêm luật giữ riêng từng dòng.
 - Ca 6b: trường gửi lên là danh sách { công cụ, một mức hoặc «bật» }; công cụ gốc do N6 tự bật theo luật sẵn có.
 - Ca 7: `vault_archive_preview` trả `stamp` (các số đếm và mức công cụ); lệnh xóa, cất nhận `stamp`, lệch thì `conflict.stale`, không ghi. Vắng `stamp` thì như nay.
