@@ -11,6 +11,7 @@ mod queries;
 struct Shelf {
     case: Case,
     other: Value,
+    library_context: Value,
     draft: Value,
     idea: Value,
     shared_idea: Value,
@@ -62,7 +63,10 @@ impl Shelf {
             "story",
         );
         let shelf = app.call("lib_shelf_list", json!({}));
-        let library = shelf["library_id"].clone();
+        let (library, library_context) = (
+            shelf["library_id"].clone(),
+            shelf["library_context_id"].clone(),
+        );
         let draft = made(
             "ed_doc_create",
             json!({"context_id":context,"title":"Ghi chép","doc_kind":"prose","language_tag":"vi"}),
@@ -97,6 +101,7 @@ impl Shelf {
         );
         Self {
             other,
+            library_context,
             draft,
             idea: own_idea,
             shared_idea,

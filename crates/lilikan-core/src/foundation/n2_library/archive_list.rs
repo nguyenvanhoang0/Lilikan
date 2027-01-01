@@ -7,13 +7,13 @@ use crate::{
     common::{
         UtcMs,
         error::AppError,
-        id::{ContextId, StoryId, VolumeId},
+        id::{ChapterId, ContextId, StoryId, VolumeId},
     },
     foundation::n1_vault::storage::{DbFile, Vault},
 };
 use rusqlite::{Connection, params};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use ts_rs::TS;
 use uuid::Uuid;
 
@@ -64,6 +64,25 @@ pub struct ArchiveMembers {
     pub chapters: i64,
     pub scenes: i64,
 }
+/// Chương mà mục từng nằm trong đó, tên có thể trống.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ArchiveChapter {
+    pub chapter_id: ChapterId,
+    /// Số hiện ở màn Lưu trữ. Loại Chương không đánh số thì trống.
+    pub number: Option<i64>,
+    pub title: String,
+}
+/// Điều phần giữ cảnh biết về một cảnh ở Lưu trữ. N2 tự đọc tên, số của Chương và Quyển.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ArchivedScene {
+    pub summary: Option<String>,
+    pub chapter_id: Option<ChapterId>,
+    /// Quyển dự kiến, chỉ dùng khi cảnh chưa nằm trong Chương nào.
+    pub volume_id: Option<VolumeId>,
+    /// Tên Timeline độc lập chứa cảnh.
+    pub timeline: Option<String>,
+}
 /// Mục đang Lưu trữ cùng gốc thực sự của lượt.
 #[derive(Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -87,6 +106,22 @@ pub struct VaultArchiveItem {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub story_archived: Option<bool>,
+    /// Tóm tắt, chỉ có ở cảnh. Cảnh cũng có `volume` khi Quyển của nó còn dùng.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub summary: Option<String>,
+    /// Chương chứa cảnh, chỉ có ở cảnh đã gắn bản văn.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub chapter: Option<ArchiveChapter>,
+    /// `chapter` có đang ở Lưu trữ không. Có mặt cùng với `chapter`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub chapter_archived: Option<bool>,
+    /// Tên Timeline, chỉ có ở cảnh của Timeline độc lập.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub timeline: Option<String>,
     /// Chỉ có ở Arc.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -241,9 +276,124 @@ fn row(r: &rusqlite::Row<'_>) -> rusqlite::Result<Entry> {
             attached,
             first_line: None,
             story_archived: r.get::<_, bool>(19)?.then_some(true),
+            summary: None,
+            chapter: None,
+            chapter_archived: None,
+            timeline: None,
             members: None,
         },
     })
+}
+type ScenePlaces = HashMap<
+    ReviewTarget,
+    (
+        ArchivedScene,
+        Option<(ArchiveChapter, bool)>,
+        Option<ArchiveVolume>,
+    ),
+>;
+
+/// Ghép tên, số của Chương và Quyển cho cả trang bằng hai câu SQL. Quyển đang ở Lưu trữ thì để trống: cảnh khôi phục
+/// được mà không cần Quyển, còn màn hiểu Quyển ở Lưu trữ là phải hỏi khôi phục Quyển trước.
+fn scene_places(
+    db: &Connection,
+    scenes: HashMap<ReviewTarget, ArchivedScene>,
+) -> Result<ScenePlaces, AppError> {
+    let wanted: Vec<_> = scenes
+        .iter()
+        .filter_map(|(key, scene)| Some((key.0?, scene.chapter_id?)))
+        .collect();
+    let chapters = archive_chapters(db, &wanted)?;
+    let place = |key: &ReviewTarget, scene: &ArchivedScene| {
+        let found = chapters.get(&(key.0?, scene.chapter_id?));
+        found.map(|(chapter, archived, volume)| ((chapter.clone(), *archived), *volume))
+    };
+    let mut rows = HashMap::new();
+    for (key, scene) in scenes {
+        let (chapter, volume) = match place(&key, &scene) {
+            Some((chapter, volume)) => (Some(chapter), volume),
+            None => (None, scene.volume_id),
+        };
+        rows.insert(key, (scene, chapter, volume));
+    }
+    let ids: Vec<_> = rows
+        .values()
+        .filter_map(|(_, _, volume)| Some(volume.as_ref()?.0.simple().to_string()))
+        .collect();
+    let volumes = db
+        .prepare(&format!(
+            "{NUMBERS} SELECT v.volume_id,n.num,v.title FROM volumes v
+             JOIN volume_numbers n USING(volume_id) JOIN objects o ON o.object_id=v.volume_id
+             WHERE v.volume_id IN (SELECT unhex(value) FROM json_each(?1))
+               AND o.lifecycle='active' AND o.presence='present'"
+        ))?
+        .query_map([serde_json::json!(ids).to_string()], |r| {
+            let volume_id = VolumeId::from_bytes(r.get(0)?);
+            Ok((volume_id, (r.get(1)?, r.get(2)?)))
+        })?
+        .collect::<Result<HashMap<VolumeId, (i64, String)>, _>>()?;
+    Ok(rows
+        .into_iter()
+        .map(|(key, (scene, chapter, volume))| {
+            let volume = volume.and_then(|volume_id| {
+                let (number, title) = volumes.get(&volume_id)?.clone();
+                Some(ArchiveVolume {
+                    number,
+                    volume_id,
+                    title,
+                    archived: false,
+                })
+            });
+            (key, (scene, chapter, volume))
+        })
+        .collect())
+}
+
+type ArchiveChapters = HashMap<(ContextId, ChapterId), (ArchiveChapter, bool, Option<VolumeId>)>;
+
+/// Tên, số, việc đang ở Lưu trữ và Quyển của các Chương trong đúng ngữ cảnh.
+fn archive_chapters(
+    db: &Connection,
+    keys: &[(ContextId, ChapterId)],
+) -> Result<ArchiveChapters, AppError> {
+    let keys: Vec<_> = keys
+        .iter()
+        .map(|(context, chapter)| [context.0, chapter.0].map(|id| id.simple().to_string()))
+        .collect();
+    let rows = db
+        .prepare(&format!(
+            "{NUMBERS} SELECT DISTINCT n.context_id,n.chapter_id,n.num,c.title,o.lifecycle='archived',p.volume_id
+             FROM json_each(?1) j
+             JOIN chapter_numbers n ON n.context_id=unhex(j.value->>0) AND n.chapter_id=unhex(j.value->>1)
+             JOIN chapter_placements p ON p.context_id=n.context_id AND p.chapter_id=n.chapter_id
+             JOIN chapters c ON c.chapter_id=n.chapter_id JOIN objects o ON o.object_id=n.chapter_id"
+        ))?
+        .query_map([serde_json::json!(keys).to_string()], |r| {
+            let chapter_id = ChapterId::from_bytes(r.get(1)?);
+            let chapter = ArchiveChapter {
+                chapter_id,
+                number: r.get(2)?,
+                title: r.get(3)?,
+            };
+            let volume = r.get::<_, Option<[u8; 16]>>(5)?.map(VolumeId::from_bytes);
+            Ok((
+                (ContextId::from_bytes(r.get(0)?), chapter_id),
+                (chapter, r.get(4)?, volume),
+            ))
+        })?
+        .collect::<Result<_, _>>()?;
+    Ok(rows)
+}
+/// Chương này nếu đang ở Lưu trữ, để phần giữ mục con báo sau khi khôi phục mục đó.
+pub(crate) fn archived_chapter(
+    db: &Connection,
+    context: ContextId,
+    chapter: ChapterId,
+) -> Result<Option<ArchiveChapter>, AppError> {
+    let mut found = archive_chapters(db, &[(context, chapter)])?;
+    Ok(found
+        .remove(&(context, chapter))
+        .and_then(|(chapter, archived, _)| archived.then_some(chapter)))
 }
 fn untitled_targets(rows: &[Entry], of_kind: impl Fn(&str) -> bool) -> Vec<ReviewTarget> {
     rows.iter()
@@ -388,6 +538,12 @@ pub(super) fn read_page(
         // Mỗi phần đọc riêng: phần nào lỗi thì chỉ phần đó trống, hàng vẫn có.
         let mut names = source.titles(db, &targets).unwrap_or_default();
         let mut members = source.members(db, &targets).unwrap_or_default();
+        let scenes = source.archived_scenes(db, &targets).unwrap_or_default();
+        let mut places = if scenes.is_empty() {
+            HashMap::new()
+        } else {
+            scene_places(db, scenes).unwrap_or_default()
+        };
         for e in rows
             .iter_mut()
             .filter(|e| e.item.item_kind == source.kind())
@@ -397,6 +553,11 @@ pub(super) fn read_page(
                 e.item.title = title;
             }
             e.item.members = members.remove(&key);
+            if let Some((scene, chapter, volume)) = places.remove(&key) {
+                (e.item.summary, e.item.timeline) = (scene.summary, scene.timeline);
+                (e.item.chapter, e.item.chapter_archived) = chapter.unzip();
+                e.item.volume = volume;
+            }
         }
         let untitled = untitled_targets(&rows, |kind| kind == source.kind());
         if !untitled.is_empty() {

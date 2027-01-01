@@ -1,4 +1,6 @@
 //! Đọc bên trong Truyện ở Lưu trữ và chỗ cũ của cảnh (Bảng ca 10, 11, 11b, 12, 14, 14b).
+use lilikan_core::modules::m04_tl::archive_scene;
+
 use super::*;
 
 impl Shelf {
@@ -164,6 +166,51 @@ fn a_chapter_of_a_stored_story_opens_read_only() {
     assert_eq!(f.row(&f.story())["object_id"], f.story());
 }
 
+// Ca 11b: hồ sơ và ý sao chép sang Truyện khác được, trừ mục đã cất riêng từ trước.
+#[test]
+fn records_of_a_stored_story_can_be_copied_out() {
+    let f = Shelf::new();
+    let spare =
+        f.made("idea_create", json!({"scope_id":f.story(),"body":"Gió"}))["idea_id"].clone();
+    f.made("idea_archive", json!({"idea_id":spare}));
+    f.made("wiki_profile_archive", json!({"profile_id":f.profiles[1]}));
+    let copy_idea = |idea: &Value| json!({"idea_id":idea,"scope_id":f.other});
+    let copy_profile = |profile: &Value| json!({"profile_id":profile,"story_id":f.other});
+    let refuse = || {
+        for (command, request) in [
+            ("idea_copy", copy_idea(&spare)),
+            ("wiki_profile_copy", copy_profile(&f.profiles[1])),
+        ] {
+            assert_eq!(
+                f.fail(command, request)["code"],
+                "conflict.state",
+                "{command}"
+            );
+        }
+    };
+    refuse();
+    f.archive();
+    refuse();
+    for idea in [&f.idea, &spare] {
+        f.app().call("idea_get", json!({"idea_id":idea}));
+    }
+    for profile in &f.profiles {
+        f.app()
+            .call("wiki_profile_get", json!({"profile_id":profile}));
+    }
+    let idea = f.made("idea_copy", copy_idea(&f.idea))["idea_id"].clone();
+    let copied = f.app().call("idea_get", json!({"idea_id":idea}));
+    assert_eq!(copied["idea"]["body"], "Mưa đêm");
+    let profile = f.made("wiki_profile_copy", copy_profile(&f.profiles[0]))["profile_id"].clone();
+    let copied = f
+        .app()
+        .call("wiki_profile_get", json!({"profile_id":profile}));
+    assert_eq!(
+        (&copied["title"], &copied["scope_id"]),
+        (&json!("Lão Lục"), &f.other)
+    );
+}
+
 // Hồ sơ đã gộp không đổi trạng thái nên phải tự loại: chỉ hồ sơ giữ lại có hàng và được đếm.
 #[test]
 fn a_merged_profile_is_neither_listed_nor_counted() {
@@ -183,6 +230,61 @@ fn a_merged_profile_is_neither_listed_nor_counted() {
     let profiles = rows.iter().filter(|row| row["item_kind"] == "wiki_profile");
     assert_eq!(profiles.count(), 2);
     assert!(ids(&rows).contains(kept) && !ids(&rows).contains(gone));
+}
+
+// Ca 14, 14b: hai cảnh cùng tên phân biệt được bằng Chương, Quyển; cảnh về được khi Chương còn ở Lưu trữ.
+#[test]
+fn stored_scenes_say_where_they_were() {
+    let f = Shelf::new();
+    let [outside, inside] = [f.case.scenes[0], f.case.scenes[1]];
+    f.leave();
+    let library = json!(f.library_context);
+    let timeline = f.made(
+        "tl_timeline_create",
+        json!({"context_id":library,"name":"Phả hệ"}),
+    );
+    let alone = f.made(
+        "tl_scene_create",
+        json!({"context_id":library,"timeline_id":timeline["timeline"]["timeline_id"],
+               "fields":{"title":"Cảnh","summary":"Lễ giỗ"},
+               "position":{"volume_id":null,"before_scene_id":null}}),
+    )["scene_id"]
+        .clone();
+    for scene in [outside, inside] {
+        f.app().call("tl_scene_archive", f.case.on_scene(scene));
+    }
+    // Gọi thẳng lõi: `tl_scene_archive` nay từ chối cảnh của Timeline độc lập ở điểm nối của Dữ kiện theo mốc.
+    let context = serde_json::from_value(library).unwrap();
+    archive_scene(&f.case.vault(), context, id(&alone), OpId::new(), 5).unwrap();
+    let chapter = |index: usize| {
+        json!({"chapter_id":f.case.chapters[index],"number":index + 1,
+               "title":format!("Chương {}", index + 1)})
+    };
+    let row = f.row(&json!(outside));
+    assert_eq!(
+        (&row["chapter"], &row["chapter_archived"]),
+        (&chapter(1), &json!(false))
+    );
+    assert_eq!((&row["volume"], row.get("timeline")), (&Value::Null, None));
+    let row = f.row(&json!(inside));
+    assert_eq!(row["chapter"], chapter(2));
+    assert_eq!(row["volume"]["volume_id"], json!(f.case.volume));
+    let row = f.row(&alone);
+    assert_eq!(
+        (&row["summary"], &row["timeline"]),
+        (&json!("Lễ giỗ"), &json!("Phả hệ"))
+    );
+    assert_eq!(
+        (row.get("chapter"), row.get("chapter_archived")),
+        (None, None)
+    );
+
+    f.app()
+        .call("vault_archive", f.case.archive(f.case.chapters[2]));
+    assert_eq!(f.row(&json!(inside))["chapter_archived"], true);
+    let restore = |scene: Uuid| f.app().call("tl_scene_restore", f.case.on_scene(scene));
+    assert_eq!(restore(inside), json!({"archived_chapter":chapter(2)}));
+    assert_eq!(restore(outside), json!({}));
 }
 
 // Ca 10: 3.000 Chương. Bản gỡ lỗi chậm hơn bản phát hành nhiều lần nên giới hạn 1 giây ở đây là mức chặt hơn.

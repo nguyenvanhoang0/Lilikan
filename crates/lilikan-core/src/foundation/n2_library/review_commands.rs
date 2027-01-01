@@ -1,6 +1,6 @@
 //! N2 đọc hàng việc và kiểm trạng thái trong giao dịch của kho.
 use super::{
-    ArchiveMembers,
+    ArchiveMembers, ArchivedScene,
     review_places::{self, ReviewItemPlaces, ReviewVolumeFilter},
     update::invalid_field,
 };
@@ -140,6 +140,14 @@ pub trait ReviewTargetNames {
         _targets: &[ReviewTarget],
     ) -> Result<ReviewTitles, AppError> {
         Ok(ReviewTitles::new())
+    }
+    /// Chỗ cũ của cảnh, chỉ danh sách Lưu trữ gọi. Loại khác giữ mặc định rỗng.
+    fn archived_scenes(
+        &self,
+        _conn: &Connection,
+        _targets: &[ReviewTarget],
+    ) -> Result<HashMap<ReviewTarget, ArchivedScene>, AppError> {
+        Ok(HashMap::new())
     }
     /// Chỗ của loại này khi liệt kê mọi mục trong một Truyện ở Lưu trữ (P-G31), từ 1 và số nhỏ đứng trước. Trống là
     /// loại không liệt kê ở đó.
