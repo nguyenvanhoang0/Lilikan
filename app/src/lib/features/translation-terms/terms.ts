@@ -1,10 +1,8 @@
-// Phần tính thuần của màn Thuật ngữ bản dịch (phiếu P-E12, A28).
+// Phần tính thuần của màn Thuật ngữ bản dịch (phiếu P-E12, P-F76; A28).
 import type { AppCommands } from "../../bridge/app-commands";
 import type { StoryId } from "../../types/gen/StoryId";
 import type { TrTermPair } from "../../types/gen/TrTermPair";
-import type { TrTermPairCount } from "../../types/gen/TrTermPairCount";
 import type { TrTermRow } from "../../types/gen/TrTermRow";
-import type { TrTermStatus } from "../../types/gen/TrTermStatus";
 
 // Lệnh màn cần. Bản mẫu và app thật cùng đưa vào đây, nên màn đi chung một đường mã.
 export type TermCommands = Pick<
@@ -21,9 +19,6 @@ export type TermCommands = Pick<
 
 export const TERM_STATUSES = ["pending", "approved", "rejected"] as const;
 
-// Số hàng dựng mỗi lượt cuộn, theo «Hiện 24 / N» của A28.
-export const ROW_BATCH = 24;
-
 // Nội dung một thuật ngữ như lệnh lưu nhận.
 export interface TermFields {
   readonly source_lang: string;
@@ -32,6 +27,12 @@ export interface TermFields {
   readonly target_text: string;
   readonly note: string | null;
   readonly profile_id: string | null;
+}
+
+// Việc trang nhờ danh sách làm sau một lượt ghi.
+export interface TermsListHandle {
+  readonly nextPending: (termId: string) => string | null;
+  readonly show: (id: string) => Promise<void>;
 }
 
 // Hồ sơ hiện ở ô chọn của hộp.
@@ -46,6 +47,24 @@ export interface TermDraft {
   readonly profile: PickedProfile | null;
   // Mở thẳng ô chọn hồ sơ, cho lệnh «Gắn hồ sơ…».
   readonly pickProfile: boolean;
+  // Hai ngôn ngữ chọn sẵn khi hộp cho chọn cặp.
+  readonly languages?: TrTermPair;
+}
+
+// Một thuật ngữ trong bảng của một cặp, cho lối mở từ màn khác.
+export interface TermTarget {
+  readonly pair: TrTermPair;
+  readonly term_id: string;
+}
+
+// Tham số `source`, `target`, `term` của `#/p/translation-terms`; thiếu một phần thì mở như thường.
+export function targetOf(params: URLSearchParams): TermTarget | undefined {
+  const [source_lang, target_lang, term_id] = ["source", "target", "term"].map(
+    (name) => params.get(name),
+  );
+  return source_lang && target_lang && term_id
+    ? { pair: { source_lang, target_lang }, term_id }
+    : undefined;
 }
 
 export function samePair(a: TrTermPair | null, b: TrTermPair | null): boolean {
@@ -54,13 +73,6 @@ export function samePair(a: TrTermPair | null, b: TrTermPair | null): boolean {
 
 export function pairKey({ source_lang, target_lang }: TrTermPair): string {
   return `${source_lang}/${target_lang}`;
-}
-
-// Mở trang vào Đã duyệt; chưa có mục đã duyệt thì vào Đề xuất.
-export function openingStatus(
-  counts: Pick<TrTermPairCount, "approved"> | undefined,
-): TrTermStatus {
-  return counts && counts.approved > 0 ? "approved" : "pending";
 }
 
 // So tên gốc: không phân biệt hoa thường, có phân biệt dấu.
@@ -81,6 +93,18 @@ export function duplicateOf(
   );
 }
 
+// Cách dịch đã duyệt của cùng tên gốc. Dò riêng vì `duplicateOf` trả mục trùng đầu tiên, có thể là mục đã từ chối.
+export function approvedDuplicateOf(
+  terms: readonly TrTermRow[],
+  source: string,
+): TrTermRow | undefined {
+  return duplicateOf(
+    terms.filter(({ status }) => status === "approved"),
+    source,
+    null,
+  );
+}
+
 // Tên Wiki khác cách dịch của thuật ngữ. Hồ sơ có nhiều tên thì lấy tên đầu theo thứ tự của Wiki.
 export function differingWikiName({
   profile,
@@ -88,6 +112,11 @@ export function differingWikiName({
 }: TrTermRow): string | null {
   const name = profile?.wiki_names[0];
   return name === undefined || name === target_text ? null : name;
+}
+
+// Khóa nhớ mục chọn, nhóm gập và chữ đang tìm: mỗi cặp ngôn ngữ của một Truyện là một danh sách.
+export function listView(story: StoryId, pair: TrTermPair): string {
+  return `translation-terms/${story}/${pairKey(pair)}`;
 }
 
 // Nội dung đang lưu, để Hoàn tác gửi lại đúng bản cũ kể cả ID hồ sơ đã gộp hay đã xóa.

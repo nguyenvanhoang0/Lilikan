@@ -4,28 +4,28 @@
 - **Ảnh hưởng đến** chuyển Truyện sang máy khác, [P-E28](P-E28-noi-man-nhap-goi.md).
 - **Bản sửa của** Không có. Gộp P-E69 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 16:04: có trước bản beta. Mô phỏng [#1164](https://github.com/nguyenvanhoang0/Lilikan/pull/1164), câu 7: app chỉ tạo được gói dạng thư mục, chưa phiếu nào tạo `.zip`. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 9 (TL 29/12). TL sửa 30/12 theo [đối chiếu mục đích 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 30/12 theo mô phỏng [#1465](https://github.com/nguyenvanhoang0/Lilikan/pull/1465). TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1481](https://github.com/nguyenvanhoang0/Lilikan/pull/1481). TL sửa 30/12 theo [đối chiếu giao diện 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2112-nhap-xuat.md). TL sửa 31/12 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2230.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 19:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1917-bat-dau-viet.md), MD-292.
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10), UI/UX · **Mô phỏng** #1481 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10), UI/UX · **Mô phỏng** #1481 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-A87](P-A87-goi-co-y-tuong-gan-vao-canh.md) đã gộp #1276); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**13 mục · khoảng 6.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A90`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 6.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A90`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/import/archive.rs` | dòng 1–387 | 1–387 | 1.454 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 110–281 | 110–281 | 788 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 110–281 | 110–281 | 778 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/package/manifest.rs` | dòng 1–80 | 1–80 | 287 |
 | 4 | `src-tauri/src/vault/package_scope.rs` | dòng 1–35 | 1–35 | 110 |
-| 5 | `src-tauri/src/import_export.rs` | dòng 116–159 | 116–159 | 106 |
-| 6 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 36–44 | 36–44 | 549 |
-| 7 | `app/src/lib/features/transfer/ExportMarkdownView.svelte` | dòng 1–153 | 1–153 | 675 |
-| 8 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–141 | 1–141 | 617 |
+| 5 | `src-tauri/src/import_export.rs` | dòng 116–159 | 116–159 | 103 |
+| 6 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 36–44 | 36–44 | 706 |
+| 7 | `app/src/lib/features/transfer/ExportMarkdownView.svelte` | dòng 1–153 | 1–153 | 696 |
+| 8 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–141 | 1–141 | 657 |
 | 9 | `docs/phieu/P-B97-xuat-markdown-that.md` | dòng 28–70 | 28–70 | 726 |
-| 10 | `src-tauri/src/jobs.rs` | dòng 160–290 | 160–290 | 397 |
-| 11 | `src-tauri/src/state.rs` | dòng 164–264 | 164–264 | 410 |
+| 10 | `src-tauri/src/jobs.rs` | dòng 160–290 | 160–290 | 456 |
+| 11 | `src-tauri/src/state.rs` | dòng 164–264 | 164–264 | 386 |
 | 12 | `crates/lilikan-core/src/foundation/n1_vault/jobs.rs` | dòng 90–145 | 90–145 | 230 |
-| 13 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 42–102 | 42–102 | 253 |
+| 13 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 42–102 | 42–102 | 258 |
 
 ## Mục tiêu
 
@@ -105,10 +105,11 @@ Tác giả xuất «Mùa gió chướng» thành `Mùa gió chướng · 2026-12
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (bỏ theo lam-tu-dong.md mục 4.5)
+- [x] Ca đỏ theo Bảng ca: mọi ca có bộ thử; ca 9 có số đo và ca hỏng một byte
+- [x] Phần chính: lõi, lệnh và ca 14 ở màn Nhập gói
+- [x] Phần 2: nút, dòng ở Cài đặt, phiên việc, câu chữ, cầu mẫu, ca Playwright, nợ hình
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -126,4 +127,32 @@ Phục hồi thẳng từ `.zip`.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Trạng thái:** chờ duyệt, đủ hai phần. Đã đọc 13/13.
+
+**Lõi, lệnh**
+
+- `export/package_archive.rs`: chốt mốc bằng giao dịch đọc, ghi ZIP tạm cạnh đích, đọc lại rồi mới đổi tên. Không ghi hàng nào vào kho; Markdown từ kho chỉ đọc cũng giữ mốc trong bộ nhớ (ca 13).
+- Bước đọc lại chạy theo luồng (Quyết định TL 1/1 07:35): `import::verify_archive` mở tệp nén như lượt nhập, đối chiếu đủ tệp, cỡ, mã băm với kê khai; không kiểm lại tham chiếu chéo. `open_package_entries` và đường sao lưu không đổi.
+- `package/held.rs`, `archive_output.rs`: ghi thẳng ZIP từ ảnh chụp đang giữ. Vượt tỷ lệ 20:1 thì ghi lại không nén từ cùng mốc.
+- Lệnh `vault_package_export` (trả `job_id`, `path`), `vault_job_folder_show`. Ca 14, 14b: `import/discovery.rs`, `vault_import_preview` trả `found`.
+
+**Giao diện**
+
+- `export-session.ts` nhận hai loại việc. `ExportPackage.svelte` là khối «Xuất gói Truyện» dưới biểu mẫu Xuất Markdown, dùng Truyện đang chọn ở biểu mẫu.
+- Cài đặt, khối Nhập và xuất: dòng «Xuất gói Truyện…» mở màn đó và đứng sẵn ở nút của khối (`?focus=package`). Câu chữ dùng lại khóa `transfer.package.*`.
+- «Mở thư mục» ở kết quả và thẻ việc. Nơi lưu đã mất thì dùng câu `loi.io.unreadable.target_lost`, vì câu của `vault.not_found` nói về thư mục kho.
+- Cầu mẫu và lõi chạy cùng `app/tests/fixtures/p-a90/package-export.json`.
+
+**Ca 9:** bản debug, Linux, 20 triệu từ tính theo lịch sử: gói 33,5 MB, 11,6 giây, bộ nhớ đỉnh của cả tiến trình 117 MB (trước khi đổi bước đọc lại: 1,26 GB). Chưa đo bản release trên Windows.
+
+**Chỗ lệch bản sao:** B4 chưa vẽ khối gói, dòng ở Cài đặt và danh sách gói ở Nhập gói. Nợ hình: `no-hinh/P-A90.md`.
+
+**Ngoài Phạm vi sửa:** `import/{archive,limits,mod,discovery}.rs`, `backup/discovery.rs` (dùng lại bộ đọc của lượt nhập và phép dò của P-E71); `SettingsPage.svelte`, `App.svelte` (TL cho phép); `tests/reopen/fixture.rs`, `window_recovery/windows/environment.rs` (chỗ gọi `setup_desktop` ở Windows); `tools/ci_scope.sh` (một dòng tệp mẫu); `tests/image.rs` (dùng chung ảnh mẫu).
+
+**Bộ thử tại máy:** ghi ở bình luận «Xin duyệt» của PR.
+
+**Câu hỏi cho TL:** không còn; năm câu cũ đã trả lời ở Quyết định TL 1/1 07:35. TL giữ việc viết phiếu riêng cho bộ đọc chung.
+
+**Sau «Xin duyệt» đầu:** lấy `main`; ca kho chỉ đọc đỏ ở CI Windows do bộ thử mở tệp `.lock`, nay bỏ qua; chờ CI.
+
+**Tiêu hao:** 5 phiên; ba phiên đầu dừng ở mốc ngữ cảnh 150k.

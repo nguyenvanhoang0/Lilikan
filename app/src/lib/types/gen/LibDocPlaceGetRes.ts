@@ -6,4 +6,8 @@ import type { VolumeId } from "./VolumeId";
 /**
  * Tên hiển thị và các cấp chứa Doc trong ngữ cảnh đang mở.
  */
-export type LibDocPlaceGetRes = { "kind": "chapter", story_id: StoryId, story_title: string, volume_id: VolumeId | null, volume_title: string | null, chapter_id: ChapterId, title: string, } | { "kind": "draft", story_id: StoryId | null, story_title: string | null, volume_id: VolumeId | null, volume_title: string | null, title: string, };
+export type LibDocPlaceGetRes = { "kind": "chapter", story_id: StoryId, story_title: string, volume_id: VolumeId | null, volume_title: string | null, chapter_id: ChapterId, title: string, 
+/**
+ * Có khi Doc là bản dịch: `title` khi đó là tên riêng của Doc, không phải tên Chương.
+ */
+role_code?: string, } | { "kind": "draft", story_id: StoryId | null, story_title: string | null, volume_id: VolumeId | null, volume_title: string | null, title: string, };

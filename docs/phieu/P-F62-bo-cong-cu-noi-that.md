@@ -17,7 +17,7 @@
 | 2 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 250–282 | 250–282 | 495 |
 | 3 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 25–45 | 25–45 | 130 |
 | 4 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 27–71 | 27–71 | 220 |
-| 5 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 154–266 | 154–266 | 260 |
+| 5 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 154–266 | 154–266 | 293 |
 | 6 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 290–335 | 290–335 | 788 |
 
 ## Mục tiêu

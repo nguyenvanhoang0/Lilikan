@@ -4,21 +4,21 @@
 - **Ảnh hưởng đến** trang Truyện, trang Quyển, số Chương, xuất bản thảo.
 - **Bản sửa của** Không có. [đối chiếu mục đích 31/12 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2212-cau-truc.md), MD-301 (mức đỏ). TL đã đối chiếu `create_new_chapter`. Sửa ca 3 của [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md), vốn giữ như cũ khi Quyển còn trống. TL sửa 1/1 theo mô phỏng [#1707](https://github.com/nguyenvanhoang0/Lilikan/pull/1707). TL sửa 1/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2330.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 3:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0313-timeline.md).
 
-- **Làn** D · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng, UI/UX · **Mô phỏng** #1707 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng, UI/UX · **Mô phỏng** #1707 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) đã gộp #1296) ([P-F06](P-F06-xep-thu-tu-chuong-ngoai-quyen.md) đã gộp #1285); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**7 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G74`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G74`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 150–250 | 150–250 | 361 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 290–324 | 290–324 | 125 |
-| 3 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 534–627 | 534–627 | 315 |
-| 4 | `app/src/lib/features/structure/MoveDialog.svelte` | dòng 78–126 | 78–126 | 184 |
-| 5 | `app/src/lib/features/structure/renumber.ts` | dòng 70–90 | 70–90 | 106 |
-| 6 | `app/src/lib/features/library/draft-moves.ts` | dòng 85–113 | 85–113 | 154 |
+| 1 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 150–250 | 150–250 | 345 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 290–324 | 290–324 | 127 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 534–627 | 534–627 | 372 |
+| 4 | `app/src/lib/features/structure/MoveDialog.svelte` | dòng 78–126 | 78–126 | 172 |
+| 5 | `app/src/lib/features/structure/renumber.ts` | dòng 70–90 | 70–90 | 126 |
+| 6 | `app/src/lib/features/library/draft-moves.ts` | dòng 85–113 | 85–113 | 178 |
 | 7 | `docs/phieu/P-A96-chuong-moi-dung-cuoi-quyen.md` | dòng 26–60 | 26–60 | 430 |
 
 ## Mục tiêu
@@ -71,13 +71,13 @@ Lập ba Quyển trống, viết mười Chương cao trào ở Quyển 3 trư�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2, 3, 6 đỏ trước khi sửa; ca 1 qua IPC thật.
+- [x] Mọi ca của Bảng ca; ca 1, 2, 3, 6 đỏ trước khi sửa; ca 1 qua IPC thật.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -86,4 +86,18 @@ Lập ba Quyển trống, viết mười Chương cao trào ở Quyển 3 trư�
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 7/7, mô phỏng #1707; thêm `boardGroups` ở `timeline.ts`, `libChapterCreate` và `libDraftToChapter` ở `sample-commands.ts`, `read_volumes` ở `volume.rs` (chỗ phiếu phải sửa hoặc dựa vào).
+- **Đã xong:** lõi có `key_at_volume_end` (`chapter.rs`) cho tạo Chương và tạo từ bản thảo; giao diện có `volumeOrderPlace` (`renumber.ts`) cho hộp Dời, số xem trước và cầu mẫu. Lõi, hàm giao diện, cầu mẫu đọc chung `app/tests/fixtures/p-g74/empty-volume-place.json` (15 ca). Timeline: Quyển chưa có Chương đứng ngay trước Quyển kế đã có Chương, Arc theo cùng thứ tự.
+- **Kiểm:** kết quả từng lệnh ở thân PR. Ca 1, 2, 3, 5, 5b, 6, 7, 8 đỏ trên mã cũ; ca 4, 7b (phần lõi), 11 là hồi quy. Hai ca Playwright mới 10/10.
+- **Đổi kỳ vọng:** ca «middle into an empty volume» ở `live-structure.spec.js` theo lựa chọn sẵn mới; kịch bản cũ giữ lại, chọn rõ «Giữ chỗ kể». Ca «empty volume» ở `chapter_place.rs` giữ kỳ vọng vì Quyển trống đó ở cuối danh sách, hai luật cho cùng chỗ; chỉ sửa chú thích.
+- **Ngoài Phạm vi sửa:** `tools/ci_scope.sh` một dòng cho tệp mẫu (phien-code.md §3 cho phép).
+- **Chỗ lệch bản sao** (A21, canvas `1798614438-7b78`): mục «Theo thứ tự Quyển» và câu nơi đến «{Quyển}, theo thứ tự Quyển» chưa có ở bảng; phiếu yêu cầu. Ghi ở nợ hình.
+- **Còn mở:** ca 9 chờ P-G35 (#1797): bên gộp sau gọi `key_at_volume_end`. Hoàn tác tạo Chương từ bản thảo: P-G44.
+- **Tiêu hao:** 1 phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL:**
+
+1. Ca 7b chưa có lối ở màn: hộp Dời chỉ dời một Chương, hộp Gom giữ như nay. Đã thử ở `planMove` và `lib_chapters_move`. Có cần đổi hộp Gom không?
+2. Quyển nhận chỉ chứa đúng Chương đang dời thì hộp Dời coi là trống, nên «Theo thứ tự Quyển» cũng đưa được Chương của Truyện đã lệch về đúng chỗ. Giữ chứ?
+3. Quyển kề còn Chương ở Lưu trữ: Chương mới đứng sát Chương đang thấy, nên khi khôi phục, Chương cũ có thể nằm phía bên kia Chương mới (`a2` ở Lưu trữ, `b2`, tạo ở Quyển 1: `a2 new1 b2`). Làm theo mô phỏng #1707 câu 6.
+4. `features/library` nay import `features/structure/renumber`, vì phiếu đặt hàm ở đó; RG-06 không bắt đường dẫn tương đối. Có cần dời hàm ra chỗ chung không?

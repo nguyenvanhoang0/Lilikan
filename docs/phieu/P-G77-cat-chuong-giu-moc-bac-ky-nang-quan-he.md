@@ -9,15 +9,15 @@
 
 ## Mục lục đọc
 
-**8 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G77`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G77`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 1–120 | 1–120 | 413 |
 | 2 | `docs/phieu/P-M69-doi-moc-anh-huong-du-kien.md` | dòng 30–75 | 30–75 | 949 |
 | 3 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 18–32 | 18–32 | 56 |
-| 4 | `crates/lilikan-core/src/modules/m03_rel/skills/read_model.rs` | dòng 33–44 | 33–44 | 48 |
-| 5 | `crates/lilikan-core/src/modules/m03_rel/skills/read_model.rs` | dòng 225–251 | 225–251 | 93 |
+| 4 | `crates/lilikan-core/src/modules/m03_rel/skills/read_model.rs` | dòng 33–44 | 33–44 | 59 |
+| 5 | `crates/lilikan-core/src/modules/m03_rel/skills/read_model.rs` | dòng 225–251 | 225–251 | 115 |
 | 6 | `docs/phat-trien/sqlite/workspace/m03_rel/0008_chi_trong_chuong_nay.sql` | dòng 1–18 | 1–18 | 136 |
 | 7 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 126–173 | 126–173 | 175 |
 | 8 | `crates/lilikan-core/src/modules/m03_rel/direct/coverage.rs` | dòng 1–46 | 1–46 | 276 |

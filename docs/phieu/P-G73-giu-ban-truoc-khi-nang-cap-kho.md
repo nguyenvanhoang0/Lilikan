@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G73`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G73`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,11 +20,11 @@
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 203–302 | 203–302 | 322 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 896–996 | 896–996 | 389 |
 | 7 | `src-tauri/src/vault/replaced.rs` | dòng 1–55 | 1–55 | 237 |
-| 8 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 605–715 | 605–715 | 215 |
+| 8 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 605–715 | 605–715 | 219 |
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/replace.rs` | dòng 20–45 | 20–45 | 192 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/storage/probe.rs` | dòng 195–218 | 195–218 | 109 |
-| 11 | `src-tauri/src/jobs.rs` | dòng 262–332 | 262–332 | 225 |
-| 12 | `src-tauri/src/state.rs` | dòng 186–200 | 186–200 | 93 |
+| 11 | `src-tauri/src/jobs.rs` | dòng 262–332 | 262–332 | 248 |
+| 12 | `src-tauri/src/state.rs` | dòng 186–200 | 186–200 | 45 |
 
 ## Mục tiêu
 

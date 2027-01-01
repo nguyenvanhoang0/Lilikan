@@ -170,6 +170,7 @@ impl Case {
     /// Mục trả về phải là một hàng có thật của trang Lưu trữ.
     fn assert_listed(&self, item: &LostArchiveItem) {
         let req = VaultArchiveListReq {
+            story_id: None,
             scope_id: None,
             item_kinds: None,
             limit: 50,
@@ -284,9 +285,9 @@ fn drafts_and_volumes_name_the_row_that_holds_them() {
     assert_eq!((found.kind.as_str(), found.id), ("volume", volume.0));
 }
 
-// Ca 8c: cả Truyện vào Lưu trữ thì trang Lưu trữ chưa có hàng để tô (P-G31).
+// Ca 8c: cả Truyện vào Lưu trữ thì chỉ tới Truyện, kể cả khi Chương đã cất riêng từ trước (P-G31).
 #[test]
-fn an_archived_story_has_no_row_yet() {
+fn an_archived_story_is_named_before_its_chapter() {
     let archive_object = |case: &Case, id: Uuid| {
         case.editor
             .vault
@@ -308,7 +309,8 @@ fn an_archived_story_has_no_row_yet() {
     archive_object(&case, case.story_id.0);
     let found = case.get(ResumeScope::Space);
     assert_eq!(found.reason.unwrap().code, "notfound.archived");
-    assert_eq!(found.lost_archive_item, None);
+    let item = found.lost_archive_item.unwrap();
+    assert_eq!((item.kind.as_str(), item.id), ("story", case.story_id.0));
 }
 
 // Hồi quy, xanh trên mã cũ: chữ chưa kịp lưu của Chương vừa vào Lưu trữ vẫn ghi được.

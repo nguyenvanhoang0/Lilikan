@@ -1,16 +1,21 @@
 //! Chuyển yêu cầu IPC của N9 và xuất Markdown sang ca dùng của lõi.
 
-use std::{collections::BTreeMap, path::PathBuf};
+use std::{
+    collections::BTreeMap,
+    path::{Path, PathBuf},
+};
 
 use lilikan_core::{
     common::{
+        clock::SystemClock,
         error::AppError,
         id::{ChapterId, ContextId, DocId, OpId, StoryId, VolumeId},
     },
     foundation::{
         n1_vault::{
-            export::{ChapterMarkdown, ExportScope, MarkdownExportRequest},
-            import::{self, ImportDecision, ImportRequest},
+            backup::package_directory,
+            export::{ChapterMarkdown, ExportScope, MarkdownExportRequest, PackageExportRequest},
+            import::{self, FoundPackages, ImportDecision, ImportRequest, discover_packages},
             package::{ExternalEndpoint, PackageScope},
             storage::Vault,
         },
@@ -146,15 +151,96 @@ pub(crate) fn vault_export(
         replace_existing: req.replace_existing,
         directory,
     };
-    state.jobs.start(
+    let folder = request.directory.clone();
+    state.jobs.start_prepared(
         job_id,
         identity,
         Some(vault.clone()),
         true,
-        || session.vault.enqueue_markdown_export(request).map(|_| ()),
-        move |cancel| vault.run_markdown_export(job_id, cancel),
+        Some(folder),
+        || session.vault.prepare_markdown_export(request),
+        move |export, cancel| export.run(&vault, cancel),
     )?;
     Ok(VaultExportRes(JobSubmission::Accepted { job_id }))
+}
+
+#[derive(Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultPackageExportReq {
+    op_id: OpId,
+    story_id: StoryId,
+    /// Có đường dẫn thì ghi đúng tệp đó, không mở hộp lưu.
+    path: Option<String>,
+    #[serde(default)]
+    replace_existing: bool,
+}
+
+#[derive(Serialize)]
+#[serde(tag = "status", rename_all = "snake_case")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) enum VaultPackageExportRes {
+    /// `path` để gửi lại đúng tệp đó khi tác giả đồng ý thay tệp vừa xuất hiện.
+    Accepted {
+        job_id: Uuid,
+        path: String,
+    },
+    Cancelled,
+}
+
+/// Xuất một Truyện thành tệp gói. Mốc kho chốt trước khi cấp ID; việc và tiến độ chỉ ở bộ nhớ nên
+/// kho chỉ đọc vẫn xuất được.
+#[tauri::command(async)]
+pub(crate) fn vault_package_export(
+    state: State<'_, AppState>,
+    req: VaultPackageExportReq,
+) -> Result<VaultPackageExportRes, AppError> {
+    let session = state.session()?;
+    let job_id = req.op_id.0;
+    let (destination, replace_existing) = match choose_path(req.path, || None)? {
+        Some(path) => (path, req.replace_existing),
+        None => {
+            let now = chrono::Local::now();
+            let local_ms = now.timestamp_millis()
+                + i64::from(chrono::Offset::fix(now.offset()).local_minus_utc()) * 1000;
+            let suggested = session.vault.package_file_name(req.story_id, local_ms)?;
+            match state.pick_save(&session, req.op_id, &suggested)? {
+                Some(target) => (target.path, target.existed),
+                None => return Ok(VaultPackageExportRes::Cancelled),
+            }
+        }
+    };
+    let path = unicode_path(&destination)?;
+    let identity = json!([
+        "vault_package_export",
+        session.vault_id,
+        path,
+        req.story_id,
+        replace_existing
+    ]);
+    if !state.jobs.is_known(job_id, &identity)? {
+        let folder = destination.parent().map(PathBuf::from);
+        let request = PackageExportRequest {
+            job_id,
+            story_id: req.story_id,
+            destination,
+            replace_existing,
+            policy_version: 1,
+            config_version: 1,
+        };
+        let (codecs, _) = crate::backup::package_codecs()?;
+        // Chụp mốc ngoài khóa bảng việc: Truyện dài thì các lệnh hỏi tiến độ khác không phải chờ.
+        let export = session.vault.prepare_package_export(&request, &codecs)?;
+        state.jobs.start_prepared(
+            job_id,
+            identity,
+            None,
+            true,
+            folder,
+            || Ok(export),
+            |export, cancel| export.run(cancel),
+        )?;
+    }
+    Ok(VaultPackageExportRes::Accepted { job_id, path })
 }
 
 #[derive(Deserialize)]
@@ -252,7 +338,50 @@ pub(crate) struct VaultImportReady {
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub(crate) enum VaultImportPreviewRes {
     Ready(Box<VaultImportReady>),
+    /// Thư mục vừa chọn không phải gói: các gói nhận ra bên trong để tác giả chọn một, gói công bố sau
+    /// đứng trước. Trống cả hai là chưa thấy gói nào.
+    Found {
+        packages: Vec<VaultImportPackage>,
+        /// Có bản sao lưu cả Thư viện của kho khác, chỉ phục hồi được ở kho mới.
+        other_library: bool,
+    },
     Cancelled,
+}
+
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultImportPackage {
+    /// Gửi lại ở `package_path` để xem trước gói này.
+    path: String,
+    scope: VaultPackageScope,
+    story_title: Option<String>,
+    published_utc_ms: i64,
+}
+
+fn found_packages(found: FoundPackages) -> Result<VaultImportPreviewRes, AppError> {
+    let packages = found
+        .packages
+        .into_iter()
+        .map(|package| {
+            Ok(VaultImportPackage {
+                path: unicode_path(&package.path)?,
+                scope: package.scope.into(),
+                story_title: package.title,
+                published_utc_ms: package.published_utc_ms,
+            })
+        })
+        .collect::<Result<_, AppError>>()?;
+    Ok(VaultImportPreviewRes::Found {
+        packages,
+        other_library: found.other_library,
+    })
+}
+
+// Bản rút gọn của đường dẫn không phải Unicode sẽ trỏ sang chỗ khác khi gửi lại.
+fn unicode_path(path: &Path) -> Result<String, AppError> {
+    path.to_str()
+        .map(str::to_owned)
+        .ok_or_else(|| AppError::new("input.invalid").with_detail("Package path is not Unicode"))
 }
 
 /// Kiểm nguồn và đối chiếu mà không dựng vùng tạm hoặc thay đổi kho.
@@ -261,21 +390,30 @@ pub(crate) fn vault_import_preview(
     state: State<'_, AppState>,
     req: VaultImportPreviewReq,
 ) -> Result<VaultImportPreviewRes, AppError> {
-    let Some(source) = choose_path(req.package_path, || match req.source {
+    let Some(mut source) = choose_path(req.package_path, || match req.source {
         VaultImportSource::Zip => state.pick_zip(),
         VaultImportSource::Folder => state.pick_folder(),
     })?
     else {
         return Ok(VaultImportPreviewRes::Cancelled);
     };
-    // Bản rút gọn của đường dẫn không phải Unicode sẽ trỏ sang chỗ khác khi gửi lại.
-    let package_path = source
-        .to_str()
-        .ok_or_else(|| AppError::new("input.invalid").with_detail("Package path is not Unicode"))?
-        .to_owned();
+    let session = state.session()?;
+    if matches!(req.source, VaultImportSource::Folder) {
+        source = package_directory(source);
+        if let Some(found) = discover_packages(&source, session.vault_id, &SystemClock::default())?
+        {
+            match found.packages.as_slice() {
+                // Đúng một Truyện thì xem trước luôn, không hỏi.
+                [package] if matches!(package.scope, PackageScope::Story(_)) => {
+                    source.clone_from(&package.path);
+                }
+                _ => return found_packages(found),
+            }
+        }
+    }
+    let package_path = unicode_path(&source)?;
     let (codecs, restore) = crate::backup::package_codecs()?;
-    let preview =
-        import::vault_import_preview(&state.session()?.vault, &source, &codecs, &restore)?;
+    let preview = import::vault_import_preview(&session.vault, &source, &codecs, &restore)?;
     Ok(VaultImportPreviewRes::Ready(Box::new(VaultImportReady {
         package_path,
         story_title: preview.story_title,
