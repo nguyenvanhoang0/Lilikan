@@ -448,6 +448,11 @@ impl AnchorSaveHook for NoteAnchorSave {
     }
 }
 
+/// Neo ôm vùng đã bôi của một ghi chú.
+pub(super) fn is_range_note(binding: &AnchorBinding) -> bool {
+    binding.owner_part == OWNER && binding.anchor_role == RANGE_ROLE
+}
+
 fn is_note_anchor(binding: &AnchorBinding) -> bool {
     binding.owner_part == OWNER && ROLES.contains(&binding.anchor_role.as_str())
 }

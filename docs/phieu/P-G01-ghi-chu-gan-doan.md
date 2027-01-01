@@ -113,6 +113,8 @@ Bảng Tài liệu.
 
 **Ngoài Phạm vi sửa:** `command-palette/` và `settings-general/` (mỗi nơi một mục; bộ thử danh mục đòi mọi màn thật có mặt), `shell/registry.ts` (một mã).
 
+**Quyết định TL 2/1 (ca 6b):** đã làm ở `anchor/transfer.rs`, ca đỏ trước ở `tests/chapter_split/rows.rs`.
+
 **Ca đã có sẵn trên `main`:** dời bản thảo, Sao chép Truyện, nhập gói (ca 6, 8) do bộ thử cũ của N1, N2 giữ.
 
 **Giới hạn:**
