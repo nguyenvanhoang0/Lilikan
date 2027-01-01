@@ -4,29 +4,29 @@
 - **Ảnh hưởng đến** Dữ kiện theo mốc, hồ sơ, Wiki × Timeline.
 - **Bản sửa của** Không có. MD-334, MD-336 ở [đối chiếu mục đích 1/1 6:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0616-du-kien-theo-moc.md); mục 1 của [kiểm định mã nguồn 1/1 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0548.md). Gom một phiếu vì cùng sửa `m07_facts/` và đều cần trước [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md). TL sửa 31/12 theo mô phỏng [#1793](https://github.com/nguyenvanhoang0/Lilikan/pull/1793). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md). TL sửa 31/12 theo mô phỏng [#1799](https://github.com/nguyenvanhoang0/Lilikan/pull/1799).
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, M2), Hợp đồng · **Mô phỏng** #1799 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md); **Mở khóa** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, M2), Hợp đồng · **Mô phỏng** #1799 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md) đã gộp #1821); **Mở khóa** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
 
 ## Mục lục đọc
 
-**15 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G79`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
+**15 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G79`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 330–498 | 330–498 | 618 |
-| 2 | `crates/lilikan-core/src/modules/m07_facts/change.rs` | dòng 1–202 | 1–202 | 882 |
-| 3 | `docs/phat-trien/hop-dong/doc/moc.v1.toml` | dòng 1–47 | 1–47 | 743 |
+| 1 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 330–498 | 330–498 | 568 |
+| 2 | `crates/lilikan-core/src/modules/m07_facts/change.rs` | dòng 1–202 | 1–202 | 901 |
+| 3 | `docs/phat-trien/hop-dong/doc/moc.v1.toml` | dòng 1–47 | 1–47 | 857 |
 | 4 | `crates/lilikan-core/src/contracts/wiki.rs` | dòng 175–235 | 175–235 | 411 |
 | 5 | `crates/lilikan-core/src/contracts/wiki.rs` | dòng 340–418 | 340–418 | 347 |
-| 6 | `crates/lilikan-core/src/modules/m07_facts/reader.rs` | dòng 50–95 | 50–95 | 141 |
-| 7 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 240–265 | 240–265 | 97 |
-| 8 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 160–190 | 160–190 | 90 |
+| 6 | `crates/lilikan-core/src/modules/m07_facts/reader.rs` | dòng 50–95 | 50–95 | 140 |
+| 7 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 240–265 | 240–265 | 101 |
+| 8 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 160–190 | 160–190 | 94 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 48–108 | 48–108 | 162 |
-| 10 | `crates/lilikan-core/src/contracts/facts.rs` | dòng 115–140 | 115–140 | 165 |
+| 10 | `crates/lilikan-core/src/contracts/facts.rs` | dòng 115–140 | 115–140 | 221 |
 | 11 | `docs/phat-trien/hop-dong/doc/wiki.v1.toml` | dòng 1–15 | 1–15 | 163 |
-| 12 | `crates/lilikan-core/src/modules/m07_facts/tests/states/many_cases.rs` | dòng 405–425 | 405–425 | 76 |
+| 12 | `crates/lilikan-core/src/modules/m07_facts/tests/states/many_cases.rs` | dòng 405–425 | 405–425 | 75 |
 | 13 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 10–20 | 10–20 | 40 |
-| 14 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 5–15 | 5–15 | 48 |
+| 14 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 5–15 | 5–15 | 40 |
 | 15 | `src-tauri/src/module_hooks.rs` | dòng 25–35 | 25–35 | 30 |
 
 ## Mục tiêu

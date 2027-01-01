@@ -5,6 +5,8 @@
 #[path = "common/template.rs"]
 mod template;
 
+#[path = "fact_package/archived.rs"]
+mod archived;
 #[path = "fact_package/copy.rs"]
 mod copy;
 #[path = "fact_package/definitions.rs"]

@@ -436,7 +436,10 @@ impl AppState {
         let journal = self
             .journal_timing
             .and_then(|timing| Journal::start(&editor, &vault, self.clock, timing));
-        let automatic = AutomaticBackup::new(self.sample_reporter());
+        let automatic = AutomaticBackup::new(
+            self.sample_reporter(),
+            journal.as_ref().map(Journal::settler),
+        );
         let session = Arc::new_cyclic(|session| Session {
             image_picks: Mutex::default(),
             save_picks: Mutex::default(),

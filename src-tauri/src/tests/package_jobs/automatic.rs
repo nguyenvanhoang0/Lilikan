@@ -28,6 +28,7 @@ use lilikan_core::{
 };
 use rusqlite::Connection;
 use serde_json::Value;
+use tauri::Listener;
 
 use super::*;
 use crate::tests::{PANE_ID, WORKSPACE_KEY, text_content};
@@ -151,6 +152,21 @@ impl Desk {
     fn switch(&self, folder: &Path) {
         fs::create_dir_all(folder).unwrap();
         self.app.create_vault(folder);
+    }
+
+    /// Giữ luồng nền ngay sau phạm vi kế tiếp, lúc nó báo giao diện đọc lại: lượt chụp, gồm cả bản chép nhật ký,
+    /// đã xong mà luồng chưa dừng.
+    fn hold_after_next_scope(&self) -> Held {
+        let (entered, wait_entered) = mpsc::channel();
+        let (release, wait_release) = mpsc::channel();
+        self.app._app.once("lilikan://backup-changed", move |_| {
+            entered.send(()).unwrap();
+            wait_release.recv_timeout(WAIT).unwrap();
+        });
+        Held {
+            wait_entered,
+            release,
+        }
     }
 
     fn state(&self) -> tauri::State<'_, AppState> {

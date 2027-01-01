@@ -420,6 +420,7 @@ mod empty_volume;
 mod shared_refs;
 mod shelf;
 mod volume;
+mod volume_chapters_move;
 mod volume_drafts_lifecycle;
 mod volume_order;
 

@@ -793,9 +793,9 @@ fn journal_backup_setting_is_written_through_cfg_local_set() {
         );
         let status = finish(&app, job);
         assert_eq!(status["phase"], "done", "{status}");
-        status["receipt"]["journal_included"].clone()
+        status["receipt"]["journal"]["status"].clone()
     };
-    assert_eq!(backup(Uuid::new_v4()), true);
+    assert_eq!(backup(Uuid::new_v4()), "present");
     let request = json!({"op_id": Uuid::new_v4(), "key": "journal.in_backup", "target": null, "value": false});
     for _ in 0..2 {
         assert_eq!(
@@ -813,7 +813,7 @@ fn journal_backup_setting_is_written_through_cfg_local_set() {
     )
     .unwrap();
     assert_eq!(setting.value, false);
-    assert_eq!(backup(Uuid::new_v4()), false);
+    assert_eq!(backup(Uuid::new_v4()), "not_included");
     assert!(journal.is_file());
     let mut invalid = request;
     invalid["op_id"] = json!(Uuid::new_v4());

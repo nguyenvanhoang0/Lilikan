@@ -6,6 +6,7 @@
   import { showToast } from "../../shell/toast";
   import type { IdeaDetail } from "../../types/gen/IdeaDetail";
   import type { IdeaUseItem } from "../../types/gen/IdeaUseItem";
+  import type { LibraryId } from "../../types/gen/LibraryId";
   import type { IdeaUsingStory } from "../../types/gen/IdeaUsingStory";
   import type { OpId } from "../../types/gen/OpId";
   import Button from "../../ui/basic/Button.svelte";
@@ -26,19 +27,34 @@
     // Các Truyện đang dùng chung ý, theo `idea_get`.
     usedIn: readonly IdeaUsingStory[];
     stories: readonly IdeaScope[];
+    // Nơi nhận bản sao của ý.
+    copyPlaces: readonly IdeaScope[];
+    library: LibraryId | null;
     writable: boolean;
+    settle: () => Promise<boolean>;
     // Không bao giờ ném lỗi: màn tự báo khi đọc lại không được.
     reload: (ideaId: string) => Promise<void>;
   }
 
-  let { idea, title, items, usedIn, stories, writable, reload }: Props =
-    $props();
+  let {
+    idea,
+    title,
+    items,
+    usedIn,
+    stories,
+    copyPlaces,
+    library,
+    writable,
+    settle,
+    reload,
+  }: Props = $props();
 
   const api = appCommands();
   const pending = new PendingOp();
   let root = $state<HTMLElement>();
   let heading = $state<HTMLElement>();
   let attaching = $state(false);
+  let sharing = $state<{ pick(mode: "share" | "copy"): Promise<void> }>();
   let sending = $state(false);
   // Trạng thái vừa chọn hiện ngay; lưu lỗi thì trở về trạng thái đã đọc.
   let choice = $state.raw<{ useId: string; code: UseCode }>();
@@ -81,6 +97,11 @@
 
   // Gắn hay lấy lại nơi dùng ở Truyện chưa dùng ý thì lõi cho Truyện đó dùng ý luôn (P-M61); màn phải nói ra.
   const shareable = $derived(!own.length);
+
+  // Hai lệnh của ⋯ đầu cột chi tiết.
+  export function pick(mode: "share" | "copy"): void {
+    void sharing?.pick(mode);
+  }
 
   async function write(
     key: string,
@@ -234,13 +255,17 @@
     </div>
   {/if}
   <VaultSharing
+    bind:this={sharing}
     ideaId={idea.id}
     {title}
     {usedIn}
     uses={items}
     {stories}
+    {copyPlaces}
+    {library}
     {shareable}
     writable={writable && !sending}
+    {settle}
     {reload}
   >
     <Button
