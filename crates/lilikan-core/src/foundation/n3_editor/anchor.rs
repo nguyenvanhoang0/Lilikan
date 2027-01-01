@@ -22,6 +22,7 @@ pub(super) use scan::scan_saved_doc;
 pub use scan::{
     AnchorProblem, AnchorSaveChange, AnchorSaveHook, AnchorSaveNotice, ReturningAnchor,
 };
+pub(in crate::foundation) use scan::{BindingNumbers, IncomingAnchor, take_incoming};
 
 /// Một biên theo ID đoạn và số Unicode scalar tính từ đầu đoạn.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -55,6 +56,17 @@ impl Attachment {
             Self::Fuzzy => "fuzzy",
             Self::Lost => "lost",
         }
+    }
+
+    /// Mã trong kho hay trong gói; mã lạ trả `None`.
+    pub(in crate::foundation) fn from_code(code: &str) -> Option<Self> {
+        Some(match code {
+            "exact" => Self::Exact,
+            "relinked" => Self::Relinked,
+            "fuzzy" => Self::Fuzzy,
+            "lost" => Self::Lost,
+            _ => return None,
+        })
     }
 }
 
@@ -215,16 +227,10 @@ fn read(
         )?
         .query_row(params![anchor_id.as_bytes(), binding_no], |row| {
             let code: String = row.get(10)?;
-            let attachment = match code.as_str() {
-                "exact" => Attachment::Exact,
-                "relinked" => Attachment::Relinked,
-                "fuzzy" => Attachment::Fuzzy,
-                "lost" => Attachment::Lost,
-                _ => {
-                    return Ok(Err(
-                        AppError::new("db.integrity").with_detail("Invalid attachment code")
-                    ));
-                }
+            let Some(attachment) = Attachment::from_code(&code) else {
+                return Ok(Err(
+                    AppError::new("db.integrity").with_detail("Invalid attachment code")
+                ));
             };
             Ok(Ok(AnchorBinding {
                 binding_no: row.get(0)?,

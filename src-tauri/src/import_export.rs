@@ -510,8 +510,12 @@ pub(crate) fn vault_import(
             let staged =
                 import::stage_import_package_with_cancel(&vault, &source, job_id, &codecs, cancel)?;
             let known = shelf_stories(&vault)?;
-            let result =
-                import::vault_import_with_cancel(&vault, staged, &codecs, &request, cancel)?;
+            // Neo của gói và của máy đi theo Chương nhận từ gói đúng như khi lưu.
+            let hooks = crate::state::anchor_hooks();
+            let hooks: Vec<_> = hooks.iter().map(AsRef::as_ref).collect();
+            let result = import::vault_import_with_anchors(
+                &vault, staged, &codecs, &request, &hooks, cancel,
+            )?;
             // Bù trước khi việc báo xong, để Truyện nhập từ bản cũ đủ mặc định ngay.
             fill_wiki_defaults(&vault);
             if let Ok(shelf) = shelf_stories(&vault) {

@@ -99,6 +99,9 @@ impl ImportRun<'_> {
         let codec = codecs
             .get(name)
             .ok_or_else(|| conflict(format!("Restore codec missing: {name}")))?;
+        if let Some(plan) = &mut self.reconciliation {
+            plan.bindings.refresh(tx)?;
+        }
         let plan = self
             .reconciliation
             .as_ref()

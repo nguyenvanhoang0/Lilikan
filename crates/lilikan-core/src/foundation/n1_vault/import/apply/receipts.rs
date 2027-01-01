@@ -8,7 +8,10 @@ use uuid::Uuid;
 
 use crate::{
     common::{UtcMs, breakpoint::breakpoint, error::AppError},
-    foundation::n1_vault::core_events::{NewCoreEvent, append_core_event},
+    foundation::{
+        n1_vault::core_events::{NewCoreEvent, append_core_event},
+        n3_editor::anchor::BindingNumbers,
+    },
 };
 
 use super::{
@@ -86,13 +89,17 @@ pub(in crate::foundation::n1_vault::import) fn accepted_items(
                  AND item.target_id IS NOT NULL)
              OR (item.target_kind = 'doc' AND item.result IN ('take_incoming', 'keep_local'))
              OR (item.target_kind IN ('chapter_placement', 'doc_placement', 'doc_head', 'work_progress')
-                 AND item.result = 'keep_local'))"
+                 AND item.result = 'keep_local')
+             OR item.item_key GLOB 'binding:*')
+         ORDER BY receipt.imported_utc_ms, receipt.rowid"
     )?;
     let mut rows = query.query(params![package_id.to_string(), hex(manifest_digest)])?;
     let mut accepted = AcceptedItems::default();
     while let Some(row) = rows.next()? {
         let key = row.get::<_, String>(0)?;
-        if row.get(2)? {
+        if let Some((source, number)) = binding_number(&key) {
+            accepted.bindings.insert(source, number);
+        } else if row.get::<_, Option<bool>>(2)?.unwrap_or_default() {
             accepted
                 .heads
                 .entry(key)
@@ -231,6 +238,38 @@ pub(super) fn committed_value_ids(items: &CommittedItems) -> impl Iterator<Item 
         let (_, source) = key.strip_prefix(VALUE_ID)?.split_once(':')?;
         Some((Uuid::parse_str(source).ok()?, item.target?))
     })
+}
+
+const BINDING: &str = "binding:";
+
+/// Ghi số lần gắn mới của neo đi theo bản nhận từ gói, để lượt chạy tiếp và lượt nhập lại tra được.
+/// Mỗi dòng tính vào `op_jobs.item_count` như mọi biên nhận khác. Trả số dòng.
+pub(super) fn binding_receipts(
+    tx: &Transaction<'_>,
+    job: Uuid,
+    numbers: &BindingNumbers,
+) -> Result<usize, AppError> {
+    for ((anchor, source), number) in numbers {
+        let key = format!("{BINDING}{anchor}:{source}:{number}");
+        receipt_item(tx, job, &key, "reuse", None, None)?;
+    }
+    Ok(numbers.len())
+}
+
+fn binding_number(key: &str) -> Option<((Uuid, i64), i64)> {
+    let mut parts = key.strip_prefix(BINDING)?.splitn(3, ':');
+    let anchor = Uuid::parse_str(parts.next()?).ok()?;
+    Some((
+        (anchor, parts.next()?.parse().ok()?),
+        parts.next()?.parse().ok()?,
+    ))
+}
+
+/// Các số lần gắn mà lô đã xong của lượt này đã cấp.
+pub(super) fn committed_bindings(
+    items: &CommittedItems,
+) -> impl Iterator<Item = ((Uuid, i64), i64)> {
+    items.keys().filter_map(|key| binding_number(key))
 }
 
 fn hex(hash: &[u8]) -> String {

@@ -45,11 +45,12 @@ use crate::{
             shared_refs::{remove_shared_ref, remove_shared_refs_for_object},
             update::take_chapter_title,
         },
-        n3_editor::take_doc_title,
+        n3_editor::{anchor::AnchorSaveHook, take_doc_title},
         n4_versions::{next_write_seq, rebuild_rows::restore_blob, take_label},
     },
 };
 
+mod anchors;
 mod assets;
 mod children;
 mod choices;
@@ -107,6 +108,20 @@ pub fn vault_import_with_cancel(
     staged: StagedImport,
     codecs: &RestoreCodecRegistry<'_>,
     request: &ImportRequest,
+    cancel: &AtomicBool,
+) -> Result<ImportResult, AppError> {
+    vault_import_with_anchors(vault, staged, codecs, request, &[], cancel)
+}
+
+/// Như `vault_import_with_cancel`, kèm các điểm nối neo của lượt lưu. Nhận bản gói của một Doc thì neo
+/// của gói luôn đi theo; neo chỉ có ở máy và bản ghi của máy đang trỏ neo chung chỉ được dò lại, báo
+/// lại khi phần sở hữu có điểm nối ở `hooks`.
+pub fn vault_import_with_anchors(
+    vault: &Vault,
+    staged: StagedImport,
+    codecs: &RestoreCodecRegistry<'_>,
+    request: &ImportRequest,
+    hooks: &[&dyn AnchorSaveHook],
     cancel: &AtomicBool,
 ) -> Result<ImportResult, AppError> {
     if staged.directory().parent() != Some(vault.directory()) {
@@ -184,6 +199,8 @@ pub fn vault_import_with_cancel(
         module_ledger: BTreeMap::new(),
         purged_in_package,
         undone_kit_targets: BTreeSet::new(),
+        hooks,
+        taken_heads: BTreeMap::new(),
     };
     let mut batches = source.module_records.iter();
     let mut first = true;
@@ -216,6 +233,9 @@ pub fn vault_import_with_cancel(
             )?;
             plan.value_ids
                 .extend(receipts::committed_value_ids(&import.committed));
+            plan.bindings
+                .place(receipts::committed_bindings(&import.committed));
+            plan.bindings.refresh(tx)?;
             plan.check_copy_blocks()?;
             let used_fields = source
                 .module_records
@@ -301,7 +321,7 @@ pub fn vault_import_with_cancel(
             plan.check_incoming(tx, rows, codecs)?;
             import.check_choices(tx, &plan, codecs)?;
             import.changed = import.committed.values().any(|item| item.changed());
-            count = import.core(tx, plan, &mut assets, now)?;
+            count = import.core(tx, codecs, plan, &mut assets, now)?;
             if let Some(count) = NonZeroU32::new(count) {
                 check_references(tx)?;
                 return Ok(JobBatch::More(count));
@@ -408,13 +428,17 @@ struct ImportRun<'a> {
     module_ledger: BTreeMap<Uuid, &'a Value>,
     purged_in_package: BTreeSet<Uuid>,
     undone_kit_targets: BTreeSet<Uuid>,
+    hooks: &'a [&'a dyn AnchorSaveHook],
+    /// Doc và ngữ cảnh nguồn vừa nhận chữ của gói, kèm mốc vừa tạo.
+    taken_heads: BTreeMap<(Uuid, Uuid), Uuid>,
 }
 
 impl<'a> ImportRun<'a> {
     fn core(
         &mut self,
         tx: &Transaction<'_>,
-        plan: Reconciliation<'a>,
+        codecs: &RestoreCodecRegistry<'_>,
+        mut plan: Reconciliation<'a>,
         assets: &mut assets::Prepared,
         now: UtcMs,
     ) -> Result<u32, AppError> {
@@ -429,6 +453,7 @@ impl<'a> ImportRun<'a> {
         let mut rows = RestoreRows::loading(tx);
         let mut count = 0;
         let mut changed = false;
+        let mut anchored = Vec::new();
         for record in ordered {
             if live_ledger_record(record)
                 && let Some(id) = uuid(record, "object_id")
@@ -442,6 +467,8 @@ impl<'a> ImportRun<'a> {
                 self.module_ledger.insert(id, record);
             } else if plan.waits_for_module(record) {
                 self.deferred.push(record);
+            } else if self.follows_taken_head(record) {
+                anchored.push(record);
             } else if let Some(wrote) =
                 self.apply_record(tx, &mut rows, &plan, record, assets, now)?
             {
@@ -449,6 +476,7 @@ impl<'a> ImportRun<'a> {
                 count += 1;
             }
         }
+        count += self.take_anchors(tx, codecs, &mut plan, &mut rows, &anchored, now)?;
         let (kit_wrote, kit_count) = self.apply_empty_incoming_kits(tx, &plan, now)?;
         changed |= kit_wrote;
         count += kit_count;
@@ -767,6 +795,8 @@ impl<'a> ImportRun<'a> {
                         UNRESOLVED
                     } else if let Some(revision) = apply_head(tx, &record, source, now)? {
                         target = Some(revision);
+                        self.taken_heads
+                            .insert((doc, require_uuid(original, "context_id")?), revision);
                         changed = true;
                         "take_incoming"
                     } else {
@@ -777,6 +807,9 @@ impl<'a> ImportRun<'a> {
                 None if plan.is_settled_document(doc) => "keep_local",
                 _ => UNRESOLVED,
             }
+        } else if !copied && plan.bindings.covers(original) {
+            // Lượt trước của đúng gói này đã gắn neo vào đầu đang dùng lại.
+            "reuse"
         } else if comparison.state == Match::New
             && !copied
             && let Some(doc) = plan.missing_reused_revision_dependency(tx, original)?
