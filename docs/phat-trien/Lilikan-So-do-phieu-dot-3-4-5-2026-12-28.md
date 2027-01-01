@@ -227,6 +227,9 @@ graph LR
 | 5 | [P-U03](../phieu/P-U03-thay-kho-hong-lay-lai-chu-moi-hon.md) | Thay kho hỏng: lấy lại chữ mới hơn (thêm 1/1, trước beta) | P-G72 |
 | 5 | [P-U01](../phieu/P-U01-phuc-hoi-xong-khong-cuop-con-tro.md) | Phục hồi xong không cướp con trỏ (thêm 1/1, trước beta) | P-F42, P-F88 |
 | 6 | [P-K35](../phieu/P-K35-khung-ben-di-theo-bai.md) | Khung bên đi theo bài (thêm 1/1) | P-F39, P-C30 |
+| 5 | [P-K36](../phieu/P-K36-thuoc-tinh-la-thi-chi-doc.md) | Thuộc tính lạ thì chỉ đọc (thêm 2/1, trước beta) | — |
+| 3 | [P-K37](../phieu/P-K37-chuong-moi-sau-chuong-nay.md) | Chương mới sau Chương này (thêm 2/1) | — |
+| 4 | [P-K38](../phieu/P-K38-nhap-goi-chuong-vao-quyen-da-xoa.md) | Nhập gói: Chương của Quyển đã xóa (thêm 2/1) | P-C46, P-G46 |
 | 6 | [P-K30](../phieu/P-K30-kiem-goi-theo-luong.md) | Kiểm gói theo luồng (thêm 1/1) | P-A90, P-C30 |
 | 3 | [P-K01](../phieu/P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | P-M85 |
 | 3 | [P-K02](../phieu/P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở giữa Chương, gắn đoạn văn (lõi) | P-G36, P-M85 |
