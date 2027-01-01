@@ -173,7 +173,7 @@ Từ đợt 2 (quyết định 09/12), vì tài khoản Claude có hạn mức:
 
 ## Mục lục đọc
 
-Đặt ngay dưới dòng đầu phiếu, trước Mục tiêu, để người nhận thấy tổng số mục trước khi làm (quyết định 08/12, sau phân tích phiên làn B: ngữ cảnh vượt 150k gấp 2,2–2,5 lần, nhiều lượt đọc cả tệp).
+Đặt ngay dưới dòng đầu phiếu, trước Mục tiêu, để người nhận thấy tổng số mục trước khi làm (quyết định 08/12, sau phân tích phiên làn B: ngữ cảnh vượt ngưỡng 150k khi đó gấp 2,2–2,5 lần, nhiều lượt đọc cả tệp).
 
 - **Chỉ đích danh, không cả tệp.** Mỗi dòng là một phần của một tệp. Cột Mục nhận:
   - `<tiêu đề>`: cả mục, tới tiêu đề kế cùng cấp hoặc cao hơn. Viết đúng chữ của tiêu đề, gồm cả số mục (`5.2. Vòng ghi và quyền sửa`).

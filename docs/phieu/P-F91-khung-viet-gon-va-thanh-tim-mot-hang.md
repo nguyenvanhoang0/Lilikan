@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 18:15 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo.
-- **Bản sửa của** Không có. Gộp P-F81, P-F83 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án yêu cầu 31/12 17:59, kèm ảnh ba khung và thanh Tìm bị xuống hàng; 18:01 thêm việc bỏ viền focus của vùng viết. TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md). TL sửa 1/1 theo [kiểm định mã nguồn 1/1 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0348.md). Hàng 7c và ca 5c, 10 của Phần 2 từ [đối chiếu giao diện 1/1 13:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1313-soan-thao.md).
+- **Bản sửa của** Không có. Gộp P-F81, P-F83 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án yêu cầu 31/12 17:59, kèm ảnh ba khung và thanh Tìm bị xuống hàng; 18:01 thêm việc bỏ viền focus của vùng viết. TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md). TL sửa 1/1 theo [kiểm định mã nguồn 1/1 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0348.md). Hàng 7c và ca 5c, 10 của Phần 2 từ [đối chiếu giao diện 1/1 13:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1313-soan-thao.md). Ca 6b, 6c của Phần 3 từ [đối chiếu giao diện 1/1 14:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1412-soan-thao-tab.md).
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -134,6 +134,8 @@ Mở Thuật ngữ bản dịch ở một tab: cột công cụ của Chương �
 | 4 | Tiêu đề menu Bố cục in hoa dài 480 px khi thiếu chỗ (HD-319) | tiêu đề ngắn; «Đang hiện 1 khung vì cửa sổ chưa đủ rộng» ở một dòng phụ |
 | 5 | Ctrl+W rồi Enter mở hộp Chọn Chương, dù nút «Viết tiếp» đứng trước (HD-320) | đọc xong điểm Viết tiếp thì focus ở «Viết tiếp», là nút chính, chỉ có ở ô đầu; tác giả đã bấm phím hay chuột thì không dời focus |
 | 6 | Kho chỉ đọc: thanh trạng thái ghi «✎ Quyền sửa», đóng tab có «Lưu và đóng tab» (HD-321) | ẩn mục Quyền sửa; hộp không có câu lưu, nút là «Đóng tab» |
+| 6b | Viết ở «Mười ba», mở «Cầu Bến Gió» đọc lại rồi đóng tab: hộp hứa «Viết tiếp vẫn mở lại đúng bản và vị trí này» mà Viết tiếp mở «Mười ba» (HD-470) | giữ câu hứa chỉ khi điểm Viết tiếp đang ở đúng bài này; khác thì «Viết tiếp sẽ mở «Mười ba», bài sửa gần nhất.» A0 ghi câu cũ: ghi Chỗ lệch |
+| 6c | Mở lại app vào tab trống, tab Hành trình viết, hoặc kho chỉ đọc: con trỏ ở `body` (HD-471) | dựng xong mà focus còn ở `body` thì gọi `focusContent`, như khi đổi tab lúc app đang chạy |
 | 7 | Ở tab Hành trình viết, thanh trạng thái vẫn ghi số tiếng, đoạn, phiên bản của Chương ở tab khác; bấm «3 tiếng» thì mở cột của Chương đó (HD-331) | tab đang mở là một màn thì thanh chỉ còn trạng thái lưu, tên màn và phần sao lưu |
 
 ### Phạm vi sửa
