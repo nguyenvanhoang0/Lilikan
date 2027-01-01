@@ -16,14 +16,14 @@
 | 1 | `crates/lilikan-core/src/modules/m02_wiki/text_links/reader.rs` | dòng 92–212 | 92–212 | 434 |
 | 2 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 190–225 | 190–225 | 136 |
 | 3 | `app/src/lib/features/wiki-browse/PlaceGroups.svelte` | dòng 1–149 | 1–149 | 387 |
-| 4 | `app/src/lib/shell/registry.ts` | dòng 10–35 | 10–35 | 140 |
-| 5 | `app/src/app/StudioPage.svelte` | dòng 1060–1100 | 1060–1100 | 195 |
-| 6 | `app/src/app/StudioPage.svelte` | dòng 2205–2240 | 2205–2240 | 123 |
-| 7 | `app/src/app/DocPane.svelte` | dòng 560–615 | 560–615 | 224 |
+| 4 | `app/src/lib/shell/registry.ts` | dòng 10–35 | 10–35 | 128 |
+| 5 | `app/src/app/StudioPage.svelte` | dòng 1060–1100 | 1060–1100 | 203 |
+| 6 | `app/src/app/StudioPage.svelte` | dòng 2205–2240 | 2205–2240 | 162 |
+| 7 | `app/src/app/DocPane.svelte` | dòng 560–615 | 560–615 | 259 |
 | 8 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 40–275 | 40–275 | 706 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/candidates.rs` | dòng 150–278 | 150–278 | 435 |
 | 10 | `app/src/lib/features/wiki-browse/WikiProfileView.svelte` | dòng 25–60 | 25–60 | 163 |
-| 11 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 735–745 | 735–745 | 36 |
+| 11 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 735–745 | 735–745 | 30 |
 
 ## Mục tiêu
 

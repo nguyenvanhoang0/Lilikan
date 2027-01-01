@@ -14,6 +14,14 @@ export interface SceneOpening {
   readonly scene: OpenedScene;
 }
 
+// Mở một bản đã lưu của Doc ở khung chỉ đọc, từ Tiến độ (phiếu P-F46).
+export interface SavedOpening {
+  readonly target: DocTarget;
+  readonly revisionId: string;
+  readonly versionNo: number;
+  readonly publishedUtcMs: number | null;
+}
+
 // Về nơi đang viết kèm một cột hay bảng, từ «Thư viện chức năng» (phiếu P-F70).
 export interface AidOpening {
   readonly target: DocTarget;
@@ -58,6 +66,8 @@ export interface DocPaneApi extends EditPane {
   formatEditor(): DocEditor | null;
   // Khung đang thấy trên màn.
   isShown(): boolean;
+  // Bài do bản app mới hơn viết: hiện phần đọc được và không sửa (phiếu P-F07).
+  isForeign(): boolean;
   // Trình soạn của bài đang hiện, kể cả khung chỉ đọc.
   editor(): Editor | null;
   // Chốt từ đang ghép rồi lưu; trả revision vừa lưu, lỗi thì ném.
@@ -79,6 +89,10 @@ export interface DocPaneApi extends EditPane {
   writingPoint(): WritingPoint | null;
   // Lượt nhận quyền kế tiếp mở đúng chỗ đó, kể cả khi khung vừa được dựng lại vì bài sang ngữ cảnh khác (P-F89).
   continueAt(point: WritingPoint): void;
+  // Như trên, nhưng con trỏ về điểm Viết tiếp của bản đang viết.
+  openResumeNext(): void;
+  // Khung hiện bản chính còn chỗ viết ở bản khác: chỉ đọc tới khi tác giả chọn bản để viết (phiếu P-F46, ca 12c).
+  isBehind(): boolean;
   // Chữ đang trên màn, gồm phần chưa lưu và từ đang ghép; không chạm kho (P-E93). `null`: khung chưa có bài.
   screenText(): Promise<string | null>;
   // Mở ô đổi tên trên trang giấy; chỉ khung Chính có ô này (phiếu P-F63).

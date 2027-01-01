@@ -6,4 +6,8 @@ import type { PubRecordItem } from "./PubRecordItem";
 /**
  * Ghi lần đăng của nhiều Chương vào một đích; `op_id` là mã lượt.
  */
-export type PubRecordAddManyReq = { op_id: OpId, context_id: ContextId, language_tag: string, target_id: string, items: Array<PubRecordItem>, };
+export type PubRecordAddManyReq = { op_id: OpId, context_id: ContextId, language_tag: string, target_id: string, items: Array<PubRecordItem>, 
+/**
+ * Bản cập nhật của các Chương **đã có** lần đăng ở đích. Vắng hoặc `false` là lượt đăng Chương mới.
+ */
+is_update?: boolean, };

@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2027-01-01 21:31 (UTC+07:00)
 - **Ảnh hưởng đến** Người xuất gói Truyện; người chọn gói ở thư mục sao lưu.
-- **Bản sửa của** Không có. Các mục Nên sửa trong báo cáo duyệt của [#1698](https://github.com/nguyenvanhoang0/Lilikan/pull/1698), [#1822](https://github.com/nguyenvanhoang0/Lilikan/pull/1822), [#1836](https://github.com/nguyenvanhoang0/Lilikan/pull/1836), [#1835](https://github.com/nguyenvanhoang0/Lilikan/pull/1835). TL sửa 1/1 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2130.md).
+- **Bản sửa của** Không có. Các mục Nên sửa trong báo cáo duyệt của [#1698](https://github.com/nguyenvanhoang0/Lilikan/pull/1698), [#1822](https://github.com/nguyenvanhoang0/Lilikan/pull/1822), [#1836](https://github.com/nguyenvanhoang0/Lilikan/pull/1836), [#1835](https://github.com/nguyenvanhoang0/Lilikan/pull/1835). TL sửa 1/1 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2130.md). [kiểm định mã nguồn 2/1 1:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/0148.md), mục 1; [duyệt #1834](https://github.com/nguyenvanhoang0/Lilikan/pull/1834), [duyệt #1894](https://github.com/nguyenvanhoang0/Lilikan/pull/1894). TL sửa 2/1 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0230.md). [duyệt #1679](https://github.com/nguyenvanhoang0/Lilikan/pull/1679).
 
 - **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G82](P-G82-ban-rieng-nhan-cho-noi-cua-truyen.md), [P-F98](P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md), [P-G84](P-G84-su-kien-chi-biet-nam.md), [P-G61](P-G61-chuong-da-sua-sau-khi-dang.md), [P-G69](P-G69-hop-cai-dat-cua-truyen.md) ([P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md) đã gộp #1840); **Mở khóa** —
+- **Cần có trước** [P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md), [P-G80](P-G80-doi-quyen-thi-chuong-di-theo.md), [P-F44](P-F44-khep-phien-luon-co-moc.md) ([P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md) đã gộp #1840) ([P-G82](P-G82-ban-rieng-nhan-cho-noi-cua-truyen.md) đã gộp #1822) ([P-F98](P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md) đã gộp #1836) ([P-G84](P-G84-su-kien-chi-biet-nam.md) đã gộp #1835) ([P-G61](P-G61-chuong-da-sua-sau-khi-dang.md) đã gộp #1848) ([P-G69](P-G69-hop-cai-dat-cua-truyen.md) đã gộp #1816); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -32,10 +32,14 @@
 | 10 | Đang xuất gói mà đóng app hay app sập: không hỏi gì, để lại tệp `.tmp` lớn trong thư mục tác giả chọn ([kiểm định mã nguồn 1/1 21:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/2148.md), mục 2) | đóng cửa sổ thì hỏi «Dừng xuất và đóng?», hủy rồi chờ dọn xong. App sập thì nơi tệp tạm đã ghi ở dữ liệu máy (không ghi vào kho), lần mở sau dọn |
 | 11 | P-G61 ([#1848](https://github.com/nguyenvanhoang0/Lilikan/pull/1848)): hoàn tác một lượt đặt nhãn bị chặn mãi khi nhãn đặt sau **đã thu hồi**; cầu mẫu chưa trả giờ lưu, số và tên bản đã xác nhận | chỉ chặn khi nhãn sau còn hiệu lực; cầu mẫu trả đủ ba trường |
 | 12 | P-G69 ([#1816](https://github.com/nguyenvanhoang0/Lilikan/pull/1816)): ghi kiểu ngoặc lỗi sau khi đã đóng hộp thì mất im lặng; đọc thiết lập lỗi thì khung gõ theo kiểu của máy mà không nói | có thông báo kèm «Thử lại»; đọc lại hoặc báo. Thêm ca: tệp xuất ra đúng số Chương |
+| 14 | P-G80: đổi thứ tự ưu tiên mốc neo ở `group_seat` mà 17 ca vẫn xanh | thêm ca `(3, [0, OUT, 1, 2], (2, Some(1)))` ra `[0, 1, 3, 2]`, cả ở `volume-moves.json` |
+| 15 | Hai chú thích ở `DocPane.svelte`, `src-tauri/src/editor.rs` còn nói không gửi mốc cuối phiên khi chữ đã tự lưu (P-F44 đã đổi) | sửa chú thích |
+| 16 | P-G65: kho hỏng mất luôn bản chép thiết lập mà nhật ký tại máy còn: việc tắt ghi hoạt động lấy theo **gói**, trong khi hộp nói «thiết lập mặc định» | lấy theo nhật ký tại máy (`keep_recording_off`); gói chỉ dùng khi nhật ký cũng mất |
+| 17 | `import-package.spec.js:143` chập chờn, làm đỏ CI của PR không liên quan | tìm nguyên nhân rồi sửa phép chờ; không tăng hạn giờ |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/backup/discovery.rs`, `n1_vault/import/`, `n1_vault/export/`, `n2_library/progress_batch.rs` (hàng 11), `m02_wiki/` (hàng 7), bộ thử của `m02_wiki/`, `m01_idea/`, `m05_cal/`; `src-tauri/src/import_export.rs` và luồng đóng cửa sổ (hàng 10), bộ thử; `app/src/lib/bridge/`, `app/src/lib/workspace/`, `app/src/lib/features/library/`, `app/src/app/story-quotes.svelte.ts`; `app/src/lib/features/transfer/`, `app/src/lib/i18n/vi.json`, `app/tests/`. Tệp sinh. Không migration, không lệnh mới.
+`crates/lilikan-core/src/foundation/n1_vault/backup/discovery.rs`, `n1_vault/import/`, `n1_vault/export/`, `n2_library/progress_batch.rs` (hàng 11), `n2_library/tests/` (hàng 14), `src-tauri/src/vault/restore.rs` (hàng 16), `m02_wiki/` (hàng 7), bộ thử của `m02_wiki/`, `m01_idea/`, `m05_cal/`; `src-tauri/src/import_export.rs` và luồng đóng cửa sổ (hàng 10), bộ thử; `app/src/lib/bridge/`, `app/src/lib/workspace/`, `app/src/lib/features/library/`, `app/src/app/story-quotes.svelte.ts`; `app/src/lib/features/transfer/`, `app/src/lib/i18n/vi.json`, `app/tests/`. Tệp sinh. Không migration, không lệnh mới.
 
 ## Hợp đồng
 

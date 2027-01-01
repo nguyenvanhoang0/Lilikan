@@ -123,21 +123,26 @@ fn read_local_setting(
             }
         }
     }
-    let stored: Option<String> = conn
-        .query_row(
-            "SELECT value FROM local_settings WHERE setting_key = ?1",
-            [key],
-            |row| row.get(0),
-        )
-        .optional()?;
-    let (value, source) = match stored {
-        Some(stored) => (decode(&stored)?, LocalSettingSource::Library),
+    let (value, source) = match stored_on_machine(conn, key)? {
+        Some(stored) => (stored, LocalSettingSource::Library),
         None => (setting.default.clone(), LocalSettingSource::Default),
     };
     Ok(Effective {
         value,
         source: ScopeSource::Local(source),
     })
+}
+
+/// Giá trị tác giả đã đặt ở cấp máy. Trống khi máy còn theo mặc định danh mục.
+pub(super) fn stored_on_machine(conn: &Connection, key: &str) -> Result<Option<Value>, AppError> {
+    conn.query_row(
+        "SELECT value FROM local_settings WHERE setting_key = ?1",
+        [key],
+        |row| row.get::<_, String>(0),
+    )
+    .optional()?
+    .map(|stored| decode(&stored))
+    .transpose()
 }
 
 /// Ghi đúng kiểu trong một giao dịch. Null chỉ xóa lựa chọn journal.enabled.

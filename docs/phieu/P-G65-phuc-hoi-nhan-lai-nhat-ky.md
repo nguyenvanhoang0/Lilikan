@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**11 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G65`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G65`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -21,7 +21,7 @@
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 350–391 | 350–391 | 89 |
 | 7 | `src-tauri/src/vault/restore.rs` | dòng 20–90 | 20–90 | 273 |
 | 8 | `src-tauri/src/backup.rs` | dòng 92–240 | 92–240 | 531 |
-| 9 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 120–186 | 120–186 | 271 |
+| 9 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 120–186 | 120–186 | 292 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 48–90 | 48–90 | 208 |
 | 11 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 540–560 | 540–560 | 110 |
 

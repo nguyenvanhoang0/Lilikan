@@ -5,15 +5,15 @@
 - **Bản sửa của** Không có. Chủ dự án chốt 30/12 22:42: có, làm sau bản beta và trước bản bán đầu. [Đối chiếu mục đích 30/12 21:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2121-cau-truc.md), MD-194. Đặc tả: hồ sơ sáng tác dòng 142, 164. TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL sửa 31/12 theo [đối chiếu mục đích 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md). TL sửa 31/12 theo [đối chiếu mục đích 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md). TL sửa 31/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2030.md). TL sửa 1/1 theo mô phỏng [#1870](https://github.com/nguyenvanhoang0/Lilikan/pull/1870). TL sửa 1/1 theo mô phỏng [#1880](https://github.com/nguyenvanhoang0/Lilikan/pull/1880).
 
 - **Làn** A · **Bước** Đợt 6 (sau beta) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3, N10), Hợp đồng, UI/UX · **Mô phỏng** #1880 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A99](P-A99-chia-chuong-loi.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md); **Mở khóa** —
+- **Cần có trước** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md) ([P-A99](P-A99-chia-chuong-loi.md) đã gộp #1823); **Mở khóa** —
 
 ## Mục lục đọc
 
-**4 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G45`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G45`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 1–121 | 1–121 | 395 |
+| 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 1–121 | 1–121 | 402 |
 | 2 | `crates/lilikan-core/src/foundation/n3_editor/relocation.rs` | dòng 1–86 | 1–86 | 482 |
 | 3 | `docs/phieu/P-A99-chia-chuong-loi.md` | dòng 32–95 | 32–95 | 1.660 |
 | 4 | `app/src/lib/editor/SelectionLayer.svelte` | dòng 1–120 | 1–120 | 509 |

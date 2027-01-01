@@ -14,17 +14,17 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/storage/writer.rs` | dòng 1–216 | 1–216 | 684 |
-| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 340–465 | 340–465 | 501 |
+| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 340–465 | 340–465 | 506 |
 | 3 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 95–135 | 95–135 | 231 |
 | 4 | `crates/lilikan-core/src/foundation/n5_search/analyzer.rs` | dòng 50–136 | 50–136 | 407 |
 | 5 | `crates/lilikan-core/src/modules/m06_prop/reader.rs` | dòng 400–445 | 400–445 | 127 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 140–175 | 140–175 | 106 |
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/candidates.rs` | dòng 150–278 | 150–278 | 435 |
-| 8 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 285–400 | 285–400 | 422 |
-| 9 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 440–530 | 440–530 | 300 |
-| 10 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 585–625 | 585–625 | 166 |
-| 11 | `crates/lilikan-core/src/modules/m01_idea/use_targets.rs` | dòng 30–55 | 30–55 | 181 |
-| 12 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 225–250 | 225–250 | 134 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 285–400 | 285–400 | 417 |
+| 9 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 440–530 | 440–530 | 288 |
+| 10 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 585–625 | 585–625 | 198 |
+| 11 | `crates/lilikan-core/src/modules/m01_idea/use_targets.rs` | dòng 30–55 | 30–55 | 174 |
+| 12 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 225–250 | 225–250 | 145 |
 | 13 | `crates/lilikan-core/src/modules/m02_wiki/candidates/scan.rs` | dòng 180–205 | 180–205 | 72 |
 | 14 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 125–160 | 125–160 | 185 |
 

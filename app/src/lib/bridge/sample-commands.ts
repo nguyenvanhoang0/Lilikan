@@ -49,6 +49,7 @@ import {
 import type { AppError } from "../types/gen/AppError";
 import type { CfgDiagMarkReq } from "../types/gen/CfgDiagMarkReq";
 import type { CfgScopeGetRes } from "../types/gen/CfgScopeGetRes";
+import type { CfgScopeSetRes } from "../types/gen/CfgScopeSetRes";
 import type { Chapter } from "../types/gen/Chapter";
 import type { ChapterId } from "../types/gen/ChapterId";
 import { MAIN_CHAPTER_KIND } from "./chapter-kind";
@@ -59,6 +60,8 @@ import type { DocId } from "../types/gen/DocId";
 import type { DocTarget } from "../types/gen/DocTarget";
 import type { EdDocCreateRes } from "../types/gen/EdDocCreateRes";
 import type { FieldError } from "../types/gen/FieldError";
+import type { ChapterSplitPoint } from "../types/gen/ChapterSplitPoint";
+import type { LibChapterSplitRes } from "../types/gen/LibChapterSplitRes";
 import type { LibChapterCreateRes } from "../types/gen/LibChapterCreateRes";
 import type { LibDocPlaceGetRes } from "../types/gen/LibDocPlaceGetRes";
 import type { LibDraftMoveRes } from "../types/gen/LibDraftMoveRes";
@@ -69,9 +72,11 @@ import type { LibStoryCreateRes } from "../types/gen/LibStoryCreateRes";
 import type { RecentDoc } from "../types/gen/RecentDoc";
 import type { ResumePoint } from "../types/gen/ResumePoint";
 import type { JsonValue } from "../types/gen/serde_json/JsonValue";
+import type { ScopeTarget } from "../types/gen/ScopeTarget";
 import type { ShelfStory } from "../types/gen/ShelfStory";
 import type { Story } from "../types/gen/Story";
 import type { StoryId } from "../types/gen/StoryId";
+import type { ToolsTarget } from "../types/gen/ToolsTarget";
 import type { LibVolumeCreateRes } from "../types/gen/LibVolumeCreateRes";
 import type { LibVolumeDeleteRes } from "../types/gen/LibVolumeDeleteRes";
 import type { LibVolumeMoveRes } from "../types/gen/LibVolumeMoveRes";
@@ -85,13 +90,26 @@ import type { VersionBook } from "../features/versions/version-book";
 import {
   compareSample,
   createSampleVersion,
+  labelSplit,
   listVersions,
   restoreSample,
   sampleRevision,
+  savedContent,
   saveVersion,
+  renameSampleVersion,
   setSampleMain,
+  setSampleWorking,
+  undoSampleVersion,
   versionTip,
+  publishableRevisions,
 } from "./sample-versions";
+import {
+  blockedChapters,
+  chapterTargets,
+  newerStages,
+  undoBatch,
+  wrongBatchField,
+} from "./sample-stage-batch";
 import {
   confirmMark,
   marksOf,
@@ -107,6 +125,13 @@ import {
   type SampleGather,
   type SampleMark,
 } from "./sample-structure";
+import {
+  NO_COUNTS,
+  samePoint,
+  splitContent,
+  type SampleSplit,
+} from "./sample-split";
+import { countWords } from "../editor/word-count";
 import { firstLine } from "../features/library/draft-text";
 import { placeIndex, volumeOrderPlace } from "../features/structure/renumber";
 import { DEFAULT_SHELF_PAGE_SIZE } from "../features/library/library-adapter";
@@ -114,9 +139,17 @@ import { SAMPLE_WORKSPACE } from "../samples/workspace";
 import type { WikiCitationListRes } from "../types/gen/WikiCitationListRes";
 import type { WikiProfileGetRes } from "../types/gen/WikiProfileGetRes";
 import { emptyTools, sampleTools, type SampleToolsState } from "./sample-tools";
+import {
+  emptyStorySettings,
+  refusedField,
+  sampleStorySettings,
+  type SampleStorySettings,
+} from "./sample-story-settings";
+import { FIRST_CHAPTER_KEY } from "./story-settings";
 import { sampleWiki, type SampleWikiShare } from "./sample-wiki";
 import type { SampleFieldBook } from "./sample-wiki-fields";
 import type { SampleWikiMerge, SampleWikiUses } from "./sample-wiki-merge";
+import type { SampleTakeOver } from "./sample-wiki-take-over";
 import type { VaultLastTarget } from "../types/gen/VaultLastTarget";
 import type { JourGoal } from "../types/gen/JourGoal";
 import type { JourMilestone } from "../types/gen/JourMilestone";
@@ -128,10 +161,10 @@ type ErrorCode = keyof typeof ERROR_CODE;
 // Lỗi mẫu mặc định có `retry`, để trạng thái lỗi hiện cả nút Thử lại.
 const SAMPLE_LOAD_ERROR_CODE: ErrorCode = "db.busy";
 const STORAGE_KEY = "lilikan.sample";
-// `[thu_vien] ten_toi_da` như lõi, đếm Unicode scalar.
 const SAMPLE_VAULT_ID = "0198f1a2-7c00-7000-8000-000000000078";
 const OTHER_VAULT_ID = "00000000-0000-4000-8000-0000000000e9";
 const FIRST_RUN_VAULT = "C:\\Users\\Hạnh\\Documents\\Lilikan";
+// `[thu_vien] ten_toi_da` như lõi, đếm Unicode scalar.
 const TITLE_LIMIT = 200;
 const TITLE_COLLATOR = new Intl.Collator("vi");
 
@@ -166,6 +199,7 @@ interface SampleDoc {
   blank_history?: boolean;
 }
 
+import type { OpId } from "../types/gen/OpId";
 import type { PubStoryProgressGetRes } from "../types/gen/PubStoryProgressGetRes";
 type PublicationState = Pick<
   PubStoryProgressGetRes,
@@ -188,6 +222,7 @@ interface SampleState {
   wikiSources?: Record<string, WikiCitationListRes>;
   wikiUses?: SampleWikiUses;
   wikiMerges?: SampleWikiMerge[];
+  wikiTakeOvers?: SampleTakeOver[];
   reviews?: LibReviewItem[];
   // Quyển còn hồ sơ, ý tưởng hay cảnh dự kiến của mô-đun, nên không phải Quyển trống (phiếu P-A96).
   module_volumes?: VolumeId[];
@@ -205,6 +240,8 @@ interface SampleState {
   publications?: Record<string, PublicationState>;
   stories: SampleStory[];
   chapters: SampleChapter[];
+  // Các lượt chia Chương còn hoàn tác được (P-A99).
+  splits?: Record<string, SampleSplit>;
   // Trống ở bản mẫu đã lưu trước P-B58.
   images?: LibraryImage[];
   docs: Record<string, SampleDoc>;
@@ -217,6 +254,8 @@ interface SampleState {
   layouts?: Record<string, string>;
   // Kết quả theo `op_id` của mutation đã chạy, trả lại khi gửi lại.
   ops: Record<string, unknown>;
+  // Trống ở bản mẫu đã lưu trước P-G69.
+  storySettings?: SampleStorySettings;
   // Mốc chẩn đoán đã nhận, để bộ thử đọc lại như dòng trong `diagnostics.sqlite3`.
   diagnostics: CfgDiagMarkReq[];
 }
@@ -239,6 +278,7 @@ export interface SampleOptions {
   readonly wikiOff?: boolean;
   // Mã bản dựng (phiếu P-F70); thiếu là bản dựng trên máy người làm.
   readonly commit?: string;
+  readonly failures?: boolean;
 }
 
 function appError(code: ErrorCode, detail: string | null = null): AppError {
@@ -254,6 +294,13 @@ function appError(code: ErrorCode, detail: string | null = null): AppError {
 export function fail(code: ErrorCode, detail?: string): never {
   // eslint-disable-next-line @typescript-eslint/only-throw-error -- Lệnh mẫu từ chối bằng AppError như bridge.
   throw appError(code, detail);
+}
+
+// Từ chối nêu từng đối tượng vướng; danh sách trống thì đi tiếp.
+function failFields(fields: FieldError[]): void {
+  if (fields.length === 0) return;
+  // eslint-disable-next-line @typescript-eslint/only-throw-error -- Lệnh mẫu từ chối bằng AppError như bridge.
+  throw { ...appError("conflict.state"), fields } satisfies AppError;
 }
 
 // Tên như `checked_title` của lõi: từ chối ký tự điều khiển và tên quá dài, rồi bỏ khoảng trắng hai đầu.
@@ -453,6 +500,7 @@ export function sampleOptionsFor(search: string): SampleOptions {
           : undefined,
     wikiOff: params.get("wiki") === "off",
     commit: params.get("commit") ?? undefined,
+    failures: params.get("failures") === "1",
     failLibraryWith:
       params.get("sample") === "error"
         ? code !== null && Object.hasOwn(ERROR_CODE, code)
@@ -684,23 +732,30 @@ export function sampleCommands(
     write: writeOnce,
     fail,
   });
+  // Truyện chứa Quyển; `null` là Thư viện. Truyện, Quyển không có thì từ chối.
+  function storyOf(target: ToolsTarget | ScopeTarget): StoryId | null {
+    if (target.kind === "library") return null;
+    const owner = state.stories.find(({ story, volumes }) =>
+      target.kind === "story"
+        ? story.story_id === target.id
+        : volumes.some(({ volume_id }) => volume_id === target.id),
+    );
+    return (owner ?? fail("notfound.object")).story.story_id;
+  }
   const tools = sampleTools({
     state: (state.tools ??= emptyTools()),
     persist,
     readOnly: options.readOnly === true,
     fail,
-    storyOf: (target) => {
-      if (target.kind === "library") return null;
-      const owner = state.stories.find(({ story, volumes }) =>
-        target.kind === "story"
-          ? story.story_id === target.id
-          : volumes.some(({ volume_id }) => volume_id === target.id),
-      );
-      return (owner ?? fail("notfound.object")).story.story_id;
-    },
+    storyOf,
     volumesOf: (story) =>
       findStory(story).volumes.map(({ volume_id }) => volume_id),
   });
+  const settings = sampleStorySettings(
+    (state.storySettings ??= emptyStorySettings()),
+    (key) =>
+      JSON.parse(storage.getItem(settingKey(key)) ?? "null") as JsonValue,
+  );
   // Cầu mẫu mở sẵn mục tiêu, tiến độ (và thuật ngữ khi `?terms`) để các màn đó xem được ngay. Truyện đã chỉnh ở
   // Bộ công cụ thì theo đúng Bộ công cụ.
   const opened = [
@@ -773,6 +828,35 @@ export function sampleCommands(
     return found;
   }
 
+  function docOf(chapterId: ChapterId) {
+    const id = state.chapters.find((c) => c.chapter_id === chapterId)?.doc_id;
+    return id ? state.docs[id] : undefined;
+  }
+
+  // Doc đã có chữ của Chương, nơi nhãn gắn vào.
+  function writtenDoc(chapterId: ChapterId) {
+    const doc = docOf(chapterId);
+    return doc && !blankDocument(doc.content) ? doc : undefined;
+  }
+
+  // Chương theo cách nhìn của lượt đặt nhãn. Ngữ cảnh lạ thì từ chối.
+  function batchChapter(contextId: ContextId) {
+    const story = state.stories.find((s) => s.context_id === contextId);
+    if (!story) return fail("notfound.object");
+    return (id: ChapterId) => {
+      const chapter = chaptersOf(story.story.story_id).find(
+        (item) => item.chapter_id === id,
+      );
+      return (
+        chapter && {
+          title: chapter.title,
+          archived: chapter.archived === true,
+          written: writtenDoc(id) !== undefined,
+        }
+      );
+    };
+  }
+
   function chaptersOf(storyId: StoryId): SampleChapter[] {
     return state.chapters
       .filter((item) => item.story_id === storyId)
@@ -831,7 +915,7 @@ export function sampleCommands(
 
   // Ghi thứ tự kể mới của cả Truyện và đánh số lại.
   function placeChapters(storyId: StoryId, inStory: SampleChapter[]): void {
-    const numbers = sampleNumbers(inStory);
+    const numbers = sampleNumbers(inStory, settings.firstNumber(storyId));
     inStory.forEach((item, index) => {
       item.position_no = index + 1;
       item.sort_key = sortKey(index + 1);
@@ -860,6 +944,20 @@ export function sampleCommands(
       fail("notfound.object");
     }
     return doc;
+  }
+
+  // Chương và hai nửa của bài ở chỗ chia, từ chối như `read_ground` của lõi.
+  function splitGround(point: ChapterSplitPoint) {
+    const doc = findDoc(point);
+    const chapter =
+      state.chapters.find((item) => item.doc_id === point.doc_id) ??
+      failField("doc_id");
+    if (chapter.archived === true) fail("notfound.archived");
+    if (doc.revision_id !== point.expected_rev) fail("conflict.stale");
+    const halves =
+      splitContent(doc.content, point, crypto.randomUUID()) ??
+      failField("offset");
+    return { chapter, halves };
   }
 
   // Quyển phải thuộc Truyện của ngữ cảnh, như `require_draft_volume` của lõi.
@@ -1629,24 +1727,39 @@ export function sampleCommands(
               ...toChapter(c),
               stage: null,
               revisions:
-                doc && !doc.blank_history
-                  ? [
-                      {
-                        revision_id: doc.revision_id,
-                        version_no: 1,
-                        pickable: true,
-                      },
-                    ]
-                  : [],
+                doc && doc.versions
+                  ? publishableRevisions(doc.versions.list)
+                  : doc && !doc.blank_history
+                    ? [
+                        {
+                          revision_id: doc.revision_id,
+                          version_no: 1,
+                          pickable: true,
+                        },
+                      ]
+                    : [],
             };
           });
+        const page = structuredClone(publications(context_id));
         return {
           enabled: true,
           language_tag: "vi",
           story_title: story.story.title,
           volumes: story.volumes,
           chapters,
-          ...structuredClone(publications(context_id)),
+          ...page,
+          chapter_targets: chapterTargets(
+            page,
+            chapters.map((item) => item.chapter_id),
+            (chapter_id, revision_id) => {
+              const doc = docOf(chapter_id);
+              const then = doc && savedContent(doc, revision_id);
+              if (!doc || then === undefined) return "unknown";
+              return JSON.stringify(then) === JSON.stringify(doc.content)
+                ? "no"
+                : "yes";
+            },
+          ),
         };
       }),
     pubTargetCreate: (req) =>
@@ -1727,6 +1840,26 @@ export function sampleCommands(
     // Như bản dựng trên máy người làm; `?commit=` giả bản của workflow bộ cài.
     vaultAppInfoGet: () =>
       Promise.resolve({ version: "0.1.0", commit: options.commit ?? null }),
+    // `?failures=1`: máy đã ghi một lần lưu và một lần phục hồi lỗi.
+    cfgDiagReportGet: () =>
+      Promise.resolve({
+        failures: options.failures
+          ? [
+              {
+                kind: "save_recovered",
+                code: "db.disk_full",
+                duration_ms: 40_200,
+                recorded_utc_ms: new Date(2026, 11, 30, 21, 40).getTime(),
+              },
+              {
+                kind: "restore_failed",
+                code: "io.unreadable",
+                duration_ms: 2_000,
+                recorded_utc_ms: new Date(2026, 11, 31, 8, 0).getTime(),
+              },
+            ]
+          : [],
+      }),
     vaultLastGet: () =>
       Promise.resolve({
         last_opened: vaultTarget(),
@@ -1907,6 +2040,7 @@ export function sampleCommands(
           chapters: chapters.map(toChapter),
           // Như lõi: chỉ có khi hỏi cả Truyện, đổi theo Quyển và thứ tự, không theo tên.
           stamp: req.scope === "story" ? sampleStamp(chapters) : null,
+          first_chapter_no: settings.firstNumber(req.story_id),
         };
       }),
     libStoryCreate: (req) =>
@@ -1930,6 +2064,7 @@ export function sampleCommands(
             word_count: null,
           });
           tools.receive(storyId);
+          settings.receive(storyId);
           return { story_id: storyId, reused: false };
         },
         () => {
@@ -1942,6 +2077,7 @@ export function sampleCommands(
               genre !== null ||
               volumes.length > 0 ||
               tools.touched({ kind: "story", id: story.story_id }) ||
+              settings.touched(story.story_id) ||
               state.chapters.some(
                 (entry) => entry.story_id === story.story_id,
               ) ||
@@ -1961,6 +2097,7 @@ export function sampleCommands(
           }
           if (newest) {
             tools.receive(newest.story_id);
+            settings.receive(newest.story_id);
             return { story_id: newest.story_id, reused: true };
           }
         },
@@ -1982,7 +2119,7 @@ export function sampleCommands(
               title: "",
               kind_id: MAIN_CHAPTER_KIND,
               position_no: position,
-              chapter_no: position,
+              chapter_no: settings.firstNumber(req.story_id) - 1 + position,
               sort_key: sortKey(position),
               doc_id: docId,
             };
@@ -2300,6 +2437,138 @@ export function sampleCommands(
           return { volume_id, volume_created: created !== null };
         }),
       ),
+    libChapterSplitPreview: (req) =>
+      attempt(() => {
+        const { chapter, halves } = splitGround(req);
+        const order = chaptersOf(chapter.story_id);
+        const [first, second] = halves.texts;
+        const doc = findDoc(req);
+        return {
+          chapter_id: chapter.chapter_id,
+          first_words: countWords(first),
+          second_words: countWords(second),
+          renumbered_count: order
+            .slice(order.indexOf(chapter) + 1)
+            .filter((item) => item.kind_id === chapter.kind_id).length,
+          counts: NO_COUNTS,
+          versions_staying: listVersions(doc).versions.length - 1,
+          published_staying: 0,
+        };
+      }),
+    libChapterSplit: (req) =>
+      attempt(() => {
+        if (options.readOnly === true) fail("vault.read_only");
+      }).then(() => {
+        const old = state.splits?.[req.op_id];
+        if (old)
+          return samePoint(old.point, req)
+            ? old.result
+            : rejectWith(appError("conflict.state"));
+        return once(req.op_id, () => {
+          const { chapter, halves } = splitGround(req);
+          const doc = findDoc(req);
+          const before = doc.content;
+          const second_doc_id = crypto.randomUUID() as DocId;
+          const second_chapter_id = req.op_id as unknown as ChapterId;
+          const { op_id, ...point } = req;
+          const first_revision_id = saveVersion(
+            doc,
+            {
+              expected_rev: req.expected_rev,
+              content: halves.first,
+              session_end: false,
+            },
+            fail,
+          );
+          labelSplit(doc, second_chapter_id, req.expected_rev);
+          const second = {
+            context_id: doc.context_id,
+            version_id: crypto.randomUUID(),
+            revision_id: crypto.randomUUID(),
+            content: halves.second,
+          };
+          state.docs[second_doc_id] = second;
+          const order = chaptersOf(chapter.story_id);
+          order.splice(order.indexOf(chapter) + 1, 0, {
+            ...chapter,
+            chapter_id: second_chapter_id,
+            title: "",
+            doc_id: second_doc_id,
+          });
+          placeChapters(chapter.story_id, order);
+          const result: LibChapterSplitRes = {
+            first_chapter_id: chapter.chapter_id,
+            first_doc_id: req.doc_id,
+            first_revision_id,
+            second_chapter_id,
+            second_doc_id,
+            second_revision_id: second.revision_id,
+          };
+          (state.splits ??= {})[op_id] = {
+            point,
+            result,
+            order: order.map((item) => item.chapter_id),
+            before,
+          };
+          return result;
+        });
+      }),
+    libChapterSplitUndo: (req) =>
+      attempt(() => {
+        if (options.readOnly === true) fail("vault.read_only");
+      }).then(() =>
+        once(req.op_id, () => {
+          const split =
+            state.splits?.[req.split_op_id] ?? fail("conflict.state");
+          const { result, order, before } = split;
+          const first = state.docs[result.first_doc_id];
+          const second = state.docs[result.second_doc_id];
+          const chapter = state.chapters.find(
+            (item) => item.chapter_id === result.first_chapter_id,
+          );
+          if (
+            !first ||
+            !chapter ||
+            first.revision_id !== result.first_revision_id ||
+            second?.revision_id !== result.second_revision_id ||
+            keptChapters(chapter.story_id)
+              .map((item) => item.chapter_id)
+              .join() !== order.join()
+          )
+            return fail("conflict.state");
+          const revision_id = saveVersion(
+            first,
+            {
+              expected_rev: first.revision_id,
+              content: before,
+              session_end: false,
+            },
+            fail,
+          );
+          labelSplit(first, result.second_chapter_id, null);
+          state.docs = Object.fromEntries(
+            Object.entries(state.docs).filter(
+              ([id]) => id !== result.second_doc_id,
+            ),
+          );
+          state.splits = Object.fromEntries(
+            Object.entries(state.splits ?? {}).filter(
+              ([id]) => id !== req.split_op_id,
+            ),
+          );
+          placeChapters(
+            chapter.story_id,
+            chaptersOf(chapter.story_id).filter(
+              (item) => item.chapter_id !== result.second_chapter_id,
+            ),
+          );
+          return {
+            chapter_id: result.first_chapter_id,
+            doc_id: result.first_doc_id,
+            revision_id,
+          };
+        }),
+      ),
     libChaptersMoveUndo: (req) =>
       attempt(() => {
         if (options.readOnly === true) fail("vault.read_only");
@@ -2375,6 +2644,72 @@ export function sampleCommands(
         const undone = undoMark((state.marks ??= []), req.progress_id);
         if (undone === null) fail("notfound.object");
         if (!undone) fail("conflict.state");
+        persist();
+        return {};
+      }),
+    libProgressConfirmManyPreview: (req) =>
+      libraryRead(() => {
+        const wrong = wrongBatchField(req);
+        if (wrong !== null) failField(wrong);
+        return { blocked: blockedChapters(req, batchChapter(req.context_id)) };
+      }),
+    libProgressConfirmMany: (req) =>
+      attempt(() => {
+        const wrong = wrongBatchField(req);
+        if (wrong !== null) failField(wrong);
+        if (options.readOnly === true) fail("vault.read_only");
+        const marks = (state.marks ??= []);
+        const { op_id, context_id, stage_code } = req;
+        const used = marks.filter(
+          (mark) => mark.batch_id === op_id || mark.progress_id === op_id,
+        );
+        if (used.length > 0) {
+          const same =
+            used.length === req.chapter_ids.length &&
+            used.every(
+              (mark) =>
+                mark.batch_id === op_id &&
+                mark.stage_code === stage_code &&
+                req.chapter_ids.includes(mark.chapter_id),
+            );
+          return same ? { batch_id: op_id } : fail("conflict.state");
+        }
+        failFields(
+          blockedChapters(req, batchChapter(context_id)).map((item) => ({
+            field: item.chapter_id,
+            reason_key: item.reason,
+          })),
+        );
+        req.chapter_ids.forEach((chapter_id, index) => {
+          const doc = writtenDoc(chapter_id);
+          const doc_id = state.chapters.find(
+            (item) => item.chapter_id === chapter_id,
+          )?.doc_id;
+          confirmMark(
+            marks,
+            {
+              op_id: index === 0 ? op_id : (crypto.randomUUID() as OpId),
+              context_id,
+              chapter_id,
+              language_tag: "vi",
+              stage_code,
+              ...(doc_id && doc && { doc_id, revision_id: doc.revision_id }),
+            },
+            doc?.updated_utc_ms ?? null,
+            op_id,
+          );
+        });
+        persist();
+        return { batch_id: op_id };
+      }),
+    libProgressConfirmManyUndo: ({ target_op_id }) =>
+      attempt(() => {
+        if (options.readOnly === true) fail("vault.read_only");
+        const marks = (state.marks ??= []);
+        const batch = marks.filter((mark) => mark.batch_id === target_op_id);
+        if (batch.length === 0) fail("notfound.object");
+        failFields(newerStages(marks, batch));
+        undoBatch(marks, batch);
         persist();
         return {};
       }),
@@ -2609,6 +2944,7 @@ export function sampleCommands(
         );
         doc.blank_history = blank;
         doc.updated_utc_ms = Date.now();
+        if (revision_id !== req.expected_rev) backup.markWritten();
         return { revision_id };
       }).then((res) => once(req.op_id, () => res));
     },
@@ -2619,6 +2955,14 @@ export function sampleCommands(
       ),
     verSetMain: (req) =>
       versionWrite(req.op_id, () => setSampleMain(findDoc(req), req, fail)),
+    verSetWorking: (req) =>
+      versionWrite(req.op_id, () => setSampleWorking(findDoc(req), req, fail)),
+    verCreateUndo: (req) =>
+      versionWrite(req.op_id, () => undoSampleVersion(findDoc(req), req, fail)),
+    verRename: (req) =>
+      versionWrite(req.op_id, () =>
+        renameSampleVersion(findDoc(req), req, fail),
+      ),
     verRestore: (req) =>
       versionWrite(req.op_id, () => restoreSample(findDoc(req), req, fail)),
     verCompare: (req) =>
@@ -2769,26 +3113,48 @@ export function sampleCommands(
             if (key.startsWith("wiki."))
               features[key] = { value: false, source };
         if (options.ideasOff) features["idea.quick"] = { value: false, source };
-        return { ...configuration, features } satisfies CfgScopeGetRes;
+        return {
+          ...configuration,
+          features,
+          settings: {
+            ...configuration.settings,
+            ...settings.all(storyOf(target)),
+          },
+        } satisfies CfgScopeGetRes;
       }),
+    cfgScopeSet: (req) =>
+      attempt(() => {
+        const field = refusedField(req);
+        if (field) failField(field);
+        if (options.readOnly) fail("vault.read_only");
+        return findStory(req.target.id as StoryId).story.story_id;
+      }).then((storyId) =>
+        once<CfgScopeSetRes>(req.op_id, () => {
+          settings.set(storyId, req.key, req.value);
+          if (req.key === FIRST_CHAPTER_KEY)
+            placeChapters(storyId, chaptersOf(storyId));
+          return settings.effective(storyId, req.key);
+        }),
+      ),
     vaultChapterMarkdownGet: (req) =>
       attempt(() => {
         const doc = findDoc({
           context_id: req.context_id,
           doc_id: req.doc_id,
         });
-        if (doc.revision_id !== req.revision_id) fail("notfound.object");
+        // Như lõi: mốc nào còn đọc được cũng xuất được, kể cả bản chính khi đang viết bản khác.
+        const content = sampleRevision(doc, req.revision_id, fail);
         const chapter = state.chapters.find(
           (item) => item.doc_id === req.doc_id,
         );
         const title = chapter?.title ?? doc.title ?? "";
-        const body = sampleText(doc.content);
+        const body = sampleText(content);
         const markdown =
           body.length > 0 ? `# ${title}\n\n${body}\n` : `# ${title}\n`;
         return chapter
           ? {
               markdown,
-              revision_id: doc.revision_id,
+              revision_id: req.revision_id,
               title,
               story_id: chapter.story_id,
               chapter_id: chapter.chapter_id,
@@ -2796,7 +3162,7 @@ export function sampleCommands(
             }
           : {
               markdown,
-              revision_id: doc.revision_id,
+              revision_id: req.revision_id,
               title,
             };
       }),
