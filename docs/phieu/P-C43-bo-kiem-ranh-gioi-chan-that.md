@@ -9,14 +9,14 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C43`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C43`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `tools/check_boundaries.py` | dòng 1–84 | 1–84 | 411 |
-| 2 | `app/src/lib/workspace/idea-writes.ts` | dòng 1–25 | 1–25 | 157 |
-| 3 | `app/src/lib/bridge/pending-op.ts` | dòng 1–44 | 1–44 | 252 |
-| 4 | `app/src/lib/shell/leave-guard.ts` | dòng 1–32 | 1–32 | 188 |
+| 1 | `tools/check_boundaries.py` | dòng 1–84 | 1–84 | 475 |
+| 2 | `app/src/lib/workspace/idea-writes.ts` | dòng 1–25 | 1–25 | 150 |
+| 3 | `app/src/lib/bridge/pending-op.ts` | dòng 1–44 | 1–44 | 294 |
+| 4 | `app/src/lib/shell/leave-guard.ts` | dòng 1–32 | 1–32 | 183 |
 | 5 | `docs/phat-trien/sqlite/so_chu_so_huu.toml` | dòng 1–40 | 1–40 | 142 |
 | 6 | `docs/phieu/P-F71-don-sau-dot-1478.md` | dòng 30–50 | 30–50 | 594 |
 
