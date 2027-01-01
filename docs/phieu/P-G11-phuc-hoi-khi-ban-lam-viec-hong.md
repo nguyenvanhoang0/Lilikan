@@ -93,7 +93,12 @@ Quay kho đang tốt về một bản sao lưu cũ.
 
 ## Bàn giao
 
-**Trạng thái:** đã sửa theo góp ý vòng 1, chờ duyệt vòng 2. Đã đọc 10/10.
+**Trạng thái:** vòng 2 đã Đạt; đã lấy `main` có cổng rời màn mới và sửa theo Quyết định TL 1/1 07:33, chờ duyệt phần này. Đã đọc 10/10.
+
+**Sửa sau vòng 2** (`App.svelte`, bốn ca mới ở `damaged-vault.spec.js`, đều đỏ khi chỉ giữ cả hai bên)
+- `leaveScreen` nay nói rõ đã rời, tác giả chọn ở lại, hay còn phần chưa lưu được. `leaveDamagedVault` chỉ hỏi thêm ở trường hợp cuối và đóng hộp hỏi chung ở mọi nhánh.
+- Bỏ phần của màn khác rồi mà bản văn cũng không lưu được: hộp đầu đóng, hộp thứ hai hỏi về bản văn, vì là chữ khác.
+- Đóng cửa sổ lúc đang hỏi: câu hỏi đóng cửa sổ thay câu cũ; ở lại thì lượt phục hồi dừng.
 
 **Sửa vòng 1** (mỗi ca dưới đây đỏ trên mã trước khi sửa)
 - C1: thay kho đang mở đi qua `leaveScreen`, cổng kết phiên chung; phần của màn khác không lưu được thì bản văn vẫn được ghi. Lưu không xong thì ở lại, giữ chữ và hỏi «Ở lại» hay «Phục hồi và bỏ phần chưa lưu»; phiên đã bỏ không gửi thêm lượt lưu nào. Ca ở `damaged-vault.spec.js` (lỗi dừng hẳn, lỗi tự thử lại, lượt lưu chưa trả lời) và `writing-session.test.js`.

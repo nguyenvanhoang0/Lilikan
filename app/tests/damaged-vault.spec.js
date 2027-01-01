@@ -262,6 +262,118 @@ test("P-G11 dropping another screen's unsaved part still saves the text (6c)", a
   expect(JSON.stringify(saves.at(-1)?.req.content)).toContain("CHỮ VỪA GÕ");
 });
 
+// Cổng rời màn tự hỏi khi một phần không tự lưu được (P-F25): câu hỏi ấy là câu hỏi duy nhất, trả lời xong thì hộp đóng.
+const anyQuestion = (page) =>
+  page.getByRole("dialog", { name: /khi chưa lưu\?$|^Chưa lưu được phần/ });
+const leaveQuestion = (page) =>
+  page.getByRole("dialog", { name: "Rời màn khi chưa lưu?" });
+const DROP_PART = "Bỏ phần chưa lưu";
+const restoreCard = (page) => page.getByRole("region", { name: "Việc nền" });
+
+// Một màn khác còn phần phải hỏi tác giả.
+const askAboutPart = (page) =>
+  page.evaluate(async () => {
+    const gate = await import("/src/lib/workspace/pending-saves.ts");
+    gate.registerPendingSave(() => Promise.resolve("ask"));
+  });
+
+test("P-G11 a name that cannot be saved is asked about once (6c)", async ({
+  page,
+}) => {
+  await writeBesideDamage(page);
+  await page.evaluate(() => {
+    globalThis.lilikanSample.faults.push(
+      ...Array.from({ length: 50 }, () => ({
+        command: "libChapterUpdate",
+        code: "io.unreadable",
+      })),
+    );
+  });
+  await paperName(page).click();
+  await page.keyboard.type("Tên mới");
+  await startRestore(page);
+  await expect(leaveQuestion(page)).toBeVisible();
+  await button(leaveQuestion(page), "Ở lại").click();
+  // Ở lại là ở lại: không có câu hỏi thứ hai, chưa gửi phục hồi, lối phục hồi còn đó.
+  await expect(button(page, RESTORE)).toBeEnabled();
+  await expect(anyQuestion(page)).toHaveCount(0);
+  await expect(written(page)).toContainText("Chữ của Hai.");
+  expect(await callsOf(page, "vaultBackupRestore")).toHaveLength(0);
+
+  await startRestore(page);
+  await button(leaveQuestion(page), DROP_PART).click();
+  await expect(failedHeading(page)).toBeVisible();
+  await expect(anyQuestion(page)).toHaveCount(0);
+  await expect
+    .poll(async () => (await callsOf(page, "vaultBackupRestore")).length)
+    .toBe(1);
+});
+
+test("P-G11 a restore that fails after the question can be retried (6c, bất biến 2)", async ({
+  page,
+}) => {
+  await writeBesideDamage(page);
+  await askAboutPart(page);
+  await ipcOf(page).fail("vaultBackupRestore", 1, "op.timeout");
+  await startRestore(page);
+  await button(leaveQuestion(page), DROP_PART).click();
+  await expect(restoreCard(page).getByRole("alert")).toBeVisible();
+  await expect(anyQuestion(page)).toHaveCount(0);
+  await button(restoreCard(page), "Thử lại").click();
+  await expect
+    .poll(async () => (await callsOf(page, "vaultBackupRestore")).length)
+    .toBe(2);
+  await expect(anyQuestion(page)).toHaveCount(0);
+});
+
+// Ca kề bên: bỏ phần kia rồi mới biết bản văn cũng không lưu được. Đó là chữ khác nên hỏi tiếp, mỗi lúc một hộp.
+test("P-G11 text that also cannot be saved is asked about after the part (6c)", async ({
+  page,
+}) => {
+  await writeBesideDamage(page);
+  await askAboutPart(page);
+  await breakSaves(page, "io.unreadable");
+  await typeUnsaved(page);
+  await startRestore(page);
+  await button(leaveQuestion(page), DROP_PART).click();
+  await expect(lossDialog(page)).toBeVisible();
+  await expect(anyQuestion(page)).toHaveCount(1);
+  await button(lossDialog(page), "Ở lại").click();
+  await expect(anyQuestion(page)).toHaveCount(0);
+  await expect(written(page)).toContainText("CHỮ VỪA GÕ");
+  await expect(written(page)).toHaveAttribute("contenteditable", "true");
+  expect(await callsOf(page, "vaultBackupRestore")).toHaveLength(0);
+
+  await startRestore(page);
+  await button(leaveQuestion(page), DROP_PART).click();
+  await button(lossDialog(page), DISCARD).click();
+  await expect(failedHeading(page)).toBeVisible();
+  await expect(anyQuestion(page)).toHaveCount(0);
+  await expect.poll(() => savesAfterRestore(page)).toBe(0);
+});
+
+// Ca kề bên: Alt+F4 lúc hộp đang hỏi thay câu hỏi ấy; ở lại thì lượt phục hồi dừng, không hỏi thêm.
+test("P-G11 closing the window replaces the question (6c)", async ({
+  page,
+}) => {
+  await writeBesideDamage(page);
+  await askAboutPart(page);
+  await startRestore(page);
+  await expect(leaveQuestion(page)).toBeVisible();
+  await page.evaluate(() => {
+    globalThis.closing = globalThis.lilikanSample.requestClose();
+  });
+  const closingWindow = page.getByRole("dialog", {
+    name: "Đóng khi chưa lưu?",
+  });
+  await expect(closingWindow).toBeVisible();
+  await expect(anyQuestion(page)).toHaveCount(1);
+  await button(closingWindow, "Ở lại").click();
+  await expect(anyQuestion(page)).toHaveCount(0);
+  await expect(button(page, RESTORE)).toBeEnabled();
+  expect(await callsOf(page, "vaultBackupRestore")).toHaveLength(0);
+});
+
 test("P-G11 the restore waits for the text being saved (6c)", async ({
   page,
 }) => {

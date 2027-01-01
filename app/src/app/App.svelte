@@ -965,7 +965,7 @@
       if (!(await finishTitleEdits()) || moved()) return;
       if (route.page === "studio") {
         // Các màn còn chữ chưa lưu được hỏi trước khi khép phiên viết (P-E29).
-        const left = await leaveScreen();
+        const left = (await leaveScreen()) === "left";
         leaveQuestion?.finish();
         if (!left || moved()) return;
         gated = true;
@@ -1505,29 +1505,34 @@
     ),
   );
 
-  // Chờ các màn đã đăng ký, hỏi nếu cần. `null` là ở lại; không thì nơi gọi chạy hàm trả về khi đã chắc chắn đi, rồi
-  // báo `leaveQuestion.finish()` dù đi được hay không.
+  // Vì sao chưa rời được: tác giả chọn ở lại (gồm cả lúc cửa sổ đang đóng), hay còn phần chưa lưu được.
+  type Held = "stay" | "unsaved";
+
+  // Chờ các màn đã đăng ký, hỏi nếu cần. Đi được thì nơi gọi chạy hàm trả về khi đã chắc chắn đi, rồi báo
+  // `leaveQuestion.finish()` dù đi được hay không.
   async function settleScreens(
     reason: "screen" | "vault",
-  ): Promise<(() => void) | null> {
+  ): Promise<(() => void) | Held> {
     const outcome = await sendPendingSaves(reason === "vault", reason);
     if (outcome === "done") return () => undefined;
-    if (outcome === "blocked" || isWindowClosing()) return null;
+    if (isWindowClosing()) return "stay";
+    if (outcome === "blocked") return "unsaved";
     const discard = askedDiscards();
-    return (await leaveQuestion?.ask(reason)) ? discard : null;
+    return (await leaveQuestion?.ask(reason)) ? discard : "stay";
   }
 
   // Các màn đã đăng ký lưu trước, phiên viết khép sau cùng (P-E60, bất biến 4).
-  async function leaveScreen(): Promise<boolean> {
+  async function leaveScreen(): Promise<"left" | Held> {
     const discard = hasPendingSaves()
       ? await settleScreens("screen")
       : () => undefined;
-    if (discard === null) return false;
-    if (route.page === "studio" && !(await endActiveSession())) return false;
+    if (typeof discard === "string") return discard;
+    const ended = route.page !== "studio" || (await endActiveSession());
     // Cửa sổ bắt đầu đóng trong lúc chờ thì lượt này không đi nữa.
-    if (isWindowClosing()) return false;
+    if (isWindowClosing()) return "stay";
+    if (!ended) return "unsaved";
     discard();
-    return true;
+    return "left";
   }
 
   // Rời Studio đi qua cổng kết phiên, rời màn khác đi qua cổng lưu chung: lưu xong mới đổi tuyến; lưu lỗi thì ở lại và
@@ -1557,10 +1562,11 @@
     const waiting = leavingTo !== null;
     leavingTo = next;
     if (waiting) return;
-    void leaveScreen().then((ended) => {
+    void leaveScreen().then((result) => {
       const target = leavingTo;
       leavingTo = null;
-      if (ended && target !== null && !isWindowClosing()) show(target);
+      if (result === "left" && target !== null && !isWindowClosing())
+        show(target);
       else replaceRoute(route, trail);
       leaveQuestion?.finish();
     });
@@ -1720,7 +1726,7 @@
     purpose: VaultPurpose,
   ) {
     const discard = await settleScreens("vault");
-    if (discard === null) return;
+    if (typeof discard === "string") return;
     // Màn đang đứng: thư mục lạ chỉ hỏi, hủy thì về đúng màn này.
     const before = { phase, startError, lastOpen };
     lastOpen = { request: req, landing, purpose };
@@ -1930,7 +1936,14 @@
   // đóng phiên; phục hồi lỗi thì ở đó còn «Thử lại» với kho cũ (phiếu P-G11, ca 6c).
   async function leaveDamagedVault(folder: string): Promise<boolean> {
     if (phase !== "ready") return true;
-    if (!(await leaveScreen())) {
+    const result = await leaveScreen();
+    if (result === "stay") {
+      leaveQuestion?.finish();
+      return false;
+    }
+    if (result === "unsaved") {
+      // Đã bỏ phần của màn khác mà bản văn cũng không lưu được: đóng hộp trước rồi mới hỏi về bản văn.
+      leaveQuestion?.finish();
       if (!(await askToLose())) return false;
       // Phần không lưu được có thể của màn khác: bản văn còn ghi được thì vẫn ghi.
       if (!(await endActiveSession())) dropActiveSession();
@@ -1947,7 +1960,9 @@
       fields: null,
     } satisfies AppError;
     workspaceOpened = false;
+    // Màn cũ đã gỡ thì mới đóng hộp hỏi, như lúc đổi kho.
     await runVaultAction((action) => showVaultGate("failed", action));
+    leaveQuestion?.finish();
     return true;
   }
 
