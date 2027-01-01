@@ -39,6 +39,17 @@ struct Settled<'a> {
     place: Option<(AnchorRange, Attachment, Option<String>)>,
 }
 
+/// Bản vừa nhận, cùng các nguồn để dò neo của gói trong đó.
+struct Arrival<'a, 'p> {
+    tx: &'a Transaction<'a>,
+    target: DocTarget,
+    revision_id: Uuid,
+    content: &'a Value,
+    next: &'a Text,
+    package_text: &'a dyn Fn(Uuid) -> Option<&'p Value>,
+    hooks: BTreeMap<&'static str, &'a dyn AnchorSaveHook>,
+}
+
 /// Gắn mọi neo của gói vào `revision_id` rồi dò lại neo chỉ có ở máy đúng như một lượt lưu.
 /// Neo giữ chỗ cũ khi chữ ở đó đúng là chữ trích, không thì dò từ bản mà gói gắn nó
 /// (`package_text`). Neo có ở cả hai bên được thêm lần gắn mới, lịch sử của máy còn nguyên.
@@ -94,22 +105,21 @@ pub(in crate::foundation) fn take_incoming<'p>(
             place,
         });
     }
-    find_moved(
+    let arrival = Arrival {
         tx,
         target,
         revision_id,
-        &content,
-        &next,
-        &mut settled,
+        content: &content,
+        next: &next,
         package_text,
-        &active,
-    )?;
+        hooks: active,
+    };
+    find_moved(&arrival, &mut settled)?;
 
     let mut numbers = BindingNumbers::new();
     let mut ids = BTreeSet::new();
     for item in &settled {
-        let hook = active.get(item.current.owner_part.as_str()).copied();
-        if write(tx, target, revision_id, item, hook, now, &mut numbers)? {
+        if write(&arrival, item, now, &mut numbers)? {
             ids.insert(item.incoming.anchor_id);
         }
     }
@@ -126,17 +136,16 @@ pub(in crate::foundation) fn take_incoming<'p>(
 }
 
 /// Dò các neo không còn đúng chữ tại chỗ cũ, từng phần sở hữu một, theo đúng luật của lượt lưu.
-#[allow(clippy::too_many_arguments)]
-fn find_moved<'p>(
-    tx: &Transaction<'_>,
-    target: DocTarget,
-    revision_id: Uuid,
-    content: &Value,
-    next: &Text,
-    settled: &mut [Settled<'_>],
-    package_text: &dyn Fn(Uuid) -> Option<&'p Value>,
-    active: &BTreeMap<&'static str, &dyn AnchorSaveHook>,
-) -> Result<(), AppError> {
+fn find_moved(arrival: &Arrival<'_, '_>, settled: &mut [Settled<'_>]) -> Result<(), AppError> {
+    let &Arrival {
+        tx,
+        target,
+        revision_id,
+        content,
+        next,
+        package_text,
+        ..
+    } = arrival;
     let mut groups: BTreeMap<String, Vec<usize>> = BTreeMap::new();
     for (index, item) in settled.iter().enumerate() {
         if item.current.attachment != Attachment::Lost {
@@ -148,7 +157,7 @@ fn find_moved<'p>(
         if group.iter().all(|&index| settled[index].place.is_some()) {
             continue;
         }
-        let hook = active.get(owner.as_str()).copied();
+        let hook = arrival.hooks.get(owner.as_str()).copied();
         let mut texts = BTreeMap::from([(revision_id, Some(Text::new(content)))]);
         for &index in &group {
             let source = settled[index].current.range.revision_id;
@@ -276,17 +285,21 @@ fn find_quotes(
 /// Ghi neo và báo phần sở hữu, để bản ghi của máy đang trỏ neo này sang lần gắn mới. Trả `false`
 /// khi ID đó ở máy thuộc Doc hay phần khác: neo của máy đứng yên.
 fn write(
-    tx: &Transaction<'_>,
-    target: DocTarget,
-    revision_id: Uuid,
+    arrival: &Arrival<'_, '_>,
     item: &Settled<'_>,
-    hook: Option<&dyn AnchorSaveHook>,
     now: UtcMs,
     numbers: &mut BindingNumbers,
 ) -> Result<bool, AppError> {
     let Settled {
         incoming, current, ..
     } = item;
+    let &Arrival {
+        tx,
+        target,
+        revision_id,
+        ..
+    } = arrival;
+    let hook = arrival.hooks.get(current.owner_part.as_str()).copied();
     let anchor_id = incoming.anchor_id;
     tx.prepare_cached(
         "INSERT INTO text_anchors

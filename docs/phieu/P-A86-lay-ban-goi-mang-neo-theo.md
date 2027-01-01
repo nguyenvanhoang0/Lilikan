@@ -78,8 +78,8 @@ Hai máy cùng có Chương 12, mỗi máy sửa một ít. Ở máy kia, tác g
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [x] Ca đỏ theo Bảng ca
+- [ ] Phần chính: xong phần N1, N3, M4 và adapter; còn một dòng ở codec Wiki, chờ TL cho phép
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -94,4 +94,18 @@ Hai máy cùng có Chương 12, mỗi máy sửa một ít. Ở máy kia, tác g
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Dừng, chờ TL** (Phạm vi sửa: thấy phải sửa codec khác thì dừng). Phiếu giữ `dang_lam`, PR giữ nháp.
+
+- **Đã đọc:** 12/12, hai báo cáo mô phỏng #1742, #1747. Đọc thêm: codec Wiki (`package/placed.rs`, `cited.rs`), `scan/span.rs`, `scan/follow.rs`, `parts/anchor_save.rs`, `parts/issues.rs`, vì phải biết ai giữ số lần gắn.
+- **Đã xong:** lấy Chương thì neo của gói vào đúng bản vừa nhận, lệch chữ thì dò lại từ chữ trong gói, mất thì giữ dấu kèm chữ trích; neo chỉ có ở máy được dò như khi lưu; bản ghi trỏ số mới; ghi chú mới theo vào. Ca 6b. Ngắt, chạy tiếp và nhập lại cùng gói không thêm gì. Mọi ca của Bảng ca có bộ thử.
+- **Còn vướng:** tên đã nối ở **cả hai máy** từ trước. `TextLink::load` xóa hàng theo (neo, số lần gắn) rồi chèn lại `link_id` cũ; số đã đổi nên trùng khóa chính, cả lượt nhập lỗi `db.integrity`. Ca `taking_a_changed_chapter_loads_every_link_of_the_package` đỏ vì chỗ này. Thêm `link_id=?3 OR` vào câu `DELETE` thì 28/28 ca của `wiki_placed_package` đạt (đã thử tại máy, không commit).
+- **Nơi lưu bảng đổi số:** `op_item_results`, khóa `binding:<neo>:<số trong gói>:<số ở máy>`, tính vào `item_count`.
+- **Kiểm:** ở thân PR.
+- **Bước kế:** TL trả lời câu 1; sửa dòng đó, chạy lại bộ kiểm, chuyển `cho_duyet`.
+
+**Câu hỏi cho TL:**
+
+1. Cho sửa một dòng ở `crates/lilikan-core/src/modules/m02_wiki/package/placed.rs` (`TextLink::load`) không?
+2. Một neo có nhiều bản ghi cùng loại trỏ nhiều số (quyết định cũ của tên, việc đã xử lý): hai bảng cấm trùng số, nên số lớn nhất đi với lần hiện hành, mỗi số cũ có một lần gắn riêng đứng trước. Giữ vậy không?
+3. Ghi chú có ở cả hai bên mà khác nhau: đang giữ bản của máy. Có theo gói không?
+4. Hai máy cùng chữ mà gói là lượt xuất khác: neo khác số nên Chương báo «trường khác», không lấy được. Đọc mã thì có từ trước phiếu này, chưa chạy thử. Viết phiếu riêng không?

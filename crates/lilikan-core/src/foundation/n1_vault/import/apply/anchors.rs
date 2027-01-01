@@ -37,8 +37,10 @@ impl ImportRun<'_> {
         matches!(
             record["kind"].as_str(),
             Some("text_anchor" | "anchor_revision" | "doc_note")
-        ) && uuid(record, "doc_id")
-            .is_some_and(|doc| self.taken_heads.keys().any(|&(taken, _)| taken == doc))
+        ) && uuid(record, "doc_id").is_some_and(|doc| {
+            let contexts = (doc, Uuid::nil())..=(doc, Uuid::max());
+            self.taken_heads.range(contexts).next().is_some()
+        })
     }
 
     /// Gắn neo của gói vào các mốc vừa tạo, dò lại neo của máy, rồi nạp ghi chú. Chạy cùng giao dịch
@@ -65,7 +67,7 @@ impl ImportRun<'_> {
         }
         let mut apart = self.bindings_apart(codecs)?;
         let mut groups: BTreeMap<(Uuid, Uuid), (DocTarget, Vec<IncomingAnchor>)> = BTreeMap::new();
-        for (&key, _) in &self.taken_heads {
+        for &key in self.taken_heads.keys() {
             let target = DocTarget {
                 doc_id: DocId(plan.remap_object(key.0)),
                 context_id: ContextId(plan.remap_object(key.1)),
@@ -123,7 +125,17 @@ impl ImportRun<'_> {
                 return Err(conflict("Anchor record was committed before its Doc head"));
             }
             let (result, target) = if kind == "doc_note" {
-                take_note(tx, rows, plan, self.taken_heads.keys(), record, now)?
+                {
+                    let mapped = plan.remap(record);
+                    let state = self.probe.compare(tx, &mapped)?.state;
+                    let doc = require_uuid(record, "doc_id")?;
+                    let context = require_uuid(record, "context_id")?;
+                    if state == Match::New && !self.taken_heads.contains_key(&(doc, context)) {
+                        ("keep_local", None)
+                    } else {
+                        take_note(tx, rows, &mapped, state, now)?
+                    }
+                }
             } else {
                 let anchor = require_uuid(record, "anchor_id")?;
                 if plan.bindings.is_placed(anchor) {
@@ -193,31 +205,24 @@ impl ImportRun<'_> {
 }
 
 /// Ghi chú mới theo Chương. Ghi chú đã có ở máy giữ nguyên khi khác gói, như trước P-A86.
-fn take_note<'k>(
+fn take_note(
     tx: &Transaction<'_>,
     rows: &mut RestoreRows<'_>,
-    plan: &Reconciliation<'_>,
-    mut taken: impl Iterator<Item = &'k (Uuid, Uuid)>,
-    record: &Value,
+    note: &Value,
+    state: Match,
     now: UtcMs,
 ) -> Result<(&'static str, Option<Uuid>), AppError> {
-    let id = require_uuid(record, "note_id")?;
-    let key = (
-        require_uuid(record, "doc_id")?,
-        require_uuid(record, "context_id")?,
-    );
-    let mapped = plan.remap(record);
-    let anchor_is_here = match uuid(&mapped, "anchor_id") {
+    let id = require_uuid(note, "note_id")?;
+    let anchor_is_here = match uuid(note, "anchor_id") {
         Some(anchor) => tx
             .prepare_cached("SELECT 1 FROM text_anchors WHERE anchor_id = ?1")?
             .exists([anchor.as_bytes()])?,
         None => true,
     };
-    let state = records::CompareRows::default().compare(tx, &mapped)?.state;
     Ok(match state {
         Match::Same => ("reuse", Some(id)),
-        Match::New if anchor_is_here && taken.any(|taken| *taken == key) => {
-            records::load(tx, rows, &mapped, now)?;
+        Match::New if anchor_is_here => {
+            records::load(tx, rows, note, now)?;
             ("take_incoming", Some(id))
         }
         Match::New | Match::Different => ("keep_local", None),
