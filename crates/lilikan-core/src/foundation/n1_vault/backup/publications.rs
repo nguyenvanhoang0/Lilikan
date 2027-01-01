@@ -52,7 +52,7 @@ pub(super) struct Generation {
 }
 
 impl Generation {
-    fn from_name(name: &str) -> Option<Self> {
+    pub(super) fn from_name(name: &str) -> Option<Self> {
         let (number, id) = name.split_once('-')?;
         let generation = Self {
             number: number.parse().ok()?,
@@ -368,6 +368,7 @@ fn peek(
             journal_included: info.journal_hash.is_some(),
         },
         story_count: info.story_count,
+        later: None,
     })
 }
 

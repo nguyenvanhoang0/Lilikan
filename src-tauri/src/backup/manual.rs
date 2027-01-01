@@ -14,7 +14,7 @@ use lilikan_core::{
     foundation::n1_vault::{
         backup::{
             Backup, BackupCoverage, BackupGeneration, BackupPolicy, BackupRequest, BackupState,
-            DependencyStamp, check_location,
+            DependencyStamp, LaterWriting, check_location, later_writing,
         },
         opening::{self, VaultStatusReq, VaultStatusRes},
         package::{CodecRegistry, PackageCodec, PackageScope},
@@ -187,6 +187,33 @@ pub(crate) struct VaultBackupGeneration {
     commit_seq: i64,
     published_utc_ms: i64,
     journal_included: bool,
+    /// Phần viết sao lưu sau thế hệ Toàn Thư viện này (P-G72); vắng khi không có.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(test, ts(optional))]
+    later: Option<VaultLaterWriting>,
+}
+
+#[derive(Debug, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultLaterWriting {
+    stories: u32,
+    /// Bản thảo rời ở Thư viện.
+    library_items: u32,
+    /// Giờ công bố của gói chụp sau cùng.
+    latest_utc_ms: i64,
+}
+
+impl VaultBackupGeneration {
+    pub(crate) fn with_later(self, later: Option<LaterWriting>) -> Self {
+        Self {
+            later: later.map(|later| VaultLaterWriting {
+                stories: later.stories,
+                library_items: later.library_items,
+                latest_utc_ms: later.latest_utc_ms,
+            }),
+            ..self
+        }
+    }
 }
 
 impl From<BackupGeneration> for VaultBackupGeneration {
@@ -197,6 +224,7 @@ impl From<BackupGeneration> for VaultBackupGeneration {
             commit_seq: generation.commit_seq,
             published_utc_ms: generation.published_utc_ms,
             journal_included: generation.journal_included,
+            later: None,
         }
     }
 }
@@ -349,6 +377,12 @@ pub(crate) fn vault_backup_list(
         }
         status => status?,
     };
+    // Không dò được các Truyện thì danh sách bản sao lưu vẫn phải hiện.
+    let later = if scope == PackageScope::Library {
+        later_writing(&status.generations, &clock).unwrap_or_default()
+    } else {
+        Vec::new()
+    };
     Ok(VaultBackupListRes {
         // Hàng đợi của lõi quên lỗi khi không còn ai giữ nó, nên lỗi của lượt tự động lấy từ phiên kho.
         state: if failed && status.state != BackupState::Running {
@@ -356,7 +390,12 @@ pub(crate) fn vault_backup_list(
         } else {
             status.state.into()
         },
-        generations: status.generations.into_iter().map(Into::into).collect(),
+        generations: status
+            .generations
+            .into_iter()
+            .zip(later.into_iter().chain(std::iter::repeat(None)))
+            .map(|(generation, later)| VaultBackupGeneration::from(generation).with_later(later))
+            .collect(),
         coverage: status.coverage.map(Into::into),
         ..listed(VaultBackupState::Pending, failure)
     })

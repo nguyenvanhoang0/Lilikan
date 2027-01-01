@@ -8,6 +8,7 @@ use uuid::Uuid;
 
 use super::{
     BackupGeneration,
+    later::{LaterWriting, later_than, latest_parts},
     publications::{
         GenerationFolders, MANIFEST, Peeked, generation_folders, peek_generation, uuid_directories,
     },
@@ -21,6 +22,8 @@ pub struct FoundGeneration {
     pub generation: BackupGeneration,
     /// Số Truyện đang hoạt động lúc chụp; gói cũ không ghi số này.
     pub story_count: Option<u32>,
+    /// Truyện, bản thảo rời được sao lưu sau thế hệ này. Chỉ có khi dò cả thư mục.
+    pub later: Option<LaterWriting>,
 }
 
 /// Các thế hệ của kho có gói mới nhất trong thư mục.
@@ -83,6 +86,10 @@ pub fn discover_backup(folder: &Path, clock: &dyn Clock) -> Result<FoundBackup, 
             generations.sort_by_key(|(number, found)| {
                 std::cmp::Reverse((found.generation.published_utc_ms, *number))
             });
+            let parts = latest_parts(&vault_folder, vault_id, io)?;
+            for (_, found) in &mut generations {
+                found.later = later_than(&parts, found.generation.commit_seq);
+            }
             let newest = generations.iter().map(|(number, _)| *number).max();
             libraries.push(FoundLibrary {
                 vault_id,

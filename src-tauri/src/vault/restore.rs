@@ -7,13 +7,19 @@ use std::{
 };
 
 use lilikan_core::{
-    common::error::{AppError, FieldError},
+    common::{
+        clock::SystemClock,
+        error::{AppError, FieldError},
+    },
     foundation::n1_vault::{
+        backup::Backup,
+        package::PackageScope,
         rebuild::{RestoreIdentity, RestoreRegistration, RestoreRegistry, VerifiedWorkspace},
         storage::Vault,
     },
 };
 use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
 use uuid::Uuid;
 
 use super::{CopyOf, Registry, RegistryEntry, VAULTS_DIRECTORY, utf8};
@@ -33,6 +39,85 @@ struct Entry {
     phase: Phase,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     copy_of: Option<CopyOf>,
+    /// Kết quả lấy phần viết sau gói Toàn Thư viện (P-G72). Lõi chỉ trả nó ở lượt dựng thật, nên sổ
+    /// giữ để lượt gửi lại và lượt hỏi trạng thái sau khi mở lại app vẫn nói đúng.
+    #[serde(default, skip_serializing_if = "LaterOutcome::is_empty")]
+    later: LaterOutcome,
+}
+
+/// Phần viết sau gói Toàn Thư viện: đã lấy gì, chưa lấy được gì.
+#[derive(Clone, Default, Deserialize, Serialize)]
+pub(crate) struct LaterOutcome {
+    merged: Vec<TakenPart>,
+    skipped: Vec<MissedPart>,
+}
+
+#[derive(Clone, Deserialize, Serialize)]
+struct TakenPart {
+    scope: PackageScope,
+    created_utc_ms: i64,
+    /// Thế hệ mới nhất hỏng, đã lùi về thế hệ này.
+    fell_back: bool,
+}
+
+#[derive(Clone, Deserialize, Serialize)]
+struct MissedPart {
+    scope: PackageScope,
+    error_code: String,
+}
+
+impl LaterOutcome {
+    fn is_empty(&self) -> bool {
+        self.merged.is_empty() && self.skipped.is_empty()
+    }
+
+    fn of(workspace: &VerifiedWorkspace<'_>) -> Self {
+        Self {
+            merged: workspace
+                .merged()
+                .iter()
+                .map(|part| TakenPart {
+                    scope: part.scope,
+                    created_utc_ms: part.created_utc_ms,
+                    fell_back: part.fallback_from.is_some(),
+                })
+                .collect(),
+            skipped: workspace
+                .skipped()
+                .iter()
+                .map(|part| MissedPart {
+                    scope: part.scope,
+                    error_code: part.error.code.to_string(),
+                })
+                .collect(),
+        }
+    }
+
+    /// Phần `later` của biên nhận. Tên đọc từ kho vừa dựng; Truyện chưa có trong kho thì trống.
+    pub(crate) fn receipt(&self, workspace: &Path) -> Value {
+        let clock = SystemClock::default();
+        let vault = (!self.is_empty())
+            .then(|| Vault::open(workspace).ok())
+            .flatten();
+        let title = |scope| {
+            vault
+                .as_ref()
+                .and_then(|vault| Backup::new(vault, &clock).scope_title(scope).ok())
+        };
+        json!({
+            "merged": self.merged.iter().map(|part| json!({
+                "scope": part.scope,
+                "title": title(part.scope),
+                "created_utc_ms": part.created_utc_ms,
+                "fell_back": part.fell_back,
+            })).collect::<Vec<_>>(),
+            "skipped": self.skipped.iter().map(|part| json!({
+                "scope": part.scope,
+                "title": title(part.scope),
+                "error_code": part.error_code,
+            })).collect::<Vec<_>>(),
+        })
+    }
 }
 
 /// Ý định và kết quả phục hồi, nằm trong lần thay tệp sổ của P-B11.
@@ -105,6 +190,7 @@ pub(crate) struct RegistryRestore<'a>(pub(crate) &'a Path);
 pub(crate) struct RestoreJob {
     pub(crate) vault_id: Uuid,
     pub(crate) vault_folder: Option<String>,
+    pub(crate) later: LaterOutcome,
 }
 
 impl RegistryRestore<'_> {
@@ -134,6 +220,7 @@ impl RegistryRestore<'_> {
             .map(|entry| RestoreJob {
                 vault_id: entry.vault_id,
                 vault_folder: (entry.phase == Phase::Registered).then(|| entry.folder.clone()),
+                later: entry.later.clone(),
             }))
     }
 }
@@ -332,6 +419,7 @@ impl RestoreRegistry for RegistryRestore<'_> {
                 vault_id,
                 phase: Phase::Reserved,
                 copy_of,
+                later: LaterOutcome::default(),
             },
         );
         registry.save()?;
@@ -356,6 +444,7 @@ impl RestoreRegistry for RegistryRestore<'_> {
             .get_mut(&identity.job_id)
             .ok_or_else(conflict)?;
         entry.phase = Phase::Verified;
+        entry.later = LaterOutcome::of(&workspace);
         registry.save()?;
         registry.finish_restore(identity.job_id)?;
         Ok(())

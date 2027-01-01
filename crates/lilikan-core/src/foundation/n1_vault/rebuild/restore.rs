@@ -89,6 +89,8 @@ pub struct VerifiedWorkspace<'a> {
     identity: &'a RestoreIdentity,
     vault_id: Uuid,
     directory: &'a Path,
+    merged: &'a [MergedPackage],
+    skipped: &'a [SkippedPackage],
 }
 
 impl VerifiedWorkspace<'_> {
@@ -105,6 +107,16 @@ impl VerifiedWorkspace<'_> {
     /// Vùng tạm đã xác thực, cùng ổ với bản làm việc chính thức.
     pub fn directory(&self) -> &Path {
         self.directory
+    }
+
+    /// Các gói mới hơn đã ghép. Sổ giữ lại để lượt gửi lại nói đúng kết quả cũ.
+    pub fn merged(&self) -> &[MergedPackage] {
+        self.merged
+    }
+
+    /// Phần viết sau gói Toàn Thư viện mà không lấy được.
+    pub fn skipped(&self) -> &[SkippedPackage] {
+        self.skipped
     }
 }
 
@@ -243,14 +255,16 @@ pub(super) fn restore_vault(
     stage.keep = true;
     // Sổ có thể đã chốt kho rồi mới báo lỗi, nên từ đây không dọn thư mục kho nữa.
     folder.keep = true;
+    let (merged, skipped) = choices.outcome();
     registry.publish(VerifiedWorkspace {
         identity: &identity,
         vault_id,
         directory: &stage.directory,
+        merged: &merged,
+        skipped: &skipped,
     })?;
     breakpoint!("rebuild.after_register");
 
-    let (merged, skipped) = choices.outcome();
     Ok(RestoredVault {
         vault_id,
         diagnostic: summary.diagnostic,

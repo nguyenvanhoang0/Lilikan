@@ -242,7 +242,7 @@ fn inspect_folder(data: &Path, folder: &str) -> Result<VaultFolderBackup, AppErr
             .generations
             .into_iter()
             .map(|found| VaultFolderGeneration {
-                generation: found.generation.into(),
+                generation: VaultBackupGeneration::from(found.generation).with_later(found.later),
                 story_count: found.story_count,
             })
             .collect(),
