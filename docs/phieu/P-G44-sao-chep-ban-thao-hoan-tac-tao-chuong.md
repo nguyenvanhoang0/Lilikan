@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** bản thảo ở Thư viện, Truyện, Quyển; [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md), [P-F74](P-F74-ctrl-z-hoan-tac-luot-cau-truc.md).
 - **Bản sửa của** Không có. [đối chiếu mục đích 30/12 21:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2121-cau-truc.md), MD-193: đặc tả 09 (LIB-07) xếp Sao chép vào Cơ bản, hộp Dời còn chỉ sang lệnh này, nhưng lõi chưa có. Phần hoàn tác theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md), mục 3. TL sửa 31/12 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2230.md). TL sửa 31/12 theo mô phỏng [#1666](https://github.com/nguyenvanhoang0/Lilikan/pull/1666). TL sửa 31/12 theo mô phỏng [#1682](https://github.com/nguyenvanhoang0/Lilikan/pull/1682). TL sửa 31/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2030.md). TL sửa 1/1 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1430.md).
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N2), Hợp đồng · **Mô phỏng** #1682 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N2), Hợp đồng · **Mô phỏng** #1682 đã duyệt 31/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A97](P-A97-ban-thao-doi-duoc-va-giu-thu-tu.md) đã gộp #1353); **Mở khóa** [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md)
 
 ## Mục lục đọc
