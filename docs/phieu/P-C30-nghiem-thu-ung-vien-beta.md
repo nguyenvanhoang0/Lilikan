@@ -34,6 +34,7 @@ Có một danh sách ca đi từ cài app tới viết, đóng, mở lại, sao 
 - Nhập bản thảo từ Word ([P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)) có trong luồng nghiệm thu: người thử nào cũng có sẵn bản thảo.
 - **Ca mạng** (MD-179): cài bản thật, ghi lại mọi kết nối khi mở, viết, làm sập giao diện, đóng. Đo xong thì phiếu này thêm câu «app có gửi gì đi không» vào mục «Dữ liệu của bạn» (`settings-general/vi.json`, phiếu cho phép); trang web theo cùng kết quả.
 - Đo thêm ô tìm Ý tưởng ở một Truyện dùng ý Dùng chung, kho mười Truyện: lượt tìm này đọc chỉ mục hai lần (P-C35).
+- **Ca trang treo** ([P-G51](P-G51-trang-treo-that-thi-dung-lai-cua-so.md)): làm treo giao diện rồi (a) không chạm gì, (b) bấm, (c) gõ. WebView2 không báo «không phản hồi» ở (a) trong 30 giây; cần biết (b), (c) có khiến app tự mở lại không. Không thì viết phiếu cho app tự hỏi trang theo nhịp.
 - Người thử báo lỗi bằng nút «Sao chép báo lỗi» ở Trợ giúp (P-F88 hàng 20), dán vào thư. Gói chẩn đoán đầy đủ để đợt 6.
 - Ca đổi máy: viết **hai buổi** cách nhau dưới 24 giờ, phục hồi ở máy khác, phải có đủ chữ của buổi cuối ([P-G72](P-G72-phuc-hoi-du-buoi-viet-cuoi.md)).
 
