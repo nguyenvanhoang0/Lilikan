@@ -39,9 +39,8 @@ before(async () => {
   ({ compareContents } = await server.ssrLoadModule(
     "/src/lib/workspace/compare.sample.ts",
   ));
-  ({ blocksOf, buildPlaces, changedWords, runsOf, splitRuns } = await server.ssrLoadModule(
-    "/src/lib/features/versions/compare.ts",
-  ));
+  ({ blocksOf, buildPlaces, changedWords, runsOf, splitRuns } =
+    await server.ssrLoadModule("/src/lib/features/versions/compare.ts"));
   ({ markNames, createdText } = await server.ssrLoadModule(
     "/src/lib/features/versions/labels.ts",
   ));
