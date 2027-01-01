@@ -7,6 +7,8 @@
 // ngay `gui_lai_toi_da` lần rồi mới vào nhịp đó. Trong lúc ấy phần gõ thêm chỉ chờ, không kéo lượt kế về sớm.
 // Dấu thao tác (P-B14) đi theo nội dung chứa chúng: gom vào lượt lưu kế, chỉ báo khi lượt đó thành công với
 // revision mới; lượt lỗi không gửi lại được trả dấu về phần chưa lưu; bỏ phần chưa lưu thì bỏ dấu.
+// Mốc cuối phiên (phiếu P-F44) chỉ dành cho bản do chính phiên này ghi ra. Phiên chưa ghi ra bản nào thì lượt chốt đi
+// bằng `auto`: lõi so nội dung, nên gõ rồi hoàn tác hết không gắn mốc cho bản của phiên trước. Sau đó `markEnd` gắn mốc.
 import type { EditMark } from "../editor/activity-marks";
 import { isAppError } from "../bridge/gen/commands";
 import type { AppError } from "../types/gen/AppError";
@@ -141,6 +143,10 @@ export class Autosave {
   #failingSince = 0;
   #reported: string | null = null;
   #disposed = false;
+  // Nội dung của bản sau cùng do phiên này ghi ra; `null` là phiên chưa ghi ra bản nào.
+  #written: JsonValue | null = null;
+  // Bản sau cùng đã có lượt `session_end`.
+  #marked: string | null = null;
   #failed: AppError | null = null;
   // Lượt đã làm dừng vòng lưu, giữ để `retry` gửi lại đúng `op_id` của nó.
   #failedSave: PendingSave | null = null;
@@ -199,6 +205,32 @@ export class Autosave {
     });
     this.#chain = run.catch(() => undefined);
     return run.then(() => this.#revision);
+  }
+
+  // Gắn mốc cuối phiên cho bản đã ghi bền, sau khi `flush("session_end")` xong. Chữ đã an toàn nên chỉ gửi một lượt, hết
+  // hạn chờ hay lỗi thì bỏ: không báo «chưa lưu», không giữ tác giả lại.
+  async markEnd(): Promise<void> {
+    if (this.#written === null || this.#marked === this.#revision) return;
+    this.#marked = this.#revision;
+    try {
+      await withDeadline(
+        this.#options.save(this.#request("session_end", this.#written)),
+      );
+    } catch {
+      // Phiên này có thể thiếu mốc; chữ không bị ảnh hưởng.
+    }
+  }
+
+  #request(kind: SaveKind, content: JsonValue): EdDocSaveReq {
+    return {
+      op_id: crypto.randomUUID() as OpId,
+      context_id: this.#options.target.context_id,
+      doc_id: this.#options.target.doc_id,
+      pane_id: this.#options.paneId,
+      expected_rev: this.#revision,
+      save_kind: kind,
+      content,
+    };
   }
 
   // Tác giả bấm Thử lại (phiếu P-E26). Đang hẹn thì gửi ngay; vòng lưu đã dừng thì gửi lại đúng lượt lỗi, cùng `op_id`
@@ -266,16 +298,10 @@ export class Autosave {
     if (this.#failed !== null) throw this.#failed;
     if (this.#pending !== null) await this.#send(this.#pending);
     if (this.#dirty === null) return;
+    const sent =
+      kind === "session_end" && this.#written === null ? "auto" : kind;
     const pending = pendingSave(
-      {
-        op_id: crypto.randomUUID() as OpId,
-        context_id: this.#options.target.context_id,
-        doc_id: this.#options.target.doc_id,
-        pane_id: this.#options.paneId,
-        expected_rev: this.#revision,
-        save_kind: kind,
-        content: this.#dirty,
-      },
+      this.#request(sent, this.#dirty),
       this.#dirtyMarks,
     );
     this.#dirty = null;
@@ -366,6 +392,9 @@ export class Autosave {
     this.#pending = null;
     pending.settle(res);
     this.#revision = res.revision_id;
+    if (res.revision_id !== pending.req.expected_rev)
+      this.#written = pending.req.content;
+    if (pending.req.save_kind === "session_end") this.#marked = res.revision_id;
     this.#paced = 0;
     this.#misses = 0;
     this.#reported = null;

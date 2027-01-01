@@ -121,6 +121,7 @@ import {
   undoMark,
   nextVolume,
   placedBefore,
+  toldAfterVolumeMove,
   ungathered,
   volumeAfterGroup,
   type MovedChapter,
@@ -937,6 +938,39 @@ export function sampleCommands(
     ];
   }
 
+  // Cả Truyện theo thứ tự kể, gồm bản có dấu của Chương ở Lưu trữ (nằm ngoài `state.chapters`) tại chỗ nó sẽ về.
+  // Chương cất sau đặt trước, vì thứ tự ghi lúc cất nó không còn Chương đã cất từ trước.
+  function withArchived(storyId: StoryId): SampleChapter[] {
+    return Object.values(archive.removed ?? {})
+      .filter((back) => back.story_id === storyId)
+      .reverse()
+      .reduce((all, { order, chapters }) => {
+        const hidden = chapters.map((item) => ({ ...item, archived: true }));
+        return ungathered([...all, ...hidden], {
+          order,
+          from: hidden,
+          created: null,
+          placed: null,
+        });
+      }, chaptersOf(storyId));
+  }
+
+  // Mọi Chương ở Lưu trữ lấy thứ tự mới làm chỗ sẽ về; Chương trong `ids` đi theo Quyển nên mang mã lượt.
+  function keepArchivedOrder(
+    storyId: StoryId,
+    told: readonly SampleChapter[],
+    ids: readonly ChapterId[],
+    opId: string,
+  ): void {
+    for (const back of Object.values(archive.removed ?? {})) {
+      if (back.story_id !== storyId) continue;
+      back.order = told.map((item) => item.chapter_id);
+      for (const chapter of back.chapters)
+        if (ids.includes(chapter.chapter_id))
+          (chapter as SampleChapter).moved_by = opId;
+    }
+  }
+
   // Vị trí Chương mới ở cuối một Quyển, kể cả Quyển trống, như `volume_end` của lõi. Chương ở Lưu trữ giữ chỗ
   // trong `inStory` nhưng không làm mốc.
   function volumeEnd(
@@ -1294,6 +1328,31 @@ export function sampleCommands(
         return chapter && home && options.timelineOff !== true
           ? writtenIn(home.context_id, chapter.chapter_id)
           : [];
+      },
+      createDraft(id, scopeId, title, lines) {
+        if (options.readOnly === true) fail("vault.read_only");
+        const context_id =
+          state.stories.find(({ story }) => story.story_id === scopeId)
+            ?.context_id ?? SAMPLE_WORKSPACE.library_context_id;
+        state.docs[id] = {
+          context_id,
+          version_id: crypto.randomUUID(),
+          revision_id: crypto.randomUUID(),
+          content: {
+            type: "doc",
+            content: lines.map((text) => ({
+              type: "paragraph",
+              attrs: { id: crypto.randomUUID() },
+              content: text ? [{ type: "text", text }] : [],
+            })),
+          },
+          title,
+          draft: { volume_id: null },
+          updated_utc_ms: Date.now(),
+          blank_history: false,
+        };
+        persist();
+        return context_id;
       },
     },
     fail,
@@ -2445,6 +2504,78 @@ export function sampleCommands(
           return { volumes: story.volumes };
         }),
       ),
+    libVolumeChaptersMove: (req) =>
+      attempt(() => {
+        if (options.readOnly === true) fail("vault.read_only");
+        if (Object.hasOwn(state.ops, req.op_id)) return;
+        const { volumes } = findStory(req.story_id);
+        const order = keptChapters(req.story_id);
+        if (sampleStamp(order) !== req.stamp) fail("conflict.stale");
+        for (const id of [req.volume_id, req.before_volume_id])
+          if (id !== null && !volumes.some((item) => item.volume_id === id))
+            fail("notfound.object");
+        if (!order.some((item) => item.volume_id === req.volume_id))
+          failField("volume_id");
+        if (
+          req.before_volume_id === req.volume_id ||
+          nextVolume(volumes, req.volume_id) === req.before_volume_id
+        )
+          fail("input.invalid");
+      })
+        .then(() =>
+          once(req.op_id, () => {
+            const story = findStory(req.story_id);
+            const { volume_id, before_volume_id: to } = req;
+            const old = withArchived(req.story_id);
+            // Không Quyển nào khác có Chương thì lượt chỉ có Quyển, như lõi.
+            const alone = !story.volumes.some(
+              (volume) =>
+                volume.volume_id !== volume_id &&
+                old.some((item) => item.volume_id === volume.volume_id),
+            );
+            const group = alone
+              ? []
+              : old.filter((item) => item.volume_id === volume_id);
+            const idsOf = (archived: boolean) =>
+              group
+                .filter((item) => (item.archived === true) === archived)
+                .map(({ chapter_id }) => chapter_id);
+            (state.gathers ??= {})[req.op_id] = {
+              order: old.map((item) => item.chapter_id),
+              from: idsOf(false).map((chapter_id) => ({
+                chapter_id,
+                volume_id,
+              })),
+              hidden: idsOf(true),
+              created: null,
+              placed: {
+                volume_id,
+                from: nextVolume(story.volumes, volume_id),
+                to,
+              },
+            };
+            const told = toldAfterVolumeMove(story.volumes, old, volume_id, to);
+            for (const chapter of group) chapter.moved_by = req.op_id;
+            keepArchivedOrder(req.story_id, told, idsOf(true), req.op_id);
+            placeChapters(
+              req.story_id,
+              told.filter((item) => state.chapters.includes(item)),
+            );
+            story.volumes = placedBefore(story.volumes, volume_id, to);
+            return {};
+          }),
+        )
+        // Gửi lại thì trả thứ tự hiện có, như lõi.
+        .then(() =>
+          attempt(() => {
+            const chapters = keptChapters(req.story_id);
+            return {
+              volumes: findStory(req.story_id).volumes,
+              chapters: chapters.map(toChapter),
+              stamp: sampleStamp(chapters),
+            };
+          }),
+        ),
     // Bản mẫu chỉ hoàn tác lượt xóa Quyển trống.
     libVolumeDeleteUndo: (req) =>
       attempt(() => {
@@ -2714,24 +2845,50 @@ export function sampleCommands(
         if (Object.hasOwn(state.ops, req.op_id))
           return once(req.op_id, () => ({}));
         const gather = state.gathers?.[req.move_op_id];
-        const moved = state.chapters.filter(
-          (item) => item.moved_by === req.move_op_id && item.archived !== true,
+        const marked = state.chapters.filter(
+          (item) => item.moved_by === req.move_op_id,
         );
-        if (!gather || moved.length !== gather.from.length)
+        const moved = marked.filter(
+          (item) =>
+            gather?.hidden?.includes(item.chapter_id) !== true &&
+            item.archived !== true,
+        );
+        const placedId = gather?.placed?.volume_id;
+        const story = state.stories.find(
+          (item) =>
+            item.story.story_id === moved[0]?.story_id ||
+            item.volumes.some((volume) => volume.volume_id === placedId),
+        );
+        if (
+          !gather ||
+          !story ||
+          gather.undone === true ||
+          moved.length !== gather.from.length
+        )
           return rejectWith(appError("conflict.state"));
         return once(req.op_id, () => {
-          const [first] = moved;
-          if (!first) return {};
-          const story = findStory(first.story_id);
+          const { story_id } = story.story;
+          gather.undone = true;
           for (const { chapter_id, volume_id } of gather.from)
             for (const chapter of moved)
               if (chapter.chapter_id === chapter_id) {
                 chapter.volume_id = volume_id;
                 chapter.moved_by = req.op_id;
               }
+          const all = withArchived(story_id);
+          // Chương đi theo Quyển lúc ở Lưu trữ cũng về, trừ khi đã lấy lại rồi dời đi.
+          const hidden = all.filter(
+            (item) =>
+              item.moved_by === req.move_op_id &&
+              gather.hidden?.includes(item.chapter_id),
+          );
+          for (const chapter of hidden) chapter.moved_by = req.op_id;
+          const from = [...gather.from, ...hidden];
+          const told = ungathered(all, { ...gather, from });
+          keepArchivedOrder(story_id, told, gather.hidden ?? [], req.op_id);
           placeChapters(
-            first.story_id,
-            ungathered(chaptersOf(first.story_id), gather),
+            story_id,
+            told.filter((item) => state.chapters.includes(item)),
           );
           const { placed } = gather;
           if (

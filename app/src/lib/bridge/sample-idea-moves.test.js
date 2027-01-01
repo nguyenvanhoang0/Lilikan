@@ -1,17 +1,18 @@
-// Cầu mẫu trả đúng như lõi khi ý đi theo bản thảo vào Truyện rồi thành Chương (phiếu P-G75; lõi đọc
-// cùng tệp ở `src-tauri/src/tests/idea/draft_moves.rs`).
+// Cầu mẫu trả đúng như lõi khi ý đi theo bản thảo vào Truyện rồi thành Chương (phiếu P-G75), và khi viết từ ý (phiếu
+// P-F38); lõi đọc cùng tệp ở `src-tauri/src/tests/idea/`.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 
-const { steps } = JSON.parse(
-  readFileSync(
-    new URL("../../../tests/fixtures/p-g75/idea-steps.json", import.meta.url),
-    "utf8",
-  ),
-);
+const readSteps = (path) =>
+  JSON.parse(
+    readFileSync(
+      new URL(`../../../tests/fixtures/${path}`, import.meta.url),
+      "utf8",
+    ),
+  ).steps;
 
 let server;
 let sampleCommands;
@@ -63,7 +64,7 @@ function open() {
   );
 }
 
-test("ideas follow a draft into the story and its chapter like the core", async () => {
+async function runSteps(steps) {
   const commands = open();
   const { story_id } = await commands.libStoryCreate({
     op_id: crypto.randomUUID(),
@@ -102,7 +103,13 @@ test("ideas follow a draft into the story and its chapter like the core", async 
       ids.set(name, answer.result[field]);
     if (step.expect) matches(answer.result, real(step.expect), where);
   }
-});
+}
+
+test("ideas follow a draft into the story and its chapter like the core", () =>
+  runSteps(readSteps("p-g75/idea-steps.json")));
+
+test("writing from an idea answers like the core", () =>
+  runSteps(readSteps("p-f38/draft-steps.json")));
 
 test("a blocked undo names the story idea to detach", async () => {
   const names = { a: "lá thư", b: "", c: "mái chèo" };

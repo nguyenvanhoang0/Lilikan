@@ -16,6 +16,7 @@ use serde_json::{Value, json};
 use uuid::Uuid;
 
 pub(in crate::tests) mod draft_moves;
+mod new_draft;
 mod review;
 mod sharing;
 mod uses;

@@ -302,8 +302,16 @@
     if (title) title.focus();
     else if (pane) focusPane(pane);
   }
-  // Đã rời Studio mà chưa báo: Cài đặt và Tìm kiếm chỉ là chỗ ghé (P-B61, bất biến 2).
-  let awayFromStudio = false;
+  // Đã rời Studio hay Hành trình viết mà chưa báo: Cài đặt và Tìm kiếm chỉ là chỗ ghé (P-B61, bất biến 2; P-G65).
+  let unreportedLeave: VaultBackupTrigger | null = null;
+
+  // Hai màn mà lúc rời có thể có điều mới cần sao lưu.
+  function leaveTrigger(place: Route): VaultBackupTrigger | null {
+    if (place.page === "studio") return "left_studio";
+    return place.page === "feature" && place.id === "journey"
+      ? "left_journey"
+      : null;
+  }
   // Đã báo kho dùng được trong lượt mở kho này.
   let openingReported = false;
   // Lượt báo sau cùng; kết quả của lượt cũ hay của kho trước thì bỏ.
@@ -1493,15 +1501,15 @@
             ? t("settings.page.return_previous")
             : t("settings.page.return_library");
     }
-    if (route.page === "studio") awayFromStudio = true;
-    if (next.page === "studio") awayFromStudio = false;
+    unreportedLeave = leaveTrigger(route) ?? unreportedLeave;
+    if (unreportedLeave === leaveTrigger(next)) unreportedLeave = null;
     else if (
-      awayFromStudio &&
+      unreportedLeave &&
       next.page !== "settings" &&
       next.page !== "search"
     ) {
-      awayFromStudio = false;
-      reportBackup("left_studio");
+      reportBackup(unreportedLeave);
+      unreportedLeave = null;
     }
     // Dải 2d thuộc đích mở đầu. Chỉ kết thúc khi tuyến mới thật sự được nhận.
     if (
@@ -1899,7 +1907,7 @@
       if (vaultFolder !== opened.vault_status.vault_folder) {
         reviewFilters.clear();
         resetWrites();
-        awayFromStudio = false;
+        unreportedLeave = null;
         movedDocs.clear();
         shelfFilter = NO_SHELF_FILTER;
         shelfPage = 1;

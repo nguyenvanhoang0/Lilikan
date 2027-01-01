@@ -373,6 +373,7 @@ mod file_ops;
 mod identity;
 mod images;
 mod interruptions;
+mod journal;
 mod library;
 mod package_fixture;
 pub(crate) mod revision_order;

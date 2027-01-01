@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `src-tauri/src/editor.rs` | dòng 156–332 | 156–332 | 796 |
 | 2 | `src-tauri/src/state.rs` | dòng 1–208 | 1–208 | 834 |
-| 3 | `src-tauri/src/main.rs` | dòng 151–430 | 151–430 | 282 |
+| 3 | `src-tauri/src/main.rs` | dòng 151–430 | 151–430 | 279 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/storage/writer.rs` | dòng 1–100 | 1–100 | 314 |
 | 5 | `docs/quy-trinh/quy-uoc-ma.md` | dòng 1–101 | 1–101 | 1.584 |
 | 6 | `app/src/lib/bridge/pending-op.ts` | dòng 1–44 | 1–44 | 252 |
