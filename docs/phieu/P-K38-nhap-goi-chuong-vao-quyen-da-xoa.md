@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2027-01-02 00:44 (UTC+07:00)
 - **Ảnh hưởng đến** Người viết trên hai máy.
-- **Bản sửa của** Không có. [#1866](https://github.com/nguyenvanhoang0/Lilikan/pull/1866): câu 1, 2 của báo cáo duyệt và mục Nên sửa thứ nhất. TL sửa 2/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0130.md). TL sửa 1/1 theo mô phỏng [#1929](https://github.com/nguyenvanhoang0/Lilikan/pull/1929).
+- **Bản sửa của** Không có. [#1866](https://github.com/nguyenvanhoang0/Lilikan/pull/1866): câu 1, 2 của báo cáo duyệt và mục Nên sửa thứ nhất. TL sửa 2/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0130.md). TL sửa 1/1 theo mô phỏng [#1929](https://github.com/nguyenvanhoang0/Lilikan/pull/1929). TL sửa 1/1 theo mô phỏng [#1937](https://github.com/nguyenvanhoang0/Lilikan/pull/1937).
 
-- **Làn** A · **Bước** Đợt 4 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2) · **Mô phỏng** #1929 cần vòng 2 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-C46](P-C46-nhap-goi-khong-quet-ca-kho.md), [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md); **Mở khóa** —
+- **Làn** A · **Bước** Đợt 4 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2) · **Mô phỏng** #1937 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md) ([P-C46](P-C46-nhap-goi-khong-quet-ca-kho.md) đã gộp #1866); **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K38`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**8 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K38`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,6 +18,9 @@
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1342–1375 | 1342–1375 | 99 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 76–107 | 76–107 | 200 |
 | 5 | `src-tauri/src/import_export.rs` | dòng 312–334 | 312–334 | 105 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 152–247 | 152–247 | 255 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/receipts.rs` | dòng 52–95 | 52–95 | 206 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 226–263 | 226–263 | 108 |
 
 ## Mục tiêu
 
@@ -40,20 +43,20 @@
 | 3 | Chương từ bản thảo, chọn Nhận, Quyển đã xóa | — | nhận được, như ca 1; nay xem trước nói được mà bấm thì hỏng |
 | 4 | Bản thảo ở nhà đã thành Chương, sửa và đánh dấu «Sẵn sàng» ở máy kia; Nhận | — | nhãn đi theo: máy này chưa có Chương đó nên không có gì để giữ |
 | 5 | Như 4, nhãn có nơi đăng (`pub_readiness`) | — | đi theo cùng; nay làm gãy lượt nhập |
-| 5b | Chương **thường** nhận chữ mới từ gói, nhãn kèm nơi đăng gắn với chữ mới đó; ở máy này chưa có nhãn | — | nhãn và nơi đăng đi theo; đã có nhãn thì giữ nhãn của máy và bỏ nơi đăng đi kèm, nêu tên trong kết quả |
-| 5c | Nhãn gắn với mốc cũ hơn mốc đang viết của gói | — | bỏ nhãn đó, nêu tên trong kết quả |
-| 6 | Ngắt giữa lượt ghi rồi chạy tiếp; nhập lại cùng gói | giữa hai lô | không nhân đôi; Chương 31 không hiện thành mục khác nhau chỉ vì gói còn ghi Quyển 2 |
+| 5b | Chương **thường** nhận chữ mới từ gói, nhãn kèm nơi đăng gắn với chữ mới đó; ở máy này chưa có nhãn nào còn hiệu lực cho Chương và ngôn ngữ đó | — | nhãn và nơi đăng đi theo; đã có nhãn thì giữ nhãn của máy và bỏ nơi đăng đi kèm, nêu tên trong kết quả |
+| 5c | Chương nhận chữ mới từ gói mà nhãn gắn với mốc cũ hơn mốc đang viết của gói | — | bỏ nhãn đó cùng nơi đăng đi kèm, nêu tên trong kết quả; nhãn không gắn mốc nào («Dự kiến», «Đang viết») thì vẫn nhận |
+| 6 | Ngắt giữa lượt ghi rồi chạy tiếp; nhập lại cùng gói | giữa hai lô | không nhân đôi; Chương 31 và bản thảo ở ca 1b không hiện thành mục khác nhau chỉ vì gói còn ghi Quyển 2; nhãn, nơi đăng đã bỏ không hỏi lại |
 | 7 | Xem trước | — | nêu Chương, bản thảo sẽ đứng ngoài Quyển trước khi bấm; màn kết quả nêu lại |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/import/` và bộ thử; `src-tauri/src/import_export.rs`, `src-tauri/src/tests/`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (trường mới của xem trước và kết quả, phiếu cho phép); `app/src/lib/features/transfer/` (cả `vi.json` của nó), `app/src/lib/bridge/sample-import.ts`, `app/tests/`; tệp sinh. Không migration, không lệnh mới.
+`crates/lilikan-core/src/foundation/n1_vault/import/` và bộ thử; `crates/lilikan-core/tests/import_package/`; `src-tauri/src/import_export.rs`, `src-tauri/src/tests/`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (trường mới của xem trước và kết quả, phiếu cho phép); `app/src/lib/features/transfer/` (cả `vi.json` của nó), `app/src/lib/bridge/sample-import.ts`, `app/tests/`; tệp sinh. Không migration, không lệnh mới.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4). Cùng cách P-M87 đã chọn cho hồ sơ của Quyển đã xóa.
-- Xem trước và kết quả thêm `detached`: danh sách Chương, bản thảo kèm tên Quyển đã xóa. Khóa thứ tự giữ nguyên của gói, chỉ bỏ Quyển, nên không phải tính khóa mới.
-- Chương nhận từ gói có mốc **mới sinh** ở máy này: `work_progress.revision_id` phải trỏ sang mốc đó, kể cả khi chạy tiếp giữa hai lô; để nguyên mã của gói là vỡ khóa ngoại.
+- Xem trước và kết quả thêm `detached`: mỗi mục gồm loại, mã, tên, số Chương nếu có, mã và tên Quyển đã xóa, xếp sẵn theo thứ tự kể. Nhãn bị bỏ nằm ở trường riêng `dropped_labels` kèm lý do (`local_label_kept`, `older_revision`), không dùng `leftover_items` của [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md). Khóa thứ tự giữ nguyên của gói, chỉ bỏ Quyển, nên không phải tính khóa mới.
+- Chương nhận từ gói có mốc **mới sinh** ở máy này: `work_progress.revision_id` phải trỏ sang mốc đó, kể cả khi chạy tiếp giữa hai lô; để nguyên mã của gói là vỡ khóa ngoại. Bỏ bản ghi mô-đun đi kèm nhãn ngay ở `apply/modules.rs`, không sửa `m09_pub/`.
 - TL trả lời hai câu còn lại của #1866: bản ghi mô-đun gắn vào Chương mà tác giả Giữ thì vẫn từ chối và nêu tên Chương như nay; kho hỏng sẵn từ trước thì chấp nhận giới hạn đã ghi.
 
 ## Miền hỗ trợ
