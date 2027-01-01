@@ -621,3 +621,50 @@ fn the_sample_bridge_steps_answer_the_same_here() {
         }
     }
 }
+
+// P-F57 ca 1: hai mốc đã lưu, ghi lần đăng ở mốc cũ. Ô «Bản đã lưu» của hộp lấy `saves`, nên mốc cũ phải có ở đó và lần
+// đăng phải giữ đúng mốc đã chọn, không phải mốc mới nhất.
+#[test]
+fn a_record_keeps_the_older_saved_version() {
+    let f = Fixture::new();
+    let target = f.target("Blog");
+    let chapter = f.chapter(&target);
+    let older = chapter.revision["revision_id"].clone();
+    let doc = json!({
+        "context_id":f.context,
+        "doc_id":chapter.revision["doc_id"],
+        "pane_id":PANE_ID
+    });
+    let newer = f.app.call(
+        "ed_doc_save",
+        merged(
+            &doc,
+            json!({
+                "op_id":op(),
+                "expected_rev":older,
+                "save_kind":"session_end",
+                "content":text_content("Gió lại về bến. Câu viết sau ngày đăng.")
+            }),
+        ),
+    )["revision_id"]
+        .clone();
+    let read = || {
+        f.app
+            .call("pub_story_progress_get", json!({"context_id":f.context}))
+    };
+    let before = read();
+    let saves: Vec<&Value> = before["chapters"][0]["saves"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|save| &save["revision_id"])
+        .collect();
+    assert_eq!(saves, [&newer, &older], "{before}");
+
+    let record = f.record_req(&chapter, json!([chapter.revision]));
+    f.app.call("pub_record_add", record.clone());
+    let after = read();
+    assert_eq!(after["records"].as_array().unwrap().len(), 1, "{after}");
+    assert_eq!(after["records"][0]["publication_id"], record["op_id"]);
+    assert_eq!(after["records"][0]["revision_id"], older);
+}

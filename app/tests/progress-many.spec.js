@@ -1,5 +1,6 @@
 // Ghi nhiều Chương đã đăng một lượt và Hoàn tác cả lượt trên đường lệnh của app (phiếu P-F57, ca 4, 6b).
 import { expect, test } from "@playwright/test";
+import { choices, pick, rows } from "./support/progress-list.js";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 
 const STORY = "00000000-0000-0000-0000-000000000010";
@@ -86,7 +87,7 @@ async function choose(page, field, title) {
   await dialog(page)
     .getByRole("combobox", { name: new RegExp(`^${field}`) })
     .click();
-  await page.getByRole("option", { name: new RegExp(title) }).click();
+  await choices(page, new RegExp(title)).click();
 }
 
 async function openMany(page, titles) {
@@ -111,7 +112,7 @@ test("P-F57 case 4: a range is previewed and recorded at once", async ({
   await expect(preview(page).nth(0)).toContainText("Chưa rõ bản");
   await button(dialog(page), "Chọn bản theo ngày đăng").click();
   await preview(page).nth(1).getByRole("combobox").click();
-  await page.getByRole("option", { name: "v1, 04/12 09:00" }).click();
+  await choices(page, "v1, 04/12 09:00").click();
 
   await button(dialog(page), "Ghi 3 lần đăng").click();
   await expect(page.getByRole("status")).toContainText(
@@ -135,9 +136,7 @@ test("P-F57 case 4: a range is previewed and recorded at once", async ({
     .poll(async () => (await requests(page, "pubRecordVoid"))[0]?.pick)
     .toEqual({ kind: "batch", id: sent.op_id });
   await page.getByRole("tab", { name: "Lần đăng", exact: true }).click();
-  await expect(
-    page.getByRole("list", { name: "Lần đăng" }).getByRole("listitem"),
-  ).toHaveCount(1);
+  await expect(rows(page)).toHaveCount(1);
 });
 
 test("P-F57 case 4: a pace spreads the days and stops at today", async ({
@@ -187,6 +186,7 @@ test("P-F57 case 6b: a batch changed since is not half undone", async ({
   await openMany(page, titles);
   await button(dialog(page), "Ghi 3 lần đăng").click();
   await page.getByRole("tab", { name: "Lần đăng", exact: true }).click();
+  await pick(page, titles[1]);
   await page
     .getByRole("button", { name: new RegExp(`^Thêm lệnh của .*${titles[1]}`) })
     .click();

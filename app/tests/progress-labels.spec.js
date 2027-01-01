@@ -1,5 +1,6 @@
 // Nhãn và dấu ở Tiến độ, và câu báo Chương đã đăng (phiếu P-F57 phần 2 ca 4, 5, 6; phần 1 ca MD-351).
 import { expect, test } from "@playwright/test";
+import { choices, row, rows } from "./support/progress-list.js";
 import { installSampleHook } from "./support/sample-ipc.js";
 
 const STORY = "00000000-0000-0000-0000-000000000010";
@@ -8,9 +9,8 @@ const ROUTE = `/#/story/${STORY}?tab=progress`;
 const button = (scope, name) =>
   scope.getByRole("button", { name, exact: true });
 const dialog = (page) => page.getByRole("dialog");
-const row = (page, name) =>
-  page.getByRole("listitem").filter({ hasText: name });
-const pills = (page, name) => row(page, name).locator(".state .pill");
+// Nhãn đang viết rồi tới dấu «Đã đăng», cách nhau bằng dấu chấm giữa.
+const fact = (page, name) => row(page, name).locator(".fact");
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 5, 15, 0));
@@ -91,7 +91,7 @@ async function open(page, setup) {
     { story: STORY, setup },
   );
   await page.reload();
-  await expect(page.getByRole("listitem").first()).toBeVisible();
+  await expect(rows(page).first()).toBeVisible();
 }
 
 test("P-F57 part 2 case 4: a chapter put back to writing says so and is not counted as edited", async ({
@@ -101,8 +101,8 @@ test("P-F57 part 2 case 4: a chapter put back to writing says so and is not coun
     { title: "Viết lại", stages: ["edited", "writing"] },
     { title: "Giữ nguyên", stages: ["edited"] },
   ]);
-  await expect(pills(page, "Viết lại")).toHaveText(["Đang viết"]);
-  await expect(pills(page, "Giữ nguyên")).toHaveText(["Đã biên tập"]);
+  await expect(fact(page, "Viết lại")).toHaveText("Đang viết");
+  await expect(fact(page, "Giữ nguyên")).toHaveText("Đã biên tập");
   await expect(page.locator(".counts")).toContainText("1 đã biên tập");
 });
 
@@ -113,15 +113,15 @@ test("P-F57 part 2 case 5: a new draft of a published chapter shows its label an
     { title: "Bản mới", stages: ["edited", "draft_done"], published: [1] },
     { title: "Chỉ nháp", stages: ["draft_done"] },
   ]);
-  await expect(pills(page, "Bản mới")).toHaveText(["Xong nháp", "Đã đăng"]);
+  await expect(fact(page, "Bản mới")).toHaveText("Xong nháp · Đã đăng");
   // Lọc theo nhãn hay theo dấu đều ra Chương này.
   const filter = page.getByRole("combobox", { name: /^Nhãn/ });
-  const names = page.getByRole("listitem").locator("b");
+  const names = rows(page).locator(".name");
   await filter.click();
-  await page.getByRole("option", { name: "Xong nháp", exact: true }).click();
+  await choices(page, /^Xong nháp$/).click();
   await expect(names).toHaveCount(2);
   await filter.click();
-  await page.getByRole("option", { name: "Đã đăng", exact: true }).click();
+  await choices(page, /^Đã đăng$/).click();
   await expect(names).toHaveCount(1);
   await expect(names).toContainText("Bản mới");
 });
@@ -134,9 +134,9 @@ test("P-F57 part 2 case 6: without a label, text means writing and an empty chap
     { title: "Trống trơn", blank: true },
     { title: "Chỉ có lần đăng", published: [1] },
   ]);
-  await expect(pills(page, "Có chữ")).toHaveText(["Đang viết"]);
-  await expect(pills(page, "Trống trơn")).toHaveText(["Dự kiến"]);
-  await expect(pills(page, "Chỉ có lần đăng")).toHaveText(["Đã đăng"]);
+  await expect(fact(page, "Có chữ")).toHaveText("Đang viết");
+  await expect(fact(page, "Trống trơn")).toHaveText("Dự kiến");
+  await expect(fact(page, "Chỉ có lần đăng")).toHaveText("Đã đăng");
 });
 
 test("P-F57 MD-351: recording again says the chapter is already out", async ({
@@ -152,7 +152,7 @@ test("P-F57 MD-351: recording again says the chapter is already out", async ({
   const note = box.getByText("Ghi tiếp là bản cập nhật.");
   const pick = async (name) => {
     await box.getByRole("combobox", { name: /^Chương/ }).click();
-    await page.getByRole("option", { name }).click();
+    await choices(page, name).click();
   };
   await pick("Hai lần");
   await expect(note).toHaveText(
@@ -170,7 +170,7 @@ test("P-F57 MD-351: recording again says the chapter is already out", async ({
   await expect(note).toHaveCount(0);
   await button(box, "Hủy").click();
   await page.getByRole("tab", { name: "Lần đăng", exact: true }).click();
-  await expect(pills(page, "Hai lần")).toHaveText([
+  await expect(fact(page, "Hai lần")).toHaveText([
     "03/12/2026 · Bản cập nhật",
     "01/12/2026 · Đã đăng",
   ]);

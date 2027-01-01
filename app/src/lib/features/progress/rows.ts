@@ -1,35 +1,27 @@
-// Kiểu của một hàng và của hộp mở từ hàng ở trang Tiến độ (phiếu P-B73).
+// Kiểu của một mục ở ba danh sách, trang đọc của nó và hộp mở từ đó ở trang Tiến độ (phiếu P-B73, P-F57).
+import type { ListEntry, ListRow } from "../../ui/list-reader/layout";
 import type { MenuItem } from "../../ui/overlay/menu";
 import type { PublicationRecord } from "./progress";
 
-export interface RowDetail {
-  readonly crumb: string;
-  readonly lines: readonly string[];
-  // Liên kết của lần đăng, mở ở trình duyệt mặc định.
-  readonly link?: string;
-  // Chữ của nút việc; bỏ trống khi hàng không có việc.
-  readonly action?: string;
-  readonly disabled?: boolean;
-}
-
 // Mọi chữ đều đã qua t().
-export interface RowView {
-  readonly key: string;
+export interface RowView extends ListEntry {
+  // Tên đầy đủ «Chương 12 · Cầu Bến Gió», ở đầu trang đọc và tên của ⋯.
   readonly name: string;
-  readonly sub: string;
-  readonly place: string;
-  readonly label: string | null;
-  // Dấu đứng sau nhãn: «Đã đăng», «Sẵn sàng đăng».
-  readonly mark?: string;
-  readonly tone: "accent" | "warm" | "muted" | "plain";
+  readonly row: ListRow;
+  // Nhóm chứa hàng này, theo `id`.
+  readonly group: { readonly id: string; readonly label: string };
+  // Tình trạng ở đầu trang đọc.
+  readonly status: string;
   readonly pending: boolean;
   // Lần ghi vừa bị lỗi. Chữ của nút đi tiếp: gửi lại, hoặc bỏ qua việc lõi không nhận.
   readonly failed?: string;
-  // Câu đầu nhóm; các hàng cùng nhóm đứng liền nhau.
-  readonly group?: string;
-  readonly action: string;
-  readonly actionDisabled?: boolean;
-  readonly detail: RowDetail | null;
+  readonly lines: readonly string[];
+  readonly version: string;
+  readonly place: string;
+  // Liên kết của lần đăng, mở ở trình duyệt mặc định.
+  readonly link?: string;
+  // Việc chính của mục: nút ở trang đọc, cũng là Enter và bấm đúp ở danh sách.
+  readonly action?: { readonly label: string; readonly disabled: boolean };
   readonly menu: readonly MenuItem[];
 }
 

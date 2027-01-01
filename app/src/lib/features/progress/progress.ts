@@ -5,6 +5,7 @@ export type StageCode =
   "planned" | "writing" | "draft_done" | "edited" | "ready" | "published";
 export type RecordKind = "publish" | "unpublish" | "republish";
 export type ProgressTab = "chapters" | "stock" | "records";
+export type ProgressGrouping = "volume" | "stage";
 
 export interface SavedRevision {
   readonly revision_id: string;
@@ -169,6 +170,8 @@ const STAGE_AXES: readonly (readonly StageCode[])[] = [
   ["planned", "writing"],
   ["draft_done", "edited", "ready", "published"],
 ];
+
+export const STAGES: readonly StageCode[] = STAGE_AXES.flat();
 
 // Nhãn bị tắt thì lấy nhãn bật gần nhất phía trước trong cùng trục; không có thì để trống.
 export function shownStage(

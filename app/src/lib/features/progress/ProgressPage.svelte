@@ -1,5 +1,5 @@
-<!-- Trang Tiến độ của Truyện (phiếu P-B73; A26 mục 1): Theo Chương, Kho sẵn sàng, Lần đăng. Màn chỉ nhận dữ liệu
-     và hàm gửi qua props. Việc ghi hiện ngay với dấu «Đang ghi» và chỉ gửi khi thông báo có Hoàn tác đóng lại, vì
+<!-- Trang Tiến độ của Truyện (phiếu P-B73, P-F57; A26 mục 1): Theo Chương, Kho sẵn sàng, Lần đăng, mỗi danh sách ở
+     khung «Danh sách và trang đọc»; nút và ⋯ chỉ ở trang đọc. Màn chỉ nhận dữ liệu và hàm gửi qua props. Việc ghi hiện ngay với dấu «Đang ghi» và chỉ gửi khi thông báo có Hoàn tác đóng lại, vì
      lõi chỉ ghi thêm lần đăng. -->
 <script lang="ts">
   import { type Snippet, flushSync, onDestroy, tick, untrack } from "svelte";
@@ -14,12 +14,21 @@
   import Button from "../../ui/basic/Button.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
-  import Pagination from "../../ui/basic/Pagination.svelte";
   import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
   import Tabs from "../../ui/basic/Tabs.svelte";
+  import { foldVi } from "../../text/fold-vi";
+  import type { ListGroup } from "../../ui/list-reader/layout";
+  import ListReader from "../../ui/list-reader/ListReader.svelte";
   import { usesDropdown } from "../../ui/overlay/choice";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
-  import { chapterName, languageName, recordLabel, volumeName } from "./labels";
+  import MenuButton from "../../ui/overlay/MenuButton.svelte";
+  import {
+    chapterName,
+    languageName,
+    recordLabel,
+    shortDay,
+    volumeName,
+  } from "./labels";
   import {
     ALL,
     canConfirm,
@@ -37,27 +46,28 @@
     newestFirst,
     NO_FILTER,
     NO_VOLUME,
-    PAGE_SIZE,
     recordChapter,
     recordRevision,
+    STAGES,
     untargetedMark,
     versionNo,
     type ProgressAction,
     type ProgressChapter,
     type ProgressData,
     type ProgressFilter,
+    type ProgressGrouping,
     type ProgressTab,
     type PublicationRecord,
     type Readiness,
     type UntargetedMark,
   } from "./progress";
-  import ProgressRow from "./ProgressRow.svelte";
   import RecordDialog from "./RecordDialog.svelte";
   import RecordManyDialog from "./RecordManyDialog.svelte";
+  import ProgressRow from "./ProgressRow.svelte";
   import type { RecordDialogMode, RowView } from "./rows";
   import { pageMemory } from "./page-memory";
 
-  // Hàng kèm hộp mà nút việc của hàng mở.
+  // Mục kèm hộp mà việc chính của mục mở.
   type Row = RowView & {
     readonly chapter: ProgressChapter;
     readonly opens: RecordDialogMode;
@@ -107,23 +117,22 @@
   }: Props = $props();
 
   const TABS: readonly ProgressTab[] = ["chapters", "stock", "records"];
+  const GROUPINGS: readonly ProgressGrouping[] = ["volume", "stage"];
+  // `.ls-r`: 38 px.
+  const ROW_HEIGHT = 38;
 
   const kept = untrack(() => memoryKey && pageMemory.get(memoryKey));
   let tab = $state<ProgressTab>(kept ? kept.tab : "chapters");
   let filter = $state.raw(kept ? kept.filter : untrack(() => initialFilter));
+  let grouping = $state<ProgressGrouping>(kept ? kept.grouping : "volume");
   $effect(() => {
-    if (memoryKey) pageMemory.set(memoryKey, { tab, filter });
+    if (memoryKey) pageMemory.set(memoryKey, { tab, filter, grouping });
   });
-  let page = $state(1);
-  let openKey = $state<string | null>(null);
   let dialog = $state.raw<RecordDialogMode | null>(null);
   let many = $state(false);
   let heading = $state<HTMLHeadingElement>();
   let recordSlot = $state<HTMLSpanElement>();
-  // Các hàng đang vẽ, theo khóa.
-  const rowNodes = $state<Record<string, { focusAction: () => void } | null>>(
-    {},
-  );
+  let frame = $state<HTMLDivElement>();
   // Các việc đã hiện trên màn mà chưa gửi xong, theo thứ tự ghi.
   let pending = $state.raw<readonly ProgressAction[]>([]);
   let toast: ToastRequest | null = null;
@@ -182,17 +191,13 @@
         ? view.readiness.length > 0
         : view.records.length > 0,
   );
-  const pages = $derived(Math.max(1, Math.ceil(rows.length / PAGE_SIZE)));
-  const current = $derived(Math.min(page, pages));
-  const shown = $derived(
-    rows.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE),
-  );
-  // Các hàng cùng nhóm đứng liền nhau, nên mỗi nhóm là một danh sách.
   const groups = $derived(
-    [...new Set(shown.map((row) => row.group))].map((name) => ({
-      name,
-      rows: shown.filter((row) => row.group === name),
-    })),
+    [...new Set(rows.map(({ group }) => group.id))].map(
+      (id): ListGroup<Row> => {
+        const items = rows.filter(({ group }) => group.id === id);
+        return { id, label: items[0]?.group.label ?? "", items };
+      },
+    ),
   );
 
   const counts = $derived(levelCounts(view, filter.target));
@@ -212,9 +217,24 @@
       filter.target === ALL ||
       filter.target === targetId);
 
+  // Số và tên ngắn của Chương ở danh sách; chưa đặt tên thì giữ cả câu có số để nhận ra.
+  const nameInList = (chapter: ProgressChapter) => ({
+    ...(chapter.chapter_no !== null && { number: String(chapter.chapter_no) }),
+    name: chapter.title.trim() === "" ? chapterName(chapter) : chapter.title,
+  });
+  // Dữ kiện của hàng, kèm dấu của lần ghi chưa xong.
+  const withMark = (fact: string, waiting: boolean, failed?: string): string =>
+    failed
+      ? t("progress.not_saved")
+      : waiting
+        ? [fact, t("progress.pending")].filter(Boolean).join(" · ")
+        : fact;
+  const searchText = ({ row: { number, name } }: Row): string =>
+    foldVi(`${number ?? ""} ${name}`);
+
   function chapterRows(): Row[] {
     const waiting = new Set(pending.flatMap(chaptersOfAction));
-    return view.chapters
+    const list = view.chapters
       .filter((chapter) => matches(chapter))
       .map((chapter): Row => {
         const { live, ready, untargeted } = chapterStatus(
@@ -280,35 +300,60 @@
                       stage: t(`progress.stage.${label}`),
                     })
                   : t("progress.detail.unconfirmed");
+        const status = [label, shownMark]
+          .flatMap((stage) => (stage ? [t(`progress.stage.${stage}`)] : []))
+          .join(" · ");
+        const saving = waiting.has(chapter.chapter_id);
+        const failed = failedLabel(chapter.chapter_id);
+        const shownGroup = label ?? shownMark;
         return {
-          key: chapter.chapter_id,
+          id: chapter.chapter_id,
           chapter,
           ready: any ?? null,
           untargeted: mark,
           name: chapterName(chapter),
-          sub,
+          row: {
+            ...nameInList(chapter),
+            fact: withMark(next && live ? sub : status, saving, failed),
+            dot: {
+              kind:
+                failed || next
+                  ? "active"
+                  : shownMark
+                    ? "done"
+                    : label === "planned"
+                      ? "planned"
+                      : "none",
+              label: next && live && status ? status : sub,
+            },
+          },
+          group:
+            grouping === "volume"
+              ? {
+                  id: chapter.volume_id ?? NO_VOLUME,
+                  label: volumeName(view.volumes, chapter.volume_id),
+                }
+              : {
+                  id: `stage:${shownGroup ?? ""}`,
+                  label: shownGroup
+                    ? t(`progress.stage.${shownGroup}`)
+                    : t("progress.no_stage"),
+                },
+          status,
+          pending: saving,
+          failed,
+          lines: [line],
+          version: sub,
           place: t("progress.place", {
             volume: volumeName(view.volumes, chapter.volume_id),
             where: languageName(view.language_tag),
           }),
-          label: label ? t(`progress.stage.${label}`) : null,
-          ...(shownMark ? { mark: t(`progress.stage.${shownMark}`) } : {}),
-          tone: "plain",
-          pending: waiting.has(chapter.chapter_id),
-          failed: failedLabel(chapter.chapter_id),
-          action: t("progress.open"),
-          detail: {
-            crumb: t("progress.detail.crumb_chapter", {
-              name: chapterName(chapter),
-            }),
-            lines: [line],
-            ...(publishing
-              ? {
-                  action: t("progress.record_command"),
-                  disabled: !canRecord,
-                }
-              : {}),
-          },
+          ...(publishing && {
+            action: {
+              label: t("progress.record_command"),
+              disabled: !canRecord,
+            },
+          }),
           opens: { kind: "record", chapter_id: chapter.chapter_id },
           menu: publishing
             ? [
@@ -338,6 +383,12 @@
             : [],
         };
       });
+    if (grouping === "volume") return list;
+    // Nhóm theo thứ tự các mức; trong nhóm giữ thứ tự kể.
+    const order = [...STAGES.map((stage) => `stage:${stage}`), "stage:"];
+    return list.toSorted(
+      (a, b) => order.indexOf(a.group.id) - order.indexOf(b.group.id),
+    );
   }
 
   function stockRows(): Row[] {
@@ -353,56 +404,60 @@
       if (!ready || !matches(chapter, ready.target_id)) return [];
       const number = versionNo(chapter, ready.revision_id) ?? "";
       const target = targetName(ready.target_id);
+      const saving = waiting.has(ready.progress_id);
+      const failed = failedLabel(chapter.chapter_id);
+      const version = t("progress.version", { number });
+      const group = isUpdate(view, ready) ? "update" : "new";
+      // Kho thật chỉ ghi được ở nơi đăng mặc định.
+      const recordable =
+        !data.connected ||
+        view.targets.some(
+          (item) => item.is_default && item.target_id === ready.target_id,
+        );
       return [
         {
-          key: ready.progress_id,
+          // Mỗi Chương có tối đa một mốc, và xác nhận lại thì vẫn là hàng này.
+          id: chapter.chapter_id,
           chapter,
           ready,
           untargeted: null,
           name: chapterName(chapter),
-          sub: t("progress.version", { number }),
+          row: {
+            ...nameInList(chapter),
+            fact: withMark(version, saving, failed),
+            dot: {
+              kind: failed ? "active" : "done",
+              label: t("progress.stock.confirmed"),
+            },
+          },
+          group: { id: group, label: t(`progress.stock.group_${group}`) },
+          status: t("progress.stock.confirmed"),
+          pending: saving,
+          failed,
+          lines: [
+            t("progress.detail.ready", {
+              target,
+              language: languageName(view.language_tag),
+            }),
+            ...(recordable
+              ? []
+              : [
+                  t("progress.default_only", {
+                    name: view.targets.find((t) => t.is_default)?.name ?? "",
+                  }),
+                ]),
+          ],
+          version,
           place: t("progress.place", {
             volume: volumeName(view.volumes, chapter.volume_id),
             where: target,
           }),
-          label: t("progress.stock.confirmed"),
-          tone: "accent",
-          pending: waiting.has(ready.progress_id),
-          failed: failedLabel(chapter.chapter_id),
-          action: t("progress.stock.open"),
-          detail: {
-            crumb: t("progress.detail.crumb_stock", {
-              name: chapterName(chapter),
-              number,
-            }),
-            lines: [
-              t("progress.detail.ready", {
-                target,
-                language: languageName(view.language_tag),
-              }),
-              ...(data.connected &&
-              !view.targets.some(
-                (t) => t.target_id === ready.target_id && t.is_default,
-              )
-                ? [
-                    t("progress.default_only", {
-                      name: view.targets.find((t) => t.is_default)?.name ?? "",
-                    }),
-                  ]
-                : []),
-            ],
-            ...(publishing
-              ? {
-                  action: t("progress.record_command"),
-                  disabled:
-                    !canRecord ||
-                    (data.connected === true &&
-                      !view.targets.some(
-                        (t) => t.is_default && t.target_id === ready.target_id,
-                      )),
-                }
-              : {}),
-          },
+          ...(publishing && {
+            action: {
+              label: t("progress.record_command"),
+              disabled: !canRecord || !recordable,
+            },
+          }),
           opens: {
             kind: "record",
             chapter_id: chapter.chapter_id,
@@ -413,14 +468,10 @@
       ];
     });
     // Chương mới trước, bản cập nhật của Chương đã đăng sau; mỗi nhóm giữ thứ tự kể.
-    const updates = found.filter((row) => isUpdate(view, row.ready!));
-    const fresh = found.filter((row) => !updates.includes(row));
-    const named = (list: Row[], key: string): Row[] =>
-      list.map((row) => ({ ...row, group: t(key, { count: list.length }) }));
-    return [
-      ...named(fresh, "progress.stock.group_new"),
-      ...named(updates, "progress.stock.group_update"),
-    ];
+    return found.toSorted(
+      (a, b) =>
+        Number(a.group.id === "update") - Number(b.group.id === "update"),
+    );
   }
 
   function recordRows(): Row[] {
@@ -435,11 +486,16 @@
               : [],
       ),
     );
-    return newestFirst(view.records).flatMap((record): Row[] => {
+    const list = newestFirst(view.records).flatMap((record): Row[] => {
       const chapter = recordChapter(view, record);
       if (!chapter || !matches(chapter, record.target_id)) return [];
       return [recordRow(record, chapter, waiting.has(record.publication_id))];
     });
+    // Nơi đăng theo thứ tự ở «Nơi đăng»; trong mỗi nơi, mới trước cũ sau.
+    const order = view.targets.map(({ target_id }) => target_id);
+    return list.toSorted(
+      (a, b) => order.indexOf(a.group.id) - order.indexOf(b.group.id),
+    );
   }
 
   function recordRow(
@@ -465,64 +521,65 @@
       record.language_tag === data.language_tag;
     const target = targetName(record.target_id);
     const label = recordLabel(record, isUpdateRecord(view, record));
-    const lines = [
-      t("progress.detail.record", {
-        target,
-        day: formatDay(record.published_utc_ms),
-      }),
-      ...(number
-        ? [
-            t(removed ? "progress.detail.removed" : "progress.detail.reopen", {
-              number,
-            }),
-          ]
-        : []),
-    ];
+    const failed = failedLabel(record.chapter_id);
+    const place = t("progress.place", {
+      volume: target,
+      where: archived
+        ? t("progress.archived")
+        : languageName(record.language_tag),
+    });
     return {
-      key: record.publication_id,
+      id: record.publication_id,
       chapter,
       ready: null,
       untargeted: null,
       name: chapterName(chapter),
-      sub: unbound
-        ? t("progress.sub.unbound_day", {
-            day: formatDay(record.published_utc_ms),
-          })
-        : number
-          ? t("progress.version", { number })
-          : "",
-      place: t("progress.place", {
-        volume: target,
-        where: archived
-          ? t("progress.archived")
-          : languageName(record.language_tag),
-      }),
-      label,
-      tone: unbound ? "warm" : removed ? "muted" : "accent",
+      row: {
+        ...nameInList(chapter),
+        fact: withMark(
+          archived
+            ? t("progress.place", {
+                volume: shortDay(record.published_utc_ms),
+                where: t("progress.archived"),
+              })
+            : label,
+          waiting,
+          failed,
+        ),
+        dot: {
+          kind: failed || unbound ? "active" : removed ? "planned" : "done",
+          label: archived ? label : place,
+        },
+      },
+      group: { id: record.target_id, label: target },
+      status: label,
       pending: waiting,
-      failed: failedLabel(record.chapter_id),
-      action: unbound
-        ? t("progress.bind_command")
-        : removed
-          ? t("progress.open_removed")
-          : number
-            ? t("progress.open_version", { number })
-            : t("progress.open_record"),
-      actionDisabled:
-        unbound &&
-        (!editable ||
-          !publishing ||
-          !chapter.revisions.some((r) => r.pickable !== false)),
-      detail: unbound
-        ? null
-        : {
-            crumb: t("progress.detail.crumb_record", {
-              name: chapterName(chapter),
-              label,
+      failed,
+      lines: [
+        unbound
+          ? t("progress.detail.unbound", { target })
+          : t("progress.detail.record", {
+              target,
+              day: formatDay(record.published_utc_ms),
             }),
-            lines,
-            ...(record.published_link ? { link: record.published_link } : {}),
-          },
+        ...(removed && number
+          ? [t("progress.detail.removed", { number })]
+          : []),
+      ],
+      version: number
+        ? t("progress.version", { number })
+        : t("progress.sub.unbound"),
+      place,
+      ...(record.published_link && { link: record.published_link }),
+      ...(unbound && {
+        action: {
+          label: t("progress.bind_command"),
+          disabled:
+            !editable ||
+            !publishing ||
+            !chapter.revisions.some((r) => r.pickable !== false),
+        },
+      }),
       opens: { kind: "bind", record },
       menu:
         publishing && !removed
@@ -550,15 +607,17 @@
 
   function filterBy(change: Partial<ProgressFilter>): void {
     filter = { ...filter, ...change };
-    showPage(1);
   }
 
   // Lựa chọn Nhãn đang ẩn ở hai danh sách kia thì giữ lại.
   function clearFilter(): void {
-    filterBy(
-      tab === "chapters" ? NO_FILTER : { ...NO_FILTER, stage: filter.stage },
+    flushSync(() =>
+      filterBy(
+        tab === "chapters" ? NO_FILTER : { ...NO_FILTER, stage: filter.stage },
+      ),
     );
-    void keepFocus();
+    // Nút vừa bấm đã rời trang: về tiêu đề trước khi khung danh sách tự chọn một hàng.
+    heading?.focus();
   }
 
   // Nút vừa bấm có thể đã rời trang: focus về tiêu đề, hoặc về «Ghi lần đăng…» khi vừa có nơi đăng.
@@ -568,11 +627,6 @@
     if (!doc || (doc.activeElement && doc.activeElement !== doc.body)) return;
     if (prefer) recordSlot?.querySelector("button")?.focus();
     if (doc.activeElement === doc.body) heading?.focus();
-  }
-
-  function showPage(next: number): void {
-    page = next;
-    openKey = null;
   }
 
   function command(row: Row, id: string): void {
@@ -611,13 +665,11 @@
       pending = pending.filter((item) => item !== action);
     };
     let undone = false;
-    const closing = openKey;
     pending = [...pending, action];
-    openKey = null;
     // Vẽ và trả focus trước khi hiện thông báo, vì thông báo nhớ nơi đang giữ focus để Hoàn tác trả về đó. Làm
     // trong cùng một lượt để rời trang không thể xen vào trước khi có thông báo.
     flushSync();
-    const opener = restoreFocus(closing);
+    const opener = restoreFocus();
     toast = showToast({
       message: messageOf(action),
       onundo: () => {
@@ -688,13 +740,13 @@
     heading?.focus();
   }
 
-  // Phần chi tiết vừa đóng có thể mang focus theo: về nút của chính hàng đó, hàng đã rời danh sách thì về tiêu đề.
+  // Mục vừa rời danh sách mang theo trang đọc và nút vừa bấm: về mục đang chọn thay nó, hết mục thì về tiêu đề.
   // Trả về nơi đang giữ focus.
-  function restoreFocus(key: string | null): Element | null {
+  function restoreFocus(): Element | null {
     const doc = heading?.ownerDocument;
     if (!doc) return null;
-    if (doc.activeElement === doc.body && key !== null)
-      rowNodes[key]?.focusAction();
+    if (doc.activeElement === doc.body)
+      frame?.querySelector<HTMLElement>("[data-stop]")?.focus();
     if (doc.activeElement === doc.body) heading?.focus();
     return doc.activeElement;
   }
@@ -773,56 +825,87 @@
         {/each}
       </p>
     </div>
-    {#if rows.length > 0}
-      <div class="head" aria-hidden="true">
-        <span>{t("progress.column.chapter")}</span>
-        <span>
-          {t(
-            tab === "records"
-              ? "progress.column.target"
-              : "progress.column.place",
-          )}
-        </span>
-        <span>{t(`progress.column.${tab}`)}</span>
-      </div>
-      {#each groups as group (group.name)}
-        {#if group.name}<h3>{group.name}</h3>{/if}
-        <ul aria-label={group.name ?? t(`progress.tab.${tab}`)}>
-          {#each group.rows as row (row.key)}
-            <ProgressRow
-              bind:this={rowNodes[row.key]}
-              {row}
-              open={openKey === row.key}
-              ontoggle={() => (openKey = openKey === row.key ? null : row.key)}
-              onaction={() => (dialog = row.opens)}
-              oncommand={(id: string) => command(row, id)}
-              onfailed={onretry}
-            />
-          {/each}
-        </ul>
-      {/each}
-      <Pagination
-        label={t("progress.pages")}
-        summary={t("progress.count.page", {
-          count: rows.length,
-          size: PAGE_SIZE,
-        })}
-        page={current}
-        {pages}
-        onchange={showPage}
-      />
-    {:else if hasAny}
-      <EmptyState
-        title={t("progress.no_match.title")}
-        description={t("progress.no_match.text")}
-      >
-        {#snippet actions()}
-          <Button label={t("progress.no_match.action")} onclick={clearFilter} />
-        {/snippet}
-      </EmptyState>
-    {:else}
-      <EmptyState title={t(`progress.empty.${tab}`)} />
-    {/if}
+    <div bind:this={frame}>
+      {#key tab}
+        <ListReader
+          view={`progress:${memoryKey ?? ""}:${tab}`}
+          label={t(`progress.tab.${tab}`)}
+          {groups}
+          row={(item: Row) => item.row}
+          rowHeight={ROW_HEIGHT}
+          filter={(item: Row, query: string) =>
+            searchText(item).includes(foldVi(query))}
+          onprimary={(item: Row) => {
+            if (item.action && !item.action.disabled) dialog = item.opens;
+          }}
+          title={({ name }: Row) => name}
+        >
+          {#snippet tools()}
+            {#if tab === "chapters"}
+              <SegmentedControl
+                label={t("progress.grouping")}
+                options={GROUPINGS.map((value) => ({
+                  value,
+                  label: t(`progress.grouping.${value}`),
+                }))}
+                value={grouping}
+                onchange={(value: ProgressGrouping) => (grouping = value)}
+              />
+            {/if}
+          {/snippet}
+          {#snippet empty()}
+            {#if hasAny}
+              <EmptyState
+                title={t("progress.no_match.title")}
+                description={t("progress.no_match.text")}
+              >
+                {#snippet actions()}
+                  <Button
+                    label={t("progress.no_match.action")}
+                    onclick={clearFilter}
+                  />
+                {/snippet}
+              </EmptyState>
+            {:else}
+              <EmptyState title={t(`progress.empty.${tab}`)} />
+            {/if}
+          {/snippet}
+          {#snippet readerHead(item: Row)}
+            <span class="status">
+              {withMark(item.status, item.pending)}
+              {#if item.failed}
+                <span class="failed">{t("progress.not_saved")}</span>
+              {/if}
+            </span>
+            {#if item.failed}
+              <Button label={item.failed} onclick={onretry} />
+            {/if}
+            {#if item.action}
+              <Button
+                label={item.action.label}
+                variant="primary"
+                disabled={item.action.disabled}
+                onclick={() => (dialog = item.opens)}
+              />
+            {/if}
+            {#if item.menu.length > 0}
+              <MenuButton
+                items={item.menu}
+                label={t("progress.more", { name: item.name })}
+                onselect={(id: string) => command(item, id)}
+              >
+                <svg class="dots" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 12h.01M12 12h.01M18 12h.01" />
+                </svg>
+              </MenuButton>
+            {/if}
+          {/snippet}
+          {#snippet reader(item: Row)}
+            <ProgressRow row={item} />
+          {/snippet}
+        </ListReader>
+      {/key}
+    </div>
   {/if}
 {/snippet}
 
@@ -879,7 +962,6 @@
     selected={tab}
     onselect={(id: string) => {
       tab = id as ProgressTab;
-      showPage(1);
     }}
   >
     {#snippet panel()}
@@ -937,11 +1019,9 @@
 {/if}
 
 <style>
-  /* Lề do `FeatureFrame` đặt. Cột `.tr4.p`: 1,4 phần, 1 phần, nhãn 232 px, nút 192 px (đủ chỗ cho ⋯). */
+  /* Lề do `FeatureFrame` đặt. */
   .page {
     container-type: inline-size;
-    --progress-columns: minmax(0, 1.4fr) minmax(0, 1fr)
-      calc(var(--space-8) * 3 + var(--space-4)) calc(var(--space-7) * 4);
   }
 
   header {
@@ -979,13 +1059,6 @@
     z-index: 1;
   }
 
-  h3 {
-    margin: var(--space-3) 0 var(--space-1);
-    font-size: var(--font-size-secondary);
-    font-weight: var(--font-weight-strong);
-    line-height: var(--line-height-secondary);
-  }
-
   p {
     margin: 0;
   }
@@ -1001,8 +1074,7 @@
   }
 
   .crumb,
-  .counts,
-  .head {
+  .counts {
     color: var(--color-text-muted);
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
@@ -1020,6 +1092,10 @@
   h1:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: var(--focus-ring-width);
+  }
+
+  .tools {
+    margin-block-end: var(--space-3);
   }
 
   .commands,
@@ -1077,21 +1153,23 @@
     margin-block-end: var(--space-3);
   }
 
-  .head {
-    display: grid;
-    grid-template-columns: var(--progress-columns);
-    align-items: center;
-    gap: var(--space-3);
-    min-block-size: var(--control-height);
-    margin-block-start: var(--space-3);
-    padding-inline: var(--space-3);
-    border-block-end: var(--border-width) solid var(--color-line);
-    font-weight: var(--font-weight-strong);
+  /* `.ls-ph > span`: chữ phụ chiếm phần còn lại, đẩy nút sang phải. */
+  .status {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
 
-  ul {
-    margin: 0 0 var(--space-2);
-    padding: 0;
-    list-style: none;
+  .failed {
+    color: var(--color-error);
+  }
+
+  .dots {
+    inline-size: var(--space-4);
+    block-size: var(--space-4);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
   }
 </style>

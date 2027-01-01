@@ -1,5 +1,6 @@
 // Hộp «Nơi đăng…» ở trang Tiến độ: đổi tên, thêm, đặt mặc định (phiếu P-F57, ca 5).
 import { expect, test } from "@playwright/test";
+import { groupHeads, pick, rows } from "./support/progress-list.js";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 
 const STORY = "00000000-0000-0000-0000-000000000010";
@@ -104,9 +105,7 @@ test("P-F57 case 5: a renamed place keeps its records", async ({ page }) => {
   await button(dialog(page), "Xong").click();
   await expect(button(page, "Nơi đăng…")).toBeFocused();
   await page.getByRole("tab", { name: "Lần đăng", exact: true }).click();
-  await expect(
-    page.getByRole("listitem").filter({ hasText: "Trang tác giả" }),
-  ).toHaveCount(1);
+  await expect.poll(() => groupHeads(page)).toEqual([["Trang tác giả", 1]]);
 });
 
 test("P-F57 case 5: a place added from the list shows up in it", async ({
@@ -132,9 +131,7 @@ test("P-F57 case 5: with nothing waiting, the default changes at once and old re
   ]);
   await button(dialog(page), "Xong").click();
   await page.getByRole("tab", { name: "Lần đăng", exact: true }).click();
-  await expect(
-    page.getByRole("listitem").filter({ hasText: "Blog" }),
-  ).toHaveCount(1);
+  await expect.poll(() => groupHeads(page)).toEqual([["Blog", 1]]);
 });
 
 test("P-F57 case 5: waiting Chapters move to the new default once the author says so", async ({
@@ -160,9 +157,9 @@ test("P-F57 case 5: waiting Chapters move to the new default once the author say
   ]);
   await button(dialog(page), "Xong").click();
   await page.getByRole("tab", { name: "Kho sẵn sàng", exact: true }).click();
-  await expect(
-    page.getByRole("listitem").filter({ hasText: "Diễn đàn" }),
-  ).toHaveCount(2);
+  await expect(rows(page)).toHaveCount(2);
+  for (const item of await rows(page).all())
+    await expect(await pick(page, item)).toContainText("Diễn đàn");
 });
 
 test("P-F57 case 5: waiting Chapters can stay where they are", async ({

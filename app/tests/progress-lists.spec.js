@@ -1,6 +1,14 @@
 // Ba danh sách của Tiến độ nói đúng tình trạng, giữ chỗ và giữ focus trên đường lệnh của app (phiếu P-F57 phần 2).
 import { expect, test } from "@playwright/test";
 import { composite, contrast } from "./support/contrast.js";
+import {
+  choices,
+  groupHeads,
+  pick,
+  reader,
+  row,
+  rows,
+} from "./support/progress-list.js";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 
 const STORY = "00000000-0000-0000-0000-000000000010";
@@ -10,8 +18,6 @@ const NOW = new Date(2026, 11, 5, 15, 0);
 const button = (scope, name) =>
   scope.getByRole("button", { name, exact: true });
 const dialog = (page) => page.getByRole("dialog");
-const row = (page, name) =>
-  page.getByRole("listitem").filter({ hasText: name });
 const tab = (page, name) => page.getByRole("tab", { name, exact: true });
 const ipc = (page) => sampleIpc((fn, arg) => page.evaluate(fn, arg));
 
@@ -76,7 +82,7 @@ async function open(page, seed) {
     { source: String(seed), story: STORY },
   );
   await page.reload();
-  await expect(page.getByRole("listitem").first()).toBeVisible();
+  await expect(rows(page).first()).toBeVisible();
 }
 
 const focused = (page) =>
@@ -97,13 +103,84 @@ test("P-F57 part 2 case 3: a waiting update is not a new chapter", async ({
     "Đã đăng v1 · v2 chờ đăng",
   );
   await tab(page, "Kho sẵn sàng").click();
-  await expect(page.getByRole("heading", { level: 3 })).toHaveText([
-    "Chưa đăng · 1",
-    "Bản cập nhật · 1",
-  ]);
-  const updates = page.getByRole("list", { name: "Bản cập nhật · 1" });
-  await expect(updates.getByRole("listitem")).toHaveCount(1);
+  await expect
+    .poll(() => groupHeads(page))
+    .toEqual([
+      ["Chưa đăng", 1],
+      ["Bản cập nhật", 1],
+    ]);
+  const updates = page.getByRole("group", { name: "Bản cập nhật" });
+  await expect(updates.getByRole("option")).toHaveCount(1);
   await expect(updates).toContainText("Đã có bản mới");
+});
+
+test("P-F57 part 2 case 2: grouped by label, each head counts its own rows", async ({
+  page,
+}) => {
+  await open(page, ({ state, chapters, save, publish }) => {
+    const plan = [["edited"], ["draft_done"], ["edited"], [], ["draft_done"]];
+    while (chapters.length < plan.length) {
+      const last = chapters.at(-1);
+      const extra = {
+        ...last,
+        chapter_id: crypto.randomUUID(),
+        sort_key: `${last.sort_key}z`,
+      };
+      state.chapters.push(extra);
+      chapters.push(extra);
+    }
+    state.marks = [];
+    for (const [index, stages] of plan.entries()) {
+      const chapter = chapters[index];
+      chapter.title = `Mục ${index}`;
+      chapter.doc_id = crypto.randomUUID();
+      state.docs[chapter.doc_id] = {
+        title: chapter.title,
+        revision_id: crypto.randomUUID(),
+      };
+      for (const stage_code of stages)
+        state.marks.push({
+          progress_id: crypto.randomUUID(),
+          chapter_id: chapter.chapter_id,
+          stage_code,
+          doc_id: null,
+          revision_id: null,
+          revision_saved_utc_ms: null,
+          confirmed_utc_ms: 1000,
+          revoked_utc_ms: null,
+        });
+    }
+    // Đã đăng mà vẫn mang nhãn đang viết thì đứng ở nhóm của nhãn đó.
+    publish(chapters[1].chapter_id, save(chapters[1], 1));
+  });
+  await page.getByRole("radio", { name: "Nhãn", exact: true }).click();
+  const expected = [
+    ["Đang viết", 1],
+    ["Xong nháp", 2],
+    ["Đã biên tập", 2],
+  ];
+  const total = await rows(page).count();
+  await expect
+    .poll(async () => {
+      const heads = await groupHeads(page);
+      return heads.filter(([name]) => expected.some((e) => e[0] === name));
+    })
+    .toEqual(expected);
+  for (const [name, count] of await groupHeads(page))
+    await expect(
+      page.getByRole("group", { name, exact: true }).getByRole("option"),
+    ).toHaveCount(count);
+  const heads = await groupHeads(page);
+  expect(heads.reduce((sum, [, count]) => sum + count, 0)).toBe(total);
+  // Lọc thì số ở đầu nhóm đi theo.
+  await page.getByRole("searchbox").fill("muc 2");
+  await expect.poll(() => groupHeads(page)).toEqual([["Đã biên tập", 1]]);
+  // Nhớ cách nhóm khi rời tab rồi về.
+  await tab(page, "Lần đăng").click();
+  await tab(page, "Theo Chương").click();
+  await expect(
+    page.getByRole("radio", { name: "Nhãn", exact: true }),
+  ).toBeChecked();
 });
 
 test("P-F57 part 2 case 7: a published chapter in the archive keeps its row", async ({
@@ -124,10 +201,11 @@ test("P-F57 part 2 case 7: a published chapter in the archive keeps its row", as
   await tab(page, "Lần đăng").click();
   const archived = row(page, "Chương 13 · Chương đã cất");
   await expect(archived).toContainText("Đang ở Lưu trữ");
-  await expect(archived).toContainText("Bản v4");
-  await archived.getByRole("button").first().click();
+  const detail = await pick(page, archived);
+  await expect(detail).toContainText("Chương 13 · Chương đã cất");
+  await expect(detail).toContainText("Bản v4");
   await expect(
-    archived.getByRole("link", { name: "https://example.com/13" }),
+    detail.getByRole("link", { name: "https://example.com/13" }),
   ).toBeVisible();
 });
 
@@ -151,9 +229,13 @@ test("P-F57 part 2 case 8: untitled volumes and chapters still have a name", asy
   });
   const untitled = row(page, "· chưa đặt tên").first();
   await expect(untitled).toContainText(/Chương \d+ · chưa đặt tên/);
-  await expect(untitled).toContainText("Quyển 2 · chưa đặt tên");
+  await expect(
+    page
+      .getByRole("group", { name: "Quyển 2 · chưa đặt tên" })
+      .getByRole("option"),
+  ).toContainText([/chưa đặt tên/]);
   await page.getByRole("combobox", { name: /^Quyển/ }).click();
-  await expect(page.getByRole("option")).toContainText([
+  await expect(choices(page)).toContainText([
     "Mọi Quyển",
     "Quyển 1 · chưa đặt tên",
     "Quyển 2 · chưa đặt tên",
@@ -164,9 +246,7 @@ test("P-F57 part 2 case 8: untitled volumes and chapters still have a name", asy
   await dialog(page)
     .getByRole("combobox", { name: /Chương/ })
     .click();
-  await expect(
-    page.getByRole("option", { name: /^Chương \d+ · chưa đặt tên$/ }),
-  ).toBeVisible();
+  await expect(choices(page, /^Chương \d+ · chưa đặt tên$/)).toBeVisible();
 });
 
 test("P-F57 part 2 case 9: focus stays in the page when its button goes away", async ({
@@ -176,9 +256,9 @@ test("P-F57 part 2 case 9: focus stays in the page when its button goes away", a
   await addTarget(page);
   await expect(button(page, "Ghi lần đăng…")).toBeFocused();
   await page.getByRole("combobox", { name: /^Nhãn/ }).click();
-  await page.getByRole("option", { name: "Đã đăng", exact: true }).click();
+  await choices(page, /^Đã đăng$/).click();
   await button(page, "Bỏ lọc").click();
-  await expect(page.getByRole("listitem").first()).toBeVisible();
+  await expect(rows(page).first()).toBeVisible();
   expect(await focused(page)).toBe("Tiến độ");
 });
 
@@ -234,24 +314,36 @@ test("P-F57 part 2 case 12: the unbound label is readable in every theme", async
     publish(chapters[0].chapter_id, null);
   });
   await tab(page, "Lần đăng").click();
-  const pill = page.getByText("Đã đăng 01/12 · chưa gắn bản");
-  await expect(pill).toBeVisible();
-  for (const theme of ["giay_am", "nga", "dong_co", "sang", "dark"]) {
-    const [color, background] = await pill.evaluate((node, theme) => {
-      document.documentElement.dataset.chuDe = theme;
-      const canvas = new OffscreenCanvas(1, 1).getContext("2d");
-      const style = getComputedStyle(node);
-      return [style.color, style.backgroundColor].map((value) => {
-        canvas.fillStyle = value;
-        canvas.fillRect(0, 0, 1, 1);
-        return `rgb(${[...canvas.getImageData(0, 0, 1, 1).data.slice(0, 3)].join(" ")})`;
-      });
-    }, theme);
-    expect(
-      contrast(color, composite(background, [255, 255, 255])),
-      theme,
-    ).toBeGreaterThanOrEqual(4.5);
-  }
+  const text = "Đã đăng 01/12 · chưa gắn bản";
+  await pick(page, rows(page).first());
+  const places = [
+    rows(page).first().locator(".fact"),
+    reader(page).getByText(text),
+  ];
+  for (const place of places) await expect(place).toHaveText(text);
+  for (const theme of ["giay_am", "nga", "dong_co", "sang", "dark"])
+    for (const place of places) {
+      // Màu chữ, rồi các lớp nền từ trong ra ngoài.
+      const [color, ...layers] = await place.evaluate((node, theme) => {
+        document.documentElement.dataset.chuDe = theme;
+        const canvas = new OffscreenCanvas(1, 1).getContext("2d");
+        const plain = (value) => {
+          canvas.clearRect(0, 0, 1, 1);
+          canvas.fillStyle = value;
+          canvas.fillRect(0, 0, 1, 1);
+          const [r, g, b, a] = canvas.getImageData(0, 0, 1, 1).data;
+          return a === 0 ? null : `rgb(${r} ${g} ${b})`;
+        };
+        const found = [];
+        for (let at = node; at; at = at.parentElement)
+          found.push(plain(getComputedStyle(at).backgroundColor));
+        return [plain(getComputedStyle(node).color), ...found.filter(Boolean)];
+      }, theme);
+      expect(
+        contrast(color, composite(layers[0], [255, 255, 255])),
+        theme,
+      ).toBeGreaterThanOrEqual(4.5);
+    }
 });
 
 test("P-F57 HD-424: a failed record stays marked on its row, the notice stays in view", async ({
@@ -270,10 +362,12 @@ test("P-F57 HD-424: a failed record stays marked on its row, the notice stays in
       });
   });
   await ipc(page).fail("pubRecordAdd", 1, "input.invalid");
-  const last = page.getByRole("listitem").last();
-  await last.scrollIntoViewIfNeeded();
-  await last.getByRole("button", { name: "Mở tiến độ" }).click();
-  await last.getByRole("button", { name: "Ghi lần đăng…" }).click();
+  // Danh sách chỉ vẽ các hàng đang thấy, nên đi tới hàng cuối bằng phím.
+  await rows(page).first().click();
+  await page.keyboard.press("End");
+  const last = row(page, "Chương thêm 19");
+  const detail = await pick(page, last);
+  await button(detail, "Ghi lần đăng…").click();
   await button(dialog(page), "Ghi lần đăng").click();
   await page.evaluate(async () =>
     (
@@ -282,7 +376,8 @@ test("P-F57 HD-424: a failed record stays marked on its row, the notice stays in
   );
   await expect(last).toContainText("Chưa ghi được");
   await expect(page.getByRole("alert")).toBeInViewport({ ratio: 1 });
-  await last.getByRole("button", { name: "Tiếp tục" }).click();
+  await expect(detail).toContainText("Chưa ghi được");
+  await button(detail, "Tiếp tục").click();
   await expect(last).not.toContainText("Chưa ghi được");
   await expect(page.getByRole("alert")).toHaveCount(0);
   expect(await focused(page)).not.toBe("");
@@ -293,7 +388,7 @@ test("P-F57 HD-425: leaving the tab keeps the list and its filter", async ({
 }) => {
   await open(page, () => {});
   await page.getByRole("combobox", { name: /^Nhãn/ }).click();
-  await page.getByRole("option", { name: "Đang viết", exact: true }).click();
+  await choices(page, /^Đang viết$/).click();
   await tab(page, "Lần đăng").click();
   await page.evaluate((story) => {
     location.hash = `#/story/${story}`;
@@ -327,3 +422,57 @@ for (const width of [1100, 1440])
     expect(places.x).toBeGreaterThan(lastTab.x + lastTab.width);
     expect(record.x + record.width).toBeCloseTo(after.x + after.width, 0);
   });
+
+// A26 bản 30/12: hàng chỉ để chọn, nút và ⋯ chỉ ở trang đọc; Enter và bấm đúp làm việc chính của mục.
+test("P-F57 A26: rows only select, commands sit on the reading page", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await open(page, ({ chapters, save, publish }) => {
+    chapters[0].title = "Chưa đăng";
+    chapters[1].title = "Đã có lần đăng";
+    save(chapters[0], 1);
+    publish(chapters[1].chapter_id, save(chapters[1], 1));
+  });
+  await expect(rows(page).getByRole("button")).toHaveCount(0);
+  await expect(reader(page)).toContainText("Chưa chọn mục nào");
+  const detail = await pick(page, "Chưa đăng");
+  await expect(button(detail, "Ghi lần đăng…")).toBeEnabled();
+  await expect(
+    detail.getByRole("button", { name: /^Thêm lệnh của .*Chưa đăng$/ }),
+  ).toBeVisible();
+
+  // ↑ ↓ chỉ đổi mục đang đọc, Enter mở hộp của đúng mục đó, Esc trả về hàng.
+  await page.keyboard.press("ArrowDown");
+  await expect(detail).toContainText("Đã có lần đăng");
+  await page.keyboard.press("Enter");
+  await expect(
+    dialog(page).getByRole("combobox", { name: /^Chương/ }),
+  ).toContainText("Đã có lần đăng");
+  await page.keyboard.press("Escape");
+  await expect(row(page, "Đã có lần đăng")).toBeFocused();
+  await row(page, "Chưa đăng").dblclick();
+  await expect(
+    dialog(page).getByRole("combobox", { name: /^Chương/ }),
+  ).toContainText("Chưa đăng");
+  await button(dialog(page), "Hủy").click();
+
+  // Hai nửa đứng cạnh nhau, không tràn khung.
+  const [list, paper, frame] = await Promise.all(
+    [
+      page.getByRole("listbox", { name: "Theo Chương" }),
+      reader(page),
+      page.locator("[data-list-reader]"),
+    ].map((part) => part.boundingBox()),
+  );
+  expect(list.x + list.width).toBeLessThanOrEqual(paper.x);
+  expect(paper.x + paper.width).toBeLessThanOrEqual(frame.x + frame.width);
+
+  // Vùng hẹp: bấm là sang trang đọc, «Danh sách» quay về đúng hàng.
+  await page.setViewportSize({ width: 840, height: 800 });
+  await row(page, "Chưa đăng").click();
+  await expect(rows(page)).toHaveCount(0);
+  await expect(button(reader(page), "Ghi lần đăng…")).toBeInViewport();
+  await button(page, "Danh sách").click();
+  await expect(row(page, "Chưa đăng")).toBeFocused();
+});

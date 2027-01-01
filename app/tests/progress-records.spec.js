@@ -1,5 +1,6 @@
 // Ghi lần đăng đúng bản, sửa và bỏ lần ghi nhầm trên đường lệnh của app (phiếu P-F57).
 import { expect, test } from "@playwright/test";
+import { choices, pick, reader, row, rows } from "./support/progress-list.js";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 
 const STORY = "00000000-0000-0000-0000-000000000010";
@@ -87,15 +88,16 @@ async function startRecord(page) {
   await dialog(page)
     .getByRole("combobox", { name: /Chương/ })
     .click();
-  await page.getByRole("option", { name: CHAPTER }).click();
+  await choices(page, CHAPTER).click();
 }
 
 async function openRecords(page) {
   await page.getByRole("tab", { name: "Lần đăng", exact: true }).click();
-  return page.getByRole("listitem").filter({ hasText: CHAPTER });
+  return row(page, CHAPTER);
 }
 
 async function command(page, name) {
+  await pick(page, row(page, CHAPTER).first());
   await page.getByRole("button", { name: /^Thêm lệnh của .*Bến Gió/ }).click();
   await page.getByRole("menuitem", { name }).click();
 }
@@ -110,13 +112,13 @@ test("P-F57 case 1, 2: the day picks the version until the author does", async (
   await day.fill("01/12/2026");
   await expect(versions(page)).toContainText("v1, 01/12 21:40");
   await versions(page).click();
-  await expect(page.getByRole("option")).toHaveText([
+  await expect(choices(page)).toHaveText([
     /v1, 05\/12 09:00/,
     /v1, 01\/12 21:40/,
     /v1, 01\/12 12:00/,
     /Chưa rõ bản/,
   ]);
-  await page.getByRole("option", { name: "v1, 05/12 09:00" }).click();
+  await choices(page, "v1, 05/12 09:00").click();
   const late = dialog(page).getByText("Bản này sửa sau ngày 01/12");
   await expect(late).toBeVisible();
   await day.fill("02/12/2026");
@@ -135,8 +137,7 @@ test("P-F57 case 2b: the confirmed version is preselected", async ({
 }) => {
   await open(page, { confirmed: "night" });
   await page.getByRole("tab", { name: "Kho sẵn sàng" }).click();
-  await button(page, "Mở bản đã lưu").click();
-  await button(page.getByRole("listitem"), "Ghi lần đăng…").click();
+  await button(await pick(page, rows(page).first()), "Ghi lần đăng…").click();
   await expect(versions(page)).toContainText(
     "v1, 01/12 21:40 · đã xác nhận sẵn sàng",
   );
@@ -157,13 +158,14 @@ test("P-F57 case 4b: an unknown version is recorded, then bound", async ({
   expect(await flushed(page)).toBe(true);
   expect((await requests(page, "pubRecordAdd"))[0].revisions).toEqual([]);
 
-  const row = await openRecords(page);
-  await expect(row).toContainText("Đã đăng 30/11 · chưa gắn bản");
-  await button(row, "Gắn bản…").click();
+  const listed = await openRecords(page);
+  await expect(listed).toContainText("Đã đăng 30/11 · chưa gắn bản");
+  await pick(page, listed);
+  await button(reader(page), "Gắn bản…").click();
   await versions(page).click();
-  await page.getByRole("option", { name: "v1, 01/12 12:00" }).click();
+  await choices(page, "v1, 01/12 12:00").click();
   await button(dialog(page), "Bổ sung bản").click();
-  await expect(row).toContainText("30/11/2026 · Đã đăng");
+  await expect(listed).toContainText("30/11/2026 · Đã đăng");
   expect(await flushed(page)).toBe(true);
   const [bound] = await requests(page, "pubRecordBind");
   expect(bound.revisions).toMatchObject([{ revision_id: "noon" }]);
@@ -173,7 +175,7 @@ test("P-F57 case 3: only what changed is sent when a record is edited", async ({
   page,
 }) => {
   await open(page, { record: "night" });
-  const row = await openRecords(page);
+  const listed = await openRecords(page);
   await command(page, "Sửa ngày, liên kết, bản…");
   await expect(versions(page)).toContainText("v1, 01/12 21:40");
   await dialog(page).getByLabel("Liên kết").fill("https://example.com/2");
@@ -182,9 +184,9 @@ test("P-F57 case 3: only what changed is sent when a record is edited", async ({
   await command(page, "Sửa ngày, liên kết, bản…");
   await dialog(page).getByLabel("Ngày đăng").fill("02/12/2026");
   await versions(page).click();
-  await page.getByRole("option", { name: "Chưa rõ bản" }).click();
+  await choices(page, "Chưa rõ bản").click();
   await button(dialog(page), "Lưu").click();
-  await expect(row).toContainText("Đã đăng 02/12 · chưa gắn bản");
+  await expect(listed).toContainText("Đã đăng 02/12 · chưa gắn bản");
   expect(await flushed(page)).toBe(true);
   const [link, day] = await requests(page, "pubRecordUpdate");
   expect(link).toEqual({
@@ -206,16 +208,16 @@ test("P-F57 case 3, 6: a mistaken record is dropped after asking", async ({
   page,
 }) => {
   await open(page, { record: "night" });
-  const row = await openRecords(page);
+  const listed = await openRecords(page);
   await command(page, "Bỏ lần ghi nhầm…");
   await expect(dialog(page)).toContainText("Bài ở nơi đăng không bị gỡ.");
   await button(dialog(page), "Hủy").click();
-  await expect(row).toHaveCount(1);
+  await expect(listed).toHaveCount(1);
   await command(page, "Bỏ lần ghi nhầm…");
   await button(dialog(page), "Bỏ lần ghi").click();
-  await expect(row).toHaveCount(0);
+  await expect(listed).toHaveCount(0);
   await button(page, "Hoàn tác").click();
-  await expect(row).toHaveCount(1);
+  await expect(listed).toHaveCount(1);
 
   // Lõi đã bỏ mà mất phản hồi: gửi lại đúng yêu cầu, không thành lỗi.
   await ipc(page).fail("pubRecordVoid", 1, "op.timeout", { after: true });
@@ -225,7 +227,7 @@ test("P-F57 case 3, 6: a mistaken record is dropped after asking", async ({
   const [first, again, ...more] = await requests(page, "pubRecordVoid");
   expect(again).toEqual(first);
   expect(more).toEqual([]);
-  await expect(row).toHaveCount(0);
+  await expect(listed).toHaveCount(0);
   await expect(page.getByRole("alert")).toHaveCount(0);
 });
 

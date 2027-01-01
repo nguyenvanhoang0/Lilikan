@@ -2,13 +2,11 @@
 import { PARAMS } from "../src/lib/types/gen/params.ts";
 import { expect, test } from "@playwright/test";
 import { pageWidth } from "./support/page-scroll.js";
+import { choices, pick, reader, row, rows } from "./support/progress-list.js";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 const story = "00000000-0000-0000-0000-000000000010";
 const route = "/#/story/" + story + "?tab=progress";
 const button = (page, name) => page.getByRole("button", { name, exact: true });
-// Nội dung tab Tiến độ, bên trong có hàng tab riêng của màn.
-const screen = (page) =>
-  page.getByRole("tabpanel", { name: "Tiến độ", exact: true });
 const ipc = (page) => sampleIpc((fn, arg) => page.evaluate(fn, arg));
 const close = (page) =>
   page.evaluate(async () =>
@@ -29,7 +27,7 @@ async function record(page, link, day) {
   await button(page, "Ghi lần đăng…").click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: /Chương/ }).click();
-  await page.getByRole("option", { name: /Cầu Bến Gió/ }).click();
+  await choices(page, /Cầu Bến Gió/).click();
   if (day) await dialog.getByLabel("Ngày đăng").fill(day);
   await dialog.getByLabel("Liên kết").fill(link);
   await button(dialog, "Ghi lần đăng").click();
@@ -193,18 +191,15 @@ for (const second of [false, true])
       )
       .toHaveLength(4);
     await page.getByRole("tab", { name: /Lần đăng/ }).click();
-    const first = screen(page).getByRole("listitem").first();
-    await first.getByRole("button").first().click();
-    await expect(
-      page.getByText(/https:\/\/example.com\/B/).first(),
-    ).toBeVisible();
+    const first = rows(page).first();
+    const posted = reader(page).getByRole("link", { name: /example.com\/B/ });
+    await pick(page, first);
+    await expect(posted).toBeVisible();
     await page.reload();
     await page.getByRole("tab", { name: /Lần đăng/ }).click();
-    await first.getByRole("button").first().click();
-    await expect(
-      page.getByText(/https:\/\/example.com\/B/).first(),
-    ).toBeVisible();
-    await expect(screen(page).getByRole("listitem")).toHaveCount(2);
+    await pick(page, first);
+    await expect(posted).toBeVisible();
+    await expect(rows(page)).toHaveCount(2);
   });
 
 // Nghiệm thu P-E09: khe giữa hai lệnh, không chuyển tuyến hoặc kho khi A chưa xong.
@@ -277,6 +272,7 @@ test("P-E09 · hai đích, một lựa chọn khi ghi", async ({ page }) => {
   const more = page.getByRole("button", {
     name: /Thêm lệnh của .*Cầu Bến Gió/,
   });
+  await pick(page, "Cầu Bến Gió");
   await more.click();
   await page.getByRole("menuitem", { name: "Thu hồi sẵn sàng đăng" }).click();
   await expect(button(page, "Hoàn tác")).toBeVisible();
@@ -367,12 +363,7 @@ test("P-E09 · thêm lỗi giữ tên, thử lại, ghi xong đọc lại khi r�
   );
   await page.goto(route);
   await page.reload();
-  await expect(
-    page
-      .getByRole("listitem")
-      .filter({ hasText: "Cầu Bến Gió" })
-      .getByText("Đã đăng", { exact: true }),
-  ).toBeVisible();
+  await expect(row(page, "Cầu Bến Gió")).toContainText("Đã đăng");
 });
 
 // Nghiệm thu P-E09: có hai Chương đã viết, Đăng kỳ bật và chưa có nơi đăng.
@@ -424,6 +415,7 @@ test("P-E09 · ghi hôm qua, xác nhận Chương 2 rồi đóng ngay", async ({
   });
   await page.goto(route);
   await page.reload();
+  await pick(page, "Chương tiếp");
   await page
     .getByRole("button", { name: /Thêm lệnh của .*Chương tiếp/ })
     .click();
@@ -439,9 +431,7 @@ test("P-E09 · ghi hôm qua, xác nhận Chương 2 rồi đóng ngay", async ({
   expect(confirm.chapter_id).not.toBe(req.chapter_id);
   await page.reload();
   await page.getByRole("tab", { name: "Kho sẵn sàng" }).click();
-  await expect(
-    page.getByRole("listitem").filter({ hasText: "Chương tiếp" }),
-  ).toHaveCount(1);
+  await expect(row(page, "Chương tiếp")).toHaveCount(1);
 });
 test("P-E09 · đóng chờ đủ hai việc, một lần gửi lại sau khi đã ghi", async ({
   page,
@@ -471,7 +461,7 @@ test("P-E09 · đóng chờ đủ hai việc, một lần gửi lại sau khi đ
   expect(await page.evaluate(() => globalThis.completion)).toBe(true);
   await page.reload();
   await page.getByRole("tab", { name: "Lần đăng" }).click();
-  await expect(screen(page).getByRole("listitem")).toHaveCount(2);
+  await expect(rows(page)).toHaveCount(2);
 });
 
 for (const key of ["Escape", "×"])
@@ -563,6 +553,7 @@ test("TL · bản đã đăng và bản mới", async ({ page }) => {
   await target(page);
   await record(page, "https://example.com/v1");
   expect(await close(page)).toBe(true);
+  await pick(page, "Cầu Bến Gió");
   await moreChapter(page).click();
   await expect(confirmItem(page)).toBeDisabled();
   await page.evaluate(() => {
@@ -572,6 +563,7 @@ test("TL · bản đã đăng và bản mới", async ({ page }) => {
     sessionStorage.setItem("lilikan.sample", JSON.stringify(state));
   });
   await page.reload();
+  await pick(page, "Cầu Bến Gió");
   await moreChapter(page).click();
   await expect(confirmItem(page)).toBeEnabled();
 });
@@ -582,6 +574,7 @@ for (const readonly of [true, false])
       await fixture(page, readonly ? "vi" : "en", readonly);
       if (readonly) {
         await expect(button(page, "Ghi lần đăng…")).toBeDisabled();
+        await pick(page, "Cầu Bến Gió");
         await moreChapter(page).click();
         await expect(confirmItem(page)).toBeDisabled();
         await expect(
@@ -589,11 +582,10 @@ for (const readonly of [true, false])
         ).toBeDisabled();
         await page.keyboard.press("Escape");
         await page.getByRole("tab", { name: "Kho sẵn sàng" }).click();
-        await expect(
-          page.getByRole("listitem").filter({ hasText: "Cầu Bến Gió" }),
-        ).toHaveCount(1);
+        await expect(row(page, "Cầu Bến Gió")).toHaveCount(1);
       }
       await page.getByRole("tab", { name: "Lần đăng" }).click();
+      await pick(page, "Cầu Bến Gió");
       await expect(button(page, "Gắn bản…")).toBeDisabled();
     },
   );
@@ -605,12 +597,14 @@ for (const cmd of ["pubReadinessRevoke", "pubRecordBind"])
       await hook.fail(cmd, 1, "op.timeout", { after: committed });
       await hook.fail(cmd, 2, "conflict.state");
       if (cmd === "pubReadinessRevoke") {
+        await pick(page, "Cầu Bến Gió");
         await moreChapter(page).click();
         await page
           .getByRole("menuitem", { name: "Thu hồi sẵn sàng đăng" })
           .click();
       } else {
         await page.getByRole("tab", { name: "Lần đăng" }).click();
+        await pick(page, "Cầu Bến Gió");
         await button(page, "Gắn bản…").click();
         await button(page.getByRole("dialog"), "Bổ sung bản").click();
       }

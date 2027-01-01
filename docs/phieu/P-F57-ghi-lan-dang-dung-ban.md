@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Tiến độ.
 - **Bản sửa của** Không có. Gộp P-F56 vào phiếu này 30/12 18:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 8:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0815-tien-do-dang.md), MD-116, MD-117, MD-120, MD-121, MD-125. Lệnh đổi tên, đặt mặc định nơi đăng có sẵn, chưa màn nào gọi. TL sửa 30/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md). TL sửa 30/12 theo [đối chiếu giao diện 18:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1812-tien-do.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 31/12 theo [đối chiếu mục đích 9:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0912-tien-do-dang.md). Chủ dự án chốt 31/12 10:05, câu 13, 14 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-G22](P-G22-lan-dang-dung-ban-va-sua-duoc.md) đã gộp #1423) ([P-F18](P-F18-trang-truyen-co-tab.md) đã gộp #1387) ([P-F73](P-F73-khung-danh-sach-va-trang-doc.md) đã gộp #1534); **Mở khóa** [P-G64](P-G64-nhieu-noi-dang-cung-luc.md)
 
 ## Mục lục đọc
@@ -108,9 +108,9 @@ Ngày 05 ghi lần đăng của tối 01/12: đổi ngày thì hộp tự chọn
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính, trừ phần chờ P-G61 và #1678
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -126,29 +126,23 @@ Nhiều ngôn ngữ, nhiều nơi đăng cùng lúc ở đầu trang.
 
 ## Bàn giao
 
-**Làm dở, giữ nháp** ([#1725](https://github.com/nguyenvanhoang0/Lilikan/pull/1725)). Sáu phiên đã dừng ở mốc ngữ cảnh; phiên sau nhận bằng `tiep-tuc`.
+**Chờ duyệt** ([#1725](https://github.com/nguyenvanhoang0/Lilikan/pull/1725)).
 
-- **Đã đọc** 12/12. Đọc thêm: Bàn giao P-G22; `m09_pub/batch.rs`, `commands.rs`; `sample-commands.ts` phần `pub_`.
-- **Đã xong**
-  - Phần 1: ca 1, 2, 2b (thiếu giờ khi bản không có trong `saves`), 4, 4b (trừ «Mở bản», so sánh mờ kèm lý do), 5, 6, 6b, 8. Ca 3: hai lệnh sửa, bỏ nằm ở ⋯ của hàng Lần đăng.
-  - Phần 2: ca 1, 3, 7, 8 (trong Tiến độ), 9, 10, 11, 12; ca 4, 5, 6 ở cả ba trang.
-  - Ca so cầu mẫu với lõi thật: một chuỗi lệnh, hai bộ thử (`p-f57/progress-steps.json`).
-  - TL báo 1/1 3:10: HD-424, 425, 426, 428.
-- **Chưa làm**
-  - Phần 1: «Mở bản v1» của ca 3 (đang ở #1678); hình mới theo A26 trên `ui/list-reader/`, khi đó hai lệnh ở ⋯ dời sang trang đọc.
-  - Phần 2: ca 2 (nhóm theo nhãn, làm cùng `ui/list-reader/` vì phân trang làm số nhóm lệch số hàng); 3b, 3c, 3d (chờ cờ của P-G61).
-  - Ca 1 qua lệnh thật có chọn bản (chuỗi lệnh trên chỉ ghi «Chưa rõ bản»); nợ hình; ảnh chụp.
+- **Đã đọc** 12/12. Đọc thêm: `ui/list-reader/` và `TimelineList.svelte` (cách dùng khung), phần Tiến độ của #1678 (chạm cùng tệp).
+- **Đã xong** Phần 1: ca 1, 2, 2b (thiếu giờ khi bản không có trong `saves`), 3 trừ «Mở bản v1», 4, 4b trừ «Mở bản» và so sánh mờ, 5, 6, 6b, 7, 8. Phần 2: ca 1, 2, 3, 4 đến 12. HD-424, 425, 426, 428. Hình theo A26 trên `ui/list-reader/`.
+- **Để bên gộp sau nối**
+  - Phần 2 ca 3b, 3c, 3d: cờ và giờ lưu của P-G61 (phiếu `san_sang`, chưa có PR), đúng mục Hợp đồng.
+  - «Mở bản v1» (ca 3, 4b): lối mở bản đã lưu nằm ở #1678. Bên gộp sau đặt nút vào `readerHead` của `ProgressPage`, gọi `onopensaved`; `ProgressRow.svelte` nay là thân trang đọc.
 - **Điểm nối**
-  - `record-choice.ts`: bản để chọn, bản chọn sẵn. `record-many.ts`: đoạn Chương và ngày theo nhịp. `levelCounts` ở `progress.ts` là hàm đếm duy nhất, gồm số ở Lưu trữ.
-  - `labels.ts` `volumeName`, `chapterName` là chỗ duy nhất đặt tên Quyển, Chương. `RowView.group` là câu đầu nhóm: hàng có `group` tự thành một danh sách.
-  - `chapterLabels` ở `progress.ts`: nhãn là mức đang viết, «Đã đăng», «Sẵn sàng đăng» là dấu đứng sau; bộ lọc Nhãn khớp cả hai. `updatedRecord`, `isUpdateRecord`: lần đăng nào là bản cập nhật. Cầu mẫu nay trả `stage` từ các nhãn đã đặt, như lõi.
-  - `keepFocus` ở `ProgressPage`: gọi khi nút vừa bấm rời trang. `page-memory.ts` nhớ tab và bộ lọc, chưa nhớ trang và chỗ cuộn.
-  - `TargetsDialog.svelte`: hộp «Nơi đăng»; `sendSteps` gửi lần lượt, lỗi thì gọi lại chỉ gửi phần còn thiếu, cùng `op_id`. Đặt mặc định đi trước, rồi mới xác nhận lại mốc sẵn sàng ở nơi mới, vì lõi chỉ nhận nơi mặc định.
-  - Lượt nhiều Chương gửi ngay; «Hoàn tác cả lượt» nằm trong trang. `changedSince` so theo giá trị vì lõi đặt ID.
-  - `published.ts` `readPublished`: các Chương mang dấu «Đã đăng», vỏ đưa vào `LiveChapters` (`readpublished`); `StageButton` vẽ dấu. Đọc lỗi thì có câu kèm «Thử lại», nhãn vẫn dùng được.
-  - Làm hình A26: thay snippet `list()` của `ProgressPage` bằng `ListReader`; `RowView.detail`, `menu` chuyển sang `readerHead`, `reader`; bỏ `Pagination`, `ProgressRow`. Phần lớn ca màn của Tiến độ tìm theo `listitem` và nút của hàng nên phải đổi cùng lượt.
+  - `ProgressPage`: `chapterRows`, `stockRows`, `recordRows` trả `RowView` (`rows.ts`): `row` là hàng ở danh sách, `group` là nhóm, phần còn lại là trang đọc. Thân trang đọc ở `ProgressRow.svelte`.
+  - Khung nhớ mục chọn, chữ tìm, chỗ cuộn; `page-memory.ts` nhớ tab, bộ lọc, cách nhóm.
+  - `restoreFocus`: mục rời danh sách thì focus về mục thay nó, hết mục thì về tiêu đề.
+  - `record-choice.ts` chọn bản; `record-many.ts` đoạn Chương và nhịp; `levelCounts` là hàm đếm duy nhất; `labels.ts` đặt tên Quyển, Chương; `chapterLabels` cho nhãn và dấu; `sendSteps` gửi lần lượt ở hộp «Nơi đăng»; `published.ts` cho dấu «Đã đăng» ở trang Truyện, trang Quyển.
+- **Chỗ lệch bản sao** ghi ở [nợ hình](../phat-trien/no-hinh/P-F57.md).
 - **Ngoài phạm vi ghi ở phiếu** Chỉ bộ thử Rust (`src-tauri/src/tests/publishing.rs`, mở hai hàm của `idea/draft_moves.rs`) và một dòng ở `tools/ci_scope.sh`, theo phien-code.md §3; `App.svelte` hai dòng ghép.
-- **Ca đổi kỳ vọng** `progress.spec.js`, `story-progress.spec.js`: «Bổ sung bản…» thành «Gắn bản…», ô bản luôn là dropdown, câu đếm mới; lỗi thêm nơi đăng nằm ở ô; «Thử lại» có ở cả dải lỗi và hàng lỗi.
+- **Ca đổi kỳ vọng** Bộ thử màn của Tiến độ: hàng là `option` của khung, nút và ⋯ tìm ở trang đọc (`tests/support/progress-list.js`); hết phân trang; mục rời kho thì focus về mục kế thay vì tiêu đề; «Quay lại» của hàng không còn.
 - **Kiểm** Xem thân PR.
-- **Câu hỏi cho TL** Không còn. TL 1/1 05:33: «cả sáu cách đã chọn đều đúng, giữ như PR». Câu 7 (ghi bù một ngày trước lần đăng gần nhất thì không hiện «Ghi tiếp là bản cập nhật») chưa được trả lời riêng, đang giữ như vậy.
-- **Tiêu hao** 6 phiên; không đọc được % hạn mức.
+- **Câu hỏi cho TL**
+  1. Bản sao 30/12 bỏ ô lọc Quyển, Nhãn (thay bằng ô tìm và «Nhóm theo»), phiếu vẫn nhắc ô lọc. Đang giữ cả hai. Có bỏ không?
+  2. #1678 và PR này cùng sửa `ProgressPage.svelte`: nên gộp bên nào trước?
+- **Tiêu hao** 7 phiên; không đọc được % hạn mức.
