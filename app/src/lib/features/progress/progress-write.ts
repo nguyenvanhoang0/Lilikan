@@ -250,10 +250,10 @@ export async function attempt<T>(send: () => Promise<T>) {
 }
 
 // Gửi lần lượt từng bước; mất phản hồi thì gửi lại bước đó một lần. Bước đã xong không gửi lại ở lần gọi sau, nên mỗi
-// bước phải giữ nguyên `op_id`.
+// bước phải giữ nguyên `op_id`. `left` là số bước chưa xong.
 export function sendSteps(steps: readonly (() => Promise<unknown>)[]) {
   const left = [...steps];
-  return async (): Promise<void> => {
+  const send = async (): Promise<void> => {
     for (let step = left[0]; step; step = left[0]) {
       try {
         await attempt(step);
@@ -265,4 +265,5 @@ export function sendSteps(steps: readonly (() => Promise<unknown>)[]) {
       left.shift();
     }
   };
+  return { send, left: () => left.length };
 }

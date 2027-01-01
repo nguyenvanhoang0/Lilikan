@@ -53,7 +53,13 @@ async function open(page, ready = 0) {
       chapters.slice(0, ready).forEach(({ chapter_id }, index) => {
         const revision_id = `00000000-0000-4000-8000-0000000000c${index}`;
         page.saves[chapter_id] = [
-          { revision_id, version_no: 1, saved_utc_ms: Date.now() },
+          // Chương đã viết tiếp sau khi xác nhận.
+          {
+            revision_id: `00000000-0000-4000-8000-0000000000d${index}`,
+            version_no: 2,
+            saved_utc_ms: Date.now(),
+          },
+          { revision_id, version_no: 1, saved_utc_ms: Date.now() - 60_000 },
         ];
         page.readiness.push({
           progress_id: crypto.randomUUID(),
@@ -147,7 +153,11 @@ test("P-F57 case 5: waiting Chapters move to the new default once the author say
   const sent = await requests(page, "pubReadinessConfirm");
   expect(new Set(sent.map((req) => req.op_id)).size).toBe(2);
   expect(sent.every((req) => req.target_id === FORUM)).toBe(true);
-  expect(new Set(sent.map((req) => req.revision_id)).size).toBe(2);
+  // Đúng bản đã xác nhận ở nơi cũ, không phải bản viết sau đó.
+  expect([...new Set(sent.map((req) => req.revision_id))]).toEqual([
+    "00000000-0000-4000-8000-0000000000c0",
+    "00000000-0000-4000-8000-0000000000c1",
+  ]);
   await button(dialog(page), "Xong").click();
   await page.getByRole("tab", { name: "Kho sẵn sàng", exact: true }).click();
   await expect(
@@ -172,7 +182,9 @@ test("P-F57 case 5: a failed move keeps what is left and sends only that again",
   await command(page, "Diễn đàn", "Đặt làm mặc định");
   await ipc(page).fail("pubReadinessConfirm", 2, "db.disk_full");
   await button(dialog(page), "Chuyển 2 Chương").click();
-  await expect(dialog(page).getByRole("alert")).toBeVisible();
+  await expect(dialog(page).getByRole("alert")).toContainText(
+    "Đã chuyển 1 trên 2 Chương.",
+  );
   await button(dialog(page), "Thử lại").click();
   await expect(place(page, "Diễn đàn")).toContainText("Mặc định");
   await expect(dialog(page).getByRole("alert")).toHaveCount(0);

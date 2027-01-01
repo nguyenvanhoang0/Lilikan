@@ -248,8 +248,9 @@
     if (!error) places = true;
   }
   // Mỗi lần gọi gửi tiếp các bước chưa xong, cùng `op_id`, rồi đọc lại.
-  function placeJob(steps: readonly (() => Promise<unknown>)[]) {
-    const send = sendSteps(steps);
+  // `moving` là số Chương cần chuyển, đứng sau các bước khác; lỗi giữa chừng thì nói đã chuyển được mấy Chương.
+  function placeJob(steps: readonly (() => Promise<unknown>)[], moving = 0) {
+    const { send, left } = sendSteps(steps);
     return async (): Promise<string | null> => {
       warned = false;
       let problem: unknown;
@@ -261,7 +262,15 @@
       await load();
       if (!problem) return null;
       noteRefusal(problem);
-      return describe(problem);
+      const reason = describe(problem);
+      // Còn cả bước đặt mặc định thì chưa chuyển Chương nào.
+      return moving > 0 && left() <= moving
+        ? t("progress.targets.moved_part", {
+            done: moving - left(),
+            count: moving,
+            reason,
+          })
+        : reason;
     };
   }
   function renamePlace(target_id: string, name: string) {
@@ -286,7 +295,10 @@
       return [() => app.pubReadinessConfirm(confirm)];
     });
     // Lõi chỉ nhận mốc sẵn sàng ở nơi mặc định, nên đặt mặc định trước rồi mới chuyển.
-    return placeJob([() => app.pubTargetDefaultSet(req), ...confirms]);
+    return placeJob(
+      [() => app.pubTargetDefaultSet(req), ...confirms],
+      confirms.length,
+    );
   }
   // Khi chưa biết lõi đã tạo hay chưa, chỉ được gửi lại cùng yêu cầu.
   let uncertainTarget = $state(false);

@@ -160,6 +160,7 @@
   "progress.targets.move": "Chuyển {count} Chương",
   "progress.targets.move_note": "Giữ lại thì các Chương này vẫn ở kho của «{from}». Các lần đã đăng giữ nguyên nơi cũ.",
   "progress.targets.move_question": "{count} Chương đang sẵn sàng ở «{from}». Chuyển sang «{to}»?",
+  "progress.targets.moved_part": "Đã chuyển {done} trên {count} Chương. {reason}",
   "progress.targets.note": "Lần đăng mới ghi vào nơi mặc định. Các lần đã đăng giữ nguyên nơi cũ.",
   "progress.targets.rename": "Đổi tên",
   "progress.targets.save": "Lưu tên",
