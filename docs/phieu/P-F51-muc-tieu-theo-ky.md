@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A27-Muc-tieu-theo-ky.md` | dòng 1–207 | 1–207 | 3.406 |
-| 2 | `app/src/lib/features/journey/DailyGoal.svelte` | dòng 1–267 | 1–267 | 1.034 |
+| 2 | `app/src/lib/features/journey/DailyGoal.svelte` | dòng 1–267 | 1–267 | 1.036 |
 | 3 | `app/src/lib/features/journey/GoalDialog.svelte` | dòng 1–210 | 1–210 | 833 |
 | 4 | `app/src/lib/features/journey/goals.ts` | dòng 1–76 | 1–76 | 412 |
 | 5 | `docs/phieu/P-E07-noi-muc-tieu-viet.md` | dòng 24–70 | 24–70 | 908 |
@@ -29,7 +29,7 @@
 | 14 | `src-tauri/src/journal/worker.rs` | dòng 65–80 | 65–80 | 124 |
 | 15 | `src-tauri/src/journal/worker.rs` | dòng 230–258 | 230–258 | 91 |
 | 16 | `app/src/app/today-goal.ts` | dòng 1–56 | 1–56 | 282 |
-| 17 | `app/src/app/StudioStatus.svelte` | dòng 150–185 | 150–185 | 135 |
+| 17 | `app/src/app/StudioStatus.svelte` | dòng 150–185 | 150–185 | 129 |
 
 ## Mục tiêu
 
@@ -151,7 +151,7 @@ Không thích bị đếm giờ: Cài đặt › Dữ liệu › «Ghi hoạt đ
 
 ## Bàn giao
 
-**Chờ duyệt**, PR #1714. Đã đọc 17/17; đọc thêm `src-tauri/src/tests/idea/draft_moves.rs` để dùng lại cách so cầu mẫu với lõi. Danh sách Mục tiêu (phiên, Chương, tháng, phạm vi khác, nhiều mục tiêu, ghim, lấy lại) không nằm trong PR này, xem P-G93.
+**Chờ duyệt vòng 2**, PR #1714. Đã đọc 17/17; đọc thêm `src-tauri/src/tests/idea/draft_moves.rs` để dùng lại cách so cầu mẫu với lõi. Danh sách Mục tiêu (phiên, Chương, tháng, phạm vi khác, nhiều mục tiêu, ghim, lấy lại) không nằm trong PR này, xem P-G93.
 
 **Đã xong**
 
@@ -160,6 +160,7 @@ Không thích bị đếm giờ: Cài đặt › Dữ liệu › «Ghi hoạt đ
 - Dòng mục tiêu theo tuần kèm «đo một phần», «tuần đầu», số ngày tắt ghi, tạm dừng. Mục tiêu tuần đã ghim hiện ở thanh trạng thái.
 - Góp ý HD-417, 418, 419, 421, 423; ca 2c, 5e, 5f, 5g (Quyết định TL 1/1 10:40).
 - Cầu mẫu so với lõi thật qua IPC: `app/tests/fixtures/p-f51/goal-steps.json`, một dòng ở `tools/ci_scope.sh`.
+- Duyệt vòng 1: bật lại ở Thư viện thì ô của Truyện, Quyển đọc lại ngay. Bỏ cuộc hay bị từ chối giữa lúc đổi cách đo thì còn đúng mục tiêu cũ. Tab hiện lại thì số của mục tiêu cũng đọc lại. Đọc lỗi thì hộp không tự bật về sau.
 
 **Điểm nối cho P-G93:** `simpleGoals`, `GoalChange` ở `goals.ts`; `periodCount` ở `period-count.ts`; `goalLineText`, `targetText` ở `labels.ts`. Các lệnh `jour_goal_pin_*` chưa có ở `bridge/commands.ts`.
 

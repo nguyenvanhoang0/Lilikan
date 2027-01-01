@@ -60,12 +60,14 @@
     draft?: GoalDraft;
     error?: string;
     retry?: () => void;
+    // Bỏ cuộc giữa lúc đổi cách đo hay kỳ: về đúng mục tiêu cũ.
+    giveUp?: () => void;
   };
   let form = $state.raw<Form>();
 
   // Mỗi lượt đọc chụp một ngày duy nhất. Bỏ cả kết quả lẫn lỗi của lượt về trễ.
   let generation = 0;
-  async function refresh() {
+  export async function refresh() {
     if (!alive) return;
     const token = ++generation;
     const now = new Date();
@@ -99,6 +101,8 @@
       if (token === generation) {
         failed = true;
         goals = undefined;
+        // Yêu cầu mở hộp hết hiệu lực, để hộp không tự bật ở lượt đọc sau.
+        goalAnswered();
       }
     }
   }
@@ -148,6 +152,7 @@
 
     if (!change) {
       if (resending) snapshot.retry?.();
+      else if (snapshot.giveUp) snapshot.giveUp();
       else if (snapshot.retry) {
         // Đừng mở lượt tạo thứ hai trên danh sách trước lúc mất phản hồi.
         goals = undefined;
@@ -205,15 +210,15 @@
         // Gửi lại đúng cả ngày và số, kể cả sau nửa đêm. Lỗi dứt khoát kết thúc lượt này.
         const uncertain =
           !isAppError(e) || e.retry || e.code === "internal.bug";
-        // Mục tiêu mới đã vào kho mà mục tiêu cũ không bỏ được: đọc lại để màn nói đúng kho đang có gì.
-        if (kind === "replace" && created && !uncertain) {
-          await reloadAfterWrite();
-          if (alive)
-            showUndo({
-              message: isAppError(e)
-                ? t("loi." + e.code)
-                : t("loi.internal.bug"),
-            });
+        const giveUp =
+          kind === "replace" && (created || uncertain)
+            ? () => void takeBack(change, previous, date)
+            : undefined;
+        // Mục tiêu mới đã vào kho mà mục tiêu cũ không bỏ được: nói lý do rồi về mục tiêu cũ.
+        if (giveUp && !uncertain) {
+          saving = false;
+          showUndo({ message: t("loi." + e.code) });
+          giveUp();
           return;
         }
         form = {
@@ -221,6 +226,7 @@
           draft,
           error: isAppError(e) ? t("loi." + e.code) : t("loi.internal.bug"),
           retry: uncertain ? () => void send() : undefined,
+          giveUp,
         };
         saving = false;
         return;
@@ -262,6 +268,16 @@
     if ((kind !== "create" && kind !== "replace") || !bar || bar.shown())
       return {};
     return { onview: () => bar.show(), viewLabel: t("journey.goal.show") };
+  }
+  // Không để hai mục tiêu cùng đứng: hộp này chỉ sửa được một. Tính năng vừa tắt thì không ghi được nữa, chỉ đọc lại.
+  async function takeBack(
+    change: GoalChange,
+    previous: SimpleGoal | undefined,
+    date: string,
+  ) {
+    goals = undefined;
+    if (disabled) await refresh();
+    else await undo(change, previous, date);
   }
   async function undo(
     change: GoalChange,
@@ -326,7 +342,12 @@
       await answered(
         app.jourGoalRestore({ ...req, goal_id: change.previous.goal_id }),
       );
-      await answered(app.jourGoalArchive(dropNew));
+      try {
+        await answered(app.jourGoalArchive(dropNew));
+      } catch (e) {
+        // Lượt đặt mất phản hồi có thể chưa từng vào kho: không có gì để bỏ.
+        if (!isAppError(e) || e.code !== "notfound.object") throw e;
+      }
     } else if (previous) {
       const target = previous.scheduled?.target ?? previous.target;
       await answered(

@@ -3,13 +3,14 @@ import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 
-const { stories } = JSON.parse(
+const { stories, volumes } = JSON.parse(
   readFileSync(
     new URL("../src/lib/samples/workspace.json", import.meta.url),
     "utf8",
   ),
 );
 const story = stories[0];
+const volume = volumes.find(({ story_id }) => story_id === story.story_id);
 const ipc = (p) => sampleIpc((run, arg) => p.evaluate(run, arg));
 const writes = async (p) =>
   (await ipc(p).calls())
@@ -107,4 +108,85 @@ test("a read-only vault keeps the switches dimmed with the reason", async ({
   await expect(
     p.getByRole("tabpanel").getByText(/^Kho đang mở chỉ đọc/),
   ).toBeVisible();
+});
+
+// Duyệt vòng 1 #1714: lõi trả giá trị đang có hiệu lực, nên ô riêng đọc lúc Thư viện tắt là «tắt» dù Truyện không có
+// lựa chọn riêng. Thư viện đổi thì đọc lại Truyện và Quyển đang chọn.
+const openTab = async (p) => {
+  await p.getByRole("tab", { name: "Hoạt động trên máy này" }).click();
+  await expect(library(p)).toBeVisible();
+};
+const offThenReload = async (p) => {
+  await library(p).click();
+  await expect.poll(() => writes(p)).not.toHaveLength(0);
+  await expect(library(p)).toBeEnabled();
+  await p.reload();
+  await openTab(p);
+  await expect(library(p)).not.toBeChecked();
+};
+
+test("turning the library on after a reload shows the story recording again", async ({
+  page: p,
+}) => {
+  await show(p);
+  await offThenReload(p);
+  await pick(p, "Truyện", story.title);
+  await library(p).click();
+  await expect(own(p)).toBeEnabled();
+  await expect(own(p)).toBeChecked();
+  await pick(p, "Quyển", volume.title);
+  await expect(own(p)).toBeEnabled();
+  await expect(own(p)).toBeChecked();
+});
+
+test("turning the library on keeps the chosen volume and shows it recording", async ({
+  page: p,
+}) => {
+  await show(p);
+  await offThenReload(p);
+  await pick(p, "Truyện", story.title);
+  await pick(p, "Quyển", volume.title);
+  await library(p).click();
+  await expect(own(p)).toBeEnabled();
+  await expect(own(p)).toBeChecked();
+  await expect(p.getByRole("combobox", { name: "Quyển" })).toContainText(
+    volume.title,
+  );
+  await expect(p.getByText("Bật ở Truyện trước.")).toHaveCount(0);
+});
+
+test("a story turned off alone stays off when the library is turned on", async ({
+  page: p,
+}) => {
+  await show(p);
+  await pick(p, "Truyện", story.title);
+  await own(p).click();
+  await expect.poll(() => writes(p)).toHaveLength(1);
+  await expect(library(p)).toBeEnabled();
+  await offThenReload(p);
+  await pick(p, "Truyện", story.title);
+  await library(p).click();
+  await expect(own(p)).toBeEnabled();
+  await expect(own(p)).not.toBeChecked();
+  await pick(p, "Quyển", volume.title);
+  await expect(p.getByText("Bật ở Truyện trước.")).toBeVisible();
+});
+
+test("a failed reread after turning the library on can be tried again", async ({
+  page: p,
+}) => {
+  await show(p);
+  await offThenReload(p);
+  await pick(p, "Truyện", story.title);
+  const reads = (await ipc(p).calls()).filter(
+    ({ command }) => command === "cfgLocalGet",
+  ).length;
+  await ipc(p).fail("cfgLocalGet", reads + 1, "db.busy");
+  await library(p).click();
+  await expect(p.getByRole("alert")).toBeVisible();
+  await expect(own(p)).toBeDisabled();
+  await p.getByRole("button", { name: "Thử lại", exact: true }).click();
+  await expect(own(p)).toBeEnabled();
+  await expect(own(p)).toBeChecked();
+  await expect(p.getByRole("alert")).toHaveCount(0);
 });

@@ -1450,7 +1450,10 @@ export function sampleCommands(
       }),
     jourGoalRestore: ({ op_id, goal_id }) =>
       once(op_id, () => {
-        goalById(goal_id).state = "active";
+        // Như lõi: đang dùng hay tạm dừng thì giữ nguyên; lấy lại từ Lưu trữ thì về đúng trạng thái trước đó.
+        const goal = goalById(goal_id);
+        if (goal.state === "archived")
+          goal.state = goal.segments?.at(-1)?.paused ? "paused" : "active";
         return {};
       }),
     tlTimelineAllList: () =>

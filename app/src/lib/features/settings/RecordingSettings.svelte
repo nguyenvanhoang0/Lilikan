@@ -81,21 +81,24 @@
     if (first) await pickStory(first.value);
   }
 
-  // Lượt đọc của lựa chọn cũ về trễ thì bỏ.
-  async function pickStory(id: string) {
+  // Lõi trả giá trị đang có hiệu lực, đã tính cả cấp trên: cấp trên hay lựa chọn đổi thì đọc lại cả Truyện và Quyển.
+  // Lượt đọc cũ về trễ thì bỏ.
+  async function readScope() {
+    if (!storyId) return;
     const current = ++token;
-    storyId = id;
-    volumeId = WHOLE;
-    volumes = [];
+    const target = { kind: "story", id: storyId as StoryId } as const;
     scopeReady = false;
-    failure = undefined;
     try {
-      const [own, detail] = await Promise.all([
-        read({ kind: "story", id: id as StoryId }),
-        app.libStoryGet({ story_id: id as StoryId }),
+      const [ownStory, ownVolume, detail] = await Promise.all([
+        read(target),
+        volumeId === WHOLE
+          ? true
+          : read({ kind: "volume", id: volumeId as VolumeId }),
+        app.libStoryGet({ story_id: target.id }),
       ]);
       if (current !== token) return;
-      story = own;
+      story = ownStory;
+      volume = ownVolume;
       volumes = detail.volumes.map((item) => ({
         value: item.volume_id,
         label: item.title,
@@ -103,28 +106,25 @@
       scopeReady = true;
     } catch (error) {
       if (current === token)
-        failure = { text: message(error), retry: () => void pickStory(id) };
+        failure = { text: message(error), retry: () => void retryScope() };
     }
   }
 
-  async function pickVolume(id: string) {
-    const current = ++token;
-    volumeId = id;
+  async function retryScope() {
     failure = undefined;
-    if (id === WHOLE) {
-      scopeReady = true;
-      return;
-    }
-    scopeReady = false;
-    try {
-      const own = await read({ kind: "volume", id: id as VolumeId });
-      if (current !== token) return;
-      volume = own;
-      scopeReady = true;
-    } catch (error) {
-      if (current === token)
-        failure = { text: message(error), retry: () => void pickVolume(id) };
-    }
+    await readScope();
+  }
+
+  async function pickStory(id: string) {
+    storyId = id;
+    volumeId = WHOLE;
+    volumes = [];
+    await retryScope();
+  }
+
+  async function pickVolume(id: string) {
+    volumeId = id;
+    await retryScope();
   }
 
   async function send(target: CfgLocalTarget | null, value: boolean | null) {
@@ -162,8 +162,11 @@
     }
   }
 
-  const setLibrary = (on: boolean) =>
-    save(null, on, (value) => (library = value), !on);
+  // Lượt ghi lỗi cũng đọc lại, vì có thể đã vào kho; câu lỗi của lượt ghi vẫn đứng.
+  async function setLibrary(on: boolean) {
+    await save(null, on, (value) => (library = value), !on);
+    await readScope();
+  }
 
   async function setScope(on: boolean) {
     const value = on ? null : false;

@@ -27,6 +27,7 @@
     type OutputRequest,
   } from "./journey";
   import { openJournal } from "./journal";
+  import { goalAnswered } from "./goal-request.svelte";
   import { inStudioTab } from "../../shell/tab-host";
   // `onback` chỉ dùng trong tab của Soạn thảo; trang riêng về trang Truyện.
   let { story, onback }: { story: string | null; onback: () => void } =
@@ -45,6 +46,7 @@
   let retry = $state<(() => void) | null>(null);
   let page = $state<{ focusHeading: () => void }>();
   let failure = $state<HTMLDivElement>();
+  let goal = $state<{ refresh: () => Promise<void> }>();
   let period: JourneyPeriodKey = "current";
   // Giữ ở đây để lỗi rồi «Thử lại» không đưa tác giả về mục Phiên và kỳ này.
   let tab = $state<JourneyTab>("sessions");
@@ -109,6 +111,7 @@
   async function reappear() {
     if (!data || failed || loading) return;
     void readRecording(data.story_id as StoryId);
+    void goal?.refresh();
     const today = localDay(Date.now());
     if (data.today !== today) return void change(period);
     const token = version;
@@ -181,6 +184,8 @@
       frame = { ...data, docs: [], sessions: [], milestones: [] };
     } catch {
       failed = true;
+      // Như khi đọc mục tiêu lỗi: hộp không tự bật ở lượt đọc sau.
+      goalAnswered();
     }
   }
   // Thông báo sống ở vỏ ứng dụng, còn quyền Hoàn tác chỉ sống cùng trang này.
@@ -335,6 +340,7 @@
       onclick={retryWrite}
     />{/if}
   <DailyGoal
+    bind:this={goal}
     story={story as StoryId}
     ready={!!data && !failed}
     disabled={off || app.readOnly()}

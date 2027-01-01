@@ -124,6 +124,87 @@ test("case 9: a lost reply while switching sends the same goal again", async ({
   expect(new Set(weekly.map(({ op_id }) => op_id)).size).toBe(1);
 });
 
+// Duyệt vòng 1 #1714: đổi cách đo là đặt mục tiêu mới rồi bỏ mục tiêu cũ. Hỏng giữa chừng mà bỏ cuộc thì còn đúng
+// mục tiêu cũ, không để hai mục tiêu làm hộp khóa.
+const WEEKLY = "Tuần này 0 trên 2.143 tiếng";
+const kept = (p) =>
+  p.evaluate(() =>
+    JSON.parse(sessionStorage.getItem("lilikan.sample"))
+      .goals.filter(({ state }) => state !== "archived")
+      .map(({ measure, period, state }) => [measure, period, state]),
+  );
+const switchToMinutes = async (p) => {
+  await open(p).click();
+  await pick(p, "Phút");
+  await box(p).getByLabel("Số phút mỗi tuần").fill("600");
+  await button(box(p), "Lưu").click();
+};
+const reopensNormally = async (p) => {
+  await open(p).click();
+  await expect(box(p).getByLabel("Số tiếng mỗi tuần")).toHaveValue("3.000");
+  await expect(box(p).getByText("đang có 2 mục tiêu")).toHaveCount(0);
+};
+
+for (const [name, command, code, extras] of [
+  ["the old goal is busy", "jourGoalArchive", "db.busy", {}],
+  [
+    "the archive reply is lost",
+    "jourGoalArchive",
+    "op.timeout",
+    { after: true },
+  ],
+  ["the create reply is lost", "jourGoalCreate", "op.timeout", { after: true }],
+  ["the create never arrived", "jourGoalCreate", "op.timeout", {}],
+])
+  test(`case 9: giving up a switch keeps only the old goal when ${name}`, async ({
+    page: p,
+  }) => {
+    await p.goto(url);
+    await setWeekly(p, "3000");
+    await expect(p.getByText(WEEKLY)).toBeVisible();
+    const sent = (await calls(p, command)).length;
+    await ipc(p).fail(command, sent + 1, code, extras);
+    await switchToMinutes(p);
+    await expect(button(box(p), "Thử lại")).toBeVisible();
+    await button(box(p), "Hủy").click();
+    await expect(open(p)).toBeEnabled();
+    await expect(p.getByText(WEEKLY)).toBeVisible();
+    await expect.poll(() => kept(p)).toEqual([["words", "week", "active"]]);
+    await expect(p.getByRole("alert")).toHaveCount(0);
+    await reopensNormally(p);
+  });
+
+test("case 9: a refused archive during a switch says why and keeps only the old goal", async ({
+  page: p,
+}) => {
+  await p.goto(url);
+  await setWeekly(p, "3000");
+  await ipc(p).fail("jourGoalArchive", 1, "db.integrity");
+  await switchToMinutes(p);
+  await expect.poll(() => calls(p, "jourGoalArchive")).toHaveLength(2);
+  await expect.poll(() => kept(p)).toEqual([["words", "week", "active"]]);
+  await expect(p.getByText(WEEKLY)).toBeVisible();
+  await expect(
+    p.getByText("Dữ liệu trong kho có chỗ không khớp.", { exact: false }),
+  ).toBeVisible();
+  await reopensNormally(p);
+});
+
+test("case 9: giving up a switch leaves a paused goal paused", async ({
+  page: p,
+}) => {
+  await p.goto(url);
+  await setWeekly(p, "3000");
+  await open(p).click();
+  await button(box(p), "Tạm dừng").click();
+  await expect(p.getByText("Mục tiêu đang tạm dừng")).toBeVisible();
+  await ipc(p).fail("jourGoalArchive", 1, "db.busy");
+  await switchToMinutes(p);
+  await button(box(p), "Hủy").click();
+  await expect.poll(() => kept(p)).toEqual([["words", "week", "paused"]]);
+  await expect(p.getByText("Mục tiêu đang tạm dừng")).toBeVisible();
+});
+
 test("the trip week: pause, no missed line, then resume", async ({
   page: p,
 }) => {

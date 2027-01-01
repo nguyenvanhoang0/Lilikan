@@ -460,6 +460,49 @@ test("the session list is read again when the journey tab comes back", async ({
   await expect.poll(reads).toBeGreaterThan(before);
 });
 
+// Duyệt vòng 1 #1714: số của mục tiêu đọc lại cùng lúc với danh sách Phiên, không đứng ở số cũ.
+test("the goal line is read again when the journey tab comes back", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await openFromPlus(page, JOURNEY);
+  await button(panel(page), "Mục tiêu viết…").click();
+  await button(page.getByRole("dialog"), "Lưu").click();
+  const line = panel(page).getByText("Hôm nay 0 trên 800 tiếng");
+  await expect(line).toBeVisible();
+  await strip(page).getByRole("tab").first().click();
+  await expect(writing(page)).toBeVisible();
+  const before = await count(page, "jourGoalProgressGet");
+  await strip(page).getByRole("tab", { name: JOURNEY, exact: true }).click();
+  await expect.poll(() => count(page, "jourGoalProgressGet")).toBe(before + 1);
+  await expect(line).toBeVisible();
+});
+
+for (const [what, command] of [
+  ["goals", "jourGoalList"],
+  ["the journal", "jourMilestoneList"],
+])
+  test(`a goal dialog asked for while ${what} cannot be read does not open later by itself`, async ({
+    page,
+  }) => {
+    await openChapter(page);
+    await ipc(page).fail(
+      command,
+      (await count(page, command)) + 1,
+      "db.integrity",
+    );
+    await button(page, "Lệnh của tài liệu").click();
+    await page
+      .getByRole("menuitem", { name: "Mục tiêu viết…", exact: true })
+      .click();
+    await expect(panel(page).getByRole("alert")).toBeVisible();
+    await button(panel(page), "Thử lại").click();
+    await expect(button(panel(page), "Mục tiêu viết…")).toBeEnabled();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await button(panel(page), "Mục tiêu viết…").click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+  });
+
 // Nghiệm thu P-F51, phần 2 ca 4.
 test("turning the journey tool off says the journal is still written", async ({
   page,
