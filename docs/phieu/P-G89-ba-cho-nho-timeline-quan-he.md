@@ -2,22 +2,24 @@
 
 - **Tạo lúc** 2027-01-01 10:40 (UTC+07:00)
 - **Ảnh hưởng đến** Timeline, Quan hệ.
-- **Bản sửa của** Không có. [kiểm định mã nguồn 1/1 9:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0948.md), mục 1, 2, 4. TL sửa 1/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1130.md). Ca 8, 9 từ [#1806](https://github.com/nguyenvanhoang0/Lilikan/pull/1806) và [đối chiếu mục đích 1/1 12:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1212-bo-cong-cu.md) (MD-356).
+- **Bản sửa của** Không có. [kiểm định mã nguồn 1/1 9:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0948.md), mục 1, 2, 4. TL sửa 1/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1130.md). Ca 8, 9 từ [#1806](https://github.com/nguyenvanhoang0/Lilikan/pull/1806) và [đối chiếu mục đích 1/1 12:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1212-bo-cong-cu.md) (MD-356). TL sửa 1/1 theo mô phỏng [#1828](https://github.com/nguyenvanhoang0/Lilikan/pull/1828). TL sửa 1/1 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1430.md). TL sửa 31/12 theo mô phỏng [#1828](https://github.com/nguyenvanhoang0/Lilikan/pull/1828).
 
-- **Làn** D · **Bước** Đợt 4 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N1) · **Mô phỏng** #1828 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G89`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**7 mục · khoảng 3.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G89`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m04_tl/volume_lifecycle.rs` | dòng 55–100 | 55–100 | 146 |
-| 2 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 515–594 | 515–594 | 316 |
-| 3 | `crates/lilikan-core/src/modules/m03_rel/direct/removal/batch.rs` | dòng 45–175 | 45–175 | 497 |
-| 4 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 325–425 | 325–425 | 393 |
-| 5 | `crates/lilikan-core/src/modules/m03_rel/commands/read_models.rs` | dòng 70–110 | 70–110 | 184 |
+| 1 | `crates/lilikan-core/src/modules/m04_tl/volume_lifecycle.rs` | dòng 19–135 | 19–135 | 396 |
+| 2 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 285–340 | 285–340 | 215 |
+| 3 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 464–594 | 464–594 | 465 |
+| 4 | `crates/lilikan-core/src/modules/m03_rel/direct/removal/batch.rs` | dòng 1–175 | 1–175 | 741 |
+| 5 | `crates/lilikan-core/src/modules/m03_rel/direct/removal/types.rs` | dòng 160–285 | 160–285 | 428 |
+| 6 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 329–449 | 329–449 | 426 |
+| 7 | `crates/lilikan-core/src/modules/m03_rel/commands/read_models.rs` | dòng 65–182 | 65–182 | 486 |
 
 ## Mục tiêu
 
@@ -46,14 +48,18 @@ Xóa Quyển 2 có hai cảnh dự kiến trong khi «Chưa phân bổ» cũng c
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m04_tl/` (`scene.rs`, `volume_lifecycle.rs`, chỗ xét công tắc), `crates/lilikan-core/src/modules/m03_rel/direct/`, `skills/` (ca 8), `docs/phieu/P-A32-diem-noi-vong-doi-quyen.md` (một câu), `commands/read_models.rs`, và bộ thử. Không migration, không lệnh, không giao diện.
+`crates/lilikan-core/src/modules/m04_tl/` (`scene.rs`, `volume_lifecycle.rs`, chỗ xét công tắc), `crates/lilikan-core/src/modules/m03_rel/direct/`, `skills/` (ca 8), `commands/read_models.rs`, và bộ thử. `docs/phat-trien/sqlite/danh_muc_ma.toml` (một loại sự kiện, phiếu cho phép). Không migration, không lệnh, không giao diện.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
-- **Ca 1:** cấp khóa mới **ngay lúc nhả cảnh**, nối sau nhóm đang có, giữ thứ tự tương đối. Không cần nhớ khóa cũ: cả nhóm cùng về Quyển thì vẫn đúng thứ tự với nhau. Sửa kèm Bất biến 3 của [P-A32](P-A32-diem-noi-vong-doi-quyen.md) thành «thứ tự tương đối không đổi» (phiếu cho phép). Ca 2: theo `renew_keys` của bản thảo ([P-A97](P-A97-ban-thao-doi-duoc-va-giu-thu-tu.md)).
-- **Ca 6, 6b:** lấy lại loại là trả về tình trạng trước khi bỏ. Chỗ vượt số hay vòng đã có từ trước thì nhận; chỉ từ chối khi có quan hệ ghi **sau** lúc bỏ góp vào. Nay `restore_type` gửi danh sách «đã có» rỗng nên mọi quan hệ đều tính là đang chuyển.
+- **Ca 1:** cấp khóa mới **ngay lúc nhả cảnh**, nối sau nhóm đang có, giữ thứ tự tương đối. Không cần nhớ khóa cũ: cả nhóm cùng về Quyển thì vẫn đúng thứ tự với nhau. TL đã sửa Bất biến 3 của [P-A32](P-A32-diem-noi-vong-doi-quyen.md) cho khớp; câu chú thích cũ ở `volume_lifecycle.rs` sửa kèm. Ca 2: cùng cách với `renew_keys` của [P-A97](P-A97-ban-thao-doi-duoc-va-giu-thu-tu.md), nhưng hàm đó riêng của N2 và ghi vào `structure_op_items`; viết một hàm nhỏ trong `m04_tl/scene.rs`, không mở N2.
+- **Ca 3b:** `move_scene` nay vô hiệu chỗ về của Quyển mỗi lần khóa đổi. Chỉ vô hiệu khi cảnh được đưa sang **Quyển khác**; `undo_skips_a_scene_moved_back_to_the_same_unallocated_position` giữ nguyên.
+- **Ca 8:** so hồ sơ theo ID sau khi đi hết chuyển hướng gộp.
+- **Ca 9:** xét Quyển của Chương chứa **phần đầu** của cảnh, tra lúc đọc; không đổi cột, không mở N2.
+- **Ca 6, 6b:** kho không nhớ chỗ vượt số hay vòng nào đã có từ trước, và hai bộ thử của P-M52 (`restores_variant_and_checks_cycles`, `mentor_cycle_after_edit`) đòi báo `cycle` khi khoảng bị sửa sau lúc chuyển. Vì vậy: lúc **bỏ** loại, ghi một sự kiện `core_events` mang `op_id` và danh sách cặp đang lệch; lúc lấy lại thì bỏ qua đúng các cặp đó, cặp khác vẫn từ chối như nay. Không có sự kiện (lượt bỏ trước phiếu này, hay sự kiện đã dọn) thì như nay. Hai bộ thử P-M52 giữ nguyên kỳ vọng.
 - Ca 4, 5: chỉ báo khi chỗ vượt số có quan hệ **đang chuyển** góp vào, như phần vòng đã làm ở P-G06. Một bộ ca chạy qua cả hai bản luật.
+- #1806 (P-E62) và #1786 (P-G13) sửa cùng `skills/mod.rs`, `removal.rs`, `removal/types.rs`: lấy `main` sau khi hai PR đó gộp.
 - Ca 7: [P-G78](P-G78-me-ke-em-chong-co-ten-goi.md), [P-G83](P-G83-qua-doi-thi-con-ho-hang.md) sửa cùng tệp; bên gộp sau lấy `main`.
 
 ## Miền hỗ trợ

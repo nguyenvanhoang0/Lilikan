@@ -146,9 +146,16 @@ def conflicted(name, pr):
     return api(f"repos/{name}/pulls/{pr['number']}")["mergeable"] is False
 
 
+DRAFT_MARK = "PR nháp, chưa chạy đủ"  # tên job ở .github/workflows/kiem.yml
+
+
 def ci_state(name, pr):
     runs = api(f"repos/{name}/commits/{pr['head']['sha']}/check-runs?per_page=100")["check_runs"]
     if not runs or any(run["status"] != "completed" for run in runs):
+        return "CI chưa xong"
+    # Lượt mới nhất chạy lúc PR còn nháp nên đã bỏ qua các job nặng (tools/ci_scope.sh): chưa phải CI xanh.
+    marks = [run for run in runs if run["name"] == DRAFT_MARK]
+    if marks and max(marks, key=lambda run: run["id"])["conclusion"] == "success":
         return "CI chưa xong"
     bad = [run["name"] for run in runs if run["conclusion"] not in ("success", "skipped", "neutral")]
     return "CI đỏ: " + ", ".join(bad) if bad else "CI xanh"

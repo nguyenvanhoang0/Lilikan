@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2027-01-01 10:40 (UTC+07:00)
 - **Ảnh hưởng đến** lần đăng, Tiến độ, hộp Dời Chương.
-- **Bản sửa của** Không có. Nhắc lại ở [đối chiếu mục đích 1/1 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1010-tien-do-dang.md); [báo cáo định kỳ 29/12 23:30](https://github.com/nguyenvanhoang0/Lilikan/tree/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29), mục 7. Đặc tả 02/12 §3.3: «Chương đã đăng giữ số đã đăng trong bản ghi lần đăng». TL sửa 1/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1130.md).
+- **Bản sửa của** Không có. Nhắc lại ở [đối chiếu mục đích 1/1 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1010-tien-do-dang.md); [báo cáo định kỳ 29/12 23:30](https://github.com/nguyenvanhoang0/Lilikan/tree/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29), mục 7. Đặc tả 02/12 §3.3: «Chương đã đăng giữ số đã đăng trong bản ghi lần đăng». TL sửa 1/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1130.md). TL sửa 1/1 theo mô phỏng [#1829](https://github.com/nguyenvanhoang0/Lilikan/pull/1829). TL sửa 31/12 theo mô phỏng [#1829](https://github.com/nguyenvanhoang0/Lilikan/pull/1829).
 
-- **Làn** D · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Schema, Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Schema, Hợp đồng · **Mô phỏng** #1829 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-G22](P-G22-lan-dang-dung-ban-va-sua-duoc.md) đã gộp #1478); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G88`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**9 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G88`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,6 +17,11 @@
 | 2 | `docs/phat-trien/sqlite/workspace/m09_pub/0003_bo_lan_dang.sql` | dòng 1–6 | 1–6 | 86 |
 | 3 | `crates/lilikan-core/src/modules/m09_pub/batch.rs` | dòng 1–140 | 1–140 | 440 |
 | 4 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 74–79 | 74–79 | 154 |
+| 5 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 175–260 | 175–260 | 257 |
+| 6 | `crates/lilikan-core/src/modules/m09_pub/snapshot.rs` | dòng 117–175 | 117–175 | 222 |
+| 7 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 200–255 | 200–255 | 191 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 620–662 | 620–662 | 231 |
+| 9 | `app/src/lib/features/progress/StoryProgress.svelte` | dòng 60–110 | 60–110 | 174 |
 
 ## Mục tiêu
 
@@ -43,12 +48,16 @@ Chương «Cầu Bến Gió» đăng ngày 01/12 khi là Chương 12. Tháng sau
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m09_pub/` gồm codec, và bộ thử; **một** migration ở `docs/phat-trien/sqlite/workspace/m09_pub/`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (trường mới của `pub_record_list`, phiếu cho phép); `src-tauri/src/` (tệp lệnh Đăng) nếu cần; `app/src/lib/features/progress/` (một dòng ở hàng lần đăng, chỉ khi số khác nay), `app/src/lib/bridge/`, `app/tests/`; tệp sinh.
+`crates/lilikan-core/src/modules/m09_pub/` gồm codec, và bộ thử; **một** migration ở `docs/phat-trien/sqlite/workspace/m09_pub/`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (trường mới của `pub_record_list` và `pub_story_progress_get`, phiếu cho phép), `crates/lilikan-core/src/foundation/n2_library/chapter.rs` (một trường); `src-tauri/src/` (tệp lệnh Đăng) nếu cần; `app/src/lib/features/progress/` (một dòng ở hàng lần đăng, chỉ khi số khác nay), `app/src/lib/bridge/`, `app/tests/`; tệp sinh.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
-- Hai cột trống được: loại dãy và số. Lấy bằng đúng hàm đang tính số cho danh sách Chương, trong cùng giao dịch ghi; không viết phép đếm thứ hai.
+- **Hai cột trống được:** `recorded_series` (chữ: `main` cho dãy chính, mã loại Chương cho dãy riêng) và `recorded_chapter_no` (số nguyên). Tên cột **không** được kết thúc bằng `_id`: `codec.rs` và `codec/load.rs` ép mọi khóa như vậy thành UUID; cột số cần một nhánh riêng, không thì bị ép thành chữ.
+- Số lấy từ `read_chapters` của N2, trong cùng giao dịch ghi; không viết phép đếm thứ hai. N2 chưa trả loại dãy thì thêm một trường vào `Chapter`. Chương đang ở Lưu trữ không có số: để trống cả hai (Bất biến 2).
+- **Lệnh đọc:** màn Tiến độ chỉ gọi `pub_story_progress_get`, nên `StoryRecord` thêm hai trường trên cùng `recorded_utc_ms`, `tz_offset_min`; `pub_record_list` thêm hai trường số. Ca 3b so ngày địa phương theo `tz_offset_min` của chính lần đăng.
+- **Ca 3:** nay chưa hàm nào ghi loại `republish`; mọi lượt ghi đi qua `insert_publication`, nên đặt ở đó.
+- Tên loại hiện theo tên đang dùng của loại đó; loại đã xóa thì chỉ hiện số.
 - Trống thì không ghi khóa vào gói, để bản app cũ còn đọc được.
 - [P-F57](P-F57-ghi-lan-dang-dung-ban.md) (#1725), [P-G61](P-G61-chuong-da-sua-sau-khi-dang.md) sửa cùng phần: bên gộp sau lấy `main`.
 

@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G85`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G85`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/import_export.rs` | dòng 300–400 | 300–400 | 257 |
-| 2 | `docs/phieu/P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md` | dòng 24–55 | 24–55 | 405 |
+| 2 | `docs/phieu/P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md` | dòng 24–55 | 24–55 | 467 |
 | 3 | `docs/phieu/P-A90-xuat-mot-truyen-thanh-goi-zip.md` | dòng 25–70 | 25–70 | 838 |
 | 4 | `docs/phieu/P-G73-giu-ban-truoc-khi-nang-cap-kho.md` | dòng 25–70 | 25–70 | 535 |
 
