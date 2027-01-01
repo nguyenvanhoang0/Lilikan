@@ -38,9 +38,15 @@ use super::{
     resume::{ImportProof, completed_codec_names, job_status},
 };
 use crate::{
-    common::{UtcMs, clock::SystemClock, error::AppError},
+    common::{
+        UtcMs,
+        clock::SystemClock,
+        error::AppError,
+        id::{ContextId, DocId},
+    },
     foundation::{
         n2_library::{
+            leave_draft_place,
             review::{enqueue_shared_ref_missing, reopen_shared_ref_missing},
             shared_refs::{remove_shared_ref, remove_shared_refs_for_object},
             update::take_chapter_title,
@@ -211,7 +217,8 @@ pub fn vault_import_with_anchors(
             crate::common::breakpoint::breakpoint!("import.after_batch_commit");
         }
         let now = vault.utc_now_ms()?;
-        // Doc mới có khóa ngoại vòng giữa phiên bản, revision, tip và đầu.
+        // Doc mới có khóa ngoại vòng giữa phiên bản, revision, tip và đầu. Tham chiếu còn treo ở cuối lô bị
+        // `write_batch` từ chối lúc chốt.
         tx.pragma_update(None, "defer_foreign_keys", true)?;
         let mut count = 0;
         if first {
@@ -323,14 +330,12 @@ pub fn vault_import_with_anchors(
             import.changed = import.committed.values().any(|item| item.changed());
             count = import.core(tx, codecs, plan, &mut assets, now)?;
             if let Some(count) = NonZeroU32::new(count) {
-                check_references(tx)?;
                 return Ok(JobBatch::More(count));
             }
         }
         for (name, records) in batches.by_ref() {
             count = import.module(tx, codecs, name, records, now)?;
             if let Some(count) = NonZeroU32::new(count) {
-                check_references(tx)?;
                 return Ok(JobBatch::More(count));
             }
         }
@@ -338,7 +343,6 @@ pub fn vault_import_with_anchors(
             linked = true;
             count = import.links(tx, codecs, now)?;
             if let Some(count) = NonZeroU32::new(count) {
-                check_references(tx)?;
                 return Ok(JobBatch::More(count));
             }
         }
@@ -370,7 +374,6 @@ pub fn vault_import_with_anchors(
             now,
             (&import.child_results, &import.parent_effects),
         )?;
-        check_references(tx)?;
         Ok(JobBatch::Done {
             item_count: count,
             receipt: Some(report),
@@ -563,6 +566,15 @@ impl<'a> ImportRun<'a> {
             let effect = self.committed_effect(plan, original, &item.result);
             self.parent_effects.observe(plan, original, &key, effect);
             return Ok(None);
+        }
+        if let Some(action) = plan.withheld_action(original) {
+            let result = match action {
+                MetadataAction::KeepLocal => "keep_local",
+                _ => UNRESOLVED,
+            };
+            self.parent_effects.observe(plan, original, &key, result);
+            receipt_item(tx, self.staged.job_id, &key, result, None, Some(kind))?;
+            return Ok(Some(false));
         }
         let explicit = kind == "object";
         let local = if explicit {
@@ -784,6 +796,16 @@ impl<'a> ImportRun<'a> {
         } {
             target = Some(local);
             "reuse"
+        } else if plan.takes_draft(original) {
+            leave_draft_place(
+                tx,
+                ContextId(require_uuid(&record, "context_id")?),
+                DocId(require_uuid(&record, "doc_id")?),
+                record["role"] == "main",
+            )?;
+            records::load(tx, rows, &record, now)?;
+            changed = true;
+            "take_incoming"
         } else if let Some(doc) = plan
             .changed_document(original)
             .filter(|_| !copied && kind != "doc")
@@ -1035,22 +1057,6 @@ fn target_scope(
          UNION SELECT s.scope_id FROM objects o JOIN scopes s ON s.scope_id = o.owner_scope_id WHERE o.object_id = ?1",
         [id.as_bytes()], |row| Ok(Uuid::from_bytes(row.get(0)?)),
     ).optional()?)
-}
-
-pub(super) fn check_references(tx: &Transaction<'_>) -> Result<(), AppError> {
-    let bad: Option<(String, String)> = tx
-        .query_row(
-            r#"SELECT "table", parent FROM pragma_foreign_key_check LIMIT 1"#,
-            [],
-            |row| Ok((row.get(0)?, row.get(1)?)),
-        )
-        .optional()?;
-    if let Some((table, parent)) = bad {
-        return Err(unreadable(format!(
-            "Invalid reference from {table} to {parent}"
-        )));
-    }
-    Ok(())
 }
 
 /// Đầu và ghim nguồn của phiên bản đã bỏ trong kho. Hoàn tác đã gỡ hai dòng này nên gói cũ không được nạp lại.

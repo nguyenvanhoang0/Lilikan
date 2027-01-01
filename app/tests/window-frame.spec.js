@@ -55,11 +55,11 @@ test("B23-1 frame controls are named by state and stay out of the Tab order", as
       .evaluateAll((buttons) =>
         buttons.map((button) => button.getAttribute("aria-label")),
       );
-  expect(await names()).toEqual(["Ẩn", "Phóng to", "Đóng"]);
+  expect(await names()).toEqual(["Thu xuống thanh tác vụ", "Phóng to", "Đóng"]);
   await group.getByRole("button", { name: "Phóng to" }).click();
-  expect(await names()).toEqual(["Ẩn", "Thu gọn", "Đóng"]);
-  await group.getByRole("button", { name: "Thu gọn" }).click();
-  expect(await names()).toEqual(["Ẩn", "Phóng to", "Đóng"]);
+  expect(await names()).toEqual(["Thu xuống thanh tác vụ", "Về cỡ cũ", "Đóng"]);
+  await group.getByRole("button", { name: "Về cỡ cũ" }).click();
+  expect(await names()).toEqual(["Thu xuống thanh tác vụ", "Phóng to", "Đóng"]);
 
   // Đi hết vòng Tab của trang (quay về điểm đầu): focus không lần nào vào nhóm nút cửa sổ.
   await page.locator("body").focus();
@@ -87,7 +87,7 @@ test("B23-2 close waits for the session gate and shows saving only after the thr
   const ipc = sampleIpc(page.evaluate.bind(page));
   await freezePageClock(page);
   await page.keyboard.type("Chốt trước khi đóng");
-  await ipc.hold("edDocSave", 1, { save_kind: "session_end" });
+  await ipc.hold("edDocSave", 1);
 
   await controls(page).getByRole("button", { name: "Đóng" }).click();
   await expect
@@ -98,7 +98,7 @@ test("B23-2 close waits for the session gate and shows saving only after the thr
   await page.clock.runFor(1);
   await expect(savingBeforeClose(page)).toBeVisible();
 
-  // Bấm Đóng lần nữa trong lúc chờ: cùng lượt đóng, không có lượt chốt thứ hai.
+  // Bấm Đóng lần nữa trong lúc chờ: cùng lượt đóng, chỉ một lượt ghi mốc cuối phiên.
   await controls(page).getByRole("button", { name: "Đóng" }).click();
   await ipc.release("edDocSave", 1);
   await expect.poll(() => sessionEnds(page)).toBe(1);
@@ -118,7 +118,6 @@ test("B23-3 a refused close hides the saving status and keeps the chapter open",
     window.lilikanSample.faults.push({
       command: "edDocSave",
       callNumber: 1,
-      match: { save_kind: "session_end" },
       hold: true,
       code: "db.busy",
     }),
@@ -248,7 +247,7 @@ for (const screen of screens) {
       // Phóng to: không chừa lề phải (A19 mục 1, Mép màn hình).
       await controls(page).getByRole("button", { name: "Phóng to" }).click();
       await expect(
-        controls(page).getByRole("button", { name: "Thu gọn" }),
+        controls(page).getByRole("button", { name: "Về cỡ cũ" }),
       ).toBeVisible();
       await expectFlush();
     });

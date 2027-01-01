@@ -73,7 +73,7 @@ pub(super) const COLUMNS: &[(&str, &str, &str)] = &[
     (
         "cal_world_points",
         "coordinate_kind",
-        "t.coordinate_kind<>'world_min' OR t.world_min IS NULL",
+        "t.coordinate_kind NOT IN ('world_min','calendar') OR t.world_min IS NULL",
     ),
     ("cal_world_points", "label", "t.label IS NOT NULL"),
     // Điểm không chỗ đặt nào trỏ tới thì không bản ghi nào mang nó. Hỏi riêng từng phía vì gộp

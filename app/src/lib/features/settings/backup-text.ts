@@ -1,7 +1,49 @@
 import { t } from "../../i18n/translate";
 import messages from "../../i18n/vi.json";
 import type { AppError } from "../../types/gen/AppError";
-import { isAppError } from "../../bridge/backup-commands";
+import type { JournalRestore } from "../../types/gen/JournalRestore";
+import {
+  isAppError,
+  type BackupGeneration,
+} from "../../bridge/backup-commands";
+
+export interface RestoredVault {
+  folder: string;
+  // `null` khi lượt phục hồi do bản app cũ làm: chưa biết nhật ký có về không.
+  journal: JournalRestore | null;
+}
+
+// Tình trạng nhật ký của một thế hệ. Năm chỉ ghi khi khác năm của chính bản sao lưu.
+export function journalState({
+  journal,
+  published_utc_ms,
+}: Pick<BackupGeneration, "journal" | "published_utc_ms">): string {
+  if (journal.status !== "present")
+    return t(`settings.restore.journal_${journal.status}`);
+  const through = new Date(journal.through_utc_ms);
+  const day = through.toLocaleDateString("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+  const sameYear =
+    through.getFullYear() === new Date(published_utc_ms).getFullYear();
+  return t("settings.restore.journal_through", {
+    // Bỏ năm bằng cách cắt chuỗi: vi-VN viết ngày tháng không năm thành «15-01».
+    day: sameYear ? day.slice(0, "dd/mm".length) : day,
+    clock: through.toLocaleTimeString("vi-VN", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }),
+  });
+}
+
+export function journalResult(journal: JournalRestore | null): string | null {
+  return journal === null
+    ? null
+    : t(`settings.restore.journal_result_${journal}`);
+}
 
 export function backupDate(utcMs: number): string {
   const date = new Date(utcMs);
@@ -23,7 +65,9 @@ export function asAppError(reason: unknown): AppError {
   return { code: "internal.bug", retry: false, detail: null, fields: null };
 }
 
-export type BackupErrorAction = "close" | "choose" | "retry" | "review";
+// `rescan`: chọn thư mục khác có bản sao lưu, rồi đọc danh sách mới (phiếu P-F88, ca 1).
+export type BackupErrorAction =
+  "close" | "choose" | "retry" | "review" | "rescan";
 
 // Ánh xạ tĩnh từ tên bảng sang chủ mô-đun theo docs/phat-trien/sqlite/so_chu_so_huu.toml.
 const EXACT_TABLE_MODULE: Readonly<Record<string, string>> = {
@@ -129,7 +173,14 @@ export function failedState(error: AppError | undefined): string {
   return t("settings.backup.state.failed");
 }
 
-export function backupError(error: AppError, restoring = false) {
+// Thư mục trùng, nằm trong hay bao ngoài thư mục của một kho đã có trên máy.
+export function folderInUse(error: AppError): boolean {
+  return (
+    error.code === "conflict.state" && backupReason(error) === "folder_in_use"
+  );
+}
+
+export function backupError(error: AppError) {
   const specialUnreadable = unreadableMessage(error);
   if (specialUnreadable !== null) {
     return {
@@ -198,20 +249,10 @@ export function backupError(error: AppError, restoring = false) {
       action: "choose",
       label: t("settings.backup.change_destination"),
     } as const;
-  // Lượt phục hồi có đường riêng ở dưới (phiếu P-B97 chỉ đổi lượt không phục hồi).
-  if (
-    !restoring &&
-    (error.code === "io.unreadable" || error.code === "io.legacy_encoding")
-  )
+  if (error.code === "io.unreadable" || error.code === "io.legacy_encoding")
     return {
       message,
       action: "choose",
-      label: t("settings.restore.choose_other"),
-    } as const;
-  if (restoring && error.code === "io.unreadable")
-    return {
-      message,
-      action: "review",
       label: t("settings.restore.choose_other"),
     } as const;
   return {
@@ -219,6 +260,33 @@ export function backupError(error: AppError, restoring = false) {
     action: "close",
     label: t("settings.common.close"),
   } as const;
+}
+
+// Chính gói không đọc được. Lỗi có lý do riêng (mất nơi đặt kho, thiếu mô-đun…) thì gói vẫn lành.
+export function brokenPackage(error: AppError | null): boolean {
+  return (
+    error?.code === "io.unreadable" &&
+    unreadableMessage(error) === null &&
+    backupReason(error) === undefined
+  );
+}
+
+// Lỗi của lượt phục hồi: gói hỏng thì đổi sang bản khác trong danh sách; hết bản chưa thử (`hasOther`) thì tìm ở
+// thư mục khác (phiếu P-F88, ca 1).
+export function restoreError(error: AppError, hasOther: boolean) {
+  if (!brokenPackage(error)) return backupError(error);
+  const message = t("settings.restore.unreadable");
+  return hasOther
+    ? ({
+        message,
+        action: "review",
+        label: t("settings.restore.choose_generation"),
+      } as const)
+    : ({
+        message,
+        action: "rescan",
+        label: t("settings.backup.choose_other"),
+      } as const);
 }
 
 export function middlePath(path: string): string {

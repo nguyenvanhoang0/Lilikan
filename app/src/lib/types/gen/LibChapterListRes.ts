@@ -8,4 +8,8 @@ export type LibChapterListRes = { chapters: Array<Chapter>,
 /**
  * Dấu thứ tự kể đọc cùng lượt, để gửi lại cho `lib_chapters_move`. Chỉ có khi hỏi cả Truyện.
  */
-stamp: string | null, };
+stamp: string | null, 
+/**
+ * Số của Chương đầu tiên trong dãy chính, để bước xem trước đánh số như lõi.
+ */
+first_chapter_no: number, };

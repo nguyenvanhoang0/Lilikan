@@ -5,22 +5,22 @@
 - **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:53, câu 11 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md): bản đầu có, hỏi lại trước khi xóa. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md). TL sửa 1/1 theo mô phỏng [#1853](https://github.com/nguyenvanhoang0/Lilikan/pull/1853). TL sửa 1/1 theo mô phỏng [#1862](https://github.com/nguyenvanhoang0/Lilikan/pull/1862). TL sửa 1/1 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1830.md).
 
 - **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N6), Hợp đồng, UI/UX · **Mô phỏng** #1862 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md), [P-F51](P-F51-muc-tieu-theo-ky.md); **Mở khóa** —
+- **Cần có trước** [P-F51](P-F51-muc-tieu-theo-ky.md) ([P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md) đã gộp #1679); **Mở khóa** —
 
 ## Mục lục đọc
 
-**8 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G60`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G60`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/sqlite/journal/nen/0001_n6_bo_ghi_phien.sql` | dòng 1–100 | 1–100 | 578 |
 | 2 | `docs/phat-trien/sqlite/journal/m08_journey/0001_khoi_tao.sql` | dòng 1–68 | 1–68 | 375 |
-| 3 | `src-tauri/src/journal.rs` | dòng 1–140 | 1–140 | 696 |
+| 3 | `src-tauri/src/journal.rs` | dòng 1–140 | 1–140 | 695 |
 | 4 | `docs/phat-trien/sqlite/so_chu_so_huu.toml` | dòng 907–1002 | 907–1002 | 191 |
-| 5 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 290–333 | 290–333 | 991 |
+| 5 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 290–333 | 290–333 | 1.121 |
 | 6 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 420–468 | 420–468 | 216 |
-| 7 | `src-tauri/src/journal.rs` | dòng 222–250 | 222–250 | 183 |
-| 8 | `src-tauri/src/journal/worker.rs` | dòng 65–166 | 65–166 | 665 |
+| 7 | `src-tauri/src/journal.rs` | dòng 222–250 | 222–250 | 99 |
+| 8 | `src-tauri/src/journal/worker.rs` | dòng 65–166 | 65–166 | 696 |
 
 ## Mục tiêu
 

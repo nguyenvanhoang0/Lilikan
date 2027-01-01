@@ -22,6 +22,8 @@ pub(super) mod rebuild_rows;
 mod relocation;
 mod rename;
 mod resume;
+mod split_text;
+mod text_move;
 mod word_count;
 pub(super) use check_dismissals::same_dismissal;
 pub use check_dismissals::{
@@ -40,6 +42,8 @@ pub use resume::{
 };
 
 pub(super) use resume::retarget_resume_points;
+pub(super) use split_text::{SplitText, remove_split_doc, split_text, write_moved_text};
+pub(super) use text_move::EditorTextMove;
 pub(super) use word_count::count_content_words;
 
 use super::{
@@ -636,6 +640,56 @@ pub(super) fn record_content_write(
 /// Bên gọi quyết định commit hay rollback cả Doc và thay đổi đi cùng.
 pub fn create_doc(tx: &Transaction<'_>, req: EdDocCreateReq) -> Result<EdDocCreateRes, AppError> {
     create_doc_in_transaction(tx, req, false)
+}
+
+/// Tạo Bản thảo có sẵn nội dung trong giao dịch của bên gọi, kèm một lượt ghi duy nhất sau Doc trắng.
+/// Mọi đoạn nhận ID mới, để Doc nguồn và Bản thảo không trùng ID đoạn. Không mở lại Bản thảo trống.
+/// Bên gọi phải tự nhận lượt gửi lại trước khi gọi: Doc đã có theo `op_id` trả `conflict.state`, vì ghi
+/// tiếp sẽ đè lên chữ tác giả đã gõ. Doc không thuộc loại `prose` trả `input.invalid`.
+pub fn create_filled_draft(
+    tx: &Transaction<'_>,
+    req: EdDocCreateReq,
+    mut content: Value,
+) -> Result<DocTarget, AppError> {
+    if req.doc_kind != DocKind::Prose {
+        return Err(AppError::new("input.invalid").with_detail("Only a prose doc can be prefilled"));
+    }
+    let (op_id, context_id) = (req.op_id, req.context_id);
+    if creation_recorded(tx, &req, DocId(op_id.0))? {
+        return Err(op_conflict());
+    }
+    let created = create_doc(tx, req)?;
+    let target = DocTarget {
+        context_id,
+        doc_id: created.doc_id,
+    };
+    let blank = n4_versions::read_working_revision(tx, context_id, target.doc_id)?;
+    renew_block_ids(&mut content);
+    // Doc vừa tạo trong giao dịch này nên chưa thể có neo nào cần dò.
+    Editor::write_doc(
+        tx,
+        DocWrite {
+            op_id,
+            target,
+            expected_rev: blank.revision_id,
+            save_kind: SaveKind::Manual,
+            content,
+        },
+        false,
+        &[],
+        utc_now,
+    )?;
+    Ok(target)
+}
+
+// Chỉ đi theo `content`: dấu định dạng và liên kết nằm ở `marks`, có ID thì là ID của đích.
+fn renew_block_ids(node: &mut Value) {
+    if let Some(id) = node.pointer_mut("/attrs/id") {
+        *id = json!(Uuid::new_v4());
+    }
+    if let Some(children) = node.get_mut("content").and_then(Value::as_array_mut) {
+        children.iter_mut().for_each(renew_block_ids);
+    }
 }
 
 fn create_doc_in_transaction(

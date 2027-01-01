@@ -9,4 +9,8 @@ last_opened_utc_ms: number | null, folder_exists: boolean, is_current: boolean, 
 /**
  * Kho chính khi kho này là bản sao hoặc đã bị thay; rỗng khi chính nó là kho chính.
  */
-primary_folder: string | null, };
+primary_folder: string | null, 
+/**
+ * Lượt lưu có chữ mới sau cùng; rỗng khi chưa viết gì ở kho này.
+ */
+last_written_utc_ms: number | null, };

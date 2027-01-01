@@ -2,9 +2,10 @@
 //! `wiki_profile_get`.
 use super::*;
 use crate::{
+    contracts::profile_merge::ProfileMergeHook,
     foundation::n1_vault::provenance::list_provenance,
     modules::m02_wiki::{
-        copy::{self, CopyOutcome},
+        copy::{self, CopyOutcome, MovedUses},
         scope,
     },
 };
@@ -97,6 +98,30 @@ pub struct WikiProfileCopyReq {
     pub profile_id: Uuid,
     /// Truyện nhận bản sao.
     pub story_id: Uuid,
+    /// Chuyển mọi chỗ của Truyện đang trỏ hồ sơ sang bản sao rồi thôi dùng hồ sơ. Vắng là không. Chỉ
+    /// nhận khi hồ sơ ở Thư viện.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub take_over: Option<bool>,
+}
+
+/// Số chỗ của Truyện chuyển từ hồ sơ Dùng chung sang bản riêng.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WikiMovedUses {
+    /// Chỗ nối trong bài, gồm cả chỗ cần gắn lại.
+    pub text_links: u32,
+    /// Chỗ trong trường của các hồ sơ thuộc Truyện.
+    pub attribute_refs: u32,
+}
+
+impl From<MovedUses> for WikiMovedUses {
+    fn from(moved: MovedUses) -> Self {
+        Self {
+            text_links: moved.text_links,
+            attribute_refs: moved.attribute_refs,
+        }
+    }
 }
 
 /// Một hồ sơ mà bản sao không tham chiếu tới được.
@@ -129,18 +154,25 @@ pub struct WikiProfileCopyRes {
     pub omitted_refs: Vec<WikiOmittedRef>,
     /// Trường không chép được, mỗi trường một dòng.
     pub omitted_fields: Vec<WikiOmittedField>,
-    /// Lượt gửi lại: hai danh sách trên trống vì không còn biết, không phải vì chép đủ.
+    /// Số chỗ đã chuyển. Trống khi không gửi `take_over`, và khi gửi lại.
+    pub moved: Option<WikiMovedUses>,
+    /// Lượt gửi lại: phần bị bỏ và số chỗ đã chuyển trống vì không còn biết, không phải vì chép đủ.
     pub replayed: bool,
 }
 
 /// Sao chép hồ sơ sang một Truyện, có dấu nguồn. Hồ sơ ở Lưu trữ trả `conflict.state`; giữ nguyên
-/// lỗi từ `copy_profile`.
+/// lỗi từ `copy_profile`, hoặc từ `copy_and_take_over` khi có `take_over`.
 pub fn wiki_profile_copy(
     vault: &Vault,
     req: WikiProfileCopyReq,
     now: UtcMs,
 ) -> Result<WikiProfileCopyRes, AppError> {
-    let report = copy::copy_profile(vault, req.op_id, req.profile_id, req.story_id, now)?;
+    let copy = if req.take_over.unwrap_or_default() {
+        copy::copy_and_take_over
+    } else {
+        copy::copy_profile
+    };
+    let report = copy(vault, req.op_id, req.profile_id, req.story_id, now)?;
     let (omissions, replayed) = match report.outcome {
         CopyOutcome::Created(omissions) => (omissions, false),
         CopyOutcome::Replayed => (copy::Omissions::default(), true),
@@ -163,8 +195,70 @@ pub fn wiki_profile_copy(
                 name: field.name,
             })
             .collect(),
+        moved: report.moved.map(Into::into),
         replayed,
     })
+}
+
+/// Yêu cầu xem trước lượt sao chép kèm nhận chỗ nối.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WikiProfileTakeOverPreviewReq {
+    /// ID hồ sơ ở Thư viện.
+    pub profile_id: Uuid,
+    /// Truyện sẽ có bản riêng.
+    pub story_id: Uuid,
+}
+
+/// Số chỗ sẽ chuyển sang bản riêng, cùng cách đếm với `moved` của lượt sao chép.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WikiProfileTakeOverPreviewRes {
+    /// Chỗ nối trong bài, gồm cả chỗ cần gắn lại.
+    pub text_links: u32,
+    /// Chỗ trong trường của các hồ sơ thuộc Truyện.
+    pub attribute_refs: u32,
+}
+
+/// Đọc số chỗ sẽ chuyển nếu sao chép ngay lúc này, không ghi gì. Giữ nguyên lỗi từ
+/// `preview_take_over`.
+pub fn wiki_profile_take_over_preview(
+    vault: &Vault,
+    req: WikiProfileTakeOverPreviewReq,
+) -> Result<WikiProfileTakeOverPreviewRes, AppError> {
+    let uses = copy::preview_take_over(vault, req.profile_id, req.story_id)?;
+    Ok(WikiProfileTakeOverPreviewRes {
+        text_links: uses.text_links,
+        attribute_refs: uses.attribute_refs,
+    })
+}
+
+/// Yêu cầu hoàn tác một lượt sao chép có nhận chỗ nối.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WikiProfileTakeOverUndoReq {
+    /// ID lượt ghi, cũng là lượt cất bản riêng.
+    pub op_id: OpId,
+    /// Lượt sao chép cần hoàn tác, cũng là ID bản riêng.
+    pub copy_op_id: OpId,
+}
+
+/// Kết quả hoàn tác một lượt sao chép có nhận chỗ nối.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WikiProfileTakeOverUndoRes {}
+
+/// Trả mọi chỗ về hồ sơ Dùng chung và cất bản riêng. Bản riêng đang giữ quan hệ, cấp bậc, kỹ năng,
+/// mệnh đề hay dữ kiện thì `conflict.state`, mỗi loại một dòng ở `fields`; giữ nguyên các lỗi khác từ
+/// `undo_take_over`.
+pub fn wiki_profile_take_over_undo(
+    vault: &Vault,
+    req: WikiProfileTakeOverUndoReq,
+    now: UtcMs,
+    hooks: &[&dyn ProfileMergeHook],
+) -> Result<WikiProfileTakeOverUndoRes, AppError> {
+    copy::undo_take_over(vault, req.op_id, req.copy_op_id, now, hooks)?;
+    Ok(WikiProfileTakeOverUndoRes {})
 }
 
 pub(super) fn used_in(conn: &Connection, id: Uuid) -> Result<Vec<WikiUsingStory>, AppError> {

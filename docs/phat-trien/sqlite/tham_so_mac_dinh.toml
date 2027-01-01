@@ -113,6 +113,7 @@ anh_canh_toi_da = { gia_tri = 12000, don_vi = "px", trang_thai = "thu", nguon = 
 anh_moi_luot = { gia_tri = 24, don_vi = "ảnh", trang_thai = "thu", nguon = "chủ dự án 23/12 (P-A50, PR #555)", mo_ta = "Số ảnh lib_image_list trả mỗi lượt khi vắng limit; màn đổi ảnh tải thêm khi cuộn" }
 ban_thao_moi_lan = { gia_tri = 10, don_vi = "dòng", trang_thai = "thu", nguon = "TL 22/12 (P-B59, mô phỏng #591)", mo_ta = "Số bản thảo mỗi lượt tải ở danh sách Bản thảo của Thư viện, Truyện, Quyển; bấm Hiện thêm thì tải thêm bấy nhiêu" }
 ban_thao_doi_moi_luot = { gia_tri = 200, don_vi = "bản", trang_thai = "thu", nguon = "TL 30/12 (P-A97)", mo_ta = "Số bản thảo tối đa của một lượt dời lib_drafts_move; vượt thì input.invalid" }
+nhan_chuong_moi_luot = { gia_tri = 300, don_vi = "Chương", trang_thai = "thu", nguon = "TL 1/1 (P-G61)", mo_ta = "Số Chương tối đa của một lượt đặt nhãn lib_progress_confirm_many; vượt thì input.invalid" }
 
 [kiem_tra]
 # Ngưỡng của khung Kiểm tra trong lúc viết (P-B98; chủ dự án chốt theo thiết kế 24/12). Đúng bằng ngưỡng câu, đoạn thì chưa báo.

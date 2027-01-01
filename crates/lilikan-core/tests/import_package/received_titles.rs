@@ -14,6 +14,9 @@ use serde_json::Value;
 
 use super::*;
 
+#[path = "received_titles/chapter_drafts.rs"]
+mod chapter_drafts;
+
 const TITLE: &str = "Lá thư gấp tư";
 const TAKE: &str = "take_incoming";
 const KEEP: &str = "keep_local";

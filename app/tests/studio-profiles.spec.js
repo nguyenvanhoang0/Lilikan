@@ -332,7 +332,7 @@ test("case 7: a narrow window asks first, and the new tab shows the profile", as
     name: "Không đủ chỗ để mở thêm khung",
   });
   await expect(asked).toContainText(
-    "Vùng viết hiện tại không đủ rộng cho khung phụ.",
+    "Vùng viết hiện tại không đủ rộng cho khung Phụ.",
   );
   await page.keyboard.press("Escape");
   await expect(asked).toHaveCount(0);
@@ -346,6 +346,38 @@ test("case 7: a narrow window asks first, and the new tab shows the profile", as
   await expect(page.getByRole("tab", { selected: true })).toContainText(
     "Ông Sáu",
   );
+});
+
+for (const name of ["Hủy", "Đóng"])
+  test(`P-F88 clicking «${name}» in the no-room question keeps the caret (23)`, async ({
+    page,
+  }) => {
+    await openStudio(page);
+    await page.setViewportSize({ width: 1100, height: 800 });
+    await openPalette(page, "@ông sáu");
+    await page.keyboard.press("Control+Enter");
+    const asked = page.getByRole("dialog", {
+      name: "Không đủ chỗ để mở thêm khung",
+    });
+    await button(asked, name).click();
+    await typesAtCaret(page);
+  });
+
+test("P-F88 clicking «Thay khung Phụ đang mở» keeps the caret (23)", async ({
+  page,
+}) => {
+  await openStudio(page);
+  await openBeside(page, "@ông sáu", "Ông Sáu");
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await openPalette(page, "@hạnh");
+  await page.keyboard.press("Control+Enter");
+  const asked = page.getByRole("dialog", {
+    name: "Không đủ chỗ để mở thêm khung",
+  });
+  await button(asked, "Thay khung Phụ đang mở").click();
+  await expect(named(page, "Hạnh")).toBeVisible();
+  await expect(cells(page)).toHaveCount(2);
+  await typesAtCaret(page);
 });
 
 test("case 8: a link in the frame changes that frame only, by mouse and by keyboard", async ({

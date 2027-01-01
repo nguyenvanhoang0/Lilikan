@@ -412,7 +412,7 @@ test.describe("situations", () => {
     await expect(page.getByText(READ_ONLY)).toHaveCount(1);
     await expect(button(panel(page), "Cảnh dự kiến")).toBeDisabled();
     await selectParagraph(page, 1);
-    expect(await barNames(page)).toEqual(["Chép"]);
+    expect(await barNames(page)).toEqual(["Sao chép"]);
     await scene(page, "Nước dâng dưới cầu").click();
     await expect(marked(page)).toHaveCount(1);
     await button(panel(page), "Chương sau").click();

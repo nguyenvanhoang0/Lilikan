@@ -2,7 +2,7 @@
 use super::*;
 use crate::contracts::profile_merge::{
     MergePart, MergeSurvey, ProfileMerge, ProfileMergeHook, RelationDuplicate, ReviewItem,
-    ReviewKind,
+    ReviewKind, held_kinds,
 };
 use crate::foundation::n2_library::review;
 use rusqlite::Row;
@@ -116,6 +116,14 @@ struct Change {
     review_id: Option<Uuid>,
 }
 
+fn subject(state: &State) -> review::ShiftSubject<'static> {
+    // Dời hồ sơ chỉ cần khóa của dữ kiện, không dựng lại payload.
+    review::ShiftSubject::Fact {
+        id: state.id,
+        attribute: "",
+    }
+}
+
 /// Tính hàng nào chuyển hay bị cắt, chưa ghi gì.
 fn chain(
     source: Uuid,
@@ -226,6 +234,7 @@ impl FactsMerge<'_> {
         let mut view = View {
             profile: destination,
             units: vec![],
+            kept: Kept::default(),
             many: HashSet::new(),
         };
         for ((context, attribute, _), rows) in groups {
@@ -272,6 +281,7 @@ impl FactsMerge<'_> {
         let mut view = View {
             profile: Uuid::nil(),
             units: vec![],
+            kept: Kept::default(),
             many: HashSet::new(),
         };
         for pair in pairs {
@@ -314,6 +324,17 @@ impl ProfileMergeHook for FactsMerge<'_> {
     fn part(&self) -> &'static str {
         "m07_moc"
     }
+    // Dữ kiện đã gỡ không còn hiện ở đâu để tác giả dời đi, nên không giữ hồ sơ lại.
+    fn holdings(&self, tx: &Transaction, profile: Uuid) -> Result<Vec<&'static str>, AppError> {
+        held_kinds(
+            tx,
+            profile,
+            &[(
+                "facts",
+                "SELECT 1 FROM moc_fact_states WHERE profile_id=?1 AND removed_utc_ms IS NULL",
+            )],
+        )
+    }
     fn survey(
         &self,
         tx: &Transaction,
@@ -353,8 +374,12 @@ impl ProfileMergeHook for FactsMerge<'_> {
         for change in &mut log {
             change.after.write(tx)?;
             if change.moved {
-                change.review_id =
-                    review::move_shift_review(tx, change.after.id, op.source, op.destination)?;
+                change.review_id = review::move_shift_review(
+                    tx,
+                    subject(&change.after),
+                    op.source,
+                    op.destination,
+                )?;
             }
         }
         let log = if log.is_empty() {

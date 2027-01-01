@@ -1,10 +1,12 @@
 //! Kế hoạch truy vấn của các câu chạy theo từng sự kiện, và danh sách cột chưa mang được.
 use rusqlite::{Connection, Transaction, params};
+use serde_json::{Value, json};
 use uuid::Uuid;
 
 use super::{
     capture::{COLUMNS, check_columns, column_sql},
     load::{CLEAR_PLACED, CLEAR_POINT, ORDERS_OF, PLACED},
+    records::Record,
 };
 use crate::{
     common::{
@@ -46,7 +48,9 @@ fn with_story(test: impl FnOnce(&Transaction, Uuid, ContextId, Uuid)) {
         let event = create_event(tx, OpId::new(), context, "Trận Đông", None, 4)?;
         let time = EventTime {
             start: Mark::World(1.),
+            start_length_min: None,
             end: Some(Mark::World(2.)),
+            end_length_min: None,
         };
         set_event_time(tx, context, event, Some(time), 6)?;
         tx.pragma_update(None, "defer_foreign_keys", true)?;
@@ -263,4 +267,58 @@ fn finds_points_without_placement() {
             assert_eq!(refused(tx, story, sql), orphan, "{sql}");
         }
     });
+}
+
+// Nghiệm thu P-G84: ca 13, gói hỏng. Độ dài không dương, cách nhập lạ, hay độ dài không có mốc thì
+// từ chối cả gói trước lô ghi đầu.
+#[test]
+fn refuses_broken_mark_precision() {
+    let id = Uuid::from_u128(1);
+    let event = |start: Value| {
+        json!({"kind": "cal_event", "codec_version": 1, "id": id, "owner_scope_id": id,
+            "context_id": id, "created_utc_ms": 1, "title": "Vỡ đê", "summary": null,
+            "placement": {"placement_id": id, "start": start, "end": null, "confirmed_utc_ms": 1},
+            "tellings": []})
+    };
+    let point = |more: Value| {
+        let mut point = json!({"point_id": id, "world_min": 5.});
+        point
+            .as_object_mut()
+            .unwrap()
+            .extend(more.as_object().unwrap().clone());
+        event(point)
+    };
+    let origin = |more: Value| {
+        let mut origin = json!({"kind": "cal_story_origin", "codec_version": 1, "id": id,
+            "owner_scope_id": id, "world_start_mark": null, "narrator_mark": "[\"w\",5]",
+            "gap_threshold_min": null});
+        origin
+            .as_object_mut()
+            .unwrap()
+            .extend(more.as_object().unwrap().clone());
+        origin
+    };
+    for good in [
+        point(json!({})),
+        point(json!({"length_min": 1440., "coordinate_kind": "calendar"})),
+        origin(json!({})),
+        origin(json!({"narrator_length_min": 1440., "narrator_coordinate_kind": "calendar"})),
+    ] {
+        assert!(Record::decode(&good).is_ok(), "{good}");
+    }
+    for bad in [
+        point(json!({"length_min": 0.})),
+        point(json!({"length_min": -1440.})),
+        point(json!({"coordinate_kind": "relative"})),
+        origin(json!({"narrator_length_min": 0.})),
+        origin(json!({"narrator_coordinate_kind": "relative"})),
+        origin(json!({"world_start_length_min": 1440.})),
+        origin(json!({"world_start_coordinate_kind": "calendar"})),
+    ] {
+        assert_eq!(
+            Record::decode(&bad).unwrap_err().code,
+            "io.unreadable",
+            "{bad}"
+        );
+    }
 }

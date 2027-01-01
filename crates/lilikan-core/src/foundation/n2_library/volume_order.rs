@@ -65,11 +65,7 @@ fn move_volume(tx: &Transaction<'_>, req: &LibVolumeMoveReq, now: UtcMs) -> Resu
         require_volume(tx, req.story_id, before)?;
     }
     let volumes = read_volumes(tx, req.story_id)?;
-    if req.before_volume_id == Some(req.volume_id)
-        || next_volume(&volumes, req.volume_id) == req.before_volume_id
-    {
-        return Err(AppError::new("input.invalid").with_detail("Volume is already in that place"));
-    }
+    require_new_place(&volumes, req.volume_id, req.before_volume_id)?;
     let (from, to) = place_before(tx, req.story_id, req.volume_id, req.before_volume_id)?;
     let change = Change {
         object_id: req.volume_id.0,
@@ -104,6 +100,18 @@ fn move_recorded(tx: &Transaction<'_>, req: &LibVolumeMoveReq) -> Result<bool, A
         Some(false) => Err(AppError::new("conflict.state").with_detail("op_id already used")),
         found => Ok(found.is_some()),
     }
+}
+
+/// Trả `input.invalid` khi Quyển đã đứng ngay trước `before`, hoặc `before` là chính nó.
+pub(super) fn require_new_place(
+    volumes: &[Volume],
+    volume: VolumeId,
+    before: Option<VolumeId>,
+) -> Result<(), AppError> {
+    if before == Some(volume) || next_volume(volumes, volume) == before {
+        return Err(AppError::new("input.invalid").with_detail("Volume is already in that place"));
+    }
+    Ok(())
 }
 
 fn next_volume(volumes: &[Volume], volume: VolumeId) -> Option<VolumeId> {
@@ -165,7 +173,7 @@ fn set_volume_key(tx: &Transaction<'_>, volume: VolumeId, key: &str) -> Result<(
 }
 
 /// Đặt Quyển trước `next`. Trả khóa cũ và khóa mới.
-fn place_before(
+pub(super) fn place_before(
     tx: &Transaction<'_>,
     story: StoryId,
     volume: VolumeId,

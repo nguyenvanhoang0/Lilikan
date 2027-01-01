@@ -41,6 +41,7 @@
     readonly home: VolumeId | null;
     readonly story: StoryDetails;
     readonly chapters: readonly Chapter[];
+    readonly first_chapter_no: number;
   }
 
   const props: Props = $props();
@@ -63,10 +64,12 @@
   const name = $derived(draftName(seen?.title ?? draft.title));
   const volumes = $derived(seen?.story.volumes ?? []);
   const number = $derived(
-    previewNumber(volumes, seen?.chapters ?? [], {
-      volume_id: volumeId,
-      after_chapter_id: afterId,
-    }),
+    previewNumber(
+      volumes,
+      seen?.chapters ?? [],
+      { volume_id: volumeId, after_chapter_id: afterId },
+      seen?.first_chapter_no ?? 1,
+    ),
   );
 
   function chapterName({ title, chapter_no }: Chapter): string {
@@ -131,16 +134,23 @@
   async function read(): Promise<Snapshot | null> {
     const place = await library.findDoc(draft.target);
     if (place?.kind !== "draft" || place.story_id === null) return null;
-    const [story, chapters] = await Promise.all([
+    const [story, { chapters, first_chapter_no }] = await Promise.all([
       library.getStory(place.story_id),
       library.listChapters(place.story_id, { kind: "story" }),
     ]);
-    return { title: place.title, home: place.volume_id, story, chapters };
+    return {
+      title: place.title,
+      home: place.volume_id,
+      story,
+      chapters,
+      first_chapter_no,
+    };
   }
 
   // Những gì quyết định số Chương và chữ ở bước xem trước.
-  function imprint({ story, chapters }: Snapshot): string {
+  function imprint({ story, chapters, first_chapter_no }: Snapshot): string {
     return JSON.stringify([
+      first_chapter_no,
       story.volumes.map((item) => [item.volume_id, item.title]),
       chapters.map((item) => [
         item.chapter_id,

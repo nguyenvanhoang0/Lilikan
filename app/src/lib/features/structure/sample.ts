@@ -207,6 +207,7 @@ function initial(situation: ViewState): Structure {
     story_title: STORY?.title ?? "",
     branch_title: "nhánh chính",
     kinds: KINDS,
+    first_chapter_no: 1,
     progress_read: true,
     reader_marks_read: true,
   };
