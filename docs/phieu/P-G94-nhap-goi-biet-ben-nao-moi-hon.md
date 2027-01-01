@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2027-01-01 14:32 (UTC+07:00)
 - **Ảnh hưởng đến** nhập gói giữa hai máy.
-- **Bản sửa của** Không có. [đối chiếu mục đích 1/1 14:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1420-nhap-xuat.md), MD-363 (ý 2, 3), MD-364. Chủ dự án chốt 1/1 15:11: câu 58. TL sửa 1/1 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1430.md). TL sửa 1/1 theo mô phỏng [#1844](https://github.com/nguyenvanhoang0/Lilikan/pull/1844). TL sửa 1/1 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1530.md). TL sửa 31/12 theo mô phỏng [#1844](https://github.com/nguyenvanhoang0/Lilikan/pull/1844).
+- **Bản sửa của** Không có. [đối chiếu mục đích 1/1 14:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1420-nhap-xuat.md), MD-363 (ý 2, 3), MD-364. Chủ dự án chốt 1/1 15:11: câu 58. TL sửa 1/1 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1430.md). TL sửa 1/1 theo mô phỏng [#1844](https://github.com/nguyenvanhoang0/Lilikan/pull/1844). TL sửa 1/1 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1530.md). TL sửa 1/1 theo mô phỏng [#1851](https://github.com/nguyenvanhoang0/Lilikan/pull/1851). TL sửa 1/1 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1630.md). TL sửa 31/12 theo mô phỏng [#1851](https://github.com/nguyenvanhoang0/Lilikan/pull/1851). TL sửa 1/1 theo câu hỏi ở [#1836](https://github.com/nguyenvanhoang0/Lilikan/pull/1836) (P-F98).
 
-- **Làn** A · **Bước** Đợt 5 (trước beta) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng, UI/UX · **Mô phỏng** #1844 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (trước beta) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng, UI/UX · **Mô phỏng** #1851 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A86](P-A86-lay-ban-goi-mang-neo-theo.md), [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md), [P-F98](P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**9 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G94`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**11 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G94`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -22,6 +22,8 @@
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1342–1376 | 1342–1376 | 105 |
 | 8 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 245–310 | 245–310 | 308 |
 | 9 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 140–200 | 140–200 | 264 |
+| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/records.rs` | dòng 205–262 | 205–262 | 198 |
+| 11 | `crates/lilikan-core/src/foundation/n4_versions/rebuild_rows.rs` | dòng 44–67 | 44–67 | 92 |
 
 ## Mục tiêu
 
@@ -48,6 +50,8 @@ Ban ngày ở nhà sửa 10 Chương cũ, tối viết nốt Chương 14 trên m
 | 4 | Hai bên cùng sửa; không đủ lịch sử để so (gói cũ, không có mốc chung) | — | `both`: hỏi, «Cả hai máy đều sửa»; `unknown`: hỏi, «Hai bên khác nhau» |
 | 3b | Như 3, không đổi gì ở bảng rồi bấm Nhập | giữa lượt ghi | Chương nhận bản trong gói; bản cũ ở máy này vẫn trong lịch sử; tên đã nối, cảnh, ghi chú của Chương trong gói vào theo, đúng chỗ ([P-A86](P-A86-lay-ban-goi-mang-neo-theo.md)); kết quả nêu tên Chương đã nhận |
 | 3c | Máy kia chỉ tự lưu khi gõ, không đóng phiên lần nào; viết thêm 2.000 tiếng rồi xuất gói | — | vẫn `incoming_ahead`: gói thường bỏ các mốc tự lưu, nên phải so bằng danh sách mã mốc ở Hợp đồng |
+| 3d | Tối thứ hai viết Chương 14 ở máy xách tay, sáng nhập, «Nhận»; tối thứ ba viết tiếp ở máy xách tay, xuất gói thường; sáng thứ tư nhập lại, máy nhà không sửa gì | — | `incoming_ahead`, chọn sẵn «Nhận»: mốc đã nhận hôm trước nhận ra nhau qua khóa nội dung trong `lineage` |
+| 3e | Như 3d nhưng nhà viết tiếp sau khi Nhận, rồi nhập gói của nhà sang máy xách tay (không sửa gì) | — | ở máy xách tay: `incoming_ahead` |
 | 5 | Hồ sơ Wiki, ý tưởng | — | luôn `unknown`, «Hai bên khác nhau», vì không có lịch sử |
 | 6 | Chữ giống nhau mà tên, nhãn, chỗ đứng khác | — | theo luật của P-G28, không gắn hướng theo chữ |
 | 7 | Đã chọn Giữ, hôm sau nhập gói mới của máy kia vẫn mang bản cũ đó | — | không hỏi lại |
@@ -59,15 +63,17 @@ Ban ngày ở nhà sửa 10 Chương cũ, tối viết nốt Chương 14 trên m
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/import/`, `crates/lilikan-core/src/foundation/n2_library/` (cấp lại khóa Chương) và bộ thử; `src-tauri/src/import_export.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (trường mới của xem trước, phiếu cho phép), `docs/phat-trien/sqlite/danh_muc_ma.toml` (một khóa, phiếu cho phép); `crates/lilikan-core/src/foundation/n1_vault/package/` (trường `lineage`), `n6_framework/configuration/` (đọc, ghi khóa đó); `app/src/lib/features/transfer/`, `app/src/lib/bridge/`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/foundation/n1_vault/import/`, `crates/lilikan-core/src/foundation/n2_library/` (cấp lại khóa Chương) và bộ thử; `src-tauri/src/import_export.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (trường mới của xem trước, phiếu cho phép), `docs/phat-trien/sqlite/danh_muc_ma.toml` (một khóa, phiếu cho phép); `crates/lilikan-core/src/foundation/n1_vault/package/` (trường `lineage`), `n4_versions/rebuild_rows.rs` (nhận trường đó), `n6_framework/configuration/` (đọc, ghi khóa đó); `app/src/lib/features/transfer/`, `app/src/lib/bridge/`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
-- **So theo mốc chung cuối cùng.** Mỗi bên có một danh sách mã mốc theo thứ tự ghi. Mốc chung là mốc cùng mã; mốc loại `import` thì cùng khóa nội dung cũng tính, vì nhận từ gói cấp mã mới. Sau mốc chung cuối cùng, bên nào còn mốc là bên đó đã sửa: chỉ gói có thì `incoming_ahead`, chỉ máy này có thì `local_ahead`, cả hai có thì `both`, không có mốc chung thì `unknown`. Khôi phục bản cũ là một mốc mới, nên tính là đã sửa (ca 2b, 2c). Không so bằng giờ.
-- **Gói phải mang đủ danh sách đó:** xuất thường (`HistoryPolicy::Automatic`) bỏ các mốc tự lưu không ai giữ, nên hai máy sẽ hay rơi về `both`. Thêm vào bản ghi đầu Doc một trường `lineage`: tối đa 500 mã mốc gần nhất, không kèm chữ. Gói cũ không có trường này thì so trên các mốc đang có.
-- **Trường trả về:** `ImportItem` thêm `direction` (bốn mã trên); `ImportPreview` thêm danh sách nhóm Chương mới, mỗi nhóm gồm số Chương và Chương đứng trước nó (ca 8).
-- **Ca 7:** nhớ cặp (mã Chương, khóa nội dung đã từ chối) ở `local_settings`, khóa mới `import.declined` kiểu chữ (JSON, tối đa 500 cặp, bỏ cặp cũ nhất), nên không đi theo sao lưu. Khóa phải khai ở `[setting.local]` của `danh_muc_ma.toml`. Mục đã Giữ nằm trong dòng gom của ca 2, mở ra vẫn đổi sang «Nhận» được.
+- **So theo mốc chung cuối cùng.** Mỗi bên có một dãy mốc của bản chính, theo thứ tự ghi. Hai mốc là một khi cùng mã, hoặc khi ít nhất một bên là loại `import` và cùng khóa nội dung (nhận từ gói cấp mã mới). Ghép hai dãy theo **dãy con chung dài nhất, giữ thứ tự**; còn nhiều cách dài bằng nhau thì lấy cặp đứng sớm nhất. Mốc chung cuối cùng là cặp cuối của cách ghép đó. Sau nó, chỉ gói còn mốc thì `incoming_ahead`, chỉ máy này còn mốc thì `local_ahead`, cả hai còn thì `both`, không có cặp nào thì `unknown`. Không được lấy thẳng «cặp giống nhau muộn nhất»: nhà khôi phục về bản cũ thì mốc khôi phục sẽ khớp ngược vào mốc `import` đầu dãy của máy kia, `both` hóa thành `incoming_ahead` và chữ vừa khôi phục bị đè (ca 2b, 2c). Không so bằng giờ.
+- **Gói phải mang đủ dãy đó:** xuất thường (`HistoryPolicy::Automatic`) bỏ các mốc tự lưu không ai giữ. Thêm vào bản ghi đầu Doc (`doc_head`) một trường `lineage`: tối đa 500 mốc gần nhất của bản chính, mỗi mốc gồm mã, khóa nội dung, loại; không kèm chữ. Gói cũ không có trường này thì so trên các mốc đang có; mốc chung nằm ngoài 500 thì `unknown`.
+- **Trường lạ bị từ chối:** hai bộ đọc trả `io.unreadable` với cột không có trong bảng. Khai `lineage` là phần kèm của `doc_head` ở cả hai chỗ: `restore_record` (`n4_versions/rebuild_rows.rs`, tham số cuối của `rows.apply`) và lượt so ở `import/records.rs`. Có ca phục hồi kho từ gói mang `lineage`. Bản app trước phiếu này không đọc được gói mới: chấp nhận vì chưa phát hành, ghi ở Bàn giao.
+- **Chi phí (ca 12):** chỉ ghép dãy của Chương khác chữ, bỏ đoạn đầu trùng nhau trước.
+- **Trường trả về:** `ImportItem` thêm `direction` (bốn mã trên) và `local_title` (tên đang ở máy này; màn nối luôn câu «Tên: … → …» của [P-F98](P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md) ca 1b); `ImportPreview` thêm `new_chapter_groups`, mỗi nhóm gồm `count` và `after_title` (trống là đứng đầu) cho ca 8.
+- **Ca 7:** nhớ cặp (mã Chương, khóa nội dung đã từ chối) ở `local_settings`, khóa mới `import.declined` kiểu chữ (JSON, tối đa 500 cặp, bỏ cặp cũ nhất), nên không đi theo sao lưu. Ghi trong **cùng giao dịch** nhập bằng một hàm nội bộ của N6 nhận giao dịch (lệnh `cfg_local_set` tự mở giao dịch riêng nên không dùng được); hàm đó lo bỏ trùng và cắt còn 500. Khóa phải khai ở `[setting.local]` của `danh_muc_ma.toml`. Mục đã Giữ nằm trong dòng gom của ca 2, mở ra vẫn đổi sang «Nhận» được.
 - **Chọn sẵn (đã chốt 1/1):** Chương, bản thảo «Gói mới hơn» thì chọn sẵn «Nhận từ gói»; mọi mục còn lại, gồm «Cả hai máy đều sửa», hồ sơ Wiki, ý tưởng, chọn sẵn «Giữ trong kho». B4 dòng 201 ghi khác: ghi Chỗ lệch.
 - Ca 8, 11: [P-A70](P-A70-khoa-trung-sau-hoan-tac-doi.md) viết luật tránh trùng khóa ngay trong `undo_move_chapters`; tách phần đó thành một hàm của N2 cho lượt nhập gọi trong cùng giao dịch. Nay `import/apply.rs` ghi thẳng `chapter_placement`.
 - Bảng mục trùng: bản sao thiết kế chưa vẽ nhãn hướng, ghi Chỗ lệch.
