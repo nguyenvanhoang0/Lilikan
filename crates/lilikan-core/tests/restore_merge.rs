@@ -630,10 +630,11 @@ fn a_shared_profile_comes_from_the_latest_package() {
     new.assert_same(&old);
 }
 
-/// Ý «Lá thư» của Thư viện gắn ở một Bản thảo của mỗi Truyện.
+/// Ý «Lá thư» của Thư viện gắn ở một Bản thảo của mỗi Truyện và ở một bản thảo độc lập.
 struct Letter {
     old: Machine,
     stories: [Uuid; 2],
+    loose: DocTarget,
     idea: Uuid,
     library: PathBuf,
 }
@@ -646,10 +647,13 @@ impl Letter {
         for story in stories {
             old.attach(idea, old.draft(story, "Cảnh đọc thư."));
         }
+        let loose = old.draft(old.library(), "Nháp về lá thư.");
+        old.attach(idea, loose);
         let library = old.library_package();
         Self {
             old,
             stories,
+            loose,
             idea,
             library,
         }
@@ -662,7 +666,7 @@ impl Letter {
     }
 }
 
-// Ca 11d: tối qua chỉ viết Truyện A; chỗ dùng ý ở Truyện B còn nguyên, chữ của ý theo gói A.
+// Ca 11d: tối qua chỉ viết Truyện A; chỗ dùng ý ở Truyện B và ở bản thảo độc lập còn nguyên, chữ của ý theo gói A.
 #[test]
 fn uses_in_an_untouched_story_survive() {
     let case = Letter::new();
@@ -671,7 +675,7 @@ fn uses_in_an_untouched_story_survive() {
     let packages = [newer(story_scope(case.stories[0]), &[&package])];
     let (new, restored) = restore(&case.library, &packages);
     assert_eq!((restored.merged.len(), restored.skipped.len()), (1, 0));
-    assert_eq!(new.uses(case.idea), 3);
+    assert_eq!(new.uses(case.idea), 4);
     new.assert_same(&case.old);
 }
 
@@ -687,6 +691,19 @@ fn uses_follow_the_package_of_their_own_story() {
     ];
     let (new, restored) = restore(&case.library, &packages);
     assert_eq!((restored.merged.len(), restored.skipped.len()), (2, 0));
+    assert_eq!(new.uses(case.idea), 5);
+    new.assert_same(&case.old);
+}
+
+// Kề ca 11d và 12: bản thảo độc lập đang gắn ý vào Truyện thì chỗ gắn đi theo nó, không còn chỗ cũ ở Thư viện.
+#[test]
+fn a_use_follows_its_draft_into_a_story() {
+    let case = Letter::new();
+    case.old.move_draft(case.loose, case.stories[0]);
+    let package = case.write_evening(case.stories[0]);
+    let packages = [newer(story_scope(case.stories[0]), &[&package])];
+    let (new, restored) = restore(&case.library, &packages);
+    assert_eq!((restored.merged.len(), restored.skipped.len()), (1, 0));
     assert_eq!(new.uses(case.idea), 4);
     new.assert_same(&case.old);
 }

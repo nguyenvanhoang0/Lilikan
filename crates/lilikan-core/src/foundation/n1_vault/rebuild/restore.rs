@@ -1,6 +1,7 @@
 //! Điều phối dựng Workspace mới. Sổ trên máy do adapter thực hiện giao diện đăng ký.
 
 use std::{
+    collections::BTreeSet,
     fs::{self, File, OpenOptions},
     io,
     path::{Path, PathBuf},
@@ -11,7 +12,7 @@ use uuid::Uuid;
 
 use super::{
     super::{
-        backup::{check_location, published_with},
+        backup::{check_location, destination_of, highest_commit_seq, published_with},
         file_errors::with_file_retry,
         package::{
             PackageFile, PackageFileKind, PackageManifest, PackageScope, RestoreCodecRegistry,
@@ -122,6 +123,15 @@ impl VerifiedWorkspace<'_> {
     }
 }
 
+/// Chỗ máy này còn biết số mốc cũ của kho sắp dựng lại, ngoài nơi chứa gói được chọn.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct EarlierTraces {
+    /// Số mốc cuối của bản làm việc cũ, nếu còn đọc được.
+    pub workspace_seq: Option<i64>,
+    /// Các nơi kho đó sao lưu vào.
+    pub destinations: Vec<PathBuf>,
+}
+
 /// Giao diện giữa A17 và sổ duy nhất của B24. Mọi kiểm tra đồng thời và
 /// thay sổ thực hiện theo khóa P-B11. Dành ID không đưa kho vào danh sách.
 pub trait RestoreRegistry {
@@ -135,6 +145,16 @@ pub trait RestoreRegistry {
         _source_vault_id: Option<Uuid>,
     ) -> Result<Option<PathBuf>, AppError> {
         Ok(None)
+    }
+
+    /// Dấu vết số mốc của kho `vault_id` mà lượt này dựng lại với đúng mã cũ. Kho mới dựng phải đếm tiếp sau
+    /// chúng, để gói chụp trước lúc dựng không bị coi là mới hơn (P-G72, ca 6b).
+    fn earlier_traces(
+        &self,
+        _identity: &RestoreIdentity,
+        _vault_id: Uuid,
+    ) -> Result<EarlierTraces, AppError> {
+        Ok(EarlierTraces::default())
     }
 
     /// Đọc kết quả hoặc ý định có sẵn với cùng dấu và đích. Gói hoặc đích
@@ -268,11 +288,19 @@ pub(super) fn restore_vault(
             });
         }
     };
+    let known_seq = if identity.source_vault_id == Some(vault_id) {
+        let traces = registry.earlier_traces(&identity, vault_id)?;
+        known_commit_seq(&traces, &source_directory, vault_id, clock)
+    } else {
+        None
+    };
     let build = Build {
         library: &source_directory,
         stage: &directory,
         vault_id,
         folder: &identity.vault_folder,
+        known_seq,
+        replaces_damaged,
         codecs,
         clock,
     };
@@ -300,6 +328,28 @@ pub(super) fn restore_vault(
         merged,
         skipped,
     })
+}
+
+/// Số lớn nhất từng thấy của kho, hoặc rỗng khi không nơi nào còn dấu vết.
+fn known_commit_seq(
+    traces: &EarlierTraces,
+    package_directory: &Path,
+    vault_id: Uuid,
+    clock: &dyn Clock,
+) -> Option<i64> {
+    // Nơi chứa gói được chọn thường trùng một nơi đã biết: chỉ đọc mỗi nơi một lần.
+    let destinations: BTreeSet<_> = traces
+        .destinations
+        .iter()
+        .map(PathBuf::as_path)
+        .chain(destination_of(package_directory))
+        .map(|path| path.canonicalize().unwrap_or_else(|_| path.to_path_buf()))
+        .collect();
+    destinations
+        .iter()
+        .map(|path| highest_commit_seq(path, vault_id, clock))
+        .chain(traces.workspace_seq)
+        .max()
 }
 
 fn open_supported(
@@ -462,6 +512,9 @@ struct Build<'a> {
     stage: &'a Path,
     vault_id: Uuid,
     folder: &'a Path,
+    /// Số mốc lớn nhất từng thấy của kho; rỗng khi kho dựng ra mang mã mới.
+    known_seq: Option<i64>,
+    replaces_damaged: bool,
     codecs: &'a RestoreCodecRegistry<'a>,
     clock: &'a dyn Clock,
 }
@@ -570,13 +623,34 @@ impl Build<'_> {
         Some(merged)
     }
 
+    /// Số mốc của kho vừa dựng. Kho thay bản hỏng luôn đứng sau mọi số từng thấy. Kho giữ mã cũ trên máy mới chỉ
+    /// bước qua khi còn gói mới hơn phần đã lấy; không còn thì giữ số của gói như kho mang mã mới.
+    fn first_commit_seq(&self, source_seq: i64) -> Result<i64, AppError> {
+        match self.known_seq {
+            Some(known) if self.replaces_damaged || known > source_seq => {
+                known.max(source_seq).checked_add(1).ok_or_else(|| {
+                    AppError::new("io.unreadable").with_detail("Commit sequence is exhausted")
+                })
+            }
+            _ => Ok(source_seq),
+        }
+    }
+
     fn populate(&self, source: &MergedSource) -> Result<Stage, AppError> {
         #[cfg_attr(not(test), expect(unused_mut))]
         let mut stage = Stage::create(self.stage.to_path_buf(), self.clock)?;
         let package = &source.package;
+        let commit_seq = self.first_commit_seq(package.package.manifest.snapshot_commit_seq)?;
         let vault = Vault::open(&stage.directory)?;
         restore_assets(&source.assets, &stage.directory, self.clock)?;
-        let loaded = payload::populate(&vault, package, self.codecs, self.vault_id, self.folder);
+        let loaded = payload::populate(
+            &vault,
+            package,
+            self.codecs,
+            self.vault_id,
+            self.folder,
+            commit_seq,
+        );
         #[cfg(test)]
         let loaded = loaded.inspect_err(|error| {
             if crate::common::breakpoint::is_breakpoint(error, "rebuild.after_first_blob") {
@@ -587,7 +661,14 @@ impl Build<'_> {
         drop(vault);
 
         let vault = Vault::open(&stage.directory)?;
-        payload::verify(&vault, package, self.codecs, self.vault_id, self.folder)?;
+        payload::verify(
+            &vault,
+            package,
+            self.codecs,
+            self.vault_id,
+            self.folder,
+            commit_seq,
+        )?;
         verify_restored_assets(&stage.directory, &package.package.manifest, self.clock)?;
         drop(vault);
         Ok(stage)

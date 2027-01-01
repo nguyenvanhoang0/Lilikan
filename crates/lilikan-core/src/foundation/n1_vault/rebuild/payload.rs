@@ -44,6 +44,7 @@ pub(super) fn populate(
     codecs: &RestoreCodecRegistry<'_>,
     id: Uuid,
     folder: &Path,
+    commit_seq: i64,
 ) -> Result<(), AppError> {
     let manifest = &source.package.manifest;
     let folder = folder.to_str().ok_or_else(|| {
@@ -52,7 +53,7 @@ pub(super) fn populate(
     codecs.check_required_targets(&source.package.records, &source.module_records)?;
     let module_objects = module_object_ids(source);
     let now = vault.utc_now_ms()?;
-    vault.initialize_restored_workspace(manifest.snapshot_commit_seq, |tx| {
+    vault.initialize_restored_workspace(commit_seq, |tx| {
         let format: i64 = tx.pragma_query_value(None, "user_version", |row| row.get(0))?;
         tx.execute(
             "INSERT INTO vault_info
@@ -109,6 +110,7 @@ pub(super) fn verify(
     codecs: &RestoreCodecRegistry<'_>,
     id: Uuid,
     folder: &Path,
+    commit_seq: i64,
 ) -> Result<(), AppError> {
     let module_objects = module_object_ids(source);
     vault
@@ -119,10 +121,7 @@ pub(super) fn verify(
                 [],
                 |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
             )?;
-            if stored != *id.as_bytes()
-                || Path::new(&path) != folder
-                || seq != source.package.manifest.snapshot_commit_seq
-            {
+            if stored != *id.as_bytes() || Path::new(&path) != folder || seq != commit_seq {
                 return Err(unreadable(
                     "Restored vault identity, path or checkpoint differs",
                 ));

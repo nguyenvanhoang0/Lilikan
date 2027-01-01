@@ -6,7 +6,7 @@ use uuid::Uuid;
 
 use super::super::{
     file_errors::{sharing_violation, wait_while_busy, with_file_retry},
-    storage::{DbFile, Vault, WorkspaceHealth},
+    storage::{DbFile, Vault, WorkspaceHealth, workspace_commit_seq},
 };
 use crate::common::{clock::Clock, error::AppError};
 
@@ -18,6 +18,16 @@ pub fn is_damaged(directory: &Path, vault_id: Uuid, clock: &dyn Clock) -> Result
         WorkspaceHealth::Sound => Ok(false),
         WorkspaceHealth::Busy => Err(sharing_violation()),
     }
+}
+
+/// Số mốc cuối của bản làm việc hỏng, nếu tệp còn đọc được tới đó và còn mang mã kho này. Gọi sau `wait_closed`.
+pub fn last_commit_seq(directory: &Path, vault_id: Uuid) -> Option<i64> {
+    Vault::read_closed(directory, vault_id, |conn| {
+        workspace_commit_seq(&conn.unchecked_transaction()?)
+    })
+    .ok()
+    // Trang hỏng có thể vẫn đọc ra một số. Ngoài miền số nguyên của hợp đồng thì coi như không đọc được.
+    .filter(|seq| (0..1 << 53).contains(seq))
 }
 
 /// Chờ các luồng cuối của phiên vừa đóng nhả kho, để không dời thư mục dưới chân một kết nối đang mở.

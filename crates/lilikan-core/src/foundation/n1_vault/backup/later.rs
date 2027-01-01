@@ -1,5 +1,6 @@
 //! Gói Truyện và bản thảo rời chụp sau một gói Toàn Thư viện, cùng kho và cùng thư mục (P-G72).
-//! Chỉ đọc kê khai. Mới hay cũ so bằng `commit_seq`; giờ công bố chỉ để hiện.
+//! Chỉ đọc kê khai. Mới hay cũ so bằng `commit_seq`; giờ công bố chỉ để hiện. So được vì số của một mã kho
+//! không bao giờ lùi: kho dựng lại đếm tiếp từ số lớn nhất từng thấy (`highest_commit_seq`).
 
 use std::{
     cmp::Reverse,
@@ -159,6 +160,41 @@ pub fn newer_packages(selected: &Path, clock: &dyn Clock) -> Result<Vec<NewerPac
         }
     }
     Ok(newer)
+}
+
+/// Số mốc lớn nhất trong mọi gói đọc được kê khai của `vault_id` ở nơi sao lưu `destination`; không có gói nào
+/// thì 0. Nơi đang rút hay không đọc được cũng trả 0: nó không được chặn lượt phục hồi.
+pub(in crate::foundation::n1_vault) fn highest_commit_seq(
+    destination: &Path,
+    vault_id: Uuid,
+    clock: &dyn Clock,
+) -> i64 {
+    let io = StagingIo(Some(clock));
+    let vault_folder = destination.join("backup").join(vault_id.to_string());
+    let mut scopes = part_folders(&vault_folder, io).unwrap_or_default();
+    for (_, root) in uuid_directories(&vault_folder.join("library"), io).unwrap_or_default() {
+        scopes.push((PackageScope::Library, root));
+    }
+    let mut highest = 0;
+    for (scope, root) in scopes {
+        let Ok(folders) = generation_folders(&root, io) else {
+            continue;
+        };
+        for (generation, path) in folders.complete {
+            if let Ok(Peeked::Readable(found)) =
+                peek_generation(&path, generation, vault_id, scope, io)
+            {
+                highest = highest.max(found.generation.commit_seq);
+            }
+        }
+    }
+    highest
+}
+
+/// Nơi sao lưu chứa gói ở `<nơi lưu>/backup/<kho>/<loại>/<phạm vi>/<thế hệ>/package`. Gói đứng rời thì rỗng.
+pub(in crate::foundation::n1_vault) fn destination_of(package: &Path) -> Option<&Path> {
+    let folder = package.ancestors().nth(5)?;
+    (folder.file_name()? == "backup").then(|| folder.parent())?
 }
 
 fn part_folders(

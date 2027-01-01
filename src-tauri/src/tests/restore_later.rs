@@ -434,6 +434,171 @@ fn a_damaged_vault_gets_the_evening_in_place() {
     assert_eq!(status["receipt"]["later"], receipt["later"]);
 }
 
+/// Đóng app, làm hỏng bản làm việc rồi thay bằng `generation`. Trả app đã mở lại kho đó.
+fn replace_damaged(old: Writer, generation: &Path, include_later: bool, lost: bool) -> Writer {
+    let folder = old.app.call("vault_last_get", json!({}))["last_opened"]["vault_folder"].clone();
+    let Writer { root, app, usb } = old;
+    drop(app);
+    let data = root.path().join("old");
+    let [workspace]: [PathBuf; 1] = fs::read_dir(data.join("vaults"))
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .collect::<Vec<_>>()
+        .try_into()
+        .unwrap();
+    if lost {
+        damaged_vault::wreck(&workspace);
+    } else {
+        damaged_vault::wreck_table(&workspace, "content_blobs");
+    }
+    let app = Harness::with_picker(&data, None);
+    let (_, receipt) = restore(
+        &app,
+        &json!({ "directory": generation }),
+        Path::new(folder.as_str().unwrap()),
+        include_later,
+    );
+    assert_eq!(receipt["replaced"], true);
+    Writer { root, app, usb }
+}
+
+fn back_up_library(writer: &Writer, place: &PathBuf) -> (PathBuf, i64) {
+    let made = vault_discovery::back_up(&writer.app, place);
+    let directory = PathBuf::from(made["directory"].as_str().unwrap());
+    (directory, made["commit_seq"].as_i64().unwrap())
+}
+
+// Ca 6b: thay kho hỏng bằng bản cũ hơn rồi viết tiếp. Gói chụp trước lúc thay không được coi là mới hơn.
+#[test]
+fn packages_from_before_a_replacement_are_never_taken_as_later() {
+    for story_after in [true, false] {
+        let old = old_machine();
+        let [one, two] = ["Mùa gió chướng", "Bến cũ"].map(|title| {
+            let story = old.story(title);
+            old.chapter(&story, "Bản đầu.")
+        });
+        let (chosen, _) = back_up_library(&old, &old.usb);
+        for chapter in [&one, &two] {
+            for turn in 0..8 {
+                old.write(chapter, &format!("Thay nhầm tên {turn}."));
+            }
+        }
+        old.back_up_story(&one.story_id);
+        old.back_up_story(&two.story_id);
+        let (_, before) = back_up_library(&old, &old.usb);
+
+        let old = replace_damaged(old, &chosen, false, true);
+        assert!(has_text(&old.app, &two, "Bản đầu."));
+        old.write(&one, "Viết tiếp.");
+        let (_, after) = back_up_library(&old, &old.usb);
+        assert!(after > before, "{after} {before}");
+        if story_after {
+            old.write(&one, "Buổi cuối.");
+            old.back_up_story(&one.story_id);
+        }
+
+        let (app, folder) = old.new_machine("new");
+        let found = old.found(&app);
+        assert_eq!(found[0]["commit_seq"], json!(after));
+        let newest = found.iter().map(|entry| entry["commit_seq"].as_i64()).max();
+        assert_eq!(newest, Some(Some(after)));
+        if story_after {
+            assert_eq!(found[0]["later"]["stories"], 1, "{found:?}");
+        } else {
+            assert_eq!(found[0]["later"], Value::Null, "{found:?}");
+        }
+        let (_, receipt) = restore(&app, &found[0], &folder, true);
+        let taken = receipt["later"]["merged"].as_array().unwrap().len();
+        assert_eq!(taken, usize::from(story_after));
+        assert_eq!(receipt["later"]["skipped"], json!([]));
+        let last = if story_after {
+            "Buổi cuối."
+        } else {
+            "Viết tiếp."
+        };
+        assert!(has_text(&app, &one, last));
+        assert!(has_text(&app, &two, "Bản đầu."));
+    }
+}
+
+/// Nơi duy nhất còn biết số mốc lớn nhất của kho lúc thay, ngoài nơi chứa bản được chọn.
+#[derive(Clone, Copy, Debug)]
+enum Knows {
+    VaultFolder,
+    SavedDestination,
+    OldWorkspace,
+}
+
+// Ca 6b, từng nguồn biết số cũ một lượt.
+#[test]
+fn a_replaced_vault_counts_on_from_every_place_that_knew_it() {
+    for knows in [
+        Knows::VaultFolder,
+        Knows::SavedDestination,
+        Knows::OldWorkspace,
+    ] {
+        let old = old_machine();
+        let last = old.app.call("vault_last_get", json!({}));
+        let home = PathBuf::from(last["last_opened"]["vault_folder"].as_str().unwrap());
+        let usb = old.usb.clone();
+        let (chosen_place, other_place) = match knows {
+            Knows::SavedDestination => (&home, &usb),
+            _ => (&usb, &home),
+        };
+        let story = old.story("Mùa gió chướng");
+        let one = old.chapter(&story, "Bản đầu.");
+        let (chosen, first) = back_up_library(&old, chosen_place);
+        for turn in 0..8 {
+            old.write(&one, &format!("Thay nhầm tên {turn}."));
+        }
+        let only_workspace = matches!(knows, Knows::OldWorkspace);
+        let before = if only_workspace {
+            first + 8
+        } else {
+            back_up_library(&old, other_place).1
+        };
+        if matches!(knows, Knows::SavedDestination) {
+            damaged_vault::set(&old.app, "backup.destination", &json!(usb));
+        }
+        if matches!(knows, Knows::VaultFolder) {
+            // Thế hệ sau cùng hỏng thì không che thế hệ trước nó, cũng không chặn lượt thay.
+            old.write(&one, "Trước lúc hỏng.");
+            let (broken, _) = back_up_library(&old, other_place);
+            fs::remove_file(broken.join("package/manifest.json")).unwrap();
+        }
+        let old = replace_damaged(old, &chosen, false, !only_workspace);
+        let (_, after) = back_up_library(&old, &usb);
+        assert!(after > before, "{knows:?}: {after} {before}");
+    }
+}
+
+// Kề ca 6b: máy mới phục hồi bản cả kho mà không lấy phần viết sau thì kho vẫn mang mã cũ, nên cũng không được
+// đếm lùi. Bản sao mang mã mới thì giữ số của gói.
+#[test]
+fn a_vault_keeping_its_id_on_a_new_machine_does_not_count_backwards() {
+    let old = old_machine();
+    let story = old.story("Mùa gió chướng");
+    let one = old.chapter(&story, "Buổi sáng.");
+    let (_, chosen) = back_up_library(&old, &old.usb);
+    for turn in 0..8 {
+        old.write(&one, &format!("Buổi tối {turn}."));
+    }
+    old.back_up_story(&story);
+
+    let (app, folder) = old.new_machine("new");
+    restore(&app, &old.found(&app)[0], &folder, false);
+    let moved = Writer { app, ..old };
+    moved.write(&one, "Viết tiếp ở máy mới.");
+    let (_, after) = back_up_library(&moved, &moved.usb);
+    assert!(after > chosen + 8, "{after} {chosen}");
+
+    let (app, folder) = moved.new_machine("third");
+    let found = moved.found(&app);
+    assert_eq!(found[0]["later"], Value::Null, "{found:?}");
+    restore(&app, &found[0], &folder, true);
+    assert!(has_text(&app, &one, "Viết tiếp ở máy mới."));
+}
+
 // Cùng tệp mẫu với `app/src/lib/bridge/sample-later-writing.test.js`: cầu mẫu và lõi trả cùng hình dạng.
 #[test]
 fn the_sample_bridge_reports_later_writing_alike() {

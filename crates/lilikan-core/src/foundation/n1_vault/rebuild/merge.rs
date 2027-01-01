@@ -356,7 +356,7 @@ impl Merged {
         }
         for (codec, mut record) in taken {
             if let Some(previous) = identity(&record).and_then(|key| replaced.remove(&key)) {
-                carry_other_stories(&mut record, &previous, &old, story);
+                carry_elsewhere(&mut record, &previous, [&old, &new], story);
                 if record["kind"] == CATALOG {
                     unite_catalog(&mut record, &previous);
                 }
@@ -567,11 +567,19 @@ fn keep_elements(record: &mut Value, keep: impl Fn(Uuid) -> bool) {
     }
 }
 
-/// Mục Thư viện: phần chung theo gói mới, chỗ dùng ở Truyện khác theo bộ đã ghép trước đó.
-fn carry_other_stories(record: &mut Value, previous: &Value, old: &Owners, story: Option<Uuid>) {
-    let elsewhere = |context: Uuid| {
-        old.story_of(context)
-            .is_some_and(|owner| owner.is_some() && owner != story)
+/// Mục Thư viện: phần chung theo gói mới, chỗ dùng ngoài phạm vi của gói (Truyện khác, hay bản thảo độc lập khi
+/// gói là của một Truyện) theo bộ đã ghép trước đó. Đích đã vào chính Truyện này thì gói mới mang chỗ dùng của nó.
+fn carry_elsewhere(
+    record: &mut Value,
+    previous: &Value,
+    [old, new]: [&Owners; 2],
+    story: Option<Uuid>,
+) {
+    let elsewhere = |context: Uuid| old.story_of(context).is_some_and(|owner| owner != story);
+    let moved_in = |item: &Value| {
+        record_uuid(item, "target_id")
+            .and_then(|id| new.scopes.get(&id))
+            .is_some_and(|scope| Some(*scope) == story)
     };
     keep_elements(record, |context| !elsewhere(context));
     let (Some(fields), Some(before)) = (record.as_object_mut(), previous.as_object()) else {
@@ -581,9 +589,9 @@ fn carry_other_stories(record: &mut Value, previous: &Value, old: &Owners, story
         let Some(items) = before[&field].as_array() else {
             continue;
         };
-        let kept = items
-            .iter()
-            .filter(|item| record_uuid(item, "context_id").is_some_and(elsewhere));
+        let kept = items.iter().filter(|item| {
+            record_uuid(item, "context_id").is_some_and(elsewhere) && !moved_in(item)
+        });
         if let Some(target) = fields.get_mut(&field).and_then(Value::as_array_mut) {
             target.extend(kept.cloned());
         }

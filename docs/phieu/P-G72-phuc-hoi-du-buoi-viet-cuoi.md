@@ -9,24 +9,24 @@
 
 ## Mục lục đọc
 
-**15 mục · khoảng 5.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G72`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
+**15 mục · khoảng 5.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G72`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/backup/discovery.rs` | dòng 1–125 | 1–125 | 565 |
-| 2 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 1–120 | 1–120 | 463 |
-| 3 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 240–300 | 240–300 | 113 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/backup/discovery.rs` | dòng 1–125 | 1–125 | 590 |
+| 2 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 1–120 | 1–120 | 563 |
+| 3 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 240–300 | 240–300 | 133 |
 | 4 | `docs/phieu/P-A92-tu-sao-luu-ca-thu-vien.md` | dòng 40–75 | 40–75 | 752 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 45–110 | 45–110 | 221 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 320–372 | 320–372 | 219 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 45–110 | 45–110 | 222 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 320–372 | 320–372 | 220 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/backup/support.rs` | dòng 175–196 | 175–196 | 69 |
-| 8 | `src-tauri/src/vault/restore.rs` | dòng 1–120 | 1–120 | 424 |
-| 9 | `src-tauri/src/vault/restore.rs` | dòng 290–366 | 290–366 | 264 |
+| 8 | `src-tauri/src/vault/restore.rs` | dòng 1–120 | 1–120 | 325 |
+| 9 | `src-tauri/src/vault/restore.rs` | dòng 290–366 | 290–366 | 270 |
 | 10 | `src-tauri/src/vault.rs` | dòng 165–242 | 165–242 | 392 |
-| 11 | `src-tauri/src/backup.rs` | dòng 90–230 | 90–230 | 498 |
-| 12 | `src-tauri/src/backup/manual.rs` | dòng 180–242 | 180–242 | 192 |
-| 13 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/payload.rs` | dòng 41–175 | 41–175 | 459 |
-| 14 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/restore.rs` | dòng 122–235 | 122–235 | 375 |
+| 11 | `src-tauri/src/backup.rs` | dòng 90–230 | 90–230 | 495 |
+| 12 | `src-tauri/src/backup/manual.rs` | dòng 180–242 | 180–242 | 155 |
+| 13 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/payload.rs` | dòng 41–175 | 41–175 | 468 |
+| 14 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/restore.rs` | dòng 122–235 | 122–235 | 739 |
 | 15 | `crates/lilikan-core/src/foundation/n1_vault/backup/library.rs` | dòng 1–46 | 1–46 | 239 |
 
 ## Mục tiêu
@@ -51,6 +51,7 @@ Tối thứ Ba viết thêm Chương 40, app sao lưu Truyện ra USB. Sáng th�
 | 5 | Một gói Truyện hỏng, một gói tốt | — | kho mở được, gói tốt đã lấy; kết quả ghi «Chưa lấy được bản mới của «Mùa gió chướng»» kèm lý do và lối Nhập gói |
 | 5b | Gói mới nhất của Truyện hỏng, gói liền trước vẫn mới hơn gói cả kho | — | lấy gói liền trước, nói rõ giờ |
 | 6 | Tác giả chọn một bản cả kho **cũ hơn** để quay về lúc trước khi sửa hỏng | — | không tự lấy gói mới hơn; ô «Lấy cả phần viết sau bản này» bỏ chọn sẵn. Chọn bản mới nhất thì ô chọn sẵn |
+| 6b | Gói cả kho ở mốc 12; viết tiếp, gói ở mốc 44; kho hỏng, thay bằng gói 12, không lấy phần viết sau; viết tiếp, sao lưu cả kho, viết buổi cuối, sao lưu Truyện; phục hồi ở máy khác. Thử cả khi không có gói Truyện sau gói cả kho (Quyết định TL 1/1 23:34, MD-386) | — | đủ buổi cuối; không lấy gói chụp trước lúc thay; số Truyện ở hộp đúng |
 | 7 | Gói của kho khác nằm chung thư mục; giờ gói ở tương lai; Truyện có 180 thế hệ mà không gói nào mới hơn gói cả kho | — | bỏ qua; so bằng `snapshot_commit_seq` trong kê khai, giờ chỉ để hiện; không thêm câu nào |
 | 8 | Bị ngắt | đang ghép; đang dựng; sau khi đăng ký kho | như lượt phục hồi nay: chưa đăng ký thì không để lại kho dở, làm lại cùng `op_id` ra đúng một kho |
 | 9 | Hồ sơ Dùng chung hay ý ở Thư viện sửa trong ngày | — | không có ở gói nào khác: hộp nói «Phần ở Thư viện và nhật ký viết tới 7:10 hôm qua»; bản không kèm nhật ký thì bỏ vế đó |
@@ -104,22 +105,24 @@ Tối thứ Ba viết thêm Chương 40, app sao lưu Truyện ra USB. Sáng th�
 
 ## Bàn giao
 
-**Trạng thái:** xong, chờ duyệt ở PR [#1734](https://github.com/nguyenvanhoang0/Lilikan/pull/1734). Đã đọc 15/15. Bảng «ca → bộ thử» và số đo ca 11 ở thân PR.
+**Trạng thái:** đã sửa hai lỗi Chặn vòng 1 (ý mất chỗ gắn ở bản thảo độc lập; ca 6b), chờ duyệt lại ở PR [#1734](https://github.com/nguyenvanhoang0/Lilikan/pull/1734). Đã đọc 15/15. Bảng «ca → bộ thử» và số đo ca 11 ở thân PR.
 
-- **Tác giả thấy gì:** bước «Xem lại trước khi phục hồi» ghi «Có 1 Truyện được sao lưu sau đó, mới nhất …», ô «Lấy cả phần viết sau bản này» và câu về phần ở Thư viện. Hộp «Đã phục hồi» nêu số Truyện đã lấy, mục phải lùi bản kèm giờ, mục chưa lấy được kèm lý do và lối Nhập gói. Giống nhau ở Cài đặt, màn chưa mở kho và lượt thay kho hỏng của P-G11.
+- **Tác giả thấy gì:** bước «Xem lại» nêu số Truyện được sao lưu sau đó, ô «Lấy cả phần viết sau bản này» và câu về phần ở Thư viện. Hộp «Đã phục hồi» nêu phần đã lấy, phải lùi bản, chưa lấy được. Giống nhau ở cả ba lối vào.
 - **Điểm nối:**
-  - Lõi: `backup/later.rs` (`newer_packages`, `later_writing`), `rebuild/merge.rs`, `vault_backup_restore_latest`.
+  - Lõi: `backup/later.rs` (`newer_packages`, `later_writing`), `rebuild/merge.rs`, `vault_backup_restore_latest`; `RestoreRegistry::earlier_traces` cho lõi biết nơi còn số mốc cũ.
   - Lệnh: `later` ở `vault_open`, `vault_backup_list`; `include_later` và biên nhận `later { merged, skipped }` ở `vault_backup_restore`.
   - Giao diện: `later-writing.ts`, `RestoredLater.svelte`; cầu mẫu có `?backup-later=taken`, `?backup-later=damaged`.
 - **Đã chọn:**
   - «Bản mới nhất» là thế hệ có `commit_seq` lớn nhất, không theo thứ tự danh sách.
-  - Không có gói mới hơn đọc được thì hộp như cũ, nhưng ở bản mới nhất vẫn gửi `include_later`, để Truyện chỉ còn gói hỏng được nêu sau khi xong.
+  - Ở bản mới nhất luôn gửi `include_later`, để Truyện chỉ còn gói hỏng được nêu sau khi xong.
   - Chữ dùng «bản thảo độc lập» như phần còn lại của app.
   - Thay kho hỏng thì câu ca 9 bỏ vế nhật ký, vì nhật ký lấy từ bản cũ khi còn đọc được.
+  - Ca 6b: kho thay bản hỏng đếm tiếp từ số lớn nhất từng thấy cộng một, tìm ở thư mục kho, nơi sao lưu riêng, nơi chứa gói được chọn và bản làm việc cũ. Kho giữ mã cũ dựng ở máy mới cũng vậy khi còn gói mới hơn phần đã lấy.
+- **Giới hạn (ca 6b):** nơi sao lưu đang rút hoặc đã đổi, mà bản cũ cũng không đọc được, thì gói ở đó vẫn có thể bị coi là mới hơn.
 - **Chỗ lệch:** B4 mục 2 chưa vẽ các câu này; ghi ở [nợ hình](../phat-trien/no-hinh/P-G72.md).
-- **Chỗ dễ sai:** dấu của việc gồm cả các gói mới hơn. App tắt giữa chừng, có thêm gói mới, rồi gửi lại cùng `op_id` thì ra `conflict.state`. Giao diện dùng `op_id` mới nên không gặp.
+- **Chỗ dễ sai:** dấu của việc gồm cả các gói mới hơn. Có thêm gói mới rồi gửi lại cùng `op_id` thì ra `conflict.state`; giao diện dùng `op_id` mới nên không gặp.
 - **Ngoài Phạm vi sửa:** `docs/phat-trien/hop-dong/mau-kho/later_writing.json`, tệp mẫu chung cho hai bộ thử.
 - **Chạm** #1679 (P-G65), #1706 (P-F88) ở hộp Phục hồi và sổ phục hồi: bên gộp sau lấy `main`.
-- **Môi trường:** mạng chặn tải Chromium đúng bản; Playwright chạy bằng Chromium 1243 có sẵn. Chưa chạy trên Windows.
-- **Câu hỏi cho TL:** không có.
-- **Tiêu hao:** 5 phiên; không đọc được phần trăm hạn mức.
+- **Môi trường:** Playwright chạy bằng Chromium 1243 có sẵn. Chưa chạy trên Windows.
+- **Câu hỏi cho TL:** mục Nên sửa vòng 1 (bản thảo được `lib_drafts_move_undo` trả về Thư viện) chưa làm: gói không ghi mục đã xóa vĩnh viễn, nên giữ bài mà gói mới không còn sẽ làm sống lại bài đã xóa. Chưa màn nào gọi lệnh đó; đề xuất ghi thành điều kiện ở phiếu nối nút Hoàn tác.
+- **Tiêu hao:** 6 phiên; không đọc được phần trăm hạn mức.

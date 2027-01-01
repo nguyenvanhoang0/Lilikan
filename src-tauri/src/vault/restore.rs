@@ -16,8 +16,9 @@ use lilikan_core::{
             backup::Backup,
             package::PackageScope,
             rebuild::{
-                RestoreIdentity, RestoreRegistration, RestoreRegistry, VerifiedWorkspace,
-                carry_journal, is_damaged, move_workspace, wait_closed,
+                EarlierTraces, RestoreIdentity, RestoreRegistration, RestoreRegistry,
+                VerifiedWorkspace, carry_journal, is_damaged, last_commit_seq, move_workspace,
+                wait_closed,
             },
             storage::Vault,
         },
@@ -617,6 +618,33 @@ impl RestoreRegistry for RegistryRestore<'_> {
             );
         }
         Ok(Some(entry.folder.into()))
+    }
+
+    fn earlier_traces(
+        &self,
+        identity: &RestoreIdentity,
+        vault_id: Uuid,
+    ) -> Result<EarlierTraces, AppError> {
+        // Máy này chưa có kho đó: chỉ nơi chứa gói được chọn còn dấu vết, lõi tự đọc.
+        if !identity.replaces_damaged {
+            return Ok(EarlierTraces::default());
+        }
+        let entry = Registry::peek(self.0)?
+            .file
+            .vaults
+            .iter()
+            .find(|entry| entry.vault_id == vault_id)
+            .cloned()
+            .ok_or_else(conflict)?;
+        let workspace = entry.workspace_directory(self.0);
+        wait_closed(&workspace, &SystemClock::default())?;
+        Ok(EarlierTraces {
+            workspace_seq: last_commit_seq(&workspace, vault_id),
+            destinations: replaced::own_places(self.0, &entry)
+                .into_iter()
+                .map(PathBuf::from)
+                .collect(),
+        })
     }
 
     fn lookup(&self, identity: &RestoreIdentity) -> Result<Option<RestoreRegistration>, AppError> {
