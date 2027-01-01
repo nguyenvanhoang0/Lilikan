@@ -412,7 +412,7 @@ test("a chapter added elsewhere while the box is open: nothing is written until 
   const before = await stored(page);
   await submit(page);
   await expect(dialog(page).getByRole("alert")).toContainText(
-    "Vị trí kể đã đổi kể từ lúc mở hộp",
+    "Vị trí kể đã đổi từ lúc mở hộp này.",
   );
   await expect(inDialog(page, /^Gom /)).toBeDisabled();
   expect(await stored(page)).toEqual(before);

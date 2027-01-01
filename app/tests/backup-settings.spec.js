@@ -1463,7 +1463,7 @@ test.describe("P-E75", () => {
     await page.evaluate(() => (location.hash = "#/settings/data"));
     await expect(
       page.getByText(
-        "Bản làm việc vẫn mở được; sao lưu tạm dừng tới khi nối lại thư mục.",
+        "Bản đang viết vẫn mở được; sao lưu tạm dừng tới khi nối lại thư mục.",
         { exact: true },
       ),
     ).toBeVisible();
@@ -1512,7 +1512,7 @@ test.describe("P-E75", () => {
     await settings(page, "?sample=empty&backup-generations=0");
     await expect(
       page.getByText(
-        "Nơi đặt bộ tệp mang đi được. Bản đang viết nằm trong dữ liệu của Lilikan trên máy này.",
+        "Nơi đặt bộ tệp của bạn, chép sang máy khác được. Bản đang viết nằm trong dữ liệu của Lilikan trên máy này.",
         { exact: true },
       ),
     ).toBeVisible();
@@ -1546,7 +1546,7 @@ test.describe("P-E75", () => {
 
 test.describe("P-F71", () => {
   const PAUSED =
-    "Bản làm việc vẫn mở được; sao lưu tạm dừng tới khi nối lại thư mục.";
+    "Bản đang viết vẫn mở được; sao lưu tạm dừng tới khi nối lại thư mục.";
   const place = (page) => page.locator("[data-backup-destination]");
   const card = (page) => page.locator("[data-backup-card]");
   const reason = (page) => page.locator("[data-vault-folder-reason]");

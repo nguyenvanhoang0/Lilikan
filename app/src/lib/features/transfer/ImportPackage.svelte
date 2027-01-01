@@ -10,7 +10,13 @@
   import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
   import ConflictTable from "./ConflictTable.svelte";
   import JobCard from "./JobCard.svelte";
-  import { dayAndClock, kindName, kindTotals } from "./labels";
+  import {
+    dayAndClock,
+    keptSentence,
+    kindName,
+    kindTotals,
+    takeNotes,
+  } from "./labels";
   import Pane from "./Pane.svelte";
   import {
     applyToAll,
@@ -97,6 +103,10 @@
         ? sharedItems(preview)
         : preview.items,
   );
+  const notes = $derived(takeNotes(asked));
+  // Chép cả Truyện thì mục trùng hệt của Truyện cũng được chép, không phải dùng lại.
+  const reused = $derived(step === "copy" ? 0 : (preview?.same_count ?? 0));
+  const keptNames = $derived(result && keptSentence(result.kept));
   const empty = $derived(preview !== null && nothingNew(preview));
   const collisions = $derived(
     preview?.items.filter((item) => item.collides).length ?? 0,
@@ -233,6 +243,9 @@
         <p>{kindTotals(result.kinds)}</p>
       {:else if result.copied === null}
         <p>{t("transfer.import.nothing_written")}</p>
+      {/if}
+      {#if keptNames}
+        <p>{keptNames}</p>
       {/if}
       {#if result.unresolved.length > 0}
         <p class="unresolved" role="status">
@@ -377,18 +390,23 @@
         >
           {#snippet aside()}
             <div class="apply">
-              <span aria-hidden="true">{t("transfer.import.apply_all")}</span>
-              <SegmentedControl
-                label={t("transfer.import.apply_all")}
-                options={(["keep_local", "take_incoming", "copy"] as const).map(
-                  (value) => ({
+              <div class="choices">
+                <span aria-hidden="true">{t("transfer.import.apply_all")}</span>
+                <SegmentedControl
+                  label={t("transfer.import.apply_all")}
+                  options={(
+                    ["keep_local", "take_incoming", "copy"] as const
+                  ).map((value) => ({
                     value,
                     label: t(`transfer.import.apply_all.${value}`),
-                  }),
-                )}
-                value={applied}
-                onchange={applyAll}
-              />
+                  }))}
+                  value={applied}
+                  onchange={applyAll}
+                />
+              </div>
+              {#if notes.replaced}
+                <p class="replaced">{notes.replaced}</p>
+              {/if}
             </div>
           {/snippet}
           {@render conflictNotice()}
@@ -396,14 +414,14 @@
             <p>{t("transfer.import.copy_story_note")}</p>
           {/if}
           <ConflictTable items={asked} {choices} onchoose={choose} />
-          <p class="note">
-            {t(
-              preview.same_count > 0
-                ? "transfer.import.note_same"
-                : "transfer.import.note",
-              { count: preview.same_count },
-            )}
-          </p>
+          {#if notes.kept || reused > 0}
+            <p class="note">
+              {notes.kept}
+              {#if reused > 0}
+                {t("transfer.import.note_same", { count: reused })}
+              {/if}
+            </p>
+          {/if}
           {#snippet actions()}
             <Button
               label={t("settings.common.back")}
@@ -546,12 +564,27 @@
   }
 
   .apply {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .choices {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2) var(--space-3);
     color: var(--color-text-muted);
     font-size: var(--font-size-secondary);
+  }
+
+  /* Câu báo mất bản cũ nằm ngay dưới nhóm nút và rộng bằng nhóm, không đẩy nhóm khỏi hàng tiêu đề. */
+  .apply p.replaced {
+    inline-size: 0;
+    min-inline-size: 100%;
+    margin: 0;
+    color: var(--color-text);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
   }
 
   /* `fieldset` chặn ô chọn; nhãn mờ đi để thấy là chưa đổi được. */

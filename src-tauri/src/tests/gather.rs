@@ -294,3 +294,61 @@ fn stages_read_and_undo_through_ipc() {
     let again = app.invoke("lib_progress_undo", undo).unwrap_err();
     assert_eq!(again["code"], "conflict.state");
 }
+
+// Nghiệm thu P-G61: ba lệnh của lượt đặt nhãn nhiều Chương qua IPC, còn hoàn tác được sau khi mở lại kho.
+#[test]
+fn a_batch_of_stages_goes_through_ipc() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, story, q, _, edited) = super::b88::setup(root.path());
+    let blank = app.call(
+        "lib_chapter_create",
+        json!({ "op_id": op(), "story_id": story, "context_id": null, "volume_id": null }),
+    )["chapter_id"]
+        .clone();
+    let read = |app: &Harness| {
+        app.call(
+            "lib_chapter_stages_get",
+            json!({ "story_id": story, "context_id": null }),
+        )
+    };
+    let before = read(&app);
+    let batch = op();
+    let written = q["chapter_id"].clone();
+    let mut req = json!({
+        "op_id": batch, "context_id": q["context_id"],
+        "chapter_ids": [written, blank], "stage_code": "edited",
+    });
+    let seen = app.call("lib_progress_confirm_many_preview", req.clone());
+    assert_eq!(seen["blocked"][0]["chapter_id"], blank);
+    assert_eq!(seen["blocked"][0]["reason"], "empty");
+    let refused = app
+        .invoke("lib_progress_confirm_many", req.clone())
+        .unwrap_err();
+    assert_eq!(refused["code"], "conflict.state");
+    assert_eq!(
+        refused["fields"],
+        json!([{ "field": blank, "reason_key": "empty" }])
+    );
+    assert_eq!(read(&app), before);
+
+    req["chapter_ids"] = json!([written]);
+    for _ in 0..2 {
+        assert_eq!(
+            app.call("lib_progress_confirm_many", req.clone()),
+            json!({ "batch_id": batch })
+        );
+    }
+    let stage = read(&app)["chapters"][0]["stages"][0].clone();
+    assert_eq!(stage["revision_id"], edited["revision_id"]);
+    drop(app);
+    let app = Harness::with_picker(&root.path().join("data"), Some(root.path().join("vault")));
+    app.open_vault();
+    let undo = json!({ "target_op_id": batch });
+    for _ in 0..2 {
+        assert_eq!(
+            app.call("lib_progress_confirm_many_undo", undo.clone()),
+            json!({})
+        );
+    }
+    assert_eq!(read(&app), before);
+}

@@ -18,9 +18,14 @@ use crate::{
     },
 };
 use rusqlite::{OptionalExtension, Transaction, params};
+use std::collections::BTreeMap;
 use uuid::Uuid;
 
 mod fields;
+mod take_over;
+#[cfg(test)]
+pub(super) use take_over::AFTER_COPY;
+pub use take_over::{MovedUses, preview_take_over, undo_take_over};
 
 /// Kết quả sao chép và những giá trị không mang được sang Truyện.
 #[derive(Debug)]
@@ -29,6 +34,8 @@ pub struct CopyReport {
     pub id: Uuid,
     /// Phân biệt lượt tạo không bỏ gì với lượt gửi lại không có báo cáo.
     pub outcome: CopyOutcome,
+    /// Số chỗ bản sao đã nhận. Trống khi không yêu cầu nhận, và khi gửi lại.
+    pub moved: Option<MovedUses>,
 }
 
 /// Chỉ lượt đầu có dữ liệu về phần bỏ qua.
@@ -49,6 +56,14 @@ pub struct Omissions {
     pub omitted_fields: Vec<OmittedField>,
     /// Nguồn nằm ngoài Truyện đích, hoặc của trường không chép được.
     pub omitted_citations: Vec<Uuid>,
+}
+
+impl Omissions {
+    fn omit(&mut self, id: Uuid, title: String) {
+        if !self.omitted_refs.iter().any(|omitted| omitted.id == id) {
+            self.omitted_refs.push(OmittedRef { id, title });
+        }
+    }
 }
 
 /// Một hồ sơ mà bản sao không tham chiếu tới được.
@@ -89,6 +104,29 @@ pub fn copy_profile(
     story: Uuid,
     now: UtcMs,
 ) -> Result<CopyReport, AppError> {
+    copy(vault, op_id, source, story, false, now)
+}
+
+/// Như [`copy_profile`], rồi chuyển mọi chỗ của Truyện đang trỏ hồ sơ Dùng chung sang bản sao và thôi
+/// dùng bản chung, trong cùng giao dịch. Nguồn không thuộc Thư viện trả `input.invalid`.
+pub fn copy_and_take_over(
+    vault: &Vault,
+    op_id: OpId,
+    source: Uuid,
+    story: Uuid,
+    now: UtcMs,
+) -> Result<CopyReport, AppError> {
+    copy(vault, op_id, source, story, true, now)
+}
+
+fn copy(
+    vault: &Vault,
+    op_id: OpId,
+    source: Uuid,
+    story: Uuid,
+    take_over: bool,
+    now: UtcMs,
+) -> Result<CopyReport, AppError> {
     vault.write(DbFile::Workspace, |tx| {
         require_story(tx, story)?;
         let id = op_id.0;
@@ -107,10 +145,12 @@ pub fn copy_profile(
                         && p.operation_id == Some(op_id)
                         && p.source_object_id == Some(source)
                 })
+                && take_over::recorded(tx, id)?.is_some() == take_over
             {
                 return Ok(CopyReport {
                     id,
                     outcome: CopyOutcome::Replayed,
+                    moved: None,
                 });
             }
             return Err(AppError::new("conflict.state").with_detail("Copy operation already used"));
@@ -119,6 +159,9 @@ pub fn copy_profile(
         let owner = profile_scope(tx, current)?;
         if owner == story {
             return Err(invalid("scope_id"));
+        }
+        if take_over {
+            take_over::require_shared(tx, owner)?;
         }
         if read_head(tx, current)?.archived {
             return Err(AppError::new("conflict.state").with_detail("Wiki profile is archived"));
@@ -132,7 +175,7 @@ pub fn copy_profile(
             now,
         };
         create_object(tx, id, PROFILE_KIND, Some(story), now)?;
-        copy.profile()?;
+        let names = copy.profile()?;
         copy_bodies(vault, tx, (current, owner), (id, story), now)?;
         let mut omissions = Omissions::default();
         let fields = copy.fields(&mut omissions)?;
@@ -151,16 +194,23 @@ pub fn copy_profile(
                 recorded_utc_ms: now,
             },
         )?;
+        let moved = if take_over {
+            Some(copy.take_over(op_id, &names)?)
+        } else {
+            None
+        };
         emit_profile_changed(tx, op_id, story, id, now)?;
         Ok(CopyReport {
             id,
             outcome: CopyOutcome::Created(omissions),
+            moved,
         })
     })
 }
 
 impl Copy<'_> {
-    fn profile(&self) -> Result<(), AppError> {
+    /// Trả cặp tên ở nguồn và tên vừa chép.
+    fn profile(&self) -> Result<BTreeMap<Uuid, Uuid>, AppError> {
         let src = self.source.as_bytes();
         let dst = self.id.as_bytes();
         self.tx.execute(
@@ -195,24 +245,27 @@ impl Copy<'_> {
              FROM wiki_sections WHERE profile_id = ?1",
             params![src, dst],
         )?;
+        let mut copied = BTreeMap::new();
         let mut names = self
             .tx
             .prepare("SELECT name_id FROM wiki_names WHERE profile_id=?1")?;
-        for row in names.query_map([src], |r| r.get::<_, [u8; 16]>(0))? {
+        for row in names.query_map([src], |r| r.get(0).map(Uuid::from_bytes))? {
+            let (old, new) = (row?, Uuid::new_v4());
             self.tx.execute(
                 "INSERT INTO wiki_names(name_id, profile_id, language_tag, name_text, name_role,
                  review_code)
                  SELECT ?2, ?3, language_tag, name_text, name_role, review_code FROM wiki_names
                  WHERE name_id = ?1",
-                params![row?, Uuid::new_v4().as_bytes(), dst],
+                params![old.as_bytes(), new.as_bytes(), dst],
             )?;
+            copied.insert(old, new);
         }
-        Ok(())
+        Ok(copied)
     }
 
     fn tags(&self) -> Result<(), AppError> {
         // Cả hai phía đọc theo byte để tên đầu mỗi nhóm luôn thắng, kể cả gói nạp tên thô.
-        let mut known = std::collections::BTreeMap::new();
+        let mut known = BTreeMap::new();
         let mut tags = self.tx.prepare(
             "SELECT tag_id, name FROM wiki_tags WHERE scope_id = ?1 ORDER BY name COLLATE BINARY",
         )?;

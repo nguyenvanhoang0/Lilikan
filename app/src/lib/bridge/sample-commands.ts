@@ -88,10 +88,18 @@ import {
   listVersions,
   restoreSample,
   sampleRevision,
+  savedContent,
   saveVersion,
   setSampleMain,
   versionTip,
 } from "./sample-versions";
+import {
+  blockedChapters,
+  chapterTargets,
+  newerStages,
+  undoBatch,
+  wrongBatchField,
+} from "./sample-stage-batch";
 import {
   confirmMark,
   marksOf,
@@ -117,6 +125,7 @@ import { emptyTools, sampleTools, type SampleToolsState } from "./sample-tools";
 import { sampleWiki, type SampleWikiShare } from "./sample-wiki";
 import type { SampleFieldBook } from "./sample-wiki-fields";
 import type { SampleWikiMerge, SampleWikiUses } from "./sample-wiki-merge";
+import type { SampleTakeOver } from "./sample-wiki-take-over";
 import type { VaultLastTarget } from "../types/gen/VaultLastTarget";
 import type { JourGoal } from "../types/gen/JourGoal";
 import type { JourMilestone } from "../types/gen/JourMilestone";
@@ -166,6 +175,7 @@ interface SampleDoc {
   blank_history?: boolean;
 }
 
+import type { OpId } from "../types/gen/OpId";
 import type { PubStoryProgressGetRes } from "../types/gen/PubStoryProgressGetRes";
 type PublicationState = Pick<
   PubStoryProgressGetRes,
@@ -188,6 +198,7 @@ interface SampleState {
   wikiSources?: Record<string, WikiCitationListRes>;
   wikiUses?: SampleWikiUses;
   wikiMerges?: SampleWikiMerge[];
+  wikiTakeOvers?: SampleTakeOver[];
   reviews?: LibReviewItem[];
   // Quyển còn hồ sơ, ý tưởng hay cảnh dự kiến của mô-đun, nên không phải Quyển trống (phiếu P-A96).
   module_volumes?: VolumeId[];
@@ -254,6 +265,13 @@ function appError(code: ErrorCode, detail: string | null = null): AppError {
 export function fail(code: ErrorCode, detail?: string): never {
   // eslint-disable-next-line @typescript-eslint/only-throw-error -- Lệnh mẫu từ chối bằng AppError như bridge.
   throw appError(code, detail);
+}
+
+// Từ chối nêu từng đối tượng vướng; danh sách trống thì đi tiếp.
+function failFields(fields: FieldError[]): void {
+  if (fields.length === 0) return;
+  // eslint-disable-next-line @typescript-eslint/only-throw-error -- Lệnh mẫu từ chối bằng AppError như bridge.
+  throw { ...appError("conflict.state"), fields } satisfies AppError;
 }
 
 // Tên như `checked_title` của lõi: từ chối ký tự điều khiển và tên quá dài, rồi bỏ khoảng trắng hai đầu.
@@ -771,6 +789,35 @@ export function sampleCommands(
     const found = state.stories.find((item) => item.story.story_id === storyId);
     if (!found) fail("notfound.object");
     return found;
+  }
+
+  function docOf(chapterId: ChapterId) {
+    const id = state.chapters.find((c) => c.chapter_id === chapterId)?.doc_id;
+    return id ? state.docs[id] : undefined;
+  }
+
+  // Doc đã có chữ của Chương, nơi nhãn gắn vào.
+  function writtenDoc(chapterId: ChapterId) {
+    const doc = docOf(chapterId);
+    return doc && !blankDocument(doc.content) ? doc : undefined;
+  }
+
+  // Chương theo cách nhìn của lượt đặt nhãn. Ngữ cảnh lạ thì từ chối.
+  function batchChapter(contextId: ContextId) {
+    const story = state.stories.find((s) => s.context_id === contextId);
+    if (!story) return fail("notfound.object");
+    return (id: ChapterId) => {
+      const chapter = chaptersOf(story.story.story_id).find(
+        (item) => item.chapter_id === id,
+      );
+      return (
+        chapter && {
+          title: chapter.title,
+          archived: chapter.archived === true,
+          written: writtenDoc(id) !== undefined,
+        }
+      );
+    };
   }
 
   function chaptersOf(storyId: StoryId): SampleChapter[] {
@@ -1639,13 +1686,26 @@ export function sampleCommands(
                   : [],
             };
           });
+        const page = structuredClone(publications(context_id));
         return {
           enabled: true,
           language_tag: "vi",
           story_title: story.story.title,
           volumes: story.volumes,
           chapters,
-          ...structuredClone(publications(context_id)),
+          ...page,
+          chapter_targets: chapterTargets(
+            page,
+            chapters.map((item) => item.chapter_id),
+            (chapter_id, revision_id) => {
+              const doc = docOf(chapter_id);
+              const then = doc && savedContent(doc, revision_id);
+              if (!doc || then === undefined) return "unknown";
+              return JSON.stringify(then) === JSON.stringify(doc.content)
+                ? "no"
+                : "yes";
+            },
+          ),
         };
       }),
     pubTargetCreate: (req) =>
@@ -2374,6 +2434,72 @@ export function sampleCommands(
         const undone = undoMark((state.marks ??= []), req.progress_id);
         if (undone === null) fail("notfound.object");
         if (!undone) fail("conflict.state");
+        persist();
+        return {};
+      }),
+    libProgressConfirmManyPreview: (req) =>
+      libraryRead(() => {
+        const wrong = wrongBatchField(req);
+        if (wrong !== null) failField(wrong);
+        return { blocked: blockedChapters(req, batchChapter(req.context_id)) };
+      }),
+    libProgressConfirmMany: (req) =>
+      attempt(() => {
+        const wrong = wrongBatchField(req);
+        if (wrong !== null) failField(wrong);
+        if (options.readOnly === true) fail("vault.read_only");
+        const marks = (state.marks ??= []);
+        const { op_id, context_id, stage_code } = req;
+        const used = marks.filter(
+          (mark) => mark.batch_id === op_id || mark.progress_id === op_id,
+        );
+        if (used.length > 0) {
+          const same =
+            used.length === req.chapter_ids.length &&
+            used.every(
+              (mark) =>
+                mark.batch_id === op_id &&
+                mark.stage_code === stage_code &&
+                req.chapter_ids.includes(mark.chapter_id),
+            );
+          return same ? { batch_id: op_id } : fail("conflict.state");
+        }
+        failFields(
+          blockedChapters(req, batchChapter(context_id)).map((item) => ({
+            field: item.chapter_id,
+            reason_key: item.reason,
+          })),
+        );
+        req.chapter_ids.forEach((chapter_id, index) => {
+          const doc = writtenDoc(chapter_id);
+          const doc_id = state.chapters.find(
+            (item) => item.chapter_id === chapter_id,
+          )?.doc_id;
+          confirmMark(
+            marks,
+            {
+              op_id: index === 0 ? op_id : (crypto.randomUUID() as OpId),
+              context_id,
+              chapter_id,
+              language_tag: "vi",
+              stage_code,
+              ...(doc_id && doc && { doc_id, revision_id: doc.revision_id }),
+            },
+            doc?.updated_utc_ms ?? null,
+            op_id,
+          );
+        });
+        persist();
+        return { batch_id: op_id };
+      }),
+    libProgressConfirmManyUndo: ({ target_op_id }) =>
+      attempt(() => {
+        if (options.readOnly === true) fail("vault.read_only");
+        const marks = (state.marks ??= []);
+        const batch = marks.filter((mark) => mark.batch_id === target_op_id);
+        if (batch.length === 0) fail("notfound.object");
+        failFields(newerStages(marks, batch));
+        undoBatch(marks, batch);
         persist();
         return {};
       }),
