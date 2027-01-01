@@ -51,6 +51,7 @@ use lilikan_core::{
                 decide_text_link, list_text_links,
             },
         },
+        m03_rel::RelationPackageCodec,
     },
 };
 use rusqlite::{Connection, types::Value as Cell};
@@ -442,6 +443,7 @@ fn writers() -> CodecRegistry<'static> {
     let mut codecs = CodecRegistry::default();
     codecs.register(&IdeaPackageCodec).unwrap();
     codecs.register(&WikiPackageCodec).unwrap();
+    codecs.register(&RelationPackageCodec).unwrap();
     codecs
 }
 
@@ -449,6 +451,7 @@ fn readers() -> RestoreCodecRegistry<'static> {
     let mut codecs = RestoreCodecRegistry::default();
     codecs.register(&IdeaPackageCodec).unwrap();
     codecs.register(&WikiPackageCodec).unwrap();
+    codecs.register(&RelationPackageCodec).unwrap();
     codecs
 }
 

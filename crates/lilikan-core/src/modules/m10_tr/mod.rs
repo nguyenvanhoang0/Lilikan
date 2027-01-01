@@ -10,6 +10,7 @@ mod placement;
 mod review;
 mod source;
 mod story_status;
+mod take_over;
 mod terms;
 mod text_move;
 mod types;
@@ -27,6 +28,7 @@ pub use placement::TranslationPlaces;
 pub use review::{record_review, undo_review};
 pub use source::set_source;
 pub use story_status::story_status;
+pub use take_over::TermTakeOver;
 pub use terms::{
     Term, TermInput, TrTermListReq, TrTermListRes, TrTermMissingListReq, TrTermMissingListRes,
     TrTermMissingProfile, TrTermPair, TrTermPairCount, TrTermProfile, TrTermRemoveReq,
