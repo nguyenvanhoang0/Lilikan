@@ -8,6 +8,9 @@ struct Desk {
     draft: Value,
 }
 
+/// Việc một mô-đun làm trên tài liệu hay Chương được giao.
+type Act = fn(&Desk, &Value);
+
 impl Desk {
     fn new() -> Self {
         let case = Case::new();
@@ -285,7 +288,7 @@ fn undoing_a_copy_asks_every_module() {
         "notfound.object"
     );
 
-    let attach: [(&str, fn(&Desk, &Value)); 4] = [
+    let attach: [(&str, Act); 4] = [
         ("tên đã nối", |d, doc| {
             // Đoạn của bản sao có ID mới.
             let opened = d.case.app.call(
@@ -383,7 +386,7 @@ fn publication_scope(d: &Desk, chapter: &Value) -> Value {
 }
 
 /// Mỗi mô-đun một mục gắn theo chính Chương, kèm lý do phải nêu. Ghi lần đăng cũng đặt nhãn «Đã đăng».
-const PINS: [(&str, &[&str], fn(&Desk, &Value)); 7] = [
+const PINS: [(&str, &[&str], Act); 7] = [
     ("m01_idea", &["referenced"], |d, chapter| {
         d.attach_idea(chapter);
     }),

@@ -117,6 +117,9 @@ pub(super) fn state(reasons: &[&str]) -> (String, Vec<String>) {
     )
 }
 
+/// Việc tác giả làm trên một bản thảo.
+type Act = fn(&Desk, DocId);
+
 type Rows = Vec<(String, Vec<Vec<rusqlite::types::Value>>)>;
 
 /// Mọi hàng của mọi bảng trong kho.
@@ -661,7 +664,7 @@ fn case_08_undo_removes_an_untouched_copy() {
 // Ca 8: mỗi thay đổi ở bản sao giữ nó lại, với đúng lý do, và không đổi hàng nào.
 #[test]
 fn case_08_undo_keeps_a_copy_that_was_used() {
-    let cases: [(&str, &[&str], fn(&Desk, DocId)); 15] = [
+    let cases: [(&str, &[&str], Act); 15] = [
         ("viết thêm", &["edited"], |d, copy| {
             save_draft_with_resume(d.v(), d.context, copy, "Chữ mới");
         }),

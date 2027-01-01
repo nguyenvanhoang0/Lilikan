@@ -1431,9 +1431,8 @@ pub(super) fn copy_rule(kind: &str) -> Option<CopyRule> {
         "asset_use" | "kit_apply" => Parents(&["target_id"]),
         "archive_op" => Parents(&["root_object_id"]),
         "volume" | "chapter" => Parents(&["story_id"]),
-        "doc_note" | "doc_version" | "doc_revision" | "text_anchor" | "doc_checkpoint" => {
-            Parents(&["doc_id"])
-        }
+        "doc_note" | "doc_origin" | "doc_version" | "doc_revision" | "text_anchor"
+        | "doc_checkpoint" => Parents(&["doc_id"]),
         "provenance" => Parents(&["dest_object_id"]),
         _ => return None,
     })
