@@ -121,7 +121,7 @@ Không thích bị đếm giờ: Cài đặt › Dữ liệu › «Ghi hoạt đ
 - Bản đầu không ghi ngày bắt đầu tắt: mỗi lần mở kho tạo một khoảng tắt mới, lấy khoảng cuối sẽ ra ngày mở app.
 - **Bật riêng** khi Thư viện tắt: cần phiếu lõi sửa cách đọc khoảng tắt, để sau.
 - Dùng lệnh đọc, ghi thiết lập sẵn có; công tắc theo [P-F42](P-F42-thanh-phan-chung-cong-tac-o-nhap-dai-bao.md).
-- Nhật ký không rời máy, trừ khi tác giả bật đưa vào bản sao lưu: câu dưới công tắc nói đúng điều đó, và nói app vẫn ghi giờ mở app cùng lỗi vào tệp báo lỗi (tự xóa sau 14 ngày, không có chữ của truyện), kèm lối tới «Dữ liệu của bạn» ở Trợ giúp (MD-180).
+- Nhật ký nằm trên máy và đi theo bản sao lưu Toàn Thư viện, vì «Đưa nhật ký vào bản sao lưu kho» bật sẵn; không muốn vậy thì tắt mục đó ở Kho và sao lưu (Quyết định TL 1/1 20:08, MD-380; không đổi mặc định). Câu dưới công tắc và câu ở «Dữ liệu của bạn» nói đúng điều đó; câu dưới công tắc nói thêm app vẫn ghi giờ mở app cùng lỗi vào tệp báo lỗi (tự xóa sau 14 ngày, không có chữ của truyện), kèm lối tới «Dữ liệu của bạn» ở Trợ giúp (MD-180).
 - **Xóa toàn bộ nhật ký** là việc của [P-G60](P-G60-xoa-toan-bo-nhat-ky-viet.md), nút đặt ngay dưới công tắc này. Xuất nhật ký để sau bản đầu.
 
 ### Miền hỗ trợ
@@ -161,6 +161,7 @@ Không thích bị đếm giờ: Cài đặt › Dữ liệu › «Ghi hoạt đ
 - Góp ý HD-417, 418, 419, 421, 423; ca 2c, 5e, 5f, 5g (Quyết định TL 1/1 10:40).
 - Cầu mẫu so với lõi thật qua IPC: `app/tests/fixtures/p-f51/goal-steps.json`, một dòng ở `tools/ci_scope.sh`.
 - Duyệt vòng 1: bật lại ở Thư viện thì ô của Truyện, Quyển đọc lại ngay. Bỏ cuộc hay bị từ chối giữa lúc đổi cách đo thì còn đúng mục tiêu cũ. Tab hiện lại thì số của mục tiêu cũng đọc lại. Đọc lỗi thì hộp không tự bật về sau.
+- Quyết định TL 1/1 20:08 (MD-380): câu dưới công tắc và câu ở «Dữ liệu của bạn» nói nhật ký đi theo bản sao lưu Toàn Thư viện, và chỗ tắt. Hai ca ở `recording-settings.spec.js`, `help.spec.js`, đỏ trên câu cũ. Không đổi mặc định.
 
 **Điểm nối cho P-G93:** `simpleGoals`, `GoalChange` ở `goals.ts`; `periodCount` ở `period-count.ts`; `goalLineText`, `targetText` ở `labels.ts`. Các lệnh `jour_goal_pin_*` chưa có ở `bridge/commands.ts`.
 

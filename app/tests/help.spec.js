@@ -58,6 +58,16 @@ test("«Dữ liệu của bạn» says a crash snapshot may hold lines being wri
   );
 });
 
+// Quyết định TL 1/1 20:08, MD-380: nhật ký đi theo bản sao lưu theo mặc định.
+test("«Dữ liệu của bạn» says the writing journal goes with the library backup", async ({
+  page,
+}) => {
+  await page.goto("/#/settings/help");
+  await expect(setting(page, "your_data")).toContainText(
+    "nhật ký này đi theo bản sao lưu Toàn Thư viện, không muốn vậy thì tắt «Đưa nhật ký vào bản sao lưu kho» ở Kho và sao lưu",
+  );
+});
+
 test("reporting a problem copies the version line (part 2)", async ({
   page,
   context,

@@ -1045,7 +1045,7 @@
   "settings.recording.library": "Ghi hoạt động trên máy",
   "settings.recording.library_description": "Phiên viết, số tiếng và số phút cho Hành trình viết. Tắt thì chữ vẫn lưu như thường; khoảng tắt hiện là «Chưa đo».",
   "settings.recording.library_first": "Bật ở Thư viện trước.",
-  "settings.recording.privacy": "Nhật ký không rời máy này, trừ khi bạn bật «Đưa nhật ký vào bản sao lưu kho». Dù tắt ở đây, Lilikan vẫn ghi giờ mở app và lỗi vào tệp báo lỗi: tự xóa sau 14 ngày, không có chữ của truyện.",
+  "settings.recording.privacy": "Nhật ký nằm trên máy này và đi theo bản sao lưu Toàn Thư viện. Không muốn vậy thì tắt «Đưa nhật ký vào bản sao lưu kho» ở Kho và sao lưu. Dù tắt ở đây, Lilikan vẫn ghi giờ mở app và lỗi vào tệp báo lỗi: tự xóa sau 14 ngày, không có chữ của truyện.",
   "settings.recording.retry": "Thử lại",
   "settings.recording.scope": "Ghi hoạt động ở đây",
   "settings.recording.scope_description": "Đang bật thì theo Thư viện. Tắt để không ghi riêng ở Truyện hoặc Quyển đã chọn.",

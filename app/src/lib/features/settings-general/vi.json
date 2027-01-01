@@ -170,7 +170,7 @@
   "settings_general.help.version.line": "Lilikan {version} · {build}",
   "settings_general.help.version.local_build": "bản thử trên máy",
   "settings_general.help.your_data": "Dữ liệu của bạn",
-  "settings_general.help.your_data.description": "Truyện nằm trong dữ liệu của Lilikan trên máy này; thư mục kho giữ bộ tệp mang đi được và bản sao lưu. Lilikan ghi giờ viết và số tiếng cho Hành trình viết, tắt được ở Cài đặt › Dữ liệu; giờ mở app và lỗi cũng được ghi, tự xóa sau 14 ngày, không có chữ của truyện. Khi giao diện sập, máy giữ thêm một bản chụp bộ nhớ, có thể lẫn vài dòng đang viết; Lilikan xóa nó ở lần mở app sau 14 ngày.",
+  "settings_general.help.your_data.description": "Truyện nằm trong dữ liệu của Lilikan trên máy này; thư mục kho giữ bộ tệp mang đi được và bản sao lưu. Lilikan ghi giờ viết và số tiếng cho Hành trình viết, tắt được ở Cài đặt › Dữ liệu; nhật ký này đi theo bản sao lưu Toàn Thư viện, không muốn vậy thì tắt «Đưa nhật ký vào bản sao lưu kho» ở Kho và sao lưu; giờ mở app và lỗi cũng được ghi, tự xóa sau 14 ngày, không có chữ của truyện. Khi giao diện sập, máy giữ thêm một bản chụp bộ nhớ, có thể lẫn vài dòng đang viết; Lilikan xóa nó ở lần mở app sau 14 ngày.",
   "settings_general.help.your_data.open": "Xem Kho và sao lưu",
   "settings_general.keys.assign": "Gán",
   "settings_general.keys.assign_and_remove": "Gán và bỏ ở lệnh kia",

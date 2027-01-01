@@ -51,6 +51,23 @@ test("turning recording off is saved for the library and survives a reload", asy
   await expect(p.getByText("Bật ở Thư viện trước.")).toBeVisible();
 });
 
+// Quyết định TL 1/1 20:08, MD-380: mục đưa nhật ký vào bản sao lưu bật sẵn, nên câu không được nói ngược lại.
+test("the note says the journal goes with the library backup and where to turn that off", async ({
+  page: p,
+}) => {
+  await show(p);
+  const panel = p.getByRole("tabpanel");
+  await expect(panel).toContainText(
+    "Nhật ký nằm trên máy này và đi theo bản sao lưu Toàn Thư viện. Không muốn vậy thì tắt «Đưa nhật ký vào bản sao lưu kho» ở Kho và sao lưu.",
+  );
+  await expect(panel).not.toContainText("không rời máy");
+  // Mục câu đó nhắc tới có thật ở tab kia, đúng tên, và đang bật sẵn.
+  await p.getByRole("tab", { name: "Kho và sao lưu" }).click();
+  await expect(
+    p.getByRole("switch", { name: "Đưa nhật ký vào bản sao lưu kho" }),
+  ).toBeChecked();
+});
+
 test("a story is turned off alone and then follows the library again", async ({
   page: p,
 }) => {
