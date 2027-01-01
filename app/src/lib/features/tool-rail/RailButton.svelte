@@ -9,6 +9,8 @@
     shortLabel: string;
     iconPath?: string;
     tip?: string;
+    // Số việc còn lại, đè góc biểu tượng; 0 thì không hiện.
+    count?: number;
     element?: HTMLButtonElement;
   }
 
@@ -17,6 +19,7 @@
     shortLabel,
     iconPath,
     tip = label,
+    count = 0,
     element = $bindable(),
     ...rest
   }: Props = $props();
@@ -30,11 +33,15 @@
   title={tip}
 >
   <ToolIcon path={iconPath} />
+  {#if count > 0}<b aria-hidden="true" data-rail-count>
+      {count > 99 ? "99+" : count}
+    </b>{/if}
   <span>{shortLabel}</span>
 </button>
 
 <style>
   button {
+    position: relative;
     display: flex;
     flex: none;
     flex-direction: column;
@@ -55,6 +62,19 @@
     line-height: var(--line-height-label);
     text-align: center;
     cursor: pointer;
+  }
+
+  b {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    box-sizing: border-box;
+    min-inline-size: var(--space-4);
+    padding-inline: var(--space-1);
+    border-radius: var(--radius-pill, var(--radius-control));
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: var(--font-weight-strong);
   }
 
   span {

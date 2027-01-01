@@ -116,6 +116,7 @@ test("the writing commands of the ticket are the ones marked as writes", () => {
     [
       "document.quick_idea",
       "document.rename",
+      "document.note",
       "toolbar.link",
       "toolbar.undo",
       "toolbar.redo",
@@ -281,6 +282,7 @@ const EVERYTHING = {
   inFocusMode: true,
   hasStory: true,
   hasVersions: true,
+  hasNotes: true,
   hasScenes: true,
 };
 
@@ -317,6 +319,7 @@ test("a command follows the button that is only there in some situations", () =>
     ["inFocusMode", "writing_mode.normal"],
     ["hasStory", "story.toolset"],
     ["hasVersions", "document.versions"],
+    ["hasNotes", "document.note"],
     ["hasScenes", "timeline.plan_scene"],
     ["hasScenes", "timeline.attach_scene"],
   ]) {

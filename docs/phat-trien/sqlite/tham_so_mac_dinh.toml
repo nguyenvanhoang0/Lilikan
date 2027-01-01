@@ -129,3 +129,7 @@ cau_lien_mo_dau = { gia_tri = 3, don_vi = "câu", trang_thai = "thu", nguon = "T
 bo_qua_khoa_toi_da = { gia_tri = 500, don_vi = "ký tự", trang_thai = "thu", nguon = "TL 29/12 (P-A78)", mo_ta = "Độ dài tối đa của khóa so ở một điều đã bỏ qua, đếm theo Unicode scalar; vượt thì input.invalid" }
 bo_qua_doan_toi_da = { gia_tri = 200, don_vi = "đoạn", trang_thai = "thu", nguon = "TL 29/12 (P-A78)", mo_ta = "Số ID đoạn khác nhau tối đa của một điều đã bỏ qua; vượt thì input.invalid" }
 bo_qua_chu_toi_da = { gia_tri = 500, don_vi = "ký tự", trang_thai = "thu", nguon = "TL 29/12 (P-A78)", mo_ta = "Độ dài tối đa của tiêu đề và của chi tiết hiện lại, mỗi cái đếm riêng theo Unicode scalar; vượt thì input.invalid" }
+
+[ghi_chu]
+# Ghi chú gắn đoạn cạnh bản văn (P-G01).
+chu_toi_da = { gia_tri = 4000, don_vi = "ký tự", trang_thai = "chot", nguon = "TL 30/12 (P-G01, mô phỏng #1359)", mo_ta = "Độ dài tối đa của một ghi chú, đếm theo Unicode scalar; vượt thì input.invalid" }

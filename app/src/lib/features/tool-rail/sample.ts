@@ -1,7 +1,8 @@
 // Doc và ghi chú mẫu của màn cột công cụ (phiếu P-B64); không dùng trong app thật.
 import type { DocContent } from "../../editor/create-editor";
 import type { ViewState } from "../../shell/view-state";
-import type { ParagraphNote } from "./notes";
+import { NoteBook, type NoteStore } from "./note-book";
+import type { Note } from "./notes";
 
 const LINES = [
   "Gió chướng về sớm hơn mọi năm. Từ hiên nhà, Hạnh nghe tiếng tre gõ vào nhau, khô khốc, như ai đang đếm một thứ không muốn nói thành lời.",
@@ -37,34 +38,96 @@ export const SAMPLE_CONTENT: DocContent = {
   })),
 };
 
+const noteAt = (id: string, number: number, text: string): Note => {
+  const start = { paragraph_id: paragraphId(number), offset: 0 };
+  return {
+    id,
+    text,
+    done: false,
+    anchor: { id, state: "attached", start, end: start, excerpt: null },
+    createdUtcMs: 0,
+    updatedUtcMs: 0,
+  };
+};
+
 // Cố ý không theo thứ tự đoạn, để thấy bảng tự xếp.
-const NOTES: readonly ParagraphNote[] = [
-  {
-    id: "sample-letter",
-    paragraphId: paragraphId(9),
-    text: "Thằng Tư chưa biết lá thư.",
-  },
-  {
-    id: "sample-tide",
-    paragraphId: paragraphId(4),
-    text: "Kiểm tra con nước trước cảnh ông Sáu chèo đò.",
-  },
-  {
-    id: "sample-lamp",
-    paragraphId: paragraphId(13),
-    text: "Bà ngoại biết chuyện từ trước hay không?\n\nNếu biết: thêm một câu ở cảnh nồi nước lá, bà ngừng quạt khi nghe nhắc tới cầu.\n\nNếu không: đổi bóng trên vách thành bóng của Hạnh, để người đọc thấy cô mới là người giữ kín.",
-  },
+const NOTES: readonly Note[] = [
+  noteAt("sample-letter", 9, "Thằng Tư chưa biết lá thư."),
+  noteAt("sample-tide", 4, "Kiểm tra con nước trước cảnh ông Sáu chèo đò."),
+  noteAt(
+    "sample-lamp",
+    13,
+    "Bà ngoại biết chuyện từ trước hay không?\n\nNếu biết: thêm một câu ở cảnh nồi nước lá, bà ngừng quạt khi nghe nhắc tới cầu.\n\nNếu không: đổi bóng trên vách thành bóng của Hạnh, để người đọc thấy cô mới là người giữ kín.",
+  ),
 ];
 
 const MANY = 100;
 
 // Ghi chú theo tình huống `?state=`: chưa có, nhiều (cận trên của miền hỗ trợ) hoặc bình thường.
-export function sampleNotes(state: ViewState): readonly ParagraphNote[] {
+function sampleNotes(state: ViewState): readonly Note[] {
   if (state === "first") return [];
   if (state !== "many") return NOTES;
-  return Array.from({ length: MANY }, (_, index) => ({
-    id: `sample-many-${index + 1}`,
-    paragraphId: paragraphId(((index * 7) % LINES.length) + 1),
-    text: `${index + 1}. ${NOTES[index % NOTES.length].text}`,
-  }));
+  return Array.from({ length: MANY }, (_, index) =>
+    noteAt(
+      `sample-many-${index + 1}`,
+      ((index * 7) % LINES.length) + 1,
+      `${index + 1}. ${NOTES[index % NOTES.length].text}`,
+    ),
+  );
+}
+
+// Sổ giữ trong bộ nhớ của màn mẫu, không gọi lệnh nào.
+export function sampleBook(state: ViewState): NoteBook {
+  let rows = sampleNotes(state);
+  let made = 0;
+  const change = (id: string, next: Partial<Note>): Promise<Note> => {
+    const note = rows.find((row) => row.id === id);
+    if (!note) return Promise.reject(new Error(`No sample note ${id}`));
+    const changed = { ...note, ...next };
+    rows = rows.map((row) => (row.id === id ? changed : row));
+    return Promise.resolve(changed);
+  };
+  const keep = (note: Note): Promise<Note> => {
+    rows = [...rows, note];
+    return Promise.resolve(note);
+  };
+  const anchorOf = ({
+    place,
+  }: Parameters<NoteStore["add"]>[2]): Note["anchor"] => {
+    if (place.kind === "doc") return null;
+    const start =
+      place.kind === "range"
+        ? place.start
+        : { paragraph_id: place.paragraph_id, offset: 0 };
+    return {
+      id: `anchor-${(made += 1)}`,
+      state: "attached",
+      start,
+      end: start,
+      excerpt: null,
+    };
+  };
+  return new NoteBook(
+    {
+      newOpId: () => `added-${(made += 1)}`,
+      add: (id, text, target) =>
+        keep({
+          id,
+          text,
+          done: false,
+          anchor: anchorOf(target),
+          createdUtcMs: made,
+          updatedUtcMs: made,
+        }),
+      update: (_, id, next) => change(id, next),
+      remove: (_, id) => {
+        rows = rows.filter((row) => row.id !== id);
+        return Promise.resolve();
+      },
+      restore: (_, note) => keep(note),
+      relink: (_, id, target) => change(id, { anchor: anchorOf(target) }),
+      canResend: () => false,
+    },
+    rows,
+  );
 }

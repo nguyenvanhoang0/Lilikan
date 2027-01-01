@@ -48,6 +48,8 @@
     onfootprint?: (width: number) => void;
     // Esc trên ray: trả focus về vùng viết.
     onleave?: () => void;
+    // Số trên nút của công cụ, theo ID, kèm câu đọc đủ nghĩa (phiếu P-G01).
+    counts?: Readonly<Record<string, { value: number; label: string }>>;
     // Tập trung: cất cả ray lẫn cột, bảng đang mở giữ nguyên (P-E87).
     tucked?: boolean;
   }
@@ -62,6 +64,7 @@
     coverTop = 0,
     onfootprint,
     onleave,
+    counts = {},
     tucked = false,
   }: Props = $props();
 
@@ -344,7 +347,8 @@
           iconPath={tool.iconPath}
           tip={tool.id === view?.id
             ? t("tool_rail.open_tip", { name: t(tool.titleKey) })
-            : undefined}
+            : counts[tool.id]?.label}
+          count={counts[tool.id]?.value}
           aria-pressed={tool.id === view?.id}
           data-tool-button={tool.id}
           onclick={() => (tool.id === openId ? closeTool() : openTool(tool.id))}

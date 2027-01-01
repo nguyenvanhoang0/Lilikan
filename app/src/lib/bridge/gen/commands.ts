@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 e60aec2354651b80b70cc8a709c3ccf9bd21e40a150b278e6369081f7c9b8e29
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 0c421e03c2950e4a19f5627b53e81da2392bf07d5de35dbab62a5431b49d33b6
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 import { invoke } from "@tauri-apps/api/core";
@@ -102,6 +102,18 @@ import type { EdLayoutGetReq } from "../../types/gen/EdLayoutGetReq";
 import type { EdLayoutGetRes } from "../../types/gen/EdLayoutGetRes";
 import type { EdLayoutSetReq } from "../../types/gen/EdLayoutSetReq";
 import type { EdLayoutSetRes } from "../../types/gen/EdLayoutSetRes";
+import type { EdNoteAddReq } from "../../types/gen/EdNoteAddReq";
+import type { EdNoteAddRes } from "../../types/gen/EdNoteAddRes";
+import type { EdNoteListReq } from "../../types/gen/EdNoteListReq";
+import type { EdNoteListRes } from "../../types/gen/EdNoteListRes";
+import type { EdNoteRelinkReq } from "../../types/gen/EdNoteRelinkReq";
+import type { EdNoteRelinkRes } from "../../types/gen/EdNoteRelinkRes";
+import type { EdNoteRemoveReq } from "../../types/gen/EdNoteRemoveReq";
+import type { EdNoteRemoveRes } from "../../types/gen/EdNoteRemoveRes";
+import type { EdNoteRestoreReq } from "../../types/gen/EdNoteRestoreReq";
+import type { EdNoteRestoreRes } from "../../types/gen/EdNoteRestoreRes";
+import type { EdNoteUpdateReq } from "../../types/gen/EdNoteUpdateReq";
+import type { EdNoteUpdateRes } from "../../types/gen/EdNoteUpdateRes";
 import type { EdResumeGetReq } from "../../types/gen/EdResumeGetReq";
 import type { EdResumeGetRes } from "../../types/gen/EdResumeGetRes";
 import type { EdResumeSetReq } from "../../types/gen/EdResumeSetReq";
@@ -704,8 +716,6 @@ type CfgKitApplyReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgKitApplyRes = unknown; // Chờ ts-rs sinh kiểu.
 type CfgModuleSetReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgModuleSetRes = unknown; // Chờ ts-rs sinh kiểu.
-type EdNoteAddReq = unknown; // Chờ ts-rs sinh kiểu.
-type EdNoteAddRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageReadRes = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildRes = unknown; // Chờ ts-rs sinh kiểu.
@@ -957,6 +967,26 @@ export function edLayoutSet(req: EdLayoutSetReq): Promise<EdLayoutSetRes> {
 
 export function edNoteAdd(req: EdNoteAddReq): Promise<EdNoteAddRes> {
   return invoke<EdNoteAddRes>("ed_note_add", { req }).catch(throwAppError);
+}
+
+export function edNoteList(req: EdNoteListReq): Promise<EdNoteListRes> {
+  return invoke<EdNoteListRes>("ed_note_list", { req }).catch(throwAppError);
+}
+
+export function edNoteRelink(req: EdNoteRelinkReq): Promise<EdNoteRelinkRes> {
+  return invoke<EdNoteRelinkRes>("ed_note_relink", { req }).catch(throwAppError);
+}
+
+export function edNoteRemove(req: EdNoteRemoveReq): Promise<EdNoteRemoveRes> {
+  return invoke<EdNoteRemoveRes>("ed_note_remove", { req }).catch(throwAppError);
+}
+
+export function edNoteRestore(req: EdNoteRestoreReq): Promise<EdNoteRestoreRes> {
+  return invoke<EdNoteRestoreRes>("ed_note_restore", { req }).catch(throwAppError);
+}
+
+export function edNoteUpdate(req: EdNoteUpdateReq): Promise<EdNoteUpdateRes> {
+  return invoke<EdNoteUpdateRes>("ed_note_update", { req }).catch(throwAppError);
 }
 
 export function edResumeGet(req: EdResumeGetReq): Promise<EdResumeGetRes> {

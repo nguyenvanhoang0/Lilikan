@@ -10,6 +10,7 @@
 import { sampleImportPreview, SAMPLE_IMPORT_SIZE } from "./sample-import";
 import { sampleArchive, type SampleArchiveState } from "./sample-archive";
 import { sampleRemoval } from "./sample-removal";
+import { sampleNotes, type NoteState } from "./sample-notes";
 import { sampleIdeas, type SampleUseTarget } from "./sample-ideas";
 import {
   sampleTimelines,
@@ -206,6 +207,8 @@ type PublicationState = Pick<
   "records" | "targets" | "readiness" | "untargeted"
 >;
 interface SampleState {
+  // Ghi chú gắn đoạn (phiếu P-G01).
+  notes?: NoteState;
   // Điều đã bỏ qua ở cột Kiểm tra, kèm ngữ cảnh chứa nó (phiếu P-E27).
   checkDismissals?: { context_id: ContextId; item: CheckDismissal }[];
   timelines?: TlTimeline[];
@@ -1391,6 +1394,18 @@ export function sampleCommands(
         value: stored ?? CATALOG_DEFAULTS[key] ?? null,
       });
     },
+    ...sampleNotes({
+      state: () => (state.notes ??= { rows: [], anchors: {} }),
+      contentOf: (doc) => {
+        requireInUse(doc);
+        return findDoc(doc).content;
+      },
+      revisionOf: (doc, revisionId) => savedContent(findDoc(doc), revisionId),
+      read: libraryRead,
+      write: writeOnce,
+      fail,
+      failField,
+    }),
     edCheckDismissalList: ({ context_id, doc_id }) =>
       libraryRead(() => ({
         dismissals: (state.checkDismissals ?? [])

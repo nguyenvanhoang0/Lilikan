@@ -17,6 +17,7 @@ mod check_dismissals;
 mod empty_drafts;
 mod history;
 mod language;
+mod notes;
 pub(super) mod rebuild_rows;
 mod relocation;
 mod rename;
@@ -33,6 +34,12 @@ pub use check_dismissals::{
 pub use empty_drafts::is_empty_body_doc;
 pub(super) use empty_drafts::is_empty_doc;
 pub use language::{EdDocLanguageSetReq, EdDocLanguageSetRes, LanguageConflict};
+pub use notes::{
+    DocNote, DocNoteAnchor, DocNoteBoundary, DocNotePlace, DocNoteState, EdNoteAddReq,
+    EdNoteAddRes, EdNoteListReq, EdNoteListRes, EdNoteRelinkReq, EdNoteRelinkRes, EdNoteRemoveReq,
+    EdNoteRemoveRes, EdNoteRestoreReq, EdNoteRestoreRes, EdNoteUpdateReq, EdNoteUpdateRes,
+    NoteAnchorSave,
+};
 pub(super) use relocation::{has_rescue_buffer, move_doc_rows};
 pub use rename::*;
 pub use resume::{

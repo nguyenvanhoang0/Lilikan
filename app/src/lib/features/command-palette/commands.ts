@@ -94,6 +94,7 @@ export const COMMANDS: readonly PaletteCommand[] = [
     ],
     ["rename", { shortcut: "F2", writes: true, writeScope: "vault" }],
     ["versions", { feature: "ver.core", aliasKey: "versions.compare.title" }],
+    ["note", { writes: true, writeScope: "focus" }],
     ["language", { feature: "lang.pair" }],
     ["history", { feature: "ver.core" }],
     ["copy_markdown", { labelKey: "studio.menu.copy_markdown" }],

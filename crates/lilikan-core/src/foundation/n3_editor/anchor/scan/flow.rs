@@ -266,6 +266,14 @@ impl<'a> Alignment<'a> {
             })
     }
 
+    /// Đoạn mới `to` là phần dưới của đoạn cũ `index` vừa bị tách. Hỏi sau `follow`.
+    pub(super) fn splits_into(&self, index: usize, to: usize) -> bool {
+        let below = self.new.paragraph(to);
+        self.flows
+            .get(&index)
+            .is_some_and(|flow| flow.new.start < below.start && below.end <= flow.new.end)
+    }
+
     /// Khúc chữ `span` của một đoạn nay ở đâu khi đoạn đó bị tách hoặc nối. `on_compare` chạy trước mỗi
     /// lần so một đoạn.
     pub(super) fn trace<E>(

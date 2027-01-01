@@ -22,10 +22,14 @@ mod edit;
 mod flow;
 mod follow;
 mod hunks;
+mod paragraph_start;
 mod rebind;
 mod span;
+mod standing;
 mod verbatim;
 use edit::ParagraphEdit;
+use paragraph_start::is_paragraph_start;
+pub(in crate::foundation::n3_editor) use standing::{Standing, WorkingText};
 
 /// Lý do dấu biên chưa đủ để tự gắn lại.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -236,6 +240,12 @@ pub(in crate::foundation::n3_editor) fn scan_saved_doc(
         .map(|item| (&item.original, &mut item.outcome))
         .collect();
     follow::follow_paragraphs(&mut sources, &mut following)?;
+    let mut starts: Vec<_> = scanned
+        .iter_mut()
+        .filter(|item| item.follows_paragraph && is_paragraph_start(&item.original))
+        .map(|item| (item.anchor_id, &item.original, &mut item.outcome))
+        .collect();
+    paragraph_start::follow_starts(&mut sources, &mut starts)?;
     let lost: Vec<_> = lost_with_paragraph
         .iter()
         .map(|(_, _, lost)| lost)
@@ -454,11 +464,13 @@ fn offsets(range: &AnchorRange) -> (i64, i64) {
 }
 
 /// Neo thua khi nhiều neo cùng chủ, cùng chữ trích, vốn ở các chỗ khác nhau lại nhắm một chỗ.
-/// Neo vốn cùng vùng luôn được xử như nhau.
+/// Neo vốn cùng vùng luôn được xử như nhau. Nhiều neo ở đầu đoạn được đứng chung một chỗ.
 fn contest_losers(scanned: &[Scanned<'_>]) -> Vec<(usize, AnchorProblem)> {
     let mut contests: BTreeMap<_, Vec<(usize, usize)>> = BTreeMap::new();
     for (index, item) in scanned.iter().enumerate() {
-        if let Outcome::Found(place) = &item.outcome {
+        if let Outcome::Found(place) = &item.outcome
+            && !is_paragraph_start(&item.original)
+        {
             contests
                 .entry((
                     &item.original.owner_part,
@@ -561,8 +573,12 @@ impl Sources<'_> {
         })
     }
 
-    /// Chữ trích của neo đã mất vừa trở về đúng đoạn, đúng vị trí cũ so với bản ngay trước lượt lưu.
+    /// Chữ trích của neo đã mất vừa trở về đúng đoạn, đúng vị trí cũ so với bản ngay trước lượt lưu. Neo ở
+    /// đầu đoạn không có chữ trích: nó trở về cùng đoạn.
     fn brings_back(&mut self, lost: &AnchorBinding) -> Result<bool, AppError> {
+        if is_paragraph_start(lost) {
+            return paragraph_start::returns(self, lost);
+        }
         let AnchorRange { start, end, .. } = &lost.range;
         let (Some(parent), Some(excerpt), Ok(offset)) = (
             self.parent,

@@ -28,12 +28,14 @@ pub(in crate::foundation) fn is_empty_doc(conn: &Connection, doc: DocId) -> Resu
 }
 
 /// Doc chưa từng có chữ, ghi chú hay neo, không xét ai trỏ tới. Dùng khi mô-đun chủ của Doc tự
-/// hỏi về bài của mình: liên kết của chính nó không làm bài hết rỗng.
+/// hỏi về bài của mình: liên kết của chính nó không làm bài hết rỗng. Neo của ghi chú đã xóa được để lại
+/// cho lượt Hoàn tác nên không tính; ghi chú còn thì hàng của nó đã tính.
 pub fn is_empty_body_doc(conn: &Connection, doc: DocId) -> Result<bool, AppError> {
     let no_notes_or_anchors = conn.query_row(
         "SELECT EXISTS (SELECT 1 FROM docs WHERE doc_id = ?1 AND title = '')
             AND NOT EXISTS (SELECT 1 FROM doc_notes WHERE doc_id = ?1)
-            AND NOT EXISTS (SELECT 1 FROM text_anchors WHERE doc_id = ?1)",
+            AND NOT EXISTS (SELECT 1 FROM text_anchors
+                WHERE doc_id = ?1 AND NOT (owner_part = 'n3' AND anchor_role IN ('note_range', 'note_paragraph')))",
         [doc.to_bytes()],
         |row| row.get::<_, bool>(0),
     )?;

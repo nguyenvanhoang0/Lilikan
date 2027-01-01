@@ -181,6 +181,12 @@ import {
   edCheckDismissalAdd,
   edCheckDismissalList,
   edCheckDismissalRemove,
+  edNoteAdd,
+  edNoteList,
+  edNoteRelink,
+  edNoteRemove,
+  edNoteRestore,
+  edNoteUpdate,
   vaultOpen,
   vaultRegistryList,
   vaultReplacedFolderShow,
@@ -212,6 +218,12 @@ export interface WritingCommands {
   readonly edCheckDismissalAdd: typeof edCheckDismissalAdd;
   readonly edCheckDismissalList: typeof edCheckDismissalList;
   readonly edCheckDismissalRemove: typeof edCheckDismissalRemove;
+  readonly edNoteAdd: typeof edNoteAdd;
+  readonly edNoteList: typeof edNoteList;
+  readonly edNoteRelink: typeof edNoteRelink;
+  readonly edNoteRemove: typeof edNoteRemove;
+  readonly edNoteRestore: typeof edNoteRestore;
+  readonly edNoteUpdate: typeof edNoteUpdate;
   readonly vaultOpen: typeof vaultOpen;
   readonly vaultRegistryList: typeof vaultRegistryList;
   readonly vaultReplacedFolderShow: typeof vaultReplacedFolderShow;
@@ -393,6 +405,12 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   edCheckDismissalAdd,
   edCheckDismissalList,
   edCheckDismissalRemove,
+  edNoteAdd,
+  edNoteList,
+  edNoteRelink,
+  edNoteRemove,
+  edNoteRestore,
+  edNoteUpdate,
   vaultOpen,
   vaultRegistryList,
   vaultReplacedFolderShow,

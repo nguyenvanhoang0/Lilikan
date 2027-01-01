@@ -13,10 +13,9 @@
   } from "../../shell/registry";
   import { viewState } from "../../shell/view-state";
   import { provideNotesHost } from "./context";
-  import { NoteBook } from "./note-book";
   import { keepReadingPlace } from "./reading-place";
   import { railTools } from "./rail";
-  import { SAMPLE_CONTENT, sampleNotes } from "./sample";
+  import { SAMPLE_CONTENT, sampleBook } from "./sample";
   import ToolRail from "./ToolRail.svelte";
 
   let { params }: FeatureViewProps = $props();
@@ -28,7 +27,7 @@
   );
 
   const situation = $derived(viewState(params));
-  const book = $derived(new NoteBook(sampleNotes(situation)));
+  const book = $derived(sampleBook(situation));
   const navSide = $derived(params.get("nav") === "right" ? "right" : "left");
   const editable = $derived(
     situation !== "read_only" && situation !== "busy" && situation !== "locked",
