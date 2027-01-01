@@ -36,6 +36,8 @@
 | 15 | Hai chú thích ở `DocPane.svelte`, `src-tauri/src/editor.rs` còn nói không gửi mốc cuối phiên khi chữ đã tự lưu (P-F44 đã đổi) | sửa chú thích |
 | 16 | P-G65: kho hỏng mất luôn bản chép thiết lập mà nhật ký tại máy còn: việc tắt ghi hoạt động lấy theo **gói**, trong khi hộp nói «thiết lập mặc định» | lấy theo nhật ký tại máy (`keep_recording_off`); gói chỉ dùng khi nhật ký cũng mất |
 | 17 | `import-package.spec.js:143` chập chờn, làm đỏ CI của PR không liên quan | tìm nguyên nhân rồi sửa phép chờ; không tăng hạn giờ |
+| 18 | P-F42: cảnh báo «cùng ổ» hiện sau lượt đọc, đẩy các hàng dưới xuống 57 px | chừa sẵn chỗ khi nơi lưu đã đặt, hoặc đưa vào dòng phụ của hàng nơi lưu; không đẩy |
+| 19 | P-C45: bỏ `fail-fast: false` hay `!cancelled()` ở bước `--doc` mà bộ thử vẫn xanh | bộ thử phần chia job kiểm cả hai |
 
 ## Phạm vi sửa
 

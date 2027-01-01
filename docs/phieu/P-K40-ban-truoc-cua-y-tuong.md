@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-02 01:41 (UTC+07:00)
 - **Ảnh hưởng đến** Trang Ý tưởng; bài viết ở hồ sơ Wiki.
-- **Bản sửa của** Không có. [đối chiếu mục đích 2/1 1:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0120-y-tuong.md), MD-389. TL sửa 2/1 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0230.md).
+- **Bản sửa của** Không có. [đối chiếu mục đích 2/1 1:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0120-y-tuong.md), MD-389. TL sửa 2/1 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0230.md). TL sửa 2/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0330.md).
 
 - **Làn** D · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F38](P-F38-viet-tu-y-nay.md), [P-E53](P-E53-viet-bai-o-muc-ho-so.md); **Mở khóa** —
@@ -27,6 +27,7 @@ Mở một ý ba dòng ghi từ năm ngoái, tưởng đang ở ô tìm nên Ctr
 | 1 | Ca ở Mục tiêu | chữ cũ trở lại, ghi thành một lần sửa mới; có Hoàn tác |
 | 2 | Một lần ngồi sửa sinh 200 mốc | gom theo lần sửa: cách nhau dưới 10 phút là một dòng, lấy mốc cuối |
 | 2b | Viết năm phút rồi lỡ Ctrl+A gõ đè ngay sau đó | mốc ngay trước lần đè có dòng riêng: lần lưu kế bỏ hơn nửa số chữ thì mốc trước nó luôn được kê |
+| 2c | Vừa viết xong thì «Lấy lại bản này» | bản ngay trước mỗi lượt Lấy lại luôn có dòng riêng, dù cùng cụm mười phút |
 | 3 | Bài viết ở hồ sơ Wiki, ở từng mục | cùng hộp; lấy lại bằng `ver_restore` để bản bị thay được ghim như [P-G86](P-G86-giu-moc-truoc-khi-khoi-phuc.md) |
 | 4 | Ý chưa từng sửa | «Ý này chưa có bản nào trước đó.» |
 | 5 | Đang gõ dở rồi mở «Bản trước…» | lưu xong mới mở; lưu lỗi thì nói, không mất chữ đang gõ |
@@ -40,6 +41,7 @@ Mở một ý ba dòng ghi từ năm ngoái, tưởng đang ở ô tìm nên Ctr
 
 ## Hợp đồng
 
+- **Luật gom là một hàm ở `n4_versions/`**: `ver_list` trả sẵn danh sách đã gom cho loại bài này, [P-G70](P-G70-don-lich-su-chay-that.md) ca 8d gọi cùng hàm để biết mốc nào phải giữ. Viết ở màn thì có hai bản luật, và màn không có số chữ của từng mốc.
 - Dùng lại `ver_list`, `ver_revision_get`: hai lệnh không chặn loại bài này, chỉ từ chối bài ở Lưu trữ. Thêm lối đọc cho ý ở Lưu trữ (ca 7). Lấy lại một ý thì qua lệnh lưu của ý.
 - A26 chưa vẽ: dựng theo cột Phiên bản, ghi Chỗ lệch.
 
