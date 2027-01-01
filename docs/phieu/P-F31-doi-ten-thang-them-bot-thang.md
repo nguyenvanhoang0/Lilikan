@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A16-Lich-hu-cau.md` | dòng 40–80 | 40–80 | 282 |
 | 2 | `docs/phieu/P-E22-man-bo-lich.md` | dòng 25–60 | 25–60 | 969 |
-| 3 | `docs/phieu/P-G87-sua-lich-doi-ten-thang-giu-ngay.md` | dòng 30–70 | 30–70 | 782 |
+| 3 | `docs/phieu/P-G87-sua-lich-doi-ten-thang-giu-ngay.md` | dòng 30–70 | 30–70 | 781 |
 
 ## Mục tiêu
 

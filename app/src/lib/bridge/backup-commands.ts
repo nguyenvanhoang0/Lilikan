@@ -69,10 +69,21 @@ type BackupSetting = keyof BackupSettings;
 export type JobSubmission =
   { status: "accepted"; job_id: string } | { status: "cancelled" };
 
+export interface JobReceipt {
+  vault_folder?: string;
+  // Nơi sao lưu riêng trước đây trên máy này; chỉ có khi cần hỏi tác giả (P-G11, ca 10).
+  backup_destination?: string | null;
+  // Không đọc được thiết lập cũ của máy: kho đang dùng mặc định.
+  settings_lost?: boolean;
+  // Lượt này thay bản làm việc hỏng của chính kho đó, và bản cũ còn ở chỗ cất.
+  replaced?: boolean;
+  old_copy_kept?: boolean;
+}
+
 export interface BackupJobStatus {
   phase: "queued" | "running" | "done" | "failed" | "cancelled";
   item_count: number;
-  receipt: { vault_folder?: string } | null;
+  receipt: JobReceipt | null;
   error: AppError | null;
 }
 

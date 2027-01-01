@@ -3,14 +3,22 @@ import { foldVi } from "../text/fold-vi";
 import type { Chapter } from "../types/gen/Chapter";
 import type { ContextId } from "../types/gen/ContextId";
 import type { DocId } from "../types/gen/DocId";
+import type { LibShelfListRes } from "../types/gen/LibShelfListRes";
 import type { LibStoryGetRes } from "../types/gen/LibStoryGetRes";
 import type { SearchResultHit } from "../types/gen/SearchResultHit";
+import type { ShelfStory } from "../types/gen/ShelfStory";
+import type { StoryId } from "../types/gen/StoryId";
 import { libChapterList, libShelfList, libStoryGet } from "./gen/commands";
 import {
   SEARCH_TAURI_COMMANDS,
+  contextOption,
+  docOption,
+  volumeOption,
+  withStoryScopes,
   type DocResult,
   type ScopeOption,
   type SearchCommands,
+  type SearchHint,
 } from "./search";
 
 function toDocResult(
@@ -38,108 +46,141 @@ function toDocResult(
   ];
 }
 
+// Đọc hết các trang của Kệ: mỗi trang chỉ có `lib.page_size` Truyện.
+async function readShelf() {
+  const seen = new Map<StoryId, ShelfStory>();
+  let page: LibShelfListRes;
+  let offset = 0;
+  do {
+    page = await libShelfList({
+      offset,
+      limit: null,
+      title_filter: null,
+      sort: "edited_utc_ms",
+    });
+    for (const story of page.stories) seen.set(story.story_id, story);
+    offset += page.stories.length;
+  } while (page.stories.length && offset < page.total_stories);
+  const { library_context_id, library_id } = page;
+  return { stories: [...seen.values()], library_context_id, library_id };
+}
+
 export function tauriSearchCommands(): SearchCommands {
-  const stories = new Map<ContextId, LibStoryGetRes>();
+  let storyIds = new Map<ContextId, StoryId>();
+  const stories = new Map<StoryId, Promise<LibStoryGetRes>>();
 
-  return {
-    async searchScopes(hint) {
-      const readShelf = (offset: number | null) =>
-        libShelfList({ offset, limit: null, title_filter: null, sort: null });
-      const shelf = await readShelf(null);
-      const libraryContext = shelf.library_context_id;
-      const library: ScopeOption[] = libraryContext
-        ? [
-            {
-              kind: "library",
-              title: "",
-              scope: { kind: "context", context_id: libraryContext },
-            },
-          ]
-        : [];
+  // Đổi Truyện thì đọc Quyển của Truyện đó một lần; lượt lỗi không được nhớ.
+  function loadStory(story_id: StoryId) {
+    const known = stories.get(story_id);
+    if (known) return known;
+    const loading = libStoryGet({ story_id });
+    stories.set(story_id, loading);
+    loading.catch(() => {
+      if (stories.get(story_id) === loading) stories.delete(story_id);
+    });
+    return loading;
+  }
 
-      const target = hint.target;
-      if (target && target.context_id === libraryContext)
-        return [
-          ...library,
-          {
-            kind: "draft",
-            title: "",
-            scope: {
-              kind: "doc",
-              context_id: target.context_id,
-              doc_id: target.doc_id,
-            },
-          },
-        ];
-
-      async function readStory() {
-        if (hint.storyId) return libStoryGet({ story_id: hint.storyId });
-        const targetContext = hint.target?.context_id;
-        if (!targetContext) {
-          const first = shelf.stories[0];
-          return first ? libStoryGet({ story_id: first.story_id }) : undefined;
-        }
-
-        let page = shelf;
-        let offset = 0;
-        while (page.stories.length) {
-          const candidates = await Promise.all(
-            page.stories.map(({ story_id }) => libStoryGet({ story_id })),
-          );
-          const story = candidates.find(
-            ({ context_id }) => context_id === targetContext,
-          );
-          if (story) return story;
-          offset += page.stories.length;
-          if (offset >= page.total_stories) break;
-          page = await readShelf(offset);
-        }
-      }
-
-      const story = await readStory();
-      if (!story) return library;
-      const { context_id, volumes } = story;
-      const chapters = hint.target
+  async function storyScopes({
+    story_id,
+    hint: { target, volumeId },
+  }: {
+    story_id: StoryId;
+    hint: SearchHint;
+  }): Promise<ScopeOption[]> {
+    const { context_id, volumes } = await loadStory(story_id);
+    const list =
+      target?.context_id === context_id
         ? await libChapterList({
-            story_id: story.story.story_id,
+            story_id,
             context_id,
             scope: "story",
             volume_id: null,
           })
         : undefined;
-      const chapter = chapters?.chapters.find(
-        ({ doc_id }) => doc_id === hint.target?.doc_id,
+    const chapter = list?.chapters.find(
+      ({ doc_id }) => doc_id === target?.doc_id,
+    );
+    const openVolume = volumeId ?? chapter?.volume_id;
+    const owner = { kind: "story", id: story_id } as const;
+    const parts = volumes.map(({ volume_id, title }) =>
+      volumeOption(context_id, volume_id, {
+        title,
+        owner,
+        current: volume_id === openVolume,
+      }),
+    );
+    if (chapter?.doc_id)
+      parts.push(
+        docOption(
+          "doc",
+          { context_id, doc_id: chapter.doc_id },
+          { title: chapter.title, owner, current: true },
+        ),
       );
-      const volume = volumes.find(
-        ({ volume_id }) => volume_id === (hint.volumeId ?? chapter?.volume_id),
-      );
-      stories.set(context_id, story);
+    return parts;
+  }
 
-      const options: ScopeOption[] = [
-        {
-          kind: "story",
-          title: story.story.title,
-          scope: { kind: "context", context_id },
-        },
-      ];
-      if (volume)
-        options.push({
-          kind: "volume",
-          title: volume.title,
-          scope: { kind: "volume", context_id, volume_id: volume.volume_id },
-        });
-      if (chapter?.doc_id)
-        options.push({
-          kind: "doc",
-          title: chapter.title,
-          scope: { kind: "doc", context_id, doc_id: chapter.doc_id },
-        });
-      return [...options, ...library];
+  return {
+    async searchScopes({ chosen, ...hint }) {
+      const shelf = await readShelf();
+      storyIds = new Map(
+        shelf.stories.map(({ context_id, story_id }) => [context_id, story_id]),
+      );
+      stories.clear();
+      const { target } = hint;
+      const libraryContext = shelf.library_context_id;
+      const library = shelf.library_id
+        ? ({ kind: "library", id: shelf.library_id } as const)
+        : null;
+      const openStory =
+        hint.storyId ?? (target && storyIds.get(target.context_id));
+      const options = shelf.stories.map(({ story_id, context_id, title }) =>
+        contextOption("story", context_id, {
+          title,
+          owner: { kind: "story", id: story_id },
+          current: story_id === openStory,
+        }),
+      );
+      if (libraryContext) {
+        if (target?.context_id === libraryContext)
+          options.unshift(
+            docOption("draft", target, {
+              title: "",
+              owner: library,
+              current: true,
+            }),
+          );
+        options.push(
+          contextOption("library", libraryContext, {
+            title: "",
+            owner: library,
+          }),
+        );
+      }
+      const known = new Set(storyIds.values());
+      // Đang viết bản thảo của Thư viện thì chưa chọn Truyện nào, nên chưa đọc Quyển.
+      const first =
+        target && target.context_id === libraryContext
+          ? undefined
+          : shelf.stories[0]?.story_id;
+      const story =
+        [chosen, openStory].find((id) => id && known.has(id)) ?? first;
+      return story
+        ? withStoryScopes(
+            options,
+            story,
+            await storyScopes({ story_id: story, hint }),
+          )
+        : options;
     },
 
+    searchStoryScopes: storyScopes,
+    verRevisionGet: SEARCH_TAURI_COMMANDS.verRevisionGet,
+
     async searchQuery({ query, scope, limit, doc_kinds, matchMode }) {
-      const story = stories.get(scope.context_id);
-      const [response, chapterList] = await Promise.all([
+      const story_id = storyIds.get(scope.context_id);
+      const [response, story, chapterList] = await Promise.all([
         SEARCH_TAURI_COMMANDS.searchQuery({
           query: matchMode === "folded" ? foldVi(query) : query,
           scope,
@@ -148,9 +189,10 @@ export function tauriSearchCommands(): SearchCommands {
           // Màn chỉ hiện bản văn. Lọc ở lõi để ý và hồ sơ không chiếm chỗ trong limit.
           source_parts: ["n3"],
         }),
-        story
+        story_id ? loadStory(story_id) : null,
+        story_id
           ? libChapterList({
-              story_id: story.story.story_id,
+              story_id,
               context_id: scope.context_id,
               scope: scope.kind === "volume" ? "volume" : "story",
               volume_id: scope.kind === "volume" ? scope.volume_id : null,

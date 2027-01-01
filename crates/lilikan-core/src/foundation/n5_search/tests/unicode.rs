@@ -534,3 +534,42 @@ fn p_c12_indexes_only_committed_ime_text() {
     assert!(query_doc(&workspace, doc, "to").is_empty());
     check_hit(&query_doc(&workspace, doc, pending), doc, committed);
 }
+
+#[derive(Deserialize)]
+struct SegmentKeyFixture {
+    #[serde(rename = "noi_dung")]
+    blocks: serde_json::Value,
+    #[serde(rename = "doan")]
+    segments: Vec<SegmentFixture>,
+}
+
+#[derive(Deserialize)]
+struct SegmentFixture {
+    #[serde(rename = "khoa")]
+    key: String,
+    #[serde(rename = "chu")]
+    text: String,
+}
+
+// Phiếu P-F43: Xem nhanh tự tính khóa đoạn để tìm đoạn kề, nên phải khớp khóa lõi trả về. Màn chạy
+// cùng tệp mẫu ở `app/tests/search-lines-keys.spec.js`. Hồi quy, xanh trên mã cũ.
+#[test]
+fn p_f43_segment_keys_match_the_shared_fixture() {
+    let fixture: SegmentKeyFixture = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/phat-trien/hop-dong/mau-tim/khoa_doan.json"
+    )))
+    .unwrap();
+    let workspace = Workspace::new();
+    let editor = workspace.editor();
+    let doc = workspace.create_doc(&editor, "Bản thảo");
+    save_content(&editor, doc, fixture.blocks);
+    workspace.update();
+    for SegmentFixture { key, text } in fixture.segments {
+        let hits = query_doc(&workspace, doc, &text);
+        assert_eq!(hits.len(), 1, "{text}");
+        assert_eq!(hits[0].segment_key, key, "{text}");
+        // Lõi giữ các lần xuống dòng ở đầu đoạn; Xem nhanh bỏ chúng.
+        assert_eq!(hits[0].excerpt.trim_start_matches('\n'), text);
+    }
+}

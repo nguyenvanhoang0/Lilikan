@@ -101,6 +101,8 @@ pub(super) struct Reconciliation<'a> {
     child_parents: BTreeMap<RecordKey<'a>, Parent>,
     parent_kinds: BTreeMap<Uuid, &'static str>,
     metadata: metadata::ItemMetadata<'a>,
+    /// ID dùng làm giá trị ở codec khác đã đổi khi vào kho này.
+    pub(super) value_ids: BTreeMap<Uuid, Uuid>,
 }
 
 /// Codec khai tham chiếu này buộc có trong gói hay không.
@@ -283,6 +285,7 @@ impl<'a> Reconciliation<'a> {
             child_parents,
             parent_kinds,
             metadata: metadata::ItemMetadata::default(),
+            value_ids: BTreeMap::new(),
         };
         let mut config_owners = BTreeSet::new();
         let mut incoming_kits = BTreeMap::<Uuid, (&'static str, Vec<&Value>)>::new();
@@ -497,6 +500,12 @@ impl<'a> Reconciliation<'a> {
         plan.extend_copies(source_records, copy_id);
         plan.inspect_metadata(db, probe, records, accepted)?;
         plan.find_unfinished(db, source, codecs)?;
+        for (name, rows) in source.modules {
+            if let Some(codec) = codecs.get(name) {
+                let ids = codec.local_value_ids(db, rows, &|id| plan.remap_object(id))?;
+                plan.value_ids.extend(ids);
+            }
+        }
         Ok(plan)
     }
 
@@ -765,8 +774,16 @@ impl<'a> Reconciliation<'a> {
         self.remap_fields(record, None, &[], &mut |key, kind| self.new_id(key, kind))
     }
 
-    pub(super) fn remap_module(&self, record: &Value, codec: &dyn RestoreCodec) -> Value {
-        self.map_module(record, codec, &mut |key, kind| self.new_id(key, kind))
+    pub(super) fn remap_module(
+        &self,
+        record: &Value,
+        codec: &dyn RestoreCodec,
+    ) -> Result<Value, AppError> {
+        let mut mapped = self.map_module(record, codec, &mut |key, kind| self.new_id(key, kind));
+        if !self.value_ids.is_empty() {
+            codec.remap_values(&mut mapped, &|id| self.value_ids.get(&id).copied())?;
+        }
+        Ok(mapped)
     }
 
     /// Đi qua mọi tham chiếu mà codec khai và đổi theo `new_id`. Một phép duyệt cho cả lúc nhập

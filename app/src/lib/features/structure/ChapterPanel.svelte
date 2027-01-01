@@ -197,6 +197,9 @@
   // Lượt đặt nhãn bị lỗi theo Chương: chọn lại đúng nhãn đó thì gửi lại cùng `op_id` (MHT-06).
   const unsent = new SvelteMap<ChapterId, StageCommand & { kind: "confirm" }>();
 
+  // Nhãn vừa chọn, hiện ngay trong lúc ghi (phiếu P-E79). Chỉ là hình: ghi và đọc lại xong thì theo lõi.
+  const sending = new SvelteMap<ChapterId, { readonly stage: Stage }>();
+
   async function setStage(
     chapter: StructureChapter,
     stage: Stage,
@@ -231,6 +234,8 @@
           });
     };
     let undoLive: StageUndo | void;
+    const chosen = { stage };
+    sending.set(chapter.chapter_id, chosen);
     try {
       undoLive = await send(chapter.chapter_id, [command]);
     } catch {
@@ -239,6 +244,9 @@
         message: t("structure.toast.stage_failed", { chapter: name }),
       });
       return;
+    } finally {
+      if (sending.get(chapter.chapter_id) === chosen)
+        sending.delete(chapter.chapter_id);
     }
     unsent.delete(chapter.chapter_id);
     const undo = async () => {
@@ -312,6 +320,7 @@
       ? (chapter: StructureChapter, stage: Stage) =>
           void setStage(chapter, stage)
       : undefined}
+    sendingStage={(id: ChapterId) => sending.get(id)?.stage}
   />
 {/if}
 
