@@ -94,6 +94,7 @@ Chọn tệp Word 60 Chương, xem trước, bấm Nhập: vài giây sau Truy�
 - [x] Ca kho chỉ đọc, hết đĩa, khung khác chờ khóa, tìm và sao lưu
 - [x] Ba lệnh, hộp chọn nhiều tệp, hợp đồng, dòng ở đặc tả 02/12 §6
 - [x] Bộ kiểm đầy đủ, Bàn giao
+- [x] Sửa vòng 1
 
 ## Nghiệm thu
 
@@ -117,27 +118,25 @@ Giao diện ([P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)).
 
 **Cách làm cần người duyệt để ý**
 
-- Bỏ lượt nhập: mỗi Quyển, mỗi Chương và bản thảo ngoài Quyển là một mục Lưu trữ, cùng một giao dịch. Truyện mới thì còn lại Truyện trống, vì chưa có đường lưu trữ Truyện. Bản thảo của lượt đang mở để viết thì `conflict.edit_rights`.
+- Bỏ lượt nhập: mỗi Quyển, mỗi Chương và bản thảo ngoài Quyển là một mục Lưu trữ, cùng một giao dịch. Truyện mới thì còn lại Truyện trống, vì chưa có đường lưu trữ Truyện.
 - «Phần đầu» của một Quyển thành bản thảo trong Quyển đó; ngoài Quyển thì ở cấp Truyện.
-- Gộp Chương giữ dòng tên của Chương bị gộp thành đoạn chữ.
-- Bốn hộp chọn gom vào `state::Pickers`, vì `setup_desktop` đã đủ bảy tham số.
+- Gộp Chương giữ dòng tên bị gộp thành đoạn chữ.
 
 **Ngoài Phạm vi sửa**
 
 - `n6_framework/configuration/` tách `set_scope_setting` chạy trong giao dịch của bên gọi, để ghi ngôn ngữ của Truyện mới qua đúng chủ.
-- Hai chỗ gọi `setup_desktop` chỉ chạy trên Windows: `window_recovery/windows/environment.rs`, `tests/reopen/fixture.rs`. Không biên dịch được ở máy Linux; job Tauri Windows đã xanh ở `228052c6`.
-
-**Quyết định TL 1/1 ([#1797](https://github.com/nguyenvanhoang0/Lilikan/pull/1797))**
-
-- Số ở tên tệp không tính là số gốc; 60 mục ở Lưu trữ là được, miễn một lượt đưa cả 60 đi: đã có ca.
-- Thêm `quote_style` (MD-360). Ghi kiểu ngoặc vào Truyện để P-G69.
+- Hai chỗ gọi `setup_desktop` chỉ dựng trên Windows: `window_recovery/windows/environment.rs`, `tests/reopen/fixture.rs`.
 
 **Để bên gộp sau nối:** P-F13 (ngoại truyện đang là Chương thường), P-G69 (số của Chương đầu, kiểu ngoặc).
 
-**Đọc ngoài mục lục:** `manuscript/`, `n4_versions/`, `n2_library/{story,volume,narrative,structure,storage,archive_commands}.rs`, `n1_vault/archive.rs`, `jobs.rs` của adapter, để nối đường ghi, Lưu trữ và việc nền.
+**Sửa vòng 1** (báo cáo 1/1 19:05). Bốn ca mới đỏ trên `9460546c` (`cargo test -p lilikan-core --lib -- file_import manuscript`), xanh sau khi sửa.
 
-**Câu hỏi cho TL:** không còn.
+- Bất biến: bỏ lượt nhập không xóa gì. `delete_volume` nhận cách xử lý Quyển trống; lượt này chọn Lưu trữ, `lib_volume_delete` vẫn xóa hẳn. Ca: `archives_the_volumes_without_chapters` (Quyển trống ở đầu, giữa, cuối; gửi lại; khôi phục), `archives_a_volume_the_author_emptied`.
+- Bản thảo đang mở để viết: xét trước khi cất mục nào (`refuses_to_discard_a_draft_being_written`).
+- `import_receipts` do N1 ghi, đọc ở `manuscript/receipt.rs`.
+- Tệp tên «Mở đầu», «00 - Vĩ thanh» là Chương không số; tệp Lilikan xuất có số (`001-`) giữ số (`files_named_as_unnumbered_chapters_take_no_number`).
+- Quyển trống đứng trước Quyển có Chương: chờ [P-G74](P-G74-chuong-dau-cua-quyen-trong.md) (#1805, đợt #1840) gộp rồi dùng `key_at_volume_end`.
 
-**Lấy `main` 1/1:** chỉ xung đột ở tệp sinh `commands.ts`, đã sinh lại. Ca P-F06 (danh sách 3.000 Chương, ngưỡng 300 ms) đo 309,8 ms ở một lượt Windows; PR không sửa màn đó.
+**Câu hỏi cho TL:** tệp «Mở đầu.txt» không có số vẫn xếp sau mọi tệp có số, và bản xem trước không đổi được thứ tự. Có đưa «Mở đầu», «Tiền truyện» lên đầu không? Đang giữ thứ tự cũ.
 
-**Tiêu hao:** bốn phiên; phần trăm hạn mức không đo được.
+**Tiêu hao:** năm phiên; phần trăm hạn mức không đo được.
