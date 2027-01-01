@@ -9,7 +9,7 @@ use std::{
 use super::{
     Text,
     edit::is_word,
-    hunks::{Hunk, hunks, word_chars},
+    hunks::{Hunk, hunks, word_chars, words},
 };
 
 /// Chữ của một bản theo Unicode scalar, các đoạn cách nhau một dấu xuống dòng.
@@ -157,6 +157,14 @@ pub(super) enum Side {
     End,
 }
 
+/// Chỗ mới của một mép vùng.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Edge {
+    pub(super) at: usize,
+    /// Tìm theo chính đoạn chứa mép; không thì đoạn đó đã mất và mép co về đoạn kế.
+    pub(super) is_own: bool,
+}
+
 /// Một đoạn cũ, cùng các đoạn dưới đã nối vào nó, và nơi chữ của chúng nằm ở bản mới.
 pub(super) struct Flow {
     old: Range<usize>,
@@ -219,6 +227,20 @@ impl<'a> Alignment<'a> {
         span: &Range<usize>,
         on_compare: &mut impl FnMut() -> Result<(), E>,
     ) -> Result<Option<(Range<usize>, bool)>, E> {
+        Ok(match self.edges(span, on_compare)? {
+            [Some(start), Some(end)] if start.at <= end.at => {
+                Some((start.at..end.at, !start.is_own || !end.is_own))
+            }
+            _ => None,
+        })
+    }
+
+    /// Chỗ mới của mép đầu và mép cuối, mỗi mép tìm riêng.
+    pub(super) fn edges<E>(
+        &mut self,
+        span: &Range<usize>,
+        on_compare: &mut impl FnMut() -> Result<(), E>,
+    ) -> Result<[Option<Edge>; 2], E> {
         let first = self.old.paragraph_at(span.start);
         let last = self.old.paragraph_at(span.end);
         let moved = self.moved_together(first, last);
@@ -229,7 +251,10 @@ impl<'a> Alignment<'a> {
             if let Some(host) = self.host(index, at, on_compare)?
                 && self.is_usable(host, first, moved.as_deref())
             {
-                start = Some((index, self.position(host, at, Side::Start)));
+                start = Some(Edge {
+                    at: self.opening(at, self.position(host, at, Side::Start)),
+                    is_own: index == first,
+                });
                 break;
             }
         }
@@ -239,16 +264,22 @@ impl<'a> Alignment<'a> {
             if let Some(host) = self.host(index, at, on_compare)?
                 && self.is_usable(host, first, moved.as_deref())
             {
-                end = Some((index, self.position(host, at, Side::End)));
+                end = Some(Edge {
+                    at: self.position(host, at, Side::End),
+                    is_own: index == last,
+                });
                 break;
             }
         }
-        Ok(match (start, end) {
-            (Some((from, start)), Some((to, end))) if start <= end => {
-                Some((start..end, from != first || to != last))
-            }
-            _ => None,
-        })
+        Ok([start, end])
+    }
+
+    /// Vùng vốn mở trước một chữ thì không mở ở cuối đoạn trên: mép đó sang đầu đoạn kế (P-G63).
+    fn opening(&self, from: usize, at: usize) -> usize {
+        let opens_text = self.old.chars.get(from).is_some_and(|&c| c != '\n');
+        let ends_above = self.new.chars.get(at) == Some(&'\n')
+            && self.new.paragraph(self.new.paragraph_at(at)).start < at;
+        if opens_text && ends_above { at + 1 } else { at }
     }
 
     /// Lượt sửa nối đoạn chứa một mép của vùng lên đoạn trên, hoặc xóa một khúc ở mép đó. Hỏi sau
@@ -348,56 +379,24 @@ impl<'a> Alignment<'a> {
     }
 
     /// So một đoạn, rồi xét chữ thiếu có sang các đoạn mới ngay dưới (tách), chữ thừa có từ các đoạn
-    /// vừa mất ngay dưới (nối) hay không. Chỉ nhận khi giải thích được ít nhất nửa số chữ đó.
+    /// vừa mất ngay dưới (nối) hay không. Một lượt lưu có thể gộp nhiều lần tách và nối, nên xét tới khi
+    /// không thêm được đoạn nào.
     fn flow(&self, index: usize) -> Option<Flow> {
         let to = self.pairs[index]?;
         let mut old = self.old.paragraph(index);
         let mut new = self.new.paragraph(to);
         let mut found = self.compare(&old, &new);
-        let kept = self.kept_words(&old, &found);
-        let missing = word_chars(&self.old.chars[old.clone()]) - kept;
-        let extra = word_chars(&self.new.chars[new.clone()]).saturating_sub(kept);
-
-        let fresh = to
-            + self.taken[to + 1..]
-                .iter()
-                .take_while(|&&used| !used)
-                .count();
-        if old_text(&found) != 0 && fresh > to {
-            let removed = visible(&self.old.chars, found.iter().map(|hunk| &hunk.old));
-            let below = self.new.paragraph(to + 1);
-            if !removed.is_empty() && removed == visible(&self.new.chars, [&below]) {
-                new.end = below.end;
-            } else {
-                let wide = new.start..self.new.paragraph(fresh).end;
-                let split = self.compare(&old, &wide);
-                let gain = self.kept_words(&old, &split).saturating_sub(kept);
-                // Chữ thay ngay trong đoạn nhiều hơn chữ tìm lại được thì đoạn dưới là chữ viết mới.
-                if missing > 0
-                    && gain * 2 >= missing
-                    && gain > extra
-                    && let Some(last) = self.last_kept_word(&old, &wide, &split)
-                {
-                    new.end = self.new.paragraph(self.new.paragraph_at(last.1)).end;
-                }
+        loop {
+            let new_end = self.split_end(&old, &new, to, &found);
+            if new_end != new.end {
+                new.end = new_end;
+                found = self.compare(&old, &new);
             }
-        }
-
-        let gone = index
-            + self.pairs[index + 1..]
-                .iter()
-                .take_while(|to| to.is_none())
-                .count();
-        if new_text(&found) != 0 && gone > index {
-            let added = visible(&self.new.chars, found.iter().map(|hunk| &hunk.new));
-            let below = self.old.paragraph(index + 1);
-            if !added.is_empty() && added == visible(&self.old.chars, [&below]) {
-                old.end = below.end;
-            } else {
-                old.end = self.joined_end(&old, self.old.paragraph(gone).end, &new, kept, extra);
+            let old_end = self.joined_end(&old, &new, &found);
+            if old_end == old.end {
+                break;
             }
-        }
-        if old.end != self.old.paragraph(index).end || new.end != self.new.paragraph(to).end {
+            old.end = old_end;
             found = self.compare(&old, &new);
         }
         self.settle(&old, &mut found);
@@ -417,16 +416,67 @@ impl<'a> Alignment<'a> {
         })
     }
 
-    /// Mép cuối của đoạn dưới cùng có chữ đã nối vào `new`; không có thì mép cũ.
-    fn joined_end(
+    /// Mép cuối của đoạn mới dưới cùng nhận chữ từ `old`; không có thì mép cũ. Chỉ nhận khi giải thích
+    /// được ít nhất nửa số chữ thiếu.
+    fn split_end(
         &self,
         old: &Range<usize>,
-        gone: usize,
         new: &Range<usize>,
-        kept: usize,
-        extra: usize,
+        to: usize,
+        found: &[Hunk],
     ) -> usize {
-        let wide = old.start..gone;
+        let last = self.new.paragraph_at(new.end);
+        let fresh = last
+            + self.taken[last + 1..]
+                .iter()
+                .take_while(|&&used| !used)
+                .count();
+        if old_text(found) == 0 || fresh == last {
+            return new.end;
+        }
+        let removed = visible(&self.old.chars, found.iter().map(|hunk| &hunk.old));
+        let below = self.new.paragraph(last + 1);
+        if !removed.is_empty() && removed == visible(&self.new.chars, [&below]) {
+            return below.end;
+        }
+        let kept = self.kept_words(old, found);
+        let missing = word_chars(&self.old.chars[old.clone()]) - kept;
+        let extra = word_chars(&self.new.chars[new.clone()]).saturating_sub(kept);
+        let wide = self.new.paragraph(to).start..self.new.paragraph(fresh).end;
+        let split = self.compare(old, &wide);
+        let gain = self.kept_words(old, &split).saturating_sub(kept);
+        // Chữ thay ngay trong đoạn nhiều hơn chữ tìm lại được thì đoạn dưới là chữ viết mới.
+        if missing > 0
+            && gain * 2 >= missing
+            && gain > extra
+            && let Some(last) = self.last_kept_word(old, &wide, &split)
+        {
+            return new
+                .end
+                .max(self.new.paragraph(self.new.paragraph_at(last.1)).end);
+        }
+        new.end
+    }
+
+    /// Mép cuối của đoạn dưới cùng có chữ đã nối vào `new`; không có thì mép cũ.
+    fn joined_end(&self, old: &Range<usize>, new: &Range<usize>, found: &[Hunk]) -> usize {
+        let last = self.old.paragraph_at(old.end);
+        let gone = last
+            + self.pairs[last + 1..]
+                .iter()
+                .take_while(|to| to.is_none())
+                .count();
+        if new_text(found) == 0 || gone == last {
+            return old.end;
+        }
+        let added = visible(&self.new.chars, found.iter().map(|hunk| &hunk.new));
+        let below = self.old.paragraph(last + 1);
+        if !added.is_empty() && added == visible(&self.old.chars, [&below]) {
+            return below.end;
+        }
+        let kept = self.kept_words(old, found);
+        let extra = word_chars(&self.new.chars[new.clone()]).saturating_sub(kept);
+        let wide = old.start..self.old.paragraph(gone).end;
         let joined = self.compare(&wide, new);
         let gain = self.kept_words(&wide, &joined).saturating_sub(kept);
         let Some(last) = self.last_kept_word(&wide, new, &joined) else {
@@ -438,7 +488,10 @@ impl<'a> Alignment<'a> {
         let end = self.old.paragraph(self.old.paragraph_at(last.0)).end;
         // Một từ trùng ở giữa đoạn chưa phải là đoạn dưới được nối vào.
         let at_the_end = word_chars(&self.new.chars[last.1..new.end]) == 0;
-        if at_the_end || gain * 2 >= word_chars(&self.old.chars[old.end..end]) {
+        if at_the_end
+            || gain * 2 >= word_chars(&self.old.chars[old.end..end])
+            || self.kept_word_count(&(old.end..end), &joined) > 1
+        {
             end
         } else {
             old.end
@@ -460,6 +513,18 @@ impl<'a> Alignment<'a> {
                 .iter()
                 .map(|hunk| word_chars(&self.old.chars[hunk.old.clone()]))
                 .sum::<usize>()
+    }
+
+    /// Số từ của bản cũ trong `within` còn nguyên.
+    fn kept_word_count(&self, within: &Range<usize>, found: &[Hunk]) -> usize {
+        words(&self.old.chars, within.clone())
+            .iter()
+            .filter(|word| {
+                !found
+                    .iter()
+                    .any(|hunk| hunk.old.start < word.end && word.start < hunk.old.end)
+            })
+            .count()
     }
 
     /// Vị trí ngay sau chữ cuối cùng còn giữ, ở bản cũ và bản mới. Dấu câu lẻ không tính.
@@ -698,7 +763,6 @@ impl Flow {
         }
         let next = self.hunks.partition_point(|hunk| hunk.old.end < at);
         if side == Side::End
-            && marks.joins(at)
             && let Some(place) = self.break_before_space(next, at, old, new)
         {
             return place;
@@ -804,7 +868,8 @@ impl Flow {
         }
     }
 
-    /// Đoạn mới viết trước dấu cách ở ranh giới hai vùng: vùng trước dừng ở chỗ xuống đoạn.
+    /// Đoạn mới viết ngay trước dấu cách ở cuối vùng: vùng dừng ở chỗ xuống đoạn, kể cả khi đoạn đó mới
+    /// chỉ có gạch đầu dòng (P-G63). Chỉ xuống đoạn mà chưa viết gì thì dấu cách vẫn thuộc vùng.
     fn break_before_space(&self, next: usize, at: usize, old: &Flat, new: &Flat) -> Option<usize> {
         let hunk = &self.hunks[next.checked_sub(1)?];
         let only_space = old.chars[hunk.old.end..at]
@@ -815,7 +880,8 @@ impl Flow {
         }
         let added = &new.chars[hunk.new.clone()];
         let first = added.iter().position(|&c| c == '\n')?;
-        (word_chars(&added[first..]) > 0).then_some(hunk.new.start + first)
+        let is_written = added[first..].iter().any(|c| !c.is_whitespace());
+        is_written.then_some(hunk.new.start + first)
     }
 }
 

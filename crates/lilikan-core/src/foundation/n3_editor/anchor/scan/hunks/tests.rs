@@ -55,6 +55,32 @@ fn an_edited_word_is_a_hunk_of_its_own() {
     }
 }
 
+// Nghiệm thu P-G63 ca 4: hai từ chỉ chung chữ cái đầu hay cuối là hai từ khác nhau; chữ dính thêm vào một từ,
+// hay bỏ bớt của một từ, vẫn so tới từng chữ cái.
+#[test]
+fn words_sharing_letters_are_not_split() {
+    for (old, new, expected) in [
+        (
+            "suốt đêm.\nBà Tư đến ngồi",
+            "suốt đến ngồi",
+            &[("đêm.\nBà Tư ", "")][..],
+        ),
+        ("suốt đêm đen", "suốt đò", &[("đêm đen", "đò")]),
+        ("nhìn bến xa", "nhìn bế xa", &[("n", "")]),
+        (
+            "nhau. Chợ vắng",
+            "aiChợ vắng",
+            &[("nhau", "ai"), (". ", "")],
+        ),
+    ] {
+        let expected: Vec<_> = expected
+            .iter()
+            .map(|&(old, new)| (old.to_owned(), new.to_owned()))
+            .collect();
+        assert_eq!(changes(old, new), expected, "{old:?} → {new:?}");
+    }
+}
+
 // Ghép phần giống và phần mới của các khúc phải ra đúng bản mới, ở mọi cặp ngắn sinh ngẫu nhiên.
 #[test]
 fn hunks_rebuild_the_new_text() {

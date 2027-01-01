@@ -42,13 +42,24 @@ impl<'a> Verbatim<'a> {
     /// thuộc về. Có đoạn khác cùng nguyên văn thì không đủ căn cứ.
     pub(super) fn returned(&self, binding: &AnchorBinding, bound: &Flat) -> [Option<usize>; 2] {
         [Side::Start, Side::End].map(|side| {
-            let now = self.arrived(binding, side)?;
-            let there = place(bound, binding, side)?;
-            let paragraph = self.next.paragraph(self.next.paragraph_at(now));
-            (outside(bound, there, side) == outside(self.next, now, side)
-                && self.same_text.get(&self.next.chars[paragraph]) == Some(&1))
-            .then_some(now)
+            self.arrived(binding, side)?;
+            self.standing(binding, bound, side)
         })
+    }
+
+    /// Chỗ của một mép khi đoạn chứa nó giống như ở `bound`, không kể nó vừa trở lại hay vẫn nằm yên.
+    pub(super) fn standing(
+        &self,
+        binding: &AnchorBinding,
+        bound: &Flat,
+        side: Side,
+    ) -> Option<usize> {
+        let now = place(self.next, binding, side)?;
+        let there = place(bound, binding, side)?;
+        let paragraph = self.next.paragraph(self.next.paragraph_at(now));
+        (outside(bound, there, side) == outside(self.next, now, side)
+            && self.same_text.get(&self.next.chars[paragraph]) == Some(&1))
+        .then_some(now)
     }
 
     /// Phần của vùng ở đoạn chứa mép có đúng nguyên văn ở bản mới; ở bản ngay trước thì không, hoặc chữ

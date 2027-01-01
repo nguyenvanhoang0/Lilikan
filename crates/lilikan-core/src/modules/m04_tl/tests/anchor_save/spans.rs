@@ -3,6 +3,8 @@
 use super::*;
 use crate::foundation::n4_versions::prune_history;
 
+mod restored;
+
 type Paragraphs<'a> = &'a [(&'a str, &'a str)];
 /// Mép đầu và mép cuối của một cảnh: đoạn, vị trí.
 type Bounds = [(String, i64); 2];
@@ -1607,8 +1609,8 @@ fn undoing_a_cut_and_a_deletion_together_restores_both_scenes() {
     }
 }
 
-// Quyết định TL vòng 3 #1462, giới hạn của luật: chữ giống một lần gắn trước mà cảnh còn chữ ở đoạn khác thì không co lại;
-// trong Chương có đoạn khác cùng nguyên văn thì không dùng luật này.
+// Quyết định TL vòng 3 #1462, giới hạn của luật: chữ giống một lần gắn trước mà cảnh còn chữ ở đoạn khác thì không co lại.
+// Trong Chương có đoạn khác cùng nguyên văn thì theo ID đoạn (P-G63 ca 1c; trước đó luật không dùng được ở ca này).
 #[test]
 fn a_verbatim_paragraph_is_not_enough_on_its_own() {
     walk(&[
@@ -1630,5 +1632,9 @@ fn a_verbatim_paragraph_is_not_enough_on_its_own() {
     ]);
     scenes.save(&[("c", "Bến ngồi."), twin]);
     scenes.save(&[("c", "Bến chờ về sông."), ("e", "Bay nắng về ngồi."), twin]);
-    assert_ne!(scenes.binding(2).range.start.paragraph_id, "e");
+    scenes.assert_shown(&[
+        ("c", "1(Bến chờ về sông.)1"),
+        ("e", "2(Bay nắng về ngồi.)2"),
+        twin,
+    ]);
 }
