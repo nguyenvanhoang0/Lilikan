@@ -4,29 +4,29 @@
 - **Ảnh hưởng đến** sự kiện, hai mốc gốc, trục thế giới.
 - **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 51 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). [Đối chiếu mục đích 1/1 4:17](https://github.com/nguyenvanhoang0/Lilikan/tree/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01). Thay điều chốt 28/12 ở [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) là không nhớ cách nhập. Khuôn: [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md). TL sửa 1/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0730.md). TL sửa 31/12 theo mô phỏng [#1796](https://github.com/nguyenvanhoang0/Lilikan/pull/1796). TL sửa 1/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1130.md).
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng · **Mô phỏng** #1796 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng · **Mô phỏng** #1796 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) đã gộp) ([P-E63](P-E63-lenh-tauri-su-kien-va-moc-goc.md) đã gộp) ([P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
 
-**15 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G84`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
+**15 mục · khoảng 5.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G84`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m05_cal/event_time.rs` | dòng 1–174 | 1–174 | 619 |
-| 2 | `crates/lilikan-core/src/modules/m05_cal/extent.rs` | dòng 1–40 | 1–40 | 217 |
-| 3 | `crates/lilikan-core/src/modules/m05_cal/event_list.rs` | dòng 1–230 | 1–230 | 1.028 |
-| 4 | `crates/lilikan-core/src/modules/m05_cal/origins.rs` | dòng 1–121 | 1–121 | 479 |
-| 5 | `crates/lilikan-core/src/modules/m05_cal/reader.rs` | dòng 78–175 | 78–175 | 327 |
+| 1 | `crates/lilikan-core/src/modules/m05_cal/event_time.rs` | dòng 1–174 | 1–174 | 644 |
+| 2 | `crates/lilikan-core/src/modules/m05_cal/extent.rs` | dòng 1–40 | 1–40 | 240 |
+| 3 | `crates/lilikan-core/src/modules/m05_cal/event_list.rs` | dòng 1–230 | 1–230 | 1.042 |
+| 4 | `crates/lilikan-core/src/modules/m05_cal/origins.rs` | dòng 1–121 | 1–121 | 499 |
+| 5 | `crates/lilikan-core/src/modules/m05_cal/reader.rs` | dòng 78–175 | 78–175 | 363 |
 | 6 | `docs/phieu/P-G07-lich-chi-ghi-toi-bac-da-biet.md` | dòng 34–75 | 34–75 | 877 |
-| 7 | `crates/lilikan-core/src/modules/m05_cal/package/load.rs` | dòng 370–384 | 370–384 | 29 |
-| 8 | `crates/lilikan-core/src/modules/m05_cal/package/load.rs` | dòng 428–475 | 428–475 | 90 |
-| 9 | `crates/lilikan-core/src/modules/m05_cal/package/records.rs` | dòng 90–135 | 90–135 | 142 |
-| 10 | `crates/lilikan-core/src/modules/m05_cal/package/storage.rs` | dòng 133–202 | 133–202 | 196 |
-| 11 | `crates/lilikan-core/src/modules/m05_cal/marks.rs` | dòng 111–135 | 111–135 | 103 |
-| 12 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 560–600 | 560–600 | 209 |
-| 13 | `crates/lilikan-core/src/modules/m05_cal/commands/events.rs` | dòng 53–95 | 53–95 | 143 |
-| 14 | `crates/lilikan-core/src/modules/m05_cal/commands/origins.rs` | dòng 13–84 | 13–84 | 287 |
+| 7 | `crates/lilikan-core/src/modules/m05_cal/package/load.rs` | dòng 370–384 | 370–384 | 30 |
+| 8 | `crates/lilikan-core/src/modules/m05_cal/package/load.rs` | dòng 428–475 | 428–475 | 74 |
+| 9 | `crates/lilikan-core/src/modules/m05_cal/package/records.rs` | dòng 90–135 | 90–135 | 158 |
+| 10 | `crates/lilikan-core/src/modules/m05_cal/package/storage.rs` | dòng 133–202 | 133–202 | 205 |
+| 11 | `crates/lilikan-core/src/modules/m05_cal/marks.rs` | dòng 111–135 | 111–135 | 111 |
+| 12 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 560–600 | 560–600 | 204 |
+| 13 | `crates/lilikan-core/src/modules/m05_cal/commands/events.rs` | dòng 53–95 | 53–95 | 180 |
+| 14 | `crates/lilikan-core/src/modules/m05_cal/commands/origins.rs` | dòng 13–84 | 13–84 | 345 |
 | 15 | `crates/lilikan-core/src/contracts/calendar.rs` | dòng 162–202 | 162–202 | 213 |
 
 ## Mục tiêu
@@ -84,13 +84,13 @@ Ghi sự kiện «Vỡ đê» năm 812, và mốc «Truyện bắt đầu» là 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 3, 4, 5, 8, 9 đỏ trước khi sửa. Bộ thử của P-M90, P-M98, P-M99, P-E63 đạt; đổi kỳ vọng chỉ ở ca coi bậc trống là 0, kể tên ở Bàn giao.
+- [x] Mọi ca của Bảng ca; ca 1, 3, 4, 5, 8, 9 đỏ trước khi sửa. Bộ thử của P-M90, P-M98, P-M99, P-E63 đạt; đổi kỳ vọng chỉ ở ca coi bậc trống là 0, kể tên ở Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -99,4 +99,21 @@ Màn Sự kiện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 15/15. Đọc thêm: phần lệnh, gói, bộ thử của M5 (phải sửa); mô phỏng #1796.
+- **Đã xong:** Vỡ đê «năm 812» hiện «năm 812», «trước truyện» để trống khi chưa đủ căn cứ, không báo trái oan. Migration `0004_do_dai_gio_su_kien.sql`. Độ dài và cách nhập đi đủ kho, gói, Hoàn tác, `lich.v1`.
+- **Điểm nối:**
+  - Phép so ở `extent.rs` (`is_before`, `is_not_before`, `Span::touches`); quy đổi mốc ở `marks::PlacedMark`.
+  - P-G87 đọc cách nhập ở `cal_world_points.coordinate_kind` và `cal_story_origins.world_start_coordinate_kind`, `narrator_coordinate_kind`: `calendar` là theo lịch, còn lại là theo phút.
+  - P-K01 đọc `start_length_min`, `end_length_min` ở `events_get`.
+- **Đã chọn:**
+  - Hai cột cách nhập của mốc gốc là tên mới, ghép từ `coordinate_kind` sẵn có, vì phiếu không đặt tên.
+  - Lệnh đọc chỉ trả phút, nên mốc `w` gửi lại đúng phút và độ dài đang lưu thì giữ cách nhập.
+  - `sent_length` dùng chung nhưng để nguyên ở `scene_times.rs`: dời đi thì Mục lục đọc của P-G39 trỏ ra ngoài tệp và CI đỏ, mà phiếu đó đang được sửa ở #1819.
+  - Ở các lệnh, độ dài vắng khi mốc chính xác, để gói tin 1.000 sự kiện còn dưới 500.000 byte (P-E63). `lich.v1` thì luôn trả.
+  - Sự kiện «năm 812» ghi **trước** 0 giờ ngày 1/1/812: theo đúng `is_before` của phiếu thì chưa kết luận, không báo trái.
+- **Kiểm:** đủ bộ lệnh ở `AGENTS.md` đạt. `cargo test`: 5.939 ca đạt; ba ca `p_c13_round_*` đỏ khi chạy bằng root, đạt khi chạy lại bằng tài khoản thường. `node --test`: 723 ca đạt. Chưa chạy Playwright: không màn nào đổi.
+- **Số đo (ca 14):** đọc 1.000 sự kiện, bản debug: 153 ms trước, 163 ms sau (chậm hơn 7%).
+- **Bộ thử cũ đổi kỳ vọng**, đều vì mốc chỉ nhập tới giờ nay là khoảng một giờ: `an_archived_event_comes_back_whole_after_a_restart`, `origins_are_undone_from_what_was_read` (P-E63). `matches_brute_force` (P-M90) mở rộng cho mốc chưa đủ bậc.
+- **Phiếu kế:** P-G87, P-K01. **Tiêu hao:** 1 phiên; không đo được hạn mức.
+
+**Câu hỏi cho TL:** Hoàn tác về một mốc nhập theo lịch thì có cần nhớ lại là «theo lịch» không? Nay màn gửi lại phút và độ dài, nên mốc về đúng chỗ nhưng kho ghi là theo phút, và P-G87 sẽ không dời nó khi sửa lịch. Phiếu không có trường để màn gửi cách nhập. Đề xuất: P-G87 thêm trường đó vào `cal_event_list`, `cal_event_time_set` và hai lệnh mốc gốc.
