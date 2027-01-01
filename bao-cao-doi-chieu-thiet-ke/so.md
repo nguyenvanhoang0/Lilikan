@@ -489,6 +489,12 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-479 | 🟠 | Bộ công cụ | Đổi phạm vi: lúc chờ vẫn hiện công tắc của phạm vi cũ, không «Đang tải…», không `aria-busy`; đọc lỗi thì đầu trang vẫn nói phạm vi cũ; nên vào P-F62 hàng 14 | TL nhận: P-F62 |
 | HD-480 | 🟡 | Bộ công cụ | Mở từ Bảng lệnh ở Soạn thảo: nút về ghi «Mùa gió chướng» nhưng đưa về Chương; nên vào P-F62 hàng 10 | TL nhận: P-F62 |
 | HD-481 | 🟡 | Bộ công cụ | Áp gặp «Cấu hình đã thay đổi»: focus về `body`, phải Tab ba lần mới tới «Tải lại»; nên vào P-F62 | TL nhận: P-F62 |
-| HD-482 | 🟠 | Khung app | Bản thảo chưa đặt tên: ngoài Soạn thảo, chú giải «Trở lại vùng viết» và nút về ở Tìm kiếm ghi «Bản thảo chưa đặt tên», còn Thư viện và Soạn thảo gọi bằng dòng đầu; chưa có phiếu | mở |
-| HD-483 | 🟡 | Khung app | Chưa mở kho: đang ở Trợ giúp mà nút trên thanh trông như chưa bấm, rê chuột cũng không đổi nền; tiêu đề vẫn «Lilikan»; chưa có phiếu | mở |
-| HD-484 | 🟡 | Khung app | Tập trung: dải khung trượt xuống không có bóng như A0; Tối và Tương phản cao thì lẫn vào thanh định dạng; nên vào P-F91 hoặc P-F42 | mở |
+| HD-482 | 🟠 | Khung app | Bản thảo chưa đặt tên: ngoài Soạn thảo, chú giải «Trở lại vùng viết» và nút về ở Tìm kiếm ghi «Bản thảo chưa đặt tên», còn Thư viện và Soạn thảo gọi bằng dòng đầu; chưa có phiếu | TL nhận: P-F94 |
+| HD-483 | 🟡 | Khung app | Chưa mở kho: đang ở Trợ giúp mà nút trên thanh trông như chưa bấm, rê chuột cũng không đổi nền; tiêu đề vẫn «Lilikan»; chưa có phiếu | TL nhận: P-F94 |
+| HD-484 | 🟡 | Khung app | Tập trung: dải khung trượt xuống không có bóng như A0; Tối và Tương phản cao thì lẫn vào thanh định dạng; nên vào P-F91 hoặc P-F42 | TL nhận: P-F91 |
+| HD-485 | 🟠 | Sự cố và Chưa mở kho | Kho đầu tiên đã tạo nhưng chưa mở được: bảo «Thử lại» mà không có nút, Enter ở «Tạo kho mới…» là tạo thêm kho; nên vào P-F88 | mở |
+| HD-486 | 🟠 | Sự cố và Chưa mở kho | Kho hỏng: nút chính và con trỏ ở «Thử lại» (vô ích), «Phục hồi từ bản sao lưu…» chỉ là liên kết 12,5 px; cần vẽ thêm vào A19; chưa có phiếu | mở |
+| HD-487 | 🟡 | Sự cố và Chưa mở kho | Kho hỏng: đã tìm mà không thấy bản sao lưu thì không nói; câu báo của lượt «Tìm ở nơi khác…» còn lại sau khi hủy hộp; chưa có phiếu | mở |
+| HD-488 | 🟡 | Sự cố và Chưa mở kho | Đang phục hồi: «Mở kho khác…», «Thử lại» cùng quay vòng, liên kết đã khóa trông vẫn bấm được; nên vào P-F42 | mở |
+| HD-489 | 🟡 | Sự cố và Chưa mở kho | Hộp «Đã phục hồi»: bấm «Dùng tiếp» thì focus về `body`; «Chọn nơi khác…» rớt xuống hàng riêng; chưa có phiếu | mở |
+| HD-490 | 🟡 | Sự cố và Chưa mở kho | Chương đọc lỗi: hộp «Không mở được trang này» che lối phục hồi, focus không về nút phục hồi, mở lại app thì tên là «Chương này»; nên vào P-G92 | mở |
