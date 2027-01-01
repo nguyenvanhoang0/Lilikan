@@ -400,7 +400,7 @@ for (const [name, link, open, selector, blank, sizes] of [
     { x: 1, y: 100 },
     [
       // Khung Xem nhanh cũng tràn.
-      [1100, 500],
+      [1100, 620],
       [1100, 700],
       [1440, 900],
     ],

@@ -803,6 +803,7 @@ export function sampleCommands(
     const last = lastWrite(item);
     return {
       ...story,
+      context_id: item.context_id,
       volume_count: volumes.length,
       chapter_count: chapters.length,
       last_edited: {
