@@ -204,6 +204,11 @@ fn requests(f: &Shelf) -> Vec<(&'static str, WhenStored, Value)> {
             Refuses,
             json!({"story_id":s,"source_lang":"vi","target_lang":"en"}),
         ),
+        (
+            "tr_term_copy_preview",
+            Refuses,
+            json!({"story_id":s,"from":null}),
+        ),
         ("idea_get", Reads, json!({"idea_id":f.idea})),
         ("idea_list", Hides, json!({"archived":false,"limit":50})),
         ("idea_tag_list", Reads, json!({"scope_id":s})),

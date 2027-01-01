@@ -52,9 +52,9 @@ Dịch xong phần một với 60 thuật ngữ, có ghi chú. Mở bảng của
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -67,4 +67,15 @@ Bảng thuật ngữ chung cho nhiều Truyện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 3/3 mục phiếu, 12/12 bước bắt đầu. Đọc thêm: phần còn lại của `terms.rs`, `clear.rs` (khuôn hoàn tác qua `core_events`), `wiki_reader.rs` (khi nào Wiki từ chối đọc), các tệp của `translation-terms/`, `StoryDialog.svelte`.
+- **Lõi** `m10_tr/term_copy.rs`. Hai lệnh: `tr_term_copy_preview` (mọi Truyện khác, thêm phần xem trước khi có `from`) và `tr_term_copy` (`change` là `copy` hoặc `undo`, vì phiếu chỉ cho hai lệnh). Sự kiện `tr.terms_copied` giữ kết quả cho lượt gửi lại, và dấu nội dung từng mục để hoàn tác biết mục nào đã sửa; đổi trạng thái cũng là đã sửa.
+- **Giao diện** `CopyTerms.svelte`, `copy-terms.ts`; mục lệnh ở ⋯ cạnh số thuật ngữ và ở trạng thái trống. Câu kể tối đa năm tên; hộp xem trước mở ra được đủ tên. `story-terms.ts` nghe thêm `trTermCopy` để «Tên theo ngôn ngữ» đọc lại.
+- **Ca đỏ** mã cũ chưa có hai lệnh nên mọi ca mới đều đỏ vì thiếu lệnh; không ca nào là hồi quy. Cầu mẫu và lõi chạy chung `app/tests/fixtures/p-g91/term-copy.json`.
+- **Số đo** 2.000 mục, bản gỡ lỗi, Linux: xem trước 81 ms, lấy 165 ms, hoàn tác 39 ms. Chưa đo Windows.
+- **Ngoài phạm vi** một dòng ở `tools/ci_scope.sh` (tệp mẫu dùng chung, phien-code.md §3 cho phép).
+- **Chỗ lệch bản sao** [nợ hình](../phat-trien/no-hinh/P-G91.md).
+- **Câu hỏi cho TL**
+  1. Truyện kia ở Lưu trữ hoặc tắt Wiki thì Wiki không cho đọc tên hồ sơ. Đã chọn: so hồ sơ bằng **tên gốc của thuật ngữ**. Truyện đọc được thì so bằng tên hồ sơ. Đúng ý không?
+  2. «Cùng tên» chỉ xét tên chính của hồ sơ, không phân biệt hoa thường, có phân biệt dấu; không xét bí danh, không xét hồ sơ ở Lưu trữ và hồ sơ Dùng chung.
+  3. Bảng chưa có cặp nào thì hộp liệt kê từng cặp của Truyện kia («Phần một · VI → EN»), vì phiếu chỉ nói cặp đang xem.
+- **Tiêu hao** 1 phiên; không đọc được % hạn mức.
