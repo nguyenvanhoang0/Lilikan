@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Ý tưởng, Soạn thảo.
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 22:00. Tách 30/12 từ [P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) theo mô phỏng [#1318](https://github.com/nguyenvanhoang0/Lilikan/pull/1318). TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 8, 11. TL sửa 31/12 theo mô phỏng [#1537](https://github.com/nguyenvanhoang0/Lilikan/pull/1537). TL chốt 31/12 theo mô phỏng vòng 2 [#1551](https://github.com/nguyenvanhoang0/Lilikan/pull/1551). TL sửa 31/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0430.md). TL sửa 31/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1930.md).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1551 đã duyệt 31/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G75](P-G75-nhap-co-y-tuong-vao-truyen-duoc.md) ([P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) đã gộp #1364); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1551 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) đã gộp #1364) ([P-G75](P-G75-nhap-co-y-tuong-vao-truyen-duoc.md) đã gộp #1752); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 617–673 | 617–673 | 226 |
 | 2 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 145–185 | 145–185 | 110 |
-| 3 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 64–139 | 64–139 | 284 |
+| 3 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 64–139 | 64–139 | 308 |
 | 4 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 20–72 | 20–72 | 211 |
 | 5 | `crates/lilikan-core/src/modules/m01_idea/commands/sharing.rs` | dòng 110–157 | 110–157 | 159 |
 | 6 | `app/src/app/DocPane.svelte` | dòng 580–684 | 580–684 | 446 |

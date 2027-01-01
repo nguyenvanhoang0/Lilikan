@@ -68,7 +68,7 @@
 
 ## Hợp đồng
 
-- **Phiên đầu chỉ nộp kế hoạch.** Lệnh: `ed_note_list`, `ed_note_add`, `ed_note_update` (chữ và đã xong), `ed_note_remove`, `ed_note_restore`, `ed_note_relink`.
+- **Kế hoạch ghi ở thân PR, không dừng chờ duyệt (`lam-tu-dong.md` §4).** Lệnh: `ed_note_list`, `ed_note_add`, `ed_note_update` (chữ và đã xong), `ed_note_remove`, `ed_note_restore`, `ed_note_relink`.
 - Lệnh lưu dùng danh sách điểm nối **đã đăng ký**, không ghi cứng, để phiếu sau khỏi quên.
 - Xóa trả nguyên dòng cùng `anchor_id`; Hoàn tác đưa dòng về đúng neo đó, không tạo neo mới. Neo không còn ghi chú thì không được chặn phép kiểm «bản thảo trống» (`empty_drafts.rs`).
 - Thêm ghi chú thì lưu chữ đang gõ trước, rồi gắn vào đúng revision vừa lưu.

@@ -20,9 +20,9 @@ use uuid::Uuid;
 pub struct IdeaUseItem {
     /// ID lượt dùng.
     pub use_id: Uuid,
-    /// ID đích.
+    /// ID đích. Lượt gắn vào Doc chính của một Chương trả về Chương đó.
     pub target_id: Uuid,
-    /// Mã loại đích trong kho: chapter, doc hoặc tl_scene.
+    /// Mã loại đích: chapter, doc hoặc tl_scene.
     pub target_kind: String,
     /// Mã trạng thái dùng.
     pub use_code: String,

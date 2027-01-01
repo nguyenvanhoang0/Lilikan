@@ -5,6 +5,7 @@
   import { showToast } from "../../shell/toast";
   import { viewState, withViewState } from "../../shell/view-state";
   import { sentence } from "./labels";
+  import type { Gender } from "./family";
   import type { RelationDraft, Span } from "./relations";
   import RelationsTab from "./RelationsTab.svelte";
   import { resolveProfile, sampleStore } from "./sample";
@@ -38,9 +39,26 @@
   }
 
   function add(draft: RelationDraft): void {
+    const relation = sentence(board, draft);
+    const married = store.marriedAlready(draft);
     undoable(
-      t("relations.toast.added", { relation: sentence(board, draft) }),
+      married
+        ? t("relations.toast.added_spouse", {
+            relation,
+            profile: board.profiles.get(married)?.title ?? "",
+          })
+        : t("relations.toast.added", { relation }),
       store.add(draft),
+    );
+  }
+
+  function setGender(id: string, gender: Gender): void {
+    undoable(
+      t("relations.toast.gender", {
+        profile: board.profiles.get(id)?.title ?? "",
+        gender: t(`relations.gender.${gender}`),
+      }),
+      store.setGender(id, gender),
     );
   }
 
@@ -86,6 +104,7 @@
     onspans={setSpans}
     onremove={remove}
     onrestore={restore}
+    ongender={setGender}
     onrestoretype={(typeId: string) => store.restoreType(typeId)}
   />
 {/key}

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 16:50 (UTC+07:00)
 - **Ảnh hưởng đến** kho Truyện, cột Phiên bản, chỉ mục.
-- **Bản sửa của** Không có. [kiểm định mã nguồn 31/12 15:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1548.md), mục 2. Hai hàm dọn đã viết ở [P-A08](P-A08-don-lich-su-va-so-sanh.md) nhưng app chưa gọi ở đâu. TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md). TL sửa 31/12 theo mô phỏng [#1776](https://github.com/nguyenvanhoang0/Lilikan/pull/1776). TL sửa 31/12 theo mô phỏng [#1780](https://github.com/nguyenvanhoang0/Lilikan/pull/1780). MD-342 ở [đối chiếu mục đích 1/1 8:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0817-phien-ban.md).
+- **Bản sửa của** Không có. [kiểm định mã nguồn 31/12 15:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1548.md), mục 2. Hai hàm dọn đã viết ở [P-A08](P-A08-don-lich-su-va-so-sanh.md) nhưng app chưa gọi ở đâu. TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md). TL sửa 31/12 theo mô phỏng [#1776](https://github.com/nguyenvanhoang0/Lilikan/pull/1776). TL sửa 31/12 theo mô phỏng [#1780](https://github.com/nguyenvanhoang0/Lilikan/pull/1780). MD-342 ở [đối chiếu mục đích 1/1 8:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0817-phien-ban.md). TL sửa 1/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0930.md).
 
 - **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N4, N1) · **Mô phỏng** #1780 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G86](P-G86-giu-moc-truoc-khi-khoi-phuc.md) ([P-E95](P-E95-lay-lai-doan-vua-xoa-trong-ngay.md) đã gộp #1636); **Mở khóa** —
@@ -42,6 +42,7 @@ Viết ba tháng, mỗi Chương lưu 300 lần: kho giữ đủ phiên bản, m
 | 3 | Đang dọn thì tác giả gõ | — | dừng sau lượt đang chạy; lượt lưu không chờ quá 50 ms |
 | 4 | Tắt app, giết tiến trình giữa hai lượt và giữa một lượt | trước và sau khi ghi | không mất mốc nào ngoài tập được bỏ; lần sau dọn tiếp |
 | 5 | Đang sao lưu, xuất, nhập, phục hồi, dựng lại chỉ mục | — | không dọn |
+| 5b | Cuối danh sách «Các mốc» | — | một dòng nói mốc cũ thưa dần và cách giữ hẳn («Giữ mốc này»), số lấy từ tham số. Chữ viết theo câu 54 |
 | 6 | Mở một mốc cũ ở khung xem, lượt dọn bỏ đúng mốc đó | — | khung giữ nội dung đang hiện; mở lại thì `notfound.object` và đọc lại danh sách |
 | 7 | Sự kiện nền quá 90 ngày; một nơi nhận chưa đọc kịp | — | bỏ theo luật đã chốt (`giu_su_kien_nen`); nơi nhận đó được đánh dấu để đối chiếu lại từ đầu, như hàm nay đã làm |
 | 8 | Kho chỉ đọc; kho bản cũ mở lần đầu | — | không dọn; dọn sau khi migration xong |
@@ -51,7 +52,7 @@ Viết ba tháng, mỗi Chương lưu 300 lần: kho giữ đủ phiên bản, m
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n4_versions/`, `crates/lilikan-core/src/foundation/n1_vault/` (`core_events.rs`, lịch việc nền, `package/holds.rs`, `import/apply.rs`, `rebuild/restore.rs`) và bộ thử; `crates/lilikan-core/src/foundation/n6_framework/diagnostics/`, `docs/phat-trien/sqlite/danh_muc_ma.toml` (một loại mẫu, phiếu cho phép); `src-tauri/src/` (nơi chạy việc nền, `search/`); `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (thời gian rảnh, cỡ một lượt; phiếu cho phép). Không migration, không lệnh mới, không giao diện.
+`crates/lilikan-core/src/foundation/n4_versions/`, `crates/lilikan-core/src/foundation/n1_vault/` (`core_events.rs`, lịch việc nền, `package/holds.rs`, `import/apply.rs`, `rebuild/restore.rs`) và bộ thử; `crates/lilikan-core/src/foundation/n6_framework/diagnostics/`, `docs/phat-trien/sqlite/danh_muc_ma.toml` (một loại mẫu, phiếu cho phép); `src-tauri/src/` (nơi chạy việc nền, `search/`); `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (thời gian rảnh, cỡ một lượt; phiếu cho phép). `app/src/lib/features/versions/`, `app/tests/` (chỉ câu ở ca 5b). Không migration, không lệnh mới.
 
 ## Hợp đồng
 

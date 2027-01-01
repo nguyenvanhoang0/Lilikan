@@ -1,7 +1,8 @@
 //! Hợp đồng IPC của Ý tưởng. Ca dùng M1 kiểm quyền ghi và xử lý gửi lại.
-use super::{CreateIdea, EditIdea, ideas, uses};
+use super::{CreateIdea, EditIdea, ideas, link_target::ListTarget, uses};
 use crate::{
     common::{UtcMs, error::AppError, id::OpId},
+    contracts::timeline::v1::TimelineProvider,
     foundation::{
         n1_vault::{
             archive::ArchiveOperation,
@@ -10,6 +11,7 @@ use crate::{
         n3_editor::anchor::AnchorSaveHook,
     },
 };
+use rusqlite::Transaction;
 use serde::{Deserialize, Serialize};
 
 use ts_rs::TS;
@@ -131,6 +133,10 @@ pub struct IdeaSummary {
     pub source: IdeaSource,
     /// Thời điểm sửa theo mili giây UTC.
     pub updated_utc_ms: UtcMs,
+    /// Khi lọc theo Chương: tên cảnh đưa ý vào danh sách. Trống khi ý gắn thẳng vào Chương.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub via_scene_title: Option<String>,
 }
 
 /// Yêu cầu ghi nhanh ý tưởng.
@@ -283,6 +289,7 @@ pub struct IdeaListReq {
     #[ts(optional)]
     pub lifecycle_code: Option<String>,
     /// Chỉ lấy ý đang gắn vào Chương, Doc bản thảo hoặc cảnh này. Không hợp loại thì ra trống.
+    /// Chương gồm cả Doc chính và các cảnh có phần văn đầu tiên ở đó.
     #[ts(optional)]
     pub target_id: Option<Uuid>,
     /// Lọc lượt dùng. Có đích thì xét trên đúng đích đó. `none` là chưa gắn vào đâu; `unused` là không
@@ -327,10 +334,21 @@ pub struct IdeaListRes {
     pub items: Vec<IdeaSummary>,
 }
 
-/// Liệt kê hoặc tìm ý. Giữ nguyên lỗi từ M1.
-pub fn idea_list(vault: &Vault, req: IdeaListReq) -> Result<IdeaListRes, AppError> {
-    vault.read(DbFile::Workspace, |conn| {
-        ideas::read_page(vault, conn, &req)
+/// Liệt kê hoặc tìm ý trong một ảnh chụp. Giữ nguyên lỗi từ M1. Timeline tắt thì lọc theo Chương không
+/// tính ý gắn qua cảnh.
+pub fn idea_list(
+    vault: &Vault,
+    timeline: &impl for<'tx> TimelineProvider<Transaction<'tx>>,
+    req: IdeaListReq,
+) -> Result<IdeaListRes, AppError> {
+    vault.read_transaction(DbFile::Workspace, |tx| {
+        let Some(target_id) = req.target_id else {
+            return ideas::read_page(vault, tx, &req, None);
+        };
+        let target = ListTarget::read(tx, timeline, target_id)?;
+        let mut page = ideas::read_page(vault, tx, &req, Some(&target.ids))?;
+        target.name_scenes(tx, timeline, &mut page.items)?;
+        Ok(page)
     })
 }
 
