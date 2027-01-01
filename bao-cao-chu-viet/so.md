@@ -2,3 +2,683 @@
 
 Lệnh `chu_viet.py tong-hop` ghi tệp này; không sửa tay.
 
+- `library.backup.choose` · nay «Chọn nơi lưu…» · chốt «Chọn nơi lưu…» · 2027-01-01
+- `library.backup.choose_other` · nay «Chọn nơi khác…» · chốt «Chọn nơi khác…» · 2027-01-01
+- `library.backup.failed` · nay «Sao lưu lỗi · {name}» · chốt «Sao lưu lỗi · {name}» · 2027-01-01
+- `library.backup.hide` · nay «Ẩn dòng nhắc» · chốt «Ẩn dòng nhắc» · 2027-01-01
+- `library.backup.none` · nay «Chưa có bản sao lưu.» · chốt «Chưa có bản sao lưu.» · 2027-01-01
+- `library.backup.same_drive` · nay «Bản sao lưu đang cùng ổ với bản đang viết: hỏng ổ là mất cả hai.» · chốt «Bản sao lưu đang cùng ổ với bản đang viết: hỏng ổ là mất cả hai.» · 2027-01-01
+- `library.backup.synced` · nay «Thư mục kho đang được OneDrive hoặc Dropbox đồng bộ nên chưa có bản sao lưu.» · chốt «Chưa có bản sao lưu: thư mục kho đang được OneDrive hoặc Dropbox đồng bộ nên Lilikan không sao lưu vào đó.» · 2027-01-01
+- `library.backup.view` · nay «Xem» · chốt «Xem» · 2027-01-01
+- `library.chapter.number` · nay «Chương {number}» · chốt «Chương {number}» · 2027-01-01
+- `library.chapter.unnumbered` · nay «Chưa đánh số» · chốt «Không đánh số» · 2027-01-01
+- `library.chapter.untitled` · nay «Chương chưa đặt tên» · chốt «Chương chưa đặt tên» · 2027-01-01
+- `library.count.chapters` · nay «{count} Chương» · chốt «{count} Chương» · 2027-01-01
+- `library.count.volumes` · nay «{count} Quyển» · chốt «{count} Quyển» · 2027-01-01
+- `library.count.words` · nay «{count} chữ» · chốt «{count} tiếng» · 2027-01-01
+- `library.count.words_unknown` · nay «Chưa có số chữ» · chốt «Chưa có số tiếng» · 2027-01-01
+- `library.cover.add` · nay «Thêm ảnh bìa…» · chốt «Thêm ảnh bìa…» · 2027-01-01
+- `library.cover.cancel` · nay «Hủy» · chốt «Hủy» · 2027-01-01
+- `library.cover.change` · nay «Đổi ảnh…» · chốt «Đổi ảnh…» · 2027-01-01
+- `library.cover.choose_file` · nay «Chọn tệp…» · chốt «Chọn tệp…» · 2027-01-01
+- `library.cover.choose_other` · nay «Chọn tệp khác…» · chốt «Chọn tệp khác…» · 2027-01-01
+- `library.cover.clear` · nay «Bỏ ảnh bìa» · chốt «Bỏ ảnh bìa» · 2027-01-01
+- `library.cover.crumb` · nay «{parent} › {name}» · chốt «{parent} › {name}» · 2027-01-01
+- `library.cover.device_hint` · nay «Ảnh PNG, JPG, WebP hoặc GIF. Ảnh đã chọn được giữ trong thư viện ảnh.» · chốt «Ảnh PNG, JPG, WebP hoặc GIF. Ảnh đã chọn được giữ trong thư viện ảnh.» · 2027-01-01
+- `library.cover.dialog_title` · nay «Ảnh bìa · {name}» · chốt «Ảnh bìa · {name}» · 2027-01-01
+- `library.cover.empty` · nay «Thư viện ảnh chưa có ảnh nào.» · chốt «Thư viện ảnh chưa có ảnh nào.» · 2027-01-01
+- `library.cover.error_not_image` · nay «Không đọc được tệp này. Hãy chọn tệp ảnh được hỗ trợ.» · chốt «Không đọc được tệp này. Hãy chọn ảnh PNG, JPG, WebP hoặc GIF.» · 2027-01-01
+- `library.cover.error_too_large` · nay «Ảnh vượt giới hạn cho phép.» · chốt «Ảnh quá lớn. Hãy chọn ảnh không quá 20 MB và mỗi cạnh không quá 12.000 điểm ảnh.» · 2027-01-01
+- `library.cover.filter` · nay «Lọc theo tên» · chốt «Lọc theo tên» · 2027-01-01
+- `library.cover.image` · nay «Ảnh bìa» · chốt «Ảnh bìa» · 2027-01-01
+- `library.cover.no_match` · nay «Không có ảnh nào khớp tên này.» · chốt «Không có ảnh nào khớp tên này.» · 2027-01-01
+- `library.cover.preview` · nay «Xem trước ảnh bìa» · chốt «Xem trước ảnh bìa» · 2027-01-01
+- `library.cover.preview_none` · nay «Chưa chọn ảnh» · chốt «Chưa chọn ảnh» · 2027-01-01
+- `library.cover.save` · nay «Lưu» · chốt «Lưu» · 2027-01-01
+- `library.cover.save_note` · nay «Bìa chỉ đổi sau khi Lưu. Điểm giữ khi cắt: giữa.» · chốt «Bìa chỉ đổi sau khi bấm Lưu. Ảnh không vừa khung thì cắt bớt mép, giữ phần giữa.» · 2027-01-01
+- `library.cover.source` · nay «Nguồn ảnh» · chốt «Nguồn ảnh» · 2027-01-01
+- `library.cover.source_device` · nay «Từ máy» · chốt «Từ máy» · 2027-01-01
+- `library.cover.source_library` · nay «Thư viện ảnh» · chốt «Thư viện ảnh» · 2027-01-01
+- `library.cover.view` · nay «Xem ảnh bìa» · chốt «Xem ảnh bìa» · 2027-01-01
+- `library.cover.viewer` · nay «Ảnh bìa» · chốt «Ảnh bìa» · 2027-01-01
+- `library.draft.about` · nay «Bản thảo độc lập, chưa thuộc Truyện nào. Đặt tên và xếp vào Truyện sau.» · chốt «Bản thảo độc lập, chưa thuộc Truyện nào. Đặt tên và xếp vào Truyện sau.» · 2027-01-01
+- `library.draft.archive` · nay «Lưu trữ» · chốt «Lưu trữ» · 2027-01-01
+- `library.draft.count` · nay «Bản thảo · {count}» · chốt «Bản thảo · {count}» · 2027-01-01
+- `library.draft.heading` · nay «Bản thảo» · chốt «Bản thảo» · 2027-01-01
+- `library.draft.locked` · nay «Kho đang mở chỉ để đọc nên chưa tạo được bản thảo.» · chốt «Kho đang mở chỉ đọc nên chưa tạo được bản thảo.» · 2027-01-01
+- `library.draft.more` · nay «Hiện thêm» · chốt «Hiện thêm» · 2027-01-01
+- `library.draft.new` · nay «+ Tạo nháp» · chốt «+ Tạo nháp» · 2027-01-01
+- `library.draft.new_first` · nay «Tạo nháp» · chốt «Tạo nháp» · 2027-01-01
+- `library.draft.new_here` · nay «+ Bản thảo» · chốt «+ Bản thảo» · 2027-01-01
+- `library.draft.none` · nay «Chưa có bản thảo nào.» · chốt «Chưa có bản thảo nào.» · 2027-01-01
+- `library.draft.outside_story` · nay «Chưa thuộc Truyện» · chốt «Chưa thuộc Truyện» · 2027-01-01
+- `library.draft.shortcut` · nay «Ctrl+N» · chốt «Ctrl+N» · 2027-01-01
+- `library.empty.description` · nay «Một nháp có thể chưa có tên, chưa thuộc Truyện nào. Đặt tên và xếp vào Truyện sau.» · chốt «Bản thảo có thể chưa có tên, chưa thuộc Truyện nào. Đặt tên và xếp vào Truyện sau.» · 2027-01-01
+- `library.empty.elsewhere` · nay «Đã có truyện ở máy khác?» · chốt «Đã có Truyện ở máy khác?» · 2027-01-01
+- `library.empty.title` · nay «Chưa có gì trong Thư viện.\nViết câu đầu tiên đi.» · chốt «Chưa có gì trong Thư viện.\nViết câu đầu tiên đi.» · 2027-01-01
+- `library.error.close` · nay «Đóng» · chốt «Đóng» · 2027-01-01
+- `library.error.dialog_title` · nay «Không mở được trang này» · chốt «Không mở được trang này» · 2027-01-01
+- `library.error.reopen` · nay «Mở lại kho» · chốt «Mở lại kho» · 2027-01-01
+- `library.move.ask_later` · nay «Để sau» · chốt «Để sau» · 2027-01-01
+- `library.move.ask_now` · nay «Tạo Chương luôn» · chốt «Tạo Chương luôn» · 2027-01-01
+- `library.move.ask_title` · nay «Tạo Chương từ bản thảo này?» · chốt «Tạo Chương từ bản thảo này?» · 2027-01-01
+- `library.move.back` · nay «Quay lại» · chốt «Quay lại» · 2027-01-01
+- `library.move.cancel` · nay «Hủy» · chốt «Hủy» · 2027-01-01
+- `library.move.change` · nay «{draft} →» · chốt «{draft} →» · 2027-01-01
+- `library.move.crumb` · nay «Thư viện › Bản thảo độc lập» · chốt «Thư viện › Bản thảo độc lập» · 2027-01-01
+- `library.move.done` · nay «Đã dời «{draft}» vào {where}.» · chốt «Đã dời «{draft}» vào {where}.» · 2027-01-01
+- `library.move.gone` · nay «Bản thảo này không còn ở Thư viện. Đóng hộp để xem chỗ mới của nó.» · chốt «Bản thảo này không còn ở Thư viện. Đóng hộp để xem chỗ mới của nó.» · 2027-01-01
+- `library.move.home` · nay «Nơi nhận» · chốt «Nơi đến» · 2027-01-01
+- `library.move.in_use` · nay «Bản thảo còn gắn với {modules} nên chưa dời được. Gỡ phần đó trước rồi thử lại.» · chốt «Bản thảo còn gắn với {modules} nên chưa dời được. Gỡ phần đó trước rồi thử lại.» · 2027-01-01
+- `library.move.keeps` · nay «Giữ nguyên ID, lịch sử và liên kết. Không còn ở Thư viện. Chưa thành Chương.» · chốt «Giữ nguyên lịch sử và liên kết. Bản thảo sẽ không còn ở Thư viện và chưa thành Chương.» · 2027-01-01
+- `library.move.next` · nay «Tiếp» · chốt «Tiếp» · 2027-01-01
+- `library.move.no_stories` · nay «Kho chưa có Truyện nào. Tạo Truyện trước rồi đưa bản thảo vào.» · chốt «Kho chưa có Truyện nào. Tạo Truyện trước rồi dời bản thảo vào.» · 2027-01-01
+- `library.move.open` · nay «Đưa vào Truyện…» · chốt «Dời vào Truyện…» · 2027-01-01
+- `library.move.preview` · nay «Xem trước» · chốt «Xem trước» · 2027-01-01
+- `library.move.review_again` · nay «Xem trước lại» · chốt «Xem trước lại» · 2027-01-01
+- `library.move.stale` · nay «Vị trí kể đã đổi kể từ lúc mở hộp» · chốt «Truyện hoặc bản thảo đã đổi từ lúc mở hộp này.» · 2027-01-01
+- `library.move.step_home` · nay «1 · Nơi nhận» · chốt «1 · Nơi đến» · 2027-01-01
+- `library.move.step_preview` · nay «2 · Xem trước» · chốt «2 · Xem trước» · 2027-01-01
+- `library.move.steps` · nay «Bước» · chốt «Bước» · 2027-01-01
+- `library.move.story` · nay «Truyện» · chốt «Truyện» · 2027-01-01
+- `library.move.story_drafts` · nay «Bản thảo của Truyện» · chốt «Bản thảo của Truyện» · 2027-01-01
+- `library.move.story_unit` · nay «Truyện» · chốt «Truyện» · 2027-01-01
+- `library.move.submit_story` · nay «Dời vào Truyện» · chốt «Dời vào Truyện» · 2027-01-01
+- `library.move.submit_volume` · nay «Dời vào {volume}» · chốt «Dời vào {volume}» · 2027-01-01
+- `library.move.title` · nay «Đưa «{draft}» vào Truyện» · chốt «Dời «{draft}» vào Truyện» · 2027-01-01
+- `library.move.unsaved` · nay «Chưa lưu được phần đang viết nên chưa ghi gì. Lưu xong hãy thử lại.» · chốt «Phần đang viết chưa lưu được nên lượt này chưa thực hiện. Lưu xong hãy thử lại.» · 2027-01-01
+- `library.move.untitled` · nay «Chưa đặt tên» · chốt «Chưa đặt tên» · 2027-01-01
+- `library.move.view` · nay «Mở» · chốt «Mở» · 2027-01-01
+- `library.move.where_story` · nay «{story} › Bản thảo» · chốt «{story} › Bản thảo» · 2027-01-01
+- `library.move.where_volume` · nay «{story} › {volume} › Bản thảo» · chốt «{story} › {volume} › Bản thảo» · 2027-01-01
+- `library.page.actions` · nay «Thêm thao tác Thư viện» · chốt «Lệnh của Thư viện» · 2027-01-01
+- `library.page.backup` · nay «Sao lưu, phục hồi…» · chốt «Sao lưu, phục hồi…» · 2027-01-01
+- `library.page.import` · nay «Nhập gói…» · chốt «Nhập gói…» · 2027-01-01
+- `library.page.title` · nay «Thư viện» · chốt «Thư viện» · 2027-01-01
+- `library.promote.after` · nay «Sau {chapter}» · chốt «Sau {chapter}» · 2027-01-01
+- `library.promote.chapter` · nay «{number} · {title}» · chốt «{number} · {title}» · 2027-01-01
+- `library.promote.done` · nay «Đã tạo Chương {number} từ «{draft}».» · chốt «Đã tạo Chương {number} từ «{draft}».» · 2027-01-01
+- `library.promote.end_outside` · nay «Sau các Chương ngoài Quyển» · chốt «Sau các Chương ngoài Quyển» · 2027-01-01
+- `library.promote.end_volume` · nay «Cuối {volume}» · chốt «Cuối {volume}» · 2027-01-01
+- `library.promote.gone` · nay «Bản thảo này đã thành Chương hoặc đã rời Truyện. Đóng hộp để xem lại danh sách.» · chốt «Bản thảo này đã thành Chương hoặc đã rời Truyện. Đóng hộp để xem lại danh sách.» · 2027-01-01
+- `library.promote.keeps` · nay «Vị trí viết giữ nguyên.» · chốt «Chỗ đang viết dở trong bài được giữ nguyên.» · 2027-01-01
+- `library.promote.lead` · nay «Bản thảo thành Chương, giữ ID và lịch sử. Vị trí đặt sẵn theo Quyển của bản thảo nếu có.» · chốt «Bản thảo sẽ thành Chương và giữ nguyên lịch sử. Quyển đang chứa bản thảo được chọn sẵn, nếu có.» · 2027-01-01
+- `library.promote.open` · nay «Tạo Chương từ bản thảo…» · chốt «Tạo Chương từ bản thảo…» · 2027-01-01
+- `library.promote.place` · nay «Vị trí» · chốt «Vị trí» · 2027-01-01
+- `library.promote.place_after` · nay «{volume}, sau {chapter}» · chốt «{volume}, sau {chapter}» · 2027-01-01
+- `library.promote.place_end` · nay «Cuối {volume}, sau {chapter}» · chốt «Cuối {volume}, sau {chapter}» · 2027-01-01
+- `library.promote.shifted` · nay «{count} Chương khác đổi số ({before} → {after}).» · chốt «{count} Chương khác đổi số ({before} → {after}).» · 2027-01-01
+- `library.promote.shifted_none` · nay «Không Chương nào khác đổi số.» · chốt «Không Chương nào khác đổi số.» · 2027-01-01
+- `library.promote.submit` · nay «Tạo Chương» · chốt «Tạo Chương» · 2027-01-01
+- `library.promote.title` · nay «Tạo Chương từ «{draft}»» · chốt «Tạo Chương từ «{draft}»» · 2027-01-01
+- `library.resume.chapter` · nay «Chương {no} · {title}» · chốt «Chương {no} · {title}» · 2027-01-01
+- `library.resume.detail` · nay «{version} · sửa {time}» · chốt «{version} · sửa {time}» · 2027-01-01
+- `library.resume.draft` · nay «Bản thảo «{title}»» · chốt «Bản thảo «{title}»» · 2027-01-01
+- `library.resume.line` · nay «Viết tiếp · {place}» · chốt «Viết tiếp · {place}» · 2027-01-01
+- `library.shelf.archive` · nay «Lưu trữ» · chốt «Xem Lưu trữ» · 2027-01-01
+- `library.shelf.card_edited` · nay «Sửa {day}» · chốt «Sửa {day}» · 2027-01-01
+- `library.shelf.card_edited_chapter` · nay «Sửa {day} · Chương {no}» · chốt «Sửa {day} · Chương {no}» · 2027-01-01
+- `library.shelf.card_no_volume` · nay «Chưa chia Quyển · {chapters} Chương» · chốt «Chưa chia Quyển · {chapters} Chương» · 2027-01-01
+- `library.shelf.card_volumes` · nay «{volumes} Quyển · {chapters} Chương» · chốt «{volumes} Quyển · {chapters} Chương» · 2027-01-01
+- `library.shelf.clear_search` · nay «Xóa tìm» · chốt «Xóa chữ đang tìm» · 2027-01-01
+- `library.shelf.heading` · nay «Truyện» · chốt «Truyện» · 2027-01-01
+- `library.shelf.new_story` · nay «+ Tạo Truyện» · chốt «+ Tạo Truyện» · 2027-01-01
+- `library.shelf.new_story_tools` · nay «Bộ công cụ cho Truyện mới» · chốt «Bộ công cụ cho Truyện mới» · 2027-01-01
+- `library.shelf.next` · nay «Trang sau» · chốt «Trang sau» · 2027-01-01
+- `library.shelf.no_match` · nay «Không có Truyện nào tên có «{text}».» · chốt «Không có Truyện nào khớp «{text}».» · 2027-01-01
+- `library.shelf.no_stories` · nay «Chưa có Truyện nào.» · chốt «Chưa có Truyện nào.» · 2027-01-01
+- `library.shelf.page_of` · nay «Trang {page} / {count}» · chốt «Trang {page} / {count}» · 2027-01-01
+- `library.shelf.page_size` · nay «Mỗi trang» · chốt «Mỗi trang» · 2027-01-01
+- `library.shelf.page_size_option` · nay «{count} mục» · chốt «{count} mục» · 2027-01-01
+- `library.shelf.pagination` · nay «Phân trang Thư viện» · chốt «Phân trang Thư viện» · 2027-01-01
+- `library.shelf.previous` · nay «Trang trước» · chốt «Trang trước» · 2027-01-01
+- `library.shelf.search` · nay «Tìm Truyện» · chốt «Tìm Truyện» · 2027-01-01
+- `library.shelf.sort` · nay «Sắp xếp» · chốt «Sắp xếp» · 2027-01-01
+- `library.shelf.sort_created` · nay «Tạo mới nhất» · chốt «Tạo gần nhất» · 2027-01-01
+- `library.shelf.sort_edited` · nay «Sửa gần nhất» · chốt «Sửa gần nhất» · 2027-01-01
+- `library.shelf.sort_shelf` · nay «Thứ tự Kệ» · chốt «Thứ tự mặc định» · 2027-01-01
+- `library.shelf.sort_title` · nay «Tên A–Z» · chốt «Tên A–Z» · 2027-01-01
+- `library.shelf.stories` · nay «Truyện · {count}» · chốt «Truyện · {count}» · 2027-01-01
+- `library.shelf.stories_empty` · nay «Không còn Truyện ở trang này.» · chốt «Không còn Truyện ở trang này.» · 2027-01-01
+- `library.story.back` · nay «← Thư viện» · chốt «← Thư viện» · 2027-01-01
+- `library.story.chapter_inserted` · nay «Đã tạo Chương {number}. {count} chương sau đổi số.» · chốt «Đã tạo Chương {number}. {count} Chương sau đổi số.» · 2027-01-01
+- `library.story.chapters_tab` · nay «Quyển và Chương» · chốt «Quyển và Chương» · 2027-01-01
+- `library.story.genre` · nay «Thể loại» · chốt «Thể loại» · 2027-01-01
+- `library.story.genre_unset` · nay «Chưa chọn» · chốt «Chưa chọn» · 2027-01-01
+- `library.story.journey` · nay «Hành trình viết» · chốt «Hành trình viết» · 2027-01-01
+- `library.story.new_chapter` · nay «Chương mới» · chốt «Chương mới» · 2027-01-01
+- `library.story.new_volume` · nay «Quyển mới» · chốt «Quyển mới» · 2027-01-01
+- `library.story.open_volume_short` · nay «Mở trang Quyển ›» · chốt «Mở trang Quyển ›» · 2027-01-01
+- `library.story.outside_volume` · nay «Chương ngoài Quyển» · chốt «Chương ngoài Quyển» · 2027-01-01
+- `library.story.outside_volume_empty` · nay «Chưa có Chương ngoài Quyển.» · chốt «Chưa có Chương ngoài Quyển.» · 2027-01-01
+- `library.story.tabs` · nay «Mục của Truyện» · chốt «Mục của Truyện» · 2027-01-01
+- `library.story.terms` · nay «Thuật ngữ bản dịch» · chốt «Thuật ngữ bản dịch» · 2027-01-01
+- `library.story.timeline` · nay «Timeline» · chốt «Timeline» · 2027-01-01
+- `library.story.title` · nay «Truyện» · chốt «Truyện» · 2027-01-01
+- `library.story.totals` · nay «Tổng» · chốt «Tổng» · 2027-01-01
+- `library.story.totals_value` · nay «{volumes} · {chapters} · {words}» · chốt «{volumes} · {chapters} · {words}» · 2027-01-01
+- `library.story.untitled` · nay «Truyện chưa đặt tên» · chốt «Truyện chưa đặt tên» · 2027-01-01
+- `library.story.volume_cover` · nay «Mở trang {volume}» · chốt «Mở trang {volume}» · 2027-01-01
+- `library.story.volume_created` · nay «Đã tạo Quyển mới.» · chốt «Đã tạo Quyển mới.» · 2027-01-01
+- `library.story.volume_full` · nay «Quyển {number} · {title}» · chốt «Quyển {number} · {title}» · 2027-01-01
+- `library.story.volume_full_untitled` · nay «Quyển {number} · chưa đặt tên» · chốt «Quyển {number} · chưa đặt tên» · 2027-01-01
+- `library.story.volume_label` · nay «Quyển {number}» · chốt «Quyển {number}» · 2027-01-01
+- `library.story.volume_new_chapter` · nay «+ Chương cuối Quyển {number}» · chốt «+ Chương mới ở cuối Quyển {number}» · 2027-01-01
+- `library.story.volume_not_empty` · nay «Quyển đã có nội dung, không hoàn tác được.» · chốt «Quyển đã có nội dung, không hoàn tác được.» · 2027-01-01
+- `library.story.volume_prefix` · nay «Quyển {number} ·» · chốt «Quyển {number} ·» · 2027-01-01
+- `library.story.volume_reused` · nay «Đang có Quyển trống.» · chốt «Truyện đã có một Quyển trống nên không tạo thêm.» · 2027-01-01
+- `library.story.volume_undo_failed` · nay «Chưa hoàn tác được.» · chốt «Chưa hoàn tác được.» · 2027-01-01
+- `library.story.volume_undone` · nay «Đã hoàn tác, bỏ Quyển vừa tạo.» · chốt «Đã bỏ Quyển vừa tạo.» · 2027-01-01
+- `library.story.volume_untitled` · nay «Chưa đặt tên» · chốt «Chưa đặt tên» · 2027-01-01
+- `library.story.volume_view` · nay «Kiểu xem Quyển» · chốt «Kiểu xem Quyển» · 2027-01-01
+- `library.story.volume_view_column` · nay «Cột» · chốt «Danh sách» · 2027-01-01
+- `library.story.volume_view_grid` · nay «Lưới» · chốt «Lưới» · 2027-01-01
+- `library.story.volumes` · nay «Quyển» · chốt «Quyển» · 2027-01-01
+- `library.story.volumes_empty` · nay «Truyện chưa có Quyển nào.» · chốt «Truyện chưa có Quyển nào.» · 2027-01-01
+- `library.vault.place` · nay «Kho của bạn ở {path}» · chốt «Kho của bạn ở {path}» · 2027-01-01
+- `library.volume.back` · nay «← Truyện» · chốt «← Truyện» · 2027-01-01
+- `library.volume.back_to` · nay «← {title}» · chốt «← {title}» · 2027-01-01
+- `library.volume.chapters` · nay «Chương» · chốt «Chương» · 2027-01-01
+- `library.volume.chapters_empty` · nay «Quyển chưa có Chương nào.» · chốt «Quyển chưa có Chương nào.» · 2027-01-01
+- `library.volume.title` · nay «Quyển» · chốt «Quyển» · 2027-01-01
+- `module.m01_idea` · nay «Ý tưởng» · chốt «Ý tưởng» · 2027-01-01
+- `module.m02_wiki` · nay «Wiki» · chốt «Wiki» · 2027-01-01
+- `module.m03_rel` · nay «Quan hệ và thế giới» · chốt «Quan hệ và thế giới» · 2027-01-01
+- `module.m04_tl` · nay «Timeline» · chốt «Timeline» · 2027-01-01
+- `module.m05_cal` · nay «Lịch và thời gian thế giới» · chốt «Lịch và thời gian thế giới» · 2027-01-01
+- `module.m06_prop` · nay «Mệnh đề» · chốt «Mệnh đề» · 2027-01-01
+- `module.m07_moc` · nay «Dữ kiện theo mốc» · chốt «Dữ kiện theo mốc» · 2027-01-01
+- `module.m08_journey` · nay «Hành trình viết» · chốt «Hành trình viết» · 2027-01-01
+- `module.m09_pub` · nay «Tiến độ và đăng kỳ» · chốt «Tiến độ và đăng kỳ» · 2027-01-01
+- `module.m10_tr` · nay «Đối chiếu bản dịch» · chốt «Đối chiếu bản dịch» · 2027-01-01
+- `resume.card.detail` · nay «Điểm trên máy này: {version} · sửa {time}» · chốt «{version} · sửa {time}» · 2027-01-01
+- `resume.card.detail_untimed` · nay «Điểm trên máy này: {version}» · chốt «{version}» · 2027-01-01
+- `resume.card.kicker` · nay «Viết tiếp» · chốt «Viết tiếp» · 2027-01-01
+- `resume.card.lost_point` · nay «Bản viết gần nhất · chỗ viết trước không còn mở được» · chốt «Bản viết gần nhất · chỗ viết lần trước không còn mở được» · 2027-01-01
+- `resume.card.no_point` · nay «Bản viết gần nhất · máy này chưa có điểm đã lưu» · chốt «Bản viết gần nhất · máy này chưa có điểm Viết tiếp» · 2027-01-01
+- `resume.card.none` · nay «Chưa có trên máy này» · chốt «Máy này chưa có điểm Viết tiếp» · 2027-01-01
+- `resume.card.open_main` · nay «{story} · mở bản chính» · chốt «Mở bản chính của {story}» · 2027-01-01
+- `resume.card.place` · nay «{story} › Chương {no} · {chapter} · {version}» · chốt «{story} › Chương {no} · {chapter} · {version}» · 2027-01-01
+- `resume.card.place_alone` · nay «Bản thảo «{title}»» · chốt «Bản thảo «{title}»» · 2027-01-01
+- `resume.card.place_draft` · nay «{story} › Bản thảo «{title}»» · chốt «{story} › Bản thảo «{title}»» · 2027-01-01
+- `resume.card.place_unnumbered` · nay «{story} › {chapter} · {version}» · chốt «{story} › {chapter} · {version}» · 2027-01-01
+- `resume.card.resume` · nay «Viết tiếp» · chốt «Viết tiếp» · 2027-01-01
+- `resume.chapter` · nay «Chương {no} · {title}» · chốt «Chương {no} · {title}» · 2027-01-01
+- `resume.chapter_short` · nay «Chương {no}» · chốt «Chương {no}» · 2027-01-01
+- `resume.doc.back` · nay «Về Thư viện» · chốt «Về Thư viện» · 2027-01-01
+- `resume.doc.crumb` · nay «{story} › {volume}» · chốt «{story} › {volume}» · 2027-01-01
+- `resume.doc.editor` · nay «Vùng viết {chapter}» · chốt «Vùng viết {chapter}» · 2027-01-01
+- `resume.doc.from_toc` · nay «Mở từ Mục lục luôn mở bản chính. Chỉ khi bạn gõ ở đây, điểm Viết tiếp trên máy này mới dời sang bản này.» · chốt «Mục lục luôn mở bản chính. Chỉ khi bạn gõ ở đây, điểm Viết tiếp trên máy này mới dời sang bản này.» · 2027-01-01
+- `resume.doc.trunk` · nay «Trục chính» · chốt «Trục chính» · 2027-01-01
+- `resume.doc.version` · nay «{version} · {kind}» · chốt «{version} · {kind}» · 2027-01-01
+- `resume.library` · nay «Thư viện» · chốt «Thư viện» · 2027-01-01
+- `resume.notice.archived` · nay «Bản đang viết lần trước đang ở Lưu trữ nên mở bản chính {main} từ đầu Chương.» · chốt «Bản bạn viết lần trước đã vào Lưu trữ nên Lilikan mở bản chính {main}, từ đầu bài.» · 2027-01-01
+- `resume.notice.document_start` · nay «Không tìm lại được đoạn đang viết lần trước nên mở {version} từ đầu Chương.» · chốt «Không tìm lại được đoạn bạn viết lần trước nên Lilikan mở {version} từ đầu bài.» · 2027-01-01
+- `resume.notice.lost_doc` · nay «Chương đang viết lần trước đang ở Lưu trữ nên mở «{doc}», tài liệu ở khung chính.» · chốt «Bài bạn viết lần trước đã vào Lưu trữ nên Lilikan mở «{doc}», bài đang ở khung Chính.» · 2027-01-01
+- `resume.notice.lost_doc_gone` · nay «Chương đang viết lần trước không còn nên mở «{doc}», tài liệu ở khung chính.» · chốt «Bài bạn viết lần trước không còn nên Lilikan mở «{doc}», bài đang ở khung Chính.» · 2027-01-01
+- `resume.notice.lost_position` · nay «Đoạn đang viết lần trước không còn. Mở ở đoạn {paragraph}, chỗ gần nhất còn đúng.» · chốt «Đoạn bạn viết lần trước không còn. Lilikan mở ở đoạn {paragraph}, đoạn gần nhất còn lại.» · 2027-01-01
+- `resume.notice.lost_version` · nay «Bản đang viết lần trước không còn nên mở bản chính {main} từ đầu Chương.» · chốt «Bản bạn viết lần trước không còn nên Lilikan mở bản chính {main}, từ đầu bài.» · 2027-01-01
+- `resume.notice.new_device` · nay «Máy này chưa có điểm Viết tiếp nên mở bản chính {main}. Điểm Viết tiếp lưu theo máy, không theo gói.» · chốt «Máy này chưa có điểm Viết tiếp nên Lilikan mở bản chính {main}. Mỗi máy giữ điểm Viết tiếp riêng; gói và bản sao lưu không mang theo điểm này.» · 2027-01-01
+- `resume.notice.view_archive` · nay «Xem trong Lưu trữ» · chốt «Xem trong Lưu trữ» · 2027-01-01
+- `resume.sample.archive_doc` · nay «Mở Thư viện › Lưu trữ, hàng của Chương vừa nêu được tô.» · chốt «Lilikan sẽ mở Thư viện › Lưu trữ và tô hàng của Chương vừa nêu.» · 2027-01-01
+- `resume.status.backup_error` · nay «Sao lưu lỗi» · chốt «Sao lưu lỗi» · 2027-01-01
+- `resume.status.backup_paused` · nay «Sao lưu tạm dừng · không thấy thư mục kho» · chốt «Sao lưu tạm dừng · không thấy thư mục kho» · 2027-01-01
+- `resume.status.choose` · nay «Mục trên thanh trạng thái» · chốt «Mục trên thanh trạng thái» · 2027-01-01
+- `resume.status.item.chapter_goal` · nay «Độ dài {percent} %» · chốt «{percent} % độ dài dự kiến» · 2027-01-01
+- `resume.status.item.chars` · nay «{count} ký tự» · chốt «{count} ký tự» · 2027-01-01
+- `resume.status.item.edit_right` · nay «✎ Quyền sửa: {doc} · {tab}» · chốt «✎ Quyền sửa: {doc} · {tab}» · 2027-01-01
+- `resume.status.item.ideas` · nay «Ý tưởng {count}» · chốt «Ý tưởng {count}» · 2027-01-01
+- `resume.status.item.language` · nay «{language}» · chốt «{language}» · 2027-01-01
+- `resume.status.item.last_backup` · nay «Sao lưu hôm nay {time}» · chốt «Sao lưu hôm nay {time}» · 2027-01-01
+- `resume.status.item.last_backup_earlier` · nay «Sao lưu {time}» · chốt «Sao lưu gần nhất {time}» · 2027-01-01
+- `resume.status.item.main_version` · nay «Khung Chính ở: {tab}» · chốt «Khung Chính ở: {tab}» · 2027-01-01
+- `resume.status.item.paragraph` · nay «Đoạn {paragraph} / {total}» · chốt «Đoạn {paragraph} / {total}» · 2027-01-01
+- `resume.status.item.review_queue` · nay «Cần xử lý {count}» · chốt «Cần xử lý {count}» · 2027-01-01
+- `resume.status.item.session_time` · nay «Phiên này {minutes} phút» · chốt «Phiên này {minutes} phút» · 2027-01-01
+- `resume.status.item.today_goal` · nay «{text}» · chốt «{text}» · 2027-01-01
+- `resume.status.item.version` · nay «{version}» · chốt «{version}» · 2027-01-01
+- `resume.status.item.version_main` · nay «{version} · bản chính» · chốt «{version} · bản chính» · 2027-01-01
+- `resume.status.item.version_other` · nay «{version} · bản chính là {main}» · chốt «{version} · bản chính là {main}» · 2027-01-01
+- `resume.status.item.words` · nay «{count} tiếng» · chốt «{count} tiếng» · 2027-01-01
+- `resume.status.label` · nay «Thanh trạng thái» · chốt «Thanh trạng thái» · 2027-01-01
+- `resume.status.more` · nay «Mục chưa đủ chỗ» · chốt «Các mục khác» · 2027-01-01
+- `resume.status.name.chapter_goal` · nay «Độ dài chương dự kiến» · chốt «Độ dài Chương dự kiến» · 2027-01-01
+- `resume.status.name.chars` · nay «Số ký tự» · chốt «Số ký tự» · 2027-01-01
+- `resume.status.name.edit_right` · nay «Quyền sửa» · chốt «Quyền sửa» · 2027-01-01
+- `resume.status.name.ideas` · nay «Số Ý tưởng» · chốt «Số Ý tưởng» · 2027-01-01
+- `resume.status.name.language` · nay «Ngôn ngữ tài liệu» · chốt «Ngôn ngữ tài liệu» · 2027-01-01
+- `resume.status.name.last_backup` · nay «Lần sao lưu» · chốt «Sao lưu gần nhất» · 2027-01-01
+- `resume.status.name.main_version` · nay «Khung Chính» · chốt «Khung Chính» · 2027-01-01
+- `resume.status.name.paragraph` · nay «Vị trí đoạn» · chốt «Vị trí đoạn» · 2027-01-01
+- `resume.status.name.review_queue` · nay «Cần xử lý» · chốt «Cần xử lý» · 2027-01-01
+- `resume.status.name.session_time` · nay «Thời gian phiên» · chốt «Thời gian phiên» · 2027-01-01
+- `resume.status.name.today_goal` · nay «Mục tiêu hôm nay» · chốt «Mục tiêu hôm nay» · 2027-01-01
+- `resume.status.name.version` · nay «Phiên bản» · chốt «Phiên bản» · 2027-01-01
+- `resume.status.name.words` · nay «Số tiếng» · chốt «Số tiếng» · 2027-01-01
+- `resume.status.save.editing` · nay «Đang sửa» · chốt «Đang sửa» · 2027-01-01
+- `resume.status.save.error` · nay «Chưa lưu được. Phần bạn đang viết vẫn được giữ lại trên màn hình.» · chốt «Chưa lưu được. Phần bạn đang viết vẫn được giữ lại trên màn hình.» · 2027-01-01
+- `resume.status.save.error_cause` · nay «Chưa lưu được. Phần bạn đang viết vẫn được giữ lại trên màn hình. {cause}» · chốt «Chưa lưu được. {cause} Phần bạn đang viết vẫn được giữ lại trên màn hình.» · 2027-01-01
+- `resume.status.save.retry` · nay «Thử lại» · chốt «Thử lại» · 2027-01-01
+- `resume.status.save.retrying` · nay «Chưa lưu được từ {time}. Lilikan đang thử lại.» · chốt «Phần gõ từ {time} đến giờ chưa lưu được. Lilikan đang thử lại.» · 2027-01-01
+- `resume.status.save.saved` · nay «Mọi thay đổi đã lưu» · chốt «Mọi thay đổi đã lưu» · 2027-01-01
+- `resume.status.save.saved_at` · nay «Đã lưu trên máy · {time}» · chốt «Đã lưu trên máy · {time}» · 2027-01-01
+- `resume.status.save.saving` · nay «Đang lưu…» · chốt «Đang lưu…» · 2027-01-01
+- `resume.status.tip.backup_paused` · nay «Nối lại hoặc dựng lại thư mục kho» · chốt «Nối lại hoặc dựng lại thư mục kho» · 2027-01-01
+- `resume.status.tip.chars` · nay «Số ký tự của tài liệu đang viết» · chốt «Số ký tự của tài liệu đang viết» · 2027-01-01
+- `resume.status.tip.edit_right` · nay «Khung đang giữ quyền sửa» · chốt «Khung đang giữ quyền sửa» · 2027-01-01
+- `resume.status.tip.ideas` · nay «Mở bảng Ý tưởng» · chốt «Mở bảng Ý tưởng» · 2027-01-01
+- `resume.status.tip.language` · nay «Ngôn ngữ của tài liệu đổi ở Phiên bản» · chốt «Ngôn ngữ của tài liệu. Đổi ở cột Phiên bản.» · 2027-01-01
+- `resume.status.tip.last_backup` · nay «Mở Cài đặt › Dữ liệu › Kho và sao lưu» · chốt «Mở Cài đặt › Dữ liệu › Kho và sao lưu» · 2027-01-01
+- `resume.status.tip.main_version` · nay «Tab có khung Chính» · chốt «Tab có khung Chính» · 2027-01-01
+- `resume.status.tip.paragraph` · nay «Đoạn có con trỏ» · chốt «Đoạn đang đặt con trỏ gõ, trên tổng số đoạn» · 2027-01-01
+- `resume.status.tip.review_queue` · nay «Mở trang Cần xử lý» · chốt «Mở trang Cần xử lý» · 2027-01-01
+- `resume.status.tip.save` · nay «Lilikan lưu sau mỗi lần ngừng gõ» · chốt «Lilikan lưu sau mỗi lần ngừng gõ» · 2027-01-01
+- `resume.status.tip.session_time` · nay «Thời gian của phiên viết này» · chốt «Thời gian của phiên viết này» · 2027-01-01
+- `resume.status.tip.version` · nay «Mở cột Phiên bản» · chốt «Mở cột Phiên bản» · 2027-01-01
+- `resume.title` · nay «Viết tiếp» · chốt «Viết tiếp» · 2027-01-01
+- `resume.toast.moved` · nay «Điểm Viết tiếp trên máy này dời sang {version} · đoạn {paragraph}.» · chốt «Điểm Viết tiếp trên máy này đã dời sang {version} · đoạn {paragraph}.» · 2027-01-01
+- `resume.toast.restored` · nay «Điểm Viết tiếp trở lại như trước.» · chốt «Điểm Viết tiếp đã trở lại chỗ cũ.» · 2027-01-01
+- `resume.toc.main` · nay «{version} · bản chính» · chốt «{version} · bản chính» · 2027-01-01
+- `resume.toc.main_and_draft` · nay «{version} · bản chính · đang viết {draft}» · chốt «{version} · bản chính · đang viết {draft}» · 2027-01-01
+- `resume.toc.open` · nay «Mở» · chốt «Mở» · 2027-01-01
+- `resume.toc.open_chapter` · nay «Mở {chapter}» · chốt «Mở {chapter}» · 2027-01-01
+- `resume.toc.title` · nay «Mục lục · {volume}» · chốt «Mục lục · {volume}» · 2027-01-01
+- `resume.version.draft` · nay «bản đang viết» · chốt «bản đang viết» · 2027-01-01
+- `resume.version.main` · nay «bản chính» · chốt «bản chính» · 2027-01-01
+- `shell.frame.app_name` · nay «Lilikan» · chốt «Lilikan» · 2027-01-01
+- `shell.frame.close` · nay «Đóng» · chốt «Đóng» · 2027-01-01
+- `shell.frame.close_hint` · nay «Đóng · Alt+F4» · chốt «Đóng · Alt+F4» · 2027-01-01
+- `shell.frame.controls` · nay «Điều khiển cửa sổ» · chốt «Điều khiển cửa sổ» · 2027-01-01
+- `shell.frame.maximize` · nay «Phóng to» · chốt «Phóng to» · 2027-01-01
+- `shell.frame.maximize_hint` · nay «Phóng to · Win+↑» · chốt «Phóng to · Win+↑» · 2027-01-01
+- `shell.frame.minimize` · nay «Ẩn» · chốt «Thu xuống thanh tác vụ» · 2027-01-01
+- `shell.frame.minimize_hint` · nay «Ẩn · Win+↓» · chốt «Thu xuống thanh tác vụ · Win+↓» · 2027-01-01
+- `shell.frame.restore` · nay «Thu gọn» · chốt «Về cỡ cũ» · 2027-01-01
+- `shell.frame.restore_hint` · nay «Thu gọn · Win+↓» · chốt «Về cỡ cũ · Win+↓» · 2027-01-01
+- `shell.frame.saving_before_close` · nay «Đang lưu trước khi đóng…» · chốt «Đang lưu trước khi đóng…» · 2027-01-01
+- `shell.library_groups.label` · nay «Mục khác trong Thư viện» · chốt «Mục khác trong Thư viện» · 2027-01-01
+- `shell.nav.help` · nay «Trợ giúp» · chốt «Trợ giúp» · 2027-01-01
+- `shell.nav.label` · nay «Điều hướng chính» · chốt «Điều hướng chính» · 2027-01-01
+- `shell.nav.library` · nay «Thư viện» · chốt «Thư viện» · 2027-01-01
+- `shell.nav.search` · nay «Tìm kiếm» · chốt «Tìm kiếm» · 2027-01-01
+- `shell.nav.settings` · nay «Cài đặt» · chốt «Cài đặt» · 2027-01-01
+- `shell.nav.settings_hint` · nay «Cài đặt (Ctrl+,)» · chốt «Cài đặt (Ctrl+,)» · 2027-01-01
+- `shell.nav.vault_closed_hint` · nay «{name}. Mở kho trước» · chốt «Mở kho trước để dùng {name}» · 2027-01-01
+- `shell.nav.vault_closed_reason` · nay «Mở kho trước» · chốt «Mở kho trước» · 2027-01-01
+- `shell.nav.write` · nay «Trở lại vùng viết» · chốt «Trở lại vùng viết» · 2027-01-01
+- `shell.nav.write_doc` · nay «Trở lại vùng viết · {doc}» · chốt «Trở lại vùng viết · {doc}» · 2027-01-01
+- `shell.nav.write_unavailable` · nay «Chưa mở tài liệu nào» · chốt «Chưa mở tài liệu nào» · 2027-01-01
+- `shell.not_found.back` · nay «Về Thư viện» · chốt «Về Thư viện» · 2027-01-01
+- `shell.not_found.description` · nay «Địa chỉ này không dẫn tới trang nào.» · chốt «Liên kết vừa mở không dẫn tới trang nào trong Lilikan.» · 2027-01-01
+- `shell.not_found.title` · nay «Không có trang này» · chốt «Không có trang này» · 2027-01-01
+- `shell.preview.place.library` · nay «Nhóm trong Thư viện» · chốt «Nhóm trong Thư viện» · 2027-01-01
+- `shell.preview.place.page` · nay «Trang» · chốt «Trang» · 2027-01-01
+- `shell.preview.place.settings` · nay «Cài đặt» · chốt «Cài đặt» · 2027-01-01
+- `shell.preview.place.story` · nay «Trang Truyện» · chốt «Trang Truyện» · 2027-01-01
+- `shell.preview.place.tab` · nay «Tab Soạn thảo» · chốt «Tab Soạn thảo» · 2027-01-01
+- `shell.preview.place.tool` · nay «Bảng công cụ» · chốt «Bảng công cụ» · 2027-01-01
+- `shell.preview.state.busy` · nay «Kho đang bận» · chốt «Kho đang bận» · 2027-01-01
+- `shell.preview.state.first` · nay «Lần đầu» · chốt «Lần đầu» · 2027-01-01
+- `shell.preview.state.loading` · nay «Đang tải» · chốt «Đang tải» · 2027-01-01
+- `shell.preview.state.locked` · nay «Kho khóa» · chốt «Kho bị giữ» · 2027-01-01
+- `shell.preview.state.many` · nay «Nhiều mục» · chốt «Nhiều mục» · 2027-01-01
+- `shell.preview.state.no_match` · nay «Không khớp lọc» · chốt «Không khớp lọc» · 2027-01-01
+- `shell.preview.state.normal` · nay «Bình thường» · chốt «Bình thường» · 2027-01-01
+- `shell.preview.state.off` · nay «Mô-đun tắt» · chốt «Công cụ tắt» · 2027-01-01
+- `shell.preview.state.read_only` · nay «Kho chỉ đọc» · chốt «Kho chỉ đọc» · 2027-01-01
+- `shell.preview.state_label` · nay «Tình huống» · chốt «Tình huống» · 2027-01-01
+- `shell.preview.title` · nay «Danh mục màn» · chốt «Danh mục màn» · 2027-01-01
+- `shell.startup.open_library` · nay «Mở Thư viện» · chốt «Mở Thư viện» · 2027-01-01
+- `shell.startup.read_again` · nay «Đọc lại» · chốt «Thử lại» · 2027-01-01
+- `shell.toast.undo` · nay «Hoàn tác» · chốt «Hoàn tác» · 2027-01-01
+- `shell.toast.view_archive` · nay «Xem trong Lưu trữ» · chốt «Xem trong Lưu trữ» · 2027-01-01
+- `shell.vault.choose_other` · nay «Mở kho khác…» · chốt «Mở kho khác…» · 2027-01-01
+- `shell.vault.close_missing` · nay «Để sau, vẫn viết» · chốt «Để sau, vẫn viết» · 2027-01-01
+- `shell.vault.copy.choose_backup` · nay «Chọn nơi khác…» · chốt «Chọn nơi khác…» · 2027-01-01
+- `shell.vault.copy.keep` · nay «Dùng kho này làm kho chính» · chốt «Dùng kho này làm kho chính» · 2027-01-01
+- `shell.vault.copy.label` · nay «Kho bản sao» · chốt «Kho bản sao» · 2027-01-01
+- `shell.vault.copy.label_replaced` · nay «Kho cũ» · chốt «Kho cũ» · 2027-01-01
+- `shell.vault.copy.more` · nay «Thêm việc với kho bản sao» · chốt «Lệnh của kho này» · 2027-01-01
+- `shell.vault.copy.notice` · nay «Đây là bản sao từ bản sao lưu {date}.» · chốt «Đây là kho bản sao, phục hồi từ bản sao lưu lúc {date}.» · 2027-01-01
+- `shell.vault.copy.old_backup` · nay «Kho cũ sao lưu vào {path}.» · chốt «Kho cũ đang sao lưu vào {path}. Kho này sẽ sao lưu vào đâu?» · 2027-01-01
+- `shell.vault.copy.replaced` · nay «Đây là kho cũ, kho chính là «{name}».» · chốt «Đây là kho cũ, kho chính là «{name}».» · 2027-01-01
+- `shell.vault.copy.return` · nay «Về kho đang viết» · chốt «Về kho chính» · 2027-01-01
+- `shell.vault.copy.take_backup` · nay «Dùng tiếp cho kho này» · chốt «Dùng tiếp nơi này» · 2027-01-01
+- `shell.vault.create` · nay «Tạo kho mới…» · chốt «Tạo kho mới…» · 2027-01-01
+- `shell.vault.empty_description` · nay «Lilikan giữ bản đang viết trên máy này. Thư mục kho là nơi đặt bộ tệp mang đi được của bạn. Chọn thư mục kho có sẵn, hoặc tạo kho mới ở chỗ bạn muốn.» · chốt «Lilikan giữ bản đang viết trên máy này. Thư mục kho là nơi đặt bộ tệp của bạn, chép sang máy khác được. Chọn thư mục kho có sẵn, hoặc tạo kho mới ở chỗ bạn muốn.» · 2027-01-01
+- `shell.vault.empty_title` · nay «Chưa mở kho nào» · chốt «Chưa mở kho nào» · 2027-01-01
+- `shell.vault.failed_title` · nay «Chưa mở được kho» · chốt «Chưa mở được kho» · 2027-01-01
+- `shell.vault.first_failed` · nay «Lilikan định tạo sẵn kho cho bạn nhưng chưa tạo được.» · chốt «Lilikan định tạo sẵn kho cho bạn nhưng chưa tạo được.» · 2027-01-01
+- `shell.vault.first_names_taken` · nay «Các tên thư mục từ «Lilikan» tới «Lilikan 100» đều đã có.» · chốt «Các tên thư mục từ «Lilikan» tới «Lilikan 100» đều đã có.» · 2027-01-01
+- `shell.vault.first_permission` · nay «Máy không cho Lilikan tạo thư mục trong Documents hay thư mục người dùng.» · chốt «Máy không cho Lilikan tạo thư mục trong Documents hay trong thư mục cá nhân của bạn.» · 2027-01-01
+- `shell.vault.first_unopened` · nay «Kho mới đã tạo ở {path} nhưng chưa mở được.» · chốt «Kho mới đã tạo ở {path} nhưng chưa mở được.» · 2027-01-01
+- `shell.vault.first_unusable` · nay «Documents và thư mục người dùng đang được đồng bộ hoặc không ghi được.» · chốt «Documents và thư mục cá nhân của bạn đang được OneDrive hoặc Dropbox đồng bộ, hoặc không ghi được, nên Lilikan không đặt kho ở đó.» · 2027-01-01
+- `shell.vault.found.create` · nay «Tạo kho mới» · chốt «Tạo kho mới» · 2027-01-01
+- `shell.vault.found.create_anyway` · nay «Vẫn tạo kho mới» · chốt «Vẫn tạo kho mới» · 2027-01-01
+- `shell.vault.found.create_hint` · nay «Thư mục này chưa phải là kho và không có bản sao lưu Lilikan. Tệp đang có ở đây được giữ nguyên.» · chốt «Thư mục này chưa phải là kho và không có bản sao lưu Lilikan. Tệp đang có ở đây được giữ nguyên.» · 2027-01-01
+- `shell.vault.found.create_title` · nay «Tạo kho mới ở đây?» · chốt «Tạo kho mới ở đây?» · 2027-01-01
+- `shell.vault.found.keeps_backup` · nay «Nếu vẫn tạo kho mới ở đây, bản sao lưu cũ được giữ nguyên.» · chốt «Nếu vẫn tạo kho mới ở đây, bản sao lưu cũ được giữ nguyên.» · 2027-01-01
+- `shell.vault.found.library_date` · nay «Bản mới nhất sao lưu lúc {date}.» · chốt «Bản mới nhất sao lưu lúc {date}.» · 2027-01-01
+- `shell.vault.found.library_summary` · nay «Bản mới nhất có {count} Truyện, sao lưu lúc {date}.» · chốt «Bản mới nhất có {count} Truyện, sao lưu lúc {date}.» · 2027-01-01
+- `shell.vault.found.library_title` · nay «Thư mục này có bản sao lưu Lilikan» · chốt «Thư mục này có bản sao lưu Lilikan» · 2027-01-01
+- `shell.vault.found.newer_unreadable` · nay «Có một bản mới hơn nhưng không đọc được, nên Lilikan dùng bản này.» · chốt «Có một bản mới hơn nhưng không đọc được, nên Lilikan dùng bản này.» · 2027-01-01
+- `shell.vault.found.nothing_hint` · nay «Chọn thư mục kho đã chép từ máy cũ, hoặc nơi lưu gói sao lưu Toàn Thư viện.» · chốt «Chọn thư mục kho đã chép từ máy cũ, hoặc nơi lưu gói sao lưu Toàn Thư viện.» · 2027-01-01
+- `shell.vault.found.nothing_title` · nay «Không thấy bản sao lưu Lilikan ở đây» · chốt «Không thấy bản sao lưu Lilikan ở đây» · 2027-01-01
+- `shell.vault.found.open_registered` · nay «Mở kho đang có» · chốt «Mở kho đang có» · 2027-01-01
+- `shell.vault.found.other_vaults` · nay «Thư mục còn gói của kho khác. Đây là gói mới nhất đọc được.» · chốt «Thư mục này còn có bản sao lưu của kho khác. Đây là bản mới nhất đọc được.» · 2027-01-01
+- `shell.vault.found.registered` · nay «Kho này đã có trên máy, ở {path}.» · chốt «Kho này đã có trên máy, ở {path}.» · 2027-01-01
+- `shell.vault.found.restore` · nay «Phục hồi từ bản này…» · chốt «Phục hồi từ bản này…» · 2027-01-01
+- `shell.vault.found.restore_copy` · nay «Phục hồi thành kho mới…» · chốt «Phục hồi thành kho mới…» · 2027-01-01
+- `shell.vault.found.stories_only_hint` · nay «Đây là gói của từng Truyện, không đủ để phục hồi cả kho. Hãy tạo kho mới, rồi dùng Nhập gói để đưa Truyện vào.» · chốt «Đây là gói của từng Truyện, không đủ để phục hồi cả kho. Hãy tạo kho mới, rồi dùng Nhập gói để đưa Truyện vào.» · 2027-01-01
+- `shell.vault.found.stories_only_title` · nay «Thư mục này có gói Truyện» · chốt «Thư mục này có gói Truyện» · 2027-01-01
+- `shell.vault.found.unreadable_hint` · nay «Lilikan chưa tạo hay thay đổi gì trong thư mục này.» · chốt «Lilikan chưa tạo hay thay đổi gì trong thư mục này.» · 2027-01-01
+- `shell.vault.found.unreadable_title` · nay «Chưa dùng được bản sao lưu ở đây» · chốt «Chưa dùng được bản sao lưu ở đây» · 2027-01-01
+- `shell.vault.locked_description` · nay «Lilikan không mở được {path} vì một chương trình khác đang dùng nó: Lilikan của tài khoản Windows khác, công cụ đồng bộ, hoặc một Lilikan cũ còn chạy ngầm.» · chốt «Lilikan không mở được {path} vì một chương trình khác đang dùng nó: Lilikan của tài khoản Windows khác, công cụ đồng bộ, hoặc Lilikan từ lần mở trước còn chạy ngầm.» · 2027-01-01
+- `shell.vault.locked_folder_hint` · nay « để xem chương trình nào đang dùng nó» · chốt « để xem chương trình nào đang dùng nó» · 2027-01-01
+- `shell.vault.locked_hint` · nay «Đóng chương trình đó rồi Thử lại. Không thấy chương trình nào thì khởi động lại máy.» · chốt «Đóng chương trình đó rồi bấm Thử lại. Không thấy chương trình nào thì khởi động lại máy.» · 2027-01-01
+- `shell.vault.locked_title` · nay «Kho đang bị một chương trình khác giữ» · chốt «Kho đang bị một chương trình khác giữ» · 2027-01-01
+- `shell.vault.lookup_error` · nay «Chưa đọc được thông tin kho.» · chốt «Chưa đọc được thông tin kho.» · 2027-01-01
+- `shell.vault.missing_description` · nay «{path} không còn ở chỗ cũ: có thể đã đổi tên, dời đi, hoặc ổ đĩa chưa cắm.» · chốt «{path} không còn ở chỗ cũ: có thể đã đổi tên, dời đi, hoặc ổ đĩa chưa cắm.» · 2027-01-01
+- `shell.vault.missing_hint` · nay «Bản làm việc vẫn mở được; sao lưu tạm dừng tới khi nối lại thư mục.» · chốt «Bản đang viết vẫn mở được; sao lưu tạm dừng tới khi nối lại thư mục.» · 2027-01-01
+- `shell.vault.missing_hint_no_backup` · nay «Bản làm việc vẫn mở được.» · chốt «Bản đang viết vẫn mở được.» · 2027-01-01
+- `shell.vault.missing_title` · nay «Không thấy thư mục kho» · chốt «Không thấy thư mục kho» · 2027-01-01
+- `shell.vault.open` · nay «Mở kho…» · chốt «Mở kho…» · 2027-01-01
+- `shell.vault.open_folder` · nay «Mở thư mục kho» · chốt «Mở thư mục kho» · 2027-01-01
+- `shell.vault.open_parent` · nay «Mở thư mục cha» · chốt «Mở nơi từng đặt kho» · 2027-01-01
+- `shell.vault.recent` · nay «Kho lần trước: {path} · » · chốt «Kho lần trước: {path} · » · 2027-01-01
+- `shell.vault.reopen` · nay «Mở lại» · chốt «Mở lại» · 2027-01-01
+- `shell.vault.restore` · nay «Phục hồi từ bản sao lưu…» · chốt «Phục hồi từ bản sao lưu…» · 2027-01-01
+- `shell.vault.retry` · nay «Thử lại» · chốt «Thử lại» · 2027-01-01
+- `shell.vault_status.close` · nay «Đóng» · chốt «Đóng» · 2027-01-01
+- `shell.vault_status.description` · nay «Kiểm tra lệnh mẫu» · chốt «Kiểm tra lệnh mẫu» · 2027-01-01
+- `shell.vault_status.empty` · nay «Chưa có kết quả.» · chốt «Chưa có kết quả.» · 2027-01-01
+- `shell.vault_status.exists` · nay «Có» · chốt «Có» · 2027-01-01
+- `shell.vault_status.failed` · nay «Lệnh thất bại» · chốt «Lệnh thất bại» · 2027-01-01
+- `shell.vault_status.folder` · nay «Thư mục kho» · chốt «Thư mục kho» · 2027-01-01
+- `shell.vault_status.invoke` · nay «Gọi lệnh mẫu» · chốt «Gọi lệnh mẫu» · 2027-01-01
+- `shell.vault_status.last_backup` · nay «Sao lưu gần nhất» · chốt «Sao lưu gần nhất» · 2027-01-01
+- `shell.vault_status.missing` · nay «Không tìm thấy» · chốt «Không tìm thấy» · 2027-01-01
+- `shell.vault_status.mode` · nay «Chế độ» · chốt «Chế độ» · 2027-01-01
+- `shell.vault_status.no_backup` · nay «Chưa có» · chốt «Chưa có» · 2027-01-01
+- `shell.vault_status.pending` · nay «Đang gọi lệnh…» · chốt «Đang gọi lệnh…» · 2027-01-01
+- `shell.vault_status.read_only` · nay «Chỉ đọc» · chốt «Chỉ đọc» · 2027-01-01
+- `shell.vault_status.read_write` · nay «Đọc và ghi» · chốt «Đọc và ghi» · 2027-01-01
+- `shell.vault_status.result` · nay «Kết quả lệnh mẫu» · chốt «Kết quả lệnh mẫu» · 2027-01-01
+- `shell.vault_status.simulate_error` · nay «Thử lỗi kho» · chốt «Thử lỗi kho» · 2027-01-01
+- `shell.vault_status.title` · nay «Lilikan» · chốt «Lilikan» · 2027-01-01
+- `shell.vault_status.unexpected_error` · nay «Không thể kiểm tra trạng thái kho.» · chốt «Có lỗi chưa rõ nguyên nhân.» · 2027-01-01
+- `studio.close.close` · nay «Đóng cửa sổ» · chốt «Đóng cửa sổ» · 2027-01-01
+- `studio.close.copy` · nay «Sao chép phần đang viết» · chốt «Sao chép phần đang viết» · 2027-01-01
+- `studio.close.description` · nay «Phần vừa sửa chưa lưu được vào kho. Đóng bây giờ sẽ bỏ phần chưa lưu.» · chốt «Phần vừa sửa chưa lưu được vào kho. Nếu đóng bây giờ, phần chưa lưu sẽ mất.» · 2027-01-01
+- `studio.close.description_saved` · nay «Phần vừa sửa đã lưu xong. Đóng bây giờ không mất chữ nào.» · chốt «Phần vừa sửa đã lưu xong. Đóng bây giờ không mất chữ nào.» · 2027-01-01
+- `studio.close.discard` · nay «Đóng và bỏ phần chưa lưu» · chốt «Đóng và bỏ phần chưa lưu» · 2027-01-01
+- `studio.close.disk_full` · nay «Ổ đĩa đã đầy.» · chốt «Ổ đĩa đã đầy.» · 2027-01-01
+- `studio.close.failed` · nay «Lilikan đã thử lưu nhưng chưa được. {cause}» · chốt «Lilikan đã thử lưu nhưng chưa được. {cause}» · 2027-01-01
+- `studio.close.keep` · nay «Tiếp tục viết» · chốt «Tiếp tục viết» · 2027-01-01
+- `studio.close.lost` · nay «Nếu đóng bây giờ, phần chưa lưu sẽ mất.» · chốt «Nếu đóng bây giờ, phần chưa lưu sẽ mất.» · 2027-01-01
+- `studio.close.lost_since` · nay «Nếu đóng bây giờ, phần gõ từ {time} đến giờ sẽ mất.» · chốt «Nếu đóng bây giờ, phần gõ từ {time} đến giờ sẽ mất.» · 2027-01-01
+- `studio.close.stay` · nay «Ở lại» · chốt «Ở lại» · 2027-01-01
+- `studio.close.title` · nay «Đóng khi chưa lưu?» · chốt «Đóng khi chưa lưu?» · 2027-01-01
+- `studio.close.title_failed` · nay «Chưa lưu được phần đang viết» · chốt «Chưa lưu được phần đang viết» · 2027-01-01
+- `studio.close.title_saved` · nay «Đã lưu xong phần đang viết» · chốt «Đã lưu xong phần đang viết» · 2027-01-01
+- `studio.copy.clipboard_error` · nay «Không sao chép được vào clipboard. Máy hoặc trình duyệt đã từ chối quyền ghi.» · chốt «Chưa sao chép được vì máy không cho phép. Hãy thử lại.» · 2027-01-01
+- `studio.copy.markdown_done` · nay «Đã sao chép Markdown» · chốt «Đã sao chép Markdown» · 2027-01-01
+- `studio.copy.markdown_unsaved` · nay «Chưa sao chép được Markdown vì phần đang viết chưa lưu được. Dùng «Sao chép văn bản thuần» để mang chữ đi.» · chốt «Chưa sao chép được Markdown vì phần đang viết chưa lưu được. Dùng «Sao chép văn bản thuần» để sao chép riêng phần chữ.» · 2027-01-01
+- `studio.copy.plain_done` · nay «Đã sao chép văn bản thuần» · chốt «Đã sao chép văn bản thuần» · 2027-01-01
+- `studio.copy.saving` · nay «Đang lưu trước khi sao chép…» · chốt «Đang lưu trước khi sao chép…» · 2027-01-01
+- `studio.copy.unsaved_done` · nay «Đã sao chép phần đang viết, gồm chữ chưa lưu» · chốt «Đã sao chép phần đang viết, gồm chữ chưa lưu» · 2027-01-01
+- `studio.editor.label` · nay «Vùng viết» · chốt «Vùng viết» · 2027-01-01
+- `studio.editor.newer_version` · nay «Chương này được viết bằng bản Lilikan mới hơn» · chốt «Bài này được viết bằng bản Lilikan mới hơn nên ở đây chỉ đọc được. Cập nhật Lilikan để sửa.» · 2027-01-01
+- `studio.export.job_directory` · nay «Bản chính hiện tại của Chương · {directory}» · chốt «Bản chính hiện tại của Chương · {directory}» · 2027-01-01
+- `studio.export.job_done` · nay «Xong · {count} tệp» · chốt «Xong · {count} tệp» · 2027-01-01
+- `studio.export.job_file` · nay «Bản chính hiện tại của Chương · {file} · {directory}» · chốt «Bản chính hiện tại của Chương · {file} · {directory}» · 2027-01-01
+- `studio.export.job_title` · nay «Xuất Markdown · {title}» · chốt «Xuất Markdown · {title}» · 2027-01-01
+- `studio.export.keep_old` · nay «Giữ tệp cũ» · chốt «Giữ tệp cũ» · 2027-01-01
+- `studio.export.replace_confirm` · nay «Thay tệp cũ» · chốt «Thay tệp cũ» · 2027-01-01
+- `studio.export.replace_description` · nay «Thư mục đích đã có tệp cùng tên với nội dung khác. Thay tệp cũ hay giữ lại?» · chốt «Thư mục đích đã có tệp cùng tên nhưng nội dung khác. Thay tệp cũ, hay giữ lại và không xuất lần này?» · 2027-01-01
+- `studio.export.replace_title` · nay «Thay tệp cũ?» · chốt «Thay tệp cũ?» · 2027-01-01
+- `studio.export.truncated_names` · nay «Một số tên tệp được rút gọn cho vừa giới hạn của Windows.» · chốt «Một số tên tệp được rút gọn cho vừa giới hạn của Windows.» · 2027-01-01
+- `studio.export.untitled` · nay «Chương chưa đặt tên» · chốt «Chương chưa đặt tên» · 2027-01-01
+- `studio.export.version_note` · nay «Bản chính hiện tại của Chương» · chốt «Nội dung xuất là bản chính hiện tại của Chương.» · 2027-01-01
+- `studio.find.case` · nay «Phân biệt hoa thường» · chốt «Phân biệt hoa thường» · 2027-01-01
+- `studio.find.case_key` · nay «Alt+C» · chốt «Alt+C» · 2027-01-01
+- `studio.find.close` · nay «Đóng tìm (Esc)» · chốt «Đóng thanh tìm (Esc)» · 2027-01-01
+- `studio.find.count` · nay «{current} / {total} kết quả trong {target}» · chốt «{current} / {total} kết quả trong {target}» · 2027-01-01
+- `studio.find.empty` · nay «Nhập chữ cần tìm» · chốt «Nhập chữ cần tìm» · 2027-01-01
+- `studio.find.input` · nay «Tìm trong tài liệu» · chốt «Tìm trong tài liệu» · 2027-01-01
+- `studio.find.next` · nay «Kết quả sau (Enter)» · chốt «Kết quả sau (Enter)» · 2027-01-01
+- `studio.find.none` · nay «Không có kết quả trong {target}» · chốt «Không có kết quả trong {target}» · 2027-01-01
+- `studio.find.options` · nay «Tùy chọn tìm» · chốt «Tùy chọn tìm» · 2027-01-01
+- `studio.find.options_case` · nay «Tùy chọn tìm · đang bật: phân biệt hoa thường» · chốt «Tùy chọn tìm · đang bật: phân biệt hoa thường» · 2027-01-01
+- `studio.find.previous` · nay «Kết quả trước (Shift+Enter)» · chốt «Kết quả trước (Shift+Enter)» · 2027-01-01
+- `studio.find.replace` · nay «Thay» · chốt «Thay» · 2027-01-01
+- `studio.find.replace_all` · nay «Thay tất cả…» · chốt «Thay tất cả…» · 2027-01-01
+- `studio.find.replace_all_cancel` · nay «Hủy» · chốt «Hủy» · 2027-01-01
+- `studio.find.replace_all_case` · nay «{count} chỗ khác hoa thường với ô tìm ở chữ đầu.» · chốt «{count} chỗ có chữ cái đầu viết hoa hoặc viết thường khác với ô tìm.» · 2027-01-01
+- `studio.find.replace_all_confirm` · nay «Thay tất cả» · chốt «Thay tất cả» · 2027-01-01
+- `studio.find.replace_all_description` · nay «Thay {count} chỗ «{query}» trong {target} bằng «{text}»?» · chốt «Thay {count} chỗ «{query}» trong {target} bằng «{text}»?» · 2027-01-01
+- `studio.find.replace_all_empty` · nay «Xóa {count} chỗ «{query}» trong {target}?» · chốt «Xóa {count} chỗ «{query}» trong {target}?» · 2027-01-01
+- `studio.find.replace_all_title` · nay «Thay tất cả?» · chốt «Thay tất cả?» · 2027-01-01
+- `studio.find.replace_input` · nay «Thay bằng» · chốt «Thay bằng» · 2027-01-01
+- `studio.find.replace_open` · nay «Thay…» · chốt «Thay…» · 2027-01-01
+- `studio.find.target` · nay «Chương này» · chốt «tài liệu này» · 2027-01-01
+- `studio.format.bold` · nay «Đậm» · chốt «Đậm» · 2027-01-01
+- `studio.format.bold_key` · nay «Ctrl+B» · chốt «Ctrl+B» · 2027-01-01
+- `studio.format.clear` · nay «Xóa định dạng» · chốt «Xóa định dạng» · 2027-01-01
+- `studio.format.extra` · nay «Thêm» · chốt «Định dạng khác» · 2027-01-01
+- `studio.format.extra_heading` · nay «Định dạng» · chốt «Định dạng» · 2027-01-01
+- `studio.format.extra_tip` · nay «Gạch chân, gạch ngang, liên kết, xóa định dạng» · chốt «Gạch chân, gạch ngang, liên kết, xóa định dạng» · 2027-01-01
+- `studio.format.insert` · nay «Chèn» · chốt «Chèn» · 2027-01-01
+- `studio.format.insert_tip` · nay «Chèn dấu phân cảnh, ký hiệu» · chốt «Chèn dấu phân cảnh, ký hiệu» · 2027-01-01
+- `studio.format.italic` · nay «Nghiêng» · chốt «Nghiêng» · 2027-01-01
+- `studio.format.italic_key` · nay «Ctrl+I» · chốt «Ctrl+I» · 2027-01-01
+- `studio.format.link` · nay «Liên kết…» · chốt «Liên kết…» · 2027-01-01
+- `studio.format.link_key` · nay «Ctrl+K» · chốt «Ctrl+K» · 2027-01-01
+- `studio.format.locked_other_frame` · nay «{tip} · Quyền sửa đang ở khung khác» · chốt «{tip} · Quyền sửa đang ở khung khác» · 2027-01-01
+- `studio.format.locked_vault` · nay «{tip} · Kho chỉ đọc» · chốt «{tip} · Kho chỉ đọc» · 2027-01-01
+- `studio.format.more` · nay «Thêm công cụ» · chốt «Công cụ khác» · 2027-01-01
+- `studio.format.redo` · nay «Làm lại» · chốt «Làm lại» · 2027-01-01
+- `studio.format.redo_key` · nay «Ctrl+Y» · chốt «Ctrl+Y» · 2027-01-01
+- `studio.format.scene_break` · nay «Dấu phân cảnh» · chốt «Dấu phân cảnh» · 2027-01-01
+- `studio.format.search` · nay «Tìm» · chốt «Tìm» · 2027-01-01
+- `studio.format.search_key` · nay «Ctrl+F» · chốt «Ctrl+F» · 2027-01-01
+- `studio.format.search_label` · nay «Tìm trong tài liệu» · chốt «Tìm trong tài liệu» · 2027-01-01
+- `studio.format.strike` · nay «Gạch ngang» · chốt «Gạch ngang» · 2027-01-01
+- `studio.format.style` · nay «Kiểu đoạn» · chốt «Kiểu đoạn» · 2027-01-01
+- `studio.format.style_current` · nay «Kiểu đoạn: {style}» · chốt «Kiểu đoạn: {style}» · 2027-01-01
+- `studio.format.style_heading_1` · nay «Tiêu đề 1» · chốt «Tiêu đề 1» · 2027-01-01
+- `studio.format.style_heading_2` · nay «Tiêu đề 2» · chốt «Tiêu đề 2» · 2027-01-01
+- `studio.format.style_paragraph` · nay «Đoạn thường» · chốt «Đoạn thường» · 2027-01-01
+- `studio.format.symbol_arrow` · nay «Chèn mũi tên» · chốt «Chèn mũi tên» · 2027-01-01
+- `studio.format.symbol_dash` · nay «Chèn gạch dài» · chốt «Chèn gạch dài» · 2027-01-01
+- `studio.format.symbol_double_close` · nay «Chèn ngoặc kép đóng» · chốt «Chèn ngoặc kép đóng» · 2027-01-01
+- `studio.format.symbol_double_open` · nay «Chèn ngoặc kép mở» · chốt «Chèn ngoặc kép mở» · 2027-01-01
+- `studio.format.symbol_ellipsis` · nay «Chèn dấu ba chấm» · chốt «Chèn dấu ba chấm» · 2027-01-01
+- `studio.format.symbol_guillemet_close` · nay «Chèn ngoặc góc đóng» · chốt «Chèn ngoặc góc đóng» · 2027-01-01
+- `studio.format.symbol_guillemet_open` · nay «Chèn ngoặc góc mở» · chốt «Chèn ngoặc góc mở» · 2027-01-01
+- `studio.format.symbol_single_close` · nay «Chèn nháy đơn đóng» · chốt «Chèn nháy đơn đóng» · 2027-01-01
+- `studio.format.symbol_single_open` · nay «Chèn nháy đơn mở» · chốt «Chèn nháy đơn mở» · 2027-01-01
+- `studio.format.symbol_star` · nay «Chèn sao bốn cánh» · chốt «Chèn sao bốn cánh» · 2027-01-01
+- `studio.format.symbols` · nay «Ký hiệu» · chốt «Ký hiệu» · 2027-01-01
+- `studio.format.tip` · nay «{label} ({key})» · chốt «{label} ({key})» · 2027-01-01
+- `studio.format.toolbar` · nay «Thanh định dạng» · chốt «Thanh định dạng» · 2027-01-01
+- `studio.format.underline` · nay «Gạch chân» · chốt «Gạch chân» · 2027-01-01
+- `studio.format.underline_key` · nay «Ctrl+U» · chốt «Ctrl+U» · 2027-01-01
+- `studio.format.undo` · nay «Hoàn tác» · chốt «Hoàn tác» · 2027-01-01
+- `studio.format.undo_key` · nay «Ctrl+Z» · chốt «Ctrl+Z» · 2027-01-01
+- `studio.link.address` · nay «Địa chỉ» · chốt «Địa chỉ» · 2027-01-01
+- `studio.link.address_hint` · nay «Bắt đầu bằng http://, https:// hoặc mailto:» · chốt «Bắt đầu bằng http://, https:// hoặc mailto:» · 2027-01-01
+- `studio.link.address_invalid` · nay «Địa chỉ này chưa dùng được.» · chốt «Địa chỉ này chưa dùng được.» · 2027-01-01
+- `studio.link.cancel` · nay «Hủy» · chốt «Hủy» · 2027-01-01
+- `studio.link.label` · nay «Chữ hiện ra» · chốt «Chữ hiện ra» · 2027-01-01
+- `studio.link.label_hint` · nay «Bỏ trống thì dùng địa chỉ» · chốt «Bỏ trống thì dùng địa chỉ» · 2027-01-01
+- `studio.link.open_failed` · nay «Chưa mở được liên kết.» · chốt «Chưa mở được liên kết.» · 2027-01-01
+- `studio.link.remove` · nay «Gỡ liên kết» · chốt «Gỡ liên kết» · 2027-01-01
+- `studio.link.save` · nay «Lưu» · chốt «Lưu» · 2027-01-01
+- `studio.link.title` · nay «Liên kết» · chốt «Liên kết» · 2027-01-01
+- `studio.menu.copy_markdown` · nay «Sao chép Markdown» · chốt «Sao chép Markdown» · 2027-01-01
+- `studio.menu.copy_markdown.detail` · nay «giữ đoạn và nhấn mạnh» · chốt «giữ cách chia đoạn, chữ đậm, chữ nghiêng» · 2027-01-01
+- `studio.menu.copy_plain` · nay «Sao chép văn bản thuần» · chốt «Sao chép văn bản thuần» · 2027-01-01
+- `studio.menu.copy_plain.detail` · nay «chỉ chữ, bỏ định dạng» · chốt «chỉ chữ, bỏ định dạng» · 2027-01-01
+- `studio.menu.draft_to_chapter.detail` · nay «thành một Chương của Truyện» · chốt «thành một Chương của Truyện» · 2027-01-01
+- `studio.menu.export_markdown` · nay «Xuất Markdown…» · chốt «Xuất Markdown…» · 2027-01-01
+- `studio.menu.export_markdown.detail` · nay «lưu thành tệp .md» · chốt «lưu thành tệp .md» · 2027-01-01
+- `studio.menu.heading.doc` · nay «Tài liệu · {title}» · chốt «Tài liệu · {title}» · 2027-01-01
+- `studio.menu.label` · nay «Lệnh của tài liệu» · chốt «Lệnh của tài liệu» · 2027-01-01
+- `studio.menu.move_draft` · nay «Dời vào Truyện…» · chốt «Dời vào Truyện…» · 2027-01-01
+- `studio.menu.move_draft.detail` · nay «giữ nguyên lịch sử» · chốt «giữ nguyên lịch sử» · 2027-01-01
+- `studio.page.back` · nay «Về Thư viện» · chốt «Về Thư viện» · 2027-01-01
+- `studio.page.back_story` · nay «Về Truyện» · chốt «Về Truyện» · 2027-01-01
+- `studio.page.back_timeline` · nay «Về Timeline» · chốt «Về Timeline» · 2027-01-01
+- `studio.page.back_volume` · nay «Về Quyển» · chốt «Về Quyển» · 2027-01-01
+- `studio.page.back_writing` · nay «← Về {doc} đang viết» · chốt «← Về {doc} đang viết» · 2027-01-01
+- `studio.page.back_writing_unnamed` · nay «← Về tài liệu đang viết» · chốt «← Về tài liệu đang viết» · 2027-01-01
+- `studio.page.draft_untitled` · nay «Bản thảo chưa đặt tên» · chốt «Bản thảo chưa đặt tên» · 2027-01-01
+- `studio.page.name` · nay «Soạn thảo» · chốt «Soạn thảo» · 2027-01-01
+- `studio.page.no_main` · nay «Chưa có tài liệu đang mở» · chốt «Chưa có tài liệu đang mở» · 2027-01-01
+- `studio.page.title` · nay «Đang viết» · chốt «Đang viết» · 2027-01-01
+- `studio.paper.draft` · nay «Bản thảo» · chốt «Bản thảo» · 2027-01-01
+- `studio.paper.foot` · nay «Lilikan · {doc}» · chốt «Lilikan · {doc}» · 2027-01-01
+- `studio.paper.independent` · nay «Bản thảo độc lập» · chốt «Bản thảo độc lập» · 2027-01-01
+- `studio.paper.position` · nay «{number} / {count} chương» · chốt «Chương {number} / {count}» · 2027-01-01
+- `studio.read_only` · nay «Tài liệu này đang mở chỉ để đọc ở khung này.» · chốt «Tài liệu này đang mở chỉ đọc ở khung này.» · 2027-01-01
+- `studio.selection.bracket_dash` · nay «Gạch dài — —» · chốt «Gạch dài — —» · 2027-01-01
+- `studio.selection.bracket_double` · nay «Ngoặc kép “ ”» · chốt «Ngoặc kép “ ”» · 2027-01-01
+- `studio.selection.bracket_guillemet` · nay «Ngoặc góc « »» · chốt «Ngoặc góc « »» · 2027-01-01
+- `studio.selection.bracket_round` · nay «Ngoặc tròn ( )» · chốt «Ngoặc tròn ( )» · 2027-01-01
+- `studio.selection.bracket_square` · nay «Ngoặc vuông [ ]» · chốt «Ngoặc vuông [ ]» · 2027-01-01
+- `studio.selection.brackets` · nay «Ngoặc» · chốt «Ngoặc» · 2027-01-01
+- `studio.selection.brackets_tip` · nay «Gõ ( [ " khi đang bôi chữ» · chốt «Bọc chữ đang bôi trong ngoặc. Gõ ( [ " cũng được.» · 2027-01-01
+- `studio.selection.copy` · nay «Chép» · chốt «Sao chép» · 2027-01-01
+- `studio.selection.copy_failed` · nay «Máy không cho chép. Bấm Ctrl+C để chép.» · chốt «Máy không cho sao chép. Bấm Ctrl+C để sao chép.» · 2027-01-01
+- `studio.selection.copy_key` · nay «Ctrl+C» · chốt «Ctrl+C» · 2027-01-01
+- `studio.selection.cut` · nay «Cắt» · chốt «Cắt» · 2027-01-01
+- `studio.selection.cut_key` · nay «Ctrl+X» · chốt «Ctrl+X» · 2027-01-01
+- `studio.selection.menu` · nay «Lệnh trong bài» · chốt «Lệnh trong bài» · 2027-01-01
+- `studio.selection.paste` · nay «Dán» · chốt «Dán» · 2027-01-01
+- `studio.selection.paste_failed` · nay «Máy không cho đọc clipboard. Bấm Ctrl+V để dán.» · chốt «Máy không cho Lilikan lấy chữ vừa sao chép. Bấm Ctrl+V để dán.» · 2027-01-01
+- `studio.selection.paste_key` · nay «Ctrl+V» · chốt «Ctrl+V» · 2027-01-01
+- `studio.selection.toolbar` · nay «Lệnh cho vùng chọn» · chốt «Lệnh cho vùng chọn» · 2027-01-01
+- `studio_tabs.close_tab.after` · nay «Sau đó không tab nào có khung Chính; Viết tiếp vẫn mở lại đúng bản và vị trí này.» · chốt «Sau đó không tab nào có khung Chính; Viết tiếp vẫn mở lại đúng bản và vị trí này.» · 2027-01-01
+- `studio_tabs.close_tab.body` · nay «Tab “{tab}” đang có khung Chính “{doc}”. Lilikan lưu trước khi đóng.» · chốt «Tab «{tab}» đang có khung Chính «{doc}». Lilikan sẽ lưu trước khi đóng.» · 2027-01-01
+- `studio_tabs.close_tab.confirm` · nay «Lưu và đóng tab» · chốt «Lưu và đóng tab» · 2027-01-01
+- `studio_tabs.close_tab.title` · nay «Đóng tab đang có khung Chính?» · chốt «Đóng tab đang có khung Chính?» · 2027-01-01
+- `studio_tabs.dialog.cancel` · nay «Hủy» · chốt «Hủy» · 2027-01-01
+- `studio_tabs.empty.open` · nay «Mở {doc}» · chốt «Mở {doc}» · 2027-01-01
+- `studio_tabs.empty.pick_chapter` · nay «Chọn Chương khác…» · chốt «Chọn Chương khác…» · 2027-01-01
+- `studio_tabs.empty.pick_draft` · nay «Chọn bài khác…» · chốt «Chọn bản thảo khác…» · 2027-01-01
+- `studio_tabs.empty.pick_main` · nay «Chọn Chương…» · chốt «Chọn Chương…» · 2027-01-01
+- `studio_tabs.empty.resume` · nay «Viết tiếp · {doc}» · chốt «Viết tiếp · {doc}» · 2027-01-01
+- `studio_tabs.empty.text` · nay «Khung trống · mở một tài liệu vào đây» · chốt «Khung trống · mở một tài liệu vào đây» · 2027-01-01
+- `studio_tabs.empty.title` · nay «Khung trống» · chốt «Khung trống» · 2027-01-01
+- `studio_tabs.frame.close` · nay «Đóng khung {doc}» · chốt «Đóng khung {doc}» · 2027-01-01
+- `studio_tabs.frame.close_side` · nay «Đóng khung Phụ» · chốt «Đóng khung Phụ» · 2027-01-01
+- `studio_tabs.frame.content` · nay «Nội dung {doc}» · chốt «Nội dung {doc}» · 2027-01-01
+- `studio_tabs.frame.editing` · nay «✎ Đang sửa» · chốt «✎ Đang sửa» · 2027-01-01
+- `studio_tabs.frame.editing_name` · nay «{role}: {doc}, đang sửa» · chốt «{role}: {doc}, đang sửa» · 2027-01-01
+- `studio_tabs.frame.make_main` · nay «Đưa vào khung Chính» · chốt «Đưa vào khung Chính» · 2027-01-01
+- `studio_tabs.frame.make_main_hint` · nay «Đưa vào khung Chính (Ctrl+Shift+M)» · chốt «Đưa vào khung Chính (Ctrl+Shift+M)» · 2027-01-01
+- `studio_tabs.frame.menu` · nay «Lệnh của khung Phụ {doc}» · chốt «Lệnh của khung Phụ {doc}» · 2027-01-01
+- `studio_tabs.frame.read_only` · nay «Chỉ đọc» · chốt «Chỉ đọc» · 2027-01-01
+- `studio_tabs.frame.read_only_alone` · nay «{doc}, chỉ đọc» · chốt «{doc}, chỉ đọc» · 2027-01-01
+- `studio_tabs.frame.read_only_name` · nay «{role}: {doc}, chỉ đọc» · chốt «{role}: {doc}, chỉ đọc» · 2027-01-01
+- `studio_tabs.frame.role_doc` · nay «Tài liệu» · chốt «Tài liệu» · 2027-01-01
+- `studio_tabs.frame.role_main` · nay «Chính» · chốt «Chính» · 2027-01-01
+- `studio_tabs.frame.role_side` · nay «Phụ» · chốt «Phụ» · 2027-01-01
+- `studio_tabs.frame.swap` · nay «Đổi chỗ» · chốt «Đổi chỗ» · 2027-01-01
+- `studio_tabs.frame.swap_hint` · nay «Đổi chỗ {doc} với khung trước» · chốt «Đổi chỗ {doc} với khung đứng trước; khung đầu đổi với khung cuối» · 2027-01-01
+- `studio_tabs.frame.take_edit` · nay «Sửa ở đây» · chốt «Sửa ở đây» · 2027-01-01
+- `studio_tabs.frame.take_edit_hint` · nay «Nhận quyền sửa (Ctrl+Shift+E)» · chốt «Chuyển quyền sửa sang khung này (Ctrl+Shift+E)» · 2027-01-01
+- `studio_tabs.frame.vault_read_only` · nay «Kho đang mở chỉ để đọc nên không sửa được ở đây» · chốt «Kho đang mở chỉ đọc nên không sửa được ở đây» · 2027-01-01
+- `studio_tabs.grip.columns` · nay «Đổi độ rộng khung» · chốt «Đổi độ rộng khung» · 2027-01-01
+- `studio_tabs.grip.rows` · nay «Đổi chiều cao khung» · chốt «Đổi chiều cao khung» · 2027-01-01
+- `studio_tabs.key.close_tab` · nay «Ctrl+W» · chốt «Ctrl+W» · 2027-01-01
+- `studio_tabs.key.make_main` · nay «Ctrl+Shift+M» · chốt «Ctrl+Shift+M» · 2027-01-01
+- `studio_tabs.key.new_tab` · nay «Ctrl+T» · chốt «Ctrl+T» · 2027-01-01
+- `studio_tabs.layout.children` · nay «Tab con của khung cuối» · chốt «Tab con của khung cuối» · 2027-01-01
+- `studio_tabs.layout.col2` · nay «Hai cột» · chốt «Hai cột» · 2027-01-01
+- `studio_tabs.layout.col3` · nay «Ba cột» · chốt «Ba cột» · 2027-01-01
+- `studio_tabs.layout.gap_heading` · nay «Khoảng cách giữa khung» · chốt «Khoảng cách giữa các khung» · 2027-01-01
+- `studio_tabs.layout.heading` · nay «Bố cục · Ctrl+\» · chốt «Bố cục · Ctrl+\» · 2027-01-01
+- `studio_tabs.layout.heading_both` · nay «Bố cục · Ctrl+\ · đang hiện {count} khung vì cửa sổ chưa đủ lớn» · chốt «Bố cục · Ctrl+\ · đang hiện {count} khung vì cửa sổ chưa đủ lớn» · 2027-01-01
+- `studio_tabs.layout.heading_height` · nay «Bố cục · Ctrl+\ · đang hiện {count} khung vì cửa sổ chưa đủ cao» · chốt «Bố cục · Ctrl+\ · đang hiện {count} khung vì cửa sổ chưa đủ cao» · 2027-01-01
+- `studio_tabs.layout.heading_width` · nay «Bố cục · Ctrl+\ · đang hiện {count} khung vì cửa sổ chưa đủ rộng» · chốt «Bố cục · Ctrl+\ · đang hiện {count} khung vì cửa sổ chưa đủ rộng» · 2027-01-01
+- `studio_tabs.layout.hint` · nay «{label} · Ctrl+\» · chốt «{label} · Ctrl+\» · 2027-01-01
+- `studio_tabs.layout.line` · nay «Liền khung» · chốt «Liền khung» · 2027-01-01
+- `studio_tabs.layout.main2` · nay «Một lớn, hai chồng» · chốt «Một lớn, hai nhỏ xếp chồng» · 2027-01-01
+- `studio_tabs.layout.menu` · nay «Bố cục của tab: {layout}» · chốt «Bố cục của tab: {layout}» · 2027-01-01
+- `studio_tabs.layout.menu_short` · nay «Bố cục của tab: {layout}, đang hiện {shown}» · chốt «Bố cục của tab: {layout}, đang hiện {shown}» · 2027-01-01
+- `studio_tabs.layout.need_both` · nay «Cần cửa sổ lớn hơn» · chốt «Cần cửa sổ lớn hơn» · 2027-01-01
+- `studio_tabs.layout.need_height` · nay «Cần cửa sổ cao hơn» · chốt «Cần cửa sổ cao hơn» · 2027-01-01
+- `studio_tabs.layout.need_width` · nay «Cần cửa sổ rộng hơn» · chốt «Cần cửa sổ rộng hơn» · 2027-01-01
+- `studio_tabs.layout.one` · nay «Một khung» · chốt «Một khung» · 2027-01-01
+- `studio_tabs.layout.top2` · nay «Hai trên, một dưới» · chốt «Hai trên, một dưới» · 2027-01-01
+- `studio_tabs.menu.app_pages` · nay «Trang ứng dụng» · chốt «Trang ứng dụng» · 2027-01-01
+- `studio_tabs.menu.full_space` · nay «Toàn không gian» · chốt «Công cụ mở cả tab» · 2027-01-01
+- `studio_tabs.menu.new_tab` · nay «Tab soạn thảo mới» · chốt «Tab soạn thảo mới» · 2027-01-01
+- `studio_tabs.menu.open` · nay «Tab mới» · chốt «Tab mới» · 2027-01-01
+- `studio_tabs.no_room.cancel` · nay «Thôi» · chốt «Hủy» · 2027-01-01
+- `studio_tabs.no_room.full` · nay «Tab này đã có đủ ba khung.» · chốt «Tab này đã có đủ ba khung.» · 2027-01-01
+- `studio_tabs.no_room.narrow` · nay «Vùng viết hiện tại không đủ rộng cho khung phụ.» · chốt «Vùng viết hiện tại không đủ rộng cho khung Phụ.» · 2027-01-01
+- `studio_tabs.no_room.new_tab` · nay «Mở ở tab mới» · chốt «Mở ở tab mới» · 2027-01-01
+- `studio_tabs.no_room.no_side` · nay «Chưa có khung phụ nào để thay.» · chốt «Chưa có khung Phụ nào để thay.» · 2027-01-01
+- `studio_tabs.no_room.one_side` · nay «Vùng viết hiện tại chỉ đủ một khung phụ cạnh khung viết.» · chốt «Vùng viết hiện tại chỉ đủ một khung Phụ cạnh khung viết.» · 2027-01-01
+- `studio_tabs.no_room.replace` · nay «Thay khung phụ đang mở» · chốt «Thay khung Phụ đang mở» · 2027-01-01
+- `studio_tabs.no_room.side_editing` · nay «Khung phụ này đang được sửa.» · chốt «Không thay được khung Phụ đang mở vì bạn đang sửa ở khung đó.» · 2027-01-01
+- `studio_tabs.no_room.title` · nay «Không đủ chỗ để mở thêm khung» · chốt «Không đủ chỗ để mở thêm khung» · 2027-01-01
+- `studio_tabs.page.search` · nay «Tìm kiếm» · chốt «Tìm kiếm» · 2027-01-01
+- `studio_tabs.page.settings` · nay «Cài đặt» · chốt «Cài đặt» · 2027-01-01
+- `studio_tabs.page.timeline` · nay «Timeline» · chốt «Timeline» · 2027-01-01
+- `studio_tabs.set_main.body` · nay «Khung Chính đang mở “{doc}” ở tab “{tab}”.» · chốt «Khung Chính đang mở «{doc}» ở tab «{tab}».» · 2027-01-01
+- `studio_tabs.set_main.confirm` · nay «Đưa vào khung Chính» · chốt «Đưa vào khung Chính» · 2027-01-01
+- `studio_tabs.set_main.effect` · nay «Lilikan lưu bài đó, chuyển nó sang khung Phụ ở tab cũ, rồi đưa “{next}” vào khung Chính và giao quyền sửa. Viết tiếp sẽ mở bài này.» · chốt «Lilikan sẽ lưu bài đó và để lại ở khung Phụ của tab cũ, rồi đưa «{next}» vào khung Chính để bạn sửa. Từ đó, Viết tiếp sẽ mở bài vừa đưa vào.» · 2027-01-01
+- `studio_tabs.set_main.title` · nay «Chuyển khung Chính sang tab này?» · chốt «Chuyển khung Chính sang tab này?» · 2027-01-01
+- `studio_tabs.strip.label` · nay «Tab soạn thảo» · chốt «Tab soạn thảo» · 2027-01-01
+- `studio_tabs.strip.more` · nay «{count} tab khác» · chốt «{count} tab khác» · 2027-01-01
+- `studio_tabs.strip.unit` · nay «tab» · chốt «tab» · 2027-01-01
+- `studio_tabs.tab.close` · nay «Đóng tab» · chốt «Đóng tab» · 2027-01-01
+- `studio_tabs.tab.close_named` · nay «Đóng tab {tab}» · chốt «Đóng tab {tab}» · 2027-01-01
+- `studio_tabs.tab.edit` · nay «{name} · giữ quyền sửa» · chốt «{name} · giữ quyền sửa» · 2027-01-01
+- `studio_tabs.tab.heading` · nay «Tab» · chốt «Tab» · 2027-01-01
+- `studio_tabs.tab.hint` · nay «{name} · Ctrl+{number}» · chốt «{name} · Ctrl+{number}» · 2027-01-01
+- `studio_tabs.tab.main` · nay «{name} · có khung Chính» · chốt «{name} · có khung Chính» · 2027-01-01
+- `studio_tabs.tab.menu` · nay «Lệnh của tab» · chốt «Lệnh của tab» · 2027-01-01
+- `studio_tabs.tab.rename` · nay «Đổi tên» · chốt «Đổi tên» · 2027-01-01
+- `studio_tabs.tab.rename_input` · nay «Tên tab» · chốt «Tên tab» · 2027-01-01
+- `studio_tabs.tab.untitled` · nay «Tab mới» · chốt «Tab mới» · 2027-01-01
+- `studio_tabs.tab.untitled_number` · nay «Tab mới {number}» · chốt «Tab mới {number}» · 2027-01-01
+- `studio_tabs.tab.view_of_story` · nay «{view} · {story}» · chốt «{view} · {story}» · 2027-01-01
+- `studio_tabs.title` · nay «Soạn thảo nhiều tab» · chốt «Soạn thảo nhiều tab» · 2027-01-01
+- `tool_rail.arrange.down` · nay «Đưa {name} xuống» · chốt «Đưa {name} xuống» · 2027-01-01
+- `tool_rail.arrange.reset` · nay «Đặt lại thứ tự» · chốt «Đặt lại thứ tự» · 2027-01-01
+- `tool_rail.arrange.short` · nay «Sắp xếp» · chốt «Sắp xếp» · 2027-01-01
+- `tool_rail.arrange.show` · nay «Hiện {name} trên ray» · chốt «Hiện {name} ở cột công cụ» · 2027-01-01
+- `tool_rail.arrange.title` · nay «Sắp xếp và ẩn» · chốt «Sắp xếp và ẩn» · 2027-01-01
+- `tool_rail.arrange.up` · nay «Đưa {name} lên» · chốt «Đưa {name} lên» · 2027-01-01
+- `tool_rail.back_to_panel` · nay «Đóng về bảng» · chốt «Về bảng bên cạnh» · 2027-01-01
+- `tool_rail.close` · nay «Đóng bảng {name}» · chốt «Đóng bảng {name}» · 2027-01-01
+- `tool_rail.close_tip` · nay «Đóng bảng {name} (Ctrl+Shift+L)» · chốt «Đóng bảng {name} (Ctrl+Shift+L)» · 2027-01-01
+- `tool_rail.label` · nay «Cột công cụ» · chốt «Cột công cụ» · 2027-01-01
+- `tool_rail.menu` · nay «Lệnh của bảng {name}» · chốt «Lệnh của bảng {name}» · 2027-01-01
+- `tool_rail.notes.add` · nay «Thêm» · chốt «Thêm» · 2027-01-01
+- `tool_rail.notes.cancel` · nay «Hủy» · chốt «Hủy» · 2027-01-01
+- `tool_rail.notes.edit` · nay «Sửa» · chốt «Sửa» · 2027-01-01
+- `tool_rail.notes.edit_label` · nay «Sửa ghi chú · {place}» · chốt «Sửa ghi chú · {place}» · 2027-01-01
+- `tool_rail.notes.empty` · nay «Chưa có ghi chú. Gõ ở ô phía trên để thêm ghi chú đầu tiên.» · chốt «Chưa có ghi chú. Gõ ở ô phía trên để thêm ghi chú đầu tiên.» · 2027-01-01
+- `tool_rail.notes.go_to` · nay «Tới chỗ gắn ghi chú» · chốt «Tới chỗ gắn ghi chú» · 2027-01-01
+- `tool_rail.notes.menu` · nay «Lệnh của ghi chú · {place}» · chốt «Lệnh của ghi chú · {place}» · 2027-01-01
+- `tool_rail.notes.new` · nay «Ghi chú mới» · chốt «Ghi chú mới» · 2027-01-01
+- `tool_rail.notes.new_for` · nay «Gắn vào đoạn {number}» · chốt «Gắn vào đoạn {number}» · 2027-01-01
+- `tool_rail.notes.place` · nay «Đoạn {number}» · chốt «Đoạn {number}» · 2027-01-01
+- `tool_rail.notes.place_gone` · nay «Đoạn đã bị xóa» · chốt «Đoạn đã bị xóa» · 2027-01-01
+- `tool_rail.notes.save` · nay «Lưu» · chốt «Lưu» · 2027-01-01
+- `tool_rail.notes.title` · nay «Ghi chú» · chốt «Ghi chú» · 2027-01-01
+- `tool_rail.open_tip` · nay «{name} · bấm để đóng (Ctrl+Shift+L)» · chốt «{name} · bấm để đóng (Ctrl+Shift+L)» · 2027-01-01
+- `tool_rail.open_window` · nay «Mở cửa sổ lớn» · chốt «Mở cửa sổ lớn» · 2027-01-01
+- `tool_rail.rail` · nay «Công cụ viết» · chốt «Công cụ viết» · 2027-01-01
+- `tool_rail.resize` · nay «Đổi bề rộng cột công cụ» · chốt «Đổi bề rộng cột công cụ» · 2027-01-01
+- `tool_rail.sample.editor` · nay «Vùng viết mẫu» · chốt «Vùng viết mẫu» · 2027-01-01
+- `tool_rail.sample.heading` · nay «Chương 12 · Cầu Bến Gió» · chốt «Chương 12 · Cầu Bến Gió» · 2027-01-01
+- `tool_rail.sample.title` · nay «Soạn thảo mẫu có cột công cụ» · chốt «Soạn thảo mẫu có cột công cụ» · 2027-01-01
+- `workspace.idea.unlinked` · nay «Đã ghi ý, chưa gắn được.» · chốt «Đã ghi ý nhưng chưa gắn được vào nơi đang viết.» · 2027-01-01
+- `workspace.idea.unsaved` · nay «Ý đang gõ chưa ghi được. {problem}» · chốt «Ý đang gõ chưa ghi được. {problem}» · 2027-01-01
