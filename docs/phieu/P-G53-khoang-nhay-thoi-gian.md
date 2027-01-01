@@ -13,10 +13,10 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m05_cal/origins.rs` | dòng 1–90 | 1–90 | 404 |
-| 2 | `crates/lilikan-core/src/modules/m05_cal/commands/origins.rs` | dòng 1–84 | 1–84 | 329 |
+| 1 | `crates/lilikan-core/src/modules/m05_cal/origins.rs` | dòng 1–90 | 1–90 | 402 |
+| 2 | `crates/lilikan-core/src/modules/m05_cal/commands/origins.rs` | dòng 1–84 | 1–84 | 387 |
 | 3 | `docs/thiet-ke/van-ban/A16-Lich-hu-cau.md` | dòng 225–245 | 225–245 | 196 |
-| 4 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 625–873 | 625–873 | 836 |
+| 4 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 625–873 | 625–873 | 835 |
 
 ## Mục tiêu
 

@@ -9,18 +9,18 @@
 
 ## Mục lục đọc
 
-**8 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G61`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G61`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m09_pub/progress.rs` | dòng 1–161 | 1–161 | 545 |
-| 2 | `crates/lilikan-core/src/modules/m09_pub/snapshot.rs` | dòng 28–135 | 28–135 | 423 |
-| 3 | `crates/lilikan-core/src/modules/m09_pub/snapshot.rs` | dòng 240–423 | 240–423 | 769 |
+| 2 | `crates/lilikan-core/src/modules/m09_pub/snapshot.rs` | dòng 28–135 | 28–135 | 488 |
+| 3 | `crates/lilikan-core/src/modules/m09_pub/snapshot.rs` | dòng 240–423 | 240–423 | 679 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/chapter_stages.rs` | dòng 1–151 | 1–151 | 484 |
-| 5 | `crates/lilikan-core/src/foundation/n2_library/progress_commands.rs` | dòng 1–195 | 1–195 | 637 |
+| 5 | `crates/lilikan-core/src/foundation/n2_library/progress_commands.rs` | dòng 1–195 | 1–195 | 641 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 560–590 | 560–590 | 122 |
 | 7 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 55–80 | 55–80 | 66 |
-| 8 | `crates/lilikan-core/src/modules/m09_pub/batch.rs` | dòng 1–120 | 1–120 | 397 |
+| 8 | `crates/lilikan-core/src/modules/m09_pub/batch.rs` | dòng 1–120 | 1–120 | 430 |
 
 ## Mục tiêu
 
