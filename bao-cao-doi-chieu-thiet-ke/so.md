@@ -456,13 +456,17 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-446 | 🟠 | Kiểm tra trong lúc viết | «Bỏ qua» lỗi khi đã cuộn xuống: thẻ lỗi ở trên khung nhìn, không có thông báo nổi; cùng loại HD-247, nên vào P-F79 | mở |
 | HD-447 | 🟡 | Kiểm tra trong lúc viết | Kho chỉ đọc: «Sắp xếp và ẩn» vẫn bấm được rồi hiện thẻ đỏ không lý do, không đóng được; nên vào P-F79 | mở |
 | HD-448 | 🟡 | Kiểm tra trong lúc viết | Đọc tên Wiki lỗi: mục biến mất không lời, thẻ lỗi dính sát nút; đọc điều đã bỏ qua lỗi: mất cả Lượng chữ; nên vào P-F79 | mở |
-| HD-449 | 🟠 | Thành phần chung | Khung danh sách (`ListReader`): đang tìm mà mục đang xem không khớp thì trang đọc và nút vẫn thuộc mục cũ; nên vào P-F67 | mở |
-| HD-450 | 🟡 | Thành phần chung | Khung danh sách, Tương phản cao: chấm «Xong nháp», «Đang viết», «Chưa viết» cùng là vòng tròn rỗng; nên vào P-F42 | mở |
-| HD-451 | 🟡 | Thành phần chung | Khung danh sách: vùng hẹp không giới hạn 720 px (dòng rộng tới 832 px); ô tìm thiếu kính lúp; nên vào P-F67 | mở |
-| HD-452 | 🟡 | Thành phần chung | Khung danh sách: đọc lỗi chỉ có một câu chữ thường, thiếu «chưa có gì bị đổi» như A26; nên vào P-F67 | mở |
-| HD-453 | 🟠 | Thư viện: kệ Truyện | Dòng «Viết tiếp» không nói Chương thuộc Truyện nào (thẻ cũ có); Lilikan-09 dòng 1106 đòi tên Truyện, B1 cũng thiếu; nên sửa cả thiết kế | mở |
-| HD-454 | 🟠 | Thư viện: kệ Truyện | «Trang sau» đổi thẻ nhưng đứng ở cuối Kệ: thẻ đầu ở y −457 (1.440 px), −802 (1.100 px); cùng loại HD-151, nên vào P-F54 | mở |
-| HD-455 | 🟡 | Thư viện: kệ Truyện | Tạo Truyện lỗi: dải lỗi đẩy Kệ xuống 72 px, không có «Thử lại», tìm xong vẫn còn | mở |
-| HD-456 | 🟡 | Thư viện: kệ Truyện | Bìa thẻ lùi vào 13 px, B1 chạm mép thẻ; Tương phản cao mất hẳn khung bìa, nên vào P-F42 hàng 2g | mở |
-| HD-457 | 🟡 | Thư viện: kệ Truyện | Nhãn ô tìm làm hàng đầu khu Truyện cao 52 px (B1 36); dòng giải thích dính danh sách bản thảo 0 px; tab chưa có biểu tượng | mở |
-| HD-458 | 🟡 | Thư viện: kệ Truyện | Tìm Truyện: «Truyện · 2» không nói đang lọc; số kết quả và câu không khớp không có `role="status"` | mở |
+| HD-449 | 🟠 | Thành phần chung | Khung danh sách (`ListReader`): đang tìm mà mục đang xem không khớp thì trang đọc và nút vẫn thuộc mục cũ; nên vào P-F67 | TL nhận: P-F67 |
+| HD-450 | 🟡 | Thành phần chung | Khung danh sách, Tương phản cao: chấm «Xong nháp», «Đang viết», «Chưa viết» cùng là vòng tròn rỗng; nên vào P-F42 | TL nhận: P-F67 |
+| HD-451 | 🟡 | Thành phần chung | Khung danh sách: vùng hẹp không giới hạn 720 px (dòng rộng tới 832 px); ô tìm thiếu kính lúp; nên vào P-F67 | TL nhận: P-F67 |
+| HD-452 | 🟡 | Thành phần chung | Khung danh sách: đọc lỗi chỉ có một câu chữ thường, thiếu «chưa có gì bị đổi» như A26; nên vào P-F67 | TL nhận: P-F67 |
+| HD-453 | 🟠 | Thư viện: kệ Truyện | Dòng «Viết tiếp» không nói Chương thuộc Truyện nào (thẻ cũ có); Lilikan-09 dòng 1106 đòi tên Truyện, B1 cũng thiếu; nên sửa cả thiết kế | TL nhận: P-F97 |
+| HD-454 | 🟠 | Thư viện: kệ Truyện | «Trang sau» đổi thẻ nhưng đứng ở cuối Kệ: thẻ đầu ở y −457 (1.440 px), −802 (1.100 px); cùng loại HD-151, nên vào P-F54 | TL nhận: P-F97 |
+| HD-455 | 🟡 | Thư viện: kệ Truyện | Tạo Truyện lỗi: dải lỗi đẩy Kệ xuống 72 px, không có «Thử lại», tìm xong vẫn còn | TL nhận: P-F97 |
+| HD-456 | 🟡 | Thư viện: kệ Truyện | Bìa thẻ lùi vào 13 px, B1 chạm mép thẻ; Tương phản cao mất hẳn khung bìa, nên vào P-F42 hàng 2g | TL nhận: P-F97 |
+| HD-457 | 🟡 | Thư viện: kệ Truyện | Nhãn ô tìm làm hàng đầu khu Truyện cao 52 px (B1 36); dòng giải thích dính danh sách bản thảo 0 px; tab chưa có biểu tượng | TL nhận: P-F97 |
+| HD-458 | 🟡 | Thư viện: kệ Truyện | Tìm Truyện: «Truyện · 2» không nói đang lọc; số kết quả và câu không khớp không có `role="status"` | TL nhận: P-F97 |
+| HD-459 | 🟠 | Trang Truyện | Bấm «←» từ Chương về thì trang Truyện, trang Quyển nhảy lên đầu (1.149 → 0), focus không về Chương vừa mở; phím Lùi thì đúng chỗ cuộn; nên vào P-E82, P-E91 | mở |
+| HD-460 | 🟠 | Trang Truyện | Gom Chương, tạo Quyển xong mà đọc lại lỗi: mất cả đầu trang, tab, danh sách, chỉ còn «Truyện» và thẻ lỗi; focus về `body`; nên vào P-E82 | mở |
+| HD-461 | 🟠 | Trang Truyện | Gom vào Quyển mới đứng trước: Quyển 1, 2 thành 2, 3 mà xem trước chỉ ghi «Không Chương nào khác đổi số»; nên sửa cả A21 theo P-A96 | mở |
+| HD-462 | 🟡 | Trang Truyện | Kho bị khóa: trang Truyện, trang Quyển chỉ có «Thử lại», không có «Mở lại kho» như Thư viện và A26; nên vào P-E82, P-E91 | mở |
