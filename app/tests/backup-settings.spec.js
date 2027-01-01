@@ -1560,15 +1560,28 @@ test.describe("P-E75", () => {
       await expect(sameDrive(page)).toContainText(
         "cùng ổ với dữ liệu của Lilikan, chưa chống được hỏng ổ",
       );
-      await button(sameDrive(page), "Chọn nơi khác ổ…").click();
+      const other = button(page, "Chọn nơi khác ổ…");
+      await other.click();
       await expect
         .poll(async () => (await requests(ipc, "cfgLocalSet")).length)
         .toBe(0);
-      const [text, action] = await Promise.all([
-        sameDrive(page).locator("p").boundingBox(),
-        button(sameDrive(page), "Chọn nơi khác ổ…").boundingBox(),
+      // Câu cảnh báo là dòng phụ của «Nơi lưu gói», đủ chữ; nút của nó đứng cạnh nút đổi nơi lưu (TL 1/1, P-F42).
+      await expect(
+        page.locator(".setting-row", { has: place(page) }),
+      ).toContainText("chưa chống được hỏng ổ");
+      expect(
+        await sameDrive(page).evaluate(
+          (line) => line.scrollWidth <= line.clientWidth,
+        ),
+      ).toBe(true);
+      const [text, action, change] = await Promise.all([
+        sameDrive(page).boundingBox(),
+        other.boundingBox(),
+        button(page, "Đổi nơi lưu…").boundingBox(),
       ]);
-      expect(text.x + text.width).toBeLessThanOrEqual(action.x);
+      expect(action.y).toBe(change.y);
+      expect(action.x + action.width).toBeLessThanOrEqual(change.x);
+      expect(change.y + change.height).toBeLessThanOrEqual(text.y);
       expect(await pageWidth(page)).toBe(width);
     });
   }

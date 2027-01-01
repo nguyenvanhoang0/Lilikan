@@ -326,6 +326,9 @@
       : "settings.vault.no_backup";
   });
   const chosenDestination = $derived(destination !== "" && !followsVault);
+  const sameDriveWarning = $derived(
+    sameDrive && destination !== "" ? t("settings.backup.same_drive") : null,
+  );
   // Chưa đọc xong mà thư mục kho đang mất: gói nằm trong đó thì lượt đọc sẽ báo tạm dừng, nên khung chờ giữ chỗ cho
   // câu đó.
   const expectsPause = $derived(
@@ -866,12 +869,19 @@
   label: string,
   description: string,
   controls: import("svelte").Snippet,
+  warning?: string | null,
 )}
-  <div class="setting-row">
+  <!-- `warning` chỉ biết sau khi đọc xong: có tham số này, kể cả `null`, thì hàng chừa sẵn một dòng cho nó. -->
+  <div class="setting-row" class:with-warning={warning !== undefined}>
     <div>
       <strong>{label}</strong>
       <p>{description}</p>
     </div>
+    {#if warning !== undefined}
+      <div class="warning-line">
+        {#if warning}<p data-same-drive title={warning}>{warning}</p>{/if}
+      </div>
+    {/if}
     <div class="controls">{@render controls()}</div>
   </div>
 {/snippet}
@@ -1116,35 +1126,42 @@
                   onclick={() => void followVault()}
                 />
               {/if}
-              <span bind:this={changeButton} title={readOnlyReason}>
-                <Button
-                  label={t("settings.backup.change_destination")}
-                  atLimit={readOnly}
-                  busy={settingBusy}
-                  onclick={() => void changeDestination()}
-                />
-              </span>
-            {/snippet}
-            {@render settingRow(
-              t("settings.backup.destination"),
-              t("settings.backup.destination_description"),
-              location,
-            )}
-            {#if vaultFolderNote}
-              <div class="setting-row" data-vault-folder-reason>
-                <p>{vaultFolderNote}</p>
-              </div>
-            {/if}
-            {#if sameDrive && destination}
-              <div class="setting-row" data-same-drive>
-                <p>{t("settings.backup.same_drive")}</p>
-                <div class="controls">
+              <!-- Nút «Chọn nơi khác ổ…» luôn giữ chỗ, chỉ hiện và bấm được khi có cảnh báo, để hàng không cao thêm lúc
+                   đọc xong. -->
+              <div class="place-buttons">
+                <span class:unknown={!sameDriveWarning}>
                   <Button
                     label={t("settings.backup.choose_other_drive")}
                     atLimit={readOnly || settingBusy}
                     onclick={() => void changeDestination()}
                   />
-                </div>
+                </span>
+                <span bind:this={changeButton} title={readOnlyReason}>
+                  <Button
+                    label={t("settings.backup.change_destination")}
+                    atLimit={readOnly}
+                    busy={settingBusy}
+                    onclick={() => void changeDestination()}
+                  />
+                </span>
+              </div>
+            {/snippet}
+            {@render settingRow(
+              t("settings.backup.destination"),
+              t("settings.backup.destination_description"),
+              location,
+              sameDriveWarning,
+            )}
+            {#if formerDestination}
+              <p class="note" data-former-destination>
+                {t("settings.backup.former_destination", {
+                  path: formerDestination,
+                })}
+              </p>
+            {/if}
+            {#if vaultFolderNote}
+              <div class="setting-row" data-vault-folder-reason>
+                <p>{vaultFolderNote}</p>
               </div>
             {/if}
             {#snippet generations()}
@@ -1563,6 +1580,34 @@
     line-height: var(--line-height-secondary);
   }
 
+  /* Cột phải không đổi theo nội dung và đủ chỗ cho hai nút cạnh nhau: thêm nút thì chữ bên trái không bị ép. */
+  .setting-row.with-warning {
+    grid-template-columns:
+      minmax(0, 3fr)
+      minmax(calc(4 * var(--space-8) + var(--space-4)), 2fr);
+    row-gap: 0;
+  }
+  .with-warning .controls {
+    grid-area: 1 / 2;
+  }
+  .place-buttons {
+    flex: 0 0 100%;
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+  .warning-line {
+    grid-area: 2 / 1 / auto / -1;
+    min-block-size: var(--line-height-secondary);
+  }
+  .setting-row .warning-line p {
+    overflow: hidden;
+    margin: 0;
+    color: var(--color-warning);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .setting-row .missing {
     display: flex;
     align-items: center;
@@ -1755,8 +1800,23 @@
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-2);
     }
+    .setting-row.with-warning {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-2);
+    }
+    .warning-line,
+    .with-warning .controls {
+      grid-area: auto;
+    }
+    .setting-row .warning-line p {
+      white-space: normal;
+    }
     .controls {
       justify-content: flex-start;
+    }
+    /* Nút luôn hiện đứng trước, để chỗ của nút kia không thành khoảng trống ở đầu dòng. */
+    .place-buttons {
+      flex-direction: row-reverse;
     }
     /* Lý do và câu về gói nối liền để thẻ không cao thêm. */
     .backup-card {

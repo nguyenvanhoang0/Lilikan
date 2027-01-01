@@ -308,6 +308,9 @@ for (const query of [
   // Lượt sao lưu trước đã lỗi, có gói cũ và chưa có gói nào.
   "?failed",
   "?backup-generations=0&failed",
+  // Nơi lưu cùng ổ với dữ liệu: câu cảnh báo và nút của nó chỉ có khi đọc xong.
+  "?backup-same-drive=1",
+  "?backup-same-drive=1&vault=read-only",
 ])
   for (const width of [1100, 1440])
     for (const font of ["", WIDE_FONT])

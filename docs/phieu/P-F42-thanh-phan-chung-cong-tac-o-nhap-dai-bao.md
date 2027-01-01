@@ -149,6 +149,7 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 - [x] Bộ kiểm đầy đủ, Bàn giao
 - [x] Sửa theo duyệt vòng 1
 - [x] Sửa theo duyệt vòng 2
+- [x] Cảnh báo «cùng ổ» vào dòng phụ của «Nơi lưu gói», lấy `main` (Quyết định TL 1/1 21:38 UTC)
 
 ## Nghiệm thu
 
@@ -169,6 +170,8 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 - **Xong** mọi hàng, trừ 4b (P-F45) và phần điền sẵn của 9b (TL bỏ).
 - **Sửa theo duyệt vòng 1:** danh sách của `Dropdown` nằm trong khung chữ của hộp đang chứa nó (`Floating`, `placement.ts`); khung chờ và bảng sao lưu dùng chung `CoverageRow.svelte`, tên Truyện dài còn một dòng, câu đầu trang và nơi lưu giữ chỗ khi chưa đọc xong; xuất, nhập thôi hỏi khi cửa sổ thu nhỏ; hộp sửa mục bôi sẵn tên cũ (6b).
 - **Sửa theo duyệt vòng 2:** thẻ sao lưu luôn cao ba dòng (tên và hai dòng chữ), khung chờ cao đúng bằng, nên không còn phụ thuộc câu dài hay phông rộng. Lý do lỗi và câu về gói nối liền, quá hai dòng thì cắt bằng «…», đủ câu ở chú giải. Câu đầu trang luôn chừa hai dòng; ngày ở bảng không xuống dòng. «row 6: nothing moves…» nay 36 ca: chín trạng thái, 1.100 và 1.440 px, phông mặc định và DejaVu Sans; 22 ca đỏ trên mã cũ (+22, +40 px như báo cáo), 14 ca là hồi quy. `provideCommands` trả lại bộ lệnh vì `main` đổi nó thành `void`.
+- **Theo Quyết định TL 1/1 21:38 UTC:** cảnh báo «cùng ổ» là dòng phụ của hàng «Nơi lưu gói»; «Chọn nơi khác ổ…» đứng cạnh «Đổi nơi lưu…». Hàng luôn chừa một dòng và chỗ của nút, kể cả khi chưa có nơi lưu: lúc đang đọc app chưa biết có nơi lưu hay không, chừa theo điều kiện thì ba trạng thái không dùng được nơi lưu lại nhảy. Nút giữ chữ «Chọn nơi khác ổ…» đang có ở `vi.json` (TL viết «Chọn ổ khác…»). «row 6: nothing moves…» thêm 8 ca, đỏ trên mã cũ (+57 px), nay đạt.
+- **Gỡ xung đột với `main`:** kho vừa phục hồi mang cả kết quả nhật ký (`RestoredVault`), cả khi mở lại từ ô ở góc dưới; dòng «Các bản trước vẫn ở …» đứng ngay dưới «Nơi lưu gói»; `App.svelte` giữ `shownSameDrive`, `writtenCopy` và `focusBack`; `SelectableList` giữ cả nền khi rê và hàng không cột đầu.
 - **Điểm nối của phiên năm:**
   - `shell/work-slot.ts`: kiểu `SlotWork`, `topWork` chọn việc cho ô (lỗi trước, rồi việc bắt đầu sau). Ở `shell/` vì các tính năng không import nhau.
   - `transfer/presence.ts`, `transfer-work.ts`: việc xuất, nhập báo ở ô khi tác giả vắng mặt; đã thấy tại màn thì không nhắc lại. Còn mục chưa xử lý thì ô nói số mục.
@@ -181,7 +184,4 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 - **Chỗ lệch bản sao:** hàng 9b để trống ô nơi tạo, con trỏ ở «Chọn…» (TL 1/1); hàng 7 phần chính (A22 vẽ mờ 50 %); màu thẻ dưới 3 : 1 chỉnh nhẹ; Phần 2 hàng 7 và 10 trái B4; B4 mục 7 chưa kể nối lại, dựng lại. Ở Soạn thảo, ô góc dưới che phần cuối thanh trạng thái (nợ hình).
 - **Kiểm** (vòng 2, trên cây đã lấy `main` 5acb1b0f; lần lấy sau chỉ thêm tài liệu): trọn bộ giao diện 3.822 ca đạt, `node --test` 778/778, `cargo test` 6.171 đạt, 3 ca `p_c13_round_*` đỏ vì chạy bằng root (người dùng thường: 21/21 đạt). Chi tiết ở thân PR.
 
-**Câu hỏi cho TL:**
-
-1. Hàng 6 đòi không nhảy, hàng 7 chỉ hiện Truyện lỗi hoặc chờ. Trước khi đọc xong, app chưa biết có bao nhiêu Truyện như vậy, nên khung chờ giữ đủ năm dòng. Thư viện trên năm Truyện mà có ít Truyện cần chú ý hơn thì bảng vẫn ngắn lại khi đọc xong. Chấp nhận, hay nhớ số dòng của lần đọc trước?
-2. Nơi lưu cùng ổ với dữ liệu: hàng cảnh báo chỉ hiện sau khi đọc xong, đẩy phần dưới xuống 57 px (duyệt vòng 2, Nên sửa). Chưa sửa vì phải đổi cách bày hàng này. Mở phiếu nối tiếp, hay đưa câu cảnh báo vào chỗ dòng phụ của «Nơi lưu gói»?
+**Câu hỏi cho TL:** không còn. Hai câu trước TL đã trả lời (1/1 21:38 UTC): khung chờ giữ năm dòng là chấp nhận; cảnh báo «cùng ổ» làm như trên.
