@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 455–490 | 455–490 | 112 |
-| 2 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 100–140 | 100–140 | 96 |
+| 1 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 455–490 | 455–490 | 143 |
+| 2 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 100–140 | 100–140 | 91 |
 | 3 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 250–360 | 250–360 | 209 |
 
 ## Mục tiêu

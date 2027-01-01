@@ -18,9 +18,13 @@ use crate::common::{
 };
 
 mod scan;
+mod transfer;
 pub(super) use scan::scan_saved_doc;
 pub use scan::{
     AnchorProblem, AnchorSaveChange, AnchorSaveHook, AnchorSaveNotice, ReturningAnchor,
+};
+pub(in crate::foundation) use transfer::{
+    Fate, MovedText, PlannedAnchor, plan as plan_transfer, transfer, undo_transfer,
 };
 
 /// Một biên theo ID đoạn và số Unicode scalar tính từ đầu đoạn.

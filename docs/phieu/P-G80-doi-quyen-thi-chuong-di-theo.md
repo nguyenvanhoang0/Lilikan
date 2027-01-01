@@ -18,9 +18,9 @@
 | 3 | `docs/phieu/P-A96-chuong-moi-dung-cuoi-quyen.md` | dòng 95–110 | 95–110 | 302 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/volume_order.rs` | dòng 20–223 | 20–223 | 846 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 475–672 | 475–672 | 706 |
-| 6 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 315–339 | 315–339 | 104 |
-| 7 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 408–526 | 408–526 | 472 |
-| 8 | `src-tauri/src/library.rs` | dòng 125–150 | 125–150 | 43 |
+| 6 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 315–339 | 315–339 | 96 |
+| 7 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 408–526 | 408–526 | 434 |
+| 8 | `src-tauri/src/library.rs` | dòng 125–150 | 125–150 | 42 |
 
 ## Mục tiêu
 

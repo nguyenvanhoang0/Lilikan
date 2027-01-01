@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G45`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G45`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 1–121 | 1–121 | 395 |
+| 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 1–121 | 1–121 | 402 |
 | 2 | `crates/lilikan-core/src/foundation/n3_editor/relocation.rs` | dòng 1–86 | 1–86 | 482 |
 | 3 | `docs/phieu/P-A99-chia-chuong-loi.md` | dòng 32–95 | 32–95 | 1.660 |
 | 4 | `app/src/lib/editor/SelectionLayer.svelte` | dòng 1–120 | 1–120 | 509 |

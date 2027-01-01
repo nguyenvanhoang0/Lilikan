@@ -1,8 +1,10 @@
 <!-- Nối trang Tiến độ với kho mẫu (phiếu P-B73). Trang Truyện mở từ màn mẫu là nơi đã mở màn này. -->
 <script lang="ts">
   import type { FeatureViewProps } from "../../shell/registry";
+  import { showToast } from "../../shell/toast";
   import { viewState } from "../../shell/view-state";
-  import type { ProgressAction } from "./progress";
+  import { t } from "../../i18n/translate";
+  import type { ProgressAction, SavedText } from "./progress";
   import ProgressPage from "./ProgressPage.svelte";
   import { sampleStore } from "./sample";
 
@@ -19,6 +21,10 @@
     initialFilter={store.filter}
     onsend={(action: ProgressAction) => store.send(action)}
     onretry={() => store.retry()}
+    onopensaved={({ version_no }: SavedText) =>
+      showToast({
+        message: t("progress.open_version", { number: version_no }),
+      })}
     onstory={onback}
   />
 {/key}

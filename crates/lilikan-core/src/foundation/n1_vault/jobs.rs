@@ -130,7 +130,8 @@ impl Vault {
 
     /// Chạy từ lô đầu chưa commit. Bên gọi ghi thay đổi của lô trong giao dịch được cấp.
     /// Việc đã xong trả lại biên nhận. ID chưa đăng ký trả `notfound.object`,
-    /// lượt chạy chồng trả `conflict.state`. Lỗi ca dùng làm rollback lô hiện tại.
+    /// lượt chạy chồng trả `conflict.state`. Lỗi ca dùng làm rollback lô hiện tại,
+    /// tham chiếu treo trong lô cũng vậy và trả `io.unreadable`.
     /// Cờ hủy của lượt chạy được đọc trước mỗi lô; dừng với `op.cancelled`.
     pub fn run_job(
         &self,
@@ -145,7 +146,7 @@ impl Vault {
         };
 
         loop {
-            let result = self.write(DbFile::Workspace, |tx| {
+            let result = self.write_batch(|tx| {
                 if cancel.load(Ordering::Relaxed) {
                     return Err(AppError::new("op.cancelled"));
                 }

@@ -37,6 +37,7 @@
     {content}
     {label}
     {lang}
+    kind="wiki"
     onChange={(next: DocContent) => onchange(next)}
   />
 </div>

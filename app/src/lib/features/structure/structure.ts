@@ -56,6 +56,8 @@ export interface Structure {
   // Theo thứ tự kể của cả Truyện, gồm Chương ngoài Quyển.
   readonly chapters: readonly StructureChapter[];
   readonly kinds: readonly ChapterKind[];
+  // Số của Chương đầu tiên trong dãy chính, `LibChapterListRes.first_chapter_no`.
+  readonly first_chapter_no: number;
   // Đã đọc mốc tiến độ, đã đọc mốc «độc giả biết». Chưa đọc thì xem trước không nói gì về loại mốc đó.
   readonly progress_read: boolean;
   readonly reader_marks_read: boolean;

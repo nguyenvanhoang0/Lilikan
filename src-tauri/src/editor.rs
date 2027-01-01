@@ -250,9 +250,16 @@ pub(crate) fn ed_doc_save(
     req: EdDocSaveReq,
 ) -> Result<EdDocSaveRes, AppError> {
     let session = state.session()?;
+    let expected_rev = req.expected_rev;
     let saved = session
         .save_outages
         .observe(req.target, || save(&session, req));
+    if saved
+        .as_ref()
+        .is_ok_and(|res| res.revision_id != expected_rev)
+    {
+        state.note_written(&session);
+    }
     session.automatic.note_save_result(saved.is_ok());
     saved
 }
