@@ -54,6 +54,17 @@ async function start(page, scenario = "khop", beside = false) {
     }) => {
       window.isTauri = true;
       window.searchIpc = [];
+      // Lõi trả đủ số liệu của thẻ; Ý tưởng, Wiki nay mở trong Thư viện nên Kệ cũng được vẽ (phiếu P-F97).
+      window.shelfStory = (story) => ({
+        description: null,
+        cover_asset_id: null,
+        created_utc_ms: 0,
+        updated_utc_ms: 0,
+        volume_count: 1,
+        chapter_count: 1,
+        last_edited: { utc_ms: 0, chapter: null },
+        ...story,
+      });
       window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
       window.__TAURI_INTERNALS__ = {
         metadata: { currentWindow: { label: "main" } },
@@ -99,7 +110,9 @@ async function start(page, scenario = "khop", beside = false) {
               const offset = args.req.offset ?? 0;
               const limit = args.req.limit ?? 24;
               return {
-                stories: stories.slice(offset, offset + limit),
+                stories: stories
+                  .slice(offset, offset + limit)
+                  .map(window.shelfStory),
                 total_stories: stories.length,
                 library_context_id: libraryContext,
                 library_id: "library",
@@ -1010,7 +1023,7 @@ async function startVolumes(
         const story = { story_id: storyId, title: storyTitle };
         if (command === "lib_shelf_list")
           return {
-            stories: [story],
+            stories: [window.shelfStory(story)],
             total_stories: 1,
             library_context_id: libraryContext,
           };
@@ -1275,7 +1288,7 @@ async function twoStories(page, total = 2) {
           const ordered =
             req.sort === "edited_utc_ms" ? shelf : [...shelf].reverse();
           return Promise.resolve({
-            stories: ordered.slice(offset, offset + 24),
+            stories: ordered.slice(offset, offset + 24).map(window.shelfStory),
             total_stories: shelf.length,
             library_context_id: libraryContext,
             library_id: "library",
