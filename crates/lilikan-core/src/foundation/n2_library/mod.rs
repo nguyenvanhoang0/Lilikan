@@ -15,17 +15,23 @@ mod archive_preview;
 pub use archive_preview::*;
 mod narrative;
 pub use narrative::*;
+mod draft_copy;
+pub use draft_copy::*;
 mod draft_move;
 mod draft_move_hook;
 mod draft_moves;
 mod draft_order;
 mod draft_placement;
+mod draft_references;
+pub use draft_references::{DraftReferenceHook, LeftBehind};
+mod draft_to_chapter_undo;
 pub use draft_move::*;
 pub use draft_move_hook::{DraftMoveHook, DraftRelocation, DraftReturnBlocker};
 pub use draft_moves::{
     DraftMove, LibDraftsMoveReq, LibDraftsMoveRes, LibDraftsMoveUndoReq, LibDraftsMoveUndoRes,
     drafts_leaving_library, drafts_returning_to_library, lib_drafts_move, lib_drafts_move_undo,
 };
+pub use draft_to_chapter_undo::*;
 mod drafts;
 pub use drafts::*;
 mod empty_items;

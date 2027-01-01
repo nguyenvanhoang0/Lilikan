@@ -555,6 +555,14 @@ impl<'a> ImportRun<'a> {
                 .flatten()
                 .and_then(|obj| obj.import_state())
                 == Some(ImportLocalState::Purged);
+        // Chương đã bỏ ở kho (P-G44) thì vị trí, tài liệu, nhãn và ghi chú của nó trong gói không có chỗ để vào.
+        let chapter_purged = !copied
+            && uuid(&record, "chapter_id")
+                .map(|chapter| read_object(tx, chapter))
+                .transpose()?
+                .flatten()
+                .and_then(|obj| obj.import_state())
+                == Some(ImportLocalState::Purged);
         let asset_purged = !copied
             && matches!(kind, "asset_version" | "asset_use" | "content_asset")
             && uuid(&record, "asset_id")
@@ -573,6 +581,7 @@ impl<'a> ImportRun<'a> {
             || purged_doc
             || (is_removed_version(original) && state == Some(ImportLocalState::Present))
             || belongs_to_removed_version(tx, &record)?
+            || chapter_purged
             || asset_purged
             || purged_config_owner
             || (external_purged_stub && state == Some(ImportLocalState::Present))

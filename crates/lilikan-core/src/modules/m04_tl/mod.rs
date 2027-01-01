@@ -13,6 +13,8 @@ use crate::{
 mod arc;
 mod chapter_scenes;
 pub mod commands;
+mod draft_references;
+pub use draft_references::TimelineReferences;
 mod exchange;
 pub use exchange::TimelineCodec;
 pub mod parts;

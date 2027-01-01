@@ -72,7 +72,7 @@ pub struct LibDraftToChapterRes {
 
 use super::{
     ReviewTarget, ReviewTitles,
-    draft_order::MANUAL_ORDER,
+    draft_order::{MANUAL_ORDER, Shelf, prepare_order},
     draft_placement::require_draft_volume,
     review_titles,
     storage::{require_active, require_scope_in_use},
@@ -270,9 +270,18 @@ pub fn lib_draft_to_chapter_with_hooks(
             require_draft_volume(tx, context, volume)?;
         }
         require_active(tx, req.doc_id.0, "doc")?;
-        let (title, volume, key) = tx
+        // Bản chưa xếp được cấp khóa trước, để lượt này ghi được chỗ cũ mà trả về. Chỉ bản ngoài Quyển mới có thể chưa xếp.
+        prepare_order(
+            tx,
+            Shelf {
+                context,
+                story,
+                volume: None,
+            },
+        )?;
+        let (title, volume, key, main_version) = tx
             .query_row(
-                "SELECT d.title,p.volume_id,p.sort_key FROM doc_heads h JOIN docs d USING(doc_id)
+                "SELECT d.title,p.volume_id,p.sort_key,h.main_version_id FROM doc_heads h JOIN docs d USING(doc_id)
              LEFT JOIN doc_placements p USING(context_id,doc_id)
              WHERE h.context_id=? AND h.doc_id=? AND d.doc_kind='prose'",
                 params![ctx, doc],
@@ -281,6 +290,7 @@ pub fn lib_draft_to_chapter_with_hooks(
                         row.get::<_, String>(0)?,
                         row.get::<_, Option<[u8; 16]>>(1)?.map(VolumeId::from_bytes),
                         row.get::<_, Option<String>>(2)?,
+                        row.get(3).map(uuid::Uuid::from_bytes)?,
                     ))
                 },
             )
@@ -313,34 +323,50 @@ pub fn lib_draft_to_chapter_with_hooks(
         for hook in hooks {
             translations.extend(hook.apply(tx, &joined)?);
         }
-        let mut after = json!({
-            "context_id": context, "chapter_id": chapter_id, "volume_id": req.volume_id,
-            "sort_key": sort_key, "role_code": "main", "after_chapter_id": req.after_chapter_id
-        });
-        // Chỗ cũ của từng bản dịch, để lượt hoàn tác trả được cả bộ.
-        if !translations.is_empty() {
-            after["translations"] = json!(translations);
-        }
-        let change = Change {
+        // Loại Chương do app chọn lúc tạo, để lượt hoàn tác biết tác giả có đổi sau đó không.
+        let kind_id: String = tx.query_row(
+            "SELECT kind_id FROM chapters WHERE chapter_id=?",
+            [chapter_id.to_bytes()],
+            |row| row.get(0),
+        )?;
+        let mut changes = vec![Change {
             object_id: req.doc_id.0,
             kind: "doc",
             before: Some(json!({
-                "context_id": context, "volume_id": volume, "sort_key": key, "title": title
+                "context_id": context, "volume_id": volume, "sort_key": key, "title": title,
+                "main_version_id": main_version
             })),
-            after: Some(after),
+            after: Some(json!({
+                "context_id": context, "chapter_id": chapter_id, "volume_id": req.volume_id,
+                "sort_key": sort_key, "role_code": "main", "after_chapter_id": req.after_chapter_id,
+                "kind_id": kind_id
+            })),
             neighbors: None,
-        };
-        record_changes(tx, req.op_id, context, "chapter_from_doc", &[change], now)?;
+        }];
+        // Mỗi bản dịch một mục, để khóa cũ của nó cũng được đổi theo khi chỗ chứa cấp lại khóa.
+        changes.extend(translations.into_iter().map(|joined| Change {
+            object_id: joined.doc_id.0,
+            kind: "doc",
+            before: Some(json!({
+                "context_id": context, "volume_id": joined.volume_id, "sort_key": joined.sort_key
+            })),
+            after: Some(json!({
+                "context_id": context, "chapter_id": chapter_id, "role_code": "translation"
+            })),
+            neighbors: None,
+        }));
+        record_changes(tx, req.op_id, context, "chapter_from_doc", &changes, now)?;
         Ok(LibDraftToChapterRes { chapter_id })
     })
 }
 
-// Một Chương tạo trắng cũng dùng op_id làm ID. Phải đối chiếu cả loại lượt và đích.
+// Một Chương tạo trắng cũng dùng op_id làm ID. Phải đối chiếu cả loại lượt và đích. Lượt đã hoàn tác không còn Chương để trả.
 fn replay(db: &Connection, req: LibDraftToChapterReq) -> Result<Option<bool>, AppError> {
     Ok(db
         .query_row(
             "SELECT s.op_kind='chapter_from_doc' AND s.context_id=?2 AND i.object_id=?3
  AND json_extract(i.after,'$.volume_id') IS ?4 AND json_extract(i.after,'$.after_chapter_id') IS ?5
+ AND NOT EXISTS (SELECT 1 FROM structure_ops undo WHERE undo.undo_of_op_id=s.op_id)
  FROM structure_ops s LEFT JOIN structure_op_items i ON i.op_id=s.op_id AND i.item_no=0
  WHERE s.operation_id=?1 OR s.op_id=?1",
             params![

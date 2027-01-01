@@ -2,7 +2,6 @@
 //! rồi gọi vào đây trong cùng giao dịch, vì `chapter_docs` và `doc_placements` chỉ N2 ghi.
 
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
-use serde::Serialize;
 use serde_json::json;
 
 use super::{
@@ -30,7 +29,7 @@ pub struct DraftBecameChapter {
 }
 
 /// Bản dịch đã theo bản gốc vào Chương, kèm chỗ cũ ở Bản thảo để lượt hoàn tác trả về đúng.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct JoinedTranslation {
     pub doc_id: DocId,
     pub volume_id: Option<VolumeId>,

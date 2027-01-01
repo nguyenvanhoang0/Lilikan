@@ -6,16 +6,21 @@ use lilikan_core::{
     contracts::{doc_language::DocLanguageHook, scene_change::SceneChangeHook},
     foundation::{
         n1_vault::storage::{DbFile, Vault},
-        n2_library::{DraftChapterHook, DraftMoveHook, NarrativeChangeHook, VolumeLifecycleHook},
+        n2_library::{
+            DraftChapterHook, DraftMoveHook, DraftReferenceHook, NarrativeChangeHook,
+            VolumeLifecycleHook,
+        },
         n4_versions::VersionHook,
     },
     modules::{
-        m01_idea::{IdeaDraftMoves, IdeaVolumeLifecycle},
-        m02_wiki::WikiVolumeLifecycle,
-        m04_tl::{TimelineReadProvider, TimelineVolumeLifecycle},
+        m01_idea::{IdeaDraftMoves, IdeaReferences, IdeaVolumeLifecycle},
+        m02_wiki::{WikiReferences, WikiVolumeLifecycle},
+        m03_rel::RelationReferences,
+        m04_tl::{TimelineReadProvider, TimelineReferences, TimelineVolumeLifecycle},
         m05_cal::{SceneTimeReviews, refresh_scene_time_reviews},
-        m06_prop::PropositionPlaces,
-        m07_facts::FactsShift,
+        m06_prop::{PropositionPlaces, PropositionReferences},
+        m07_facts::{FactReferences, FactsShift},
+        m09_pub::PublicationReferences,
         m10_tr::{TranslationLinks, TranslationPlaces, TranslationVersions},
     },
 };
@@ -66,6 +71,17 @@ pub(crate) const DOC_LANGUAGE: &[&dyn DocLanguageHook] = &[&TranslationLinks];
 
 /// Mô-đun đưa bản dịch theo Bản thảo vừa thành Chương.
 pub(crate) const DRAFT_CHAPTER: &[&dyn DraftChapterHook] = &[&TranslationPlaces];
+
+/// Mô-đun trả lời «đang trỏ tới tài liệu, tới Chương này bằng gì» khi sao chép Bản thảo và hoàn tác «Tạo Chương» (P-G44).
+pub(crate) const DRAFT_REFERENCES: &[&dyn DraftReferenceHook] = &[
+    &IdeaReferences,
+    &WikiReferences,
+    &RelationReferences,
+    &TimelineReferences,
+    &PropositionReferences,
+    &FactReferences,
+    &PublicationReferences,
+];
 
 /// Mô-đun chép dữ liệu của phiên bản sang phiên bản mới sao từ nó.
 pub(crate) const VERSION: &[&dyn VersionHook] = &[&TranslationVersions];

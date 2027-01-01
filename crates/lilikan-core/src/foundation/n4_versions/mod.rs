@@ -70,13 +70,15 @@ pub(crate) struct Revision {
     pub(super) save_kind: String,
 }
 
-/// Tạo v1, revision trắng, tip và head trong giao dịch tạo Doc. Bản trắng chưa tính là lần ghi nội dung.
+/// Tạo v1, revision đầu, tip và head trong giao dịch tạo Doc. `is_content_write` sai với bản trắng: nó chưa
+/// tính là lần ghi nội dung. Bản sao của bài đã viết thì đúng, để tìm kiếm và tiến độ thấy chữ của nó.
 pub(super) fn initialize(
     tx: &Transaction<'_>,
     context_id: ContextId,
     doc_id: DocId,
     scope_id: Uuid,
     content: Value,
+    is_content_write: bool,
     now: UtcMs,
 ) -> Result<Revision, AppError> {
     let blob = ContentBlob::from_content(content)?;
@@ -96,19 +98,41 @@ pub(super) fn initialize(
         params![revision.version_id.as_bytes(), doc_id.to_bytes(), now],
     )?;
     blob.store(tx)?;
-    insert_revision(tx, &revision, false, now)?;
+    insert_revision(tx, &revision, is_content_write, now)?;
     insert_tip(tx, &revision)?;
     tx.execute(
-        "INSERT INTO doc_heads (context_id, doc_id, main_version_id, working_revision_id)
-         VALUES (?1, ?2, ?3, ?4)",
+        "INSERT INTO doc_heads (context_id, doc_id, main_version_id, working_revision_id,
+                                last_content_write_utc_ms)
+         VALUES (?1, ?2, ?3, ?4, ?5)",
         params![
             context_id.to_bytes(),
             doc_id.to_bytes(),
             revision.version_id.as_bytes(),
             revision.revision_id.as_bytes(),
+            is_content_write.then_some(now),
         ],
     )?;
     Ok(revision)
+}
+
+/// Phiên bản duy nhất của Doc khi lịch sử còn đúng như lúc [`initialize`] ghi `revision_id`: một phiên bản chưa
+/// đặt tên, một mốc, không ghim. Trống khi đã có gì thêm.
+pub(super) fn untouched_version(
+    conn: &Connection,
+    doc_id: DocId,
+    revision_id: Uuid,
+) -> Result<Option<Uuid>, AppError> {
+    Ok(conn
+        .query_row(
+            "SELECT v.version_id FROM doc_revisions r JOIN doc_versions v USING (doc_id, version_id)
+             WHERE r.doc_id = ?1 AND r.revision_id = ?2 AND v.label IS NULL
+               AND (SELECT count(*) FROM doc_revisions WHERE doc_id = ?1) = 1
+               AND (SELECT count(*) FROM doc_versions WHERE doc_id = ?1) = 1
+               AND NOT EXISTS (SELECT 1 FROM doc_pins WHERE revision_id = ?2)",
+            params![doc_id.to_bytes(), revision_id.as_bytes()],
+            |row| row.get(0).map(Uuid::from_bytes),
+        )
+        .optional()?)
 }
 
 /// Đọc mốc làm việc của Doc trong ảnh chụp của bên gọi. Trả `notfound.object` nếu đích không có đầu.

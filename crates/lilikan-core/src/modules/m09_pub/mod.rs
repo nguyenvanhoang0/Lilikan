@@ -7,6 +7,8 @@ mod codec;
 pub mod commands;
 pub use codec::PubPackageCodec;
 mod corrections;
+mod draft_references;
+pub use draft_references::PublicationReferences;
 mod language;
 mod marks;
 mod progress;

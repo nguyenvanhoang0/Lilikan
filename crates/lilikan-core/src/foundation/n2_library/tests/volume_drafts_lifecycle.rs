@@ -1459,5 +1459,7 @@ fn adjacent_undo_skips_purged_stub_draft_without_failing_volume_restore() {
 }
 pub(super) mod archive_commands;
 mod archive_numbers;
+mod draft_copy;
+mod draft_to_chapter_undo;
 mod drafts_move;
 mod undo_volume;

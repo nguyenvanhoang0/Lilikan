@@ -3,6 +3,8 @@
 //! Chủ của các bảng ghi ở `docs/phat-trien/sqlite/so_chu_so_huu.toml`. Đặc tả: `docs/quy-trinh/chi-duong.md`.
 
 mod change;
+mod draft_references;
+pub use draft_references::FactReferences;
 mod history;
 mod shift;
 pub use shift::FactsShift;

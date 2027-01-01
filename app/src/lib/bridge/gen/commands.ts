@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 2dc4b05f5bf0703086376be8c1383a6e34270c2149795bb48da0133f054f8243
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 4e5b69f168e899034da39fec111056f224caa16f63cc52843216a87ab1ba1837
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 import { invoke } from "@tauri-apps/api/core";
@@ -222,14 +222,22 @@ import type { LibChaptersMoveReq } from "../../types/gen/LibChaptersMoveReq";
 import type { LibChaptersMoveRes } from "../../types/gen/LibChaptersMoveRes";
 import type { LibChaptersMoveUndoReq } from "../../types/gen/LibChaptersMoveUndoReq";
 import type { LibChaptersMoveUndoRes } from "../../types/gen/LibChaptersMoveUndoRes";
+import type { LibDocOriginGetReq } from "../../types/gen/LibDocOriginGetReq";
+import type { LibDocOriginGetRes } from "../../types/gen/LibDocOriginGetRes";
 import type { LibDocPlaceGetReq } from "../../types/gen/LibDocPlaceGetReq";
 import type { LibDocPlaceGetRes } from "../../types/gen/LibDocPlaceGetRes";
+import type { LibDraftCopyReq } from "../../types/gen/LibDraftCopyReq";
+import type { LibDraftCopyRes } from "../../types/gen/LibDraftCopyRes";
+import type { LibDraftCopyUndoReq } from "../../types/gen/LibDraftCopyUndoReq";
+import type { LibDraftCopyUndoRes } from "../../types/gen/LibDraftCopyUndoRes";
 import type { LibDraftListReq } from "../../types/gen/LibDraftListReq";
 import type { LibDraftListRes } from "../../types/gen/LibDraftListRes";
 import type { LibDraftMoveReq } from "../../types/gen/LibDraftMoveReq";
 import type { LibDraftMoveRes } from "../../types/gen/LibDraftMoveRes";
 import type { LibDraftToChapterReq } from "../../types/gen/LibDraftToChapterReq";
 import type { LibDraftToChapterRes } from "../../types/gen/LibDraftToChapterRes";
+import type { LibDraftToChapterUndoReq } from "../../types/gen/LibDraftToChapterUndoReq";
+import type { LibDraftToChapterUndoRes } from "../../types/gen/LibDraftToChapterUndoRes";
 import type { LibDraftsMoveReq } from "../../types/gen/LibDraftsMoveReq";
 import type { LibDraftsMoveRes } from "../../types/gen/LibDraftsMoveRes";
 import type { LibDraftsMoveUndoReq } from "../../types/gen/LibDraftsMoveUndoReq";
@@ -1175,8 +1183,20 @@ export function libChaptersMoveUndo(req: LibChaptersMoveUndoReq): Promise<LibCha
   return invoke<LibChaptersMoveUndoRes>("lib_chapters_move_undo", { req }).catch(throwAppError);
 }
 
+export function libDocOriginGet(req: LibDocOriginGetReq): Promise<LibDocOriginGetRes> {
+  return invoke<LibDocOriginGetRes>("lib_doc_origin_get", { req }).catch(throwAppError);
+}
+
 export function libDocPlaceGet(req: LibDocPlaceGetReq): Promise<LibDocPlaceGetRes> {
   return invoke<LibDocPlaceGetRes>("lib_doc_place_get", { req }).catch(throwAppError);
+}
+
+export function libDraftCopy(req: LibDraftCopyReq): Promise<LibDraftCopyRes> {
+  return invoke<LibDraftCopyRes>("lib_draft_copy", { req }).catch(throwAppError);
+}
+
+export function libDraftCopyUndo(req: LibDraftCopyUndoReq): Promise<LibDraftCopyUndoRes> {
+  return invoke<LibDraftCopyUndoRes>("lib_draft_copy_undo", { req }).catch(throwAppError);
 }
 
 export function libDraftList(req: LibDraftListReq): Promise<LibDraftListRes> {
@@ -1189,6 +1209,10 @@ export function libDraftMove(req: LibDraftMoveReq): Promise<LibDraftMoveRes> {
 
 export function libDraftToChapter(req: LibDraftToChapterReq): Promise<LibDraftToChapterRes> {
   return invoke<LibDraftToChapterRes>("lib_draft_to_chapter", { req }).catch(throwAppError);
+}
+
+export function libDraftToChapterUndo(req: LibDraftToChapterUndoReq): Promise<LibDraftToChapterUndoRes> {
+  return invoke<LibDraftToChapterUndoRes>("lib_draft_to_chapter_undo", { req }).catch(throwAppError);
 }
 
 export function libDraftsMove(req: LibDraftsMoveReq): Promise<LibDraftsMoveRes> {

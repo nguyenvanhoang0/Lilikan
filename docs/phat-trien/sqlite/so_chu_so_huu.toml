@@ -219,6 +219,11 @@ chu = "n3"
 dong_goi = "pham_vi"
 migration = "workspace/nen/0003_n3_soan_thao.sql"
 
+[workspace.doc_origins]
+chu = "n2"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0023_n2_sao_chep_ban_thao.sql"
+
 [workspace.doc_pins]
 chu = "n4"
 dong_goi = "pham_vi"

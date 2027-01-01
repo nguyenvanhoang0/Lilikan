@@ -41,6 +41,7 @@ use super::*;
 use crate::{state::utc_now_ms, vault::recheck_stories};
 
 mod calendar;
+mod draft_references;
 mod places;
 mod proposition;
 mod recheck;

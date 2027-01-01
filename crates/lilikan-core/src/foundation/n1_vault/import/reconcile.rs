@@ -934,7 +934,9 @@ impl<'a> Reconciliation<'a> {
             Some("chapter_placement" | "work_progress" | "chapter_note") => {
                 self.decision_for_object(uuid(original, "chapter_id")?)
             }
-            Some("doc_placement" | "doc_head") => self.doc_decision(uuid(original, "doc_id")?),
+            Some("doc_placement" | "doc_head" | "doc_origin") => {
+                self.doc_decision(uuid(original, "doc_id")?)
+            }
             Some("provenance") => self.doc_decision(uuid(original, "dest_object_id")?),
             Some(kind) if is_config_kind(kind) => self.config_decision(original),
             _ => self
@@ -1467,12 +1469,14 @@ fn core_reference_kind<'a>(record: &'a Value, field: &str) -> Option<&'a str> {
         | "object_id"
         | "root_object_id"
         | "source_object_id"
+        | "origin_doc_id"
         | "dest_object_id"
         | "link_object_id"
         | "scene_id" => OBJECTS,
         "revision_id"
         | "working_revision_id"
         | "source_revision_id"
+        | "origin_revision_id"
         | "parent_revision_id"
         | "base_revision_id" => "doc_revision",
         "anchor_id" | "fork_anchor_id" => "text_anchor",
