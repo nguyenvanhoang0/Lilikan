@@ -212,7 +212,10 @@ test("B03-R1 returning to the shelf restores focus and scroll position", async (
   await page.keyboard.press("Enter");
   await expect(page.getByText("Trang 2 / 3")).toBeVisible();
   await expect(storyCards(page).last().getByRole("link")).toBeFocused();
-  await expect.poll(() => pageTop(page)).toBe(scrollBefore);
+  // Chiều cao thẻ có phần lẻ nên vị trí cuộn làm tròn lệch nhiều nhất 1 px.
+  await expect
+    .poll(async () => Math.abs((await pageTop(page)) - scrollBefore))
+    .toBeLessThanOrEqual(1);
 });
 
 // B03-R2: hai ngưỡng bề rộng của vỏ — dưới 1.024 px kiểu Phẳng (quyết định P-B02 05/12),

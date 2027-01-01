@@ -260,7 +260,7 @@ test("case 6: the key opens the box on every screen, with the story preselected"
     ["#/library", "Thư viện", heading("Thư viện")],
     [`#/story/${id}`, "Truyện chưa đặt tên", heading("Truyện chưa đặt tên")],
     [`#/p/timeline?story=${id}`, "Truyện chưa đặt tên", heading("Timeline")],
-    ["#/p/wiki", "Thư viện", button(page, "+ Tạo hồ sơ")],
+    ["#/library?tab=wiki", "Thư viện", button(page, "+ Tạo hồ sơ")],
     ["#/settings", "Thư viện", heading("Cài đặt")],
     ["#/search", "Thư viện", heading("Tìm kiếm")],
   ];

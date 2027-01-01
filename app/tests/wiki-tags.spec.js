@@ -94,7 +94,14 @@ async function open(page, url, profiles = PAIR, faults = []) {
           JSON.stringify({
             stories: [
               {
-                story: { story_id: story, title: "Mùa gió chướng" },
+                story: {
+                  story_id: story,
+                  title: "Mùa gió chướng",
+                  description: null,
+                  cover_asset_id: null,
+                  created_utc_ms: 0,
+                  updated_utc_ms: 0,
+                },
                 context_id: "00000000-0000-0000-0004-000000000000",
                 volumes: [],
               },

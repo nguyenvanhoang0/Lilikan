@@ -455,7 +455,12 @@ test("undo waits for archive refresh and ignores unrelated draft errors", async 
   await start(page);
   await capture(page);
   await capture(page, "Ý khác");
-  await fault(page, { command: "ideaList", hold: true });
+  // Không giữ lượt đếm cho số trên tab của Thư viện, chỉ giữ lượt đọc danh sách.
+  await fault(page, {
+    command: "ideaList",
+    match: { limit: 24 },
+    hold: true,
+  });
   await button(detail(page), "Lưu trữ").click();
   await expect
     .poll(() => page.evaluate(() => window.lilikanSample.held.length))

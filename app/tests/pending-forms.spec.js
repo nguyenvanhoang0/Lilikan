@@ -554,7 +554,7 @@ test("P-F25 case 1b: going back while the vault question is open answers it as s
   await other(page).click();
   await expect(question(page, VAULT)).toBeVisible();
   await page.evaluate(() => history.back());
-  await expect.poll(() => hash(page)).toBe("#/p/ideas");
+  await expect.poll(() => hash(page)).toBe("#/library?tab=ideas");
   await expect(questions(page)).toHaveCount(0);
   expect(await calls(page, "vaultOpen")).toHaveLength(1);
   // Lượt đổi kho đã khép: nút dùng lại được và chữ còn nguyên.

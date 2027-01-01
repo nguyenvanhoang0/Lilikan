@@ -235,7 +235,8 @@ test("HD-174 a retried first read lands on the title", async ({ page }) => {
       held: [],
       faults: [
         { command: "tlViewGet", callNumber: 1, code: "db.busy" },
-        { command: "tlTimelineAllList", callNumber: 3, code: "db.busy" },
+        // Lượt 3 đếm cho số trên tab của Thư viện (phiếu P-F97).
+        { command: "tlTimelineAllList", callNumber: 4, code: "db.busy" },
       ],
     };
   });
@@ -244,7 +245,9 @@ test("HD-174 a retried first read lands on the title", async ({ page }) => {
   await expect(title(page)).toBeFocused();
   await page.evaluate(() => (globalThis.location.hash = "#/p/timelines"));
   await button(page, "Thử lại").click();
-  await expect(page.getByRole("heading", { level: 2 }).first()).toBeFocused();
+  await expect(
+    page.getByRole("tabpanel").getByRole("heading", { level: 2 }).first(),
+  ).toBeFocused();
 });
 
 test("HD-175 a named volume also shows its number", async ({ page }) => {

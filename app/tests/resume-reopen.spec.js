@@ -448,8 +448,8 @@ test("P-F20 case 8b: the row cannot be read, the way to the archive stays", asyn
   await reopen(page);
   await expect(line(page)).toContainText("Chỗ viết lần trước đã vào Lưu trữ");
   await button(line(page), "Xem trong Lưu trữ").click();
-  // Ca 11: mục đã được lấy lại trước khi bấm.
+  // Ca 11: mục đã rời Lưu trữ trước khi bấm; trang không biết nó đi đâu (phiếu P-F97, ca 5).
   await expect(page.locator("[data-toast]")).toContainText(
-    "Mục này đã được lấy lại",
+    "Mục này không còn trong Lưu trữ.",
   );
 });
