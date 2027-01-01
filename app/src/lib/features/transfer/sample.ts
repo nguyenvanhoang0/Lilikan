@@ -34,6 +34,7 @@ function item(
     edited: null,
     copy_blocked: null,
     take_blocked: null,
+    kept: [],
     ...extra,
   };
 }

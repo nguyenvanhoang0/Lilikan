@@ -25,8 +25,8 @@
 | 10 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 105–125 | 105–125 | 113 |
 | 11 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 386–466 | 386–466 | 289 |
 | 12 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 30–62 | 30–62 | 175 |
-| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 448–464 | 448–464 | 78 |
-| 14 | `crates/lilikan-core/tests/import_package/reconciliation.rs` | dòng 143–195 | 143–195 | 138 |
+| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 448–464 | 448–464 | 47 |
+| 14 | `crates/lilikan-core/tests/import_package/reconciliation.rs` | dòng 143–195 | 143–195 | 177 |
 | 15 | `app/src/lib/features/propositions/propositions.ts` | dòng 305–320 | 305–320 | 91 |
 | 16 | `app/src/lib/features/propositions/propositions.ts` | dòng 455–464 | 455–464 | 33 |
 | 17 | `app/src/lib/features/timeline/timeline.ts` | dòng 248–260 | 248–260 | 55 |

@@ -9,14 +9,14 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G85`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G85`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/import_export.rs` | dòng 300–400 | 300–400 | 257 |
-| 2 | `docs/phieu/P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md` | dòng 24–55 | 24–55 | 367 |
+| 2 | `docs/phieu/P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md` | dòng 24–55 | 24–55 | 405 |
 | 3 | `docs/phieu/P-A90-xuat-mot-truyen-thanh-goi-zip.md` | dòng 25–70 | 25–70 | 838 |
-| 4 | `docs/phieu/P-G73-giu-ban-truoc-khi-nang-cap-kho.md` | dòng 25–70 | 25–70 | 459 |
+| 4 | `docs/phieu/P-G73-giu-ban-truoc-khi-nang-cap-kho.md` | dòng 25–70 | 25–70 | 535 |
 
 ## Mục tiêu
 
@@ -49,7 +49,7 @@ Nhập gói từ máy kia, chọn nhận bản trong gói cho «Ông Sáu». Hô
 
 ## Hợp đồng
 
-- **Phiên đầu chỉ nộp kế hoạch.** Bản giữ là gói .zip thường của [P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md), đặt ở vùng dữ liệu của app, cạnh bản giữ của [P-G73](P-G73-giu-ban-truoc-khi-nang-cap-kho.md).
+- **Kế hoạch ghi ở thân PR, không dừng chờ duyệt (`lam-tu-dong.md` §4).** Bản giữ là gói .zip thường của [P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md), đặt ở vùng dữ liệu của app, cạnh bản giữ của [P-G73](P-G73-giu-ban-truoc-khi-nang-cap-kho.md).
 - «Bị thay hẳn» là loại mục mà lõi ghi đè không tạo phiên bản, theo đúng bảng P-F98 đã lập ở Bàn giao; một hàm ở lõi trả lời, không liệt kê ở màn.
 - Nằm trong cùng một việc với lượt nhập; biên nhận ghi tên các bản giữ để màn kết quả nói «Đã giữ bản trước khi nhập».
 

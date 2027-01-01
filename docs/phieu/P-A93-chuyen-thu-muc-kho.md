@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-29 18:22 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu.
-- **Bản sửa của** Không có. Gộp P-E77 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 18:17, câu 3 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md): tạo sẵn kho ở lần đầu thì phải đổi chỗ được về sau. KHO-03, [đặc tả 02/12 §5](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#kho). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md). TL sửa 31/12 theo duyệt [#1522](https://github.com/nguyenvanhoang0/Lilikan/pull/1522). TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). Ca 7b là nơi duy nhất nhận việc nơi lưu trùng thư mục kho; P-G59 đã bỏ ca trùng. TL sửa 31/12 theo mô phỏng [#1775](https://github.com/nguyenvanhoang0/Lilikan/pull/1775).
+- **Bản sửa của** Không có. Gộp P-E77 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 18:17, câu 3 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md): tạo sẵn kho ở lần đầu thì phải đổi chỗ được về sau. KHO-03, [đặc tả 02/12 §5](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#kho). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md). TL sửa 31/12 theo duyệt [#1522](https://github.com/nguyenvanhoang0/Lilikan/pull/1522). TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). Ca 7b là nơi duy nhất nhận việc nơi lưu trùng thư mục kho; P-G59 đã bỏ ca trùng. TL sửa 31/12 theo mô phỏng [#1775](https://github.com/nguyenvanhoang0/Lilikan/pull/1775). TL sửa 31/12 theo mô phỏng [#1782](https://github.com/nguyenvanhoang0/Lilikan/pull/1782). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #1775 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #1782 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E90](P-E90-noi-lai-thu-muc-kho.md) đã gộp #1522); **Mở khóa** —
 
 ## Mục lục đọc
@@ -44,6 +44,7 @@ Kho ở `C:\Users\Hạnh\Lilikan` có 1,8 GB bản sao lưu. Chuyển sang `D:\V
 | 1 | Ca ở Mục tiêu | như Mục tiêu, tổng kiểm hai bên bằng nhau |
 | 2 | Hủy, rút ổ, hết chỗ, mất điện ở từng bước | đích cũ còn hiệu lực; phần chép dở nhận ra được và dọn ở lượt sau |
 | 3 | Đích không trống, đích trong OneDrive, đích nằm trong chỗ cũ, đích chính là chỗ cũ | từ chối trước khi chép, mỗi loại một lý do |
+| 3b | Đích là thư mục **cũ** của chính kho này (chuyển C: sang D:, nay muốn về C:) | vẫn từ chối, nói rõ «Đây là chỗ cũ của kho này, còn bản sao lưu tới ngày…», kèm «Mở thư mục này», «Chọn thư mục khác…» |
 | 4 | Đích đã có bản sao lưu của kho khác | từ chối |
 | 5 | Một tệp ở chỗ cũ hỏng | dừng, nêu tệp; không đổi đích |
 | 6 | Gửi lại cùng `op_id` sau khi xong; mở lại app sau khi bị ngắt ngay sau bước đổi đích | kết quả cũ; kho ở chỗ mới |
@@ -53,7 +54,7 @@ Kho ở `C:\Users\Hạnh\Lilikan` có 1,8 GB bản sao lưu. Chuyển sang `D:\V
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/rebuild/` (hàm chuyển) và bộ thử; `n1_vault/backup/support.rs`, `import/directory.rs` (gom phép nhận ra OneDrive, Dropbox về một hàm); `src-tauri/src/backup.rs`, `backup/manual.rs`, `backup/automatic.rs`, `vault/relink.rs`, `vault/desktop.rs`, `main.rs` và bộ thử; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh ở Hợp đồng; mô tả `vault_job_cancel`, trường mới của `vault_folder_show`; phiếu cho phép); tệp sinh. Không migration. `app/src/lib/features/library/LibraryPage.svelte` (nút «Đổi chỗ…»). Cộng Phạm vi sửa của các phần sau.
+`crates/lilikan-core/src/foundation/n1_vault/rebuild/` (hàm chuyển) và bộ thử; `n1_vault/backup/support.rs`, `import/directory.rs` (gom phép nhận ra OneDrive, Dropbox về một hàm); `src-tauri/src/backup.rs`, `backup/manual.rs`, `backup/automatic.rs`, `vault/relink.rs`, `vault/desktop.rs`, `main.rs` và bộ thử; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh ở Hợp đồng; mô tả `vault_job_cancel`, thêm mục `vault_folder_show`, nay chưa có trong tệp, `vault_folder` thành tùy chọn khi có `job_id`; phiếu cho phép); tệp sinh. Không migration. `app/src/lib/features/library/LibraryPage.svelte` (nút «Đổi chỗ…»). Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
@@ -64,7 +65,7 @@ Kho ở `C:\Users\Hạnh\Lilikan` có 1,8 GB bản sao lưu. Chuyển sang `D:\V
 - Việc nền **không** dùng nguyên `start_folder_job`, vì hàm đó không truyền cờ hủy và không báo tiến độ. Hủy được giữa hai tệp; từ bước đổi đích trở đi thì không hủy.
 - Bất biến 5: giữ `automatic.begin_manual()` suốt lượt chuyển, không khóa hàng ghi của kho trong lúc chép.
 - Ca 7b áp cho cả `vault_move` lẫn nối lại (`relink.rs`): so bằng `same_folder`, trùng thì đặt `backup.destination` về trống.
-- Chỗ trống ở đích đo bằng hàm hệ điều hành (`GetDiskFreeSpaceExW`, `statvfs`) ở `n1_vault/rebuild/`, không thêm thư viện; không đo được thì trả trống và màn ghi «chưa rõ chỗ trống».
+- Chỗ trống ở đích đo bằng `fs2::available_space` đã có sẵn (`n1_vault/backup/mod.rs` đang dùng), không gọi thẳng hàm hệ điều hành vì repo cấm `unsafe`; không đo được thì trả trống và màn ghi «chưa rõ chỗ trống».
 - «Mở thư mục cũ»: `vault_folder_show` nhận thêm `job_id`, mở đúng thư mục cũ ghi ở biên nhận của việc đó; không nhận đường dẫn từ giao diện.
 - Nối nút «Đổi chỗ…» ở dòng chỗ đặt kho của Thư viện ([P-E78](P-E78-lan-dau-mo-app-viet-ngay.md)), khối `data-vault-place` của `LibraryPage.svelte`.
 

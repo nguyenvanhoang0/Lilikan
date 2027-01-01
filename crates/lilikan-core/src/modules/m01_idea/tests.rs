@@ -1024,6 +1024,7 @@ fn rejects_old_title_at_the_same_revision_and_keeps_the_committed_edit() {
 
 mod anchor_save;
 mod common_word;
+mod draft_moves;
 mod m17;
 pub(super) mod m26;
 mod package;
@@ -1040,7 +1041,8 @@ fn idea_page(vault: &Vault, mut filters: serde_json::Value) -> serde_json::Value
         filters["limit"] = 24.into();
     }
     let request = serde_json::from_value(filters).unwrap();
-    serde_json::to_value(commands::idea_list(vault, request).unwrap()).unwrap()
+    serde_json::to_value(commands::idea_list(vault, &use_list::Scenes::default(), request).unwrap())
+        .unwrap()
 }
 
 // Nghiệm thu P-B46: lọc riêng và kết hợp, phân trang trùng giờ, giữ dấu thẻ.
@@ -1104,7 +1106,10 @@ fn idea_page_rejects_both_tags() {
     }))
     .unwrap();
     assert_eq!(
-        commands::idea_list(&vault, req).err().unwrap().code,
+        commands::idea_list(&vault, &use_list::Scenes::default(), req)
+            .err()
+            .unwrap()
+            .code,
         "input.invalid"
     );
 }
@@ -1177,7 +1182,7 @@ fn idea_page_query_count() {
                 }))?;
                 let req = serde_json::from_value(serde_json::json!({"archived":false,"limit":24}))
                     .unwrap();
-                let rows = ideas::read_page(&vault, conn, &req)?;
+                let rows = ideas::read_page(&vault, conn, &req, None)?;
                 Ok(serde_json::to_value(rows).unwrap())
             })
             .unwrap();

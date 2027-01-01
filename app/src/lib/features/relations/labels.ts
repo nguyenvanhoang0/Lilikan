@@ -1,5 +1,6 @@
 // Chữ của mốc, khoảng và câu quan hệ (phiếu P-E37).
 import { t } from "../../i18n/translate";
+import type { FamilyEdge, Kin } from "./family";
 import {
   boundKey,
   type Bound,
@@ -89,4 +90,43 @@ export function inverseSentence(
         target: profileName(board, relation.source_id),
       })
     : null;
+}
+
+function eitherOf(words: readonly string[]): string {
+  const last = words.at(-1) ?? "";
+  return words.length < 2
+    ? last
+    : t("relations.kin.or", { first: words.slice(0, -1).join(", "), last });
+}
+
+// «bác hoặc chú», hoặc đường đi «cha của ông nội» khi bảng xưng hô không có từ.
+export function kinText(kin: Kin | null): string {
+  const word = (code: string) => t(`relations.term.${code}`);
+  if (!kin) return t("relations.kin.not_computed");
+  if (kin.terms.length > 0) return eitherOf(kin.terms.map(word));
+  return kin.path
+    .map(word)
+    .reduceRight((base, who) => t("relations.kin.of", { who, base }));
+}
+
+// Kiểu của cạnh gia đình, tình trạng ở mốc, rồi khoảng.
+export function familyEdgeText(
+  board: RelationBoard,
+  { relation, type, kind, former, uncertain }: FamilyEdge,
+): string {
+  const name =
+    kind === "parent"
+      ? (relation.variant ?? type.variants?.[0] ?? type.name)
+      : type.name;
+  const state = former
+    ? t("relations.family_tree.former", { relation: name })
+    : uncertain
+      ? t("relations.map.uncertain", { relation: name })
+      : name;
+  return relation.spans.length === 0
+    ? state
+    : t("relations.family_tree.with_span", {
+        relation: state,
+        span: spansText(board, relation.spans),
+      });
 }
