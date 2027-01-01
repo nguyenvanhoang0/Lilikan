@@ -20,6 +20,7 @@
   import { tick, untrack, type Snippet } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import { t } from "../../i18n/translate";
+  import { appCommands } from "../../bridge/app-commands";
   import { newOpId } from "../../bridge/commands";
   import type { ArchiveRequest } from "../../bridge/archive-request";
   import type { Chapter } from "../../types/gen/Chapter";
@@ -32,6 +33,8 @@
   import type { StoryId } from "../../types/gen/StoryId";
   import type { Volume } from "../../types/gen/Volume";
   import type { VolumeId } from "../../types/gen/VolumeId";
+  import { firstPaint, type Settle } from "../../shell/first-paint.svelte";
+  import { remembered } from "../../shell/session-memory";
   import { showToast } from "../../shell/toast";
   import type { FeatureView } from "../../shell/registry";
   import Button from "../../ui/basic/Button.svelte";
@@ -56,11 +59,13 @@
   import DraftSection from "./DraftSection.svelte";
   import NewDraftButton from "./NewDraftButton.svelte";
   import CoverField from "./CoverField.svelte";
+  import { coverMemory } from "./cover-memory";
   import StoredImage from "./StoredImage.svelte";
   import { toAppError } from "../../workspace/autosave";
   import { serialReader } from "./serial-reader";
   import LoadError from "./LoadError.svelte";
   import StorySettingsDialog from "./StorySettingsDialog.svelte";
+  import { offerFirstChapterUndo } from "./first-chapter-undo";
   import ChapterList from "./ChapterList.svelte";
   import ChapterName from "./ChapterName.svelte";
   import { chapterCountText, volumeCountText, wordCountText } from "./counts";
@@ -133,7 +138,14 @@
     onarchive,
   }: Props = $props();
 
+  // Truyện, bản thảo và công cụ hiện cùng một nhịp (phiếu P-E79).
+  const paint = firstPaint();
+  const settleTimeline = paint.part();
+  const settleTerms = paint.part();
+  const commands = appCommands();
+
   const reader = new StoryReader({
+    part: (known) => paint.part(known),
     library: () => library,
     storyId: () => storyId,
     version: () => version,
@@ -205,31 +217,15 @@
     return shownFirst;
   });
 
-  // Hoàn tác giữ Truyện lúc đổi: bấm được cả khi trang đã sang Truyện khác hoặc đã gỡ.
   function settingsClosed(change: FirstChapterChange | null) {
     settingsOpen = false;
-    if (change === null) return;
-    const adapter = library;
-    const shown = storyId;
-    const opId = newOpId();
-    const undo = async () => {
-      let message: string;
-      let again = false;
-      try {
-        await adapter.setFirstChapter(opId, shown, change.own);
-        message = t("library.settings.first_undone");
-      } catch {
-        message = t("library.settings.first_undo_failed");
-        again = true;
-      }
-      onchanged();
-      showToast({ message, ...(again ? { onundo: () => void undo() } : {}) });
-    };
-    showToast({
-      message: t("library.settings.first_done", { number: change.number }),
-      onundo: () => void undo(),
-    });
+    if (change !== null)
+      offerFirstChapterUndo(library, storyId, change, () => onchanged());
   }
+
+  $effect(() => {
+    if (error !== null) paint.finish();
+  });
 
   $effect(() => {
     if (error === null || onmissing === undefined) return;
@@ -241,37 +237,50 @@
   const volumeIds = $derived(
     loaded?.story.volumes.map(({ volume_id }) => volume_id).join(" "),
   );
-  let timelineShown = $state(false);
+  // Lối vào công cụ giữ như lần đọc trước cho tới khi đọc lại xong; đọc lỗi thì không hiện.
+  const linkMemory = (tool: string) =>
+    remembered<boolean>(commands, `library.story-link:${tool}:${storyId}`);
+  function readLink(
+    tool: string,
+    read: () => Promise<boolean>,
+    settle: Settle,
+    show: (enabled: boolean) => void,
+  ) {
+    let current = true;
+    const memory = linkMemory(tool);
+    show(memory.data ?? false);
+    const done = (enabled: boolean) =>
+      settle(() => {
+        if (!current) return;
+        memory.data = enabled;
+        show(enabled);
+      });
+    void read().then(done, () => done(false));
+    return () => {
+      current = false;
+    };
+  }
+  let timelineShown = $state(untrack(() => linkMemory("tl").data ?? false));
   $effect(() => {
     if (volumeIds === undefined) return;
-    let current = true;
-    timelineShown = false;
     const volumes = volumeIds.split(" ").filter(Boolean) as VolumeId[];
-    void timelineEnabled(volumes).then(
-      (enabled) => {
-        if (current) timelineShown = enabled;
-      },
-      () => undefined,
+    return readLink(
+      "tl",
+      () => timelineEnabled(volumes),
+      settleTimeline,
+      (enabled) => (timelineShown = enabled),
     );
-    return () => {
-      current = false;
-    };
   });
 
-  let termsShown = $state(false);
-  $effect(() => {
-    let current = true;
-    termsShown = false;
-    void termsEnabled().then(
-      (enabled) => {
-        if (current) termsShown = enabled;
-      },
-      () => undefined,
-    );
-    return () => {
-      current = false;
-    };
-  });
+  let termsShown = $state(untrack(() => linkMemory("terms").data ?? false));
+  $effect(() =>
+    readLink(
+      "terms",
+      () => termsEnabled(),
+      settleTerms,
+      (enabled) => (termsShown = enabled),
+    ),
+  );
 
   let backLink = $state<HTMLAnchorElement>();
   let outsideHeading = $state<HTMLHeadingElement>();
@@ -294,6 +303,7 @@
   // Kiểu Lưới chỉ có ô sửa tên cho Quyển vừa tạo.
   let gridRename = $state<VolumeId | null>(null);
 
+  const images = coverMemory(commands);
   const readVolumeCover = serialReader((assetId) => library.readImage(assetId));
 
   // Truyện vừa đổi từ trang khác thì bản thảo cũng có thể đã rời đi hoặc trở lại.
@@ -415,39 +425,29 @@
     });
   }
 
-  async function changeCover(shown: StoryRead, opId: OpId, cover: CoverChange) {
-    const { story } = shown.story;
-    const changed = await library.changeStoryCover(opId, story.story_id, cover);
-    story.cover_asset_id = changed.cover_asset_id;
-  }
-
-  async function renameStory(shown: StoryRead, opId: OpId, title: string) {
-    shown.story.story = await library.renameStory(
-      opId,
-      shown.story.story.story_id,
-      title,
+  const changeCover = (id: StoryId, opId: OpId, cover: CoverChange) =>
+    reader.write(
+      id,
+      (adapter) => adapter.changeStoryCover(opId, id, cover),
+      ({ story: { story } }, { cover_asset_id }) => {
+        story.cover_asset_id = cover_asset_id;
+      },
     );
-  }
 
-  async function renameVolume(volume: Volume, opId: OpId, title: string) {
-    const renamed = await library.renameVolume(
-      opId,
-      storyId,
-      volume.volume_id,
-      title,
+  const renameStory = (id: StoryId, opId: OpId, title: string) =>
+    reader.write(
+      id,
+      (adapter) => adapter.renameStory(opId, id, title),
+      (read, renamed) => {
+        read.story.story = renamed;
+      },
     );
-    volume.title = renamed.title;
-  }
 
-  async function renameChapter(opId: OpId, chapter: Chapter, title: string) {
-    const renamed = await library.renameChapter(
-      opId,
-      storyId,
-      chapter.chapter_id,
-      title,
-    );
-    chapter.title = renamed.title;
-  }
+  const renameVolume = ({ volume_id }: Volume, opId: OpId, title: string) =>
+    reader.renameVolume(storyId, volume_id, opId, title);
+
+  const renameChapter = (opId: OpId, { chapter_id }: Chapter, title: string) =>
+    reader.renameChapter(storyId, chapter_id, opId, title);
 
   // F2 ở dòng Quyển; ô sửa nằm ngoài `<summary>` nên dòng gọi sang.
   function volumeKeys(event: KeyboardEvent, volumeId: VolumeId) {
@@ -507,7 +507,7 @@
   </h2>
 {/snippet}
 
-<article class="story">
+<article class="story" class:waiting={!paint.shown}>
   <a class="back" href={libraryHref} bind:this={backLink}>
     {t("library.story.back")}
   </a>
@@ -525,6 +525,9 @@
   {:else}
     {@const shown = loaded}
     {@const story = loaded.story}
+    {#if reader.staleError !== null}
+      <ErrorState error={reader.staleError} onretry={() => reader.retry()} />
+    {/if}
     <header class="head">
       <CoverField
         {library}
@@ -535,7 +538,7 @@
         }}
         assetId={story.story.cover_asset_id}
         onchange={(opId: OpId, cover: CoverChange) =>
-          changeCover(shown, opId, cover)}
+          changeCover(story.story.story_id, opId, cover)}
         {readOnly}
       />
       <div class="facts">
@@ -545,7 +548,7 @@
           untitled={t("library.story.untitled")}
           {readOnly}
           onsave={(opId: OpId, title: string) =>
-            renameStory(shown, opId, title)}
+            renameStory(story.story.story_id, opId, title)}
         />
         <dl>
           <dt>{t("library.story.genre")}</dt>
@@ -723,6 +726,7 @@
                 <StoredImage
                   assetId={volume.cover_asset_id}
                   read={readVolumeCover}
+                  covers={images}
                   lazy
                 >
                   <small>
@@ -787,6 +791,7 @@
               <StoredImage
                 assetId={volume.cover_asset_id}
                 read={readVolumeCover}
+                covers={images}
                 lazy
               >
                 {volumeLabel(number)}
@@ -912,6 +917,11 @@
   .page-tabs > :global(.tabs > [role="tablist"] > [role="tab"]) {
     min-block-size: calc(var(--control-height) + var(--space-3));
     padding-inline: calc(var(--space-3) + var(--space-1) / 2);
+  }
+
+  /* Trong suốt chứ không gỡ: chỗ, focus và cuộn chạy như thường trong lúc đợi (phiếu P-E79). */
+  .story.waiting > :not(.back) {
+    opacity: 0;
   }
 
   .story {

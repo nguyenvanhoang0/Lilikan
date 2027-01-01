@@ -2,7 +2,10 @@
      trong khối này và thử lại không đọc lại cả trang. -->
 <script lang="ts">
   import { tick, untrack } from "svelte";
+  import { appCommands } from "../../bridge/app-commands";
   import { t } from "../../i18n/translate";
+  import { paintPart } from "../../shell/first-paint.svelte";
+  import { remembered } from "../../shell/session-memory";
   import type { DocTarget } from "../../types/gen/DocTarget";
   import type { Draft } from "../../types/gen/Draft";
   import type { LibDraftListRes } from "../../types/gen/LibDraftListRes";
@@ -36,7 +39,14 @@
   }: Props = $props();
 
   const headingId = $props.id();
-  let first = $state.raw<LibDraftListRes | null>(null);
+  const commands = appCommands();
+  const memoryOf = ({ context_id, volume_id }: DraftHome) =>
+    remembered<LibDraftListRes>(
+      commands,
+      `library.drafts:${context_id}:${volume_id ?? ""}`,
+    );
+  let first = $state.raw(untrack(() => memoryOf(home).data));
+  const settle = paintPart(untrack(() => first !== null));
   let error = $state.raw<unknown>(null);
   let attempt = $state(0);
   let heading = $state<HTMLHeadingElement>();
@@ -46,17 +56,20 @@
   $effect(() => {
     void attempt;
     let current = true;
-    first = null;
+    const memory = memoryOf(home);
+    first = memory.data;
     error = null;
     library.listDrafts(home, 0).then(
-      (result) => {
-        if (!current) return;
-        first = result;
-        void returnFocus();
-      },
-      (received: unknown) => {
-        if (current) error = received;
-      },
+      (result) =>
+        settle(() => {
+          if (!current) return;
+          first = memory.data = result;
+          void returnFocus();
+        }),
+      (received: unknown) =>
+        settle(() => {
+          if (current) error = received;
+        }),
     );
     return () => {
       current = false;
@@ -86,8 +99,9 @@
   </h2>
   {#if error !== null}
     <ErrorState {error} onretry={retry} />
-  {:else if first === null}
-    <LoadingState />
+  {/if}
+  {#if first === null}
+    {#if error === null}<LoadingState />{/if}
   {:else}
     <DraftList
       bind:this={list}

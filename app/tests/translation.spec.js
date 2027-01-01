@@ -360,6 +360,8 @@ test("every target is at least 24 px and stays inside its frame", async ({
 }) => {
   await page.setViewportSize({ width: 1100, height: 900 });
   await openView(page);
+  // Vùng khung hẹp nhất còn đủ hai khung; hẹp hơn thì xếp thành tab và khung gốc ẩn đi.
+  await setAreaWidth(page, 928);
   await openTranslation(page, /^EN v1/);
   const small = () =>
     page.evaluate(() =>

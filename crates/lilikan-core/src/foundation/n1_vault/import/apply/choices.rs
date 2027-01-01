@@ -48,7 +48,7 @@ impl ImportRun<'_> {
                 {
                     continue;
                 }
-                let mapped = plan.remap_module(record, codec);
+                let mapped = plan.remap_module(record, codec)?;
                 let accepted = if let Some(parent) = plan.child_parent(kind, id) {
                     self.loads_children(db, plan, name, parent)?
                 } else {

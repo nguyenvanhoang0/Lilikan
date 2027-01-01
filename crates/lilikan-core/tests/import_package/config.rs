@@ -1756,6 +1756,16 @@ fn quote_style_and_first_number_travel_with_the_story() {
         cfg_scope_set(&fixture.vault, req, 20).unwrap();
     };
     let chapter = add(&source).chapter_id;
+    let rename = |fixture: &Fixture, title: &str| {
+        let req = LibChapterUpdateReq {
+            op_id: OpId::new(),
+            story_id: story,
+            chapter_id: chapter,
+            title: Some(title.into()),
+        };
+        lib_chapter_update(&fixture.vault, req, 30).unwrap();
+    };
+    rename(&source, "Mở đầu");
     set(&source, "ed.quote_style", json!("straight"));
     set(&source, "lib.first_chapter_no", json!(41));
     let expected = (json!("straight"), json!(41), vec![Some(41)]);
@@ -1778,13 +1788,7 @@ fn quote_style_and_first_number_travel_with_the_story() {
     // Sao chép: bản mới mang giá trị của gói, bản ở máy giữ giá trị đã đổi.
     set(&restored, "ed.quote_style", json!("curly"));
     set(&restored, "lib.first_chapter_no", json!(7));
-    let changed = LibChapterUpdateReq {
-        op_id: OpId::new(),
-        story_id: story,
-        chapter_id: chapter,
-        title: Some("Bến Gió".into()),
-    };
-    lib_chapter_update(&restored.vault, changed, 30).unwrap();
+    rename(&restored, "Bến Gió");
     let preview = vault_import_preview(
         &restored.vault,
         &package,

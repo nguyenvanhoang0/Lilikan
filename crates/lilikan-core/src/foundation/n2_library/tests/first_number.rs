@@ -174,7 +174,7 @@ fn case_10_reading_3000_chapters_stays_within_a_tenth() {
     });
     let started = Instant::now();
     assert_eq!(numbers(vault, story_id)[2_999].0, Some(3_040));
-    println!(
+    eprintln!(
         "plain {plain:.2} ms, once {once:.2} ms, per row {per_row:.2} ms, whole read {:.2} ms",
         started.elapsed().as_secs_f64() * 1e3
     );

@@ -20,6 +20,7 @@
     DocEditor as DocEditorApi,
   } from "../lib/editor/create-editor";
   import { firstLine } from "../lib/features/library/draft-text";
+  import DamagedChapter from "./DamagedChapter.svelte";
   import LoadError from "../lib/features/library/LoadError.svelte";
   import SceneLayer from "../lib/features/scene-forms/SceneLayer.svelte";
   import { contentParagraphs } from "../lib/features/scene-forms/scenes";
@@ -803,6 +804,7 @@
 <div class="pane" bind:this={root}>
   {#if error !== null}
     <LoadError {error} {focusFallback} onretry={openAgain} />
+    <DamagedChapter {error} title={findTarget} />
   {:else if opened === null}
     {#if notice === "reloaded"}
       <IncidentOpening />

@@ -16,7 +16,7 @@
 | 1 | `crates/lilikan-core/src/foundation/n6_framework/configuration/setting.rs` | dòng 1–136 | 1–136 | 526 |
 | 2 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 93–99 | 93–99 | 38 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 620–662 | 620–662 | 231 |
-| 4 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 470–500 | 470–500 | 108 |
+| 4 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 470–500 | 470–500 | 132 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 105–138 | 105–138 | 238 |
 | 6 | `crates/lilikan-core/src/modules/m01_idea/use_targets.rs` | dòng 20–50 | 20–50 | 205 |
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/citations/reader.rs` | dòng 75–104 | 75–104 | 219 |
@@ -25,7 +25,7 @@
 | 10 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 170–210 | 170–210 | 71 |
 | 11 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 286–326 | 286–326 | 183 |
 | 12 | `app/src/lib/features/structure/renumber.ts` | dòng 20–45 | 20–45 | 130 |
-| 13 | `app/src/lib/features/structure/LiveChapters.svelte` | dòng 112–126 | 112–126 | 83 |
+| 13 | `app/src/lib/features/structure/LiveChapters.svelte` | dòng 112–126 | 112–126 | 81 |
 | 14 | `app/src/lib/features/library/draft-moves.ts` | dòng 86–112 | 86–112 | 152 |
 
 ## Mục tiêu
@@ -82,10 +82,10 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [x] Lõi: hai khóa, đánh số (còn ca 6, 9, 10, xem Bàn giao)
-- [ ] Hộp Cài đặt của Truyện, vùng viết
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Lõi: hai khóa, đánh số
+- [x] Hộp Cài đặt của Truyện, vùng viết
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -98,26 +98,33 @@ Các mục khác của Cài đặt của Truyện.
 
 ## Bàn giao
 
-**Trạng thái (1/1):** dừng ở mốc 150k token, phần lõi xong, phần giao diện chưa bắt đầu. PR giữ nháp. Đã đọc 14/14. Đọc thêm: `local.rs`, phần còn lại của `scope.rs` (nối khóa của máy).
+**Trạng thái (1/1):** xong lõi và giao diện, trừ ca 7b. Đã đọc 14/14. Đọc thêm: `local.rs`, phần còn lại của `scope.rs` (nối khóa của máy).
 
 **Đã làm**
 
-- `cfg_scope_set` nhận `ed.quote_style`, `lib.first_chapter_no`, chỉ ở Truyện. Kiểu ngoặc đọc theo thứ tự ở Hợp đồng, nối một chỗ ở `selections_at` nên bản chụp lúc tạo Truyện cũng theo máy; nguồn là `ScopeSource::Local`.
-- Đánh số: một đoạn SQL chung ở `n2_library/numbering.rs`, năm câu chép nhau nay dùng nó (trùng việc với ca 11 của P-G66). Trang Lưu trữ giữ cách tính riêng, chỉ cộng cùng phần số đầu.
-- `LibChapterListRes.first_chapter_no`; mô tả hai lệnh, danh mục, hai tài liệu; cầu mẫu nay luôn trả 1.
+- `cfg_scope_set` nhận `ed.quote_style`, `lib.first_chapter_no`, chỉ ở Truyện. Kiểu ngoặc nối một chỗ ở `selections_at`, nên bản chụp lúc tạo Truyện cũng theo máy.
+- Một đoạn SQL đánh số ở `n2_library/numbering.rs`, năm câu chép nhau nay dùng nó (trùng ca 11 của P-G66).
+- Trang Truyện có nút ⋯ với «Cài đặt của Truyện…». Kiểu ngoặc ghi ngay khi chọn; số đầu có xem trước, ghi xong hộp đóng và có Hoàn tác. Hoàn tác gửi `null` khi trước đó Truyện chưa đặt riêng.
+- Soạn thảo đọc kiểu ngoặc theo Truyện của từng khung, đọc lại sau mỗi lượt đổi. Chân trang dùng `position_no`.
 
-**Khác phiếu:** trang Lưu trữ cộng số đầu trong SQL, không gọi `read_scope_setting_including_archived`, để không đọc thiết lập theo từng Truyện. Đoạn SQL không xét Truyện đang dùng hay ở Lưu trữ nên kết quả như phiếu muốn.
+**Ca → bộ thử:** 2, 2a, 2b, 7, 8: `story_settings.rs` (lõi), `src-tauri/.../story_settings.rs`. 4, Lưu trữ, 10: `first_number.rs`. 9: `import_package/config.rs`. Số giống nhau ở mọi lệnh và cầu mẫu so với lõi: `src-tauri/.../story_settings.rs`, `sample-story-settings.test.js`, cùng tệp `p-g69/story-settings.json`. 1, 2b, 2c, 3, 4, 5, 5b, 7, 8: `story-settings.spec.js`; 5b còn ở `renumber.test.js`.
 
-**Ca đã có bộ thử:** 2, 2a, 2b, 7, 8 (`story_settings.rs`), 4 phần lõi, Chương ở Lưu trữ (`first_number.rs`). Chưa chạy các ca này trên mã cũ.
+**Chưa có**
 
-**Bộ thử cũ đổi kỳ vọng:** `scope_set.rs` ca 4 (hai khóa nay đặt được ở Truyện); `rebuild/tests/restore/library.rs` (ngoài Phạm vi sửa: mỗi Truyện nhận thêm hai khóa, 50 thành 54 dòng).
+- Ca 7b chờ P-G35 (#1797).
+- Ca 6: kho chưa có chỗ ghi số lúc đăng, [P-G88](P-G88-lan-dang-giu-so-chuong.md) thêm và nối ở ca 6 của phiếu đó.
 
-**Còn lại**
+**Khác phiếu:** trang Lưu trữ cộng số đầu trong SQL, không gọi `read_scope_setting_including_archived`, để không đọc thiết lập theo từng Truyện.
 
-1. Lõi: ca 9 (sao lưu, nhập gói, sao chép), ca 10 (đo 3.000 Chương), ca 6, kho chỉ đọc ở ca 8, một ca so số ở mọi lệnh trả số Chương.
-2. Giao diện: hộp «Cài đặt của Truyện» (A0 dòng 1638 tới 1652, 3114), mục ⋯, Hoàn tác, `numberChapters` và `previewNumber` nhận số đầu, `predictable` ở `LiveChapters.svelte`, `DocPane` truyền `quoteStyle` theo Truyện, câu ở Cài đặt soạn thảo, `cfgScopeSet` ở cầu và cầu mẫu, số đầu trong cầu mẫu, ca so cầu mẫu với lõi, nợ hình.
-3. Ca 7b chờ P-G35 (#1797).
+**Ngoài Phạm vi sửa:** `app/src/app/DocPane.svelte` (truyền kiểu ngoặc tới trình soạn), `tools/ci_scope.sh` (một dòng tệp mẫu).
 
-**Câu hỏi cho TL:** giới hạn 99.999 đang là hằng ở `setting.rs`, vì `tham_so_mac_dinh.toml` ngoài Phạm vi sửa. Có chuyển vào đó không?
+**Bộ thử cũ đổi kỳ vọng:** `scope_set.rs` ca 4; `rebuild/tests/restore/library.rs` (50 thành 54 dòng); `live-writing-settings.spec.js` (Truyện tạo trước khi đổi máy nay giữ kiểu đã nhận, đúng ca 2).
 
-**Tiêu hao:** 1 phiên, ngữ cảnh khoảng 150k; không đo được % hạn mức.
+**Chỗ lệch hình:** `no-hinh/P-G69.md`.
+
+**Câu hỏi cho TL**
+
+1. Giới hạn 99.999 là hằng ở `setting.rs` và `story-settings.ts`, vì `tham_so_mac_dinh.toml` ngoài Phạm vi sửa. Có chuyển vào đó không?
+2. Bài hồ sơ Wiki của Truyện vẫn theo kiểu ngoặc của máy, vì `wiki-edit/` ngoài Phạm vi sửa. Có cần theo Truyện không?
+
+**Tiêu hao:** 2 phiên; không đo được % hạn mức.

@@ -415,6 +415,38 @@ test("case 5b: moving and gathering preview the numbers the core will give", asy
     .toBe(true);
 });
 
+test("case 5b: a draft that becomes the first chapter takes the first number", async ({
+  page,
+}) => {
+  await seed(page, [], {
+    docs: {
+      draft: {
+        context_id: contextId(1),
+        version_id: "v",
+        revision_id: "r",
+        title: "Nháp",
+        draft: { volume_id: null },
+        content: { type: "doc", content: [{ type: "paragraph" }] },
+      },
+    },
+    storySettings: {
+      own: { [storyId(1)]: { [FIRST]: 41 } },
+      received: {},
+    },
+  });
+  await visit(page, storyUrl(1));
+  await page
+    .getByRole("button", { name: /^Tạo Chương từ/ })
+    .first()
+    .click();
+  const promote = page.getByRole("dialog", { name: "Tạo Chương từ «Nháp»" });
+  await button(promote, "Tiếp").click();
+  await expect(promote).toContainText("Chương 41");
+  await button(promote, "Tạo Chương").click();
+  await expect(toast(page)).toContainText("Đã tạo Chương 41 từ «Nháp».");
+  await expect.poll(() => chapterNumbers(page)).toEqual(["Chương 41"]);
+});
+
 test("case 7: a wrong number is refused in the field and never sent", async ({
   page,
 }) => {

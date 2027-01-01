@@ -235,6 +235,21 @@ fn shelf_card_without_writing_uses_the_story_time() {
     assert_eq!(unwritten.last_edited, bare.last_edited);
 }
 
+// Nghiệm thu P-F43, hàng 1: Tìm kiếm lấy phạm vi của từng Truyện ngay từ Kệ.
+#[test]
+fn shelf_card_carries_the_main_context_of_its_story() {
+    let test = TestVault::new();
+    let vault = test.vault();
+    let (first, ..) = sixteen_chapters(vault);
+    let (second, ..) = sixteen_chapters(vault);
+    assert_eq!(card(vault, first).context_id, main_context(vault, first));
+    assert_eq!(card(vault, second).context_id, main_context(vault, second));
+    assert_ne!(
+        card(vault, first).context_id,
+        card(vault, second).context_id
+    );
+}
+
 // Quyết định TL 31/12 trên #1564: Truyện chưa có bài nào đứng sau mọi Truyện đã viết, kể cả khi vừa đổi bìa.
 #[test]
 fn edited_sort_puts_unwritten_stories_after_written_ones() {
