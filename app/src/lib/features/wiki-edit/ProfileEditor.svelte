@@ -17,7 +17,7 @@
   import type { MenuItem } from "../../ui/overlay/menu";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import DroppedLine from "./DroppedLine.svelte";
-  import { guardRoute } from "./leave-guard";
+  import { guardRoute } from "../../shell/leave-guard";
   import {
     addItem,
     dropSection,

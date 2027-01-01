@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/writing-checks/checks.ts` | dòng 60–290 | 60–290 | 984 |
-| 2 | `app/src/lib/features/writing-checks/tokens.ts` | dòng 1–40 | 1–40 | 210 |
+| 1 | `app/src/lib/features/writing-checks/checks.ts` | dòng 60–290 | 60–290 | 1.011 |
+| 2 | `app/src/lib/features/writing-checks/tokens.ts` | dòng 1–40 | 1–40 | 200 |
 
 ## Mục tiêu
 

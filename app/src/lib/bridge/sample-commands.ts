@@ -134,9 +134,9 @@ import {
   type SampleSplit,
 } from "./sample-split";
 import { countWords } from "../editor/word-count";
-import { firstLine } from "../features/library/draft-text";
-import { placeIndex, volumeOrderPlace } from "../features/structure/renumber";
-import { DEFAULT_SHELF_PAGE_SIZE } from "../features/library/library-adapter";
+import { firstLine } from "../text/first-line";
+import { placeIndex, volumeOrderPlace } from "../workspace/chapter-place";
+import { DEFAULT_SHELF_PAGE_SIZE } from "../workspace/shelf-pages";
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
 import type { WikiCitationListRes } from "../types/gen/WikiCitationListRes";
 import type { WikiProfileGetRes } from "../types/gen/WikiProfileGetRes";

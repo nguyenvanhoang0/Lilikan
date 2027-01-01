@@ -4,19 +4,19 @@
 - **Ảnh hưởng đến** CI, công cụ kiểm, `app/src/lib/`; [P-F71](P-F71-don-sau-dot-1478.md).
 - **Bản sửa của** Không có. Không có. TL viết 31/12 theo [kiểm định mã nguồn 30/12 23:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-30/2348.md), mục 1, 3, 5 đến 8; hàng 7 của [P-F71](P-F71-don-sau-dot-1478.md) chuyển phần bộ kiểm sang đây. TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo [kiểm định mã 1:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0148.md). TL sửa 31/12 theo [kiểm định mã nguồn 31/12 21:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/2148.md), mục 3.
 
-- **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C43`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C43`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `tools/check_boundaries.py` | dòng 1–84 | 1–84 | 411 |
-| 2 | `app/src/lib/features/ideas/pending-op.ts` | dòng 1–35 | 1–35 | 157 |
-| 3 | `app/src/lib/bridge/pending-op.ts` | dòng 1–44 | 1–44 | 252 |
-| 4 | `app/src/lib/features/wiki-browse/leave-guard.ts` | dòng 1–32 | 1–32 | 188 |
+| 1 | `tools/check_boundaries.py` | dòng 1–84 | 1–84 | 496 |
+| 2 | `app/src/lib/workspace/idea-writes.ts` | dòng 1–25 | 1–25 | 150 |
+| 3 | `app/src/lib/bridge/pending-op.ts` | dòng 1–44 | 1–44 | 294 |
+| 4 | `app/src/lib/shell/leave-guard.ts` | dòng 1–32 | 1–32 | 183 |
 | 5 | `docs/phat-trien/sqlite/so_chu_so_huu.toml` | dòng 1–40 | 1–40 | 142 |
 | 6 | `docs/phieu/P-F71-don-sau-dot-1478.md` | dòng 30–50 | 30–50 | 594 |
 
@@ -58,15 +58,15 @@ Người làm lỡ cho màn Ý tưởng gọi thẳng vào màn Timeline, hay ch
 
 ## Tiến độ
 
-- [ ] Bộ thử cài sẵn vi phạm, đỏ trên bộ kiểm cũ
-- [ ] Hàng 1 đến 5
-- [ ] Hàng 6 đến 8
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ thử cài sẵn vi phạm, đỏ trên bộ kiểm cũ
+- [x] Hàng 1 đến 5 (phần còn lại của hàng 4, 5b sang P-C48)
+- [x] Hàng 6 đến 9
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi hàng của Bảng ca; hàng 1, 2, 3, 6 đỏ trước khi sửa.
-- [ ] Bộ thử giao diện đạt, không đổi kỳ vọng.
+- [ ] Mọi hàng của Bảng ca; hàng 1, 2, 3, 6 đỏ trước khi sửa. (Ba chỗ của hàng 4 và phần Rust của hàng 5b sang P-C48 theo Quyết định TL.)
+- [x] Bộ thử giao diện đạt, không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -75,4 +75,20 @@ Người làm lỡ cho màn Ý tưởng gọi thẳng vào màn Timeline, hay ch
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 6/6. Mục 2, 4 đổi sang tệp thay thế.
+- **Đã xong**
+  - Hàng 1 đến 4: bốn luật ở `tools/check_boundaries.py`, lỗi nêu `tệp:dòng`. Import chéo còn 16 cặp (tệp, thư mục) trong danh sách ngoại lệ. Mã Rust không có vi phạm hàng 2, 3.
+  - Hàng 4: ba trong sáu chỗ đã dời xuống `text/`, `workspace/`; ba chỗ còn là ngoại lệ (P-C48). Hai chỗ mới trên `main` (`frame-reading.ts`, `open-layout.ts`) cũng vậy.
+  - Hàng 5: `tools/check_commands.py`; ba lệnh «chưa làm». Hàng 5b mới bỏ khỏi hợp đồng (P-C48).
+  - Hàng 6: một luật `mayBeWritten` ở `bridge/pending-op.ts`. `toolset/change.svelte.ts` để nguyên, dùng chung là đổi hành vi.
+  - Hàng 7: `workspace/shelf-pages.ts`, sáu nơi dùng. Hàng 8: `shell/leave-guard.ts`.
+  - Hàng 9 (#1557 đã gộp): `workspace/scene-writer.ts`. Sửa, xóa cảnh đã có hạn chờ từ P-F27; chỗ còn thiếu là Hoàn tác, nay quá hạn thì báo và gửi lại cùng `op_id`.
+- **Kiểm** Hàng 1 đến 4 cài sẵn vi phạm: bộ kiểm cũ báo «Lỗi 0» cả năm lần, bộ kiểm mới đỏ. Hàng 6: hai ca đỏ trên luật cũ. Hàng 9: ca Hoàn tác đỏ trên mã cũ. Kết quả từng lệnh ở thân PR.
+- **Vòng 1** Lấy `main`, gỡ ba tệp xung đột; bốn cặp import có sẵn trên `main` thành ngoại lệ tính năng, hai cặp thành ngoại lệ lớp dùng chung, gỡ cặp thừa của `use-targets.ts`; dùng `shownName` ở `text/scene-label.ts`. Bộ kiểm nêu số dòng và hiểu `/src/lib/…`; ca mới đỏ trên bộ kiểm trước khi sửa.
+- **Lấy `main` sau #1840** (Quyết định TL 1/1 21:33) `Place`, `placeIndex`, `volumeOrderPlace` dời nguyên văn từ `structure/renumber.ts` xuống `workspace/chapter-place.ts`; `draft-moves.ts`, `MoveDialog.svelte`, `sample-commands.ts` đổi chỗ import. `renumber.test.js` nạp mô-đun qua Vite như các bộ thử khác, không đổi kỳ vọng. Ca quét lệnh đọc của P-G31 đòi khai `vault_folder_show` vì hàng 5 thêm lệnh vào hợp đồng: thêm một dòng ở `src-tauri/src/tests/module_hooks/story_archive/queries.rs`, chỉ bộ thử.
+- **Ngoài phạm vi** `features/archive/vault-list.ts`, một trong sáu tệp của hàng 7. Theo Quyết định TL 1/1 13:38: một dòng Mục lục đọc của P-F99 (`LiveTimeline.svelte` 543–593) và một bước chạy `tools/test_check_boundaries.py` ở `kiem.yml`.
+- **Tiêu hao** hai phiên; không đo được hạn mức.
+- **Câu hỏi cho TL** Không còn. Quyết định TL 1/1 13:38:
+  1. Ba chỗ import ngược của hàng 4 để nguyên ngoại lệ; P-C48 dời nốt.
+  2. Hai hàm Rust của hàng 5b giữ nguyên; P-C48 nhận.
+  3. `tl_arc_list`, `search_index_rebuild` giữ ở danh sách «chưa làm» như đang ghi.
