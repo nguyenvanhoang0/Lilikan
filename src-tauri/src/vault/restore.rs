@@ -26,10 +26,7 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use super::{CopyOf, Registry, RegistryEntry, VAULTS_DIRECTORY, machine_settings, replaced, utf8};
-use crate::{
-    backup::manual::{DESTINATION, JOURNAL_MARK},
-    state::utc_now_ms,
-};
+use crate::{backup::manual::DESTINATION, state::utc_now_ms};
 
 #[derive(Clone, Copy, Deserialize, Eq, PartialEq, Serialize)]
 enum Phase {
@@ -231,7 +228,7 @@ impl RegistryRestore<'_> {
         if !is_damaged(&old, vault_id, &clock)? {
             return Err(conflict());
         }
-        let journal = if old.try_exists()? && carry_journal(&old, staging, JOURNAL_MARK, &clock)? {
+        let journal = if old.try_exists()? && carry_journal(&old, staging, &clock)? {
             JournalRestore::Restored
         } else {
             from_package

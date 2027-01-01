@@ -518,14 +518,6 @@ pub(crate) fn same_drive(left: &Path, right: &Path) -> Option<bool> {
     Some(drive(left)? == drive(right)?)
 }
 
-/// Dấu của một tệp nhật ký, gồm phiên viết và các mục của Hành trình viết.
-pub(crate) const JOURNAL_MARK: &JournalMarkReader<'static> = &|conn| {
-    Ok(JournalMark {
-        through_utc_ms: last_recorded_utc_ms(conn)?.max(last_journey_write_utc_ms(conn)?),
-        stamp: format!("{}:{}", writing_stamp(conn)?, journey_stamp(conn)?),
-    })
-};
-
 /// Dùng chung chính sách và dấu phụ thuộc cho lượt chụp và lượt đọc độ phủ.
 pub(super) fn with_backup_request<T>(
     destination: &Path,
@@ -538,6 +530,12 @@ pub(super) fn with_backup_request<T>(
         PackageScope::Story(id) => shared_wiki_stamp(tx, id),
         PackageScope::LibraryItem(_) | PackageScope::Library => Ok(None),
     };
+    let journal_mark: &JournalMarkReader<'_> = &|conn| {
+        Ok(JournalMark {
+            through_utc_ms: last_recorded_utc_ms(conn)?.max(last_journey_write_utc_ms(conn)?),
+            stamp: format!("{}:{}", writing_stamp(conn)?, journey_stamp(conn)?),
+        })
+    };
     action(&BackupRequest {
         destination,
         scope,
@@ -546,7 +544,7 @@ pub(super) fn with_backup_request<T>(
         config_version: 1,
         tz_offset_min: Local::now().offset().fix().local_minus_utc() / 60,
         shared_dependencies: Some(read_stamp),
-        journal_mark: Some(JOURNAL_MARK),
+        journal_mark: Some(journal_mark),
     })
 }
 

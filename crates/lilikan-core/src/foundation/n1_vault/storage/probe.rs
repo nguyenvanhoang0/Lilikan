@@ -59,11 +59,9 @@ impl Vault {
         Ok(directory.join(DbFile::Workspace.name()).try_exists()?)
     }
 
-    /// Nhật ký của một kho đang đóng còn nguyên vẹn và có nội dung. Thiếu tệp, hỏng, hoặc `is_empty` đọc ra là
-    /// trống thì trả sai; không hỏi được (nhật ký định dạng cũ) thì coi là có nội dung.
+    /// Nhật ký của một kho đang đóng còn nguyên vẹn và đã ghi điều gì đó. Thiếu tệp, hỏng hoặc trống trả sai.
     pub(in crate::foundation::n1_vault) fn has_sound_journal(
         directory: &Path,
-        is_empty: impl FnOnce(&Connection) -> Result<bool, AppError>,
     ) -> Result<bool, AppError> {
         if !directory.join(DbFile::Journal.name()).try_exists()? {
             return Ok(false);
@@ -72,7 +70,7 @@ impl Vault {
             return Err(AppError::new("vault.locked"));
         };
         Ok(probe_file(directory, DbFile::Journal)
-            .and_then(|conn| Ok(!quick_check(&conn, None)? && !is_empty(&conn).unwrap_or(false)))
+            .and_then(|conn| Ok(!quick_check(&conn, None)? && holds_entries(&conn)?))
             .unwrap_or(false))
     }
 
@@ -148,6 +146,25 @@ fn health(directory: &Path, vault_id: Uuid, clock: &dyn Clock) -> WorkspaceHealt
         }
     }
     WorkspaceHealth::Sound
+}
+
+/// Nhật ký có ít nhất một hàng ngoài hai bảng nói về chính tệp.
+fn holds_entries(conn: &Connection) -> Result<bool, AppError> {
+    let tables: Vec<String> = conn
+        .prepare(
+            "SELECT name FROM sqlite_schema
+             WHERE type = 'table' AND rootpage > 0
+               AND name NOT IN ('schema_migrations', 'journal_info') AND name NOT LIKE 'sqlite_%'",
+        )?
+        .query_map([], |row| row.get(0))?
+        .collect::<Result<_, _>>()?;
+    for table in tables {
+        let sql = format!("SELECT EXISTS (SELECT 1 FROM \"{table}\")");
+        if conn.query_row(&sql, [], |row| row.get(0))? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 /// Tệp lành nhưng không mang mã kho này: bản trống tự dựng lại sau khi thư mục bị xóa.
