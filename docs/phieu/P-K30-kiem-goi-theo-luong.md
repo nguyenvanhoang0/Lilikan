@@ -71,7 +71,3 @@ Bỏ phép kiểm để chạy nhanh hơn.
 ## Bàn giao
 
 Điền trước khi mở PR.
-
-## Bàn giao
-
-Điền trước khi mở PR.

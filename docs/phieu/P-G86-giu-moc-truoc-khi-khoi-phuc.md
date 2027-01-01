@@ -23,7 +23,7 @@
 | 8 | `app/src/lib/features/versions/RestoreMark.svelte` | dòng 1–60 | 1–60 | 187 |
 | 9 | `crates/lilikan-core/src/foundation/n4_versions/list.rs` | dòng 58–139 | 58–139 | 350 |
 | 10 | `crates/lilikan-core/src/foundation/n4_versions/retention.rs` | dòng 285–382 | 285–382 | 283 |
-| 11 | `docs/phieu/P-F48-ghi-da-gui-ban-nao-cho-ai.md` | dòng 50–62 | 50–62 | 287 |
+| 11 | `docs/phieu/P-F48-ghi-da-gui-ban-nao-cho-ai.md` | dòng 50–62 | 50–62 | 294 |
 | 12 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 697–733 | 697–733 | 153 |
 
 ## Mục tiêu

@@ -61,7 +61,3 @@ Chức năng mới.
 ## Bàn giao
 
 Điền trước khi mở PR.
-
-## Bàn giao
-
-Điền trước khi mở PR.
