@@ -181,9 +181,13 @@ impl Reconciliation<'_> {
                 probe.compare(db, record)?.key
             };
             // Cha vừa được tạo ở lô trước vẫn phải nạp con khi tiếp tục cùng việc.
-            if result(&key).is_some_and(|state| state != "reuse")
+            // Hàng mà lượt trước của gói này đã để như kho thì coi như giống.
+            let settled = self.metadata(record).is_some_and(|row| row.settled);
+            if result(&key)
+                .is_some_and(|state| state != "reuse" && !(settled && state == "keep_local"))
                 || self.identity_conflict(record)
                 || (comparison.state != Match::Same
+                    && !settled
                     && self
                         .reused_working_target(db, probe, record, &mapped)?
                         .is_none())

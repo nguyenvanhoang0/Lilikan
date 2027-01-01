@@ -12,7 +12,7 @@ use crate::{
 };
 
 use super::{
-    super::reconcile::AcceptedHeads,
+    super::reconcile::AcceptedItems,
     StagedImport,
     children::{ChildResults, ParentEffects},
 };
@@ -69,31 +69,40 @@ pub(super) fn complete(
     Ok(report)
 }
 
-/// Đọc đầu đã nhận từ lượt hoàn tất của đúng gói trong giao dịch Workspace hiện tại.
-pub(in crate::foundation::n1_vault::import) fn accepted_heads(
+/// Đọc đầu đã nhận và hàng đã giữ như kho từ lượt hoàn tất của đúng gói trong giao dịch Workspace hiện tại.
+pub(in crate::foundation::n1_vault::import) fn accepted_items(
     db: &Connection,
     package_id: Uuid,
     manifest_digest: &[u8; 32],
-) -> Result<AcceptedHeads, AppError> {
+) -> Result<AcceptedItems, AppError> {
     let mut query = db.prepare_cached(
-        "SELECT item.item_key, item.target_id
+        "SELECT item.item_key, item.target_id, item.result = 'take_incoming' AND item.target_kind = 'doc_head'
          FROM import_receipts AS receipt
          JOIN op_jobs AS job ON job.job_id = receipt.job_id
          JOIN op_item_results AS item ON item.job_id = job.job_id
          WHERE receipt.source_kind = 'package' AND receipt.source_name = ?1 AND receipt.source_hash = ?2
            AND job.job_kind = 'vault_import' AND job.phase = 'done'
-           AND item.target_kind = 'doc_head' AND item.result = 'take_incoming'
-           AND item.target_id IS NOT NULL"
+           AND ((item.target_kind = 'doc_head' AND item.result = 'take_incoming'
+                 AND item.target_id IS NOT NULL)
+             OR (item.target_kind = 'doc' AND item.result IN ('take_incoming', 'keep_local'))
+             OR (item.target_kind IN ('chapter_placement', 'doc_placement', 'doc_head', 'work_progress')
+                 AND item.result = 'keep_local'))"
     )?;
     let mut rows = query.query(params![package_id.to_string(), hex(manifest_digest)])?;
-    let mut heads = AcceptedHeads::new();
+    let mut accepted = AcceptedItems::default();
     while let Some(row) = rows.next()? {
-        heads
-            .entry(row.get::<_, String>(0)?)
-            .or_default()
-            .insert(Uuid::from_bytes(row.get(1)?));
+        let key = row.get::<_, String>(0)?;
+        if row.get(2)? {
+            accepted
+                .heads
+                .entry(key)
+                .or_default()
+                .insert(Uuid::from_bytes(row.get(1)?));
+        } else {
+            accepted.kept.insert(key);
+        }
     }
-    Ok(heads)
+    Ok(accepted)
 }
 
 pub(super) struct ItemReceipt {

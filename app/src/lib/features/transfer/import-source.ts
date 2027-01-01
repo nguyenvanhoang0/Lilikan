@@ -40,7 +40,14 @@ function copyReason(block: ImportCopyBlock | null): string | null {
     : t("transfer.import.copy_blocked.archived", { parent });
 }
 
-const TAKE_REASONS = new Set(["body_unlinked", "in_use", "merge_state"]);
+const TAKE_REASONS = new Set([
+  "body_unlinked",
+  "chapter_structure",
+  "doc_moved",
+  "field_conflict",
+  "in_use",
+  "merge_state",
+]);
 
 function takeReason(item: CoreItem): string | null {
   if (item.take_incoming_allowed || item.identity_conflict) return null;
@@ -48,6 +55,16 @@ function takeReason(item: CoreItem): string | null {
   return t(
     `transfer.import.take_blocked.${TAKE_REASONS.has(reason) ? reason : "other"}`,
   );
+}
+
+const KEPT_MARKS = new Set(["language", "placement", "same_language"]);
+
+// Mỗi phần giữ như máy này một câu; các mã lạ gộp thành một câu chung.
+function keptMarks({ kept_local }: CoreItem): string[] {
+  const marks = kept_local.map((mark) =>
+    t(`transfer.import.kept.${KEPT_MARKS.has(mark) ? mark : "other"}`),
+  );
+  return [...new Set(marks)];
 }
 
 function importItem(item: CoreItem): ImportItem {
@@ -65,6 +82,7 @@ function importItem(item: CoreItem): ImportItem {
         : { local: item.local_utc_ms, incoming: item.incoming_utc_ms },
     copy_blocked: copyReason(item.copy_blocked),
     take_blocked: takeReason(item),
+    kept: keptMarks(item),
   };
 }
 

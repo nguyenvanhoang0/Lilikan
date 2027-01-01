@@ -1387,6 +1387,7 @@ fn adjacent_draft_move_invalidates_from_context_and_purged_stub_is_skipped() {
             volume_id: None,
         },
         10,
+        &[],
     )
     .unwrap();
     let moved_again: Option<bool> = vault

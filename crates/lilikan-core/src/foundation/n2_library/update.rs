@@ -310,16 +310,51 @@ pub fn lib_chapter_update(
         if let Some(raw) = req.title {
             let title = checked_title(&raw)?;
             if chapter.title != title {
-                tx.execute(
-                    "UPDATE chapters SET title=?2 WHERE chapter_id=?1",
-                    params![id.to_bytes(), title],
-                )?;
-                publish(tx, req.op_id, req.story_id, ctx, "chapter", id.0, now)?;
+                write_chapter_title(tx, req.op_id, (req.story_id, ctx), id, &title, now)?;
                 chapter.title = title;
             }
         }
         Ok(LibChapterUpdateRes(chapter))
     })
+}
+
+fn write_chapter_title(
+    tx: &Transaction<'_>,
+    op: OpId,
+    (story, context): (StoryId, ContextId),
+    id: ChapterId,
+    title: &str,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    tx.execute(
+        "UPDATE chapters SET title=?2 WHERE chapter_id=?1",
+        params![id.to_bytes(), title],
+    )?;
+    publish(tx, op, story, context, "chapter", id.0, now)
+}
+
+/// Nhận tên Chương từ gói trong giao dịch của lượt nhập, kể cả Chương đang ở Lưu trữ. Phát sự kiện như
+/// `lib_chapter_update`. Tên sai trả `input.invalid`, Chương vắng trả `notfound.object`.
+pub(in crate::foundation) fn take_chapter_title(
+    tx: &Transaction<'_>,
+    chapter_id: Uuid,
+    title: &str,
+    job_id: Uuid,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let title = checked_title(title)?;
+    let (story, context): ([u8; 16], [u8; 16]) = tx
+        .query_row(
+            "SELECT ch.story_id, c.context_id FROM chapters ch
+             JOIN contexts c ON c.scope_id = ch.story_id AND c.context_kind = 'main'
+             WHERE ch.chapter_id = ?1",
+            [chapter_id.as_bytes()],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()?
+        .ok_or_else(|| AppError::new("notfound.object"))?;
+    let place = (StoryId::from_bytes(story), ContextId::from_bytes(context));
+    write_chapter_title(tx, OpId(job_id), place, ChapterId(chapter_id), &title, now)
 }
 
 /// Đọc tên theo chỗ chứa trong cùng ảnh chụp. Doc ngoài ngữ cảnh hoặc đã Lưu trữ trả `notfound.*`.
