@@ -52,8 +52,8 @@ Viết xong một cảnh, mở Kiểm tra: dòng đầu là «nhìn» ba lần t
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -67,4 +67,31 @@ Sửa chữ thay tác giả.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 2/2. Mọi ca của Bảng ca đã làm, có bộ thử.
+
+**Điểm nối:**
+
+- `dismissal-key.ts`: khóa lượt bỏ qua có đuôi `|n=<số tiếng>`; `readDismissalKey` trả khóa của dòng, nhận cả khóa lưu theo cách đặt dấu cũ. Câu lỗi khi ghi hỏng đi theo khóa này.
+- `CheckBook.listed`: danh sách «Đã bỏ qua», mỗi câu, đoạn một dòng; `restore` gỡ mọi lượt của chỗ đó, hỏng thì một Thử lại gửi lại cả loạt.
+- `RepeatFinding.others`, `leftIfDismissed`; `CheckReport.muted`: số lượt bỏ qua đang che chỗ của chính bài này.
+- `LiveChecks.loadNames(null)`: bài ngoài Truyện, đọc hồ sơ Dùng chung như «@».
+
+**Ca đỏ trên mã cũ:** 11/11 ca tính và 10/11 ca giao diện đỏ. Ca «câu lỗi đứng dưới dòng đoạn dài» là hồi quy, xanh trên mã cũ.
+
+**Số đo ca 6** (20.000 tiếng, mã cũ → mới): bài mẫu 34,7 → 31,4 ms; bài ngẫu nhiên 39,9 → 39,4 ms; 600 hồ sơ và 100 lượt bỏ qua 54,8 → 59,3 ms (1,08 lần).
+
+**Chỗ lệch bản sao:** A0 xếp từ lặp theo số lần, ở đây theo độ gần (ca 1).
+
+**Câu hỏi cho TL:**
+
+1. Cụm từ lặp cũng ghi «còn … nơi khác», vẫn xếp như cũ.
+2. Đang sửa dở một nơi thì dòng vẫn nói về nơi đó; sửa xong thì nói về nơi kế, kèm «Xong chỗ này · còn 2 nơi» (gồm cả nơi kế).
+3. Hai nơi cùng một đoạn: bỏ qua «Chỗ này» vẫn nhớ theo đoạn nên bỏ cả hai; số báo đã trừ.
+4. Dòng viết từ theo cách đặt dấu ở lần đầu của nơi đó.
+5. Đoạn bỏ qua hai lần hiện một dòng ở «Đã bỏ qua», đếm là một.
+
+**Chưa chạy tại máy:** trọn bộ Playwright, chỉ chạy các bộ có cột Kiểm tra; CI chạy phần còn lại. Chromium là bản cài sẵn của máy, vì mạng chặn tải bản của gói.
+
+**Đọc ngoài mục lục:** các tệp của `features/writing-checks/` phải sửa; `command-palette/profiles.ts` (phạm vi của «@»); `check_dismissals.rs` (xác nhận lõi giữ nguyên khóa).
+
+**Tiêu hao:** 1 phiên.
