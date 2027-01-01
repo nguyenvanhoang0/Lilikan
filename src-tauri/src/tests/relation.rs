@@ -10,6 +10,8 @@ use lilikan_core::{
 use serde_json::{Value, json};
 use uuid::Uuid;
 
+mod progress;
+
 const MENTOR: &str = "sư phụ của";
 
 struct Desk {

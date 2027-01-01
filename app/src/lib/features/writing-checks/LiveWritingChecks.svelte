@@ -43,8 +43,16 @@
         stored !== null ||
         live.errorOf("names") !== undefined),
   );
+  // Chưa đọc được điều đã bỏ qua của bài này: vẫn đếm chữ được, chưa báo từ và câu được.
+  const unread = $derived(
+    book.doc === docKey ? undefined : live.errorOf("dismissals"),
+  );
   const ready = $derived(
-    namesReady && live.itemsRead && book.doc === docKey ? paragraphs : null,
+    namesReady &&
+      live.itemsRead &&
+      (book.doc === docKey || unread !== undefined)
+      ? paragraphs
+      : null,
   );
   const names = $derived(stored ? namedTexts(stored.names) : []);
   const report = $derived(
@@ -54,15 +62,17 @@
         language,
         limits: language && limitsFor(language),
         names,
-        dismissals: book.dismissed,
+        dismissals: unread === undefined ? book.dismissed : [],
+        off: book.off,
       }),
   );
 
   $effect(() => book.watch());
 
-  const readDismissals = (doc: DocTarget) => void live.loadDismissals(doc);
-  const readNames = () => {
-    if (story !== null) void live.loadNames(story);
+  const readDismissals = (doc: DocTarget, again = false) =>
+    void live.loadDismissals(doc, again);
+  const readNames = (again = false) => {
+    if (story !== null) void live.loadNames(story, again);
   };
   $effect(() => {
     void docKey;
@@ -71,7 +81,7 @@
   $effect(() => {
     void visit;
     void story;
-    untrack(readNames);
+    untrack(() => readNames());
   });
   $effect(() => {
     untrack(() => void live.loadItems());
@@ -84,7 +94,7 @@
     marker = marks;
     watch = watchText(current, (next) => (paragraphs = next));
     return () => {
-      marks.clear();
+      marks.release();
       watch?.stop();
       watch = undefined;
       marker = undefined;
@@ -94,18 +104,29 @@
 
   // Điều vừa bỏ qua thì thôi tô. So bằng ID: đổi khác của sổ, như mở thêm dòng, không tính.
   const dismissedIds = $derived(book.dismissed.map(({ id }) => id).join());
+  let seenIds: string | undefined;
   $effect(() => {
-    void dismissedIds;
-    untrack(() => marker?.clear());
+    const ids = dismissedIds;
+    // Lượt đầu là bảng vừa mở, có khi trong cửa sổ lớn: cột có thể đang tô.
+    if (seenIds !== undefined && seenIds !== ids)
+      untrack(() => marker?.clear());
+    seenIds = ids;
   });
 
   function goTo(key: string): void {
-    const go = () => {
-      flushSync(() => watch?.flush());
-      const ranges = report && rangesOf(report, key);
-      if (ranges) marker?.toggle(key, ranges);
-    };
-    if (tools) tools.leaveWindow(go);
+    const marks = marker;
+    if (!marks) return;
+    if (marks.active?.key === key) {
+      marks.clear();
+      return;
+    }
+    // Tính xong trước khi rời cửa sổ lớn: bảng ở đó bị gỡ cùng cửa sổ, còn chỗ tô là của editor.
+    flushSync(() => watch?.flush());
+    const ranges = report && rangesOf(report, key);
+    if (!ranges) return;
+    const go = () => marks.start(key, ranges);
+    if (tools)
+      tools.leaveWindow(go, `[data-check-row="${CSS.escape(key)}"] [data-go]`);
     else go();
   }
 
@@ -120,62 +141,55 @@
 
 <svelte:window onfocus={() => (visit += 1)} />
 
-{#if host.placeError}
-  <ErrorState error={host.placeError} onretry={host.retryPlace} />
-{/if}
-{#if live.errorOf("dismissals") !== undefined}
-  <ErrorState
-    error={live.errorOf("dismissals")}
-    onretry={() => readDismissals(host.target)}
-  />
-{/if}
-{#if story !== null && live.errorOf("names") !== undefined}
-  <ErrorState error={live.errorOf("names")} onretry={readNames} />
-{/if}
-{#if live.errorOf("items") !== undefined}
-  <ErrorState
-    error={live.errorOf("items")}
-    onretry={() => void live.loadItems()}
-  />
-{/if}
-{#if live.itemsError !== undefined}
-  <ErrorState
-    error={live.itemsError}
-    message={t("writing_checks.failed.items")}
-    onretry={() => live.retryItems()}
-  />
-{/if}
-{#if report || (!host.placeError && live.errorOf("dismissals") === undefined && live.errorOf("items") === undefined)}
-  <WritingChecks
-    {report}
-    {language}
-    place={host.place?.kind === "chapter" ? "chapter" : "draft"}
-    situation={host.readOnly ? "read_only" : "normal"}
-    {book}
-    wiki={stored?.shown ? stored.names : null}
-    showNotice={false}
-    ongo={goTo}
-    active={marker?.active}
-    onclear={() => marker?.clear()}
-    onopen={openProfile}
-    onlink={() => undefined}
-    onreview={() => undefined}
-  />
-{/if}
+<div class="live">
+  {#if host.placeError}
+    <ErrorState error={host.placeError} onretry={host.retryPlace} />
+  {/if}
+  {#if live.errorOf("items") !== undefined}
+    <ErrorState
+      error={live.errorOf("items")}
+      onretry={() => void live.loadItems()}
+    />
+  {/if}
+  {#if live.itemsError !== undefined}
+    <ErrorState
+      error={live.itemsError}
+      message={t("writing_checks.failed.items")}
+      onretry={() => live.retryItems()}
+    />
+  {/if}
+  {#if report || (!host.placeError && live.errorOf("items") === undefined)}
+    <WritingChecks
+      {report}
+      {language}
+      place={host.place?.kind === "chapter" ? "chapter" : "draft"}
+      situation={host.readOnly ? "read_only" : "normal"}
+      {book}
+      goal={host.place?.kind === "chapter" ? host.chapterLength : undefined}
+      wiki={stored?.shown ? stored.names : null}
+      showNotice={false}
+      {unread}
+      onreread={() => readDismissals(host.target, true)}
+      wikiError={story === null ? undefined : live.errorOf("names")}
+      onrereadwiki={() => readNames(true)}
+      ongo={goTo}
+      active={marker?.active}
+      onstep={(by: -1 | 1) => marker?.step(by)}
+      onclear={() => marker?.clear()}
+      onopen={openProfile}
+      onlink={() => undefined}
+      onreview={() => undefined}
+    />
+  {/if}
+</div>
 
 <style>
-  /* Trang viết nằm ngoài cột nên lớp tô phải là lớp chung. */
-  :global(.ProseMirror .check-hit) {
-    border-radius: var(--border-width);
-    background: var(--color-find);
+  .live {
+    display: grid;
+    gap: var(--space-4);
   }
 
-  /* Chế độ tương phản của Windows bỏ màu nền tự đặt. */
-  @media (forced-colors: active) {
-    :global(.ProseMirror .check-hit) {
-      forced-color-adjust: none;
-      background: Mark;
-      color: MarkText;
-    }
+  .live > :global(*) {
+    min-inline-size: 0;
   }
 </style>

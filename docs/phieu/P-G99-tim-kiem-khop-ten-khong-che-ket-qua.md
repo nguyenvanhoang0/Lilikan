@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 20:34 (UTC+07:00)
 - **Ảnh hưởng đến** Người đặt tên Chương theo nhân vật; người có bản thảo rời.
-- **Bản sửa của** Không có. [đối chiếu giao diện 1/1 20:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/2011-tim-kiem.md), HD-491 đến HD-497.
+- **Bản sửa của** Không có. [đối chiếu giao diện 1/1 20:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/2011-tim-kiem.md), HD-491 đến HD-497. TL sửa 1/1 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2130.md). TL sửa 2/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2330.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G08](P-G08-tim-kiem-dem-du-va-tai-trang-ke.md); **Mở khóa** —
@@ -27,7 +27,7 @@ Mười Chương có chữ «Hạnh» trong tên. Tìm «Hạnh»: thấy ba tê
 | # | Tình huống | Được |
 |---|---|---|
 | 1 | Ca ở Mục tiêu (HD-491) | khối có tiêu đề «Khớp ở tên · 10», thu gọn được như hai nhóm kia, hiện 3 dòng đầu rồi «Hiện thêm» |
-| 1b | Mới tìm xong; sang trang 2 | dòng đang xem nằm trong tầm nhìn; sang trang thì cuộn tới nhóm Bản thảo. Mức 100 dòng: dòng khớp tên không chiếm chỗ của đoạn |
+| 1b | Mới tìm xong; sang trang 2 | dòng đang xem nằm trong tầm nhìn; sang trang thì cuộn tới nhóm Bản thảo. Số ở «Khớp ở tên · 10» lấy từ tổng mà P-G08 ca 5d trả; «Hiện thêm» hiện tới 100 dòng, quá thì ghi «100 / 800, gõ thêm để thu hẹp» |
 | 2 | Tìm «Bến Gió», chỉ tên Chương khớp (HD-492) | danh sách và tiêu đề Xem nhanh tô chỗ khớp; Xem nhanh hiện vài đoạn đầu của Chương, không lặp tên; nút là «Mở Chương»; dòng đếm có «1 tên Chương» |
 | 3 | «Theo Đoạn», Chương có bốn đoạn khớp đứng liền (HD-493) | các đoạn khớp kề bên cũng tô và chữ đậm màu thường, như ở «Theo Chương» |
 | 4 | «Theo Quyển», bản thảo chưa vào Quyển (HD-494) | tên nhóm như ở «Theo Chương» (nay là «Nháp»), ghi «1 đoạn · 1 nháp», không ghi «0 / 0 Chương»; nhóm lẫn cả hai thì thêm «· N nháp» |
@@ -37,7 +37,7 @@ Mười Chương có chữ «Hạnh» trong tên. Tìm «Hạnh»: thấy ba tê
 
 ## Phạm vi sửa
 
-`app/src/lib/features/search/`, `app/src/lib/ui/basic/Pagination.svelte`, `app/src/lib/bridge/` (bộ mẫu), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust: nếu ca 1b cần lõi đổi cách đếm 100 dòng thì ghi vào Bàn giao của P-G08.
+`app/src/lib/features/search/`, `app/src/lib/ui/basic/Pagination.svelte`, `app/src/lib/bridge/` (bộ mẫu), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
 
 ## Hợp đồng
 
@@ -64,10 +64,6 @@ Mười Chương có chữ «Hạnh» trong tên. Tìm «Hạnh»: thấy ba tê
 ## Không làm
 
 Đổi luật xếp kết quả.
-
-## Bàn giao
-
-Điền trước khi mở PR.
 
 ## Bàn giao
 

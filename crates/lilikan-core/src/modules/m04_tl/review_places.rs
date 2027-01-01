@@ -6,8 +6,8 @@ use crate::{
         id::{ChapterId, ContextId, VolumeId},
     },
     foundation::n2_library::{
-        ReviewItemPlaces, ReviewItemRef, ReviewPlace, ReviewScenePlaces, ScenePlace, ScenePlaces,
-        optional_id, review_rows,
+        ArchivedScene, ReviewItemPlaces, ReviewItemRef, ReviewPlace, ReviewScenePlaces,
+        ReviewTarget, ScenePlace, ScenePlaces, optional_id, review_rows, review_values,
     },
 };
 use rusqlite::Connection;
@@ -51,6 +51,42 @@ impl ReviewScenePlaces for TimelineReviewNames {
             },
         )?;
         Ok(rows.into_iter().collect())
+    }
+}
+
+impl TimelineReviewNames {
+    /// Tóm tắt, chỗ cũ và Timeline độc lập của các cảnh ở Lưu trữ (P-G31 ca 14).
+    pub(super) fn read_archived_scenes(
+        &self,
+        conn: &Connection,
+        targets: &[ReviewTarget],
+    ) -> Result<HashMap<ReviewTarget, ArchivedScene>, AppError> {
+        let keys: Vec<_> = targets
+            .iter()
+            .filter_map(|&(ctx, id)| Some((ctx?, id)))
+            .collect();
+        let places = self.scene_places(conn, &keys)?;
+        review_values(
+            conn,
+            targets,
+            "SELECT ctx,id,nullif(trim(s.summary),''),
+               CASE WHEN t.timeline_kind='standalone' THEN t.name END
+             FROM targets JOIN tl_scenes s ON s.scene_id=id AND s.context_id=ctx
+             LEFT JOIN tl_timelines t ON t.context_id=s.context_id AND t.timeline_id=s.timeline_id",
+            |r| {
+                let key = (
+                    ContextId::from_bytes(r.get(0)?),
+                    Uuid::from_bytes(r.get(1)?),
+                );
+                let place = places.get(&key);
+                Ok(ArchivedScene {
+                    summary: r.get(2)?,
+                    chapter_id: place.and_then(|place| place.chapter_id),
+                    volume_id: place.and_then(|place| place.volume_id),
+                    timeline: r.get(3)?,
+                })
+            },
+        )
     }
 }
 

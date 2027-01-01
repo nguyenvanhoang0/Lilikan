@@ -11,6 +11,7 @@ use std::{
 };
 
 use flate2::read::DeflateDecoder;
+use sha2::{Digest, Sha256};
 use zip::{ZipArchive, result::ZipError};
 
 use super::{
@@ -427,6 +428,30 @@ impl ZipSource<'_> {
     ) -> Result<(VerifiedPackage, [u8; 32]), AppError> {
         open_package_entries(self, codecs)
             .map_err(|error| legacy_if_verified(|path| self.open(path), manifest, error))
+    }
+
+    /// Đối chiếu từng tệp với kê khai theo luồng, không giữ bản ghi nào.
+    pub(super) fn verify_files(&mut self, manifest: &PackageManifest) -> Result<(), AppError> {
+        let mut present: BTreeSet<String> = self.files.iter().cloned().collect();
+        present.remove(MANIFEST);
+        for entry in &manifest.files {
+            let path = entry.path.as_str();
+            if !present.remove(path) {
+                return Err(unreadable(path, "Required file missing or declared twice"));
+            }
+            let mut digest = Sha256::new();
+            let bytes = self
+                .open(path)
+                .and_then(|mut reader| io::copy(&mut reader, &mut digest))
+                .map_err(|error| io_error(path, error))?;
+            if bytes != entry.bytes || format!("{:x}", digest.finalize()) != entry.sha256 {
+                return Err(unreadable(path, "File size or SHA-256 mismatch"));
+            }
+        }
+        if let Some(extra) = present.first() {
+            return Err(unreadable(extra, "File is not declared in manifest"));
+        }
+        Ok(())
     }
 
     pub(super) fn manifest_bytes(&self) -> &[u8] {

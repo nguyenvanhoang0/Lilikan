@@ -13,7 +13,7 @@ pub(in crate::foundation::n1_vault) const DEFAULTS: &str = include_str!(concat!(
 const GIB: u64 = 1024 * 1024 * 1024;
 
 #[derive(Clone, Copy)]
-pub(super) struct Limits {
+pub(in crate::foundation::n1_vault) struct Limits {
     pub bytes: u64,
     pub files: u64,
     pub version: u32,
@@ -40,7 +40,7 @@ struct DefaultValue<T> {
 }
 
 impl Limits {
-    pub(super) fn from_catalog() -> Result<Self, AppError> {
+    pub(in crate::foundation::n1_vault) fn from_catalog() -> Result<Self, AppError> {
         static LIMITS: OnceLock<Result<Limits, AppError>> = OnceLock::new();
         LIMITS
             .get_or_init(|| {

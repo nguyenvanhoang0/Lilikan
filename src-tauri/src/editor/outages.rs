@@ -73,7 +73,7 @@ impl SaveOutages {
     }
 
     /// Chạy một lượt lưu của `target` và ghi nhận kết quả. Kết quả trả về nguyên vẹn.
-    pub(super) fn observe<T>(
+    pub(crate) fn observe<T>(
         &self,
         target: DocTarget,
         save: impl FnOnce() -> Result<T, AppError>,
@@ -83,6 +83,13 @@ impl SaveOutages {
         let saved = save();
         self.record(target, started, saved.as_ref().err());
         saved
+    }
+
+    /// Lượt lưu cuối của bài bị lỗi, hoặc còn lượt chưa trả kết quả.
+    pub(super) fn is_unsaved(&self, target: DocTarget) -> bool {
+        let attempts = self.lock();
+        attempts.position(target).is_some()
+            || (attempts.running.iter()).any(|(running, _)| *running == target)
     }
 
     fn record(&self, target: DocTarget, started: Instant, error: Option<&AppError>) {

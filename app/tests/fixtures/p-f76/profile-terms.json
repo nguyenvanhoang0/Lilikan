@@ -1,0 +1,128 @@
+{
+  "profile": {
+    "title": "Kiếm Tâm",
+    "other_name": "Heart Sword"
+  },
+  "add": [
+    {
+      "as": "$term1",
+      "target_lang": "en",
+      "target_text": "Heart Sword",
+      "status": "approved"
+    },
+    {
+      "as": "$term2",
+      "target_lang": "en",
+      "target_text": "Heart Blade",
+      "status": "pending"
+    },
+    {
+      "as": "$term3",
+      "target_lang": "ja",
+      "target_text": "心剣",
+      "status": "rejected"
+    }
+  ],
+  "expect": {
+    "first": {
+      "enabled": true,
+      "pair": {
+        "source_lang": "vi",
+        "target_lang": "en"
+      },
+      "pairs": [
+        {
+          "approved": 1,
+          "pending": 1,
+          "rejected": 0,
+          "source_lang": "vi",
+          "target_lang": "en"
+        },
+        {
+          "approved": 0,
+          "pending": 0,
+          "rejected": 1,
+          "source_lang": "vi",
+          "target_lang": "ja"
+        }
+      ],
+      "terms": [
+        {
+          "note": null,
+          "profile": {
+            "archived": false,
+            "profile_id": "$profile",
+            "title": "Kiếm Tâm",
+            "wiki_names": []
+          },
+          "profile_id": "$profile",
+          "source_text": "Kiếm Tâm",
+          "status": "approved",
+          "target_text": "Heart Sword",
+          "term_id": "$term1"
+        },
+        {
+          "note": null,
+          "profile": {
+            "archived": false,
+            "profile_id": "$profile",
+            "title": "Kiếm Tâm",
+            "wiki_names": []
+          },
+          "profile_id": "$profile",
+          "source_text": "Kiếm Tâm",
+          "status": "pending",
+          "target_text": "Heart Blade",
+          "term_id": "$term2"
+        }
+      ],
+      "wiki_off": false
+    },
+    "ja": {
+      "enabled": true,
+      "pair": {
+        "source_lang": "vi",
+        "target_lang": "ja"
+      },
+      "pairs": [
+        {
+          "approved": 1,
+          "pending": 1,
+          "rejected": 0,
+          "source_lang": "vi",
+          "target_lang": "en"
+        },
+        {
+          "approved": 0,
+          "pending": 0,
+          "rejected": 1,
+          "source_lang": "vi",
+          "target_lang": "ja"
+        }
+      ],
+      "terms": [
+        {
+          "note": null,
+          "profile": {
+            "archived": false,
+            "profile_id": "$profile",
+            "title": "Kiếm Tâm",
+            "wiki_names": []
+          },
+          "profile_id": "$profile",
+          "source_text": "Kiếm Tâm",
+          "status": "rejected",
+          "target_text": "心剣",
+          "term_id": "$term3"
+        }
+      ],
+      "wiki_off": false
+    },
+    "other_names": [
+      {
+        "merged": false,
+        "text": "Heart Sword"
+      }
+    ]
+  }
+}

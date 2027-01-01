@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2027-01-01 20:10 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết: số phút viết, mục tiêu theo phút.
-- **Bản sửa của** Không có. Chủ dự án chốt 1/1 20:08, câu 55 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). [đối chiếu mục đích 1/1 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0914-muc-tieu-hanh-trinh.md), MD-346.
+- **Bản sửa của** Không có. Chủ dự án chốt 1/1 20:08, câu 55 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). [đối chiếu mục đích 1/1 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0914-muc-tieu-hanh-trinh.md), MD-346. TL sửa 1/1 theo mô phỏng [#1893](https://github.com/nguyenvanhoang0/Lilikan/pull/1893). TL sửa 1/1 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2030.md).
 
-- **Làn** D · **Bước** Đợt 5 (trước beta) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
+- **Làn** D · **Bước** Đợt 5 (trước beta) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Hợp đồng, UI/UX · **Mô phỏng** #1893 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F51](P-F51-muc-tieu-theo-ky.md); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**4 mục · khoảng 900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G98`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**7 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G98`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,6 +17,9 @@
 | 2 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 330–345 | 330–345 | 59 |
 | 3 | `src-tauri/src/tests/activity.rs` | dòng 88–135 | 88–135 | 162 |
 | 4 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 74–92 | 74–92 | 459 |
+| 5 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 441–469 | 441–469 | 103 |
+| 6 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 205–221 | 205–221 | 57 |
+| 7 | `src-tauri/src/journal.rs` | dòng 265–280 | 265–280 | 36 |
 
 ## Mục tiêu
 
@@ -33,24 +36,28 @@ Sửa bài kiểu đọc hai phút, sửa mười giây, ngồi hai giờ: Hành
 | # | Tình huống | Ngắt | Được |
 |---|---|---|---|
 | 1 | Ca ở Mục tiêu, mặc định 3 phút | — | các khoảng đọc 2 phút được tính; nghỉ 4 phút thì không tính phút nào của khoảng đó, như luật nay |
-| 2 | Cài đặt › Dữ liệu › «Hoạt động trên máy này», ô số ở câu «Ngừng tay quá [3] phút thì thôi tính là đang viết» | — | nhận số nguyên từ 1 đến 10; ngoài khoảng, trống hay chữ thì báo ngay ở ô, không ghi. Có dòng phụ «Áp dụng từ bây giờ. Số phút đã ghi giữ nguyên.» |
+| 2 | Cài đặt › Dữ liệu › «Hoạt động trên máy này», ô số ở câu «Ngừng tay quá [3] phút thì thôi tính là đang viết» | — | nhận số nguyên từ 1 đến 10; ngoài khoảng, trống hay chữ thì báo ngay ở ô, không ghi; lệnh gửi 0 hay 500 thì lõi trả `input.invalid`. Có dòng phụ «Áp dụng từ bây giờ. Số phút đã ghi giữ nguyên.» |
 | 3 | Đổi từ 3 sang 5 khi một Chương đang mở, gõ tiếp sau 4 phút | giữa lượt ghi | khoảng 4 phút đó được tính; phần đo trước lúc đổi còn nguyên |
 | 4 | Đúng 3 phút; 3 phút 1 giây | — | tính; không tính |
 | 5 | Máy ngủ, đổi đồng hồ, sang ngày khác trong khoảng ngừng | — | như nay |
 | 6 | Đang tắt ghi; kho chỉ đọc | — | ô mờ kèm lý do |
 | 7 | Kho đã dùng từ trước, chưa từng đặt số này | — | dùng 3 phút từ lần mở app sau khi cập nhật, không tính lại dữ liệu cũ |
-| 8 | Sao lưu, phục hồi sang máy khác | — | đi cùng nhóm thiết lập của máy như `journal.enabled` ([P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md)); bản cũ không có thì 3 phút |
+| 8 | Sao lưu, phục hồi sang máy khác | — | thay kho hỏng trên cùng máy thì giữ số đã đặt; máy khác hay kho mới thì dùng 3 phút. Số phút đã ghi vẫn về đủ |
 | 9 | Mục tiêu theo phút, số phút hôm nay ở thanh trạng thái | — | tăng đúng theo cách tính mới, không lùi |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n6_framework/` (bộ ghi phiên, cấu hình) và bộ thử; `src-tauri/src/journal.rs`, `src-tauri/src/journal/`, `configuration.rs` và bộ thử; `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (`cap_thao_tac_tich_cuc` thành 180 giây), `docs/phat-trien/sqlite/danh_muc_ma.toml` (một khóa); hai tệp này phiếu cho phép; `app/src/lib/features/settings/RecordingSettings.svelte`, `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/foundation/n6_framework/` (bộ ghi phiên, cấu hình) và bộ thử; bộ thử của `m08_journey/` (chỗ dựng `Observation`); `src-tauri/src/journal.rs`, `src-tauri/src/journal/`, `configuration.rs` và bộ thử; `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (`cap_thao_tac_tich_cuc` thành 180 giây; hai số nhỏ nhất, lớn nhất), `docs/phat-trien/sqlite/danh_muc_ma.toml` (một khóa); hai tệp này phiếu cho phép; `app/src/lib/features/settings/` (thành phần của mục «Hoạt động trên máy này» do P-F51 dựng), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - Khóa `journal.active_gap_min` ở `[setting.local]`: `int`, mặc định 3, từ 1 đến 10. Trên 10 thì chạm ngưỡng rảnh 15 phút của phiên sử dụng. Mặc định phải khớp `cap_thao_tac_tich_cuc`: bộ thử sẵn có so hằng với tham số, thêm phép so với khóa.
 - Bộ ghi nay dùng hằng `ACTIVE_GAP_MS`. Đổi thành giá trị đi kèm mỗi lần quan sát, như `recording_enabled` ở `Observation`, để lượt đổi có hiệu lực đúng lúc.
+- **Khoảng 1 đến 10** kiểm ở `configuration/local.rs` (`matches_setting`), nên lệnh đặt và lượt chép thiết lập máy cùng theo; không đổi khuôn danh mục.
+- **Lúc đổi có hiệu lực:** đẩy mốc đổi vào kênh ghi như `journal.enabled` của P-F51, để thao tác trước lúc đổi vẫn tính theo số cũ dù tới muộn.
+- Hồ sơ Wiki dùng chung ngưỡng này (`is_active_pair`), như nay.
+- Tăng `rule_version` của nhật ký lên 2 cho phần ghi từ phiếu này, để sau còn phân biệt (17 §6.6).
 - Lời giải thích ngắn cạnh ô: số lớn hơn thì lúc đọc lại, nghĩ câu cũng được tính; rời bàn ít phút cũng vậy.
 - Đặc tả 09 và 17 TL đã sửa cùng lượt viết phiếu này.
 
@@ -74,10 +81,6 @@ Sửa bài kiểu đọc hai phút, sửa mười giây, ngồi hai giờ: Hành
 ## Không làm
 
 Đổi ngưỡng cụm gõ, ngưỡng tách phiên.
-
-## Bàn giao
-
-Điền trước khi mở PR.
 
 ## Bàn giao
 

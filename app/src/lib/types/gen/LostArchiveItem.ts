@@ -5,6 +5,6 @@
  */
 export type LostArchiveItem = { 
 /**
- * `volume`, `chapter` hay `doc`, như `VaultArchiveItem.item_kind`.
+ * `story`, `volume`, `chapter` hay `doc`, như `VaultArchiveItem.item_kind`.
  */
 kind: string, id: string, };
