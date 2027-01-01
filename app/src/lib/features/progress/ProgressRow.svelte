@@ -66,6 +66,9 @@
     {#if row.label}
       <span class="pill {row.tone}">{row.label}</span>
     {/if}
+    {#if row.mark}
+      <span class="pill accent">{row.mark}</span>
+    {/if}
     {#if row.pending}
       <span class="pending">{t("progress.pending")}</span>
     {/if}

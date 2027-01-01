@@ -20,6 +20,7 @@
     nextRecordKind,
     parseDay,
     localDay,
+    updatedRecord,
     versionNo,
     type ProgressAction,
     type ProgressData,
@@ -143,6 +144,15 @@
       (item) =>
         item.revision_id === revisionId && savedAfter(item, publishedMs),
     ),
+  );
+  // Chương còn đang đăng ở nơi này: nói rõ lần ghi mới là bản cập nhật.
+  const already = $derived(
+    start.kind === "record" && chapter
+      ? updatedRecord(data, chapterId, targetId, publishedMs)
+      : null,
+  );
+  const alreadyNumber = $derived(
+    chapter && already ? versionNo(chapter, already.revision_id) : null,
   );
   const targets = $derived(
     data.targets
@@ -302,6 +312,14 @@
           bind:value={chapterId}
           onchange={() => (picked = null)}
         />
+        {#if already}
+          {@const day = shortDay(already.published_utc_ms)}
+          <p class="note" role="status">
+            {alreadyNumber
+              ? t("progress.dialog.already", { number: alreadyNumber, day })
+              : t("progress.dialog.already_unbound", { day })}
+          </p>
+        {/if}
       {:else if chapter}
         {@render fixed(t("progress.dialog.chapter"), chapterName(chapter))}
       {/if}

@@ -126,6 +126,20 @@ export function ungathered<T extends Chapter>(
   return result;
 }
 
+// Như lõi: nhãn đặt gần nhất trong bốn mức viết; cùng giờ thì mức thấp hơn.
+const WORKING = ["planned", "writing", "draft_done", "edited"];
+export function workingStage(rows: readonly ProgressRow[]): string | null {
+  return (
+    rows
+      .filter((row) => WORKING.includes(row.stage_code))
+      .sort(
+        (a, b) =>
+          b.confirmed_utc_ms - a.confirmed_utc_ms ||
+          WORKING.indexOf(a.stage_code) - WORKING.indexOf(b.stage_code),
+      )[0]?.stage_code ?? null
+  );
+}
+
 export function marksOf(
   marks: readonly SampleMark[],
   chapterId: ChapterId,

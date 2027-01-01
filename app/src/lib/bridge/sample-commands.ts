@@ -96,6 +96,7 @@ import {
 import {
   confirmMark,
   marksOf,
+  workingStage,
   SAMPLE_KINDS,
   sampleNumbers,
   sampleStamp,
@@ -1577,7 +1578,7 @@ export function sampleCommands(
             const doc = c.doc_id && state.docs[c.doc_id];
             return {
               ...toChapter(c),
-              stage: null,
+              stage: workingStage(marksOf(state.marks ?? [], c.chapter_id)),
               saves: saves?.[c.chapter_id] ?? [],
               revisions:
                 doc && !doc.blank_history

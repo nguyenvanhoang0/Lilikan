@@ -27,9 +27,11 @@
     chapterMatches,
     changedSince,
     chaptersOfAction,
+    chapterLabels,
     chapterStatus,
     formatDay,
     isUpdate,
+    isUpdateRecord,
     levelCounts,
     LEVELS,
     newestFirst,
@@ -38,7 +40,6 @@
     PAGE_SIZE,
     recordChapter,
     recordRevision,
-    shownStage,
     untargetedMark,
     versionNo,
     type ProgressAction,
@@ -216,12 +217,16 @@
     return view.chapters
       .filter((chapter) => matches(chapter))
       .map((chapter): Row => {
-        const { stage, live, ready, untargeted } = chapterStatus(
+        const { live, ready, untargeted } = chapterStatus(
           view,
           chapter,
           filter.target,
         );
-        const label = shownStage(stage, view.enabled_stages);
+        const { label, mark: shownMark } = chapterLabels(
+          view,
+          chapter,
+          filter.target,
+        );
         const newest =
           chapter.revisions.findLast((r) => r.pickable !== false)
             ?.revision_id ?? null;
@@ -286,12 +291,9 @@
             volume: volumeName(view.volumes, chapter.volume_id),
             where: languageName(view.language_tag),
           }),
-          label: label
-            ? t(`progress.stage.${label}`)
-            : data.connected
-              ? t("progress.no_stage")
-              : null,
-          tone: label === "published" || label === "ready" ? "accent" : "plain",
+          label: label ? t(`progress.stage.${label}`) : null,
+          ...(shownMark ? { mark: t(`progress.stage.${shownMark}`) } : {}),
+          tone: "plain",
           pending: waiting.has(chapter.chapter_id),
           failed: failedLabel(chapter.chapter_id),
           action: t("progress.open"),
@@ -462,6 +464,7 @@
       !archived &&
       record.language_tag === data.language_tag;
     const target = targetName(record.target_id);
+    const label = recordLabel(record, isUpdateRecord(view, record));
     const lines = [
       t("progress.detail.record", {
         target,
@@ -494,7 +497,7 @@
           ? t("progress.archived")
           : languageName(record.language_tag),
       }),
-      label: recordLabel(record),
+      label,
       tone: unbound ? "warm" : removed ? "muted" : "accent",
       pending: waiting,
       failed: failedLabel(record.chapter_id),
@@ -515,7 +518,7 @@
         : {
             crumb: t("progress.detail.crumb_record", {
               name: chapterName(chapter),
-              label: recordLabel(record),
+              label,
             }),
             lines,
             ...(record.published_link ? { link: record.published_link } : {}),

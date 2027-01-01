@@ -341,16 +341,13 @@ export function localDay(
 ) {
   return Math.floor((ms + offset * 60000) / 86400000);
 }
+const dayOf = (record: PublicationRecord): number =>
+  record.local_day ?? localDay(record.published_utc_ms);
+
 export function newestFirst(
   records: readonly PublicationRecord[],
 ): PublicationRecord[] {
-  return records
-    .toReversed()
-    .toSorted(
-      (a, b) =>
-        (b.local_day ?? localDay(b.published_utc_ms)) -
-        (a.local_day ?? localDay(a.published_utc_ms)),
-    );
+  return records.toReversed().toSorted((a, b) => dayOf(b) - dayOf(a));
 }
 
 export function canConfirm(
@@ -461,6 +458,67 @@ export function chapterStatus(
   };
 }
 
+// Nhãn đang viết và dấu «Đã đăng», «Sẵn sàng đăng» đứng cạnh nhãn.
+export interface ChapterLabels {
+  readonly label: StageCode | null;
+  readonly mark: "ready" | "published" | null;
+}
+
+export function chapterLabels(
+  data: ProgressData,
+  chapter: ProgressChapter,
+  target: string,
+): ChapterLabels {
+  const enabled = data.enabled_stages;
+  const { stage } = chapterStatus(data, chapter, target);
+  const mark =
+    (stage === "ready" || stage === "published") && enabled.includes(stage)
+      ? stage
+      : null;
+  // Chưa đặt nhãn mà đã có dấu thì dấu nói đủ; còn lại theo cùng luật với `currentStage` của trang Quyển.
+  const working =
+    chapter.stage ??
+    (mark
+      ? null
+      : chapter.revisions.some((item) => item.pickable !== false)
+        ? "writing"
+        : "planned");
+  return { label: shownStage(working, enabled), mark };
+}
+
+// Chương đang còn đăng ở đích này mà ghi thêm vào ngày `utcMs` thì lần mới là bản cập nhật của lần trả về.
+export function updatedRecord(
+  data: ProgressData,
+  chapterId: string,
+  targetId: string,
+  utcMs: number,
+): PublicationRecord | null {
+  const latest = latestRecord(data, chapterId, targetId);
+  return latest &&
+    latest.record_kind !== "unpublish" &&
+    dayOf(latest) <= localDay(utcMs)
+    ? latest
+    : null;
+}
+
+// Lần đăng từ thứ hai trở đi tại cùng nơi, không tính lần đăng lại sau khi gỡ.
+export function isUpdateRecord(
+  data: ProgressData,
+  record: PublicationRecord,
+): boolean {
+  if (record.record_kind !== "publish") return false;
+  const same = newestFirst(
+    data.records.filter(
+      (item) =>
+        item.chapter_id === record.chapter_id &&
+        item.target_id === record.target_id &&
+        item.language_tag === record.language_tag,
+    ),
+  );
+  const before = same[same.indexOf(record) + 1];
+  return before !== undefined && before.record_kind !== "unpublish";
+}
+
 // Đăng ở đích mà lần liền trước thời điểm đó là gỡ thì là đăng lại, và giữ liên hệ tới lần gỡ.
 export function nextRecordKind(
   data: ProgressData,
@@ -502,7 +560,7 @@ export function recordRevision(
   );
 }
 
-// Lọc theo Quyển và theo nhãn đang hiện của Chương.
+// Lọc theo Quyển và theo nhãn hay dấu đang hiện của Chương.
 export function chapterMatches(
   data: ProgressData,
   chapter: ProgressChapter,
@@ -514,8 +572,8 @@ export function chapterMatches(
   )
     return false;
   if (filter.stage === ALL) return true;
-  const { stage } = chapterStatus(data, chapter, filter.target);
-  return shownStage(stage, data.enabled_stages) === filter.stage;
+  const { label, mark } = chapterLabels(data, chapter, filter.target);
+  return label === filter.stage || mark === filter.stage;
 }
 
 // Câu đếm ở đầu trang (phiếu P-F57 phần 2; đặc tả 09, ca 60/48/32/16).

@@ -60,12 +60,15 @@ export function choiceLabel(choice: RecordChoice): string {
   });
 }
 
-export function recordLabel(record: PublicationRecord): string {
+export function recordLabel(
+  record: PublicationRecord,
+  update: boolean,
+): string {
   if (record.record_kind !== "unpublish" && record.revision_id === null)
-    return t("progress.record.unbound", {
+    return t(`progress.record.unbound${update ? "_update" : ""}`, {
       day: shortDay(record.published_utc_ms),
     });
-  return t(`progress.record.${record.record_kind}`, {
+  return t(`progress.record.${update ? "update" : record.record_kind}`, {
     day: formatDay(record.published_utc_ms),
   });
 }

@@ -19,6 +19,8 @@ export interface RowView {
   readonly sub: string;
   readonly place: string;
   readonly label: string | null;
+  // Dấu đứng sau nhãn: «Đã đăng», «Sẵn sàng đăng».
+  readonly mark?: string;
   readonly tone: "accent" | "warm" | "muted" | "plain";
   readonly pending: boolean;
   // Lần ghi vừa bị lỗi. Chữ của nút đi tiếp: gửi lại, hoặc bỏ qua việc lõi không nhận.
