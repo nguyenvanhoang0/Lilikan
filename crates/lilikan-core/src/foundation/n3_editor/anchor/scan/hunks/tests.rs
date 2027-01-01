@@ -1,4 +1,4 @@
-use super::{Hunk, hunks};
+use super::{Hunk, WordIndex, hunks, shared_words, word_chars};
 
 fn chars(text: &str) -> Vec<char> {
     text.chars().collect()
@@ -108,4 +108,32 @@ fn hunks_rebuild_the_new_text() {
         rebuilt.extend(&old[from..]);
         assert_eq!(rebuilt, new, "{old:?}");
     }
+}
+
+// P-G63, duyệt vòng 1 (B2): tra theo từ không bỏ sót khúc nào mà so từng khúc thì thấy, và không trả mọi khúc.
+#[test]
+fn the_word_index_finds_every_text_that_shares_enough() {
+    let texts = [
+        "Đò sang sông chậm.",
+        "Sáu nhìn bến, đò sang sông.",
+        "Sáu nhìn đò, Sáu nhìn bến.",
+        "Nắng lên.",
+        "",
+    ]
+    .map(chars);
+    let mut index = WordIndex::default();
+    for (at, text) in texts.iter().enumerate() {
+        index.add(at, text);
+    }
+    for asked in &texts {
+        let all = word_chars(asked);
+        for spare in 0..all {
+            let found = index.missing_at_most(asked, spare);
+            for (at, text) in texts.iter().enumerate() {
+                let is_close = all - shared_words(asked, text) <= spare;
+                assert!(!is_close || found.contains(&at), "{spare}: {at}");
+            }
+        }
+    }
+    assert_eq!(index.missing_at_most(&chars("Nắng sang"), 0), [3].into());
 }

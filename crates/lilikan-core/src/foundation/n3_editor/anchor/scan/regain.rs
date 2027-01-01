@@ -4,7 +4,7 @@ use std::{cell::RefCell, collections::HashMap};
 
 use super::{
     flow::{Flat, Side},
-    hunks::{word_chars, words},
+    hunks::{WordCounts, shared_counts, word_chars, word_counts},
 };
 use crate::foundation::n3_editor::anchor::AnchorBinding;
 
@@ -24,9 +24,6 @@ pub(super) fn paragraph_of(binding: &AnchorBinding, side: Side) -> &str {
         Side::End => &binding.range.end.paragraph_id,
     }
 }
-
-/// Số lần mỗi từ xuất hiện trong một đoạn.
-type WordCounts<'f> = HashMap<&'f [char], usize>;
 
 /// Từ của các đoạn ở một bản, mỗi đoạn chỉ đếm một lần vì nhiều vùng có thể chung đoạn.
 struct Paragraphs<'f> {
@@ -48,17 +45,10 @@ impl<'f> Paragraphs<'f> {
             return 0;
         };
         let mut counts = self.counts.borrow_mut();
-        let here = counts.entry(index).or_insert_with(|| {
-            let chars = &self.flat.chars;
-            let mut counts = WordCounts::new();
-            for word in words(chars, self.flat.paragraph(index)) {
-                *counts.entry(&chars[word]).or_default() += 1;
-            }
-            counts
-        });
-        part.iter()
-            .map(|(word, count)| word.len() * count.min(here.get(word).unwrap_or(&0)))
-            .sum()
+        let here = counts
+            .entry(index)
+            .or_insert_with(|| word_counts(&self.flat.chars[self.flat.paragraph(index)]));
+        shared_counts(part, here)
     }
 }
 
@@ -81,10 +71,7 @@ impl<'f> Regains<'f> {
             return false;
         };
         let part: Vec<_> = part.chars().collect();
-        let mut counts = WordCounts::new();
-        for word in words(&part, 0..part.len()) {
-            *counts.entry(&part[word]).or_default() += 1;
-        }
+        let counts = word_counts(&part);
         let id = paragraph_of(binding, side);
         let (all, now) = (word_chars(&part), self.next.kept(id, &counts));
         all > 0 && now * 2 >= all && now > self.old.kept(id, &counts)

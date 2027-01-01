@@ -304,6 +304,116 @@ fn joining_then_splitting_elsewhere_in_one_save_follows_the_text() {
     ]);
 }
 
+// Nghiệm thu P-G63, duyệt vòng 1 (B1): cắt một đoạn của cảnh rồi dán thành đoạn mới ở chỗ khác, trong cùng một lượt
+// lưu. Còn đoạn nào của cảnh thì cảnh ở lại đó (P-G36, Bất biến 1 và 2), dù phần bị cắt dài hơn phần còn lại.
+#[test]
+fn a_scene_stays_where_its_text_still_stands_when_a_paragraph_is_pasted_elsewhere() {
+    let long = "Sáu ngồi chờ bên cửa, đèn leo lét, gió rít qua mái nhà dột.";
+    let (first, last) = (format!("1({long}"), format!("{long})1"));
+    // Cắt đoạn giữa, đoạn đầu, đoạn cuối; rồi cắt cả đoạn lẫn chỗ xuống đoạn.
+    let cuts = [
+        (
+            vec![("a", "1(Trời mưa."), ("m", long), ("e", "Bà Tư đến.)1")],
+            vec![("a", "1(Trời mưa."), ("m", ""), ("e", "Bà Tư đến.)1")],
+        ),
+        (
+            vec![("a", "1(Trời mưa."), ("m", long), ("e", "Bà Tư đến.)1")],
+            vec![("a", "1(Trời mưa."), ("e", "Bà Tư đến.)1")],
+        ),
+        (
+            vec![("a", &*first), ("m", "Trời mưa."), ("e", "Bà Tư đến.)1")],
+            vec![("a", "1("), ("m", "Trời mưa."), ("e", "Bà Tư đến.)1")],
+        ),
+        (
+            vec![("a", "1(Trời mưa."), ("m", "Bà Tư đến."), ("e", &*last)],
+            vec![("a", "1(Trời mưa."), ("m", "Bà Tư đến."), ("e", ")1")],
+        ),
+        (
+            vec![("a", "1(Trời mưa."), ("m", "Bà Tư đến."), ("e", &*last)],
+            vec![("a", "1(Trời mưa."), ("m", "Bà Tư đến.)1")],
+        ),
+    ];
+    let around = [("b", "2(Hai người im lặng.)2"), ("z", "Hết.")];
+    for (whole, left) in cuts {
+        let full: Vec<_> = whole.into_iter().chain(around).collect();
+        let after: Vec<_> = left.into_iter().chain(around).collect();
+        // Dán ở đầu Chương, sau cảnh kế, ở cuối Chương.
+        for at in [0, after.len() - 1, after.len()] {
+            let mut after = after.clone();
+            after.insert(at, ("n", long));
+            let mut more = after.clone();
+            more.push(("y", "Thêm."));
+            // Lượt lưu sau không làm cảnh mất chỗ; hoàn tác thì cảnh về đủ chữ.
+            walk(&[&full, &after, &more, &full]);
+        }
+    }
+    // Dán ngay sau cảnh, khi cảnh còn nguyên đoạn cuối.
+    follows(
+        &[
+            ("a", "1(Trời mưa."),
+            ("m", long),
+            ("e", "Bà Tư đến.)1"),
+            ("z", "Hết."),
+        ],
+        &[
+            ("a", "1(Trời mưa."),
+            ("m", ""),
+            ("e", "Bà Tư đến.)1"),
+            ("n", long),
+            ("z", "Hết."),
+        ],
+    );
+}
+
+// Như ca trên, khi cảnh chỉ có một đoạn: cắt các câu cuối, các câu đầu, các câu giữa.
+#[test]
+fn a_scene_stays_on_the_sentences_left_in_its_paragraph() {
+    let long = "Sáu ngồi chờ bên cửa. Đèn leo lét. Gió rít qua mái.";
+    for (before, after) in [
+        (
+            format!("1(Trời mưa suốt đêm. {long})1"),
+            "1(Trời mưa suốt đêm.)1",
+        ),
+        (format!("1({long} Bà Tư đến.)1"), "1(Bà Tư đến.)1"),
+        (
+            format!("1(Trời mưa. {long} Bà Tư đến.)1"),
+            "1(Trời mưa. Bà Tư đến.)1",
+        ),
+    ] {
+        let full: Paragraphs<'_> = &[("a", &before), ("b", "2(Gió lên.)2"), ("z", "Hết.")];
+        let scenes = [("a", after), ("b", "2(Gió lên.)2"), ("z", "Hết.")];
+        for at in [0, 2, 3] {
+            let mut after = scenes.to_vec();
+            after.insert(at, ("n", long));
+            walk(&[full, &after, full]);
+        }
+    }
+}
+
+// Hồi quy: cả cảnh được dán sang đoạn mới thì cảnh theo sang, không ở lại trên câu vừa viết vào đoạn cũ, kể cả khi
+// câu đó trùng vài từ với cảnh.
+#[test]
+fn a_scene_leaves_a_paragraph_for_its_whole_text() {
+    for written in ["Nắng lên rồi.", "Sáu về, đò vắng."] {
+        for (full, moved) in [
+            (
+                vec![("a", "1(Sáu ngồi chờ đò suốt đêm.)1"), ("z", "Hết.")],
+                "1(Sáu ngồi chờ đò suốt đêm.)1",
+            ),
+            (
+                vec![
+                    ("a", "1(Sáu ngồi chờ đò suốt đêm.)1 2(Bà Tư đến.)2"),
+                    ("z", "Hết."),
+                ],
+                "1(Sáu ngồi chờ đò suốt đêm.)1",
+            ),
+        ] {
+            let rest = full[0].1.replace(moved, written);
+            follows(&full, &[("a", &rest), ("z", "Hết."), ("n", moved)]);
+        }
+    }
+}
+
 /// Dãy số giả ngẫu nhiên lặp lại được theo hạt giống (splitmix64).
 struct Dice(u64);
 
@@ -409,7 +519,7 @@ fn operate(dice: &mut Dice, texts: &Texts, fresh: &mut usize) -> Option<(&'stati
             } else {
                 format!("{head}{old} {new}{tail}")
             };
-            if kind == 0 { "sửa" } else { "viết" }
+            if kind == 0 { "reword" } else { "write" }
         }
         2 | 3 => {
             let last = (at + dice.roll(3)).min(next.len() - 1);
@@ -421,12 +531,12 @@ fn operate(dice: &mut Dice, texts: &Texts, fresh: &mut usize) -> Option<(&'stati
             let joined = cut_at(&next[at].1, from).0 + &cut_at(&next[last].1, to).1;
             next[at].1 = joined;
             next.drain(at + 1..=last);
-            "xóa"
+            "cut"
         }
         4 => {
             let below = (at + 1 < next.len()).then(|| next.remove(at + 1))?;
             next[at].1 += &below.1;
-            "nối"
+            "join"
         }
         _ => {
             let starts = word_starts(&next[at].1);
@@ -440,7 +550,7 @@ fn operate(dice: &mut Dice, texts: &Texts, fresh: &mut usize) -> Option<(&'stati
                 next[at].1 = head;
                 next.insert(at + 1, (id, tail));
             }
-            "chia"
+            "split"
         }
     };
     Some((name, next))
@@ -466,7 +576,7 @@ fn run_chain(seed: u64) -> Result<(), String> {
             if undo_all || dice.roll(4) == 0 {
                 if history.len() > 1 {
                     history.pop();
-                    names.push("hoàn tác");
+                    names.push("undo");
                 }
             } else if let Some((name, next)) =
                 operate(&mut dice, history.last().unwrap(), &mut fresh)
@@ -485,7 +595,10 @@ fn run_chain(seed: u64) -> Result<(), String> {
             .filter(|&scene| scenes.binding(scene).attachment == Attachment::Lost)
             .collect();
         if scenes.tallies()[1..] != [lost.len() as i64; 2] {
-            return Err(format!("{seed}: việc mở không khớp\n{}", log.join("\n")));
+            return Err(format!(
+                "{seed}: open tasks do not match the lost scenes\n{}",
+                log.join("\n")
+            ));
         }
         for scene in (1..=3).filter(|scene| !lost.contains(scene)) {
             let held = scenes.binding(scene).boundary_excerpt.unwrap();
@@ -495,14 +608,17 @@ fn run_chain(seed: u64) -> Result<(), String> {
                 .find(|&owner| owner != 0 && owner != scene && !lost.contains(&owner));
             if let Some(other) = strange {
                 return Err(format!(
-                    "{seed}: cảnh {scene} giữ chữ của cảnh {other}\n{}",
+                    "{seed}: scene {scene} holds words of scene {other}\n{}",
                     log.join("\n")
                 ));
             }
         }
     }
     if as_marked(&scenes.shown()) != full || scenes.open_issues() != 0 {
-        return Err(format!("{seed}: chưa về vùng đầu\n{}", log.join("\n")));
+        return Err(format!(
+            "{seed}: not back to the first ranges\n{}",
+            log.join("\n")
+        ));
     }
     Ok(())
 }
@@ -513,7 +629,7 @@ fn run_chains(seeds: Range<u64>) {
     let shown: Vec<_> = failed.iter().take(5).map(String::as_str).collect();
     assert!(
         failed.is_empty(),
-        "{} chuỗi sai, mỗi chuỗi mở đầu bằng hạt giống:\n{}",
+        "{} wrong chains, each starting with its seed:\n{}",
         failed.len(),
         shown.join("\n\n")
     );

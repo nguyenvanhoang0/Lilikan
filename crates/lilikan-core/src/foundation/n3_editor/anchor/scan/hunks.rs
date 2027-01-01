@@ -2,7 +2,7 @@
 //! nhiều chỗ sửa trong một lượt lưu không gộp thành một khúc lớn.
 
 use std::{
-    collections::{HashMap, HashSet},
+    collections::{BTreeSet, HashMap, HashSet},
     ops::Range,
 };
 
@@ -172,22 +172,72 @@ pub(super) fn word_chars(text: &[char]) -> usize {
     text.iter().filter(|&&c| is_word(c)).count()
 }
 
+/// Số lần mỗi từ xuất hiện.
+pub(super) type WordCounts<'c> = HashMap<&'c [char], usize>;
+
+pub(super) fn word_counts(text: &[char]) -> WordCounts<'_> {
+    let mut counts = WordCounts::new();
+    for word in words(text, 0..text.len()) {
+        *counts.entry(&text[word]).or_default() += 1;
+    }
+    counts
+}
+
 /// Số chữ của các từ trong `text` cũng có ở `other`, mỗi lần xuất hiện tính một lần, không xét thứ tự.
 pub(super) fn shared_words(text: &[char], other: &[char]) -> usize {
-    let mut left: HashMap<&[char], usize> = HashMap::new();
-    for word in words(other, 0..other.len()) {
-        *left.entry(&other[word]).or_default() += 1;
-    }
-    words(text, 0..text.len())
-        .into_iter()
-        .filter(|word| {
-            left.get_mut(&text[word.clone()])
-                .filter(|count| **count > 0)
-                .map(|count| *count -= 1)
-                .is_some()
-        })
-        .map(|word| word.len())
+    shared_with(text, &word_counts(other))
+}
+
+/// Như [`shared_words`], khi bên kia đã đếm sẵn.
+pub(super) fn shared_with(text: &[char], other: &WordCounts<'_>) -> usize {
+    shared_counts(&word_counts(text), other)
+}
+
+pub(super) fn shared_counts(text: &WordCounts<'_>, other: &WordCounts<'_>) -> usize {
+    text.iter()
+        .map(|(word, count)| word.len() * count.min(other.get(word).unwrap_or(&0)))
         .sum()
+}
+
+/// Nhiều khúc chữ tra được theo từ, để không phải so từng khúc.
+#[derive(Default)]
+pub(super) struct WordIndex(HashMap<Vec<char>, Vec<usize>>);
+
+impl WordIndex {
+    /// Khúc thứ `index` mang chữ này.
+    pub(super) fn add(&mut self, index: usize, text: &[char]) {
+        for word in word_set(text) {
+            match self.0.get_mut(word) {
+                Some(found) => found.push(index),
+                None => {
+                    self.0.insert(word.to_vec(), vec![index]);
+                }
+            }
+        }
+    }
+
+    /// Các khúc có thể thiếu không quá `spare` chữ của `text`, tính theo từ còn nguyên. Các từ hiếm nhất cộng lại
+    /// đã quá `spare` chữ thì khúc cần tìm phải có một trong số đó; bên gọi còn phải so lại.
+    pub(super) fn missing_at_most(&self, text: &[char], spare: usize) -> BTreeSet<usize> {
+        let mut words: Vec<_> = word_counts(text)
+            .into_iter()
+            .map(|(word, count)| {
+                let found = self.0.get(word).map_or(&[][..], Vec::as_slice);
+                (found, word.len() * count)
+            })
+            .collect();
+        words.sort_by_key(|(found, _)| found.len());
+        let mut seen = 0;
+        let mut candidates = BTreeSet::new();
+        for (found, chars) in words {
+            if seen > spare {
+                break;
+            }
+            seen += chars;
+            candidates.extend(found);
+        }
+        candidates
+    }
 }
 
 /// Các từ khác nhau trong một khoảng chữ.

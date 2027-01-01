@@ -130,10 +130,11 @@ Sửa hộp Gắn lại.
 - **Đã đọc** 10/10 mục phiếu, bước bắt đầu, ma-rust, ma-ts, mô phỏng #1767, #1772. Đọc thêm: cả `scan/`, duyệt vòng 3, 4 của #1462, Bàn giao P-G47.
 - **Đã xong** Cả hai phần. Không migration, lệnh hay kiểu TS mới.
 - **Phần 2** `assignBlockIds`: nửa trên không có chữ (kể cả chỉ có dấu cách), nửa dưới còn chữ cũ thì ID sang nửa dưới, trong cùng bước hoàn tác. Tiptap chép ID sang nửa dưới khi tách, nên cặp trùng ID có thật.
-- **Phần 1** `flow.rs` xét tách, nối tới khi hết (ca 3, 6); `hunks.rs` không cắt giữa từ (ca 4); `regain.rs` cho cảnh về đoạn cùng ID còn nửa số chữ (ca 1, 1c); `stray.rs` mở «Cần gắn lại» khi cảnh mất hết chữ của mình lúc hoàn tác hay dồn đoạn (ca 1b, 5). Ca 7: thêm vai nguồn trích vào `paragraph_roles`.
+- **Phần 1** `flow.rs` xét tách, nối tới khi hết (ca 3, 6); `hunks.rs` không cắt giữa từ (ca 4); `regain.rs` cho cảnh về đoạn cùng ID còn nửa số chữ (ca 1, 1c); `stray.rs` mở «Cần gắn lại» khi cảnh bỏ lại quá nửa số chữ lúc hoàn tác hay dồn đoạn và không còn chữ nào của mình đứng ở đoạn cũ (ca 1b, 5). Ca 7: thêm vai nguồn trích vào `paragraph_roles`.
 - **Kỳ vọng đổi** Dòng cuối `a_verbatim_paragraph_is_not_enough_on_its_own` của P-G36 trái ca 1c: nay cảnh về đúng đoạn theo ID. Tệp mẫu `p-g47/paragraph-moves.json`, ca `split_at_start`: dòng trống mang ID mới.
 - **Ca 5** 500 chuỗi đạt (mã cũ sai 16). Ngoài bộ: 1.200 chuỗi khác sai 6.
 - **Số đo** (bản gỡ lỗi, Linux, 500 cảnh) gõ 18 ms, mã cũ 23; dời cả 500 cảnh 31 ms, mã cũ 33. Chưa đo Windows.
+- **Sửa vòng 1** B1: cắt một phần cảnh dán thành đoạn mới thì cảnh ở lại với phần còn đứng (`still_standing`). B2: chậm vì `span.rs` (`is_only_one`, `had_twin`) dò lại cả Chương cho từng cảnh, không phải vì `stray.rs`; nay mỗi bản cũ dò một lần. Dán lại 500 đoạn: PR cũ 26,0 giây, nay 0,19, `main` 0,18. Viết lại 500 cảnh tại chỗ: nay 0,37 (người duyệt đo ở PR cũ: 15,8), `main` 0,24. Ca đỏ trên mã cũ của PR: `a_scene_stays_where_its_text_still_stands_when_a_paragraph_is_pasted_elsewhere`, `a_scene_stays_on_the_sentences_left_in_its_paragraph`. Ca `many_scenes_share_one_search_of_the_old_text` đếm số lần dò để giữ B2.
 - **Kiểm** Bộ kiểm ở `AGENTS.md` đạt trên Linux; ba ca N5 về tệp chỉ đọc đỏ khi chạy bằng root, đạt bằng người dùng thường. Playwright 21 tệp có trình soạn; ca mới 10/10, ca cũ đã sửa 120/120. Còn đỏ `pending-saves.spec.js` «P-E60 case 9», đỏ cả với mã của `main`.
 - **Tiêu hao** 1 phiên; không đo được % hạn mức.
 
@@ -143,3 +144,4 @@ Sửa hộp Gắn lại.
 2. Cảnh bị xóa hẳn mà Chương có sẵn đoạn giống hệt: nay chờ gắn lại, trước đó nhảy sang đoạn kia. Đúng ý ca 1c không?
 3. Nguồn trích qua hai đoạn vẫn theo luật cũ. Cần đi theo đoạn không?
 4. Từ mới gõ sát ranh giới trong cùng lượt lưu với cú xóa thuộc cảnh trước, dù có thể là chữ của cảnh sau. Giữ vậy không?
+5. Hoàn tác một đoạn ngoài cảnh rồi nối nó vào cuối cảnh trong cùng lượt lưu thì đọc như gõ tiếp ở cuối cảnh, nên khi tách lại cảnh giữ luôn đoạn đó (hạt giống 50013). Giữ vậy không?

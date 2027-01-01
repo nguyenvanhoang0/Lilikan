@@ -951,6 +951,32 @@ fn many_scenes_share_one_reading_of_the_previous_text() {
     assert_eq!(visits["n3.anchor.compare_paragraph"], 1);
 }
 
+// P-G63, duyệt vòng 1 (B2): dán lại cả Chương thì bản cũ chỉ dò một lần cho mọi cảnh, khi cảnh còn chỗ và khi cảnh
+// đang mất.
+#[test]
+fn many_scenes_share_one_search_of_the_old_text() {
+    let paragraphs = |ids: &str| -> Vec<(String, String)> {
+        (0..30)
+            .map(|at| (format!("{ids}{at}"), format!("Sáu {at:02} nhìn bến.")))
+            .collect()
+    };
+    let first = paragraphs("q");
+    let mut scenes = Scenes::new(&[]);
+    scenes.send(first.clone()).unwrap();
+    for (id, text) in &first {
+        scenes.attach("scene_prose", (id, 0), (id, text.chars().count() as i64));
+    }
+    for (ids, gone) in [("n", false), ("m", true)] {
+        if gone {
+            scenes.save(&[("z", "Hết.")]);
+            assert_eq!(scenes.open_issues(), 30);
+        }
+        let ((), visits) = with_breakpoints(&[], || scenes.send(paragraphs(ids)).unwrap()).unwrap();
+        assert_eq!(scenes.open_issues(), 0);
+        assert_eq!(visits["n3.anchor.search_old_text"], 1);
+    }
+}
+
 // Nghiệm thu P-G36, Bất biến 6, số đo: Chương 20.000 tiếng, 500 cảnh, so với luật cũ của neo thường.
 // Chạy tay ở bản phát hành với --ignored --nocapture.
 #[test]
@@ -1041,6 +1067,51 @@ fn saves_with_500_scenes() {
         eprintln!("50 lost scenes: {:?}", clock.elapsed());
     }
     assert_eq!(scenes.open_issues(), 50);
+    // 500 cảnh mỗi cảnh một đoạn: chọn cả Chương rồi dán lại (đoạn nào cũng nhận ID mới), dán bản mỗi cảnh đã sửa
+    // một từ, viết lại mọi cảnh tại chỗ (P-G63, duyệt vòng 1).
+    let words = |text: &str| -> Vec<(String, String)> {
+        (0..500)
+            .map(|at| (format!("q{at}"), text.replace('#', &format!("{at:03}"))))
+            .collect()
+    };
+    let text = words(
+        &("Sáu # nhìn bến, gió lùa qua mái chèo. ".to_owned() + &"Đò sang sông chậm. ".repeat(7)),
+    );
+    let edited = words(
+        &("Tám # nhìn bến, gió lùa qua mái chèo. ".to_owned() + &"Đò sang sông chậm. ".repeat(7)),
+    );
+    let rewritten = words(&"Nắng# lên# cao# rồi#, chợ# tan# dần#. ".repeat(5));
+    let fresh = |texts: &[(String, String)]| -> Vec<_> {
+        texts
+            .iter()
+            .map(|(id, text)| (format!("n{id}"), text.clone()))
+            .collect()
+    };
+    for (kind, sent, lost) in [
+        ("pasting the chapter back", fresh(&text), 0),
+        ("pasting it back edited", fresh(&edited), 500),
+        ("rewriting all in place", rewritten, 0),
+    ] {
+        let marked: Vec<_> = text.iter().map(|(id, text)| (&**id, &**text)).collect();
+        let mut scenes = Scenes::new(&marked);
+        for (id, text) in &marked {
+            scenes.attach("scene_prose", (id, 0), (id, text.chars().count() as i64));
+        }
+        let clock = Instant::now();
+        scenes.send(sent.clone()).unwrap();
+        eprintln!("500 paragraphs, {kind}: {:?}", clock.elapsed());
+        assert_eq!(scenes.open_issues(), lost, "{kind}");
+        let mut more = sent;
+        more.push(("y".into(), "Thêm.".into()));
+        let clock = Instant::now();
+        scenes.send(more).unwrap();
+        eprintln!("    the next save: {:?}", clock.elapsed());
+        assert_eq!(scenes.open_issues(), lost, "{kind}");
+        // Dán lại đúng chữ cũ: cảnh đang mất thì trở về.
+        let clock = Instant::now();
+        scenes.send(fresh(&fresh(&text))).unwrap();
+        eprintln!("    pasting the first text: {:?}", clock.elapsed());
+    }
 }
 
 // Duyệt vòng 1 #1462, B1 (Bất biến 4): nối đoạn của hai cảnh rồi hoàn tác, mỗi cảnh về đúng đoạn của nó.

@@ -17,7 +17,7 @@ use super::{
     hunks::{hunks, word_chars},
     rebind,
     regain::Regains,
-    stray::{Stray, stray},
+    stray::{Stray, Strays},
     verbatim::Verbatim,
 };
 use crate::{
@@ -107,13 +107,9 @@ pub(super) fn plan(
         (&origins, &refused),
         &mut places,
         &found,
-    );
+    )?;
     keep_previous_around_lost(&origins, &mut places);
-    let twins = lost
-        .iter()
-        .zip(&came_back)
-        .map(|(item, back)| Ok(back.is_none() && had_twin(sources, &mut flats, item, &found)?))
-        .collect::<Result<Vec<_>, AppError>>()?;
+    let twins = had_twins(sources, &mut flats, lost, &came_back, &found)?;
     let returning = returning(tx, &next, (lost, &twins), came_back, live, &places, &found)?
         .into_iter()
         .filter_map(|back| {
@@ -277,10 +273,18 @@ fn follow_all(
             group: &group,
             arriving,
         };
+        let mut strays = Strays::new(&pass);
         let Restored {
             mut widest,
             settled,
-        } = restore_paragraphs(sources, flats, &pass, &mut places, &mut refused)?;
+        } = restore_paragraphs(
+            sources,
+            flats,
+            &pass,
+            &mut strays,
+            &mut places,
+            &mut refused,
+        )?;
         // Xét mọi vùng cùng lúc để kết quả không theo thứ tự ID; bỏ một vùng có thể làm vùng khác vướng.
         loop {
             let spans: Vec<_> = group
@@ -304,7 +308,14 @@ fn follow_all(
             }
         }
         let known = |index| settled.contains(&index) || widest.contains_key(&index);
-        drop_strays(sources, flats, &pass, &known, &mut places, &mut refused)?;
+        drop_strays(
+            sources,
+            flats,
+            &mut strays,
+            &known,
+            &mut places,
+            &mut refused,
+        )?;
         for (index, span) in widest {
             places[index] = Some(Place {
                 span,
@@ -319,26 +330,21 @@ fn follow_all(
 fn drop_strays(
     sources: &mut Sources<'_>,
     flats: &mut Flats,
-    pass: &Pass<'_>,
+    strays: &mut Strays<'_>,
     known: &dyn Fn(usize) -> bool,
     places: &mut [Option<Place>],
     refused: &mut BTreeSet<usize>,
 ) -> Result<(), AppError> {
+    let pass = strays.pass;
     for &(index, origin) in pass.group {
         if !known(index)
             && let Some(place) = &places[index]
+            && pass.old.chars[origin.clone()] != pass.next.chars[place.span.clone()]
+            && let Some(stray) = strays.stray(sources, flats, index, (origin, &place.span))?
         {
-            let held = (
-                &pass.old.chars[origin.clone()],
-                &pass.next.chars[place.span.clone()],
-            );
-            if held.0 != held.1
-                && let Some(stray) = stray(sources, flats, pass, &pass.live[index], held)?
-            {
-                places[index] = None;
-                if stray == Stray::Refused {
-                    refused.insert(index);
-                }
+            places[index] = None;
+            if stray == Stray::Refused {
+                refused.insert(index);
             }
         }
     }
@@ -358,6 +364,7 @@ fn restore_paragraphs(
     sources: &mut Sources<'_>,
     flats: &mut Flats,
     pass: &Pass<'_>,
+    strays: &mut Strays<'_>,
     places: &mut [Option<Place>],
     refused: &mut BTreeSet<usize>,
 ) -> Result<Restored, AppError> {
@@ -503,7 +510,7 @@ fn restore_paragraphs(
     }
     // Vùng đang nằm nhờ trên chữ của nơi khác không được cản vùng vừa trở lại.
     let known = |index| found.contains_key(&index) || widest.contains_key(&index);
-    drop_strays(sources, flats, pass, &known, places, refused)?;
+    drop_strays(sources, flats, strays, &known, places, refused)?;
     let settled = place_verbatim(next, group, found, places);
     for index in &settled {
         widest.remove(index);
@@ -705,7 +712,7 @@ fn relocate(
     (origins, refused): (&[Option<Origin>], &BTreeSet<usize>),
     places: &mut [Option<Place>],
     found: &HashMap<&str, Occurrence>,
-) -> Vec<AnchorProblem> {
+) -> Result<Vec<AnchorProblem>, AppError> {
     let mut problems = vec![AnchorProblem::Lost; live.len()];
     let mut arrivals = Vec::new();
     for (index, item) in live.iter().enumerate() {
@@ -731,6 +738,14 @@ fn relocate(
             })
         })
         .collect();
+    let bound = |index: usize| {
+        let excerpt = live[index].binding.boundary_excerpt.as_deref()?;
+        Some((origins[index].as_ref()?.revision_id, excerpt))
+    };
+    let before = find_in_old(
+        flats,
+        arrivals.iter().filter_map(|(index, _)| bound(*index)),
+    )?;
     for ((index, span), claimed) in arrivals.into_iter().zip(claimed) {
         let crossed: Vec<_> = (0..places.len())
             .filter(|&other| {
@@ -742,11 +757,8 @@ fn relocate(
             .collect();
         // Chữ có sẵn ở đó từ trước thuộc vùng đang giữ nó. Chữ vừa dán thì vùng kia chỉ vừa lan tới.
         // Bản cũ có sẵn chữ giống hệt ở chỗ khác thì chỗ tìm được không phải chữ của vùng (P-G63).
-        let just_arrived = origins[index].as_ref().map(|origin| {
-            flats
-                .get(origin.revision_id)
-                .is_some_and(|old| is_only_one(&old, &next.chars[span.clone()]))
-        });
+        let just_arrived =
+            bound(index).map(|bound| matches!(before.get(&bound), Some(Occurrence::Once(_))));
         if just_arrived == Some(false) {
             problems[index] = AnchorProblem::Ambiguous;
         }
@@ -772,7 +784,28 @@ fn relocate(
             _ => {}
         }
     }
-    problems
+    Ok(problems)
+}
+
+/// Mỗi nguyên văn có mấy chỗ ở bản cũ đi kèm. Mỗi bản chỉ dò một lần, dù có bao nhiêu vùng.
+fn find_in_old<'p>(
+    flats: &Flats,
+    wanted: impl IntoIterator<Item = (Uuid, &'p str)>,
+) -> Result<HashMap<(Uuid, &'p str), Occurrence>, AppError> {
+    let mut groups: BTreeMap<Uuid, Vec<&str>> = BTreeMap::new();
+    for (revision_id, excerpt) in wanted {
+        groups.entry(revision_id).or_default().push(excerpt);
+    }
+    let mut found = HashMap::new();
+    for (revision_id, excerpts) in groups {
+        if let Some(old) = flats.get(revision_id) {
+            breakpoint!("n3.anchor.search_old_text");
+            for (excerpt, occurrence) in find_once(&old.chars, &excerpts) {
+                found.insert((revision_id, excerpt), occurrence);
+            }
+        }
+    }
+    Ok(found)
 }
 
 /// Chỗ mà chữ của neo đã mất vừa về.
@@ -982,35 +1015,32 @@ fn makes_room(
 
 /// Chỗ duy nhất còn nguyên văn của neo đã mất có thể là đoạn giống hệt vốn có sẵn: bản mà neo từng gắn đã
 /// có hai chỗ như vậy (P-G63 ca 1c).
-fn had_twin(
+fn had_twins(
     sources: &mut Sources<'_>,
     flats: &mut Flats,
-    item: &Item,
+    lost: &[Item],
+    came_back: &[Option<CameBack>],
     found: &HashMap<&str, Occurrence>,
-) -> Result<bool, AppError> {
-    let Some(excerpt) = item.binding.boundary_excerpt.as_deref() else {
-        return Ok(false);
-    };
-    if !matches!(found.get(excerpt), Some(Occurrence::Once(_))) {
-        return Ok(false);
+) -> Result<Vec<bool>, AppError> {
+    let wanted: Vec<_> = lost
+        .iter()
+        .zip(came_back)
+        .map(|(item, back)| {
+            let excerpt = item.binding.boundary_excerpt.as_deref()?;
+            (back.is_none() && matches!(found.get(excerpt), Some(Occurrence::Once(_))))
+                .then_some((item.binding.range.revision_id, excerpt))
+        })
+        .collect();
+    for (bound, _) in wanted.iter().flatten() {
+        flats.load(sources, *bound)?;
     }
-    let bound = item.binding.range.revision_id;
-    flats.load(sources, bound)?;
-    Ok(flats.get(bound).is_some_and(|flat| {
-        matches!(
-            find_once(&flat.chars, &[excerpt]).get(excerpt),
-            Some(Occurrence::Many)
-        )
-    }))
-}
-
-/// Bản này chỉ có một chỗ mang đúng chữ đó.
-fn is_only_one(flat: &Flat, text: &[char]) -> bool {
-    let text: String = text.iter().collect();
-    matches!(
-        find_once(&flat.chars, &[&text]).get(text.as_str()),
-        Some(Occurrence::Once(_))
-    )
+    let there = find_in_old(flats, wanted.iter().flatten().copied())?;
+    Ok(wanted
+        .iter()
+        .map(|wanted| {
+            wanted.is_some_and(|wanted| matches!(there.get(&wanted), Some(Occurrence::Many)))
+        })
+        .collect())
 }
 
 enum Occurrence {
