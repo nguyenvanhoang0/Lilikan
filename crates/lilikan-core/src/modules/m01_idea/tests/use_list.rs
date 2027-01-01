@@ -23,7 +23,7 @@ use crate::{
 
 /// Timeline giả: trả tên theo ID, hoặc tắt.
 #[derive(Default)]
-struct Scenes {
+pub(super) struct Scenes {
     off: Cell<bool>,
     missing: Cell<Option<Uuid>>,
     batches: RefCell<Vec<usize>>,

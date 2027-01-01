@@ -368,12 +368,12 @@ test("B60-5 a failed move reopens the doc where it was and names the module", as
   await page.keyboard.press("Control+End");
   await page.keyboard.type(" Còn đủ");
   await ipc(page).fail("libDraftMove", 1, "conflict.state", {
-    fields: [{ field: "m01_idea", reason_key: "in_use" }],
+    fields: [{ field: "m04_tl", reason_key: "in_use" }],
   });
   await docMenu(page, "Dời vào Truyện…");
   await toPreview(page);
   await inDialog(page, "Dời vào Quyển 1").click();
-  await expect(dialog(page)).toContainText("Bản thảo còn gắn với Ý tưởng");
+  await expect(dialog(page)).toContainText("Bản thảo còn gắn với Timeline");
   await inDialog(page, "Hủy").click();
   await expect(editor(page)).toBeFocused();
   await expect(editor(page)).toContainText("Còn đủ");

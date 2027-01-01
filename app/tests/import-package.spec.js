@@ -37,6 +37,7 @@ function item(n, extra = {}) {
     copy_blocked: null,
     take_incoming_allowed: true,
     take_incoming_blocked: null,
+    kept_local: [],
     settled_by_keeping: [],
     pulled_by: [],
     ...extra,
@@ -259,6 +260,9 @@ test("blocked items say why and stay when applying to all", async ({
         profile(23, "Cô Lụa", blocked("merge_state")),
         profile(24, "Chợ nổi", blocked("body_unlinked")),
         item(5, blocked(null)),
+        item(6, blocked("doc_moved")),
+        item(7, blocked("chapter_structure")),
+        item(8, blocked("field_conflict")),
       ],
     }),
     faults: [done()],
@@ -269,6 +273,9 @@ test("blocked items say why and stay when applying to all", async ({
     "Hồ sơ đã gộp khác nhau",
     "ở máy đã có bài viết",
     "chưa nhận được thay đổi của mục này",
+    "đã sang Chương hay Truyện khác",
+    "khác nhau ở chỗ đứng, nhãn hay cấu trúc",
+    "Có phần khác nhau mà Lilikan chưa nhận được",
   ])
     await expect(main).toContainText(reason);
   await expect(choice(page, "Bến Gió", "Nhận từ gói")).toBeDisabled();
@@ -282,7 +289,31 @@ test("blocked items say why and stay when applying to all", async ({
     [id(23)]: "keep_local",
     [id(24)]: "keep_local",
     [id(5)]: "keep_local",
+    [id(6)]: "keep_local",
+    [id(7)]: "keep_local",
+    [id(8)]: "keep_local",
   });
+});
+
+// Nghiệm thu P-G28 ca 3, 9, 10: phần giữ như máy này có dấu, và vẫn nhận được từ gói.
+test("items name the parts that stay as on this machine", async ({ page }) => {
+  await openResolve(page, {
+    preview: ready({
+      items: [
+        item(5, { kept_local: ["placement"] }),
+        item(6, { kept_local: ["language", "same_language"] }),
+        item(7, { kept_local: ["later_mark", "newer_mark"] }),
+        item(8),
+      ],
+    }),
+  });
+  const row = (n) => page.getByRole("row", { name: `Đoạn ${n}` });
+  await expect(row(5)).toContainText("Vị trí giữ như máy này.");
+  await expect(row(6)).toContainText("Ngôn ngữ giữ như máy này.");
+  await expect(row(6)).toContainText("Bản gốc và bản dịch đang cùng ngôn ngữ.");
+  await expect(row(7).getByText("Có phần giữ như máy này.")).toHaveCount(1);
+  await expect(row(8)).not.toContainText("như máy này");
+  await expect(choice(page, "Chương 5 · Đoạn 5", "Nhận từ gói")).toBeEnabled();
 });
 
 test("copying the whole story still asks about shared profiles", async ({
