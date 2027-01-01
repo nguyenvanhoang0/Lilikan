@@ -7,7 +7,8 @@
     python3 docs/quy-trinh/cong-cu/hang_viec.py mo-phong le    # ba phiếu nên mô phỏng (le hoặc chan)
     python3 docs/quy-trinh/cong-cu/hang_viec.py gop            # PR đã Đạt và ngưỡng gộp
 
-Thứ tự: phiếu mở khóa nhiều phiếu nhất đứng trước, tính cả phiếu mở khóa gián tiếp.
+Thứ tự: làn gấp đứng trước, rồi phiếu mở khóa nhiều phiếu nhất, tính cả phiếu mở khóa gián tiếp.
+Làn gấp: mã P-U…, phiếu có dòng «- **Gấp**», và mọi phiếu chưa xong mà các phiếu đó phải chờ.
 """
 import json
 import re
@@ -25,6 +26,7 @@ PAIRS = ["0-1", "2-3", "4-5", "6-7", "8-9"]
 CODE = re.compile(r"\bP-[A-Z]\d{2}\b")
 APPROVED = re.compile(r"\*\*Mô phỏng\*\* (#\d+ đã duyệt|miễn)")
 HELD = re.compile(r"(?m)^- \*\*Tạm giữ\*\*")
+URGENT = re.compile(r"(?m)^- \*\*Gấp\*\*")
 AGAIN = re.compile(r"\*\*Mô phỏng\*\* #\d+ cần vòng 2")
 LIGHT = ("Thẳng", "Thường")  # nhận được mà không cần mô phỏng (chủ dự án 31/12 22:03)
 NOT_WORK = re.compile(r"^(TL\b|\[đo\]|\[Mô phỏng\]|.*[Bb]áo cáo|Kết quả kiểm tra)")
@@ -57,6 +59,19 @@ def unlocks(heads):
                     stack.append(code)
         result[head["code"]] = len(seen - {head["code"]})
     return result
+
+
+def urgent_codes(heads):
+    """Làn gấp, kể cả phiếu đứng chặn trước nó: không làm phiếu chặn thì phiếu gấp không mở được."""
+    left = {head["code"]: head for head in heads if head["status"] != "xong"}
+    stack = [code for code, head in left.items() if code.startswith("P-U") or URGENT.search(head["text"][:12000])]
+    found = set()
+    while stack:
+        code = stack.pop()
+        if code in left and code not in found:
+            found.add(code)
+            stack.extend(left[code]["deps"])
+    return found
 
 
 def cleared(head):
@@ -173,7 +188,9 @@ def main(argv):
     name = prs.repo()
     opened = prs.gh_pages(f"repos/{name}/pulls?state=open&per_page=100")
     taken = {code for pr in opened for code in CODE.findall(pr["title"])}
-    rank = lambda item: (-count.get(item[0], 0), item[0][3:], item[0])
+    urgent = urgent_codes(heads)
+    rank = lambda item: (item[0] not in urgent, -count.get(item[0], 0), item[0][3:], item[0])
+    flag = lambda code: "GẤP · " if code in urgent else ""
 
     if mode in ("tiep", "lam", "duyet") and (len(argv) < 2 or argv[1] not in PAIRS):
         print(f"cần một cặp: {', '.join(PAIRS)}")
@@ -193,7 +210,7 @@ def main(argv):
         ]
         found, borrowed = pick(sorted(ready, key=rank), argv[1])
         for code, title in found:
-            print(f"{code} · mở khóa {count[code]}{borrowed} · {title}")
+            print(f"{flag(code)}{code} · mở khóa {count[code]}{borrowed} · {title}")
         print(f"Cặp {argv[1]}: {len(found)} · cả repo còn {len(ready)}" if found else "Không có phiếu")
         return 0
 
@@ -206,9 +223,9 @@ def main(argv):
             and not HELD.search(h["text"][:12000])  # phiếu Tạm giữ chờ TL viết lại
             and (int(h["code"][-1]) % 2 == 1) == odd
         ]
-        todo.sort(key=lambda t: (not t[2], t[3] != "san_sang", *rank(t)))
+        todo.sort(key=lambda t: (t[0] not in urgent, not t[2], t[3] != "san_sang", *rank(t)))
         for code, title, again, status in todo[:3]:
-            print(f"{code} · {'VÒNG 2' if again else 'vòng 1'} · {status} · mở khóa {count[code]} · {title}")
+            print(f"{flag(code)}{code} · {'VÒNG 2' if again else 'vòng 1'} · {status} · mở khóa {count[code]} · {title}")
         print(f"Còn {len(todo)} phiếu {'lẻ' if odd else 'chẵn'} cần mô phỏng" if todo else "Không có phiếu")
         return 0
 
@@ -223,7 +240,7 @@ def main(argv):
         todo = [(code, title, pr, work_state(name, pr)) for code, title, pr in mine]
         for code, title, pr, state in todo:
             if state:
-                print(f"{state} #{pr['number']} · {code} · mở khóa {count.get(code, 0)} · nhánh {pr['head']['ref']} · {title}")
+                print(f"{flag(code)}{state} #{pr['number']} · {code} · mở khóa {count.get(code, 0)} · nhánh {pr['head']['ref']} · {title}")
         if not any(state for *_, state in todo):
             print("Không có PR cần làm tiếp")
         return 0
@@ -234,10 +251,10 @@ def main(argv):
             state, note = review_state(name, pr)
             if state == "chờ duyệt" and ci_state(name, pr) != "CI chưa xong":
                 waiting.append((code, title, pr, note))
-        waiting.sort(key=lambda w: (w[3] == "vòng 1", *rank(w)))
+        waiting.sort(key=lambda w: (w[0] not in urgent, w[3] == "vòng 1", *rank(w)))
         found, borrowed = pick(waiting, argv[1])
         for code, title, pr, note in found:
-            print(f"#{pr['number']} · {note}{borrowed} · mở khóa {count.get(code, 0)} · {pr['head']['sha']} · {title}")
+            print(f"{flag(code)}#{pr['number']} · {note}{borrowed} · mở khóa {count.get(code, 0)} · {pr['head']['sha']} · {title}")
         if not found:
             print("Không có PR chờ duyệt")
         return 0
@@ -248,7 +265,7 @@ def main(argv):
         ci = ci_state(name, pr)
         ok = state == "đạt" and ci == "CI xanh" and not note
         passed += [code] if ok else []
-        print(f"{'GỘP ĐƯỢC' if ok else '—       '} #{pr['number']} {code} · mở khóa {count.get(code, 0)} · {state} · {ci}{' · ' + note if note else ''}")
+        print(f"{'GỘP ĐƯỢC' if ok else '—       '} #{pr['number']} {flag(code)}{code} · mở khóa {count.get(code, 0)} · {state} · {ci}{' · ' + note if note else ''}")
     key = [code for code in passed if count.get(code, 0) >= KEY_UNLOCKS]
     go = len(key) >= 2 or len(passed) >= 4
     print(f"\nGộp được {len(passed)}, trong đó {len(key)} PR mở khóa từ {KEY_UNLOCKS} phiếu. {'ĐỦ NGƯỠNG: gộp một đợt' if go else 'Chưa đủ ngưỡng (2 PR mở khóa nhiều, hoặc 4 PR bất kỳ)'}")

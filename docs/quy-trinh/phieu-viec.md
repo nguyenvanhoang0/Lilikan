@@ -13,7 +13,7 @@ Một phiếu là một kết quả quan sát được, làm xong trong một đ
 - **Dãy P-F** (TL 29/12): mã `P-E` hết ở P-E99; phiếu giao diện và adapter viết sau đó lấy `P-F01`, `P-F02`… Dòng đầu phiếu vẫn ghi **Làn** B.
 - **Dãy P-G** (TL 29/12): mã `P-A` hết ở P-A99; phiếu lõi viết sau đó lấy `P-G01`, `P-G02`… Dòng đầu phiếu vẫn ghi **Làn** A.
 - **Dãy P-W, Làn W** (chủ dự án 28/12 22:39): trang web giới thiệu và tải app. Mã web ở kho riêng `lilikan-`; quy tắc, chia chặng và cách mở PR ở [docs/web](../web/README.md).
-- **Dãy P-K** (TL 28/12): mã `P-M` hết ở P-M99 vì công cụ chỉ nhận hai chữ số; phiếu mô-đun viết sau đó lấy `P-K01`, `P-K02`… Dòng đầu phiếu vẫn ghi **Làn** D.
+- **Dãy P-K** (TL 28/12): mã `P-M` hết ở P-M99 vì công cụ chỉ nhận hai chữ số; phiếu mô-đun viết sau đó lấy `P-K01`, `P-K02`… Dòng đầu phiếu vẫn ghi **Làn** D. **Làn gấp P-U** (chủ dự án 1/1 23:20): việc phải làm trước mọi phiếu khác (tác giả mất chữ, mất dữ liệu, không mở được app, `main` đỏ, CI nghẽn làm mọi phiếu chậm) lấy `P-U01`, `P-U02`…; dòng đầu phiếu vẫn ghi **Làn** thật. Phiếu cũ trở thành gấp thì giữ mã, thêm dòng `- **Gấp** (ngày): lý do` ngay dưới Cần có trước. Mỗi lúc nhiều nhất khoảng năm phiếu gấp **nhận được ngay**.
 - Trạng thái và người nhận chỉ ghi ở dòng đầu tệp phiếu; người nhận đổi trong cùng PR làm phiếu. Bảng ở [docs/phieu/README.md](../phieu/README.md) sinh tự động (`check_phieu_doc.py --fix`), PR của phiếu không sửa README. Xem trạng thái: `python3 tools/check_phieu_doc.py --status`.
 
 ## Trạng thái
