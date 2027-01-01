@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 53 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). HD-435. Trước mắt [P-F98](P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md) nói rõ trên màn.
 
 - **Làn** A · **Bước** Đợt 6 (sau beta) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F98](P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md) ([P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md) đã gộp #1698); **Mở khóa** —
+- **Cần có trước** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md) ([P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md) đã gộp #1698) ([P-F98](P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md) đã gộp #1836); **Mở khóa** —
 
 ## Mục lục đọc
 

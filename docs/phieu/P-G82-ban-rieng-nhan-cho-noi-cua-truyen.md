@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Wiki, tên trong bài, mọi hộp có «Sao chép để chỉnh riêng».
 - **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 47 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). MD-308. TL sửa 31/12 theo mô phỏng [#1785](https://github.com/nguyenvanhoang0/Lilikan/pull/1785). TL sửa 1/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0730.md). TL sửa 31/12 theo mô phỏng [#1792](https://github.com/nguyenvanhoang0/Lilikan/pull/1792).
 
-- **Làn** D · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10), Hợp đồng · **Mô phỏng** #1792 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10), Hợp đồng · **Mô phỏng** #1792 đã duyệt 1/1 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-F16](P-F16-ho-so-dung-chung-vao-truyen.md) đã gộp) ([P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) đã gộp); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md)
 
 ## Mục lục đọc
@@ -94,7 +94,9 @@
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1, 3, 5, 9 đỏ trước khi sửa.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1822 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1822 đã duyệt Đạt.
 
 ## Không làm
 
@@ -111,3 +113,5 @@
 - **Còn mở** Không. Chưa màn nào gửi `take_over`: [P-E38](P-E38-noi-man-quan-he.md), [P-E42](P-E42-noi-man-menh-de.md), [P-E44](P-E44-noi-wiki-x-timeline.md), [P-F24](P-F24-nhap-he-bac-va-ky-nang.md).
 - **Tiêu hao** Một phiên; không có số đo hạn mức.
 - **Câu hỏi cho TL** 1) Việc «Để sau» tác giả đã đóng ở Cần xử lý hiện lại một lần sau khi chuyển, vì N2 nhận ra việc theo ID hồ sơ; giữ vậy hay sửa ở N2? 2) Ý đã đưa vào bản chung vẫn ghi là của bản chung, không theo bản riêng. Đúng ý không?
+
+**Đóng phiếu (TL, 2/1):** PR #1822 đã gộp vào `main` qua PR ghép #1902. Hồ sơ Dùng chung dùng trong Truyện: sao chép thành bản riêng thì chỗ nối của Truyện đi theo.

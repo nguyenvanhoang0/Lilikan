@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Tách 1/1 từ [P-G64](P-G64-nhieu-noi-dang-cung-luc.md) ca 13, 14 theo mô phỏng [#1865](https://github.com/nguyenvanhoang0/Lilikan/pull/1865). MD-349, MD-350. TL sửa 1/1 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1930.md).
 
 - **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F57](P-F57-ghi-lan-dang-dung-ban.md), [P-G61](P-G61-chuong-da-sua-sau-khi-dang.md); **Mở khóa** —
+- **Cần có trước** [P-F57](P-F57-ghi-lan-dang-dung-ban.md) ([P-G61](P-G61-chuong-da-sua-sau-khi-dang.md) đã gộp #1848); **Mở khóa** —
 
 ## Mục lục đọc
 
