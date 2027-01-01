@@ -8,18 +8,23 @@
   import Button from "../../ui/basic/Button.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
-  import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
+  import type { Gender } from "./family";
   import AddRelationDialog from "./AddRelationDialog.svelte";
+  import FamilyView from "./FamilyView.svelte";
   import { momentOptions, sentence, typeName } from "./labels";
+  import PlacesView from "./PlacesView.svelte";
+  import RanksView from "./RanksView.svelte";
   import RelationList from "./RelationList.svelte";
   import RelationMap from "./RelationMap.svelte";
   import {
     ALWAYS,
     boundFromKey,
     canWrite,
+    chapterMoment,
     involves,
     rowsFor,
+    viewsFor,
     type DraftIssue,
     type Relation,
     type RelationBoard,
@@ -27,7 +32,9 @@
     type Span,
   } from "./relations";
   import RemoveDialog from "./RemoveDialog.svelte";
+  import SkillsView from "./SkillsView.svelte";
   import SpansDialog from "./SpansDialog.svelte";
+  import TreePanel from "./TreePanel.svelte";
 
   interface Props {
     board: RelationBoard;
@@ -41,6 +48,7 @@
     onremove: (relationId: string, attitudeIds: readonly string[]) => void;
     onrestore: (relationId: string) => void;
     onrestoretype: (typeId: string) => void;
+    ongender: (profileId: string, gender: Gender) => void;
   }
 
   let {
@@ -54,15 +62,13 @@
     onremove,
     onrestore,
     onrestoretype,
+    ongender,
   }: Props = $props();
 
-  // Bốn cách xem còn lại của A18 thêm vào đây ở phiếu P-E64.
-  const VIEWS = ["list", "map"] as const;
-  type View = (typeof VIEWS)[number];
   type Action = "add" | "edit" | "remove";
 
   let heading = $state<HTMLElement>();
-  let view = $state<View>("list");
+  let chosen = $state("list");
   let moment = $state(ALWAYS);
   let selected = $state<string | null>(null);
   // Mỗi lần mở là một hộp mới; hộp nằm lại sau khi đóng vì nó trả focus ở sự kiện `close`.
@@ -72,6 +78,9 @@
   let dialogOpen = $state(false);
 
   const profile = $derived(profileId ? board.profiles.get(profileId) : null);
+  const views = $derived(profile ? viewsFor(board, profile.type_code) : []);
+  const view = $derived(views.find((item) => item === chosen) ?? "list");
+  const chapter = $derived(chapterMoment(board.chapters, moment));
   const writable = $derived(canWrite(situation));
   const rows = $derived(
     profile
@@ -149,27 +158,16 @@
     <ViewStateNotice state={situation} />
     {#if situation === "loading"}
       <div aria-busy="true"><LoadingState /></div>
-    {:else if !hasAny}
-      <EmptyState title={t("relations.first.title")}>
-        {#snippet actions()}
-          <Button
-            label={t("relations.add.open")}
-            variant="primary"
-            disabled={!writable}
-            onclick={openAdd}
-          />
-        {/snippet}
-      </EmptyState>
     {:else}
       <div class="bar">
-        <SegmentedControl
+        <Dropdown
           label={t("relations.view.label")}
-          options={VIEWS.map((value) => ({
+          options={views.map((value) => ({
             value,
             label: t(`relations.view.${value}`),
           }))}
           value={view}
-          onchange={(next: View) => (view = next)}
+          onchange={(next: string) => (chosen = next)}
         />
         <Dropdown
           label={t("relations.moment.label")}
@@ -180,7 +178,9 @@
           bind:value={moment}
         />
         <span class="count" role="status">
-          {t("relations.count", { count: rows.length })}
+          {#if view === "list" || view === "map"}
+            {t("relations.count", { count: rows.length })}
+          {/if}
         </span>
         <Button
           label={t("relations.add.open")}
@@ -189,7 +189,24 @@
           onclick={openAdd}
         />
       </div>
-      {#if rows.length === 0}
+      {#if view === "family"}
+        <FamilyView
+          {board}
+          {profile}
+          moment={chapter}
+          {writable}
+          {profileHref}
+          {ongender}
+        />
+      {:else if view === "ranks"}
+        <RanksView {board} {profile} {moment} />
+      {:else if view === "skills"}
+        <SkillsView {board} {profile} {moment} />
+      {:else if view === "places"}
+        <PlacesView {board} {profile} moment={chapter} {profileHref} />
+      {:else if !hasAny}
+        <EmptyState title={t("relations.first.title")} />
+      {:else if rows.length === 0}
         <EmptyState title={t("relations.no_match")}>
           {#snippet actions()}
             <Button
@@ -212,32 +229,31 @@
           onremove={openRemove}
         />
       {:else}
-        <div class="split">
-          <RelationMap
+        <TreePanel
+          label={t("relations.map.panel")}
+          title={picked[0]
+            ? t("relations.map.with", { profile: picked[0].other.title })
+            : t("relations.map.all")}
+        >
+          {#snippet diagram()}
+            <RelationMap
+              {profile}
+              {rows}
+              selected={picked.length > 0 ? selected : null}
+              onselect={(id: string | null) => (selected = id)}
+            />
+          {/snippet}
+          <RelationList
+            {board}
             {profile}
-            {rows}
-            selected={picked.length > 0 ? selected : null}
-            onselect={(id: string | null) => (selected = id)}
+            rows={picked.length > 0 ? picked : rows}
+            level={3}
+            {writable}
+            {profileHref}
+            onedit={openEdit}
+            onremove={openRemove}
           />
-          <aside aria-label={t("relations.map.panel")}>
-            <h2>
-              {picked[0]
-                ? t("relations.map.with", { profile: picked[0].other.title })
-                : t("relations.map.all")}
-            </h2>
-            <div class="scroll">
-              <RelationList
-                {board}
-                {profile}
-                rows={picked.length > 0 ? picked : rows}
-                {writable}
-                {profileHref}
-                onedit={openEdit}
-                onremove={openRemove}
-              />
-            </div>
-          </aside>
-        </div>
+        </TreePanel>
       {/if}
     {/if}
     {#if situation !== "loading" && removed.length > 0}
@@ -317,7 +333,6 @@
   }
 
   h1,
-  h2,
   p {
     margin: 0;
     overflow-wrap: anywhere;
@@ -334,11 +349,6 @@
   summary:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: var(--focus-ring-width);
-  }
-
-  h2 {
-    font-size: var(--font-size-heading);
-    line-height: var(--line-height-heading);
   }
 
   .muted,
@@ -358,26 +368,6 @@
 
   .count {
     margin-inline-end: auto;
-  }
-
-  .split {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-    gap: var(--space-4);
-  }
-
-  aside {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    min-inline-size: 0;
-    padding-inline-start: var(--space-4);
-    border-inline-start: var(--border-width) solid var(--color-line);
-  }
-
-  .scroll {
-    max-block-size: calc(var(--space-8) * 8);
-    overflow-y: auto;
   }
 
   summary {

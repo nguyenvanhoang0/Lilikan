@@ -117,7 +117,7 @@ impl Case {
 
     fn move_draft(&self) -> LibDraftMoveReq {
         let req = self.req();
-        let res = lib_draft_move(self.editor(), req, 20).unwrap();
+        let res = lib_draft_move(self.editor(), req, 20, &[]).unwrap();
         assert_eq!(res.context_id, self.context);
         req
     }
@@ -125,7 +125,7 @@ impl Case {
     /// Lượt bị từ chối phải giữ nguyên từng dòng của mọi bảng.
     fn rejects(&self, req: LibDraftMoveReq, code: &str) -> AppError {
         let before = dump(self.v());
-        let error = lib_draft_move(self.editor(), req, 30).unwrap_err();
+        let error = lib_draft_move(self.editor(), req, 30, &[]).unwrap_err();
         assert_eq!(error.code, code, "{error:?}");
         assert_eq!(dump(self.v()), before);
         error
@@ -320,8 +320,8 @@ fn moves_draft_to_story_without_volume() {
         volume_id: None,
         ..case.req()
     };
-    lib_draft_move(case.editor(), req, 20).unwrap();
-    lib_draft_move(case.editor(), req, 21).unwrap();
+    lib_draft_move(case.editor(), req, 20, &[]).unwrap();
+    lib_draft_move(case.editor(), req, 21, &[]).unwrap();
     let drafts = list(case.v(), case.context, None);
     assert_eq!(drafts.len(), 1);
     assert_eq!(drafts[0].doc_id, case.source.doc_id);
@@ -464,7 +464,7 @@ fn interruption_before_commit_keeps_library_draft() {
     let before = dump(case.v());
     let name = "n2.draft_move.before_commit";
     let (result, _) = with_breakpoints(&[(name, NonZeroUsize::MIN)], || {
-        lib_draft_move(case.editor(), case.req(), 20)
+        lib_draft_move(case.editor(), case.req(), 20, &[])
     })
     .unwrap();
     assert!(is_breakpoint(&result.unwrap_err(), name));
@@ -483,7 +483,7 @@ fn replays_the_same_move_once() {
         .acquire_edit_rights(case.target(), "draft")
         .unwrap();
     let before = dump(case.v());
-    let retry = lib_draft_move(case.editor(), req, 21).unwrap();
+    let retry = lib_draft_move(case.editor(), req, 21, &[]).unwrap();
     assert_eq!(retry.context_id, case.context);
     assert_eq!(dump(case.v()), before);
     assert_eq!(

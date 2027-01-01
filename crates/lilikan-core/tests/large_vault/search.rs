@@ -8,10 +8,13 @@ use std::{
 
 use lilikan_core::{
     foundation::n5_search::{SearchDocKind, SearchScope},
-    modules::m01_idea::{
-        CreateIdea, ListIdeas,
-        commands::{IdeaListReq, IdeaListRes, idea_list},
-        create_idea, search_ideas,
+    modules::{
+        m01_idea::{
+            CreateIdea, ListIdeas,
+            commands::{IdeaListReq, IdeaListRes, idea_list},
+            create_idea, search_ideas,
+        },
+        m04_tl::TimelineReadProvider,
     },
 };
 
@@ -92,7 +95,7 @@ fn list_ideas(large: &LargeVault, scope_id: Option<Uuid>, text: Option<&str>) ->
         limit: 24,
         text: text.map(str::to_owned),
     };
-    idea_list(large.vault(), request).unwrap()
+    idea_list(large.vault(), &TimelineReadProvider, request).unwrap()
 }
 
 /// Mỗi nhóm đo trọn một lệnh tìm như app gửi, sau lượt làm nóng.

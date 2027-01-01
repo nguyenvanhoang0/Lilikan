@@ -553,6 +553,7 @@ fn moved_library_draft_keeps_its_latest() {
             volume_id: None,
         },
         20,
+        &[],
     )
     .unwrap();
     let id = lib_draft_to_chapter(

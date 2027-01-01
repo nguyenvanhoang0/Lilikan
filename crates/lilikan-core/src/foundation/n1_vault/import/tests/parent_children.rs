@@ -727,18 +727,37 @@ fn loads_a_codec_group_that_does_not_declare_a_parent() {
 // Nghiệm thu P-A45 ca 7: Rớt lô con sau ghi, giữ lô cha và tiếp tục cùng việc.
 #[test]
 fn resumes_after_rolling_back_the_child_batch_with_parent_committed() {
-    assert_resumes_child_batch(Package::new());
+    assert_resumes_child_batch(Package::new(), "");
 }
 
 // Nghiệm thu P-A45 ca 7, R1: Mở lại sau lô cha nhận nội dung vào phiên bản khác.
 #[test]
 fn working_version_on_resume_uses_the_committed_parent_receipt() {
-    assert_resumes_child_batch(Package::with_cross_version());
+    assert_resumes_child_batch(Package::with_cross_version(), "");
 }
 
-fn assert_resumes_child_batch(package: Package) {
+// Nghiệm thu P-G28 ca 1, 9, kề P-A45 ca 7: nhận tên, giữ ngôn ngữ không làm Doc thành Doc mới, nên bản ghi con
+// vẫn thay bản cũ, cả khi mở lại sau lô cha.
+#[test]
+fn taking_a_title_still_replaces_the_children_after_a_resume() {
+    for change in [
+        "UPDATE docs SET title='Local'",
+        "UPDATE docs SET language_tag='en'",
+        "UPDATE docs SET title='Local',language_tag='en'",
+    ] {
+        assert_resumes_child_batch(Package::new(), change);
+    }
+}
+
+fn assert_resumes_child_batch(package: Package, change: &str) {
     let (mut target, local) = package.target(true, false);
     let (uninterrupted, _) = package.target(true, false);
+    for fixture in [&target, &uninterrupted] {
+        fixture
+            .vault()
+            .write(DbFile::Workspace, |tx| Ok(tx.execute_batch(change)?))
+            .unwrap();
+    }
     uninterrupted
         .vault()
         .write(DbFile::Workspace, |tx| {
@@ -819,8 +838,8 @@ fn does_not_load_children_when_parent_take_incoming_is_unresolved() {
         .vault()
         .write(DbFile::Workspace, |tx| {
             tx.execute(
-                "UPDATE docs SET title=?1 WHERE doc_id=?2",
-                params!["Local metadata", package.doc.doc_id.0.as_bytes()],
+                "UPDATE docs SET count_rule='chars' WHERE doc_id=?1",
+                [package.doc.doc_id.0.as_bytes()],
             )?;
             Ok(())
         })
