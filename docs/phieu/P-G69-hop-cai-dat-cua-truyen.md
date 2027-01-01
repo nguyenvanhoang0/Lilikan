@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**14 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G69`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G69`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,9 +18,9 @@
 | 3 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 620–662 | 620–662 | 231 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 470–500 | 470–500 | 108 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 105–138 | 105–138 | 238 |
-| 6 | `crates/lilikan-core/src/modules/m01_idea/use_targets.rs` | dòng 20–50 | 20–50 | 213 |
+| 6 | `crates/lilikan-core/src/modules/m01_idea/use_targets.rs` | dòng 20–50 | 20–50 | 205 |
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/citations/reader.rs` | dòng 75–104 | 75–104 | 219 |
-| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 160–182 | 160–182 | 128 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 160–182 | 160–182 | 80 |
 | 9 | `crates/lilikan-core/src/foundation/n6_framework/configuration/received.rs` | dòng 60–211 | 60–211 | 549 |
 | 10 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 170–210 | 170–210 | 71 |
 | 11 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 286–326 | 286–326 | 183 |

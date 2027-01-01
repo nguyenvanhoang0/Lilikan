@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F67`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F67`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -22,7 +22,7 @@
 | 7 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 134–147 | 134–147 | 209 |
 | 8 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 113–162 | 113–162 | 156 |
 | 9 | `crates/lilikan-core/src/foundation/n2_library/review_commands.rs` | dòng 18–130 | 18–130 | 450 |
-| 10 | `src-tauri/src/module_hooks.rs` | dòng 30–72 | 30–72 | 200 |
+| 10 | `src-tauri/src/module_hooks.rs` | dòng 30–72 | 30–72 | 237 |
 | 11 | `crates/lilikan-core/src/modules/m04_tl/parts/anchor_save.rs` | dòng 60–135 | 60–135 | 267 |
 | 12 | `app/src/lib/ui/list-reader/view-memory.ts` | dòng 1–11 | 1–11 | 72 |
 
