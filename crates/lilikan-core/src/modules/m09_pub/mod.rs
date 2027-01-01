@@ -27,7 +27,9 @@ pub use records::{
     NewPublication, PublicationScope, PublishedRevision, bind_publication, confirm_readiness,
     record_publication, revoke_readiness,
 };
-pub use summary::{ProgressSummary, Publication, list_publications, summarize_progress};
+pub use summary::{
+    ProgressSummary, Publication, RecordedNumber, list_publications, summarize_progress,
+};
 pub use targets::{
     PublicationTarget, create_target, default_target, rename_target, set_default_target,
 };

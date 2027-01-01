@@ -218,6 +218,8 @@ fn publishing_flow_through_ipc() {
         "published_utc_ms":record["published_utc_ms"],
         "tz_offset_min":420,
         "recorded_utc_ms":recorded,
+        "recorded_series":"main",
+        "recorded_chapter_no":1,
         "published_link":"https://example.com/1",
         "revisions":null
     });
@@ -509,6 +511,11 @@ fn story_progress_through_ipc() {
         .call("pub_story_progress_get", json!({"context_id":f.context}));
     assert_eq!(page["enabled"], false);
     assert_eq!(page["records"][0]["publication_id"], id);
+    // P-G88: màn Tiến độ nhận dãy, số lúc ghi, giờ ghi và độ lệch ngay trong lượt đọc này.
+    assert_eq!(page["records"][0]["recorded_series"], "main");
+    assert_eq!(page["records"][0]["recorded_chapter_no"], 1);
+    assert_eq!(page["records"][0]["tz_offset_min"], 420);
+    assert!(page["records"][0]["recorded_utc_ms"].is_i64());
     assert_eq!(page["chapters"][0]["doc_id"], chapter.revision["doc_id"]);
 }
 

@@ -4,4 +4,16 @@ import type { PubRevision } from "./PubRevision";
 /**
  * Lần đăng đã ghi. `revisions` là `null` khi chưa gắn bản.
  */
-export type PubRecord = { publication_id: string, published_utc_ms: number, recorded_utc_ms: number | null, tz_offset_min: number | null, published_link: string | null, revisions: Array<PubRevision> | null, };
+export type PubRecord = { publication_id: string, published_utc_ms: number, recorded_utc_ms: number | null, tz_offset_min: number | null, published_link: string | null, revisions: Array<PubRevision> | null, 
+/**
+ * Dãy của số Chương lúc ghi: `main`, hoặc mã loại Chương của dãy riêng. Trống khi không biết số.
+ */
+recorded_series?: string, 
+/**
+ * Số của Chương lúc ghi, không đổi theo số hiện nay.
+ */
+recorded_chapter_no?: number, 
+/**
+ * Tên đang dùng của loại ở dãy riêng. Trống với dãy chính và loại đã xóa.
+ */
+recorded_series_name?: string, };

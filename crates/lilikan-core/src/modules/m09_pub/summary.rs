@@ -31,6 +31,38 @@ pub struct Publication {
     pub tz_offset_min: Option<i32>,
     pub published_link: Option<String>,
     pub revisions: Option<Vec<PublishedRevision>>,
+    pub number: RecordedNumber,
+}
+
+/// Số của Chương lúc ghi lần đăng, giữ nguyên khi Chương đổi số (P-G88). Mọi trường trống là không biết.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct RecordedNumber {
+    /// `main` là dãy chính, dãy riêng là mã loại Chương.
+    pub series: Option<String>,
+    pub chapter_no: Option<i64>,
+    /// Tên đang dùng của loại ở dãy riêng. Trống với dãy chính và loại đã xóa.
+    pub series_name: Option<String>,
+}
+
+impl RecordedNumber {
+    // Cột của `recorded_number_sql`, bắt đầu từ `first`.
+    pub(super) fn from_row(row: &rusqlite::Row<'_>, first: usize) -> rusqlite::Result<Self> {
+        Ok(Self {
+            series: row.get(first)?,
+            chapter_no: row.get(first + 1)?,
+            series_name: row.get(first + 2)?,
+        })
+    }
+}
+
+/// Ba cột của [`RecordedNumber`] cho hàng `record` của `pub_records`.
+pub(super) fn recorded_number_sql(record: &str) -> String {
+    format!(
+        "{record}.recorded_series, {record}.recorded_chapter_no,
+         (SELECT k.name FROM chapter_kinds k JOIN contexts c ON c.scope_id = k.story_id
+          WHERE c.context_id = {record}.context_id AND k.kind_id = {record}.recorded_series
+            AND k.kind_id <> 'main')"
+    )
 }
 
 /// Số Chương ở từng mốc, kho và bản cập nhật theo thứ tự kể, cùng ID các lần chưa gắn bản.
@@ -132,11 +164,12 @@ pub fn list_publications(
         target_in_context(conn, scope.context_id, scope.target_id)?;
         chapter_volume(conn, scope)?;
         let ordered = ordered_publications();
+        let number = recorded_number_sql("record");
         let mut query = conn.prepare(&format!(
             "WITH RECURSIVE {ordered}
              SELECT p.publication_id, p.published_utc_ms, p.unbound, r.doc_id, r.revision_id, p.published_link,
-                    p.recorded_utc_ms, p.tz_offset_min
-             FROM ordered_publications p LEFT JOIN pub_record_revisions r USING (publication_id)
+                    p.recorded_utc_ms, p.tz_offset_min, {number}
+             FROM ordered_publications p JOIN pub_records record USING (publication_id) LEFT JOIN pub_record_revisions r USING (publication_id)
              WHERE p.record_kind IN ('publish', 'republish')
              ORDER BY p.event_order, r.position"
         ))?;
@@ -160,6 +193,7 @@ pub fn list_publications(
                     published_link: row.get(5)?,
                     recorded_utc_ms: row.get(6)?,
                     tz_offset_min: row.get(7)?,
+                    number: RecordedNumber::from_row(row, 8)?,
                     revisions: (!unbound).then(Vec::new),
                 });
             }

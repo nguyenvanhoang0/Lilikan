@@ -666,6 +666,11 @@ fn reports_an_update_separately_and_keeps_the_published_revision() {
             tz_offset_min: Some(0),
             published_link: None,
             revisions: Some(vec![v2]),
+            number: RecordedNumber {
+                series: Some("main".into()),
+                chapter_no: Some(8),
+                series_name: None,
+            },
         }]
     );
     revoke_readiness(&f.vault, ready, 35).unwrap();
@@ -1034,6 +1039,11 @@ fn binds_exact_revisions_to_the_existing_publication_atomically() {
             tz_offset_min: Some(0),
             published_link: None,
             revisions: Some(revisions.to_vec()),
+            number: RecordedNumber {
+                series: Some("main".into()),
+                chapter_no: Some(1),
+                series_name: None,
+            },
         }]
     );
     f.vault
@@ -1266,6 +1276,7 @@ mod codec;
 mod g22;
 mod g24;
 mod g61;
+mod g88;
 mod m80;
 mod moved;
 
