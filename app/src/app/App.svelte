@@ -196,7 +196,14 @@
     writeLayout,
     type ReadingPlace,
   } from "../lib/features/studio-tabs/saved-layout";
-  import { rehomeDoc, type Workspace } from "../lib/features/studio-tabs/tabs";
+  import {
+    findMain,
+    rehomeDoc,
+    rememberReplaced,
+    settleReplaced,
+    type DocRef,
+    type Workspace,
+  } from "../lib/features/studio-tabs/tabs";
   import { LayoutKeeper } from "../lib/workspace/layout-keeper";
   import {
     openLayout,
@@ -407,8 +414,22 @@
     searchText(): string;
   }>();
 
-  function keepSpace(next: Workspace) {
-    writingPlace.spaceChanged(studioSpace, next);
+  const refOf = ({ doc_id, context_id }: DocTarget): DocRef => ({
+    docId: doc_id,
+    contextId: context_id,
+  });
+
+  function keepSpace(changed: Workspace) {
+    writingPlace.spaceChanged(studioSpace, changed);
+    const { written } = writingPlace;
+    const main = findMain(changed)?.frame;
+    // Chương vừa tạo thay chỗ bài đang viết là để viết, không phải để xem.
+    const fresh = main !== undefined && main.docId === freshDoc?.doc_id;
+    const next = rememberReplaced(
+      studioSpace,
+      changed,
+      written && !fresh ? refOf(written) : null,
+    );
     studioSpace = next;
     searchOpenings = keepOpenings(
       searchOpenings,
@@ -435,7 +456,6 @@
         space,
         reading: readingPlaces,
         resume: pointDoc,
-        covered: pointDoc !== null && writingPlace.keeps(pointDoc),
       }),
     );
   }
@@ -452,6 +472,8 @@
   function docWritten(target: DocTarget) {
     pointDoc = target;
     writingPlace.write(target);
+    const settled = studioSpace && settleReplaced(studioSpace, refOf(target));
+    if (settled !== studioSpace && settled) keepSpace(settled);
   }
   // Mỗi lần đổi đích là ý định mới, trừ khi dùng đích mà hộp chọn đã trả cho lần thử lại (MHT-06).
   let lastOpen = $state.raw<{
@@ -696,6 +718,7 @@
 
   function visitStudio(place: StudioRoute) {
     lastStudio = place;
+    if (freshDoc && !sameDoc(freshDoc, place.target)) freshDoc = null;
     writingPlace.visit(place.target);
   }
 
@@ -790,27 +813,6 @@
   const searchHref = routeHref({ page: "search" });
   const inSearch = $derived(route.page === "search");
   const inStudio = $derived(route.page === "studio");
-  // Ở Soạn thảo thì mục này là mục đang ở; ở trang khác thì dẫn về nơi đang viết.
-  const writeHref = $derived(
-    inStudio
-      ? routeHref(route)
-      : writingPlace.address
-        ? docHref(writingPlace.address)
-        : undefined,
-  );
-  const writeName = $derived(
-    inStudio
-      ? (studioPage?.writingName() ?? null)
-      : (writingPlace.name?.full ?? null),
-  );
-  // Nút quay lại của Tìm kiếm: nơi đang viết, không có thì trang đã mở Tìm kiếm (phiếu P-F43).
-  const searchBackLabel = $derived.by(() => {
-    const place = writingPlace.address
-      ? writingPlace.name?.full
-      : searchReturnName;
-    if (place) return t("search.back_to", { place });
-    return t(writingPlace.address ? "search.back_writing" : "search.back_page");
-  });
   // Soạn thảo có lối về Chương đang viết khi một bài khác đang che nó.
   const writingBack = $derived.by(() => {
     const { address, name, target } = writingPlace;
@@ -825,7 +827,33 @@
       inPlace: href === routeHref(route),
     };
   });
-
+  // Ở Soạn thảo mà bài đang viết không còn ở khung nào, vì bài khác đã thay chỗ nó để xem (phiếu P-F39, ca 11b).
+  const writingAway = $derived(
+    inStudio &&
+      writingBack !== null &&
+      !writingPlace.isOpen(writingBack.target),
+  );
+  // Ở Soạn thảo thì mục này là mục đang ở; ở trang khác, hay khi bài đang viết đã bị thay chỗ, thì dẫn về nơi đang viết.
+  const writeHref = $derived(
+    inStudio && !writingAway
+      ? routeHref(route)
+      : writingPlace.address
+        ? docHref(writingPlace.address)
+        : undefined,
+  );
+  const writeName = $derived(
+    inStudio && !writingAway
+      ? (studioPage?.writingName() ?? null)
+      : (writingPlace.name?.full ?? null),
+  );
+  // Nút quay lại của Tìm kiếm: nơi đang viết, không có thì trang đã mở Tìm kiếm (phiếu P-F43).
+  const searchBackLabel = $derived.by(() => {
+    const place = writingPlace.address
+      ? writingPlace.name?.full
+      : searchReturnName;
+    if (place) return t("search.back_to", { place });
+    return t(writingPlace.address ? "search.back_writing" : "search.back_page");
+  });
   // Hỏi lại khi sang trang khác và khi có tài liệu vừa vào hay ra khỏi Lưu trữ. Soạn thảo tự đọc tên tài liệu của nó.
   $effect(() => {
     void routeVersion;
@@ -1057,6 +1085,8 @@
     const place: StudioRoute = { page: "studio", target };
     route = place;
     visitStudio(place);
+    // Lối về bài đang viết cần tên hiện hành của nó.
+    placeChecks += 1;
     if (leavingTo === null) replaceRoute(route, trail);
   }
 
@@ -2364,7 +2394,9 @@
         {inStudio}
         {writeHref}
         {writeName}
-        onwrite={inStudio ? () => studioPage?.focusWriting() : undefined}
+        onwrite={inStudio && !writingAway
+          ? () => studioPage?.focusWriting()
+          : undefined}
         {settingsHref}
         inSettings={settingsCurrent}
       />

@@ -48,12 +48,21 @@ export function placeResult(
     ({ id, role, openedBy }) =>
       openedBy === "search" && role !== "main" && id !== based.editFrameId,
   );
-  if (earlier) return shown(replaceFrame(based, earlier.id, viewed));
+  if (earlier)
+    return shown(
+      replaceFrame(based, earlier.id, { ...viewed, split: earlier.split }),
+    );
   // Hàng 5, 6 và 6b.
   const plan = planRoom(based, tab, size);
   if (plan.kind === "open")
     return shown(
-      openFrame(setLayout(based, tab.id, plan.layout), tab.id, viewed),
+      openFrame(setLayout(based, tab.id, plan.layout), tab.id, {
+        ...viewed,
+        split:
+          plan.layout === tab.layout
+            ? undefined
+            : { before: tab.layout, opened: plan.layout },
+      }),
     );
   // Hàng 7: cửa sổ hẹp chỉ hiện một khung thì thay khung phụ sẽ che Chương đang viết, nên theo hàng 8.
   const side = layoutFits("col2", size, based.frameGap)

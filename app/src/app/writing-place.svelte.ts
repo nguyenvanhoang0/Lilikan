@@ -108,9 +108,13 @@ export class WritingPlace {
     if (!this.#written || !sameDoc(this.#written, doc)) this.#written = doc;
   }
 
-  // Tài liệu vẫn là nơi đang viết, kể cả khi bài khác vừa thay nó khỏi khung.
-  keeps(doc: DocTarget): boolean {
-    return this.#written !== null && sameDoc(this.#written, doc);
+  // Nơi đang viết của lần mở app này, kể cả khi bài khác vừa thay nó khỏi khung.
+  get written(): DocTarget | null {
+    return this.#written;
+  }
+
+  isOpen(doc: DocTarget): boolean {
+    return docsIn(this.#space()).some((open) => sameDoc(open, doc));
   }
 
   // Tác giả đóng khung hay tab thì số khung giảm; tài liệu bị thay khỏi khung thì số khung giữ nguyên và vẫn được nhớ.

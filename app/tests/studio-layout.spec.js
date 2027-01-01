@@ -715,6 +715,40 @@ test("P-F39 case 11d: a chapter only looked at in the main frame gives it back a
   await expect(writing(page)).toContainText("Nối.");
 });
 
+test("P-F39 case 11d: looking at two chapters in a row still gives the written one back", async ({
+  page,
+}) => {
+  await openStory(page, "Mười", "Mười một", "Mười hai");
+  await quickOpen(page, "Mười một");
+  await page
+    .getByRole("link", { name: "Thư viện", exact: true })
+    .first()
+    .click();
+  await expect(mainTitle(page)).toHaveText("Thư viện");
+  await page.goBack();
+  await expect(mainTitle(page)).toHaveText("Mười một");
+  await quickOpen(page, "Mười");
+  await reopenApp(page);
+  await expect(mainTitle(page)).toHaveText("Mười hai");
+  await expect(writing(page)).toBeFocused();
+  await expect(tabs(page)).toHaveCount(1);
+});
+
+test("P-F39 case 11h: a chapter whose tab the author closed does not come back", async ({
+  page,
+}) => {
+  const docs = await openStory(page, "Mười một", "Mười hai");
+  await page.keyboard.press("Control+w");
+  await button(page.locator("dialog[open]"), "Lưu và đóng tab").click();
+  await expect(page.locator("[data-frame]")).toHaveCount(0);
+  await page.evaluate((hash) => (location.hash = hash), docs["Mười một"]);
+  await expect(mainTitle(page)).toHaveText("Mười một");
+  await reopenApp(page);
+  await expect(mainTitle(page)).toHaveText("Mười một");
+  await expect(tabs(page)).toHaveCount(1);
+  await expect(page.locator("[data-frame]")).toHaveCount(1);
+});
+
 test("P-F39 case 11e: a chapter only looked at in another tab stays there, read-only", async ({
   page,
 }) => {

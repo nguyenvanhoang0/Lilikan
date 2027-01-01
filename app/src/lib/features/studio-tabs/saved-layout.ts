@@ -38,8 +38,6 @@ export interface SavedLayout {
   readonly reading: ReadonlyMap<string, ReadingPlace>;
   // Doc của điểm Viết tiếp lúc ghi. Điểm không đổi từ đó thì Doc ngoài bố cục là khung tác giả đã tự đóng.
   readonly resume: DocTarget | null;
-  // Doc đó còn là nơi đang viết: nằm ngoài bố cục vì bài khác mở thay chỗ nó để xem, không phải vì tác giả đóng (P-F39).
-  readonly covered: boolean;
 }
 
 export type LayoutRead =
@@ -87,22 +85,13 @@ function lasting({ tabs }: Workspace, frame: Frame): boolean {
   );
 }
 
-export function writeLayout({
-  space,
-  reading,
-  resume,
-  covered,
-}: SavedLayout): string {
+export function writeLayout({ space, reading, resume }: SavedLayout): string {
   return JSON.stringify({
     v: VERSION,
     active: space.activeId,
     edit: space.editFrameId,
     seq: space.seq,
-    resume: resume && {
-      context: resume.context_id,
-      doc: resume.doc_id,
-      covered,
-    },
+    resume: resume && { context: resume.context_id, doc: resume.doc_id },
     tabs: space.tabs.map((tab) => ({
       id: tab.id,
       name: tab.customName,
@@ -125,6 +114,10 @@ export function writeLayout({
           snapshot: frame.snapshot,
           screen: frame.screen,
           reading: reading.get(frame.id),
+          stands: frame.standsFor && {
+            context: frame.standsFor.contextId,
+            doc: frame.standsFor.docId,
+          },
         })),
     })),
   });
@@ -161,7 +154,18 @@ function readFrame(value: unknown, known: KnownViews): Frame | null {
   const docId = textOf(saved.doc);
   const contextId = textOf(saved.context) as ContextId | null;
   if (docId === null || contextId === null) return null;
-  if (saved.kind === "doc") return { ...names, docId, contextId, role };
+  if (saved.kind === "doc") {
+    const stands = readDoc(saved.stands);
+    return {
+      ...names,
+      docId,
+      contextId,
+      role,
+      ...(stands && {
+        standsFor: { docId: stands.doc_id, contextId: stands.context_id },
+      }),
+    };
+  }
   if (saved.kind !== "snapshot") return null;
   const snapshot = fieldsOf(saved.snapshot);
   const revisionId = textOf(snapshot.revisionId);
@@ -299,7 +303,6 @@ export function readLayout(text: string | null, known: KnownViews): LayoutRead {
         space,
         reading,
         resume: readDoc(saved.resume),
-        covered: fieldsOf(saved.resume).covered === true,
       }
     : none;
 }

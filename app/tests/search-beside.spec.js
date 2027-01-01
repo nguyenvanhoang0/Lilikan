@@ -105,6 +105,44 @@ const caretText = (locator) =>
     return at?.anchorNode?.textContent?.slice(0, at.anchorOffset) ?? null;
   });
 
+test("goal: by keyboard only, read the result beside the chapter and write on", async ({
+  page,
+}) => {
+  const docs = await setUp(page, "Sương");
+  await page.evaluate((doc_id) => {
+    window.searchFound = { ...window.searchFound, doc_id };
+  }, docOf(docs["Sương"]));
+  await page.keyboard.press("Control+Shift+f");
+  await expect(query(page)).toBeFocused();
+  await page.keyboard.insertText("Hạnh");
+  const open = button(
+    page.getByRole("region", { name: "Xem nhanh", exact: true }),
+    "Mở ở đoạn này",
+  );
+  await expect(open).toBeVisible();
+  const reached = () =>
+    open.evaluate((node) => node === node.ownerDocument.activeElement);
+  for (let step = 0; step < 60 && !(await reached()); step += 1)
+    await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(
+    frameOf(page, "Sương").locator("[data-frame-body]"),
+  ).toBeFocused();
+  // F6 đi vòng qua các vùng rồi về khung đang viết.
+  for (let step = 0; step < 12; step += 1) {
+    await page.keyboard.press("F6");
+    if (
+      await text(page, "Màu mắt").evaluate(
+        (node) => node === node.ownerDocument.activeElement,
+      )
+    )
+      break;
+  }
+  await page.keyboard.type("XX");
+  await expect(text(page, "Màu mắt")).toHaveText("Mắt Hạnh màu XXnâu.");
+  await expect(text(page, "Sương")).toHaveText("Chữ của Sương.");
+});
+
 test("row 5: the result opens read-only beside the chapter being written", async ({
   page,
 }) => {
@@ -270,6 +308,10 @@ test("cases 4 and 5: leaving Search goes back to the caret, and closing the side
     .getByRole("button", { name: /^Đóng khung/ })
     .click();
   await expect(frames(page)).toHaveCount(1);
+  // Về đúng một khung, không để lại ô trống.
+  await expect(
+    page.locator("[data-panel]:not([inert]) [data-cell]"),
+  ).toHaveCount(1);
   const writing = page.locator(".tiptap");
   await expect(writing).toHaveText("Mắt Hạnh màu XXnâu.");
   await writing.focus();
@@ -374,6 +416,11 @@ test("case 11b: a chapter opened over the one being written has a way back until
   await quickOpen(page, "Sương");
   await expect(title(page)).toHaveText("Sương");
   await expect(back(page)).toHaveAttribute("href", docs.home);
+  await expect(back(page)).toHaveText(/^← Về Chương \d+ đang viết$/);
+  await expect(railLink(page, "Trở lại vùng viết")).toHaveAttribute(
+    "href",
+    docs.home,
+  );
   await page.setViewportSize(NARROW);
   await expect(back(page)).toBeVisible();
   await page.locator(".tiptap").focus();

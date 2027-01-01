@@ -64,6 +64,16 @@ export interface Frame {
   // Mốc cũ của một kết quả Tìm kiếm (phiếu P-F39): khung khóa bằng Doc cộng mốc và chỉ đọc như khung mốc, nhưng vẫn
   // là khung bài để tô được đoạn khớp.
   readonly oldRevision?: string;
+  // Bài đang viết mà khung này đã thay chỗ để xem bài khác; sửa bài đang xem thì mất (phiếu P-F39, ca 11d đến 11h).
+  readonly standsFor?: DocRef;
+  // Có khi mở khung này đã chia tab: đóng khung thì tab về bố cục cũ, trừ khi tác giả đã đổi bố cục. Chỉ sống trong
+  // phiên app.
+  readonly split?: { readonly before: LayoutId; readonly opened: LayoutId };
+}
+
+export interface DocRef {
+  readonly docId: string;
+  readonly contextId?: ContextId;
 }
 
 // Khung nhận được quyền sửa và làm khung Chính được.
@@ -388,7 +398,13 @@ export function closeFrame(space: Workspace, frameId: string): Workspace {
   // Tab mang tên tài liệu từ lúc mở vừa thành tab trống: lúc này mới cần số.
   const number =
     place.tab.number ?? (frames.length === 0 ? freeNumber(space.tabs) : null);
-  return settleEdit(space, patchTab(space, place.tab.id, { frames, number }));
+  const { split } = place.frame;
+  const layout =
+    split?.opened === place.tab.layout ? split.before : place.tab.layout;
+  return settleEdit(
+    space,
+    patchTab(space, place.tab.id, { frames, number, layout }),
+  );
 }
 
 // Đóng khung; tab mở riêng cho một mốc hay So sánh thì đóng theo và về tab có Doc của nó, để viết tiếp được ngay thay vì
@@ -502,8 +518,8 @@ export function takeEdit(space: Workspace, frameId: string): Workspace {
 
 // ---------- Doc mở từ ngoài Soạn thảo (P-B95) ----------
 
-const sameTarget = (frame: Frame, doc: NewFrame) =>
-  frame.docId === doc.docId && frame.contextId === doc.contextId;
+export const sameTarget = (a: DocRef, b: DocRef) =>
+  a.docId === b.docId && a.contextId === b.contextId;
 
 const holdsDoc = (frame: Frame, doc: NewFrame) =>
   sameTarget(frame, doc) &&
@@ -625,23 +641,84 @@ export function returnToDoc(space: Workspace, doc: NewFrame): Workspace {
     : placeDoc(space, doc);
 }
 
+const mapFrames = (
+  space: Workspace,
+  change: (frame: Frame) => Frame,
+): Workspace => ({
+  ...space,
+  tabs: space.tabs.map((tab) => ({ ...tab, frames: tab.frames.map(change) })),
+});
+
+// Khung vừa đổi sang bài khác thì nhớ bài đang viết mà nó thay chỗ. Đã nhớ từ trước thì giữ bài đầu tiên: xem Chương 12
+// rồi Chương 15 ở cùng khung vẫn là thay chỗ Chương 80.
+export function rememberReplaced(
+  before: Workspace | null,
+  after: Workspace,
+  writing: DocRef | null,
+): Workspace {
+  const replaced = (frame: Frame): DocRef | null => {
+    const was = before && findFrame(before, frame.id)?.frame;
+    if (!was || sameTarget(was, frame)) return null;
+    const doc =
+      was.standsFor ?? (writing && sameTarget(was, writing) ? writing : null);
+    return doc && !sameTarget(doc, frame) ? doc : null;
+  };
+  if (!after.tabs.some((tab) => tab.frames.some(replaced))) return after;
+  return mapFrames(after, (frame) => {
+    const doc = replaced(frame);
+    return doc ? { ...frame, standsFor: doc } : frame;
+  });
+}
+
+// Tác giả vừa sửa bài này: khung của nó không còn là chỗ xem tạm.
+export function settleReplaced(space: Workspace, doc: DocRef): Workspace {
+  const viewed = ({ standsFor, ...frame }: Frame) =>
+    standsFor !== undefined && sameTarget(frame, doc);
+  return space.tabs.some((tab) => tab.frames.some(viewed))
+    ? mapFrames(space, (frame) =>
+        viewed(frame) ? { ...frame, standsFor: undefined } : frame,
+      )
+    : space;
+}
+
+// Bài đang viết về đúng khung đã thay chỗ nó; `null` khi không khung nào thay chỗ bài đó.
+export function restoreReplaced(
+  space: Workspace,
+  doc: NewFrame,
+): Workspace | null {
+  const held = space.tabs
+    .flatMap((tab) => tab.frames)
+    .find(({ standsFor }) => standsFor && sameTarget(standsFor, doc));
+  return held
+    ? mapFrames(space, (frame) =>
+        frame === held ? { ...doc, id: frame.id, role: frame.role } : frame,
+      )
+    : null;
+}
+
 // Doc vừa dời sang ngữ cảnh khác: mọi khung của nó, kể cả khung mốc, đi theo.
 export function rehomeDoc(
   space: Workspace,
   target: { readonly doc_id: string; readonly context_id: ContextId },
 ): Workspace {
-  const stays = (frame: Frame) =>
-    frame.docId !== target.doc_id || frame.contextId === target.context_id;
-  if (space.tabs.every((tab) => tab.frames.every(stays))) return space;
-  return {
-    ...space,
-    tabs: space.tabs.map((tab) => ({
-      ...tab,
-      frames: tab.frames.map((frame) =>
-        stays(frame) ? frame : { ...frame, contextId: target.context_id },
-      ),
-    })),
-  };
+  const stays = (doc: DocRef | undefined) =>
+    doc?.docId !== target.doc_id || doc.contextId === target.context_id;
+  const settled = (frame: Frame) => stays(frame) && stays(frame.standsFor);
+  if (space.tabs.every((tab) => tab.frames.every(settled))) return space;
+  return mapFrames(space, (frame) => {
+    const moved = stays(frame)
+      ? frame
+      : { ...frame, contextId: target.context_id };
+    return stays(frame.standsFor)
+      ? moved
+      : {
+          ...moved,
+          standsFor: {
+            docId: target.doc_id,
+            contextId: target.context_id,
+          },
+        };
+  });
 }
 
 export function showFrame(space: Workspace, frameId: string): Workspace {

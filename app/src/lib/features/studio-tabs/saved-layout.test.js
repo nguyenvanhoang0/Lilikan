@@ -44,10 +44,8 @@ const doc = (docId) => ({
 });
 const frameOf = (space, docId) => tabs.findDoc(space, docId)?.frame;
 const read = (text) => saved.readLayout(text, known);
-const write = (
-  space,
-  { reading = new Map(), resume = null, covered = false } = {},
-) => saved.writeLayout({ space, reading, resume, covered });
+const write = (space, { reading = new Map(), resume = null } = {}) =>
+  saved.writeLayout({ space, reading, resume });
 
 // Ca ở Mục tiêu: ba tab, tab giữa hai khung, bản chính c12 cạnh c3; `editing` giữ quyền sửa.
 function workspace(editing = "c12") {
@@ -210,22 +208,89 @@ test("resume_point_unchanged_since_the_write_opens_no_tab", () => {
   );
 });
 
-// Phiếu P-F39, ca 11d và 11e: điểm Viết tiếp quyết định khung nào giữ quyền sửa.
-test("reopening_goes_to_the_writing_point_not_to_the_last_frame_looked_at", () => {
-  const space = workspace();
-  const at = (docId) => ({ context_id: "ctx", doc_id: docId });
-  const reopen = (point, covered) =>
-    studio.reopenStudio({ space, resume: point, covered }, point, "Chương");
-  // c20 bị c12 mở thay chỗ: về đúng khung Chính đó, không thêm tab.
-  const back = reopen(at("c20"), true);
-  assert.equal(back.space.tabs.length, space.tabs.length);
+// Phiếu P-F39, ca 11d đến 11h: điểm Viết tiếp quyết định khung nào giữ quyền sửa.
+const pointAt = (docId) => ({ context_id: "ctx", doc_id: docId });
+const ref = (docId) => ({ docId, contextId: "ctx" });
+// Mở bài khác vào khung Chính để xem, như vỏ app ghi lại; `writing` là bài đang viết lúc đó.
+const look = (space, docId, writing) =>
+  tabs.rememberReplaced(
+    space,
+    tabs.placeDoc(space, doc(docId)),
+    writing && ref(writing),
+  );
+// Đóng app rồi mở lại với điểm Viết tiếp không đổi.
+const relaunch = (space, docId) => {
+  const resume = pointAt(docId);
+  const stored = read(write(space, { resume })).space;
+  return studio.reopenStudio({ space: stored, resume }, resume, "Chương");
+};
+
+test("reopening_gives_the_frame_back_to_the_chapter_it_replaced", () => {
+  const first = look(workspace(), "c20", "c12");
+  // Xem tiếp bài thứ hai ở cùng khung thì vẫn về bài đầu.
+  for (const space of [first, look(first, "c21", "c12")]) {
+    const back = relaunch(space, "c12");
+    assert.equal(back.space.tabs.length, space.tabs.length);
+    const { frame } = tabs.findMain(back.space);
+    assert.equal(frame.id, tabs.findMain(space).frame.id);
+    assert.equal(frame.docId, "c12");
+    assert.equal(frame.standsFor, undefined);
+    assert.equal(frameOf(back.space, "c20"), undefined);
+    assert.deepEqual(back.editing, pointAt("c12"));
+  }
+});
+
+test("a_replaced_chapter_is_forgotten_once_back_or_once_the_other_is_edited", () => {
+  const space = look(workspace(), "c20", "c12");
+  assert.equal(frameOf(look(space, "c12", "c12"), "c12").standsFor, undefined);
+  const typed = tabs.settleReplaced(space, ref("c20"));
+  assert.equal(frameOf(typed, "c20").standsFor, undefined);
+  assert.equal(tabs.settleReplaced(space, ref("c3")), space);
+  assert.deepEqual(relaunch(typed, "c20").editing, pointAt("c20"));
+});
+
+test("reopening_keeps_the_role_of_a_side_frame_with_the_written_chapter", () => {
+  const side = relaunch(workspace(), "c3");
+  assert.equal(tabs.findMain(side.space).frame.docId, "c12");
+  assert.deepEqual(side.editing, pointAt("c3"));
+});
+
+test("reopening_does_not_bring_back_a_chapter_the_author_closed", () => {
+  const space = look(workspace(), "c20", null);
+  const back = relaunch(space, "c12");
   assert.equal(tabs.findMain(back.space).frame.docId, "c20");
   assert.equal(frameOf(back.space, "c12"), undefined);
-  assert.deepEqual(back.editing, at("c20"));
-  // c3 ở khung Phụ: nhận quyền sửa, vai trò giữ nguyên.
-  const side = reopen(at("c3"), true);
-  assert.equal(tabs.findMain(side.space).frame.docId, "c12");
-  assert.deepEqual(side.editing, at("c3"));
+});
+
+test("moving_a_draft_also_moves_the_frame_that_stands_for_it", () => {
+  const space = look(workspace(), "c20", "c12");
+  const moved = tabs.rehomeDoc(space, { doc_id: "c12", context_id: "new" });
+  const { standsFor } = frameOf(moved, "c20");
+  assert.deepEqual(standsFor, { docId: "c12", contextId: "new" });
+});
+
+test("a_missing_chapter_gives_its_frame_back_to_the_written_one", async () => {
+  const space = look(workspace(), "c20", "c12");
+  const text = write(space, { resume: pointAt("c12") });
+  const opened = await studio.openLayout(
+    {
+      edLayoutGet: () => Promise.resolve({ vault_id: "v1", layout: text }),
+      libDocPlaceGet: ({ doc_id }) =>
+        doc_id === "c20"
+          ? Promise.reject({
+              code: "notfound.archived",
+              retry: false,
+              fields: null,
+              detail: null,
+            })
+          : Promise.resolve({ kind: "draft", title: doc_id, story_id: null }),
+    },
+    { follow() {} },
+    known,
+    true,
+  );
+  assert.equal(tabs.findMain(opened.space).frame.docId, "c12");
+  assert.equal(opened.dropped, 1);
 });
 
 test("old_revisions_from_search_are_not_remembered", () => {
@@ -309,7 +374,6 @@ test("opening_decides_what_may_be_written", async () => {
   assert.deepEqual(off.layout, {
     space: null,
     resume,
-    covered: false,
     places: [],
     reading: new Map(),
     dropped: 0,

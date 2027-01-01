@@ -130,6 +130,25 @@ test("rows_5_6_and_6b_use_free_room", () => {
   assert.notEqual(grown.tabs[0].layout, "col2");
 });
 
+test("closing_the_result_gives_the_layout_back", () => {
+  const close = (space, docId) =>
+    m.closeFrame(space, m.findDoc(space, docId).frame.id);
+  const layout = (space) => space.tabs[0].layout;
+  const one = open(home(), "c12", WIDE);
+  assert.equal(layout(one), "col2");
+  assert.equal(layout(close(one, "c12")), "one");
+  // Kết quả sau thay đúng khung đó thì đóng vẫn về một khung.
+  assert.equal(layout(close(open(one, "c15", WIDE), "c15")), "one");
+  // Tác giả đã đổi bố cục thì giữ; bố cục vốn có ô trống thì không đổi.
+  const turned = m.setLayout(one, one.tabs[0].id, "row2");
+  assert.equal(layout(close(turned, "c12")), "row2");
+  const roomy = m.setLayout(home(), home().tabs[0].id, "col2");
+  assert.equal(layout(close(open(roomy, "c12", WIDE), "c12")), "col2");
+  // Từ hai khung lên ba thì về đúng hai.
+  const three = open(beside(home(), "c7"), "c12", WIDEST);
+  assert.equal(layout(close(three, "c12")), "col2");
+});
+
 test("row_7_replaces_the_newest_read_only_side_frame", () => {
   const next = open(beside(home(), "c3"), "c12", WIDE);
   assert.deepEqual(docs(next), [["*c80", "c12"]]);

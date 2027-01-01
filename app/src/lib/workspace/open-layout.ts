@@ -11,10 +11,11 @@ import {
 import {
   findHeld,
   findMain,
-  placeDoc,
+  restoreReplaced,
+  sameTarget,
   showFrame,
   takeEdit,
-  type Frame,
+  type DocRef,
   type NewFrame,
   type Workspace,
 } from "../features/studio-tabs/tabs";
@@ -34,8 +35,6 @@ export interface OpenedLayout {
   readonly space: Workspace | null;
   // Doc của điểm Viết tiếp lúc ghi bố cục.
   readonly resume: DocTarget | null;
-  // Doc đó bị bài khác mở thay chỗ để xem, chứ không do tác giả đóng (phiếu P-F39).
-  readonly covered: boolean;
   readonly places: readonly DocPlace[];
   // Chỗ đang đọc theo ID khung.
   readonly reading: ReadonlyMap<string, ReadingPlace>;
@@ -43,7 +42,7 @@ export interface OpenedLayout {
   readonly dropped: number;
 }
 
-const docOf = (frame: Frame | undefined): DocTarget | null =>
+const docOf = (frame: DocRef | undefined): DocTarget | null =>
   frame?.contextId === undefined || frame.docId === ""
     ? null
     : { context_id: frame.contextId, doc_id: frame.docId as DocId };
@@ -51,7 +50,6 @@ const docOf = (frame: Frame | undefined): DocTarget | null =>
 const NOTHING: OpenedLayout = {
   space: null,
   resume: null,
-  covered: false,
   places: [],
   reading: new Map(),
   dropped: 0,
@@ -87,21 +85,30 @@ async function readStored(
   if (layout.kind === "newer") return NOTHING;
   keeper.follow(stored.vault_id, stored.layout);
   if (layout.kind === "none") return NOTHING;
-  const { resume, covered } = layout;
+  const { resume } = layout;
   // Tắt khôi phục thì vẫn giữ mốc của điểm Viết tiếp, để bật lại là dùng được ngay.
   if (!restore) return { ...NOTHING, resume };
 
   const docs = new Map<string, { doc: DocTarget; frames: string[] }>();
-  for (const frame of layout.space.tabs.flatMap((tab) => tab.frames)) {
+  const frames = layout.space.tabs.flatMap((tab) => tab.frames);
+  const keyOf = (doc: DocTarget) =>
+    JSON.stringify([doc.context_id, doc.doc_id]);
+  // Hỏi cả bài đang viết đã bị thay chỗ, để biết nó còn về lại được không.
+  for (const frame of frames) {
+    const doc = docOf(frame.standsFor);
+    if (doc !== null) docs.set(keyOf(doc), { doc, frames: [] });
+  }
+  for (const frame of frames) {
     const doc = docOf(frame);
     if (doc === null) continue;
-    const key = JSON.stringify([doc.context_id, doc.doc_id]);
+    const key = keyOf(doc);
     docs.set(key, {
       doc,
       frames: [...(docs.get(key)?.frames ?? []), frame.id],
     });
   }
   const gone = new Set<string>();
+  const goneDocs = new Set<string>();
   const places: DocPlace[] = [];
   await Promise.all(
     [...docs.values()].map(async ({ doc, frames }) => {
@@ -110,20 +117,33 @@ async function readStored(
         if (home !== TIMED_OUT) places.push({ doc, home });
       } catch (error) {
         // Lỗi tạm thời thì khung ở lại và tự hiện Thử lại.
-        if (toAppError(error).code.startsWith("notfound."))
-          for (const id of frames) gone.add(id);
+        if (!toAppError(error).code.startsWith("notfound.")) return;
+        goneDocs.add(keyOf(doc));
+        for (const id of frames) gone.add(id);
       }
     }),
   );
-  const space = dropFrames(layout.space, gone);
+  const dropped = gone.size;
+  const writing =
+    resume && !goneDocs.has(keyOf(resume)) ? pointFrame(resume, "") : null;
+  const held = frames.find(
+    ({ id, standsFor }) =>
+      gone.has(id) && writing && standsFor && sameTarget(standsFor, writing),
+  );
+  // Bài đang xem không còn: bài đang viết về khung đó, trừ khi nó đã có khung khác.
+  const back =
+    held && writing && !findHeld(layout.space, writing)
+      ? restoreReplaced(layout.space, writing)
+      : null;
+  if (held && back) gone.delete(held.id);
+  const space = dropFrames(back ?? layout.space, gone);
   return {
     space,
     resume,
-    covered,
     places,
     // Không còn khung nào thì không gian mới đánh số khung lại từ đầu.
     reading: space === null ? NOTHING.reading : layout.reading,
-    dropped: gone.size,
+    dropped,
   };
 }
 
@@ -135,17 +155,14 @@ const pointFrame = (point: DocTarget, title: string): NewFrame => ({
   role: "side",
 });
 
-function toWriting(
-  space: Workspace,
-  doc: NewFrame,
-  moved: boolean,
-  covered: boolean,
-): Workspace {
+function toWriting(space: Workspace, doc: NewFrame, moved: boolean): Workspace {
   const open = findHeld(space, doc)?.frame;
   if (open) return showFrame(takeEdit(space, open.id), open.id);
-  if (moved) return includeResumeDoc(space, doc);
-  // Về đúng khung Chính mà bài kia đã thay.
-  return covered ? placeDoc(space, doc) : space;
+  // Về đúng khung mà bài kia đã thay chỗ. Không khung nào thay chỗ nó và điểm không dời thì tác giả đã tự đóng bài.
+  const back = restoreReplaced(space, doc);
+  const frame = back && findHeld(back, doc)?.frame;
+  if (frame) return showFrame(takeEdit(back, frame.id), frame.id);
+  return moved ? includeResumeDoc(space, doc) : space;
 }
 
 export interface ReopenedStudio {
@@ -161,11 +178,7 @@ export interface ReopenedStudio {
 // không theo khung đang mở lúc đóng app: bài mở ra chỉ để xem không giữ quyền sửa qua lần mở sau (phiếu P-F39, ca 11d
 // đến 11g).
 export function reopenStudio(
-  {
-    space,
-    resume,
-    covered,
-  }: Pick<OpenedLayout, "space" | "resume" | "covered">,
+  { space, resume }: Pick<OpenedLayout, "space" | "resume">,
   point: DocTarget | null,
   title: string,
 ): ReopenedStudio | null {
@@ -174,7 +187,7 @@ export function reopenStudio(
     point !== null &&
     (point.context_id !== resume?.context_id || point.doc_id !== resume.doc_id);
   const next = point
-    ? toWriting(space, pointFrame(point, title), moved, covered)
+    ? toWriting(space, pointFrame(point, title), moved)
     : space;
   const frames = next.tabs.flatMap((tab) => tab.frames);
   const editing = docOf(frames.find(({ id }) => id === next.editFrameId));

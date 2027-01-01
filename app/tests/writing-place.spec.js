@@ -646,7 +646,7 @@ test("case 12: an edit after resuming moves the writing place", async ({
   await relaunch(page);
   await expect(title(page)).toHaveText("Màu mắt");
   await expect(editor(page)).toBeFocused();
-  await openFound(page);
+  await editFound(page);
   await page.keyboard.type("Sửa ");
   await railLink(page, "Tìm kiếm").click();
   await expect(write(page)).toHaveAttribute("href", FOUND);
