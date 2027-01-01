@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<script type="module">
+  // Trang của bộ thử P-G51: báo tuyến và số lượt tự mở lại, trả lời câu hỏi của adapter như app thật.
+  const { invoke, transformCallback } = window.__TAURI_INTERNALS__;
+  const emit = (event, payload) => invoke("plugin:event|emit", { event, payload });
+  const report = async () => {
+    const { reloaded } = await invoke("cfg_incident_get", { req: {} });
+    await emit("g51-test://page", { hash: location.hash, reloaded });
+  };
+  window.sayAlive = () => void emit("g51-test://alive");
+  window.addEventListener("hashchange", report);
+  await invoke("plugin:event|listen", {
+    event: "lilikan://window-activation",
+    target: { kind: "Window", label: "main" },
+    handler: transformCallback(({ payload }) => {
+      if (payload !== null) void emit("lilikan://window-activation-acknowledged", payload);
+    }),
+  });
+  await emit("lilikan://window-activation-ready", globalThis.__LILIKAN_ACTIVATION_GENERATION__ ?? 0);
+  await report();
+</script>

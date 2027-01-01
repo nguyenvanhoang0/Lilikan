@@ -39,6 +39,11 @@ impl Hang {
     pub(super) fn close(&mut self) {
         self.0 = None;
     }
+
+    #[cfg(all(test, windows))]
+    pub(super) fn is_open(&self) -> bool {
+        self.0.is_some()
+    }
 }
 
 /// Việc phải làm khi tới hạn của một câu hỏi.

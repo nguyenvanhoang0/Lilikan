@@ -7,6 +7,8 @@ use super::{theme, webview::Action, *};
 
 mod environment;
 mod incident;
+#[cfg(test)]
+mod stuck_page_tests;
 
 pub(super) use environment::attach as attach_environment;
 #[cfg(test)]
