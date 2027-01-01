@@ -2,7 +2,7 @@
 use super::*;
 use crate::contracts::profile_merge::{
     MergePart, MergeSurvey, ProfileMerge, ProfileMergeHook, RelationDuplicate, ReviewItem,
-    ReviewKind,
+    ReviewKind, held_kinds,
 };
 use crate::modules::m03_rel::{
     package::{copied_row, copied_span},
@@ -377,6 +377,30 @@ impl ProfileMergeHook for RelationMerge<'_> {
         survey: &mut MergeSurvey,
     ) -> Result<(), AppError> {
         self.survey_all(tx, source, destination, survey)
+    }
+    fn holdings(&self, tx: &Transaction, profile: Uuid) -> Result<Vec<&'static str>, AppError> {
+        held_kinds(
+            tx,
+            profile,
+            &[
+                (
+                    "relations",
+                    "SELECT 1 FROM rel_relations JOIN objects ON object_id=relation_id
+                     WHERE (source_id=?1 OR target_id=?1) AND presence='present'
+                     AND lifecycle IN ('active','archived')",
+                ),
+                (
+                    "rank_holdings",
+                    "SELECT 1 FROM rel_rank_holdings
+                     WHERE holder_id=?1 AND holder_kind='wiki_profile'",
+                ),
+                (
+                    "learned_skills",
+                    "SELECT 1 FROM rel_skill_learned
+                     WHERE learner_id=?1 AND learner_kind='wiki_profile'",
+                ),
+            ],
+        )
     }
     fn merge(&self, tx: &Transaction, op: &ProfileMerge) -> Result<MergePart, AppError> {
         let keys = tx

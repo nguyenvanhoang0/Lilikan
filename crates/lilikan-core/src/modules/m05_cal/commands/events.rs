@@ -1,7 +1,7 @@
 //! Lệnh đọc và sửa Sự kiện: vòng đời, giờ, thứ tự, cảnh kể.
 use super::*;
 use crate::modules::m05_cal::{
-    self as cal, EventConflict, EventOrder, EventTime, ListedEvent, event_time::event_minutes,
+    self as cal, EventConflict, EventOrder, EventTime, ListedEvent, event_time::event_span,
 };
 
 /// Trần số cặp trái giờ trong một gói tin; đủ số nằm ở `total_conflicts`.
@@ -64,6 +64,15 @@ pub struct CalEvent {
     pub start_world_min: Option<f64>,
     /// Phút cuối, trống khi chưa biết.
     pub end_world_min: Option<f64>,
+    /// Độ dài, theo phút, của bậc nhỏ nhất đã nhập ở giờ đầu: chỉ biết năm thì là cả năm đó. Vắng
+    /// là chính xác tới phút.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub start_length_min: Option<f64>,
+    /// Như trên, cho giờ cuối.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub end_length_min: Option<f64>,
     /// Các cảnh đang dùng kể sự kiện này, theo thứ tự gắn.
     pub told_in: Vec<Uuid>,
     /// Quan hệ trực tiếp với sự kiện đang dùng khác.
@@ -80,6 +89,8 @@ impl From<ListedEvent> for CalEvent {
             summary: event.summary,
             start_world_min: event.start_world_min,
             end_world_min: event.end_world_min,
+            start_length_min: event.start_length_min,
+            end_length_min: event.end_length_min,
             told_in: event.told_in,
             relations: event
                 .relations
@@ -361,6 +372,13 @@ pub struct CalEventTime {
     /// Mốc cuối, trống khi chưa biết.
     #[ts(as = "Option<Value>")]
     pub end: Option<MarkJson>,
+    /// Độ dài, theo phút, của bậc nhỏ nhất đã nhập ở mốc đầu `w`: chỉ có ngày thì 1.440. Vắng là
+    /// chính xác tới phút. Mốc theo lịch thì không gửi, lõi tự tính.
+    #[ts(optional)]
+    pub start_length_min: Option<f64>,
+    /// Như trên, cho mốc cuối.
+    #[ts(optional)]
+    pub end_length_min: Option<f64>,
 }
 
 /// Yêu cầu đặt giờ của sự kiện.
@@ -385,6 +403,14 @@ pub struct CalEventTimeSetRes {
     pub start_world_min: Option<f64>,
     /// Phút cuối, trống khi chưa biết.
     pub end_world_min: Option<f64>,
+    /// Độ dài của giờ đầu, lõi tự tính khi mốc theo lịch. Vắng là chính xác tới phút.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub start_length_min: Option<f64>,
+    /// Độ dài của giờ cuối.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub end_length_min: Option<f64>,
 }
 
 /// Đặt, đổi hoặc xóa giờ, áp lại cùng giờ thì không ghi. Lỗi như `set_event_time`.
@@ -397,16 +423,21 @@ pub fn cal_event_time_set(
         None => None,
         Some(time) => Some(EventTime {
             start: checked_mark(&time.start, "start")?,
+            start_length_min: time.start_length_min,
             end: optional_mark(time.end.as_ref(), "end")?,
+            end_length_min: time.end_length_min,
         }),
     };
     let saved = vault.write(DbFile::Workspace, |tx| {
         cal::set_event_time(tx, req.context_id, req.event_id, time, now)?;
-        event_minutes(tx, req.context_id, req.event_id)
+        event_span(tx, req.context_id, req.event_id)
     })?;
+    let (start, end) = (saved.map(|s| s.start), saved.and_then(|s| s.end));
     Ok(CalEventTimeSetRes {
-        start_world_min: saved.map(|(start, _)| start),
-        end_world_min: saved.and_then(|(_, end)| end),
+        start_world_min: start.map(|mark| mark.start),
+        end_world_min: end.map(|mark| mark.start),
+        start_length_min: start.and_then(|mark| mark.length),
+        end_length_min: end.and_then(|mark| mark.length),
     })
 }
 

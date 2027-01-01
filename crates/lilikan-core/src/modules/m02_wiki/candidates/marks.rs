@@ -100,7 +100,37 @@ pub(in crate::modules::m02_wiki) fn purge_marks(
     tx: &Transaction<'_>,
     profile: Uuid,
 ) -> Result<(), AppError> {
-    let ids = tx
+    for id in merged_into(tx, profile)? {
+        tx.execute(
+            "DELETE FROM wiki_suggestion_marks WHERE suggestion_key = ?1",
+            [key_of(id)],
+        )?;
+    }
+    Ok(())
+}
+
+/// Chuyển dấu «để sau» trong một Truyện sang hồ sơ nhận chỗ nối, kể cả dấu ghi dưới tên các hồ sơ đã
+/// gộp vào `from`. Bên gọi tính lại việc Cần xử lý.
+pub(in crate::modules::m02_wiki) fn move_marks(
+    tx: &Transaction<'_>,
+    story: Uuid,
+    from: Uuid,
+    to: Uuid,
+) -> Result<(), AppError> {
+    let mut rename = tx.prepare(
+        "UPDATE OR REPLACE wiki_suggestion_marks SET suggestion_key = ?3
+         WHERE suggestion_key = ?2
+           AND context_id IN (SELECT context_id FROM contexts WHERE scope_id = ?1)",
+    )?;
+    for id in merged_into(tx, from)? {
+        rename.execute(params![story.as_bytes(), key_of(id), key_of(to)])?;
+    }
+    Ok(())
+}
+
+/// Hồ sơ và mọi ID đã gộp vào nó.
+fn merged_into(conn: &Connection, profile: Uuid) -> Result<Vec<Uuid>, AppError> {
+    Ok(conn
         .prepare(
             "WITH RECURSIVE gone(id) AS (
                 SELECT ?1 UNION
@@ -108,14 +138,7 @@ pub(in crate::modules::m02_wiki) fn purge_marks(
              ) SELECT id FROM gone",
         )?
         .query_map([profile.as_bytes()], |row| row.get(0).map(Uuid::from_bytes))?
-        .collect::<Result<Vec<_>, _>>()?;
-    for id in ids {
-        tx.execute(
-            "DELETE FROM wiki_suggestion_marks WHERE suggestion_key = ?1",
-            [key_of(id)],
-        )?;
-    }
-    Ok(())
+        .collect::<Result<_, _>>()?)
 }
 
 /// Tính lại việc Cần xử lý từ mọi dấu «để sau» của mạch chính, trong giao dịch đã đổi dấu hay hồ sơ.

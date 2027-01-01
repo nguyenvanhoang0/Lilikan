@@ -54,6 +54,7 @@
     readiness: [],
     untargeted: [],
     records: [],
+    chapter_targets: [],
   };
   const view = $derived({
     ...(data ?? NOTHING),
