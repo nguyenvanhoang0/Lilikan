@@ -1,35 +1,44 @@
-// Việc xuất Markdown của kho đang mở (phiếu P-B97). Nằm ngoài thành phần vì rời màn thì việc vẫn chạy và quay lại
-// phải thấy đúng thẻ đó; đổi kho thì bỏ hết và ngừng hỏi tiến độ.
+// Việc xuất Markdown (phiếu P-B97) hoặc gói Truyện (phiếu P-A90) của kho đang mở, mỗi lúc một việc. Nằm ngoài thành
+// phần vì rời màn thì việc vẫn chạy và quay lại phải thấy đúng thẻ đó; đổi kho thì bỏ hết và ngừng hỏi tiến độ.
 import { createSubscriber } from "svelte/reactivity";
 import type { AppCommands } from "../../bridge/app-commands";
 import { isAppError } from "../../bridge/gen/commands";
 import { newOpId } from "../../bridge/commands";
 import { t } from "../../i18n/translate";
 import type { AppError } from "../../types/gen/AppError";
+import type { StoryId } from "../../types/gen/StoryId";
 import type { VaultExportReq } from "../../types/gen/VaultExportReq";
 import type { VaultJobStatusRes } from "../../types/gen/VaultJobStatusRes";
+import type { VaultPackageExportReq } from "../../types/gen/VaultPackageExportReq";
 import { PARAMS } from "../../types/gen/params";
 import {
   jobActive,
   readsAgain,
-  type ExportRequest,
+  type ExportForm,
   type ExportResult,
   type TransferJob,
 } from "./transfer";
 
 type Command = Omit<VaultExportReq, "op_id" | "replace_existing">;
+type Request =
+  | { readonly kind: "markdown"; readonly req: VaultExportReq }
+  | { readonly kind: "package"; readonly req: VaultPackageExportReq };
+type Changes = Partial<Pick<VaultExportReq, "op_id" | "replace_existing">>;
 
 interface ExportState {
   readonly vault: string | null;
   readonly directory: string | null;
-  // Lựa chọn trên màn của lượt đang hiện, để mở lại màn thấy đúng biểu mẫu.
-  readonly form: ExportRequest | null;
+  readonly form: ExportForm | null;
   readonly job: TransferJob | null;
   readonly result: ExportResult | null;
+  // «Mở thư mục» vừa không thành.
+  readonly folderError: AppError | null;
 }
 
 interface Run {
-  readonly request: VaultExportReq;
+  readonly request: Request;
+  // Nơi lưu của việc: thư mục đã gửi, hoặc tệp gói mà hộp lưu của lõi trả về.
+  target: string;
   jobId: string | null;
   // Chưa biết lượt gửi tới đâu: gửi lại phải dùng `op_id` cũ (MHT-06).
   unanswered: boolean;
@@ -45,8 +54,8 @@ function asAppError(reason: unknown): AppError {
 // Biên nhận của lõi: khóa nào trống thì lõi không ghi.
 function receiptDetails(
   receipt: VaultJobStatusRes["receipt"],
-): Pick<ExportResult, "files" | "leftovers" | "archived"> {
-  const { file_name, leftover_files, archived_count } =
+): Omit<ExportResult, "directory" | "count" | "truncated" | "job_id"> {
+  const { file_name, leftover_files, archived_count, size_bytes } =
     receipt !== null && typeof receipt === "object" && !Array.isArray(receipt)
       ? receipt
       : {};
@@ -56,7 +65,33 @@ function receiptDetails(
       ? leftover_files.filter((file) => typeof file === "string")
       : [],
     archived: typeof archived_count === "number" ? archived_count : 0,
+    ...(typeof size_bytes === "number" ? { size_bytes } : {}),
   };
+}
+
+// Thư mục chứa tệp gói; gốc ổ giữ dấu gạch («D:\»).
+function folderOf(path: string): string {
+  const folder = path.replace(/[\\/][^\\/]*$/u, "");
+  return folder.endsWith(":") ? `${folder}\\` : folder;
+}
+
+// Lượt mới của gói: để trống đường dẫn thì lõi mở hộp lưu.
+function packageRequest(storyId: string): Request {
+  const story_id = storyId as StoryId;
+  return {
+    kind: "package",
+    req: { op_id: newOpId(), story_id, path: null, replace_existing: false },
+  };
+}
+
+// Lượt gửi lại. Gói đã được lõi nhận thì gửi đúng tệp đã chọn, không mở lại hộp lưu.
+function resent({ request, target }: Run, changes: Changes): Request {
+  return request.kind === "package"
+    ? {
+        kind: "package",
+        req: { ...request.req, path: target || null, ...changes },
+      }
+    : { kind: "markdown", req: { ...request.req, ...changes } };
 }
 
 export class ExportSession {
@@ -82,11 +117,45 @@ export class ExportSession {
     return this.#live();
   }
 
-  start(form: ExportRequest, name: string, command: Command): void {
+  start(form: ExportForm, name: string, command: Command): void {
     if (jobActive(this.#live().job)) return;
-    const request = { ...command, op_id: newOpId(), replace_existing: false };
+    const req = { ...command, op_id: newOpId(), replace_existing: false };
     this.#update({ form });
-    void this.#send(request, t("studio.export.job_title", { title: name }));
+    void this.#send(
+      { kind: "markdown", req },
+      t("studio.export.job_title", { title: name }),
+    );
+  }
+
+  // Lõi mở hộp lưu tệp của Windows nên lượt gửi không kèm đường dẫn.
+  startPackage(form: ExportForm, name: string): void {
+    if (jobActive(this.#live().job)) return;
+    this.#update({ form });
+    void this.#send(
+      packageRequest(form.story_id),
+      t("transfer.package.job_title", { title: name }),
+    );
+  }
+
+  // Nút chọn nơi khác của thẻ lỗi gói: mở lại hộp lưu tệp.
+  chooseAgain(): void {
+    const { form, job } = this.#live();
+    if (this.#run?.request.kind !== "package" || form === null || job === null)
+      return;
+    if (!jobActive(job))
+      void this.#send(packageRequest(form.story_id), job.title);
+  }
+
+  async showFolder(): Promise<void> {
+    const { result } = this.#live();
+    if (result?.job_id === undefined) return;
+    this.#update({ folderError: null });
+    try {
+      await this.#app.vaultJobFolderShow({ job_id: result.job_id });
+    } catch (reason) {
+      if (this.#live().result === result)
+        this.#update({ folderError: asAppError(reason) });
+    }
   }
 
   // Nút của thẻ lỗi: việc còn chạy thì chỉ hỏi lại tiến độ, chưa có trả lời thì gửi lại đúng lượt đó, việc đã kết
@@ -178,6 +247,7 @@ export class ExportSession {
       form: null,
       job: null,
       result: null,
+      folderError: null,
     };
   }
 
@@ -208,10 +278,11 @@ export class ExportSession {
     void this.#follow(run, run.jobId);
   }
 
-  #resend(changes: Partial<VaultExportReq>): void {
+  #resend(changes: Changes): void {
     const { job } = this.#live();
-    if (this.#run === null || job === null || jobActive(job)) return;
-    void this.#send({ ...this.#run.request, ...changes }, job.title);
+    const run = this.#run;
+    if (run === null || job === null || jobActive(job)) return;
+    void this.#send(resent(run, changes), job.title);
   }
 
   #stale(run: Run): boolean {
@@ -219,20 +290,34 @@ export class ExportSession {
     return this.#run !== run;
   }
 
-  async #send(request: VaultExportReq, title: string): Promise<void> {
+  async #send(request: Request, title: string): Promise<void> {
     const run: Run = {
       request,
+      target:
+        (request.kind === "package"
+          ? request.req.path
+          : request.req.directory) ?? "",
       jobId: null,
       unanswered: false,
       cancelling: false,
     };
     this.#run = run;
     this.#update({
-      job: { title, phase: "queued", item_count: 0, error: null },
+      job: {
+        title,
+        phase: "queued",
+        item_count: 0,
+        error: null,
+        package: request.kind === "package",
+      },
       result: null,
+      folderError: null,
     });
     try {
-      const submission = await this.#app.vaultExport(request);
+      const submission =
+        request.kind === "package"
+          ? await this.#app.vaultPackageExport(request.req)
+          : await this.#app.vaultExport(request.req);
       if (this.#stale(run)) return;
       if (submission.status === "cancelled") {
         this.#run = null;
@@ -240,6 +325,8 @@ export class ExportSession {
         return;
       }
       run.jobId = submission.job_id;
+      if ("path" in submission && typeof submission.path === "string")
+        run.target = submission.path;
       if (run.cancelling) {
         run.cancelling = false;
         await this.cancel();
@@ -287,8 +374,12 @@ export class ExportSession {
       if (phase === "done")
         this.#update({
           result: {
-            directory: run.request.directory ?? "",
+            directory:
+              run.request.kind === "package"
+                ? folderOf(run.target)
+                : run.target,
             count: item_count,
+            job_id: jobId,
             ...receiptDetails(status.receipt),
             truncated: false,
           },

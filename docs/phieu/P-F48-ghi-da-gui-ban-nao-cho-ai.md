@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 06:45 (UTC+07:00)
 - **Ảnh hưởng đến** Phiên bản, Chương.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-101; chủ dự án chốt 02/12 (XN-02): ghi chú tại Chương do tác giả tự thêm. Bảng `chapter_notes` có sẵn loại `beta_read`, `feedback`, chưa lệnh nào ghi. TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 7, 13. TL sửa 31/12 theo [đối chiếu mục đích 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md). TL sửa 31/12 theo mô phỏng [#1768](https://github.com/nguyenvanhoang0/Lilikan/pull/1768). TL sửa 31/12 theo mô phỏng [#1773](https://github.com/nguyenvanhoang0/Lilikan/pull/1773). TL sửa 1/1 theo [đối chiếu mục đích 1/1 8:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0817-phien-ban.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-101; chủ dự án chốt 02/12 (XN-02): ghi chú tại Chương do tác giả tự thêm. Bảng `chapter_notes` có sẵn loại `beta_read`, `feedback`, chưa lệnh nào ghi. TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 7, 13. TL sửa 31/12 theo [đối chiếu mục đích 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md). TL sửa 31/12 theo mô phỏng [#1768](https://github.com/nguyenvanhoang0/Lilikan/pull/1768). TL sửa 31/12 theo mô phỏng [#1773](https://github.com/nguyenvanhoang0/Lilikan/pull/1773). TL sửa 1/1 theo [đối chiếu mục đích 1/1 8:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0817-phien-ban.md). TL sửa 1/1 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1330.md). TL sửa 1/1 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2030.md).
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX, Hợp đồng · **Mô phỏng** #1773 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F46](P-F46-cot-phien-ban-luot-hai.md), [P-G52](P-G52-xuat-dung-ban-dang-hien.md); **Mở khóa** —
@@ -40,7 +40,11 @@ Gửi Chương 12 cho chị Lam hôm 18/11, cho anh Tú hôm 25/11 sau khi đã 
 | 6 | Chương dời, Lưu trữ, khôi phục, xóa vĩnh viễn | đi theo Chương; xóa thì xem trước đếm đủ như nay |
 | 7 | Sao lưu, phục hồi, nhập gói, Sao chép Truyện | đủ; codec N1 đã mang bảng này, có ca chứng minh cả ghim |
 | 8 | Gửi lại cùng `op_id`; kho chỉ đọc | một dòng; mờ kèm lý do |
+| 7b | Ở máy xách tay ghi «Đã gửi chị Lam 18/11» rồi sửa tiếp Chương 12; nhập gói ở nhà, **Giữ** bản ở nhà | dòng đó có ở nhà, mở ra đúng bản đã gửi; bản đang viết không đổi |
+| 7c | Như 7b mà **Nhận** bản trong gói | như trên |
 | 9 | Xuất ở màn đang viết v2 rồi ghi «Đã gửi» | bản được ghim đúng là bản nằm trong tệp vừa xuất |
+| 8b | Gửi lại lượt ghi 30 Chương của ca 10 | vẫn 30 dòng |
+| 8c | Bản thảo chưa thành Chương; bản dịch của Chương | nút mờ, chú giải «Tạo Chương trước thì mới ghi được đã gửi cho ai»; cột chỉ hiện dòng của đúng bài đang mở |
 | 10 | Xuất Quyển 1, 30 Chương, rồi «Ghi là đã gửi…» ở thẻ báo xong (MD-345); xuất cả Truyện | một hộp, một tên, một ngày; ghi một dòng cho **mỗi** Chương, ghim đúng bản nằm trong tệp; một Hoàn tác cho cả lượt |
 
 ## Phạm vi sửa
@@ -54,6 +58,8 @@ Gửi Chương 12 cho chị Lam hôm 18/11, cho anh Tú hôm 25/11 sau khi đã 
 - Ca 10: lệnh thêm nhận **danh sách** Chương kèm bản (một Chương là danh sách một phần tử), một giao dịch, trả các ID để Hoàn tác. Biên nhận xuất của [P-G52](P-G52-xuat-dung-ban-dang-hien.md) trả bản đã dùng cho từng Chương; `app/src/lib/features/transfer/` thêm vào Phạm vi cho đúng nút này.
 - Hai hàm ghim, bỏ ghim: [P-G86](P-G86-giu-moc-truoc-khi-khoi-phuc.md) đã gộp thì dùng lại.
 - Ca 4: góp ý lần hai xuống dòng trong cùng ô, không sửa dòng cũ; ngày của dòng vẫn là ngày gửi. Ca 2: gợi ý tên đã dùng ở mọi Chương của Truyện này.
+- **Ca 7b, 7c:** lượt nhập nạp kèm đúng mốc đã gửi vào lịch sử, cùng ghi nhận và ghim. [P-G90](P-G90-ban-dich-di-theo-khi-doi-va-nhap.md) ca 7b viết hàm này cho mốc nguồn của bản dịch: dùng chung, kể cả dấu «chỉ để tham chiếu»; phiếu này làm trước thì viết để dùng lại được.
+- **Ca 8, 8b:** mã mỗi dòng suy từ `op_id` và mã Chương, không cấp ngẫu nhiên.
 - Ca 7: lượt nhập và Sao chép Truyện phải đổi mã ghi chú mà ghim `sent` đang trỏ (`reconcile.rs`, `story_copy.rs`).
 - Ghim bằng mã có sẵn `sent` của `doc_pins`, `reason_ref` là ID ghi chú.
 - Loại `beta_read` dùng `noted_day` làm ngày **gửi**. Chưa có góp ý thì `body` rỗng; có chữ mà `open` là chưa xem, `done` là đã xem; thêm góp ý mới thì về `open`.
@@ -63,7 +69,7 @@ Gửi Chương 12 cho chị Lam hôm 18/11, cho anh Tú hôm 25/11 sau khi đã 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
-- **Ngoài miền:** góp ý theo từng đoạn; gói gửi biên tập; nhắc hạn.
+- **Ngoài miền:** ghi đã gửi cho bản thảo chưa thành Chương; góp ý theo từng đoạn; gói gửi biên tập; nhắc hạn.
 
 ## Tiến độ
 

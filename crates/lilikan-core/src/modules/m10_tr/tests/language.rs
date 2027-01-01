@@ -119,6 +119,7 @@ fn only_links_in_effect_block() {
     assert_eq!(blocked_by(&change(&f, f.vi_doc, "en")), [f.en_doc]);
 
     let outside = SetSourceReq {
+        op_id: OpId::new(),
         source: SourceReference::External(ExternalSource {
             label: "Bản in".into(),
             url: None,

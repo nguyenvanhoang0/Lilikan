@@ -158,7 +158,9 @@ import {
   vaultImport,
   vaultImportPreview,
   vaultJobCancel,
+  vaultJobFolderShow,
   vaultJobStatus,
+  vaultPackageExport,
   vaultAppInfoGet,
   vaultLastGet,
   cfgLocalGet,
@@ -168,6 +170,8 @@ import {
   edCheckDismissalRemove,
   vaultOpen,
   vaultRegistryList,
+  vaultReplacedFolderShow,
+  vaultWorkspaceCheck,
   vaultRegistrySetPrimary,
 } from "./gen/commands";
 import { SEARCH_TAURI_COMMANDS } from "./search";
@@ -196,6 +200,8 @@ export interface WritingCommands {
   readonly edCheckDismissalRemove: typeof edCheckDismissalRemove;
   readonly vaultOpen: typeof vaultOpen;
   readonly vaultRegistryList: typeof vaultRegistryList;
+  readonly vaultReplacedFolderShow: typeof vaultReplacedFolderShow;
+  readonly vaultWorkspaceCheck: typeof vaultWorkspaceCheck;
   readonly vaultRegistrySetPrimary: typeof vaultRegistrySetPrimary;
   readonly vaultArchive: typeof vaultArchive;
   readonly vaultArchiveList: typeof vaultArchiveList;
@@ -235,6 +241,8 @@ export interface WritingCommands {
   readonly vaultImportPreview: typeof vaultImportPreview;
   readonly vaultJobStatus: typeof vaultJobStatus;
   readonly vaultJobCancel: typeof vaultJobCancel;
+  readonly vaultJobFolderShow: typeof vaultJobFolderShow;
+  readonly vaultPackageExport: typeof vaultPackageExport;
   readonly ideaList: typeof ideaList;
   readonly ideaGet: typeof ideaGet;
   readonly ideaCreate: typeof ideaCreate;
@@ -360,6 +368,8 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   edCheckDismissalRemove,
   vaultOpen,
   vaultRegistryList,
+  vaultReplacedFolderShow,
+  vaultWorkspaceCheck,
   vaultRegistrySetPrimary,
   vaultArchive,
   vaultArchiveList,
@@ -399,6 +409,8 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   vaultImportPreview,
   vaultJobStatus,
   vaultJobCancel,
+  vaultJobFolderShow,
+  vaultPackageExport,
   ideaList,
   ideaGet,
   ideaCreate,

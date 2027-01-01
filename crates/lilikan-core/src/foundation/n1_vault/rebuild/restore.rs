@@ -44,6 +44,8 @@ pub struct RestoreIdentity {
     pub source_vault_id: Option<Uuid>,
     /// Giờ của bản sao lưu như tác giả thấy khi chọn: giờ công bố, hoặc giờ chụp nếu gói đứng rời.
     pub backup_utc_ms: i64,
+    /// Lượt này thay bản làm việc đã hỏng hoặc mất của chính kho đó (P-G11).
+    pub replaces_damaged: bool,
 }
 
 /// Danh tính giữ bền trong sổ và tình trạng công bố của lượt dựng.
@@ -81,6 +83,18 @@ impl VerifiedWorkspace<'_> {
 /// Giao diện giữa A17 và sổ duy nhất của B24. Mọi kiểm tra đồng thời và
 /// thay sổ thực hiện theo khóa P-B11. Dành ID không đưa kho vào danh sách.
 pub trait RestoreRegistry {
+    /// Đích đã là thư mục của một kho trong sổ mà bản làm việc của nó hỏng hoặc mất, và gói là của chính kho
+    /// đó: trả đường dẫn đúng như sổ ghi để dựng lại tại chỗ (P-G11). Kho lành trả rỗng, để đi đường kiểm
+    /// đích thường. Gói của kho khác trả `vault.id_mismatch`; chưa đọc được kho thì trả lý do đó.
+    fn damaged_folder(
+        &self,
+        _job_id: Uuid,
+        _folder: &Path,
+        _source_vault_id: Option<Uuid>,
+    ) -> Result<Option<PathBuf>, AppError> {
+        Ok(None)
+    }
+
     /// Đọc kết quả hoặc ý định có sẵn với cùng dấu và đích. Gói hoặc đích
     /// khác của cùng việc trả `conflict.state`; đích đã thuộc kho khác cũng vậy,
     /// kèm trường `vault_folder` có lý do `folder_in_use`.
@@ -129,18 +143,28 @@ pub(super) fn restore_vault(
     // Chỉ đọc kê khai trước: lượt gửi lại phải nhận ra kết quả cũ, và đích sai phải bị từ chối trước khi
     // đọc cả gói (P-G43, ca 4, 4b).
     let (manifest, manifest_sha256) = peek_manifest(&source_directory, codecs, clock)?;
+    let damaged =
+        registry.damaged_folder(request.job_id, request.vault_folder, manifest.vault_id)?;
+    let replaces_damaged = damaged.is_some();
     let identity = RestoreIdentity {
         job_id: request.job_id,
         manifest_sha256,
-        vault_folder: resolved_destination(request.vault_folder, clock)?,
+        vault_folder: match damaged {
+            Some(folder) => folder,
+            None => resolved_destination(request.vault_folder, clock)?,
+        },
         source_vault_id: manifest.vault_id,
         backup_utc_ms: published_with(&source_directory, StagingIo(Some(clock)))?
             .unwrap_or(manifest.created_utc_ms),
+        replaces_damaged,
     };
     let registered = match registry.lookup(&identity)? {
         Some(RestoreRegistration::Registered(vault_id)) => Some(vault_id),
         Some(RestoreRegistration::Reserved(_)) | None => {
-            check_new_folder(&identity.vault_folder, clock)?;
+            // Thư mục của kho hỏng còn giữ các bản sao lưu, hoặc đang mất cùng ổ: để nguyên cả hai.
+            if !replaces_damaged {
+                check_new_folder(&identity.vault_folder, clock)?;
+            }
             None
         }
     };
@@ -175,7 +199,11 @@ pub(super) fn restore_vault(
             .with_detail("Restore source or vault folder overlaps staging"));
     }
     let _lock = lock_destination(&root, &identity.vault_folder, clock)?;
-    let mut folder = NewFolder::create(&identity.vault_folder, clock)?;
+    let mut folder = if replaces_damaged {
+        NewFolder::existing(&identity.vault_folder)
+    } else {
+        NewFolder::create(&identity.vault_folder, clock)?
+    };
     let directory = root.join(identity.job_id.to_string());
     let vault_id = match registry.reserve(&identity)? {
         RestoreRegistration::Reserved(id) => id,
@@ -285,6 +313,15 @@ struct NewFolder<'a> {
 }
 
 impl<'a> NewFolder<'a> {
+    /// Thư mục của kho đang có: không tạo, không dọn.
+    fn existing(path: &'a Path) -> Self {
+        Self {
+            path,
+            created: false,
+            keep: true,
+        }
+    }
+
     fn create(path: &'a Path, clock: &dyn Clock) -> Result<Self, AppError> {
         let created = with_file_retry(clock, || match fs::create_dir(path) {
             Ok(()) => Ok(true),

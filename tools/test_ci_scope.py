@@ -1,5 +1,6 @@
 """Bộ thử của tools/ci_scope.sh: chọn đúng job nặng theo loại thay đổi, và chạy đủ khi không chắc."""
 
+import json
 import os
 import pathlib
 import re
@@ -64,17 +65,21 @@ class CiScope(unittest.TestCase):
 
     def scope(self, event, runs=None):
         """Job nặng nào chạy; runs là JSON mà gh trả về, None là gh báo lỗi."""
-        values = self.outputs(event, runs, *(["", "[]"] if event == "pull_request" else []))
+        values = self.outputs(event, runs, *(["", self.pull()] if event == "pull_request" else []))
         return values["rust"], values["giao_dien"]
 
-    def windows(self, branch="lam/P-A01-x", labels="[]"):
+    def pull(self, draft=False, title="P-A01 · x", labels=()):
+        """PR mà gh trả về."""
+        return json.dumps({"draft": draft, "title": title, "labels": [{"name": name} for name in labels]})
+
+    def windows(self, branch="lam/P-A01-x", pull=""):
         """Lõi Rust, Giao diện có chạy thêm trên Windows không, với một PR."""
-        values = self.outputs("pull_request", None, branch, labels)
+        values = self.outputs("pull_request", None, branch, None if pull is None else pull or self.pull())
         return values["rust_windows"], values["giao_dien_windows"]
 
-    def outputs(self, event, runs=None, branch="", labels=None):
-        """Chạy tập lệnh; gh trả về runs (push) hoặc labels (PR), None là gh báo lỗi."""
-        answer = labels if event == "pull_request" else runs
+    def outputs(self, event, runs=None, branch="", pull=None):
+        """Chạy tập lệnh; gh trả về runs (push) hoặc PR, None là gh báo lỗi."""
+        answer = pull if event == "pull_request" else runs
         output = self.folder / "output"
         output.write_text("")
         env = {**os.environ, "GITHUB_OUTPUT": str(output), "GITHUB_EVENT_NAME": event, "GITHUB_REPOSITORY": "o/r",
@@ -118,6 +123,8 @@ class CiScope(unittest.TestCase):
             ("docs/phat-trien/sqlite/danh_muc_ma.toml",): BOTH,
             ("docs/phat-trien/hop-dong/loi.toml",): BOTH,
             ("tools/gen_ts.py",): BOTH,
+            ("app/tests/fixtures/p-z99/steps.json",): BOTH,
+            ("tools/ci_scope.sh",): BOTH,
             (".github/workflows/kiem.yml",): BOTH,
             ("vendor/x/src/lib.rs",): BOTH,
             ("rust-toolchain.toml",): BOTH,
@@ -138,7 +145,8 @@ class CiScope(unittest.TestCase):
             ("crates/lilikan-core/Cargo.toml",): RUST,
             ("app/pnpm-lock.yaml",): UI,
             (".github/workflows/kiem.yml",): BOTH,
-            ("tools/ci_scope.sh",): BOTH,
+            # Phiếu hay thêm một dòng tệp mẫu vào công cụ này: không vì thế mà chạy cả Windows.
+            ("tools/ci_scope.sh", "app/tests/fixtures/p-g80/volume-moves.json"): NONE,
         }
         for files, expected in cases.items():
             with self.subTest(files=files):
@@ -147,15 +155,32 @@ class CiScope(unittest.TestCase):
 
     def test_batch_label_and_doubt_run_windows(self):
         self.repo.merge("crates/x.rs", "app/src/x.ts")
-        self.assertEqual(self.windows(labels='[{"name":"giữ-ci"}]'), NONE)
-        self.assertEqual(self.windows(labels='[{"name":"giữ-ci"},{"name":"chạy-đủ"}]'), BOTH)
-        self.assertEqual(self.windows(labels=None), BOTH)  # không đọc được nhãn
+        self.assertEqual(self.windows(pull=self.pull(labels=["giữ-ci"])), NONE)
+        self.assertEqual(self.windows(pull=self.pull(labels=["giữ-ci", "chạy-đủ"])), BOTH)
+        self.assertEqual(self.windows(pull=None), BOTH)  # không đọc được PR
         self.assertEqual(self.windows(branch="lam/TL-ghep-dot-30-2030"), BOTH)
+
+    def test_draft_pull_request_runs_light_checks_only(self):
+        def heavy(pull, branch="lam/P-A01-x"):
+            values = self.outputs("pull_request", None, branch, pull)
+            return (values["rust"], values["giao_dien"]), (values["rust_windows"], values["giao_dien_windows"]), values["nhap"]
+
+        self.repo.merge("crates/x.rs", "app/src/x.ts")
+        self.assertEqual(heavy(self.pull(draft=True)), (NONE, NONE, True))
+        self.assertEqual(heavy(self.pull()), (BOTH, NONE, False))  # vừa chuyển sang xin duyệt
+        self.assertEqual(heavy(self.pull(draft=True, labels=["giữ-ci"])), (BOTH, NONE, False))
+        self.assertEqual(heavy(self.pull(draft=True, labels=["chạy-đủ"])), (BOTH, BOTH, False))
+        self.assertEqual(heavy(self.pull(draft=True, title="P-B89 · x [đo Windows]")), (BOTH, NONE, False))
+        self.assertEqual(heavy(None), (BOTH, BOTH, False))  # không đọc được PR
+        self.assertEqual(heavy(self.pull(draft=True), "lam/TL-ghep-dot-01-1340"), (BOTH, BOTH, False))
+        self.repo.merge("docs/a.md")
+        self.assertEqual(heavy(self.pull(draft=True)), (NONE, NONE, False))  # không có gì bị bỏ qua
 
     def test_main_and_manual_runs_cover_windows(self):
         green = self.repo.merge("docs/a.md")
         self.repo.merge("crates/x.rs", "app/src/x.ts")
         for values in (self.outputs("push", self.runs((green, "success"))), self.outputs("workflow_dispatch")):
+            self.assertFalse(values.pop("nhap"))
             self.assertTrue(all(values.values()))
 
     def test_moving_code_into_docs_still_runs_rust(self):

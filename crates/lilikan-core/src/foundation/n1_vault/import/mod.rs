@@ -3,6 +3,7 @@
 mod apply;
 pub(super) mod archive;
 pub(super) mod directory;
+mod discovery;
 mod foreign;
 mod items;
 pub(super) mod legacy;
@@ -20,12 +21,14 @@ pub use super::object_registry::ImportLocalState;
 pub use apply::{
     ImportDecision, ImportRequest, ImportResult, vault_import, vault_import_with_cancel,
 };
+pub use discovery::{FoundPackage, FoundPackages, discover_packages};
 pub use staging::{StagedImport, stage_import_package, stage_import_package_with_cancel};
 
 use std::{
     cell::RefCell,
     collections::{BTreeMap, BTreeSet},
     path::Path,
+    sync::atomic::AtomicBool,
 };
 
 use uuid::Uuid;
@@ -162,6 +165,7 @@ pub struct ImportLoadContext<'a> {
     // Trống ở bộ thử dựng ngữ cảnh rời: khi đó không có gì đổi ID.
     remapped: Option<Remapped<'a>>,
     skipped: RefCell<BTreeSet<(String, Uuid)>>,
+    value_ids: RefCell<BTreeMap<Uuid, Uuid>>,
 }
 
 /// Ánh xạ ID của cả lượt cùng các codec có thể nhận phần nhật ký của mình.
@@ -225,6 +229,33 @@ impl ImportLoadContext<'_> {
     /// (`RestoreCodec::may_skip_child`), còn lại cả lô bị từ chối.
     pub fn skip_record(&self, kind: &str, id: Uuid) {
         self.skipped.borrow_mut().insert((kind.to_owned(), id));
+    }
+
+    /// Báo một ID dùng làm giá trị ở codec khác đã vào kho bằng ID nào. N1 giữ bảng này cùng biên
+    /// nhận của lô, nên các codec nạp sau vẫn đổi đúng khi lượt nhập bị ngắt rồi chạy tiếp.
+    pub fn map_value_id(&self, source: Uuid, target: Uuid) {
+        self.value_ids.borrow_mut().insert(source, target);
+    }
+
+    /// ID ở kho của một ID đã báo ở `map_value_id`, hoặc chính nó khi không đổi.
+    pub fn value_id(&self, source: Uuid) -> Uuid {
+        self.value_ids
+            .borrow()
+            .get(&source)
+            .copied()
+            .unwrap_or(source)
+    }
+
+    /// Đổi các ID đã báo ở `map_value_id` trong phần nhật ký gộp do codec tên `part` sở hữu.
+    pub fn remap_merge_values(
+        &self,
+        part: &str,
+        log: &mut serde_json::Value,
+    ) -> Result<(), AppError> {
+        let Some(codec) = self.remapped.as_ref().and_then(|map| map.codecs.get(part)) else {
+            return Ok(());
+        };
+        codec.remap_values(log, &|id| Some(self.value_id(id)).filter(|new| *new != id))
     }
 
     /// Cha này có thay nhóm bản ghi đang có ở kho đích trong lượt nạp không.
@@ -335,6 +366,19 @@ fn preview_source(
         ));
     };
     preview::compare(vault, package, &manifest_digest, restore)
+}
+
+/// Đọc lại tệp nén vừa ghi trước khi công bố (P-A90): mở được như lượt nhập, đủ tệp theo kê khai,
+/// đúng cỡ và mã băm. Đọc theo luồng nên bộ nhớ không theo cỡ gói; không kiểm lại tham chiếu chéo.
+/// Trả `op.cancelled` khi hủy; tệp sai trả `io.unreadable`.
+pub(super) fn verify_archive(
+    path: &Path,
+    limits: Limits,
+    cancel: &AtomicBool,
+) -> Result<(), AppError> {
+    let mut source = archive::open_zip(path, limits, &mut ZipProbe::default(), cancel, None)?;
+    let manifest = source.read_manifest(limits)?;
+    source.verify_files(&manifest)
 }
 
 #[cfg(test)]

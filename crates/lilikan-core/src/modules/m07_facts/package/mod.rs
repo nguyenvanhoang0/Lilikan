@@ -224,6 +224,23 @@ impl RestoreCodec for FactPackageCodec {
         Ok(())
     }
 
+    // Bản đã gỡ không tính: gỡ giá trị ở máy kia rồi xuất lại là cách tác giả thoát lệch kiểu.
+    fn used_field(&self, record: &Value) -> Option<(Uuid, String)> {
+        if record["kind"] != rows::FACT.kind || !record["removed_utc_ms"].is_null() {
+            return None;
+        }
+        let code = record["attribute_code"].as_str()?;
+        Some((rows::id(record, "profile_id").ok()?, code.to_owned()))
+    }
+
+    fn remap_values(
+        &self,
+        data: &mut Value,
+        ids: &dyn Fn(Uuid) -> Option<Uuid>,
+    ) -> Result<(), AppError> {
+        rows::remap_values(data, ids)
+    }
+
     fn remap_merge_part(
         &self,
         log: &Value,

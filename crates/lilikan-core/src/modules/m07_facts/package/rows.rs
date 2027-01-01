@@ -352,6 +352,33 @@ pub(super) fn validate(record: &Value) -> Result<(), AppError> {
     Ok(())
 }
 
+/// Đổi ID lựa chọn của trường trong một bản ghi, hoặc trong mọi dữ kiện của nhật ký gộp: hoàn tác
+/// so nhật ký với hàng đang có nên hai nơi phải cùng giá trị. Giá trị của quan hệ không đến từ
+/// trường Wiki, và giá trị không đổi ID thì giữ nguyên từng ký tự.
+pub(super) fn remap_values(
+    data: &mut Value,
+    ids: &dyn Fn(Uuid) -> Option<Uuid>,
+) -> Result<(), AppError> {
+    let facts: Vec<&mut Value> = match data {
+        Value::Array(log) => log
+            .iter_mut()
+            .filter_map(|entry| entry.get_mut("after"))
+            .collect(),
+        record if record["kind"] == FACT.kind => vec![record],
+        _ => Vec::new(),
+    };
+    for fact in facts {
+        let option = fact["value"]
+            .as_str()
+            .and_then(|text| serde_json::from_str::<Value>(text).ok())
+            .and_then(|value| Uuid::parse_str(value.as_str()?).ok());
+        if let Some(id) = option.and_then(ids) {
+            fact["value"] = json!(json!(id).to_string());
+        }
+    }
+    Ok(())
+}
+
 /// So mọi cột đã mang. Hàng ở kho mà codec chưa mang được thì luôn là khác.
 pub(super) fn matches(db: &Connection, record: &Value) -> Result<bool, AppError> {
     let table = table(record)?;

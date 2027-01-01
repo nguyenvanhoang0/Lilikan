@@ -5,18 +5,18 @@
 - **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 53 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). HD-435. Trước mắt [P-F98](P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md) nói rõ trên màn.
 
 - **Làn** A · **Bước** Đợt 6 (sau beta) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F98](P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md), [P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md); **Mở khóa** —
+- **Cần có trước** [P-F98](P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md) ([P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md) đã gộp #1698); **Mở khóa** —
 
 ## Mục lục đọc
 
-**4 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G85`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G85`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/import_export.rs` | dòng 300–400 | 300–400 | 257 |
-| 2 | `docs/phieu/P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md` | dòng 24–55 | 24–55 | 405 |
+| 1 | `src-tauri/src/import_export.rs` | dòng 300–400 | 300–400 | 357 |
+| 2 | `docs/phieu/P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md` | dòng 24–55 | 24–55 | 467 |
 | 3 | `docs/phieu/P-A90-xuat-mot-truyen-thanh-goi-zip.md` | dòng 25–70 | 25–70 | 838 |
-| 4 | `docs/phieu/P-G73-giu-ban-truoc-khi-nang-cap-kho.md` | dòng 25–70 | 25–70 | 535 |
+| 4 | `docs/phieu/P-G73-giu-ban-truoc-khi-nang-cap-kho.md` | dòng 25–70 | 25–70 | 1.221 |
 
 ## Mục tiêu
 

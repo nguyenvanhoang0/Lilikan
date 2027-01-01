@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 08:55 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki, đường quay lại.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 8:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0810-wiki-danh-sach.md), HD-147 đến HD-156. TL đã đọc `App.svelte`: `samePlace` chỉ so mã màn. TL sửa 30/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md). TL sửa 31/12 theo [đối chiếu mục đích 23:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2312-ho-so-wiki.md). TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo [đối chiếu giao diện 2:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0211-thanh-phan.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 18:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1810-wiki-danh-sach.md), HD-375 đến HD-377, HD-381, HD-382. TL sửa 31/12 theo [đối chiếu giao diện 31/12 19:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1911-wiki-soan.md), HD-383 đến HD-385, HD-388 đến HD-390. TL sửa 31/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2130.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 0:24](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0024-ho-so-wiki.md).
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 8:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0810-wiki-danh-sach.md), HD-147 đến HD-156. TL đã đọc `App.svelte`: `samePlace` chỉ so mã màn. TL sửa 30/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md). TL sửa 31/12 theo [đối chiếu mục đích 23:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2312-ho-so-wiki.md). TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo [đối chiếu giao diện 2:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0211-thanh-phan.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 18:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1810-wiki-danh-sach.md), HD-375 đến HD-377, HD-381, HD-382. TL sửa 31/12 theo [đối chiếu giao diện 31/12 19:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1911-wiki-soan.md), HD-383 đến HD-385, HD-388 đến HD-390. TL sửa 31/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2130.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 0:24](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0024-ho-so-wiki.md). TL sửa 1/1 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1330.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249); **Mở khóa** —
@@ -13,10 +13,10 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 1141–1193 | 1141–1193 | 214 |
+| 1 | `app/src/app/App.svelte` | dòng 1141–1193 | 1141–1193 | 169 |
 | 2 | `app/src/lib/features/wiki-browse/WikiBrowse.svelte` | dòng 96–261 | 96–261 | 386 |
 | 3 | `app/src/lib/features/wiki-browse/browse.ts` | dòng 1–106 | 1–106 | 471 |
-| 4 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 90–178 | 90–178 | 293 |
+| 4 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 90–178 | 90–178 | 271 |
 | 5 | `app/src/lib/ui/basic/Pagination.svelte` | dòng 1–93 | 1–93 | 237 |
 | 6 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4870–4900 | 4870–4900 | 499 |
 | 7 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 161–173 | 161–173 | 249 |
@@ -30,7 +30,7 @@
 | # | Nay | Sau khi sửa |
 |---|---|---|
 | 1 | Hạnh, sang Bến Gió, «Quay lại» về Thư viện | về Hạnh, đúng chỗ cuộn; đi vòng qua nhiều màn vẫn ra được nơi mở đầu tiên. Soát mọi màn có `id` hoặc `story` trong địa chỉ |
-| 2 | Không xếp được | ô «Sắp xếp»: «Tên A–Z» (mặc định), «Sửa gần nhất» theo đúng **ngày hiện trên hàng**; nhớ khi quay lại |
+| 2 | Không xếp được | ô «Sắp xếp»: «Tên A–Z» (mặc định), «Sửa gần nhất» theo đúng **ngày hiện trên hàng**; nhớ khi quay lại. Có chữ tìm và [P-K19](P-K19-tim-ho-so-theo-noi-dung.md) đã gộp: xếp trong từng nhóm «Khớp tên», «Khớp nội dung» |
 | 3 | «Số mục mỗi trang» đổi mà Wiki vẫn 24 | theo `lib.page_size`; danh sách Lưu trữ, Tiến độ, Cần xử lý cũng vậy nếu chỉ đổi một hằng, không thì ghi ở Bàn giao |
 | 4 | Không khớp: chỉ có câu, không nút | «Bỏ lọc» xóa chữ và hai bộ lọc, focus về ô tìm; đứng trước «+ Tạo hồ sơ». Esc trong ô tìm xóa chữ |
 | 5 | Sang trang vẫn ở cuối danh sách; tới trang cuối thì focus về `body` | đầu danh sách vào khung nhìn như Lưu trữ; nút vừa bấm bị khóa thì focus sang nút còn lại (sửa ở `Pagination`); vòng focus của nút số cùng kiểu với `Button` (HD-298) |

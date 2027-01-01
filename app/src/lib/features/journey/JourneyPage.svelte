@@ -58,6 +58,8 @@
       change: (period: JourneyPeriodKey) => void;
       loading: boolean;
       busy: boolean;
+      // Đọc lỗi: câu lỗi và «Thử lại» đứng ở chỗ danh sách, `situation` là `loading`.
+      failure?: Snippet;
       openToolset: () => void;
       showUndo: (request: ToastRequest) => void;
     };
@@ -98,6 +100,8 @@
     "progress",
     "output",
   ];
+  // Chưa có dữ liệu thì bộ lọc chưa có gì để lọc; đọc lỗi thì vẫn đổi được cho lần thử lại.
+  const waiting = $derived(situation === "loading" && !live?.failure);
   const PERIODS: readonly JourneyPeriodKey[] = ["current", "previous"];
 
   let root: HTMLDivElement;
@@ -119,6 +123,7 @@
     PERIODS.map((value) => ({
       value,
       label: rangeLabel(periodRange(data.today, value), data.today),
+      disabled: waiting,
     })),
   );
   // Cột mốc và Tiến độ không theo kỳ.
@@ -236,7 +241,7 @@
         <Button label={t("journey.day.whole_period")} onclick={showPeriod} />
       </div>
     {/if}
-    {#if live?.loading}<LoadingState />
+    {#if live?.loading}<div aria-busy="true"><LoadingState /></div>
     {:else if day && !sessions.length && !gaps.length}
       <p>{emptyDayText(day.amounts)}</p>
     {:else if situation === "first" || (live && !data.sessions.length)}
@@ -332,7 +337,11 @@
   {:else}
     <header>
       <div>
-        <p class="crumb">{t("journey.crumb", { story: data.story_title })}</p>
+        <p class="crumb">
+          {#if data.story_title || situation !== "loading"}
+            {t("journey.crumb", { story: data.story_title })}
+          {:else}&nbsp;{/if}
+        </p>
         <h1 tabindex="-1" bind:this={heading}>{t("journey.title")}</h1>
       </div>
       <div class="navigation">
@@ -380,6 +389,7 @@
           label={t("journey.filter.scope")}
           options={scopes}
           value={filter.scope}
+          disabled={waiting}
           onchange={setScope}
         />
         {#if hasPeriod}
@@ -402,8 +412,16 @@
             <SegmentedControl
               label={t("journey.filter.content")}
               options={[
-                { value: "story", label: t("journey.content.story") },
-                { value: "wiki", label: t("journey.content.wiki") },
+                {
+                  value: "story",
+                  label: t("journey.content.story"),
+                  disabled: waiting,
+                },
+                {
+                  value: "wiki",
+                  label: t("journey.content.wiki"),
+                  disabled: waiting,
+                },
               ]}
               value={withWiki ? "wiki" : "story"}
               onchange={(value) => (withWiki = value === "wiki")}
@@ -411,8 +429,13 @@
           </div>
         {/if}
       </div>
-      <ViewStateNotice state={situation} onretry={retry} onreopen={retry} />
-      {#if situation === "loading"}
+      <!-- Trong tab, Soạn thảo đã có dải «chỉ đọc» ở đầu trang (phiếu P-F79). -->
+      {#if !(embedded && situation === "read_only")}
+        <ViewStateNotice state={situation} onretry={retry} onreopen={retry} />
+      {/if}
+      {#if live?.failure}
+        {@render live.failure()}
+      {:else if situation === "loading"}
         <div aria-busy="true"><LoadingState /></div>
       {:else if readable || situation === "first"}
         {@render content()}

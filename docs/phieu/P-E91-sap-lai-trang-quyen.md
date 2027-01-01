@@ -10,23 +10,23 @@
 
 ## Mục lục đọc
 
-**13 mục · khoảng 7.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E91`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 7.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E91`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/library/VolumePage.svelte` | dòng 69–195 | 69–195 | 452 |
-| 2 | `app/src/lib/features/library/VolumePage.svelte` | dòng 301–477 | 301–477 | 336 |
-| 3 | `app/src/lib/features/structure/ChapterRows.svelte` | dòng 1–157 | 1–157 | 661 |
+| 1 | `app/src/lib/features/library/VolumePage.svelte` | dòng 69–195 | 69–195 | 455 |
+| 2 | `app/src/lib/features/library/VolumePage.svelte` | dòng 301–477 | 301–477 | 342 |
+| 3 | `app/src/lib/features/structure/ChapterRows.svelte` | dòng 1–157 | 1–157 | 673 |
 | 4 | `app/src/lib/features/library/ChapterName.svelte` | dòng 1–44 | 1–44 | 143 |
 | 5 | `app/src/lib/features/library/LoadError.svelte` | dòng 1–83 | 1–83 | 443 |
 | 6 | `docs/thiet-ke/bang/A21-Cau-truc-Truyen.dc.html` | dòng 468–470 | 468–470 | 1.145 |
 | 7 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5472–5492 | 5472–5492 | 728 |
-| 8 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–97 | 1–97 | 546 |
+| 8 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–97 | 1–97 | 645 |
 | 9 | `docs/thiet-ke/bang/A21-Cau-truc-Truyen.dc.html` | dòng 468–468 | 468–468 | 819 |
 | 10 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5472–5496 | 5472–5496 | 905 |
 | 11 | `app/src/lib/features/structure/GatherDialog.svelte` | dòng 1–140 | 1–140 | 404 |
 | 12 | `app/src/lib/features/structure/live-gather.ts` | dòng 1–115 | 1–115 | 497 |
-| 13 | `app/src/lib/features/structure/ChapterRows.svelte` | dòng 1–111 | 1–111 | 521 |
+| 13 | `app/src/lib/features/structure/ChapterRows.svelte` | dòng 1–111 | 1–111 | 531 |
 
 ## Mục tiêu
 
@@ -81,6 +81,7 @@ Trang Quyển 2 có tab «Chương 25», «Bản thảo 2», «Tiến độ 6/25
 - ⋯ thêm vào menu của [P-E33](P-E33-luu-tru-tu-trang-truyen.md): Đổi tên, Đổi ảnh bìa…, Quyển trước, Quyển sau, «Đưa lên trước», «Đưa xuống sau» (có Hoàn tác, bảng ca dưới đây), Xuất Markdown…. Mục không có đích thì mờ kèm lý do. Bộ công cụ… chỉ hiện khi [P-E04](P-E04-noi-bo-cong-cu.md) đã gộp.
 - Quyển trước, sau giữ tab đang xem.
 - **Dời Quyển thì Chương đi theo** (chủ dự án chốt 1/1 07:20), qua `lib_volume_chapters_move` của [P-G80](P-G80-doi-quyen-thi-chuong-di-theo.md):
+  - **Xem trước chỗ đứng:** P-G80 lấy cả Chương đang cất làm mốc, nên màn không tự suy từ danh sách. Lõi trả thêm ở mỗi Quyển mã Chương đang dùng đứng ngay trước chỗ của Quyển trong mạch kể (một trường đọc, phiếu cho phép `n2_library/`, `lenh_nen_v0.toml`). Ca: Quyển 2 có Chương đầu đang cất, một Chương ngoài Quyển đứng giữa (TL 1/1, câu hỏi ở #1834).
 
 | # | Tình huống | Được |
 |---|---|---|

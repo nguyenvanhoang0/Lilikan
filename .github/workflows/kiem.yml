@@ -2,6 +2,15 @@ name: Kiểm
 
 on:
   pull_request:
+    # Thêm `ready_for_review`: PR nháp chỉ kiểm nhẹ, chuyển sang xin duyệt thì chạy đủ (tools/ci_scope.sh).
+    types: [opened, synchronize, reopened, ready_for_review]
+    # Báo cáo và mô phỏng không bao giờ gộp vào main: PR chỉ có các tệp này thì không tạo lượt CI (1/1/2027, chủ dự án 19:12).
+    # Tính theo tệp, nên nhánh đó mà chạm chỗ khác thì CI vẫn chạy.
+    paths-ignore:
+      - "bao-cao-*/**"
+      - "docs/mo-phong/**"
+      - "ket-qua-kiem-tra-quan-trong/**"
+      - "tong-hop-bao-cao/**"
   push:
     branches: [main]
   # Chạy đủ mọi job bằng tay, ví dụ trước khi phát hành.
@@ -31,6 +40,7 @@ jobs:
       giao_dien: ${{ steps.pv.outputs.giao_dien }}
       rust_windows: ${{ steps.pv.outputs.rust_windows }}
       giao_dien_windows: ${{ steps.pv.outputs.giao_dien_windows }}
+      nhap: ${{ steps.pv.outputs.nhap }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,6 +50,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: bash tools/ci_scope.sh
+
+  # Dấu cho người đọc và `hang_viec.py`: các job nặng bị bỏ qua vì PR còn nháp, không phải vì không cần chạy.
+  nhap:
+    name: PR nháp, chưa chạy đủ
+    needs: pham-vi
+    if: ${{ !cancelled() && needs.pham-vi.outputs.nhap == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "PR còn nháp nên chỉ kiểm nhẹ. Chuyển PR sang xin duyệt thì các job nặng tự chạy."
 
   tai-lieu:
     name: Hợp đồng dữ liệu và giao tiếp

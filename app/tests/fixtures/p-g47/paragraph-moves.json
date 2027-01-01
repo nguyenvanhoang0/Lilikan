@@ -1,0 +1,128 @@
+{
+  "body": [
+    "Ông Sáu chống sào. Bà Tư gọi Ông Sáu.",
+    "Đêm ấy Hạnh chờ. Hạnh thắp đèn. Rồi Hạnh ngủ.",
+    "Trời sáng, Ông Sáu ra bến.",
+    "Bến vắng."
+  ],
+  "moves": {
+    "split_before_two_names": [
+      [
+        ["p0", "Ông Sáu chống sào. "],
+        ["new1", "Bà Tư gọi Ông Sáu."],
+        ["p1", "Đêm ấy Hạnh chờ. Hạnh thắp đèn. Rồi Hạnh ngủ."],
+        ["p2", "Trời sáng, Ông Sáu ra bến."],
+        ["p3", "Bến vắng."]
+      ]
+    ],
+    "split_between_repeats": [
+      [
+        ["p0", "Ông Sáu chống sào. Bà Tư gọi Ông Sáu."],
+        ["p1", "Đêm ấy Hạnh chờ. Hạnh thắp đèn. "],
+        ["new1", "Rồi Hạnh ngủ."],
+        ["p2", "Trời sáng, Ông Sáu ra bến."],
+        ["p3", "Bến vắng."]
+      ]
+    ],
+    "split_into_three": [
+      [
+        ["p0", "Ông Sáu chống sào. Bà Tư gọi Ông Sáu."],
+        ["p1", "Đêm ấy Hạnh chờ. "],
+        ["new1", "Hạnh thắp đèn. "],
+        ["new2", "Rồi Hạnh ngủ."],
+        ["p2", "Trời sáng, Ông Sáu ra bến."],
+        ["p3", "Bến vắng."]
+      ]
+    ],
+    "split_at_start": [
+      [
+        ["p0", "Ông Sáu chống sào. Bà Tư gọi Ông Sáu."],
+        ["p1", ""],
+        ["new1", "Đêm ấy Hạnh chờ. Hạnh thắp đèn. Rồi Hạnh ngủ."],
+        ["p2", "Trời sáng, Ông Sáu ra bến."],
+        ["p3", "Bến vắng."]
+      ]
+    ],
+    "join_up": [
+      [
+        [
+          "p0",
+          "Ông Sáu chống sào. Bà Tư gọi Ông Sáu.Đêm ấy Hạnh chờ. Hạnh thắp đèn. Rồi Hạnh ngủ."
+        ],
+        ["p2", "Trời sáng, Ông Sáu ra bến."],
+        ["p3", "Bến vắng."]
+      ]
+    ],
+    "cut_to_the_end": [
+      [
+        ["p0", "Ông Sáu chống sào. Bà Tư gọi Ông Sáu."],
+        ["p1", ""],
+        ["p2", "Trời sáng, Ông Sáu ra bến."],
+        ["p3", "Bến vắng."],
+        ["new1", "Đêm ấy Hạnh chờ. Hạnh thắp đèn. Rồi Hạnh ngủ."]
+      ]
+    ],
+    "cut_saved_then_pasted": [
+      [
+        ["p0", "Ông Sáu chống sào. Bà Tư gọi Ông Sáu."],
+        ["p1", ""],
+        ["p2", "Trời sáng, Ông Sáu ra bến."],
+        ["p3", "Bến vắng."]
+      ],
+      [
+        ["p0", "Ông Sáu chống sào. Bà Tư gọi Ông Sáu."],
+        ["p1", ""],
+        ["p2", "Trời sáng, Ông Sáu ra bến."],
+        ["p3", "Bến vắng."],
+        ["new1", "Đêm ấy Hạnh chờ. Hạnh thắp đèn. Rồi Hạnh ngủ."]
+      ]
+    ],
+    "cut_a_sentence": [
+      [
+        ["p0", "Ông Sáu chống sào. Bà Tư gọi Ông Sáu."],
+        ["p1", "Đêm ấy Hạnh chờ. Rồi Hạnh ngủ."],
+        ["p2", "Trời sáng, Ông Sáu ra bến.Hạnh thắp đèn. "],
+        ["p3", "Bến vắng."]
+      ]
+    ],
+    "copied_to_the_end": [
+      [
+        ["p0", "Ông Sáu chống sào. Bà Tư gọi Ông Sáu."],
+        ["p1", "Đêm ấy Hạnh chờ. Hạnh thắp đèn. Rồi Hạnh ngủ."],
+        ["p2", "Trời sáng, Ông Sáu ra bến."],
+        ["p3", "Bến vắng."],
+        ["new1", "Đêm ấy Hạnh chờ. Hạnh thắp đèn. Rồi Hạnh ngủ."]
+      ]
+    ],
+    "split_then_undone": [
+      [
+        ["p0", "Ông Sáu chống sào. "],
+        ["new1", "Bà Tư gọi Ông Sáu."],
+        ["p1", "Đêm ấy Hạnh chờ. Hạnh thắp đèn. Rồi Hạnh ngủ."],
+        ["p2", "Trời sáng, Ông Sáu ra bến."],
+        ["p3", "Bến vắng."]
+      ],
+      [
+        ["p0", "Ông Sáu chống sào. Bà Tư gọi Ông Sáu."],
+        ["p1", "Đêm ấy Hạnh chờ. Hạnh thắp đèn. Rồi Hạnh ngủ."],
+        ["p2", "Trời sáng, Ông Sáu ra bến."],
+        ["p3", "Bến vắng."]
+      ]
+    ],
+    "split_inside_a_name": [
+      [
+        ["p0", "Ông Sáu chống sào. Bà Tư gọi Ông Sáu."],
+        ["p1", "Đêm ấy Hạnh chờ. Hạnh thắp đèn. Rồi Hạnh ngủ."],
+        ["p2", "Trời sáng, Ông "],
+        ["new1", "Sáu ra bến."],
+        ["p3", "Bến vắng."]
+      ],
+      [
+        ["p0", "Ông Sáu chống sào. Bà Tư gọi Ông Sáu."],
+        ["p1", "Đêm ấy Hạnh chờ. Hạnh thắp đèn. Rồi Hạnh ngủ."],
+        ["p2", "Trời sáng, Ông Sáu ra bến."],
+        ["p3", "Bến vắng."]
+      ]
+    ]
+  }
+}

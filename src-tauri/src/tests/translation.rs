@@ -16,6 +16,7 @@ use lilikan_core::{
     modules::m10_tr::{self, SetSourceReq, SourceReference},
 };
 
+mod places;
 mod terms;
 
 struct Pair {
@@ -113,6 +114,7 @@ impl Pair {
         m10_tr::set_source(
             &self.vault,
             &SetSourceReq {
+                op_id: OpId::new(),
                 context_id: self.context,
                 translated_doc_id: self.en,
                 translated_version_id: self.version,
@@ -436,13 +438,13 @@ fn translation_errors_keep_the_core_code() {
     late["op_id"] = json!(op());
     assert_eq!(p.code("tr_translation_create", p.creation()), "module.off");
     assert_eq!(p.code("tr_review_record", late), "module.off");
-    // Danh sách vẫn đọc được khi tắt.
+    // Danh sách vẫn đọc được khi tắt. Bản dịch ở Chương không phải Bản thảo (P-G25), chỉ còn `en`.
     assert_eq!(
         p.app.call("tr_draft_list", json!({"context_id":p.context}))["drafts"]
             .as_array()
             .unwrap()
             .len(),
-        2
+        1
     );
 }
 

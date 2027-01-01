@@ -21,11 +21,9 @@ fn count(vault: &Vault, sql: &str, id: &str) -> u32 {
         .unwrap()
 }
 
-/// Một quan hệ, một mệnh đề và một dữ kiện của `source`, ghi bằng ca dùng của từng mô-đun.
-pub(super) fn uses(a: &Harness, story: Uuid, source: &str, other: &str) {
-    let [source, other] = [source, other].map(|id| Uuid::parse_str(id).unwrap());
+pub(super) fn enable(a: &Harness, story: Uuid, features: &[&str]) {
     let vault = &a.state().session().unwrap().vault;
-    for feature in ["wiki.rel", "wiki.prop", "wiki.time", "tl.lin"] {
+    for &feature in features {
         cfg_module_set(
             vault,
             CfgModuleSetReq {
@@ -40,6 +38,13 @@ pub(super) fn uses(a: &Harness, story: Uuid, source: &str, other: &str) {
         )
         .unwrap();
     }
+}
+
+/// Một quan hệ, một mệnh đề và một dữ kiện của `source`, ghi bằng ca dùng của từng mô-đun.
+pub(super) fn uses(a: &Harness, story: Uuid, source: &str, other: &str) {
+    let [source, other] = [source, other].map(|id| Uuid::parse_str(id).unwrap());
+    let vault = &a.state().session().unwrap().vault;
+    enable(a, story, &["wiki.rel", "wiki.prop", "wiki.time", "tl.lin"]);
     seed_types(vault, story, 2).unwrap();
     let detail = a.call("lib_story_get", json!({"story_id":story}));
     let context: Uuid = serde_json::from_value(detail["context_id"].clone()).unwrap();

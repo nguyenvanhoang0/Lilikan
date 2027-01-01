@@ -129,6 +129,7 @@
   "settings_writing.size.xlarge": "Rất lớn",
   "settings_writing.spellcheck.all": "Mọi bản",
   "settings_writing.spellcheck.label": "Gạch chân lỗi chính tả",
+  "settings_writing.spellcheck.not_vi": "Trừ bản tiếng Việt",
   "settings_writing.spellcheck.off": "Tắt",
   "settings_writing.spellcheck.text": "Tên riêng và tên tự đặt có thể bị gạch nhầm.",
   "settings_writing.story.apply": "Áp bộ của Thư viện…",

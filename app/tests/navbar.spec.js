@@ -279,3 +279,109 @@ test("P-F22 row 6: the Cài đặt tooltip names the shortcut, its accessible na
   await page.keyboard.press("Control+,");
   await expect(page).toHaveURL(/#\/settings/);
 });
+
+// Thanh điều hướng khi tài liệu có tên dài (phiếu P-F78 Phần 2).
+const STUDIO = `/#/studio/00000000-0000-0000-0000-000000000011/00000000-0000-0000-0000-000000000014`;
+const FULL_NAME = "Chương 1 · Cầu Bến Gió";
+
+async function openStudio(page) {
+  await page.goto(STUDIO);
+  await expect(link(page, "Trở lại vùng viết")).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+}
+
+for (const length of [62, 101, 154])
+  test(`P-F78 row 1: a ${length}-character chapter name never widens the page`, async ({
+    page,
+  }) => {
+    const name = "Cầu Bến Gió ".repeat(20).slice(0, length - 1) + "x";
+    await page.route("**/src/lib/samples/workspace.json*", async (route) => {
+      const response = await route.fetch();
+      const body = (await response.text()).replaceAll("Cầu Bến Gió", name);
+      await route.fulfill({ response, body });
+    });
+    await openStudio(page);
+    for (const hash of [null, "#/library", "#/settings"]) {
+      if (hash) await page.evaluate((to) => (location.hash = to), hash);
+      for (const width of [600, 700, 820]) {
+        await page.setViewportSize({ width, height: 700 });
+        const write = link(page, "Trở lại vùng viết");
+        await expect(tip(write)).toBeHidden();
+        const wide = () =>
+          page.evaluate(() => document.documentElement.scrollWidth);
+        expect(await wide()).toBe(width);
+        await write.hover();
+        await expect(tip(write)).toBeVisible();
+        await expect(tip(write)).toContainText(name);
+        const box = await tip(write).boundingBox();
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+        expect(await wide()).toBe(width);
+        await page.mouse.move(width - 1, 1);
+      }
+    }
+  });
+
+test("P-F78 row 2: the rail is as wide on every page, in every theme", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await openStudio(page);
+  for (const theme of THEMES) {
+    const widths = [];
+    for (const hash of [
+      STUDIO.slice(1),
+      "#/library",
+      "#/search",
+      "#/settings",
+    ]) {
+      await page.evaluate((to) => (location.hash = to), hash);
+      await expect(current(page)).toHaveCount(1);
+      await setTheme(page, theme);
+      widths.push((await rail(page).boundingBox()).width);
+    }
+    expect(new Set(widths).size, `${theme.name}: ${widths}`).toBe(1);
+  }
+});
+
+test("P-F78 row 3: the compact rail describes the chapter it leads to", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 700 });
+  await openStudio(page);
+  const write = link(page, "Trở lại vùng viết");
+  await expect(write).toHaveAccessibleDescription(
+    `Trở lại vùng viết · ${FULL_NAME}`,
+  );
+  await page.setViewportSize({ width: 820, height: 700 });
+  await expect(write).toHaveAccessibleDescription(
+    `Trở lại vùng viết · ${FULL_NAME}`,
+  );
+  await expect(link(page, "Thư viện")).toHaveAccessibleDescription("");
+});
+
+test("P-F78 row 4: hover draws a one-pixel border in forced colors", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/");
+  const item = link(page, "Tìm kiếm");
+  await expect(item).not.toHaveCSS("outline-style", "solid");
+  await item.hover();
+  await expect(item).toHaveCSS("outline-style", "solid");
+  await expect(item).toHaveCSS("outline-width", "1px");
+  await expect(item).toHaveCSS("outline-offset", "-1px");
+});
+
+test("P-F78 row 5: the window title follows the open studio tab", async ({
+  page,
+}) => {
+  await page.goto("/?chapters=3#/story/" + STORY);
+  await openStudio(page);
+  await expect(page).toHaveTitle(/Cầu Bến Gió/);
+  const tabs = page.getByRole("tab");
+  await page.keyboard.press("Control+t");
+  await expect(tabs).not.toHaveCount(1);
+  await expect(page).not.toHaveTitle(/Cầu Bến Gió/);
+});

@@ -2,18 +2,18 @@
 
 - **Tạo lúc** 2027-01-01 06:40 (UTC+07:00)
 - **Ảnh hưởng đến** Màn nhập gói.
-- **Bản sửa của** Không có. HD-435 (mức đỏ), HD-437, HD-438, HD-439 ở [đối chiếu thiết kế 1/1 6:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0616-nhap-xuat.md). HD-436 đăng lên #1667 (P-F42). TL sửa 1/1 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1030.md).
+- **Bản sửa của** Không có. HD-435 (mức đỏ), HD-437, HD-438, HD-439 ở [đối chiếu thiết kế 1/1 6:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0616-nhap-xuat.md). HD-436 đăng lên #1667 (P-F42). TL sửa 1/1 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1030.md). Ca 9, 10 từ [đối chiếu mục đích 1/1 14:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1420-nhap-xuat.md) (MD-363).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-G85](P-G85-giu-ban-truoc-khi-nhap-goi.md)
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F98`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F98`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/transfer/vi.json` | dòng 55–127 | 55–127 | 632 |
+| 1 | `app/src/lib/features/transfer/vi.json` | dòng 55–127 | 55–127 | 686 |
 | 2 | `app/src/lib/features/transfer/ImportPackage.svelte` | dòng 1–120 | 1–120 | 467 |
 | 3 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 165–205 | 165–205 | 408 |
 
@@ -34,6 +34,8 @@ Nhập gói có hồ sơ «Ông Sáu» khác bản trong kho. Màn ghi «Hồ s�
 | 6 | Kho chỉ đọc, bước chọn gói (HD-437) | có dải «Kho đang mở chỉ đọc…» ngay từ đầu; vẫn chọn được gói để xem trước |
 | 7 | «Chọn tệp khác…» ở gói không đọc được (HD-438) | mở lại đúng loại hộp vừa dùng, tệp hay thư mục; hủy hộp thì về bước đầu |
 | 8 | Các câu đếm (HD-439) | «Hồ sơ: 110 trong gói, 12 mới», «2 Chương · 12 hồ sơ», «Hồ sơ chưa đặt tên» |
+| 9 | Hai mốc cùng ngày: sửa ở nhà 08:15, ở máy kia 22:40 | luôn có giờ: «Trong kho sửa 31/12 08:15 · trong gói sửa 31/12 22:40»; nay hai dòng trông như nhau |
+| 10 | Nhập xong mà có mục để nguyên «Giữ trong kho» | khung kết quả nêu tên: «Giữ như máy này: Chương 14 · Lá thư gấp tư», quá năm thì «và n mục khác» |
 
 ## Phạm vi sửa
 
