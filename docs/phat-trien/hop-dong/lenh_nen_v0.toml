@@ -278,7 +278,7 @@ prop_turn_remove = { loai = "mutation", buoc = 7, mo_ta = "Xóa hẳn lượt v�
 prop_turn_restore = { loai = "mutation", buoc = 7, mo_ta = "Đặt lại nguyên hàng của lượt đã xóa qua restore_turn, chỉ để Hoàn tác (dùng: E42; P-E41)" }
 prop_turn_hidden_set = { loai = "mutation", buoc = 7, mo_ta = "Tắt hoặc bật lượt qua set_turn_hidden (dùng: E42; P-E41)" }
 prop_orphan_hidden_set = { loai = "mutation", buoc = 7, mo_ta = "Ẩn hoặc hiện lượt mất cảnh qua set_orphan_hidden (dùng: E42; P-E41)" }
-prop_chapter_turns_count = { loai = "query", buoc = 7, mo_ta = "Số lượt mệnh đề mất chỗ nếu cất một Chương hoặc một Quyển lúc này (đúng một trong hai), và số lượt sẽ thành việc mới ở Cần xử lý; công cụ tắt trả 0. Chỉ để hỏi trước ở hộp cất (dùng: E42)" }
+prop_chapter_turns_count = { loai = "query", buoc = 7, mo_ta = "Số lượt mệnh đề mất chỗ nếu cất một Chương hoặc một Quyển lúc này (đúng một trong hai), và số lượt sẽ thành việc mới ở Cần xử lý; công cụ tắt trả 0, Truyện đang ở Lưu trữ trả notfound.archived. Chỉ để hỏi trước ở hộp cất (dùng: E42)" }
 prop_turn_order_set = { loai = "mutation", buoc = 7, mo_ta = "Đặt thứ tự mọi việc trong một chỗ qua reorder_turns; chỗ lấy từ stored_place (dùng: E42; P-E41)" }
 prop_table_get = { loai = "query", buoc = 7, mo_ta = "Bảng câu trả lời theo người và theo bước kể qua answer_table (dùng: E42; P-E41)" }
 prop_closing_get = { loai = "query", buoc = 7, mo_ta = "Trạng thái đóng qua closing_state: chỗ, kiểu, lượt không tính, lý do cần mở lại; null khi đang mở (dùng: E42; P-E41)" }

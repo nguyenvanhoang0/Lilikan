@@ -235,6 +235,8 @@ export interface SampleOptions {
   readonly readOnly?: boolean;
   readonly firstRun?: boolean;
   readonly timelineOff?: boolean;
+  // Như trên, và bộ đọc tính năng cũng báo đang tắt (phiếu P-E42).
+  readonly timelineHidden?: boolean;
   // Tính năng Mệnh đề đang tắt.
   readonly propositionsOff?: boolean;
   // `idea.quick` tắt (phiếu P-E29).
@@ -449,7 +451,8 @@ export function sampleOptionsFor(search: string): SampleOptions {
     exportConflict: params.get("export-conflict") === "1",
     readOnly: params.get("vault") === "read-only",
     firstRun: params.get("vault") === "first-run",
-    timelineOff: params.get("timeline") === "off",
+    timelineOff: ["off", "hidden"].includes(params.get("timeline") ?? ""),
+    timelineHidden: params.get("timeline") === "hidden",
     propositionsOff: params.get("propositions") === "off",
     ideasOff: params.get("ideas") === "off",
     chapters: Number(params.get("chapters") ?? 0),
@@ -2806,7 +2809,8 @@ export function sampleCommands(
             if (key.startsWith("wiki."))
               features[key] = { value: false, source };
         if (options.ideasOff) features["idea.quick"] = { value: false, source };
-        if (options.timelineOff) features["tl.lin"] = { value: false, source };
+        if (options.timelineHidden)
+          features["tl.lin"] = { value: false, source };
         return { ...configuration, features } satisfies CfgScopeGetRes;
       }),
     vaultChapterMarkdownGet: (req) =>

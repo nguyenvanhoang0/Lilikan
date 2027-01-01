@@ -410,13 +410,22 @@ pub(super) enum LeavingPlace {
 
 /// Số lượt của mệnh đề đang dùng đứng ở Chương sắp cất, và số lượt trong đó sẽ thành việc mới ở
 /// Cần xử lý. Chỉ đếm Chương đang được kể. Công cụ tắt thì không có gì để hỏi, trả 0.
-/// Ngữ cảnh không có trả `notfound.object`.
+/// Truyện đang ở Lưu trữ trả `notfound.archived`, ngữ cảnh không phải của Truyện trả `input.invalid`.
 pub(super) fn chapter_turns_count(
     vault: &Vault,
     ctx: ContextId,
     target: LeavingPlace,
 ) -> Result<(i64, i64), AppError> {
     vault.read(DbFile::Workspace, |db| {
+        let story = story_of(db, ctx)?;
+        if db.query_row(
+            "SELECT lifecycle<>'active' FROM objects WHERE object_id=?1",
+            [story.0.as_bytes()],
+            |r| r.get::<_, bool>(0),
+        )? {
+            return Err(AppError::new("notfound.archived")
+                .with_detail(serde_json::json!({ "story_id": story.0 }).to_string()));
+        }
         match enabled(db, ctx) {
             Ok(_) => {}
             Err(e) if e.code == "module.off" => return Ok((0, 0)),

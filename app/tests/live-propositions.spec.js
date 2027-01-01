@@ -718,7 +718,9 @@ test("moving a turn while the timeline is off warns that it loses its scene", as
   const { chapter_id, scenes } = await splitChapter(page);
   const place = { chapter_id, scene_id: scenes[0].scene_id };
   await seed(page, [{ chapter_id }, place]);
-  await page.goto(`/?chapters=3&timeline=off${new URL(leftAt.get(page)).hash}`);
+  await page.goto(
+    `/?chapters=3&timeline=hidden${new URL(leftAt.get(page)).hash}`,
+  );
   await expect(page.locator(".ProseMirror").first()).toBeVisible();
   await openTab(page);
   await open(page);

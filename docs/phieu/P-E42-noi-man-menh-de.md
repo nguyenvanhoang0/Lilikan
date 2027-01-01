@@ -9,23 +9,23 @@
 
 ## Mục lục đọc
 
-**13 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E42`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 3.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E42`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-E21-man-menh-de.md` | dòng 31–82 | 31–82 | 1.298 |
-| 2 | `app/src/lib/features/propositions/propositions.ts` | dòng 79–221 | 79–221 | 529 |
-| 3 | `app/src/lib/features/propositions/PropositionRow.svelte` | dòng 33–60 | 33–60 | 112 |
-| 4 | `app/src/lib/features/propositions/PropositionsTab.svelte` | dòng 28–53 | 28–53 | 136 |
+| 2 | `app/src/lib/features/propositions/propositions.ts` | dòng 79–221 | 79–221 | 604 |
+| 3 | `app/src/lib/features/propositions/PropositionRow.svelte` | dòng 33–60 | 33–60 | 103 |
+| 4 | `app/src/lib/features/propositions/PropositionsTab.svelte` | dòng 28–53 | 28–53 | 138 |
 | 5 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 714–734 | 714–734 | 50 |
 | 6 | `crates/lilikan-core/src/modules/m06_prop/turn_types.rs` | dòng 170–189 | 170–189 | 117 |
 | 7 | `docs/thiet-ke/van-ban/A8-Menh-de.md` | dòng 73–75 | 73–75 | 170 |
-| 8 | `app/src/lib/features/propositions/propositions.ts` | dòng 356–487 | 356–487 | 451 |
+| 8 | `app/src/lib/features/propositions/propositions.ts` | dòng 356–487 | 356–487 | 527 |
 | 9 | `app/src/app/StudioPage.svelte` | dòng 834–847 | 834–847 | 53 |
 | 10 | `app/src/lib/workspace/studio-context.ts` | dòng 24–44 | 24–44 | 152 |
 | 11 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 202–241 | 202–241 | 249 |
 | 12 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 22–32 | 22–32 | 57 |
-| 13 | `app/src/lib/features/propositions/NewPropositionDialog.svelte` | dòng 268–279 | 268–279 | 32 |
+| 13 | `app/src/lib/features/propositions/NewPropositionDialog.svelte` | dòng 268–279 | 268–279 | 74 |
 
 ## Mục tiêu
 
@@ -118,9 +118,9 @@ Như Mục tiêu của [P-E21](P-E21-man-menh-de.md) trên kho thật. Đang vi�
   - Cầu mẫu và lõi cùng chạy `app/tests/fixtures/p-e42/proposition-steps.json`.
 - **Còn mở:** `take_over` chờ [P-G82](P-G82-ban-rieng-nhan-cho-noi-cua-truyen.md), nên chép hồ sơ Dùng chung xong thì bản chung vẫn còn trong danh sách mờ. `prop_list` chưa trả lý do cần mở lại, nên màn đọc `prop_closing_get` cho từng mệnh đề đã đóng, tám lệnh một lô (HD-196). Dải «đáp án xung đột» chưa có nguồn.
 - **Chỗ lệch bản sao:** chỗ trước điểm bắt đầu không mờ được trong `Dropdown`, nên có dòng lý do và khóa nút lưu. Hồ sơ Dùng chung nằm dưới ô chọn, vì `Picker` không có mục mờ kèm nút.
-- **Ngoài Phạm vi sửa:** `n2_library` thêm trường `hide_turns` vào hai Req, kèm các chỗ dựng Req trong bộ thử; `workspace/studio-context.ts` (`studioIfOpen`); `settings-general/feature-library.ts`, `vi.json` (bộ thử đòi danh mục kể mọi màn); `review-queue/LiveQueue.svelte` (mở mệnh đề); `tools/ci_scope.sh` một dòng. Mở thân hàm `places.rs`, `turns.rs`, `turn_removal.rs` để viết hàm đếm và Hoàn tác lượt mất cảnh.
-- **Ca đỏ trên mã cũ:** chỗ chọn sẵn theo khung đang sửa; câu «giả vờ»; cột đang xem nằm ngoài khung (HD-197); hai mệnh đề cần mở lại lẫn trong «đã đóng» (HD-196). Các ca khác thử phần mới, mã cũ chưa có.
-- **Kiểm:** @KIEM@
+- **Ngoài Phạm vi sửa:** `n2_library` thêm trường `hide_turns` vào hai Req, kèm các chỗ dựng Req trong bộ thử; `workspace/studio-context.ts` (`studioIfOpen`); `settings-general/feature-library.ts`, `vi.json` (bộ thử đòi danh mục kể mọi màn); `review-queue/LiveQueue.svelte` (mở mệnh đề); `tools/ci_scope.sh` một dòng. Mở `places.rs`, `turn_removal.rs` để viết hàm đếm, Hoàn tác lượt mất cảnh.
+- **Ca đỏ trên mã cũ:** chỗ chọn sẵn theo khung đang sửa; câu «giả vờ»; cột đang xem nằm ngoài khung (HD-197); hai mệnh đề cần mở lại lẫn trong «đã đóng» (HD-196). Ca khác thử phần mới.
+- **Kiểm:** `clippy`, svelte-check, eslint, prettier, các bộ kiểm Python, Node 712/712 đạt. `cargo test` chỉ đỏ 3 ca `p_c13_round_*` vì máy chạy bằng root. 32 ca `live-propositions` lặp 10/10. Chạy các bộ giao diện liên quan, chưa chạy trọn bộ sau khi lấy `main`; Chromium 1243, không phải bản ghim.
 - **Tiêu hao:** hai phiên; không đọc được % hạn mức.
 
 **Câu hỏi cho TL:**

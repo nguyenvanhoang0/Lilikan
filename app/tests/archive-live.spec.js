@@ -522,6 +522,7 @@ test.describe("kinds", () => {
       "Bản thảo",
       "Cảnh",
       "Ý tưởng",
+      "Mệnh đề",
     ]);
   });
 

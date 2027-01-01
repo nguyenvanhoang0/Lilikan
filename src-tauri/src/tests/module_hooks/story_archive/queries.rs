@@ -335,6 +335,11 @@ fn requests(f: &Shelf) -> Vec<(&'static str, WhenStored, Value)> {
         ),
         ("cal_origin_get", Reads, json!({"story_id":s})),
         ("prop_list", Refuses, at(json!({}))),
+        (
+            "prop_chapter_turns_count",
+            Refuses,
+            at(json!({"chapter_id":chapter})),
+        ),
         ("prop_get", Reads, at(json!({"proposition_id":proposition}))),
         (
             "prop_turn_list",
