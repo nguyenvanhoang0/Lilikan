@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 09:00 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt, Hành trình viết.
-- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:53, câu 11 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md): bản đầu có, hỏi lại trước khi xóa. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md). TL sửa 1/1 theo mô phỏng [#1853](https://github.com/nguyenvanhoang0/Lilikan/pull/1853). TL sửa 1/1 theo mô phỏng [#1862](https://github.com/nguyenvanhoang0/Lilikan/pull/1862).
+- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:53, câu 11 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md): bản đầu có, hỏi lại trước khi xóa. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md). TL sửa 1/1 theo mô phỏng [#1853](https://github.com/nguyenvanhoang0/Lilikan/pull/1853). TL sửa 1/1 theo mô phỏng [#1862](https://github.com/nguyenvanhoang0/Lilikan/pull/1862). TL sửa 1/1 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1830.md).
 
 - **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N6), Hợp đồng, UI/UX · **Mô phỏng** #1862 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md), [P-F51](P-F51-muc-tieu-theo-ky.md); **Mở khóa** —
@@ -50,11 +50,13 @@ Cài đặt › Dữ liệu › «Hoạt động trên máy này» › «Xóa to
 | 8 | Bản sao lưu cũ có nhật ký | — | hộp nói «Các bản sao lưu đã có vẫn giữ nhật ký cũ»; bản tạo sau đó không có phần đã xóa |
 | 9 | Phục hồi một bản cũ có nhật ký | — | kho phục hồi có nhật ký của bản đó ([P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md)); kho đang viết không đổi |
 | 9b | Xóa xong, tuần sau tệp nhật ký hỏng hay mất | — | bản làm việc nhớ **giờ xóa** (không chỉ dấu trong tệp nhật ký), để [P-G92](P-G92-kho-hong-mot-phan.md) không tự đưa nhật ký cũ về |
+| 9c | Máy còn bản giữ trước khi nâng cấp ([P-G73](P-G73-giu-ban-truoc-khi-nang-cap-kho.md)), trong đó có nhật ký cũ | — | bỏ luôn phần nhật ký của bản giữ, biên nhận ghi «nhật ký đã xóa»; «Quay về…» thì dựng nhật ký trống |
+| 9d | Máy có bản kho cũ đã cất khi thay kho hỏng (P-G11) | — | để yên; hộp thêm câu «Bản kho cũ đã cất trên máy vẫn giữ nhật ký cũ» kèm nút mở thư mục |
 | 10 | Kho chỉ đọc; tệp nhật ký hỏng hoặc không mở được | — | mờ kèm lý do; nói đúng lỗi, có Thử lại |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n6_framework/` (bộ ghi phiên), `n1_vault/storage/` (hai hàm hẹp cho tệp nhật ký: ghi với `secure_delete`, và `wal_checkpoint(TRUNCATE)` ngoài giao dịch), `crates/lilikan-core/src/modules/m08_journey/` và bộ thử; `src-tauri/src/journal.rs`, `src-tauri/src/journal/`, `main.rs` và bộ thử; `docs/phat-trien/sqlite/danh_muc_ma.toml` (một mã ở `[journal_gap_reason]`, hai khóa ở `[setting.local]`; phiếu cho phép); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh ở Hợp đồng, phiếu cho phép); `app/src/lib/features/settings/`, `app/src/lib/features/journey/` (đọc lại), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/foundation/n6_framework/` (bộ ghi phiên), `n1_vault/storage/` (hai hàm hẹp cho tệp nhật ký: ghi với `secure_delete`, và `wal_checkpoint(TRUNCATE)` ngoài giao dịch), `crates/lilikan-core/src/modules/m08_journey/` và bộ thử; `src-tauri/src/journal.rs`, `src-tauri/src/journal/`, `src-tauri/src/vault/` (ca 9c, 9d; bên gộp sau với P-G73 nối), `main.rs` và bộ thử; `docs/phat-trien/sqlite/danh_muc_ma.toml` (một mã ở `[journal_gap_reason]`, hai khóa ở `[setting.local]`; phiếu cho phép); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh ở Hợp đồng, phiếu cho phép); `app/src/lib/features/settings/`, `app/src/lib/features/journey/` (đọc lại), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
 
 ## Hợp đồng
 
