@@ -8,6 +8,7 @@
   import { t } from "../../i18n/translate";
   import { showToast } from "../../shell/toast";
   import Floating from "../../ui/overlay/Floating.svelte";
+  import { isComposing, tabbables } from "../../ui/overlay/keyboard";
   import { studioContext } from "../../workspace/studio-context";
   import { ideaBook, PlaceWatch } from "./book.svelte";
   import type { Captured } from "../../workspace/idea-capture.svelte";
@@ -18,9 +19,17 @@
   interface Props {
     // Ghi được ở khung đang sửa: ⋯ tài liệu và Bảng lệnh có lệnh này.
     available: boolean;
+    // Kho chỉ đọc mà Ý tưởng đang bật: lệnh còn thấy nhưng mờ (phiếu P-F45).
+    locked?: boolean;
+    // Mở cột Ý tưởng. Thiếu khi tác giả đã ẩn cột: «Xem ý vừa ghi» sang trang Ý tưởng.
+    onview?: () => void;
   }
 
-  let { available = $bindable() }: Props = $props();
+  let {
+    available = $bindable(),
+    locked = $bindable(false),
+    onview,
+  }: Props = $props();
 
   const api = appCommands();
   const studio = studioContext();
@@ -29,7 +38,9 @@
   const watch = new PlaceWatch(
     api,
     studio,
-    () => studio.writing?.target,
+    // Kho chỉ đọc không có khung đang sửa: hỏi theo bài đang mở để biết Ý tưởng bật hay tắt.
+    () =>
+      studio.writing?.target ?? (api.readOnly() ? studio.target : undefined),
     () => book.version,
   );
 
@@ -41,6 +52,7 @@
   );
   $effect(() => {
     available = ready;
+    locked = api.readOnly() && watch.enabled === true;
   });
 
   let line = $state<HTMLElement>();
@@ -95,16 +107,25 @@
     if (inside) studio.writing?.editor.view.focus();
   }
 
-  function saved({ target, place }: Captured): void {
+  function saved({ ideaId, place }: Captured): void {
     if (caret.unlinked.length > 0) return;
-    void close();
+    // Chữ gõ thêm trong lúc đang ghi còn trong ô thì ô ở lại.
+    if (caret.text === "") void close();
     showToast({
-      message: target
-        ? t("idea_capture.live.saved", { target })
-        : t("idea_capture.panel.saved", {
-            scope: place?.scope_label ?? t("idea_capture.live.library"),
-          }),
+      message: t("idea_capture.panel.saved", {
+        scope: place?.scope_label ?? t("idea_capture.live.library"),
+      }),
+      viewLabel: t("idea_capture.panel.view"),
+      onview: () => view(ideaId),
     });
+  }
+
+  function view(ideaId: string): void {
+    if (onview) {
+      book.read(ideaId);
+      onview();
+    } else
+      globalThis.location.hash = `#/p/ideas?id=${encodeURIComponent(ideaId)}`;
   }
 
   function onShortcut(event: KeyboardEvent): void {
@@ -114,7 +135,8 @@
     event.stopPropagation();
     if (event.repeat || globalThis.document.querySelector("dialog[open]"))
       return;
-    void show();
+    if (locked) showToast({ message: t("loi.vault.read_only") });
+    else void show();
   }
 
   function dismiss(): void {
@@ -128,8 +150,20 @@
     if (!event.currentTarget.contains(next)) dismiss();
   }
 
+  // Lớp nổi nằm ngoài thứ tự Tab của bài: ra khỏi điều khiển đầu hay cuối thì đóng ô, giữ chữ, con trỏ về bài, thay
+  // vì rơi sang thanh trạng thái và mất phần gõ tiếp (phiếu P-F45, hàng 10).
+  function leaveByTab(event: KeyboardEvent): void {
+    if (event.key !== "Tab" || isComposing(event) || !box) return;
+    const items = tabbables(box);
+    const edge = event.shiftKey ? items[0] : items.at(-1);
+    if (globalThis.document.activeElement !== edge) return;
+    event.preventDefault();
+    if (!caret.sending) void close();
+  }
+
   // Ô chữ tự nhận Esc; ở dòng gắn và nút Thử lại thì nhận ở đây.
   function onkeydown(event: KeyboardEvent): void {
+    leaveByTab(event);
     if (event.key !== "Escape" || event.defaultPrevented) return;
     event.preventDefault();
     event.stopPropagation();
@@ -161,13 +195,9 @@
         capture={caret}
         place={watch.place}
         onsaved={saved}
-        onlinked={() => {
+        onlinked={(target: string) => {
           void close();
-          showToast({
-            message: t("idea_capture.live.linked", {
-              target: watch.place?.target.label ?? "",
-            }),
-          });
+          showToast({ message: t("idea_capture.live.linked", { target }) });
         }}
         oncancel={() => void close()}
       />

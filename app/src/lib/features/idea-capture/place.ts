@@ -3,6 +3,7 @@ import { t } from "../../i18n/translate";
 import type { DocTarget } from "../../types/gen/DocTarget";
 import type { StoryId } from "../../types/gen/StoryId";
 import type { CapturePlace } from "../../workspace/idea-capture.svelte";
+import { draftStandIn } from "../library/draft-text";
 import type { DocHome } from "../../workspace/studio-context";
 
 // `scope_id` là Truyện đang mở; bản thảo không thuộc Truyện thì là Thư viện.
@@ -14,7 +15,7 @@ export interface WritingCapturePlace extends CapturePlace {
 
 export function placeOf(
   doc: DocTarget,
-  { place, chapters }: DocHome,
+  { place, chapters, openingLine }: DocHome,
   library: string | undefined,
 ): WritingCapturePlace | undefined {
   if (!place) return undefined;
@@ -31,7 +32,7 @@ export function placeOf(
       kind: "draft",
       target: {
         target_id: doc.doc_id,
-        label: place.title || t("ideas.target.untitled.draft"),
+        label: place.title || draftStandIn(openingLine ?? ""),
       },
     };
   const number = chapters?.find(

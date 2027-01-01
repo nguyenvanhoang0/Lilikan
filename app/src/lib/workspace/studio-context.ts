@@ -17,6 +17,8 @@ export interface DocHome {
   // Lượt đọc danh sách Chương gần nhất bị lỗi; khi đó `chapters` rỗng chứ không phải Truyện chưa có Chương.
   readonly chaptersError: AppError | null;
   readonly volumes: readonly Volume[];
+  // Dòng đầu của bài đang mở, khi nó là bản thảo chưa đặt tên: tab lấy dòng này làm tên (phiếu P-F45, hàng 22).
+  readonly openingLine?: string;
 }
 
 export interface StudioContext {
