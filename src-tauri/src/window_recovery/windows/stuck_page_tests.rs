@@ -7,7 +7,7 @@ use std::{
     io::{self, Write},
     path::PathBuf,
     process::Command,
-    sync::{Mutex, mpsc},
+    sync::{Mutex, PoisonError, mpsc},
     thread,
     time::{Duration, Instant},
 };
@@ -144,7 +144,13 @@ impl Desk {
     }
 }
 
+/// Mỗi trang kẹt chiếm trọn một nhân. Năm trang cùng lúc làm máy CI 4 nhân nghẽn, số đo và hạn chờ sai hết.
+static ONE_STUCK_PAGE: Mutex<()> = Mutex::new(());
+
 fn run_case(case: &str) {
+    let _turn = ONE_STUCK_PAGE
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
     let directory = tempfile::tempdir().unwrap();
     let status = Command::new(std::env::current_exe().unwrap())
         .args(["--exact", CHILD, "--ignored", "--nocapture"])

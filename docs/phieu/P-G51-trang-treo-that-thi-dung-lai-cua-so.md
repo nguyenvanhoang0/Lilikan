@@ -76,9 +76,9 @@ Tìm nguyên nhân trang treo.
 
 ## Bàn giao
 
-- **Đã đọc:** 6/6. Đọc thêm: `hang.rs`, `windows/incident.rs`, `windows/environment.rs`, `window_state.rs` (đường treo, hộp, cách dựng cửa sổ thật trong bộ thử); `tests/reopen/` (ca của P-B17 đổi theo).
-- **Số đo ca 1:** chưa có; ca 1 đến 5 đang chờ lượt CI Windows đầu tiên (PR #1857). `Reload()` cứu được thì gỡ phần dựng lại cửa sổ, chỉ giữ ca đo.
-- **Đã viết, chưa chạy trên WebView2 thật**
+- **Đã đọc:** 6/6. Đọc thêm: `hang.rs`, `windows/incident.rs`, `windows/environment.rs`, `window_state.rs`.
+- **Số đo ca 1** (CI Windows, lượt 53132055535): `Reload()` không cứu được trang `for (;;) {}`, chờ hết 38,5 giây vẫn kẹt; cả hai đường cũ chỉ gọi `Reload()` nên ca 2 đến 5 đỏ trên mã cũ. Cửa sổ mới hồi sau 0,3 đến 1,3 giây khi máy rảnh. Lượt đó ca 1, 4, 5 đạt; ca 2, 3 quá hạn vì năm trang kẹt chạy cùng lúc làm nghẽn máy CI, nay chạy lần lượt.
+- **Đã làm**
   - Treo thật (tự mở lại) và nút «Mở lại giao diện» của P-B17 cùng dựng lại cửa sổ, ở địa chỉ đọc bằng `url()` trước khi hủy, hạn một giây. Nút không tính lượt và bật cờ đang thay cửa sổ.
   - Treo hết lượt thì ra hộp sự cố; nút ở hộp dựng cửa sổ mới ở trang Thư viện.
   - Sập (không phải treo) giữ nguyên đường tải lại của P-B16.
@@ -87,7 +87,7 @@ Tìm nguyên nhân trang treo.
 - **Chọn cách hẹp:** chỉ đường treo giữ trang đang mở; tiến trình trình duyệt thoát vẫn mở trang đầu như trước.
 - **Khác với tải lại:** cửa sổ mới không còn `sessionStorage`, nên vị trí cuộn không giữ, và dải «lần trước bị đóng đột ngột» có thể hiện lại một lần.
 - **Ngoài Phạm vi sửa:** `src-tauri/src/tests/reopen/` (bộ thử P-B17).
-- **Còn chờ:** số đo và kết quả ca 1 đến 5 ở CI Windows; gỡ `[đo CI]` ở tiêu đề PR; Người kiểm.
+- **Còn chờ:** ca 2, 3 ở CI Windows; gỡ `[đo CI]` ở tiêu đề PR; Người kiểm.
 - **Tiêu hao:** 1 phiên; không đo được % hạn mức.
 
-**Câu hỏi cho TL:** tiến trình trình duyệt thoát có nên cũng mở lại đúng trang không? Nay giữ như P-B16.
+**Câu hỏi cho TL:** (1) trang treo mà không ai bấm hay gõ thì WebView2 không báo «không phản hồi» trong 38,5 giây đo được, nên lượt tự mở lại của P-G42 chưa chắc bắt đầu; có cần phiếu để app tự hỏi định kỳ không? Chưa đo khi có gõ phím. (2) Tiến trình trình duyệt thoát có nên cũng mở lại đúng trang không? Nay giữ như P-B16.
