@@ -96,6 +96,8 @@ while IFS= read -r path; do
     bao-cao-*/*.md|tong-hop-bao-cao/*.md|ket-qua-kiem-tra-quan-trong/*.md) ;;
     # Kiểu sinh từ Rust và tệp của app mà mã Rust đọc (tools/test_ci_scope.py dò danh sách này).
     app/src/lib/types/gen/*|app/src/lib/bridge/gen/*) rust=true; giao_dien=true ;;
+    app/tests/support/idea-search-cases.json) rust=true; giao_dien=true ;;
+    app/tests/fixtures/versions-last-day.json) rust=true; giao_dien=true ;;
     app/src/lib/i18n/vi.json|app/src/lib/samples/workspace.json|app/src/lib/editor/content-schema.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-e57/local-settings.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-k20/citation-list.json) rust=true; giao_dien=true ;;

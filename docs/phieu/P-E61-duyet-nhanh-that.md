@@ -2,25 +2,25 @@
 
 - **Tạo lúc** 2026-12-29 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** trang Ý tưởng.
-- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1161](https://github.com/nguyenvanhoang0/Lilikan/pull/1161). TL viết lại 31/12: A26 đã đổi sang danh sách và trang đọc; nhận P-F55. TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1930.md). TL sửa 1/1 theo [kiểm định mã nguồn 1/1 1:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0148.md), mục 3.
+- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1161](https://github.com/nguyenvanhoang0/Lilikan/pull/1161). TL viết lại 31/12: A26 đã đổi sang danh sách và trang đọc; nhận P-F55. TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1930.md). TL sửa 1/1 theo [kiểm định mã nguồn 1/1 1:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0148.md), mục 3. TL sửa 1/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0330.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-T25](P-T25-danh-sach-va-trang-doc.md) ([P-E06](P-E06-noi-dung-va-the-y-tuong.md) #1042, [P-B69](P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md), [P-B46](P-B46-noi-trang-y-tuong.md) đã gộp) ([P-E52](P-E52-lenh-tauri-duyet-nhanh.md) đã gộp #1138) ([P-F73](P-F73-khung-danh-sach-va-trang-doc.md) đã gộp #1534); **Mở khóa** [P-E46](P-E46-dua-y-vao-wiki-tren-man.md)
 
 ## Mục lục đọc
 
-**8 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E61`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E61`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 134–163 | 134–163 | 265 |
-| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 95–130 | 95–130 | 123 |
-| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 300–372 | 300–372 | 234 |
-| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 500–585 | 500–585 | 175 |
-| 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 610–700 | 610–700 | 198 |
+| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 95–130 | 95–130 | 133 |
+| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 300–372 | 300–372 | 299 |
+| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 500–585 | 500–585 | 173 |
+| 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 610–700 | 610–700 | 205 |
 | 6 | `crates/lilikan-core/src/modules/m01_idea/lifecycle.rs` | dòng 45–86 | 45–86 | 151 |
 | 7 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 640–650 | 640–650 | 334 |
-| 8 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 250–261 | 250–261 | 121 |
+| 8 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 250–261 | 250–261 | 142 |
 
 ## Mục tiêu
 
@@ -56,7 +56,7 @@ Tối đến, mở tab Ý tưởng: «Mới ghi · còn 10», ý đầu đang ch
 
 ## Hợp đồng
 
-- Chủ dự án chốt 30/12 17:09: chấm ngay trên danh sách theo A26 thay cho màn từng thẻ. Dùng `idea_lifecycle_set`, `idea_archive`, `idea_restore`. Sáu lệnh `idea_review_*` không màn nào gọi: **bỏ** cả lệnh lẫn bản danh sách cũ ở `ideas.rs` (`collect_page`, `list_ideas`, `search_ideas`); các ca đang thử bản cũ chuyển sang `idea_list`, không giảm ca nào. Một commit riêng, thêm `m01_idea/`, `src-tauri/src/idea.rs`, `lenh_nen_v0.toml` vào Phạm vi (phiếu cho phép).
+- Chủ dự án chốt 30/12 17:09: chấm ngay trên danh sách theo A26 thay cho màn từng thẻ. Dùng `idea_lifecycle_set`, `idea_archive`, `idea_restore`. Sáu lệnh `idea_review_*` không màn nào gọi: **bỏ** cả lệnh lẫn bản danh sách cũ ở `ideas.rs` (`collect_page`, `list_ideas`, `search_ideas`); các ca tìm, lọc, thẻ chuyển sang `idea_list`; ca của riêng sáu lệnh thì bỏ, kể tên ở PR. Ba bảng `local_idea_review_*` để yên (chỉ nằm trên máy, không vào gói), `review_action` trong danh mục ghi «không còn dùng»; không migration. Một commit riêng, thêm `m01_idea/`, `src-tauri/src/idea.rs`, `lenh_nen_v0.toml` vào Phạm vi (phiếu cho phép).
 - `idea_lifecycle_set` thêm vòng đời **mong đợi**, không bắt buộc: lệch thì `conflict.state` kèm giá trị nay (ca 7b).
 - **Thứ tự:** lõi xếp theo lần sửa gần nhất và mỗi lượt đổi vòng đời cũng là một lần sửa. Màn giữ thứ tự chụp lúc mở danh sách, chỉ xếp lại khi đổi bộ lọc hay cách nhóm; ý ghi thêm vào đầu nhóm. Không đổi cách ghi ngày sửa ở lõi.
 - Truyện mới bật sẵn duyệt ý: [P-F62](P-F62-bo-cong-cu-noi-that.md) hàng 17.

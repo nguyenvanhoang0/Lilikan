@@ -130,6 +130,10 @@ pub(super) struct Block {
     pub kind: BlockKind,
     /// Số hay gạch đầu dòng do Word tự đánh, không nằm trong chữ của đoạn.
     pub label: Option<Box<str>>,
+    /// Dấu tác giả gõ ở dòng ngăn cảnh, chỉ để tách theo chữ đầu dòng.
+    pub mark: Option<Box<str>>,
+    /// Đoạn Word căn giữa.
+    pub centered: bool,
     pub content: Vec<Inline>,
 }
 
@@ -138,7 +142,16 @@ impl Block {
         Self {
             kind,
             label: None,
+            mark: None,
+            centered: false,
             content: Vec::new(),
+        }
+    }
+
+    pub(super) fn scene_break(mark: &str) -> Self {
+        Self {
+            mark: Some(mark.into()),
+            ..Self::bare(BlockKind::SceneBreak)
         }
     }
 

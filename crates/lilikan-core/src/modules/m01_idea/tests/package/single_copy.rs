@@ -297,6 +297,16 @@ fn k11_rejects_copies_that_would_share_a_document() {
         })
         .unwrap();
     let path = backup(&vault, &root.0, PackageScope::Story(story.0)).unwrap();
+    // P-A89, Phần 2 hàng 3: từ chối trước lô đầu, nên chữ của ý cũng chưa được chép.
+    let docs = || {
+        let count = "SELECT (SELECT count(*) FROM docs) + (SELECT count(*) FROM objects)";
+        vault
+            .read(DbFile::Workspace, |db| {
+                Ok(db.query_row(count, [], |row| row.get::<_, i64>(0))?)
+            })
+            .unwrap()
+    };
+    let before = docs();
     let error = import(
         &vault,
         &path,
@@ -306,6 +316,7 @@ fn k11_rejects_copies_that_would_share_a_document() {
     .unwrap_err();
     assert_eq!(error.code, "io.unreadable");
     assert!(copies(&vault, &[first, second]).is_empty());
+    assert_eq!(docs(), before);
 
     // Ý kia trỏ cùng Doc nên cũng bị coi là khác và phải chọn (P-M88).
     import_new(&vault, &path, &[(first, COPY), (second, KEEP)]);

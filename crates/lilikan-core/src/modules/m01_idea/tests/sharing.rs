@@ -7,7 +7,7 @@ fn get(vault: &Vault, idea: Uuid) -> commands::IdeaGetRes {
     commands::idea_get(vault, commands::IdeaGetReq { idea_id: idea }).unwrap()
 }
 
-fn share(vault: &Vault, idea: Uuid, story: StoryId) -> Result<(), AppError> {
+pub(super) fn share(vault: &Vault, idea: Uuid, story: StoryId) -> Result<(), AppError> {
     let req = commands::IdeaShareReq {
         op_id: OpId::new(),
         idea_id: idea,

@@ -17,13 +17,27 @@
     // Thanh điều hướng nằm ngay dưới ở bên trái: bỏ logo, tiêu đề thẳng mép vùng trang (dải là hàng đầu của
     // lưới vỏ, cột con theo cột của vỏ).
     railOnLeft: boolean;
+    // Tập trung (P-E87, A19 mục 1): dải trượt khỏi mép trên, đưa chuột lên mép hoặc nhấn Alt thì trượt xuống, đè lên
+    // giấy chứ không đẩy bài.
+    tucked?: boolean;
   }
 
-  let { frame, place, railOnLeft }: Props = $props();
+  let { frame, place, railOnLeft, tucked = false }: Props = $props();
+
+  // A19 mục 1, Tập trung.
+  const EDGE = 4;
+  const LINGER = 1200;
 
   let maximized = $state(false);
   let focused = $state(true);
   let saving = $state(false);
+  let header = $state<HTMLElement>();
+  let summoned = $state(false);
+  let hovered = false;
+  let altAlone = false;
+  let hiding: ReturnType<typeof globalThis.setTimeout> | undefined;
+  // Câu «đang lưu trước khi đóng» chỉ có ở dải này.
+  const out = $derived(tucked && !summoned && !saving);
 
   const lead = $derived(place.slice(0, -1).join(" · "));
   const tail = $derived(place.at(-1) ?? "");
@@ -32,6 +46,68 @@
     frame.setTitle(place.join(" · "));
   });
 
+  $effect(() => {
+    if (!tucked) return;
+    return () => {
+      dismiss();
+      hovered = false;
+      altAlone = false;
+    };
+  });
+
+  function dismiss(): void {
+    globalThis.clearTimeout(hiding);
+    hiding = undefined;
+    summoned = false;
+  }
+
+  function hideSoon(): void {
+    globalThis.clearTimeout(hiding);
+    hiding = globalThis.setTimeout(dismiss, LINGER);
+  }
+
+  function pointerMoved({ clientY }: PointerEvent): void {
+    if (!tucked) return;
+    if (!summoned && clientY >= EDGE) return;
+    const over = clientY < (header?.offsetHeight ?? 0);
+    if (over) {
+      summoned = true;
+      globalThis.clearTimeout(hiding);
+      hiding = undefined;
+    } else if (hovered || hiding === undefined) hideSoon();
+    hovered = over;
+  }
+
+  function pointerLeft(): void {
+    if (!tucked || !summoned) return;
+    hovered = false;
+    hideSoon();
+  }
+
+  // Chỉ tính khi nhấn rồi thả Alt một mình: Alt+Z của bộ gõ, Alt+Tab, Alt+F4 cũng bắt đầu bằng Alt.
+  function keyPressed(event: KeyboardEvent): void {
+    altAlone =
+      event.key === "Alt" &&
+      !event.ctrlKey &&
+      !event.shiftKey &&
+      !event.metaKey &&
+      !event.isComposing &&
+      (altAlone || !event.repeat);
+  }
+
+  function keyReleased(event: KeyboardEvent): void {
+    if (event.key !== "Alt") return;
+    const alone = altAlone;
+    altAlone = false;
+    if (!tucked || !alone) return;
+    event.preventDefault();
+    if (summoned) dismiss();
+    else {
+      summoned = true;
+      if (!hovered) hideSoon();
+    }
+  }
+
   onMount(() => {
     const stops = [
       frame.watchMaximized((value) => (maximized = value)),
@@ -39,14 +115,28 @@
       watchSavingBeforeClose((value) => (saving = value)),
     ];
     return () => {
+      globalThis.clearTimeout(hiding);
       for (const stop of stops) stop();
     };
   });
 </script>
 
+<svelte:window
+  onpointermove={pointerMoved}
+  onkeydowncapture={keyPressed}
+  onkeyupcapture={keyReleased}
+  onpointerdowncapture={() => (altAlone = false)}
+  onblur={() => (altAlone = false)}
+/>
+<svelte:document onpointerleave={pointerLeft} />
+
 <header
   class="frame"
   class:aligned={railOnLeft}
+  class:tucked
+  class:out
+  inert={out}
+  bind:this={header}
   data-focused={focused}
   data-maximized={maximized}
   data-tauri-drag-region
@@ -130,6 +220,21 @@
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
+  }
+
+  .frame.tucked {
+    position: absolute;
+    z-index: 3;
+    inset-block-start: 0;
+    inset-inline: 0;
+    transition:
+      transform 0.15s,
+      visibility 0.15s;
+  }
+
+  .frame.out {
+    transform: translateY(-100%);
+    visibility: hidden;
   }
 
   .mark {
@@ -289,6 +394,10 @@
   @media (prefers-reduced-motion: reduce) {
     .spin {
       animation: none;
+    }
+
+    .frame.tucked {
+      transition: none;
     }
   }
 

@@ -6,6 +6,7 @@ mod analyzer;
 mod doc;
 mod index;
 mod matches;
+mod objects;
 mod positions;
 mod projectors;
 mod query;
@@ -15,12 +16,13 @@ mod target;
 
 pub use analyzer::{fold_accents, has_accents, keep_accents};
 pub use index::{SearchIndex, update_search_index};
+pub use objects::{SearchObject, search_objects, split_terms};
 pub use projectors::{
     SearchProjection, SearchProjector, SearchProjectors, SearchSegment, SearchTarget,
 };
 pub use query::{
     SearchCounts, SearchDocKind, SearchHit, SearchQueryReq, SearchQueryRes, SearchScope,
-    SearchSources, SearchStatus, read_search_index, search_query, search_status,
+    SearchSources, SearchStatus, search_query, search_status,
 };
 pub use rebuild::{cancel_search_rebuild, start_search_after_restore, start_search_rebuild};
 pub use runner::run_search_index;

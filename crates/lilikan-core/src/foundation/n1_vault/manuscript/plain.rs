@@ -166,7 +166,7 @@ fn flush(
     }
     let mut block = Block::bare(BlockKind::Paragraph);
     if is_scene_break(paragraph) {
-        block.kind = BlockKind::SceneBreak;
+        block = Block::scene_break(paragraph);
     } else {
         push_text(&mut block.content, paragraph, Marks::default());
     }
