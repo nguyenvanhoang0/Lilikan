@@ -117,16 +117,8 @@ pub(super) fn validate(
     let mut failure = None;
     let mut earliest = rows.len();
     for (context, (count, group)) in groups {
-        let mut q = tx.prepare(
-            "SELECT chapter_id FROM chapter_placements
-             WHERE context_id=?1 ORDER BY sort_key,chapter_id",
-        )?;
-        let order = q
-            .query_map([context.as_bytes()], |r| uuid(r, 0))?
-            .enumerate()
-            .map(|(i, id)| id.map(|key| (key, i)))
-            .collect::<rusqlite::Result<HashMap<_, _>>>()?;
-        if let Err(error) = sweep(&group, count, rules, &order) {
+        let places = graph::places(tx, context)?;
+        if let Err(error) = sweep(&group, count, rules, &places) {
             // Thứ tự biên khác thứ tự chuyển. Khi lỗi, tìm tiền tố ngắn nhất
             // làm hỏng đồ thị trên dữ liệu đã tải, không đọc lại từng cặp.
             let mut low = count;
@@ -134,7 +126,7 @@ pub(super) fn validate(
             let mut first = error;
             while high - low > 1 {
                 let mid = low + (high - low) / 2;
-                match sweep(&group[..mid], count, rules, &order) {
+                match sweep(&group[..mid], count, rules, &places) {
                     Ok(()) => low = mid,
                     Err(e) => {
                         first = e;
@@ -158,7 +150,7 @@ fn sweep(
     group: &[&TypeMember],
     existing: usize,
     rules: &graph::Rules,
-    order: &HashMap<Uuid, usize>,
+    places: &graph::Places,
 ) -> Result<(), AppError> {
     let mut active = Active::default();
     let edges = || group.iter().enumerate().map(|(i, m)| (*m, i >= existing));
@@ -178,7 +170,7 @@ fn sweep(
         active.change(edge, rules, true)?;
         active.change(edge, rules, false)?;
         for span in &edge.0.relation.spans {
-            if let Some((axis, start, end)) = graph::interval(span, order) {
+            if let Some((axis, start, end)) = graph::interval(span, places) {
                 events.push((axis, start, true, i));
                 events.push((axis, end, false, i));
             }

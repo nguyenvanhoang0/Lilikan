@@ -90,6 +90,27 @@ impl Fixture {
             "UPDATE review_queue SET state='dismissed',closed_by='author' WHERE state='open'",
         );
     }
+    /// Tác giả đánh dấu xong mọi việc đang mở, như `lib_review_resolve` ghi.
+    fn finish(&self) {
+        self.write(
+            "UPDATE review_queue SET state='done',closed_by='author',resolved_utc_ms=9
+             WHERE state='open'",
+        );
+    }
+    /// Số việc do app đóng vì lý do đã hết.
+    fn settled_by_app(&self) -> i64 {
+        self.vault
+            .read(DbFile::Workspace, |c| {
+                let sql = "SELECT count(*) FROM review_queue WHERE closed_by='app'";
+                Ok(c.query_row(sql, [], |r| r.get(0))?)
+            })
+            .unwrap()
+    }
+    /// Trạng thái và lý do của việc đầu tiên.
+    fn first_job(&self) -> (String, String) {
+        let job = self.jobs().swap_remove(0);
+        (job.state, job.reason)
+    }
     fn write(&self, sql: &str) {
         self.vault
             .write(DbFile::Workspace, |tx| Ok(tx.execute(sql, [])?))
@@ -265,6 +286,220 @@ fn editing_settles_the_open_job_without_opening_new_ones() {
     )
     .unwrap();
     assert_eq!(f.jobs()[0].state, "done");
+}
+
+// Nghiệm thu P-G13 bất biến 3 (P-M69 luật 6): thêm hoặc lấy lại quan hệ lấp chỗ hở thì việc đóng.
+#[test]
+fn adding_or_restoring_a_holding_settles_the_open_job() {
+    for dismissed in [false, true] {
+        let (f, _, sau) = letter(None);
+        f.shift(9, 14);
+        if dismissed {
+            f.dismiss();
+        }
+        // Lấp một phần thì Chương 12, 13 vẫn hở.
+        let part = f.holds(BA, vec![f.range(10, 11)]);
+        let state = if dismissed { "dismissed" } else { "open" };
+        assert_eq!(f.jobs(), [f.job(sau, state, "gap")]);
+        remove_relation(&f.vault, f.context, OpId::new(), part, &[], 9).unwrap();
+        f.holds(BA, vec![f.range(10, 13)]);
+        assert_eq!(f.jobs(), [f.job(sau, "done", "gap")]);
+    }
+
+    let (f, _, sau) = letter(None);
+    f.shift(9, 14);
+    let filler = f.holds(BA, vec![f.range(10, 13)]);
+    remove_relation(&f.vault, f.context, OpId::new(), filler, &[], 9).unwrap();
+    f.shift(9, 10);
+    f.shift(9, 14);
+    assert_eq!(f.jobs(), [f.job(sau, "open", "gap")]);
+    restore_removed(&f.vault, f.context, OpId::new(), filler, 9).unwrap();
+    assert_eq!(f.jobs(), [f.job(sau, "done", "gap")]);
+    // Gỡ lại thì hở như cũ, nhưng tác giả tự gỡ nên chờ lượt dời sau.
+    remove_relation(&f.vault, f.context, OpId::new(), filler, &[], 9).unwrap();
+    assert_eq!(f.jobs(), [f.job(sau, "done", "gap")]);
+}
+
+// Nghiệm thu P-G13 bất biến 3, kề bên: khôi phục một loại kéo quan hệ của nó ra khỏi «đang giữ».
+#[test]
+fn restoring_a_type_settles_the_open_job() {
+    let (f, _, _) = letter(None);
+    let custom = CreateRelationType {
+        scope_id: f.scope,
+        family_no: Some(9),
+        name: "giữ hộ".into(),
+        inverse_name: None,
+        from_types: vec![],
+        to_types: vec![],
+        directed: true,
+        half_edge: false,
+        max_count: None,
+        max_side: None,
+        important: false,
+        must_coexist: false,
+        acyclic: false,
+        transitive: false,
+        min_age_gap: None,
+        variants: None,
+    };
+    let ty = create_relation_type(&f.vault, custom, 3).unwrap();
+    f.shift(9, 14);
+    f.add(&Relation {
+        type_id: ty,
+        ..f.edge(HOLD, BA, LETTER, vec![f.range(10, 13)])
+    })
+    .unwrap();
+    assert_eq!(f.first_job(), ("open".into(), "gap".into()));
+    let mode = RemovalMode::Convert {
+        to: f.ty(HOLD),
+        reversed: vec![],
+        kept: vec![],
+    };
+    remove_type(&f.vault, &f.wiki, OpId::new(), ty, mode, 9).unwrap();
+    assert_eq!(f.first_job(), ("done".into(), "gap".into()));
+    // Chương 9 lên trước Chương 12: Ông Sáu và Chú Ba cùng giữ tới Chương 13.
+    f.shift(9, 12);
+    assert_eq!(f.first_job(), ("open".into(), "conflict".into()));
+    restore_type(&f.vault, OpId::new(), ty, 9).unwrap();
+    assert_eq!(f.first_job().0, "done");
+}
+
+// Nghiệm thu P-G13 bất biến 3 (P-M69 luật 4): tác giả đánh dấu xong, sửa, rồi lỗi trở lại.
+#[test]
+fn a_finished_job_reopens_when_the_reason_returns() {
+    let (f, _, sau) = letter(Some(13));
+    f.shift(9, 14);
+    f.finish();
+    replace_spans(&f.vault, f.context, sau, &[f.range(10, 13)]).unwrap();
+    f.shift(10, 14);
+    assert_eq!(f.jobs(), [f.job(sau, "open", "empty_range")]);
+
+    // Chưa sửa gì mà dời tiếp, lý do như cũ: vẫn là việc đã xong.
+    f.finish();
+    f.shift(10, 16);
+    assert_eq!(f.jobs(), [f.job(sau, "done", "empty_range")]);
+
+    // Gỡ rồi lấy lại cũng là đã hết lý do.
+    remove_relation(&f.vault, f.context, OpId::new(), sau, &[], 9).unwrap();
+    restore_removed(&f.vault, f.context, OpId::new(), sau, 9).unwrap();
+    assert_eq!(f.jobs(), [f.job(sau, "done", "empty_range")]);
+    f.shift(10, 18);
+    assert_eq!(f.jobs(), [f.job(sau, "open", "empty_range")]);
+}
+
+// Nghiệm thu P-G13 bất biến 3 (P-M69 luật 4), kề bên: cùng luật cho chỗ hở.
+#[test]
+fn a_finished_gap_stays_finished_until_it_is_filled() {
+    let (f, _, sau) = letter(None);
+    f.shift(9, 14);
+    f.finish();
+    f.shift(9, 16);
+    assert_eq!(f.jobs(), [f.job(sau, "done", "gap")]);
+    assert_eq!(f.settled_by_app(), 0);
+    let filler = f.holds(BA, vec![f.range(10, 15)]);
+    remove_relation(&f.vault, f.context, OpId::new(), filler, &[], 9).unwrap();
+    f.shift(9, 10);
+    f.shift(9, 14);
+    assert_eq!(f.jobs(), [f.job(sau, "open", "gap")]);
+}
+
+// Nghiệm thu P-G13 ca 7, 7c: cất rồi khôi phục Chương là biên của lần giữ đang hở.
+#[test]
+fn a_gap_survives_archiving_its_boundary() {
+    let (f, _, sau) = letter(None);
+    f.shift(9, 14);
+    for _ in 0..2 {
+        f.lifecycle(9, true);
+        assert_eq!(f.jobs(), [f.job(sau, "open", "boundary_missing")]);
+        f.lifecycle(9, false);
+        assert_eq!(f.jobs(), [f.job(sau, "open", "gap")]);
+    }
+    // Hết hở trong lúc Chương đang cất thì khôi phục xong là hết việc.
+    f.lifecycle(9, true);
+    f.holds(BA, vec![f.range(10, 13)]);
+    f.lifecycle(9, false);
+    assert_eq!(f.first_job().0, "done");
+
+    // Ca 7d: hở sẵn do tác giả ghi thì cất và khôi phục không sinh việc chỗ hở.
+    let f = ready();
+    f.holds(HANH, vec![f.range(1, 9)]);
+    f.holds(SAU, vec![f.since(14)]);
+    f.lifecycle(14, true);
+    f.lifecycle(14, false);
+    assert_eq!(f.first_job(), ("done".into(), "boundary_missing".into()));
+}
+
+// Nghiệm thu P-G13 ca 9: gộp cất quan hệ trùng thì việc của nó đóng, hoàn tác thì trở lại.
+#[test]
+fn merging_settles_the_job_of_a_folded_relation() {
+    for (state, close) in [
+        ("open", None),
+        ("dismissed", Some(Fixture::dismiss as fn(&Fixture))),
+        ("done", Some(Fixture::finish as fn(&Fixture))),
+    ] {
+        let f = ready();
+        let same = |who| {
+            f.add(&f.edge("đối đầu", who, BA, vec![f.range(9, 13)]))
+                .unwrap()
+        };
+        let pair = [same(HANH), same(SAU)];
+        f.shift(9, 14);
+        if let Some(close) = close {
+            close(&f);
+        }
+        let before = f.jobs();
+        assert_eq!(before.len(), 2);
+        assert!(before.iter().all(|j| j.state == state));
+        let op = merge_request(&f);
+        let log = f
+            .vault
+            .write(DbFile::Workspace, |tx| {
+                Ok(RelationMerge(&f.wiki).merge(tx, &op)?.log)
+            })
+            .unwrap();
+        let folded = pair.into_iter().find(|id| !f.is_active(*id)).unwrap();
+        for job in f.jobs() {
+            let expected = if job.relation == folded {
+                "done"
+            } else {
+                state
+            };
+            assert_eq!(job.state, expected);
+        }
+        assert_eq!(f.settled_by_app(), 1);
+        f.vault
+            .write(DbFile::Workspace, |tx| {
+                RelationMerge(&f.wiki).undo(tx, &op, &log)
+            })
+            .unwrap();
+        assert_eq!(f.jobs(), before);
+        assert_eq!(f.settled_by_app(), 0);
+    }
+}
+
+// Nghiệm thu P-G13 ca 9, kề bên: Chương về chỗ cũ giữa lúc gộp và hoàn tác thì việc không trở lại.
+#[test]
+fn undoing_a_merge_does_not_revive_a_settled_job() {
+    let f = ready();
+    for who in [HANH, SAU] {
+        f.add(&f.edge("đối đầu", who, BA, vec![f.range(9, 13)]))
+            .unwrap();
+    }
+    f.shift(9, 14);
+    let op = merge_request(&f);
+    let log = f
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            Ok(RelationMerge(&f.wiki).merge(tx, &op)?.log)
+        })
+        .unwrap();
+    f.shift(9, 10);
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            RelationMerge(&f.wiki).undo(tx, &op, &log)
+        })
+        .unwrap();
+    assert!(f.jobs().iter().all(|j| j.state == "done"));
 }
 
 // Nghiệm thu P-G13 ca 9, kèm nhật ký gộp ghi trước phiếu.

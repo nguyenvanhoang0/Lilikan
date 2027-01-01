@@ -339,8 +339,17 @@ fn archived_chapters_do_not_count_as_shared_time() {
         id: ChapterId(f.chapters[7]),
     };
     archive_chapter(&f.vault, req, 3, &[]).unwrap();
-    // Chương 8 không còn được kể: khoảng có biên ở đó không xếp được, như khi đọc.
-    f.holds(SAU, vec![f.since(7)]);
+    // Cha Hạnh còn giữ các Chương đang kể, nên Chương 7 và 3 đến 5 vẫn có người.
+    for span in [f.since(7), f.range(3, 5), f.range(5, 8)] {
+        f.invalid(&f.edge(HOLD, SAU, LETTER, vec![span]));
+    }
+    // Chỉ chung Chương 8 đã cất thì không tính là cùng lúc.
+    f.holds(SAU, vec![f.range(8, 10)]);
+    f.invalid(&f.edge(HOLD, BA, LETTER, vec![f.range(9, 9)]));
+    // Khoảng nằm trọn trong Chương đã cất không chiếm Chương nào.
+    f.holds(BA, vec![f.range(8, 8)]);
+    // Đảo đầu đuôi vẫn bị từ chối khi một biên đã cất.
+    f.invalid(&f.edge("kính trọng", SAU, BA, vec![f.range(8, 2)]));
     f.reject("input.invalid", || {
         f.send(OpId::new(), f.ask(HOLD, LETTER, BA, 8))
     });

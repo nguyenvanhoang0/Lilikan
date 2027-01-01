@@ -142,14 +142,15 @@ impl RelationsShift<'_> {
         ids.extend(
             relation_shift_reviews(tx, context)?
                 .into_iter()
-                .map(|r| r.0),
+                .map(|r| r.relation),
         );
         let place = (scope, context);
         sync(tx, Some(self.0), place, &ids, Cause::Rechecked, now)
     }
 }
 
-/// Việc đang có theo kịp khi tác giả sửa, gỡ hoặc chuyển quan hệ; không mở việc mới.
+/// Việc đang có theo kịp khi tác giả thêm, sửa, gỡ, lấy lại hoặc chuyển quan hệ; không mở việc mới.
+/// Ca dùng nào ghi quan hệ cũng gọi, sau lần ghi cuối.
 pub(super) fn refresh(
     tx: &Transaction,
     timeline: Option<&Timeline>,
@@ -158,7 +159,7 @@ pub(super) fn refresh(
     let context = ContextId(context);
     let ids: HashSet<_> = relation_shift_reviews(tx, context)?
         .into_iter()
-        .map(|(id, _)| id)
+        .map(|r| r.relation)
         .collect();
     let Some(scope) = story_scope(tx, context.0)?.filter(|_| !ids.is_empty()) else {
         return Ok(());
@@ -395,16 +396,25 @@ fn sync(
         Cause::Chapters(Some(old)) => Some(positions_of(old)),
         _ => None,
     };
-    let current: HashMap<_, _> = relation_shift_reviews(tx, context)?.into_iter().collect();
+    // Chỗ hở đã báo, kể cả khi lý do khác đang che nó.
+    let reported_gaps: HashSet<_> = relation_shift_reviews(tx, context)?
+        .into_iter()
+        .filter(|r| r.was_gap || r.reason == GAP)
+        .map(|r| r.relation)
+        .collect();
     let mut rules = HashMap::new();
     let mut ids: Vec<_> = ids.iter().copied().collect();
     ids.sort();
     for id in ids {
-        let review = |profile| ShiftReview {
+        let was_open = reported_gaps.contains(&id);
+        let review = |profile, reason: Option<&str>| ShiftReview {
             scope,
             context,
             profile,
-            subject: ShiftSubject::Relation(id),
+            subject: ShiftSubject::Relation {
+                id,
+                was_gap: was_open && reason.is_some_and(|reason| reason != GAP),
+            },
         };
         // Loại đang ở Lưu trữ thì mọi quan hệ của nó cũng ở đó.
         let active = tx
@@ -417,7 +427,7 @@ fn sync(
             .exists([context.to_bytes(), *id.as_bytes()])?;
         if !active {
             // Đóng việc chỉ cần khóa, không dùng hồ sơ.
-            review(Uuid::nil()).sync(tx, None, now, false)?;
+            review(Uuid::nil(), None).sync(tx, None, now, false)?;
             continue;
         }
         let r = load(tx, context.0, id)?;
@@ -435,7 +445,6 @@ fn sync(
                         .iter()
                         .map(|end| Group::load(tx, rules, &r, *end))
                         .collect::<Result<Vec<_>, _>>()?;
-                    let was_open = current.get(&id).is_some_and(|reason| reason == GAP);
                     // Hở sẵn trước lượt dời thì không báo, trừ khi việc của chính chỗ hở đó đang có.
                     let open = |group: &Group, pair: &[Uuid; 2]| {
                         was_open
@@ -459,7 +468,7 @@ fn sync(
         if let Verdict::Reason(reason) = verdict {
             let open = reason.is_some_and(|reason| cause.may_open(reason));
             let profile = ends.first().copied().unwrap_or(r.source);
-            review(profile).sync(tx, reason, now, open)?;
+            review(profile, reason).sync(tx, reason, now, open)?;
         }
     }
     Ok(())

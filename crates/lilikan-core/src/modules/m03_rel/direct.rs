@@ -266,6 +266,7 @@ pub fn create_relation(
         }
         insert_relation(tx, scope, &r, now)?;
         store(tx, &r)?;
+        shift::refresh(tx, None, r.context)?;
         Ok(r.id)
     })
 }
@@ -437,7 +438,7 @@ pub fn restore_removed(
             check_object(tx, scope, r.target, "wiki_profile", "target_id")?;
             validate_change(tx, &r, scope, world, SpanSource::Stored)?;
         }
-        Ok(())
+        shift::refresh(tx, None, context)
     })
 }
 

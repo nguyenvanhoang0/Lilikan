@@ -96,14 +96,15 @@ Nút trên màn.
 
 - **Đã đọc 7/7.** Đọc thêm: `m07_facts/shift.rs`, `merge.rs` (khuôn phải chép), hook ở `narrative.rs`, `tool_history.rs`, `m03_rel/direct/` (phiếu sửa chính chỗ này), báo cáo #1746.
 - **Chuyển:** `direct/transfer.rs`, lệnh `rel_transfer`, `rel_transfer_undo`. Khoảng mới kéo tới trước lần giữ kế tiếp của bất kỳ ai, không có thì «còn tiếp», kể cả khi khoảng cũ đã có Chương cuối (ca 4). Bị từ chối thì `fields` nêu lý do ở `from_chapter_id` (`span_starts_here`, `before_first_span`, `uncertain_span`, `many_holders`) kèm `relation_id`, `span_id` để [P-F37](P-F37-giao-do-va-hang-chu-giu-o-luoi.md) mời sửa.
-- **Báo khi dời:** `direct/shift.rs`, `RelationsShift` ở `module_hooks.rs`. Lý do `gap` chỉ báo khi chỗ hở nằm giữa hai lần giữ và trước lượt dời chưa hở; có lần giữ chưa rõ biên thì không báo. Tác giả sửa, gỡ, chuyển thì việc đang có theo kịp, không mở việc mới.
+- **Báo khi dời:** `direct/shift.rs`, `RelationsShift` ở `module_hooks.rs`. Lý do `gap` chỉ báo khi chỗ hở nằm giữa hai lần giữ và trước lượt dời chưa hở; có lần giữ chưa rõ biên thì không báo. Mọi ca dùng ghi quan hệ (thêm, sửa, gỡ, lấy lại, chuyển, gộp) tính lại việc đang có, không mở việc mới.
 - **Dùng chung:** `ShiftReview` nhận `ShiftSubject` (dữ kiện hoặc quan hệ).
-- **Kiểm trùng người** chỉ tính Chương đang dùng. Khoảng có biên ở Chương đã cất không còn chặn người khác.
+- **Kiểm trùng người** chỉ tính Chương đang dùng. Khoảng có biên ở Chương đã cất vẫn giữ các Chương còn lại.
 - **Ngoài Phạm vi sửa:** `m07_facts/` (ba chỗ gọi hàm chung), `m03_rel/ranks/read.rs` (tách phép đọc mạch kể để dùng lại), `app/tests/live-review.spec.js` (danh sách tính năng giả lập thiếu `wiki.rel`, thêm hai ca).
 - **Số đo:** dời một Chương mà 5.000 quan hệ trỏ vào: 0,3 giây, bản debug.
-- **Lấy main 1/1:** gỡ xung đột ở `commands.ts` bằng cách sinh lại; không đổi mã của phiếu.
-- **Câu hỏi cho TL:**
-  1. Bốn khóa lý do ở trên chưa có ở `loi.toml` (ngoài Phạm vi). Thêm ở phiếu nào?
-  2. Việc mới chưa hiện Chương và lý do như việc của dữ kiện: cần một `ReviewItemPlaces` cho M3 và một dòng ở `src-tauri/src/library.rs`, phiếu không nêu. Giao [P-E38](P-E38-noi-man-quan-he.md)?
-  3. Hoàn tác dựa vào sự kiện, mà sự kiện có hạn giữ 90 ngày. Chưa nơi nào dọn; khi có thì lượt quá hạn không hoàn tác được. Chấp nhận?
+- **Sửa vòng 1** (ca mới ở `tests/direct/shift.rs`, `transfer.rs`, đỏ trên mã trước khi sửa):
+  - B1: `create_relation`, `restore_removed`, cùng lỗi ở `restore_type` và gộp hồ sơ, nay gọi `shift::refresh`.
+  - B2: việc tác giả đã đánh dấu xong vẫn được xét, nên lý do hết rồi trở lại thì mở lại.
+  - Nên sửa: `payload` nhớ `was_gap` khi biên của chỗ hở bị cất; phép kiểm trùng người, kể cả khi chuyển loại, giữ phần còn lại của khoảng; gộp hồ sơ đóng việc của quan hệ bị cất, nhật ký nhớ để Hoàn tác trả lại.
+- **Câu hỏi cho TL** (câu 1 đến 3, về khóa lý do, việc nêu Chương, hạn 90 ngày của sự kiện: TL trả lời 1/1 05:33 trên PR):
+  4. Dời biên của **quan hệ bên kia** làm hết chỗ hở thì việc `gap` vẫn mở, vì Bất biến 4 chỉ xét quan hệ bị động tới. Giữ, hay cho lượt dời xét lại việc đang mở, chỉ để đóng (người duyệt đề xuất)? Chưa đổi.
 - **Tiêu hao:** một phiên, vượt mốc 150k token vì phần đọc mã dài; phần trăm hạn mức không đọc được từ phiên tự động.

@@ -289,6 +289,7 @@ pub fn restore_type(v: &Vault, op_id: OpId, id: Uuid, now: UtcMs) -> Result<i64,
             )?;
             let rules = graph::rules(tx, scope, id)?;
             batch::validate(tx, &rules, &[], &members(tx, id)?)?;
+            shift::refresh_scope(tx, scope)?;
         }
         // MHT-06: gửi lại trước lượt sửa kế tiếp, đọc kết quả theo nhật ký gốc.
         Ok(tx.query_row(
