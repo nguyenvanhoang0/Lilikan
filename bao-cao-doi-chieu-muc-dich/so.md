@@ -147,11 +147,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-137 | 🟡 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Tắt Timeline rồi mà nút vẫn ở cột công cụ khi viết; đang viết không có đường tới Bộ công cụ | đã sửa 31/12: P-F14 (cột), P-E99 (lệnh mở) |
 | MD-138 | 🟡 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Gợi ý công cụ đúng lúc, mức kiểm tra, «Bộ của tôi» không có trong bảng đợt nào | TL nhận: Kế hoạch đợt 6 |
 | MD-139 | 🟠 | Cài đặt và mặc định | Phục hồi xong thì mọi thiết lập trên máy mất, kể cả ổ sao lưu riêng đã chọn; app không nói | TL nhận: P-G11 |
-| MD-140 | 🟠 | Cài đặt và mặc định | Gạch chân chính tả luôn bật: không có chỗ tắt, không thêm được tên riêng (chưa xem trên Windows) | TL nhận: P-E57 (công tắc, mặc định tắt) |
-| MD-141 | 🟠 | Cài đặt và mặc định | Chữ lớn nhất 21 px, không chỉnh được giãn dòng, bề rộng, không phóng to được app; chưa có phiếu | TL nhận: P-E57 (nấc 26 px); giãn dòng, bề rộng, phóng to ở Kế hoạch đợt 6 |
+| MD-140 | 🟠 | Cài đặt và mặc định | Gạch chân chính tả luôn bật: không có chỗ tắt, không thêm được tên riêng (chưa xem trên Windows) | đã sửa 31/12: P-E57 (ô ý tưởng còn sót: MD-361) |
+| MD-141 | 🟠 | Cài đặt và mặc định | Chữ lớn nhất 21 px, không chỉnh được giãn dòng, bề rộng, không phóng to được app; chưa có phiếu | đã sửa 31/12: P-E57 (nấc 26 px); giãn dòng, bề rộng, phóng to ở Kế hoạch đợt 6 |
 | MD-142 | 🟠 | Cài đặt và mặc định | Không đổi được phím; P-E85 lại dựa vào «tác giả tự gán»; không có trong bảng đợt nào | TL nhận: P-E85 (phím sẵn); đổi phím ở Kế hoạch đợt 6 |
-| MD-143 | 🟡 | Cài đặt và mặc định | Mặc định cho Truyện mới không có ở Cài đặt mà chiếm một nút lớn ở Thư viện; P-E04 đặt tạm, không ai dời | TL nhận: P-F62 hàng 11, nút dời ở P-E57 hoặc P-F62 |
-| MD-144 | 🟡 | Cài đặt và mặc định | Chọn phông, cỡ chữ mà không thấy chữ mẫu; nên thêm vào P-E57 trước khi có người nhận | TL nhận: P-E57 |
+| MD-143 | 🟡 | Cài đặt và mặc định | Mặc định cho Truyện mới không có ở Cài đặt mà chiếm một nút lớn ở Thư viện; P-E04 đặt tạm, không ai dời | TL nhận: P-F62 hàng 11; nút ở Thư viện đã dời vào ⋯ 31/12 (P-E73) |
+| MD-144 | 🟡 | Cài đặt và mặc định | Chọn phông, cỡ chữ mà không thấy chữ mẫu; nên thêm vào P-E57 trước khi có người nhận | đã sửa 31/12: P-E57 |
 | MD-145 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Mang gói Truyện từ máy kia về: Chương đã đặt lại tên hay đổi chỗ thì không nhận được, kể cả chữ mới, không nêu lý do; sửa trước P-E28 | TL nhận: P-G28 |
 | MD-146 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Tệp xuất đánh số lại từ 001 ở mỗi lượt, màn lại nói theo thứ tự trong Truyện; hai Quyển trộn nhau, xuất lại để sót tệp cũ; sửa trước P-A94 | đã sửa 30/12: P-G29 (#1523) |
 | MD-147 | 🟠 | Đưa truyện vào, mang ra, đổi máy | «Sao chép» cả Chương từ ⋯ thì hoặc ra dấu sao, hoặc mất chữ nghiêng; Ctrl+C thì giữ được | TL nhận: P-F05 |
@@ -274,8 +274,8 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-264 | 🟡 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Gói «Truyện ngắn, Tản văn» không thêm gì mà không nói; câu «hợp với Viết tự do» của A10 bị bỏ | TL nhận: P-F62 hàng 3 |
 | MD-265 | 🟠 | Cài đặt và mặc định | Kiểu ngoặc kép đặt cho cả máy, tài liệu 04, 10 ghi theo tác phẩm; phím " nay luôn ra ngoặc cong nên Chương đang dùng ngoặc thẳng bị lẫn hai kiểu; nên sửa ở P-E57 trước khi có người nhận | TL nhận: P-G69 (chủ dự án chốt 31/12 16:06) |
 | MD-266 | 🟠 | Cài đặt và mặc định | Ctrl+F gõ "Mưa không ra câu thoại vừa viết, vì bài lưu ngoặc cong còn ô tìm giữ ngoặc thẳng (từ P-F75) | TL nhận: P-F39 |
-| MD-267 | 🟡 | Cài đặt và mặc định | Gạch chân chính tả sẽ chỉ có một công tắc cho cả máy: bật để soát bản tiếng Anh thì bản tiếng Việt bên cạnh cũng bị kiểm (chưa xem trên Windows) | TL nhận: P-F79 |
-| MD-268 | 🟠 | Cài đặt và mặc định | Đổi nơi sao lưu sang ổ khác thì ổ mới còn trống tới lần rời trang viết hoặc mở app sau, app không nói; cắm USB, chọn, rút ra là USB không có gì | TL nhận: P-F88 |
+| MD-267 | 🟡 | Cài đặt và mặc định | Gạch chân chính tả sẽ chỉ có một công tắc cho cả máy: bật để soát bản tiếng Anh thì bản tiếng Việt bên cạnh cũng bị kiểm (chưa xem trên Windows) | TL nhận: P-F79 (#1724) |
+| MD-268 | 🟠 | Cài đặt và mặc định | Đổi nơi sao lưu sang ổ khác thì ổ mới còn trống tới lần rời trang viết hoặc mở app sau, app không nói; cắm USB, chọn, rút ra là USB không có gì | TL nhận: P-F88 (#1706) |
 | MD-269 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Nhập Word mà tên Chương ở dòng dưới «Chương 1»: mọi Chương mất tên; cả hai dòng là Heading 1 thì ra gấp đôi số Chương, một nửa trống; nên vào P-G35 trước khi có người nhận | TL nhận: P-G67 |
 | MD-270 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Chỉ nhập Chương 41 đến 60 thì trong app thành 1 đến 20, số trong tệp bị bỏ mà bản xem trước không nói; P-G35, P-F66 | TL nhận: P-G67, P-F66; số khởi đầu: P-G69 (chủ dự án chốt 31/12 16:06) |
 | MD-271 | 🟠 | Đưa truyện vào, mang ra, đổi máy | P-G35 tự trái nhau: chọn một hay nhiều tệp Word; chọn nhiều tệp thì tệp có 30 Chương dồn thành một Chương, không báo | TL nhận: P-G67, P-G35 |
@@ -363,10 +363,13 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-353 | 🟠 | Dịch và đối chiếu, thuật ngữ | Lỡ gõ một chữ rồi xóa ở bản gốc thì bản dịch thành «Cần rà» dù chữ y như cũ (thử ở lõi), vì so mã mốc chứ không so nội dung; nên vào P-G25 khi #1726 còn mở | TL nhận: P-G25 ca 9d (#1726) |
 | MD-354 | 🟠 | Dịch và đối chiếu, thuật ngữ | Sang truyện thứ hai của một bộ thì bảng Thuật ngữ trống (thử ở lõi), không chép từ Truyện khác được; hồ sơ Dùng chung không gắn được thuật ngữ và app không nhắc; nên theo khuôn P-F96 ca 6 | TL nhận: P-G91 |
 | MD-355 | 🟡 | Dịch và đối chiếu, thuật ngữ | Bản dịch sửa tiếp sau lần rà: khung có báo, danh sách Chương vẫn «Đã rà» vì `tr_story_status` bỏ cờ này; nên vào P-G25 khi #1726 còn mở, P-F60, P-F59 | TL nhận: P-G25 ca 9e (#1726) |
-| MD-356 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Dời Chương từ Quyển đã tắt Timeline sang Quyển đang bật: thêm cảnh mới được mà sửa, cất cảnh cũ vẫn bị từ chối (thử ở lõi), vì cảnh còn theo công tắc của Quyển cũ | mở |
-| MD-357 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | P-F62 để Thư viện luôn bật đúng bốn công cụ, không có Đối chiếu bản dịch: nháp ngoài Truyện sẽ không còn cách nào tạo bản dịch (nay phải thêm gói Dịch vào mặc định); chờ câu hỏi 01/01 1212 | mở |
-| MD-358 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Nút «Bật…» của Hành trình viết ở Thư viện chức năng và ở tab (P-F51 hàng 8b) mở «Mặc định cho Truyện mới», mà P-F62 bỏ dòng đó khỏi trang này; nên thêm một hàng vào P-F62 | mở |
-| MD-359 | 🟡 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Hộp Dời Chương không nói Quyển đến đang tắt công cụ mà Chương đang dùng, trong khi xóa Quyển thì P-A95 có nói; nên vào P-F90 | mở |
+| MD-356 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Dời Chương từ Quyển đã tắt Timeline sang Quyển đang bật: thêm cảnh mới được mà sửa, cất cảnh cũ vẫn bị từ chối (thử ở lõi), vì cảnh còn theo công tắc của Quyển cũ | TL nhận: P-G89 ca 9 |
+| MD-357 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | P-F62 để Thư viện luôn bật đúng bốn công cụ, không có Đối chiếu bản dịch: nháp ngoài Truyện sẽ không còn cách nào tạo bản dịch (nay phải thêm gói Dịch vào mặc định); chờ câu hỏi 01/01 1212 | TL nhận: chờ Kế hoạch mục 4 câu 57 |
+| MD-358 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Nút «Bật…» của Hành trình viết ở Thư viện chức năng và ở tab (P-F51 hàng 8b) mở «Mặc định cho Truyện mới», mà P-F62 bỏ dòng đó khỏi trang này; nên thêm một hàng vào P-F62 | TL nhận: P-F62 hàng 12d |
+| MD-359 | 🟡 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Hộp Dời Chương không nói Quyển đến đang tắt công cụ mà Chương đang dùng, trong khi xóa Quyển thì P-A95 có nói; nên vào P-F90 | TL nhận: P-F90 ca 12 |
+| MD-360 | 🟠 | Cài đặt và mặc định | Nhập hay dán bản thảo ngoặc thẳng rồi viết tiếp thì lẫn hai kiểu ngoặc, kể cả sau P-G69: lúc nhập chỉ điền sẵn số Chương đầu, không phiếu nào nhắc kiểu ngoặc; nên vào P-F66 cạnh ca 2c4, P-G35 | mở |
+| MD-361 | 🟡 | Cài đặt và mặc định | Gạch chân chính tả để «Tắt» mà ô nội dung ý tưởng vẫn để trình duyệt kiểm, vì `textarea` không theo thiết lập (chưa xem trên Windows); nên vào P-F94 hàng 1 | mở |
+| MD-362 | 🟡 | Cài đặt và mặc định | Đặt Độ dài Chương dự kiến xong không thấy gì đổi: mục trên thanh trạng thái tắt sẵn, chỗ bật ở nhóm khác, câu tả không nói; nên vào P-F94 hàng 1 | mở |
 
 ## Câu hỏi chờ chủ dự án
 
