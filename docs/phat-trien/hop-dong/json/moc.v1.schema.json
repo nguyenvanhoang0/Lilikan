@@ -91,7 +91,19 @@
           "description": "Chỉ có ở trường nhiều điều: điều chắc chắn trước, rồi điều chưa rõ"
         },
         "base": {
-          "description": "Giá trị nền ở hồ sơ; chỉ có khi status là empty và hồ sơ có ghi trường này"
+          "description": "Giá trị nền ở hồ sơ; chỉ có khi status là empty và hồ sơ có ghi trường này. Trường một giá trị mà có empty_after_remove thì không có"
+        },
+        "uncertain_fact_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "description": "Phần của fact_ids có biên đầu ở Chương, cảnh đang Lưu trữ nên đang tính từ đơn vị kể kế tiếp"
+        },
+        "empty_after_remove": {
+          "const": true,
+          "description": "Chỗ trống do tác giả gỡ bản ghi phủ nó, trong khi trước đó còn khoảng đang dùng; chỉ có khi status là empty"
         }
       }
     },

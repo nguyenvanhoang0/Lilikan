@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/workspace/writing-session.ts` | dòng 63–277 | 63–277 | 1.344 |
+| 1 | `app/src/lib/workspace/writing-session.ts` | dòng 63–277 | 63–277 | 1.322 |
 | 2 | `app/src/lib/features/wiki-edit/BodyEditor.svelte` | dòng 1–57 | 1–57 | 202 |
 | 3 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 36–89 | 36–89 | 1.183 |
 | 4 | `app/src/lib/workspace/edit-handover.ts` | dòng 1–185 | 1–185 | 901 |

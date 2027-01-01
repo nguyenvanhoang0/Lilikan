@@ -199,6 +199,7 @@ pub fn relations_at<'db>(
     let view = View {
         profile: profile_id,
         units: narrative_units(tx, timeline, context_id)?,
+        kept: Kept::default(),
         // Giá trị của quan hệ luôn là một giá trị.
         many: HashSet::new(),
     };
@@ -290,6 +291,7 @@ fn writable<'db>(
     let view = View {
         profile: source,
         units: narrative_units(tx, timeline, context_id)?,
+        kept: Kept::default(),
         // Giá trị của quan hệ luôn là một giá trị.
         many: HashSet::new(),
     };

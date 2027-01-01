@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/timeline/LiveTimeline.svelte` | dòng 655–705 | 655–705 | 233 |
-| 2 | `app/src/lib/features/ideas/VaultUses.svelte` | dòng 140–175 | 140–175 | 127 |
+| 2 | `app/src/lib/features/ideas/VaultUses.svelte` | dòng 140–175 | 140–175 | 138 |
 | 3 | `docs/phieu/P-F46-cot-phien-ban-luot-hai.md` | dòng 40–75 | 40–75 | 858 |
 
 ## Mục tiêu

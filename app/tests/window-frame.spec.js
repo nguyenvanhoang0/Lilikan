@@ -87,7 +87,7 @@ test("B23-2 close waits for the session gate and shows saving only after the thr
   const ipc = sampleIpc(page.evaluate.bind(page));
   await freezePageClock(page);
   await page.keyboard.type("Chốt trước khi đóng");
-  await ipc.hold("edDocSave", 1, { save_kind: "session_end" });
+  await ipc.hold("edDocSave", 1);
 
   await controls(page).getByRole("button", { name: "Đóng" }).click();
   await expect
@@ -98,7 +98,7 @@ test("B23-2 close waits for the session gate and shows saving only after the thr
   await page.clock.runFor(1);
   await expect(savingBeforeClose(page)).toBeVisible();
 
-  // Bấm Đóng lần nữa trong lúc chờ: cùng lượt đóng, không có lượt chốt thứ hai.
+  // Bấm Đóng lần nữa trong lúc chờ: cùng lượt đóng, chỉ một lượt ghi mốc cuối phiên.
   await controls(page).getByRole("button", { name: "Đóng" }).click();
   await ipc.release("edDocSave", 1);
   await expect.poll(() => sessionEnds(page)).toBe(1);
@@ -118,7 +118,6 @@ test("B23-3 a refused close hides the saving status and keeps the chapter open",
     window.lilikanSample.faults.push({
       command: "edDocSave",
       callNumber: 1,
-      match: { save_kind: "session_end" },
       hold: true,
       code: "db.busy",
     }),

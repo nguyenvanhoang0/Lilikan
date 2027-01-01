@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**9 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K30`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K30`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/package/reader.rs` | dòng 27–140 | 27–140 | 397 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/package/reader.rs` | dòng 220–550 | 220–550 | 959 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/package/reader/references.rs` | dòng 1–322 | 1–322 | 898 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 539–582 | 539–582 | 115 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 539–582 | 539–582 | 168 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 30–172 | 30–172 | 400 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/package/revision_order.rs` | dòng 29–71 | 29–71 | 148 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/package/reader/identity.rs` | dòng 80–118 | 80–118 | 135 |

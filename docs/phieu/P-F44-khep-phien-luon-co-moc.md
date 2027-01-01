@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Lịch sử bản văn, Soạn thảo.
 - **Bản sửa của** Không có. Câu 2 của [#1262](https://github.com/nguyenvanhoang0/Lilikan/pull/1262) (P-E25): `Autosave.flush` không gửi gì khi hết chữ mới, nên phiên đã tự lưu xong thì khép mà không có mốc, trái A13 «cuối mỗi phiên có sửa». TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 6. TL sửa 1/1 theo mô phỏng [#1710](https://github.com/nguyenvanhoang0/Lilikan/pull/1710). TL sửa 1/1 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1030.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1710 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1710 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262) ([P-E93](P-E93-tu-thu-lai-khi-luu-loi.md) đã gộp #1324); **Mở khóa** —
 
 ## Mục lục đọc
@@ -14,10 +14,10 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A13-Phien-ban-va-luong-mo.md` | dòng 1–60 | 1–60 | 709 |
-| 2 | `app/src/lib/workspace/autosave.ts` | dòng 125–156 | 125–156 | 211 |
-| 3 | `app/src/lib/workspace/autosave.ts` | dòng 260–385 | 260–385 | 537 |
-| 4 | `app/src/lib/workspace/writing-session.ts` | dòng 269–306 | 269–306 | 232 |
-| 5 | `app/src/lib/workspace/writing-session.ts` | dòng 372–472 | 372–472 | 504 |
+| 2 | `app/src/lib/workspace/autosave.ts` | dòng 125–156 | 125–156 | 242 |
+| 3 | `app/src/lib/workspace/autosave.ts` | dòng 260–385 | 260–385 | 523 |
+| 4 | `app/src/lib/workspace/writing-session.ts` | dòng 269–306 | 269–306 | 235 |
+| 5 | `app/src/lib/workspace/writing-session.ts` | dòng 372–472 | 372–472 | 508 |
 | 6 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 540–578 | 540–578 | 84 |
 | 7 | `crates/lilikan-core/src/foundation/n4_versions/mod.rs` | dòng 176–206 | 176–206 | 127 |
 
@@ -67,9 +67,9 @@ Viết hai tiếng ở Chương 12, dừng vài giây rồi sang Chương khác.
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -83,4 +83,34 @@ Màn Phiên bản.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 7/7. Đọc thêm: `sample-versions.ts`, `DocPane.svelte` (`markSaved`, `leave`) để biết `keepMark` và lối đóng trang.
+
+**Trạng thái.** Phiên có sửa khép thì bản cuối có đúng một mốc, kể cả khi chữ đã tự lưu hết. Lõi, lệnh, danh mục không đổi.
+
+- `autosave.ts`: phiên chưa ghi ra bản nào thì chữ chưa lưu đi bằng `auto`; `markEnd` gửi một lượt `session_end` cho bản cuối do chính phiên ghi ra, lỗi hay hết hạn thì bỏ.
+- `writing-session.ts`: lượt ghi mốc đi cùng lúc với điểm Viết tiếp.
+- Giữ `keepMark` ở `StudioPage.svelte`, không sửa `editor.rs`.
+
+**Bảng ca → bộ thử.** N là `session-end.test.js`, E là `session-mark.spec.js`, R là `src-tauri/src/tests/session_end.rs`. Chuỗi lượt lưu ở `p-f44/session-saves.json`: N so với phiên viết thật, R chạy lại trên lõi thật.
+
+| Ca | Bộ thử | Trên mã cũ |
+|---|---|---|
+| 1 | N, E (ba lối rời), R | đỏ; R đỏ với chuỗi lượt lưu của mã cũ (0 mốc) |
+| 2, 5b | N, E, R | đỏ: gõ rồi Hoàn tác gắn mốc cho bản tối qua |
+| 3 | N, E, R | hồi quy; phiên chưa lưu lượt nào thì nay đi hai lượt |
+| 4 | N | hồi quy |
+| 4b | N (ba mã lỗi, lõi im lặng), E | đỏ |
+| 5 | N, R | N đỏ; R hồi quy |
+| 6 | E, `versions-live.spec.js` | hồi quy |
+| 7 | R (nhật ký), `package_jobs/automatic/idle.rs` | hồi quy |
+
+**Ca cũ phải đổi** vì chữ đầu tiên của phiên nay đi bằng `auto`: `writing-session.test.js`, `edit-handover.test.js`, `writing-flow`, `studio-frames`, `window-frame`, `draft-move`, `incident`, `studio-palette`. Chỉ đổi lượt lưu được chờ.
+
+**Câu hỏi cho TL**
+
+1. Ca 4b ghi «hết hạn ngắn» nhưng danh mục không có số riêng; đang dùng `[luu] cho_ket_qua_toi_da` (15 giây). Có thêm tham số ngắn hơn không?
+2. Tác giả chọn bỏ phần chưa lưu: phiên đã có bản lưu trước đó cũng không được ghi mốc. Có cần không?
+
+**Còn mở.** Hai chú thích ngoài Phạm vi sửa đã cũ: `DocPane.svelte` (trên `markSaved`) và `src-tauri/src/editor.rs` (trên `after_save`) ghi chữ đã tự lưu hết thì không có lượt chốt. #1678 cũng sửa `writing-session.test.js`: bên gộp sau lấy `main`.
+
+Tiêu hao: một phiên; không đo được % hạn mức.

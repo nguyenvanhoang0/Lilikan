@@ -18,6 +18,7 @@ mod replacement;
 mod replacement_fixture;
 pub(super) mod stack;
 use super::incident::{desktop_navigation as navigation, desktop_wait as wait};
+use replacement_fixture::{await_mark, await_replacement};
 use wait::WINDOWS_WEBVIEW_STARTUP_LIMIT;
 
 use fixture::{
@@ -191,9 +192,14 @@ fn b17_second_launch_times_out_a_webview_that_holds_its_reply() {
     assert!(advance(data.path(), 3_000));
     wait_for("the next incident is presented", || incident.is_file());
     fs::write(data.path().join("choose-reload"), []).unwrap();
-    wait_for("the WebView reloaded without counting a crash", || {
-        data.path().join("a-page-3-reloaded-1").is_file()
-    });
+    // P-G51 ca 3: trang treo thật không nhận `Reload()`, nên nút này thay cửa sổ.
+    await_mark(data.path(), "replacement-held");
+    clock::publish(&data.path().join("release-replacement"));
+    await_replacement(data.path());
+    assert!(
+        data.path().join("a-replacement-reloaded-1").is_file(),
+        "the button must not count as a crash"
+    );
 }
 
 fn launch_with_silent_webview(data: &Path, mode: &str) {

@@ -10,14 +10,17 @@ fn read(tx: &Transaction, f: &Fixture, include_removed: bool) -> Vec<HistoryItem
     history(tx, f, f, f.context, f.profile, None, include_removed).unwrap()
 }
 
-// Ảnh cả bảng, chỉ thay giờ gỡ của một hàng.
+// Ảnh cả bảng, chỉ một hàng thêm giờ gỡ và lý do «tác giả gỡ».
 fn with_removed(before: &[Vec<Cell>], id: Uuid, at: Cell) -> Vec<Vec<Cell>> {
     let mut rows = before.to_vec();
     let row = rows
         .iter_mut()
         .find(|row| row[0] == Cell::Blob(id.as_bytes().to_vec()))
         .unwrap();
-    *row.last_mut().unwrap() = at;
+    let [.., time, reason] = row.as_mut_slice() else {
+        unreachable!()
+    };
+    (*time, *reason) = (at, Cell::Text("author".into()));
     rows
 }
 

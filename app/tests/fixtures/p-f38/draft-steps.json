@@ -1,0 +1,261 @@
+{
+  "steps": [
+    {
+      "command": "idea_create",
+      "req": {
+        "op_id": "@op0",
+        "scope_id": "@library",
+        "title": "Lá thư",
+        "body": "Hạnh giấu lá thư\n\ntrong mái chèo"
+      },
+      "save": {
+        "@letter": "idea_id"
+      }
+    },
+    {
+      "command": "idea_create",
+      "req": {
+        "op_id": "@op1",
+        "scope_id": "@story",
+        "body": "Bến đợi"
+      },
+      "save": {
+        "@quay": "idea_id"
+      }
+    },
+    {
+      "command": "idea_draft_create",
+      "req": {
+        "op_id": "@refused",
+        "idea_id": "@letter",
+        "scope_id": "@story"
+      },
+      "error": "input.invalid"
+    },
+    {
+      "command": "idea_draft_create",
+      "req": {
+        "op_id": "@refused",
+        "idea_id": "@quay",
+        "scope_id": "@library"
+      },
+      "error": "input.invalid"
+    },
+    {
+      "command": "idea_draft_create",
+      "req": {
+        "op_id": "@refused",
+        "idea_id": "@nowhere",
+        "scope_id": "@library"
+      },
+      "error": "notfound.object"
+    },
+    {
+      "command": "idea_draft_create",
+      "req": {
+        "op_id": "@first",
+        "idea_id": "@letter",
+        "scope_id": "@library"
+      },
+      "expect": {
+        "context_id": "@library_context",
+        "doc_id": "@first",
+        "use_id": "@first"
+      }
+    },
+    {
+      "command": "idea_draft_create",
+      "req": {
+        "op_id": "@first",
+        "idea_id": "@letter",
+        "scope_id": "@library"
+      },
+      "expect": {
+        "context_id": "@library_context",
+        "doc_id": "@first",
+        "use_id": "@first"
+      }
+    },
+    {
+      "command": "idea_draft_create",
+      "req": {
+        "op_id": "@first",
+        "idea_id": "@quay",
+        "scope_id": "@story"
+      },
+      "error": "conflict.state"
+    },
+    {
+      "command": "idea_share",
+      "req": {
+        "op_id": "@op2",
+        "idea_id": "@letter",
+        "story_id": "@story"
+      }
+    },
+    {
+      "command": "idea_draft_create",
+      "req": {
+        "op_id": "@first",
+        "idea_id": "@letter",
+        "scope_id": "@story"
+      },
+      "error": "conflict.state"
+    },
+    {
+      "command": "idea_draft_create",
+      "req": {
+        "op_id": "@second",
+        "idea_id": "@letter",
+        "scope_id": "@story"
+      },
+      "expect": {
+        "context_id": "@context",
+        "doc_id": "@second",
+        "use_id": "@second"
+      }
+    },
+    {
+      "command": "idea_draft_create",
+      "req": {
+        "op_id": "@third",
+        "idea_id": "@quay",
+        "scope_id": "@story"
+      },
+      "expect": {
+        "context_id": "@context",
+        "doc_id": "@third",
+        "use_id": "@third"
+      }
+    },
+    {
+      "command": "ed_doc_open",
+      "req": {
+        "context_id": "@library_context",
+        "doc_id": "@first",
+        "pane_id": "@pane",
+        "is_main_pane": true,
+        "workspace_key": null,
+        "continue_writing": false
+      },
+      "expect": {
+        "resume": null,
+        "content": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Hạnh giấu lá thư"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": []
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "trong mái chèo"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "command": "lib_doc_place_get",
+      "req": {
+        "context_id": "@context",
+        "doc_id": "@third"
+      },
+      "expect": {
+        "kind": "draft",
+        "title": ""
+      }
+    },
+    {
+      "command": "idea_get",
+      "req": {
+        "idea_id": "@letter"
+      },
+      "expect": {
+        "idea": {
+          "body": "Hạnh giấu lá thư\n\ntrong mái chèo"
+        },
+        "use_summary": {
+          "reference": 0,
+          "planned": 2,
+          "used": 0
+        }
+      }
+    },
+    {
+      "command": "idea_use_list",
+      "req": {
+        "idea_id": "@letter"
+      },
+      "expect": {
+        "uses": [
+          {
+            "use_id": "@first",
+            "target_id": "@first",
+            "target_kind": "doc",
+            "use_code": "planned",
+            "target_state": "available",
+            "target_title": "Lá thư",
+            "story_id": null,
+            "context_id": "@library_context",
+            "open_doc_id": "@first"
+          },
+          {
+            "use_id": "@second",
+            "target_id": "@second",
+            "target_kind": "doc",
+            "use_code": "planned",
+            "target_state": "available",
+            "target_title": "Lá thư",
+            "story_id": "@story",
+            "context_id": "@context",
+            "open_doc_id": "@second"
+          }
+        ]
+      }
+    },
+    {
+      "command": "idea_archive",
+      "req": {
+        "op_id": "@op3",
+        "idea_id": "@letter"
+      }
+    },
+    {
+      "command": "idea_draft_create",
+      "req": {
+        "op_id": "@late",
+        "idea_id": "@letter",
+        "scope_id": "@library"
+      },
+      "error": "conflict.state"
+    },
+    {
+      "command": "idea_draft_create",
+      "req": {
+        "op_id": "@second",
+        "idea_id": "@letter",
+        "scope_id": "@story"
+      },
+      "expect": {
+        "context_id": "@context",
+        "doc_id": "@second",
+        "use_id": "@second"
+      }
+    }
+  ]
+}
