@@ -212,6 +212,11 @@ fn requests(f: &Shelf) -> Vec<(&'static str, WhenStored, Value)> {
         ("wiki_profile_get", Differs, json!({"profile_id":a})),
         ("wiki_profile_list", Hides, json!({})),
         (
+            "wiki_profile_take_over_preview",
+            Refuses,
+            json!({"profile_id":f.shared_profile,"story_id":s}),
+        ),
+        (
             "wiki_profile_find",
             Refuses,
             json!({"scope_id":s,"text":"Lão Lục"}),
