@@ -124,9 +124,8 @@ Các mục khác của Cài đặt của Truyện.
 
 **Chỗ lệch hình:** `no-hinh/P-G69.md`.
 
-**Câu hỏi cho TL**
+**Đã chốt:** giới hạn 99.999 giữ là hằng ở `setting.rs` (và `story-settings.ts`), TL chuyển vào `tham_so_mac_dinh.toml` sau khi gộp (TL 1/1 17:48).
 
-1. Giới hạn 99.999 là hằng ở `setting.rs` và `story-settings.ts`, vì `tham_so_mac_dinh.toml` ngoài Phạm vi sửa. Có chuyển vào đó không?
-2. Bài hồ sơ Wiki của Truyện vẫn theo kiểu ngoặc của máy, vì `wiki-edit/` ngoài Phạm vi sửa. Có cần theo Truyện không?
+**Câu hỏi cho TL:** bài hồ sơ Wiki của Truyện vẫn theo kiểu ngoặc của máy, vì `wiki-edit/` ngoài Phạm vi sửa. Có cần theo Truyện không?
 
 **Tiêu hao:** 2 phiên; không đo được % hạn mức.
