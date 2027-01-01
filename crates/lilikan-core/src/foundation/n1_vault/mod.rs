@@ -5,6 +5,7 @@
 pub mod archive;
 pub mod assets;
 pub mod backup;
+pub(super) mod chapter_notes;
 pub mod core_events;
 pub mod export;
 mod file_errors;

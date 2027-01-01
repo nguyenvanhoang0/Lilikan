@@ -1,4 +1,5 @@
 // Đóng mở, bẫy focus và trả focus của `<dialog>` modal, dùng chung cho Dialog (P-B07) và ImageViewer (P-B58).
+import { tick } from "svelte";
 import { isComposing, tabbables } from "./keyboard";
 
 // Điều khiển nhập liệu: ô chữ, ô đánh dấu, nút chọn, dropdown, công tắc.
@@ -32,8 +33,14 @@ function focusFirst(node: HTMLDialogElement, start: DialogStart): void {
   const options = first
     ?.closest<HTMLElement>("[role='radiogroup']")
     ?.querySelectorAll<HTMLElement>("input[type='radio'], [role='radio']");
-  const target = Array.from(options ?? []).find(isChosen) ?? first;
+  const chosen = () => Array.from(options ?? []).find(isChosen);
+  const target = chosen() ?? first;
   (target ?? items[0] ?? node).focus();
+  // Hộp mở cùng lúc với lượt vẽ đặt nút đang chọn: vẽ xong thì tìm lại, trừ khi focus đã sang chỗ khác (P-F88, ca 22).
+  if (options)
+    void tick().then(() => {
+      if (node.ownerDocument.activeElement === target) chosen()?.focus();
+    });
   // Ô có chữ sẵn thì gõ tiếp ở cuối. Ô ngày, ô số không có con trỏ để đặt.
   if (
     target instanceof HTMLTextAreaElement ||
@@ -48,6 +55,9 @@ function focusFirst(node: HTMLDialogElement, start: DialogStart): void {
 export class ModalFocus {
   // Phần tử có focus trước khi mở; trả focus về đây khi đóng.
   #opener: HTMLElement | undefined;
+  // Con trỏ trong vùng viết trước khi mở: bấm chuột trong hộp dời vùng chọn của trang, trình duyệt trả focus mà
+  // không trả con trỏ (phiếu P-F88, ca 23).
+  #caret: Range | undefined;
 
   sync(
     node: HTMLDialogElement,
@@ -57,10 +67,13 @@ export class ModalFocus {
     if (open && !node.open) {
       const focused = node.ownerDocument.activeElement;
       this.#opener = focused instanceof HTMLElement ? focused : undefined;
+      this.#caret = caretIn(this.#opener);
       node.showModal();
       focusFirst(node, start);
     } else if (!open && node.open) {
       node.close();
+      // `close()` trả focus ngay còn sự kiện `close` tới sau: đặt con trỏ liền để phím kế tiếp không mất.
+      this.#restoreCaret(node.ownerDocument);
     }
   }
 
@@ -71,8 +84,31 @@ export class ModalFocus {
     const canRestore =
       !focused || focused === node.ownerDocument.body || node.contains(focused);
     if (canRestore && this.#opener?.isConnected) this.#opener.focus();
+    this.#restoreCaret(node.ownerDocument);
     this.#opener = undefined;
+    this.#caret = undefined;
   }
+
+  // Vùng chọn còn nằm trong vùng viết thì nơi dùng đã tự đặt con trỏ, không kéo về chỗ cũ.
+  #restoreCaret(doc: Document): void {
+    const text = this.#opener;
+    const caret = this.#caret;
+    if (!text || !caret || doc.activeElement !== text || caretIn(text)) return;
+    if (text.contains(caret.commonAncestorContainer)) {
+      const selection = doc.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(caret);
+    }
+  }
+}
+
+function caretIn(text: HTMLElement | undefined): Range | undefined {
+  const selection = text?.ownerDocument.getSelection();
+  if (!text?.isContentEditable || !selection?.rangeCount) return undefined;
+  const range = selection.getRangeAt(0);
+  return text.contains(range.commonAncestorContainer)
+    ? range.cloneRange()
+    : undefined;
 }
 
 // Đang chạy thì Esc không đóng hộp. Phải chặn từ phím: Esc lần hai liền nhau, Chromium đóng `<dialog>` dù sự kiện

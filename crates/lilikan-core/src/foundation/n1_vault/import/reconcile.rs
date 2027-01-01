@@ -30,6 +30,7 @@ use super::super::package::{
 
 mod children;
 mod copies;
+mod drafts;
 pub(super) mod metadata;
 mod pulls;
 mod unfinished;
@@ -101,6 +102,7 @@ pub(super) struct Reconciliation<'a> {
     child_parents: BTreeMap<RecordKey<'a>, Parent>,
     parent_kinds: BTreeMap<Uuid, &'static str>,
     metadata: metadata::ItemMetadata<'a>,
+    drafts: drafts::ChapterDrafts<'a>,
     /// ID dùng làm giá trị ở codec khác đã đổi khi vào kho này.
     pub(super) value_ids: BTreeMap<Uuid, Uuid>,
 }
@@ -285,6 +287,7 @@ impl<'a> Reconciliation<'a> {
             child_parents,
             parent_kinds,
             metadata: metadata::ItemMetadata::default(),
+            drafts: drafts::ChapterDrafts::default(),
             value_ids: BTreeMap::new(),
         };
         let mut config_owners = BTreeSet::new();
@@ -499,6 +502,7 @@ impl<'a> Reconciliation<'a> {
         // Phạm vi sở hữu phải đóng trước khi đổi bất kỳ tham chiếu nào.
         plan.extend_copies(source_records, copy_id);
         plan.inspect_metadata(db, probe, records, accepted)?;
+        plan.find_chapter_drafts(db, probe, records, decisions, accepted)?;
         plan.find_unfinished(db, source, codecs)?;
         for (name, rows) in source.modules {
             if let Some(codec) = codecs.get(name) {
@@ -1477,6 +1481,8 @@ fn core_reference_kind<'a>(record: &'a Value, field: &str) -> Option<&'a str> {
         | "base_revision_id" => "doc_revision",
         "anchor_id" | "fork_anchor_id" => "text_anchor",
         "checkpoint_id" => "doc_checkpoint",
+        // Mã lượt là ID của nhãn đầu lượt (P-G61), nên bản sao của Truyện có mã lượt riêng.
+        "batch_id" if record["kind"] == "work_progress" => "work_progress",
         "format_set_id" | "set_id" => "format_role_set",
         "prev_apply_id" => "kit_apply",
         "pack_id" => "asset_pack",

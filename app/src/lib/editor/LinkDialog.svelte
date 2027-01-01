@@ -5,7 +5,7 @@
   import TextField from "../ui/basic/TextField.svelte";
   import Dialog from "../ui/overlay/Dialog.svelte";
   import type { LinkChoice, LinkTarget } from "./link";
-  import { linkAddress } from "./link-address";
+  import { completeAddress, linkAddress } from "./link-address";
 
   interface Props {
     target: LinkTarget;
@@ -31,6 +31,8 @@
 
   function save(event: SubmitEvent): void {
     event.preventDefault();
+    // Địa chỉ còn bị từ chối thì ô vẫn hiện đúng chữ sẽ được dùng.
+    address = completeAddress(address);
     const href = linkAddress(address);
     refused = href === null;
     if (href === null) return;
@@ -53,6 +55,7 @@
       required
       bind:value={address}
       oninput={() => (refused = false)}
+      onchange={() => (address = completeAddress(address))}
     />
     {#if target.from === target.to}
       <TextField

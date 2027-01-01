@@ -26,6 +26,15 @@ start_world_min: number | null,
  */
 end_world_min: number | null, 
 /**
+ * Độ dài, theo phút, của bậc nhỏ nhất đã nhập ở giờ đầu: chỉ biết năm thì là cả năm đó. Vắng
+ * là chính xác tới phút.
+ */
+start_length_min?: number, 
+/**
+ * Như trên, cho giờ cuối.
+ */
+end_length_min?: number, 
+/**
  * Các cảnh đang dùng kể sự kiện này, theo thứ tự gắn.
  */
 told_in: Array<string>, 

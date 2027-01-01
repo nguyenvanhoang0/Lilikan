@@ -54,6 +54,7 @@ function chapter(
 ): ProgressChapter {
   return {
     chapter_id: chapterId(no),
+    doc_id: chapterId(no),
     chapter_no: no,
     title,
     volume_id,

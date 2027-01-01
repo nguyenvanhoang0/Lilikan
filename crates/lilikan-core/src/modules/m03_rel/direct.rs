@@ -1,7 +1,11 @@
 //! M3 · Quan hệ trực tiếp và vòng đời trong giao dịch N1.
 
 use super::*;
-use crate::{common::id::OpId, contracts::wiki::v1::WikiProvider, foundation::n1_vault::archive};
+use crate::{
+    common::id::OpId,
+    contracts::{timeline::v1::TimelineProvider, wiki::v1::WikiProvider},
+    foundation::n1_vault::archive,
+};
 use rusqlite::Transaction;
 
 use crate::contracts::wiki::v1::{Lifecycle, ProfileGetRequest, ResolveRequest};
@@ -12,11 +16,15 @@ mod graph;
 pub(super) mod lists;
 pub(super) mod merge;
 mod reader;
+mod shift;
+mod transfer;
 pub use data::{get_relation, list_relations};
 use data::{load, read_span, store, uuid};
 use graph::SpanSource;
 pub use merge::RelationMerge;
 pub use reader::RelationReader;
+pub use shift::RelationsShift;
+pub use transfer::*;
 
 /// Biên tồn tại. Chương và cảnh cuối được tính trọn.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -188,6 +196,34 @@ fn bounds(tx: &Transaction, scope: Uuid, world: bool, spans: &[Span]) -> Result<
     Ok(())
 }
 
+/// Đăng ký ID và ghi hàng quan hệ, chưa ghi khoảng.
+fn insert_relation(
+    tx: &Transaction,
+    scope: Uuid,
+    r: &Relation,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    create_object(tx, r.id, "rel_relation", Some(scope), now)?;
+    tx.execute(
+        "INSERT INTO rel_relations(context_id, relation_id, type_id, source_id,
+            source_kind, target_id, target_kind, variant, scope_note, important,
+            created_utc_ms) VALUES(?1, ?2, ?3, ?4, 'wiki_profile', ?5, 'wiki_profile',
+            ?6, ?7, ?8, ?9)",
+        params![
+            r.context.as_bytes(),
+            r.id.as_bytes(),
+            r.type_id.as_bytes(),
+            r.source.as_bytes(),
+            r.target.as_bytes(),
+            r.variant,
+            r.note,
+            r.important,
+            now
+        ],
+    )?;
+    Ok(())
+}
+
 /// Tạo cạnh và các khoảng nguyên tử. Gửi lại khác dữ liệu trả conflict.state.
 pub fn create_relation(
     v: &Vault,
@@ -228,25 +264,9 @@ pub fn create_relation(
         if let Some(id) = graph::validate(tx, &r, &rules, SpanSource::Submitted)? {
             return Ok(id);
         }
-        create_object(tx, r.id, "rel_relation", Some(scope), now)?;
-        tx.execute(
-            "INSERT INTO rel_relations(context_id, relation_id, type_id, source_id,
-            source_kind, target_id, target_kind, variant, scope_note, important,
-            created_utc_ms) VALUES(?1, ?2, ?3, ?4, 'wiki_profile', ?5, 'wiki_profile',
-            ?6, ?7, ?8, ?9)",
-            params![
-                r.context.as_bytes(),
-                r.id.as_bytes(),
-                r.type_id.as_bytes(),
-                r.source.as_bytes(),
-                r.target.as_bytes(),
-                r.variant,
-                r.note,
-                r.important,
-                now
-            ],
-        )?;
+        insert_relation(tx, scope, &r, now)?;
         store(tx, &r)?;
+        shift::refresh(tx, None, r.context)?;
         Ok(r.id)
     })
 }
@@ -316,7 +336,7 @@ pub fn edit_relation_seen(
         {
             return Err(AppError::new("notfound.object"));
         }
-        Ok(())
+        shift::refresh(tx, None, r.context)
     })
 }
 
@@ -337,7 +357,7 @@ fn validate_change(
 
 /// Thêm, sửa hoặc bỏ khoảng bằng tập mới. Tập rỗng nghĩa là suốt Truyện.
 pub fn replace_spans(v: &Vault, context: Uuid, id: Uuid, spans: &[Span]) -> Result<(), AppError> {
-    replace_spans_seen(v, context, id, spans, None)
+    replace_spans_seen(v, None, context, id, spans, None)
 }
 
 /// Hai tập khoảng như nhau, không kể thứ tự gửi.
@@ -347,8 +367,10 @@ fn same_spans(a: &[Span], b: &[Span]) -> bool {
 
 /// Như `replace_spans`, thêm phép so với tập màn đang thấy. Kho đã bằng tập gửi lên thì thành công,
 /// xét trước `seen` (MHT-06); khác `seen` trả conflict.stale.
+/// Có `timeline` thì việc dời mốc của biên cảnh cũng theo kịp lượt sửa.
 pub fn replace_spans_seen(
     v: &Vault,
+    timeline: Option<&dyn for<'a> TimelineProvider<Transaction<'a>>>,
     context: Uuid,
     id: Uuid,
     spans: &[Span],
@@ -368,7 +390,8 @@ pub fn replace_spans_seen(
         }
         r.spans = spans.to_vec();
         validate_change(tx, &r, scope, world, SpanSource::Submitted)?;
-        store(tx, &r)
+        store(tx, &r)?;
+        shift::refresh(tx, timeline, context)
     })
 }
 
@@ -415,7 +438,7 @@ pub fn restore_removed(
             check_object(tx, scope, r.target, "wiki_profile", "target_id")?;
             validate_change(tx, &r, scope, world, SpanSource::Stored)?;
         }
-        Ok(())
+        shift::refresh(tx, None, context)
     })
 }
 

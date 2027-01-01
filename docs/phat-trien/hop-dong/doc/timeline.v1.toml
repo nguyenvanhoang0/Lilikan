@@ -16,6 +16,17 @@ tham_so = { context_id = "Id", from_chapter_id = "Id?", to_chapter_id = "Id?" }
 ket_qua = "NarrativeUnit[]"
 nguon = ["chapter_placements.chapter_id", "chapter_placements.sort_key", "tl_scenes.scene_id", "tl_scenes.plan_sort_key", "tl_scene_parts.part_order", "tl_scene_parts.prose_anchor_id", "anchor_revisions.doc_id"]
 
+[phuong_thuc.unit_places]
+mo_ta = """
+Như narrative_units của cả nhánh, kèm mục ở Lưu trữ còn giữ chỗ (archived là true), xếp theo chỗ cũ (P-G71).
+Mục đang dùng có đúng index của narrative_units. Mục ở Lưu trữ không chiếm chỗ: index của nó là của đơn vị còn lại ngay sau nó, không còn đơn vị nào thì lớn hơn index cuối một.
+archived khi chính cảnh, Chương, hay Quyển chứa Chương đang ở Lưu trữ. Mục đã xóa vĩnh viễn, đã tách khỏi mạch, cảnh đã cắt và cảnh ở Lưu trữ chưa có bản văn thì không có.
+Chương đang dùng mà mọi cảnh ở Lưu trữ thì các cảnh ấy đứng trước đơn vị của chính Chương.
+"""
+tham_so = { context_id = "Id" }
+ket_qua = "UnitPlace[]"
+nguon = ["chapter_placements.chapter_id", "chapter_placements.sort_key", "chapters.detached", "volumes.detached", "objects.lifecycle", "tl_scenes.scene_id", "tl_scenes.plan_sort_key", "tl_scene_parts.prose_anchor_id", "anchor_revisions.doc_id"]
+
 [phuong_thuc.scene_get]
 mo_ta = "Thông tin cảnh theo danh sách ID"
 tham_so = { context_id = "Id", ids = "Id[] (1–500)" }

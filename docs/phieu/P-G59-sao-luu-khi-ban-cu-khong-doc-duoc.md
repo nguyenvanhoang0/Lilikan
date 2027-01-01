@@ -7,7 +7,6 @@
 - **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7), Hợp đồng · **Mô phỏng** #1760 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 - **Gấp** (1/1): một bản sao lưu cũ không đọc được thì không tạo được bản mới; phải xong trước beta.
-- **Tạm giữ** (TL 1/1): chờ #1679, #1689, #1698, #1706 gộp, vì bốn PR đó đang sửa cùng `backup/` và Cài đặt. TL gỡ dòng này khi xong.
 
 ## Mục lục đọc
 
@@ -15,10 +14,10 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 430–580 | 430–580 | 462 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 146–261 | 146–261 | 514 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/backup/runner.rs` | dòng 80–170 | 80–170 | 312 |
-| 4 | `src-tauri/src/backup/automatic.rs` | dòng 326–394 | 326–394 | 286 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 430–580 | 430–580 | 496 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 146–261 | 146–261 | 543 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/backup/runner.rs` | dòng 80–170 | 80–170 | 308 |
+| 4 | `src-tauri/src/backup/automatic.rs` | dòng 326–394 | 326–394 | 272 |
 
 ## Mục tiêu
 

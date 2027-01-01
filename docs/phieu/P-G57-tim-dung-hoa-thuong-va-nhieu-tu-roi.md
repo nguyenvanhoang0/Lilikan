@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-31 08:30 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm.
-- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 37, 38 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 31/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2030.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0713-tim-kiem.md). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md). TL sửa 1/1 theo mô phỏng [#1911](https://github.com/nguyenvanhoang0/Lilikan/pull/1911).
+- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 37, 38 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 31/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2030.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0713-tim-kiem.md). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md). TL sửa 1/1 theo mô phỏng [#1911](https://github.com/nguyenvanhoang0/Lilikan/pull/1911). TL sửa 1/1 theo mô phỏng [#1927](https://github.com/nguyenvanhoang0/Lilikan/pull/1927).
 
-- **Làn** C · **Bước** Đợt 5 (10-8) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng, UI/UX · **Mô phỏng** #1911 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Làn** C · **Bước** Đợt 5 (10-8) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng, UI/UX · **Mô phỏng** #1927 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G08](P-G08-tim-kiem-dem-du-va-tai-trang-ke.md), [P-F39](P-F39-ket-qua-tim-mo-canh-chuong.md) ([P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md) đã gộp #1676); **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G57`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**7 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G57`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,6 +18,8 @@
 | 3 | `crates/lilikan-core/src/foundation/n5_search/matches.rs` | dòng 24–100 | 24–100 | 365 |
 | 4 | `src-tauri/src/search/wire.rs` | dòng 51–130 | 51–130 | 208 |
 | 5 | `app/src/lib/editor/find-match.ts` | dòng 1–117 | 1–117 | 590 |
+| 6 | `crates/lilikan-core/src/foundation/n5_search/matches.rs` | dòng 120–157 | 120–157 | 153 |
+| 7 | `crates/lilikan-core/src/foundation/n5_search/matches.rs` | dòng 300–366 | 300–366 | 285 |
 
 ## Mục tiêu
 
@@ -54,12 +56,12 @@ Tìm nhân vật Lan: gõ «Lan» ra cả «lan can», «lần», «lăn». Bấ
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n5_search/` và bộ thử; `src-tauri/src/search/`, `src-tauri/src/tests/search.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `search_query`, `search_chapter_counts`, phiếu cho phép), `docs/phat-trien/hop-dong/mau-tim/` (ca mẫu mới, không sửa ca cũ); `app/src/lib/features/search/`, `app/src/lib/editor/` (thanh Tìm), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh.
+`crates/lilikan-core/src/foundation/n5_search/` và bộ thử; `src-tauri/src/search/`, `src-tauri/src/tests/search.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `search_query`, `search_chapter_counts`, phiếu cho phép), `docs/phat-trien/hop-dong/mau-tim/` (ca mẫu mới, không sửa ca cũ); `app/src/lib/features/search/`, `app/src/lib/editor/` (thanh Tìm), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (một số, phiếu cho phép); tệp sinh.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
-- `search_query` **và** `search_chapter_counts` của [P-G08](P-G08-tim-kiem-dem-du-va-tai-trang-ke.md) nhận thêm hai cờ riêng `match_case`, `match_accents` và cách ghép từ `match_mode` (`phrase`, `all_terms`; trống thì tự chọn: có nháy kép thì `phrase`, từ hai từ thì `all_terms`). Cờ thứ tư `match_prefix` cho ca 9c, 9d: trống thì theo ngôn ngữ **của từng bài** (`docs.language_tag`: `en` khớp phần đầu của từ cuối, `vi` giữ trọn từ), `true` khi bấm lời mời ở ca 9d. Mọi trường mới vắng thì như nay. Nơi tìm cách gọi (ca 9b) gửi thẳng `phrase`, `match_prefix: false`. «Phân biệt hoa thường» bật cờ đầu; «Chỉ đúng «Lan»» bật cả hai, nên «Lăn» cũng bị loại.
+- `search_query` **và** `search_chapter_counts` của [P-G08](P-G08-tim-kiem-dem-du-va-tai-trang-ke.md) nhận thêm hai cờ riêng `match_case`, `match_accents` và cách ghép từ `match_mode` (`phrase`, `all_terms`; trống thì tự chọn: có nháy kép thì `phrase`, từ hai từ thì `all_terms`). Cờ thứ tư `match_prefix` cho ca 9c, 9d: trống thì theo ngôn ngữ **của từng bài** (`docs.language_tag`: `en` khớp phần đầu của từ cuối, `vi` giữ trọn từ), `true` khi bấm lời mời ở ca 9d. `match_case`, `match_accents` vắng thì như nay; `match_mode`, `match_prefix` vắng thì theo luật tự chọn vừa nêu. Ngôn ngữ đọc từ `docs` lúc dò kết quả, không đổi khuôn chỉ mục. Nơi tìm cách gọi (ca 9b) gửi thẳng `phrase`, `match_prefix: false`. «Phân biệt hoa thường» bật cờ đầu; «Chỉ đúng «Lan»» bật cả hai, nên «Lăn» cũng bị loại.
 - Kết quả **thêm** `matches_utf16` là danh sách vùng tô; `match_utf16` giữ nguyên, là vùng đầu và là chỗ mở tới.
 - Phân biệt hoa thường là bước lọc trên chữ gốc của đoạn đã khớp, vì chỉ mục đã gộp hoa thường; đếm trên phần đã lọc. Mức đếm 1.000 của P-C35 áp **sau** khi lọc; lọc mà phải đọc quá nhiều đoạn thì dừng và ghi «hơn …» như nay, không để tác giả chờ. Số đoạn đọc tối đa đặt ở `tham_so_mac_dinh.toml` (phiếu cho phép). Một ca so tổng của hai lệnh.
 - Câu có từ hai từ và không có nháy kép: «đủ từ», cụm liền nhau xếp trước. Đây là đổi mặc định cho câu nhiều từ: kể tên ca mẫu đổi thứ tự ở Bàn giao; không câu nào được **mất** kết quả đang có.

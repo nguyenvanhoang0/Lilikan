@@ -4,6 +4,7 @@
   bàn phím thì focus ở lại nút, trừ lệnh chèn. Chỗ chứa hẹp thì các nút cuối dồn vào ⋯.
 -->
 <script lang="ts">
+  import { iconTip } from "../ui/overlay/icon-tip.svelte";
   import { onMount, tick } from "svelte";
   import { t } from "../i18n/translate";
   import { nextIndex } from "../ui/basic/roving";
@@ -29,8 +30,8 @@
     docEditor: () => DocEditor | null;
     // Mở thanh tìm như Ctrl+F.
     onsearch: () => void;
-    // Vì sao không Doc nào sửa được, để nút mờ nêu lý do; `null` khi chỉ là chờ mở.
-    locked?: "vault" | "other_frame" | null;
+    // Vì sao chưa sửa được, để nút mờ nêu lý do; `null` khi chỉ là chờ mở.
+    locked?: "vault" | "other_frame" | "newer_version" | null;
   }
 
   let { docEditor, onsearch, locked = null }: Props = $props();
@@ -234,7 +235,7 @@
         data-slot={slot}
         class={slot}
         aria-label={labelOf(slot)}
-        title={tipOf(slot)}
+        {@attach iconTip(tipOf(slot))}
         aria-pressed={slot === "bold" || slot === "italic"
           ? snapshot[slot]
           : undefined}

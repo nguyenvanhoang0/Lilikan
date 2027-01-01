@@ -24,6 +24,8 @@
   }: Props = $props();
 
   let options: HTMLElement[] = $state([]);
+  // Không mục nào có cột đầu thì bỏ hẳn cột đó, không để khoảng trống ở đầu hàng.
+  const hasLead = $derived(items.some(({ lead }) => lead !== undefined));
 
   // Mục nhận Tab là mục đang chọn, không có thì mục đầu (một điểm dừng Tab cho cả danh sách).
   const focusIndex = $derived(
@@ -72,13 +74,14 @@
     <li
       bind:this={options[index]}
       class="option"
+      class:bare={!hasLead}
       role="option"
       aria-selected={item.id === selected}
       tabindex={index === focusIndex ? 0 : -1}
       onclick={() => handleClick(index)}
       onkeydown={(event) => void handleKeydown(event, index)}
     >
-      <span class="lead">{item.lead ?? ""}</span>
+      {#if hasLead}<span class="lead">{item.lead ?? ""}</span>{/if}
       <span class="text">{item.label}</span>
       <span class="meta">{item.meta ?? ""}</span>
     </li>
@@ -109,6 +112,10 @@
 
   .option:hover {
     background: var(--color-selected);
+  }
+
+  .option.bare {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .option[aria-selected="true"] {

@@ -67,7 +67,7 @@
         mapError={importError}
         onimport={(request: ImportRequest, form: ImportForm) =>
           session.start(request, form)}
-        onpick={() => session.reset()}
+        onpick={() => session.pickAgain()}
         onrecheck={() => session.recheck()}
         oncancel={() => void session.cancel()}
         ondismiss={() => session.dismiss()}
@@ -79,6 +79,7 @@
     <ImportStart
       error={work.error}
       found={work.found}
+      readOnly={app.readOnly()}
       mapError={importError}
       onpick={(source: VaultImportSource) => session.pick(source)}
       onchoose={(path: string) => session.choose(path)}

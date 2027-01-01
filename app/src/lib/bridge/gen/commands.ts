@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 2dc4b05f5bf0703086376be8c1383a6e34270c2149795bb48da0133f054f8243
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 6216ddf58439ca7964019a6b9771f0c388b3b54a1188a893370bce4316300ecf
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 import { invoke } from "@tauri-apps/api/core";
@@ -66,6 +66,8 @@ import type { CfgActivityMarkReq } from "../../types/gen/CfgActivityMarkReq";
 import type { CfgActivityMarkRes } from "../../types/gen/CfgActivityMarkRes";
 import type { CfgDiagMarkReq } from "../../types/gen/CfgDiagMarkReq";
 import type { CfgDiagMarkRes } from "../../types/gen/CfgDiagMarkRes";
+import type { CfgDiagReportGetReq } from "../../types/gen/CfgDiagReportGetReq";
+import type { CfgDiagReportGetRes } from "../../types/gen/CfgDiagReportGetRes";
 import type { CfgIncidentGetReq } from "../../types/gen/CfgIncidentGetReq";
 import type { CfgIncidentGetRes } from "../../types/gen/CfgIncidentGetRes";
 import type { CfgLocalGetReq } from "../../types/gen/CfgLocalGetReq";
@@ -110,6 +112,8 @@ import type { IdeaCopyReq } from "../../types/gen/IdeaCopyReq";
 import type { IdeaCopyRes } from "../../types/gen/IdeaCopyRes";
 import type { IdeaCreateReq } from "../../types/gen/IdeaCreateReq";
 import type { IdeaCreateRes } from "../../types/gen/IdeaCreateRes";
+import type { IdeaDraftCreateReq } from "../../types/gen/IdeaDraftCreateReq";
+import type { IdeaDraftCreateRes } from "../../types/gen/IdeaDraftCreateRes";
 import type { IdeaGetReq } from "../../types/gen/IdeaGetReq";
 import type { IdeaGetRes } from "../../types/gen/IdeaGetRes";
 import type { IdeaLifecycleSetReq } from "../../types/gen/IdeaLifecycleSetReq";
@@ -214,6 +218,12 @@ import type { LibChapterListReq } from "../../types/gen/LibChapterListReq";
 import type { LibChapterListRes } from "../../types/gen/LibChapterListRes";
 import type { LibChapterMoveReq } from "../../types/gen/LibChapterMoveReq";
 import type { LibChapterMoveRes } from "../../types/gen/LibChapterMoveRes";
+import type { LibChapterSplitReq } from "../../types/gen/LibChapterSplitReq";
+import type { LibChapterSplitRes } from "../../types/gen/LibChapterSplitRes";
+import type { LibChapterSplitPreviewReq } from "../../types/gen/LibChapterSplitPreviewReq";
+import type { LibChapterSplitPreviewRes } from "../../types/gen/LibChapterSplitPreviewRes";
+import type { LibChapterSplitUndoReq } from "../../types/gen/LibChapterSplitUndoReq";
+import type { LibChapterSplitUndoRes } from "../../types/gen/LibChapterSplitUndoRes";
 import type { LibChapterStagesGetReq } from "../../types/gen/LibChapterStagesGetReq";
 import type { LibChapterStagesGetRes } from "../../types/gen/LibChapterStagesGetRes";
 import type { LibChapterUpdateReq } from "../../types/gen/LibChapterUpdateReq";
@@ -241,6 +251,12 @@ import type { LibImageListRes } from "../../types/gen/LibImageListRes";
 import type { LibImageReadReq } from "../../types/gen/LibImageReadReq";
 import type { LibProgressConfirmReq } from "../../types/gen/LibProgressConfirmReq";
 import type { LibProgressConfirmRes } from "../../types/gen/LibProgressConfirmRes";
+import type { LibProgressConfirmManyReq } from "../../types/gen/LibProgressConfirmManyReq";
+import type { LibProgressConfirmManyRes } from "../../types/gen/LibProgressConfirmManyRes";
+import type { LibProgressConfirmManyPreviewReq } from "../../types/gen/LibProgressConfirmManyPreviewReq";
+import type { LibProgressConfirmManyPreviewRes } from "../../types/gen/LibProgressConfirmManyPreviewRes";
+import type { LibProgressConfirmManyUndoReq } from "../../types/gen/LibProgressConfirmManyUndoReq";
+import type { LibProgressConfirmManyUndoRes } from "../../types/gen/LibProgressConfirmManyUndoRes";
 import type { LibProgressGetReq } from "../../types/gen/LibProgressGetReq";
 import type { LibProgressGetRes } from "../../types/gen/LibProgressGetRes";
 import type { LibProgressRevokeReq } from "../../types/gen/LibProgressRevokeReq";
@@ -259,6 +275,8 @@ import type { LibStoryGetReq } from "../../types/gen/LibStoryGetReq";
 import type { LibStoryGetRes } from "../../types/gen/LibStoryGetRes";
 import type { LibStoryUpdateReq } from "../../types/gen/LibStoryUpdateReq";
 import type { LibStoryUpdateRes } from "../../types/gen/LibStoryUpdateRes";
+import type { LibVolumeChaptersMoveReq } from "../../types/gen/LibVolumeChaptersMoveReq";
+import type { LibVolumeChaptersMoveRes } from "../../types/gen/LibVolumeChaptersMoveRes";
 import type { LibVolumeCreateReq } from "../../types/gen/LibVolumeCreateReq";
 import type { LibVolumeCreateRes } from "../../types/gen/LibVolumeCreateRes";
 import type { LibVolumeDeleteReq } from "../../types/gen/LibVolumeDeleteReq";
@@ -427,6 +445,10 @@ import type { RelSkillTreeRestoreReq } from "../../types/gen/RelSkillTreeRestore
 import type { RelSkillTreeRestoreRes } from "../../types/gen/RelSkillTreeRestoreRes";
 import type { RelSpansSetReq } from "../../types/gen/RelSpansSetReq";
 import type { RelSpansSetRes } from "../../types/gen/RelSpansSetRes";
+import type { RelTransferReq } from "../../types/gen/RelTransferReq";
+import type { RelTransferRes } from "../../types/gen/RelTransferRes";
+import type { RelTransferUndoReq } from "../../types/gen/RelTransferUndoReq";
+import type { RelTransferUndoRes } from "../../types/gen/RelTransferUndoRes";
 import type { RelTypeCreateReq } from "../../types/gen/RelTypeCreateReq";
 import type { RelTypeCreateRes } from "../../types/gen/RelTypeCreateRes";
 import type { RelTypeListReq } from "../../types/gen/RelTypeListReq";
@@ -587,6 +609,8 @@ import type { VerRevisionGetReq } from "../../types/gen/VerRevisionGetReq";
 import type { VerRevisionGetRes } from "../../types/gen/VerRevisionGetRes";
 import type { VerSetMainReq } from "../../types/gen/VerSetMainReq";
 import type { VerSetMainRes } from "../../types/gen/VerSetMainRes";
+import type { VerSetWorkingReq } from "../../types/gen/VerSetWorkingReq";
+import type { VerSetWorkingRes } from "../../types/gen/VerSetWorkingRes";
 import type { WikiAliasAddReq } from "../../types/gen/WikiAliasAddReq";
 import type { WikiAliasAddRes } from "../../types/gen/WikiAliasAddRes";
 import type { WikiAliasEditReq } from "../../types/gen/WikiAliasEditReq";
@@ -647,6 +671,10 @@ import type { WikiProfileSummarySetReq } from "../../types/gen/WikiProfileSummar
 import type { WikiProfileSummarySetRes } from "../../types/gen/WikiProfileSummarySetRes";
 import type { WikiProfileTagSetReq } from "../../types/gen/WikiProfileTagSetReq";
 import type { WikiProfileTagSetRes } from "../../types/gen/WikiProfileTagSetRes";
+import type { WikiProfileTakeOverPreviewReq } from "../../types/gen/WikiProfileTakeOverPreviewReq";
+import type { WikiProfileTakeOverPreviewRes } from "../../types/gen/WikiProfileTakeOverPreviewRes";
+import type { WikiProfileTakeOverUndoReq } from "../../types/gen/WikiProfileTakeOverUndoReq";
+import type { WikiProfileTakeOverUndoRes } from "../../types/gen/WikiProfileTakeOverUndoRes";
 import type { WikiProfileTypesSetReq } from "../../types/gen/WikiProfileTypesSetReq";
 import type { WikiProfileTypesSetRes } from "../../types/gen/WikiProfileTypesSetRes";
 import type { WikiProfileUnshareReq } from "../../types/gen/WikiProfileUnshareReq";
@@ -851,6 +879,10 @@ export function cfgDiagMark(req: CfgDiagMarkReq): Promise<CfgDiagMarkRes> {
   return invoke<CfgDiagMarkRes>("cfg_diag_mark", { req }).catch(throwAppError);
 }
 
+export function cfgDiagReportGet(req: CfgDiagReportGetReq): Promise<CfgDiagReportGetRes> {
+  return invoke<CfgDiagReportGetRes>("cfg_diag_report_get", { req }).catch(throwAppError);
+}
+
 export function cfgIncidentGet(req: CfgIncidentGetReq): Promise<CfgIncidentGetRes> {
   return invoke<CfgIncidentGetRes>("cfg_incident_get", { req }).catch(throwAppError);
 }
@@ -949,6 +981,10 @@ export function ideaCopy(req: IdeaCopyReq): Promise<IdeaCopyRes> {
 
 export function ideaCreate(req: IdeaCreateReq): Promise<IdeaCreateRes> {
   return invoke<IdeaCreateRes>("idea_create", { req }).catch(throwAppError);
+}
+
+export function ideaDraftCreate(req: IdeaDraftCreateReq): Promise<IdeaDraftCreateRes> {
+  return invoke<IdeaDraftCreateRes>("idea_draft_create", { req }).catch(throwAppError);
 }
 
 export function ideaGet(req: IdeaGetReq): Promise<IdeaGetRes> {
@@ -1159,6 +1195,18 @@ export function libChapterMove(req: LibChapterMoveReq): Promise<LibChapterMoveRe
   return invoke<LibChapterMoveRes>("lib_chapter_move", { req }).catch(throwAppError);
 }
 
+export function libChapterSplit(req: LibChapterSplitReq): Promise<LibChapterSplitRes> {
+  return invoke<LibChapterSplitRes>("lib_chapter_split", { req }).catch(throwAppError);
+}
+
+export function libChapterSplitPreview(req: LibChapterSplitPreviewReq): Promise<LibChapterSplitPreviewRes> {
+  return invoke<LibChapterSplitPreviewRes>("lib_chapter_split_preview", { req }).catch(throwAppError);
+}
+
+export function libChapterSplitUndo(req: LibChapterSplitUndoReq): Promise<LibChapterSplitUndoRes> {
+  return invoke<LibChapterSplitUndoRes>("lib_chapter_split_undo", { req }).catch(throwAppError);
+}
+
 export function libChapterStagesGet(req: LibChapterStagesGetReq): Promise<LibChapterStagesGetRes> {
   return invoke<LibChapterStagesGetRes>("lib_chapter_stages_get", { req }).catch(throwAppError);
 }
@@ -1215,6 +1263,18 @@ export function libProgressConfirm(req: LibProgressConfirmReq): Promise<LibProgr
   return invoke<LibProgressConfirmRes>("lib_progress_confirm", { req }).catch(throwAppError);
 }
 
+export function libProgressConfirmMany(req: LibProgressConfirmManyReq): Promise<LibProgressConfirmManyRes> {
+  return invoke<LibProgressConfirmManyRes>("lib_progress_confirm_many", { req }).catch(throwAppError);
+}
+
+export function libProgressConfirmManyPreview(req: LibProgressConfirmManyPreviewReq): Promise<LibProgressConfirmManyPreviewRes> {
+  return invoke<LibProgressConfirmManyPreviewRes>("lib_progress_confirm_many_preview", { req }).catch(throwAppError);
+}
+
+export function libProgressConfirmManyUndo(req: LibProgressConfirmManyUndoReq): Promise<LibProgressConfirmManyUndoRes> {
+  return invoke<LibProgressConfirmManyUndoRes>("lib_progress_confirm_many_undo", { req }).catch(throwAppError);
+}
+
 export function libProgressGet(req: LibProgressGetReq): Promise<LibProgressGetRes> {
   return invoke<LibProgressGetRes>("lib_progress_get", { req }).catch(throwAppError);
 }
@@ -1249,6 +1309,10 @@ export function libStoryGet(req: LibStoryGetReq): Promise<LibStoryGetRes> {
 
 export function libStoryUpdate(req: LibStoryUpdateReq): Promise<LibStoryUpdateRes> {
   return invoke<LibStoryUpdateRes>("lib_story_update", { req }).catch(throwAppError);
+}
+
+export function libVolumeChaptersMove(req: LibVolumeChaptersMoveReq): Promise<LibVolumeChaptersMoveRes> {
+  return invoke<LibVolumeChaptersMoveRes>("lib_volume_chapters_move", { req }).catch(throwAppError);
 }
 
 export function libVolumeCreate(req: LibVolumeCreateReq): Promise<LibVolumeCreateRes> {
@@ -1587,6 +1651,14 @@ export function relSpansSet(req: RelSpansSetReq): Promise<RelSpansSetRes> {
   return invoke<RelSpansSetRes>("rel_spans_set", { req }).catch(throwAppError);
 }
 
+export function relTransfer(req: RelTransferReq): Promise<RelTransferRes> {
+  return invoke<RelTransferRes>("rel_transfer", { req }).catch(throwAppError);
+}
+
+export function relTransferUndo(req: RelTransferUndoReq): Promise<RelTransferUndoRes> {
+  return invoke<RelTransferUndoRes>("rel_transfer_undo", { req }).catch(throwAppError);
+}
+
 export function relTypeCreate(req: RelTypeCreateReq): Promise<RelTypeCreateRes> {
   return invoke<RelTypeCreateRes>("rel_type_create", { req }).catch(throwAppError);
 }
@@ -1919,6 +1991,10 @@ export function verSetMain(req: VerSetMainReq): Promise<VerSetMainRes> {
   return invoke<VerSetMainRes>("ver_set_main", { req }).catch(throwAppError);
 }
 
+export function verSetWorking(req: VerSetWorkingReq): Promise<VerSetWorkingRes> {
+  return invoke<VerSetWorkingRes>("ver_set_working", { req }).catch(throwAppError);
+}
+
 export function wikiAliasAdd(req: WikiAliasAddReq): Promise<WikiAliasAddRes> {
   return invoke<WikiAliasAddRes>("wiki_alias_add", { req }).catch(throwAppError);
 }
@@ -2037,6 +2113,14 @@ export function wikiProfileSummarySet(req: WikiProfileSummarySetReq): Promise<Wi
 
 export function wikiProfileTagSet(req: WikiProfileTagSetReq): Promise<WikiProfileTagSetRes> {
   return invoke<WikiProfileTagSetRes>("wiki_profile_tag_set", { req }).catch(throwAppError);
+}
+
+export function wikiProfileTakeOverPreview(req: WikiProfileTakeOverPreviewReq): Promise<WikiProfileTakeOverPreviewRes> {
+  return invoke<WikiProfileTakeOverPreviewRes>("wiki_profile_take_over_preview", { req }).catch(throwAppError);
+}
+
+export function wikiProfileTakeOverUndo(req: WikiProfileTakeOverUndoReq): Promise<WikiProfileTakeOverUndoRes> {
+  return invoke<WikiProfileTakeOverUndoRes>("wiki_profile_take_over_undo", { req }).catch(throwAppError);
 }
 
 export function wikiProfileTypesSet(req: WikiProfileTypesSetReq): Promise<WikiProfileTypesSetRes> {

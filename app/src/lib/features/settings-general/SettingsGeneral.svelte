@@ -3,6 +3,7 @@
 <script lang="ts">
   import { tick, untrack, type Snippet } from "svelte";
   import { t } from "../../i18n/translate";
+  import type { DiagFailureLine } from "../../types/gen/DiagFailureLine";
   import type { ViewState } from "../../shell/view-state";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import AppearanceGroup from "./AppearanceGroup.svelte";
@@ -40,6 +41,7 @@
     // Trang ngoài Cài đặt mà một mục Trợ giúp nói tới (phiếu P-F70).
     onopen?: (page: "archive" | "features") => void;
     readVersion?: () => Promise<AppVersion>;
+    readFailures?: () => Promise<readonly DiagFailureLine[]>;
     // Nội dung của hai nhóm do phiếu khác dựng (P-B78, P-B26); nhận cờ khóa lệnh ghi.
     write?: Snippet<[boolean]>;
     data?: Snippet<[boolean]>;
@@ -61,6 +63,7 @@
     onback,
     onopen,
     readVersion,
+    readFailures,
     write,
     data,
   }: Props = $props();
@@ -247,6 +250,7 @@
             {licenses}
             onopen={openPage}
             {readVersion}
+            {readFailures}
           />
         {/if}
       {/if}

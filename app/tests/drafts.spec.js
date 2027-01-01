@@ -1,7 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { PARAMS } from "../src/lib/types/gen/params";
-import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
+import {
+  installSampleHook,
+  isWorkingProbe,
+  sampleIpc,
+} from "./support/sample-ipc.js";
 import { paperName } from "./support/paper-name.js";
 
 // Tạo nháp và danh sách bản thảo (phiếu P-B59) trên bộ lệnh mẫu. Mỗi dòng Nghiệm thu một nhóm ca:
@@ -48,7 +52,8 @@ const ipc = (page) => sampleIpc((run, arg) => page.evaluate(run, arg));
 const calls = async (page, command) =>
   (await ipc(page).calls())
     .filter((call) => call.command === command)
-    .map((call) => call.req);
+    .map((call) => call.req)
+    .filter((req) => command !== "edDocOpen" || !isWorkingProbe(req));
 const heading = (page) => page.getByRole("heading", { level: 1 });
 const editor = (page) => page.getByRole("textbox", { name: "Vùng viết" });
 const button = (page, name) => page.getByRole("button", { name, exact: true });
@@ -149,7 +154,7 @@ test("B59-1 a named draft keeps its name and the Library action comes first", as
   await page.goto("/");
   const actions = page.getByRole("main").getByRole("button");
   await expect(actions.nth(0)).toHaveText("+ Tạo nháp");
-  await expect(actions.nth(1)).toHaveAccessibleName("Thêm thao tác Thư viện");
+  await expect(actions.nth(1)).toHaveAccessibleName("Lệnh của Thư viện");
   await expect(draftTab(page)).toHaveText("Bản thảo 1");
   await expect(rows(page)).toContainText("Ghi chép về Bến Gió");
   // Dải tab nằm dưới nhóm Truyện như bảng B1.

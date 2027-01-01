@@ -56,10 +56,16 @@
     const previous = main_auto ? null : main_version_id;
     const version = target.setMain(versionId);
     if (!version) return;
+    const working = versionOf(list, workingVersionId(list) ?? "");
     undoable = showToast({
       message: t(
-        versionId === null ? "versions.main.now" : "versions.main.done",
-        { version: versionNumber(version), main: versionNumber(version) },
+        versionId === null || working !== version
+          ? "versions.main.now"
+          : "versions.main.done",
+        {
+          version: versionNumber(working ?? version),
+          main: versionNumber(version),
+        },
       ),
       onundo: () => {
         const back = target.setMain(previous);
@@ -112,6 +118,9 @@
     {returnTo}
     oncreate={create}
     onsetmain={setMain}
+    onwork={(versionId: string) => {
+      if (store.reach(versionId)) store.setWorking(versionId);
+    }}
     onopen={open}
     oncompare={compare}
   />

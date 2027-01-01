@@ -29,9 +29,11 @@ const go = (page, hash) =>
 
 const createVersion = async (page, name = "") => {
   await button(column(page), "Tạo phiên bản…").click();
-  const box = dialog(page, "Lưu phiên bản");
-  await box.getByRole("textbox", { name: "Tên phiên bản" }).fill(name);
-  await button(box, "Lưu phiên bản").click();
+  const box = dialog(page, "Tạo phiên bản");
+  await box
+    .getByRole("textbox", { name: /^Tên cho v\d+ \(bản sẽ viết\)$/ })
+    .fill(name);
+  await button(box, "Tạo phiên bản").click();
   await expect(box).toHaveCount(0);
 };
 
@@ -41,7 +43,10 @@ const setMain = async (page, name) => {
     dialog(page, `Đặt ${name} làm bản chính`),
     "Đặt làm bản chính",
   ).click();
-  await expect(toast(page)).toContainText(`Đã đặt ${name} làm bản chính.`);
+  // Đang viết bản khác thì câu báo nói cả hai bản (P-F46).
+  await expect(toast(page)).toContainText(
+    new RegExp(`Đã đặt ${name} làm bản chính\\.|Bản chính là ${name}\\.`),
+  );
 };
 
 const position = (page) => page.locator("output");
@@ -102,13 +107,11 @@ test("the goal: create, write, walk the differences, set as main, undo", async (
   await expect(button(row(list, "v2"), "Đặt làm bản chính…")).toHaveCount(0);
 
   await button(toast(page), "Hoàn tác").click();
-  await expect(toast(page)).toContainText(
-    "Bản chính và chỗ đang viết đã về v1.",
-  );
+  await expect(toast(page)).toContainText("Bản chính đã về v1.");
   await expect(row(list, "v1")).toContainText("Bản chính");
   await expect(row(list, "v1")).not.toContainText("(tự động)");
-  await expect(row(list, "v1")).toContainText("Đang viết");
-  await expect(row(list, "v2")).not.toContainText("Đang viết");
+  await expect(row(list, "v2")).toContainText("Đang viết");
+  await expect(row(list, "v1")).not.toContainText("Đang viết");
 });
 
 test("undo returns to automatic: v1 without new text, v2 once v2 has some", async ({
@@ -122,7 +125,7 @@ test("undo returns to automatic: v1 without new text, v2 once v2 has some", asyn
   await button(toast(page), "Hoàn tác").click();
   await expect(toast(page)).toContainText("đã về v1.");
   await expect(row(list, "v1")).toContainText("Bản chính (tự động)");
-  await expect(row(list, "v1")).toContainText("Đang viết");
+  await expect(row(list, "v2")).toContainText("Đang viết");
 
   await createVersion(page);
   await go(page, "#/p/versions-sample?state=first&case=written");
@@ -164,7 +167,7 @@ test("the lower number is always on the left", async ({ page }) => {
   await createVersion(page);
   await createVersion(page);
   await go(page, "#/p/versions-sample?case=written");
-  await setMain(page, "v2");
+  await button(row(column(page), "v2"), "Viết bản này").click();
   const headings = page.locator("[data-feature-frame] h2");
 
   await button(row(column(page), "v3"), "So sánh").click();
@@ -359,7 +362,7 @@ test("leaving the comparison for another page does not pull focus later", async 
 test("each situation says its own sentence", async ({ page }) => {
   await page.goto(`${PAGE}?state=first`);
   await expect(column(page)).toContainText(
-    "Chưa có mốc để so sánh. Lưu một phiên bản để giữ lại bản đang viết.",
+    "Tạo phiên bản mới để giữ nguyên bản này rồi viết tiếp ở bản chép.",
   );
   // Kho chỉ đọc thì không lưu được, nên không khuyên lưu.
   await page.goto("about:blank");
@@ -402,11 +405,13 @@ for (const state of ["read_only", "busy"]) {
     const list = column(page);
     await createVersion(page);
     await button(list, "Tạo phiên bản…").click();
-    const create = dialog(page, "Lưu phiên bản");
-    const field = create.getByRole("textbox", { name: "Tên phiên bản" });
+    const create = dialog(page, "Tạo phiên bản");
+    const field = create.getByRole("textbox", {
+      name: /^Tên cho v\d+ \(bản sẽ viết\)$/,
+    });
     // Màn mẫu đổi trạng thái bằng địa chỉ, mà rời địa chỉ khi còn chữ ghi được thì app hỏi (P-F25): đổi trước, gõ sau.
     await go(page, `#/p/versions-sample?state=${state}`);
-    await expect(button(create, "Lưu phiên bản")).toBeDisabled();
+    await expect(button(create, "Tạo phiên bản")).toBeDisabled();
     await field.fill("Viết lại");
     await field.press("Enter");
     // Hộp còn mở và giữ tên đã gõ: kho ghi lại được thì lưu tiếp.
@@ -433,7 +438,7 @@ test("Escape closes both dialogs and returns focus to the button", async ({
   const create = button(column(page), "Tạo phiên bản…");
   await create.click();
   await expect(
-    page.getByRole("textbox", { name: "Tên phiên bản" }),
+    page.getByRole("textbox", { name: /^Tên cho v\d+ \(bản sẽ viết\)$/ }),
   ).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -464,7 +469,9 @@ test("Enter while composing Telex does not submit, a plain Enter does", async ({
 }) => {
   await page.goto(PAGE);
   await button(column(page), "Tạo phiên bản…").click();
-  const field = page.getByRole("textbox", { name: "Tên phiên bản" });
+  const field = page.getByRole("textbox", {
+    name: /^Tên cho v\d+ \(bản sẽ viết\)$/,
+  });
   await field.fill("Viết lại");
   await field.dispatchEvent("keydown", {
     key: "Enter",
@@ -499,7 +506,9 @@ test("the column fits at 240px without cutting a button", async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 700 });
   const panel = await openRail(page);
   await button(panel, "Tạo phiên bản…").click();
-  await page.getByRole("textbox", { name: "Tên phiên bản" }).press("Enter");
+  await page
+    .getByRole("textbox", { name: /^Tên cho v\d+ \(bản sẽ viết\)$/ })
+    .press("Enter");
   const grip = page.getByRole("separator");
   // Hộp trả focus trong sự kiện `close`, có thể tới sau `grip.focus()`: mỗi phím nhắm lại vào tay kéo. Bốn phím là đủ.
   for (let step = 0; step < 6; step += 1) await grip.press("ArrowRight");
@@ -537,11 +546,13 @@ test("a version created in the large window is in the column too", async ({
   await page.getByRole("menuitem", { name: "Mở cửa sổ lớn" }).click();
   const big = dialog(page, "Phiên bản");
   await button(big, "Tạo phiên bản…").click();
-  const field = page.getByRole("textbox", { name: "Tên phiên bản" });
+  const field = page.getByRole("textbox", {
+    name: /^Tên cho v\d+ \(bản sẽ viết\)$/,
+  });
   await field.fill("Từ cửa sổ lớn");
   await field.press("Enter");
   await expect(big).toContainText("Từ cửa sổ lớn");
-  await button(big, "Đóng về bảng").click();
+  await button(big, "Về bảng bên cạnh").click();
   await expect(panel).toContainText("Từ cửa sổ lớn");
 });
 

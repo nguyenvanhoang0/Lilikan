@@ -8,8 +8,8 @@ use crate::{
         n3_editor::{DocTarget, EdDocOpenReq, EdDocSaveReq, Editor, SaveKind},
         n4_versions::{
             VerCreateReq, VerCreateRes, VerCreateUndoReq, VerListReq, VerListRes, VerRenameReq,
-            VerSetMainReq, has_empty_history, ver_create, ver_create_undo, ver_list, ver_rename,
-            ver_set_main,
+            VerSetMainReq, VerSetWorkingReq, has_empty_history, ver_create, ver_create_undo,
+            ver_list, ver_rename, ver_set_main, ver_set_working,
         },
     },
 };
@@ -78,6 +78,14 @@ fn list(vault: &Vault, target: DocTarget) -> VerListRes {
         doc_id: target.doc_id,
     };
     ver_list(vault, req).unwrap()
+}
+
+// Danh sách phải có sau khi v3 bị bỏ: như trước lúc tạo, trừ số kế tiếp vì số của v3 không cấp lại.
+fn list_without_v3(vault: &Vault, target: DocTarget) -> VerListRes {
+    VerListRes {
+        next_version_no: Some(4),
+        ..list(vault, target)
+    }
 }
 
 fn write(vault: &Vault, target: DocTarget, text: &str) -> Uuid {
@@ -162,6 +170,14 @@ fn select(vault: &Vault, target: DocTarget, version_id: Uuid) {
         version_id: Some(version_id),
     };
     ver_set_main(vault, req, 6).unwrap();
+    let working = VerSetWorkingReq {
+        op_id: OpId::new(),
+        context_id: target.context_id,
+        doc_id: target.doc_id,
+        expected_rev: req.expected_rev,
+        version_id,
+    };
+    ver_set_working(vault, working, 6).unwrap();
 }
 
 /// Kết quả của từng mục, bỏ cột ID đích.
@@ -245,7 +261,7 @@ const KEPT: [(i64, Option<&str>); 2] = [(1, None), (2, Some("Sửa đoạn kết
 fn restore_keeps_labels_and_the_removed_mark() {
     let s = Story::new();
     let v = s.f.vault();
-    let before = list(v, s.target);
+    let before = list_without_v3(v, s.target);
     let v3 = create(v, s.target);
     undo(v, s.target, v3.version_id, before.working_revision_id);
 
@@ -260,7 +276,7 @@ fn restore_keeps_labels_and_the_removed_mark() {
 fn import_into_another_vault_keeps_the_removed_mark() {
     let s = Story::new();
     let v = s.f.vault();
-    let before = list(v, s.target);
+    let before = list_without_v3(v, s.target);
     let v3 = create(v, s.target);
     undo(v, s.target, v3.version_id, before.working_revision_id);
     let path = s.capture();
@@ -279,7 +295,7 @@ fn import_into_another_vault_keeps_the_removed_mark() {
 fn story_copy_keeps_labels_and_the_removed_mark() {
     let s = Story::new();
     let v = s.f.vault();
-    let before = list(v, s.target);
+    let before = list_without_v3(v, s.target);
     let v3 = create(v, s.target);
     undo(v, s.target, v3.version_id, before.working_revision_id);
 
@@ -384,7 +400,7 @@ fn an_unchanged_document_does_not_bring_back_a_removed_version() {
 fn an_older_package_does_not_bring_back_a_removed_version() {
     let s = Story::new();
     let v = s.f.vault();
-    let before = list(v, s.target);
+    let before = list_without_v3(v, s.target);
     let v3 = create(v, s.target);
     let other = empty();
     receive(&other, &s.capture(), None);

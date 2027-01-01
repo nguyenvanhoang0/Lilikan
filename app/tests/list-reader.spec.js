@@ -356,7 +356,7 @@ test.describe("search", () => {
     await expect(number(page)).toHaveText("3");
     await search(page).fill("bến đò");
     await expect(frame(page)).toContainText("Không có mục nào khớp «bến đò».");
-    await button(frame(page), "Xóa tìm").click();
+    await button(frame(page), "Xóa chữ đang tìm").click();
     await expect(search(page)).toHaveValue("");
     await expect(search(page)).toBeFocused();
     await expect(chosen(page)).toHaveAttribute("data-item", "c3");

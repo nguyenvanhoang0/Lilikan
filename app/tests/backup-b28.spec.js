@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import journalCases from "./backup-journal.json" with { type: "json" };
 import {
   freezePageClock,
   installSampleHook,
@@ -38,6 +39,7 @@ const EXPECTED_PUBLISHED_TEXT = (() => {
 async function startTauri(page, options = {}) {
   const initial = {
     destination: options.destination ?? "",
+    restoredJournal: options.restoredJournal ?? "restored",
     journal: options.journal ?? true,
     folderExists: options.folderExists ?? true,
     vaultSynced: options.vaultSynced ?? false,
@@ -274,7 +276,9 @@ async function startTauri(page, options = {}) {
                   directory: `${dest}\\gen-1`,
                   commit_seq: 42,
                   published_utc_ms: cfg.publishedUtcMs,
-                  journal_included: state.journal,
+                  journal: state.journal
+                    ? { status: "present", through_utc_ms: cfg.publishedUtcMs }
+                    : { status: "not_included" },
                 },
               ];
               state.jobs.set(jobId, {
@@ -296,6 +300,7 @@ async function startTauri(page, options = {}) {
                   unsupported_codecs: [],
                   diagnostic: null,
                   search_job_id: null,
+                  journal: cfg.restoredJournal,
                 },
                 error: null,
               });
@@ -547,7 +552,7 @@ test("restores a vault via Tauri commands and opens the new vault folder from re
         directory: "E:\\Sao lưu\\gen-1",
         commit_seq: 42,
         published_utc_ms: PUBLISHED_UTC_MS,
-        journal_included: true,
+        journal: { status: "present", through_utc_ms: PUBLISHED_UTC_MS },
       },
     ],
   });
@@ -845,21 +850,21 @@ const THREE_GENERATIONS = [
     directory: "E:\\Sao lưu\\gen-290",
     commit_seq: 290,
     published_utc_ms: PUBLISHED_UTC_MS - 172_800_000,
-    journal_included: true,
+    journal: { status: "present", through_utc_ms: PUBLISHED_UTC_MS },
   },
   {
     id: ID(355),
     directory: "E:\\Sao lưu\\gen-355",
     commit_seq: 355,
     published_utc_ms: PUBLISHED_UTC_MS - 86_400_000,
-    journal_included: true,
+    journal: { status: "present", through_utc_ms: PUBLISHED_UTC_MS },
   },
   {
     id: ID(412),
     directory: "E:\\Sao lưu\\gen-412",
     commit_seq: 412,
     published_utc_ms: PUBLISHED_UTC_MS,
-    journal_included: true,
+    journal: { status: "present", through_utc_ms: PUBLISHED_UTC_MS },
   },
 ];
 
@@ -969,4 +974,146 @@ test("dismissing destination picker with null does not write cfg_local_set", asy
     "D:\\Sao lưu cũ",
   );
   await expect(dialog(page)).toHaveCount(0);
+});
+
+// P-G65, ca 1c, 3, 4, 4b, 4c, 6: chữ của hộp theo đúng tệp mẫu mà bộ thử Rust so với lõi thật.
+const JOURNAL_THROUGH = PUBLISHED_UTC_MS - 3_600_000;
+const throughText = (utcMs, year) => {
+  const date = new Date(utcMs);
+  const two = (value) => String(value).padStart(2, "0");
+  const day = `${two(date.getDate())}/${two(date.getMonth() + 1)}${year ? `/${date.getFullYear()}` : ""}`;
+  return `Nhật ký tới ${day} ${two(date.getHours())}:${two(date.getMinutes())}`;
+};
+const JOURNAL_TEXT = {
+  present: throughText(JOURNAL_THROUGH, false),
+  damaged: "Nhật ký hỏng",
+  missing: "Không có nhật ký",
+  not_included: "Không kèm nhật ký",
+};
+const RESULT_TEXT = {
+  restored: "Nhật ký cá nhân Đã phục hồi",
+  damaged:
+    "Nhật ký chưa phục hồi được, còn trong bản sao lưu. Tệp nhật ký ở đó bị hỏng.",
+  missing: "Nhật ký chưa phục hồi được. Bản sao lưu không còn tệp nhật ký.",
+  unreadable:
+    "Nhật ký chưa phục hồi được, còn trong bản sao lưu. Chưa đọc được tệp nhật ký ở nơi lưu.",
+  not_included: "Bản sao lưu không kèm nhật ký",
+  format_newer:
+    "Nhật ký chưa phục hồi được, còn trong bản sao lưu. Cần cập nhật Lilikan để đọc nhật ký này.",
+};
+
+for (const { journal, result } of [
+  ...journalCases,
+  // Danh sách chưa mở tệp nên không biết nhật ký do app mới hơn tạo; chỉ biên nhận nói được.
+  { journal: { status: "present" }, result: "format_newer" },
+  // Tệp đọc được lúc liệt kê rồi không đọc được nữa khi phục hồi, như khi ổ bị rút.
+  { journal: { status: "present" }, result: "unreadable" },
+]) {
+  test(`restore dialog tells the journal truth: ${journal.status} then ${result}`, async ({
+    page,
+  }) => {
+    const listed = { ...journal };
+    if (listed.status === "present") listed.through_utc_ms = JOURNAL_THROUGH;
+    await startTauri(page, {
+      destination: "E:\\Sao lưu",
+      restoredFolder: "E:\\Viết\\Kho phục hồi",
+      restoredJournal: result,
+      generations: [
+        {
+          id: ID(99),
+          directory: "E:\\Sao lưu\\gen-1",
+          commit_seq: 42,
+          published_utc_ms: PUBLISHED_UTC_MS,
+          journal: listed,
+        },
+      ],
+    });
+    await button(page, "Phục hồi toàn Thư viện…").click();
+    await expect(dialog(page)).toContainText(
+      `Mốc 42 · ${JOURNAL_TEXT[journal.status]}`,
+    );
+    await button(dialog(page), "Tiếp").click();
+    await expect(dialog(page)).toContainText(
+      `Nhật ký cá nhân ${JOURNAL_TEXT[journal.status]}`,
+    );
+    await button(dialog(page), "Phục hồi").click();
+    await expect(dialog(page)).toContainText(RESULT_TEXT[result]);
+  });
+}
+
+test("restore dialog names the year of a journal older than its backup", async ({
+  page,
+}) => {
+  const through = PUBLISHED_UTC_MS - 60 * 86_400_000;
+  await startTauri(page, {
+    destination: "E:\\Sao lưu",
+    generations: [
+      {
+        id: ID(99),
+        directory: "E:\\Sao lưu\\gen-1",
+        commit_seq: 42,
+        published_utc_ms: PUBLISHED_UTC_MS,
+        journal: { status: "present", through_utc_ms: through },
+      },
+    ],
+  });
+  await button(page, "Phục hồi toàn Thư viện…").click();
+  await expect(dialog(page)).toContainText(throughText(through, true));
+});
+
+test("sample bridge answers journals like the real core", async ({ page }) => {
+  await page.goto("/");
+  const answer = await page.evaluate(async () => {
+    const { sampleBackup } = await import("/src/lib/bridge/sample-backup.ts");
+    const { commands } = sampleBackup(sessionStorage, {}, () => []);
+    const rows = [];
+    for (const included of [true, false]) {
+      await commands.cfgLocalSet({
+        op_id: crypto.randomUUID(),
+        key: "journal.in_backup",
+        target: null,
+        value: included,
+      });
+      const run = async (submitted) => {
+        const { job_id } = await submitted;
+        let status;
+        do {
+          await new Promise((resolve) => setTimeout(resolve, 20));
+          status = await commands.vaultJobStatus({ job_id });
+        } while (status.phase === "queued" || status.phase === "running");
+        return status;
+      };
+      const scope = { kind: "library" };
+      await run(
+        commands.vaultBackupNow({
+          op_id: crypto.randomUUID(),
+          destination: null,
+          scope,
+        }),
+      );
+      const listing = await commands.vaultBackupList({
+        destination: null,
+        scope,
+      });
+      const newest = listing.generations.reduce((a, b) =>
+        a.commit_seq > b.commit_seq ? a : b,
+      );
+      const restored = await run(
+        commands.vaultBackupRestore({
+          op_id: crypto.randomUUID(),
+          package_directory: newest.directory,
+          vault_folder: `E:\\Viết\\Kho ${included}`,
+        }),
+      );
+      const journal = { ...newest.journal };
+      if ("through_utc_ms" in journal) journal.through_utc_ms = 0;
+      rows.push({ journal, result: restored.receipt?.journal });
+    }
+    return rows;
+  });
+  expect(answer).toEqual(
+    journalCases.filter(({ journal }) =>
+      ["present", "not_included"].includes(journal.status),
+    ),
+  );
 });

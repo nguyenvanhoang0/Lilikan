@@ -142,6 +142,8 @@
 
   $effect(() => {
     void visit;
+    // Bản chính tự động theo bản vừa lưu có chữ mới.
+    void savedAt;
     void versionWrites;
     const key = docKey;
     if (key === null) {

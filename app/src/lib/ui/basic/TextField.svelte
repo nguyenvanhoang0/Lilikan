@@ -11,6 +11,8 @@
     required?: boolean;
     disabled?: boolean;
     oninput?: (value: string) => void;
+    // Rời ô sau khi đã sửa.
+    onchange?: () => void;
   }
 
   let {
@@ -21,6 +23,7 @@
     required = false,
     disabled = false,
     oninput,
+    onchange,
   }: Props = $props();
 
   const id = $props.id();
@@ -52,6 +55,7 @@
     aria-invalid={error ? true : undefined}
     aria-describedby={describedBy}
     oninput={() => oninput?.(value)}
+    onchange={() => onchange?.()}
   />
   {#if error}
     <p id={errorId} class="error">{error}</p>
