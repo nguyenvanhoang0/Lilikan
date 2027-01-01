@@ -22,8 +22,10 @@ use crate::{
 /// Lệnh IPC của Ý tưởng.
 pub mod commands;
 mod copy;
+mod draft_moves;
 mod ideas;
 mod lifecycle;
+mod link_target;
 mod package;
 mod placement;
 mod review;
@@ -38,6 +40,7 @@ mod use_targets;
 mod uses;
 
 pub use copy::{copy_idea, share_idea, unshare_idea};
+pub use draft_moves::IdeaDraftMoves;
 pub use ideas::{
     CreateIdea, EditIdea, Idea, IdeaCursor, IdeaSource, IdeaSummary, ListIdeas, create_idea,
     edit_idea, list_ideas, read_idea,

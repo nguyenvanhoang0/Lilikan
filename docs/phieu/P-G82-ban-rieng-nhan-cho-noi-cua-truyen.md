@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2027-01-01 07:45 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki, tên trong bài, mọi hộp có «Sao chép để chỉnh riêng».
-- **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 47 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). MD-308. TL sửa 31/12 theo mô phỏng [#1785](https://github.com/nguyenvanhoang0/Lilikan/pull/1785). TL sửa 1/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0730.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 47 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). MD-308. TL sửa 31/12 theo mô phỏng [#1785](https://github.com/nguyenvanhoang0/Lilikan/pull/1785). TL sửa 1/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0730.md). TL sửa 31/12 theo mô phỏng [#1792](https://github.com/nguyenvanhoang0/Lilikan/pull/1792).
 
-- **Làn** D · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10), Hợp đồng · **Mô phỏng** #1785 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10), Hợp đồng · **Mô phỏng** #1792 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-F16](P-F16-ho-so-dung-chung-vao-truyen.md) đã gộp) ([P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) đã gộp); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md)
 
 ## Mục lục đọc
 
-**11 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G82`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**14 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G82`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -24,6 +24,9 @@
 | 9 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 100–183 | 100–183 | 391 |
 | 10 | `crates/lilikan-core/src/modules/m02_wiki/copy/fields.rs` | dòng 1–182 | 1–182 | 701 |
 | 11 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 190–262 | 190–262 | 279 |
+| 12 | `crates/lilikan-core/src/modules/m06_prop/merge.rs` | dòng 501–528 | 501–528 | 60 |
+| 13 | `src-tauri/src/wiki.rs` | dòng 29–34 | 29–34 | 29 |
+| 14 | `crates/lilikan-core/src/foundation/n1_vault/core_events.rs` | dòng 51–96 | 51–96 | 124 |
 
 ## Mục tiêu
 
@@ -52,9 +55,9 @@
 | 9 | Hoàn tác | — | mọi chỗ về bản chung, Truyện dùng lại bản chung, bản riêng vào Lưu trữ |
 | 9a | Hoàn tác khi bản chung đã vào Lưu trữ, hay đã mất | — | `conflict.state`, không ghi |
 | 9d | Hoàn tác một bản sao thường (không `take_over`) | — | `conflict.state` |
-| 9b | Hoàn tác khi bản riêng đã có quan hệ, cấp bậc, mệnh đề, dữ kiện theo mốc | — | `conflict.state` kèm loại đang giữ; không ghi gì |
+| 9b | Hoàn tác khi bản riêng đã có quan hệ, cấp bậc, kỹ năng, mệnh đề, dữ kiện theo mốc | — | `conflict.state` kèm loại đang giữ; không ghi gì |
 | 9c | Hoàn tác khi bản riêng có thêm tên mới, đã nối vài chỗ bằng tên đó | — | các chỗ đó cũng về bản chung, để trống phần «nối bằng tên nào» |
-| 10 | Mất phản hồi, gửi lại cùng `op_id` | sau khi ghi | một bản riêng, số chuyển trả lại trống kèm `replayed` như nay |
+| 10 | Mất phản hồi, gửi lại cùng `op_id` | sau khi ghi | một bản riêng, `moved` trống kèm `replayed` như nay |
 | 11 | Ngắt giữa lượt | sau khi chép, trước khi chuyển | không có gì đổi |
 | 12 | Sao lưu, phục hồi, nhập gói sau đó | — | như đã chuyển |
 | 13 | 5.000 chỗ nối | — | ghi số đo |
@@ -70,8 +73,9 @@
 - Lệnh đọc `wiki_profile_take_over_preview` và lệnh `wiki_profile_take_over_undo` { `op_id`, `copy_op_id` }.
 - Chuyển chỗ nối là đổi `profile_id`, `name_id` tại chỗ ở `wiki_text_links` cho **mọi** lần gắn thuộc Truyện đó, không tạo lần gắn mới. Ghép tên cũ với tên mới theo cặp lúc chép, không dò lại bằng chữ; tên cũ thuộc một hồ sơ từng gộp vào bản chung (ca 3 gặp ca 6) thì ghép theo chữ và ngôn ngữ, không có thì để trống.
 - Số ở bản xem trước và `moved` là số hàng **sẽ đổi thật**, gồm cả chỗ cần gắn lại và lần gắn cũ; khác số «đang dùng» của `scope.rs`.
-- **Nhớ cho Hoàn tác:** dấu nguồn không ghi lượt có `take_over` hay không, và trước đó Truyện có dùng bản chung hay không. Ghi hai điều này ở một sự kiện `core_events` mang `op_id`, theo mẫu `m01_idea/ideas.rs`; không thấy sự kiện (bản sao thường, đã quá 90 ngày) thì `conflict.state`. Hoàn tác đưa mọi chỗ và mọi trường của Truyện đang trỏ bản riêng về bản chung, tên ghép theo chữ và ngôn ngữ. Gửi lại cùng `op_id`: thành công, không ghi.
-- Ca 9b: M2 không đọc bảng của mô-đun khác, hỏi qua một hàm đọc mới của `ProfileMergeHook`, trả các loại đang giữ **một** hồ sơ. Không dùng `survey`: hàm đó đếm theo cặp nguồn, đích nên bỏ sót bậc, kỹ năng, dữ kiện.
+- **Nhớ cho Hoàn tác:** dấu nguồn không ghi lượt có `take_over` hay không, và trước đó Truyện có dùng bản chung hay không. Ghi hai điều này ở một sự kiện `core_events` mang `op_id`, theo mẫu `m01_idea/ideas.rs`; không thấy sự kiện (bản sao thường, đã quá 90 ngày) thì `conflict.state`. Hoàn tác đưa mọi chỗ và mọi trường của Truyện đang trỏ bản riêng về bản chung, tên ghép theo chữ và ngôn ngữ. Gửi lại cùng `op_id`: thành công, không ghi; cùng `op_id` mà khác bản riêng thì `conflict.state`, như `n1_vault/archive.rs`. Sự kiện không đi theo gói: phục hồi hay nhập sang máy khác rồi thì Hoàn tác trả `conflict.state`.
+- **Ca 7c:** áp cho mọi lượt chép vào Truyện, có `take_over` hay không. Trường trỏ tới một hồ sơ Dùng chung (đi theo lượt gộp): Truyện có **đúng một** bản riêng đang dùng của hồ sơ đó thì trỏ sang bản riêng; có từ hai bản thì vào `omitted_refs` như đang làm, mang tên hồ sơ chung; không có thì như nay. Bản ở Lưu trữ hay đã xóa không tính.
+- Ca 9b: M2 không đọc bảng của mô-đun khác, hỏi qua một hàm đọc mới của `ProfileMergeHook`, trả các loại đang giữ **một** hồ sơ. Không dùng `survey`: hàm đó đếm theo cặp nguồn, đích nên bỏ sót bậc, kỹ năng, dữ kiện. Kiểm đúng các bảng mà lượt gộp đang chuyển; dữ kiện đã gỡ không tính.
 - Thuật ngữ bản dịch chỉ nhận hồ sơ của chính Truyện, nên không có gì phải chuyển.
 - Phát `PROFILE_CHANGED` cho bản riêng và báo chỉ mục như lượt gộp. Nguồn trích (`wiki_citations`) do lượt chép lo, như nay.
 - [P-E42](P-E42-noi-man-menh-de.md), [P-E44](P-E44-noi-wiki-x-timeline.md), [P-F24](P-F24-nhap-he-bac-va-ky-nang.md) dùng cùng nút: gửi `take_over`. [P-G47](P-G47-ten-khac-chi-khac-dau-va-ten-song-qua-tach-doan.md) (#1753) cũng sửa `text_links.rs`: bên gộp sau lấy `main`.
@@ -94,7 +98,7 @@
 
 ## Không làm
 
-Đổi phần nội dung được chép của `copy_profile`.
+Đổi phần nội dung được chép của `copy_profile`, trừ **đích** của trường trỏ hồ sơ theo ca 7c.
 
 ## Bàn giao
 

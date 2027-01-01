@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 06:05 (UTC+07:00)
 - **Ảnh hưởng đến** Lưu trữ, Thư viện, mọi nút «Xem trong Lưu trữ».
-- **Bản sửa của** Không có. HD-431 (mức đỏ) đến HD-434 ở [đối chiếu thiết kế 1/1 5:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0510-luu-tru.md). Viết riêng thay vì thêm vào [P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md), vì phiếu đó còn chờ [P-G31](P-G31-luu-tru-ca-truyen.md). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md). TL sửa 1/1 theo [đối chiếu thiết kế 1/1 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0712-bang-lenh.md).
+- **Bản sửa của** Không có. HD-431 (mức đỏ) đến HD-434 ở [đối chiếu thiết kế 1/1 5:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0510-luu-tru.md). Viết riêng thay vì thêm vào [P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md), vì phiếu đó còn chờ [P-G31](P-G31-luu-tru-ca-truyen.md). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md). TL sửa 1/1 theo [đối chiếu thiết kế 1/1 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0712-bang-lenh.md). Hàng 9 đến 14 từ [đối chiếu giao diện 1/1 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1010-thu-vien.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -36,10 +36,16 @@
 | 7 | Mọi nút «Xem trong Lưu trữ» và lệnh «Mở Lưu trữ» | mở **Thư viện ở tab Lưu trữ**, mục được chọn, có tiêu đề và hàng tab; Lùi về nơi vừa đứng. Trang riêng `#/p/archive` chuyển sang tab này |
 | 7b | Lệnh «Mở Wiki», «Mở Ý tưởng», «Mở Timeline» ở Bảng lệnh (HD-441) | cũng mở **Thư viện ở đúng tab**, có tiêu đề và hàng tab, như ca 7. Nay ra trang riêng không tiêu đề, không nút về |
 | 8 | Kho chỉ đọc, ở tab Lưu trữ, Wiki, Timeline của Thư viện | **một** dải «Kho đang mở chỉ đọc…» |
+| 9 | Dòng Viết tiếp ở đầu Thư viện (HD-453) | có tên Truyện: «Viết tiếp · Mùa gió chướng · Chương 12 · Cầu Bến Gió»; hẹp thì cắt tên Chương, chú giải đủ. B1, A0 vẽ thiếu tên Truyện: ghi Chỗ lệch |
+| 10 | Kệ có ba trang, bấm «Trang sau» (HD-454) | trang mới hiện xong thì đầu khu Truyện ở đỉnh khung nhìn, focus vẫn ở nút. Nay đứng nguyên ở cuối Kệ |
+| 11 | Tạo Truyện lỗi vì kho bận (HD-455) | câu báo dưới hàng nút, nút không dời chỗ; có «Thử lại»; đổi điều kiện Kệ thì câu báo mất |
+| 12 | Bìa trên thẻ (HD-456) | chạm ba mép thẻ, chỉ phần chữ có đệm; Tương phản cao có viền bìa |
+| 13 | Hàng đầu khu Truyện, dòng giải thích bản thảo, tab (HD-457) | nhãn nằm trong ô tìm, khung chờ cùng chiều cao với khung thật; dưới dòng giải thích có 12 px; số ở tab 12 px màu nhạt, mỗi tab một biểu tượng như B1 |
+| 14 | Đang tìm Truyện (HD-458) | tiêu đề giữ «Truyện», cạnh đó «2 Truyện khớp» có `role="status"`; không khớp cũng đọc được |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/archive/`, `app/src/lib/features/library/`, `app/src/app/` (nơi mở Lưu trữ, dải chỉ đọc của tab), `app/src/lib/features/wiki-browse/`, `timeline/` (chỉ dải chỉ đọc khi là tab), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+`app/src/lib/features/archive/`, `app/src/lib/features/library/`, `app/src/app/` (`LiveResumeCard.svelte`, nơi mở Lưu trữ, dải chỉ đọc của tab), `app/src/lib/features/wiki-browse/`, `timeline/` (chỉ dải chỉ đọc khi là tab), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
 
 ## Hợp đồng
 

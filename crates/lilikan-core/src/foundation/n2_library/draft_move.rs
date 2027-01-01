@@ -1,5 +1,7 @@
 //! Dời Bản thảo độc lập từ Thư viện vào Truyện, giữ ID, lịch sử và chỗ viết (P-A52).
 
+use std::collections::BTreeMap;
+
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -7,6 +9,7 @@ use ts_rs::TS;
 use uuid::Uuid;
 
 use super::{
+    draft_move_hook::{DraftMoveHook, DraftRelocation},
     draft_placement::{place_draft, read_placement, require_draft_volume},
     storage::{require_active, story_context},
     structure::{Change, publish_draft_move, record_changes},
@@ -48,12 +51,13 @@ pub struct LibDraftMoveRes {
 
 /// Dời Bản thảo vào cuối chỗ chứa đích trong một giao dịch. Nguồn hoặc đích sai trả
 /// `input.invalid`, không còn dùng được trả `notfound.*`. Khung đang giữ quyền sửa Doc trả
-/// `conflict.edit_rights`. Còn bản cứu, còn dữ liệu mô-đun hoặc dùng lại mã lượt cho yêu cầu khác
-/// trả `conflict.state`. Dùng cùng `Editor` với các khung để thấy quyền đang cấp.
+/// `conflict.edit_rights`. Còn bản cứu, còn dữ liệu của mô-đun không có trong `hooks` hoặc dùng lại
+/// mã lượt cho yêu cầu khác trả `conflict.state`. Dùng cùng `Editor` với các khung để thấy quyền đang cấp.
 pub fn lib_draft_move(
     editor: &Editor,
     req: LibDraftMoveReq,
     now: UtcMs,
+    hooks: &[&dyn DraftMoveHook],
 ) -> Result<LibDraftMoveRes, AppError> {
     editor.with_draft_move(req.doc_id, |tx, is_editing| {
         // Lượt đã xong phải nhận lại được cả khi Doc đang mở để viết ở chỗ mới.
@@ -76,8 +80,8 @@ pub fn lib_draft_move(
             return Err(AppError::new("conflict.state")
                 .with_detail("Draft has an unresolved rescue buffer"));
         }
-        require_no_module_data(tx, source)?;
-        move_draft(tx, req, library, to, now)?;
+        require_no_module_data(tx, source, hooks)?;
+        move_draft(tx, req, library, to, now, hooks)?;
         Ok(LibDraftMoveRes { context_id: to })
     })
 }
@@ -88,20 +92,36 @@ fn move_draft(
     library: Uuid,
     to: ContextId,
     now: UtcMs,
+    hooks: &[&dyn DraftMoveHook],
 ) -> Result<(), AppError> {
     let from = req.from_context_id;
     let (old_volume, old_key) = read_placement(tx, from, req.doc_id)?.unzip();
     change_context(tx, req.doc_id, (from, library), (to, req.story_id.0), now)?;
+    let shared = enter_story(
+        tx,
+        &DraftRelocation {
+            doc_id: req.doc_id,
+            from,
+            to,
+            story_id: req.story_id,
+            now,
+        },
+        hooks,
+    )?;
     let sort_key = place_draft(tx, to, req.doc_id, req.story_id, req.volume_id)?;
+    let mut after = json!({
+        "context_id": to, "volume_id": req.volume_id, "sort_key": sort_key
+    });
+    if !shared.is_empty() {
+        after["shared"] = json!(shared);
+    }
     let change = Change {
         object_id: req.doc_id.0,
         kind: "doc",
         before: Some(json!({
             "context_id": from, "volume_id": old_volume.flatten(), "sort_key": old_key
         })),
-        after: Some(json!({
-            "context_id": to, "volume_id": req.volume_id, "sort_key": sort_key
-        })),
+        after: Some(after),
         neighbors: None,
     };
     record_changes(tx, req.op_id, to, "move", &[change], now)?;
@@ -116,6 +136,31 @@ fn move_draft(
     )?;
     breakpoint!("n2.draft_move.before_commit");
     Ok(())
+}
+
+/// Đối tượng Thư viện mà Truyện nhận dùng chung vì một lượt dời, theo mã mô-đun. Nằm trong lịch sử cấu
+/// trúc của lượt đó; lượt ghi trước P-G75 không có thì coi là trống.
+pub(super) type SharedByMove = BTreeMap<String, Vec<Uuid>>;
+
+/// Cho mọi mô-đun đã đăng ký chuyển dữ liệu theo Bản thảo vừa vào Truyện.
+pub(super) fn enter_story(
+    tx: &Transaction<'_>,
+    draft: &DraftRelocation,
+    hooks: &[&dyn DraftMoveHook],
+) -> Result<SharedByMove, AppError> {
+    let mut shared = SharedByMove::new();
+    for hook in hooks {
+        let added = hook.enter_story(tx, draft)?;
+        if !added.is_empty() {
+            shared.insert(hook.module().into(), added);
+        }
+    }
+    Ok(shared)
+}
+
+/// Mã các mô-đun đã đăng ký điểm nối.
+pub(super) fn carried_modules(hooks: &[&dyn DraftMoveHook]) -> Vec<&'static str> {
+    hooks.iter().map(|hook| hook.module()).collect()
 }
 
 /// Chuyển Doc cùng đầu, chủ sở hữu và dữ liệu nền theo ngữ cảnh sang nơi khác, bỏ chỗ xếp cũ. Mỗi nơi
@@ -186,9 +231,18 @@ pub(super) fn require_library_draft(
     Ok(library)
 }
 
-/// V0 chưa chuyển dữ liệu của mô-đun, nên từ chối và nêu mã từng mô-đun còn giữ.
-fn require_no_module_data(conn: &Connection, source: DocTarget) -> Result<(), AppError> {
-    let modules = module_references(conn, source.context_id, source.doc_id)?;
+/// Mô-đun không có điểm nối thì chưa chuyển được dữ liệu, nên từ chối và nêu mã từng mô-đun còn giữ.
+fn require_no_module_data(
+    conn: &Connection,
+    source: DocTarget,
+    hooks: &[&dyn DraftMoveHook],
+) -> Result<(), AppError> {
+    let modules = module_references(
+        conn,
+        source.context_id,
+        source.doc_id,
+        &carried_modules(hooks),
+    )?;
     if modules.is_empty() {
         return Ok(());
     }
