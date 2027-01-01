@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G76`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G76`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 1–140 | 1–140 | 620 |
 | 2 | `crates/lilikan-core/src/modules/m06_prop/package/mod.rs` | dòng 1–120 | 1–120 | 391 |
-| 3 | `app/src/lib/features/transfer/import-source.ts` | dòng 100–308 | 100–308 | 860 |
+| 3 | `app/src/lib/features/transfer/import-source.ts` | dòng 100–308 | 100–308 | 772 |
 | 4 | `docs/phieu/P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md` | dòng 24–75 | 24–75 | 742 |
 
 ## Mục tiêu

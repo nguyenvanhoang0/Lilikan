@@ -617,6 +617,13 @@ function sampleExportFileName(title: string, position: number): string {
 }
 
 const SAMPLE_EXPORT_BATCH = 10;
+const SAMPLE_PACKAGE_BYTES = 4_404_019;
+
+function samplePackageName(title: string): string {
+  const day = new Date().toLocaleDateString("sv-SE");
+  const stem = title.replace(/[\\/:*?"<>|]/gu, "").trim();
+  return `${stem || "Chưa đặt tên"} · ${day}.lilikan`;
+}
 
 interface SampleExportJob {
   phase: "queued" | "running" | "done" | "failed" | "cancelled";
@@ -625,7 +632,11 @@ interface SampleExportJob {
   error: AppError | null;
   polls: number;
   conflict: boolean;
-  singleChapter: boolean;
+  // Biên nhận khi xong; việc không phải việc xuất thì không mở được nơi lưu.
+  doneReceipt: JsonValue | null;
+  exports: boolean;
+  // Tệp gói chỉ có thật khi việc xong.
+  packagePath: string | null;
   fileNames: string[];
 }
 
@@ -982,6 +993,38 @@ export function sampleCommands(
         options.backup?.picker === "cancel" ? null : "D:\\Xuất\\Chương",
       ),
     ) as Promise<string | null>;
+  // Hộp lưu tệp do lõi mở; móc riêng để bộ thử giữ hộp mở hoặc bấm Hủy.
+  const pickSaveFile = (suggested: string): Promise<string | null> =>
+    viaHook("vaultSavePick", { suggested }, () =>
+      Promise.resolve(
+        options.backup?.picker === "cancel" ? null : `D:\\Gói\\${suggested}`,
+      ),
+    ) as Promise<string | null>;
+  const savePicks = new Map<
+    string,
+    { readonly path: string; readonly existed: boolean } | null
+  >();
+  const savedPackages = new Set<string>();
+  function queueExport(
+    jobId: string,
+    fileNames: string[],
+    conflict: boolean,
+    doneReceipt: JsonValue | null,
+    packagePath: string | null = null,
+  ): void {
+    exportJobs.set(jobId, {
+      phase: "queued",
+      item_count: 0,
+      receipt: null,
+      error: null,
+      polls: 0,
+      conflict,
+      doneReceipt,
+      packagePath,
+      exports: true,
+      fileNames,
+    });
+  }
   const publications = (id: string): PublicationState =>
     ((state.publications ??= {})[id] ??= {
       records: [],
@@ -2761,8 +2804,6 @@ export function sampleCommands(
         req.directory === null ? await pickExportFolder() : req.directory;
       if (directory === null) return { status: "cancelled" as const };
       if (directory === "") return rejectWith(appError("input.invalid"));
-      // Lõi ghi sổ việc nền vào kho nên kho chỉ đọc không xuất được.
-      if (options.readOnly) return rejectWith(appError("vault.read_only"));
       return once(req.op_id, () => {
         findStory(req.story_id);
         const scope = req.scope;
@@ -2778,19 +2819,56 @@ export function sampleCommands(
           .filter(({ archived }) => archived !== true || req.include_archived)
           .sort((left, right) => left.sort_key.localeCompare(right.sort_key))
           .map(({ title }, index) => sampleExportFileName(title, index + 1));
-        exportJobs.set(req.op_id, {
-          phase: "queued",
-          item_count: 0,
-          receipt: null,
-          error: null,
-          polls: 0,
-          conflict: Boolean(options.exportConflict && !req.replace_existing),
-          singleChapter,
+        const [file_name] = fileNames;
+        queueExport(
+          req.op_id,
           fileNames,
-        });
+          Boolean(options.exportConflict && !req.replace_existing),
+          singleChapter && file_name !== undefined ? { file_name } : null,
+        );
         return { status: "accepted" as const, job_id: req.op_id };
       });
     },
+    vaultPackageExport: async (req) => {
+      // Như lõi: hộp lưu chỉ mở một lần cho mỗi `op_id`; tệp đã có lúc hộp đóng thì hộp đã hỏi thay.
+      if (req.path === null && !savePicks.has(req.op_id)) {
+        const picked = await attempt(() =>
+          samplePackageName(findStory(req.story_id).story.title),
+        ).then(pickSaveFile);
+        savePicks.set(
+          req.op_id,
+          picked === null
+            ? null
+            : { path: picked, existed: savedPackages.has(picked) },
+        );
+      }
+      const target =
+        req.path === null
+          ? savePicks.get(req.op_id)
+          : { path: req.path, existed: req.replace_existing };
+      if (!target) return { status: "cancelled" as const };
+      const { path, existed } = target;
+      return once(req.op_id, () => {
+        findStory(req.story_id);
+        const file_name = path.slice(path.lastIndexOf("\\") + 1);
+        queueExport(
+          req.op_id,
+          [file_name],
+          !existed &&
+            (options.exportConflict === true || savedPackages.has(path)),
+          { file_name, size_bytes: SAMPLE_PACKAGE_BYTES },
+          path,
+        );
+        return { status: "accepted" as const, job_id: req.op_id, path };
+      });
+    },
+    vaultJobFolderShow: (req) =>
+      attempt(() => {
+        const job = exportJobs.get(req.job_id);
+        if (!job) fail("notfound.object");
+        if (!job.exports || job.phase !== "done") fail("conflict.state");
+        return {};
+      }),
     vaultImportPreview: (req) =>
       attempt(() =>
         sampleImportPreview(req, state.stories[0]?.story, state.chapters),
@@ -2812,7 +2890,9 @@ export function sampleCommands(
             error: null,
             polls: 0,
             conflict: false,
-            singleChapter: false,
+            doneReceipt: null,
+            packagePath: null,
+            exports: false,
             fileNames: Array.from({ length: SAMPLE_IMPORT_SIZE }, () => ""),
           });
         return { status: "accepted" as const, job_id: req.op_id };
@@ -2843,9 +2923,10 @@ export function sampleCommands(
             const done =
               job.polls > 1 && job.item_count === job.fileNames.length;
             job.phase = done ? "done" : "running";
-            const [file_name] = job.fileNames;
-            if (done && job.singleChapter && file_name !== undefined)
-              job.receipt = { file_name };
+            if (done) {
+              job.receipt = job.doneReceipt;
+              if (job.packagePath !== null) savedPackages.add(job.packagePath);
+            }
           }
         }
         return {

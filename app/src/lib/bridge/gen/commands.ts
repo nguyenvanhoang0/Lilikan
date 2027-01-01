@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 c5d38eebec2e2db14861b355f176cf08e5a8373e3e5aea861ccb0594125e6a88
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 8ec29c77e0164807672bb419c8785cc7707e84435c818a6fce4637e8fbe2c57d
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 import { invoke } from "@tauri-apps/api/core";
@@ -541,12 +541,16 @@ import type { VaultImportPreviewReq } from "../../types/gen/VaultImportPreviewRe
 import type { VaultImportPreviewRes } from "../../types/gen/VaultImportPreviewRes";
 import type { VaultJobCancelReq } from "../../types/gen/VaultJobCancelReq";
 import type { VaultJobCancelRes } from "../../types/gen/VaultJobCancelRes";
+import type { VaultJobFolderShowReq } from "../../types/gen/VaultJobFolderShowReq";
+import type { VaultJobFolderShowRes } from "../../types/gen/VaultJobFolderShowRes";
 import type { VaultJobStatusReq } from "../../types/gen/VaultJobStatusReq";
 import type { VaultJobStatusRes } from "../../types/gen/VaultJobStatusRes";
 import type { VaultLastGetReq } from "../../types/gen/VaultLastGetReq";
 import type { VaultLastGetRes } from "../../types/gen/VaultLastGetRes";
 import type { VaultOpenReq } from "../../types/gen/VaultOpenReq";
 import type { VaultOpenRes } from "../../types/gen/VaultOpenRes";
+import type { VaultPackageExportReq } from "../../types/gen/VaultPackageExportReq";
+import type { VaultPackageExportRes } from "../../types/gen/VaultPackageExportRes";
 import type { VaultRebuildFolderReq } from "../../types/gen/VaultRebuildFolderReq";
 import type { VaultRebuildFolderRes } from "../../types/gen/VaultRebuildFolderRes";
 import type { VaultRegistryListReq } from "../../types/gen/VaultRegistryListReq";
@@ -1817,6 +1821,10 @@ export function vaultJobCancel(req: VaultJobCancelReq): Promise<VaultJobCancelRe
   return invoke<VaultJobCancelRes>("vault_job_cancel", { req }).catch(throwAppError);
 }
 
+export function vaultJobFolderShow(req: VaultJobFolderShowReq): Promise<VaultJobFolderShowRes> {
+  return invoke<VaultJobFolderShowRes>("vault_job_folder_show", { req }).catch(throwAppError);
+}
+
 export function vaultJobStatus(req: VaultJobStatusReq): Promise<VaultJobStatusRes> {
   return invoke<VaultJobStatusRes>("vault_job_status", { req }).catch(throwAppError);
 }
@@ -1827,6 +1835,10 @@ export function vaultLastGet(req: VaultLastGetReq): Promise<VaultLastGetRes> {
 
 export function vaultOpen(req: VaultOpenReq): Promise<VaultOpenRes> {
   return invoke<VaultOpenRes>("vault_open", { req }).catch(throwAppError);
+}
+
+export function vaultPackageExport(req: VaultPackageExportReq): Promise<VaultPackageExportRes> {
+  return invoke<VaultPackageExportRes>("vault_package_export", { req }).catch(throwAppError);
 }
 
 export function vaultRebuildFolder(req: VaultRebuildFolderReq): Promise<VaultRebuildFolderRes> {

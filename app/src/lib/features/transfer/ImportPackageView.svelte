@@ -32,7 +32,9 @@
   }
 
   let frame: HTMLDivElement;
-  const stage = $derived(work.preview ?? work.error ?? work.checking);
+  const stage = $derived(
+    work.preview ?? work.error ?? (work.checking || work.found),
+  );
   let shown: unknown = null;
 
   // Nút vừa bấm biến mất khi khung đổi: đưa focus tới tiêu đề của khung mới.
@@ -73,8 +75,10 @@
   {:else}
     <ImportStart
       error={work.error}
+      found={work.found}
       mapError={importError}
       onpick={(source: VaultImportSource) => session.pick(source)}
+      onchoose={(path: string) => session.choose(path)}
       {onback}
     />
   {/if}
