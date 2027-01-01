@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 06:40 (UTC+07:00)
 - **Ảnh hưởng đến** Dữ kiện theo mốc, hồ sơ, Wiki × Timeline.
-- **Bản sửa của** Không có. MD-334, MD-336 ở [đối chiếu mục đích 1/1 6:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0616-du-kien-theo-moc.md); mục 1 của [kiểm định mã nguồn 1/1 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0548.md). Gom một phiếu vì cùng sửa `m07_facts/` và đều cần trước [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md).
+- **Bản sửa của** Không có. MD-334, MD-336 ở [đối chiếu mục đích 1/1 6:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0616-du-kien-theo-moc.md); mục 1 của [kiểm định mã nguồn 1/1 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0548.md). Gom một phiếu vì cùng sửa `m07_facts/` và đều cần trước [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md).
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, M2), Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md); **Mở khóa** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
@@ -34,9 +34,9 @@ Hồ sơ Hạnh ghi «Đồ mang theo: con dao, đèn bão». Ở Chương 3 th�
 |---|---|---|---|
 | 1 | Ca đầu ở Mục tiêu | — | mọi Chương từ 3 trở đi trả «lá thư» **và** giá trị chung «con dao, đèn bão», tách riêng để màn hiện thành dòng khác |
 | 2 | Trường nhiều điều, mọi điều đã hết; chỗ trống do gỡ | — | chỉ còn giá trị chung; vẫn trả giá trị chung, vì nó không phải điều đã gỡ |
-| 3 | «đã chết» từ Chương 2, «còn sống» từ Chương 3 «còn tiếp diễn»; sửa thành chỉ trong Chương 3 | giữa lượt ghi | Chương 3 «còn sống», từ Chương 4 lại là «đã chết»: bản ghi trước chạy tiếp như chưa bị cắt |
+| 3 | «đã chết» từ Chương 2, «còn sống» từ Chương 3 «còn tiếp diễn»; sửa thành chỉ trong Chương 3 | giữa lượt ghi | với lựa chọn «kéo dài bản ghi trước» (chọn sẵn): Chương 3 «còn sống», từ Chương 4 lại là «đã chết», tới bản ghi kế, không có thì còn tiếp diễn |
 | 4 | Ngược lại: chỉ trong Chương 3, đổi thành «còn tiếp diễn» | — | như «Ghi từ Chương này»: bản ghi trước kết thúc ở Chương 3, không có «Cần đối chiếu» |
-| 5 | Ca 3 mà bản ghi trước đã bị tác giả tự đặt chỗ kết thúc ở đúng Chương 3 | — | giữ chỗ kết thúc đó; chỗ sau thành trống, xem trước nói rõ |
+| 5 | Ca 3, tác giả bỏ chọn «kéo dài» | — | bản ghi trước giữ chỗ kết thúc ở Chương 3; chỗ sau thành trống, xem trước nói rõ |
 | 6 | Ca 3, 4 ở trường nhiều điều | — | chỉ đổi chính điều đó |
 | 7 | Bậc, kỹ năng ([P-G48](P-G48-bac-va-ky-nang-chi-trong-chuong-nay.md)) đổi qua lại như ca 3, 4 | — | kiểm và ghi kết quả ở Bàn giao; sai thì nêu, không sửa ở phiếu này |
 | 8 | Lưới 100 hồ sơ × 300 Chương | — | giá trị chung và cờ «nhiều điều» đọc theo lô, số câu SQL không theo số ô; ghi số đo |
@@ -51,6 +51,7 @@ Hồ sơ Hạnh ghi «Đồ mang theo: con dao, đèn bão». Ở Chương 3 th�
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - `moc.v1`: ở trường nhiều điều, `base` luôn có khi hồ sơ có ghi, bất kể `status`. Trường một giá trị giữ nghĩa cũ.
 - `WikiProvider` thêm hai hàm đọc theo lô: cờ «nhiều điều», và giá trị chung của hồ sơ; đọc được cả khi Wiki tắt, như `idea_adoptions`. Hai hàm SQL `many_value_codes`, `base_value` ở `contracts/wiki.rs` bỏ đi. Lượt gộp hồ sơ và lượt dời mốc nhận cổng này từ nơi dựng.
+- Chỗ kết thúc do app cắt và do tác giả đặt lưu ra cùng một hàng, không phân biệt được: **không đoán**, hàm nhận lựa chọn `extend_previous` như lượt gỡ.
 - Ca 3, 4 dùng lại hàm nối bản ghi kề bên của P-G71 (ca 13, 15).
 
 ## Miền hỗ trợ

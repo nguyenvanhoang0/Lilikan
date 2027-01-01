@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2027-01-01 06:05 (UTC+07:00)
 - **Ảnh hưởng đến** Lưu trữ, Thư viện, mọi nút «Xem trong Lưu trữ».
-- **Bản sửa của** Không có. HD-431 (mức đỏ) đến HD-434 ở [đối chiếu thiết kế 1/1 5:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0510-luu-tru.md). Viết riêng thay vì thêm vào [P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md), vì phiếu đó còn chờ [P-G31](P-G31-luu-tru-ca-truyen.md).
+- **Bản sửa của** Không có. HD-431 (mức đỏ) đến HD-434 ở [đối chiếu thiết kế 1/1 5:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0510-luu-tru.md). Viết riêng thay vì thêm vào [P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md), vì phiếu đó còn chờ [P-G31](P-G31-luu-tru-ca-truyen.md). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md). TL sửa 1/1 theo [đối chiếu thiết kế 1/1 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0712-bang-lenh.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -28,10 +28,13 @@
 | 1 | Ca ở Mục tiêu; như vậy với cảnh, Arc | hàng hiện và được chọn |
 | 2 | Xem mọi Truyện, mặc định cho Truyện mới tắt Wiki, Timeline | hiện **mọi** loại, không có dải «Đang tắt»; số trên tab khớp số hàng |
 | 3 | Hàng của Truyện đang tắt Wiki | vẫn hiện, Khôi phục mờ, ghi «Wiki đang tắt ở Truyện này» kèm lối tới Bộ công cụ |
+| 3b | Hàng không thuộc Truyện nào (hồ sơ Dùng chung, cảnh của Timeline độc lập) khi mức Thư viện tắt công cụ đó | hàng vẫn hiện, Khôi phục mờ, ghi «Wiki đang tắt ở mặc định cho Truyện mới» kèm lối tới Bộ công cụ |
+| 3c | Cảnh thuộc Quyển tắt Timeline trong khi Truyện bật | lõi trả `module.off` thì báo «Timeline đang tắt ở Quyển này» kèm lối tới Bộ công cụ |
 | 4 | Lọc đúng một Truyện đang tắt Wiki | như ca 3; không giấu hàng |
-| 5 | Mở bằng «Xem trong Lưu trữ» mà mục thật sự đã được lấy lại; mục đã xóa vĩnh viễn | «Mục này đã được lấy lại.»; «Mục này không còn trong Lưu trữ.» |
+| 5 | Mở bằng «Xem trong Lưu trữ» mà mục không có trong danh sách | «Mục này không còn trong Lưu trữ.»: trang không biết là đã lấy lại hay đã mất |
 | 6 | 24 bản thảo và một Arc; chỉ có một Arc | 25 mục đủ 25 hàng; một hàng. Nay trang 2 trống |
 | 7 | Mọi nút «Xem trong Lưu trữ» và lệnh «Mở Lưu trữ» | mở **Thư viện ở tab Lưu trữ**, mục được chọn, có tiêu đề và hàng tab; Lùi về nơi vừa đứng. Trang riêng `#/p/archive` chuyển sang tab này |
+| 7b | Lệnh «Mở Wiki», «Mở Ý tưởng», «Mở Timeline» ở Bảng lệnh (HD-441) | cũng mở **Thư viện ở đúng tab**, có tiêu đề và hàng tab, như ca 7. Nay ra trang riêng không tiêu đề, không nút về |
 | 8 | Kho chỉ đọc, ở tab Lưu trữ, Wiki, Timeline của Thư viện | **một** dải «Kho đang mở chỉ đọc…» |
 
 ## Phạm vi sửa
@@ -40,7 +43,7 @@
 
 ## Hợp đồng
 
-- Bật hay tắt đọc theo **Truyện của hàng**, không theo mức Thư viện: mức đó chỉ là mặc định cho Truyện tạo sau. Câu này thay câu «mọi Truyện thì theo mức Thư viện» của P-E20. Đọc theo lô cho các Truyện có mặt trong danh sách, không hỏi từng hàng.
+- Bật hay tắt đọc theo **Truyện của hàng**; chỉ hàng không thuộc Truyện nào mới đọc mức Thư viện (ca 3b): mức đó chỉ là mặc định cho Truyện tạo sau. Câu này thay câu «mọi Truyện thì theo mức Thư viện» của P-E20. Đọc theo lô cho các Truyện có mặt trong danh sách, không hỏi từng hàng.
 - Gửi `item_kinds` trống khi không lọc loại, để loại lõi thêm sau này vẫn vào danh sách và phép đếm.
 - P-F65 vẽ lại cả trang sau: các ca ở đây giữ làm ca hồi quy.
 
