@@ -21,7 +21,7 @@
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 350–391 | 350–391 | 143 |
 | 7 | `src-tauri/src/vault/restore.rs` | dòng 20–90 | 20–90 | 276 |
 | 8 | `src-tauri/src/backup.rs` | dòng 92–240 | 92–240 | 531 |
-| 9 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 120–186 | 120–186 | 264 |
+| 9 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 120–186 | 120–186 | 268 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 48–90 | 48–90 | 155 |
 | 11 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 540–560 | 540–560 | 80 |
 

@@ -14,7 +14,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `tools/ci_scope.sh` | dòng 1–150 | 1–150 | 957 |
+| 1 | `tools/ci_scope.sh` | dòng 1–150 | 1–150 | 955 |
 | 2 | `.github/workflows/kiem.yml` | dòng 266–337 | 266–337 | 357 |
 | 3 | `tools/test_ci_scope.py` | dòng 1–60 | 1–60 | 186 |
 

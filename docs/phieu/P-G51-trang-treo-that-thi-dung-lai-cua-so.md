@@ -13,12 +13,12 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/window_recovery.rs` | dòng 280–350 | 280–350 | 187 |
+| 1 | `src-tauri/src/window_recovery.rs` | dòng 280–350 | 280–350 | 196 |
 | 2 | `docs/phieu/P-G42-giao-dien-khong-dung-duoc-tu-mo-lai.md` | dòng 24–70 | 24–70 | 828 |
 | 3 | `docs/phieu/P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md` | dòng 24–60 | 24–60 | 1.195 |
-| 4 | `src-tauri/src/window_recovery/windows.rs` | dòng 185–260 | 185–260 | 216 |
+| 4 | `src-tauri/src/window_recovery/windows.rs` | dòng 185–260 | 185–260 | 233 |
 | 5 | `src-tauri/src/window_recovery/activation.rs` | dòng 455–485 | 455–485 | 92 |
-| 6 | `src-tauri/src/tests/incident.rs` | dòng 120–200 | 120–200 | 248 |
+| 6 | `src-tauri/src/tests/incident.rs` | dòng 120–200 | 120–200 | 251 |
 
 ## Mục tiêu
 
