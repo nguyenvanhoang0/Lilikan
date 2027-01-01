@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện, trang Quyển, số Chương, mọi nơi theo thứ tự kể.
 - **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 45 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). MD-302. TL sửa 1/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0730.md). TL sửa 31/12 theo mô phỏng [#1794](https://github.com/nguyenvanhoang0/Lilikan/pull/1794). Ca 9, 9b theo Quyết định TL 1/1 15:36, ca 9c theo Quyết định TL 1/1 17:52 trên [#1834](https://github.com/nguyenvanhoang0/Lilikan/pull/1834).
 
-- **Làn** D · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng · **Mô phỏng** #1794 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng · **Mô phỏng** #1794 đã duyệt 1/1 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) đã gộp #1296); **Mở khóa** [P-E91](P-E91-sap-lai-trang-quyen.md)
 
 ## Mục lục đọc
@@ -80,6 +80,7 @@ Quyển 1 có Chương 1 đến 10, Quyển 2 có Chương 11 đến 20. Đưa Q
 
 - [x] Mọi ca của Bảng ca; ca 1, 2, 3, 8 đỏ trước khi sửa. Bộ thử của P-A65, P-A96 đạt, không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1834 đã duyệt Đạt.
 
 ## Không làm
 
@@ -98,3 +99,5 @@ Quyển 1 có Chương 1 đến 10, Quyển 2 có Chương 11 đến 20. Đưa Q
 - **Lấy `main` 1/1 23:30:** gỡ xung đột với P-G74 (cầu mẫu giữ cả hai nhóm hàm), sinh lại `commands.ts`. Không đổi hành vi.
 - **Còn mở:** màn ở P-E91.
 - **Tiêu hao:** 3 phiên; không đo được % hạn mức và ngữ cảnh.
+
+**Đóng phiếu (TL, 2/1):** PR #1834 đã gộp vào `main` qua PR ghép #1949. Dời Quyển thì Chương đi theo, kể cả khi có Chương ngoài Quyển xen giữa. Ca thử còn thiếu ở P-C50 hàng 14.

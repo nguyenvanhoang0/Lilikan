@@ -6,7 +6,6 @@
 
 - **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1755 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) đã gộp #1412) ([P-G29](P-G29-tep-xuat-mang-so-chuong.md) đã gộp #1523); **Mở khóa** —
-- **Tạm giữ** (TL 1/1): chờ #1679 ([P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md)) và #1698 ([P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md)) gộp, vì sửa cùng `backup/`. TL gỡ dòng này khi hai PR đó vào `main`.
 
 ## Mục lục đọc
 
