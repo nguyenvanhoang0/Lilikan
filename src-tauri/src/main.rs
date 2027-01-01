@@ -325,6 +325,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         library::lib_story_get,
         library::lib_volume_create,
         library::lib_volume_move,
+        library::lib_volume_chapters_move,
         library::lib_volume_delete,
         library::lib_volume_delete_undo,
         library::lib_chapter_create,

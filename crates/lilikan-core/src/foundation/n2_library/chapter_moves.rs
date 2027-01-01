@@ -1,9 +1,10 @@
 //! Dời nhiều Chương trong một lượt ghi và hoàn tác đúng lượt đó.
 //!
 //! Lượt dời ghi một hàng `structure_ops`: các Chương được dời đứng đầu và có `neighbors`, rồi
-//! Quyển mới hoặc Quyển trống đổi chỗ, rồi Chương chỉ đổi số. Hàng đầu luôn là Chương, nhờ đó
-//! không lẫn với lượt xóa Quyển cùng `op_kind`. Quyển mới mang ID bằng mã lượt, như
-//! `lib_volume_create`.
+//! Quyển đổi chỗ trong lượt, rồi Chương chỉ đổi số, rồi Chương ở Lưu trữ đi theo Quyển (mang
+//! `archived`, vì Hoàn tác không đòi chúng còn nguyên như Chương trong mạch). Hàng đầu là Chương, hoặc là Quyển mang
+//! `before_volume_id` khi lượt dời Quyển không kéo theo Chương nào, nhờ đó không lẫn với lượt xóa
+//! Quyển cùng `op_kind`. Quyển mới mang ID bằng mã lượt, như `lib_volume_create`.
 
 use std::collections::{HashMap, HashSet};
 
@@ -16,15 +17,15 @@ use ts_rs::TS;
 use super::{
     Chapter, NarrativeChange, NarrativeChangeHook, NarrativeKind, VolumeLifecycleHook,
     chapter::{
-        find_chapter, move_before, move_changes, order_after_steps, place_chapter, read_chapters,
-        same_order,
+        find_chapter, key_before, move_before, move_changes, order_after_steps, place_chapter,
+        read_chapters, same_order,
     },
     empty_items::{empty_volume, held_by_modules, is_empty_volume},
     narrative::{Listeners, in_order},
     storage::{creation_recorded, require_volume, story_context},
     structure::{Change, publish_creation, publish_move, record_changes},
     volume::insert_volume,
-    volume_order::{place_gathered_volume, return_gathered_volume},
+    volume_order::{place_before, place_gathered_volume, return_gathered_volume},
 };
 use crate::{
     common::{
@@ -89,7 +90,7 @@ pub struct LibChaptersMoveRes {
     pub volume_created: bool,
 }
 
-/// Hoàn tác lượt `lib_chapters_move` mang mã `move_op_id`.
+/// Hoàn tác lượt `lib_chapters_move` hoặc `lib_volume_chapters_move` mang mã `move_op_id`.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct LibChaptersMoveUndoReq {
@@ -176,43 +177,132 @@ pub fn move_chapters_with_hooks(
         if let Some(previous) = previous_move(tx, req.op_id, &fingerprint)? {
             return Ok(previous);
         }
-        let context_id = story_context(tx, req.story_id, Some(req.context_id))?;
-        let before = read_chapters(tx, context_id)?;
-        if stamp_of(&before) != req.stamp {
-            return Err(AppError::new("conflict.stale")
-                .with_detail("Narrative order changed since the preview"));
-        }
-        let listeners = Listeners::before_move(tx, context_id, &before, &moved, hooks, || {
-            order_after_steps(&before, &req.moves)
-        })?;
-        let (volume_id, volume_created) = target_volume(tx, &req, now, volume_hooks)?;
+        let before = previewed_chapters(tx, req.story_id, req.context_id, &req.stamp)?;
+        let round = Round {
+            req: &req,
+            fingerprint: &fingerprint,
+            before: &before,
+            volume_place: VolumePlace::AsGathered,
+            archived: &[],
+            now,
+        };
+        write_round(tx, &round, hooks, volume_hooks)
+    })
+}
 
-        // Tập Chương thấy được không đổi trong lượt. Chỉ khóa đổi, nên không đọc lại sau mỗi bước.
-        let mut keys: HashMap<ChapterId, String> = HashMap::new();
-        for (chapter_id, before_id) in &req.moves {
-            if *before_id == Some(*chapter_id) {
-                return Err(
-                    AppError::new("input.invalid").with_detail("Chapter cannot be its own anchor")
-                );
+/// Mạch kể đang có, khi nó còn đúng như lúc xem trước. Khác thì trả `conflict.stale`.
+pub(super) fn previewed_chapters(
+    tx: &Transaction<'_>,
+    story_id: StoryId,
+    context_id: ContextId,
+    stamp: &str,
+) -> Result<Vec<Chapter>, AppError> {
+    let context_id = story_context(tx, story_id, Some(context_id))?;
+    let chapters = read_chapters(tx, context_id)?;
+    if stamp_of(&chapters) != stamp {
+        return Err(AppError::new("conflict.stale")
+            .with_detail("Narrative order changed since the preview"));
+    }
+    Ok(chapters)
+}
+
+/// Chỗ của Quyển nhận trong danh sách Quyển sau lượt dời.
+pub(super) enum VolumePlace {
+    /// Quyển mới hoặc mở lại đứng theo chỗ kể của nhóm, Quyển có sẵn giữ chỗ.
+    AsGathered,
+    /// Tác giả dời Quyển tới ngay trước Quyển này, rỗng thì xuống cuối.
+    Before(Option<VolumeId>),
+}
+
+/// Chương đang ở Lưu trữ đi theo Quyển. Không đứng trong mạch kể nên không tính là Chương được dời.
+pub(super) struct ArchivedStep {
+    pub chapter_id: ChapterId,
+    /// Khóa trước lượt dời.
+    pub sort_key: String,
+    /// Chương trong mạch đứng ngay sau nó khi lượt xong, rỗng thì về cuối.
+    pub before: Option<ChapterId>,
+}
+
+/// Lượt dời đã qua kiểm gửi lại và kiểm dấu.
+pub(super) struct Round<'a> {
+    pub req: &'a MoveChapters,
+    /// Dấu nhận ra lượt gửi lại, do bên gọi tính từ yêu cầu của mình.
+    pub fingerprint: &'a str,
+    /// Mạch kể trước lượt.
+    pub before: &'a [Chapter],
+    pub volume_place: VolumePlace,
+    /// Theo thứ tự cũ, đặt sau khi các bước của `req` đã xong.
+    pub archived: &'a [ArchivedStep],
+    pub now: UtcMs,
+}
+
+/// Ghi mọi bước dời, chỗ mới của Quyển và lịch sử trong giao dịch của bên gọi, rồi báo mô-đun một
+/// lần nếu thứ tự kể đổi. Không bước nào thì chỉ Quyển đổi chỗ.
+pub(super) fn write_round(
+    tx: &Transaction<'_>,
+    round: &Round<'_>,
+    hooks: &[&dyn NarrativeChangeHook],
+    volume_hooks: &[&dyn VolumeLifecycleHook],
+) -> Result<LibChaptersMoveRes, AppError> {
+    let &Round {
+        req, before, now, ..
+    } = round;
+    let context_id = req.context_id;
+    let moved: Vec<_> = req.moves.iter().map(|(chapter, _)| *chapter).collect();
+    let listeners = Listeners::before_move(tx, context_id, before, &moved, hooks, || {
+        order_after_steps(before, &req.moves)
+    })?;
+    let (volume_id, volume_created) = target_volume(tx, req, now, volume_hooks)?;
+
+    // Tập Chương thấy được không đổi trong lượt. Chỉ khóa đổi, nên không đọc lại sau mỗi bước.
+    let mut keys: HashMap<ChapterId, String> = HashMap::new();
+    for (chapter_id, before_id) in &req.moves {
+        if *before_id == Some(*chapter_id) {
+            return Err(
+                AppError::new("input.invalid").with_detail("Chapter cannot be its own anchor")
+            );
+        }
+        let chapter = find_chapter(tx, before, *chapter_id)?;
+        let next = before_id
+            .map(|id| find_chapter(tx, before, id))
+            .transpose()?
+            .map(|anchor| keys.get(&anchor.chapter_id).unwrap_or(&anchor.sort_key));
+        let key = move_before(tx, context_id, chapter, volume_id, next.map(String::as_str))?;
+        keys.insert(*chapter_id, key);
+    }
+
+    let mut archived = Vec::with_capacity(round.archived.len());
+    for step in round.archived {
+        let next = step
+            .before
+            .map(|id| find_chapter(tx, before, id))
+            .transpose()?
+            .map(|anchor| keys.get(&anchor.chapter_id).unwrap_or(&anchor.sort_key));
+        let key = key_before(tx, context_id, step.chapter_id, next.map(String::as_str))?;
+        set_archived_key(tx, context_id, step.chapter_id, &key)?;
+        archived.push(archived_change(
+            step.chapter_id,
+            volume_id,
+            (&step.sort_key, &key),
+        ));
+    }
+
+    let after = read_chapters(tx, context_id)?;
+    let mut changes = move_changes(context_id, before, &after, &moved)?;
+    for change in &changes[..moved.len()] {
+        publish_move(tx, req.op_id, req.story_id, Some(context_id), change, now)?;
+    }
+    match (volume_id, &round.volume_place) {
+        (Some(volume), VolumePlace::Before(next)) => {
+            let (from, to) = place_before(tx, req.story_id, volume, *next)?;
+            let mut change = volume_change(volume, Some(json!({ "sort_key": from })), &to);
+            if let Some(after) = change.after.as_mut() {
+                after["before_volume_id"] = json!(next);
             }
-            let chapter = find_chapter(tx, &before, *chapter_id)?;
-            let next = before_id
-                .map(|id| find_chapter(tx, &before, id))
-                .transpose()?
-                .map(|anchor| keys.get(&anchor.chapter_id).unwrap_or(&anchor.sort_key));
-            let key = move_before(tx, context_id, chapter, volume_id, next.map(String::as_str))?;
-            keys.insert(*chapter_id, key);
+            publish_move(tx, req.op_id, req.story_id, None, &change, now)?;
+            changes.insert(moved.len(), change);
         }
-
-        let after = read_chapters(tx, context_id)?;
-        let mut changes = move_changes(context_id, &before, &after, &moved)?;
-        for change in &changes[..moved.len()] {
-            publish_move(tx, req.op_id, req.story_id, Some(context_id), change, now)?;
-        }
-        if let Some(first) = changes.first_mut().and_then(|first| first.after.as_mut()) {
-            first["request"] = json!(fingerprint);
-        }
-        if let (Some(volume), MoveVolume::New) = (volume_id, req.volume) {
+        (Some(volume), VolumePlace::AsGathered) if req.volume == MoveVolume::New => {
             // Tính sau khi dời xong: rút Chương khỏi Quyển khác có thể đổi Chương đầu của Quyển đó.
             let (from, to) = place_gathered_volume(tx, req.story_id, volume, &after)?;
             if volume_created || from != to {
@@ -220,31 +310,39 @@ pub fn move_chapters_with_hooks(
                 changes.insert(moved.len(), volume_change(volume, before, &to));
             }
         }
-        let kind = if volume_created {
-            "gather"
-        } else {
-            "group_move"
-        };
-        record_changes(tx, req.op_id, context_id, kind, &changes, now)?;
-        notify_moved(
-            tx,
-            (req.op_id, req.story_id, context_id, now),
-            (&before, &after),
-            &moved,
-            listeners,
-        )?;
-        Ok(LibChaptersMoveRes {
-            volume_id,
-            volume_created,
-        })
+        _ => {}
+    }
+    changes.extend(archived);
+    // Sau khi chèn Quyển, vì hàng đầu có thể chính là Quyển.
+    if let Some(first) = changes.first_mut().and_then(|first| first.after.as_mut()) {
+        first["request"] = json!(round.fingerprint);
+    }
+    let kind = if volume_created {
+        "gather"
+    } else {
+        "group_move"
+    };
+    record_changes(tx, req.op_id, context_id, kind, &changes, now)?;
+    notify_moved(
+        tx,
+        (req.op_id, req.story_id, context_id, now),
+        (before, &after),
+        &moved,
+        listeners,
+    )?;
+    Ok(LibChaptersMoveRes {
+        volume_id,
+        volume_created,
     })
 }
 
 /// Đưa mọi Chương của lượt `move_op_id` về đúng Quyển và khóa cũ, rồi bỏ Quyển mà lượt đó đã
 /// tạo nếu nó còn trống. Khóa cũ đang do Chương ngoài nhóm giữ (kể cả Lưu trữ, tách rời và
 /// `purged_stub`) thì đặt ngay trước khóa cũ đó để không trùng khóa. Truyền `volume_hooks` của các
-/// mô-đun có mục đặt trong Quyển. Quyển trống mà lượt đó mở lại cũng về chỗ cũ, trừ khi nó đã
+/// mô-đun có mục đặt trong Quyển. Quyển đổi chỗ trong lượt đó cũng về chỗ cũ, trừ khi nó đã
 /// được đổi chỗ tiếp.
+/// Chương đi theo Quyển lúc còn ở Lưu trữ cũng về khóa cũ, dù đã được lấy lại hay chưa, trừ khi
+/// nó đã được dời tiếp.
 /// Gửi lại cùng `op_id` không ghi thêm. Trả `conflict.state` khi lượt không phải lượt dời, đã
 /// được hoàn tác, có Chương đã dời tiếp, Lưu trữ hay xóa, hoặc Quyển cũ không còn.
 pub fn undo_move_chapters(
@@ -264,11 +362,23 @@ pub fn undo_move_chapters(
         let before = read_chapters(tx, context_id)?;
         let current: HashMap<_, _> = before.iter().map(|c| (c.chapter_id, c)).collect();
         let mut checked = HashSet::new();
-        let mut planned = Vec::with_capacity(origin.chapters.len());
-        for (id, from, to) in &origin.chapters {
+        // Chương lấy lại từ Lưu trữ đã vào mạch kể, nên về chỗ cũ cùng nhóm và mô-đun nghe tên nó.
+        let (returned, hidden): (Vec<_>, Vec<_>) = origin
+            .archived
+            .into_iter()
+            .partition(|(id, ..)| current.contains_key(id));
+        let mut group = origin.chapters;
+        group.extend(
+            returned
+                .into_iter()
+                .filter(|(id, _, to)| current.get(id).is_some_and(|c| to.holds(c))),
+        );
+        let hidden = still_archived(tx, context_id, hidden)?;
+        let mut planned = Vec::with_capacity(group.len());
+        for (id, from, to) in &group {
             let chapter = current
                 .get(id)
-                .filter(|c| c.volume_id == to.volume_id && c.sort_key == to.sort_key)
+                .filter(|c| to.holds(c))
                 .ok_or_else(|| conflict("A chapter has changed place since the move"))?;
             if let Some(volume) = from.volume_id
                 && checked.insert(volume)
@@ -277,13 +387,30 @@ pub fn undo_move_chapters(
             }
             planned.push((chapter, from));
         }
+        if let Some(placed) = &origin.placed_volume
+            && checked.insert(placed.volume_id)
+        {
+            require_volume(tx, origin.story_id, placed.volume_id).map_err(former_volume_gone)?;
+        }
 
-        let group: HashSet<_> = origin.chapters.iter().map(|(id, ..)| *id).collect();
-        let occupied = occupied_keys(tx, context_id, &group)?;
-        let moved: Vec<_> = origin.chapters.iter().map(|(id, ..)| *id).collect();
+        let leaving = group.iter().chain(&hidden).map(|(id, ..)| *id).collect();
+        let occupied = occupied_keys(tx, context_id, &leaving)?;
+        let moved: Vec<_> = group.iter().map(|(id, ..)| *id).collect();
         let listeners = Listeners::before_move(tx, context_id, &before, &moved, hooks, || {
-            Some(order_after_undo(&before, &origin.chapters, &occupied))
+            Some(order_after_undo(&before, &group, &occupied))
         })?;
+        let (blocked, free): (Vec<_>, Vec<_>) = hidden
+            .iter()
+            .partition(|(_, from, _)| occupied.contains(&from.sort_key));
+        let mut archived = Vec::with_capacity(hidden.len());
+        for (id, from, to) in free {
+            set_archived_key(tx, context_id, *id, &from.sort_key)?;
+            archived.push(archived_change(
+                *id,
+                to.volume_id,
+                (&to.sort_key, &from.sort_key),
+            ));
+        }
         let mut deferred = Vec::new();
         for (chapter, from) in planned {
             if occupied.contains(&from.sort_key) {
@@ -302,17 +429,31 @@ pub fn undo_move_chapters(
                 Some(&from.sort_key),
             )?;
         }
+        for (id, from, to) in blocked {
+            let key = key_before(tx, context_id, *id, Some(&from.sort_key))?;
+            set_archived_key(tx, context_id, *id, &key)?;
+            archived.push(archived_change(*id, to.volume_id, (&to.sort_key, &key)));
+        }
 
         let after = read_chapters(tx, context_id)?;
         let mut changes = move_changes(context_id, &before, &after, &moved)?;
         for change in &changes[..moved.len()] {
             publish_move(tx, op_id, origin.story_id, Some(context_id), change, now)?;
         }
-        if let Some((volume, from, to)) = &origin.placed_volume
-            && let Some(key) = return_gathered_volume(tx, origin.story_id, *volume, (from, to))?
+        if let Some(placed) = &origin.placed_volume
+            && let Some(key) = return_gathered_volume(
+                tx,
+                origin.story_id,
+                placed.volume_id,
+                (&placed.from, &placed.to),
+            )?
         {
-            let before = json!({ "sort_key": to });
-            changes.insert(moved.len(), volume_change(*volume, Some(before), &key));
+            let before = json!({ "sort_key": placed.to });
+            let change = volume_change(placed.volume_id, Some(before), &key);
+            if placed.by_author {
+                publish_move(tx, op_id, origin.story_id, None, &change, now)?;
+            }
+            changes.insert(moved.len(), change);
         }
         let unused = match origin.created_volume {
             Some(volume) if still_empty(tx, volume, volume_hooks)? => Some(volume),
@@ -328,6 +469,7 @@ pub fn undo_move_chapters(
             };
             changes.insert(moved.len(), volume);
         }
+        changes.extend(archived);
         record_changes(tx, op_id, context_id, "group_move", &changes, now)?;
         tx.execute(
             "UPDATE structure_ops SET undo_of_op_id = ?2 WHERE op_id = ?1",
@@ -344,6 +486,57 @@ pub fn undo_move_chapters(
             listeners,
         )
     })
+}
+
+/// Đổi khóa của Chương đang ở Lưu trữ, giữ Quyển.
+fn set_archived_key(
+    tx: &Transaction<'_>,
+    context_id: ContextId,
+    chapter: ChapterId,
+    sort_key: &str,
+) -> Result<(), AppError> {
+    tx.execute(
+        "UPDATE chapter_placements SET sort_key = ?3 WHERE context_id = ?1 AND chapter_id = ?2",
+        params![context_id.to_bytes(), chapter.to_bytes(), sort_key],
+    )?;
+    Ok(())
+}
+
+fn archived_change(
+    chapter: ChapterId,
+    volume: Option<VolumeId>,
+    (from, to): (&str, &str),
+) -> Change {
+    Change {
+        object_id: chapter.0,
+        kind: "chapter",
+        before: Some(json!({ "volume_id": volume, "sort_key": from })),
+        after: Some(json!({ "volume_id": volume, "sort_key": to, "archived": true })),
+        neighbors: None,
+    }
+}
+
+/// Các Chương còn ở Lưu trữ và còn đúng chỗ lượt dời đã đặt.
+fn still_archived(
+    tx: &Transaction<'_>,
+    context_id: ContextId,
+    chapters: Vec<RecordedChapter>,
+) -> Result<Vec<RecordedChapter>, AppError> {
+    let mut stmt = tx.prepare(
+        "SELECT EXISTS (SELECT 1 FROM chapter_placements p
+         JOIN objects o ON o.object_id = p.chapter_id
+         WHERE p.context_id = ?1 AND p.chapter_id = ?2 AND p.volume_id IS ?3 AND p.sort_key = ?4
+           AND o.lifecycle = 'archived')",
+    )?;
+    let mut kept = Vec::new();
+    for (id, from, to) in chapters {
+        let volume = to.volume_id.map(|id| id.to_bytes());
+        let values = params![context_id.to_bytes(), id.to_bytes(), volume, to.sort_key];
+        if stmt.query_row(values, |row| row.get(0))? {
+            kept.push((id, from, to));
+        }
+    }
+    Ok(kept)
 }
 
 fn volume_change(volume: VolumeId, before: Option<Value>, sort_key: &str) -> Change {
@@ -408,7 +601,7 @@ fn notify_moved(
 /// Thứ tự kể sau khi mọi Chương của lượt về khóa cũ. Khóa cũ đang bị giữ thì đứng ngay trước khóa đó.
 fn order_after_undo(
     before: &[Chapter],
-    group: &[(ChapterId, Place, Place)],
+    group: &[RecordedChapter],
     occupied: &HashSet<String>,
 ) -> Vec<ChapterId> {
     let former: HashMap<_, _> = group.iter().map(|(id, from, _)| (*id, from)).collect();
@@ -468,14 +661,32 @@ struct Place {
     sort_key: String,
 }
 
+impl Place {
+    fn holds(&self, chapter: &Chapter) -> bool {
+        chapter.volume_id == self.volume_id && chapter.sort_key == self.sort_key
+    }
+}
+
+/// Chương, vị trí trước và sau lượt dời.
+type RecordedChapter = (ChapterId, Place, Place);
+
+/// Quyển có sẵn đã đổi chỗ trong lượt dời, khóa trước và sau.
+struct PlacedVolume {
+    volume_id: VolumeId,
+    from: String,
+    to: String,
+    /// Chính Quyển được dời nên chỗ của nó có sự kiện riêng, khác Quyển trống mở lại để nhận nhóm.
+    by_author: bool,
+}
+
 struct RecordedMove {
     story_id: StoryId,
     context_id: ContextId,
     created_volume: Option<VolumeId>,
-    /// Quyển trống được mở lại rồi đổi chỗ, khóa trước và sau lượt dời.
-    placed_volume: Option<(VolumeId, String, String)>,
-    /// Chương, vị trí trước và sau lượt dời.
-    chapters: Vec<(ChapterId, Place, Place)>,
+    placed_volume: Option<PlacedVolume>,
+    chapters: Vec<RecordedChapter>,
+    /// Chương đi theo Quyển lúc đang ở Lưu trữ.
+    archived: Vec<RecordedChapter>,
 }
 
 fn read_move(tx: &Transaction<'_>, op_id: OpId) -> Result<RecordedMove, AppError> {
@@ -485,7 +696,10 @@ fn read_move(tx: &Transaction<'_>, op_id: OpId) -> Result<RecordedMove, AppError
              FROM structure_ops op JOIN contexts c USING (context_id)
              JOIN structure_op_items item ON item.op_id = op.op_id AND item.item_no = 0
              WHERE op.op_id = ?1 AND op.op_kind IN ('gather', 'group_move')
-               AND op.undo_of_op_id IS NULL AND item.object_kind = 'chapter'
+               AND op.undo_of_op_id IS NULL
+               AND (item.object_kind = 'chapter'
+                    OR (item.object_kind = 'volume'
+                        AND json_type(item.after, '$.before_volume_id') IS NOT NULL))
                AND NOT EXISTS (SELECT 1 FROM structure_ops undo WHERE undo.undo_of_op_id = op.op_id)",
             [op_id.to_bytes()],
             |row| {
@@ -499,28 +713,40 @@ fn read_move(tx: &Transaction<'_>, op_id: OpId) -> Result<RecordedMove, AppError
         .optional()?
         .ok_or_else(|| conflict("Expected a group move that has not been undone"))?;
     let mut stmt = tx.prepare(
-        "SELECT object_id, before, after FROM structure_op_items
-         WHERE op_id = ?1 AND object_kind = 'chapter' AND neighbors IS NOT NULL ORDER BY item_no",
+        "SELECT object_id, before, after, neighbors IS NULL FROM structure_op_items
+         WHERE op_id = ?1 AND object_kind = 'chapter'
+           AND (neighbors IS NOT NULL OR json_extract(after, '$.archived') IS TRUE)
+         ORDER BY item_no",
     )?;
     let rows = stmt.query_map([op_id.to_bytes()], |row| {
         Ok((
             ChapterId::from_bytes(row.get(0)?),
             row.get::<_, String>(1)?,
             row.get::<_, String>(2)?,
+            row.get::<_, bool>(3)?,
         ))
     })?;
-    let mut chapters = Vec::new();
+    let (mut chapters, mut archived) = (Vec::new(), Vec::new());
     for row in rows {
-        let (id, before, after) = row?;
-        chapters.push((id, parse_place(&before)?, parse_place(&after)?));
+        let (id, before, after, hidden) = row?;
+        let list = if hidden { &mut archived } else { &mut chapters };
+        list.push((id, parse_place(&before)?, parse_place(&after)?));
     }
     let placed_volume = tx
         .query_row(
-            "SELECT object_id, json_extract(before, '$.sort_key'), json_extract(after, '$.sort_key')
+            "SELECT object_id, json_extract(before, '$.sort_key'), json_extract(after, '$.sort_key'),
+                    json_type(after, '$.before_volume_id') IS NOT NULL
              FROM structure_op_items
              WHERE op_id = ?1 AND object_kind = 'volume' AND before IS NOT NULL",
             [op_id.to_bytes()],
-            |row| Ok((VolumeId::from_bytes(row.get(0)?), row.get(1)?, row.get(2)?)),
+            |row| {
+                Ok(PlacedVolume {
+                    volume_id: VolumeId::from_bytes(row.get(0)?),
+                    from: row.get(1)?,
+                    to: row.get(2)?,
+                    by_author: row.get(3)?,
+                })
+            },
         )
         .optional()?;
     Ok(RecordedMove {
@@ -529,6 +755,7 @@ fn read_move(tx: &Transaction<'_>, op_id: OpId) -> Result<RecordedMove, AppError
         created_volume: created.then_some(VolumeId(op_id.0)),
         placed_volume,
         chapters,
+        archived,
     })
 }
 
@@ -537,7 +764,7 @@ fn parse_place(snapshot: &str) -> Result<Place, AppError> {
         .map_err(|error| AppError::new("db.integrity").with_detail(error.to_string()))
 }
 
-fn previous_move(
+pub(super) fn previous_move(
     tx: &Transaction<'_>,
     op_id: OpId,
     fingerprint: &str,

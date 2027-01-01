@@ -116,6 +116,7 @@ import {
   libReviewResolve,
   libStoryGet,
   libStoryUpdate,
+  libVolumeChaptersMove,
   libVolumeCreate,
   libVolumeDelete,
   libVolumeDeleteUndo,
@@ -310,6 +311,7 @@ export interface WritingCommands {
   readonly jourPinRemove: typeof jourPinRemove;
   readonly libChapterCreate: typeof libChapterCreate;
   readonly libStoryUpdate: typeof libStoryUpdate;
+  readonly libVolumeChaptersMove: typeof libVolumeChaptersMove;
   readonly libVolumeCreate: typeof libVolumeCreate;
   readonly libVolumeDelete: typeof libVolumeDelete;
   readonly libVolumeDeleteUndo: typeof libVolumeDeleteUndo;
@@ -474,6 +476,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   jourPinRemove,
   libChapterCreate,
   libStoryUpdate,
+  libVolumeChaptersMove,
   libVolumeCreate,
   libVolumeDelete,
   libVolumeDeleteUndo,

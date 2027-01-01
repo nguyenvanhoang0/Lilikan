@@ -1,0 +1,126 @@
+{
+  "answer_keys": ["chapters", "stamp", "volumes"],
+  "cases": [
+    {
+      "name": "01 second volume first",
+      "volumes": 2,
+      "places": [0, 0, 1, 1],
+      "volume": 1,
+      "before": 0,
+      "volume_order": [1, 0],
+      "order": [2, 3, 0, 1]
+    },
+    {
+      "name": "02 down past chapters outside",
+      "volumes": 2,
+      "places": [0, 0, null, null, 1, 1, null],
+      "volume": 0,
+      "before": null,
+      "volume_order": [1, 0],
+      "order": [2, 3, 4, 5, 0, 1, 6]
+    },
+    {
+      "name": "03 empty volumes after the place",
+      "volumes": 4,
+      "places": [0, null, 3],
+      "volume": 3,
+      "before": 1,
+      "volume_order": [0, 3, 1, 2],
+      "order": [0, 2, 1]
+    },
+    {
+      "name": "03 next volume with chapters",
+      "volumes": 4,
+      "places": [0, 2, 3],
+      "volume": 3,
+      "before": 1,
+      "volume_order": [0, 3, 1, 2],
+      "order": [0, 2, 1]
+    },
+    {
+      "name": "03 down past an empty volume",
+      "volumes": 3,
+      "places": [0, null, 2],
+      "volume": 0,
+      "before": 2,
+      "volume_order": [1, 0, 2],
+      "order": [1, 0, 2]
+    },
+    {
+      "name": "03b every other volume empty",
+      "volumes": 3,
+      "places": [null, 2, null, 2],
+      "volume": 2,
+      "before": 0,
+      "volume_order": [2, 0, 1],
+      "order": [0, 1, 2, 3]
+    },
+    {
+      "name": "04 scattered, down",
+      "volumes": 3,
+      "places": [0, 1, 0, 2],
+      "volume": 0,
+      "before": 2,
+      "volume_order": [1, 0, 2],
+      "order": [1, 0, 2, 3]
+    },
+    {
+      "name": "04 scattered, up",
+      "volumes": 3,
+      "places": [2, 0, 2, 1],
+      "volume": 2,
+      "before": 1,
+      "volume_order": [0, 2, 1],
+      "order": [1, 0, 2, 3]
+    },
+    {
+      "name": "04 told out of list order",
+      "volumes": 3,
+      "places": [0, 2, 1],
+      "volume": 0,
+      "before": 2,
+      "volume_order": [1, 0, 2],
+      "order": [1, 2, 0]
+    },
+    {
+      "name": "09 archived chapter follows up",
+      "volumes": 2,
+      "places": [0, 0, 1, 1, 1],
+      "archived": 3,
+      "volume": 1,
+      "before": 0,
+      "volume_order": [1, 0],
+      "order": [2, 4, 0, 1],
+      "restored_order": [2, 3, 4, 0, 1]
+    },
+    {
+      "name": "09 archived last chapter follows down",
+      "volumes": 2,
+      "places": [0, 0, 1, null],
+      "archived": 1,
+      "volume": 0,
+      "before": null,
+      "volume_order": [1, 0],
+      "order": [2, 0, 3],
+      "restored_order": [2, 0, 1, 3]
+    },
+    {
+      "name": "05 no chapters",
+      "volumes": 2,
+      "places": [0],
+      "volume": 1,
+      "before": 0,
+      "error": "input.invalid",
+      "field": "volume_id"
+    },
+    {
+      "name": "06 already there",
+      "volumes": 2,
+      "places": [0, 1],
+      "volume": 0,
+      "before": 1,
+      "error": "input.invalid",
+      "field": null
+    }
+  ]
+}

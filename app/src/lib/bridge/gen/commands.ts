@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 12ce7ee5174d9c814d6b25db6c09b6a7836a3bca901d397d49b51490c9f5e516
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 465d7facfbad1216cd42596d67164c65b1736df193188ec3db3ae267d38a7994
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 285616d2dcc6ea15c11ebbb5db7f8910460beac479694cdbd1f90a3bfce73f38
 
 import { invoke } from "@tauri-apps/api/core";
@@ -259,6 +259,8 @@ import type { LibStoryGetReq } from "../../types/gen/LibStoryGetReq";
 import type { LibStoryGetRes } from "../../types/gen/LibStoryGetRes";
 import type { LibStoryUpdateReq } from "../../types/gen/LibStoryUpdateReq";
 import type { LibStoryUpdateRes } from "../../types/gen/LibStoryUpdateRes";
+import type { LibVolumeChaptersMoveReq } from "../../types/gen/LibVolumeChaptersMoveReq";
+import type { LibVolumeChaptersMoveRes } from "../../types/gen/LibVolumeChaptersMoveRes";
 import type { LibVolumeCreateReq } from "../../types/gen/LibVolumeCreateReq";
 import type { LibVolumeCreateRes } from "../../types/gen/LibVolumeCreateRes";
 import type { LibVolumeDeleteReq } from "../../types/gen/LibVolumeDeleteReq";
@@ -1185,6 +1187,10 @@ export function libStoryGet(req: LibStoryGetReq): Promise<LibStoryGetRes> {
 
 export function libStoryUpdate(req: LibStoryUpdateReq): Promise<LibStoryUpdateRes> {
   return invoke<LibStoryUpdateRes>("lib_story_update", { req }).catch(throwAppError);
+}
+
+export function libVolumeChaptersMove(req: LibVolumeChaptersMoveReq): Promise<LibVolumeChaptersMoveRes> {
+  return invoke<LibVolumeChaptersMoveRes>("lib_volume_chapters_move", { req }).catch(throwAppError);
 }
 
 export function libVolumeCreate(req: LibVolumeCreateReq): Promise<LibVolumeCreateRes> {

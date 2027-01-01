@@ -412,11 +412,21 @@ pub(super) fn move_before(
     volume_id: Option<VolumeId>,
     next: Option<&str>,
 ) -> Result<String, AppError> {
-    // Giữ cả khóa của mục đang lưu trữ để lần khôi phục vẫn có vị trí cũ.
-    let previous = previous_key(tx, context_id, Some(chapter.chapter_id), next)?;
-    let sort_key = sort_key_between(previous.as_deref(), next)?;
+    let sort_key = key_before(tx, context_id, chapter.chapter_id, next)?;
     place_chapter(tx, context_id, chapter, volume_id, &sort_key)?;
     Ok(sort_key)
+}
+
+/// Khóa cho Chương đứng ngay trước khóa `next`, hoặc cuối mạch khi rỗng.
+pub(super) fn key_before(
+    conn: &Connection,
+    context_id: ContextId,
+    chapter: ChapterId,
+    next: Option<&str>,
+) -> Result<String, AppError> {
+    // Giữ cả khóa của mục đang lưu trữ để lần khôi phục vẫn có vị trí cũ.
+    let previous = previous_key(conn, context_id, Some(chapter), next)?;
+    sort_key_between(previous.as_deref(), next)
 }
 
 /// Ghi vị trí của Chương đang ở `chapter`, để hoàn tác xóa Quyển không kéo Chương đã dời tiếp.

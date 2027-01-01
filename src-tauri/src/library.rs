@@ -12,10 +12,11 @@ use lilikan_core::{
             LibDraftToChapterReq, LibDraftToChapterRes, LibDraftsMoveReq, LibDraftsMoveRes,
             LibDraftsMoveUndoReq, LibDraftsMoveUndoRes, LibShelfListReq, LibShelfListRes,
             LibStoryCreateReq, LibStoryCreateRes, LibStoryGetReq, LibStoryGetRes,
-            LibStoryUpdateReq, LibStoryUpdateRes, LibVolumeCreateReq, LibVolumeCreateRes,
-            LibVolumeDeleteReq, LibVolumeDeleteRes, LibVolumeDeleteUndoReq, LibVolumeDeleteUndoRes,
-            LibVolumeMoveReq, LibVolumeMoveRes, LibVolumeUpdateReq, LibVolumeUpdateRes,
-            VaultArchiveDocGetReq, VaultArchiveDocGetRes, VaultArchiveListReq, VaultArchiveListRes,
+            LibStoryUpdateReq, LibStoryUpdateRes, LibVolumeChaptersMoveReq,
+            LibVolumeChaptersMoveRes, LibVolumeCreateReq, LibVolumeCreateRes, LibVolumeDeleteReq,
+            LibVolumeDeleteRes, LibVolumeDeleteUndoReq, LibVolumeDeleteUndoRes, LibVolumeMoveReq,
+            LibVolumeMoveRes, LibVolumeUpdateReq, LibVolumeUpdateRes, VaultArchiveDocGetReq,
+            VaultArchiveDocGetRes, VaultArchiveListReq, VaultArchiveListRes,
             VaultArchivePreviewReq, VaultArchivePreviewRes, VaultArchiveReq, VaultArchiveRes,
             VaultRestoreReq, VaultRestoreRes,
         },
@@ -73,6 +74,14 @@ pub(crate) fn lib_volume_move(
     req: LibVolumeMoveReq,
 ) -> Result<LibVolumeMoveRes, AppError> {
     n2_library::lib_volume_move(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn lib_volume_chapters_move(
+    state: State<'_, AppState>,
+    req: LibVolumeChaptersMoveReq,
+) -> Result<LibVolumeChaptersMoveRes, AppError> {
+    n2_library::lib_volume_chapters_move(&state.session()?.vault, req, utc_now_ms()?, NARRATIVE)
 }
 
 #[tauri::command]
