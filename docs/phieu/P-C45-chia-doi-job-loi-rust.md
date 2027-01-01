@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi PR có mã Rust, đợt gộp và `main`; [duyet-pr.md](../quy-trinh/duyet-pr.md) §1 (TL sửa khi đóng phiếu).
 - **Bản sửa của** Không có. Chủ dự án đồng ý 31/12 19:13. TL đo ngày 31/12 trên lượt `52948908513`. TL sửa 31/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1930.md). TL sửa 1/1 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1530.md).
 
-- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Thẳng · **Dấu** CI · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Thẳng · **Dấu** CI · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-C22](P-C22-tach-job-tauri-windows-va-dem-goi-linux.md) đã gộp #630) ([P-C23](P-C23-rut-ngan-bo-thu-loi-windows.md) đã gộp #761); **Mở khóa** —
 
 ## Mục lục đọc
@@ -81,15 +81,15 @@ Job Lõi Rust làm tuần tự mọi việc. Lượt `52948908513`, giây:
 
 ## Tiến độ
 
-- [ ] Số ca trước khi chia, từng hệ
-- [ ] Hai phần, bộ thử của `tools/`
-- [ ] Số đo sau khi chia, Bàn giao
+- [x] Số ca trước khi chia, từng hệ
+- [x] Hai phần, bộ thử của `tools/`
+- [x] Số đo sau khi chia, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Bàn giao có bảng số ca của job cũ và của hai phần, từng hệ, trên cùng commit gốc: bằng nhau cả đạt lẫn bỏ qua.
-- [ ] Ca 4 thử bằng commit tạm trên PR nháp, dẫn lượt đỏ, rồi gỡ.
-- [ ] Lượt có đệm: phần chậm nhất không quá 26 phút trên Linux, 38 phút trên Windows. Quá thì vẫn nộp, ghi số đo và việc nào chiếm giờ.
+- [x] Bàn giao có bảng số ca của job cũ và của hai phần, từng hệ, trên cùng commit gốc: bằng nhau cả đạt lẫn bỏ qua.
+- [x] Ca 4 thử bằng commit tạm trên PR nháp, dẫn lượt đỏ, rồi gỡ.
+- [x] Lượt có đệm: phần chậm nhất không quá 26 phút trên Linux, 38 phút trên Windows. Quá thì vẫn nộp, ghi số đo và việc nào chiếm giờ.
 - [ ] `python3 -m unittest tools/test_generated_ts.py tools/test_ci_scope.py` đạt; các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -98,4 +98,24 @@ Sửa ca chập chờn; đổi tối ưu biên dịch; bớt ca; chia job Tauri 
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 4/4. Đọc thêm `tools/test_bundled_sqlite.py` (xem bước SQLite có cần bộ thử của phần 1 không: không).
+- **Đã xong:** job Lõi Rust chia hai phần mỗi hệ, đúng bảng ở Hợp đồng. Bước kiểu TypeScript chạy ở cả hai phần; ca trong tài liệu vẫn chạy khi bước thử trước nó đỏ, như lệnh cũ. Hai ca mới ở `tools/test_generated_ts.py` chặn việc thêm, bớt, lặp lệnh thử và việc dùng chung đệm; đỏ trên workflow cũ.
+- **Số ca,** cùng gốc `main` `514df1d8`, job cũ ở lượt [53120171934](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/53120171934), hai phần ở lượt [53124246405](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/53124246405). So theo tên từng ca: không mất, không lặp.
+
+| Hệ | Job cũ: đạt, bỏ qua | Phần 1 | Phần 2 | Cộng |
+|---|---|---|---|---|
+| Linux | 5.984, 45 | 1.292, 20 | 4.692, 25 | 5.984, 45 |
+| Windows | 5.105, 40 | 445, 15 | 4.660, 25 | 5.105, 40 |
+
+- **Ca 4 và số đo có đệm:** lượt [53135623898](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/53135623898), commit tạm `085cb7bb`, đã gỡ. Linux phần 1 chỉ báo `VerRevisionGetRes.ts`, phần 2 chỉ báo `CalChange.ts`. Trên Windows, kiểu của `src-tauri` do job Tauri bắt.
+
+| Hệ | Job cũ | Phần 1 | Phần 2 | Mức | Đệm phần 1, phần 2 |
+|---|---|---|---|---|---|
+| Linux | 40:55 | **28:21** | 21:04 | 26 | 1.196 MB, 421 MB |
+| Windows | 53:42 | 20:39 | 31:07 | 38 | 603 MB, 357 MB |
+
+- **Linux phần 1 quá mức 2 phút 21 giây.** Đệm trúng đủ, không phụ thuộc nào biên dịch lại. Chạy ca chiếm 20 phút, dựng bộ thử 2 phút 25 giây. Máy của lượt này chậm: 838 ca `src-tauri` mất 593 giây, lượt không đệm trước đó 357 giây. Mỗi hệ mới có một lượt đo có đệm.
+- **Kiểm:** `fmt`, Clippy, `kiem_tra.py`, `kiem_hop_dong.py`, `tools/check_*.py`, bộ thử `tools/` đạt. Bộ thử Rust tại máy đạt, trừ ba ca `p_c13_round_*` về chỉ mục chỉ đọc đỏ vì máy chạy bằng root; chạy lại bằng người dùng thường thì đạt.
+- **Còn mở:** TL sửa `duyet-pr.md` §1 (tên job) khi đóng phiếu. Ca `import-package.spec.js:319` đỏ một lần ở lượt đo, ngoài phạm vi.
+- **Câu hỏi cho TL:** không có.
+- **Tiêu hao:** một phiên; không đo được % hạn mức.
