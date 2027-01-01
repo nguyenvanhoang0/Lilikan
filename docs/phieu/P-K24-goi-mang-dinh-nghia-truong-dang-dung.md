@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sao lưu, phục hồi, nhập gói; [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md).
 - **Bản sửa của** Không có. Câu 1 của lượt duyệt [#1651](https://github.com/nguyenvanhoang0/Lilikan/pull/1651) ([P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md)); TL chọn cách A 31/12. Việc «định nghĩa chưa dùng» mà [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) để lại, chưa phiếu nào nhận. TL sửa 1/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2330.md). TL sửa 1/1 theo mô phỏng [#1751](https://github.com/nguyenvanhoang0/Lilikan/pull/1751). TL sửa 1/1 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0530.md).
 
-- **Làn** A · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, M2) · **Mô phỏng** #1751 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, M2) · **Mô phỏng** #1751 đã duyệt 1/1 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) đã gộp #1651); **Mở khóa** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
 
 ## Mục lục đọc
@@ -74,6 +74,7 @@ Trường «Tình trạng» của Ông Sáu ghi được nhiều điều cùng l
 - [x] Mọi ca của Bảng ca; ca 1, 2, 4 đỏ trước khi sửa.
 - [x] Bộ thử gói của Wiki, Dữ kiện đạt, không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1787 đã duyệt Đạt.
 
 ## Không làm
 
@@ -93,3 +94,5 @@ Trường «Tình trạng» của Ông Sáu ghi được nhiều điều cùng l
 - **Câu hỏi cho TL:** (1) Cách hiểu ca 5c ở trên đúng ý chưa? (2) Gói một Truyện có hồ sơ Dùng chung mang cả từ điển Dùng chung, gồm trường Truyện không dùng, nên kho nhận có thêm các trường đó. Giữ vậy chứ?
 - **Bộ kiểm:** đạt. Ba ca chỉ mục chỉ đọc ở `n5_search::tests::rebuild_faults` đỏ khi chạy bằng root, xanh khi chạy lại bằng người dùng thường.
 - **Tiêu hao:** 1 phiên; không đo được % hạn mức.
+
+**Đóng phiếu (TL, 1/1):** PR #1787 đã gộp vào `main` qua PR ghép #1819. Gói Truyện mang cả định nghĩa của trường đang có bản ghi theo Chương.
