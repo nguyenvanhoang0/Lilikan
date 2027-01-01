@@ -91,8 +91,8 @@ Viết một ngoại truyện trong «Mùa gió chướng», nay muốn tách th
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; mỗi mệnh đề «không đổi» có một ca so trước và sau.
-- [ ] Bộ thử của P-A97, P-A52 đạt, không đổi kỳ vọng.
+- [x] Mọi ca của Bảng ca; mỗi mệnh đề «không đổi» có một ca so trước và sau.
+- [x] Bộ thử của P-A97, P-A52 đạt, không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -113,8 +113,8 @@ Viết một ngoại truyện trong «Mùa gió chướng», nay muốn tách th
 **Ngoài Phạm vi sửa**
 
 - `contracts/doc_references.rs`: `holds_chapter`, đọc khóa ngoại để mô-đun không phải kê từng bảng.
-- `n1_vault/import/`, `package/snapshot.rs`: nhận và ghi dấu Chương đã bỏ (ca 14).
-- `m10_tr/tests/places.rs`: một câu SQL, theo chỗ ghi mới của bản dịch.
+- `n1_vault/import/`, `package/snapshot.rs`, `rebuild/payload.rs`: ghi, nhận và phục hồi dấu Chương đã bỏ (ca 14).
+- `m10_tr/tests/places.rs`: một câu SQL, theo chỗ ghi mới của bản dịch. `story_archive/queries.rs`: khai lệnh đọc mới.
 
 **Cách hiểu đã chọn**
 
