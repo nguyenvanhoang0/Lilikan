@@ -966,7 +966,7 @@ for (const [name, result, primary] of [
         const mark = main.locator("[data-vault-badge]");
         const actions = main.locator("[data-vault-actions]");
         const action = button(page, primary);
-      const link = button(page, "Mở nơi từng đặt kho");
+        const link = button(page, "Mở nơi từng đặt kho");
         await expect(action).toBeFocused();
         const [nav, content, badge, heading, row, control, footer] =
           await Promise.all(
@@ -1002,15 +1002,15 @@ for (const [name, result, primary] of [
         }
         expect(footer.x).toBe(row.x);
         if (result.status === "opened") {
-        // Liên kết phụ «Mở kho khác…» nối cùng dòng; cửa sổ hẹp không đủ chỗ thì xuống dòng, không tràn.
+          // Liên kết phụ «Mở kho khác…» nối cùng dòng; cửa sổ hẹp không đủ chỗ thì xuống dòng, không tràn.
           const other = await button(page, "Mở kho khác…").boundingBox();
-        if (other.y === footer.y) {
-          expect(other.x).toBeGreaterThan(footer.x + footer.width);
-        } else {
-          expect(width).toBe(360);
-          expect(other.x).toBe(footer.x);
-          expect(other.y).toBeGreaterThanOrEqual(footer.y + footer.height);
-        }
+          if (other.y === footer.y) {
+            expect(other.x).toBeGreaterThan(footer.x + footer.width);
+          } else {
+            expect(width).toBe(360);
+            expect(other.x).toBe(footer.x);
+            expect(other.y).toBeGreaterThanOrEqual(footer.y + footer.height);
+          }
           expect(other.x + other.width).toBeLessThanOrEqual(width - 32);
         }
         if (result.status === "opened") {

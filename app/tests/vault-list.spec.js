@@ -351,7 +351,7 @@ for (const width of [1100, 1440]) {
       await fits(strip(page));
       const [notice, back] = await Promise.all([
         strip(page).getByRole("paragraph").boundingBox(),
-      button(strip(page), "Về kho chính").boundingBox(),
+        button(strip(page), "Về kho chính").boundingBox(),
       ]);
       expect(notice.x + notice.width).toBeLessThanOrEqual(back.x);
       await page.goto("/#/settings/data");

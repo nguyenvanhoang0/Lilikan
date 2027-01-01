@@ -250,7 +250,7 @@ for (const screen of screens) {
         // Phóng to: không chừa lề phải (A19 mục 1, Mép màn hình).
         await controls(page).getByRole("button", { name: "Phóng to" }).click();
         await expect(
-        controls(page).getByRole("button", { name: "Về cỡ cũ" }),
+          controls(page).getByRole("button", { name: "Về cỡ cũ" }),
         ).toBeVisible();
         await expectFlush();
       },

@@ -14,8 +14,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `tools/ci_scope.sh` | dòng 1–150 | 1–150 | 953 |
-| 2 | `.github/workflows/kiem.yml` | dòng 308–379 | 308–379 | 357 |
+| 1 | `tools/ci_scope.sh` | dòng 1–150 | 1–150 | 965 |
+| 2 | `.github/workflows/kiem.yml` | dòng 308–379 | 308–379 | 366 |
 | 3 | `tools/test_ci_scope.py` | dòng 1–60 | 1–60 | 186 |
 
 ## Mục tiêu
@@ -105,11 +105,11 @@ Xóa ca vì chưa từng đỏ.
 
 ## Bàn giao
 
-Đã đọc 3/3. Đọc thêm: phần còn lại của `kiem.yml` và `tools/test_ci_scope.py` (phải sửa, phải dùng lại), `app/src/lib/shell/registry.ts` (cách nạp màn).
+Đã đọc 3/3. Đọc thêm: phần còn lại của `kiem.yml` và `tools/test_ci_scope.py`, `shell/registry.ts`.
 
-**Trạng thái:** đã viết cả hai phần, bộ chọn **còn tắt** (`ENABLED = False` ở `tools/ci_specs.py`); CI chỉ in sẽ chọn gì. Chờ TL trả lời rồi đổi một dòng đó.
+**Trạng thái:** đã viết cả hai phần, bộ chọn **còn tắt** (`ENABLED = False` ở `tools/ci_specs.py`); CI chỉ in sẽ chọn gì.
 
-**Chạy thử, 147 lượt PR có job Giao diện đỏ từ 22/12** (không tính đợt gộp, `main`; màn và nhóm lấy theo `main` ngày 1/1):
+**Chạy thử, 147 lượt PR có job Giao diện đỏ từ 22/12** (không tính đợt gộp, `main`):
 
 | Với luật mới | Lượt |
 |---|---|
@@ -122,9 +122,9 @@ Cả 16 lượt lọt không do mã của PR:
 - 6 lượt đỏ ở ca mà nhánh khác cũng đỏ, không chạm mã của ca đó: M60, M52, K08, G37, F79, G35.
 - 1 lượt do giờ máy sang năm mới, `main` cũng đỏ: G47.
 
-Lần thử đầu lọt một lỗi thật (P-B72 đổi thứ tự trong `register.sample.ts`), nên tệp đăng ký màn nay là loại D.
+Lần thử đầu lọt một lỗi thật (P-B72, `register.sample.ts`), nên tệp đăng ký màn nay là loại D.
 
-**Phút máy Playwright trên Linux, 175 PR gộp từ 29/12 có chạm giao diện** (nội suy từ nhật ký một lượt đủ, 83 phút):
+**Phút máy Playwright trên Linux, 175 PR gộp từ 29/12 có chạm giao diện** (nội suy từ một lượt đủ, 83 phút):
 
 | Loại | PR | Mỗi PR |
 |---|---|---|
@@ -132,11 +132,11 @@ Lần thử đầu lọt một lỗi thật (P-B72 đổi thứ tự trong `regi
 | D, bỏ ca lặp | 98 | 79 |
 | Chạy đủ cả ca lặp | 32 | 83 |
 
-Tổng 14.490 còn 10.838 phút, bớt 25%. Nhóm `chinh` 4,6 phút. Ca lặp: 166 trên 3.715 ca, 3,7 phút; nhiều vòng lặp nằm trong thân ca nên không gắn nhãn được.
+Tổng 14.490 còn 10.838 phút, bớt 25%. Nhóm `chinh` 4,6 phút. Ca lặp: 166 trên 3.715 ca, 3,7 phút; vòng lặp nằm trong thân ca thì không gắn nhãn được.
 
-**Kiểm:** bộ thử `tools/`, mọi `check_*.py`, hợp đồng, DDL, `pnpm` check, lint, format, build, 778 ca Node, `cargo fmt`, `clippy` đều đạt. Playwright: nhóm `chinh` và 166 ca `@lap` đạt; chưa chạy cả 3.715 ca. `cargo test`: 898 ca đạt, 4.860 ca của lõi chưa chạy hết, không có mã Rust đổi.
+**Kiểm:** bộ thử `tools/`, mọi `check_*.py`, hợp đồng, DDL, `pnpm` check, lint, format, build, 778 ca Node, `cargo fmt`, `clippy` đều đạt. Playwright: nhóm `chinh` và 166 ca `@lap` đạt; chưa chạy đủ mọi ca. `cargo test`: 898 ca đạt, 4.860 ca của lõi chưa chạy hết; PR không đổi mã Rust.
 
-**Còn mở:** bật bộ chọn; sau khi bật, một lượt đủ phải có 3.715 ca cộng ca mới. Tiêu hao: không đo được, 1 phiên.
+**Còn mở:** bật bộ chọn; sau khi bật, một lượt đủ phải có 3.736 ca cộng ca mới, như `main` lúc lấy vào. Tiêu hao: không đo được, 1 phiên.
 
 **Câu hỏi cho TL:**
 
