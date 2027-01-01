@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 08:30 (UTC+07:00)
 - **Ảnh hưởng đến** Mệnh đề.
-- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 32 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). [Đối chiếu mục đích 31/12 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md), MD-230. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 5:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0516-menh-de.md). TL sửa 31/12 theo mô phỏng [#1777](https://github.com/nguyenvanhoang0/Lilikan/pull/1777). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md). TL sửa 31/12 theo mô phỏng [#1783](https://github.com/nguyenvanhoang0/Lilikan/pull/1783).
+- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 32 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). [Đối chiếu mục đích 31/12 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md), MD-230. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 5:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0516-menh-de.md). TL sửa 31/12 theo mô phỏng [#1777](https://github.com/nguyenvanhoang0/Lilikan/pull/1777). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md). TL sửa 31/12 theo mô phỏng [#1783](https://github.com/nguyenvanhoang0/Lilikan/pull/1783). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md).
 
 - **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Schema, Hợp đồng, UI/UX · **Mô phỏng** #1783 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E42](P-E42-noi-man-menh-de.md); **Mở khóa** —
@@ -30,7 +30,7 @@
 ## Bất biến
 
 1. Mệnh đề có **một** đáp án cuối cho đúng bảng như nay, từng ô, trừ khi một người giữ **nhiều** điều «không phải» hoặc «nghi» (ca 11, 12).
-2. Biết thêm một đáp án không làm mất đáp án đã biết; loại thêm hay nghi thêm một người cũng vậy. Điều mới chỉ thay điều **trái với nó**: «là X» trái với «không phải X» và «nghi X»; «là X» trái với «là Y», «nghi Y» chỉ khi mệnh đề có tối đa một đáp án cuối, như Bất biến 8 của P-M67. «Là X» và «không phải Y» thì không trái nhau. App không tự suy ra người còn lại.
+2. Biết thêm một đáp án không làm mất đáp án đã biết; loại thêm hay nghi thêm một người cũng vậy. Điều mới chỉ thay điều **trái với nó**: «là X» trái với «không phải X» và «nghi X»; «không phải X» trái với «nghi X», cả hai chiều, điều sau thắng; «là X» trái với «là Y», «nghi Y» chỉ khi mệnh đề có tối đa một đáp án cuối, như Bất biến 8 của P-M67. «Là X» và «không phải Y» thì không trái nhau. App không tự suy ra người còn lại.
 3. Kết quả bảng luôn tính lại, không lưu. Chỉ lưu điều tác giả nói: lượt chứng kiến đã thấy đáp án nào.
 4. Câu «Không phải X» chỉ là «Nói dối» khi người nói **biết** X là đáp án.
 
@@ -51,6 +51,9 @@
 | 11 | Thám tử lần lượt loại Dũng ở Chương 12, Minh ở Chương 15, Chú Năm ở Chương 18 (MD-330) | bảng giữ cả ba «không phải»; nhắc lại điều đã loại là «Nói thật». Nay chỉ còn điều cuối, và câu cũ bị xếp «Nói bừa mà đúng» |
 | 12 | Nghi Dũng rồi nghi thêm Minh; sau đó biết chắc là Minh | giữ cả hai người đang nghi, ô ghi đủ tên; biết chắc thì điều trái với nó bị thay |
 | 12b | Nghi hai người, một đúng một sai | ô «Nghi», ghi cả hai tên, lọc như «nghi, chưa xác định» |
+| 12c | Nghi Dũng và Minh, rồi loại Dũng; sau đó lại nghi Dũng | «Nghi Minh · đã loại Dũng», lọc như «nghi»; rồi «Nghi Dũng, Minh» |
+| 12d | Đang nghi cả hai, người đó nói «Không phải Dũng» | trái với điều đang giữ: lời trái với **bất kỳ** điều đang giữ là trái |
+| 12e | Chỉ có «không phải» | «Biết một phần»; có ít nhất một «nghi» thì là «Nghi» |
 | 13 | Bỏ dấu đáp án cuối của Dì Tư sau khi đã có lượt thấy Dì Tư; xóa hẳn đáp án đó | người đó vẫn giữ điều đã thấy, bảng tính lại; xóa thì `conflict.state`, như lượt đang dùng đáp án |
 
 ## Phạm vi sửa
