@@ -156,6 +156,7 @@
 <section
   class:dim={!proposition.closable}
   data-closing
+  tabindex="-1"
   aria-labelledby={`${id}-title`}
   bind:this={root}
 >
@@ -347,6 +348,10 @@
     padding: var(--space-3);
     border: var(--border-width) solid var(--color-line);
     border-radius: var(--radius-control);
+  }
+
+  section:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
   }
 
   section.dim {

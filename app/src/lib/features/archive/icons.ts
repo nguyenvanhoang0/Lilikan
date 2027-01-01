@@ -19,6 +19,7 @@ export const ICONS: Record<GroupCode, string> = {
   tl_timeline: TIMELINE,
   anchor: TIMELINE,
   tl_scene: "M4 5h16v14H4zM4 9h16M8 5v4M12 5v4M16 5v4",
+  prop_proposition: "M4 5h16v11H9l-5 4zM12 8v3M12 13.2v.1",
   idea: "M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z",
   asset: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9.5h.01",
   chapter_note: "M5 4h14v12l-4 4H5V4ZM15 20v-4h4M9 9h6M9 13h4",

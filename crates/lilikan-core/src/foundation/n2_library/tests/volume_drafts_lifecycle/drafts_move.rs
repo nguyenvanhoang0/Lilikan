@@ -171,6 +171,7 @@ impl Shelf {
             op_id: OpId::new(),
             object_id: doc.0,
             undo_of_op_id: Some(restore),
+            hide_turns: None,
         };
         vault_archive(self.v(), &Editor::new(self.v().clone()), req, 50, &[], &[]).map(|_| ())
     }

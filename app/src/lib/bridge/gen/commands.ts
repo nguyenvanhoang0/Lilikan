@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 3a968184b731460ddc21fbd14be3e57169bd60d817a2f1098631254d1302fc45
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 ffe78e242cad5e360dbfdab5c7b1830fe57512589492218035c8f43528cc7a42
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 285616d2dcc6ea15c11ebbb5db7f8910460beac479694cdbd1f90a3bfce73f38
 
 import { invoke } from "@tauri-apps/api/core";
@@ -279,6 +279,8 @@ import type { PropAnswerReviseReq } from "../../types/gen/PropAnswerReviseReq";
 import type { PropAnswerReviseRes } from "../../types/gen/PropAnswerReviseRes";
 import type { PropArchiveReq } from "../../types/gen/PropArchiveReq";
 import type { PropArchiveRes } from "../../types/gen/PropArchiveRes";
+import type { PropChapterTurnsCountReq } from "../../types/gen/PropChapterTurnsCountReq";
+import type { PropChapterTurnsCountRes } from "../../types/gen/PropChapterTurnsCountRes";
 import type { PropCloseReq } from "../../types/gen/PropCloseReq";
 import type { PropCloseRes } from "../../types/gen/PropCloseRes";
 import type { PropClosingGetReq } from "../../types/gen/PropClosingGetReq";
@@ -1229,6 +1231,10 @@ export function propAnswerRevise(req: PropAnswerReviseReq): Promise<PropAnswerRe
 
 export function propArchive(req: PropArchiveReq): Promise<PropArchiveRes> {
   return invoke<PropArchiveRes>("prop_archive", { req }).catch(throwAppError);
+}
+
+export function propChapterTurnsCount(req: PropChapterTurnsCountReq): Promise<PropChapterTurnsCountRes> {
+  return invoke<PropChapterTurnsCountRes>("prop_chapter_turns_count", { req }).catch(throwAppError);
 }
 
 export function propClose(req: PropCloseReq): Promise<PropCloseRes> {

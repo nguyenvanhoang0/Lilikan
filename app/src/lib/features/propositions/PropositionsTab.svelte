@@ -20,6 +20,8 @@
     type ClosingSuggestion,
     type Filters,
     type GroupKey,
+    type ListView,
+    type LiveActions,
     type PropositionFields,
     type SortKey,
     type TurnFields,
@@ -53,6 +55,15 @@
     // Mệnh đề đang mở, và câu lọc: nơi gọi đọc thêm điều mà danh sách không có.
     onopened?: (id: string | null) => void;
     onfilter?: (filters: Filters) => void;
+    // Câu lọc đã nhớ, tới sau khi đọc xong; và lượt đổi để nơi gọi nhớ lại.
+    savedView?: ListView | null;
+    onview?: (view: ListView) => void;
+    // Chương mà danh sách đang tính tới, trống là cuối truyện. Có `onreading` mới hiện ô chọn.
+    reading?: string;
+    onreading?: (chapter: string) => void;
+    actions?: LiveActions;
+    // Công cụ tắt mà vẫn đọc được dữ liệu cũ: dải báo ở trên, màn chỉ đọc.
+    readableOff?: boolean;
   }
 
   let {
@@ -73,6 +84,12 @@
     onopentools,
     onopened,
     onfilter,
+    savedView = null,
+    onview,
+    reading = "",
+    onreading,
+    actions,
+    readableOff = false,
   }: Props = $props();
 
   // Tình huống «không khớp»: ở Chương 1 không mệnh đề nào của bản mẫu đã đóng mà có người tin sai.
@@ -106,6 +123,35 @@
     const now = $state.snapshot(filters);
     untrack(() => onfilter?.(now));
   });
+  // Đặt lại câu lọc đã nhớ đúng một lần, trước khi nhớ lượt đổi nào của tác giả.
+  let restored = $state(false);
+  $effect(() => {
+    if (!savedView || restored) return;
+    const saved = savedView;
+    untrack(() => {
+      ({ filters, sort, group } = saved);
+      restored = true;
+    });
+  });
+  $effect(() => {
+    const now = { filters: $state.snapshot(filters), sort, group };
+    if (restored) untrack(() => onview?.(now));
+  });
+
+  // Nút vừa bấm mất theo lượt Hoàn tác: đưa focus về khung Điểm kết thúc, không có thì tiêu đề trang.
+  export async function returnFocus(
+    part: "closing" | "heading",
+  ): Promise<void> {
+    await tick();
+    const doc = root?.ownerDocument;
+    if (!doc || (doc.activeElement && doc.activeElement !== doc.body)) return;
+    const closing =
+      part === "closing"
+        ? root?.querySelector<HTMLElement>("[data-closing]")
+        : null;
+    if (closing) closing.focus({ preventScroll: true });
+    else focusHeading();
+  }
 
   const writable = $derived(canWrite(situation));
   const loading = $derived(situation === "loading");
@@ -176,7 +222,16 @@
 </script>
 
 <div class="page" data-propositions bind:this={root}>
-  {#if situation === "off"}
+  {#if situation === "off" && readableOff && board.propositions.length > 0}
+    <div class="off" role="status" data-off-notice>
+      <b>{t("propositions.off.title")}</b>
+      <span>{t("propositions.off.read_only")}</span>
+      {#if onopentools}
+        <Button label={t("propositions.off.open")} onclick={onopentools} />
+      {/if}
+    </div>
+    {@render content()}
+  {:else if situation === "off"}
     <EmptyState
       title={t("propositions.off.title")}
       description={t("propositions.off.hint")}
@@ -187,7 +242,13 @@
         {/if}
       {/snippet}
     </EmptyState>
-  {:else if openId !== null && !loading}
+  {:else}
+    {@render content()}
+  {/if}
+</div>
+
+{#snippet content()}
+  {#if openId !== null && !loading}
     <div>
       <Button
         label={t("propositions.back")}
@@ -218,6 +279,7 @@
             onclose(opened.proposition_id, place, kind)}
           onreopen={() => onreopen(opened.proposition_id)}
           onkeepclosed={() => onkeepclosed(opened.proposition_id)}
+          {actions}
         />
       {/key}
     {:else}
@@ -257,12 +319,14 @@
         bind:filters
         bind:sort
         bind:group
+        {reading}
+        {onreading}
         onopen={(id: string, key: string, turnId: string | null) =>
           void open(id, key, turnId)}
       />
     {/if}
   {/if}
-</div>
+{/snippet}
 
 {#snippet arrow()}
   <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
@@ -282,6 +346,7 @@
       oncreate={async (fields: PropositionFields) =>
         openFromDialog(await oncreate(fields))}
       onopenexisting={(id: string) => void openFromDialog(id)}
+      oncopyprofile={actions?.copyProfile}
     />
   {/key}
 {/if}
@@ -294,6 +359,19 @@
     gap: var(--space-3);
     min-inline-size: 0;
     padding: var(--space-5);
+  }
+
+  .off {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-control);
+    background: var(--color-chrome);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
   }
 
   header {

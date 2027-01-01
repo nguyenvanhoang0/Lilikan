@@ -15,7 +15,7 @@ const { library_context_id: LIBRARY_CONTEXT } = JSON.parse(
 const LIST = "vaultArchiveList";
 const RESTORE = "vaultRestore";
 const NOW = Date.UTC(2026, 11, 20, 5);
-const FEATURES = ["wiki.prof", "tl.lin", "idea.quick"];
+const FEATURES = ["wiki.prof", "tl.lin", "idea.quick", "wiki.prop"];
 
 const item = (id, item_kind, extra = {}) => ({
   number: null,
@@ -511,6 +511,7 @@ test.describe("kinds", () => {
       "doc",
       "tl_scene",
       "idea",
+      "prop_proposition",
     ]);
     expect((await ipc.requests("cfgScopeGet"))[0].target.kind).toBe("library");
     await page.getByRole("combobox", { name: /Loại/ }).click();

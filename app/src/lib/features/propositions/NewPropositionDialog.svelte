@@ -9,6 +9,7 @@
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { message } from "../../workspace/idea-writes";
+  import { askAboutForm } from "../../workspace/pending-form.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
   import Picker from "../../ui/overlay/Picker.svelte";
   import {
@@ -18,8 +19,10 @@
     placeOptions,
     placeTitle,
   } from "./labels";
+  import SharedProfiles from "./SharedProfiles.svelte";
   import {
     answerKey,
+    DuplicateQuestion,
     findDuplicate,
     type Board,
     type PropositionFields,
@@ -33,6 +36,7 @@
     // Chờ lõi trả lời; lỗi thì hộp ở lại với đủ điều đã nhập.
     oncreate: (fields: PropositionFields) => Promise<void>;
     onopenexisting: (id: string) => void;
+    oncopyprofile?: (id: string) => Promise<string>;
   }
 
   let {
@@ -42,6 +46,7 @@
     currentSceneId,
     oncreate,
     onopenexisting,
+    oncopyprofile,
   }: Props = $props();
 
   // Số chỗ kể vẽ ở dải lượt, phần sau gộp thành một dòng.
@@ -89,7 +94,15 @@
     ),
   ]);
   const people = $derived(chosen ?? present);
-  const duplicate = $derived(findDuplicate(board.propositions, question));
+  // Lõi có thể thấy trùng ở mệnh đề mà danh sách chưa kịp đọc.
+  let refused = $state.raw<{ question: string; id: string } | null>(null);
+  const duplicate = $derived.by(() => {
+    const seen = findDuplicate(board.propositions, question);
+    if (seen) return seen;
+    return refused?.question === question.trim()
+      ? { proposition_id: refused.id, question: refused.question }
+      : undefined;
+  });
   const pending = $derived(typed.trim());
   const pendingError = $derived(answerError(pending));
   const ready = $derived(
@@ -137,6 +150,16 @@
         ? t("propositions.add.missing_answer")
         : "",
   );
+
+  // Còn chữ chưa lưu thì đổi màn hay đóng app phải hỏi.
+  askAboutForm({
+    open: () => open,
+    dirty: () =>
+      [question, typed, note].some((text) => text.trim() !== "") ||
+      answers.length > 0,
+    sending: () => saving,
+    discard: () => (open = false),
+  });
 
   // Con trỏ đặt sẵn ở câu hỏi; hộp vừa mở đưa focus vào nút × trước.
   $effect(() => {
@@ -285,7 +308,9 @@
     try {
       await oncreate(fields);
     } catch (cause) {
-      failure = message(cause);
+      if (cause instanceof DuplicateQuestion)
+        refused = { question: fields.question, id: cause.proposition_id };
+      else failure = message(cause);
     } finally {
       saving = false;
     }
@@ -438,6 +463,13 @@
           }}
         />
         <p>{t("propositions.add.people_hint")}</p>
+        {#if oncopyprofile}
+          <SharedProfiles
+            profiles={board.shared_people ?? []}
+            oncopy={oncopyprofile}
+            oncopied={(person: string) => (chosen = [...people, person])}
+          />
+        {/if}
       </section>
       <section>
         <h3><i>3</i>{t("propositions.add.optional")}</h3>
@@ -452,6 +484,16 @@
             refreshTemplate();
           }}
         />
+        {#if oncopyprofile}
+          <SharedProfiles
+            profiles={board.shared ?? []}
+            oncopy={oncopyprofile}
+            oncopied={(profile: string) => {
+              subjects = [...subjects, profile];
+              refreshTemplate();
+            }}
+          />
+        {/if}
         <div data-template>
           <Dropdown
             label={t("propositions.add.template")}

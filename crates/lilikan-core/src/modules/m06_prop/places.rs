@@ -1,6 +1,7 @@
 //! P-M70. Hai nguồn báo dùng cùng ảnh chụp và cùng quy tắc ưu tiên.
 use super::{turn_read::NarrativeOrder, *};
 use crate::{
+    common::id::VolumeId,
     contracts::scene_change::{SceneChange, SceneChangeHook},
     foundation::{
         n2_library::{
@@ -397,5 +398,45 @@ pub fn set_orphan_hidden(
         )?;
         stored.turn.orphan_hidden = hidden;
         sync_visibility(tx, ctx, story, stored.proposition, &stored.turn, now)
+    })
+}
+
+/// Chỗ sắp vào Lưu trữ.
+#[derive(Clone, Copy)]
+pub(super) enum LeavingPlace {
+    Chapter(ChapterId),
+    Volume(VolumeId),
+}
+
+/// Số lượt của mệnh đề đang dùng đứng ở Chương sắp cất, và số lượt trong đó sẽ thành việc mới ở
+/// Cần xử lý. Chỉ đếm Chương đang được kể. Công cụ tắt thì không có gì để hỏi, trả 0.
+/// Ngữ cảnh không có trả `notfound.object`.
+pub(super) fn chapter_turns_count(
+    vault: &Vault,
+    ctx: ContextId,
+    target: LeavingPlace,
+) -> Result<(i64, i64), AppError> {
+    vault.read(DbFile::Workspace, |db| {
+        match enabled(db, ctx) {
+            Ok(_) => {}
+            Err(e) if e.code == "module.off" => return Ok((0, 0)),
+            Err(e) => return Err(e),
+        }
+        let (chapter, volume) = match target {
+            LeavingPlace::Chapter(id) => (Some(id.to_bytes()), None),
+            LeavingPlace::Volume(id) => (None, Some(id.to_bytes())),
+        };
+        Ok(db.query_row(
+            "SELECT count(*),
+ coalesce(sum(t.hidden=0 AND t.orphan_hidden=0 AND t.orphan_code='none'),0)
+ FROM prop_turns t JOIN objects o ON o.object_id=t.proposition_id
+ JOIN chapter_placements p ON p.context_id=t.context_id AND p.chapter_id=t.chapter_id
+ JOIN objects c ON c.object_id=p.chapter_id
+ WHERE t.context_id=?1 AND (p.chapter_id=?2 OR p.volume_id=?3)
+ AND o.lifecycle='active' AND o.presence='present'
+ AND c.lifecycle='active' AND c.presence='present'",
+            params![ctx.to_bytes(), chapter, volume],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )?)
     })
 }

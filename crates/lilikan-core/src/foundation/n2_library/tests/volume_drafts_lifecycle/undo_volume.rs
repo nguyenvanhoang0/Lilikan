@@ -108,6 +108,7 @@ fn undo(
             op_id: op,
             object_id: volume.0,
             undo_of_op_id: target,
+            hide_turns: None,
         },
         30,
         hooks,

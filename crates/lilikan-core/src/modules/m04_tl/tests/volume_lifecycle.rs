@@ -77,6 +77,7 @@ impl VolumeScenes {
             volume_id: self.volume,
             context_id: Some(self.fixture.context),
             mode,
+            hide_turns: None,
         }
     }
 

@@ -11,6 +11,7 @@
     ClosingKind,
     ClosingOptions,
     ClosingPlace,
+    FocusReturn,
     PropositionFields,
     TurnFields,
   } from "./propositions";
@@ -26,12 +27,19 @@
   );
   const board = $derived(store.board(byChapter));
 
-  function undoable(message: string, undo: () => void): void {
+  let tab = $state<FocusReturn>();
+
+  function undoable(
+    message: string,
+    undo: () => void,
+    focus: "closing" | "heading" = "heading",
+  ): void {
     showToast({
       message,
       onundo: () => {
         undo();
         showToast({ message: t("propositions.toast.undone") });
+        void tab?.returnFocus(focus);
       },
     });
   }
@@ -88,12 +96,14 @@
         kind: t(`propositions.closing.kind.${kind}`),
       }),
       store.close(id, closingAt, kind),
+      "closing",
     );
   }
 </script>
 
 {#key params.toString()}
   <PropositionsTab
+    bind:this={tab}
     {board}
     {situation}
     {byChapter}
@@ -112,8 +122,8 @@
     ) => store.suggestClosing(id, closingAt, options)}
     onclose={close}
     onreopen={(id: string) =>
-      undoable(t("propositions.toast.reopened"), store.reopen(id))}
+      undoable(t("propositions.toast.reopened"), store.reopen(id), "closing")}
     onkeepclosed={(id: string) =>
-      undoable(t("propositions.toast.kept"), store.keepClosed(id))}
+      undoable(t("propositions.toast.kept"), store.keepClosed(id), "closing")}
   />
 {/key}

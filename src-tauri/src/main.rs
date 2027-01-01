@@ -263,6 +263,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         proposition::prop_turn_restore,
         proposition::prop_turn_hidden_set,
         proposition::prop_orphan_hidden_set,
+        proposition::prop_chapter_turns_count,
         proposition::prop_turn_order_set,
         proposition::prop_table_get,
         proposition::prop_closing_get,

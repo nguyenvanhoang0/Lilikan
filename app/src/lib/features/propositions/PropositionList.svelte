@@ -27,6 +27,8 @@
     filters: Filters;
     sort: SortKey;
     group: GroupKey;
+    reading: string;
+    onreading?: (chapter: string) => void;
     // `key` là chỗ đã bấm; `turnId` có khi mở từ dải xung đột.
     onopen: (id: string, key: string, turnId: string | null) => void;
   }
@@ -37,6 +39,8 @@
     filters = $bindable(),
     sort = $bindable(),
     group = $bindable(),
+    reading,
+    onreading,
     onopen,
   }: Props = $props();
 
@@ -53,9 +57,8 @@
   const groups = $derived(
     groupPropositions(matching, [...board.people, reader], group),
   );
-  const chapters = $derived([
-    { value: "", label: t("propositions.filter.any_chapter") },
-    ...board.scenes
+  const chapterChoices = $derived(
+    board.scenes
       .filter(
         ({ chapter_no }, index, all) =>
           all.findIndex((other) => other.chapter_no === chapter_no) === index,
@@ -64,6 +67,15 @@
         value: String(scene.chapter_no),
         label: chapterLabel(scene),
       })),
+  );
+  const chapters = $derived([
+    { value: "", label: t("propositions.filter.any_chapter") },
+    ...chapterChoices,
+  ]);
+  const readings = $derived([
+    { value: "", label: t("propositions.filter.at_end") },
+    // «Nền» đứng trước mọi Chương nên không phải chỗ để tính tới.
+    ...chapterChoices.filter(({ value }) => value !== "0"),
   ]);
   const people = $derived([
     { value: "", label: t("propositions.filter.any_person") },
@@ -76,13 +88,20 @@
   const statuses = [
     { value: "all", label: t("propositions.filter.all") },
     { value: "open", label: t("propositions.filter.open") },
+    { value: "reopen", label: t("propositions.filter.reopen") },
     { value: "closed", label: t("propositions.filter.closed") },
   ];
-  const roles = (["any", "right", "wrong", "speak"] as const).map((role) => ({
-    value: role,
-    label: t(`propositions.filter.role_${role}`),
-    description: t(`propositions.filter.role_${role}_hint`),
-  }));
+  const roles = $derived(
+    (["any", "right", "wrong", "speak"] as const).map((role) => ({
+      value: role,
+      label: t(`propositions.filter.role_${role}`),
+      description: t(
+        role === "wrong" && onreading
+          ? "propositions.filter.role_wrong_hint_at"
+          : `propositions.filter.role_${role}_hint`,
+      ),
+    })),
+  );
 
   function set(change: Partial<Filters>): void {
     filters = { ...filters, ...change };
@@ -120,6 +139,7 @@
   >
     <span>{t("propositions.filter.show")}</span>
     <Dropdown
+      variant="field"
       label={t("propositions.filter.status")}
       options={statuses}
       value={filters.status}
@@ -127,29 +147,45 @@
     />
     <span>{t("propositions.filter.that")}</span>
     <Dropdown
+      variant="field"
       label={t("propositions.filter.person")}
       options={people}
       value={filters.person}
       onchange={(person: string) => set({ person })}
     />
     <Dropdown
+      variant="field"
       label={t("propositions.filter.role")}
       options={roles}
       value={filters.role}
       onchange={(value: string) => set({ role: value as PersonRole })}
     />
+    <span>{t("propositions.filter.from")}</span>
     <Dropdown
+      variant="field"
       label={t("propositions.filter.chapter_from")}
       options={chapters}
       value={filters.from}
       onchange={setFrom}
     />
+    <span>{t("propositions.filter.to")}</span>
     <Dropdown
+      variant="field"
       label={t("propositions.filter.chapter_to")}
       options={chapters}
       value={filters.to}
       onchange={setTo}
     />
+    {#if onreading}
+      <span data-reading>
+        <Dropdown
+          label={t("propositions.filter.at")}
+          options={readings}
+          value={reading}
+          onchange={onreading}
+        />
+      </span>
+    {/if}
   </div>
   <div class="controls">
     <span>{t("propositions.filter.sort")}</span>

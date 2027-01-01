@@ -87,6 +87,8 @@ export interface Scene {
   readonly title: string;
   // Người có mặt, không kể Độc giả.
   readonly present: readonly string[];
+  // Cả Chương, trong khi Chương đã chia cảnh.
+  readonly whole?: boolean;
 }
 
 export interface Answer {
@@ -202,6 +204,13 @@ export interface Proposition {
   readonly record: ClosingRecord | null;
 }
 
+// Lượt mất chỗ đứng: không có cột, hiện ở dải riêng. `code` chép `orphan_code` của lõi.
+export interface LostTurn extends Turn {
+  readonly code: string;
+  // Tác giả đã ẩn khỏi dải.
+  readonly put_away: boolean;
+}
+
 // Phần danh sách cần của một mệnh đề. Trên kho thật đọc từ `prop_list`, không cần lượt và bảng.
 export interface Summary {
   readonly turn_count: number;
@@ -233,6 +242,24 @@ export interface PropositionView extends Proposition {
   readonly closing: ClosingState | null;
   // Đóng và mở lại được.
   readonly closable: boolean;
+  // Lý do cần mở lại khi chưa đọc `closing` (hàng của danh sách trên kho thật).
+  readonly reopen?: readonly ReopenReason[];
+  readonly lost?: readonly LostTurn[];
+  // Các lượt lõi còn giữ cảnh mà Timeline đang tắt: dời sang Chương khác thì mất chỗ gắn.
+  readonly held_scenes?: ReadonlyMap<string, string>;
+}
+
+// «Cần mở lại» vẫn là đã đóng ở lõi, nhưng phải thấy được ở danh sách, câu lọc và đầu trang (HD-196).
+export type ShownStatus = "open" | "closed" | "reopen";
+
+export function statusOf({
+  status,
+  closing,
+  reopen,
+}: PropositionView): ShownStatus {
+  return status === "closed" && (closing?.reopen ?? reopen ?? []).length > 0
+    ? "reopen"
+    : status;
 }
 
 export interface Board {
@@ -242,6 +269,10 @@ export interface Board {
   // Hồ sơ gắn được, gồm cả nơi chốn và đồ vật.
   readonly profiles: readonly Person[];
   readonly propositions: readonly PropositionView[];
+  // Hồ sơ Dùng chung: lõi chưa nhận ở mệnh đề, phải sao chép sang Truyện trước.
+  readonly shared?: readonly Person[];
+  // Riêng các nhân vật trong số đó, cho ô chọn người.
+  readonly shared_people?: readonly Person[];
   // Mệnh đề mà lõi trả cho vai «biết đúng» hay «tin sai» của người đang lọc. Vắng: bản mẫu tự xét.
   readonly standing?: ReadonlySet<string>;
 }
@@ -404,7 +435,7 @@ export type SortKey = "created" | "latest";
 export type GroupKey = "none" | "status" | "person";
 
 export interface Filters {
-  readonly status: "all" | "open" | "closed";
+  readonly status: "all" | ShownStatus;
   readonly person: string;
   readonly role: PersonRole;
   // Số Chương, trống là không giới hạn.
@@ -509,7 +540,7 @@ export function filterPropositions(
   const from = filters.from === "" ? -Infinity : Number(filters.from);
   const to = filters.to === "" ? Infinity : Number(filters.to);
   return board.propositions.filter((proposition) => {
-    if (filters.status !== "all" && proposition.status !== filters.status) {
+    if (filters.status !== "all" && statusOf(proposition) !== filters.status) {
       return false;
     }
     const judged = filters.role === "right" || filters.role === "wrong";
@@ -556,10 +587,10 @@ export function groupPropositions(
 ): readonly PropositionGroup[] {
   if (group === "none") return [{ key: "", propositions }];
   if (group === "status") {
-    return (["open", "closed"] as const)
+    return (["open", "reopen", "closed"] as const)
       .map((status) => ({
         key: status,
-        propositions: propositions.filter((item) => item.status === status),
+        propositions: propositions.filter((item) => statusOf(item) === status),
       }))
       .filter((item) => item.propositions.length > 0);
   }
@@ -579,6 +610,59 @@ export function groupPropositions(
 // Đáp án trùng khi chỉ khác hoa thường, cả khi gõ lẫn khi chọn từ Wiki.
 export function answerKey(text: string): string {
   return text.toLowerCase();
+}
+
+// Lõi báo trùng câu hỏi: kèm mệnh đề đã có để hộp mở được nó.
+export class DuplicateQuestion extends Error {
+  readonly proposition_id: string;
+
+  constructor(proposition_id: string) {
+    super("duplicate question");
+    this.proposition_id = proposition_id;
+  }
+}
+
+// Việc chỉ có trên kho thật. Bản mẫu không có nên các nút của chúng không hiện.
+export interface LiveActions {
+  readonly saveNote: (id: string, note: string) => Promise<void>;
+  readonly moveTurn: (
+    id: string,
+    turnId: string,
+    sceneId: string,
+  ) => Promise<void>;
+  // Ẩn hay hiện một lượt mất cảnh ở dải của nó.
+  readonly putAway: (id: string, turnId: string, hidden: boolean) => void;
+  readonly addAnswer: (id: string, text: string) => Promise<void>;
+  readonly removeAnswer: (id: string, answerId: string) => void;
+  // Chép hồ sơ Dùng chung thành hồ sơ riêng của Truyện, trả ID bản sao.
+  readonly copyProfile: (profileId: string) => Promise<string>;
+}
+
+// Hàm `PropositionsTab` mở ra cho nơi gọi, dùng sau một lượt Hoàn tác.
+export interface FocusReturn {
+  readonly returnFocus: (part: "closing" | "heading") => Promise<void>;
+}
+
+// Câu lọc, cách xếp và cách nhóm được nhớ theo Truyện (HD-202).
+export interface ListView {
+  readonly filters: Filters;
+  readonly sort: SortKey;
+  readonly group: GroupKey;
+}
+
+// Chỗ đứng trước chỗ câu hỏi bắt đầu thì chưa ghi việc được.
+export function isBeforeStart(
+  scenes: readonly Scene[],
+  sceneId: string,
+  startId: string,
+  byChapter: boolean,
+): boolean {
+  const at = scenes.findIndex(({ scene_id }) => scene_id === sceneId);
+  const start = scenes.findIndex(({ scene_id }) => scene_id === startId);
+  if (at < 0 || start < 0) return false;
+  return byChapter
+    ? scenes[at].chapter_no < scenes[start].chapter_no
+    : at < start;
 }
 
 // Hai câu hỏi trùng khi chỉ khác hoa thường, dấu câu cuối và khoảng trắng thừa, như `m06_prop/validation.rs`.

@@ -1,6 +1,7 @@
 // Cầu mẫu của Mệnh đề (phiếu P-E42): giữ cạnh sổ chung nên còn sau khi tải lại trang. Bảng câu trả lời ở đây chỉ đủ để thử
 // màn (người nhận tin đúng điều được nghe); luật đầy đủ và bộ thử của nó ở `m06_prop`.
 import type { ContextId } from "../types/gen/ContextId";
+import type { LibReviewItem } from "../types/gen/LibReviewItem";
 import type { PropAnswer } from "../types/gen/PropAnswer";
 import type { PropCell } from "../types/gen/PropCell";
 import type { PropClosingRecord } from "../types/gen/PropClosingRecord";
@@ -12,6 +13,7 @@ import type { PropTurn } from "../types/gen/PropTurn";
 import type { PropTurnContent } from "../types/gen/PropTurnContent";
 import type { PropVerdict } from "../types/gen/PropVerdict";
 import type { TlNarrativeChapter } from "../types/gen/TlNarrativeChapter";
+import type { VaultArchiveItem } from "../types/gen/VaultArchiveItem";
 import type { WritingCommands } from "./commands";
 
 interface SampleProposition {
@@ -21,6 +23,7 @@ interface SampleProposition {
   note: string;
   readonly start: PropPlace;
   archived: boolean;
+  archived_utc_ms?: number;
   closing: PropClosingRecord | null;
   answers: PropAnswer[];
   participants: PropListItem["proposition"]["participants"];
@@ -40,14 +43,20 @@ interface PropositionSource {
   readonly timelineOn: boolean;
   readonly enabled: (contextId: ContextId) => boolean;
   readonly profileTitle: (profileId: string) => string | null;
+  readonly storyOf: (
+    contextId: ContextId,
+  ) => { readonly story_id: string; readonly title: string } | null;
   readonly readOnly: boolean;
   readonly fail: typeof import("./sample-commands").fail;
 }
 
 type Commands = Pick<
   WritingCommands,
+  | "propAnswerAdd"
   | "propAnswerFinalSet"
+  | "propAnswerRemove"
   | "propArchive"
+  | "propChapterTurnsCount"
   | "propClose"
   | "propClosingGet"
   | "propClosingKeep"
@@ -57,6 +66,7 @@ type Commands = Pick<
   | "propGet"
   | "propList"
   | "propNoteSet"
+  | "propOrphanHiddenSet"
   | "propReopen"
   | "propRestore"
   | "propTableGet"
@@ -65,7 +75,16 @@ type Commands = Pick<
   | "propTurnList"
   | "propTurnRemove"
   | "propTurnRestore"
+  | "propTurnUpdate"
 >;
+
+// Phần các cầu mẫu khác cần: hàng ở Lưu trữ, việc ở Cần xử lý, và lựa chọn ẩn lượt khi cất Chương.
+interface SampleLinks {
+  readonly archivedRows: () => VaultArchiveItem[];
+  readonly reviews: () => LibReviewItem[];
+  // Chạy trước khi Chương rời mạch kể.
+  readonly leaving: (chapters: readonly string[], hide: boolean) => void;
+}
 
 const WRONG: readonly PropVerdict[] = ["wrong", "hard_wrong", "doubt_wrong"];
 const key = ({ profile_id }: PropSubject) => profile_id ?? "";
@@ -83,11 +102,15 @@ const questionKey = (question: string) =>
     .normalize("NFC")
     .toLowerCase();
 
-export function samplePropositions(source: PropositionSource): Commands {
+export function samplePropositions(source: PropositionSource): {
+  readonly commands: Commands;
+  readonly links: SampleLinks;
+} {
   const { book, once, read, fail } = source;
 
-  function check(contextId: ContextId, writing = false): void {
-    if (writing && source.readOnly) fail("vault.read_only");
+  // Như lõi: tắt công cụ chỉ chặn ghi, đọc vẫn được.
+  function check(contextId: ContextId): void {
+    if (source.readOnly) fail("vault.read_only");
     if (!source.enabled(contextId)) fail("module.off");
   }
 
@@ -114,18 +137,45 @@ export function samplePropositions(source: PropositionSource): Commands {
     return index * 1000 + (scene ?? -1) + 1;
   }
 
-  const ordered = ({ context_id, turns }: SampleProposition) =>
-    turns
-      .map((turn) => ({
-        ...turn,
-        place: source.timelineOn
-          ? turn.stored_place
-          : { ...turn.stored_place, scene_id: null },
-      }))
+  // Như `places.rs`: Chương đang cất, cảnh không còn, hoặc chỗ nay đứng trước chỗ bắt đầu.
+  function orphanCode(
+    { context_id, start }: SampleProposition,
+    place: PropPlace,
+  ): string {
+    if (place.before_story) return "none";
+    const chapter = (source.narrative(context_id) ?? []).find(
+      ({ chapter_id }) => chapter_id === place.chapter_id,
+    );
+    if (!chapter) return "chapter_archived";
+    if (
+      source.timelineOn &&
+      place.scene_id !== null &&
+      !chapter.scenes.some(({ scene_id }) => scene_id === place.scene_id)
+    )
+      return "scene_deleted";
+    return source.timelineOn &&
+      order(context_id, place) < order(context_id, start)
+      ? "scene_moved"
+      : "none";
+  }
+
+  const ordered = (item: SampleProposition) =>
+    item.turns
+      .map((turn) => {
+        const orphan_code = orphanCode(item, turn.stored_place);
+        return {
+          ...turn,
+          place: source.timelineOn
+            ? turn.stored_place
+            : { ...turn.stored_place, scene_id: null },
+          orphan_code,
+          orphan_hidden: orphan_code !== "none" && turn.orphan_hidden,
+        };
+      })
       .sort(
         (left, right) =>
-          order(context_id, left.place) - order(context_id, right.place) ||
-          left.sort - right.sort,
+          order(item.context_id, left.place) -
+            order(item.context_id, right.place) || left.sort - right.sort,
       );
 
   function verdict(item: SampleProposition, held: PropCell["held"]) {
@@ -139,7 +189,10 @@ export function samplePropositions(source: PropositionSource): Commands {
 
   function table(item: SampleProposition, upTo = Infinity): PropTableGetRes {
     const turns = ordered(item).filter(
-      ({ hidden, place }) => !hidden && order(item.context_id, place) <= upTo,
+      ({ hidden, place, orphan_code }) =>
+        !hidden &&
+        orphan_code === "none" &&
+        order(item.context_id, place) <= upTo,
     );
     const people = new Map<string, PropSubject>();
     for (const { profile_id, role } of item.participants)
@@ -263,14 +316,165 @@ export function samplePropositions(source: PropositionSource): Commands {
     run: (item: SampleProposition) => T,
   ): Promise<T> =>
     once(op_id, () => {
-      check(context_id, true);
+      check(context_id);
       return run(find(context_id, proposition_id));
     });
 
-  return {
+  const live = () => book().filter(({ archived }) => !archived);
+
+  const links: SampleLinks = {
+    archivedRows: () =>
+      book().flatMap((item) => {
+        const story = source.storyOf(item.context_id);
+        if (!item.archived || !story) return [];
+        return [
+          {
+            number: null,
+            object_id: item.proposition_id,
+            item_kind: "prop_proposition",
+            title: item.question,
+            scope_id: story.story_id,
+            story_id: story.story_id,
+            story_title: story.title,
+            archived_utc_ms: item.archived_utc_ms ?? 0,
+            root_id: item.proposition_id,
+            volume: null,
+            attached: null,
+          },
+        ];
+      }),
+    reviews: () =>
+      live().flatMap((item) => {
+        const story = source.storyOf(item.context_id);
+        if (!story) return [];
+        return ordered(item)
+          .filter(
+            ({ hidden, orphan_code, orphan_hidden }) =>
+              !hidden && orphan_code !== "none" && !orphan_hidden,
+          )
+          .map(({ turn_id, orphan_code }): LibReviewItem => ({
+            item_id: `${turn_id}-review`,
+            item_kind: "turn_orphaned",
+            source_part: "m06_prop",
+            state: "open",
+            payload: null,
+            reason_code: orphan_code,
+            scope_id: story.story_id,
+            story_title: story.title,
+            context_id: item.context_id,
+            target_id: item.proposition_id,
+            target_kind: "prop_proposition",
+            target_title: item.question,
+            target_presence: "active",
+            created_utc_ms: Date.now(),
+            resolved_utc_ms: null,
+          }));
+      }),
+    leaving: (chapters, hide) => {
+      for (const item of book())
+        item.turns = item.turns.map((turn) =>
+          chapters.includes(turn.stored_place.chapter_id ?? "")
+            ? { ...turn, orphan_hidden: hide }
+            : turn,
+        );
+    },
+  };
+
+  const commands: Commands = {
+    propChapterTurnsCount: ({ context_id, chapter_id, volume_id }) =>
+      read(() => {
+        if ((chapter_id === undefined) === (volume_id === undefined))
+          fail("input.invalid");
+        if (!source.enabled(context_id))
+          return { turn_count: 0, review_count: 0 };
+        const chapters = (source.narrative(context_id) ?? [])
+          .filter(
+            (chapter) =>
+              chapter.chapter_id === chapter_id ||
+              (volume_id !== undefined && chapter.volume_id === volume_id),
+          )
+          .map((chapter) => chapter.chapter_id as string);
+        const turns = live()
+          .filter((item) => item.context_id === context_id)
+          .flatMap(ordered)
+          .filter(({ stored_place }) =>
+            chapters.includes(stored_place.chapter_id ?? ""),
+          );
+        return {
+          turn_count: turns.length,
+          review_count: turns.filter(
+            ({ hidden, orphan_code }) => !hidden && orphan_code === "none",
+          ).length,
+        };
+      }),
+    propAnswerAdd: (req) =>
+      edit(req, (item) => {
+        item.answers = [
+          ...item.answers,
+          {
+            answer_id: req.op_id,
+            text:
+              req.text ??
+              source.profileTitle(req.profile_id ?? "") ??
+              fail("notfound.object"),
+            version: 1,
+            is_final: false,
+            profile_id: req.profile_id ?? null,
+          },
+        ];
+        return { answer_id: req.op_id };
+      }),
+    propAnswerRemove: (req) =>
+      edit(req, (item) => {
+        if (
+          item.turns.some(({ answer }) => answer?.answer_id === req.answer_id)
+        )
+          fail("conflict.state", item.proposition_id);
+        item.answers = item.answers.filter(
+          ({ answer_id }) => answer_id !== req.answer_id,
+        );
+        return { answer_id: req.answer_id };
+      }),
+    propOrphanHiddenSet: (req) =>
+      once(req.op_id, () => {
+        check(req.context_id);
+        const item = book().find(({ turns }) =>
+          turns.some(({ turn_id }) => turn_id === req.turn_id),
+        );
+        if (!item) return fail("notfound.object");
+        const turn = ordered(item).find(
+          ({ turn_id }) => turn_id === req.turn_id,
+        );
+        if (turn?.orphan_code === "none") fail("input.invalid");
+        item.turns = item.turns.map((turn) =>
+          turn.turn_id === req.turn_id
+            ? { ...turn, orphan_hidden: req.hidden }
+            : turn,
+        );
+        return { turn_id: req.turn_id };
+      }),
+    propTurnUpdate: (req) =>
+      edit(req, (item) => {
+        const old =
+          item.turns.find(({ turn_id }) => turn_id === req.turn_id) ??
+          fail("notfound.object");
+        if (orphanCode(item, req.turn.place) !== "none") fail("input.invalid");
+        item.turns = item.turns.filter((turn) => turn !== old);
+        const same = samePlace(old.stored_place, req.turn.place);
+        item.turns.push({
+          ...stored(
+            item,
+            req.turn_id,
+            same && req.turn.sort === undefined
+              ? { ...req.turn, sort: old.sort }
+              : req.turn,
+          ),
+          hidden: old.hidden,
+        });
+        return { turn_id: req.turn_id };
+      }),
     propList: ({ context_id, closed, standing, at }) =>
       read(() => {
-        check(context_id);
         const upTo = at
           ? order(context_id, {
               before_story: false,
@@ -287,7 +491,9 @@ export function samplePropositions(source: PropositionSource): Commands {
                 (closed === undefined || closed === (item.closing !== null)),
             )
             .map((item): PropListItem => {
-              const counted = ordered(item).filter(({ hidden }) => !hidden);
+              const counted = ordered(item).filter(
+                ({ hidden, orphan_code }) => !hidden && orphan_code === "none",
+              );
               const latest = counted.at(-1);
               const { people, steps } = table(item, upTo);
               return {
@@ -331,7 +537,6 @@ export function samplePropositions(source: PropositionSource): Commands {
       }),
     propGet: ({ context_id, proposition_id }) =>
       read(() => {
-        check(context_id);
         return { proposition: shown(find(context_id, proposition_id)) };
       }),
     propTurnList: ({ context_id, proposition_id }) =>
@@ -341,7 +546,7 @@ export function samplePropositions(source: PropositionSource): Commands {
     propCreate: (req) =>
       once(req.op_id, () => {
         const { op_id: proposition_id, context_id, question, note } = req;
-        check(context_id, true);
+        check(context_id);
         refuseDuplicate({ context_id, question, proposition_id });
         book().push({
           context_id,
@@ -374,6 +579,7 @@ export function samplePropositions(source: PropositionSource): Commands {
     propArchive: (req) =>
       edit(req, (item) => {
         item.archived = true;
+        item.archived_utc_ms = Date.now();
         return { proposition_id: item.proposition_id };
       }),
     propRestore: (req) =>
@@ -490,4 +696,5 @@ export function samplePropositions(source: PropositionSource): Commands {
         return { current: item.closing };
       }),
   };
+  return { commands, links };
 }

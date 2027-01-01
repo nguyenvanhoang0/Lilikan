@@ -1219,6 +1219,8 @@ export function sampleCommands(
     timelineOn: options.timelineOff !== true,
     enabled: () => options.propositionsOff !== true,
     profileTitle: (id) => wiki.get(id)?.title ?? null,
+    storyOf: (contextId) =>
+      state.stories.find((s) => s.context_id === contextId)?.story ?? null,
     readOnly: options.readOnly === true,
     fail,
   });
@@ -1239,11 +1241,12 @@ export function sampleCommands(
   const commands: Omit<WritingCommands, "cfgLocalSet"> = {
     ...ideas,
     ...scenes,
-    ...propositions,
+    ...propositions.commands,
     ...wiki.commands,
     ...sampleArchive({
       state: archive,
       removal,
+      propositions: propositions.links,
       ideas,
       scenes,
       read: libraryRead,
@@ -1811,7 +1814,12 @@ export function sampleCommands(
         };
       }),
     libReviewList: (req) =>
-      libraryRead(() => reviewPage(state.reviews ?? [], req)),
+      libraryRead(() =>
+        reviewPage(
+          [...(state.reviews ?? []), ...propositions.links.reviews()],
+          req,
+        ),
+      ),
     libReviewResolve: (req) =>
       attempt(() => {
         if (options.readOnly) fail("vault.read_only");
@@ -2079,6 +2087,12 @@ export function sampleCommands(
           const { volume_id } = req;
           if (!found.volumes.some((item) => item.volume_id === volume_id))
             fail("notfound.object");
+          propositions.links.leaving(
+            state.chapters
+              .filter((chapter) => chapter.volume_id === volume_id)
+              .map(({ chapter_id }) => chapter_id),
+            req.hide_turns === true,
+          );
           const { outcome } = removal.preview(volume_id) as Extract<
             VaultArchivePreviewRes,
             { item_kind: "volume" }
@@ -2726,6 +2740,7 @@ export function sampleCommands(
             if (key.startsWith("wiki."))
               features[key] = { value: false, source };
         if (options.ideasOff) features["idea.quick"] = { value: false, source };
+        if (options.timelineOff) features["tl.lin"] = { value: false, source };
         return { ...configuration, features } satisfies CfgScopeGetRes;
       }),
     vaultChapterMarkdownGet: (req) =>

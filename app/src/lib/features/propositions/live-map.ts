@@ -19,6 +19,7 @@ import type {
   ClosingState,
   ClosingSuggestion,
   Held,
+  LostTurn,
   PropositionView,
   Scene,
   Turn,
@@ -70,6 +71,7 @@ export function scenesOf(
       scene_id: key,
       label: scenes.length ? words.wholeChapter(label) : label,
       title: "",
+      whole: scenes.length > 0,
     };
     return [
       // Lõi xếp việc gắn cả Chương trước cảnh đầu.
@@ -187,6 +189,34 @@ export const turnOf = (turn: PropTurn): Turn => ({
   },
   hidden: turn.hidden,
   quote: turn.quote === "" ? null : turn.quote,
+});
+
+export const lostOf = (turn: PropTurn): LostTurn => ({
+  ...turnOf(turn),
+  code: turn.orphan_code,
+  put_away: turn.orphan_hidden,
+});
+
+// Gửi lại một lượt đã có ở chỗ khác. Bỏ `sort` thì lượt đứng cuối chỗ mới; Hoàn tác gửi cả chỗ cũ lẫn `sort` cũ.
+export const movedTo = (
+  turn: PropTurn,
+  place: PropPlace,
+  sort?: number,
+): PropTurnContent => ({
+  kind: turn.kind,
+  place,
+  ...(sort === undefined ? {} : { sort }),
+  from: turn.from,
+  to: turn.to,
+  answer: turn.answer && {
+    answer_id: turn.answer.answer_id,
+    negated: turn.answer_negated,
+  },
+  implication: turn.implication && {
+    proposition_id: turn.implication.proposition_id,
+    answer_id: turn.implication.answer.answer_id,
+  },
+  quote: turn.quote,
 });
 
 // `sort` bỏ trống để lõi xếp việc mới đứng cuối chỗ.
@@ -328,6 +358,7 @@ export function detailView(
   turns: readonly PropTurn[],
   table: PropTableGetRes,
   closing: ClosingState | null,
+  sceneNames: ReadonlyMap<string, string> = new Map(),
 ): PropositionView {
   const shown = turns.filter((turn) => !isLost(turn)).map(turnOf);
   const ids = shown.map(({ turn_id }) => turn_id);
@@ -341,5 +372,13 @@ export function detailView(
     final_choices: row.answers.map(({ answer_id }) => answer_id),
     closing,
     closable: true,
+    lost: turns.filter(isLost).map(lostOf),
+    held_scenes: new Map(
+      turns.flatMap(({ turn_id, place, stored_place: { scene_id } }) =>
+        place.scene_id === null && scene_id !== null
+          ? [[turn_id, sceneNames.get(scene_id) ?? ""]]
+          : [],
+      ),
+    ),
   };
 }

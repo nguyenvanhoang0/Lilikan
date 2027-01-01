@@ -10,6 +10,7 @@
   } from "./labels";
   import {
     READER,
+    statusOf,
     summaryOf,
     type Board,
     type PropositionView,
@@ -63,6 +64,7 @@
       ({ turn_id }) => turn_id === proposition.conflict_turn_id,
     )?.scene_id,
   );
+  const status = $derived(statusOf(proposition));
   const key = (part: string) => `${groupKey}/${id}/${part}`;
 </script>
 
@@ -125,7 +127,9 @@
     {/if}
   </div>
   <div class="status">
-    <span class="badge">{t(`propositions.status.${proposition.status}`)}</span>
+    <span class="badge" data-badge={status}>
+      {t(`propositions.status.${status}`)}
+    </span>
     {#if wrong > 0}
       <small>{t("propositions.row.wrong", { count: wrong })}</small>
     {/if}
@@ -266,6 +270,10 @@
     font-size: var(--font-size-label);
     font-weight: var(--font-weight-strong);
     line-height: var(--line-height-label);
+  }
+
+  [data-badge="reopen"] {
+    border: var(--border-width) solid var(--color-warm);
   }
 
   .open {

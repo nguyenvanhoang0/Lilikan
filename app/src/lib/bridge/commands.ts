@@ -88,6 +88,11 @@ import {
   tlTimelineList,
   tlViewGet,
   tlChapterScenesGet,
+  propAnswerAdd,
+  propAnswerRemove,
+  propChapterTurnsCount,
+  propOrphanHiddenSet,
+  propTurnUpdate,
   propAnswerFinalSet,
   propArchive,
   propClose,
@@ -284,6 +289,11 @@ export interface WritingCommands {
   readonly tlTimelineList: typeof tlTimelineList;
   readonly tlViewGet: typeof tlViewGet;
   readonly tlChapterScenesGet: typeof tlChapterScenesGet;
+  readonly propAnswerAdd: typeof propAnswerAdd;
+  readonly propAnswerRemove: typeof propAnswerRemove;
+  readonly propChapterTurnsCount: typeof propChapterTurnsCount;
+  readonly propOrphanHiddenSet: typeof propOrphanHiddenSet;
+  readonly propTurnUpdate: typeof propTurnUpdate;
   readonly propAnswerFinalSet: typeof propAnswerFinalSet;
   readonly propArchive: typeof propArchive;
   readonly propClose: typeof propClose;
@@ -469,6 +479,11 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   tlTimelineList,
   tlViewGet,
   tlChapterScenesGet,
+  propAnswerAdd,
+  propAnswerRemove,
+  propChapterTurnsCount,
+  propOrphanHiddenSet,
+  propTurnUpdate,
   propAnswerFinalSet,
   propArchive,
   propClose,

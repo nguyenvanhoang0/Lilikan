@@ -201,5 +201,9 @@
   "archive.volume.words": "{count} tiếng",
   "archive.volume_name": "Quyển {number} · {title}",
   "archive.volume_short": "Quyển {number}",
-  "archive.with_attached": "{name} và {count} mục đi kèm"
+  "archive.with_attached": "{name} và {count} mục đi kèm",
+  "archive.kind.prop_proposition": "Mệnh đề",
+  "archive.turns.hide": "Ẩn luôn các lượt này",
+  "archive.turns.line": "{count} lượt của các mệnh đề đang đứng ở đây sẽ mất chỗ. Khôi phục thì các lượt trở lại.",
+  "archive.turns.review": "{text}. {count} việc mới ở Cần xử lý."
 }

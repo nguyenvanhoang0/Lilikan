@@ -117,5 +117,6 @@
   "review_queue.toast.relinked": "Đã gắn lại «{name}» vào {chapter}, đoạn {number}.",
   "review_queue.toast.reopened": "Đã mở lại việc.",
   "review_queue.toast.undone": "Đã hoàn tác.",
-  "review_queue.toast.undone_open": "Đã hoàn tác. Việc trở lại Cần xử lý."
+  "review_queue.toast.undone_open": "Đã hoàn tác. Việc trở lại Cần xử lý.",
+  "review_queue.action.proposition": "Mở mệnh đề"
 }

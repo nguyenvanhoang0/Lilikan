@@ -2,6 +2,7 @@
 import { t } from "../../i18n/translate";
 import type { ChoiceOption, PickerGroup } from "../../ui/overlay/choice";
 import {
+  isBeforeStart,
   READER,
   sameHeld,
   verdictCode,
@@ -229,6 +230,28 @@ export function placeOptions(
     value: scene.scene_id,
     label: placeTitle(scene, byChapter),
   }));
+}
+
+// Chỗ cho một lượt: chỗ đứng trước chỗ câu hỏi bắt đầu vẫn hiện, kèm lý do chưa chọn được.
+export function turnPlaces(
+  board: Board,
+  { start_scene_id }: Proposition,
+  byChapter: boolean,
+): readonly ChoiceOption[] {
+  const start = board.scenes.find(
+    ({ scene_id }) => scene_id === start_scene_id,
+  );
+  return placeOptions(board.scenes, byChapter, "last").map((option) =>
+    start &&
+    isBeforeStart(board.scenes, option.value, start_scene_id, byChapter)
+      ? {
+          ...option,
+          description: t("propositions.new_turn.before_start", {
+            chapter: chapterLabel(start),
+          }),
+        }
+      : option,
+  );
 }
 
 export function placeOption(
