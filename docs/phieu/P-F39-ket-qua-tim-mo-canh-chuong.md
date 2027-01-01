@@ -131,8 +131,8 @@ Một commit riêng. Phạm vi: `app/src/lib/features/search/`, `app/src/app/App
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -148,4 +148,32 @@ Giữ Hoàn tác qua trang khác ([P-F19](P-F19-trang-ung-dung-thanh-tab.md)).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Đã đọc 17/17.** Đọc thêm vì phải sửa: `saved-layout.ts`, `open-layout.ts` (ca 11d đến 11g), `edit-handover.ts` (khung mốc cũ), `FrameArea.svelte` (nút «Sửa ở đây»), `caret.ts`, `scopes.ts`.
+
+**Trạng thái:** đủ ba phần, ba commit mã. Bảng «ô Bảng ca → bộ thử» ở thân PR.
+
+**Điểm nối:**
+
+- `placeResult` (`studio-tabs/result-place.ts`): bảng «Chọn chỗ», hàm thuần, tính lại cho cùng kết quả. P-F19 dùng lại.
+- `Frame.openedBy` («search», «mention») và `Frame.oldRevision`: chỉ sống trong phiên app. `searchOpenings` ở `App.svelte` theo ID khung.
+- `WritingSpot` (`editor/writing-spot.svelte.ts`): chỗ trước lượt tìm, dùng chung cho hàng 2 và ca 12, 13.
+- Bố cục đã nhớ có thêm `resume.covered`; bản app cũ bỏ qua trường này.
+
+**Ca cũ đổi kỳ vọng:**
+
+- `search-b29.spec.js`: **không ca nào đổi**. Hai ca phiếu nêu chạy khi chưa có gì để viết nên vào hàng 1, như cũ.
+- `writing-place.spec.js`: ca mở kết quả chạy ở 1.100 px, khung chỉ đọc nên bấm «Sửa ở đây» trước khi gõ; ca 7: xem kết quả không đổi tài liệu mở sau cùng.
+- `studio-layout.spec.js`: ca 1b «quyền dời mà chưa gõ» đổi theo ca 11e; ba ca mở ba tab gõ thêm một câu ở Mười hai để nó là Chương đang viết.
+
+**Chỗ lệch bản sao:** M06, A0 chưa vẽ khung kết quả cạnh bài, «← Về chỗ đang viết», «Tìm trong cả Truyện» ở thanh Tìm, và hai nút của ca 10 ở hàng tab. Ghi ở [nợ hình](../phat-trien/no-hinh/P-F39.md).
+
+**Câu hỏi cho TL (đã chọn cách hẹp nhất):**
+
+1. Hàng 8 ghi khung Chính «chỉ đọc» khi khung phụ đang sửa, Bất biến 3 ghi chỉ đọc trừ hàng 1. Theo Bất biến 3: hàng 8 luôn chỉ đọc.
+2. «Mở bản chính hiện tại» khi bài đó đã có khung khác: tới khung kia, khung mốc cũ giữ nguyên.
+3. Mở xong thì tiêu điểm ở khung kết quả, để cuộn đọc bằng phím; F6 hay «Trở lại vùng viết» về Chương.
+4. Ca 16, câu có một dấu nháy lẻ: chờ P-G57.
+
+**Người kiểm:** chưa ai thử trên Windows.
+
+**Tiêu hao:** một phiên; không đọc được % hạn mức.
