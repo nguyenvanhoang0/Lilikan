@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 07:55 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-111 phần ghi tay. Bảng `journey_manual_entries` có sẵn và đã được cộng vào phút, chưa lệnh nào ghi. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 8. TL sửa 1/1 theo mô phỏng [#1832](https://github.com/nguyenvanhoang0/Lilikan/pull/1832). TL sửa 31/12 theo mô phỏng [#1832](https://github.com/nguyenvanhoang0/Lilikan/pull/1832). TL sửa 1/1 theo mô phỏng [#1845](https://github.com/nguyenvanhoang0/Lilikan/pull/1845). TL sửa 31/12 theo mô phỏng [#1845](https://github.com/nguyenvanhoang0/Lilikan/pull/1845).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-111 phần ghi tay. Bảng `journey_manual_entries` có sẵn và đã được cộng vào phút, chưa lệnh nào ghi. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 8. TL sửa 1/1 theo mô phỏng [#1832](https://github.com/nguyenvanhoang0/Lilikan/pull/1832). TL sửa 1/1 theo mô phỏng [#1845](https://github.com/nguyenvanhoang0/Lilikan/pull/1845).
 
 - **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX, Hợp đồng · **Mô phỏng** #1845 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F49](P-F49-hanh-trinh-viet-quay-lai-sau-khi-nghi.md); **Mở khóa** —
@@ -20,7 +20,7 @@
 | 5 | `docs/phat-trien/sqlite/journal/m08_journey/0001_khoi_tao.sql` | dòng 55–68 | 55–68 | 58 |
 | 6 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 112–158 | 112–158 | 141 |
 | 7 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 180–220 | 180–220 | 119 |
-| 8 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 380–470 | 380–470 | 183 |
+| 8 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 380–470 | 380–470 | 203 |
 | 9 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 20–45 | 20–45 | 133 |
 | 10 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 260–290 | 260–290 | 116 |
 | 11 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 225–270 | 225–270 | 121 |

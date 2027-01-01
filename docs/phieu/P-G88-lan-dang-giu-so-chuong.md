@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 10:40 (UTC+07:00)
 - **Ảnh hưởng đến** lần đăng, Tiến độ, hộp Dời Chương.
-- **Bản sửa của** Không có. Nhắc lại ở [đối chiếu mục đích 1/1 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1010-tien-do-dang.md); [báo cáo định kỳ 29/12 23:30](https://github.com/nguyenvanhoang0/Lilikan/tree/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29), mục 7. Đặc tả 02/12 §3.3: «Chương đã đăng giữ số đã đăng trong bản ghi lần đăng». TL sửa 1/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1130.md). TL sửa 1/1 theo mô phỏng [#1829](https://github.com/nguyenvanhoang0/Lilikan/pull/1829). TL sửa 31/12 theo mô phỏng [#1829](https://github.com/nguyenvanhoang0/Lilikan/pull/1829). TL sửa 1/1 theo mô phỏng [#1842](https://github.com/nguyenvanhoang0/Lilikan/pull/1842). TL sửa 31/12 theo mô phỏng [#1842](https://github.com/nguyenvanhoang0/Lilikan/pull/1842).
+- **Bản sửa của** Không có. Nhắc lại ở [đối chiếu mục đích 1/1 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1010-tien-do-dang.md); [báo cáo định kỳ 29/12 23:30](https://github.com/nguyenvanhoang0/Lilikan/tree/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29), mục 7. Đặc tả 02/12 §3.3: «Chương đã đăng giữ số đã đăng trong bản ghi lần đăng». TL sửa 1/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1130.md). TL sửa 1/1 theo mô phỏng [#1829](https://github.com/nguyenvanhoang0/Lilikan/pull/1829). TL sửa 1/1 theo mô phỏng [#1842](https://github.com/nguyenvanhoang0/Lilikan/pull/1842).
 
 - **Làn** D · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Schema, Hợp đồng · **Mô phỏng** #1842 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-G22](P-G22-lan-dang-dung-ban-va-sua-duoc.md) đã gộp #1478); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -20,7 +20,7 @@
 | 5 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 175–260 | 175–260 | 257 |
 | 6 | `crates/lilikan-core/src/modules/m09_pub/snapshot.rs` | dòng 117–175 | 117–175 | 222 |
 | 7 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 200–255 | 200–255 | 191 |
-| 8 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 620–662 | 620–662 | 231 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 620–662 | 620–662 | 179 |
 | 9 | `app/src/lib/features/progress/StoryProgress.svelte` | dòng 60–110 | 60–110 | 154 |
 
 ## Mục tiêu

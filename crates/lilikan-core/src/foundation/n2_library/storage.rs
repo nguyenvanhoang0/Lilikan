@@ -8,7 +8,7 @@ use crate::common::{
     error::AppError,
     id::{ContextId, LibraryId, OpId, StoryId, VolumeId},
 };
-use crate::foundation::n1_vault::object_registry::create_object;
+use crate::foundation::n1_vault::{archive::story_archived, object_registry::create_object};
 
 pub(super) fn has_library_scope(conn: &Connection) -> Result<bool, AppError> {
     Ok(conn.query_row(
@@ -54,9 +54,27 @@ pub(super) fn require_active(conn: &Connection, id: Uuid, kind: &str) -> Result<
         .optional()?;
     match lifecycle.as_deref() {
         Some("active") => Ok(()),
+        Some("archived") if kind == "story" => Err(story_archived(id)),
         Some("archived") => Err(AppError::new("notfound.archived")),
         _ => Err(AppError::new("notfound.object")),
     }
+}
+
+/// Phạm vi chứa mục còn dùng được. Truyện ở Lưu trữ trả `notfound.archived` kèm ID Truyện: cất Truyện không đổi
+/// trạng thái từng mục, nên chỉ xem mục là chưa đủ (P-G31).
+pub(super) fn require_scope_in_use(conn: &Connection, scope: Uuid) -> Result<(), AppError> {
+    let archived: bool = conn
+        .query_row(
+            "SELECT lifecycle = 'archived' FROM objects WHERE object_id = ?1",
+            [scope.as_bytes()],
+            |row| row.get(0),
+        )
+        .optional()?
+        .ok_or_else(|| AppError::new("notfound.object"))?;
+    if archived {
+        return Err(story_archived(scope));
+    }
+    Ok(())
 }
 
 pub(super) fn story_context(

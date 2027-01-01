@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-F13-ngoai-truyen-so-rieng.md` | dòng 44–100 | 44–100 | 1.233 |
+| 1 | `docs/phieu/P-F13-ngoai-truyen-so-rieng.md` | dòng 44–100 | 44–100 | 1.261 |
 | 2 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 33–60 | 33–60 | 176 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 60–160 | 60–160 | 389 |
 | 4 | `app/src/lib/features/structure/labels.ts` | dòng 15–99 | 15–99 | 356 |

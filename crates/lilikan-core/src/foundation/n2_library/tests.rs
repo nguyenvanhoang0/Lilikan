@@ -416,6 +416,7 @@ mod chapter_stages;
 mod creation;
 mod doc_id;
 mod empty_items;
+mod empty_volume;
 mod shared_refs;
 mod shelf;
 mod volume;

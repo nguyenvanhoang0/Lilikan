@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 14:30 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện, Cài đặt, trang Truyện.
-- **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 31/12 theo câu hỏi của người làm P-G34 (#1461). TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 13:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1318-nhap-xuat.md), MD-270 đến MD-272. TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). Chủ dự án chốt 31/12 16:06 (câu 43). TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md). TL sửa 1/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0930.md). MD-352 ở [đối chiếu mục đích 1/1 11:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1115-ban-dich.md). Ca 2c6 từ [đối chiếu mục đích 1/1 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1311-cai-dat.md) (MD-360).
+- **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 31/12 theo câu hỏi của người làm P-G34 (#1461). TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 13:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1318-nhap-xuat.md), MD-270 đến MD-272. TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). Chủ dự án chốt 31/12 16:06 (câu 43). TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md). TL sửa 1/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0930.md). MD-352 ở [đối chiếu mục đích 1/1 11:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1115-ban-dich.md). Ca 2c6 từ [đối chiếu mục đích 1/1 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1311-cai-dat.md) (MD-360). TL sửa 1/1 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2130.md).
 
 - **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G69](P-G69-hop-cai-dat-cua-truyen.md), [P-G35](P-G35-ghi-ban-thao-nhap-vao-truyen.md) ([P-G67](P-G67-tach-chuong-hieu-nhieu-kieu-trinh-bay.md) đã gộp #1668); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -15,9 +15,9 @@
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/F8-Ca-du-lieu-con-lai.md` | dòng 90–113 | 90–113 | 218 |
 | 2 | `docs/thiet-ke/van-ban/A21-Cau-truc-Truyen.md` | dòng 184–196 | 184–196 | 283 |
-| 3 | `app/src/lib/features/transfer/ExportMarkdownView.svelte` | dòng 1–120 | 1–120 | 575 |
-| 4 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–120 | 1–120 | 523 |
-| 5 | `app/src/lib/features/transfer/JobCard.svelte` | dòng 1–80 | 1–80 | 279 |
+| 3 | `app/src/lib/features/transfer/ExportMarkdownView.svelte` | dòng 1–120 | 1–120 | 581 |
+| 4 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–120 | 1–120 | 573 |
+| 5 | `app/src/lib/features/transfer/JobCard.svelte` | dòng 1–80 | 1–80 | 284 |
 
 ## Mục tiêu
 
@@ -38,6 +38,7 @@ Mở Lilikan lần đầu, Thư viện trống, bấm «Nhập bản thảo…»
 | 2c6 | 40 Chương từ Word toàn ngoặc kép **thẳng**, vào Truyện mới; nối vào Truyện đang có kiểu khác | ô «Kiểu ngoặc kép» điền sẵn «Thẳng», sửa được, ghi cùng lượt nhập; nối vào Truyện đang có thì không đổi thiết lập, chỉ một câu báo tệp khác kiểu |
 | 2d | Hai tệp, mỗi tệp một Quyển nhiều Chương | hiện hai Quyển, tên theo tệp, sửa được |
 | 3 | Hàng Chương: bấm tên để sửa; ⋯ có «Gộp vào Chương trước», «Bỏ»; bấm đúp hay Enter mở đoạn đầu | làm được cả bằng phím; hàng đã bỏ mờ đi, có «Lấy lại» |
+| 3b | Chọn 12 tệp, có «Mở đầu.txt», «Vĩ thanh.txt» không số | «Mở đầu», «Lời mở đầu», «Tiền truyện» đứng đầu, «Kết», «Vĩ thanh» đứng cuối, tệp không số khác đứng sau tệp có số như nay. Khi các tệp khác có số thì những tệp đó mang dấu **không số**, tên Chương lấy theo tên tệp nếu trong tệp không có, và Chương 1 vẫn là Chương 1. Một danh sách tên dùng chung cho chỗ xếp và chỗ đặt dấu (`label.rs`); chỉ khớp cả tên, «Kết bạn.txt» không bị đưa xuống cuối. ⋯ của hàng có «Lên một chỗ», «Xuống một chỗ» (TL 1/1, câu hỏi ở #1797) |
 | 4 | Đích: «Truyện mới» (chọn sẵn khi Thư viện trống), hoặc Truyện có sẵn với «Quyển mới», «Cuối Truyện», một Quyển | mở từ ⋯ của Truyện thì chọn sẵn Truyện đó, «Quyển mới» |
 | 5 | «Không giữ được»: 12 ảnh, 3 bình luận… | một dòng gọn, mở ra thì đủ; không có gì thì không hiện |
 | 5b | Tệp có dòng trống giữa các đoạn | ô «Bỏ dòng trống giữa các đoạn» theo ca 5c của [P-G35](P-G35-ghi-ban-thao-nhap-vao-truyen.md); đổi ô thì đoạn mở đầu xem trước đổi theo. Hiện khi `has_blank_paragraphs`, chọn sẵn theo `suggest_drop_blank` |
@@ -55,7 +56,7 @@ Mở Lilikan lần đầu, Thư viện trống, bấm «Nhập bản thảo…»
 
 ## Phạm vi sửa
 
-`app/src/lib/features/transfer/`, lối vào ở `app/src/lib/features/library/` (Thư viện trống, nút Tạo, ⋯ của Truyện), `app/src/lib/features/settings-general/` (Cài đặt › Dữ liệu), `app/src/lib/features/command-palette/` (một lệnh), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+`app/src/lib/features/transfer/`, lối vào ở `app/src/lib/features/library/` (Thư viện trống, nút Tạo, ⋯ của Truyện), `app/src/lib/features/settings-general/` (Cài đặt › Dữ liệu), `app/src/lib/features/command-palette/` (một lệnh), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; chỗ xếp tệp ở `crates/lilikan-core/src/foundation/n1_vault/manuscript/` và bộ thử (ca 3b). Không lệnh mới.
 
 ## Hợp đồng
 

@@ -13,13 +13,13 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 40–246 | 40–246 | 916 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 246–350 | 246–350 | 507 |
+| 1 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 40–246 | 40–246 | 942 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 246–350 | 246–350 | 477 |
 | 3 | `docs/phieu/P-A96-chuong-moi-dung-cuoi-quyen.md` | dòng 95–110 | 95–110 | 302 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/volume_order.rs` | dòng 20–223 | 20–223 | 855 |
-| 5 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 475–672 | 475–672 | 596 |
-| 6 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 315–339 | 315–339 | 82 |
-| 7 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 408–526 | 408–526 | 467 |
+| 5 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 475–672 | 475–672 | 591 |
+| 6 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 315–339 | 315–339 | 104 |
+| 7 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 408–526 | 408–526 | 460 |
 | 8 | `src-tauri/src/library.rs` | dòng 125–150 | 125–150 | 50 |
 
 ## Mục tiêu
@@ -87,13 +87,14 @@ Quyển 1 có Chương 1 đến 10, Quyển 2 có Chương 11 đến 20. Đưa Q
 
 ## Bàn giao
 
-- **Đã đọc:** 8/8 và mô phỏng #1794. Đọc thêm `narrative.rs`, `volume_undo.rs`, `volume_lifecycle.rs`, `archive_commands.rs` (phần đọc `structure_ops`), để hàng lịch sử mới không bị lệnh khác nhận nhầm.
+- **Đã đọc:** 8/8 và mô phỏng #1794. Đọc thêm các chỗ đọc `structure_ops`, để hàng lịch sử mới không bị lệnh khác nhận nhầm.
 - **Đã xong:** `lib_volume_chapters_move` ở `n2_library/volume_chapters_move.rs`. Phần trong giao dịch của `move_chapters_with_hooks` tách thành `write_round`, hai lệnh cùng gọi. Hoàn tác vẫn là `lib_chapters_move_undo`; nó nhận thêm lượt chỉ có hàng Quyển (ca 3b), phân biệt với lượt xóa Quyển bằng `before_volume_id`.
 - **Ca 9, 9b theo Quyết định TL 1/1 15:36** (PR #1834): Chương của Quyển đang ở Lưu trữ đi theo nhóm, mỗi Chương một hàng lịch sử riêng có dấu `archived`. Hoàn tác trả khóa cũ dù Chương còn ở Lưu trữ hay đã lấy lại; Chương đã lấy lại thì mô-đun nghe tên nó. Chương lấy lại rồi tự dời riêng thì ở yên chỗ tác giả đặt (Quyết định TL 1/1 17:52, câu 1, giữ như đã làm).
 - **Ca 9c theo Quyết định TL 1/1 17:52:** chỗ đặt nhóm tính trên cả mạch kể lẫn Chương đang cất (`group_seat`), nên Chương cất ở mép Quyển đích là mốc, và Chương cất của Quyển đứng sau chỗ mới không lọt lên trước nhóm. Cầu mẫu cũng vậy.
-- **Kiểm:** 17 ca ở `tests/volume_chapters_move.rs`. Hai ca 9c đỏ trên mã trước lượt này (lấy lại A1 được A1, B1, B2, B3, A2, A3), cầu mẫu đỏ ba trong bốn ca 9c của tệp mẫu. Các ca khác: 13 ca đỏ trên bản tạm chỉ gọi `lib_volume_move`, ca 6 là hồi quy, ca 9, 9b đỏ trên bản làm theo phiếu cũ. Tệp mẫu `app/tests/fixtures/p-g80/volume-moves.json` chạy ở cả IPC lẫn cầu mẫu. Ca 12 (bản debug): dời 298 ms, Hoàn tác 183 ms.
+- **Kiểm:** 17 ca ở `tests/volume_chapters_move.rs`. Hai ca 9c đỏ trên mã trước lượt này (lấy lại A1 được A1, B1, B2, B3, A2, A3). Ca khác: thân PR. Tệp mẫu `app/tests/fixtures/p-g80/volume-moves.json` chạy ở cả IPC lẫn cầu mẫu. Ca 12 (bản debug): dời 298 ms, Hoàn tác 183 ms.
 - **Ngoài Phạm vi sửa:** `tools/ci_scope.sh` một dòng cho tệp mẫu (phien-code.md §3 cho phép).
 - **Đã chọn cách hẹp:** đi xuống mà trước chỗ mới không Quyển nào có Chương thì theo Quyển có Chương kề sau, ngược với ca 3. Gửi lại trả danh sách và dấu **hiện có**, như `lib_volume_move`. Dấu cũ xét trước ca 5, 6. Quyển chỉ còn Chương cất cũng là mốc, vì nó không trống (`is_empty_volume` tính cả Chương cất); Quyển được dời thì vẫn cần Chương đang dùng (ca 5).
-- **Câu hỏi cho TL:** khi Chương khác đứng xen giữa Chương cất ở mép và Chương đang dùng của Quyển đích (cất A1, mạch A1, X, A2), nhóm đứng trước cả X. Hộp xem trước của P-E91 tự tính từ danh sách nên sẽ báo nhóm đứng sau X, lệch với kết quả. Giữ vậy, hay P-E91 cần lõi trả chỗ đứng?
+- **Câu hỏi cho TL:** không còn. TL trả lời 1/1 20:36: P-E91 nhận chỗ đứng do lõi trả.
+- **Lấy `main` 1/1 23:30:** gỡ xung đột với P-G74 (cầu mẫu giữ cả hai nhóm hàm), sinh lại `commands.ts`. Không đổi hành vi.
 - **Còn mở:** màn ở P-E91.
-- **Tiêu hao:** 2 phiên; không đo được % hạn mức và ngữ cảnh từ trong phiên.
+- **Tiêu hao:** 3 phiên; không đo được % hạn mức và ngữ cảnh.

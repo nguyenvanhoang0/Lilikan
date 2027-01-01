@@ -6,7 +6,7 @@ use uuid::Uuid;
 use super::{
     idea_target,
     ideas::{create_idea_body, insert_idea},
-    invalid, require_quick, root_context,
+    invalid, require_active_idea, require_quick, root_context,
     tags::copy_tags,
 };
 use crate::{
@@ -45,7 +45,8 @@ pub fn unshare_idea(vault: &Vault, idea_id: Uuid, story_scope_id: Uuid) -> Resul
 }
 
 /// Sao chép Doc và tag sang phạm vi khác, ghi dấu nguồn cùng giao dịch với bản mới.
-/// Đích cùng phạm vi trả `input.invalid`. Mã thao tác đã dùng cho đích khác trả `conflict.state`.
+/// Đích cùng phạm vi trả `input.invalid`, ý đã cất riêng trả `conflict.state` như hồ sơ Wiki; ý của Truyện đang ở
+/// Lưu trữ vẫn sao chép được (P-G31). Mã thao tác đã dùng cho đích khác trả `conflict.state`.
 pub fn copy_idea(
     vault: &Vault,
     op_id: OpId,
@@ -80,6 +81,7 @@ pub fn copy_idea(
         if source.scope_id == scope_id {
             return Err(invalid("scope_id", "invalid"));
         }
+        require_active_idea(&source)?;
         let title: String = tx.query_row(
             "SELECT title FROM ideas WHERE idea_id = ?1",
             params![source_id.as_bytes()],

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 07:55 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki, Soạn thảo.
-- **Bản sửa của** Không có. Câu 7 của mô phỏng [#1347](https://github.com/nguyenvanhoang0/Lilikan/pull/1347): [P-K20](P-K20-nguon-cua-ho-so.md) có lệnh, [P-E47](P-E47-ten-wiki-trong-vung-viet.md) chỉ gắn khi tạo hồ sơ mới. TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md). Phần màn của ca 2b ở P-K20 (#1584) chuyển sang đây 31/12.
+- **Bản sửa của** Không có. Câu 7 của mô phỏng [#1347](https://github.com/nguyenvanhoang0/Lilikan/pull/1347): [P-K20](P-K20-nguon-cua-ho-so.md) có lệnh, [P-E47](P-E47-ten-wiki-trong-vung-viet.md) chỉ gắn khi tạo hồ sơ mới. TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md). Phần màn của ca 2b ở P-K20 (#1584) chuyển sang đây 31/12. TL sửa 1/1 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1830.md).
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E47](P-E47-ten-wiki-trong-vung-viet.md) ([P-K20](P-K20-nguon-cua-ho-so.md) đã gộp #1584); **Mở khóa** —
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-K20-nguon-cua-ho-so.md` | dòng 26–90 | 26–90 | 1.060 |
 | 2 | `docs/phieu/P-E47-ten-wiki-trong-vung-viet.md` | dòng 34–79 | 34–79 | 831 |
-| 3 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 90–352 | 90–352 | 668 |
+| 3 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 90–352 | 90–352 | 676 |
 
 ## Mục tiêu
 
@@ -55,7 +55,7 @@ Làm khi [P-K23](P-K23-nguon-cua-du-kien.md) và [P-E44](P-E44-noi-wiki-x-timeli
 | # | Tình huống | Được |
 |---|---|---|
 | 7 | «Gắn làm nguồn…», chọn Hạnh, dữ kiện «cụt hai ngón, từ Chương 12» | gắn được như trường của hồ sơ |
-| 8 | Khung Tại mốc của Wiki × Timeline | «Nguồn · Chương 12, đoạn 8», bấm thì mở đúng đoạn, có lối về; «Gỡ nguồn» có Hoàn tác |
+| 8 | Khung Tại mốc của Wiki × Timeline | «Nguồn · Chương 12, đoạn 8», bấm thì mở đúng đoạn, có lối về; «Gỡ nguồn» và «Vẫn đúng» có Hoàn tác, dấu «giá trị đã đổi» về như trước ([P-K23](P-K23-nguon-cua-du-kien.md) ca 4b) |
 | 9 | Đoạn nguồn đã đổi; giá trị đã đổi sau khi gắn | nói đúng từng điều, kèm giữ hoặc gỡ |
 | 10 | Dữ kiện có hai nguồn | liệt kê cả hai |
 
