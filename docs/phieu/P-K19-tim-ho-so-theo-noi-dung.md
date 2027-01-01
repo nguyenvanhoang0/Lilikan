@@ -4,17 +4,17 @@
 - **Ảnh hưởng đến** Wiki, Tìm kiếm.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-34. Đặc tả 09 xếp Cơ bản. TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). TL sửa 31/12 theo [đối chiếu mục đích 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md). TL sửa 1/1 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1330.md).
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) đã gộp #1314) ([P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md) đã gộp #1344) ([P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) đã gộp #1365) ([P-G02](P-G02-tim-y-bang-vai-tu-roi.md) đã gộp #1688); **Mở khóa** —
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K19`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K19`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m02_wiki/search.rs` | dòng 1–127 | 1–127 | 395 |
-| 2 | `app/src/lib/features/wiki-browse/browse.ts` | dòng 1–60 | 1–60 | 265 |
+| 1 | `crates/lilikan-core/src/modules/m02_wiki/search.rs` | dòng 1–127 | 1–127 | 397 |
+| 2 | `app/src/lib/features/wiki-browse/browse.ts` | dòng 1–60 | 1–60 | 243 |
 | 3 | `docs/phieu/P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md` | dòng 40–70 | 40–70 | 643 |
 | 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 474–478 | 474–478 | 119 |
 
@@ -60,13 +60,13 @@ Nhớ có một nhân vật phụ «bị sẹo ở cổ tay» mà quên tên. G�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 7 có số đo.
+- [x] Mọi ca của Bảng ca; ca 7 có số đo.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -75,4 +75,15 @@ Nhớ có một nhân vật phụ «bị sẹo ở cổ tay» mà quên tên. G�
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Trạng thái:** đủ các ca của Bảng ca. Đã đọc 4/4. Ngoài mục lục: `objects.rs`, `index.rs`, `query.rs` của N5 (hàm dùng lại), `read_model.rs`, `summary.rs`, `section/body.rs` của M2, hai màn phải sửa.
+- **Đã làm:** lệnh `wiki_profile_search` (`profile_search.rs`): khớp tên trước, nội dung sau, kèm nơi khớp, mẩu chữ, mục ẩn. Bộ chiếu thêm tóm tắt và trường kiểu Chữ (`profile_text.rs`); bài của mục lấy từ `n3`, không chiếu lại. Phiên bản nội dung Wiki lên 2.
+- **Điểm nối:** N5 có thêm `object_hits.rs`: `candidate_sources` (lọc trước theo từ hiếm nhất), `search_object_hits`, `TermMatcher`. P-F54 xếp trong từng nhóm của `matchGroups` (`browse.ts`). P-G08 gộp thì đặt `searchesAliases` ở `tauri-search.ts`: nút «Tìm chỗ nhắc tên và bí danh» hiện lại; nay ẩn.
+- **Ngoài Phạm vi sửa:** `n5_search/object_hits.rs`, `objects.rs`, `doc.rs`, `mod.rs` (hàm dùng chung của P-G02 không trả nơi khớp, chậm với 90.000 bài); `app/src/lib/text/search-terms.ts` (cầu mẫu); bộ thử Tauri.
+- **Số đo ca 7:** 5.000 hồ sơ, 90.000 bài, bản release, máy 4 nhân: «sẹo cổ tay», «seo co tay», «nhân vật 4007» 10–13 ms (lượt đầu 55 ms). **Chưa dưới 200 ms** khi từ có ở mọi hồ sơ và mọi bài: «bến» 1,8 s, «mưa» 2,1 s, «mưa áo» 1,2–1,5 s.
+- **Chỗ lệch bản sao (B1, B5):** bản sao không vẽ hai nhóm của danh sách Wiki, dòng nơi khớp, nhãn «khớp nội dung», «mục ẩn», số «20 trên N hồ sơ». Hình vào [nợ hình](../phat-trien/no-hinh/P-K19.md).
+- **Câu hỏi cho TL:**
+  1. Từ có ở gần hết 90.000 bài mất khoảng 2 giây (trước khi tối ưu, câu thường cũng mất 1,2 giây). Để vậy, hay thêm trần như `tim_tran_dem`?
+  2. Mẩu chữ dài nhất 200 ký tự, lấy lại giới hạn của tóm tắt để không đặt số mới. Giữ không?
+  3. Trường đã ẩn khỏi từ điển không tìm ra, vì trang hồ sơ cũng không hiện. Đúng không?
+  4. Màn Tìm kiếm: hồ sơ khớp theo từ rời, bản thảo vẫn khớp cả cụm tới khi có P-G57. Dòng «Có dấu, cả cụm» vì vậy chỉ đúng cho bản thảo.
+- **Tiêu hao:** một phiên, làm tiếp phiên trước chưa có mã; không đo được % hạn mức.

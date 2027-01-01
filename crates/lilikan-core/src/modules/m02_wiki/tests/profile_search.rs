@@ -479,7 +479,7 @@ fn measures_search_on_many_profiles() {
         "nhân vật 4007",
         "bến",
         "mưa áo",
-        "a",
+        "mưa",
     ] {
         let mut times: Vec<_> = (0..20)
             .map(|_| {
@@ -489,7 +489,7 @@ fn measures_search_on_many_profiles() {
             })
             .collect();
         times.sort_unstable();
-        println!(
+        eprintln!(
             "{text}: {} hồ sơ, giữa {:.1?}, p95 {:.1?}",
             times[0].1, times[10].0, times[18].0
         );

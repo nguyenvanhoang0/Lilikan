@@ -19,7 +19,7 @@ use super::{
     profile_text::{ProfileText, read_profile_texts, stamp},
     read_model::id_list,
     summary::SUMMARY_LENGTH,
-    wiki_reader::{ACTIVE_SCOPES, VISIBLE},
+    wiki_reader::VISIBLE,
 };
 use crate::{
     common::{
@@ -73,10 +73,17 @@ pub(super) fn search_profiles(
                 })
             })
             .collect();
-        let hits = search_object_hits(vault, conn, &req.text, PROFILE_KIND, &objects)?;
+        let hits = search_object_hits(
+            vault,
+            conn,
+            &req.text,
+            PROFILE_KIND,
+            &objects,
+            |object, hit| profiles.rank(object.id, hit, &matcher),
+        )?;
         let mut found: Vec<_> = hits
             .into_iter()
-            .filter_map(|(id, hits)| profiles.best_place(id, hits, &matcher))
+            .filter_map(|(id, hit)| profiles.found(id, &hit, &matcher))
             .collect();
         found.sort_by_cached_key(|found| {
             let title = &found.text.title;
@@ -172,7 +179,9 @@ impl Profiles {
              JOIN contexts c ON c.scope_id = o.owner_scope_id
                AND c.context_kind IN ('library', 'main')
              WHERE o.lifecycle = 'active' AND o.presence = 'present'
-               AND CASE WHEN ?1 IS NULL THEN o.owner_scope_id IN ({ACTIVE_SCOPES})
+               AND CASE WHEN ?1 IS NULL THEN EXISTS (
+                          SELECT 1 FROM objects root WHERE root.object_id = o.owner_scope_id
+                            AND root.lifecycle = 'active' AND root.presence = 'present')
                         ELSE o.owner_scope_id = ?1 OR o.object_id IN shared END
                AND NOT EXISTS (SELECT 1 FROM wiki_redirects r WHERE r.from_profile_id = p.profile_id)
                AND (?3 IS NULL OR EXISTS (
@@ -203,52 +212,36 @@ impl Profiles {
 
     /// Chỗ cho tác giả thấy vì sao hồ sơ ra: tên khi tên đủ mọi từ, nếu không thì chỗ nội dung có nhiều
     /// từ nhất, chỗ đang hiện trước chỗ ẩn, rồi theo thứ tự trên trang.
-    fn best_place(
-        &self,
-        id: Uuid,
-        hits: Vec<ObjectHit>,
-        matcher: &TermMatcher,
-    ) -> Option<Found<'_>> {
+    fn rank(&self, id: Uuid, hit: &ObjectHit, matcher: &TermMatcher) -> Option<Rank> {
+        let (place, order) = self.place_of(id, hit)?;
+        let in_name = matches!(place, Place::Name);
+        Some((
+            in_name && hit.terms == matcher.terms(),
+            !in_name,
+            hit.terms,
+            !place.is_hidden(),
+            Reverse(order),
+        ))
+    }
+
+    fn found(&self, id: Uuid, hit: &ObjectHit, matcher: &TermMatcher) -> Option<Found<'_>> {
         let text = self.texts.get(&id)?;
-        let context_id = *self.owners.get(&id)?;
-        let sections = self.sections.get(&id).map_or(&[][..], Vec::as_slice);
-        let mut best = None;
-        for hit in hits {
-            let Some((place, order)) = self.place_of(id, text, sections, &hit) else {
-                continue;
-            };
-            let in_name = matches!(place, Place::Name);
-            let complete_name = in_name && hit.terms == matcher.terms();
-            let rank = (
-                complete_name,
-                !in_name,
-                hit.terms,
-                !place.is_hidden(),
-                Reverse(order),
-            );
-            if best.as_ref().is_none_or(|(old, _)| *old < rank) {
-                best = Some((rank, place));
-            }
-        }
-        let (_, mut place) = best?;
-        if matches!(place, Place::Name) {
-            place = name_place(text, matcher);
-        }
+        let place = match self.place_of(id, hit)? {
+            (Place::Name, _) => name_place(text, matcher),
+            (place, _) => place,
+        };
         Some(Found {
             id,
-            context_id,
+            context_id: *self.owners.get(&id)?,
             text,
             place,
         })
     }
 
-    fn place_of<'a>(
-        &self,
-        id: Uuid,
-        text: &'a ProfileText,
-        sections: &'a [Section],
-        hit: &ObjectHit,
-    ) -> Option<(Place<'a>, (usize, usize, String))> {
+    /// Nơi của một đoạn và thứ tự của nó trên trang: mục thứ mấy, rồi trường thứ mấy. Bài đứng sau trường.
+    fn place_of(&self, id: Uuid, hit: &ObjectHit) -> Option<(Place<'_>, (usize, usize))> {
+        let text = self.texts.get(&id)?;
+        let sections = self.sections.get(&id).map_or(&[][..], Vec::as_slice);
         // Tóm tắt, rồi từng mục: trường trước, bài sau. Giá trị ở mục đã rời trang đứng cuối.
         if hit.source_id != id {
             let body = Some(DocId(hit.source_id));
@@ -259,14 +252,11 @@ impl Profiles {
                 revision_id: hit.revision_id?,
                 segment_key: hit.segment_key.clone(),
             };
-            return Some((place, (at + 1, usize::MAX, hit.segment_key.clone())));
+            return Some((place, (at + 1, usize::MAX)));
         }
         match hit.segment_key.as_str() {
-            ProfileText::NAMES => Some((Place::Name, (0, 0, String::new()))),
-            ProfileText::SUMMARY => Some((
-                Place::Summary(text.summary.as_deref()?),
-                (0, 1, String::new()),
-            )),
+            ProfileText::NAMES => Some((Place::Name, (0, 0))),
+            ProfileText::SUMMARY => Some((Place::Summary(text.summary.as_deref()?), (0, 1))),
             key => {
                 let index = text.fields.iter().position(|field| field.key() == key)?;
                 let field = text.fields.get(index)?;
@@ -277,11 +267,13 @@ impl Profiles {
                     hidden: section.is_some_and(|at| sections[at].hidden),
                 };
                 let at = section.unwrap_or(sections.len());
-                Some((place, (at + 1, index, String::new())))
+                Some((place, (at + 1, index)))
             }
         }
     }
 }
+
+type Rank = (bool, bool, usize, bool, Reverse<(usize, usize)>);
 
 /// Tên có nhiều từ khớp nhất; tên chính thắng khi bằng nhau.
 fn name_place<'a>(text: &'a ProfileText, matcher: &TermMatcher) -> Place<'a> {
