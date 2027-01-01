@@ -359,6 +359,8 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         translation::tr_term_status_set,
         translation::tr_term_remove,
         translation::tr_term_missing_list,
+        translation::tr_term_copy_preview,
+        translation::tr_term_copy,
         library::lib_story_get,
         library::lib_volume_create,
         library::lib_volume_move,

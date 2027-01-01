@@ -112,6 +112,8 @@ import {
   tlArcMemberRemove,
   tlArcArchive,
   tlArcRestore,
+  trTermCopy,
+  trTermCopyPreview,
   trTermList,
   trTermMissingList,
   trTermRemove,
@@ -301,6 +303,8 @@ export interface WritingCommands {
   readonly tlArcMemberRemove: typeof tlArcMemberRemove;
   readonly tlArcArchive: typeof tlArcArchive;
   readonly tlArcRestore: typeof tlArcRestore;
+  readonly trTermCopy: typeof trTermCopy;
+  readonly trTermCopyPreview: typeof trTermCopyPreview;
   readonly trTermList: typeof trTermList;
   readonly trTermMissingList: typeof trTermMissingList;
   readonly trTermRemove: typeof trTermRemove;
@@ -485,6 +489,8 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   tlArcMemberRemove,
   tlArcArchive,
   tlArcRestore,
+  trTermCopy,
+  trTermCopyPreview,
   trTermList,
   trTermMissingList,
   trTermRemove,

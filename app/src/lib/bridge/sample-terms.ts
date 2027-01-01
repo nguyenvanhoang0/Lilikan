@@ -2,6 +2,8 @@
 // màn dựa vào; bất biến đầy đủ có bộ thử ở `m10_tr`.
 import type { AppError } from "../types/gen/AppError";
 import type { StoryId } from "../types/gen/StoryId";
+import type { TrTermCopyFrom } from "../types/gen/TrTermCopyFrom";
+import type { TrTermCopyRes } from "../types/gen/TrTermCopyRes";
 import type { TrTermPair } from "../types/gen/TrTermPair";
 import type { TrTermRow } from "../types/gen/TrTermRow";
 import type { TrTermStatus } from "../types/gen/TrTermStatus";
@@ -35,15 +37,37 @@ interface SampleProfile {
   readonly shared?: boolean;
   // ID cũ đã gộp vào hồ sơ này.
   readonly merged?: readonly string[];
+  // Truyện giữ hồ sơ; vắng thì mọi Truyện của mẫu đều có.
+  readonly story_id?: string;
+}
+
+// Một lượt lấy từ Truyện khác hoặc lượt hoàn tác nó, theo `op_id` (phiếu P-G91).
+interface SampleCopy {
+  readonly story_id: string;
+  readonly request: string;
+  readonly undo_of: string | null;
+  readonly result: TrTermCopyRes;
+  // Mục đã ghi, nguyên như lúc lấy.
+  readonly items: readonly SampleTerm[];
 }
 
 export interface TermBook {
   terms: SampleTerm[];
   profiles: SampleProfile[];
+  copies?: Record<string, SampleCopy>;
+}
+
+// Một Truyện của mẫu như lối lấy thuật ngữ cần.
+export interface SampleTermStory {
+  readonly story_id: StoryId;
+  readonly title: string;
+  readonly archived?: boolean;
 }
 
 type Commands = Pick<
   WritingCommands,
+  | "trTermCopy"
+  | "trTermCopyPreview"
   | "trTermList"
   | "trTermMissingList"
   | "trTermRemove"
@@ -58,7 +82,7 @@ interface TermSource {
   readonly book: () => TermBook;
   readonly persist: () => void;
   readonly read: <T>(run: () => T) => Promise<T>;
-  readonly hasStory: (storyId: StoryId) => boolean;
+  readonly stories: () => readonly SampleTermStory[];
   readonly enabled: boolean;
   readonly wikiOff: boolean;
   readonly readOnly: boolean;
@@ -181,6 +205,9 @@ const base = (tag: string): string =>
   (tag.trim().split("-")[0] ?? "").toLowerCase();
 const samePair = (a: TrTermPair, b: TrTermPair): boolean =>
   a.source_lang === b.source_lang && a.target_lang === b.target_lang;
+// So tên như lõi: gộp khoảng trắng, không phân biệt hoa thường, có phân biệt dấu.
+const nameKey = (text: string): string =>
+  text.trim().split(/\s+/).join(" ").normalize("NFC").toLowerCase();
 const byTitle = (a: SampleProfile, b: SampleProfile): number =>
   foldVi(a.title).localeCompare(foldVi(b.title));
 
@@ -191,7 +218,8 @@ export function sampleTerms(source: TermSource): Commands {
     book().profiles.find((item) => item.id === id || item.merged?.includes(id));
 
   function termsOf(storyId: StoryId): SampleTerm[] {
-    if (!source.hasStory(storyId)) fail("notfound.object");
+    if (!source.stories().some(({ story_id }) => story_id === storyId))
+      fail("notfound.object");
     return book().terms.filter((term) => term.story_id === storyId);
   }
 
@@ -209,6 +237,136 @@ export function sampleTerms(source: TermSource): Commands {
 
   function checkWiki(): void {
     if (source.wikiOff) fail("contract.provider_off");
+  }
+
+  function pairsOf(terms: readonly SampleTerm[], linked: TrTermPair[] = []) {
+    const pairs = [...linked];
+    for (const term of terms)
+      if (!pairs.some((item) => samePair(item, term)))
+        pairs.push({
+          source_lang: term.source_lang,
+          target_lang: term.target_lang,
+        });
+    pairs.sort(
+      (a, b) =>
+        a.source_lang.localeCompare(b.source_lang) ||
+        a.target_lang.localeCompare(b.target_lang),
+    );
+    const count = (item: TrTermPair, status: TrTermStatus) =>
+      terms.filter((term) => samePair(term, item) && term.status === status)
+        .length;
+    return pairs.map((item) => ({
+      ...item,
+      pending: count(item, "pending"),
+      approved: count(item, "approved"),
+      rejected: count(item, "rejected"),
+    }));
+  }
+
+  // Mục sẽ lấy từ bảng kia, kèm hồ sơ cùng tên của Truyện nhận.
+  function planCopy(storyId: StoryId, from: TrTermCopyFrom) {
+    if (from.story_id === storyId) fail("input.invalid");
+    const pair = {
+      source_lang: base(from.pair.source_lang),
+      target_lang: base(from.pair.target_lang),
+    };
+    const taken = new Set(
+      termsOf(storyId)
+        .filter((term) => samePair(term, pair) && term.status !== "rejected")
+        .map((term) => nameKey(term.source_text)),
+    );
+    const existing: string[] = [];
+    const linkable: string[] = [];
+    const ambiguous: string[] = [];
+    const terms: { term: SampleTerm; profile_id: string | null }[] = [];
+    // Lõi trả theo tên gốc, so từng mã chữ.
+    const found = termsOf(from.story_id)
+      .filter((term) => samePair(term, pair) && term.status === "approved")
+      .sort((a, b) =>
+        a.source_text < b.source_text
+          ? -1
+          : Number(a.source_text > b.source_text),
+      );
+    for (const term of found) {
+      const name = term.source_text;
+      if (taken.has(nameKey(name))) {
+        existing.push(name);
+        continue;
+      }
+      const title =
+        term.profile_id === null
+          ? undefined
+          : profileOf(term.profile_id)?.title;
+      const same =
+        title === undefined || source.wikiOff
+          ? []
+          : book().profiles.filter(
+              (item) =>
+                !item.shared &&
+                !item.archived &&
+                (item.story_id ?? storyId) === storyId &&
+                nameKey(item.title) === nameKey(title),
+            );
+      const only = same.length === 1 ? same[0] : undefined;
+      if (only) linkable.push(name);
+      else if (same.length > 1) ambiguous.push(name);
+      terms.push({ term, profile_id: only?.id ?? null });
+    }
+    return { terms, existing, linkable, ambiguous };
+  }
+
+  function copyTerms(
+    story_id: StoryId,
+    from: TrTermCopyFrom,
+    link: boolean,
+  ): Pick<SampleCopy, "result" | "items"> {
+    const plan = planCopy(story_id, from);
+    const items = plan.terms.map(({ term, profile_id }): SampleTerm => ({
+      ...term,
+      term_id: crypto.randomUUID(),
+      story_id,
+      profile_id: link ? profile_id : null,
+    }));
+    book().terms.push(...items.map((item) => ({ ...item })));
+    return {
+      result: {
+        terms: items.length,
+        linked: link ? plan.linkable.length : 0,
+        untouched: plan.existing,
+      },
+      items,
+    };
+  }
+
+  function undoCopy(
+    storyId: StoryId,
+    target: string,
+  ): Pick<SampleCopy, "result" | "items"> {
+    const copies = book().copies ?? {};
+    const run = copies[target];
+    if (
+      run?.story_id !== storyId ||
+      run.undo_of !== null ||
+      Object.values(copies).some(({ undo_of }) => undo_of === target)
+    )
+      return fail("conflict.state");
+    const untouched: string[] = [];
+    const removed = new Set<string>();
+    for (const item of run.items) {
+      const term = book().terms.find(({ term_id }) => term_id === item.term_id);
+      if (!term) continue;
+      const edited = Object.entries(item).some(
+        ([key, value]) => term[key as keyof SampleTerm] !== value,
+      );
+      if (edited) untouched.push(term.source_text);
+      else removed.add(item.term_id);
+    }
+    const state = book();
+    state.terms = state.terms.filter(({ term_id }) => !removed.has(term_id));
+    return {
+      result: { terms: removed.size, linked: 0, untouched },
+      items: [],
+    };
   }
 
   function row(term: SampleTerm): TrTermRow {
@@ -252,37 +410,25 @@ export function sampleTerms(source: TermSource): Commands {
       read(() => {
         const terms = termsOf(story_id);
         // Bản dịch tiếng Anh của Truyện đầu trong bộ mẫu (`tr_sources`).
-        const pairs: TrTermPair[] =
-          story_id === STORY ? [{ source_lang: "vi", target_lang: "en" }] : [];
-        for (const term of terms)
-          if (!pairs.some((item) => samePair(item, term)))
-            pairs.push({
-              source_lang: term.source_lang,
-              target_lang: term.target_lang,
-            });
-        pairs.sort(
-          (a, b) =>
-            a.source_lang.localeCompare(b.source_lang) ||
-            a.target_lang.localeCompare(b.target_lang),
+        const pairs = pairsOf(
+          terms,
+          story_id === STORY ? [{ source_lang: "vi", target_lang: "en" }] : [],
         );
         const chosen = pair
           ? {
               source_lang: base(pair.source_lang),
               target_lang: base(pair.target_lang),
             }
-          : (pairs[0] ?? null);
-        const count = (item: TrTermPair, status: TrTermStatus) =>
-          terms.filter((term) => samePair(term, item) && term.status === status)
-            .length;
+          : pairs[0]
+            ? {
+                source_lang: pairs[0].source_lang,
+                target_lang: pairs[0].target_lang,
+              }
+            : null;
         return {
           enabled: source.enabled,
           wiki_off: source.wikiOff,
-          pairs: pairs.map((item) => ({
-            ...item,
-            pending: count(item, "pending"),
-            approved: count(item, "approved"),
-            rejected: count(item, "rejected"),
-          })),
+          pairs,
           pair: chosen,
           terms: chosen
             ? terms.filter((term) => samePair(term, chosen)).map(row)
@@ -366,6 +512,57 @@ export function sampleTerms(source: TermSource): Commands {
         state.terms = state.terms.filter((term) => term.term_id !== term_id);
         source.persist();
         return { term_id };
+      }),
+    trTermCopyPreview: ({ story_id, from }) =>
+      read(() => {
+        termsOf(story_id);
+        const plan = from && planCopy(story_id, from);
+        const others = source
+          .stories()
+          .filter((item) => item.story_id !== story_id)
+          .map((item) => ({
+            story_id: item.story_id,
+            title: item.title,
+            archived: item.archived === true,
+            pairs: pairsOf(termsOf(item.story_id)),
+          }));
+        return {
+          stories: [
+            ...others.filter(({ archived }) => !archived),
+            ...others.filter(({ archived }) => archived),
+          ],
+          preview: plan && { ...plan, terms: plan.terms.length },
+        };
+      }),
+    trTermCopy: ({ op_id, story_id, change }) =>
+      read(() => {
+        writable();
+        termsOf(story_id);
+        const state = book();
+        const copies = (state.copies ??= {});
+        const request = JSON.stringify(change);
+        const done = copies[op_id];
+        if (done) {
+          if (
+            done.story_id !== story_id ||
+            done.request !== request ||
+            Object.values(copies).some(({ undo_of }) => undo_of === op_id)
+          )
+            return fail("conflict.state");
+          return done.result;
+        }
+        const outcome =
+          change.kind === "copy"
+            ? copyTerms(story_id, change.from, change.link_profiles)
+            : undoCopy(story_id, change.target_op_id);
+        copies[op_id] = {
+          story_id,
+          request,
+          undo_of: change.kind === "undo" ? change.target_op_id : null,
+          ...outcome,
+        };
+        source.persist();
+        return outcome.result;
       }),
     trTermMissingList: ({ story_id, source_lang, target_lang }) =>
       read(() => {

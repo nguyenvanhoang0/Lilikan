@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 3d8374b68174b7307edd3ff0a10f5b87092c2c20e2273749bcc0b09cf129e41f
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 39f02d3d5ede873a21d96fd7e3c24dec606d6e466af8893aa5e8c26371da695d
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 import { invoke } from "@tauri-apps/api/core";
@@ -525,6 +525,10 @@ import type { TrSourceSetReq } from "../../types/gen/TrSourceSetReq";
 import type { TrSourceSetRes } from "../../types/gen/TrSourceSetRes";
 import type { TrStoryStatusReq } from "../../types/gen/TrStoryStatusReq";
 import type { TrStoryStatusRes } from "../../types/gen/TrStoryStatusRes";
+import type { TrTermCopyReq } from "../../types/gen/TrTermCopyReq";
+import type { TrTermCopyRes } from "../../types/gen/TrTermCopyRes";
+import type { TrTermCopyPreviewReq } from "../../types/gen/TrTermCopyPreviewReq";
+import type { TrTermCopyPreviewRes } from "../../types/gen/TrTermCopyPreviewRes";
 import type { TrTermListReq } from "../../types/gen/TrTermListReq";
 import type { TrTermListRes } from "../../types/gen/TrTermListRes";
 import type { TrTermMissingListReq } from "../../types/gen/TrTermMissingListReq";
@@ -1807,6 +1811,14 @@ export function trSourceSet(req: TrSourceSetReq): Promise<TrSourceSetRes> {
 
 export function trStoryStatus(req: TrStoryStatusReq): Promise<TrStoryStatusRes> {
   return invoke<TrStoryStatusRes>("tr_story_status", { req }).catch(throwAppError);
+}
+
+export function trTermCopy(req: TrTermCopyReq): Promise<TrTermCopyRes> {
+  return invoke<TrTermCopyRes>("tr_term_copy", { req }).catch(throwAppError);
+}
+
+export function trTermCopyPreview(req: TrTermCopyPreviewReq): Promise<TrTermCopyPreviewRes> {
+  return invoke<TrTermCopyPreviewRes>("tr_term_copy_preview", { req }).catch(throwAppError);
 }
 
 export function trTermList(req: TrTermListReq): Promise<TrTermListRes> {

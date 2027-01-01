@@ -724,7 +724,7 @@ export function sampleCommands(
         options.terms === "design" ? designTermBook() : emptyTermBook()),
     persist,
     read: libraryRead,
-    hasStory: (id) => state.stories.some(({ story }) => story.story_id === id),
+    stories: () => state.stories.map(({ story }) => story),
     enabled: options.terms !== undefined,
     wikiOff: options.wikiOff === true,
     readOnly: options.readOnly === true,
