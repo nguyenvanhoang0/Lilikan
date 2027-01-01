@@ -21,7 +21,7 @@ use crate::foundation::n1_vault::{
 };
 
 use super::{
-    BackupCoverage, BackupPolicy, BackupState, BackupStatus,
+    BackupCoverage, BackupPolicy, BackupState, BackupStatus, GenerationJournal,
     discovery::{FoundGeneration, damaged},
     owner::Check,
     support,
@@ -36,7 +36,7 @@ const PUBLICATION: &str = "publication.json";
 pub(super) const MANIFEST: &str = "manifest.json";
 const CURRENT: &str = "current.json";
 const TEMP_CURRENT: &str = ".tmp-current";
-pub(super) const JOURNAL: &str = "journal.sqlite3";
+pub(in crate::foundation::n1_vault) const JOURNAL: &str = "journal.sqlite3";
 
 #[derive(Clone, Copy)]
 pub(super) struct Source {
@@ -74,12 +74,34 @@ pub(super) struct Publication {
     pub manifest_hash: String,
     pub shared_deps_stamp: Option<String>,
     pub journal_hash: Option<String>,
+    /// Giờ ghi cuối của nhật ký trong gói (P-G65). Gói cũ không có.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub journal_through_utc_ms: Option<i64>,
+    /// Dấu của nhật ký trong gói, để biết nhật ký có đổi khi truyện không đổi. Gói cũ không có.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub journal_stamp: Option<String>,
+    /// Gói tự động liền trước, cùng truyện, mà gói này thay chỗ vì nhật ký đã viết thêm. Ghi vào kê khai để
+    /// lượt bị ngắt trước khi dọn vẫn dọn đúng gói đó, không đẩy gói cũ hơn.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub replaces: Option<Generation>,
     /// Số Truyện đang hoạt động trong ảnh chụp của gói Toàn Thư viện (P-E71). Gói cũ không có.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub story_count: Option<u32>,
     /// Ngày của bản, dùng khi dọn (P-G15). Gói Toàn Thư viện và gói cũ không có.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub content_day: Option<ContentDay>,
+}
+
+impl Publication {
+    /// Nhật ký đúng như lúc công bố, khi tệp còn nguyên.
+    pub fn intact_journal(&self) -> GenerationJournal {
+        if self.journal_hash.is_none() {
+            return GenerationJournal::NotIncluded;
+        }
+        GenerationJournal::Present {
+            through_utc_ms: self.journal_through_utc_ms.unwrap_or(self.published_utc_ms),
+        }
+    }
 }
 
 /// Thế hệ trong một thư mục phạm vi, chỉ theo tên.
@@ -101,6 +123,8 @@ pub(super) struct Verified {
     pub path: PathBuf,
     pub info: Publication,
     pub manifest: PackageManifest,
+    /// Xét riêng: nhật ký hỏng thì truyện trong gói vẫn phục hồi được.
+    pub journal: GenerationJournal,
 }
 
 impl Verified {
@@ -110,7 +134,7 @@ impl Verified {
             directory: self.path.clone(),
             commit_seq: self.manifest.snapshot_commit_seq,
             published_utc_ms: self.info.published_utc_ms,
-            journal_included: self.info.journal_hash.is_some(),
+            journal: self.journal,
         }
     }
 }
@@ -161,6 +185,9 @@ pub(in crate::foundation::n1_vault) fn publish_rebuilt_library(
         manifest_hash: read_hash(io, &stage.join(BACKUP_PACKAGE).join(MANIFEST))?,
         shared_deps_stamp: None,
         journal_hash: None,
+        journal_through_utc_ms: None,
+        journal_stamp: None,
+        replaces: None,
         story_count: Some(vault.read_transaction(DbFile::Workspace, support::active_story_count)?),
         content_day: None,
     };
@@ -230,6 +257,20 @@ impl Inventory {
             .filter(|v| Some(&v.info.generation) == self.managed.last())
     }
 
+    /// Gói đã có gói sau thay chỗ, khi gói sau đó còn nguyên cả truyện lẫn nhật ký.
+    fn replaced(&self) -> Vec<Generation> {
+        self.verified
+            .iter()
+            .filter(|item| item.journal.is_intact())
+            .filter_map(|item| {
+                item.info
+                    .replaces
+                    .filter(|older| *older < item.info.generation)
+            })
+            .filter(|older| self.managed.contains(older))
+            .collect()
+    }
+
     pub fn status(&self, source: Source, state: BackupState) -> BackupStatus {
         BackupStatus {
             state,
@@ -281,9 +322,10 @@ pub(super) fn check_generation(
 ) -> Result<Option<AppError>, AppError> {
     Ok(match check {
         Check::Manifest => {
-            match peek_generation(&path, generation, source.vault_id, source.scope, io)? {
-                Peeked::Readable(_) => None,
-                Peeked::Unreadable(error) => Some(error),
+            match peek_manifest(&path, generation, source.vault_id, source.scope, io) {
+                Ok(_) => None,
+                Err(error) if error.code == "internal.bug" => return Err(error),
+                Err(error) => Some(error),
             }
         }
         Check::Package(codecs) => match verify(path, generation, source, codecs, io) {
@@ -318,7 +360,7 @@ pub(super) fn generation_folders(
     })
 }
 
-/// Đọc `publication.json`, `manifest.json` và so mã băm của kê khai; không đọc nội dung gói.
+/// Đọc `publication.json`, `manifest.json`, so mã băm của kê khai và của nhật ký; không đọc nội dung gói.
 /// Lỗi của riêng một thế hệ là `Unreadable`, để thế hệ khác trong thư mục vẫn được xét.
 pub(super) fn peek_generation(
     path: &Path,
@@ -327,20 +369,30 @@ pub(super) fn peek_generation(
     scope: PackageScope,
     io: StagingIo<'_>,
 ) -> Result<Peeked, AppError> {
-    match peek(path, generation, vault_id, scope, io) {
-        Ok(found) => Ok(Peeked::Readable(found)),
+    match peek_manifest(path, generation, vault_id, scope, io) {
+        Ok((info, manifest)) => Ok(Peeked::Readable(FoundGeneration {
+            generation: super::BackupGeneration {
+                id: generation.id,
+                directory: path.to_path_buf(),
+                commit_seq: manifest.snapshot_commit_seq,
+                published_utc_ms: info.published_utc_ms,
+                // Riêng tệp nhật ký không đọc được thì truyện vẫn chọn được để phục hồi.
+                journal: journal_state(path, &info, io).unwrap_or(GenerationJournal::Damaged),
+            },
+            story_count: info.story_count,
+        })),
         Err(error) if error.code == "internal.bug" => Err(error),
         Err(error) => Ok(Peeked::Unreadable(error)),
     }
 }
 
-fn peek(
+fn peek_manifest(
     path: &Path,
     generation: Generation,
     vault_id: Uuid,
     scope: PackageScope,
     io: StagingIo<'_>,
-) -> Result<FoundGeneration, AppError> {
+) -> Result<(Publication, PackageManifest), AppError> {
     let info = read_json::<Publication>(io, &path.join(PUBLICATION))?
         .ok_or_else(|| damaged("Backup publication is missing or invalid"))?;
     let manifest_path = path.join(BACKUP_PACKAGE).join(MANIFEST);
@@ -359,15 +411,25 @@ fn peek(
     if manifest.vault_id != Some(vault_id) || manifest.scope != scope {
         return Err(damaged("Backup manifest belongs to another vault or scope"));
     }
-    Ok(FoundGeneration {
-        generation: super::BackupGeneration {
-            id: generation.id,
-            directory: path.to_path_buf(),
-            commit_seq: manifest.snapshot_commit_seq,
-            published_utc_ms: info.published_utc_ms,
-            journal_included: info.journal_hash.is_some(),
-        },
-        story_count: info.story_count,
+    Ok((info, manifest))
+}
+
+/// So tệp nhật ký với kê khai của thế hệ.
+fn journal_state(
+    generation: &Path,
+    info: &Publication,
+    io: StagingIo<'_>,
+) -> Result<GenerationJournal, AppError> {
+    let Some(hash) = &info.journal_hash else {
+        return Ok(info.intact_journal());
+    };
+    let path = generation.join(JOURNAL);
+    Ok(match managed_metadata(io, &path)? {
+        None => GenerationJournal::Missing,
+        Some(metadata) if metadata.is_file() && read_hash(io, &path)? == *hash => {
+            info.intact_journal()
+        }
+        Some(_) => GenerationJournal::Damaged,
     })
 }
 
@@ -564,15 +626,9 @@ fn verify(
     {
         return Ok(None);
     }
-    if let Some(hash) = &info.journal_hash {
-        let journal = path.join(JOURNAL);
-        if !managed_metadata(io, &journal)?.is_some_and(|meta| meta.is_file())
-            || read_hash(io, &journal)? != *hash
-        {
-            return Ok(None);
-        }
-    }
+    let journal = journal_state(&path, &info, io)?;
     Ok(Some(Verified {
+        journal,
         path,
         info,
         trusted: false,
@@ -752,6 +808,58 @@ pub(in crate::foundation::n1_vault) fn published_with(
         .map(|info| info.published_utc_ms))
 }
 
+/// Nhật ký viết đi kèm gói, đọc từ thư mục thế hệ chứa gói (P-G65).
+pub(in crate::foundation::n1_vault) enum BackupJournal {
+    NotIncluded,
+    Missing,
+    /// Không còn căn cứ để tin tệp nhật ký: kê khai của thế hệ hỏng hoặc thuộc gói khác.
+    Damaged,
+    /// Chưa đọc được nơi lưu, nên chưa biết nhật ký còn tốt hay không.
+    Unreadable,
+    Present {
+        path: PathBuf,
+        sha256: String,
+    },
+}
+
+/// Không trả lỗi: nhật ký không đọc được thì truyện vẫn phục hồi.
+pub(in crate::foundation::n1_vault) fn backup_journal(
+    package: &Path,
+    manifest_sha256: [u8; 32],
+    io: StagingIo<'_>,
+) -> BackupJournal {
+    let Some(generation) = package.parent() else {
+        return BackupJournal::NotIncluded;
+    };
+    let publication = generation.join(PUBLICATION);
+    let path = generation.join(JOURNAL);
+    let info = match read_json::<Publication>(io, &publication) {
+        Ok(Some(info)) => info,
+        // Gói chép rời không có kê khai của thế hệ, nên không có nhật ký đi kèm.
+        Ok(None) if matches!(managed_metadata(io, &publication), Ok(None)) => {
+            return BackupJournal::NotIncluded;
+        }
+        Ok(None) => return BackupJournal::Damaged,
+        Err(_) => return BackupJournal::Unreadable,
+    };
+    let Some(sha256) = info.journal_hash else {
+        return BackupJournal::NotIncluded;
+    };
+    let manifest: String = manifest_sha256
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
+    if info.manifest_hash != manifest {
+        return BackupJournal::Damaged;
+    }
+    match managed_metadata(io, &path) {
+        Ok(None) => BackupJournal::Missing,
+        Ok(Some(metadata)) if metadata.is_file() => BackupJournal::Present { path, sha256 },
+        Ok(Some(_)) => BackupJournal::Damaged,
+        Err(_) => BackupJournal::Unreadable,
+    }
+}
+
 /// Các thế hệ vượt hạn mức. Gói Toàn Thư viện đếm riêng phần tự động và phần tác giả tự tạo, để gói tự
 /// động không đẩy gói tạo tay ra. Phạm vi khác dùng chung một hạn mức và giữ bản cuối của từng ngày.
 pub(super) fn stale(
@@ -764,9 +872,13 @@ pub(super) fn stale(
     if source.scope != PackageScope::Library {
         return Ok(retention::beyond_daily(inventory, limits.retain));
     }
+    let mut stale = inventory.replaced();
     let mut automatic = Vec::new();
     let mut manual = Vec::new();
     for &generation in &inventory.managed {
+        if stale.contains(&generation) {
+            continue;
+        }
         let verified = inventory
             .verified
             .iter()
@@ -783,27 +895,33 @@ pub(super) fn stale(
             manual.push(generation);
         }
     }
-    let mut stale = beyond(inventory, &automatic, limits.retain_automatic_library);
+    stale.extend(beyond(
+        inventory,
+        &automatic,
+        limits.retain_automatic_library,
+    ));
     stale.extend(beyond(inventory, &manual, limits.retain));
     Ok(stale)
 }
 
-/// Phần của `group` nằm ngoài `retain` chỗ. Gói lành mới nhất có ưu tiên; gói hỏng vẫn chiếm chỗ trong hạn
-/// mức, nhưng không thể đẩy gói lành ra ngoài.
+/// Phần của `group` nằm ngoài `retain` chỗ. Giữ theo thứ tự: gói mới nhất có truyện đọc được, gói lành,
+/// gói chỉ hỏng nhật ký, gói hỏng. Gói hỏng vẫn chiếm chỗ trong hạn mức, nhưng không đẩy gói lành ra ngoài.
 fn beyond(inventory: &Inventory, group: &[Generation], retain: usize) -> Vec<Generation> {
-    let is_verified = |generation: &&Generation| {
-        inventory
+    let rank = |generation: &Generation| {
+        let verified = inventory
             .verified
             .iter()
-            .any(|item| item.info.generation == **generation)
+            .rposition(|item| item.info.generation == *generation);
+        match verified {
+            Some(index) if index + 1 == inventory.verified.len() => 0,
+            Some(index) if inventory.verified[index].journal.is_intact() => 1,
+            Some(_) => 2,
+            None => 3,
+        }
     };
-    let (verified, damaged): (Vec<_>, Vec<_>) = group.iter().rev().partition(is_verified);
-    verified
-        .into_iter()
-        .chain(damaged)
-        .skip(retain)
-        .copied()
-        .collect()
+    let mut kept_first: Vec<_> = group.iter().rev().copied().collect();
+    kept_first.sort_by_key(rank);
+    kept_first.split_off(retain.min(kept_first.len()))
 }
 
 /// Dọn sau khi chỉ dấu mới đã đọc kiểm. Bản đang bị giữ thì để lại cho lượt sau và không trả lỗi, vì bản
@@ -857,7 +975,10 @@ pub(super) fn sync_tree(io: StagingIo<'_>, path: &Path) -> Result<(), AppError> 
     sync_directory(io, path)
 }
 
-pub(super) fn sync_directory(io: StagingIo<'_>, path: &Path) -> Result<(), AppError> {
+pub(in crate::foundation::n1_vault) fn sync_directory(
+    io: StagingIo<'_>,
+    path: &Path,
+) -> Result<(), AppError> {
     // NTFS xác nhận đổi tên sau khi tệp đã flush. Unix còn đồng bộ mục thư mục.
     #[cfg(unix)]
     io.run(|| File::open(path)?.sync_all())?;

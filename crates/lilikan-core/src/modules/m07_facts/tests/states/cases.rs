@@ -351,14 +351,15 @@ fn precedence() {
     })
 }
 
-// Nghiệm thu P-M47: giữ căn cứ có cuối chưa chắc chắn.
+// Nghiệm thu P-M47, P-G71: 11. Giữ căn cứ có cuối chưa chắc chắn, chỉ đặt chỗ kết thúc.
 #[test]
 fn uncertain_split() {
     check(|tx, f| {
         let x = f.facts(tx);
         x.seed(A, f.c(1), Unknown);
         x.record_from(OpId::new(), B, f.c(3), 2).unwrap();
-        assert_eq!(x.at(f.c(3)), Undetermined("uncertain_boundary"));
+        assert_eq!(x.at(f.s(2)), val(A));
+        assert_eq!(x.at(f.c(3)), val(B));
     })
 }
 
@@ -455,12 +456,11 @@ fn replace_and_cut() {
     })
 }
 
-// Nghiệm thu P-M47: không cắt các hàng chỉ có thể phủ mốc ghi.
+// Nghiệm thu P-M47: không cắt hàng có biên đã mất.
 #[test]
-fn preserve_uncertain_ends() {
+fn preserve_lost_ends() {
     check(|tx, f| {
         let x = f.facts(tx);
-        x.seed(A, f.c(1), Unknown);
         x.seed(A, f.c(1), f.s(2));
         let before = rows(tx);
         let id = x.seed(B, f.c(3), Ongoing);

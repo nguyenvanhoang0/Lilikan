@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. [đối chiếu mục đích 2/1 1:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0120-y-tuong.md), MD-389. TL sửa 2/1 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0230.md). TL sửa 2/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0330.md).
 
 - **Làn** D · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F38](P-F38-viet-tu-y-nay.md), [P-E53](P-E53-viet-bai-o-muc-ho-so.md); **Mở khóa** —
+- **Cần có trước** [P-E53](P-E53-viet-bai-o-muc-ho-so.md) ([P-F38](P-F38-viet-tu-y-nay.md) đã gộp #1895); **Mở khóa** —
 
 ## Mục lục đọc
 

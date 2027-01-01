@@ -20,6 +20,21 @@
    ]
   },
   {
+   "phuong_thuc": "unit_places",
+   "tham_so": {
+    "context_id": "00000000-0000-0000-0000-000000000011"
+   },
+   "ket_qua": [
+    {
+     "index": 1,
+     "kind": "scene",
+     "chapter_id": "00000000-0000-0000-0000-000000000013",
+     "scene_id": "00000000-0000-0000-0000-000000000026",
+     "archived": false
+    }
+   ]
+  },
+  {
    "phuong_thuc": "scene_get",
    "tham_so": {
     "context_id": "00000000-0000-0000-0000-000000000011",
