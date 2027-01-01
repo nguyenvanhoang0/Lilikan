@@ -248,12 +248,13 @@ test("P-F57 part 2 case 3b: the stock says what changed since and takes the new 
   await button(dialog(page), "Hủy").click();
 
   await pick(page, "Viết thêm");
-  // Cửa sổ hẹp nhất còn hai cột: ba nút vẫn nằm trong trang đọc, chữ tình trạng không bị ép thành cột.
-  await page.setViewportSize({ width: 1100, height: 800 });
+  // Khung hẹp mà còn hai cột: ba nút vẫn nằm trong trang đọc, chữ tình trạng không bị ép thành cột. Thanh cuộn của trang
+  // chiếm chỗ tùy máy, nên để dư so với ngưỡng 860 px của khung.
+  await page.setViewportSize({ width: 1130, height: 800 });
+  const state = reader(page).getByText("Bản đã xác nhận sẵn sàng");
+  await expect(state).toBeVisible();
+  const status = await state.boundingBox();
   const paper = await reader(page).boundingBox();
-  const status = await reader(page)
-    .getByText("Bản đã xác nhận sẵn sàng")
-    .boundingBox();
   expect(status.width).toBeGreaterThan(status.height);
   for (const name of [
     "Ghi lần đăng…",
