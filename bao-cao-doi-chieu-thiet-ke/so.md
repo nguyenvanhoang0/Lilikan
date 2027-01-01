@@ -498,10 +498,17 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-488 | 🟡 | Sự cố và Chưa mở kho | Đang phục hồi: «Mở kho khác…», «Thử lại» cùng quay vòng, liên kết đã khóa trông vẫn bấm được; nên vào P-F42 | TL nhận: P-G97 |
 | HD-489 | 🟡 | Sự cố và Chưa mở kho | Hộp «Đã phục hồi»: bấm «Dùng tiếp» thì focus về `body`; «Chọn nơi khác…» rớt xuống hàng riêng; chưa có phiếu | TL nhận: P-G97 |
 | HD-490 | 🟡 | Sự cố và Chưa mở kho | Chương đọc lỗi: hộp «Không mở được trang này» che lối phục hồi, focus không về nút phục hồi, mở lại app thì tên là «Chương này»; nên vào P-G92 | TL nhận: P-G92 |
-| HD-491 | 🟠 | Tìm kiếm | Khối «Khớp tên Chương» không tiêu đề, không thu gọn: 10 tên khớp che hết kết quả, sang trang 2 trông như chưa đổi, dòng đang xem ngoài tầm nhìn; chưa có phiếu | mở |
-| HD-492 | 🟡 | Tìm kiếm | Dòng khớp tên Chương: Xem nhanh chỉ lặp lại tên, nút «Mở ở đoạn này», không tô chỗ khớp, dòng đếm ghi «0 đoạn trong 0 Chương»; chưa có phiếu | mở |
-| HD-493 | 🟡 | Tìm kiếm | Kết quả theo Đoạn: đoạn kề cũng khớp mà Xem nhanh hiện chữ nhạt, không tô (do P-F43); chưa có phiếu | mở |
-| HD-494 | 🟡 | Tìm kiếm | Theo Quyển: nháp chưa vào Quyển ghi «Ngoài Quyển · 0 / 0 Chương có khớp»; Quyển có nháp không nói số nháp; chưa có phiếu | mở |
-| HD-495 | 🟡 | Tìm kiếm | Tìm trong một Chương vẫn hiện dải mật độ một vạch, cao 113 px ở 1.100 px; chưa có phiếu | mở |
-| HD-496 | 🟡 | Tìm kiếm | Tên Truyện 93 ký tự: ô «Trong» rộng 711 px, danh sách 795 × 686 px (B5: 420 × 340); bề rộng danh sách ở P-F42 hàng 6c, phần còn lại chưa có phiếu (nên sửa cả B5) | mở |
-| HD-497 | 🟡 | Tìm kiếm | Bố cục: kẻ phân trang không hết cột; 1.100 px Nâng cao, trang 2 và 3 hàng phân trang gãy, danh sách nhảy 19 px; không có kết quả vẫn «Chọn một kết quả…» và chân trống 17 px; đầu Xem nhanh hai hàng ở 1.100 px; chưa có phiếu | mở |
+| HD-491 | 🟠 | Tìm kiếm | Khối «Khớp tên Chương» không tiêu đề, không thu gọn: 10 tên khớp che hết kết quả, sang trang 2 trông như chưa đổi, dòng đang xem ngoài tầm nhìn; chưa có phiếu | TL nhận: P-G99 |
+| HD-492 | 🟡 | Tìm kiếm | Dòng khớp tên Chương: Xem nhanh chỉ lặp lại tên, nút «Mở ở đoạn này», không tô chỗ khớp, dòng đếm ghi «0 đoạn trong 0 Chương»; chưa có phiếu | TL nhận: P-G99 |
+| HD-493 | 🟡 | Tìm kiếm | Kết quả theo Đoạn: đoạn kề cũng khớp mà Xem nhanh hiện chữ nhạt, không tô (do P-F43); chưa có phiếu | TL nhận: P-G99 |
+| HD-494 | 🟡 | Tìm kiếm | Theo Quyển: nháp chưa vào Quyển ghi «Ngoài Quyển · 0 / 0 Chương có khớp»; Quyển có nháp không nói số nháp; chưa có phiếu | TL nhận: P-G99 |
+| HD-495 | 🟡 | Tìm kiếm | Tìm trong một Chương vẫn hiện dải mật độ một vạch, cao 113 px ở 1.100 px; chưa có phiếu | TL nhận: P-G99 |
+| HD-496 | 🟡 | Tìm kiếm | Tên Truyện 93 ký tự: ô «Trong» rộng 711 px, danh sách 795 × 686 px (B5: 420 × 340); bề rộng danh sách ở P-F42 hàng 6c, phần còn lại chưa có phiếu (nên sửa cả B5) | TL nhận: P-G99 |
+| HD-497 | 🟡 | Tìm kiếm | Bố cục: kẻ phân trang không hết cột; 1.100 px Nâng cao, trang 2 và 3 hàng phân trang gãy, danh sách nhảy 19 px; không có kết quả vẫn «Chọn một kết quả…» và chân trống 17 px; đầu Xem nhanh hai hàng ở 1.100 px; chưa có phiếu | TL nhận: P-G99 |
+| HD-498 | 🟠 | Cài đặt chung | Quay lại từ Thư viện chức năng hay từ mục mở ở đó: về đầu trang, focus ở khung (Tab 15 lần), mất chữ đang tìm và Truyện đang chọn; nên vào P-F33 | mở |
+| HD-499 | 🟠 | Cài đặt chung | Thư viện chức năng đang đọc hay đọc lỗi: ghi «Cần có một Truyện» dù có 25 Truyện; hộp lỗi dính nút «Quay lại», thử lại thì focus về `body`; chưa có phiếu | mở |
+| HD-500 | 🟡 | Cài đặt chung | Bộ công cụ thiếu liên kết «Xem tất cả chức năng» ở cuối danh sách (A22, F9); trang nay đã có; nên vào P-F62 | mở |
+| HD-501 | 🟡 | Cài đặt chung | Khối «Tab và khung soạn thảo» có ở cả Giao diện và Soạn thảo, mỗi nơi một dòng; A0 chỉ có một khối; nên vào P-F33 | mở |
+| HD-502 | 🟡 | Cài đặt chung | Câu hỏi thường gặp ở Trợ giúp rộng 766 đến 825 px, chữ 12,5 px, tới 128 ký tự một dòng (A22: tối đa 540 px); nên vào P-F33 hàng 8 | mở |
+| HD-503 | 🟡 | Cài đặt chung | «Đã sao chép.» ở dòng phiên bản hiện cách nút 851 px, đẩy cả trang xuống 22 px và không tự mất; nên vào P-F33 | mở |
+| HD-504 | 🟡 | Cài đặt chung | Ô độ dài Chương: ghi «2000» mà câu lỗi ghi «50.000», trình đọc màn hình chỉ nghe «Số tiếng», câu dẫn cách 4 px thay vì 8; nên vào P-F94 | mở |
