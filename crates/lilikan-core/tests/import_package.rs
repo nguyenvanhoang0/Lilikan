@@ -1,5 +1,8 @@
 #![cfg(test)]
 
+#[path = "common/template.rs"]
+mod template;
+
 use std::{
     fs,
     path::{Path, PathBuf},
@@ -120,6 +123,7 @@ impl Fixture {
     fn new() -> Self {
         let root = std::env::temp_dir().join(format!("lilikan-p-a25-{}", Uuid::new_v4()));
         fs::create_dir(&root).unwrap();
+        template::seed(&root.join("workspace"));
         let vault = Vault::open(root.join("workspace")).unwrap();
         vault.write(DbFile::Workspace, |tx| {
             let version: i64 = tx.pragma_query_value(None, "user_version", |row| row.get(0))?;

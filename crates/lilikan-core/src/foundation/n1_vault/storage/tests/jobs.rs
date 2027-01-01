@@ -76,7 +76,7 @@ fn resumes_from_uncommitted_batch_after_process_exit() {
         return;
     }
 
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     {
         let vault = Vault::open(&directory.0).unwrap();
         create_items_table(&vault);
@@ -134,7 +134,7 @@ fn resumes_from_uncommitted_batch_after_process_exit() {
 
 #[test]
 fn same_id_rejects_another_request_and_an_overlapping_attempt() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     let same_vault = Vault::open(&directory.0).unwrap();
     let job_id = Uuid::new_v4();
@@ -166,7 +166,7 @@ fn same_id_rejects_another_request_and_an_overlapping_attempt() {
 // Nghiệm thu P-A06: yêu cầu hủy giữa lô để lô đó commit rồi dừng trước lô sau.
 #[test]
 fn cancellation_stops_between_batches_and_keeps_progress_for_retry() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     let job_id = Uuid::new_v4();
     create_items_table(&vault);
@@ -213,7 +213,7 @@ fn cancellation_stops_between_batches_and_keeps_progress_for_retry() {
 
 #[test]
 fn failed_batch_rolls_back_its_items_and_records_the_error() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     let job_id = Uuid::new_v4();
     create_items_table(&vault);

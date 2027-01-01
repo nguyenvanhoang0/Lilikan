@@ -6,7 +6,10 @@ use std::{collections::BTreeSet, path::Path};
 use lilikan_core::{common::error::AppError, foundation::n1_vault::opening};
 use serde_json::{Value, json};
 
-use super::{counting_picker, op, open_request, opened_id, register_vaults, workspace_directories};
+use super::{
+    counting_picker, op, open_request, opened_id, register_vaults, use_template,
+    workspace_directories,
+};
 use crate::{
     state::AppState,
     vault::{CRASH_AFTER, CreateStep, VaultOpenRes},
@@ -53,6 +56,7 @@ fn attempt(
     crash: Option<CreateStep>,
 ) -> (Result<VaultOpenRes, AppError>, bool) {
     let state = AppState::new(data.to_path_buf(), Box::new(|| None), None);
+    use_template(serde_json::from_value(req["op_id"].clone()).unwrap());
     CRASH_AFTER.with(|step| step.set(crash));
     let result = crate::vault::open_vault(&state, serde_json::from_value(req.clone()).unwrap());
     let hit = crash.is_some() && CRASH_AFTER.with(std::cell::Cell::take).is_none();

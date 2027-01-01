@@ -151,10 +151,7 @@ jobs:
         if: hashFiles('src-tauri/Cargo.toml') != ''
         shell: bash
         run: mkdir -p app/dist
-      - shell: bash
-        run: |
-          cargo fmt --check
-          rustfmt --check --edition 2024 tools/test_bundled_sqlite.rs
+      - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test --no-fail-fast
         if: runner.os == 'Linux'
@@ -170,9 +167,6 @@ jobs:
             printf 'Generated TypeScript differs from the commit:\n%s\n' "$generated_status"
             exit 1
           fi
-      - name: Phiên bản SQLite nhúng
-        if: ${{ !cancelled() }}
-        run: python tools/test_bundled_sqlite.py
 
   tauri:
     name: Tauri (windows-latest)

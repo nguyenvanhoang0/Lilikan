@@ -7,7 +7,8 @@ use std::time::{Duration, Instant};
 use rusqlite::{Connection, TransactionBehavior};
 
 use super::{
-    AppError, DbFile, TempDir, Vault, create_test_write_table, insert_test_row, test_row_count,
+    AppError, DbFile, TempDir, Vault, create_test_write_table, insert_test_row,
+    notify_on_next_enqueue, test_row_count,
 };
 
 // Nghiệm thu P-A07: các lần ghi đồng thời lần lượt commit và trả đúng kết quả.
@@ -55,10 +56,23 @@ fn serializes_concurrent_writes() {
 // lượt đầu giữ giao dịch lâu hơn thời gian chờ SQLite của workspace.
 #[test]
 fn reopened_vaults_share_the_write_queue() {
+    // Rút thời gian chờ SQLite ở kết nối ghi của từng lượt mở (P-C52): hai kết nối tách nhau thì
+    // lượt sau vẫn hết giờ chờ trước khi lượt đầu xong.
+    const BUSY: Duration = Duration::from_millis(50);
     let directory = TempDir::new();
     let first = Vault::open(&directory.0).unwrap();
     let second = Vault::open(&directory.0).unwrap();
+    for vault in [&first, &second] {
+        vault
+            .with_connection(
+                DbFile::Workspace,
+                false,
+                |conn| Ok(conn.busy_timeout(BUSY)?),
+            )
+            .unwrap();
+    }
     let (write_started, writing) = mpsc::sync_channel(0);
+    let (enqueued, waiting) = mpsc::channel();
 
     let count_migrations = |conn: &rusqlite::Connection| {
         conn.query_row("SELECT COUNT(*) FROM schema_migrations", [], |row| {
@@ -70,11 +84,13 @@ fn reopened_vaults_share_the_write_queue() {
             first.write(DbFile::Workspace, |tx| {
                 let count = count_migrations(tx)?;
                 write_started.send(()).unwrap();
-                thread::sleep(Duration::from_millis(6200));
+                waiting.recv_timeout(Duration::from_secs(5)).unwrap();
+                thread::sleep(BUSY * 6);
                 Ok(count)
             })
         });
         writing.recv_timeout(Duration::from_secs(5)).unwrap();
+        notify_on_next_enqueue(enqueued);
         let result = second.write(DbFile::Workspace, |tx| Ok(count_migrations(tx)?));
         let first_count = writer.join().unwrap().unwrap();
         assert_eq!(result, Ok(first_count));

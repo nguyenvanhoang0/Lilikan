@@ -1,14 +1,19 @@
 //! Bộ thử tích hợp adapter thật trên kho tạm, gọi lệnh qua IPC giả của Tauri.
 
 use std::{
+    collections::BTreeSet,
     num::NonZeroUsize,
     path::{Path, PathBuf},
+    sync::Mutex,
     time::Instant,
 };
 
-use lilikan_core::foundation::{
-    n1_vault::storage::Vault,
-    n6_framework::diagnostics::{Recorder, RunKind},
+use lilikan_core::{
+    common::id::OpId,
+    foundation::{
+        n1_vault::storage::Vault,
+        n6_framework::diagnostics::{Recorder, RunKind},
+    },
 };
 use serde_json::{Value, json};
 use tauri::ipc::{CallbackFn, InvokeBody};
@@ -20,6 +25,10 @@ use tauri::{Manager, WebviewWindow};
 use uuid::Uuid;
 
 use crate::{register_commands, state::AppState};
+
+// Khuôn kho của bộ thử (P-C52).
+#[path = "../../crates/lilikan-core/tests/common/template.rs"]
+pub(crate) mod template;
 
 // Bảng ca ngắt khi tạo kho (P-B11), thay ca C8 một lần ngắt của P-B05.
 mod recovery;
@@ -110,6 +119,21 @@ mod reopen;
 const WORKSPACE_KEY: &str = "main";
 const PANE_ID: &str = "main";
 
+/// Lượt dựng kho được phép chép từ khuôn, theo `op_id`.
+static FROM_TEMPLATE: Mutex<BTreeSet<Uuid>> = Mutex::new(BTreeSet::new());
+
+/// Cho lượt dựng kho kế tiếp mang `op_id` chép từ khuôn. Ca không gọi hàm này thì vẫn chạy đủ migration.
+fn use_template(op_id: Uuid) {
+    FROM_TEMPLATE.lock().unwrap().insert(op_id);
+}
+
+/// Lượt dựng kho gọi ngay trước khi lõi mở bản làm việc tạm.
+pub(crate) fn seed_workspace(staging: &Path, op_id: OpId) {
+    if FROM_TEMPLATE.lock().unwrap().remove(&op_id.0) {
+        template::seed(staging);
+    }
+}
+
 // Tauri có thể còn giữ handle sau khi ca thử kết thúc. Đóng phiên trước khi
 // thả app và trước khi thư mục tạm của kho bị xóa.
 struct CloseVault(tauri::AppHandle<MockRuntime>);
@@ -194,9 +218,16 @@ impl Harness {
         let Some(folder) = self._app.state::<AppState>().pick_folder() else {
             return recent;
         };
+        self.create_vault(&folder)
+    }
+
+    /// Dựng kho ở `folder`, bản làm việc chép từ khuôn. Thư mục đã có kho thì mở kho đó.
+    fn create_vault(&self, folder: &Path) -> Value {
+        let op_id = Uuid::new_v4();
+        use_template(op_id);
         self.call(
             "vault_open",
-            json!({ "op_id": Uuid::new_v4(), "vault_folder": folder, "create_new": true }),
+            json!({ "op_id": op_id, "vault_folder": folder, "create_new": true }),
         )
     }
 }
@@ -684,9 +715,11 @@ fn register_vaults(root: &Path, data: &Path, names: &[&str]) -> Vec<(String, Pat
             let folder = root.join(name);
             std::fs::create_dir(&folder).unwrap();
             let state = AppState::new(data.to_path_buf(), Box::new(|| None), None);
+            let op_id = Uuid::new_v4();
+            use_template(op_id);
+            let req = json!({ "op_id": op_id, "vault_folder": folder, "create_new": true });
             let opened =
-                crate::vault::open_vault(&state, open_request(Some(folder.to_str().unwrap())))
-                    .unwrap();
+                crate::vault::open_vault(&state, serde_json::from_value(req).unwrap()).unwrap();
             (opened_id(opened), folder)
         })
         .collect()

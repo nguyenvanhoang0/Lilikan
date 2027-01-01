@@ -35,7 +35,6 @@ use super::{
     op, text_content,
 };
 use crate::{
-    default_parameter,
     journal::{Clock, Journal, Pace, Signal, Timing, run_with},
     state::{AppState, utc_now_ms},
 };
@@ -562,8 +561,10 @@ fn resending_the_same_save_keeps_the_usage_session_end() {
                        "content": text_content("Mưa về") });
     let first = app.call("ed_doc_save", save.clone());
     let first_returned = utc_now_ms().unwrap();
-    let wait = default_parameter("luu", "cho_ket_qua_toi_da").unwrap();
-    thread::sleep(Duration::from_millis(u64::try_from(wait).unwrap()));
+    // Giờ lịch suy từ mốc neo (17 §6.6 bất biến 10) lệch UTC thật dưới `lech_ranh_gioi`. Gửi lại sau hai lần
+    // mức lệch là đủ để mốc kết phiên bị dời lộ ra, không cần chờ hết `cho_ket_qua_toi_da` (P-C52).
+    let skew = Timing::from_defaults().unwrap().boundary_ms;
+    thread::sleep(Duration::from_millis(u64::try_from(2 * skew).unwrap()));
     let resent = app.call("ed_doc_save", save);
     assert_eq!(resent["revision_id"], first["revision_id"]);
     app.state().close_vault();
@@ -572,9 +573,6 @@ fn resending_the_same_save_keeps_the_usage_session_end() {
     let sessions = usage_sessions(&conn);
     assert_eq!(sessions.len(), 1);
     let ended = sessions[0].1.unwrap();
-    // Giờ lịch suy từ mốc neo (17 §6.6 bất biến 10) lệch UTC thật dưới `lech_ranh_gioi`; lượt gửi lại đến sau
-    // `cho_ket_qua_toi_da`, xa hơn nhiều.
-    let skew = Timing::from_defaults().unwrap().boundary_ms;
     assert!(
         ended <= first_returned + skew,
         "usage session ended {} ms after the first save returned",
