@@ -370,6 +370,7 @@ fn requests(f: &Shelf) -> Vec<(&'static str, WhenStored, Value)> {
         ),
         ("jour_milestone_list", Reads, json!({"filter":"all"})),
         ("jour_pin_list", Reads, json!({})),
+        ("jour_note_latest_get", Reads, json!({"doc_id":doc})),
         (
             "jour_goal_list",
             Hides,
