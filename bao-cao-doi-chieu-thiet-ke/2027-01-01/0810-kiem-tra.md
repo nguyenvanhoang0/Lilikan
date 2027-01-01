@@ -19,9 +19,9 @@ Tệp app nằm ở `app/src/lib/features/writing-checks/`. Phiếu đã dựng:
 
 ### HD-445 · 🟠 · Cửa sổ lớn: bấm một dòng thì cửa sổ đóng, trang không tô gì
 
-- **Thiết kế** A24 mục 3 và dòng 240 (bản chữ): mọi bảng của cột có «Mở cửa sổ lớn». A0 HTML dòng 4249, 4258: bấm dòng thì tới chỗ đó và tô các chỗ trùng.
+- **Thiết kế** A24 mục 3 và dòng 240 (bản chữ): mọi bảng của cột có «Mở cửa sổ lớn». A0 HTML dòng 4248, 4258: bấm dòng thì tới chỗ đó và tô các chỗ trùng.
 - **App** Thử ba dòng «nhìn» × 4, «Hạnh · 7 chỗ khớp tên», «Câu 51 tiếng»: cửa sổ đóng, 0 chỗ được tô, trang đứng yên, focus về `body`. Bấm «nhìn» × 4 ở cột thì tô đủ 4 chỗ.
-- **Vì sao** `goTo` (`LiveWritingChecks.svelte:101` đến `108`) chờ cửa sổ đóng rồi mới tô. Lúc đó bảng trong cửa sổ đã bị gỡ và `marker` thành `undefined` (dòng 90), nên lệnh tô bị bỏ qua.
+- **Vì sao** `goTo` (`LiveWritingChecks.svelte:102` đến `108`) chờ cửa sổ đóng rồi mới tô. Lúc đó bảng trong cửa sổ đã bị gỡ và `marker` thành `undefined` (dòng 90), nên lệnh tô bị bỏ qua.
 - **Kèm theo** Đang tô ở cột mà mở cửa sổ lớn thì chỗ tô mất luôn, đóng lại cũng không trở về.
 - **Cách thấy lại** Soạn thảo › Kiểm tra › ⋯ › Mở cửa sổ lớn › bấm một dòng bất kỳ.
 - **Đề xuất** Để bảng ở cột nhận việc tô sau khi cửa sổ đóng, và đưa focus về đúng dòng đó ở cột. Nên vào P-F79: #1724 vẫn còn lỗi này, dù Bàn giao ghi cột và cửa sổ lớn cùng thấy một dòng. P-F79 Phần 2 ca 3 mới kể thẻ cảnh của Timeline.
