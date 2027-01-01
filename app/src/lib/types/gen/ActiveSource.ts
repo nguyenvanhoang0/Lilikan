@@ -6,6 +6,6 @@ import type { SourceVersion } from "./SourceVersion";
 
 /**
  * Nguồn hiệu lực trong ngữ cảnh đang đọc. Nguồn ngoài để trống phiên bản nguồn và trạng thái.
- * `status` so với mốc nguồn của lượt rà mới nhất, chưa rà thì với mốc đã liên kết.
+ * `status` so chữ với mốc nguồn của lượt rà mới nhất, chưa rà thì với mốc đã liên kết.
  */
 export type ActiveSource = { source_binding_id: string, reference: SourceReference, version: SourceVersion | null, status: SourceStatus | null, review: SourceReview | null, };

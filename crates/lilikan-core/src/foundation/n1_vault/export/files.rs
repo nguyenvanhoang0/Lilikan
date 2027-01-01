@@ -22,7 +22,7 @@ use crate::{
 const MAX_PATH_UNITS: usize = 240;
 
 // Hai việc xuất trong cùng tiến trình có thể chọn cùng thư mục.
-static PUBLICATION: Mutex<()> = Mutex::new(());
+pub(super) static PUBLICATION: Mutex<()> = Mutex::new(());
 
 #[cfg(test)]
 thread_local! {
@@ -46,7 +46,17 @@ pub(super) fn file_name(
     title: &str,
     suffix: &str,
 ) -> Result<String, AppError> {
-    let ending = format!("{suffix}.md");
+    safe_name(directory, prefix, title, &format!("{suffix}.md"), "Chương")
+}
+
+/// Cùng luật làm sạch cho mọi tệp xuất. `untitled` thay tên không còn chữ nào đọc được.
+pub(super) fn safe_name(
+    directory: &Path,
+    prefix: &str,
+    title: &str,
+    ending: &str,
+    untitled: &str,
+) -> Result<String, AppError> {
     let stem = title
         .chars()
         .filter(|&character| {
@@ -71,7 +81,7 @@ pub(super) fn file_name(
         fitted = fit_stem(readable, available, fixed_bytes);
     }
     if fitted.is_empty() {
-        fitted = fit_stem("Chương", available, fixed_bytes);
+        fitted = fit_stem(untitled, available, fixed_bytes);
     }
     let mut stem = fitted.to_owned();
     let first = stem.split('.').next().unwrap_or_default().trim_end();
@@ -202,7 +212,7 @@ pub(super) fn publish(
     Ok(hash)
 }
 
-fn remove_temporary(temporary: &Path) -> Result<(), AppError> {
+pub(super) fn remove_temporary(temporary: &Path) -> Result<(), AppError> {
     match fs::remove_file(temporary) {
         Ok(()) => Ok(()),
         Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
@@ -262,7 +272,7 @@ pub(super) fn occupied(names: impl IntoIterator<Item = String>) -> AppError {
     error
 }
 
-fn export_io(error: io::Error) -> AppError {
+pub(super) fn export_io(error: io::Error) -> AppError {
     if let Some(error) = destination_error(&error) {
         return error;
     }

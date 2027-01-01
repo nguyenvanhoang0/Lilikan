@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-30 22:50 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, Timeline, Wiki, Ý tưởng, ghi chú.
-- **Bản sửa của** Không có. Chủ dự án chốt 30/12 22:42: có, làm sau bản beta và trước bản bán đầu. [Đối chiếu mục đích 30/12 21:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2121-cau-truc.md), MD-194. Đặc tả: hồ sơ sáng tác dòng 142, 164. TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL sửa 31/12 theo [đối chiếu mục đích 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md). TL sửa 31/12 theo [đối chiếu mục đích 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md). TL sửa 31/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2030.md). TL sửa 1/1 theo mô phỏng [#1870](https://github.com/nguyenvanhoang0/Lilikan/pull/1870).
+- **Bản sửa của** Không có. Chủ dự án chốt 30/12 22:42: có, làm sau bản beta và trước bản bán đầu. [Đối chiếu mục đích 30/12 21:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2121-cau-truc.md), MD-194. Đặc tả: hồ sơ sáng tác dòng 142, 164. TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL sửa 31/12 theo [đối chiếu mục đích 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md). TL sửa 31/12 theo [đối chiếu mục đích 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md). TL sửa 31/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2030.md). TL sửa 1/1 theo mô phỏng [#1870](https://github.com/nguyenvanhoang0/Lilikan/pull/1870). TL sửa 1/1 theo mô phỏng [#1880](https://github.com/nguyenvanhoang0/Lilikan/pull/1880).
 
-- **Làn** A · **Bước** Đợt 6 (sau beta) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3, N10), Hợp đồng, UI/UX · **Mô phỏng** #1870 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Làn** A · **Bước** Đợt 6 (sau beta) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3, N10), Hợp đồng, UI/UX · **Mô phỏng** #1880 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A99](P-A99-chia-chuong-loi.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md); **Mở khóa** —
 
 ## Mục lục đọc
@@ -59,7 +59,7 @@ Sửa nhịp Quyển 2: cảnh ở bến của Chương 12 phải về cuối Ch
 
 ## Phạm vi sửa
 
-- **Phần 1, lõi và lệnh:** `crates/lilikan-core/src/foundation/n2_library/`, `n3_editor/`, `n4_versions/` (tạo mốc), `n1_vault/` (ghi chú Chương), điểm nối ở `contracts/` do P-A99 mở và phần nhận của từng mô-đun; `docs/phat-trien/sqlite/danh_muc_ma.toml` (mã ghim `before_move`, phiếu cho phép); `src-tauri/src/`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (ba lệnh, phiếu cho phép); tệp sinh.
+- **Phần 1, lõi và lệnh:** `crates/lilikan-core/src/foundation/n2_library/`, `n3_editor/`, `n4_versions/` (tạo mốc, đọc nhãn mốc), `n1_vault/` (ghi chú Chương), điểm nối ở `contracts/` do P-A99 mở và phần nhận của từng mô-đun; `docs/phat-trien/sqlite/danh_muc_ma.toml` (khai đủ tập `doc_pins.reason_code` đang có, thêm `before_move`; phiếu cho phép); `src-tauri/src/`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (ba lệnh, và `ver_list` nếu đổi kiểu trả; phiếu cho phép); tệp sinh.
 - **Phần 2, màn:** `app/src/lib/editor/` (một nút ở thanh nổi, chỉ khi đủ chỗ, và một mục ở menu), `app/src/lib/features/structure/` (hộp chọn Chương và xem trước), `app/src/lib/features/command-palette/` (một lệnh), `app/src/lib/workspace/` (đọc lại hai bên), `app/src/lib/features/versions/` (nhãn của ca 17), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`.
 
 ## Hợp đồng
@@ -67,6 +67,7 @@ Sửa nhịp Quyển 2: cảnh ở bến của Chương 12 phải về cuối Ch
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4), kèm bảng từng bảng giữ neo và ai chuyển.
 - Ba lệnh như P-A99: xem trước (chỉ đọc: số tiếng, số mục đi theo, mục vắt qua mép, Chương đã đăng hay có bản dịch), chuyển, hoàn tác. Tên nêu ở kế hoạch.
 - Dùng lại phần chuyển neo sang Doc khác của [P-A99](P-A99-chia-chuong-loi.md), không viết đường thứ hai; nhưng phải **mở rộng** nó: P-A99 chỉ có một điểm cắt và một cách chia. Thêm chế độ chuyển đoạn: hai mép cắt, dời chỗ của neo trong phần đuôi vừa nối vào đoạn đầu, và bỏ các bước chép mục cả Chương (ca 4c). Khác P-A99 ở chỗ nơi nhận đã có chữ, có neo và có `expected_rev` riêng: lệnh nhận cả hai.
+- **Ca 4b:** đầu neo giữ chỗ ở phần đầu, cuối neo dời vào đoạn đã nối: độ dài phần đầu cộng quãng từ mép cắt sau tới cuối neo cũ.
 - Đoạn trọn vẹn giữ ID; ID đoạn đã có ở nơi nhận (từng chép qua lại) thì nhận ID mới, neo trỏ theo ID mới.
 - Bản thiết kế chưa vẽ hộp này: dựng theo khuôn hộp Dời Chương, ghi Chỗ lệch.
 - Ctrl+Z trong vùng viết ngay sau khi chuyển **không** kéo chữ về (chữ đã ở Chương khác): Hoàn tác ở thông báo, và ở Ctrl+Z ngoài vùng gõ của [P-F74](P-F74-ctrl-z-hoan-tac-luot-cau-truc.md).

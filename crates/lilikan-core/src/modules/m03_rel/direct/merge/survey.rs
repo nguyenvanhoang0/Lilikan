@@ -187,7 +187,8 @@ impl RelationMerge<'_> {
             "holder_kind",
             &["context_id", "system_id"],
         ))?;
-        if self.destination_learns(tx, destination)? {
+        // Đích nil là lượt hỏi «hồ sơ đã được dùng chưa»: không có ai để so nhãn nên đếm hết.
+        if destination.is_nil() || self.destination_learns(tx, destination)? {
             survey.counts.learned_skills = count(&free_rows(
                 "rel_skill_learned",
                 "learner_id",

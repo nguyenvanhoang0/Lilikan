@@ -3,8 +3,9 @@
 use std::path::{Path, PathBuf};
 
 use lilikan_core::common::error::AppError;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use tauri::State;
+use uuid::Uuid;
 
 use crate::state::AppState;
 
@@ -58,6 +59,42 @@ fn explorer_directory(
         .ok_or_else(|| {
             AppError::new("vault.not_found").with_detail("Explorer directory is missing")
         })
+}
+
+/// Lượt xuất mà tác giả muốn mở nơi lưu.
+#[derive(Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultJobFolderShowReq {
+    job_id: Uuid,
+}
+
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultJobFolderShowRes {}
+
+/// Mở nơi lưu của một lượt xuất đã xong. Lõi tự biết thư mục; giao diện không gửi đường dẫn.
+#[tauri::command(async)]
+pub(crate) fn vault_job_folder_show(
+    state: State<'_, AppState>,
+    req: VaultJobFolderShowReq,
+) -> Result<VaultJobFolderShowRes, AppError> {
+    show_directory(&export_directory(&state, req.job_id)?)?;
+    Ok(VaultJobFolderShowRes {})
+}
+
+/// Việc chưa xong hay không phải việc xuất trả `conflict.state`; thư mục đã mất, ổ đã rút trả
+/// `vault.not_found`.
+pub(crate) fn export_directory(state: &AppState, job_id: Uuid) -> Result<PathBuf, AppError> {
+    let folder = match state.jobs.export_folder(job_id)? {
+        Some(folder) => folder,
+        // Lượt xuất Markdown trước lần mở app này: kho còn giữ nơi lưu.
+        None => state.session()?.vault.markdown_export_directory(job_id)?,
+    };
+    if folder.is_dir() {
+        Ok(folder)
+    } else {
+        Err(AppError::new("vault.not_found").with_detail("Export directory is missing"))
+    }
 }
 
 #[cfg(windows)]

@@ -112,6 +112,52 @@ test("interleaved volumes keep the narrative order and show planned scenes once"
   ]);
 });
 
+// Nghiệm thu P-G74 ca 5b: Quyển chưa có Chương đứng theo danh sách Quyển, không dồn xuống sau mọi Chương.
+test("a volume without chapters stands right before the next volume that has some", () => {
+  const volumes = ["v1", "v2", "v3", "v4"].map((volume_id) => ({
+    context_id: "story",
+    volume_id,
+    title: volume_id,
+  }));
+  const planned = volumes.map(({ volume_id }) =>
+    scene(`s-${volume_id}`, volume_id),
+  );
+  const order = (chapters, members = {}) => {
+    const view = board(book(members, { volumes, chapters, scenes: planned }));
+    return { rows: layout(view), arcs: ids(sortedArcs(view)) };
+  };
+  // Lập dàn ý ba Quyển, viết Quyển 3 trước; Quyển 4 không có Quyển nào sau nó nên ở cuối.
+  assert.deepEqual(
+    order([chapter(1, "v3"), chapter(2, "v3")], {
+      late: ["c1"],
+      last: ["s-v4"],
+      second: ["s-v2"],
+      first: ["s-v1"],
+    }),
+    {
+      rows: ["v1 s-v1", "v2 s-v2", "v3 c1 c2 s-v3", "v4 s-v4"],
+      arcs: ["first", "second", "late", "last"],
+    },
+  );
+  // Chương ngoài Quyển giữ chỗ; Quyển kế bị xen kẽ thì đứng trước nhóm đầu của nó.
+  assert.deepEqual(
+    order([
+      chapter(1, null, null),
+      chapter(2, "v3"),
+      chapter(3, "v1"),
+      chapter(4, "v3"),
+    ]).rows,
+    ["outside c1", "v2 s-v2", "v3 c2", "v1 c3 s-v1", "v3 c4 s-v3", "v4 s-v4"],
+  );
+  assert.deepEqual(order([chapter(1, null, null)]).rows, [
+    "outside c1",
+    "v1 s-v1",
+    "v2 s-v2",
+    "v3 s-v3",
+    "v4 s-v4",
+  ]);
+});
+
 const SIX = {
   empty: [],
   free: ["free"],

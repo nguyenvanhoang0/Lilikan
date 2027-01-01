@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G57`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G57`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 1–240 | 1–240 | 1.057 |
+| 1 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 1–240 | 1–240 | 1.068 |
 | 2 | `app/src/lib/editor/find-match.ts` | dòng 1–68 | 1–68 | 330 |
 | 3 | `app/src/lib/features/search/SearchPage.svelte` | dòng 1–130 | 1–130 | 456 |
 

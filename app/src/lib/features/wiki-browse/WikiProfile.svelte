@@ -53,6 +53,8 @@
     onadd?: (group: WikiGroupCode) => void;
     // Dòng của kho thật nằm giữa tên hồ sơ và các nhóm (phiếu P-E30).
     lines?: Snippet;
+    // Dòng «Tên theo ngôn ngữ» ở cuối phần Tổng quan (phiếu P-F76).
+    languages?: Snippet;
     onretry: () => void;
     // Dòng ngay dưới tên hồ sơ.
     lead?: Snippet;
@@ -79,6 +81,7 @@
     oncommand,
     onadd,
     lines,
+    languages,
     onretry,
     lead,
   }: Props = $props();
@@ -318,6 +321,7 @@
               {/each}
             </dl>
           {/if}
+          {#if section.section_code === "overview"}{@render languages?.()}{/if}
           {#if section.quote}
             {@const { quote, section_code: code } = section}
             {@const open = openQuotes.has(code)}

@@ -325,9 +325,10 @@ fn drops_postings_of_archived_chapters_while_their_docs_are_active() {
     assert_eq!(result.counts, SearchCounts::default());
 }
 
-// Nghiệm thu P-C18: dàn ý, tư liệu và bản dịch chỉ hiện khi không lọc và không vào số đếm.
+// Nghiệm thu P-C18: dàn ý, tư liệu chỉ hiện khi không lọc và không vào số đếm. Từ P-G25 ca 10b, bản dịch
+// là kết quả ở Chương của nó, kèm ngôn ngữ, và có vào số đếm.
 #[test]
-fn counts_only_prose_in_main_and_part_chapter_roles() {
+fn counts_only_prose_in_chapter_roles() {
     let fixture = SearchFixture::new();
     let main = fixture.chapter(None);
     let second = fixture.chapter(None);
@@ -345,16 +346,19 @@ fn counts_only_prose_in_main_and_part_chapter_roles() {
     fixture.index();
 
     let filtered = fixture.all(10, Some(vec![SearchDocKind::Chapter]));
-    assert_eq!(filtered.hits.len(), 2);
+    assert_eq!(filtered.hits.len(), 3);
     assert!(
         filtered
             .hits
             .iter()
-            .all(|hit| [main.doc_id.0, part.0].contains(&hit.source_id))
+            .all(|hit| [main.doc_id.0, part.0, translation.0].contains(&hit.source_id))
     );
+    for hit in &filtered.hits {
+        assert_eq!(hit.language_tag.is_some(), hit.source_id == translation.0);
+    }
     let expected = SearchCounts {
-        segments: 2,
-        chapters_matched: 1,
+        segments: 3,
+        chapters_matched: 2,
         chapters_in_scope: 2,
         drafts_matched: 0,
     };
