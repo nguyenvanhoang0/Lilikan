@@ -97,6 +97,24 @@ test("closing in vault B asks, and never writes the text of vault A", async () =
   assert.equal(gate.hasPendingSaves(), false);
 });
 
+test("P-F25 case 4b: switching vaults saves into the open one and ignores the text of others", async () => {
+  sent.length = 0;
+  write("Ý ở A", "thu-vien-a");
+  vault = "B";
+  // Chữ của A nằm lại ở A: đổi kho không mất nó nên không hỏi.
+  assert.equal(await gate.sendPendingSaves(true, "vault"), "done");
+  assert.deepEqual(sent, []);
+  write("Ý ở B", "thu-vien-b");
+  assert.equal(await gate.sendPendingSaves(true, "vault"), "done");
+  assert.deepEqual(
+    sent.map(({ vault: at, body }) => [at, body]),
+    [["B", "Ý ở B"]],
+  );
+  vault = "A";
+  assert.equal(await gate.sendPendingSaves(true, "vault"), "done");
+  assert.equal(gate.hasPendingSaves(), false);
+});
+
 test("a lost reply then a busy vault keeps the same operation", async () => {
   write("Một ý", "thu-vien-a");
   faults = ["op.timeout", "db.busy"];

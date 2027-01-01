@@ -15,7 +15,10 @@ use lilikan_core::{
     },
     modules::{
         m02_wiki::{
-            WikiReadProvider, lifecycle::merge_profiles_with_hooks, profile::archive_profile,
+            WikiReadProvider,
+            definition::{NewDefinition, ValueKind, create_definition, set_definition_many},
+            lifecycle::merge_profiles_with_hooks,
+            profile::archive_profile,
         },
         m04_tl::TimelineReadProvider,
         m07_facts::{self as facts, Facts, FactsMerge, FactsReader},
@@ -339,4 +342,59 @@ fn turning_either_feature_off_turns_the_contract_off() {
             }
         });
     }
+}
+
+// Nghiệm thu P-G14: 1, 4, 4c trên Wiki và Timeline thật; kết quả của trường nhiều điều đạt schema.
+#[test]
+fn several_things_match_the_published_schema() {
+    let (vault, _dir) = sample();
+    let definition = NewDefinition {
+        code: "health",
+        name: "Sức khỏe",
+        kind: ValueKind::Text,
+        unit: None,
+        time_varying: false,
+        sort: 9,
+    };
+    create_definition(&vault, STORY, &definition, &[], 5).unwrap();
+    set_definition_many(&vault, STORY, "health", true).unwrap();
+    read(&vault, |tx| {
+        let facts = Facts {
+            tx,
+            timeline: &TimelineReadProvider,
+            wiki: &WikiReadProvider,
+            context_id: CONTEXT,
+            profile_id: HANH,
+            attribute_code: "health",
+        };
+        let chapter = facts::Bound::Chapter(CHAPTER);
+        let arm = facts
+            .record_from(OpId::new(), r#""gãy tay""#, chapter, 6)
+            .unwrap();
+        let fever = facts
+            .record_here(OpId::new(), r#""sốt""#, CHAPTER, 6)
+            .unwrap();
+        let unsure = facts
+            .record_span(
+                OpId::new(),
+                r#""mất ngủ""#,
+                facts::Bound::Unknown,
+                facts::Bound::Ongoing,
+                6,
+            )
+            .unwrap();
+        let request = json!({"context_id": CONTEXT, "profile_id": HANH, "attribute_code": "health",
+            "chapter_id": CHAPTER, "scene_id": null, "phase": "during"});
+        let actual = call(&request, |q| READER.state_at(tx, q));
+        check_schema("state_at", &actual);
+        let items = actual["items"].as_array().unwrap();
+        let mut sure: Vec<_> = items[..2].iter().map(|i| i["value"].clone()).collect();
+        sure.sort_by_key(Value::to_string);
+        assert_eq!(sure, [json!("gãy tay"), json!("sốt")]);
+        assert_eq!(items[2]["value"], "mất ngủ");
+        assert_eq!(items[2]["reason"], "uncertain_boundary");
+        assert_eq!(items[2]["fact_ids"], json!([unsure.fact_id]));
+        assert_eq!(actual["status"], "value");
+        assert_eq!(arm.rows.len() + fever.rows.len(), 2);
+    });
 }

@@ -123,6 +123,7 @@ function buildBook(count: number, mainAuto: boolean): VersionBook {
     versions,
     revisions,
     checkpoints: [],
+    last_day: { day_points: [], latest_saves: [] },
   };
   return { list, contents };
 }

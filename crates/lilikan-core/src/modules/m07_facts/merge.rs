@@ -88,6 +88,10 @@ impl State {
             removed: r.get(26)?,
         })
     }
+    // Đứng ngoài chuỗi, không phải mốc kết thúc của khoảng nào.
+    fn only_here(&self) -> bool {
+        self.start.chapter.is_some() && self.start.chapter == self.end.chapter
+    }
     fn write(&self, tx: &Transaction) -> Result<(), AppError> {
         tx.execute(
             "UPDATE moc_fact_states SET profile_id=?,end_mode=?,end_chapter_id=?,end_scene_id=?
@@ -117,6 +121,7 @@ fn chain(
     source: Uuid,
     destination: Uuid,
     view: &View,
+    many: bool,
     mut rows: Vec<State>,
     log: &mut Vec<Change>,
 ) -> Result<(), AppError> {
@@ -127,14 +132,15 @@ fn chain(
         .collect::<Result<Vec<_>, _>>()?;
     let mut cuts = vec![false; rows.len()];
     for i in 0..rows.len() {
-        if rows[i].end.mode != "ongoing" {
+        // Trường nhiều điều: hai bên chạy song song, không bên nào kết thúc bên nào.
+        if many || rows[i].end.mode != "ongoing" {
             continue;
         }
         let Some(at) = starts[i] else { continue };
         if let Some((_, j)) = starts
             .iter()
             .enumerate()
-            .filter(|(j, _)| rows[*j].profile != rows[i].profile)
+            .filter(|(j, _)| rows[*j].profile != rows[i].profile && !rows[*j].only_here())
             .filter_map(|(j, index)| index.filter(|k| *k > at).map(|k| (k, j)))
             .min()
         {
@@ -220,8 +226,9 @@ impl FactsMerge<'_> {
         let mut view = View {
             profile: destination,
             units: vec![],
+            many: HashSet::new(),
         };
-        for ((context, _, _), rows) in groups {
+        for ((context, attribute, _), rows) in groups {
             // Bản ghi đã gỡ chỉ theo hồ sơ: không cắt, không bị cắt và không làm hàng nào bị coi là trùng.
             let (rows, removed): (Vec<_>, Vec<_>) =
                 rows.into_iter().partition(|r| r.removed.is_none());
@@ -239,9 +246,16 @@ impl FactsMerge<'_> {
             }
             if current != Some(context) {
                 view.units = self.units(tx, context)?;
+                let scope = tx.query_row(
+                    "SELECT scope_id FROM contexts WHERE context_id=?",
+                    [context.to_bytes()],
+                    |r| r.get(0),
+                )?;
+                view.many = many_value_codes(tx, Uuid::from_bytes(scope))?;
                 current = Some(context);
             }
-            chain(source, destination, &view, rows, &mut log)?;
+            let many = view.many.contains(&attribute);
+            chain(source, destination, &view, many, rows, &mut log)?;
         }
         Ok(log)
     }
@@ -258,6 +272,7 @@ impl FactsMerge<'_> {
         let mut view = View {
             profile: Uuid::nil(),
             units: vec![],
+            many: HashSet::new(),
         };
         for pair in pairs {
             let Some(source) = states.remove(&(pair.context, pair.archived)) else {

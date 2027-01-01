@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 23:55 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki, Soạn thảo.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 23:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2315-ten-trong-ban-van.md), MD-41 (phần 2). Chủ dự án chốt chức năng này 14/12 (17 §6.9, «Đổi tên Wiki có tùy chọn thay văn bản»), tới nay chưa phiếu nào nhận. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 6. TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 31/12 theo mô phỏng [#1713](https://github.com/nguyenvanhoang0/Lilikan/pull/1713). TL sửa 1/1 theo mô phỏng [#1713](https://github.com/nguyenvanhoang0/Lilikan/pull/1713). TL sửa 31/12 theo mô phỏng [#1723](https://github.com/nguyenvanhoang0/Lilikan/pull/1723). TL sửa 1/1 theo mô phỏng [#1723](https://github.com/nguyenvanhoang0/Lilikan/pull/1723). TL sửa 1/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0130.md).
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 23:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2315-ten-trong-ban-van.md), MD-41 (phần 2). Chủ dự án chốt chức năng này 14/12 (17 §6.9, «Đổi tên Wiki có tùy chọn thay văn bản»), tới nay chưa phiếu nào nhận. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 6. TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 1/1 theo mô phỏng [#1713](https://github.com/nguyenvanhoang0/Lilikan/pull/1713). TL sửa 1/1 theo mô phỏng [#1723](https://github.com/nguyenvanhoang0/Lilikan/pull/1723). TL sửa 1/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0130.md).
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1723 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249) ([P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) đã gộp #1323) ([P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) đã gộp #1475); **Mở khóa** —
@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 81–213 | 81–213 | 586 |
-| 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 535–535 | 535–535 | 92 |
+| 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 535–535 | 535–535 | 89 |
 | 3 | `docs/phieu/P-E58-thay-hang-loat-khong-tinh-chu-go.md` | dòng 20–61 | 20–61 | 388 |
 | 4 | `app/src/lib/features/wiki-browse/RenameDialog.svelte` | dòng 1–49 | 1–49 | 197 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 213–255 | 213–255 | 196 |

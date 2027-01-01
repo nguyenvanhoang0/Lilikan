@@ -154,6 +154,7 @@ pub(super) fn compare(
             same_count: summary.same_count,
             kind_counts: summary.kind_counts,
             items: summary.items,
+            pulled_items: summary.pulled_items,
             story_copy_blocked: summary.story_copy_blocked,
             other_library,
             copy_restrictions,

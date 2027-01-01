@@ -113,6 +113,8 @@
     onsavededit: () => void;
     // Đóng cửa sổ khi lưu vẫn lỗi: nơi dùng hỏi tác giả, gọi lại thì đưa tiêu điểm về hộp hỏi.
     oncloseblocked: () => void;
+    // Đang Tập trung: dòng nguyên nhân lỗi lưu có thêm «Thử lại» (P-E87).
+    focusing: boolean;
   }
 
   let {
@@ -144,12 +146,17 @@
     onedited,
     onsavededit,
     oncloseblocked,
+    focusing,
   }: Props = $props();
 
   let editor = $state<{ docEditor(): DocEditorApi | null }>();
   let tools = $state<HTMLDivElement>();
   let title = $state<{ edit(): void }>();
-  let findBar = $state<{ show(withReplace: boolean): Promise<void> }>();
+  let findBar = $state<{
+    show(withReplace: boolean): Promise<void>;
+    dismiss(): void;
+  }>();
+  let selectionLayer = $state<{ dismiss(): boolean }>();
   let finding = $state(false);
   let sceneCommand = $state.raw<SelectionCommand | null>(null);
   let opened = $state<EdDocOpenRes | null>(null);
@@ -349,6 +356,22 @@
     }
   }
 
+  async function saveAgain(): Promise<void> {
+    try {
+      await session?.retry();
+    } catch (reason) {
+      saveFailed(asAppError(reason));
+    }
+  }
+
+  // Lưu được thì nút «Thử lại» biến mất cùng focus: về vùng viết, không cuộn khỏi chỗ đang đọc.
+  async function retryFromCause(): Promise<void> {
+    await saveAgain();
+    await tick();
+    if (globalThis.document.activeElement === globalThis.document.body)
+      shownEditor?.commands.focus(undefined, { scrollIntoView: false });
+  }
+
   onMount(() => {
     alive = true;
     const leave = () => void session?.end();
@@ -383,13 +406,7 @@
       savedAt: () => savedAt,
       saveError: () => saveError,
       retryingSince: () => retryingSince,
-      async saveAgain() {
-        try {
-          await session?.retry();
-        } catch (reason) {
-          saveFailed(asAppError(reason));
-        }
-      },
+      saveAgain,
       hasUnsaved: () => session?.hasUnsaved ?? false,
       revisionId,
       formatEditor: () =>
@@ -399,6 +416,13 @@
       isShown: () => shown,
       editor: () => shownEditor,
       save,
+      coveredTop,
+      closeTopLayer() {
+        if (selectionLayer?.dismiss()) return true;
+        if (!finding) return false;
+        findBar?.dismiss();
+        return true;
+      },
       canFind: () => findBar !== undefined,
       find: (withReplace) => findBar?.show(withReplace) ?? Promise.resolve(),
       savedBody,
@@ -822,7 +846,10 @@
     {/if}
     {#if saveError !== null}
       <div class="cause" bind:offsetHeight={causeHeight} data-save-cause>
-        <ErrorState error={saveError} />
+        <ErrorState
+          error={saveError}
+          onretry={focusing ? () => void retryFromCause() : undefined}
+        />
       </div>
     {/if}
     {#if namesError !== null}
@@ -862,6 +889,7 @@
       {@const writable = owner && shown && opened.can_edit}
       {#key shownDocEditor}
         <SelectionLayer
+          bind:this={selectionLayer}
           docEditor={shownDocEditor}
           area={root}
           editable={writable}

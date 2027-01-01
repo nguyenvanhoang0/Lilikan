@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 22:50 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, trang Quyển, số Chương, xuất bản thảo.
-- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2212-cau-truc.md), MD-301 (mức đỏ). TL đã đối chiếu `create_new_chapter`. Sửa ca 3 của [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md), vốn giữ như cũ khi Quyển còn trống. TL sửa 31/12 theo mô phỏng [#1707](https://github.com/nguyenvanhoang0/Lilikan/pull/1707). TL sửa 1/1 theo mô phỏng [#1707](https://github.com/nguyenvanhoang0/Lilikan/pull/1707). TL sửa 1/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2330.md).
+- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2212-cau-truc.md), MD-301 (mức đỏ). TL đã đối chiếu `create_new_chapter`. Sửa ca 3 của [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md), vốn giữ như cũ khi Quyển còn trống. TL sửa 1/1 theo mô phỏng [#1707](https://github.com/nguyenvanhoang0/Lilikan/pull/1707). TL sửa 1/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2330.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 3:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0313-timeline.md).
 
 - **Làn** D · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng, UI/UX · **Mô phỏng** #1707 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) đã gộp #1296) ([P-F06](P-F06-xep-thu-tu-chuong-ngoai-quyen.md) đã gộp #1285); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -40,6 +40,7 @@ Lập ba Quyển trống, viết mười Chương cao trào ở Quyển 3 trư�
 | 3 | Không Quyển nào phía trước có Chương | — | ngay trước Chương đầu của Quyển gần nhất phía sau |
 | 4 | Mọi Quyển đều trống; có Chương ngoài Quyển | — | như nay, ở cuối Truyện |
 | 5 | Quyển kề đang có Chương nằm rải, thứ tự kể đã lệch với danh sách Quyển | — | theo Chương cuối (hay đầu) **theo thứ tự kể** của Quyển đó; không tự sắp lại Truyện |
+| 5b | Quyển 1, 2, 3 đều có cảnh dự kiến, chỉ Quyển 3 có Chương; mở Timeline (MD-323) | — | xếp 1, 2, 3. Quyển chưa có Chương đứng ngay trước Quyển kế tiếp đã có Chương, không có thì ở cuối; Arc trong cột cùng luật. Nay Quyển 3 lên đầu |
 | 6 | «Tạo Chương từ bản thảo…» vào Quyển trống | — | cùng luật |
 | 7 | Dời một Chương vào Quyển trống, để lựa chọn sẵn | — | cùng luật |
 | 7b | Dời ba Chương không liền nhau vào Quyển trống | — | đứng liền nhau, giữ thứ tự giữa chúng |
@@ -50,7 +51,7 @@ Lập ba Quyển trống, viết mười Chương cao trào ở Quyển 3 trư�
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n2_library/` (`chapter.rs`, `drafts.rs`, chỗ tính nơi đứng khi dời) và bộ thử; mô tả `lib_chapter_create`, `lib_draft_to_chapter` ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (phiếu cho phép); một câu về Quyển trống ở đặc tả lưu trữ §6.10; `app/src/lib/bridge/` (bộ lệnh mẫu), `app/src/lib/features/structure/` (hộp Dời, ca 7), `app/src/lib/features/library/` (số xem trước và thông báo ở ca 6), `src-tauri/src/tests/` (ca 1), một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`, `app/tests/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/foundation/n2_library/` (`chapter.rs`, `drafts.rs`, chỗ tính nơi đứng khi dời) và bộ thử; mô tả `lib_chapter_create`, `lib_draft_to_chapter` ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (phiếu cho phép); một câu về Quyển trống ở đặc tả lưu trữ §6.10; `app/src/lib/bridge/` (bộ lệnh mẫu), `app/src/lib/features/structure/` (hộp Dời, ca 7), `app/src/lib/features/timeline/` (`boardGroups`, ca 5b; thay câu «các Chương rồi mới tới Quyển chưa có Chương» của P-B70), `app/src/lib/features/library/` (số xem trước và thông báo ở ca 6), `src-tauri/src/tests/` (ca 1), một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`, `app/tests/`; tệp sinh. Không migration.
 
 ## Hợp đồng
 

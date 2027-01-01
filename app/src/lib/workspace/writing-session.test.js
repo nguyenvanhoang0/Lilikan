@@ -1357,6 +1357,24 @@ test("P-E60 one blocked wins over ask, ask over done, a throwing screen is asked
   assert.equal(await gate.sendPendingSaves(true), "ask");
 });
 
+test("P-F25 only the screens that asked are discarded, and only when told to", async (t) => {
+  const dropped = [];
+  const place = (name, outcome) =>
+    t.after(
+      gate.registerPendingSave(() => Promise.resolve(outcome), {
+        discard: () => dropped.push(name),
+      }),
+    );
+  place("saved", "done");
+  place("form", "ask");
+  place("other form", "ask");
+  assert.equal(await gate.sendPendingSaves(), "ask");
+  const discard = gate.askedDiscards();
+  assert.deepEqual(dropped, []);
+  discard();
+  assert.deepEqual(dropped, ["form", "other form"]);
+});
+
 test("P-E60 case 13: with no screen registered the gate has nothing to wait for", async (t) => {
   assert.equal(gate.hasPendingSaves(), false);
   assert.equal(await gate.sendPendingSaves(true), "done");

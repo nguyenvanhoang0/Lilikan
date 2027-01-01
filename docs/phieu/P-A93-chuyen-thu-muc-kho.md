@@ -2,25 +2,28 @@
 
 - **Tạo lúc** 2026-12-29 18:22 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu.
-- **Bản sửa của** Không có. Gộp P-E77 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 18:17, câu 3 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md): tạo sẵn kho ở lần đầu thì phải đổi chỗ được về sau. KHO-03, [đặc tả 02/12 §5](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#kho). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md). TL sửa 31/12 theo duyệt [#1522](https://github.com/nguyenvanhoang0/Lilikan/pull/1522). TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). Ca 7b là nơi duy nhất nhận việc nơi lưu trùng thư mục kho; P-G59 đã bỏ ca trùng.
+- **Bản sửa của** Không có. Gộp P-E77 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 18:17, câu 3 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md): tạo sẵn kho ở lần đầu thì phải đổi chỗ được về sau. KHO-03, [đặc tả 02/12 §5](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#kho). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md). TL sửa 31/12 theo duyệt [#1522](https://github.com/nguyenvanhoang0/Lilikan/pull/1522). TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). Ca 7b là nơi duy nhất nhận việc nơi lưu trùng thư mục kho; P-G59 đã bỏ ca trùng. TL sửa 31/12 theo mô phỏng [#1775](https://github.com/nguyenvanhoang0/Lilikan/pull/1775).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #1775 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E90](P-E90-noi-lai-thu-muc-kho.md) đã gộp #1522); **Mở khóa** —
 
 ## Mục lục đọc
 
-**8 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A93`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**11 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A93`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/folder.rs` | dòng 27–169 | 27–169 | 596 |
-| 2 | `src-tauri/src/vault/relink.rs` | dòng 1–145 | 1–145 | 546 |
-| 3 | `src-tauri/src/backup.rs` | dòng 241–399 | 241–399 | 409 |
-| 4 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 97–106 | 97–106 | 298 |
-| 5 | `docs/thiet-ke/van-ban/F7-Xoa-Quyen-gop-ho-so.md` | dòng 153–163 | 153–163 | 163 |
-| 6 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 20–48 | 20–48 | 177 |
-| 7 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 1–233 | 1–233 | 635 |
-| 8 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–104 | 1–104 | 457 |
+| 1 | `src-tauri/src/vault/relink.rs` | dòng 1–145 | 1–145 | 546 |
+| 2 | `src-tauri/src/backup.rs` | dòng 241–399 | 241–399 | 409 |
+| 3 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 97–106 | 97–106 | 298 |
+| 4 | `docs/thiet-ke/van-ban/F7-Xoa-Quyen-gop-ho-so.md` | dòng 153–163 | 153–163 | 163 |
+| 5 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 20–48 | 20–48 | 177 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/folder.rs` | dòng 17–174 | 17–174 | 636 |
+| 7 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 1–316 | 1–316 | 802 |
+| 8 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–116 | 1–116 | 491 |
+| 9 | `src-tauri/src/backup/manual.rs` | dòng 54–130 | 54–130 | 252 |
+| 10 | `src-tauri/src/backup/manual.rs` | dòng 366–415 | 366–415 | 216 |
+| 11 | `src-tauri/src/vault/desktop.rs` | dòng 1–45 | 1–45 | 155 |
 
 ## Mục tiêu
 
@@ -50,14 +53,20 @@ Kho ở `C:\Users\Hạnh\Lilikan` có 1,8 GB bản sao lưu. Chuyển sang `D:\V
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/rebuild/` (hàm chuyển) và bộ thử; `src-tauri/src/backup.rs`, `vault/relink.rs`, `main.rs` và bộ thử; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh ở Hợp đồng, phiếu cho phép); tệp sinh. Không migration. `app/src/lib/features/library/LibraryPage.svelte` (nút «Đổi chỗ…»). Cộng Phạm vi sửa của các phần sau.
+`crates/lilikan-core/src/foundation/n1_vault/rebuild/` (hàm chuyển) và bộ thử; `n1_vault/backup/support.rs`, `import/directory.rs` (gom phép nhận ra OneDrive, Dropbox về một hàm); `src-tauri/src/backup.rs`, `backup/manual.rs`, `backup/automatic.rs`, `vault/relink.rs`, `vault/desktop.rs`, `main.rs` và bộ thử; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh ở Hợp đồng; mô tả `vault_job_cancel`, trường mới của `vault_folder_show`; phiếu cho phép); tệp sinh. Không migration. `app/src/lib/features/library/LibraryPage.svelte` (nút «Đổi chỗ…»). Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
 - `vault_move_preview` (query): dung lượng, số Truyện, số bản thảo độc lập, chỗ trống ở đích, số tệp lạ ở lại, lý do không chuyển được.
 - `vault_move` (mutation, việc nền): `op_id`, đích; tiến độ và hủy qua `vault_job_status`, `vault_job_cancel`; biên nhận có đường dẫn mới và cũ.
-- Chép vào thư mục tạm cạnh đích, kiểm từng tệp theo SHA-256, đổi tên vào chỗ, rồi đổi `vault_info` và sổ kho như `vault/relink.rs`.
-- Nối nút «Đổi chỗ…» ở dòng chỗ đặt kho của Thư viện ([P-E78](P-E78-lan-dau-mo-app-viet-ngay.md)); P-E78 chưa gộp thì để P-E78 nối.
+- Chép vào thư mục tạm cạnh đích, kiểm từng tệp theo SHA-256, đổi tên vào chỗ, rồi đổi `vault_info` và sổ kho.
+- **Không gọi `vault_folder_relink`:** hàm đó từ chối khi thư mục cũ còn, mà ở đây thư mục cũ luôn còn. Tách phần đổi `vault_info` và đánh dấu dựng lại chỉ mục ra một hàm dùng chung; `vault_folder_relink` giữ phép từ chối của nó. Dấu chờ và cách nối tiếp sau ngắt (`PendingRelink`, `recover_relink`) dùng cho cả hai.
+- Việc nền **không** dùng nguyên `start_folder_job`, vì hàm đó không truyền cờ hủy và không báo tiến độ. Hủy được giữa hai tệp; từ bước đổi đích trở đi thì không hủy.
+- Bất biến 5: giữ `automatic.begin_manual()` suốt lượt chuyển, không khóa hàng ghi của kho trong lúc chép.
+- Ca 7b áp cho cả `vault_move` lẫn nối lại (`relink.rs`): so bằng `same_folder`, trùng thì đặt `backup.destination` về trống.
+- Chỗ trống ở đích đo bằng hàm hệ điều hành (`GetDiskFreeSpaceExW`, `statvfs`) ở `n1_vault/rebuild/`, không thêm thư viện; không đo được thì trả trống và màn ghi «chưa rõ chỗ trống».
+- «Mở thư mục cũ»: `vault_folder_show` nhận thêm `job_id`, mở đúng thư mục cũ ghi ở biên nhận của việc đó; không nhận đường dẫn từ giao diện.
+- Nối nút «Đổi chỗ…» ở dòng chỗ đặt kho của Thư viện ([P-E78](P-E78-lan-dau-mo-app-viet-ngay.md)), khối `data-vault-place` của `LibraryPage.svelte`.
 
 ## Miền hỗ trợ
 
@@ -88,7 +97,6 @@ Kho ở `C:\Users\Hạnh\Lilikan` có 1,8 GB bản sao lưu. Chuyển sang `D:\V
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao

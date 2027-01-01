@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-30 06:45 (UTC+07:00)
 - **Ảnh hưởng đến** Phiên bản, Chương.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-101; chủ dự án chốt 02/12 (XN-02): ghi chú tại Chương do tác giả tự thêm. Bảng `chapter_notes` có sẵn loại `beta_read`, `feedback`, chưa lệnh nào ghi. TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 7, 13. TL sửa 31/12 theo [đối chiếu mục đích 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-101; chủ dự án chốt 02/12 (XN-02): ghi chú tại Chương do tác giả tự thêm. Bảng `chapter_notes` có sẵn loại `beta_read`, `feedback`, chưa lệnh nào ghi. TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 7, 13. TL sửa 31/12 theo [đối chiếu mục đích 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md). TL sửa 31/12 theo mô phỏng [#1768](https://github.com/nguyenvanhoang0/Lilikan/pull/1768). TL sửa 31/12 theo mô phỏng [#1773](https://github.com/nguyenvanhoang0/Lilikan/pull/1773).
 
-- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX, Hợp đồng · **Mô phỏng** #1773 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F46](P-F46-cot-phien-ban-luot-hai.md), [P-G52](P-G52-xuat-dung-ban-dang-hien.md); **Mở khóa** —
 
 ## Mục lục đọc
@@ -44,11 +44,15 @@ Gửi Chương 12 cho chị Lam hôm 18/11, cho anh Tú hôm 25/11 sau khi đã 
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/` (ca dùng ghi, sửa, xóa, đọc `chapter_notes`), `crates/lilikan-core/src/foundation/n4_versions/` (đúng hai hàm ghim và bỏ ghim, gọi trong giao dịch của N1) và bộ thử; `src-tauri/src/` (adapter, `main.rs`); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (bốn lệnh, tên nêu ở kế hoạch, phiếu cho phép); `app/src/lib/bridge/`, `app/src/lib/features/versions/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/foundation/n1_vault/` (ca dùng ghi, sửa, xóa, đọc `chapter_notes`), `crates/lilikan-core/src/foundation/n4_versions/` (đúng hai hàm ghim và bỏ ghim, gọi trong giao dịch của N1) và bộ thử; `src-tauri/src/` (adapter, `main.rs`); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (năm lệnh: đọc, thêm, sửa, xóa, **lấy lại**; tên theo tiền tố `vault_chapter_note_`, vì bảng thuộc N1, phiếu cho phép); `app/src/lib/bridge/`, `app/src/lib/features/versions/`, `app/src/lib/features/versions/vi.json`, `app/src/app/StudioPage.svelte` (ca 9: nhận `revision_id` từ biên nhận xuất), `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
 
 ## Hợp đồng
 
-- **Phiên đầu chỉ nộp kế hoạch.** Ghim bằng mã có sẵn `sent` của `doc_pins`, `reason_ref` là ID ghi chú.
+- **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
+- Ca 5: xóa là xóa hẳn, không migration; Hoàn tác gọi lệnh lấy lại với cả dòng cũ, giữ nguyên ID. Bản đã bị dọn mất trong lúc đó thì trả `notfound.object`, màn nói rõ.
+- Ca 4: góp ý lần hai xuống dòng trong cùng ô, không sửa dòng cũ; ngày của dòng vẫn là ngày gửi. Ca 2: gợi ý tên đã dùng ở mọi Chương của Truyện này.
+- Ca 7: lượt nhập và Sao chép Truyện phải đổi mã ghi chú mà ghim `sent` đang trỏ (`reconcile.rs`, `story_copy.rs`).
+- Ghim bằng mã có sẵn `sent` của `doc_pins`, `reason_ref` là ID ghi chú.
 - Loại `beta_read` dùng `noted_day` làm ngày **gửi**. Chưa có góp ý thì `body` rỗng; có chữ mà `open` là chưa xem, `done` là đã xem; thêm góp ý mới thì về `open`.
 - Câu «Mốc đã gửi và chỗ gắn cũ mở ở đúng phiên bản đã gắn» ở hộp Đặt làm bản chính: phiếu này làm cho đúng; phiếu chưa gộp thì P-F46 bỏ vế «Mốc đã gửi».
 - Ghi chú gắn đoạn là việc của [P-G01](P-G01-ghi-chu-gan-doan.md), không gộp hai loại.
@@ -60,7 +64,6 @@ Gửi Chương 12 cho chị Lam hôm 18/11, cho anh Tú hôm 25/11 sau khi đã 
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao

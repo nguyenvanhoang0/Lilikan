@@ -499,7 +499,11 @@ test("filter supersedes failed cursor and autosave preserves expanded list", asy
     const [row] = data.rows;
     data.rows = Array.from({ length: 26 }, (_, i) => ({
       ...row,
-      idea: { ...row.idea, id: crypto.randomUUID(), body: row.idea.body + i },
+      idea: {
+        ...row.idea,
+        id: crypto.randomUUID(),
+        body: `${row.idea.body} ${i}`,
+      },
     }));
     sessionStorage.setItem("lilikan.ideas", JSON.stringify(data));
   });
@@ -532,4 +536,55 @@ test("A26 empty actions, reset and short use label", async ({ page }) => {
   await expect(page.locator("[data-idea-id] > span").nth(2)).toContainText(
     /Mới · Chưa gắn$/,
   );
+});
+
+// Nghiệm thu P-G02 ca 8: chỉ mục chưa kịp thì nói đang cập nhật, không nói là không có, rồi tự đọc lại.
+test("says the search is updating instead of claiming no match", async ({
+  page,
+}) => {
+  await start(page);
+  await capture(page);
+  await button(detail(page), "Đóng chi tiết").click();
+  const main = page.locator("[data-ideas-main]");
+  const search = page.locator("[data-search] input");
+  await fault(page, {
+    command: "ideaList",
+    match: { text: "thư chèo" },
+    patch: { items: [], total: 0, next: null, index_updating: true },
+  });
+  await search.fill("thư chèo");
+  await expect(main.getByText("Đang cập nhật tìm kiếm…")).toBeVisible();
+  await expect(main.getByText("Không có mục khớp bộ lọc.")).toHaveCount(0);
+  await expect(main.locator("[data-idea-id]")).toHaveCount(1);
+  await expect(main.getByText("Đang cập nhật tìm kiếm…")).toHaveCount(0);
+  const asked = async () =>
+    (await calls(page, "ideaList")).filter((r) => r.text === "thư chèo").length;
+  expect(await asked()).toBe(2);
+  // Chỉ mục đã kịp thì không hỏi thêm.
+  await page.waitForTimeout(1500);
+  expect(await asked()).toBe(2);
+
+  await search.fill("thư sóng");
+  await expect(main.getByText("Không có mục khớp bộ lọc.")).toBeVisible();
+});
+
+// Nghiệm thu P-G02 ca 7b: lựa chọn «Chưa sử dụng» đứng ngay sau «Mọi nơi dùng».
+test("offers the ideas that are not used yet", async ({ page }) => {
+  await start(page);
+  await capture(page);
+  const main = page.locator("[data-ideas-main]");
+  await main.getByRole("combobox", { name: "Nơi dùng" }).click();
+  await expect(page.getByRole("option")).toHaveText([
+    "Mọi nơi dùng",
+    "Chưa sử dụng",
+    "Chưa gắn",
+    "Tham khảo",
+    "Dự định dùng",
+    "Đã dùng",
+  ]);
+  await page.getByRole("option", { name: "Chưa sử dụng" }).click();
+  await expect
+    .poll(async () => (await calls(page, "ideaList")).at(-1)?.use_code)
+    .toBe("unused");
+  await expect(main.locator("[data-idea-id]")).toHaveCount(1);
 });

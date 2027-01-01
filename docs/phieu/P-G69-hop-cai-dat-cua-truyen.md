@@ -2,23 +2,35 @@
 
 - **Tạo lúc** 2026-12-31 16:20 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, Soạn thảo, mọi nơi hiện số Chương, xuất.
-- **Bản sửa của** Không có. chủ dự án chốt 31/12 16:06, câu 42, 43 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md); MD-265, MD-270. TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md). TL sửa 31/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2130.md).
+- **Bản sửa của** Không có. chủ dự án chốt 31/12 16:06, câu 42, 43 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md); MD-265, MD-270. TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md). TL sửa 31/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2130.md). TL sửa 1/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0330.md). TL sửa 31/12 theo mô phỏng [#1774](https://github.com/nguyenvanhoang0/Lilikan/pull/1774).
 
-- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6, N2), Hợp đồng, UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6, N2), Hợp đồng, UI/UX · **Mô phỏng** #1774 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E57](P-E57-cai-dat-soan-thao-that.md) đã gộp #1605); **Mở khóa** —
 
 ## Mục lục đọc
 
-**2 mục · khoảng 700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G69`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+**14 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G69`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n6_framework/configuration/setting.rs` | dòng 1–136 | 1–136 | 526 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 495–537 | 495–537 | 188 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 93–99 | 93–99 | 38 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 620–662 | 620–662 | 231 |
+| 4 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 470–500 | 470–500 | 108 |
+| 5 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 105–138 | 105–138 | 238 |
+| 6 | `crates/lilikan-core/src/modules/m01_idea/use_targets.rs` | dòng 20–50 | 20–50 | 213 |
+| 7 | `crates/lilikan-core/src/modules/m02_wiki/citations/reader.rs` | dòng 75–104 | 75–104 | 219 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 160–182 | 160–182 | 128 |
+| 9 | `crates/lilikan-core/src/foundation/n6_framework/configuration/received.rs` | dòng 60–211 | 60–211 | 549 |
+| 10 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 170–210 | 170–210 | 71 |
+| 11 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 286–326 | 286–326 | 183 |
+| 12 | `app/src/lib/features/structure/renumber.ts` | dòng 20–45 | 20–45 | 130 |
+| 13 | `app/src/lib/features/structure/LiveChapters.svelte` | dòng 112–126 | 112–126 | 83 |
+| 14 | `app/src/lib/features/library/draft-moves.ts` | dòng 86–112 | 86–112 | 152 |
 
 ## Mục tiêu
 
-⋯ của Truyện có «Cài đặt của Truyện…». Truyện A gõ ngoặc cong “ ”, Truyện B gõ ngoặc thẳng " ": đổi Truyện là phím ngoặc đổi theo. Truyện B viết tiếp một bộ đã đăng nơi khác, nên đặt Chương đầu tiên là 41: trang Truyện, tab, Tìm kiếm, Tiến độ, tệp xuất đều ghi Chương 41, 42, 43.
+⋯ của Truyện có «Cài đặt của Truyện…». Truyện A gõ ngoặc cong “ ”, Truyện B gõ ngoặc thẳng " ": đổi Truyện là phím ngoặc đổi theo. Truyện B viết tiếp một bộ đã đăng nơi khác, nên đặt Chương đầu tiên là 41: trang Truyện, tab, Mở nhanh, Tiến độ, tệp xuất đều ghi Chương 41, 42, 43.
 
 ## Bất biến
 
@@ -37,8 +49,8 @@
 | 2b | Truyện có từ trước phiếu này | theo mặc định của máy cho tới khi đặt riêng |
 | 2c | Bản thảo ở Thư viện, không thuộc Truyện nào | theo mặc định của máy |
 | 3 | Hai khung mở hai Truyện khác kiểu ngoặc | mỗi khung theo Truyện của nó; đổi thiết lập thì khung đang mở theo ngay, không phải mở lại |
-| 4 | Đổi số đầu từ 1 thành 41 ở Truyện 20 Chương có hai ngoại truyện | hộp ghi trước «Chương 1–20 thành 41–60»; xong có Hoàn tác; ngoại truyện vẫn 1, 2 |
-| 5 | Gõ «45» ở Mở nhanh; kết quả ở Tìm kiếm | ra Chương ghi số 45; Tìm kiếm ghi đúng số mới (Tìm kiếm chỉ tìm chữ, không tìm theo số) |
+| 4 | Đổi số đầu từ 1 thành 41 ở Truyện 20 Chương có hai ngoại truyện | hộp ghi trước «Chương 1–20 thành 41–60»; xong có Hoàn tác (gọi lại `cfg_scope_set` với giá trị cũ, `op_id` mới; không lệnh mới); ngoại truyện vẫn 1, 2 |
+| 5 | Gõ «45» ở Mở nhanh; kết quả ở Tìm kiếm | ra Chương ghi số 45; Tìm kiếm nay chỉ hiện tên Chương, không thêm số ở phiếu này; chỗ nào của nó đã hiện số (bên gộp sau) thì theo số mới |
 | 5b | Số đầu 41: xem trước lượt dời, gom Chương; nhãn Chương đọc lỗi; tạo Chương từ bản thảo ở đầu Truyện; chân trang Soạn thảo | xem trước khớp số sau khi dời; không khóa lượt dời vì «số không bắt đầu từ 1»; báo «Chương 41»; chân trang theo thứ tự kể, «1 / 20» |
 | 6 | Lần đăng đã ghi từ trước khi đổi số | giữ số lúc ghi, như khi dời Chương |
 | 7 | Số 0; số âm, chữ, trên 99.999 | 0 được (bộ có Chương 0); còn lại báo ngay ở ô, không ghi |
@@ -48,16 +60,17 @@
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n6_framework/configuration/`, `crates/lilikan-core/src/foundation/n2_library/`, và mọi nơi khác đang tự tính số Chương (ít nhất `m01_idea/use_targets.rs`, `n1_vault/import/items.rs`, `n2_library/archive_list.rs`), kèm bộ thử; `docs/phat-trien/sqlite/danh_muc_ma.toml` (hai khóa ở `[setting.scope]`, phiếu cho phép); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `cfg_scope_set`, phiếu cho phép); `src-tauri/src/configuration.rs`; `app/src/lib/features/library/` (mục ⋯ và hộp, `draft-moves.ts`), `app/src/lib/features/structure/` (`renumber.ts`, `LiveChapters.svelte`), `app/src/lib/editor/`, `app/src/app/StudioPage.svelte`, `app/src/lib/features/settings-writing/` (một câu), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` (§3.3, thêm «bắt đầu từ số của Truyện, mặc định 1»), `docs/thiet-ke/van-ban/P10b-Danh-muc-cai-dat.md` (dòng «Kiểu ngoặc kép…»: Truyện, mặc định theo máy); tệp sinh. Không migration.
+`crates/lilikan-core/src/foundation/n6_framework/configuration/`, `crates/lilikan-core/src/foundation/n2_library/`, và mọi nơi khác đang tự tính số Chương (sáu chỗ có `main_seq`: `n2_library/chapter.rs`, `story.rs`, `archive_list.rs`, `m01_idea/use_targets.rs`, `m02_wiki/citations/reader.rs`, `n1_vault/import/items.rs`), kèm bộ thử; `docs/phat-trien/sqlite/danh_muc_ma.toml` (hai khóa ở `[setting.scope]`, phiếu cho phép); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `cfg_scope_set`, `lib_chapter_list`, phiếu cho phép); `src-tauri/src/configuration.rs`; `app/src/lib/features/library/` (mục ⋯ và hộp, `draft-moves.ts`), `app/src/lib/features/structure/` (`renumber.ts`, `LiveChapters.svelte`), `app/src/lib/editor/`, `app/src/app/StudioPage.svelte`, `app/src/lib/features/settings-writing/` (một câu), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` (§3.3, thêm «bắt đầu từ số của Truyện, mặc định 1»), `docs/thiet-ke/van-ban/P10b-Danh-muc-cai-dat.md` (dòng «Kiểu ngoặc kép…»: Truyện, mặc định theo máy); tệp sinh. Không migration.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - `cfg_scope_set` mở thêm hai khóa: `ed.quote_style` (cùng tập giá trị với khóa của máy) và `lib.first_chapter_no` (số nguyên, mặc định 1). Tác giả tự đặt thì lưu ở `scope_settings` như `lang.default`. **Lúc tạo Truyện** thì kiểu ngoặc của máy ghi vào bộ mặc định đã nhận (`story_received_defaults`), không vào `scope_settings`, nếu không Truyện trống bị coi là đã chỉnh riêng (ca 2a). Phép so và làm mới Truyện trống dùng cùng giá trị đó. Truyện không có dòng nào thì theo máy (ca 2b).
-- Số đầu cộng ở **một** hàm của N2; nơi khác gọi hàm đó hoặc đọc số đã tính, không viết phép cộng lần hai. Giao diện đang tự đánh số ở `numberChapters`: lõi trả số đầu cùng danh sách Chương, hàm đó nhận số này. Có một ca so số ở mọi lệnh trả số Chương trên cùng một Truyện.
+- **Thứ tự đọc `ed.quote_style`:** `scope_settings` của Truyện, rồi `story_received_defaults`, rồi `local_settings` của máy, rồi mặc định danh mục. Khóa vẫn còn ở `[setting.local]` và thêm ở `[setting.scope]`. `Selections::defaults` nay rơi thẳng về danh mục, `StoryDefaults::current` không đọc `local_settings`: sửa cả hai, chỉ cho khóa này. `validate` chỉ nhận phạm vi Truyện cho hai khóa; `lang.default` giữ như nay.
+- Số đầu cộng ở **một** hàm của N2; nơi khác gọi hàm đó hoặc đọc số đã tính, không viết phép cộng lần hai. Giao diện đang tự đánh số ở `numberChapters`: `LibChapterListRes` thêm `first_chapter_no`, hàm đó nhận số này. Có một ca so số ở mọi lệnh trả số Chương trên cùng một Truyện.
 - Hợp đồng đọc `*.v1` không đổi: số ở đó là thứ tự kể.
-- Ô «Kiểu ngoặc kép» ở Cài đặt soạn thảo thêm câu «Dùng cho Truyện mới. Đổi riêng từng Truyện ở ⋯ › Cài đặt của Truyện.»
-- Hộp dựng theo «Cài đặt của Truyện» ở A0, chỉ hai mục này; các mục khác của A0 để đợt 6, ghi Chỗ lệch. Ngôn ngữ của Truyện vẫn ở hộp «Ngôn ngữ…» của [P-F05](P-F05-menu-tai-lieu-du-lenh.md).
+- Ô «Kiểu ngoặc kép» ở Cài đặt soạn thảo **thay** câu «Áp cho mọi Truyện trên máy này.» bằng «Dùng cho Truyện mới, bản thảo ở Thư viện và Truyện chưa đặt riêng. Đổi riêng ở ⋯ › Cài đặt của Truyện.»
+- Hộp dựng theo «Cài đặt của Truyện» ở A0, chỉ hai mục này, và chỉ hai kiểu ngoặc cong, thẳng (A0 vẽ thêm « »); các mục khác của A0 để đợt 6, ghi Chỗ lệch. Ngôn ngữ của Truyện vẫn ở hộp «Ngôn ngữ…» của [P-F05](P-F05-menu-tai-lieu-du-lenh.md).
 - [P-F13](P-F13-ngoai-truyen-so-rieng.md) sửa cùng chỗ đánh số: bên gộp sau lấy `main`. Tên tệp xuất theo số này ([P-G29](P-G29-tep-xuat-mang-so-chuong.md)).
 - Số Chương dùng đoạn SQL chung ở ca 11 của [P-G66](P-G66-bon-cho-nho-o-loi.md); phiếu đó chưa gộp thì bên gộp sau nối.
 

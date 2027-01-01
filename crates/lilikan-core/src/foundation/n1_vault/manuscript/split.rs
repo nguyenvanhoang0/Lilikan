@@ -1,39 +1,32 @@
 //! Tách danh sách khối thành Quyển và Chương. Không đọc lại tệp, không chép chữ.
 
-use std::{collections::BTreeMap, ops::Range};
+use std::ops::Range;
 
 use super::{
-    label::{Label, LabelKind, heading_label, paragraph_label},
+    cut::title_text,
+    label::{LabelKind, heading_label, paragraph_label},
     limits::Limits,
-    model::{Block, BlockKind, Inline, Loss, Manuscript, ManuscriptFormat, Marks, Report},
+    model::{Block, BlockKind, Inline, Loss, Manuscript, Marks, Report},
+    numbers::{SourceNumber, VolumeNumbers, summarize},
+    plan::{Piece, Plan},
+    prefix::LinePrefix,
     words::count_words,
 };
 use crate::{common::error::AppError, foundation::n1_vault::import::limits::limit_error};
 
 /// Cách tách một tệp thành Chương.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SplitBy {
     /// Mỗi đề mục cấp này là một Chương; đề mục cấp cao hơn là Quyển.
     Heading(u8),
-    /// Mỗi dòng «Chương N» là một Chương; dòng «Quyển N» là Quyển.
+    /// Mỗi dòng «Chương N» là một Chương; dòng «Quyển N» là Quyển. «Mở đầu», «Vĩ thanh» đứng
+    /// riêng một dòng cũng là một Chương.
     ChapterLine,
+    /// Mỗi dòng ngắn bắt đầu bằng chữ này là một Chương; số trong chữ đại diện cho mọi số.
+    LinePrefix(String),
     PageBreak,
-    /// Cả tệp là một Chương.
+    /// Cả tệp là một Chương; nhiều tệp thì mỗi tệp một Chương.
     Whole,
-}
-
-/// Một cách tách kèm số Chương nó cho ra, không tính «Phần đầu».
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct SplitOption {
-    pub by: SplitBy,
-    pub chapters: usize,
-}
-
-/// Các cách tách dùng được với một tệp và cách nên chọn sẵn.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct SplitSuggestion {
-    pub recommended: SplitBy,
-    pub options: Vec<SplitOption>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -47,7 +40,7 @@ pub enum ChapterKind {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SplitVolume {
-    /// `None` khi tệp chỉ ghi nhãn số, ví dụ «Quyển 1».
+    /// `None` khi tệp, hay tên tệp, chỉ ghi nhãn số, ví dụ «Quyển 1».
     pub title: Option<String>,
 }
 
@@ -60,6 +53,10 @@ pub struct SplitChapter {
     /// Tên đã bỏ nhãn số; `None` là chưa có tên.
     pub title: Option<String>,
     pub kind: ChapterKind,
+    /// Số tác giả ghi ở nhãn trong tệp.
+    pub source_number: Option<SourceNumber>,
+    /// «Mở đầu», «Vĩ thanh»… trong lượt có «Chương N»: Chương không mang số.
+    pub unnumbered: bool,
     /// «Phần đầu»: chữ đứng trước Chương đầu tiên của tệp hay của Quyển.
     pub front_matter: bool,
     /// Nên bỏ chọn sẵn ở bản xem trước: tệp Lilikan xuất từ Lưu trữ hoặc loại không số.
@@ -72,7 +69,7 @@ pub struct SplitChapter {
     pub(super) titles: Vec<TitleBlock>,
 }
 
-/// Khối làm tên Chương hoặc Quyển đứng ngay trước Chương này.
+/// Khối làm nhãn hay tên của Chương hoặc Quyển, đứng ngay trước Chương này.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct TitleBlock {
     pub block: usize,
@@ -85,11 +82,17 @@ pub struct Split {
     pub volumes: Vec<SplitVolume>,
     /// Theo đúng thứ tự trong tệp.
     pub chapters: Vec<SplitChapter>,
+    /// Khoảng số gốc của từng Quyển có số, kèm chỗ trùng và chỗ nhảy.
+    pub numbers: Vec<VolumeNumbers>,
     /// Những gì lượt tách bỏ hay đổi, cộng thêm vào báo cáo của lượt đọc.
     pub report: Report,
 }
 
-/// Tách một tệp. Vượt số Chương tối đa thì `io.unreadable`, `reason = limit`.
+/// Tách một tệp. Tệp không có dấu hiệu của cách tách thì là một Chương; riêng
+/// [`SplitBy::LinePrefix`] không khớp dòng nào thì không có Chương nào.
+///
+/// Lỗi: vượt số Chương tối đa thì `io.unreadable`, `reason = limit`; chữ đầu dòng trống thì
+/// `input.invalid`, trường `prefix`.
 pub fn split(manuscript: &Manuscript, by: SplitBy) -> Result<Split, AppError> {
     split_with_limits(manuscript, by, Limits::from_catalog()?)
 }
@@ -99,159 +102,56 @@ pub(super) fn split_with_limits(
     by: SplitBy,
     limits: Limits,
 ) -> Result<Split, AppError> {
-    let mut builder = Builder::new(limits);
-    let points = points(manuscript, by, limits.title);
-    if points.iter().all(|point| point.volume) {
-        // Không có dấu hiệu Chương nào theo cách này: cả tệp là một Chương.
-        builder.segment(manuscript, 0, 0..manuscript.blocks.len())?;
-        return Ok(builder.split);
+    let plan = Plan::of_one(manuscript, &by, limits)?;
+    let mut builder = Builder::new(limits, plan.prefix);
+    for file in &plan.files {
+        builder.file(manuscript, 0, &file.pieces)?;
     }
-    if by == SplitBy::PageBreak {
-        for range in pages(&manuscript.blocks) {
-            builder.segment(manuscript, 0, range)?;
-        }
-        return Ok(builder.split);
-    }
-    let mut start = 0;
-    let mut current: Option<Heading> = None;
-    for point in &points {
-        builder.close(manuscript, current.take(), start..point.block)?;
-        let block = &manuscript.blocks[point.block];
-        let heading = Heading::of(block, point.block, point.volume, limits.title);
-        if point.volume {
-            builder.volume(manuscript, heading);
-        } else {
-            current = Some(heading);
-        }
-        start = point.block + 1;
-    }
-    builder.close(manuscript, current, start..manuscript.blocks.len())?;
-    builder.finish(manuscript)?;
-    Ok(builder.split)
-}
-
-/// Gợi ý cách tách. `options` luôn có [`SplitBy::Whole`], các cách khác chỉ có mặt khi
-/// tệp có dấu hiệu tương ứng.
-pub fn suggest_split(manuscript: &Manuscript) -> Result<SplitSuggestion, AppError> {
-    let limits = Limits::from_catalog()?;
-    let blocks = &manuscript.blocks;
-    let mut levels: BTreeMap<u8, Level> = BTreeMap::new();
-    for block in blocks {
-        if let BlockKind::Heading(level) = block.kind {
-            let entry = levels.entry(level).or_default();
-            entry.headings += 1;
-            match heading_label(&title_text(block)).map(|label| label.kind) {
-                Some(LabelKind::Volume) => entry.volumes += 1,
-                Some(LabelKind::Chapter) => entry.chapters += 1,
-                _ => {}
-            }
-        }
-    }
-    let count = |by| {
-        points(manuscript, by, limits.title)
-            .iter()
-            .filter(|point| !point.volume)
-            .count()
-    };
-    let mut options: Vec<SplitOption> = levels
-        .keys()
-        .map(|level| SplitBy::Heading(*level))
-        .chain([SplitBy::ChapterLine, SplitBy::PageBreak])
-        .map(|by| SplitOption {
-            by,
-            chapters: count(by),
-        })
-        .filter(|option| option.chapters > 0)
-        .collect();
-    options.push(SplitOption {
-        by: SplitBy::Whole,
-        chapters: 1,
-    });
-    let lines = options
-        .iter()
-        .find(|option| option.by == SplitBy::ChapterLine)
-        .map_or(0, |option| option.chapters);
-    Ok(SplitSuggestion {
-        recommended: recommend(manuscript, &levels, lines),
-        options,
-    })
-}
-
-#[derive(Default)]
-struct Level {
-    headings: usize,
-    volumes: usize,
-    chapters: usize,
-}
-
-fn recommend(manuscript: &Manuscript, levels: &BTreeMap<u8, Level>, lines: usize) -> SplitBy {
-    let labelled = levels
-        .iter()
-        .filter(|(_, level)| level.chapters > 0)
-        .max_by_key(|(depth, level)| (level.chapters, std::cmp::Reverse(**depth)));
-    if let Some((depth, level)) = labelled
-        && level.chapters >= lines
-    {
-        return SplitBy::Heading(*depth);
-    }
-    let mut depths = levels.iter();
-    let Some((depth, top)) = depths.next() else {
-        return if lines > 0 {
-            SplitBy::ChapterLine
-        } else {
-            SplitBy::Whole
-        };
-    };
-    if lines > top.headings {
-        return SplitBy::ChapterLine;
-    }
-    match depths.next() {
-        Some((next, _)) if top.volumes > 0 || is_book_title(manuscript, *depth, top) => {
-            SplitBy::Heading(*next)
-        }
-        _ => SplitBy::Heading(*depth),
-    }
-}
-
-// Tệp Word có đúng một đề mục cấp cao nhất đứng ngay trước đề mục cấp dưới: đó là tên
-// sách. Tệp `.md` thì một dòng `#` là tên Chương, đúng dạng Lilikan xuất ra.
-fn is_book_title(manuscript: &Manuscript, depth: u8, level: &Level) -> bool {
-    let mut seen = manuscript
-        .blocks
-        .iter()
-        .filter(|block| !block.is_blank())
-        .skip_while(|block| block.kind != BlockKind::Heading(depth))
-        .skip(1);
-    manuscript.format == ManuscriptFormat::Word
-        && level.headings == 1
-        && seen
-            .next()
-            .is_some_and(|block| matches!(block.kind, BlockKind::Heading(_)))
+    Ok(builder.done())
 }
 
 /// Mỗi tệp một Chương, xếp theo số ở tên tệp rồi tới tên. Dấu của tệp Lilikan xuất
 /// (P-G29): `NT-` là ngoại truyện, xếp sau; `KS-`, `LT-` xếp cuối và bỏ chọn sẵn.
 pub fn split_files(files: &[Manuscript]) -> Result<Split, AppError> {
+    split_files_by(files, SplitBy::Whole)
+}
+
+/// Tách một lượt nhiều tệp, xếp như [`split_files`]. Một tệp thì như [`split`].
+///
+/// Tệp có từ hai dòng «Chương N», hoặc từ hai đề mục, thì tách bên trong; tệp còn lại là một
+/// Chương. Mọi tệp đều nhiều Chương thì mỗi tệp không tự ghi dòng «Quyển» là một Quyển, tên
+/// lấy từ tên tệp. Lỗi như [`split`].
+pub fn split_files_by(files: &[Manuscript], by: SplitBy) -> Result<Split, AppError> {
     let limits = Limits::from_catalog()?;
+    let plan = match files {
+        [only] => Plan::of_one(only, &by, limits)?,
+        _ => Plan::of_batch(files, &by, limits)?,
+    };
+    let volumes = files.len() > 1 && plan.files.iter().all(|file| file.many);
     let mut order: Vec<usize> = (0..files.len()).collect();
     order.sort_by_cached_key(|index| file_order(&files[*index].stem));
-    let mut builder = Builder::new(limits);
+    let mut builder = Builder::new(limits, plan.prefix);
     for index in order {
         let manuscript = &files[index];
-        builder.segment(manuscript, index, 0..manuscript.blocks.len())?;
-        let Some(chapter) = builder.split.chapters.last_mut() else {
-            continue;
-        };
-        match file_group(&manuscript.stem) {
-            FileGroup::Main => {}
-            FileGroup::Side => chapter.kind = ChapterKind::Side,
-            FileGroup::Unnumbered | FileGroup::Archived => {
-                chapter.unselected = true;
-                builder.split.report.add(Loss::Unselected, 1);
+        let pieces = &plan.files[index].pieces;
+        if volumes && !pieces.iter().any(|piece| piece.volume) {
+            builder.file_volume(&manuscript.stem);
+        }
+        let first = builder.split.chapters.len();
+        builder.file(manuscript, index, pieces)?;
+        let group = file_group(&manuscript.stem);
+        for chapter in &mut builder.split.chapters[first..] {
+            match group {
+                FileGroup::Main => {}
+                FileGroup::Side => chapter.kind = ChapterKind::Side,
+                FileGroup::Unnumbered | FileGroup::Archived => {
+                    chapter.unselected = true;
+                    builder.split.report.add(Loss::Unselected, 1);
+                }
             }
         }
     }
-    Ok(builder.split)
+    Ok(builder.done())
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -287,155 +187,38 @@ fn file_order(stem: &str) -> (FileGroup, bool, Vec<u64>, String) {
     )
 }
 
-pub(super) struct Point {
-    pub block: usize,
-    pub volume: bool,
-}
-
-pub(super) fn points(manuscript: &Manuscript, by: SplitBy, title_limit: usize) -> Vec<Point> {
-    let blocks = &manuscript.blocks;
-    match by {
-        SplitBy::Whole => Vec::new(),
-        SplitBy::Heading(level) => heading_points(blocks, level),
-        SplitBy::ChapterLine => chapter_lines(blocks, title_limit),
-        SplitBy::PageBreak => {
-            let pages: Vec<_> = pages(blocks).collect();
-            if pages.len() < 2 {
-                return Vec::new();
-            }
-            pages
-                .into_iter()
-                .map(|range| Point {
-                    block: range.start,
-                    volume: false,
-                })
-                .collect()
-        }
-    }
-}
-
-fn heading_points(blocks: &[Block], level: u8) -> Vec<Point> {
-    let kind_at = |block: &Block| heading_label(&title_text(block)).map(|label| label.kind);
-    let has_chapter_labels = blocks.iter().any(|block| {
-        block.kind == BlockKind::Heading(level) && kind_at(block) == Some(LabelKind::Chapter)
-    });
-    blocks
-        .iter()
-        .enumerate()
-        .filter_map(|(index, block)| match block.kind {
-            BlockKind::Heading(depth) if depth <= level => Some(Point {
-                block: index,
-                // «Quyển 1» và «Chương 1» cùng một cấp đề mục thì dòng trước vẫn là Quyển.
-                volume: depth < level
-                    || (has_chapter_labels && kind_at(block) == Some(LabelKind::Volume)),
-            }),
-            _ => None,
-        })
-        .collect()
-}
-
-fn line_label(block: &Block, title_limit: usize) -> Option<(LabelKind, Option<String>)> {
-    let text = match block.kind {
-        BlockKind::Paragraph => block.text(),
-        BlockKind::Heading(_) => title_text(block),
-        _ => return None,
-    };
-    let owned = |label: Label<'_>| (label.kind, label.number);
-    if matches!(block.kind, BlockKind::Heading(_)) {
-        heading_label(&text).map(owned)
-    } else {
-        paragraph_label(&text, title_limit).map(owned)
-    }
-}
-
-fn chapter_lines(blocks: &[Block], title_limit: usize) -> Vec<Point> {
-    let mut lines: Vec<(usize, (LabelKind, Option<String>))> = blocks
-        .iter()
-        .enumerate()
-        .filter_map(|(index, block)| Some((index, line_label(block, title_limit)?)))
-        .collect();
-    lines.drain(..typed_contents(blocks, &lines));
-    if !lines
-        .iter()
-        .any(|(_, (kind, _))| *kind == LabelKind::Chapter)
-    {
-        return Vec::new();
-    }
-    lines
-        .into_iter()
-        .map(|(block, (kind, _))| Point {
-            block,
-            volume: kind == LabelKind::Volume,
-        })
-        .collect()
-}
-
-// Số dòng đầu thuộc mục lục gõ tay: các dòng nhãn liền nhau, giữa chúng không có chữ, và
-// nhãn đầu tiên còn gặp lại ở sau. Không gặp lại thì đó là các Chương chưa viết gì, hoặc
-// mục lục mở đầu bằng dòng Quyển mà thân tệp không ghi.
-fn typed_contents(blocks: &[Block], lines: &[(usize, (LabelKind, Option<String>))]) -> usize {
-    let Some((_, first)) = lines.first() else {
-        return 0;
-    };
-    let run = 1 + lines
-        .windows(2)
-        .take_while(|pair| {
-            blocks[pair[0].0 + 1..pair[1].0]
-                .iter()
-                .all(|block| block.is_blank() || block.kind == BlockKind::PageBreak)
-        })
-        .count();
-    if let Some(again) = lines.iter().skip(1).position(|(_, label)| label == first) {
-        let length = run.min(again + 1);
-        return if length >= 2 { length } else { 0 };
-    }
-    let is_volume = |index: usize| lines[index].1.0 == LabelKind::Volume;
-    let Some(chapter) = (1..run).find(|index| !is_volume(*index)) else {
-        return 0;
-    };
-    // Gặp lại sau một dòng Quyển là số Chương đếm lại ở Quyển đó, không phải thân của mục lục.
-    let end = (run..lines.len())
-        .find(|index| is_volume(*index))
-        .unwrap_or(lines.len());
-    let again = (chapter + 1..end)
-        .find(|index| lines[*index].1 == lines[chapter].1 && !is_volume(index - 1));
-    // Mục lục có ít nhất hai Chương; ít hơn thì là một số Chương gõ lặp.
-    again
-        .map(|again| run.min(again))
-        .filter(|length| *length >= chapter + 2)
-        .unwrap_or(0)
-}
-
-// Các đoạn có chữ giữa hai lần ngắt trang.
-fn pages(blocks: &[Block]) -> impl Iterator<Item = Range<usize>> + '_ {
-    let mut start = 0;
-    blocks
-        .split(|block| block.kind == BlockKind::PageBreak)
-        .map(move |page| {
-            let range = start..start + page.len();
-            start = range.end + 1;
-            range
-        })
-        .filter(|range| blocks[range.clone()].iter().any(|block| !block.is_blank()))
-}
-
 /// Tên lấy từ một khối: đã bỏ nhãn số, gộp dòng, cắt theo giới hạn.
 struct Heading {
     title: Option<String>,
     kind: ChapterKind,
+    number: Option<String>,
     removed_label: bool,
     source: TitleBlock,
 }
 
 impl Heading {
-    fn of(block: &Block, index: usize, volume: bool, title_limit: usize) -> Self {
-        let is_heading = matches!(block.kind, BlockKind::Heading(_));
-        let text = if is_heading {
-            title_text(block)
-        } else {
-            block.text()
-        };
-        let label = if is_heading {
+    fn of(
+        manuscript: &Manuscript,
+        index: usize,
+        volume: bool,
+        prefix: Option<&LinePrefix>,
+        title_limit: usize,
+    ) -> Self {
+        let block = &manuscript.blocks[index];
+        let prefixed = prefix.filter(|_| !volume);
+        if let Some(line) = prefixed.and_then(|prefix| prefix.read(manuscript.format, block)) {
+            let title = one_line(&line.title);
+            return Self::cut(
+                index,
+                title,
+                ChapterKind::Main,
+                line.number,
+                true,
+                title_limit,
+            );
+        }
+        let text = title_text(block);
+        let label = if matches!(block.kind, BlockKind::Heading(_)) {
             heading_label(&text)
         } else {
             paragraph_label(&text, title_limit)
@@ -456,6 +239,18 @@ impl Heading {
             // App không đánh số phụ lục, nên bỏ «Phụ lục 1» là mất tên.
             (title, removed_label) = (one_line(&text), false);
         }
+        let number = label.and_then(|label| label.number);
+        Self::cut(index, title, kind, number, removed_label, title_limit)
+    }
+
+    fn cut(
+        block: usize,
+        mut title: String,
+        kind: ChapterKind,
+        number: Option<String>,
+        removed_label: bool,
+        title_limit: usize,
+    ) -> Self {
         let cut = title.char_indices().nth(title_limit).map(|(at, _)| at);
         if let Some(at) = cut {
             title.truncate(at);
@@ -464,22 +259,13 @@ impl Heading {
         Self {
             title: (!title.is_empty()).then_some(title),
             kind,
+            number,
             removed_label,
             source: TitleBlock {
-                block: index,
+                block,
                 keep_text: cut.is_some(),
             },
         }
-    }
-}
-
-// Chữ làm tên của một đề mục. Số Word tự đánh như «1.» hay «I.» cũng là nhãn số; chỉ giữ
-// khi chính nó là «Chương 1:», để nhận ra loại nhãn.
-fn title_text(block: &Block) -> String {
-    let text = block.text();
-    match &block.label {
-        Some(label) if heading_label(&text).is_none() => text[label.len()..].to_owned(),
-        _ => text,
     }
 }
 
@@ -513,60 +299,83 @@ fn report_dropped_marks(block: &Block, report: &mut Report) {
 struct Builder {
     split: Split,
     limits: Limits,
+    prefix: Option<LinePrefix>,
     // Khối tên Quyển chờ Chương kế tiếp nhận phần chữ bị cắt và chú thích của nó.
     pending: Vec<TitleBlock>,
 }
 
 impl Builder {
-    fn new(limits: Limits) -> Self {
+    fn new(limits: Limits, prefix: Option<LinePrefix>) -> Self {
         Self {
             split: Split {
                 volumes: Vec::new(),
                 chapters: Vec::new(),
+                numbers: Vec::new(),
                 report: Report::default(),
             },
             limits,
+            prefix,
             pending: Vec::new(),
         }
     }
 
-    fn note_title(&mut self, manuscript: &Manuscript, heading: &Heading) {
-        let report = &mut self.split.report;
-        if !heading.source.keep_text {
-            report_dropped_marks(&manuscript.blocks[heading.source.block], report);
-        }
-        report.add(Loss::NumberLabel, u64::from(heading.removed_label));
-        report.add(Loss::LongTitle, u64::from(heading.source.keep_text));
+    fn done(mut self) -> Split {
+        self.split.numbers = summarize(&self.split.chapters);
+        self.split
     }
 
-    fn volume(&mut self, manuscript: &Manuscript, heading: Heading) {
-        self.note_title(manuscript, &heading);
-        self.pending.push(heading.source);
+    // Quyển lấy tên từ tên tệp; «Quyển 1» chỉ là nhãn số, như khi đứng trong tệp.
+    fn file_volume(&mut self, stem: &str) {
+        let label = heading_label(stem).filter(|label| label.kind == LabelKind::Volume);
+        let title = one_line(label.map_or(stem, |label| label.title));
         self.split.volumes.push(SplitVolume {
-            title: heading.title,
+            title: (!title.is_empty()).then_some(title),
         });
     }
 
-    // Thân nằm giữa hai điểm tách: của Chương đang mở, hoặc là «Phần đầu».
-    fn close(
+    fn file(
         &mut self,
         manuscript: &Manuscript,
-        heading: Option<Heading>,
-        blocks: Range<usize>,
+        file: usize,
+        pieces: &[Piece],
     ) -> Result<(), AppError> {
-        let front_matter = heading.is_none();
-        if front_matter
-            && manuscript.blocks[blocks.clone()]
+        for piece in pieces {
+            let body = piece.body.clone();
+            let mut front = piece.front;
+            if let Some(head) = piece.head.filter(|_| piece.volume) {
+                let heading = self.heading(manuscript, head, true);
+                self.pending.push(heading.source);
+                self.split.volumes.push(SplitVolume {
+                    title: heading.title,
+                });
+                front = true;
+            }
+            if !front {
+                self.push(manuscript, file, Some(piece), body)?;
+            } else if !manuscript.blocks[body.clone()]
                 .iter()
                 .all(Block::is_edgeless)
-        {
-            return Ok(());
+            {
+                self.push(manuscript, file, None, body)?;
+            }
         }
-        self.push(manuscript, 0, heading, blocks, front_matter)
+        self.finish_file(manuscript, file)
+    }
+
+    fn heading(&mut self, manuscript: &Manuscript, block: usize, volume: bool) -> Heading {
+        let prefix = self.prefix.as_ref();
+        let heading = Heading::of(manuscript, block, volume, prefix, self.limits.title);
+        let report = &mut self.split.report;
+        if !heading.source.keep_text {
+            report_dropped_marks(&manuscript.blocks[block], report);
+        }
+        report.add(Loss::NumberLabel, u64::from(heading.removed_label));
+        report.add(Loss::LongTitle, u64::from(heading.source.keep_text));
+        heading
     }
 
     // Tên Quyển cuối còn chữ bị cắt hay chú thích mà không có Chương nào theo sau.
-    fn finish(&mut self, manuscript: &Manuscript) -> Result<(), AppError> {
+    fn finish_file(&mut self, manuscript: &Manuscript, file: usize) -> Result<(), AppError> {
         let owed = self.pending.iter().any(|title| {
             title.keep_text
                 || manuscript.blocks[title.block]
@@ -576,59 +385,44 @@ impl Builder {
         });
         if owed {
             let end = manuscript.blocks.len();
-            self.push(manuscript, 0, None, end..end, true)?;
+            self.push(manuscript, file, None, end..end)?;
         }
+        // Khối đang chờ là của tệp này, Chương của tệp sau không nhận được.
+        self.pending.clear();
         Ok(())
     }
 
-    // Cả một khoảng là một Chương; đề mục hay dòng nhãn đứng đầu khoảng là tên.
-    fn segment(
-        &mut self,
-        manuscript: &Manuscript,
-        file: usize,
-        mut blocks: Range<usize>,
-    ) -> Result<(), AppError> {
-        let first = blocks.clone().find(|index| {
-            let block = &manuscript.blocks[*index];
-            matches!(block.kind, BlockKind::Heading(_)) || !block.is_blank_or_page()
-        });
-        let heading = first.and_then(|index| {
-            let block = &manuscript.blocks[index];
-            let titled = matches!(block.kind, BlockKind::Heading(_))
-                || line_label(block, self.limits.title)
-                    .is_some_and(|(kind, _)| kind != LabelKind::Volume);
-            titled.then(|| Heading::of(block, index, false, self.limits.title))
-        });
-        if let Some(heading) = &heading {
-            blocks.start = heading.source.block + 1;
-        }
-        self.push(manuscript, file, heading, blocks, false)
-    }
-
+    // Một Chương; không có `piece` là «Phần đầu».
     fn push(
         &mut self,
         manuscript: &Manuscript,
         file: usize,
-        heading: Option<Heading>,
+        piece: Option<&Piece>,
         blocks: Range<usize>,
-        front_matter: bool,
     ) -> Result<(), AppError> {
         if self.split.chapters.len() >= self.limits.chapters {
             return Err(limit_error("chapters"));
         }
         let mut titles = std::mem::take(&mut self.pending);
-        let (mut title, mut kind) = (None, ChapterKind::Main);
-        if let Some(heading) = heading {
-            self.note_title(manuscript, &heading);
+        let (mut title, mut kind, mut number) = (None, ChapterKind::Main, None);
+        if let Some(head) = piece.and_then(|piece| piece.head) {
+            let heading = self.heading(manuscript, head, false);
             titles.push(heading.source);
-            (title, kind) = (heading.title, heading.kind);
+            (title, kind, number) = (heading.title, heading.kind, heading.number);
+        }
+        if let Some(below) = piece.and_then(|piece| piece.below.as_ref()) {
+            let heading = self.heading(manuscript, below.block, false);
+            titles.push(heading.source);
+            title = heading.title;
         }
         let mut chapter = SplitChapter {
             file,
             volume: self.split.volumes.len().checked_sub(1),
             title,
             kind,
-            front_matter,
+            source_number: number.map(SourceNumber::new),
+            unnumbered: piece.is_some_and(|piece| piece.unnumbered),
+            front_matter: piece.is_none(),
             unselected: false,
             words: 0,
             first_line: String::new(),
@@ -671,7 +465,7 @@ impl Builder {
 }
 
 impl Block {
-    fn is_blank_or_page(&self) -> bool {
+    pub(super) fn is_blank_or_page(&self) -> bool {
         self.kind == BlockKind::PageBreak || (self.kind == BlockKind::Paragraph && self.is_blank())
     }
 
