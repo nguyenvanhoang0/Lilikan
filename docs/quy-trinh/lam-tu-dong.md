@@ -106,7 +106,7 @@ BƯỚC 0 · CHỌN VIỆC (chưa đọc tài liệu khác, chưa dựng môi tr
    git fetch origin && git switch main && git pull --ff-only
    PHIEN=$(date -u +%d%H%M)-$RANDOM. gh không dùng được thì trả lời "Không có GitHub, dừng". gh báo GraphQL bị chặn thì dùng các lệnh REST ở mục 4.
    0a. python3 docs/quy-trinh/cong-cu/hang_viec.py tiep <cặp>
-       Lệnh in PR cần SỬA hoặc TIẾP mà không có ai đang làm; PR chờ duyệt mà xung đột với main cũng là SỬA, vì GitHub không chạy CI cho nó, PR mở khóa nhiều phiếu đứng trước. Từ trên xuống: đọc bình luận mới nhất; PR đang chờ TL hay chủ dự án trả lời thì bỏ qua. Sang nhánh của PR, chạy python3 tools/check_phieu_doc.py --gate sua-gop-y <mã> <số> (SỬA) hoặc --gate tiep-tuc <mã> <số> (TIẾP); có DỪNG thì xét PR kế. "Commit của bạn" hiểu là commit cuối của nhánh.
+       Lệnh in PR cần SỬA hoặc TIẾP mà không có ai đang làm; PR chờ duyệt mà xung đột với main cũng là SỬA, vì GitHub không chạy CI cho nó, dòng GẤP đứng trước, rồi PR mở khóa nhiều phiếu. Từ trên xuống: đọc bình luận mới nhất; PR đang chờ TL hay chủ dự án trả lời thì bỏ qua. Sang nhánh của PR, chạy python3 tools/check_phieu_doc.py --gate sua-gop-y <mã> <số> (SỬA) hoặc --gate tiep-tuc <mã> <số> (TIẾP); có DỪNG thì xét PR kế. "Commit của bạn" hiểu là commit cuối của nhánh.
    0b. Không có việc ở 0a: python3 docs/quy-trinh/cong-cu/hang_viec.py lam <cặp>
        Từ trên xuống, lấy phiếu đầu tiên thỏa cả: --gate bat-dau <mã> không có DỪNG (bỏ qua dòng "phiên đầu chỉ nộp kế hoạch"); python3 tools/phieu_pr_mo.py --nhan <mã> thoát 0; git ls-remote origin "refs/heads/lam/<mã>-*" không có nhánh nào có commit trong 1 giờ qua. Phiếu sửa cùng tệp với PR đang mở thì xét phiếu kế trước; không còn phiếu khác thì vẫn nhận và ghi trong thân PR "Chạm #<số> ở <tệp>: bên gộp sau lấy main".
    Không có việc: trả lời "Không có việc" và dừng, không đổi gì trên repo.
@@ -145,7 +145,7 @@ Bạn là người duyệt tự động của repo nguyenvanhoang0/Lilikan, CẶ
 
 1. git fetch origin && git switch main && git pull --ff-only
    python3 docs/quy-trinh/cong-cu/hang_viec.py duyet <cặp>
-   Lệnh in PR đã sẵn sàng, CI đã xong, chưa có báo cáo cho commit đầu nhánh, chưa ai khai báo trong 2 giờ; PR vòng sau đứng trước, rồi PR mở khóa nhiều phiếu. Lấy PR đầu tiên. Rỗng thì trả lời "Không có việc" và dừng.
+   Lệnh in PR đã sẵn sàng, CI đã xong, chưa có báo cáo cho commit đầu nhánh, chưa ai khai báo trong 2 giờ; dòng GẤP đứng trước, rồi PR vòng sau, rồi PR mở khóa nhiều phiếu. Lấy PR đầu tiên. Rỗng thì trả lời "Không có việc" và dừng.
 2. Sang nhánh của PR (gh pr checkout <số>); python3 tools/check_phieu_doc.py --gate duyet-1 (hoặc duyet-2 ở vòng sau) <mã> <số>. Có DỪNG thì xét PR kế. Phiếu có hai PR mở: làm theo duyet-pr.md mục 9.
    PHIEN=$(date -u +%d%H%M)-$RANDOM; bình luận "Đang duyệt vòng N · <tài khoản> · <PHIEN>", chờ 30 giây rồi đọc lại bình luận: đã có dòng khai báo khác sớm hơn trong 2 giờ thì xét PR kế.
 3. Đọc --print-step duyet-1 hoặc duyet-2, --print <mã>, thân PR, mọi Quyết định TL và báo cáo trước. Chạy bash tools/setup_env.sh nếu cần, rồi tự chạy bộ kiểm.
@@ -168,7 +168,7 @@ Bạn mô phỏng phiếu của repo nguyenvanhoang0/Lilikan, phần <le hoặc 
 
 1. git fetch origin && git switch main && git pull --ff-only
    python3 docs/quy-trinh/cong-cu/hang_viec.py mo-phong <le hoặc chan>
-   Lệnh in tối đa ba phiếu: phiếu cần vòng 2 trước, rồi phiếu sẵn sàng, rồi phiếu mở khóa nhiều phiếu. Đã có từ 12 PR "[Mô phỏng]" đang mở, hoặc lệnh in "Không có phiếu": trả lời lý do và dừng.
+   Lệnh in tối đa ba phiếu: dòng GẤP trước, rồi phiếu cần vòng 2, rồi phiếu sẵn sàng, rồi phiếu mở khóa nhiều phiếu. Đã có từ 12 PR "[Mô phỏng]" đang mở, hoặc lệnh in "Không có phiếu": trả lời lý do và dừng.
 2. Làm lần lượt từng phiếu, xong phiếu này mới sang phiếu kế, quay về main giữa hai phiếu. Trước mỗi phiếu kiểm lại gh pr list --state open --search "<mã> in:title"; đã có PR thì bỏ qua.
 3. Mỗi phiếu: làm bước 3 đến 8 của prompt ở mo-phong-phieu.md mục 2, nhánh mo-phong/<mã>-<YYYYMMDD-HHMM>, một PR nháp riêng.
    Kiểm trước hết những chỗ phiếu hay sai: hàm, bảng, lệnh, thành phần phiếu nêu có thật trên main không; số dòng ở Mục lục đọc đúng đoạn cần không; Phạm vi sửa thiếu tệp phải chạm không; hai điều trong phiếu trái nhau không; phiếu khác có đang sửa cùng tệp không. Mở lại tệp kiểm dòng trước khi trích.
