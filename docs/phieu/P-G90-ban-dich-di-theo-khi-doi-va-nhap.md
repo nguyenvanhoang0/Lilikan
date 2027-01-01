@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** bản dịch, dời bản thảo, nhập gói.
 - **Bản sửa của** Không có. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1030.md), mục 1, 2. Ca 12, 13 từ [kiểm định mã nguồn 1/1 11:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/1148.md). TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md). TL sửa 1/1 theo mô phỏng [#1846](https://github.com/nguyenvanhoang0/Lilikan/pull/1846). TL sửa 1/1 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2030.md).
 
-- **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N7) · **Mô phỏng** #1846 đã duyệt 1/1 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N7) · **Mô phỏng** #1846 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-G75](P-G75-nhap-co-y-tuong-vao-truyen-duoc.md) đã gộp #1752) ([P-G28](P-G28-nhap-goi-nhan-chuong-doi-ten.md) đã gộp #1652) ([P-G25](P-G25-ban-dich-thuoc-chuong.md) đã gộp #1726); **Mở khóa** [P-F58](P-F58-noi-mo-va-tao-ban-dich.md)
 
 ## Mục lục đọc
@@ -86,14 +86,14 @@ Sửa bản tiếng Việt ở máy nhà, dịch tiếng Anh ở máy xách tay,
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 1b, 4, 5b, 7, 7b, 7c, 8, 12 đỏ trước khi sửa.
-- [ ] Bộ thử của P-G75, P-G28, P-G25 đạt; đổi kỳ vọng chỉ ở ca coi bản dịch và Chương là một mục, kể tên ở Bàn giao.
+- [x] Mọi ca của Bảng ca; ca 1, 1b, 4, 5b, 7, 7b, 7c, 8, 12 đỏ trước khi sửa.
+- [x] Bộ thử của P-G75, P-G28, P-G25 đạt; đổi kỳ vọng chỉ ở ca coi bản dịch và Chương là một mục, kể tên ở Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -102,4 +102,31 @@ Bất kỳ màn nào.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Trạng thái:** đủ ba phần, xin duyệt vòng 1. Đã đọc 12/12, mô phỏng #1846. Không có màn nào.
+
+**Đã có**
+
+- **Dời:** `DraftMoveHook` thêm `followers`, `leader`, `restored` (có sẵn cài đặt trống). N2 gom nhóm ở `draft_companions.rs`; M10 đăng ký `TranslationDraftMoves`. Lưu trữ, lấy lại Bản thảo cũng hỏi danh sách này (`vault_archive_with_hooks`, `vault_restore_with_hooks`).
+- **Nhập gói:** mục bản dịch có `chapter_no` của Chương và `language_tag`, để màn ghi «Chương 12 · Tiếng Anh».
+- **Mốc nguồn, cho P-F48 và P-G94:** `import/reference_revision.rs`, hàm `ensure`. Dấu «chỉ để tham chiếu» là hằng `REFERENCE_ONLY`: dòng `doc_pins` có `reason_code` `review`, `reason_part` `n1_reference`, `reason_ref` là ID mốc trong gói.
+- Biên nhận và `ImportResult` có `unsourced_translations` (`doc_id`, `title`, `language_tag`).
+
+**Cách hiểu đã chọn**
+
+- Ca 7d chưa làm: P-G94 chưa gộp, bên gộp sau nối.
+- Ca 7b: phiên bản của mốc chưa có ở kho thì mốc vào phiên bản đang viết, mang ID mới.
+- Ca 10 áp dụng khi bản gốc không có trong kho. Tác giả bỏ qua mục bản gốc mà nó vẫn có ở kho thì bản dịch giữ nguồn, như ca 7b.
+- Hoàn tác về Thư viện bị giữ (`in_use`) khi Truyện đã có bản dịch tạo sau lượt dời. Hoàn tác trong cùng Truyện thì bản mới đó về theo.
+- Bỏ đánh dấu rồi dời riêng hai bài: không hoàn tác được việc bỏ đánh dấu tới khi chúng ở cùng nơi.
+- Chương mới của gói có bài chính còn là bản thảo ở kho (P-C46): bản dịch đi theo lựa chọn của Chương.
+
+**Đổi kỳ vọng:** `takes_the_link_and_marks_documents_of_the_same_language` (P-G28) chọn bản dịch thay vì Chương; `a_package_from_before_the_clear…` (P-G25) nay Nhận được (ca 8).
+
+**Ngoài Phạm vi sửa:** `n1_vault/package/codecs.rs` (một điểm nối chỉ đọc), `n3_editor/relocation.rs` (gom phép kiểm bài đang bận).
+
+**Kiểm:** bộ kiểm ở `AGENTS.md` đạt tại máy, chi tiết ở thân PR. Ba ca `n5_search … read_only_index…` cần chạy bằng người dùng thường: quyền root ghi được tệp chỉ đọc nên chúng đỏ, cả trên mã cũ.
+
+**Câu hỏi cho TL**
+
+1. Dấu tham chiếu dùng lại `reason_code` `review` có sẵn, vì phiếu không cho thêm mã. P-A99 vừa bỏ `CHECK` của cột này: có muốn mã riêng không?
+2. Màn nhập hiện in tên mục là số Chương và tên bản dịch; bản dịch chưa đặt tên trông như chính Chương. P-F58 có nhận phần đọc `language_tag` không?
