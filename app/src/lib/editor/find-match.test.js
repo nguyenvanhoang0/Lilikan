@@ -202,3 +202,28 @@ test("only letter case counts as a different first letter", () => {
     );
   }
 });
+
+// Phiếu P-F39, ca 13b đến 13d.
+test("straight_and_curly_quotes_match_when_there_are_letters", () => {
+  const text = "“Đi đi,” Hạnh nói ‘thôi’.";
+  assert.deepEqual(find(text, '"Đi'), [[0, 3]]);
+  assert.deepEqual(find(text, 'Đi đi,"'), [[1, 8]]);
+  assert.deepEqual(find(text, "'thôi'"), [[18, 24]]);
+  assert.deepEqual(find('"Đi" xa', "“Đi”"), [[0, 4]]);
+  assert.deepEqual(find(text, '"đi', true), []);
+});
+
+test("a_query_of_quotes_only_matches_the_quote_as_typed", () => {
+  const text = '“Một” "hai" \'ba’';
+  assert.deepEqual(find(text, '"'), [
+    [6, 7],
+    [10, 11],
+  ]);
+  assert.deepEqual(find(text, "”"), [[4, 5]]);
+  assert.deepEqual(find(text, "'"), [[12, 13]]);
+});
+
+test("the_case_warning_skips_a_leading_quote", () => {
+  assert.equal(firstCaseDiffers("“Đi", '"Đi'), false);
+  assert.equal(firstCaseDiffers("“Đi", '"đi'), true);
+});

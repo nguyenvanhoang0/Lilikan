@@ -20,9 +20,16 @@
     target: string;
     // Thanh đang mở.
     open?: boolean;
+    // Phần mép trên vùng viết bị các thanh che, để biết chỗ đang viết còn thấy không.
+    covered?: () => number;
   }
 
-  let { docEditor, target, open = $bindable(false) }: Props = $props();
+  let {
+    docEditor,
+    target,
+    open = $bindable(false),
+    covered = () => 0,
+  }: Props = $props();
 
   let replacing = $state(false);
   let query = $state("");
@@ -83,6 +90,7 @@
     // Đang đứng ở thanh thì vùng chọn cũ của vùng viết không phải ý định mới.
     const seed = open && !editor.isFocused ? "" : find.start();
     if (!open) {
+      instance.spot.remember();
       open = true;
       replacing = false;
       query = "";
@@ -147,6 +155,7 @@
     unsubscribe = undefined;
     open = false;
     finder()?.close();
+    docEditor()?.spot.offer(covered());
   }
 
   function toggleCase(): void {
