@@ -36,10 +36,11 @@ Kho dùng ba năm có 300.000 sự kiện: đổi một thiết lập của Truy
 | 4 | Sự kiện cũ có `payload` không có `op_id`, hay không đọc được | — | bỏ qua, không lỗi |
 | 5 | Bộ thử «số câu lệnh không tăng» của P-E36 và P-E62 | — | đếm trên đúng kết nối đang đọc, khẳng định số đếm lớn hơn 0. Nay đếm ra 0 rồi so 0 với 0 |
 | 6 | `rel_rank_holders_get` với 30 người giữ | — | số câu lệnh không tăng theo số người; nay 55 câu cho một người, 345 câu cho 30 |
+| 7 | Ca thử `each_new_query_retries_once_and_not_too_soon` (`src-tauri/src/tests/search/faults.rs`) chỉ chừa 1 giây đồng hồ thật, đỏ khi máy Windows chậm (#1819) | — | không phụ thuộc đồng hồ thật: đặt tuổi lần thử bằng giờ của bộ thử, hoặc chừa rộng; lặp 20 lần đều đạt |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/core_events.rs` (hàm chung), `n6_framework/configuration/`, `n2_library/archive_commands.rs`, `crates/lilikan-core/src/modules/m02_wiki/` (`summary.rs`, chỗ đọc thẻ hồ sơ của ca 6), `m01_idea/ideas.rs`, `m03_rel/commands/ranks.rs` và bộ thử; một migration mới ở thư mục N1 của `docs/phat-trien/sqlite/workspace/` (phiếu cho phép), `docs/phat-trien/hop-dong/loi.toml` (câu đầu tệp: `detail` có kiểu ở các lệnh Cấp bậc, Kỹ năng); tệp sinh.
+`crates/lilikan-core/src/foundation/n1_vault/core_events.rs` (hàm chung), `n6_framework/configuration/`, `n2_library/archive_commands.rs`, `crates/lilikan-core/src/modules/m02_wiki/` (`summary.rs`, chỗ đọc thẻ hồ sơ của ca 6), `m01_idea/ideas.rs`, `m03_rel/commands/ranks.rs` và bộ thử; `src-tauri/src/tests/search/faults.rs` (ca 7); một migration mới ở thư mục N1 của `docs/phat-trien/sqlite/workspace/` (phiếu cho phép), `docs/phat-trien/hop-dong/loi.toml` (câu đầu tệp: `detail` có kiểu ở các lệnh Cấp bậc, Kỹ năng); tệp sinh.
 
 ## Hợp đồng
 
