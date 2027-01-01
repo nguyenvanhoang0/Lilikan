@@ -9,8 +9,13 @@ import {
   type ReadingPlace,
 } from "../features/studio-tabs/saved-layout";
 import {
+  findHeld,
   findMain,
+  placeDoc,
+  showFrame,
+  takeEdit,
   type Frame,
+  type NewFrame,
   type Workspace,
 } from "../features/studio-tabs/tabs";
 import type { DocId } from "../types/gen/DocId";
@@ -29,6 +34,8 @@ export interface OpenedLayout {
   readonly space: Workspace | null;
   // Doc của điểm Viết tiếp lúc ghi bố cục.
   readonly resume: DocTarget | null;
+  // Doc đó bị bài khác mở thay chỗ để xem, chứ không do tác giả đóng (phiếu P-F39).
+  readonly covered: boolean;
   readonly places: readonly DocPlace[];
   // Chỗ đang đọc theo ID khung.
   readonly reading: ReadonlyMap<string, ReadingPlace>;
@@ -44,6 +51,7 @@ const docOf = (frame: Frame | undefined): DocTarget | null =>
 const NOTHING: OpenedLayout = {
   space: null,
   resume: null,
+  covered: false,
   places: [],
   reading: new Map(),
   dropped: 0,
@@ -79,7 +87,7 @@ async function readStored(
   if (layout.kind === "newer") return NOTHING;
   keeper.follow(stored.vault_id, stored.layout);
   if (layout.kind === "none") return NOTHING;
-  const { resume } = layout;
+  const { resume, covered } = layout;
   // Tắt khôi phục thì vẫn giữ mốc của điểm Viết tiếp, để bật lại là dùng được ngay.
   if (!restore) return { ...NOTHING, resume };
 
@@ -111,11 +119,33 @@ async function readStored(
   return {
     space,
     resume,
+    covered,
     places,
     // Không còn khung nào thì không gian mới đánh số khung lại từ đầu.
     reading: space === null ? NOTHING.reading : layout.reading,
     dropped: gone.size,
   };
+}
+
+const pointFrame = (point: DocTarget, title: string): NewFrame => ({
+  docId: point.doc_id,
+  contextId: point.context_id,
+  title,
+  label: title,
+  role: "side",
+});
+
+function toWriting(
+  space: Workspace,
+  doc: NewFrame,
+  moved: boolean,
+  covered: boolean,
+): Workspace {
+  const open = findHeld(space, doc)?.frame;
+  if (open) return showFrame(takeEdit(space, open.id), open.id);
+  if (moved) return includeResumeDoc(space, doc);
+  // Về đúng khung Chính mà bài kia đã thay.
+  return covered ? placeDoc(space, doc) : space;
 }
 
 export interface ReopenedStudio {
@@ -127,9 +157,15 @@ export interface ReopenedStudio {
 }
 
 // Các khung lúc đóng app, cộng Doc của điểm Viết tiếp khi app tắt ngang trước lượt ghi bố cục. `point` là `null` khi
-// kho chưa có điểm, hoặc điểm chỉ là đích dự phòng nên không nói tác giả vừa viết ở đâu.
+// kho chưa có điểm, hoặc điểm chỉ là đích dự phòng nên không nói tác giả vừa viết ở đâu. Chỗ đang viết theo điểm đó,
+// không theo khung đang mở lúc đóng app: bài mở ra chỉ để xem không giữ quyền sửa qua lần mở sau (phiếu P-F39, ca 11d
+// đến 11g).
 export function reopenStudio(
-  { space, resume }: Pick<OpenedLayout, "space" | "resume">,
+  {
+    space,
+    resume,
+    covered,
+  }: Pick<OpenedLayout, "space" | "resume" | "covered">,
   point: DocTarget | null,
   title: string,
 ): ReopenedStudio | null {
@@ -137,14 +173,8 @@ export function reopenStudio(
   const moved =
     point !== null &&
     (point.context_id !== resume?.context_id || point.doc_id !== resume.doc_id);
-  const next = moved
-    ? includeResumeDoc(space, {
-        docId: point.doc_id,
-        contextId: point.context_id,
-        title,
-        label: title,
-        role: "side",
-      })
+  const next = point
+    ? toWriting(space, pointFrame(point, title), moved, covered)
     : space;
   const frames = next.tabs.flatMap((tab) => tab.frames);
   const editing = docOf(frames.find(({ id }) => id === next.editFrameId));

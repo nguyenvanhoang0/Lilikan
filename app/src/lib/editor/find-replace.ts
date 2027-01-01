@@ -19,6 +19,7 @@ import {
   type TextRange,
 } from "./find-match";
 import { INVALID_TEXT } from "./text-guard";
+import { SEARCH_MOVE } from "./writing-spot.svelte";
 
 export interface FindSnapshot {
   // Số thứ tự của chỗ đang xem, từ 1; 0 khi không có kết quả.
@@ -42,6 +43,8 @@ export interface Finder {
   replaceAll(text: string): number;
   // Bỏ mọi chỗ tô, đặt con trỏ ở đầu chỗ đang xem rồi về vùng viết.
   close(): void;
+  // Tô chỗ khớp của một kết quả Tìm kiếm (P-F39), tới khi sửa bài hay tìm trong bài.
+  mark(range: TextRange): void;
   snapshot(): FindSnapshot;
   subscribe(listener: () => void): () => void;
 }
@@ -60,9 +63,13 @@ interface FindState {
   readonly decorations: DecorationSet;
   // Bản văn đã đổi trong lúc bộ gõ đang ghép chữ, chưa tính lại.
   readonly stale: boolean;
+  // Chỗ khớp của kết quả Tìm kiếm đã mở bài này.
+  readonly marked: TextRange | null;
 }
 
-type FindUpdate = Partial<Pick<FindState, "query" | "matchCase" | "anchor">>;
+type FindUpdate = Partial<
+  Pick<FindState, "query" | "matchCase" | "anchor" | "marked">
+>;
 
 const findKey = new PluginKey<FindState>("find");
 
@@ -126,6 +133,12 @@ function currentIndex(state: FindState): number {
 }
 
 function decorate(doc: ProseMirrorNode, state: FindState): DecorationSet {
+  if (state.query.length === 0 && state.marked) {
+    const { from, to } = state.marked;
+    return DecorationSet.create(doc, [
+      Decoration.inline(from, to, { class: "find-hit find-current" }),
+    ]);
+  }
   const current = currentIndex(state);
   return DecorationSet.create(
     doc,
@@ -164,7 +177,7 @@ function applyFind(
       stale: true,
     };
   } else if (tr.docChanged) {
-    next = { ...state, anchor: tr.mapping.map(state.anchor, 1) };
+    next = { ...state, anchor: tr.mapping.map(state.anchor, 1), marked: null };
   }
   // Đang ghép chữ thì chỉ dời chỗ tô theo bản văn; tính lại khi chốt (bất biến 6).
   if (composing)
@@ -192,6 +205,7 @@ export function createFinder(editor: Editor): Finder {
           matches: [],
           decorations: DecorationSet.empty,
           stale: false,
+          marked: null,
         }),
         apply: (tr, state) => applyFind(tr, state, editor.view.composing),
       },
@@ -280,7 +294,7 @@ export function createFinder(editor: Editor): Finder {
       return whole ? doc.textBetween(from, to) : "";
     },
     setQuery: (query, matchCase) => {
-      update({ query, matchCase });
+      update({ query, matchCase, marked: null });
       reveal();
     },
     next: () => move(1),
@@ -309,11 +323,15 @@ export function createFinder(editor: Editor): Finder {
       const current = state.matches[currentIndex(state)];
       const tr = editor.state.tr.setMeta(findKey, { query: "" });
       if (current !== undefined)
-        tr.setSelection(TextSelection.create(tr.doc, current.from));
+        tr.setSelection(TextSelection.create(tr.doc, current.from)).setMeta(
+          SEARCH_MOVE,
+          true,
+        );
       editor.view.dispatch(tr);
       inputComposing = false;
       editor.view.focus();
     },
+    mark: (marked) => update({ marked }),
     snapshot: () => {
       const state = read();
       return {

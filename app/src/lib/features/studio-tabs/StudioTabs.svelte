@@ -15,6 +15,8 @@
   import type { FocusRegion } from "./focus-region";
   import FrameArea from "./FrameArea.svelte";
   import {
+    CELL_COUNT,
+    effectiveLayout,
     STRIP_HEIGHT,
     type FrameGap,
     type LayoutId,
@@ -83,7 +85,8 @@
     // Thanh chung trên mọi khung, chỉ có ở tab chứa khung (A0 `.fbar`).
     toolbar?: Snippet;
     // Nút về, đứng đầu dải tab, và lệnh thêm vào menu ⋯ của dải (phiếu P-F63).
-    before?: Snippet;
+    // `crowded`: không còn ô trống nào trên màn để mở lại khung Chính.
+    before?: Snippet<[boolean]>;
     menu?: StripMenu;
     // Dải báo giữa các thanh trên cùng và khung viết; nơi dùng không vẽ gì thì không chiếm chỗ.
     notices?: Snippet;
@@ -177,6 +180,18 @@
   const panelId = (tabId: string) => `${uid}-${tabId}`;
 
   const current = $derived(activeTab(space));
+  // Cửa sổ hẹp gộp các ô thành một: khung Phụ còn lại chiếm cả ô, nên lối mở lại khung Chính đứng ở hàng tab (P-F39).
+  const crowded = $derived(
+    current.viewId === null &&
+      current.frames.length >=
+        CELL_COUNT[
+          effectiveLayout(
+            current.layout,
+            { width: areaWidth, height: areaHeight },
+            space.frameGap,
+          )
+        ],
+  );
 
   const offered = $derived(views.filter(({ id }) => !unavailable.has(id)));
   const openItems = $derived<readonly MenuItem[]>([
@@ -306,6 +321,7 @@
       ...before,
       ...inner("[data-tab-strip]", '[aria-selected="true"]'),
       ...inner("[data-toolbar]", '[tabindex="0"]'),
+      ...inner("[data-panel]:not([inert]) [data-writing-spot]", "button"),
       ...visibleCells().map((cell) => ({
         holds: cell.contains(focused),
         enter: () => focusCell(cell),
@@ -456,14 +472,14 @@
     new URLSearchParams(tab.storyId === null ? {} : { story: tab.storyId });
 
   // Đọc thẳng từ DOM: `ResizeObserver` báo chậm hơn cửa sổ một nhịp.
-  const areaSize = (): Size => ({
+  export const areaSize = (): Size => ({
     width: panels?.clientWidth ?? 0,
     height: panels?.clientHeight ?? 0,
   });
 
-  function showDoc(next: Workspace, doc: NewFrame): void {
+  function showDoc(next: Workspace, doc: NewFrame, frameId?: string): void {
     const { docId, snapshot, screen } = doc;
-    const opened = findDoc(next, docId, snapshot, screen)?.frame.id;
+    const opened = frameId ?? findDoc(next, docId, snapshot, screen)?.frame.id;
     if (!opened) return;
     settle(revealFrame(next, opened, areaSize()), () => {
       // Màn mở ra để đọc cạnh bài: đang đứng trong một khung còn thấy thì viết tiếp được ngay (P-F15).
@@ -490,6 +506,17 @@
       : planFrame(space, docId, areaSize(), snapshot, screen);
     if (plan.kind === "ask") {
       const { tabId, reason } = plan;
+      // Gọi «@» lần nữa thì hồ sơ mới thay hồ sơ vừa gọi, không hỏi (chủ dự án 31/12 22:03, đổi A1.2 #116).
+      const earlier =
+        doc.openedBy === "mention"
+          ? space.tabs
+              .find(({ id }) => id === tabId)
+              ?.frames.find(({ openedBy }) => openedBy === "mention")
+          : undefined;
+      if (earlier) {
+        showDoc(replaceFrame(space, earlier.id, doc), doc);
+        return;
+      }
       ask(
         { kind: "no_room", tabId, frame: doc, reason },
         from === "address" ? focusContent : null,
@@ -500,7 +527,7 @@
     } else if (plan.kind === "new_tab") {
       showDoc(openFrameInNewTab(space, doc), doc);
     } else {
-      showDoc(space, doc);
+      showDoc(space, doc, plan.frameId);
     }
   }
 
@@ -706,6 +733,8 @@
   });
 </script>
 
+{#snippet stripStart()}{@render before?.(crowded)}{/snippet}
+
 <svelte:window onkeydowncapture={onKeydown} onkeydown={onEscape} />
 
 <div class="studio" bind:this={root} style:--strip-height={`${STRIP_HEIGHT}px`}>
@@ -726,7 +755,7 @@
       onlayout={(layout: LayoutId) =>
         update(setLayout(space, current.id, layout))}
       ongap={toggleGap}
-      {before}
+      before={before && stripStart}
       {menu}
     />
   </div>

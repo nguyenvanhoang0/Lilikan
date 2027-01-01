@@ -141,7 +141,14 @@
     markIncidentShown,
     type IncidentNotice,
   } from "../lib/workspace/incident";
-  import { PROFILE_VIEW, type AidOpening, type SceneOpening } from "./doc-pane";
+  import {
+    keepOpenings,
+    PROFILE_VIEW,
+    type AidOpening,
+    type SceneOpening,
+    type SearchArrival,
+    type SearchOpenings,
+  } from "./doc-pane";
   import LeaveQuestion from "./LeaveQuestion.svelte";
   import Navbar from "./Navbar.svelte";
   import { placeName } from "./place-name";
@@ -232,6 +239,11 @@
   let shelfLoad = 0;
   const library: LibraryAdapter = {
     ...shelfAdapter,
+    async createChapter(chapter) {
+      const created = await shelfAdapter.createChapter(chapter);
+      freshDoc = { context_id: chapter.context_id, doc_id: created.doc_id };
+      return created;
+    },
     async listShelf(query) {
       const load = ++shelfLoad;
       try {
@@ -397,6 +409,10 @@
   function keepSpace(next: Workspace) {
     writingPlace.spaceChanged(studioSpace, next);
     studioSpace = next;
+    searchOpenings = keepOpenings(
+      searchOpenings,
+      next.tabs.flatMap(({ frames }) => frames),
+    );
     rememberLayout(next);
   }
 
@@ -414,7 +430,12 @@
 
   function rememberLayout(space: Workspace) {
     layoutKeeper.changed(() =>
-      writeLayout({ space, reading: readingPlaces, resume: pointDoc }),
+      writeLayout({
+        space,
+        reading: readingPlaces,
+        resume: pointDoc,
+        covered: pointDoc !== null && writingPlace.keeps(pointDoc),
+      }),
     );
   }
 
@@ -646,7 +667,11 @@
   let searchReturnName = $state(placeName({ page: "library" }, null));
   let searchHint = $state<SearchHint>({});
   let searchPage = $state<{ focusQuery(): void }>();
-  let searchOpening = $state.raw<SearchOpenTarget | null>(null);
+  // Kết quả vừa chọn, chờ Soạn thảo tìm chỗ; rồi kết quả mà từng khung đang hiện, theo ID khung (phiếu P-F39).
+  let searchArrival = $state.raw<SearchArrival | null>(null);
+  let searchOpenings = $state.raw<SearchOpenings>(new Map());
+  // Chương vừa tạo: mở ra để viết, không phải ghé xem, nên không cần lối về chỗ cũ.
+  let freshDoc = $state.raw<DocTarget | null>(null);
   type StudioRoute = Extract<Route, { page: "studio" }>;
   let lastStudio = $state<StudioRoute | null>(null);
 
@@ -767,19 +792,19 @@
     if (place) return t("search.back_to", { place });
     return t(writingPlace.address ? "search.back_writing" : "search.back_page");
   });
-  // Kết quả Tìm kiếm đang che Chương đang viết: Soạn thảo có lối về Chương đó.
+  // Soạn thảo có lối về Chương đang viết khi một bài khác đang che nó.
   const writingBack = $derived.by(() => {
     const { address, name, target } = writingPlace;
-    if (route.page !== "studio" || !searchOpening || !address || !target)
-      return null;
+    if (route.page !== "studio" || !address || !target) return null;
+    const fresh = freshDoc !== null && sameDoc(freshDoc, route.target);
+    if (fresh && !sameDoc(target, route.target)) return null;
     const href = docHref(address);
-    return sameDoc(target, searchOpening.target)
-      ? null
-      : {
-          href,
-          name: name?.short ?? null,
-          inPlace: href === routeHref(route),
-        };
+    return {
+      target,
+      href,
+      name: name?.short ?? null,
+      inPlace: href === routeHref(route),
+    };
   });
 
   // Hỏi lại khi sang trang khác và khi có tài liệu vừa vào hay ra khỏi Lưu trữ. Soạn thảo tự đọc tên tài liệu của nó.
@@ -910,27 +935,29 @@
 
   function openSearchResult(opening: SearchOpenTarget) {
     if (route.page !== "search" || isWindowClosing()) return;
-    searchOpening = opening;
-    openDoc(opening.target);
+    const { target: writing, address } = writingPlace;
+    // Xem kết quả không đổi chỗ đang viết, kể cả khi chỗ đó chỉ là bài mở sau cùng.
+    if (writing) writingPlace.write(writing);
+    searchArrival = { opening, writing };
+    openDoc(address ?? opening.target);
   }
 
-  async function openMainFromSnapshot() {
-    const opening = searchOpening;
+  function searchPlaced(frameId: string | null, opening: SearchOpenTarget) {
+    if (searchArrival?.opening === opening) searchArrival = null;
+    if (frameId === null) return;
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- Thay cả bảng, không sửa tại chỗ.
+    searchOpenings = new Map(searchOpenings).set(frameId, opening);
+  }
+
+  async function openMainFromSnapshot(opening: SearchOpenTarget) {
     const adapter = searchCommands;
-    if (!opening?.snapshot || !adapter || isWindowClosing()) return;
+    if (!opening.snapshot || !adapter || isWindowClosing()) return;
     const { target, open } = await adapter.searchTargetResolve({
       hit: opening.hit,
       version: "main_tip",
     });
-    if (
-      searchOpening !== opening ||
-      route.page !== "studio" ||
-      isWindowClosing()
-    )
-      return;
-    if (!open) return target.status;
-    searchOpening = open;
-    routeVersion += 1;
+    if (route.page !== "studio" || isWindowClosing()) return;
+    return open ?? target.status;
   }
 
   // Lượt tạo bản thảo của trang đang xem; `home` trống là Thư viện. Chưa có kết quả thì bấm lại cùng chỗ gửi lại
@@ -988,6 +1015,7 @@
         if (gated) reopenDoc();
         return;
       }
+      freshDoc = target;
       const next: Route = { page: "studio", target };
       // Bản trống được mở lại có thể chính là Doc vừa kết phiên: địa chỉ không đổi nên không có hashchange.
       if (routeHref(next) === routeHref(route)) show(next);
@@ -1013,11 +1041,12 @@
     if (leavingTo === null) replaceRoute(route, trail);
   }
 
-  // Phiên đã khép mà không có bản thảo để sang: khung đang sửa nhận lại quyền để viết tiếp. Mốc cũ mở từ Tìm kiếm ở
+  // Phiên đã khép mà không có bản thảo để sang: khung đang sửa nhận lại quyền để viết tiếp. Kết quả Tìm kiếm đang xem ở
   // khung Chính thì giữ nguyên.
+  let staying = $state(false);
   function reopenDoc() {
     if (draftDialog !== null) reopenedBehindDialog = true;
-    if (!searchOpening?.snapshot) searchOpening = null;
+    staying = true;
     startupResume = null;
     restoredPlaces = null;
     routeVersion += 1;
@@ -1475,12 +1504,19 @@
       const { kind } = searchPreferences.scope;
       searchPreferences.scope = { kind, key: null };
     }
-    if (
-      next.page !== "studio" ||
-      next.target.context_id !== searchOpening?.target.context_id ||
-      next.target.doc_id !== searchOpening.target.doc_id
-    )
-      searchOpening = null;
+    if (next.page !== "studio") searchArrival = null;
+    // Rời Soạn thảo thì chỉ khung để xem còn giữ kết quả; khung viết được mở lại ở con trỏ của nó.
+    if (next.page !== "studio" && studioSpace)
+      searchOpenings = keepOpenings(
+        searchOpenings,
+        studioSpace.tabs
+          .flatMap(({ frames }) => frames)
+          .filter(
+            ({ openedBy, oldRevision }) =>
+              openedBy === "search" || oldRevision !== undefined,
+          ),
+      );
+    staying = false;
     if (
       next.page !== "studio" ||
       sceneOpening === null ||
@@ -1805,6 +1841,7 @@
       await preferences.load();
       workspaceOpened = true;
       studioSpace = null;
+      searchOpenings = new Map();
       restoredPlaces = null;
       openedLayout = await openLayout(
         commands,
@@ -2772,7 +2809,10 @@
       pickExportFolder={pickExportFolder ?? pickVaultFolder}
       target={route.target}
       resume={startupResume}
-      {searchOpening}
+      {searchArrival}
+      {searchOpenings}
+      onsearchplaced={searchPlaced}
+      {staying}
       {sceneOpening}
       {aidOpening}
       status={studioStatus}

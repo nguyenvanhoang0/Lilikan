@@ -38,6 +38,8 @@ export interface SavedLayout {
   readonly reading: ReadonlyMap<string, ReadingPlace>;
   // Doc của điểm Viết tiếp lúc ghi. Điểm không đổi từ đó thì Doc ngoài bố cục là khung tác giả đã tự đóng.
   readonly resume: DocTarget | null;
+  // Doc đó còn là nơi đang viết: nằm ngoài bố cục vì bài khác mở thay chỗ nó để xem, không phải vì tác giả đóng (P-F39).
+  readonly covered: boolean;
 }
 
 export type LayoutRead =
@@ -71,13 +73,36 @@ function idOf(value: unknown, prefix: "t" | "f"): string | null {
 
 // ---------- ghi ----------
 
-export function writeLayout({ space, reading, resume }: SavedLayout): string {
+// Mốc cũ của Tìm kiếm chỉ sống trong phiên app: khung phụ thì bỏ, khung Chính thì nhớ bài của nó, trừ khi bài đó đã có
+// khung khác.
+function lasting({ tabs }: Workspace, frame: Frame): boolean {
+  return (
+    frame.oldRevision === undefined ||
+    (frame.role === "main" &&
+      !tabs.some((tab) =>
+        tab.frames.some(
+          (other) => other !== frame && other.docId === frame.docId,
+        ),
+      ))
+  );
+}
+
+export function writeLayout({
+  space,
+  reading,
+  resume,
+  covered,
+}: SavedLayout): string {
   return JSON.stringify({
     v: VERSION,
     active: space.activeId,
     edit: space.editFrameId,
     seq: space.seq,
-    resume: resume && { context: resume.context_id, doc: resume.doc_id },
+    resume: resume && {
+      context: resume.context_id,
+      doc: resume.doc_id,
+      covered,
+    },
     tabs: space.tabs.map((tab) => ({
       id: tab.id,
       name: tab.customName,
@@ -87,18 +112,20 @@ export function writeLayout({ space, reading, resume }: SavedLayout): string {
       layout: tab.layout,
       ratios: tab.ratios,
       child: tab.child,
-      frames: tab.frames.map((frame) => ({
-        id: frame.id,
-        kind: frame.screen ? "screen" : frame.snapshot ? "snapshot" : "doc",
-        doc: frame.docId,
-        context: frame.contextId,
-        title: frame.title,
-        label: frame.label,
-        role: frame.role,
-        snapshot: frame.snapshot,
-        screen: frame.screen,
-        reading: reading.get(frame.id),
-      })),
+      frames: tab.frames
+        .filter((frame) => lasting(space, frame))
+        .map((frame) => ({
+          id: frame.id,
+          kind: frame.screen ? "screen" : frame.snapshot ? "snapshot" : "doc",
+          doc: frame.docId,
+          context: frame.contextId,
+          title: frame.title,
+          label: frame.label,
+          role: frame.role,
+          snapshot: frame.snapshot,
+          screen: frame.screen,
+          reading: reading.get(frame.id),
+        })),
     })),
   });
 }
@@ -267,7 +294,13 @@ export function readLayout(text: string | null, known: KnownViews): LayoutRead {
     seq: Math.max(isCount(saved.seq) ? saved.seq : 0, highest + 1),
   });
   return space
-    ? { kind: "layout", space, reading, resume: readDoc(saved.resume) }
+    ? {
+        kind: "layout",
+        space,
+        reading,
+        resume: readDoc(saved.resume),
+        covered: fieldsOf(saved.resume).covered === true,
+      }
     : none;
 }
 

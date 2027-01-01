@@ -44,8 +44,10 @@ const doc = (docId) => ({
 });
 const frameOf = (space, docId) => tabs.findDoc(space, docId)?.frame;
 const read = (text) => saved.readLayout(text, known);
-const write = (space, { reading = new Map(), resume = null } = {}) =>
-  saved.writeLayout({ space, reading, resume });
+const write = (
+  space,
+  { reading = new Map(), resume = null, covered = false } = {},
+) => saved.writeLayout({ space, reading, resume, covered });
 
 // Ca ở Mục tiêu: ba tab, tab giữa hai khung, bản chính c12 cạnh c3; `editing` giữ quyền sửa.
 function workspace(editing = "c12") {
@@ -208,6 +210,40 @@ test("resume_point_unchanged_since_the_write_opens_no_tab", () => {
   );
 });
 
+// Phiếu P-F39, ca 11d và 11e: điểm Viết tiếp quyết định khung nào giữ quyền sửa.
+test("reopening_goes_to_the_writing_point_not_to_the_last_frame_looked_at", () => {
+  const space = workspace();
+  const at = (docId) => ({ context_id: "ctx", doc_id: docId });
+  const reopen = (point, covered) =>
+    studio.reopenStudio({ space, resume: point, covered }, point, "Chương");
+  // c20 bị c12 mở thay chỗ: về đúng khung Chính đó, không thêm tab.
+  const back = reopen(at("c20"), true);
+  assert.equal(back.space.tabs.length, space.tabs.length);
+  assert.equal(tabs.findMain(back.space).frame.docId, "c20");
+  assert.equal(frameOf(back.space, "c12"), undefined);
+  assert.deepEqual(back.editing, at("c20"));
+  // c3 ở khung Phụ: nhận quyền sửa, vai trò giữ nguyên.
+  const side = reopen(at("c3"), true);
+  assert.equal(tabs.findMain(side.space).frame.docId, "c12");
+  assert.deepEqual(side.editing, at("c3"));
+});
+
+test("old_revisions_from_search_are_not_remembered", () => {
+  const old = { ...doc("c9"), oldRevision: "r1", openedBy: "search" };
+  const base = workspace();
+  const home = tabs.findMain(base).tab;
+  const beside = tabs.openFrame(base, home.id, old);
+  const kept = read(write(beside)).space;
+  assert.deepEqual(
+    kept.tabs.flatMap(({ frames }) => frames.map(({ docId }) => docId)),
+    base.tabs.flatMap(({ frames }) => frames.map(({ docId }) => docId)),
+  );
+  // Ở khung Chính thì nhớ bài, không nhớ mốc.
+  const main = tabs.findMain(read(write(tabs.showInMain(base, old))).space);
+  assert.equal(main.frame.docId, "c9");
+  assert.equal(main.frame.oldRevision, undefined);
+});
+
 // ---------- lúc mở kho ----------
 
 const home = (title) => ({ kind: "draft", title, story_id: null });
@@ -273,6 +309,7 @@ test("opening_decides_what_may_be_written", async () => {
   assert.deepEqual(off.layout, {
     space: null,
     resume,
+    covered: false,
     places: [],
     reading: new Map(),
     dropped: 0,

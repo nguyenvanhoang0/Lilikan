@@ -225,7 +225,11 @@
           {foot}
           {commands}
           alone={tab.frames.length === 1}
-          bare={alone || (bareSingle && single && frame.role === "main")}
+          bare={alone ||
+            (bareSingle &&
+              single &&
+              frame.role === "main" &&
+              frame.openedBy === undefined)}
           {readOnly}
           canSwap={cellCount > 1 && tab.frames.length > 1}
           flat={flat || alone}

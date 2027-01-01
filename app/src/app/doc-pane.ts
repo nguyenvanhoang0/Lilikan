@@ -1,6 +1,8 @@
 // Phần của khung viết `DocPane` mà Studio dùng (phiếu P-B95): nhận quyền sửa, và những gì đầu trang, menu ⋯ đọc.
 import type { Editor } from "@tiptap/core";
 import type { DocEditor } from "../lib/editor/create-editor";
+import type { SearchOpenTarget } from "../lib/bridge/search";
+import type { Frame } from "../lib/features/studio-tabs/tabs";
 import type { OpenedScene, WritingAid } from "../lib/shell/registry";
 import type { AppError } from "../lib/types/gen/AppError";
 import type { DocTarget } from "../lib/types/gen/DocTarget";
@@ -18,6 +20,37 @@ export interface SceneOpening {
 export interface AidOpening {
   readonly target: DocTarget;
   readonly aid: WritingAid;
+}
+
+// Một kết quả Tìm kiếm vừa chọn, chờ Soạn thảo đo xong vùng khung rồi đặt vào chỗ (phiếu P-F39). `writing`: Chương đang
+// viết lúc đó; `null` là chưa có khung nào để viết.
+export interface SearchArrival {
+  readonly opening: SearchOpenTarget;
+  readonly writing: DocTarget | null;
+}
+
+export type SearchOpenings = ReadonlyMap<string, SearchOpenTarget>;
+
+// Mốc cũ thì khung khóa bằng cả mốc.
+export const revisionOf = ({ snapshot, revision }: SearchOpenTarget) =>
+  snapshot ? revision : undefined;
+
+// Khung đang hiện đúng kết quả đó.
+export const holdsResult = (frame: Frame, opening: SearchOpenTarget) =>
+  frame.docId === opening.target.doc_id &&
+  frame.contextId === opening.target.context_id &&
+  frame.oldRevision === revisionOf(opening) &&
+  !frame.snapshot;
+
+// Bỏ kết quả của khung đã đóng hoặc đã mở bài khác.
+export function keepOpenings(
+  openings: SearchOpenings,
+  frames: readonly Frame[],
+): SearchOpenings {
+  const kept = [...openings].filter(([id, opening]) =>
+    frames.some((frame) => frame.id === id && holdsResult(frame, opening)),
+  );
+  return kept.length === openings.size ? openings : new Map(kept);
 }
 
 export interface SavedBody {

@@ -348,6 +348,26 @@ test("case 7: a narrow window asks first, and the new tab shows the profile", as
   );
 });
 
+// Phiếu P-F39, ca 11c (chủ dự án 31/12 22:03): chỉ hồ sơ gọi bằng «@» mới thay nhau mà không hỏi.
+test("P-F39 case 11c: without room a second «@» profile takes the place of the first", async ({
+  page,
+}) => {
+  await openStudio(page);
+  await openBeside(page, "@ông sáu", "Ông Sáu");
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await expect(cells(page)).toHaveCount(1);
+  await openPalette(page, "@hạnh");
+  const next = (await rows(page).first().textContent()) ?? "";
+  expect(next).toContain("Hạnh");
+  await page.keyboard.press("Control+Enter");
+  await expect(anyPalette(page)).toHaveCount(0);
+  await expect(
+    page.getByRole("dialog", { name: "Không đủ chỗ để mở thêm khung" }),
+  ).toHaveCount(0);
+  await expect(named(page, "Hạnh")).toBeVisible();
+  await expect(page.locator("[data-frame]")).toHaveCount(2);
+});
+
 test("case 8: a link in the frame changes that frame only, by mouse and by keyboard", async ({
   page,
 }) => {
