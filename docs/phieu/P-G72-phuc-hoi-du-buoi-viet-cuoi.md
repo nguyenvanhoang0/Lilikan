@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** hộp Phục hồi, lần đầu mở app, [P-C30](P-C30-nghiem-thu-ung-vien-beta.md).
 - **Bản sửa của** Không có. [đối chiếu mục đích 31/12 21:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2121-giu-ban-thao.md), MD-298 (mức đỏ). TL đã đối chiếu `backup/library.rs`, `backup/discovery.rs`. TL sửa 31/12 theo mô phỏng [#1693](https://github.com/nguyenvanhoang0/Lilikan/pull/1693). TL sửa 31/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2130.md). TL sửa 1/1 theo mô phỏng [#1700](https://github.com/nguyenvanhoang0/Lilikan/pull/1700). TL sửa 1/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2330.md). TL sửa 1/1 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0030.md).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng, UI/UX · **Mô phỏng** #1700 đã duyệt 1/1 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng, UI/UX · **Mô phỏng** #1700 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-A92](P-A92-tu-sao-luu-ca-thu-vien.md) đã gộp #1273) ([P-G43](P-G43-phuc-hoi-canh-kho-dang-mo-va-mo-kho-khac.md) đã gộp #1545) ([P-E28](P-E28-noi-man-nhap-goi.md) đã gộp #1571); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -88,9 +88,9 @@ Tối thứ Ba viết thêm Chương 40, app sao lưu Truyện ra USB. Sáng th�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca (xong ở lõi: 1–5b, 11b–11e, 12, 12b, 13; xong bằng lệnh thật: 1–8, 10; đã đo ca 11; còn ca 9 và phần hộp của mọi ca)
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -104,22 +104,22 @@ Tối thứ Ba viết thêm Chương 40, app sao lưu Truyện ra USB. Sáng th�
 
 ## Bàn giao
 
-**Trạng thái:** xong phần lõi, phần dò, các lệnh, cầu mẫu và số đo; PR [#1734](https://github.com/nguyenvanhoang0/Lilikan/pull/1734) giữ nháp. **Chỉ còn giao diện, chờ [#1689](https://github.com/nguyenvanhoang0/Lilikan/pull/1689) gộp** (TL trả lời 1/1 8:40: giữ một PR, không tách). Hộp Phục hồi chưa gửi `include_later`, nên tác giả chưa thấy gì đổi.
+**Trạng thái:** xong, chờ duyệt ở PR [#1734](https://github.com/nguyenvanhoang0/Lilikan/pull/1734). Đã đọc 15/15. Bảng «ca → bộ thử» và số đo ca 11 ở thân PR.
 
-- **Đã có:**
-  - Lõi và lệnh: `backup/later.rs`, `rebuild/merge.rs`; `later` ở `vault_open`, `vault_backup_list`; `include_later` và biên nhận `later { merged, skipped }` ở `vault_backup_restore`.
-  - Cầu: kiểu `LaterOutcome`, `tauri-backup.ts` chuyển đủ `later`, `include_later`; cầu mẫu có `?backup-later=taken` và `?backup-later=damaged`. Mốc của cầu mẫu nay tăng chung cả kho.
-- **Phiên này sửa hai lỗi:** lượt rà bản dịch đã hoàn tác buổi tối sống lại sau khi ghép (bản ghi không có ngữ cảnh, nay tìm chủ qua liên kết nguồn); hai gói cùng `commit_seq` thì «mới nhất» có thể là giờ của gói cũ hơn.
-- **Bộ thử:** `tests/restore_merge.rs` (lõi); `tests/restore_later.rs`, `vault/restore/tests.rs` (lệnh thật, ca 2, 7, 8, 10); `tests/module_hooks/later_backup.rs`: dữ liệu ở mọi mô-đun M2 đến M7, M9, M10, kho ghép giống hệt kho dựng từ gói cả kho chụp cùng lúc; `mau-kho/later_writing.json` so cầu mẫu với lõi.
-- **Số đo ca 11:** 20 triệu từ, 40 gói Truyện mới hơn, bản release trên máy ảo Linux: 50,7 s, so với 23,6 s khi chỉ có gói cả kho; một gói hỏng thì 69,7 s. Bộ nhớ tăng thêm 36 MB so với 12 MB. Chạy lại: `large_vault`, ca `restore_twenty_million`. Bảng đủ ở thân PR.
-- **Bước kế, sau khi #1689 gộp:**
-  1. `RestoreDialog.svelte`: câu «Có N Truyện được sao lưu sau đó, mới nhất …»; ô «Lấy cả phần viết sau bản này», chọn sẵn chỉ khi thế hệ có `commit_seq` lớn nhất (ca 6); câu ca 9; ở hộp «Đã phục hồi» nêu `skipped` và mục `fell_back` kèm giờ. `VaultRestore.svelte` và `SettingsPage.svelte` chuyển lựa chọn và kết quả.
-  2. Ca Playwright, tệp nợ hình, Chỗ lệch với bảng B4 mục 2.
-- **Chỗ dễ sai:**
-  - Khi bản mới nhất được chọn thì gửi `include_later: true` cả khi `later` trống: Truyện chỉ có gói hỏng không được đếm ở `later`, chỉ nêu trong `skipped`.
-  - `vault_backup_list` và `vault_open` trả thế hệ theo thứ tự khác nhau.
-  - Dấu của việc gồm cả các gói mới hơn. App tắt giữa chừng, rồi có thêm gói mới, gửi lại cùng `op_id` thì ra `conflict.state`; giao diện nay dùng `op_id` mới nên chưa gặp.
-- **Ngoài Phạm vi sửa:** `docs/phat-trien/hop-dong/mau-kho/later_writing.json`, tệp mẫu chung cho hai bộ thử, cùng cách với #1689.
-- **Môi trường:** `setup_env.sh` lỗi ở bước tải Chromium (mạng chặn), dùng Chromium có sẵn của máy.
-- **Câu hỏi cho TL:** không còn.
-- **Tiêu hao:** 4 phiên; phiên này dừng vì phần còn lại chờ #1689, ngữ cảnh đã quanh mốc 150k token (ước lượng).
+- **Tác giả thấy gì:** bước «Xem lại trước khi phục hồi» ghi «Có 1 Truyện được sao lưu sau đó, mới nhất …», ô «Lấy cả phần viết sau bản này» và câu về phần ở Thư viện. Hộp «Đã phục hồi» nêu số Truyện đã lấy, mục phải lùi bản kèm giờ, mục chưa lấy được kèm lý do và lối Nhập gói. Giống nhau ở Cài đặt, màn chưa mở kho và lượt thay kho hỏng của P-G11.
+- **Điểm nối:**
+  - Lõi: `backup/later.rs` (`newer_packages`, `later_writing`), `rebuild/merge.rs`, `vault_backup_restore_latest`.
+  - Lệnh: `later` ở `vault_open`, `vault_backup_list`; `include_later` và biên nhận `later { merged, skipped }` ở `vault_backup_restore`.
+  - Giao diện: `later-writing.ts`, `RestoredLater.svelte`; cầu mẫu có `?backup-later=taken`, `?backup-later=damaged`.
+- **Đã chọn:**
+  - «Bản mới nhất» là thế hệ có `commit_seq` lớn nhất, không theo thứ tự danh sách.
+  - Không có gói mới hơn đọc được thì hộp như cũ, nhưng ở bản mới nhất vẫn gửi `include_later`, để Truyện chỉ còn gói hỏng được nêu sau khi xong.
+  - Chữ dùng «bản thảo độc lập» như phần còn lại của app.
+  - Thay kho hỏng thì câu ca 9 bỏ vế nhật ký, vì nhật ký lấy từ bản cũ khi còn đọc được.
+- **Chỗ lệch:** B4 mục 2 chưa vẽ các câu này; ghi ở [nợ hình](../phat-trien/no-hinh/P-G72.md).
+- **Chỗ dễ sai:** dấu của việc gồm cả các gói mới hơn. App tắt giữa chừng, có thêm gói mới, rồi gửi lại cùng `op_id` thì ra `conflict.state`. Giao diện dùng `op_id` mới nên không gặp.
+- **Ngoài Phạm vi sửa:** `docs/phat-trien/hop-dong/mau-kho/later_writing.json`, tệp mẫu chung cho hai bộ thử.
+- **Chạm** #1679 (P-G65), #1706 (P-F88) ở hộp Phục hồi và sổ phục hồi: bên gộp sau lấy `main`.
+- **Môi trường:** mạng chặn tải Chromium đúng bản; Playwright chạy bằng Chromium 1243 có sẵn. Chưa chạy trên Windows.
+- **Câu hỏi cho TL:** không có.
+- **Tiêu hao:** 5 phiên; không đọc được phần trăm hạn mức.
