@@ -1580,6 +1580,11 @@
     .summary span {
       display: inline;
     }
+    .summary strong {
+      display: inline-block;
+      max-inline-size: 55%;
+      vertical-align: bottom;
+    }
   }
 
   @media (forced-colors: active) {

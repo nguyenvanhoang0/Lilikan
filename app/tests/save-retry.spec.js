@@ -342,6 +342,8 @@ test("P-F28 row 1: the close question names the cause and keeps writing by defau
   ]);
   const keep = button(dialog, "Tiếp tục viết");
   await expect(keep).toBeFocused();
+  // Con trỏ chuột còn ở vùng viết có thể nằm đúng trên nút, khi đó nút có nền rê (Phần 3 ca 1).
+  await page.mouse.move(0, 0);
   const [danger, plain, primary, expected] = await Promise.all([
     button(dialog, "Đóng và bỏ phần chưa lưu").evaluate((el) => {
       const { color, borderTopColor, backgroundColor } = getComputedStyle(el);
