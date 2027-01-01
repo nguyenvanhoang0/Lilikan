@@ -451,7 +451,8 @@ fn c05_moved_documents_stay_locked_with_a_reason() {
                     (SELECT chapter_id FROM chapter_docs WHERE position = 1)
                  WHERE position = 0 AND chapter_id <>
                     (SELECT chapter_id FROM chapter_docs WHERE position = 1)";
-    for (change, locked) in [(swap, 0), (merge, 0)] {
+    // Bản dịch là một mục riêng (P-G90 ca 7): đổi vai hai bài thì cả Chương lẫn bài nay là bản dịch đều bị khóa.
+    for (change, locked_docs) in [(swap, 1), (merge, 0)] {
         let m = TwoMachines::prepared(2, |f, chapters| {
             add_translation(f, chapters);
         });
@@ -459,22 +460,25 @@ fn c05_moved_documents_stay_locked_with_a_reason() {
         write(&m.laptop, m.chapters[0].1, "Viết thêm");
         sql(&m.laptop, change);
         let package = m.package();
-        let item = m.only_item(&package);
-        assert_eq!(item.id, m.chapters[locked].0);
-        assert_eq!(item.take_incoming_blocked.as_deref(), Some("doc_moved"));
+        let items = m.preview(&package).items;
+        let ids: Vec<_> = items.iter().map(|item| item.id).collect();
+        let mut expected = vec![m.chapters[0].0];
+        expected.extend((0..locked_docs).map(|_| m.chapters[0].1.doc_id.0));
+        assert_eq!(ids, expected);
+        for item in &items {
+            assert_eq!(item.take_incoming_blocked.as_deref(), Some("doc_moved"));
+        }
         let before = state(&m.home);
         assert!(!m.import(&package, &[]).is_empty());
-        assert_eq!(m.import(&package, &[(item.id, KEEP)]), [""; 0]);
-        let error = m
-            .home
-            .import(
-                &package,
-                &CodecRegistry::default(),
-                &[(item.id, TAKE)],
-                false,
-            )
-            .unwrap_err();
-        assert_eq!(error.code, "conflict.state");
+        let keep: Vec<_> = ids.iter().map(|&id| (id, KEEP)).collect();
+        assert_eq!(m.import(&package, &keep), [""; 0]);
+        for &id in &ids {
+            let error = m
+                .home
+                .import(&package, &CodecRegistry::default(), &[(id, TAKE)], false)
+                .unwrap_err();
+            assert_eq!(error.code, "conflict.state");
+        }
         assert_eq!(state(&m.home), before);
     }
 }
@@ -520,7 +524,8 @@ fn c06_takes_the_titles_of_drafts_and_translations() {
     let items = m.preview(&package).items;
     let mut ids = items.iter().map(|item| item.id).collect::<Vec<_>>();
     ids.sort_unstable();
-    let mut expected = vec![m.chapters[0].0, draft.doc_id.0];
+    // Chỉ tên của bản dịch đổi nên mục để chọn là bản dịch, không phải Chương của nó (P-G90 ca 7).
+    let mut expected = vec![translation.doc_id.0, draft.doc_id.0];
     expected.sort_unstable();
     assert_eq!(ids, expected);
     assert!(items.iter().all(|item| item.take_incoming_allowed));

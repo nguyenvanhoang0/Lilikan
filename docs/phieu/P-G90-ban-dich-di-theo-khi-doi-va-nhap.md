@@ -120,7 +120,7 @@ Bất kỳ màn nào.
 - Bỏ đánh dấu rồi dời riêng hai bài: không hoàn tác được việc bỏ đánh dấu tới khi chúng ở cùng nơi.
 - Chương mới của gói có bài chính còn là bản thảo ở kho (P-C46): bản dịch đi theo lựa chọn của Chương.
 
-**Đổi kỳ vọng:** `takes_the_link_and_marks_documents_of_the_same_language` (P-G28) chọn bản dịch thay vì Chương; `a_package_from_before_the_clear…` (P-G25) nay Nhận được (ca 8).
+**Đổi kỳ vọng:** `takes_the_link_and_marks_documents_of_the_same_language` (P-G28) chọn bản dịch thay vì Chương; `a_package_from_before_the_clear…` (P-G25) nay Nhận được (ca 8); `c05_moved_documents_stay_locked…`, `c06_takes_the_titles…` (P-G28, `tests/import_package/`) liệt kê bản dịch thành mục riêng.
 
 **Ngoài Phạm vi sửa:** `n1_vault/package/codecs.rs` (một điểm nối chỉ đọc), `n3_editor/relocation.rs` (gom phép kiểm bài đang bận).
 
