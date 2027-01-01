@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 18:34 (UTC+07:00)
 - **Ảnh hưởng đến** cột Kiểm tra ở Soạn thảo.
-- **Bản sửa của** Không có. [đối chiếu mục đích 1/1 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1811-kiem-tra.md), MD-371 đến MD-375; hàng 1b chuyển từ [P-F94](P-F94-don-sau-dot-1680.md) hàng 18. TL sửa 1/1 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1930.md).
+- **Bản sửa của** Không có. [đối chiếu mục đích 1/1 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1811-kiem-tra.md), MD-371 đến MD-375; hàng 1b chuyển từ [P-F94](P-F94-don-sau-dot-1680.md) hàng 18. TL sửa 1/1 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1930.md). TL sửa 1/1 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2130.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-F79](P-F79-cot-kiem-tra-di-toi-tung-cho.md) đã gộp #1724); **Mở khóa** —
@@ -27,7 +27,7 @@ Viết xong một cảnh, mở Kiểm tra: dòng đầu là «nhìn» ba lần t
 | 1 | Nhóm «Từ lặp gần nhau», cảnh 689 tiếng của báo cáo (MD-371) | xếp theo **đoạn sát nhất** đủ số lần báo ở trong cụm (số tiếng từ lần đầu tới lần cuối của đoạn đó), nhỏ đứng trước; một lần lẻ cách 90 tiếng không làm «nhìn» ba lần trong sáu tiếng tụt xuống; bằng nhau thì nhiều lần hơn, rồi thứ tự trong bài. Không đổi luật tìm, không đổi ngưỡng |
 | 1b | Kiểm tra: bỏ qua «bỗng» cho cả Truyện ở Chương 1, mở Chương 2 chỉ có một câu sạch: ghi «Không còn chỗ nào ngoài 1 chỗ đã bỏ qua» | chỉ đếm lượt bỏ qua đã che đúng chỗ trong bài này; không có thì «Không có từ nào lặp…». Ký tự `\u2060` ở `writing-checks/vi.json` viết lại dạng thoát |
 | 2 | «bỗng» lặp ở đoạn 1, 3, 5 (MD-372) | vẫn một dòng; dòng phụ «đoạn 1 · còn 2 nơi khác trong Chương». Một nơi là một cụm đủ số lần báo, lấy lần lượt từ đầu bài, không đè lên nhau |
-| 2b | Sửa hết chỗ ở đoạn 1 | «Xong chỗ này · còn 2 nơi», không ghi «Đã sửa hết»; hết cả ba nơi mới ghi «Đã sửa hết» |
+| 2b | Sửa hết chỗ ở đoạn 1 | «Xong chỗ này · còn 2 nơi», không ghi «Đã sửa hết»; hết cả ba nơi mới ghi «Đã sửa hết»; bấm dòng đó thì tới nơi kế ngay, không phải bấm hai lần |
 | 2c | Bỏ qua › «Chỗ này» khi còn nơi khác | thông báo nói đã bỏ qua ở đoạn 1, còn 2 nơi; dòng chuyển sang nơi kế |
 | 3 | Hồ sơ «Hòa»; bài có «Hoà», «Hoà», «Hòa» (MD-373) | «Hòa · 3 chỗ khớp tên»; từ lặp cũng coi hai cách đặt dấu là một; chỗ tô theo đúng chữ trong bài |
 | 4 | Bỏ qua câu 45 tiếng rồi viết tiếp thành 185; đoạn 210 thành 810 (MD-374) | báo lại khi dài thêm quá một ngưỡng nữa so với lúc bỏ qua; sửa vài chữ thì vẫn im. Lượt bỏ qua cũ không có số thì giữ như nay |
@@ -42,7 +42,7 @@ Viết xong một cảnh, mở Kiểm tra: dòng đầu là «nhìn» ba lần t
 ## Hợp đồng
 
 - Ca 3 dùng lại `text/tone-placement.ts` của Tìm kiếm khi tạo khóa so; không viết phép quy thứ hai. Lượt bỏ qua đã lưu theo khóa cũ vẫn phải nhận ra.
-- Ca 4, 4b: số tiếng lúc bỏ qua nằm ở **đuôi của khóa** (ví dụ `paragraph:<id>|n=810`), lõi giữ nguyên khóa của giao diện nên không cần Rust và lần bỏ qua thứ hai là dòng mới. Khóa cũ không có đuôi thì như nay. Ngưỡng lấy đúng ngưỡng câu dài, đoạn dài đang đặt.
+- Ca 4, 4b: số tiếng lúc bỏ qua nằm ở **đuôi của khóa** (ví dụ `paragraph:<id>|n=810`), lõi giữ nguyên khóa của giao diện nên không cần Rust và lần bỏ qua thứ hai là dòng mới. Khóa cũ không có đuôi thì như nay. Lượt ghi giữ riêng khóa của dòng (không đuôi), để «Bỏ qua» lỗi thì câu lỗi vẫn đứng đúng dòng như P-F79 ca 19; có ca thử. Ngưỡng lấy đúng ngưỡng câu dài, đoạn dài đang đặt.
 - A0 xếp theo số lần: ghi Chỗ lệch.
 
 ## Miền hỗ trợ
