@@ -7,6 +7,7 @@
   import type { OpId } from "../../types/gen/OpId";
   import type { ToastRequest } from "../../shell/toast";
   import { t } from "../../i18n/translate";
+  import { answered, mayBeWritten } from "../../workspace/idea-writes";
   import Button from "../../ui/basic/Button.svelte";
   import GoalDialog from "./GoalDialog.svelte";
   import { localDay, nextPeriodStart } from "./journey";
@@ -61,20 +62,24 @@
     const day = localDay(now.getTime());
     today = day;
     try {
-      const result = await app.jourGoalList({
-        scope: story,
-        today: day,
-        include_archived: false,
-      });
+      const result = await answered(
+        app.jourGoalList({
+          scope: story,
+          today: day,
+          include_archived: false,
+        }),
+      );
       if (token !== generation) return;
       const daily = storyGoals(result.goals, story);
       const progress =
         daily.length === 1
-          ? await app.jourGoalProgressGet({
-              goal_id: daily[0].goal_id,
-              day,
-              tz_offset_min: -now.getTimezoneOffset(),
-            })
+          ? await answered(
+              app.jourGoalProgressGet({
+                goal_id: daily[0].goal_id,
+                day,
+                tz_offset_min: -now.getTimezoneOffset(),
+              }),
+            )
           : null;
       if (token !== generation) return;
       goals = daily;
@@ -152,26 +157,34 @@
       try {
         if (kind === "create" || kind === "replace") {
           // `op_id` là ID mục tiêu: gửi lại sau khi mất phản hồi không thành mục tiêu thứ hai.
-          await app.jourGoalCreate({
-            op_id: goal.goal_id as OpId,
-            start_day: date,
-            scope: { story },
-            measure: goal.measure,
-            period: goal.period_kind,
-            target,
-            pin: goal.pinned,
-          });
+          await answered(
+            app.jourGoalCreate({
+              op_id: goal.goal_id as OpId,
+              start_day: date,
+              scope: { story },
+              measure: goal.measure,
+              period: goal.period_kind,
+              target,
+              pin: goal.pinned,
+            }),
+          );
           created = true;
           if (kind === "replace")
-            await app.jourGoalArchive({
-              ...req,
-              goal_id: change.previous.goal_id,
-            });
+            await answered(
+              app.jourGoalArchive({
+                ...req,
+                goal_id: change.previous.goal_id,
+              }),
+            );
         } else if (kind === "pause" || kind === "resume")
-          await app.jourGoalPausedSet({ ...req, paused: kind === "pause" });
-        else if (kind === "archive") await app.jourGoalArchive(req);
+          await answered(
+            app.jourGoalPausedSet({ ...req, paused: kind === "pause" }),
+          );
+        else if (kind === "archive") await answered(app.jourGoalArchive(req));
         else
-          await app.jourGoalTargetSet({ ...req, effective_day: null, target });
+          await answered(
+            app.jourGoalTargetSet({ ...req, effective_day: null, target }),
+          );
       } catch (e) {
         if (!alive) return;
         if (isAppError(e) && e.code === "module.off") onoff();
@@ -241,58 +254,89 @@
     previous: SimpleGoal | undefined,
     date: string,
   ) {
-    if (disabled || saving || !alive) return;
-    saving = true;
+    // Mọi lượt gửi lại dùng đúng các yêu cầu này, kể cả sau nửa đêm.
     const req = {
       op_id: newOpId(),
       goal_id: change.goal.goal_id,
       today: localDay(Date.now()),
     };
-    try {
-      if (change.kind === "create") await app.jourGoalArchive(req);
-      else if (change.kind === "archive") await app.jourGoalRestore(req);
-      else if (change.kind === "pause" || change.kind === "resume")
-        await app.jourGoalPausedSet({
-          ...req,
-          paused: change.kind === "resume",
-        });
-      else if (change.kind === "replace") {
-        // Lấy lại mục tiêu cũ trước: hỏng giữa chừng thì còn cả hai, không mất cái nào.
-        await app.jourGoalRestore({
-          ...req,
-          goal_id: change.previous.goal_id,
-        });
-        await app.jourGoalArchive({ ...req, op_id: newOpId() });
-      } else if (previous) {
-        const target = previous.scheduled?.target ?? previous.target;
-        await app.jourGoalTargetSet({ ...req, target, effective_day: null });
-        const { measure, period_kind: period } = previous;
-        if (
-          alive &&
-          nextPeriodStart(period, req.today) !== nextPeriodStart(period, date)
-        )
-          showUndo({
-            message: t(
-              period === "week"
-                ? "journey.goal.undo_later_week"
-                : "journey.goal.undo_later",
-              {
-                count: formatNumber(target),
-                unit: t(`journey.goal.unit.${measure}`),
-                day: dayLabel(nextPeriodStart(period, req.today), req.today),
-              },
-            ),
-          });
+    const dropNew = { ...req, op_id: newOpId() };
+    let lost = false;
+    const send = async () => {
+      if (disabled || saving || !alive) return;
+      saving = true;
+      try {
+        await revert(change, previous, req, dropNew);
+      } catch (e) {
+        if (isAppError(e) && e.code === "module.off") onoff();
+        const text = isAppError(e) ? t("loi." + e.code) : t("loi.internal.bug");
+        if (mayBeWritten(e, lost)) {
+          lost = true;
+          // Chưa biết lượt này đã vào kho chưa: không chờ lượt đọc lại, để «Thử lại» bấm được ngay.
+          goals = undefined;
+          saving = false;
+          if (alive)
+            showUndo({
+              message: text,
+              onview: () => void send(),
+              viewLabel: t("journey.retry"),
+            });
+          void refresh();
+          return;
+        }
+        if (alive) showUndo({ message: text });
+        await reloadAfterWrite();
+        return;
       }
-    } catch (e) {
-      if (isAppError(e) && e.code === "module.off") onoff();
-      if (alive)
-        showUndo({
-          message: isAppError(e) ? t("loi." + e.code) : t("loi.internal.bug"),
-        });
-    } finally {
+      if (change.kind === "update" && previous)
+        sayLaterTarget(previous, req.today, date);
       await reloadAfterWrite();
+    };
+    await send();
+  }
+  async function revert(
+    change: GoalChange,
+    previous: SimpleGoal | undefined,
+    req: { op_id: OpId; goal_id: string; today: string },
+    dropNew: typeof req,
+  ) {
+    if (change.kind === "create") await answered(app.jourGoalArchive(req));
+    else if (change.kind === "archive")
+      await answered(app.jourGoalRestore(req));
+    else if (change.kind === "pause" || change.kind === "resume")
+      await answered(
+        app.jourGoalPausedSet({ ...req, paused: change.kind === "resume" }),
+      );
+    else if (change.kind === "replace") {
+      // Lấy lại mục tiêu cũ trước: hỏng giữa chừng thì còn cả hai, không mất cái nào.
+      await answered(
+        app.jourGoalRestore({ ...req, goal_id: change.previous.goal_id }),
+      );
+      await answered(app.jourGoalArchive(dropNew));
+    } else if (previous) {
+      const target = previous.scheduled?.target ?? previous.target;
+      await answered(
+        app.jourGoalTargetSet({ ...req, target, effective_day: null }),
+      );
     }
+  }
+  // Hoàn tác sang kỳ khác thì số cũ chỉ áp từ kỳ kế tiếp, nên nói rõ ngày.
+  function sayLaterTarget(previous: SimpleGoal, today: string, date: string) {
+    const { measure, period_kind: period } = previous;
+    const next = nextPeriodStart(period, today);
+    if (!alive || next === nextPeriodStart(period, date)) return;
+    showUndo({
+      message: t(
+        period === "week"
+          ? "journey.goal.undo_later_week"
+          : "journey.goal.undo_later",
+        {
+          count: formatNumber(previous.scheduled?.target ?? previous.target),
+          unit: t(`journey.goal.unit.${measure}`),
+          day: dayLabel(next, today),
+        },
+      ),
+    });
   }
 </script>
 

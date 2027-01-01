@@ -11,6 +11,7 @@
   import { isAppError } from "../../bridge/gen/commands";
   import type { StoryId } from "../../types/gen/StoryId";
   import { t } from "../../i18n/translate";
+  import { answered } from "../../workspace/idea-writes";
   import Button from "../../ui/basic/Button.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import DailyGoal from "./DailyGoal.svelte";
@@ -135,19 +136,21 @@
       return;
     }
     try {
-      const result = await app
-        .libStoryGet({ story_id: story as StoryId })
-        .catch((e) => {
-          if (isAppError(e) && e.code === "notfound.object") missing = true;
-          throw e;
-        });
-      journal = await openJournal(app, result);
+      const result = await answered(
+        app.libStoryGet({ story_id: story as StoryId }),
+      ).catch((e) => {
+        if (isAppError(e) && e.code === "notfound.object") missing = true;
+        throw e;
+      });
+      journal = await answered(openJournal(app, result));
       const today = localDay(Date.now());
-      const [enabled, sessions, milestones] = await Promise.all([
-        app.features.isEnabled(journal.target, "jour.goal"),
-        journal.sessions(today, period),
-        journal.milestones(),
-      ]);
+      const [enabled, sessions, milestones] = await answered(
+        Promise.all([
+          app.features.isEnabled(journal.target, "jour.goal"),
+          journal.sessions(today, period),
+          journal.milestones(),
+        ]),
+      );
       off = !enabled;
       void readRecording(result.story.story_id);
       seen = new SvelteSet();
@@ -187,7 +190,7 @@
     loading = true;
     const today = localDay(Date.now());
     try {
-      const sessions = await journal.sessions(today, next);
+      const sessions = await answered(journal.sessions(today, next));
       if (token === version && data) {
         seen = new SvelteSet();
         data = { ...data, today, sessions };
@@ -250,22 +253,26 @@
         if (!committed) {
           if (action.kind === "create") {
             const { scope, name } = action.milestone;
-            await app.jourMilestoneCreate({ op_id, scope, name });
+            await answered(app.jourMilestoneCreate({ op_id, scope, name }));
           } else {
             const req = { op_id, milestone_id: action.milestone_id };
             if (action.kind === "rename")
-              await app.jourMilestoneRename({ ...req, name: action.name });
+              await answered(
+                app.jourMilestoneRename({ ...req, name: action.name }),
+              );
             else if (action.kind === "hide")
-              await app.jourMilestoneHiddenSet({
-                ...req,
-                hidden: action.hidden,
-              });
-            else if (action.pinned) await app.jourPinAdd(req);
-            else await app.jourPinRemove(req);
+              await answered(
+                app.jourMilestoneHiddenSet({
+                  ...req,
+                  hidden: action.hidden,
+                }),
+              );
+            else if (action.pinned) await answered(app.jourPinAdd(req));
+            else await answered(app.jourPinRemove(req));
           }
           committed = true;
         }
-        const milestones = await journal.milestones();
+        const milestones = await answered(journal.milestones());
         if (data) data = { ...data, milestones };
         return alive;
       } catch (e) {
@@ -333,7 +340,8 @@
         bind:this={page}
         bind:tab
         bind:filter
-        readOutput={(request: OutputRequest) => journal.output(request)}
+        readOutput={(request: OutputRequest) =>
+          answered(journal.output(request))}
         data={current}
         situation={off ? "off" : app.readOnly() ? "read_only" : "normal"}
         live={{

@@ -57,7 +57,7 @@ test("cases 2, 7: words a day stay preselected, a week starts empty and is saved
     target: 3000,
     scope: { story },
   });
-  await expect(p.getByText("Tuần này 0 trên 3.000 tiếng")).toBeVisible();
+  await expect(p.getByText("Tuần này 0 trên 2.143 tiếng")).toBeVisible();
 });
 
 test("case 2b: a minutes goal says when the open session counts", async ({
@@ -72,7 +72,7 @@ test("case 2b: a minutes goal says when the open session counts", async ({
   await expect(note).toBeVisible();
   await box(p).getByLabel("Số phút mỗi tuần").fill("600");
   await button(box(p), "Lưu").click();
-  await expect(p.getByText("Tuần này 0 trên 600 phút")).toBeVisible();
+  await expect(p.getByText("Tuần này 0 trên 429 phút")).toBeVisible();
 });
 
 test("case 7: switching to a week drops the daily goal, undo brings it back", async ({
@@ -89,11 +89,11 @@ test("case 7: switching to a week drops the daily goal, undo brings it back", as
   ).toBeVisible();
   await box(p).getByLabel("Số tiếng mỗi tuần").fill("3000");
   await button(box(p), "Lưu").click();
-  await expect(p.getByText("Tuần này 0 trên 3.000 tiếng")).toBeVisible();
+  await expect(p.getByText("Tuần này 0 trên 2.143 tiếng")).toBeVisible();
   await expect(p.getByText("Hôm nay 0 trên 800 tiếng")).toHaveCount(0);
   await button(p, "Hoàn tác").click();
   await expect(p.getByText("Hôm nay 0 trên 800 tiếng")).toBeVisible();
-  await expect(p.getByText("Tuần này 0 trên 3.000 tiếng")).toHaveCount(0);
+  await expect(p.getByText("Tuần này 0 trên 2.143 tiếng")).toHaveCount(0);
 });
 
 test("case 9: a lost reply while switching sends the same goal again", async ({
@@ -117,7 +117,7 @@ test("case 9: a lost reply while switching sends the same goal again", async ({
   await expect(box(p).getByLabel("Số tiếng mỗi tuần")).toHaveValue("3000");
   await expect(box(p).getByLabel("Số tiếng mỗi tuần")).toBeDisabled();
   await button(box(p), "Thử lại").click();
-  await expect(p.getByText("Tuần này 0 trên 3.000 tiếng")).toBeVisible();
+  await expect(p.getByText("Tuần này 0 trên 2.143 tiếng")).toBeVisible();
   const weekly = (await calls(p, "jourGoalCreate")).filter(
     ({ period }) => period === "week",
   );
@@ -132,11 +132,11 @@ test("the trip week: pause, no missed line, then resume", async ({
   await open(p).click();
   await button(box(p), "Tạm dừng").click();
   await expect(p.getByText("Mục tiêu đang tạm dừng")).toBeVisible();
-  await expect(p.getByText("Tuần này 0 trên 3.000 tiếng")).toHaveCount(0);
+  await expect(p.getByText("Tuần này 0 trên 2.143 tiếng")).toHaveCount(0);
   await open(p).click();
   await expect(button(box(p), "Tạm dừng")).toHaveCount(0);
   await button(box(p), "Tiếp tục").click();
-  await expect(p.getByText("Tuần này 0 trên 3.000 tiếng")).toBeVisible();
+  await expect(p.getByText("Tuần này 0 trên 2.143 tiếng")).toBeVisible();
   expect(
     (await calls(p, "jourGoalPausedSet")).map(({ paused }) => paused),
   ).toEqual([true, false]);
@@ -151,7 +151,7 @@ test("case 5: a new weekly number waits for Monday", async ({ page: p }) => {
   await expect(
     p.getByText("Đã hẹn 2.000 tiếng mỗi tuần từ 07/12."),
   ).toBeVisible();
-  await expect(p.getByText("Tuần này 0 trên 3.000 tiếng")).toBeVisible();
+  await expect(p.getByText("Tuần này 0 trên 2.143 tiếng")).toBeVisible();
   await open(p).click();
   await expect(
     box(p).getByText("Tuần này vẫn 3.000. Đã hẹn 2.000 từ 07/12."),
@@ -177,6 +177,7 @@ test("case 5d: the week names the days taken out for recording being off", async
           patch: {
             target: 1500,
             days: [
+              { ...day(0, "measured", 0), day: "2026-11-30" },
               day(1, "recording_off", null),
               day(2, "measured", 600),
               day(3, "recording_off", null),
@@ -247,3 +248,169 @@ for (const [where, scope, text] of [
     await button(p, "Bật lại ở Cài đặt › Dữ liệu").click();
     await expect(p).toHaveURL(/#\/settings\/data$/);
   });
+
+const line = (p) => p.getByText(/^Tuần này \d/);
+const at = (p, day) =>
+  p.clock.setFixedTime(new Date(`2026-12-${day}T10:00:00+07:00`));
+
+test("case 5e: a weekly goal set on Friday says the week is counted from Friday", async ({
+  page: p,
+}) => {
+  await at(p, 18);
+  await p.goto(url);
+  await open(p).click();
+  const note = box(p).getByText("Tuần này tính từ hôm nay", { exact: false });
+  await pick(p, "Tuần");
+  await expect(note).toHaveCount(0);
+  await box(p).getByLabel("Số tiếng mỗi tuần").fill("3000");
+  await expect(note).toHaveText(
+    "Tuần này tính từ hôm nay, 1.286 tiếng cho 3 ngày. Từ 21/12 là 3.000.",
+  );
+  await pick(p, "Ngày");
+  await expect(note).toHaveCount(0);
+  await pick(p, "Tuần");
+  await button(box(p), "Lưu").click();
+  await expect(line(p)).toHaveText(
+    "Tuần này 0 trên 1.286 tiếng · tuần đầu, tính từ 18/12",
+  );
+  await at(p, 21);
+  await p.reload();
+  await expect(line(p)).toHaveText("Tuần này 0 trên 3.000 tiếng");
+});
+
+test("case 5e: on Monday the week is whole; three paused days are named", async ({
+  page: p,
+}) => {
+  await at(p, 14);
+  await p.goto(url);
+  await open(p).click();
+  await pick(p, "Tuần");
+  await box(p).getByLabel("Số tiếng mỗi tuần").fill("3000");
+  await expect(
+    box(p).getByText("Tuần này tính từ hôm nay", { exact: false }),
+  ).toHaveCount(0);
+  await button(box(p), "Lưu").click();
+  await expect(line(p)).toHaveText("Tuần này 0 trên 3.000 tiếng");
+  await at(p, 15);
+  await p.reload();
+  await open(p).click();
+  await button(box(p), "Tạm dừng").click();
+  await expect(p.getByText("Mục tiêu đang tạm dừng")).toBeVisible();
+  await at(p, 18);
+  await p.reload();
+  await open(p).click();
+  await button(box(p), "Tiếp tục").click();
+  await expect(line(p)).toHaveText(
+    "Tuần này 0 trên 1.715 tiếng · đã trừ 3 ngày tạm dừng",
+  );
+});
+
+const COUNTED =
+  "Tính lúc gõ và sửa. Ngừng tay quá một phút thì khoảng đó không tính.";
+
+test("cases 2c, 5f: the dialog says how minutes and words are counted", async ({
+  page: p,
+}) => {
+  await p.goto(url);
+  await open(p).click();
+  const typed = box(p).getByText("Chỉ tính chữ gõ trong app.");
+  await expect(typed).toBeVisible();
+  await expect(box(p).getByText(COUNTED)).toHaveCount(0);
+  await pick(p, "Phút");
+  await expect(box(p).getByText(COUNTED)).toBeVisible();
+  await expect(typed).toHaveCount(0);
+});
+
+test("cases 2c, 5f: the output help says the same and explains a zero", async ({
+  page: p,
+}) => {
+  await p.goto(url);
+  await p.getByRole("tab", { name: "Sản lượng", exact: true }).click();
+  await button(p, "Chi tiết cách đọc").click();
+  await expect(p.getByText(COUNTED, { exact: false })).toBeVisible();
+  await expect(
+    p.getByText(
+      "0 là đã đo mà không gõ thêm; chữ dán hay nhập từ tệp không tính.",
+      { exact: false },
+    ),
+  ).toBeVisible();
+});
+
+// Ca 5g: lõi im lặng. Giữ câu trả lời rồi tua đồng hồ quá hạn chờ.
+const silence = async (p, command, callNumber = 1) => {
+  await ipc(p).hold(command, callNumber);
+  return () => expect.poll(() => ipc(p).held()).toHaveLength(1);
+};
+const DEADLINE = 15_000;
+const retry = (p) => button(p, "Thử lại");
+
+test.describe("case 5g: the core stays silent", () => {
+  test.beforeEach(async ({ page: p }) => {
+    await p.clock.install({ time: new Date("2026-12-02T10:00:00+07:00") });
+    await p.goto(url);
+  });
+
+  test("saving a goal times out and is sent again with the same op_id", async ({
+    page: p,
+  }) => {
+    const held = await silence(p, "jourGoalCreate");
+    await open(p).click();
+    await button(box(p), "Lưu").click();
+    await held();
+    await expect(open(p)).toBeDisabled();
+    await p.clock.runFor(DEADLINE);
+    await retry(box(p)).click();
+    await expect(p.getByText("Hôm nay 0 trên 800 tiếng")).toBeVisible();
+    const sent = await calls(p, "jourGoalCreate");
+    expect(sent).toHaveLength(2);
+    expect(sent[1]).toEqual(sent[0]);
+  });
+
+  test("undo times out and is sent again with the same op_id", async ({
+    page: p,
+  }) => {
+    await open(p).click();
+    await button(box(p), "Lưu").click();
+    await expect(p.getByText("Hôm nay 0 trên 800 tiếng")).toBeVisible();
+    const held = await silence(p, "jourGoalArchive");
+    await button(p, "Hoàn tác").click();
+    await held();
+    await p.clock.runFor(DEADLINE);
+    await retry(p).click();
+    await expect(p.getByText("Hôm nay 0 trên 800 tiếng")).toHaveCount(0);
+    await expect(open(p)).toBeEnabled();
+    const sent = await calls(p, "jourGoalArchive");
+    expect(sent).toHaveLength(2);
+    expect(sent[1]).toEqual(sent[0]);
+  });
+
+  test("reading goals times out and can be read again", async ({ page: p }) => {
+    await expect(open(p)).toBeEnabled();
+    const held = await silence(p, "jourGoalList", 2);
+    await p.evaluate(() => globalThis.dispatchEvent(new Event("focus")));
+    await held();
+    await p.clock.runFor(DEADLINE);
+    await expect(p.getByText("Không đọc được mục tiêu viết.")).toBeVisible();
+    await retry(p).click();
+    await expect(open(p)).toBeEnabled();
+    await expect(p.getByText("Không đọc được mục tiêu viết.")).toHaveCount(0);
+  });
+
+  test("a milestone times out and is sent again with the same op_id", async ({
+    page: p,
+  }) => {
+    await p.getByRole("tab", { name: "Cột mốc", exact: true }).click();
+    const held = await silence(p, "jourMilestoneCreate");
+    await button(p, "Tạo cột mốc…").click();
+    await p.getByLabel("Tên cột mốc").fill("Xong nháp");
+    await button(p, "Lưu cột mốc").click();
+    await held();
+    await p.clock.runFor(DEADLINE);
+    await retry(p).click();
+    await expect(p.getByText("Xong nháp").first()).toBeVisible();
+    await expect(retry(p)).toHaveCount(0);
+    const sent = await calls(p, "jourMilestoneCreate");
+    expect(sent).toHaveLength(2);
+    expect(sent[1]).toEqual(sent[0]);
+  });
+});

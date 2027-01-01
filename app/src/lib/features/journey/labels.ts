@@ -2,11 +2,14 @@
 import type { JourOutputAmounts } from "../../types/gen/JourOutputAmounts";
 import type { GoalChange, SimpleGoal } from "./goals";
 import { periodCount } from "./period-count";
+import type { JourGoalDayStatus } from "../../types/gen/JourGoalDayStatus";
 import type { JourGoalProgressGetRes } from "../../types/gen/JourGoalProgressGetRes";
+import { PARAMS } from "../../types/gen/params";
 import { t } from "../../i18n/translate";
 import {
   scopeVolume,
   localDay,
+  nextPeriodStart,
   sessionDoc,
   toMinutes,
   type DayRange,
@@ -159,6 +162,37 @@ export function goalMessage(change: GoalChange, today: string): string {
     : t("journey.goal.kept_done", { target: targetText(goal, goal.target) });
 }
 
+// Phút viết được tính thế nào; ngưỡng ngừng tay lấy từ tham số, không viết cứng (P-F51, ca 2c).
+export function activeTimeText(
+  seconds: number = PARAMS.phien.cap_thao_tac_tich_cuc,
+): string {
+  const gap =
+    seconds === 60
+      ? t("journey.active_time.one_minute")
+      : seconds % 60 === 0
+        ? t("journey.active_time.minutes", { count: seconds / 60 })
+        : t("journey.active_time.seconds", { count: seconds });
+  return t("journey.active_time", { gap });
+}
+
+// Tuần đầu của mục tiêu đặt giữa tuần: chỉ tiêu chia theo số ngày còn lại, làm tròn lên như lõi. Thứ Hai thì `null`.
+export function firstWeekText(
+  measure: SimpleGoal["measure"],
+  target: number,
+  today: string,
+): string | null {
+  const monday = nextPeriodStart("week", today);
+  const days = (Date.parse(monday) - Date.parse(today)) / 86_400_000;
+  if (days === 7) return null;
+  return t("journey.goal.first_week_note", {
+    count: formatNumber(Math.ceil((target * days) / 7)),
+    unit: t(`journey.goal.unit.${measure}`),
+    days,
+    day: dayLabel(monday, today),
+    target: formatNumber(target),
+  });
+}
+
 // Dòng mục tiêu trên danh sách Phiên. Kỳ tuần cộng các ngày đã đo; ngày tắt ghi lõi đã trừ khỏi chỉ tiêu thì nói ra.
 export function goalLineText(
   { measure, period_kind }: SimpleGoal,
@@ -187,13 +221,20 @@ export function goalLineText(
       unit: t(`journey.goal.unit.${measure}`),
     },
   );
-  const off = progress.days.filter(
-    ({ status }) => status === "recording_off",
-  ).length;
+  const daysWith = (wanted: JourGoalDayStatus) =>
+    progress.days.filter(({ status }) => status === wanted).length;
+  const off = daysWith("recording_off");
+  const paused = daysWith("paused");
+  // Ngày trước khi đặt mục tiêu không có trong kỳ, nên chỉ tiêu tuần đầu nhỏ hơn số đã đặt: nói tính từ ngày nào.
+  const first = progress.days[0]?.day;
   return [
     text,
     ...(count.partial ? [t("journey.goal.partly_measured")] : []),
+    ...(period_kind === "week" && first > progress.start_day
+      ? [t("journey.goal.first_week", { day: dayLabel(first, day) })]
+      : []),
     ...(off ? [t("journey.goal.days_off", { count: off })] : []),
+    ...(paused ? [t("journey.goal.days_paused", { count: paused })] : []),
   ].join(" · ");
 }
 

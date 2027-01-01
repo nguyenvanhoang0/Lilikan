@@ -25,7 +25,13 @@
     type SimplePeriod,
   } from "./goals";
   import { nextPeriodStart } from "./journey";
-  import { dayLabel, formatNumber, targetText } from "./labels";
+  import {
+    activeTimeText,
+    dayLabel,
+    firstWeekText,
+    formatNumber,
+    targetText,
+  } from "./labels";
 
   interface Props {
     // Mọi mục tiêu đọc được; hộp tự chọn mục tiêu của Truyện.
@@ -124,6 +130,14 @@
         )
       : undefined,
   );
+
+  // Mục tiêu tuần mới đặt giữa tuần: nói trước chỉ tiêu của tuần này (MD-347). Số chưa hợp lệ thì chưa nói.
+  const firstWeek = $derived.by(() => {
+    const target = parseTarget(value);
+    return period === "week" && !same && target !== null
+      ? firstWeekText(measure, target, today)
+      : null;
+  });
 
   // Số điền sẵn được bôi chọn khi mở, để gõ là thay chứ không nối vào (HD-417). Mở lại sau lỗi thì giữ con trỏ.
   onMount(() => {
@@ -263,6 +277,12 @@
           }}
         />
       </div>
+      {#if firstWeek}<p role="status">{firstWeek}</p>{/if}
+      <p>
+        {measure === "minutes"
+          ? activeTimeText()
+          : t("journey.goal.typed_only")}
+      </p>
       <p>{t(onlist ? "journey.goal.note" : "journey.goal.live_note")}</p>
       {#if goal && !same}
         <p role="status">

@@ -171,6 +171,11 @@ type PublicationState = Pick<
   PubStoryProgressGetRes,
   "records" | "targets" | "readiness" | "untargeted"
 >;
+// Mục tiêu kèm các đoạn chỉ tiêu theo ngày bắt đầu, như `journey_goal_periods`; đoạn sau thay đoạn trước từ ngày của nó.
+type SampleGoal = JourGoal & {
+  segments?: { start_day: string; target: number; paused: boolean }[];
+};
+
 interface SampleState {
   // Điều đã bỏ qua ở cột Kiểm tra, kèm ngữ cảnh chứa nó (phiếu P-E27).
   checkDismissals?: { context_id: ContextId; item: CheckDismissal }[];
@@ -179,7 +184,7 @@ interface SampleState {
   marks?: SampleMark[];
   gathers?: Record<string, SampleGather>;
   termBook?: TermBook;
-  goals?: JourGoal[];
+  goals?: SampleGoal[];
   goalPins?: string[];
   wiki?: WikiProfileGetRes[];
   wikiShares?: SampleWikiShare[];
@@ -1102,7 +1107,7 @@ export function sampleCommands(
   };
   const goals = (state.goals ??= []);
   const goalPins = (state.goalPins ??= []);
-  function goalById(id: string): JourGoal {
+  function goalById(id: string): SampleGoal {
     const item = goals.find((g) => g.goal_id === id);
     if (!item) fail("notfound.object");
     return item;
@@ -1125,12 +1130,37 @@ export function sampleCommands(
     return days;
   }
   // Đọc không chốt đoạn đã hẹn.
-  function goalAt(goal: JourGoal, day: string): JourGoal {
+  function goalAt(stored: SampleGoal, day: string): JourGoal {
+    const goal = { ...stored };
+    delete goal.segments;
     return goal.state === "active" &&
       goal.waiting &&
       goal.waiting.start_day <= day
       ? { ...goal, target: goal.waiting.target, waiting: null }
       : goal;
+  }
+  // Các ngày của kỳ có mục tiêu, kèm đoạn chỉ tiêu đang áp; ngày trước khi đặt mục tiêu không có, như lõi.
+  function scheduledDays(goal: SampleGoal, period: readonly string[]) {
+    const { waiting, state: goalState, segments } = goal;
+    const due =
+      waiting && goalState === "active" ? [{ ...waiting, paused: false }] : [];
+    // Mục tiêu dựng sẵn không kèm đoạn thì coi như đã có từ trước kỳ.
+    const applied = segments ?? [
+      { start_day: "", target: goal.target, paused: goalState === "paused" },
+    ];
+    return period.flatMap((day) => {
+      const segment = [...applied, ...due].findLast(
+        ({ start_day }) => start_day <= day,
+      );
+      return segment ? [{ day, ...segment }] : [];
+    });
+  }
+  // Chốt đoạn đã tới ngày hẹn trước một lượt ghi, như lõi.
+  function settleGoal(goal: SampleGoal, today: string): void {
+    const { waiting } = goal;
+    if (goal.state === "active" && waiting && waiting.start_day <= today)
+      goal.segments?.push({ ...waiting, paused: false });
+    Object.assign(goal, goalAt(goal, today));
   }
   const { draftEntered, ...ideas } = sampleIdeas(
     storage,
@@ -1344,15 +1374,18 @@ export function sampleCommands(
       })),
     jourGoalProgressGet: ({ goal_id, day }) =>
       libraryRead(() => {
-        const goal = goalAt(goalById(goal_id), day);
-        const { target } = goal;
-        const paused = goal.state === "paused";
-        const days = goalDays(goal, day);
+        const goal = goalById(goal_id);
+        const period = goalDays(goal, day);
+        const days = scheduledDays(goal, period);
+        // Chỉ tiêu chia theo số ngày có mục tiêu và không tạm dừng, làm tròn lên một lần (`prorated_target`).
+        const weighted = days
+          .filter(({ paused }) => !paused)
+          .reduce((sum, { target }) => sum + target, 0);
         return {
-          start_day: days[0] ?? day,
-          end_day: days.at(-1) ?? day,
-          target,
-          days: days.map((item) => ({
+          start_day: period[0] ?? day,
+          end_day: period.at(-1) ?? day,
+          target: Math.ceil(weighted / period.length),
+          days: days.map(({ day: item, target, paused }) => ({
             day: item,
             segment_target: target,
             value: paused ? null : 0,
@@ -1360,7 +1393,15 @@ export function sampleCommands(
           })),
         };
       }),
-    jourGoalCreate: ({ op_id, measure, period, scope, target, pin }) =>
+    jourGoalCreate: ({
+      op_id,
+      start_day,
+      measure,
+      period,
+      scope,
+      target,
+      pin,
+    }) =>
       once(op_id, () => {
         goals.push({
           goal_id: op_id,
@@ -1372,6 +1413,7 @@ export function sampleCommands(
           state: "active",
           waiting: null,
           created_utc_ms: Date.now(),
+          segments: [{ start_day, target, paused: false }],
         });
         if (pin) goalPins.push(op_id);
         return { goal_id: op_id };
@@ -1381,21 +1423,21 @@ export function sampleCommands(
         const goal = goalById(goal_id);
         const next = new Date(goalDays(goal, today).at(-1) ?? today);
         next.setUTCDate(next.getUTCDate() + 1);
-        Object.assign(goal, goalAt(goal, today), {
-          waiting: {
-            target,
-            start_day: effective_day ?? next.toISOString().slice(0, 10),
-          },
-        });
+        settleGoal(goal, today);
+        goal.waiting = {
+          target,
+          start_day: effective_day ?? next.toISOString().slice(0, 10),
+        };
         return {};
       }),
     jourGoalPausedSet: ({ op_id, goal_id, today, paused }) =>
       once(op_id, () => {
         const goal = goalById(goal_id);
         // Tiếp tục thì nhận chỉ tiêu đã tới ngày hẹn, như lõi.
-        if (!paused)
-          Object.assign(goal, goalAt({ ...goal, state: "active" }, today));
+        if (!paused) goal.state = "active";
+        settleGoal(goal, today);
         goal.state = paused ? "paused" : "active";
+        goal.segments?.push({ start_day: today, target: goal.target, paused });
         return {};
       }),
     jourGoalArchive: ({ op_id, goal_id }) =>
