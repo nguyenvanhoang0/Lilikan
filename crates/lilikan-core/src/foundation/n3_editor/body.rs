@@ -5,7 +5,7 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use super::{
-    DocTarget, DocWrite, Editor, SaveKind, anchor::AnchorSaveHook, n4_versions, read_context_scope,
+    DocTarget, DocWrite, Editor, SaveKind, anchor::AnchorSaveHook, n4_versions, read_context_owner,
 };
 use crate::common::{UtcMs, error::AppError, id::OpId};
 
@@ -15,10 +15,10 @@ pub struct BodyRevision {
     pub content: Value,
 }
 
-/// Đọc đầu làm việc của Doc body, kể cả Doc đang Lưu trữ.
+/// Đọc đầu làm việc của Doc body, kể cả khi Doc hay cả Truyện đang ở Lưu trữ.
 /// Phần sở hữu nghiệp vụ quyết định có cho đọc bản Lưu trữ tại đích này hay không.
 pub fn read(conn: &Connection, target: DocTarget) -> Result<BodyRevision, AppError> {
-    read_context_scope(conn, target.context_id)?;
+    read_context_owner(conn, target.context_id)?;
     require_body(conn, target)?;
     let revision = n4_versions::read_working_revision(conn, target.context_id, target.doc_id)?;
     Ok(BodyRevision {

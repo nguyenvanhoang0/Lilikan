@@ -11,8 +11,9 @@
   import { viewState, type ViewState } from "../../shell/view-state";
   import type { TrTermListReq } from "../../types/gen/TrTermListReq";
   import type { TrTermListRes } from "../../types/gen/TrTermListRes";
+  import { viewMemory } from "../../ui/list-reader/view-memory";
   import TermsPage from "./TermsPage.svelte";
-  import type { TermCommands } from "./terms";
+  import { listView, type TermCommands } from "./terms";
 
   // Số mục đã duyệt ở tình huống «nhiều», như A28.
   const MANY = 296;
@@ -37,7 +38,26 @@
     return book;
   }
 
+  // Tình huống «không khớp» mở sẵn với chữ đang tìm; tình huống khác không giữ chữ của lần xem trước.
+  function rememberQuery(state: ViewState): void {
+    if (!story) return;
+    const view = listView(story.story_id, {
+      source_lang: "vi",
+      target_lang: "en",
+    });
+    viewMemory.delete(view);
+    if (state === "no_match")
+      viewMemory.set(view, {
+        collapsed: [],
+        selected: [],
+        scrollTop: 0,
+        query: "xyz",
+        reading: false,
+      });
+  }
+
   function commandsFor(state: ViewState): TermCommands {
+    rememberQuery(state);
     const book = bookFor(state);
     // Lỗi đọc của mẫu chỉ có ở lượt đầu, để «Thử lại» đưa về bình thường.
     let failing = state === "busy" || state === "locked";
@@ -81,7 +101,6 @@
       story={story.story_id}
       {onback}
       readOnly={situation === "read_only"}
-      initialQuery={situation === "no_match" ? "xyz" : ""}
     />
   {/if}
 {/key}

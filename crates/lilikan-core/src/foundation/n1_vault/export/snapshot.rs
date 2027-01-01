@@ -49,8 +49,8 @@ pub(super) struct Manifest {
 }
 
 pub(super) struct Snapshot {
-    manifest: Manifest,
-    items: Vec<(ChapterId, Item)>,
+    pub(super) manifest: Manifest,
+    pub(super) items: Vec<(ChapterId, Item)>,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -153,6 +153,7 @@ pub(super) fn leftover_files(
     conn: &Connection,
     job_id: Uuid,
     manifest: &Manifest,
+    names: &[String],
 ) -> Result<Vec<String>, AppError> {
     let selection = &manifest.selection;
     let jobs = conn
@@ -188,10 +189,7 @@ pub(super) fn leftover_files(
     if earlier.is_empty() {
         return Ok(Vec::new());
     }
-    let mut current = HashSet::new();
-    for index in 0..manifest.item_count {
-        current.insert(folded(&Item::load(conn, job_id, index)?.file_name));
-    }
+    let current: HashSet<_> = names.iter().map(|name| folded(name)).collect();
     let mut leftovers = Vec::new();
     for (name, hashes) in earlier {
         if current.contains(&folded(&name)) {
@@ -263,20 +261,25 @@ pub(super) fn release_content(tx: &Transaction<'_>, job_id: Uuid) -> Result<(), 
     Ok(())
 }
 
-fn select_context(conn: &Connection, selection: &Selection) -> Result<ContextId, AppError> {
+/// Truyện ở Lưu trữ trả `notfound.archived`, đã xóa trả `notfound.object`.
+pub(super) fn require_active_story(conn: &Connection, story_id: StoryId) -> Result<(), AppError> {
     let story = conn
         .query_row(
             "SELECT lifecycle FROM objects WHERE object_id = ?1 AND kind = 'story'
              AND presence = 'present'",
-            [selection.story_id.to_bytes()],
+            [story_id.to_bytes()],
             |row| row.get::<_, String>(0),
         )
         .optional()?;
     match story.as_deref() {
-        Some("active") => {}
-        Some("archived") => return Err(AppError::new("notfound.archived")),
-        _ => return Err(AppError::new("notfound.object")),
+        Some("active") => Ok(()),
+        Some("archived") => Err(AppError::new("notfound.archived")),
+        _ => Err(AppError::new("notfound.object")),
     }
+}
+
+fn select_context(conn: &Connection, selection: &Selection) -> Result<ContextId, AppError> {
+    require_active_story(conn, selection.story_id)?;
 
     let context = conn
         .query_row(

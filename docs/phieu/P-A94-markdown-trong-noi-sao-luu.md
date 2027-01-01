@@ -14,9 +14,9 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/export/files.rs` | dòng 30–205 | 30–205 | 571 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/export/files.rs` | dòng 30–205 | 30–205 | 576 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/export/markdown.rs` | dòng 1–110 | 1–110 | 418 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 57–240 | 57–240 | 672 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 57–240 | 57–240 | 692 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/backup/runner.rs` | dòng 92–257 | 92–257 | 510 |
 | 5 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 600–620 | 600–620 | 395 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 65–186 | 65–186 | 427 |

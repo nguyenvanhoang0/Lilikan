@@ -6,7 +6,7 @@ use ts_rs::TS;
 use uuid::Uuid;
 
 use super::{
-    read_expected_tip, read_version_tip, read_working_revision,
+    VersionHook, read_expected_tip, read_version_tip, read_working_revision,
     storage::{Head, optional_uuid_at, read_head, uuid_at},
 };
 use crate::{
@@ -52,6 +52,16 @@ pub fn ver_create_undo(
     req: VerCreateUndoReq,
     now: UtcMs,
 ) -> Result<VerCreateUndoRes, AppError> {
+    ver_create_undo_with_hooks(editor, req, now, &[])
+}
+
+/// [`ver_create_undo`] cho phiên bản tạo bằng `ver_create_with_hooks`, với cùng danh sách mô-đun.
+pub fn ver_create_undo_with_hooks(
+    editor: &Editor,
+    req: VerCreateUndoReq,
+    now: UtcMs,
+    hooks: &[&dyn VersionHook],
+) -> Result<VerCreateUndoRes, AppError> {
     let target = DocTarget {
         context_id: req.context_id,
         doc_id: req.doc_id,
@@ -60,6 +70,9 @@ pub fn ver_create_undo(
         let head = read_head(tx, req.context_id, req.doc_id)?;
         let mut write = RestoreWrite::Replay;
         if let Some(created) = read_created(tx, &req)? {
+            for hook in hooks {
+                hook.undo_created(tx, req.context_id, req.doc_id, req.version_id)?;
+            }
             check_unused(tx, &head, &created)?;
             if head.working_revision_id == created.revision_id {
                 let destination =

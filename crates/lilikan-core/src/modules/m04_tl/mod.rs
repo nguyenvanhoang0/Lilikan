@@ -151,6 +151,19 @@ impl crate::foundation::n2_library::ReviewTargetNames for TimelineReviewNames {
             "SELECT ctx,id,title FROM targets JOIN tl_scenes ON scene_id=id AND context_id=ctx",
         )
     }
+    fn archived_scenes(
+        &self,
+        conn: &rusqlite::Connection,
+        targets: &[crate::foundation::n2_library::ReviewTarget],
+    ) -> Result<
+        std::collections::HashMap<
+            crate::foundation::n2_library::ReviewTarget,
+            crate::foundation::n2_library::ArchivedScene,
+        >,
+        crate::common::error::AppError,
+    > {
+        self.read_archived_scenes(conn, targets)
+    }
 }
 
 /// Arc trong danh sách Lưu trữ: tên và số thành viên (phiếu P-G30). Đọc được cả khi Timeline tắt.

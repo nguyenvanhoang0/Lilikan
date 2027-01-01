@@ -14,6 +14,13 @@ pub(in super::super) struct Start {
     pub(in super::super) chapter: Option<[u8; 16]>,
     pub(in super::super) scene: Option<[u8; 16]>,
 }
+/// Phần sửa được của một lần giữ. Trống bậc là rời hệ.
+#[derive(Debug, Clone, PartialEq)]
+pub struct HoldingValue {
+    pub rank_id: Option<String>,
+    pub from: Bound,
+    pub only_here: bool,
+}
 impl Ranks<'_, '_> {
     fn active(&self, scope: Uuid, object: Uuid, kind: &str, field: &str) -> Result<(), AppError> {
         let sql =
@@ -131,6 +138,20 @@ impl Ranks<'_, '_> {
             )
             .optional()?)
     }
+    fn value(&self, h: Uuid) -> Result<HoldingValue, AppError> {
+        Ok(self.tx.query_row(
+            "SELECT rank_id,from_mode,from_chapter_id,from_scene_id,from_world_min,only_here FROM
+            rel_rank_holdings WHERE holding_id=?",
+            [h.as_bytes()],
+            |r| {
+                Ok(HoldingValue {
+                    rank_id: r.get(0)?,
+                    from: read::bound(r, 1)?,
+                    only_here: r.get(5)?,
+                })
+            },
+        )?)
+    }
     /// Ghi bậc hoặc rời hệ. Gửi lại cùng ý định trả ID cũ, trùng mốc trả conflict.state.
     /// `only_here` là «Chỉ trong Chương này»: mốc phải là Chương, và là một hàng riêng cạnh hàng
     /// thường của Chương đó.
@@ -159,19 +180,10 @@ impl Ranks<'_, '_> {
         // MHT-06: so ý định đã lưu trước khi kiểm loại của một lượt ghi mới.
         if let Some((_, _, stored_holder)) = old {
             self.same_profile(scope, holder, stored_holder, "holder_id")?;
-            let (stored, bound, flag) = self.tx.query_row(
-                "SELECT rank_id,from_mode,from_chapter_id,from_scene_id,from_world_min,only_here FROM
-            rel_rank_holdings WHERE holding_id=?",
-                [h.as_bytes()],
-                |r| {
-                    Ok((
-                        r.get::<_, Option<String>>(0)?,
-                        read::bound(r, 1)?,
-                        r.get::<_, bool>(5)?,
-                    ))
-                },
-            )?;
-            return if stored.as_deref() == rank && bound == from && flag == only_here {
+            let stored = self.value(h)?;
+            return if (stored.rank_id.as_deref(), stored.from, stored.only_here)
+                == (rank, from, only_here)
+            {
                 Ok(h)
             } else {
                 Err(conflict())
@@ -211,8 +223,35 @@ impl Ranks<'_, '_> {
         from: Bound,
         only_here: bool,
     ) -> Result<(), AppError> {
+        let next = HoldingValue {
+            rank_id: rank.map(Into::into),
+            from,
+            only_here,
+        };
+        self.edit_holding_seen(h, next, None)
+    }
+    /// Như `edit_holding`. Kho đã bằng `next` là thành công; khác `seen` trả conflict.stale.
+    pub fn edit_holding_seen(
+        &self,
+        h: Uuid,
+        next: HoldingValue,
+        seen: Option<&HoldingValue>,
+    ) -> Result<(), AppError> {
         let (context, s, holder) = self.target(h)?.ok_or_else(missing)?;
         let (scope, kind) = self.system(s, true)?;
+        let stored = self.value(h)?;
+        if stored == next {
+            return Ok(());
+        }
+        if seen.is_some_and(|seen| *seen != stored) {
+            return Err(AppError::new("conflict.stale"));
+        }
+        let HoldingValue {
+            rank_id,
+            from,
+            only_here,
+        } = next;
+        let rank = rank_id.as_deref();
         self.holder(scope, holder, &[&kind], "holder_id")?;
         if let Some(rank) = rank {
             self.sort(s, rank)?;

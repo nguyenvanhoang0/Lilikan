@@ -1,15 +1,20 @@
 //! M10 · Đối chiếu bản dịch. Lưu quan hệ nguồn theo mốc bất biến của N4.
 
+mod clear;
 mod codec;
 mod comparison;
 mod context;
 mod create;
 mod language;
+mod placement;
 mod review;
 mod source;
+mod story_status;
 mod terms;
 mod types;
+mod versions;
 
+pub use clear::{clear_source, undo_clear_source};
 pub use codec::{TR_CODEC_NAME, TrPackageCodec};
 pub use comparison::{list_sources, list_translations, list_unlinked_drafts};
 pub use context::{
@@ -17,8 +22,10 @@ pub use context::{
 };
 pub use create::create_translation;
 pub use language::TranslationLinks;
+pub use placement::TranslationPlaces;
 pub use review::{record_review, undo_review};
 pub use source::set_source;
+pub use story_status::story_status;
 pub use terms::{
     Term, TermInput, TrTermListReq, TrTermListRes, TrTermMissingListReq, TrTermMissingListRes,
     TrTermMissingProfile, TrTermPair, TrTermPairCount, TrTermProfile, TrTermRemoveReq,
@@ -28,11 +35,15 @@ pub use terms::{
 };
 pub use types::{
     ActiveSource, CreateTranslationReq, ExternalSource, RecordReviewReq, SetSourceReq,
-    SourceReference, SourceReview, SourceStatus, SourceVersion, TrDraftListReq, TrDraftListRes,
-    TrReviewRecordReq, TrReviewRecordRes, TrReviewUndoReq, TrReviewUndoRes, TrSourceListReq,
-    TrSourceListRes, TrSourceSetReq, TrSourceSetRes, TrTranslationCreateRes, TrTranslationListReq,
-    TrTranslationListRes, Translation, UnlinkedDraft, VersionSource,
+    SourceReference, SourceReview, SourceStatus, SourceVersion, TrChapterTranslations,
+    TrDraftListReq, TrDraftListRes, TrReviewRecordReq, TrReviewRecordRes, TrReviewUndoReq,
+    TrReviewUndoRes, TrSourceClearReq, TrSourceClearRes, TrSourceClearUndoReq,
+    TrSourceClearUndoRes, TrSourceListReq, TrSourceListRes, TrSourceSetReq, TrSourceSetRes,
+    TrStoryStatusReq, TrStoryStatusRes, TrStoryTranslation, TrTranslationCreateRes,
+    TrTranslationListReq, TrTranslationListRes, TrTranslationStatus, Translation, UnlinkedDraft,
+    VersionSource,
 };
+pub use versions::TranslationVersions;
 
 use rusqlite::{Connection, OptionalExtension, params};
 

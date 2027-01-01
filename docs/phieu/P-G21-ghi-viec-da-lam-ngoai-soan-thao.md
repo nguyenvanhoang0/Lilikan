@@ -20,7 +20,7 @@
 | 5 | `docs/phat-trien/sqlite/journal/m08_journey/0001_khoi_tao.sql` | dòng 55–68 | 55–68 | 58 |
 | 6 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 112–158 | 112–158 | 141 |
 | 7 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 180–220 | 180–220 | 119 |
-| 8 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 380–470 | 380–470 | 183 |
+| 8 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 380–470 | 380–470 | 203 |
 | 9 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 20–45 | 20–45 | 133 |
 | 10 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 260–290 | 260–290 | 116 |
 | 11 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 225–270 | 225–270 | 121 |

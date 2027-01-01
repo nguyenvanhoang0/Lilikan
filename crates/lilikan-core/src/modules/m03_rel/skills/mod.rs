@@ -15,11 +15,13 @@ use crate::{
     },
 };
 use rusqlite::{OptionalExtension, Transaction};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
+mod changes;
 mod learned;
 mod read_model;
-pub use learned::SkillRecord;
+pub use changes::{SkillFields, SkillUses};
 pub(super) use learned::can_learn;
+pub use learned::{LearnedRow, SkillRecord};
 pub use read_model::*;
 
 /// Cổng cây kỹ năng, dùng chung cách xếp mốc với cấp bậc.
@@ -152,7 +154,8 @@ impl<'a, 'db> Skills<'a, 'db> {
         )?;
         Ok(())
     }
-    /// Lưu trữ hoặc khôi phục qua N1, giữ nguyên hàng đã học. Cây thiếu trả notfound.object.
+    /// Lưu trữ hoặc khôi phục qua N1, giữ nguyên hàng đã học. Đã đúng trạng thái
+    /// thì thành công. Cây thiếu trả notfound.object.
     pub fn set_skill_tree_archived(
         &self,
         tree: Uuid,
@@ -162,6 +165,9 @@ impl<'a, 'db> Skills<'a, 'db> {
     ) -> Result<(), AppError> {
         let row = self.tree(tree, false)?;
         self.ranks.enabled(row.scope, true)?;
+        if row.archived == archived {
+            return Ok(());
+        }
         let req = archive::ArchiveOperation {
             op_id,
             root_object_id: tree,
@@ -242,14 +248,8 @@ impl<'a, 'db> Skills<'a, 'db> {
         self.tree(tree, true)?;
         self.node(tree, node)?;
         let key = params![tree.as_bytes(), node];
-        if self
-            .tx
-            .prepare(
-                "SELECT 1 FROM rel_skill_learned WHERE tree_id=?1 AND node_id=?2 UNION ALL
-                 SELECT 1 FROM rel_skill_prereqs WHERE tree_id=?1 AND requires_node_id=?2",
-            )?
-            .exists(key)?
-        {
+        let uses = self.skill_uses(tree, node)?;
+        if !uses.learned.is_empty() || !uses.dependents.is_empty() {
             return Err(conflict());
         }
         for sql in [
@@ -269,15 +269,41 @@ impl<'a, 'db> Skills<'a, 'db> {
         mode: PrereqMode,
         ids: &[&str],
     ) -> Result<(), AppError> {
+        self.set_prerequisites_seen(tree, node, mode, ids, None)
+    }
+    /// Như `set_prerequisites`, không xét thứ tự mã. Kho đã bằng giá trị gửi lên là thành công;
+    /// khác `seen` trả conflict.stale, `seen` là `Some(None)` khi màn thấy chưa có điều kiện.
+    pub fn set_prerequisites_seen(
+        &self,
+        tree: Uuid,
+        node: &str,
+        mode: PrereqMode,
+        ids: &[&str],
+        seen: Option<Option<&SkillCondition>>,
+    ) -> Result<(), AppError> {
         self.tree(tree, true)?;
         self.node(tree, node)?;
-        let mut unique = HashSet::new();
+        let wanted = changes::edges(mode, ids.iter().copied());
+        if wanted.len() != ids.len() {
+            return Err(invalid("ids"));
+        }
+        let stored = self.stored_edges(tree, node)?;
+        if stored == wanted {
+            return Ok(());
+        }
+        let seen = seen.map(|seen| match seen {
+            Some(c) => changes::edges(c.mode, c.node_ids.iter().map(String::as_str)),
+            None => Default::default(),
+        });
+        if seen.is_some_and(|seen| seen != stored) {
+            return Err(AppError::new("conflict.stale"));
+        }
         for id in ids {
-            if !unique.insert(*id) || !self.has_node(tree, id)? {
+            if !self.has_node(tree, id)? {
                 return Err(invalid("ids"));
             }
         }
-        if self.closes_cycle(tree, node, ids)? {
+        if self.prerequisite_cycle(tree, node, ids)?.is_some() {
             return Err(invalid_fields([("ids", "cycle")]));
         }
         self.tx.execute(
@@ -292,29 +318,5 @@ impl<'a, 'db> Skills<'a, 'db> {
             )?;
         }
         Ok(())
-    }
-    // Đọc cạnh thô, không đòi cùng mode, để ghi đè được nhóm đang trộn.
-    fn closes_cycle(&self, tree: Uuid, node: &str, ids: &[&str]) -> Result<bool, AppError> {
-        let mut requires: HashMap<String, Vec<String>> = HashMap::new();
-        let mut stmt = self
-            .tx
-            .prepare("SELECT node_id,requires_node_id FROM rel_skill_prereqs WHERE tree_id=?")?;
-        for row in stmt.query_map([tree.as_bytes()], |r| Ok((r.get(0)?, r.get(1)?)))? {
-            let (from, to): (String, String) = row?;
-            requires.entry(from).or_default().push(to);
-        }
-        let mut stack = ids.to_vec();
-        let mut seen = HashSet::new();
-        while let Some(next) = stack.pop() {
-            if next == node {
-                return Ok(true);
-            }
-            if seen.insert(next)
-                && let Some(more) = requires.get(next)
-            {
-                stack.extend(more.iter().map(String::as_str));
-            }
-        }
-        Ok(false)
     }
 }
