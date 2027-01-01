@@ -179,13 +179,13 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-169 | 🟠 | Kiểm tra trong lúc viết | Không tắt được từng loại báo, không đổi được ngưỡng, dù A0 đã vẽ; chưa phiếu nào nhận | công tắc đã sửa 30/12: P-E27; ngưỡng riêng ở Kế hoạch đợt 6 |
 | MD-170 | 🟠 | Kiểm tra trong lúc viết | Thành phần văn bản (tỷ lệ thoại, suy nghĩ) đã chốt ở mức Cơ bản mà không phiếu, không đợt nào nhận | TL nhận: Kế hoạch đợt 5 và 6, mục 4 câu 6 |
 | MD-171 | 🟡 | Kiểm tra trong lúc viết | Dòng đoạn dài khuyên «cân nhắc tách đôi», trong khi mục này chỉ nên nêu số | đã sửa 30/12: P-E27 |
-| MD-172 | 🟠 | Tự hiểu app | Trợ giúp tắt đúng lúc kho không mở được, dù trang này ghi «đọc được khi kho đang khóa»; P-F22 và P-E67 trái nhau, sửa trước P-F22 | TL nhận: P-F70 (gộp P-E67) |
+| MD-172 | 🟠 | Tự hiểu app | Trợ giúp tắt đúng lúc kho không mở được, dù trang này ghi «đọc được khi kho đang khóa»; P-F22 và P-E67 trái nhau, sửa trước P-F22 | đã sửa 01/01: P-F70 |
 | MD-173 | 🟠 | Tự hiểu app | Bảng lệnh không có lối mở nào nhìn thấy được, chỉ mở bằng phím; A24 có nút và dòng ở ⋯, chưa phiếu nào nhận | TL nhận: P-F05 |
-| MD-174 | 🟠 | Tự hiểu app | Bảng lệnh không tìm ra Cài đặt, Trợ giúp, Sao lưu, Thư viện, Tìm kiếm; gõ «>» chỉ thấy 8 trong 41 lệnh | TL nhận: P-F70 |
-| MD-175 | 🟠 | Tự hiểu app | Thư viện chức năng đã chốt 02/12 mà không phiếu, không đợt nào nhận | TL nhận: Kế hoạch đợt 5 và 6, mục 4 câu 19 |
-| MD-176 | 🟠 | Tự hiểu app | Hướng dẫn chỉ có bốn câu, chỉ tới mục Ảnh không có, không nói về lấy lại chữ, đổi máy, báo lỗi | TL nhận: P-F70 |
-| MD-177 | 🟡 | Tự hiểu app | «Bản thảo» khi là cả truyện, khi là bài chưa thành Chương: Truyện 40 Chương vẫn ghi «Chưa có bản thảo nào» | TL nhận: P-F70 |
-| MD-178 | 🟡 | Tự hiểu app | Timeline trống không nói Timeline dùng để làm gì | TL nhận: P-F70 |
+| MD-174 | 🟠 | Tự hiểu app | Bảng lệnh không tìm ra Cài đặt, Trợ giúp, Sao lưu, Thư viện, Tìm kiếm; gõ «>» chỉ thấy 8 trong 41 lệnh | đã sửa 01/01: P-F70 |
+| MD-175 | 🟠 | Tự hiểu app | Thư viện chức năng đã chốt 02/12 mà không phiếu, không đợt nào nhận | đã sửa 01/01: P-F70 |
+| MD-176 | 🟠 | Tự hiểu app | Hướng dẫn chỉ có bốn câu, chỉ tới mục Ảnh không có, không nói về lấy lại chữ, đổi máy, báo lỗi | đã sửa 01/01: P-F70 |
+| MD-177 | 🟡 | Tự hiểu app | «Bản thảo» khi là cả truyện, khi là bài chưa thành Chương: Truyện 40 Chương vẫn ghi «Chưa có bản thảo nào» | đã sửa 01/01: P-F70 |
+| MD-178 | 🟡 | Tự hiểu app | Timeline trống không nói Timeline dùng để làm gì | đã sửa 01/01: P-F70 |
 | MD-179 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | WebView2 để mặc định nên báo cáo sập có thể tới Microsoft; chưa phiếu nào đo mạng trên bản cài, còn web sắp viết trang dữ liệu; sửa trước P-W05 | chặn: đã sửa 31/12: P-G42; đo mạng: TL nhận: P-C30 |
 | MD-180 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | App không nói nó ghi gì về tác giả; tắt «Ghi hoạt động» rồi tệp chẩn đoán vẫn ghi giờ mở app | TL nhận: P-F70, P-F51 |
 | MD-181 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Gói một Truyện mang cả bản cũ, ý tưởng, hồ sơ, mục đã cất mà nút xuất không nói; sửa trước P-A90 | TL nhận: P-A90 |
@@ -291,9 +291,9 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-281 | 🟠 | Kiểm tra trong lúc viết | Gõ nhầm tên nhân vật («Hanh», «Hạn» khi có hồ sơ Hạnh) không nơi nào chỉ ra; P-K05, P-E48 không nhận, Kế hoạch đợt 6 chưa có dòng | TL nhận: Kế hoạch đợt 6 |
 | MD-282 | 🟡 | Kiểm tra trong lúc viết | Bỏ qua hay tắt báo xong thì cột nói «Không có câu quá 40…» ngay dưới «Câu dài nhất 57 tiếng», hoặc để trống mà không nói đang tắt | TL nhận: P-F79 ca 16 |
 | MD-283 | 🟡 | Kiểm tra trong lúc viết | Thơ xuống dòng bằng Shift+Enter trong một đoạn bị tính là một câu: «Câu 56 tiếng» | TL nhận: P-F79 ca 17 |
-| MD-284 | 🟠 | Tự hiểu app | «Thư viện chức năng» (PR #1588) ghi có mọi chức năng mà gõ «tìm và thay», «nền tối» thì đáp không có, dù app có; bộ thử không bắt được chức năng không có màn; nên sửa trước khi gộp #1588 | TL nhận: P-F70 (#1588) |
-| MD-285 | 🟠 | Tự hiểu app | Nút «Mở» của Phiên bản, Kiểm tra, Bảng lệnh ở trang đó chỉ đưa về trang viết, cột vẫn đóng; chưa viết gì thì ra Thư viện, không nói vì sao; nên sửa trước khi gộp #1588 | TL nhận: P-F70 (#1588) |
-| MD-286 | 🟠 | Tự hiểu app | Hướng dẫn «Đổi sang máy khác» (PR #1588) bảo bấm nút chỉ có khi Thư viện còn trống; gõ thử một nháp là mất nút; nên dẫn tới Cài đặt › Dữ liệu trước khi gộp #1588 | TL nhận: P-F70 (#1588) |
+| MD-284 | 🟠 | Tự hiểu app | «Thư viện chức năng» (PR #1588) ghi có mọi chức năng mà gõ «tìm và thay», «nền tối» thì đáp không có, dù app có; bộ thử không bắt được chức năng không có màn; nên sửa trước khi gộp #1588 | đã sửa 01/01: P-F70; Tập trung: P-F88 hàng 19 |
+| MD-285 | 🟠 | Tự hiểu app | Nút «Mở» của Phiên bản, Kiểm tra, Bảng lệnh ở trang đó chỉ đưa về trang viết, cột vẫn đóng; chưa viết gì thì ra Thư viện, không nói vì sao; nên sửa trước khi gộp #1588 | đã sửa 01/01: P-F70 |
+| MD-286 | 🟠 | Tự hiểu app | Hướng dẫn «Đổi sang máy khác» (PR #1588) bảo bấm nút chỉ có khi Thư viện còn trống; gõ thử một nháp là mất nút; nên dẫn tới Cài đặt › Dữ liệu trước khi gộp #1588 | đã sửa 01/01: P-F70 |
 | MD-287 | 🟡 | Tự hiểu app | Bộ công cụ tả «Mệnh đề» bằng «mệnh đề và lượt xuất hiện», «Dữ kiện theo mốc» bằng «mốc kể»: người viết trinh thám không nhận ra công cụ mình cần; thêm vào P-F62 | TL nhận: P-F62 hàng 3b |
 | MD-288 | 🟡 | Tự hiểu app | Nút chỉ có hình trong Soạn thảo không hiện tên khi đi bằng Tab; P-F22 chỉ sửa thanh điều hướng, P-B06 hẹn phiếu dọn dẹp mà chưa có; thêm vào P-F88 | TL nhận: P-F88 hàng 18 |
 | MD-289 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Lỗi lưu đã để lại dấu (P-G41) mà người thử không có lối lấy ra: «Mở thư mục báo lỗi» chỉ hiện khi giao diện sập lần ba, Trợ giúp › «Báo lỗi» (#1588) chỉ sao chép số phiên bản; cùng gốc với PK-13 ở #521; nên có trước P-C30 | TL nhận: P-F88 hàng 20 |
@@ -378,11 +378,14 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-368 | 🟠 | Cần xử lý | Việc «Để sau» của Duyệt Wiki không nói hồ sơ nào, Chương nào: ba hồ sơ thành ba hàng giống hệt nhau, lọc theo Quyển thì không thấy (thử ở lõi và trên màn); P-G37 làm trước P-K05 nên thiếu loại này, P-F67 và P-E48 chưa nhắc | TL nhận: P-E48 ca 14 |
 | MD-369 | 🟡 | Cần xử lý | Cất Chương, hay viết lại bài không còn tên đó, thì việc «Để sau» của Duyệt Wiki vẫn mở (thử ở lõi); P-F67 chỉ nhận luật này cho cảnh | TL nhận: P-E48 ca 14b |
 | MD-370 | 🟡 | Cần xử lý | Lựa chọn «Nguồn đã đổi» luôn trống vì lõi không bao giờ đặt tình trạng đó; việc đã bỏ qua mà lý do đổi thì về «Đang mở», không có dấu gì (thử ở lõi) | TL nhận: P-F67 ca 14b |
-| MD-371 | 🟠 | Kiểm tra trong lúc viết | Từ lặp xếp theo số lần: «gật đầu · đầu hẻm · lắc đầu · đầu gối» chiếm năm dòng đầu, còn «nhìn» × 3 trong 6 tiếng nằm trong «Xem thêm»; nên xếp theo độ gần, một hàng ở P-F94 | mở |
-| MD-372 | 🟠 | Kiểm tra trong lúc viết | Một từ lặp ở nhiều nơi trong Chương chỉ hiện một nơi: sửa hay bỏ qua xong thì dòng y hệt vẫn còn, P-F79 còn ghi «Đã sửa hết» khi sáu chữ nữa chưa sửa | mở |
-| MD-373 | 🟠 | Kiểm tra trong lúc viết | «Hoà» và «Hòa» vẫn là hai tên ở cột Kiểm tra: hồ sơ Hòa đếm 1 trên 3 chỗ, trong khi Tìm kiếm và thanh Tìm đã coi là một (P-G16); P-G66 không kể cột này | mở |
-| MD-374 | 🟡 | Kiểm tra trong lúc viết | Câu, đoạn đã bỏ qua không bao giờ báo lại dù viết dài thêm: đoạn 210 thành 810 tiếng vẫn im, trái CFG-12 «khi nguồn đổi thì đánh giá lại» | mở |
-| MD-375 | 🟡 | Kiểm tra trong lúc viết | Nháp ngoài Truyện không đọc tên nào của Wiki Dùng chung (09 `:361` muốn có), nên tên nhân vật đứng đầu câu bị báo là từ lặp; «@» ở cùng khung thì tìm được | mở |
+| MD-371 | 🟠 | Kiểm tra trong lúc viết | Từ lặp xếp theo số lần: «gật đầu · đầu hẻm · lắc đầu · đầu gối» chiếm năm dòng đầu, còn «nhìn» × 3 trong 6 tiếng nằm trong «Xem thêm»; nên xếp theo độ gần, một hàng ở P-F94 | TL nhận: P-G95 ca 1 |
+| MD-372 | 🟠 | Kiểm tra trong lúc viết | Một từ lặp ở nhiều nơi trong Chương chỉ hiện một nơi: sửa hay bỏ qua xong thì dòng y hệt vẫn còn, P-F79 còn ghi «Đã sửa hết» khi sáu chữ nữa chưa sửa | TL nhận: P-G95 ca 2 |
+| MD-373 | 🟠 | Kiểm tra trong lúc viết | «Hoà» và «Hòa» vẫn là hai tên ở cột Kiểm tra: hồ sơ Hòa đếm 1 trên 3 chỗ, trong khi Tìm kiếm và thanh Tìm đã coi là một (P-G16); P-G66 không kể cột này | TL nhận: P-G95 ca 3 |
+| MD-374 | 🟡 | Kiểm tra trong lúc viết | Câu, đoạn đã bỏ qua không bao giờ báo lại dù viết dài thêm: đoạn 210 thành 810 tiếng vẫn im, trái CFG-12 «khi nguồn đổi thì đánh giá lại» | TL nhận: P-G95 ca 4 |
+| MD-375 | 🟡 | Kiểm tra trong lúc viết | Nháp ngoài Truyện không đọc tên nào của Wiki Dùng chung (09 `:361` muốn có), nên tên nhân vật đứng đầu câu bị báo là từ lặp; «@» ở cùng khung thì tìm được | TL nhận: P-G95 ca 5 |
+| MD-376 | 🟠 | Tự hiểu app | «Thư viện chức năng» thiếu nhóm Cài đặt › Soạn thảo: gõ «phông», «cỡ chữ», «chính tả» thì bị chỉ sang Bảng lệnh, mà phím đó không chạy ở trang này và Bảng lệnh cũng không có; nên vào P-F88 hàng 19 (#1706) | mở |
+| MD-377 | 🟡 | Tự hiểu app | Trợ giúp chậm hơn app: chưa chỉ tới «Các mốc › 24 giờ qua» (P-E95) để lấy lại đoạn lỡ xóa, chưa nói ngừng gõ 10 phút cũng tự sao lưu (P-E97); nên vào P-F94 | mở |
+| MD-378 | 🟡 | Tự hiểu app | Gõ «đăng» ở Thư viện chức năng, Bảng lệnh ra «Tìm và thay», «Hoàn tác» trước Tiến độ vì khớp «đang», «dạng»; nên cho khớp đúng dấu đứng trước, thêm vào P-F94 hàng 10 | mở |
 
 ## Câu hỏi chờ chủ dự án
 
