@@ -151,8 +151,10 @@
   import {
     PROFILE_VIEW,
     type AidOpening,
+    type DocHold,
     type SavedOpening,
     type SceneOpening,
+    type WritingSeat,
   } from "./doc-pane";
   import LeaveQuestion from "./LeaveQuestion.svelte";
   import Navbar from "./Navbar.svelte";
@@ -404,7 +406,7 @@
   let studioPage = $state<{
     focusWriting(): void;
     writingName(): string | null;
-    holdDoc(doc: DocTarget): Promise<(() => void) | null>;
+    holdDoc(doc: DocTarget, kept: WritingSeat | null): Promise<DocHold | null>;
     rereadDoc(doc: DocTarget): void;
   }>();
 
@@ -1127,7 +1129,9 @@
   // Hai hộp của bản thảo (phiếu P-B60); luật của lượt dời ở `draft-move.svelte.ts`.
   const draftMoves = new DraftMoves({
     finishTitles: finishTitleEdits,
-    hold: (doc) => studioPage?.holdDoc(doc) ?? Promise.resolve(() => undefined),
+    hold: (doc, kept) =>
+      studioPage?.holdDoc(doc, kept) ??
+      Promise.resolve({ seat: null, release: () => undefined }),
     rehome,
     isOpen: ({ doc_id }) =>
       route.page === "studio" &&

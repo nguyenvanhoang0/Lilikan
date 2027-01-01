@@ -11,13 +11,17 @@ import {
 import { t } from "../lib/i18n/translate";
 import type { ToastRequest } from "../lib/shell/toast";
 import type { DocTarget } from "../lib/types/gen/DocTarget";
+import type { DocHold, WritingSeat } from "./doc-pane";
 
 export interface DraftMoveHost {
   // Lưu tên đang sửa tại chỗ; `false` là chưa lưu được.
   readonly finishTitles: () => Promise<boolean>;
-  // Khép phiên viết của bài và không cho phiên nào mở ở bài đó tới khi gọi hàm trả về. `null` là chữ chưa lưu được:
-  // phiên còn nguyên, không được dời. Không ở Soạn thảo thì không có gì để khép.
-  readonly hold: (doc: DocTarget) => Promise<(() => void) | null>;
+  // Khép phiên viết của bài và không cho phiên nào mở ở bài đó tới khi gọi `release`. `null` là chữ chưa lưu được:
+  // phiên còn nguyên, không được dời. Không ở Soạn thảo thì không có gì để khép. `kept` là `seat` của lần giữ trước.
+  readonly hold: (
+    doc: DocTarget,
+    kept: WritingSeat | null,
+  ) => Promise<DocHold | null>;
   // Bài vừa sang ngữ cảnh khác: mọi nơi của vỏ còn giữ đích cũ đổi theo.
   readonly rehome: (moved: DraftMoved) => void;
   // Bài đang mở ở một khung của Soạn thảo.
@@ -93,6 +97,8 @@ export class DraftMoves {
   // Lượt hoàn tác dùng lại đúng chuỗi này.
   relocation(doc: DocTarget): Pick<MoveDialog, "gate" | "onwritten"> {
     let release: (() => void) | null = null;
+    // Giữ qua mọi lần thử của lượt này: lần đầu mất phản hồi thì lần gửi lại không còn khung đang sửa để hỏi.
+    let seat: WritingSeat | null = null;
     const reopen = () => {
       if (release === null) return;
       if (this.dialog !== null) this.#reopened = true;
@@ -103,8 +109,10 @@ export class DraftMoves {
       gate: {
         enter: async () => {
           if (!(await this.#host.finishTitles())) return false;
-          release = await this.#host.hold(doc);
-          return release !== null;
+          const held = await this.#host.hold(doc, seat);
+          if (held === null) return false;
+          ({ seat, release } = held);
+          return true;
         },
         leave: reopen,
       },

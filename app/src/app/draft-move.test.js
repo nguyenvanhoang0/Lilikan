@@ -12,6 +12,7 @@ const MOVED = {
   volume_id: null,
   where: "Truyện",
 };
+const SEAT = { frameId: "side", point: null };
 const DRAFT = { target: DOC, title: "Ý mở đầu" };
 
 let server;
@@ -20,6 +21,7 @@ let log;
 let saves;
 let open;
 let moves;
+let kept;
 
 before(async () => {
   server = await createServer({
@@ -36,6 +38,7 @@ after(() => server.close());
 
 beforeEach(() => {
   log = [];
+  kept = [];
   saves = true;
   open = true;
   moves = new DraftMoves({
@@ -43,9 +46,12 @@ beforeEach(() => {
       log.push("titles");
       return true;
     },
-    hold: async (doc) => {
+    hold: async (doc, seat) => {
       log.push(`hold ${doc.context_id}`);
-      return saves ? () => log.push("release") : null;
+      kept.push(seat);
+      return saves
+        ? { seat: seat ?? SEAT, release: () => log.push("release") }
+        : null;
     },
     rehome: ({ target }) => log.push(`rehome ${target.context_id}`),
     isOpen: () => open,
@@ -94,6 +100,21 @@ test("a failed write gives the document back once, and can be tried again", asyn
   await gate.enter();
   gate.leave();
   assert.equal(log.filter((step) => step === "release").length, 2);
+});
+
+test("a retry holds the frame that was being written on first", async () => {
+  moves.askMove(DRAFT);
+  const { gate } = moves.dialog;
+  await gate.enter();
+  gate.leave();
+  saves = false;
+  assert.equal(await gate.enter(), false);
+  saves = true;
+  await gate.enter();
+  gate.leave();
+  moves.askMove(DRAFT);
+  await moves.dialog.gate.enter();
+  assert.deepEqual(kept, [null, SEAT, SEAT, null]);
 });
 
 test("a write that ends after the dialog was dismissed still moves and reopens", async () => {

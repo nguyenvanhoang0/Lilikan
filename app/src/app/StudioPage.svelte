@@ -139,9 +139,11 @@
   import {
     PROFILE_VIEW,
     type AidOpening,
+    type DocHold,
     type DocPaneApi,
     type SavedOpening,
     type SceneOpening,
+    type WritingSeat,
   } from "./doc-pane";
   import { snapshotText } from "./doc-text";
   import DocPane from "./DocPane.svelte";
@@ -727,37 +729,55 @@
     return done;
   }
 
-  // Khép phiên viết của bài và không cho phiên nào mở tới khi gọi hàm trả về, để vỏ dời bài sang ngữ cảnh khác (phiếu
+  // Khép phiên viết của bài và không cho phiên nào mở tới khi gọi `release`, để vỏ dời bài sang ngữ cảnh khác (phiếu
   // P-F89). Bài không ở khung đang sửa thì không có phiên nào để khép. `null`: chữ chưa lưu được, phiên còn nguyên.
-  export async function holdDoc(doc: DocTarget): Promise<(() => void) | null> {
+  // `kept` là khung và chỗ đang viết của lượt giữ trước trong cùng lượt dời: lượt đó mất phản hồi thì bài đã ở ngữ cảnh
+  // mới, khung không mở lại được ở chỗ cũ nên mất quyền, và lượt gửi lại phải trả quyền về đúng đó (MHT-06).
+  export async function holdDoc(
+    doc: DocTarget,
+    kept: WritingSeat | null,
+  ): Promise<DocHold | null> {
     while (alive && (exclusive ?? handing) !== null)
       await (exclusive ?? handing)?.catch(() => undefined);
-    if (!alive) return () => undefined;
+    if (!alive) return { seat: null, release: () => undefined };
     let free = () => {};
     const held = new Promise<void>((resolve) => (free = resolve));
     exclusive = held;
-    const release = () => {
+    const unlock = () => {
       if (exclusive === held) exclusive = null;
       free();
     };
     const frameId = current.editFrameId;
-    if (docKey(doc) !== editKey || frameId === null) return release;
-    await editPane?.settle();
-    const point = editPane?.writingPoint() ?? null;
-    if (!(await endActiveSession())) {
-      release();
-      return null;
+    let seat: WritingSeat | null = null;
+    if (frameId !== null && docKey(doc) === editKey) {
+      await editPane?.settle();
+      seat = { frameId, point: editPane?.writingPoint() ?? null };
+      if (!(await endActiveSession())) {
+        unlock();
+        return null;
+      }
+    } else if (frameId === null && kept !== null) {
+      const frame = frames.find(({ id }) => id === kept.frameId);
+      if (frame && docKey(targetOf(frame)) === docKey(doc)) seat = kept;
     }
-    return () => {
-      // Bài đã dời thì khung của nó dựng lại ở lượt vẽ kế, mới nhận được chỗ đang viết.
-      void tick().then(() => {
-        if (alive) {
-          if (point) panes.get(frameId)?.continueAt(point);
-          // Yêu cầu xin quyền đã chờ trong lúc giữ chạy sau lượt này nên thắng.
-          void handOver(handover.resume());
-        }
-        release();
-      });
+    if (seat === null) return { seat, release: unlock };
+    const { frameId: home, point } = seat;
+    return {
+      seat,
+      release: () => {
+        // Trả quyền trước lượt vẽ kế, để khung dựng lại là khung đang sửa chứ không đọc bài ở chế độ chỉ đọc.
+        if (alive && current.editFrameId === null)
+          setSpace(takeEdit(current, home));
+        // Bài đã dời thì khung của nó dựng lại ở lượt vẽ kế, mới nhận được chỗ đang viết.
+        void tick().then(() => {
+          if (alive) {
+            if (point) panes.get(home)?.continueAt(point);
+            // Yêu cầu xin quyền đã chờ trong lúc giữ chạy sau lượt này nên thắng.
+            void handOver(handover.resume());
+          }
+          unlock();
+        });
+      },
     };
   }
 

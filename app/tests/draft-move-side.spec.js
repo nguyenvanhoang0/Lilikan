@@ -105,7 +105,7 @@ async function chooseVolume(page) {
     .click();
   await page.getByRole("option", { name: STORY.title }).click();
   await dialog(page)
-    .getByRole("combobox", { name: /Nơi nhận/ })
+    .getByRole("combobox", { name: /Nơi đến/ })
     .click();
   await page.getByRole("option", { name: /^Quyển 1/ }).click();
   await inDialog(page, "Tiếp").click();
@@ -192,6 +192,92 @@ test("case 1b: while saving fails nothing moves, and the text can be saved again
     "Chưa lưu được.",
   );
   await mainUntouched(page);
+});
+
+// Lệnh ở lõi chạy xong mà mất phản hồi (MHT-06): bài đã sang Truyện, khung không mở lại được ở chỗ cũ.
+for (const lost of [1, 2])
+  test(`case 1: after ${lost} lost replies the retry gives the side frame back to write on`, async ({
+    page,
+  }) => {
+    await writeBeside(page);
+    await page.keyboard.type(" Trước.");
+    for (let call = 1; call <= lost; call += 1)
+      await ipc(page).fail("libDraftMove", call, "db.busy", { after: true });
+    await docMenu(page, "Dời vào Truyện…");
+    await chooseVolume(page);
+    await inDialog(page, MOVE).click();
+    for (let call = 1; call <= lost; call += 1) {
+      await expect.poll(() => calls(page, "libDraftMove")).toHaveLength(call);
+      await expect(dialog(page)).toContainText(messages["loi.db.busy"]);
+      await inDialog(page, "Thử lại").click();
+    }
+    await expect(dialog(page)).toHaveCount(0);
+    await expect(toast(page)).toContainText(`Đã dời «${DRAFT_NAME}»`);
+    await expect(side(page)).toBeFocused();
+    await page.keyboard.type(" Sau.");
+    await expect(side(page)).toContainText("Trước. Sau.");
+    await mainUntouched(page);
+    await expect
+      .poll(async () => JSON.stringify((await sampleDoc(page)).content))
+      .toContain("Trước. Sau.");
+    expect((await sampleDoc(page)).context_id).toBe(STORY.context_id);
+    const sent = await calls(page, "libDraftMove");
+    expect(sent).toHaveLength(lost + 1);
+    expect(new Set(sent.map(({ op_id }) => op_id)).size).toBe(1);
+  });
+
+test("case 1: a lost reply while v2 is written comes back to v2 at the same caret", async ({
+  page,
+}) => {
+  await writeBeside(page);
+  await page.locator('[data-tool-button="versions"]').click();
+  await page
+    .locator("[data-tool-body]")
+    .getByRole("button", { name: "Tạo phiên bản…" })
+    .click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Tạo phiên bản" })
+    .click();
+  await expect(toast(page)).toContainText("Đã tạo v2.");
+  await expect(side(page)).toBeFocused();
+  await page.keyboard.type(" Của v2.");
+  for (let step = 0; step < 3; step += 1)
+    await page.keyboard.press("ArrowLeft");
+  await ipc(page).fail("libDraftMove", 1, "db.busy", { after: true });
+  await docMenu(page, "Dời vào Truyện…");
+  await chooseVolume(page);
+  await inDialog(page, MOVE).click();
+  await expect(dialog(page)).toContainText(messages["loi.db.busy"]);
+  await inDialog(page, "Thử lại").click();
+  await expect(side(page)).toBeFocused();
+  await expect(page.locator("[data-working-notice]")).toHaveCount(0);
+  await page.keyboard.type("bản ");
+  await expect(side(page)).toContainText("Của bản v2.");
+  await mainUntouched(page);
+});
+
+test("case 1: a move the core refuses reopens the side frame where it was", async ({
+  page,
+}) => {
+  await writeBeside(page);
+  await page.keyboard.type(" Còn đủ");
+  await ipc(page).fail("libDraftMove", 1, "conflict.state", {
+    fields: [{ field: "m04_tl", reason_key: "in_use" }],
+  });
+  await docMenu(page, "Dời vào Truyện…");
+  await chooseVolume(page);
+  await inDialog(page, MOVE).click();
+  await expect(dialog(page)).toContainText("Bản thảo còn gắn với Timeline");
+  await inDialog(page, "Hủy").click();
+  await expect(side(page)).toBeFocused();
+  await page.keyboard.type("!");
+  await expect(side(page)).toContainText("Còn đủ!");
+  await mainUntouched(page);
+  await expect
+    .poll(async () => JSON.stringify((await sampleDoc(page)).content))
+    .toContain("Còn đủ!");
+  expect((await sampleDoc(page)).context_id).toBe(LIBRARY);
 });
 
 test("case 2: Create Chapter beside moves the Library draft first, then still asks", async ({
@@ -302,7 +388,7 @@ test("case 5: an old version of the draft open in another tab follows it", async
   await column.getByRole("button", { name: "Tạo phiên bản…" }).click();
   await page
     .getByRole("dialog")
-    .getByRole("button", { name: "Lưu phiên bản" })
+    .getByRole("button", { name: "Tạo phiên bản" })
     .click();
   await expect(toast(page)).toContainText("Đã tạo v2.");
   await expect(side(page)).toBeFocused();

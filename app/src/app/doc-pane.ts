@@ -47,6 +47,18 @@ export interface WritingPoint {
   readonly caret: Caret | null;
 }
 
+// Khung và chỗ đang viết mà một lượt dời phải trả lại quyền sửa (P-F89).
+export interface WritingSeat {
+  readonly frameId: string;
+  readonly point: WritingPoint | null;
+}
+
+// Lượt giữ phiên viết của một bài, tới khi gọi `release`. `seat` trống: bài không ở khung đang sửa.
+export interface DocHold {
+  readonly seat: WritingSeat | null;
+  readonly release: () => void;
+}
+
 export interface DocPaneApi extends EditPane {
   openedDoc(): EdDocOpenRes | null;
   openingLine(): string;
