@@ -92,7 +92,8 @@ export function canWrite(situation: ViewState): boolean {
   return !["loading", "read_only", "busy", "locked", "off"].includes(situation);
 }
 
-// Chương giữ thứ tự kể của lõi. Cảnh dự kiến của một Quyển chỉ đi với nhóm cuối cùng của Quyển đó.
+// Chương giữ thứ tự kể của lõi. Cảnh dự kiến của một Quyển chỉ đi với nhóm cuối cùng của Quyển đó. Quyển chưa có
+// Chương đứng ngay trước nhóm đầu của Quyển kế tiếp đã có Chương, không có Quyển nào như vậy thì ở cuối (phiếu P-G74).
 export function boardGroups(board: Board): readonly BoardGroup[] {
   const groups: BoardGroup[] = [];
   const volumes = new Map<string, Board["volumes"][number]>(
@@ -103,12 +104,38 @@ export function boardGroups(board: Board): readonly BoardGroup[] {
     if (volume_id !== null) lastOf.set(volume_id, index);
   });
 
+  const planned = ({
+    volume_id,
+    title,
+    planned_scenes,
+  }: Board["volumes"][number]): BoardGroup => ({
+    key: volume_id,
+    kind: "volume",
+    volume_id,
+    title,
+    chapters: [],
+    scenes: planned_scenes,
+  });
+  // Các Quyển chưa có Chương, gom theo Quyển kế tiếp đã có; phần còn lại đứng cuối.
+  const waiting = new Map<string, BoardGroup[]>();
+  let empty: BoardGroup[] = [];
+  for (const volume of board.volumes) {
+    if (lastOf.has(volume.volume_id)) {
+      waiting.set(volume.volume_id, empty);
+      empty = [];
+    } else empty.push(planned(volume));
+  }
+
   let start = 0;
   while (start < board.chapters.length) {
     const volumeId = board.chapters[start].volume_id;
     let end = start + 1;
     while (board.chapters[end]?.volume_id === volumeId) end += 1;
     const volume = volumeId === null ? undefined : volumes.get(volumeId);
+    if (volumeId !== null) {
+      groups.push(...(waiting.get(volumeId) ?? []));
+      waiting.delete(volumeId);
+    }
     const closes = volumeId !== null && lastOf.get(volumeId) === end - 1;
     groups.push({
       key: board.chapters[start].chapter_id,
@@ -120,17 +147,7 @@ export function boardGroups(board: Board): readonly BoardGroup[] {
     });
     start = end;
   }
-  for (const volume of board.volumes) {
-    if (lastOf.has(volume.volume_id)) continue;
-    groups.push({
-      key: volume.volume_id,
-      kind: "volume",
-      volume_id: volume.volume_id,
-      title: volume.title,
-      chapters: [],
-      scenes: volume.planned_scenes,
-    });
-  }
+  groups.push(...empty);
   if (board.unallocated.length > 0) {
     groups.push({
       key: "unallocated",

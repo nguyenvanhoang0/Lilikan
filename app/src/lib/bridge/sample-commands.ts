@@ -108,6 +108,7 @@ import {
   type SampleMark,
 } from "./sample-structure";
 import { firstLine } from "../features/library/draft-text";
+import { placeIndex, volumeOrderPlace } from "../features/structure/renumber";
 import { DEFAULT_SHELF_PAGE_SIZE } from "../features/library/library-adapter";
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
 import type { WikiCitationListRes } from "../types/gen/WikiCitationListRes";
@@ -822,6 +823,17 @@ export function sampleCommands(
       ...state.chapters.filter((item) => item.story_id !== storyId),
       ...inStory,
     ];
+  }
+
+  // Vị trí Chương mới ở cuối một Quyển, kể cả Quyển trống, như `volume_end` của lõi. Chương ở Lưu trữ giữ chỗ
+  // trong `inStory` nhưng không làm mốc.
+  function volumeEnd(
+    volumes: readonly Volume[],
+    inStory: readonly SampleChapter[],
+    volumeId: VolumeId,
+  ): number {
+    const kept = inStory.filter(({ archived }) => archived !== true);
+    return placeIndex(inStory, volumeOrderPlace(volumes, kept, [], volumeId));
   }
 
   function findDoc(target: DocTarget): SampleDoc {
@@ -1902,19 +1914,18 @@ export function sampleCommands(
               doc_id: docId,
             };
             state.chapters.push(chapter);
-            const last = before.findLastIndex(
-              (item) =>
-                req.volume_id !== null &&
-                item.volume_id === req.volume_id &&
-                item.archived !== true,
-            );
-            const later = last < 0 ? [] : before.slice(last + 1);
+            // Không chọn Quyển thì luôn cuối mạch; Chương ngoài Quyển đã có không làm mốc.
+            const at =
+              req.volume_id === null
+                ? before.length
+                : volumeEnd(found.volumes, before, req.volume_id);
+            const later = before.slice(at);
             const numbers = new Map(
               later.map((item) => [item, item.chapter_no]),
             );
             if (later.length > 0)
               placeChapters(req.story_id, [
-                ...before.slice(0, last + 1),
+                ...before.slice(0, at),
                 chapter,
                 ...later,
               ]);
@@ -2394,8 +2405,14 @@ export function sampleCommands(
               : same.find((item) => item.chapter_id === req.after_chapter_id);
           if (req.after_chapter_id !== null && !previous)
             failField("after_chapter_id");
+          const at =
+            req.after_chapter_id === null && req.volume_id !== null
+              ? volumeEnd(findStory(storyId).volumes, inStory, req.volume_id)
+              : previous
+                ? inStory.indexOf(previous) + 1
+                : 0;
           const chapterId = req.op_id as unknown as ChapterId;
-          inStory.splice(previous ? inStory.indexOf(previous) + 1 : 0, 0, {
+          inStory.splice(at, 0, {
             chapter_id: chapterId,
             story_id: storyId,
             volume_id: req.volume_id,

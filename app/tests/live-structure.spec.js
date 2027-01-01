@@ -300,6 +300,14 @@ for (const [name, from, title, volume, place, order] of [
     "Tên 6",
     /^Quyển 3/,
     null,
+    [1, 2, 3, 4, 5, 7, 6],
+  ],
+  [
+    "middle into an empty volume, keeping its place",
+    2,
+    "Tên 6",
+    /^Quyển 3/,
+    /^Giữ chỗ kể/,
     [1, 2, 3, 4, 5, 6, 7],
   ],
   [
@@ -1473,3 +1481,72 @@ for (const width of [1280, 840])
       }
     }
   });
+
+// Nghiệm thu P-G74 ca 1, 6: viết Quyển 3 trước; Chương đầu của Quyển 1 kể trước, số xem trước và thông báo đúng.
+test("P-G74: the first chapter of an empty volume takes its place in the volume order", async ({
+  page,
+}) => {
+  const volumes = ["Một", "Hai", "Ba"];
+  const chapters = [3, 3, 3];
+  await seed(page, { volumes, chapters });
+  await open(page, volumeUrl(1));
+  await page.getByRole("button", { name: "Chương mới", exact: true }).click();
+  await expect(page.getByRole("textbox", { name: "Vùng viết" })).toBeVisible();
+  await expect(toast(page)).toContainText(
+    "Đã tạo Chương 1. 3 chương sau đổi số.",
+  );
+  expect((await stored(page)).chapters).toEqual([
+    ["", 1, volumeId(1)],
+    ["Tên 1", 2, volumeId(3)],
+    ["Tên 2", 3, volumeId(3)],
+    ["Tên 3", 4, volumeId(3)],
+  ]);
+
+  await seed(page, { volumes, chapters, drafts: [volumeId(2)] });
+  await open(page, volumeUrl(2));
+  await page.getByRole("button", { name: "Tạo Chương từ bản thảo…" }).click();
+  await inDialog(page, "Tiếp").click();
+  await expect(dialog(page)).toContainText("3 Chương khác đổi số (1–3 → 2–4).");
+  await inDialog(page, "Tạo Chương").click();
+  await expect(toast(page)).toContainText("Đã tạo Chương 1 từ «Nháp».");
+  expect((await stored(page)).chapters[0]).toEqual(["Nháp", 1, volumeId(2)]);
+});
+
+// Nghiệm thu P-G74 ca 7.
+test("P-G74: moving into an empty volume follows the volume order unless told to keep the place", async ({
+  page,
+}) => {
+  await seed(page, { volumes: ["Một", "Hai", "Ba"], chapters: [2, 3, 0] });
+  await open(page, STORY_URL);
+  const before = await stored(page);
+  await command(page, "Tên 3", "Dời…");
+  await pick(page, "Quyển", /^Quyển 1/);
+  await expect(field(page, "Vị trí")).toContainText("Theo thứ tự Quyển");
+  await field(page, "Vị trí").click();
+  await expect(page.getByRole("option")).toHaveText([
+    "Theo thứ tự Quyển",
+    "Giữ chỗ kể, chỉ đổi Quyển",
+  ]);
+  await page.keyboard.press("Escape");
+  await inDialog(page, "Tiếp").click();
+  await expect(dialog(page)).toContainText("Chương 3 → 1");
+  await expect(dialog(page)).toContainText("theo thứ tự Quyển");
+  await submit(page);
+  await expect(toast(page)).toContainText("Chương 1.");
+  const [moved] = await calls(page, "libChapterMove");
+  expect(moved).toMatchObject({
+    chapter_id: chapterId(3),
+    volume_id: volumeId(1),
+    before_chapter_id: chapterId(1),
+  });
+  await expectNumbers(page);
+  await undo(page);
+  await expect.poll(() => stored(page)).toEqual(before);
+
+  await preview(page, "Tên 3", /^Quyển 1/, "Giữ chỗ kể, chỉ đổi Quyển");
+  await expect(dialog(page)).toContainText("Chương 3 → 3");
+  await submit(page);
+  await expect
+    .poll(async () => (await stored(page)).chapters.at(-1))
+    .toEqual(["Tên 3", 3, volumeId(1)]);
+});
