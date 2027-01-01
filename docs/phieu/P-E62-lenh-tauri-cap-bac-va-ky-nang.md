@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** giao diện Quan hệ.
 - **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1171](https://github.com/nguyenvanhoang0/Lilikan/pull/1171). [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 7. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 8. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 8. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0430.md). Chủ dự án chốt 31/12 08:03, câu 27 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). Câu của người làm [#1600](https://github.com/nguyenvanhoang0/Lilikan/pull/1600) (P-K05), TL trả lời 31/12.
 
-- **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M54](P-M54-thang-cap-bac.md), [P-M55](P-M55-cay-ky-nang.md) đã gộp) ([P-M96](P-M96-codec-goi-thang-bac-va-ky-nang.md) đã gộp #1399) ([P-E36](P-E36-lenh-tauri-quan-he.md) đã gộp #1607) ([P-G48](P-G48-bac-va-ky-nang-chi-trong-chuong-nay.md) đã gộp #1638); **Mở khóa** phần bậc của [P-E38](P-E38-noi-man-quan-he.md), [P-F24](P-F24-nhap-he-bac-va-ky-nang.md)
 
 ## Mục lục đọc
@@ -66,6 +66,7 @@ Cửa sổ thật tạo hệ «Cảnh giới tu luyện» ba bậc, ghi Hạnh g
 - [x] Hai màn cùng thêm một bậc: lần sau `conflict.stale`, không mất bậc của lần trước.
 - [x] Mọi lệnh đọc ở kho chỉ đọc; số câu SQL không tăng theo số lần giữ.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1806 đã duyệt Đạt.
 
 ## Không làm
 
@@ -88,3 +89,5 @@ Giao diện; luật mới của lõi.
   1. `rel_skill_save` vừa thêm vừa sửa nên tôi cho nhận `seen`: trống là thêm mới, mã đã dùng cho giá trị khác trả `conflict.state`; có `seen` mà kho khác thì `conflict.stale`. Hợp đồng chưa nói rõ. Có đồng ý không?
   2. `loi.toml` ghi `detail` chỉ để chẩn đoán ở vài mã. Ở đây màn phải đọc `detail` để hiện lý do. Giữ cách này, hay thêm trường riêng vào `AppError`?
   3. Kỹ năng gắn hồ sơ đang ở Lưu trữ thì không đổi được tên (`notfound.archived`), vì lõi kiểm lại hồ sơ ở mọi lượt lưu. Luật cũ, tôi giữ nguyên. Có cần phiếu riêng không?
+
+**Đóng phiếu (TL, 1/1):** PR #1806 đã gộp vào `main` qua PR ghép #1840. Lệnh Cấp bậc và Kỹ năng đọc, ghi được từ app. Đếm câu lệnh và tìm lượt gửi lại theo chỉ mục sang P-C49.

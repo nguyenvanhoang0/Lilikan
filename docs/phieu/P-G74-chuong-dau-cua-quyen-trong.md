@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện, trang Quyển, số Chương, xuất bản thảo.
 - **Bản sửa của** Không có. [đối chiếu mục đích 31/12 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2212-cau-truc.md), MD-301 (mức đỏ). TL đã đối chiếu `create_new_chapter`. Sửa ca 3 của [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md), vốn giữ như cũ khi Quyển còn trống. TL sửa 1/1 theo mô phỏng [#1707](https://github.com/nguyenvanhoang0/Lilikan/pull/1707). TL sửa 1/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2330.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 3:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0313-timeline.md).
 
-- **Làn** D · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng, UI/UX · **Mô phỏng** #1707 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng, UI/UX · **Mô phỏng** #1707 đã duyệt 1/1 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) đã gộp #1296) ([P-F06](P-F06-xep-thu-tu-chuong-ngoai-quyen.md) đã gộp #1285); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -79,6 +79,7 @@ Lập ba Quyển trống, viết mười Chương cao trào ở Quyển 3 trư�
 
 - [x] Mọi ca của Bảng ca; ca 1, 2, 3, 6 đỏ trước khi sửa; ca 1 qua IPC thật.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1805 đã duyệt Đạt.
 
 ## Không làm
 
@@ -101,3 +102,5 @@ Lập ba Quyển trống, viết mười Chương cao trào ở Quyển 3 trư�
 2. Quyển nhận chỉ chứa đúng Chương đang dời thì hộp Dời coi là trống, nên «Theo thứ tự Quyển» cũng đưa được Chương của Truyện đã lệch về đúng chỗ. Giữ chứ?
 3. Quyển kề còn Chương ở Lưu trữ: Chương mới đứng sát Chương đang thấy, nên khi khôi phục, Chương cũ có thể nằm phía bên kia Chương mới (`a2` ở Lưu trữ, `b2`, tạo ở Quyển 1: `a2 new1 b2`). Làm theo mô phỏng #1707 câu 6.
 4. `features/library` nay import `features/structure/renumber`, vì phiếu đặt hàm ở đó; RG-06 không bắt đường dẫn tương đối. Có cần dời hàm ra chỗ chung không?
+
+**Đóng phiếu (TL, 1/1):** PR #1805 đã gộp vào `main` qua PR ghép #1840. Viết Quyển 2 trước rồi viết Quyển 1: Chương của Quyển 1 vẫn kể trước.
