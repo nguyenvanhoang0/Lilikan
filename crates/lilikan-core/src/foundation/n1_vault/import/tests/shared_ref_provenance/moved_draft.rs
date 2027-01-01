@@ -120,7 +120,7 @@ impl Draft {
             story_id: self.story,
             volume_id: None,
         };
-        lib_draft_move(&self.editor, req, 20).unwrap();
+        lib_draft_move(&self.editor, req, 20, &[]).unwrap();
     }
 
     fn import(&self, package: &Path, decision: Option<ImportDecision>) -> Result<Uuid, AppError> {

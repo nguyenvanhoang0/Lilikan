@@ -194,6 +194,14 @@ impl RestoreCodec for TrPackageCodec {
         }
     }
 
+    fn language_pair(&self, record: &Value) -> Option<(Uuid, Uuid)> {
+        if record["kind"] != TR_SOURCE_KIND || record["active"] != 1 {
+            return None;
+        }
+        let doc = |field: &str| Uuid::deserialize(&record[field]).ok();
+        doc("translated_doc_id").zip(doc("source_doc_id"))
+    }
+
     fn import_child_present(
         &self,
         db: &Connection,

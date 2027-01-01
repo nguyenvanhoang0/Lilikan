@@ -62,6 +62,7 @@ Chú Tám mất ở Chương 20. Từ Chương 21 Hạnh vẫn gọi vợ chú l
 - Cột `end_reason` ở `rel_spans`, chữ, trống được, không `CHECK IN`. Mã duy nhất ở bản này: `death`. Trống là chấm dứt.
 - `RelSpan` thêm `end_reason`, trường tùy chọn, ở mọi lệnh đang nhận và trả khoảng (`rel_create`, `rel_update`, `rel_spans_set`, `seen`); dạng phẳng trong nhật ký gộp và dạng trong gói thêm trường này, vắng khi trống.
 - Cây gia đình: cạnh đã qua vì `death` thì **đi tiếp được** như cạnh còn hiệu lực; cạnh đã qua vì lý do khác giữ luật nay. Người đi tới bằng đường có cạnh như vậy không mang `former`, mà mang cờ mới `ended_by_death`. `FamilyEdge` cũng có cờ này.
+- [P-G77](P-G77-cat-chuong-giu-moc-bac-ky-nang-quan-he.md) đã gộp thì lượt chuyển mốc phải giữ lý do kết thúc; thêm một ca.
 - Thứ tự chọn đường: chắc chắn còn hiệu lực, chưa rõ, qua đời, rồi chấm dứt. Vai tính được qua đường còn hiệu lực luôn thắng.
 - Chặng của `path` ở P-G78 (`ended`) thêm cùng cờ, để màn ghi «vợ của chú Tám (đã mất)» thay vì «vợ cũ».
 - Chữ ở màn là «Chấm dứt» và «Một người qua đời» ([P-E38](P-E38-noi-man-quan-he.md)).
