@@ -33,6 +33,7 @@
 
 ## Hợp đồng
 
+- Ca 2: hợp đồng lệnh đã bỏ hai lệnh này ở P-C43, ở đây chỉ còn hàm Rust. [P-A95](P-A95-hai-lua-chon-khi-xoa-luu-tru-quyen.md) cũng tách `cfg_module_set`: bên gộp sau lấy `main`.
 - Chỉ dời và đổi tên chỗ import, không đổi cách chạy; không sửa kỳ vọng của ca thử nào.
 
 ## Miền hỗ trợ
