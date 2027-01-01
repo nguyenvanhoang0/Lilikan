@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 06:40 (UTC+07:00)
 - **Ảnh hưởng đến** Màn nhập gói.
-- **Bản sửa của** Không có. HD-435 (mức đỏ), HD-437, HD-438, HD-439 ở [đối chiếu thiết kế 1/1 6:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0616-nhap-xuat.md). HD-436 đăng lên #1667 (P-F42).
+- **Bản sửa của** Không có. HD-435 (mức đỏ), HD-437, HD-438, HD-439 ở [đối chiếu thiết kế 1/1 6:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0616-nhap-xuat.md). HD-436 đăng lên #1667 (P-F42). TL sửa 1/1 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1030.md). Ca 9, 10 từ [đối chiếu mục đích 1/1 14:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1420-nhap-xuat.md) (MD-363).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-G85](P-G85-giu-ban-truoc-khi-nhap-goi.md)
@@ -25,14 +25,17 @@ Nhập gói có hồ sơ «Ông Sáu» khác bản trong kho. Màn ghi «Hồ s�
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | Bảng mục trùng chỉ có Chương, bản thảo | câu như nay: tạo phiên bản mới, bản đang có còn trong lịch sử |
+| 1 | Bảng mục trùng chỉ có Chương, bản thảo | «Chữ đang có vẫn còn trong lịch sử; tên lấy theo gói.» Từ P-G28 «Nhận từ gói» thay cả tên |
+| 1b | Chương, bản thảo có tên khác nhau ở hai bên | hàng ghi «Tên: «Chương 14» → «Lá thư gấp tư»»; lõi chưa trả tên cũ thì báo TL ở PR |
 | 2 | Chỉ có hồ sơ, ý tưởng; có cả hai | chỉ câu mới ở Mục tiêu; cả hai câu, mỗi câu nói đúng loại của nó |
-| 3 | Có cảnh, quan hệ, mệnh đề, lịch, thuật ngữ khác nhau | đọc lõi rồi xếp từng loại vào đúng một trong hai câu; ghi bảng loại nào giữ, loại nào thay ở Bàn giao |
+| 3 | Có cảnh, quan hệ, mệnh đề, lịch, thuật ngữ, Truyện, Quyển, Arc, ảnh, nơi đăng khác nhau | đọc lõi rồi xếp từng loại vào đúng một trong hai câu; ghi bảng loại nào giữ, loại nào thay ở Bàn giao |
 | 4 | Bấm «Nhận bản trong gói» cho **tất cả** khi có hồ sơ khác nhau | câu mới đứng ngay cạnh nút đó, đọc được trước khi bấm Nhập |
 | 5 | Bước «Tạo bản sao cả Truyện» | không có câu nào nói về thay bản trong kho, trừ hồ sơ Dùng chung còn phải chọn |
 | 6 | Kho chỉ đọc, bước chọn gói (HD-437) | có dải «Kho đang mở chỉ đọc…» ngay từ đầu; vẫn chọn được gói để xem trước |
 | 7 | «Chọn tệp khác…» ở gói không đọc được (HD-438) | mở lại đúng loại hộp vừa dùng, tệp hay thư mục; hủy hộp thì về bước đầu |
 | 8 | Các câu đếm (HD-439) | «Hồ sơ: 110 trong gói, 12 mới», «2 Chương · 12 hồ sơ», «Hồ sơ chưa đặt tên» |
+| 9 | Hai mốc cùng ngày: sửa ở nhà 08:15, ở máy kia 22:40 | luôn có giờ: «Trong kho sửa 31/12 08:15 · trong gói sửa 31/12 22:40»; nay hai dòng trông như nhau |
+| 10 | Nhập xong mà có mục để nguyên «Giữ trong kho» | khung kết quả nêu tên: «Giữ như máy này: Chương 14 · Lá thư gấp tư», quá năm thì «và n mục khác» |
 
 ## Phạm vi sửa
 

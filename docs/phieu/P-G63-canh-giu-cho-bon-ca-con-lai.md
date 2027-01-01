@@ -2,26 +2,26 @@
 
 - **Tạo lúc** 2026-12-31 10:00 (UTC+07:00)
 - **Ảnh hưởng đến** Timeline, Soạn thảo.
-- **Bản sửa của** Không có. Gộp P-E88 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Câu 6 của người làm và ba mục Nên sửa ở các lượt duyệt vòng 3, 4 của [#1462](https://github.com/nguyenvanhoang0/Lilikan/pull/1462) (P-G36). TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo mô phỏng [#1767](https://github.com/nguyenvanhoang0/Lilikan/pull/1767). TL sửa 31/12 theo mô phỏng [#1772](https://github.com/nguyenvanhoang0/Lilikan/pull/1772).
+- **Bản sửa của** Không có. Gộp P-E88 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Câu 6 của người làm và ba mục Nên sửa ở các lượt duyệt vòng 3, 4 của [#1462](https://github.com/nguyenvanhoang0/Lilikan/pull/1462) (P-G36). TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo mô phỏng [#1767](https://github.com/nguyenvanhoang0/Lilikan/pull/1767). TL sửa 31/12 theo mô phỏng [#1772](https://github.com/nguyenvanhoang0/Lilikan/pull/1772). Hàng 6, 7 từ Bàn giao [#1753](https://github.com/nguyenvanhoang0/Lilikan/pull/1753) (P-G47).
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1772 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) đã gộp #1462); **Mở khóa** —
 
 ## Mục lục đọc
 
-**10 mục · khoảng 5.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G63`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 5.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G63`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-G36-canh-giu-cho-theo-hai-dau.md` | dòng 24–80 | 24–80 | 1.062 |
 | 2 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 1–202 | 1–202 | 636 |
-| 3 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 1–200 | 1–200 | 817 |
+| 3 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 1–200 | 1–200 | 858 |
 | 4 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/edit.rs` | dòng 1–200 | 1–200 | 915 |
 | 5 | `app/tests/editor.spec.js` | dòng 379–400 | 379–400 | 115 |
 | 6 | `docs/phieu/P-B04-editor-toi-thieu.md` | dòng 30–60 | 30–60 | 344 |
 | 7 | `app/src/lib/editor/extensions.ts` | dòng 139–235 | 139–235 | 402 |
 | 8 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/span.rs` | dòng 600–695 | 600–695 | 408 |
-| 9 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/flow.rs` | dòng 545–687 | 545–687 | 714 |
+| 9 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/flow.rs` | dòng 545–687 | 545–687 | 695 |
 | 10 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/verbatim.rs` | dòng 50–131 | 50–131 | 336 |
 
 ## Mục tiêu
@@ -45,10 +45,12 @@ Sửa «nắng» thành «mưa» rồi xóa luôn từ cuối cảnh 1 sang đ�
 | 3 | Chia đoạn có ranh giới, nối đoạn đầu của cảnh sau vào nửa dưới, hoàn tác hết trong một lượt lưu | đầu cảnh sau ở đầu đoạn của nó, không ở cuối đoạn trên |
 | 4 | Xóa qua ranh giới mà hai từ có chung chữ cái đầu («đêm», «đến») | ranh giới không cắt giữa một từ |
 | 5 | 500 chuỗi ngẫu nhiên sửa, xóa, nối, chia, hoàn tác từng bước, gộp 1 đến 3 thao tác mỗi lượt lưu; chữ của mỗi cảnh mang một dấu riêng | sau mỗi lượt lưu, cảnh không chứa chữ mang dấu của cảnh khác, hoặc có việc «Cần gắn lại»; hoàn tác hết thì mọi cảnh về đúng vùng đầu |
+| 6 | Nối hai đoạn rồi tách ở chỗ khác trong **một** lượt lưu; tên đã nối và cảnh ở phần cuối | theo chữ sang đoạn mới; không chắc thì «Cần gắn lại». Nay phép so chung chỉ nhận một lượt tách hoặc nối |
+| 7 | Nguồn trích của hồ sơ (`citations`) ở đoạn vừa tách, nối, dời | đi theo đoạn như tên đã nối; nay giữ luật cũ nên mất chỗ |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n3_editor/anchor.rs`, `crates/lilikan-core/src/foundation/n3_editor/anchor/` và bộ thử; `crates/lilikan-core/src/modules/m04_tl/tests/anchor_save/` (các ca qua `ed_doc_save` thật). Không lệnh, không migration, không giao diện. Cộng Phạm vi sửa của các phần sau.
+`crates/lilikan-core/src/foundation/n3_editor/anchor.rs`, `crates/lilikan-core/src/foundation/n3_editor/anchor/` và bộ thử; `crates/lilikan-core/src/modules/m02_wiki/` (chỉ nguồn trích, ca 7) và bộ thử; `crates/lilikan-core/src/modules/m04_tl/tests/anchor_save/` (các ca qua `ed_doc_save` thật). Không lệnh, không migration, không giao diện. Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
@@ -113,7 +115,7 @@ Cảnh «Đêm trên đò» gắn với đoạn «Hạnh bước lên cầu.». 
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2, 3, 4 đỏ trước khi sửa.
+- [ ] Mọi ca của Bảng ca; ca 1, 2, 3, 4, 6, 7 đỏ trước khi sửa.
 - [ ] Bộ thử của P-G36 đạt, không đổi kỳ vọng.
 - [ ] Phần 2: Mọi ca của Bảng ca; ca 1, 3, 9 đỏ trước khi sửa.
 - [ ] Phần 2: Ca cũ đã sửa chạy lặp 120 lượt khi máy tải nặng: 0 đỏ.

@@ -369,8 +369,8 @@ fn duplicate_titles_return_both_candidates() {
 }
 
 #[test]
-fn deduplicates_aliases_with_the_search_analyzer() {
-    // Nghiệm thu P-M18: so sau bỏ dấu và hoa thường, giữ nguyên chữ đã nhập lần đầu.
+fn deduplicates_aliases_ignoring_case() {
+    // Nghiệm thu P-M18, P-G47: so chữ thường, giữ nguyên chữ đã nhập lần đầu.
     let (directory, vault) = sample_vault();
     let conn = directory.workspace();
     let first = add_alias(&vault, OpId::new(), HANH, "Bảy Chậu", 10).unwrap();
@@ -382,6 +382,58 @@ fn deduplicates_aliases_with_the_search_analyzer() {
     assert!(first.is_some());
     assert_eq!(first, again);
     assert_eq!(events(&conn, HANH), 1);
+}
+
+#[test]
+fn names_that_differ_only_in_accents_are_different_names() {
+    // Nghiệm thu P-G47 ca 8, 8b: tên khác chỉ khác dấu, khác cách đặt dấu thì ghi được.
+    for (title, other) in [("Thanh", "Thành"), ("Tú", "Tư"), ("Hòa", "Hoà")] {
+        let (_directory, vault) = sample_vault();
+        let id = profile_with_title(&vault, STORY, title);
+        let name_id = add_alias(&vault, OpId::new(), id, other, 10).unwrap();
+        let aliases = get_profile(&vault, id).unwrap().aliases;
+        assert_eq!(
+            aliases
+                .iter()
+                .map(|alias| (Some(alias.id), alias.text.as_str()))
+                .collect::<Vec<_>>(),
+            [(name_id, other)]
+        );
+    }
+    let (_directory, vault) = sample_vault();
+    let id = profile_with_title(&vault, STORY, "Thanh Lan");
+    let name_id = add_alias(&vault, OpId::new(), id, "Cô Lan", 10)
+        .unwrap()
+        .unwrap();
+    edit_alias(&vault, OpId::new(), id, name_id, "Thành Lan", 11).unwrap();
+    assert_eq!(
+        get_profile(&vault, id).unwrap().aliases[0].text,
+        "Thành Lan"
+    );
+}
+
+#[test]
+fn the_same_name_in_another_case_or_encoding_is_a_duplicate() {
+    // Nghiệm thu P-G47 ca 9. Hồi quy, xanh trên mã cũ.
+    let (_directory, vault) = sample_vault();
+    let id = profile_with_title(&vault, STORY, "Thành");
+    let alias = add_alias(&vault, OpId::new(), id, "Tú Bà", 10).unwrap();
+    let other = add_alias(&vault, OpId::new(), id, "Cô Lan", 10)
+        .unwrap()
+        .unwrap();
+    let decomposed: String = "Thành".nfd().collect();
+    for same in ["thành", "THÀNH", &decomposed] {
+        assert_eq!(add_alias(&vault, OpId::new(), id, same, 11).unwrap(), None);
+        let error = edit_alias(&vault, OpId::new(), id, other, same, 11).unwrap_err();
+        assert_eq!(error.code, "conflict.state");
+    }
+    let decomposed: String = "tú bà".nfd().collect();
+    for same in ["tú bà", "TÚ BÀ", &decomposed] {
+        assert_eq!(add_alias(&vault, OpId::new(), id, same, 12).unwrap(), alias);
+        let error = edit_alias(&vault, OpId::new(), id, other, same, 12).unwrap_err();
+        assert_eq!(error.code, "conflict.state");
+    }
+    assert_eq!(get_profile(&vault, id).unwrap().aliases.len(), 2);
 }
 
 #[test]

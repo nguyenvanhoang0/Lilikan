@@ -201,7 +201,7 @@ async function saved(page, words) {
 
 const LEAVE_SEARCH = {
   "the rail": (page) => write(page).click(),
-  "the search button": (page) => button(page, `← ${WRITE}`).click(),
+  "the search button": (page) => button(page, "← Chương 3 · Màu mắt").click(),
   Escape: (page) => query(page).press("Escape"),
 };
 

@@ -13,11 +13,11 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/workspace/writing-session.ts` | dòng 63–277 | 63–277 | 1.334 |
+| 1 | `app/src/lib/workspace/writing-session.ts` | dòng 63–277 | 63–277 | 1.344 |
 | 2 | `app/src/lib/features/wiki-edit/BodyEditor.svelte` | dòng 1–57 | 1–57 | 202 |
 | 3 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 36–89 | 36–89 | 1.183 |
 | 4 | `app/src/lib/workspace/edit-handover.ts` | dòng 1–185 | 1–185 | 901 |
-| 5 | `app/src/lib/features/wiki-browse/live.ts` | dòng 1–212 | 1–212 | 939 |
+| 5 | `app/src/lib/features/wiki-browse/live.ts` | dòng 1–212 | 1–212 | 947 |
 | 6 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 1–50 | 1–50 | 244 |
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/section/body.rs` | dòng 20–58 | 20–58 | 194 |
 | 8 | `crates/lilikan-core/src/modules/m02_wiki/section/body.rs` | dòng 118–150 | 118–150 | 129 |
@@ -70,7 +70,7 @@
 - Ca rời trang viết **trước** phần chính và phải đỏ trên mã cũ.
 - «Cách soạn» của trang hồ sơ mặc định về Bản thảo (P-E31 để tạm Điền trường).
 - **Trang đọc hồ sơ** hiện bài ở từng mục dưới dạng chữ tĩnh, theo đích `body` của P-K08, kể cả mục không có trường nào: nay `pageOf` ở `wiki-browse/live.ts` bỏ mục không có trường, còn `WikiProfile.svelte` chỉ vẽ tóm tắt và trường. Đọc bài lỗi thì báo tại mục đó, không che mục khác.
-- P-K20 (#1584), P-F17 (#1569) sửa cùng `WikiProfile.svelte` và cầu mẫu, đang vào `main` ở #1680: bắt đầu sau đó.
+- P-K20 (#1584), P-F17 (#1569) sửa cùng `WikiProfile.svelte` và cầu mẫu, đã gộp: lấy `main` mới nhất trước khi sửa.
 - Bài của mục 17 px, **không** thụt đầu dòng, thẳng mép trái với trường ngay dưới (HD-163).
 - Cổng đóng cửa sổ chờ cả ô trường đang gõ của trang hồ sơ, không chỉ phiên viết bài.
 - Thanh trạng thái không cộng tiếng của hồ sơ vào Truyện; nhật ký ghi riêng theo [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md).

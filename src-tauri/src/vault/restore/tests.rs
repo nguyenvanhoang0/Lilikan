@@ -18,6 +18,15 @@ struct InterruptPublish<'a> {
 }
 
 impl RestoreRegistry for InterruptPublish<'_> {
+    fn damaged_folder(
+        &self,
+        job_id: Uuid,
+        folder: &Path,
+        source: Option<Uuid>,
+    ) -> Result<Option<PathBuf>, AppError> {
+        self.registry.damaged_folder(job_id, folder, source)
+    }
+
     fn lookup(&self, identity: &RestoreIdentity) -> Result<Option<RestoreRegistration>, AppError> {
         self.registry.lookup(identity)
     }
@@ -188,4 +197,270 @@ fn a_leftover_workspace_with_the_same_id_blocks_the_restore() {
         b"old index"
     );
     assert!(Registry::peek(&data).unwrap().file.vaults.is_empty());
+}
+
+/// Một kho đã đăng ký có gói Toàn Thư viện, rồi bản làm việc bị ghi đè.
+struct Damaged {
+    root: tempfile::TempDir,
+    folder: PathBuf,
+    package: PathBuf,
+    vault_id: Uuid,
+}
+
+const WRECKED: [u8; 8192] = [0xA5; 8192];
+
+impl Damaged {
+    fn new() -> Self {
+        let root = tempfile::tempdir().unwrap();
+        let base = root.path().canonicalize().unwrap();
+        let folder = base.join("Truyện của tôi");
+        let snapshots = base.join("snapshots");
+        fs::create_dir(&folder).unwrap();
+        fs::create_dir(&snapshots).unwrap();
+        let key = utf8(&folder).unwrap();
+        let entry = Registry::lock(&base.join("data"))
+            .unwrap()
+            .create(key.clone(), key, lilikan_core::common::id::OpId::new())
+            .unwrap();
+        let workspace = entry.workspace_directory(&base.join("data"));
+        let vault = Vault::open(&workspace).unwrap();
+        let package = capture_package(
+            &vault,
+            &CaptureRequest {
+                destination: &snapshots,
+                job_id: Uuid::new_v4(),
+                scope: PackageScope::Library,
+                history: HistoryPolicy::Full,
+                policy_version: 1,
+                config_version: 1,
+            },
+            &CodecRegistry::default(),
+            || false,
+        )
+        .unwrap()
+        .directory;
+        drop(vault);
+        fs::write(workspace.join("workspace.sqlite3"), WRECKED).unwrap();
+        Self {
+            root,
+            folder,
+            package,
+            vault_id: entry.vault_id,
+        }
+    }
+
+    fn data(&self) -> PathBuf {
+        self.root.path().canonicalize().unwrap().join("data")
+    }
+
+    fn workspace(&self) -> PathBuf {
+        RegistryRestore(&self.data()).workspace(self.vault_id)
+    }
+
+    fn restore(&self, job_id: Uuid) -> Result<(), AppError> {
+        let data = self.data();
+        let registry = RegistryRestore(&data);
+        vault_backup_restore(
+            &RestoreVaultRequest {
+                job_id,
+                package_directory: &self.package,
+                vault_folder: &self.folder,
+                staging_root: &registry.staging_root(),
+            },
+            &RestoreCodecRegistry::default(),
+            &registry,
+        )
+        .map(|_| ())
+    }
+
+    fn is_wrecked(&self, workspace: &Path) -> bool {
+        fs::read(workspace.join("workspace.sqlite3")).is_ok_and(|bytes| bytes == WRECKED)
+    }
+
+    fn kept(&self) -> Vec<PathBuf> {
+        fs::read_dir(
+            self.data()
+                .join("vaults.replaced")
+                .join(self.vault_id.to_string()),
+        )
+        .map(|entries| entries.map(|entry| entry.unwrap().path()).collect())
+        .unwrap_or_default()
+    }
+
+    fn staged(&self) -> usize {
+        fs::read_dir(RegistryRestore(&self.data()).staging_root())
+            .unwrap()
+            .filter(|entry| entry.as_ref().unwrap().path().is_dir())
+            .count()
+    }
+}
+
+// P-G11 ca 5, bất biến 3: ngắt sau từng bước thay kho, lần khóa sổ kế tiếp làm nốt thành kho mới.
+#[test]
+fn an_interrupted_replacement_is_finished_on_the_next_start() {
+    for step in [
+        ReplaceStep::Verified,
+        ReplaceStep::OldKept,
+        ReplaceStep::Placed,
+    ] {
+        let desk = Damaged::new();
+        let job = Uuid::new_v4();
+        CRASH_AFTER.with(|crash| crash.set(Some(step)));
+        assert_eq!(desk.restore(job).unwrap_err().code, "internal.bug");
+        assert_eq!(CRASH_AFTER.with(std::cell::Cell::get), None, "{step:?}");
+        // Chưa làm nốt thì chưa cho mở: thư mục có thể đang trống.
+        let registry = Registry::peek(&desk.data()).unwrap();
+        let refused = registry.check_not_replacing(desk.vault_id, |_| false);
+        assert_eq!(refused.unwrap_err().code, "vault.locked", "{step:?}");
+        drop(registry);
+
+        let registry = Registry::lock(&desk.data()).unwrap();
+        registry
+            .check_not_replacing(desk.vault_id, |_| false)
+            .unwrap();
+        assert_eq!(registry.file.vaults.len(), 1);
+        drop(registry);
+        assert!(
+            Vault::is_usable(&desk.workspace(), desk.vault_id),
+            "{step:?}"
+        );
+        assert!(!desk.is_wrecked(&desk.workspace()));
+        let [kept] = desk.kept().try_into().unwrap();
+        assert!(desk.is_wrecked(&kept), "{step:?}");
+        // Gửi lại đúng lượt đó nhận ra kết quả cũ.
+        desk.restore(job).unwrap();
+        assert_eq!(desk.kept().len(), 1);
+    }
+}
+
+// P-G11 ca 5: ngắt lúc đang dựng thì chưa có gì bị dời; lượt sau bỏ phần dành chỗ rồi dựng lại được.
+#[test]
+fn an_interrupted_build_leaves_the_old_workspace_alone() {
+    let desk = Damaged::new();
+    let data = desk.data();
+    let registry = RegistryRestore(&data);
+    let staging = registry.staging_root();
+    let interrupt = InterruptPublish {
+        registry: RegistryRestore(&data),
+        after_commit: false,
+        tripped: std::cell::Cell::new(false),
+    };
+    vault_backup_restore(
+        &RestoreVaultRequest {
+            job_id: Uuid::new_v4(),
+            package_directory: &desk.package,
+            vault_folder: &desk.folder,
+            staging_root: &staging,
+        },
+        &RestoreCodecRegistry::default(),
+        &interrupt,
+    )
+    .unwrap_err();
+    assert!(interrupt.tripped.get());
+    drop(Registry::lock(&data).unwrap());
+    assert!(desk.is_wrecked(&desk.workspace()));
+    assert!(desk.kept().is_empty());
+    registry.release(|_| false).unwrap();
+    assert_eq!(desk.staged(), 0);
+    desk.restore(Uuid::new_v4()).unwrap();
+    assert!(Vault::is_usable(&desk.workspace(), desk.vault_id));
+}
+
+// P-G11 ca 6: không dời được bản cũ thì báo, kho cũ còn nguyên, và lượt sau vẫn chạy được.
+#[test]
+fn a_held_old_workspace_stays_where_it_was() {
+    let desk = Damaged::new();
+    // Tệp chiếm đúng chỗ của thư mục cất: mọi lần đổi tên đều hỏng, ở mọi hệ điều hành.
+    let blocked = desk.data().join("vaults.replaced");
+    fs::write(&blocked, b"").unwrap();
+    refused_until_released(&desk, || fs::remove_file(&blocked).unwrap());
+}
+
+// P-G11 ca 6 đúng như phần mềm diệt virus: một tệp trong bản cũ đang mở, cho đọc nhưng không cho đổi tên.
+#[cfg(windows)]
+#[test]
+fn a_file_held_without_delete_sharing_keeps_the_old_workspace_in_place() {
+    use std::os::windows::fs::OpenOptionsExt;
+
+    const FILE_SHARE_READ_WRITE: u32 = 3;
+    let desk = Damaged::new();
+    let held = fs::OpenOptions::new()
+        .read(true)
+        .share_mode(FILE_SHARE_READ_WRITE)
+        .open(desk.workspace().join("workspace.sqlite3"))
+        .unwrap();
+    refused_until_released(&desk, || drop(held));
+}
+
+/// Không dời được bản cũ thì lượt bị bỏ, không để lại gì; hết vướng thì lượt sau chạy tới cùng.
+fn refused_until_released(desk: &Damaged, release: impl FnOnce()) {
+    desk.restore(Uuid::new_v4()).unwrap_err();
+    assert!(desk.is_wrecked(&desk.workspace()));
+    assert_eq!(desk.staged(), 0);
+    Registry::lock(&desk.data())
+        .unwrap()
+        .check_not_replacing(desk.vault_id, |_| false)
+        .unwrap();
+
+    release();
+    desk.restore(Uuid::new_v4()).unwrap();
+    assert_eq!(desk.kept().len(), 1);
+}
+
+// P-G11 bất biến 4: kho lành trở lại trong lúc đang dựng thì không bị thay.
+#[test]
+fn a_workspace_that_recovers_meanwhile_is_not_replaced() {
+    struct Recover<'a> {
+        registry: RegistryRestore<'a>,
+        workspace: PathBuf,
+        sound: Vec<u8>,
+    }
+    impl RestoreRegistry for Recover<'_> {
+        fn damaged_folder(
+            &self,
+            job_id: Uuid,
+            folder: &Path,
+            source: Option<Uuid>,
+        ) -> Result<Option<PathBuf>, AppError> {
+            self.registry.damaged_folder(job_id, folder, source)
+        }
+        fn lookup(
+            &self,
+            identity: &RestoreIdentity,
+        ) -> Result<Option<RestoreRegistration>, AppError> {
+            self.registry.lookup(identity)
+        }
+        fn reserve(&self, identity: &RestoreIdentity) -> Result<RestoreRegistration, AppError> {
+            self.registry.reserve(identity)
+        }
+        fn publish(&self, workspace: VerifiedWorkspace<'_>) -> Result<(), AppError> {
+            fs::write(self.workspace.join("workspace.sqlite3"), &self.sound).unwrap();
+            self.registry.publish(workspace)
+        }
+    }
+    let desk = Damaged::new();
+    let data = desk.data();
+    desk.restore(Uuid::new_v4()).unwrap();
+    let file = desk.workspace().join("workspace.sqlite3");
+    let sound = fs::read(&file).unwrap();
+    fs::write(&file, WRECKED).unwrap();
+    let registry = Recover {
+        registry: RegistryRestore(&data),
+        workspace: desk.workspace(),
+        sound: sound.clone(),
+    };
+    let error = vault_backup_restore(
+        &RestoreVaultRequest {
+            job_id: Uuid::new_v4(),
+            package_directory: &desk.package,
+            vault_folder: &desk.folder,
+            staging_root: &registry.registry.staging_root(),
+        },
+        &RestoreCodecRegistry::default(),
+        &registry,
+    )
+    .unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+    assert_eq!(fs::read(&file).unwrap(), sound);
+    assert_eq!(desk.kept().len(), 1);
 }

@@ -199,6 +199,13 @@ graph LR
 | 4 | [P-G87](../phieu/P-G87-sua-lich-doi-ten-thang-giu-ngay.md) | Sửa lịch: tên tháng, giữ ngày đã ghi (lõi, tách từ P-F31 1/1) | P-G84 |
 | 5 | [P-G88](../phieu/P-G88-lan-dang-giu-so-chuong.md) | Lần đăng nhớ số Chương lúc đăng (thêm 1/1) | — |
 | 4 | [P-G89](../phieu/P-G89-ba-cho-nho-timeline-quan-he.md) | Ba chỗ nhỏ ở lõi Timeline, Quan hệ (thêm 1/1) | — |
+| 3 | [P-G90](../phieu/P-G90-ban-dich-di-theo-khi-doi-va-nhap.md) | Bản dịch đi theo khi dời nháp, khi nhập gói (lõi, thêm 1/1) | P-G25 |
+| 5 | [P-G91](../phieu/P-G91-lay-thuat-ngu-tu-truyen-khac.md) | Lấy thuật ngữ từ Truyện khác (thêm 1/1) | P-F76 |
+| 5 | [P-G92](../phieu/P-G92-kho-hong-mot-phan.md) | Kho hỏng một phần (thêm 1/1) | P-G11, P-G65 |
+| 5 | [P-G93](../phieu/P-G93-danh-sach-muc-tieu-viet.md) | Danh sách Mục tiêu viết (tách từ P-F51 1/1) | P-F51 |
+| 5 | [P-C48](../phieu/P-C48-don-not-ba-import-nguoc.md) | Dời nốt ba import ngược, bỏ hai hàm cấu hình thừa | P-C43, P-F46 |
+| 5 | [P-G94](../phieu/P-G94-nhap-goi-biet-ben-nao-moi-hon.md) | Nhập gói biết bên nào mới hơn; Chương mới của gói đứng liền nhau (trước beta) | P-G46, P-F98 |
+| 5 | [P-C49](../phieu/P-C49-tim-luot-gui-lai-va-dem-cau-lenh.md) | Tìm lượt gửi lại bằng một hàm có chỉ mục; bộ thử đếm câu lệnh đếm thật | P-E62 |
 | 3 | [P-F99](../phieu/P-F99-mo-tu-cho-gan-toi-ban-dang-viet.md) | Bấm cảnh, tên, ý: mở bản đang viết (thêm 1/1) | P-F46 |
 | 6 | [P-G81](../phieu/P-G81-quyen-ngoai-truyen.md) | Quyển ngoại truyện (thêm 1/1) | P-F13, P-C30 |
 | 6 | [P-G85](../phieu/P-G85-giu-ban-truoc-khi-nhap-goi.md) | Giữ một bản trước khi nhập gói (thêm 1/1) | P-F98, P-A90, P-C30 |

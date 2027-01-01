@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2027-01-01 08:55 (UTC+07:00)
 - **Ảnh hưởng đến** cột Phiên bản, Lịch sử, lượt dọn.
-- **Bản sửa của** Không có. MD-342 (mức đỏ), MD-343 ở [đối chiếu mục đích 1/1 8:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0817-phien-ban.md). Phải gộp **trước** [P-G70](P-G70-don-lich-su-chay-that.md): từ lượt dọn đầu tiên là mất thật. TL sửa 31/12 theo mô phỏng [#1801](https://github.com/nguyenvanhoang0/Lilikan/pull/1801). TL sửa 1/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0930.md).
+- **Bản sửa của** Không có. MD-342 (mức đỏ), MD-343 ở [đối chiếu mục đích 1/1 8:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0817-phien-ban.md). Phải gộp **trước** [P-G70](P-G70-don-lich-su-chay-that.md): từ lượt dọn đầu tiên là mất thật. TL sửa 31/12 theo mô phỏng [#1801](https://github.com/nguyenvanhoang0/Lilikan/pull/1801). TL sửa 1/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0930.md). TL sửa 31/12 theo mô phỏng [#1810](https://github.com/nguyenvanhoang0/Lilikan/pull/1810).
 
-- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4), Hợp đồng, UI/UX · **Mô phỏng** #1801 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4), Hợp đồng, UI/UX · **Mô phỏng** #1810 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F46](P-F46-cot-phien-ban-luot-hai.md) ([P-E95](P-E95-lay-lai-doan-vua-xoa-trong-ngay.md) đã gộp #1636); **Mở khóa** [P-G70](P-G70-don-lich-su-chay-that.md)
 
 ## Mục lục đọc
@@ -23,8 +23,8 @@
 | 8 | `app/src/lib/features/versions/RestoreMark.svelte` | dòng 1–60 | 1–60 | 187 |
 | 9 | `crates/lilikan-core/src/foundation/n4_versions/list.rs` | dòng 58–139 | 58–139 | 350 |
 | 10 | `crates/lilikan-core/src/foundation/n4_versions/retention.rs` | dòng 285–382 | 285–382 | 283 |
-| 11 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 655–691 | 655–691 | 130 |
-| 12 | `docs/phieu/P-F48-ghi-da-gui-ban-nao-cho-ai.md` | dòng 50–62 | 50–62 | 267 |
+| 11 | `docs/phieu/P-F48-ghi-da-gui-ban-nao-cho-ai.md` | dòng 50–62 | 50–62 | 287 |
+| 12 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 697–733 | 697–733 | 153 |
 
 ## Mục tiêu
 
@@ -65,8 +65,8 @@ Chiều thứ hai viết lại xong Chương 12 mà không ưng, khôi phục b�
 - Lượt dọn đã giữ mọi mốc có dòng ở `doc_pins`, nên không phải sửa luật chọn; kiểm thêm phần cắt theo trần dung lượng (Bất biến 2).
 - Hai lệnh `ver_revision_keep`, `ver_revision_unkeep` { `op_id`, `context_id`, `doc_id`, `revision_id` }. Lệnh thôi giữ bỏ **mọi** dấu của tác giả ở mốc đó và trả lại các dấu đã bỏ; lệnh giữ nhận thêm dấu tùy chọn để Hoàn tác gửi lại đúng dấu cũ. Hai lệnh báo sao lưu tự động như `ver_restore`.
 - Gửi lại cùng `op_id`: kết quả như nhau vì ghi trùng dấu thì bỏ qua; không thêm bảng biên nhận.
-- `ver_list` trả thêm **danh sách mốc đang giữ**, kèm giờ lưu và lý do; cột kê chung với mốc cuối phiên, bỏ trùng.
-- Bản bị thay mà `save_kind` khác `auto`, `session_end` thì không ghim: lượt dọn vốn không bỏ (ca 3, 3b).
+- `ver_list` trả thêm **danh sách mốc đang giữ**, kèm `version_id`, giờ lưu và lý do; cột kê chung với mốc cuối phiên, bỏ trùng.
+- Bản bị thay mà `save_kind` khác `auto`, `session_end` thì không ghim: lượt dọn vốn không bỏ (ca 3, 3b). Dấu cũ còn lại sau ca 3b thì giữ trong kho, chỉ không hiện nhãn ở bản đang viết.
 - Hai hàm ghim, bỏ ghim đặt ở N4, nhận giao dịch của bên gọi cùng `reason_code`, `reason_part`, `reason_ref`, để [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md) dùng lại.
 - Chữ ở màn là «Giữ mốc này», «Thôi giữ», «Đang giữ»; A24 vẽ «Ghim»: ghi Chỗ lệch.
 - Câu nói mốc cũ thưa dần để [P-G70](P-G70-don-lich-su-chay-that.md) thêm, khi lượt dọn có thật.

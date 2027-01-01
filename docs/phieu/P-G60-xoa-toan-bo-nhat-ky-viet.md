@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 09:00 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt, Hành trình viết.
-- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:53, câu 11 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md): bản đầu có, hỏi lại trước khi xóa. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:53, câu 11 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md): bản đầu có, hỏi lại trước khi xóa. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md).
 
 - **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N6), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md), [P-F51](P-F51-muc-tieu-theo-ky.md); **Mở khóa** —
@@ -44,6 +44,7 @@ Cài đặt › Dữ liệu › «Hoạt động trên máy này» › «Xóa to
 | 7 | Bấm xóa, mất phản hồi, gửi lại cùng `op_id` | — | không xóa phần viết sau lần đầu |
 | 8 | Bản sao lưu cũ có nhật ký | — | hộp nói «Các bản sao lưu đã có vẫn giữ nhật ký cũ»; bản tạo sau đó không có phần đã xóa |
 | 9 | Phục hồi một bản cũ có nhật ký | — | kho phục hồi có nhật ký của bản đó ([P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md)); kho đang viết không đổi |
+| 9b | Xóa xong, tuần sau tệp nhật ký hỏng hay mất | — | bản làm việc nhớ **giờ xóa** (không chỉ dấu trong tệp nhật ký), để [P-G92](P-G92-kho-hong-mot-phan.md) không tự đưa nhật ký cũ về |
 | 10 | Kho chỉ đọc; tệp nhật ký hỏng hoặc không mở được | — | mờ kèm lý do; nói đúng lỗi, có Thử lại |
 
 ## Phạm vi sửa

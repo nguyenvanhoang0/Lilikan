@@ -13,9 +13,12 @@ use uuid::Uuid;
 use super::super::load_wiki_profile;
 use super::{
     PROFILE_KIND,
-    capture::{read_merge, read_profile, read_sections, read_types},
+    capture::{read_attribute_defs, read_merge, read_profile, read_sections, read_types},
     chapter_marks, cited, incoming,
-    records::{Catalog, Details, Merge, MergeLog, Placement, Profile, Record, Tag, unreadable},
+    records::{
+        CATALOG, Catalog, Details, MERGE, Merge, MergeLog, Placement, Profile, Record, Tag,
+        unreadable,
+    },
 };
 use crate::{
     common::{
@@ -42,7 +45,7 @@ pub(super) fn load_replacing(
     replacements: &BTreeSet<Uuid>,
 ) -> Result<(), AppError> {
     let importing = context.is_some();
-    let records = super::copies::decode(tx, values, context)?;
+    let mut records = super::copies::decode(tx, values, context)?;
     if let Some(context) = context
         && !replacements.is_empty()
     {
@@ -51,6 +54,7 @@ pub(super) fn load_replacing(
     let now = SystemClock::default().utc_now_ms()?;
     let mut profile_ids = Vec::new();
     let mut replaced = BTreeMap::new();
+    let mut untouched = BTreeSet::new();
     // Dựng các hàng gốc trước để các khóa ngoại không phụ thuộc thứ tự lô.
     for record in &records {
         match record {
@@ -65,18 +69,17 @@ pub(super) fn load_replacing(
                     load_profile(tx, profile, details, importing)?;
                 }
             }
-            Record::Catalog(catalog) => load_catalog(tx, catalog)?,
+            Record::Catalog(catalog) => {
+                if !load_catalog(tx, catalog)? && catalog.outside_profile_ids.is_empty() {
+                    untouched.insert(catalog.id);
+                }
+            }
             Record::Merge(_)
             | Record::Link(_)
             | Record::Adoption(_)
             | Record::Mark(_)
             | Record::Review(_)
             | Record::Citation(_) => {}
-        }
-    }
-    for record in &records {
-        if let Record::Merge(merge) = record {
-            load_merge(tx, merge)?;
         }
     }
     let mut options = fields::Options::new(importing);
@@ -97,6 +100,30 @@ pub(super) fn load_replacing(
                     );
                 }
             }
+        }
+    }
+    // Sau mọi trường, để lựa chọn có hồ sơ dùng vẫn theo luật của trường đó.
+    for record in &records {
+        if let Record::Catalog(catalog) = record {
+            load_options(tx, catalog, &mut options, context, &untouched)?;
+        }
+    }
+    // Nhật ký gộp mang giá trị của trường, nên phải chờ biết lựa chọn nào đã đổi ID.
+    for record in &mut records {
+        if let Record::Merge(merge) = record {
+            map_logged_values(&mut merge.log, context)?;
+            // Lượt gộp đã có thì không tính là đã nhận, như danh mục ở trên.
+            if !load_merge(tx, merge)?
+                && let Some(context) = context
+            {
+                context.skip_record(MERGE, merge.log.id);
+            }
+        }
+    }
+    for record in &records {
+        if let Record::Profile(_, profile) = record
+            && let Some(details) = &profile.details
+        {
             load_redirects(tx, profile, details)?;
         }
     }
@@ -277,11 +304,13 @@ fn redirect_from_log(merge: &Merge) -> bool {
     merge.kept_stub.is_some() || merge.kept_is_local
 }
 
-fn load_merge(tx: &Transaction<'_>, merge: &Merge) -> Result<(), AppError> {
+/// Trả đúng khi kho đổi.
+fn load_merge(tx: &Transaction<'_>, merge: &Merge) -> Result<bool, AppError> {
     let log = &merge.log;
+    let mut added = 0;
     if let Some(stub) = &merge.kept_stub {
         // N1 đã giữ ID. M2 chỉ thêm hàng trống cần cho khóa ngoại của gộp và chuyển hướng.
-        tx.execute(
+        added += tx.execute(
             "INSERT INTO wiki_profiles (profile_id,title,created_utc_ms,updated_utc_ms)
              SELECT object_id,'',?2,?3 FROM objects
              WHERE object_id=?1 AND kind=?4 AND lifecycle='purged_stub'
@@ -305,7 +334,7 @@ fn load_merge(tx: &Transaction<'_>, merge: &Merge) -> Result<(), AppError> {
                 .with_detail("Wiki merge already has different data"));
         }
     } else {
-        tx.execute(
+        added += tx.execute(
             "INSERT INTO wiki_merges (merge_id,kept_profile_id,merged_profile_id,field_choices,
             moved_links,dropped,merged_utc_ms,undone_utc_ms) VALUES (?1,?2,?3,?4,?5,?6,?7,?8)",
             params![
@@ -320,10 +349,10 @@ fn load_merge(tx: &Transaction<'_>, merge: &Merge) -> Result<(), AppError> {
             ],
         )?;
     }
-    if redirect_from_log(merge) {
-        load_redirect(tx, log)?;
+    if redirect_from_log(merge) && load_redirect(tx, log)? {
+        added += 1;
     }
-    Ok(())
+    Ok(added != 0)
 }
 
 fn has_profile(db: &Connection, id: Uuid) -> Result<bool, AppError> {
@@ -362,9 +391,10 @@ fn has_redirect(db: &Connection, log: &MergeLog) -> Result<bool, AppError> {
     ])?)
 }
 
-fn load_redirect(tx: &Transaction<'_>, log: &MergeLog) -> Result<(), AppError> {
+/// Trả đúng khi vừa thêm.
+fn load_redirect(tx: &Transaction<'_>, log: &MergeLog) -> Result<bool, AppError> {
     if has_redirect(tx, log)? {
-        return Ok(());
+        return Ok(false);
     }
     let cycle = tx.prepare_cached(
             "WITH RECURSIVE path (id) AS (
@@ -382,27 +412,133 @@ fn load_redirect(tx: &Transaction<'_>, log: &MergeLog) -> Result<(), AppError> {
             log.id.as_bytes()
         ],
     )?;
-    Ok(())
+    Ok(true)
 }
 
-fn load_catalog(tx: &Transaction<'_>, catalog: &Catalog) -> Result<(), AppError> {
+/// Nạp phần danh mục không phụ thuộc hồ sơ. Trả đúng khi kho đổi.
+fn load_catalog(tx: &Transaction<'_>, catalog: &Catalog) -> Result<bool, AppError> {
     let scope = catalog.owner_scope_id.as_bytes();
+    let mut added = 0;
     for kind in &catalog.types {
-        tx.execute(
+        added += tx.execute(
             "INSERT INTO wiki_type_catalog (scope_id,type_code,name,builtin,hidden) VALUES (?1,?2,?3,?4,?5)
              ON CONFLICT(scope_id,type_code) DO NOTHING",
             params![scope,kind.type_code,kind.name,kind.builtin,kind.hidden],
         )?;
     }
     for section in &catalog.sections {
-        tx.execute(
+        added += tx.execute(
             "INSERT INTO wiki_section_catalog (scope_id,section_code,name,applies_to,feature_key,builtin,sort)
              VALUES (?1,?2,?3,?4,?5,?6,?7) ON CONFLICT(scope_id,section_code) DO NOTHING",
             params![scope,section.section_code,section.name,serde_json::json!(section.applies_to).to_string(),
                 section.feature_key,section.builtin,section.sort],
         )?;
     }
+    for field in &catalog.attribute_defs {
+        added += usize::from(fields::load_definition(tx, catalog.owner_scope_id, field)?);
+    }
+    Ok(added != 0)
+}
+
+/// Nạp mọi lựa chọn của từ điển và báo N1 ID nào đã đổi, để mô-đun khác đổi giá trị theo.
+/// Danh mục không thêm gì thì không tính là đã nhận, nên nhập lại đúng gói không đổi kho.
+fn load_options(
+    tx: &Transaction<'_>,
+    catalog: &Catalog,
+    options: &mut fields::Options,
+    context: Option<&super::ImportLoadContext>,
+    untouched: &BTreeSet<Uuid>,
+) -> Result<(), AppError> {
+    let scope = catalog.owner_scope_id.as_bytes();
+    let before = options.added();
+    for field in &catalog.attribute_defs {
+        if fields::clashes(tx, catalog.owner_scope_id, field)? {
+            continue;
+        }
+        for option in &field.options {
+            let id = options.adopt(tx, scope, &field.attribute_code, option)?;
+            if let Some(context) = context {
+                context.map_value_id(option.package_id.unwrap_or(option.option_id), id);
+            }
+        }
+    }
+    if let Some(context) = context
+        && untouched.contains(&catalog.id)
+        && options.added() == before
+    {
+        context.skip_record(CATALOG, catalog.id);
+    }
     Ok(())
+}
+
+/// ID lựa chọn mà bản ghi ở mô-đun khác phải đổi khi so với kho, trước khi lô Wiki được nạp.
+pub(super) fn local_value_ids(
+    db: &Connection,
+    values: &[Value],
+    target: &dyn Fn(Uuid) -> Uuid,
+) -> Result<BTreeMap<Uuid, Uuid>, AppError> {
+    let options = fields::Options::new(true);
+    let mut ids = BTreeMap::new();
+    for value in values.iter().filter(|value| value["kind"] == CATALOG) {
+        let Record::Catalog(catalog) = Record::decode(value)? else {
+            continue;
+        };
+        let scope = target(catalog.owner_scope_id);
+        for field in &catalog.attribute_defs {
+            for option in &field.options {
+                if let Some(id) =
+                    options.find_local(db, scope.as_bytes(), &field.attribute_code, option)?
+                    && id != option.option_id
+                {
+                    ids.insert(option.option_id, id);
+                }
+            }
+        }
+    }
+    Ok(ids)
+}
+
+fn map_logged_values(
+    log: &mut MergeLog,
+    context: Option<&super::ImportLoadContext>,
+) -> Result<(), AppError> {
+    if let Some(context) = context
+        && let Some(parts) = log.moved_links.get_mut("parts")
+        && let Some(parts) = parts.as_object_mut()
+    {
+        for (part, log) in parts {
+            context.remap_merge_values(part, log)?;
+        }
+    }
+    Ok(())
+}
+
+/// Từ điển đã có đủ trong kho. Dựng kho mới thì phải giống hệt; nhập thì định nghĩa, tên và ID
+/// lựa chọn ở máy được giữ.
+fn has_definitions(
+    db: &Connection,
+    catalog: &Catalog,
+    context: Option<&super::ImportLoadContext>,
+) -> Result<bool, AppError> {
+    let local = read_attribute_defs(db, catalog.owner_scope_id)?;
+    Ok(catalog.attribute_defs.iter().all(|field| {
+        let Some(found) = local
+            .iter()
+            .find(|item| item.attribute_code == field.attribute_code)
+        else {
+            return false;
+        };
+        let Some(context) = context else {
+            return found == field;
+        };
+        // Khác kiểu mà tới được đây là trường không ai dùng, định nghĩa ở máy được giữ.
+        found.definition.value_kind != field.definition.value_kind
+            || found.definition.many >= field.definition.many
+                && field.options.iter().all(|option| {
+                    let id = context.value_id(option.package_id.unwrap_or(option.option_id));
+                    found.options.iter().any(|item| item.option_id == id)
+                })
+    }))
 }
 
 pub(super) fn verify(
@@ -410,7 +546,10 @@ pub(super) fn verify(
     values: &[Value],
     context: Option<&super::ImportLoadContext>,
 ) -> Result<(), AppError> {
-    for record in super::copies::decode(db, values, context)? {
+    for mut record in super::copies::decode(db, values, context)? {
+        if let Record::Merge(merge) = &mut record {
+            map_logged_values(&mut merge.log, context)?;
+        }
         let same = match record {
             Record::Profile(_, profile) => {
                 verify_profile(db, &profile, Check::for_context(context))?
@@ -418,7 +557,7 @@ pub(super) fn verify(
             Record::Catalog(catalog) => {
                 let types = read_types(db, catalog.owner_scope_id)?;
                 let sections = read_sections(db, catalog.owner_scope_id)?;
-                if context.is_some() {
+                let same_entries = if context.is_some() {
                     // Nhập chỉ thêm loại và mục còn thiếu. Tên ở máy được giữ.
                     let kinds: BTreeSet<_> = types.iter().map(|item| &item.type_code).collect();
                     let codes: BTreeSet<_> =
@@ -434,7 +573,8 @@ pub(super) fn verify(
                 } else {
                     catalog.types.iter().all(|item| types.contains(item))
                         && catalog.sections.iter().all(|item| sections.contains(item))
-                }
+                };
+                same_entries && has_definitions(db, &catalog, context)?
             }
             Record::Merge(merge) => {
                 read_merge(db, merge.log.id)?.is_some_and(|local| {

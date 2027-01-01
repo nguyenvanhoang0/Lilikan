@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Wiki, Soạn thảo; [P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md), [P-E47](P-E47-ten-wiki-trong-vung-viet.md), [P-E48](P-E48-man-duyet-wiki-sau-chuong.md).
 - **Bản sửa của** Không có. TL viết 31/12 theo [đối chiếu mục đích 23:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2312-ho-so-wiki.md). MD-202; [đối chiếu mục đích 0:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0011-ten-trong-ban-van.md), MD-207. TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 1/1 theo mô phỏng [#1732](https://github.com/nguyenvanhoang0/Lilikan/pull/1732).
 
-- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1732 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1732 đã duyệt 1/1 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) đã gộp #1462); **Mở khóa** —
 
 ## Mục lục đọc
@@ -13,11 +13,11 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m02_wiki/profile/names.rs` | dòng 95–160 | 95–160 | 262 |
-| 2 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 417–467 | 417–467 | 221 |
+| 1 | `crates/lilikan-core/src/modules/m02_wiki/profile/names.rs` | dòng 95–160 | 95–160 | 265 |
+| 2 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 417–467 | 417–467 | 165 |
 | 3 | `app/src/lib/editor/extensions.ts` | dòng 197–227 | 197–227 | 113 |
 | 4 | `docs/phieu/P-G36-canh-giu-cho-theo-hai-dau.md` | dòng 26–70 | 26–70 | 891 |
-| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 118–127 | 118–127 | 449 |
+| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 118–127 | 118–127 | 433 |
 
 ## Mục tiêu
 
@@ -65,14 +65,15 @@ Duyệt xong tên ở Chương 12. Hôm sau đọc lại, chia ba đoạn dài c
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1 đến 4 và 8 đỏ trước khi sửa. Ca 1 đến 6 dựng từ bản văn mà trình soạn thật tạo ra.
+- [x] Mọi ca của Bảng ca; ca 1 đến 4 và 8 đỏ trước khi sửa. Ca 1 đến 6 dựng từ bản văn mà trình soạn thật tạo ra.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1753 đã duyệt Đạt.
 
 ## Không làm
 
@@ -80,4 +81,21 @@ Giao diện gắn lại tên ([P-E47](P-E47-ten-wiki-trong-vung-viet.md)).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 5/5 mục phiếu, 12/12 bước bắt đầu, 1/1 ma-rust, mô phỏng #1732. Đọc thêm: `anchor/scan/flow.rs`, `edit.rs`, `hunks.rs`, `span.rs` (dùng lại phép so đoạn), `text_links.rs` (`choose_returning`), `common/tag_name.rs` (khóa so tên của P-F17).
+- **Đã xong** Mười hai ca của Bảng ca. Không migration, không lệnh mới, không đổi kiểu TS.
+- **Cách làm** Điểm nối có thêm `AnchorSaveHook::paragraph_roles`, mặc định trống; M2 khai vai của tên. `scan/follow.rs` hỏi phép so đoạn của P-G36 (`Alignment::trace` ở `flow.rs`): chữ của tên còn nguyên và chỉ có một chỗ thì dời, không thì mất chỗ. Ca 4 tìm nguyên văn cả đoạn trong các đoạn vừa tới. Chỗ đã từ chối là cùng vai nên đi theo cùng luật.
+- **Tự lưu chen giữa lúc cắt và lúc dán:** tên mất chỗ ở lượt đầu rồi trở lại khi đoạn được dán nguyên văn ở đúng một chỗ.
+- **So tên** Dùng `normalized_name` của P-F17: NFC, chữ thường, giữ dấu, gộp khoảng trắng.
+- **Kỳ vọng đổi** `wiki-write.spec.js`: «ong sau» không còn báo trùng «Ông Sáu» (ca 10); «hanh», «hat» đổi thành «HẠNH», «hạt». `adoption.rs`: hai bí danh chỉ khác dấu nay giữ cả hai.
+- **Ngoài phạm vi** Một dòng tên tệp mẫu ở `tools/ci_scope.sh` (phien-code.md §3 cho phép).
+- **Số đo** (bản gỡ lỗi, Linux, 20.000 tiếng, 500 tên, 10 tên mỗi đoạn; mã cũ một lượt, mã mới ba lượt): gõ 33 ms → 33–53 ms; Enter giữa đoạn 32 → 68–79 ms (mã cũ mất 5 tên, nay 0); nối lại 32 → 53–72 ms. Cả 500 tên trong một đoạn: gõ 2,1 → 1,6–2,5 s, tách 0,7 → 1,2–1,5 s (mã cũ mất 250 tên). Chưa đo Windows.
+- **Kiểm** Bộ kiểm ở `AGENTS.md` đạt trên Linux. Ba ca N5 về tệp chỉ đọc đỏ khi chạy bằng root, đạt bằng người dùng thường. Playwright: 152 ca Wiki, Bảng lệnh và tên đạt, ca mới 10/10; không chạy cả bộ giao diện. Chưa có kết quả CI.
+- **Tiêu hao** 1 phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL** (đã chọn cách hẹp)
+
+1. Dời chỗ xuống đoạn trong **một** lượt lưu (nối hai đoạn rồi tách ở chỗ khác): tên ở phần cuối có thể mất chỗ, vì phép so chung chỉ đọc một lượt tách hoặc nối. Có mở rộng `flow.rs` không? Cảnh cũng dùng phép này.
+2. Cắt, tự lưu, rồi dán: app so với nguyên văn đoạn ở lần gắn gần nhất. Đoạn đã sửa sau lần gắn đó mà tên không đổi vị trí thì không nhận ra, tên vẫn mất chỗ.
+3. Nguồn trích của hồ sơ (`citations`) giữ luật cũ. Có cho đi theo đoạn như tên không?
+
+**Đóng phiếu (TL, 1/1):** PR #1753 đã gộp vào `main` qua PR ghép #1819. Tên trong Wiki ghi được tên chỉ khác dấu; tên đã xác nhận còn chỗ khi tách, nối, dán.

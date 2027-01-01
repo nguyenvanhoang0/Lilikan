@@ -61,6 +61,8 @@
   interface Props {
     warning?: Snippet;
     blocked?: boolean;
+    // Lần đọc đầu lỗi (phiếu P-F78): `situation` là `loading`, `warning` đứng ở chỗ danh sách.
+    unread?: boolean;
     onadd?: () => void;
     data: ProgressData;
     situation: ViewState;
@@ -79,6 +81,7 @@
   let {
     warning,
     blocked = false,
+    unread = false,
     onadd,
     data,
     situation,
@@ -109,6 +112,9 @@
   const view = $derived(pending.reduce(applyAction, data));
   const readOnly = $derived(situation === "read_only");
   const publishing = $derived(situation !== "off");
+  const loading = $derived(situation === "loading");
+  // Chưa có dữ liệu thì bộ lọc chưa có gì để lọc; đọc lỗi thì vẫn đổi được.
+  const waiting = $derived(loading && !unread);
   const listed = $derived(
     situation !== "loading" && situation !== "busy" && situation !== "locked",
   );
@@ -144,6 +150,10 @@
       label: name,
     })),
   ]);
+  // Nhóm nút đoạn mờ theo từng lựa chọn.
+  const targetSegments = $derived(
+    targetOptions.map((option) => ({ ...option, disabled: waiting })),
+  );
 
   const rows = $derived(
     tab === "chapters"
@@ -473,6 +483,10 @@
     showPage(1);
   }
 
+  export function focusHeading(): void {
+    heading?.focus();
+  }
+
   // Lựa chọn Nhãn đang ẩn ở hai danh sách kia thì giữ lại.
   function clearFilter(): void {
     filterBy(
@@ -563,49 +577,43 @@
 
 <svelte:window onpagehide={flush} />
 
-{#snippet list()}
-  {#if view.chapters.length === 0}
-    <EmptyState
-      title={t("progress.first.title")}
-      description={t("progress.first.text")}
-    >
-      {#snippet actions()}
-        <Button label={t("progress.first.action")} onclick={onstory} />
-      {/snippet}
-    </EmptyState>
-  {:else}
-    <div class="tools">
+{#snippet tools()}
+  <div class="tools">
+    <Dropdown
+      label={t("progress.filter.volume")}
+      options={volumeOptions}
+      value={filter.volume}
+      disabled={waiting}
+      onchange={(volume: string) => filterBy({ volume })}
+    />
+    {#if tab === "chapters"}
       <Dropdown
-        label={t("progress.filter.volume")}
-        options={volumeOptions}
-        value={filter.volume}
-        onchange={(volume: string) => filterBy({ volume })}
+        label={t("progress.filter.stage")}
+        options={stageOptions}
+        value={filter.stage}
+        disabled={waiting}
+        onchange={(stage: string) => filterBy({ stage })}
       />
-      {#if tab === "chapters"}
+    {/if}
+    {#if publishing}
+      {#if usesDropdown(targetOptions.length)}
         <Dropdown
-          label={t("progress.filter.stage")}
-          options={stageOptions}
-          value={filter.stage}
-          onchange={(stage: string) => filterBy({ stage })}
+          label={t("progress.filter.target")}
+          options={targetOptions}
+          value={filter.target}
+          disabled={waiting}
+          onchange={(target: string) => filterBy({ target })}
+        />
+      {:else}
+        <SegmentedControl
+          label={t("progress.filter.target")}
+          options={targetSegments}
+          value={filter.target}
+          onchange={(target: string) => filterBy({ target })}
         />
       {/if}
-      {#if publishing}
-        {#if usesDropdown(targetOptions.length)}
-          <Dropdown
-            label={t("progress.filter.target")}
-            options={targetOptions}
-            value={filter.target}
-            onchange={(target: string) => filterBy({ target })}
-          />
-        {:else}
-          <SegmentedControl
-            label={t("progress.filter.target")}
-            options={targetOptions}
-            value={filter.target}
-            onchange={(target: string) => filterBy({ target })}
-          />
-        {/if}
-      {/if}
+    {/if}
+    {#if situation !== "loading"}
       <p class="counts">
         <span>
           {t("progress.count.chapters", { count: view.chapters.length })}
@@ -619,7 +627,22 @@
           </span>
         {/each}
       </p>
-    </div>
+    {/if}
+  </div>
+{/snippet}
+
+{#snippet list()}
+  {#if view.chapters.length === 0}
+    <EmptyState
+      title={t("progress.first.title")}
+      description={t("progress.first.text")}
+    >
+      {#snippet actions()}
+        <Button label={t("progress.first.action")} onclick={onstory} />
+      {/snippet}
+    </EmptyState>
+  {:else}
+    {@render tools()}
     {#if rows.length > 0}
       <div class="head" aria-hidden="true">
         <span>{t("progress.column.chapter")}</span>
@@ -678,7 +701,8 @@
     {:else}
       <div>
         <p class="crumb">
-          {t("progress.crumb", { story: data.story_title })}
+          {#if loading}&nbsp;{:else}
+            {t("progress.crumb", { story: data.story_title })}{/if}
         </p>
         <h1 bind:this={heading} tabindex="-1">{t("progress.title")}</h1>
       </div>
@@ -687,10 +711,11 @@
       {#if !embedded}
         <Button
           label={t("progress.to_story", { story: data.story_title })}
+          disabled={loading}
           onclick={onstory}
         />
       {/if}
-      {#if publishing && (!onadd || data.targets.length)}
+      {#if publishing && (!onadd || loading || data.targets.length)}
         <Button
           label={t("progress.record_command")}
           variant="primary"
@@ -711,8 +736,8 @@
   >
     {#snippet panel()}
       <ViewStateNotice state={situation} {onretry} onreopen={onretry} />
-      {@render warning?.()}
-      {#if publishing && onadd && !data.targets.length}
+      {#if !unread}{@render warning?.()}{/if}
+      {#if publishing && !loading && onadd && !data.targets.length}
         <div class="off empty-target" role="status">
           <span>{t("progress.no_target")}</span>
           <Button
@@ -730,8 +755,11 @@
           <span>{t("progress.off")}</span>
         </div>
       {/if}
-      {#if situation === "loading"}
-        <div aria-busy="true"><LoadingState /></div>
+      {#if loading}
+        {@render tools()}
+        <div class="unread" aria-busy={unread ? undefined : "true"}>
+          {#if unread}{@render warning?.()}{:else}<LoadingState />{/if}
+        </div>
       {:else if listed}
         {@render list()}
       {/if}
@@ -744,6 +772,11 @@
 {/if}
 
 <style>
+  /* Chỗ danh sách khi chưa đọc được, cách hàng bộ lọc như các khối khác. */
+  .unread {
+    margin-block-start: var(--space-3);
+  }
+
   /* Lề do `FeatureFrame` đặt. Cột `.tr4.p`: 1,4 phần, 1 phần, nhãn 232 px, nút 192 px (đủ chỗ cho ⋯). */
   .page {
     --progress-columns: minmax(0, 1.4fr) minmax(0, 1fr)
