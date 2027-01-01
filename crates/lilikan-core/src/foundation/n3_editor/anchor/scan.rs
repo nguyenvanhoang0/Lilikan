@@ -23,7 +23,9 @@ mod flow;
 mod follow;
 mod hunks;
 mod rebind;
+mod regain;
 mod span;
+mod stray;
 mod verbatim;
 use edit::ParagraphEdit;
 

@@ -4,25 +4,25 @@
 - **Ảnh hưởng đến** Timeline, Soạn thảo.
 - **Bản sửa của** Không có. Gộp P-E88 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Câu 6 của người làm và ba mục Nên sửa ở các lượt duyệt vòng 3, 4 của [#1462](https://github.com/nguyenvanhoang0/Lilikan/pull/1462) (P-G36). TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo mô phỏng [#1767](https://github.com/nguyenvanhoang0/Lilikan/pull/1767). TL sửa 31/12 theo mô phỏng [#1772](https://github.com/nguyenvanhoang0/Lilikan/pull/1772). Hàng 6, 7 từ Bàn giao [#1753](https://github.com/nguyenvanhoang0/Lilikan/pull/1753) (P-G47).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1772 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1772 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) đã gộp #1462); **Mở khóa** —
 
 ## Mục lục đọc
 
-**10 mục · khoảng 5.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G63`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 5.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G63`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-G36-canh-giu-cho-theo-hai-dau.md` | dòng 24–80 | 24–80 | 1.062 |
 | 2 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 1–202 | 1–202 | 645 |
-| 3 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 1–200 | 1–200 | 858 |
+| 3 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 1–200 | 1–200 | 851 |
 | 4 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/edit.rs` | dòng 1–200 | 1–200 | 915 |
-| 5 | `app/tests/editor.spec.js` | dòng 379–400 | 379–400 | 115 |
+| 5 | `app/tests/editor.spec.js` | dòng 379–400 | 379–400 | 131 |
 | 6 | `docs/phieu/P-B04-editor-toi-thieu.md` | dòng 30–60 | 30–60 | 344 |
-| 7 | `app/src/lib/editor/extensions.ts` | dòng 139–235 | 139–235 | 402 |
-| 8 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/span.rs` | dòng 600–695 | 600–695 | 408 |
-| 9 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/flow.rs` | dòng 545–687 | 545–687 | 695 |
-| 10 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/verbatim.rs` | dòng 50–131 | 50–131 | 336 |
+| 7 | `app/src/lib/editor/extensions.ts` | dòng 139–235 | 139–235 | 449 |
+| 8 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/span.rs` | dòng 600–695 | 600–695 | 434 |
+| 9 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/flow.rs` | dòng 545–687 | 545–687 | 568 |
+| 10 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/verbatim.rs` | dòng 50–131 | 50–131 | 350 |
 
 ## Mục tiêu
 
@@ -109,16 +109,16 @@ Cảnh «Đêm trên đò» gắn với đoạn «Hạnh bước lên cầu.». 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2, 3, 4, 6, 7 đỏ trước khi sửa.
+- [x] Mọi ca của Bảng ca; ca 1, 2, 3, 4, 6, 7 đỏ trước khi sửa.
 - [ ] Bộ thử của P-G36 đạt, không đổi kỳ vọng.
-- [ ] Phần 2: Mọi ca của Bảng ca; ca 1, 3, 9 đỏ trước khi sửa.
-- [ ] Phần 2: Ca cũ đã sửa chạy lặp 120 lượt khi máy tải nặng: 0 đỏ.
+- [x] Phần 2: Mọi ca của Bảng ca; ca 1, 3, 9 đỏ trước khi sửa.
+- [x] Phần 2: Ca cũ đã sửa chạy lặp 120 lượt khi máy tải nặng: 0 đỏ.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -127,4 +127,21 @@ Sửa hộp Gắn lại.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 10/10 mục phiếu, bước bắt đầu, ma-rust, ma-ts, mô phỏng #1767, #1772. Đọc thêm: cả `scan/`, duyệt vòng 3, 4 của #1462, Bàn giao P-G47.
+- **Đã xong** Cả hai phần. Không migration, lệnh hay kiểu TS mới.
+- **Phần 2** `assignBlockIds`: nửa trên không có chữ (kể cả chỉ có dấu cách), nửa dưới còn chữ cũ thì ID sang nửa dưới, trong cùng bước hoàn tác. Tiptap chép ID sang nửa dưới khi tách, nên cặp trùng ID có thật.
+- **Phần 1** `flow.rs` xét tách, nối tới khi hết (ca 3, 6); `hunks.rs` không cắt giữa từ (ca 4); `regain.rs` cho cảnh về đoạn cùng ID còn nửa số chữ (ca 1, 1c); `stray.rs` mở «Cần gắn lại» khi cảnh bỏ lại quá nửa số chữ lúc hoàn tác hay dồn đoạn và không còn chữ nào của mình đứng ở đoạn cũ (ca 1b, 5). Ca 7: thêm vai nguồn trích vào `paragraph_roles`.
+- **Kỳ vọng đổi** Dòng cuối `a_verbatim_paragraph_is_not_enough_on_its_own` của P-G36 trái ca 1c: nay cảnh về đúng đoạn theo ID. Tệp mẫu `p-g47/paragraph-moves.json`, ca `split_at_start`: dòng trống mang ID mới.
+- **Ca 5** 500 chuỗi đạt (mã cũ sai 16). Ngoài bộ: 1.200 chuỗi khác sai 6.
+- **Số đo** (bản gỡ lỗi, Linux, 500 cảnh) gõ 18 ms, mã cũ 23; dời cả 500 cảnh 31 ms, mã cũ 33. Chưa đo Windows.
+- **Sửa vòng 1** B1: cắt một phần cảnh dán thành đoạn mới thì cảnh ở lại với phần còn đứng (`still_standing`). B2: chậm vì `span.rs` (`is_only_one`, `had_twin`) dò lại cả Chương cho từng cảnh, không phải vì `stray.rs`; nay mỗi bản cũ dò một lần. Dán lại 500 đoạn: PR cũ 26,0 giây, nay 0,19, `main` 0,18. Viết lại 500 cảnh tại chỗ: nay 0,37 (người duyệt đo ở PR cũ: 15,8), `main` 0,24. Ca đỏ trên mã cũ của PR: `a_scene_stays_where_its_text_still_stands_when_a_paragraph_is_pasted_elsewhere`, `a_scene_stays_on_the_sentences_left_in_its_paragraph`. Ca `many_scenes_share_one_search_of_the_old_text` đếm số lần dò để giữ B2. Sau khi lấy `main` mới: đủ bộ Rust, Node 810/810, Playwright bốn tệp về cảnh 216/216.
+- **Kiểm** Bộ kiểm ở `AGENTS.md` đạt trên Linux; ba ca N5 về tệp chỉ đọc đỏ khi chạy bằng root, đạt bằng người dùng thường. Playwright 21 tệp có trình soạn; ca mới 10/10, ca cũ đã sửa 120/120. Còn đỏ `pending-saves.spec.js` «P-E60 case 9», đỏ cả với mã của `main`.
+- **Tiêu hao** 2 phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL** (đã chọn cách hẹp)
+
+1. Ca 1b: lượt lưu **kế** vẫn tự gắn lại theo ca 10 của P-G36 khi nguyên văn cuối của cảnh còn đúng một chỗ. Giữ vậy không?
+2. Cảnh bị xóa hẳn mà Chương có sẵn đoạn giống hệt: nay chờ gắn lại, trước đó nhảy sang đoạn kia. Đúng ý ca 1c không?
+3. Nguồn trích qua hai đoạn vẫn theo luật cũ. Cần đi theo đoạn không?
+4. Từ mới gõ sát ranh giới trong cùng lượt lưu với cú xóa thuộc cảnh trước, dù có thể là chữ của cảnh sau. Giữ vậy không?
+5. Hoàn tác một đoạn ngoài cảnh rồi nối nó vào cuối cảnh trong cùng lượt lưu thì đọc như gõ tiếp ở cuối cảnh, nên khi tách lại cảnh giữ luôn đoạn đó (hạt giống 50013). Giữ vậy không?
