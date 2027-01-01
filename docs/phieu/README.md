@@ -432,7 +432,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-F79](P-F79-cot-kiem-tra-di-toi-tung-cho.md) | Cột công cụ: Kiểm tra đi tới từng chỗ lặp, có độ dài dự kiến; Timeline đọc lỗi vẫn có lối về | B | Đợt 3 (dọn lỗi) | L | Thường | UI/UX | P-E27 |
 | [P-F80](P-F80-gio-cho-chuong-chua-chia-canh-va-doi-ca-chuoi.md) | Giờ cho Chương chưa chia cảnh; đổi giờ một cảnh thì dời được các cảnh sau | B | Đợt 4 (8B) | M | Thường | UI/UX, Hợp đồng | P-E40, P-F14 |
 | [P-F82](P-F82-tim-canh-o-timeline.md) | Timeline có ô «Tìm cảnh» theo tên và tóm tắt | B | Đợt 3 (nối màn) | M | Thường | UI/UX, Hợp đồng | P-F27, P-F43 |
-| [P-F84](P-F84-chia-chuong-tai-con-tro.md) | «Chia Chương tại con trỏ…» trong Soạn thảo | B | Đợt 3 (3g) | M | Thường | UI/UX | P-A99 |
+| [P-F84](P-F84-chia-chuong-tai-con-tro.md) | «Chia Chương tại con trỏ…» trong Soạn thảo | B | Đợt 3 (3g) | M | Thường | UI/UX | P-K46, P-A99 |
 | [P-F88](P-F88-don-sau-cac-dot-31-12.md) | Dọn sau các đợt gộp 31/12: phục hồi gặp gói hỏng thì chọn được gói khác, lần đầu mở app không để lại thư mục trống, các ca thử còn thiếu | B | Đợt 3 (dọn lỗi) | L | Thường | UI/UX | P-F63, P-E78, P-G43, P-E28, P-F07 |
 | [P-F89](P-F89-dang-viet-o-khung-phu.md) | Viết ở khung phụ rồi đưa bản thảo vào Truyện: gõ tiếp được, không mất chữ | B | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N3) | — |
 | [P-F90](P-F90-bao-viec-moi-khi-doi-va-dong-nhieu-viec.md) | Dời Chương xong biết ngay sinh ra việc gì; đóng nhiều việc ở Cần xử lý một lượt | B | Đợt 3 (nối màn) | M | Cơ chế | Cơ chế (N2), Hợp đồng, UI/UX | P-F67, P-E91 |
@@ -577,6 +577,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-K43](P-K43-nhan-gan-vao-ban-chinh.md) | Đặt nhãn cả lượt và đặt nhãn từng Chương cùng gắn vào bản chính | A | Đợt 3 (nối màn) | S | Thường | Hợp đồng | — |
 | [P-K44](P-K44-nhap-lai-goi-khong-bao-khac.md) | Nhập gói: hai máy cùng chữ thì không báo khác, nhập lại thì không báo «đã lấy» (lõi) | A | Đợt 5 (dọn lỗi) | M | Cơ chế | Cơ chế (N1) | P-A86, P-G46 |
 | [P-K45](P-K45-quan-he-hieu-moc-canh.md) | Quan hệ hiểu mốc ở giữa Chương: bậc, nơi ở, người giữ đồ tính đúng khi ghi từ một cảnh (lõi) | D | Đợt 4 (dọn lỗi) | M | Cơ chế | Cơ chế (N10), Hợp đồng | — |
+| [P-K46](P-K46-canh-keo-sang-chuong-sau.md) | Chia Chương giữa một cảnh: Chương sau nói cảnh còn tiếp, không báo «Chưa gắn cảnh» | D | Đợt 3 (nối màn) | M | Thường | Hợp đồng, UI/UX | — |
 | [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md) | Wiki: từ điển trường trong cơ sở dữ liệu, mục con của hồ sơ, giá trị trỏ hồ sơ khác | D | Đợt 3 (7B) | M | Đầu nhóm | Cơ chế (N10, N8) | P-T04 |
 | [P-M03](P-M03-ho-17-khac-cho-loai-quan-he.md) | Quan hệ: họ 17 «Khác» cho loại quan hệ tự đặt | D | Đợt 3 (7B) | S | Cơ chế | Cơ chế (N8) | P-T04 |
 | [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md) | Wiki: gộp hồ sơ chuyển đích `ref`, xóa vĩnh viễn để dấu và việc cần xử lý | D | Đợt 3 (7B) | M | Cơ chế | Cơ chế (N10) | P-M02 |
