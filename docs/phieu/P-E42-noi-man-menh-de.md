@@ -123,11 +123,11 @@ Như Mục tiêu của [P-E21](P-E21-man-menh-de.md) trên kho thật. Đang vi�
   5. Lưu trữ (`VAULT_KINDS`, `prop_restore`), Cần xử lý (`live-row.ts`), hồ sơ Dùng chung.
   6. Lõi và adapter: `prop_chapter_turns_count`, lựa chọn ẩn ở `vault_archive`, `lib_volume_delete`.
 - **Chỗ lệch:** dải «đáp án xung đột» chưa có nguồn nên không hiện. Hộp Thêm mệnh đề không đoán người có mặt.
-- **Ngoài Phạm vi sửa:** `workspace/studio-context.ts` thêm `studioIfOpen`, vì tab mở được cả ngoài Soạn thảo. Bản mẫu nay ở `#/p/propositions-sample`.
+- **Ngoài Phạm vi sửa:** `workspace/studio-context.ts` thêm `studioIfOpen`, vì tab mở được cả ngoài Soạn thảo. `settings-general/feature-library.ts` và `vi.json` thêm dòng Mệnh đề, vì bộ thử đòi danh mục kể mọi màn thật (TL xem lại hai câu chữ). Bản mẫu nay ở `#/p/propositions-sample`.
 - **Ca đỏ trước khi sửa:** chỗ chọn sẵn theo khung đang sửa (mã cũ chọn Chương 14 thay vì 1); câu «giả vờ» ở lượt bằng chứng. Các ca khác là màn mới, mã cũ chưa có.
-- **Kiểm:** svelte-check, eslint, prettier, các bộ kiểm Python và `cargo fmt` đạt; bộ mẫu Mệnh đề 56/56, `feature-views` và `command-palette` 48/48, ca mới 9/9 và 8/8 (Chromium 1243 có sẵn, không phải bản ghim). Trọn bộ giao diện **đang chạy, chưa có kết quả**; `clippy`, `cargo test` chưa chạy trên nhánh này (không sửa Rust).
+- **Kiểm:** trọn bộ giao diện 3.646 ca: 3.543 đạt ngay, 103 ca chạy lại thì đạt (99 ca thiếu Chromium bản ghim, dùng bản 1243; 4 ca do máy chủ dev mở trước lúc sửa mã). Sau đó chỉ sửa câu lọc và danh mục chức năng, chạy lại các bộ liên quan. `clippy` đạt; `cargo test` và lần đo «20,000 words» ở thân PR.
 
 **Câu hỏi cho TL:**
 
 1. Hợp đồng đòi dấu từng người đọc bằng `prop_table_get` cho hàng đang hiện, nhưng `prop_list` nay trả sẵn `marks`, tính được theo «Tính tới», còn `prop_table_get` thì không. Đã dùng `marks`, danh sách không đọc bảng nào. Giữ vậy?
-2. «Biết đúng», «tin sai» ở `prop_list` bắt buộc có người. Chọn vai mà chưa chọn người thì nay không hàng nào khớp. Đề xuất: làm mờ hai vai này tới khi chọn người.
+2. Lõi xét «biết đúng», «tin sai» theo từng người, nên hai vai này chỉ hiện khi đã chọn người; bỏ chọn người thì vai về «bất kỳ». Giữ vậy, hay cần lõi xét cho mọi người?

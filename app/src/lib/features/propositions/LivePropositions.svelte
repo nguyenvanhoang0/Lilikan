@@ -196,9 +196,10 @@
     const { person } = saved.filters;
     const known =
       person === READER || board.people.some(({ id }) => id === person);
+    // Hồ sơ không còn thì bỏ cả vai, vì «biết đúng», «tin sai» phải có người.
     return known
       ? saved
-      : { ...saved, filters: { ...saved.filters, person: "" } };
+      : { ...saved, filters: { ...saved.filters, person: "", role: "any" } };
   }
 
   // Dấu «Cần mở lại» tới sau danh sách; đọc lỗi thì giữ dấu cũ, lượt đọc sau thử lại.

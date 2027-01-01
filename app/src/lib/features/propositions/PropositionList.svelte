@@ -91,17 +91,28 @@
     { value: "reopen", label: t("propositions.filter.reopen") },
     { value: "closed", label: t("propositions.filter.closed") },
   ];
+  // Lõi xét «biết đúng», «tin sai» theo từng người, nên hai vai đó chỉ có khi đã chọn người.
+  const asksCore = $derived(board.standing !== undefined);
   const roles = $derived(
-    (["any", "right", "wrong", "speak"] as const).map((role) => ({
-      value: role,
-      label: t(`propositions.filter.role_${role}`),
-      description: t(
-        role === "wrong" && onreading
-          ? "propositions.filter.role_wrong_hint_at"
-          : `propositions.filter.role_${role}_hint`,
-      ),
-    })),
+    (["any", "right", "wrong", "speak"] as const)
+      .filter((role) => !asksCore || filters.person !== "" || !isJudged(role))
+      .map((role) => ({
+        value: role,
+        label: t(`propositions.filter.role_${role}`),
+        description: t(
+          role === "wrong" && onreading
+            ? "propositions.filter.role_wrong_hint_at"
+            : `propositions.filter.role_${role}_hint`,
+        ),
+      })),
   );
+
+  const isJudged = (role: PersonRole) => role === "right" || role === "wrong";
+
+  function setPerson(person: string): void {
+    const drop = asksCore && person === "" && isJudged(filters.role);
+    set({ person, ...(drop ? { role: "any" } : {}) });
+  }
 
   function set(change: Partial<Filters>): void {
     filters = { ...filters, ...change };
@@ -151,7 +162,7 @@
       label={t("propositions.filter.person")}
       options={people}
       value={filters.person}
-      onchange={(person: string) => set({ person })}
+      onchange={setPerson}
     />
     <Dropdown
       variant="field"

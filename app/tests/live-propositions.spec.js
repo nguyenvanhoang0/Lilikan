@@ -236,6 +236,11 @@ test("the list reads no table, and the core decides who is right or wrong", asyn
     standing: "wrong",
   });
   expect((await calls(page, "propTableGet")).length).toBe(before);
+  // Lõi chỉ xét đúng sai của một người: bỏ chọn người thì bỏ luôn vai đó, không để danh sách trống khó hiểu.
+  await choose("Người", "bất kỳ ai");
+  await expect(rows(page)).toHaveCount(2);
+  await view(page).getByRole("combobox", { name: "Vai", exact: true }).click();
+  await expect(page.getByRole("option")).toHaveCount(2);
 });
 
 async function create2(page, question) {
