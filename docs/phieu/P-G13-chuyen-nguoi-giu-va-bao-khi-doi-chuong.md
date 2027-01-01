@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Quan hệ, Cần xử lý.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-87 phần lõi, MD-88. P-M68 để lại «lệnh chuyển người giữ trong một bước». TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 4, 5. Chủ dự án chốt 31/12 08:03, câu 34 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1730.md). TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 2:22](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0222-quan-he.md). TL sửa 1/1 theo mô phỏng [#1738](https://github.com/nguyenvanhoang0/Lilikan/pull/1738). TL sửa 1/1 theo mô phỏng [#1746](https://github.com/nguyenvanhoang0/Lilikan/pull/1746). TL sửa 1/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0330.md).
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1746 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1746 đã duyệt 1/1 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E36](P-E36-lenh-tauri-quan-he.md) đã gộp #1607) ([P-G48](P-G48-bac-va-ky-nang-chi-trong-chuong-nay.md) đã gộp #1638) ([P-G62](P-G62-diem-goi-truoc-khi-doi-chuong.md) đã gộp #1649); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md), [P-G77](P-G77-cat-chuong-giu-moc-bac-ky-nang-quan-he.md), [P-F37](P-F37-giao-do-va-hang-chu-giu-o-luoi.md)
 
 ## Mục lục đọc
@@ -88,6 +88,7 @@ Lá thư: Cha Hạnh giữ, tới Chương 9 đưa cho Ông Sáu, Ông Sáu gi�
 - [x] Mọi ca của Bảng ca; ca 1, 4, 7, 7b, 7c đỏ trước khi sửa.
 - [x] Bộ thử của P-M42, P-M68, P-M69 đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1786 đã duyệt Đạt.
 
 ## Không làm
 
@@ -110,3 +111,5 @@ Nút trên màn.
   5. Cất các Chương trống thì việc `gap` đóng; lấy lại thì hở mà không báo, vì không quan hệ nào bị động tới. Giữ vậy?
   6. Bảng ca P-G77 chưa có ca của Nên sửa 2 (Hạnh 1–8, cất Chương 8, thêm Sáu 3–5). Thêm?
 - **Tiêu hao:** ba phiên; phần trăm hạn mức không đọc được từ phiên tự động.
+
+**Đóng phiếu (TL, 2/1):** PR #1786 đã gộp vào `main` qua PR ghép #1935. Chuyển người giữ, nơi ở trong một lượt; dời Chương làm hở khoảng thì có việc. Hai đường còn sót ở P-G77 ca 9b2.

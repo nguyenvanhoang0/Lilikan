@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. MD-344 ở [đối chiếu mục đích 1/1 8:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0817-phien-ban.md). Ca 12c của [P-F46](P-F46-cot-phien-ban-luot-hai.md) chỉ nói tới mở cả Chương từ mục lục, trang Truyện, Mở nhanh: giữ nguyên. TL sửa 1/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0930.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F29](P-F29-ho-so-nhac-toi-o-chuong-nao.md), [P-F67](P-F67-can-xu-ly-mo-dung-cho.md), [P-F46](P-F46-cot-phien-ban-luot-hai.md); **Mở khóa** —
+- **Cần có trước** [P-F29](P-F29-ho-so-nhac-toi-o-chuong-nao.md), [P-F67](P-F67-can-xu-ly-mo-dung-cho.md) ([P-F46](P-F46-cot-phien-ban-luot-hai.md) đã gộp #1678); **Mở khóa** —
 
 ## Mục lục đọc
 
