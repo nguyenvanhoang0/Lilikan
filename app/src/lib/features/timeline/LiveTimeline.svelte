@@ -711,39 +711,36 @@
 <div class="back">
   <Button label={t("timeline.back")} onclick={onback} />
 </div>
-{#if error}
-  <div class="error" role="alert">
+{#snippet readError()}
+  <div class="error" class:inset={opened !== undefined} role="alert">
     <span>{error}</span>
     <Button
       label={t("ui.basic.error_state.retry")}
       onclick={() => void retry()}
     />
   </div>
-{/if}
-{#if opened !== undefined || !error}
-  <TimelineTab
-    bind:this={tab}
-    {board}
-    {situation}
-    readableWhenOff
-    {place}
-    onopen={onopendoc
-      ? (
-          chapter: BoardChapter,
-          scene: TlNarrativeScene | null,
-          here: TabPlace,
-        ) => void openInStudio(chapter, scene, here)
-      : undefined}
-    onaddscene={addScene}
-    onsavescene={saveScene}
-    onarchivescene={archiveScene}
-    onmovescene={moveScene}
-    onmemberarcs={saveMemberArcs}
-    onsavearc={saveArc}
-    onarchivearc={archiveArc}
-    onabandon={abandon}
-  />
-{/if}
+{/snippet}
+{#if error && opened !== undefined}{@render readError()}{/if}
+<TimelineTab
+  bind:this={tab}
+  {board}
+  {situation}
+  readError={error ? readError : undefined}
+  readableWhenOff
+  {place}
+  onopen={onopendoc
+    ? (chapter: BoardChapter, scene: TlNarrativeScene | null, here: TabPlace) =>
+        void openInStudio(chapter, scene, here)
+    : undefined}
+  onaddscene={addScene}
+  onsavescene={saveScene}
+  onarchivescene={archiveScene}
+  onmovescene={moveScene}
+  onmemberarcs={saveMemberArcs}
+  onsavearc={saveArc}
+  onarchivearc={archiveArc}
+  onabandon={abandon}
+/>
 
 <style>
   .back {
@@ -754,10 +751,14 @@
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    margin: var(--space-5);
     color: var(--color-text);
     font-family: var(--font-ui);
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
+  }
+
+  /* Bảng cũ còn trên màn: dải đứng trên bảng, thẳng lề với nó. */
+  .error.inset {
+    margin: var(--space-5);
   }
 </style>
