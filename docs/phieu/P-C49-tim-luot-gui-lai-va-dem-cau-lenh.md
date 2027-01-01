@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** lõi. Tác giả không thấy khác, trừ kho rất lâu năm thì đổi thiết lập nhanh hơn.
 - **Bản sửa của** Không có. [kiểm định mã nguồn 1/1 13:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/1348.md), mục 2; báo cáo duyệt [#1806](https://github.com/nguyenvanhoang0/Lilikan/pull/1806) (P-E62), mục Nên sửa 1. TL sửa 1/1 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1730.md). TL sửa 1/1 theo mô phỏng [#1871](https://github.com/nguyenvanhoang0/Lilikan/pull/1871). TL sửa 1/1 theo mô phỏng [#1881](https://github.com/nguyenvanhoang0/Lilikan/pull/1881).
 
-- **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1881 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md); **Mở khóa** —
+- **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1881 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md) đã gộp #1806); **Mở khóa** —
 
 ## Mục lục đọc
 

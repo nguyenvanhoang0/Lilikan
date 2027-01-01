@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thuật ngữ bản dịch.
 - **Bản sửa của** Không có. Gộp P-F87 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 30/12 21:05; hình theo A28 bản 30/12. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). Chủ dự án chốt 31/12 16:06 (câu 44). TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md). TL sửa 31/12 theo mô phỏng [#1695](https://github.com/nguyenvanhoang0/Lilikan/pull/1695).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1695 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1695 đã duyệt 31/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) đã gộp #1413) ([P-F73](P-F73-khung-danh-sach-va-trang-doc.md) đã gộp #1534); **Mở khóa** —
 
 ## Mục lục đọc
@@ -105,8 +105,11 @@ Lập hồ sơ «Kiếm Tâm», ghi luôn tên tiếng Anh «Heart Sword» ngay 
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; bộ thử của P-E12 đạt, chỉ đổi chỗ tìm hàng và nút, kể ở Bàn giao.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1788 đã duyệt Đạt).
 - [ ] Phần 2: Mọi ca của Bảng ca; ca 1, 2 qua lệnh thật.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1788 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1788 đã duyệt Đạt.
 
 ## Không làm
 
@@ -131,3 +134,5 @@ Chuẩn bị chương, gói gửi người dịch.
 
 1. Hồ sơ mở ở khung bên của Soạn thảo chưa có dòng «Tên theo ngôn ngữ», vì khung đó chỉ đọc và bấm liên kết không được đổi trang. Có cần hiện dạng chữ không?
 2. Cách dịch bị Từ chối vẫn hiện ở hồ sơ, đứng cuối và ghi rõ «Từ chối», vì phiếu ghi «mỗi cách một dòng». Có nên ẩn không?
+
+**Đóng phiếu (TL, 1/1):** PR #1788 đã gộp vào `main` qua PR ghép #1840. Thuật ngữ theo kiểu danh sách và trang đọc; hồ sơ Wiki có «Tên theo ngôn ngữ».

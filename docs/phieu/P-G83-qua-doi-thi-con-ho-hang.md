@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** cây gia đình, xưng hô, quan hệ của hồ sơ.
 - **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 48 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). Nguyên văn: «qua đời thì còn, chấm dứt mới hết». MD-319. TL sửa 1/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0730.md). TL sửa 31/12 theo mô phỏng [#1795](https://github.com/nguyenvanhoang0/Lilikan/pull/1795). Hai ca thử ở Nghiệm thu từ báo cáo duyệt [#1811](https://github.com/nguyenvanhoang0/Lilikan/pull/1811).
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5, N10), Hợp đồng · **Mô phỏng** #1795 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G78](P-G78-me-ke-em-chong-co-ten-goi.md) ([P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md) đã gộp #1499); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md)
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5, N10), Hợp đồng · **Mô phỏng** #1795 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md) đã gộp #1499) ([P-G78](P-G78-me-ke-em-chong-co-ten-goi.md) đã gộp #1811); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md)
 
 ## Mục lục đọc
 

@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** cột Kiểm tra ở Soạn thảo.
 - **Bản sửa của** Không có. [đối chiếu mục đích 1/1 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1811-kiem-tra.md), MD-371 đến MD-375; hàng 1b chuyển từ [P-F94](P-F94-don-sau-dot-1680.md) hàng 18. TL sửa 1/1 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1930.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F79](P-F79-cot-kiem-tra-di-toi-tung-cho.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-F79](P-F79-cot-kiem-tra-di-toi-tung-cho.md) đã gộp #1724); **Mở khóa** —
 
 ## Mục lục đọc
 
