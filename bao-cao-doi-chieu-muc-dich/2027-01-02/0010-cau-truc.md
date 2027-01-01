@@ -6,7 +6,7 @@
 - **Main** eda8587eefcb495a2e4be1d69d0134a346076a8d · **Lilikan-doc** 1e576cebed7ae2d1e4663225b9ae7559cada1dd5
 - **Tóm tắt** Viết Quyển 2 trước rồi viết Quyển 1 nay đúng thứ tự (MD-301 đã sửa). Chỗ nặng nhất nằm ở một chốt cũ nên ghi thành câu hỏi: «Gom vào Quyển…» với mọi lựa chọn đặt sẵn đưa Chương 1 đến 8 ra sau Chương 9 viết sau. 0 🔴, 1 🟠, 0 🟡, 1 câu hỏi.
 
-**Cách kiểm.** Màn chạy trên `main`, Chromium 1440x900, bộ lệnh mẫu; thứ tự Chương đọc lại từ kho mẫu sau mỗi lượt. Ca thử «Quyển trống» của lõi (`tests/empty_volume.rs`) chưa chạy xong lúc ghi báo cáo này.
+**Cách kiểm.** Màn chạy trên `main`, Chromium 1440x900, bộ lệnh mẫu; thứ tự Chương đọc lại từ kho mẫu sau mỗi lượt. Bộ ca thử «Quyển trống» của lõi thật (`n2_library/tests/empty_volume.rs`, Linux) chạy lại: 6 ca đạt.
 
 **Chưa kiểm:** app đóng gói trên Windows; kho lớn; hộp Gom trên lõi thật (chỗ đứng do màn tính ở `renumber.ts`, lõi chỉ ghi theo). P-G80 (#1834) và P-A99 (#1823) chưa gộp: chỉ đọc mô tả PR và phiếu, không chạy.
 
