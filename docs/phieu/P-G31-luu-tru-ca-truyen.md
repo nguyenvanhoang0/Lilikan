@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thư viện, Lưu trữ, Tìm kiếm, Cần xử lý, Viết tiếp.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-155. Thiết kế đã có «Lưu trữ Truyện» (A21, A20); P-A74 để ở Không làm, từ đó chưa phiếu nào nhận. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 14:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1414-luu-tru-xoa.md), MD-274, MD-275. TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md). TL sửa 31/12 theo [kiểm định mã nguồn 19:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1948.md). TL sửa 31/12 theo mô phỏng [#1685](https://github.com/nguyenvanhoang0/Lilikan/pull/1685). TL sửa 31/12 theo mô phỏng [#1694](https://github.com/nguyenvanhoang0/Lilikan/pull/1694).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2), Hợp đồng · **Mô phỏng** #1694 đã duyệt 31/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2), Hợp đồng · **Mô phỏng** #1694 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md) đã gộp) ([P-G30](P-G30-luu-tru-doc-duoc-va-du-loai.md) đã gộp #1511); **Mở khóa** «Lưu trữ Truyện» ở [P-E82](P-E82-sap-lai-trang-truyen.md), [P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md)
 
 ## Mục lục đọc
@@ -77,13 +77,13 @@ Tạo một Truyện để thử rồi bỏ, hay có năm truyện bỏ dở: đ
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; có một ca quét mọi lệnh `query` nhận Truyện hoặc trả danh sách Truyện.
+- [x] Mọi ca của Bảng ca; có một ca quét mọi lệnh `query` nhận Truyện hoặc trả danh sách Truyện.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -92,4 +92,20 @@ Giao diện: mục ở ⋯ của Truyện do [P-E82](P-E82-sap-lai-trang-truyen.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc 12/12.** Đọc thêm: `n2_library/storage.rs`, `n6_framework/configuration/scope.rs` (chỗ chặn phạm vi), `m08_journey/goal_list.rs`, `m04_tl/review_places.rs`, `src-tauri/src/tests/module_hooks.rs` (dựng ca).
+- **Đã xong:** cất, khôi phục, hoàn tác cả Truyện; chỉ một hàng `objects` đổi trạng thái. Ca quét gọi mọi lệnh `query` trong danh mục ở ba thời điểm; lệnh đọc mới chưa khai thì ca đỏ. Ca 11b, 14, 14b ở commit riêng.
+- **Kiểm:** kết quả ở thân PR. Ca 10 đo trên bản gỡ lỗi: cất khoảng 30 ms, mở trang danh sách khoảng 0,3 giây.
+- **Chỗ lệch:**
+  - A20 ghi trùng tên thì giữ trong Lưu trữ; làm theo ca 13.
+  - Hàng cảnh chỉ có `volume` khi Quyển còn dùng. Có Quyển ở Lưu trữ thì màn hiện nay sẽ hỏi «khôi phục Quyển trước», sai với cảnh.
+  - `jour_goal_list` với `include_archived` vẫn trả mục tiêu của Truyện đã cất, vì phiếu mục tiêu có ca cho phép quản nó; danh sách thường và ghim thì bỏ.
+  - Hai ca cũ đổi theo phiếu: `wrong_targets_keep_the_codes_of_the_archive_command`, `an_archived_story_has_no_row_yet`.
+- **Còn mở:** giao diện ở P-E82, P-F65.
+- **Lỗi có sẵn, ngoài phạm vi:** `tl_scene_archive` với cảnh ở Timeline độc lập trả `input.invalid`, vì điểm nối của `m07_facts` coi Thư viện là Truyện (`readable_story`). Bộ thử ca 14 gọi thẳng lõi để tránh.
+- **Tiêu hao:** một phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL:**
+
+1. Khung chính giữ quyền sửa tới khi mở Doc khác. Vừa viết Truyện rồi về Kệ bấm Lưu trữ thì luôn nhận `conflict.edit_rights`, và chưa có lệnh nào trả quyền. Đã làm đúng phiếu (không tự xả khóa). Đề xuất: adapter xả quyền của khung chính như đang làm với Chương, bản thảo, sau khi app đã lưu xong.
+2. Thứ tự trong Truyện đã cất: từng Quyển theo danh sách Quyển, trong đó Chương rồi bản thảo; mục ngoài Quyển đứng sau. Có cần xen Chương ngoài Quyển theo mạch kể không?
+3. `ver_*`, `tr_*`, `pub_*`, một số `cal_*` vẫn đọc được theo ID khi Truyện ở Lưu trữ (danh sách ở thân PR). Có chặn hết không? Chặn `ver_*` thì cần lối khác để đọc bài viết của hồ sơ.
