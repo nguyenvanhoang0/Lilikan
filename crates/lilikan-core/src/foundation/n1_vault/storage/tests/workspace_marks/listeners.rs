@@ -37,7 +37,7 @@ fn heard(write: impl FnOnce(&Transaction<'_>) -> Result<usize, AppError>) -> (us
     )
 }
 
-const LOCAL_ROW: &str = "INSERT INTO local_settings (setting_key, value, updated_utc_ms)
+const LOCAL_ROW: &str = "INSERT OR REPLACE INTO local_settings (setting_key, value, updated_utc_ms)
                          VALUES ('ui.theme', '\"dark\"', 1)";
 
 // Ca 6, 9: đổi nội dung thì cả hai nghe, đổi trạng thái của máy thì chỉ nơi cập nhật chỉ mục tìm kiếm nghe.
