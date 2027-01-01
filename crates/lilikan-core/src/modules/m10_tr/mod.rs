@@ -5,6 +5,7 @@ mod codec;
 mod comparison;
 mod context;
 mod create;
+mod draft_moves;
 mod language;
 mod placement;
 mod review;
@@ -21,6 +22,7 @@ pub use context::{
     Choice, Item, Preview, Selection, Suggestions, export, open_export, preview, suggestions,
 };
 pub use create::create_translation;
+pub use draft_moves::TranslationDraftMoves;
 pub use language::TranslationLinks;
 pub use placement::TranslationPlaces;
 pub use review::{record_review, undo_review};

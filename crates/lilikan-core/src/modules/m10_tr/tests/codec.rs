@@ -27,7 +27,7 @@ use crate::{
             },
             package::{
                 CaptureRequest, CodecRegistry, HistoryPolicy, PackageScope, RestoreCodecRegistry,
-                capture_package,
+                capture_package, open_package,
             },
             rebuild::{
                 RestoreIdentity, RestoreRegistration, RestoreRegistry, RestoreVaultRequest,
@@ -243,6 +243,30 @@ pub(super) fn import_with_m10(
     let staged = stage_import_package(target, package_dir, job_id, &restore_codecs)?;
     vault_import(target, staged, &restore_codecs, request)?;
     Ok(())
+}
+
+/// ID của mọi Doc có trong gói của Truyện.
+pub(super) fn story_of(f: &Fixture) -> Vec<Uuid> {
+    let out = TempDir::new();
+    let package = reviews::story_package(f, &out);
+    let mut codecs = CodecRegistry::default();
+    codecs.register(&TrPackageCodec).unwrap();
+    let records = open_package(&package, &codecs).unwrap().records;
+    records
+        .iter()
+        .filter(|record| record["kind"] == "doc")
+        .map(|record| serde_json::from_value(record["id"].clone()).unwrap())
+        .collect()
+}
+
+/// Sao lưu cả kho rồi phục hồi sang chỗ khác.
+pub(super) fn restored_copy(f: &Fixture) -> (TempDir, Vault) {
+    let out = TempDir::new();
+    let package =
+        capture_with_m10(&f.vault, &out.0, PackageScope::Library, HistoryPolicy::Automatic).unwrap();
+    let root = TempDir::new();
+    let vault = restore_with_m10(&package, &root.0);
+    (root, vault)
 }
 
 fn stored_rows(vault: &Vault) -> Vec<StoredRow> {

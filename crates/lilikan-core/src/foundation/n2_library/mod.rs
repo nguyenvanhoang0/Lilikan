@@ -15,6 +15,8 @@ mod archive_preview;
 pub use archive_preview::*;
 mod narrative;
 pub use narrative::*;
+mod draft_companions;
+pub use draft_companions::draft_with_companions;
 mod draft_move;
 mod draft_move_hook;
 mod draft_moves;

@@ -1,10 +1,14 @@
 //! N2 · Phân luồng theo sổ đối tượng. Chỉ lượt đặt ngoài Quyển cần lịch sử vị trí.
 use super::{
-    LifecycleReq, NarrativeChangeHook, VolumeLifecycleHook, archive_chapter,
+    DraftMoveHook, JoinedTranslation, LifecycleReq, NarrativeChangeHook, VolumeLifecycleHook,
+    archive_chapter,
+    draft_companions::companions,
+    draft_order::{Shelf, place},
     draft_placement::read_placement,
     invalidate_volume_undo_placement, restore_chapter, restore_volume,
     storage::require_scope_in_use,
     structure::{Change, record_changes},
+    translation_places::chapter_of_doc,
     undo_restore_chapter, undo_restore_volume,
     update::invalid_field,
 };
@@ -102,7 +106,7 @@ fn request<T>(o: &Object, op_id: OpId, id: T) -> Result<LifecycleReq<T>, AppErro
 /// Cất Truyện chỉ đổi trạng thái của chính Truyện, để khôi phục trả đúng trạng thái từng mục lúc cất (P-G31).
 /// Quyển chỉ nhận khi hoàn tác lượt khôi phục; Lưu trữ Quyển vẫn đi qua `lib_volume_delete`.
 /// `hooks` là cùng danh sách điểm nối Quyển với `lib_volume_delete`, `narrative` nghe mạch kể đổi.
-/// Lỗi của điểm nối quay lui cả lượt và trả nguyên.
+/// Lỗi của điểm nối quay lui cả lượt và trả nguyên. Không hỏi mô-đun bài nào đi cùng bản thảo.
 pub fn vault_archive(
     v: &Vault,
     editor: &Editor,
@@ -110,6 +114,20 @@ pub fn vault_archive(
     now: UtcMs,
     hooks: &[&dyn VolumeLifecycleHook],
     narrative: &[&dyn NarrativeChangeHook],
+) -> Result<VaultArchiveRes, AppError> {
+    vault_archive_with_hooks(v, editor, req, now, hooks, narrative, &[])
+}
+
+/// Như [`vault_archive`], kèm `drafts` là danh sách điểm nối của `lib_drafts_move`: các bài đi theo bản thảo
+/// vào Lưu trữ cùng lượt và được lấy lại cùng lượt (P-G90). Bài đi theo đang mở để viết thì từ chối cả lượt.
+pub fn vault_archive_with_hooks(
+    v: &Vault,
+    editor: &Editor,
+    req: VaultArchiveReq,
+    now: UtcMs,
+    hooks: &[&dyn VolumeLifecycleHook],
+    narrative: &[&dyn NarrativeChangeHook],
+    drafts: &[&dyn DraftMoveHook],
 ) -> Result<VaultArchiveRes, AppError> {
     let id = req.object_id;
     let o = target(v, id, req.op_id, "archive")?;
@@ -145,23 +163,31 @@ pub fn vault_archive(
             }
             archive_with_undo(tx, &op, &[], req.undo_of_op_id)
         })?,
-        "doc" => editor.with_draft_move(DocId(id), |tx, editing| {
+        "doc" => editor.with_drafts_move(|tx, editing| {
             let op = operation(req.op_id, id, now);
             if recorded(tx, req.op_id)? {
-                return archive_with_undo(tx, &op, &[], req.undo_of_op_id);
+                let children = recorded_children(tx, req.op_id)?;
+                return archive_with_undo(tx, &op, &children, req.undo_of_op_id);
             }
             if let Some(undo) = req.undo_of_op_id {
+                leave_chapters(tx, scope(&o)?, undo)?;
                 require_unchanged_restore(tx, DocId(id), undo)?;
             }
             require_scope_in_use(tx, scope(&o)?)?;
             let ctx = draft_context(tx, id)?;
-            if editing {
-                return Err(AppError::new("conflict.edit_rights"));
+            let children = companions(tx, ctx, DocId(id), drafts)?;
+            if let Some(doc) = editing.filter(|doc| doc.0 == id || children.contains(doc)) {
+                return Err(AppError::new("conflict.edit_rights")
+                    .with_detail(json!({ "doc_id": doc }).to_string()));
             }
             if let Some(undo) = req.undo_of_op_id {
                 undo_position(tx, ctx, DocId(id), undo)?;
+                for child in &children {
+                    undo_position(tx, ctx, *child, undo)?;
+                }
             }
-            archive_with_undo(tx, &op, &[], req.undo_of_op_id)
+            let children: Vec<_> = children.iter().map(|doc| doc.0).collect();
+            archive_with_undo(tx, &op, &children, req.undo_of_op_id)
         })?,
         _ => return Err(invalid_field("object_id")),
     }
@@ -177,6 +203,19 @@ pub fn vault_restore(
     now: UtcMs,
     hooks: &[&dyn VolumeLifecycleHook],
     narrative: &[&dyn NarrativeChangeHook],
+) -> Result<VaultRestoreRes, AppError> {
+    vault_restore_with_hooks(v, req, now, hooks, narrative, &[])
+}
+
+/// Như [`vault_restore`], kèm `drafts` là danh sách điểm nối của `lib_drafts_move`, để bài đi theo một bài nay
+/// đã thành Chương thì vào Chương đó (P-G90). Chương đó đang ở Lưu trữ thì trả `notfound.archived`.
+pub fn vault_restore_with_hooks(
+    v: &Vault,
+    req: VaultRestoreReq,
+    now: UtcMs,
+    hooks: &[&dyn VolumeLifecycleHook],
+    narrative: &[&dyn NarrativeChangeHook],
+    drafts: &[&dyn DraftMoveHook],
 ) -> Result<VaultRestoreRes, AppError> {
     let id = req.object_id;
     let o = target(v, id, req.op_id, "restore")?;
@@ -204,7 +243,8 @@ pub fn vault_restore(
             if recorded(tx, req.op_id)? {
                 // Chỉ lượt thật sự đặt ngoài Quyển có biên nhận move chứng minh cờ đã bật.
                 if !req.outside_volume && tx.query_row(
-                    "SELECT EXISTS(SELECT 1 FROM structure_ops WHERE op_id=?1 AND op_kind='move')",
+                    "SELECT EXISTS(SELECT 1 FROM structure_ops JOIN structure_op_items USING(op_id)
+                       WHERE op_id=?1 AND op_kind='move' AND json_extract(after,'$.chapter_id') IS NULL)",
                     [req.op_id.to_bytes()],
                     |r| r.get::<_, bool>(0),
                 )? {
@@ -214,7 +254,26 @@ pub fn vault_restore(
             }
             require_scope_in_use(tx, scope(&o)?)?;
             let ctx = draft_context(tx, id)?;
-            restore(tx, &op, |tx, _| restore_position(tx, ctx, req, now))
+            let mut docs = Vec::new();
+            let mut changes = Vec::new();
+            restore(tx, &op, |tx, items| {
+                for item in items.iter().filter(|item| item.kind == "doc") {
+                    docs.push(DocId(item.object_id));
+                    changes.extend(restore_position(tx, ctx, item.object_id, req.outside_volume)?);
+                }
+                Ok(())
+            })?;
+            for doc in docs {
+                for hook in drafts {
+                    for joined in hook.restored(tx, req.op_id, ctx, doc, now)? {
+                        record_joined(tx, ctx, joined, &mut changes)?;
+                    }
+                }
+            }
+            if changes.is_empty() {
+                return Ok(());
+            }
+            record_changes(tx, req.op_id, ctx, "move", &changes, now)
         })?,
         _ => return Err(invalid_field("object_id")),
     }
@@ -243,14 +302,15 @@ pub(super) fn draft_context(db: &Connection, id: Uuid) -> Result<ContextId, AppE
         [id.as_bytes()], |r|r.get(0).map(ContextId::from_bytes),
     ).optional()?.ok_or_else(||invalid_field("object_id"))
 }
+// Trả thay đổi khi phải đặt bản thảo ngoài Quyển, để bên gọi ghi một lượt cấu trúc cho mọi bài.
 fn restore_position(
     tx: &Transaction<'_>,
     ctx: ContextId,
-    req: VaultRestoreReq,
-    now: UtcMs,
-) -> Result<(), AppError> {
-    let Some((Some(volume), key)) = read_placement(tx, ctx, DocId(req.object_id))? else {
-        return Ok(());
+    doc: Uuid,
+    outside_volume: bool,
+) -> Result<Option<Change>, AppError> {
+    let Some((Some(volume), key)) = read_placement(tx, ctx, DocId(doc))? else {
+        return Ok(None);
     };
     let archived: bool = tx.query_row(
         "SELECT lifecycle='archived' FROM objects WHERE object_id=?1",
@@ -258,24 +318,104 @@ fn restore_position(
         |r| r.get(0),
     )?;
     if !archived {
-        return Ok(());
+        return Ok(None);
     }
-    if !req.outside_volume {
+    if !outside_volume {
         return Err(conflict());
     }
     tx.execute(
         "UPDATE doc_placements SET volume_id=NULL WHERE context_id=?1 AND doc_id=?2",
-        params![ctx.to_bytes(), req.object_id.as_bytes()],
+        params![ctx.to_bytes(), doc.as_bytes()],
     )?;
-    invalidate_volume_undo_placement(tx, ctx, req.object_id)?;
-    let change = Change {
-        object_id: req.object_id,
+    invalidate_volume_undo_placement(tx, ctx, doc)?;
+    Ok(Some(Change {
+        object_id: doc,
         kind: "doc",
         before: Some(json!({"context_id":ctx,"volume_id":volume,"sort_key":key})),
         after: Some(json!({"context_id":ctx,"volume_id":null,"sort_key":key})),
         neighbors: None,
-    };
-    record_changes(tx, req.op_id, ctx, "move", &[change], now)
+    }))
+}
+
+/// Ghi bài vừa vào Chương ngay khi lấy lại. Bài vừa được đặt ngoài Quyển thì giữ chỗ cũ đã ghi.
+fn record_joined(
+    tx: &Transaction<'_>,
+    ctx: ContextId,
+    joined: JoinedTranslation,
+    changes: &mut Vec<Change>,
+) -> Result<(), AppError> {
+    let id = joined.doc_id.0;
+    let chapter = chapter_of_doc(tx, ctx, joined.doc_id)?.map(|(chapter, _)| chapter);
+    let after = Some(json!({"context_id":ctx,"chapter_id":chapter}));
+    match changes.iter_mut().find(|change| change.object_id == id) {
+        Some(change) => change.after = after,
+        None => changes.push(Change {
+            object_id: id,
+            kind: "doc",
+            before: Some(json!({
+                "context_id":ctx,"volume_id":joined.volume_id,"sort_key":joined.sort_key
+            })),
+            after,
+            neighbors: None,
+        }),
+    }
+    Ok(())
+}
+
+/// Hoàn tác phần vào Chương của một lượt lấy lại: trả bài về chỗ bản thảo cũ trước khi cất. Bài đã sang Chương
+/// khác thì từ chối.
+fn leave_chapters(tx: &Transaction<'_>, story: Uuid, undo: OpId) -> Result<(), AppError> {
+    let mut stmt = tx.prepare(
+        "SELECT i.object_id,s.context_id,json_extract(i.after,'$.chapter_id'),i.before
+         FROM structure_ops s JOIN structure_op_items i USING(op_id)
+         WHERE s.op_id=?1 AND s.op_kind='move' AND json_extract(i.after,'$.chapter_id') IS NOT NULL",
+    )?;
+    let rows = stmt
+        .query_map([undo.to_bytes()], |r| {
+            Ok((
+                DocId::from_bytes(r.get(0)?),
+                ContextId::from_bytes(r.get(1)?),
+                r.get::<_, String>(2)?,
+                r.get::<_, String>(3)?,
+            ))
+        })?
+        .collect::<Result<Vec<_>, _>>()?;
+    for (doc, context, chapter, before) in rows {
+        let is_there = matches!(chapter_of_doc(tx, context, doc)?,
+            Some((current, true)) if current.0.to_string() == chapter);
+        if !is_there {
+            return Err(conflict());
+        }
+        let before: OldPlace = serde_json::from_str(&before)
+            .map_err(|error| AppError::new("db.integrity").with_detail(error.to_string()))?;
+        tx.execute(
+            "DELETE FROM chapter_docs WHERE context_id=?1 AND doc_id=?2",
+            params![context.to_bytes(), doc.to_bytes()],
+        )?;
+        let shelf = Shelf {
+            context,
+            story: StoryId(story),
+            volume: before.volume_id,
+        };
+        if let Some(key) = before.sort_key {
+            place(tx, shelf, doc, &key)?;
+        }
+    }
+    Ok(())
+}
+
+#[derive(Deserialize)]
+struct OldPlace {
+    volume_id: Option<VolumeId>,
+    sort_key: Option<String>,
+}
+
+/// Các bài đã vào Lưu trữ cùng gốc ở một lượt đã ghi, để nhận lại lượt gửi hai lần.
+fn recorded_children(tx: &Transaction<'_>, op: OpId) -> Result<Vec<Uuid>, AppError> {
+    Ok(tx
+        .prepare("SELECT object_id FROM archive_op_items WHERE op_id=?1 AND item_role='child'")?
+        .query_map([op.to_bytes()], |r| r.get(0).map(Uuid::from_bytes))?
+        .collect::<Result<_, _>>()?)
 }
 
 // Lượt chỉ định phải là lượt cuối đã chạm tới gốc. Một lượt Lưu trữ hay khôi phục sau đó,
@@ -347,7 +487,8 @@ fn undo_position(
                 s.context_id,json_extract(i.after,'$.moved_again') IS TRUE,
                 json_extract(i.before,'$.sort_key')
          FROM structure_ops s JOIN structure_op_items i USING(op_id)
-         WHERE s.op_id=?1 AND s.op_kind='move' AND i.object_id=?2",
+         WHERE s.op_id=?1 AND s.op_kind='move' AND i.object_id=?2
+           AND json_extract(i.after,'$.chapter_id') IS NULL",
             params![undo.to_bytes(), doc.to_bytes()],
             |r| {
                 Ok((

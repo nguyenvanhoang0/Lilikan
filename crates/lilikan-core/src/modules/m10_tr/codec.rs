@@ -106,7 +106,9 @@ impl PackageCodec for TrPackageCodec {
             "SELECT ts.source_binding_id, ts.context_id, c.scope_id, s.scope_kind,
                     ts.translated_doc_id, ts.translated_version_id,
                     ts.source_doc_id, ts.source_revision_id, ts.external_source_ref,
-                    ts.active, ts.confirmed_utc_ms, ts.cleared_op_id, ts.cleared_utc_ms
+                    ts.active, ts.confirmed_utc_ms, ts.cleared_op_id, ts.cleared_utc_ms,
+                    EXISTS (SELECT 1 FROM doc_heads h WHERE h.context_id = ts.context_id
+                            AND h.doc_id = ts.source_doc_id)
              FROM tr_sources ts
              JOIN contexts c ON c.context_id = ts.context_id
              JOIN scopes s ON s.scope_id = c.scope_id
@@ -163,6 +165,11 @@ impl PackageCodec for TrPackageCodec {
             if let Some(doc_id) = source_doc_id
                 && !selection.contains_object(doc_id)
             {
+                // Lần gắn đã thôi mà bản gốc ở nơi khác (hai bài đã dời riêng) chỉ là lịch sử: không kéo một
+                // bài ngoài Truyện vào gói vì nó.
+                if active == 0 && !row.get::<_, bool>(13)? {
+                    continue;
+                }
                 document_ids.insert(doc_id);
             }
             selected_bindings.insert(id);
@@ -670,19 +677,30 @@ fn verify_references(tx: &Transaction<'_>, record: &TrSourceRecord) -> Result<()
     }
     if let (Some(source_doc_id), Some(source_revision_id)) =
         (record.source_doc_id, record.source_revision_id)
-        && find_visible_revision(
-            tx,
-            ContextId(record.context_id),
-            DocId(source_doc_id),
-            source_revision_id,
-        )?
-        .is_none()
+        && !has_source(tx, record, source_doc_id, source_revision_id)?
     {
         return Err(unreadable(format!(
             "Missing source revision for translation binding: {source_revision_id}"
         )));
     }
     Ok(())
+}
+
+/// Liên kết đang dùng phải đọc được mốc nguồn từ nơi của nó. Lần gắn đã thôi chỉ cần mốc còn trong kho, vì bản
+/// gốc và bản dịch đã bỏ đánh dấu dời riêng được.
+fn has_source(
+    tx: &Transaction<'_>,
+    record: &TrSourceRecord,
+    doc: Uuid,
+    revision: Uuid,
+) -> Result<bool, AppError> {
+    if record.active == 0 {
+        return Ok(tx
+            .prepare_cached("SELECT 1 FROM doc_revisions WHERE doc_id = ?1 AND revision_id = ?2")?
+            .exists(params![doc.as_bytes(), revision.as_bytes()])?);
+    }
+    let context = ContextId(record.context_id);
+    Ok(find_visible_revision(tx, context, DocId(doc), revision)?.is_some())
 }
 
 fn unreadable(detail: impl Into<String>) -> AppError {
