@@ -21,6 +21,8 @@ pub(super) mod rebuild_rows;
 mod relocation;
 mod rename;
 mod resume;
+mod split_text;
+mod text_move;
 mod word_count;
 pub(super) use check_dismissals::same_dismissal;
 pub use check_dismissals::{
@@ -39,6 +41,8 @@ pub use resume::{
 };
 
 pub(super) use resume::retarget_resume_points;
+pub(super) use split_text::{SplitText, remove_split_doc, split_text, write_moved_text};
+pub(super) use text_move::EditorTextMove;
 pub(super) use word_count::count_content_words;
 
 use super::{

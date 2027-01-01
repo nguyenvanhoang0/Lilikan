@@ -59,6 +59,8 @@ import type { DocId } from "../types/gen/DocId";
 import type { DocTarget } from "../types/gen/DocTarget";
 import type { EdDocCreateRes } from "../types/gen/EdDocCreateRes";
 import type { FieldError } from "../types/gen/FieldError";
+import type { ChapterSplitPoint } from "../types/gen/ChapterSplitPoint";
+import type { LibChapterSplitRes } from "../types/gen/LibChapterSplitRes";
 import type { LibChapterCreateRes } from "../types/gen/LibChapterCreateRes";
 import type { LibDocPlaceGetRes } from "../types/gen/LibDocPlaceGetRes";
 import type { LibDraftMoveRes } from "../types/gen/LibDraftMoveRes";
@@ -85,6 +87,7 @@ import type { VersionBook } from "../features/versions/version-book";
 import {
   compareSample,
   createSampleVersion,
+  labelSplit,
   listVersions,
   restoreSample,
   sampleRevision,
@@ -107,6 +110,13 @@ import {
   type SampleGather,
   type SampleMark,
 } from "./sample-structure";
+import {
+  NO_COUNTS,
+  samePoint,
+  splitContent,
+  type SampleSplit,
+} from "./sample-split";
+import { countWords } from "../editor/word-count";
 import { firstLine } from "../features/library/draft-text";
 import { DEFAULT_SHELF_PAGE_SIZE } from "../features/library/library-adapter";
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
@@ -204,6 +214,8 @@ interface SampleState {
   publications?: Record<string, PublicationState>;
   stories: SampleStory[];
   chapters: SampleChapter[];
+  // Các lượt chia Chương còn hoàn tác được (P-A99).
+  splits?: Record<string, SampleSplit>;
   // Trống ở bản mẫu đã lưu trước P-B58.
   images?: LibraryImage[];
   docs: Record<string, SampleDoc>;
@@ -834,6 +846,20 @@ export function sampleCommands(
       fail("notfound.object");
     }
     return doc;
+  }
+
+  // Chương và hai nửa của bài ở chỗ chia, từ chối như `read_ground` của lõi.
+  function splitGround(point: ChapterSplitPoint) {
+    const doc = findDoc(point);
+    const chapter =
+      state.chapters.find((item) => item.doc_id === point.doc_id) ??
+      fail("notfound.object");
+    if (chapter.archived === true) fail("notfound.archived");
+    if (doc.revision_id !== point.expected_rev) fail("conflict.stale");
+    const halves =
+      splitContent(doc.content, point, crypto.randomUUID()) ??
+      failField("offset");
+    return { chapter, halves };
   }
 
   // Quyển phải thuộc Truyện của ngữ cảnh, như `require_draft_volume` của lõi.
@@ -2232,6 +2258,138 @@ export function sampleCommands(
             placed,
           };
           return { volume_id, volume_created: created !== null };
+        }),
+      ),
+    libChapterSplitPreview: (req) =>
+      attempt(() => {
+        const { chapter, halves } = splitGround(req);
+        const order = chaptersOf(chapter.story_id);
+        const [first, second] = halves.texts;
+        const doc = findDoc(req);
+        return {
+          chapter_id: chapter.chapter_id,
+          first_words: countWords(first),
+          second_words: countWords(second),
+          renumbered_count: order
+            .slice(order.indexOf(chapter) + 1)
+            .filter((item) => item.kind_id === chapter.kind_id).length,
+          counts: NO_COUNTS,
+          versions_staying: listVersions(doc).versions.length - 1,
+          published_staying: 0,
+        };
+      }),
+    libChapterSplit: (req) =>
+      attempt(() => {
+        if (options.readOnly === true) fail("vault.read_only");
+      }).then(() => {
+        const old = state.splits?.[req.op_id];
+        if (old)
+          return samePoint(old.point, req)
+            ? old.result
+            : rejectWith(appError("conflict.state"));
+        return once(req.op_id, () => {
+          const { chapter, halves } = splitGround(req);
+          const doc = findDoc(req);
+          const before = doc.content;
+          const second_doc_id = crypto.randomUUID() as DocId;
+          const second_chapter_id = req.op_id as unknown as ChapterId;
+          const { op_id, ...point } = req;
+          const first_revision_id = saveVersion(
+            doc,
+            {
+              expected_rev: req.expected_rev,
+              content: halves.first,
+              session_end: false,
+            },
+            fail,
+          );
+          labelSplit(doc, second_chapter_id, req.expected_rev);
+          const second = {
+            context_id: doc.context_id,
+            version_id: crypto.randomUUID(),
+            revision_id: crypto.randomUUID(),
+            content: halves.second,
+          };
+          state.docs[second_doc_id] = second;
+          const order = chaptersOf(chapter.story_id);
+          order.splice(order.indexOf(chapter) + 1, 0, {
+            ...chapter,
+            chapter_id: second_chapter_id,
+            title: "",
+            doc_id: second_doc_id,
+          });
+          placeChapters(chapter.story_id, order);
+          const result: LibChapterSplitRes = {
+            first_chapter_id: chapter.chapter_id,
+            first_doc_id: req.doc_id,
+            first_revision_id,
+            second_chapter_id,
+            second_doc_id,
+            second_revision_id: second.revision_id,
+          };
+          (state.splits ??= {})[op_id] = {
+            point,
+            result,
+            order: order.map((item) => item.chapter_id),
+            before,
+          };
+          return result;
+        });
+      }),
+    libChapterSplitUndo: (req) =>
+      attempt(() => {
+        if (options.readOnly === true) fail("vault.read_only");
+      }).then(() =>
+        once(req.op_id, () => {
+          const split =
+            state.splits?.[req.split_op_id] ?? fail("conflict.state");
+          const { result, order, before } = split;
+          const first = state.docs[result.first_doc_id];
+          const second = state.docs[result.second_doc_id];
+          const chapter = state.chapters.find(
+            (item) => item.chapter_id === result.first_chapter_id,
+          );
+          if (
+            !first ||
+            !chapter ||
+            first.revision_id !== result.first_revision_id ||
+            second?.revision_id !== result.second_revision_id ||
+            keptChapters(chapter.story_id)
+              .map((item) => item.chapter_id)
+              .join() !== order.join()
+          )
+            return fail("conflict.state");
+          const revision_id = saveVersion(
+            first,
+            {
+              expected_rev: first.revision_id,
+              content: before,
+              session_end: false,
+            },
+            fail,
+          );
+          labelSplit(first, result.second_chapter_id, null);
+          state.docs = Object.fromEntries(
+            Object.entries(state.docs).filter(
+              ([id]) => id !== result.second_doc_id,
+            ),
+          );
+          state.splits = Object.fromEntries(
+            Object.entries(state.splits ?? {}).filter(
+              ([id]) => id !== req.split_op_id,
+            ),
+          );
+          placeChapters(
+            chapter.story_id,
+            chaptersOf(chapter.story_id).filter(
+              (item) => item.chapter_id !== result.second_chapter_id,
+            ),
+          );
+          return {
+            chapter_id: result.first_chapter_id,
+            doc_id: result.first_doc_id,
+            revision_id,
+          };
         }),
       ),
     libChaptersMoveUndo: (req) =>

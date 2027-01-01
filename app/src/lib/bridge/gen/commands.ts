@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 12ce7ee5174d9c814d6b25db6c09b6a7836a3bca901d397d49b51490c9f5e516
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 5775eb455bb05720fd4036d68d850b24f46520241fa230e1714e491ec9e5a10a
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 285616d2dcc6ea15c11ebbb5db7f8910460beac479694cdbd1f90a3bfce73f38
 
 import { invoke } from "@tauri-apps/api/core";
@@ -214,6 +214,12 @@ import type { LibChapterListReq } from "../../types/gen/LibChapterListReq";
 import type { LibChapterListRes } from "../../types/gen/LibChapterListRes";
 import type { LibChapterMoveReq } from "../../types/gen/LibChapterMoveReq";
 import type { LibChapterMoveRes } from "../../types/gen/LibChapterMoveRes";
+import type { LibChapterSplitReq } from "../../types/gen/LibChapterSplitReq";
+import type { LibChapterSplitRes } from "../../types/gen/LibChapterSplitRes";
+import type { LibChapterSplitPreviewReq } from "../../types/gen/LibChapterSplitPreviewReq";
+import type { LibChapterSplitPreviewRes } from "../../types/gen/LibChapterSplitPreviewRes";
+import type { LibChapterSplitUndoReq } from "../../types/gen/LibChapterSplitUndoReq";
+import type { LibChapterSplitUndoRes } from "../../types/gen/LibChapterSplitUndoRes";
 import type { LibChapterStagesGetReq } from "../../types/gen/LibChapterStagesGetReq";
 import type { LibChapterStagesGetRes } from "../../types/gen/LibChapterStagesGetRes";
 import type { LibChapterUpdateReq } from "../../types/gen/LibChapterUpdateReq";
@@ -1093,6 +1099,18 @@ export function libChapterList(req: LibChapterListReq): Promise<LibChapterListRe
 
 export function libChapterMove(req: LibChapterMoveReq): Promise<LibChapterMoveRes> {
   return invoke<LibChapterMoveRes>("lib_chapter_move", { req }).catch(throwAppError);
+}
+
+export function libChapterSplit(req: LibChapterSplitReq): Promise<LibChapterSplitRes> {
+  return invoke<LibChapterSplitRes>("lib_chapter_split", { req }).catch(throwAppError);
+}
+
+export function libChapterSplitPreview(req: LibChapterSplitPreviewReq): Promise<LibChapterSplitPreviewRes> {
+  return invoke<LibChapterSplitPreviewRes>("lib_chapter_split_preview", { req }).catch(throwAppError);
+}
+
+export function libChapterSplitUndo(req: LibChapterSplitUndoReq): Promise<LibChapterSplitUndoRes> {
+  return invoke<LibChapterSplitUndoRes>("lib_chapter_split_undo", { req }).catch(throwAppError);
 }
 
 export function libChapterStagesGet(req: LibChapterStagesGetReq): Promise<LibChapterStagesGetRes> {

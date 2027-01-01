@@ -13,6 +13,7 @@ mod relations;
 mod review_places;
 pub use review_places::FactReviewPlaces;
 mod storage;
+mod text_move;
 pub use crate::contracts::facts::v1::Phase;
 use crate::{
     common::{
@@ -38,6 +39,7 @@ pub use relations::{
     RelationAt, RelationStatus, record_relation_from, record_relation_span, relations_at,
 };
 use rusqlite::{OptionalExtension, Transaction, params};
+pub use text_move::FactsTextMove;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;

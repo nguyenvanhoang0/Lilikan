@@ -1,0 +1,495 @@
+//! Ca 4, 5, 6, 9: từng loại hàng khi điểm chia rơi vào giữa nó, hoặc khi nó gắn cả Chương.
+use super::fixture::*;
+use lilikan_core::{
+    foundation::n1_vault::archive::{ArchiveOperation, archive},
+    modules::m10_tr::{SourceStatus, list_sources},
+};
+
+/// Chia giữa đoạn p6, sau «06 Hạnh». Nửa sau của đoạn mang ID mới.
+const AT: (usize, i64) = (6, 7);
+
+fn parts(book: &Book, scene: Uuid) -> Vec<Vec<Cell>> {
+    book.rows(&format!(
+        "SELECT p.part_order, a.doc_id, b.attachment_code, b.boundary_excerpt,
+                b.binding_no = a.current_binding_no
+         FROM tl_scene_parts p JOIN text_anchors a ON a.anchor_id = p.prose_anchor_id
+         JOIN anchor_revisions b ON b.anchor_id = a.anchor_id AND b.binding_no = p.prose_binding_no
+         WHERE p.scene_id = x'{}' ORDER BY p.part_order",
+        scene.simple()
+    ))
+}
+
+fn blob(doc: DocId) -> Cell {
+    Cell::Blob(doc.to_bytes().to_vec())
+}
+
+// Ca 4, 4b: cảnh giữ ID, có hai phần ở hai Chương; cả khi Timeline tắt (kho thử không bật mô-đun nào)
+// và khi cảnh ở Lưu trữ.
+#[test]
+fn a_scene_across_the_split_keeps_its_id_in_two_chapters() {
+    for archived in [false, true] {
+        let book = Book::new();
+        let scene = book.scene(((4, 0), (8, 32)));
+        let other = book.scene(((9, 0), (9, 32)));
+        if archived {
+            let operation = ArchiveOperation {
+                op_id: OpId::new(),
+                root_object_id: scene,
+                reason: None,
+                now: 1,
+            };
+            book.tx(|tx| archive(tx, &operation, &[]));
+        }
+        let mention = Uuid::new_v4();
+        let anchor = book.anchor("m04_tl", "mention", ((7, 3), (7, 7)));
+        book.sql(
+            "INSERT INTO tl_mentions (mention_id, context_id, subject_id, subject_kind,
+                 mention_code, scene_id, scene_part_id, anchor_id, binding_no)
+             SELECT ?1, context_id, ?2, 'wiki_profile', 'present', scene_id, scene_part_id, ?3, 1
+             FROM tl_scene_parts WHERE scene_id = ?4",
+            params![
+                mention.as_bytes(),
+                book.profile.as_bytes(),
+                anchor.as_bytes(),
+                scene.as_bytes()
+            ],
+        );
+        let before = book.dump();
+        let counts = book.preview(AT.0, AT.1).counts;
+        assert_eq!((counts.scenes_moved, counts.scenes_cut), (1, 1));
+        let (op, res) = book.split(AT.0, AT.1);
+        let text = |from: usize, to: usize| {
+            (from..=to)
+                .map(|n| format!("{n:02} {TEXT}"))
+                .collect::<Vec<_>>()
+                .join("\n")
+        };
+        let yes = Cell::Integer(1);
+        assert_eq!(
+            parts(&book, scene),
+            [
+                vec![
+                    Cell::Integer(1),
+                    blob(res.first_doc_id),
+                    Cell::Text("exact".into()),
+                    Cell::Text(format!("{}\n06 Hạnh", text(4, 5))),
+                    yes.clone(),
+                ],
+                vec![
+                    Cell::Integer(2),
+                    blob(res.second_doc_id),
+                    Cell::Text("exact".into()),
+                    Cell::Text(text(6, 8).replacen("06 Hạnh", "", 1)),
+                    yes,
+                ],
+            ]
+        );
+        assert_eq!(parts(&book, other)[0][1], blob(res.second_doc_id));
+        // Lượt nhắc ở đoạn p7 theo phần thứ hai của cảnh.
+        assert_eq!(
+            book.count(
+                "SELECT p.part_order FROM tl_mentions m JOIN tl_scene_parts p USING (scene_part_id)"
+            ),
+            2
+        );
+        book.undo(op).unwrap();
+        book.assert_same(&before);
+    }
+}
+
+// Ca 4c: thứ đã cần gắn lại từ trước ở lại Chương đầu, việc đang mở giữ nguyên, không chặn lượt chia.
+#[test]
+fn items_already_lost_stay_with_the_first_chapter() {
+    let book = Book::new();
+    let scene = book.scene(((8, 0), (9, 32)));
+    let link = book.link(((8, 3), (8, 7)));
+    let note = book.doc_note(((9, 3), (9, 7)));
+    let mut content = book.open(book.target).1;
+    content["content"].as_array_mut().unwrap().drain(8..10);
+    book.write(content);
+    let noted = book.rows(&format!(
+        "SELECT anchor_id FROM doc_notes WHERE note_id = x'{}'",
+        note.simple()
+    ));
+    let Cell::Blob(anchor) = &noted[0][0] else {
+        panic!("note has no anchor")
+    };
+    book.tx(|tx| anchor::mark_lost(tx, Uuid::from_slice(anchor).unwrap(), "n3", 2));
+    let issues = book.rows("SELECT * FROM tl_anchor_issues");
+    assert_eq!(issues.len(), 1);
+    let before = book.dump();
+    assert_eq!(book.preview(AT.0, AT.1).counts.already_lost, 3);
+
+    let (op, res) = book.split(AT.0, AT.1);
+    assert_eq!(book.rows("SELECT * FROM tl_anchor_issues"), issues);
+    assert_eq!(parts(&book, scene)[0][1], blob(res.first_doc_id));
+    let owner = |table: &str, key: &str, id: Uuid| {
+        book.rows(&format!(
+            "SELECT a.doc_id FROM {table} JOIN text_anchors a USING (anchor_id)
+             WHERE {key} = x'{}'",
+            id.simple()
+        ))[0][0]
+            .clone()
+    };
+    assert_eq!(
+        owner("wiki_text_links", "link_id", link),
+        blob(res.first_doc_id)
+    );
+    assert_eq!(owner("doc_notes", "note_id", note), blob(res.first_doc_id));
+    book.undo(op).unwrap();
+    book.assert_same(&before);
+}
+
+// Ca 5: vắt qua điểm chia thì ở Chương chứa đầu, biên cuối rút về điểm chia, không mất.
+#[test]
+fn text_across_the_split_stays_with_its_start() {
+    let book = Book::new();
+    let across = ((6, 3), (6, 15));
+    let rows = [
+        ("wiki_text_links", "link_id", book.link(across)),
+        ("wiki_citations", "citation_id", book.citation(across)),
+        ("idea_uses", "use_id", book.idea_use(across)),
+        ("doc_notes", "note_id", book.doc_note(across)),
+        ("chapter_notes", "note_id", book.chapter_note(across)),
+    ];
+    // Kề bên: kết thúc đúng điểm chia thì ở lại nguyên vẹn, bắt đầu đúng điểm chia thì đi theo.
+    let ends_there = book.link(((6, 3), AT));
+    let starts_there = book.link((AT, (6, 12)));
+    let before = book.dump();
+    let counts = book.preview(AT.0, AT.1).counts;
+    assert_eq!(
+        (counts.links_cut, counts.notes_cut, counts.links_moved),
+        (2, 3, 1)
+    );
+    let (op, res) = book.split(AT.0, AT.1);
+    for (table, key, id) in rows {
+        let place = book.place(table, key, id);
+        assert_eq!(
+            place,
+            (res.first_doc_id, "exact".into(), "Hạnh".into()),
+            "{table}"
+        );
+    }
+    let place = |id| book.place("wiki_text_links", "link_id", id);
+    assert_eq!(
+        place(ends_there),
+        (res.first_doc_id, "exact".into(), "Hạnh".into())
+    );
+    assert_eq!(
+        place(starts_there),
+        (res.second_doc_id, "exact".into(), " nhóm".into())
+    );
+    book.undo(op).unwrap();
+    book.assert_same(&before);
+}
+
+// Bất biến 3: lượt lưu kế tiếp ở cả hai Chương không biến neo nào thành mất.
+#[test]
+fn later_saves_do_not_lose_anything_that_moved() {
+    let book = super::undo::full_book();
+    let (_, res) = book.split(AT.0, AT.1);
+    for doc_id in [res.first_doc_id, res.second_doc_id] {
+        let target = DocTarget {
+            doc_id,
+            ..book.target
+        };
+        let mut content = book.open(target).1;
+        content["content"]
+            .as_array_mut()
+            .unwrap()
+            .insert(0, paragraph("new", "Gió chướng về."));
+        book.save(target, content);
+    }
+    assert_eq!(
+        book.count("SELECT count(*) FROM anchor_revisions WHERE attachment_code = 'lost'"),
+        0
+    );
+    assert_eq!(book.count("SELECT count(*) FROM tl_anchor_issues"), 0);
+}
+
+fn fact(
+    book: &Book,
+    attribute: &str,
+    start: (&str, Vec<u8>),
+    end: Option<(&str, Vec<u8>)>,
+) -> Uuid {
+    let id = Uuid::new_v4();
+    let column = |mode: &str| match mode {
+        "anchor" => ("anchor_id", "1"),
+        _ => (
+            if mode == "scene" {
+                "scene_id"
+            } else {
+                "chapter_id"
+            },
+            "NULL",
+        ),
+    };
+    let (start_column, start_no) = column(start.0);
+    let (end_mode, end_value) = end.map_or(("ongoing", None), |(mode, id)| (mode, Some(id)));
+    let (end_column, end_no) = column(end_mode);
+    book.sql(
+        &format!(
+            "INSERT INTO moc_fact_states (fact_id, context_id, profile_id, profile_kind,
+                 attribute_code, value, start_mode, start_{start_column}, start_binding_no,
+                 end_mode, end_{end_column}, end_binding_no, basis_code, created_utc_ms)
+             VALUES (?1, ?2, ?3, 'wiki_profile', ?4, '\"x\"', ?5, ?6, {start_no}, ?7, ?8, {end_no},
+                 'author', 1)"
+        ),
+        params![
+            id.as_bytes(),
+            book.context.to_bytes(),
+            book.profile.as_bytes(),
+            attribute,
+            start.0,
+            start.1,
+            end_mode,
+            end_value
+        ],
+    );
+    id
+}
+
+// Ca 6, 6d, 6g: dữ kiện gắn đoạn theo đoạn, gắn cảnh theo cảnh, gắn cả Chương ở Chương đầu.
+#[test]
+fn facts_follow_their_paragraph_and_whole_chapter_facts_stay() {
+    let book = Book::new();
+    let scene = book.scene(((8, 0), (9, 32)));
+    let chapter = book.first.to_bytes().to_vec();
+    let start = book.anchor("m07_moc", "start", ((8, 0), (8, 4)));
+    let end = book.anchor("m07_moc", "end", ((2, 0), (2, 4)));
+    let by_text = fact(
+        &book,
+        "a",
+        ("anchor", end.as_bytes().to_vec()),
+        Some(("anchor", start.as_bytes().to_vec())),
+    );
+    fact(&book, "b", ("scene", scene.as_bytes().to_vec()), None);
+    fact(&book, "c", ("chapter", chapter.clone()), None);
+    fact(
+        &book,
+        "d",
+        ("chapter", chapter.clone()),
+        Some(("chapter", chapter)),
+    );
+    let before = book.dump();
+    assert_eq!(book.preview(AT.0, AT.1).counts.only_here_staying, 1);
+    let (op, res) = book.split(AT.0, AT.1);
+    let side = |column: &str| {
+        book.rows(&format!(
+            "SELECT a.doc_id FROM moc_fact_states f JOIN text_anchors a ON a.anchor_id = f.{column}
+             WHERE f.fact_id = x'{}'",
+            by_text.simple()
+        ))[0][0]
+            .clone()
+    };
+    assert_eq!(side("start_anchor_id"), blob(res.first_doc_id));
+    assert_eq!(side("end_anchor_id"), blob(res.second_doc_id));
+    let whole = |rows: &std::collections::BTreeMap<String, Vec<Vec<Cell>>>| {
+        rows["moc_fact_states"]
+            .iter()
+            .filter(|row| row[4] != Cell::Text("a".into()))
+            .cloned()
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(whole(&book.dump()), whole(&before));
+    assert_eq!(book.count("SELECT count(*) FROM review_queue"), 0);
+    book.undo(op).unwrap();
+    book.assert_same(&before);
+}
+
+// Ca 6b, 6c, 6e, 6f: mệnh đề ở lại, quan hệ dời biên cuối, Arc và góc nhìn có ở cả hai Chương, điều đã
+// bỏ qua và tên để sau không hiện lại ở nửa nào.
+#[test]
+fn whole_chapter_records_go_where_they_stay_true() {
+    let book = Book::new();
+    let [proposition, turn, arc, kind, relation, span, hero] = [
+        book.object("prop_proposition"),
+        Uuid::new_v4(),
+        book.object("tl_arc"),
+        book.object("rel_type"),
+        book.object("rel_relation"),
+        Uuid::new_v4(),
+        book.object("wiki_profile"),
+    ];
+    let (context, chapter) = (book.context.to_bytes(), book.first.to_bytes());
+    book.sql(
+        "INSERT INTO prop_propositions (context_id, proposition_id, question, start_chapter_id,
+             created_utc_ms) VALUES (?1, ?2, 'Ai giữ lá thư?', ?3, 1)",
+        params![context, proposition.as_bytes(), chapter],
+    );
+    book.sql(
+        "INSERT INTO prop_turns (turn_id, context_id, proposition_id, chapter_id, sort)
+         VALUES (?1, ?2, ?3, ?4, 1)",
+        params![turn.as_bytes(), context, proposition.as_bytes(), chapter],
+    );
+    book.sql(
+        "INSERT INTO tl_arcs (context_id, arc_id, title) VALUES (?1, ?2, 'Lá thư')",
+        params![context, arc.as_bytes()],
+    );
+    book.sql(
+        "INSERT INTO tl_arc_members (member_id, context_id, arc_id, chapter_id)
+         VALUES (randomblob(16), ?1, ?2, ?3)",
+        params![context, arc.as_bytes(), chapter],
+    );
+    book.sql(
+        "INSERT INTO tl_mentions (mention_id, context_id, subject_id, subject_kind, mention_code,
+             chapter_id) VALUES (randomblob(16), ?1, ?2, 'wiki_profile', 'pov', ?3)",
+        params![context, book.profile.as_bytes(), chapter],
+    );
+    book.sql(
+        "INSERT INTO rel_types (type_id, scope_id, name, from_types, to_types, created_utc_ms)
+         VALUES (?1, ?2, 'giữ', '[]', '[]', 1)",
+        params![kind.as_bytes(), book.story.to_bytes()],
+    );
+    book.sql(
+        "INSERT INTO rel_relations (context_id, relation_id, type_id, source_id, source_kind,
+             target_id, target_kind, created_utc_ms)
+         VALUES (?1, ?2, ?3, ?4, 'wiki_profile', ?5, 'wiki_profile', 1)",
+        params![
+            context,
+            relation.as_bytes(),
+            kind.as_bytes(),
+            hero.as_bytes(),
+            book.profile.as_bytes()
+        ],
+    );
+    book.sql(
+        "INSERT INTO rel_spans (span_id, context_id, relation_id, start_mode, start_chapter_id,
+             end_mode, end_chapter_id) VALUES (?1, ?2, ?3, 'chapter', ?4, 'chapter', ?4)",
+        params![span.as_bytes(), context, relation.as_bytes(), chapter],
+    );
+    let doc = book.target.doc_id.to_bytes();
+    for (scope, paragraphs) in [
+        ("here", r#"["p1"]"#),
+        ("here", r#"["p6"]"#),
+        ("here", r#"["p8"]"#),
+        ("here", r#"["p2","p9"]"#),
+        ("doc", "[]"),
+    ] {
+        book.sql(
+            "INSERT INTO check_dismissals (dismissal_id, context_id, scope_code, doc_id, check_key,
+                 paragraph_ids, title, detail, created_utc_ms)
+             VALUES (randomblob(16), ?1, ?2, ?3, 'lap:Hạnh', ?4, '', '', 1)",
+            params![context, scope, doc, paragraphs],
+        );
+    }
+    book.sql(
+        "INSERT INTO wiki_suggestion_marks (context_id, doc_id, suggestion_key, mark)
+         VALUES (?1, ?2, 'cand:x', 'later')",
+        params![context, doc],
+    );
+    let before = book.dump();
+    let counts = book.preview(AT.0, AT.1).counts;
+    assert_eq!(
+        (
+            counts.propositions_staying,
+            counts.relations_extended,
+            counts.shared_by_both
+        ),
+        (2, 1, 2)
+    );
+
+    let (op, res) = book.split(AT.0, AT.1);
+    let after = book.dump();
+    assert_eq!(after["prop_turns"], before["prop_turns"]);
+    assert_eq!(after["prop_propositions"], before["prop_propositions"]);
+    assert_eq!(
+        book.rows("SELECT start_chapter_id, end_chapter_id FROM rel_spans"),
+        [[res.first_chapter_id, res.second_chapter_id]
+            .map(|id| Cell::Blob(id.to_bytes().to_vec()))]
+    );
+    for table in ["tl_arc_members", "tl_mentions"] {
+        assert_eq!(
+            book.count(&format!("SELECT count(DISTINCT chapter_id) FROM {table}")),
+            2,
+            "{table}"
+        );
+    }
+    assert_eq!(after["wiki_suggestion_marks"].len(), 2);
+    let second = DocTarget {
+        doc_id: res.second_doc_id,
+        ..book.target
+    };
+    let new_id = book.open(second).1["content"][0]["attrs"]["id"].clone();
+    let dismissed = |doc: DocId| {
+        let mut rows: Vec<_> = book
+            .rows(&format!(
+                "SELECT scope_code, paragraph_ids FROM check_dismissals WHERE doc_id = x'{}'",
+                doc.0.simple()
+            ))
+            .into_iter()
+            .map(|row| format!("{row:?}").replace('\\', ""))
+            .collect();
+        rows.sort();
+        rows
+    };
+    let expected = |rows: &[(&str, String)]| {
+        let mut rows: Vec<_> = rows
+            .iter()
+            .map(|(scope, ids)| format!("[Text(\"{scope}\"), Text(\"{ids}\")]"))
+            .collect();
+        rows.sort();
+        rows
+    };
+    let here = |id: &str| ("here", format!("[\"{id}\"]"));
+    assert_eq!(
+        dismissed(res.first_doc_id),
+        expected(&[here("p1"), here("p6"), here("p2"), ("doc", "[]".into())])
+    );
+    assert_eq!(
+        dismissed(res.second_doc_id),
+        expected(&[
+            here(new_id.as_str().unwrap()),
+            here("p8"),
+            here("p9"),
+            ("doc", "[]".into())
+        ])
+    );
+    book.undo(op).unwrap();
+    book.assert_same(&before);
+}
+
+// Ca 9: bản dịch và phiên bản khác ở lại Chương đầu; cặp đối chiếu giữ nguyên neo của mốc trước lúc chia.
+#[test]
+fn translations_stay_and_their_alignment_keeps_the_old_revision() {
+    let book = Book::new();
+    let (revision, _) = book.open(book.target);
+    let (_, translated) = book.chapter("Hạnh waits by the stove.");
+    let binding = Uuid::new_v4();
+    book.sql(
+        "INSERT INTO tr_sources (source_binding_id, context_id, translated_doc_id,
+             translated_version_id, source_doc_id, source_revision_id, confirmed_utc_ms)
+         SELECT ?1, ?2, v.doc_id, v.version_id, ?3, ?4, 1 FROM doc_versions v WHERE v.doc_id = ?5",
+        params![
+            binding.as_bytes(),
+            book.context.to_bytes(),
+            book.target.doc_id.to_bytes(),
+            revision.as_bytes(),
+            translated.to_bytes()
+        ],
+    );
+    let anchor = book.anchor("m10_tr", "alignment", ((8, 0), (8, 9)));
+    let anchored = format!(
+        "SELECT * FROM text_anchors WHERE anchor_id = x'{}'",
+        anchor.simple()
+    );
+    let before = (book.dump(), book.rows(&anchored));
+    let preview = book.preview(AT.0, AT.1);
+    assert_eq!(preview.counts.translations_staying, 1);
+    assert_eq!(
+        (preview.versions_staying, preview.published_staying),
+        (0, 0)
+    );
+    let status = || {
+        let sources = list_sources(&book.vault, book.context, translated).unwrap();
+        sources[0].source.as_ref().and_then(|source| source.status)
+    };
+    assert_eq!(status(), Some(SourceStatus::Current));
+    let (op, _) = book.split(AT.0, AT.1);
+    assert_eq!(book.rows(&anchored), before.1);
+    // Bản gốc đổi nên bản dịch vào Cần rà.
+    assert_eq!(status(), Some(SourceStatus::NeedsReview));
+    book.undo(op).unwrap();
+    book.assert_same(&before.0);
+}
