@@ -28,7 +28,7 @@ use rusqlite::{Transaction, params};
 use uuid::Uuid;
 
 /// Mọi vai mà [`Role::accepts_anchor`] nhận.
-const STORED_ROLES: [&str; 3] = ["outline", "prose", "scene_prose"];
+pub(super) const STORED_ROLES: [&str; 3] = ["outline", "prose", "scene_prose"];
 
 /// Điểm nối của M4 cho neo phần cảnh trong giao dịch lưu Doc.
 pub struct TimelineAnchorSave;

@@ -4,12 +4,18 @@ import { compareContents } from "../features/versions/compare.sample";
 import {
   createVersion,
   recordWrite,
+  isUntouched,
+  nextVersionNo,
+  removeVersion,
+  renameVersion,
   setMain,
+  setWorking,
   versionOf,
   workingVersionId,
   type VersionBook,
 } from "../features/versions/version-book";
 import { lastDay } from "./sample-last-day";
+import type { BeforeSplitInfo } from "../types/gen/BeforeSplitInfo";
 import type { CheckpointInfo } from "../types/gen/CheckpointInfo";
 import type { VerCompareRes } from "../types/gen/VerCompareRes";
 import type { VerListRes } from "../types/gen/VerListRes";
@@ -23,7 +29,9 @@ export interface VersionedDoc {
   versions?: VersionBook;
 }
 
-type Fail = (code: "conflict.stale" | "notfound.object") => never;
+type Fail = (
+  code: "conflict.stale" | "conflict.state" | "notfound.object",
+) => never;
 
 // Đầu làm việc luôn đọc ở Doc, để sửa thẳng Doc mẫu (bộ thử dựng kho) không để lại nội dung cũ trong sổ.
 function bookOf(doc: VersionedDoc): VersionBook {
@@ -59,10 +67,15 @@ function bookOf(doc: VersionedDoc): VersionBook {
       ],
       checkpoints: [],
       last_day: { day_points: [], latest_saves: [] },
+      before_splits: [],
     },
     contents: { [revision_id]: content },
   };
 }
+
+// Bản mẫu đã lưu trước P-A99 chưa có danh sách này.
+const beforeSplits = (list: VerListRes): BeforeSplitInfo[] =>
+  (list as Partial<VerListRes>).before_splits ?? [];
 
 // Bản tự lưu đã qua mà không mốc, nguồn, đầu phiên bản hay luật giữ trong ngày nào trỏ tới thì bỏ, để kho mẫu trong tab không phình.
 function prune(book: VersionBook): VersionBook {
@@ -76,6 +89,7 @@ function prune(book: VersionBook): VersionBook {
       item.source_revision_id,
     ]),
     ...list.checkpoints.map((item) => item.revision_id),
+    ...beforeSplits(list).map((item) => item.revision_id),
   ]);
   return {
     list: {
@@ -97,9 +111,57 @@ function keep(doc: VersionedDoc, next: VersionBook): void {
   doc.content = book.contents[working_revision_id] ?? null;
 }
 
+// Các bản của Chương ở Tiến độ, thứ tự như lõi: mốc cũ trước, rồi bản mới nhất của từng phiên bản, bản chính cuối cùng.
+export const publishableRevisions = (list: VerListRes) => {
+  const main = list.main_version_id;
+  const rows = list.versions.flatMap(
+    ({ version_id, version_no, tip_revision_id }) =>
+      list.revisions
+        .filter((item) => item.version_id === version_id)
+        .map(({ revision_id }) => ({
+          revision_id,
+          version_no,
+          pickable: revision_id === tip_revision_id,
+          main: version_id === main,
+        })),
+  );
+  return rows
+    .sort(
+      (a, b) =>
+        Number(a.pickable) - Number(b.pickable) ||
+        Number(a.main) - Number(b.main) ||
+        a.version_no - b.version_no,
+    )
+    .map(({ revision_id, version_no, pickable }) => ({
+      revision_id,
+      version_no,
+      pickable,
+    }));
+};
+
 export function listVersions(doc: VersionedDoc): VerListRes {
   const { list } = bookOf(doc);
-  return { ...list, last_day: lastDay(list, Date.now()) };
+  return {
+    ...list,
+    last_day: lastDay(list, Date.now()),
+    before_splits: beforeSplits(list),
+    next_version_no: nextVersionNo(list),
+  };
+}
+
+// Ghim hoặc gỡ nhãn của mốc ngay trước lúc chia, theo Chương giữ nửa sau.
+export function labelSplit(
+  doc: VersionedDoc,
+  chapter_id: BeforeSplitInfo["chapter_id"],
+  revision_id: string | null,
+): void {
+  const book = bookOf(doc);
+  const before_splits = beforeSplits(book.list).filter(
+    (item) => item.chapter_id !== chapter_id,
+  );
+  if (revision_id !== null)
+    before_splits.push({ revision_id, chapter_id, is_archived: false });
+  keep(doc, { ...book, list: { ...book.list, before_splits } });
 }
 
 // Đầu của một phiên bản, `null` là bản chính.
@@ -175,13 +237,22 @@ function withCheckpoint(
 
 export function createSampleVersion(
   doc: VersionedDoc,
-  req: { op_id: string; expected_rev: string; label: string | null },
+  req: {
+    op_id: string;
+    expected_rev: string;
+    source_revision_id: string | null;
+    label: string | null;
+  },
   fail: Fail,
 ) {
   if (doc.revision_id !== req.expected_rev) fail("conflict.stale");
+  const source = req.source_revision_id;
+  if (source !== null && bookOf(doc).contents[source] === undefined)
+    fail("notfound.object");
   keep(
     doc,
     createVersion(bookOf(doc), {
+      source,
       version_id: req.op_id,
       revision_id: crypto.randomUUID(),
       label: req.label,
@@ -200,13 +271,67 @@ export function setSampleMain(
   req: { expected_rev: string; version_id: string | null },
   fail: Fail,
 ) {
-  if (doc.revision_id !== req.expected_rev) fail("conflict.stale");
   const book = bookOf(doc);
   if (req.version_id !== null && !versionOf(book.list, req.version_id))
     fail("notfound.object");
-  keep(doc, setMain(book, req.version_id));
-  const { main_version_id, main_auto } = listVersions(doc);
+  const next = setMain(book, req.version_id);
+  const { main_version_id, main_auto } = next.list;
+  const isSet =
+    main_version_id === book.list.main_version_id &&
+    main_auto === book.list.main_auto;
+  if (!isSet) {
+    if (doc.revision_id !== req.expected_rev) fail("conflict.stale");
+    keep(doc, next);
+  }
   return { main_version_id, main_auto };
+}
+
+export function setSampleWorking(
+  doc: VersionedDoc,
+  { expected_rev, version_id }: { expected_rev: string; version_id: string },
+  fail: Fail,
+) {
+  const book = bookOf(doc);
+  if (!versionOf(book.list, version_id)) fail("notfound.object");
+  if (doc.revision_id === expected_rev) keep(doc, setWorking(book, version_id));
+  else if (doc.version_id !== version_id) fail("conflict.stale");
+  return { version_id, working_revision_id: doc.revision_id };
+}
+
+export function undoSampleVersion(
+  doc: VersionedDoc,
+  req: { version_id: string; return_revision_id: string },
+  fail: Fail,
+) {
+  const book = bookOf(doc);
+  if (versionOf(book.list, req.version_id)) {
+    if (!isUntouched(book.list, req.version_id)) fail("conflict.state");
+    keep(doc, removeVersion(book, req.version_id, req.return_revision_id));
+  }
+  return {
+    working_revision_id: doc.revision_id,
+    working_version_id: doc.version_id,
+  };
+}
+
+export function renameSampleVersion(
+  doc: VersionedDoc,
+  req: {
+    version_id: string;
+    expected_label: string | null;
+    label: string | null;
+  },
+  fail: Fail,
+) {
+  const book = bookOf(doc);
+  const version = versionOf(book.list, req.version_id);
+  if (!version) return fail("notfound.object");
+  const label = req.label?.trim() || null;
+  if (version.label !== label) {
+    if (version.label !== req.expected_label) fail("conflict.stale");
+    keep(doc, renameVersion(book, req.version_id, label));
+  }
+  return { version_id: req.version_id, label };
 }
 
 export function restoreSample(
@@ -224,6 +349,12 @@ export function restoreSample(
   );
   return { revision_id: doc.revision_id, version_id: doc.version_id };
 }
+
+// Nội dung của một bản đã lưu, trống khi bản đó không còn.
+export const savedContent = (
+  doc: VersionedDoc,
+  revisionId: string,
+): JsonValue | undefined => bookOf(doc).contents[revisionId];
 
 export function sampleRevision(
   doc: VersionedDoc,

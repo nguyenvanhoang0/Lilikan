@@ -21,6 +21,8 @@ pub(super) mod rebuild_rows;
 mod relocation;
 mod rename;
 mod resume;
+mod split_text;
+mod text_move;
 mod word_count;
 pub(super) use check_dismissals::same_dismissal;
 pub use check_dismissals::{
@@ -31,7 +33,7 @@ pub use check_dismissals::{
 pub use empty_drafts::is_empty_body_doc;
 pub(super) use empty_drafts::is_empty_doc;
 pub use language::{EdDocLanguageSetReq, EdDocLanguageSetRes, LanguageConflict};
-pub(super) use relocation::{busy_reasons, move_doc_rows};
+pub(super) use relocation::{busy_reasons, has_rescue_buffer, move_doc_rows};
 pub use rename::*;
 pub use resume::{
     EdResumeGetReq, EdResumeGetRes, EdResumeSetReq, EdResumeSetRes, LostArchiveItem, RecentDoc,
@@ -39,6 +41,8 @@ pub use resume::{
 };
 
 pub(super) use resume::retarget_resume_points;
+pub(super) use split_text::{SplitText, remove_split_doc, split_text, write_moved_text};
+pub(super) use text_move::EditorTextMove;
 pub(super) use word_count::count_content_words;
 
 use super::{

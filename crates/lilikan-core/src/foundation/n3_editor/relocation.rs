@@ -18,7 +18,10 @@ impl Editor {
 }
 
 /// Kiểm còn phần đệm cứu của đúng Doc và ngữ cảnh chưa được tác giả xử lý.
-fn has_rescue_buffer(conn: &Connection, target: DocTarget) -> Result<bool, AppError> {
+pub(in crate::foundation) fn has_rescue_buffer(
+    conn: &Connection,
+    target: DocTarget,
+) -> Result<bool, AppError> {
     Ok(conn.query_row(
         "SELECT EXISTS (SELECT 1 FROM local_rescue_buffers WHERE context_id = ?1 AND doc_id = ?2)",
         params![target.context_id.to_bytes(), target.doc_id.to_bytes()],

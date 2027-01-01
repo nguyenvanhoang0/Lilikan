@@ -22,11 +22,14 @@ use crate::{
             package::{CodecRegistry, RestoreCodecRegistry},
             storage::Vault,
         },
-        n2_library::{LibChapterCreateReq, lib_chapter_create},
+        n2_library::{
+            DraftChapterHook, LibChapterCreateReq, LibDraftToChapterReq, lib_chapter_create,
+            lib_draft_to_chapter_with_hooks,
+        },
         n3_editor::{EdDocRenameReq, Editor},
         n4_versions::revision_content,
     },
-    modules::m10_tr::{TrPackageCodec, TrSourceClearReq, clear_source},
+    modules::m10_tr::{TrPackageCodec, TrSourceClearReq, TranslationPlaces, clear_source},
 };
 
 const KEEP: ImportDecision = ImportDecision::KeepLocal;
@@ -657,4 +660,114 @@ fn case_07_the_order_of_translations_is_not_a_question() {
     import(home, &package, &[(home.en_doc.0, TAKE)]);
     assert_eq!(working(home, home.en_doc), "Laptop windmill.");
     assert_eq!(place(home, home.en_doc), "translation 1");
+}
+
+fn new_chapter(f: &Fixture, text: &str) -> (Uuid, DocId) {
+    let made = lib_chapter_create(
+        &f.vault,
+        LibChapterCreateReq {
+            op_id: OpId::new(),
+            story_id: f.story_id,
+            context_id: None,
+            volume_id: None,
+        },
+        20,
+    )
+    .unwrap();
+    f.save(made.doc_id, text);
+    (made.chapter_id.0, made.doc_id)
+}
+
+// Ca 8 kề bên: Chương của gói chưa có ở nhà. Bản dịch không biến Chương mới thành câu hỏi, dù ở nhà nó là bản
+// thảo hay đang thuộc Chương khác.
+#[test]
+fn case_08_a_translation_does_not_hold_a_new_chapter() {
+    for (elsewhere, choice) in [(false, TAKE), (false, KEEP), (true, KEEP)] {
+        let pair = Pair::new(|f| {
+            f.save(f.en_doc, "Windmill.");
+        });
+        let (home, laptop) = (&pair.home, &pair.laptop);
+        let en = home.en_doc;
+        let (_, text) = new_chapter(laptop, "Chương hai.");
+        bind(laptop, en, text);
+        if elsewhere {
+            bind(home, en, home.vi_doc);
+        }
+        let (_out, package) = export(laptop);
+        let listed = items(home, &package);
+        assert_eq!(
+            listed.iter().map(|item| item.id).collect::<Vec<_>>(),
+            [en.0]
+        );
+        assert_eq!(listed[0].take_incoming_allowed, !elsewhere);
+        import(home, &package, &[(en.0, choice)]);
+        assert_eq!(place(home, text), "main 1");
+        let expected = match (elsewhere, choice) {
+            (true, _) => "Cầu cũ.",
+            (false, TAKE) => "Chương hai.",
+            _ => {
+                assert_eq!(place(home, en), "draft 0");
+                continue;
+            }
+        };
+        assert_eq!(place(home, en), "translation 1");
+        assert_eq!(source_text(home, en), expected);
+    }
+}
+
+// Ca 8 kề bên: nháp kèm bản dịch đã thành Chương ở máy kia (P-C46). Cả hai cùng vào Chương hoặc cùng ở lại.
+#[test]
+fn case_08_a_draft_and_its_translation_become_a_chapter_together() {
+    for choice in [TAKE, KEEP] {
+        let mut found = None;
+        let pair = Pair::new(|f| {
+            let draft = f
+                .editor
+                .ed_doc_create(EdDocCreateReq {
+                    op_id: OpId::new(),
+                    context_id: f.context_id,
+                    volume_id: None,
+                    title: "Nháp".into(),
+                    doc_kind: DocKind::Prose,
+                    language_tag: "vi".into(),
+                })
+                .unwrap()
+                .doc_id;
+            f.save(draft, "Nháp.");
+            found = Some((draft, translate(f, draft, "Draft.")));
+        });
+        let (home, laptop, (draft, en)) = (&pair.home, &pair.laptop, found.unwrap());
+        let hooks: &[&dyn DraftChapterHook] = &[&TranslationPlaces];
+        let chapter = lib_draft_to_chapter_with_hooks(
+            &laptop.vault,
+            LibDraftToChapterReq {
+                op_id: OpId::new(),
+                context_id: laptop.context_id,
+                doc_id: draft,
+                volume_id: None,
+                after_chapter_id: None,
+            },
+            32,
+            hooks,
+        )
+        .unwrap()
+        .chapter_id
+        .0;
+        let (_out, package) = export(laptop);
+        let listed = items(home, &package);
+        assert_eq!(
+            listed.iter().map(|item| item.id).collect::<Vec<_>>(),
+            [chapter]
+        );
+        assert!(listed[0].take_incoming_allowed);
+        import(home, &package, &[(chapter, choice)]);
+        if choice == TAKE {
+            assert_eq!(place(home, draft), "main 1");
+            assert_eq!(place(home, en), "translation 1");
+        } else {
+            assert!(place(home, draft).starts_with("draft"));
+            assert!(place(home, en).starts_with("draft"));
+        }
+        assert_eq!(source_text(home, en), "Nháp.");
+    }
 }

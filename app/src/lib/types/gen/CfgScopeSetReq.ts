@@ -12,7 +12,7 @@ export type CfgScopeSetReq = { op_id: OpId,
  */
 target: ScopeTarget, 
 /**
- * Khóa ở `[setting.scope]`. Nay chỉ nhận `lang.default`.
+ * Khóa ở `[setting.scope]`. Nhận `lang.default`; riêng Truyện nhận thêm `ed.quote_style`, `lib.first_chapter_no`.
  */
 key: string, 
 /**

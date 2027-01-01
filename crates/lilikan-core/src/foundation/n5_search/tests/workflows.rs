@@ -13,7 +13,8 @@ use crate::common::{
 use crate::foundation::n1_vault::storage::{DbFile, Vault};
 use crate::foundation::n3_editor::{DocTarget, EdDocOpenReq, Editor};
 use crate::foundation::n4_versions::{
-    VerCreateReq, VerRestoreReq, VerSetMainReq, ver_create, ver_restore, ver_set_main,
+    VerCreateReq, VerListReq, VerRestoreReq, VerSetMainReq, ver_create, ver_list, ver_restore,
+    ver_set_main,
 };
 
 use super::support::{assert_segments, block_database_write, event_head, index_snapshot};
@@ -267,10 +268,10 @@ fn catches_up_to_restored_revision_after_reopen() {
 fn hides_previous_main_tip_immediately_after_reopen() {
     if let Some(directory) = child_directory() {
         let vault = Vault::open(directory).unwrap();
-        let (target, _, expected_rev) = main_tip(&vault);
-        set_main(&vault, target, child_source(), expected_rev);
+        let (target, _, old_tip) = main_tip(&vault);
+        set_main(&vault, target, child_source());
         assert_eq!(main_tip(&vault).1, child_source());
-        assert_segments(&vault, target, expected_rev);
+        assert_segments(&vault, target, old_tip);
         process::exit(INTERRUPTED);
     }
 
@@ -294,7 +295,7 @@ fn hides_previous_main_tip_immediately_after_reopen() {
     .unwrap()
     .version_id;
     let new_tip = save(&editor, target, "mưa ngâu");
-    set_main(workspace.vault(), target, old_version, new_tip);
+    set_main(workspace.vault(), target, old_version);
     workspace.update();
     assert_eq!(workspace.query("hải đăng")[0].revision_id, Some(old_tip));
     let initial_seq = workspace.cursor();
@@ -410,7 +411,12 @@ fn main_tip(vault: &Vault) -> (DocTarget, Uuid, Uuid) {
     }).unwrap()
 }
 
-fn set_main(vault: &Vault, target: DocTarget, version_id: Uuid, expected_rev: Uuid) {
+fn set_main(vault: &Vault, target: DocTarget, version_id: Uuid) {
+    let list = VerListReq {
+        context_id: target.context_id,
+        doc_id: target.doc_id,
+    };
+    let expected_rev = ver_list(vault, list).unwrap().working_revision_id;
     ver_set_main(
         vault,
         VerSetMainReq {

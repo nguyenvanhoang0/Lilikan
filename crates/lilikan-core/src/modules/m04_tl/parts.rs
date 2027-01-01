@@ -187,8 +187,10 @@ fn require_closed(tx: &Transaction, k: PartKey) -> Result<(), AppError> {
 use super::{TimelineKey, scene::part_scene};
 mod anchor_save;
 mod splitting;
+mod text_move;
 pub use anchor_save::TimelineAnchorSave;
 pub use splitting::split;
+pub use text_move::TimelineTextMove;
 
 fn editable(tx: &Transaction, k: PartKey) -> Result<ScenePart, AppError> {
     let p = get(tx, k)?;

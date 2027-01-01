@@ -369,15 +369,24 @@ fn link_hidden(db: &Connection, time: &SceneTime) -> Result<bool> {
 
 fn store_origin(tx: &Transaction<'_>, r: &Origin) -> Result<()> {
     tx.execute(
-        "INSERT INTO cal_story_origins(story_id,world_start_mark,narrator_mark,gap_threshold_min)
-         VALUES(?,?,?,?) ON CONFLICT(story_id) DO UPDATE SET
+        "INSERT INTO cal_story_origins(story_id,world_start_mark,narrator_mark,gap_threshold_min,
+         world_start_length_min,narrator_length_min,world_start_coordinate_kind,
+         narrator_coordinate_kind) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(story_id) DO UPDATE SET
          world_start_mark=excluded.world_start_mark,narrator_mark=excluded.narrator_mark,
-         gap_threshold_min=excluded.gap_threshold_min",
+         gap_threshold_min=excluded.gap_threshold_min,
+         world_start_length_min=excluded.world_start_length_min,
+         narrator_length_min=excluded.narrator_length_min,
+         world_start_coordinate_kind=excluded.world_start_coordinate_kind,
+         narrator_coordinate_kind=excluded.narrator_coordinate_kind",
         params![
             r.owner_scope_id.as_bytes(),
             r.world_start_mark,
             r.narrator_mark,
-            r.gap_threshold_min
+            r.gap_threshold_min,
+            r.world_start_length_min,
+            r.narrator_length_min,
+            r.world_start_coordinate_kind,
+            r.narrator_coordinate_kind
         ],
     )?;
     Ok(())
@@ -437,13 +446,15 @@ fn store_placement(
     let line = need_line(tx, event.context_id, import)?;
     for point in std::iter::once(&r.start).chain(&r.end) {
         tx.execute(
-            "INSERT INTO cal_world_points(context_id,line_id,point_id,coordinate_kind,world_min)
-             VALUES(?,?,?,'world_min',?)",
+            "INSERT INTO cal_world_points(context_id,line_id,point_id,coordinate_kind,world_min,
+             length_min) VALUES(?,?,?,coalesce(?,'world_min'),?,?)",
             params![
                 event.context_id.as_bytes(),
                 line.as_bytes(),
                 point.point_id.as_bytes(),
-                point.world_min
+                point.coordinate_kind,
+                point.world_min,
+                point.length_min
             ],
         )?;
     }

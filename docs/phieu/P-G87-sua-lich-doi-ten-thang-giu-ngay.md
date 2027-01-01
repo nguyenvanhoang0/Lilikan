@@ -4,12 +4,12 @@
 - **Ảnh hưởng đến** Lịch, giờ của cảnh, sự kiện, hai mốc gốc.
 - **Bản sửa của** Không có. Tách 1/1 từ [P-F31](P-F31-doi-ten-thang-them-bot-thang.md) theo mô phỏng [#1802](https://github.com/nguyenvanhoang0/Lilikan/pull/1802). MD-68, MD-69; chủ dự án chốt 31/12, câu 30. TL sửa 1/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1130.md). TL sửa 1/1 theo mô phỏng [#1830](https://github.com/nguyenvanhoang0/Lilikan/pull/1830). TL sửa 1/1 theo mô phỏng [#1843](https://github.com/nguyenvanhoang0/Lilikan/pull/1843). TL sửa 1/1 theo câu hỏi ở [#1835](https://github.com/nguyenvanhoang0/Lilikan/pull/1835) (P-G84). TL sửa 1/1 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1830.md).
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N5), Hợp đồng · **Mô phỏng** #1843 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G84](P-G84-su-kien-chi-biet-nam.md) ([P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md) đã gộp #1677); **Mở khóa** [P-F31](P-F31-doi-ten-thang-them-bot-thang.md)
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N5), Hợp đồng · **Mô phỏng** #1843 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md) đã gộp #1677) ([P-G84](P-G84-su-kien-chi-biet-nam.md) đã gộp #1835); **Mở khóa** [P-F31](P-F31-doi-ten-thang-them-bot-thang.md)
 
 ## Mục lục đọc
 
-**12 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G87`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G87`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,10 +20,10 @@
 | 5 | `crates/lilikan-core/src/modules/m05_cal/label.rs` | dòng 200–220 | 200–220 | 110 |
 | 6 | `crates/lilikan-core/src/modules/m05_cal/label.rs` | dòng 265–370 | 265–370 | 450 |
 | 7 | `crates/lilikan-core/src/modules/m05_cal/commands/calendars.rs` | dòng 175–265 | 175–265 | 312 |
-| 8 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 200–210 | 200–210 | 394 |
+| 8 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 200–210 | 200–210 | 484 |
 | 9 | `crates/lilikan-core/src/modules/m05_cal/label.rs` | dòng 17–58 | 17–58 | 125 |
-| 10 | `crates/lilikan-core/src/modules/m05_cal/event_time.rs` | dòng 60–174 | 60–174 | 345 |
-| 11 | `crates/lilikan-core/src/modules/m05_cal/origins.rs` | dòng 1–121 | 1–121 | 479 |
+| 10 | `crates/lilikan-core/src/modules/m05_cal/event_time.rs` | dòng 60–174 | 60–174 | 396 |
+| 11 | `crates/lilikan-core/src/modules/m05_cal/origins.rs` | dòng 1–121 | 1–121 | 499 |
 | 12 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 1–120 | 1–120 | 656 |
 
 ## Mục tiêu

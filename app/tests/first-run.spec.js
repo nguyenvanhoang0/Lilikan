@@ -75,12 +75,13 @@ test("P-E78 an empty library offers the two ways in, by keyboard (8)", async ({
   await page.addInitScript(installSampleHook);
   await page.goto("/?vault=first-run&sample=empty&backup-found=library");
   const ipc = sampleIpc(page.evaluate.bind(page));
-  const elsewhere = button(page, "Đã có truyện ở máy khác?");
+  const elsewhere = button(page, "Đã có Truyện ở máy khác?");
   await elsewhere.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("menuitem")).toHaveText([
     "Mở kho…",
     "Phục hồi từ bản sao lưu…",
+    "Nhập gói của một Truyện…",
   ]);
   await page.keyboard.press("Escape");
   await expect(elsewhere).toBeFocused();
@@ -102,11 +103,52 @@ test("P-E78 opening another vault from an empty library lands in its library (8)
   page,
 }) => {
   await page.goto("/?vault=first-run&sample=empty");
-  await button(page, "Đã có truyện ở máy khác?").click();
+  await button(page, "Đã có Truyện ở máy khác?").click();
   await page.getByRole("menuitem", { name: "Mở kho…" }).click();
   await expect(title(page)).toBeVisible();
   await expect(place(page)).toBeVisible();
   await expect(place(page)).not.toContainText(FOLDER);
+});
+
+// Chờ màn dựng xong rồi mới lùi: lùi ngay khi địa chỉ vừa đổi thì app còn đang ghi lại mục lịch sử đó.
+async function backFromImport(page) {
+  await expect(page).toHaveURL(/#\/.*import-package/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: /^Nhập gói/ }),
+  ).toBeVisible();
+  await page.goBack();
+}
+
+test("P-F88 a package of one story goes into the open vault (21)", async ({
+  page,
+}) => {
+  await page.addInitScript(installSampleHook);
+  await page.goto("/?vault=first-run&sample=empty&backup-found=stories_only");
+  const ipc = sampleIpc(page.evaluate.bind(page));
+  const elsewhere = button(page, "Đã có Truyện ở máy khác?");
+  await elsewhere.click();
+  await page
+    .getByRole("menuitem", { name: "Nhập gói của một Truyện…" })
+    .click();
+  await backFromImport(page);
+
+  // Chỉ nhầm thư mục gói Truyện ở Mở kho hay Phục hồi: dẫn sang Nhập gói, không mời tạo kho trên USB.
+  for (const name of ["Mở kho…", "Phục hồi từ bản sao lưu…"]) {
+    await elsewhere.click();
+    await page.getByRole("menuitem", { name }).click();
+    const question = page.getByRole("dialog");
+    await expect(question).toContainText(
+      "Đây là gói của từng Truyện. Dùng Nhập gói để đưa vào kho đang mở.",
+    );
+    await expect(
+      question.getByRole("button", { name: /ạo kho mới/ }),
+    ).toHaveCount(0);
+    await button(question, "Nhập gói…").click();
+    await expect(question).toHaveCount(0);
+    await backFromImport(page);
+  }
+  const calls = await ipc.calls();
+  expect(calls.some(({ req }) => req?.create_new === true)).toBe(false);
 });
 
 test("P-E78 a library with content does not offer the ways in (8)", async ({
@@ -114,7 +156,7 @@ test("P-E78 a library with content does not offer the ways in (8)", async ({
 }) => {
   await page.goto("/?vault=first-run");
   await expect(place(page)).toBeVisible();
-  await expect(button(page, "Đã có truyện ở máy khác?")).toHaveCount(0);
+  await expect(button(page, "Đã có Truyện ở máy khác?")).toHaveCount(0);
 });
 
 test("P-E78 the same-drive line starts on the third day and replaces the vault line (9, 11)", async ({
@@ -213,4 +255,70 @@ test("P-E78 other backup lines come before the same-drive line (11)", async ({
   await expect(notice(page)).toHaveCount(1);
   await expect(notice(page)).toContainText("Sao lưu lỗi");
   await expect(page.getByText(SAME_DRIVE)).toHaveCount(0);
+});
+
+test("P-F88 a vault marked as a copy shows no same-drive line (4)", async ({
+  page,
+}) => {
+  const vaults = (primary_folder) => [
+    {
+      vault_folder: FOLDER,
+      last_opened_utc_ms: 0,
+      folder_exists: true,
+      is_current: true,
+      copy_of: null,
+      primary_folder,
+    },
+  ];
+  await page.addInitScript((copy) => {
+    // Mọi lượt đọc sổ kho đều nói kho này đã có kho khác thay.
+    globalThis.lilikanSample = {
+      calls: [],
+      held: [],
+      faults: Array.from({ length: 20 }, () => ({
+        command: "vaultRegistryList",
+        replace: { vaults: copy },
+      })),
+    };
+  }, vaults("D:\\Viết\\Kho đang viết"));
+  const strip = page.locator("[data-vault-copy]");
+  for (const day of [1, 2, 3, 4]) {
+    await page.clock.setFixedTime(new Date(2026, 11, day, 12));
+    await page.goto("about:blank");
+    await page.goto(`/${DRIVE}#/library`);
+    await expect(strip).toBeVisible();
+    await expect(place(page)).toBeVisible();
+    await expect(page.getByText(SAME_DRIVE)).toHaveCount(0);
+  }
+  // Thôi là bản sao thì nhắc như mọi kho.
+  await page.addInitScript(() => {
+    globalThis.lilikanSample.faults = [];
+  });
+  await openOn(page, 5, DRIVE);
+  await expect(notice(page)).toContainText(SAME_DRIVE);
+});
+
+test("P-F88 a restored first vault is the one the app opens (5)", async ({
+  page,
+}) => {
+  await page.addInitScript(installSampleHook);
+  await page.goto("/?backup-found=library");
+  const opens = async () =>
+    (await sampleIpc(page.evaluate.bind(page)).calls())
+      .filter(({ command }) => command === "vaultOpen")
+      .map(({ req }) => req.vault_folder);
+  for (const name of [
+    "Mở kho…",
+    "Phục hồi từ bản này…",
+    "Tiếp",
+    "Phục hồi",
+    "Mở kho mới",
+  ])
+    await button(page, name).click();
+  await expect(title(page)).toBeVisible();
+  const opened = (await opens()).at(-1);
+  expect(opened).toMatch(/Kho phục hồi [\d-]+ \d\d-\d\d$/u);
+  // Mở lại app: giao diện để lõi chọn kho mở gần nhất (ca Rust `the_first_vault_of_a_machine_can_be_a_restored_one`).
+  await page.reload();
+  await expect.poll(async () => (await opens())[0]).toBeNull();
 });

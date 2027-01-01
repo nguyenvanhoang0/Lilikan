@@ -2,7 +2,9 @@
 
 use lilikan_core::{
     common::error::AppError,
-    foundation::n6_framework::diagnostics::{CfgDiagMarkReq, CfgDiagMarkRes, RunOutcome},
+    foundation::n6_framework::diagnostics::{
+        CfgDiagMarkReq, CfgDiagMarkRes, DiagFailureLine, RunOutcome, failure_lines,
+    },
 };
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, Runtime, State};
@@ -47,5 +49,29 @@ pub(crate) fn cfg_incident_get<R: Runtime>(
             .try_state::<WindowRecovery>()
             .map_or(0, |recovery| recovery.reloaded()),
         previous_outcome: state.previous_outcome,
+    })
+}
+
+/// Lệnh đọc không nhận tham số (P-F88).
+#[derive(Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct CfgDiagReportGetReq {}
+
+/// Các lần lưu, sao lưu, phục hồi lỗi trong hạn giữ chẩn đoán, cũ trước.
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct CfgDiagReportGetRes {
+    failures: Vec<DiagFailureLine>,
+}
+
+/// Đọc tệp chẩn đoán ở ngoài kho, nên chạy được cả khi chưa mở được kho nào (P-F88, ca 20, 20b).
+#[tauri::command(async)]
+pub(crate) fn cfg_diag_report_get(
+    state: State<'_, AppState>,
+    req: CfgDiagReportGetReq,
+) -> Result<CfgDiagReportGetRes, AppError> {
+    let CfgDiagReportGetReq {} = req;
+    Ok(CfgDiagReportGetRes {
+        failures: failure_lines(state.data_directory())?,
     })
 }

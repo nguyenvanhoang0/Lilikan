@@ -7,8 +7,8 @@ use uuid::Uuid;
 
 use super::{
     AcceptedItems, AppError, BTreeMap, BTreeSet, CompareRows, ImportComparison, ImportDecision,
-    ImportLocalState, ImportRows, Match, Reconciliation, RestoreCodecRegistry, is_translation,
-    read_object, require_uuid, text, uuid,
+    ImportLocalState, ImportRows, Match, Reconciliation, RestoreCodecRegistry, drafts::is_absent,
+    is_translation, read_object, require_uuid, text, uuid,
 };
 use crate::foundation::n2_library::update::checked_title;
 
@@ -160,10 +160,15 @@ impl<'a> Reconciliation<'a> {
                 ("work_progress", Match::New) if self.is_new_label(db, record)? => {
                     MetadataChange::NewLabel
                 }
-                ("chapter_doc", state) => match translation_change(db, record, &mapped, state)? {
-                    Some(change) => change,
-                    None => continue,
-                },
+                ("chapter_doc", _) if !is_translation(record) => continue,
+                ("chapter_doc", Match::New) if self.can_take_role(db, record, &mapped)? => {
+                    MetadataChange::Role
+                }
+                // Cùng Doc, cùng Chương, cùng vai: chỉ còn thứ tự là khác. Vai khác đi theo `moved_docs`.
+                ("chapter_doc", Match::Different) if !has_other_place(db, &mapped)? => {
+                    MetadataChange::Placement
+                }
+                ("chapter_doc", _) => continue,
                 // Kho không cho một Doc vừa là bản thảo vừa là nội dung Chương.
                 ("doc_placement", Match::New) if is_chapter_text(db, address.1)? => {
                     MetadataChange::Placement
@@ -214,6 +219,32 @@ impl<'a> Reconciliation<'a> {
             );
         }
         Ok(())
+    }
+
+    /// Bản thảo ở kho mà gói ghi là bản dịch của một Chương đang có ở đây, hay sắp vào cùng lượt. Chương mà bài
+    /// chính cũng còn là bản thảo ở đây thì là một câu hỏi riêng, bản dịch đi theo nó (`ChapterDrafts`). Bản thảo
+    /// chưa từng xếp chỗ không có dòng `doc_placements`, nên xét theo đầu Doc.
+    fn can_take_role(
+        &self,
+        db: &Connection,
+        record: &Value,
+        mapped: &Value,
+    ) -> Result<bool, AppError> {
+        let doc = require_uuid(mapped, "doc_id")?;
+        let chapter = require_uuid(mapped, "chapter_id")?;
+        if !is_present(db, doc)? || !is_draft(db, require_uuid(mapped, "context_id")?, doc)? {
+            return Ok(false);
+        }
+        if is_present(db, chapter)? {
+            return Ok(true);
+        }
+        let source = require_uuid(record, "chapter_id")?;
+        for (&text, _) in self.chapters.iter().filter(|(_, held)| **held == source) {
+            if is_present(db, text)? {
+                return Ok(false);
+            }
+        }
+        is_absent(db, chapter)
     }
 
     /// Mốc mới của Chương đã có ở kho. Mốc có bản ghi mô-đun dựa vào (`pub_readiness` dùng chung ID)
@@ -373,40 +404,15 @@ fn is_named_by_chapter(db: &Connection, doc: Uuid) -> Result<bool, AppError> {
         .query_row([doc.as_bytes()], |row| row.get(0))?)
 }
 
-/// Dòng nối bản dịch với Chương khác ở kho thế nào. Trống khi đi theo đường chung.
-fn translation_change(
-    db: &Connection,
-    record: &Value,
-    mapped: &Value,
-    state: Match,
-) -> Result<Option<MetadataChange>, AppError> {
-    if !is_translation(record) {
-        return Ok(None);
-    }
-    Ok(match state {
-        Match::New if is_draft_beside(db, mapped)? => Some(MetadataChange::Role),
-        // Cùng Doc, cùng Chương, cùng vai: chỉ còn thứ tự là khác. Vai khác đi theo `moved_docs`.
-        Match::Different if !has_other_place(db, mapped)? => Some(MetadataChange::Placement),
-        _ => None,
-    })
-}
-
-/// Bản thảo ở cùng nhánh với một Chương đang có trong kho, mà gói ghi là bản dịch của Chương đó. Bản thảo chưa
-/// từng xếp chỗ không có dòng `doc_placements`, nên xét theo đầu Doc.
-fn is_draft_beside(db: &Connection, record: &Value) -> Result<bool, AppError> {
-    let doc = require_uuid(record, "doc_id")?;
-    Ok(is_present(db, require_uuid(record, "chapter_id")?)?
-        && is_present(db, doc)?
-        && db
-            .prepare_cached(
-                "SELECT 1 FROM doc_heads h WHERE h.context_id = ?1 AND h.doc_id = ?2
-                 AND NOT EXISTS (SELECT 1 FROM chapter_docs c
-                                 WHERE c.context_id = h.context_id AND c.doc_id = h.doc_id)",
-            )?
-            .exists([
-                require_uuid(record, "context_id")?.as_bytes(),
-                doc.as_bytes(),
-            ])?)
+/// Doc có đầu ở ngữ cảnh này và không thuộc Chương nào.
+fn is_draft(db: &Connection, context: Uuid, doc: Uuid) -> Result<bool, AppError> {
+    Ok(db
+        .prepare_cached(
+            "SELECT 1 FROM doc_heads h WHERE h.context_id = ?1 AND h.doc_id = ?2
+             AND NOT EXISTS (SELECT 1 FROM chapter_docs c
+                             WHERE c.context_id = h.context_id AND c.doc_id = h.doc_id)",
+        )?
+        .exists([context.as_bytes(), doc.as_bytes()])?)
 }
 
 /// So lại hàng Chương hoặc Doc sau khi thay phần được phép khác bằng giá trị ở kho. `moved_to_chapter` khi
@@ -473,7 +479,8 @@ fn own_change(
 
 /// Doc của một Chương trong gói nay ở Chương khác, vai khác, hay là bản thảo trong cùng ngữ cảnh. Bản dịch của
 /// gói mà ở kho còn là bản thảo thì nhận được vai và chỗ, nên không tính.
-/// Chương chỉ có trong gói thì chưa xét ở đây: Doc của nó đi cùng Chương mới.
+/// Chương chỉ có trong gói thì chưa xét ở đây: Doc của nó đi cùng Chương mới. Trừ bản dịch ở kho đang thuộc
+/// Chương khác: nó là một mục riêng, không giữ Chương mới lại.
 pub(super) fn has_other_place(db: &Connection, record: &Value) -> Result<bool, AppError> {
     let context = require_uuid(record, "context_id")?;
     let doc = require_uuid(record, "doc_id")?;
@@ -486,7 +493,7 @@ pub(super) fn has_other_place(db: &Connection, record: &Value) -> Result<bool, A
         })
         .optional()?;
     let chapter = require_uuid(record, "chapter_id")?;
-    if !is_present(db, chapter)? {
+    if !is_present(db, chapter)? && !(is_translation(record) && local.is_some()) {
         return Ok(false);
     }
     if let Some((local_chapter, role)) = local {

@@ -5,10 +5,12 @@ use lilikan_core::{
     foundation::{
         n2_library::{
             self, LibChapterCreateReq, LibChapterCreateRes, LibChapterListReq, LibChapterListRes,
-            LibChapterMoveReq, LibChapterMoveRes, LibChapterStagesGetReq, LibChapterStagesGetRes,
-            LibChapterUpdateReq, LibChapterUpdateRes, LibChaptersMoveReq, LibChaptersMoveRes,
-            LibChaptersMoveUndoReq, LibChaptersMoveUndoRes, LibDocPlaceGetReq, LibDocPlaceGetRes,
-            LibDraftListReq, LibDraftListRes, LibDraftMoveReq, LibDraftMoveRes,
+            LibChapterMoveReq, LibChapterMoveRes, LibChapterSplitPreviewReq,
+            LibChapterSplitPreviewRes, LibChapterSplitReq, LibChapterSplitRes,
+            LibChapterSplitUndoReq, LibChapterSplitUndoRes, LibChapterStagesGetReq,
+            LibChapterStagesGetRes, LibChapterUpdateReq, LibChapterUpdateRes, LibChaptersMoveReq,
+            LibChaptersMoveRes, LibChaptersMoveUndoReq, LibChaptersMoveUndoRes, LibDocPlaceGetReq,
+            LibDocPlaceGetRes, LibDraftListReq, LibDraftListRes, LibDraftMoveReq, LibDraftMoveRes,
             LibDraftToChapterReq, LibDraftToChapterRes, LibDraftsMoveReq, LibDraftsMoveRes,
             LibDraftsMoveUndoReq, LibDraftsMoveUndoRes, LibShelfListReq, LibShelfListRes,
             LibStoryCreateReq, LibStoryCreateRes, LibStoryGetReq, LibStoryGetRes,
@@ -26,7 +28,7 @@ use tauri::State;
 
 use crate::{
     editor::{retry_with_released_rights, with_released_rights},
-    module_hooks::{DRAFT_CHAPTER, DRAFT_MOVE, NARRATIVE, VOLUME},
+    module_hooks::{DRAFT_CHAPTER, DRAFT_MOVE, NARRATIVE, TEXT_MOVE, VOLUME},
     state::{AppState, utc_now_ms},
     vault::fill_wiki_defaults,
 };
@@ -147,6 +149,46 @@ pub(crate) fn lib_chapters_move_undo(
         NARRATIVE,
         VOLUME,
     )
+}
+
+#[tauri::command]
+pub(crate) fn lib_chapter_split_preview(
+    state: State<'_, AppState>,
+    req: LibChapterSplitPreviewReq,
+) -> Result<LibChapterSplitPreviewRes, AppError> {
+    n2_library::lib_chapter_split_preview(&state.session()?.vault, &req, TEXT_MOVE)
+}
+
+/// Chia Chương (P-A99). Giao diện đã lưu xong mới gọi; khung chính trả quyền trước, như lúc dời bản thảo, để
+/// lượt lưu sau không ghi lại cả bài cũ. Chia không thành thì khung nhận lại quyền.
+#[tauri::command]
+pub(crate) fn lib_chapter_split(
+    state: State<'_, AppState>,
+    req: LibChapterSplitReq,
+) -> Result<LibChapterSplitRes, AppError> {
+    let session = state.session()?;
+    let now = utc_now_ms()?;
+    let source = DocTarget {
+        context_id: req.point.context_id,
+        doc_id: req.point.doc_id,
+    };
+    with_released_rights(&session, &[source], || {
+        n2_library::lib_chapter_split(&session.editor, &req, now, TEXT_MOVE, NARRATIVE)
+    })
+}
+
+/// Hoàn tác lượt chia (P-A99). Khung đang mở một trong hai Chương trả quyền trước, như lúc chia.
+#[tauri::command]
+pub(crate) fn lib_chapter_split_undo(
+    state: State<'_, AppState>,
+    req: LibChapterSplitUndoReq,
+) -> Result<LibChapterSplitUndoRes, AppError> {
+    let session = state.session()?;
+    let now = utc_now_ms()?;
+    let halves = n2_library::split_docs(&session.vault, req.split_op_id)?;
+    with_released_rights(&session, &halves, || {
+        n2_library::lib_chapter_split_undo(&session.editor, req, now, TEXT_MOVE, NARRATIVE)
+    })
 }
 
 #[tauri::command]
@@ -556,8 +598,11 @@ mod tests {
 
 use lilikan_core::{
     foundation::n2_library::{
-        LibProgressConfirmReq, LibProgressConfirmRes, LibProgressGetReq, LibProgressGetRes,
-        LibProgressRevokeReq, LibProgressRevokeRes, LibProgressUndoReq, LibProgressUndoRes,
+        LibProgressConfirmManyPreviewReq, LibProgressConfirmManyPreviewRes,
+        LibProgressConfirmManyReq, LibProgressConfirmManyRes, LibProgressConfirmManyUndoReq,
+        LibProgressConfirmManyUndoRes, LibProgressConfirmReq, LibProgressConfirmRes,
+        LibProgressGetReq, LibProgressGetRes, LibProgressRevokeReq, LibProgressRevokeRes,
+        LibProgressUndoReq, LibProgressUndoRes,
     },
     modules::m09_pub,
 };
@@ -597,6 +642,30 @@ pub(crate) fn lib_progress_undo(
     req: LibProgressUndoReq,
 ) -> Result<LibProgressUndoRes, AppError> {
     m09_pub::lib_progress_undo(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn lib_progress_confirm_many_preview(
+    state: State<'_, AppState>,
+    req: LibProgressConfirmManyPreviewReq,
+) -> Result<LibProgressConfirmManyPreviewRes, AppError> {
+    n2_library::lib_progress_confirm_many_preview(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn lib_progress_confirm_many(
+    state: State<'_, AppState>,
+    req: LibProgressConfirmManyReq,
+) -> Result<LibProgressConfirmManyRes, AppError> {
+    n2_library::lib_progress_confirm_many(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn lib_progress_confirm_many_undo(
+    state: State<'_, AppState>,
+    req: LibProgressConfirmManyUndoReq,
+) -> Result<LibProgressConfirmManyUndoRes, AppError> {
+    n2_library::lib_progress_confirm_many_undo(&state.session()?.vault, req, utc_now_ms()?)
 }
 
 #[tauri::command]

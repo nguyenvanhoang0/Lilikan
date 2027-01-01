@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/window_recovery.rs` | dòng 270–310 | 270–310 | 117 |
-| 2 | `src-tauri/src/state.rs` | dòng 440–470 | 440–470 | 66 |
+| 2 | `src-tauri/src/state.rs` | dòng 440–470 | 440–470 | 69 |
 | 3 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 1–80 | 1–80 | 280 |
 
 ## Mục tiêu

@@ -35,6 +35,11 @@ async function record(page, link, day) {
   await button(dialog, "Ghi lần đăng").click();
   await expect(button(page, "Hoàn tác")).toBeVisible();
 }
+// Nút của hàng mở bản đã đăng (P-F46); ngày và liên kết của lần đăng nằm ở ⋯.
+async function showRecord(page, row) {
+  await row.getByRole("button", { name: /^Thêm lệnh của/ }).click();
+  await page.getByRole("menuitem", { name: "Xem lần đăng" }).click();
+}
 const writes = async (page) =>
   (await ipc(page).calls())
     .filter((c) => c.command === "pubRecordAdd")
@@ -194,13 +199,13 @@ for (const second of [false, true])
       .toHaveLength(4);
     await page.getByRole("tab", { name: /Lần đăng/ }).click();
     const first = screen(page).getByRole("listitem").first();
-    await first.getByRole("button").first().click();
+    await showRecord(page, first);
     await expect(
       page.getByText(/https:\/\/example.com\/B/).first(),
     ).toBeVisible();
     await page.reload();
     await page.getByRole("tab", { name: /Lần đăng/ }).click();
-    await first.getByRole("button").first().click();
+    await showRecord(page, first);
     await expect(
       page.getByText(/https:\/\/example.com\/B/).first(),
     ).toBeVisible();
@@ -569,6 +574,49 @@ test("TL · bản đã đăng và bản mới", async ({ page }) => {
   await moreChapter(page).click();
   await expect(confirmItem(page)).toBeEnabled();
 });
+// Bản đã đăng không mở được từ Tiến độ: hàng chỉ xem được lần đăng, câu nói vì sao, màn đứng yên (P-F46, ca 2).
+for (const [name, reason] of [
+  ["archived", /Chương này đang ở Lưu trữ nên chưa mở được bản đã đăng/],
+  ["language", /Bản này thuộc .+, chưa mở được từ đây\./],
+])
+  test(
+    "P-F46 case 2 · says why the published text cannot open: " + name,
+    async ({ page }) => {
+      await page.goto(route);
+      await target(page);
+      await page.evaluate((name) => {
+        const state = JSON.parse(sessionStorage.getItem("lilikan.sample"));
+        const p = Object.values(state.publications)[0];
+        const c = state.chapters.find((c) => c.title === "Cầu Bến Gió");
+        const archived = name === "archived";
+        p.records.push({
+          // Chương ở Lưu trữ không còn hàng trong `chapters`, lõi trả tên của nó kèm lần đăng.
+          chapter_id: archived ? crypto.randomUUID() : c.chapter_id,
+          ...(archived && {
+            archived_chapter: { title: "Bến cũ", chapter_no: 9, version_no: 2 },
+          }),
+          target_id: p.targets[0].target_id,
+          publication_id: crypto.randomUUID(),
+          language_tag: archived ? "vi" : "en",
+          record_kind: "publish",
+          revision_id: state.docs[c.doc_id].revision_id,
+          published_link: null,
+          replaces_publication_id: null,
+          published_utc_ms: Date.now(),
+        });
+        sessionStorage.setItem("lilikan.sample", JSON.stringify(state));
+      }, name);
+      await page.reload();
+      await page.getByRole("tab", { name: "Lần đăng" }).click();
+      await expect(
+        screen(page).getByRole("button", { name: /^Mở bản v/ }),
+      ).toHaveCount(0);
+      const before = page.url();
+      await button(page, "Xem lần đăng").click();
+      await expect(page.getByText(reason)).toBeVisible();
+      expect(page.url()).toBe(before);
+    },
+  );
 for (const readonly of [true, false])
   test(
     "A26 · giới hạn bổ sung bản, kho chỉ đọc " + readonly,

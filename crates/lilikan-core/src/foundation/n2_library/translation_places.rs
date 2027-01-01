@@ -133,20 +133,6 @@ pub fn attach_translation(
     }))
 }
 
-/// Bỏ chỗ Bản thảo của Doc ngay trước khi lượt nhập gói ghi vai bản dịch trong Chương cho nó: hai loại vị trí
-/// loại trừ nhau. Bên gọi ghi chỗ mới trong cùng giao dịch.
-pub(in crate::foundation) fn leave_drafts(
-    tx: &Transaction<'_>,
-    context_id: ContextId,
-    doc_id: DocId,
-) -> Result<(), AppError> {
-    tx.execute(
-        "DELETE FROM doc_placements WHERE context_id = ?1 AND doc_id = ?2",
-        params![context_id.to_bytes(), doc_id.to_bytes()],
-    )?;
-    invalidate_volume_undo_placement(tx, context_id, doc_id.0)
-}
-
 /// Đặt bản dịch của gói làm Bản thảo ngoài Quyển khi Chương của nó không còn trong kho. Doc đã có chỗ thì
 /// không ghi và trả `false`.
 pub(in crate::foundation) fn place_without_chapter(

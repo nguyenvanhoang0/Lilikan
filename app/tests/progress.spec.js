@@ -44,6 +44,12 @@ async function open(page, query = "") {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tiến độ");
 }
 
+// Nút của hàng ở Kho sẵn sàng mở đúng bản đã lưu (P-F46), nên ghi lần đăng nằm ở ⋯.
+async function recordFromStock(page, chapter) {
+  await chapter.getByRole("button", { name: /^Thêm lệnh của/ }).click();
+  await page.getByRole("menuitem", { name: "Ghi lần đăng…" }).click();
+}
+
 async function chooseChapter(page, name) {
   await dialog(page)
     .getByRole("combobox", { name: /^Chương/ })
@@ -305,13 +311,9 @@ test("stock opens the dialog with its own version and target", async ({
   await open(page);
   await tab(page, "Kho sẵn sàng").click();
   const chapter = row(page, "Mái chèo");
-  const opener = chapter.getByRole("button", { name: "Mở bản đã lưu" });
-  await opener.click();
-  await expect(chapter.getByRole("group")).toBeFocused();
-  await chapter.getByRole("button", { name: "Quay lại" }).click();
-  await expect(opener).toBeFocused();
-  await opener.click();
-  await chapter.getByRole("button", { name: "Ghi lần đăng…" }).click();
+  await chapter.getByRole("button", { name: "Mở bản đã lưu" }).click();
+  await expect(toast(page)).toContainText("Mở bản v");
+  await recordFromStock(page, chapter);
   await expect(dialog(page)).toContainText("Chương 15 · Mái chèo");
   await expect(dialog(page).getByLabel("Bản tin")).toBeChecked();
   await inDialog(page, "Ghi lần đăng").click();
@@ -347,9 +349,8 @@ test.describe("recording from an open row keeps focus in the list", () => {
     await open(page);
     await tab(page, "Kho sẵn sàng").click();
     const chapter = row(page, "Mái chèo");
-    const button = chapter.getByRole("button", { name: "Mở bản đã lưu" });
-    await button.click();
-    await chapter.getByRole("button", { name: "Ghi lần đăng…" }).click();
+    const button = chapter.getByRole("button", { name: /^Thêm lệnh của/ });
+    await recordFromStock(page, chapter);
     await dialog(page).getByRole("radio", { name: "Trang tác giả" }).click();
     await inDialog(page, "Ghi lần đăng").click();
     await expect(toast(page)).toBeVisible();
@@ -363,8 +364,7 @@ test.describe("recording from an open row keeps focus in the list", () => {
     await open(page);
     await tab(page, "Kho sẵn sàng").click();
     const chapter = row(page, "Mái chèo");
-    await chapter.getByRole("button", { name: "Mở bản đã lưu" }).click();
-    await chapter.getByRole("button", { name: "Ghi lần đăng…" }).click();
+    await recordFromStock(page, chapter);
     await inDialog(page, "Ghi lần đăng").click();
     await expect(toast(page)).toBeVisible();
     await expect(title).toBeFocused();
@@ -495,7 +495,7 @@ test.describe("situations", () => {
       .first()
       .getByRole("button", { name: "Mở bản v2" })
       .click();
-    await expect(row(page, FERRY).first().getByRole("group")).toBeVisible();
+    await expect(toast(page)).toContainText("Mở bản v2");
   });
 
   test("publishing turned off hides its commands", async ({ page }) => {
@@ -503,9 +503,13 @@ test.describe("situations", () => {
     await expect(page.locator(".off svg")).toBeVisible();
     await expect(row(page, FERRY)).toContainText("Đã đăng");
     await expect(page.getByRole("button", { name: /Ghi lần/ })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /^Thêm lệnh/ })).toHaveCount(
-      0,
-    );
+    // ⋯ chỉ còn lệnh đọc lại bản đã đăng, kể cả nhãn không có nơi đăng (P-F46, ca 3c).
+    await row(page, FERRY)
+      .getByRole("button", { name: /^Thêm lệnh/ })
+      .click();
+    await expect(page.getByRole("menuitem")).toHaveText([
+      /^\s*Mở bản v\d+\s*$/,
+    ]);
   });
 
   test("retry and clearing the filter bring the list back", async ({
