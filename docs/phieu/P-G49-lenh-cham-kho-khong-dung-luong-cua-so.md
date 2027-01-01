@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 05:00 (UTC+07:00)
 - **Ảnh hưởng đến** vỏ Tauri, mọi màn gọi lệnh.
-- **Bản sửa của** Không có. Nguồn: [kiểm định mã 31/12 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0348.md), mục 1. TL sửa 31/12 theo duyệt [#1546](https://github.com/nguyenvanhoang0/Lilikan/pull/1546). TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md). TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md). TL sửa 1/1 theo mô phỏng [#1733](https://github.com/nguyenvanhoang0/Lilikan/pull/1733).
+- **Bản sửa của** Không có. Nguồn: [kiểm định mã 31/12 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0348.md), mục 1. TL sửa 31/12 theo duyệt [#1546](https://github.com/nguyenvanhoang0/Lilikan/pull/1546). TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md). TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md). TL sửa 1/1 theo mô phỏng [#1733](https://github.com/nguyenvanhoang0/Lilikan/pull/1733). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md).
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3) · **Mô phỏng** #1733 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -22,7 +22,7 @@
 
 ## Mục tiêu
 
-Kho 20 triệu từ đang sao lưu, tác giả vẫn viết. Lượt tự lưu phải chờ hai giây: chữ vẫn gõ được, cửa sổ kéo được, nút đóng bấm được. Nay 267 trong 297 lệnh khai `#[tauri::command]` thường, tức chạy trên luồng chính của cửa sổ, nên lượt lưu chờ bao lâu thì cả cửa sổ đứng bấy lâu.
+Kho 20 triệu từ đang sao lưu, tác giả vẫn viết. Lượt tự lưu phải chờ hai giây: chữ vẫn gõ được, cửa sổ kéo được, nút đóng bấm được. Nay phần lớn lệnh (1/1: 276 chỗ) khai `#[tauri::command]` thường, tức chạy trên luồng chính của cửa sổ, nên lượt lưu chờ bao lâu thì cả cửa sổ đứng bấy lâu.
 
 ## Bất biến
 
@@ -52,7 +52,7 @@ Kho 20 triệu từ đang sao lưu, tác giả vẫn viết. Lượt tự lưu p
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4): danh sách lệnh theo ba nhóm (đổi ngay, phải giữ thứ tự, ở lại luồng chính), và cách giữ thứ tự cho nhóm hai.
-- **Hàm `async`, phần chạm kho đưa vào `spawn_blocking`** qua một hàm bọc chung, như ba lệnh ở `src-tauri/src/search/mod.rs`. Không dùng `#[tauri::command(async)]` trên hàm thường: cách đó chạy thẳng trên luồng của bộ chạy nền, mặc định chỉ có số luồng bằng số nhân của máy, nên vài lệnh cùng chờ hàng ghi là Tìm kiếm, Hủy và lượt lưu kế đều đứng. 23 lệnh đang khai kiểu này chuyển theo, trừ lệnh không chạm kho.
+- **Hàm `async`, phần chạm kho đưa vào `spawn_blocking`** qua một hàm bọc chung, như ba lệnh ở `src-tauri/src/search/mod.rs`. Không dùng `#[tauri::command(async)]` trên hàm thường: cách đó chạy thẳng trên luồng của bộ chạy nền, mặc định chỉ có số luồng bằng số nhân của máy, nên vài lệnh cùng chờ hàng ghi là Tìm kiếm, Hủy và lượt lưu kế đều đứng. **Mọi** lệnh khai `command(async)` mà chạm kho chuyển theo (1/1 có 29 chỗ khai), trừ lệnh không chạm kho.
 - Nhóm phải giữ thứ tự: tối thiểu các lệnh `ed_*` ghi. Hàng ghi của N1 xếp theo lúc tới, nên hai lệnh gửi liền có thể tới ngược.
 - Chạm nhiều tệp ở `src-tauri/`: bên gộp sau lấy `main`; chỉ đổi dòng khai báo để dễ gộp.
 - Lệnh chỉ cần phiên thì chuyển `Arc` của phiên vào `spawn_blocking`; lệnh quản lý kho, hộp chọn tệp cần `AppState` thì qua `AppHandle`. Hộp của hệ điều hành không được chặn luồng chính.

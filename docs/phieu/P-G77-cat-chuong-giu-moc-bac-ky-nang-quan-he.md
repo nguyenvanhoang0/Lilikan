@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, bậc, kỹ năng, Cần xử lý; hộp cất Chương ở [P-E44](P-E44-noi-wiki-x-timeline.md).
-- **Bản sửa của** Không có. Phần 2 của [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md), tách 1/1 theo mô phỏng [#1738](https://github.com/nguyenvanhoang0/Lilikan/pull/1738): phần này cần hàm đọc của [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md), phần kia thì không. TL sửa 1/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0430.md).
+- **Bản sửa của** Không có. Phần 2 của [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md), tách 1/1 theo mô phỏng [#1738](https://github.com/nguyenvanhoang0/Lilikan/pull/1738): phần này cần hàm đọc của [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md), phần kia thì không. TL sửa 1/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0430.md). Ca 8 chuyển từ [P-G83](P-G83-qua-doi-thi-con-ho-hang.md) 1/1 (mô phỏng #1795).
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md), [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md); **Mở khóa** [P-E44](P-E44-noi-wiki-x-timeline.md)
@@ -42,6 +42,7 @@ Hạnh lên bậc 3 ở Chương 5. Cất Chương 5: nay mọi Chương sau đ�
 | 5c | Kỹ năng học ở Chương 5, mất ở Chương 6; cất Chương 5 | — | từ Chương 6 là đã mất |
 | 6 | Hỏi số mốc đang trỏ một Chương | — | hai số như [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md): chuyển được, và ở lại |
 | 7 | Gửi lại cùng `op_id`; hoàn tác sau khi mốc đã đổi tiếp; `wiki.rel` tắt; kho chỉ đọc | — | kết quả cũ; `conflict.state`; `module.off`; `vault.read_only` |
+| 8 | Chia Chương ở đúng mốc kết thúc của một quan hệ ghi lý do «qua đời» ([P-G83](P-G83-qua-doi-thi-con-ho-hang.md)) | — | lý do đi cùng biên cuối; bên gộp sau thêm ca |
 
 ## Phạm vi sửa
 
