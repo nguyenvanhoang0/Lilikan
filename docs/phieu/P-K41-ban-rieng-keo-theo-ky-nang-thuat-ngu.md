@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Hồ sơ Wiki, cây kỹ năng, Thuật ngữ.
 - **Bản sửa của** Không có. [kiểm định mã nguồn 2/1 1:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/0148.md), mục 2. Phần sót của [P-G82](P-G82-ban-rieng-nhan-cho-noi-cua-truyen.md). TL sửa 2/1 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0230.md). TL sửa 1/1 theo mô phỏng [#1943](https://github.com/nguyenvanhoang0/Lilikan/pull/1943). TL sửa 1/1 theo mô phỏng [#1951](https://github.com/nguyenvanhoang0/Lilikan/pull/1951).
 
-- **Làn** D · **Bước** Đợt 4 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1951 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1951 đã duyệt 1/1 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md), [P-F24](P-F24-nhap-he-bac-va-ky-nang.md)
 
 ## Mục lục đọc
