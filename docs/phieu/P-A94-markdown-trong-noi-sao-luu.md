@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** nơi sao lưu.
 - **Bản sửa của** Không có. Gộp P-E96 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 19:55, câu 2 của [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md). Lilikan-10:62 và 17 §7.2 ghi `readable/` là «có thể». TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2230.md). TL sửa 1/1 theo mô phỏng [#1749](https://github.com/nguyenvanhoang0/Lilikan/pull/1749). TL sửa 31/12 theo mô phỏng [#1755](https://github.com/nguyenvanhoang0/Lilikan/pull/1755). TL sửa 1/1 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1530.md).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1755 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1755 đã duyệt 1/1 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) đã gộp #1412) ([P-G29](P-G29-tep-xuat-mang-so-chuong.md) đã gộp #1523); **Mở khóa** —
 
 ## Mục lục đọc
