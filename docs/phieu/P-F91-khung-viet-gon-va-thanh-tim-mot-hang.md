@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 18:15 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo.
-- **Bản sửa của** Không có. Gộp P-F81, P-F83 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án yêu cầu 31/12 17:59, kèm ảnh ba khung và thanh Tìm bị xuống hàng; 18:01 thêm việc bỏ viền focus của vùng viết. TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md). TL sửa 1/1 theo [kiểm định mã nguồn 1/1 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0348.md).
+- **Bản sửa của** Không có. Gộp P-F81, P-F83 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án yêu cầu 31/12 17:59, kèm ảnh ba khung và thanh Tìm bị xuống hàng; 18:01 thêm việc bỏ viền focus của vùng viết. TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md). TL sửa 1/1 theo [kiểm định mã nguồn 1/1 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0348.md). Hàng 7c và ca 5c, 10 của Phần 2 từ [đối chiếu giao diện 1/1 13:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1313-soan-thao.md).
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -56,6 +56,7 @@ Mở ba khung ở cửa sổ 1.440 px: đầu mỗi khung là **một** hàng, c
 | 8 | Hồ sơ Wiki mở **một mình** trong Soạn thảo cũng nằm trong tờ giấy 827 px (câu của #1606) | không có tờ giấy, dùng hết bề ngang khung (chủ dự án 31/12 22:03); ô bài viết của hồ sơ vẫn giữ bề rộng dễ đọc. Khung có Chương thì giữ tờ giấy |
 | 8b | Cài đặt chọn cỡ chữ «Lớn», «Rất lớn», hay phông khác | bề rộng tờ giấy tính theo **cỡ và phông đang chọn** (`--editor-font`, `--editor-font-size`), lề hai bên giữ như cỡ Vừa. Nay tờ giấy luôn 827 px: cỡ «Rất lớn» chữ tràn ra ngoài mép. Ca đo ở bốn cỡ, ba phông |
 | 7b | Bài của hồ sơ Wiki còn trống, nhận focus | thấy con trỏ nháy và dòng gợi ý |
+| 7c | Tương phản cao: viền focus chạy ra nền bàn, cắt ngang tờ giấy (HD-468) | viền ở **tờ giấy** (`[data-sheet]`) khi bài bên trong có focus |
 
 ## Phạm vi sửa
 
@@ -93,14 +94,16 @@ Bôi một câu ở đoạn 2 rồi lăn chuột xuống: thanh nổi đi theo c
 | 4 | Esc khi con trỏ ở bài: thanh còn nguyên | tắt thanh, giữ vùng chọn, focus ở bài; bôi lại thì hiện lại. Esc lần hai theo luật sẵn có của trình soạn |
 | 5 | Esc khi đang ghép Telex, khi thanh Tìm hay menu đang mở | việc đó nhận Esc trước |
 | 5b | Đang Tập trung, thanh ẩn vì cuộn, bấm Esc | thanh ẩn không tính là đang mở: Esc đi thẳng tới việc kế |
+| 5c | Bôi chữ, Ctrl+K: phải Esc hai lần mới đóng hộp Liên kết (HD-466) | thanh nổi ẩn khi hộp mở; một Esc đóng hộp, vùng chọn còn |
 | 6 | Kho chỉ đọc: nút «Tìm» mờ, ghi «Kho chỉ đọc» dù Ctrl+F vẫn tìm được | nút «Tìm» chạy như Ctrl+F; «Thay» vẫn mờ kèm lý do |
 | 7 | «Kiểu đoạn: Kiểu đoạn» khi chưa có tên kiểu | chỉ ghi «Kiểu đoạn» |
 | 8 | Khung chỉ đọc có một nút «Chép» trong ô rộng 216 px | thanh ôm sát nút: dùng `autoWidth` của [P-F75](P-F75-phim-ngoac-va-tu-dong-dong-ngoac.md), ở đây chỉ thêm ca thử |
 | 9 | Menu Bố cục mở lần đầu sau khi đổi bố cục: mép phải vượt nút 110 px, che cột công cụ; lần hai thì đúng (HD-319) | `Floating` đặt lại `left` về 0 trước khi đo bề rộng |
+| 10 | Tập trung ở đầu Chương: dải lỗi lưu và thanh Tìm cách thanh định dạng 104 px (HD-467) | hai dải đứng ngay dưới thanh định dạng, khoảng giữ chỗ (`--focus-lead`) nằm dưới chúng; dòng đang viết không nhảy quá chiều cao dải |
 
 ### Phạm vi sửa
 
-`app/src/lib/editor/` (`SelectionBar`, `SelectionLayer`, `FormatBar`, `format-items.ts`), `app/src/lib/ui/overlay/` (`placement.ts`, `Floating.svelte`), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+`app/src/lib/editor/` (`SelectionBar`, `SelectionLayer`, `FormatBar`, `format-items.ts`), `app/src/lib/features/studio-tabs/DocFrame.svelte` (ca 10), `app/src/lib/ui/overlay/` (`placement.ts`, `Floating.svelte`), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
 
 ### Hợp đồng
 
