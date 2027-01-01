@@ -263,7 +263,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-253 | 🟠 | Dịch và đối chiếu, thuật ngữ | Kiểm tra và ô đếm coi bản tiếng Anh là tiếng Việt: 85 từ mà báo «“the” × 12», «“and” × 5»; TL hứa đổi khi P-G24 gộp, nay đã gộp mà chưa phiếu nào ghi | TL nhận: P-F79 |
 | MD-254 | 🟠 | Dịch và đối chiếu, thuật ngữ | Bản dịch còn trống hay mới dịch vài câu hiện «Khớp với VI v2» ở danh sách Chương (P-F60), đọc như đã xong; lõi P-G25 chưa trả bản có chữ hay chưa | TL nhận: P-G25, P-F60 |
 | MD-255 | 🟠 | Dịch và đối chiếu, thuật ngữ | Truyện tiếng Anh đã có 40 Chương thì phải đổi ngôn ngữ từng Chương; ô ở P-F05 chỉ áp cho Chương tạo sau | TL nhận: P-F05 |
-| MD-256 | 🟠 | Dịch và đối chiếu, thuật ngữ | Wiki không có chỗ ghi tên tiếng Anh; ghi ở Tên khác thì Thuật ngữ vẫn báo «chưa có tên đích»; «Tên theo ngôn ngữ» (A15) chưa phiếu nào nhận | TL nhận: P-F87 |
+| MD-256 | 🟠 | Dịch và đối chiếu, thuật ngữ | Wiki không có chỗ ghi tên tiếng Anh; ghi ở Tên khác thì Thuật ngữ vẫn báo «chưa có tên đích»; «Tên theo ngôn ngữ» (A15) chưa phiếu nào nhận | TL nhận: P-F76 Phần 2 (P-F87 cũ) |
 | MD-257 | 🟠 | Dịch và đối chiếu, thuật ngữ | Gói gửi người dịch chỉ ghi «Heart Sword» cho hồ sơ, không ghi đó là «Kiếm Tâm»; P-E35 mới sửa dòng thuật ngữ | TL nhận: P-E35 |
 | MD-258 | 🟠 | Dịch và đối chiếu, thuật ngữ | Đổi cách dịch của một tên thì không có lối tới các Chương đã dịch theo cách cũ; chưa phiếu nào nhận | TL nhận: P-F60 |
 | MD-259 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | «Mặc định cho Truyện mới» ghi «Chỉ áp cho Truyện tạo sau này» mà chọn Viết tự do thì Wiki Dùng chung của cả Thư viện chỉ còn xem được; «Tự chọn từ đầu» tắt luôn ghi ý ở Thư viện | TL nhận: P-F62 hàng 11, 12; chờ câu 31/12 1116 |
@@ -359,6 +359,10 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-349 | 🟠 | Đăng kỳ, tiến độ từng Chương | Đăng lại nhiều Chương đã sửa phải ghi từng Chương: hộp ghi nhiều Chương (#1725) và lõi đều bỏ Chương đã đăng; 30 Chương là 120 lần bấm; nên vào P-G61 và P-F57 ca 3c | mở |
 | MD-350 | 🟠 | Đăng kỳ, tiến độ từng Chương | Nhập truyện đã đăng vào: mọi Chương thành «Chưa rõ bản», không có nút lấy bản vừa nhập cho cả danh sách, sửa ngay trong 4 giờ thì bản nhập còn không có để chọn; nên vào P-F57 ca 4 và P-G61 | mở |
 | MD-351 | 🟡 | Đăng kỳ, tiến độ từng Chương | Ghi lần đăng cho Chương đã đăng rồi: hộp không báo, chọn nhầm Chương thì ghi trùng; P-G64 ca 3 chỉ báo khi Truyện có từ hai nơi | mở |
+| MD-352 | 🟠 | Dịch và đối chiếu, thuật ngữ | Bản dịch cả bộ có sẵn ở tệp Word chỉ nhập được thành Chương mới (40 Chương thành 41 đến 80, ghi là tiếng Việt), không đánh dấu là bản dịch được; nhận bản dịch trả về chưa phiếu nào nhận; chờ câu hỏi 01/01 1115 | mở |
+| MD-353 | 🟠 | Dịch và đối chiếu, thuật ngữ | Lỡ gõ một chữ rồi xóa ở bản gốc thì bản dịch thành «Cần rà» dù chữ y như cũ (thử ở lõi), vì so mã mốc chứ không so nội dung; nên vào P-G25 khi #1726 còn mở | mở |
+| MD-354 | 🟠 | Dịch và đối chiếu, thuật ngữ | Sang truyện thứ hai của một bộ thì bảng Thuật ngữ trống (thử ở lõi), không chép từ Truyện khác được; hồ sơ Dùng chung không gắn được thuật ngữ và app không nhắc; nên theo khuôn P-F96 ca 6 | mở |
+| MD-355 | 🟡 | Dịch và đối chiếu, thuật ngữ | Bản dịch sửa tiếp sau lần rà: khung có báo, danh sách Chương vẫn «Đã rà» vì `tr_story_status` bỏ cờ này; nên vào P-G25 khi #1726 còn mở, P-F60, P-F59 | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -401,7 +405,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 0815 | Chương đã đăng từ trước mà không còn đúng bản: có cho ghi «Chưa rõ bản» không (chốt A1.2 #107 bắt chọn bản đã lưu) | Có, một lựa chọn trong ô bản; mặc định vẫn chọn sẵn một bản | Có, 31/12 10:05: Kế hoạch mục 4 câu 13 (P-F57) |
 | 30/12 0815 | Bản đầu có ghi được nhiều nơi đăng cùng lúc không (nay Cơ bản chỉ một nơi mặc định) | Có, thêm nơi và chọn nơi lúc ghi; lịch, gỡ và đăng lại để sau | Có, lịch đăng, gỡ và đăng lại để sau, 31/12 10:05: P-G64 |
 | 30/12 0914 | Thuật ngữ tác giả tự gõ có cần bấm Duyệt lần nữa không, và sửa ghi chú có phải duyệt lại không (chốt A1.2 #110: mục mới luôn là Đề xuất) | «Thêm và duyệt» là nút chính, giữ «Để Đề xuất»; chỉ đổi Gốc hoặc Đích mới duyệt lại | Không cần duyệt lại; nút chính «Thêm và duyệt», nút phụ «Để Đề xuất», 31/12 16:06: P-F76 ca 6b |
-| 30/12 0914 | Bản đầu có xuất cả Truyện theo bản dịch không (nay chỉ sao chép từng Chương dịch) | Có, thêm ô «Ngôn ngữ» ở hộp Xuất; Chương chưa dịch thì nêu tên và bỏ qua | chưa; Kế hoạch mục 4 câu 16; nhắc lại 31/12 1021 |
+| 30/12 0914 | Bản đầu có xuất cả Truyện theo bản dịch không (nay chỉ sao chép từng Chương dịch) | Có, thêm ô «Ngôn ngữ» ở hộp Xuất; Chương chưa dịch thì nêu tên và bỏ qua | chưa; Kế hoạch mục 4 câu 16; nhắc lại 31/12 1021, 01/01 1115 |
 | 30/12 1016 | Truyện mới đang theo Kết hợp có cho chọn gói ngay không (nay phải chọn một cách viết trước, chốt 26/12) | Có, ghi thẳng tên cách viết đã nhận và mở ô Gói | Có, 30/12 14:09: P-F62 |
 | 30/12 1016 | Ở phạm vi Quyển có khóa Quan hệ, Lịch, Mệnh đề, Dữ kiện theo mốc không, vì lõi chỉ xét cả Truyện | Có, kèm câu «Chỉ đặt được cho cả Truyện»; Timeline, Wiki vẫn đặt riêng | Có, 30/12 14:09: P-F62 |
 | 30/12 1112 | Gạch chân chính tả trong vùng viết mặc định bật hay tắt (nay luôn bật, không tắt được) | Có công tắc, mặc định tắt tới khi có danh sách tên riêng | Có công tắc, mặc định tắt, 30/12 14:09: P-E57 |
@@ -434,3 +438,4 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 01/01 0516 | Chương hồi tưởng có giờ thì «ai biết gì» có tính theo lúc xảy ra không, như chốt câu 35 cho Dữ kiện theo mốc (nay theo số Chương) | Có, với nhân vật; Độc giả theo thứ tự kể; chưa có giờ thì theo số Chương, có dấu báo | Có, với nhân vật, sau beta, 1/1 07:20: P-K28 |
 | 01/01 0817 | Mốc cuối phiên cũ hơn 180 ngày có bỏ hết không (17 §5.3, luật thử: 30 ngày mỗi ngày một mốc, tới 180 ngày mỗi tuần một mốc) | Không: giữ thêm một mốc mỗi tháng trong trần 512 MiB; chốt trước khi P-G70 chạy thật | chưa |
 | 01/01 0914 | Ngừng tay bao lâu thì thôi tính là đang viết (nay 60 giây, 09 `:1349`, «ngưỡng thử») | Ba phút; ba nhịp giả lập đều ra 119 trên 120 phút, chưa thử với người thật; chốt trước beta | chưa |
+| 01/01 1115 | Có cho nhập bản dịch có sẵn vào đúng các Chương đang có không, và lúc nào (nay tệp nhập vào luôn thành Chương mới) | Có, sau beta và trước bản bán đầu; trong beta hộp Nhập nói rõ là chưa làm được | chưa |
