@@ -58,13 +58,13 @@ Gõ tên cho một phiên bản, bấm lưu, ổ vừa bị rút: hộp còn ngu
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca đạt; ca 1, 2, 3 đỏ trước khi sửa.
+- [x] Mọi ca đạt; ca 1, 2, 3 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -73,4 +73,21 @@ Gõ tên cho một phiên bản, bấm lưu, ổ vừa bị rút: hộp còn ngu
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Trạng thái:** đủ các ca của Bảng ca, kể cả 1d. Đã đọc 4/4. Đọc thêm `live-versions.svelte.ts`, `version-writer.ts`, `App.svelte` (đổi màn), `EditableTitle.svelte` vì phải nối vào đó.
+- **Đã làm**
+  - Tạo phiên bản, Mục tiêu viết: gửi khi hộp còn mở, lỗi và «Thử lại» trong hộp. Chưa rõ đã ghi chưa thì ô khóa và gửi lại đúng lượt cũ.
+  - Cột mốc: `MilestoneList`, `RenameDialog`, `write-problem.ts` chép nguyên từ P-F49 (#1876, ca 14) để không có hai cách làm.
+  - `ModalFocus` nhớ con trỏ của ô nhập; `LeaveQuestion` bỏ phần tự làm.
+  - Chọn «Ở lại» thì lịch sử về đúng mục cũ (`returnTo` ở `router.ts`), không viết đè địa chỉ.
+  - Cổng chờ lưu nối ở `ProfileDialog`, `FormDialog`, `UsageDialog` (prop `dirty`), hộp tag, Cảnh, Timeline mới, trang Tạo hồ sơ. Ô đổi tên ở hàng phiên bản đăng ký như `EditableTitle`.
+- **Kiểm:** `dialogs-keep-words.spec.js`, 44 ca, chạy lặp 10/10. Trên mã cũ 30 đỏ, 14 hồi quy (đóng hộp bằng Esc, Enter; 2b; 2c; hộp để nguyên thì không hỏi; tên Chương của ca 2a).
+- **Ca cũ đổi kỳ vọng:** `versions-live` ca 8, 9 (lỗi nằm trong hộp), 12c (dải còn hiện khi Tập trung), «no frame takes the edit right» (hộp che nút nên gọi thẳng); `wiki-write` (mới gõ tên cũng được hỏi); `live-journey` P-E56 ca 7 (focus về hàng).
+- **Ngoài Phạm vi:** một thuộc tính `data-title-edit` ở `ui/basic/EditableTitle.svelte`, để ca 2a tìm lại nút tên.
+- **Chạm:** #1876 ở `journey/` (ba tệp giống hệt; `Journal`, `JourneyPage`, `DailyGoal` xung đột, lấy bản #1876 rồi giữ `submit`, `closed` của `DailyGoal` ở đây); #1714 ở `GoalDialog`, `DailyGoal`. Bên gộp sau lấy `main`.
+- **Phần hình:** [P-F95](../phat-trien/no-hinh/P-F95.md).
+- **Tiêu hao:** một phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL**
+
+1. Trang Tạo hồ sơ: đổi màn thì hộp «Bỏ trang hồ sơ mới?» của trang hỏi; đóng cửa sổ, đổi kho thì hộp chung hỏi. Nút «Tạo hồ sơ» trong hộp để P-F54 ca 12. Đúng ý không?
+2. «Kho đang bận» được coi là chưa rõ kết quả, như `daily-goal` đang làm, nên ô khóa tới khi thử lại hay bỏ. Có muốn cho sửa chữ ngay ở lỗi này không?
