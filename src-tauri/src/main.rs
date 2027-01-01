@@ -161,6 +161,8 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         wiki::wiki_profile_share,
         wiki::wiki_profile_unshare,
         wiki::wiki_profile_copy,
+        wiki::wiki_profile_take_over_preview,
+        wiki::wiki_profile_take_over_undo,
         wiki::wiki_alias_add,
         wiki::wiki_alias_edit,
         wiki::wiki_alias_remove,

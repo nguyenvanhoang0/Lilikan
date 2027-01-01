@@ -87,9 +87,9 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -102,4 +102,12 @@
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 12/12 mục bước, 14/14 mục phiếu, 1/1 Rust, báo cáo mô phỏng #1792. Ngoài mục lục: `m02_wiki/text_links.rs`, `lifecycle.rs`, `candidates/marks.rs`, `n1_vault/archive.rs`, `provenance.rs`, `shared_refs.rs`, `sample-wiki.ts` (chỗ phải gọi hoặc sửa).
+- **Đã xong** `copy_and_take_over`, `preview_take_over`, `undo_take_over` ở `m02_wiki/copy/take_over.rs`; `wiki_profile_copy` nhận `take_over`, trả `moved`; hai lệnh `wiki_profile_take_over_preview`, `wiki_profile_take_over_undo`. Ca 7c áp cho mọi lượt chép. `ProfileMergeHook::holdings` là hàm đọc mới, M3, M6, M7 tự trả loại đang giữ. Sự kiện mới `wiki.profile_taken_over`. Cầu mẫu ở `sample-wiki-take-over.ts`.
+- **Kiểm** Bảng ô → bộ thử → đỏ hay hồi quy, và số đo ca 13, ở thân PR.
+- **Chọn hẹp nhất** `fields` của lỗi ca 9b dùng đúng tên ở `MergeCounts`: `relations`, `rank_holdings`, `learned_skills`, `propositions`, `facts`. Bản riêng đã vào một lượt gộp thì Hoàn tác trả `conflict.state`. Cùng `op_id` mà khác `take_over` cũng `conflict.state`. Trường của chính bản riêng trỏ về nó thì ở lại khi Hoàn tác.
+- **Thêm ngoài Bảng ca** Dấu «Để sau» của Truyện đi theo bản riêng và về lại khi Hoàn tác (Bất biến 3), nếu không thì việc ở Cần xử lý trỏ tới hồ sơ Truyện không còn thấy.
+- **Điểm nối** Màn gửi `take_over: true`, lấy số ở lệnh xem trước để hỏi, lấy `moved` để báo; `copy_op_id` của Hoàn tác là `op_id` lượt chép. Trên cầu mẫu, số chỗ trong bài đặt ở `wikiUses.counts[<id>].text_places`.
+- **Còn mở** Không. Chưa màn nào gửi `take_over`: [P-E38](P-E38-noi-man-quan-he.md), [P-E42](P-E42-noi-man-menh-de.md), [P-E44](P-E44-noi-wiki-x-timeline.md), [P-F24](P-F24-nhap-he-bac-va-ky-nang.md).
+- **Tiêu hao** Một phiên; không có số đo hạn mức.
+- **Câu hỏi cho TL** 1) Việc «Để sau» tác giả đã đóng ở Cần xử lý hiện lại một lần sau khi chuyển, vì N2 nhận ra việc theo ID hồ sơ; giữ vậy hay sửa ở N2? 2) Ý đã đưa vào bản chung vẫn ghi là của bản chung, không theo bản riêng. Đúng ý không?

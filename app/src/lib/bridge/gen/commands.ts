@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 12ce7ee5174d9c814d6b25db6c09b6a7836a3bca901d397d49b51490c9f5e516
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 5a19c690faa563afa5d928217c6463acd2b595127635d03159aa3a749ae6dc01
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 285616d2dcc6ea15c11ebbb5db7f8910460beac479694cdbd1f90a3bfce73f38
 
 import { invoke } from "@tauri-apps/api/core";
@@ -583,6 +583,10 @@ import type { WikiProfileSummarySetReq } from "../../types/gen/WikiProfileSummar
 import type { WikiProfileSummarySetRes } from "../../types/gen/WikiProfileSummarySetRes";
 import type { WikiProfileTagSetReq } from "../../types/gen/WikiProfileTagSetReq";
 import type { WikiProfileTagSetRes } from "../../types/gen/WikiProfileTagSetRes";
+import type { WikiProfileTakeOverPreviewReq } from "../../types/gen/WikiProfileTakeOverPreviewReq";
+import type { WikiProfileTakeOverPreviewRes } from "../../types/gen/WikiProfileTakeOverPreviewRes";
+import type { WikiProfileTakeOverUndoReq } from "../../types/gen/WikiProfileTakeOverUndoReq";
+import type { WikiProfileTakeOverUndoRes } from "../../types/gen/WikiProfileTakeOverUndoRes";
 import type { WikiProfileTypesSetReq } from "../../types/gen/WikiProfileTypesSetReq";
 import type { WikiProfileTypesSetRes } from "../../types/gen/WikiProfileTypesSetRes";
 import type { WikiProfileUnshareReq } from "../../types/gen/WikiProfileUnshareReq";
@@ -1845,6 +1849,14 @@ export function wikiProfileSummarySet(req: WikiProfileSummarySetReq): Promise<Wi
 
 export function wikiProfileTagSet(req: WikiProfileTagSetReq): Promise<WikiProfileTagSetRes> {
   return invoke<WikiProfileTagSetRes>("wiki_profile_tag_set", { req }).catch(throwAppError);
+}
+
+export function wikiProfileTakeOverPreview(req: WikiProfileTakeOverPreviewReq): Promise<WikiProfileTakeOverPreviewRes> {
+  return invoke<WikiProfileTakeOverPreviewRes>("wiki_profile_take_over_preview", { req }).catch(throwAppError);
+}
+
+export function wikiProfileTakeOverUndo(req: WikiProfileTakeOverUndoReq): Promise<WikiProfileTakeOverUndoRes> {
+  return invoke<WikiProfileTakeOverUndoRes>("wiki_profile_take_over_undo", { req }).catch(throwAppError);
 }
 
 export function wikiProfileTypesSet(req: WikiProfileTypesSetReq): Promise<WikiProfileTypesSetRes> {
