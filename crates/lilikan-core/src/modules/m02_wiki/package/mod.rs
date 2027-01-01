@@ -10,7 +10,7 @@ mod load;
 mod placed;
 mod records;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use rusqlite::{Connection, Transaction};
 use serde_json::Value;
@@ -239,12 +239,30 @@ impl RestoreCodec for WikiPackageCodec {
         }
     }
 
+    fn local_value_ids(
+        &self,
+        db: &Connection,
+        records: &[Value],
+        target: &dyn Fn(Uuid) -> Uuid,
+    ) -> Result<BTreeMap<Uuid, Uuid>, AppError> {
+        load::local_value_ids(db, records, target)
+    }
+
     fn check_conflicts(
         &self,
         workspace: &Connection,
         records: &[Value],
     ) -> Result<Vec<ImportConflict>, AppError> {
-        conflicts::check(workspace, PackageCodec::name(self), records)
+        self.check_import_conflicts(workspace, records, &BTreeSet::new())
+    }
+
+    fn check_import_conflicts(
+        &self,
+        workspace: &Connection,
+        records: &[Value],
+        used: &BTreeSet<(Uuid, String)>,
+    ) -> Result<Vec<ImportConflict>, AppError> {
+        conflicts::check(workspace, PackageCodec::name(self), records, used)
     }
 
     fn external_objects(&self, record: &Value) -> Result<Vec<ExternalObject>, AppError> {

@@ -18,6 +18,8 @@ Thư mục này giữ hợp đồng giao tiếp v0 (`lenh_nen_v0.toml`, `loi.tom
 
 `mau-timeline/tl_write_cases.json`: một chuỗi lệnh ghi của Timeline, cảnh và Arc, kèm kết quả hoặc mã lỗi của từng lượt và bảng đọc lại sau cùng. Bộ thử `timeline.rs` của `src-tauri` chạy chuỗi này trên kho thật; cầu mẫu của giao diện chạy cùng tệp ở `sample-timelines.test.js`.
 
+`mau-tim/khoa_doan.json`: khóa từng đoạn có chữ của một mốc. Bộ thử `tests/unicode.rs` của N5 giữ đúng khóa mà lệnh tìm trả về; Xem nhanh của màn Tìm kiếm chạy cùng tệp ở `search-lines-keys.spec.js` (P-F43).
+
 ## Ca chung của tag Wiki (P-F17)
 
 `mau-tag-wiki/wiki_tag_cases.json`: mỗi ca bắt đầu từ kho có hai Truyện `story` (hồ sơ `sau`, `hai`) và `other` (hồ sơ `khach`), làm lần lượt `steps` (gắn, bỏ, lưu trữ, sao chép sang `other`; `error` là mã lỗi phải nhận) rồi so tag của từng hồ sơ và danh sách tag đang dùng ở hai Truyện. `src-tauri/src/tests/wiki/tags.rs` giữ đáp án qua IPC trên kho thật; `sample-wiki.test.js` chạy cùng ca trên cầu mẫu.

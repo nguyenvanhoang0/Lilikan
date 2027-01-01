@@ -17,7 +17,7 @@ use crate::{
     backup::manual::DESTINATION,
     journal::RECORDING_SETTING,
     state::{AppState, utc_now_ms},
-    vault::recheck_stories,
+    vault::{machine_settings, recheck_stories},
 };
 
 #[derive(Deserialize)]
@@ -80,6 +80,7 @@ pub(crate) fn cfg_local_set(
     if is_destination && let Some(destination) = result.value.as_str() {
         session.automatic.destination_saved(destination);
     }
+    machine_settings::keep_copy(state.data_directory(), session.vault_id, &session.vault);
     Ok(CfgLocalSetRes {
         value: result.value,
     })

@@ -20,7 +20,8 @@ use crate::foundation::n1_vault::{
 };
 
 pub use discovery::{
-    FoundBackup, FoundGeneration, FoundLibrary, discover_backup, package_directory,
+    FoundBackup, FoundGeneration, FoundLibrary, discover_backup, discover_backup_of,
+    package_directory,
 };
 pub(super) use owner::holds_only_other_vaults;
 use owner::{Check, FolderOwner, folder_owner};

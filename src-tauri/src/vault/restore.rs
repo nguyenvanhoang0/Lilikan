@@ -7,19 +7,29 @@ use std::{
 };
 
 use lilikan_core::{
-    common::error::{AppError, FieldError},
-    foundation::n1_vault::{
-        rebuild::{
-            JournalRestore, RestoreIdentity, RestoreRegistration, RestoreRegistry,
-            VerifiedWorkspace,
+    common::{
+        clock::SystemClock,
+        error::{AppError, FieldError},
+    },
+    foundation::{
+        n1_vault::{
+            rebuild::{
+                JournalRestore, RestoreIdentity, RestoreRegistration, RestoreRegistry,
+                VerifiedWorkspace, carry_journal, is_damaged, move_workspace, wait_closed,
+            },
+            storage::Vault,
         },
-        storage::Vault,
+        n6_framework::configuration::cfg_machine_settings_restore,
     },
 };
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use super::{CopyOf, Registry, RegistryEntry, VAULTS_DIRECTORY, utf8};
+use super::{CopyOf, Registry, RegistryEntry, VAULTS_DIRECTORY, machine_settings, replaced, utf8};
+use crate::{
+    backup::manual::{DESTINATION, JOURNAL_MARK},
+    state::utc_now_ms,
+};
 
 #[derive(Clone, Copy, Deserialize, Eq, PartialEq, Serialize)]
 enum Phase {
@@ -39,6 +49,46 @@ struct Entry {
     /// Kết quả nhật ký viết (P-G65). Hàng do bản app cũ ghi không có: chưa biết.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     journal: Option<JournalRestore>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    replaces: Option<Replacement>,
+}
+
+/// Lượt dựng lại đúng kho có bản làm việc hỏng hoặc mất (P-G11). Mục kho trong sổ giữ nguyên.
+#[derive(Clone, Default, Deserialize, Serialize)]
+pub(crate) struct Replacement {
+    /// Tên thư mục cất bản cũ, chọn trước khi dời để lượt làm nốt tìm đúng chỗ.
+    kept: String,
+    /// Nơi sao lưu riêng đã mang sang.
+    pub(crate) backup_destination: Option<String>,
+    /// Không đọc được thiết lập cũ của máy, kể cả ở tệp chép.
+    pub(crate) settings_lost: bool,
+}
+
+/// Bước thay kho hỏng. Bộ thử ngắt ngay sau một bước, như tiến trình bị dừng ở đó.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ReplaceStep {
+    /// Đã ghi ý định vào sổ, chưa dời gì.
+    Verified,
+    /// Bản hỏng đã cất, bản mới còn ở vùng tạm.
+    OldKept,
+    /// Bản mới đã vào chỗ, sổ chưa chốt.
+    Placed,
+}
+
+#[cfg(test)]
+thread_local! {
+    static CRASH_AFTER: std::cell::Cell<Option<ReplaceStep>> = const { std::cell::Cell::new(None) };
+}
+
+/// Điểm ngắt chỉ nổ một lần, để lượt làm nốt sau đó chạy tiếp được.
+fn checkpoint(step: ReplaceStep) -> Result<(), AppError> {
+    #[cfg(test)]
+    if CRASH_AFTER.with(std::cell::Cell::get) == Some(step) {
+        CRASH_AFTER.with(|crash| crash.set(None));
+        return Err(AppError::new("internal.bug").with_detail("Interrupted by test"));
+    }
+    let _ = step;
+    Ok(())
 }
 
 /// Ý định và kết quả phục hồi, nằm trong lần thay tệp sổ của P-B11.
@@ -113,6 +163,11 @@ pub(crate) struct RestoreJob {
     pub(crate) vault_folder: Option<String>,
     /// Trống khi lượt phục hồi do bản app cũ làm.
     pub(crate) journal: Option<JournalRestore>,
+    /// Kho mới là bản sao đứng cạnh kho gốc đang tốt (P-G43).
+    pub(crate) is_copy: bool,
+    pub(crate) replacement: Option<Replacement>,
+    /// Bản cũ đã cất và còn ở chỗ cất; kho mất hẳn thì không có gì để cất.
+    pub(crate) old_copy_kept: bool,
 }
 
 impl RegistryRestore<'_> {
@@ -131,6 +186,71 @@ impl RegistryRestore<'_> {
         Registry::peek(self.0)?.release_restores(running)
     }
 
+    /// Đích là thư mục của kho đang mở mà bản làm việc của nó đã hỏng: phiên phải đóng trước khi thay.
+    pub(crate) fn replaces_open_vault(
+        &self,
+        vault_id: Uuid,
+        destination: &Path,
+    ) -> Result<bool, AppError> {
+        let entry = Registry::peek(self.0)?
+            .file
+            .vaults
+            .iter()
+            .find(|entry| entry.vault_id == vault_id)
+            .filter(|entry| same_folder(&entry.folder, destination))
+            .cloned();
+        match entry {
+            Some(entry) => is_damaged(
+                &entry.workspace_directory(self.0),
+                vault_id,
+                &SystemClock::default(),
+            ),
+            None => Ok(false),
+        }
+    }
+
+    /// Chuẩn bị bản mới trước khi công bố: kho cũ phải thật sự hỏng và đã đóng; nhật ký và thiết lập của máy
+    /// được chép sang. Không đổi gì ở bản cũ. Kết quả nhật ký là `from_package`, trừ khi nhật ký tại máy được giữ.
+    fn prepare_replacement(
+        &self,
+        vault_id: Uuid,
+        staging: &Path,
+        from_package: JournalRestore,
+    ) -> Result<(Replacement, JournalRestore), AppError> {
+        let entry = Registry::peek(self.0)?
+            .file
+            .vaults
+            .iter()
+            .find(|entry| entry.vault_id == vault_id)
+            .cloned()
+            .ok_or_else(conflict)?;
+        let clock = SystemClock::default();
+        let old = entry.workspace_directory(self.0);
+        wait_closed(&old, &clock)?;
+        // Tệp có thể vừa được trả lại trong lúc dựng: kho lành thì không thay (bất biến 4).
+        if !is_damaged(&old, vault_id, &clock)? {
+            return Err(conflict());
+        }
+        let journal = if old.try_exists()? && carry_journal(&old, staging, JOURNAL_MARK, &clock)? {
+            JournalRestore::Restored
+        } else {
+            from_package
+        };
+        let settings = machine_settings::rescue(self.0, &old, vault_id);
+        if let Some(settings) = &settings {
+            cfg_machine_settings_restore(&Vault::open(staging)?, settings, utc_now_ms()?)?;
+        }
+        let replacement = Replacement {
+            kept: replaced::free_kept_name(self.0, vault_id),
+            backup_destination: settings
+                .as_ref()
+                .and_then(|settings| settings.text(DESTINATION))
+                .map(str::to_owned),
+            settings_lost: settings.is_none(),
+        };
+        Ok((replacement, journal))
+    }
+
     /// Đọc kết cục đăng ký mà không chạy phục hồi hoặc mở kho.
     pub(crate) fn registered_job(&self, job_id: Uuid) -> Result<Option<RestoreJob>, AppError> {
         let registry = Registry::peek(self.0)?;
@@ -143,6 +263,11 @@ impl RegistryRestore<'_> {
                 vault_id: entry.vault_id,
                 vault_folder: (entry.phase == Phase::Registered).then(|| entry.folder.clone()),
                 journal: entry.journal,
+                is_copy: entry.copy_of.is_some(),
+                old_copy_kept: entry.replaces.as_ref().is_some_and(|replacement| {
+                    replaced::kept_directory(self.0, entry.vault_id, &replacement.kept).is_dir()
+                }),
+                replacement: entry.replaces.clone(),
             }))
     }
 }
@@ -185,22 +310,21 @@ impl Registry {
             }
             return Ok(Some(current));
         }
+        // Lượt thay kho hỏng dùng lại đúng thư mục của kho đó, kể cả khi nó từng được dựng bằng phục hồi.
+        let replaces = identity.replaces_damaged;
         if self
             .file
             .pending
             .iter()
             .any(|entry| same_folder(&entry.folder, &folder))
-            || self
-                .file
-                .vaults
-                .iter()
-                .any(|entry| same_folder(&entry.folder, &folder))
-            || self
-                .file
-                .restores
-                .0
-                .values()
-                .any(|entry| same_folder(&entry.folder, &folder))
+            || self.file.vaults.iter().any(|entry| {
+                same_folder(&entry.folder, &folder)
+                    && !(replaces && Some(entry.vault_id) == identity.source_vault_id)
+            })
+            || self.file.restores.0.values().any(|entry| {
+                same_folder(&entry.folder, &folder)
+                    && !(replaces && entry.phase == Phase::Registered)
+            })
         {
             return Err(folder_in_use());
         }
@@ -255,6 +379,10 @@ impl Registry {
         if entry.phase != Phase::Verified {
             return Err(conflict());
         }
+        if let Some(replacement) = &entry.replaces {
+            let kept = replacement.kept.clone();
+            return self.finish_replacement(job_id, vault_id, &kept);
+        }
         let workspace_name = vault_id.to_string();
         let root = self.data.join(VAULTS_DIRECTORY);
         let workspace = root.join(&workspace_name);
@@ -286,6 +414,81 @@ impl Registry {
         Ok(vault_id)
     }
 
+    /// Đưa lượt thay kho hỏng đã ghi ý định tới kết cục. Mỗi bước là một lần đổi tên, và mọi trạng thái giữa hai
+    /// bước đều làm tiếp được: bản cũ vào chỗ cất, bản mới vào chỗ của nó, rồi chốt sổ. Không dời được bản cũ
+    /// thì bỏ lượt, kho cũ còn nguyên chỗ; bản mới không vào được chỗ thì trả bản cũ về (ca 5, 6).
+    fn finish_replacement(
+        &mut self,
+        job_id: Uuid,
+        vault_id: Uuid,
+        kept: &str,
+    ) -> Result<Uuid, AppError> {
+        let clock = SystemClock::default();
+        let workspace = self
+            .file
+            .vaults
+            .iter()
+            .find(|entry| entry.vault_id == vault_id)
+            .map(|entry| entry.workspace_directory(&self.data))
+            .ok_or_else(conflict)?;
+        let kept = replaced::kept_directory(&self.data, vault_id, kept);
+        let staging = RegistryRestore(&self.data)
+            .staging_root()
+            .join(job_id.to_string());
+        if staging.try_exists()? {
+            if workspace.try_exists()? {
+                if let Err(error) = move_workspace(&workspace, &kept, &clock) {
+                    self.abandon_restore(job_id)?;
+                    return Err(error);
+                }
+                checkpoint(ReplaceStep::OldKept)?;
+            }
+            if let Err(error) = move_workspace(&staging, &workspace, &clock) {
+                if kept.try_exists()? && move_workspace(&kept, &workspace, &clock).is_ok() {
+                    self.abandon_restore(job_id)?;
+                }
+                return Err(error);
+            }
+            checkpoint(ReplaceStep::Placed)?;
+        } else if !Vault::has_workspace(&workspace)? {
+            return Err(
+                AppError::new("io.unreadable").with_detail("Verified restore workspace is missing")
+            );
+        }
+        let entry = self.file.restores.0.get_mut(&job_id).ok_or_else(conflict)?;
+        entry.phase = Phase::Registered;
+        self.save()?;
+        Ok(vault_id)
+    }
+
+    fn abandon_restore(&mut self, job_id: Uuid) -> Result<(), AppError> {
+        self.file.restores.0.remove(&job_id);
+        self.save()?;
+        let staging = RegistryRestore(&self.data)
+            .staging_root()
+            .join(job_id.to_string());
+        let _ = fs::remove_dir_all(staging);
+        Ok(())
+    }
+
+    /// Kho đang được thay thì chưa mở: bản cũ có thể đã dời mà bản mới chưa vào chỗ.
+    pub(super) fn check_not_replacing(
+        &self,
+        vault_id: Uuid,
+        running: impl Fn(Uuid) -> bool,
+    ) -> Result<(), AppError> {
+        let replacing = self.file.restores.0.iter().any(|(id, entry)| {
+            entry.vault_id == vault_id
+                && entry.replaces.is_some()
+                && (entry.phase == Phase::Verified
+                    || entry.phase == Phase::Reserved && running(*id))
+        });
+        if replacing {
+            return Err(AppError::new("vault.locked").with_detail("Vault is being replaced"));
+        }
+        Ok(())
+    }
+
     pub(super) fn recover_restores(&mut self) -> Result<(), AppError> {
         let pending: Vec<_> = self
             .file
@@ -295,13 +498,60 @@ impl Registry {
             .filter_map(|(id, entry)| (entry.phase == Phase::Verified).then_some(*id))
             .collect();
         for job in pending {
-            self.finish_restore(job)?;
+            let replaces = self
+                .file
+                .restores
+                .0
+                .get(&job)
+                .is_some_and(|entry| entry.replaces.is_some());
+            match self.finish_restore(job) {
+                // Chưa thay xong một kho hỏng không được chặn các kho khác; lần khóa sổ sau làm tiếp.
+                Err(_) if replaces => {}
+                result => {
+                    result?;
+                }
+            }
         }
         Ok(())
     }
 }
 
 impl RestoreRegistry for RegistryRestore<'_> {
+    fn damaged_folder(
+        &self,
+        job_id: Uuid,
+        folder: &Path,
+        source_vault_id: Option<Uuid>,
+    ) -> Result<Option<PathBuf>, AppError> {
+        let registry = Registry::peek(self.0)?;
+        // Gửi lại lượt đã nhận: kho có thể đã lành nhờ chính lượt đó.
+        if let Some(entry) = registry.file.restores.0.get(&job_id) {
+            let own = entry.replaces.is_some() && same_folder(&entry.folder, folder);
+            return Ok(own.then(|| PathBuf::from(&entry.folder)));
+        }
+        let Some(entry) = registry
+            .file
+            .vaults
+            .iter()
+            .find(|entry| same_folder(&entry.folder, folder))
+            .cloned()
+        else {
+            return Ok(None);
+        };
+        // Phép kiểm đọc trọn kho: nhả khóa sổ để các kho khác vẫn mở được.
+        drop(registry);
+        let workspace = entry.workspace_directory(self.0);
+        if !is_damaged(&workspace, entry.vault_id, &SystemClock::default())? {
+            return Ok(None);
+        }
+        if source_vault_id != Some(entry.vault_id) {
+            return Err(
+                AppError::new("vault.id_mismatch").with_detail("Package belongs to another vault")
+            );
+        }
+        Ok(Some(entry.folder.into()))
+    }
+
     fn lookup(&self, identity: &RestoreIdentity) -> Result<Option<RestoreRegistration>, AppError> {
         let mut registry = Registry::peek(self.0)?;
         let result = registry.check_restore(identity)?;
@@ -329,10 +579,16 @@ impl RestoreRegistry for RegistryRestore<'_> {
             };
         }
 
-        let (vault_id, copy_of) = registry.allot_id(identity)?;
-        if self.workspace(vault_id).try_exists()? {
-            return Err(conflict());
-        }
+        let (vault_id, copy_of) = match identity.source_vault_id {
+            Some(vault_id) if identity.replaces_damaged => (vault_id, None),
+            _ => {
+                let (vault_id, copy_of) = registry.allot_id(identity)?;
+                if self.workspace(vault_id).try_exists()? {
+                    return Err(conflict());
+                }
+                (vault_id, copy_of)
+            }
+        };
         registry.file.restores.0.insert(
             identity.job_id,
             Entry {
@@ -342,6 +598,7 @@ impl RestoreRegistry for RegistryRestore<'_> {
                 phase: Phase::Reserved,
                 copy_of,
                 journal: None,
+                replaces: identity.replaces_damaged.then(Replacement::default),
             },
         );
         registry.save()?;
@@ -350,6 +607,17 @@ impl RestoreRegistry for RegistryRestore<'_> {
 
     fn publish(&self, workspace: VerifiedWorkspace<'_>) -> Result<(), AppError> {
         let identity = workspace.identity();
+        let (replacement, journal) = if identity.replaces_damaged {
+            let (replacement, journal) = self.prepare_replacement(
+                workspace.vault_id(),
+                workspace.directory(),
+                workspace.journal(),
+            )?;
+            (Some(replacement), journal)
+        } else {
+            (None, workspace.journal())
+        };
+        let replaces = replacement.is_some();
         let mut registry = Registry::peek(self.0)?;
         let entry = registry.check_restore(identity)?.ok_or_else(conflict)?;
         if entry.vault_id != workspace.vault_id() || entry.phase != Phase::Reserved {
@@ -365,9 +633,13 @@ impl RestoreRegistry for RegistryRestore<'_> {
             .0
             .get_mut(&identity.job_id)
             .ok_or_else(conflict)?;
-        entry.journal = Some(workspace.journal());
+        entry.journal = Some(journal);
         entry.phase = Phase::Verified;
+        entry.replaces = replacement;
         registry.save()?;
+        if replaces {
+            checkpoint(ReplaceStep::Verified)?;
+        }
         registry.finish_restore(identity.job_id)?;
         Ok(())
     }

@@ -2,12 +2,15 @@
 
 use std::{fs, path::PathBuf};
 
+use lilikan_core::foundation::n1_vault::storage::Vault;
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use uuid::Uuid;
 
 use super::{
-    Harness, journey,
+    Harness,
+    damaged_vault::wreck,
+    journey,
     vault_discovery::{back_up, open, restore, story_count},
 };
 
@@ -87,6 +90,32 @@ impl OldMachine {
         let done = restore(app, job, &json!(self.backup), &target);
         assert_eq!(done["phase"], "done", "{done}");
         done["receipt"].clone()
+    }
+}
+
+/// Kho gốc của máy cũ, sau khi bản sao lưu đã có.
+impl OldMachine {
+    fn app(&self) -> Harness {
+        Harness::with_picker(&self.root.path().join("old"), None)
+    }
+
+    fn workspace(&self) -> PathBuf {
+        let vaults = self.root.path().join("old").join("vaults");
+        let mut entries = fs::read_dir(vaults).unwrap();
+        entries.next().unwrap().unwrap().path()
+    }
+
+    /// Ghi thêm một cột mốc sau bản sao lưu, rồi đóng app.
+    fn write_after_the_backup(&self) -> Value {
+        let app = self.app();
+        assert_eq!(open(&app, &self.folder, false)["status"], "opened");
+        app.call(
+            "jour_milestone_create",
+            json!({ "op_id": Uuid::new_v4(), "scope": "personal", "name": "Sau bản sao lưu" }),
+        );
+        let journey = read_journey(&app);
+        assert_ne!(journey, self.journey);
+        journey
     }
 }
 
@@ -247,5 +276,117 @@ fn recording_turned_off_just_before_the_backup_stays_off_on_the_new_machine() {
         };
         assert_eq!(enabled(&Value::Null), library, "{level} {choices:?}");
         assert_eq!(enabled(&story_target), story, "{level} {choices:?}");
+    }
+}
+
+/// Nhật ký của lượt thay kho hỏng lấy từ đâu.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Source {
+    Machine,
+    Backup,
+    Nowhere,
+}
+
+// Quyết định TL 1/1 16:50: lượt thay kho hỏng (P-G11) cũng có lại nhật ký và nói kết quả như lượt phục hồi
+// thường. Nhật ký tại máy còn đọc được thì giữ; không thì lấy của bản sao lưu.
+#[test]
+fn a_replaced_vault_has_its_journal_and_reports_it() {
+    for (local, in_backup, result, source) in [
+        ("sound", "sound", "restored", Source::Machine),
+        ("sound", "damaged", "restored", Source::Machine),
+        ("damaged", "sound", "restored", Source::Backup),
+        ("damaged", "damaged", "damaged", Source::Nowhere),
+        ("deleted", "sound", "restored", Source::Backup),
+        // Bản app cũ đã dựng một kho trống vào chỗ vừa mất: nhật ký trống đó không được đè nhật ký của gói.
+        ("blank", "sound", "restored", Source::Backup),
+    ] {
+        let name = format!("{local}, {in_backup}");
+        let old = old_machine();
+        let latest = old.write_after_the_backup();
+        let workspace = old.workspace();
+        match local {
+            "deleted" => fs::remove_dir_all(&workspace).unwrap(),
+            "blank" => {
+                fs::remove_dir_all(&workspace).unwrap();
+                drop(Vault::open(&workspace).unwrap());
+            }
+            _ => wreck(&workspace),
+        }
+        if local == "damaged" {
+            fs::write(workspace.join("journal.sqlite3"), [0xA5; 8192]).unwrap();
+        }
+        if in_backup == "damaged" {
+            fs::write(old.backup.join("journal.sqlite3"), b"broken").unwrap();
+        }
+
+        let job = Uuid::new_v4();
+        let app = old.app();
+        let done = restore(&app, job, &json!(old.backup), &old.folder);
+        assert_eq!(done["phase"], "done", "{name}: {done}");
+        assert_eq!(done["receipt"]["replaced"], true, "{name}: {done}");
+        assert_eq!(done["receipt"]["journal"], result, "{name}: {done}");
+        open_restored(&app, &done["receipt"]);
+        assert_eq!(story_count(&app), 1, "{name}");
+        let journey = app.call("jour_milestone_list", json!({ "filter": "personal" }));
+        match source {
+            Source::Machine => assert_eq!(read_journey(&app), latest, "{name}"),
+            Source::Backup => assert_eq!(read_journey(&app), old.journey, "{name}"),
+            Source::Nowhere => assert_eq!(journey["milestones"], json!([]), "{name}"),
+        }
+        drop(app);
+
+        let app = old.app();
+        let again = app.call("vault_job_status", json!({ "job_id": job }));
+        assert_eq!(again["receipt"]["journal"], result, "{name}: {again}");
+    }
+}
+
+// P-G11 bất biến 5 cùng P-G65 ca 11: thiết lập «Ghi hoạt động» đang dùng trên máy thắng lựa chọn tắt cũ mà nhật ký
+// của gói còn nhớ.
+#[test]
+fn a_replaced_vault_keeps_the_current_recording_choice() {
+    for (in_backup, after, expected) in [
+        (json!(false), Value::Null, true),
+        (json!(false), json!(true), true),
+        (Value::Null, json!(false), false),
+        (json!(false), json!(false), false),
+    ] {
+        let name = format!("{in_backup} -> {after}");
+        let root = tempfile::tempdir().unwrap();
+        let folder = root.path().join("Kho cũ");
+        fs::create_dir(&folder).unwrap();
+        let data = root.path().join("old");
+        let app = Harness::with_picker(&data, Some(folder.clone()));
+        let opened = app.open_vault();
+        let written = app.create_story(1);
+        app.type_twice_in_one_save(&written.docs[0]);
+        let target = json!({ "kind": "story", "id": written.id });
+        let choose = |value: &Value| {
+            app.call(
+                "cfg_local_set",
+                json!({ "op_id": Uuid::new_v4(), "key": "journal.enabled", "target": target,
+                        "value": value }),
+            );
+        };
+        choose(&in_backup);
+        let receipt = back_up(&app, &folder);
+        choose(&after);
+        drop(app);
+        wreck(
+            &data
+                .join("vaults")
+                .join(opened["vault_id"].as_str().unwrap()),
+        );
+
+        let app = Harness::with_picker(&data, None);
+        let done = restore(&app, Uuid::new_v4(), &receipt["directory"], &folder);
+        assert_eq!(done["receipt"]["replaced"], true, "{name}: {done}");
+        assert_eq!(done["receipt"]["settings_lost"], false, "{name}: {done}");
+        open_restored(&app, &done["receipt"]);
+        let enabled = app.call(
+            "cfg_local_get",
+            json!({ "key": "journal.enabled", "target": target }),
+        );
+        assert_eq!(enabled["value"], expected, "{name}: {enabled}");
     }
 }

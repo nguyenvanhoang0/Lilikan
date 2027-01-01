@@ -72,7 +72,7 @@ P-B16, P-B17 là phiếu Cơ chế, không phải UI/UX: chữ hộp thoại TL 
 
 - Bước 0 kiểm điều kiện (`--gate`) rồi mới đọc. Đọc theo mục lục (`--print`, `--print-step`).
 - Phiếu Cơ chế: có Bất biến, Bảng ca, Ngoài miền trước khi giao. Phiên đầu chỉ nộp kế hoạch (`duyet-ke-hoach`).
-- Mốc dừng cứng: một phiếu mỗi phiên; ngữ cảnh khoảng 150k; họ lỗi lần thứ 3.
+- Mốc dừng cứng: một phiếu mỗi phiên; ngữ cảnh khoảng 400k đến 500k (nới 1/1/2027); họ lỗi lần thứ 3.
 - Bàn giao gọn (khoảng 400 chữ), có dòng Tiêu hao. Báo cáo duyệt có giới hạn độ dài. Không commit chỉ để ghi CI.
 - Bảng phiếu trong README sinh tự động; PR của phiếu không sửa README.
 - Mỗi phiếu có **Hạng** (TL, Thẳng, Thường, Cơ chế, Đầu nhóm): quyết định độ sâu tự kiểm, độ sâu vòng 1 (sâu hơn một lớp) và giới hạn vòng (dự kiến + 1). Phiếu bốn đặc điểm rủi ro trở lên thì tách trước khi giao.

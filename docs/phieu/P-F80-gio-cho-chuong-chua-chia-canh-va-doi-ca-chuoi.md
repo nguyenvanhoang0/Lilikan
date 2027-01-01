@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 04:05 (UTC+07:00)
 - **Ảnh hưởng đến** Lịch, Timeline.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0310-lich.md), MD-225, MD-226. TL sửa 31/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0430.md). TL sửa 31/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1930.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0310-lich.md), MD-225, MD-226. TL sửa 31/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0430.md). TL sửa 31/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1930.md). TL sửa 1/1 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1330.md).
 
 - **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E40](P-E40-noi-man-lich.md) ([P-F14](P-F14-cot-cong-cu-va-cot-timeline.md) đã gộp #1425); **Mở khóa** —
@@ -32,6 +32,7 @@ Truyện đăng kỳ, mỗi Chương một mạch, không chia cảnh. Ở Timel
 | 4 | Viết thêm vào cuối Chương sau khi gắn | theo luật neo cảnh sẵn có |
 | 5 | Đổi giờ đầu của cảnh mà các cảnh kể sau đã có giờ | hộp có ô **không chọn sẵn** «Dời cả 12 cảnh sau thêm 2 ngày»; số cảnh, khoảng dời đúng theo giờ vừa gõ |
 | 6 | Trong các cảnh sau có cảnh sớm hơn cảnh đang sửa (hồi tưởng), cảnh chưa có giờ, cảnh ghi theo lịch khác | để nguyên hai loại đầu; loại thứ ba dời đúng khoảng thật |
+| 5b | Sự kiện «Vỡ đê» ghi cùng ngày với một cảnh trong chuỗi | không dời; hộp nêu trước khi lưu: «2 sự kiện trong khoảng này không dời.» |
 | 6b | Chuyến đò từ ngày 10 thành ngày 12, cảnh kế ở ngày 11 | cảnh kế thành ngày 13: «sớm hơn» so với giờ đầu **cũ** của cảnh đang sửa, không so với giờ mới |
 | 6c | Cảnh sau có giờ cuối đã ghi | dời cả đầu lẫn cuối |
 | 6d | Chỉ đổi giờ đầu của cảnh đang sửa, cảnh đó có giờ cuối | hộp dời luôn giờ cuối cùng khoảng, hiện ra trước khi lưu |

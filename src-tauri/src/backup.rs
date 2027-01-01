@@ -21,7 +21,10 @@ use lilikan_core::{
             storage::Vault,
         },
         n5_search::{SearchIndex, SearchProjectors, start_search_after_restore},
-        n6_framework::diagnostics::{SampleKind, SampleReporter},
+        n6_framework::{
+            configuration::{MachineSettings, cfg_machine_settings, cfg_machine_settings_apply},
+            diagnostics::{SampleKind, SampleReporter},
+        },
     },
 };
 use serde::{Deserialize, Serialize};
@@ -128,33 +131,57 @@ pub(crate) fn vault_backup_restore(
     let diagnostic = state.jobs.restore_diagnostic(job_id)?;
     let jobs = state.jobs.clone();
     let reporter = state.sample_reporter();
+    let mut current = None;
+    if let Ok(session) = state.session() {
+        // Kho mới mang theo chủ đề, cỡ chữ đang dùng trên máy này (P-G11, ca 10).
+        current = cfg_machine_settings(&session.vault).ok();
+        if let Some(vault_id) = session.vault_id
+            && RegistryRestore(&data).replaces_open_vault(vault_id, &destination)?
+        {
+            drop(session);
+            state.close_vault();
+        }
+    }
     state.jobs.start(
         job_id,
         identity,
         None,
         false,
         || Ok(()),
-        move |_| restore(&data, &source, &destination, &jobs, job_id, &reporter),
+        move |_| {
+            let places = Places {
+                data: &data,
+                source: &source,
+                destination: &destination,
+            };
+            restore(&places, current, &jobs, job_id, &reporter)
+        },
     )?;
     Ok(VaultBackupRestoreRes::Accepted { job_id, diagnostic })
+}
+
+/// Vùng dữ liệu của app, gói nguồn và thư mục kho của một lượt phục hồi.
+struct Places<'a> {
+    data: &'a Path,
+    source: &'a Path,
+    destination: &'a Path,
 }
 
 /// Một lượt phục hồi. Lỗi để lại một dòng chẩn đoán (P-G41), trừ khi kho đã về đủ mà chỉ chỉ mục tìm
 /// chưa dựng được.
 fn restore(
-    data: &Path,
-    source: &Path,
-    destination: &Path,
+    places: &Places<'_>,
+    current: Option<MachineSettings>,
     jobs: &Jobs,
     job_id: Uuid,
     reporter: &SampleReporter,
 ) -> Result<JobStatus, AppError> {
     let started = Instant::now();
     let mut published = false;
-    let registry = RegistryRestore(data);
+    let registry = RegistryRestore(places.data);
     // Việc này đã được đánh dấu đang chạy trước khi tới đây.
     let result = registry.release(|id| jobs.is_running(id)).and_then(|()| {
-        let result = run_restore(data, source, destination, jobs, job_id, &mut published);
+        let result = run_restore(places, current, jobs, job_id, &mut published);
         if result.is_err() {
             // Lỗi dọn không che lỗi phục hồi: lượt sau dọn lại ở bước trên.
             let _ = registry.release(|id| id != job_id && jobs.is_running(id));
@@ -176,19 +203,26 @@ fn restore(
 
 /// Bật `published` khi kho mới đã đăng ký, trước khi dựng chỉ mục tìm.
 fn run_restore(
-    data: &Path,
-    source: &Path,
-    destination: &Path,
+    places: &Places<'_>,
+    current: Option<MachineSettings>,
     jobs: &Jobs,
     job_id: Uuid,
     published: &mut bool,
 ) -> Result<JobStatus, AppError> {
-    let registry = RegistryRestore(data);
+    let registry = RegistryRestore(places.data);
+    let receipt = || {
+        registry.registered_job(job_id)?.ok_or_else(|| {
+            AppError::new("internal.bug").with_detail("Restored vault has no registry receipt")
+        })
+    };
+    // Nơi sao lưu cũ của máy: kho dựng lại đã giữ nguyên, kho mới thì tác giả chọn có dùng tiếp không.
+    let mut backup_destination = None;
+    let mut settings_lost = false;
     let (restored, search_job_id) = restore_then_search(
         &RestoreVaultRequest {
             job_id,
-            package_directory: source,
-            vault_folder: destination,
+            package_directory: places.source,
+            vault_folder: places.destination,
             staging_root: &registry.staging_root(),
         },
         &registry,
@@ -196,6 +230,16 @@ fn run_restore(
             *published = true;
             let workspace = registry.workspace(vault_id);
             let vault = Vault::open(&workspace)?;
+            let job = receipt()?;
+            if let Some(replacement) = job.replacement {
+                backup_destination = replacement.backup_destination;
+                settings_lost = replacement.settings_lost;
+            } else if let Some(settings) = current {
+                if !job.is_copy {
+                    backup_destination = settings.text(manual::DESTINATION).map(str::to_owned);
+                }
+                cfg_machine_settings_apply(&vault, &settings.display_only(), utc_now_ms()?)?;
+            }
             let index = match SearchIndex::for_vault(&vault) {
                 Err(error) if error.code == "conflict.state" => {
                     SearchIndex::bind(&vault, search_projectors()?)?
@@ -209,12 +253,10 @@ fn run_restore(
             Ok(search_job_id)
         },
     )?;
-    let (folder, journal) = registry
-        .registered_job(job_id)?
-        .and_then(|job| Some((job.vault_folder?, job.journal)))
-        .ok_or_else(|| {
-            AppError::new("internal.bug").with_detail("Restored vault has no registry receipt")
-        })?;
+    let job = receipt()?;
+    let folder = job.vault_folder.ok_or_else(|| {
+        AppError::new("internal.bug").with_detail("Restored vault is not registered")
+    })?;
     Ok(JobStatus {
         phase: JobPhase::Done,
         item_count: 0,
@@ -224,8 +266,12 @@ fn run_restore(
             "unsupported_codecs": restored.unsupported_codecs,
             "diagnostic": restored.diagnostic.map(diagnostic_key),
             "search_job_id": search_job_id,
+            "backup_destination": backup_destination,
+            "settings_lost": settings_lost,
+            "replaced": job.replacement.is_some(),
+            "old_copy_kept": job.old_copy_kept,
             // Trống: lượt do bản app cũ làm, chưa biết nhật ký có về không.
-            "journal": journal,
+            "journal": job.journal,
         })),
     })
 }
