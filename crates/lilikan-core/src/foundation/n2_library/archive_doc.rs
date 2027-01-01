@@ -64,7 +64,7 @@ struct Item {
     context_id: ContextId,
 }
 
-/// Đọc một mục ở Lưu trữ. Mục đang dùng, đã xóa hẳn hoặc không có, Doc hay mốc không thuộc mục trả
+/// Đọc một mục ở Lưu trữ, kể cả mục không cất riêng của một Truyện đang ở Lưu trữ. Mục đang dùng, đã xóa hẳn hoặc không có, Doc hay mốc không thuộc mục trả
 /// `notfound.object`. Loại không phải Chương, bản thảo trả `input.invalid` ở `object_id`.
 pub fn vault_archive_doc_get(
     v: &Vault,
@@ -109,21 +109,24 @@ pub fn vault_archive_doc_get(
     })
 }
 
-// Cùng điều kiện với hàng của `vault_archive_list`: có hàng trong danh sách thì mở đọc được.
+// Cùng điều kiện với hàng của `vault_archive_list`, có hay không có `story_id`: có hàng trong danh sách thì mở đọc
+// được. Doc của Chương chỉ đọc qua Chương.
 fn read_item(db: &Connection, object_id: Uuid) -> Result<Item, AppError> {
     let (kind, title, context_id) = db
         .query_row(
             "SELECT CASE WHEN d.doc_kind='body' THEN 'body' ELSE o.kind END,
                     coalesce(c.title,d.title,''),ctx.context_id
-             FROM objects o JOIN archive_ops a ON a.op_id=o.archive_op_id
-             JOIN objects scope ON scope.object_id=o.owner_scope_id
-              AND scope.lifecycle='active' AND scope.presence='present'
+             FROM objects o JOIN objects scope ON scope.object_id=o.owner_scope_id
+              AND scope.lifecycle<>'purged_stub' AND scope.presence='present'
+             JOIN archive_ops a ON a.op_id=coalesce(o.archive_op_id,scope.archive_op_id)
              JOIN contexts ctx ON ctx.scope_id=scope.object_id
               AND ctx.context_kind IN ('main','library')
              LEFT JOIN chapters c ON c.chapter_id=o.object_id
              LEFT JOIN docs d ON d.doc_id=o.object_id
-             WHERE o.object_id=?1 AND o.lifecycle='archived'
-              AND a.op_kind='archive' AND a.done_utc_ms IS NOT NULL",
+             WHERE o.object_id=?1 AND o.lifecycle<>'purged_stub' AND o.presence='present'
+              AND a.op_kind='archive' AND a.done_utc_ms IS NOT NULL
+              AND NOT EXISTS(SELECT 1 FROM chapter_docs held
+                WHERE held.context_id=ctx.context_id AND held.doc_id=o.object_id AND o.lifecycle='active')",
             [object_id.as_bytes()],
             |r| {
                 Ok((

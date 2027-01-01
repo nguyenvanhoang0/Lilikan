@@ -8,6 +8,8 @@ export interface RowDetail {
   // Chữ của nút việc; bỏ trống khi hàng không có việc.
   readonly action?: string;
   readonly disabled?: boolean;
+  // Nút của hàng chạy thẳng việc; phần chi tiết mở từ ⋯.
+  readonly direct?: boolean;
 }
 
 // Mọi chữ đều đã qua t().

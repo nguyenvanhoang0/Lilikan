@@ -58,6 +58,21 @@ export interface ImportPreview {
   readonly unsupported: readonly string[];
 }
 
+// Một gói nhận ra trong thư mục vừa chọn (P-A90, ca 14).
+export interface FoundPackage {
+  readonly path: string;
+  readonly title: string;
+  // Giờ công bố, dạng đọc được.
+  readonly published: string;
+}
+
+export interface FoundPackages {
+  // Gói công bố sau đứng trước.
+  readonly packages: readonly FoundPackage[];
+  // Có bản sao lưu cả Thư viện của kho khác, chỉ phục hồi được ở kho mới.
+  readonly other_library: boolean;
+}
+
 export interface ImportRequest {
   readonly decisions: Readonly<Record<string, VaultImportDecision>>;
   readonly allow_partial: boolean;
@@ -81,6 +96,8 @@ export interface ImportResult {
   readonly kinds: readonly KindTotal[];
   // Tên các mục đổi sau khi xem trước nên chưa xử lý.
   readonly unresolved: readonly string[];
+  // Tên các mục tác giả để nguyên như trong kho (phiếu P-F98).
+  readonly kept: readonly string[];
 }
 
 export type ExportScope = "chapter" | "volume" | "story";
@@ -111,6 +128,9 @@ export interface ExportRequest {
   readonly directory: string;
 }
 
+// Lựa chọn trên màn của lượt đang hiện, để mở lại màn thấy đúng biểu mẫu.
+export type ExportForm = Omit<ExportRequest, "replace_existing" | "directory">;
+
 export interface ExportResult {
   readonly directory: string;
   readonly count: number;
@@ -120,6 +140,10 @@ export interface ExportResult {
   // Tệp của lượt trước nay thừa, và số tệp lấy từ Lưu trữ (phiếu P-G29).
   readonly leftovers?: readonly string[];
   readonly archived?: number;
+  // Chỉ có ở gói Truyện (phiếu P-A90).
+  readonly size_bytes?: number;
+  // Việc đã xuất, để «Mở thư mục» sau khi đóng thẻ.
+  readonly job_id?: string;
 }
 
 // Lỗi quanh một việc còn chạy (phiếu P-E56), khác `error` là lỗi của chính việc: chỉ `phase` mới nói việc đã hỏng.
@@ -134,7 +158,11 @@ export type TransferJob = Pick<
   VaultJobStatusRes,
   "phase" | "item_count" | "error"
 > &
-  JobTrouble & { readonly title: string };
+  JobTrouble & {
+    readonly title: string;
+    // Lượt xuất gói Truyện, không phải Markdown (phiếu P-A90).
+    readonly package?: boolean;
+  };
 
 export type TransferError = ErrorAdvice;
 
@@ -219,6 +247,26 @@ export function sharedItems(preview: ImportPreview): readonly ImportItem[] {
   return preview.items.filter(({ stories }) => stories.length > 0);
 }
 
+// Loại mà lõi chỉ thêm mốc mới khi nhận từ gói, nên chữ cũ còn xem lại được. Mọi loại khác, kể cả loại màn chưa biết,
+// bị ghi đè tại chỗ (phiếu P-F98).
+const KEEPS_HISTORY: ReadonlySet<string> = new Set(["chapter", "doc"]);
+
+// Loại của các mục nhận được từ gói, chia theo việc bản trong kho còn hay mất.
+export function takenKinds(items: readonly ImportItem[]): {
+  readonly kept: readonly string[];
+  readonly replaced: readonly string[];
+} {
+  const kinds = new Set(
+    items
+      .filter((item) => choicesFor(item).includes("take_incoming"))
+      .map(({ kind }) => kind),
+  );
+  return {
+    kept: [...kinds].filter((kind) => KEEPS_HISTORY.has(kind)),
+    replaced: [...kinds].filter((kind) => !KEEPS_HISTORY.has(kind)),
+  };
+}
+
 export function nothingNew(preview: ImportPreview): boolean {
   return (
     preview.new_count === 0 &&
@@ -248,6 +296,21 @@ export function importedKinds(
   return [...totals]
     .filter(([, count]) => count > 0)
     .map(([kind, count]) => ({ kind, count }));
+}
+
+// Tên các mục để nguyên «Giữ trong kho». Chép cả Truyện thì chỉ kể mục Dùng chung, vì các mục khác không được hỏi.
+export function keptTitles(
+  preview: ImportPreview,
+  request: ImportRequest,
+  unresolved: ReadonlySet<string> = new Set(),
+): readonly string[] {
+  const { story } = preview;
+  const copied = story !== null && request.decisions[story.id] === "copy";
+  return (copied ? sharedItems(preview) : preview.items)
+    .filter(
+      ({ id }) => request.decisions[id] === "keep_local" && !unresolved.has(id),
+    )
+    .map(({ title }) => title);
 }
 
 export function kindSum(kinds: readonly KindTotal[]): number {

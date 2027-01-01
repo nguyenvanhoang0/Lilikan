@@ -19,11 +19,12 @@ export type Place =
   | { readonly before: ChapterId }
   | { readonly after: ChapterId };
 
-// Dãy chính liền từ 1 theo cả Truyện, kể cả Chương ngoài Quyển; loại có dãy riêng đếm riêng; loại không đánh số
-// thì trống.
+// Dãy chính liền từ số đầu của Truyện theo cả Truyện, kể cả Chương ngoài Quyển; loại có dãy riêng đếm riêng từ 1;
+// loại không đánh số thì trống.
 export function numberChapters(
   chapters: readonly Placed[],
   kinds: readonly ChapterKind[],
+  first: number,
 ): ChapterNumbers {
   const numbering = new Map(
     kinds.map((kind) => [kind.kind_id, kind.numbering]),
@@ -37,7 +38,7 @@ export function numberChapters(
       const sequence = rule === "main_seq" ? "main" : `own/${kind_id}`;
       const number = (counts.get(sequence) ?? 0) + 1;
       counts.set(sequence, number);
-      return [chapter_id, number];
+      return [chapter_id, sequence === "main" ? first - 1 + number : number];
     }),
   );
 }
@@ -59,11 +60,15 @@ export function moveChapters<T extends Placed>(
     .filter((item) => moving.has(item.chapter_id))
     .map(placed);
   const rest = chapters.filter((item) => !moving.has(item.chapter_id));
-  const at = insertionIndex(rest, place);
+  const at = placeIndex(rest, place);
   return [...rest.slice(0, at), ...moved, ...rest.slice(at)];
 }
 
-function insertionIndex(rest: readonly Placed[], place: Place): number {
+// Vị trí chen vào `rest`, danh sách không còn Chương đang dời.
+export function placeIndex(
+  rest: readonly Pick<Placed, "chapter_id">[],
+  place: Place,
+): number {
   if (typeof place === "string") return rest.length;
   const anchor = "before" in place ? place.before : place.after;
   const index = rest.findIndex((item) => item.chapter_id === anchor);
@@ -86,6 +91,29 @@ export function lastPlace(
   return last ? { after: last.chapter_id } : "keep";
 }
 
+// Chỗ của Chương trong một Quyển theo thứ tự Quyển, y như `volume_end` của lõi (phiếu P-G74): sau Chương cuối của
+// chính Quyển đó; Quyển trống thì sau Chương cuối của Quyển gần nhất phía trước đã có Chương, không có thì ngay
+// trước Chương đầu của Quyển gần nhất phía sau, mọi Quyển đều trống thì cuối Truyện. «Cuối», «đầu» tính theo thứ
+// tự kể; `chapters` là các Chương không ở Lưu trữ, `ids` là các Chương đang dời.
+export function volumeOrderPlace(
+  volumes: readonly { readonly volume_id: string }[],
+  chapters: readonly Pick<Placed, "chapter_id" | "volume_id">[],
+  ids: readonly ChapterId[],
+  volume: string,
+): Place {
+  const rest = chapters.filter((item) => !ids.includes(item.chapter_id));
+  const at = volumes.findIndex((item) => item.volume_id === volume);
+  for (const { volume_id } of volumes.slice(0, at + 1).reverse()) {
+    const last = rest.findLast((item) => item.volume_id === volume_id);
+    if (last) return { after: last.chapter_id };
+  }
+  for (const { volume_id } of volumes.slice(at + 1)) {
+    const first = rest.find((item) => item.volume_id === volume_id);
+    if (first) return { before: first.chapter_id };
+  }
+  return "end";
+}
+
 export interface NumberChange {
   readonly chapter: StructureChapter;
   readonly from: number | null;
@@ -105,15 +133,15 @@ export interface MovePlan {
 const NEW_VOLUME = "new" as NonNullable<StructureChapter["volume_id"]>;
 
 export function planMove(
-  { rev, chapters, kinds }: Structure,
+  { rev, chapters, kinds, first_chapter_no }: Structure,
   ids: readonly ChapterId[],
   volume: TargetVolume,
   place: Place,
 ): MovePlan {
   const target = volume === "new" ? NEW_VOLUME : volume;
   const after = moveChapters(chapters, ids, target, place);
-  const from = numberChapters(chapters, kinds);
-  const to = numberChapters(after, kinds);
+  const from = numberChapters(chapters, kinds, first_chapter_no);
+  const to = numberChapters(after, kinds, first_chapter_no);
   const changes = chapters.map((chapter) => ({
     chapter,
     from: from.get(chapter.chapter_id) ?? null,

@@ -25,7 +25,9 @@ use crate::{
         },
         n2_library::{
             LibChapterCreateReq,
-            chapter::{insert_chapter, last_key_in_volume, link_main_doc, previous_key},
+            chapter::{
+                gap_at_volume_end, insert_chapter, link_main_doc, previous_key, read_chapters,
+            },
             place_draft,
             storage::{require_volume, sort_key_between, story_context},
             story::create_new_story,
@@ -111,7 +113,13 @@ pub(super) fn write(
 
     let is_draft = |kind| kind == FileImportKind::Draft;
     let chapters = prepared.items.iter().filter(|item| !is_draft(item.kind));
-    let mut keys = chapter_keys(tx, context_id, outside, chapters.count())?.into_iter();
+    let mut keys = chapter_keys(
+        tx,
+        (story_id, context_id),
+        &request.destination,
+        chapters.count(),
+    )?
+    .into_iter();
     let mut languages: HashMap<Option<VolumeId>, String> = HashMap::new();
     for item in &prepared.items {
         check_cancel(cancel)?;
@@ -204,28 +212,22 @@ fn new_story(
     Ok((story_id, story_context(tx, story_id, None)?))
 }
 
-/// Khóa thứ tự cho cả lượt: sau Chương cuối của Quyển đích, hoặc cuối Truyện.
+/// Khóa thứ tự cho cả lượt: cuối Quyển đang có theo luật của P-G74 (kể cả Quyển trống), đích khác
+/// thì cuối Truyện.
 fn chapter_keys(
     conn: &Connection,
-    context_id: ContextId,
-    volume_id: Option<VolumeId>,
+    (story_id, context_id): (StoryId, ContextId),
+    destination: &FileImportDestination,
     count: usize,
 ) -> Result<Vec<String>, AppError> {
-    let last = match volume_id {
-        Some(volume_id) => last_key_in_volume(conn, context_id, volume_id)?,
-        None => None,
-    };
-    let (lower, upper) = match last {
-        Some(last) => {
-            // Chương kế có thể thuộc Quyển khác hoặc đang Lưu trữ.
-            let next: Option<String> = conn.query_row(
-                "SELECT MIN(sort_key) FROM chapter_placements WHERE context_id = ?1 AND sort_key > ?2",
-                params![context_id.to_bytes(), last],
-                |row| row.get(0),
-            )?;
-            (Some(last), next)
-        }
-        None => (previous_key(conn, context_id, None, None)?, None),
+    let (lower, upper) = match destination {
+        FileImportDestination::Volume { volume_id, .. } => gap_at_volume_end(
+            conn,
+            (story_id, context_id),
+            *volume_id,
+            &read_chapters(conn, context_id)?,
+        )?,
+        _ => (previous_key(conn, context_id, None, None)?, None),
     };
     let mut keys = Vec::with_capacity(count);
     spread(lower.as_deref(), upper.as_deref(), count, &mut keys)?;

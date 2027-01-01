@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Thuật ngữ bản dịch.
 - **Bản sửa của** Không có. MD-354 ở [đối chiếu mục đích 1/1 11:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1115-ban-dich.md). Khuôn: ca 6 của [P-F96](P-F96-lich-dat-ngay-va-lay-tu-truyen-khac.md). TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md).
 
-- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F76](P-F76-thuat-ngu-danh-sach-va-trang-doc.md); **Mở khóa** —
+- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-F76](P-F76-thuat-ngu-danh-sach-va-trang-doc.md) đã gộp #1788); **Mở khóa** —
 
 ## Mục lục đọc
 

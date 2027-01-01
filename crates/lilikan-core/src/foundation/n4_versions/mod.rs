@@ -1,5 +1,6 @@
 //! N4 · Blob nội dung, revision bất biến và đầu bản văn theo ngữ cảnh.
 
+mod before_split;
 mod compare;
 mod content;
 mod create;
@@ -17,6 +18,8 @@ mod session_saves;
 mod storage;
 mod write_order;
 
+pub use before_split::BeforeSplitInfo;
+pub(super) use before_split::{BranchTextMove, pin_before_split, unpin_before_split};
 pub use compare::*;
 pub use create::*;
 pub use create_undo::*;
@@ -43,7 +46,7 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use self::storage::{Head, publish_doc_event, read_head, read_main_auto};
-use super::n1_vault::object_registry::create_object;
+use super::n1_vault::object_registry::{create_object, purge_unused_object};
 use crate::common::{
     UtcMs,
     error::AppError,
@@ -205,6 +208,34 @@ pub(super) fn write_revision(
     let head = read_head(tx, current.context_id, current.doc_id)?;
     content.store(tx)?;
     advance_revision(tx, &head, &revision, true, now)
+}
+
+/// Xóa mọi phiên bản và mốc của một Doc đang bị gỡ hẳn. Còn bảng khác trỏ tới mốc thì khóa ngoại từ chối.
+pub(super) fn remove_doc_history(
+    tx: &Transaction<'_>,
+    doc_id: DocId,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let versions = tx
+        .prepare("SELECT version_id FROM doc_versions WHERE doc_id = ?1")?
+        .query_map([doc_id.to_bytes()], |row| row.get(0).map(Uuid::from_bytes))?
+        .collect::<Result<Vec<_>, _>>()?;
+    for table in [
+        "doc_heads",
+        "doc_version_tips",
+        "doc_checkpoints",
+        "doc_revisions",
+        "doc_versions",
+    ] {
+        tx.execute(
+            &format!("DELETE FROM {table} WHERE doc_id = ?1"),
+            [doc_id.to_bytes()],
+        )?;
+    }
+    for version in versions {
+        purge_unused_object(tx, version, now)?;
+    }
+    Ok(())
 }
 
 /// Ghi mốc cuối phiên trên revision đã lưu, kể cả khi lượt chốt dùng lại byte tự lưu.

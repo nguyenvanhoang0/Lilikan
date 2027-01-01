@@ -12,9 +12,10 @@ use super::{
     ModuleLevel, RuleLevel, ScopeTarget,
     catalog::{Catalog, FeatureTier, catalog, invalid},
     kit::Kit,
-    local::{JOURNAL_ENABLED, LocalSettingSource, read_journal_setting},
+    local::{JOURNAL_ENABLED, LocalSettingSource, read_journal_setting, stored_on_machine},
     module::{ModuleAvailability, ModulePreference, ScopeLayer, resolve_scope},
     received::{DEFAULTS_VERSION, read_received},
+    setting::QUOTE_STYLE,
     tool_rows::{Draft, ToolRows},
 };
 use crate::{
@@ -22,7 +23,10 @@ use crate::{
         error::AppError,
         id::{LibraryId, StoryId},
     },
-    foundation::n1_vault::storage::{DbFile, Vault},
+    foundation::n1_vault::{
+        archive::story_archived,
+        storage::{DbFile, Vault},
+    },
 };
 
 /// Yêu cầu cfg_scope_get tại Thư viện, Truyện hoặc Quyển.
@@ -115,6 +119,7 @@ fn resolve_scope_path(
     match lifecycle.as_str() {
         "active" => {}
         "archived" if allow_archived => {}
+        "archived" if matches!(target, ScopeTarget::Story(_)) => return Err(story_archived(id)),
         "archived" => return Err(AppError::new("notfound.archived")),
         _ => return Err(AppError::new("notfound.object")),
     }
@@ -131,6 +136,16 @@ fn resolve_scope_path(
             |row| row.get(0),
         )?)),
     };
+    // Cất Truyện không đổi trạng thái của Quyển (P-G31).
+    if let (ScopeTarget::Volume(_), Some(story), false) = (target, story, allow_archived)
+        && conn
+            .prepare_cached(
+                "SELECT 1 FROM objects WHERE object_id = ?1 AND lifecycle = 'archived'",
+            )?
+            .exists([story.to_bytes()])?
+    {
+        return Err(story_archived(story.0));
+    }
     Ok(ScopePath { library, story })
 }
 
@@ -352,6 +367,16 @@ pub(super) fn selections_at(
         _ => ToolRows::load(conn, scope),
     };
     let mut selections = Selections::defaults(catalog);
+    // Khóa này có ở cả máy lẫn Truyện (P-G69): máy thay mặc định danh mục, nên Truyện mới chụp được kiểu của máy
+    // và Truyện chưa đặt gì vẫn theo máy.
+    if let Some(value) = stored_on_machine(conn, QUOTE_STYLE)? {
+        set(
+            &mut selections.settings,
+            QUOTE_STYLE.into(),
+            value,
+            ScopeSource::Local(LocalSettingSource::Library),
+        );
+    }
     if let Some(story) = path.story {
         // Truyện cũ chưa có bộ đã nhận vẫn đọc được mặc định Thư viện.
         if !read_received(conn, &mut selections, catalog, story)? {

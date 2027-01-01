@@ -41,11 +41,13 @@ use super::*;
 use crate::{state::utc_now_ms, vault::recheck_stories};
 
 mod calendar;
+mod chapter_split;
 mod places;
 mod proposition;
 mod recheck;
 mod settled;
 mod source;
+mod story_archive;
 
 thread_local! {
     static CALLS: RefCell<Vec<String>> = const { RefCell::new(vec![]) };

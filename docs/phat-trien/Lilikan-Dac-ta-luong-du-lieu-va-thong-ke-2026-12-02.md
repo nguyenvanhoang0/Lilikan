@@ -74,7 +74,7 @@ Dùng khi muốn bỏ hẳn một Quyển, kể cả Quyển ở giữa.
 
 ### 3.3. Đánh số Chương
 
-- Số Chương đánh theo **cấp Truyện**, theo thứ tự kể. Quyển chỉ nhóm Chương. Chương ngoài Quyển vẫn có thể nằm giữa các Chương của một Quyển (Quyển 1 là Ch.1–80, ngoại truyện ở vị trí 20) và hiện xen đúng chỗ với nhãn **Ngoài Quyển**. Xóa Quyển không đổi số; lưu trữ Quyển thì số phía sau tính lại; Chương đã đăng giữ số đã đăng trong bản ghi lần đăng.
+- Số Chương đánh theo **cấp Truyện**, theo thứ tự kể. Dãy chính **bắt đầu từ số của Truyện, mặc định 1** (P-G69); dãy riêng của ngoại truyện vẫn từ 1. Quyển chỉ nhóm Chương. Chương ngoài Quyển vẫn có thể nằm giữa các Chương của một Quyển (Quyển 1 là Ch.1–80, ngoại truyện ở vị trí 20) và hiện xen đúng chỗ với nhãn **Ngoài Quyển**. Xóa Quyển không đổi số; lưu trữ Quyển thì số phía sau tính lại; Chương đã đăng giữ số đã đăng trong bản ghi lần đăng.
 - **Tùy chọn theo loại Chương** ở Cài đặt của Truyện › Cấu trúc › Đánh số: mỗi loại (Ngoại truyện, Bách khoa, Ảnh minh họa…) chọn **tính hay không tính** vào thứ tự kể (số Timeline dùng) và **số Chương** theo dãy chính, dãy riêng (Ngoại truyện 1, 2…) hoặc không số. Chương chính luôn tính và luôn theo dãy chính. Đổi tùy chọn chỉ đổi số hiển thị, không đổi vị trí hay ID.
 
 <a id="gop-ho-so"></a>

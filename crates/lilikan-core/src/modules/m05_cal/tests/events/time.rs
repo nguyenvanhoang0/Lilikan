@@ -28,16 +28,13 @@ fn calendar_edit_keeps_minutes() {
     let id = c.event("Lũ về");
     c.time(
         id,
-        Some(EventTime {
-            start: month(calendar, 1, 2),
-            end: Some(month(calendar, 1, 3)),
-        }),
+        Some(marked(month(calendar, 1, 2), Some(month(calendar, 1, 3)))),
     )
     .unwrap();
     c.origins(StoryOrigins {
         world_start: Some(month(calendar, 1, 2)),
         narrator: Some(month(calendar, 1, 3)),
-        gap_threshold_min: None,
+        ..Default::default()
     })
     .unwrap();
     let minutes = || {
@@ -126,13 +123,13 @@ fn start_and_end() {
     let at = |calendar_id, position: Position| {
         c.time(
             id,
-            Some(EventTime {
-                start: Mark::At {
+            Some(marked(
+                Mark::At {
                     calendar_id,
                     position,
                 },
-                end: None,
-            }),
+                None,
+            )),
         )
     };
     // Lịch lạ, lịch của Truyện khác, mốc rỗng, bậc lạ, tháng 13.
@@ -187,6 +184,7 @@ fn story_origins() {
         world_start: a.map(Mark::World),
         narrator: b.map(Mark::World),
         gap_threshold_min: gap,
+        ..Default::default()
     };
     let text = |x: f64| Some(json!(["w", x]).to_string());
     // Xóa khi chưa có hàng: không ghi, không phát.
@@ -252,7 +250,7 @@ fn impossible_dates_name_the_wrong_input() {
     let calendar = c.calendar();
     let event = c.event("Vỡ đê");
     let bad = || month(calendar, 1, 13);
-    let time = |start, end| Some(EventTime { start, end });
+    let time = |start, end| Some(marked(start, end));
     assert_eq!(
         reason(c.time(event, time(bad(), None))),
         field("start", "out_of_range")
@@ -264,7 +262,7 @@ fn impossible_dates_name_the_wrong_input() {
     let origins = |world_start, narrator| StoryOrigins {
         world_start,
         narrator,
-        gap_threshold_min: None,
+        ..Default::default()
     };
     assert_eq!(
         reason(c.origins(origins(Some(bad()), None))),

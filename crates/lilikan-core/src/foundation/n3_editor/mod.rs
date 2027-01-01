@@ -21,6 +21,8 @@ pub(super) mod rebuild_rows;
 mod relocation;
 mod rename;
 mod resume;
+mod split_text;
+mod text_move;
 mod word_count;
 pub(super) use check_dismissals::same_dismissal;
 pub use check_dismissals::{
@@ -39,10 +41,13 @@ pub use resume::{
 };
 
 pub(super) use resume::retarget_resume_points;
+pub(super) use split_text::{SplitText, remove_split_doc, split_text, write_moved_text};
+pub(super) use text_move::EditorTextMove;
 pub(super) use word_count::count_content_words;
 
 use super::{
     n1_vault::{
+        archive::story_archived,
         core_events::{NewCoreEvent, append_core_event},
         object_registry::create_object,
         storage::{DbFile, Vault},
@@ -839,7 +844,25 @@ fn publish_doc_created(
     Ok(())
 }
 
+/// Phạm vi của ngữ cảnh còn mở để viết. Truyện đang ở Lưu trữ trả `notfound.archived`: cất Truyện không đổi trạng thái
+/// của ngữ cảnh hay Doc bên trong (P-G31).
 fn read_context_scope(conn: &Connection, context_id: ContextId) -> Result<Uuid, AppError> {
+    let scope_id = read_context_owner(conn, context_id)?;
+    let row = conn
+        .query_row(
+            "SELECT lifecycle, presence FROM objects WHERE object_id = ?1",
+            [scope_id.as_bytes()],
+            |row| Ok((scope_id, row.get(0)?, row.get(1)?)),
+        )
+        .optional()?;
+    require_available(row).map_err(|error| match error.code.as_str() {
+        "notfound.archived" => story_archived(scope_id),
+        _ => error,
+    })
+}
+
+/// Phạm vi của ngữ cảnh, kể cả khi Truyện đang ở Lưu trữ. Chỉ dùng cho lượt đọc mà phần sở hữu đã cho phép.
+fn read_context_owner(conn: &Connection, context_id: ContextId) -> Result<Uuid, AppError> {
     let row = conn
         .query_row(
             "SELECT c.scope_id, o.lifecycle, o.presence

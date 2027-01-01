@@ -74,23 +74,23 @@ test("says one sentence per case and never names a lost version", () => {
     say(noticeMessage(name, { ...labels, ...extra }));
   assert.equal(
     sentence("lost_position", { paragraph: 5 }),
-    "Đoạn đang viết lần trước không còn. Mở ở đoạn 5, chỗ gần nhất còn đúng.",
+    "Đoạn bạn viết lần trước không còn. Lilikan mở ở đoạn 5, đoạn gần nhất còn lại.",
   );
   assert.equal(
     sentence("lost_version"),
-    "Bản đang viết lần trước không còn nên mở bản chính v1 từ đầu Chương.",
+    "Bản bạn viết lần trước không còn nên Lilikan mở bản chính v1, từ đầu bài.",
   );
   assert.equal(
     sentence("archived"),
-    "Bản đang viết lần trước đang ở Lưu trữ nên mở bản chính v1 từ đầu Chương.",
+    "Bản bạn viết lần trước đã vào Lưu trữ nên Lilikan mở bản chính v1, từ đầu bài.",
   );
   assert.equal(
     sentence("document_start"),
-    "Không tìm lại được đoạn đang viết lần trước nên mở v2 từ đầu Chương.",
+    "Không tìm lại được đoạn bạn viết lần trước nên Lilikan mở v2 từ đầu bài.",
   );
   assert.equal(
     sentence("lost_doc_gone"),
-    "Chương đang viết lần trước không còn nên mở «Cầu Bến Gió», tài liệu ở khung chính.",
+    "Bài bạn viết lần trước không còn nên Lilikan mở «Cầu Bến Gió», bài đang ở khung Chính.",
   );
   // Nút mở Lưu trữ theo hàng lõi trả, không theo ca: phiên bản đã cất chưa có hàng (P-F20 ca 10).
   assert.equal(inArchive({ lost_archive_item: null }), false);
@@ -171,7 +171,7 @@ test("hides an enabled item while it has nothing to say", () => {
   assert.deepEqual(missing({ goal: null }), ["chapter_goal"]);
   assert.deepEqual(missing({ todayGoal: null }), ["today_goal"]);
   assert.deepEqual(missing({ version: "" }), ["version"]);
-  // Ngoài vùng viết chỉ còn Lần sao lưu (A0; Quyết định TL 25/12).
+  // Ngoài vùng viết chỉ còn Sao lưu gần nhất (A0; Quyết định TL 25/12).
   assert.deepEqual(shown({ writing: false }), ["last_backup"]);
 });
 
@@ -186,18 +186,29 @@ test("has a label, a name and a tip for every item", () => {
     assert.ok(messages[`resume.status.tip.${id}`]);
   }
   assert.equal(say(itemText("words", VALUES)), "1.500 tiếng");
-  assert.equal(say(itemText("chapter_goal", VALUES)), "Độ dài 75 %");
+  assert.equal(say(itemText("chapter_goal", VALUES)), "75 % độ dài dự kiến");
+  assert.equal(
+    say(itemTip("chapter_goal", VALUES)),
+    "1.500 / 2.000 tiếng · độ dài Chương dự kiến",
+  );
+  // Bài không phải tiếng Việt đếm từ (phiếu P-F79).
+  const english = { ...VALUES, vietnamese: false };
+  assert.equal(say(itemText("words", english)), "1.500 từ");
+  assert.equal(
+    say(itemTip("chapter_goal", english)),
+    "1.500 / 2.000 từ · độ dài Chương dự kiến",
+  );
   assert.equal(
     say(itemText("chapter_goal", { ...VALUES, words: 9000 })),
-    "Độ dài 450 %",
+    "450 % độ dài dự kiến",
   );
   assert.equal(
     messages["resume.status.name.chapter_goal"],
-    "Độ dài chương dự kiến",
+    "Độ dài Chương dự kiến",
   );
   assert.equal(
     messages["resume.status.tip.chapter_goal"],
-    "Độ dài chương dự kiến",
+    "{count} / {goal} tiếng · độ dài Chương dự kiến",
   );
 });
 

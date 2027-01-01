@@ -14,7 +14,9 @@ const applyAll = (page, name) =>
   page
     .getByRole("radiogroup", { name: "Áp cho tất cả" })
     .getByRole("radio", { name });
-const select = (radio) => radio.check({ force: true });
+// Danh sách vừa vẽ còn dời thì cú bấm trượt, bấm lại; cùng cách với `transfer.spec.js`.
+const select = (radio) =>
+  expect(() => radio.check({ force: true, timeout: 2000 })).toPass();
 
 const SCREEN = "/#/p/import-package";
 const PACKAGE = "D:\\Gói\\Mua-gio-chuong.lilikan";
@@ -154,18 +156,18 @@ test("goes from Settings to an imported package, picking once", async ({
   await expect(main).toContainText("Mua-gio-chuong.lilikan");
   await expect(main).toContainText("Truyện: 1 trong gói, 1 mới");
   await expect(main).toContainText("Chương: 12 trong gói, 12 mới");
-  await expect(main).toContainText("Wiki: 3 trong gói, 0 mới");
+  await expect(main).toContainText("Hồ sơ: 3 trong gói, 0 mới");
   await button(page, NEXT).click();
   // Hai mốc khác năm hiện tại phải đủ năm (HD-259).
   await expect(main).toContainText(
-    "Trong kho sửa 07/12/2025 · trong gói sửa 05/12/2024",
+    "Trong kho sửa 07/12/2025 09:00 · trong gói sửa 05/12/2024 09:00",
   );
   await select(choice(page, "Ông Sáu", "Nhận từ gói"));
   await select(choice(page, "Bến Gió", "Nhận từ gói"));
   await button(page, "Nhập").click();
   // 13 mục mới và hai hồ sơ nhận từ gói, không phải 412 bản ghi.
   await expect(heading(page)).toHaveText("Đã nhập 15 mục");
-  await expect(main).toContainText("1 Truyện · 12 Chương · 2 Wiki");
+  await expect(main).toContainText("1 Truyện · 12 Chương · 2 hồ sơ");
   await expect(card(page)).toContainText("Xong · 15 mục");
   const previews = await ipc.requests("vaultImportPreview");
   expect(previews).toHaveLength(1);
@@ -191,6 +193,90 @@ test("the folder button asks for a folder", async ({ page }) => {
   const [request] = await ipc.requests("vaultImportPreview");
   expect(request).toMatchObject({ package_path: null, source: "folder" });
 });
+
+const found = (packages, other_library = false) => ({
+  status: "found",
+  packages,
+  other_library,
+});
+const foundRow = (n, title, published_utc_ms, scope) => ({
+  path: `D:\\Sao lưu\\${n}`,
+  scope: scope ?? { kind: "story", id: id(n) },
+  story_title: title,
+  published_utc_ms,
+});
+const TODAY = new Date().setHours(7, 10, 0, 0);
+
+// P-A90, ca 14 và 14b: thư mục vừa chọn chứa nhiều gói.
+test("a folder with several packages asks which one", async ({ page }) => {
+  const packages = [
+    foundRow(1, null, TODAY, { kind: "library" }),
+    foundRow(2, "Mùa gió chướng", LOCAL_MS),
+    foundRow(3, null, INCOMING_MS),
+  ];
+  const ipc = await open(page, {
+    faults: [
+      {
+        command: "vaultImportPreview",
+        callNumber: 1,
+        replace: found(packages, true),
+      },
+      { command: "vaultImportPreview", callNumber: 2, code: "io.unreadable" },
+      { command: "vaultImportPreview", callNumber: 3, replace: ready() },
+    ],
+  });
+  await button(page, "Chọn thư mục gói…").click();
+  const list = page.getByRole("list", { name: "Gói trong thư mục" });
+  await expect(list.getByRole("button")).toHaveText([
+    "Toàn Thư viện · 7:10 hôm nay",
+    /^Mùa gió chướng · 9:00 ngày 07\/12/u,
+    "Truyện chưa đặt tên · 9:00 ngày 05/12/2024",
+  ]);
+  await expect(heading(page)).toBeFocused();
+  await expect(
+    page.getByText("Thư mục còn bản sao lưu cả kho của máy khác."),
+  ).toBeVisible();
+
+  // Gói vừa chọn hỏng thì danh sách còn đó; chọn gói khác bằng bàn phím.
+  await list.getByRole("button").first().click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Không đọc được tệp này.",
+  );
+  await list.getByRole("button").nth(1).focus();
+  await page.keyboard.press("Enter");
+  await expect(heading(page)).toHaveText("Nhập gói · xem trước");
+  const requests = await ipc.requests("vaultImportPreview");
+  expect(requests.map(({ package_path }) => package_path)).toEqual([
+    null,
+    packages[0].path,
+    packages[1].path,
+  ]);
+});
+
+for (const [name, other, sentence] of [
+  ["an empty folder", false, "Chưa thấy gói nào ở đây."],
+  [
+    "a folder holding only another vault",
+    true,
+    "Đây là bản sao lưu cả kho của máy khác. Dùng Phục hồi ở kho mới.",
+  ],
+]) {
+  test(`${name} says so and picks again`, async ({ page }) => {
+    await open(page, {
+      faults: [
+        {
+          command: "vaultImportPreview",
+          callNumber: 1,
+          replace: found([], other),
+        },
+      ],
+    });
+    await button(page, "Chọn thư mục gói…").click();
+    await expect(page.getByRole("status")).toContainText(sentence);
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    await pick(page);
+  });
+}
 
 test("a cancelled picker returns to the two buttons", async ({ page }) => {
   await open(page, { preview: { status: "cancelled" } });
@@ -595,8 +681,7 @@ test("a library package of another vault says so and only picks again", async ({
   );
   await expect(button(page, NEXT)).toHaveCount(0);
   await expect(button(main, "Nhập")).toHaveCount(0);
-  await button(page, "Chọn tệp khác…").click();
-  await expect(button(page, "Chọn thư mục gói…")).toBeVisible();
+  await expect(button(page, "Chọn tệp khác…")).toBeEnabled();
 });
 
 test("switching vaults drops a package that is still being checked", async ({
@@ -642,7 +727,335 @@ test("leaving while it runs keeps the job and reports it once", async ({
   await expect(card(page)).toHaveCount(0);
 });
 
-test("a read-only vault can preview but not import", async ({ page }) => {
-  await openResolve(page, { url: `/?vault=read-only${SCREEN.slice(1)}` });
+// Phiếu P-F98: màn nói đúng mục nào mất bản cũ khi nhận từ gói.
+const KEEPS_TEXT = "Chữ đang có vẫn còn trong lịch sử; tên lấy theo gói.";
+const KEEPS_NAMED =
+  "Chương và bản thảo: chữ đang có vẫn còn trong lịch sử; tên lấy theo gói.";
+const REPLACES =
+  "Hồ sơ và ý tưởng nhận từ gói sẽ thay hẳn bản trong kho. Muốn giữ cả hai thì chọn Tạo bản sao.";
+const draft = (n) =>
+  item(n, { kind: "doc", title: `Nháp ${n}`, chapter_no: null });
+const idea = (n) =>
+  item(n, { kind: "idea", title: `Ý ${n}`, chapter_no: null });
+
+for (const [name, items, shown, hidden] of [
+  ["chapters and drafts", [item(5), draft(6)], [KEEPS_TEXT], ["thay hẳn"]],
+  ["a profile", [profile(21, "Ông Sáu")], [REPLACES], ["lịch sử"]],
+  ["an idea", [idea(31)], [REPLACES], ["lịch sử"]],
+  [
+    "chapters, drafts and profiles",
+    [item(5), draft(6), profile(21, "Ông Sáu")],
+    [KEEPS_NAMED, REPLACES],
+    [KEEPS_TEXT],
+  ],
+  [
+    "items that cannot be taken",
+    [
+      profile(21, "Ông Sáu", {
+        take_incoming_allowed: false,
+        take_incoming_blocked: "in_use",
+      }),
+      item(9, { identity_conflict: true, take_incoming_allowed: false }),
+    ],
+    [],
+    ["thay hẳn", "lịch sử"],
+  ],
+]) {
+  test(`taking ${name} says what happens to the local copy`, async ({
+    page,
+  }) => {
+    await openResolve(page, { preview: ready({ items }) });
+    await expect(page.getByRole("table")).toBeVisible();
+    const main = page.getByRole("main");
+    for (const sentence of shown) await expect(main).toContainText(sentence);
+    for (const sentence of hidden)
+      await expect(main).not.toContainText(sentence);
+  });
+}
+
+test("every kind that is overwritten is named, an unknown one too", async ({
+  page,
+}) => {
+  const kinds = [
+    ["tl_scene", "cảnh"],
+    ["tl_arc", "Arc"],
+    ["rel_relation", "quan hệ"],
+    ["rel_type", "loại quan hệ"],
+    ["rel_rank_system", "hệ cấp bậc"],
+    ["rel_skill_tree", "cây kỹ năng"],
+    ["prop_proposition", "mệnh đề"],
+    ["cal_calendar", "lịch"],
+    ["cal_event", "sự kiện"],
+    ["pub_target", "đích xuất bản"],
+    ["asset", "ảnh"],
+    ["story", "thiết lập của Truyện"],
+    ["volume", "thiết lập của Quyển"],
+    ["later_kind", "mục khác"],
+  ];
+  await openResolve(page, {
+    preview: ready({
+      items: kinds.map(([kind], n) => item(40 + n, { kind, chapter_no: null })),
+    }),
+  });
+  const note = page.getByText("sẽ thay hẳn bản trong kho");
+  for (const [, label] of kinds)
+    await expect(note).toContainText(new RegExp(label, "iu"));
+  await expect(page.getByRole("main")).not.toContainText("lịch sử");
+});
+
+for (const width of [1440, 1100]) {
+  test(`the overwrite warning sits by the button that takes all at ${width}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await openResolve(page, {
+      preview: ready({
+        items: [...Array.from({ length: 30 }, (_, n) => item(n + 1)), idea(31)],
+      }),
+    });
+    const box = (locator) => locator.boundingBox();
+    const buttons = await box(
+      page.getByRole("radiogroup", { name: "Áp cho tất cả" }),
+    );
+    const warning = page.getByText(REPLACES);
+    await expect(warning).toBeInViewport({ ratio: 1 });
+    const note = await box(warning);
+    const gap = note.y - (buttons.y + buttons.height);
+    expect(gap).toBeGreaterThanOrEqual(0);
+    expect(gap).toBeLessThanOrEqual(16);
+    expect(note.x).toBeLessThan(buttons.x + buttons.width);
+    expect(note.x + note.width).toBeGreaterThan(buttons.x);
+    expect((await box(page.getByRole("table"))).y).toBeGreaterThanOrEqual(
+      note.y + note.height,
+    );
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      ),
+    ).toBe(0);
+  });
+}
+
+test("copying the whole story only warns about shared profiles", async ({
+  page,
+}) => {
+  await open(page, {
+    preview: ready({
+      same_count: 7,
+      items: [item(5), profile(21, "Ông Sáu")],
+    }),
+  });
+  await pick(page);
+  await button(page, "Tạo bản sao cả Truyện").click();
+  const main = page.getByRole("main");
+  await expect(main).toContainText(REPLACES);
+  await expect(main).not.toContainText("lịch sử");
+  await expect(main).not.toContainText("được dùng lại");
+});
+
+// HD-437: nói từ bước chọn gói, không đợi kiểm xong.
+test("a read-only vault says so first, can preview but not import", async ({
+  page,
+}) => {
+  await open(page, { url: `/?vault=read-only${SCREEN.slice(1)}` });
+  const notice = page
+    .getByRole("main")
+    .getByRole("status")
+    .filter({ hasText: "Kho đang mở chỉ đọc." });
+  await expect(button(page, "Chọn tệp gói…")).toBeEnabled();
+  await expect(button(page, "Chọn thư mục gói…")).toBeEnabled();
+  await expect(notice).toHaveCount(1);
+  await pick(page);
+  await expect(notice).toHaveCount(1);
+  await button(page, NEXT).click();
   await expect(button(page, "Nhập")).toBeDisabled();
+});
+
+test("a writable vault has no read-only notice", async ({ page }) => {
+  await open(page);
+  await expect(button(page, "Chọn tệp gói…")).toBeVisible();
+  await expect(page.getByText("Kho đang mở chỉ đọc.")).toHaveCount(0);
+});
+
+// HD-438: nút có dấu «…» phải mở hộp chọn, đúng loại vừa dùng.
+for (const [source, opener] of [
+  ["zip", "Chọn tệp gói…"],
+  ["folder", "Chọn thư mục gói…"],
+]) {
+  const sources = async (ipc) =>
+    (await ipc.requests("vaultImportPreview")).map((req) => [
+      req.package_path,
+      req.source,
+    ]);
+
+  test(`picking another package after a failed import reopens the ${source} picker`, async ({
+    page,
+  }) => {
+    const ipc = await open(page, {
+      preview: ready(),
+      faults: [
+        {
+          command: "vaultJobStatus",
+          callNumber: 1,
+          replace: status({
+            phase: "failed",
+            receipt: null,
+            error: {
+              code: "io.unreadable",
+              retry: false,
+              detail: null,
+              fields: null,
+            },
+          }),
+        },
+      ],
+    });
+    await button(page, opener).click();
+    await button(page, NEXT).click();
+    await button(page, "Nhập").click();
+    await button(card(page), "Chọn tệp khác…").click();
+    await expect(heading(page)).toHaveText("Nhập gói · xem trước");
+    await expect(card(page)).toHaveCount(0);
+    expect(await sources(ipc)).toEqual([
+      [null, source],
+      [null, source],
+    ]);
+  });
+
+  test(`cancelling the reopened ${source} picker returns to the first step`, async ({
+    page,
+  }) => {
+    const ipc = await open(page, {
+      faults: [
+        ready({ ...LIBRARY, other_library: true }),
+        { status: "cancelled" },
+      ].map((replace, index) => ({
+        command: "vaultImportPreview",
+        callNumber: index + 1,
+        replace,
+      })),
+    });
+    await button(page, opener).click();
+    await button(page, "Chọn tệp khác…").click();
+    await expect(heading(page)).toHaveText("Nhập gói");
+    await expect(button(page, "Chọn tệp gói…")).toBeEnabled();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    expect(await sources(ipc)).toEqual([
+      [null, source],
+      [null, source],
+    ]);
+  });
+}
+
+test("counts call profiles by name and keep unnamed ones readable", async ({
+  page,
+}) => {
+  await openResolve(page, {
+    preview: ready({
+      kind_counts: [
+        { kind: "chapter", new: 2, same: 0, different: 0, collides: 0 },
+        { kind: "wiki_profile", new: 12, same: 97, different: 1, collides: 0 },
+      ],
+      items: [profile(21, null)],
+    }),
+    faults: [done()],
+  });
+  const main = page.getByRole("main");
+  await expect(main).toContainText("Hồ sơ chưa đặt tên");
+  await button(page, "Quay lại").click();
+  await expect(main).toContainText("Hồ sơ: 110 trong gói, 12 mới");
+  await button(page, NEXT).click();
+  await button(page, "Nhập").click();
+  await expect(main).toContainText("2 Chương · 12 hồ sơ");
+});
+
+// Hai máy sửa cùng ngày: thiếu giờ thì hai mốc trông như nhau (MD-363).
+test("two edits on the same day show their hours", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 31, 23, 50));
+  const local = new Date(2026, 11, 30, 8, 15).getTime();
+  const incoming = new Date(2026, 11, 30, 22, 40).getTime();
+  const today = new Date(2026, 11, 31, 7, 5).getTime();
+  await openResolve(page, {
+    preview: ready({
+      items: [
+        item(5, { local_utc_ms: local, incoming_utc_ms: incoming }),
+        item(6, { local_utc_ms: today, incoming_utc_ms: incoming }),
+      ],
+    }),
+  });
+  const row = (n) => page.getByRole("row", { name: `Đoạn ${n}` });
+  await expect(row(5)).toContainText(
+    "Trong kho sửa 30/12 08:15 · trong gói sửa 30/12 22:40",
+  );
+  await expect(row(6)).toContainText(
+    "Trong kho sửa hôm nay 07:05 · trong gói sửa 30/12 22:40",
+  );
+});
+
+test("the result names what stayed as on this machine", async ({ page }) => {
+  await openResolve(page, {
+    preview: ready({
+      items: [
+        item(14, { title: "Lá thư gấp tư" }),
+        profile(21, "Ông Sáu"),
+        item(9, { identity_conflict: true }),
+        item(7),
+      ],
+    }),
+    faults: [
+      done({ unresolved_items: [left(`chapter:{"chapter_id":"${id(7)}"}`)] }),
+    ],
+  });
+  await select(choice(page, "Ông Sáu", "Nhận từ gói"));
+  await button(page, "Nhập").click();
+  // Mục nhận từ gói, mục bỏ và mục chưa xử lý không nằm trong câu này.
+  await expect(
+    page.getByText("Giữ như máy này: Chương 14 · Lá thư gấp tư", {
+      exact: true,
+    }),
+  ).toBeVisible();
+});
+
+for (const [count, tail] of [
+  [5, "Ý 104, Ý 105"],
+  [6, "Ý 105 và 1 mục khác"],
+  [8, "Ý 105 và 3 mục khác"],
+]) {
+  test(`the result names at most five of ${count} kept items`, async ({
+    page,
+  }) => {
+    await openResolve(page, {
+      preview: ready({
+        items: Array.from({ length: count }, (_, n) => idea(101 + n)),
+      }),
+      faults: [done()],
+    });
+    await button(page, "Nhập").click();
+    const line = page.getByText("Giữ như máy này:");
+    await expect(line).toHaveText(
+      new RegExp(`^\\s*Giữ như máy này: Ý 101, .*${tail}\\s*$`, "u"),
+    );
+    await expect(line).not.toContainText("Ý 106");
+  });
+}
+
+test("nothing kept, or a story copied whole, lists only what was asked", async ({
+  page,
+}) => {
+  await open(page, {
+    preview: ready({
+      items: [item(5), profile(21, "Ông Sáu"), profile(22, "Bến Gió")],
+    }),
+    faults: [done()],
+  });
+  await pick(page);
+  await button(page, "Tạo bản sao cả Truyện").click();
+  await select(choice(page, "Ông Sáu", "Nhận từ gói"));
+  await button(page, "Tạo bản sao cả Truyện").click();
+  await expect(heading(page)).toHaveText("Đã tạo bản sao «Mùa gió chướng»");
+  await expect(
+    page.getByText("Giữ như máy này: Bến Gió", { exact: true }),
+  ).toBeVisible();
 });

@@ -7,7 +7,7 @@ use std::sync::{
 
 use super::*;
 
-const PNG: &[u8] =
+pub(super) const PNG: &[u8] =
     include_bytes!("../../../crates/lilikan-core/src/foundation/n2_library/tests/images/alpha.png");
 const OVERSIZED: &[u8] = include_bytes!(
     "../../../crates/lilikan-core/src/foundation/n2_library/tests/images/oversized.png"

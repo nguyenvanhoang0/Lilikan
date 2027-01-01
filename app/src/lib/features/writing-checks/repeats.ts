@@ -8,6 +8,8 @@ export const PHRASE_COUNT = 2;
 // Một lần xuất hiện: thứ tự của tiếng đầu tiên và chỗ cần tô.
 export interface Occurrence {
   readonly index: number;
+  // Số tiếng của lần này.
+  readonly length: number;
   readonly paragraphNo: number;
   readonly range: TextRange;
   // Từ lặp kèm tiếng bên cạnh, để biết là lặp thật hay không; cụm từ thì vắng.
@@ -27,14 +29,25 @@ const rangeOf = (first: Token, last: Token): TextRange => ({
   end: last.end,
 });
 
-const occurrenceOf = (first: Token, last: Token): Occurrence => ({
+export const occurrenceOf = (first: Token, last: Token): Occurrence => ({
   index: first.index,
+  length: last.index - first.index + 1,
   paragraphNo: first.paragraph.no,
   range: rangeOf(first, last),
 });
 
 // Hai tiếng chỉ cách nhau bằng khoảng trắng hoặc gạch nối («xa xa») là một lần.
+const SPACE = 32;
 const TOUCHING = /^[\s-]+$/u;
+
+export const touches = (left: Token, right: Token | undefined): boolean =>
+  right !== undefined &&
+  left.sentence >= 0 &&
+  left.sentence === right.sentence &&
+  // Một dấu cách là ca thường gặp nhất, không cần cắt chuỗi.
+  ((right.start === left.end + 1 &&
+    left.paragraph.text.charCodeAt(left.end) === SPACE) ||
+    TOUCHING.test(left.paragraph.text.slice(left.end, right.start)));
 
 const repeatsPrevious = (previous: Token, token: Token | undefined) =>
   token !== undefined &&
@@ -56,9 +69,6 @@ function placeOf(
   const last = tokens[to];
   const next = tokens[to + 1] as Token | undefined;
   const previous = tokens[from - 1] as Token | undefined;
-  const touches = (a: Token, b: Token) =>
-    a.sentence === b.sentence &&
-    TOUCHING.test(a.paragraph.text.slice(a.end, b.start));
   const after = next && touches(last, next) ? next : undefined;
   const before = previous && touches(previous, first) ? previous : undefined;
   if (after && (!functionWords.has(after.key) || !before))
@@ -119,11 +129,13 @@ function commonLength(tokens: readonly Token[], a: number, b: number): number {
   return length;
 }
 
-const phraseKey = (tokens: readonly Token[], at: number, length: number) =>
-  tokens
-    .slice(at, at + length)
-    .map((token) => token.key)
-    .join(" ");
+// Chạy ở mọi tiếng của bài nên nối thẳng, không dựng mảng.
+const phraseKey = (tokens: readonly Token[], at: number, length: number) => {
+  let key = tokens[at].key;
+  const end = Math.min(at + length, tokens.length);
+  for (let next = at + 1; next < end; next += 1) key += ` ${tokens[next].key}`;
+  return key;
+};
 
 // Vị trí bắt đầu của mọi dãy ba tiếng trong cùng một câu, theo nội dung.
 function phraseStarts(tokens: readonly Token[]): Map<string, number[]> {

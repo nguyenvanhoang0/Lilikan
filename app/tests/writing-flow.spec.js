@@ -1,6 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { PARAMS } from "../src/lib/types/gen/params";
-import { freezePageClock, sampleIpc } from "./support/sample-ipc.js";
+import {
+  freezePageClock,
+  isWorkingProbe,
+  sampleIpc,
+} from "./support/sample-ipc.js";
 
 // Luồng viết của phiếu P-B10 trên bộ lệnh mẫu (dữ liệu giữ trong sessionStorage của tab, như kho trên máy).
 // Bất biến (phien-code.md §6), mỗi bất biến một ca:
@@ -41,14 +45,18 @@ const heldCount = (page) =>
   page.evaluate(() => window.lilikanSample.held.length);
 const releaseHeld = (page) =>
   page.evaluate(() => window.lilikanSample.held.shift()());
-const calls = (page, command) =>
-  page.evaluate(
+const calls = async (page, command) => {
+  const sent = await page.evaluate(
     (name) =>
       window.lilikanSample.calls
         .filter((call) => call.command === name)
         .map((call) => call.req),
     command,
   );
+  return command === "edDocOpen"
+    ? sent.filter((req) => !isWorkingProbe(req))
+    : sent;
+};
 const pageTitle = (page) => page.getByRole("heading", { level: 1 });
 
 const sampleState = (page) =>
@@ -450,9 +458,9 @@ test("B10-8 a failed startup read shows the error with retry", async ({
     [FAULTS_KEY, [{ command: "edResumeGet", code: "internal.bug" }]],
   );
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Đọc lại" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Thử lại" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Thư viện" })).toHaveCount(0);
-  await page.getByRole("button", { name: "Đọc lại" }).click();
+  await page.getByRole("button", { name: "Thử lại" }).click();
   await expect(editor(page)).toHaveText("Có điểm");
   expect(page.url()).toBe(studioUrl);
 });
@@ -460,7 +468,7 @@ test("B10-8 a failed startup read shows the error with retry", async ({
 // Nghiệm thu P-G40: đọc điểm Viết tiếp lỗi thì vẫn vào được Thư viện, điểm cũ không mất.
 test.describe("P-G40 resume read keeps failing", () => {
   const readFault = { command: "edResumeGet", code: "db.integrity" };
-  const readAgain = (page) => page.getByRole("button", { name: "Đọc lại" });
+  const readAgain = (page) => page.getByRole("button", { name: "Thử lại" });
   const openLibrary = (page) =>
     page.getByRole("button", { name: "Mở Thư viện" });
 

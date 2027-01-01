@@ -16,7 +16,8 @@ use crate::{
         },
         n2_library::{
             Chapter, ChapterListScope, LibChapterCreateReq, LibChapterListReq, LibStoryGetReq,
-            lib_chapter_create, lib_chapter_list, lib_story_get,
+            LibVolumeUpdateReq, lib_chapter_create, lib_chapter_list, lib_story_get,
+            lib_volume_update,
             tests::{TestVault, story, volume},
         },
         n3_editor::{DocTarget, Editor},
@@ -379,6 +380,49 @@ fn places_chapters_at_every_destination() {
     );
     let found = lib_story_get(case.vault(), LibStoryGetReq { story_id }).unwrap();
     assert_eq!(found.volumes.last().unwrap().title, "Quyển thêm");
+}
+
+// Nghiệm thu P-G74, ca 9: cả lượt vào Quyển trống đứng trước Chương của Quyển sau, đúng thứ tự tệp.
+#[test]
+fn imports_into_an_empty_volume_before_a_written_one() {
+    let case = Case::new();
+    let story_id = story(case.vault());
+    let empty = volume(case.vault(), story_id);
+    rename(&case, story_id, empty);
+    let written = volume(case.vault(), story_id);
+    let req = LibChapterCreateReq {
+        op_id: OpId::new(),
+        story_id,
+        context_id: None,
+        volume_id: Some(written),
+    };
+    let old = lib_chapter_create(case.vault(), req, 1).unwrap().chapter_id;
+    let path = case.file("Thêm.md", &book(1..=60));
+    let destination = FileImportDestination::Volume {
+        story_id,
+        volume_id: empty,
+    };
+    case.run(&case.request(&[path], destination)).unwrap();
+    let chapters = case.chapters(story_id);
+    assert_eq!(chapters.len(), 61);
+    for (index, chapter) in chapters[..60].iter().enumerate() {
+        assert_eq!(chapter.volume_id, Some(empty));
+        assert_eq!(chapter.title, format!("Bến {}", index + 1));
+    }
+    assert_eq!(chapters[60].chapter_id, old);
+    assert_eq!(chapters[60].chapter_no, Some(61));
+}
+
+// Quyển có tên thì lượt thêm Quyển sau không mở lại nó.
+fn rename(case: &Case, story_id: StoryId, volume_id: VolumeId) {
+    let req = LibVolumeUpdateReq {
+        op_id: OpId::new(),
+        story_id,
+        volume_id,
+        title: Some("Quyển đầu".into()),
+        cover: None,
+    };
+    lib_volume_update(case.vault(), req, 1).unwrap();
 }
 
 const VOLUMES: &str = "Lời thưa của người viết.\n\n# Quyển 1: Mưa\n\n## Chương 1: Một\n\nA.\n\n## Chương 2: Hai\n\nB.\n\n# Quyển 2: Nắng\n\n## Chương 3: Ba\n\nC.\n";

@@ -119,8 +119,17 @@ pub(crate) fn same_folder(a: impl AsRef<Path>, b: impl AsRef<Path>) -> bool {
             .is_some_and(|(a, b)| a == b)
 }
 
-/// Đường dẫn đã giải liên kết. Thư mục đang mất (ổ rút ra, chưa tạo) thì giải thư mục cha, để hai lối viết
-/// của cùng một chỗ vẫn khớp nhau. NTFS không phân biệt hoa thường (MHT-07).
+/// Hai thư mục trùng nhau, hoặc thư mục này nằm trong thư mục kia, kể cả khi một bên đi qua liên kết.
+fn overlaps(a: &Path, b: &Path) -> bool {
+    let nested = |a: &Path, b: &Path| a.starts_with(b) || b.starts_with(a);
+    nested(a, b)
+        || real_folder(a)
+            .zip(real_folder(b))
+            .is_some_and(|(a, b)| nested(&a, &b))
+}
+
+/// Đường dẫn đã giải liên kết. Phần đang mất (ổ rút ra, chưa tạo) thì giải thư mục cha gần nhất còn đó, để
+/// hai lối viết của cùng một chỗ vẫn khớp nhau. NTFS không phân biệt hoa thường (MHT-07).
 fn real_folder(path: &Path) -> Option<PathBuf> {
     if let Ok(real) = path.canonicalize() {
         return Some(real);
@@ -131,7 +140,7 @@ fn real_folder(path: &Path) -> Option<PathBuf> {
     } else {
         name.to_owned()
     };
-    Some(path.parent()?.canonicalize().ok()?.join(name))
+    Some(real_folder(path.parent()?)?.join(name))
 }
 
 fn conflict() -> AppError {
@@ -285,6 +294,30 @@ impl Registry {
         Ok(())
     }
 
+    /// Chỗ đặt kho mới, chung cho tạo kho và phục hồi: không trùng, không nằm trong và không bao ngoài thư mục
+    /// của một kho có trong sổ, để hai kho không lồng nhau (P-F88, ca 4b).
+    pub(super) fn check_free(&self, folder: &Path) -> Result<(), AppError> {
+        let restores = self.file.restores.0.values();
+        // Lượt phục hồi đã xong có mục kho riêng trong `vaults`; kho đó có thể đã nối sang thư mục khác, nên chỗ
+        // cũ chỉ còn giữ đúng thư mục đó.
+        let settled = restores
+            .clone()
+            .filter(|entry| entry.phase == Phase::Registered)
+            .any(|entry| same_folder(&entry.folder, folder));
+        let taken = (self.file.vaults.iter().map(|entry| &entry.folder))
+            .chain(self.file.pending.iter().map(|entry| &entry.folder))
+            .chain(
+                restores
+                    .filter(|entry| entry.phase != Phase::Registered)
+                    .map(|entry| &entry.folder),
+            )
+            .any(|used| overlaps(Path::new(used), folder));
+        if settled || taken {
+            return Err(folder_in_use());
+        }
+        Ok(())
+    }
+
     fn check_restore(&self, identity: &RestoreIdentity) -> Result<Option<&Entry>, AppError> {
         let folder = utf8(&identity.vault_folder)?;
         if let Some(current) = self.file.restores.0.get(&identity.job_id) {
@@ -293,22 +326,21 @@ impl Registry {
             }
             return Ok(Some(current));
         }
-        // Lượt thay kho hỏng dùng lại đúng thư mục của kho đó, kể cả khi nó từng được dựng bằng phục hồi.
-        let replaces = identity.replaces_damaged;
-        if self
-            .file
-            .pending
-            .iter()
-            .any(|entry| same_folder(&entry.folder, &folder))
+        if !identity.replaces_damaged {
+            self.check_free(Path::new(&folder))?;
+            return Ok(None);
+        }
+        // Lượt thay kho hỏng dùng lại đúng thư mục của kho đó, kể cả khi nó từng được dựng bằng phục hồi. Chỗ đặt
+        // không đổi nên không xét lồng nhau: kho cũ nằm sẵn trong thư mục khác vẫn phải cứu được.
+        let taken = (self.file.pending.iter()).any(|entry| same_folder(&entry.folder, &folder))
             || self.file.vaults.iter().any(|entry| {
                 same_folder(&entry.folder, &folder)
-                    && !(replaces && Some(entry.vault_id) == identity.source_vault_id)
+                    && Some(entry.vault_id) != identity.source_vault_id
             })
             || self.file.restores.0.values().any(|entry| {
-                same_folder(&entry.folder, &folder)
-                    && !(replaces && entry.phase == Phase::Registered)
-            })
-        {
+                same_folder(&entry.folder, &folder) && entry.phase != Phase::Registered
+            });
+        if taken {
             return Err(folder_in_use());
         }
         Ok(None)
@@ -391,6 +423,7 @@ impl Registry {
             last_opened_utc_ms: None,
             copy_of: entry.copy_of.clone(),
             replaced_by: None,
+            last_written_utc_ms: None,
         });
         entry.phase = Phase::Registered;
         self.save()?;

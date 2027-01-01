@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**17 mục · khoảng 8.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A95`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
+**17 mục · khoảng 9.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A95`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,17 +19,17 @@
 | 4 | `app/src/lib/features/archive/UngroupDialog.svelte` | dòng 1–90 | 1–90 | 279 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 60–425 | 60–425 | 1.324 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 171–321 | 171–321 | 442 |
-| 7 | `crates/lilikan-core/src/foundation/n2_library/archive_preview.rs` | dòng 1–213 | 1–213 | 719 |
+| 7 | `crates/lilikan-core/src/foundation/n2_library/archive_preview.rs` | dòng 1–213 | 1–213 | 806 |
 | 8 | `crates/lilikan-core/src/foundation/n2_library/volume_lifecycle.rs` | dòng 1–121 | 1–121 | 585 |
 | 9 | `crates/lilikan-core/src/modules/m04_tl/volume_lifecycle.rs` | dòng 1–100 | 1–100 | 323 |
 | 10 | `crates/lilikan-core/src/modules/m04_tl/view.rs` | dòng 115–155 | 115–155 | 184 |
 | 11 | `crates/lilikan-core/src/modules/m01_idea/placement.rs` | dòng 90–140 | 90–140 | 194 |
 | 12 | `crates/lilikan-core/src/modules/m02_wiki/placement.rs` | dòng 140–195 | 140–195 | 252 |
 | 13 | `app/src/lib/features/library/VolumePage.svelte` | dòng 140–195 | 140–195 | 197 |
-| 14 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 35–55 | 35–55 | 1.219 |
+| 14 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 35–55 | 35–55 | 1.505 |
 | 15 | `crates/lilikan-core/src/foundation/n2_library/volume_undo.rs` | dòng 1–147 | 1–147 | 496 |
 | 16 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tools.rs` | dòng 115–269 | 115–269 | 572 |
-| 17 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 140–182 | 140–182 | 260 |
+| 17 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 140–182 | 140–182 | 489 |
 
 ## Mục tiêu
 

@@ -169,8 +169,8 @@ fn survey(
     survey.finish()
 }
 
-/// Hồ sơ đã có dữ liệu khác trỏ tới: bản văn, trường, ý đã đưa vào, hồ sơ gộp vào, quan hệ, dữ kiện
-/// hay mệnh đề. Đếm như xem trước gộp, với một đích không tồn tại nên không hàng nào bị coi là trùng.
+/// Hồ sơ đã có dữ liệu khác trỏ tới: bản văn, trường, ý đã đưa vào, hồ sơ gộp vào, quan hệ, cấp
+/// bậc, kỹ năng, dữ kiện hay mệnh đề. Đếm như xem trước gộp, với một đích không tồn tại nên không hàng nào bị coi là trùng.
 pub(in crate::modules::m02_wiki) fn has_incoming_uses(
     tx: &Transaction<'_>,
     profile: Uuid,
@@ -188,6 +188,7 @@ pub(in crate::modules::m02_wiki) fn has_incoming_uses(
             counts.active_relations,
             counts.archived_relations,
             counts.rank_holdings,
+            counts.learned_skills,
             counts.propositions,
             counts.facts,
             counts.text_places,

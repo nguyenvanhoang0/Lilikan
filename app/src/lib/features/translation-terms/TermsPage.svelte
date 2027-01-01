@@ -1,4 +1,4 @@
-<!-- Màn Thuật ngữ bản dịch của một Truyện (phiếu P-E12, A28 mục 1). Mỗi lần chỉ hiện một cặp ngôn ngữ. -->
+<!-- Màn Thuật ngữ bản dịch của một Truyện (phiếu P-E12, P-F76; A28 mục 1). Mỗi lần chỉ hiện một cặp ngôn ngữ. -->
 <script lang="ts">
   import { onMount, tick, untrack } from "svelte";
   import { newOpId } from "../../bridge/commands";
@@ -10,39 +10,38 @@
     type ToastRequest,
   } from "../../shell/toast";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
-  import { foldVi } from "../../text/fold-vi";
   import type { OpId } from "../../types/gen/OpId";
   import type { StoryId } from "../../types/gen/StoryId";
   import type { TrTermListRes } from "../../types/gen/TrTermListRes";
+  import type { TrTermMissingListRes } from "../../types/gen/TrTermMissingListRes";
   import type { TrTermPair } from "../../types/gen/TrTermPair";
   import type { TrTermRow } from "../../types/gen/TrTermRow";
   import type { TrTermStatus } from "../../types/gen/TrTermStatus";
   import Button from "../../ui/basic/Button.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
-  import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
-  import { errorText, longPair, shortPair, statusName } from "./labels";
-  import MissingNames from "./MissingNames.svelte";
+  import { errorText, longPair, shortPair } from "./labels";
   import TermDialog from "./TermDialog.svelte";
-  import TermTable from "./TermTable.svelte";
+  import { TermWriter } from "./term-writer";
+  import TermsList from "./TermsList.svelte";
   import {
     fieldsOf,
-    openingStatus,
+    listView,
     pairKey,
     samePair,
-    TERM_STATUSES,
     type PickedProfile,
     type TermCommands,
     type TermDraft,
     type TermFields,
+    type TermsListHandle,
+    type TermTarget,
   } from "./terms";
 
   interface Props {
     commands: TermCommands;
     story: StoryId;
     readOnly: boolean;
-    initialQuery?: string;
     onback: () => void;
     // Trong tab của Soạn thảo: tên đã ở dải tab nên không có đầu trang (A1.2 #119).
     embedded?: boolean;
@@ -52,33 +51,35 @@
     onopenprofile?: (profileId: string) => void;
     // Lõi báo tính năng đã tắt: bỏ kết quả đã nhớ để trang Truyện ẩn lối vào.
     onoff?: () => void;
+    // Mục cần chọn sẵn khi màn mở từ nơi khác, như hồ sơ Wiki.
+    target?: TermTarget;
   }
 
   let {
     commands,
     story,
     readOnly,
-    initialQuery = "",
     onback,
     embedded = false,
     ontoolset,
     onopenprofile,
     onoff,
+    target,
   }: Props = $props();
 
-  let root = $state<HTMLElement>();
+  let list = $state<TermsListHandle>();
   let title = $state("");
   let view = $state.raw<TrTermListRes>();
   let error = $state("");
-  // Ô Trạng thái của cặp đang xem, chọn ở lượt đọc đầu rồi giữ: duyệt mục đầu tiên không làm bảng tự nhảy ô.
-  let status = $state<TrTermStatus>("pending");
-  let opened = false;
-  let query = $state(untrack(() => initialQuery));
+  let missing = $state.raw<TrTermMissingListRes>();
+  let missingError = $state("");
   let changing = $state(false);
   let reads = 0;
   let alive = true;
   // Thông báo sống ở vỏ, còn quyền Hoàn tác chỉ sống cùng màn này.
   let undoToast: ToastRequest | undefined;
+  // Một lượt đổi trạng thái mỗi lúc: trang đọc chưa sang mục khác thì lần bấm kế vẫn là mục cũ.
+  let settingStatus = false;
 
   let draft = $state.raw<TermDraft>();
   let dialogOpen = $state(false);
@@ -92,7 +93,6 @@
 
   const writable = $derived(!readOnly && view?.enabled === true);
   const pair = $derived(view?.pair ?? null);
-  const counts = $derived(view?.pairs.find((item) => samePair(item, pair)));
   const pairOptions = $derived(
     (view?.pairs ?? []).map((item) => ({
       value: pairKey(item),
@@ -100,35 +100,15 @@
       description: longPair(item),
     })),
   );
-  const statusOptions = $derived(
-    TERM_STATUSES.map((value) => ({
-      value,
-      label: t("translation_terms.status.count", {
-        name: statusName(value),
-        count: counts?.[value] ?? 0,
-      }),
-    })),
+  const hasEntries = $derived(
+    (view?.terms.length ?? 0) + (missing?.profiles.length ?? 0) > 0,
   );
-  // Bỏ dấu một lần cho mỗi lượt đọc, để gõ ở ô tìm chỉ còn việc so chuỗi.
-  const folded = $derived(
-    (view?.terms ?? []).map((row) => ({
-      row,
-      text: [row.source_text, row.target_text, row.note ?? ""].map(foldVi),
-    })),
-  );
-  const rows = $derived.by(() => {
-    const needle = foldVi(query.trim());
-    return folded
-      .filter(
-        ({ row, text }) =>
-          row.status === status &&
-          (!needle || text.some((part) => part.includes(needle))),
-      )
-      .map(({ row }) => row);
-  });
 
-  // Lượt đọc cũ về sau thì bỏ. Lỗi đọc giữ bảng cũ trên màn kèm Thử lại.
-  async function load(next: TrTermPair | null = pair): Promise<void> {
+  // Lượt đọc cũ về sau thì bỏ. Lỗi đọc giữ bảng cũ trên màn kèm Thử lại. `shown` là mục cần chọn sau khi đọc xong.
+  async function load(
+    next: TrTermPair | null = pair,
+    shown?: string,
+  ): Promise<void> {
     const read = ++reads;
     error = "";
     try {
@@ -140,13 +120,14 @@
         },
       });
       if (read !== reads) return;
+      if (!samePair(result.pair, pair) || result.wiki_off) missing = undefined;
       view = result;
-      if (!opened) {
-        status = openingStatus(
-          result.pairs.find((item) => samePair(item, result.pair)),
-        );
-        opened = true;
-      }
+      changing = false;
+      void loadMissing(read, result);
+      if (shown === undefined) return;
+      // Mục đầu tiên của cặp: danh sách chưa được dựng.
+      if (!list) await tick();
+      await list?.show(shown);
     } catch (cause) {
       if (read === reads) error = errorText(cause);
     } finally {
@@ -154,8 +135,27 @@
     }
   }
 
+  // Nhóm «Chưa có tên đích» đọc ngay sau bảng để ô tìm thấy cả nhóm đó; đọc lỗi thì bảng vẫn dùng được.
+  async function loadMissing(
+    read: number,
+    result: TrTermListRes,
+  ): Promise<void> {
+    missingError = "";
+    if (!result.pair || result.wiki_off) return;
+    try {
+      const found = await commands.trTermMissingList({
+        story_id: story,
+        source_lang: result.pair.source_lang,
+        target_lang: result.pair.target_lang,
+      });
+      if (read === reads) missing = found;
+    } catch (cause) {
+      if (read === reads) missingError = errorText(cause);
+    }
+  }
+
   onMount(() => {
-    void load();
+    void load(target?.pair ?? null, target?.term_id);
     // Tên Truyện chỉ để ghi ở đường dẫn; đọc lỗi thì bảng vẫn dùng được.
     commands.storyTitle(story).then(
       (name) => (title = name),
@@ -173,47 +173,26 @@
     if (!view || !next) return;
     // Đổi cặp thì bỏ cả bảng cũ, không để hàng của cặp trước dưới tên cặp mới.
     view = { ...view, pair: next, terms: [] };
-    opened = false;
-    query = "";
+    missing = undefined;
     changing = true;
     void load(next);
-  }
-
-  function noticeOff(cause: unknown): void {
-    if (isAppError(cause) && cause.code === "module.off") onoff?.();
   }
 
   function notify(request: ToastRequest): void {
     if (alive) undoToast = showToast(request);
   }
 
-  // Lỗi thử lại được thì giữ nút Hoàn tác. `undo` trả câu báo khi xong.
-  function undoable(message: string, undo: () => Promise<string>): void {
-    const onundo = () => {
-      void undo()
-        .then(
-          (done) => notify({ message: done }),
-          (cause: unknown) => {
-            noticeOff(cause);
-            notify({
-              message: errorText(cause),
-              ...(isAppError(cause) && cause.retry ? { onundo } : {}),
-            });
-          },
-        )
-        .then(() => (alive ? load() : undefined));
-    };
-    notify({ message, onundo });
-  }
-
-  function putStatus(term_id: string, next: TrTermStatus) {
-    return commands.trTermStatusSet({
-      op_id: newOpId(),
-      story_id: story,
-      term_id,
-      status: next,
-    });
-  }
+  const writer = untrack(
+    () =>
+      new TermWriter({
+        commands,
+        story,
+        notify,
+        onoff: () => onoff?.(),
+        reload: (term_id, from) =>
+          alive ? load(from ?? pair, term_id) : undefined,
+      }),
+  );
 
   const TOAST_KEYS = {
     approved: "translation_terms.toast.approved",
@@ -221,39 +200,44 @@
     pending: "translation_terms.toast.pending",
   } as const;
 
-  async function setStatus(row: TrTermRow, next: TrTermStatus): Promise<void> {
-    const index = rows.indexOf(row);
+  async function setStatus(
+    row: TrTermRow,
+    next: TrTermStatus,
+    op_id = newOpId(),
+  ): Promise<void> {
+    if (settingStatus) return;
+    settingStatus = true;
+    const from = pair;
+    const { term_id, source_text: source, target_text: target } = row;
+    const reviewing = row.status === "pending" && next === "approved";
+    // Duyệt thì sang đề xuất kế, hết đề xuất thì dừng ở mục vừa duyệt; đổi trạng thái khác thì theo mục sang nhóm mới.
+    const following = reviewing ? list?.nextPending(term_id) : null;
+    const isLast =
+      reviewing &&
+      !view?.terms.some(
+        (term) => term.status === "pending" && term.term_id !== term_id,
+      );
+    let shown: string | undefined = following ?? term_id;
     try {
-      await putStatus(row.term_id, next);
-      undoable(
-        t(TOAST_KEYS[next], {
-          source: row.source_text,
-          target: row.target_text,
+      await writer.putStatus(term_id, next, op_id);
+      writer.undoable(
+        t(isLast ? "translation_terms.toast.all_approved" : TOAST_KEYS[next], {
+          source,
+          target,
         }),
+        term_id,
         async () => {
-          await putStatus(row.term_id, row.status);
+          await writer.putStatus(term_id, row.status);
           return t("translation_terms.toast.undone");
         },
       );
     } catch (cause) {
-      noticeOff(cause);
-      notify({ message: errorText(cause) });
+      shown = undefined;
+      writer.notifyFailure(cause, () => void setStatus(row, next, op_id));
+    } finally {
+      settingStatus = false;
     }
-    if (!alive) return;
-    await load();
-    await restoreFocus(index);
-  }
-
-  // Hàng vừa rời bảng mang theo focus: đưa về hàng thế chỗ, hết hàng thì về ô tìm.
-  async function restoreFocus(index: number): Promise<void> {
-    await tick();
-    const page = root?.ownerDocument;
-    if (!alive || page?.activeElement !== page?.body) return;
-    const left = root?.querySelectorAll<HTMLElement>("[data-term]") ?? [];
-    const target =
-      left[Math.min(index, left.length - 1)] ??
-      root?.querySelector<HTMLElement>("input[type='search']");
-    target?.focus();
+    if (alive && samePair(from, pair)) await load(pair, shown);
   }
 
   // Trả nội dung cũ rồi trả trạng thái cũ. Lượt sau lỗi thì mục ở Đề xuất và phải duyệt lại.
@@ -284,9 +268,9 @@
       }
       if (row.status !== "pending") {
         try {
-          await putStatus(row.term_id, row.status);
+          await writer.putStatus(row.term_id, row.status);
         } catch (cause) {
-          noticeOff(cause);
+          writer.noticeOff(cause);
           return t("translation_terms.toast.undone_pending");
         }
       }
@@ -295,24 +279,6 @@
           ? "translation_terms.toast.undone_unlinked"
           : "translation_terms.toast.undone",
       );
-    };
-  }
-
-  // Chỉ gỡ được mục còn ở Đề xuất; đã duyệt thì lõi từ chối và mục còn nguyên.
-  function undoAdd(term_id: string) {
-    return async (): Promise<string> => {
-      try {
-        await commands.trTermRemove({
-          op_id: newOpId(),
-          story_id: story,
-          term_id,
-        });
-      } catch (cause) {
-        if (isAppError(cause) && cause.code === "conflict.state")
-          return t("translation_terms.toast.kept");
-        throw cause;
-      }
-      return t("translation_terms.toast.removed");
     };
   }
 
@@ -335,7 +301,7 @@
     );
   }
 
-  async function save(fields: TermFields): Promise<void> {
+  async function save(fields: TermFields, approve: boolean): Promise<void> {
     const row = draft?.row ?? null;
     if (saving || !dialogOp) return;
     saving = true;
@@ -352,25 +318,14 @@
         ...fields,
       });
       dialogOpen = false;
-      if (row && from) undoable(editedText(row, fields), undoEdit(row, from));
-      else
-        undoable(
-          t("translation_terms.toast.added", {
-            source: fields.source_text,
-            target: fields.target_text,
-          }),
-          undoAdd(term_id),
-        );
-      // Mục mới ở Đề xuất, nên mở đúng ô đó và bỏ lọc để thấy nó.
-      if (!row) {
-        status = "pending";
-        query = "";
-        opened = true;
+      if (!row || !from) {
+        await writer.added(term_id, fields, approve);
+        return;
       }
-      if (alive) await load(from ?? fields);
-      await restoreFocus(row ? Math.max(0, rows.indexOf(row)) : 0);
+      writer.undoable(editedText(row, fields), term_id, undoEdit(row, from));
+      if (alive) await load(from, term_id);
     } catch (cause) {
-      noticeOff(cause);
+      writer.noticeOff(cause);
       invalidFields =
         (isAppError(cause) && cause.fields?.map(({ field }) => field)) || [];
       dialogError =
@@ -387,38 +342,35 @@
     if (dialogSent) void load();
   }
 
-  async function unlink(row: TrTermRow): Promise<void> {
+  async function unlink(row: TrTermRow, op_id = newOpId()): Promise<void> {
     if (!pair) return;
     const from = pair;
     try {
       await commands.trTermSave({
-        op_id: newOpId(),
+        op_id,
         story_id: story,
         term_id: row.term_id,
         ...fieldsOf(row, from),
         profile_id: null,
       });
-      undoable(
+      writer.undoable(
         t(
           row.status === "pending"
             ? "translation_terms.toast.unlinked"
             : "translation_terms.toast.unlinked_pending",
           { source: row.source_text },
         ),
+        row.term_id,
         undoEdit(row, from),
       );
     } catch (cause) {
-      noticeOff(cause);
-      notify({ message: errorText(cause) });
+      writer.notifyFailure(cause, () => void unlink(row, op_id));
     }
-    if (!alive) return;
-    const index = rows.indexOf(row);
-    await load();
-    await restoreFocus(index);
+    if (alive) await load(pair, row.term_id);
   }
 
-  const add = () =>
-    openDialog({ row: null, profile: null, pickProfile: false });
+  const add = (profile: PickedProfile | null) =>
+    openDialog({ row: null, profile, pickProfile: false });
 </script>
 
 {#snippet plus()}
@@ -433,15 +385,11 @@
     icon={plus}
     variant="primary"
     disabled={!writable}
-    onclick={add}
+    onclick={() => add(null)}
   />
 {/snippet}
 
-<section
-  class="page"
-  bind:this={root}
-  aria-label={t("translation_terms.title")}
->
+<section class="page" class:embedded aria-label={t("translation_terms.title")}>
   {#if !embedded}
     <header>
       <div>
@@ -463,30 +411,19 @@
       <LoadingState />
     {/if}
   {:else}
-    <div class="tools">
-      {#if pair}
+    {#if pair}
+      <div class="tools">
         <Dropdown
           label={t("translation_terms.pair.label")}
           options={pairOptions}
           value={pairKey(pair)}
           onchange={changePair}
         />
-        <SegmentedControl
-          label={t("translation_terms.status.label")}
-          options={statusOptions}
-          value={status}
-          onchange={(value: TrTermStatus) => (status = value)}
-        />
-        <input
-          type="search"
-          aria-label={t("translation_terms.search.label")}
-          placeholder={t("translation_terms.search.placeholder")}
-          bind:value={query}
-        />
-      {/if}
-      <span class="spring"></span>
-      {@render addButton()}
-    </div>
+        <span class="count">
+          {t("translation_terms.count", { count: view.terms.length })}
+        </span>
+      </div>
+    {/if}
 
     {#if !view.enabled}
       <div class="notice" role="status" data-terms-off>
@@ -500,13 +437,23 @@
         {/if}
       </div>
     {/if}
-    {#if readOnly}<ViewStateNotice state="read_only" />{/if}
+    {#if readOnly && !embedded}<ViewStateNotice state="read_only" />{/if}
     {#if view.wiki_off}
       <p class="notice" role="status" data-wiki-off>
         {t("translation_terms.wiki_off")}
       </p>
     {/if}
     {#if error}{@render readError()}{/if}
+    {#if missingError}
+      <div class="read-error" role="alert">
+        <b>{t("translation_terms.missing.read_error")}</b>
+        <span>{missingError}</span>
+        <Button
+          label={t("translation_terms.retry")}
+          onclick={() => void load()}
+        />
+      </div>
+    {/if}
 
     {#if changing}
       <LoadingState />
@@ -514,66 +461,38 @@
       <EmptyState
         title={t("translation_terms.empty.no_pair")}
         description={t("translation_terms.empty.hint")}
+        actions={addButton}
       />
     {:else}
-      {#if view.terms.length === 0 && error}
-        <!-- Đổi cặp mà đọc lỗi: chưa biết cặp này có thuật ngữ không, dải lỗi ở trên đã nói. -->
-      {:else if view.terms.length === 0}
+      <!-- Đổi cặp mà đọc lỗi: chưa biết cặp này có thuật ngữ không, dải lỗi ở trên đã nói. -->
+      {#if view.terms.length === 0 && !error}
         <EmptyState
           title={t("translation_terms.empty.title", { pair: longPair(pair) })}
           description={t("translation_terms.empty.hint")}
-        />
-      {:else if rows.length === 0}
-        <EmptyState
-          title={t("translation_terms.no_match.title")}
-          description={query.trim()
-            ? t("translation_terms.no_match.query", {
-                status: statusName(status),
-                query: query.trim(),
-              })
-            : t("translation_terms.no_match.status", {
-                status: statusName(status),
-              })}
-        >
-          {#snippet actions()}
-            {#if query.trim()}
-              <Button
-                label={t("translation_terms.no_match.clear")}
-                onclick={() => (query = "")}
-              />
-            {/if}
-          {/snippet}
-        </EmptyState>
-      {:else}
-        <TermTable
-          {rows}
-          {pair}
-          {writable}
-          {onopenprofile}
-          wikiOff={view.wiki_off}
-          viewKey={`${pairKey(pair)}/${status}/${query}`}
-          onstatus={(row: TrTermRow, next: TrTermStatus) =>
-            void setStatus(row, next)}
-          onedit={(row: TrTermRow, pickProfile: boolean) =>
-            openDialog({ row, profile: null, pickProfile })}
-          onunlink={(row: TrTermRow) => void unlink(row)}
+          actions={hasEntries ? undefined : addButton}
         />
       {/if}
-      {#if !view.wiki_off}
+      {#if hasEntries}
         {#key pairKey(pair)}
-          <MissingNames
-            {commands}
-            {story}
+          <TermsList
+            bind:this={list}
+            view={listView(story, pair)}
             {pair}
+            terms={view.terms}
+            {missing}
             {writable}
-            version={view}
-            onadd={(profile: PickedProfile) =>
-              openDialog({ row: null, profile, pickProfile: false })}
+            {onopenprofile}
+            wikiOff={view.wiki_off}
+            onstatus={(row: TrTermRow, next: TrTermStatus) =>
+              void setStatus(row, next)}
+            onedit={(row: TrTermRow, pickProfile: boolean) =>
+              openDialog({ row, profile: null, pickProfile })}
+            onunlink={(row: TrTermRow) => void unlink(row)}
+            onadd={add}
           />
         {/key}
       {/if}
     {/if}
-    <p class="foot">{t("translation_terms.foot")}</p>
   {/if}
 </section>
 
@@ -591,14 +510,15 @@
       bind:open={dialogOpen}
       {draft}
       {pair}
-      terms={view?.terms ?? []}
+      termsOf={() => view?.terms ?? []}
       {commands}
       {story}
       wikiOff={view?.wiki_off ?? false}
       busy={saving}
       error={dialogError}
       {invalidFields}
-      onsave={(fields: TermFields) => void save(fields)}
+      onsave={(fields: TermFields, approve: boolean) =>
+        void save(fields, approve)}
       onclose={abandonDialog}
     />
   {/key}
@@ -614,6 +534,16 @@
     max-inline-size: var(--content-max-width);
     margin-inline: auto;
     padding: var(--space-5) var(--space-6);
+  }
+
+  /* Trong tab không có đầu trang: khung vừa chỗ còn lại giữa hàng cặp ngôn ngữ và thanh trạng thái. */
+  .embedded {
+    --list-reader-height: max(
+      calc(var(--space-6) * 10),
+      calc(
+        100dvh - var(--frame-height, 0px) - 2 * var(--space-8) - var(--space-6)
+      )
+    );
   }
 
   header,
@@ -640,15 +570,11 @@
   }
 
   .crumb,
-  .foot {
+  .count {
     color: var(--color-text-muted);
     font-size: var(--font-size-label);
     line-height: var(--line-height-label);
     overflow-wrap: anywhere;
-  }
-
-  .spring {
-    flex: 1;
   }
 
   svg {
@@ -658,24 +584,6 @@
     stroke: currentColor;
     stroke-width: 1.8;
     stroke-linecap: round;
-  }
-
-  /* Ô tìm rộng 260 px như A28 `.ltool .sbox`. */
-  input[type="search"] {
-    box-sizing: border-box;
-    inline-size: 260px;
-    block-size: var(--control-height);
-    padding: 0 var(--space-3);
-    border: var(--border-width) solid var(--color-control-line);
-    border-radius: var(--radius-control);
-    background: var(--color-paper);
-    color: var(--color-text);
-    font: inherit;
-    font-size: var(--font-size-secondary);
-  }
-
-  input[type="search"]:focus-visible {
-    outline: var(--focus-ring-width) solid var(--color-focus);
   }
 
   .notice,

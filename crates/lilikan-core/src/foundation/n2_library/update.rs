@@ -112,6 +112,10 @@ pub enum LibDocPlaceGetRes {
         volume_title: Option<String>,
         chapter_id: ChapterId,
         title: String,
+        /// Có khi Doc là bản dịch: `title` khi đó là tên riêng của Doc, không phải tên Chương.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        role_code: Option<String>,
     },
     Draft {
         story_id: Option<StoryId>,
@@ -374,11 +378,12 @@ pub(in crate::foundation) fn doc_place(
 ) -> Result<LibDocPlaceGetRes, AppError> {
     require_active(conn, ctx.0, "context")?;
     require_active(conn, doc.0, "doc")?;
-    let (story_id, story_title, chapter_id, volume_id, title) = conn
+    let (story_id, story_title, chapter_id, volume_id, title, role_code) = conn
         .query_row(
             "SELECT s.story_id,s.title,cd.chapter_id,
              CASE WHEN cd.chapter_id IS NULL THEN dp.volume_id ELSE cp.volume_id END,
-             COALESCE(ch.title,d.title)
+             CASE WHEN cd.role_code='translation' THEN d.title ELSE COALESCE(ch.title,d.title) END,
+             CASE WHEN cd.role_code='translation' THEN cd.role_code END
              FROM doc_heads h JOIN contexts c USING(context_id) JOIN docs d USING(doc_id)
              JOIN objects o ON o.object_id=d.doc_id AND o.owner_scope_id=c.scope_id
              LEFT JOIN stories s ON s.story_id=c.scope_id
@@ -395,6 +400,7 @@ pub(in crate::foundation) fn doc_place(
                     r.get::<_, Option<[u8; 16]>>(2)?.map(ChapterId::from_bytes),
                     r.get::<_, Option<[u8; 16]>>(3)?.map(VolumeId::from_bytes),
                     r.get::<_, String>(4)?,
+                    r.get::<_, Option<String>>(5)?,
                 ))
             },
         )
@@ -429,6 +435,7 @@ pub(in crate::foundation) fn doc_place(
             volume_title,
             chapter_id,
             title,
+            role_code,
         })
     } else {
         Ok(LibDocPlaceGetRes::Draft {

@@ -123,53 +123,93 @@ fn apply(value: &mut RankAt, row: Holding, moment: &Moment) {
         }
     }
 }
-impl Ranks<'_, '_> {
-    pub(in super::super) fn positions(
-        &self,
-        context: Uuid,
-        scope: Uuid,
-    ) -> Result<Positions, AppError> {
-        let mut p = Positions::default();
-        if self.enabled(scope, false)? {
-            let q = NarrativeUnitsRequest {
-                context_id: ContextId(context),
-                from_chapter_id: None,
-                to_chapter_id: None,
-            };
-            match self.timeline.narrative_units(self.tx, q) {
-                Ok(units) => {
-                    for u in units {
-                        if let Some(c) = u.chapter_id {
-                            let i = u.index.get();
-                            p.chapters.entry(c.0).or_insert((i, i)).1 = i;
-                            if let Some(s) = u.scene_id {
-                                p.scenes.insert(s, (i, c.0));
-                            }
-                        }
-                    }
-                    return Ok(p);
-                }
-                Err(e) if e.code == "contract.provider_off" => {}
-                Err(e) => return Err(e),
-            }
-        }
-        p.off = true;
-        let mut stmt = self.tx.prepare(
+/// Chương đang được kể theo thứ tự đọc, không gồm Chương ở Lưu trữ hay trong Quyển đã cất.
+pub(in super::super) fn active_chapters(
+    tx: &Transaction,
+    context: Uuid,
+) -> Result<Vec<Uuid>, AppError> {
+    Ok(tx
+        .prepare_cached(
             "SELECT p.chapter_id FROM chapter_placements p
 JOIN chapters c ON c.chapter_id=p.chapter_id JOIN objects o ON o.object_id=p.chapter_id
 LEFT JOIN volumes v ON v.volume_id=p.volume_id LEFT JOIN objects vo ON vo.object_id=p.volume_id
 WHERE p.context_id=? AND c.detached=0 AND o.lifecycle='active' AND o.presence='present'
 AND (p.volume_id IS NULL OR (v.detached=0 AND vo.lifecycle='active' AND vo.presence='present'))
 ORDER BY p.sort_key,p.chapter_id",
-        )?;
-        for (i, c) in stmt
-            .query_map([context.as_bytes()], |r| id(r, 0))?
-            .enumerate()
-        {
-            let i = i as u64 + 1;
-            p.chapters.insert(c?, (i, i));
+        )?
+        .query_map([context.as_bytes()], |r| id(r, 0))?
+        .collect::<rusqlite::Result<_>>()?)
+}
+impl Positions {
+    /// Đọc mạch kể một lần. Timeline tắt hoặc không có cổng thì chỉ biết thứ tự Chương.
+    pub(in super::super) fn read(
+        tx: &Transaction,
+        timeline: Option<&dyn for<'db> TimelineProvider<Transaction<'db>>>,
+        context: Uuid,
+        scope: Uuid,
+    ) -> Result<Self, AppError> {
+        let features = read_scope_features(tx, ScopeTarget::Story(StoryId(scope)))?;
+        let on = features.get("tl.lin").is_some_and(|f| f.value);
+        match timeline.filter(|_| on) {
+            Some(timeline) => Self::from_units(tx, context, |q| timeline.narrative_units(tx, q)),
+            None => Self::chapters_only(tx, context),
+        }
+    }
+    fn from_units(
+        tx: &Transaction,
+        context: Uuid,
+        units: impl FnOnce(NarrativeUnitsRequest) -> Result<Vec<NarrativeUnit>, AppError>,
+    ) -> Result<Self, AppError> {
+        let found = units(NarrativeUnitsRequest {
+            context_id: ContextId(context),
+            from_chapter_id: None,
+            to_chapter_id: None,
+        });
+        let units = match found {
+            Ok(units) => units,
+            Err(e) if e.code == "contract.provider_off" => {
+                return Self::chapters_only(tx, context);
+            }
+            Err(e) => return Err(e),
+        };
+        let mut p = Self::default();
+        for u in units {
+            if let Some(c) = u.chapter_id {
+                let i = u.index.get();
+                p.chapters.entry(c.0).or_insert((i, i)).1 = i;
+                if let Some(s) = u.scene_id {
+                    p.scenes.insert(s, (i, c.0));
+                }
+            }
         }
         Ok(p)
+    }
+    fn chapters_only(tx: &Transaction, context: Uuid) -> Result<Self, AppError> {
+        let chapters = active_chapters(tx, context)?;
+        Ok(Self {
+            chapters: (1..).zip(chapters).map(|(i, c)| (c, (i, i))).collect(),
+            scenes: HashMap::new(),
+            off: true,
+        })
+    }
+    /// Timeline tắt: biên cảnh không xếp được, khác với cảnh đã mất.
+    pub(in super::super) fn scenes_unknown(&self) -> bool {
+        self.off
+    }
+}
+impl Ranks<'_, '_> {
+    pub(in super::super) fn positions(
+        &self,
+        context: Uuid,
+        scope: Uuid,
+    ) -> Result<Positions, AppError> {
+        if self.enabled(scope, false)? {
+            Positions::from_units(self.tx, context, |q| {
+                self.timeline.narrative_units(self.tx, q)
+            })
+        } else {
+            Positions::chapters_only(self.tx, context)
+        }
     }
     fn history(
         &self,

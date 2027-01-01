@@ -10,6 +10,11 @@ import type { OpId } from "../../types/gen/OpId";
 import type { StoryId } from "../../types/gen/StoryId";
 import type { Volume } from "../../types/gen/Volume";
 import type { VolumeId } from "../../types/gen/VolumeId";
+import {
+  placeIndex,
+  volumeOrderPlace,
+  type Place,
+} from "../structure/renumber";
 import type { ChapterPlace } from "./library-adapter";
 
 export interface DraftRef {
@@ -84,27 +89,42 @@ export interface NumberPreview {
   readonly shifted: { count: number; first: number; last: number } | null;
 }
 
-// Số của Chương mới, theo `placement_key` của lõi: không có mốc thì sau Chương cuối cùng chỗ, chỗ còn trống thì sau
-// Chương cuối của cả Truyện. `chapters` là mọi Chương của Truyện theo thứ tự kể. Loại khác đếm riêng nên bỏ qua.
-export function previewNumber(
+// Vị trí Chương mới sẽ chen vào, theo `placement_key` của lõi: sau mốc; không có mốc thì cuối Quyển theo thứ tự Quyển
+// (Quyển trống gồm cả trong luật đó), ngoài Quyển thì sau Chương ngoài Quyển cuối cùng, không có thì cuối Truyện.
+function insertionIndex(
+  volumes: readonly Pick<Volume, "volume_id">[],
   chapters: readonly Chapter[],
   { volume_id, after_chapter_id }: ChapterPlace,
+): number {
+  let place: Place = "end";
+  if (after_chapter_id !== null) place = { after: after_chapter_id };
+  else if (volume_id !== null)
+    place = volumeOrderPlace(volumes, chapters, [], volume_id);
+  else {
+    const last = chapters.findLast((item) => item.volume_id === null);
+    if (last) place = { after: last.chapter_id };
+  }
+  return placeIndex(chapters, place);
+}
+
+// Số của Chương mới. `chapters` là mọi Chương của Truyện theo thứ tự kể. Loại khác đếm riêng nên bỏ qua.
+export function previewNumber(
+  volumes: readonly Pick<Volume, "volume_id">[],
+  chapters: readonly Chapter[],
+  target: ChapterPlace,
+  // Số của Chương đầu tiên trong Truyện (phiếu P-G69), khi phía trước chưa có Chương nào của dãy chính.
+  first_chapter_no: number,
 ): NumberPreview {
-  let index = chapters.findLastIndex((item) =>
-    after_chapter_id === null
-      ? item.volume_id === volume_id
-      : item.chapter_id === after_chapter_id,
-  );
-  if (index < 0) index = chapters.length - 1;
+  const index = insertionIndex(volumes, chapters, target);
   const numbers = (items: readonly Chapter[]) =>
     items.flatMap(({ kind_id, chapter_no }) =>
       kind_id === MAIN_CHAPTER_KIND && chapter_no !== null ? [chapter_no] : [],
     );
-  const before = numbers(chapters.slice(0, index + 1));
-  const after = numbers(chapters.slice(index + 1));
+  const before = numbers(chapters.slice(0, index));
+  const after = numbers(chapters.slice(index));
   const [first] = after;
   return {
-    number: (before.at(-1) ?? 0) + 1,
+    number: (before.at(-1) ?? first_chapter_no - 1) + 1,
     shifted:
       first === undefined
         ? null

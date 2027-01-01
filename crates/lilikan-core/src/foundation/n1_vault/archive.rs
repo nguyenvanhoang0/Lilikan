@@ -386,6 +386,11 @@ fn record_operation(
     Ok(())
 }
 
+/// Từ chối vì cả Truyện đang ở Lưu trữ. `detail` nêu ID Truyện để màn mời khôi phục đúng Truyện đó.
+pub(in crate::foundation) fn story_archived(story: Uuid) -> AppError {
+    AppError::new("notfound.archived").with_detail(json!({ "story_id": story }).to_string())
+}
+
 fn conflict(detail: &str) -> AppError {
     AppError::new("conflict.state").with_detail(detail)
 }

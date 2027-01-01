@@ -1,6 +1,6 @@
 //! Lệnh đọc dựng sẵn: cây gia đình, xưng hô, cây nơi chốn, người ở một nơi.
 use super::*;
-use crate::modules::m03_rel::{family_tree, kinship, kinship_gaps, occupants, place_tree};
+use crate::modules::m03_rel::{family_view, kinship, occupants, place_tree};
 
 /// Yêu cầu đọc cây gia đình của một người.
 #[derive(Serialize, Deserialize, TS)]
@@ -24,6 +24,8 @@ pub struct RelFamilyMember {
     pub generation: i32,
     /// Nối được với người xem chỉ qua các cạnh chắc chắn.
     pub certain: bool,
+    /// Đường đi từ người xem để màn ghép chữ; rỗng khi người này đã có vai hoặc ở quá bốn chặng.
+    pub path: Vec<PathStep>,
 }
 
 /// Quan hệ của một cạnh trong cây.
@@ -73,7 +75,7 @@ pub struct RelFamilyGetRes {
     pub missing_seniority: Vec<RelProfile>,
 }
 
-/// Đọc cây gia đình. Lỗi như `family_tree`.
+/// Đọc cây gia đình. Lỗi như `family_view`.
 pub fn rel_family_get(
     vault: &Vault,
     wiki: &impl for<'a> WikiProvider<Transaction<'a>>,
@@ -82,8 +84,7 @@ pub fn rel_family_get(
 ) -> Result<RelFamilyGetRes, AppError> {
     let (context, ego, at) = (req.context_id.0, req.profile_id, req.chapter_id);
     vault.read_transaction(DbFile::Workspace, |tx| {
-        let tree = family_tree(tx, wiki, timeline, context, ego, at)?;
-        let gaps = kinship_gaps(tx, wiki, timeline, context, ego, at)?;
+        let (tree, gaps) = family_view(tx, wiki, timeline, context, ego, at)?;
         let ids: Vec<_> = tree.edges.iter().map(|e| e.relation_id).collect();
         let relations = lists::relations_by_ids(tx, context, &ids)?;
         let types: BTreeSet<_> = relations.iter().map(|r| r.type_id).collect();
@@ -114,11 +115,12 @@ pub fn rel_family_get(
         Ok(RelFamilyGetRes {
             members: tree
                 .nodes
-                .iter()
+                .into_iter()
                 .map(|n| RelFamilyMember {
                     profile: names.get(n.profile_id),
                     generation: n.generation,
                     certain: n.certain,
+                    path: n.path,
                 })
                 .collect(),
             edges: edges.collect(),
@@ -160,6 +162,8 @@ pub struct RelKin {
     pub certain: bool,
     /// Các đường ID quan hệ từ người xem.
     pub via: Vec<Vec<Uuid>>,
+    /// Đường đi của vai mẹ kế, cha dượng bị vai này che, như dì ruột lấy cha; còn lại thì rỗng.
+    pub extra_path: Vec<PathStep>,
 }
 
 /// Xưng hô của người xem.
@@ -190,6 +194,7 @@ pub fn rel_kinship_get(
             former: k.former,
             certain: k.certain,
             via: k.via,
+            extra_path: k.extra_path,
         });
         Ok(RelKinshipGetRes { kin: kin.collect() })
     })

@@ -9,21 +9,21 @@
 
 ## Mục lục đọc
 
-**11 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G52`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G52`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/export/snapshot.rs` | dòng 31–148 | 31–148 | 381 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/export/snapshot.rs` | dòng 310–460 | 310–460 | 563 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 46–136 | 46–136 | 317 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 150–270 | 150–270 | 489 |
-| 5 | `app/src/app/StudioPage.svelte` | dòng 1238–1410 | 1238–1410 | 677 |
-| 6 | `app/src/app/StudioPage.svelte` | dòng 1731–1945 | 1731–1945 | 924 |
-| 7 | `src-tauri/src/import_export.rs` | dòng 41–158 | 41–158 | 277 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/export/snapshot.rs` | dòng 31–148 | 31–148 | 383 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/export/snapshot.rs` | dòng 310–460 | 310–460 | 555 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 46–136 | 46–136 | 369 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 150–270 | 150–270 | 420 |
+| 5 | `app/src/app/StudioPage.svelte` | dòng 1238–1410 | 1238–1410 | 666 |
+| 6 | `app/src/app/StudioPage.svelte` | dòng 1731–1945 | 1731–1945 | 900 |
+| 7 | `src-tauri/src/import_export.rs` | dòng 41–158 | 41–158 | 274 |
 | 8 | `crates/lilikan-core/src/foundation/n4_versions/relocation.rs` | dòng 15–55 | 15–55 | 199 |
 | 9 | `app/src/lib/features/command-palette/studio-commands.ts` | dòng 90–120 | 90–120 | 74 |
-| 10 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 105–125 | 105–125 | 58 |
-| 11 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 326–406 | 326–406 | 318 |
+| 10 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 105–125 | 105–125 | 64 |
+| 11 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 326–406 | 326–406 | 322 |
 
 ## Mục tiêu
 

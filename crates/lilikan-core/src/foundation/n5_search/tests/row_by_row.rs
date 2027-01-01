@@ -121,6 +121,7 @@ pub(super) fn search_every_row(
                     title: None,
                     volume_title: None,
                     chapter_title: None,
+                    language_tag: None,
                 };
                 let key: String = row.get(6)?;
                 if hit.source_part == DOC_PART {
@@ -238,7 +239,7 @@ fn resolve_doc(
     // Workspace có thể đã đổi bản chính khi Index còn giữ đoạn của revision cũ.
     let result = conn.prepare_cached(
         "SELECT d.title, v.title, ch.title, r.content_key,
-                CASE WHEN d.doc_kind = 'prose' AND cd.role_code IN ('main', 'part')
+                CASE WHEN d.doc_kind = 'prose' AND cd.role_code IN ('main', 'part', 'translation')
                      THEN cd.chapter_id END,
                 (d.doc_kind = 'prose' AND p.doc_id IS NOT NULL AND cd.chapter_id IS NULL),
                 CASE WHEN cd.role_code = 'main' THEN ch.title ELSE d.title END

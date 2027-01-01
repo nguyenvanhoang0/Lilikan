@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `.github/workflows/kiem.yml` | dòng 91–169 | 91–169 | 368 |
-| 2 | `.github/workflows/kiem.yml` | dòng 301–316 | 301–316 | 92 |
+| 2 | `.github/workflows/kiem.yml` | dòng 301–316 | 301–316 | 84 |
 | 3 | `tools/test_generated_ts.py` | dòng 57–93 | 57–93 | 169 |
 | 4 | `tools/ci_scope.sh` | dòng 1–24 | 1–24 | 279 |
 

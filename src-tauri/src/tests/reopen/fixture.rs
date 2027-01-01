@@ -341,9 +341,12 @@ fn b17_desktop_child() {
                 app,
                 directory,
                 crate::state::HomeFolders::default(),
-                crate::state::Pickers {
+                crate::Pickers {
                     folder: Box::new(move || Some(vault.clone())),
-                    ..crate::state::Pickers::default()
+                    zip: Box::new(|| None),
+                    image: Box::new(|| None),
+                    save: Box::new(|_| None),
+                    manuscripts: Box::new(|| None),
                 },
                 started,
             )?;

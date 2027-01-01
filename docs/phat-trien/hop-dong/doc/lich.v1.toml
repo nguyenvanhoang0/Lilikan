@@ -22,16 +22,16 @@ ket_qua = "SceneTime[]"
 nguon = ["cal_scene_times.scene_id", "cal_scene_times.line_id", "cal_scene_times.start_world_min", "cal_scene_times.end_world_min", "cal_scene_times.start_length_min", "cal_scene_times.end_length_min", "cal_scene_times.shown_calendar_id", "cal_scene_times.calendar_link_hidden", "cal_world_lines.line_id", "cal_story_origins.gap_threshold_min"]
 
 [phuong_thuc.events_in_range]
-mo_ta = "Sự kiện đang dùng, đã xác nhận giờ trên một dòng, có khoảng giờ chạm khoảng hỏi (tính cả hai đầu, nên gồm cả sự kiện bắt đầu trước cận đầu), kèm cảnh đang dùng kể lại, theo giờ đầu. Không trả lần đặt thử và sự kiện chưa có giờ. Dòng lạ: notfound.object; cận đầu lớn hơn cận cuối: input.invalid"
+mo_ta = "Sự kiện đang dùng, đã xác nhận giờ trên một dòng, có khoảng giờ chạm khoảng hỏi (tính cả hai đầu, nên gồm cả sự kiện bắt đầu trước cận đầu), kèm cảnh đang dùng kể lại, theo giờ đầu. start_length_min, end_length_min như ở scene_times; khoảng có độ dài kéo tới hết bậc đã nhập và không tính điểm cuối, nên «năm 812» không chạm 0 giờ ngày 1/1/813 (P-G84). Không trả lần đặt thử và sự kiện chưa có giờ. Dòng lạ: notfound.object; cận đầu lớn hơn cận cuối: input.invalid"
 tham_so = { context_id = "Id", line_id = "Id", from_world_min = "number?", to_world_min = "number?" }
 ket_qua = "WorldEvent[]"
-nguon = ["cal_events.event_id", "cal_events.title", "cal_event_placements.event_id", "cal_event_placements.placement_code", "cal_event_placements.start_point_id", "cal_event_placements.end_point_id", "cal_world_points.world_min", "cal_tellings.scene_id", "objects.lifecycle"]
+nguon = ["cal_events.event_id", "cal_events.title", "cal_event_placements.event_id", "cal_event_placements.placement_code", "cal_event_placements.start_point_id", "cal_event_placements.end_point_id", "cal_world_points.world_min", "cal_world_points.length_min", "cal_tellings.scene_id", "objects.lifecycle"]
 
 [phuong_thuc.events_get]
-mo_ta = "Giờ đã xác nhận trên dòng chính của các sự kiện theo ID, kể cả sự kiện đang Lưu trữ (lifecycle); chưa có giờ thì hai phút trống; ID không có hoặc đã xóa trả trong 'missing'; ID trùng trả một lần ở cả hai danh sách, theo thứ tự gặp đầu"
+mo_ta = "Giờ đã xác nhận trên dòng chính của các sự kiện theo ID, kể cả sự kiện đang Lưu trữ (lifecycle); chưa có giờ thì hai phút trống; kèm độ dài của từng mốc như ở scene_times, sự kiện chỉ biết năm là cả năm đó (P-G84); ID không có hoặc đã xóa trả trong 'missing'; ID trùng trả một lần ở cả hai danh sách, theo thứ tự gặp đầu"
 tham_so = { context_id = "Id", event_ids = "Id[] (1–500)" }
 ket_qua = "EventsGetResult"
-nguon = ["cal_events.event_id", "objects.lifecycle", "cal_event_placements.placement_code", "cal_event_placements.start_point_id", "cal_event_placements.end_point_id", "cal_world_lines.line_kind", "cal_world_points.world_min"]
+nguon = ["cal_events.event_id", "objects.lifecycle", "cal_event_placements.placement_code", "cal_event_placements.start_point_id", "cal_event_placements.end_point_id", "cal_world_lines.line_kind", "cal_world_points.world_min", "cal_world_points.length_min"]
 
 [phuong_thuc.format]
 mo_ta = "Quy đổi phút thế giới sang nhãn của một lịch theo mẫu day, thiếu thì ngan; parts luôn gồm số của mọi bậc trên chuỗi chính và bậc nhỏ hơn 1, kể cả bậc nhãn không ghi. min_level là bậc nhỏ nhất cần hiện (bậc nhập được của lịch); length_min là độ dài của mốc theo phút, nhãn dừng ở bậc nhỏ nhất dài ít nhất bằng nó, dài hơn mọi bậc thì chỉ có bậc lớn nhất, từ một phút trở xuống là mốc chính xác; gửi cả hai, bậc lạ hoặc độ dài không dương: input.invalid. style là full (thiếu thì hiểu vậy) hoặc short (bỏ thứ, can chi, mùa, tuần; luôn có năm). Thiếu cả ba thì nhãn đủ mọi bậc. Tên bậc là tên hiện hành; năm 0 trở về trước ghi «năm n trước mốc» (n = 1 − số năm) (P-G10). Cần tl.cal, tắt thì contract.provider_off dù tl.world bật; lịch ở Lưu trữ: notfound.archived"

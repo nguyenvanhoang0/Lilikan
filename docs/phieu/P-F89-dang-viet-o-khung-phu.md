@@ -6,6 +6,7 @@
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** miễn (chủ dự án 31/12 22:03) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
+- **Gấp** (1/1): đưa bản thảo vào Truyện lúc đang viết thì mất chữ; phải xong trước beta.
 
 ## Mục lục đọc
 
@@ -13,8 +14,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 880–1010 | 880–1010 | 629 |
-| 2 | `app/src/app/StudioPage.svelte` | dòng 1480–1530 | 1480–1530 | 276 |
+| 1 | `app/src/app/App.svelte` | dòng 880–1010 | 880–1010 | 694 |
+| 2 | `app/src/app/StudioPage.svelte` | dòng 1480–1530 | 1480–1530 | 189 |
 
 ## Mục tiêu
 

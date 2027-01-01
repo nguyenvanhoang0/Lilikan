@@ -31,7 +31,7 @@ pub use chapter_scenes::{
     ChapterScene, ChapterScenePart, ChapterScenes, PartPlace, create_scene_from_text,
     create_scene_from_text_with_hooks, read_chapter_scenes,
 };
-pub use parts::TimelineAnchorSave;
+pub use parts::{TimelineAnchorSave, TimelineTextMove};
 pub use scene::{
     PlannedScene, SceneFields, ScenePosition, archive_scene, archive_scene_with_hooks,
     create_scene, create_story_scene, move_scene, move_scene_with_hooks, restore_scene,
@@ -150,6 +150,19 @@ impl crate::foundation::n2_library::ReviewTargetNames for TimelineReviewNames {
             targets,
             "SELECT ctx,id,title FROM targets JOIN tl_scenes ON scene_id=id AND context_id=ctx",
         )
+    }
+    fn archived_scenes(
+        &self,
+        conn: &rusqlite::Connection,
+        targets: &[crate::foundation::n2_library::ReviewTarget],
+    ) -> Result<
+        std::collections::HashMap<
+            crate::foundation::n2_library::ReviewTarget,
+            crate::foundation::n2_library::ArchivedScene,
+        >,
+        crate::common::error::AppError,
+    > {
+        self.read_archived_scenes(conn, targets)
     }
 }
 

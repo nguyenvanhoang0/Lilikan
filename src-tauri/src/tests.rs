@@ -28,6 +28,9 @@ mod recovery;
 mod b88;
 mod journal;
 
+// Chương đầu tiên của một Quyển trống (P-G74).
+mod empty_volume;
+
 // Gom Chương, hoàn tác lượt gom và nhãn Chương (P-E11).
 mod gather;
 mod journey;
@@ -49,6 +52,7 @@ mod archive_doc;
 mod configuration;
 // Đặt ngôn ngữ mặc định cho Truyện, Quyển (P-C40).
 mod scope_setting;
+mod story_settings;
 mod writing_settings;
 
 // Đóng và đọc kết cục sự cố cửa sổ (P-B16).
@@ -87,6 +91,7 @@ mod damaged_vault;
 mod missing_folder;
 // Nhập bản thảo từ tệp rời (P-G35).
 mod file_import;
+mod package_export;
 mod package_jobs;
 mod relation;
 mod resume_archive;

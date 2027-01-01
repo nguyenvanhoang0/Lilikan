@@ -14,6 +14,7 @@
   } from "./sample";
   import {
     importedKinds,
+    keptTitles,
     kindSum,
     type ImportRequest,
     type ImportResult,
@@ -46,6 +47,7 @@
           copied: null,
           kinds: importedKinds(source, request),
           unresolved: [],
+          kept: keptTitles(source, request),
         }
       : closed,
   );

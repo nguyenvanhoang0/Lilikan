@@ -38,6 +38,19 @@ pub(super) struct Snapshot {
 }
 
 impl Snapshot {
+    /// Gói một Truyện cũng ghi mã kho nguồn, để lượt nhập biết gói của chính kho này.
+    pub(super) fn require_vault_id(&mut self, conn: &Connection) -> Result<(), AppError> {
+        if self.vault_id.is_none() {
+            let source: [u8; 16] = conn.query_row(
+                "SELECT vault_id FROM vault_info WHERE singleton=1",
+                [],
+                |row| row.get(0),
+            )?;
+            self.vault_id = Some(Uuid::from_bytes(source));
+        }
+        Ok(())
+    }
+
     fn append(&mut self, group: &str, mut values: Vec<Value>) {
         if !values.is_empty() {
             self.groups
@@ -582,7 +595,16 @@ fn collect_scope(
                           WHERE c.story_id IN ids ORDER BY note_id",
         ),
     ] {
-        snapshot.select(conn, REFERENCES, kind, scope, select)?;
+        let mut rows = records(conn, kind, select, &uuid_list(scope))?;
+        if kind == "work_progress" {
+            // Nhãn đặt lẻ giữ nguyên dạng gói cũ, để bản app chưa có cột này còn đọc được.
+            for fields in rows.iter_mut().filter_map(Value::as_object_mut) {
+                if fields.get("batch_id").is_some_and(Value::is_null) {
+                    fields.remove("batch_id");
+                }
+            }
+        }
+        snapshot.append(REFERENCES, rows);
     }
     Ok(())
 }

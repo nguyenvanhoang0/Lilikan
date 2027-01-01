@@ -7,6 +7,7 @@ mod codec;
 pub mod commands;
 pub use codec::PubPackageCodec;
 mod corrections;
+mod edited;
 mod language;
 mod marks;
 mod progress;

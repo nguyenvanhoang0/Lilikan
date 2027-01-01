@@ -10,6 +10,7 @@
   import type { MenuItem } from "../../ui/overlay/menu";
   import ArchiveDialog from "./ArchiveDialog.svelte";
   import { newState } from "./browse-state";
+  import LanguageNames from "./LanguageNames.svelte";
   import { ProfileMerger } from "./merge";
   import MergeDialog from "./MergeDialog.svelte";
   import MergeLog from "./MergeLog.svelte";
@@ -58,6 +59,8 @@
   let wikiOff = $state(false);
   // Truyện đã bật Dữ kiện theo mốc; chưa đọc được cờ thì coi là chưa.
   let timed = $state(false);
+  // Truyện đã bật Thuật ngữ bản dịch; chưa đọc được cờ thì để bảng thuật ngữ trả lời.
+  let termsOn = $state(false);
   // Liên kết vừa bấm ở khung bên biến mất cùng hồ sơ cũ nên tiêu đề mới nhận focus. Khung mới mở thì focus vẫn ở bài.
   let followed = $state(false);
   let dialog = $state<"rename" | "names" | "types" | "merge" | "archive">();
@@ -84,11 +87,16 @@
         : scopeOf(scope_id, shared);
     // Không đọc được cờ thì để lõi quyết định khi ghi.
     const enabled = await commands.features
-      .read(target, ["wiki.prof", "wiki.time"])
-      .catch(() => ({ "wiki.prof": true, "wiki.time": false }));
+      .read(target, ["wiki.prof", "wiki.time", "lang.term"])
+      .catch(() => ({
+        "wiki.prof": true,
+        "wiki.time": false,
+        "lang.term": true,
+      }));
     if (!valid()) return;
     wikiOff = !enabled["wiki.prof"];
     timed = enabled["wiki.time"];
+    termsOn = enabled["lang.term"];
   }
 
   // Tag để chọn trong «Thêm tag…». Không đọc được thì tác giả vẫn gõ tên, lõi tự dùng lại tag cùng tên.
@@ -310,6 +318,22 @@
   {/if}
 {/snippet}
 
+{#snippet languages()}
+  <!-- Thuật ngữ không nhận hồ sơ Dùng chung. -->
+  {#if read && termsOn && !read.profile.shared}
+    <LanguageNames
+      profile={read.profile}
+      blocked={commands.readOnly()
+        ? t("loi.vault.read_only")
+        : wikiOff
+          ? t("loi.module.off")
+          : read.profile.archived
+            ? t("wiki_browse.archived")
+            : undefined}
+    />
+  {/if}
+{/snippet}
+
 {#snippet tagRow()}
   {#if read}
     <ProfileTags
@@ -361,6 +385,7 @@
     focusTitle={beside === undefined || followed}
     oncommand={beside ? undefined : run}
     lines={beside ? undefined : lines}
+    languages={beside ? undefined : languages}
     onretry={retry}
     error={hidden ? undefined : error}
   />

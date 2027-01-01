@@ -239,7 +239,13 @@ pub(crate) mod tests {
                     app,
                     directory.join("data"),
                     crate::state::HomeFolders::default(),
-                    crate::state::Pickers::default(),
+                    crate::Pickers {
+                        folder: Box::new(|| None),
+                        zip: Box::new(|| None),
+                        image: Box::new(|| None),
+                        save: Box::new(|_| None),
+                        manuscripts: Box::new(|| None),
+                    },
                     Instant::now(),
                 )?;
                 create_main_window(app.handle())?;
