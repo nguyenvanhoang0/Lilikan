@@ -88,14 +88,14 @@ Giảm số ca để lấy thời gian.
 
 ## Bàn giao
 
-- **Đã đọc** 2/2. Đọc thêm: `storage/template.rs` và bộ thử của nó, `opening.rs`, đoạn dựng kho ở `src-tauri/src/vault.rs` (chỗ phải nối khuôn).
+- **Đã đọc** 2/2. Đọc thêm `storage/template.rs`, `opening.rs`, `src-tauri/src/vault.rs` (chỗ nối khuôn).
 - **Nguyên nhân chính** Khuôn kho của P-C23 bỏ qua mọi ca `n1_vault`, còn bộ thử tích hợp và Tauri không có khuôn, nên ca nào cũng chạy lại toàn bộ migration.
 - **Đã xong**
-  - Ô 1: `n1_vault` dùng khuôn, trừ phần lưu trữ; ở đó chỉ ca về ảnh, việc nền, sự kiện, vòng đời, mốc dữ liệu dùng. Ca lượt mở, sổ, migration, khóa, mở lại vẫn dựng thật. Bộ thử tích hợp và Tauri dùng chung `tests/common/template.rs`; `vault_template.rs` so khuôn với kho thật.
+  - Ô 1: `n1_vault` dùng khuôn, trừ phần lưu trữ; ở đó chỉ ca về ảnh, việc nền, sự kiện, vòng đời, mốc dữ liệu dùng. Ca lượt mở, sổ, migration vẫn dựng thật. Bộ thử tích hợp và Tauri dùng chung `tests/common/template.rs`; `vault_template.rs` so khuôn với kho thật.
   - Ô 2: chờ 6,2 giây còn 0,3; chờ 15 giây còn 4.
   - Ô 5: thành ca `bundled_sqlite_includes_the_wal_reset_fix`; bỏ hai tệp `tools/test_bundled_sqlite.*`.
   - Ô 7: `tests/common/contract_sample.rs`.
-  - Ô 3, 4: không giảm lượng, không xóa hay gộp ca nào. Ca 138 mục của P-A64 giữ nguyên vì số đó ghi trong phiếu ấy.
+  - Ô 3, 4: không giảm lượng, không xóa hay gộp ca nào.
 - **Trước và sau** (máy bốn nhân, bốn luồng, cùng ca)
 
 | Nhóm | Ca | Trước | Sau |
@@ -107,7 +107,7 @@ Giảm số ca để lấy thời gian.
 
   Số của CI, từng hệ: ghi ở bình luận PR khi CI xong.
 - **Kiểm** Ở Linux: fmt, clippy, mọi bộ kiểm trong `docs/` và `tools/` đạt. Mười lượt liền, mỗi lượt 6.175 ca (sáu lượt một luồng, bốn lượt hai luồng), cùng kết quả. Sau khi lấy `main`, `cargo test` cả bộ chạy 24 phút 23 giây. Ba ca `rebuild_faults` cần tệp chỉ đọc đỏ khi chạy bằng root, trên mã cũ cũng vậy; chạy bằng người dùng thường thì đạt.
-- **Ca đỏ** Cố ý làm sai rồi chạy: hai lượt mở không chung hàng ghi, lượt gửi lại tính là hoạt động, khuôn chụp sau khi có Truyện, ngưỡng SQLite cao hơn. Năm ca liên quan đều đỏ đúng chỗ.
+- **Ca đỏ** Làm sai bốn chỗ (hàng ghi chung, lượt gửi lại, khuôn chụp muộn, ngưỡng SQLite): năm ca liên quan đều đỏ đúng chỗ.
 - **Chạm mã app** Một dòng `#[cfg(test)]` ở `src-tauri/src/vault.rs`, không vào bản phát hành.
 - **Tiêu hao** Một phiên; % hạn mức không đọc được.
 - **Còn mở** Người duyệt xem số Windows ở đợt gộp: PR không chạy Lõi Rust Windows.
