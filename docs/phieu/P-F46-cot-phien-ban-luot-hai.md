@@ -113,7 +113,8 @@ Ghi đã gửi cho ai (P-F48).
 - **Ngoài Phạm vi sửa:** bộ thử `n5_search/tests.rs`, `n5_search/tests/workflows.rs`, `workflows/rebuild.rs`, `n1_vault/import/tests/removed_versions.rs`; tệp ca `version_commands.json`.
 - **Chỗ lệch bản sao:** A24 mục 2, A3 F12: hộp Tạo có hai ô tên; hai lệnh của bản cũ nằm ở hàng riêng dưới đầu khung.
 - **Gặp Tập trung (P-E87):** dải báo của ca 12c cất theo các dải khác; ra khỏi Tập trung thì hai nút còn nguyên (có ca thử).
-- **Câu hỏi cho TL:** ngưỡng «nửa số tiếng» ở ca 8 có đúng ý «khác gần hết» không? Đang Tập trung ở ca 12c có cần giữ dải báo?
+- **TL đã trả lời 1/1 10:37:** ngưỡng «nửa số tiếng» ở ca 8 đúng ý; dải báo khi Tập trung và cổng chờ lưu của ô đổi tên do P-F95 nhận (ca 4d, 4c).
 - **Sửa theo duyệt vòng 1:** khung mở từ Tìm kiếm nay rời kết quả khi tác giả chọn bản để viết hay ghi phiên bản (`leaveSearch`). Ca đỏ trên mã cũ ở `search-b29.spec.js`: «Mở v2», tạo khi đang viết v2, tạo khi đang viết v1, đổi bản chính rồi nhận lại quyền sửa; «Viết bản này» là hồi quy. Hoàn tác lượt tạo trả cả tên cũ khi tên chỉ ghi được ở «Thử lại» (ca đỏ ở `versions-live.spec.js`). Thêm ca cho Kho sẵn sàng, Lưu trữ, ngôn ngữ khác.
-- **Gặp P-F25, P-E95 (lấy `main`):** hộp «Tạo phiên bản» hỏi khi rời màn nếu một trong hai ô tên có chữ mới. Ô đổi tên tại hàng (ca 9) tự lưu khi rời ô, chưa nối cổng chờ lưu: cho TL.
-- **Tiêu hao:** 4 phiên.
+- **Gặp P-F25, P-E95 (lấy `main`):** hộp «Tạo phiên bản» hỏi khi rời màn nếu một trong hai ô tên có chữ mới. Ô đổi tên tại hàng (ca 9) tự lưu khi rời ô, chưa nối cổng chờ lưu (P-F95).
+- **Sửa theo Quyết định TL 1/1 13:35:** «Mở ở khung Phụ» và «So sánh» chung một dòng cả khi cột có thanh cuộn. `.actions` ở `VersionsPanel.svelte`: khe ngang 8 → 4 px, lấn 8 px đệm phải của hàng. Phần dư đo ở 1.440 × 676: phông thường 7 → 19 px, DejaVu Sans 1 → 13 px. Ca «three versions fit…» đo cả ba hàng, đòi có thanh cuộn và dư từ 8 px; đỏ trên mã cũ ở cả hai phông.
+- **Tiêu hao:** 5 phiên.

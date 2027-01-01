@@ -585,7 +585,9 @@
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1) var(--space-2);
+    gap: var(--space-1);
+    /* Lấn phần đệm phải còn trống của hàng, để hai lệnh đọc vẫn chung dòng khi cột có thanh cuộn. */
+    margin-inline-end: calc(-1 * var(--space-2));
   }
 
   .actions span {

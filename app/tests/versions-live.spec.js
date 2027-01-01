@@ -459,6 +459,14 @@ const useWideFont = (page) =>
       '"DejaVu Sans", Verdana',
     ),
   );
+// Bề rộng thanh cuộn của vùng chứa cột Phiên bản; 0 khi cột không phải cuộn.
+const columnScrollbar = (page) =>
+  column(page).evaluate((element) => {
+    for (let box = element; box; box = box.parentElement)
+      if (getComputedStyle(box).overflowY === "auto")
+        return box.offsetWidth - box.clientWidth;
+    return 0;
+  });
 const frames = (page) => page.locator("[data-panel]:not([inert]) [data-frame]");
 const position = (page, text) => page.getByText(text, { exact: true });
 
@@ -796,10 +804,18 @@ for (const wideFont of [false, true]) {
       await type(page, ` Bản ${no}.`);
       await expect(row(page, no)).toContainText("Sửa lần cuối");
     }
+    // Ba hàng cao hơn cột, nên thanh cuộn lấy bớt bề rộng của hàng lệnh.
+    await expect.poll(() => columnScrollbar(page)).toBeGreaterThan(0);
     const box = (locator) => locator.boundingBox();
-    const open = await box(button(row(page, 1), "Mở ở khung Phụ"));
-    const compare = await box(button(row(page, 1), "So sánh"));
-    expect(compare.y).toBe(open.y);
+    for (const no of [1, 2, 3]) {
+      const open = await box(button(row(page, no), "Mở ở khung Phụ"));
+      const compare = await box(button(row(page, no), "So sánh"));
+      expect(compare.y).toBe(open.y);
+      // Phông trên Windows rộng hơn vài px: còn dư mới không đẩy «So sánh» xuống dòng.
+      const line = await box(row(page, no).locator(".actions"));
+      const spare = line.x + line.width - (compare.x + compare.width);
+      expect(spare).toBeGreaterThanOrEqual(8);
+    }
     // Ba phiên bản đều thấy tên, lúc sửa và hai lệnh đọc, không phải cuộn.
     for (const no of [3, 2, 1])
       for (const name of ["Mở ở khung Phụ", "So sánh"])
