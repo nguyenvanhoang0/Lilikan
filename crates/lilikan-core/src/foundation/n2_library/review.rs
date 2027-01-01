@@ -399,6 +399,11 @@ pub(crate) struct SavedReview {
     state: String,
     resolved_utc_ms: Option<UtcMs>,
 }
+impl SavedReview {
+    pub(crate) fn is_open(&self) -> bool {
+        self.state == "open"
+    }
+}
 
 /// Các việc mà app chưa thấy lý do hết ở một ngữ cảnh. Việc tác giả đã đánh dấu xong cũng ở đây, để
 /// biết khi nào lý do hết rồi trở lại.

@@ -134,45 +134,16 @@ fn check_active(
     Ok(())
 }
 
-/// Chỗ của một Chương khi chỉ đếm các Chương đang dùng, nửa mở. Chương ở Lưu trữ rộng bằng không,
-/// nằm giữa hai Chương kề: khoảng có biên ở đó vẫn phủ các Chương còn lại.
-pub(super) struct Place {
-    from: usize,
-    to: usize,
-    /// Thứ tự kể, tính cả Chương ở Lưu trữ.
-    row: usize,
-}
-pub(super) type Places = HashMap<Uuid, Place>;
-
-pub(super) fn places(tx: &Transaction, context: Uuid) -> Result<Places, AppError> {
-    let active = order(tx, context)?;
-    let mut q = tx.prepare(
-        "SELECT chapter_id FROM chapter_placements WHERE context_id=?1 ORDER BY
-            sort_key, chapter_id",
-    )?;
-    let mut next = 0;
-    q.query_map([context.as_bytes()], |row| uuid(row, 0))?
-        .enumerate()
-        .map(|(row, id)| {
-            let id = id?;
-            let from = next;
-            next += usize::from(active.contains_key(&id));
-            let to = next;
-            Ok((id, Place { from, to, row }))
-        })
-        .collect()
-}
-
 // Chương theo thứ tự N2. Chuyển hết Chương sang đầu vị trí kế tiếp.
-pub(super) fn interval(span: &Span, places: &Places) -> Option<(bool, f64, f64)> {
+pub(super) fn interval(span: &Span, order: &HashMap<Uuid, usize>) -> Option<(bool, f64, f64)> {
     let (start, end) = span.between()?;
     let (world, start) = match start {
-        Bound::Chapter(c) => (false, places.get(c)?.from as f64),
+        Bound::Chapter(c) => (false, *order.get(c)? as f64),
         Bound::World(t) => (true, *t),
         _ => return None,
     };
     let end = match end {
-        Bound::Chapter(c) if !world => places.get(c)?.to as f64,
+        Bound::Chapter(c) if !world => (*order.get(c)? + 1) as f64,
         Bound::World(t) if world => *t,
         Bound::Ongoing => f64::INFINITY,
         _ => return None,
@@ -180,7 +151,7 @@ pub(super) fn interval(span: &Span, places: &Places) -> Option<(bool, f64, f64)>
     (start < end).then_some((world, start, end))
 }
 
-/// Vị trí của Chương đang dùng. Chương ở Lưu trữ không có vị trí.
+/// Vị trí của Chương đang dùng. Chương ở Lưu trữ không có vị trí nên không tính là cùng lúc.
 pub(super) fn order(tx: &Transaction, context: Uuid) -> Result<HashMap<Uuid, usize>, AppError> {
     Ok(positions_of(&active_chapters(tx, context)?))
 }
@@ -206,12 +177,12 @@ pub(super) fn validate(
     if r.source == r.target {
         return Err(invalid_fields([("target_id", "self_reference")]));
     }
-    let places = places(tx, r.context)?;
+    let order = order(tx, r.context)?;
     if source == SpanSource::Submitted {
         for span in &r.spans {
             if let Some((Bound::Chapter(start), Bound::Chapter(end))) = span.between()
-                && let (Some(first), Some(last)) = (places.get(start), places.get(end))
-                && first.row > last.row
+                && let (Some(first), Some(last)) = (order.get(start), order.get(end))
+                && first > last
             {
                 return Err(invalid("spans"));
             }
@@ -305,7 +276,7 @@ pub(super) fn validate(
     let mut events = Vec::new();
     for (id, spans) in periods {
         for span in spans {
-            if let Some((axis, start, end)) = interval(&span, &places) {
+            if let Some((axis, start, end)) = interval(&span, &order) {
                 events.push((axis, start, 1_i32, id));
                 events.push((axis, end, -1, id));
             }

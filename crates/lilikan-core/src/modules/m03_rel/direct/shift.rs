@@ -37,7 +37,8 @@ enum Cause<'a> {
     Edited,
     /// Cảnh đổi chỗ: chỉ mở vì biên mất hoặc đảo.
     Scenes,
-    /// Chương đổi, kèm thứ tự đọc trước lượt dời.
+    /// Chương đổi, kèm thứ tự đọc trước lượt dời. Việc đang có ở quan hệ không bị động tới cũng
+    /// được xét, chỉ để đóng khi hết lý do.
     Chapters(Option<&'a [Uuid]>),
     /// Xét lại cả ngữ cảnh. Không biết mâu thuẫn hay chỗ hở do đâu nên không mở việc vì chúng.
     Rechecked,
@@ -310,6 +311,11 @@ impl Group {
         found
     }
 
+    /// Mọi lần giữ đều xếp được, tức biết chắc Chương nào trống, Chương nào trùng người.
+    fn settled(&self, order: &HashMap<Uuid, usize>) -> bool {
+        self.intervals(order).1
+    }
+
     /// Hai khoảng này có Chương trống ở giữa theo thứ tự đọc đã cho, không kể bên nào đứng trước.
     fn open_between(&self, order: &HashMap<Uuid, usize>, pair: &[Uuid; 2]) -> bool {
         let (all, _) = self.intervals(order);
@@ -344,7 +350,7 @@ impl Interval {
 
 /// Kết quả xét một quan hệ.
 enum Verdict {
-    /// Timeline tắt nên không xếp được biên cảnh: giữ việc như đang có.
+    /// Chưa biết chắc lý do còn hay hết, như khi Timeline tắt: giữ việc như đang có.
     Keep,
     Reason(Option<&'static str>),
 }
@@ -387,6 +393,15 @@ fn sync(
     cause: Cause,
     now: UtcMs,
 ) -> Result<(), AppError> {
+    let saved: HashMap<_, _> = relation_shift_reviews(tx, context)?
+        .into_iter()
+        .map(|r| (r.relation, r))
+        .collect();
+    let touched = ids;
+    let mut ids: BTreeSet<_> = touched.iter().copied().collect();
+    if matches!(cause, Cause::Chapters(_)) {
+        ids.extend(saved.keys());
+    }
     if ids.is_empty() {
         return Ok(());
     }
@@ -396,17 +411,11 @@ fn sync(
         Cause::Chapters(Some(old)) => Some(positions_of(old)),
         _ => None,
     };
-    // Chỗ hở đã báo, kể cả khi lý do khác đang che nó.
-    let reported_gaps: HashSet<_> = relation_shift_reviews(tx, context)?
-        .into_iter()
-        .filter(|r| r.was_gap || r.reason == GAP)
-        .map(|r| r.relation)
-        .collect();
     let mut rules = HashMap::new();
-    let mut ids: Vec<_> = ids.iter().copied().collect();
-    ids.sort();
     for id in ids {
-        let was_open = reported_gaps.contains(&id);
+        let touched = touched.contains(&id);
+        // Chỗ hở đã báo, kể cả khi lý do khác đang che nó.
+        let was_open = saved.get(&id).is_some_and(|r| r.was_gap || r.reason == GAP);
         let review = |profile, reason: Option<&str>| ShiftReview {
             scope,
             context,
@@ -450,6 +459,7 @@ fn sync(
                         was_open
                             || old
                                 .as_ref()
+                                .filter(|_| touched)
                                 .is_some_and(|old| !group.open_between(old, pair))
                     };
                     if groups.iter().any(|g| g.crowded(&order, id, max)) {
@@ -461,12 +471,20 @@ fn sync(
                     {
                         reason = Some(GAP);
                     }
+                    // Biên của bên kia đang cất thì chưa biết chắc là đã hết lý do.
+                    if !touched && reason.is_none() && !groups.iter().all(|g| g.settled(&order)) {
+                        continue;
+                    }
                 }
                 Verdict::Reason(reason)
             }
         };
         if let Verdict::Reason(reason) = verdict {
-            let open = reason.is_some_and(|reason| cause.may_open(reason));
+            // Quan hệ không bị động tới: việc tác giả đã đóng mà lý do còn thì để yên.
+            if !touched && reason.is_some() && saved.get(&id).is_none_or(|r| !r.saved.is_open()) {
+                continue;
+            }
+            let open = touched && reason.is_some_and(|reason| cause.may_open(reason));
             let profile = ends.first().copied().unwrap_or(r.source);
             review(profile, reason).sync(tx, reason, now, open)?;
         }

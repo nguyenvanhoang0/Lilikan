@@ -225,6 +225,99 @@ fn a_gap_needs_a_holding_on_both_sides() {
     assert_eq!(f.jobs(), []);
 }
 
+// Nghiệm thu P-G13 ca 7g, bất biến 4: dời biên của bên kia tới sát thì việc của bên này tự đóng.
+#[test]
+fn closing_the_gap_from_the_other_side_settles_the_job() {
+    for close in [
+        None,
+        Some(Fixture::dismiss as fn(&Fixture)),
+        Some(Fixture::finish),
+    ] {
+        let (f, _, sau) = letter(None);
+        f.shift(9, 14);
+        if let Some(close) = close {
+            close(&f);
+        }
+        f.shift(8, 9);
+        assert_eq!(f.jobs(), [f.job(sau, "done", "gap")]);
+        assert_eq!(f.settled_by_app(), 1);
+        // Hở lại do chính Ông Sáu thì báo lại, kể cả khi lần trước tác giả đã bỏ qua.
+        f.shift(9, 16);
+        assert_eq!(f.jobs(), [f.job(sau, "open", "gap")]);
+    }
+
+    // Dời lại gần nhưng còn hở Chương 13 thì việc giữ nguyên.
+    let (f, _, sau) = letter(None);
+    f.shift(9, 14);
+    f.shift(8, 13);
+    assert_eq!(f.jobs(), [f.job(sau, "open", "gap")]);
+}
+
+// Nghiệm thu P-G13 ca 7g, kề bên: Chương trống được dời đi hoặc cất, không quan hệ nào có biên ở đó.
+#[test]
+fn a_gap_without_chapters_left_settles_the_job() {
+    let (f, _, sau) = letter(None);
+    f.shift(9, 12);
+    assert_eq!(f.jobs(), [f.job(sau, "open", "gap")]);
+    f.lifecycle(10, true);
+    assert_eq!(f.jobs(), [f.job(sau, "open", "gap")]);
+    f.shift(11, 20);
+    assert_eq!(f.jobs(), [f.job(sau, "done", "gap")]);
+    // Lấy Chương 10 lại thì hở, nhưng không biên nào bị động tới nên không mở việc.
+    f.lifecycle(10, false);
+    assert_eq!(f.jobs(), [f.job(sau, "done", "gap")]);
+}
+
+// Nghiệm thu P-G13 ca 7g, kề bên: cất biên của bên kia thì chưa biết chắc nên việc giữ nguyên.
+#[test]
+fn archiving_the_other_boundary_keeps_the_job_until_it_is_known() {
+    let (f, hanh, sau) = letter(None);
+    f.shift(9, 14);
+    f.lifecycle(8, true);
+    let both = |hanh_state| {
+        [
+            f.job(sau, "open", "gap"),
+            f.job(hanh, hanh_state, "boundary_missing"),
+        ]
+    };
+    assert_eq!(f.jobs(), both("open"));
+    f.lifecycle(8, false);
+    assert_eq!(f.jobs(), both("done"));
+    // Các Chương trống đi hết trong lúc Chương 8 đang cất: lấy lại thì mới đóng.
+    f.lifecycle(8, true);
+    for chapter in 10..14 {
+        f.shift(chapter, 20);
+    }
+    assert_eq!(f.jobs(), both("open"));
+    f.lifecycle(8, false);
+    assert_eq!(f.first_job(), ("done".into(), "gap".into()));
+}
+
+// Nghiệm thu P-G13 ca 7g: quan hệ không bị động tới thì không có việc mới, việc đã bỏ qua không mở lại.
+#[test]
+fn an_untouched_relation_never_gets_or_reopens_a_job() {
+    let (f, hanh, sau) = letter(None);
+    f.shift(9, 14);
+    f.dismiss();
+    // Chương 8 ra sau Chương 9: hai người cùng giữ, chỉ Cha Hạnh có biên bị dời.
+    f.shift(8, 16);
+    assert_eq!(
+        f.jobs(),
+        [
+            f.job(sau, "dismissed", "gap"),
+            f.job(hanh, "open", "conflict")
+        ]
+    );
+    // Việc của Cha Hạnh vì trùng người; hết trùng mà hở thì chỉ Ông Sáu, bên bị dời, có việc.
+    let (f, hanh, sau) = letter(None);
+    f.shift(8, 11);
+    f.shift(9, 14);
+    assert_eq!(
+        f.jobs(),
+        [f.job(hanh, "done", "conflict"), f.job(sau, "open", "gap")]
+    );
+}
+
 // Nghiệm thu P-G13 ca 7d: hở sẵn từ Chương 10 đến 13.
 #[test]
 fn an_open_place_that_was_already_there_is_silent() {
