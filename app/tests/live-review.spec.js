@@ -1,3 +1,4 @@
+// nhóm: review-queue
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { sampleIpc } from "./support/sample-ipc.js";
@@ -388,6 +389,7 @@ test("read only disables commands and a missing chapter loses its action", async
 for (const width of [840, 1280])
   test(
     "A26 aligned columns, controls and row height at " + width,
+    { tag: width === 840 ? [] : "@lap" },
     async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       await open(page, [

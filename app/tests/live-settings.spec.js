@@ -1,3 +1,4 @@
+// nhóm: settings-general
 import { expect, test } from "@playwright/test";
 import { pageWidth } from "./support/page-scroll.js";
 import { readFileSync } from "node:fs";
@@ -184,40 +185,42 @@ test("reads a license with the keyboard alone", async ({ page }) => {
 });
 
 for (const width of [1100, 1440])
-  test(`opens the license list quickly and without overflow at ${width}`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await group(page, "Trợ giúp").click();
-    const button = row(page, "software_license").locator("button");
-    // Lấy lần nhanh nhất trong ba lần mở: đo phần của màn, không đo lúc máy đang bận chạy ca khác.
-    const elapsed = [];
-    for (let turn = 0; turn < 3; turn++) {
-      if (turn > 0) {
-        await page.keyboard.press("Escape");
-        await expect(dialog(page)).toHaveCount(0);
+  test(
+    `opens the license list quickly and without overflow at ${width}`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await group(page, "Trợ giúp").click();
+      const button = row(page, "software_license").locator("button");
+      // Lấy lần nhanh nhất trong ba lần mở: đo phần của màn, không đo lúc máy đang bận chạy ca khác.
+      const elapsed = [];
+      for (let turn = 0; turn < 3; turn++) {
+        if (turn > 0) {
+          await page.keyboard.press("Escape");
+          await expect(dialog(page)).toHaveCount(0);
+        }
+        elapsed.push(
+          await button.evaluate(async (node, count) => {
+            const start = performance.now();
+            node.click();
+            // Chờ một khung hình trước khi đếm, để không đếm nhầm danh sách của lần mở trước.
+            do await new Promise(requestAnimationFrame);
+            while (
+              document.querySelectorAll("dialog [role=option]").length < count
+            );
+            return performance.now() - start;
+          }, LICENSES.packages.length),
+        );
       }
-      elapsed.push(
-        await button.evaluate(async (node, count) => {
-          const start = performance.now();
-          node.click();
-          // Chờ một khung hình trước khi đếm, để không đếm nhầm danh sách của lần mở trước.
-          do await new Promise(requestAnimationFrame);
-          while (
-            document.querySelectorAll("dialog [role=option]").length < count
-          );
-          return performance.now() - start;
-        }, LICENSES.packages.length),
-      );
-    }
-    // Phiếu P-C39: dưới 200 ms trên Linux; máy Windows của CI không có hạn này.
-    if (process.platform === "linux")
-      expect(Math.min(...elapsed)).toBeLessThan(200);
-    const region = dialog(page).getByRole("region");
-    expect(
-      await region.evaluate((node) => node.scrollWidth - node.clientWidth),
-    ).toBe(0);
-  });
+      // Phiếu P-C39: dưới 200 ms trên Linux; máy Windows của CI không có hạn này.
+      if (process.platform === "linux")
+        expect(Math.min(...elapsed)).toBeLessThan(200);
+      const region = dialog(page).getByRole("region");
+      expect(
+        await region.evaluate((node) => node.scrollWidth - node.clientWidth),
+      ).toBe(0);
+    },
+  );
 test("retries before next choice and remembers page size", async ({ page }) => {
   const ipc = sampleIpc(page.evaluate.bind(page));
   await ipc.fail("cfgLocalSet", 1, "op.timeout");

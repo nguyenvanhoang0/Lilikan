@@ -1,3 +1,4 @@
+// nhóm: journey
 import { expect, test } from "@playwright/test";
 import { PARAMS } from "../src/lib/types/gen/params.ts";
 
@@ -377,40 +378,42 @@ test("500 sessions load on scroll without losing the focused row", async ({
 
 test.describe("layout", () => {
   for (const width of [1440, 1100])
-    test(`no sideways scroll or tiny target at ${width} px`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height: 900 });
-      await open(page);
-      await page.getByRole("radio", { name: "10–16/11" }).check();
-      const check = async () => {
-        const result = await page.evaluate(() => {
-          const root = document.querySelector("[data-scroll-pane]");
-          const small = [
-            ...document.querySelectorAll(
-              "[data-feature-frame] :is(button, label:has(input), input[type=text]), dialog[open] :is(button, input)",
-            ),
-          ]
-            .filter((node) => node.getClientRects().length > 0)
-            .map((node) => ({
-              text: node.textContent.trim() || node.ariaLabel,
-              box: node.getBoundingClientRect(),
-            }))
-            .filter(({ box }) => box.width < 24 || box.height < 24)
-            .map(({ text }) => text);
-          return { extra: root.scrollWidth - root.clientWidth, small };
-        });
-        expect(result).toEqual({ extra: 0, small: [] });
-      };
-      for (const name of ["Phiên", "Cột mốc", "Tiến độ", "Sản lượng"]) {
-        await tab(page, name).click();
-        if (name === "Cột mốc") await button(page, "Tạo cột mốc…").click();
+    test(
+      `no sideways scroll or tiny target at ${width} px`,
+      { tag: width === 1100 ? [] : "@lap" },
+      async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await open(page);
+        await page.getByRole("radio", { name: "10–16/11" }).check();
+        const check = async () => {
+          const result = await page.evaluate(() => {
+            const root = document.querySelector("[data-scroll-pane]");
+            const small = [
+              ...document.querySelectorAll(
+                "[data-feature-frame] :is(button, label:has(input), input[type=text]), dialog[open] :is(button, input)",
+              ),
+            ]
+              .filter((node) => node.getClientRects().length > 0)
+              .map((node) => ({
+                text: node.textContent.trim() || node.ariaLabel,
+                box: node.getBoundingClientRect(),
+              }))
+              .filter(({ box }) => box.width < 24 || box.height < 24)
+              .map(({ text }) => text);
+            return { extra: root.scrollWidth - root.clientWidth, small };
+          });
+          expect(result).toEqual({ extra: 0, small: [] });
+        };
+        for (const name of ["Phiên", "Cột mốc", "Tiến độ", "Sản lượng"]) {
+          await tab(page, name).click();
+          if (name === "Cột mốc") await button(page, "Tạo cột mốc…").click();
+          await check();
+        }
+        await page.goto("/#/p/journey-goal-sample?goals=1");
+        await button(page, "Mục tiêu viết…").click();
         await check();
-      }
-      await page.goto("/#/p/journey-goal-sample?goals=1");
-      await button(page, "Mục tiêu viết…").click();
-      await check();
-    });
+      },
+    );
 });
 
 test("Escape closes the layer first, then leaves the page", async ({

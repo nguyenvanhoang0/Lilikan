@@ -1,3 +1,4 @@
+// nhóm: chinh, studio-tabs
 // Soạn thảo nhớ tab và khung khi mở lại app (phiếu P-E68, Bảng ca), trên bộ lệnh mẫu. Dạng lưu và bộ ghi ở
 // `saved-layout.test.js`; tệp theo kho ở `src-tauri/src/tests/layout.rs`.
 import { expect, test } from "@playwright/test";

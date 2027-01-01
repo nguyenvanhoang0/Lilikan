@@ -1,3 +1,4 @@
+// nhóm: transfer, settings
 import { expect, test } from "@playwright/test";
 import { PARAMS } from "../src/lib/types/gen/params.ts";
 import { sampleIpc } from "./support/sample-ipc.js";

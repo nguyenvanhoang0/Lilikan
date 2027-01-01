@@ -1,3 +1,4 @@
+// nhóm: command-palette, studio-tabs
 // Bảng lệnh và Mở nhanh trong Soạn thảo thật (phiếu P-B96), trên bộ lệnh mẫu.
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";

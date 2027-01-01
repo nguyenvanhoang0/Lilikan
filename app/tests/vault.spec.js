@@ -1,3 +1,4 @@
+// nhóm: chinh, app
 import { expect, test } from "@playwright/test";
 
 // Nghiệm thu P-C10: màn Chưa mở kho do Hủy làm mất mốc của lần khởi động.

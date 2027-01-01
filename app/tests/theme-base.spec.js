@@ -1,3 +1,4 @@
+// nhóm: ui
 import { expect, test } from "@playwright/test";
 
 // Phông và màu chữ mặc định của cả app theo chủ đề: màn nào quên tự khai cũng không rơi về phông có chân, chữ đen
@@ -42,18 +43,20 @@ const strays = (page) =>
   });
 
 for (const theme of ["nga", "dark"])
-  test(`every page follows the font and text colour of theme ${theme}`, async ({
-    page,
-  }) => {
-    for (const [name, hash] of PAGES) {
-      await page.goto(`/${hash}`);
-      await page.evaluate((value) => {
-        document.documentElement.dataset.chuDe = value;
-      }, theme);
-      await expect(page.locator("h1, h2").first()).toBeVisible();
-      expect.soft(await strays(page), name).toEqual([]);
-    }
-  });
+  test(
+    `every page follows the font and text colour of theme ${theme}`,
+    { tag: theme === "nga" ? [] : "@lap" },
+    async ({ page }) => {
+      for (const [name, hash] of PAGES) {
+        await page.goto(`/${hash}`);
+        await page.evaluate((value) => {
+          document.documentElement.dataset.chuDe = value;
+        }, theme);
+        await expect(page.locator("h1, h2").first()).toBeVisible();
+        expect.soft(await strays(page), name).toEqual([]);
+      }
+    },
+  );
 
 test.describe("at 125 % scaling", () => {
   test.use({ deviceScaleFactor: 1.25 });

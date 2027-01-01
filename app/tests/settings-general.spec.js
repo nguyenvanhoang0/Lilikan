@@ -1,3 +1,4 @@
+// nhóm: settings-general
 import { expect, test } from "@playwright/test";
 import { initialSearch } from "../src/lib/features/search/results.ts";
 

@@ -1,3 +1,4 @@
+// nhóm: app, settings-general, transfer
 import { expect, test } from "@playwright/test";
 import { composite, contrast } from "./support/contrast.js";
 
@@ -189,31 +190,33 @@ test("P-F22 row 2: Tìm kiếm and Cài đặt keep their own current item", asy
 });
 
 for (const width of [1440, 820]) {
-  test(`P-F22 rows 3 and 5: items before a vault opens say why at ${width} px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto(VAULT_CLOSED);
-    // «Trợ giúp» mở được khi chưa có kho (phiếu P-F70), nên không có lý do.
-    for (const [name, reason, hint] of [
-      ["Cài đặt", "Mở kho trước", "Cài đặt. Mở kho trước"],
-      ["Trợ giúp", "", "Trợ giúp"],
-    ]) {
-      const item = closedItem(page, name);
-      const box = await item.boundingBox();
-      expect([box.width, box.height]).toEqual([40, 40]);
-      await expect(item).toHaveAccessibleDescription(reason);
-      await expect(tip(item)).toBeHidden();
+  test(
+    `P-F22 rows 3 and 5: items before a vault opens say why at ${width} px`,
+    { tag: width === 820 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(VAULT_CLOSED);
+      // «Trợ giúp» mở được khi chưa có kho (phiếu P-F70), nên không có lý do.
+      for (const [name, reason, hint] of [
+        ["Cài đặt", "Mở kho trước", "Cài đặt. Mở kho trước"],
+        ["Trợ giúp", "", "Trợ giúp"],
+      ]) {
+        const item = closedItem(page, name);
+        const box = await item.boundingBox();
+        expect([box.width, box.height]).toEqual([40, 40]);
+        await expect(item).toHaveAccessibleDescription(reason);
+        await expect(tip(item)).toBeHidden();
 
-      await tabTo(page, item);
-      await expectTipOnPage(page, item, hint);
-      await item.evaluate((node) => node.blur());
-      await item.hover();
-      await expectTipOnPage(page, item, hint);
-      await page.mouse.move(width - 1, 1);
-      await expect(tip(item)).toBeHidden();
-    }
-  });
+        await tabTo(page, item);
+        await expectTipOnPage(page, item, hint);
+        await item.evaluate((node) => node.blur());
+        await item.hover();
+        await expectTipOnPage(page, item, hint);
+        await page.mouse.move(width - 1, 1);
+        await expect(tip(item)).toBeHidden();
+      }
+    },
+  );
 }
 
 test("P-F22 row 4: logo and icons share one 20 px column", async ({ page }) => {

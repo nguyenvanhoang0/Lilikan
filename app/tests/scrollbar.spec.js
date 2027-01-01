@@ -1,3 +1,4 @@
+// nhóm: ui
 import { expect, test } from "@playwright/test";
 
 // Chromium headless tự ẩn thanh mặc định nếu giữ cờ này.

@@ -1,3 +1,4 @@
+// nhóm: structure, library
 import { expect, test } from "@playwright/test";
 import { pageWidth } from "./support/page-scroll.js";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
@@ -779,21 +780,23 @@ test("3,000 chapters: one read of the labels, and the gather box opens", async (
 });
 
 for (const width of [840, 1280])
-  test(`the gather button shares the heading row and nothing overflows at ${width} px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 720 });
-    await seed(page, { volumes: ["Một"], chapters: [[1], [0], [0]] });
-    await open(page, STORY_URL);
-    const heading = await page
-      .getByRole("heading", { name: "Chương ngoài Quyển" })
-      .boundingBox();
-    const button = await gatherButton(page).boundingBox();
-    expect(
-      Math.abs(heading.y + heading.height / 2 - button.y - button.height / 2),
-    ).toBeLessThan(6);
-    expect(button.x).toBeGreaterThan(heading.x + heading.width);
-    expect(await pageWidth(page)).toBe(
-      await page.evaluate(() => globalThis.innerWidth),
-    );
-  });
+  test(
+    `the gather button shares the heading row and nothing overflows at ${width} px`,
+    { tag: width === 840 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 720 });
+      await seed(page, { volumes: ["Một"], chapters: [[1], [0], [0]] });
+      await open(page, STORY_URL);
+      const heading = await page
+        .getByRole("heading", { name: "Chương ngoài Quyển" })
+        .boundingBox();
+      const button = await gatherButton(page).boundingBox();
+      expect(
+        Math.abs(heading.y + heading.height / 2 - button.y - button.height / 2),
+      ).toBeLessThan(6);
+      expect(button.x).toBeGreaterThan(heading.x + heading.width);
+      expect(await pageWidth(page)).toBe(
+        await page.evaluate(() => globalThis.innerWidth),
+      );
+    },
+  );

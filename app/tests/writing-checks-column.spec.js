@@ -1,3 +1,4 @@
+// nhóm: writing-checks, tool-rail
 import { expect, test } from "@playwright/test";
 import { borderContrast, SURFACES, THEMES } from "./support/border-contrast.js";
 import { paperName } from "./support/paper-name.js";

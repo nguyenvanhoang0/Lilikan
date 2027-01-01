@@ -1,3 +1,4 @@
+// nhóm: settings
 import { expect, test } from "@playwright/test";
 import {
   freezePageClock,

@@ -1,3 +1,4 @@
+// nhóm: settings-writing, settings-general, editor
 // Nhóm Soạn thảo của Cài đặt nối tới vùng viết thật (phiếu P-E57), trên bộ lệnh mẫu.
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
@@ -356,28 +357,32 @@ test("search finds the six writing settings and focuses the control", async ({
 });
 
 for (const width of [1440, 1100])
-  test(`the writing group fits ${width} px and locks when read-only`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await openWriting(page);
-    await applyText(page, "serif", "xlarge");
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    ).toBe(true);
-    await page.goto("/?vault=read-only#/settings");
-    await openWritingGroup(page);
-    await expect(row(page, "font_size").getByRole("combobox")).toBeDisabled();
-    for (const radio of await row(page, "spellcheck").getByRole("radio").all())
-      await expect(radio).toBeDisabled();
-    await expect(
-      row(page, "chapter_length").getByRole("textbox"),
-    ).toBeDisabled();
-    for (const radio of await row(page, "font").getByRole("radio").all())
-      await expect(radio).toBeDisabled();
-  });
+  test(
+    `the writing group fits ${width} px and locks when read-only`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await openWriting(page);
+      await applyText(page, "serif", "xlarge");
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      await page.goto("/?vault=read-only#/settings");
+      await openWritingGroup(page);
+      await expect(row(page, "font_size").getByRole("combobox")).toBeDisabled();
+      for (const radio of await row(page, "spellcheck")
+        .getByRole("radio")
+        .all())
+        await expect(radio).toBeDisabled();
+      await expect(
+        row(page, "chapter_length").getByRole("textbox"),
+      ).toBeDisabled();
+      for (const radio of await row(page, "font").getByRole("radio").all())
+        await expect(radio).toBeDisabled();
+    },
+  );
 const openWritingGroup = (page) =>
   page
     .locator("[data-settings-general] nav button")

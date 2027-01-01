@@ -1,3 +1,4 @@
+// nhóm: settings, library
 // P-G43: đặt tên kho mới, danh sách kho trên máy, dải «Đây là bản sao» và «Mở kho khác…».
 import { expect, test } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc";
@@ -334,24 +335,28 @@ test("a failed registry read is reported in the vault list", async ({
 });
 
 for (const width of [1100, 1440]) {
-  test(`the list and the strip fit at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await settings(page);
-    await restoreAs(page, "Kho cũ của bộ truyện dài Mùa gió chướng");
-    await button(dialog(page), "Mở kho mới").click();
-    const fits = async (target) => {
-      const box = await target.boundingBox();
-      expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width).toBeLessThanOrEqual(width);
-    };
-    await fits(strip(page));
-    const [notice, back] = await Promise.all([
-      strip(page).getByRole("paragraph").boundingBox(),
-      button(strip(page), "Về kho đang viết").boundingBox(),
-    ]);
-    expect(notice.x + notice.width).toBeLessThanOrEqual(back.x);
-    await page.goto("/#/settings/data");
-    for (const item of await vaults(page).getByRole("listitem").all())
-      await fits(item);
-  });
+  test(
+    `the list and the strip fit at ${width}px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await settings(page);
+      await restoreAs(page, "Kho cũ của bộ truyện dài Mùa gió chướng");
+      await button(dialog(page), "Mở kho mới").click();
+      const fits = async (target) => {
+        const box = await target.boundingBox();
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+      };
+      await fits(strip(page));
+      const [notice, back] = await Promise.all([
+        strip(page).getByRole("paragraph").boundingBox(),
+        button(strip(page), "Về kho đang viết").boundingBox(),
+      ]);
+      expect(notice.x + notice.width).toBeLessThanOrEqual(back.x);
+      await page.goto("/#/settings/data");
+      for (const item of await vaults(page).getByRole("listitem").all())
+        await fits(item);
+    },
+  );
 }

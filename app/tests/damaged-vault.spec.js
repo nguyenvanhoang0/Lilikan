@@ -1,3 +1,4 @@
+// nhóm: settings, library
 // Kho có bản làm việc hỏng: phục hồi đúng kho đó từ bản sao lưu trên máy (phiếu P-G11).
 import { expect, test } from "@playwright/test";
 import { pageWidth } from "./support/page-scroll.js";
@@ -463,22 +464,24 @@ test("P-G11 the previous backup place is asked about (10)", async ({
 });
 
 for (const width of [1000, 360]) {
-  test(`P-G11 the restore screens fit at ${width} px`, async ({
-    page,
-  }, info) => {
-    await page.setViewportSize({ width, height: 700 });
-    await page.goto("/?backup-workspace=damaged");
-    await expect(button(page, RESTORE)).toBeInViewport({ ratio: 1 });
-    await page.screenshot({ path: info.outputPath(`gate-${width}.png`) });
-    await button(page, RESTORE).click();
-    const dialog = page.getByRole("dialog");
-    await button(dialog, "Tiếp").click();
-    await expect(button(dialog, "Phục hồi")).toBeInViewport({ ratio: 1 });
-    await page.screenshot({ path: info.outputPath(`review-${width}.png`) });
-    await button(dialog, "Phục hồi").click();
-    const done = page.getByRole("dialog", { name: "Đã phục hồi" });
-    await expect(closing(done)).toBeInViewport({ ratio: 1 });
-    await page.screenshot({ path: info.outputPath(`done-${width}.png`) });
-    expect(await pageWidth(page)).toBe(width);
-  });
+  test(
+    `P-G11 the restore screens fit at ${width} px`,
+    { tag: width === 360 ? [] : "@lap" },
+    async ({ page }, info) => {
+      await page.setViewportSize({ width, height: 700 });
+      await page.goto("/?backup-workspace=damaged");
+      await expect(button(page, RESTORE)).toBeInViewport({ ratio: 1 });
+      await page.screenshot({ path: info.outputPath(`gate-${width}.png`) });
+      await button(page, RESTORE).click();
+      const dialog = page.getByRole("dialog");
+      await button(dialog, "Tiếp").click();
+      await expect(button(dialog, "Phục hồi")).toBeInViewport({ ratio: 1 });
+      await page.screenshot({ path: info.outputPath(`review-${width}.png`) });
+      await button(dialog, "Phục hồi").click();
+      const done = page.getByRole("dialog", { name: "Đã phục hồi" });
+      await expect(closing(done)).toBeInViewport({ ratio: 1 });
+      await page.screenshot({ path: info.outputPath(`done-${width}.png`) });
+      expect(await pageWidth(page)).toBe(width);
+    },
+  );
 }

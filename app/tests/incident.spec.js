@@ -1,3 +1,4 @@
+// nhóm: app
 import { expect, test } from "@playwright/test";
 import { borderContrast, SURFACES, THEMES } from "./support/border-contrast.js";
 import { sampleIpc } from "./support/sample-ipc.js";
@@ -128,206 +129,212 @@ async function markContrast(mark) {
 }
 
 for (const colorScheme of ["light", "dark"]) {
-  test.describe(colorScheme, () => {
-    test.use({ colorScheme, viewport: { width: 520, height: 570 } });
+  test.describe(
+    colorScheme,
+    { tag: colorScheme === "light" ? [] : "@lap" },
+    () => {
+      test.use({ colorScheme, viewport: { width: 520, height: 570 } });
 
-    // Nghiệm thu P-B21 hình 2a: giữ đúng lệnh Viết tiếp trong lúc trang vừa tải lại.
-    test("shows the reopening screen while reading the resume point", async ({
-      page,
-    }) => {
-      await mockIncident(page);
-      await page.goto("/");
-      await createChapter(page);
-      await page.evaluate(() => history.replaceState(null, "", "/"));
-      await setIncident(page, 1, "clean", true);
-      const ipc = sampleIpc(page.evaluate.bind(page));
-      await expect
-        .poll(() => ipc.held())
-        .toEqual([{ command: "edResumeGet", callNumber: 1 }]);
-      await expect(
-        page.getByText("Đang mở lại chỗ bạn đang viết…"),
-      ).toBeVisible();
-      await expect(banner(page, restored)).toHaveCount(0);
-      expect(
-        await markContrast(page.locator(".opening .mark")),
-      ).toBeGreaterThanOrEqual(4.5);
-      await ipc.release("edResumeGet", 1);
-      await expect(editor(page)).toContainText("Bản thảo đã lưu");
-    });
-
-    // Nghiệm thu P-B21 hình 2b: dải trên vùng viết không chặn chữ và trả focus.
-    test("keeps a nonblocking recovery notice until dismissed", async ({
-      page,
-    }) => {
-      await mockIncident(page);
-      await page.goto("/");
-      await createChapter(page);
-      await page.evaluate(() => history.replaceState(null, "", "/"));
-      await setIncident(page, 1, "clean");
-      await expect(editor(page)).toContainText("Bản thảo đã lưu");
-      const notice = banner(page, restored);
-      await expect(notice).toBeVisible();
-      await above(notice, editor(page));
-      await expect(notice).toContainText("theo lần lưu gần nhất");
-      await notice.getByRole("button", { name: "Xem chi tiết" }).click();
-      await expect
-        .poll(() => page.evaluate(() => window.incidentLogsOpened))
-        .toBe(true);
-      await page.clock.install();
-      await page.clock.fastForward(60_000);
-      await expect(notice).toBeVisible();
-      await editor(page).press("End");
-      await page.keyboard.type(" tiếp");
-      await expect(editor(page)).toContainText("tiếp");
-      await notice.getByRole("button", { name: "Đã hiểu" }).click();
-      await expect(notice).toHaveCount(0);
-      await expect(editor(page)).toBeFocused();
-    });
-
-    test("puts the forced-close notice at the top of the library only once", async ({
-      page,
-    }) => {
-      await mockIncident(page);
-      await page.goto("/");
-      const heading = page.getByRole("heading", {
-        name: "Thư viện",
-        exact: true,
+      // Nghiệm thu P-B21 hình 2a: giữ đúng lệnh Viết tiếp trong lúc trang vừa tải lại.
+      test("shows the reopening screen while reading the resume point", async ({
+        page,
+      }) => {
+        await mockIncident(page);
+        await page.goto("/");
+        await createChapter(page);
+        await page.evaluate(() => history.replaceState(null, "", "/"));
+        await setIncident(page, 1, "clean", true);
+        const ipc = sampleIpc(page.evaluate.bind(page));
+        await expect
+          .poll(() => ipc.held())
+          .toEqual([{ command: "edResumeGet", callNumber: 1 }]);
+        await expect(
+          page.getByText("Đang mở lại chỗ bạn đang viết…"),
+        ).toBeVisible();
+        await expect(banner(page, restored)).toHaveCount(0);
+        expect(
+          await markContrast(page.locator(".opening .mark")),
+        ).toBeGreaterThanOrEqual(4.5);
+        await ipc.release("edResumeGet", 1);
+        await expect(editor(page)).toContainText("Bản thảo đã lưu");
       });
-      await expect(heading).toBeVisible();
-      await expect(page.locator(".incident-banner")).toHaveCount(0);
-      await setIncident(page, 0, "forced_close");
-      const notice = banner(page, forced);
-      await expect(notice).toBeVisible();
-      await above(notice, heading);
-      await notice.getByRole("button", { name: "Đã hiểu" }).click();
-      await expect(notice).toHaveCount(0);
-      await page.reload();
-      await expect(heading).toBeVisible();
-      await expect(notice).toHaveCount(0);
-    });
 
-    test("keeps 2d at the startup chapter until navigation succeeds", async ({
-      page,
-    }) => {
-      await mockIncident(page);
-      await page.goto("/");
-      await createChapter(page);
-      await page.evaluate(() => history.replaceState(null, "", "/"));
-      await setIncident(page, 0, "forced_close");
-      const notice = banner(page, forced);
-      await expect(editor(page)).toContainText("Bản thảo đã lưu");
-      await expect(notice).toBeVisible();
-      await above(notice, editor(page));
+      // Nghiệm thu P-B21 hình 2b: dải trên vùng viết không chặn chữ và trả focus.
+      test("keeps a nonblocking recovery notice until dismissed", async ({
+        page,
+      }) => {
+        await mockIncident(page);
+        await page.goto("/");
+        await createChapter(page);
+        await page.evaluate(() => history.replaceState(null, "", "/"));
+        await setIncident(page, 1, "clean");
+        await expect(editor(page)).toContainText("Bản thảo đã lưu");
+        const notice = banner(page, restored);
+        await expect(notice).toBeVisible();
+        await above(notice, editor(page));
+        await expect(notice).toContainText("theo lần lưu gần nhất");
+        await notice.getByRole("button", { name: "Xem chi tiết" }).click();
+        await expect
+          .poll(() => page.evaluate(() => window.incidentLogsOpened))
+          .toBe(true);
+        await page.clock.install();
+        await page.clock.fastForward(60_000);
+        await expect(notice).toBeVisible();
+        await editor(page).press("End");
+        await page.keyboard.type(" tiếp");
+        await expect(editor(page)).toContainText("tiếp");
+        await notice.getByRole("button", { name: "Đã hiểu" }).click();
+        await expect(notice).toHaveCount(0);
+        await expect(editor(page)).toBeFocused();
+      });
 
-      await editor(page).press("End");
-      await page.keyboard.type(" thêm chữ");
-      await page.evaluate(() => {
-        window.lilikanSample.faults.push({
-          command: "edDocSave",
-          match: { save_kind: "session_end" },
-          hold: true,
-          code: "db.busy",
+      test("puts the forced-close notice at the top of the library only once", async ({
+        page,
+      }) => {
+        await mockIncident(page);
+        await page.goto("/");
+        const heading = page.getByRole("heading", {
+          name: "Thư viện",
+          exact: true,
         });
+        await expect(heading).toBeVisible();
+        await expect(page.locator(".incident-banner")).toHaveCount(0);
+        await setIncident(page, 0, "forced_close");
+        const notice = banner(page, forced);
+        await expect(notice).toBeVisible();
+        await above(notice, heading);
+        await notice.getByRole("button", { name: "Đã hiểu" }).click();
+        await expect(notice).toHaveCount(0);
+        await page.reload();
+        await expect(heading).toBeVisible();
+        await expect(notice).toHaveCount(0);
       });
-      const leave = page
-        .getByRole("navigation", { name: "Điều hướng chính" })
-        .getByRole("link", { name: "Thư viện" });
-      await leave.click();
-      const ipc = sampleIpc(page.evaluate.bind(page));
-      await expect
-        .poll(() => ipc.held())
-        .toEqual([{ command: "edDocSave", callNumber: 1 }]);
-      await expect(notice).toBeVisible();
-      await ipc.release("edDocSave", 1);
-      await expect(page.getByText("Kho đang bận")).toBeVisible();
-      await expect(editor(page)).toHaveAttribute("contenteditable", "true");
-      await expect(notice).toBeVisible();
 
-      await leave.click();
-      const library = page.getByRole("heading", {
-        name: "Thư viện",
-        exact: true,
+      test("keeps 2d at the startup chapter until navigation succeeds", async ({
+        page,
+      }) => {
+        await mockIncident(page);
+        await page.goto("/");
+        await createChapter(page);
+        await page.evaluate(() => history.replaceState(null, "", "/"));
+        await setIncident(page, 0, "forced_close");
+        const notice = banner(page, forced);
+        await expect(editor(page)).toContainText("Bản thảo đã lưu");
+        await expect(notice).toBeVisible();
+        await above(notice, editor(page));
+
+        await editor(page).press("End");
+        await page.keyboard.type(" thêm chữ");
+        await page.evaluate(() => {
+          window.lilikanSample.faults.push({
+            command: "edDocSave",
+            match: { save_kind: "session_end" },
+            hold: true,
+            code: "db.busy",
+          });
+        });
+        const leave = page
+          .getByRole("navigation", { name: "Điều hướng chính" })
+          .getByRole("link", { name: "Thư viện" });
+        await leave.click();
+        const ipc = sampleIpc(page.evaluate.bind(page));
+        await expect
+          .poll(() => ipc.held())
+          .toEqual([{ command: "edDocSave", callNumber: 1 }]);
+        await expect(notice).toBeVisible();
+        await ipc.release("edDocSave", 1);
+        await expect(page.getByText("Kho đang bận")).toBeVisible();
+        await expect(editor(page)).toHaveAttribute("contenteditable", "true");
+        await expect(notice).toBeVisible();
+
+        await leave.click();
+        const library = page.getByRole("heading", {
+          name: "Thư viện",
+          exact: true,
+        });
+        await expect(library).toBeVisible();
+        const noticeAtLibrary = await notice.count();
+        await page.getByRole("link", { name: /^Truyện chưa đặt tên/ }).click();
+        await expect(
+          page.getByRole("link", { name: "Chương chưa đặt tên" }),
+        ).toBeVisible();
+        await page
+          .getByRole("navigation", { name: "Điều hướng chính" })
+          .getByRole("link", { name: "Thư viện" })
+          .click();
+        await expect(library).toBeVisible();
+        await expect(notice).toHaveCount(0);
+        expect(noticeAtLibrary).toBe(0);
       });
-      await expect(library).toBeVisible();
-      const noticeAtLibrary = await notice.count();
-      await page.getByRole("link", { name: /^Truyện chưa đặt tên/ }).click();
-      await expect(
-        page.getByRole("link", { name: "Chương chưa đặt tên" }),
-      ).toBeVisible();
-      await page
-        .getByRole("navigation", { name: "Điều hướng chính" })
-        .getByRole("link", { name: "Thư viện" })
-        .click();
-      await expect(library).toBeVisible();
-      await expect(notice).toHaveCount(0);
-      expect(noticeAtLibrary).toBe(0);
-    });
 
-    test("uses recovery copy without save information when the resume point is absent", async ({
-      page,
-    }) => {
-      await mockIncident(page);
-      await page.goto("/");
-      await expect(
-        page.getByRole("heading", { name: "Thư viện", exact: true }),
-      ).toBeVisible();
-      await setIncident(page, 1, "clean");
-      await expect(banner(page, restored).getByRole("status")).toHaveText(
-        "Lilikan vừa mở lại giao diện vì phần hiển thị gặp lỗi. Phần chưa lưu trước đó có thể không còn.",
-      );
-    });
-
-    test("fits crash actions and applies accessible keyboard defaults", async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width: 520, height: 240 });
-      const actions = await captureIncidentActions(page);
-      await page.goto("/?incident=crash&count=2");
-      const dialog = page.getByRole("dialog", {
-        name: "Giao diện Lilikan gặp lỗi lặp lại",
+      test("uses recovery copy without save information when the resume point is absent", async ({
+        page,
+      }) => {
+        await mockIncident(page);
+        await page.goto("/");
+        await expect(
+          page.getByRole("heading", { name: "Thư viện", exact: true }),
+        ).toBeVisible();
+        await setIncident(page, 1, "clean");
+        await expect(banner(page, restored).getByRole("status")).toHaveText(
+          "Lilikan vừa mở lại giao diện vì phần hiển thị gặp lỗi. Phần chưa lưu trước đó có thể không còn.",
+        );
       });
-      await expect(dialog).toHaveAccessibleDescription(
-        /Phần đã lưu vẫn an toàn/,
-      );
-      const buttons = [
-        "Mở thư mục báo lỗi",
-        "Mở lại một lần nữa",
-        "Thoát Lilikan",
-      ];
-      for (const name of buttons) {
-        const button = dialog.getByRole("button", { name });
-        await expect(button).toBeVisible();
-        const box = await button.boundingBox();
-        expect(box.x).toBeGreaterThanOrEqual(0);
-        expect(box.x + box.width).toBeLessThanOrEqual(520);
-        expect(box.y + box.height).toBeLessThanOrEqual(240);
-      }
-      await expect(
-        dialog.getByRole("button", { name: "Thoát Lilikan" }),
-      ).toBeFocused();
-      await page.keyboard.press("Enter");
-      await expect.poll(() => actions).toEqual(["quit"]);
-      await page.keyboard.press("Escape");
-      await expect.poll(() => actions).toEqual(["quit", "close"]);
-    });
 
-    test("defaults to waiting for an unresponsive window", async ({ page }) => {
-      await page.setViewportSize({ width: 520, height: 240 });
-      const actions = await captureIncidentActions(page);
-      await page.goto("/?incident=unresponsive");
-      await expect(
-        page.getByRole("dialog", {
-          name: "Lilikan đang mở nhưng không phản hồi",
-        }),
-      ).toHaveAccessibleDescription(/lần lưu gần nhất/);
-      const wait = page.getByRole("button", { name: "Đợi thêm" });
-      await expect(wait).toBeFocused();
-      await page.keyboard.press("Enter");
-      await expect.poll(() => actions).toEqual(["wait"]);
-      await page.getByRole("button", { name: "Mở lại giao diện" }).click();
-      await expect.poll(() => actions).toEqual(["wait", "reload"]);
-    });
-  });
+      test("fits crash actions and applies accessible keyboard defaults", async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 520, height: 240 });
+        const actions = await captureIncidentActions(page);
+        await page.goto("/?incident=crash&count=2");
+        const dialog = page.getByRole("dialog", {
+          name: "Giao diện Lilikan gặp lỗi lặp lại",
+        });
+        await expect(dialog).toHaveAccessibleDescription(
+          /Phần đã lưu vẫn an toàn/,
+        );
+        const buttons = [
+          "Mở thư mục báo lỗi",
+          "Mở lại một lần nữa",
+          "Thoát Lilikan",
+        ];
+        for (const name of buttons) {
+          const button = dialog.getByRole("button", { name });
+          await expect(button).toBeVisible();
+          const box = await button.boundingBox();
+          expect(box.x).toBeGreaterThanOrEqual(0);
+          expect(box.x + box.width).toBeLessThanOrEqual(520);
+          expect(box.y + box.height).toBeLessThanOrEqual(240);
+        }
+        await expect(
+          dialog.getByRole("button", { name: "Thoát Lilikan" }),
+        ).toBeFocused();
+        await page.keyboard.press("Enter");
+        await expect.poll(() => actions).toEqual(["quit"]);
+        await page.keyboard.press("Escape");
+        await expect.poll(() => actions).toEqual(["quit", "close"]);
+      });
+
+      test("defaults to waiting for an unresponsive window", async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 520, height: 240 });
+        const actions = await captureIncidentActions(page);
+        await page.goto("/?incident=unresponsive");
+        await expect(
+          page.getByRole("dialog", {
+            name: "Lilikan đang mở nhưng không phản hồi",
+          }),
+        ).toHaveAccessibleDescription(/lần lưu gần nhất/);
+        const wait = page.getByRole("button", { name: "Đợi thêm" });
+        await expect(wait).toBeFocused();
+        await page.keyboard.press("Enter");
+        await expect.poll(() => actions).toEqual(["wait"]);
+        await page.getByRole("button", { name: "Mở lại giao diện" }).click();
+        await expect.poll(() => actions).toEqual(["wait", "reload"]);
+      });
+    },
+  );
 }
 
 // Nghiệm thu P-B92: màn mở lại đạt tương phản ≥ 4,5 : 1 ở cả sáu chủ đề theo màu fill của gáy sách.
@@ -814,47 +821,51 @@ async function openStory(page) {
 }
 
 for (const width of [1100, 1440]) {
-  test(`P-F28 row 3: every page keeps its place after a reload at ${width} px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 900 });
-    const story = await openStory(page);
-    for (const hash of [
-      "#/library",
-      story,
-      "#/search",
-      "#/settings",
-      "#/settings/data",
-      "#/p/wiki",
-      "#/p/timeline",
-      "#/p/archive",
-    ]) {
-      await page.evaluate((to) => history.replaceState(null, "", to), hash);
-      await setIncident(page, 1, "clean");
+  test(
+    `P-F28 row 3: every page keeps its place after a reload at ${width} px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const story = await openStory(page);
+      for (const hash of [
+        "#/library",
+        story,
+        "#/search",
+        "#/settings",
+        "#/settings/data",
+        "#/p/wiki",
+        "#/p/timeline",
+        "#/p/archive",
+      ]) {
+        await page.evaluate((to) => history.replaceState(null, "", to), hash);
+        await setIncident(page, 1, "clean");
+        const notice = banner(page, restored);
+        await expect(notice, hash).toHaveCount(1);
+        await expect(notice, hash).toBeVisible();
+        await expect(notice, hash).toContainText(LOST);
+        expect(new URL(page.url()).hash.split("?")[0], hash).toBe(hash);
+        await expect(editor(page), hash).toHaveCount(0);
+        const scroller = page.locator("[data-scroll-pane]");
+        const [box, content, pane] = await Promise.all(
+          [notice, page.getByRole("main").first(), scroller].map((locator) =>
+            locator.boundingBox(),
+          ),
+        );
+        expect(box.y, hash).toBeGreaterThanOrEqual(pane.y);
+        expect(box.y + box.height, hash).toBeLessThanOrEqual(content.y);
+        expect(box.x + box.width, hash).toBeLessThanOrEqual(
+          pane.x + pane.width,
+        );
+        expect(
+          await scroller.evaluate((el) => el.scrollWidth - el.clientWidth),
+          hash,
+        ).toBe(0);
+      }
       const notice = banner(page, restored);
-      await expect(notice, hash).toHaveCount(1);
-      await expect(notice, hash).toBeVisible();
-      await expect(notice, hash).toContainText(LOST);
-      expect(new URL(page.url()).hash.split("?")[0], hash).toBe(hash);
-      await expect(editor(page), hash).toHaveCount(0);
-      const scroller = page.locator("[data-scroll-pane]");
-      const [box, content, pane] = await Promise.all(
-        [notice, page.getByRole("main").first(), scroller].map((locator) =>
-          locator.boundingBox(),
-        ),
-      );
-      expect(box.y, hash).toBeGreaterThanOrEqual(pane.y);
-      expect(box.y + box.height, hash).toBeLessThanOrEqual(content.y);
-      expect(box.x + box.width, hash).toBeLessThanOrEqual(pane.x + pane.width);
-      expect(
-        await scroller.evaluate((el) => el.scrollWidth - el.clientWidth),
-        hash,
-      ).toBe(0);
-    }
-    const notice = banner(page, restored);
-    await notice.getByRole("button", { name: "Đã hiểu" }).click();
-    await expect(notice).toHaveCount(0);
-  });
+      await notice.getByRole("button", { name: "Đã hiểu" }).click();
+      await expect(notice).toHaveCount(0);
+    },
+  );
 }
 
 test("P-F28 row 3: a blank address and the editor still follow the resume point", async ({

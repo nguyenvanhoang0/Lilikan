@@ -1,3 +1,4 @@
+// nhóm: idea-capture, tool-rail
 // Ghi ý nhanh và cột Ý tưởng trong Soạn thảo thật (phiếu P-E29, Nghiệm thu), trên bộ lệnh mẫu.
 import { expect, test } from "@playwright/test";
 

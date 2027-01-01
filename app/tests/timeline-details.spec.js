@@ -1,3 +1,4 @@
+// nhóm: timeline
 // Các mục thêm ở Timeline (phiếu P-F27, Phần 2): HD-170, HD-174 đến HD-178, ba việc TL thêm, và «Đầu», «Cuối».
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";

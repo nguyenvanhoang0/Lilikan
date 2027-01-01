@@ -1,3 +1,4 @@
+// nhóm: archive, library
 import { readFile } from "node:fs/promises";
 import { pageWidth } from "./support/page-scroll.js";
 import { expect, test } from "@playwright/test";
@@ -781,19 +782,23 @@ test.describe("situations", () => {
 });
 
 for (const width of [1440, 1100])
-  test(`fits at ${width} px and works from the keyboard`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await open(page, [...batch(), ...drafts(40, NOW - 10)]);
-    await expect(rows(page)).toHaveCount(24);
-    const frame = await page.locator("[data-feature-frame]").boundingBox();
-    for (const target of [rows(page).nth(1), steps(page)]) {
-      const box = await target.boundingBox();
-      expect(box.x).toBeGreaterThanOrEqual(frame.x);
-      expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width);
-    }
-    const viewport = await page.evaluate(() => innerWidth);
-    expect(await pageWidth(page)).toBe(viewport);
-    await button(page, "Khôi phục Nháp 1").focus();
-    await page.keyboard.press("Enter");
-    await expect(button(page, "Khôi phục Nháp 2")).toBeFocused();
-  });
+  test(
+    `fits at ${width} px and works from the keyboard`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, [...batch(), ...drafts(40, NOW - 10)]);
+      await expect(rows(page)).toHaveCount(24);
+      const frame = await page.locator("[data-feature-frame]").boundingBox();
+      for (const target of [rows(page).nth(1), steps(page)]) {
+        const box = await target.boundingBox();
+        expect(box.x).toBeGreaterThanOrEqual(frame.x);
+        expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width);
+      }
+      const viewport = await page.evaluate(() => innerWidth);
+      expect(await pageWidth(page)).toBe(viewport);
+      await button(page, "Khôi phục Nháp 1").focus();
+      await page.keyboard.press("Enter");
+      await expect(button(page, "Khôi phục Nháp 2")).toBeFocused();
+    },
+  );

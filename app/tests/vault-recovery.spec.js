@@ -1,3 +1,4 @@
+// nhóm: chinh, settings
 import { expect, test } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 
@@ -107,20 +108,22 @@ test("ca 8: rebuilding from the studio stays in the studio, also when it is dism
 });
 
 for (const width of [1440, 900]) {
-  test(`ca 8: the paused notice fits the status bar at ${width} px`, async ({
-    page,
-  }) => {
-    await start(page);
-    await write(page);
-    await page.setViewportSize({ width, height: 800 });
-    const bar = await page.locator("[data-status-bar]").boundingBox();
-    const notice = await paused(page).boundingBox();
-    const save = await page.locator("[data-status-save]").boundingBox();
-    expect(notice.x).toBeGreaterThanOrEqual(save.x + save.width);
-    expect(notice.x + notice.width).toBeLessThanOrEqual(bar.x + bar.width);
-    expect(notice.y).toBeGreaterThanOrEqual(bar.y);
-    expect(notice.y + notice.height).toBeLessThanOrEqual(bar.y + bar.height);
-  });
+  test(
+    `ca 8: the paused notice fits the status bar at ${width} px`,
+    { tag: width === 900 ? [] : "@lap" },
+    async ({ page }) => {
+      await start(page);
+      await write(page);
+      await page.setViewportSize({ width, height: 800 });
+      const bar = await page.locator("[data-status-bar]").boundingBox();
+      const notice = await paused(page).boundingBox();
+      const save = await page.locator("[data-status-save]").boundingBox();
+      expect(notice.x).toBeGreaterThanOrEqual(save.x + save.width);
+      expect(notice.x + notice.width).toBeLessThanOrEqual(bar.x + bar.width);
+      expect(notice.y).toBeGreaterThanOrEqual(bar.y);
+      expect(notice.y + notice.height).toBeLessThanOrEqual(bar.y + bar.height);
+    },
+  );
 }
 
 test("ca 8b: a separate destination is not paused, and Settings offers both ways back", async ({

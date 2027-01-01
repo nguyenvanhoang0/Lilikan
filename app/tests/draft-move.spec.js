@@ -1,3 +1,4 @@
+// nhóm: library
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";

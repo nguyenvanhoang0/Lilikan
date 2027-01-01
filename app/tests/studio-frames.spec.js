@@ -1,3 +1,4 @@
+// nhóm: chinh, studio-tabs
 // Soạn thảo thật chạy trong tab và khung (phiếu P-B95, Bảng ca), trên bộ lệnh mẫu. Thứ tự lệnh với khung giả ở
 // `edit-handover.test.js`; ở đây kiểm cùng các ca trên màn.
 import { expect, test } from "@playwright/test";

@@ -1,3 +1,4 @@
+// nhóm: resume, archive
 // Mở lại app: dải báo tự hết, chỗ đang viết đã vào Lưu trữ, và thanh trạng thái khi tên dài (phiếu P-F20, Bảng ca).
 import { expect, test } from "@playwright/test";
 import { paperName } from "./support/paper-name.js";
@@ -167,60 +168,63 @@ async function besideFirst(page, title) {
 }
 
 for (const width of [1100, 1440])
-  test(`P-F20 row 3: a long name is cut at ${width} px and the words stay`, async ({
-    page,
-  }) => {
-    await newStory(page);
-    await newChapter(page, "Một", "Chữ của Một.");
-    await page.getByRole("link", { name: /^(← |Về )/ }).click();
-    await newChapter(page, LONG, "Chữ của Hai.");
-    await besideFirst(page, "Một");
-    await page.keyboard.press("Control+t");
-    await page
-      .getByRole("tablist", { name: "Tab soạn thảo" })
-      .getByRole("tab")
-      .first()
-      .click();
-    await page.setViewportSize({ width, height: 900 });
-    await expect
-      .poll(() => visibleItems(page))
-      .toEqual(expect.arrayContaining(["edit_right", "main_version", "words"]));
-    const right = item(page, "edit_right").locator("[title]");
-    // Tab mang tên của chính tài liệu: tên chỉ ghi một lần, chú giải đủ tên.
-    await expect(right).toHaveText(`✎ Quyền sửa: ${LONG}`);
-    await expect(right).toHaveAttribute(
-      "title",
-      `Khung đang giữ quyền sửa: ${LONG}`,
-    );
-    await expect(item(page, "main_version").locator("[title]")).toHaveAttribute(
-      "title",
-      `Tab có khung Chính: ${LONG}`,
-    );
-    // Không mục nào tràn thanh hay đè nhau.
-    const boxes = await page
-      .locator("[data-status-item]")
-      .evaluateAll((nodes) =>
-        nodes
-          .filter(
-            (node) =>
-              node.ownerDocument.defaultView.getComputedStyle(node)
-                .visibility === "visible",
-          )
-          .map((node) => node.getBoundingClientRect())
-          .map(({ left, right }) => ({ left, right })),
+  test(
+    `P-F20 row 3: a long name is cut at ${width} px and the words stay`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await newStory(page);
+      await newChapter(page, "Một", "Chữ của Một.");
+      await page.getByRole("link", { name: /^(← |Về )/ }).click();
+      await newChapter(page, LONG, "Chữ của Hai.");
+      await besideFirst(page, "Một");
+      await page.keyboard.press("Control+t");
+      await page
+        .getByRole("tablist", { name: "Tab soạn thảo" })
+        .getByRole("tab")
+        .first()
+        .click();
+      await page.setViewportSize({ width, height: 900 });
+      await expect
+        .poll(() => visibleItems(page))
+        .toEqual(
+          expect.arrayContaining(["edit_right", "main_version", "words"]),
+        );
+      const right = item(page, "edit_right").locator("[title]");
+      // Tab mang tên của chính tài liệu: tên chỉ ghi một lần, chú giải đủ tên.
+      await expect(right).toHaveText(`✎ Quyền sửa: ${LONG}`);
+      await expect(right).toHaveAttribute(
+        "title",
+        `Khung đang giữ quyền sửa: ${LONG}`,
       );
-    const outer = await bar(page).boundingBox();
-    expect(boxes.at(-1).right).toBeLessThanOrEqual(outer.x + outer.width);
-    boxes
-      .slice(1)
-      .forEach(({ left }, index) =>
-        expect(left).toBeGreaterThanOrEqual(boxes[index].right - 0.5),
-      );
-    for (const id of ["edit_right", "main_version"])
-      expect((await item(page, id).boundingBox()).width).toBeGreaterThanOrEqual(
-        159.5,
-      );
-  });
+      await expect(
+        item(page, "main_version").locator("[title]"),
+      ).toHaveAttribute("title", `Tab có khung Chính: ${LONG}`);
+      // Không mục nào tràn thanh hay đè nhau.
+      const boxes = await page
+        .locator("[data-status-item]")
+        .evaluateAll((nodes) =>
+          nodes
+            .filter(
+              (node) =>
+                node.ownerDocument.defaultView.getComputedStyle(node)
+                  .visibility === "visible",
+            )
+            .map((node) => node.getBoundingClientRect())
+            .map(({ left, right }) => ({ left, right })),
+        );
+      const outer = await bar(page).boundingBox();
+      expect(boxes.at(-1).right).toBeLessThanOrEqual(outer.x + outer.width);
+      boxes
+        .slice(1)
+        .forEach(({ left }, index) =>
+          expect(left).toBeGreaterThanOrEqual(boxes[index].right - 0.5),
+        );
+      for (const id of ["edit_right", "main_version"])
+        expect(
+          (await item(page, id).boundingBox()).width,
+        ).toBeGreaterThanOrEqual(159.5);
+    },
+  );
 
 test("P-F20 row 3: names shrink to 160 px, then items fold from the end, words and the version last", async ({
   page,

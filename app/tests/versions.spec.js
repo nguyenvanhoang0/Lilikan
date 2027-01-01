@@ -1,3 +1,4 @@
+// nhóm: versions
 import { expect, test } from "@playwright/test";
 
 // Cột Phiên bản, trang so sánh và đặt bản chính (phiếu P-B82), trên màn mẫu `#/p/versions-sample`.
@@ -200,34 +201,36 @@ const openWritten = async (page) => {
 };
 
 for (const width of [1440, 1100]) {
-  test(`the two panes are equal, scroll to the same paragraph and fit at ${width}px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 600 });
-    await openWritten(page);
-    const left = await box(pane(page, 0));
-    const right = await box(pane(page, 1));
-    expect(Math.abs(left.width - right.width)).toBeLessThan(1);
-    expect(left.y).toBe(right.y);
-    const overflow = () =>
-      page.evaluate(() => {
-        const { scrollWidth, clientWidth, scrollHeight, clientHeight } =
-          document.querySelector("[data-scroll-pane]");
-        return [scrollWidth - clientWidth, scrollHeight - clientHeight];
-      });
-    expect(await overflow()).toEqual([0, 0]);
+  test(
+    `the two panes are equal, scroll to the same paragraph and fit at ${width}px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 600 });
+      await openWritten(page);
+      const left = await box(pane(page, 0));
+      const right = await box(pane(page, 1));
+      expect(Math.abs(left.width - right.width)).toBeLessThan(1);
+      expect(left.y).toBe(right.y);
+      const overflow = () =>
+        page.evaluate(() => {
+          const { scrollWidth, clientWidth, scrollHeight, clientHeight } =
+            document.querySelector("[data-scroll-pane]");
+          return [scrollWidth - clientWidth, scrollHeight - clientHeight];
+        });
+      expect(await overflow()).toEqual([0, 0]);
 
-    // Chỗ 4: đoạn dời, có ở cả hai khung, giữa bản văn nên cả hai cùng cuộn được tới.
-    for (let step = 1; step < 4; step += 1) await next(page).click();
-    await expect(here(page, 0)).toContainText("Gió lặng đi một chút");
-    await expect(here(page, 1)).toContainText("Gió lặng đi một chút");
-    const tops = await Promise.all(
-      [0, 1].map(async (index) => (await box(here(page, index))).y),
-    );
-    expect(Math.abs(tops[0] - tops[1])).toBeLessThan(2);
-    expect(tops[0]).toBeGreaterThanOrEqual(left.y);
-    expect(tops[0]).toBeLessThan(left.y + left.height);
-  });
+      // Chỗ 4: đoạn dời, có ở cả hai khung, giữa bản văn nên cả hai cùng cuộn được tới.
+      for (let step = 1; step < 4; step += 1) await next(page).click();
+      await expect(here(page, 0)).toContainText("Gió lặng đi một chút");
+      await expect(here(page, 1)).toContainText("Gió lặng đi một chút");
+      const tops = await Promise.all(
+        [0, 1].map(async (index) => (await box(here(page, index))).y),
+      );
+      expect(Math.abs(tops[0] - tops[1])).toBeLessThan(2);
+      expect(tops[0]).toBeGreaterThanOrEqual(left.y);
+      expect(tops[0]).toBeLessThan(left.y + left.height);
+    },
+  );
 }
 
 test("a pane without the paragraph does not jump to the top", async ({

@@ -1,3 +1,4 @@
+// nhóm: editor, scene-forms
 // Gõ thẳng dấu ngoặc trong vùng viết (phiếu P-F75). Tên ca theo số ở Bảng ca của phiếu.
 import { expect, test } from "@playwright/test";
 

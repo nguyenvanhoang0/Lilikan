@@ -1,3 +1,4 @@
+// nhóm: editor
 // Dọn Soạn thảo, thanh nổi và menu chuột phải (phiếu P-F03), trên bộ lệnh mẫu. Tên ca: «1.n» là Bảng ca đầu,
 // «2.n» là Bảng ca của Phần 2.
 import { expect, test } from "@playwright/test";

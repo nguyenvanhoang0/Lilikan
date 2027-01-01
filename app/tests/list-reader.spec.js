@@ -1,3 +1,4 @@
+// nhóm: ui
 import { expect, test } from "@playwright/test";
 
 // Khung «danh sách và trang đọc» trên dữ liệu mẫu của catalog (phiếu P-F73): 90 Chương trong ba Quyển.

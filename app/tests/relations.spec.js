@@ -1,3 +1,4 @@
+// nhóm: relations
 import { expect, test } from "@playwright/test";
 
 // Tab Quan hệ của hồ sơ trên dữ liệu mẫu (phiếu P-E37).

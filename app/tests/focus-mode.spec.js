@@ -1,3 +1,4 @@
+// nhóm: studio-tabs, command-palette, tool-rail, resume
 // Chế độ Tập trung của Soạn thảo (phiếu P-E87, Bảng ca), trên bộ lệnh mẫu.
 import { expect, test } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
@@ -779,36 +780,38 @@ test("case 8: a running export shows as usual and never covers the way out", asy
 });
 
 for (const width of [1100, 1440])
-  test(`case 8: an undo toast works and stays clear of the exit at ${width} px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 600 });
-    await openLong(page);
-    await placeCaret(page, 40);
-    await page.keyboard.press("F11");
-    await entered(page);
-    await page.keyboard.press("Shift+End");
-    await button(
-      page.locator("[data-selection-bar]"),
-      "Tạo cảnh từ vùng chọn…",
-    ).click();
-    const dialog = page.locator("dialog[open]");
-    await button(dialog, "Tạo cảnh").click();
-    await expect(dialog).toHaveCount(0);
-    const toast = page.locator("[data-toast]");
-    await expect(button(toast, "Hoàn tác")).toBeVisible();
-    const [card, way] = [
-      await toast.boundingBox(),
-      await exit(page).boundingBox(),
-    ];
-    expect(
-      card.y + card.height <= way.y || card.x >= way.x + way.width,
-      JSON.stringify({ card, way }),
-    ).toBe(true);
-    await button(toast, "Hoàn tác").click();
-    await expect(page.locator("[data-scene-passage]")).toHaveCount(0);
-    await expect(exit(page)).toBeVisible();
-  });
+  test(
+    `case 8: an undo toast works and stays clear of the exit at ${width} px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 600 });
+      await openLong(page);
+      await placeCaret(page, 40);
+      await page.keyboard.press("F11");
+      await entered(page);
+      await page.keyboard.press("Shift+End");
+      await button(
+        page.locator("[data-selection-bar]"),
+        "Tạo cảnh từ vùng chọn…",
+      ).click();
+      const dialog = page.locator("dialog[open]");
+      await button(dialog, "Tạo cảnh").click();
+      await expect(dialog).toHaveCount(0);
+      const toast = page.locator("[data-toast]");
+      await expect(button(toast, "Hoàn tác")).toBeVisible();
+      const [card, way] = [
+        await toast.boundingBox(),
+        await exit(page).boundingBox(),
+      ];
+      expect(
+        card.y + card.height <= way.y || card.x >= way.x + way.width,
+        JSON.stringify({ card, way }),
+      ).toBe(true);
+      await button(toast, "Hoàn tác").click();
+      await expect(page.locator("[data-scene-passage]")).toHaveCount(0);
+      await expect(exit(page)).toBeVisible();
+    },
+  );
 
 test("case 8: the question before closing a tab shows, and its Esc closes only it", async ({
   page,
@@ -955,24 +958,26 @@ test("case 12: opening a screen from the command palette leaves focus mode", asy
 });
 
 for (const width of [1100, 1440])
-  test(`the foot line keeps its exit clear of the job cards at ${width} px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 600 });
-    await openLong(page);
-    await page.keyboard.press("F11");
-    await entered(page);
-    const box = await exit(page).boundingBox();
-    expect(box.x + box.width).toBeLessThan(width / 2);
-    expect(box.y + box.height).toBeLessThanOrEqual(600);
-    // Vùng viết trải hết khung để bấm chỗ trống cũng viết được (P-F01): đo bề rộng của dòng chữ.
-    const line = writing(page).locator(":scope > p").first();
-    const { width: paper } = await line.boundingBox();
-    await exit(page).click();
-    await left(page);
-    await expect(writing(page)).toBeFocused();
-    expect((await line.boundingBox()).width).toBeCloseTo(paper, 0);
-  });
+  test(
+    `the foot line keeps its exit clear of the job cards at ${width} px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 600 });
+      await openLong(page);
+      await page.keyboard.press("F11");
+      await entered(page);
+      const box = await exit(page).boundingBox();
+      expect(box.x + box.width).toBeLessThan(width / 2);
+      expect(box.y + box.height).toBeLessThanOrEqual(600);
+      // Vùng viết trải hết khung để bấm chỗ trống cũng viết được (P-F01): đo bề rộng của dòng chữ.
+      const line = writing(page).locator(":scope > p").first();
+      const { width: paper } = await line.boundingBox();
+      await exit(page).click();
+      await left(page);
+      await expect(writing(page)).toBeFocused();
+      expect((await line.boundingBox()).width).toBeCloseTo(paper, 0);
+    },
+  );
 
 test("closing an old version alone in its tab, in focus mode, goes back to writing", async ({
   page,

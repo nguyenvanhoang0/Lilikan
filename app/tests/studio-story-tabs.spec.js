@@ -1,3 +1,4 @@
+// nhóm: studio-tabs, journey, translation-terms
 // Hành trình viết và Thuật ngữ bản dịch là tab trong Soạn thảo (phiếu P-E99).
 import { expect, test } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
@@ -100,38 +101,46 @@ test.beforeEach(async ({ page }) => {
 });
 
 for (const width of [1100, 1440])
-  test(`case 1: ＋ and the palette open one tab for the story at ${width} px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await openChapter(page);
-    const address = page.url();
-    await openFromPlus(page, JOURNEY);
-    await expect(activeTab(page)).toHaveAccessibleName(JOURNEY);
-    await expect(panel(page).getByRole("tab", { name: "Phiên" })).toBeVisible();
-    await expect(panel(page).getByRole("heading", { level: 1 })).toHaveCount(0);
-    await expect(
-      panel(page).getByRole("button", { name: /^Quay lại( Truyện)?$/ }),
-    ).toHaveCount(0);
-    await expect(button(panel(page), "Mục tiêu viết…").first()).toBeVisible();
+  test(
+    `case 1: ＋ and the palette open one tab for the story at ${width} px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await openChapter(page);
+      const address = page.url();
+      await openFromPlus(page, JOURNEY);
+      await expect(activeTab(page)).toHaveAccessibleName(JOURNEY);
+      await expect(
+        panel(page).getByRole("tab", { name: "Phiên" }),
+      ).toBeVisible();
+      await expect(panel(page).getByRole("heading", { level: 1 })).toHaveCount(
+        0,
+      );
+      await expect(
+        panel(page).getByRole("button", { name: /^Quay lại( Truyện)?$/ }),
+      ).toHaveCount(0);
+      await expect(button(panel(page), "Mục tiêu viết…").first()).toBeVisible();
 
-    await openPalette(page, "thuat ngu");
-    await page.keyboard.press("Enter");
-    await expect(activeTab(page)).toHaveAccessibleName(TERMS);
-    await expect(panel(page).locator("[data-item]").first()).toBeVisible();
-    await expect(panel(page).getByRole("heading", { level: 1 })).toHaveCount(0);
-    expect(
-      await panel(page)
-        .locator(".view")
-        .evaluate((view) => view.scrollWidth <= view.clientWidth),
-    ).toBe(true);
+      await openPalette(page, "thuat ngu");
+      await page.keyboard.press("Enter");
+      await expect(activeTab(page)).toHaveAccessibleName(TERMS);
+      await expect(panel(page).locator("[data-item]").first()).toBeVisible();
+      await expect(panel(page).getByRole("heading", { level: 1 })).toHaveCount(
+        0,
+      );
+      expect(
+        await panel(page)
+          .locator(".view")
+          .evaluate((view) => view.scrollWidth <= view.clientWidth),
+      ).toBe(true);
 
-    await openPalette(page, "hanh trinh");
-    await page.keyboard.press("Enter");
-    await expect(activeTab(page)).toHaveAccessibleName(JOURNEY);
-    await expect(tabs(page)).toHaveCount(3);
-    expect(page.url()).toBe(address);
-  });
+      await openPalette(page, "hanh trinh");
+      await page.keyboard.press("Enter");
+      await expect(activeTab(page)).toHaveAccessibleName(JOURNEY);
+      await expect(tabs(page)).toHaveCount(3);
+      expect(page.url()).toBe(address);
+    },
+  );
 
 test("cases 2 and 3: one tab per story, named by story, kept when the frames are hidden", async ({
   page,

@@ -1,3 +1,4 @@
+// nhóm: scene-forms, tool-rail
 // Cột Timeline khi đọc lỗi, khi tô và khi kho chỉ đọc (phiếu P-F79, Phần 2). Số trong tên ca là hàng của Bảng ca.
 import { expect, test } from "@playwright/test";
 import { borderContrast, SURFACES, THEMES } from "./support/border-contrast.js";

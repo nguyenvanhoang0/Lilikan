@@ -1,3 +1,4 @@
+// nhóm: structure, library
 import { expect, test } from "@playwright/test";
 import { pageTop } from "./support/page-scroll.js";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
@@ -1372,41 +1373,43 @@ test("P-F06 8: the keyboard alone reorders; a read-only vault says why it cannot
 });
 
 for (const width of [1100, 1440])
-  test(`P-F06: group lines and the dimmed row fit at ${width} px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await seed(page, INTERLEAVED);
-    const long = "Bến cũ và những người ở lại sau mùa nước nổi ".repeat(6);
-    await page.evaluate(
-      ({ key, long }) => {
-        const state = JSON.parse(sessionStorage.getItem(key));
-        for (const index of [2, 3]) state.chapters[index].title = long;
-        sessionStorage.setItem(key, JSON.stringify(state));
-      },
-      { key: SAMPLE_KEY, long },
-    );
-    const inside = async (locator) => {
-      const list = await locator.locator("xpath=..").boundingBox();
-      for (const part of [locator, ...(await locator.locator("> *").all())]) {
-        const box = await part.boundingBox();
-        expect(box.x).toBeGreaterThanOrEqual(list.x);
-        expect(box.x + box.width).toBeLessThanOrEqual(list.x + list.width);
-        expect(
-          await part.evaluate((node) => node.scrollWidth - node.clientWidth),
-        ).toBeLessThanOrEqual(0);
-      }
-    };
-    await open(page, volumeUrl(1));
-    await inside(between(page));
-    // Tên ở dòng mờ thẳng cột với tên ở dòng thường.
-    const name = await between(page).getByRole("button").boundingBox();
-    const other = await row(page, "Tên 5").locator(".name").boundingBox();
-    expect(Math.abs(name.x - other.x)).toBeLessThanOrEqual(1);
-    await open(page, STORY_URL);
-    await expect(groupLines(page)).toHaveCount(3);
-    await inside(groupLines(page).nth(1));
-  });
+  test(
+    `P-F06: group lines and the dimmed row fit at ${width} px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await seed(page, INTERLEAVED);
+      const long = "Bến cũ và những người ở lại sau mùa nước nổi ".repeat(6);
+      await page.evaluate(
+        ({ key, long }) => {
+          const state = JSON.parse(sessionStorage.getItem(key));
+          for (const index of [2, 3]) state.chapters[index].title = long;
+          sessionStorage.setItem(key, JSON.stringify(state));
+        },
+        { key: SAMPLE_KEY, long },
+      );
+      const inside = async (locator) => {
+        const list = await locator.locator("xpath=..").boundingBox();
+        for (const part of [locator, ...(await locator.locator("> *").all())]) {
+          const box = await part.boundingBox();
+          expect(box.x).toBeGreaterThanOrEqual(list.x);
+          expect(box.x + box.width).toBeLessThanOrEqual(list.x + list.width);
+          expect(
+            await part.evaluate((node) => node.scrollWidth - node.clientWidth),
+          ).toBeLessThanOrEqual(0);
+        }
+      };
+      await open(page, volumeUrl(1));
+      await inside(between(page));
+      // Tên ở dòng mờ thẳng cột với tên ở dòng thường.
+      const name = await between(page).getByRole("button").boundingBox();
+      const other = await row(page, "Tên 5").locator(".name").boundingBox();
+      expect(Math.abs(name.x - other.x)).toBeLessThanOrEqual(1);
+      await open(page, STORY_URL);
+      await expect(groupLines(page)).toHaveCount(3);
+      await inside(groupLines(page).nth(1));
+    },
+  );
 
 test("P-F06: the place list of a 3,000-chapter story opens within 300 ms", async ({
   page,
@@ -1455,32 +1458,36 @@ test("an unknown volume shows the error state with a way back", async ({
 });
 
 for (const width of [1280, 840])
-  test(`rows, menu and the new buttons fit at ${width} px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 700 });
-    await seed(page, { ...MIXED, chapters: [...MIXED.chapters, 1] });
-    for (const url of [STORY_URL, volumeUrl(1)]) {
-      await open(page, url);
-      await expect(rows(page).first()).toBeVisible();
-      expect(
-        await page.evaluate(
-          () =>
-            document.querySelector("[data-scroll-pane]").scrollWidth -
-            document.querySelector("[data-scroll-pane]").clientWidth,
-        ),
-      ).toBe(0);
-      for (const shown of await rows(page).all()) {
-        const outer = await shown.boundingBox();
-        const button = await shown.locator("[data-more] button").boundingBox();
-        expect(outer.height).toBeGreaterThanOrEqual(44);
-        expect(button.width).toBeGreaterThanOrEqual(24);
-        expect(button.x + button.width).toBeLessThanOrEqual(
-          outer.x + outer.width,
-        );
+  test(
+    `rows, menu and the new buttons fit at ${width} px`,
+    { tag: width === 840 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 700 });
+      await seed(page, { ...MIXED, chapters: [...MIXED.chapters, 1] });
+      for (const url of [STORY_URL, volumeUrl(1)]) {
+        await open(page, url);
+        await expect(rows(page).first()).toBeVisible();
+        expect(
+          await page.evaluate(
+            () =>
+              document.querySelector("[data-scroll-pane]").scrollWidth -
+              document.querySelector("[data-scroll-pane]").clientWidth,
+          ),
+        ).toBe(0);
+        for (const shown of await rows(page).all()) {
+          const outer = await shown.boundingBox();
+          const button = await shown
+            .locator("[data-more] button")
+            .boundingBox();
+          expect(outer.height).toBeGreaterThanOrEqual(44);
+          expect(button.width).toBeGreaterThanOrEqual(24);
+          expect(button.x + button.width).toBeLessThanOrEqual(
+            outer.x + outer.width,
+          );
+        }
       }
-    }
-  });
+    },
+  );
 
 // Nghiệm thu P-G74 ca 1, 6: viết Quyển 3 trước; Chương đầu của Quyển 1 kể trước, số xem trước và thông báo đúng.
 test("P-G74: the first chapter of an empty volume takes its place in the volume order", async ({

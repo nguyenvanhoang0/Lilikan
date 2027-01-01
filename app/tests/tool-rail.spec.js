@@ -1,3 +1,4 @@
+// nhóm: tool-rail
 import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { createServer } from "vite";
@@ -763,43 +764,47 @@ export default [
 
 // P-E56 ca 14: nền rê làm nhãn mờ đi, nên chữ đậm lên theo. Số đo in ra để ghi Bàn giao.
 for (const theme of ["sang", "giay_am", "nga", "dong_co"])
-  test(`P-E56 case 14 a hovered tool label stays readable in ${theme}`, async ({
-    page,
-  }, testInfo) => {
-    await open(page);
-    await page.evaluate((value) => {
-      document.documentElement.dataset.chuDe = value;
-    }, theme);
-    const tool = rail(page).getByRole("button", { name: "Ghi chú" });
-    await tool.hover();
-    const ratio = await tool.evaluate((element) => {
-      const canvas = document.createElement("canvas");
-      const context = canvas.getContext("2d", { willReadFrequently: true });
-      const layers = [];
-      for (let node = element; node; node = node.parentElement)
-        layers.unshift(getComputedStyle(node).backgroundColor);
-      const paint = (color) => {
-        context.fillStyle = color;
-        context.fillRect(0, 0, 1, 1);
-        return context.getImageData(0, 0, 1, 1).data;
-      };
-      const luminance = ([...rgba]) =>
-        rgba.slice(0, 3).reduce((sum, channel, index) => {
-          const value = channel / 255;
-          const linear =
-            value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-          return sum + linear * [0.2126, 0.7152, 0.0722][index];
-        }, 0);
-      paint("white");
-      let background;
-      for (const color of layers) background = paint(color);
-      const base = luminance(background);
-      const ink = luminance(
-        paint(getComputedStyle(element.querySelector("span")).color),
-      );
-      return (Math.max(base, ink) + 0.05) / (Math.min(base, ink) + 0.05);
-    });
-    testInfo.annotations.push({ type: "contrast", description: `${ratio}` });
-    console.log(`contrast ${theme} ${ratio.toFixed(2)}`);
-    expect(ratio).toBeGreaterThanOrEqual(4.5);
-  });
+  test(
+    `P-E56 case 14 a hovered tool label stays readable in ${theme}`,
+    { tag: theme === "sang" ? [] : "@lap" },
+    async ({ page }, testInfo) => {
+      await open(page);
+      await page.evaluate((value) => {
+        document.documentElement.dataset.chuDe = value;
+      }, theme);
+      const tool = rail(page).getByRole("button", { name: "Ghi chú" });
+      await tool.hover();
+      const ratio = await tool.evaluate((element) => {
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        const layers = [];
+        for (let node = element; node; node = node.parentElement)
+          layers.unshift(getComputedStyle(node).backgroundColor);
+        const paint = (color) => {
+          context.fillStyle = color;
+          context.fillRect(0, 0, 1, 1);
+          return context.getImageData(0, 0, 1, 1).data;
+        };
+        const luminance = ([...rgba]) =>
+          rgba.slice(0, 3).reduce((sum, channel, index) => {
+            const value = channel / 255;
+            const linear =
+              value <= 0.04045
+                ? value / 12.92
+                : ((value + 0.055) / 1.055) ** 2.4;
+            return sum + linear * [0.2126, 0.7152, 0.0722][index];
+          }, 0);
+        paint("white");
+        let background;
+        for (const color of layers) background = paint(color);
+        const base = luminance(background);
+        const ink = luminance(
+          paint(getComputedStyle(element.querySelector("span")).color),
+        );
+        return (Math.max(base, ink) + 0.05) / (Math.min(base, ink) + 0.05);
+      });
+      testInfo.annotations.push({ type: "contrast", description: `${ratio}` });
+      console.log(`contrast ${theme} ${ratio.toFixed(2)}`);
+      expect(ratio).toBeGreaterThanOrEqual(4.5);
+    },
+  );

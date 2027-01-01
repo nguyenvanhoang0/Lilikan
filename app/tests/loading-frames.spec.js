@@ -1,3 +1,4 @@
+// nhóm: journey, library, progress, timeline, toolset, transfer
 // Sáu màn giữ khung khi đang tải hay đọc lỗi (phiếu P-F78). Lệnh đọc được giữ lại rồi mới trả, nên ca đo đúng lúc chờ.
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";
@@ -158,29 +159,32 @@ async function release(page) {
 
 for (const width of [1100, 1440])
   for (const screen of SCREENS) {
-    test(`P-F78 cases 1 to 8: ${screen.name} keeps its frame while loading at ${width} px`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height: 800 });
-      await open(
-        page,
-        screen.url,
-        each(screen.command, { hold: true }),
-        screen.prepare,
-      );
-      for (const item of screen.frame(page)) await expect(item).toBeVisible();
-      await expect(busy(page)).toContainText("Đang tải…");
-      for (const item of screen.dimmed(page)) await expect(item).toBeDisabled();
-      // Ô lọc đứng sẵn thì phải có chữ của lựa chọn đang áp.
-      for (const box of await pane(page).getByRole("combobox").all())
-        await expect(box.locator(".value")).toHaveText(/\S/);
-      await expect(page.locator("[data-count]")).toHaveCount(0);
-      const before = await places(screen.frame(page));
-      await release(page);
-      await expect(screen.ready(page)).toBeVisible();
-      await expect(busy(page)).toHaveCount(0);
-      expect(await places(screen.frame(page))).toEqual(before);
-    });
+    test(
+      `P-F78 cases 1 to 8: ${screen.name} keeps its frame while loading at ${width} px`,
+      { tag: width === 1100 ? [] : "@lap" },
+      async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await open(
+          page,
+          screen.url,
+          each(screen.command, { hold: true }),
+          screen.prepare,
+        );
+        for (const item of screen.frame(page)) await expect(item).toBeVisible();
+        await expect(busy(page)).toContainText("Đang tải…");
+        for (const item of screen.dimmed(page))
+          await expect(item).toBeDisabled();
+        // Ô lọc đứng sẵn thì phải có chữ của lựa chọn đang áp.
+        for (const box of await pane(page).getByRole("combobox").all())
+          await expect(box.locator(".value")).toHaveText(/\S/);
+        await expect(page.locator("[data-count]")).toHaveCount(0);
+        const before = await places(screen.frame(page));
+        await release(page);
+        await expect(screen.ready(page)).toBeVisible();
+        await expect(busy(page)).toHaveCount(0);
+        expect(await places(screen.frame(page))).toEqual(before);
+      },
+    );
   }
 
 for (const screen of SCREENS)

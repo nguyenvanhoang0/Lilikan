@@ -1,3 +1,4 @@
+// nhóm: writing-checks
 import { expect, test } from "@playwright/test";
 import { paperName } from "./support/paper-name.js";
 import { sampleIpc } from "./support/sample-ipc.js";
@@ -506,26 +507,28 @@ test("the tool also sits on the rail", async ({ page }) => {
 });
 
 for (const width of [240, 420, 460])
-  test(`at ${width} px nothing scrolls sideways and targets reach 24 px`, async ({
-    page,
-  }) => {
-    await open(page, `width=${width}`);
-    await button(checks(page), "Bỏ qua “gió” × 5").click();
-    await button(checks(page), "Sắp xếp và ẩn").click();
-    await button(checks(page), "Bỏ qua Câu 47 tiếng ở đoạn 9").click();
-    await button(dismissed(page), "Đã bỏ qua · 1").click();
-    const column = page.locator("aside", { has: checks(page) });
-    const size = await column.evaluate((element) => ({
-      overflow: element.scrollWidth - element.clientWidth,
-      small: [...element.querySelectorAll("button, label")]
-        .map((target) => {
-          const box = target.getBoundingClientRect();
-          return [target.textContent.trim(), box.width, box.height];
-        })
-        .filter(([, across, down]) => across < 24 || down < 24),
-    }));
-    expect(size).toEqual({ overflow: 0, small: [] });
-  });
+  test(
+    `at ${width} px nothing scrolls sideways and targets reach 24 px`,
+    { tag: width === 240 ? [] : "@lap" },
+    async ({ page }) => {
+      await open(page, `width=${width}`);
+      await button(checks(page), "Bỏ qua “gió” × 5").click();
+      await button(checks(page), "Sắp xếp và ẩn").click();
+      await button(checks(page), "Bỏ qua Câu 47 tiếng ở đoạn 9").click();
+      await button(dismissed(page), "Đã bỏ qua · 1").click();
+      const column = page.locator("aside", { has: checks(page) });
+      const size = await column.evaluate((element) => ({
+        overflow: element.scrollWidth - element.clientWidth,
+        small: [...element.querySelectorAll("button, label")]
+          .map((target) => {
+            const box = target.getBoundingClientRect();
+            return [target.textContent.trim(), box.width, box.height];
+          })
+          .filter(([, across, down]) => across < 24 || down < 24),
+      }));
+      expect(size).toEqual({ overflow: 0, small: [] });
+    },
+  );
 
 test("a frame from 460 px of content uses two columns", async ({ page }) => {
   const columns = () =>

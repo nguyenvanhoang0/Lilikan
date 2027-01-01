@@ -1,3 +1,4 @@
+// nhóm: ui
 import { expect, test } from "@playwright/test";
 import {
   cp,
@@ -52,38 +53,40 @@ for (const scheme of ["light", "dark"]) {
     // `sang` thử khi máy tối: ở máy sáng nó luôn trùng `sys` (P-B90).
     if (theme === "sang" && scheme === "light") continue;
     if (scheme === "dark" && theme !== "sys" && theme !== "sang") continue;
-    test(`keeps text contrast at 4.5:1 in ${theme} (${scheme} system)`, async ({
-      page,
-    }) => {
-      await page.emulateMedia({ colorScheme: scheme });
-      await page.goto("/#/catalog");
-      for (const layoutStyle of LAYOUT_STYLES) {
-        await page.evaluate(
-          ([chuDe, kieu]) => {
-            document.documentElement.dataset.chuDe = chuDe;
-            document.documentElement.dataset.kieu = kieu;
-          },
-          [theme, layoutStyle],
-        );
-        const pairs = [
-          ["--color-text", "--color-bg"],
-          ["--color-text", "--color-paper"],
-          ["--color-text-muted", "--color-bg"],
-          ["--color-text-muted", "--color-paper"],
-          ["--color-on-accent", "--color-accent"],
-          ["--color-error", "--color-bg"],
-          ["--color-error", "--color-error-bg"],
-          ["--color-warm", "--color-bg"],
-        ];
-        for (const [fg, bg] of pairs) {
-          const ratio = await contrast(page, fg, bg);
-          expect(
-            ratio,
-            `${fg} on ${bg} (${layoutStyle})`,
-          ).toBeGreaterThanOrEqual(4.5);
+    test(
+      `keeps text contrast at 4.5:1 in ${theme} (${scheme} system)`,
+      { tag: theme === "sang" ? [] : "@lap" },
+      async ({ page }) => {
+        await page.emulateMedia({ colorScheme: scheme });
+        await page.goto("/#/catalog");
+        for (const layoutStyle of LAYOUT_STYLES) {
+          await page.evaluate(
+            ([chuDe, kieu]) => {
+              document.documentElement.dataset.chuDe = chuDe;
+              document.documentElement.dataset.kieu = kieu;
+            },
+            [theme, layoutStyle],
+          );
+          const pairs = [
+            ["--color-text", "--color-bg"],
+            ["--color-text", "--color-paper"],
+            ["--color-text-muted", "--color-bg"],
+            ["--color-text-muted", "--color-paper"],
+            ["--color-on-accent", "--color-accent"],
+            ["--color-error", "--color-bg"],
+            ["--color-error", "--color-error-bg"],
+            ["--color-warm", "--color-bg"],
+          ];
+          for (const [fg, bg] of pairs) {
+            const ratio = await contrast(page, fg, bg);
+            expect(
+              ratio,
+              `${fg} on ${bg} (${layoutStyle})`,
+            ).toBeGreaterThanOrEqual(4.5);
+          }
         }
-      }
-    });
+      },
+    );
   }
 }
 

@@ -1,3 +1,4 @@
+// nhóm: archive
 import { expect, test } from "@playwright/test";
 
 // Lưu trữ, xóa và khôi phục trên dữ liệu mẫu (phiếu P-B80).
@@ -923,40 +924,44 @@ test.describe("geometry", () => {
   }
 
   for (const width of [1440, 1100]) {
-    test(`fits at ${width} px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 });
-      await openArchive(page);
-      expect(await overflow(page)).toBe(0);
-      expect(await smallTargets(frame(page))).toEqual([]);
-      // Không nút nào tràn khỏi hàng, và cột tiêu đề thẳng cột dữ liệu.
-      const cut = await rows(page).evaluateAll(
-        (items) =>
-          items.filter((item) => item.scrollWidth > item.clientWidth).length,
-      );
-      expect(cut).toBe(0);
-      const head = await page
-        .getByText("Vị trí cũ", { exact: true })
-        .boundingBox();
-      const place = await rows(page)
-        .first()
-        .locator("[data-place]")
-        .boundingBox();
-      expect(Math.abs(head.x - place.x)).toBeLessThan(1);
+    test(
+      `fits at ${width} px`,
+      { tag: width === 1100 ? [] : "@lap" },
+      async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await openArchive(page);
+        expect(await overflow(page)).toBe(0);
+        expect(await smallTargets(frame(page))).toEqual([]);
+        // Không nút nào tràn khỏi hàng, và cột tiêu đề thẳng cột dữ liệu.
+        const cut = await rows(page).evaluateAll(
+          (items) =>
+            items.filter((item) => item.scrollWidth > item.clientWidth).length,
+        );
+        expect(cut).toBe(0);
+        const head = await page
+          .getByText("Vị trí cũ", { exact: true })
+          .boundingBox();
+        const place = await rows(page)
+          .first()
+          .locator("[data-place]")
+          .boundingBox();
+        expect(Math.abs(head.x - place.x)).toBeLessThan(1);
 
-      await askWharf(page);
-      await expectBox(page, "Khôi phục");
-      await row(page, "Chậu mai của ông Bảy").hover();
-      await purge(page, "Chậu mai của ông Bảy").click();
-      await expectBox(page, "Xóa vĩnh viễn 26 mục");
+        await askWharf(page);
+        await expectBox(page, "Khôi phục");
+        await row(page, "Chậu mai của ông Bảy").hover();
+        await purge(page, "Chậu mai của ông Bảy").click();
+        await expectBox(page, "Xóa vĩnh viễn 26 mục");
 
-      await openVolume(page, 3);
-      expect(await overflow(page)).toBe(0);
-      expect(await smallTargets(frame(page))).toEqual([]);
-      await volumeCommand(page, 3, "Xóa Quyển");
-      await expectBox(page, KEEP_CONTENT);
-      await volumeCommand(page, 3, "Lưu trữ cả Quyển…");
-      await expectBox(page, "Lưu trữ 6 mục");
-    });
+        await openVolume(page, 3);
+        expect(await overflow(page)).toBe(0);
+        expect(await smallTargets(frame(page))).toEqual([]);
+        await volumeCommand(page, 3, "Xóa Quyển");
+        await expectBox(page, KEEP_CONTENT);
+        await volumeCommand(page, 3, "Lưu trữ cả Quyển…");
+        await expectBox(page, "Lưu trữ 6 mục");
+      },
+    );
   }
 
   test("200 attached items: both buttons stay visible at 1.100 px", async ({

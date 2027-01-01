@@ -1,3 +1,4 @@
+// nhóm: scene-forms
 import { expect, test } from "@playwright/test";
 
 // Cảnh ở nơi đang viết và Timeline độc lập trên dữ liệu mẫu (phiếu P-B71).
@@ -609,22 +610,28 @@ test.describe("geometry", () => {
   });
 
   for (const width of [240, 420]) {
-    test(`the column fills its parent at ${width} px`, async ({ page }) => {
-      await page.setViewportSize({ width: 1100, height: 900 });
-      await open(page, PAGE, `width=${width}`);
-      const aside = page.getByRole("complementary", { name: "Timeline" });
-      const outer = await boxOf(aside);
-      expect(outer.width).toBe(width);
-      const inner = await boxOf(panel(page));
-      const border = 1;
-      expect(inner.width).toBeCloseTo(width - border, 0);
-      const overflow = await page.evaluate(() => {
-        const root = document.querySelector("[data-scroll-pane]");
-        const column = document.querySelector("aside:has([data-scene-panel])");
-        return [root, column].map((el) => el.scrollWidth - el.clientWidth);
-      });
-      expect(overflow).toEqual([0, 0]);
-    });
+    test(
+      `the column fills its parent at ${width} px`,
+      { tag: width === 240 ? [] : "@lap" },
+      async ({ page }) => {
+        await page.setViewportSize({ width: 1100, height: 900 });
+        await open(page, PAGE, `width=${width}`);
+        const aside = page.getByRole("complementary", { name: "Timeline" });
+        const outer = await boxOf(aside);
+        expect(outer.width).toBe(width);
+        const inner = await boxOf(panel(page));
+        const border = 1;
+        expect(inner.width).toBeCloseTo(width - border, 0);
+        const overflow = await page.evaluate(() => {
+          const root = document.querySelector("[data-scroll-pane]");
+          const column = document.querySelector(
+            "aside:has([data-scene-panel])",
+          );
+          return [root, column].map((el) => el.scrollWidth - el.clientWidth);
+        });
+        expect(overflow).toEqual([0, 0]);
+      },
+    );
   }
 
   test("the column header keeps one row of small buttons at 280 px", async ({
