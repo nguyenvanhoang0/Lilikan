@@ -1,4 +1,4 @@
-# P-K34 · Phục hồi xong khi đang viết thì không mất chữ; lượt lỗi giữ đúng bản đã chọn
+# P-U01 · Phục hồi xong khi đang viết thì không mất chữ; lượt lỗi giữ đúng bản đã chọn
 
 - **Tạo lúc** 2027-01-01 22:55 (UTC+07:00)
 - **Ảnh hưởng đến** Phục hồi toàn Thư viện, danh sách kho.
@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K34`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U01`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
