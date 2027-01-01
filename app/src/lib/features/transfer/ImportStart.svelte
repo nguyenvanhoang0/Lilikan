@@ -3,6 +3,7 @@
   import { t } from "../../i18n/translate";
   import type { AppError } from "../../types/gen/AppError";
   import type { VaultImportSource } from "../../types/gen/VaultImportSource";
+  import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import Pane from "./Pane.svelte";
   import type { MapTransferError } from "./transfer";
@@ -10,14 +11,19 @@
   interface Props {
     // Lỗi của gói vừa chọn; chọn lại là lối đi tiếp.
     error: AppError | null;
+    // Kho chỉ đọc vẫn chọn được gói để xem trước, nhưng phải biết từ đầu là chưa nhập được.
+    readOnly: boolean;
     mapError: MapTransferError;
     onpick: (source: VaultImportSource) => void;
     onback: () => void;
   }
 
-  let { error, mapError, onpick, onback }: Props = $props();
+  let { error, readOnly, mapError, onpick, onback }: Props = $props();
 </script>
 
+{#if readOnly}
+  <div class="notice"><ViewStateNotice state="read_only" /></div>
+{/if}
 <Pane title={t("transfer.import.title")}>
   <p>{t("transfer.import.lead")}</p>
   {#if error}
@@ -38,6 +44,10 @@
 </Pane>
 
 <style>
+  .notice {
+    margin-block-end: var(--space-4);
+  }
+
   .error {
     color: var(--color-error);
   }

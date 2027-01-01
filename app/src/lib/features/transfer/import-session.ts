@@ -58,6 +58,8 @@ export class ImportSession {
   #current: ImportState;
   #package: Package | null = null;
   #run: Run | null = null;
+  // Loại hộp chọn vừa dùng, để «Chọn tệp khác…» mở lại đúng loại đó.
+  #source: VaultImportSource = "zip";
   // Lượt kiểm gói đang chờ; lượt khác hay đổi kho thì kết quả của nó bị bỏ.
   #check: symbol | null = null;
   #notify: () => void = () => undefined;
@@ -79,7 +81,13 @@ export class ImportSession {
   }
 
   pick(source: VaultImportSource): void {
+    this.#source = source;
     void this.#preview(null, source);
+  }
+
+  // Chọn gói khác thay gói đang xem; hủy hộp thì về bước đầu.
+  pickAgain(): void {
+    void this.#preview(null, this.#source);
   }
 
   // Kiểm lại đúng gói đang xem, không mở hộp chọn.
