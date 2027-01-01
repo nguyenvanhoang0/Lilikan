@@ -13,6 +13,7 @@ import {
   cfgDiagMark,
   cfgIncidentGet,
   cfgScopeGet,
+  cfgScopeSet,
   cfgToolsChange,
   cfgToolsGet,
   edDocCreate,
@@ -359,6 +360,7 @@ export interface WritingCommands {
   readonly cfgIncidentGet: typeof cfgIncidentGet;
   readonly cfgActivityMark: typeof cfgActivityMark;
   readonly cfgScopeGet: typeof cfgScopeGet;
+  readonly cfgScopeSet: typeof cfgScopeSet;
   readonly cfgToolsChange: typeof cfgToolsChange;
   readonly cfgToolsGet: typeof cfgToolsGet;
   readonly wikiCitationList: typeof wikiCitationList;
@@ -539,6 +541,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   libProgressRevoke,
   cfgActivityMark,
   cfgScopeGet,
+  cfgScopeSet,
   cfgToolsChange,
   cfgToolsGet,
   wikiCitationList,

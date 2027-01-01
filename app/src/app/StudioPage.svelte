@@ -143,6 +143,8 @@
   } from "./doc-pane";
   import { snapshotText } from "./doc-text";
   import DocPane from "./DocPane.svelte";
+  import { storyQuotes } from "./story-quotes.svelte";
+  import { storySettingsVersion } from "../lib/bridge/story-settings";
   import StudioStatus from "./StudioStatus.svelte";
   import type { Route } from "./router";
   import type { StudioStatusOptions } from "./studio-status";
@@ -789,6 +791,7 @@
   $effect(() => {
     void version;
     void chapterReads;
+    void storySettingsVersion();
     const keys = JSON.parse(storyKeys) as string[];
     let stopped = false;
     void Promise.all(
@@ -847,6 +850,17 @@
       stopped = true;
     };
   });
+
+  const storyIds = $derived(
+    (JSON.parse(storyKeys) as string[])
+      .map((key) => (JSON.parse(key) as [string, string])[1])
+      .join(" "),
+  );
+  const quoteStyleOf = storyQuotes(
+    untrack(() => commands),
+    () => storyIds,
+    () => version,
+  );
 
   function chapterNames(chapter: Pick<Chapter, "title" | "chapter_no">) {
     const title = chapter.title || t("library.chapter.untitled");
@@ -920,7 +934,8 @@
       home.kind === "chapter"
         ? (chapters.get(chapterKey(doc.context_id, home.story_id)) ?? [])
         : [];
-    const number = list.find(({ doc_id }) => doc_id === doc.doc_id)?.chapter_no;
+    const listed = list.find(({ doc_id }) => doc_id === doc.doc_id);
+    const number = listed?.chapter_no;
     const chapter =
       home.kind === "draft"
         ? t("studio.paper.draft")
@@ -951,11 +966,12 @@
         : [home.story_id === null ? chapter : story, title]
       ).filter((part) => part !== null),
       foot: t("studio.paper.foot", { doc: chapter ?? title }),
+      // Theo thứ tự kể, không theo số của Chương: Truyện bắt đầu từ Chương 41 vẫn là «1 / 20».
       position:
-        typeof number === "number"
+        typeof listed?.position_no === "number"
           ? t("studio.paper.position", {
-              number,
-              count: list.filter(({ chapter_no }) => chapter_no !== null)
+              number: listed.position_no,
+              count: list.filter(({ position_no }) => position_no !== null)
                 .length,
             })
           : "",
@@ -2661,6 +2677,7 @@
                   (metaError?.key === key ? metaError.error : null)}
                 head={paperOf(frame)?.head ?? null}
                 naming={isMain ? namingOf(doc) : null}
+                quoteStyle={quoteStyleOf(places.get(key)?.story_id)}
                 findTarget={places.get(key)?.title || t("studio.find.target")}
                 focusFallback={backLink}
                 {oneditable}

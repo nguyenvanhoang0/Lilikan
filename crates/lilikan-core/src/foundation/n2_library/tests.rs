@@ -745,6 +745,7 @@ fn shelf_returns_library_id_matching_library_context_id() {
 
 mod draft_language;
 mod drafts;
+mod first_number;
 mod images;
 mod narrative;
 mod narrative_before;

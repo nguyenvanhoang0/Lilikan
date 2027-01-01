@@ -59,6 +59,7 @@
     type StartupResume,
     type WritingSession,
   } from "../lib/workspace/writing-session";
+  import type { QuoteStyle } from "../lib/editor/auto-pair";
   import { docCounts } from "./doc-counts";
   import type { DocCounts, DocPaneApi, SavedBody } from "./doc-pane";
   import { textOf } from "./doc-text";
@@ -95,6 +96,8 @@
       place: LibDocPlaceGetRes;
       onrenamed: (target: DocTarget, place: LibDocPlaceGetRes) => void;
     } | null;
+    // Kiểu ngoặc kép của Truyện chứa Doc (phiếu P-G69); vắng thì theo máy.
+    quoteStyle?: QuoteStyle;
     // Tên Doc trong ô tìm.
     findTarget: string;
     // Nơi nhận tiêu điểm khi vùng viết không nhận được.
@@ -134,6 +137,7 @@
     namesError,
     head,
     naming,
+    quoteStyle,
     findTarget,
     focusFallback,
     oneditable,
@@ -879,6 +883,7 @@
           content={opened.content as DocContent}
           label={t("studio.editor.label")}
           {lang}
+          {quoteStyle}
           onChange={changed}
           topInset={coveredTop}
           endRoom={() => endRoom}

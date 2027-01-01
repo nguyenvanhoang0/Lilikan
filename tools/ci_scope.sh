@@ -119,6 +119,7 @@ while IFS= read -r path; do
     app/tests/fixtures/p-g74/empty-volume-place.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-f76/profile-terms.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-a90/package-export.json) rust=true; giao_dien=true ;;
+    app/tests/fixtures/p-g69/story-settings.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-g75/idea-steps.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-g47/paragraph-moves.json) rust=true; giao_dien=true ;;
     app/*) giao_dien=true ;;
