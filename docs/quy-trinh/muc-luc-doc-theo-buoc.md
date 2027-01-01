@@ -115,7 +115,7 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
-| 2 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–28 | 802 |
+| 2 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–28 | 801 |
 | 3 | `docs/quy-trinh/duyet-pr.md` | 2. Phạm vi | 29–34 | 54 |
 | 4 | `docs/quy-trinh/duyet-pr.md` | 3. Dữ liệu | 35–41 | 80 |
 | 5 | `docs/quy-trinh/duyet-pr.md` | 4. Hợp đồng | 42–47 | 58 |

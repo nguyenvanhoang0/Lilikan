@@ -177,6 +177,63 @@ fn profiles_come_from_the_real_wiki() {
     assert_eq!(missing(&p)["wiki_off"], true);
 }
 
+// P-F76 Phần 2, ca 1, 2, 3, 4: chuỗi lệnh của dòng «Tên theo ngôn ngữ». Cầu mẫu của giao diện chạy cùng tệp ở
+// `app/src/lib/bridge/story-terms.test.js`.
+#[test]
+fn language_names_of_a_profile_match_the_sample_bridge() {
+    let file: Value = serde_json::from_str(include_str!(
+        "../../../../app/tests/fixtures/p-f76/profile-terms.json"
+    ))
+    .unwrap();
+    let root = tempfile::tempdir().unwrap();
+    let p = ready(root.path());
+    let title = file["profile"]["title"].as_str().unwrap();
+    let id = profile(&p, title);
+    p.app.call(
+        "wiki_alias_add",
+        json!({"op_id":op(),"profile_id":id,"text":file["profile"]["other_name"]}),
+    );
+    let mut names = vec![(id.to_string(), "$profile".to_owned())];
+    for step in file["add"].as_array().unwrap() {
+        let mut req = draft(&p, title, step["target_text"].as_str().unwrap(), Some(id));
+        req["target_lang"] = step["target_lang"].clone();
+        let term = p.app.call("tr_term_save", req)["term_id"].clone();
+        if step["status"] != "pending" {
+            p.app.call(
+                "tr_term_status_set",
+                json!({"op_id":op(),"story_id":p.story,"term_id":term,"status":step["status"]}),
+            );
+        }
+        names.push((
+            term.as_str().unwrap().to_owned(),
+            step["as"].as_str().unwrap().to_owned(),
+        ));
+    }
+    let list = |pair: Value| {
+        p.app
+            .call("tr_term_list", json!({"story_id":p.story,"pair":pair}))
+    };
+    let read = p.app.call("wiki_profile_get", json!({"profile_id":id}));
+    let mut text = json!({
+        "first": list(Value::Null),
+        "ja": list(json!({"source_lang":"vi","target_lang":"ja"})),
+        "other_names": read["other_names"],
+    })
+    .to_string();
+    for (id, name) in names {
+        text = text.replace(&id, &name);
+    }
+    let mut actual: Value = serde_json::from_str(&text).unwrap();
+    // Cùng tên gốc thì lõi xếp theo `term_id` ngẫu nhiên, nên so theo nhãn mục.
+    for list in ["first", "ja"] {
+        actual[list]["terms"]
+            .as_array_mut()
+            .unwrap()
+            .sort_by_key(|term| term["term_id"].as_str().unwrap().to_owned());
+    }
+    assert_eq!(actual, file["expect"], "{actual:#}");
+}
+
 // Đo tay ở miền lớn nhất: chạy bằng `--release -- --ignored --nocapture`.
 #[test]
 #[ignore = "2000 terms and 3000 profiles, timing only"]

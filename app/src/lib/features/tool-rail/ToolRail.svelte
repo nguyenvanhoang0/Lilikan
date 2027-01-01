@@ -110,11 +110,15 @@
     if (windowOpen && !view) windowOpen = false;
   });
 
-  function leaveWindow(then: () => void): void {
+  function leaveWindow(then: () => void, refocus?: string): void {
     if (!windowOpen) return then();
     windowOpen = false;
     windowRun += 1;
-    void tick().then(then);
+    void tick().then(() => {
+      if (refocus !== undefined)
+        panel?.querySelector<HTMLElement>(refocus)?.focus();
+      then();
+    });
   }
 
   async function carry(run: () => Promise<unknown>): Promise<void> {

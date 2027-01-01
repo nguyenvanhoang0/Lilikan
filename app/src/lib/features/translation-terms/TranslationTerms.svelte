@@ -1,4 +1,4 @@
-<!-- Mỗi Truyện là một màn riêng: đổi tham số thì bỏ bảng, hộp và Hoàn tác của Truyện cũ (phiếu P-E12). -->
+<!-- Mỗi Truyện là một màn riêng: đổi tham số (Truyện, mục cần chọn) thì bỏ bảng, hộp và Hoàn tác của Truyện cũ (phiếu P-E12). -->
 <script lang="ts">
   import { appCommands } from "../../bridge/app-commands";
   import { t } from "../../i18n/translate";
@@ -7,7 +7,7 @@
   import type { StoryId } from "../../types/gen/StoryId";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import TermsPage from "./TermsPage.svelte";
-  import type { TermCommands } from "./terms";
+  import { targetOf, type TermCommands } from "./terms";
 
   let { params, onback }: FeatureViewProps = $props();
 
@@ -21,13 +21,14 @@
   const story = $derived(params.get("story") as StoryId | null);
 </script>
 
-{#key story}
+{#key params.toString()}
   {#if story}
     <TermsPage
       {commands}
       {story}
       {onback}
       {embedded}
+      target={targetOf(params)}
       ontoolset={() =>
         app.navigate({
           page: "feature",

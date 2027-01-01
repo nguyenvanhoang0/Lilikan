@@ -29,6 +29,8 @@ interface SampleProfile {
   readonly type: string;
   // Tên vai bản dịch theo mã ngôn ngữ gốc.
   readonly translated: Readonly<Record<string, readonly string[]>>;
+  // «Tên khác» của hồ sơ, không kèm vai như lõi trả.
+  readonly other?: readonly string[];
   readonly archived?: boolean;
   readonly shared?: boolean;
   // ID cũ đã gộp vào hồ sơ này.
@@ -88,7 +90,7 @@ function profiles(): SampleProfile[] {
     item(62, "Lão Lục", "character"),
     item(63, "Cô Ba", "character"),
     item(64, "Xóm Lưới", "place", {}, { archived: true }),
-    item(65, "Bà Tư", "character"),
+    item(65, "Bà Tư", "character", {}, { other: ["Aunt Four", "Dì Tư"] }),
     item(66, "Chợ Nổi", "place"),
     item(67, "Biển Đông", "place", {}, { shared: true }),
   ];
@@ -434,7 +436,7 @@ export function sampleTerms(source: TermSource): Commands {
     wikiProfileGet: ({ profile_id }) =>
       read(() => {
         const found = profileOf(profile_id) ?? fail("notfound.object");
-        const { id, title, type, archived, shared } = found;
+        const { id, title, type, other = [], archived, shared } = found;
         return {
           id,
           scope_id: STORY,
@@ -447,7 +449,7 @@ export function sampleTerms(source: TermSource): Commands {
           shared: shared === true,
           redirected_from: null,
           types: [],
-          other_names: [],
+          other_names: other.map((text) => ({ text, merged: false })),
           tags: [],
           sections: [],
           suggestions: [],

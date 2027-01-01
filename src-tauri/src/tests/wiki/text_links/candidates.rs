@@ -1,5 +1,5 @@
 //! Nghiệm thu P-K05 qua IPC: duyệt cả lượt, hoàn tác bằng đúng điều lượt đó đã trả.
-use super::super::merge::uses;
+use super::super::merge::{enable, uses};
 use super::*;
 
 const TEXT: &str = "Đò về bến. Hạnh gặp ông Sáu, ngày mai Hạnh lại đi.";
@@ -103,4 +103,42 @@ fn undo_keeps_a_new_profile_that_other_parts_already_use() {
     uses(&turn.case.app, turn.case.story, created, &other);
     assert_eq!(turn.decide(clear, restore)["kept"], json!([created]));
     assert_eq!(turn.found()["profiles"][0]["title"], "Hạnh");
+}
+
+// Nghiệm thu P-E62: chỉ có một lần giữ bậc, hay một hàng đã học, cũng là hồ sơ đã được dùng.
+#[test]
+fn undo_keeps_a_new_profile_that_holds_a_rank_or_a_skill() {
+    for skill in [false, true] {
+        let turn = Turn::new();
+        let (app, story) = (&turn.case.app, turn.case.story);
+        enable(app, story, &["wiki.stat"]);
+        let (done, clear, restore) = turn.create();
+        let created = &done["items"][0]["created"];
+        let context = &turn.case.doc["context_id"];
+        if skill {
+            let tree = json!({"op_id":op(),"story_id":story,"name":"Kiếm thuật"});
+            let tree = app.call("rel_skill_tree_create", tree)["tree_id"].clone();
+            let node = op();
+            app.call(
+                "rel_skill_save",
+                json!({"op_id":op(),"tree_id":tree,"node_id":node,"seen":null,
+                       "fields":{"name":"Kiếm khí","profile_id":null,"sort":0}}),
+            );
+            app.call(
+                "rel_skill_record_add",
+                json!({"op_id":op(),"context_id":context,"tree_id":tree,"node_id":node,
+                       "learner_id":created,"from":{"mode":"unknown"},"lost":false}),
+            );
+        } else {
+            let system = json!({"op_id":op(),"story_id":story,"name":"Cảnh giới",
+                                "applies_to":"character"});
+            let system = app.call("rel_rank_system_create", system)["system_id"].clone();
+            app.call(
+                "rel_rank_holding_add",
+                json!({"op_id":op(),"context_id":context,"system_id":system,"holder_id":created,
+                       "rank_id":null,"from":{"mode":"unknown"}}),
+            );
+        }
+        assert_eq!(turn.decide(clear, restore)["kept"], json!([created]));
+    }
 }

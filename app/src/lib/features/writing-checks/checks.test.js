@@ -11,6 +11,7 @@ let checkLanguage;
 let sentenceSpans;
 let openCount;
 let namedTexts;
+let paragraphSpan;
 
 before(async () => {
   server = await createServer({
@@ -25,6 +26,7 @@ before(async () => {
   ({ sentenceSpans } = await load("sentences"));
   ({ openCount } = await load("check-book"));
   ({ namedTexts } = await load("wiki"));
+  ({ paragraphSpan } = await load("labels"));
 });
 
 after(() => server.close());
@@ -476,4 +478,11 @@ test("20,000 words are checked within 100 ms", async (context) => {
     `median ${times[4].toFixed(1)} ms, max ${times[8].toFixed(1)} ms`,
   );
   assert.ok(times[4] <= 100);
+});
+
+test("a profile row lists its paragraphs, or only the ends when they are scattered", () => {
+  const plain = (numbers) => paragraphSpan(numbers).replaceAll("\u2060", "");
+  assert.equal(plain([1, 2, 3, 4]), "1–4");
+  assert.equal(plain([7, 9, 12]), "7, 9 và 12");
+  assert.equal(plain([1, 3, 5, 7, 40]), "1–40");
 });

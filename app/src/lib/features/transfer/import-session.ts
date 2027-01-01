@@ -10,10 +10,11 @@ import type { OpId } from "../../types/gen/OpId";
 import type { VaultImportSource } from "../../types/gen/VaultImportSource";
 import type { VaultJobStatusRes } from "../../types/gen/VaultJobStatusRes";
 import { PARAMS } from "../../types/gen/params";
-import { importPreview, importResult } from "./import-source";
+import { foundPackage, importPreview, importResult } from "./import-source";
 import {
   jobActive,
   readsAgain,
+  type FoundPackages,
   type ImportForm,
   type ImportPreview,
   type ImportRequest,
@@ -26,6 +27,8 @@ interface ImportState {
   readonly checking: boolean;
   // Lỗi khi kiểm gói, chưa có việc nào.
   readonly error: AppError | null;
+  // Thư mục vừa chọn không phải gói: các gói nhận ra bên trong.
+  readonly found: FoundPackages | null;
   readonly preview: ImportPreview | null;
   readonly form: ImportForm | null;
   readonly job: TransferJob | null;
@@ -80,6 +83,11 @@ export class ImportSession {
 
   pick(source: VaultImportSource): void {
     void this.#preview(null, source);
+  }
+
+  // Xem trước một gói trong danh sách vừa dò. Gói đó hỏng thì danh sách còn đó để chọn gói khác.
+  choose(path: string): void {
+    void this.#preview(path, "zip");
   }
 
   // Kiểm lại đúng gói đang xem, không mở hộp chọn.
@@ -174,6 +182,7 @@ export class ImportSession {
       vault: this.#app.vaultFolder(),
       checking: false,
       error: null,
+      found: null,
       preview: null,
       form: null,
       job: null,
@@ -208,10 +217,11 @@ export class ImportSession {
   ): Promise<void> {
     const { checking, job } = this.#live();
     if (checking || jobActive(job)) return;
+    const found = path === null ? null : this.#current.found;
     this.reset();
     const check = Symbol("package check");
     this.#check = check;
-    this.#update({ checking: true });
+    this.#update({ checking: true, found });
     const dropped = () => {
       this.#live();
       return this.#check !== check;
@@ -225,6 +235,14 @@ export class ImportSession {
       if (dropped()) return;
       if (res.status === "cancelled") {
         this.#update({ checking: false });
+        return;
+      }
+      if (res.status === "found") {
+        const { packages, other_library } = res;
+        this.#update({
+          checking: false,
+          found: { packages: packages.map(foundPackage), other_library },
+        });
         return;
       }
       const preview = importPreview(res);

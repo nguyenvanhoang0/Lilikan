@@ -18,7 +18,7 @@
   import LinkDialog from "./LinkDialog.svelte";
   import { openLink } from "./open-link";
 
-  import { typingSettings } from "./typing-settings";
+  import { spellcheckOn, typingSettings } from "./typing-settings";
 
   interface Props {
     content?: DocContent;
@@ -77,7 +77,7 @@
       content,
       label,
       lang,
-      spellcheck: typing().spellcheck === "all",
+      spellcheck: spellcheckOn(typing().spellcheck, lang),
       sceneBreakBackspace,
       autoPair: autoPair ?? typing().autoPair,
       quoteStyle: quoteStyle ?? typing().quoteStyle,
@@ -106,7 +106,7 @@
     instance?.setLang(lang);
   });
   $effect(() => {
-    instance?.setSpellcheck(typing().spellcheck === "all");
+    instance?.setSpellcheck(spellcheckOn(typing().spellcheck, lang));
   });
   $effect(() => {
     // Prop vắng (cả khi bị bỏ sau lúc dựng) nghĩa là mặc định `select`.

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 07:45 (UTC+07:00)
 - **Ảnh hưởng đến** hồ sơ nhân vật, tra cứu lúc viết.
-- **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 49 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). MD-321. Màn thiết kế và viết phiếu riêng khi vào đợt 6. TL sửa 31/12 theo mô phỏng [#1803](https://github.com/nguyenvanhoang0/Lilikan/pull/1803). TL sửa 1/1 theo mô phỏng [#1826](https://github.com/nguyenvanhoang0/Lilikan/pull/1826). TL sửa 31/12 theo mô phỏng [#1826](https://github.com/nguyenvanhoang0/Lilikan/pull/1826).
+- **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 49 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). MD-321. Màn thiết kế và viết phiếu riêng khi vào đợt 6. TL sửa 31/12 theo mô phỏng [#1803](https://github.com/nguyenvanhoang0/Lilikan/pull/1803). TL sửa 1/1 theo mô phỏng [#1826](https://github.com/nguyenvanhoang0/Lilikan/pull/1826).
 
 - **Làn** D · **Bước** Đợt 6 (sau beta) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10), Hợp đồng · **Mô phỏng** #1826 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A99](P-A99-chia-chuong-loi.md), [P-G83](P-G83-qua-doi-thi-con-ho-hang.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md); **Mở khóa** —
@@ -14,12 +14,12 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/sqlite/workspace/m03_rel/0003_direct_relations.sql` | dòng 1–50 | 1–50 | 292 |
-| 2 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 252–345 | 252–345 | 402 |
+| 2 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 252–345 | 252–345 | 460 |
 | 3 | `crates/lilikan-core/src/modules/m03_rel/commands/relations.rs` | dòng 355–395 | 355–395 | 144 |
 | 4 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 368–563 | 368–563 | 652 |
 | 5 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 30–51 | 30–51 | 111 |
 | 6 | `docs/phat-trien/sqlite/workspace/m03_rel/0008_chi_trong_chuong_nay.sql` | dòng 1–18 | 1–18 | 136 |
-| 7 | `crates/lilikan-core/src/modules/m03_rel/commands/read_models.rs` | dòng 173–185 | 173–185 | 75 |
+| 7 | `crates/lilikan-core/src/modules/m03_rel/commands/read_models.rs` | dòng 173–185 | 173–185 | 57 |
 | 8 | `crates/lilikan-core/src/modules/m03_rel/package/progress.rs` | dòng 145–192 | 145–192 | 152 |
 
 ## Mục tiêu

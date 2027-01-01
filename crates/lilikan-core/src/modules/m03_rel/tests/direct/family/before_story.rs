@@ -10,7 +10,7 @@ const FIRST_WIFE: usize = 6;
 const MOMENTS: [Option<usize>; 4] = [None, Some(1), Some(30), Some(42)];
 
 impl Family {
-    fn put_before(&self, id: Uuid) {
+    pub(super) fn put_before(&self, id: Uuid) {
         self.f
             .vault
             .write(DbFile::Workspace, |tx| {
@@ -27,7 +27,7 @@ impl Family {
             })
             .unwrap();
     }
-    fn put_chapters(&self, id: Uuid, first: usize, last: Option<usize>) {
+    pub(super) fn put_chapters(&self, id: Uuid, first: usize, last: Option<usize>) {
         let chapter = |n: usize| self.f.chapters[n - 1].into_bytes();
         let end_mode = if last.is_some() { "chapter" } else { "ongoing" };
         self.f
@@ -49,7 +49,7 @@ impl Family {
             })
             .unwrap();
     }
-    fn role(&self, e: usize, t: usize, at: Option<usize>) -> Option<Kin> {
+    pub(super) fn role(&self, e: usize, t: usize, at: Option<usize>) -> Option<Kin> {
         let found = self.read_at(e, at).unwrap();
         found.into_iter().find(|k| k.profile_id == self.ids[t])
     }

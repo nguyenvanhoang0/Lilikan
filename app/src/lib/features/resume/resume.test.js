@@ -188,6 +188,17 @@ test("has a label, a name and a tip for every item", () => {
   assert.equal(say(itemText("words", VALUES)), "1.500 tiếng");
   assert.equal(say(itemText("chapter_goal", VALUES)), "Độ dài 75 %");
   assert.equal(
+    say(itemTip("chapter_goal", VALUES)),
+    "1.500 / 2.000 tiếng · độ dài Chương dự kiến",
+  );
+  // Bài không phải tiếng Việt đếm từ (phiếu P-F79).
+  const english = { ...VALUES, vietnamese: false };
+  assert.equal(say(itemText("words", english)), "1.500 từ");
+  assert.equal(
+    say(itemTip("chapter_goal", english)),
+    "1.500 / 2.000 từ · độ dài Chương dự kiến",
+  );
+  assert.equal(
     say(itemText("chapter_goal", { ...VALUES, words: 9000 })),
     "Độ dài 450 %",
   );
@@ -197,7 +208,7 @@ test("has a label, a name and a tip for every item", () => {
   );
   assert.equal(
     messages["resume.status.tip.chapter_goal"],
-    "Độ dài chương dự kiến",
+    "{count} / {goal} tiếng · độ dài Chương dự kiến",
   );
 });
 

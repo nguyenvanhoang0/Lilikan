@@ -141,7 +141,7 @@ test("the goal: save, create from two paragraphs, mark them, undo", async ({
 }) => {
   await openChapter(page);
   await tool(page).click();
-  await expect(panel(page)).toContainText("Timeline này chưa có cảnh");
+  await expect(panel(page)).toContainText("Chương này chưa có cảnh");
   await select(page, [2, 0], [3, null]);
   const before = (await sent(page, "edDocSave")).length;
   await openBar(page).click();
@@ -396,7 +396,7 @@ test("the column follows the focused frame and never shows another chapter's sce
   await expect(scenes(page)).toHaveCount(0);
   await expect(panel(page).getByRole("status")).toBeVisible();
   await ipcOf(page).release("tlChapterScenesGet", count + 1);
-  await expect(panel(page)).toContainText("Timeline này chưa có cảnh");
+  await expect(panel(page)).toContainText("Chương này chưa có cảnh");
 });
 
 test("stepping stays in the column; picking a scene of a closed chapter opens and marks it", async ({
@@ -447,10 +447,10 @@ test("a chapter whose volume went to the archive says so and offers no command",
   await ipcOf(page).fail("tlChapterScenesGet", count + 1, "notfound.archived");
   await text(frame(page, "Thư")).click();
   const column = page.locator("[data-tool-body]");
-  await expect(column).toHaveText(
+  await expect(column).toContainText(
     "Chương này đang ở Lưu trữ nên không xem được cảnh.",
   );
-  await expect(column.getByRole("button")).toHaveCount(0);
+  await expect(addPlan(page)).toBeDisabled();
   await text(frame(page, "Cầu")).click();
   await expect(addPlan(page)).toBeEnabled();
 });

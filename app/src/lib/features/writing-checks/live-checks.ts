@@ -13,6 +13,7 @@ import {
   parseCheckItems,
   type CheckItems,
 } from "./check-items";
+import { answered } from "./send";
 import type { WikiNames } from "./wiki";
 
 const ITEMS_KEY = "ed.check_items";
@@ -29,6 +30,7 @@ type Commands = Pick<
   | "cfgLocalSet"
   | "vaultFolder"
   | "features"
+  | "readOnly"
 >;
 
 export const docKeyOf = ({ context_id, doc_id }: DocTarget): string =>
@@ -157,10 +159,11 @@ export class LiveChecks {
     part: CheckPart,
     read: () => Promise<T>,
     apply: (value: T) => void,
+    again = false,
   ): Promise<void> {
     const turn = (this.#turns[part] += 1);
-    // Lỗi cũ có thể là của Truyện hay bài khác.
-    if (this.#state.errors[part] !== undefined)
+    // Lỗi cũ có thể là của Truyện hay bài khác. Thử lại thì giữ tới khi có kết quả, để nút vừa bấm không mất.
+    if (!again && this.#state.errors[part] !== undefined)
       this.#write({ errors: { ...this.#state.errors, [part]: undefined } });
     try {
       const value = await read();
@@ -173,7 +176,7 @@ export class LiveChecks {
     }
   }
 
-  loadDismissals(doc: DocTarget): Promise<void> {
+  loadDismissals(doc: DocTarget, again = false): Promise<void> {
     const { context_id, doc_id } = doc;
     const commands = this.#commands;
     const store: CheckStore = {
@@ -181,23 +184,27 @@ export class LiveChecks {
       add: async ({ scope, key, paragraphIds = [], title, detail }, opId) =>
         rowOf(
           (
-            await commands.edCheckDismissalAdd({
-              op_id: opId as ReturnType<typeof newOpId>,
-              context_id,
-              doc_id,
-              scope,
-              key,
-              paragraph_ids: [...paragraphIds],
-              title,
-              detail,
-            })
+            await answered(
+              commands.edCheckDismissalAdd({
+                op_id: opId as ReturnType<typeof newOpId>,
+                context_id,
+                doc_id,
+                scope,
+                key,
+                paragraph_ids: [...paragraphIds],
+                title,
+                detail,
+              }),
+            )
           ).dismissal,
         ),
       remove: async (id, opId) => {
-        await commands.edCheckDismissalRemove({
-          op_id: opId as ReturnType<typeof newOpId>,
-          dismissal_id: id,
-        });
+        await answered(
+          commands.edCheckDismissalRemove({
+            op_id: opId as ReturnType<typeof newOpId>,
+            dismissal_id: id,
+          }),
+        );
       },
     };
     return this.#load(
@@ -214,15 +221,17 @@ export class LiveChecks {
         }
       },
       (rows) => this.book.open(docKeyOf(doc), store, rows.map(rowOf)),
+      again,
     );
   }
 
   // Tên cũ vẫn dùng trong lúc đọc lại.
-  loadNames(story: StoryId): Promise<void> {
+  loadNames(story: StoryId, again = false): Promise<void> {
     return this.#load(
       "names",
       () => readNames(this.#commands, story),
       (names) => this.#write({ names }),
+      again,
     );
   }
 
@@ -240,6 +249,8 @@ export class LiveChecks {
 
   // Các lượt ghi nối đuôi nhau, nên lựa chọn sau cùng là giá trị còn lại trong kho.
   #saveItems(items: CheckItems): void {
+    // Kho chỉ đọc: cột vẫn đổi theo trong phiên, không có gì để ghi (phiếu P-F79).
+    if (this.#commands.readOnly()) return;
     this.#sendItems({ opId: newOpId(), value: formatCheckItems(items) });
   }
 
@@ -249,12 +260,14 @@ export class LiveChecks {
     this.#write({ itemsWrite: null });
     this.#itemsQueue = this.#itemsQueue.then(async () => {
       try {
-        await this.#commands.cfgLocalSet({
-          op_id: write.opId as ReturnType<typeof newOpId>,
-          key: ITEMS_KEY,
-          target: null,
-          value: write.value,
-        });
+        await answered(
+          this.#commands.cfgLocalSet({
+            op_id: write.opId as ReturnType<typeof newOpId>,
+            key: ITEMS_KEY,
+            target: null,
+            value: write.value,
+          }),
+        );
       } catch (error) {
         // Đã có lựa chọn mới hơn thì lượt hỏng này hết nghĩa.
         if (turn !== this.#itemsTurn) return;

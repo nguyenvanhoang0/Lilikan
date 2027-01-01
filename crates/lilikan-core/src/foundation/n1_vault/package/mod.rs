@@ -16,9 +16,11 @@ use crate::{
 
 use super::storage::{DbFile, Vault};
 
+mod archive_output;
 mod batches;
 mod codecs;
 mod content;
+mod held;
 mod holds;
 mod manifest;
 pub(super) mod objects;
@@ -32,6 +34,7 @@ pub use codecs::{
     CodecRegistry, ExternalObject, IncomingSupport, ModuleRecords, PackageCodec, PackageSelection,
     RestoreCodec, RestoreCodecRegistry,
 };
+pub(super) use held::HeldSnapshot;
 pub use holds::{with_content_cleanup, with_unheld_asset};
 pub use manifest::{
     ExternalEndpoint, HistoryPolicy, PackageFile, PackageFileKind, PackageManifest, PackageScope,
@@ -153,7 +156,6 @@ fn capture_inner(
 ) -> Result<CapturedPackage, AppError> {
     let limits = limits()?;
     let created_utc_ms = vault.utc_now_ms()?;
-    let package_id = Uuid::new_v4();
     let initial_stage = if prepare.is_none() {
         Some(Stage::open(request, io)?)
     } else {
@@ -168,14 +170,7 @@ fn capture_inner(
             snapshot.content_keys.iter().cloned(),
         );
         if let Some(prepare) = prepare.as_deref_mut() {
-            if snapshot.vault_id.is_none() {
-                let source: [u8; 16] = tx.query_row(
-                    "SELECT vault_id FROM vault_info WHERE singleton=1",
-                    [],
-                    |row| row.get(0),
-                )?;
-                snapshot.vault_id = Some(Uuid::from_bytes(source));
-            }
+            snapshot.require_vault_id(tx)?;
             prepare(BackupPreparation::Snapshot(tx))?;
         }
         let files = if let Some(stage) = &initial_stage {
@@ -186,24 +181,7 @@ fn capture_inner(
         Ok((snapshot, files))
     })?;
 
-    let mut manifest = PackageManifest {
-        format_version: limits.version,
-        min_reader_format_version: limits.version,
-        package_id,
-        vault_id: snapshot.vault_id,
-        kind: request.scope.kind().to_owned(),
-        scope: request.scope,
-        created_utc_ms,
-        snapshot_commit_seq: snapshot.seq,
-        policy_version: request.policy_version,
-        config_version: request.config_version,
-        history_level: request.history.level().to_owned(),
-        external_endpoints: std::mem::take(&mut snapshot.endpoints)
-            .into_iter()
-            .collect(),
-        module_codecs: std::mem::take(&mut snapshot.codecs),
-        files: Vec::new(),
-    };
+    let mut manifest = describe(&mut snapshot, request, limits, created_utc_ms);
 
     // Đo bằng cùng bộ cắt lô và mã hóa. Các khóa bất biến vẫn có lượt giữ
     // trong cả lượt đo lẫn lượt chép, nên có thể đọc theo khóa mà không giữ WAL.
@@ -274,6 +252,32 @@ fn capture_inner(
         directory: stage.path.clone(),
         manifest,
     })
+}
+
+fn describe(
+    snapshot: &mut Snapshot,
+    request: &CaptureRequest<'_>,
+    limits: Limits,
+    created_utc_ms: i64,
+) -> PackageManifest {
+    PackageManifest {
+        format_version: limits.version,
+        min_reader_format_version: limits.version,
+        package_id: Uuid::new_v4(),
+        vault_id: snapshot.vault_id,
+        kind: request.scope.kind().to_owned(),
+        scope: request.scope,
+        created_utc_ms,
+        snapshot_commit_seq: snapshot.seq,
+        policy_version: request.policy_version,
+        config_version: request.config_version,
+        history_level: request.history.level().to_owned(),
+        external_endpoints: std::mem::take(&mut snapshot.endpoints)
+            .into_iter()
+            .collect(),
+        module_codecs: std::mem::take(&mut snapshot.codecs),
+        files: Vec::new(),
+    }
 }
 
 fn write_record_groups(
@@ -355,15 +359,39 @@ fn copy_asset(
     observe: &mut Observer<'_>,
 ) -> Result<PackageFile, AppError> {
     let asset = asset_description(hash, expected_bytes)?;
-    let source = File::open(vault.directory().join(&asset.path))
-        .map_err(|error| unreadable_asset(hash, error))?;
+    let source = open_asset(vault, &asset)?;
     let target = stage.join(&asset.path);
     if let Some(parent) = target.parent() {
         io.run(|| fs::create_dir_all(parent))?;
     }
     observe(Phase::BeforeAsset(&target))?;
     let mut output = io.create("package.open_asset", &target)?;
-    let mut source = source.take(expected_bytes.saturating_add(1));
+    stream_asset(source, &asset, &mut |chunk| {
+        if let Err(error) = io.write("package.write_asset", &mut output, chunk) {
+            observe(Phase::FailedAssetWrite(&target))?;
+            return Err(error);
+        }
+        observe(Phase::AssetChunk(hash))
+    })?;
+    io.sync("package.sync_asset", &output)?;
+    drop(output);
+    observe(Phase::AfterAsset)?;
+    Ok(asset)
+}
+
+fn open_asset(vault: &Vault, asset: &PackageFile) -> Result<File, AppError> {
+    File::open(vault.directory().join(&asset.path))
+        .map_err(|error| unreadable_asset(&asset.sha256, error))
+}
+
+/// Chuyển byte ảnh theo khúc rồi đối chiếu cỡ và băm. Thiếu hay khác byte trả `io.unreadable`.
+fn stream_asset(
+    source: File,
+    asset: &PackageFile,
+    write: &mut dyn FnMut(&[u8]) -> Result<(), AppError>,
+) -> Result<(), AppError> {
+    let hash = asset.sha256.as_str();
+    let mut source = source.take(asset.bytes.saturating_add(1));
     let mut digest = Sha256::new();
     let mut buffer = [0; 64 * 1024];
     let mut bytes = 0;
@@ -374,21 +402,14 @@ fn copy_asset(
         if size == 0 {
             break;
         }
-        if let Err(error) = io.write("package.write_asset", &mut output, &buffer[..size]) {
-            observe(Phase::FailedAssetWrite(&target))?;
-            return Err(error);
-        }
+        write(&buffer[..size])?;
         digest.update(&buffer[..size]);
         bytes += size as u64;
-        observe(Phase::AssetChunk(hash))?;
     }
-    if bytes != expected_bytes || format!("{:x}", digest.finalize()) != hash {
+    if bytes != asset.bytes || format!("{:x}", digest.finalize()) != hash {
         return Err(unreadable_asset(hash, "Size or SHA-256 mismatch"));
     }
-    io.sync("package.sync_asset", &output)?;
-    drop(output);
-    observe(Phase::AfterAsset)?;
-    Ok(asset)
+    Ok(())
 }
 
 fn asset_description(hash: &str, size: u64) -> Result<PackageFile, AppError> {

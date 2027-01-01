@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  approvedDuplicateOf,
   differingWikiName,
   duplicateOf,
   fieldsOf,
-  openingStatus,
 } from "./terms.ts";
 
 const row = (term_id, source_text, rest = {}) => ({
@@ -18,12 +18,6 @@ const row = (term_id, source_text, rest = {}) => ({
   ...rest,
 });
 
-test("the page opens on approved terms only when there are some", () => {
-  assert.equal(openingStatus({ approved: 2 }), "approved");
-  assert.equal(openingStatus({ approved: 0 }), "pending");
-  assert.equal(openingStatus(undefined), "pending");
-});
-
 test("duplicates ignore case but keep Vietnamese accents apart", () => {
   const terms = [row("a", "Lão Lục", { status: "rejected" })];
   assert.equal(duplicateOf(terms, " lão lục ", null)?.term_id, "a");
@@ -34,6 +28,16 @@ test("duplicates ignore case but keep Vietnamese accents apart", () => {
   assert.equal(duplicateOf(terms, "Lao Luc", null), undefined);
   assert.equal(duplicateOf(terms, "Lão Lục", "a"), undefined);
   assert.equal(duplicateOf([row("b", "")], "  ", null), undefined);
+});
+
+test("P-F76 an approved duplicate is found behind a rejected one", () => {
+  const terms = [
+    row("a", "Lão Lục", { status: "rejected" }),
+    row("b", "Lão Lục", { status: "approved" }),
+  ];
+  assert.equal(duplicateOf(terms, "lão lục", null)?.term_id, "a");
+  assert.equal(approvedDuplicateOf(terms, "lão lục")?.term_id, "b");
+  assert.equal(approvedDuplicateOf(terms.slice(0, 1), "lão lục"), undefined);
 });
 
 test("only the first Wiki name is compared", () => {

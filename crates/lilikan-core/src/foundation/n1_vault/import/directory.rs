@@ -57,7 +57,7 @@ struct Format {
     min_reader_format_version: u32,
 }
 
-fn read_manifest(root: &Path, limits: Limits) -> Result<PackageManifest, AppError> {
+pub(super) fn read_manifest(root: &Path, limits: Limits) -> Result<PackageManifest, AppError> {
     limits.check(metadata(root, MANIFEST)?.len(), 1, MANIFEST)?;
     let mut file = File::open(root.join(MANIFEST)).map_err(|error| unreadable(MANIFEST, error))?;
     let header: Format = serde_json::from_reader(BufReader::new(&mut file))

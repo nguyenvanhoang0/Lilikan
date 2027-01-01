@@ -130,6 +130,8 @@ enum Activity {
 struct Entry {
     request: Value,
     activity: Activity,
+    /// Nơi lưu của lượt xuất, để «Mở thư mục» không phải nhận đường dẫn từ giao diện.
+    folder: Option<PathBuf>,
 }
 
 /// Cờ đang chạy và kết cục IPC chỉ sống trong tiến trình. Kết cục không giữ khóa kho.
@@ -153,6 +155,23 @@ impl Jobs {
         prepare: impl FnOnce() -> Result<(), AppError>,
         work: impl FnOnce(&AtomicBool) -> Result<JobStatus, AppError> + Send + 'static,
     ) -> Result<(), AppError> {
+        let work = |(), cancel: &AtomicBool| work(cancel);
+        self.start_prepared(job_id, request, vault, cancellable, None, prepare, work)
+    }
+
+    /// Như `start`, và chuyển mốc đã chốt ở `prepare` sang luồng nền qua bộ nhớ. `folder` là nơi
+    /// lưu của lượt xuất.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn start_prepared<T: Send + 'static>(
+        &self,
+        job_id: Uuid,
+        request: Value,
+        vault: Option<Vault>,
+        cancellable: bool,
+        folder: Option<PathBuf>,
+        prepare: impl FnOnce() -> Result<T, AppError>,
+        work: impl FnOnce(T, &AtomicBool) -> Result<JobStatus, AppError> + Send + 'static,
+    ) -> Result<(), AppError> {
         let mut entries = self.lock()?;
         if let Some(entry) = entries.get(&job_id) {
             if entry.request != request {
@@ -162,7 +181,7 @@ impl Jobs {
                 return Ok(());
             }
         }
-        prepare()?;
+        let prepared = prepare()?;
         let flag = Arc::new(AtomicBool::new(false));
         entries.insert(
             job_id,
@@ -172,13 +191,14 @@ impl Jobs {
                     vault: vault.clone(),
                     cancel: cancellable.then(|| flag.clone()),
                 }),
+                folder,
             },
         );
         drop(entries);
 
         let jobs = self.clone();
         tauri::async_runtime::spawn_blocking(move || {
-            let outcome = match work(&flag) {
+            let outcome = match work(prepared, &flag) {
                 Ok(status) => status.into(),
                 Err(error) => {
                     let progress = vault
@@ -202,6 +222,7 @@ impl Jobs {
         self.lock()?.entry(job_id).or_insert(Entry {
             request: Value::Null,
             activity: Activity::Search(workspace),
+            folder: None,
         });
         Ok(())
     }
@@ -213,6 +234,32 @@ impl Jobs {
         Ok(status
             .receipt
             .and_then(|receipt| receipt["diagnostic"].as_str().map(str::to_owned)))
+    }
+
+    /// Lượt gửi lại của việc chỉ giữ trong bộ nhớ: đã có thì không chạy lần hai (MHT-06).
+    /// Cùng ID mà khác yêu cầu trả `conflict.state`.
+    pub(crate) fn is_known(&self, job_id: Uuid, request: &Value) -> Result<bool, AppError> {
+        match self.lock()?.get(&job_id) {
+            Some(entry) if entry.request != *request => {
+                Err(AppError::new("conflict.state").with_detail("Job request has changed"))
+            }
+            entry => Ok(entry.is_some()),
+        }
+    }
+
+    /// Nơi lưu của lượt xuất đã xong trong tiến trình này; `None` khi không biết ID.
+    /// Việc chưa xong hoặc không phải việc xuất trả `conflict.state`.
+    pub(crate) fn export_folder(&self, job_id: Uuid) -> Result<Option<PathBuf>, AppError> {
+        let entries = self.lock()?;
+        let Some(entry) = entries.get(&job_id) else {
+            return Ok(None);
+        };
+        match (&entry.activity, &entry.folder) {
+            (Activity::Finished(status), Some(folder)) if status.phase == VaultJobPhase::Done => {
+                Ok(Some(folder.clone()))
+            }
+            _ => Err(AppError::new("conflict.state").with_detail("Job is not a finished export")),
+        }
     }
 
     /// Việc còn chạy trong tiến trình này. Khóa bảng hỏng thì coi như còn chạy, để không ai dọn nhầm.

@@ -28,6 +28,9 @@ mod recovery;
 mod b88;
 mod journal;
 
+// Chương đầu tiên của một Quyển trống (P-G74).
+mod empty_volume;
+
 // Gom Chương, hoàn tác lượt gom và nhãn Chương (P-E11).
 mod gather;
 mod journey;
@@ -85,6 +88,7 @@ mod damaged_vault;
 
 // Thư mục kho vắng lúc khởi động (P-E76).
 mod missing_folder;
+mod package_export;
 mod package_jobs;
 mod relation;
 mod restore_later;
