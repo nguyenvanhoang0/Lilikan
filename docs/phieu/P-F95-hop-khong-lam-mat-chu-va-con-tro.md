@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 03:55 (UTC+07:00)
 - **Ảnh hưởng đến** Mọi hộp nhập, Soạn thảo.
-- **Bản sửa của** Không có. Ba việc có sẵn mà [P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md) để lại ở Bàn giao và báo cáo duyệt [#1635](https://github.com/nguyenvanhoang0/Lilikan/pull/1635), gom một phiếu. TL sửa 1/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0430.md). TL sửa 1/1 theo [kiểm định mã nguồn 1/1 7:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0748.md).
+- **Bản sửa của** Không có. Ba việc có sẵn mà [P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md) để lại ở Bàn giao và báo cáo duyệt [#1635](https://github.com/nguyenvanhoang0/Lilikan/pull/1635), gom một phiếu. TL sửa 1/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0430.md). TL sửa 1/1 theo [kiểm định mã nguồn 1/1 7:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0748.md). TL sửa 1/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0930.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md) đã gộp #1635); **Mở khóa** —
@@ -39,7 +39,7 @@ Gõ tên cho một phiên bản, bấm lưu, ổ vừa bị rút: hộp còn ngu
 
 ## Phạm vi sửa
 
-`app/src/lib/ui/overlay/`; `app/src/lib/features/versions/`, `journey/`, `wiki-browse/`, `wiki-usage/`, `scene-forms/`, `studio-frames/` (chỉ các hộp ở Bảng ca); `app/src/app/` và nơi giữ lịch sử màn (ca 3); `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+`app/src/lib/ui/overlay/`; `app/src/lib/features/versions/`, `journey/`, `wiki-browse/`, `wiki-usage/`, `wiki-edit/`, `scene-forms/`, `studio-frames/` (chỉ các hộp ở Bảng ca); `app/src/app/` và nơi giữ lịch sử màn (ca 3); `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
 
 ## Hợp đồng
 

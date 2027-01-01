@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Ghi ý, đưa bản thảo vào Truyện, cột Ý tưởng ở Soạn thảo.
 - **Bản sửa của** Không có. [đối chiếu mục đích 31/12 23:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2318-y-tuong.md), MD-304 (mức đỏ), MD-305, MD-306. Phần [P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md) để lại 22/12, chưa phiếu nào nhận. TL đã đối chiếu `doc_references.rs`, `draft_move.rs`, `draft_moves.rs`, `place.ts`. TL sửa 1/1 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0030.md). TL sửa 1/1 theo mô phỏng [#1731](https://github.com/nguyenvanhoang0/Lilikan/pull/1731). TL sửa 1/1 theo mô phỏng [#1737](https://github.com/nguyenvanhoang0/Lilikan/pull/1737).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, M1), UI/UX · **Mô phỏng** #1737 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, M1), UI/UX · **Mô phỏng** #1737 đã duyệt 1/1 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-F38](P-F38-viet-tu-y-nay.md), [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -89,6 +89,7 @@ Viết ba tháng trong một nháp rời, dọc đường ghi mười ý. Quyế
 - [x] Mọi ca của Bảng ca; ca 1, 2, 3, 10, 12 đỏ trước khi sửa; ca 1 qua lệnh thật.
 - [x] Bộ thử của P-A52, P-A97, P-A88 đạt; ca nào đổi kỳ vọng thì kể tên ở Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1752 đã duyệt Đạt.
 
 ## Không làm
 
@@ -104,3 +105,5 @@ Viết ba tháng trong một nháp rời, dọc đường ghi mười ý. Quyế
 - **Chỗ lệch bản sao:** dòng phụ «ở cảnh «…»» chưa có ở A25, A26; đặt giữa tên ý và dòng trạng thái, cùng kiểu chữ dòng trạng thái. Cảnh chưa đặt tên ghi «ở cảnh chưa đặt tên».
 - **Còn mở:** hoàn tác «Tạo Chương» của ca 11 chờ P-G44. `undoErrorText` chờ màn của P-F08. Tạo Chương ngay trong Soạn thảo thì ô ghi ý vẫn ghi «Gắn vào» tên bản thảo tới khi mở lại trang; ý vẫn hiện đủ và gắn đúng đích. Cầu mẫu không đưa ý vừa gắn lên đầu danh sách như lõi (có từ trước, chưa sửa).
 - **Câu hỏi cho TL:** (1) Kho đã có sẵn cả lượt ở Chương lẫn lượt ở Doc chính của nó (gắn tay trước phiếu này) thì trang chi tiết ý hiện hai dòng cùng «Chương 7», vì phiếu dặn không ghi lại dòng nào; có cần gộp khi đọc không? (2) Lượt đã gỡ của ý thuộc Truyện ở lại Truyện sau Hoàn tác; nếu lấy lại lượt đó khi bài đã ở Thư viện thì lõi vẫn cho, như với đích đã mất. Có nên từ chối không?
+
+**Đóng phiếu (TL, 1/1):** PR #1752 đã gộp vào `main` qua PR ghép #1789. Nháp đã ghi ý đưa được vào Truyện, ý theo bài khi thành Chương. Hoàn tác bị ý ở Lưu trữ chặn: ca 5h, 5i của P-F08.
