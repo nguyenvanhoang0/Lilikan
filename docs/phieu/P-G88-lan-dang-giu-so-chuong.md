@@ -1,6 +1,6 @@
 # P-G88 · Lần đăng nhớ số Chương lúc đăng (lõi và lệnh)
 
-- **Tạo lúc** 2027-01-01 11:00 (UTC+07:00)
+- **Tạo lúc** 2027-01-01 10:40 (UTC+07:00)
 - **Ảnh hưởng đến** lần đăng, Tiến độ, hộp Dời Chương.
 - **Bản sửa của** Không có. Nhắc lại ở [đối chiếu mục đích 1/1 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1010-tien-do-dang.md); [báo cáo định kỳ 29/12 23:30](https://github.com/nguyenvanhoang0/Lilikan/tree/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29), mục 7. Đặc tả 02/12 §3.3: «Chương đã đăng giữ số đã đăng trong bản ghi lần đăng».
 
