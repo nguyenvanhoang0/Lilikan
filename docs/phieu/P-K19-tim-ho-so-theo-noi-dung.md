@@ -60,9 +60,9 @@ Nhớ có một nhân vật phụ «bị sẹo ở cổ tay» mà quên tên. G�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -75,4 +75,16 @@ Nhớ có một nhân vật phụ «bị sẹo ở cổ tay» mà quên tên. G�
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 4/4 mục phiếu, 1/1 mục Rust, 1/1 mục TypeScript. Ngoài mục lục: `n5_search/objects.rs`, `index.rs`, `query.rs` (phiếu dùng lại hàm của P-G02); `read_model.rs`, `section.rs` (cờ ẩn); `SearchPage.svelte`, `tauri-search.ts`.
+- **Đã xong** Gõ «sẹo cổ tay» ở danh sách Wiki ra hồ sơ kèm câu khớp. Bộ chiếu Wiki thêm tóm tắt và trường kiểu chữ; bài của mục lấy từ nguồn `n3`. Kho cũ tự dựng lại chỉ mục một lần. Màn Tìm kiếm có nhóm «Hồ sơ Wiki» thật, mở được hồ sơ.
+- **Điểm nối** Lệnh `wiki_profile_search { scope_id?, text, types?, limit? }` trả `items`, `total`, `index_updating`; mỗi mục có `place`, `hidden`, `excerpt`, `match_utf16`. N5: `SearchProjector::content_version`, `locate_objects`. Màn: `groupMatches` ở `browse.ts` giữ hai nhóm, P-F54 xếp trong từng nhóm. P-G08 gộp xong thì đặt `searchesAliases: true` ở `tauri-search.ts` để hiện «Tìm chỗ nhắc tên và bí danh».
+- **Kiểm** Bảng ca và bộ thử ở thân PR #1887. Cầu mẫu và lõi chạy chung `app/tests/fixtures/p-k19/profile-search.json`. Ca màn mới 10/10.
+- **Số đo** Bản release trên Linux, 5.000 hồ sơ, mỗi hồ sơ 18 mục có bài: «sẹo cổ tay» 9 ms, câu có một từ hay gặp và một từ hiếm 15 ms. Từ có ở mọi hồ sơ: «và» 1,0 giây, «chèo đò» 1,1 giây. Chưa đo trên Windows.
+- **Ngoài phạm vi** `n5_search/objects.rs`, `positions.rs`, `mod.rs`: cần biết hàng nào khớp, và cách cũ đọc mọi hàng của 90.000 bài trước khi tìm. `sample-wiki.ts` nhận `wikiIndexLag` cho bộ thử.
+- **Chưa có** Ca 8 phần «ông Sáu» ra cả đoạn gọi «chú Sáu»: chờ P-G08, nút đang ẩn. Nút «‹ 3 / 12 ›»: chờ P-F54.
+- **Câu hỏi cho TL** 1) Từ có ở mọi hồ sơ vượt 200 ms; tên vẫn lọc ngay, nhóm nội dung tới sau. Có cần phiếu tối ưu không? 2) Trường đã ẩn khỏi từ điển cũng ghi «mục ẩn». Giữ không? 3) Truyện tắt Wiki thì màn Tìm kiếm không kể hồ sơ, trang Wiki vẫn tìm được. Đúng ý không?
+- **Tiêu hao** Một phiên; không có số đo hạn mức.
+
+### Chỗ lệch bản sao
+
+- B1, B5 không có hai nhóm «Khớp tên», «Khớp nội dung», dòng chỗ khớp, nhãn «mục ẩn». [Nợ hình](../phat-trien/no-hinh/P-K19.md).

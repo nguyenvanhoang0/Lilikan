@@ -25,7 +25,7 @@ use super::{
     doc::read_segment,
     index::vault_id,
     matches::Pattern,
-    positions::match_range,
+    positions::{match_range, source_range},
     projectors::SearchSegment,
     query::readable_index,
 };
@@ -61,6 +61,42 @@ fn is_word_char(ch: char) -> bool {
             get_general_category(ch),
             GeneralCategory::NonspacingMark | GeneralCategory::SpacingMark
         )
+}
+
+/// Vị trí byte của từng chữ trong một khóa.
+fn words_in(key: &str) -> impl Iterator<Item = Range<usize>> {
+    let mut rest = 0;
+    std::iter::from_fn(move || {
+        let start = rest + key[rest..].find(is_token_char)?;
+        let length = key[start..].find(|ch| !is_word_char(ch));
+        rest = length.map_or(key.len(), |length| start + length);
+        Some(start..rest)
+    })
+}
+
+fn words_of(key: &str) -> Vec<String> {
+    words_in(key).map(|at| key[at].to_lowercase()).collect()
+}
+
+/// Chỗ đầu tiên có các chữ `words` liền nhau trong khóa, không phân biệt hoa thường.
+fn find_words(key: &str, words: &[String]) -> Option<Range<usize>> {
+    let first = words.first()?;
+    let is = |at: &Range<usize>, word: &str| {
+        let letters = key[at.clone()].chars().flat_map(char::to_lowercase);
+        letters.eq(word.chars())
+    };
+    words_in(key).filter(|at| is(at, first)).find_map(|at| {
+        let mut end = at.end;
+        for word in &words[1..] {
+            let next = words_in(&key[end..]).next()?;
+            let next = end + next.start..end + next.end;
+            if !is(&next, word) {
+                return None;
+            }
+            end = next.end;
+        }
+        Some(at.start..end)
+    })
 }
 
 /// Loại ký tự mà bộ tách `unicode61` của FTS5 coi là chữ: L*, N* và Co.
@@ -164,27 +200,41 @@ pub struct ObjectMatch {
     pub match_utf16: Range<usize>,
 }
 
-/// Như [`search_objects`], kèm một chỗ khớp của mỗi đối tượng: hàng có `rank` nhỏ nhất, cùng hạng thì
-/// hàng vào chỉ mục trước.
+/// Yêu cầu của [`locate_objects`].
+pub struct LocateObjects<'a> {
+    pub query: &'a str,
+    /// Loại nguồn của bộ chiếu thuộc mô-đun đang tìm.
+    pub source_kind: &'a str,
+    /// Số đối tượng trả về, trống để lấy hết.
+    pub limit: Option<usize>,
+}
+
+/// Như [`search_objects`], kèm một chỗ khớp của mỗi đối tượng và tổng số trước khi cắt theo `limit`.
 ///
 /// Đi từ hàng khớp về đối tượng nên không tốn theo số bài của mô-đun: `load` nhận ID nguồn của loại
 /// `source_kind` và ID các bài có hàng khớp từ hiếm nhất, trả những đối tượng thuộc phạm vi đang tìm cùng
-/// mọi bài của chúng.
-pub fn locate_objects<K: Ord>(
+/// mọi bài của chúng. Chỗ khớp là hàng có `rank` nhỏ nhất, cùng hạng thì hàng vào chỉ mục trước. Kết quả
+/// xếp theo `order`; chỉ đọc chữ của đối tượng được trả.
+pub fn locate_objects<K: Ord, O: Ord>(
     vault: &Vault,
     workspace: &Connection,
-    query: &str,
-    source_kind: &str,
+    request: &LocateObjects<'_>,
     load: impl FnOnce(&HashSet<Uuid>, &HashSet<Uuid>) -> Result<Vec<SearchObject>, AppError>,
     rank: impl Fn(&SearchObject, &ObjectRow<'_>) -> K,
-) -> Result<Vec<ObjectMatch>, AppError> {
+    order: impl Fn(&SearchObject, ObjectPlace<'_>) -> O,
+) -> Result<(Vec<ObjectMatch>, usize), AppError> {
+    let LocateObjects {
+        query,
+        source_kind,
+        limit,
+    } = *request;
     let terms = split_terms(query);
     let Some(id) = vault_id(workspace)?.filter(|_| !terms.is_empty()) else {
-        return Ok(Vec::new());
+        return Ok((Vec::new(), 0));
     };
     let found = vault.read_index(|index| {
         let Some((meta, analyzer)) = readable_index(index, id)? else {
-            return Ok(Vec::new());
+            return Ok((Vec::new(), 0));
         };
         let reader = Rows {
             index,
@@ -196,16 +246,16 @@ pub fn locate_objects<K: Ord>(
         for term in &terms {
             let pattern = Pattern::with_folding(term, analyzer, folded).matching;
             match reader.count(&pattern)? {
-                0 => return Ok(Vec::new()),
-                count => patterns.push((count, pattern)),
+                0 => return Ok((Vec::new(), 0)),
+                count => patterns.push((count, pattern, words_of(&analyzer.key(term, folded)))),
             }
         }
         // Từ hiếm đứng trước: chỉ nạp đối tượng có từ đó, và vùng tô rơi vào từ đó, nên «seo co tay» tô
         // «sẹo» chứ không tô chữ «Có» đầu câu.
-        patterns.sort_by_key(|(count, _)| *count);
+        patterns.sort_by_key(|(count, ..)| *count);
         let mut patterns = patterns.into_iter();
-        let Some((_, pattern)) = patterns.next() else {
-            return Ok(Vec::new());
+        let Some((_, pattern, words)) = patterns.next() else {
+            return Ok((Vec::new(), 0));
         };
         let rows = reader.hits(&pattern, source_kind)?;
         let sources = |in_doc| -> HashSet<Uuid> {
@@ -213,10 +263,14 @@ pub fn locate_objects<K: Ord>(
             rows.map(|hit| hit.source).collect()
         };
         let objects = load(&sources(false), &sources(true))?;
-        let mut hits = vec![TermHits { pattern, rows }];
+        let mut hits = vec![TermHits {
+            pattern,
+            words,
+            rows,
+        }];
         let size: usize = objects.iter().map(|object| 1 + object.docs.len()).sum();
         let mut own_rows = None;
-        for (count, pattern) in patterns {
+        for (count, pattern, words) in patterns {
             // Từ có nhiều hàng hơn số hàng của các đối tượng còn lại thì chỉ dò trong các hàng đó.
             let rows = if count <= size as i64 {
                 reader.hits(&pattern, source_kind)?
@@ -229,11 +283,24 @@ pub fn locate_objects<K: Ord>(
                 let rows = matched.iter().filter_map(|id| own_rows.get(id));
                 rows.copied().collect()
             };
-            hits.push(TermHits { pattern, rows });
+            hits.push(TermHits {
+                pattern,
+                words,
+                rows,
+            });
         }
         // Hàng có nguyên câu gõ thì tô cả câu.
-        let phrase = Pattern::with_folding(&terms.join(" "), analyzer, folded).matching;
-        reader.locate(workspace, &objects, &hits, &phrase, folded, rank)
+        let phrase = words_of(&analyzer.key(&terms.join(" "), folded));
+        let mut matches = MatchReader::new(&reader, workspace, folded)?;
+        let mut found = reader.locate(&matches, &objects, &hits, rank)?;
+        found.sort_by_cached_key(|found| order(found.object, found.candidate.place()));
+        let total = found.len();
+        found.truncate(limit.unwrap_or(total));
+        let mut read = Vec::with_capacity(found.len());
+        for found in found {
+            read.extend(matches.read(found, &phrase, &hits)?);
+        }
+        Ok((read, total))
     })?;
     Ok(found.unwrap_or_default())
 }
@@ -250,6 +317,8 @@ struct Hit {
 struct TermHits {
     /// Cụm FTS5 của từ.
     pattern: String,
+    /// Các chữ của cụm, để tìm chỗ tô.
+    words: Vec<String>,
     rows: Vec<Hit>,
 }
 
@@ -269,6 +338,13 @@ impl Candidate<'_> {
             _ => ObjectPlace::Doc(DocId(self.hit.source)),
         }
     }
+}
+
+/// Đối tượng tìm được và hàng để hiện.
+struct Found<'a> {
+    object: &'a SearchObject,
+    candidate: Candidate<'a>,
+    row: SourceRow,
 }
 
 const MAIN_REVISIONS: &str = "
@@ -367,17 +443,15 @@ impl Rows<'_> {
         Ok(hits.collect::<rusqlite::Result<_>>()?)
     }
 
-    /// Giữ đối tượng có đủ mọi từ trên các hàng còn đúng với kho, kèm chữ ở hàng đứng đầu.
-    /// `hits` xếp từ hiếm trước; `phrase` là cụm gồm mọi từ liền nhau.
-    fn locate<K: Ord>(
+    /// Giữ đối tượng có đủ mọi từ trên các hàng còn đúng với kho, kèm hàng đứng đầu của nó.
+    /// `hits` xếp từ hiếm trước.
+    fn locate<'a, K: Ord>(
         &self,
-        workspace: &Connection,
-        objects: &[SearchObject],
-        hits: &[TermHits],
-        phrase: &str,
-        folded: bool,
+        reader: &MatchReader<'_>,
+        objects: &'a [SearchObject],
+        hits: &'a [TermHits],
         rank: impl Fn(&SearchObject, &ObjectRow<'_>) -> K,
-    ) -> Result<Vec<ObjectMatch>, AppError> {
+    ) -> Result<Vec<Found<'a>>, AppError> {
         let by_id: HashMap<_, _> = objects
             .iter()
             .enumerate()
@@ -429,7 +503,6 @@ impl Rows<'_> {
             by_object[at].push(candidate);
         }
 
-        let mut reader = MatchReader::new(self, workspace, folded)?;
         let mut matches = Vec::new();
         for (object, mut candidates) in objects.iter().zip(by_object) {
             candidates.sort_by_cached_key(|candidate| {
@@ -455,14 +528,13 @@ impl Rows<'_> {
                 }
                 best.get_or_insert((candidate, row));
             }
-            let Some((candidate, row)) = best.filter(|_| missing.is_empty()) else {
-                continue;
-            };
-            let rarest = &hits[candidate.terms[0]].pattern;
-            // Ô tìm một từ thì từ đó đã là cả câu.
-            let has_all = hits.len() > 1 && candidate.terms.len() == hits.len();
-            let phrase = has_all.then_some(phrase);
-            matches.extend(reader.read(object, &candidate, row, phrase, rarest)?);
+            if let Some((candidate, row)) = best.filter(|_| missing.is_empty()) {
+                matches.push(Found {
+                    object,
+                    candidate,
+                    row,
+                });
+            }
         }
         Ok(matches)
     }
@@ -586,7 +658,6 @@ struct MatchReader<'a> {
     workspace: &'a Connection,
     folded: bool,
     highlight: Statement<'a>,
-    in_phrase: Statement<'a>,
 }
 
 impl<'a> MatchReader<'a> {
@@ -598,9 +669,6 @@ impl<'a> MatchReader<'a> {
             highlight: rows.index.prepare(
                 "SELECT highlight(search_postings, ?3, ?4, ?4) FROM search_postings
                  WHERE search_postings MATCH ?1 AND rowid = ?2",
-            )?,
-            in_phrase: rows.index.prepare(
-                "SELECT 1 FROM search_postings WHERE search_postings MATCH ?1 AND rowid = ?2",
             )?,
         })
     }
@@ -628,15 +696,19 @@ impl<'a> MatchReader<'a> {
         Ok(is_current.then_some(row))
     }
 
-    /// Tô cả `phrase` khi hàng có nguyên câu gõ, không thì tô `rarest`.
+    /// Tô cả `phrase` khi hàng có nguyên câu gõ, không thì tô từ hiếm nhất có trong hàng.
     fn read(
         &mut self,
-        object: &SearchObject,
-        candidate: &Candidate<'_>,
-        row: SourceRow,
-        phrase: Option<&str>,
-        rarest: &str,
+        found: Found<'_>,
+        phrase: &[String],
+        hits: &[TermHits],
     ) -> Result<Option<ObjectMatch>, AppError> {
+        let Found {
+            object,
+            candidate,
+            row,
+        } = found;
+        let rarest = &hits[candidate.terms[0]];
         let (doc, text) = match candidate.place() {
             ObjectPlace::Doc(doc) => (Some(doc), read_doc_text(self.workspace, &row)?),
             ObjectPlace::Segment(key) => {
@@ -647,18 +719,22 @@ impl<'a> MatchReader<'a> {
         let Some(text) = text else {
             return Ok(None);
         };
-        let marked = match phrase {
-            Some(phrase) if self.in_phrase.exists(params![phrase, row.id])? => phrase,
-            _ => rarest,
+        let key = self.rows.analyzer.key(&text, self.folded);
+        let bytes = find_words(&key, phrase).or_else(|| find_words(&key, &rarest.words));
+        let match_utf16 = match bytes {
+            Some(bytes) => source_range(&text, &key, bytes, self.folded).ok_or_else(|| {
+                AppError::new("db.integrity").with_detail("Invalid match offsets in object text")
+            })?,
+            // FTS5 tách từ khác ở vài chữ hiếm; nó đã khớp hàng này nên hỏi lại nó.
+            None => match_range(
+                &mut self.highlight,
+                &rarest.pattern,
+                row.id,
+                &key,
+                &text,
+                self.folded,
+            )?,
         };
-        let match_utf16 = match_range(
-            &mut self.highlight,
-            marked,
-            row.id,
-            &self.rows.analyzer.key(&text, self.folded),
-            &text,
-            self.folded,
-        )?;
         Ok(Some(ObjectMatch {
             id: object.id,
             doc,
@@ -707,7 +783,7 @@ fn hex_list(ids: impl Iterator<Item = Uuid>) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::split_terms;
+    use super::{find_words, split_terms, words_of};
 
     // Nghiệm thu P-G02 ca 3, 5: cụm trong dấu nháy, dấu nháy lẻ, từ trùng, dấu câu và chữ gõ tách rời.
     #[test]
@@ -726,5 +802,17 @@ mod tests {
         for (query, expected) in cases {
             assert_eq!(split_terms(query), expected, "{query}");
         }
+    }
+
+    // Nghiệm thu P-K19: chỗ tô là cụm đầu tiên liền nhau, qua dấu câu, không phân biệt hoa thường.
+    #[test]
+    fn finds_the_first_run_of_words() {
+        let key = "Cổ áo. Vết ở cổ, tay trái; cổ tay.";
+        let find = |query: &str| find_words(key, &words_of(query)).map(|range| &key[range]);
+        assert_eq!(find("cổ tay"), Some("cổ, tay"));
+        assert_eq!(find("CỔ"), Some("Cổ"));
+        assert_eq!(find("tay cổ"), None);
+        assert_eq!(find("c"), None);
+        assert_eq!(find("..."), None);
     }
 }

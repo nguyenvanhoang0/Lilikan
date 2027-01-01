@@ -18,6 +18,7 @@ use super::{
     lifecycle::{PROFILE_MERGED, resolve_profile_in},
     profile::PROFILE_CHANGED,
     read_model::{WikiOtherName, id_list, read_other_names, read_types_of},
+    scope_target,
     wiki_reader::{ACTIVE_SCOPES, VISIBLE},
 };
 use crate::{
@@ -31,9 +32,11 @@ use crate::{
             storage::{DbFile, Vault},
         },
         n5_search::{
-            ObjectMatch, ObjectPlace, SearchObject, SearchProjection, SearchProjector,
-            SearchSegment, SearchTarget, fold_accents, locate_objects, search_status,
+            LocateObjects, ObjectMatch, ObjectPlace, SearchObject, SearchProjection,
+            SearchProjector, SearchSegment, SearchTarget, fold_accents, locate_objects,
+            search_status,
         },
+        n6_framework::configuration::read_scope_features,
     },
 };
 
@@ -350,6 +353,7 @@ pub enum WikiMatchPlace {
 
 /// Tìm hồ sơ có đủ mọi từ trên tên, tóm tắt, trường kiểu chữ và bài của các mục, trong một ảnh chụp.
 /// Hồ sơ ở Lưu trữ hoặc đã gộp không ra. Đọc cả khi Wiki tắt. Chữ trắng trả danh sách rỗng.
+/// Phạm vi không có trả `notfound.object`, Truyện ở Lưu trữ trả `notfound.archived`.
 pub fn wiki_profile_search(
     vault: &Vault,
     req: &WikiProfileSearchReq,
@@ -387,12 +391,19 @@ fn find_profiles(
     conn: &Connection,
     req: &WikiProfileSearchReq,
 ) -> Result<(Vec<WikiProfileMatch>, usize), AppError> {
+    if let Some(scope) = req.scope_id {
+        // Chỉ để kiểm phạm vi còn dùng được; Wiki đang tắt thì vẫn tìm.
+        read_scope_features(conn, scope_target(conn, scope)?)?;
+    }
     let spots: OnceCell<Spots> = OnceCell::new();
-    let found = locate_objects(
+    let (found, total) = locate_objects(
         vault,
         conn,
-        &req.text,
-        PROFILE_KIND,
+        &LocateObjects {
+            query: &req.text,
+            source_kind: PROFILE_KIND,
+            limit: req.limit.map(|limit| limit as usize),
+        },
         |profiles, docs| {
             let (objects, read) = read_searched(conn, req, profiles, docs)?;
             spots.get_or_init(|| read);
@@ -412,6 +423,16 @@ fn find_profiles(
                 Reverse(row.terms),
                 hidden,
                 matches!(row.place, ObjectPlace::Doc(_)),
+            )
+        },
+        |object, place| {
+            // Tên chính đứng đầu đoạn tên.
+            let names = object.segments.first().map(|names| names.text.as_str());
+            let title = names.and_then(|names| names.split(NAME_SEPARATOR).next());
+            (
+                place != ObjectPlace::Segment(NAMES),
+                title.map(fold_accents),
+                object.id,
             )
         },
     )?;
@@ -459,17 +480,6 @@ fn find_profiles(
             excerpt: excerpt.to_owned(),
             match_utf16,
         });
-    }
-    items.sort_by_cached_key(|item| {
-        let is_name = matches!(
-            item.place,
-            WikiMatchPlace::Title | WikiMatchPlace::OtherName
-        );
-        (!is_name, fold_accents(&item.title), item.profile_id)
-    });
-    let total = items.len();
-    if let Some(limit) = req.limit {
-        items.truncate(limit as usize);
     }
     Ok((items, total))
 }

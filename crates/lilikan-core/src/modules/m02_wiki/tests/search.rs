@@ -439,6 +439,15 @@ fn answers_while_wiki_is_off() {
         ModuleLevel::Off,
     );
     assert_eq!(f.ids(STORY, "sẹo"), [id]);
+
+    let unknown = WikiProfileSearchReq {
+        scope_id: Some(Uuid::from_u128(0xdead)),
+        text: "sẹo".into(),
+        types: None,
+        limit: None,
+    };
+    let error = wiki_profile_search(&f.vault, &unknown).err().unwrap();
+    assert_eq!(error.code, "notfound.object");
 }
 
 #[test]
