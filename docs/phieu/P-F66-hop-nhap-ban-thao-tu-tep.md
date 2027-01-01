@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F66`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F66`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/F8-Ca-du-lieu-con-lai.md` | dòng 90–113 | 90–113 | 218 |
 | 2 | `docs/thiet-ke/van-ban/A21-Cau-truc-Truyen.md` | dòng 184–196 | 184–196 | 283 |
-| 3 | `app/src/lib/features/transfer/ExportMarkdownView.svelte` | dòng 1–120 | 1–120 | 523 |
+| 3 | `app/src/lib/features/transfer/ExportMarkdownView.svelte` | dòng 1–120 | 1–120 | 575 |
 | 4 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–120 | 1–120 | 523 |
 | 5 | `app/src/lib/features/transfer/JobCard.svelte` | dòng 1–80 | 1–80 | 279 |
 

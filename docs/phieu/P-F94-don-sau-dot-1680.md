@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F94`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F94`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/backup/automatic.rs` | dòng 480–640 | 480–640 | 569 |
 | 2 | `src-tauri/src/backup/automatic/idle.rs` | dòng 1–90 | 1–90 | 371 |
-| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 95–185 | 95–185 | 356 |
+| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 95–185 | 95–185 | 451 |
 
 ## Bảng ca
 

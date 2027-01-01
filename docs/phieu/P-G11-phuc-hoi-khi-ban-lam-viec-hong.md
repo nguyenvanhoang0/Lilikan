@@ -9,20 +9,20 @@
 
 ## Mục lục đọc
 
-**10 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G11`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G11`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-E71-mo-kho-nhan-ra-ban-sao-luu.md` | dòng 66–97 | 66–97 | 720 |
-| 2 | `src-tauri/src/vault/restore.rs` | dòng 1–366 | 1–366 | 1.113 |
-| 3 | `app/src/app/VaultGate.svelte` | dòng 1–80 | 1–80 | 363 |
-| 4 | `app/src/app/VaultGate.svelte` | dòng 155–360 | 155–360 | 441 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 545–565 | 545–565 | 66 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 835–855 | 835–855 | 115 |
+| 2 | `src-tauri/src/vault/restore.rs` | dòng 1–366 | 1–366 | 1.343 |
+| 3 | `app/src/app/VaultGate.svelte` | dòng 1–80 | 1–80 | 352 |
+| 4 | `app/src/app/VaultGate.svelte` | dòng 155–360 | 155–360 | 437 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 545–565 | 545–565 | 67 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 835–855 | 835–855 | 94 |
 | 7 | `src-tauri/src/configuration.rs` | dòng 50–90 | 50–90 | 105 |
-| 8 | `src-tauri/src/backup/manual.rs` | dòng 90–130 | 90–130 | 155 |
+| 8 | `src-tauri/src/backup/manual.rs` | dòng 90–130 | 90–130 | 132 |
 | 9 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 60–190 | 60–190 | 502 |
-| 10 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 240–300 | 240–300 | 121 |
+| 10 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 240–300 | 240–300 | 113 |
 
 ## Mục tiêu
 

@@ -19,7 +19,7 @@
 | 4 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle/bodies.rs` | dòng 113–156 | 113–156 | 205 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/commands/merge.rs` | dòng 1–120 | 1–120 | 484 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/read_model.rs` | dòng 426–470 | 426–470 | 167 |
-| 7 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 80–95 | 80–95 | 41 |
+| 7 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 80–95 | 80–95 | 31 |
 | 8 | `app/src/lib/features/wiki-browse/merge.ts` | dòng 121–265 | 121–265 | 577 |
 | 9 | `app/src/lib/features/wiki-browse/MergeDialog.svelte` | dòng 1–190 | 1–190 | 752 |
 | 10 | `docs/thiet-ke/van-ban/F7-Xoa-Quyen-gop-ho-so.md` | dòng 193–202 | 193–202 | 412 |

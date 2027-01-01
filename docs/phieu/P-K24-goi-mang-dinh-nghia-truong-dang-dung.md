@@ -9,15 +9,15 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K24`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K24`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 300–400 | 300–400 | 309 |
-| 2 | `crates/lilikan-core/src/modules/m02_wiki/package/load/fields.rs` | dòng 1–190 | 1–190 | 502 |
+| 1 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 300–400 | 300–400 | 343 |
+| 2 | `crates/lilikan-core/src/modules/m02_wiki/package/load/fields.rs` | dòng 1–190 | 1–190 | 521 |
 | 3 | `docs/phieu/P-M34-codec-goi-wiki.md` | dòng 30–60 | 30–60 | 796 |
-| 4 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 140–170 | 140–170 | 98 |
-| 5 | `crates/lilikan-core/src/modules/m02_wiki/package/conflicts.rs` | dòng 1–66 | 1–66 | 202 |
+| 4 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 140–170 | 140–170 | 91 |
+| 5 | `crates/lilikan-core/src/modules/m02_wiki/package/conflicts.rs` | dòng 1–66 | 1–66 | 258 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 1–60 | 1–60 | 209 |
 
 ## Mục tiêu

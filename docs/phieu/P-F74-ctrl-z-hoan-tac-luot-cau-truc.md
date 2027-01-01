@@ -16,7 +16,7 @@
 | 1 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 178–226 | 178–226 | 496 |
 | 2 | `app/src/lib/shell/toast.ts` | dòng 1–53 | 1–53 | 278 |
 | 3 | `app/src/lib/features/archive/vault-restore.ts` | dòng 95–130 | 95–130 | 130 |
-| 4 | `app/src/lib/features/library/StoryPage.svelte` | dòng 480–570 | 480–570 | 173 |
+| 4 | `app/src/lib/features/library/StoryPage.svelte` | dòng 480–570 | 480–570 | 194 |
 
 ## Mục tiêu
 

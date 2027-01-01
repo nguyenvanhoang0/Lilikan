@@ -231,6 +231,7 @@ test("row 9: nothing found says where it has not looked; tools that are off are 
 test("row 9: Ideas and Wiki open on the words carried over", async ({
   page,
 }) => {
+  await page.addInitScript(installSampleHook);
   await page.goto("/#/p/wiki?q=h%E1%BA%A3i%20%C4%91%C4%83ng");
   const wiki = page.locator(".search input").first();
   await expect(wiki).toHaveValue("hải đăng");
@@ -240,7 +241,12 @@ test("row 9: Ideas and Wiki open on the words carried over", async ({
   const ideas = page.locator("[data-search] input").first();
   await expect(ideas).toHaveValue("hải đăng");
   await expect(page).toHaveURL(/#\/p\/ideas$/);
+  const ipc = sampleIpc(page.evaluate.bind(page));
+  const listed = async () =>
+    (await ipc.calls()).filter(({ command }) => command === "ideaList").length;
+  const before = await listed();
   await ideas.fill("bến");
+  await expect.poll(listed).toBeGreaterThan(before);
   await page
     .getByRole("navigation", { name: "Điều hướng chính" })
     .getByRole("link", { name: "Thư viện", exact: true })
@@ -248,5 +254,6 @@ test("row 9: Ideas and Wiki open on the words carried over", async ({
   await expect(ideas).toHaveCount(0);
   await page.goBack();
   await expect(ideas).toBeVisible();
-  await expect(ideas).not.toHaveValue("hải đăng");
+  // Trang nhớ bộ lọc trong phiên (phiếu P-E79), nên gặp lại câu vừa sửa.
+  await expect(ideas).toHaveValue("bến");
 });

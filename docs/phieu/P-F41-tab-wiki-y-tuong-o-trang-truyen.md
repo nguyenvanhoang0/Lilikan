@@ -9,27 +9,27 @@
 
 ## Mục lục đọc
 
-**17 mục · khoảng 5.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F41`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
+**17 mục · khoảng 5.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F41`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–89 | 1–89 | 384 |
-| 2 | `app/src/lib/features/wiki-browse/live.ts` | dòng 66–155 | 66–155 | 387 |
+| 1 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–89 | 1–89 | 439 |
+| 2 | `app/src/lib/features/wiki-browse/live.ts` | dòng 66–155 | 66–155 | 382 |
 | 3 | `app/src/lib/features/ideas/CaptureDialog.svelte` | dòng 59–134 | 59–134 | 281 |
-| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 406–469 | 406–469 | 114 |
+| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 406–469 | 406–469 | 215 |
 | 5 | `app/src/lib/features/ideas/leave.ts` | dòng 1–40 | 1–40 | 171 |
 | 6 | `docs/thiet-ke/bang/B2-Chi-tiet-truyen.dc.html` | dòng 166–173 | 166–173 | 123 |
 | 7 | `docs/phieu/P-M87-ho-so-wiki-theo-quyen.md` | dòng 28–60 | 28–60 | 493 |
 | 8 | `app/src/lib/features/wiki-browse/WikiBrowse.svelte` | dòng 1–90 | 1–90 | 382 |
-| 9 | `app/src/lib/features/library/VolumePage.svelte` | dòng 1–69 | 1–69 | 419 |
+| 9 | `app/src/lib/features/library/VolumePage.svelte` | dòng 1–69 | 1–69 | 423 |
 | 10 | `docs/thiet-ke/van-ban/B3-Chi-tiet-quyen.md` | dòng 1–37 | 1–37 | 169 |
 | 11 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 160–246 | 160–246 | 400 |
-| 12 | `app/src/lib/features/wiki-browse/live.ts` | dòng 55–155 | 55–155 | 453 |
+| 12 | `app/src/lib/features/wiki-browse/live.ts` | dòng 55–155 | 55–155 | 450 |
 | 13 | `app/src/lib/shell/registry.ts` | dòng 10–129 | 10–129 | 620 |
 | 14 | `app/src/app/router.ts` | dòng 94–110 | 94–110 | 107 |
-| 15 | `app/src/app/App.svelte` | dòng 573–638 | 573–638 | 255 |
+| 15 | `app/src/app/App.svelte` | dòng 573–638 | 573–638 | 295 |
 | 16 | `app/src/lib/features/wiki-browse/new-profile.ts` | dòng 50–82 | 50–82 | 108 |
-| 17 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–60 | 1–60 | 424 |
+| 17 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–60 | 1–60 | 434 |
 
 ## Mục tiêu
 
