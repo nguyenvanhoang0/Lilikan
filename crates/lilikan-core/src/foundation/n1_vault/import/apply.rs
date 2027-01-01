@@ -38,9 +38,15 @@ use super::{
     resume::{ImportProof, completed_codec_names, job_status},
 };
 use crate::{
-    common::{UtcMs, clock::SystemClock, error::AppError},
+    common::{
+        UtcMs,
+        clock::SystemClock,
+        error::AppError,
+        id::{ContextId, DocId},
+    },
     foundation::{
         n2_library::{
+            leave_draft_place,
             review::{enqueue_shared_ref_missing, reopen_shared_ref_missing},
             shared_refs::{remove_shared_ref, remove_shared_refs_for_object},
             update::take_chapter_title,
@@ -533,6 +539,15 @@ impl<'a> ImportRun<'a> {
             self.parent_effects.observe(plan, original, &key, effect);
             return Ok(None);
         }
+        if let Some(action) = plan.withheld_action(original) {
+            let result = match action {
+                MetadataAction::KeepLocal => "keep_local",
+                _ => UNRESOLVED,
+            };
+            self.parent_effects.observe(plan, original, &key, result);
+            receipt_item(tx, self.staged.job_id, &key, result, None, Some(kind))?;
+            return Ok(Some(false));
+        }
         let explicit = kind == "object";
         let local = if explicit {
             local_ledger_object(tx, &record)?
@@ -753,6 +768,16 @@ impl<'a> ImportRun<'a> {
         } {
             target = Some(local);
             "reuse"
+        } else if plan.takes_draft(original) {
+            leave_draft_place(
+                tx,
+                ContextId(require_uuid(&record, "context_id")?),
+                DocId(require_uuid(&record, "doc_id")?),
+                record["role"] == "main",
+            )?;
+            records::load(tx, rows, &record, now)?;
+            changed = true;
+            "take_incoming"
         } else if let Some(doc) = plan
             .changed_document(original)
             .filter(|_| !copied && kind != "doc")

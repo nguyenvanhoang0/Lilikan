@@ -367,6 +367,13 @@ fn core_changes(
             }
         }
     }
+    for (chapter, settled) in plan.chapter_drafts() {
+        if settled {
+            changes.remove(&chapter);
+        } else {
+            changes.entry(chapter).or_default().offers = true;
+        }
+    }
     Ok(changes)
 }
 
@@ -567,7 +574,9 @@ impl PreviewRows<'_> {
             });
             // Một dòng giữ chỗ chưa có thân để so. Chỉ xung đột kiểu trường
             // hoặc định danh có thể cần báo ngay cả khi đích chưa có mục.
+            // Chương mà kho đang giữ bài ở dạng bản thảo thì không mới, phải hỏi.
             if (state != Some(ImportLocalState::Present) || plan.unfinished_object(id))
+                && !plan.is_chapter_draft(id)
                 && !diff
                     .as_ref()
                     .is_some_and(|d| d.identity || d.field_conflict)
