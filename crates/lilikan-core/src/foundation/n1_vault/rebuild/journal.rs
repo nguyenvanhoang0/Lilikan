@@ -1,7 +1,7 @@
 //! Đưa nhật ký viết của bản sao lưu vào vùng dựng (P-G65). Nhật ký hỏng không làm hỏng lượt phục hồi truyện.
 
 use std::{
-    fs::{self, File, OpenOptions},
+    fs::{self, OpenOptions},
     io::{self, Read},
     path::{Path, PathBuf},
 };
@@ -33,8 +33,10 @@ pub enum JournalRestore {
     NotIncluded,
     /// Bản sao lưu ghi có nhật ký nhưng tệp không còn.
     Missing,
-    /// Sai băm, cắt cụt hoặc không đọc được.
+    /// Sai băm, cắt cụt hoặc không phải nhật ký.
     Damaged,
+    /// Chưa đọc được tệp lúc phục hồi (ổ bị rút, tệp đang bị khóa). Chưa biết nhật ký còn tốt hay không.
+    Unreadable,
     /// Do bản app mới hơn tạo.
     FormatNewer,
 }
@@ -53,11 +55,14 @@ pub(super) fn restore_journal(
         BackupJournal::NotIncluded => return Ok(JournalRestore::NotIncluded),
         BackupJournal::Missing => return Ok(JournalRestore::Missing),
         BackupJournal::Damaged => return Ok(JournalRestore::Damaged),
+        BackupJournal::Unreadable => return Ok(JournalRestore::Unreadable),
         BackupJournal::Present { path, sha256 } => (path, sha256),
     };
     let incoming = Incoming(stage.join(INCOMING));
-    if copy(&source, &incoming.0, clock)?.as_deref() != Some(hash.as_str()) {
-        return Ok(JournalRestore::Damaged);
+    match copy(&source, &incoming.0, clock)? {
+        None => return Ok(JournalRestore::Unreadable),
+        Some(copied) if copied != hash => return Ok(JournalRestore::Damaged),
+        Some(_) => {}
     }
     if let Err(error) = adopt_journal(&incoming.0, vault_id) {
         return match error.code.as_str() {
@@ -83,7 +88,7 @@ pub(super) fn restore_journal(
 /// Trả băm của phần đã chép, hoặc `None` khi nguồn không đọc được.
 fn copy(source: &Path, target: &Path, clock: &dyn Clock) -> Result<Option<String>, AppError> {
     let io = StagingIo(Some(clock));
-    let Ok(mut source) = io.run(|| File::open(source)) else {
+    let Ok(mut source) = io.open("rebuild.open_journal", source) else {
         return Ok(None);
     };
     let mut output = with_file_retry(clock, || {

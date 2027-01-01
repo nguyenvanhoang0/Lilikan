@@ -54,6 +54,7 @@ const JOURNAL_RESULTS: readonly JournalRestore[] = [
   "not_included",
   "missing",
   "damaged",
+  "unreadable",
   "format_newer",
 ];
 

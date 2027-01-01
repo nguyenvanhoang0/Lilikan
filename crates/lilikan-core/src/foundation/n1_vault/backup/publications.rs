@@ -814,6 +814,8 @@ pub(in crate::foundation::n1_vault) enum BackupJournal {
     Missing,
     /// Không còn căn cứ để tin tệp nhật ký: kê khai của thế hệ hỏng hoặc thuộc gói khác.
     Damaged,
+    /// Chưa đọc được nơi lưu, nên chưa biết nhật ký còn tốt hay không.
+    Unreadable,
     Present {
         path: PathBuf,
         sha256: String,
@@ -837,7 +839,8 @@ pub(in crate::foundation::n1_vault) fn backup_journal(
         Ok(None) if matches!(managed_metadata(io, &publication), Ok(None)) => {
             return BackupJournal::NotIncluded;
         }
-        _ => return BackupJournal::Damaged,
+        Ok(None) => return BackupJournal::Damaged,
+        Err(_) => return BackupJournal::Unreadable,
     };
     let Some(sha256) = info.journal_hash else {
         return BackupJournal::NotIncluded;
@@ -852,7 +855,8 @@ pub(in crate::foundation::n1_vault) fn backup_journal(
     match managed_metadata(io, &path) {
         Ok(None) => BackupJournal::Missing,
         Ok(Some(metadata)) if metadata.is_file() => BackupJournal::Present { path, sha256 },
-        _ => BackupJournal::Damaged,
+        Ok(Some(_)) => BackupJournal::Damaged,
+        Err(_) => BackupJournal::Unreadable,
     }
 }
 

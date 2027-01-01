@@ -1042,6 +1042,7 @@
   "settings.restore.journal_result_missing": "Nhật ký chưa phục hồi được. Bản sao lưu không còn tệp nhật ký.",
   "settings.restore.journal_result_not_included": "Bản sao lưu không kèm nhật ký",
   "settings.restore.journal_result_restored": "Đã phục hồi",
+  "settings.restore.journal_result_unreadable": "Nhật ký chưa phục hồi được, còn trong bản sao lưu. Chưa đọc được tệp nhật ký ở nơi lưu.",
   "settings.restore.journal_through": "Nhật ký tới {day} {clock}",
   "settings.restore.new_folder": "Thư mục kho mới",
   "settings.restore.open": "Mở kho mới",

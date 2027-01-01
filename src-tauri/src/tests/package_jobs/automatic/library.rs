@@ -28,7 +28,7 @@ impl Desk {
             .unwrap()
     }
 
-    fn library_policies(&self) -> Vec<String> {
+    pub(super) fn library_policies(&self) -> Vec<String> {
         self.every_published()
             .into_iter()
             .filter(|(library, _, _)| *library)
@@ -36,7 +36,7 @@ impl Desk {
             .collect()
     }
 
-    fn library_captures(&self) -> usize {
+    pub(super) fn library_captures(&self) -> usize {
         self.codec.library_captures.load(Ordering::Acquire)
     }
 
@@ -100,7 +100,7 @@ impl Desk {
     }
 
     /// Lùi giờ công bố của gói Toàn Thư viện mới nhất, ở cả nơi lưu lẫn sổ của kho.
-    fn age_library_package(&self, destination: &Path, hours: i64) {
+    pub(super) fn age_library_package(&self, destination: &Path, hours: i64) {
         let root = library_root(destination);
         let current: Value =
             serde_json::from_slice(&fs::read(root.join("current.json")).unwrap()).unwrap();
@@ -142,7 +142,7 @@ fn library_root(destination: &Path) -> PathBuf {
 }
 
 /// Kho đã có một Truyện, một gói Truyện và một gói Toàn Thư viện vừa công bố.
-fn backed_up() -> (tempfile::TempDir, PathBuf, Desk, Chapter) {
+pub(super) fn backed_up() -> (tempfile::TempDir, PathBuf, Desk, Chapter) {
     let (root, destination) = root_with_backup();
     let desk = Desk::open(root.path(), "vault");
     desk.choose(&destination);
@@ -376,6 +376,139 @@ fn a_goal_set_after_the_comparison_reaches_the_next_package() {
     assert_eq!(second[0], first[0]);
     assert_ne!(second[1], first[1]);
     assert_eq!(desk.library_state(), "up_to_date");
+}
+
+/// Kho có gói Toàn Thư viện tự động đã quá 24 giờ và Hành trình viết đang bật; không có gì mới.
+fn overdue_with_journey() -> (tempfile::TempDir, PathBuf, Desk) {
+    let (root, destination, desk, _) = backed_up();
+    crate::tests::journey::set_enabled(&desk.app, true);
+    desk.age_library_package(&destination, 25);
+    // Bật Hành trình viết đổi cấu hình của kho, nên có gói riêng trước khi xét nhật ký.
+    desk.report("left_studio");
+    desk.wait_idle();
+    desk.age_library_package(&destination, 25);
+    (root, destination, desk)
+}
+
+pub(super) fn create_goal(desk: &Desk) {
+    desk.app.call(
+        "jour_goal_create",
+        crate::tests::journey::goal_create(&Uuid::new_v4().to_string()),
+    );
+}
+
+fn goals(app: &Harness) -> Value {
+    app.call(
+        "jour_goal_list",
+        json!({ "today": crate::tests::journey::TODAY, "include_archived": false }),
+    )["goals"]
+        .clone()
+}
+
+/// Mục tiêu đọc được ở máy mới sau khi phục hồi gói Toàn Thư viện mới nhất ở nơi lưu.
+fn goals_on_a_new_machine(root: &Path, destination: &Path) -> Value {
+    let library = library_root(destination);
+    let current: Value =
+        serde_json::from_slice(&fs::read(library.join("current.json")).unwrap()).unwrap();
+    let package = library
+        .join(format!("{}-{}", current["number"], id(&current["id"])))
+        .join("package");
+    let name = Uuid::new_v4().to_string();
+    let folder = root.join(format!("restored-{name}"));
+    fs::create_dir(&folder).unwrap();
+    let app = Harness::start(AppState::new(root.join(name), Box::new(|| None), None));
+    let job = Uuid::new_v4();
+    app.call(
+        "vault_backup_restore",
+        json!({"op_id": job, "package_directory": package, "vault_folder": folder}),
+    );
+    let done = finish(&app, job);
+    assert_eq!(done["receipt"]["journal"], "restored", "{done}");
+    app.call(
+        "vault_open",
+        json!({"op_id": Uuid::new_v4(), "vault_folder": done["receipt"]["vault_folder"],
+               "create_new": false}),
+    );
+    crate::tests::journey::set_enabled(&app, true);
+    goals(&app)
+}
+
+#[test]
+fn a_goal_survives_when_the_author_leaves_the_journey_then_closes_the_app() {
+    // Nghiệm thu P-G65 ca 1b, đúng các bước: đặt mục tiêu, rời Hành trình viết, đóng app, phục hồi.
+    let (root, destination, desk) = overdue_with_journey();
+    create_goal(&desk);
+    let written = goals(&desk.app);
+    assert_eq!(written.as_array().unwrap().len(), 1);
+    desk.report("left_journey");
+    desk.wait_idle();
+    desk.state().close_vault();
+    drop(desk);
+    assert_eq!(goals_on_a_new_machine(root.path(), &destination), written);
+}
+
+#[test]
+fn closing_inside_the_journey_leaves_the_goal_to_the_next_opening() {
+    // Nghiệm thu P-G65 ca 1b, 1c: chưa rời màn thì gói cũ chưa có mục tiêu và không nói là có.
+    let (root, destination, desk) = overdue_with_journey();
+    let before = crate::state::utc_now_ms().unwrap();
+    create_goal(&desk);
+    let written = goals(&desk.app);
+    let desk = reopened(root.path(), desk);
+    let list = desk.list(json!({"kind": "library"}));
+    assert_eq!(list["state"], "pending");
+    for generation in list["generations"].as_array().unwrap() {
+        let through = generation["journal"]["through_utc_ms"].as_i64().unwrap();
+        assert!(through <= before, "{generation}");
+    }
+    assert_eq!(goals_on_a_new_machine(root.path(), &destination), json!([]));
+
+    desk.report("opened");
+    desk.wait_idle();
+    assert_eq!(goals_on_a_new_machine(root.path(), &destination), written);
+}
+
+#[test]
+fn leaving_the_journey_during_a_comparison_still_backs_up_the_goal() {
+    // Nghiệm thu P-G65 ca 1b: lượt đang chạy đã đọc nhật ký trước khi mục tiêu được đặt.
+    let (root, destination, desk) = overdue_with_journey();
+    let held = desk.codec.hold_next_library();
+    desk.report("left_journey");
+    held.entered();
+    create_goal(&desk);
+    desk.report("left_journey");
+    held.release();
+    desk.wait_idle();
+    assert_eq!(desk.library_state(), "up_to_date");
+    assert_eq!(
+        goals_on_a_new_machine(root.path(), &destination),
+        goals(&desk.app)
+    );
+}
+
+#[test]
+fn a_package_made_right_after_typing_stays_up_to_date() {
+    // Nghiệm thu P-G65 ca 1b: bộ ghi còn giữ dấu vừa gõ trong cửa sổ sắp xếp. Gói phải có chúng, không thì
+    // thẻ sao lưu tự chuyển sang «có thay đổi» dù tác giả không làm gì.
+    for by_hand in [true, false] {
+        let (root, destination) = root_with_backup();
+        let desk = Desk::open(root.path(), "vault");
+        desk.choose(&destination);
+        let chapter = desk.chapter();
+        desk.app.type_twice_in_one_save(&chapter.target);
+        if by_hand {
+            let job = desk.back_up_now(json!({"kind": "library"}));
+            desk.finish_manual(job);
+        } else {
+            desk.report("left_studio");
+            desk.wait_idle();
+        }
+        assert_eq!(desk.library_state(), "up_to_date", "{by_hand}");
+        // Đóng bộ ghi thì mọi dấu đang giữ được ghi ngay, thay cho việc chờ hết cửa sổ.
+        let session = desk.state().session().unwrap();
+        session.journal.as_ref().unwrap().close();
+        assert_eq!(desk.library_state(), "up_to_date", "{by_hand}");
+    }
 }
 
 #[test]

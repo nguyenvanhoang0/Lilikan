@@ -195,3 +195,57 @@ fn the_open_vault_keeps_its_own_journal() {
     open_restored(&app, &receipt);
     assert_eq!(read_journey(&app), old.journey);
 }
+
+// Nghiệm thu P-G65, ca 11: tắt ghi rồi sao lưu ngay trong cùng lần mở app, không mở lại kho hay mở Chương nào.
+// Máy mới vẫn tắt đúng mức đó; bật lại trước khi sao lưu thì máy mới ghi như thường.
+#[test]
+fn recording_turned_off_just_before_the_backup_stays_off_on_the_new_machine() {
+    const OFF: Value = Value::Bool(false);
+    const ON: Value = Value::Bool(true);
+    const INHERITED: Value = Value::Null;
+    for (level, choices, library, story) in [
+        ("library", &[OFF][..], false, false),
+        ("library", &[OFF, ON][..], true, true),
+        ("story", &[OFF][..], true, false),
+        ("story", &[OFF, INHERITED][..], true, true),
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        let folder = root.path().join("Kho cũ");
+        fs::create_dir(&folder).unwrap();
+        let app = Harness::with_picker(&root.path().join("old"), Some(folder.clone()));
+        app.open_vault();
+        let written = app.create_story(1);
+        app.type_twice_in_one_save(&written.docs[0]);
+        let story_target = json!({ "kind": "story", "id": written.id });
+        for choice in choices {
+            let target = if level == "story" {
+                &story_target
+            } else {
+                &Value::Null
+            };
+            app.call(
+                "cfg_local_set",
+                json!({ "op_id": Uuid::new_v4(), "key": "journal.enabled", "target": target,
+                        "value": choice }),
+            );
+        }
+        let receipt = back_up(&app, &folder);
+        drop(app);
+
+        let app = Harness::with_picker(&root.path().join("new"), None);
+        let target = root.path().join("Kho mới");
+        fs::create_dir(&target).unwrap();
+        let done = restore(&app, Uuid::new_v4(), &receipt["directory"], &target);
+        assert_eq!(done["receipt"]["journal"], "restored", "{done}");
+        open_restored(&app, &done["receipt"]);
+        let enabled = |target: &Value| {
+            app.call(
+                "cfg_local_get",
+                json!({ "key": "journal.enabled", "target": target }),
+            )["value"]
+                .clone()
+        };
+        assert_eq!(enabled(&Value::Null), library, "{level} {choices:?}");
+        assert_eq!(enabled(&story_target), story, "{level} {choices:?}");
+    }
+}

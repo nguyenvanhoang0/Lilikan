@@ -102,6 +102,7 @@ pub(crate) fn vault_backup_now<R: Runtime>(
             let (codecs, _) = super::package_codecs()?;
             let codecs = with_extra_codec(codecs, codec.as_deref())?;
             let scope = PackageScope::from(req.scope);
+            automatic.settle_journal(scope);
             let result =
                 with_backup_request(&destination, scope, manual_policy(scope), |request| {
                     refuse_missing_vault_folder(&vault, &destination)?;

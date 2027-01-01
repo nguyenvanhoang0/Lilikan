@@ -3,4 +3,4 @@
 /**
  * Nhật ký viết của lượt phục hồi: đã về, bản sao lưu không kèm, hoặc lý do chưa về.
  */
-export type JournalRestore = "restored" | "not_included" | "missing" | "damaged" | "format_newer";
+export type JournalRestore = "restored" | "not_included" | "missing" | "damaged" | "unreadable" | "format_newer";

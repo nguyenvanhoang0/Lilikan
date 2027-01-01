@@ -317,6 +317,27 @@ fn a_bad_journal_never_blocks_the_stories() {
     }
 }
 
+// Nghiệm thu P-G65, ca 4: nhật ký còn tốt mà chưa đọc được (ổ bị rút, tệp đang bị khóa) thì truyện vẫn về đủ,
+// và lý do không nói tệp đó hỏng.
+#[test]
+fn a_journal_that_cannot_be_read_is_not_called_damaged() {
+    let backup = Backup::sample();
+    let denied = [(
+        "rebuild.open_journal",
+        NonZeroUsize::MIN,
+        Fault::PermissionDenied,
+    )];
+    let ((outcome, vault), _) = with_faults(&denied, || backup.restore()).unwrap();
+    assert_eq!(outcome, JournalRestore::Unreadable);
+    backup.assert_stories(&vault);
+    assert_eq!(sessions(&vault), 0);
+    assert_eq!(
+        serde_json::to_value(outcome).unwrap(),
+        "unreadable",
+        "the registry and the window read this code"
+    );
+}
+
 // Nghiệm thu P-G65, ca 5: nhật ký do bản app đầu tiên tạo được nâng định dạng, phiên còn nguyên.
 #[test]
 fn upgrades_a_journal_from_an_older_app() {

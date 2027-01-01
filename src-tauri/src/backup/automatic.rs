@@ -1,4 +1,5 @@
-//! Sao lưu tự động khi rời Studio, khi ngừng gõ và tạo bù sau khi mở kho (17 §7.3, P-B61, P-E97).
+//! Sao lưu tự động khi rời Studio hay Hành trình viết, khi ngừng gõ và tạo bù sau khi mở kho (17 §7.3, P-B61,
+//! P-E97, P-G65).
 //! Giao diện chỉ báo lúc mở và lúc rời; phạm vi, thứ tự, lượt hủy và lỗi đã gặp giữ ở đây theo phiên kho.
 
 pub(crate) mod idle;
@@ -31,14 +32,19 @@ use uuid::Uuid;
 
 use self::idle::IdleTurn;
 use super::manual::{active_destination, with_backup_request, with_extra_codec};
-use crate::state::{AppState, Session};
+use crate::{
+    journal::JournalSettler,
+    state::{AppState, Session},
+};
 
-/// Hai lúc giao diện báo. Tập này là hợp đồng của lệnh.
+/// Các lúc giao diện báo. Tập này là hợp đồng của lệnh.
 #[derive(Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub(crate) enum VaultBackupTrigger {
     LeftStudio,
+    /// Rời Hành trình viết (P-G65).
+    LeftJourney,
     Opened,
 }
 
@@ -67,6 +73,8 @@ struct Failure {
 struct Progress {
     /// Doc đã ghi bền mà chưa có lượt nào nhận. Chỉ quên khi lượt phủ nó đã vào `waiting`.
     written: Vec<DocTarget>,
+    /// Mục tiêu, cột mốc hay ghi chú đã ghi mà chưa có lượt nào nhận (P-G65).
+    journal_written: bool,
     /// Đã nhận lượt tạo bù của phiên kho này.
     caught_up: bool,
     waiting: VecDeque<(PackageScope, BackupPolicy)>,
@@ -79,6 +87,7 @@ struct Progress {
 /// Tập vừa viết đã được một lượt nhận, kèm lần ngừng gõ đang chờ của nó.
 struct Taken {
     written: Vec<DocTarget>,
+    journal_written: bool,
     last_saved: Option<Instant>,
 }
 
@@ -89,9 +98,14 @@ impl Progress {
         }
     }
 
+    fn has_pending(&self) -> bool {
+        !self.written.is_empty() || self.journal_written
+    }
+
     fn take(&mut self) -> Taken {
         Taken {
             written: std::mem::take(&mut self.written),
+            journal_written: std::mem::take(&mut self.journal_written),
             last_saved: self.idle.last_saved.take(),
         }
     }
@@ -101,6 +115,7 @@ impl Progress {
         for target in taken.written {
             self.remember(target);
         }
+        self.journal_written |= taken.journal_written;
         self.idle.last_saved = self.idle.last_saved.or(taken.last_saved);
     }
 
@@ -119,6 +134,8 @@ impl Progress {
 #[derive(Default)]
 struct LibraryTurn {
     running: bool,
+    /// Nhật ký có điều mới sau khi lượt đang chạy đã đọc dấu của nó, nên phải hỏi nhịp lại một lần.
+    asked: bool,
     /// Số lượt tay đang chờ hoặc đang chạy. Còn lượt tay thì không bắt đầu lượt tự chụp Thư viện.
     manual: usize,
     /// Nơi lưu và dấu nhật ký đã chụp chỉ để so mà không ra gói mới. Doc lưu bền hay nhật ký đổi sau đó mới
@@ -130,6 +147,8 @@ struct LibraryTurn {
 
 #[derive(Default)]
 struct Shared {
+    /// Rỗng khi phiên kho không có bộ ghi.
+    journal: Option<JournalSettler>,
     /// Lượt lưu cũng lấy khóa này nên chỉ giữ trong bộ nhớ, không đọc kho khi đang giữ.
     progress: Mutex<Progress>,
     /// Kết quả theo `op_id`. Giữ suốt lượt tính để hai lần gửi trùng nhau chỉ tính một lần.
@@ -158,8 +177,9 @@ impl Drop for ManualTurn {
 pub(crate) struct AutomaticBackup(Arc<Shared>);
 
 impl AutomaticBackup {
-    pub(crate) fn new(reporter: SampleReporter) -> Self {
+    pub(crate) fn new(reporter: SampleReporter, journal: Option<JournalSettler>) -> Self {
         Self(Arc::new(Shared {
+            journal,
             reporter,
             ..Shared::default()
         }))
@@ -182,6 +202,23 @@ impl AutomaticBackup {
         progress.remember(target);
         progress.idle.restart();
         self.0.idle_changed.notify_all();
+    }
+
+    /// Vừa ghi một điều ở Hành trình viết. Không xét sao lưu ngay: chờ rời màn hoặc lượt ngừng tay.
+    pub(crate) fn note_journal_saved(&self) {
+        let mut progress = lock(&self.0.progress);
+        progress.journal_written = true;
+        progress.idle.restart();
+        self.0.idle_changed.notify_all();
+    }
+
+    /// Chờ bộ ghi ghi bền trước khi đọc nhật ký vào gói. Chỉ gói Toàn Thư viện kèm nhật ký.
+    pub(super) fn settle_journal(&self, scope: PackageScope) {
+        if scope == PackageScope::Library
+            && let Some(journal) = &self.0.journal
+        {
+            journal.settle();
+        }
     }
 
     /// Lượt khép phiên không ra chữ mới: Truyện vẫn được xét khi rời Studio, nhưng dấu đã so của Toàn Thư viện
@@ -378,13 +415,18 @@ impl AutomaticBackup {
         if self.0.cancel.load(Ordering::Acquire) {
             return None;
         }
-        progress.waiting.pop_front()
+        let next = progress.waiting.pop_front();
+        if next.is_none() {
+            progress.library.asked = false;
+        }
+        next
     }
 
     /// Dừng luồng nền nếu hàng vẫn rỗng. Phạm vi xếp vào trong lúc hỏi nhịp không có luồng nào khác nhận.
     fn stop(&self) -> bool {
         let mut progress = lock(&self.0.progress);
-        progress.working = !self.0.cancel.load(Ordering::Acquire) && !progress.waiting.is_empty();
+        progress.working = !self.0.cancel.load(Ordering::Acquire)
+            && (!progress.waiting.is_empty() || progress.library.asked);
         !progress.working
     }
 
@@ -462,6 +504,7 @@ impl AutomaticBackup {
                 if !due {
                     return Ok(None);
                 }
+                self.settle_journal(SCOPE);
                 let stamp = with_backup_request(Path::new(&destination), SCOPE, policy, |req| {
                     backup.journal_stamp(req)
                 })?;
@@ -559,7 +602,8 @@ impl AutomaticBackup {
         Ok(generation.id == job_id)
     }
 
-    /// Nhận tập vừa viết và suy phạm vi hiện tại của từng Doc. Lần ngừng gõ đang chờ coi như đã được lượt này phủ.
+    /// Nhận tập vừa viết và suy phạm vi hiện tại của từng Doc. Điều vừa ghi ở nhật ký không có phạm vi riêng:
+    /// chỉ hẹn luồng nền hỏi lại nhịp của Toàn Thư viện. Lần ngừng gõ đang chờ coi như đã được lượt này phủ.
     fn take_written(&self, editor: &Editor) -> Result<Vec<(PackageScope, DocTarget)>, AppError> {
         let taken = lock(&self.0.progress).take();
         let mut found = Vec::new();
@@ -581,6 +625,9 @@ impl AutomaticBackup {
                 }
             }
         }
+        if taken.journal_written {
+            lock(&self.0.progress).library.asked = true;
+        }
         Ok(found)
     }
 
@@ -598,7 +645,9 @@ impl AutomaticBackup {
         let taken = lock(&self.0.progress).take();
         let scopes = candidates();
         if scopes.is_ok() {
-            lock(&self.0.progress).caught_up = true;
+            let mut progress = lock(&self.0.progress);
+            progress.caught_up = true;
+            progress.library.asked |= taken.journal_written;
         } else {
             self.put_back(taken);
         }
@@ -629,7 +678,7 @@ impl AutomaticBackup {
             return Ok(res);
         }
         let (scopes, policy) = match trigger {
-            VaultBackupTrigger::LeftStudio => {
+            VaultBackupTrigger::LeftStudio | VaultBackupTrigger::LeftJourney => {
                 let written = self.take_written(&session.editor)?;
                 (unique_scopes(&written), BackupPolicy::SessionEnd)
             }

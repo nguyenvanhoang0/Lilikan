@@ -989,6 +989,8 @@ const RESULT_TEXT = {
   damaged:
     "Nhật ký chưa phục hồi được, còn trong bản sao lưu. Tệp nhật ký ở đó bị hỏng.",
   missing: "Nhật ký chưa phục hồi được. Bản sao lưu không còn tệp nhật ký.",
+  unreadable:
+    "Nhật ký chưa phục hồi được, còn trong bản sao lưu. Chưa đọc được tệp nhật ký ở nơi lưu.",
   not_included: "Bản sao lưu không kèm nhật ký",
   format_newer:
     "Nhật ký chưa phục hồi được, còn trong bản sao lưu. Cần cập nhật Lilikan để đọc nhật ký này.",
@@ -998,6 +1000,8 @@ for (const { journal, result } of [
   ...journalCases,
   // Danh sách chưa mở tệp nên không biết nhật ký do app mới hơn tạo; chỉ biên nhận nói được.
   { journal: { status: "present" }, result: "format_newer" },
+  // Tệp đọc được lúc liệt kê rồi không đọc được nữa khi phục hồi, như khi ổ bị rút.
+  { journal: { status: "present" }, result: "unreadable" },
 ]) {
   test(`restore dialog tells the journal truth: ${journal.status} then ${result}`, async ({
     page,

@@ -42,12 +42,12 @@ Máy cũ hỏng. Tác giả cài Lilikan ở máy mới, phục hồi từ USB: 
 | # | Tình huống | Ngắt | Được |
 |---|---|---|---|
 | 1 | Ca ở Mục tiêu: vùng dữ liệu của app trống | — | đủ phiên, mục tiêu, cột mốc, ghi chú, Sản lượng bằng máy cũ |
-| 1b | Đặt mục tiêu, ghi chú ba phiên, không gõ chữ nào; gói Toàn Thư viện trước **đã quá 24 giờ**; đóng app, rồi phục hồi | — | mục tiêu và ghi chú còn. Giữ nhịp 24 giờ như nay; phần chưa kịp vào gói thì dòng ở ca 1c nói thật. «Thay đổi» chỉ tính mục tiêu, cột mốc, ghi chú, việc ghi tay và phiên có chữ. Gói tạo chỉ vì nhật ký **thay** gói **tự động** liền trước có cùng nội dung truyện, không đẩy mất gói cũ hơn. Gói liền trước do tác giả **bấm sao lưu** thì giữ nguyên cả hai |
+| 1b | Đặt mục tiêu, ghi chú ba phiên, không gõ chữ nào; gói Toàn Thư viện trước **đã quá 24 giờ**; rời Hành trình viết, đóng app, rồi phục hồi | — | mục tiêu và ghi chú còn. Xét sao lưu ở hai lúc: khi rời Hành trình viết, và khi ngừng tay 10 phút mà vẫn ở đó; không xét sau từng lượt ghi. Đóng app **ngay khi còn ở màn đó** thì vào gói ở lần mở sau (Quyết định TL 1/1 11:35). Giữ nhịp 24 giờ như nay; phần chưa kịp vào gói thì dòng ở ca 1c nói thật. «Thay đổi» chỉ tính mục tiêu, cột mốc, ghi chú, việc ghi tay và phiên có chữ. Gói tạo chỉ vì nhật ký **thay** gói **tự động** liền trước có cùng nội dung truyện, không đẩy mất gói cũ hơn. Gói liền trước do tác giả **bấm sao lưu** thì giữ nguyên cả hai |
 | 1c | Hộp Phục hồi | — | ghi «Nhật ký tới 29/12 17:40» |
 | 1d | Tệp nhật ký ở máy bị mất, app dựng tệp trống; đặt một mục tiêu rồi sao lưu | — | gói cũ có 214 phiên **còn nguyên** cạnh gói mới. Chỉ thay gói cũ khi nhật ký mới nối tiếp nhật ký trong đó: cùng `created_utc_ms` ở `journal_info`, không thiếu phiên nào ngoài phần tự dọn theo thiết lập |
 | 2 | Kho phục hồi nhận mã kho mới | — | mã trong `journal_info` theo kho mới; mở lại không bị từ chối |
 | 3 | Bản không kèm nhật ký (tác giả tắt) | — | hộp ghi «Không kèm»; phục hồi như nay |
-| 4 | Nhật ký sai băm, cắt cụt, không đọc được | — | truyện về đủ; kết quả ghi «Nhật ký chưa phục hồi được, còn trong bản sao lưu» kèm lý do |
+| 4 | Nhật ký sai băm, cắt cụt, không đọc được | — | truyện về đủ; kết quả ghi «Nhật ký chưa phục hồi được, còn trong bản sao lưu» kèm lý do. Chưa đọc được tệp (ổ bị rút, tệp đang bị khóa) thì không nói tệp hỏng |
 | 4b | Bản sao lưu có truyện tốt, riêng nhật ký sai băm | — | khi **chọn để phục hồi**: vẫn trong danh sách, kèm dấu «nhật ký hỏng». Khi **so trùng**: chưa đủ, tới nhịp kế thì tạo gói mới có nhật ký tốt dù truyện không đổi. Khi **dọn**: nhường chỗ cho gói lành |
 | 4c | Máy mới dò thư mục, tệp nhật ký không còn | — | hộp ghi «Không có nhật ký», không ghi «Có kèm» |
 | 5 | Nhật ký do bản app cũ tạo | — | nâng định dạng khi mở, như nhật ký thường |
@@ -57,7 +57,7 @@ Máy cũ hỏng. Tác giả cài Lilikan ở máy mới, phục hồi từ USB: 
 | 8 | Phục hồi khi máy này đang có kho khác ([P-G43](P-G43-phuc-hoi-canh-kho-dang-mo-va-mo-kho-khac.md)) | — | kho đang viết giữ nhật ký của nó; kho phục hồi có nhật ký riêng |
 | 9 | Phiên trong nhật ký trỏ tới bài không có trong gói | — | giữ phiên, ghi như bài đã xóa |
 | 10 | Nhật ký 100.000 phiên | — | ghi số đo; tiến độ của lượt phục hồi có tính bước này |
-| 11 | Ở máy cũ đang tắt ghi hoạt động cho cả Thư viện, cho một Truyện, hay một Quyển | — | máy mới vẫn tắt ở đúng mức đó, trước khi bộ ghi mở phiên nào |
+| 11 | Ở máy cũ đang tắt ghi hoạt động cho cả Thư viện, cho một Truyện, hay một Quyển | — | máy mới vẫn tắt ở đúng mức đó, trước khi bộ ghi mở phiên nào. Tắt rồi sao lưu ngay trong cùng lần mở app cũng vậy: đổi `journal.enabled` thì báo bộ ghi ngay (Quyết định TL 1/1 11:35) |
 
 ## Phạm vi sửa
 
@@ -103,21 +103,20 @@ Máy cũ hỏng. Tác giả cài Lilikan ở máy mới, phục hồi từ USB: 
 ## Bàn giao
 
 - **Đã đọc:** 11/11.
-- **Đã xong:** mọi ca của Bảng ca. Bộ thử: `rebuild/tests/restore/journal.rs`, `backup/tests/journal.rs`, `m08_journey/tests.rs` (lõi); `src-tauri/src/tests/restore_journal.rs`, `package_jobs/automatic/library.rs` (IPC thật); `backup-b28.spec.js` (hộp, và so cầu mẫu với lõi qua `app/tests/backup-journal.json`).
-- **Điểm nối:**
-  - `GenerationJournal` là tình trạng nhật ký của một thế hệ: `verify` không loại gói vì nhật ký.
-  - `BackupRequest.journal_mark` đọc giờ ghi cuối và dấu thay đổi. Adapter ghép N6 (`writing_stamp`) với M8 (`journey_stamp`) ở `with_backup_request`.
-  - `Publication.replaces` ghi gói bị thay, nên bị ngắt trước khi dọn vẫn dọn đúng gói đó.
-- **Ca 10 (bản release, Linux):** phục hồi kho có 100.000 phiên, nhật ký 62 MB, mất 0,70 giây; nhật ký trống mất 0,30 giây. Đo lại bằng ca `measures_a_hundred_thousand_sessions`. Lượt phục hồi nay không có tiến độ theo bước nên không có gì để cộng vào.
+- **Đã xong:** mọi ca của Bảng ca. Bộ thử: `rebuild/tests/restore/journal.rs`, `backup/tests/journal.rs`, `m08_journey/tests.rs` (lõi); `src-tauri/src/tests/restore_journal.rs`, `recording_setting.rs`, `package_jobs/automatic/library.rs`, `idle.rs` (IPC thật); `backup-auto.spec.js`, `backup-b28.spec.js`.
+- **Sửa theo vòng 1 và Quyết định TL:**
+  - Ca 1b: lệnh `vault_backup_auto` nhận thêm `left_journey`, giao diện báo khi rời Hành trình viết. Lượt ngừng tay 10 phút tính cả mục tiêu, cột mốc, ghi chú; ghim không tính.
+  - Ca 11: đổi `journal.enabled` thì báo bộ ghi ngay. Trước khi chụp gói Toàn Thư viện, app chờ bộ ghi ghi bền (`JournalSettler`), nên lựa chọn tắt và chữ vừa gõ đều vào gói.
+  - Chưa đọc được tệp nhật ký thì biên nhận ghi `unreadable`, không ghi `damaged`.
+- **Điểm nối:** `GenerationJournal` là tình trạng nhật ký của một thế hệ; `BackupRequest.journal_mark` đọc giờ ghi cuối và dấu thay đổi; `Publication.replaces` ghi gói bị thay.
+- **Ca 10 (bản release, Linux):** 100.000 phiên, nhật ký 62 MB, phục hồi mất 0,70 giây; nhật ký trống 0,30 giây.
 - **Lệch với phiếu:**
-  - `RestoreVaultRequest` không thêm trường. Lõi lấy thư mục thế hệ từ thư mục cha của gói.
-  - Tệp nhật ký mất hẳn thì câu kết quả không ghi «còn trong bản sao lưu», vì câu đó sai ở ca này.
+  - `RestoreVaultRequest` không thêm trường: lõi lấy thư mục thế hệ từ thư mục cha của gói.
   - Giờ ghi cuối không tính lượt sửa hay ẩn một mục, vì bảng không có giờ đó; dấu thay đổi thì có tính.
-  - Hai ca cũ ở `catch_up.rs`, `workflow.rs` giữ nguyên kỳ vọng: chúng chỉ sửa `journal_info`, không phải thay đổi theo ca 1b.
-- **Ngoài Phạm vi sửa:** một dòng ở `tools/ci_scope.sh` cho tệp mẫu (phien-code.md §3 cho phép); `SelectionCards.catalog.svelte` đổi hai khóa chữ vừa bỏ.
-- **Còn mở:** Người kiểm phục hồi trên máy Windows khác; phần hình ở nợ hình.
-- **Câu hỏi cho TL:**
-  1. Ca 11: khi đóng kho, bộ ghi tự khép khoảng tắt, nên gói chụp sau đó không còn dấu «đang tắt» và máy mới bật ghi lại. Có cho ghi lựa chọn tắt vào `publication.json` không?
-  2. Ca 1b: lúc xét sao lưu vẫn như nay (mở kho, rời Studio, ngừng gõ). Đặt mục tiêu rồi đóng app thì lần mở sau mới vào gói; máy hỏng trước đó thì mất mục tiêu ấy. Có cần thêm một lượt xét sau khi ghi ở Hành trình viết không?
+  - Hai ca cũ ở `catch_up.rs`, `workflow.rs` giữ nguyên kỳ vọng vì chỉ sửa `journal_info`.
+  - Xả dấu lúc chụp gói: dấu tới sau lượt chụp mà mang mốc sớm hơn thì kẹp vào mốc đã phát (17 §6.6 bất biến 8).
+- **Chạm #1714** ở `configuration.rs`, `journal.rs`, `journal/worker.rs`, `tests/activity.rs`, `tests/recording_setting.rs`: phần báo bộ ghi lấy nguyên từ nhánh đó. Bên gộp sau lấy `main`.
+- **Ngoài Phạm vi sửa:** một dòng ở `tools/ci_scope.sh`; `SelectionCards.catalog.svelte` đổi hai khóa chữ; `App.svelte` (Quyết định TL cho phép).
+- **Còn mở:** Người kiểm phục hồi trên máy Windows khác; phần hình ở nợ hình. Danh sách bản sao lưu vẫn ghi «Nhật ký hỏng» khi chưa đọc được tệp, vì Hợp đồng chỉ có bốn tình trạng.
 - **Môi trường:** `tools/setup_env.sh` thoát 1 vì `cdn.playwright.dev` bị chặn; chạy Playwright với `executablePath` là `/opt/pw-browsers/chromium`.
-- **Tiêu hao:** 4 phiên; ngữ cảnh cao nhất khoảng 265k (phiên 1).
+- **Tiêu hao:** 5 phiên.
