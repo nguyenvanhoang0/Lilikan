@@ -627,16 +627,24 @@ export function samplePropositions(source: PropositionSource): {
         if (!closing) return { closing: null };
         const finals = item.answers.filter(({ is_final }) => is_final);
         const before = closing.placed?.final_answer_ids;
+        // Như lõi: Chương của chỗ đóng không còn trong mạch kể.
+        const lost =
+          closing.placed !== null &&
+          !(source.narrative(context_id) ?? []).some(
+            ({ chapter_id }) => chapter_id === closing.placed?.chapter_id,
+          );
         return {
           closing: {
             record: closing,
             ignored_turn_ids: [],
             still_wrong: [],
-            reopen:
-              before &&
+            reopen: [
+              ...(before &&
               before.join() !== finals.map((item) => item.answer_id).join()
-                ? ["final_changed"]
-                : [],
+                ? (["final_changed"] as const)
+                : []),
+              ...(lost ? (["place_lost"] as const) : []),
+            ],
           },
         };
       }),

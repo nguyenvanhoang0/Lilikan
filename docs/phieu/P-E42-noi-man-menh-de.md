@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** tab Mệnh đề, Soạn thảo.
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Hoàn tác và bộ lọc sửa 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 5, 6. Hai câu cuối theo mô phỏng [#1090](https://github.com/nguyenvanhoang0/Lilikan/pull/1090). Hai mục Nên sửa còn lại của [#1050](https://github.com/nguyenvanhoang0/Lilikan/pull/1050) (TL 29/12 08:15). TL sửa theo mô phỏng [#1172](https://github.com/nguyenvanhoang0/Lilikan/pull/1172) 29/12. TL sửa theo mô phỏng [#1203](https://github.com/nguyenvanhoang0/Lilikan/pull/1203) 29/12. Chủ dự án chốt 29/12 19:11: giữ ô «Ghi chú». TL sửa 30/12 theo [đối chiếu mục đích 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-73, MD-75; MD-76 đến MD-79, MD-81 ở P-F34. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 9, 11. TL sửa 30/12 theo [đối chiếu mục đích 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md). TL sửa 30/12 theo [đối chiếu giao diện 14:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1410-menh-de.md). TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). Chủ dự án chốt 31/12 08:03, câu 27 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL trả lời câu 2, 5 của P-E41 (#1576) 31/12. TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1730.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 5:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0516-menh-de.md). Chủ dự án chốt 1/1 07:20, câu 47 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 1/1 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1730.md).
 
-- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1203 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1203 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-E21](P-E21-man-menh-de.md) đã gộp) ([P-E20](P-E20-noi-trang-luu-tru.md) đã gộp #1081) ([P-B48](P-B48-noi-timeline-canh.md) đã gộp #1137) ([P-E50](P-E50-diem-ket-thuc-menh-de.md) đã gộp #1149) ([P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md) đã gộp #1334) ([P-E41](P-E41-lenh-tauri-menh-de.md) đã gộp #1576); **Mở khóa** [P-F34](P-F34-menh-de-sua-sau-khi-tao.md), [P-E51](P-E51-nen-tren-man-menh-de.md)
 
 ## Mục lục đọc
@@ -81,25 +81,25 @@ Như Mục tiêu của [P-E21](P-E21-man-menh-de.md) trên kho thật. Đang vi�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu (phiên một: 9 ca ở `live-propositions`, 8 ca ở `live-map`)
-- [ ] Phần chính (phiên một: đọc, tạo, lượt, đáp án cuối, điểm kết thúc, Hoàn tác)
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Bản chính ở Truyện A, khung phụ đang sửa ở Truyện B, mở tab Mệnh đề: đọc và ghi vào Truyện B. Viết ca này trước.
-- [ ] Xóa lượt đang tắt rồi Hoàn tác: vẫn tắt. Sửa chữ đáp án sau khi có lượt nói, xóa lượt, Hoàn tác: lượt giữ câu đã nói.
-- [ ] Tạo với hai đáp án, một là đáp án cuối: mệnh đề có đúng đáp án cuối.
-- [ ] Thêm việc vào cảnh đã có việc, kể cả việc đang tắt, và ở mức Chương khi Timeline tắt: ghi được, việc mới đứng cuối.
-- [ ] Người chỉ nhận tin vẫn lọc ra được.
-- [ ] Tạo kèm ghi chú ba dòng, mở lại app còn đủ; sửa rồi Hoàn tác.
-- [ ] Hai Truyện, mở tab ở Truyện thứ hai: đọc đúng Truyện. Bấm nhanh hai công tắc lượt: bảng theo lần cuối.
-- [ ] 1.000 mệnh đề: mở danh sách chỉ đọc bảng của hàng đang hiện.
-- [ ] Tạo mệnh đề mất phản hồi, Thử lại: một mệnh đề. Mệnh đề tắt: vẫn đọc được.
-- [ ] Thêm một lượt, tắt lượt 7, bấm Hoàn tác của lượt thêm: lượt 7 vẫn tắt.
-- [ ] Lưu trữ Chương chứa chỗ đóng: dải cần mở lại hiện «Chọn chỗ đóng khác»; chọn xong dải mất.
-- [ ] Đi hết Mục tiêu qua lệnh thật.
-- [ ] Dời Chương ở màn khác rồi quay lại: cột theo thứ tự mới.
+- [x] Bản chính ở Truyện A, khung phụ đang sửa ở Truyện B, mở tab Mệnh đề: đọc và ghi vào Truyện B. Viết ca này trước.
+- [x] Xóa lượt đang tắt rồi Hoàn tác: vẫn tắt. Sửa chữ đáp án sau khi có lượt nói, xóa lượt, Hoàn tác: lượt giữ câu đã nói.
+- [x] Tạo với hai đáp án, một là đáp án cuối: mệnh đề có đúng đáp án cuối.
+- [x] Thêm việc vào cảnh đã có việc, kể cả việc đang tắt, và ở mức Chương khi Timeline tắt: ghi được, việc mới đứng cuối.
+- [x] Người chỉ nhận tin vẫn lọc ra được.
+- [x] Tạo kèm ghi chú ba dòng, mở lại app còn đủ; sửa rồi Hoàn tác.
+- [x] Hai Truyện, mở tab ở Truyện thứ hai: đọc đúng Truyện. Bấm nhanh hai công tắc lượt: bảng theo lần cuối.
+- [x] 1.000 mệnh đề: mở danh sách chỉ đọc bảng của hàng đang hiện.
+- [x] Tạo mệnh đề mất phản hồi, Thử lại: một mệnh đề. Mệnh đề tắt: vẫn đọc được.
+- [x] Thêm một lượt, tắt lượt 7, bấm Hoàn tác của lượt thêm: lượt 7 vẫn tắt.
+- [x] Lưu trữ Chương chứa chỗ đóng: dải cần mở lại hiện «Chọn chỗ đóng khác»; chọn xong dải mất.
+- [x] Đi hết Mục tiêu qua lệnh thật.
+- [x] Dời Chương ở màn khác rồi quay lại: cột theo thứ tự mới.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
 
@@ -109,25 +109,22 @@ Như Mục tiêu của [P-E21](P-E21-man-menh-de.md) trên kho thật. Đang vi�
 
 ## Bàn giao
 
-- **Đã đọc** 13/13. Phiên một dừng ở mốc ngữ cảnh, phiếu còn `dang_lam`.
-- **Xong:** tab Mệnh đề trên kho thật, theo Truyện của khung đang sửa: danh sách, lọc, mở, tạo (hộp ở lại khi lỗi, Thử lại cùng `op_id`), thêm, tắt, bật, xóa lượt, đáp án cuối, đóng, mở lại, giữ đóng; mỗi việc một Hoàn tác. HD-201, HD-205; câu «giả vờ» chỉ cho lượt giả vờ. `StudioPage` nhớ khung vừa dùng khi mọi khung bị ẩn.
+- **Đã đọc** 13/13. Xong mọi mục Hợp đồng, trừ ba chỗ ở «Còn mở».
 - **Điểm nối:**
-  - `live-map.ts`: đổi dữ liệu lõi sang hình của màn, hàm thuần. Chỗ kể là một ID: cảnh, `chapter:<id>` (cả Chương) hoặc `before` («Nền»); `chapter_no` là thứ tự kể, tên ở `chapter_label`.
-  - `live.ts`: đọc. `LivePropositions.svelte`: ghi, Hoàn tác, lỗi.
-  - `bridge/sample-propositions.ts`: bản giả; bảng chỉ đủ để thử màn, không phải luật lõi.
-- **Còn, theo thứ tự nên làm:**
-  1. Ô «Tính tới» (`at` của `prop_list`); nhớ bộ lọc theo Truyện (HD-202); cảnh có con trỏ làm chỗ bắt đầu (nay chọn theo Chương).
-  2. Sửa ghi chú ở trang chi tiết; sửa lượt (`prop_turn_update`); dải lượt mất cảnh (nay không hiện); «Chọn cảnh…» cho việc gắn cả Chương; cảnh trước chỗ bắt đầu thì mờ; bỏ hết đáp án cuối.
-  3. Trùng câu hỏi lõi trả: mở mệnh đề ở `detail`.
-  4. HD-196 đến HD-200, HD-204.
-  5. Lưu trữ (`VAULT_KINDS`, `prop_restore`), Cần xử lý (`live-row.ts`), hồ sơ Dùng chung.
-  6. Lõi và adapter: `prop_chapter_turns_count`, lựa chọn ẩn ở `vault_archive`, `lib_volume_delete`.
-- **Chỗ lệch:** dải «đáp án xung đột» chưa có nguồn nên không hiện. Hộp Thêm mệnh đề không đoán người có mặt.
-- **Ngoài Phạm vi sửa:** `workspace/studio-context.ts` thêm `studioIfOpen`, vì tab mở được cả ngoài Soạn thảo. `settings-general/feature-library.ts` và `vi.json` thêm dòng Mệnh đề, vì bộ thử đòi danh mục kể mọi màn thật (TL xem lại hai câu chữ). Bản mẫu nay ở `#/p/propositions-sample`.
-- **Ca đỏ trước khi sửa:** chỗ chọn sẵn theo khung đang sửa (mã cũ chọn Chương 14 thay vì 1); câu «giả vờ» ở lượt bằng chứng. Các ca khác là màn mới, mã cũ chưa có.
-- **Kiểm:** trọn bộ giao diện 3.646 ca: 3.543 đạt ngay, 103 ca chạy lại thì đạt (99 ca thiếu Chromium bản ghim, dùng bản 1243; 4 ca do máy chủ dev mở trước lúc sửa mã). Sau đó chỉ sửa câu lọc và danh mục chức năng, chạy lại các bộ liên quan. `clippy` đạt; `cargo test` và lần đo «20,000 words» ở thân PR.
+  - `live-map.ts` đổi dữ liệu lõi sang hình của màn, hàm thuần. Chỗ kể là một ID: cảnh, `chapter:<id>` (cả Chương), `before` («Nền»).
+  - `live.ts` đọc; `LivePropositions.svelte` ghi và Hoàn tác; `LiveActions` là các việc chỉ có trên kho thật. P-F34 thêm việc mới ở đó.
+  - `PlaceDialog.svelte` chọn lại chỗ của lượt; «Sửa lượt…» của P-F34 thay được nút «Đổi chỗ…».
+  - Lõi: `prop_chapter_turns_count`; `hide_turns` ở `vault_archive`, `lib_volume_delete`, adapter chuyển qua `module_hooks::narrative`.
+  - Cầu mẫu và lõi cùng chạy `app/tests/fixtures/p-e42/proposition-steps.json`.
+- **Còn mở:** `take_over` chờ [P-G82](P-G82-ban-rieng-nhan-cho-noi-cua-truyen.md), nên chép hồ sơ Dùng chung xong thì bản chung vẫn còn trong danh sách mờ. `prop_list` chưa trả lý do cần mở lại, nên màn đọc `prop_closing_get` cho từng mệnh đề đã đóng, tám lệnh một lô (HD-196). Dải «đáp án xung đột» chưa có nguồn.
+- **Chỗ lệch bản sao:** chỗ trước điểm bắt đầu không mờ được trong `Dropdown`, nên có dòng lý do và khóa nút lưu. Hồ sơ Dùng chung nằm dưới ô chọn, vì `Picker` không có mục mờ kèm nút.
+- **Ngoài Phạm vi sửa:** `n2_library` thêm trường `hide_turns` vào hai Req, kèm các chỗ dựng Req trong bộ thử; `workspace/studio-context.ts` (`studioIfOpen`); `settings-general/feature-library.ts`, `vi.json` (bộ thử đòi danh mục kể mọi màn); `review-queue/LiveQueue.svelte` (mở mệnh đề); `tools/ci_scope.sh` một dòng. Mở thân hàm `places.rs`, `turns.rs`, `turn_removal.rs` để viết hàm đếm và Hoàn tác lượt mất cảnh.
+- **Ca đỏ trên mã cũ:** chỗ chọn sẵn theo khung đang sửa; câu «giả vờ»; cột đang xem nằm ngoài khung (HD-197); hai mệnh đề cần mở lại lẫn trong «đã đóng» (HD-196). Các ca khác thử phần mới, mã cũ chưa có.
+- **Kiểm:** @KIEM@
+- **Tiêu hao:** hai phiên; không đọc được % hạn mức.
 
 **Câu hỏi cho TL:**
 
-1. Hợp đồng đòi dấu từng người đọc bằng `prop_table_get` cho hàng đang hiện, nhưng `prop_list` nay trả sẵn `marks`, tính được theo «Tính tới», còn `prop_table_get` thì không. Đã dùng `marks`, danh sách không đọc bảng nào. Giữ vậy?
-2. Lõi xét «biết đúng», «tin sai» theo từng người, nên hai vai này chỉ hiện khi đã chọn người; bỏ chọn người thì vai về «bất kỳ». Giữ vậy, hay cần lõi xét cho mọi người?
+1. Hợp đồng đòi dấu từng người đọc bằng `prop_table_get`, nhưng `prop_list` trả sẵn `marks`, tính được theo «Tính tới». Đã dùng `marks`, danh sách không đọc bảng nào. Giữ vậy?
+2. Lõi xét «biết đúng», «tin sai» theo từng người, nên hai vai này chỉ hiện khi đã chọn người. Giữ vậy, hay cần lõi xét cho mọi người?
+3. Bỏ đáp án rồi Hoàn tác thì đáp án về với ID mới. Mệnh đề đã đóng theo đáp án đó sẽ báo «Cần mở lại». Cần lệnh đặt lại đáp án cũ không?

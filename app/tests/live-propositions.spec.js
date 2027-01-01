@@ -945,3 +945,110 @@ test("leaving while a write runs reports it once", async ({ page }) => {
   await sample.release("propAnswerFinalSet", before + 1);
   await expect(toast(page)).toContainText("Đáp án cuối nay là Dũng");
 });
+
+test("a closing place that was archived can be chosen again", async ({
+  page,
+}) => {
+  await openChapter(page, "?chapters=4");
+  const chapters = await narrative(page);
+  const [first, , third] = chapters;
+  const { proposition_id } = await seed(page, [
+    { chapter_id: first.chapter_id },
+    { chapter_id: first.chapter_id },
+  ]);
+  await prepare(
+    page,
+    async (app, op_id, { context, id, chapter_id }) => {
+      await app.propClose({
+        op_id: op_id(),
+        context_id: context,
+        proposition_id: id,
+        at: { chapter_id, scene_id: null },
+        kind: "left_open",
+        options: { count_reader: true, count_lucky: true },
+      });
+      await app.vaultArchive({
+        op_id: op_id(),
+        object_id: chapter_id,
+        undo_of_op_id: null,
+      });
+    },
+    { id: proposition_id, chapter_id: third.chapter_id },
+  );
+  await openTab(page);
+  await open(page);
+  const closing = view(page).locator("[data-closing]");
+  await expect(closing).toContainText("chỗ đóng không còn trong truyện");
+  await button(closing, "Chọn chỗ đóng khác").click();
+  await button(closing, "Đóng · Bỏ ngỏ").click();
+  await expect(closing.locator("[data-closed]")).toBeVisible();
+  await expect(closing).not.toContainText("Cần mở lại");
+  await expect(view(page).locator('[data-status="reopen"]')).toHaveCount(0);
+});
+
+test("columns follow the new order after chapters move elsewhere", async ({
+  page,
+}) => {
+  await openChapter(page, "?chapters=5");
+  const chapters = await narrative(page);
+  const places = [0, 1, 2].map((at) => ({
+    chapter_id: chapters[at].chapter_id,
+  }));
+  const { turns } = await seed(page, [places[0], ...places.slice(1)]);
+  await openTab(page);
+  await open(page);
+  const order = () =>
+    columns(page).evaluateAll((heads) =>
+      heads.map((head) => head.dataset.column),
+    );
+  await expect.poll(order).toEqual(turns);
+  await prepare(
+    page,
+    (app, op_id, { story, context, chapter, before, volume }) =>
+      app.libChapterMove({
+        op_id: op_id(),
+        story_id: story,
+        context_id: context,
+        chapter_id: chapter,
+        volume_id: volume,
+        before_chapter_id: before,
+      }),
+    {
+      chapter: places[2].chapter_id,
+      before: places[1].chapter_id,
+      volume: chapters[1].volume_id,
+    },
+  );
+  await openTab(page);
+  await open(page);
+  await expect.poll(order).toEqual(turns.toReversed());
+});
+
+test("a thousand questions open with one list read and no table", async ({
+  page,
+}) => {
+  await openChapter(page);
+  const [{ chapter_id }] = await narrative(page);
+  await prepare(
+    page,
+    async (app, op_id, { context, chapter_id }) => {
+      for (let no = 1; no <= 1000; no += 1)
+        await app.propCreate({
+          op_id: op_id(),
+          context_id: context,
+          question: `Câu số ${no}`,
+          note: "",
+          start: { before_story: false, scene_id: null, chapter_id },
+          answers: [{ text: "Có", is_final: true }],
+          participants: [],
+          first_turn: null,
+        });
+    },
+    { chapter_id },
+  );
+  await openTab(page);
+  await expect(rows(page)).toHaveCount(1000);
+  expect(await calls(page, "propList")).toHaveLength(1);
+  expect(await calls(page, "propTableGet")).toHaveLength(0);
+  expect(await calls(page, "propClosingGet")).toHaveLength(0);
+});
