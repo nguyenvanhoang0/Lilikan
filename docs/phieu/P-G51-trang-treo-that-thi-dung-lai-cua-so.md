@@ -59,8 +59,8 @@ Một trang kẹt trong vòng lặp vô hạn: Lilikan tự mở lại giao di�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -76,4 +76,18 @@ Tìm nguyên nhân trang treo.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 6/6. Đọc thêm: `hang.rs`, `windows/incident.rs`, `windows/environment.rs`, `window_state.rs` (đường treo, hộp, cách dựng cửa sổ thật trong bộ thử); `tests/reopen/` (ca của P-B17 đổi theo).
+- **Số đo ca 1:** chưa có; ca 1 đến 5 đang chờ lượt CI Windows đầu tiên (PR #1857). `Reload()` cứu được thì gỡ phần dựng lại cửa sổ, chỉ giữ ca đo.
+- **Đã viết, chưa chạy trên WebView2 thật**
+  - Treo thật (tự mở lại) và nút «Mở lại giao diện» của P-B17 cùng dựng lại cửa sổ, ở địa chỉ đọc bằng `url()` trước khi hủy, hạn một giây. Nút không tính lượt và bật cờ đang thay cửa sổ.
+  - Treo hết lượt thì ra hộp sự cố; nút ở hộp dựng cửa sổ mới ở trang Thư viện.
+  - Sập (không phải treo) giữ nguyên đường tải lại của P-B16.
+- **Bộ thử:** `windows/stuck_page_tests.rs`, ca 1 đến 5 với trang `for (;;) {}` thật, chỉ chạy ở CI Windows; ca đơn vị ở `hang.rs`, `activation.rs`. Ca 4b không áp dụng: không kết thúc tiến trình hiển thị.
+- **Bộ thử cũ đổi kỳ vọng:** ba ca treo của P-G42 nhận «dựng lại cửa sổ» thay cho «tải lại»; `b17_second_launch_times_out_a_webview_that_holds_its_reply` chờ cửa sổ thay, vẫn kiểm không tính lượt.
+- **Chọn cách hẹp:** chỉ đường treo giữ trang đang mở; tiến trình trình duyệt thoát vẫn mở trang đầu như trước.
+- **Khác với tải lại:** cửa sổ mới không còn `sessionStorage`, nên vị trí cuộn không giữ, và dải «lần trước bị đóng đột ngột» có thể hiện lại một lần.
+- **Ngoài Phạm vi sửa:** `src-tauri/src/tests/reopen/` (bộ thử P-B17).
+- **Còn chờ:** số đo và kết quả ca 1 đến 5 ở CI Windows; gỡ `[đo CI]` ở tiêu đề PR; Người kiểm.
+- **Tiêu hao:** 1 phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL:** tiến trình trình duyệt thoát có nên cũng mở lại đúng trang không? Nay giữ như P-B16.
