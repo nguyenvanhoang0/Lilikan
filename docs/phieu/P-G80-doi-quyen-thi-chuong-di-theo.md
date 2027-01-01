@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện, trang Quyển, số Chương, mọi nơi theo thứ tự kể.
 - **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 45 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). MD-302. TL sửa 1/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0730.md). TL sửa 31/12 theo mô phỏng [#1794](https://github.com/nguyenvanhoang0/Lilikan/pull/1794).
 
-- **Làn** D · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng · **Mô phỏng** #1794 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng · **Mô phỏng** #1794 đã duyệt 1/1 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) đã gộp #1296); **Mở khóa** [P-E91](P-E91-sap-lai-trang-quyen.md)
 
 ## Mục lục đọc
