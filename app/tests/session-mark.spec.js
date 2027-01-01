@@ -154,7 +154,7 @@ test("case 6: restoring keeps one mark of the text being replaced", async ({
   await page.locator('[data-tool-button="versions"]').click();
   const column = page.locator("[data-tool-body]");
   await button(column, "Tạo phiên bản…").click();
-  await button(page.getByRole("dialog"), "Lưu phiên bản").click();
+  await button(page.getByRole("dialog"), "Tạo phiên bản").click();
   await expect(writing(page)).toBeFocused();
   await page.keyboard.press("Control+End");
   await page.keyboard.type(" Sắp bị thay.");
