@@ -10,6 +10,7 @@
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { askAboutForm, retyped } from "../../workspace/pending-form.svelte";
   import { chapterLabel, shownName } from "./labels";
   import {
     arcMembers,
@@ -39,6 +40,13 @@
   let to = $state("");
   let list = $state<HTMLElement>();
   const removed = new SvelteSet<string>();
+
+  askAboutForm({
+    open: () => open,
+    dirty: () => retyped(title, arc?.title),
+    sending: () => busy,
+    discard: () => (open = false),
+  });
 
   // Giữ thành viên lúc mở hộp: lượt sửa sau một lượt chưa rõ kết quả phải tính từ cùng một mốc.
   const members = untrack(() =>
