@@ -947,7 +947,7 @@ test("the result names what stayed as on this machine", async ({ page }) => {
       ],
     }),
     faults: [
-      done({ unresolved_items: [left(`chapter:{"chapter_id":"${id(7)}"}`)] }),
+      done({ leftover_items: [left(7, { title: "Đoạn 7", chapter_no: 7 })] }),
     ],
   });
   await select(choice(page, "Ông Sáu", "Nhận từ gói"));
