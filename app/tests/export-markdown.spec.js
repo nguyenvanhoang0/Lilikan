@@ -141,6 +141,7 @@ test("goes from Settings to 25 exported files of the second volume", async ({
   await expect(block.getByRole("button")).toHaveText([
     "Nhập gói…",
     "Xuất Markdown…",
+    "Xuất gói Truyện…",
   ]);
   await button(block, "Xuất Markdown…").click();
   await expect(page).toHaveURL(/#\/p\/export-markdown$/);

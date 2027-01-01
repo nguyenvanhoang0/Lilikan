@@ -128,6 +128,24 @@ test("goes from Settings to one package file of the chosen story", async ({
   await expect(page).toHaveURL(/#\/settings\/data$/);
 });
 
+test("the row in Settings opens the screen at the package box", async ({
+  page,
+}) => {
+  const ipc = await open(page, { url: "/#/settings/data" });
+  const block = page.getByRole("region", { name: "Nhập và xuất" });
+  await expect(block).toContainText(
+    "Markdown để đọc ở nơi khác; gói để mở lại bằng Lilikan ở máy khác.",
+  );
+  await button(block, "Xuất gói Truyện…").press("Enter");
+  await expect(page).toHaveURL(/#\/p\/export-markdown\?focus=package$/);
+  await expect(submit(page)).toBeFocused();
+  await expect(submit(page)).toBeInViewport();
+  // Bàn phím đi tiếp được ngay, không phải tìm lại khối.
+  await page.keyboard.press("Enter");
+  await expect(heading(page)).toHaveText(DONE);
+  expect(await ipc.requests("vaultPackageExport")).toHaveLength(1);
+});
+
 test("closing the save dialog changes nothing and gives focus back", async ({
   page,
 }) => {

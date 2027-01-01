@@ -128,23 +128,14 @@ impl Vault {
 }
 
 impl PackageExport {
-    /// Ghi tệp tạm cạnh đích, đọc lại bằng bộ kiểm của lượt nhập rồi mới đổi tên.
+    /// Ghi tệp tạm cạnh đích, đọc lại đối chiếu với kê khai rồi mới đổi tên.
     /// Hủy trả `op.cancelled`; tệp trùng tên chưa được thay trả `conflict.state` với `exists`;
     /// lỗi đích theo P-A23. Mọi lỗi đều giữ tệp cũ và dọn tệp tạm.
-    pub fn run(
-        self,
-        codecs: &CodecRegistry<'_>,
-        cancel: &AtomicBool,
-    ) -> Result<JobStatus, AppError> {
-        self.run_with_clock(codecs, cancel, &SystemClock::default())
+    pub fn run(self, cancel: &AtomicBool) -> Result<JobStatus, AppError> {
+        self.run_with_clock(cancel, &SystemClock::default())
     }
 
-    fn run_with_clock(
-        self,
-        codecs: &CodecRegistry<'_>,
-        cancel: &AtomicBool,
-        clock: &dyn Clock,
-    ) -> Result<JobStatus, AppError> {
+    fn run_with_clock(self, cancel: &AtomicBool, clock: &dyn Clock) -> Result<JobStatus, AppError> {
         let io = StagingIo(Some(clock));
         let target = self.directory.join(&self.name);
         self.check_target(&target)?;
@@ -158,7 +149,7 @@ impl PackageExport {
             size = self.write(&temporary.0, false, io, cancel)?.0;
         }
         breakpoint!("package_export.after_write");
-        verify_archive(&temporary.0, codecs, self.limits, cancel)?;
+        verify_archive(&temporary.0, self.limits, cancel)?;
         check_cancelled(cancel)?;
         {
             let _guard = PUBLICATION.lock().map_err(|error| {

@@ -340,17 +340,17 @@ fn preview_source(
     preview::compare(vault, package, &manifest_digest, restore)
 }
 
-/// Đọc lại tệp nén vừa ghi bằng đúng bộ kiểm của lượt nhập, trước khi công bố (P-A90).
-/// Trả `op.cancelled` khi hủy; gói không nhập được trả lỗi như lượt xem trước.
+/// Đọc lại tệp nén vừa ghi trước khi công bố (P-A90): mở được như lượt nhập, đủ tệp theo kê khai,
+/// đúng cỡ và mã băm. Đọc theo luồng nên bộ nhớ không theo cỡ gói; không kiểm lại tham chiếu chéo.
+/// Trả `op.cancelled` khi hủy; tệp sai trả `io.unreadable`.
 pub(super) fn verify_archive(
     path: &Path,
-    codecs: &CodecRegistry<'_>,
     limits: Limits,
     cancel: &AtomicBool,
 ) -> Result<(), AppError> {
     let mut source = archive::open_zip(path, limits, &mut ZipProbe::default(), cancel, None)?;
     let manifest = source.read_manifest(limits)?;
-    source.verify(&manifest, codecs).map(|_| ())
+    source.verify_files(&manifest)
 }
 
 #[cfg(test)]

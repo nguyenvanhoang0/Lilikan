@@ -53,7 +53,7 @@ fn prepare(fixture: &StoryFixture, req: &PackageExportRequest) -> PackageExport 
 }
 
 fn run(export: PackageExport) -> Result<JobStatus, AppError> {
-    export.run(&CodecRegistry::default(), &AtomicBool::new(false))
+    export.run(&AtomicBool::new(false))
 }
 
 fn unzip(path: &Path) -> Files {
@@ -232,13 +232,7 @@ fn cancelling_leaves_nothing_behind() {
     let fixture = package_fixture();
     let export = prepare(&fixture, &request(&fixture, "a.lilikan"));
     let cancelled = AtomicBool::new(true);
-    assert_eq!(
-        export
-            .run(&CodecRegistry::default(), &cancelled)
-            .unwrap_err()
-            .code,
-        "op.cancelled"
-    );
+    assert_eq!(export.run(&cancelled).unwrap_err().code, "op.cancelled");
     assert!(fixture.names().is_empty());
 
     // Dừng giữa hai mục của tệp nén đang ghi dở.
@@ -265,6 +259,105 @@ fn cancelling_leaves_nothing_behind() {
         )
         .unwrap_err();
     assert_eq!((error.code.as_str(), steps), ("op.cancelled", 2));
+}
+
+// Đồng hồ sửa một byte của tệp tạm trong lúc lượt ghi chờ thử lại, tức là sau khi đã ghi đủ gói.
+struct DamagingClock {
+    clock: SystemClock,
+    file: PathBuf,
+}
+
+impl Clock for DamagingClock {
+    fn utc_now_ms(&self) -> Result<crate::common::UtcMs, AppError> {
+        self.clock.utc_now_ms()
+    }
+
+    fn monotonic_elapsed(&self) -> std::time::Duration {
+        self.clock.monotonic_elapsed()
+    }
+
+    fn wait(&self, _: std::time::Duration) {
+        let mut bytes = fs::read(&self.file).unwrap();
+        // Byte đầu của nội dung mục thứ nhất: sau đầu mục 30 byte, tên và phần thêm.
+        let length = |at: usize| usize::from(u16::from_le_bytes([bytes[at], bytes[at + 1]]));
+        let at = 30 + length(26) + length(28);
+        bytes[at] ^= 1;
+        fs::write(&self.file, bytes).unwrap();
+    }
+}
+
+// Nghiệm thu P-A90: ca 9, một byte hỏng sau khi ghi thì báo lỗi, giữ tệp cũ, không để lại tệp tạm.
+#[test]
+fn a_damaged_archive_is_never_published() {
+    let fixture = package_fixture();
+    let path = fixture.output.join("a.lilikan");
+    fs::write(&path, "Gói tuần trước").unwrap();
+    let mut req = request(&fixture, "a.lilikan");
+    req.replace_existing = true;
+    let export = prepare(&fixture, &req);
+    let clock = DamagingClock {
+        clock: SystemClock::default(),
+        file: fixture.output.join(format!(".{}.tmp", req.job_id.simple())),
+    };
+    let fault = (
+        "package_export.sync",
+        NonZeroUsize::MIN,
+        Fault::SharingViolation,
+    );
+    let (result, _) = with_faults(&[fault], || {
+        export.run_with_clock(&AtomicBool::new(false), &clock)
+    })
+    .unwrap();
+    assert_eq!(result.unwrap_err().code, "io.unreadable");
+    assert_eq!(fs::read_to_string(&path).unwrap(), "Gói tuần trước");
+    assert_eq!(fixture.names(), ["a.lilikan"]);
+}
+
+// Nghiệm thu P-A90: ca 9, tệp nén đọc được nhưng không khớp kê khai thì bị từ chối đúng lý do.
+#[test]
+fn an_archive_must_match_its_manifest() {
+    let fixture = package_fixture();
+    run(prepare(&fixture, &request(&fixture, "a.lilikan"))).unwrap();
+    let files = unzip(&fixture.output.join("a.lilikan"));
+    let payload = files
+        .keys()
+        .find(|name| name.starts_with("content/"))
+        .unwrap()
+        .clone();
+    // Ghi lại tệp nén để mã CRC luôn đúng: chỉ kê khai mới phát hiện được.
+    let check = |files: &Files| {
+        let path = fixture._root.0.join("rebuilt.lilikan");
+        let mut writer = zip::ZipWriter::new(fs::File::create(&path).unwrap());
+        for (name, bytes) in files {
+            let options = zip::write::SimpleFileOptions::default();
+            writer.start_file(name, options).unwrap();
+            io::Write::write_all(&mut writer, bytes).unwrap();
+        }
+        writer.finish().unwrap();
+        let limits = Limits::from_catalog().unwrap();
+        verify_archive(&path, limits, &AtomicBool::new(false))
+    };
+    check(&files).unwrap();
+
+    let mut altered = files.clone();
+    altered.get_mut(&payload).unwrap()[0] ^= 1;
+    let mut longer = files.clone();
+    longer.get_mut(&payload).unwrap().push(b'\n');
+    let mut missing = files.clone();
+    missing.remove(&payload);
+    let mut extra = files.clone();
+    extra.insert("content/extra.jsonl".into(), b"{}\n".to_vec());
+    for (files, reason) in [
+        (altered, "SHA-256 mismatch"),
+        (longer, "SHA-256 mismatch"),
+        (missing, "missing"),
+        (extra, "not declared"),
+    ] {
+        let error = check(&files).unwrap_err();
+        assert_eq!(error.code, "io.unreadable", "{reason}");
+        let detail = error.detail.unwrap();
+        assert!(detail.contains(reason), "{detail}");
+    }
 }
 
 // Nghiệm thu P-A90: gói nén quá tỷ lệ mà bộ nhập nhận thì ghi lại không nén, cùng một mốc.

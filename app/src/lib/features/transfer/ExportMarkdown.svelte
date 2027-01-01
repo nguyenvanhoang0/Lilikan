@@ -1,7 +1,7 @@
 <!-- Xuất Markdown (phiếu P-B85; B4 mục 6, 7): chọn phạm vi và thư mục, thẻ việc nền, rồi kết quả. Màn chỉ nhận dữ liệu
      và hàm xử lý qua props: nguồn là `ExportMarkdownView` (kho thật, phiếu P-B97) hoặc `ExportMarkdownSample`. -->
 <script lang="ts">
-  import { tick, untrack } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
   import type { ViewState } from "../../shell/view-state";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
@@ -56,6 +56,8 @@
     onpickdirectory: () => void;
     // Xuất gói của Truyện đang chọn (phiếu P-A90); trống thì màn không có khối gói.
     onpackage?: (form: ExportForm) => void;
+    // Vào từ dòng «Xuất gói Truyện…» ở Cài đặt: đứng sẵn ở khối gói.
+    focusPackage?: boolean;
     // Chọn nơi lưu khác cho gói vừa lỗi.
     onrechoose?: () => void;
     onopenfolder?: () => void;
@@ -83,6 +85,7 @@
     onreplace,
     onpickdirectory,
     onpackage,
+    focusPackage = false,
     onrechoose,
     onopenfolder,
     folderError = null,
@@ -223,6 +226,10 @@
       const page = view?.ownerDocument;
       if (page?.activeElement === page?.body) packageBox?.focus();
     });
+  });
+
+  onMount(() => {
+    if (focusPackage && job === null) packageBox?.focus();
   });
 
   $effect(() => {

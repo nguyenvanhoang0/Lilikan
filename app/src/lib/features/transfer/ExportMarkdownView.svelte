@@ -23,7 +23,7 @@
   } from "./export-source";
   import type { ExportForm, ExportRequest, TransferError } from "./transfer";
 
-  let { onback }: FeatureViewProps = $props();
+  let { params, onback }: FeatureViewProps = $props();
 
   const app = appCommands();
   const session = exportSession(app);
@@ -133,6 +133,7 @@
   <ExportMarkdown
     {stories}
     initial={initial(stories)}
+    focusPackage={params.get("focus") === "package"}
     directory={work.directory}
     situation="normal"
     job={work.job}

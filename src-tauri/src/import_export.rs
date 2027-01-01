@@ -237,7 +237,7 @@ pub(crate) fn vault_package_export(
             true,
             folder,
             || Ok(export),
-            |export, cancel| export.run(&crate::backup::package_codecs()?.0, cancel),
+            |export, cancel| export.run(cancel),
         )?;
     }
     Ok(VaultPackageExportRes::Accepted { job_id, path })
