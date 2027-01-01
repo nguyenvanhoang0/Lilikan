@@ -10,6 +10,7 @@ import {
   type VersionBook,
 } from "../features/versions/version-book";
 import { lastDay } from "./sample-last-day";
+import type { BeforeSplitInfo } from "../types/gen/BeforeSplitInfo";
 import type { CheckpointInfo } from "../types/gen/CheckpointInfo";
 import type { VerCompareRes } from "../types/gen/VerCompareRes";
 import type { VerListRes } from "../types/gen/VerListRes";
@@ -59,10 +60,15 @@ function bookOf(doc: VersionedDoc): VersionBook {
       ],
       checkpoints: [],
       last_day: { day_points: [], latest_saves: [] },
+      before_splits: [],
     },
     contents: { [revision_id]: content },
   };
 }
+
+// Bản mẫu đã lưu trước P-A99 chưa có danh sách này.
+const beforeSplits = (list: VerListRes): BeforeSplitInfo[] =>
+  (list as Partial<VerListRes>).before_splits ?? [];
 
 // Bản tự lưu đã qua mà không mốc, nguồn, đầu phiên bản hay luật giữ trong ngày nào trỏ tới thì bỏ, để kho mẫu trong tab không phình.
 function prune(book: VersionBook): VersionBook {
@@ -76,6 +82,7 @@ function prune(book: VersionBook): VersionBook {
       item.source_revision_id,
     ]),
     ...list.checkpoints.map((item) => item.revision_id),
+    ...beforeSplits(list).map((item) => item.revision_id),
   ]);
   return {
     list: {
@@ -99,7 +106,26 @@ function keep(doc: VersionedDoc, next: VersionBook): void {
 
 export function listVersions(doc: VersionedDoc): VerListRes {
   const { list } = bookOf(doc);
-  return { ...list, last_day: lastDay(list, Date.now()) };
+  return {
+    ...list,
+    last_day: lastDay(list, Date.now()),
+    before_splits: beforeSplits(list),
+  };
+}
+
+// Ghim hoặc gỡ nhãn của mốc ngay trước lúc chia, theo Chương giữ nửa sau.
+export function labelSplit(
+  doc: VersionedDoc,
+  chapter_id: BeforeSplitInfo["chapter_id"],
+  revision_id: string | null,
+): void {
+  const book = bookOf(doc);
+  const before_splits = beforeSplits(book.list).filter(
+    (item) => item.chapter_id !== chapter_id,
+  );
+  if (revision_id !== null)
+    before_splits.push({ revision_id, chapter_id, is_archived: false });
+  keep(doc, { ...book, list: { ...book.list, before_splits } });
 }
 
 // Đầu của một phiên bản, `null` là bản chính.

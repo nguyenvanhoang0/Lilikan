@@ -48,7 +48,7 @@ pub(super) fn story(vault: &Vault) -> StoryId {
         .story_id
 }
 
-fn volume(vault: &Vault, story_id: StoryId) -> VolumeId {
+pub(super) fn volume(vault: &Vault, story_id: StoryId) -> VolumeId {
     lib_volume_create(
         vault,
         LibVolumeCreateReq {

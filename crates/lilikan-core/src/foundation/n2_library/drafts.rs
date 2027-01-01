@@ -297,7 +297,6 @@ pub fn lib_draft_to_chapter_with_hooks(
         // Hai loại vị trí loại trừ nhau ngay khi INSERT, không chỉ lúc commit.
         leave_draft_place(tx, context, req.doc_id, true)?;
         link_main_doc(tx, context, chapter_id, req.doc_id)?;
-        crate::foundation::n3_editor::clear_chapter_doc_title(tx, req.doc_id)?;
         let joined = DraftBecameChapter {
             op_id: req.op_id,
             context_id: context,

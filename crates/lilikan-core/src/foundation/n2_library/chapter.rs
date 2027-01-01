@@ -186,7 +186,18 @@ fn creation_result(
     let (Some(index), false) = (index, reused) else {
         return Ok(result);
     };
-    // Chỉ các Chương đứng sau và cùng dãy số với Chương mới mới đổi số.
+    result.renumbered_count = renumbered_after(conn, story_id, &chapters, index)?;
+    Ok(result)
+}
+
+/// Số Chương đứng sau và cùng dãy số với Chương ở `index`: thêm một Chương cùng loại ngay đó thì chỉ chúng
+/// đổi số.
+pub(super) fn renumbered_after(
+    conn: &Connection,
+    story_id: StoryId,
+    chapters: &[Chapter],
+    index: usize,
+) -> Result<i64, AppError> {
     let sequences = conn
         .prepare("SELECT kind_id, numbering FROM chapter_kinds WHERE story_id = ?1")?
         .query_map([story_id.to_bytes()], |row| Ok((row.get(0)?, row.get(1)?)))?
@@ -203,10 +214,10 @@ fn creation_result(
             .iter()
             .filter(|chapter| sequence(chapter).as_ref() == Some(&own))
             .count();
-        result.renumbered_count = i64::try_from(renumbered)
-            .map_err(|_| AppError::new("internal.bug").with_detail("Chapter count overflow"))?;
+        return i64::try_from(renumbered)
+            .map_err(|_| AppError::new("internal.bug").with_detail("Chapter count overflow"));
     }
-    Ok(result)
+    Ok(0)
 }
 
 fn create_new_chapter(

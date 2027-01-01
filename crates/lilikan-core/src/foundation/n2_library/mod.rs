@@ -2,6 +2,12 @@
 
 mod chapter;
 mod chapter_moves;
+mod chapter_split;
+pub use chapter_split::{
+    ChapterSplitPoint, LibChapterSplitPreviewReq, LibChapterSplitPreviewRes, LibChapterSplitReq,
+    LibChapterSplitRes, LibChapterSplitUndoReq, LibChapterSplitUndoRes, lib_chapter_split,
+    lib_chapter_split_preview, lib_chapter_split_undo, split_docs,
+};
 mod chapter_stages;
 pub use chapter_moves::*;
 pub use chapter_stages::*;

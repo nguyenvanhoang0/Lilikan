@@ -8,6 +8,7 @@ use ts_rs::TS;
 use uuid::Uuid;
 
 use super::{
+    before_split::{BeforeSplitInfo, read_before_splits},
     history_contexts,
     retention::{SavedPoint, default_policy, select_day_history},
     storage::{optional_uuid_at, read_head, uuid_at},
@@ -111,6 +112,8 @@ pub struct VerListRes {
     pub revisions: Vec<RevisionInfo>,
     pub checkpoints: Vec<CheckpointInfo>,
     pub last_day: DayRevisions,
+    /// Mốc ngay trước mỗi lượt chia Chương còn hiệu lực (P-A99).
+    pub before_splits: Vec<BeforeSplitInfo>,
 }
 
 /// Đọc các phiên bản đang có, theo số phiên bản tăng dần, cùng các mốc và mốc phiên đã lưu.
@@ -134,6 +137,7 @@ pub fn ver_list_at(vault: &Vault, req: VerListReq, now: UtcMs) -> Result<VerList
             versions,
             revisions,
             checkpoints,
+            before_splits: read_before_splits(conn, req)?,
         })
     })
 }

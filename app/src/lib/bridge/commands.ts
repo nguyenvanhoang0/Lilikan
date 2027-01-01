@@ -59,6 +59,9 @@ import {
   libProgressConfirmManyUndo,
   libChaptersMove,
   libChaptersMoveUndo,
+  libChapterSplit,
+  libChapterSplitPreview,
+  libChapterSplitUndo,
   libDocPlaceGet,
   libDraftList,
   libDraftMove,
@@ -305,6 +308,9 @@ export interface WritingCommands {
   readonly libChapterStagesGet: typeof libChapterStagesGet;
   readonly libChaptersMove: typeof libChaptersMove;
   readonly libChaptersMoveUndo: typeof libChaptersMoveUndo;
+  readonly libChapterSplit: typeof libChapterSplit;
+  readonly libChapterSplitPreview: typeof libChapterSplitPreview;
+  readonly libChapterSplitUndo: typeof libChapterSplitUndo;
   readonly libProgressConfirm: typeof libProgressConfirm;
   readonly libProgressUndo: typeof libProgressUndo;
   readonly libProgressConfirmManyPreview: typeof libProgressConfirmManyPreview;
@@ -479,6 +485,9 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   libChapterStagesGet,
   libChaptersMove,
   libChaptersMoveUndo,
+  libChapterSplit,
+  libChapterSplitPreview,
+  libChapterSplitUndo,
   libProgressConfirm,
   libProgressUndo,
   libProgressConfirmManyPreview,

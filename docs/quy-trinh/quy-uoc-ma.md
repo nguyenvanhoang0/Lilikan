@@ -50,6 +50,7 @@ Dùng đúng một từ tiếng Anh cho mỗi khái niệm; khái niệm đã c�
 | Tiến độ, đăng kỳ | `publishing` | | Đối chiếu bản dịch | `translation` |
 | Tác giả | `author` | | Phần nền / mô-đun | `foundation` / `module` |
 | «Nền», trước Chương đầu | `before_story` | | Chỗ trong truyện | `narrative_place` |
+| Chia Chương | `split` | | Chữ sang Doc khác, neo đi theo | `text_move` |
 
 ## 2. Định dạng
 
