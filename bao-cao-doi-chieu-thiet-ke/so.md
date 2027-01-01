@@ -429,7 +429,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-419 | 🟡 | Hành trình viết và Mục tiêu | Đọc mục tiêu lỗi: ở Cột mốc, Sản lượng, phạm vi khác thì nút «Mục tiêu viết…» mờ, không lý do, không Thử lại; nên vào P-F51 | mở |
 | HD-420 | 🟡 | Hành trình viết và Mục tiêu | Sang năm mới, giờ phiên của tháng 12 thêm năm nên xuống hai dòng; nút Kỳ ghi năm ở một đầu; nên vào P-F49 ca 17 | TL nhận: P-F49 |
 | HD-421 | 🟡 | Hành trình viết và Mục tiêu | Trong tab, nút Mục tiêu chiếm riêng một hàng: hàng mục cách mép 68 px, A26 vẽ 14 px; nên vào P-F51 | mở |
-| HD-422 | 🟡 | Hành trình viết và Mục tiêu | Kho chỉ đọc: hai dải giống hệt nhau trong tab Soạn thảo; P-F79 mới kể cột và cửa sổ lớn | mở |
+| HD-422 | 🟡 | Hành trình viết và Mục tiêu | Kho chỉ đọc: hai dải giống hệt nhau trong tab Soạn thảo; P-F79 mới kể cột và cửa sổ lớn | TL nhận: P-F79; phiếu ghi đã xong, lượt sau xem lại |
 | HD-423 | 🟡 | Hành trình viết và Mục tiêu | Tên phiên, cột mốc 16 px thay vì 13,5 px; lúc tính năng tắt, nút mở Bộ công cụ chạm ô Phạm vi; nên vào P-F51 | mở |
 | HD-424 | 🟠 | Tiến độ và Ghi lần đăng | Ghi lỗi khi đã cuộn xuống: hàng lặng lẽ về như cũ, dải lỗi ở trên khung nhìn 117 px, dù thông báo vừa ghi «Đã ghi»; nên vào P-F57 ca 6 | mở |
 | HD-425 | 🟠 | Tiến độ và Ghi lần đăng | Rời tab Tiến độ rồi về, Lùi rồi Tiến: mất mục đang xem (Kho, Lần đăng) và bộ lọc; P-F57, P-F73 chưa kể | mở |
@@ -452,10 +452,10 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-442 | 🟠 | Bảng lệnh và Mở nhanh | Hồ sơ đã có tag (P-F17) nhưng gõ «#» luôn báo «Không có kết quả khớp»; chưa phiếu nào nhận | TL nhận: P-F94 |
 | HD-443 | 🟠 | Bảng lệnh và Mở nhanh | «hiển thị trang», «phông», «chính tả» (Cài đặt › Soạn thảo) và «kiểm tra» (cột Kiểm tra) không ra gì; nên vào P-F94, thêm Kiểm tra vào A24 | TL nhận: P-F94 |
 | HD-444 | 🟡 | Bảng lệnh và Mở nhanh | Kho chỉ đọc: «Tạo hồ sơ Wiki» vẫn sáng, Enter tới trang có ô tên đã khóa | TL nhận: P-F94 |
-| HD-445 | 🟠 | Kiểm tra trong lúc viết | Cửa sổ lớn: bấm một dòng thì cửa sổ đóng, trang không tô, không cuộn, focus về `body`; #1724 cũng vậy, nên vào P-F79 | mở |
-| HD-446 | 🟠 | Kiểm tra trong lúc viết | «Bỏ qua» lỗi khi đã cuộn xuống: thẻ lỗi ở trên khung nhìn, không có thông báo nổi; cùng loại HD-247, nên vào P-F79 | mở |
-| HD-447 | 🟡 | Kiểm tra trong lúc viết | Kho chỉ đọc: «Sắp xếp và ẩn» vẫn bấm được rồi hiện thẻ đỏ không lý do, không đóng được; nên vào P-F79 | mở |
-| HD-448 | 🟡 | Kiểm tra trong lúc viết | Đọc tên Wiki lỗi: mục biến mất không lời, thẻ lỗi dính sát nút; đọc điều đã bỏ qua lỗi: mất cả Lượng chữ; nên vào P-F79 | mở |
+| HD-445 | 🟠 | Kiểm tra trong lúc viết | Cửa sổ lớn: bấm một dòng thì cửa sổ đóng, trang không tô, không cuộn, focus về `body`; #1724 cũng vậy, nên vào P-F79 | TL nhận: P-F79 (hàng 18); phiếu ghi đã xong, lượt sau xem lại |
+| HD-446 | 🟠 | Kiểm tra trong lúc viết | «Bỏ qua» lỗi khi đã cuộn xuống: thẻ lỗi ở trên khung nhìn, không có thông báo nổi; cùng loại HD-247, nên vào P-F79 | TL nhận: P-F79 (hàng 19); phiếu ghi đã xong, lượt sau xem lại |
+| HD-447 | 🟡 | Kiểm tra trong lúc viết | Kho chỉ đọc: «Sắp xếp và ẩn» vẫn bấm được rồi hiện thẻ đỏ không lý do, không đóng được; nên vào P-F79 | TL nhận: P-F79 (hàng 20); phiếu ghi đã xong, lượt sau xem lại |
+| HD-448 | 🟡 | Kiểm tra trong lúc viết | Đọc tên Wiki lỗi: mục biến mất không lời, thẻ lỗi dính sát nút; đọc điều đã bỏ qua lỗi: mất cả Lượng chữ; nên vào P-F79 | TL nhận: P-F79 (hàng 21); phiếu ghi đã xong, lượt sau xem lại |
 | HD-449 | 🟠 | Thành phần chung | Khung danh sách (`ListReader`): đang tìm mà mục đang xem không khớp thì trang đọc và nút vẫn thuộc mục cũ; nên vào P-F67 | TL nhận: P-F67 |
 | HD-450 | 🟡 | Thành phần chung | Khung danh sách, Tương phản cao: chấm «Xong nháp», «Đang viết», «Chưa viết» cùng là vòng tròn rỗng; nên vào P-F42 | TL nhận: P-F67 |
 | HD-451 | 🟡 | Thành phần chung | Khung danh sách: vùng hẹp không giới hạn 720 px (dòng rộng tới 832 px); ô tìm thiếu kính lúp; nên vào P-F67 | TL nhận: P-F67 |
@@ -512,8 +512,9 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-502 | 🟡 | Cài đặt chung | Câu hỏi thường gặp ở Trợ giúp rộng 766 đến 825 px, chữ 12,5 px, tới 128 ký tự một dòng (A22: tối đa 540 px); nên vào P-F33 hàng 8 | TL nhận: P-F33 (hàng 16) |
 | HD-503 | 🟡 | Cài đặt chung | «Đã sao chép.» ở dòng phiên bản hiện cách nút 851 px, đẩy cả trang xuống 22 px và không tự mất; nên vào P-F33 | TL nhận: P-F33 (hàng 17) |
 | HD-504 | 🟡 | Cài đặt chung | Ô độ dài Chương: ghi «2000» mà câu lỗi ghi «50.000», trình đọc màn hình chỉ nghe «Số tiếng», câu dẫn cách 4 px thay vì 8; nên vào P-F94 | TL nhận: P-F94 (hàng 33) |
-| HD-505 | 🔴 | Cài đặt › Dữ liệu | Phục hồi xong lúc đã về viết: hộp «Đã phục hồi» bật lên, mất chừng chục chữ cái đang gõ, dấu cách đóng luôn hộp, con trỏ về `body`; đổi kho giữa lượt thì không báo kết quả; nên vào P-F42 Phần 2, bổ sung B4 | mở |
-| HD-506 | 🟠 | Cài đặt › Dữ liệu | Phục hồi lỗi vì chỗ đặt: chọn chỗ khác xong thì bản đã chọn đổi về bản mới nhất, mất tên đã gõ; nên vào P-F88 hàng 1 | mở |
-| HD-507 | 🟠 | Cài đặt › Dữ liệu | Bấm «Mở» một kho đang bị giữ hay không đọc được: cả app sang màn «Chưa mở được kho», không có lối về kho đang viết; nên vẽ thêm ở A19; nên vào P-G97 | mở |
-| HD-508 | 🟡 | Cài đặt › Dữ liệu | Ba câu lỗi sai việc: đặt kho ở OneDrive báo «không lưu gói», tên «con» hay trống báo bỏ ký tự, đọc danh sách kho lỗi báo «tệp này» và không có Thử lại; nên vào P-F88 | mở |
-| HD-509 | 🟡 | Cài đặt › Dữ liệu | «Các kho trên máy này»: nút nào cũng tên «Mở», đường dẫn cắt còn 37 ký tự dù còn chỗ, tiêu đề 12 px; nên vẽ thêm ở B4; nên vào P-F42 Phần 2 | mở |
+| HD-505 | 🔴 | Cài đặt › Dữ liệu | Phục hồi xong lúc đã về viết: hộp «Đã phục hồi» bật lên, mất chừng chục chữ cái đang gõ, dấu cách đóng luôn hộp, con trỏ về `body`; đổi kho giữa lượt thì không báo kết quả; nên vào P-F42 Phần 2, bổ sung B4 | TL nhận: P-K34 |
+| HD-506 | 🟠 | Cài đặt › Dữ liệu | Phục hồi lỗi vì chỗ đặt: chọn chỗ khác xong thì bản đã chọn đổi về bản mới nhất, mất tên đã gõ; nên vào P-F88 hàng 1 | TL nhận: P-K34 |
+| HD-507 | 🟠 | Cài đặt › Dữ liệu | Bấm «Mở» một kho đang bị giữ hay không đọc được: cả app sang màn «Chưa mở được kho», không có lối về kho đang viết; nên vẽ thêm ở A19; nên vào P-G97 | TL nhận: P-G97 |
+| HD-508 | 🟡 | Cài đặt › Dữ liệu | Ba câu lỗi sai việc: đặt kho ở OneDrive báo «không lưu gói», tên «con» hay trống báo bỏ ký tự, đọc danh sách kho lỗi báo «tệp này» và không có Thử lại; nên vào P-F88 | TL nhận: P-K34 |
+| HD-509 | 🟡 | Cài đặt › Dữ liệu | «Các kho trên máy này»: nút nào cũng tên «Mở», đường dẫn cắt còn 37 ký tự dù còn chỗ, tiêu đề 12 px; nên vẽ thêm ở B4; nên vào P-F42 Phần 2 | TL nhận: P-K34 |
+| HD-510 | 🟡 | Cài đặt soạn thảo (mẫu) | Hộp «Ghi ý» vẫn 14 px phông giao diện dù đã chọn «Rất lớn»; lưu xong ô «Nội dung» mới thành 26 px; nên vào P-F94 hàng 1b | mở |
