@@ -55,10 +55,10 @@ lib_volume_create = { loai = "mutation", buoc = 4, mo_ta = "Tạo Quyển rỗng
 lib_volume_move = { loai = "mutation", buoc = 4, mo_ta = "Đưa Quyển tới ngay trước before_volume_id, trống thì xuống cuối; chỉ đổi chỗ Quyển, không Chương nào đổi thứ tự hay số; đích là chỗ đang đứng thì input.invalid. Hoàn tác là gọi lại với chỗ cũ (P-A96)" }
 lib_volume_delete = { loai = "mutation", buoc = 4, mo_ta = "Xóa Quyển: rỗng thì xóa; có nội dung thì dời lên Truyện hoặc lưu trữ cả Quyển" }
 lib_volume_delete_undo = { loai = "mutation", buoc = 4, mo_ta = "Hoàn tác đúng lượt lib_volume_delete đã xóa hẳn Quyển, trả lại Quyển và các mục chưa dời tiếp (P-A83; dùng: E33, TL 29/12)" }
-lib_chapter_create = { loai = "mutation", buoc = 4, mo_ta = "Tạo Chương sau Chương cuối của Quyển được chọn, không chọn Quyển thì cuối mạch; Chương cuối đó còn trống thì mở lại, trả reused (17 §6.10). Res có chapter_no và renumbered_count, số Chương khác đổi số (P-A96)" }
+lib_chapter_create = { loai = "mutation", buoc = 4, mo_ta = "Tạo Chương sau Chương cuối của Quyển được chọn; Quyển trống thì theo thứ tự Quyển: sau Quyển kề trước đã có Chương, không có thì ngay trước Quyển kề sau (P-G74); không chọn Quyển thì cuối mạch; Chương cuối đó còn trống thì mở lại, trả reused (17 §6.10). Res có chapter_no và renumbered_count, số Chương khác đổi số (P-A96)" }
 lib_chapter_move = { loai = "mutation", buoc = 4, mo_ta = "Dời Chương, đánh số lại theo Truyện" }
 lib_chapter_list = { loai = "query", buoc = 4, mo_ta = "Danh sách Chương theo Truyện hoặc Quyển, kèm số vị trí và số chương; hỏi cả Truyện thì có stamp, dấu thứ tự kể đọc cùng lượt cho lib_chapters_move (P-E11)" }
-lib_draft_to_chapter = { loai = "mutation", buoc = 4, mo_ta = "Tạo Chương từ bản thảo" }
+lib_draft_to_chapter = { loai = "mutation", buoc = 4, mo_ta = "Tạo Chương từ bản thảo, sau after_chapter_id; không có thì cuối chỗ chứa, Quyển trống theo cùng luật với lib_chapter_create (P-G74)" }
 lib_review_list = { loai = "query", buoc = 4, mo_ta = "Hàng đợi Cần xử lý theo một trạng thái, lọc theo phạm vi, loại việc và Quyển (hoặc ngoài Quyển), phân trang; trang đầu kèm số đếm theo loại; mỗi việc kèm Chương, Quyển, tên bản ghi và mã lý do khi có (dùng: A72, TL 25/12; P-G37)" }
 lib_review_resolve = { loai = "mutation", buoc = 4, mo_ta = "Đánh dấu xong, bỏ qua, mở lại một việc, hoặc hoàn tác về Nguồn đã đổi; gửi kèm trạng thái đang thấy (dùng: A72, TL 25/12)" }
 ed_doc_open = { loai = "query", buoc = 3, mo_ta = "Mở Doc: nội dung bản làm việc, rev, quyền sửa, điểm Viết tiếp" }

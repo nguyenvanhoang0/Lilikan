@@ -63,7 +63,7 @@
   const name = $derived(draftName(seen?.title ?? draft.title));
   const volumes = $derived(seen?.story.volumes ?? []);
   const number = $derived(
-    previewNumber(seen?.chapters ?? [], {
+    previewNumber(volumes, seen?.chapters ?? [], {
       volume_id: volumeId,
       after_chapter_id: afterId,
     }),

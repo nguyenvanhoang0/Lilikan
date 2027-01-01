@@ -201,7 +201,10 @@ pub(crate) fn target_first_lines(
 }
 
 use super::{
-    chapter::{LibChapterCreateReq, insert_chapter, key_after, link_main_doc, read_chapters},
+    chapter::{
+        LibChapterCreateReq, insert_chapter, key_after, key_at_volume_end, link_main_doc,
+        read_chapters,
+    },
     storage::creation_recorded,
     structure::{Change, record_changes},
 };
@@ -267,7 +270,7 @@ pub fn lib_draft_to_chapter(
             )
             .optional()?
             .ok_or_else(|| invalid_field("doc_id"))?;
-        let sort_key = placement_key(tx, req)?;
+        let sort_key = placement_key(tx, req, story)?;
         let create = LibChapterCreateReq {
             op_id: req.op_id,
             story_id: story,
@@ -320,8 +323,15 @@ fn replay(db: &Connection, req: LibDraftToChapterReq) -> Result<Option<bool>, Ap
         .optional()?)
 }
 
-fn placement_key(db: &Connection, req: LibDraftToChapterReq) -> Result<String, AppError> {
+fn placement_key(
+    db: &Connection,
+    req: LibDraftToChapterReq,
+    story_id: StoryId,
+) -> Result<String, AppError> {
     let chapters = read_chapters(db, req.context_id)?;
+    if let (Some(volume_id), None) = (req.volume_id, req.after_chapter_id) {
+        return key_at_volume_end(db, (story_id, req.context_id), volume_id, &chapters);
+    }
     let mut same = chapters.iter().filter(|ch| ch.volume_id == req.volume_id);
     let previous = match req.after_chapter_id {
         Some(id) => Some(
