@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Quyết định TL ở [#1698](https://github.com/nguyenvanhoang0/Lilikan/pull/1698) (P-A90 ca 9): lượt xuất đã kiểm theo luồng, sao lưu và nhập gói thì chưa. TL sửa 1/1 theo mô phỏng [#1900](https://github.com/nguyenvanhoang0/Lilikan/pull/1900). TL sửa 1/1 theo mô phỏng [#1908](https://github.com/nguyenvanhoang0/Lilikan/pull/1908).
 
 - **Làn** A · **Bước** Đợt 6 (sau beta) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1908 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G72](P-G72-phuc-hoi-du-buoi-viet-cuoi.md), [P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md) ([P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md) đã gộp #1840); **Mở khóa** —
+- **Cần có trước** [P-G72](P-G72-phuc-hoi-du-buoi-viet-cuoi.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md) ([P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md) đã gộp #1840) ([P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md) đã gộp #1679); **Mở khóa** —
 
 ## Mục lục đọc
 

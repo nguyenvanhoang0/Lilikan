@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu, Hành trình viết.
 - **Bản sửa của** Không có. [Báo cáo định kỳ 31/12 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md), mục 1 (đỏ). TL đã tìm trong mã: sao lưu ghi `journal.sqlite3` vào gói, hộp Phục hồi ghi «Có kèm», còn `crates/lilikan-core/src/foundation/n1_vault/rebuild/` không đọc tệp đó. Trái dòng 575 của đặc tả lưu trữ. TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo mô phỏng [#1647](https://github.com/nguyenvanhoang0/Lilikan/pull/1647). TL sửa 31/12 theo mô phỏng [#1654](https://github.com/nguyenvanhoang0/Lilikan/pull/1654). TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1654 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1654 đã duyệt 31/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-G43](P-G43-phuc-hoi-canh-kho-dang-mo-va-mo-kho-khac.md) đã gộp #1545); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md), [P-G60](P-G60-xoa-toan-bo-nhat-ky-viet.md)
 
 ## Mục lục đọc
@@ -94,7 +94,9 @@ Máy cũ hỏng. Tác giả cài Lilikan ở máy mới, phục hồi từ USB: 
 
 - [x] Mọi ca của Bảng ca; ca 1, 4, 8 qua lệnh thật.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1679 đã duyệt Đạt.
 - [ ] **Người kiểm:** phục hồi trên một máy Windows khác từ USB.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -120,3 +122,5 @@ Máy cũ hỏng. Tác giả cài Lilikan ở máy mới, phục hồi từ USB: 
 - **Còn mở:** Người kiểm phục hồi trên máy Windows khác; phần hình ở nợ hình. Danh sách vẫn ghi «Nhật ký hỏng» khi chưa đọc được tệp, vì Hợp đồng chỉ có bốn tình trạng.
 - **Câu hỏi cho TL:** nhật ký ở máy từng mất rồi dựng lại, đã có vài phiên mới, sau đó kho hỏng: nay giữ nhật ký mới theo Hợp đồng, nhật ký cũ còn trong bản sao lưu. Có nên nói cho tác giả? Câu thứ hai ở bình luận PR 1/1.
 - **Tiêu hao:** 7 phiên.
+
+**Đóng phiếu (TL, 2/1):** PR #1679 đã gộp vào `main` qua PR ghép #1949. Phục hồi trên máy mới có lại nhật ký viết. Mục còn lại ở P-C50 hàng 16.
