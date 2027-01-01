@@ -173,7 +173,12 @@ const BUILTIN_TYPES: readonly TlSceneType[] = [
 const targetId = (target: TlArcTarget): string =>
   "scene" in target ? target.scene : target.chapter;
 
-export function sampleTimelines(source: TimelineSource): Commands {
+export function sampleTimelines(source: TimelineSource): Commands & {
+  readonly writtenIn: (
+    contextId: ContextId,
+    chapterId: ChapterId,
+  ) => { id: string; title: string }[];
+} {
   const { book, once, fail } = source;
 
   function writable(): void {
@@ -384,6 +389,12 @@ export function sampleTimelines(source: TimelineSource): Commands {
   }
 
   return {
+    // Cảnh có phần văn đầu tiên ở Chương, theo thứ tự kể (P-G75).
+    writtenIn: (contextId, chapterId) =>
+      placedIn(
+        book().scenes.filter(({ context_id }) => context_id === contextId),
+        source.chapterDoc(contextId, { chapter_id: chapterId }),
+      ).map(({ scene }) => ({ id: scene.scene_id, title: scene.title })),
     tlChapterScenesGet: ({ context_id, chapter_id }) =>
       source.read(() => chapterScenes(context_id, chapter_id)),
     tlNarrativeList: ({ story_id }) => source.read(() => narrative(story_id)),

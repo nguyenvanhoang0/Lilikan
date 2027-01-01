@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 08:50 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo.
-- **Bản sửa của** Không có. Tách 31/12 từ Phần 2 của [P-F05](P-F05-menu-tai-lieu-du-lenh.md) theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md), mục 8; chủ dự án chốt việc này 29/12 22:00. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md).
+- **Bản sửa của** Không có. Tách 31/12 từ Phần 2 của [P-F05](P-F05-menu-tai-lieu-du-lenh.md) theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md), mục 8; chủ dự án chốt việc này 29/12 22:00. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 8:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0817-phien-ban.md), MD-246.
 
 - **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A99](P-A99-chia-chuong-loi.md); **Mở khóa** —
@@ -37,6 +37,7 @@
 | 9c | Chia xong, gõ thêm rồi Ctrl+Z | chỉ hoàn tác chữ vừa gõ; danh sách hoàn tác chữ của cả hai Chương bắt đầu lại từ lúc chia |
 | 10 | Bản thảo; kho chỉ đọc; khung không giữ quyền sửa | ẩn; mờ kèm lý do |
 | 11 | Chương đang ghi ở khung phụ | chia đúng Chương đó; khung Chính, địa chỉ không đổi |
+| 12 | Sau khi chia, mở hộp Khôi phục một mốc có từ trước lượt chia | hộp nói trước nửa sau sẽ có ở hai Chương, theo ca 17, 17b của [P-A99](P-A99-chia-chuong-loi.md); thêm `app/src/lib/features/versions/` vào Phạm vi cho đúng câu này |
 
 ## Phạm vi sửa
 

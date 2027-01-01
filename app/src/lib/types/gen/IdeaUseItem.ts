@@ -13,11 +13,11 @@ export type IdeaUseItem = {
  */
 use_id: string, 
 /**
- * ID đích.
+ * ID đích. Lượt gắn vào Doc chính của một Chương trả về Chương đó.
  */
 target_id: string, 
 /**
- * Mã loại đích trong kho: chapter, doc hoặc tl_scene.
+ * Mã loại đích: chapter, doc hoặc tl_scene.
  */
 target_kind: string, 
 /**
