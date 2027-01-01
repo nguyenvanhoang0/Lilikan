@@ -144,14 +144,16 @@ Hiệu ứng chuyển cảnh; đổi hình của «Đang tải…».
 - **Phần 1:** chữ chờ chỉ hiện sau `[cua_so] hien_dang_tai` và giữ sẵn chỗ; bìa đứng yên; nhãn Chương hiện ngay.
 - **Phần 2:** `shell/session-memory.ts` giữ dữ liệu theo kho và màn. `shell/first-paint.svelte.ts` cho các phần của một màn đợi nhau tới `hien_dang_tai` rồi thay kết quả đọc ngầm cùng một lúc. `library/place-memory.ts` cho Soạn thảo tên Chương từ khung đầu.
 - **Số lần đổi hình** (lệnh trễ 25 ms, kể cả nhịp thay màn; «trước» là sau Phần 1, đo trước khi có P-E73): Soạn thảo → Thư viện 2 → 1; Truyện → Soạn thảo 6 → 2; vào trang Truyện lần đầu 3 → 2, về lại 3 → 1; về lại Timeline, Ý tưởng, Lưu trữ 1, 2, 3 → 1.
-- **Sửa theo duyệt vòng 1:**
-  - Lỗi Chặn: mọi lượt đổi tên, đổi bìa ở trang Truyện và Quyển đi qua `StoryReader.write`: kết quả vào bản đang hiện theo mã, lượt đọc còn chờ lúc ghi xong thì bỏ rồi đọc lại. 12 ca (`case 6: a read answered before/after the write…`) đỏ trên mã cũ.
-  - Lưu trữ trống mà đọc lại lỗi: giữ câu «chưa có mục nào», không nhắc bộ lọc (đỏ trên mã cũ).
-  - Ca 5 thêm Ý tưởng, Lưu trữ, dòng Viết tiếp.
-- **Gộp `main` 31/12 có P-E73:** giữ đầu trang, thẻ và cách tìm của P-E73. Bộ nhớ của Kệ thêm chữ tìm, cách sắp và số trên tab; số trên tab cùng nhịp hiện đầu. Kệ hiện trước khi bản thảo đọc xong (ca 4), trừ khi không có Truyện nào. Dòng Viết tiếp giữ sẵn chỗ khi đọc chậm; đọc lại lỗi thì dòng và nút ở lại.
+- **Sửa theo duyệt vòng 1:** đổi tên, đổi bìa ở trang Truyện và Quyển đi qua `StoryReader.write`, nên lượt đọc cũ không đè điều vừa lưu (12 ca). Lưu trữ trống đọc lại lỗi giữ câu «chưa có mục nào». Ca 5 thêm Ý tưởng, Lưu trữ, dòng Viết tiếp.
+- **Gộp `main` có P-E73:** giữ đầu trang, thẻ và cách tìm của P-E73; bộ nhớ của Kệ thêm chữ tìm, cách sắp và số trên tab. Kệ hiện trước khi bản thảo đọc xong (ca 4), trừ khi không có Truyện nào.
+- **Gộp `main` có P-F20, P-E68, P-G02, P-E57 (Quyết định TL 31/12 19:44):**
+  - Dòng Viết tiếp nhớ cả trạng thái «đã vào Lưu trữ»; đọc lại lỗi thì dòng và nút ở lại, lỗi đứng dưới. Bấm Thử lại ở đó xong thì focus về nút của dòng.
+  - Ý tưởng: lượt đọc ngầm lúc về tab và lượt hẹn đọc lại khi chỉ mục đang cập nhật là một `load`, một số lượt. Bộ nhớ giữ cả trạng thái «đang cập nhật», nên về tab không thoáng «Không có mục khớp». Dòng đó nay nằm dưới danh sách.
+  - Soạn thảo: chỗ của Doc từ bố cục P-E68 thắng bộ nhớ và được ghi vào bộ nhớ; bỏ lượt đọc riêng của độ dài Chương.
+  - Ca `the four rows…` (Nên sửa, vòng 2): khoảng chờ chung không hết trong ca này, và cuộn sẵn tới tab trước khi đếm. Lặp 32/32 với 4 luồng lúc máy đang biên dịch.
 - **Ngoài Phạm vi sửa:** `shell/first-paint.svelte.ts`, `shell/FirstPaintPanel.svelte`, `ui/basic/loading-delay.ts`, `app/LiveResumeCard.svelte`, `app/StudioStatus.svelte`, `structure/LiveChapters.svelte`.
-- **Kiểm:** fmt, clippy, bộ kiểm Python, svelte-check, eslint, prettier đạt; `node --test` 679 ca, Playwright 3.256 ca xanh sau khi gộp `main`; 15 ca mới lặp 10/10. `cargo test`: ba ca chỉ đọc của `rebuild_faults` đỏ khi chạy bằng `root`, xanh với người dùng thường; phiếu không đổi mã Rust.
-- **Tiêu hao:** không đo được % hạn mức; 4 phiên.
+- **Kiểm:** @@KIEM@@
+- **Tiêu hao:** không đo được % hạn mức; 5 phiên.
 
 **Câu hỏi cho TL:**
 
