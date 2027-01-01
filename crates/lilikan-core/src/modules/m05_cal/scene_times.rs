@@ -565,7 +565,11 @@ fn extent(start: Option<f64>, length: Option<f64>) -> Option<Extent> {
 
 /// Độ dài bên gọi gửi, chỉ nhận cho mốc `w`. Mốc theo lịch hoặc không có mốc mà gửi kèm thì
 /// `input.invalid` tại `field`.
-fn sent_length(mark: Option<&Mark>, length: Option<f64>, field: &str) -> Result<Option<f64>> {
+pub(super) fn sent_length(
+    mark: Option<&Mark>,
+    length: Option<f64>,
+    field: &str,
+) -> Result<Option<f64>> {
     match mark {
         Some(Mark::World(_)) => checked_length(length, field),
         _ if length.is_some() => Err(invalid(field, "invalid")),

@@ -227,6 +227,8 @@ fn an_archived_calendar_takes_no_new_marks() {
     let time = EventTime {
         start: mark(),
         end: None,
+        start_length_min: None,
+        end_length_min: None,
     };
     let refused = c.refused(|t| set_event_time(t, c.context, event, Some(time), 90));
     assert_eq!(refused.code, "notfound.archived");

@@ -144,7 +144,8 @@ fn an_archived_event_comes_back_whole_after_a_restart() {
     let time = json!({"start":at(&calendar, 10),"end":["w", 15060.5]});
     assert_eq!(
         c.resent("cal_event_time_set", c.time_request(&flood, time)),
-        json!({"start_world_min":15000.0,"end_world_min":15060.5})
+        // Chỉ nhập tới giờ thì lõi trả kèm độ dài một giờ (P-G84).
+        json!({"start_world_min":15000.0,"end_world_min":15060.5,"start_length_min":60.0})
     );
     let scene = c.scenes[0];
     let link = c.on_story(json!({"event_id":flood,"scene_id":scene}));
@@ -157,7 +158,8 @@ fn an_archived_event_comes_back_whole_after_a_restart() {
     assert_eq!(
         before,
         json!({"event_id":flood,"title":"Đêm nước lớn","summary":"Nước tràn đê",
-            "start_world_min":15000.0,"end_world_min":15060.5,"told_in":[scene],
+            "start_world_min":15000.0,"end_world_min":15060.5,"start_length_min":60.0,
+            "told_in":[scene],
             "relations":[{"order":"after","event_id":leaving}],"before_story":null})
     );
     assert_eq!(c.events()["untimed"][0]["event_id"], leaving);
@@ -300,9 +302,11 @@ fn origins_are_undone_from_what_was_read() {
     let saved = c.origins();
     assert_eq!(
         saved,
-        json!({"world_start":["w", -0.5],"narrator":["w", 15000],"gap_threshold_min":1440.5})
+        json!({"world_start":["w", -0.5],"narrator":["w", 15000],"narrator_length_min":60.0,
+            "gap_threshold_min":1440.5})
     );
-    assert_eq!(c.seen(&event)["before_story"], false);
+    // Mốc truyện chỉ nhập tới giờ, sự kiện ở ngay phút đầu của giờ đó: chưa rõ (P-G84).
+    assert_eq!(c.seen(&event)["before_story"], Value::Null);
 
     // Đổi lịch rồi Hoàn tác: mốc theo phút nên về đúng chỗ cũ, không quy đổi lại.
     c.hours_per_day(&calendar, 20.);
@@ -324,6 +328,43 @@ fn origins_are_undone_from_what_was_read() {
     assert_eq!(c.open_in("m05_cal"), 1);
     c.app.call("cal_origin_set", c.origin_request(&empty));
     assert_eq!(c.open_in("m05_cal"), 0);
+}
+
+// Nghiệm thu P-G84: ca 1, 11 qua IPC. Chỉ biết năm thì nhớ là chỉ biết năm, Hoàn tác về đúng thế.
+#[test]
+fn an_event_known_only_by_year_stays_so_after_undo() {
+    let c = written_story();
+    let calendar = c.calendar("greg");
+    let year = json!(["at", calendar, {"nam":812}]);
+    let dyke = c.event("Vỡ đê");
+    let set = c.time_request(&dyke, json!({"start":year,"end":year}));
+    let saved = c.resent("cal_event_time_set", set);
+    assert_eq!(saved["start_length_min"], 527_040.0);
+    assert_eq!(saved["end_length_min"], 527_040.0);
+    let origin = json!({"narrator":["at", calendar, {"nam":812,"thang":2,"ngay":9}]});
+    c.app.call("cal_origin_set", c.origin_request(&origin));
+    let (before, origins) = (c.seen(&dyke), c.origins());
+    assert_eq!(before["before_story"], Value::Null);
+    assert_eq!(origins["narrator_length_min"], 1440.0);
+
+    let moved = json!({"start":["w", 0],"start_length_min":1440});
+    c.resent("cal_event_time_set", c.time_request(&dyke, moved));
+    c.app.call(
+        "cal_origin_set",
+        c.origin_request(&json!({"narrator":["w", 5000]})),
+    );
+    assert_eq!(c.seen(&dyke)["before_story"], true);
+    let back = json!({"start":["w", before["start_world_min"]],
+        "start_length_min":before["start_length_min"],
+        "end":["w", before["end_world_min"]],"end_length_min":before["end_length_min"]});
+    c.resent("cal_event_time_set", c.time_request(&dyke, back));
+    c.app.call("cal_origin_set", c.origin_request(&origins));
+    let c = c.restart();
+    assert_eq!((c.seen(&dyke), c.origins()), (before, origins));
+
+    let both = json!({"start":year,"start_length_min":1440});
+    let error = c.fail("cal_event_time_set", c.time_request(&dyke, both));
+    assert_eq!(field(&error), ("start_length_min", "invalid"));
 }
 
 // Nghiệm thu P-E63: số vượt 2^53 − 1 bị từ chối ở đúng trường, cả phút lẫn từng bậc của lịch.
