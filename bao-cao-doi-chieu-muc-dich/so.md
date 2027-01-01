@@ -375,6 +375,9 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-365 | 🟠 | Lưu trữ, xóa, khôi phục | Dời cả Quyển (P-G80) thì Chương đã cất của Quyển đó ở lại chỗ cũ: lấy lại nó đứng sau mọi Chương của Quyển khác, bản xuất cũng sai thứ tự (thử ở lõi); nên sửa ca 9 của P-G80 trước khi có người nhận | mở |
 | MD-366 | 🟡 | Lưu trữ, xóa, khôi phục | Lấy lại Quyển khi Quyển bên cạnh đã đổi chỗ: đặc tả bảo hỏi chỗ đặt, app không hỏi và thông báo không nói đã đặt ở đâu (thử ở lõi); nên thêm một ca vào P-F65 | mở |
 | MD-367 | 🟡 | Lưu trữ, xóa, khôi phục | Trang Lưu trữ nhận là có đủ mọi thứ đã bỏ, nhưng quan hệ, lịch, hệ bậc, cây kỹ năng, sự kiện nằm ở màn khác; hộp Gộp hồ sơ nói quan hệ «vào Lưu trữ» mà không nơi nào có; nên vào P-F65, P-F24, P-F30, P-K22 | mở |
+| MD-368 | 🟠 | Cần xử lý | Việc «Để sau» của Duyệt Wiki không nói hồ sơ nào, Chương nào: ba hồ sơ thành ba hàng giống hệt nhau, lọc theo Quyển thì không thấy (thử ở lõi và trên màn); P-G37 làm trước P-K05 nên thiếu loại này, P-F67 và P-E48 chưa nhắc | mở |
+| MD-369 | 🟡 | Cần xử lý | Cất Chương, hay viết lại bài không còn tên đó, thì việc «Để sau» của Duyệt Wiki vẫn mở (thử ở lõi); P-F67 chỉ nhận luật này cho cảnh | mở |
+| MD-370 | 🟡 | Cần xử lý | Lựa chọn «Nguồn đã đổi» luôn trống vì lõi không bao giờ đặt tình trạng đó; việc đã bỏ qua mà lý do đổi thì về «Đang mở», không có dấu gì (thử ở lõi) | mở |
 
 ## Câu hỏi chờ chủ dự án
 
