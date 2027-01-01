@@ -168,7 +168,7 @@ test("creates, adds an alias, renames, archives and undoes with reloads in betwe
   ]);
   await expect(page).toHaveURL(/wiki-profile\?id=/);
   await button(page, "Quay lại").click();
-  await expect(page).toHaveURL(/#\/p\/wiki$/);
+  await expect(page).toHaveURL(/#\/library\?tab=wiki$/);
   await page.getByRole("link", { name: /Hạnh/ }).click();
 
   await command(page, "Tên khác…");
@@ -277,7 +277,7 @@ for (const [way, leave] of [
     await button(page, "+ Tạo hồ sơ").click();
     await nameBox(page).fill("Triều");
     await leave(page);
-    await expect(page).toHaveURL(/#\/p\/wiki$/);
+    await expect(page).toHaveURL(/#\/library\?tab=wiki$/);
     await expect(page.getByRole("link", { name: /Hạnh/ })).toBeVisible();
     expect(await sent(ipc, "wikiProfileCreate")).toHaveLength(0);
   });
@@ -296,7 +296,7 @@ for (const [way, leave] of [
     ).toBeChecked();
     await backButton(page).click();
     await button(dialog, "Bỏ trang mới").click();
-    await expect(page).toHaveURL(/#\/p\/wiki$/);
+    await expect(page).toHaveURL(/#\/library\?tab=wiki$/);
     expect(await sent(ipc, "wikiProfileCreate")).toHaveLength(0);
   });
 }

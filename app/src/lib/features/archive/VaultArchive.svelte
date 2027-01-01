@@ -359,7 +359,7 @@
     const { story_id } = row;
     if ((await readOff(app, places, [own])).has(row.id))
       return { ...tool, story_id, in_volume: false };
-    return row.kind === "tl_scene"
+    return row.kind === "tl_scene" && story_id !== null
       ? { ...tool, story_id, in_volume: true }
       : null;
   }
@@ -535,7 +535,6 @@
 
 <section aria-label={t("archive.title")} tabindex="-1" bind:this={root}>
   <p class="hint">{t("archive.list.vault_hint")}</p>
-  <!-- Lõi vừa báo chỉ đọc thì trang chứa chưa có dải nào, `ViewStateNotice` tự xét. -->
   {#if readOnly}<ViewStateNotice state="read_only" />{/if}
   {#if failed}
     {@render problem(

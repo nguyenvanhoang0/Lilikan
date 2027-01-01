@@ -287,7 +287,7 @@ test("a list cut short by an error keeps the tag chosen on a profile", async ({
     page,
     profileUrl(SAU),
     [...fillers, profile(SAU, "Ông Sáu", [tag("Bến Gió")])],
-    [{ command: "wikiProfileList", callNumber: 2, code: "db.busy" }],
+    [{ command: "wikiProfileList", callNumber: 3, code: "db.busy" }],
   );
   await button(tagRow(page), "Bến Gió").click();
   await expect(page.getByText("500 hồ sơ", { exact: true })).toBeVisible();
@@ -314,7 +314,7 @@ test("dims tags of merged profiles and opens the list from a tag", async ({
     await color(chips(page).filter({ hasText: "Bến Gió" })),
   );
   await button(tagRow(page), "Bến Gió").click();
-  await expect(page).toHaveURL(/#\/p\/wiki$/);
+  await expect(page).toHaveURL(/#\/library\?tab=wiki$/);
   await expect(rowNames(page)).toHaveText(["Bến chung", "Ông Sáu"]);
   await expect(
     page.getByRole("textbox", { name: "Tìm theo tên hoặc bí danh" }),
