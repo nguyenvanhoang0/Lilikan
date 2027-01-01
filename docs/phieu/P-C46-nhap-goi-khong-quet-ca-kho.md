@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** nhập gói, tự lưu trong lúc nhập.
 - **Bản sửa của** Không có. [kiểm định mã nguồn 31/12 21:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/2148.md), mục 1. Đổi cách kiểm mà P-A68 chốt, giữ nguyên độ chặt. TL sửa 1/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2330.md). TL sửa 1/1 theo mô phỏng [#1719](https://github.com/nguyenvanhoang0/Lilikan/pull/1719). TL sửa 1/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0130.md).
 
-- **Làn** A · **Bước** Đợt 5 (10-8) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1719 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (10-8) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1719 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) đã gộp) ([P-G28](P-G28-nhap-goi-nhan-chuong-doi-ten.md) đã gộp #1652); **Mở khóa** —
 
 ## Mục lục đọc
@@ -71,14 +71,14 @@ Từ lượt duyệt [#1652](https://github.com/nguyenvanhoang0/Lilikan/pull/165
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1 có số đo ở kho 300.000 mốc.
-- [ ] Bộ thử nhập gói đạt, không đổi kỳ vọng.
+- [x] Mọi ca của Bảng ca; ca 1 có số đo ở kho 300.000 mốc.
+- [x] Bộ thử nhập gói đạt, không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -87,4 +87,18 @@ Từ lượt duyệt [#1652](https://github.com/nguyenvanhoang0/Lilikan/pull/165
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 6/6. Đọc thêm trọn `import/` (`apply.rs`, `reconcile.rs`, `metadata.rs`, `items.rs`, `choices.rs`): Phần 2 đổi cách phân loại dùng chung cho xem trước và nhập.
+- **Phần 1:** lô của việc nền chốt bằng `write_batch` (`storage/batch_commit.rs`); chỉ khi SQLite từ chối mới quét, hai lần, để nêu bảng của lô mà không nêu dòng treo cũ. Bỏ `check_references`.
+- **Số đo** (bản gỡ lỗi, 1.000 Chương): 300.000 mốc, lượt nhập 449 ms còn 26 ms, lượt lưu chờ lâu nhất 110 ms còn 4 ms; 3.000 mốc, 50 ms còn 31 ms. Chạy lại: ca `#[ignore]` ở `import/tests/batch_references.rs`.
+- **Phần 2:** Chương mà máy này đang giữ bài ở dạng bản thảo là một mục để chọn (`reconcile/drafts.rs`). Nhận thì bản thảo thành Chương. Giữ hay chưa chọn thì Chương và những gì chỉ thuộc Chương không vào kho. Bản thảo chưa viết thêm cũng được hỏi.
+- **Mục khóa:** bản thảo đang ở Lưu trữ (`field_conflict`); máy này đã tạo Chương khác từ nó (`doc_moved`).
+- **Ca cũ đã đổi:** `replays_final_receipt_before_and_after_cleanup` ở `import/tests/resume.rs`: dòng treo có sẵn không còn chặn lượt đã xong.
+- **Ngoài Phạm vi sửa:** bộ thử `tests/import_package/received_titles/`; `storage/batch_commit.rs` là tệp mới cạnh `storage/mod.rs`.
+- **Kiểm:** xem thân PR.
+- **Tiêu hao:** 1 phiên.
+
+**Câu hỏi cho TL**
+
+1. Lỗi có sẵn, chưa sửa: máy kia viết thêm vào một Chương rồi đánh dấu «Sẵn sàng» cho một nơi đăng. Ở nhà chọn Nhận thì cả lượt báo `io.unreadable`, vì nhãn giữ như máy này còn `pub_readiness` của M9 vẫn nạp. Đã thử với codec thật, trên Chương thường lẫn Chương từ bản thảo. Cần phiếu riêng, hay thêm vào [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md)?
+2. Gói còn có dữ liệu mô-đun gắn vào Chương mà tác giả chọn Giữ: đang từ chối trước lô đầu, nêu Chương (`missing_record`, như P-A89); Sao chép vẫn được. Giữ cách này?
+3. Kho đã hỏng sẵn, và gói đem đúng hàng cha của dòng treo cũ: SQLite chỉ giữ một số đếm, nên một dòng treo mới trong cùng lô có thể lọt (đã thử bằng SQLite). Muốn chặn thì phải quét cả kho. Chấp nhận?
