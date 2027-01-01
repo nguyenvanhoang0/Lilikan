@@ -13,6 +13,7 @@ import {
   stageTotals,
   unmeasuredRanges,
   volumeScope,
+  writtenAsDraft,
 } from "./journey.ts";
 
 const session = (id, day, extra = {}) => ({
@@ -75,6 +76,30 @@ test("sessions are filtered by scope, newest first", () => {
   assert.deepEqual(ids("story"), ["b", "a"]);
   assert.deepEqual(ids(volumeScope("v2")), ["b"]);
   assert.deepEqual(ids("standalone"), ["draft"]);
+});
+
+// Nghiệm thu P-C44 phần 2, ca 4: bài viết lúc còn là bản thảo độc lập, nay thuộc Quyển 2 của Truyện.
+test("a session in a draft follows the draft into the story", () => {
+  const view = data({
+    docs: [
+      { doc_id: "moved", story_id: "s", volume_id: "v2" },
+      { doc_id: "d", story_id: null, volume_id: null },
+    ],
+    sessions: [
+      session("moved", "2026-11-19", { doc_id: "moved", scope_id: null }),
+      session("draft", "2026-11-18", { doc_id: "d", scope_id: null }),
+      session("gone", "2026-11-17", { doc_id: "gone", scope_id: null }),
+    ],
+  });
+  const ids = (scope) =>
+    sessionsIn(view, current(scope)).map((item) => item.session_id);
+  assert.deepEqual(ids("story"), ["moved"]);
+  assert.deepEqual(ids(volumeScope("v2")), ["moved"]);
+  assert.deepEqual(ids("standalone"), ["draft", "gone"]);
+  assert.deepEqual(
+    view.sessions.map((item) => writtenAsDraft(view, item)),
+    [true, false, false],
+  );
 });
 
 test("a session across midnight is one session with words on two days", () => {

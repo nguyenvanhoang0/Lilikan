@@ -7,6 +7,7 @@
     SESSION_BATCH,
     sessionDoc,
     sessionRows,
+    writtenAsDraft,
     type DayRange,
     type JourneyData,
     type JourneyLink,
@@ -83,6 +84,9 @@
             </button>
           {:else}
             <b>{docTitle(doc)}</b>
+          {/if}
+          {#if writtenAsDraft(data, session)}
+            <small>{t("journey.sessions.as_draft")}</small>
           {/if}
           {#if onvisible}
             {#each session.notes ?? [] as note (note.note_no)}<small>
