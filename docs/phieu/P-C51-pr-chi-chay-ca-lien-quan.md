@@ -6,6 +6,7 @@
 
 - **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Thường · **Dấu** CI · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
+- **Gấp** (1/1): CI là chỗ nghẽn của mọi phiếu: lượt của một PR chờ và chạy tới vài giờ.
 
 ## Mục lục đọc
 

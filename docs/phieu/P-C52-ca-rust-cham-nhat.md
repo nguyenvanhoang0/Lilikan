@@ -6,6 +6,7 @@
 
 - **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Thường · **Dấu** CI · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
+- **Gấp** (1/1): cùng lý do với P-C51, phần bộ thử Rust.
 
 ## Mục lục đọc
 
