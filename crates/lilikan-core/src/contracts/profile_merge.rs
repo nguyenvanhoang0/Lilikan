@@ -135,6 +135,20 @@ pub struct MergePart {
     pub duplicates: Vec<RelationDuplicate>,
     pub needs_review: Vec<ReviewItem>,
 }
+/// Các loại có ít nhất một hàng của hồ sơ `?1`, giữ thứ tự của `queries`.
+pub fn held_kinds(
+    tx: &Transaction<'_>,
+    profile: Uuid,
+    queries: &[(&'static str, &str)],
+) -> Result<Vec<&'static str>, AppError> {
+    let mut held = Vec::new();
+    for (kind, sql) in queries {
+        if tx.prepare(sql)?.exists([profile.as_bytes()])? {
+            held.push(*kind);
+        }
+    }
+    Ok(held)
+}
 /// Lỗi từ bất kỳ phần nào hủy toàn bộ giao dịch.
 pub trait ProfileMergeHook {
     /// Mã chủ ghi trong danh mục.
@@ -157,6 +171,9 @@ pub trait ProfileMergeHook {
     ) -> Result<(), AppError> {
         Ok(())
     }
+    /// Chỉ đọc: các loại hàng hồ sơ đang giữ ở đúng những bảng `merge` chuyển, theo tên ở
+    /// [`MergeCounts`]. Khác `survey`, tính cả hàng mà `merge` để lại nguồn. Trả cả khi tính năng tắt.
+    fn holdings(&self, tx: &Transaction<'_>, profile: Uuid) -> Result<Vec<&'static str>, AppError>;
     /// Chuyển hàng và trả ảnh cần kiểm trước khi hoàn tác.
     fn merge(&self, tx: &Transaction<'_>, op: &ProfileMerge) -> Result<MergePart, AppError>;
     /// Chạy sau mọi lượt chuyển đầu. Chủ ghi nối ảnh hoàn tác vào nhật ký riêng.

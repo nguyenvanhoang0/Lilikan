@@ -5,22 +5,22 @@
 - **Bản sửa của** Không có. Chủ dự án chốt 31/12 10:05, câu 14 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). Đặc tả 09 dòng 1206 xếp nhiều đích vào Nâng cao: nay có từ bản đầu, ở mọi mức. TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md). Hàng 13, 14 từ [đối chiếu mục đích 1/1 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1010-tien-do-dang.md). TL sửa 1/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1130.md). TL sửa 1/1 theo mô phỏng [#1865](https://github.com/nguyenvanhoang0/Lilikan/pull/1865). Ca 13, 14 cũ chuyển sang [P-G96](P-G96-ghi-da-dang-lai-nhieu-chuong.md). TL sửa 1/1 theo mô phỏng [#1872](https://github.com/nguyenvanhoang0/Lilikan/pull/1872). TL sửa 1/1 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1930.md).
 
 - **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng, UI/UX · **Mô phỏng** #1872 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F57](P-F57-ghi-lan-dang-dung-ban.md), [P-G61](P-G61-chuong-da-sua-sau-khi-dang.md); **Mở khóa** —
+- **Cần có trước** [P-F57](P-F57-ghi-lan-dang-dung-ban.md) ([P-G61](P-G61-chuong-da-sua-sau-khi-dang.md) đã gộp #1848); **Mở khóa** —
 
 ## Mục lục đọc
 
-**10 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G64`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G64`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 330–370 | 330–370 | 105 |
 | 2 | `crates/lilikan-core/src/modules/m09_pub/targets.rs` | dòng 60–125 | 60–125 | 247 |
-| 3 | `crates/lilikan-core/src/modules/m09_pub/snapshot.rs` | dòng 80–240 | 80–240 | 576 |
+| 3 | `crates/lilikan-core/src/modules/m09_pub/snapshot.rs` | dòng 80–240 | 80–240 | 618 |
 | 4 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 60–126 | 60–126 | 216 |
 | 5 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 179–272 | 179–272 | 261 |
 | 6 | `crates/lilikan-core/src/modules/m09_pub/corrections.rs` | dòng 112–195 | 112–195 | 326 |
 | 7 | `crates/lilikan-core/src/modules/m09_pub/summary.rs` | dòng 112–123 | 112–123 | 48 |
-| 8 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 73–105 | 73–105 | 135 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 73–105 | 73–105 | 132 |
 | 9 | `docs/phat-trien/sqlite/workspace/m09_pub/0001_khoi_tao.sql` | dòng 20–45 | 20–45 | 149 |
 | 10 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 46–80 | 46–80 | 83 |
 

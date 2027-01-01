@@ -915,3 +915,5 @@ fn taking_an_unchanged_chapter_replaces_the_same_binding() {
 
 #[path = "wiki_placed_package/citations.rs"]
 mod citations;
+#[path = "wiki_placed_package/take_over.rs"]
+mod take_over;

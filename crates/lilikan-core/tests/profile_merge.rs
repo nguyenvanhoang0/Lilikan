@@ -640,6 +640,9 @@ impl ProfileMergeHook for Fail<'_> {
     ) -> Result<(), AppError> {
         Ok(())
     }
+    fn holdings(&self, _: &Transaction, _: Uuid) -> Result<Vec<&'static str>, AppError> {
+        Ok(Vec::new())
+    }
     fn merge(&self, tx: &Transaction, op: &ProfileMerge) -> Result<MergePart, AppError> {
         let changed: bool = tx.query_row(
             "SELECT EXISTS(SELECT 1 FROM objects WHERE object_id=? AND lifecycle='archived')
@@ -759,6 +762,9 @@ impl ProfileMergeHook for Observe {
         _: &mut MergeSurvey,
     ) -> Result<(), AppError> {
         Ok(())
+    }
+    fn holdings(&self, _: &Transaction, _: Uuid) -> Result<Vec<&'static str>, AppError> {
+        Ok(Vec::new())
     }
     fn merge(&self, _: &Transaction, _: &ProfileMerge) -> Result<MergePart, AppError> {
         unreachable!()
@@ -1298,3 +1304,5 @@ fn independent_merge_destinations_allow_either_order() {
         }
     }
 }
+#[path = "profile_merge/take_over.rs"]
+mod take_over;

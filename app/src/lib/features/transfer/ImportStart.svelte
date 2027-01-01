@@ -4,6 +4,7 @@
   import { t } from "../../i18n/translate";
   import type { AppError } from "../../types/gen/AppError";
   import type { VaultImportSource } from "../../types/gen/VaultImportSource";
+  import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import Pane from "./Pane.svelte";
   import type { FoundPackages, MapTransferError } from "./transfer";
@@ -12,15 +13,21 @@
     // Lỗi của gói vừa chọn; chọn lại là lối đi tiếp.
     error: AppError | null;
     found: FoundPackages | null;
+    // Kho chỉ đọc vẫn chọn được gói để xem trước, nhưng phải biết từ đầu là chưa nhập được.
+    readOnly: boolean;
     mapError: MapTransferError;
     onpick: (source: VaultImportSource) => void;
     onchoose: (path: string) => void;
     onback: () => void;
   }
 
-  let { error, found, mapError, onpick, onchoose, onback }: Props = $props();
+  let { error, found, readOnly, mapError, onpick, onchoose, onback }: Props =
+    $props();
 </script>
 
+{#if readOnly}
+  <div class="notice"><ViewStateNotice state="read_only" /></div>
+{/if}
 <Pane title={t("transfer.import.title")}>
   {#if found && found.packages.length > 0}
     <p>{t("transfer.import.found_lead")}</p>
@@ -67,6 +74,10 @@
 </Pane>
 
 <style>
+  .notice {
+    margin-block-end: var(--space-4);
+  }
+
   .error {
     color: var(--color-error);
   }

@@ -39,8 +39,6 @@ mod library;
 mod recovery;
 mod vault_folder;
 
-const WAIT: Duration = Duration::from_secs(15);
-
 type Gate = (mpsc::Sender<()>, mpsc::Receiver<()>);
 
 /// Giữ lượt chụp kế tiếp ở trong giao dịch chụp, để ca thứ tự và hủy không dựa vào thời gian.
@@ -300,7 +298,7 @@ fn wait_until(ready: impl Fn() -> bool) {
     let deadline = Instant::now() + WAIT;
     while !ready() {
         assert!(Instant::now() < deadline);
-        std::thread::yield_now();
+        std::thread::sleep(Duration::from_millis(5));
     }
 }
 

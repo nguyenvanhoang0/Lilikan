@@ -322,6 +322,7 @@ pub(crate) fn open_vault(state: &AppState, req: VaultOpenReq) -> Result<VaultOpe
             vault_folder: key,
         });
     }
+    registry.check_free(Path::new(&key))?;
     record_attempt(state, &key)?;
     // Dựng mới dưới khóa sổ, để hai lượt mở cùng thư mục chỉ dựng một bản làm việc. Mục chốt rồi mới
     // mở như mọi kho đã có; chỉ lượt mở đó tăng `open_seq` (P-B11, bất biến 3).
@@ -529,6 +530,9 @@ struct RegistryEntry {
     /// Kho đã thay kho này làm kho chính. Một mục không mang cả hai dấu trỏ về cùng một kho.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     replaced_by: Option<Uuid>,
+    /// Lượt lưu có chữ mới sau cùng ở kho này (P-F88, ca 24). Sổ cũ không có.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    last_written_utc_ms: Option<UtcMs>,
 }
 
 impl RegistryEntry {
@@ -586,14 +590,33 @@ impl Registry {
     /// Đọc dưới khóa sổ mà không động tới các mục đang dựng hoặc thay tệp sổ.
     /// Khởi tạo tệp khóa khi cần để đường đọc và đường ghi luôn khóa cùng một tệp.
     fn peek(data: &Path) -> Result<Self, AppError> {
+        let lock = Self::lock_file(data)?;
+        FileExt::lock_exclusive(&lock)?;
+        Self::read(data, lock)
+    }
+
+    /// Như `peek` nhưng không chờ: rỗng khi lượt khác đang giữ sổ.
+    fn try_peek(data: &Path) -> Result<Option<Self>, AppError> {
+        let lock = Self::lock_file(data)?;
+        match FileExt::try_lock_exclusive(&lock) {
+            Ok(()) => Self::read(data, lock).map(Some),
+            Err(error) if error.kind() == fs2::lock_contended_error().kind() => Ok(None),
+            Err(error) => Err(error.into()),
+        }
+    }
+
+    fn lock_file(data: &Path) -> Result<File, AppError> {
         fs::create_dir_all(data)?;
-        let lock = OpenOptions::new()
+        Ok(OpenOptions::new()
             .read(true)
             .write(true)
             .create(true)
             .truncate(false)
-            .open(data.join(VAULTS_DIRECTORY).with_extension("lock"))?;
-        FileExt::lock_exclusive(&lock)?;
+            .open(data.join(VAULTS_DIRECTORY).with_extension("lock"))?)
+    }
+
+    /// Đọc sổ khi đã giữ khóa.
+    fn read(data: &Path, lock: File) -> Result<Self, AppError> {
         let file = match fs::read(data.join(REGISTRY_FILE)) {
             Ok(bytes) => serde_json::from_slice(&bytes).map_err(|error| {
                 AppError::new("internal.bug").with_detail(format!("Vault registry: {error}"))
@@ -802,6 +825,7 @@ impl Registry {
             last_opened_utc_ms: None,
             copy_of: None,
             replaced_by: None,
+            last_written_utc_ms: None,
         };
         self.file.vaults.retain(|kept| kept.folder != entry.folder);
         self.file.vaults.push(entry.clone());

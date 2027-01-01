@@ -1014,6 +1014,78 @@ fn failure_samples_keep_kind_code_and_duration() {
     );
 }
 
+// Nghiệm thu P-F88 ca 20: đọc lại đúng bốn loại lỗi, cũ trước, trong hạn giữ; máy chưa ghi gì thì rỗng. Đọc được
+// khi bộ ghi còn mở.
+#[test]
+fn failure_lines_list_recent_failures_only() {
+    let dir = TempDir::new();
+    assert_eq!(failure_lines(&dir.0).unwrap(), []);
+    let recorder = recorder(&dir.0);
+    let reporter = recorder.sample_reporter();
+    let start = Instant::now();
+    for (kind, code, ended) in [
+        (SampleKind::RestoreFailed, "io.unreadable", 3_000),
+        (SampleKind::SaveRecovered, "db.disk_full", 1_000),
+        (SampleKind::SearchIndex, "db.busy", 1_500),
+        (SampleKind::BackupFailed, "io.disk_full", 2_000),
+    ] {
+        reporter.failed(kind, code, start, start + Duration::from_millis(ended));
+    }
+    recorder.shutdown();
+    let lines = failure_lines(&dir.0).unwrap();
+    let mut found: Vec<_> = lines
+        .iter()
+        .map(|line| (line.kind, line.code.as_str(), line.duration_ms))
+        .collect();
+    found.sort_by_key(|(_, _, duration)| *duration);
+    assert_eq!(
+        found,
+        [
+            (SampleKind::SaveRecovered, "db.disk_full", 1_000),
+            (SampleKind::BackupFailed, "io.disk_full", 2_000),
+            (SampleKind::RestoreFailed, "io.unreadable", 3_000),
+        ]
+    );
+    assert!(lines.is_sorted_by_key(|line| line.recorded_utc_ms));
+    let after_retention = utc_now_ms() + 15 * 24 * 3_600_000;
+    assert_eq!(
+        super::storage::failure_lines(&dir.0, after_retention).unwrap(),
+        []
+    );
+}
+
+// P-F88 ca 20b: «Sao chép báo lỗi» đọc liên tục, từ lúc tệp còn chưa có, không làm bộ ghi bỏ dòng nào.
+#[test]
+fn reading_failure_lines_never_drops_one() {
+    const LINES: usize = 40;
+    let dir = TempDir::new();
+    let done = AtomicBool::new(false);
+    thread::scope(|scope| {
+        scope.spawn(|| {
+            while !done.load(Ordering::Relaxed) {
+                failure_lines(&dir.0).unwrap();
+                thread::sleep(Duration::from_millis(1));
+            }
+        });
+        let recorder = recorder(&dir.0);
+        let reporter = recorder.sample_reporter();
+        let now = Instant::now();
+        // Gửi theo nhịp của bộ ghi, không theo đồng hồ: hàng đợi đầy thì bỏ dòng là điều đã chốt (B05-Q2), nên đĩa
+        // chậm không được làm ca này đỏ. Quá hạn thì thôi chờ, phép đếm ở cuối báo thiếu dòng.
+        let queue = recorder.sender.as_ref().unwrap();
+        let deadline = now + Duration::from_secs(60);
+        for _ in 0..LINES {
+            reporter.failed(SampleKind::RestoreFailed, "io.unreadable", now, now);
+            while !queue.is_empty() && Instant::now() < deadline {
+                thread::sleep(Duration::from_millis(1));
+            }
+        }
+        recorder.shutdown();
+        done.store(true, Ordering::Relaxed);
+    });
+    assert_eq!(failure_lines(&dir.0).unwrap().len(), LINES);
+}
+
 // Nghiệm thu P-G42 ca 14: hàng đợi đầy thì bỏ mẫu, không báo thiếu số đo mở app.
 #[test]
 fn a_full_queue_drops_ui_recovery_without_flagging_marks() {
