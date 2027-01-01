@@ -2,10 +2,11 @@
 
 - **Tạo lúc** 2027-01-01 22:37 (UTC+07:00)
 - **Ảnh hưởng đến** mọi PR có mã Rust, đợt gộp và `main`.
-- **Bản sửa của** Không có. Chủ dự án đồng ý 1/1 22:35. TL đo ngày 1/1 trên lượt CI đủ của `6760b076e` ([#1840](https://github.com/nguyenvanhoang0/Lilikan/pull/1840)).
+- **Bản sửa của** Không có. Chủ dự án đồng ý 1/1 22:35. TL đo ngày 1/1 trên lượt CI đủ của `6760b076e` ([#1840](https://github.com/nguyenvanhoang0/Lilikan/pull/1840)). [kiểm định mã nguồn 1/1 23:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/2348.md), mục 2.
 
 - **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Thường · **Dấu** CI · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
+- **Gấp** (1/1): cùng lý do với P-C51, phần bộ thử Rust.
 
 ## Mục lục đọc
 
@@ -51,6 +52,7 @@ Bước «Phiên bản SQLite nhúng» dựng riêng một chương trình để
 | 4 | Hai ca kiểm đúng một điều | gộp hoặc xóa một, kèm bằng chứng: cùng một chỗ làm sai thì cả hai đỏ, và không có chỗ làm sai nào chỉ ca bị xóa bắt được |
 | 5 | Phiên bản SQLite nhúng | thành một ca thường trong bộ thử lõi, bỏ bước dựng riêng |
 | 6 | Chạy mười lượt liền, và chạy một luồng | cùng kết quả, không ca nào chập chờn |
+| 7 | `propositions_contract.rs`, `facts_contract.rs` chép nhau khoảng 130 dòng dựng kho mẫu; bước gỡ `n4.route_merge` nằm ở sáu tệp nữa | một mô-đun dùng chung cho bộ thử; hai tệp này chuyển trước, tệp khác khi có phiếu chạm tới |
 
 ## Phạm vi sửa
 
