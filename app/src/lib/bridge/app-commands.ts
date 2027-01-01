@@ -4,6 +4,7 @@ import { getContext, setContext } from "svelte";
 import type { AppError } from "../types/gen/AppError";
 import type { WritingCommands } from "./commands";
 import type { ScopeFeatures } from "./scope-features";
+import { watchStoryTerms, type StoryTerms } from "./story-terms";
 
 // Câu và một bước tiếp cho một lỗi, theo bảng lỗi B4.
 export interface ErrorAdvice {
@@ -23,12 +24,25 @@ export interface AppCommands extends WritingCommands {
   readonly readOnly: () => boolean;
   // Bộ đọc tính năng hiệu lực có nhớ theo phạm vi; bỏ khi đổi kho hoặc gặp `module.off`.
   readonly features: ScopeFeatures;
+  // Bảng thuật ngữ của từng Truyện, có nhớ; bỏ sau mỗi lượt ghi làm bảng đổi (phiếu P-F76).
+  readonly storyTerms: StoryTerms;
 }
 
 const APP_COMMANDS = Symbol("app-commands");
 
-export const provideCommands = (commands: AppCommands) =>
-  setContext(APP_COMMANDS, commands);
+export function provideCommands(
+  commands: Omit<AppCommands, "storyTerms">,
+): void {
+  const { writes, storyTerms } = watchStoryTerms(
+    commands,
+    commands.vaultFolder,
+  );
+  setContext<AppCommands>(APP_COMMANDS, {
+    ...commands,
+    ...writes,
+    storyTerms,
+  });
+}
 
 export function appCommands(): AppCommands {
   const commands = getContext<AppCommands | undefined>(APP_COMMANDS);

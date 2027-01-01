@@ -54,7 +54,9 @@ pub(super) fn read_linked(
             WINDOW story AS (PARTITION BY p.context_id ORDER BY p.sort_key, c.chapter_id),
                    kind AS (PARTITION BY p.context_id, c.kind_id ORDER BY p.sort_key, c.chapter_id)
          )
-         SELECT u.use_id, u.target_id, u.target_kind, u.use_code, o.presence, o.lifecycle,
+         SELECT u.use_id, u.target_id, u.target_kind, u.use_code, o.presence,
+                -- Cất cả Truyện không đổi trạng thái của Chương, cảnh bên trong (P-G31).
+                CASE WHEN scope.lifecycle = 'archived' THEN 'archived' ELSE o.lifecycle END,
                 COALESCE(c.title, d.title), n.chapter_no, s.story_id, s.title, u.context_id,
                 CASE u.target_kind
                   WHEN 'chapter' THEN (
@@ -70,6 +72,7 @@ pub(super) fn read_linked(
          FROM linked u
          JOIN contexts x ON x.context_id = u.context_id
          LEFT JOIN stories s ON s.story_id = x.scope_id
+         LEFT JOIN objects scope ON scope.object_id = x.scope_id
          LEFT JOIN objects o ON o.object_id = u.target_id AND o.kind = u.target_kind
          LEFT JOIN chapters c ON u.target_kind = 'chapter' AND c.chapter_id = u.target_id
          LEFT JOIN docs d ON u.target_kind = 'doc' AND d.doc_id = u.target_id

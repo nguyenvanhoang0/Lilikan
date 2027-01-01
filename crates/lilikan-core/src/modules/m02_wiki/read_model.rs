@@ -343,7 +343,10 @@ pub(super) fn suggest(
     profile_id: Uuid,
 ) -> Result<Vec<WikiSectionSuggestion>, AppError> {
     let suggestions = match read_suggestions(conn, scope_id, profile_id) {
-        Err(error) if error.code == "module.off" => Vec::new(),
+        // Hồ sơ của Truyện ở Lưu trữ chỉ đọc nên không có gì để gợi ý thêm (P-G31).
+        Err(error) if matches!(error.code.as_str(), "module.off" | "notfound.archived") => {
+            Vec::new()
+        }
         result => result?,
     };
     Ok(suggestions

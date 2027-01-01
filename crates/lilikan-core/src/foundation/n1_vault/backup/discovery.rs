@@ -135,6 +135,59 @@ fn discover(
     })
 }
 
+/// Gói mới nhất đọc được kê khai của một phạm vi.
+pub(in crate::foundation::n1_vault) struct NewestPackage {
+    pub vault_id: Uuid,
+    pub scope: PackageScope,
+    pub published_utc_ms: i64,
+    /// Thư mục gói, không phải thư mục thế hệ.
+    pub directory: PathBuf,
+}
+
+/// Gói mới nhất của từng phạm vi ở mọi kho trong `folder` (P-A90), kèm lỗi đầu tiên của thế hệ không
+/// đọc được. Cùng cách nhìn thư mục với `discover_backup`.
+pub(in crate::foundation::n1_vault) fn newest_packages(
+    folder: &Path,
+    clock: &dyn Clock,
+) -> Result<(Vec<NewestPackage>, Option<AppError>), AppError> {
+    let io = StagingIo(Some(clock));
+    let mut packages = Vec::new();
+    let mut unreadable = None;
+    for (vault_id, vault_folder) in uuid_directories(&folder.join("backup"), io)? {
+        for (kind, scope) in [
+            ("library", None),
+            (
+                "story",
+                Some(PackageScope::Story as fn(Uuid) -> PackageScope),
+            ),
+            ("library_item", Some(PackageScope::LibraryItem)),
+        ] {
+            for (scope_id, root) in uuid_directories(&vault_folder.join(kind), io)? {
+                let scope = scope.map_or(PackageScope::Library, |scope| scope(scope_id));
+                let mut generations = generation_folders(&root, io)?.complete;
+                generations.sort_by_key(|(generation, _)| std::cmp::Reverse(*generation));
+                for (generation, path) in generations {
+                    match peek_generation(&path, generation, vault_id, scope, io)? {
+                        Peeked::Readable(found) => {
+                            packages.push(NewestPackage {
+                                vault_id,
+                                scope,
+                                published_utc_ms: found.generation.published_utc_ms,
+                                directory: path.join(BACKUP_PACKAGE),
+                            });
+                            break;
+                        }
+                        Peeked::Unreadable(error) => {
+                            unreadable.get_or_insert(error);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Ok((packages, unreadable))
+}
+
 /// Thư mục gói của một thế hệ. Danh sách sao lưu nêu thư mục thế hệ, còn lượt phục hồi đọc gói nằm
 /// bên trong; thư mục đã là gói thì giữ nguyên.
 pub fn package_directory(selected: PathBuf) -> PathBuf {

@@ -14,16 +14,16 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n2_library/draft_move.rs` | dòng 1–140 | 1–140 | 462 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 90–140 | 90–140 | 248 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 90–140 | 90–140 | 264 |
 | 3 | `crates/lilikan-core/src/modules/m01_idea/draft_moves.rs` | dòng 1–120 | 1–120 | 445 |
 | 4 | `crates/lilikan-core/src/contracts/doc_references.rs` | dòng 1–80 | 1–80 | 325 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1000–1040 | 1000–1040 | 110 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1225–1290 | 1225–1290 | 205 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/metadata.rs` | dòng 1–120 | 1–120 | 538 |
-| 8 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 1–89 | 1–89 | 350 |
-| 9 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 209–280 | 209–280 | 329 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 1–89 | 1–89 | 331 |
+| 9 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 209–280 | 209–280 | 327 |
 | 10 | `crates/lilikan-core/src/contracts/doc_references.rs` | dòng 75–121 | 75–121 | 204 |
-| 11 | `crates/lilikan-core/src/modules/m10_tr/codec.rs` | dòng 606–665 | 606–665 | 161 |
+| 11 | `crates/lilikan-core/src/modules/m10_tr/codec.rs` | dòng 606–665 | 606–665 | 160 |
 | 12 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 321–350 | 321–350 | 105 |
 
 ## Mục tiêu

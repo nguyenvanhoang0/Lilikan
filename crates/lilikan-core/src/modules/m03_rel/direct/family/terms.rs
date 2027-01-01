@@ -33,6 +33,7 @@ impl Graph {
             half: false,
             former: false,
             certain: true,
+            extra_path: vec![],
         };
         self.add_terms(&mut kin, people, &|_, _| seniority);
         kin.terms.into_iter().collect()
@@ -94,6 +95,23 @@ impl Graph {
                     add(pair(male, SonsChild, DaughtersChild))
                 }
             }
+            SpouseSibling => {
+                // So tuổi với người vợ, người chồng ở giữa.
+                for husband in self.male(p[1]) {
+                    for senior in older(p[3], p[1]) {
+                        for male in self.male(p[3]) {
+                            add(match (husband, senior) {
+                                (true, true) => {
+                                    pair(male, HusbandsOlderBrother, HusbandsOlderSister)
+                                }
+                                (true, false) => HusbandsYoungerSibling,
+                                (false, true) => pair(male, WifesOlderBrother, WifesOlderSister),
+                                (false, false) => WifesYoungerSibling,
+                            });
+                        }
+                    }
+                }
+            }
             SiblingChild => add(NieceOrNephew),
             role => {
                 for male in self.male(k.profile_id) {
@@ -101,6 +119,7 @@ impl Graph {
                         Parent => add(pair(male, Father, Mother)),
                         Child => add(pair(male, Son, Daughter)),
                         Spouse => add(pair(male, Husband, Wife)),
+                        StepParent => add(pair(male, StepFather, StepMother)),
                         ChildSpouse => add(pair(male, SonInLaw, DaughterInLaw)),
                         Grandparent => {
                             for paternal in self.male(p[1]) {

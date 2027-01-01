@@ -4,26 +4,26 @@
 - **Ảnh hưởng đến** cột công cụ Kiểm tra trong Soạn thảo; [P-E27](P-E27-noi-kiem-tra-khi-viet.md).
 - **Bản sửa của** Không có. Gộp P-F85 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Không có. TL viết 31/12 theo [đối chiếu giao diện 0:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0011-kiem-tra.md), HD-279, 280, 282 đến 285. TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo duyệt [#1497](https://github.com/nguyenvanhoang0/Lilikan/pull/1497). TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md). TL sửa 31/12 theo [đối chiếu giao diện 9:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0911-viet-tiep.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 10:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1021-ban-dich.md), MD-253. TL sửa 31/12 theo [đối chiếu mục đích 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1210-cai-dat.md), MD-267. TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1610-kiem-tra.md), MD-279, 280, 282, 283. Chủ dự án yêu cầu 31/12 17:59: «kiểm cụm từ lặp mà kết quả vẫn là từ đơn». TL chạy thử bộ tính trên một đoạn mẫu: «cảm giác» bốn lần ra hai dòng «cảm × 4», «giác × 4». TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-E27](P-E27-noi-kiem-tra-khi-viet.md) đã gộp #1497); **Mở khóa** —
 
 ## Mục lục đọc
 
-**11 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F79`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F79`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/writing-checks/WritingChecks.svelte` | dòng 225–330 | 225–330 | 257 |
-| 2 | `app/src/lib/features/writing-checks/CheckRow.svelte` | dòng 1–120 | 1–120 | 289 |
+| 1 | `app/src/lib/features/writing-checks/WritingChecks.svelte` | dòng 225–330 | 225–330 | 393 |
+| 2 | `app/src/lib/features/writing-checks/CheckRow.svelte` | dòng 1–120 | 1–120 | 311 |
 | 3 | `app/src/lib/features/writing-checks/CheckTotals.svelte` | dòng 1–47 | 1–47 | 100 |
-| 4 | `app/src/lib/features/writing-checks/live-text.ts` | dòng 90–120 | 90–120 | 124 |
+| 4 | `app/src/lib/features/writing-checks/live-text.ts` | dòng 90–120 | 90–120 | 149 |
 | 5 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 1–20 | 1–20 | 178 |
-| 6 | `app/src/lib/features/writing-checks/repeats.ts` | dòng 40–120 | 40–120 | 390 |
-| 7 | `app/src/lib/features/writing-checks/checks.ts` | dòng 183–232 | 183–232 | 188 |
-| 8 | `app/src/lib/features/scene-forms/ChapterScenes.svelte` | dòng 420–480 | 420–480 | 262 |
-| 9 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 80–240 | 80–240 | 498 |
-| 10 | `app/src/lib/features/scene-forms/SceneEntry.svelte` | dòng 190–225 | 190–225 | 58 |
-| 11 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 90–125 | 90–125 | 117 |
+| 6 | `app/src/lib/features/writing-checks/repeats.ts` | dòng 40–120 | 40–120 | 405 |
+| 7 | `app/src/lib/features/writing-checks/checks.ts` | dòng 183–232 | 183–232 | 244 |
+| 8 | `app/src/lib/features/scene-forms/ChapterScenes.svelte` | dòng 420–480 | 420–480 | 247 |
+| 9 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 80–240 | 80–240 | 554 |
+| 10 | `app/src/lib/features/scene-forms/SceneEntry.svelte` | dòng 190–225 | 190–225 | 67 |
+| 11 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 90–125 | 90–125 | 119 |
 
 ## Mục tiêu
 
@@ -60,6 +60,12 @@ Chương 12 dài 5.000 tiếng, Kiểm tra báo «Hạnh · 8 chỗ khớp tên�
 | 15i | Tắt «Từ lặp gần nhau» | từ hai tiếng cũng tắt; «Cụm từ lặp lại» không đổi |
 | 16 | Bỏ qua hết hay tắt loại báo rồi thì cột ghi «Không có từ nào lặp…», hoặc để trống (MD-282) | «Không còn chỗ nào ngoài 9 chỗ đã bỏ qua»; «Đang tắt báo từ lặp · Bật lại»; dòng ngưỡng cuối cột bỏ phần đang tắt |
 | 17 | Tám câu thơ xuống dòng bằng Shift+Enter bị tính là một câu 56 tiếng (MD-283) | xuống dòng mà dòng sau mở đầu bằng chữ hoa thì hết câu; dòng sau viết thường thì vẫn một câu |
+| 18 | Cửa sổ lớn: bấm một dòng thì cửa sổ đóng mà không tô, không cuộn (HD-445): `goTo` chờ cửa sổ đóng, lúc đó `marker` đã là `undefined` | bảng ở cột nhận việc tô sau khi cửa sổ đóng; focus về đúng dòng đó ở cột. Đang tô mà mở cửa sổ lớn rồi đóng thì chỗ tô còn |
+| 19 | «Bỏ qua» lỗi khi đã cuộn xuống: câu báo nằm ở đầu cột, không thấy (HD-446) | câu lỗi và Thử lại ngay dưới dòng vừa bấm; dòng không còn thì mới lên đầu cột |
+| 20 | Kho chỉ đọc: «Sắp xếp và ẩn» vẫn bấm được rồi báo lỗi đỏ (HD-447) | đổi được trong phiên, không báo lỗi, không ghi vào kho |
+| 21 | Đọc tên Wiki lỗi thì mất mục Từ khóa Wiki; đọc điều đã bỏ qua lỗi thì mất cả cột; Thử lại xong focus về `body` (HD-448) | lỗi nằm trong đúng mục; Lượng chữ vẫn hiện; focus về «Sắp xếp và ẩn»; cách nhau 16 px |
+
+Hàng 18 đến 21: Quyết định TL 1/1 08:40 trên #1724, theo [đối chiếu thiết kế 1/1 8:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0810-kiem-tra.md).
 
 ## Phạm vi sửa
 
@@ -113,9 +119,9 @@ Chương 12 dài 5.000 tiếng, Kiểm tra báo «Hạnh · 8 chỗ khớp tên�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính (trừ ca 5, chờ P-F67)
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -131,4 +137,35 @@ Chương 12 dài 5.000 tiếng, Kiểm tra báo «Hạnh · 8 chỗ khớp tên�
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 11/11. Cả hai Phần, HD-422 và hàng 18 đến 21 đã xong, có bộ thử. **Chưa làm, theo Hợp đồng:** Phần 1 ca 5 (chờ P-F67), màu chấm theo loại (chờ P-F42).
+
+**Điểm nối:**
+
+- Lượt đi nằm trong trạng thái plugin của editor (`live-text.ts`, `CheckMarker`); cột và cửa sổ lớn dùng chung, bảng cuối cùng đóng mới thôi tô (`release`).
+- `ToolHost.leaveWindow(then, refocus)`: `refocus` là bộ chọn CSS của thứ vừa bấm, focus về đúng thứ đó ở cột.
+- `ScenePanel` nhận `problem`: thay danh sách, giữ đầu cột. Vùng cuộn của cột Timeline nay là `[data-scene-scroll]`.
+
+**Ngoài Phạm vi, do bảng ca cần:** `features/resume/` (4b, 13), `editor/typing-settings.ts`, `DocEditor.svelte` (13b), `tool-rail/context.ts`, `sample-commands.ts` (13); `idea-capture/` (Phần 2 ca 5: cột Ý tưởng thật nằm ở đây, không ở `ideas/`); `translation-terms/` (HD-422: Thuật ngữ bản dịch cũng lặp dải).
+
+**Chỗ lệch bản sao:** viền cảnh dự kiến dùng `--color-control-line`, A0 vẽ `--line`; không có thanh Tìm.
+
+**Câu hỏi cho TL:**
+
+1. Tiếng vừa ở trong vừa ở ngoài cụm: chỉ đếm, tô các lần ở ngoài; dưới ba thì không báo.
+2. «không gian của»: ghép với hư từ đứng trước.
+3. Chỉ hiện tên hai nhóm khi có cụm từ.
+4. Ca 16: mục độ dài dùng câu «Đang tắt báo câu và đoạn dài · Bật lại».
+5. Ca 2: sửa đúng chỗ đang đứng thì ghi «còn 3 chỗ»; «Đã sửa hết» ở lại 8 giây (`cua_so.thong_bao_tu_an`).
+6. Ca 6: tên rải quá bốn cụm đoạn thì ghi «đoạn 1–40».
+7. Ca 13: chưa màn nào gọi `ed_doc_language_set`; màn đổi ngôn ngữ phải mở lại bài hoặc báo cho khung.
+8. Ca 21: chưa đọc được điều đã bỏ qua thì không liệt kê từ lặp và câu dài, để khỏi báo lại thứ đã bỏ; mỗi mục ghi lý do.
+9. Phần 2 ca 1b: Chương đã xóa ghi «Không tìm thấy Chương này. Có thể Chương đã bị xóa.»
+10. Phần 2 ca 2: chỗ chừa cao hai dòng; tên cảnh dài hơn thì cắt, có chú giải đủ.
+
+**Số đo:** bài mẫu 20.000 tiếng ngang mã cũ (27 đến 34 ms). Bài ngẫu nhiên nhiều cặp lặp: 1,2 đến 1,3 lần, có thể quá hạn 1,2.
+
+**Đọc ngoài mục lục:** các tệp ở mục Ngoài Phạm vi, `StudioStatus.svelte`, `DocPane.svelte`, `ToolRail.svelte`, `check-book.ts`, `live-checks.ts` (đều là mã phải sửa hoặc nối vào).
+
+**Chưa chạy tại máy:** trọn bộ Playwright (chạy các bộ cạnh phiếu, 968 ca); CI chạy phần còn lại.
+
+**Tiêu hao:** 3 phiên, mỗi phiên khoảng 150k token ngữ cảnh.
