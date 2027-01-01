@@ -135,7 +135,11 @@ for (const item of cases)
       item.order,
     );
     const { list, volumes } = await book.read();
-    assert.deepEqual(res, { ...list, volumes });
+    assert.deepEqual(res, {
+      chapters: list.chapters,
+      stamp: list.stamp,
+      volumes,
+    });
     assert.deepEqual(await app.libVolumeChaptersMove(req), res);
 
     const undo = () =>
@@ -180,7 +184,11 @@ test("a resent volume move answers with the order of now", async () => {
   const res = await book.app.libVolumeChaptersMove(req);
   const { list, volumes } = await book.read();
   assert.equal(res.chapters.length, item.places.length + 1);
-  assert.deepEqual(res, { ...list, volumes });
+  assert.deepEqual(res, {
+    chapters: list.chapters,
+    stamp: list.stamp,
+    volumes,
+  });
 });
 
 test("a read-only vault refuses the volume move", async () => {
