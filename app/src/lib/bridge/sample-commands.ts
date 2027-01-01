@@ -109,6 +109,7 @@ import {
   type SampleMark,
 } from "./sample-structure";
 import { firstLine } from "../features/library/draft-text";
+import { placeIndex, volumeOrderPlace } from "../features/structure/renumber";
 import { DEFAULT_SHELF_PAGE_SIZE } from "../features/library/library-adapter";
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
 import type { WikiCitationListRes } from "../types/gen/WikiCitationListRes";
@@ -504,6 +505,8 @@ interface SampleHook {
   // Kết thúc một lượt sao lưu tự động (phiếu P-E94).
   settleBackup?: (run: SampleBackupRun) => void;
   loseVaultFolder?: () => void;
+  // Ngôn ngữ của từng Doc; Doc vắng ở đây là tiếng Việt (phiếu P-F79).
+  readonly languages?: Readonly<Record<string, string>>;
 }
 
 function sampleHook(): SampleHook | null {
@@ -615,6 +618,13 @@ function sampleExportFileName(title: string, position: number): string {
 }
 
 const SAMPLE_EXPORT_BATCH = 10;
+const SAMPLE_PACKAGE_BYTES = 4_404_019;
+
+function samplePackageName(title: string): string {
+  const day = new Date().toLocaleDateString("sv-SE");
+  const stem = title.replace(/[\\/:*?"<>|]/gu, "").trim();
+  return `${stem || "Chưa đặt tên"} · ${day}.lilikan`;
+}
 
 interface SampleExportJob {
   phase: "queued" | "running" | "done" | "failed" | "cancelled";
@@ -623,7 +633,11 @@ interface SampleExportJob {
   error: AppError | null;
   polls: number;
   conflict: boolean;
-  singleChapter: boolean;
+  // Biên nhận khi xong; việc không phải việc xuất thì không mở được nơi lưu.
+  doneReceipt: JsonValue | null;
+  exports: boolean;
+  // Tệp gói chỉ có thật khi việc xong.
+  packagePath: string | null;
   fileNames: string[];
 }
 
@@ -830,6 +844,17 @@ export function sampleCommands(
     ];
   }
 
+  // Vị trí Chương mới ở cuối một Quyển, kể cả Quyển trống, như `volume_end` của lõi. Chương ở Lưu trữ giữ chỗ
+  // trong `inStory` nhưng không làm mốc.
+  function volumeEnd(
+    volumes: readonly Volume[],
+    inStory: readonly SampleChapter[],
+    volumeId: VolumeId,
+  ): number {
+    const kept = inStory.filter(({ archived }) => archived !== true);
+    return placeIndex(inStory, volumeOrderPlace(volumes, kept, [], volumeId));
+  }
+
   function findDoc(target: DocTarget): SampleDoc {
     const doc = state.docs[target.doc_id];
     if (!doc || doc.context_id !== target.context_id) {
@@ -973,6 +998,38 @@ export function sampleCommands(
         options.backup?.picker === "cancel" ? null : "D:\\Xuất\\Chương",
       ),
     ) as Promise<string | null>;
+  // Hộp lưu tệp do lõi mở; móc riêng để bộ thử giữ hộp mở hoặc bấm Hủy.
+  const pickSaveFile = (suggested: string): Promise<string | null> =>
+    viaHook("vaultSavePick", { suggested }, () =>
+      Promise.resolve(
+        options.backup?.picker === "cancel" ? null : `D:\\Gói\\${suggested}`,
+      ),
+    ) as Promise<string | null>;
+  const savePicks = new Map<
+    string,
+    { readonly path: string; readonly existed: boolean } | null
+  >();
+  const savedPackages = new Set<string>();
+  function queueExport(
+    jobId: string,
+    fileNames: string[],
+    conflict: boolean,
+    doneReceipt: JsonValue | null,
+    packagePath: string | null = null,
+  ): void {
+    exportJobs.set(jobId, {
+      phase: "queued",
+      item_count: 0,
+      receipt: null,
+      error: null,
+      polls: 0,
+      conflict,
+      doneReceipt,
+      packagePath,
+      exports: true,
+      fileNames,
+    });
+  }
   const publications = (id: string): PublicationState =>
     ((state.publications ??= {})[id] ??= {
       records: [],
@@ -1960,19 +2017,18 @@ export function sampleCommands(
               doc_id: docId,
             };
             state.chapters.push(chapter);
-            const last = before.findLastIndex(
-              (item) =>
-                req.volume_id !== null &&
-                item.volume_id === req.volume_id &&
-                item.archived !== true,
-            );
-            const later = last < 0 ? [] : before.slice(last + 1);
+            // Không chọn Quyển thì luôn cuối mạch; Chương ngoài Quyển đã có không làm mốc.
+            const at =
+              req.volume_id === null
+                ? before.length
+                : volumeEnd(found.volumes, before, req.volume_id);
+            const later = before.slice(at);
             const numbers = new Map(
               later.map((item) => [item, item.chapter_no]),
             );
             if (later.length > 0)
               placeChapters(req.story_id, [
-                ...before.slice(0, last + 1),
+                ...before.slice(0, at),
                 chapter,
                 ...later,
               ]);
@@ -2460,8 +2516,14 @@ export function sampleCommands(
               : same.find((item) => item.chapter_id === req.after_chapter_id);
           if (req.after_chapter_id !== null && !previous)
             failField("after_chapter_id");
+          const at =
+            req.after_chapter_id === null && req.volume_id !== null
+              ? volumeEnd(findStory(storyId).volumes, inStory, req.volume_id)
+              : previous
+                ? inStory.indexOf(previous) + 1
+                : 0;
           const chapterId = req.op_id as unknown as ChapterId;
-          inStory.splice(previous ? inStory.indexOf(previous) + 1 : 0, 0, {
+          inStory.splice(at, 0, {
             chapter_id: chapterId,
             story_id: storyId,
             volume_id: req.volume_id,
@@ -2555,7 +2617,7 @@ export function sampleCommands(
           resume_relocated: false,
           fallback: null,
           lost_version_id: null,
-          language_tag: "vi",
+          language_tag: sampleHook()?.languages?.[target.doc_id] ?? "vi",
         };
       }),
     edDocSave: (req) => {
@@ -2687,7 +2749,7 @@ export function sampleCommands(
         ? terms.wikiProfileList(req)
         : libraryRead(() => wiki.list(req)),
     // Hồ sơ mẫu chưa gắn nguồn nào; bộ thử đặt sẵn qua `wikiSources`.
-    // Hồ sơ của bảng thuật ngữ nằm ở bộ riêng và không có nguồn.
+    // Hồ sơ của bảng thuật ngữ nằm ở bộ riêng, không có nguồn và không có lượt gộp.
     wikiCitationList: ({ profile_id }) =>
       libraryRead(() => {
         const id = options.terms
@@ -2695,6 +2757,10 @@ export function sampleCommands(
           : (wiki.get(profile_id) ?? fail("notfound.object")).id;
         return state.wikiSources?.[id] ?? { texts: [], ideas: [] };
       }),
+    wikiMergeList: (req) =>
+      options.terms
+        ? libraryRead(() => ({ items: [] }))
+        : wiki.commands.wikiMergeList(req),
     wikiProfileFind: (req) =>
       options.terms
         ? terms.wikiProfileFind(req)
@@ -2769,8 +2835,6 @@ export function sampleCommands(
         req.directory === null ? await pickExportFolder() : req.directory;
       if (directory === null) return { status: "cancelled" as const };
       if (directory === "") return rejectWith(appError("input.invalid"));
-      // Lõi ghi sổ việc nền vào kho nên kho chỉ đọc không xuất được.
-      if (options.readOnly) return rejectWith(appError("vault.read_only"));
       return once(req.op_id, () => {
         findStory(req.story_id);
         const scope = req.scope;
@@ -2786,19 +2850,56 @@ export function sampleCommands(
           .filter(({ archived }) => archived !== true || req.include_archived)
           .sort((left, right) => left.sort_key.localeCompare(right.sort_key))
           .map(({ title }, index) => sampleExportFileName(title, index + 1));
-        exportJobs.set(req.op_id, {
-          phase: "queued",
-          item_count: 0,
-          receipt: null,
-          error: null,
-          polls: 0,
-          conflict: Boolean(options.exportConflict && !req.replace_existing),
-          singleChapter,
+        const [file_name] = fileNames;
+        queueExport(
+          req.op_id,
           fileNames,
-        });
+          Boolean(options.exportConflict && !req.replace_existing),
+          singleChapter && file_name !== undefined ? { file_name } : null,
+        );
         return { status: "accepted" as const, job_id: req.op_id };
       });
     },
+    vaultPackageExport: async (req) => {
+      // Như lõi: hộp lưu chỉ mở một lần cho mỗi `op_id`; tệp đã có lúc hộp đóng thì hộp đã hỏi thay.
+      if (req.path === null && !savePicks.has(req.op_id)) {
+        const picked = await attempt(() =>
+          samplePackageName(findStory(req.story_id).story.title),
+        ).then(pickSaveFile);
+        savePicks.set(
+          req.op_id,
+          picked === null
+            ? null
+            : { path: picked, existed: savedPackages.has(picked) },
+        );
+      }
+      const target =
+        req.path === null
+          ? savePicks.get(req.op_id)
+          : { path: req.path, existed: req.replace_existing };
+      if (!target) return { status: "cancelled" as const };
+      const { path, existed } = target;
+      return once(req.op_id, () => {
+        findStory(req.story_id);
+        const file_name = path.slice(path.lastIndexOf("\\") + 1);
+        queueExport(
+          req.op_id,
+          [file_name],
+          !existed &&
+            (options.exportConflict === true || savedPackages.has(path)),
+          { file_name, size_bytes: SAMPLE_PACKAGE_BYTES },
+          path,
+        );
+        return { status: "accepted" as const, job_id: req.op_id, path };
+      });
+    },
+    vaultJobFolderShow: (req) =>
+      attempt(() => {
+        const job = exportJobs.get(req.job_id);
+        if (!job) fail("notfound.object");
+        if (!job.exports || job.phase !== "done") fail("conflict.state");
+        return {};
+      }),
     vaultImportPreview: (req) =>
       attempt(() =>
         sampleImportPreview(req, state.stories[0]?.story, state.chapters),
@@ -2820,7 +2921,9 @@ export function sampleCommands(
             error: null,
             polls: 0,
             conflict: false,
-            singleChapter: false,
+            doneReceipt: null,
+            packagePath: null,
+            exports: false,
             fileNames: Array.from({ length: SAMPLE_IMPORT_SIZE }, () => ""),
           });
         return { status: "accepted" as const, job_id: req.op_id };
@@ -2851,9 +2954,10 @@ export function sampleCommands(
             const done =
               job.polls > 1 && job.item_count === job.fileNames.length;
             job.phase = done ? "done" : "running";
-            const [file_name] = job.fileNames;
-            if (done && job.singleChapter && file_name !== undefined)
-              job.receipt = { file_name };
+            if (done) {
+              job.receipt = job.doneReceipt;
+              if (job.packagePath !== null) savedPackages.add(job.packagePath);
+            }
           }
         }
         return {

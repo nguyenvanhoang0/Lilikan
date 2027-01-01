@@ -190,16 +190,42 @@ fn restore(
     Ok(())
 }
 
-/// Trả quyền sửa của khung chính nếu nó đang giữ một trong các `targets`, rồi chạy `change` làm chúng hết hiệu lực. Xong
-/// thì xóa bản giữ quyền, để lần mở Doc kế không trả bằng mã đã hết; lỗi thì nhận lại quyền ở chỗ cũ. Khóa được
-/// giữ suốt lượt nên không lần mở Doc nào chen vào giữa.
+/// Trả quyền sửa của khung chính nếu nó đang giữ một trong các `targets`, rồi chạy `change` làm chúng hết hiệu lực.
 pub(crate) fn with_released_rights<T>(
     session: &Session,
     targets: &[DocTarget],
     change: impl FnOnce() -> Result<T, AppError>,
 ) -> Result<T, AppError> {
+    release_held(session, |target| targets.contains(&target), change)
+}
+
+/// Chạy `change`; lõi từ chối vì khung chính còn giữ quyền thì trả quyền rồi chạy lại một lần (P-G31). Lõi biết Doc nào
+/// thuộc đích, nên adapter không tự xét. Lượt lưu cuối của bài bị lỗi hay chưa trả kết quả thì chữ có thể chỉ còn ở
+/// khung: giữ quyền, và lỗi của lõi về nguyên vẹn. Giao diện phải gửi hết chữ đang chờ trước khi gọi.
+pub(crate) fn retry_with_released_rights<T>(
+    session: &Session,
+    change: impl Fn() -> Result<T, AppError>,
+) -> Result<T, AppError> {
+    match change() {
+        Err(error) if error.code == "conflict.edit_rights" => release_held(
+            session,
+            |target| !session.save_outages.is_unsaved(target),
+            change,
+        ),
+        result => result,
+    }
+}
+
+/// Trả quyền của khung chính khi `wanted` nhận đích đang giữ, rồi chạy `change`. Xong thì xóa bản giữ quyền, để lần mở
+/// Doc kế không trả bằng mã đã hết; lỗi thì nhận lại quyền ở chỗ cũ. Khóa được giữ suốt lượt nên không lần mở Doc hay
+/// lượt lưu mới nào chen vào giữa.
+fn release_held<T>(
+    session: &Session,
+    wanted: impl FnOnce(DocTarget) -> bool,
+    change: impl FnOnce() -> Result<T, AppError>,
+) -> Result<T, AppError> {
     let mut grant = session.lock_grant()?;
-    let Some(held) = grant.take_if(|held| targets.contains(&held.target)) else {
+    let Some(held) = grant.take_if(|held| wanted(held.target)) else {
         return change();
     };
     if let Err(error) = session.editor.release_edit_rights(held.token) {

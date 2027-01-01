@@ -1,6 +1,6 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 f1ccaa4547b74c6203d3ceb060da83dd974271d4b657014ea5898fe47abe0ed7
-// docs/phat-trien/hop-dong/loi.toml · SHA-256 285616d2dcc6ea15c11ebbb5db7f8910460beac479694cdbd1f90a3bfce73f38
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 15b03e2c1687ea6860e090b40878cb3f3f2c799f039ceb656302ed5fa6135872
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 import { invoke } from "@tauri-apps/api/core";
 import type { AppError } from "../../types/gen/AppError";
@@ -367,6 +367,30 @@ import type { RelOccupantsListReq } from "../../types/gen/RelOccupantsListReq";
 import type { RelOccupantsListRes } from "../../types/gen/RelOccupantsListRes";
 import type { RelPlaceTreeReq } from "../../types/gen/RelPlaceTreeReq";
 import type { RelPlaceTreeRes } from "../../types/gen/RelPlaceTreeRes";
+import type { RelRankAtGetReq } from "../../types/gen/RelRankAtGetReq";
+import type { RelRankAtGetRes } from "../../types/gen/RelRankAtGetRes";
+import type { RelRankHistoryGetReq } from "../../types/gen/RelRankHistoryGetReq";
+import type { RelRankHistoryGetRes } from "../../types/gen/RelRankHistoryGetRes";
+import type { RelRankHoldersGetReq } from "../../types/gen/RelRankHoldersGetReq";
+import type { RelRankHoldersGetRes } from "../../types/gen/RelRankHoldersGetRes";
+import type { RelRankHoldingAddReq } from "../../types/gen/RelRankHoldingAddReq";
+import type { RelRankHoldingAddRes } from "../../types/gen/RelRankHoldingAddRes";
+import type { RelRankHoldingRemoveReq } from "../../types/gen/RelRankHoldingRemoveReq";
+import type { RelRankHoldingRemoveRes } from "../../types/gen/RelRankHoldingRemoveRes";
+import type { RelRankHoldingUpdateReq } from "../../types/gen/RelRankHoldingUpdateReq";
+import type { RelRankHoldingUpdateRes } from "../../types/gen/RelRankHoldingUpdateRes";
+import type { RelRankLevelsSetReq } from "../../types/gen/RelRankLevelsSetReq";
+import type { RelRankLevelsSetRes } from "../../types/gen/RelRankLevelsSetRes";
+import type { RelRankSystemArchiveReq } from "../../types/gen/RelRankSystemArchiveReq";
+import type { RelRankSystemArchiveRes } from "../../types/gen/RelRankSystemArchiveRes";
+import type { RelRankSystemCreateReq } from "../../types/gen/RelRankSystemCreateReq";
+import type { RelRankSystemCreateRes } from "../../types/gen/RelRankSystemCreateRes";
+import type { RelRankSystemListReq } from "../../types/gen/RelRankSystemListReq";
+import type { RelRankSystemListRes } from "../../types/gen/RelRankSystemListRes";
+import type { RelRankSystemRenameReq } from "../../types/gen/RelRankSystemRenameReq";
+import type { RelRankSystemRenameRes } from "../../types/gen/RelRankSystemRenameRes";
+import type { RelRankSystemRestoreReq } from "../../types/gen/RelRankSystemRestoreReq";
+import type { RelRankSystemRestoreRes } from "../../types/gen/RelRankSystemRestoreRes";
 import type { RelRemovalPreviewReq } from "../../types/gen/RelRemovalPreviewReq";
 import type { RelRemovalPreviewRes } from "../../types/gen/RelRemovalPreviewRes";
 import type { RelRemoveReq } from "../../types/gen/RelRemoveReq";
@@ -375,6 +399,32 @@ import type { RelRemovedListReq } from "../../types/gen/RelRemovedListReq";
 import type { RelRemovedListRes } from "../../types/gen/RelRemovedListRes";
 import type { RelRestoreReq } from "../../types/gen/RelRestoreReq";
 import type { RelRestoreRes } from "../../types/gen/RelRestoreRes";
+import type { RelSkillAtGetReq } from "../../types/gen/RelSkillAtGetReq";
+import type { RelSkillAtGetRes } from "../../types/gen/RelSkillAtGetRes";
+import type { RelSkillHistoryGetReq } from "../../types/gen/RelSkillHistoryGetReq";
+import type { RelSkillHistoryGetRes } from "../../types/gen/RelSkillHistoryGetRes";
+import type { RelSkillPrereqsSetReq } from "../../types/gen/RelSkillPrereqsSetReq";
+import type { RelSkillPrereqsSetRes } from "../../types/gen/RelSkillPrereqsSetRes";
+import type { RelSkillRecordAddReq } from "../../types/gen/RelSkillRecordAddReq";
+import type { RelSkillRecordAddRes } from "../../types/gen/RelSkillRecordAddRes";
+import type { RelSkillRecordRemoveReq } from "../../types/gen/RelSkillRecordRemoveReq";
+import type { RelSkillRecordRemoveRes } from "../../types/gen/RelSkillRecordRemoveRes";
+import type { RelSkillRemoveReq } from "../../types/gen/RelSkillRemoveReq";
+import type { RelSkillRemoveRes } from "../../types/gen/RelSkillRemoveRes";
+import type { RelSkillSaveReq } from "../../types/gen/RelSkillSaveReq";
+import type { RelSkillSaveRes } from "../../types/gen/RelSkillSaveRes";
+import type { RelSkillTreeArchiveReq } from "../../types/gen/RelSkillTreeArchiveReq";
+import type { RelSkillTreeArchiveRes } from "../../types/gen/RelSkillTreeArchiveRes";
+import type { RelSkillTreeCreateReq } from "../../types/gen/RelSkillTreeCreateReq";
+import type { RelSkillTreeCreateRes } from "../../types/gen/RelSkillTreeCreateRes";
+import type { RelSkillTreeGetReq } from "../../types/gen/RelSkillTreeGetReq";
+import type { RelSkillTreeGetRes } from "../../types/gen/RelSkillTreeGetRes";
+import type { RelSkillTreeListReq } from "../../types/gen/RelSkillTreeListReq";
+import type { RelSkillTreeListRes } from "../../types/gen/RelSkillTreeListRes";
+import type { RelSkillTreeRenameReq } from "../../types/gen/RelSkillTreeRenameReq";
+import type { RelSkillTreeRenameRes } from "../../types/gen/RelSkillTreeRenameRes";
+import type { RelSkillTreeRestoreReq } from "../../types/gen/RelSkillTreeRestoreReq";
+import type { RelSkillTreeRestoreRes } from "../../types/gen/RelSkillTreeRestoreRes";
 import type { RelSpansSetReq } from "../../types/gen/RelSpansSetReq";
 import type { RelSpansSetRes } from "../../types/gen/RelSpansSetRes";
 import type { RelTypeCreateReq } from "../../types/gen/RelTypeCreateReq";
@@ -443,10 +493,16 @@ import type { TrReviewRecordReq } from "../../types/gen/TrReviewRecordReq";
 import type { TrReviewRecordRes } from "../../types/gen/TrReviewRecordRes";
 import type { TrReviewUndoReq } from "../../types/gen/TrReviewUndoReq";
 import type { TrReviewUndoRes } from "../../types/gen/TrReviewUndoRes";
+import type { TrSourceClearReq } from "../../types/gen/TrSourceClearReq";
+import type { TrSourceClearRes } from "../../types/gen/TrSourceClearRes";
+import type { TrSourceClearUndoReq } from "../../types/gen/TrSourceClearUndoReq";
+import type { TrSourceClearUndoRes } from "../../types/gen/TrSourceClearUndoRes";
 import type { TrSourceListReq } from "../../types/gen/TrSourceListReq";
 import type { TrSourceListRes } from "../../types/gen/TrSourceListRes";
 import type { TrSourceSetReq } from "../../types/gen/TrSourceSetReq";
 import type { TrSourceSetRes } from "../../types/gen/TrSourceSetRes";
+import type { TrStoryStatusReq } from "../../types/gen/TrStoryStatusReq";
+import type { TrStoryStatusRes } from "../../types/gen/TrStoryStatusRes";
 import type { TrTermListReq } from "../../types/gen/TrTermListReq";
 import type { TrTermListRes } from "../../types/gen/TrTermListRes";
 import type { TrTermMissingListReq } from "../../types/gen/TrTermMissingListReq";
@@ -491,12 +547,16 @@ import type { VaultImportPreviewReq } from "../../types/gen/VaultImportPreviewRe
 import type { VaultImportPreviewRes } from "../../types/gen/VaultImportPreviewRes";
 import type { VaultJobCancelReq } from "../../types/gen/VaultJobCancelReq";
 import type { VaultJobCancelRes } from "../../types/gen/VaultJobCancelRes";
+import type { VaultJobFolderShowReq } from "../../types/gen/VaultJobFolderShowReq";
+import type { VaultJobFolderShowRes } from "../../types/gen/VaultJobFolderShowRes";
 import type { VaultJobStatusReq } from "../../types/gen/VaultJobStatusReq";
 import type { VaultJobStatusRes } from "../../types/gen/VaultJobStatusRes";
 import type { VaultLastGetReq } from "../../types/gen/VaultLastGetReq";
 import type { VaultLastGetRes } from "../../types/gen/VaultLastGetRes";
 import type { VaultOpenReq } from "../../types/gen/VaultOpenReq";
 import type { VaultOpenRes } from "../../types/gen/VaultOpenRes";
+import type { VaultPackageExportReq } from "../../types/gen/VaultPackageExportReq";
+import type { VaultPackageExportRes } from "../../types/gen/VaultPackageExportRes";
 import type { VaultRebuildFolderReq } from "../../types/gen/VaultRebuildFolderReq";
 import type { VaultRebuildFolderRes } from "../../types/gen/VaultRebuildFolderRes";
 import type { VaultRegistryListReq } from "../../types/gen/VaultRegistryListReq";
@@ -1407,6 +1467,54 @@ export function relPlaceTree(req: RelPlaceTreeReq): Promise<RelPlaceTreeRes> {
   return invoke<RelPlaceTreeRes>("rel_place_tree", { req }).catch(throwAppError);
 }
 
+export function relRankAtGet(req: RelRankAtGetReq): Promise<RelRankAtGetRes> {
+  return invoke<RelRankAtGetRes>("rel_rank_at_get", { req }).catch(throwAppError);
+}
+
+export function relRankHistoryGet(req: RelRankHistoryGetReq): Promise<RelRankHistoryGetRes> {
+  return invoke<RelRankHistoryGetRes>("rel_rank_history_get", { req }).catch(throwAppError);
+}
+
+export function relRankHoldersGet(req: RelRankHoldersGetReq): Promise<RelRankHoldersGetRes> {
+  return invoke<RelRankHoldersGetRes>("rel_rank_holders_get", { req }).catch(throwAppError);
+}
+
+export function relRankHoldingAdd(req: RelRankHoldingAddReq): Promise<RelRankHoldingAddRes> {
+  return invoke<RelRankHoldingAddRes>("rel_rank_holding_add", { req }).catch(throwAppError);
+}
+
+export function relRankHoldingRemove(req: RelRankHoldingRemoveReq): Promise<RelRankHoldingRemoveRes> {
+  return invoke<RelRankHoldingRemoveRes>("rel_rank_holding_remove", { req }).catch(throwAppError);
+}
+
+export function relRankHoldingUpdate(req: RelRankHoldingUpdateReq): Promise<RelRankHoldingUpdateRes> {
+  return invoke<RelRankHoldingUpdateRes>("rel_rank_holding_update", { req }).catch(throwAppError);
+}
+
+export function relRankLevelsSet(req: RelRankLevelsSetReq): Promise<RelRankLevelsSetRes> {
+  return invoke<RelRankLevelsSetRes>("rel_rank_levels_set", { req }).catch(throwAppError);
+}
+
+export function relRankSystemArchive(req: RelRankSystemArchiveReq): Promise<RelRankSystemArchiveRes> {
+  return invoke<RelRankSystemArchiveRes>("rel_rank_system_archive", { req }).catch(throwAppError);
+}
+
+export function relRankSystemCreate(req: RelRankSystemCreateReq): Promise<RelRankSystemCreateRes> {
+  return invoke<RelRankSystemCreateRes>("rel_rank_system_create", { req }).catch(throwAppError);
+}
+
+export function relRankSystemList(req: RelRankSystemListReq): Promise<RelRankSystemListRes> {
+  return invoke<RelRankSystemListRes>("rel_rank_system_list", { req }).catch(throwAppError);
+}
+
+export function relRankSystemRename(req: RelRankSystemRenameReq): Promise<RelRankSystemRenameRes> {
+  return invoke<RelRankSystemRenameRes>("rel_rank_system_rename", { req }).catch(throwAppError);
+}
+
+export function relRankSystemRestore(req: RelRankSystemRestoreReq): Promise<RelRankSystemRestoreRes> {
+  return invoke<RelRankSystemRestoreRes>("rel_rank_system_restore", { req }).catch(throwAppError);
+}
+
 export function relRemovalPreview(req: RelRemovalPreviewReq): Promise<RelRemovalPreviewRes> {
   return invoke<RelRemovalPreviewRes>("rel_removal_preview", { req }).catch(throwAppError);
 }
@@ -1421,6 +1529,58 @@ export function relRemovedList(req: RelRemovedListReq): Promise<RelRemovedListRe
 
 export function relRestore(req: RelRestoreReq): Promise<RelRestoreRes> {
   return invoke<RelRestoreRes>("rel_restore", { req }).catch(throwAppError);
+}
+
+export function relSkillAtGet(req: RelSkillAtGetReq): Promise<RelSkillAtGetRes> {
+  return invoke<RelSkillAtGetRes>("rel_skill_at_get", { req }).catch(throwAppError);
+}
+
+export function relSkillHistoryGet(req: RelSkillHistoryGetReq): Promise<RelSkillHistoryGetRes> {
+  return invoke<RelSkillHistoryGetRes>("rel_skill_history_get", { req }).catch(throwAppError);
+}
+
+export function relSkillPrereqsSet(req: RelSkillPrereqsSetReq): Promise<RelSkillPrereqsSetRes> {
+  return invoke<RelSkillPrereqsSetRes>("rel_skill_prereqs_set", { req }).catch(throwAppError);
+}
+
+export function relSkillRecordAdd(req: RelSkillRecordAddReq): Promise<RelSkillRecordAddRes> {
+  return invoke<RelSkillRecordAddRes>("rel_skill_record_add", { req }).catch(throwAppError);
+}
+
+export function relSkillRecordRemove(req: RelSkillRecordRemoveReq): Promise<RelSkillRecordRemoveRes> {
+  return invoke<RelSkillRecordRemoveRes>("rel_skill_record_remove", { req }).catch(throwAppError);
+}
+
+export function relSkillRemove(req: RelSkillRemoveReq): Promise<RelSkillRemoveRes> {
+  return invoke<RelSkillRemoveRes>("rel_skill_remove", { req }).catch(throwAppError);
+}
+
+export function relSkillSave(req: RelSkillSaveReq): Promise<RelSkillSaveRes> {
+  return invoke<RelSkillSaveRes>("rel_skill_save", { req }).catch(throwAppError);
+}
+
+export function relSkillTreeArchive(req: RelSkillTreeArchiveReq): Promise<RelSkillTreeArchiveRes> {
+  return invoke<RelSkillTreeArchiveRes>("rel_skill_tree_archive", { req }).catch(throwAppError);
+}
+
+export function relSkillTreeCreate(req: RelSkillTreeCreateReq): Promise<RelSkillTreeCreateRes> {
+  return invoke<RelSkillTreeCreateRes>("rel_skill_tree_create", { req }).catch(throwAppError);
+}
+
+export function relSkillTreeGet(req: RelSkillTreeGetReq): Promise<RelSkillTreeGetRes> {
+  return invoke<RelSkillTreeGetRes>("rel_skill_tree_get", { req }).catch(throwAppError);
+}
+
+export function relSkillTreeList(req: RelSkillTreeListReq): Promise<RelSkillTreeListRes> {
+  return invoke<RelSkillTreeListRes>("rel_skill_tree_list", { req }).catch(throwAppError);
+}
+
+export function relSkillTreeRename(req: RelSkillTreeRenameReq): Promise<RelSkillTreeRenameRes> {
+  return invoke<RelSkillTreeRenameRes>("rel_skill_tree_rename", { req }).catch(throwAppError);
+}
+
+export function relSkillTreeRestore(req: RelSkillTreeRestoreReq): Promise<RelSkillTreeRestoreRes> {
+  return invoke<RelSkillTreeRestoreRes>("rel_skill_tree_restore", { req }).catch(throwAppError);
 }
 
 export function relSpansSet(req: RelSpansSetReq): Promise<RelSpansSetRes> {
@@ -1567,12 +1727,24 @@ export function trReviewUndo(req: TrReviewUndoReq): Promise<TrReviewUndoRes> {
   return invoke<TrReviewUndoRes>("tr_review_undo", { req }).catch(throwAppError);
 }
 
+export function trSourceClear(req: TrSourceClearReq): Promise<TrSourceClearRes> {
+  return invoke<TrSourceClearRes>("tr_source_clear", { req }).catch(throwAppError);
+}
+
+export function trSourceClearUndo(req: TrSourceClearUndoReq): Promise<TrSourceClearUndoRes> {
+  return invoke<TrSourceClearUndoRes>("tr_source_clear_undo", { req }).catch(throwAppError);
+}
+
 export function trSourceList(req: TrSourceListReq): Promise<TrSourceListRes> {
   return invoke<TrSourceListRes>("tr_source_list", { req }).catch(throwAppError);
 }
 
 export function trSourceSet(req: TrSourceSetReq): Promise<TrSourceSetRes> {
   return invoke<TrSourceSetRes>("tr_source_set", { req }).catch(throwAppError);
+}
+
+export function trStoryStatus(req: TrStoryStatusReq): Promise<TrStoryStatusRes> {
+  return invoke<TrStoryStatusRes>("tr_story_status", { req }).catch(throwAppError);
 }
 
 export function trTermList(req: TrTermListReq): Promise<TrTermListRes> {
@@ -1667,6 +1839,10 @@ export function vaultJobCancel(req: VaultJobCancelReq): Promise<VaultJobCancelRe
   return invoke<VaultJobCancelRes>("vault_job_cancel", { req }).catch(throwAppError);
 }
 
+export function vaultJobFolderShow(req: VaultJobFolderShowReq): Promise<VaultJobFolderShowRes> {
+  return invoke<VaultJobFolderShowRes>("vault_job_folder_show", { req }).catch(throwAppError);
+}
+
 export function vaultJobStatus(req: VaultJobStatusReq): Promise<VaultJobStatusRes> {
   return invoke<VaultJobStatusRes>("vault_job_status", { req }).catch(throwAppError);
 }
@@ -1677,6 +1853,10 @@ export function vaultLastGet(req: VaultLastGetReq): Promise<VaultLastGetRes> {
 
 export function vaultOpen(req: VaultOpenReq): Promise<VaultOpenRes> {
   return invoke<VaultOpenRes>("vault_open", { req }).catch(throwAppError);
+}
+
+export function vaultPackageExport(req: VaultPackageExportReq): Promise<VaultPackageExportRes> {
+  return invoke<VaultPackageExportRes>("vault_package_export", { req }).catch(throwAppError);
 }
 
 export function vaultRebuildFolder(req: VaultRebuildFolderReq): Promise<VaultRebuildFolderRes> {

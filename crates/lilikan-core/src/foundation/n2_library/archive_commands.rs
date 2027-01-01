@@ -3,6 +3,7 @@ use super::{
     LifecycleReq, NarrativeChangeHook, VolumeLifecycleHook, archive_chapter,
     draft_placement::read_placement,
     invalidate_volume_undo_placement, restore_chapter, restore_volume,
+    storage::require_scope_in_use,
     structure::{Change, record_changes},
     undo_restore_chapter, undo_restore_volume,
     update::invalid_field,
@@ -77,15 +78,28 @@ pub(super) fn existing(db: &Connection, id: Uuid) -> Result<Object, AppError> {
         .ok_or_else(|| AppError::new("notfound.object"))
 }
 
+fn scope(o: &Object) -> Result<Uuid, AppError> {
+    o.owner_scope_id.ok_or_else(conflict)
+}
+fn operation(op_id: OpId, root_object_id: Uuid, now: UtcMs) -> ArchiveOperation<'static> {
+    ArchiveOperation {
+        op_id,
+        root_object_id,
+        reason: None,
+        now,
+    }
+}
+
 fn request<T>(o: &Object, op_id: OpId, id: T) -> Result<LifecycleReq<T>, AppError> {
     Ok(LifecycleReq {
         op_id,
-        story_id: StoryId(o.owner_scope_id.ok_or_else(conflict)?),
+        story_id: StoryId(scope(o)?),
         context_id: None,
         id,
     })
 }
-/// Lưu trữ Chương hoặc bản thảo độc lập. Từ chối sai loại, sai lượt và khung giữ quyền sửa.
+/// Lưu trữ Truyện, Chương hoặc bản thảo độc lập. Từ chối sai loại, sai lượt và khung giữ quyền sửa.
+/// Cất Truyện chỉ đổi trạng thái của chính Truyện, để khôi phục trả đúng trạng thái từng mục lúc cất (P-G31).
 /// Quyển chỉ nhận khi hoàn tác lượt khôi phục; Lưu trữ Quyển vẫn đi qua `lib_volume_delete`.
 /// `hooks` là cùng danh sách điểm nối Quyển với `lib_volume_delete`, `narrative` nghe mạch kể đổi.
 /// Lỗi của điểm nối quay lui cả lượt và trả nguyên.
@@ -115,19 +129,31 @@ pub fn vault_archive(
             let r = request(&o, req.op_id, VolumeId(id))?;
             undo_restore_volume(v, r, undo, now, hooks, narrative)?
         }
+        "story" => editor.with_drafts_move(|tx, editing| {
+            let op = operation(req.op_id, id, now);
+            if recorded(tx, req.op_id)? {
+                return archive_with_undo(tx, &op, &[], req.undo_of_op_id);
+            }
+            if let Some(undo) = req.undo_of_op_id {
+                require_latest_restore(tx, id, undo)?;
+            }
+            if let Some(doc) = editing
+                && read_object(tx, doc.0)?.is_some_and(|held| held.owner_scope_id == Some(id))
+            {
+                return Err(AppError::new("conflict.edit_rights")
+                    .with_detail(json!({ "doc_id": doc }).to_string()));
+            }
+            archive_with_undo(tx, &op, &[], req.undo_of_op_id)
+        })?,
         "doc" => editor.with_draft_move(DocId(id), |tx, editing| {
-            let op = ArchiveOperation {
-                op_id: req.op_id,
-                root_object_id: id,
-                reason: None,
-                now,
-            };
+            let op = operation(req.op_id, id, now);
             if recorded(tx, req.op_id)? {
                 return archive_with_undo(tx, &op, &[], req.undo_of_op_id);
             }
             if let Some(undo) = req.undo_of_op_id {
                 require_unchanged_restore(tx, DocId(id), undo)?;
             }
+            require_scope_in_use(tx, scope(&o)?)?;
             let ctx = draft_context(tx, id)?;
             if editing {
                 return Err(AppError::new("conflict.edit_rights"));
@@ -141,7 +167,8 @@ pub fn vault_archive(
     }
     Ok(VaultArchiveRes {})
 }
-/// Khôi phục gốc. Trả conflict.state nếu mục đi theo Quyển hoặc chưa cho đặt ngoài.
+/// Khôi phục gốc. Trả conflict.state nếu mục đi theo Quyển hoặc chưa cho đặt ngoài, `notfound.archived` kèm ID
+/// Truyện khi khôi phục riêng một mục lúc cả Truyện còn ở Lưu trữ.
 /// `hooks` là cùng danh sách điểm nối Quyển với `lib_volume_delete`, để mục đã lên Truyện về lại Quyển.
 /// Báo `narrative` khi có Chương trở lại mạch kể. Lỗi của điểm nối quay lui cả lượt.
 pub fn vault_restore(
@@ -168,13 +195,12 @@ pub fn vault_restore(
             hooks,
             narrative,
         )?,
+        "story" => v.write(DbFile::Workspace, |tx| {
+            recorded(tx, req.op_id)?;
+            restore(tx, &operation(req.op_id, id, now), |_, _| Ok(()))
+        })?,
         "doc" => v.write(DbFile::Workspace, |tx| {
-            let op = ArchiveOperation {
-                op_id: req.op_id,
-                root_object_id: id,
-                reason: None,
-                now,
-            };
+            let op = operation(req.op_id, id, now);
             if recorded(tx, req.op_id)? {
                 // Chỉ lượt thật sự đặt ngoài Quyển có biên nhận move chứng minh cờ đã bật.
                 if !req.outside_volume && tx.query_row(
@@ -186,6 +212,7 @@ pub fn vault_restore(
                 }
                 return restore(tx, &op, |_, _| Ok(()));
             }
+            require_scope_in_use(tx, scope(&o)?)?;
             let ctx = draft_context(tx, id)?;
             restore(tx, &op, |tx, _| restore_position(tx, ctx, req, now))
         })?,

@@ -94,14 +94,14 @@ impl Editor {
     }
 }
 
-// Tên Doc của Chương nằm ở Chương. Không qua `doc_place` vì Doc vướng có thể đang ở Lưu trữ.
+// Tên Doc của Chương nằm ở Chương, riêng bản dịch mang tên của chính nó. Không qua `doc_place` vì Doc vướng có thể đang ở Lưu trữ.
 fn conflict_titles(
     tx: &Transaction<'_>,
     blocking: Vec<DocId>,
 ) -> Result<Vec<LanguageConflict>, AppError> {
     let mut title = tx.prepare(
         "SELECT coalesce((SELECT ch.title FROM chapter_docs cd JOIN chapters ch USING (chapter_id)
-                          WHERE cd.doc_id = d.doc_id LIMIT 1), d.title)
+                          WHERE cd.doc_id = d.doc_id AND cd.role_code <> 'translation' LIMIT 1), d.title)
          FROM docs d WHERE d.doc_id = ?1",
     )?;
     blocking

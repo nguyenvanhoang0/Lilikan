@@ -87,6 +87,7 @@ fn a_local_body_never_loses_its_section() {
         };
         assert_eq!(lib_draft_list(&m.here.vault, drafts).unwrap().total, 0);
         let archived = VaultArchiveListReq {
+            story_id: None,
             scope_id: None,
             item_kinds: None,
             after: None,

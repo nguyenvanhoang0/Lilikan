@@ -4,23 +4,23 @@
 - **Ảnh hưởng đến** cây gia đình, xưng hô, quan hệ của hồ sơ.
 - **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 48 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). Nguyên văn: «qua đời thì còn, chấm dứt mới hết». MD-319. TL sửa 1/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0730.md). TL sửa 31/12 theo mô phỏng [#1795](https://github.com/nguyenvanhoang0/Lilikan/pull/1795). Hai ca thử ở Nghiệm thu từ báo cáo duyệt [#1811](https://github.com/nguyenvanhoang0/Lilikan/pull/1811).
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5, N10), Hợp đồng · **Mô phỏng** #1795 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G78](P-G78-me-ke-em-chong-co-ten-goi.md) ([P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md) đã gộp #1499); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md)
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5, N10), Hợp đồng · **Mô phỏng** #1795 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md) đã gộp #1499) ([P-G78](P-G78-me-ke-em-chong-co-ten-goi.md) đã gộp #1811); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md)
 
 ## Mục lục đọc
 
-**9 mục · khoảng 3.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G83`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G83`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m03_rel/direct/data.rs` | dòng 20–110 | 20–110 | 312 |
 | 2 | `crates/lilikan-core/src/modules/m03_rel/package/wire.rs` | dòng 40–110 | 40–110 | 268 |
 | 3 | `docs/phieu/P-G06-quan-he-ket-thuc-truoc-truyen.md` | dòng 29–60 | 29–60 | 595 |
-| 4 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 1–215 | 1–215 | 695 |
-| 5 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 222–380 | 222–380 | 574 |
-| 6 | `crates/lilikan-core/src/modules/m03_rel/direct/family/types.rs` | dòng 118–165 | 118–165 | 248 |
+| 4 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 1–215 | 1–215 | 678 |
+| 5 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 222–380 | 222–380 | 664 |
+| 6 | `crates/lilikan-core/src/modules/m03_rel/direct/family/types.rs` | dòng 118–165 | 118–165 | 179 |
 | 7 | `crates/lilikan-core/src/modules/m03_rel/direct/coverage.rs` | dòng 1–45 | 1–45 | 275 |
-| 8 | `crates/lilikan-core/src/modules/m03_rel/commands.rs` | dòng 85–105 | 85–105 | 93 |
+| 8 | `crates/lilikan-core/src/modules/m03_rel/commands.rs` | dòng 85–105 | 85–105 | 78 |
 | 9 | `crates/lilikan-core/src/contracts/rel.rs` | dòng 60–80 | 60–80 | 91 |
 
 ## Mục tiêu

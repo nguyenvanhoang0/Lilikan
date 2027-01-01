@@ -1,6 +1,7 @@
 //! Kiểu và lệnh IPC mục tiêu. Ngày địa phương luôn đến từ bên gọi.
 use super::super::{
-    CreateGoal, GoalDayStatus, GoalItem, GoalMeasure, GoalPeriod, GoalScope, GoalState, pins,
+    CreateGoal, GoalDayStatus, GoalItem, GoalMeasure, GoalPeriod, GoalScope, GoalState,
+    goals::load_goal, pins,
 };
 use super::*;
 use crate::common::id::VolumeId;
@@ -436,6 +437,7 @@ pub fn jour_goal_pin_sort(
     j: &Journey<'_>,
     req: JourGoalPinSortReq,
 ) -> Result<JourGoalPinSortRes, AppError> {
+    let stored = j.stored_scopes()?;
     j.write(|tx| {
         let mut stmt = tx.prepare(
             "SELECT p.target_id, g.state = 'archived' FROM journey_pins AS p
@@ -443,8 +445,13 @@ pub fn jour_goal_pin_sort(
       WHERE p.pin_kind = 'goal' ORDER BY p.sort,p.target_id",
         )?;
         let slots = stmt
-            .query_map([], |row| Ok((uuid_column(row, 0)?, row.get(1)?)))?
-            .collect::<Result<Vec<_>, _>>()?;
+            .query_map([], |row| Ok((uuid_column(row, 0)?, row.get::<_, bool>(1)?)))?
+            .map(|row| {
+                // Ghim của Truyện ở Lưu trữ không hiện nên màn không gửi, và giữ nguyên chỗ.
+                let (id, archived) = row?;
+                Ok((id, archived || stored.hold(load_goal(tx, id)?.scope)))
+            })
+            .collect::<Result<Vec<_>, AppError>>()?;
         sort_visible(slots, req.goal_ids, |id, sort| {
             pins::set_sort(tx, pins::PinKind::Goal, id, sort)
         })

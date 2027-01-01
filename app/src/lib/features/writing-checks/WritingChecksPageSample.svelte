@@ -92,9 +92,13 @@
   });
 
   function goTo(key: string): void {
+    if (marker?.active?.key === key) {
+      marker.clear();
+      return;
+    }
     flushSync(() => watch?.flush());
     const ranges = report && rangesOf(report, key);
-    if (ranges) marker?.toggle(key, ranges);
+    if (ranges) marker?.start(key, ranges);
   }
 </script>
 
@@ -133,6 +137,7 @@
         showNotice={false}
         ongo={goTo}
         active={marker?.active}
+        onstep={(by: -1 | 1) => marker?.step(by)}
         onclear={() => marker?.clear()}
         bind:report
       />
@@ -163,20 +168,6 @@
     overflow: auto;
     padding: var(--space-5) var(--space-6);
     background: var(--color-paper);
-  }
-
-  .writing :global(.check-hit) {
-    border-radius: var(--border-width);
-    background: var(--color-find);
-  }
-
-  /* Chế độ tương phản của Windows bỏ màu nền tự đặt. */
-  @media (forced-colors: active) {
-    .writing :global(.check-hit) {
-      forced-color-adjust: none;
-      background: Mark;
-      color: MarkText;
-    }
   }
 
   aside {

@@ -201,10 +201,10 @@ graph LR
 | 4 | [P-G89](../phieu/P-G89-ba-cho-nho-timeline-quan-he.md) | Ba chỗ nhỏ ở lõi Timeline, Quan hệ (thêm 1/1) | — |
 | 3 | [P-G90](../phieu/P-G90-ban-dich-di-theo-khi-doi-va-nhap.md) | Bản dịch đi theo khi dời nháp, khi nhập gói (lõi, thêm 1/1) | P-G25 |
 | 5 | [P-G91](../phieu/P-G91-lay-thuat-ngu-tu-truyen-khac.md) | Lấy thuật ngữ từ Truyện khác (thêm 1/1) | P-F76 |
-| 5 | [P-G92](../phieu/P-G92-kho-hong-mot-phan.md) | Kho hỏng một phần (thêm 1/1) | P-G11, P-G65 |
+| 5 | [P-G92](../phieu/P-G92-kho-hong-mot-phan.md) | Kho hỏng một phần (thêm 1/1) | P-G60, P-G65, P-G73 |
 | 5 | [P-G93](../phieu/P-G93-danh-sach-muc-tieu-viet.md) | Danh sách Mục tiêu viết (tách từ P-F51 1/1) | P-F51 |
 | 5 | [P-C48](../phieu/P-C48-don-not-ba-import-nguoc.md) | Dời nốt ba import ngược, bỏ hai hàm cấu hình thừa | P-C43, P-F46 |
-| 5 | [P-G94](../phieu/P-G94-nhap-goi-biet-ben-nao-moi-hon.md) | Nhập gói biết bên nào mới hơn; Chương mới của gói đứng liền nhau (trước beta) | P-G46, P-F98 |
+| 5 | [P-G94](../phieu/P-G94-nhap-goi-biet-ben-nao-moi-hon.md) | Nhập gói biết bên nào mới hơn; Chương mới của gói đứng liền nhau (trước beta) | P-A86, P-G46, P-F98 |
 | 5 | [P-C49](../phieu/P-C49-tim-luot-gui-lai-va-dem-cau-lenh.md) | Tìm lượt gửi lại bằng một hàm có chỉ mục; bộ thử đếm câu lệnh đếm thật | P-E62 |
 | 3 | [P-F99](../phieu/P-F99-mo-tu-cho-gan-toi-ban-dang-viet.md) | Bấm cảnh, tên, ý: mở bản đang viết (thêm 1/1) | P-F46 |
 | 6 | [P-G81](../phieu/P-G81-quyen-ngoai-truyen.md) | Quyển ngoại truyện (thêm 1/1) | P-F13, P-C30 |
@@ -212,6 +212,16 @@ graph LR
 | 6 | [P-K26](../phieu/P-K26-hai-nhan-vat-goi-nhau.md) | Hai nhân vật gọi nhau (lõi) (thêm 1/1) | P-G83, P-C30 |
 | 6 | [P-K27](../phieu/P-K27-canh-du-kien-dung-sau-chuong.md) | Cảnh dự kiến đứng sau một Chương (thêm 1/1) | P-C30 |
 | 6 | [P-K28](../phieu/P-K28-menh-de-o-chuong-hoi-tuong.md) | «Ai biết gì» ở Chương hồi tưởng (lõi) (thêm 1/1) | P-K01, P-C30 |
+| 3 | [P-G95](../phieu/P-G95-kiem-tra-xep-dung-va-noi-du.md) | Kiểm tra xếp đúng, nói đủ nơi (thêm 1/1) | P-F79 |
+| 3 | [P-G96](../phieu/P-G96-ghi-da-dang-lai-nhieu-chuong.md) | Ghi đã đăng lại nhiều Chương (tách từ P-G64 1/1) | P-F57, P-G61 |
+| 5 | [P-G97](../phieu/P-G97-man-chua-mo-kho-viec-nen-lam.md) | Màn Chưa mở kho (thêm 1/1) | P-G65, P-F42, P-F88 |
+| 5 | [P-G98](../phieu/P-G98-ngung-tay-bao-lau-thi-thoi-tinh.md) | Ngừng tay 3 phút, chỉnh được (thêm 1/1, trước beta) | P-F51 |
+| 3 | [P-G99](../phieu/P-G99-tim-kiem-khop-ten-khong-che-ket-qua.md) | Tìm kiếm: khớp tên không che kết quả (thêm 1/1) | P-G08 |
+| 5 | [P-K29](../phieu/P-K29-goi-khong-sot-bang.md) | Gói không sót bảng (thêm 1/1) | — |
+| 5 | [P-C50](../phieu/P-C50-don-sau-cac-dot-01-01.md) | Dọn sau các đợt 1/1 (thêm 1/1) | P-A90, P-G82, P-F98, P-G84 |
+| 3 | [P-C51](../phieu/P-C51-pr-chi-chay-ca-lien-quan.md) | CI: PR chỉ chạy ca giao diện liên quan (thêm 1/1) | — |
+| 3 | [P-C52](../phieu/P-C52-ca-rust-cham-nhat.md) | Ca Rust chậm nhất chạy nhanh hơn (thêm 1/1) | — |
+| 6 | [P-K30](../phieu/P-K30-kiem-goi-theo-luong.md) | Kiểm gói theo luồng (thêm 1/1) | P-A90, P-C30 |
 | 3 | [P-K01](../phieu/P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | P-M85 |
 | 3 | [P-K02](../phieu/P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở giữa Chương, gắn đoạn văn (lõi) | P-G36, P-M85 |
 | 6 | [P-K23](../phieu/P-K23-nguon-cua-du-kien.md) | Nguồn của dữ kiện (lõi và lệnh) (tách 30/12) | P-K20, P-E43, P-M85 |
@@ -300,7 +310,7 @@ graph LR
 | 3 | [P-C30](../phieu/P-C30-nghiem-thu-ung-vien-beta.md) | Nghiệm thu ứng viên beta theo luồng viết thật | P-E71, P-A92, P-E75, P-E76, P-C29, P-A87, P-A90, P-C35, P-C36, P-E25, P-E28, P-E33 |
 | 3 | [P-E46](../phieu/P-E46-dua-y-vao-wiki-tren-man.md) | Đưa một ý tưởng vào hồ sơ Wiki từ màn Ý tưởng | P-E45, P-T23, P-E29, P-E31 |
 | 3 | [P-E47](../phieu/P-E47-ten-wiki-trong-vung-viet.md) | Tên Wiki trong vùng viết: gạch dưới, xem nhanh, đổi hồ sơ | P-E45, P-G03 |
-| 4 | [P-E48](../phieu/P-E48-man-duyet-wiki-sau-chuong.md) | Duyệt Wiki sau Chương, có gợi ý tên chưa có hồ sơ (gộp 30/12) | P-K05, P-E47, P-E31 |
+| 4 | [P-E48](../phieu/P-E48-man-duyet-wiki-sau-chuong.md) | Duyệt Wiki sau Chương, có gợi ý tên chưa có hồ sơ (gộp 30/12) | P-F67, P-G66, P-E47 |
 
 ```mermaid
 graph LR
@@ -330,7 +340,7 @@ graph LR
   PK04[P-K04] --> PE45[P-E45]
   PK04[P-K04] --> PA86[P-A86]
   PK04[P-K04] --> PK05[P-K05]
-  PK05[P-K05] --> PE48[P-E48]
+  PF67[P-F67] --> PE48[P-E48]
   PT23[P-T23] --> PE46[P-E46]
 ```
 

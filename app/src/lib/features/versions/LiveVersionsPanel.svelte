@@ -29,6 +29,7 @@
     {list}
     docTitle={studio.homeOf(target).place?.title ?? ""}
     situation={book.readOnly ? "read_only" : "normal"}
+    showNotice={false}
     gone={book.gone}
     source={book.writesTo(target)}
     expanded={book.expanded}
