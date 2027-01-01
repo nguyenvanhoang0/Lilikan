@@ -109,22 +109,24 @@ Như Mục tiêu của [P-E21](P-E21-man-menh-de.md) trên kho thật. Đang vi�
 
 ## Bàn giao
 
-- **Đã đọc** 13/13. Xong mọi mục Hợp đồng, trừ ba chỗ ở «Còn mở».
+- **Đã đọc** 13/13. Xong mọi mục Hợp đồng, trừ hai chỗ ở «Còn mở».
 - **Điểm nối:**
   - `live-map.ts` đổi dữ liệu lõi sang hình của màn, hàm thuần. Chỗ kể là một ID: cảnh, `chapter:<id>` (cả Chương), `before` («Nền»).
   - `live.ts` đọc; `LivePropositions.svelte` ghi và Hoàn tác; `LiveActions` là các việc chỉ có trên kho thật. P-F34 thêm việc mới ở đó.
   - `PlaceDialog.svelte` chọn lại chỗ của lượt; «Sửa lượt…» của P-F34 thay được nút «Đổi chỗ…».
   - Lõi: `prop_chapter_turns_count`; `hide_turns` ở `vault_archive`, `lib_volume_delete`, adapter chuyển qua `module_hooks::narrative`.
   - Cầu mẫu và lõi cùng chạy `app/tests/fixtures/p-e42/proposition-steps.json`.
-- **Còn mở:** `take_over` chờ [P-G82](P-G82-ban-rieng-nhan-cho-noi-cua-truyen.md), nên chép hồ sơ Dùng chung xong thì bản chung vẫn còn trong danh sách mờ. `prop_list` chưa trả lý do cần mở lại, nên màn đọc `prop_closing_get` cho từng mệnh đề đã đóng, tám lệnh một lô (HD-196). Dải «đáp án xung đột» chưa có nguồn.
+- **Góp ý vòng 1:** câu lọc đã nhớ dùng ngay ở lượt đọc đầu. Tab hiện lại thì đọc lại con trỏ và cả bảng, qua `shown` mà `StudioTabs` truyền cho màn. Lỗi đọc gợi ý đóng có Thử lại. Ghi xong chỉ đọc lại điểm đóng của mệnh đề vừa đổi. Thêm ca cất Quyển. P-G82 đã gộp nên nút chép gửi `take_over`, hỏi trước khi có chỗ sẽ chuyển, có Hoàn tác.
+- **Còn mở:** `prop_list` chưa trả lý do cần mở lại nên màn vẫn đọc `prop_closing_get`, tám lệnh một lô (HD-196). Dải «đáp án xung đột» chưa có nguồn. Cất Chương chọn ẩn lượt, khôi phục, rồi Hoàn tác lượt khôi phục: lượt hết ẩn (câu 4).
 - **Chỗ lệch bản sao:** chỗ trước điểm bắt đầu không mờ được trong `Dropdown`, nên có dòng lý do và khóa nút lưu. Hồ sơ Dùng chung nằm dưới ô chọn, vì `Picker` không có mục mờ kèm nút.
-- **Ngoài Phạm vi sửa:** `n2_library` thêm trường `hide_turns` vào hai Req, kèm các chỗ dựng Req trong bộ thử; `workspace/studio-context.ts` (`studioIfOpen`); `settings-general/feature-library.ts`, `vi.json` (bộ thử đòi danh mục kể mọi màn); `review-queue/LiveQueue.svelte` (mở mệnh đề); `tools/ci_scope.sh` một dòng. Mở `places.rs`, `turn_removal.rs` để viết hàm đếm, Hoàn tác lượt mất cảnh.
-- **Ca đỏ trên mã cũ:** chỗ chọn sẵn theo khung đang sửa; câu «giả vờ»; cột đang xem nằm ngoài khung (HD-197); hai mệnh đề cần mở lại lẫn trong «đã đóng» (HD-196). Ca khác thử phần mới.
-- **Kiểm:** `clippy`, svelte-check, eslint, prettier, các bộ kiểm Python, Node 712/712 đạt. `cargo test` chỉ đỏ 3 ca `p_c13_round_*` vì máy chạy bằng root. 32 ca `live-propositions` lặp 10/10. Chạy các bộ giao diện liên quan, chưa chạy trọn bộ sau khi lấy `main`; Chromium 1243, không phải bản ghim.
-- **Tiêu hao:** hai phiên; không đọc được % hạn mức.
+- **Ngoài Phạm vi sửa:** `n2_library` thêm trường `hide_turns` vào hai Req, kèm các chỗ dựng Req trong bộ thử; `workspace/studio-context.ts` (`studioIfOpen`); `settings-general/feature-library.ts`, `vi.json` (bộ thử đòi danh mục kể mọi màn); `review-queue/LiveQueue.svelte` (mở mệnh đề); `shell/registry.ts` (`shown`); `tools/ci_scope.sh` một dòng. Mở `places.rs`, `turn_removal.rs` để viết hàm đếm, Hoàn tác lượt mất cảnh.
+- **Ca đỏ trên mã cũ:** chỗ chọn sẵn theo khung đang sửa; câu «giả vờ»; cột đang xem nằm ngoài khung (HD-197); hai mệnh đề cần mở lại lẫn trong «đã đóng» (HD-196). Vòng 1: chín ca, trong đó lọc «tin sai» sau khi tải lại ra 0 hàng, quay lại tab vẫn ra cảnh cũ. Ca khác thử phần mới.
+- **Kiểm:** `fmt`, `clippy`, các bộ kiểm Python, svelte-check, eslint, prettier, Node 819/819 đạt. `cargo test` chỉ đỏ 3 ca `p_c13_round_*` vì máy chạy bằng root; chạy bằng tài khoản thường thì đạt. 400 ca giao diện liên quan: 397 đạt, 3 ca `archive.spec.js` đỏ lúc máy hết bộ nhớ, chạy lại đạt. 11 ca mới và ca hồ sơ Dùng chung cũ lặp 5 lần không đỏ. Chưa chạy trọn bộ giao diện; Chromium 1243, không phải bản ghim.
+- **Tiêu hao:** ba phiên; không đọc được % hạn mức.
 
 **Câu hỏi cho TL:**
 
 1. Hợp đồng đòi dấu từng người đọc bằng `prop_table_get`, nhưng `prop_list` trả sẵn `marks`, tính được theo «Tính tới». Đã dùng `marks`, danh sách không đọc bảng nào. Giữ vậy?
 2. Lõi xét «biết đúng», «tin sai» theo từng người, nên hai vai này chỉ hiện khi đã chọn người. Giữ vậy, hay cần lõi xét cho mọi người?
 3. Bỏ đáp án rồi Hoàn tác thì đáp án về với ID mới. Mệnh đề đã đóng theo đáp án đó sẽ báo «Cần mở lại». Cần lệnh đặt lại đáp án cũ không?
+4. `vault_archive` có `undo_of_op_id` không biết các lượt đã ẩn trước lúc khôi phục, và không lệnh đọc nào cho màn biết. Đề xuất một phiếu lõi: Hoàn tác lượt khôi phục trả lại `orphan_hidden` như trước. Mở phiếu đó không?

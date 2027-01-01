@@ -6,6 +6,7 @@
   import Button from "../../ui/basic/Button.svelte";
   import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
+  import { message } from "../../workspace/idea-writes";
   import {
     closingPlaceLabel,
     personName,
@@ -89,31 +90,36 @@
       0,
     scene_id: byChapter ? null : sceneId,
   });
-  const asked = $derived(
-    choosing && proposition.closable
+  let tries = $state(0);
+  const asked = $derived.by(() => {
+    void tries;
+    return choosing && proposition.closable
       ? suggest(place, { count_reader: countReader, count_lucky: countLucky })
-      : null,
-  );
+      : null;
+  });
   // Gợi ý của lõi đến sau: trong lúc chờ không dùng gợi ý của chỗ trước.
   let answer = $state.raw<{
     readonly of: unknown;
     readonly suggestion: ClosingSuggestion | null;
+    readonly error?: string;
   }>();
   $effect(() => {
     const question = asked;
     if (!(question instanceof Promise)) return;
     void question.then(
       (suggestion) => (answer = { of: question, suggestion }),
-      () => (answer = { of: question, suggestion: null }),
+      (cause: unknown) =>
+        (answer = { of: question, suggestion: null, error: message(cause) }),
     );
   });
-  const suggestion = $derived(
+  const arrived = $derived(
     asked instanceof Promise
       ? answer?.of === asked
-        ? answer.suggestion
+        ? answer
         : null
-      : asked,
+      : { suggestion: asked, error: undefined },
   );
+  const suggestion = $derived(arrived?.suggestion ?? null);
   const suggested = $derived(
     suggestion && typeof suggestion === "object" && "close" in suggestion
       ? suggestion.close
@@ -144,6 +150,11 @@
     onclose(place, kind);
     moving = false;
     void focus("reopen");
+  }
+
+  function retry(): void {
+    tries += 1;
+    void focus("place");
   }
 
   function reopen(): void {
@@ -275,8 +286,16 @@
           />
         </span>
       </div>
+      {#if arrived?.error}
+        <div class="line" role="alert">
+          <p>{t("propositions.closing.failed", { reason: arrived.error })}</p>
+          <Button label={t("ui.basic.error_state.retry")} onclick={retry} />
+        </div>
+      {/if}
       <div role="status" data-suggestion>
-        {#if suggestion === null}
+        {#if !arrived || arrived.error}
+          <!-- Đang chờ lõi, hoặc lỗi đã báo ở trên. -->
+        {:else if suggestion === null}
           <p>{t("propositions.closing.pending")}</p>
         {:else if suggestion === "unavailable"}
           <p>{t("propositions.closing.unavailable")}</p>

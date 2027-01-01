@@ -106,6 +106,7 @@ async function addTurn(page, answer) {
   await expect(dialog(page)).toHaveCount(0);
 }
 
+const tabs = (page) => strip(page).getByRole("tab");
 const columns = (page) => view(page).locator("[data-column]");
 
 test("a proposition is kept with its final answer, note and start chapter", async ({
@@ -743,10 +744,8 @@ test("moving a turn while the timeline is off warns that it loses its scene", as
   });
 });
 
-test("a shared profile is copied into the story, then chosen", async ({
-  page,
-}) => {
-  await openChapter(page);
+// Một nhân vật Dùng chung mà Truyện đang dùng, đã nối ở `uses` chỗ trong bài.
+async function shareProfile(page, uses = 0) {
   const shared = await prepare(page, async (app, op_id, { story }) => {
     const shelf = await app.libShelfList({
       offset: 0,
@@ -763,15 +762,31 @@ test("a shared profile is copied into the story, then chosen", async ({
     await app.wikiProfileShare({ op_id: op_id(), profile_id, story_id: story });
     return profile_id;
   });
+  await page.evaluate(
+    ([key, id, text_places]) => {
+      const state = JSON.parse(sessionStorage.getItem(key));
+      state.wikiUses = { counts: { [id]: { text_places } } };
+      sessionStorage.setItem(key, JSON.stringify(state));
+    },
+    ["lilikan.sample", shared, uses],
+  );
+  return shared;
+}
+
+test("a shared profile is copied into the story, then chosen", async ({
+  page,
+}) => {
+  await openChapter(page);
+  const shared = await shareProfile(page);
   await openTab(page);
   await fill(page, "Ai lái đò?", ["Lan"]);
   const people = dialog(page).locator("[data-shared-profiles]").first();
   await people.locator("summary").click();
   await expect(people).toContainText("Chưa dùng được với hồ sơ Dùng chung");
   await button(people, "Sao chép để chỉnh riêng").first().click();
-  await expect(
-    dialog(page).getByRole("button", { name: /^Người có mặt/ }),
-  ).toContainText("Ông Sáu chung");
+  const present = dialog(page).getByRole("button", { name: /^Người có mặt/ });
+  await expect(present).toContainText("Ông Sáu chung");
+  await expect(present).toBeFocused();
   await expect(
     dialog(page).getByRole("textbox", { name: "Câu hỏi" }),
   ).toHaveValue("Ai lái đò?");
@@ -779,6 +794,50 @@ test("a shared profile is copied into the story, then chosen", async ({
   const [sent] = await calls(page, "propCreate");
   expect(sent.participants).toHaveLength(1);
   expect(sent.participants[0].profile_id).not.toBe(shared);
+});
+
+test("places already linked to a shared profile move with the copy, after asking", async ({
+  page,
+}) => {
+  await openChapter(page);
+  const shared = await shareProfile(page, 42);
+  await openTab(page);
+  await fill(page, "Ai lái đò?", ["Lan"]);
+  const people = dialog(page).locator("[data-shared-profiles]").first();
+  await people.locator("summary").click();
+  const copy = button(people, "Sao chép để chỉnh riêng");
+  await copy.click();
+  const ask = people.locator("[data-take-over]");
+  await expect(ask).toContainText(
+    "42 chỗ trong Truyện này đang nối với Ông Sáu chung sẽ nối sang bản riêng. Truyện khác không đổi.",
+  );
+  await button(ask, "Hủy").click();
+  await expect(copy).toBeFocused();
+  expect(await calls(page, "wikiProfileCopy")).toHaveLength(0);
+  await copy.click();
+  await button(ask, "Sao chép").click();
+  await expect(
+    dialog(page).getByRole("button", { name: /^Người có mặt/ }),
+  ).toContainText("Ông Sáu chung");
+  // Truyện thôi dùng bản chung nên nó rời danh sách.
+  await expect(dialog(page).locator("[data-shared-profiles]")).toHaveCount(0);
+  const [sent] = await calls(page, "wikiProfileCopy");
+  expect(sent).toMatchObject({
+    profile_id: shared,
+    story_id: STORY,
+    take_over: true,
+  });
+  // Chưa dùng bản riêng vào đâu thì Hoàn tác đưa mọi chỗ về bản chung.
+  await button(dialog(page), "Hủy").click();
+  await undo(page);
+  await expect(toast(page)).toContainText("Đã hoàn tác");
+  expect(await calls(page, "wikiProfileTakeOverUndo")).toEqual([
+    { op_id: expect.any(String), copy_op_id: sent.op_id },
+  ]);
+  await button(view(page), "Thêm mệnh đề").click();
+  await expect(
+    dialog(page).locator("[data-shared-profiles]").first(),
+  ).toContainText("Ông Sáu chung");
 });
 
 test("an archived question comes back from the archive page", async ({
@@ -851,6 +910,52 @@ test("archiving a chapter with turns asks, and can hide them", async ({
   await expect(toast(page)).not.toContainText("Cần xử lý");
   const [sent] = await calls(page, "vaultArchive");
   expect(sent.hide_turns).toBe(true);
+});
+
+test("archiving a volume with turns asks, and hides them all in one write", async ({
+  page,
+}) => {
+  await openChapter(page, "?chapters=4");
+  const volume = await prepare(page, async (app, op_id, { story }) => {
+    const { chapters } = await app.tlNarrativeList({ story_id: story });
+    const inside = chapters.filter((item) => item.volume_id !== null);
+    const { volume_id } = inside[0];
+    return {
+      volume_id,
+      chapter_ids: inside
+        .filter((item) => item.volume_id === volume_id)
+        .map(({ chapter_id }) => chapter_id),
+    };
+  });
+  const first = { chapter_id: volume.chapter_ids[0] };
+  await seed(page, [first, first, { chapter_id: volume.chapter_ids.at(-1) }]);
+  await page.goto(`/?chapters=4#/story/${STORY}`);
+  await page
+    .getByRole("link", { name: /^Mở trang Quyển/ })
+    .first()
+    .click();
+  await page.getByRole("button", { name: /^Lệnh của Quyển/ }).click();
+  await page
+    .getByRole("menuitem", { name: "Lưu trữ cả Quyển…", exact: true })
+    .click();
+  const turns = dialog(page).locator("[data-archive-turns]");
+  await expect(turns).toContainText("2 lượt của các mệnh đề");
+  await turns.getByRole("checkbox").click();
+  await dialog(page).locator("footer .primary").click();
+  await expect(toast(page)).toContainText("Đã");
+  await expect(toast(page)).not.toContainText("Cần xử lý");
+  const sent = await calls(page, "libVolumeDelete");
+  expect(sent).toHaveLength(1);
+  expect(sent[0]).toMatchObject({
+    volume_id: volume.volume_id,
+    mode: "archive",
+    hide_turns: true,
+  });
+  const [asked] = await calls(page, "propChapterTurnsCount");
+  expect(asked).toEqual({
+    context_id: CONTEXT,
+    volume_id: volume.volume_id,
+  });
 });
 
 test("a new question starts at the scene holding the caret", async ({
@@ -1053,4 +1158,268 @@ test("a thousand questions open with one list read and no table", async ({
   expect(await calls(page, "propList")).toHaveLength(1);
   expect(await calls(page, "propTableGet")).toHaveLength(0);
   expect(await calls(page, "propClosingGet")).toHaveLength(0);
+});
+
+// ---------- góp ý vòng 1 ----------
+
+// Độc giả tin «Mèo» trong khi đáp án cuối là «Dũng»; lọc đúng mệnh đề đó.
+async function filterWrongReader(page) {
+  await openChapter(page);
+  const [{ chapter_id }] = await narrative(page);
+  await seed(page, [{ chapter_id }, { chapter_id }]);
+  await openTab(page);
+  await pick(page, view(page), "Người", "Độc giả");
+  await pick(page, view(page), "Vai", /tin sai/);
+  await expect(rows(page)).toHaveCount(1);
+}
+
+async function expectWrongReader(page) {
+  await expect(combo(view(page), "Người")).toHaveText(/Độc giả/);
+  await expect(combo(view(page), "Vai")).toHaveText(/tin sai/);
+  await expect(rows(page)).toHaveCount(1);
+  expect((await calls(page, "propList")).at(-1).standing ?? null).toEqual({
+    subject: { profile_id: null },
+    standing: "wrong",
+  });
+}
+
+test("a remembered right-or-wrong filter still finds its rows after a reload", async ({
+  page,
+}) => {
+  await filterWrongReader(page);
+  await page.reload();
+  await openTab(page);
+  await expectWrongReader(page);
+});
+
+test("a remembered right-or-wrong filter still finds its rows after leaving the studio", async ({
+  page,
+}) => {
+  await filterWrongReader(page);
+  const studio = new URL(page.url()).hash;
+  await page.evaluate(() => (window.location.hash = "#/library"));
+  await expect(view(page)).toHaveCount(0);
+  await page.evaluate((hash) => (window.location.hash = hash), studio);
+  // Soạn thảo mở lại cùng các tab cũ, tab viết đứng trước.
+  await expect(tabs(page)).toHaveCount(2);
+  await tabs(page).last().click();
+  await expectWrongReader(page);
+});
+
+test("a remembered right-or-wrong filter survives a failed first read", async ({
+  page,
+}) => {
+  await filterWrongReader(page);
+  await page.reload();
+  await expect(strip(page)).toBeVisible();
+  // Lượt đọc thứ hai là câu hỏi đúng sai của bộ lọc đã nhớ.
+  await ipc(page).fail("propList", 2, "db.busy");
+  await button(strip(page), "Tab mới").click();
+  await page.getByRole("menuitem", { name: "Mệnh đề", exact: true }).click();
+  await button(page.locator("[data-read-failed]"), "Thử lại").click();
+  await expectWrongReader(page);
+});
+
+const LINES = ["Bến đò vắng.", "Bên sông có người.", "Trời mưa."];
+
+// Chương mới ba đoạn, viết ngay trong app để tab Mệnh đề còn mở suốt ca.
+async function writeChapter(page) {
+  await page.addInitScript(installSampleHook);
+  await page.goto(`/#/story/${STORY}`);
+  await button(page, "Chương mới").click();
+  await expect(writing(page)).toBeFocused();
+  for (const [index, line] of LINES.entries()) {
+    if (index > 0) await page.keyboard.press("Enter");
+    await page.keyboard.insertText(line);
+  }
+}
+
+const paragraph = (page, line) => writing(page).getByText(line);
+
+async function makeScene(page, line) {
+  await paragraph(page, line).click({ clickCount: 3 });
+  await button(
+    page.locator("[data-selection-bar]"),
+    "Tạo cảnh từ vùng chọn…",
+  ).click();
+  await button(dialog(page), "Tạo cảnh").click();
+  await expect(dialog(page)).toHaveCount(0);
+}
+
+test("the preset scene follows the caret each time the tab is shown again", async ({
+  page,
+}) => {
+  await writeChapter(page);
+  for (const line of LINES) await makeScene(page, line);
+  await paragraph(page, LINES[0]).click();
+  await openTab(page);
+  const preset = async (name) => {
+    await button(view(page), "Thêm mệnh đề").click();
+    await expect(combo(dialog(page), "Cảnh bắt đầu")).toHaveText(name);
+    await button(dialog(page), "Hủy").click();
+  };
+  await preset(/Bến đò/);
+  for (const [line, name] of [
+    [LINES[1], /Bên sông/],
+    [LINES[0], /Bến đò/],
+  ]) {
+    await tabs(page).first().click();
+    await paragraph(page, line).click();
+    await tabs(page).last().click();
+    await preset(name);
+  }
+});
+
+test("a scene made while the tab stays open is there on return", async ({
+  page,
+}) => {
+  await writeChapter(page);
+  await makeScene(page, LINES[0]);
+  await openTab(page);
+  await create(page, "Ai chèo đò?", ["Lan"]);
+  await button(view(page), "Danh sách mệnh đề").click();
+  await tabs(page).first().click();
+  await makeScene(page, LINES[1]);
+  const before = (await calls(page, "tlNarrativeList")).length;
+  await tabs(page).last().click();
+  await button(view(page), "Thêm mệnh đề").click();
+  await expect(combo(dialog(page), "Cảnh bắt đầu")).toHaveText(/Bên sông/);
+  await combo(dialog(page), "Cảnh bắt đầu").click();
+  await expect(page.getByRole("option", { name: /Bên sông/ })).toHaveCount(1);
+  expect(
+    (await calls(page, "tlNarrativeList")).length - before,
+  ).toBeGreaterThan(0);
+});
+
+test("writing another chapter moves the preset place and the reading place", async ({
+  page,
+}) => {
+  await writeChapter(page);
+  await makeScene(page, LINES[0]);
+  await openTab(page);
+  await create(page, "Ai chèo đò?", ["Lan"]);
+  await button(view(page), "Danh sách mệnh đề").click();
+  const reading = combo(view(page), "Tính tới");
+  const chapterNo = async (place) =>
+    (await place.textContent()).match(/Chương (\d+)/)?.[1];
+  const before = await chapterNo(reading);
+  await tabs(page).first().click();
+  await page.keyboard.press("Control+p");
+  await page.keyboard.type("Cầu Bến Gió");
+  await expect(
+    page.locator("dialog[open] [role=option]").first(),
+  ).toContainText("Cầu Bến Gió");
+  await page.keyboard.press("Enter");
+  await expect(writing(page)).not.toContainText(LINES[0]);
+  await tabs(page).last().click();
+  await expect.poll(() => chapterNo(reading)).not.toBe(before);
+  await button(view(page), "Thêm mệnh đề").click();
+  const place = combo(dialog(page), "Cảnh bắt đầu");
+  await expect(place).not.toHaveText(/Bến đò/);
+  expect(await chapterNo(place)).toBe(await chapterNo(reading));
+});
+
+test("a dialog opened before the scene is known follows it, but keeps a place the author picked", async ({
+  page,
+}) => {
+  await writeChapter(page);
+  for (const line of LINES) await makeScene(page, line);
+  await paragraph(page, LINES[0]).click();
+  await openTab(page);
+  await expect
+    .poll(async () => (await calls(page, "tlChapterScenesGet")).length)
+    .toBeGreaterThan(0);
+  const back = async () => {
+    await tabs(page).first().click();
+    await paragraph(page, LINES[1]).click();
+    const next = (await calls(page, "tlChapterScenesGet")).length + 1;
+    await ipc(page).hold("tlChapterScenesGet", next);
+    await tabs(page).last().click();
+    await expect.poll(() => ipc(page).held()).toHaveLength(1);
+    await button(view(page), "Thêm mệnh đề").click();
+    return () => ipc(page).release("tlChapterScenesGet", next);
+  };
+  const place = combo(dialog(page), "Cảnh bắt đầu");
+  let release = await back();
+  await expect(place).toHaveText(/Bến đò/);
+  await release();
+  await expect(place).toHaveText(/Bên sông/);
+  await button(dialog(page), "Hủy").click();
+  release = await back();
+  await pick(page, dialog(page), "Cảnh bắt đầu", /Trời mưa/);
+  await release();
+  await expect.poll(() => ipc(page).held()).toHaveLength(0);
+  await expect(place).toHaveText(/Trời mưa/);
+});
+
+test("a suggestion that cannot be read says so and can be tried again", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await openTab(page);
+  await create(page, "Ai mở cổng?", ["Lan", "Dũng"], ["Lan"]);
+  const closing = view(page).locator("[data-closing]");
+  await expect(closing.locator("[data-suggestion]")).toContainText(/\S/);
+  await addFaults(page, [{ command: "propClosingSuggest", code: "db.busy" }]);
+  await closing.getByRole("radio", { name: "Không tính" }).click();
+  await expect(closing.getByRole("alert")).toContainText(
+    "Chưa đọc được gợi ý.",
+  );
+  await expect(closing).not.toContainText("Bản mẫu");
+  await button(closing, "Thử lại").click();
+  await expect(closing.getByRole("alert")).toHaveCount(0);
+  await expect(closing.locator("[data-suggestion]")).toContainText(/\S/);
+  await expect(closing.locator("[data-closing-place] button")).toBeFocused();
+});
+
+test("writing one question does not read the closing of every other one again", async ({
+  page,
+}) => {
+  await openChapter(page);
+  const [{ chapter_id }] = await narrative(page);
+  const ids = [];
+  for (const question of ["Ai một?", "Ai hai?", "Ai ba?"])
+    ids.push((await seed(page, [{ chapter_id }], { question })).proposition_id);
+  await prepare(
+    page,
+    async (app, op_id, { context, ids, chapter_id }) => {
+      for (const proposition_id of ids)
+        await app.propClose({
+          op_id: op_id(),
+          context_id: context,
+          proposition_id,
+          at: { chapter_id, scene_id: null },
+          kind: "left_open",
+          options: { count_reader: true, count_lucky: true },
+        });
+    },
+    { ids, chapter_id },
+  );
+  await openTab(page);
+  const asked = async () =>
+    (await calls(page, "propClosingGet")).map(
+      ({ proposition_id }) => proposition_id,
+    );
+  await expect.poll(async () => (await asked()).length).toBe(3);
+  await open(page, "Ai một?");
+  await expect(view(page).locator("[data-closed]")).toBeVisible();
+  const before = (await asked()).length;
+  // Đổi đáp án cuối: chỉ mệnh đề này có thể phải mở lại.
+  await view(page)
+    .locator("[data-truth]")
+    .getByRole("radio", { name: "Mèo" })
+    .click();
+  await expect(view(page).locator("[data-reopen-notice]")).toBeVisible();
+  await button(view(page), "Giữ đóng").click();
+  await expect(view(page).locator("[data-reopen-notice]")).toHaveCount(0);
+  await button(view(page), "Danh sách mệnh đề").click();
+  await expect(rows(page)).toHaveCount(3);
+  await expect(rows(page).filter({ hasText: "Cần mở lại" })).toHaveCount(0);
+  const again = (await asked()).slice(before);
+  expect(new Set(again)).toEqual(new Set([ids[0]]));
+  // Hoàn tác «Giữ đóng» từ danh sách: dấu về lại đúng hàng đó.
+  await undo(page);
+  await expect(rows(page).filter({ hasText: "Cần mở lại" })).toHaveText(
+    /Ai một\?/,
+  );
 });

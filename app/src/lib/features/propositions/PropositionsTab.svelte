@@ -119,11 +119,7 @@
     const id = openId;
     untrack(() => onopened?.(id));
   });
-  $effect(() => {
-    const now = $state.snapshot(filters);
-    untrack(() => onfilter?.(now));
-  });
-  // Đặt lại câu lọc đã nhớ đúng một lần, trước khi nhớ lượt đổi nào của tác giả.
+  // Đặt lại câu lọc đã nhớ đúng một lần, trước khi báo hay nhớ lượt đổi nào của tác giả.
   let restored = $state(false);
   $effect(() => {
     if (!savedView || restored) return;
@@ -132,6 +128,10 @@
       ({ filters, sort, group } = saved);
       restored = true;
     });
+  });
+  $effect(() => {
+    const now = $state.snapshot(filters);
+    untrack(() => onfilter?.(now));
   });
   $effect(() => {
     const now = { filters: $state.snapshot(filters), sort, group };

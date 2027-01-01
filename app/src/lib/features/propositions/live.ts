@@ -182,31 +182,68 @@ export async function readDetail(
   );
 }
 
-// `prop_list` chưa trả lý do cần mở lại, nên đọc điểm đóng của từng mệnh đề đã đóng, theo lô để không dồn lệnh.
+// Lý do cần mở lại đã đọc, theo mệnh đề. Ngoài chính điểm đóng, lý do chỉ đổi khi đáp án hoặc các chỗ trong mạch kể đổi.
+export interface KnownReopens {
+  places: string;
+  readonly read: Map<
+    string,
+    { readonly answers: string; readonly reasons: readonly ReopenReason[] }
+  >;
+}
+
+// `prop_list` chưa trả lý do cần mở lại, nên đọc điểm đóng của từng mệnh đề đã đóng, theo lô để không dồn lệnh. Mệnh đề
+// đã đọc mà những điều đó không đổi thì dùng lại.
 const CLOSING_BATCH = 8;
 
 export async function readReopens(
   app: PropositionSource,
-  { context_id, board }: Opened,
+  { context_id, board, chapters, byChapter }: Opened,
+  known: KnownReopens,
   stopped: () => boolean,
 ): Promise<ReadonlyMap<string, readonly ReopenReason[]>> {
-  const closed = board.propositions.filter(({ status }) => status === "closed");
-  const found = new Map<string, readonly ReopenReason[]>();
-  for (let from = 0; from < closed.length; from += CLOSING_BATCH) {
+  const places = JSON.stringify([
+    byChapter,
+    chapters.map(({ chapter_id, scenes }) => [
+      chapter_id,
+      ...scenes.map(({ scene_id }) => scene_id),
+    ]),
+  ]);
+  if (known.places !== places) known.read.clear();
+  known.places = places;
+  const closed = board.propositions
+    .filter(({ status }) => status === "closed")
+    .map(({ proposition_id, answers }) => ({
+      proposition_id,
+      answers: JSON.stringify(answers),
+    }));
+  const unread = closed.filter(
+    ({ proposition_id, answers }) =>
+      known.read.get(proposition_id)?.answers !== answers,
+  );
+  for (let from = 0; from < unread.length; from += CLOSING_BATCH) {
     if (stopped()) break;
     await Promise.all(
-      closed
+      unread
         .slice(from, from + CLOSING_BATCH)
-        .map(async ({ proposition_id }) => {
+        .map(async ({ proposition_id, answers }) => {
           const { closing } = await app.propClosingGet({
             context_id,
             proposition_id,
           });
-          if (closing?.reopen.length) found.set(proposition_id, closing.reopen);
+          if (!stopped())
+            known.read.set(proposition_id, {
+              answers,
+              reasons: closing?.reopen ?? [],
+            });
         }),
     );
   }
-  return found;
+  return new Map(
+    closed.flatMap(({ proposition_id }) => {
+      const reasons = known.read.get(proposition_id)?.reasons ?? [];
+      return reasons.length > 0 ? [[proposition_id, reasons] as const] : [];
+    }),
+  );
 }
 
 // Cảnh đang có con trỏ; không nằm trong cảnh nào thì `null`.

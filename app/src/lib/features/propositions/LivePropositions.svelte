@@ -27,6 +27,7 @@
     readReopens,
     readStanding,
     sceneAtCaret,
+    type KnownReopens,
     type Opened,
   } from "./live";
   import {
@@ -61,10 +62,12 @@
 
   interface Props {
     story: string | null;
+    // Tab đang hiện. Tab ẩn vẫn sống, nên mỗi lần hiện lại thì đọc lại con trỏ và cả bảng.
+    shown: boolean;
     initialId: string | null;
   }
 
-  let { story, initialId }: Props = $props();
+  let { story, shown, initialId }: Props = $props();
 
   const app = appCommands();
   const studio = studioIfOpen();
@@ -117,10 +120,35 @@
       ? place.chapter_id
       : null;
   });
-  // Con trỏ lúc mở tab: sau đó khung bị ẩn nên không đổi nữa.
-  const caret = studio?.editor ? caretParagraph(studio.editor) : null;
-  const caretDoc = studio?.target.doc_id;
+  // Cảnh có con trỏ, xét lại mỗi lần tab hiện ra.
   let caretScene = $state("");
+  const contextId = $derived(opened?.context_id);
+  $effect(() => {
+    if (!shown || !writingChapter || !contextId) return;
+    const [context_id, chapter] = [contextId, writingChapter];
+    return untrack(() => {
+      caretScene = "";
+      const caret = studio?.editor ? caretParagraph(studio.editor) : null;
+      if (!studio || !caret) return;
+      let stale = false;
+      void sceneAtCaret(
+        app,
+        context_id,
+        chapter,
+        studio.target.doc_id,
+        caret,
+      ).then(
+        (scene) => {
+          if (!stale) caretScene = scene ?? "";
+        },
+        // Không đọc được thì chỗ chọn sẵn là chỗ đầu của Chương.
+        () => undefined,
+      );
+      return () => {
+        stale = true;
+      };
+    });
+  });
 
   // «Tính tới»: mở từ Soạn thảo thì mặc định Chương đang viết, mở từ nơi khác thì cuối truyện.
   let pickedReading = $state<ChapterId | null>();
@@ -168,9 +196,14 @@
   async function load(): Promise<void> {
     if (story === null) return;
     const read = ++reads;
+    for (const id of touched.splice(0)) knownReopens.read.delete(id);
     try {
       const next = await readBoard(app, story as StoryId, openId, at);
-      savedView ??= viewOf(story, next);
+      if (!savedView) {
+        savedView = viewOf(story, next);
+        // Câu lọc đã nhớ phải có ngay ở lượt đọc này, vì `onfilter` chỉ đọc lại khi vai hay người đổi.
+        filters = savedView.filters;
+      }
       const [view, matched] = await Promise.all([
         openId === null ? null : readDetail(app, next, openId),
         readStanding(app, next, filters, at),
@@ -182,7 +215,6 @@
       off = !next.enabled;
       error = "";
       void markReopens(next, read);
-      if (!caretScene) void findCaretScene(next.context_id);
     } catch (cause) {
       if (read !== reads) return;
       noticeOff(cause);
@@ -202,30 +234,28 @@
       : { ...saved, filters: { ...saved.filters, person: "", role: "any" } };
   }
 
+  // Điểm đóng đã đọc từ lúc tab hiện ra, và mệnh đề vừa có lượt ghi điểm đóng nên phải đọc lại.
+  const knownReopens: KnownReopens = { places: "", read: new Map() };
+  const touched: string[] = [];
+
   // Dấu «Cần mở lại» tới sau danh sách; đọc lỗi thì giữ dấu cũ, lượt đọc sau thử lại.
   async function markReopens(next: Opened, read: number): Promise<void> {
-    const found = await readReopens(app, next, () => read !== reads).catch(
-      () => null,
-    );
+    const found = await readReopens(
+      app,
+      next,
+      knownReopens,
+      () => read !== reads,
+    ).catch(() => null);
     if (found && read === reads) reopens = found;
   }
 
-  async function findCaretScene(context_id: ContextId): Promise<void> {
-    if (!caret || !caretDoc || !writingChapter) return;
-    caretScene =
-      (await sceneAtCaret(
-        app,
-        context_id,
-        writingChapter,
-        caretDoc,
-        caret,
-      ).catch(() => null)) ?? "";
-  }
-
-  // Đọc lúc mở, và mỗi khi đổi chỗ đang tính tới.
+  // Đọc mỗi lần tab hiện ra, và mỗi khi đổi chỗ đang tính tới.
+  $effect(() => {
+    if (shown) untrack(() => knownReopens.read.clear());
+  });
   $effect(() => {
     void readingChapter;
-    untrack(() => void load());
+    if (shown) untrack(() => void load());
   });
 
   onMount(() => {
@@ -617,9 +647,34 @@
     );
   }
 
-  async function copyProfile(profile_id: string): Promise<string> {
-    const copy = await send(["copy", profile_id], (op_id) =>
-      app.wikiProfileCopy({ op_id, profile_id, story_id: story ?? "" }),
+  // Bản riêng nhận luôn các chỗ của Truyện đang nối với hồ sơ Dùng chung (P-G82).
+  async function copyProfile(
+    profile_id: string,
+    confirm: (uses: number) => Promise<boolean>,
+  ): Promise<string | null> {
+    const source = { profile_id, story_id: story ?? "" };
+    const name = board.shared?.find(({ id }) => id === profile_id)?.name ?? "";
+    const { text_links, attribute_refs } =
+      await app.wikiProfileTakeOverPreview(source);
+    const uses = text_links + attribute_refs;
+    if (uses > 0 && !(await confirm(uses))) return null;
+    let copy_op_id: OpId | undefined;
+    const copy = await send(["copy", profile_id], (op_id) => {
+      copy_op_id = op_id;
+      return app.wikiProfileCopy({ op_id, ...source, take_over: true });
+    });
+    const names = [
+      ...copy.omitted_refs.map(({ title }) => title),
+      ...copy.omitted_fields.map((field) => field.name),
+    ]
+      .filter((part) => part.trim() !== "")
+      .join(", ");
+    undoable(
+      t(`propositions.toast.copied${names ? "_without" : ""}`, { name, names }),
+      async (op_id) => {
+        if (copy_op_id)
+          await app.wikiProfileTakeOverUndo({ op_id, copy_op_id });
+      },
     );
     await load();
     return copy.profile_id;
@@ -665,13 +720,17 @@
   ): Promise<void> {
     const target = keyOf(id);
     const previous = current().closings.get(id) ?? null;
+    // Ghi xong mới đánh dấu: lượt đọc chen giữa chừng còn thấy điểm đóng cũ.
+    const touch = () => touched.push(id);
     await act(
-      (op) => run(op, target),
+      (op) => run(op, target).finally(touch),
       ({ current: seen }) =>
         undoable(
           text,
           (op_id) =>
-            app.propClosingRestore({ op_id, ...target, previous, seen }),
+            app
+              .propClosingRestore({ op_id, ...target, previous, seen })
+              .finally(touch),
           { focus: "closing" },
         ),
     );

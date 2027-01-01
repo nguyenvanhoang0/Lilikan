@@ -634,9 +634,15 @@ export interface LiveActions {
   readonly putAway: (id: string, turnId: string, hidden: boolean) => void;
   readonly addAnswer: (id: string, text: string) => Promise<void>;
   readonly removeAnswer: (id: string, answerId: string) => void;
-  // Chép hồ sơ Dùng chung thành hồ sơ riêng của Truyện, trả ID bản sao.
-  readonly copyProfile: (profileId: string) => Promise<string>;
+  readonly copyProfile: CopyProfile;
 }
+
+// Chép hồ sơ Dùng chung thành hồ sơ riêng của Truyện, trả ID bản sao. Truyện đã có `uses` chỗ nối với hồ sơ đó thì hỏi
+// `confirm` trước; tác giả không đồng ý thì trả `null`, không ghi gì.
+export type CopyProfile = (
+  profileId: string,
+  confirm: (uses: number) => Promise<boolean>,
+) => Promise<string | null>;
 
 // Hàm `PropositionsTab` mở ra cho nơi gọi, dùng sau một lượt Hoàn tác.
 export interface FocusReturn {

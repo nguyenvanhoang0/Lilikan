@@ -3,11 +3,11 @@
   import type { FeatureViewProps } from "../../shell/registry";
   import LivePropositions from "./LivePropositions.svelte";
 
-  let { params }: FeatureViewProps = $props();
+  let { params, shown = true }: FeatureViewProps = $props();
 
   const story = $derived(params.get("story"));
 </script>
 
 {#key story}
-  <LivePropositions {story} initialId={params.get("proposition")} />
+  <LivePropositions {story} {shown} initialId={params.get("proposition")} />
 {/key}

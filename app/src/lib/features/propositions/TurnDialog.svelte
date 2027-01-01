@@ -21,6 +21,7 @@
   import {
     isBeforeStart,
     type Board,
+    type CopyProfile,
     type PropositionView,
     type Reaction,
     type TurnFields,
@@ -33,7 +34,7 @@
     byChapter: boolean;
     // Chờ lõi trả lời; lỗi thì hộp ở lại với đủ điều đã nhập.
     onsave: (fields: TurnFields) => Promise<void>;
-    oncopyprofile?: (id: string) => Promise<string>;
+    oncopyprofile?: CopyProfile;
   }
 
   let {

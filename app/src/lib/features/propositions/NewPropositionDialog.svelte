@@ -25,6 +25,7 @@
     DuplicateQuestion,
     findDuplicate,
     type Board,
+    type CopyProfile,
     type PropositionFields,
   } from "./propositions";
 
@@ -36,7 +37,7 @@
     // Chờ lõi trả lời; lỗi thì hộp ở lại với đủ điều đã nhập.
     oncreate: (fields: PropositionFields) => Promise<void>;
     onopenexisting: (id: string) => void;
-    oncopyprofile?: (id: string) => Promise<string>;
+    oncopyprofile?: CopyProfile;
   }
 
   let {
@@ -62,8 +63,10 @@
   let question = $state("");
   let answers = $state<{ text: string; is_final: boolean }[]>([]);
   let typed = $state("");
-  let sceneId = $state(
-    untrack(() => placeOption(board.scenes, currentSceneId, places)),
+  // Chưa chọn thì theo chỗ đoán, vì cảnh có con trỏ có thể tới sau khi hộp đã mở.
+  let pickedScene = $state<string>();
+  const sceneId = $derived(
+    pickedScene ?? placeOption(board.scenes, currentSceneId, places),
   );
   // null: chưa sửa, theo người có mặt ở chỗ bắt đầu.
   let chosen = $state<string[] | null>(null);
@@ -448,8 +451,11 @@
               : "propositions.add.start",
           )}
           options={places}
-          bind:value={sceneId}
-          onchange={refreshTemplate}
+          value={sceneId}
+          onchange={(value: string) => {
+            pickedScene = value;
+            refreshTemplate();
+          }}
         />
         <Picker
           label={t("propositions.add.people")}
