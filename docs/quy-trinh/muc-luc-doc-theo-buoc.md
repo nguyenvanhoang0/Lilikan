@@ -37,7 +37,7 @@ Công cụ kiểm phần có trong repo (trạng thái phiếu, phiếu cần c�
 
 ## bat-dau · Bắt đầu phiếu
 
-**12 mục · khoảng 6.600 chữ.**
+**12 mục · khoảng 6.700 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -46,7 +46,7 @@ Công cụ kiểm phần có trong repo (trạng thái phiếu, phiếu cần c�
 | 3 | `AGENTS.md` | Nhánh, commit, PR | 55–59 | 43 |
 | 4 | `docs/quy-trinh/phien-code.md` | 1. Bắt đầu | 9–41 | 1.474 |
 | 5 | `docs/quy-trinh/phien-code.md` | 2. Trước khi sửa | 42–55 | 326 |
-| 6 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 56–74 | 695 |
+| 6 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 56–74 | 755 |
 | 7 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 75–100 | 296 |
 | 8 | `docs/quy-trinh/phien-code.md` | 5. Bàn giao | 101–109 | 260 |
 | 9 | `docs/quy-trinh/quy-uoc-ma.md` | 1. Ngôn ngữ | 9–53 | 601 |
@@ -86,13 +86,13 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 
 ## tiep-tuc · Tiếp tục phiên dừng giữa chừng
 
-**5 mục · khoảng 1.700 chữ.**
+**5 mục · khoảng 1.800 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
 | 2 | `AGENTS.md` | Lệnh | 41–54 | 154 |
-| 3 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 56–74 | 695 |
+| 3 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 56–74 | 755 |
 | 4 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 75–100 | 296 |
 | 5 | `docs/quy-trinh/phien-code.md` | 5. Bàn giao | 101–109 | 260 |
 
@@ -155,14 +155,14 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 
 ## sua-loi · Sửa lỗi phát sinh sau khi gộp
 
-**7 mục · khoảng 2.000 chữ.**
+**7 mục · khoảng 2.100 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
 | 2 | `AGENTS.md` | Lệnh | 41–54 | 154 |
 | 3 | `AGENTS.md` | Nhánh, commit, PR | 55–59 | 43 |
-| 4 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 56–74 | 695 |
+| 4 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 56–74 | 755 |
 | 5 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 75–100 | 296 |
 | 6 | `docs/quy-trinh/phien-code.md` | 6. Sửa sau khi duyệt | 110–125 | 299 |
 | 7 | `docs/quy-trinh/phien-code.md` | 7. Sửa lỗi sau khi gộp | 126–133 | 238 |
@@ -206,7 +206,7 @@ Thay bước `bat-dau` cho phiếu có dấu «UI/UX (thiết kế trên canvas)
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/quy-trinh/phieu-viec.md` | Mẫu | 42–102 | 631 |
-| 2 | `docs/quy-trinh/phieu-viec.md` | Mục lục đọc | 174–187 | 250 |
+| 2 | `docs/quy-trinh/phieu-viec.md` | Mục lục đọc | 174–187 | 253 |
 | 3 | `docs/quy-trinh/phieu-viec.md` | Quy tắc | 188–200 | 416 |
 | 4 | `docs/quy-trinh/phieu-viec.md` | Phiếu Cơ chế | 128–148 | 674 |
 | 5 | `docs/quy-trinh/phieu-viec.md` | Phiếu UI/UX | 153–163 | 330 |
