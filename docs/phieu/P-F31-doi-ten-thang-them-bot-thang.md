@@ -2,22 +2,20 @@
 
 - **Tạo lúc** 2026-12-30 02:50 (UTC+07:00)
 - **Ảnh hưởng đến** Bộ lịch.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-68 phần 2, MD-69 phần hai nút. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 6, 7. Chủ dự án chốt 31/12 08:03, câu 30 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2230.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-68 phần 2, MD-69 phần hai nút. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 6, 7. Chủ dự án chốt 31/12 08:03, câu 30 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2230.md). TL sửa 31/12 theo mô phỏng [#1802](https://github.com/nguyenvanhoang0/Lilikan/pull/1802). TL sửa 1/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1130.md).
 
-- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E40](P-E40-noi-man-lich.md) ([P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md) đã gộp #1677); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1802 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-G87](P-G87-sua-lich-doi-ten-thang-giu-ngay.md), [P-E40](P-E40-noi-man-lich.md) ([P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md) đã gộp #1677); **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F31`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**3 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F31`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m05_cal/edit.rs` | dòng 1–142 | 1–142 | 539 |
-| 2 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 20–70 | 20–70 | 169 |
-| 3 | `crates/lilikan-core/src/modules/m05_cal/label.rs` | dòng 75–125 | 75–125 | 202 |
-| 4 | `docs/thiet-ke/van-ban/A16-Lich-hu-cau.md` | dòng 40–80 | 40–80 | 282 |
-| 5 | `docs/phieu/P-E22-man-bo-lich.md` | dòng 25–60 | 25–60 | 969 |
+| 1 | `docs/thiet-ke/van-ban/A16-Lich-hu-cau.md` | dòng 40–80 | 40–80 | 282 |
+| 2 | `docs/phieu/P-E22-man-bo-lich.md` | dòng 25–60 | 25–60 | 969 |
+| 3 | `docs/phieu/P-G87-sua-lich-doi-ten-thang-giu-ngay.md` | dòng 30–70 | 30–70 | 778 |
 
 ## Mục tiêu
 
@@ -45,18 +43,18 @@ Tác giả dựng thế giới có mười ba trăng, đặt tên «Trăng Gió�
 | 7 | Tên dài, trùng nhau, có dấu, Telex | nhận; trùng thì nhắc, không chặn |
 | 8 | Sao lưu, nhập gói; kho chỉ đọc | giữ nguyên; mờ kèm lý do |
 | 9 | Đã ghi giờ cho 40 cảnh, rồi đổi năm từ 365 thành 360 ngày, hay bớt một tháng | hộp nêu số cảnh đổi ngày và hai lựa chọn: «Giữ thời điểm» (chọn sẵn, như nay: cảnh không dời, con số đổi) và «Giữ ngày đã ghi» (con số giữ, cảnh dời trên trục). Một Hoàn tác |
-| 9b | «Giữ ngày đã ghi» mà lịch mới không có ngày đó | những cảnh ấy giữ thời điểm, hộp kể tên trước khi bấm, tối đa năm tên rồi «và n cảnh khác» |
+| 9b | «Giữ ngày đã ghi» mà lịch mới không có ngày đó | về ngày cuối cùng còn có của tháng đó; hộp kể tên kèm ngày mới trước khi bấm («Vỡ đê: 31 tháng 12 → 30 tháng 12»), tối đa năm tên rồi «và n cảnh khác» |
 | 9c | Cảnh ghi bằng Thời gian thế giới; cảnh chỉ ghi tới năm; sự kiện; hai mốc gốc | không đổi; tính lại cả độ dài của [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md); như cảnh; như cảnh |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m05_cal/` (một việc sửa mới) và bộ thử; `src-tauri/src/` (tệp lệnh Lịch) nếu kiểu việc sửa đi qua đó; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả, phiếu cho phép); `app/src/lib/features/calendar/`, `app/src/lib/bridge/`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh.
+`app/src/lib/features/calendar/`, `app/src/lib/bridge/`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust: phần lõi và lệnh tách sang [P-G87](P-G87-sua-lich-doi-ten-thang-giu-ngay.md) 1/1, theo mô phỏng #1802.
 
 ## Hợp đồng
 
-- Một việc sửa mới «danh sách tên của bậc», cùng khuôn lịch sử và Hoàn tác với bảy việc đang có.
-- Giao diện: mỗi tên một ô, Enter sang ô kế, dán nhiều dòng thì điền lần lượt.
-- Ca 9 áp cho **mọi** việc sửa lịch làm đổi con số, kể cả bảy việc của P-M46, không riêng tháng. Lõi trả trước số cảnh đổi và danh sách cảnh không có ngày; ghi lại giờ trong cùng giao dịch với lượt sửa lịch.
+- Mỗi tên một ô, Enter sang ô kế, dán nhiều dòng thì điền lần lượt.
+- Ca 9 áp cho mọi việc sửa làm đổi con số. Riêng «Dựng lại từ mẫu» chỉ nêu số mục đổi ngày, không có lựa chọn giữ ngày.
+- Số cảnh, tên kể ra ở ca 4c, 4e, 9, 9b lấy từ lượt xem trước của P-G87, không tính ở màn. Ít nhất một ca so cầu mẫu với lõi thật.
 
 ## Miền hỗ trợ
 

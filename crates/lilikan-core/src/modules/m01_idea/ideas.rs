@@ -597,11 +597,13 @@ pub(super) fn display_title(title: String, body: &str) -> String {
         .collect()
 }
 
-// Lọc trên siêu dữ liệu trước khi mở Doc. Chỉ trang đầu cần tổng và tên thẻ.
+// Lọc trên siêu dữ liệu trước khi mở Doc. Chỉ trang đầu cần tổng và tên thẻ. `targets` là mọi ID
+// tính là đích đang lọc.
 pub(super) fn read_page(
     vault: &Vault,
     conn: &Connection,
     req: &super::commands::IdeaListReq,
+    targets: Option<&[Uuid]>,
 ) -> Result<super::commands::IdeaListRes, AppError> {
     use super::{commands as ipc, search, validate_code};
     use crate::common::{id::ContextId, tag_name::normalized_name};
@@ -679,9 +681,9 @@ pub(super) fn read_page(
        AND o.presence='present' AND o.lifecycle=?2
        AND (?3 IS NULL OR (i.updated_utc_ms,i.idea_id)<(?3,?4))
        AND (?5 IS NULL OR EXISTS (SELECT 1 FROM idea_uses t WHERE t.idea_id=i.idea_id
-         AND t.target_id=?5 AND t.detached_utc_ms IS NULL AND (?6 IS NULL OR t.use_code=?6)))
+         AND t.target_id IN (SELECT unhex(value) FROM json_each(?5)) AND t.detached_utc_ms IS NULL AND (?6 IS NULL OR t.use_code=?6)))
        AND (NOT ?7 OR NOT EXISTS (SELECT 1 FROM idea_uses t WHERE t.idea_id=i.idea_id
-         AND t.use_code='used' AND t.detached_utc_ms IS NULL AND (?5 IS NULL OR t.target_id=?5)
+         AND t.use_code='used' AND t.detached_utc_ms IS NULL AND (?5 IS NULL OR t.target_id IN (SELECT unhex(value) FROM json_each(?5)))
          AND (?8 IS NULL OR t.context_id IN (SELECT context_id FROM contexts WHERE scope_id=?8))))
      ORDER BY i.updated_utc_ms DESC,i.idea_id DESC")?;
     let mut rows = stmt.query(params![
@@ -689,7 +691,7 @@ pub(super) fn read_page(
         if req.archived { "archived" } else { "active" },
         req.cursor.as_ref().map(|c| c.updated_utc_ms),
         req.cursor.as_ref().map(|c| *c.id.as_bytes()),
-        req.target_id.map(|t| *t.as_bytes()),
+        targets.map(super::link_target::id_list),
         use_code,
         // «Chưa sử dụng» xét trong nơi đang đứng: đích, rồi Truyện; ở Thư viện thì mọi nơi dùng.
         unused,
@@ -786,6 +788,7 @@ pub(super) fn read_page(
             } else {
                 ipc::IdeaSource::Owned
             },
+            via_scene_title: None,
         });
     }
     Ok(ipc::IdeaListRes {

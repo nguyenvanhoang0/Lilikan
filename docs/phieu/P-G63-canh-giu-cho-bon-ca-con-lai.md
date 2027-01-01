@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-31 10:00 (UTC+07:00)
 - **Ảnh hưởng đến** Timeline, Soạn thảo.
-- **Bản sửa của** Không có. Gộp P-E88 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Câu 6 của người làm và ba mục Nên sửa ở các lượt duyệt vòng 3, 4 của [#1462](https://github.com/nguyenvanhoang0/Lilikan/pull/1462) (P-G36). TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo mô phỏng [#1767](https://github.com/nguyenvanhoang0/Lilikan/pull/1767).
+- **Bản sửa của** Không có. Gộp P-E88 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Câu 6 của người làm và ba mục Nên sửa ở các lượt duyệt vòng 3, 4 của [#1462](https://github.com/nguyenvanhoang0/Lilikan/pull/1462) (P-G36). TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo mô phỏng [#1767](https://github.com/nguyenvanhoang0/Lilikan/pull/1767). TL sửa 31/12 theo mô phỏng [#1772](https://github.com/nguyenvanhoang0/Lilikan/pull/1772). Hàng 6, 7 từ Bàn giao [#1753](https://github.com/nguyenvanhoang0/Lilikan/pull/1753) (P-G47).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1767 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1772 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) đã gộp #1462); **Mở khóa** —
 
 ## Mục lục đọc
@@ -45,10 +45,12 @@ Sửa «nắng» thành «mưa» rồi xóa luôn từ cuối cảnh 1 sang đ�
 | 3 | Chia đoạn có ranh giới, nối đoạn đầu của cảnh sau vào nửa dưới, hoàn tác hết trong một lượt lưu | đầu cảnh sau ở đầu đoạn của nó, không ở cuối đoạn trên |
 | 4 | Xóa qua ranh giới mà hai từ có chung chữ cái đầu («đêm», «đến») | ranh giới không cắt giữa một từ |
 | 5 | 500 chuỗi ngẫu nhiên sửa, xóa, nối, chia, hoàn tác từng bước, gộp 1 đến 3 thao tác mỗi lượt lưu; chữ của mỗi cảnh mang một dấu riêng | sau mỗi lượt lưu, cảnh không chứa chữ mang dấu của cảnh khác, hoặc có việc «Cần gắn lại»; hoàn tác hết thì mọi cảnh về đúng vùng đầu |
+| 6 | Nối hai đoạn rồi tách ở chỗ khác trong **một** lượt lưu; tên đã nối và cảnh ở phần cuối | theo chữ sang đoạn mới; không chắc thì «Cần gắn lại». Nay phép so chung chỉ nhận một lượt tách hoặc nối |
+| 7 | Nguồn trích của hồ sơ (`citations`) ở đoạn vừa tách, nối, dời | đi theo đoạn như tên đã nối; nay giữ luật cũ nên mất chỗ |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n3_editor/anchor.rs`, `crates/lilikan-core/src/foundation/n3_editor/anchor/` và bộ thử; `crates/lilikan-core/src/modules/m04_tl/tests/anchor_save/` (các ca qua `ed_doc_save` thật). Không lệnh, không migration, không giao diện. Cộng Phạm vi sửa của các phần sau.
+`crates/lilikan-core/src/foundation/n3_editor/anchor.rs`, `crates/lilikan-core/src/foundation/n3_editor/anchor/` và bộ thử; `crates/lilikan-core/src/modules/m02_wiki/` (chỉ nguồn trích, ca 7) và bộ thử; `crates/lilikan-core/src/modules/m04_tl/tests/anchor_save/` (các ca qua `ed_doc_save` thật). Không lệnh, không migration, không giao diện. Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
@@ -93,7 +95,7 @@ Cảnh «Đêm trên đò» gắn với đoạn «Hạnh bước lên cầu.». 
 
 ### Phạm vi sửa
 
-`app/src/lib/editor/extensions.ts` và bộ thử của nó, `app/tests/editor.spec.js`, một ca ở `app/tests/live-scenes.spec.js`. Không Rust.
+`app/src/lib/editor/extensions.ts` và bộ thử của nó, `app/tests/editor.spec.js`, một ca ở `app/tests/live-scenes.spec.js`; vế «điểm Viết tiếp» của ca 9 thử ở `app/tests/writing-flow.spec.js`. [P-G47](P-G47-ten-khac-chi-khac-dau-va-ten-song-qua-tach-doan.md) (#1753) đang sửa `anchor/scan.rs`, `scan/flow.rs`: bên gộp sau lấy `main`. Bước đổi ID không được đặt `addToHistory: false`, để Ctrl+Z trả đúng ID. Không Rust.
 
 ### Hợp đồng
 

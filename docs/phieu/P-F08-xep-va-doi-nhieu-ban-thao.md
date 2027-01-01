@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-29 21:00 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện, trang Truyện, trang Quyển.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-18, MD-19: 35 nháp nay mất khoảng 280 lần bấm. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL sửa 31/12 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2230.md). TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 19:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1917-bat-dau-viet.md), MD-294.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-18, MD-19: 35 nháp nay mất khoảng 280 lần bấm. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL sửa 31/12 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2230.md). TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 19:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1917-bat-dau-viet.md), MD-294. Từ lượt duyệt [#1752](https://github.com/nguyenvanhoang0/Lilikan/pull/1752) (P-G75). TL sửa 1/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0930.md).
 
 - **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G75](P-G75-nhap-co-y-tuong-vao-truyen-duoc.md), [P-G44](P-G44-sao-chep-ban-thao-hoan-tac-tao-chuong.md), [P-T25](P-T25-danh-sach-va-trang-doc.md) ([P-A97](P-A97-ban-thao-doi-duoc-va-giu-thu-tu.md) đã gộp #1353) ([P-F73](P-F73-khung-danh-sach-va-trang-doc.md) đã gộp #1534); **Mở khóa** —
+- **Cần có trước** [P-G44](P-G44-sao-chep-ban-thao-hoan-tac-tao-chuong.md), [P-T25](P-T25-danh-sach-va-trang-doc.md) ([P-A97](P-A97-ban-thao-doi-duoc-va-giu-thu-tu.md) đã gộp #1353) ([P-F73](P-F73-khung-danh-sach-va-trang-doc.md) đã gộp #1534) ([P-G75](P-G75-nhap-co-y-tuong-vao-truyen-duoc.md) đã gộp #1752); **Mở khóa** —
 - **Tạm giữ** (chủ dự án 29/12 21:23): chờ [P-T25](P-T25-danh-sach-va-trang-doc.md) áp kiểu danh sách mới. TL viết lại phần danh sách theo bảng mới rồi mới mở.
 
 ## Mục lục đọc
@@ -36,12 +36,14 @@
 | 5d | «Đã tạo Chương 6» từ bản thảo | thông báo có Hoàn tác, bản thảo về chỗ cũ; Ctrl+Z của [P-F74](P-F74-ctrl-z-hoan-tac-luot-cau-truc.md) đi cùng đường |
 | 5e | Đưa một bản thảo vào Truyện từ khung phụ ([P-F89](P-F89-dang-viet-o-khung-phu.md)), chưa gõ thêm, bấm Hoàn tác | khép phiên, bản thảo về Thư viện, khung mở lại đúng bài ở chỗ cũ, gõ được |
 | 5f | Như 5e mà đã gõ thêm | «Bản thảo đã được sửa tiếp nên không hoàn tác được», chữ còn nguyên |
+| 5h | Hoàn tác bị chặn vì một ý của Truyện **đang ở Lưu trữ** còn gắn vào bài | «Ý «Cái khăn đỏ» đang ở Lưu trữ. Lấy ý đó ra rồi hoàn tác.», kèm lối tới; nay câu bảo «Gỡ ý đó» mà không gỡ được. Đọc ý lỗi thì dùng câu chung |
+| 5i | Lấy lại một lượt đã gỡ của ý thuộc Truyện khi bài đã về Thư viện | lõi trả `conflict.state`: sửa ở `m01_idea/`, phiếu cho phép kèm một ca |
 | 5g | Đưa nháp chưa đặt tên vào Truyện: hộp, xem trước và thông báo đều ghi «Chưa đặt tên» | gọi bằng câu đầu như danh sách («Hạnh đốt lá thư cuối.»), dùng chung `draftStandIn`; cả hộp «Tạo Chương từ bản thảo…» |
 | 6 | Kho chỉ đọc; chỉ dùng bàn phím | mờ kèm lý do; đủ lối |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/library/`, `app/src/app/StudioPage.svelte` (mục «Dời…» của bản thảo), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+`app/src/lib/features/library/`, `app/src/app/StudioPage.svelte` (mục «Dời…» của bản thảo), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Rust: chỉ ca 5i, ở `crates/lilikan-core/src/modules/m01_idea/` và `n2_library/draft_moves.rs`.
 
 ## Hợp đồng
 

@@ -46,4 +46,8 @@ source: IdeaSource,
 /**
  * Thời điểm sửa theo mili giây UTC.
  */
-updated_utc_ms: number, };
+updated_utc_ms: number, 
+/**
+ * Khi lọc theo Chương: tên cảnh đưa ý vào danh sách. Trống khi ý gắn thẳng vào Chương.
+ */
+via_scene_title?: string, };

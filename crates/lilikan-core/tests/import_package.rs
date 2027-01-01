@@ -42,6 +42,9 @@ mod reconciliation;
 #[path = "import_package/incoming.rs"]
 mod incoming;
 
+#[path = "import_package/received_titles.rs"]
+mod received_titles;
+
 #[path = "import_package/wiki.rs"]
 mod wiki;
 

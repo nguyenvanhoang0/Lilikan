@@ -66,10 +66,10 @@ bash tools/setup_env.sh   # chỉ khi phiếu cần build hoặc chạy bộ th�
 
 ### Mốc dừng cứng
 
-Quyết định 08/12, sau phân tích phiên làn B: phiên làm bốn phiếu liền tốn 133,8M token, bằng 52% số đo; ngữ cảnh cuối phiên lên 330–369k, gấp 2,2–2,5 lần ngưỡng.
+Quyết định 08/12, sau phân tích phiên làn B: phiên làm bốn phiếu liền tốn 133,8M token, bằng 52% số đo; ngữ cảnh cuối phiên lên 330–369k, gấp 2,2–2,5 lần ngưỡng khi đó (150k). Chủ dự án nới ngưỡng lên 400k đến 500k ngày 1/1/2027 14:19: phiếu nay to hơn, dừng ở 150k làm một phiếu phải qua bốn, năm phiên.
 
 - **Một phiên chỉ một phiếu, hoặc một lượt sửa của một PR.** Xong thì kết thúc phiên; việc kế mở phiên mới.
-- **Dừng khi gặp một trong ba mốc:** ngữ cảnh khoảng 150k token; cùng một họ lỗi (cùng bất biến, cùng bộ thử) sửa tới lần thứ 3; sắp chạm hạn mức. Khi dừng: đẩy nhánh, mở hoặc giữ PR nháp, tick Tiến độ, ghi chỗ đang vướng vào Bàn giao. Dừng giữa chừng thì phiếu giữ `dang_lam` và PR giữ nháp; không ghi `cho_duyet` hay «chờ duyệt» vào phiếu hoặc Bàn giao.
+- **Dừng khi gặp một trong ba mốc:** ngữ cảnh khoảng **400k đến 500k** token (con số này thay cho 150k còn ghi trong prompt đã dán từ trước; mô hình có cửa sổ ngữ cảnh nhỏ hơn thì dừng khi sắp đầy); cùng một họ lỗi (cùng bất biến, cùng bộ thử) sửa tới lần thứ 3; sắp chạm hạn mức. Khi dừng: đẩy nhánh, mở hoặc giữ PR nháp, tick Tiến độ, ghi chỗ đang vướng vào Bàn giao. Dừng giữa chừng thì phiếu giữ `dang_lam` và PR giữ nháp; không ghi `cho_duyet` hay «chờ duyệt» vào phiếu hoặc Bàn giao.
 - Họ lỗi lần thứ 3 không sửa tiếp trong phiên mới: ghi bất biến nghi bị thiếu vào Câu hỏi cho chủ dự án. Đây là dấu hiệu phiếu thiếu bất biến, không phải thiếu thời gian.
 
 ## 4. Trước khi kết thúc

@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-31 10:15 (UTC+07:00)
 - **Ảnh hưởng đến** Tiến độ, Phiên bản, Soạn thảo.
-- **Bản sửa của** Không có. Chủ dự án chốt 31/12 10:05, câu 14 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). Đặc tả 09 dòng 1206 xếp nhiều đích vào Nâng cao: nay có từ bản đầu, ở mọi mức. TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 31/12 10:05, câu 14 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). Đặc tả 09 dòng 1206 xếp nhiều đích vào Nâng cao: nay có từ bản đầu, ở mọi mức. TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md). Hàng 13, 14 từ [đối chiếu mục đích 1/1 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1010-tien-do-dang.md). TL sửa 1/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1130.md).
 
 - **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F57](P-F57-ghi-lan-dang-dung-ban.md), [P-G61](P-G61-chuong-da-sua-sau-khi-dang.md); **Mở khóa** —
+- **Cần có trước** [P-G35](P-G35-ghi-ban-thao-nhap-vao-truyen.md), [P-F57](P-F57-ghi-lan-dang-dung-ban.md), [P-G61](P-G61-chuong-da-sua-sau-khi-dang.md); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -40,6 +40,8 @@ Truyện đăng ở «Trang tác giả» và «Diễn đàn». Tối nay đăng 
 | 5 | Một Chương ở hai nơi khác bản nhau | trang đọc kê từng nơi: «Trang tác giả · v2», «Diễn đàn · v1 · đã sửa sau khi đăng» |
 | 6 | Xác nhận sẵn sàng | chọn được nhiều nơi; thu hồi riêng từng nơi |
 | 6b | Sẵn sàng ở «Trang tác giả», rồi sẵn sàng ở «Diễn đàn»; hoàn tác lần sau | cả hai kho đều có Chương; hoàn tác thì kho của «Trang tác giả» còn nguyên |
+| 6c | Xác nhận hai nơi, lỗi giữa chừng; Hoàn tác | không nơi nào đổi; một lần thu hồi cả hai, mốc cũ của từng nơi trở lại |
+| 6d | Mốc «Sẵn sàng đăng» không ghi nơi, đặt lúc Đăng kỳ còn tắt; xác nhận cho một nơi | được thay, như nay |
 | 7 | «Ghi nhiều Chương đã đăng…» | chọn một nơi như P-F57, bất kỳ nơi nào; đổi nơi trong hộp thì xem trước tính lại |
 | 7b | 32 Chương đã đăng ở «Trang tác giả», nay ghi cả 32 cho «Diễn đàn» | không Chương nào bị bỏ ra |
 | 8 | Dấu «Đã đăng» ở trang Truyện, trang Quyển, cột Phiên bản | có khi đã đăng ở ít nhất một nơi; chú giải kê các nơi |
@@ -47,16 +49,19 @@ Truyện đăng ở «Trang tác giả» và «Diễn đàn». Tối nay đăng 
 | 10 | Hoàn tác khi một trong hai lần đã được sửa ngày, liên kết hay bản | `conflict.state`, nêu nơi đó, không bỏ nửa lượt |
 | 11 | Gửi lại cùng `op_id`; sao lưu, phục hồi, nhập gói | một lượt; đủ mọi nơi |
 | 12 | 5 nơi, 3.000 Chương | thời gian đọc không quá 1,2 lần nay |
+| 13 | Đang lọc «đã sửa sau khi đăng», 30 Chương vừa đăng lại (MD-349) | «Ghi đã đăng lại 30 Chương…»: hộp ghi nhiều Chương, một ngày, mỗi Chương chọn sẵn mốc theo ngày, bỏ ra được từng Chương; một Hoàn tác. Nay phải ghi từng Chương, 120 lần bấm |
+| 14 | Nhập 32 Chương từ đúng tệp đã đăng rồi ghi đã đăng (MD-350) | nút thứ ba cho cả danh sách: «Chữ đã nhập là chữ đã đăng», chọn mốc nhập của mỗi Chương; chỉ hiện khi có Chương không có bản nào trước ngày đăng. «Gắn bản…» ở Chương đó chọn sẵn mốc nhập. App không tự chọn |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m09_pub/`, `crates/lilikan-core/src/foundation/n2_library/progress.rs` và bộ thử; `src-tauri/src/` (tệp lệnh Đăng); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả các lệnh `pub_*`, một lệnh ở Hợp đồng, phiếu cho phép); `app/src/lib/features/progress/`, `app/src/lib/features/versions/`, `app/src/lib/features/library/`, `structure/` (chú giải của dấu), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/modules/m09_pub/`, `crates/lilikan-core/src/foundation/n2_library/progress.rs` và bộ thử; `src-tauri/src/` (tệp lệnh Đăng); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả các lệnh `pub_*`, hai lệnh ở Hợp đồng, phiếu cho phép); `app/src/lib/features/progress/`, `app/src/lib/features/versions/`, `app/src/lib/features/library/`, `structure/` (chú giải của dấu), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - Lõi phải đổi **ba** chỗ: bỏ điều kiện «Target is not the story default» ở `records.rs`; `replace_progress` của N2 nay thu hồi mốc «Sẵn sàng đăng» theo Chương và ngôn ngữ, phải chỉ thay mốc của **cùng nơi**; `current_ready` ở `summary.rs` chọn một mốc cho mỗi cặp Chương và nơi. N2 không đọc bảng của M9: bên gọi truyền danh sách mốc phải thay.
 - Hoàn tác từ thông báo gửi kèm giá trị lúc ghi của từng nơi, lõi so bằng `matches_recorded` sẵn có rồi mới bỏ cả lượt. «Bỏ lần ghi nhầm…» ở trang đọc giữ như nay.
+- Lệnh mới `pub_readiness_confirm_targets`: nhiều nơi trong một giao dịch, mỗi nơi một ID mốc riêng, chung mã lượt; `pub_readiness_revoke` nhận cả mã lượt. `pub_readiness_confirm` giữ nguyên.
 - Lệnh mới `pub_record_add_targets` ghi một Chương vào nhiều nơi trong một lượt, cùng mã lượt để `pub_record_void` hoàn tác cả lượt.
 - Câu hỏi «chuyển Chương sẵn sàng sang nơi mặc định mới» ở P-F57 ca 5 bỏ khi phiếu này gộp: mỗi nơi giữ kho của mình.
 - A26 mục 4 vẽ một Đích và «Chọn đích»: dùng lại chỗ đó, phần thêm ghi Chỗ lệch.
@@ -65,7 +70,7 @@ Truyện đăng ở «Trang tác giả» và «Diễn đàn». Tối nay đăng 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05, MHT-06; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI; tối đa 20 nơi.
-- **Ngoài miền:** lịch đăng; gỡ và đăng lại; nơi đăng cho bản dịch; tự đăng lên web.
+- **Ngoài miền:** lịch đăng; gỡ rồi đăng lại sau khi gỡ; nơi đăng cho bản dịch; tự đăng lên web.
 
 ## Tiến độ
 

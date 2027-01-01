@@ -3,6 +3,7 @@
 import type { RelationType } from "./relations";
 
 type Row = readonly [
+  family_no: number,
   code: string,
   name: string,
   inverse: string | null,
@@ -14,37 +15,37 @@ const CHARACTER = "character";
 const OWNERS = "character organization";
 
 const DIRECTED: readonly Row[] = [
-  ["mentor", "sư phụ của", "đệ tử của", CHARACTER, CHARACTER],
-  ["craft", "chế tác", null, CHARACTER, "item"],
-  ["found", "sáng lập", null, CHARACTER, "organization"],
-  ["origin", "xuất thân từ", null, CHARACTER, "place"],
-  ["located", "đặt tại", null, "organization", "place"],
-  ["protect", "bảo hộ", null, CHARACTER, CHARACTER],
-  ["command", "chỉ huy trực tiếp", "dưới quyền", CHARACTER, CHARACTER],
-  ["govern", "cai quản", "thuộc quyền", "organization", "place"],
-  ["control", "khống chế ngầm", null, CHARACTER, CHARACTER],
-  ["member", "thành viên của", null, CHARACTER, "organization"],
-  ["loyal", "trung thành với", null, CHARACTER, CHARACTER],
-  ["own", "sở hữu", null, OWNERS, "item"],
-  ["promise", "hứa / thề với", null, "", ""],
+  [5, "mentor", "sư phụ của", "đệ tử của", CHARACTER, CHARACTER],
+  [10, "craft", "chế tác", null, CHARACTER, "item"],
+  [10, "found", "sáng lập", null, CHARACTER, "organization"],
+  [10, "origin", "xuất thân từ", null, CHARACTER, "place"],
+  [11, "located", "đặt tại", null, "organization", "place"],
+  [3, "protect", "bảo hộ", null, CHARACTER, CHARACTER],
+  [4, "command", "chỉ huy trực tiếp", "dưới quyền", CHARACTER, CHARACTER],
+  [4, "govern", "cai quản", "thuộc quyền", "organization", "place"],
+  [4, "control", "khống chế ngầm", null, CHARACTER, CHARACTER],
+  [6, "member", "thành viên của", null, CHARACTER, "organization"],
+  [6, "loyal", "trung thành với", null, CHARACTER, CHARACTER],
+  [9, "own", "sở hữu", null, OWNERS, "item"],
+  [15, "promise", "hứa / thề với", null, "", ""],
 ];
 
 const UNDIRECTED: readonly Row[] = [
-  ["sworn", "kết nghĩa", null, CHARACTER, CHARACTER],
-  ["adjacent", "giáp", null, "place", "place"],
-  ["route", "đường đi tới", null, "place", "place"],
-  ["identity", "là một với", null, CHARACTER, CHARACTER],
-  ["ally", "liên minh", null, "", ""],
-  ["oppose", "đối đầu", null, "", ""],
+  [5, "sworn", "kết nghĩa", null, CHARACTER, CHARACTER],
+  [11, "adjacent", "giáp", null, "place", "place"],
+  [11, "route", "đường đi tới", null, "place", "place"],
+  [13, "identity", "là một với", null, CHARACTER, CHARACTER],
+  [8, "ally", "liên minh", null, "", ""],
+  [8, "oppose", "đối đầu", null, "", ""],
 ];
 
 const ATTITUDES: readonly Row[] = [
-  ["love", "yêu", null, CHARACTER, CHARACTER],
-  ["like", "thích", null, CHARACTER, CHARACTER],
-  ["dislike", "ác cảm", null, CHARACTER, CHARACTER],
-  ["hate", "hận", null, CHARACTER, CHARACTER],
-  ["fear", "sợ", null, CHARACTER, CHARACTER],
-  ["envy", "ganh tị", null, CHARACTER, CHARACTER],
+  [7, "love", "yêu", null, CHARACTER, CHARACTER],
+  [7, "like", "thích", null, CHARACTER, CHARACTER],
+  [7, "dislike", "ác cảm", null, CHARACTER, CHARACTER],
+  [7, "hate", "hận", null, CHARACTER, CHARACTER],
+  [7, "fear", "sợ", null, CHARACTER, CHARACTER],
+  [7, "envy", "ganh tị", null, CHARACTER, CHARACTER],
 ];
 
 export function sampleTypeId(code: string): string {
@@ -57,9 +58,10 @@ function build(
   half_edge: boolean,
 ): RelationType[] {
   const codes = (list: string) => list.split(" ").filter(Boolean);
-  return rows.map(([code, name, inverse_name, from, to]) => ({
+  return rows.map(([family_no, code, name, inverse_name, from, to]) => ({
     type_id: sampleTypeId(code),
     code,
+    family_no,
     name,
     inverse_name,
     directed,
@@ -74,6 +76,7 @@ function build(
 export const REMOVED_TYPE: RelationType = {
   type_id: sampleTypeId("boat-mate"),
   code: null,
+  family_no: 17,
   name: "bạn chèo",
   inverse_name: null,
   directed: false,

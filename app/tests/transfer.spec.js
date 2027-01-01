@@ -77,6 +77,7 @@ test.describe("rules", () => {
     edited: null,
     copy_blocked: null,
     take_blocked: null,
+    kept: [],
   });
   const blocked = (id, collides) => ({
     ...item(id, collides),

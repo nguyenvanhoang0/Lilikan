@@ -1,5 +1,6 @@
 //! Quản lý tên Bản thảo và Doc chính của Chương.
 use super::*;
+use crate::foundation::n1_vault::object_registry::read_object;
 use crate::foundation::n2_library::{
     LibDocPlaceGetRes,
     update::{checked_title, doc_place, invalid_field},
@@ -34,28 +35,70 @@ impl Editor {
             };
             let title = checked_title(&req.title)?;
             if title != old {
-                let now = utc_now()?;
                 let scope_id = read_context_scope(tx, req.context_id)?;
-                tx.execute(
-                    "UPDATE docs SET title=?2,updated_utc_ms=?3 WHERE doc_id=?1",
-                    params![req.doc_id.to_bytes(), title, now],
-                )?;
-                append_core_event(
+                write_title(
                     tx,
-                    &NewCoreEvent {
-                        event_kind: "doc.renamed",
-                        scope_id: Some(scope_id),
-                        context_id: Some(req.context_id.0),
-                        object_id: Some(req.doc_id.0),
-                        object_kind: Some("doc"),
-                        payload: Some(&json!({"op_id":req.op_id})),
-                    },
-                    now,
+                    (Some(scope_id), Some(req.context_id.0)),
+                    req.doc_id,
+                    &title,
+                    req.op_id,
+                    utc_now()?,
                 )?;
             }
             Ok(EdDocRenameRes { title })
         })
     }
+}
+
+fn write_title(
+    tx: &Transaction<'_>,
+    (scope_id, context_id): (Option<Uuid>, Option<Uuid>),
+    doc_id: DocId,
+    title: &str,
+    op_id: OpId,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    if tx.execute(
+        "UPDATE docs SET title=?2,updated_utc_ms=?3 WHERE doc_id=?1",
+        params![doc_id.to_bytes(), title, now],
+    )? != 1
+    {
+        return Err(AppError::new("notfound.object"));
+    }
+    append_core_event(
+        tx,
+        &NewCoreEvent {
+            event_kind: "doc.renamed",
+            scope_id,
+            context_id,
+            object_id: Some(doc_id.0),
+            object_kind: Some("doc"),
+            payload: Some(&json!({ "op_id": op_id })),
+        },
+        now,
+    )?;
+    Ok(())
+}
+
+/// Nhận tên Doc từ gói trong giao dịch của lượt nhập, cho cả bản thảo lẫn bản dịch của Chương.
+/// Không tạo revision. Tên sai trả `input.invalid`, Doc vắng trả `notfound.object`.
+pub(in crate::foundation) fn take_doc_title(
+    tx: &Transaction<'_>,
+    doc_id: Uuid,
+    title: &str,
+    job_id: Uuid,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let title = checked_title(title)?;
+    let scope_id = read_object(tx, doc_id)?.and_then(|object| object.owner_scope_id);
+    write_title(
+        tx,
+        (scope_id, None),
+        DocId(doc_id),
+        &title,
+        OpId(job_id),
+        now,
+    )
 }
 
 /// Chuyển tên sang Chương trong chính giao dịch N2 đã gắn Doc chính.
