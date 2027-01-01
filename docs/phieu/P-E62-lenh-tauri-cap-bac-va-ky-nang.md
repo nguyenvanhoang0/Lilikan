@@ -76,15 +76,15 @@ Giao diện; luật mới của lõi.
 - **Đã đọc** 5/5. Đọc thêm phần còn lại của `ranks/`, `skills/`, `commands.rs`, `relation.rs` (khuôn P-E36) và `has_incoming_uses` của M2, vì phiếu sửa đúng các chỗ đó.
 - **Đã xong**
   - 25 lệnh ở Hợp đồng; kiểu Req, Res ở `m03_rel/commands/ranks.rs`, `skills.rs` theo khuôn P-E36.
-  - `seen`: `set_ranks_seen`, `edit_holding_seen`, `set_prerequisites_seen`. Kho đã đúng giá trị thì thành công, xét trước `seen`. Điều kiện học so không kể thứ tự.
+  - `seen`: `set_ranks_seen`, `edit_holding_seen`, `set_prerequisites_seen`. Điều kiện học so không kể thứ tự.
   - Lý do bị từ chối nằm ở `detail`, là JSON: `RelRanksHeld`, `RelSkillUsed`, `RelSkillCycle`. Mỗi người một dòng, ở mốc sớm nhất, kèm `chapter_id`, gồm cả hồ sơ ở Lưu trữ.
   - Xóa lần giữ, xóa hàng đã học, bỏ kỹ năng, cất và lấy lại: gửi lại đều thành công.
   - Hoàn tác tạo hồ sơ từ Chương: nay đếm cả kỹ năng đã học. Lần giữ bậc đã được đếm từ trước, nên vế đó là ca hồi quy.
-- **Kiểm** KIEM
+- **Kiểm** Bộ kiểm đầy đủ đạt trên cây đã lấy `main`; riêng ba ca `p_c13_*` về tệp chỉ đọc đỏ vì phiên chạy bằng root, chạy bằng người dùng thường thì đạt. Chưa chạy Playwright: không đổi mã giao diện ngoài tệp sinh. Gỡ tạm phép so `seen` của danh sách bậc và chỗ đếm kỹ năng thì hai ca tương ứng đỏ. 25 lệnh trước đây chưa có nên mọi ca IPC đều đỏ trên mã cũ.
 - **Ngoài phạm vi** `m02_wiki/lifecycle/preview.rs` và `m03_rel/direct/merge/survey.rs`, mỗi tệp một chỗ: dòng «Hoàn tác tạo hồ sơ» ở Hợp đồng cần cả hai. `tests/wiki/merge.rs` tách hàm bật tính năng để ca mới dùng lại.
 - **Còn mở** #1786 cũng sửa `relation.rs`, `ranks/mod.rs`, `ranks/read.rs`: bên gộp sau lấy `main`. Cầu mẫu chưa có các lệnh này, thuộc P-E38.
 - **Tiêu hao** một phiên; không đo được hạn mức.
 - **Câu hỏi cho TL**
   1. `rel_skill_save` vừa thêm vừa sửa nên tôi cho nhận `seen`: trống là thêm mới, mã đã dùng cho giá trị khác trả `conflict.state`; có `seen` mà kho khác thì `conflict.stale`. Hợp đồng chưa nói rõ. Có đồng ý không?
   2. `loi.toml` ghi `detail` chỉ để chẩn đoán ở vài mã. Ở đây màn phải đọc `detail` để hiện lý do. Giữ cách này, hay thêm trường riêng vào `AppError`?
-  3. Kỹ năng gắn hồ sơ đang ở Lưu trữ thì không đổi được tên (`notfound.archived`), vì lõi kiểm lại hồ sơ ở mọi lượt lưu. Đó là luật cũ, tôi giữ nguyên. Có cần phiếu riêng không?
+  3. Kỹ năng gắn hồ sơ đang ở Lưu trữ thì không đổi được tên (`notfound.archived`), vì lõi kiểm lại hồ sơ ở mọi lượt lưu. Luật cũ, tôi giữ nguyên. Có cần phiếu riêng không?
