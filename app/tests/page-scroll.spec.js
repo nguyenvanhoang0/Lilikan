@@ -400,7 +400,7 @@ for (const [name, link, open, selector, blank, sizes] of [
     { x: 1, y: 100 },
     [
       // Khung Xem nhanh cũng tràn.
-      [1100, 500],
+      [1100, 620],
       [1100, 700],
       [1440, 900],
     ],
@@ -415,6 +415,14 @@ for (const [name, link, open, selector, blank, sizes] of [
         await open(page);
         const area = page.locator(selector);
         await expect.poll(() => areaEnd(area)).toBeGreaterThan(100);
+        if (height === 620) {
+          // Cửa sổ thấp nhất app cho kéo (`nho_nhat_cao`): đoạn mẫu ngắn, phải đệm thì khung Xem nhanh mới tràn.
+          const preview = page.locator(".preview .body");
+          await preview.evaluate((node) => {
+            node.style.paddingBlockEnd = "200px";
+          });
+          await expect.poll(() => areaEnd(preview)).toBeGreaterThan(50);
+        }
         expect(await pageOverflow(page)).toBe(0);
         if (place === "body") await pressBlank(page, area, blank);
         else

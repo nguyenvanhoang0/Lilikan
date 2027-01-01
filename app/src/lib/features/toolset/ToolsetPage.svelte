@@ -29,6 +29,7 @@
   import { previewLines } from "./preview";
   import PreviewDialog from "./PreviewDialog.svelte";
   import ToolRow from "./ToolRow.svelte";
+  import ToolsetHeader from "./ToolsetHeader.svelte";
   import {
     kitAt,
     NEW_STORY_SCOPE,
@@ -94,6 +95,7 @@
   let list = $state<HTMLElement>();
   let packField = $state<HTMLElement>();
   let packsOpen = $state(false);
+  let header = $state<{ focus: () => void }>();
 
   const loading = $derived(
     situation === "loading" || (tools === null && error === null),
@@ -198,6 +200,12 @@
     onask({ kind: "packs", packs });
   }
 
+  // Đọc được thì khối lỗi mất cùng nút vừa bấm.
+  function retry(): void {
+    header?.focus();
+    onretry();
+  }
+
   async function apply(): Promise<void> {
     const target = change.edit;
     if (!(await onapply(title))) return;
@@ -208,21 +216,16 @@
 </script>
 
 <div class="page">
-  <header>
-    <button class="back" type="button" onclick={onback}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M19 12H5M11 6l-6 6 6 6" />
-      </svg>
-      <span>{backTo}</span>
-    </button>
-    <h1>
-      {t(newStory ? "toolset.page.new_story" : "toolset.page.title")}
-    </h1>
-    <p class="summary">{summary}</p>
-  </header>
+  <ToolsetHeader
+    bind:this={header}
+    {backTo}
+    title={t(newStory ? "toolset.page.new_story" : "toolset.page.title")}
+    summary={loading ? "" : summary}
+    {onback}
+  />
   <ViewStateNotice state={situation} />
   {#if loading}
-    <LoadingState />
+    <div aria-busy="true"><LoadingState /></div>
   {:else}
     <div class="choices">
       {#if storyTitle !== null}
@@ -273,7 +276,7 @@
       {/if}
     </div>
     {#if error !== null}
-      <ErrorState {error} {onretry} />
+      <ErrorState {error} onretry={retry} />
     {:else}
       {#if sceneHint}
         <div class="hint" role="status">
@@ -346,43 +349,6 @@
     max-inline-size: var(--page-width);
   }
 
-  header {
-    min-inline-size: 0;
-  }
-
-  /* A22 `.bk-back`: cao 28 px, không viền, lùi ra để chữ thẳng mép tiêu đề. */
-  .back {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    max-inline-size: 100%;
-    min-block-size: calc(var(--space-5) + var(--space-1));
-    margin-inline-start: calc(var(--space-1) * -1);
-    padding: 0 var(--space-1);
-    border: 0;
-    border-radius: var(--radius-control);
-    background: transparent;
-    color: var(--color-text);
-    font-family: var(--font-ui);
-    font-size: var(--font-size-secondary);
-    line-height: var(--line-height-secondary);
-    cursor: pointer;
-  }
-
-  .back:hover {
-    background: var(--color-selected);
-  }
-
-  .back:focus-visible {
-    outline: var(--focus-ring-width) solid var(--color-focus);
-  }
-
-  .back span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
   svg {
     flex: none;
     inline-size: var(--space-4);
@@ -416,21 +382,6 @@
     color: var(--color-text-muted);
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
-  }
-
-  /* A22 `.lhd .h1`: 30 px. */
-  h1 {
-    margin: 0;
-    font-size: calc(var(--font-size-heading) * 2);
-    line-height: var(--control-height);
-  }
-
-  .summary {
-    margin: var(--space-1) 0 0;
-    color: var(--color-text-muted);
-    font-size: var(--font-size-secondary);
-    line-height: var(--line-height-secondary);
-    overflow-wrap: anywhere;
   }
 
   .choices {

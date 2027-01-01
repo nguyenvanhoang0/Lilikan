@@ -1,0 +1,53 @@
+{
+ "phien_ban": 1,
+ "mo_ta": "Khóa của từng đoạn có chữ trong một mốc, theo thứ tự đọc. Lõi (n5_search) ghi khóa này vào chỉ mục và trả ở segment_key; Xem nhanh của Tìm kiếm (passages.ts) tự tính lại để tìm đoạn trước và sau. Hai bên giữ đúng tệp này.",
+ "noi_dung": [
+  { "type": "paragraph", "attrs": { "id": "p1" }, "content": [{ "type": "text", "text": "Bến Gió sớm" }] },
+  { "type": "paragraph", "attrs": { "id": "p2" } },
+  {
+   "type": "paragraph",
+   "attrs": { "id": "p3" },
+   "content": [
+    { "type": "hardBreak" },
+    { "type": "text", "text": "ông Sáu" },
+    { "type": "text", "text": " đứng đợi", "marks": [{ "type": "bold" }] },
+    { "type": "hardBreak" },
+    { "type": "text", "text": "con nước" }
+   ]
+  },
+  { "type": "sceneBreak" },
+  { "type": "paragraph", "attrs": { "id": "p4" }, "content": [{ "type": "text", "text": "   " }] },
+  { "type": "heading", "attrs": { "level": 2, "id": "p5" }, "content": [{ "type": "text", "text": "Chiều xuống" }] },
+  { "type": "paragraph", "attrs": { "id": "p6" }, "content": [{ "type": "text", "text": "cây đèn cũ" }] },
+  {
+   "type": "bulletList",
+   "content": [
+    {
+     "type": "listItem",
+     "content": [
+      { "type": "paragraph", "attrs": { "id": "p7" }, "content": [{ "type": "text", "text": "mái chèo" }] },
+      {
+       "type": "bulletList",
+       "content": [
+        { "type": "listItem", "content": [{ "type": "paragraph", "attrs": { "id": "p8" }, "content": [{ "type": "text", "text": "dây neo" }] }] }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "blockquote",
+   "content": [{ "type": "paragraph", "attrs": { "id": "p9" }, "content": [{ "type": "text", "text": "lời dặn xưa" }] }]
+  }
+ ],
+ "doan": [
+  { "khoa": "/content/0", "chu": "Bến Gió sớm" },
+  { "khoa": "/content/2", "chu": "ông Sáu đứng đợi\ncon nước" },
+  { "khoa": "/content/5", "chu": "Chiều xuống" },
+  { "khoa": "/content/6", "chu": "cây đèn cũ" },
+  { "khoa": "/content/7/content/0/content/0", "chu": "mái chèo" },
+  { "khoa": "/content/7/content/0/content/1/content/0/content/0", "chu": "dây neo" },
+  { "khoa": "/content/8/content/0", "chu": "lời dặn xưa" }
+ ]
+}

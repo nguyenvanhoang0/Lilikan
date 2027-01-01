@@ -5,7 +5,7 @@
     dismissToast,
     type ToastRequest,
   } from "../../shell/toast";
-  import { onMount, tick, type Snippet } from "svelte";
+  import { onMount, tick, untrack, type Snippet } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import { newOpId } from "../../bridge/commands";
   import { isAppError } from "../../bridge/gen/commands";
@@ -13,7 +13,6 @@
   import { t } from "../../i18n/translate";
   import { answered } from "../../workspace/idea-writes";
   import Button from "../../ui/basic/Button.svelte";
-  import LoadingState from "../../ui/basic/LoadingState.svelte";
   import DailyGoal from "./DailyGoal.svelte";
   import JourneyPage from "./JourneyPage.svelte";
   import {
@@ -50,6 +49,19 @@
   // Giữ ở đây để lỗi rồi «Thử lại» không đưa tác giả về mục Phiên và kỳ này.
   let tab = $state<JourneyTab>("sessions");
   let filter = $state.raw<JourneyFilter>(DEFAULT_FILTER);
+  // Khung của trang khi chưa có dữ liệu (phiếu P-F78): lần đọc lại giữ tên Truyện và các Quyển của lần đọc trước.
+  let frame = $state.raw<JourneyData>({
+    today: localDay(Date.now()),
+    story_id: untrack(() => story) ?? "",
+    story_title: "",
+    volumes: [],
+    docs: [],
+    sessions: [],
+    milestones: [],
+    current_doc_id: null,
+    gaps: [],
+    stages: [],
+  });
   let version = 0;
   let alive = true;
   let seen = new SvelteSet<string>();
@@ -62,8 +74,8 @@
       globalThis.document.activeElement !== globalThis.document.body
     )
       return;
-    if (page) page.focusHeading();
-    else failure?.querySelector("button")?.focus();
+    if (failed) failure?.querySelector("button")?.focus();
+    else page?.focusHeading();
   }
 
   async function reread() {
@@ -166,6 +178,7 @@
         gaps: [],
         stages: [],
       };
+      frame = { ...data, docs: [], sessions: [], milestones: [] };
     } catch {
       failed = true;
     }
@@ -184,9 +197,10 @@
     };
   });
   async function change(next: JourneyPeriodKey) {
-    if (!data) return;
-    const token = ++version;
     period = next;
+    // Đang báo lỗi thì chỉ nhớ kỳ, «Thử lại» đọc kỳ đó.
+    if (!data || failed) return;
+    const token = ++version;
     loading = true;
     const today = localDay(Date.now());
     try {
@@ -305,23 +319,24 @@
 </script>
 
 <svelte:window onfocus={focus} />
-{#if missing}
-  <h1>{t("journey.missing")}</h1>
-  <a href="#/library">{t("journey.library")}</a>
-{:else if failed}
+{#snippet readFailure()}
   <div bind:this={failure}>
     <p role="alert">{t("journey.failure")}</p>
     <Button label={t("journey.retry")} onclick={() => void reread()} />
   </div>
-{:else if data}
+{/snippet}
+{#if missing}
+  <h1>{t("journey.missing")}</h1>
+  <a href="#/library">{t("journey.library")}</a>
+{:else}
   <div hidden bind:this={host}></div>
   {#if message}<p role="alert">{message}</p>{/if}{#if retry}<Button
       label={t("journey.retry")}
       onclick={retryWrite}
     />{/if}
-  {@const current = data}
   <DailyGoal
-    story={data.story_id as StoryId}
+    story={story as StoryId}
+    ready={!!data && !failed}
     disabled={off || app.readOnly()}
     reason={off
       ? t("loi.module.off")
@@ -342,8 +357,14 @@
         bind:filter
         readOutput={(request: OutputRequest) =>
           answered(journal.output(request))}
-        data={current}
-        situation={off ? "off" : app.readOnly() ? "read_only" : "normal"}
+        data={data ?? frame}
+        situation={!data || failed
+          ? "loading"
+          : off
+            ? "off"
+            : app.readOnly()
+              ? "read_only"
+              : "normal"}
         live={{
           goalButton,
           goalLine,
@@ -362,6 +383,7 @@
             app.navigate({ page: "settings", group: "data" }),
           loading,
           busy: writing || !!retry,
+          failure: failed ? readFailure : undefined,
         }}
         now={Date.now}
         onaction={write}
@@ -374,4 +396,4 @@
       />
     {/snippet}
   </DailyGoal>
-{:else}<LoadingState />{/if}
+{/if}

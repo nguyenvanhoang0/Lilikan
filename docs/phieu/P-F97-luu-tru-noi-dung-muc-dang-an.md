@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 06:05 (UTC+07:00)
 - **Ảnh hưởng đến** Lưu trữ, Thư viện, mọi nút «Xem trong Lưu trữ».
-- **Bản sửa của** Không có. HD-431 (mức đỏ) đến HD-434 ở [đối chiếu thiết kế 1/1 5:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0510-luu-tru.md). Viết riêng thay vì thêm vào [P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md), vì phiếu đó còn chờ [P-G31](P-G31-luu-tru-ca-truyen.md). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md). TL sửa 1/1 theo [đối chiếu thiết kế 1/1 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0712-bang-lenh.md). Hàng 9 đến 14 từ [đối chiếu giao diện 1/1 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1010-thu-vien.md).
+- **Bản sửa của** Không có. HD-431 (mức đỏ) đến HD-434 ở [đối chiếu thiết kế 1/1 5:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0510-luu-tru.md). Viết riêng thay vì thêm vào [P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md), vì phiếu đó còn chờ [P-G31](P-G31-luu-tru-ca-truyen.md). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md). TL sửa 1/1 theo [đối chiếu thiết kế 1/1 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0712-bang-lenh.md). Hàng 9 đến 14 từ [đối chiếu giao diện 1/1 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1010-thu-vien.md). Hàng 9 thêm HD-478 từ [đối chiếu giao diện 1/1 16:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1611-viet-tiep.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/archive/vault-list.ts` | dòng 1–150 | 1–150 | 691 |
-| 2 | `app/src/lib/features/archive/VaultArchive.svelte` | dòng 120–200 | 120–200 | 366 |
+| 2 | `app/src/lib/features/archive/VaultArchive.svelte` | dòng 120–200 | 120–200 | 324 |
 | 3 | `docs/phieu/P-E20-noi-trang-luu-tru.md` | dòng 34–48 | 34–48 | 538 |
 
 ## Mục tiêu
@@ -36,7 +36,7 @@
 | 7 | Mọi nút «Xem trong Lưu trữ» và lệnh «Mở Lưu trữ» | mở **Thư viện ở tab Lưu trữ**, mục được chọn, có tiêu đề và hàng tab; Lùi về nơi vừa đứng. Trang riêng `#/p/archive` chuyển sang tab này |
 | 7b | Lệnh «Mở Wiki», «Mở Ý tưởng», «Mở Timeline» ở Bảng lệnh (HD-441) | cũng mở **Thư viện ở đúng tab**, có tiêu đề và hàng tab, như ca 7. Nay ra trang riêng không tiêu đề, không nút về |
 | 8 | Kho chỉ đọc, ở tab Lưu trữ, Wiki, Timeline của Thư viện | **một** dải «Kho đang mở chỉ đọc…» |
-| 9 | Dòng Viết tiếp ở đầu Thư viện (HD-453) | có tên Truyện: «Viết tiếp · Mùa gió chướng · Chương 12 · Cầu Bến Gió»; hẹp thì cắt tên Chương, chú giải đủ. B1, A0 vẽ thiếu tên Truyện: ghi Chỗ lệch |
+| 9 | Dòng Viết tiếp ở đầu Thư viện (HD-453) | có tên Truyện: «Viết tiếp · Mùa gió chướng · Chương 12 · Cầu Bến Gió»; hẹp thì cắt tên Chương, chú giải đủ; câu «chỗ viết trước không còn mở được» luôn đọc đủ, tên Chương co trước hoặc câu xuống dòng riêng. B1, A0 vẽ thiếu tên Truyện: ghi Chỗ lệch |
 | 10 | Kệ có ba trang, bấm «Trang sau» (HD-454) | trang mới hiện xong thì đầu khu Truyện ở đỉnh khung nhìn, focus vẫn ở nút. Nay đứng nguyên ở cuối Kệ |
 | 11 | Tạo Truyện lỗi vì kho bận (HD-455) | câu báo dưới hàng nút, nút không dời chỗ; có «Thử lại»; đổi điều kiện Kệ thì câu báo mất |
 | 12 | Bìa trên thẻ (HD-456) | chạm ba mép thẻ, chỉ phần chữ có đệm; Tương phản cao có viền bìa |

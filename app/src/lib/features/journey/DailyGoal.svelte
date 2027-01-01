@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, type Snippet } from "svelte";
+  import { onMount, untrack, type Snippet } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import { newOpId } from "../../bridge/commands";
   import { isAppError } from "../../bridge/gen/commands";
@@ -28,6 +28,8 @@
 
   interface Props {
     story: StoryId;
+    // Trang đã đọc xong Truyện; chưa thì nút đứng sẵn nhưng mờ (phiếu P-F78).
+    ready: boolean;
     disabled: boolean;
     // Vì sao nút mờ: tính năng tắt hoặc kho chỉ đọc.
     reason?: string;
@@ -36,8 +38,16 @@
     onoff: () => void;
     children: Snippet<[Snippet, Snippet]>;
   }
-  let { story, disabled, reason, showUndo, onday, onoff, children }: Props =
-    $props();
+  let {
+    story,
+    ready,
+    disabled,
+    reason,
+    showUndo,
+    onday,
+    onoff,
+    children,
+  }: Props = $props();
   const app = appCommands();
   let goals = $state.raw<readonly SimpleGoal[]>();
   let line = $state("");
@@ -102,6 +112,7 @@
 
   let timer: ReturnType<typeof globalThis.setTimeout>;
   function wake() {
+    if (!ready) return;
     globalThis.clearTimeout(timer);
     const now = new Date();
     const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
@@ -111,12 +122,15 @@
   }
   // Lối vào thẳng hộp (HD-418). Nút mờ thì không mở hộp; lý do đã đứng ở nút.
   $effect(() => {
-    if (!goalAsked() || !goals || saving || form) return;
+    if (!goalAsked() || !ready || !goals || saving || form) return;
     goalAnswered();
     if (!disabled) form = { goals };
   });
+  // Trang đọc xong, kể cả đọc lại, thì mới đọc mục tiêu.
+  $effect(() => {
+    if (ready) untrack(wake);
+  });
   onMount(() => {
-    wake();
     return () => {
       alive = false;
       generation++;
@@ -343,7 +357,7 @@
 <svelte:window onfocus={wake} />
 {#snippet goalButton()}
   <!-- Lỗi đọc đứng cạnh nút ở mọi mục, không chỉ ở mục Phiên (HD-419). -->
-  {#if failed}
+  {#if failed && ready}
     <div class="failed" role="alert">
       <span>{t("journey.goal.error")}</span>
       <Button label={t("journey.retry")} onclick={() => void refresh()} />
@@ -352,7 +366,7 @@
   <span title={reason ?? (failed ? t("journey.goal.error") : undefined)}>
     <Button
       label={t("journey.goal.open")}
-      disabled={disabled || saving || !goals}
+      disabled={disabled || saving || !ready || !goals}
       onclick={() => {
         if (goals) form = { goals };
       }}

@@ -47,7 +47,7 @@ Chỉ các mã MHT (MHT-02, MHT-06). Truyện ở nhánh chính. **Ngoài miền
 
 1. Sau khi thao tác Quyển chốt, không cảnh nào trỏ `volume_id` tới Quyển đã xóa.
 2. Thao tác Quyển và lượt dời cảnh cùng chốt hoặc cùng quay lui.
-3. ID cảnh, `plan_sort_key`, thành viên Arc không đổi khi dời.
+3. ID cảnh, thành viên Arc, thứ tự tương đối của các cảnh không đổi khi dời. (Từ P-G89, cảnh được cấp `plan_sort_key` mới lúc nhả ra «Chưa phân bổ».)
 
 ## Bảng ca
 
