@@ -1,7 +1,7 @@
 //! Hợp đồng IPC của Timeline. Giữ nguyên lỗi và quy tắc gửi lại của M4.
 use super::{
     Arc, ArcChange, ArcTarget, PlannedScene, SceneFields, ScenePosition, SceneType, Timeline,
-    TimelineChapter, TimelineKey, TimelineKind, TimelineVolume, invalid,
+    TimelineChapter, TimelineKey, TimelineKind, TimelineReviewNames, TimelineVolume, invalid,
 };
 use crate::{
     common::{
@@ -10,7 +10,10 @@ use crate::{
         id::{ChapterId, ContextId, OpId, StoryId, VolumeId},
     },
     contracts::scene_change::SceneChangeHook,
-    foundation::n1_vault::storage::Vault,
+    foundation::{
+        n1_vault::storage::{DbFile, Vault},
+        n2_library::{ArchiveChapter, ReviewScenePlaces, archived_chapter},
+    },
 };
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -509,7 +512,12 @@ pub struct TlSceneRestoreReq {
 /// Kết quả khôi phục cảnh.
 #[derive(Serialize, Deserialize, TS)]
 #[ts(export)]
-pub struct TlSceneRestoreRes {}
+pub struct TlSceneRestoreRes {
+    /// Chương chứa cảnh khi Chương đó còn ở Lưu trữ: cảnh đã về nhưng chưa thấy trong mạch kể.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub archived_chapter: Option<ArchiveChapter>,
+}
 
 /// Khôi phục cảnh và báo `hooks` khi mạch kể đổi. Chuyển nguyên lỗi từ ca dùng cảnh.
 pub fn tl_scene_restore(
@@ -519,7 +527,17 @@ pub fn tl_scene_restore(
     hooks: &[&dyn SceneChangeHook],
 ) -> Result<TlSceneRestoreRes, AppError> {
     super::restore_scene_with_hooks(vault, req.context_id, req.scene_id, req.op_id, now, hooks)?;
-    Ok(TlSceneRestoreRes {})
+    // Đọc sau khi ghi xong. Đọc hỏng thì gửi lại cùng `op_id` vẫn ra đúng kết quả này.
+    let archived_chapter = vault.read(DbFile::Workspace, |conn| {
+        let place = TimelineReviewNames
+            .scene_places(conn, &[(req.context_id, req.scene_id)])?
+            .remove(&(req.context_id, req.scene_id));
+        match place.and_then(|place| place.chapter_id) {
+            Some(chapter) => archived_chapter(conn, req.context_id, chapter),
+            None => Ok(None),
+        }
+    })?;
+    Ok(TlSceneRestoreRes { archived_chapter })
 }
 
 /// Yêu cầu tạo Arc.

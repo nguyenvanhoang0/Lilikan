@@ -3,10 +3,17 @@
 mod files;
 pub(super) mod markdown;
 mod naming;
+mod package_archive;
 mod snapshot;
 mod tree;
 
-use std::{num::NonZeroU32, path::PathBuf, sync::atomic::AtomicBool};
+pub use package_archive::{PackageExport, PackageExportRequest};
+
+use std::{
+    num::NonZeroU32,
+    path::{Path, PathBuf},
+    sync::atomic::{AtomicBool, Ordering},
+};
 
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
@@ -17,10 +24,12 @@ use self::{
     files::{Destination, inspect_destination, markdown_hash, occupied, output_directory, publish},
     markdown::to_markdown,
     naming::chapter_labels,
-    snapshot::{Item, Manifest, Selection, invalid_snapshot, leftover_files, release_content},
+    snapshot::{
+        Item, Manifest, Selection, Snapshot, invalid_snapshot, leftover_files, release_content,
+    },
 };
 use super::{
-    jobs::{JobBatch, JobRequest, JobStatus},
+    jobs::{JobBatch, JobPhase, JobRequest, JobStatus},
     storage::{DbFile, Vault},
 };
 use crate::{
@@ -54,18 +63,87 @@ pub struct MarkdownExportRequest {
     pub replace_existing: bool,
 }
 
+impl MarkdownExportRequest {
+    fn selection(&self) -> Result<Selection, AppError> {
+        Ok(Selection {
+            directory: output_directory(&self.directory)?,
+            story_id: self.story_id,
+            context_id: self.context_id,
+            scope: self.scope,
+            include_archived: self.include_archived,
+            replace_existing: self.replace_existing,
+        })
+    }
+}
+
+/// Lượt xuất Markdown đã chốt mốc. Kho chỉ đọc giữ mốc trong bộ nhớ, kho thường đã ghi vào kho.
+pub struct MarkdownExport {
+    job_id: Uuid,
+    held: Option<Snapshot>,
+}
+
+impl MarkdownExport {
+    /// Công bố các tệp. Hủy giữa hai tệp trả `op.cancelled`; tệp đích khác nội dung trả
+    /// `conflict.state`. Ở kho chỉ đọc không ghi gì vào kho.
+    pub fn run(self, vault: &Vault, cancel: &AtomicBool) -> Result<JobStatus, AppError> {
+        match self.held {
+            Some(snapshot) => run_in_memory(vault, self.job_id, snapshot, cancel),
+            None => vault.run_markdown_export(self.job_id, cancel),
+        }
+    }
+}
+
 impl Vault {
+    /// Như `enqueue_markdown_export`, nhưng kho chỉ đọc vẫn xuất được: mốc và tiến độ nằm trong
+    /// bộ nhớ của lượt này (P-A90, ca 13).
+    pub fn prepare_markdown_export(
+        &self,
+        req: MarkdownExportRequest,
+    ) -> Result<MarkdownExport, AppError> {
+        let job_id = req.job_id;
+        let held = if self.is_read_only() {
+            let selection = req.selection()?;
+            let held = self.read(DbFile::Workspace, |conn| {
+                Manifest::capture(conn, job_id, selection)
+            })?;
+            Some(held.ok_or_else(|| {
+                AppError::new("vault.read_only").with_detail("Export job is stored in this vault")
+            })?)
+        } else {
+            self.enqueue_markdown_export(req)?;
+            None
+        };
+        Ok(MarkdownExport { job_id, held })
+    }
+
+    /// Thư mục của lượt xuất Markdown đã xong mà kho còn ghi, để mở lại sau khi khởi động.
+    /// Không phải việc xuất hay chưa xong trả `conflict.state`; ID lạ trả `notfound.object`.
+    pub fn markdown_export_directory(&self, job_id: Uuid) -> Result<PathBuf, AppError> {
+        let status = self.job_status(job_id)?;
+        let manifest = self.read(DbFile::Workspace, |conn| {
+            let kind: String = conn.query_row(
+                "SELECT job_kind FROM op_jobs WHERE job_id = ?1",
+                [job_id.as_bytes()],
+                |row| row.get(0),
+            )?;
+            if kind == "vault_export" {
+                Manifest::load(conn, job_id)
+            } else {
+                Ok(None)
+            }
+        })?;
+        manifest
+            .filter(|_| status.phase == JobPhase::Done)
+            .map(|manifest| manifest.selection.directory)
+            .ok_or_else(|| {
+                AppError::new("conflict.state").with_detail("Job is not a finished export")
+            })
+    }
+
     /// Chốt mốc nguồn và băm đích được phép thay trước khi ghi tệp. Trả ID việc đã lưu.
     /// Đích hoặc dữ liệu sai trả lỗi theo danh mục; tái dùng ID khác yêu cầu trả `conflict.state`.
     pub fn enqueue_markdown_export(&self, req: MarkdownExportRequest) -> Result<Uuid, AppError> {
-        let selection = Selection {
-            directory: output_directory(&req.directory)?,
-            story_id: req.story_id,
-            context_id: req.context_id,
-            scope: req.scope,
-            include_archived: req.include_archived,
-            replace_existing: req.replace_existing,
-        };
+        let selection = req.selection()?;
         let snapshot = self.read(DbFile::Workspace, |conn| {
             Manifest::capture(conn, req.job_id, selection)
         })?;
@@ -101,7 +179,8 @@ impl Vault {
                 checked = true;
             }
             if index == manifest.item_count {
-                let receipt = export_receipt(tx, job_id, &manifest)?;
+                let receipt =
+                    export_receipt(tx, job_id, &manifest, &stored_names(tx, job_id, &manifest)?)?;
                 return Ok(JobBatch::Done {
                     item_count: 0,
                     receipt,
@@ -125,7 +204,8 @@ impl Vault {
             }
             if index + 1 == manifest.item_count {
                 release_content(tx, job_id)?;
-                let receipt = export_receipt(tx, job_id, &manifest)?;
+                let receipt =
+                    export_receipt(tx, job_id, &manifest, &stored_names(tx, job_id, &manifest)?)?;
                 Ok(JobBatch::Done {
                     item_count: 1,
                     receipt,
@@ -218,19 +298,108 @@ pub struct ChapterMarkdown {
     pub include_archived: Option<bool>,
 }
 
+fn stored_names(
+    conn: &Connection,
+    job_id: Uuid,
+    manifest: &Manifest,
+) -> Result<Vec<String>, AppError> {
+    (0..manifest.item_count)
+        .map(|index| Ok(Item::load(conn, job_id, index)?.file_name))
+        .collect()
+}
+
+// Cùng thứ tự với lượt ghi vào kho: xét mọi tệp trùng trước, rồi mới công bố tệp đầu tiên.
+fn run_in_memory(
+    vault: &Vault,
+    job_id: Uuid,
+    Snapshot { manifest, items }: Snapshot,
+    cancel: &AtomicBool,
+) -> Result<JobStatus, AppError> {
+    let directory = &manifest.selection.directory;
+    let mut conflicts = Vec::new();
+    for (_, item) in &items {
+        if matches!(destination_of(directory, item, false)?, Expected::Conflict) {
+            conflicts.push(item.file_name.clone());
+        }
+    }
+    if !conflicts.is_empty() {
+        return Err(occupied(conflicts));
+    }
+    let mut names = Vec::with_capacity(items.len());
+    for (_, item) in items {
+        if cancel.load(Ordering::Relaxed) {
+            return Err(AppError::new("op.cancelled"));
+        }
+        let content = item.content.ok_or_else(invalid_snapshot)?;
+        let bytes = to_markdown(&item.title, content)?;
+        publish(
+            directory,
+            &item.file_name,
+            job_id,
+            bytes.as_bytes(),
+            None,
+            item.replace_hash.as_deref(),
+        )?;
+        names.push(item.file_name);
+    }
+    let receipt = vault.read(DbFile::Workspace, |conn| {
+        export_receipt(conn, job_id, &manifest, &names)
+    })?;
+    Ok(JobStatus {
+        phase: JobPhase::Done,
+        item_count: manifest.item_count,
+        receipt,
+    })
+}
+
+enum Expected {
+    Free,
+    Missing,
+    Conflict,
+}
+
+// Đích có thể trống, đã đúng nội dung, hoặc là tệp mà tác giả đã đồng ý thay.
+fn destination_of(directory: &Path, item: &Item, published: bool) -> Result<Expected, AppError> {
+    Ok(
+        match inspect_destination(&directory.join(&item.file_name))? {
+            Destination::Missing if published => Expected::Missing,
+            Destination::Missing => Expected::Free,
+            Destination::Other => Expected::Conflict,
+            Destination::File(actual) => {
+                let expected = match &item.sha256 {
+                    Some(hash) => hash.clone(),
+                    None => {
+                        let content = item.content.clone().ok_or_else(invalid_snapshot)?;
+                        markdown_hash(to_markdown(&item.title, content)?.as_bytes())
+                    }
+                };
+                let can_replace =
+                    !published && item.replace_hash.as_deref() == Some(actual.as_str());
+                if actual == expected || can_replace {
+                    Expected::Free
+                } else {
+                    Expected::Conflict
+                }
+            }
+        },
+    )
+}
+
 /// Biên nhận của lượt đã xong. Khóa trống thì không ghi; không có khóa nào thì trả `None`.
 fn export_receipt(
     conn: &Connection,
     job_id: Uuid,
     manifest: &Manifest,
+    names: &[String],
 ) -> Result<Option<Value>, AppError> {
     let mut receipt = serde_json::Map::new();
-    if matches!(manifest.selection.scope, ExportScope::Chapter(_)) && manifest.item_count == 1 {
+    if matches!(manifest.selection.scope, ExportScope::Chapter(_))
+        && let [name] = names
+    {
         // Việc xuất một Chương ghi nguyên tên tệp đã làm sạch hay rút gọn (P-B51, TL 22/12).
-        let item = Item::load(conn, job_id, 0)?;
-        receipt.insert("file_name".into(), item.file_name.into());
+        receipt.insert("file_name".into(), name.as_str().into());
     }
-    let leftovers = leftover_files(conn, job_id, manifest)?;
+    let leftovers = leftover_files(conn, job_id, manifest, names)?;
     if !leftovers.is_empty() {
         receipt.insert("leftover_files".into(), leftovers.into());
     }
@@ -300,24 +469,10 @@ fn preflight(
         if published && item.sha256.is_none() {
             return Err(invalid_snapshot());
         }
-        match inspect_destination(&directory.join(&item.file_name))? {
-            Destination::Missing if published => missing.push((index, item.file_name)),
-            Destination::Missing => {}
-            Destination::Other => conflicts.push(item.file_name),
-            Destination::File(actual) => {
-                let expected = match item.sha256 {
-                    Some(hash) => hash,
-                    None => {
-                        let content = item.content.ok_or_else(invalid_snapshot)?;
-                        markdown_hash(to_markdown(&item.title, content)?.as_bytes())
-                    }
-                };
-                let can_replace =
-                    !published && item.replace_hash.as_deref() == Some(actual.as_str());
-                if actual != expected && !can_replace {
-                    conflicts.push(item.file_name);
-                }
-            }
+        match destination_of(directory, &item, published)? {
+            Expected::Missing => missing.push((index, item.file_name)),
+            Expected::Free => {}
+            Expected::Conflict => conflicts.push(item.file_name),
         }
     }
     if !conflicts.is_empty() {

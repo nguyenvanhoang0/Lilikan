@@ -30,7 +30,7 @@
 | 15 | `app/src/lib/features/studio-tabs/TabStrip.svelte` | dòng 280–330 | 280–330 | 98 |
 | 16 | `app/src/app/StudioPage.svelte` | dòng 435–480 | 435–480 | 255 |
 | 17 | `app/src/lib/ui/overlay/Picker.svelte` | dòng 70–110 | 70–110 | 102 |
-| 18 | `app/src/lib/features/resume/status.ts` | dòng 60–110 | 60–110 | 300 |
+| 18 | `app/src/lib/features/resume/status.ts` | dòng 60–110 | 60–110 | 317 |
 
 ## Mục tiêu
 

@@ -1,3 +1,4 @@
+use crate::contracts::wiki::v1::Gender;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use uuid::Uuid;
@@ -32,6 +33,10 @@ pub enum Role {
     SpouseParent,
     /// Vợ chồng của con.
     ChildSpouse,
+    /// Mẹ kế, cha dượng.
+    StepParent,
+    /// Anh chị em của vợ chồng.
+    SpouseSibling,
 }
 /// Từ xưng hô, mỗi chữ chỉ có một giá trị.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
@@ -114,6 +119,54 @@ pub enum Term {
     DaughterInLaw,
     /// Con rể.
     SonInLaw,
+    /// Cha dượng.
+    StepFather,
+    /// Mẹ kế.
+    StepMother,
+    /// Anh chồng.
+    HusbandsOlderBrother,
+    /// Chị chồng.
+    HusbandsOlderSister,
+    /// Em chồng.
+    HusbandsYoungerSibling,
+    /// Anh vợ.
+    WifesOlderBrother,
+    /// Chị vợ.
+    WifesOlderSister,
+    /// Em vợ.
+    WifesYoungerSibling,
+}
+/// Người ở cuối một chặng là gì của người ở đầu chặng.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export, rename = "RelPathRole")]
+#[serde(rename_all = "snake_case")]
+pub enum PathRole {
+    /// Cha.
+    Father,
+    /// Mẹ.
+    Mother,
+    /// Cha hoặc mẹ, chưa rõ giới tính.
+    Parent,
+    /// Con.
+    Child,
+    /// Vợ hoặc chồng.
+    Spouse,
+    /// Anh chị em: lên rồi xuống qua cùng một người cha hay mẹ.
+    Sibling,
+}
+/// Một chặng của đường đi.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export, rename = "RelPathStep")]
+pub struct PathStep {
+    /// Vai so với người ở cuối chặng trước; chặng đầu thì so với người xem.
+    pub role: PathRole,
+    /// Hôn nhân hoặc việc nhận nuôi của chặng đã kết thúc tại mốc.
+    pub ended: bool,
+    /// Giới tính đã ghi của người ở cuối chặng.
+    #[ts(type = "\"male\" | \"female\" | \"other\" | null")]
+    pub gender: Option<Gender>,
+    /// Hồ sơ hiện hành của người ở cuối chặng.
+    pub profile_id: Uuid,
 }
 /// Vai gần nhất và mọi đường cùng vai.
 #[derive(Debug, PartialEq, Eq)]
@@ -134,6 +187,8 @@ pub struct Kin {
     pub certain: bool,
     /// Các đường ID quan hệ từ người xem.
     pub via: Vec<Vec<Uuid>>,
+    /// Đường đi của vai mẹ kế, cha dượng khi vai đó bị vai đang giữ che; còn lại thì rỗng.
+    pub extra_path: Vec<PathStep>,
 }
 /// Một người trong cây.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -144,6 +199,8 @@ pub struct FamilyMember {
     pub generation: i32,
     /// Nối được với người xem chỉ qua các cạnh chắc chắn.
     pub certain: bool,
+    /// Đường đi từ người xem, rỗng khi người này đã có vai hoặc ở quá bốn chặng.
+    pub path: Vec<PathStep>,
 }
 /// Một quan hệ trong cây.
 #[derive(Clone, Debug, PartialEq, Eq)]

@@ -1,9 +1,10 @@
-//! Hợp đồng IPC của Quan hệ, loại quan hệ, cây gia đình và nơi chốn (P-E36). Giữ nguyên lỗi của
-//! M3; mọi lệnh đọc chạy trong giao dịch chỉ đọc nên dùng được ở kho chỉ đọc, và vẫn đọc khi tắt
-//! Quan hệ. Tắt Wiki thì lệnh cần tên hồ sơ trả `contract.provider_off`.
+//! Hợp đồng IPC của Quan hệ, loại quan hệ, cây gia đình, nơi chốn (P-E36), cấp bậc và cây kỹ năng
+//! (P-E62). Giữ nguyên lỗi của M3; mọi lệnh đọc chạy trong giao dịch chỉ đọc nên dùng được ở kho
+//! chỉ đọc, và vẫn đọc khi tắt Quan hệ. Tắt Wiki thì lệnh cần tên hồ sơ trả
+//! `contract.provider_off`.
 use super::{
-    Bound, CreateRelationType, Period, Relation, RelationDetails, RemovalMode, Role, Span, Term,
-    UtcMs, direct::lists, invalid_fields,
+    Bound, CreateRelationType, PathStep, Period, Relation, RelationDetails, RemovalMode, Role,
+    Span, Term, UtcMs, direct::lists, invalid_fields,
 };
 use crate::{
     common::{
@@ -23,11 +24,15 @@ use std::collections::{BTreeSet, HashMap};
 use ts_rs::TS;
 use uuid::Uuid;
 
+mod ranks;
 mod read_models;
 mod relations;
+mod skills;
 mod types;
+pub use ranks::*;
 pub use read_models::*;
 pub use relations::*;
+pub use skills::*;
 pub use types::*;
 
 /// Hồ sơ hiện hành sau gộp, kèm tên để màn không phải gọi thêm.

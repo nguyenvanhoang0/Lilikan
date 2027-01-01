@@ -17,7 +17,7 @@
     type CheckSectionId,
     type WriteResult,
   } from "./check-book";
-  import { CHECK_KINDS } from "./check-items";
+  import { CHECK_KINDS, type CheckKind } from "./check-items";
   import {
     withoutKinds,
     type CheckReport,
@@ -30,6 +30,7 @@
     formatNumber,
     lengthText,
     paragraphList,
+    paragraphSpan,
     repeatText,
     scopeLabel,
     scopesOf,
@@ -38,6 +39,7 @@
     type WritingPlace,
   } from "./labels";
   import { limitsFor, type CheckLanguage } from "./limits";
+  import type { ActiveWalk } from "./live-text";
   import type { CheckRowData, TotalItem } from "./rows";
   import { PARAMS } from "../../types/gen/params";
   import {
@@ -65,8 +67,16 @@
     reviewCount?: number;
     // Trang chứa cột đã có dải báo tình trạng kho thì cột không vẽ lại.
     showNotice?: boolean;
-    // Khóa của dòng đang tô trên trang.
-    active?: string;
+    // Lỗi đọc điều đã bỏ qua: có thì chỉ hiện phần không cần tới nó (phiếu P-F79).
+    unread?: unknown;
+    onreread?: () => void;
+    // Lỗi đọc tên Wiki, nằm trong mục Từ khóa Wiki.
+    wikiError?: unknown;
+    onrereadwiki?: () => void;
+    // Dòng đang tô trên trang và lượt đi qua các chỗ của nó.
+    active?: ActiveWalk;
+    // Sang chỗ trước hay chỗ sau của dòng đang tô.
+    onstep?: (by: -1 | 1) => void;
     // Esc trong cột: thôi tô.
     onclear?: () => void;
     ongo: (key: string, paragraphNos: readonly number[]) => void;
@@ -85,7 +95,12 @@
     goal,
     reviewCount = 0,
     showNotice = true,
+    unread,
+    onreread,
+    wikiError,
+    onrereadwiki,
     active,
+    onstep,
     onclear,
     ongo,
     onopen,
@@ -106,6 +121,15 @@
     readonly rows: readonly PlacedRow[];
     readonly totals: readonly TotalItem[];
     readonly note: string;
+    // Loại báo đang tắt làm mục này trống; có thì `note` kèm nút bật lại.
+    readonly off?: readonly CheckKind[];
+    // Từ lặp chia hai nhóm: cụm từ rồi tới từ. Thiếu thì cả mục là một danh sách.
+    readonly groups?: readonly RowGroup[];
+  }
+
+  interface RowGroup {
+    readonly title: string;
+    readonly rows: readonly PlacedRow[];
   }
 
   const id = $props.id();
@@ -127,7 +151,7 @@
   const available = $derived(
     CHECK_SECTIONS.filter((section) =>
       section === "wiki"
-        ? wiki !== null
+        ? wiki !== null || wikiError !== undefined
         : section === "totals" || limits !== null,
     ),
   );
@@ -138,9 +162,112 @@
         (arranging || !book.hidden.includes(section)),
     ),
   );
+  const activeKey = $derived(active?.key);
+  const walking = $derived(active?.many === true);
+  const walkDone = $derived(walking && active?.total === 0);
   const sections = $derived(
-    report ? shownIds.map((section) => sectionOf(section, report)) : [],
+    report
+      ? shownIds.map((section) => keepActive(sectionOf(section, report)))
+      : [],
   );
+
+  // Dòng đang đi, như lần cuối bộ tính còn báo. Không phải `$state`: chỉ ghi và đọc khi tính lại `sections`.
+  let kept:
+    | {
+        readonly section: CheckSectionId;
+        readonly group: string;
+        readonly index: number;
+        readonly row: PlacedRow;
+      }
+    | undefined;
+
+  // Sửa vài chỗ thì bộ tính thôi báo, nhưng dòng đang đi vẫn ở đúng chỗ cũ tới khi đi hết (phiếu P-F79).
+  function keepActive(section: Section): Section {
+    const groups = section.groups ?? [{ title: "", rows: section.rows }];
+    for (const { title, rows } of groups) {
+      const index = rows.findIndex(({ key }) => key === activeKey);
+      if (index !== -1) {
+        kept = { section: section.id, group: title, index, row: rows[index] };
+        return section;
+      }
+    }
+    if (!walking || kept?.row.key !== activeKey || kept?.section !== section.id)
+      return section;
+    const { group, index, row } = kept;
+    const insert = (rows: readonly PlacedRow[]) =>
+      rows.toSpliced(index, 0, row);
+    const { groups: named, ...rest } = section;
+    const whole = { ...rest, note: "", off: undefined };
+    // Nhóm của dòng đã trống nên không còn trong danh sách nhóm.
+    if (!named) return { ...whole, rows: insert(section.rows) };
+    const own = named.some(({ title }) => title === group)
+      ? named
+      : [...named, { title: group, rows: [] }];
+    return {
+      ...whole,
+      rows: [...section.rows, row],
+      groups: own.map((item) =>
+        item.title === group ? { ...item, rows: insert(item.rows) } : item,
+      ),
+    };
+  }
+
+  const rowsOf = (section: Section): readonly PlacedRow[] =>
+    (section.groups ?? [section]).flatMap(({ rows }) =>
+      shownRows(
+        rows,
+        section.id === "wiki" ? WIKI_ROW_LIMIT : ROW_LIMIT,
+        book.expanded.includes(section.id),
+      ),
+    );
+  // Các dòng đang hiện: lượt ghi hỏng nằm ngay dưới dòng của nó, dòng không còn thì lên đầu cột (phiếu P-F79).
+  const visibleKeys = $derived(
+    new Set([
+      ...sections
+        .filter(({ id }) => !book.hidden.includes(id))
+        .flatMap((section) => rowsOf(section).map(({ key }) => key)),
+      ...(dismissedOpen ? book.dismissed.map((row) => row.id) : []),
+    ]),
+  );
+
+  // Dòng đang đi luôn thấy, kể cả khi thứ tự mới đẩy nó xuống dưới «Xem thêm».
+  const shownRows = (
+    rows: readonly PlacedRow[],
+    limit: number,
+    expanded: boolean,
+  ): readonly PlacedRow[] =>
+    expanded
+      ? rows
+      : rows.filter(({ key }, index) => index < limit || key === activeKey);
+
+  // «Đã sửa hết» ở lại đủ để đọc, như một thông báo ngắn, rồi dòng mới rời.
+  $effect(() => {
+    if (!walkDone) return;
+    const timer = globalThis.setTimeout(
+      () => onclear?.(),
+      PARAMS.cua_so.thong_bao_tu_an,
+    );
+    return () => globalThis.clearTimeout(timer);
+  });
+
+  // Đọc lại xong thì khối báo lỗi rời cây cùng nút Thử lại.
+  let reread: (() => unknown) | undefined;
+  function readAgain(
+    error: () => unknown,
+    run: (() => void) | undefined,
+  ): void {
+    reread = error;
+    run?.();
+  }
+  $effect(() => {
+    void [unread, wikiError, report];
+    if (!report || !reread || reread() !== undefined) return;
+    reread = undefined;
+    const page = root?.ownerDocument;
+    // Tác giả đã sang chỗ khác trong lúc chờ thì thôi.
+    if (page?.activeElement === page?.body)
+      root?.querySelector<HTMLElement>("[data-arrange]")?.focus();
+  });
 
   // Chỉ báo xong sau khi kho đã nhận. Lượt hỏng hiện ở đầu cột; cột không còn mở thì báo bằng thông báo ngắn.
   async function announce(
@@ -220,6 +347,7 @@
       ...text,
       key: finding.key,
       places: finding.places.join(" · "),
+      hint: t("writing_checks.repeat.go"),
       paragraphNos: finding.paragraphNos,
       actions: [
         {
@@ -282,7 +410,8 @@
   function wikiRows(current: CheckReport, names: WikiNames): PlacedRow[] {
     const dismissed = book.dismissed.map(({ key }) => key);
     const pending = candidateRows(current, names).filter(
-      ({ candidate }) => !dismissed.includes(candidateKey(candidate.id)),
+      ({ candidate }) =>
+        unread === undefined && !dismissed.includes(candidateKey(candidate.id)),
     );
     return [
       ...pending.map(({ candidate, entry, match }): PlacedRow => {
@@ -294,16 +423,20 @@
           title: t("writing_checks.wiki.pending", params),
           detail: t("writing_checks.wiki.pending_detail", {
             kind: entry.kind,
-            paragraphs: match.paragraphNo,
+            paragraphs: match.paragraphNos[0],
           }),
           dot: "pending",
-          paragraphNos: [match.paragraphNo],
+          paragraphNos: match.paragraphNos.slice(0, 1),
           actions: [
             {
               label: t("writing_checks.wiki.link"),
               name: t("writing_checks.wiki.link_name", params),
               ...locked,
-              run: () => onlink(candidate, entry),
+              run: () => {
+                // Dòng này sắp thành tên đã nhận, không phải đang sửa dở.
+                onclear?.();
+                onlink(candidate, entry);
+              },
             },
             {
               label: t("writing_checks.dismiss"),
@@ -327,9 +460,12 @@
           name: entry.name,
           count: match.ranges.length,
         }),
-        detail: entry.kind,
+        detail: t("writing_checks.wiki.mention_detail", {
+          kind: entry.kind,
+          paragraphs: paragraphSpan(match.paragraphNos),
+        }),
         dot: "entry",
-        paragraphNos: [match.paragraphNo],
+        paragraphNos: match.paragraphNos,
         actions: [
           {
             label: t("writing_checks.wiki.open"),
@@ -401,22 +537,47 @@
       return {
         ...base,
         rows,
-        note: rows.length === 0 ? t("writing_checks.wiki.none") : "",
+        note:
+          rows.length === 0 && wikiError === undefined
+            ? t("writing_checks.wiki.none")
+            : "",
       };
     }
+    if (unread !== undefined)
+      return {
+        ...base,
+        totals: section === "length" ? lengthTotals(current) : [],
+        note: t("writing_checks.unread.section"),
+      };
     if (section === "repeat") {
-      const rows = current.repeats.map(repeatRow);
+      const [phrases, words] = [true, false].map((phrase) =>
+        current.repeats
+          .filter((finding) => finding.phrase === phrase)
+          .map(repeatRow),
+      );
+      const rows = [...phrases, ...words];
       return {
         ...base,
         rows,
-        note:
-          rows.length === 0 && limits && !book.off.includes("word_repeat")
-            ? t("writing_checks.repeat.none", {
-                count: limits.repeatCount,
-                window: limits.repeatWindow,
-                unit,
-              })
-            : "",
+        // Chỉ có từ thì tên mục đã nói đúng điều đó.
+        ...(phrases.length > 0 && {
+          groups: [
+            { title: t("writing_checks.kind.phrase_repeat"), rows: phrases },
+            { title: t("writing_checks.kind.word_repeat"), rows: words },
+          ].filter((group) => group.rows.length > 0),
+        }),
+        ...(rows.length === 0 &&
+          limits &&
+          emptyNote(
+            ["word_repeat", "phrase_repeat"],
+            "writing_checks.repeat.off",
+            (key) => key.startsWith("repeat:"),
+            t("writing_checks.repeat.none", {
+              count: limits.repeatCount,
+              window: limits.repeatWindow,
+              unit,
+            }),
+          )),
       };
     }
     const rows = current.lengths.map(lengthRow);
@@ -424,16 +585,77 @@
       ...base,
       rows,
       totals: lengthTotals(current),
-      note:
-        rows.length === 0 && limits && !book.off.includes("long")
-          ? t("writing_checks.length.none", {
-              sentence: limits.sentenceOver,
-              paragraph: limits.paragraphOver,
-              unit,
-            })
-          : "",
+      ...(rows.length === 0 &&
+        limits &&
+        emptyNote(
+          ["long", "same_start"],
+          "writing_checks.length.off",
+          (key) => /^(?:sentence|paragraph|start):/.test(key),
+          t("writing_checks.length.none", {
+            sentence: limits.sentenceOver,
+            paragraph: limits.paragraphOver,
+            unit,
+          }),
+        )),
     };
   }
+
+  // Mục trống vì tác giả đã tắt hay đã bỏ qua thì nói đúng như vậy, không nói là bài không có. Loại đầu của `kinds`
+  // là loại mà câu «không có» nói tới.
+  function emptyNote(
+    kinds: readonly CheckKind[],
+    offKey: string,
+    mine: (key: string) => boolean,
+    none: string,
+  ): Pick<Section, "note" | "off"> {
+    if (book.off.includes(kinds[0]))
+      return {
+        note: t(offKey),
+        off: kinds.filter((kind) => book.off.includes(kind)),
+      };
+    const count = book.dismissed.filter(({ key }) => mine(key)).length;
+    return {
+      note:
+        count > 0 ? t("writing_checks.none_but_dismissed", { count }) : none,
+    };
+  }
+
+  // Nút «Bật lại» rời cây sau khi bấm.
+  async function turnOn(
+    section: CheckSectionId,
+    kinds: readonly CheckKind[],
+  ): Promise<void> {
+    for (const kind of kinds) book.setOff(kind, false);
+    await tick();
+    (
+      root?.querySelector<HTMLElement>(
+        `[data-check-section="${section}"] [data-go]`,
+      ) ?? root?.querySelector<HTMLElement>("[data-arrange]")
+    )?.focus();
+  }
+
+  // Câu cuối cột chỉ nói các ngưỡng đang dùng.
+  const limitsNote = $derived.by(() => {
+    if (!limits || !language) return t("writing_checks.limits.none");
+    const parts = [
+      ...(book.off.includes("word_repeat") ? [] : ["repeat"]),
+      ...(book.off.includes("long") ? [] : ["long"]),
+    ];
+    if (parts.length === 0) return "";
+    return t(
+      parts.length === 2
+        ? "writing_checks.limits"
+        : `writing_checks.limits.only_${parts[0]}`,
+      {
+        repeat: limits.repeatCount,
+        window: limits.repeatWindow,
+        sentence: limits.sentenceOver,
+        paragraph: limits.paragraphOver,
+        unit,
+        language: t(`writing_checks.limits.${language}`),
+      },
+    );
+  });
 
   const goalPercent = $derived(
     report && goal ? Math.round((report.totals.words / goal) * 100) : 0,
@@ -472,7 +694,7 @@
     element?.closest<HTMLElement>("[data-check-row]")?.dataset.checkRow;
 
   $effect.pre(() => {
-    void [report, book.dismissed, wiki];
+    void [report, book.dismissed, wiki, activeKey];
     const active = root?.ownerDocument.activeElement;
     const key = root?.contains(active ?? null) ? keyOf(active) : undefined;
     held =
@@ -482,7 +704,7 @@
   });
 
   $effect(() => {
-    void [report, book.dismissed, wiki];
+    void [report, book.dismissed, wiki, activeKey];
     const page = root?.ownerDocument;
     const wanted = restored;
     restored = undefined;
@@ -496,6 +718,22 @@
     target?.focus();
   });
 </script>
+
+{#snippet failed(failure: FailedWrite)}
+  <div data-check-failure>
+    <ErrorState
+      error={failure.error}
+      message={`${failedText(failure.kind, failure.title)} ${errorText(failure.error)}`}
+      onretry={() => void retry(failure)}
+    />
+  </div>
+{/snippet}
+
+{#snippet failuresOf(key: string)}
+  {#each book.failures.filter(({ rowKey }) => rowKey === key) as failure (failure.id)}
+    {@render failed(failure)}
+  {/each}
+{/snippet}
 
 <!-- Các nút trong cột nhận phím; Esc chỉ được giữ lại khi đang có chỗ tô. -->
 <div
@@ -512,14 +750,8 @@
   data-writing-checks
 >
   {#if showNotice}<ViewStateNotice state={situation} />{/if}
-  {#each book.failures as failure (failure.id)}
-    <div data-check-failure>
-      <ErrorState
-        error={failure.error}
-        message={`${failedText(failure.kind, failure.title)} ${errorText(failure.error)}`}
-        onretry={() => void retry(failure)}
-      />
-    </div>
+  {#each book.failures.filter(({ rowKey }) => !visibleKeys.has(rowKey)) as failure (failure.id)}
+    {@render failed(failure)}
   {/each}
   {#if situation === "loading" || !report}
     <LoadingState />
@@ -542,7 +774,11 @@
           <Checkbox
             label={t(`writing_checks.kind.${kind}`)}
             checked={!book.off.includes(kind)}
-            onchange={(checked: boolean) => book.setOff(kind, !checked)}
+            onchange={(checked: boolean) => {
+              // Tắt loại nào thì dòng đang đi của loại đó cũng rời.
+              if (!checked) onclear?.();
+              book.setOff(kind, !checked);
+            }}
           />
         {/each}
       </fieldset>
@@ -553,7 +789,14 @@
         {@const hidden = book.hidden.includes(section.id)}
         {@const limit = section.id === "wiki" ? WIKI_ROW_LIMIT : ROW_LIMIT}
         {@const expanded = book.expanded.includes(section.id)}
-        {@const rows = expanded ? section.rows : section.rows.slice(0, limit)}
+        {@const groups = section.groups ?? [{ title: "", rows: section.rows }]}
+        {@const rest = groups.reduce(
+          (sum, group) =>
+            sum +
+            group.rows.length -
+            shownRows(group.rows, limit, false).length,
+          0,
+        )}
         <section
           aria-labelledby={`${id}-${section.id}`}
           data-check-section={section.id}
@@ -617,22 +860,56 @@
                 <i style:inline-size={`${Math.min(goalPercent, 100)}%`}></i>
               </div>
             {/if}
-            {#if section.note}<p>{section.note}</p>{/if}
-            {#if section.rows.length > 0}
-              <ul>
-                {#each rows as row (row.key)}
-                  <CheckRow
-                    {row}
-                    asking={asking === row.key}
-                    active={active === row.key}
-                    ongo={() => ongo(row.key, row.paragraphNos)}
-                    onask={(open: boolean) =>
-                      (asking = open ? row.key : undefined)}
-                  />
-                {/each}
-              </ul>
+            {#if section.id === "wiki" && wikiError !== undefined}
+              <ErrorState
+                error={wikiError}
+                message={`${t("writing_checks.failed.wiki")} ${errorText(wikiError)}`}
+                onretry={() => readAgain(() => wikiError, onrereadwiki)}
+              />
             {/if}
-            {#if section.rows.length > limit}
+            {#if section.note}
+              <p>
+                {section.note}
+                {#if section.off}
+                  <button
+                    type="button"
+                    class="again"
+                    onclick={() => void turnOn(section.id, section.off ?? [])}
+                  >
+                    {t("writing_checks.turn_on")}
+                  </button>
+                {/if}
+              </p>
+            {/if}
+            {#each groups as group, order (group.title)}
+              {#if group.rows.length > 0}
+                {#if group.title}
+                  <h4 id={`${id}-${section.id}-${order}`}>{group.title}</h4>
+                {/if}
+                <ul
+                  aria-labelledby={group.title
+                    ? `${id}-${section.id}-${order}`
+                    : undefined}
+                >
+                  {#each shownRows(group.rows, limit, expanded) as row (row.key)}
+                    <CheckRow
+                      {row}
+                      asking={asking === row.key}
+                      active={active?.key === row.key ? active : undefined}
+                      {onstep}
+                      ongo={() => ongo(row.key, row.paragraphNos)}
+                      onask={(open: boolean) =>
+                        (asking = open ? row.key : undefined)}
+                    >
+                      {#snippet failure()}{@render failuresOf(
+                          row.key,
+                        )}{/snippet}
+                    </CheckRow>
+                  {/each}
+                </ul>
+              {/if}
+            {/each}
+            {#if rest > 0}
               <button
                 type="button"
                 class="more"
@@ -642,7 +919,7 @@
                 {expanded
                   ? t("writing_checks.less")
                   : t("writing_checks.more", {
-                      count: section.rows.length - limit,
+                      count: rest,
                     })}
               </button>
             {/if}
@@ -650,7 +927,16 @@
         </section>
       {/each}
     </div>
-    {#if book.dismissed.length > 0}
+    {#if unread !== undefined}
+      <section data-check-dismissed>
+        <h3>{t("writing_checks.unread.title")}</h3>
+        <ErrorState
+          error={unread}
+          message={`${t("writing_checks.failed.dismissed")} ${errorText(unread)}`}
+          onretry={() => readAgain(() => unread, onreread)}
+        />
+      </section>
+    {:else if book.dismissed.length > 0}
       <section data-check-dismissed>
         <h3>
           <button
@@ -687,7 +973,9 @@
                     },
                   ],
                 }}
-              />
+              >
+                {#snippet failure()}{@render failuresOf(row.id)}{/snippet}
+              </CheckRow>
             {/each}
           </ul>
         {/if}
@@ -699,20 +987,7 @@
         <span aria-hidden="true">›</span>
       </button>
     {/if}
-    <p data-check-limits>
-      {#if limits && language}
-        {t("writing_checks.limits", {
-          repeat: limits.repeatCount,
-          window: limits.repeatWindow,
-          sentence: limits.sentenceOver,
-          paragraph: limits.paragraphOver,
-          unit,
-          language: t(`writing_checks.limits.${language}`),
-        })}
-      {:else}
-        {t("writing_checks.limits.none")}
-      {/if}
-    </p>
+    {#if limitsNote}<p data-check-limits>{limitsNote}</p>{/if}
   {/if}
 </div>
 
@@ -831,7 +1106,7 @@
   .chip {
     min-block-size: calc(var(--space-5) + var(--space-1));
     padding-inline: var(--space-3);
-    border: var(--border-width) solid var(--color-line);
+    border: var(--border-width) solid var(--color-control-line);
     border-radius: var(--radius-pill);
     background: var(--color-paper);
   }
@@ -852,7 +1127,7 @@
   .step {
     inline-size: var(--control-height);
     block-size: var(--control-height);
-    border: var(--border-width) solid var(--color-line);
+    border: var(--border-width) solid var(--color-control-line);
     background: var(--color-paper);
   }
 
@@ -874,6 +1149,31 @@
     display: block;
     block-size: 100%;
     background: var(--color-accent);
+  }
+
+  /* Chế độ tương phản của Windows bỏ màu nền tự đặt. */
+  @media (forced-colors: active) {
+    .bar {
+      border: var(--border-width) solid CanvasText;
+    }
+
+    .bar i {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+  }
+
+  h4 {
+    margin: var(--space-2) 0 0;
+    font-size: var(--font-size-secondary);
+    font-weight: var(--font-weight-strong);
+    line-height: var(--line-height-secondary);
+  }
+
+  .again {
+    min-block-size: calc(var(--space-5) + var(--space-1));
+    padding-inline: var(--space-1);
+    color: var(--color-accent);
   }
 
   .more {
@@ -908,5 +1208,31 @@
     padding: var(--space-1) var(--space-3);
     border: var(--border-width) solid var(--color-line);
     text-align: start;
+  }
+
+  /* Trang viết nằm ngoài cột nên lớp tô phải là lớp chung. */
+  :global(.ProseMirror .check-hit) {
+    border-radius: var(--border-width);
+    background: var(--color-find);
+  }
+
+  :global(.ProseMirror .check-here) {
+    background: var(--color-find-current);
+    color: var(--color-on-find-current);
+  }
+
+  /* Chế độ tương phản của Windows bỏ màu nền tự đặt. */
+  @media (forced-colors: active) {
+    :global(.ProseMirror .check-hit) {
+      forced-color-adjust: none;
+      background: Mark;
+      color: MarkText;
+    }
+
+    :global(.ProseMirror .check-here) {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
   }
 </style>

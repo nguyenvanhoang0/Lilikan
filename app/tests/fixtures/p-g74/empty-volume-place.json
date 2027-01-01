@@ -1,0 +1,112 @@
+{
+  "cases": [
+    {
+      "name": "1: a later volume was written first",
+      "volumes": 3,
+      "before": "a3 b3 c3 d3 e3 f3 g3 h3 i3 j3",
+      "target": 1,
+      "after": "new1 a3 b3 c3 d3 e3 f3 g3 h3 i3 j3"
+    },
+    {
+      "name": "2: after the last chapter of the volume before",
+      "volumes": 3,
+      "before": "a1 b1 c1 d3 e3",
+      "target": 2,
+      "after": "a1 b1 c1 new2 d3 e3"
+    },
+    {
+      "name": "2: the nearest volume before, not the first one",
+      "volumes": 5,
+      "before": "a1 b2 c5",
+      "target": 4,
+      "after": "a1 b2 new4 c5"
+    },
+    {
+      "name": "2: the last volume",
+      "volumes": 3,
+      "before": "a1 b2 x",
+      "target": 3,
+      "after": "a1 b2 new3 x"
+    },
+    {
+      "name": "3: right before the first chapter of the volume after",
+      "volumes": 3,
+      "before": "x a2 b3",
+      "target": 1,
+      "after": "x new1 a2 b3"
+    },
+    {
+      "name": "3: the nearest volume after, not the first told",
+      "volumes": 3,
+      "before": "a3 b2",
+      "target": 1,
+      "after": "a3 new1 b2"
+    },
+    {
+      "name": "4: every volume is empty",
+      "volumes": 2,
+      "before": "x y",
+      "target": 1,
+      "after": "x y new1"
+    },
+    {
+      "name": "4: the story has no chapter",
+      "volumes": 2,
+      "before": "",
+      "target": 2,
+      "after": "new2"
+    },
+    {
+      "name": "5: the volume before is scattered",
+      "volumes": 3,
+      "before": "a1 b3 c1 d3",
+      "target": 2,
+      "after": "a1 b3 c1 new2 d3"
+    },
+    {
+      "name": "5: the volume after is scattered",
+      "volumes": 2,
+      "before": "x a2 y b2",
+      "target": 1,
+      "after": "x new1 a2 y b2"
+    },
+    {
+      "name": "5: the telling order already differs from the volume list",
+      "volumes": 3,
+      "before": "a3 b1",
+      "target": 2,
+      "after": "a3 b1 new2"
+    },
+    {
+      "name": "8: the target only has archived chapters",
+      "volumes": 2,
+      "before": "a1 b2",
+      "archived": "a",
+      "target": 1,
+      "after": "new1 b2"
+    },
+    {
+      "name": "8: the volume before only has archived chapters",
+      "volumes": 4,
+      "before": "a1 b2 c4",
+      "archived": "b",
+      "target": 3,
+      "after": "a1 new3 c4"
+    },
+    {
+      "name": "8: the volume after only has archived chapters",
+      "volumes": 3,
+      "before": "a2 x b3",
+      "archived": "a",
+      "target": 1,
+      "after": "x new1 b3"
+    },
+    {
+      "name": "a volume with chapters keeps its own end",
+      "volumes": 2,
+      "before": "a1 b2",
+      "target": 1,
+      "after": "a1 new1 b2"
+    }
+  ]
+}

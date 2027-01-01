@@ -15,6 +15,8 @@ export interface CheckRowData {
   readonly detail: string;
   // Từng chỗ lặp kèm tiếng bên cạnh, ở dòng riêng (phiếu P-E27).
   readonly places?: string;
+  // Chú giải của phần chữ bấm được.
+  readonly hint?: string;
   readonly dot?: "entry" | "pending";
   readonly actions: readonly RowAction[];
   // Có câu hỏi thì lệnh cuối mở hộp hỏi phạm vi thay vì chạy ngay.
