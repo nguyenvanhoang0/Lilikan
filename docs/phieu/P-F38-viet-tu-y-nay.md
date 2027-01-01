@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Ý tưởng, Soạn thảo.
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 22:00. Tách 30/12 từ [P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) theo mô phỏng [#1318](https://github.com/nguyenvanhoang0/Lilikan/pull/1318). TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 8, 11. TL sửa 31/12 theo mô phỏng [#1537](https://github.com/nguyenvanhoang0/Lilikan/pull/1537). TL chốt 31/12 theo mô phỏng vòng 2 [#1551](https://github.com/nguyenvanhoang0/Lilikan/pull/1551). TL sửa 31/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0430.md). TL sửa 31/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1930.md). TL sửa 1/1 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1330.md).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1551 đã duyệt 31/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1551 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) đã gộp #1364) ([P-G75](P-G75-nhap-co-y-tuong-vao-truyen-duoc.md) đã gộp #1752); **Mở khóa** —
 
 ## Mục lục đọc
@@ -84,13 +84,13 @@ Dùng đúng lệnh sao chép sẵn có, không sửa lõi. `VaultSharing.svelte
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca, qua lệnh thật ở ca 1, 6.
+- [x] Mọi ca của Bảng ca, qua lệnh thật ở ca 1, 6.
 - [ ] **Người kiểm:** xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -100,4 +100,16 @@ Dùng chung và sao chép ý Dùng chung ([P-F12](P-F12-dung-y-cua-thu-vien-tron
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc 11/11.** Đọc thêm: `uses.rs`, `copy.rs`, `m01_idea/mod.rs`, `n3_editor/mod.rs` (phần tạo và ghi Doc), `idea-editor.svelte.ts`, `VaultUses.svelte`, hai cầu mẫu `sample-ideas.ts`, `sample-commands.ts` (chỗ nối lệnh và dựng ca).
+- **Đã xong:** lệnh `idea_draft_create`; N3 thêm `create_filled_draft`; nút «Viết từ ý này» và ⋯ ở đầu cột chi tiết; con trỏ ở cuối qua `workspace/caret-request.ts`; Phần 2.
+- **Kiểm:** ô Bảng ca → bộ thử, kết quả và các lượt cố ý làm hỏng mã: thân PR. Lõi và cầu mẫu chạy cùng `app/tests/fixtures/p-f38/draft-steps.json`.
+- **Chỗ lệch bản sao:** A26 chưa vẽ nút, hộp chọn nơi viết và ⋯ ở cột chi tiết; dựng theo phiếu. Nút đặt ngay dưới ô nội dung. Nợ hình: `docs/phat-trien/no-hinh/P-F38.md`.
+- **Chọn cách hẹp:**
+  - Ý tưởng tắt ở nơi chứa ý thì lõi cũng trả `module.off`, như mọi lượt ghi nơi dùng.
+  - Tiêu đề ý có tab hay xuống dòng thì tên bản thảo thay bằng dấu cách.
+  - Mất phản hồi, sửa ý rồi bấm lại là lượt mới: bản thảo mang chữ mới, lượt trước có thể đã để lại một bản.
+  - ⋯ của ý Dùng chung có thêm «Dùng trong Truyện…».
+- **Sửa kèm:** cột chi tiết dài thì ô Vòng đời bị ép thấp; nay giữ đủ chiều cao.
+- **Câu hỏi cho TL:** không có.
+- **Còn mở:** ô Người kiểm.
+- **Tiêu hao:** một phiên; không đo được % hạn mức.
