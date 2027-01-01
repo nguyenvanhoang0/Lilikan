@@ -103,7 +103,11 @@ test("the sample bridge answers like the real vault", async () => {
       other_names,
     }),
   );
-  assert.deepEqual(JSON.parse(text), core.expect);
+  const actual = JSON.parse(text);
+  // Lõi không hứa thứ tự giữa hai cách dịch cùng tên gốc, nên hai bên cùng so theo nhãn mục.
+  for (const { terms } of [actual.first, actual.ja])
+    terms.sort((a, b) => a.term_id.localeCompare(b.term_id));
+  assert.deepEqual(actual, core.expect);
 });
 
 // Truyện có ba ngôn ngữ đích, mỗi bảng `size` thuật ngữ, mỗi hồ sơ một thuật ngữ ở mỗi bảng.

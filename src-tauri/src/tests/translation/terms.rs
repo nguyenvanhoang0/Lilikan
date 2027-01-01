@@ -223,7 +223,14 @@ fn language_names_of_a_profile_match_the_sample_bridge() {
     for (id, name) in names {
         text = text.replace(&id, &name);
     }
-    let actual: Value = serde_json::from_str(&text).unwrap();
+    let mut actual: Value = serde_json::from_str(&text).unwrap();
+    // Cùng tên gốc thì lõi xếp theo `term_id` ngẫu nhiên, nên so theo nhãn mục.
+    for list in ["first", "ja"] {
+        actual[list]["terms"]
+            .as_array_mut()
+            .unwrap()
+            .sort_by_key(|term| term["term_id"].as_str().unwrap().to_owned());
+    }
     assert_eq!(actual, file["expect"], "{actual:#}");
 }
 
