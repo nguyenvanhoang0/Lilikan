@@ -2,22 +2,26 @@
 
 - **Tạo lúc** 2027-01-02 00:44 (UTC+07:00)
 - **Ảnh hưởng đến** Người viết trên hai máy.
-- **Bản sửa của** Không có. [#1866](https://github.com/nguyenvanhoang0/Lilikan/pull/1866): câu 1, 2 của báo cáo duyệt và mục Nên sửa thứ nhất.
+- **Bản sửa của** Không có. [#1866](https://github.com/nguyenvanhoang0/Lilikan/pull/1866): câu 1, 2 của báo cáo duyệt và mục Nên sửa thứ nhất. TL sửa 2/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0130.md). TL sửa 1/1 theo mô phỏng [#1929](https://github.com/nguyenvanhoang0/Lilikan/pull/1929).
 
-- **Làn** A · **Bước** Đợt 4 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2) · **Trạng thái** cho · **Nhận** —
+- **Làn** A · **Bước** Đợt 4 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2) · **Mô phỏng** #1929 cần vòng 2 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-C46](P-C46-nhap-goi-khong-quet-ca-kho.md), [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md); **Mở khóa** —
 
 ## Mục lục đọc
 
-**1 mục · khoảng 300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K38`; không mở cả tệp. Đọc đủ 1/1 mục trước khi sửa, ghi "Đã đọc 1/1" vào Bàn giao.
+**5 mục · khoảng 900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K38`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 740–830 | 740–830 | 327 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 540–585 | 540–585 | 171 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1342–1375 | 1342–1375 | 105 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 76–107 | 76–107 | 200 |
+| 5 | `src-tauri/src/import_export.rs` | dòng 312–334 | 312–334 | 105 |
 
 ## Mục tiêu
 
-Ở nhà xóa Quyển 2 và đưa các Chương lên Truyện. Trên máy xách tay viết thêm Chương 31 trong chính Quyển 2. Mang gói về nhập: Chương 31 vào Truyện, đứng cuối, có câu «Quyển 2 không còn ở máy này nên Chương 31 đứng ngoài Quyển». Nay cả lượt nhập báo `io.unreadable`, không nhập được gì và không có mục nào để chọn cho qua.
+Ở nhà xóa Quyển 2 và đưa các Chương lên Truyện. Trên máy xách tay viết thêm Chương 31 trong chính Quyển 2. Mang gói về nhập: Chương 31 vào Truyện, ngay sau Chương 30, có câu «Quyển 2 không còn ở máy này nên Chương 31 đứng ngoài Quyển». Nay cả lượt nhập báo `io.unreadable`, không nhập được gì và không có mục nào để chọn cho qua.
 
 ## Bất biến
 
@@ -29,21 +33,27 @@
 
 | # | Tình huống | Ngắt | Được |
 |---|---|---|---|
-| 1 | Ca ở Mục tiêu | — | như Mục tiêu |
+| 1 | Ca ở Mục tiêu, kể cả khi ở nhà còn Quyển 3 đứng sau | — | như Mục tiêu: giữ chỗ theo thứ tự kể của gói |
+| 1b | Viết thêm một **bản thảo** trong Quyển 2 ở máy kia | — | bản thảo về cấp Truyện, có tên trong xem trước và kết quả; nay hỏng cả lượt như ca 1 |
+| 1c | Ba Chương cùng Quyển đã xóa; Quyển đó chưa đặt tên | — | gộp một câu, kê đủ Chương theo thứ tự kể; «Một Quyển đã xóa…» khi không có tên |
 | 2 | Quyển đang ở Lưu trữ, không phải xóa | — | như nay |
 | 3 | Chương từ bản thảo, chọn Nhận, Quyển đã xóa | — | nhận được, như ca 1; nay xem trước nói được mà bấm thì hỏng |
 | 4 | Bản thảo ở nhà đã thành Chương, sửa và đánh dấu «Sẵn sàng» ở máy kia; Nhận | — | nhãn đi theo: máy này chưa có Chương đó nên không có gì để giữ |
 | 5 | Như 4, nhãn có nơi đăng (`pub_readiness`) | — | đi theo cùng; nay làm gãy lượt nhập |
-| 6 | Hoàn tác lượt nhập; nhập lại cùng gói | giữa lượt ghi | như trước; không nhân đôi |
-| 7 | Xem trước | — | nêu Chương sẽ đứng ngoài Quyển trước khi bấm |
+| 5b | Chương **thường** nhận chữ mới từ gói, nhãn kèm nơi đăng gắn với chữ mới đó; ở máy này chưa có nhãn | — | nhãn và nơi đăng đi theo; đã có nhãn thì giữ nhãn của máy và bỏ nơi đăng đi kèm, nêu tên trong kết quả |
+| 5c | Nhãn gắn với mốc cũ hơn mốc đang viết của gói | — | bỏ nhãn đó, nêu tên trong kết quả |
+| 6 | Ngắt giữa lượt ghi rồi chạy tiếp; nhập lại cùng gói | giữa hai lô | không nhân đôi; Chương 31 không hiện thành mục khác nhau chỉ vì gói còn ghi Quyển 2 |
+| 7 | Xem trước | — | nêu Chương, bản thảo sẽ đứng ngoài Quyển trước khi bấm; màn kết quả nêu lại |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/import/` và bộ thử; `src-tauri/src/tests/`; `app/src/lib/features/transfer/`, `app/src/lib/i18n/vi.json` (một câu), `app/tests/`; tệp sinh. Không migration, không lệnh mới.
+`crates/lilikan-core/src/foundation/n1_vault/import/` và bộ thử; `src-tauri/src/import_export.rs`, `src-tauri/src/tests/`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (trường mới của xem trước và kết quả, phiếu cho phép); `app/src/lib/features/transfer/` (cả `vi.json` của nó), `app/src/lib/bridge/sample-import.ts`, `app/tests/`; tệp sinh. Không migration, không lệnh mới.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4). Cùng cách P-M87 đã chọn cho hồ sơ của Quyển đã xóa.
+- Xem trước và kết quả thêm `detached`: danh sách Chương, bản thảo kèm tên Quyển đã xóa. Khóa thứ tự giữ nguyên của gói, chỉ bỏ Quyển, nên không phải tính khóa mới.
+- Chương nhận từ gói có mốc **mới sinh** ở máy này: `work_progress.revision_id` phải trỏ sang mốc đó, kể cả khi chạy tiếp giữa hai lô; để nguyên mã của gói là vỡ khóa ngoại.
 - TL trả lời hai câu còn lại của #1866: bản ghi mô-đun gắn vào Chương mà tác giả Giữ thì vẫn từ chối và nêu tên Chương như nay; kho hỏng sẵn từ trước thì chấp nhận giới hạn đã ghi.
 
 ## Miền hỗ trợ
@@ -64,7 +74,7 @@
 
 ## Không làm
 
-Đổi màn xem trước ngoài câu ở ca 7.
+Đổi màn xem trước, màn kết quả ngoài các câu ở Bảng ca.
 
 ## Bàn giao
 
