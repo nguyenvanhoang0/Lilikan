@@ -661,7 +661,11 @@ impl WikiProvider<Transaction<'_>> for Family {
                 title: "Test".into(),
                 summary: None,
                 names: vec![],
-                gender: self.gender[self.index(id)],
+                gender: self
+                    .ids
+                    .iter()
+                    .position(|&p| p == id)
+                    .and_then(|i| self.gender[i]),
                 types: vec![
                     if id == self.ids[9] {
                         "place"
@@ -721,3 +725,5 @@ impl WikiProvider<Transaction<'_>> for Family {
 mod before_story;
 mod gaps;
 mod moments;
+mod paths;
+mod timing;

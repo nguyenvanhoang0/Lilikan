@@ -59,11 +59,15 @@ export function moveChapters<T extends Placed>(
     .filter((item) => moving.has(item.chapter_id))
     .map(placed);
   const rest = chapters.filter((item) => !moving.has(item.chapter_id));
-  const at = insertionIndex(rest, place);
+  const at = placeIndex(rest, place);
   return [...rest.slice(0, at), ...moved, ...rest.slice(at)];
 }
 
-function insertionIndex(rest: readonly Placed[], place: Place): number {
+// Vị trí chen vào `rest`, danh sách không còn Chương đang dời.
+export function placeIndex(
+  rest: readonly Pick<Placed, "chapter_id">[],
+  place: Place,
+): number {
   if (typeof place === "string") return rest.length;
   const anchor = "before" in place ? place.before : place.after;
   const index = rest.findIndex((item) => item.chapter_id === anchor);
@@ -84,6 +88,29 @@ export function lastPlace(
     (item) => item.volume_id === volume && !ids.includes(item.chapter_id),
   );
   return last ? { after: last.chapter_id } : "keep";
+}
+
+// Chỗ của Chương trong một Quyển theo thứ tự Quyển, y như `volume_end` của lõi (phiếu P-G74): sau Chương cuối của
+// chính Quyển đó; Quyển trống thì sau Chương cuối của Quyển gần nhất phía trước đã có Chương, không có thì ngay
+// trước Chương đầu của Quyển gần nhất phía sau, mọi Quyển đều trống thì cuối Truyện. «Cuối», «đầu» tính theo thứ
+// tự kể; `chapters` là các Chương không ở Lưu trữ, `ids` là các Chương đang dời.
+export function volumeOrderPlace(
+  volumes: readonly { readonly volume_id: string }[],
+  chapters: readonly Pick<Placed, "chapter_id" | "volume_id">[],
+  ids: readonly ChapterId[],
+  volume: string,
+): Place {
+  const rest = chapters.filter((item) => !ids.includes(item.chapter_id));
+  const at = volumes.findIndex((item) => item.volume_id === volume);
+  for (const { volume_id } of volumes.slice(0, at + 1).reverse()) {
+    const last = rest.findLast((item) => item.volume_id === volume_id);
+    if (last) return { after: last.chapter_id };
+  }
+  for (const { volume_id } of volumes.slice(at + 1)) {
+    const first = rest.find((item) => item.volume_id === volume_id);
+    if (first) return { before: first.chapter_id };
+  }
+  return "end";
 }
 
 export interface NumberChange {

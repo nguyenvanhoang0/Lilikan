@@ -18,8 +18,8 @@
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 560–580 | 560–580 | 88 |
 | 4 | `docs/phat-trien/sqlite/journal/nen/0001_n6_bo_ghi_phien.sql` | dòng 1–30 | 1–30 | 199 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications/coverage.rs` | dòng 1–113 | 1–113 | 411 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 350–391 | 350–391 | 144 |
-| 7 | `src-tauri/src/vault/restore.rs` | dòng 20–90 | 20–90 | 277 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 350–391 | 350–391 | 143 |
+| 7 | `src-tauri/src/vault/restore.rs` | dòng 20–90 | 20–90 | 276 |
 | 8 | `src-tauri/src/backup.rs` | dòng 92–240 | 92–240 | 531 |
 | 9 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 120–186 | 120–186 | 264 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 48–90 | 48–90 | 155 |

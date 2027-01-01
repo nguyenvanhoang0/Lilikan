@@ -3,4 +3,4 @@
 /**
  * Vai theo thứ tự ưu tiên của P-M71.
  */
-export type RelKinRole = "parent" | "child" | "spouse" | "sibling" | "grandparent" | "grandchild" | "parent_sibling" | "parent_sibling_spouse" | "cousin" | "sibling_child" | "sibling_spouse" | "spouse_parent" | "child_spouse";
+export type RelKinRole = "parent" | "child" | "spouse" | "sibling" | "grandparent" | "grandchild" | "parent_sibling" | "parent_sibling_spouse" | "cousin" | "sibling_child" | "sibling_spouse" | "spouse_parent" | "child_spouse" | "step_parent" | "spouse_sibling";

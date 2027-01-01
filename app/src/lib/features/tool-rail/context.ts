@@ -10,8 +10,9 @@ import type { NoteBook } from "./note-book";
 // Khi cửa sổ lớn mở, cột bên dưới vẫn giữ bảng: cùng một màn công cụ có hai bản chạy song song. Trạng thái cần
 // giống nhau ở hai nơi (chữ gõ dở, dòng đang chọn) phải để ngoài thành phần, như `NoteBook` của bảng Ghi chú.
 export interface ToolHost {
-  // Đóng cửa sổ lớn nếu đang mở, rồi mới chạy `then`: hộp thoại đóng không giành lại focus của việc kế tiếp.
-  leaveWindow: (then: () => void) => void;
+  // Đóng cửa sổ lớn nếu đang mở, rồi mới chạy `then`: hộp thoại đóng không giành lại focus của việc kế tiếp. `refocus`
+  // là bộ chọn CSS của thứ vừa bấm: cửa sổ vừa đóng thì focus về đúng thứ đó ở cột (phiếu P-F79).
+  leaveWindow: (then: () => void, refocus?: string) => void;
   // Chạy một việc có thể sang tab khác mà bảng đang mở đi theo, thay vì đóng theo chỗ nhớ của tab kia.
   carry: (run: () => Promise<unknown>) => Promise<void>;
 }
@@ -32,6 +33,8 @@ export interface ChecksHost {
   readonly editor: Editor | null;
   // Mã BCP 47 của bài.
   readonly lang: string;
+  // Độ dài Chương dự kiến (`ed.chapter_length`), như thanh trạng thái đọc (phiếu P-F79).
+  readonly chapterLength: number;
   // Null khi chưa đọc được chỗ của bài.
   readonly place: LibDocPlaceGetRes | null;
   readonly placeError: AppError | null;

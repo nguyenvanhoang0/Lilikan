@@ -2425,6 +2425,12 @@
               id: "export-markdown",
               params: new URLSearchParams(),
             })}
+          onexportpackage={() =>
+            navigate({
+              page: "feature",
+              id: "export-markdown",
+              params: new URLSearchParams({ focus: "package" }),
+            })}
         />
       </main>
     </div>

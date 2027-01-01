@@ -970,7 +970,7 @@
   "settings.backup.detail.up_to_date": "Gói gần nhất: {date}.",
   "settings.backup.error_title": "Chưa làm được việc này",
   "settings.backup.journal": "Đưa nhật ký vào bản sao lưu kho",
-  "settings.backup.journal_description": "Nhật ký cá nhân đi thành tệp riêng, không có trong gói chia sẻ.",
+  "settings.backup.journal_description": "Nhật ký cá nhân đi thành tệp riêng, không có trong gói của từng Truyện.",
   "settings.backup.latest": "Gói hoàn chỉnh gần nhất",
   "settings.backup.library": "Toàn Thư viện",
   "settings.backup.never": "Chưa có",

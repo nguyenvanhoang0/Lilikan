@@ -2,7 +2,7 @@
      đoạn, bấm lại thì bỏ tô; cảnh dự kiến chưa có đoạn nên không bấm được. Dải đoạn chưa thuộc cảnh nào đứng đúng
      chỗ trong danh sách (phiếu P-F14). -->
 <script lang="ts">
-  import { tick } from "svelte";
+  import { tick, type Snippet } from "svelte";
   import { t } from "../../i18n/translate";
   import type { OpId } from "../../types/gen/OpId";
   import type { ViewState } from "../../shell/view-state";
@@ -25,6 +25,8 @@
 
   interface Props {
     place: WritingPlace;
+    // Đọc lỗi, hay Chương không còn xem được: thay phần danh sách, đầu cột vẫn còn (phiếu P-F79).
+    problem?: Snippet;
     scenes: readonly SceneItem[];
     situation: ViewState;
     // Hàng đang được tô: ID cảnh hoặc `gap_id`.
@@ -63,6 +65,7 @@
 
   let {
     place,
+    problem,
     scenes,
     situation,
     picked,
@@ -97,20 +100,25 @@
   const rows = $derived(columnRows(shown, gaps));
   const writable = $derived(canWrite(situation) && situation !== "off");
   const written = $derived(shown.length - planCount);
-  const counts = $derived(
-    paragraphCount === undefined
-      ? t("scene_forms.panel.count", { scenes: written })
+  // Chưa biết Chương có mấy cảnh thì không nói số cảnh.
+  const unread = $derived(situation === "loading" || problem !== undefined);
+  const counts = $derived.by(() => {
+    if (paragraphCount === undefined)
+      return unread ? "" : t("scene_forms.panel.count", { scenes: written });
+    return unread
+      ? t("scene_forms.panel.paragraphs", { paragraphs: paragraphCount })
       : t("scene_forms.panel.counts", {
           scenes: written,
           paragraphs: paragraphCount,
-        }),
-  );
+        });
+  });
   // Chương không đánh số thì tên đã đứng ở hàng đầu.
-  const summary = $derived(
-    chapter && chapter.chapter_no !== null
-      ? t("scene_forms.panel.summary", { title: chapter.title, counts })
-      : counts,
-  );
+  const summary = $derived.by(() => {
+    if (!chapter || chapter.chapter_no === null) return counts;
+    return counts === ""
+      ? chapter.title
+      : t("scene_forms.panel.summary", { title: chapter.title, counts });
+  });
   const marking = $derived.by(() => {
     const passages = rowPassages(picked, shown, gaps);
     if (passages.length === 0) return null;
@@ -149,7 +157,8 @@
     const marked = list?.querySelector<HTMLElement>('[aria-pressed="true"]');
     onpick(null);
     await tick();
-    marked?.focus();
+    // Cảnh có thể đang ở ngoài khung nhìn; danh sách không được xê dịch.
+    marked?.focus({ preventScroll: true });
   }
 </script>
 
@@ -166,165 +175,172 @@
 {/snippet}
 
 <div class="panel" data-scene-panel>
-  {#if showNotice}<ViewStateNotice state={situation} />{/if}
-  {#if situation === "off"}
-    <p class="message" role="status">{t("loi.module.off")}</p>
-  {:else if place.kind === "draft"}
-    <p class="message">{t("scene_forms.draft")}</p>
-  {/if}
-  {#if available}
-    <div class="head">
-      {#if chapter}
-        <div class="steps" bind:this={steps}>
-          <Button
-            label={t("scene_forms.panel.previous")}
-            iconOnly
-            icon={left}
-            disabled={!hasPrevious}
-            onclick={() => void step(-1)}
-          />
-          <b title={chapterLabel(chapter)}>{chapterLabel(chapter)}</b>
-          <Button
-            label={t("scene_forms.panel.next")}
-            iconOnly
-            icon={right}
-            disabled={!hasNext}
-            onclick={() => void step(1)}
-          />
-        </div>
-      {/if}
-      <Button
-        label={t("scene_forms.panel.add_plan")}
-        icon={plus}
-        disabled={!canWrite(situation) ||
-          situation === "loading" ||
-          situation === "off"}
-        {busy}
-        onclick={() =>
-          onaddplan(
-            t("scene_forms.panel.plan_name", { number: planCount + 1 }),
-          )}
-      />
-    </div>
-    {#if chapter}
-      <p class="counts" data-scene-counts>{summary}</p>
+  <div class="scroll" data-scene-scroll>
+    {#if showNotice}<ViewStateNotice state={situation} />{/if}
+    {#if situation === "off"}
+      <p class="message" role="status">{t("loi.module.off")}</p>
+    {:else if place.kind === "draft"}
+      <p class="message">{t("scene_forms.draft")}</p>
     {/if}
-    {#if chapter && frameChapter}
-      <p class="message" role="status" data-scene-elsewhere>
-        {t("scene_forms.panel.elsewhere", {
-          viewed: chapterLabel(chapter),
-          own: chapterLabel(frameChapter),
-        })}
-        <button type="button" class="back" onclick={() => onback?.()}>
-          {t("scene_forms.panel.back")}
-        </button>
-      </p>
-    {/if}
-    {#if situation === "loading"}
-      <LoadingState />
-    {:else}
-      {#if place.kind === "no_chapter"}
-        <p class="message">{t("scene_forms.no_chapter")}</p>
-      {:else if shown.length === 0}
-        <p class="message">{t("scene_forms.panel.empty")}</p>
+    {#if available}
+      <div class="head">
+        {#if chapter}
+          <div class="steps" bind:this={steps}>
+            <Button
+              label={t("scene_forms.panel.previous")}
+              iconOnly
+              icon={left}
+              disabled={!hasPrevious}
+              onclick={() => void step(-1)}
+            />
+            <b title={chapterLabel(chapter)}>{chapterLabel(chapter)}</b>
+            <Button
+              label={t("scene_forms.panel.next")}
+              iconOnly
+              icon={right}
+              disabled={!hasNext}
+              onclick={() => void step(1)}
+            />
+          </div>
+        {/if}
+        <Button
+          label={t("scene_forms.panel.add_plan")}
+          icon={plus}
+          disabled={!writable || unread}
+          {busy}
+          onclick={() =>
+            onaddplan(
+              t("scene_forms.panel.plan_name", { number: planCount + 1 }),
+            )}
+        />
+      </div>
+      {#if chapter && summary}
+        <p class="counts" data-scene-counts>{summary}</p>
       {/if}
+      {#if chapter && frameChapter}
+        <p class="message" role="status" data-scene-elsewhere>
+          {t("scene_forms.panel.elsewhere", {
+            viewed: chapterLabel(chapter),
+            own: chapterLabel(frameChapter),
+          })}
+          <button type="button" class="back" onclick={() => onback?.()}>
+            {t("scene_forms.panel.back")}
+          </button>
+        </p>
+      {/if}
+      {#if problem}
+        {@render problem()}
+      {:else if situation === "loading"}
+        <LoadingState />
+      {:else}
+        {#if place.kind === "no_chapter"}
+          <p class="message">{t("scene_forms.no_chapter")}</p>
+        {:else if shown.length === 0}
+          <p class="message">{t("scene_forms.panel.empty")}</p>
+        {/if}
+        {#if rows.length > 0}
+          <ul aria-label={t("scene_forms.panel.list")} bind:this={list}>
+            {#each rows as row, index (row.kind === "scene" ? row.scene.scene_id : row.gap.gap_id)}
+              {#if row.kind === "gap"}
+                {@const { gap } = row}
+                <li
+                  class="gap"
+                  class:on={picked === gap.gap_id}
+                  data-scene-gap={gap.gap_id}
+                >
+                  <button
+                    type="button"
+                    class="gap-mark"
+                    aria-pressed={picked === gap.gap_id}
+                    onclick={() => toggle(gap.gap_id)}
+                  >
+                    {t("scene_forms.panel.gap", {
+                      passage: passageLabel(gap.passage),
+                    })}
+                  </button>
+                  {#if oncreate}
+                    <span class="gap-create">
+                      <Button
+                        label={t("scene_forms.panel.gap_create")}
+                        icon={plus}
+                        onclick={(event: MouseEvent) =>
+                          oncreate(gap, event.currentTarget as HTMLElement)}
+                      />
+                    </span>
+                  {/if}
+                </li>
+              {:else}
+                {@const { scene } = row}
+                {#if plannedLabel && scene.passage === null && !isPlanned(rows[index - 1])}
+                  <li class="group" data-planned-group>{plannedLabel}</li>
+                {/if}
+                <SceneEntry
+                  {scene}
+                  picked={picked === scene.scene_id}
+                  onedit={onedit && writable ? () => onedit(scene) : undefined}
+                  onarchive={onarchive && writable
+                    ? () => onarchive(scene)
+                    : undefined}
+                  naming={naming === scene.scene_id}
+                  {onrename}
+                  {onnamed}
+                  onpick={() => toggle(scene.scene_id)}
+                />
+              {/if}
+            {/each}
+          </ul>
+        {/if}
+        {#if unallocated.length > 0}
+          <button
+            type="button"
+            class="loose"
+            aria-expanded={looseOpen}
+            aria-controls={`${id}-loose`}
+            data-unallocated
+            onclick={() => (looseOpen = !looseOpen)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d={looseOpen ? "m5 9 7 7 7-7" : "m9 5 7 7-7 7"} />
+            </svg>
+            {t("scene_forms.panel.unallocated_count", {
+              count: unallocated.length,
+            })}
+          </button>
+          <ul
+            id={`${id}-loose`}
+            aria-label={t("scene_forms.panel.unallocated")}
+            hidden={!looseOpen}
+          >
+            {#each unallocated as scene (scene.scene_id)}
+              <SceneEntry
+                {scene}
+                picked={false}
+                onedit={onedit && writable ? () => onedit(scene) : undefined}
+                onarchive={onarchive && writable
+                  ? () => onarchive(scene)
+                  : undefined}
+                onadopt={onadopt && writable ? () => onadopt(scene) : undefined}
+                onpick={() => undefined}
+              />
+            {/each}
+          </ul>
+        {/if}
+      {/if}
+    {/if}
+  </div>
+  <!-- Chỗ chừa sẵn: có tô hay không thì vùng cuộn vẫn cao như nhau, nên bấm lần hai trúng đúng thứ vừa bấm. -->
+  {#if available && !unread && rows.length > 0}
+    <div class="marking" data-scene-marking-space>
       {#if marking}
-        <div class="marking" data-scene-marking>
-          <span>{marking}</span>
+        <div data-scene-marking>
+          <span title={marking}>{marking}</span>
           <Button
             label={t("scene_forms.panel.clear")}
             onclick={() => void clear()}
           />
         </div>
       {/if}
-      {#if rows.length > 0}
-        <ul aria-label={t("scene_forms.panel.list")} bind:this={list}>
-          {#each rows as row, index (row.kind === "scene" ? row.scene.scene_id : row.gap.gap_id)}
-            {#if row.kind === "gap"}
-              {@const { gap } = row}
-              <li
-                class="gap"
-                class:on={picked === gap.gap_id}
-                data-scene-gap={gap.gap_id}
-              >
-                <button
-                  type="button"
-                  class="gap-mark"
-                  aria-pressed={picked === gap.gap_id}
-                  onclick={() => toggle(gap.gap_id)}
-                >
-                  {t("scene_forms.panel.gap", {
-                    passage: passageLabel(gap.passage),
-                  })}
-                </button>
-                {#if oncreate}
-                  <span class="gap-create">
-                    <Button
-                      label={t("scene_forms.panel.gap_create")}
-                      icon={plus}
-                      onclick={(event: MouseEvent) =>
-                        oncreate(gap, event.currentTarget as HTMLElement)}
-                    />
-                  </span>
-                {/if}
-              </li>
-            {:else}
-              {@const { scene } = row}
-              {#if plannedLabel && scene.passage === null && !isPlanned(rows[index - 1])}
-                <li class="group" data-planned-group>{plannedLabel}</li>
-              {/if}
-              <SceneEntry
-                {scene}
-                picked={picked === scene.scene_id}
-                onedit={onedit && writable ? () => onedit(scene) : undefined}
-                onarchive={onarchive && writable
-                  ? () => onarchive(scene)
-                  : undefined}
-                naming={naming === scene.scene_id}
-                {onrename}
-                {onnamed}
-                onpick={() => toggle(scene.scene_id)}
-              />
-            {/if}
-          {/each}
-        </ul>
-      {/if}
-      {#if unallocated.length > 0}
-        <button
-          type="button"
-          class="loose"
-          aria-expanded={looseOpen}
-          aria-controls={`${id}-loose`}
-          data-unallocated
-          onclick={() => (looseOpen = !looseOpen)}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d={looseOpen ? "m5 9 7 7 7-7" : "m9 5 7 7-7 7"} />
-          </svg>
-          {t("scene_forms.panel.unallocated_count", {
-            count: unallocated.length,
-          })}
-        </button>
-        <ul
-          id={`${id}-loose`}
-          aria-label={t("scene_forms.panel.unallocated")}
-          hidden={!looseOpen}
-        >
-          {#each unallocated as scene (scene.scene_id)}
-            <SceneEntry
-              {scene}
-              picked={false}
-              onedit={onedit && writable ? () => onedit(scene) : undefined}
-              onarchive={onarchive && writable
-                ? () => onarchive(scene)
-                : undefined}
-              onadopt={onadopt && writable ? () => onadopt(scene) : undefined}
-              onpick={() => undefined}
-            />
-          {/each}
-        </ul>
-      {/if}
-    {/if}
+    </div>
   {/if}
 </div>
 
@@ -333,12 +349,29 @@
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    block-size: 100%;
     inline-size: 100%;
     font-family: var(--font-ui);
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
     color: var(--color-text);
+  }
+
+  /* Lề âm chừa chỗ cho vòng focus, vì vùng cuộn cắt phần tràn ra ngoài. */
+  .scroll {
+    box-sizing: border-box;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-block-size: 0;
+    margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-4)) 0;
+    padding: var(--space-1) var(--space-4);
+    overflow: auto;
+  }
+
+  .scroll > :global(*) {
+    flex: none;
   }
 
   .head {
@@ -499,16 +532,35 @@
     cursor: pointer;
   }
 
+  /* Cao cố định, đủ hai dòng chữ nhỏ. Trong cửa sổ lớn thì hộp thoại cuộn, nên thanh dính ở đáy hộp. */
   .marking {
+    position: sticky;
+    inset-block-end: 0;
+    flex: none;
+    box-sizing: content-box;
+    block-size: max(var(--control-height), calc(2 * var(--line-height-label)));
+    padding-block-start: var(--space-2);
+    background: var(--color-bg);
+  }
+
+  .marking > div {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
+    block-size: 100%;
   }
 
   .marking span {
+    display: -webkit-box;
     min-inline-size: 0;
+    overflow: hidden;
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
     overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
 
   svg {

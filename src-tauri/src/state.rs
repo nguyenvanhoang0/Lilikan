@@ -42,6 +42,16 @@ use crate::{
 
 /// Hộp chọn thư mục kho. Bản chạy thật mở hộp thoại hệ điều hành; bộ thử cấp thư mục tạm.
 pub(crate) type FolderPicker = Box<dyn Fn() -> Option<PathBuf> + Send + Sync>;
+/// Hộp lưu tệp, nhận tên gợi ý.
+pub(crate) type SavePicker = Box<dyn Fn(&str) -> Option<PathBuf> + Send + Sync>;
+type SavePick = Arc<OnceLock<Option<SaveTarget>>>;
+
+/// Nơi lưu tác giả vừa chọn. Tệp đã có lúc hộp đóng thì hộp của Windows đã hỏi thay.
+#[derive(Clone)]
+pub(crate) struct SaveTarget {
+    pub(crate) path: PathBuf,
+    pub(crate) existed: bool,
+}
 
 /// Hai chỗ được phép đặt kho ở lần mở đầu tiên (P-E78). Rỗng thì không tự tạo kho.
 #[derive(Clone, Debug, Default)]
@@ -77,6 +87,7 @@ pub(crate) struct Session {
     idle: Option<IdleWatch>,
     /// Lựa chọn của hộp chọn ảnh theo `op_id` (P-B58); rỗng bên trong nghĩa là tác giả đã hủy.
     image_picks: Mutex<HashMap<OpId, ImagePick>>,
+    save_picks: Mutex<HashMap<OpId, SavePick>>,
 }
 
 /// Mỗi thao tác một ô: lượt đến sau chờ lượt đang mở hộp rồi dùng chung lựa chọn.
@@ -182,6 +193,7 @@ pub(crate) struct AppState {
     lifecycle: Mutex<()>,
     pick_zip: FolderPicker,
     pick_image: FolderPicker,
+    pick_save: SavePicker,
     home_folders: HomeFolders,
     pub(crate) jobs: crate::jobs::Jobs,
     #[cfg(test)]
@@ -220,6 +232,7 @@ impl AppState {
             lifecycle: Mutex::new(()),
             pick_zip: Box::new(|| None),
             pick_image: Box::new(|| None),
+            pick_save: Box::new(|_| None),
             home_folders: HomeFolders::default(),
             jobs: crate::jobs::Jobs::default(),
             #[cfg(test)]
@@ -294,6 +307,39 @@ impl AppState {
     pub(crate) fn with_image_picker(mut self, pick_image: FolderPicker) -> Self {
         self.pick_image = pick_image;
         self
+    }
+
+    /// Gắn hộp lưu tệp của hệ điều hành khi khởi động ứng dụng.
+    pub(crate) fn with_save_picker(mut self, pick_save: SavePicker) -> Self {
+        self.pick_save = pick_save;
+        self
+    }
+
+    /// Chọn nơi lưu cho thao tác; rỗng khi tác giả hủy. Gửi lại cùng `op_id` trong phiên kho không
+    /// mở lại hộp, và giữ nguyên lần đồng ý thay tệp của lượt đầu (MHT-06).
+    pub(crate) fn pick_save(
+        &self,
+        session: &Session,
+        op_id: OpId,
+        suggested: &str,
+    ) -> Result<Option<SaveTarget>, AppError> {
+        // Không giữ khóa chung trong lúc hộp chọn đang mở.
+        let pick = Arc::clone(
+            session
+                .save_picks
+                .lock()
+                .map_err(|_| AppError::new("internal.bug").with_detail("Save pick mutex poisoned"))?
+                .entry(op_id)
+                .or_default(),
+        );
+        Ok(pick
+            .get_or_init(|| {
+                (self.pick_save)(suggested).map(|path| SaveTarget {
+                    existed: path.symlink_metadata().is_ok(),
+                    path,
+                })
+            })
+            .clone())
     }
 
     /// Gắn thư mục của tài khoản khi khởi động ứng dụng; bộ thử cấp thư mục tạm.
@@ -393,6 +439,7 @@ impl AppState {
         );
         let session = Arc::new_cyclic(|session| Session {
             image_picks: Mutex::default(),
+            save_picks: Mutex::default(),
             library_id,
             idle: (!vault.is_read_only())
                 .then(|| automatic.watch_idle(session.clone(), self.extra_codec()))

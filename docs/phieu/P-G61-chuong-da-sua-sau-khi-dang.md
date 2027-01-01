@@ -18,7 +18,7 @@
 | 3 | `crates/lilikan-core/src/modules/m09_pub/snapshot.rs` | dòng 240–423 | 240–423 | 769 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/chapter_stages.rs` | dòng 1–151 | 1–151 | 484 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/progress_commands.rs` | dòng 1–195 | 1–195 | 637 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 560–590 | 560–590 | 107 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 560–590 | 560–590 | 122 |
 | 7 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 55–80 | 55–80 | 66 |
 | 8 | `crates/lilikan-core/src/modules/m09_pub/batch.rs` | dòng 1–120 | 1–120 | 397 |
 

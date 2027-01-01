@@ -57,6 +57,8 @@ export interface StatusValues {
   readonly language: string;
   readonly languages: number;
   readonly reviewCount: number;
+  // Bài tiếng Việt đếm tiếng, ngôn ngữ khác đếm từ; vắng thì là tiếng Việt (phiếu P-F79).
+  readonly vietnamese?: boolean;
   // Số tiếng cần đạt; `null` khi chưa đặt.
   readonly goal: number | null;
   // Câu của mục tiêu ngày đã ghim; `null` khi không có hoặc không đọc được.
@@ -134,7 +136,10 @@ export function itemText(id: StatusItemId, values: StatusValues): StatusText {
     case "main_version":
       return { key, params: { tab: values.mainTab } };
     case "words":
-      return { key, params: { count: NUMBER.format(values.words) } };
+      return {
+        key: values.vietnamese === false ? `${key}_words` : key,
+        params: { count: NUMBER.format(values.words) },
+      };
     case "chars":
       return { key, params: { count: NUMBER.format(values.characters) } };
     case "paragraph":
@@ -189,6 +194,16 @@ export function itemTip(id: StatusItemId, values: StatusValues): StatusText {
         };
   if (id === "main_version")
     return { key: `${key}_tab`, params: { tab: values.mainTab } };
+  if (id === "chapter_goal" && values.goal !== null)
+    return {
+      key: values.vietnamese === false ? `${key}_words` : key,
+      params: {
+        count: NUMBER.format(values.words),
+        goal: NUMBER.format(values.goal),
+      },
+    };
+  if (id === "words" && values.vietnamese === false)
+    return { key: `${key}_words` };
   return { key };
 }
 
