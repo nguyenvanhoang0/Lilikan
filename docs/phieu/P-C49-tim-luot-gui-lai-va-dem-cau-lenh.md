@@ -1,0 +1,72 @@
+# P-C49 · Tìm lượt gửi lại trong sổ sự kiện bằng một hàm có chỉ mục; bộ thử đếm câu lệnh đếm thật
+
+- **Tạo lúc** 2027-01-01 14:32 (UTC+07:00)
+- **Ảnh hưởng đến** lõi. Tác giả không thấy khác, trừ kho rất lâu năm thì đổi thiết lập nhanh hơn.
+- **Bản sửa của** Không có. [kiểm định mã nguồn 1/1 13:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/1348.md), mục 2; báo cáo duyệt [#1806](https://github.com/nguyenvanhoang0/Lilikan/pull/1806) (P-E62), mục Nên sửa 1.
+
+- **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md); **Mở khóa** —
+
+## Mục lục đọc
+
+**3 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C49`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tool_history.rs` | dòng 80–110 | 80–110 | 127 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/archive_commands.rs` | dòng 280–305 | 280–305 | 136 |
+| 3 | `docs/phat-trien/sqlite/README.md` | dòng 1–48 | 1–48 | 805 |
+
+## Mục tiêu
+
+Kho dùng ba năm có 300.000 sự kiện: đổi một thiết lập của Truyện không phải đọc hết sổ sự kiện trong lúc giữ quyền ghi. Nay bảy câu lệnh ở sáu tệp tự tìm `op_id` bên trong `payload`, không có chỉ mục nào giúp.
+
+## Bất biến
+
+1. Gửi lại cùng `op_id` cho cùng kết quả như trước phiếu này, ở mọi lệnh.
+2. Kho cũ mở được sau khi nâng cấp, không mất sự kiện nào.
+
+## Bảng ca
+
+| # | Tình huống | Ngắt | Được |
+|---|---|---|---|
+| 1 | 300.000 sự kiện, đổi một thiết lập, chưa có lượt cũ | — | dùng chỉ mục (`EXPLAIN QUERY PLAN`), dưới 1 ms; ghi số đo trước và sau |
+| 2 | Gửi lại ở cả bảy chỗ: cùng nội dung, khác nội dung | — | như nay |
+| 3 | Kho cũ nâng cấp, có 300.000 sự kiện | giữa lúc dựng chỉ mục | xong hoặc như chưa làm; ghi thời gian dựng |
+| 4 | Sự kiện cũ có `payload` không có `op_id`, hay không đọc được | — | bỏ qua, không lỗi |
+| 5 | Bộ thử «số câu lệnh không tăng» của P-E36 và P-E62 | — | đếm trên đúng kết nối đang đọc, khẳng định số đếm lớn hơn 0. Nay đếm ra 0 rồi so 0 với 0 |
+| 6 | `rel_rank_holders_get` với 30 người giữ | — | số câu lệnh không tăng theo số người; nay 55 câu cho một người, 345 câu cho 30 |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/foundation/n1_vault/core_events.rs` (hàm chung), `n6_framework/configuration/`, `n2_library/archive_commands.rs`, `crates/lilikan-core/src/modules/m02_wiki/` (`summary.rs`, chỗ đọc thẻ hồ sơ của ca 6), `m01_idea/ideas.rs`, `m03_rel/commands/ranks.rs` và bộ thử; một migration mới ở thư mục N1 của `docs/phat-trien/sqlite/workspace/` (phiếu cho phép), `docs/phat-trien/hop-dong/loi.toml` (câu đầu tệp: `detail` có kiểu ở các lệnh Cấp bậc, Kỹ năng); tệp sinh.
+
+## Hợp đồng
+
+- **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
+- Một hàm tìm theo loại sự kiện và `op_id`; chỉ mục trên biểu thức lấy `op_id` của `payload`.
+- Phiếu đang mở có dùng `core_events` theo cách cũ thì để yên; bên gộp sau đổi sang hàm chung.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-05, MHT-06.
+- **Ngoài miền:** dọn sự kiện cũ ([P-G70](P-G70-don-lich-su-chay-that.md)).
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 5, 6 đỏ trước khi sửa (đếm đúng rồi mới sửa ca 6).
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Đổi nội dung hay thời hạn giữ của sự kiện.
+
+## Bàn giao
+
+Điền trước khi mở PR.
