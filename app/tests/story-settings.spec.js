@@ -268,6 +268,8 @@ test("case 3: two frames of two stories keep their own style and follow a change
     const area = frameOf(story).locator(".ProseMirror");
     await button(frameOf(story), "Sửa ở đây").click();
     await expect(area).toHaveAttribute("contenteditable", "true");
+    // Con trỏ vào bài sau khi có quyền sửa; gõ sớm hơn thì phím rơi ra ngoài.
+    await expect(area).toBeFocused();
     await page.keyboard.press("Control+End");
     await page.keyboard.type(text);
     await expect(area).toHaveText(expected);
