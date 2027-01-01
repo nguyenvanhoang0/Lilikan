@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**2 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G95`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+**2 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G95`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/writing-checks/checks.ts` | dòng 60–290 | 60–290 | 864 |
-| 2 | `app/src/lib/features/writing-checks/tokens.ts` | dòng 1–40 | 1–40 | 202 |
+| 1 | `app/src/lib/features/writing-checks/checks.ts` | dòng 60–290 | 60–290 | 984 |
+| 2 | `app/src/lib/features/writing-checks/tokens.ts` | dòng 1–40 | 1–40 | 210 |
 
 ## Mục tiêu
 

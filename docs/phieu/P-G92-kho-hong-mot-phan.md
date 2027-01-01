@@ -21,7 +21,7 @@
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/storage/probe.rs` | dòng 115–145 | 115–145 | 160 |
 | 7 | `crates/lilikan-core/src/foundation/n4_versions/restore.rs` | dòng 44–139 | 44–139 | 319 |
 | 8 | `crates/lilikan-core/src/foundation/n4_versions/content.rs` | dòng 55–110 | 55–110 | 182 |
-| 9 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 437–462 | 437–462 | 70 |
+| 9 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 437–462 | 437–462 | 85 |
 | 10 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 627–640 | 627–640 | 33 |
 | 11 | `app/src/app/DamagedChapter.svelte` | dòng 1–68 | 1–68 | 208 |
 
