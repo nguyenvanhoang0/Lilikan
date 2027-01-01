@@ -280,12 +280,12 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-270 | 🟡 | Bộ công cụ | Ô «Gói» khi khóa vẫn giữ viền như bấm được (`Picker` dùng chung) | TL nhận: P-F42 |
 | HD-271 | 🟡 | Bộ công cụ | Đọc Truyện lỗi hoặc đang đọc thì mất khung và nút về; «Thử lại» xong focus về `body`; P-E79 chưa kể `toolset/` | TL nhận: P-E79 |
 | HD-272 | 🟡 | Bộ công cụ | Truyện một Quyển: nút đoạn không có chữ «Phạm vi»; từ hai Quyển mới có | TL nhận: P-F62 |
-| HD-273 | 🟠 | Bảng lệnh và Mở nhanh | Dòng chọn sẵn là lệnh khớp giữa từ: gõ «ghi» rồi Enter thì bật chữ nghiêng, «>mở» chọn «Một khung»; nên sửa cả thiết kế | TL nhận: P-F70 |
-| HD-274 | 🟠 | Bảng lệnh và Mở nhanh | «phiên bản», «so sánh», «cảnh dự kiến», «gắn cảnh» không ra gì dù hai cột đã chạy thật; chưa phiếu nào nhận | TL nhận: P-F70; vế menu P-F05 |
-| HD-275 | 🟠 | Bảng lệnh và Mở nhanh | Dòng «Đổi tên» ghi F2, nhưng F2 bấm từ vùng viết không làm gì | TL nhận: P-F63 hàng 6 (đã gộp, chưa xem lại trên màn) |
+| HD-273 | 🟠 | Bảng lệnh và Mở nhanh | Dòng chọn sẵn là lệnh khớp giữa từ: gõ «ghi» rồi Enter thì bật chữ nghiêng, «>mở» chọn «Một khung»; nên sửa cả thiết kế | đã sửa 01/01 (P-F70) |
+| HD-274 | 🟠 | Bảng lệnh và Mở nhanh | «phiên bản», «so sánh», «cảnh dự kiến», «gắn cảnh» không ra gì dù hai cột đã chạy thật; chưa phiếu nào nhận | vế Bảng lệnh đã sửa 01/01 (P-F70); vế menu TL nhận: P-F05 |
+| HD-275 | 🟠 | Bảng lệnh và Mở nhanh | Dòng «Đổi tên» ghi F2, nhưng F2 bấm từ vùng viết không làm gì | đã sửa 01/01 (P-F63) |
 | HD-276 | 🟡 | Bảng lệnh và Mở nhanh | Menu nguồn sai: «Tìm và thay · Thêm» mà Soạn thảo không có menu «Thêm»; nên thêm vào P-F05 | TL nhận: P-F05 |
-| HD-277 | 🟡 | Bảng lệnh và Mở nhanh | Chuột đứng yên và dòng đang chọn cùng một nền: hai dòng sáng như nhau; nên sửa thiết kế | TL nhận: P-F70 |
-| HD-278 | 🟡 | Bảng lệnh và Mở nhanh | «Mở Hồ sơ mới» gõ «tạo hồ sơ» không ra; «Xuất Markdown…» và «Mở Xuất Markdown» gần trùng tên | TL nhận: P-F70 |
+| HD-277 | 🟡 | Bảng lệnh và Mở nhanh | Chuột đứng yên và dòng đang chọn cùng một nền: hai dòng sáng như nhau; nên sửa thiết kế | đã sửa 01/01 (P-F70) |
+| HD-278 | 🟡 | Bảng lệnh và Mở nhanh | «Mở Hồ sơ mới» gõ «tạo hồ sơ» không ra; «Xuất Markdown…» và «Mở Xuất Markdown» gần trùng tên | đã sửa 01/01 (P-F70) |
 | HD-279 | 🟠 | Kiểm tra trong lúc viết (mẫu) | Bấm dòng chỉ tới chỗ đầu, không sang được chỗ kế («Hạnh × 8» chỉ thấy bốn); #1497 cũng vậy | TL nhận: P-F79 |
 | HD-280 | 🟠 | Kiểm tra trong lúc viết (mẫu) | Cột thật (#1497) bỏ «Dự kiến … tiếng» và lối sang Cần xử lý vì phiếu không nêu nguồn; chưa phiếu nào nhận | TL nhận: P-F79 |
 | HD-281 | 🟠 | Kiểm tra trong lúc viết (mẫu) | «Mở thành khung phụ» (A1.2 #115) chưa phiếu nào nhận; P-E49 chưa kể Kiểm tra | TL nhận: P-E49 |
@@ -367,7 +367,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-357 | 🟡 | Cài đặt › Dữ liệu | «Không thấy thư mục kho» cùng cỡ, cùng màu với câu mô tả, không có dấu báo; nên vẽ thêm ở B4 | TL nhận: P-F42 (Phần 2) |
 | HD-358 | 🟡 | Cài đặt › Dữ liệu | Tương phản cao: «Đang sao lưu» cùng dấu với «Chờ sao lưu», thẻ việc nền mất thanh chạy; nên vào P-F42 | TL nhận: P-F42 (hàng 2l) |
 | HD-359 | 🟡 | Cài đặt soạn thảo (mẫu) | Công tắc không có chữ «Bật», «Tắt» (A1.1); P-F42 mới nhận cho nhóm Dữ liệu; nên sửa một lần ở `Switch`, vào P-F42 | TL nhận: P-F42 (hàng 10) |
-| HD-360 | 🟡 | Cài đặt soạn thảo (mẫu) | Hai dòng ngoặc ngược thứ tự A0; P-E57 chưa nói đặt ở khối nào; nên thêm một câu vào P-E57 | mở |
+| HD-360 | 🟡 | Cài đặt soạn thảo (mẫu) | Hai dòng ngoặc ngược thứ tự A0; P-E57 chưa nói đặt ở khối nào; nên thêm một câu vào P-E57 | TL nhận: P-F94 |
 | HD-361 | 🟠 | Ý tưởng | Hộp chọn Truyện và Gắn nơi dùng: gõ tìm xong, ↓ không vào danh sách, Enter không chọn (A11); `StoryDialog` Wiki cũng dùng | TL nhận: P-F45 (hàng 9c) |
 | HD-362 | 🟡 | Ý tưởng | Mục đang chọn trong hai hộp đó không có ✓, nền chỉ 1,15 đến 1,26 : 1; Tương phản cao mất hẳn; nên vào P-F42 | TL nhận: P-F42 (hàng 2e) |
 | HD-363 | 🟡 | Ý tưởng | «Dùng chung trong Truyện»: mỗi Truyện một nút dài 191 px giống hệt nhau, tên dài xuống sáu dòng; nên vào P-F45 | TL nhận: P-F45 (hàng 9d) |
@@ -442,8 +442,13 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-432 | 🟠 | Lưu trữ | «Xem trong Lưu trữ», «Mở Lưu trữ» mở trang không tiêu đề, không tab, không nút về; thiết kế là tab trong Thư viện; nên vào P-F65 | TL nhận: P-F97 |
 | HD-433 | 🟡 | Lưu trữ | Có công cụ tắt thì Arc được đếm mà không hiện: «25 mục», 24 hàng, trang 2 trống; nên vào P-F65 ca 6 | TL nhận: P-F97 |
 | HD-434 | 🟡 | Lưu trữ | Kho chỉ đọc: hai dải giống hệt nhau ở tab Lưu trữ, Wiki, Timeline của Thư viện; cùng loại HD-422 | TL nhận: P-F97 |
-| HD-435 | 🔴 | Nhập gói, Xuất Markdown | «Nhận bản trong gói… bản đang có vẫn còn trong lịch sử» sai với hồ sơ Wiki: thử trên lõi, tóm tắt và trường cũ mất hẳn khỏi kho; nên sửa thiết kế B4 | mở |
-| HD-436 | 🟠 | Nhập gói, Xuất Markdown | Rời màn khi đang nhập: thẻ mất, xong hay hỏng không nơi nào báo; P-F42 ca 2b mới kể xuất, P-E28 đã đóng; nên thêm vào P-F42 | mở |
-| HD-437 | 🟡 | Nhập gói, Xuất Markdown | Kho chỉ đọc: bước chọn gói không có dải báo, kiểm xong gói mới nói | mở |
-| HD-438 | 🟡 | Nhập gói, Xuất Markdown | «Chọn tệp khác…» không mở hộp chọn, chỉ về bước đầu | mở |
-| HD-439 | 🟡 | Nhập gói, Xuất Markdown | «12 Wiki», «Wiki: 110 trong gói» thay vì «hồ sơ»; B4 chưa vẽ «Theo loại» và khung kết quả | mở |
+| HD-435 | 🔴 | Nhập gói, Xuất Markdown | «Nhận bản trong gói… bản đang có vẫn còn trong lịch sử» sai với hồ sơ Wiki: thử trên lõi, tóm tắt và trường cũ mất hẳn khỏi kho; nên sửa thiết kế B4 | TL nhận: P-F98 |
+| HD-436 | 🟠 | Nhập gói, Xuất Markdown | Rời màn khi đang nhập: thẻ mất, xong hay hỏng không nơi nào báo; P-F42 ca 2b mới kể xuất, P-E28 đã đóng; nên thêm vào P-F42 | TL nhận: P-F42 (#1667, theo P-F98) |
+| HD-437 | 🟡 | Nhập gói, Xuất Markdown | Kho chỉ đọc: bước chọn gói không có dải báo, kiểm xong gói mới nói | TL nhận: P-F98 |
+| HD-438 | 🟡 | Nhập gói, Xuất Markdown | «Chọn tệp khác…» không mở hộp chọn, chỉ về bước đầu | TL nhận: P-F98 |
+| HD-439 | 🟡 | Nhập gói, Xuất Markdown | «12 Wiki», «Wiki: 110 trong gói» thay vì «hồ sơ»; B4 chưa vẽ «Theo loại» và khung kết quả | TL nhận: P-F98 |
+| HD-440 | 🟠 | Bảng lệnh và Mở nhanh | Bốn lệnh của menu «Thêm» (Gạch chân, Gạch ngang, Liên kết, Xóa định dạng) gõ không ra; P-F07 để «Còn mở», chưa phiếu nào nhận; nên vào P-F94 | mở |
+| HD-441 | 🟠 | Bảng lệnh và Mở nhanh | «Mở Wiki», «Mở Ý tưởng», «Mở Timeline» tới trang riêng không hàng tab, không nút về, thay vì tab của Thư viện; cùng loại HD-432, nên vào P-F97 ca 7 | mở |
+| HD-442 | 🟠 | Bảng lệnh và Mở nhanh | Hồ sơ đã có tag (P-F17) nhưng gõ «#» luôn báo «Không có kết quả khớp»; chưa phiếu nào nhận | mở |
+| HD-443 | 🟠 | Bảng lệnh và Mở nhanh | «hiển thị trang», «phông», «chính tả» (Cài đặt › Soạn thảo) và «kiểm tra» (cột Kiểm tra) không ra gì; nên vào P-F94, thêm Kiểm tra vào A24 | mở |
+| HD-444 | 🟡 | Bảng lệnh và Mở nhanh | Kho chỉ đọc: «Tạo hồ sơ Wiki» vẫn sáng, Enter tới trang có ô tên đã khóa | mở |
