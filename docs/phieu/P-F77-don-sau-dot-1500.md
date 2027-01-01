@@ -98,7 +98,3 @@ Mở Bảng lệnh, gõ tên một nhân vật đúng lúc đọc hồ sơ hỏn
 ## Bàn giao
 
 Điền trước khi mở PR.
-
-## Bàn giao
-
-Điền trước khi mở PR.
