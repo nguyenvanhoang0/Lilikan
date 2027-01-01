@@ -79,6 +79,8 @@
   "settings_general.features.palette.place": "Soạn thảo › Ctrl+Shift+P",
   "settings_general.features.progress": "Theo dõi tiến độ từng Chương và ghi lần đăng.",
   "settings_general.features.progress.place": "Trang Truyện › Tiến độ",
+  "settings_general.features.propositions": "Ghi một câu hỏi của truyện và xem ai biết, ai tin sai ở từng chỗ.",
+  "settings_general.features.propositions.place": "Soạn thảo › Tab mới › Mệnh đề",
   "settings_general.features.quick_open": "Gõ vài chữ của tên để sang Chương, bản thảo khác.",
   "settings_general.features.quick_open.place": "Soạn thảo › Ctrl+P",
   "settings_general.features.quick_open.words": "chuyển Chương, nhảy tới Chương, đổi bài",
