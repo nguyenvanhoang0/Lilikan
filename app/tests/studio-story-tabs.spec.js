@@ -118,7 +118,7 @@ for (const width of [1100, 1440])
     await openPalette(page, "thuat ngu");
     await page.keyboard.press("Enter");
     await expect(activeTab(page)).toHaveAccessibleName(TERMS);
-    await expect(panel(page).locator("[data-term]").first()).toBeVisible();
+    await expect(panel(page).locator("[data-item]").first()).toBeVisible();
     await expect(panel(page).getByRole("heading", { level: 1 })).toHaveCount(0);
     expect(
       await panel(page)
@@ -264,7 +264,7 @@ test("cases 7 and 8: Back returns to the open tab, which says it is off and lead
 }) => {
   await openChapter(page);
   await openFromPlus(page, TERMS);
-  await expect(panel(page).locator("[data-term]").first()).toBeVisible();
+  await expect(panel(page).locator("[data-item]").first()).toBeVisible();
   await openPalette(page, "bo cong cu");
   await expect(
     page.locator("dialog[open] [role=option]").first(),
@@ -292,6 +292,33 @@ test("cases 7 and 8: Back returns to the open tab, which says it is off and lead
   await page.keyboard.press("Escape");
   await button(panel(page), TOOLSET).click();
   await expect(page).toHaveURL(new RegExp(`#/p/toolset\\?story=${STORY}$`));
+});
+
+test("P-F76 case 3b: in a narrow tab Escape goes to the list, then to the tab", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await openChapter(page);
+  await openFromPlus(page, TERMS);
+  const rows = panel(page).locator("[data-item]");
+  await rows.first().click();
+  await expect(rows).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(rows.first()).toBeFocused();
+  await expect(activeTab(page)).not.toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(activeTab(page)).toBeFocused();
+  await expect(activeTab(page)).toHaveAccessibleName(TERMS);
+});
+
+test("P-F76 in a wide tab the two halves end above the status bar", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await openFromPlus(page, TERMS);
+  const frame = await panel(page).locator("[data-list-reader]").boundingBox();
+  const status = await page.locator("[data-status-save]").boundingBox();
+  expect(frame.y + frame.height).toBeLessThanOrEqual(status.y);
 });
 
 test("case 7: writing journey off in the story only keeps its way in", async ({
