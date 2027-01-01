@@ -369,3 +369,15 @@ test("P-E70 a library without stories starts on a standalone timeline", async ({
   await field(p).fill("Lịch sử Bến Gió");
   await expect(btn(p, "Tạo")).toBeEnabled();
 });
+
+test("P-F88 the first timeline of an empty library takes its name at once (22)", async ({
+  page: p,
+}) => {
+  await open(p, {}, [], "?sample=empty");
+  await btn(p, "+ Timeline").click();
+  await p.keyboard.type("Dòng sông");
+  await expect(field(p)).toHaveValue("Dòng sông");
+  await expect(independent(p)).toBeChecked();
+  await p.keyboard.press("Enter");
+  await expect(opened(p, "Dòng sông")).toBeVisible();
+});

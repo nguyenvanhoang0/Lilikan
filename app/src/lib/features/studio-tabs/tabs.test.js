@@ -705,7 +705,7 @@ test("an old version never takes the edit right or the main role", () => {
 test("a comparison goes beside only when both versions stay readable", () => {
   const space = m.createDocWorkspace(draft("a"));
   const { snapshot } = markFrame("r2");
-  const plan = (width) => m.planComparison(space, "a", wide(width), snapshot);
+  const plan = (width) => m.planMark(space, "a", wide(width), snapshot);
   // Không đủ cả cho Hai cột thì cũng sang tab mới, không hỏi.
   assert.deepEqual(plan(800), { kind: "new_tab" });
   // Hai cột mở được, nhưng mỗi bản chỉ còn dưới 320 px chữ.
@@ -714,10 +714,7 @@ test("a comparison goes beside only when both versions stay readable", () => {
   assert.equal(plan(2300).kind, "open");
   const opened = m.openFrameInNewTab(space, markFrame("r2"));
   // Đang mở sẵn thì tới đúng khung đó.
-  assert.equal(
-    m.planComparison(opened, "a", wide(800), snapshot).kind,
-    "reveal",
-  );
+  assert.equal(m.planMark(opened, "a", wide(800), snapshot).kind, "reveal");
 });
 
 test("closing a mark that has its own tab goes back to the tab of its document", () => {
@@ -733,4 +730,14 @@ test("closing a mark that has its own tab goes back to the tab of its document",
   const named = m.closeMark(m.renameTab(opened, tab.id, "Đọc lại"), id);
   assert.equal(named.tabs.length, 3);
   assert.equal(named.activeId, tab.id);
+});
+
+// P-F46, ca 6 và 7.
+test("an old version opens in a new tab without asking when there is no room beside", () => {
+  const space = m.createDocWorkspace(draft("a"));
+  const { snapshot } = markFrame();
+  const plan = (width) => m.planMark(space, "a", wide(width), snapshot).kind;
+  assert.equal(m.planFrame(space, "a", wide(800), snapshot).kind, "ask");
+  assert.equal(plan(800), "new_tab");
+  assert.equal(plan(1500), "open");
 });

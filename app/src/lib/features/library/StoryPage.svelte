@@ -42,8 +42,12 @@
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
   import Tabs from "../../ui/basic/Tabs.svelte";
+  import MenuButton from "../../ui/overlay/MenuButton.svelte";
+  import { MAIN_CHAPTER_KIND } from "../../bridge/chapter-kind";
+  import { hasPendingSaves } from "../../workspace/pending-saves";
   import type {
     DraftHome,
+    FirstChapterChange,
     LibraryAdapter,
     StoryDetails,
     StoryHome,
@@ -60,6 +64,8 @@
   import { toAppError } from "../../workspace/autosave";
   import { serialReader } from "./serial-reader";
   import LoadError from "./LoadError.svelte";
+  import StorySettingsDialog from "./StorySettingsDialog.svelte";
+  import { offerFirstChapterUndo } from "./first-chapter-undo";
   import ChapterList from "./ChapterList.svelte";
   import ChapterName from "./ChapterName.svelte";
   import { chapterCountText, volumeCountText, wordCountText } from "./counts";
@@ -190,6 +196,32 @@
     tab !== undefined && tabs.some(({ id }) => id === tab) ? tab : CHAPTERS,
   );
   const tabParams = $derived(new URLSearchParams({ story: storyId }));
+
+  let settingsOpen = $state(false);
+  // Chương thuộc dãy chính; chưa đọc được loại thì chỉ biết loại «Chương».
+  const mainChapters = $derived.by(() => {
+    if (loaded === null) return 0;
+    const main = new Set(
+      loaded.stages?.kinds
+        .filter(({ numbering }) => numbering === "main_seq")
+        .map(({ kind_id }) => kind_id) ?? [MAIN_CHAPTER_KIND],
+    );
+    return loaded.chapters.filter(({ kind_id }) => main.has(kind_id)).length;
+  });
+  // Số đầu mà màn trong tab đang hiện. Đổi số thì dựng lại màn để nó đọc lại, trừ khi màn còn chữ chưa lưu.
+  let shownFirst: number | null = null;
+  const tabFirst = $derived.by(() => {
+    const first = loaded?.first_chapter_no ?? null;
+    if (first === null || shownFirst === null || !hasPendingSaves())
+      shownFirst = first;
+    return shownFirst;
+  });
+
+  function settingsClosed(change: FirstChapterChange | null) {
+    settingsOpen = false;
+    if (change !== null)
+      offerFirstChapterUndo(library, storyId, change, () => onchanged());
+  }
 
   $effect(() => {
     if (error !== null) paint.finish();
@@ -557,6 +589,23 @@
             locked={readOnly}
             onclick={() => home && newDraft(home)}
           />
+          <span class="menu">
+            <MenuButton
+              items={[
+                {
+                  id: "settings",
+                  label: t("library.settings.open"),
+                  disabled: readOnly,
+                },
+              ]}
+              label={t("library.settings.menu")}
+              onselect={() => (settingsOpen = true)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 12h.01M12 12h.01M18 12h.01" />
+              </svg>
+            </MenuButton>
+          </span>
         </div>
         {#if reader.createError?.volumeId === null}
           <ErrorState error={reader.createError.error} />
@@ -575,8 +624,8 @@
         {#snippet panel(selected)}
           {@const view = tabs.find(({ id }) => id === selected)}
           {#if view}
-            <!-- Màn đọc Truyện một lần lúc dựng. -->
-            {#key storyId}
+            <!-- Màn đọc Truyện, và số Chương, một lần lúc dựng. -->
+            {#key `${storyId} ${tabFirst}`}
               <view.component
                 params={tabParams}
                 onback={() => ontab(undefined)}
@@ -590,6 +639,20 @@
     </div>
   {/if}
 </article>
+
+<!-- Ngoài nhánh trên: đọc lại trang lỗi thì hộp vẫn còn để báo xong và cho Hoàn tác. -->
+{#if settingsOpen && loaded !== null}
+  {#key storyId}
+    <StorySettingsDialog
+      {library}
+      {storyId}
+      story={loaded.story.story.title || t("library.story.untitled")}
+      {mainChapters}
+      onrenumbered={onchanged}
+      onclosed={settingsClosed}
+    />
+  {/key}
+{/if}
 
 {#snippet chaptersPanel(shown: StoryRead)}
   {@const story = shown.story}
@@ -912,6 +975,15 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-3);
+  }
+
+  .menu svg {
+    inline-size: var(--space-4);
+    block-size: var(--space-4);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
   }
 
   dl {

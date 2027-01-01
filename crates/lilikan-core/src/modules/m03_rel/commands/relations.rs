@@ -1,8 +1,9 @@
 //! Lệnh quan hệ: danh sách, thêm, sửa, khoảng, gỡ và lấy lại.
 use super::*;
 use crate::modules::m03_rel::{
-    Ranks, create_relation, direct::overlaps::overlaps_of_type, edit_relation_seen,
+    Ranks, Transfer, create_relation, direct::overlaps::overlaps_of_type, edit_relation_seen,
     overlapping_relations, preview_removal, remove_relation, replace_spans_seen, restore_removed,
+    transfer_relation, undo_transfer,
 };
 
 /// Trần số hồ sơ một lượt đọc, đủ cho một lưới hồ sơ (P-F37).
@@ -387,10 +388,112 @@ pub fn rel_spans_set(
 ) -> Result<RelSpansSetRes, AppError> {
     let context = req.context_id.0;
     let (spans, seen) = (core_spans(req.spans)?, core_spans(req.seen)?);
-    replace_spans_seen(vault, context, req.relation_id, &spans, Some(&seen))?;
+    replace_spans_seen(
+        vault,
+        Some(timeline),
+        context,
+        req.relation_id,
+        &spans,
+        Some(&seen),
+    )?;
     Ok(RelSpansSetRes {
         written: written(vault, wiki, timeline, context, req.relation_id)?,
     })
+}
+
+/// Yêu cầu chuyển người giữ, chủ hoặc nơi ở từ một Chương.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct RelTransferReq {
+    /// Mã lượt ghi, cũng là ID quan hệ nếu lượt này phải tạo mới.
+    pub op_id: OpId,
+    /// Ngữ cảnh chính của Truyện.
+    pub context_id: ContextId,
+    /// Loại có hướng, tối đa một và chặn khi vượt.
+    pub type_id: Uuid,
+    /// Hồ sơ ở đầu bị giới hạn: đồ vật của «đang giữ», người của «đang ở».
+    pub kept_profile_id: Uuid,
+    /// Hồ sơ mới ở đầu kia.
+    pub new_profile_id: Uuid,
+    /// Chương đầu tiên của lần mới. Không nhận cảnh.
+    pub from_chapter_id: ChapterId,
+}
+
+/// Hai quan hệ sau lượt chuyển.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct RelTransferRes {
+    /// Hồ sơ mới đã nối sẵn ở Chương đó, không ghi gì và không có lượt để hoàn tác.
+    pub already_held: bool,
+    /// Quan hệ vừa kết thúc ở Chương liền trước, trống khi trước đó chưa có ai.
+    pub previous: Option<RelRelation>,
+    /// Quan hệ của hồ sơ mới.
+    pub current: RelRelation,
+}
+
+/// Chuyển trong một lượt. Gửi lại cùng `op_id` trả kết quả cũ. Lỗi như `transfer_relation`.
+pub fn rel_transfer(
+    vault: &Vault,
+    wiki: &impl for<'a> WikiProvider<Transaction<'a>>,
+    timeline: &impl for<'a> TimelineProvider<Transaction<'a>>,
+    req: RelTransferReq,
+    now: UtcMs,
+) -> Result<RelTransferRes, AppError> {
+    let context = req.context_id.0;
+    let transfer = Transfer {
+        context,
+        type_id: req.type_id,
+        kept: req.kept_profile_id,
+        receiver: req.new_profile_id,
+        from_chapter: req.from_chapter_id.0,
+    };
+    let done = transfer_relation(vault, wiki, timeline, req.op_id, transfer, now)?;
+    let ids: Vec<_> = [done.current].into_iter().chain(done.previous).collect();
+    let mut found = vault
+        .read_transaction(DbFile::Workspace, |tx| {
+            describe_ids(tx, wiki, context, &ids)
+        })?
+        .into_iter();
+    Ok(RelTransferRes {
+        already_held: done.already_held,
+        current: found
+            .next()
+            .ok_or_else(|| AppError::new("notfound.object"))?,
+        previous: found.next(),
+    })
+}
+
+/// Yêu cầu hoàn tác một lượt chuyển.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct RelTransferUndoReq {
+    /// Mã lượt ghi.
+    pub op_id: OpId,
+    /// Mã của lượt chuyển cần hoàn tác.
+    pub target_op_id: OpId,
+}
+
+/// Các quan hệ sau khi trả lại khoảng cũ.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct RelTransferUndoRes {
+    /// Không gồm quan hệ do lượt chuyển tạo, vì quan hệ đó đã được cất.
+    pub relations: Vec<RelRelation>,
+}
+
+/// Trả đúng các khoảng cũ. Lượt đã hoàn tác, hoặc quan hệ đã đổi tiếp trả `conflict.state`.
+pub fn rel_transfer_undo(
+    vault: &Vault,
+    wiki: &impl for<'a> WikiProvider<Transaction<'a>>,
+    timeline: &impl for<'a> TimelineProvider<Transaction<'a>>,
+    req: RelTransferUndoReq,
+    now: UtcMs,
+) -> Result<RelTransferUndoRes, AppError> {
+    let (context, ids) = undo_transfer(vault, timeline, req.op_id, req.target_op_id, now)?;
+    let relations = vault.read_transaction(DbFile::Workspace, |tx| {
+        describe_ids(tx, wiki, context, &ids)
+    })?;
+    Ok(RelTransferUndoRes { relations })
 }
 
 /// Yêu cầu xem trước khi gỡ quan hệ.

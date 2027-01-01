@@ -232,6 +232,8 @@ graph LR
 | 4 | [P-K38](../phieu/P-K38-nhap-goi-chuong-vao-quyen-da-xoa.md) | Nhập gói: Chương của Quyển đã xóa (thêm 2/1) | P-C46, P-G46 |
 | 4 | [P-K39](../phieu/P-K39-y-de-danh-cho-canh-hien-luc-viet.md) | Ý để dành cho cảnh hiện lúc viết (thêm 2/1) | — |
 | 4 | [P-K40](../phieu/P-K40-ban-truoc-cua-y-tuong.md) | «Bản trước…» của ý tưởng (thêm 2/1) | P-F38, P-E53 |
+| 4 | [P-K41](../phieu/P-K41-ban-rieng-keo-theo-ky-nang-thuat-ngu.md) | Bản riêng kéo theo kỹ năng, thuật ngữ (thêm 2/1) | — |
+| 4 | [P-K42](../phieu/P-K42-ho-so-wiki-luot-ba.md) | Hồ sơ Wiki lượt ba (thêm 2/1) | P-F54 |
 | 6 | [P-K30](../phieu/P-K30-kiem-goi-theo-luong.md) | Kiểm gói theo luồng (thêm 1/1) | P-A90, P-C30 |
 | 3 | [P-K01](../phieu/P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | P-M85 |
 | 3 | [P-K02](../phieu/P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở giữa Chương, gắn đoạn văn (lõi) | P-G36, P-M85 |

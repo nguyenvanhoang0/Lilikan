@@ -1278,7 +1278,7 @@ test("P-B51 flush saves unsaved edits without ending the session and exposes rev
 });
 
 // P-A61: chạy đúng lời gọi IPC của khung viết với hai nguồn mở.
-test("Studio requests continue writing only for startup resume", async () => {
+test("Studio requests continue writing only for startup resume, or to go back to the written version", async () => {
   const { readFile } = await import("node:fs/promises");
   const { runInNewContext } = await import("node:vm");
   const source = await readFile(
@@ -1288,14 +1288,17 @@ test("Studio requests continue writing only for startup resume", async () => {
   const call = source.match(/commands\.edDocOpen\(\{[^}]+\}\)/u);
   assert.ok(call);
   const point = { caret: null };
-  for (const [startup, startupPlaced, claim, expected] of [
+  for (const [startup, startupPlaced, claim, expected, toPoint = false] of [
     [point, false, true, true],
     [null, false, true, false],
     // Điểm khởi động chỉ dùng một lần, và chỉ cho khung nhận quyền sửa (P-B95).
     [point, true, true, false],
     [point, false, false, false],
+    // «Mở v2» ở khung đang đọc bản chính (P-F46, ca 12c).
+    [null, false, true, true, true],
   ]) {
     const request = runInNewContext(call[0], {
+      toPoint,
       startup,
       startupPlaced,
       claim,

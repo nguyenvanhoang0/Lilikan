@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 50c2d7c84a25d45e9c6ee9847e673f9f729de1fe8556ac286af21dbf515771a4
+// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 7a616b6d66fd1e9813fa9afe68da360f9346336acc432c5361fe03af41d704cb
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 export const KIND = {
@@ -88,6 +88,7 @@ export const EVENT_KIND = {
   "object.archived": "object.archived",
   "object.purged": "object.purged",
   "object.restored": "object.restored",
+  "rel.transferred": "rel.transferred",
   "scope.level_changed": "scope.level_changed",
   "scope.setting_changed": "scope.setting_changed",
   "structure.created": "structure.created",
@@ -143,7 +144,9 @@ export const SETTING_KEY = {
     "cal.default_calendar": "cal.default_calendar",
     "cfg.defaults_version": "cfg.defaults_version",
     "check.background": "check.background",
+    "ed.quote_style": "ed.quote_style",
     "lang.default": "lang.default",
+    "lib.first_chapter_no": "lib.first_chapter_no",
     "prop.hide_orphans_on_delete": "prop.hide_orphans_on_delete",
     "tl.color_layer": "tl.color_layer",
     "ver.main_auto": "ver.main_auto",

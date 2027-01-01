@@ -112,6 +112,8 @@ test("search ignores accents and finds a feature by what it does", () => {
     ["chủ đề", "look"],
     ["chia đôi", "two_panes"],
     ["hai khung", "two_panes"],
+    ["tập trung", "focus"],
+    ["toàn màn hình", "focus"],
   ])
     assert.ok(ids(typed).includes(id), typed);
   // Chưa làm thì không có trong danh mục.

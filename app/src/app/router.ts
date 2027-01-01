@@ -13,6 +13,7 @@ import {
   sampleViewsReady,
   storyTabViews,
 } from "../lib/shell/registry";
+import type { SavedOpening } from "./doc-pane";
 
 export type Route =
   | { page: "library" }
@@ -23,7 +24,8 @@ export type Route =
   // `#/p/<id>?story=`, Truyện không còn thì về Thư viện thay vì hiện lỗi.
   | { page: "story"; storyId: StoryId; tab?: string; lenient?: true }
   | { page: "volume"; storyId: StoryId; volumeId: VolumeId }
-  | { page: "studio"; target: DocTarget }
+  // `saved`: bản đã lưu cần mở ở khung chỉ đọc, chỉ có lúc vừa tới; `routeHref` bỏ phần này nên Lùi không mở lại.
+  | { page: "studio"; target: DocTarget; saved?: SavedOpening }
   // Màn đăng ký theo thư mục (phiếu P-B62). `id` luôn có trong sổ của bản đang chạy.
   | { page: "feature"; id: string; params: URLSearchParams }
   // Danh mục `#/p`, chỉ có ở bản dev trên trình duyệt.
@@ -71,8 +73,10 @@ export function parseRoute(hash: string): Route {
   const mark = path.indexOf("?");
   if (mark >= 0) {
     const place = parseRoute(path.slice(0, mark));
+    const query = new URLSearchParams(path.slice(mark + 1));
+    if (place.page === "studio") return withSaved(place.target, query);
     if (place.page !== "story") return { page: "not_found" };
-    const tab = new URLSearchParams(path.slice(mark + 1)).get("tab");
+    const tab = query.get("tab");
     return isStoryTab(tab) ? { ...place, tab } : place;
   }
 
@@ -97,6 +101,24 @@ export function parseRoute(hash: string): Route {
     }
   }
   return { page: "not_found" };
+}
+
+// Thiếu mã mốc hay số phiên bản thì chỉ mở Chương.
+function withSaved(target: DocTarget, query: URLSearchParams): Route {
+  const revisionId = query.get("revision");
+  const versionNo = Number(query.get("version"));
+  const published = query.get("published");
+  if (!revisionId || !Number.isInteger(versionNo) || versionNo < 1)
+    return { page: "studio", target };
+  const publishedUtcMs =
+    published !== null && /^\d{1,15}$/.test(published)
+      ? Number(published)
+      : null;
+  return {
+    page: "studio",
+    target,
+    saved: { target, revisionId, versionNo, publishedUtcMs },
+  };
 }
 
 function isStoryTab(id: string | null): id is string {

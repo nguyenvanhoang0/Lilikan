@@ -12,6 +12,7 @@ use crate::{
         error::AppError,
         id::{ContextId, DocId, StoryId},
     },
+    foundation::n2_library::chapter_no_sql,
     foundation::n3_editor::{
         DocTarget,
         anchor::{Boundary, paragraph_order},
@@ -73,7 +74,8 @@ pub struct ProfileCitations {
 }
 
 // Số Chương theo cùng điều kiện với N2 `read_chapters`.
-const TEXTS: &str = ", cited AS MATERIALIZED (
+const TEXTS: &str = concat!(
+    ", cited AS MATERIALIZED (
         SELECT c.citation_id, c.profile_id, c.attribute_id, a.anchor_id, a.doc_id, a.context_id,
                a.created_utc_ms, b.start_paragraph_id, b.start_offset, b.end_paragraph_id,
                b.end_offset, b.attachment_code = 'lost' AS lost, b.boundary_excerpt,
@@ -85,10 +87,9 @@ const TEXTS: &str = ", cited AS MATERIALIZED (
         WHERE a.owner_part = ?2 AND a.anchor_role = ?3
     ), numbered AS MATERIALIZED (
         SELECT p.context_id, c.chapter_id,
-               CASE k.numbering
-                 WHEN 'main_seq' THEN COUNT(*) FILTER (WHERE k.numbering = 'main_seq') OVER story
-                 WHEN 'own_seq' THEN COUNT(*) OVER kind
-               END AS chapter_no
+               ",
+    chapter_no_sql!("c.story_id"),
+    " AS chapter_no
         FROM chapter_placements p
         JOIN chapters c ON c.chapter_id = p.chapter_id
         JOIN chapter_kinds k ON k.story_id = c.story_id AND k.kind_id = c.kind_id
@@ -116,7 +117,8 @@ const TEXTS: &str = ", cited AS MATERIALIZED (
     JOIN stories s ON s.story_id = x.scope_id
     LEFT JOIN chapters ch ON ch.chapter_id = cited.chapter_id
     LEFT JOIN numbered n ON n.context_id = cited.context_id AND n.chapter_id = cited.chapter_id
-    ORDER BY cited.created_utc_ms, cited.citation_id";
+    ORDER BY cited.created_utc_ms, cited.citation_id"
+);
 
 /// Đọc mọi nguồn của hồ sơ hiện hành, kể cả khi Wiki tắt hay hồ sơ ở Lưu trữ. Mỗi bản văn chỉ đọc
 /// nội dung một lần. Thiếu hồ sơ trả `notfound.object`.

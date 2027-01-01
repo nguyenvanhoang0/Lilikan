@@ -12,6 +12,7 @@ mod source;
 mod story_status;
 mod term_copy;
 mod terms;
+mod text_move;
 mod types;
 mod versions;
 
@@ -39,6 +40,7 @@ pub use terms::{
     TrTermStatusSetRes, remove_term, review_term, save_term, set_term_status, terms, tr_term_list,
     tr_term_missing_list, tr_term_remove, tr_term_save, tr_term_status_set,
 };
+pub use text_move::TranslationTextMove;
 pub use types::{
     ActiveSource, CreateTranslationReq, ExternalSource, RecordReviewReq, SetSourceReq,
     SourceReference, SourceReview, SourceStatus, SourceVersion, TrChapterTranslations,
