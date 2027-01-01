@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 05:55 (UTC+07:00)
 - **Ảnh hưởng đến** Lịch sử bản văn, Soạn thảo.
-- **Bản sửa của** Không có. Câu 2 của [#1262](https://github.com/nguyenvanhoang0/Lilikan/pull/1262) (P-E25): `Autosave.flush` không gửi gì khi hết chữ mới, nên phiên đã tự lưu xong thì khép mà không có mốc, trái A13 «cuối mỗi phiên có sửa». TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 6. TL sửa 1/1 theo mô phỏng [#1710](https://github.com/nguyenvanhoang0/Lilikan/pull/1710).
+- **Bản sửa của** Không có. Câu 2 của [#1262](https://github.com/nguyenvanhoang0/Lilikan/pull/1262) (P-E25): `Autosave.flush` không gửi gì khi hết chữ mới, nên phiên đã tự lưu xong thì khép mà không có mốc, trái A13 «cuối mỗi phiên có sửa». TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 6. TL sửa 1/1 theo mô phỏng [#1710](https://github.com/nguyenvanhoang0/Lilikan/pull/1710). TL sửa 1/1 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1030.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1710 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262) ([P-E93](P-E93-tu-thu-lai-khi-luu-loi.md) đã gộp #1324); **Mở khóa** —
@@ -39,7 +39,8 @@ Viết hai tiếng ở Chương 12, dừng vài giây rồi sang Chương khác.
 | 1 | Ca ở Mục tiêu; chuyển Chương, về Thư viện, đóng cửa sổ | mỗi lối một mốc |
 | 2 | Chỉ mở đọc; gõ rồi Hoàn tác hết trong lúc chưa lưu | không mốc |
 | 3 | Rời khi còn chữ chưa lưu | như nay, một mốc |
-| 4 | Lưu lỗi lúc khép | theo cổng kết phiên và nhịp của [P-E93](P-E93-tu-thu-lai-khi-luu-loi.md); lưu được thì có mốc |
+| 4 | **Còn chữ chưa lưu**, lưu lỗi lúc khép | theo cổng kết phiên và nhịp của [P-E93](P-E93-tu-thu-lai-khi-luu-loi.md); lưu được thì có mốc |
+| 4b | Chữ đã lưu hết, chỉ còn lượt ghi mốc; lượt đó lỗi, hoặc lõi im lặng | gửi **một** lượt, hết hạn ngắn thì vẫn đổi Chương, đóng cửa sổ được; không báo «chưa lưu», không hỏi bỏ. Phiên đó có thể thiếu mốc |
 | 5 | Mất phản hồi, gửi lại; app sập giữa phiên rồi mở lại | một mốc; không tạo mốc giả cho phiên bị sập |
 | 5b | Tối qua app sập, bản cuối chưa có mốc; hôm nay chỉ mở đọc, hoặc gõ rồi Hoàn tác hết | không gửi gì; bản tối qua không thành «Cuối phiên» với giờ hôm nay |
 | 6 | Khôi phục phiên bản (P-E25) | vẫn đúng một mốc trước khi khôi phục |
@@ -57,7 +58,7 @@ Viết hai tiếng ở Chương 12, dừng vài giây rồi sang Chương khác.
 - **Còn chữ chưa lưu mà phiên chưa có lượt lưu nào ra revision mới:** gửi một lượt `auto` trước; lõi so bằng khóa nội dung nên gõ rồi Hoàn tác thì không ra revision. Ra revision mới mới gửi tiếp `session_end`. Không tự so JSON ở giao diện.
 - Lượt `auto` đang bay lúc khép phiên: đợi xong rồi vẫn gửi `session_end`; `#drain` nay thoát sớm khi hết chữ chờ.
 - **Giữ** `keepMark` ở `StudioPage.svelte`: Khôi phục khi phiên hôm nay chưa sửa gì (ca 6) không đi qua đường này.
-- Ca 7: phần không chạy thêm lượt sao lưu là của P-E97 (#1637, đang vào `main` ở #1680); không sửa `src-tauri/src/editor.rs`.
+- Ca 7: phần không chạy thêm lượt sao lưu là của P-E97 (đã gộp #1637); không sửa `src-tauri/src/editor.rs`.
 
 ## Miền hỗ trợ
 
