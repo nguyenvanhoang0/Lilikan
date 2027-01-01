@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n6_framework/configuration/setting.rs` | dòng 1–136 | 1–136 | 572 |
 | 2 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 93–99 | 93–99 | 43 |
-| 3 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 620–662 | 620–662 | 165 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 620–662 | 620–662 | 163 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 470–500 | 470–500 | 132 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 105–138 | 105–138 | 158 |
 | 6 | `crates/lilikan-core/src/modules/m01_idea/use_targets.rs` | dòng 20–50 | 20–50 | 216 |

@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K32`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K32`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 276–336 | 276–336 | 248 |
+| 1 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 276–336 | 276–336 | 292 |
 | 2 | `crates/lilikan-core/src/foundation/n2_library/review_commands.rs` | dòng 412–461 | 412–461 | 214 |
-| 3 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 1–325 | 1–325 | 1.183 |
+| 3 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 1–325 | 1–325 | 1.186 |
 | 4 | `crates/lilikan-core/src/modules/m07_facts/history.rs` | dòng 44–147 | 44–147 | 367 |
 
 ## Mục tiêu

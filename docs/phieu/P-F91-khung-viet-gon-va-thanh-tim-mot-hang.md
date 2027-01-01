@@ -13,22 +13,22 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 35–192 | 35–192 | 477 |
-| 2 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 194–378 | 194–378 | 438 |
-| 3 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 280–340 | 280–340 | 148 |
+| 1 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 35–192 | 35–192 | 467 |
+| 2 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 194–378 | 194–378 | 451 |
+| 3 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 280–340 | 280–340 | 141 |
 | 4 | `app/src/lib/editor/FindBar.svelte` | dòng 36–75 | 36–75 | 104 |
 | 5 | `app/src/lib/editor/FindBar.svelte` | dòng 238–335 | 238–335 | 191 |
 | 6 | `app/src/lib/editor/FindBar.svelte` | dòng 378–451 | 378–451 | 133 |
 | 7 | `app/src/lib/ui/basic/LineGlyph.svelte` | dòng 1–81 | 1–81 | 363 |
-| 8 | `app/src/lib/editor/DocEditor.svelte` | dòng 145–175 | 145–175 | 79 |
+| 8 | `app/src/lib/editor/DocEditor.svelte` | dòng 145–175 | 145–175 | 70 |
 | 9 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | dòng 50–72 | 50–72 | 517 |
 | 10 | `app/src/lib/editor/SelectionBar.svelte` | dòng 1–104 | 1–104 | 392 |
 | 11 | `app/src/lib/editor/SelectionLayer.svelte` | dòng 120–220 | 120–220 | 378 |
 | 12 | `app/src/lib/ui/overlay/placement.ts` | dòng 1–84 | 1–84 | 489 |
 | 13 | `docs/thiet-ke/van-ban/T2-Quy-tac-bo-cong-cu.md` | dòng 30–60 | 30–60 | 881 |
-| 14 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 150–215 | 150–215 | 248 |
-| 15 | `app/src/lib/features/studio-tabs/TabStrip.svelte` | dòng 280–330 | 280–330 | 98 |
-| 16 | `app/src/app/StudioPage.svelte` | dòng 435–480 | 435–480 | 260 |
+| 14 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 150–215 | 150–215 | 244 |
+| 15 | `app/src/lib/features/studio-tabs/TabStrip.svelte` | dòng 280–330 | 280–330 | 105 |
+| 16 | `app/src/app/StudioPage.svelte` | dòng 435–480 | 435–480 | 272 |
 | 17 | `app/src/lib/ui/overlay/Picker.svelte` | dòng 70–110 | 70–110 | 102 |
 | 18 | `app/src/lib/features/resume/status.ts` | dòng 60–110 | 60–110 | 317 |
 

@@ -15,8 +15,8 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m07_facts/reader.rs` | dòng 1–140 | 1–140 | 394 |
 | 2 | `app/src/lib/features/review-queue/live-row.ts` | dòng 1–93 | 1–93 | 328 |
-| 3 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 1–325 | 1–325 | 1.183 |
-| 4 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 277–364 | 277–364 | 327 |
+| 3 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 1–325 | 1–325 | 1.186 |
+| 4 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 277–364 | 277–364 | 364 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 55–137 | 55–137 | 394 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 191–247 | 191–247 | 204 |
 | 7 | `crates/lilikan-core/src/contracts/rel.rs` | dòng 145–164 | 145–164 | 74 |

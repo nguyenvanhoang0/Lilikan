@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/vault/restore.rs` | dòng 206–237 | 206–237 | 98 |
-| 2 | `src-tauri/src/vault/restore.rs` | dòng 356–446 | 356–446 | 298 |
+| 1 | `src-tauri/src/vault/restore.rs` | dòng 206–237 | 206–237 | 128 |
+| 2 | `src-tauri/src/vault/restore.rs` | dòng 356–446 | 356–446 | 283 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/replace.rs` | dòng 1–70 | 1–70 | 395 |
 | 4 | `docs/phieu/P-G11-phuc-hoi-khi-ban-lam-viec-hong.md` | dòng 30–80 | 30–80 | 1.070 |
 

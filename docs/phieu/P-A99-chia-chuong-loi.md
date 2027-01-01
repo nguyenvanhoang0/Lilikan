@@ -14,11 +14,11 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 63–209 | 63–209 | 451 |
-| 2 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 18–72 | 18–72 | 244 |
-| 3 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 197–287 | 197–287 | 307 |
+| 2 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 18–72 | 18–72 | 249 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 197–287 | 197–287 | 301 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 29–76 | 29–76 | 252 |
 | 5 | `crates/lilikan-core/src/modules/m04_tl/parts/splitting.rs` | dòng 1–75 | 1–75 | 287 |
-| 6 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 1–177 | 1–177 | 947 |
+| 6 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 1–177 | 1–177 | 965 |
 | 7 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 34–85 | 34–85 | 287 |
 | 8 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 103–126 | 103–126 | 133 |
 | 9 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 851–851 | 851–851 | 81 |

@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**9 mục · khoảng 3.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K35`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K35`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,8 +19,8 @@
 | 4 | `app/src/lib/features/studio-tabs/saved-layout.ts` | dòng 199–272 | 199–272 | 355 |
 | 5 | `app/src/lib/workspace/open-layout.ts` | dòng 1–156 | 1–156 | 732 |
 | 6 | `app/src/lib/workspace/layout-keeper.ts` | dòng 1–82 | 1–82 | 377 |
-| 7 | `app/src/app/StudioPage.svelte` | dòng 399–415 | 399–415 | 142 |
-| 8 | `app/src/app/StudioPage.svelte` | dòng 665–687 | 665–687 | 90 |
+| 7 | `app/src/app/StudioPage.svelte` | dòng 399–415 | 399–415 | 190 |
+| 8 | `app/src/app/StudioPage.svelte` | dòng 665–687 | 665–687 | 101 |
 | 9 | `docs/phieu/P-E68-soan-thao-nho-bo-cuc.md` | dòng 31–81 | 31–81 | 1.002 |
 
 ## Mục tiêu

@@ -15,9 +15,9 @@
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-E25-noi-cot-phien-ban.md` | dòng 24–90 | 24–90 | 1.303 |
 | 2 | `app/src/lib/features/versions/VersionPane.svelte` | dòng 1–230 | 1–230 | 648 |
-| 3 | `app/src/lib/features/versions/CreateVersionDialog.svelte` | dòng 1–93 | 1–93 | 390 |
+| 3 | `app/src/lib/features/versions/CreateVersionDialog.svelte` | dòng 1–93 | 1–93 | 391 |
 | 4 | `app/src/lib/features/versions/VersionCompare.svelte` | dòng 1–154 | 1–154 | 614 |
-| 5 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 398–468 | 398–468 | 217 |
+| 5 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 398–468 | 398–468 | 210 |
 | 6 | `app/src/lib/features/progress/ProgressRow.svelte` | dòng 25–40 | 25–40 | 36 |
 | 7 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 190–215 | 190–215 | 353 |
 | 8 | `app/src/lib/features/versions/version-book.ts` | dòng 150–170 | 150–170 | 80 |

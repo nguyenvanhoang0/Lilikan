@@ -154,7 +154,9 @@ test("P-F88 new words in a copy change the strip without taking the caret (24)",
 }) => {
   await settings(page);
   const editor = await editorInCopy(page);
-  await expect(strip(page)).toContainText("Đây là bản sao từ bản sao lưu");
+  await expect(strip(page)).toContainText(
+    "Đây là kho bản sao, phục hồi từ bản sao lưu",
+  );
   await expect(button(strip(page), "Dùng kho này làm kho chính")).toHaveCount(
     0,
   );

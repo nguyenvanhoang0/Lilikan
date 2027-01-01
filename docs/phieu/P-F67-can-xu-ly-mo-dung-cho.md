@@ -20,9 +20,9 @@
 | 5 | `app/src/lib/features/review-queue/live-list.ts` | dòng 1–99 | 1–99 | 392 |
 | 6 | `app/src/lib/features/review-queue/RelinkDialog.svelte` | dòng 1–243 | 1–243 | 660 |
 | 7 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 134–147 | 134–147 | 209 |
-| 8 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 113–162 | 113–162 | 156 |
+| 8 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 113–162 | 113–162 | 155 |
 | 9 | `crates/lilikan-core/src/foundation/n2_library/review_commands.rs` | dòng 18–130 | 18–130 | 450 |
-| 10 | `src-tauri/src/module_hooks.rs` | dòng 30–72 | 30–72 | 184 |
+| 10 | `src-tauri/src/module_hooks.rs` | dòng 30–72 | 30–72 | 177 |
 | 11 | `crates/lilikan-core/src/modules/m04_tl/parts/anchor_save.rs` | dòng 60–135 | 60–135 | 267 |
 | 12 | `app/src/lib/ui/list-reader/view-memory.ts` | dòng 1–11 | 1–11 | 72 |
 
