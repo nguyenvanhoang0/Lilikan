@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. HD-435 (mức đỏ), HD-437, HD-438, HD-439 ở [đối chiếu thiết kế 1/1 6:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0616-nhap-xuat.md). HD-436 đăng lên #1667 (P-F42).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** —; **Mở khóa** —
+- **Cần có trước** —; **Mở khóa** [P-G85](P-G85-giu-ban-truoc-khi-nhap-goi.md)
 
 ## Mục lục đọc
 
@@ -46,7 +46,7 @@ Nhập gói có hồ sơ «Ông Sáu» khác bản trong kho. Màn ghi «Hồ s�
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-06; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím.
-- **Ngoài miền:** giữ bản cũ của hồ sơ khi nhận từ gói (câu 53 ở Kế hoạch đợt 5 và 6).
+- **Ngoài miền:** giữ bản cũ của hồ sơ khi nhận từ gói ([P-G85](P-G85-giu-ban-truoc-khi-nhap-goi.md), sau beta).
 
 ## Tiến độ
 
