@@ -24,7 +24,7 @@
 | 9 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 523–693 | 523–693 | 404 |
 | 10 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 1–60 | 1–60 | 422 |
 | 11 | `app/src/lib/ui/overlay/modal.ts` | dòng 10–35 | 10–35 | 138 |
-| 12 | `app/src/lib/ui/overlay/Dropdown.svelte` | dòng 150–260 | 150–260 | 252 |
+| 12 | `app/src/lib/ui/overlay/Dropdown.svelte` | dòng 150–260 | 150–260 | 251 |
 | 13 | `app/src/lib/ui/overlay/Picker.svelte` | dòng 1–60 | 1–60 | 205 |
 | 14 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–80 | 1–80 | 352 |
 

@@ -16,7 +16,7 @@
 | 1 | `app/src/lib/features/review-queue/live-row.ts` | dòng 1–93 | 1–93 | 328 |
 | 2 | `crates/lilikan-core/src/modules/m04_tl/parts/issues.rs` | dòng 1–128 | 1–128 | 441 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 363–377 | 363–377 | 65 |
-| 4 | `app/src/lib/features/review-queue/LiveQueue.svelte` | dòng 1–284 | 1–284 | 988 |
+| 4 | `app/src/lib/features/review-queue/LiveQueue.svelte` | dòng 1–284 | 1–284 | 1.012 |
 | 5 | `app/src/lib/features/review-queue/live-list.ts` | dòng 1–99 | 1–99 | 392 |
 | 6 | `app/src/lib/features/review-queue/RelinkDialog.svelte` | dòng 1–243 | 1–243 | 660 |
 | 7 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 134–147 | 134–147 | 209 |

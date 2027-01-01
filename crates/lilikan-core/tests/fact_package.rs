@@ -4,6 +4,8 @@
 
 #[path = "fact_package/copy.rs"]
 mod copy;
+#[path = "fact_package/definitions.rs"]
+mod definitions;
 #[path = "fact_package/fixture.rs"]
 mod fixture;
 #[path = "fact_package/import.rs"]

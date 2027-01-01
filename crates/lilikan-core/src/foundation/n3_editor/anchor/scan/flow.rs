@@ -166,6 +166,16 @@ pub(super) struct Flow {
     hunks: Vec<Hunk>,
 }
 
+/// Chỗ mới của một khúc chữ phải giữ nguyên (P-G47).
+#[derive(Debug, PartialEq, Eq)]
+pub(super) enum Trace {
+    /// Đoạn chứa khúc không tách cũng không nối: bên gọi tự dò trong đoạn đó.
+    SameParagraph,
+    At(Range<usize>),
+    /// Khúc đã bị sửa, hoặc còn đọc được là ở chỗ khác.
+    Unsure,
+}
+
 /// Hai bản đã ghép đoạn theo ID.
 pub(super) struct Alignment<'a> {
     old: &'a Flat,
@@ -253,6 +263,42 @@ impl<'a> Alignment<'a> {
                         .flows
                         .get(&index)
                         .is_some_and(|flow| flow.cuts(at, side, self.old, &self.marks))
+            })
+    }
+
+    /// Khúc chữ `span` của một đoạn nay ở đâu khi đoạn đó bị tách hoặc nối. `on_compare` chạy trước mỗi
+    /// lần so một đoạn.
+    pub(super) fn trace<E>(
+        &mut self,
+        span: &Range<usize>,
+        on_compare: &mut impl FnMut() -> Result<(), E>,
+    ) -> Result<Trace, E> {
+        let index = self.old.paragraph_at(span.start);
+        let Some(host) = self.host(index, span.end, on_compare)? else {
+            return Ok(Trace::Unsure);
+        };
+        let (Some(flow), Some(to)) = (self.flows.get(&host), self.pairs[host]) else {
+            return Ok(Trace::Unsure);
+        };
+        if flow.old == self.old.paragraph(host) && flow.new == self.new.paragraph(to) {
+            return Ok(Trace::SameParagraph);
+        }
+        Ok(flow
+            .trace(span, self.old, self.new)
+            .map_or(Trace::Unsure, Trace::At))
+    }
+
+    /// Chữ ở `range` của bản mới là chữ thêm vào dòng chữ chứa vị trí cũ `at`. Hỏi sau `trace`.
+    pub(super) fn is_added(&self, at: usize, range: &Range<usize>) -> bool {
+        let index = self.old.paragraph_at(at);
+        (0..=index)
+            .rev()
+            .find(|&at| self.pairs[at].is_some())
+            .and_then(|host| self.flows.get(&host))
+            .is_some_and(|flow| {
+                flow.hunks
+                    .iter()
+                    .any(|hunk| hunk.new.start <= range.start && range.end <= hunk.new.end)
             })
     }
 
@@ -513,6 +559,102 @@ impl<'a> Alignment<'a> {
 }
 
 impl Flow {
+    /// Chỗ mới của khúc `span` khi chữ của nó còn nguyên và phép so chỉ ra đúng một chỗ.
+    fn trace(&self, span: &Range<usize>, old: &Flat, new: &Flat) -> Option<Range<usize>> {
+        let length = span.len();
+        let is_cut = self.hunks.iter().any(|hunk| {
+            if hunk.old.is_empty() {
+                span.start < hunk.old.start && hunk.old.start < span.end
+            } else {
+                hunk.old.start < span.end && span.start < hunk.old.end
+            }
+        });
+        if is_cut {
+            return None;
+        }
+        let next = self
+            .hunks
+            .partition_point(|hunk| hunk.old.end <= span.start);
+        let start = match next.checked_sub(1).map(|previous| &self.hunks[previous]) {
+            Some(previous) => span.start - previous.old.end + previous.new.end,
+            None => span.start - self.old.start + self.new.start,
+        };
+        let text = &old.chars[span.clone()];
+        let is_only_one = || {
+            [&old.chars[self.old.clone()], &new.chars[self.new.clone()]]
+                .into_iter()
+                .all(|chars| {
+                    let mut found = chars.windows(length).filter(|window| *window == text);
+                    found.nth(1).is_none()
+                })
+        };
+        // Từ đầu đoạn tới hết khúc chưa đổi gì: khúc ở yên, kể cả khi có bản chép ngay sau.
+        (next == 0 || self.is_certain(span, next, old, new) || is_only_one())
+            .then_some(start..start + length)
+    }
+
+    /// Chữ của khúc có ở nhiều chỗ: chỉ chắc khi từ đứng cạnh cũng còn, và không khúc thêm hay bỏ nào
+    /// đọc được là đã chạm tới khúc này.
+    fn is_certain(&self, span: &Range<usize>, next: usize, old: &Flat, new: &Flat) -> bool {
+        // Chỗ xuống đoạn và dấu cách không làm đổi từ đứng cạnh.
+        let edits_words = |hunk: &&Hunk| {
+            word_chars(&old.chars[hunk.old.clone()]) + word_chars(&new.chars[hunk.new.clone()]) > 0
+        };
+        let before = self.hunks[..next].iter().rev().find(edits_words);
+        let after = self.hunks[next..].iter().find(edits_words);
+        if before.is_none() && after.is_none() {
+            return true;
+        }
+        let run = before.map_or(self.old.start, |hunk| hunk.old.end)
+            ..after.map_or(self.old.end, |hunk| hunk.old.start);
+        let is_inside_word = |at: usize| {
+            at > self.old.start
+                && at < self.old.end
+                && is_word(old.chars[at - 1])
+                && is_word(old.chars[at])
+        };
+        let first = (run.start..span.start)
+            .find(|&at| !is_inside_word(at))
+            .unwrap_or(span.start);
+        let last = (span.end..=run.end)
+            .rev()
+            .find(|&at| !is_inside_word(at))
+            .unwrap_or(span.end);
+        let has_neighbour = old.chars[first..span.start]
+            .iter()
+            .rev()
+            .any(|&c| is_word(c))
+            || old.chars[span.end..last].iter().any(|&c| is_word(c));
+        has_neighbour
+            && [before, after]
+                .into_iter()
+                .flatten()
+                .all(|hunk| !self.may_reach(hunk, span, old, new))
+    }
+
+    /// Khúc chỉ thêm hay chỉ bỏ từ mà nằm cạnh chữ lặp thì dời đi vài chữ vẫn ra cùng một bản mới. Có cách
+    /// đọc nào chạm vào `span` không.
+    fn may_reach(&self, hunk: &Hunk, span: &Range<usize>, old: &Flat, new: &Flat) -> bool {
+        // Chỗ xuống đoạn vừa thêm nằm chung khúc với chữ bị bỏ thì khúc đó vẫn là khúc bỏ chữ.
+        let removed = word_chars(&old.chars[hunk.old.clone()]) > 0;
+        let added = word_chars(&new.chars[hunk.new.clone()]) > 0;
+        let (text, moving, within) = match (removed, added) {
+            (false, true) => (&new.chars, &hunk.new, &self.new),
+            (true, false) => (&old.chars, &hunk.old, &self.old),
+            _ => return false,
+        };
+        let back = (within.start..moving.start)
+            .rev()
+            .zip((within.start..moving.end).rev())
+            .take_while(|&(left, right)| text[left] == text[right])
+            .count();
+        let ahead = (moving.end..within.end)
+            .zip(moving.start..)
+            .take_while(|&(right, left)| text[right] == text[left])
+            .count();
+        hunk.old.start.saturating_sub(back) < span.end && span.start < hunk.old.end + ahead
+    }
+
     /// Các khúc sửa liền nhau bỏ từ của chính vùng và chữ bên kia mép. Ở ranh giới hai vùng thì chỉ bỏ
     /// phần đầu của vùng sau cũng tính, vì chữ thêm lại ở đó thuộc vùng trước.
     fn cuts(&self, at: usize, side: Side, old: &Flat, marks: &Marks) -> bool {

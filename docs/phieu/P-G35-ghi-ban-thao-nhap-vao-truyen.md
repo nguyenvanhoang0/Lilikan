@@ -17,7 +17,7 @@
 | 2 | `src-tauri/src/import_export.rs` | dòng 160–355 | 160–355 | 562 |
 | 3 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 616–684 | 616–684 | 259 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 113–240 | 113–240 | 530 |
-| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 39–53 | 39–53 | 917 |
+| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 39–53 | 39–53 | 941 |
 | 6 | `docs/phat-trien/sqlite/workspace/nen/0001_n1_kho.sql` | dòng 185–200 | 185–200 | 87 |
 | 7 | `docs/phat-trien/sqlite/workspace/nen/0004_n4_phien_ban.sql` | dòng 16–75 | 16–75 | 343 |
 | 8 | `src-tauri/src/state.rs` | dòng 176–325 | 176–325 | 595 |
@@ -125,7 +125,7 @@ Giao diện ([P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)).
 **Ngoài Phạm vi sửa**
 
 - `n6_framework/configuration/` tách `set_scope_setting` chạy trong giao dịch của bên gọi, để ghi ngôn ngữ của Truyện mới qua đúng chủ.
-- Hai chỗ gọi `setup_desktop` chỉ chạy trên Windows: `window_recovery/windows/environment.rs`, `tests/reopen/fixture.rs`. Chưa biên dịch được ở máy Linux, chờ CI Windows.
+- Hai chỗ gọi `setup_desktop` chỉ chạy trên Windows: `window_recovery/windows/environment.rs`, `tests/reopen/fixture.rs`. Không biên dịch được ở máy Linux; job Tauri Windows đã xanh ở `228052c6`.
 
 **Quyết định TL 1/1 ([#1797](https://github.com/nguyenvanhoang0/Lilikan/pull/1797))**
 
@@ -138,4 +138,6 @@ Giao diện ([P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)).
 
 **Câu hỏi cho TL:** không còn.
 
-**Tiêu hao:** ba phiên; phần trăm hạn mức không đo được.
+**Lấy `main` 1/1:** chỉ xung đột ở tệp sinh `commands.ts`, đã sinh lại. Ca P-F06 (danh sách 3.000 Chương, ngưỡng 300 ms) đo 309,8 ms ở một lượt Windows; PR không sửa màn đó.
+
+**Tiêu hao:** bốn phiên; phần trăm hạn mức không đo được.

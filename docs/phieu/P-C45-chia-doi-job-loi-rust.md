@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 19:25 (UTC+07:00)
 - **Ảnh hưởng đến** mọi PR có mã Rust, đợt gộp và `main`; [duyet-pr.md](../quy-trinh/duyet-pr.md) §1 (TL sửa khi đóng phiếu).
-- **Bản sửa của** Không có. Chủ dự án đồng ý 31/12 19:13. TL đo ngày 31/12 trên lượt `52948908513`. TL sửa 31/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1930.md).
+- **Bản sửa của** Không có. Chủ dự án đồng ý 31/12 19:13. TL đo ngày 31/12 trên lượt `52948908513`. TL sửa 31/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1930.md). TL sửa 1/1 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1530.md).
 
 - **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Thẳng · **Dấu** CI · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-C22](P-C22-tach-job-tauri-windows-va-dem-goi-linux.md) đã gộp #630) ([P-C23](P-C23-rut-ngan-bo-thu-loi-windows.md) đã gộp #761); **Mở khóa** —
@@ -13,10 +13,10 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `.github/workflows/kiem.yml` | dòng 79–157 | 79–157 | 349 |
-| 2 | `.github/workflows/kiem.yml` | dòng 289–304 | 289–304 | 82 |
+| 1 | `.github/workflows/kiem.yml` | dòng 91–169 | 91–169 | 349 |
+| 2 | `.github/workflows/kiem.yml` | dòng 301–316 | 301–316 | 82 |
 | 3 | `tools/test_generated_ts.py` | dòng 57–93 | 57–93 | 169 |
-| 4 | `tools/ci_scope.sh` | dòng 1–24 | 1–24 | 289 |
+| 4 | `tools/ci_scope.sh` | dòng 1–24 | 1–24 | 279 |
 
 ## Mục tiêu
 
