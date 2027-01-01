@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C45`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C45`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `.github/workflows/kiem.yml` | dòng 91–169 | 91–169 | 368 |
-| 2 | `.github/workflows/kiem.yml` | dòng 301–316 | 301–316 | 84 |
-| 3 | `tools/test_generated_ts.py` | dòng 57–93 | 57–93 | 169 |
+| 1 | `.github/workflows/kiem.yml` | dòng 91–169 | 91–169 | 450 |
+| 2 | `.github/workflows/kiem.yml` | dòng 301–316 | 301–316 | 61 |
+| 3 | `tools/test_generated_ts.py` | dòng 57–93 | 57–93 | 171 |
 | 4 | `tools/ci_scope.sh` | dòng 1–24 | 1–24 | 279 |
 
 ## Mục tiêu
