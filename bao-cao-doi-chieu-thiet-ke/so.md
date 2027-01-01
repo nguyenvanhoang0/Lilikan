@@ -529,6 +529,10 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-519 | 🟠 | Wiki: danh sách, hồ sơ | Thêm tên theo ngôn ngữ từ hồ sơ: con trỏ ở «Ngôn ngữ gốc», phải Tab ba lần mới tới Đích (A28: focus Gốc); nên vào P-F54 Phần 2 | TL nhận: P-K42 (hàng 8) |
 | HD-520 | 🟡 | Wiki: danh sách, hồ sơ | «Thử lại» ở dòng Nguồn và Tên theo ngôn ngữ xong thì focus về `body`; nên vào P-F54 hàng 6 | TL nhận: P-K42 (hàng 9) |
 | HD-521 | 🟡 | Wiki: danh sách, hồ sơ | Đầu hồ sơ: dòng Nguồn hiện sau đẩy trang 30 px, lệch lề 12 px với Tag, «Thêm tag…» đổi cỡ khi mờ, viền «Thêm…» 1,29 đến 1,60 : 1, viên tag mất ranh giới ở Tương phản cao; nên vào P-F54 hàng 18 | TL nhận: P-K42 (hàng 10) |
-| HD-522 | 🟡 | Timeline của Truyện và Arc | Tương phản cao: dòng Chương nào cũng có vạch như thuộc Arc, thẻ Arc đang chọn và Chương vừa tới không có dấu; nên vào P-F82 | mở |
-| HD-523 | 🟡 | Timeline của Truyện và Arc | Kho bị khóa: Timeline và danh sách chỉ có «Thử lại», không có «Mở lại kho»; cùng loại HD-462, nên vào P-G68 | mở |
-| HD-524 | 🟡 | Timeline của Truyện và Arc | Danh sách đọc lại lỗi: thẻ báo cách tiêu đề 0 px, đẩy danh sách xuống 92 px; nên vào P-G68 | mở |
+| HD-522 | 🟡 | Timeline của Truyện và Arc | Tương phản cao: dòng Chương nào cũng có vạch như thuộc Arc, thẻ Arc đang chọn và Chương vừa tới không có dấu; nên vào P-F82 | TL nhận: P-F82 (hàng 11b) |
+| HD-523 | 🟡 | Timeline của Truyện và Arc | Kho bị khóa: Timeline và danh sách chỉ có «Thử lại», không có «Mở lại kho»; cùng loại HD-462, nên vào P-G68 | TL nhận: P-G68 (hàng 12) |
+| HD-524 | 🟡 | Timeline của Truyện và Arc | Danh sách đọc lại lỗi: thẻ báo cách tiêu đề 0 px, đẩy danh sách xuống 92 px; nên vào P-G68 | TL nhận: P-G68 (hàng 13) |
+| HD-525 | 🟠 | Wiki: tạo và soạn hồ sơ | Bỏ một mục ở hồ sơ dài: trang nhảy 3.196 px xuống dòng «mục đã bỏ» ở cuối, mất chỗ đang làm; chưa có phiếu, nên vào P-F54 Phần 2 | mở |
+| HD-526 | 🟠 | Wiki: tạo và soạn hồ sơ | «+ Trường» 43 dòng không có ô lọc; gõ tên thì dấu cách chọn luôn: gõ «ten cung com» lưu «cung com» vào «Nghề phụ»; nên vào P-K42 hàng 7 | mở |
+| HD-527 | 🟡 | Wiki: tạo và soạn hồ sơ | Đang mở, đọc lỗi, không có hồ sơ: không có nút về, thẻ lỗi dính góc trang; nên vào P-F54 hàng 22 | mở |
+| HD-528 | 🟡 | Wiki: tạo và soạn hồ sơ | Bỏ mục bằng bàn phím: nhãn nổi «Lệnh của mục…» kẹt ở góc trái trên cửa sổ, lỗi `state_unsafe_mutation` (do P-F88); chưa có phiếu | mở |
