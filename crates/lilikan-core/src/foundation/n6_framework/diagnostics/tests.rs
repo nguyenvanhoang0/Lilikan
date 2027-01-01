@@ -1070,10 +1070,15 @@ fn reading_failure_lines_never_drops_one() {
         let recorder = recorder(&dir.0);
         let reporter = recorder.sample_reporter();
         let now = Instant::now();
+        // Gửi theo nhịp của bộ ghi, không theo đồng hồ: hàng đợi đầy thì bỏ dòng là điều đã chốt (B05-Q2), nên đĩa
+        // chậm không được làm ca này đỏ. Quá hạn thì thôi chờ, phép đếm ở cuối báo thiếu dòng.
+        let queue = recorder.sender.as_ref().unwrap();
+        let deadline = now + Duration::from_secs(60);
         for _ in 0..LINES {
             reporter.failed(SampleKind::RestoreFailed, "io.unreadable", now, now);
-            // Mỗi dòng một lô, và hàng đợi của bộ thử (8 chỗ) không đầy.
-            thread::sleep(Duration::from_millis(10));
+            while !queue.is_empty() && Instant::now() < deadline {
+                thread::sleep(Duration::from_millis(1));
+            }
         }
         recorder.shutdown();
         done.store(true, Ordering::Relaxed);

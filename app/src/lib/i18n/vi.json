@@ -444,6 +444,7 @@
   "studio.format.italic_key": "Ctrl+I",
   "studio.format.link": "Liên kết…",
   "studio.format.link_key": "Ctrl+K",
+  "studio.format.locked_newer_version": "{tip} · Viết bằng bản Lilikan mới hơn",
   "studio.format.locked_other_frame": "{tip} · Quyền sửa đang ở khung khác",
   "studio.format.locked_vault": "{tip} · Kho chỉ đọc",
   "studio.format.more": "Thêm công cụ",

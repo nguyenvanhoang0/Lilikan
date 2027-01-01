@@ -679,10 +679,26 @@ test("P-F07 case 9: a newer chapter opens read-only in Studio and is never saved
   const area = writing(page);
   await expect(area).toHaveAttribute("contenteditable", "false");
   await expect(area.locator("p")).toHaveText(FOREIGN_TEXT);
-  await expect(bar(page).getByRole("button", { name: "Đậm" })).toHaveAttribute(
-    "aria-disabled",
-    "true",
+  const bold = bar(page).getByRole("button", { name: "Đậm" });
+  await expect(bold).toHaveAttribute("aria-disabled", "true");
+  // P-F88, ca 14: nút mờ nêu lý do, câu báo thẳng cột với chữ.
+  await expect(bold).toHaveAccessibleDescription(
+    "Đậm (Ctrl+B) · Viết bằng bản Lilikan mới hơn",
   );
+  const textEdge = (locator) =>
+    locator.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return (
+        node.getBoundingClientRect().left + Number.parseFloat(style.paddingLeft)
+      );
+    });
+  const notice = page.locator("p.foreign");
+  for (const width of [1100, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect
+      .poll(async () => (await textEdge(notice)) - (await textEdge(area)))
+      .toBeCloseTo(0, 0);
+  }
   const saves = async () =>
     (await ipc.calls()).filter(({ command }) => command === "edDocSave").length;
   await area.click();

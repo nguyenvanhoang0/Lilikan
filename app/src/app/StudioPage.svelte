@@ -434,7 +434,9 @@
       ? "vault"
       : moving === null && editPane?.isShown() === false
         ? "other_frame"
-        : null,
+        : moving === null && editPane?.isForeign()
+          ? "newer_version"
+          : null,
   );
   const allFrames = $derived(current.tabs.flatMap((tab) => tab.frames));
   // Khung của Doc; khung mốc chỉ hiện nội dung cũ (P-E25), khung màn không có Doc (P-F15), nên không tham gia việc nào

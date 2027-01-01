@@ -99,17 +99,17 @@ Phục hồi từ một thư mục có ba gói, gói mới nhất hỏng: bấm 
 
 ## Bàn giao
 
-Năm phiên, ba phiên đầu dừng ở mốc 150k token; phiên 5 sửa theo góp ý vòng 1. Đã đọc 11/11. Đọc thêm: mô phỏng #1672 và các tệp sửa trực tiếp.
+Sáu phiên, ba phiên đầu dừng ở mốc 150k token; phiên 5, 6 sửa theo góp ý vòng 1, 2. Đã đọc 11/11. Đọc thêm: mô phỏng #1672 và các tệp sửa trực tiếp.
 
 **Đã làm → bộ thử**
 
-- **1, 1b:** `restoreError()` tách khỏi `backupError()`; câu báo và nhãn «không đọc được» dùng chung `brokenPackage()`, nên mất nơi đặt kho không làm gói lành bị gắn nhãn. `vault-gate`, `backup-settings`.
+- **1, 1b:** `restoreError()` tách khỏi `backupError()`; câu báo và nhãn «không đọc được» dùng chung `brokenPackage()`, nên mất nơi đặt kho không làm gói lành bị gắn nhãn. Nhãn gắn theo đường dẫn của gói, vì bản chép sang USB trùng mã mà vẫn lành. Lượt thay kho hỏng của P-G11 đi cùng đường: hết gói thì «Chọn thư mục khác…» tìm bản của đúng kho đó. `vault-gate`, `backup-settings`, `damaged-vault`.
 - **2, 3:** `tests/first_run.rs`. Ca 2 chỉ chạy trên Linux. Ca 3 xanh sẵn trên mã cũ ở Linux.
-- **4, 4e, 14, 16:** `first-run`, `live-timeline`, `wiki-edit`, `studio-flush`. **6:** ba ca hồi quy.
-- **4b:** `Registry::check_free`; `side_vault.rs`, `vault-gate`. **4c, 4d:** `backup-settings`.
+- **4, 4e, 14, 16:** `first-run`, `live-timeline`, `wiki-edit`, `studio-flush`. 14 thêm theo TL 1/1 (HD-465): câu báo thẳng cột chữ, nút định dạng mờ nêu «Viết bằng bản Lilikan mới hơn»; `editor-marks`. **6:** ba ca hồi quy.
+- **4b:** `Registry::check_free`; không xét khi phục hồi đè đúng kho hỏng (P-G11), vì chỗ đặt không đổi. `side_vault.rs`, `damaged_vault.rs`, `vault-gate`. **4c, 4d:** `backup-settings`.
 - **5:** hồi quy; `side_vault.rs`, `first-run`. **10:** `package_jobs::WAIT`, `editor.spec.js`.
 - **12, 13, 15:** `link-paste.ts`, `completeAddress()`; `editor-marks`. Địa chỉ có `@` thì không tự thêm `https://`.
-- **15b, 19, 20, 20b:** `live-settings`, `help`, `vault-gate`, `settings-general`, `feature-library.test.js`. Lượt đọc báo lỗi và bộ ghi chờ nhau bằng một khóa trong tiến trình (`diagnostics/storage.rs`), SQLite vẫn không chờ khóa như A10-Q1: `reading_failure_lines_never_drops_one`.
+- **15b, 19, 20, 20b:** `live-settings`, `help`, `vault-gate`, `settings-general`, `feature-library.test.js`. Lượt đọc báo lỗi và bộ ghi chờ nhau bằng một khóa trong tiến trình (`diagnostics/storage.rs`), SQLite vẫn không chờ khóa như A10-Q1: `reading_failure_lines_never_drops_one`, gửi theo nhịp bộ ghi nên không phụ thuộc tốc độ đĩa.
 - **17:** gỡ job `do-ngan-xep-tauri`, bước «Bật mốc đo…» và `desktop_diagnostics.ps1` (Quyết định TL 1/1). `find_debugger.ps1` còn job `lap-tauri-windows` dùng nên giữ.
 - **18:** `icon-tip.svelte.ts`, `IconTipLayer.svelte`; `icon-tip.spec.js`, `structure.spec.js` (nhãn Chương, cả khi chỉ đọc). Bút chì sát tên bài không làm.
 - **21:** mục «Nhập gói của một Truyện…» ở menu kho trống; đang mở kho thì hộp gói Truyện dẫn sang Nhập gói, không còn «Tạo kho mới». `first-run`.
@@ -122,9 +122,6 @@ Năm phiên, ba phiên đầu dừng ở mốc 150k token; phiên 5 sửa theo g
 
 **Chỗ lệch:** B4 dòng 267 viết chung câu lỗi cho nhập gói và phục hồi; chờ sửa thiết kế.
 
-**Câu hỏi cho TL**
+**Câu hỏi cho TL:** không còn. Hai câu cũ TL đã trả lời 1/1 (giữ dòng 24b ngay sau khi bấm «Về kho đang viết»; mốc 18 giờ để ở `draft-text.ts`).
 
-1. Dòng 24b hiện cả ngay sau khi bấm «Về kho đang viết» trong cùng lần chạy («Hôm nay bạn viết ở kho…»), không chỉ ở lần mở app sau. Giữ vậy?
-2. «Tối qua» tính từ 18 giờ hôm trước, mốc nằm ở `draft-text.ts`. Có cần đưa vào `tham_so_mac_dinh.toml`?
-
-**Tiêu hao:** năm phiên; không đo được % hạn mức. Kết quả bộ kiểm ở bình luận PR. Hình: `no-hinh/P-F88.md`.
+**Tiêu hao:** sáu phiên; không đo được % hạn mức. Kết quả bộ kiểm ở bình luận PR. Hình: `no-hinh/P-F88.md`.

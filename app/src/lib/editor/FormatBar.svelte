@@ -30,8 +30,8 @@
     docEditor: () => DocEditor | null;
     // Mở thanh tìm như Ctrl+F.
     onsearch: () => void;
-    // Vì sao không Doc nào sửa được, để nút mờ nêu lý do; `null` khi chỉ là chờ mở.
-    locked?: "vault" | "other_frame" | null;
+    // Vì sao chưa sửa được, để nút mờ nêu lý do; `null` khi chỉ là chờ mở.
+    locked?: "vault" | "other_frame" | "newer_version" | null;
   }
 
   let { docEditor, onsearch, locked = null }: Props = $props();
