@@ -16,7 +16,7 @@
 | 1 | `src-tauri/src/import_export.rs` | dòng 300–400 | 300–400 | 357 |
 | 2 | `docs/phieu/P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md` | dòng 24–55 | 24–55 | 467 |
 | 3 | `docs/phieu/P-A90-xuat-mot-truyen-thanh-goi-zip.md` | dòng 25–70 | 25–70 | 838 |
-| 4 | `docs/phieu/P-G73-giu-ban-truoc-khi-nang-cap-kho.md` | dòng 25–70 | 25–70 | 1.221 |
+| 4 | `docs/phieu/P-G73-giu-ban-truoc-khi-nang-cap-kho.md` | dòng 25–70 | 25–70 | 1.233 |
 
 ## Mục tiêu
 

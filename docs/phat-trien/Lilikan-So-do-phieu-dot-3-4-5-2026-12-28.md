@@ -224,6 +224,7 @@ graph LR
 | 5 | [P-U02](../phieu/P-U02-bao-loi-ca-khi-app-sap.md) | Báo lỗi cả khi app sập (thêm 1/1, trước beta) | P-F88 |
 | 4 | [P-K32](../phieu/P-K32-bo-qua-nho-dung-can-cu.md) | Bỏ qua nhớ đúng căn cứ (tách từ P-G77 1/1) | P-F77, P-G13 |
 | 3 | [P-K33](../phieu/P-K33-trang-thai-ban-dich-mot-luat.md) | Trạng thái bản dịch một luật (thêm 1/1) | — |
+| 5 | [P-U03](../phieu/P-U03-thay-kho-hong-lay-lai-chu-moi-hon.md) | Thay kho hỏng: lấy lại chữ mới hơn (thêm 1/1, trước beta) | P-G72 |
 | 5 | [P-U01](../phieu/P-U01-phuc-hoi-xong-khong-cuop-con-tro.md) | Phục hồi xong không cướp con trỏ (thêm 1/1, trước beta) | P-F42, P-F88 |
 | 6 | [P-K35](../phieu/P-K35-khung-ben-di-theo-bai.md) | Khung bên đi theo bài (thêm 1/1) | P-F39, P-C30 |
 | 6 | [P-K30](../phieu/P-K30-kiem-goi-theo-luong.md) | Kiểm gói theo luồng (thêm 1/1) | P-A90, P-C30 |

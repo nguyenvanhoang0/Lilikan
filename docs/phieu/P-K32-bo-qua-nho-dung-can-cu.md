@@ -2,18 +2,21 @@
 
 - **Tạo lúc** 2027-01-01 22:55 (UTC+07:00)
 - **Ảnh hưởng đến** Cần xử lý: dữ kiện, quan hệ, bậc, kỹ năng.
-- **Bản sửa của** Không có. [đối chiếu mục đích 1/1 21:31](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/2131-can-xu-ly.md), MD-383; tách từ [P-G77](P-G77-cat-chuong-giu-moc-bac-ky-nang-quan-he.md) ca 9d theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2230.md), mục 1.
+- **Bản sửa của** Không có. [đối chiếu mục đích 1/1 21:31](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/2131-can-xu-ly.md), MD-383; tách từ [P-G77](P-G77-cat-chuong-giu-moc-bac-ky-nang-quan-he.md) ca 9d theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2230.md), mục 1. TL sửa 1/1 theo mô phỏng [#1910](https://github.com/nguyenvanhoang0/Lilikan/pull/1910).
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N1) · **Trạng thái** cho · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N1) · **Mô phỏng** #1910 cần vòng 2 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F77](P-F77-don-sau-dot-1500.md), [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md); **Mở khóa** —
 
 ## Mục lục đọc
 
-**1 mục · khoảng 600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K32`; không mở cả tệp. Đọc đủ 1/1 mục trước khi sửa, ghi "Đã đọc 1/1" vào Bàn giao.
+**4 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K32`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 280–420 | 280–420 | 568 |
+| 1 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 276–336 | 276–336 | 248 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/review_commands.rs` | dòng 412–461 | 412–461 | 214 |
+| 3 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 1–325 | 1–325 | 1.183 |
+| 4 | `crates/lilikan-core/src/modules/m07_facts/history.rs` | dòng 44–147 | 44–147 | 367 |
 
 ## Mục tiêu
 
@@ -32,21 +35,23 @@ Cố ý để Hạnh vừa chèo đò vừa buôn ghe ở Chương 2 nên bỏ q
 | 1 | Ca ở Mục tiêu | — | mở lại |
 | 2 | Bỏ qua, rồi dời thêm một chỗ mà vẫn đúng những bản ghi đó chồng nhau, khác số Chương | — | im |
 | 3 | Mất Chương mở đầu, bỏ qua; cất thêm Chương kết thúc | — | mở lại |
-| 4 | Lấy lại Chương mở đầu, Chương kết thúc còn cất | — | mở lại: mốc mất nay là mốc khác |
-| 5 | Bớt một bản ghi trong nhóm mâu thuẫn | — | im |
+| 4 | Chỉ mất Chương mở đầu, bỏ qua; rồi cùng một lượt lấy lại Chương mở đầu và cất Chương kết thúc | — | mở lại: mốc mất nay là mốc khác, dù vẫn là một mốc |
+| 5 | Bớt một bản ghi trong nhóm mâu thuẫn; rồi Hoàn tác việc bớt | — | im cả hai lần: căn cứ đã bỏ qua không co lại |
 | 6 | Timeline tắt rồi bật lại, có mốc là cảnh | — | tắt thì chỉ so phần Chương; lần bật lại đầu tiên ghi thêm cảnh vào căn cứ mà không mở lại |
 | 7 | Việc bỏ qua từ trước phiếu này | — | coi căn cứ hôm nay là lúc bỏ qua |
-| 8 | Quan hệ «đang giữ», bậc, kỹ năng | — | cùng luật |
-| 9 | Nhập gói, phục hồi, nhập lại | giữa lượt ghi | giữ đúng trạng thái; phép so phần kèm của [P-G37](P-G37-can-xu-ly-khong-mo-lai-viec-da-xong.md) không báo khác chỉ vì gói cũ thiếu căn cứ |
+| 8 | Quan hệ ([P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md)) | — | cùng luật. Việc của bậc, kỹ năng do [P-G77](P-G77-cat-chuong-giu-moc-bac-ky-nang-quan-he.md) mở, phiếu đó dùng lại hàm này |
+| 9 | Kho có việc đã bỏ qua từ trước, rồi nhập gói hay phục hồi và tính lại | giữa lượt ghi | giữ đúng trạng thái. Việc của M7, M3 không đi trong gói nên không có căn cứ nào từ gói vào |
+| 10 | Việc đã bỏ qua, tác giả sửa chính dữ kiện đó, mâu thuẫn còn nguyên | — | im; nay `review.rs` mở lại việc `dismissed` cả khi bên gọi không cho mở |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n2_library/review.rs`, `crates/lilikan-core/src/modules/m07_facts/`, `m03_rel/` (chỗ mở việc), `n1_vault/import/` (ca 9) và bộ thử. Không migration, không lệnh, không màn.
+`crates/lilikan-core/src/foundation/n2_library/review.rs`, `crates/lilikan-core/src/modules/m07_facts/`, `m03_rel/` (chỗ mở việc quan hệ) và bộ thử. Không migration, không lệnh, không màn.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
-- Căn cứ nằm trong `payload`: mã các bản ghi đang mâu thuẫn cùng, và danh sách mốc đang mất mà P-F77 đã ghi. Lúc tác giả bỏ qua hay đánh dấu xong thì chép căn cứ hiện tại. So theo tập: có phần tử mới thì mở lại.
+- Căn cứ nằm trong `payload`: mã các bản ghi đang mâu thuẫn cùng, và danh sách mốc đang mất mà P-F77 đã ghi. Lượt tính lại ghi sẵn căn cứ vào `payload` khi việc đang mở, nên lúc bỏ qua không phải chép gì và `review_commands.rs` giữ nguyên; việc mở từ trước mà chưa có căn cứ thì theo ca 7. So theo tập: có phần tử mới thì mở lại. Danh sách xếp tăng dần để không ghi thừa.
+- **Ca 6 khác ca 3:** lúc Timeline tắt, `payload` có dấu «chưa xét cảnh»; lượt bật lại đầu tiên thêm cảnh rồi gỡ dấu. Không có dấu mà có cảnh mới mất thì mở lại.
 
 ## Miền hỗ trợ
 
