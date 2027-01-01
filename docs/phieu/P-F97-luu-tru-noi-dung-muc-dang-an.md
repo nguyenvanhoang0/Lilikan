@@ -78,7 +78,7 @@
 - **Đã đọc** 12/12 mục bước, 1/1 TypeScript, 3/3 mục phiếu; thêm bốn báo cáo đối chiếu nêu ở đầu phiếu, và các màn phải sửa.
 - **Đã xong** Đủ 17 hàng. Ca 7, 7b làm ở `router.ts`: địa chỉ và lệnh mở `archive`, `wiki`, `ideas`, `timelines` đều thành `#/library?tab=…`, nên các nút gọi không phải sửa. Đổi tab thì ghi vào mục lịch sử đang đứng, để Lùi về đúng tab.
 - **Kiểm** `archive-tools.spec.js` 22 ca, `library-head.spec.js` 9 ca: đỏ trên mã cũ đúng lỗi, trừ hai ca tên Chương dài (bản đầu của bộ thử gõ tên lỗi nên chưa tới chỗ đo). Kết quả bộ đầy đủ ở thân PR.
-- **Sửa bộ thử cũ** `archive-live.spec.js`: thêm lượt đếm của tab, khung là tab; bỏ ca «wiki off» vì hợp đồng đã đổi. `library.spec.js`: tên khu Truyện khi đang tìm.
+- **Sửa bộ thử cũ** 23 tệp, vì bốn màn nay là tab: địa chỉ mới, thêm một lượt đếm cho số trên tab, kho giả đủ trường của Truyện. `archive-live.spec.js` bỏ ca «wiki off» vì hợp đồng đã đổi. `library.spec.js`: vị trí cuộn cho lệch 1 px vì chiều cao thẻ có phần lẻ.
 - **Ngoài phạm vi** `app/src/lib/shell/` (dải tab, dải chỉ đọc dùng chung cho ca 8), `app/src/lib/ui/basic/Tabs.svelte` (biểu tượng, số), một dòng biểu tượng ở `register.ts` của `ideas/`, `scene-forms/`. Tab Timeline nằm ở `scene-forms/`, không phải `timeline/` như phiếu ghi; không phải sửa `timeline/`.
 - **Điểm nối** [P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md): `Listing.off` và `tool-off.ts` cho lý do theo hàng. Màn Thư viện mới chỉ cần `iconPath` khi đăng ký.
 - **Còn mở** [nợ hình](../phat-trien/no-hinh/P-F97.md). Không có ca so cầu mẫu với lõi: phiếu không Rust, không dùng lệnh mới.

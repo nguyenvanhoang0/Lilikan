@@ -677,7 +677,9 @@ test("opens the archived profile in the archive from the notice", async ({
   await button(page.getByRole("dialog"), "Lưu trữ").click();
   await expect(button(toast(page), "Hoàn tác")).toBeVisible();
   await button(toast(page), "Xem trong Lưu trữ").click();
-  await expect(page).toHaveURL(new RegExp(`#/p/archive\\?focus=${HANH}$`));
+  await expect(page).toHaveURL(
+    new RegExp(`#/library\\?tab=archive&focus=${HANH}$`),
+  );
   await expect(page.locator("li[data-highlighted]")).toHaveCount(1);
   await expect(page.locator("li[data-highlighted]")).toContainText("Hạnh");
   await expect(toast(page)).toHaveCount(0);
