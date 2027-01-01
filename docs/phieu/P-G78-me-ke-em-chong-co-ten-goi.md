@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Quan hệ, cây gia đình, bảng xưng hô.
 - **Bản sửa của** Không có. Phần 2 của [P-G56](P-G56-thu-tu-cac-con-va-xung-ho.md), tách 1/1: không cần màn nên làm trước [P-E38](P-E38-noi-man-quan-he.md). MD-320 ở [đối chiếu mục đích 1/1 2:22](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0222-quan-he.md); TL sửa 1/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0330.md). TL sửa 31/12 theo mô phỏng [#1756](https://github.com/nguyenvanhoang0/Lilikan/pull/1756). TL sửa 31/12 theo mô phỏng [#1764](https://github.com/nguyenvanhoang0/Lilikan/pull/1764). TL sửa 1/1 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0530.md).
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1764 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1764 đã duyệt 1/1 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-G83](P-G83-qua-doi-thi-con-ho-hang.md), [P-E38](P-E38-noi-man-quan-he.md)
 
 ## Mục lục đọc
