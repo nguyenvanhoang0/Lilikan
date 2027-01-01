@@ -9,11 +9,9 @@
   interface Props {
     // Số Truyện đã biết của Thư viện.
     stories: number;
-    // Mất thư mục kho: thẻ sẽ chỉ có một dòng chữ.
-    paused: boolean;
   }
 
-  let { stories, paused }: Props = $props();
+  let { stories }: Props = $props();
 
   // Bảng hiện Toàn Thư viện và tối đa năm Truyện, như `rowsInShort`.
   const rows = $derived(1 + Math.min(stories, STORIES_SHOWN));
@@ -21,7 +19,7 @@
 
 <div data-backup-waiting aria-busy="true">
   <span class="text" role="status">{t("settings.backup.reading")}</span>
-  <div class="card" class:paused aria-hidden="true"></div>
+  <div class="card" aria-hidden="true"></div>
   <div class="table" aria-hidden="true">
     <CoverageRow />
     {#each Array.from({ length: rows }).keys() as index (index)}
@@ -45,17 +43,14 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  /* Cao như `.backup-card` có hai dòng chữ; chỉ một dòng thì cao theo dấu của thẻ. */
+  /* Cao đúng như `.backup-card` của `SettingsPage`: ba dòng chữ, cùng lề và viền. */
   .card {
-    box-sizing: border-box;
-    block-size: calc(var(--space-8) + var(--space-1) / 2);
+    block-size: calc(3 * var(--line-height-body));
+    padding-block: calc(var(--space-3) + var(--space-1) / 2);
     margin-block-start: var(--space-2);
     border: var(--selected-ring-width) solid var(--color-line);
     border-radius: var(--space-3);
     background: var(--color-paper);
-  }
-  .card.paused {
-    block-size: calc(var(--space-8) - var(--space-2));
   }
   .table {
     margin-block-start: var(--space-3);

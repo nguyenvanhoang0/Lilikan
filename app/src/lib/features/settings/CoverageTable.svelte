@@ -89,6 +89,7 @@
 
   .when {
     color: var(--color-text-muted);
+    white-space: nowrap;
   }
   .state {
     display: flex;

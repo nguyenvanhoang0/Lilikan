@@ -293,51 +293,91 @@ test("row 5b: a missing vault folder is unread, not never backed up", async ({
   await expect(card(page)).toContainText("Kho đang trỏ tới");
 });
 
-for (const [width, query] of [
-  [1100, ""],
-  [1440, ""],
-  [1100, "?vault=read-only"],
-  [1440, "?vault=read-only"],
-  [1100, "?backup-missing=workspace"],
+// Chữ rộng như ở máy CI Linux; trên Windows, Verdana gần cùng bề rộng với DejaVu Sans.
+const WIDE_FONT = '"DejaVu Sans", Verdana, sans-serif';
+for (const query of [
+  "",
+  "?vault=read-only",
+  "?backup-missing=workspace",
+  // Chưa có gói nào: trạng thái đầu của mọi Thư viện mới.
+  "?backup-generations=0",
+  // Chưa có nơi lưu dùng được.
+  "?backup-vault=synced",
+  "?backup-vault=no_folder",
+  "?backup-vault=not_local",
+  // Lượt sao lưu trước đã lỗi, có gói cũ và chưa có gói nào.
+  "?failed",
+  "?backup-generations=0&failed",
 ])
-  test(`row 6: nothing moves when the first read ends, at ${width} px${query && ` with ${query}`}`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await page.addInitScript(installSampleHook);
-    await page.goto(`/${query}#/library`);
-    const ipc = sampleIpc(page.evaluate.bind(page));
-    if (query.includes("missing"))
-      await button(page, "Để sau, vẫn viết").click();
-    await expect(
-      page.getByRole("heading", { name: "Thư viện", exact: true }),
-    ).toBeVisible();
-    // Màn khác có thể đã hỏi trước, nên giữ lượt kế.
-    const next =
-      1 +
-      (await ipc.calls()).filter(({ command }) => command === "vaultBackupList")
-        .length;
-    await ipc.hold("vaultBackupList", next);
-    await page.evaluate(() => (globalThis.location.hash = "#/settings/data"));
-    const waiting = page.locator("[data-backup-waiting]");
-    await expect(waiting).toHaveAttribute("aria-busy", "true");
-    // Mép trên của từng dòng thiết lập, trên và dưới bảng sao lưu.
-    const tops = () =>
-      page
-        .locator(".settings-content .setting-row")
-        .evaluateAll((rows) =>
-          rows.map((line) => [
-            line.querySelector("strong, p").textContent.trim(),
-            Math.round(line.getBoundingClientRect().top),
-          ]),
+  for (const width of [1100, 1440])
+    for (const font of ["", WIDE_FONT])
+      test(`row 6: nothing moves when the first read ends, at ${width} px${font && " in a wide font"}${query && ` with ${query}`}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.addInitScript(installSampleHook);
+        await page.goto(`/${query}#/library`);
+        const ipc = sampleIpc(page.evaluate.bind(page));
+        if (query.includes("missing"))
+          await button(page, "Để sau, vẫn viết").click();
+        await expect(
+          page.getByRole("heading", { name: "Thư viện", exact: true }),
+        ).toBeVisible();
+        if (font)
+          await page.evaluate(
+            (family) =>
+              document.documentElement.style.setProperty("--font-ui", family),
+            font,
+          );
+        if (query.includes("failed"))
+          await page.evaluate(() =>
+            globalThis.lilikanSample.settleBackup({
+              scope: { kind: "library" },
+              error: {
+                code: "io.disk_full",
+                retry: true,
+                detail: null,
+                fields: null,
+              },
+            }),
+          );
+        // Màn khác có thể đã hỏi trước, nên giữ lượt kế.
+        const next =
+          1 +
+          (await ipc.calls()).filter(
+            ({ command }) => command === "vaultBackupList",
+          ).length;
+        await ipc.hold("vaultBackupList", next);
+        await page.evaluate(
+          () => (globalThis.location.hash = "#/settings/data"),
         );
-    const held = await tops();
-    expect(held.map(([name]) => name)).toContain("Nơi lưu gói");
-    await ipc.release("vaultBackupList", next);
-    await expect(table(page)).toBeVisible();
-    await expect(waiting).toHaveCount(0);
-    expect(await tops()).toEqual(held);
-  });
+        const waiting = page.locator("[data-backup-waiting]");
+        await expect(waiting).toHaveAttribute("aria-busy", "true");
+        // Mép trên của từng dòng thiết lập, trên và dưới bảng sao lưu.
+        const tops = () =>
+          page
+            .locator(".settings-content .setting-row")
+            .evaluateAll((rows) =>
+              rows.map((line) => [
+                line.querySelector("strong, p").textContent.trim(),
+                Math.round(line.getBoundingClientRect().top),
+              ]),
+            );
+        const held = await tops();
+        expect(held.map(([name]) => name)).toContain("Nơi lưu gói");
+        await ipc.release("vaultBackupList", next);
+        await expect(table(page)).toBeVisible();
+        await expect(waiting).toHaveCount(0);
+        if (query.includes("failed"))
+          await expect(summary(page)).toContainText("Sao lưu lỗi");
+        // Câu dài có thể bị cắt ở dòng hai nên đủ câu phải ở chú giải.
+        const detail = summary(page).locator(".detail");
+        if (await detail.count())
+          expect(await detail.getAttribute("title")).toBe(
+            (await detail.innerText()).trim().replace(/\s+/g, " "),
+          );
+        expect(await tops()).toEqual(held);
+      });
 
 test("row 6, 7: a long story name stays on one line with the full name at hand", async ({
   page,

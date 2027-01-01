@@ -235,6 +235,7 @@
       { scope: cardRow.title },
     );
   });
+  const reasonText = $derived(failure ? backupError(failure).message : null);
   const polling = $derived(run.polling);
   const jobError = $derived(
     job?.status.error
@@ -975,13 +976,20 @@
                 <StateMark state={backupState} large />
                 <div class="summary">
                   <strong title={cardTitle}>{cardTitle}</strong>
-                  <!-- Thẻ việc nền đã đọc lý do bằng role="alert"; ở đây chỉ hiện, không đọc lần hai. -->
-                  {#if failure}
-                    <span data-backup-reason aria-live="off">
-                      {backupError(failure).message}
+                  {#if reasonText || cardDetail}
+                    <span
+                      class="detail"
+                      title={[reasonText, cardDetail].filter(Boolean).join(" ")}
+                    >
+                      <!-- Thẻ việc nền đã đọc lý do bằng role="alert"; ở đây chỉ hiện, không đọc lần hai. -->
+                      {#if reasonText}
+                        <span data-backup-reason aria-live="off">
+                          {reasonText}
+                        </span>
+                      {/if}
+                      {cardDetail}
                     </span>
                   {/if}
-                  {#if cardDetail}<span>{cardDetail}</span>{/if}
                 </div>
                 <div class="controls" title={blocked}>
                   {#if backupState === "pending"}
@@ -1030,10 +1038,7 @@
                 onbackup={beginBackup}
               />
             {:else if loading && !listError}
-              <BackupWaiting
-                stories={sample.stories().length}
-                paused={expectsPause}
-              />
+              <BackupWaiting stories={sample.stories().length} />
             {/if}
 
             {#snippet location()}
@@ -1465,6 +1470,8 @@
   .lead {
     margin: var(--space-2) 0 calc(var(--space-4) + var(--space-1) / 2);
     max-inline-size: calc(10 * var(--space-8));
+    /* Hai dòng cho cả câu ngắn «chưa có nơi sao lưu»: chưa đọc xong thì chưa biết hiện câu nào. */
+    min-block-size: calc(2 * var(--line-height-body));
     color: var(--color-text-muted);
   }
 
@@ -1572,6 +1579,24 @@
   .summary {
     flex: 1 1 calc(3 * var(--space-8) - var(--space-4));
     min-inline-size: 0;
+  }
+  /* Luôn là tên và hai dòng chữ, nên khung chờ (`BackupWaiting`) cao đúng bằng thẻ dù câu dài, ngắn hay có lý do
+     lỗi; đủ câu ở chú giải. */
+  .backup-card .summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    min-block-size: calc(3 * var(--line-height-body));
+  }
+  .summary .detail {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+  .detail span {
+    display: inline;
   }
   /* Tên Truyện dài cắt bằng «…» để thẻ không cao thêm; đủ tên ở chú giải. */
   .summary strong {
@@ -1687,7 +1712,11 @@
     .backup-card .controls {
       flex-basis: 100%;
     }
-    .summary span {
+    .backup-card .summary {
+      display: block;
+    }
+    .summary span,
+    .summary .detail {
       display: inline;
     }
     .summary strong {
