@@ -19,7 +19,6 @@ mod prefix;
 mod split;
 mod suggest;
 mod word;
-mod words;
 
 #[cfg(test)]
 mod tests;
