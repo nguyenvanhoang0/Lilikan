@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 3193d10a47abfb99ab6579cc0dc0bc456aace430bfed9471e638bfbf50eb454b
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 fba27e5f1934b7307f7b86c1cc2b9ed4121b2a5810355a2941c8c3ac3e088e0b
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 285616d2dcc6ea15c11ebbb5db7f8910460beac479694cdbd1f90a3bfce73f38
 
 import { invoke } from "@tauri-apps/api/core";
@@ -503,10 +503,14 @@ import type { VaultRegistryListReq } from "../../types/gen/VaultRegistryListReq"
 import type { VaultRegistryListRes } from "../../types/gen/VaultRegistryListRes";
 import type { VaultRegistrySetPrimaryReq } from "../../types/gen/VaultRegistrySetPrimaryReq";
 import type { VaultRegistrySetPrimaryRes } from "../../types/gen/VaultRegistrySetPrimaryRes";
+import type { VaultReplacedFolderShowReq } from "../../types/gen/VaultReplacedFolderShowReq";
+import type { VaultReplacedFolderShowRes } from "../../types/gen/VaultReplacedFolderShowRes";
 import type { VaultRestoreReq } from "../../types/gen/VaultRestoreReq";
 import type { VaultRestoreRes } from "../../types/gen/VaultRestoreRes";
 import type { VaultStatusReq } from "../../types/gen/VaultStatusReq";
 import type { VaultStatusRes } from "../../types/gen/VaultStatusRes";
+import type { VaultWorkspaceCheckReq } from "../../types/gen/VaultWorkspaceCheckReq";
+import type { VaultWorkspaceCheckRes } from "../../types/gen/VaultWorkspaceCheckRes";
 import type { VerCompareReq } from "../../types/gen/VerCompareReq";
 import type { VerCompareRes } from "../../types/gen/VerCompareRes";
 import type { VerCreateReq } from "../../types/gen/VerCreateReq";
@@ -1689,12 +1693,20 @@ export function vaultRegistrySetPrimary(req: VaultRegistrySetPrimaryReq): Promis
   return invoke<VaultRegistrySetPrimaryRes>("vault_registry_set_primary", { req }).catch(throwAppError);
 }
 
+export function vaultReplacedFolderShow(req: VaultReplacedFolderShowReq): Promise<VaultReplacedFolderShowRes> {
+  return invoke<VaultReplacedFolderShowRes>("vault_replaced_folder_show", { req }).catch(throwAppError);
+}
+
 export function vaultRestore(req: VaultRestoreReq): Promise<VaultRestoreRes> {
   return invoke<VaultRestoreRes>("vault_restore", { req }).catch(throwAppError);
 }
 
 export function vaultStatus(req: VaultStatusReq): Promise<VaultStatusRes> {
   return invoke<VaultStatusRes>("vault_status", { req }).catch(throwAppError);
+}
+
+export function vaultWorkspaceCheck(req: VaultWorkspaceCheckReq): Promise<VaultWorkspaceCheckRes> {
+  return invoke<VaultWorkspaceCheckRes>("vault_workspace_check", { req }).catch(throwAppError);
 }
 
 export function verCompare(req: VerCompareReq): Promise<VerCompareRes> {
