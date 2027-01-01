@@ -52,9 +52,13 @@ pub struct ImportItem {
     pub kind: String,
     /// Tên từ gói, không tự đặt nhãn.
     pub title: Option<String>,
-    /// Số chương đang hiển thị ở kho.
+    /// Số chương đang hiển thị ở kho. Bản dịch mang số của Chương nó thuộc về.
     #[ts(type = "number | null")]
     pub chapter_no: Option<i64>,
+    /// Ngôn ngữ của bản dịch, chỉ có khi mục là bản dịch của một Chương, để phân biệt với chính Chương đó.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub language_tag: Option<String>,
     /// Mục này giống hệt, chỉ phải chọn khi một trong các mục nêu ở đây được Sao chép, vì nó
     /// trỏ vào phần được chép. Lựa chọn sẵn là giữ bản máy. Trống khi chính mục này đã khác.
     pub pulled_by: Vec<Uuid>,
@@ -86,7 +90,7 @@ use super::{
     ImportComparison, ImportConflict, ImportCopyRestriction, ImportLocalState, ImportMatch,
     RestoreCodecRegistry,
     reconcile::{
-        ImportRows, Reconciliation,
+        ImportRows, Reconciliation, is_translation,
         metadata::{CHAPTER_STRUCTURE, DOC_MOVED, FIELD_CONFLICT, IDENTITY, MetadataChange},
     },
     records::{CompareRows, Match, is_config_kind},
@@ -133,8 +137,6 @@ struct Difference {
     /// Khóa lý do đầu tiên. Có thì không lấy được bản gói.
     blocked: Option<&'static str>,
     times: Option<(i64, i64)>,
-    /// Có chữ, tên, ngôn ngữ hay bản ghi con khác nhau, không chỉ khác chỗ đứng hoặc nhãn.
-    offers: bool,
     /// Khác vị trí, bản chính hoặc nhãn tiến độ.
     place: bool,
     placement: bool,
@@ -158,12 +160,12 @@ impl Difference {
 
     fn differ(&mut self, change: MetadataChange) {
         match change {
+            // Phần nhận được đã ghi ở `ItemMetadata`, xem trước không tự tính lại.
             MetadataChange::Own {
-                title,
                 language,
                 placement,
+                ..
             } => {
-                self.offers |= title || language;
                 self.language |= language;
                 self.place |= placement;
                 self.placement |= placement;
@@ -173,20 +175,21 @@ impl Difference {
                 self.placement = true;
             }
             MetadataChange::MainVersion | MetadataChange::Label => self.place = true,
-            MetadataChange::NewLabel | MetadataChange::Untitled => {}
+            MetadataChange::NewLabel | MetadataChange::Untitled | MetadataChange::Role => {}
             MetadataChange::Fixed(reason) => self.block(reason),
         }
     }
 
-    /// Vì sao không lấy được bản gói, `lock` là lý do của cả mục theo phép nhập.
-    fn reason(&self, lock: Option<&'static str>) -> Option<&'static str> {
+    /// Vì sao không lấy được bản gói. `lock` là lý do của cả mục, `has_offer` là mục có phần để nhận, cả hai
+    /// theo phép nhập.
+    fn reason(&self, lock: Option<&'static str>, has_offer: bool) -> Option<&'static str> {
         if self.identity {
             return Some(IDENTITY);
         }
         lock.or(self.blocked)
             .or(self.field_conflict.then_some(FIELD_CONFLICT))
             // Chỉ khác chỗ đứng hay nhãn thì Lấy bản gói không đổi được gì.
-            .or((self.place && !self.offers).then_some(CHAPTER_STRUCTURE))
+            .or((self.place && !has_offer).then_some(CHAPTER_STRUCTURE))
     }
 
     fn kept_local(&self) -> Vec<String> {
@@ -305,7 +308,7 @@ fn core_changes(
         let mapped = plan.remap(row);
         let state = probe.compare(db, &mapped)?.state;
         if state == Match::Same && plan.has_other_label(db, row, &mapped)? {
-            changes.entry(id).or_default().offers = true;
+            changes.entry(id).or_default();
             continue;
         }
         if state == Match::Same {
@@ -347,7 +350,6 @@ fn core_changes(
             if kind == "doc_head"
                 && let Some((local, incoming, true)) = working_times(db, &mapped, &revisions)?
             {
-                diff.offers = true;
                 diff.times = Some((local, incoming));
             }
         } else if state == Match::New
@@ -422,7 +424,9 @@ impl PreviewRows<'_> {
         let mut order = BTreeMap::new();
         let mut contexts = BTreeSet::new();
         for row in rows {
+            // Bản dịch là một mục riêng, không thuộc mục của Chương.
             if row["kind"] == "chapter_doc"
+                && !is_translation(row)
                 && let Some((doc, chapter)) = uuid(row, "doc_id").zip(uuid(row, "chapter_id"))
             {
                 owners.insert(doc, chapter);
@@ -507,7 +511,6 @@ impl PreviewRows<'_> {
         for m in self.matches.iter().filter(|m| m.kind != "doc_revision") {
             if m.conflict.is_some() {
                 let diff = changes.entry(owner(m.id)).or_default();
-                diff.offers = true;
                 if let Some(support) = self.blocked_children.get(&m.id) {
                     diff.restrict(support);
                 }
@@ -623,7 +626,8 @@ impl PreviewRows<'_> {
                 }
             }
             let copy_blocked = block(id, meta.title.as_ref())?;
-            let reason = diff.reason(plan.lock_reason(id));
+            let reason = diff.reason(plan.lock_reason(id), plan.has_offer(id));
+            let chapter = plan.translated_chapter(id);
             let list = if pulled_by.is_empty() {
                 &mut summary.items
             } else {
@@ -634,7 +638,8 @@ impl PreviewRows<'_> {
                 pulled_by,
                 kind: kind.into(),
                 title: meta.title.filter(|s| !s.is_empty()),
-                chapter_no: order.get(&id).and_then(|t| t.1),
+                chapter_no: order.get(&chapter.unwrap_or(id)).and_then(|t| t.1),
+                language_tag: chapter.and(row["language_tag"].as_str()).map(str::to_owned),
                 local_utc_ms: meta.local_utc_ms,
                 incoming_utc_ms: meta.incoming_utc_ms,
                 using_stories,
@@ -649,7 +654,10 @@ impl PreviewRows<'_> {
         summary.kind_counts = counts.into_values().collect();
         for list in [&mut summary.items, &mut summary.pulled_items] {
             list.sort_by(|a, b| {
-                let rank = |i: &ImportItem| order.get(&i.id).map_or(usize::MAX, |t| t.0);
+                let rank = |i: &ImportItem| {
+                    let place = plan.translated_chapter(i.id).unwrap_or(i.id);
+                    order.get(&place).map_or(usize::MAX, |t| t.0)
+                };
                 rank(a)
                     .cmp(&rank(b))
                     .then_with(|| a.kind.cmp(&b.kind))

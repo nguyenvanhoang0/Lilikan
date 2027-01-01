@@ -2460,7 +2460,8 @@ export function sampleCommands(
             targetKey(state.space_point.target) === targetKey(from)
           )
             state.space_point = { ...state.space_point, target: to };
-          return { context_id };
+          // Kho mẫu chưa có bản dịch của bản thảo nên không có bài nào đi cùng.
+          return { context_id, translations_moved: 0 };
         }),
       ),
     // Vị trí như `placement_key` của lõi: sau Chương mốc, không có thì sau Chương cuối cùng chỗ, rồi cuối Truyện.

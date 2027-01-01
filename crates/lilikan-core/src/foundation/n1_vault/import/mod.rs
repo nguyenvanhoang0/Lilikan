@@ -14,12 +14,14 @@ mod preview;
 mod reconcile;
 mod records;
 pub(super) mod reference_path;
+mod reference_revision;
 mod resume;
 mod staging;
 
 pub use super::object_registry::ImportLocalState;
 pub use apply::{
-    ImportDecision, ImportRequest, ImportResult, vault_import, vault_import_with_cancel,
+    ImportDecision, ImportRequest, ImportResult, UnsourcedTranslation, vault_import,
+    vault_import_with_cancel,
 };
 pub use discovery::{FoundPackage, FoundPackages, discover_packages};
 pub use staging::{StagedImport, stage_import_package, stage_import_package_with_cancel};

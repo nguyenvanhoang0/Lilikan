@@ -238,6 +238,7 @@ impl RestoreCodec for IdeaPackageCodec {
         let mut idea = IdeaRecord::parse(record)?;
         // Đích của lượt dùng có thể chưa vào kho ở bước so. Khi đó không có lượt nào ở máy
         // khớp, nên mục là khác chứ không phải gói hỏng.
+        settle::contexts(db, &mut idea)?;
         idea.keep_known_contexts(db)?;
         settle::tags(db, &mut idea)?;
         settle::usages(db, &mut idea)?;
@@ -314,6 +315,11 @@ fn load_usages(
         let Some(before) = storage::read(workspace, idea.id)? else {
             continue;
         };
+        let moved = if context.is_some() {
+            settle::contexts(workspace, &mut idea)?
+        } else {
+            BTreeSet::new()
+        };
         idea.resolve_usages(workspace, rule)?;
         if context.is_some() {
             settle::usages(workspace, &mut idea)?;
@@ -331,6 +337,9 @@ fn load_usages(
                 None => {}
             }
             storage::load_usage(workspace, idea.id, usage)?;
+            if moved.contains(&usage.use_id) && usage.detached_utc_ms.is_none() {
+                storage::share_with_story(workspace, &idea, usage)?;
+            }
             expected.push(usage);
         }
         if !expected.is_empty() {

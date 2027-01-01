@@ -32,13 +32,13 @@ use uuid::Uuid;
 
 use super::super::IdeaPackageCodec;
 
-fn capture_codecs() -> CodecRegistry<'static> {
+pub(super) fn capture_codecs() -> CodecRegistry<'static> {
     let mut codecs = CodecRegistry::default();
     codecs.register(&IdeaPackageCodec).unwrap();
     codecs
 }
 
-fn restore_codecs() -> RestoreCodecRegistry<'static> {
+pub(super) fn restore_codecs() -> RestoreCodecRegistry<'static> {
     let mut codecs = RestoreCodecRegistry::default();
     codecs.register(&IdeaPackageCodec).unwrap();
     codecs
@@ -80,7 +80,11 @@ fn restore(source: &Path, root: &Path) -> Result<Vault, AppError> {
     Vault::open(published)
 }
 
-fn backup(vault: &Vault, root: &Path, scope: PackageScope) -> Result<std::path::PathBuf, AppError> {
+pub(super) fn backup(
+    vault: &Vault,
+    root: &Path,
+    scope: PackageScope,
+) -> Result<std::path::PathBuf, AppError> {
     let destination = root.join("backup");
     fs::create_dir_all(&destination).unwrap();
     Ok(Backup::new(vault, &SystemClock::default())

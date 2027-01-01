@@ -12,7 +12,7 @@ use crate::{
         n1_vault::{
             import::ImportLoadContext, object_registry::create_object, package::PackageSelection,
         },
-        n2_library::invalidate_volume_undo_placement,
+        n2_library::{invalidate_volume_undo_placement, shared_refs::carry_shared_ref},
     },
 };
 
@@ -349,6 +349,19 @@ pub(super) fn load_usage(tx: &Transaction<'_>, idea: Uuid, usage: &Usage) -> Res
         ])?;
     if written == 0 {
         return Err(AppError::new("db.integrity").with_detail("Idea usage ID is already taken"));
+    }
+    Ok(())
+}
+
+/// Truyện dùng chung ý của Thư viện vừa gắn vào bài của nó, như khi bài dời vào (P-G75).
+pub(super) fn share_with_story(
+    tx: &Transaction<'_>,
+    idea: &IdeaRecord,
+    usage: &Usage,
+) -> Result<(), AppError> {
+    let (scope, in_library) = context_scope(tx, usage.context_id)?;
+    if !in_library && is_library_scope(tx, idea.owner_scope_id)? {
+        carry_shared_ref(tx, scope, idea.id, IDEA_KIND, usage.created_utc_ms)?;
     }
     Ok(())
 }

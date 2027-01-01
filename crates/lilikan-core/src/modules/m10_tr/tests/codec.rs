@@ -262,8 +262,13 @@ pub(super) fn story_of(f: &Fixture) -> Vec<Uuid> {
 /// Sao lưu cả kho rồi phục hồi sang chỗ khác.
 pub(super) fn restored_copy(f: &Fixture) -> (TempDir, Vault) {
     let out = TempDir::new();
-    let package =
-        capture_with_m10(&f.vault, &out.0, PackageScope::Library, HistoryPolicy::Automatic).unwrap();
+    let package = capture_with_m10(
+        &f.vault,
+        &out.0,
+        PackageScope::Library,
+        HistoryPolicy::Automatic,
+    )
+    .unwrap();
     let root = TempDir::new();
     let vault = restore_with_m10(&package, &root.0);
     (root, vault)

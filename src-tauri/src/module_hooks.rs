@@ -16,9 +16,7 @@ use lilikan_core::{
         m05_cal::{SceneTimeReviews, refresh_scene_time_reviews},
         m06_prop::PropositionPlaces,
         m07_facts::FactsShift,
-        m10_tr::{
-            TranslationDraftMoves, TranslationLinks, TranslationPlaces, TranslationVersions,
-        },
+        m10_tr::{TranslationDraftMoves, TranslationLinks, TranslationPlaces, TranslationVersions},
     },
 };
 

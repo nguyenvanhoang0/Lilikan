@@ -17,7 +17,7 @@ use crate::{
     },
     foundation::n1_vault::{
         import::{ImportCompareContext, ImportComparison, ImportLoadContext},
-        package::{ModuleRecords, PackageCodec, PackageSelection, RestoreCodec},
+        package::{IncomingSupport, ModuleRecords, PackageCodec, PackageSelection, RestoreCodec},
     },
     foundation::n4_versions::find_visible_revision,
 };
@@ -216,6 +216,28 @@ impl RestoreCodec for TrPackageCodec {
         doc("translated_doc_id").zip(doc("source_doc_id"))
     }
 
+    fn reference_revisions(&self, record: &Value) -> &'static [(&'static str, &'static str)] {
+        match record["kind"].as_str() {
+            Some(TR_SOURCE_KIND | review::KIND) => &[("source_doc_id", "source_revision_id")],
+            _ => &[],
+        }
+    }
+
+    // Con của Doc được thay trọn nhóm khi Doc lấy bản gói. Thuật ngữ thuộc Truyện, chưa mở đường thay.
+    fn supports_incoming(
+        &self,
+        _: &Connection,
+        record: &Value,
+        _: &[Value],
+    ) -> Result<IncomingSupport, AppError> {
+        Ok(IncomingSupport::for_kind(record["kind"] != "tr_term"))
+    }
+
+    // Bản gốc không có trong kho thì bản dịch vẫn vào, thành bản thảo chưa có nguồn.
+    fn may_skip_child(&self, kind: &str) -> bool {
+        matches!(kind, TR_SOURCE_KIND | review::KIND)
+    }
+
     fn import_child_present(
         &self,
         db: &Connection,
@@ -272,6 +294,13 @@ impl RestoreCodec for TrPackageCodec {
         ) && self.import_child_present(db, record)? == Some(false)
         {
             return Ok(ImportComparison::Different);
+        }
+        if matches!(record["kind"].as_str(), Some(TR_SOURCE_KIND | review::KIND))
+            && self.import_child_present(db, record)? == Some(false)
+            && is_source_gone(db, record)?
+        {
+            // Liên kết không nạp được thì không có gì để hỏi.
+            return Ok(ImportComparison::Same);
         }
         self.matches_existing(db, record)
     }
@@ -356,7 +385,7 @@ impl RestoreCodec for TrPackageCodec {
                 && found.1 == expected.translated_doc_id
                 && found.2 == expected.translated_version_id
                 && found.3 == expected.source_doc_id
-                && found.4 == expected.source_revision_id
+                && is_same_text(workspace, found.4, expected.source_revision_id)?
                 && external == expected.external_source_ref
                 && found.6 == i64::from(expected.active)
                 && found.7 == expected.confirmed_utc_ms
@@ -505,6 +534,7 @@ fn load_records(
     let mut parsed = Vec::with_capacity(records.len());
     let mut seen_ids = BTreeSet::new();
     let mut active_versions = BTreeSet::new();
+    let mut unsourced = BTreeSet::new();
 
     for value in records {
         if value["kind"] != TR_SOURCE_KIND {
@@ -524,6 +554,13 @@ fn load_records(
                 "Multiple active translation bindings for version {}",
                 record.translated_version_id
             )));
+        }
+        if let Some(import) = context
+            && !has_usable_source(tx, &record)?
+        {
+            import.skip_record(TR_SOURCE_KIND, record.id);
+            unsourced.insert(record.id);
+            continue;
         }
         verify_references(tx, &record)?;
         parsed.push(record);
@@ -628,7 +665,7 @@ fn load_records(
         )
         .map_err(|error| unreadable(format!("Cannot insert translation binding: {error}")))?;
     }
-    review::load(tx, records, context)
+    review::load(tx, records, context, &unsourced)
 }
 
 fn verify_references(tx: &Transaction<'_>, record: &TrSourceRecord) -> Result<(), AppError> {
@@ -684,6 +721,53 @@ fn verify_references(tx: &Transaction<'_>, record: &TrSourceRecord) -> Result<()
         )));
     }
     Ok(())
+}
+
+/// Nguồn của liên kết có ở đúng nơi của bản dịch, sau khi phần nền của gói đã vào kho. Lần gắn đã thôi chỉ cần
+/// mốc của nó còn trong kho.
+fn has_usable_source(tx: &Transaction<'_>, record: &TrSourceRecord) -> Result<bool, AppError> {
+    let (Some(doc), Some(revision)) = (record.source_doc_id, record.source_revision_id) else {
+        return Ok(true);
+    };
+    if record.active == 0 {
+        return has_source(tx, record, doc, revision);
+    }
+    Ok(tx
+        .prepare_cached(
+            "SELECT 1 FROM doc_heads h JOIN objects o ON o.object_id = h.doc_id
+             WHERE h.context_id = ?1 AND h.doc_id = ?2
+               AND o.presence = 'present' AND o.lifecycle <> 'purged_stub'",
+        )?
+        .exists(params![record.context_id.as_bytes(), doc.as_bytes()])?)
+}
+
+/// Bản gốc đã xóa hẳn ở kho này nên lượt nhập không đem nó về.
+fn is_source_gone(db: &Connection, record: &Value) -> Result<bool, AppError> {
+    let Ok(Some(doc)) = Option::<Uuid>::deserialize(&record["source_doc_id"]) else {
+        return Ok(false);
+    };
+    Ok(db
+        .prepare_cached("SELECT 1 FROM objects WHERE object_id = ?1 AND lifecycle = 'purged_stub'")?
+        .exists([doc.as_bytes()])?)
+}
+
+/// Hai mốc là một, hoặc cùng Doc và cùng chữ: nhận chữ của gói thì mốc ở kho mang ID mới.
+fn is_same_text(
+    db: &Connection,
+    left: Option<Uuid>,
+    right: Option<Uuid>,
+) -> Result<bool, AppError> {
+    let (Some(left), Some(right)) = (left, right) else {
+        return Ok(left == right);
+    };
+    Ok(left == right
+        || db
+            .prepare_cached(
+                "SELECT 1 FROM doc_revisions a JOIN doc_revisions b
+                   ON b.doc_id = a.doc_id AND b.content_key = a.content_key
+                 WHERE a.revision_id = ?1 AND b.revision_id = ?2",
+            )?
+            .exists(params![left.as_bytes(), right.as_bytes()])?)
 }
 
 /// Liên kết đang dùng phải đọc được mốc nguồn từ nơi của nó. Lần gắn đã thôi chỉ cần mốc còn trong kho, vì bản

@@ -135,26 +135,21 @@ fn a_package_from_before_the_marking_still_imports() {
     }
 }
 
-// Ca B: gói xuất lúc EN ở Chương, rồi EN được bỏ đánh dấu. Giữ thì EN vẫn là Bản thảo; Nhận thì từ chối
-// trước khi ghi, vì Doc không đứng được hai chỗ.
+// Ca B: gói xuất lúc EN ở Chương, rồi EN được bỏ đánh dấu. Giữ thì EN vẫn là Bản thảo; Nhận thì EN về lại
+// Chương cùng liên kết của gói (P-G90 ca 8, trước đó lượt nhập từ chối).
 #[test]
-fn a_package_from_before_the_clear_imports_or_names_the_document() {
-    let (f, made) = translated();
-    let out = TempDir::new();
-    let package = story_package(&f, &out);
-    clear(&f, made);
-
-    let error = import(&f, &package, made, ImportDecision::TakeIncoming).unwrap_err();
-    assert_eq!(error.code, "conflict.state");
-    assert!(
-        format!("{error:?}").contains(&made.0.to_string()),
-        "{error:?}"
-    );
-    assert_eq!(place(&f, made), (None, 1));
-
-    import(&f, &package, made, ImportDecision::KeepLocal).unwrap();
-    assert_eq!(place(&f, made), (None, 1));
-    assert!(!is_bound(&f, made));
+fn a_package_from_before_the_clear_keeps_or_returns_the_mark() {
+    for decision in DECISIONS {
+        let (f, made) = translated();
+        let out = TempDir::new();
+        let package = story_package(&f, &out);
+        clear(&f, made);
+        import(&f, &package, made, decision).unwrap();
+        let takes = decision == ImportDecision::TakeIncoming;
+        let expected = if takes { in_chapter() } else { (None, 1) };
+        assert_eq!(place(&f, made), expected, "{decision:?}");
+        assert_eq!(is_bound(&f, made), takes);
+    }
 }
 
 // Ca C: gói xuất giữa lúc đã bỏ đánh dấu, rồi hoàn tác.

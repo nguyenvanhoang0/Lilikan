@@ -186,7 +186,8 @@ impl Desk {
             .0
     }
 
-    /// Mọi dòng mà lượt dời đụng tới, để so trước và sau.
+    /// Mọi dòng mà lượt dời đụng tới, để so trước và sau. Bỏ chỗ của bản thảo có sẵn trong Truyện: lượt dời
+    /// cấp khóa cho nó ngay lần xếp đầu, không phải là dời.
     fn rows(&self) -> Vec<String> {
         self.f
             .vault
@@ -197,13 +198,14 @@ impl Desk {
                      FROM objects WHERE kind IN ('doc', 'doc_version')
                      UNION ALL SELECT 'place ' || hex(context_id) || hex(doc_id)
                        || coalesce(hex(volume_id), '-') || sort_key FROM doc_placements
+                     WHERE doc_id <> ?1
                      UNION ALL SELECT 'source ' || hex(context_id) || hex(source_binding_id) || active
                      FROM tr_sources
                      UNION ALL SELECT 'review ' || hex(review_id) || hex(source_binding_id) FROM tr_reviews
                      ORDER BY 1",
                 )?;
                 Ok(all
-                    .query_map([], |row| row.get(0))?
+                    .query_map([self.f.en_doc.to_bytes()], |row| row.get(0))?
                     .collect::<rusqlite::Result<_>>()?)
             })
             .unwrap()
@@ -470,11 +472,10 @@ fn case_01c_a_busy_translation_keeps_both() {
         context_id: d.library,
         doc_id: en,
     };
-    let token = d
-        .f
-        .editor
-        .acquire_edit_rights(target, "translation-test")
-        .unwrap();
+    let token =
+        d.f.editor
+            .acquire_edit_rights(target, "translation-test")
+            .unwrap();
     check("conflict.edit_rights", "editing");
     assert_eq!(
         d.archive(vi, None).unwrap_err().code,
@@ -596,7 +597,11 @@ fn case_04_cleared_and_external_sources_do_not_hold_a_draft() {
     d.f.context_id = d.library;
     d.bring(&[vi], None);
     undo_clear_source(&d.f.vault, &undo(), 80).unwrap();
-    assert!(list_sources(&d.f.vault, d.story, en).unwrap()[0].source.is_some());
+    assert!(
+        list_sources(&d.f.vault, d.story, en).unwrap()[0]
+            .source
+            .is_some()
+    );
 }
 
 // Ca 5: trần tính theo bản gốc, kết quả nêu số bản dịch.

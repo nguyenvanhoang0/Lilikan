@@ -259,6 +259,13 @@ pub trait RestoreCodec: Send + Sync {
         false
     }
 
+    /// Các cặp (trường Doc, trường mốc) trỏ tới lịch sử của một Doc khác, ví dụ mốc nguồn của bản dịch. Bản
+    /// ghi được nạp mà kho thiếu mốc, vì Doc kia đang giữ bản máy hay chỉ nhận chữ, thì N1 nạp riêng mốc đó
+    /// vào lịch sử của Doc kia, không đổi bản đang viết (P-G90). Kho đã có mốc cùng chữ thì trường trỏ mốc ấy.
+    fn reference_revisions(&self, _record: &Value) -> &'static [(&'static str, &'static str)] {
+        &[]
+    }
+
     /// Cặp tên trường phiên bản làm việc và ngữ cảnh của Doc cha.
     /// Chỉ khai tham chiếu phải đi theo đầu Doc đã nhận ở kho đích. Các tham chiếu
     /// lịch sử hay nguồn độc lập tiếp tục dùng ánh xạ theo loại đã khai.

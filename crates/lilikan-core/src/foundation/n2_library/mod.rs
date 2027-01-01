@@ -66,6 +66,7 @@ pub use translation_places::{
     DraftBecameChapter, DraftChapterHook, JoinedTranslation, attach_translation, chapter_of_doc,
     detach_translation,
 };
+pub(in crate::foundation) use translation_places::{leave_drafts, place_without_chapter};
 pub use update::*;
 pub use volume::*;
 pub use volume_lifecycle::{

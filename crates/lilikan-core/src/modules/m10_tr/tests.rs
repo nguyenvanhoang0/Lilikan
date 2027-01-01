@@ -30,6 +30,7 @@ mod language;
 mod places;
 mod reimport;
 mod review;
+mod translation_import;
 use fixture::Fixture;
 
 // Nghiệm thu P-M25: EN v2 giữ đúng mốc VI v1, kể cả khi VI v2 có nội dung mới.

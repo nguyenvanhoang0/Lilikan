@@ -121,8 +121,8 @@ fn require_free(
         return Err(blocked(AppError::new("conflict.edit_rights"), "editing"));
     }
     if has_rescue_buffer(tx, source)? {
-        let error = AppError::new("conflict.state")
-            .with_detail("Draft has an unresolved rescue buffer");
+        let error =
+            AppError::new("conflict.state").with_detail("Draft has an unresolved rescue buffer");
         return Err(blocked(error, "rescue"));
     }
     require_no_module_data(tx, source, hooks)

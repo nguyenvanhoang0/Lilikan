@@ -6,8 +6,9 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use super::{
-    AcceptedItems, AppError, BTreeMap, BTreeSet, CompareRows, ImportDecision, ImportLocalState,
-    Match, Reconciliation, read_object, require_uuid, uuid,
+    AcceptedItems, AppError, BTreeMap, BTreeSet, CompareRows, ImportComparison, ImportDecision,
+    ImportLocalState, ImportRows, Match, Reconciliation, RestoreCodecRegistry, is_translation,
+    read_object, require_uuid, text, uuid,
 };
 use crate::foundation::n2_library::update::checked_title;
 
@@ -34,6 +35,8 @@ pub(in crate::foundation::n1_vault::import) enum MetadataChange {
     /// có gì để hỏi.
     Untitled,
     Placement,
+    /// Gói đánh dấu là bản dịch của một Chương, ở kho còn là bản thảo. Nhận được cả vai lẫn chỗ.
+    Role,
     /// Cùng chữ, khác bản chính hay phiên bản đang viết.
     MainVersion,
     /// Mốc tiến độ có ở cả hai bên.
@@ -49,12 +52,16 @@ pub(in crate::foundation::n1_vault::import) struct Metadata {
     pub(in crate::foundation::n1_vault::import) change: MetadataChange,
     /// Không cần hỏi: gói chỉ thiếu tên, hoặc lượt nhập trước của đúng gói này đã giữ bản kho.
     pub(in crate::foundation::n1_vault::import) settled: bool,
+    /// Mục mà tác giả thấy: Chương, bản thảo hoặc bản dịch.
+    item: Uuid,
 }
 
 /// Việc của lượt nhập với một hàng khác nhau.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::foundation::n1_vault::import) enum MetadataAction {
     TakeTitle,
+    /// Rời Bản thảo để vào Chương với vai bản dịch.
+    TakeRole,
     KeepLocal,
     Unresolved,
 }
@@ -77,12 +84,13 @@ impl ItemMetadata<'_> {
     }
 
     /// Ghi đầu Doc cùng chữ mà khác bản chính.
-    pub(super) fn keep_main(&mut self, doc: Uuid, context: Uuid) {
+    pub(super) fn keep_main(&mut self, doc: Uuid, context: Uuid, item: Uuid) {
         self.rows.insert(
             ("doc_head", doc, Some(context)),
             Metadata {
                 change: MetadataChange::MainVersion,
                 settled: false,
+                item,
             },
         );
     }
@@ -97,7 +105,7 @@ fn address(record: &Value) -> Option<Address<'_>> {
     let (id, context) = match kind {
         "chapter" | "doc" => ("id", None),
         "chapter_placement" => ("chapter_id", Some("context_id")),
-        "doc_placement" | "doc_head" => ("doc_id", Some("context_id")),
+        "doc_placement" | "doc_head" | "chapter_doc" => ("doc_id", Some("context_id")),
         "work_progress" => ("progress_id", None),
         _ => return None,
     };
@@ -109,7 +117,7 @@ fn address(record: &Value) -> Option<Address<'_>> {
 }
 
 impl<'a> Reconciliation<'a> {
-    /// Mục mà tác giả thấy: Chương chứa Doc, hoặc chính bản thảo.
+    /// Mục mà tác giả thấy: Chương chứa Doc, hoặc chính bản thảo, bản dịch.
     pub(super) fn item_of(&self, doc: Uuid) -> Uuid {
         self.chapters.get(&doc).copied().unwrap_or(doc)
     }
@@ -130,14 +138,6 @@ impl<'a> Reconciliation<'a> {
         {
             self.metadata.lock(item, reason);
         }
-        // Bản ghi mô-đun đi theo Doc được thay cùng lượt Lấy, nên Doc có con luôn có thứ để nhận.
-        let with_children = self
-            .child_parents
-            .values()
-            .filter(|(kind, _)| matches!(*kind, "doc" | "chapter"))
-            .map(|&(_, id)| self.item_of(id))
-            .collect::<Vec<_>>();
-        self.metadata.offers.extend(with_children);
         for record in records {
             if record["kind"] == "doc_version" {
                 let mapped = self.remap(record);
@@ -160,6 +160,10 @@ impl<'a> Reconciliation<'a> {
                 ("work_progress", Match::New) if self.is_new_label(db, record)? => {
                     MetadataChange::NewLabel
                 }
+                ("chapter_doc", state) => match translation_change(db, record, &mapped, state)? {
+                    Some(change) => change,
+                    None => continue,
+                },
                 // Kho không cho một Doc vừa là bản thảo vừa là nội dung Chương.
                 ("doc_placement", Match::New) if is_chapter_text(db, address.1)? => {
                     MetadataChange::Placement
@@ -168,8 +172,10 @@ impl<'a> Reconciliation<'a> {
                 ("work_progress", _) => MetadataChange::Label,
                 ("chapter", _) => own_change(db, probe, &mapped, false)?,
                 ("doc", _) => {
-                    let placement =
-                        !self.chapters.contains_key(&address.1) && is_chapter_text(db, address.1)?;
+                    // Tên của bản dịch là của chính nó, chỉ Doc chính và các phần mang tên của Chương.
+                    let placement = !self.chapters.contains_key(&address.1)
+                        && !self.translations.contains_key(&address.1)
+                        && is_named_by_chapter(db, address.1)?;
                     own_change(db, probe, &mapped, placement)?
                 }
                 _ => MetadataChange::Placement,
@@ -182,6 +188,7 @@ impl<'a> Reconciliation<'a> {
                 MetadataChange::Own {
                     title, language, ..
                 } if title || language => self.metadata.offer(item),
+                MetadataChange::Role => self.metadata.offer(item),
                 MetadataChange::Fixed(reason) => self.metadata.lock(item, reason),
                 _ => {}
             }
@@ -192,12 +199,19 @@ impl<'a> Reconciliation<'a> {
             };
             let settled = match change {
                 MetadataChange::Untitled => true,
+                // Thứ tự giữa các bản dịch của một Chương chỉ theo lúc thêm vào, không phải lựa chọn.
+                _ if address.0 == "chapter_doc" && change == MetadataChange::Placement => true,
                 MetadataChange::Own { title: true, .. } | MetadataChange::Fixed(_) => false,
                 _ => accepted.kept.contains(&key),
             };
-            self.metadata
-                .rows
-                .insert(address, Metadata { change, settled });
+            self.metadata.rows.insert(
+                address,
+                Metadata {
+                    change,
+                    settled,
+                    item,
+                },
+            );
         }
         Ok(())
     }
@@ -233,17 +247,80 @@ impl<'a> Reconciliation<'a> {
             && self.lock_reason(self.item_of(doc)).is_none()
     }
 
+    /// Mục có chữ, tên, vai hay bản ghi con khác để nhận, không chỉ khác chỗ đứng hay nhãn.
+    pub(in crate::foundation::n1_vault::import) fn has_offer(&self, item: Uuid) -> bool {
+        self.metadata.offers.contains(&item)
+    }
+
+    /// Mục chỉ khác chỗ đứng, bản chính hay nhãn thì Lấy bản gói vẫn có nghĩa khi bản ghi con của nó khác, vì
+    /// chúng được thay cùng lượt. Xem trước và lượt ghi cùng đọc kết quả này (P-G90 ca 13).
+    pub(super) fn offer_changed_children(
+        &mut self,
+        db: &Connection,
+        source: ImportRows<'_>,
+        codecs: &RestoreCodecRegistry<'_>,
+    ) -> Result<(), AppError> {
+        let wanted = self
+            .metadata
+            .rows
+            .values()
+            .filter(|row| {
+                matches!(
+                    row.change,
+                    MetadataChange::Own { .. }
+                        | MetadataChange::Placement
+                        | MetadataChange::MainVersion
+                        | MetadataChange::Label
+                )
+            })
+            .map(|row| row.item)
+            .filter(|item| !self.has_offer(*item) && !self.is_locked(*item))
+            .collect::<BTreeSet<_>>();
+        if wanted.is_empty() {
+            return Ok(());
+        }
+        let context = self.compare_context();
+        for (name, records) in source.modules {
+            let Some(codec) = codecs.get(name) else {
+                continue;
+            };
+            for record in records {
+                let Some(parent) =
+                    self.child_parent(text(record, "kind")?, require_uuid(record, "id")?)
+                else {
+                    continue;
+                };
+                let item = self.item_of(parent.1);
+                if !matches!(parent.0, "doc" | "chapter")
+                    || !wanted.contains(&item)
+                    || self.has_offer(item)
+                    || self.copies_object(parent.1)
+                {
+                    continue;
+                }
+                let mapped = self.mapped_child(parent, codec, record)?;
+                if codec.matches_existing_import(db, &mapped, &context)? != ImportComparison::Same {
+                    self.metadata.offer(item);
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// Trống khi hàng đi theo đường chung: giống nhau, hàng mới, bản sao.
     pub(in crate::foundation::n1_vault::import) fn metadata_action(
         &self,
         record: &Value,
     ) -> Option<MetadataAction> {
-        let Metadata { change, settled } = self.metadata(record)?;
-        let item = match change {
-            MetadataChange::Label | MetadataChange::NewLabel => uuid(record, "chapter_id")?,
-            _ => self.item_of(address(record)?.1),
+        let Metadata {
+            change,
+            settled,
+            item,
+        } = self.metadata(record)?;
+        let decision = match record["kind"].as_str() {
+            Some("chapter_doc") => self.doc_decision(item),
+            _ => self.record_decision(record),
         };
-        let decision = self.record_decision(record);
         let takes = decision == Some(ImportDecision::TakeIncoming) && !self.is_locked(item);
         Some(match change {
             MetadataChange::NewLabel => {
@@ -256,6 +333,7 @@ impl<'a> Reconciliation<'a> {
                 MetadataAction::KeepLocal
             }
             MetadataChange::Own { title: true, .. } if takes => MetadataAction::TakeTitle,
+            MetadataChange::Role if takes => MetadataAction::TakeRole,
             MetadataChange::Own { language: true, .. } if takes => MetadataAction::KeepLocal,
             // Không có gì khác để nhận thì Lấy bản gói không làm được gì, nên vẫn kể lại.
             MetadataChange::Own { .. }
@@ -284,6 +362,51 @@ fn is_chapter_text(db: &Connection, doc: Uuid) -> Result<bool, AppError> {
     Ok(db
         .prepare_cached("SELECT EXISTS(SELECT 1 FROM chapter_docs WHERE doc_id = ?1)")?
         .query_row([doc.as_bytes()], |row| row.get(0))?)
+}
+
+/// Như trên, trừ bản dịch: nó giữ tên riêng dù đứng trong Chương.
+fn is_named_by_chapter(db: &Connection, doc: Uuid) -> Result<bool, AppError> {
+    Ok(db
+        .prepare_cached(
+            "SELECT EXISTS(SELECT 1 FROM chapter_docs WHERE doc_id = ?1 AND role_code <> 'translation')",
+        )?
+        .query_row([doc.as_bytes()], |row| row.get(0))?)
+}
+
+/// Dòng nối bản dịch với Chương khác ở kho thế nào. Trống khi đi theo đường chung.
+fn translation_change(
+    db: &Connection,
+    record: &Value,
+    mapped: &Value,
+    state: Match,
+) -> Result<Option<MetadataChange>, AppError> {
+    if !is_translation(record) {
+        return Ok(None);
+    }
+    Ok(match state {
+        Match::New if is_draft_beside(db, mapped)? => Some(MetadataChange::Role),
+        // Cùng Doc, cùng Chương, cùng vai: chỉ còn thứ tự là khác. Vai khác đã bị khóa ở `moved_docs`.
+        Match::Different => Some(MetadataChange::Placement),
+        _ => None,
+    })
+}
+
+/// Bản thảo ở cùng nhánh với một Chương đang có trong kho, mà gói ghi là bản dịch của Chương đó. Bản thảo chưa
+/// từng xếp chỗ không có dòng `doc_placements`, nên xét theo đầu Doc.
+fn is_draft_beside(db: &Connection, record: &Value) -> Result<bool, AppError> {
+    let doc = require_uuid(record, "doc_id")?;
+    Ok(is_present(db, require_uuid(record, "chapter_id")?)?
+        && is_present(db, doc)?
+        && db
+            .prepare_cached(
+                "SELECT 1 FROM doc_heads h WHERE h.context_id = ?1 AND h.doc_id = ?2
+                 AND NOT EXISTS (SELECT 1 FROM chapter_docs c
+                                 WHERE c.context_id = h.context_id AND c.doc_id = h.doc_id)",
+            )?
+            .exists([
+                require_uuid(record, "context_id")?.as_bytes(),
+                doc.as_bytes(),
+            ])?)
 }
 
 /// So lại hàng Chương hoặc Doc sau khi thay phần được phép khác bằng giá trị ở kho. `moved_to_chapter` khi
@@ -348,7 +471,8 @@ fn own_change(
     })
 }
 
-/// Doc của một Chương trong gói nay ở Chương khác, vai khác, hay là bản thảo trong cùng ngữ cảnh.
+/// Doc của một Chương trong gói nay ở Chương khác, vai khác, hay là bản thảo trong cùng ngữ cảnh. Bản dịch của
+/// gói mà ở kho còn là bản thảo thì nhận được vai và chỗ, nên không tính.
 /// Chương chỉ có trong gói thì chưa xét ở đây: Doc của nó đi cùng Chương mới.
 pub(super) fn has_other_place(db: &Connection, record: &Value) -> Result<bool, AppError> {
     let context = require_uuid(record, "context_id")?;
@@ -367,6 +491,9 @@ pub(super) fn has_other_place(db: &Connection, record: &Value) -> Result<bool, A
     }
     if let Some((local_chapter, role)) = local {
         return Ok(local_chapter != *chapter.as_bytes() || record["role"] != role.as_str());
+    }
+    if is_translation(record) {
+        return Ok(false);
     }
     Ok(db
         .prepare_cached(
