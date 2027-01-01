@@ -344,6 +344,11 @@ test("case 8: with another dialog open the key does nothing", async ({
   page,
 }) => {
   await ideas(page);
+  // Trống lần đầu thì chưa có ⋯, nên ghi một ý trước.
+  await button(page, "Ghi ý").click();
+  await field(page).fill("Một ý");
+  await button(box(page), "Ghi ý").click();
+  await expect(box(page)).toBeHidden();
   await button(page, "Thêm lệnh của Ý tưởng").click();
   await page.getByRole("menuitem", { name: "Quản lý tag" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();

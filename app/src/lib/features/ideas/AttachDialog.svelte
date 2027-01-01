@@ -9,6 +9,7 @@
   import TextField from "../../ui/basic/TextField.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
+  import { SearchPick } from "../../ui/overlay/search-pick";
   import { message } from "./idea-editor.svelte";
   import type { AttachOutcome } from "./actions";
   import type { AttachTarget, IdeaScope } from "./ideas";
@@ -56,6 +57,8 @@
   let loadError = $state("");
   let error = $state("");
   let list = $state<HTMLElement>();
+  let search = $state<HTMLElement>();
+  const searchPick = new SearchPick();
   let generation = 0;
 
   const taken = $derived(new Set(attached.map((use) => use.target_id)));
@@ -98,18 +101,32 @@
           stories.length === 1
             ? (stories[0]?.id ?? "")
             : (initial?.storyId ?? ""),
+          true,
         ),
     );
   });
 
-  async function read(id: string): Promise<void> {
+  const searchField = () => search?.querySelector("input");
+
+  function focusRow(index: number): void {
+    list?.querySelectorAll<HTMLElement>('[role="option"]')[index]?.focus();
+  }
+
+  // `opened`: hộp vừa mở. Ô tìm chỉ hiện sau khi biết Truyện, tức là sau lúc hộp tự đặt focus.
+  async function read(id: string, opened = false): Promise<void> {
     const current = ++generation;
     storyId = id;
     targets = [];
+    searchPick.reset();
     query = chosen = loadError = error = "";
     shown = STEP;
     loading = id !== "";
     if (!id) return;
+    if (opened) {
+      await tick();
+      if (current !== generation) return;
+      searchField()?.focus();
+    }
     try {
       const result = await load(id);
       if (current !== generation) return;
@@ -119,10 +136,17 @@
       if (preset && !taken.has(preset.id)) {
         chosen = preset.id;
         shown = Math.max(STEP, at + 1);
+        loading = false;
         await tick();
-        list
-          ?.querySelector('[aria-selected="true"]')
-          ?.scrollIntoView({ block: "nearest" });
+        const row = list?.querySelector<HTMLElement>('[aria-selected="true"]');
+        row?.scrollIntoView({ block: "nearest" });
+        // Tác giả đã gõ tìm hay sang chỗ khác trong lúc đọc thì để yên.
+        if (
+          opened &&
+          query === "" &&
+          globalThis.document.activeElement === searchField()
+        )
+          row?.focus();
       }
     } catch (problem) {
       if (current === generation) loadError = message(problem);
@@ -137,8 +161,29 @@
     error = "";
   }
 
+  const firstFree = (): number =>
+    visible.findIndex((item) => !taken.has(item.id));
+
+  function onSearchKeydown(event: KeyboardEvent): void {
+    searchPick.onkeydown(event, {
+      enter: () => focusRow(firstFree()),
+      pick: () => {
+        const item = visible[firstFree()];
+        if (item) choose(item);
+        return item !== undefined;
+      },
+      submit: () => void submit(),
+    });
+  }
+
   function onKeydown(event: KeyboardEvent, index: number): void {
     const item = visible[index];
+    // Enter ở dòng đã chọn là nút chính.
+    if (item && event.key === "Enter" && target?.id === item.id) {
+      event.preventDefault();
+      if (!event.repeat) void submit();
+      return;
+    }
     if (item && (event.key === "Enter" || event.key === " ")) {
       event.preventDefault();
       choose(item);
@@ -147,7 +192,7 @@
     const next = nextIndex(event.key, index, visible.length, "vertical");
     if (next === null) return;
     event.preventDefault();
-    list?.querySelectorAll<HTMLElement>('[role="option"]')[next]?.focus();
+    focusRow(next);
   }
 
   async function submit(): Promise<void> {
@@ -160,6 +205,10 @@
     sending = false;
     if (typeof outcome === "string") {
       error = outcome;
+      await tick();
+      // Gửi bằng Enter ở ô tìm: ô bị khóa lúc gửi nên đã mất focus.
+      if (globalThis.document.activeElement === globalThis.document.body)
+        searchField()?.focus();
       return;
     }
     open = false;
@@ -170,7 +219,9 @@
 
 <Dialog bind:open title={t("ideas.attach.title")} size="medium" busy={sending}>
   <div class="body">
-    <p class="crumb">{t("ideas.attach.crumb", { title })}</p>
+    <p class="crumb" title={t("ideas.attach.crumb", { title })}>
+      {t("ideas.attach.crumb", { title })}
+    </p>
     <p>{t("ideas.attach.hint")}</p>
     {#if stories.length > 1}
       <Dropdown
@@ -185,12 +236,17 @@
       />
     {/if}
     {#if storyId}
-      <TextField
-        label={t("ideas.attach.search")}
-        bind:value={query}
-        disabled={sending}
-        oninput={() => (shown = STEP)}
-      />
+      <div role="presentation" bind:this={search} onkeydown={onSearchKeydown}>
+        <TextField
+          label={t("ideas.attach.search")}
+          bind:value={query}
+          disabled={sending}
+          oninput={() => {
+            shown = STEP;
+            searchPick.reset();
+          }}
+        />
+      </div>
       {#if loading}
         <p role="status">{t("ideas.attach.loading")}</p>
       {:else if loadError}
@@ -279,7 +335,11 @@
     overflow-wrap: anywhere;
   }
 
+  /* Tên dài (ý không tên lấy cả đoạn đầu) vẫn chỉ một dòng; đủ chữ ở chú giải. */
   .crumb {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     color: var(--color-text-muted);
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);

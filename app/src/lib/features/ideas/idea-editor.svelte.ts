@@ -2,12 +2,22 @@
 import type { AppCommands } from "../../bridge/app-commands";
 import { newOpId } from "../../bridge/commands";
 import { isAppError } from "../../bridge/gen/commands";
+import type { AppError } from "../../types/gen/AppError";
+import { ERROR_CODE, ERROR_RETRY } from "../../types/gen/codes";
 import type { IdeaGetRes } from "../../types/gen/IdeaGetRes";
+import type { OpId } from "../../types/gen/OpId";
 import type { IdeaUpdateReq } from "../../types/gen/IdeaUpdateReq";
 import { t } from "../../i18n/translate";
 import { answered, mayBeWritten, message } from "../../workspace/idea-writes";
 
 export { answered, message };
+
+const BLANK: AppError = {
+  code: ERROR_CODE["input.invalid"],
+  retry: ERROR_RETRY["input.invalid"],
+  detail: null,
+  fields: null,
+};
 
 export class IdeaEditor {
   data = $state.raw<IdeaGetRes>()!;
@@ -19,6 +29,8 @@ export class IdeaEditor {
   private pending?: IdeaUpdateReq;
   // Lượt đang giữ từng mất phản hồi: có thể đã vào kho.
   private uncertain = false;
+  // Lỗi thô của lượt lưu gần nhất.
+  private cause: unknown;
   private saving?: Promise<boolean>;
   private end?: () => void;
   private composition?: Promise<void>;
@@ -92,6 +104,25 @@ export class IdeaEditor {
       this.saving = undefined;
     }
   }
+  // Đặt tên ý (phiếu P-F45, hàng 9b). Chữ đang gõ được lưu trước; tên đi cùng hàng ghi với nội dung, nên mốc không đá
+  // nhau. Lỗi thì ném: ô tên giữ chữ và tự báo, ô nội dung không báo thay.
+  async rename(op_id: OpId, title: string): Promise<void> {
+    if (!(await this.flush(true))) throw this.cause;
+    const { idea } = this.data;
+    // Lượt trước mất phản hồi vừa được gửi lại xong ngay trong lượt lưu trên.
+    if (!idea.revision_id || idea.title === title.trim()) return;
+    this.pending = {
+      idea_id: idea.id,
+      op_id,
+      expected_rev: idea.revision_id,
+      expected_title: idea.title,
+      title: title.trim(),
+      body: idea.body,
+    };
+    if (await this.flush(true)) return;
+    if (!this.conflict) this.error = "";
+    throw this.cause;
+  }
   private async save() {
     while (this.dirty) {
       if (this.composition) await this.composition;
@@ -100,7 +131,8 @@ export class IdeaEditor {
       // Nếu mất phản hồi, gửi lại lượt cũ trước khi xét bản nháp mới.
       const draft = this.text;
       if (!this.pending && !draft.trim()) {
-        this.error = t("loi.input.invalid");
+        this.cause = BLANK;
+        this.error = message(BLANK);
         return false;
       }
       const req = this.pending ?? {
@@ -118,10 +150,16 @@ export class IdeaEditor {
         this.uncertain = false;
         this.data = {
           ...this.data,
-          idea: { ...this.data.idea, body: req.body, revision_id },
+          idea: {
+            ...this.data.idea,
+            title: req.title ?? "",
+            body: req.body,
+            revision_id,
+          },
         };
         this.refresh();
       } catch (error) {
+        this.cause = error;
         const code = isAppError(error) ? error.code : undefined;
         if (code === "module.off") this.commands.features.invalidate();
         this.conflict = code === "conflict.stale" || code === "conflict.state";

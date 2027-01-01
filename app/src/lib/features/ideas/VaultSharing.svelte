@@ -13,6 +13,7 @@
   import type { AttachOutcome } from "./actions";
   import { message } from "./idea-editor.svelte";
   import type { IdeaScope } from "./ideas";
+  import { storyName } from "./labels";
   import { PendingOp } from "./pending-op";
   import { noteOff, offerUndo } from "./undo";
 
@@ -154,12 +155,15 @@
     <b tabindex="-1" bind:this={heading}>{t("ideas.share.heading")}</b>
     <ul aria-label={t("ideas.share.heading")}>
       {#each usedIn as story (story.id)}
+        {@const label = storyName(story.title)}
         <li>
-          <span>{story.title}</span>
+          <span>{label}</span>
           <Button
-            label={t("ideas.unshare.open")}
+            iconOnly
+            icon={cross}
+            label={t("ideas.unshare.named", { story: label })}
             disabled={!writable || sending}
-            onclick={() => askLeave({ id: story.id, label: story.title })}
+            onclick={() => askLeave({ id: story.id, label })}
           />
         </li>
       {/each}
@@ -176,21 +180,23 @@
     </div>
   {/if}
   <div class="foot">
-    {#if shareable}
+    {#if shareable && stories.length}
       <Button
         label={t("ideas.copy.open")}
-        disabled={!writable || !stories.length}
+        disabled={!writable}
         onclick={() => pick("copy")}
       />
       <Button
         label={t("ideas.share.open")}
-        disabled={!writable || !stories.length}
+        disabled={!writable}
         onclick={() => pick("share")}
       />
     {/if}
     {@render children()}
   </div>
 </div>
+
+{#snippet cross()}×{/snippet}
 
 <StoryDialog
   bind:open={picking}

@@ -582,7 +582,7 @@ test("feature off and read-only keep uses readable with writes disabled", async 
       patch: { features: { "idea.quick": disabled, "idea.review": disabled } },
     });
   await button(page, "Mở ý").click();
-  await expect(detail(page)).toContainText("Tính năng này đang tắt");
+  await expect(detail(page)).toContainText("Bật lại ở Bộ công cụ.");
   await off();
   await page.goto("/?vault=read-only#/p/ideas");
   await button(page, "Mở ý").click();
