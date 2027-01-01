@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 22:55 (UTC+07:00)
 - **Ảnh hưởng đến** Người thử bản beta.
-- **Bản sửa của** Không có. [đối chiếu mục đích 1/1 20:08](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/2008-rieng-tu.md), MD-379; [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2130.md), mục 1. TL sửa 2/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2330.md).
+- **Bản sửa của** Không có. [đối chiếu mục đích 1/1 20:08](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/2008-rieng-tu.md), MD-379; [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2130.md), mục 1. TL sửa 2/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2330.md). TL sửa 2/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0330.md).
 
 - **Làn** C · **Bước** Đợt 5 (trước beta) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-F88](P-F88-don-sau-cac-dot-31-12.md) đã gộp #1706); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -27,7 +27,8 @@ Màn trắng rồi app tự mở lại, mất câu cuối. Vào Trợ giúp, b�
 |---|---|---|
 | 1 | Giao diện treo, app tự mở lại | một dòng như ở Mục tiêu |
 | 2 | Giao diện sập lần đầu, lần hai trong một lượt chạy | mỗi lần một dòng «giao diện sập, đã mở lại»; nay chỉ lần thứ ba mới ghi |
-| 3 | Cả app tắt đột ngột: lượt chạy trước không có kết cục, lần mở sau ghi `unknown` | «app đóng không bình thường, chưa rõ vì sao»; mất điện cũng ra dòng này |
+| 2b | Loại `ui_recovery` còn hai mã khác: trang không dựng được; WebView2 không nhận tùy chọn giữ bản chụp (`contract.version`), ghi mỗi lần mở app | mã đầu có dòng riêng «giao diện không dựng được»; mã sau không phải lỗi, không ra dòng nào và không làm mất câu ở ca 5 |
+| 3 | Cả app tắt đột ngột: lượt chạy trước không có kết cục, lần mở sau ghi `unknown` | «lượt mở lúc 08:10: app đóng không bình thường, chưa rõ vì sao»; mất điện cũng ra dòng này. Bảng chỉ có giờ **bắt đầu** lượt chạy: không ghi như giờ sập |
 | 3b | Tắt máy, khởi động lại Windows, hay cập nhật app khi Lilikan đang mở | không có dòng nào. Nay app chỉ ghi «đóng êm» khi tự đi hết đường thoát, nên ai quen tắt máy luôn sẽ thấy mỗi tối một dòng |
 | 4 | Kết cục `crash`, `forced_close` | có dòng riêng |
 | 5 | 14 ngày không có gì trong các loại trên | câu ở màn khớp chữ được chép: «Chưa có lần lưu, sao lưu, phục hồi nào lỗi, và app chưa lần nào sập, trong 14 ngày qua.» |
