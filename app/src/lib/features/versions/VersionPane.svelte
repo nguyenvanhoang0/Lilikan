@@ -89,7 +89,7 @@
       {:else}
         {@const kinds = marks.get(position) ?? []}
         <div
-          class={["block", kinds[0], typeOf(node)]}
+          class={["block", kinds[0] ?? "same", typeOf(node)]}
           class:here={position === current}
           aria-current={position === current || undefined}
           data-position={position}
@@ -169,9 +169,9 @@
     padding: var(--space-5);
     /* A24 `.paper.ro` dùng `--bg2` để tách khỏi trang viết; chưa có token riêng nên lấy nền trang. */
     background: var(--color-bg);
-    font-family: var(--font-writing);
-    font-size: var(--font-size-writing);
-    line-height: var(--line-height-writing);
+    font-family: var(--editor-font);
+    font-size: var(--editor-font-size);
+    line-height: var(--editor-line-height);
   }
 
   .text.beside {
@@ -261,5 +261,13 @@
     margin: var(--space-5) auto;
     border: 0;
     border-block-start: var(--border-width) solid var(--color-line);
+  }
+
+  /* Tương phản cao tô viền trong suốt thành vạch: đoạn không đổi bỏ viền và bù lề (HD-415). */
+  @media (forced-colors: active) {
+    .block.same {
+      border-inline-start: 0;
+      margin-inline-start: var(--focus-ring-width);
+    }
   }
 </style>

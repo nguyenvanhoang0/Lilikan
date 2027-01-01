@@ -8,6 +8,8 @@ pub(super) enum LabelKind {
     Side,
     /// Phụ lục.
     Appendix,
+    /// «Mở đầu», «Vĩ thanh»: Chương không có số.
+    Unnumbered,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -38,6 +40,9 @@ pub(super) fn is_scene_break(text: &str) -> bool {
 /// «Chương 5 của đời anh» là một câu.
 pub(super) fn heading_label(text: &str) -> Option<Label<'_>> {
     let text = text.trim();
+    if let Some((inner, tail)) = brackets(text) {
+        return bracketed(heading_label(inner)?, tail);
+    }
     let (kind, rest) = keyword(text)?;
     match number(rest) {
         Some(number) => {
@@ -71,6 +76,13 @@ pub(super) fn heading_label(text: &str) -> Option<Label<'_>> {
 /// Nhãn ở một đoạn thường. Chặt hơn đề mục, vì câu văn cũng có thể bắt đầu bằng «Chương 5».
 pub(super) fn paragraph_label(text: &str, title_limit: usize) -> Option<Label<'_>> {
     let text = text.trim();
+    if let Some((inner, tail)) = brackets(text) {
+        if text.chars().nth(title_limit).is_some() {
+            return None;
+        }
+        let label = bracketed(paragraph_label(inner, title_limit)?, tail)?;
+        return (!is_sentence(label.title)).then_some(label);
+    }
     let (kind, rest) = keyword(text)?;
     if text.chars().nth(title_limit).is_some() {
         return None;
@@ -81,8 +93,7 @@ pub(super) fn paragraph_label(text: &str, title_limit: usize) -> Option<Label<'_
         None => return None,
     };
     let (title, separated) = strip_separator(rest);
-    let sentence = title.ends_with(['.', ',', ';']) && !title.ends_with("..")
-        || title.trim_start_matches(['.', '…', ' ']).contains(". ");
+    let sentence = is_sentence(title);
     let colon = rest
         .trim_start_matches([' ', '\t'])
         .starts_with([':', '：', '\n']);
@@ -101,6 +112,40 @@ pub(super) fn paragraph_label(text: &str, title_limit: usize) -> Option<Label<'_
     })
 }
 
+fn is_sentence(title: &str) -> bool {
+    title.ends_with(['.', ',', ';']) && !title.ends_with("..")
+        || title.trim_start_matches(['.', '…', ' ']).contains(". ")
+}
+
+// «[Chương 1] Bến Gió»: chữ trong ngoặc và chữ sau ngoặc. Không nhận ngoặc lồng nhau.
+fn brackets(text: &str) -> Option<(&str, &str)> {
+    let (inner, tail) = text.strip_prefix('[')?.split_once(']')?;
+    (!inner.contains('[')).then_some((inner, tail))
+}
+
+// Tên đứng ở một phía của dấu đóng ngoặc: «[Chương 1: Lũ]» hoặc «[Chương 1] Lũ».
+fn bracketed<'a>(label: Label<'a>, tail: &'a str) -> Option<Label<'a>> {
+    label.number.as_ref()?;
+    if tail.trim().is_empty() {
+        return Some(label);
+    }
+    let (title, separated) = strip_separator(tail);
+    let accepted = label.title.is_empty() && (separated || starts_like_title(title));
+    accepted.then_some(Label { title, ..label })
+}
+
+/// Tên của Chương không số khi đứng riêng một dòng, ở dạng chữ thường.
+pub(super) fn unnumbered_name(text: &str) -> Option<&'static str> {
+    let text = text.trim();
+    if text.len() > 32 {
+        return None;
+    }
+    let text = text.to_lowercase();
+    ["mở đầu", "tiền truyện", "vĩ thanh", "kết"]
+        .into_iter()
+        .find(|name| *name == text)
+}
+
 fn keyword(text: &str) -> Option<(LabelKind, &str)> {
     // «第3章», «제3장»: số nằm giữa hai chữ, dựng lại thành một nhãn ở `number`.
     if let Some(kind) = east_asian_kind(text) {
@@ -109,6 +154,8 @@ fn keyword(text: &str) -> Option<(LabelKind, &str)> {
     let (first, rest) = word(text);
     let kind = match first.to_lowercase().as_str() {
         "chương" | "hồi" | "chapter" => LabelKind::Chapter,
+        // «Chap.1»: dấu chấm viết tắt dính vào số.
+        "chap" => return Some((LabelKind::Chapter, rest.strip_prefix('.').unwrap_or(rest))),
         "quyển" | "tập" | "phần" | "cuốn" | "volume" | "book" | "part" => LabelKind::Volume,
         "appendix" => LabelKind::Appendix,
         "ngoại" => return second_word(rest, "truyện").map(|rest| (LabelKind::Side, rest)),
@@ -132,14 +179,14 @@ fn word(text: &str) -> (&str, &str) {
     text.split_at(end)
 }
 
-struct Number<'a> {
-    value: String,
-    rest: &'a str,
+pub(super) struct Number<'a> {
+    pub value: String,
+    pub rest: &'a str,
     // Viết bằng chữ số, số La Mã hoặc có «thứ»: khó nhầm với câu văn.
     explicit: bool,
 }
 
-fn number(text: &str) -> Option<Number<'_>> {
+pub(super) fn number(text: &str) -> Option<Number<'_>> {
     if let Some((value, rest)) = east_asian_number(text) {
         return Some(Number {
             value,
@@ -147,7 +194,9 @@ fn number(text: &str) -> Option<Number<'_>> {
             explicit: true,
         });
     }
-    if !text.starts_with([' ', '\t', '\u{a0}']) {
+    if !text
+        .starts_with(|first: char| matches!(first, ' ' | '\t' | '\u{a0}') || first.is_ascii_digit())
+    {
         return None;
     }
     let (first, rest) = word(text);
@@ -177,7 +226,7 @@ fn number(text: &str) -> Option<Number<'_>> {
     })
 }
 
-// `12`, `12a`, `12.5`, `5-6`.
+// `12`, `12a`, `12.5`, `5-6` (dấu gạch nào cũng ghi thành `-`).
 fn digits<'a>(first: &'a str, rest: &'a str) -> Option<Number<'a>> {
     let end = first
         .find(|character: char| !character.is_ascii_digit())
@@ -185,13 +234,15 @@ fn digits<'a>(first: &'a str, rest: &'a str) -> Option<Number<'a>> {
     if first[end..].chars().count() > 1 {
         return None;
     }
-    let mut value = first[..end].trim_start_matches('0').to_owned();
+    let mut value = plain_number(&first[..end]).to_owned();
     value.push_str(&first[end..].to_lowercase());
     let mut rest = rest;
     if let Some(tail) = rest.strip_prefix(['.', '-', '–']) {
+        // «5-6» là hai Chương gộp, «12.5» là một Chương chen giữa.
+        let mark = if rest.starts_with('.') { '.' } else { '-' };
         let length = tail.bytes().take_while(u8::is_ascii_digit).count();
         if length > 0 {
-            value.push('.');
+            value.push(mark);
             value.push_str(&tail[..length]);
             rest = &tail[length..];
         }
@@ -201,6 +252,12 @@ fn digits<'a>(first: &'a str, rest: &'a str) -> Option<Number<'a>> {
         rest,
         explicit: true,
     })
+}
+
+/// Bỏ số 0 thừa ở đầu: «007» là 7, «0» vẫn là 0.
+pub(super) fn plain_number(digits: &str) -> &str {
+    let value = digits.trim_start_matches('0');
+    if value.is_empty() { "0" } else { value }
 }
 
 fn roman(text: &str) -> Option<u32> {
@@ -364,7 +421,7 @@ const DASHES: [char; 3] = ['-', '–', '—'];
 // Bỏ một dấu ngăn giữa số và tên; dấu đứng sau nó thuộc về tên («Chương 8: -5 độ»). Số có
 // thể mang dấu chấm rồi mới tới dấu ngăn: «1. – Lũ». Ba chấm không phải dấu ngăn: dính vào
 // số là câu bỏ lửng («Chương 5... Anh ngừng»), đứng rời là đầu của tên.
-fn strip_separator(text: &str) -> (&str, bool) {
+pub(super) fn strip_separator(text: &str) -> (&str, bool) {
     let trimmed = text.trim();
     let space = &text[..text.len() - text.trim_start().len()];
     if trimmed
@@ -398,11 +455,11 @@ fn strip_mark(text: &str) -> &str {
         .trim_start()
 }
 
-fn starts_with_ellipsis(text: &str) -> bool {
+pub(super) fn starts_with_ellipsis(text: &str) -> bool {
     text.starts_with("..") || text.starts_with('…')
 }
 
-fn starts_like_title(title: &str) -> bool {
+pub(super) fn starts_like_title(title: &str) -> bool {
     title.chars().next().is_some_and(|first| {
         first.is_uppercase() || matches!(first, '«' | '“' | '"' | '(') || is_east_asian(first)
     })

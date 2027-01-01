@@ -67,7 +67,7 @@
           ]
         },
         "value": {
-          "description": "JSON của bản ghi; null khi status khác value"
+          "description": "JSON của bản ghi; null khi status khác value. Trường nhiều điều: của điều đầu"
         },
         "reason": {
           "enum": [
@@ -79,6 +79,52 @@
         },
         "fact_ids": {
           "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StateItem"
+          },
+          "description": "Chỉ có ở trường nhiều điều: điều chắc chắn trước, rồi điều chưa rõ"
+        },
+        "base": {
+          "description": "Giá trị nền ở hồ sơ; chỉ có khi status là empty và hồ sơ có ghi trường này"
+        }
+      }
+    },
+    "StateItem": {
+      "type": "object",
+      "required": [
+        "status",
+        "value",
+        "reason",
+        "fact_ids"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "value",
+            "undetermined"
+          ]
+        },
+        "value": {
+          "description": "Điều đã ghi, có cả khi chưa chắc; null là tác giả chưa quyết"
+        },
+        "reason": {
+          "enum": [
+            "boundary_missing",
+            "uncertain_boundary",
+            "author_undecided",
+            null
+          ]
+        },
+        "fact_ids": {
+          "type": "array",
+          "minItems": 1,
           "items": {
             "$ref": "#/$defs/Id"
           }

@@ -2,24 +2,24 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 8 (TL 29/12). TL sửa 31/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0430.md). TL sửa 31/12 theo mô phỏng [#1663](https://github.com/nguyenvanhoang0/Lilikan/pull/1663).
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 8 (TL 29/12). TL sửa 31/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0430.md). TL sửa 31/12 theo mô phỏng [#1663](https://github.com/nguyenvanhoang0/Lilikan/pull/1663). TL sửa 1/1 theo [đối chiếu mục đích 1/1 0:24](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0024-ho-so-wiki.md). TL sửa 1/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0330.md).
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1663 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937) ([P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) đã gộp #1323) ([P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) đã gộp #1475); **Mở khóa** [P-E48](P-E48-man-duyet-wiki-sau-chuong.md)
 
 ## Mục lục đọc
 
-**9 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E47`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E47`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A23-Wiki-va-Menh-de.md` | dòng 9–56 | 9–56 | 543 |
 | 2 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–64 | 32–64 | 881 |
-| 3 | `app/src/lib/editor/DocEditor.svelte` | dòng 1–229 | 1–229 | 768 |
-| 4 | `app/src/app/DocPane.svelte` | dòng 230–265 | 230–265 | 124 |
-| 5 | `app/src/app/DocPane.svelte` | dòng 810–840 | 810–840 | 67 |
-| 6 | `app/src/lib/editor/create-editor.ts` | dòng 50–70 | 50–70 | 176 |
-| 7 | `app/src/lib/editor/create-editor.ts` | dòng 370–385 | 370–385 | 54 |
+| 3 | `app/src/lib/editor/DocEditor.svelte` | dòng 1–229 | 1–229 | 810 |
+| 4 | `app/src/app/DocPane.svelte` | dòng 230–265 | 230–265 | 196 |
+| 5 | `app/src/app/DocPane.svelte` | dòng 810–840 | 810–840 | 66 |
+| 6 | `app/src/lib/editor/create-editor.ts` | dòng 50–70 | 50–70 | 239 |
+| 7 | `app/src/lib/editor/create-editor.ts` | dòng 370–385 | 370–385 | 44 |
 | 8 | `app/src/lib/editor/link.ts` | dòng 1–25 | 1–25 | 120 |
 | 9 | `docs/phieu/P-E45-lenh-lien-ket-ten-va-dua-y.md` | dòng 71–92 | 71–92 | 378 |
 
@@ -37,13 +37,15 @@ Trong Chương 12, «Ông Sáu» đã xác nhận có gạch liền; đưa con t
 | 4 | Bản thảo rời ở Thư viện; vùng chọn qua hai đoạn | lệnh mờ kèm lý do |
 | 5 | Tạo hồ sơ trong hộp, lượt gắn lỗi, Thử lại | một hồ sơ, một liên kết |
 | 6 | Ctrl+Shift+K khi không bôi chữ | đứng trong tên đã gắn thì mở «Đổi hồ sơ»; đứng trong một từ thì lấy từ đó; đứng ở khoảng trắng thì lệnh mờ kèm lý do |
+| 7 | Hồ sơ «Ông Sáu» ở Dùng chung mà Truyện này chưa dùng; gõ «@ông sáu», hoặc gắn tên trong hộp (MD-309) | trong Truyện không có hồ sơ khớp thì tra thêm Dùng chung: một dòng «Ông Sáu · Dùng chung, Truyện này chưa dùng», bấm thì đọc được, kèm «Dùng trong Truyện này». Ở hộp có «Tạo hồ sơ…» thì dòng này đứng **trên** dòng tạo. Nay «@» đáp «Không có kết quả khớp» |
 
 ## Phạm vi sửa
 
-`app/src/lib/editor/` (lớp hiển thị, không ghi vào nội dung Doc), `app/src/lib/features/wiki-links/` (mới), `app/src/app/DocPane.svelte` (chỉ chỗ gắn), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không sửa lõi.
+`app/src/lib/editor/` (lớp hiển thị, không ghi vào nội dung Doc), `app/src/lib/features/wiki-links/` (mới), `app/src/lib/features/command-palette/` (ca 7, nguồn của «@»), `app/src/lib/features/wiki-browse/` (chỉ dời hàm), `app/src/lib/workspace/` (chỗ nhận hàm), `app/src/app/DocPane.svelte` (chỉ chỗ gắn), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không sửa lõi.
 
 ## Hợp đồng
 
+- Ca 7 dùng phép tra của `findUnusedShared` (`wiki-browse/new-profile.ts`), dời hàm đó ra `app/src/lib/workspace/`. Hoàn tác «Dùng trong Truyện này» theo ca 4a của [P-E48](P-E48-man-duyet-wiki-sau-chuong.md). Luật danh sách của Truyện giữ nguyên.
 - Chưa có màn mẫu: dựng phần gắn vào Soạn thảo ở `wiki-links/`, không đăng ký màn mới. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
 - Gạch là lớp hiển thị, không vào nội dung, không vào lịch sử hoàn tác, không ra khi sao chép hay xuất.
 - Giữa hai lượt lưu, gạch dời theo chữ ngay trong khung; sau lưu thì theo lõi.

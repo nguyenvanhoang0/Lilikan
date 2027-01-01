@@ -6,6 +6,9 @@ import {
   sampleIpc,
 } from "./support/sample-ipc";
 
+// Nút lặp ở nhiều hàng nên tên truy cập có thêm tên phạm vi.
+const backupNow = (scope) =>
+  scope.getByRole("button", { name: /^Sao lưu ngay/ });
 const button = (scope, name) =>
   scope.getByRole("button", { name, exact: true });
 const row = (page, name) =>
@@ -28,7 +31,7 @@ async function settings(page, query = "") {
 
 async function startMinimized(page, story = "Mùa gió chướng") {
   await expect(row(page, story)).toBeVisible();
-  await button(row(page, story), "Sao lưu ngay").click();
+  await backupNow(row(page, story)).click();
   await expect(card(page)).toContainText("Đang chờ tới lượt");
   await button(card(page), "Thu gọn thẻ việc nền").click();
   await expect(
@@ -49,9 +52,7 @@ test("ca 1: a minimized backup is still followed every two seconds until it is d
   await expect(button(page, "Đã sao lưu · Mùa gió chướng")).toBeVisible();
   expect(await asked(ipc)).toBe(count + 1);
   await expect(row(page, "Mùa gió chướng")).toContainText("Đã sao lưu");
-  await expect(
-    button(row(page, "Mùa gió chướng"), "Sao lưu ngay"),
-  ).toBeEnabled();
+  await expect(backupNow(row(page, "Mùa gió chướng"))).toBeEnabled();
   await expect(card(page)).toHaveCount(0);
 });
 
@@ -198,4 +199,199 @@ test("ca 5c: a missing vault folder reads as a warning, not as a footnote", asyn
     return { warning: color === warning, fontSize, bold: +fontWeight >= 600 };
   });
   expect(style).toEqual({ warning: true, fontSize: "14px", bold: true });
+});
+
+const summary = (page) => page.locator("[data-backup-card]");
+const table = (page) =>
+  page.getByRole("table", { name: "Độ phủ sao lưu theo phạm vi" });
+const statusbar = (page) =>
+  page.getByRole("region", { name: "Thanh trạng thái" });
+const everyStory = (page) => button(page, /^Xem cả \d+ Truyện$/);
+const LONG_STORY = "Những lá thư gửi từ";
+
+test("row 3: many waiting stories are one sentence, and its button backs up the whole Library", async ({
+  page,
+}) => {
+  const ipc = await settings(page);
+  await expect(summary(page)).toContainText(/^\s*\d+ Truyện chờ sao lưu/);
+  await button(summary(page), "Sao lưu toàn Thư viện").click();
+  await expect(card(page)).toContainText("Sao lưu · Toàn Thư viện");
+  const [request] = (await ipc.calls()).filter(
+    ({ command }) => command === "vaultBackupNow",
+  );
+  expect(request.req.scope).toEqual({ kind: "library" });
+});
+
+test("row 3: the card names the failed story, then reports that story after «Thử lại»", async ({
+  page,
+}) => {
+  await settings(page, "?backup-failure=1");
+  await backupNow(row(page, LONG_STORY)).click();
+  await expect(summary(page)).toContainText(`Sao lưu lỗi · ${LONG_STORY}`);
+  await button(summary(page), "Thử lại").click();
+  await expect(summary(page)).toContainText(`Đã sao lưu · ${LONG_STORY}`);
+  // Hàng 10: thanh dưới ghi giờ của gói vừa xong.
+  await button(card(page), "Đóng").click();
+  await expect(statusbar(page)).toContainText(/Sao lưu hôm nay \d\d:\d\d/);
+});
+
+test("row 4: a read-only vault says so and locks every write, but still restores", async ({
+  page,
+}) => {
+  const ipc = await settings(page, "?vault=read-only");
+  const locked = "Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được.";
+  await expect(
+    page.getByRole("status").filter({ hasText: locked }),
+  ).toBeVisible();
+  await expect(table(page)).toBeVisible();
+  const journal = page.getByRole("switch", {
+    name: "Đưa nhật ký vào bản sao lưu kho",
+  });
+  const locks = [
+    backupNow(row(page, "Toàn Thư viện")),
+    button(summary(page), "Sao lưu toàn Thư viện"),
+    button(page, "Đổi nơi lưu…"),
+    journal,
+  ];
+  for (const control of locks) {
+    await expect(control).toBeDisabled();
+    await expect(
+      page.getByTitle(locked).and(control.locator("..")),
+    ).toHaveCount(1);
+    await control.click({ force: true });
+  }
+  const writes = (await ipc.calls()).filter(({ command }) =>
+    ["vaultBackupNow", "cfgLocalSet"].includes(command),
+  );
+  expect(writes).toEqual([]);
+  await button(page, "Phục hồi toàn Thư viện…").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+});
+
+test("row 5b: a missing vault folder is unread, not never backed up", async ({
+  page,
+}) => {
+  await settings(page);
+  await expect(table(page)).toBeVisible();
+  await page.evaluate(() => globalThis.lilikanSample.loseVaultFolder());
+  await page.evaluate(() =>
+    globalThis.dispatchEvent(new globalThis.Event("focus")),
+  );
+  await expect(summary(page)).toContainText(
+    "Các gói nằm trong thư mục kho, chưa đọc được",
+  );
+  await expect(table(page)).toContainText("Chưa đọc được");
+  await expect(table(page)).not.toContainText("Chưa có");
+  const paused = "Sao lưu tạm dừng · không thấy thư mục kho";
+  await expect(statusbar(page)).toContainText(paused);
+  await expect(table(page).getByTitle(paused).first()).toBeVisible();
+  await button(page, "Phục hồi toàn Thư viện…").click();
+  const dialog = page.getByRole("dialog", { name: "Chưa đọc được các gói" });
+  await expect(dialog).not.toContainText("Chưa có gói");
+  await button(dialog, "Chỉ chỗ mới…").click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole("dialog")).toBeVisible();
+});
+
+test("row 6: the first read holds the place of the card and the table", async ({
+  page,
+}) => {
+  await page.addInitScript(installSampleHook);
+  await page.goto("/#/library");
+  const ipc = sampleIpc(page.evaluate.bind(page));
+  await expect(
+    page.getByRole("heading", { name: "Thư viện", exact: true }),
+  ).toBeVisible();
+  // Màn khác có thể đã hỏi trước, nên giữ lượt kế.
+  const next =
+    1 +
+    (await ipc.calls()).filter(({ command }) => command === "vaultBackupList")
+      .length;
+  await ipc.hold("vaultBackupList", next);
+  await page.evaluate(() => (globalThis.location.hash = "#/settings/data"));
+  const waiting = page.locator("[data-backup-waiting]");
+  await expect(waiting).toHaveAttribute("aria-busy", "true");
+  const held = (await waiting.boundingBox()).height;
+  await ipc.release("vaultBackupList", next);
+  await expect(table(page)).toBeVisible();
+  await expect(waiting).toHaveCount(0);
+  const first = await summary(page).boundingBox();
+  const last = await table(page).boundingBox();
+  // Tên Truyện dài xuống dòng làm cao thêm; phần chờ không được thấp hơn nửa nội dung thật.
+  const real = last.y + last.height - first.y;
+  expect(held).toBeGreaterThan(real * 0.7);
+  expect(held).toBeLessThan(real * 1.1);
+});
+
+test("row 7: the table lists the Library and five stories until asked for all", async ({
+  page,
+}) => {
+  await settings(page);
+  await expect(table(page).getByRole("row")).toHaveCount(1 + 1 + 5);
+  await expect(
+    table(page).getByRole("button", { name: "Sao lưu ngay · Mùa gió chướng" }),
+  ).toBeVisible();
+  const count = Number(/\d+/.exec(await everyStory(page).textContent())[0]);
+  await everyStory(page).click();
+  await expect(table(page).getByRole("row")).toHaveCount(2 + count);
+  await button(page, "Chỉ xem Truyện cần sao lưu").click();
+  await expect(table(page).getByRole("row")).toHaveCount(7);
+});
+
+for (const width of [1100, 1440])
+  test(`row 8: at ${width} px every heading stands over its column`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await settings(page);
+    const lefts = (role, line) =>
+      table(page)
+        .getByRole("row")
+        .nth(line)
+        .getByRole(role)
+        .evaluateAll((cells) =>
+          cells.map((cell) => Math.round(cell.getBoundingClientRect().left)),
+        );
+    await expect(table(page)).toBeVisible();
+    expect(await lefts("columnheader", 0)).toEqual(await lefts("cell", 1));
+  });
+
+test("row 9: backing up keeps the cursor on its button, and closing the card returns to it", async ({
+  page,
+}) => {
+  await settings(page);
+  const pressed = backupNow(row(page, "Mùa gió chướng"));
+  await pressed.press("Enter");
+  await expect(card(page)).toContainText("Xong");
+  await expect(pressed).toBeFocused();
+  await button(card(page), "Đóng").click();
+  await expect(card(page)).toHaveCount(0);
+  await expect(pressed).toBeFocused();
+});
+
+test("row 9: the journal switch keeps the cursor while it saves", async ({
+  page,
+}) => {
+  const ipc = await settings(page);
+  const journal = page.getByRole("switch", {
+    name: "Đưa nhật ký vào bản sao lưu kho",
+  });
+  await expect(table(page)).toBeVisible();
+  await expect(journal).toContainText("Bật");
+  await ipc.hold("cfgLocalSet", 1);
+  await journal.press("Space");
+  await expect
+    .poll(ipc.held)
+    .toContainEqual({ command: "cfgLocalSet", callNumber: 1 });
+  await expect(journal).toBeFocused();
+  await ipc.release("cfgLocalSet", 1);
+  await expect(journal).toContainText("Tắt");
+  await expect(journal).toBeFocused();
+});
+
+test("row 10: one tab shows no tab strip", async ({ page }) => {
+  await settings(page);
+  await expect(table(page)).toBeVisible();
+  await expect(page.getByRole("tab")).toHaveCount(0);
+  await expect(page.getByText("Kho, sao lưu, xuất")).toBeVisible();
 });

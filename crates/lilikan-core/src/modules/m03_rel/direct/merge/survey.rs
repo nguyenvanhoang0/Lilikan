@@ -123,7 +123,7 @@ fn active_edges(tx: &Transaction, a: Uuid, b: Uuid) -> Result<Vec<Edge>, AppErro
     Ok(edges.collect::<Result<_, _>>()?)
 }
 
-/// Hàng của nguồn mà đích chưa có ở cùng mốc, đúng cột của chỉ mục duy nhất trong 0005 và 0006.
+/// Hàng của nguồn mà đích chưa có ở cùng mốc, đúng cột của chỉ mục duy nhất trong 0008.
 fn free_rows(table: &str, person: &str, kind: &str, scope: &[&str]) -> String {
     let same: String = scope
         .iter()
@@ -132,6 +132,7 @@ fn free_rows(table: &str, person: &str, kind: &str, scope: &[&str]) -> String {
             "from_chapter_id",
             "from_scene_id",
             "from_world_min",
+            "only_here",
         ])
         .map(|column| format!(" AND d.{column} IS s.{column}"))
         .collect();

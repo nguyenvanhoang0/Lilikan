@@ -24,8 +24,8 @@
     matchesQuery,
     sceneTypeName,
     shownName,
-    writtenSceneLabel,
   } from "./labels";
+  import { writtenSceneLabel } from "../../text/scene-label";
   import MemberArcsDialog from "./MemberArcsDialog.svelte";
   import MoreButton from "./MoreButton.svelte";
   import SceneDialog from "./SceneDialog.svelte";

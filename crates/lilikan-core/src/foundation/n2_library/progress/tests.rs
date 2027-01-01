@@ -602,6 +602,51 @@ fn undo_follows_write_order_within_one_millisecond() {
     assert_eq!(f.current("vi")[0].progress_id, ids[0]);
 }
 
+impl Fixture {
+    // Ghi lại các mốc theo ID, như sau khi phục hồi từ gói.
+    fn repack(&self) {
+        self.vault
+            .write(DbFile::Workspace, |tx| {
+                tx.execute_batch(
+                    "CREATE TEMP TABLE packed AS SELECT * FROM work_progress ORDER BY progress_id;
+                     DELETE FROM work_progress;
+                     INSERT INTO work_progress SELECT * FROM packed ORDER BY progress_id;",
+                )?;
+                Ok(())
+            })
+            .unwrap();
+    }
+}
+
+// Nghiệm thu P-F71 hàng 10: gói xếp hàng theo ID nên sau phục hồi thứ tự ghi không còn là thứ tự xác nhận.
+#[test]
+fn undo_follows_confirmation_time_when_rows_were_written_out_of_order() {
+    for (old, new) in [(1, 2), (2, 1)] {
+        let f = Fixture::new();
+        let revision = f.save(f.doc_id, "Bản đầu");
+        let [old, new] = [(old, 10), (new, 20)].map(|(id, now)| {
+            f.confirm(&ConfirmProgress {
+                progress_id: Some(Uuid::from_u128(id)),
+                ..f.edited(revision, now)
+            })
+        });
+        f.repack();
+        f.undo(new, 30).unwrap();
+        assert_eq!(f.current("vi")[0].progress_id, old);
+    }
+}
+
+// Đồng hồ lùi giữa hai lần xác nhận: hàng ghi trước vẫn là hàng bị thay. Hồi quy, xanh trên mã cũ.
+#[test]
+fn undo_survives_a_clock_set_back() {
+    let f = Fixture::new();
+    let revision = f.save(f.doc_id, "Bản đầu");
+    let first = f.confirm(&f.edited(revision, 30));
+    let second = f.confirm(&f.edited(revision, 20));
+    f.undo(second, 40).unwrap();
+    assert_eq!(f.current("vi")[0].progress_id, first);
+}
+
 // Nghiệm thu P-G24: các ca đổi ngôn ngữ sau khi đã có mốc.
 mod language_change {
     use super::*;
@@ -763,6 +808,33 @@ mod language_change {
         assert_eq!(f.ids("en"), [second]);
         f.undo(second, 30).unwrap();
         assert_eq!(f.ids("vi"), [first]);
+    }
+
+    // Ca chung của P-F71 hàng 10 và P-G24: phục hồi rồi đổi ngôn ngữ, cả khi hai hàng nay thuộc hai ngôn ngữ.
+    #[test]
+    fn undo_restores_the_replaced_mark_after_a_restore_and_a_change() {
+        for (old, new) in [(1, 2), (2, 1)] {
+            let f = Fixture::new();
+            let first = f.confirm(&ConfirmProgress {
+                progress_id: Some(Uuid::from_u128(old)),
+                stage_code: "writing",
+                doc_id: None,
+                revision_id: None,
+                ..f.edited(Uuid::nil(), 10)
+            });
+            let second = f.confirm(&ConfirmProgress {
+                progress_id: Some(Uuid::from_u128(new)),
+                stage_code: "writing",
+                ..f.edited(f.save(f.doc_id, "Bản một"), 20)
+            });
+            f.repack();
+            f.change_language(f.doc_id, "en");
+            f.translation("vi");
+            assert_eq!(f.ids("en"), [second]);
+            f.undo(second, 30).unwrap();
+            assert_eq!(f.ids("vi"), [first]);
+            assert!(f.ids("en").is_empty());
+        }
     }
 
     // Nghiệm thu P-G24 ca kề: hai Doc của một Chương đổi chỗ ngôn ngữ, mốc của Doc nào theo Doc đó.

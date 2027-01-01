@@ -13,6 +13,8 @@
   interface Props {
     // Nhãn đã dịch bởi nơi gọi qua t().
     label: string;
+    // Nút lặp ở nhiều hàng: tên truy cập thêm tên của hàng, chữ trên nút giữ nguyên.
+    target?: string;
     variant?: ButtonVariant;
     // Biểu tượng SVG trang trí; tên truy cập luôn là `label`.
     icon?: Snippet;
@@ -31,6 +33,7 @@
 
   let {
     label,
+    target,
     variant = "secondary",
     icon,
     iconOnly = false,
@@ -63,7 +66,7 @@
   {disabled}
   aria-busy={busy}
   aria-disabled={busy || atLimit || undefined}
-  aria-label={iconOnly ? label : undefined}
+  aria-label={target ? `${label} · ${target}` : iconOnly ? label : undefined}
   title={iconOnly ? label : undefined}
   onclick={handleClick}
 >

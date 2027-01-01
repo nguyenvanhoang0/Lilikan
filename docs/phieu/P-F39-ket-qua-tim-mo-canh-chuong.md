@@ -2,32 +2,34 @@
 
 - **Tạo lúc** 2026-12-30 05:55 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm, Soạn thảo.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-E81](P-E81-tro-lai-dung-cho-dang-viet.md) (Phần 2, từ P-E86 cũ) theo mô phỏng [#1328](https://github.com/nguyenvanhoang0/Lilikan/pull/1328). Thêm mục Nên sửa của P-F10 (duyệt [#1284](https://github.com/nguyenvanhoang0/Lilikan/pull/1284)). TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 3, 4; chờ P-E25 đã gộp. TL sửa 30/12 theo [đối chiếu mục đích 19:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1914-viet-hang-ngay.md). Chủ dự án chốt 30/12 21:05. TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md). TL sửa 31/12 theo [đối chiếu mục đích 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1210-cai-dat.md), MD-266. TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 20:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2016-viet-hang-ngay.md), MD-295. TL sửa 31/12 theo mô phỏng [#1686](https://github.com/nguyenvanhoang0/Lilikan/pull/1686). TL sửa 31/12 theo mô phỏng [#1703](https://github.com/nguyenvanhoang0/Lilikan/pull/1703). TL sửa 1/1 theo mô phỏng [#1703](https://github.com/nguyenvanhoang0/Lilikan/pull/1703). TL sửa 1/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2330.md).
+- **Bản sửa của** Không có. Tách 30/12 từ [P-E81](P-E81-tro-lai-dung-cho-dang-viet.md) (Phần 2, từ P-E86 cũ) theo mô phỏng [#1328](https://github.com/nguyenvanhoang0/Lilikan/pull/1328). Thêm mục Nên sửa của P-F10 (duyệt [#1284](https://github.com/nguyenvanhoang0/Lilikan/pull/1284)). TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 3, 4; chờ P-E25 đã gộp. TL sửa 30/12 theo [đối chiếu mục đích 19:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1914-viet-hang-ngay.md). Chủ dự án chốt 30/12 21:05. TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md). TL sửa 31/12 theo [đối chiếu mục đích 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1210-cai-dat.md), MD-266. TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 20:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2016-viet-hang-ngay.md), MD-295. TL sửa 31/12 theo mô phỏng [#1686](https://github.com/nguyenvanhoang0/Lilikan/pull/1686). TL sửa 1/1 theo mô phỏng [#1703](https://github.com/nguyenvanhoang0/Lilikan/pull/1703). TL sửa 1/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2330.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0713-tim-kiem.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1703 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E81](P-E81-tro-lai-dung-cho-dang-viet.md) đã gộp #1410); **Mở khóa** [P-F19](P-F19-trang-ung-dung-thanh-tab.md)
 
 ## Mục lục đọc
 
-**15 mục · khoảng 6.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F39`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
+**17 mục · khoảng 6.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F39`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 477–534 | 477–534 | 305 |
-| 2 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 410–458 | 410–458 | 211 |
+| 2 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 410–458 | 410–458 | 224 |
 | 3 | `app/src/app/writing-place.svelte.ts` | dòng 1–182 | 1–182 | 862 |
 | 4 | `app/src/lib/editor/FindBar.svelte` | dòng 1–120 | 1–120 | 531 |
 | 5 | `app/src/lib/features/search/SearchPage.svelte` | dòng 75–130 | 75–130 | 250 |
-| 6 | `app/src/app/App.svelte` | dòng 670–720 | 670–720 | 263 |
-| 7 | `app/src/app/App.svelte` | dòng 800–832 | 800–832 | 120 |
-| 8 | `app/src/app/DocPane.svelte` | dòng 362–492 | 362–492 | 602 |
-| 9 | `app/src/app/DocPane.svelte` | dòng 560–628 | 560–628 | 294 |
+| 6 | `app/src/app/App.svelte` | dòng 670–720 | 670–720 | 262 |
+| 7 | `app/src/app/App.svelte` | dòng 800–832 | 800–832 | 220 |
+| 8 | `app/src/app/DocPane.svelte` | dòng 362–492 | 362–492 | 520 |
+| 9 | `app/src/app/DocPane.svelte` | dòng 560–628 | 560–628 | 269 |
 | 10 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–75 | 1–75 | 496 |
 | 11 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 600–777 | 600–777 | 867 |
-| 12 | `app/src/app/StudioPage.svelte` | dòng 320–365 | 320–365 | 310 |
-| 13 | `app/src/app/StudioPage.svelte` | dòng 1645–1670 | 1645–1670 | 169 |
-| 14 | `app/src/app/StudioPage.svelte` | dòng 2234–2268 | 2234–2268 | 84 |
+| 12 | `app/src/app/StudioPage.svelte` | dòng 320–365 | 320–365 | 244 |
+| 13 | `app/src/app/StudioPage.svelte` | dòng 1645–1670 | 1645–1670 | 115 |
+| 14 | `app/src/app/StudioPage.svelte` | dòng 2234–2268 | 2234–2268 | 136 |
 | 15 | `app/src/lib/editor/find-match.ts` | dòng 1–117 | 1–117 | 590 |
+| 16 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 474–499 | 474–499 | 153 |
+| 17 | `app/src/lib/editor/find-replace.ts` | dòng 1–120 | 1–120 | 593 |
 
 ## Mục tiêu
 
@@ -112,11 +114,15 @@ Một commit riêng. Phạm vi: `app/src/lib/editor/`, `app/src/lib/i18n/vi.json
 
 ## Phần 3 · Tìm kiếm nhớ trang và dòng đang xem
 
-Một commit riêng. Phạm vi: `app/src/lib/features/search/`.
+Một commit riêng. Phạm vi: `app/src/lib/features/search/`, `app/src/app/App.svelte`, `app/src/lib/editor/` (ca 16, 16b). [P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md) (#1676) đang viết lại phần nơi tìm: làm sau khi PR đó gộp.
 
 | # | Tình huống | Được |
 |---|---|---|
 | 14 | Trang 2, chọn Chương 74, mở, rồi quay lại bằng Lùi, bằng «Tìm kiếm» trên thanh điều hướng, bằng Ctrl+Shift+F | vẫn trang 2, dòng Chương 74 đang chọn, đúng đoạn đang xem; focus ở dòng đó (Ctrl+Shift+F thì ở ô tìm). Kết quả đã đổi thì tới dòng gần nhất còn lại; gõ câu mới thì về đầu. Nay luôn về trang 1 (MD-237) |
+| 15 | Chọn tìm trong «Quyển 2» lúc ở Chương 30; về sau mở Tìm kiếm từ Chương 80 ở Quyển 4; như vậy với «Chỉ Chương này» (MD-338) | chỗ đang viết không nằm trong nơi đã chọn thì về **Truyện đang mở**; không tự chuyển sang «Quyển 4». Quay lại từ một kết quả thì giữ nơi đã chọn |
+| 15b | Tìm trong Quyển, Chương, Thư viện mà không có kết quả | có nút «Tìm trong cả Truyện» |
+| 16 | Ctrl+F «cổ tay» ở Chương 81 không có; bấm Ctrl+Shift+F (MD-339) | ô tìm đã điền «cổ tay»: chữ ở thanh Tìm đang mở, không có thì chữ đang bôi trong một đoạn, không có cả hai thì giữ câu cũ như nay |
+| 16b | Thanh Tìm trong bài báo không có | có nút «Tìm trong cả Truyện», theo bố cục một hàng của [P-F91](P-F91-khung-viet-gon-va-thanh-tim-mot-hang.md); A0 chưa vẽ: ghi Chỗ lệch |
 
 ## Tiến độ
 

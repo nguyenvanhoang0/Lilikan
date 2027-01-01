@@ -61,7 +61,7 @@ pub fn shared_wiki_stamp(
             (SELECT json_group_array(
                 json_array(hex(a.attribute_id), a.section_code, a.attribute_code, a.value,
                            a.position, a.updated_utc_ms,
-                           json_array(d.name, d.value_kind, d.ref_kind, d.unit, d.function_key,
+                           json_array(d.name, d.value_kind || CASE d.many WHEN 1 THEN ':many' ELSE '' END, d.ref_kind, d.unit, d.function_key,
                                d.time_varying, d.hidden, d.builtin, d.sort, d.created_utc_ms),
                            CASE WHEN op.option_id IS NOT NULL THEN
                                json_array(hex(op.option_id), op.name, op.sort, op.hidden, op.builtin) END,

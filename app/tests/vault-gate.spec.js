@@ -152,6 +152,11 @@ async function start(
               };
             case "cfg_diag_mark":
               return { accepted: true };
+            case "vault_app_info_get":
+              return {
+                version: "0.1.0",
+                commit: "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+              };
             case "cfg_incident_get":
               if (holdIncident) {
                 return new Promise((resolve) => {
@@ -1834,4 +1839,103 @@ test("P-E78 the reason wraps in a narrow window (5)", async ({ page }) => {
   const box = await firstError(page).boundingBox();
   expect(box.x + box.width).toBeLessThanOrEqual(360);
   expect(await pageWidth(page)).toBeLessThanOrEqual(360);
+});
+
+// ---------- Trợ giúp khi kho chưa mở được (P-F70, ca 7 và Phần 2) ----------
+
+const helpPage = (page) => page.locator("[data-vault-help]");
+const setting = (page, id) => page.locator(`[data-setting="${id}"]`);
+
+for (const [name, results, last, screen] of [
+  ["the first start", [cancelled], null, "Chưa mở kho nào"],
+  [
+    "a vault held by another program",
+    [error("vault.locked", true)],
+    folder(attempted),
+    "Kho đang bị một chương trình khác giữ",
+  ],
+  [
+    "a damaged vault",
+    [error("db.corrupt", false)],
+    folder(attempted),
+    "Chưa mở được kho",
+  ],
+])
+  test(`P-F70 Help opens on ${name}, copies the version and goes back`, async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await start(page, results, last, last);
+    const heading = page.getByRole("heading", { level: 1, name: screen });
+    await expect(heading).toBeVisible();
+    const help = button(page, "Trợ giúp");
+    await help.focus();
+    await page.keyboard.press("Enter");
+    await expect(helpPage(page).getByRole("heading", { level: 1 })).toHaveText(
+      "Trợ giúp",
+    );
+    await expect(heading).toHaveCount(0);
+    await expect(page.locator("[data-app-version]")).toHaveText(
+      "Lilikan 0.1.0 · a1b2c3d",
+    );
+    await button(helpPage(page), "Sao chép").click();
+    await expect(helpPage(page)).toContainText("Đã sao chép.");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      "Lilikan 0.1.0 · a1b2c3d",
+    );
+
+    // Trang cần kho thì mờ kèm lý do; nội dung vẫn đọc được.
+    const archive = setting(page, "recover_text");
+    await expect(archive).toContainText("Lấy lại chữ đã xóa");
+    await expect(button(archive, "Mở Lưu trữ")).toBeDisabled();
+    await expect(archive).toContainText("Cần mở kho trước");
+    await expect(button(setting(page, "guide"), "Đọc…")).toBeEnabled();
+    await button(page, "Mở Thư viện chức năng").click();
+    const search = button(page, "Mở Tìm kiếm");
+    await expect(search).toHaveAttribute("aria-disabled", "true");
+    await expect(search).toHaveAccessibleDescription("Cần mở kho trước");
+    // Vẫn nhận được cú bấm nhưng không đi đâu.
+    await search.click({ force: true });
+    await expect(page.locator("[data-feature-library]")).toBeVisible();
+    await button(page, "Quay lại").click();
+    await expect(setting(page, "recover_text")).toBeVisible();
+
+    await button(page, "Quay lại").click();
+    await expect(heading).toBeVisible();
+    await expect(helpPage(page)).toHaveCount(0);
+    expect(await page.evaluate(() => window.vaultRequests.length)).toBe(1);
+  });
+
+// Hộp chọn thư mục còn mở mà bấm sang Trợ giúp: chọn xong thì màn của kho vừa chọn phải hiện ra.
+test("P-F70 a new vault screen takes the place of Help", async ({ page }) => {
+  await start(
+    page,
+    [cancelled, error("vault.locked", true)],
+    folder(recent),
+    folder(attempted),
+    attempted,
+    { holdPicker: true },
+  );
+  await button(page, "Mở kho…").click();
+  await button(page, "Trợ giúp").click();
+  await expect(helpPage(page)).toBeVisible();
+  await page.evaluate(() => window.finishVaultPicker());
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "Kho đang bị một chương trình khác giữ",
+    }),
+  ).toBeVisible();
+  await expect(helpPage(page)).toHaveCount(0);
+});
+
+test("P-F70 opening the vault leaves Help", async ({ page }) => {
+  await start(page, [error("vault.locked", true), opened(true)]);
+  await button(page, "Trợ giúp").click();
+  await expect(helpPage(page)).toBeVisible();
+  await button(page, "Trợ giúp").click();
+  await button(page, "Thử lại").click();
+  await expect(libraryHeading(page)).toBeVisible();
+  await expect(helpPage(page)).toHaveCount(0);
 });

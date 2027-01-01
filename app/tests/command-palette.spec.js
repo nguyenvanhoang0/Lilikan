@@ -121,10 +121,10 @@ test("the command palette finds layouts, inserts and profiles", async ({
 test("prefixes work in quick open too", async ({ page }) => {
   await openQuick(page);
   await page.keyboard.type(">tập");
-  await expect(group(page, "Lệnh · 2")).toContainText("Tập trung 1");
+  await expect(group(page, "Lệnh · 2")).toContainText("Tập trung");
   await expect(page.getByRole("dialog")).toContainText("Chỉ lệnh");
   await page.keyboard.press("Enter");
-  await expect(toast(page)).toHaveText("Chạy «Tập trung 1»");
+  await expect(toast(page)).toHaveText("Chạy «Tập trung»");
 });
 
 test("the keys belong to the sample view only", async ({ page }) => {
@@ -270,7 +270,21 @@ test("adding an accent keeps the chosen row", async ({ page }) => {
   await input(page).fill(">tập");
   await expect(selected(page)).toContainText("Tập trung 2");
   await input(page).fill(">tập trung");
-  await expect(selected(page)).toContainText("Tập trung 1");
+  await expect(selected(page)).toContainText("Tập trung");
+});
+
+// Gõ thêm dấu đưa «Tìm và thay» lên trước «Timeline»: dòng đã chọn đi theo lệnh, không theo số thứ tự (phiếu P-F70).
+test("adding an accent that reorders the commands keeps the chosen one", async ({
+  page,
+}) => {
+  await openCommands(page);
+  await input(page).fill(">tim");
+  await expect(rows(page).first()).toContainText("Timeline");
+  await page.keyboard.press("ArrowDown");
+  await expect(selected(page)).toContainText("Tìm và thay");
+  await input(page).fill(">tìm");
+  await expect(rows(page).first()).toContainText("Tìm và thay");
+  await expect(selected(page)).toContainText("Tìm và thay");
 });
 
 test("arrows wrap and the chosen row stays in view", async ({ page }) => {
@@ -406,7 +420,8 @@ for (const width of [1440, 1100, 840]) {
     const end = sizes.area.right - sizes.frame.right;
     expect(Math.abs(start - end)).toBeLessThanOrEqual(1);
     expect(Math.min(start, end)).toBeGreaterThanOrEqual(16);
-    expect(sizes.rows).toHaveLength(8);
+    // «>» chưa có chữ hiện hết lệnh, cuộn trong khung (phiếu P-F70).
+    expect(sizes.rows.length).toBeGreaterThan(8);
     expect(Math.min(...sizes.rows)).toBeGreaterThanOrEqual(40);
     expect(sizes.small).toEqual([]);
     expect(sizes.overflow).toBe(0);

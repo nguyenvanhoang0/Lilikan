@@ -18,6 +18,22 @@ export function backupDate(utcMs: number): string {
   return t("settings.backup.date", { clock, day });
 }
 
+// Giờ nếu là hôm nay, không thì ngày: cùng cách ghi với thanh trạng thái của Soạn thảo (P-F42).
+export function backupDay(utcMs: number): { today: boolean; time: string } {
+  const date = new Date(utcMs);
+  const today = date.toDateString() === new Date().toDateString();
+  return {
+    today,
+    time: today
+      ? date.toLocaleTimeString("vi-VN", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hourCycle: "h23",
+        })
+      : date.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" }),
+  };
+}
+
 export function asAppError(reason: unknown): AppError {
   if (isAppError(reason)) return reason;
   return { code: "internal.bug", retry: false, detail: null, fields: null };

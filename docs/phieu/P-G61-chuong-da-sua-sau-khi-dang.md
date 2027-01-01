@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-31 09:50 (UTC+07:00)
 - **Ảnh hưởng đến** Tiến độ, trang Quyển.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 9:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0912-tien-do-dang.md), MD-250, MD-251, MD-252. TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). TL sửa 31/12 theo mô phỏng [#1709](https://github.com/nguyenvanhoang0/Lilikan/pull/1709). TL sửa 1/1 theo mô phỏng [#1709](https://github.com/nguyenvanhoang0/Lilikan/pull/1709).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 9:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0912-tien-do-dang.md), MD-250, MD-251, MD-252. TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). TL sửa 1/1 theo mô phỏng [#1709](https://github.com/nguyenvanhoang0/Lilikan/pull/1709). TL sửa 1/1 theo mô phỏng [#1722](https://github.com/nguyenvanhoang0/Lilikan/pull/1722).
 
-- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng · **Mô phỏng** #1709 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng · **Mô phỏng** #1722 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-G64](P-G64-nhieu-noi-dang-cung-luc.md)
 
 ## Mục lục đọc
@@ -60,7 +60,7 @@ Sửa năm Chương đã đăng, rải từ Chương 3 đến 41: lượt đọc
 - `pub_story_progress_get` trả thêm `chapter_targets`: mỗi phần tử một cặp { `chapter_id`, `target_id` (trống khi `lib.pub` tắt), `edited_after_published`, `edited_after_ready`, `ready_saved_utc_ms?`, `ready_version_no?`, `ready_version_label?` }; mỗi cờ ba giá trị `yes`, `no`, `unknown`. So bằng `content_key` sẵn có. Đừng dùng `latest_main_writes`: hàm đó theo bản chính.
 - `lib_progress_confirm_many_preview` { `context_id`, `chapter_ids`, `stage_code` }: lý do từng Chương không đổi được; chỉ đọc.
 - Nhãn gắn vào mốc mới nhất của bản **đang viết**, như lệnh một Chương và A26. Cả lượt mang một `batch_id`, theo cách P-G22 đã làm với `pub_records`; `structure_ops` không nhận loại lượt mới.
-- `lib_progress_confirm_many` { `op_id`, `context_id`, `chapter_ids`, `stage_code` } và `lib_progress_confirm_many_undo` { `target_op_id` }, cùng luật với lệnh một Chương: hoàn tác lần hai trả kết quả đã hoàn tác. Chỉ nhận `planned`, `writing`, `draft_done`, `edited`; nhãn khác thì `input.invalid`.
+- `lib_progress_confirm_many` { `op_id`, `context_id`, `chapter_ids`, `stage_code` } và `lib_progress_confirm_many_undo` { `target_op_id` }, cùng luật với lệnh một Chương: hoàn tác lần hai trả kết quả đã hoàn tác, nên không cần `op_id`, theo tiền lệ `lib_progress_undo`. Gửi lại lệnh ghi với `op_id` của lượt đã hoàn tác: cùng danh sách thì trả kết quả cũ, không ghi lại; khác danh sách thì `conflict.state`. Chỉ nhận `planned`, `writing`, `draft_done`, `edited`; nhãn khác thì `input.invalid`.
 - Trần 300 là khóa mới ở `[thu_vien]` của `tham_so_mac_dinh.toml`, cạnh `ban_thao_doi_moi_luot`. Ngôn ngữ của nhãn lấy theo Doc chính của từng Chương, không có thì theo Truyện.
 - `batch_id` trống thì **không ghi khóa đó** vào gói, để bản app cũ còn đọc được; theo cách `m09_pub/codec.rs` đã làm.
 - Màn ở [P-F57](P-F57-ghi-lan-dang-dung-ban.md) và [P-E91](P-E91-sap-lai-trang-quyen.md).

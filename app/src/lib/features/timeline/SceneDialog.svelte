@@ -9,6 +9,7 @@
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import type { ChoiceOption } from "../../ui/overlay/choice";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { askAboutForm, retyped } from "../../workspace/pending-form.svelte";
   import { hasText, type SceneFields } from "./timeline";
 
   interface Props {
@@ -50,6 +51,15 @@
   let typeCode = $state(untrack(() => scene?.type_code ?? NO_TYPE));
 
   let chosenPlace = $state(untrack(() => place));
+
+  askAboutForm({
+    open: () => open,
+    dirty: () =>
+      retyped(title, scene?.title) ||
+      retyped(summary, scene?.summary ?? undefined),
+    sending: () => busy,
+    discard: () => (open = false),
+  });
 
   const typeOptions = $derived([
     { value: NO_TYPE, label: t("timeline.scene.type_none") },

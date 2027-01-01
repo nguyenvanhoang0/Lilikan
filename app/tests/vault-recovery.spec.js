@@ -4,6 +4,9 @@ import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 // Phiếu P-E90, phần giao diện của Bảng ca. Lõi và adapter ở `rebuild/tests/relink.rs` và
 // `src-tauri/src/tests/package_jobs/automatic/recovery.rs`.
 const NEW_FOLDER = "E:\\Viết\\Kho Lilikan";
+// Nút lặp ở nhiều hàng nên tên truy cập có thêm tên phạm vi.
+const backupNow = (scope) =>
+  scope.getByRole("button", { name: /^Sao lưu ngay/ });
 const button = (scope, name) =>
   scope.getByRole("button", { name, exact: true });
 const dialog = (page) => page.getByRole("dialog");
@@ -147,7 +150,7 @@ test("ca 8b: a separate destination is not paused, and Settings offers both ways
     "Dựng lại bộ tệp từ bản làm việc…",
   ]);
   await expect(page.getByText(/sao lưu tạm dừng/i)).toHaveCount(0);
-  await expect(button(page, "Sao lưu ngay").first()).toBeEnabled();
+  await expect(backupNow(page).first()).toBeEnabled();
 
   await button(missing(page), "Chỉ chỗ mới…").click();
   await expect(dialog(page)).toContainText("Đã nối lại thư mục kho");

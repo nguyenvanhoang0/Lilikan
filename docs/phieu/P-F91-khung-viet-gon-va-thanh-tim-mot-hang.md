@@ -2,33 +2,33 @@
 
 - **Tạo lúc** 2026-12-31 18:15 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo.
-- **Bản sửa của** Không có. Gộp P-F81, P-F83 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án yêu cầu 31/12 17:59, kèm ảnh ba khung và thanh Tìm bị xuống hàng; 18:01 thêm việc bỏ viền focus của vùng viết. TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md).
+- **Bản sửa của** Không có. Gộp P-F81, P-F83 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án yêu cầu 31/12 17:59, kèm ảnh ba khung và thanh Tìm bị xuống hàng; 18:01 thêm việc bỏ viền focus của vùng viết. TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md). TL sửa 1/1 theo [kiểm định mã nguồn 1/1 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0348.md).
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**18 mục · khoảng 5.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F91`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
+**18 mục · khoảng 5.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F91`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 35–192 | 35–192 | 422 |
-| 2 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 194–378 | 194–378 | 413 |
-| 3 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 280–340 | 280–340 | 137 |
+| 1 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 35–192 | 35–192 | 477 |
+| 2 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 194–378 | 194–378 | 438 |
+| 3 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 280–340 | 280–340 | 148 |
 | 4 | `app/src/lib/editor/FindBar.svelte` | dòng 36–75 | 36–75 | 104 |
-| 5 | `app/src/lib/editor/FindBar.svelte` | dòng 238–335 | 238–335 | 169 |
+| 5 | `app/src/lib/editor/FindBar.svelte` | dòng 238–335 | 238–335 | 191 |
 | 6 | `app/src/lib/editor/FindBar.svelte` | dòng 378–451 | 378–451 | 133 |
 | 7 | `app/src/lib/ui/basic/LineGlyph.svelte` | dòng 1–81 | 1–81 | 363 |
-| 8 | `app/src/lib/editor/DocEditor.svelte` | dòng 145–175 | 145–175 | 82 |
+| 8 | `app/src/lib/editor/DocEditor.svelte` | dòng 145–175 | 145–175 | 79 |
 | 9 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | dòng 50–72 | 50–72 | 517 |
 | 10 | `app/src/lib/editor/SelectionBar.svelte` | dòng 1–104 | 1–104 | 392 |
-| 11 | `app/src/lib/editor/SelectionLayer.svelte` | dòng 120–220 | 120–220 | 358 |
+| 11 | `app/src/lib/editor/SelectionLayer.svelte` | dòng 120–220 | 120–220 | 378 |
 | 12 | `app/src/lib/ui/overlay/placement.ts` | dòng 1–84 | 1–84 | 489 |
 | 13 | `docs/thiet-ke/van-ban/T2-Quy-tac-bo-cong-cu.md` | dòng 30–60 | 30–60 | 881 |
-| 14 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 150–215 | 150–215 | 259 |
+| 14 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 150–215 | 150–215 | 248 |
 | 15 | `app/src/lib/features/studio-tabs/TabStrip.svelte` | dòng 280–330 | 280–330 | 98 |
-| 16 | `app/src/app/StudioPage.svelte` | dòng 435–480 | 435–480 | 195 |
+| 16 | `app/src/app/StudioPage.svelte` | dòng 435–480 | 435–480 | 289 |
 | 17 | `app/src/lib/ui/overlay/Picker.svelte` | dòng 70–110 | 70–110 | 102 |
 | 18 | `app/src/lib/features/resume/status.ts` | dòng 60–110 | 60–110 | 300 |
 
@@ -54,6 +54,7 @@ Mở ba khung ở cửa sổ 1.440 px: đầu mỗi khung là **một** hàng, c
 | 6 | Tìm chỗ khớp nằm sát mép trên | không bị thanh che, cả khi có một hàng và hai hàng |
 | 7 | Con trỏ ở vùng viết thì có viền quanh cả bài | bỏ. Ở Soạn thảo do [P-F01](P-F01-bam-giay-trong-la-viet-duoc.md) (#1606) làm; phiếu này làm nốt bài của hồ sơ Wiki và Đối chiếu bản dịch. Tương phản cao và vùng **không** sửa được (không có con trỏ nháy) vẫn giữ viền |
 | 8 | Hồ sơ Wiki mở **một mình** trong Soạn thảo cũng nằm trong tờ giấy 827 px (câu của #1606) | không có tờ giấy, dùng hết bề ngang khung (chủ dự án 31/12 22:03); ô bài viết của hồ sơ vẫn giữ bề rộng dễ đọc. Khung có Chương thì giữ tờ giấy |
+| 8b | Cài đặt chọn cỡ chữ «Lớn», «Rất lớn», hay phông khác | bề rộng tờ giấy tính theo **cỡ và phông đang chọn** (`--editor-font`, `--editor-font-size`), lề hai bên giữ như cỡ Vừa. Nay tờ giấy luôn 827 px: cỡ «Rất lớn» chữ tràn ra ngoài mép. Ca đo ở bốn cỡ, ba phông |
 | 7b | Bài của hồ sơ Wiki còn trống, nhận focus | thấy con trỏ nháy và dòng gợi ý |
 
 ## Phạm vi sửa

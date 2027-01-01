@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/sqlite/tham_so_mac_dinh.toml · SHA-256 971f4ab844a8b98001f3a1220f5bcb994f0c632870a9ccdec17700f4edda10b2
+// docs/phat-trien/sqlite/tham_so_mac_dinh.toml · SHA-256 b1ce726d6a04d945730915d03e430c4210ec8d1d1ca33d2e62113ad99b6280aa
 
 export const PARAMS = {
   "chan_doan": {
@@ -32,6 +32,7 @@ export const PARAMS = {
     "lo_byte": 16, // Đơn vị: MiB
     "nhip_sao_luu_toan_thu_vien": 24, // Đơn vị: giờ
     "phien_ban_dinh_dang": 2, // Đơn vị: phiên bản
+    "sao_luu_khi_ngung": 10, // Đơn vị: phút
     "sao_luu_tu_dong_dong_thoi": 1, // Đơn vị: lượt
     "tep_roi_byte_toi_da": 1, // Đơn vị: GiB
     "tep_roi_so_chuong_toi_da": 5000, // Đơn vị: chương
@@ -68,9 +69,12 @@ export const PARAMS = {
     "moc_ky_thuat_so_luong": 12, // Đơn vị: mốc
     "moc_phien_hang_ngay": 30, // Đơn vị: ngày
     "moc_phien_hang_tuan_den": 180, // Đơn vị: ngày
+    "moc_trong_ngay_moi": 10, // Đơn vị: phút
     "ngan_sach_tu_dong": 512, // Đơn vị: MiB
   },
   "luu": {
+    "bo_cuc_gop_ghi": 500, // Đơn vị: ms
+    "bo_cuc_toi_da": 256, // Đơn vị: KiB
     "cho_ket_qua_toi_da": 15000, // Đơn vị: ms
     "ghi_khi_doi_dich": true, // Đơn vị: bool
     "gui_lai_toi_da": 3, // Đơn vị: lần

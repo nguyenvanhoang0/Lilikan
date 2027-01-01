@@ -352,6 +352,30 @@ test.describe("pages", () => {
     ]);
   });
 
+  test("P-F20: a wanted row past the first read opens its page, in view", async ({
+    page,
+  }) => {
+    await open(page, drafts(260), { hash: "#/p/archive?focus=d250" });
+    const marked = page.locator("[data-highlighted]");
+    await expect(marked).toContainText("Nháp 250");
+    await expect(marked).toBeInViewport({ ratio: 1 });
+    await expect(steps(page)).toContainText("trang 11 / 11");
+    await expect(toast(page)).toHaveCount(0);
+    // Tìm xong thì trang là của tác giả.
+    await button(steps(page), "Trang trước").click();
+    await expect(steps(page)).toContainText("trang 10 / 11");
+  });
+
+  test("P-F20: a wanted row that has left says so, also in an empty archive", async ({
+    page,
+  }) => {
+    await open(page, drafts(60), { hash: "#/p/archive?focus=gone" });
+    await expect(toast(page)).toContainText("Mục này đã được lấy lại.");
+    await expect(steps(page)).toContainText("trang 1 / 3");
+    await go(page, "#/p/archive?focus=d30");
+    await expect(page.locator("[data-highlighted]")).toContainText("Nháp 30");
+  });
+
   test("restoring the last row of a page moves focus to the next item", async ({
     page,
   }) => {

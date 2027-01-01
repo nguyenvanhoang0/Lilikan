@@ -2,26 +2,29 @@
 
 - **Tạo lúc** 2026-12-30 14:55 (UTC+07:00)
 - **Ảnh hưởng đến** Cần xử lý, cột Timeline, trang hồ sơ.
-- **Bản sửa của** Không có. Gộp P-G38 vào phiếu này 30/12 18:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 14:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1416-can-xu-ly.md), MD-158 đến MD-160, MD-162 (phần màn). TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 30/12 theo [đối chiếu giao diện 19:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1909-can-xu-ly.md). Chủ dự án chốt 30/12 21:05. TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md). TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo [đối chiếu mục đích 2:19](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0219-timeline.md). TL sửa 31/12 theo duyệt [#1534](https://github.com/nguyenvanhoang0/Lilikan/pull/1534). TL sửa 31/12 theo [đối chiếu giao diện 8:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0810-cot-cong-cu.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 15:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1518-can-xu-ly.md), MD-220, MD-278. TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md). TL sửa 31/12 theo mô phỏng [#1712](https://github.com/nguyenvanhoang0/Lilikan/pull/1712). TL sửa 1/1 theo mô phỏng [#1712](https://github.com/nguyenvanhoang0/Lilikan/pull/1712).
+- **Bản sửa của** Không có. Gộp P-G38 vào phiếu này 30/12 18:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 14:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1416-can-xu-ly.md), MD-158 đến MD-160, MD-162 (phần màn). TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 30/12 theo [đối chiếu giao diện 19:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1909-can-xu-ly.md). Chủ dự án chốt 30/12 21:05. TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md). TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo [đối chiếu mục đích 2:19](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0219-timeline.md). TL sửa 31/12 theo duyệt [#1534](https://github.com/nguyenvanhoang0/Lilikan/pull/1534). TL sửa 31/12 theo [đối chiếu giao diện 8:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0810-cot-cong-cu.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 15:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1518-can-xu-ly.md), MD-220, MD-278. TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md). TL sửa 1/1 theo mô phỏng [#1712](https://github.com/nguyenvanhoang0/Lilikan/pull/1712). TL sửa 1/1 theo mô phỏng [#1720](https://github.com/nguyenvanhoang0/Lilikan/pull/1720). TL sửa 1/1 theo [đối chiếu thiết kế 4:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0409-can-xu-ly.md). TL sửa 1/1 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0530.md).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Hợp đồng, UI/UX · **Mô phỏng** #1712 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Hợp đồng, UI/UX · **Mô phỏng** #1720 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-G37](P-G37-can-xu-ly-khong-mo-lai-viec-da-xong.md) đã gộp #1476) ([P-F73](P-F73-khung-danh-sach-va-trang-doc.md) đã gộp #1534) ([P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) đã gộp #1462); **Mở khóa** —
 
 ## Mục lục đọc
 
-**9 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F67`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**12 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F67`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/review-queue/live-row.ts` | dòng 1–93 | 1–93 | 328 |
-| 2 | `app/src/lib/features/review-queue/LiveQueue.svelte` | dòng 1–150 | 1–150 | 594 |
-| 3 | `app/src/lib/features/review-queue/live-list.ts` | dòng 1–80 | 1–80 | 330 |
-| 4 | `app/src/lib/features/review-queue/RelinkDialog.svelte` | dòng 1–150 | 1–150 | 466 |
-| 5 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 127–147 | 127–147 | 227 |
-| 6 | `crates/lilikan-core/src/modules/m04_tl/parts/issues.rs` | dòng 1–128 | 1–128 | 441 |
-| 7 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 363–377 | 363–377 | 65 |
-| 8 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 101–146 | 101–146 | 142 |
-| 9 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 139–154 | 139–154 | 914 |
+| 2 | `crates/lilikan-core/src/modules/m04_tl/parts/issues.rs` | dòng 1–128 | 1–128 | 441 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 363–377 | 363–377 | 65 |
+| 4 | `app/src/lib/features/review-queue/LiveQueue.svelte` | dòng 1–284 | 1–284 | 988 |
+| 5 | `app/src/lib/features/review-queue/live-list.ts` | dòng 1–99 | 1–99 | 392 |
+| 6 | `app/src/lib/features/review-queue/RelinkDialog.svelte` | dòng 1–243 | 1–243 | 660 |
+| 7 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 134–147 | 134–147 | 209 |
+| 8 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 113–162 | 113–162 | 156 |
+| 9 | `crates/lilikan-core/src/foundation/n2_library/review_commands.rs` | dòng 18–130 | 18–130 | 450 |
+| 10 | `src-tauri/src/module_hooks.rs` | dòng 30–72 | 30–72 | 200 |
+| 11 | `crates/lilikan-core/src/modules/m04_tl/parts/anchor_save.rs` | dòng 60–135 | 60–135 | 267 |
+| 12 | `app/src/lib/ui/list-reader/view-memory.ts` | dòng 1–11 | 1–11 | 72 |
 
 ## Mục tiêu
 
@@ -49,6 +52,8 @@ Mở Cần xử lý, lọc Quyển 2: «Chương 12 · Bến sớm · mất ch�
 | 15 | Ô «Tìm việc»; Truyện 600 việc | tìm trên **mọi** việc, không chỉ lô đang tải; nhóm theo Quyển cũng vậy |
 | 16 | Mở từ cột Kiểm tra của một Chương (P-F79) | chỉ việc của Chương đó, dải «Chương 12» có «Bỏ lọc»; Quay lại về đúng chỗ đang viết |
 | 17 | Mở mục thứ hai, làm xong ở màn khác rồi quay lại: mục đó không còn trong danh sách | chọn mục kế, không để trống: `ListReader` của P-F73 nhớ thứ tự danh sách trong `ViewMemory` khi rời màn |
+| 18 | Bấm «Cần xử lý 24» ở thanh trạng thái khi lần trước để «Đã bỏ qua», trang 3 (HD-429) | về «Đang mở», «Mọi nguồn», bỏ cả lọc theo Chương (ca 16) và chữ đang tìm, đầu danh sách, focus ở việc đầu: đúng 24 việc. «Nhóm theo» giữ. Lùi, Tiến, đổi tab vẫn giữ bộ lọc như ca 8 |
+| 19 | «Hai hồ sơ có thể trùng nhau» (HD-430) | nguồn ghi «Wiki», lọc ra được theo «Wiki»; `rule_hit` giữ «Kiểm tra» |
 
 ## Phạm vi sửa
 
@@ -115,6 +120,9 @@ Cảnh «Bến sớm» báo «Cần gắn lại». Bôi hai đoạn đúng của
 - `tl_scene_relink_undo` { `op_id`, `target_op_id` } hoàn tác cả hai lệnh trên.
 - Hàm `parts::issues::relink` sẵn có chỉ nhận cùng Chương và từ chối phần không còn neo. Khác Chương (ca 6) hay chưa có chỗ (ca 2b): bỏ gắn rồi gọi `parts::attach` trong **một** giao dịch, giữ `scene_id`, tóm tắt, Arc, giờ. Hoàn tác trả về đúng trạng thái trước, kể cả «Cần gắn lại».
 - Ca 7c, 7d: M4 đăng ký `NarrativeChangeHook` và `recheck` ở `module_hooks.rs`; N2 không gọi thẳng M4. P-G62 (#1649) sửa cùng chỗ, đang vào `main` ở #1680: bắt đầu sau đó.
+- Lượt hoàn tác ghi `tl.scene_relink_undone`. Sự kiện gắn, bỏ gắn lưu ID đoạn đầu, đoạn cuối và độ lệch.
+- Hoàn tác trở về «Cần gắn lại»: **mở lại dòng cũ** ở `tl_anchor_issues`, không gọi `issues::report`, vì bảng chỉ cho một dòng mỗi lần gắn.
+- `total` tính sau mọi bộ lọc; `counts` theo loại tính trước khi lọc loại, như nay. Bỏ dấu bằng hàm sẵn có của phần Tìm kiếm.
 - Ca 7b, 7c: `anchor_save.rs` nay mở việc mà không xem cảnh còn dùng không, `archive_scene` không đóng việc.
 - Dùng `parts::issues::relink`, `unlink` và `close_anchor_relink` sẵn có; bỏ gắn nay không để lại dấu nào, nên mỗi lượt ghi một sự kiện `tl.scene_relinked` ở `core_events` theo khuôn lượt đổi công cụ của N6: `op_id`, phần, vai, chỗ trỏ trước và sau, việc đã đóng. Hoàn tác và phép nhận lượt gửi lại đọc từ đó.
 - `scene_part_id` trống khi cảnh chỉ có một phần đúng vai; có nhiều phần mà trống thì `input.invalid`.
