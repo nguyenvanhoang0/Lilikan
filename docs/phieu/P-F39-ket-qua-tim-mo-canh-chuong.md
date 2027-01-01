@@ -150,7 +150,9 @@ Giữ Hoàn tác qua trang khác ([P-F19](P-F19-trang-ung-dung-thanh-tab.md)).
 
 **Đã đọc 17/17.** Đọc thêm vì phải sửa: `saved-layout.ts`, `open-layout.ts` (ca 11d đến 11g), `edit-handover.ts` (khung mốc cũ), `FrameArea.svelte` (nút «Sửa ở đây»), `caret.ts`, `scopes.ts`.
 
-**Trạng thái:** đủ ba phần, ba commit mã. Bảng «ô Bảng ca → bộ thử» ở thân PR.
+**Trạng thái:** đủ ba phần, ba commit mã. Bảng «ô Bảng ca → bộ thử» ở thân PR. Phiên `011724-16877` dừng ở đây, nhường phiên `011923-14436`.
+
+**Còn lại:** lấy `main` (xung đột ở `vi.json`); ca 11h theo Quyết định TL 1/1 17:45 UTC chưa có bộ thử. Nay bố cục nhớ `resume.covered` cho cả bố cục, không ghi «thay cho bài nào» theo khung như TL nêu; chạy lại bộ kiểm sau khi ghép.
 
 **Điểm nối:**
 
