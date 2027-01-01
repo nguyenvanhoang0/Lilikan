@@ -40,7 +40,7 @@
 | 1440 × 900 | y 8, 426 × 466 px | tên hộp, dòng bước, ô Truyện, một đoạn dải khung |
 | 1440 × 1080 | y 8, 426 × 556 px | như trên |
 
-  Ở 1100 px, có Quyển tên 81 ký tự, danh sách rộng thêm (phần rộng là HD-239) nên phủ cả nút Ẩn và Phóng to của cửa sổ. `placement.ts:58–63` chỉ giới hạn theo cửa sổ với lề 8 px.
+  Ở 1100 px, có Quyển tên 79 ký tự, danh sách rộng thêm (phần rộng là HD-239) nên phủ cả nút Ẩn và Phóng to của cửa sổ. `placement.ts:58–63` chỉ giới hạn theo cửa sổ với lề 8 px.
 - **Cách thấy lại** Truyện có 24 Quyển, trang Quyển bất kỳ, ⋯ của Chương › Dời… › bấm ô Quyển.
 - **Đề xuất** Giới hạn 340 px trong `Dropdown` dùng chung, và không đặt lớp nổi lên dải khung 36 px. Nên vào P-F42 hàng 6c, hàng này mới chỉ giới hạn bề rộng 420 px.
 - **Phiếu đã dựng** P-B07 (`Dropdown`), P-B79 (hộp Dời).
