@@ -4,24 +4,24 @@
 - **Ảnh hưởng đến** Hành trình viết, danh sách Timeline.
 - **Bản sửa của** Không có. Gộp P-G58 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [kiểm định mã nguồn 31/12 9:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0948.md), mục 1 đến 4. TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 31/12 theo [kiểm định mã nguồn 17:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1748.md). TL sửa 31/12 theo mô phỏng [#1665](https://github.com/nguyenvanhoang0/Lilikan/pull/1665). TL sửa 1/1 theo mô phỏng [#1701](https://github.com/nguyenvanhoang0/Lilikan/pull/1701). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2230.md). TL sửa 1/1 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0030.md).
 
-- **Làn** C · **Bước** Đợt 3 (dọn mã) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3, M8), Hợp đồng · **Mô phỏng** #1701 đã duyệt 1/1 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** C · **Bước** Đợt 3 (dọn mã) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3, M8), Hợp đồng · **Mô phỏng** #1701 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** [P-F05](P-F05-menu-tai-lieu-du-lenh.md)
 
 ## Mục lục đọc
 
-**9 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C44`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C44`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 250–310 | 250–310 | 285 |
-| 2 | `crates/lilikan-core/src/common/language.rs` | dòng 1–60 | 1–60 | 299 |
-| 3 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 20–60 | 20–60 | 164 |
+| 1 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 250–310 | 250–310 | 293 |
+| 2 | `crates/lilikan-core/src/common/language.rs` | dòng 1–60 | 1–60 | 324 |
+| 3 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 20–60 | 20–60 | 161 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 40–75 | 40–75 | 243 |
-| 5 | `crates/lilikan-core/src/foundation/n3_editor/word_count.rs` | dòng 1–85 | 1–85 | 380 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/manuscript/words.rs` | dòng 1–80 | 1–80 | 305 |
-| 7 | `app/src/lib/features/scene-forms/last-scenes.ts` | dòng 1–39 | 1–39 | 193 |
-| 8 | `crates/lilikan-core/src/modules/m10_tr/terms.rs` | dòng 235–245 | 235–245 | 43 |
-| 9 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 224–466 | 224–466 | 1.082 |
+| 5 | `crates/lilikan-core/src/foundation/n3_editor/word_count.rs` | dòng 1–27 | 1–27 | 111 |
+| 6 | `crates/lilikan-core/src/common/words.rs` | dòng 1–68 | 1–68 | 271 |
+| 7 | `app/src/lib/features/scene-forms/last-scenes.ts` | dòng 1–20 | 1–20 | 111 |
+| 8 | `crates/lilikan-core/src/modules/m10_tr/terms.rs` | dòng 235–245 | 235–245 | 32 |
+| 9 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 224–466 | 224–466 | 911 |
 
 ## Mục tiêu
 
@@ -113,15 +113,15 @@ Viết ba tối ở nháp rời, được 2.010 tiếng, rồi tạo Truyện v�
 
 ## Tiến độ
 
-- [ ] Ca đỏ của phần 1, số đo của phần 2
-- [ ] Sáu phần
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ của phần 1, số đo của phần 2
+- [x] Sáu phần
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ghi số đo trước và sau của ca 4.
-- [ ] Phần 2: Mọi ca của Bảng ca; ca 1 đỏ trước khi sửa.
-- [ ] Phần 2: Bộ thử của P-M95, P-G20 đạt.
+- [x] Mọi ca của Bảng ca; ghi số đo trước và sau của ca 4.
+- [x] Phần 2: Mọi ca của Bảng ca; ca 1 đỏ trước khi sửa.
+- [x] Phần 2: Bộ thử của P-M95, P-G20 đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -130,4 +130,16 @@ Viết ba tối ở nháp rời, được 2.010 tiếng, rồi tạo Truyện v�
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc 9/9.** Đọc thêm: `m08_journey/sessions.rs` (ca 4, 8c sửa ở đó); `session_recorder/storage.rs` (cách N6 ghi, dọn phút); `m04_tl/reader.rs` (luật thứ tự kể); `n2_library/draft_placement.rs` (nháp luôn có chỗ khi vào Truyện).
+- **Đã xong:** sáu phần và Phần 2. `tl_last_scenes` trả đúng phần cuối của `tl_narrative_list`; `checked` so hai lệnh ở mọi bước của bộ thử dãy kể. Một bộ đếm tiếng ở `common/words.rs`, ca mẫu đọc thẳng tệp của app.
+- **Số đo** (bản phát hành, 4 nhân dùng chung):
+  - Ca 4, 3.000 Chương, 10.000 cảnh: trước khoảng 500 ms; nay lượt giữa 24–46 ms, lượt chậm nhất thường 28–48 ms, một lần 62 ms khi chỉ Chương đầu có cảnh. Phần lớn là `read_chapters` của N2 tính số Chương (khoảng 20 ms).
+  - Ca 9, ba năm viết ở nháp, Truyện 3.000 bài: một tuần 16 ms, một năm 327 ms, danh sách phiên 9 ms; 9 và 3 câu SQL, không theo số phiên.
+- **Chỗ lệch phiếu:**
+  - `sessions.rs` vẫn lọc trước bằng `act_daily_totals`, nhưng theo ID bài: ca 8c đủ phiên, và Truyện chưa viết gì không phải dò cả nhật ký.
+  - Phiên vừa viết ở Truyện vừa ở nháp đã hết chi tiết: hàng phiên chỉ ghi phút của Truyện, không có dấu; dấu chỉ ở Sản lượng như ca 8d.
+  - Xác nhận lại bằng **Doc khác** cùng ngôn ngữ nay là lượt xong nháp mới, do nối theo Doc.
+- **Câu hỏi cho TL:** phiếu ghi hai bảng tổng ngày không có `doc_id`, nhưng hàng của bản thảo độc lập giữ ID bài ở `scope_id` (`Scope::totals_key`), cả ở `act_session_day_scope_totals`. Phút vì thế tính được đúng kể cả khi đã dọn chi tiết, và ca 8b, 8d không cần để trống. Tôi làm đúng Bảng ca. Đề xuất: bỏ điều kiện so quãng ở `DraftTime::follows_doc`, chỉ để trống với phiên cũ chưa tách phạm vi.
+- **Chạm PR khác, bên gộp sau lấy `main`:** #1876 đổi danh sách Phiên sang bộ lọc của lõi: giữ dòng «Lúc còn là bản thảo độc lập», bỏ phép lọc ở `journey.ts`. #1797 (`words.rs`, `split.rs`), #1714 (`goal_progress.rs`), #1786, #1821, #1822, #1823.
+- **Phần hình:** hai câu chữ mới, ghi ở [nợ hình](../phat-trien/no-hinh/P-C44.md).
+- **Tiêu hao:** một phiên; không đo được % hạn mức.
