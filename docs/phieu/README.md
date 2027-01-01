@@ -495,7 +495,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-G61](P-G61-chuong-da-sua-sau-khi-dang.md) | Tiến độ biết Chương nào đã sửa sau khi đăng, sau khi sẵn sàng; đặt nhãn nhiều Chương một lượt (lõi và lệnh) | D | Đợt 3 (7E) | M | Cơ chế | Cơ chế (N2), Hợp đồng | — |
 | [P-G62](P-G62-diem-goi-truoc-khi-doi-chuong.md) | Mô-đun đọc được trạng thái ngay trước khi mạch kể đổi (điểm gọi ở lõi) | A | Đợt 4 (9) | S | Cơ chế | Cơ chế (N2) | — |
 | [P-G63](P-G63-canh-giu-cho-bon-ca-con-lai.md) | Cảnh không nhảy chỗ: Enter ở đầu đoạn giữ ID, và bốn ca còn lại của cảnh giữ chỗ | A | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N3) | P-G36 |
-| [P-G64](P-G64-nhieu-noi-dang-cung-luc.md) | Một Truyện đăng ở nhiều nơi: ghi, xem và đếm riêng từng nơi | D | Đợt 3 (7E) | M | Cơ chế | Cơ chế (N2), Hợp đồng, UI/UX | P-F57, P-G61 |
+| [P-G64](P-G64-nhieu-noi-dang-cung-luc.md) | Một Truyện đăng ở nhiều nơi: ghi, xem và đếm riêng từng nơi | D | Đợt 3 (7E) | M | Cơ chế | Cơ chế (N2), Hợp đồng, UI/UX | P-G35, P-F57, P-G61 |
 | [P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md) | Phục hồi kho trên máy mới thì có lại nhật ký viết | A | Đợt 5 (phát hành) | M | Cơ chế | Cơ chế (N1), Hợp đồng | P-G43 |
 | [P-G66](P-G66-bon-cho-nho-o-loi.md) | Lõi: mất điện lúc thay chỉ mục vẫn tìm đủ chữ; sửa đáp án không đổi thứ tự; hai chỗ còn coi «Hòa», «Hoà» là khác nhau | A | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N1, N5) | P-E41, P-E36, P-G16 |
 | [P-G67](P-G67-tach-chuong-hieu-nhieu-kieu-trinh-bay.md) | Đọc bản thảo Word: hiểu tên Chương ở dòng dưới, «Chap 1», «[Chương 1]», nhiều tệp nhiều Chương; nhớ số Chương trong tệp | A | Đợt 5 (phát hành) | M | Cơ chế | Cơ chế (N1) | P-G34 |
@@ -520,10 +520,11 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-G86](P-G86-giu-moc-truoc-khi-khoi-phuc.md) | Khôi phục bản cũ thì bản vừa bị thay luôn còn; «Giữ mốc này» để một mốc không bị dọn | A | Đợt 5 (10) | M | Cơ chế | Cơ chế (N1, N4), Hợp đồng, UI/UX | P-F46, P-E95 |
 | [P-G87](P-G87-sua-lich-doi-ten-thang-giu-ngay.md) | Sửa lịch: tên từng tháng, thêm bớt tháng trong một lượt, và giữ được ngày đã ghi của cảnh (lõi và lệnh) | D | Đợt 4 (8B) | M | Cơ chế | Cơ chế (N1, N5), Hợp đồng | P-G84, P-G10 |
 | [P-G88](P-G88-lan-dang-giu-so-chuong.md) | Lần đăng nhớ số Chương lúc đăng (lõi và lệnh) | D | Đợt 5 (phát hành) | S | Cơ chế | Cơ chế (N2), Schema, Hợp đồng | P-G22 |
-| [P-G89](P-G89-ba-cho-nho-timeline-quan-he.md) | Ba chỗ nhỏ ở lõi Timeline và Quan hệ: chèn cảnh sau khi xóa Quyển, chuyển loại quan hệ, mở cây gia đình | D | Đợt 4 (dọn lỗi) | S | Cơ chế | Cơ chế (N2, N1) | — |
+| [P-G89](P-G89-ba-cho-nho-timeline-quan-he.md) | Năm chỗ nhỏ ở lõi Timeline và Quan hệ: chèn cảnh sau khi xóa Quyển, chuyển loại quan hệ, mở cây gia đình | D | Đợt 4 (dọn lỗi) | M | Cơ chế | Cơ chế (N2, N1) | — |
 | [P-G90](P-G90-ban-dich-di-theo-khi-doi-va-nhap.md) | Bản dịch đi theo khi đưa nháp vào Truyện, và là một mục riêng khi nhập gói (lõi) | D | Đợt 3 (nối màn) | M | Cơ chế | Cơ chế (N2, N7) | P-G25, P-G75, P-G28 |
 | [P-G91](P-G91-lay-thuat-ngu-tu-truyen-khac.md) | Bảng Thuật ngữ: «Lấy từ Truyện khác…» | D | Đợt 5 (10) | S | Thường | Hợp đồng, UI/UX | P-F76 |
 | [P-G92](P-G92-kho-hong-mot-phan.md) | Kho chỉ hỏng một phần: một Chương, hay riêng nhật ký viết, thì không phải thay cả kho | A | Đợt 5 (10) | M | Cơ chế | Cơ chế (N1, N4), Hợp đồng, UI/UX | P-G11, P-G65 |
+| [P-G93](P-G93-danh-sach-muc-tieu-viet.md) | Danh sách Mục tiêu viết: nhiều mục tiêu, đo theo phiên, Chương, tháng, ghim và lấy lại | B | Đợt 5 (10) | M | Thường | UI/UX | P-F51 |
 | [P-K01](P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | D | Đợt 4 (9) | L | Cơ chế | Cơ chế (N0), Schema | P-K02, P-G71, P-M98, P-M85, P-G14 |
 | [P-K02](P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở giữa Chương, gắn với đoạn văn (lõi) | D | Đợt 4 (9) | L | Cơ chế | Cơ chế (N3, N10), Hợp đồng | P-G71, P-M85, P-G36, P-G14 |
 | [P-K03](P-K03-menh-de-bat-dau-o-nen.md) | Mệnh đề và lượt bắt đầu ở «Nền», trước Chương đầu | D | Đợt 4 (8C) | M | Cơ chế | Cơ chế (N0), Schema | P-M91, P-M92, P-M86 |
