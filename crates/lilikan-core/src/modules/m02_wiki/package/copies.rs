@@ -3,7 +3,7 @@ use super::{
     super::lifecycle::MovedBody,
     AppError, ImportLoadContext, PROFILE_KIND, Record,
     capture::read_merge,
-    records::{MergeLog, unreadable},
+    records::{FieldOption, MergeLog, unreadable},
 };
 use rusqlite::Connection;
 use serde_json::{Value, json};
@@ -12,6 +12,12 @@ use uuid::Uuid;
 
 pub(super) fn child(parent: Uuid, field: &str, id: Uuid) -> Uuid {
     Uuid::new_v5(&parent, format!("{field}:{id}").as_bytes())
+}
+
+// Trường của hồ sơ và từ điển của phạm vi phải ra cùng một ID.
+fn copy_option(scope: Uuid, option: &mut FieldOption) {
+    option.package_id = Some(option.option_id);
+    option.option_id = child(scope, "option_id", option.option_id);
 }
 
 /// Đích của lượt gộp khi chỉ đích được chép, còn nguồn thì không.
@@ -164,7 +170,7 @@ pub(super) fn decode(
                     if copied(scope)
                         && let Some(option) = &mut field.option
                     {
-                        option.option_id = child(scope, "option_id", option.option_id);
+                        copy_option(scope, option);
                         field.value = json!(option.option_id);
                     }
                 }
@@ -174,6 +180,15 @@ pub(super) fn decode(
                     }
                 }
                 details.sort();
+            }
+            Record::Catalog(catalog) if copied(catalog.owner_scope_id) => {
+                for option in catalog
+                    .attribute_defs
+                    .iter_mut()
+                    .flat_map(|field| &mut field.options)
+                {
+                    copy_option(catalog.owner_scope_id, option);
+                }
             }
             Record::Merge(merge) => {
                 let log = &merge.log;
