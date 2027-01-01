@@ -45,6 +45,41 @@ fn planned_ids(list: &TlNarrativeListRes) -> Vec<Uuid> {
     list.planned.iter().map(|scene| scene.scene_id).collect()
 }
 
+fn last_scenes(
+    vault: &Vault,
+    context_id: ContextId,
+    story_id: StoryId,
+    limit: u32,
+) -> Result<TlLastScenesRes, AppError> {
+    let req = TlLastScenesReq {
+        context_id,
+        story_id,
+        limit,
+    };
+    tl_last_scenes(vault, req)
+}
+
+/// Các cảnh cuối lấy từ cả danh sách, như trang đọc trước P-C44: cảnh đã viết, chưa viết thì cảnh dự kiến.
+fn last_of(list: &TlNarrativeListRes, limit: u32) -> Vec<TlLastScene> {
+    let written = list.chapters.iter().flat_map(|chapter| &chapter.scenes);
+    let mut scenes: Vec<_> = written
+        .map(|scene| TlLastScene {
+            scene_id: scene.scene_id,
+            title: scene.title.clone(),
+            number: Some(scene.number.clone()),
+        })
+        .collect();
+    if scenes.is_empty() {
+        let planned = list.planned.iter().map(|scene| TlLastScene {
+            scene_id: scene.scene_id,
+            title: scene.title.clone(),
+            number: None,
+        });
+        scenes.extend(planned);
+    }
+    scenes.split_off(scenes.len().saturating_sub(limit as usize))
+}
+
 /// Số, tên và dấu «cần gắn lại» của từng cảnh trong Chương.
 fn labels(chapter: &TlNarrativeChapter) -> Vec<(&str, &str, bool)> {
     chapter
@@ -81,7 +116,16 @@ impl Fixture {
             let ids: Vec<_> = chapter.scenes.iter().map(|s| s.scene_id).collect();
             assert_eq!(ids, one);
         }
+        for limit in [1, 3, 20] {
+            assert_eq!(self.last(limit), last_of(&found, limit), "limit {limit}");
+        }
         found
+    }
+
+    fn last(&self, limit: u32) -> Vec<TlLastScene> {
+        last_scenes(&self.vault, self.context, self.story, limit)
+            .unwrap()
+            .scenes
     }
 
     /// Chương có đoạn `p1`…`p3` và mỗi cảnh gắn vào đoạn đã cho, theo thứ tự tạo.
@@ -580,6 +624,155 @@ fn text_is_read_only_where_scenes_need_ordering() {
     assert_eq!(cost(&f).1, 3);
 }
 
+// Nghiệm thu P-C44 phần 1, ca 5: cảnh Lưu trữ, cảnh chưa gắn, Chương Lưu trữ, cảnh có phần ở hai Chương;
+// Truyện chưa viết cảnh nào thì là cảnh dự kiến cuối. `checked` so với cả danh sách ở mọi bước.
+#[test]
+fn last_scenes_are_the_end_of_the_full_list() {
+    let f = Fixture::new();
+    let volume = f.volume();
+    let key = f.timeline();
+    assert!(f.last(3).is_empty());
+    f.planned_in(key, "Ngoài Quyển", None);
+    for title in ["Một", "Hai", "Ba"] {
+        f.planned_in(key, title, Some(volume));
+    }
+    let titles = |limit| -> Vec<String> {
+        let scenes = f.last(limit).into_iter();
+        scenes.map(|scene| scene.title).collect()
+    };
+    f.checked();
+    assert_eq!(titles(3), ["Hai", "Ba", "Ngoài Quyển"]);
+
+    let (first, early) = f.chapter_scenes(Some(volume), key, &[("Sau", "p3"), ("Trước", "p1")]);
+    let (last, late) =
+        f.chapter_scenes(None, key, &[("Giữa", "p2"), ("Cuối", "p3"), ("Đầu", "p1")]);
+    f.chapter(None);
+    f.checked();
+    assert_eq!(titles(4), ["Sau", "Đầu", "Giữa", "Cuối"]);
+    assert_eq!(f.last(1)[0].number.as_deref(), Some("2.3"));
+
+    // Cảnh của Chương đầu có thêm phần ở Chương cuối vẫn thuộc Chương đầu.
+    let target = f.prose(last);
+    let rev = f.save_text(target, &["p1", "p2", "p3"]);
+    f.link(early[0], target, rev, "p3", 0, Prose);
+    f.checked();
+    assert_eq!(titles(4), ["Sau", "Đầu", "Giữa", "Cuối"]);
+
+    f.run(|tx| {
+        let operation = ArchiveOperation {
+            op_id: OpId::new(),
+            root_object_id: late[1],
+            reason: None,
+            now: NOW,
+        };
+        archive(tx, &operation, &[]).unwrap();
+    });
+    f.checked();
+    assert_eq!(titles(2), ["Đầu", "Giữa"]);
+    for chapter_id in [last, first] {
+        let req = LifecycleReq {
+            op_id: OpId::new(),
+            story_id: f.story,
+            context_id: Some(f.context),
+            id: chapter_id,
+        };
+        archive_chapter(&f.vault, req, NOW, &[]).unwrap();
+        f.checked();
+    }
+    // Chương ở Lưu trữ thì cảnh của nó không rơi xuống nhóm dự kiến, nên lại là cảnh dự kiến cuối.
+    assert_eq!(titles(3), ["Hai", "Ba", "Ngoài Quyển"]);
+}
+
+// Nghiệm thu P-C44 phần 1, ca 5: cùng tệp ca với cầu mẫu của app (`app/src/lib/bridge/sample-last-scenes.test.js`).
+#[test]
+fn last_scenes_match_the_cases_shared_with_the_sample_bridge() {
+    #[derive(serde::Deserialize)]
+    struct Case {
+        name: String,
+        chapters: Vec<Vec<String>>,
+        planned: Vec<String>,
+        limit: u32,
+        last: Option<Vec<(String, Option<String>)>>,
+        code: Option<String>,
+    }
+    #[derive(serde::Deserialize)]
+    struct Shared {
+        cases: Vec<Case>,
+    }
+    let shared: Shared = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../app/tests/fixtures/p-c44/last-scenes.json"
+    )))
+    .unwrap();
+    assert!(!shared.cases.is_empty());
+    for case in shared.cases {
+        let f = Fixture::new();
+        let key = f.timeline();
+        for scenes in &case.chapters {
+            let places = ["p1", "p2", "p3"];
+            let scenes: Vec<_> = scenes.iter().map(String::as_str).zip(places).collect();
+            f.chapter_scenes(None, key, &scenes);
+        }
+        for title in &case.planned {
+            f.planned_in(key, title, None);
+        }
+        let found = last_scenes(&f.vault, f.context, f.story, case.limit);
+        let (last, code) = match found {
+            Ok(found) => {
+                let scenes = found.scenes.into_iter();
+                let last = scenes.map(|scene| (scene.title, scene.number)).collect();
+                (Some(last), None)
+            }
+            Err(error) => (None, Some(error.code)),
+        };
+        assert_eq!((last, code), (case.last, case.code), "{}", case.name);
+    }
+}
+
+// Nghiệm thu P-C44 phần 1, Hợp đồng: `limit` ngoài khoảng, ngữ cảnh của Truyện khác hay của Thư viện.
+#[test]
+fn last_scenes_refuse_a_bad_limit_or_a_foreign_context() {
+    let f = Fixture::new();
+    let code = |context, story, limit| {
+        last_scenes(&f.vault, context, story, limit)
+            .err()
+            .map(|error| (error.code, error.fields.map(|mut all| all.remove(0).field)))
+    };
+    for limit in [0, 21] {
+        let refused = Some(("input.invalid".into(), Some("limit".into())));
+        assert_eq!(code(f.context, f.story, limit), refused);
+    }
+    assert_eq!(code(f.context, f.story, 20), None);
+    let missing = Some(("notfound.object".into(), None));
+    assert_eq!(code(f.context, StoryId::new(), 3), missing);
+    assert_eq!(code(ContextId::new(), f.story, 3), missing);
+    let library = f.run(|conn| {
+        conn.query_row(
+            "SELECT context_id FROM contexts WHERE context_kind = 'library'",
+            [],
+            |row| row.get(0).map(ContextId::from_bytes),
+        )
+        .unwrap()
+    });
+    assert_eq!(code(library, f.story, 3), missing);
+}
+
+// Nghiệm thu P-C44 phần 1, ca 4: không đọc dãy kể của cả Truyện và chỉ mở bản văn của Chương cuối có cảnh.
+#[test]
+fn last_scenes_read_only_the_last_chapters() {
+    let f = Fixture::new();
+    let key = f.timeline();
+    for _ in 0..10 {
+        f.chapter_scenes(None, key, &[("Sau", "p3"), ("Giữa", "p2"), ("Trước", "p1")]);
+    }
+    let (_, hits) = with_breakpoints(&[], || {
+        assert_eq!(f.last(3).len(), 3);
+    })
+    .unwrap();
+    assert_eq!(hits.get("m4.narrative.read"), None);
+    assert_eq!(hits.get("m4.narrative.doc"), Some(&1));
+}
+
 /// Đo ở bản phát hành: `cargo test --release -p lilikan-core --lib narrative_list_at_scale -- --ignored --nocapture`.
 #[test]
 #[ignore = "measurement"]
@@ -633,4 +826,39 @@ fn narrative_list_at_scale() {
         times[2],
         cost(&f)
     );
+    // Nghiệm thu P-C44 phần 1, ca 4: đi qua 20 Timeline của Truyện, mỗi lượt dưới 50 ms. Đo cả lúc chỉ Chương
+    // đầu có cảnh đã viết, và lúc chưa viết cảnh nào. Ngưỡng xét ở lượt giữa, vì máy bận làm lệch lượt chậm nhất.
+    let twenty = || {
+        let mut times: Vec<_> = (0..20)
+            .map(|_| {
+                let start = std::time::Instant::now();
+                assert_eq!(f.last(3).len(), 3);
+                start.elapsed()
+            })
+            .collect();
+        times.sort_unstable();
+        (times[10], times[19])
+    };
+    let written = twenty();
+    let detach = |keep: &str| {
+        f.run(|tx| {
+            tx.execute_batch(&format!(
+                "UPDATE tl_scene_parts SET prose_anchor_id = NULL, prose_binding_no = NULL
+                 WHERE NOT {keep}"
+            ))
+            .unwrap();
+        });
+    };
+    detach("scene_id IN (SELECT scene_id FROM tl_scenes WHERE title LIKE '% của Chương 0')");
+    let early = twenty();
+    detach("0");
+    let planned = twenty();
+    eprintln!(
+        "last scenes, median and slowest of 20: written {written:?}, early {early:?}, planned {planned:?}"
+    );
+    if !cfg!(debug_assertions) {
+        for (median, _) in [written, early, planned] {
+            assert!(median.as_millis() < 50, "{median:?}");
+        }
+    }
 }

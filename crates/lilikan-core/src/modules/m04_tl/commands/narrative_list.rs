@@ -193,7 +193,7 @@ pub(in super::super) fn read_narrative(
     })
 }
 
-fn scene_number(chapter: Option<i64>, order: usize) -> String {
+pub(super) fn scene_number(chapter: Option<i64>, order: usize) -> String {
     match chapter {
         Some(chapter) => format!("{chapter}.{order}"),
         None => order.to_string(),

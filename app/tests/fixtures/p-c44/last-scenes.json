@@ -1,0 +1,64 @@
+{
+  "cases": [
+    {
+      "name": "the last three written scenes, across chapters",
+      "chapters": [["Một", "Hai"], ["Ba"], []],
+      "planned": ["Dự kiến"],
+      "limit": 3,
+      "last": [
+        ["Một", "1.1"],
+        ["Hai", "1.2"],
+        ["Ba", "2.1"]
+      ]
+    },
+    {
+      "name": "only as many as asked",
+      "chapters": [["Một"], ["Hai", "Ba", "Bốn"]],
+      "planned": [],
+      "limit": 2,
+      "last": [
+        ["Ba", "2.2"],
+        ["Bốn", "2.3"]
+      ]
+    },
+    {
+      "name": "fewer written scenes than asked never borrow planned ones",
+      "chapters": [["Một"]],
+      "planned": ["Dự kiến A", "Dự kiến B"],
+      "limit": 3,
+      "last": [["Một", "1.1"]]
+    },
+    {
+      "name": "nothing written: the last planned scenes",
+      "chapters": [[]],
+      "planned": ["A", "B", "C", "D"],
+      "limit": 3,
+      "last": [
+        ["B", null],
+        ["C", null],
+        ["D", null]
+      ]
+    },
+    {
+      "name": "an empty story",
+      "chapters": [],
+      "planned": [],
+      "limit": 20,
+      "last": []
+    },
+    {
+      "name": "zero is refused",
+      "chapters": [["Một"]],
+      "planned": [],
+      "limit": 0,
+      "code": "input.invalid"
+    },
+    {
+      "name": "more than twenty is refused",
+      "chapters": [["Một"]],
+      "planned": [],
+      "limit": 21,
+      "code": "input.invalid"
+    }
+  ]
+}
