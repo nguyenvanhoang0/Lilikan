@@ -20,7 +20,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-10 | 🟡 | Viết hằng ngày | Mở lại app: dòng đang viết nằm sát mép dưới và bị cắt | đã sửa 30/12: P-E81 |
 | MD-11 | 🔴 | Giữ bản thảo | Lỗi lưu thoáng qua làm tự lưu dừng hẳn; chữ viết sau đó chỉ nằm trong bộ nhớ tới khi bấm «Thử lại» | đã sửa 30/12: P-E93 |
 | MD-12 | 🔴 | Giữ bản thảo | Sao lưu của Truyện hỏng mà thanh trạng thái không báo; giờ «Sao lưu» là giờ của gói Toàn Thư viện | đã sửa 30/12: P-E94; rút ổ USB thật chờ Người kiểm |
-| MD-13 | 🟠 | Giữ bản thảo | Lỡ xóa một cảnh trong phiên đang viết: qua khoảng 100 nhịp gõ là không còn lối lấy lại | TL nhận: P-E95 |
+| MD-13 | 🟠 | Giữ bản thảo | Lỡ xóa một cảnh trong phiên đang viết: qua khoảng 100 nhịp gõ là không còn lối lấy lại | đã sửa 01/01: P-E95 |
 | MD-14 | 🟠 | Giữ bản thảo | Lúc lưu lỗi, «Sao chép» không chép gì và không báo; hộp đóng chỉ có lối bỏ chữ | đã sửa 30/12: P-E93 |
 | MD-15 | 🟡 | Giữ bản thảo | Bộ tệp sao lưu toàn mã và JSON; không có Lilikan thì khó tìm, khó đọc truyện | TL nhận: P-A94 |
 | MD-16 | 🔴 | Cấu trúc Truyện | «+ Chương cuối Quyển 1» và «Chương mới» ở trang Quyển đặt Chương ở cuối Truyện, sau cả Quyển 2 | đã sửa 31/12: P-A96; Quyển còn trống thì xem MD-301 |
@@ -146,7 +146,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-136 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Không nơi nào nói «Nâng cao» của một công cụ, hay một gói, gồm những gì trước khi chọn | TL nhận: P-F62 |
 | MD-137 | 🟡 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Tắt Timeline rồi mà nút vẫn ở cột công cụ khi viết; đang viết không có đường tới Bộ công cụ | đã sửa 31/12: P-F14 (cột), P-E99 (lệnh mở) |
 | MD-138 | 🟡 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Gợi ý công cụ đúng lúc, mức kiểm tra, «Bộ của tôi» không có trong bảng đợt nào | TL nhận: Kế hoạch đợt 6 |
-| MD-139 | 🟠 | Cài đặt và mặc định | Phục hồi xong thì mọi thiết lập trên máy mất, kể cả ổ sao lưu riêng đã chọn; app không nói | TL nhận: P-G11 |
+| MD-139 | 🟠 | Cài đặt và mặc định | Phục hồi xong thì mọi thiết lập trên máy mất, kể cả ổ sao lưu riêng đã chọn; app không nói | đã sửa 01/01: P-G11 |
 | MD-140 | 🟠 | Cài đặt và mặc định | Gạch chân chính tả luôn bật: không có chỗ tắt, không thêm được tên riêng (chưa xem trên Windows) | đã sửa 31/12: P-E57 (ô ý tưởng còn sót: MD-361) |
 | MD-141 | 🟠 | Cài đặt và mặc định | Chữ lớn nhất 21 px, không chỉnh được giãn dòng, bề rộng, không phóng to được app; chưa có phiếu | đã sửa 31/12: P-E57 (nấc 26 px); giãn dòng, bề rộng, phóng to ở Kế hoạch đợt 6 |
 | MD-142 | 🟠 | Cài đặt và mặc định | Không đổi được phím; P-E85 lại dựa vào «tác giả tự gán»; không có trong bảng đợt nào | TL nhận: P-E85 (phím sẵn); đổi phím ở Kế hoạch đợt 6 |
@@ -390,8 +390,10 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-380 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Màn tắt ghi (#1714) nói nhật ký không rời máy «trừ khi bạn bật» đưa vào bản sao lưu, mà mục đó bật sẵn; sửa câu và P-F51 `:120` trước khi gộp | TL nhận: P-F51 (#1714) |
 | MD-381 | 🟠 | Mở app tới chữ đầu tiên | Viết Chương 2, mở Chương 1 để tra rồi đóng app: mở lại vào Chương 1, «Trở lại vùng viết» cũng ghi Chương 1, gõ luôn là vào nhầm Chương; có từ P-E68; nên thêm ca mở lại app vào P-F39 cạnh 11b | TL nhận: P-F39 ca 11d; mở vào đâu: câu 60 chờ chủ dự án |
 | MD-382 | 🟡 | Mở app tới chữ đầu tiên | Nháp chưa đặt tên: câu đầu hiện lại bằng chữ lớn, xuống tới ba dòng, đẩy dòng đang gõ tụt 42 px hai lần; nên giữ tên mờ trên một dòng, vào P-F94 cạnh hàng 26 | TL nhận: P-F94 hàng 34 |
-| MD-383 | 🟠 | Cần xử lý | Bỏ qua một mâu thuẫn của một dữ kiện thì mâu thuẫn khác của chính dữ kiện đó, hay mốc thứ hai bị mất, không được báo nữa (thử ở lõi): lõi chỉ nhớ loại lý do, không nhớ căn cứ; P-G13 dùng lại hàm này; nên thêm ca cạnh ca 8 của P-G13 | TL nhận: P-G77 ca 9d |
-| MD-384 | 🟠 | Viết hằng ngày | Khung bên không đi theo bản thảo, trái chốt A1.2 #64: sang Truyện khác thì Chương của Truyện cũ vẫn nằm bên; đóng khung ở Chương 12 rồi về Chương 80 thì hai hồ sơ cũng mất; P-E68 chỉ nhớ bố cục chung cho cả kho, không phiếu nào nhận phần này; nên viết phiếu mới, làm sau P-F39 | mở |
+| MD-383 | 🟠 | Cần xử lý | Bỏ qua một mâu thuẫn của một dữ kiện thì mâu thuẫn khác của chính dữ kiện đó, hay mốc thứ hai bị mất, không được báo nữa (thử ở lõi): lõi chỉ nhớ loại lý do, không nhớ căn cứ; P-G13 dùng lại hàm này; nên thêm ca cạnh ca 8 của P-G13 | TL nhận: P-K32 |
+| MD-384 | 🟠 | Viết hằng ngày | Khung bên không đi theo bản thảo, trái chốt A1.2 #64: sang Truyện khác thì Chương của Truyện cũ vẫn nằm bên; đóng khung ở Chương 12 rồi về Chương 80 thì hai hồ sơ cũng mất; P-E68 chỉ nhớ bố cục chung cho cả kho, không phiếu nào nhận phần này; nên viết phiếu mới, làm sau P-F39 | TL nhận: P-K35 |
+| MD-385 | 🔴 | Giữ bản thảo | Thay kho hỏng xong, app nói chữ mới hơn bản sao lưu nằm ở «bản cũ» cất trên máy, nhưng không có lối nào trong app đọc bản đó; chỉ một Chương hỏng mà phần mới của mọi Chương khác cũng kẹt theo (thử qua lệnh thật); nên viết phiếu mới, dùng chung hàm xuất Markdown với P-G73 ca 7c, trước P-C30 | mở |
+| MD-386 | 🔴 | Giữ bản thảo | Thay kho hỏng bằng bản cũ hơn thì số mốc sao lưu đi lùi; lần phục hồi sau, #1734 tưởng gói chụp trước lúc thay là mới hơn: lấy lại đúng bản đã bỏ mà báo đã lấy đủ, hoặc thiếu buổi cuối (thử trên nhánh của PR); ca hẹp, nên thêm ca 6b vào P-G72 trước khi gộp #1734 | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -471,4 +473,4 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 01/01 1212 | Bản thảo để ngoài Truyện có dịch được không, và bật ở đâu (chốt 31/12 16:06 chưa kể Đối chiếu bản dịch; P-F62 sẽ bỏ lối duy nhất hôm nay) | Có; một công tắc ở Cài đặt › Công cụ, mặc định tắt, ai đang bật nhờ gói Dịch thì giữ bật; nên trả lời trước khi P-F62 có người nhận | Có, như đề xuất, 1/1 15:11: P-F62 hàng 11d, P-F58 hàng E |
 | 01/01 1420 | Nhập gói: Chương chỉ sửa ở máy kia, máy này không chạm, có chọn sẵn «Nhận từ gói» không (nay mọi mục chọn sẵn Giữ, B4 `:201`) | Có, chỉ cho Chương và bản thảo; cả hai máy cùng sửa, hồ sơ và ý tưởng vẫn chọn sẵn Giữ | Có, như đề xuất, 1/1 15:11: P-G94 ca 3b |
 | 01/01 1811 | Ngưỡng từ lặp có giữ 3 lần trong 100 tiếng không (chốt 24/12; cảnh 689 tiếng ra 21 dòng, Chương mẫu 540 tiếng ra 6) | Giữ, sửa thứ tự trước (MD-371); thử trên ba Chương truyện thật trước bản beta rồi quyết số | chưa |
-| 01/01 2113 | Viết Chương 80, mở Chương 12 chỉ để xem rồi đóng app: lần sau mở app vào đâu (P-E68: Chương 12, như lúc đóng; 16 `:53`: bài đang viết) | Vào Chương 80, vẫn giữ tab Chương 12 | chưa |
+| 01/01 2113 | Viết Chương 80, mở Chương 12 chỉ để xem rồi đóng app: lần sau mở app vào đâu (P-E68: Chương 12, như lúc đóng; 16 `:53`: bài đang viết) | Vào Chương 80, vẫn giữ tab Chương 12 | Vào Chương 80; Chương 12 mở lại nếu trước đó ở khung phụ hoặc tab khác, 1/1 22:39: P-F39 ca 11d đến 11g |
