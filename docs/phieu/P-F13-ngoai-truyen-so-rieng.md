@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-21; chủ dự án chốt 29/12 22:00. Quyết định đánh số có từ 02/12 (đặc tả luồng dữ liệu §3.3), lõi đã đọc được ba cách đánh số, chưa có lệnh hay màn nào đặt. TL sửa 30/12 theo mô phỏng vòng 2 [#1279](https://github.com/nguyenvanhoang0/Lilikan/pull/1279), chốt nốt. TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2212-cau-truc.md), MD-303. TL sửa 1/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2330.md).
 
 - **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), UI/UX, Hợp đồng · **Mô phỏng** #1279 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** —; **Mở khóa** —
+- **Cần có trước** —; **Mở khóa** [P-G81](P-G81-quyen-ngoai-truyen.md)
 
 ## Mục lục đọc
 
@@ -86,7 +86,7 @@ Truyện đã đăng tới Chương 80. Thêm «Đêm hội đèn» sau Chương
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI. 3.000 Chương; MHT-06.
-- **Ngoài miền:** trang chọn cách đánh số cho nhiều loại (F8 mục 1); loại Bách khoa, Ảnh minh họa; đánh dấu nhiều Chương một lượt; số đã ghi trong lần đăng.
+- **Ngoài miền:** đánh dấu cả một Quyển ([P-G81](P-G81-quyen-ngoai-truyen.md)); trang chọn cách đánh số cho nhiều loại (F8 mục 1); loại Bách khoa, Ảnh minh họa; đánh dấu nhiều Chương một lượt; số đã ghi trong lần đăng.
 
 ## Chia bước
 

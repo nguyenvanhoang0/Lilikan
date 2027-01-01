@@ -9,9 +9,11 @@ import type { AppError } from "../../types/gen/AppError";
 import type { CheckpointInfo } from "../../types/gen/CheckpointInfo";
 import type { DocTarget } from "../../types/gen/DocTarget";
 import type { DocVersionInfo } from "../../types/gen/DocVersionInfo";
+import type { RevisionInfo } from "../../types/gen/RevisionInfo";
 import type { VerListRes } from "../../types/gen/VerListRes";
 import { TIMED_OUT, toAppError, withDeadline } from "../../workspace/autosave";
 import { markNames, versionLabel, versionName, versionNumber } from "./labels";
+import { contentWords } from "./content-words";
 import type { OpenedRow } from "./return-focus";
 import { sessionMarks, versionOf, workingVersionId } from "./version-book";
 import {
@@ -69,6 +71,8 @@ export class LiveVersions {
   readonly gone = new SvelteSet<string>();
   // Các phiên bản đang mở dòng «Các mốc». Nằm ở đây vì cột bị gỡ khi thu lại trong lúc so sánh.
   readonly expanded = new SvelteSet<string>();
+  // Số tiếng của các mốc đã đọc. Mốc bất biến nên đọc một lần.
+  readonly words = new SvelteMap<string, number>();
   writing = $state(false);
   // Tăng sau mỗi lượt ghi xong.
   writes = $state(0);
@@ -296,6 +300,41 @@ export class LiveVersions {
           ) ?? versionNumber(version),
         opener: { versionId: mark.version_id, command: mark.checkpoint_id },
       });
+  }
+
+  openRevision(
+    target: DocTarget,
+    mark: RevisionInfo,
+    name: string,
+    command: string,
+  ): void {
+    this.#host.openFrame(target, {
+      revisionId: mark.revision_id,
+      compareWith: null,
+      name,
+      opener: { versionId: mark.version_id, command },
+    });
+  }
+
+  // Lỗi thì ném. Mốc vừa bị dọn thì đọc lại danh sách để hàng của nó biến mất.
+  async countWords(target: DocTarget, revisionId: string): Promise<void> {
+    try {
+      const res = await withDeadline(
+        this.#host.commands.verRevisionGet({
+          context_id: target.context_id,
+          doc_id: target.doc_id,
+          revision_id: revisionId,
+        }),
+      );
+      if (res === TIMED_OUT) throw new Error("ver_revision_get timed out");
+      this.words.set(revisionId, contentWords(res.content));
+    } catch (reason) {
+      if (toAppError(reason).code === "notfound.object") {
+        this.gone.add(revisionId);
+        void this.load(target);
+      }
+      throw reason;
+    }
   }
 
   #reach(list: VerListRes, versionId: string): DocVersionInfo | undefined {
