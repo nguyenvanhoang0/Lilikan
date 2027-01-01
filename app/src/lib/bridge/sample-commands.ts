@@ -117,6 +117,7 @@ import { emptyTools, sampleTools, type SampleToolsState } from "./sample-tools";
 import { sampleWiki, type SampleWikiShare } from "./sample-wiki";
 import type { SampleFieldBook } from "./sample-wiki-fields";
 import type { SampleWikiMerge, SampleWikiUses } from "./sample-wiki-merge";
+import type { SampleTakeOver } from "./sample-wiki-take-over";
 import type { VaultLastTarget } from "../types/gen/VaultLastTarget";
 import type { JourGoal } from "../types/gen/JourGoal";
 import type { JourMilestone } from "../types/gen/JourMilestone";
@@ -188,6 +189,7 @@ interface SampleState {
   wikiSources?: Record<string, WikiCitationListRes>;
   wikiUses?: SampleWikiUses;
   wikiMerges?: SampleWikiMerge[];
+  wikiTakeOvers?: SampleTakeOver[];
   reviews?: LibReviewItem[];
   // Quyển còn hồ sơ, ý tưởng hay cảnh dự kiến của mô-đun, nên không phải Quyển trống (phiếu P-A96).
   module_volumes?: VolumeId[];

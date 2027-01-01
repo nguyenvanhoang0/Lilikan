@@ -134,6 +134,8 @@ import {
   wikiProfileShare,
   wikiProfileUnshare,
   wikiProfileCopy,
+  wikiProfileTakeOverPreview,
+  wikiProfileTakeOverUndo,
   wikiProfileCreate,
   wikiProfileRename,
   wikiProfileTypesSet,
@@ -216,6 +218,8 @@ export interface WritingCommands {
   readonly wikiProfileShare: typeof wikiProfileShare;
   readonly wikiProfileUnshare: typeof wikiProfileUnshare;
   readonly wikiProfileCopy: typeof wikiProfileCopy;
+  readonly wikiProfileTakeOverPreview: typeof wikiProfileTakeOverPreview;
+  readonly wikiProfileTakeOverUndo: typeof wikiProfileTakeOverUndo;
   readonly wikiProfileCreate: typeof wikiProfileCreate;
   readonly wikiProfileRename: typeof wikiProfileRename;
   readonly wikiProfileTypesSet: typeof wikiProfileTypesSet;
@@ -384,6 +388,8 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   wikiProfileShare,
   wikiProfileUnshare,
   wikiProfileCopy,
+  wikiProfileTakeOverPreview,
+  wikiProfileTakeOverUndo,
   wikiProfileCreate,
   wikiProfileRename,
   wikiProfileTypesSet,

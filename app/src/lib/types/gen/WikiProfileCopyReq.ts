@@ -16,4 +16,9 @@ profile_id: string,
 /**
  * Truyện nhận bản sao.
  */
-story_id: string, };
+story_id: string, 
+/**
+ * Chuyển mọi chỗ của Truyện đang trỏ hồ sơ sang bản sao rồi thôi dùng hồ sơ. Vắng là không. Chỉ
+ * nhận khi hồ sơ ở Thư viện.
+ */
+take_over?: boolean, };

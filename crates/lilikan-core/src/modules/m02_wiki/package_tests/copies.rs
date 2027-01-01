@@ -609,6 +609,9 @@ impl ProfileMergeHook for Hook {
     ) -> Result<(), AppError> {
         Ok(())
     }
+    fn holdings(&self, _: &Transaction<'_>, _: Uuid) -> Result<Vec<&'static str>, AppError> {
+        Ok(Vec::new())
+    }
     fn merge(&self, _: &Transaction<'_>, op: &ProfileMerge) -> Result<MergePart, AppError> {
         Ok(MergePart {
             log: json!([op.source, op.destination, Uuid::nil()]),
