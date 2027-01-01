@@ -1057,7 +1057,6 @@
 
   // Khung đang hiện mốc cũ thì vẫn khóa bằng mốc đó.
   function searchLeft(doc: DocTarget) {
-    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- Thay cả bảng, không sửa tại chỗ.
     searchOpenings = new Map(
       [...searchOpenings].filter(
         ([, { snapshot, target }]) =>
