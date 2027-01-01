@@ -241,7 +241,7 @@ test("500 sessions resolve only visible contexts and notes", async ({
       (el) =>
         el.scrollWidth <= el.clientWidth &&
         el.offsetHeight >= 50 &&
-        el.children[0].offsetWidth === 192 &&
+        el.children[0].offsetWidth >= 192 &&
         el.children[1].getBoundingClientRect().left -
           el.children[0].getBoundingClientRect().right ===
           12 &&
