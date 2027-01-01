@@ -111,7 +111,7 @@ fn b17_desktop_child() {
     let mut context = tauri::generate_context!();
     context.config_mut().identifier = app_identifier(&directory);
     context.config_mut().build.dev_url = None;
-    if replacement_fixture::is_case(&mode) {
+    if replacement_fixture::replaces_window(&mode) {
         for window in &mut context.config_mut().app.windows {
             window.create = false;
             window.data_directory = Some(directory.join(format!("{role}-replacement-data")));
@@ -300,6 +300,8 @@ fn b17_desktop_child() {
             }
             if replacement {
                 activation = replacement_fixture::control(activation, &flags, &mode);
+            }
+            if replacement_fixture::replaces_window(&mode) {
                 app.manage(replacement_fixture::replacement_control(&flags, &mode));
             }
             app.manage(activation);

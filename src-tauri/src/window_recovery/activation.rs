@@ -5,6 +5,8 @@ use std::{
     time::{Duration, Instant},
 };
 
+use super::webview;
+
 // Tin hỏi và tin trả lời dùng chung với `hang.rs`.
 pub(super) const QUERY: &str = "lilikan://window-activation";
 pub(super) const ACKNOWLEDGEMENT: &str = "lilikan://window-activation-acknowledged";
@@ -153,12 +155,22 @@ impl super::Lifecycle {
         .then_some(self.reloaded)
     }
 
-    fn reload_after_activation(&mut self, id: u32, count: u32, reload: bool) -> bool {
-        self.activation.dismiss(id)
+    /// Việc làm sau khi tác giả đáp hộp. «Mở lại giao diện» không tiêu lượt tự mở lại do sập.
+    fn replace_after_activation(
+        &mut self,
+        id: u32,
+        count: u32,
+        reload: bool,
+    ) -> Option<webview::Action> {
+        let wanted = self.activation.dismiss(id)
             && reload
             && self.can_probe_on_activation()
             && !self.webview.keep_alive()
-            && self.reloaded == count
+            && self.reloaded == count;
+        wanted.then(|| {
+            self.hang.close();
+            self.webview.replace_on_request()
+        })
     }
 }
 
@@ -183,7 +195,7 @@ mod desktop {
     };
 
     use super::*;
-    use crate::window_recovery::{MAIN_WINDOW, WindowRecovery, windows};
+    use crate::window_recovery::{MAIN_WINDOW, WindowRecovery, perform_webview_action, windows};
 
     /// Nhận tín hiệu từ lần mở thứ hai. Trả callback trước khi thao tác với cửa sổ cũ.
     pub(crate) fn activate_existing<R: Runtime>(app: &AppHandle<R>) {
@@ -462,19 +474,19 @@ mod desktop {
 
     fn dismiss<R: Runtime>(app: &AppHandle<R>, id: u32, count: u32, reload: bool) {
         let recovery = app.state::<WindowRecovery>();
-        let should_reload = recovery
+        let action = recovery
             .lifecycle
             .lock()
-            .is_ok_and(|mut state| state.reload_after_activation(id, count, reload));
-        if should_reload && let Some(window) = app.get_webview_window(MAIN_WINDOW) {
+            .ok()
+            .and_then(|mut state| state.replace_after_activation(id, count, reload));
+        if let Some(action) = action {
             #[cfg(test)]
             if let Some(control) = app.try_state::<ActivationControl>() {
                 control
                     .reloads
                     .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
             }
-            // Đây là yêu cầu của tác giả, không tiêu lượt tự tải lại do sập.
-            let _ = windows::reload_page(&window);
+            perform_webview_action(app, action, windows::perform);
         }
     }
 
@@ -817,6 +829,34 @@ mod tests {
         assert!(!activation.expire(second.id, second.deadline));
     }
 
+    // Nghiệm thu P-G51 ca 3: nút của hộp thay cửa sổ, bật cờ đang thay và không tiêu lượt tự mở lại.
+    #[test]
+    fn g51_the_dialog_button_replaces_the_window_without_counting() {
+        use super::super::Lifecycle;
+
+        let ask = |state: &mut Lifecycle, choice| {
+            let start = Instant::now();
+            let probe = state.activation.start(start, timeout()).unwrap();
+            let count = state
+                .begin_activation_dialog(probe.id, probe.deadline)
+                .unwrap();
+            state.replace_after_activation(probe.id, count, choice)
+        };
+        let mut state = Lifecycle::default();
+        assert_eq!(ask(&mut state, false), None);
+        assert!(!state.webview.keep_alive());
+
+        assert_eq!(ask(&mut state, true), Some(webview::Action::Recreate(0)));
+        assert!(state.webview.keep_alive());
+        assert!(state.webview.keeps_page());
+        assert_eq!(state.webview_failed(false, 2), None);
+        state.webview.replacement_finished(true);
+        assert_eq!(
+            state.webview_failed(false, 2),
+            Some(webview::Action::Reload(1))
+        );
+    }
+
     // Nghiệm thu P-B17, ca 3: đóng đã nhận vô hiệu hóa hạn và kết quả hộp cũ.
     #[test]
     fn b17_acknowledged_close_invalidates_queued_incidents_and_choices() {
@@ -842,11 +882,11 @@ mod tests {
                 None
             );
             assert!(!state.activation.is_showing(probe.id));
-            assert!(!state.reload_after_activation(probe.id, 0, true));
+            assert!(state.replace_after_activation(probe.id, 0, true).is_none());
 
             state.cancel(close.id);
             assert!(state.can_probe_on_activation());
-            assert!(!state.reload_after_activation(probe.id, 0, true));
+            assert!(state.replace_after_activation(probe.id, 0, true).is_none());
             assert!(state.activation.start(probe.deadline, timeout()).is_some());
         }
     }
