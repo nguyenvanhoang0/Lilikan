@@ -58,7 +58,7 @@ const SCREENS = [
       combobox(page, "Nhãn"),
     ],
     dimmed: (page) => [combobox(page, "Quyển"), button(page, "Ghi lần đăng…")],
-    ready: (page) => pane(page).getByText(/^\d+ Chương$/),
+    ready: (page) => pane(page).locator("[data-list-reader]"),
     focused: (page) =>
       page.getByRole("heading", { name: "Tiến độ", exact: true }),
     // Truyện đã có nơi đăng, nên đầu màn có nút «Ghi lần đăng…».
