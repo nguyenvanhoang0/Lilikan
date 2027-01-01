@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-31 08:30 (UTC+07:00)
 - **Ảnh hưởng đến** Mệnh đề.
-- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 32 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). [Đối chiếu mục đích 31/12 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md), MD-230. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 5:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0516-menh-de.md). TL sửa 31/12 theo mô phỏng [#1777](https://github.com/nguyenvanhoang0/Lilikan/pull/1777). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 32 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). [Đối chiếu mục đích 31/12 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md), MD-230. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 5:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0516-menh-de.md). TL sửa 31/12 theo mô phỏng [#1777](https://github.com/nguyenvanhoang0/Lilikan/pull/1777). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md). TL sửa 31/12 theo mô phỏng [#1783](https://github.com/nguyenvanhoang0/Lilikan/pull/1783).
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Schema, Hợp đồng, UI/UX · **Mô phỏng** #1777 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Schema, Hợp đồng, UI/UX · **Mô phỏng** #1783 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E42](P-E42-noi-man-menh-de.md); **Mở khóa** —
 
 ## Mục lục đọc
@@ -30,7 +30,7 @@
 ## Bất biến
 
 1. Mệnh đề có **một** đáp án cuối cho đúng bảng như nay, từng ô, trừ khi một người giữ **nhiều** điều «không phải» hoặc «nghi» (ca 11, 12).
-2. Biết thêm một đáp án không làm mất đáp án đã biết; loại thêm hay nghi thêm một người cũng vậy. Điều mới chỉ thay điều **trái với nó**: «là X» trái với «không phải X» và «nghi X»; «là X» trái với «là Y», «nghi Y» chỉ khi mệnh đề có tối đa một đáp án cuối, như Bất biến 8 của P-M67. App không tự suy ra người còn lại.
+2. Biết thêm một đáp án không làm mất đáp án đã biết; loại thêm hay nghi thêm một người cũng vậy. Điều mới chỉ thay điều **trái với nó**: «là X» trái với «không phải X» và «nghi X»; «là X» trái với «là Y», «nghi Y» chỉ khi mệnh đề có tối đa một đáp án cuối, như Bất biến 8 của P-M67. «Là X» và «không phải Y» thì không trái nhau. App không tự suy ra người còn lại.
 3. Kết quả bảng luôn tính lại, không lưu. Chỉ lưu điều tác giả nói: lượt chứng kiến đã thấy đáp án nào.
 4. Câu «Không phải X» chỉ là «Nói dối» khi người nói **biết** X là đáp án.
 
@@ -55,7 +55,7 @@
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m06_prop/` và bộ thử; `src-tauri/src/` (tệp lệnh Mệnh đề, kiểu trả về); `docs/phat-trien/sqlite/so_chu_so_huu.toml` (bảng con); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `prop_table_get`, `prop_list`, `prop_create` và các lệnh `prop_turn_*`, phiếu cho phép); `docs/phieu/P-M67-bang-cau-tra-loi-theo-nguoi.md` (một dòng trỏ sang); `app/src/lib/features/propositions/`, `app/src/lib/bridge/`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; **một** migration ở `docs/phat-trien/sqlite/workspace/m06_prop/` và phần gói; tệp sinh.
+`crates/lilikan-core/src/modules/m06_prop/` và bộ thử; `src-tauri/src/` (tệp lệnh Mệnh đề, kiểu trả về); `docs/phat-trien/sqlite/so_chu_so_huu.toml` (bảng con); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `prop_table_get`, `prop_list`, `prop_create` và các lệnh `prop_turn_*`, phiếu cho phép); `docs/phieu/P-M67-bang-cau-tra-loi-theo-nguoi.md` (đúng bốn chỗ kể ở Hợp đồng); `app/src/lib/features/propositions/`, `app/src/lib/bridge/`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; **một** migration ở `docs/phat-trien/sqlite/workspace/m06_prop/` và phần gói; tệp sinh.
 
 ## Hợp đồng
 
