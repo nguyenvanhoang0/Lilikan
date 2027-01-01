@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 fee3a37e131556f779efc9f897d2267ac110a16e7e7e3d7abd8d12c54e949edb
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 ae187a996000817b116a147dd954e15ae3c739026c2dc1c9aa783a3e522b018d
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 import { invoke } from "@tauri-apps/api/core";
@@ -66,6 +66,8 @@ import type { CfgActivityMarkReq } from "../../types/gen/CfgActivityMarkReq";
 import type { CfgActivityMarkRes } from "../../types/gen/CfgActivityMarkRes";
 import type { CfgDiagMarkReq } from "../../types/gen/CfgDiagMarkReq";
 import type { CfgDiagMarkRes } from "../../types/gen/CfgDiagMarkRes";
+import type { CfgDiagReportGetReq } from "../../types/gen/CfgDiagReportGetReq";
+import type { CfgDiagReportGetRes } from "../../types/gen/CfgDiagReportGetRes";
 import type { CfgIncidentGetReq } from "../../types/gen/CfgIncidentGetReq";
 import type { CfgIncidentGetRes } from "../../types/gen/CfgIncidentGetRes";
 import type { CfgLocalGetReq } from "../../types/gen/CfgLocalGetReq";
@@ -214,6 +216,12 @@ import type { LibChapterListReq } from "../../types/gen/LibChapterListReq";
 import type { LibChapterListRes } from "../../types/gen/LibChapterListRes";
 import type { LibChapterMoveReq } from "../../types/gen/LibChapterMoveReq";
 import type { LibChapterMoveRes } from "../../types/gen/LibChapterMoveRes";
+import type { LibChapterSplitReq } from "../../types/gen/LibChapterSplitReq";
+import type { LibChapterSplitRes } from "../../types/gen/LibChapterSplitRes";
+import type { LibChapterSplitPreviewReq } from "../../types/gen/LibChapterSplitPreviewReq";
+import type { LibChapterSplitPreviewRes } from "../../types/gen/LibChapterSplitPreviewRes";
+import type { LibChapterSplitUndoReq } from "../../types/gen/LibChapterSplitUndoReq";
+import type { LibChapterSplitUndoRes } from "../../types/gen/LibChapterSplitUndoRes";
 import type { LibChapterStagesGetReq } from "../../types/gen/LibChapterStagesGetReq";
 import type { LibChapterStagesGetRes } from "../../types/gen/LibChapterStagesGetRes";
 import type { LibChapterUpdateReq } from "../../types/gen/LibChapterUpdateReq";
@@ -433,6 +441,10 @@ import type { RelSkillTreeRestoreReq } from "../../types/gen/RelSkillTreeRestore
 import type { RelSkillTreeRestoreRes } from "../../types/gen/RelSkillTreeRestoreRes";
 import type { RelSpansSetReq } from "../../types/gen/RelSpansSetReq";
 import type { RelSpansSetRes } from "../../types/gen/RelSpansSetRes";
+import type { RelTransferReq } from "../../types/gen/RelTransferReq";
+import type { RelTransferRes } from "../../types/gen/RelTransferRes";
+import type { RelTransferUndoReq } from "../../types/gen/RelTransferUndoReq";
+import type { RelTransferUndoRes } from "../../types/gen/RelTransferUndoRes";
 import type { RelTypeCreateReq } from "../../types/gen/RelTypeCreateReq";
 import type { RelTypeCreateRes } from "../../types/gen/RelTypeCreateRes";
 import type { RelTypeListReq } from "../../types/gen/RelTypeListReq";
@@ -595,6 +607,8 @@ import type { VerRevisionGetReq } from "../../types/gen/VerRevisionGetReq";
 import type { VerRevisionGetRes } from "../../types/gen/VerRevisionGetRes";
 import type { VerSetMainReq } from "../../types/gen/VerSetMainReq";
 import type { VerSetMainRes } from "../../types/gen/VerSetMainRes";
+import type { VerSetWorkingReq } from "../../types/gen/VerSetWorkingReq";
+import type { VerSetWorkingRes } from "../../types/gen/VerSetWorkingRes";
 import type { WikiAliasAddReq } from "../../types/gen/WikiAliasAddReq";
 import type { WikiAliasAddRes } from "../../types/gen/WikiAliasAddRes";
 import type { WikiAliasEditReq } from "../../types/gen/WikiAliasEditReq";
@@ -861,6 +875,10 @@ export function cfgActivityMark(req: CfgActivityMarkReq): Promise<CfgActivityMar
 
 export function cfgDiagMark(req: CfgDiagMarkReq): Promise<CfgDiagMarkRes> {
   return invoke<CfgDiagMarkRes>("cfg_diag_mark", { req }).catch(throwAppError);
+}
+
+export function cfgDiagReportGet(req: CfgDiagReportGetReq): Promise<CfgDiagReportGetRes> {
+  return invoke<CfgDiagReportGetRes>("cfg_diag_report_get", { req }).catch(throwAppError);
 }
 
 export function cfgIncidentGet(req: CfgIncidentGetReq): Promise<CfgIncidentGetRes> {
@@ -1169,6 +1187,18 @@ export function libChapterList(req: LibChapterListReq): Promise<LibChapterListRe
 
 export function libChapterMove(req: LibChapterMoveReq): Promise<LibChapterMoveRes> {
   return invoke<LibChapterMoveRes>("lib_chapter_move", { req }).catch(throwAppError);
+}
+
+export function libChapterSplit(req: LibChapterSplitReq): Promise<LibChapterSplitRes> {
+  return invoke<LibChapterSplitRes>("lib_chapter_split", { req }).catch(throwAppError);
+}
+
+export function libChapterSplitPreview(req: LibChapterSplitPreviewReq): Promise<LibChapterSplitPreviewRes> {
+  return invoke<LibChapterSplitPreviewRes>("lib_chapter_split_preview", { req }).catch(throwAppError);
+}
+
+export function libChapterSplitUndo(req: LibChapterSplitUndoReq): Promise<LibChapterSplitUndoRes> {
+  return invoke<LibChapterSplitUndoRes>("lib_chapter_split_undo", { req }).catch(throwAppError);
 }
 
 export function libChapterStagesGet(req: LibChapterStagesGetReq): Promise<LibChapterStagesGetRes> {
@@ -1611,6 +1641,14 @@ export function relSpansSet(req: RelSpansSetReq): Promise<RelSpansSetRes> {
   return invoke<RelSpansSetRes>("rel_spans_set", { req }).catch(throwAppError);
 }
 
+export function relTransfer(req: RelTransferReq): Promise<RelTransferRes> {
+  return invoke<RelTransferRes>("rel_transfer", { req }).catch(throwAppError);
+}
+
+export function relTransferUndo(req: RelTransferUndoReq): Promise<RelTransferUndoRes> {
+  return invoke<RelTransferUndoRes>("rel_transfer_undo", { req }).catch(throwAppError);
+}
+
 export function relTypeCreate(req: RelTypeCreateReq): Promise<RelTypeCreateRes> {
   return invoke<RelTypeCreateRes>("rel_type_create", { req }).catch(throwAppError);
 }
@@ -1945,6 +1983,10 @@ export function verRevisionGet(req: VerRevisionGetReq): Promise<VerRevisionGetRe
 
 export function verSetMain(req: VerSetMainReq): Promise<VerSetMainRes> {
   return invoke<VerSetMainRes>("ver_set_main", { req }).catch(throwAppError);
+}
+
+export function verSetWorking(req: VerSetWorkingReq): Promise<VerSetWorkingRes> {
+  return invoke<VerSetWorkingRes>("ver_set_working", { req }).catch(throwAppError);
 }
 
 export function wikiAliasAdd(req: WikiAliasAddReq): Promise<WikiAliasAddRes> {

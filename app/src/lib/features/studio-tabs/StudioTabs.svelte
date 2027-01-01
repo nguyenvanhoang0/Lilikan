@@ -46,7 +46,7 @@
     openFrameInNewTab,
     openTab,
     openView,
-    planComparison,
+    planMark,
     planFrame,
     renameTab,
     replaceableFrame,
@@ -111,6 +111,7 @@
     pages?: readonly StudioPageEntry[];
     bareSingle?: boolean;
     readOnly?: boolean;
+    behind?: (frameId: string) => boolean;
     // Các vùng ngoài thành phần này mà F6 đi qua: trước dải tab và sau các khung, theo thứ tự.
     regionsBefore?: readonly FocusRegion[];
     regionsAfter?: readonly FocusRegion[];
@@ -144,6 +145,7 @@
     pages = [],
     bareSingle = false,
     readOnly = false,
+    behind,
     regionsBefore = [],
     regionsAfter = [],
     solo = null,
@@ -485,8 +487,8 @@
     from: "control" | "address" = "control",
   ): void {
     const { docId, snapshot, screen } = doc;
-    const plan = snapshot?.compareWith
-      ? planComparison(space, docId, areaSize(), snapshot)
+    const plan = snapshot
+      ? planMark(space, docId, areaSize(), snapshot)
       : planFrame(space, docId, areaSize(), snapshot, screen);
     if (plan.kind === "ask") {
       const { tabId, reason } = plan;
@@ -768,6 +770,7 @@
             active={shown}
             {bareSingle}
             {readOnly}
+            {behind}
             solo={shown ? solo : null}
             onratios={(layout: LayoutId, ratios: LayoutRatios | null) =>
               update(setRatios(space, tab.id, layout, ratios))}

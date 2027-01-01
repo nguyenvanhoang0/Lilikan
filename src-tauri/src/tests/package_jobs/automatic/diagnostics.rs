@@ -172,3 +172,44 @@ fn a_failed_restore_leaves_one_line() {
         },
     );
 }
+
+// P-F88 ca 20, 20b: chưa mở kho nào, ngay sau lượt phục hồi lỗi, vẫn đọc được dòng lỗi; dòng không mang đường dẫn.
+#[test]
+fn the_error_report_is_readable_without_a_vault() {
+    with_recorder(
+        "tests::package_jobs::automatic::diagnostics::the_error_report_is_readable_without_a_vault",
+        |root, recorder| {
+            let (package, destination) = (root.join("package"), root.join("destination"));
+            fs::create_dir(&package).unwrap();
+            fs::create_dir(&destination).unwrap();
+            let state = AppState::new(root.join("machine"), Box::new(|| None), Some(recorder));
+            let app = Harness::start(state);
+            let job = Uuid::new_v4();
+            app.call(
+                "vault_backup_restore",
+                json!({"op_id": job, "package_directory": package, "vault_folder": destination}),
+            );
+            let status = finish(&app, job);
+            assert_eq!(status["phase"], "failed", "{status}");
+            // Bộ ghi dựng tệp và ghi trên luồng riêng, nên lượt đọc sớm có thể chưa thấy bảng hay chưa thấy dòng.
+            let deadline = Instant::now() + Duration::from_secs(10);
+            let lines = loop {
+                let found = app.invoke("cfg_diag_report_get", json!({}));
+                match found {
+                    Ok(report) if report["failures"] != json!([]) => {
+                        break report["failures"].clone();
+                    }
+                    waiting => assert!(Instant::now() < deadline, "{waiting:?}"),
+                }
+                std::thread::sleep(Duration::from_millis(10));
+            };
+            let line = lines[0].as_object().unwrap();
+            assert_eq!(lines.as_array().unwrap().len(), 1);
+            assert_eq!(line["kind"], "restore_failed");
+            assert_eq!(line["code"], status["error"]["code"]);
+            let mut fields: Vec<_> = line.keys().map(String::as_str).collect();
+            fields.sort_unstable();
+            assert_eq!(fields, ["code", "duration_ms", "kind", "recorded_utc_ms"]);
+        },
+    );
+}

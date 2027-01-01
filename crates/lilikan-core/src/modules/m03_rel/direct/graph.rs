@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::contracts::rel::v1::{LimitPolicy, counts_toward_limit, limit_policy};
+use crate::modules::m03_rel::ranks::read::active_chapters;
 use std::collections::{HashMap, HashSet};
 
 pub(super) struct Rules {
@@ -20,6 +21,15 @@ impl Rules {
     /// Quan hệ mang biến thể này có chiếm một chỗ trong số tối đa không.
     pub fn counts(&self, variant: Option<&str>) -> bool {
         counts_toward_limit(self.code.as_deref(), variant)
+    }
+    /// Các đầu mà loại giới hạn số lượng. Trống khi loại không chặn.
+    pub fn limited_ends(&self, r: &Relation) -> Vec<Uuid> {
+        match (self.limit, self.directed, self.side.as_deref()) {
+            (None, ..) => vec![],
+            (_, false, _) => vec![r.source, r.target],
+            (_, true, Some("source")) => vec![r.source],
+            (_, true, _) => vec![r.target],
+        }
     }
     /// Cha mẹ con cái không đảo được theo thời gian: cạnh này vẫn xét vòng ở mọi lát, dù đã
     /// kết thúc trước truyện hay chưa rõ lúc nào.
@@ -141,6 +151,14 @@ pub(super) fn interval(span: &Span, order: &HashMap<Uuid, usize>) -> Option<(boo
     (start < end).then_some((world, start, end))
 }
 
+/// Vị trí của Chương đang dùng. Chương ở Lưu trữ không có vị trí nên không tính là cùng lúc.
+pub(super) fn order(tx: &Transaction, context: Uuid) -> Result<HashMap<Uuid, usize>, AppError> {
+    Ok(positions_of(&active_chapters(tx, context)?))
+}
+pub(super) fn positions_of(chapters: &[Uuid]) -> HashMap<Uuid, usize> {
+    chapters.iter().enumerate().map(|(i, c)| (*c, i)).collect()
+}
+
 /// Chỉ kiểm thứ tự biên khi nhận khoảng mới. Việc đổi thứ tự Chương
 /// sau khi ghi thuộc quy trình N2, không phân loại lại khi khôi phục.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -159,15 +177,7 @@ pub(super) fn validate(
     if r.source == r.target {
         return Err(invalid_fields([("target_id", "self_reference")]));
     }
-    let mut q = tx.prepare(
-        "SELECT chapter_id FROM chapter_placements WHERE context_id=?1 ORDER BY
-            sort_key, chapter_id",
-    )?;
-    let order = q
-        .query_map([r.context.as_bytes()], |row| uuid(row, 0))?
-        .enumerate()
-        .map(|(i, id)| id.map(|id| (id, i)))
-        .collect::<rusqlite::Result<HashMap<_, _>>>()?;
+    let order = order(tx, r.context)?;
     if source == SpanSource::Submitted {
         for span in &r.spans {
             if let Some((Bound::Chapter(start), Bound::Chapter(end))) = span.between()

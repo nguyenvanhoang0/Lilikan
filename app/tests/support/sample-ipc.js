@@ -55,6 +55,10 @@ export function nodeClock(t) {
   };
 }
 
+// Khung Chính nhận quyền sửa thì đọc kèm bản đang viết (P-F46, ca 12c). Lượt đó không nhận quyền, không phải lượt mở.
+export const isWorkingProbe = ({ is_main_pane, workspace_key }) =>
+  !is_main_pane && workspace_key === null;
+
 export async function waitFor(condition, { turns = 200, describe } = {}) {
   // Nhường lượt cho IPC mà không tiến đồng hồ giả.
   for (let turn = 0; turn < turns; turn += 1) {

@@ -628,3 +628,39 @@ for (const embedded of [true, false]) {
     else expect(page.url()).toContain("#/settings/data");
   });
 }
+
+test("P-F88 the error report writes each failure as one readable line (20)", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const [report, clean] = await page.evaluate(async () => {
+    const { failureReport } =
+      await import("/src/lib/features/settings-general/failure-report.ts");
+    const line = (kind, code, duration_ms, ...at) => ({
+      kind,
+      code,
+      duration_ms,
+      recorded_utc_ms: new Date(2026, ...at).getTime(),
+    });
+    return [
+      [
+        line("save_recovered", "db.disk_full", 40_200, 11, 30, 21, 40),
+        line("save_unrecovered", "db.busy", 185_000, 11, 30, 23, 5),
+        line("backup_failed", "io.disk_full", 90, 11, 31, 0, 7),
+        line("restore_failed", "io.unreadable", 2_000, 11, 31, 8, 0),
+      ],
+      [],
+    ].map((failures) => failureReport("Lilikan 0.3.0", failures));
+  });
+  expect(report.split("\n")).toEqual([
+    "Lilikan 0.3.0",
+    "30/12 21:40 · chưa lưu được 40 giây rồi hết · db.disk_full",
+    "30/12 23:05 · chưa lưu được 3 phút, chưa hết khi đóng kho · db.busy",
+    "31/12 00:07 · sao lưu lỗi sau chưa tới 1 giây · io.disk_full",
+    "31/12 08:00 · phục hồi lỗi sau 2 giây · io.unreadable",
+  ]);
+  expect(clean.split("\n")).toEqual([
+    "Lilikan 0.3.0",
+    "Chưa có lần lưu, sao lưu hay phục hồi nào lỗi trong 14 ngày qua.",
+  ]);
+});
