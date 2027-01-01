@@ -251,18 +251,22 @@
   });
 
   // Đọc lại xong thì khối báo lỗi rời cây cùng nút Thử lại.
-  let reread = false;
-  function readAgain(run: (() => void) | undefined): void {
-    reread = true;
+  let reread: (() => unknown) | undefined;
+  function readAgain(
+    error: () => unknown,
+    run: (() => void) | undefined,
+  ): void {
+    reread = error;
     run?.();
   }
   $effect(() => {
     void [unread, wikiError, report];
-    if (!reread || !report) return;
+    if (!report || !reread || reread() !== undefined) return;
+    reread = undefined;
     const page = root?.ownerDocument;
-    if (page?.activeElement !== page?.body) return;
-    reread = false;
-    root?.querySelector<HTMLElement>("[data-arrange]")?.focus();
+    // Tác giả đã sang chỗ khác trong lúc chờ thì thôi.
+    if (page?.activeElement === page?.body)
+      root?.querySelector<HTMLElement>("[data-arrange]")?.focus();
   });
 
   // Chỉ báo xong sau khi kho đã nhận. Lượt hỏng hiện ở đầu cột; cột không còn mở thì báo bằng thông báo ngắn.
@@ -860,7 +864,7 @@
               <ErrorState
                 error={wikiError}
                 message={`${t("writing_checks.failed.wiki")} ${errorText(wikiError)}`}
-                onretry={() => readAgain(onrereadwiki)}
+                onretry={() => readAgain(() => wikiError, onrereadwiki)}
               />
             {/if}
             {#if section.note}
@@ -929,7 +933,7 @@
         <ErrorState
           error={unread}
           message={`${t("writing_checks.failed.dismissed")} ${errorText(unread)}`}
-          onretry={() => readAgain(onreread)}
+          onretry={() => readAgain(() => unread, onreread)}
         />
       </section>
     {:else if book.dismissed.length > 0}
