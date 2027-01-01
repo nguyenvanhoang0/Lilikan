@@ -24,6 +24,14 @@ pub mod v1 {
         pub to_chapter_id: Option<ChapterId>,
     }
 
+    /// Nhánh cần đọc cả mục ở Lưu trữ.
+    #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct UnitPlacesRequest {
+        /// Nhánh quy định thứ tự kể.
+        pub context_id: ContextId,
+    }
+
     /// ID cảnh cần đọc trong nhánh, từ 1 đến 500 ID mỗi lô.
     #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
     #[serde(deny_unknown_fields)]
@@ -66,6 +74,17 @@ pub mod v1 {
         pub chapter_id: Option<ChapterId>,
         /// ID cảnh nếu đơn vị là cảnh. Trống với chương chưa chia cảnh.
         pub scene_id: Option<Uuid>,
+    }
+
+    /// Mục trong dãy kể cả mục ở Lưu trữ còn giữ chỗ.
+    #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+    pub struct UnitPlace {
+        /// Mục đang dùng có đúng `index` của `narrative_units`. Mục ở Lưu trữ không chiếm chỗ: `index`
+        /// là chỗ nó sẽ đứng nếu chỉ mình nó được khôi phục, tức của đơn vị còn lại ngay sau nó.
+        #[serde(flatten)]
+        pub unit: NarrativeUnit,
+        /// Cảnh, Chương hay Quyển chứa nó đang ở Lưu trữ.
+        pub archived: bool,
     }
 
     fn deserialize_index<'de, D: Deserializer<'de>>(
@@ -163,6 +182,30 @@ pub mod v1 {
             tx: &Tx,
             request: NarrativeUnitsRequest,
         ) -> Result<Vec<NarrativeUnit>, AppError>;
+
+        /// Như `narrative_units` của cả nhánh, kèm mục ở Lưu trữ còn giữ chỗ, xếp theo chỗ cũ.
+        /// Mục đã xóa vĩnh viễn, đã tách khỏi mạch, cảnh đã cắt và cảnh ở Lưu trữ chưa có bản văn thì không có.
+        /// Chương đang dùng mà mọi cảnh ở Lưu trữ thì các cảnh ấy đứng trước đơn vị của chính Chương.
+        /// Cổng không hỗ trợ trả đúng các mục đang dùng.
+        fn unit_places(
+            &self,
+            tx: &Tx,
+            request: UnitPlacesRequest,
+        ) -> Result<Vec<UnitPlace>, AppError> {
+            let request = NarrativeUnitsRequest {
+                context_id: request.context_id,
+                from_chapter_id: None,
+                to_chapter_id: None,
+            };
+            let units = self.narrative_units(tx, request)?;
+            Ok(units
+                .into_iter()
+                .map(|unit| UnitPlace {
+                    unit,
+                    archived: false,
+                })
+                .collect())
+        }
 
         /// Đọc thông tin cảnh theo lô và gom ID thiếu vào `missing`.
         /// Bên cung cấp kiểm lô 1 đến 500 ID trước khi tra. Ngoài cận trả `input.invalid`.

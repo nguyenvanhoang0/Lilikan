@@ -44,13 +44,16 @@ fn malformed_records_are_rejected_before_any_write() {
     assert_eq!(records[0]["end_mode"], "scene");
     let take = [(c.id.sau, TakeIncoming)];
     let before = target.all();
-    let cases: [(&str, Break); 22] = [
+    let cases: [(&str, Break); 23] = [
         ("broken json", |r| r["value"] = json!("{\"t\":")),
         ("null value", |r| r["value"] = json!(null)),
         ("parsed value", |r| r["value"] = json!({"t": "text"})),
         ("missing value", |r| drop_field(r, "value")),
         ("missing removal time", |r| drop_field(r, "removed_utc_ms")),
         ("removal time is text", |r| r["removed_utc_ms"] = json!("9")),
+        ("removal reason is a number", |r| {
+            r["removed_reason_code"] = json!(9)
+        }),
         ("missing creation time", |r| {
             r["created_utc_ms"] = json!(null)
         }),
@@ -123,4 +126,27 @@ fn a_fact_of_another_kind_of_object_stops_the_backup() {
     let error = c.try_package().unwrap_err();
     assert_eq!(error.code, "io.unreadable");
     assert!(error.detail.unwrap().contains("profile_kind"));
+}
+
+// Nghiệm thu P-G71: 15e. Gói ghi trước phiếu này vắng trường lý do: nhận, và coi là không rõ.
+#[test]
+fn a_package_without_removal_reasons_is_read_as_unknown() {
+    let c = Case::new();
+    let mut records = c.records();
+    let facts = records.iter_mut().filter(|r| r["kind"] == "moc_fact_state");
+    for record in facts {
+        drop_field(record, "removed_reason_code");
+    }
+    let restored = c.restore(&forged(&c, records)).unwrap();
+    let count = |c: &Case, filter: &str| -> i64 {
+        c.one(
+            &format!(
+                "SELECT count(*) FROM moc_fact_states WHERE removed_utc_ms IS NOT NULL {filter}"
+            ),
+            &[],
+        )
+    };
+    assert_eq!(count(&c, "AND removed_reason_code='author'"), 1);
+    assert_eq!(count(&restored, ""), 1);
+    assert_eq!(count(&restored, "AND removed_reason_code IS NULL"), 1);
 }
