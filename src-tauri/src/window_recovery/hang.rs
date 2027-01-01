@@ -1,4 +1,4 @@
-//! Giao diện treo: hỏi, chờ, hỏi thêm một lượt rồi mới tự tải lại (P-G42).
+//! Giao diện treo: hỏi, chờ, hỏi thêm một lượt rồi mới tự mở lại (P-G42) ở cửa sổ mới (P-G51).
 //!
 //! Dùng chung tin hỏi và tin trả lời với `activation.rs`, nhưng không đưa cửa sổ lên và không mở hộp:
 //! WebView2 chỉ nói trang không phản hồi, trang đang bận vẫn trả lời khi rảnh.
@@ -38,6 +38,11 @@ impl Hang {
     /// Trang còn sống, đã được mở lại hoặc đang đóng: các mốc hẹn cũ hết hiệu lực.
     pub(super) fn close(&mut self) {
         self.0 = None;
+    }
+
+    #[cfg(all(test, windows))]
+    pub(super) fn is_open(&self) -> bool {
+        self.0.is_some()
     }
 }
 
@@ -98,8 +103,7 @@ impl Lifecycle {
         if !episode.last {
             return Some(Step::Ask(self.ask(now + grace, true)));
         }
-        self.webview_failed(false, automatic_reloads)
-            .map(Step::Recover)
+        self.page_hung(automatic_reloads).map(Step::Recover)
     }
 }
 
@@ -110,6 +114,7 @@ pub(super) fn listen<R: Runtime>(app: &AppHandle<R>) {
         app.listen(event, move |_| {
             if let Ok(mut state) = handle.state::<WindowRecovery>().lifecycle.lock() {
                 state.hang.close();
+                state.webview.page_answered();
             }
         });
     }
@@ -219,7 +224,7 @@ mod tests {
         }
     }
 
-    // Nghiệm thu P-G42 ca 10: giây 30 hỏi thêm, giây 33 mới tải lại; máy ngủ dậy trả lời được ở lượt thêm.
+    // Nghiệm thu P-G42 ca 10: giây 30 hỏi thêm, giây 33 mới mở lại; máy ngủ dậy trả lời được ở lượt thêm.
     #[test]
     fn g42_silence_reloads_only_after_one_more_question() {
         for answers in [false, true] {
@@ -242,7 +247,7 @@ mod tests {
             if answers {
                 assert!(step.is_none());
             } else {
-                assert!(matches!(step, Some(Step::Recover(Action::Reload(1)))));
+                assert!(matches!(step, Some(Step::Recover(Action::Recreate(1)))));
                 assert!(expire(&mut state, second, second.deadline).is_none());
             }
         }
@@ -253,14 +258,77 @@ mod tests {
     fn g42_hangs_share_the_crash_counter() {
         let mut state = Lifecycle::default();
         let start = Instant::now();
-        assert_eq!(hang_once(&mut state, start), Action::Reload(1));
+        assert_eq!(hang_once(&mut state, start), Action::Recreate(1));
+        state.webview.replacement_finished(true);
         // Dùng bình thường nhiều giờ, có trả lời câu hỏi khác.
         state.hang.close();
         assert_eq!(state.webview_failed(false, 2), Some(Action::Reload(2)));
         let later = start + LIMIT * 500;
         assert_eq!(hang_once(&mut state, later), Action::Dialog);
         assert!(state.hang_reported(later + LIMIT * 2, LIMIT).is_none());
+        assert_eq!(state.webview.retry(), Action::Recreate(3));
+    }
+
+    // Nghiệm thu P-G51 ca 2, 4: treo thì giữ trang đang mở; nút ở hộp sự cố mở trang đầu.
+    #[test]
+    fn g51_only_the_automatic_attempts_keep_the_page() {
+        let mut state = Lifecycle::default();
+        let start = Instant::now();
+        let page = tauri::Url::parse("http://tauri.localhost/#/studio/a/b").unwrap();
+        for attempt in [1, 2] {
+            assert_eq!(hang_once(&mut state, start), Action::Recreate(attempt));
+            assert!(state.webview.keeps_page());
+            state.webview.page = Some(page.clone());
+            // Đang thay cửa sổ: sự kiện của trang cũ không thành một lượt nữa.
+            assert!(state.hang_reported(start, LIMIT).is_none());
+            assert_eq!(state.webview_failed(false, 2), None);
+            state.webview.replacement_finished(true);
+            assert!(!state.webview.keeps_page());
+            assert_eq!(state.webview.page, None);
+        }
+        assert_eq!(hang_once(&mut state, start), Action::Dialog);
+        state.webview.page = Some(page);
+        assert_eq!(state.webview.retry(), Action::Recreate(3));
+        assert!(!state.webview.keeps_page());
+        assert_eq!(state.webview.page, None);
+        assert!(state.webview.keep_alive());
+    }
+
+    // Bất biến 1: trang hồi lại khi hộp sự cố còn mở thì nút ở hộp tải lại, để trang kịp lưu chữ vừa gõ.
+    #[test]
+    fn g51_a_page_that_recovers_behind_the_incident_window_is_reloaded() {
+        let mut state = Lifecycle::default();
+        for _ in 0..2 {
+            hang_once(&mut state, Instant::now());
+            // Câu trả lời muộn của trang cũ không hủy lượt thay cửa sổ đang chạy.
+            state.webview.page_answered();
+            assert!(state.webview.keeps_page());
+            state.webview.replacement_finished(true);
+        }
+        assert_eq!(hang_once(&mut state, Instant::now()), Action::Dialog);
+        state.webview.page_answered();
         assert_eq!(state.webview.retry(), Action::Reload(3));
+    }
+
+    // Trang treo rồi sập sau khi đã thay cửa sổ: sập vẫn tải lại như P-B16.
+    #[test]
+    fn g51_a_crash_after_a_replacement_still_reloads() {
+        let mut state = Lifecycle::default();
+        assert_eq!(hang_once(&mut state, Instant::now()), Action::Recreate(1));
+        state.webview.replacement_finished(true);
+        assert_eq!(state.webview_failed(false, 2), Some(Action::Reload(2)));
+    }
+
+    // Dựng cửa sổ thay không được: lượt thử kế vẫn mở trang đã đọc.
+    #[test]
+    fn g51_a_failed_replacement_keeps_the_page_for_the_next_attempt() {
+        let mut state = Lifecycle::default();
+        let page = tauri::Url::parse("http://tauri.localhost/#/search").unwrap();
+        hang_once(&mut state, Instant::now());
+        state.webview.page = Some(page.clone());
+        state.webview.replacement_finished(false);
+        assert_eq!(state.webview_failed(true, 2), Some(Action::Recreate(2)));
+        assert_eq!(state.webview.page, Some(page));
     }
 
     // Nghiệm thu P-G42 ca 12: sự kiện lặp trong một đợt không mở thêm câu hỏi hay dời hạn.
