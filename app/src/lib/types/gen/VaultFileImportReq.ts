@@ -8,7 +8,7 @@ import type { OpId } from "./OpId";
 /**
  * Yêu cầu nhập, đúng theo bản xem trước tác giả đã bấm.
  */
-export type FileImportRequest = { 
+export type VaultFileImportReq = { 
 /**
  * Cũng là ID việc nền và ID lượt nhập.
  */

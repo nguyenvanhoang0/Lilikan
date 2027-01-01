@@ -341,9 +341,10 @@ fn b17_desktop_child() {
                 app,
                 directory,
                 crate::state::HomeFolders::default(),
-                Box::new(move || Some(vault.clone())),
-                Box::new(|| None),
-                Box::new(|| None),
+                crate::state::Pickers {
+                    folder: Box::new(move || Some(vault.clone())),
+                    ..crate::state::Pickers::default()
+                },
                 started,
             )?;
             clock::publish(&adapter_ready);

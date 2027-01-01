@@ -16,7 +16,7 @@ pub use discard::{
 };
 pub use preview::{
     FileImportChapter, FileImportJump, FileImportLoss, FileImportNumbers, FileImportOption,
-    FileImportPreview, FileImportPreviewReq, vault_file_import_preview,
+    FileImportPreview, FileImportPreviewReq, FileImportQuoteStyle, vault_file_import_preview,
 };
 
 use std::{
@@ -181,7 +181,7 @@ impl FileImportDestination {
 /// Yêu cầu nhập, đúng theo bản xem trước tác giả đã bấm.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
-pub struct FileImportRequest {
+pub struct VaultFileImportReq {
     /// Cũng là ID việc nền và ID lượt nhập.
     pub op_id: OpId,
     pub files: Vec<FileImportSource>,
@@ -202,7 +202,7 @@ pub struct FileImportRequest {
 /// Mọi lỗi đều để kho như trước.
 pub fn vault_file_import(
     vault: &Vault,
-    request: &FileImportRequest,
+    request: &VaultFileImportReq,
     cancel: &AtomicBool,
     now: UtcMs,
 ) -> Result<JobStatus, AppError> {

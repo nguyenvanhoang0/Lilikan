@@ -42,6 +42,27 @@ use crate::{
 
 /// Hộp chọn thư mục kho. Bản chạy thật mở hộp thoại hệ điều hành; bộ thử cấp thư mục tạm.
 pub(crate) type FolderPicker = Box<dyn Fn() -> Option<PathBuf> + Send + Sync>;
+/// Hộp chọn một hay nhiều tệp; rỗng khi tác giả hủy.
+pub(crate) type FilesPicker = Box<dyn Fn() -> Option<Vec<PathBuf>> + Send + Sync>;
+
+/// Các hộp chọn của hệ điều hành, gắn khi khởi động ứng dụng. Mặc định hộp nào cũng như bị hủy.
+pub(crate) struct Pickers {
+    pub(crate) folder: FolderPicker,
+    pub(crate) zip: FolderPicker,
+    pub(crate) image: FolderPicker,
+    pub(crate) manuscripts: FilesPicker,
+}
+
+impl Default for Pickers {
+    fn default() -> Self {
+        Self {
+            folder: Box::new(|| None),
+            zip: Box::new(|| None),
+            image: Box::new(|| None),
+            manuscripts: Box::new(|| None),
+        }
+    }
+}
 
 /// Hai chỗ được phép đặt kho ở lần mở đầu tiên (P-E78). Rỗng thì không tự tạo kho.
 #[derive(Clone, Debug, Default)]
@@ -182,6 +203,7 @@ pub(crate) struct AppState {
     lifecycle: Mutex<()>,
     pick_zip: FolderPicker,
     pick_image: FolderPicker,
+    pick_manuscripts: FilesPicker,
     home_folders: HomeFolders,
     pub(crate) jobs: crate::jobs::Jobs,
     #[cfg(test)]
@@ -220,6 +242,7 @@ impl AppState {
             lifecycle: Mutex::new(()),
             pick_zip: Box::new(|| None),
             pick_image: Box::new(|| None),
+            pick_manuscripts: Box::new(|| None),
             home_folders: HomeFolders::default(),
             jobs: crate::jobs::Jobs::default(),
             #[cfg(test)]
@@ -294,6 +317,17 @@ impl AppState {
     pub(crate) fn with_image_picker(mut self, pick_image: FolderPicker) -> Self {
         self.pick_image = pick_image;
         self
+    }
+
+    /// Gắn hộp chọn các tệp bản thảo của hệ điều hành khi khởi động ứng dụng.
+    pub(crate) fn with_manuscript_picker(mut self, pick_manuscripts: FilesPicker) -> Self {
+        self.pick_manuscripts = pick_manuscripts;
+        self
+    }
+
+    /// Chọn một hay nhiều tệp bản thảo hoặc trả rỗng khi tác giả hủy.
+    pub(crate) fn pick_manuscripts(&self) -> Option<Vec<PathBuf>> {
+        (self.pick_manuscripts)()
     }
 
     /// Gắn thư mục của tài khoản khi khởi động ứng dụng; bộ thử cấp thư mục tạm.

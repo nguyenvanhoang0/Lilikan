@@ -3,6 +3,7 @@ import type { FileImportChapter } from "./FileImportChapter";
 import type { FileImportLoss } from "./FileImportLoss";
 import type { FileImportNumbers } from "./FileImportNumbers";
 import type { FileImportOption } from "./FileImportOption";
+import type { FileImportQuoteStyle } from "./FileImportQuoteStyle";
 import type { FileImportSource } from "./FileImportSource";
 import type { FileImportSplit } from "./FileImportSplit";
 
@@ -22,4 +23,8 @@ volumes_dropped: boolean, chapters: Array<FileImportChapter>, numbers: Array<Fil
 /**
  * Lựa chọn đã dùng để dựng `excerpt`.
  */
-drop_blank_paragraphs: boolean, };
+drop_blank_paragraphs: boolean, 
+/**
+ * Kiểu ngoặc kép tệp dùng nhiều hơn; trống khi không có ngoặc kép hoặc hai kiểu bằng nhau.
+ */
+quote_style: FileImportQuoteStyle | null, };

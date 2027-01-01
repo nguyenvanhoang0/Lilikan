@@ -25,6 +25,8 @@ use crate::{
     },
 };
 
+mod storage;
+
 const NOW: UtcMs = 1_000;
 
 struct Case {
@@ -70,9 +72,9 @@ impl Case {
     }
 
     /// Yêu cầu nhập đúng như bản xem trước đề sẵn.
-    fn request(&self, paths: &[String], destination: FileImportDestination) -> FileImportRequest {
+    fn request(&self, paths: &[String], destination: FileImportDestination) -> VaultFileImportReq {
         let preview = self.preview(paths, Some(destination.clone()));
-        FileImportRequest {
+        VaultFileImportReq {
             op_id: OpId::new(),
             files: preview.files,
             split: preview.split,
@@ -83,7 +85,7 @@ impl Case {
         }
     }
 
-    fn run(&self, request: &FileImportRequest) -> Result<Value, AppError> {
+    fn run(&self, request: &VaultFileImportReq) -> Result<Value, AppError> {
         vault_file_import(self.vault(), request, &AtomicBool::new(false), NOW)
             .map(|status| status.receipt.unwrap())
     }
@@ -554,6 +556,27 @@ fn blank_lines_follow_the_preview() {
     }
 }
 
+// Nghiệm thu P-G35, MD-360: kiểu ngoặc kép có nhiều hơn, tính chung mọi tệp; không rõ thì để trống.
+#[test]
+fn tells_which_quotes_the_files_use() {
+    let case = Case::new();
+    let straight = case.file("1.txt", "\"Về đi!\" Sáu nói. \"Khuya rồi.\"\n");
+    let curly = case.file("2.txt", "“Chưa.” Hạnh ngồi yên.\n");
+    let more_curly = case.file("3.txt", "“Một.” “Hai.”\n");
+    let none = case.file("4.txt", "Nước ròng, 'lặng' và «êm».\n");
+    let style = |paths: &[&String]| {
+        let paths: Vec<_> = paths.iter().map(|path| (*path).clone()).collect();
+        case.preview(&paths, None).quote_style
+    };
+    assert_eq!(
+        style(&[&straight, &curly]),
+        Some(FileImportQuoteStyle::Straight)
+    );
+    assert_eq!(style(&[&curly, &none]), Some(FileImportQuoteStyle::Curly));
+    assert_eq!(style(&[&straight, &more_curly]), None);
+    assert_eq!(style(&[&none]), None);
+}
+
 // Nghiệm thu P-G35, ca 8, 9: ngắt ở đâu kho cũng như trước; gửi lại cùng mã thì đúng một lượt.
 #[test]
 fn an_interrupted_import_leaves_nothing_behind() {
@@ -581,11 +604,20 @@ fn an_interrupted_import_leaves_nothing_behind() {
     assert_eq!(case.run(&request).unwrap(), receipt);
     assert_eq!(case.rows(), after);
     // Tệp mất trước khi đọc.
-    let missing = FileImportRequest {
+    let missing = VaultFileImportReq {
         op_id: OpId::new(),
         ..request
     };
     assert!(case.run(&missing).unwrap_err().code.starts_with("io."));
+    assert_eq!(case.rows(), after);
+    // Tệp thứ hai mất sau khi tệp thứ nhất đã đọc xong.
+    let paths = [
+        case.file("1.md", &book(1..=2)),
+        case.file("2.md", &book(3..=4)),
+    ];
+    let request = case.request(&paths, new_story());
+    fs::remove_file(&paths[1]).unwrap();
+    assert!(case.run(&request).unwrap_err().code.starts_with("io."));
     assert_eq!(case.rows(), after);
 }
 

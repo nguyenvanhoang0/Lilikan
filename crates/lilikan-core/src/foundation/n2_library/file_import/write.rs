@@ -7,7 +7,7 @@ use serde_json::json;
 use uuid::Uuid;
 
 use super::{
-    FileImportDestination, FileImportKind, FileImportRequest, check_cancel,
+    FileImportDestination, FileImportKind, VaultFileImportReq, check_cancel,
     plan::{Prepared, limited},
 };
 use crate::{
@@ -74,7 +74,7 @@ struct Created {
 
 pub(super) fn write(
     tx: &Transaction<'_>,
-    request: &FileImportRequest,
+    request: &VaultFileImportReq,
     prepared: &Prepared,
     cancel: &AtomicBool,
     now: UtcMs,
@@ -268,7 +268,7 @@ fn set_unnumbered(
 
 fn record_receipt(
     tx: &Transaction<'_>,
-    request: &FileImportRequest,
+    request: &VaultFileImportReq,
     prepared: &Prepared,
     (story_id, created): (StoryId, &Created),
     now: UtcMs,

@@ -5,6 +5,7 @@ use std::collections::HashSet;
 use rusqlite::{OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
+use ts_rs::TS;
 use uuid::Uuid;
 
 use super::write::{ImportedItems, read_receipt};
@@ -28,13 +29,15 @@ use crate::{
 };
 
 /// Bỏ lượt nhập `import_id` (`op_id` của `vault_file_import`).
-#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
 pub struct VaultFileImportDiscardReq {
     pub op_id: OpId,
     pub import_id: OpId,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
 pub struct VaultFileImportDiscardRes {}
 
 /// Đưa các Quyển, Chương, bản thảo của lượt nhập vào Lưu trữ; mục tác giả đã tự cất thì để nguyên.

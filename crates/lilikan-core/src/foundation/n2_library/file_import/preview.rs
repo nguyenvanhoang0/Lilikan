@@ -13,7 +13,10 @@ use crate::{
     common::error::AppError,
     foundation::{
         n1_vault::{
-            manuscript::{Loss, blank_paragraphs, split_files_by, suggest_split_files},
+            manuscript::{
+                Loss, QuoteStyle, blank_paragraphs, main_quote_style, split_files_by,
+                suggest_split_files,
+            },
             storage::{DbFile, Vault},
         },
         n2_library::{chapter::read_chapters, storage::story_context},
@@ -94,6 +97,24 @@ pub struct FileImportLoss {
     pub count: u64,
 }
 
+/// Mã của thiết lập `ed.quote_style`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum FileImportQuoteStyle {
+    Curly,
+    Straight,
+}
+
+impl From<QuoteStyle> for FileImportQuoteStyle {
+    fn from(style: QuoteStyle) -> Self {
+        match style {
+            QuoteStyle::Curly => Self::Curly,
+            QuoteStyle::Straight => Self::Straight,
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct FileImportPreview {
@@ -112,6 +133,8 @@ pub struct FileImportPreview {
     pub suggest_drop_blank: bool,
     /// Lựa chọn đã dùng để dựng `excerpt`.
     pub drop_blank_paragraphs: bool,
+    /// Kiểu ngoặc kép tệp dùng nhiều hơn; trống khi không có ngoặc kép hoặc hai kiểu bằng nhau.
+    pub quote_style: Option<FileImportQuoteStyle>,
 }
 
 /// Đọc và tách các tệp. Lỗi như [`vault_file_import`](super::vault_file_import), trừ `conflict.*`.
@@ -233,6 +256,7 @@ pub fn vault_file_import_preview(
         has_blank_paragraphs: blanks.present,
         suggest_drop_blank: blanks.suggest_drop,
         drop_blank_paragraphs: drop_blank,
+        quote_style: main_quote_style(&batch.files).map(Into::into),
     })
 }
 

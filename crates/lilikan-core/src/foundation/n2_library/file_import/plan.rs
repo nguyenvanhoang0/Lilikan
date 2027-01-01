@@ -4,7 +4,7 @@ use std::{collections::HashMap, path::Path, sync::atomic::AtomicBool};
 
 use sha2::{Digest, Sha256};
 
-use super::{FileImportKind, FileImportRequest, check_cancel};
+use super::{FileImportKind, VaultFileImportReq, check_cancel};
 use crate::{
     common::error::AppError,
     foundation::{
@@ -77,7 +77,7 @@ impl Batch {
     /// Dựng, kiểm và nén nội dung của từng mục được chọn.
     pub(super) fn prepare(
         &self,
-        request: &FileImportRequest,
+        request: &VaultFileImportReq,
         cancel: &AtomicBool,
     ) -> Result<Prepared, AppError> {
         let split = split_files_by(&self.files, request.split.clone().into())?;
@@ -148,7 +148,7 @@ impl Batch {
 
 fn groups(
     split: &Split,
-    request: &FileImportRequest,
+    request: &VaultFileImportReq,
     keep_volumes: bool,
 ) -> Result<Vec<Group>, AppError> {
     let mut edits = HashMap::new();

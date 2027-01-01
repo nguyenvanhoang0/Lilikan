@@ -16,6 +16,7 @@ mod numbers;
 mod plain;
 mod plan;
 mod prefix;
+mod quotes;
 mod split;
 mod suggest;
 mod word;
@@ -39,6 +40,7 @@ pub use content::{
 };
 pub use model::{Loss, Manuscript, ManuscriptFormat, Report};
 pub use numbers::{NumberJump, SourceNumber, VolumeNumbers};
+pub use quotes::{QuoteStyle, main_quote_style};
 pub use split::{
     ChapterKind, Split, SplitBy, SplitChapter, SplitVolume, split, split_files, split_files_by,
 };

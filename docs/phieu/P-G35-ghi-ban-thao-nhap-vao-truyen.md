@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Nhập bản thảo, Thư viện, Tìm kiếm, Sản lượng.
 - **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 31/12 theo mô phỏng [#1542](https://github.com/nguyenvanhoang0/Lilikan/pull/1542). TL sửa 31/12 theo câu hỏi của người làm P-G34 (#1461). TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 13:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1318-nhap-xuat.md), MD-270, MD-271. TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). Chủ dự án chốt 31/12 16:06 (câu 43). TL sửa 31/12 theo mô phỏng [#1622](https://github.com/nguyenvanhoang0/Lilikan/pull/1622). TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md). TL sửa 1/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0430.md). TL sửa 1/1 theo [kiểm định mã nguồn 1/1 7:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0748.md).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9), Hợp đồng · **Mô phỏng** #1622 đã duyệt 31/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9), Hợp đồng · **Mô phỏng** #1622 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-G34](P-G34-doc-tep-word-va-tach-chuong.md) đã gộp #1461); **Mở khóa** [P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)
 
 ## Mục lục đọc
@@ -90,14 +90,14 @@ Chọn tệp Word 60 Chương, xem trước, bấm Nhập: vài giây sau Truy�
 ## Tiến độ
 
 - [x] Đọc tệp: ca 5b, 5c (phần đọc), 7c, 7d; bộ đếm tiếng đọc tệp ca mẫu của editor
-- [x] Lõi: xem trước, ghi vào kho, bỏ lượt nhập (ca 1 đến 9, 13; phần đích ở Lưu trữ của ca 10)
-- [ ] Lõi: ca 11 (tìm, sao lưu), ca 10 kho chỉ đọc, ca 12 phần khung khác chờ khóa, ca 8 hết đĩa
-- [ ] Ba lệnh, hộp chọn nhiều tệp, hợp đồng, dòng ở đặc tả 02/12 §6
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Lõi: xem trước, ghi vào kho, bỏ lượt nhập
+- [x] Ca kho chỉ đọc, hết đĩa, khung khác chờ khóa, tìm và sao lưu
+- [x] Ba lệnh, hộp chọn nhiều tệp, hợp đồng, dòng ở đặc tả 02/12 §6
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 8 ngắt ở trước, giữa và sau lượt ghi.
+- [x] Mọi ca của Bảng ca; ca 8 ngắt ở trước, giữa và sau lượt ghi.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -106,44 +106,36 @@ Giao diện ([P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)).
 
 ## Bàn giao
 
-**Dừng giữa chừng 1/1, phiên 010423-22565**, vì ngữ cảnh đã quá mốc 150k. Đã đọc 8/8. Lõi chạy được, **chưa có lệnh Tauri nào**, chưa xin duyệt.
+Đã đọc 8/8. Lõi ở `n2_library/file_import/`, ba lệnh ở `src-tauri/src/import_export.rs`. Bảng ca → bộ thử ở thân PR.
 
-**Đã xong**
+**Điểm nối cho P-F66**
 
-- Đọc tệp (phiên 010223-14748): ca 5b, 5c, 7c, 7d, bộ đếm tiếng.
-- `n2_library/file_import/`: `vault_file_import_preview`, `vault_file_import`, `vault_file_import_discard`. Đọc, kiểm, nén ngoài giao dịch; ghi bằng `run_job` với đúng một lô.
-
-| Ca | Bộ thử ở `file_import/tests.rs` |
-|---|---|
-| 1, 13 | `imports_sixty_chapters_into_a_new_story` |
-| 2, 3, 6 | `places_chapters_at_every_destination` |
-| 4, 4b, 4c | `keeps_or_drops_the_volumes_of_the_file` |
-| 4d | `discards_exactly_what_the_import_made`, `refuses_to_discard_touched_items` |
-| 5, 7, 7b | `writes_what_the_author_changed` |
-| 5c | `blank_lines_follow_the_preview` |
-| 8, 9 | `an_interrupted_import_leaves_nothing_behind`, `cancelling_between_chapters_rolls_back` |
-| 10 (Lưu trữ), bất biến 3 | `refuses_a_changed_file_and_an_archived_story` |
-| 12 | `writes_three_thousand_chapters`, chạy tay: đọc và nén 0,34 giây, giữ khóa ghi 1,26 giây |
-
-Hàm mới nên các ca này không biên dịch được trên mã cũ.
-
-**Phiên kế**
-
-1. `src-tauri`: ba lệnh và hộp chọn nhiều tệp ở `state.rs`, `main.rs`. `Jobs::start` như `vault_import`, `identity` là cả yêu cầu. Xong việc thì gọi `fill_wiki_defaults`, `recheck_stories`. Lệnh bỏ lượt nhập truyền `VOLUME`, `NARRATIVE` của `module_hooks`. `FileImportPreviewReq` và `VaultFileImportDiscard{Req,Res}` chưa xuất kiểu TS, vì `check_generated_ts.py` đòi lệnh có trước.
-2. `lenh_nen_v0.toml`, dòng ở đặc tả 02/12 §6.
-3. Các ca còn thiếu ở Tiến độ.
+- `vault_file_import_preview`: `paths: null` thì mở hộp chọn, trả `ready` hoặc `cancelled`. Đổi cách tách, đổi đích thì gọi lại với `files[].path`.
+- `vault_file_import`: gửi lại `files`, `split`, `drop_blank_paragraphs` của bản xem trước. Lỗi của lượt (`conflict.stale`, `vault.read_only`, `io.*`) đến qua `vault_job_status`, không phải từ lệnh.
+- `item_count` đếm cả bản thảo. Biên nhận chỉ có Chương đầu; «Mở Chương cuối» lấy từ `lib_chapter_list`.
+- `quote_style` là `curly`, `straight` hoặc `null`, cùng mã với `ed.quote_style`.
 
 **Cách làm cần người duyệt để ý**
 
-- Bỏ lượt nhập: mỗi Quyển, mỗi Chương và bản thảo ngoài Quyển là một mục Lưu trữ riêng, trong cùng giao dịch. Truyện mới thì còn lại Truyện trống, vì chưa có đường lưu trữ Truyện. Quyển trống bị xóa như luật sẵn có.
+- Bỏ lượt nhập: mỗi Quyển, mỗi Chương và bản thảo ngoài Quyển là một mục Lưu trữ, cùng một giao dịch. Truyện mới thì còn lại Truyện trống, vì chưa có đường lưu trữ Truyện. Bản thảo của lượt đang mở để viết thì `conflict.edit_rights`.
 - «Phần đầu» của một Quyển thành bản thảo trong Quyển đó; ngoài Quyển thì ở cấp Truyện.
 - Gộp Chương giữ dòng tên của Chương bị gộp thành đoạn chữ.
-- Ngoài Phạm vi sửa: `n6_framework/configuration/` tách `set_scope_setting` chạy trong giao dịch của bên gọi, để ghi ngôn ngữ của Truyện mới qua đúng chủ.
-- P-F13, P-G69 chưa gộp: ngoại truyện là Chương thường, số của Chương đầu để bên gộp sau nối.
+- Bốn hộp chọn gom vào `state::Pickers`, vì `setup_desktop` đã đủ bảy tham số.
 
-**Đọc ngoài mục lục:** `manuscript/`, `n4_versions/{mod,content,storage,create}.rs`, `n2_library/{story,volume,narrative,structure,storage,archive_commands}.rs`, `n1_vault/archive.rs`, để nối đường ghi và Lưu trữ.
+**Ngoài Phạm vi sửa**
 
-**Câu hỏi cho TL**
+- `n6_framework/configuration/` tách `set_scope_setting` chạy trong giao dịch của bên gọi, để ghi ngôn ngữ của Truyện mới qua đúng chủ.
+- Hai chỗ gọi `setup_desktop` chỉ chạy trên Windows: `window_recovery/windows/environment.rs`, `tests/reopen/fixture.rs`. Chưa biên dịch được ở máy Linux, chờ CI Windows.
 
-1. Số ở tên tệp («12 - Bến sớm») có tính là số gốc để báo trùng, báo nhảy không? Đang không tính.
-2. Bỏ lượt nhập 60 Chương ngoài Quyển hiện thành 60 mục ở Lưu trữ. Có cần gom thành một mục không? Gom thì đường khôi phục Chương hiện có phải sửa.
+**Quyết định TL 1/1 ([#1797](https://github.com/nguyenvanhoang0/Lilikan/pull/1797))**
+
+- Số ở tên tệp không tính là số gốc; 60 mục ở Lưu trữ là được, miễn một lượt đưa cả 60 đi: đã có ca.
+- Thêm `quote_style` (MD-360). Ghi kiểu ngoặc vào Truyện để P-G69.
+
+**Để bên gộp sau nối:** P-F13 (ngoại truyện đang là Chương thường), P-G69 (số của Chương đầu, kiểu ngoặc).
+
+**Đọc ngoài mục lục:** `manuscript/`, `n4_versions/`, `n2_library/{story,volume,narrative,structure,storage,archive_commands}.rs`, `n1_vault/archive.rs`, `jobs.rs` của adapter, để nối đường ghi, Lưu trữ và việc nền.
+
+**Câu hỏi cho TL:** không còn.
+
+**Tiêu hao:** ba phiên; phần trăm hạn mức không đo được.

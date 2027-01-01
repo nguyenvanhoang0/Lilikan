@@ -39,7 +39,7 @@ use lilikan_core::{
 use tauri::Manager;
 use tauri_plugin_dialog::DialogExt;
 
-use crate::state::{AppState, FolderPicker, HomeFolders};
+use crate::state::{AppState, HomeFolders, Pickers};
 
 const DEFAULTS: &str = include_str!("../../docs/phat-trien/sqlite/tham_so_mac_dinh.toml");
 
@@ -100,6 +100,9 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         import_export::vault_export,
         import_export::vault_import_preview,
         import_export::vault_import,
+        import_export::vault_file_import_preview,
+        import_export::vault_file_import,
+        import_export::vault_file_import_discard,
         image::lib_image_import,
         image::lib_image_list,
         image::lib_image_read,
@@ -416,15 +419,14 @@ fn setup_desktop<R: tauri::Runtime>(
     app: &tauri::App<R>,
     directory: PathBuf,
     home_folders: HomeFolders,
-    pick_folder: FolderPicker,
-    pick_zip: FolderPicker,
-    pick_image: FolderPicker,
+    pickers: Pickers,
     started: Instant,
 ) -> Result<(), AppError> {
     // Đọc kết cục lần trước trước khi luồng ghi tạo dòng cho lần chạy mới.
-    let state = AppState::new(directory, pick_folder, None)
-        .with_zip_picker(pick_zip)
-        .with_image_picker(pick_image)
+    let state = AppState::new(directory, pickers.folder, None)
+        .with_zip_picker(pickers.zip)
+        .with_image_picker(pickers.image)
+        .with_manuscript_picker(pickers.manuscripts)
         .with_home_folders(home_folders);
     if let Ok(mut recorder) = state.lock_recorder() {
         // Còn lại: B05-Q3, chưa có khóa bật tắt chẩn đoán; không mở được bộ ghi vẫn viết được.
@@ -487,14 +489,30 @@ fn main() -> Result<(), AppError> {
                     .blocking_pick_file()
                     .and_then(|file| file.into_path().ok())
             });
+            let handle = app.handle().clone();
+            let pick_manuscripts = Box::new(move || {
+                let files = handle
+                    .dialog()
+                    .file()
+                    .add_filter("Bản thảo (.docx, .md, .txt)", &["docx", "md", "txt"])
+                    .blocking_pick_files()?;
+                // Một tệp không có đường dẫn trên máy thì bỏ cả lượt chọn, không âm thầm nhập thiếu.
+                files
+                    .into_iter()
+                    .map(|file| file.into_path().ok())
+                    .collect()
+            });
             let window_memory = window_state::WindowMemory::load(&directory)?;
             setup_desktop(
                 app,
                 directory,
                 home_folders,
-                pick_folder,
-                pick_zip,
-                pick_image,
+                Pickers {
+                    folder: pick_folder,
+                    zip: pick_zip,
+                    image: pick_image,
+                    manuscripts: pick_manuscripts,
+                },
                 started,
             )?;
             app.manage(window_memory);
