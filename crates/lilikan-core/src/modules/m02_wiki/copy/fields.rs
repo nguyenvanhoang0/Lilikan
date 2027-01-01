@@ -1,12 +1,16 @@
 //! Ánh xạ định nghĩa, tùy chọn và đích tham chiếu trong giao dịch sao chép.
 use super::super::{
+    PROFILE_KIND,
     definition::{ValueKind, read_definition},
+    lifecycle::resolve_profile_in,
+    profile::{ProfileHead, read_head},
+    scope::TARGETS,
     wiki_reader::VISIBLE,
 };
-use super::{Copy, Omissions, OmittedField, OmittedRef};
+use super::{Copy, Omissions, OmittedField};
 use crate::common::error::AppError;
 use rusqlite::{OptionalExtension, params};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use uuid::Uuid;
 
 impl Copy<'_> {
@@ -153,22 +157,17 @@ impl Copy<'_> {
             ))
         })? {
             let (target, kind, keep, title) = row?;
-            let new = if target == self.source {
-                self.id
-            } else if keep {
-                target
-            } else {
-                if !report
-                    .omitted_refs
-                    .iter()
-                    .any(|omitted| omitted.id == target)
-                {
-                    report.omitted_refs.push(OmittedRef {
-                        id: target,
-                        title: title.unwrap_or_default(),
-                    });
+            let new = match self.destination(target, &kind)? {
+                Destination::One(own) => own,
+                Destination::Same if keep => target,
+                Destination::Same => {
+                    report.omit(target, title.unwrap_or_default());
+                    continue;
                 }
-                continue;
+                Destination::Many(shared) => {
+                    report.omit(shared.id, shared.title);
+                    continue;
+                }
             };
             self.tx.execute(
                 "INSERT INTO wiki_attribute_refs(attribute_id, position, target_id,
@@ -179,4 +178,66 @@ impl Copy<'_> {
         }
         Ok(())
     }
+
+    /// Nơi trường của bản sao trỏ tới. Truyện đã có đúng một bản riêng của hồ sơ Dùng chung thì theo
+    /// bản riêng đó; có nhiều bản thì không đoán tác giả muốn bản nào (P-G82).
+    fn destination(&self, target: Uuid, kind: &str) -> Result<Destination, AppError> {
+        if kind != PROFILE_KIND {
+            return Ok(Destination::Same);
+        }
+        let current = resolve_profile_in(self.tx, target)?;
+        if current == self.source {
+            return Ok(Destination::One(self.id));
+        }
+        let own = self.own_copies(current)?;
+        Ok(match own.len() {
+            0 => Destination::Same,
+            1 => own
+                .first()
+                .copied()
+                .map_or(Destination::Same, Destination::One),
+            _ => Destination::Many(read_head(self.tx, current)?),
+        })
+    }
+
+    /// Các bản riêng đang dùng của Truyện được chép thẳng từ một hồ sơ Dùng chung, theo các lượt gộp ở
+    /// cả hai phía.
+    fn own_copies(&self, shared: Uuid) -> Result<BTreeSet<Uuid>, AppError> {
+        let copies = self
+            .tx
+            .prepare(&format!(
+                "{TARGETS} SELECT p.dest_object_id FROM provenance p
+                 JOIN objects dest ON dest.object_id = p.dest_object_id AND dest.kind = ?3
+                 JOIN objects source ON source.object_id = ?2 AND source.presence = 'present'
+                     AND source.lifecycle <> 'purged_stub'
+                 JOIN scopes library ON library.scope_id = source.owner_scope_id
+                     AND library.scope_kind = 'library'
+                 WHERE p.operation_kind = 'copy' AND p.source_object_id IN targets
+                   AND dest.owner_scope_id = ?1"
+            ))?
+            .query_map(
+                params![self.story.as_bytes(), shared.as_bytes(), PROFILE_KIND],
+                |row| row.get(0).map(Uuid::from_bytes),
+            )?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        let mut in_use = self.tx.prepare(
+            "SELECT 1 FROM objects WHERE object_id = ?1 AND lifecycle = 'active'
+             AND presence = 'present'",
+        )?;
+        let mut own = BTreeSet::new();
+        for copy in copies {
+            let current = resolve_profile_in(self.tx, copy)?;
+            if in_use.exists([current.as_bytes()])? {
+                own.insert(current);
+            }
+        }
+        Ok(own)
+    }
+}
+
+enum Destination {
+    /// Không có bản riêng nào để trỏ sang.
+    Same,
+    One(Uuid),
+    Many(ProfileHead),
 }

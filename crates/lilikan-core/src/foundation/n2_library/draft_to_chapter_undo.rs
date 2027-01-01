@@ -127,7 +127,7 @@ pub fn lib_draft_to_chapter_undo(
         let sequence =
             Sequence::capture(tx, origin.story, origin.context, req.op_id, now, narrative)?;
         let returning = plan_return(tx, req.target_op_id, &origin)?;
-        remove_chapter(tx, req.op_id, &origin, references, now)?;
+        remove_chapter(tx, req.op_id, &origin, now)?;
         let mut changes = vec![Change {
             object_id: origin.chapter.0,
             kind: "chapter",
@@ -311,28 +311,20 @@ fn has_extra_docs(conn: &Connection, origin: &Origin, created_by: OpId) -> Resul
     )?)
 }
 
-/// Xóa các hàng của Chương, giữ dòng sổ đối tượng làm dấu. Còn hàng thì gói sao lưu dựng lại Chương trống.
+/// Gỡ tài liệu khỏi Chương rồi bỏ Chương. Hàng của Chương ở lại dưới dấu đã bỏ: lịch sử và mục của mô-đun đến
+/// sau bằng gói còn khóa ngoại tới nó. Ra khỏi Quyển để Quyển trống vẫn là Quyển trống.
 fn remove_chapter(
     tx: &Transaction<'_>,
     op_id: OpId,
     origin: &Origin,
-    hooks: &[&dyn DraftReferenceHook],
     now: UtcMs,
 ) -> Result<(), AppError> {
-    for hook in hooks {
-        hook.forget_chapter(tx, origin.chapter)?;
-    }
-    for table in [
-        "work_progress",
-        "chapter_docs",
-        "chapter_placements",
-        "chapters",
-    ] {
-        tx.execute(
-            &format!("DELETE FROM {table} WHERE chapter_id = ?1"),
-            [origin.chapter.to_bytes()],
-        )?;
-    }
+    let id = [origin.chapter.to_bytes()];
+    tx.execute("DELETE FROM chapter_docs WHERE chapter_id = ?1", id)?;
+    tx.execute(
+        "UPDATE chapter_placements SET volume_id = NULL WHERE chapter_id = ?1",
+        id,
+    )?;
     let chapter = (origin.chapter.0, "chapter");
     purge_objects(tx, op_id, origin.story.0, chapter, &[], now)
 }

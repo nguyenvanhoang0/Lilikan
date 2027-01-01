@@ -144,6 +144,35 @@ impl Desk {
             draft: self.draft.clone(),
         }
     }
+    /// Máy thứ ba, kho còn trống nhập gói của Truyện.
+    fn newcomer(&self) -> Self {
+        let root = tempfile::tempdir().unwrap();
+        let folder = root.path().join("vault");
+        std::fs::create_dir(&folder).unwrap();
+        let app = Harness::with_picker(&root.path().join("data"), Some(folder));
+        app.open_vault();
+        let (job, package) = (Uuid::new_v4(), self.backup());
+        app.call(
+            "vault_import_preview",
+            json!({"op_id":job,"package_path":package}),
+        );
+        app.call(
+            "vault_import",
+            json!({"op_id":job,"package_path":package,"decisions":{},"allow_partial":true}),
+        );
+        let done = finish(&app, job);
+        assert_eq!(done["phase"], "done", "{done}");
+        Self {
+            case: Case {
+                app,
+                root,
+                chapters: self.case.chapters.clone(),
+                scenes: self.case.scenes.clone(),
+                ..self.case
+            },
+            draft: self.draft.clone(),
+        }
+    }
     /// Mọi hàng của mọi bảng trong kho.
     fn everything(&self) -> Vec<(String, Vec<Vec<Stored>>)> {
         let names = self
@@ -575,7 +604,9 @@ fn a_package_with_pins_arrives_after_the_undo() {
                     );
                     assert_eq!(preview["status"], "ready", "{module}: {preview}");
                     let mut decisions = serde_json::Map::new();
-                    decisions.insert(d.draft.as_str().unwrap().into(), json!(decision));
+                    for id in [&d.draft, &json!(d.case.story)] {
+                        decisions.insert(id.as_str().unwrap().into(), json!(decision));
+                    }
                     d.case.app.call(
                         "vault_import",
                         json!({"op_id":job,"package_path":package,"decisions":decisions,"allow_partial":true}),
@@ -583,8 +614,14 @@ fn a_package_with_pins_arrives_after_the_undo() {
                     let done = finish(&d.case.app, job);
                     assert_eq!(done["phase"], "done", "{module} {decision}: {done}");
                     assert_eq!(d.place(&d.draft), place, "{module}");
+                    // Kho có mục trỏ tới Chương đã bỏ vẫn sao lưu và phục hồi được.
+                    assert_eq!(d.twin().place(&d.draft), place, "{module}");
+                    assert_eq!(d.newcomer().place(&d.draft), place, "{module}");
                     assert_eq!(
-                        d.case.number("SELECT count(*) FROM chapters"),
+                        d.case.number(
+                            "SELECT count(*) FROM chapters JOIN objects ON object_id=chapter_id
+                             WHERE lifecycle='active'"
+                        ),
                         i64::try_from(d.case.chapters.len()).unwrap(),
                         "{module}"
                     );

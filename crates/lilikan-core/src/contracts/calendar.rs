@@ -172,6 +172,13 @@ pub mod v1 {
         pub start_world_min: Option<f64>,
         /// Giờ cuối theo phút thế giới, nếu đã đặt.
         pub end_world_min: Option<f64>,
+        /// Độ dài, theo phút, của bậc nhỏ nhất đã nhập ở giờ đầu: chỉ biết năm thì là cả năm đó.
+        /// Trống là chính xác tới phút hoặc chưa có giờ.
+        #[serde(default)]
+        pub start_length_min: Option<f64>,
+        /// Như trên, cho giờ cuối đã đặt.
+        #[serde(default)]
+        pub end_length_min: Option<f64>,
         /// Mức xác nhận của vị trí.
         pub placement: EventPlacement,
         /// ID các cảnh kể lại sự kiện.
@@ -199,6 +206,13 @@ pub mod v1 {
         pub start_world_min: Option<f64>,
         /// Giờ cuối theo phút thế giới, nếu đã đặt.
         pub end_world_min: Option<f64>,
+        /// Độ dài, theo phút, của bậc nhỏ nhất đã nhập ở giờ đầu: chỉ biết năm thì là cả năm đó.
+        /// Trống là chính xác tới phút hoặc chưa có giờ.
+        #[serde(default)]
+        pub start_length_min: Option<f64>,
+        /// Như trên, cho giờ cuối đã đặt.
+        #[serde(default)]
+        pub end_length_min: Option<f64>,
     }
 
     /// Mỗi danh sách theo thứ tự gặp đầu, không lặp ID.

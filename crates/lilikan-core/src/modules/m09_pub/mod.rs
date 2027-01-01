@@ -9,6 +9,7 @@ pub use codec::PubPackageCodec;
 mod corrections;
 mod draft_references;
 pub use draft_references::PublicationReferences;
+mod edited;
 mod language;
 mod marks;
 mod progress;

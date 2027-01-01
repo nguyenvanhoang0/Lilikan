@@ -57,18 +57,7 @@ pub fn unreference_profile(vault: &Vault, story: Uuid, id: Uuid) -> Result<(), A
     vault.write(DbFile::Workspace, |tx| {
         require_story(tx, story)?;
         let current = resolve_profile_in(tx, id)?;
-        // N2 giữ ID lúc thêm, còn bên gọi có thể chỉ biết ID sau nhiều lần gộp.
-        let stored = tx
-            .prepare(&format!(
-                "{TARGETS}
-            SELECT object_id FROM scope_shared_refs
-            WHERE using_scope_id = ?1 AND object_id IN targets AND object_kind = ?3"
-            ))?
-            .query_map(
-                params![story.as_bytes(), current.as_bytes(), PROFILE_KIND],
-                |row| row.get(0).map(Uuid::from_bytes),
-            )?
-            .collect::<rusqlite::Result<Vec<_>>>()?;
+        let stored = stored_references(tx, story, current)?;
         if stored.is_empty() {
             return Ok(());
         }
@@ -93,6 +82,25 @@ pub fn unreference_profile(vault: &Vault, story: Uuid, id: Uuid) -> Result<(), A
         }
         Ok(())
     })
+}
+
+/// ID mà N2 đang giữ cho quan hệ của Truyện với hồ sơ hiện hành. N2 giữ ID lúc thêm, còn bên gọi có
+/// thể chỉ biết ID sau nhiều lần gộp.
+pub(super) fn stored_references(
+    conn: &Connection,
+    story: Uuid,
+    current: Uuid,
+) -> Result<Vec<Uuid>, AppError> {
+    Ok(conn
+        .prepare(&format!(
+            "{TARGETS} SELECT object_id FROM scope_shared_refs
+             WHERE using_scope_id = ?1 AND object_id IN targets AND object_kind = ?3"
+        ))?
+        .query_map(
+            params![story.as_bytes(), current.as_bytes(), PROFILE_KIND],
+            |row| row.get(0).map(Uuid::from_bytes),
+        )?
+        .collect::<rusqlite::Result<_>>()?)
 }
 
 /// Một Truyện đang dùng hồ sơ Dùng chung.
@@ -143,7 +151,8 @@ fn count_uses(c: &Connection, story: Uuid, current: Uuid) -> Result<(i64, i64), 
     )?)
 }
 
-const TARGETS: &str = "WITH RECURSIVE targets(id) AS (
+/// Hồ sơ ?2 và mọi ID đã gộp vào nó, để dò chỗ còn ghi ID cũ.
+pub(super) const TARGETS: &str = "WITH RECURSIVE targets(id) AS (
      SELECT ?2 UNION SELECT r.from_profile_id FROM wiki_redirects r
      JOIN targets t ON r.to_profile_id = t.id
      )";

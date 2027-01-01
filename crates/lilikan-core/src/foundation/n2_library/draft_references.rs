@@ -60,11 +60,6 @@ pub trait DraftReferenceHook {
         conn: &Connection,
         chapter_id: ChapterId,
     ) -> Result<Option<&'static str>, AppError>;
-
-    /// Dọn phần đã hết hiệu lực của mô-đun ở Chương sắp bỏ, sau khi mọi mô-đun đều không vướng.
-    fn forget_chapter(&self, _tx: &Transaction<'_>, _chapter: ChapterId) -> Result<(), AppError> {
-        Ok(())
-    }
 }
 
 /// Lượt bị từ chối vì trạng thái của đích, mỗi lý do một dòng cùng `field`.

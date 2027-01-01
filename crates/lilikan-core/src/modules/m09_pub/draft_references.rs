@@ -1,6 +1,6 @@
 //! Lần đăng, lịch đăng của Chương, trả lời N2 khi hoàn tác «Tạo Chương» (P-G44).
 
-use rusqlite::{Connection, Transaction};
+use rusqlite::Connection;
 
 use crate::{
     common::{error::AppError, id::ChapterId},
@@ -17,7 +17,7 @@ impl DraftReferenceHook for PublicationReferences {
         conn: &Connection,
         chapter_id: ChapterId,
     ) -> Result<Option<&'static str>, AppError> {
-        // Lần ghi đã bỏ vẫn tính: hàng của nó còn để khôi phục, và còn khóa ngoại tới Chương.
+        // Lần ghi đã bỏ vẫn tính: tác giả còn khôi phục được nó.
         if conn.query_row(
             "SELECT EXISTS (SELECT 1 FROM pub_records WHERE chapter_id = ?1)",
             [chapter_id.to_bytes()],
@@ -26,15 +26,5 @@ impl DraftReferenceHook for PublicationReferences {
             return Ok(Some("published"));
         }
         Ok(holds_chapter(conn, "m09_pub", chapter_id)?.then_some("referenced"))
-    }
-
-    fn forget_chapter(&self, tx: &Transaction<'_>, chapter_id: ChapterId) -> Result<(), AppError> {
-        // Đích của nhãn «Sẵn sàng» đã rút lại. N2 chỉ cho bỏ Chương khi không còn nhãn nào đang hiệu lực.
-        tx.execute(
-            "DELETE FROM pub_readiness WHERE progress_id IN
-                 (SELECT progress_id FROM work_progress WHERE chapter_id = ?1)",
-            [chapter_id.to_bytes()],
-        )?;
-        Ok(())
     }
 }

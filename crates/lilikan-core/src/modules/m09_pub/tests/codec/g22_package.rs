@@ -20,6 +20,7 @@ fn corrections_travel_with_the_package() {
         language_tag: "vi",
         target_id: t,
         items: &items,
+        is_update: false,
     };
     record_publications(&f.vault, batch, &request, 22).unwrap();
     let link = PublicationEdit {

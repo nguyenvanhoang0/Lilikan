@@ -139,6 +139,9 @@ impl<'a> Reconciliation<'a> {
             .collect::<Vec<_>>();
         self.metadata.offers.extend(with_children);
         for record in records {
+            if !self.is_copy(record) && self.is_removed_chapter(db, record)? {
+                continue;
+            }
             if record["kind"] == "doc_version" {
                 let mapped = self.remap(record);
                 if !self.is_copy(record) && self.has_other_label(db, record, &mapped)? {

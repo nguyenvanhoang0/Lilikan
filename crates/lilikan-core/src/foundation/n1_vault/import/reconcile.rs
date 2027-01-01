@@ -92,6 +92,7 @@ pub(super) struct Reconciliation<'a> {
     version_docs: BTreeMap<Uuid, Uuid>,
     /// Phiên bản mà gói ghi là đã bỏ, theo ID nguồn.
     removed_versions: BTreeSet<Uuid>,
+    removed_chapters: BTreeSet<Uuid>,
     identity_conflicts: BTreeSet<Uuid>,
     module_ids: BTreeSet<RecordKey<'a>>,
     module_comparisons: BTreeMap<Uuid, ImportComparison>,
@@ -275,6 +276,11 @@ impl<'a> Reconciliation<'a> {
                 .iter()
                 .filter(|record| is_removed_version(record))
                 .filter_map(|record| uuid(record, "object_id"))
+                .collect(),
+            removed_chapters: records
+                .iter()
+                .filter(|record| record["lifecycle"] == "purged_stub")
+                .filter_map(|record| chapter_of(record).filter(|_| record["kind"] == OBJECTS))
                 .collect(),
             identity_conflicts: BTreeSet::new(),
             module_ids: BTreeSet::new(),
@@ -1170,6 +1176,20 @@ impl<'a> Reconciliation<'a> {
         has_other_label(db, require_uuid(target, "id")?, target["label"].as_str())
     }
 
+    /// Gói mang dấu đã bỏ của Chương mà bản ghi thuộc về.
+    pub(super) fn drops_chapter(&self, record: &Value) -> bool {
+        chapter_of(record).is_some_and(|id| self.removed_chapters.contains(&id))
+    }
+
+    /// Chương của bản ghi đã bỏ ở gói hoặc ở kho (P-G44), nên không có gì để hỏi tác giả.
+    pub(super) fn is_removed_chapter(
+        &self,
+        db: &Connection,
+        record: &Value,
+    ) -> Result<bool, AppError> {
+        Ok(self.drops_chapter(record) || removed_here(db, chapter_of(record))?)
+    }
+
     fn revision_address(&self, record: &Value) -> Option<(Uuid, Uuid)> {
         uuid(record, "revision_id").and_then(|id| self.revision_docs.get(&id).copied())
     }
@@ -1283,6 +1303,20 @@ fn moved_documents(
         }
     }
     Ok(moved)
+}
+
+/// Chương mà bản ghi mô tả hoặc thuộc về.
+pub(super) fn chapter_of(record: &Value) -> Option<Uuid> {
+    match record["kind"].as_str()? {
+        "chapter" => uuid(record, "id"),
+        OBJECTS if record["object_kind"] == "chapter" => uuid(record, "object_id"),
+        _ => uuid(record, "chapter_id"),
+    }
+}
+
+fn removed_here(db: &Connection, object: Option<Uuid>) -> Result<bool, AppError> {
+    let local = object.map(|id| read_object(db, id)).transpose()?.flatten();
+    Ok(local.and_then(|local| local.import_state()) == Some(ImportLocalState::Purged))
 }
 
 /// Dòng sổ mang dấu đã bỏ của một phiên bản.
@@ -1481,6 +1515,8 @@ fn core_reference_kind<'a>(record: &'a Value, field: &str) -> Option<&'a str> {
         | "base_revision_id" => "doc_revision",
         "anchor_id" | "fork_anchor_id" => "text_anchor",
         "checkpoint_id" => "doc_checkpoint",
+        // Mã lượt là ID của nhãn đầu lượt (P-G61), nên bản sao của Truyện có mã lượt riêng.
+        "batch_id" if record["kind"] == "work_progress" => "work_progress",
         "format_set_id" | "set_id" => "format_role_set",
         "prev_apply_id" => "kit_apply",
         "pack_id" => "asset_pack",

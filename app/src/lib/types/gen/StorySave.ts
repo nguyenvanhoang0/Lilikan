@@ -3,4 +3,8 @@
 /**
  * Bản lưu cuối của một buổi viết.
  */
-export type StorySave = { revision_id: string, version_no: number, saved_utc_ms: number, };
+export type StorySave = { revision_id: string, version_no: number, saved_utc_ms: number, 
+/**
+ * Bản ghi lúc nhập tệp, màn ghi «Nhập từ …».
+ */
+imported?: boolean, };

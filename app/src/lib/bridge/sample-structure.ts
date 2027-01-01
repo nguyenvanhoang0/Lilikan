@@ -32,6 +32,8 @@ export const SAMPLE_KINDS: readonly ChapterKindRow[] = [
 export interface SampleMark extends ProgressRow {
   chapter_id: ChapterId;
   revoked_utc_ms: number | null;
+  // Mã lượt đặt nhãn nhiều Chương, trống ở nhãn đặt lẻ.
+  batch_id?: string;
 }
 
 export interface SampleGather {
@@ -160,6 +162,7 @@ export function confirmMark(
   marks: SampleMark[],
   req: LibProgressConfirmReq,
   saved: number | null,
+  batch?: string,
 ): void {
   // Mỗi lượt một mili-giây khác nhau, để nhãn đang hiện là lượt sau cùng.
   const now = Math.max(
@@ -183,6 +186,7 @@ export function confirmMark(
     revoked_utc_ms: null,
     language_tag: req.language_tag,
     revision_saved_utc_ms: saved,
+    ...(batch === undefined ? {} : { batch_id: batch }),
   });
 }
 

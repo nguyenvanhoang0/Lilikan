@@ -31,8 +31,8 @@ use super::{
     },
     StagedImport, foreign, parents,
     reconcile::{
-        ImportRows, Reconciliation, apply_head, is_removed_version, metadata::MetadataAction,
-        reject_moved_documents,
+        ImportRows, Reconciliation, apply_head, chapter_of, is_removed_version,
+        metadata::MetadataAction, reject_moved_documents,
     },
     records::{self, CompareRows, Match, require_uuid, text, unreadable, uuid},
     resume::{ImportProof, completed_codec_names, job_status},
@@ -555,14 +555,17 @@ impl<'a> ImportRun<'a> {
                 .flatten()
                 .and_then(|obj| obj.import_state())
                 == Some(ImportLocalState::Purged);
-        // Chương đã bỏ ở kho (P-G44) thì vị trí, tài liệu, nhãn và ghi chú của nó trong gói không có chỗ để vào.
-        let chapter_purged = !copied
-            && uuid(&record, "chapter_id")
-                .map(|chapter| read_object(tx, chapter))
-                .transpose()?
-                .flatten()
-                .and_then(|obj| obj.import_state())
-                == Some(ImportLocalState::Purged);
+        // Chương đã bỏ (P-G44) vẫn nhận hàng mới, vì bản ghi mô-đun trong gói có thể trỏ tới các hàng đó. Tài liệu thì
+        // không: nó đã về Bản thảo. Gói đã bỏ Chương mà kho còn dùng thì giữ nguyên Chương của kho.
+        let chapter = (!copied).then(|| chapter_of(&record)).flatten();
+        let chapter = chapter.map(|id| read_object(tx, id)).transpose()?.flatten();
+        let keeps_chapter = match chapter.and_then(|chapter| chapter.import_state()) {
+            Some(ImportLocalState::Purged) => {
+                kind == "chapter_doc" || comparison.state != Match::New
+            }
+            Some(ImportLocalState::Present) => plan.drops_chapter(original),
+            _ => false,
+        };
         let asset_purged = !copied
             && matches!(kind, "asset_version" | "asset_use" | "content_asset")
             && uuid(&record, "asset_id")
@@ -573,15 +576,16 @@ impl<'a> ImportRun<'a> {
                 == Some(ImportLocalState::Purged);
         let purged_config_owner =
             !copied && records::is_config_kind(kind) && plan.is_purged_config_owner(original);
-        // Dấu đã bỏ nạp trước dòng chi tiết, nên phiên bản mới của gói đã mang dấu ở đây.
-        let loads_removed_version = kind == "doc_version" && comparison.state == Match::New;
+        // Dấu đã bỏ nạp trước dòng chi tiết, nên phiên bản hay Chương mới của gói đã mang dấu ở đây.
+        let loads_removed =
+            matches!(kind, "doc_version" | "chapter") && comparison.state == Match::New;
         let metadata = (!copied).then(|| plan.metadata_action(original)).flatten();
         let mut changed = false;
-        let result = if (state == Some(ImportLocalState::Purged) && !loads_removed_version)
+        let result = if (state == Some(ImportLocalState::Purged) && !loads_removed)
             || purged_doc
             || (is_removed_version(original) && state == Some(ImportLocalState::Present))
             || belongs_to_removed_version(tx, &record)?
-            || chapter_purged
+            || keeps_chapter
             || asset_purged
             || purged_config_owner
             || (external_purged_stub && state == Some(ImportLocalState::Present))

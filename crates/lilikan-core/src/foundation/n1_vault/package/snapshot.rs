@@ -260,6 +260,21 @@ pub(super) fn collect(
     } else {
         BTreeSet::new()
     };
+    // Chương đã bỏ (P-G44) cũng vậy: mục của mô-đun có thể còn trỏ tới, và thiếu dấu thì nơi nhận dựng lại Chương trống.
+    let removed_chapters = ids(
+        conn,
+        "SELECT chapter_id FROM chapters JOIN objects ON object_id = chapter_id
+         WHERE story_id IN ids AND lifecycle = 'purged_stub'",
+        &selection.scopes,
+    )?;
+    snapshot.select(
+        conn,
+        CORE,
+        "object",
+        &removed_chapters.difference(&archive_members).copied().collect(),
+        "SELECT object_id, kind AS object_kind, owner_part, owner_scope_id, lifecycle, archive_op_id,
+                presence, created_utc_ms, updated_utc_ms FROM objects WHERE object_id IN ids ORDER BY object_id",
+    )?;
     let missing_stubs: BTreeSet<_> = purged_shared
         .difference(&archive_members)
         .copied()
@@ -595,7 +610,16 @@ fn collect_scope(
                           WHERE c.story_id IN ids ORDER BY note_id",
         ),
     ] {
-        snapshot.select(conn, REFERENCES, kind, scope, select)?;
+        let mut rows = records(conn, kind, select, &uuid_list(scope))?;
+        if kind == "work_progress" {
+            // Nhãn đặt lẻ giữ nguyên dạng gói cũ, để bản app chưa có cột này còn đọc được.
+            for fields in rows.iter_mut().filter_map(Value::as_object_mut) {
+                if fields.get("batch_id").is_some_and(Value::is_null) {
+                    fields.remove("batch_id");
+                }
+            }
+        }
+        snapshot.append(REFERENCES, rows);
     }
     Ok(())
 }
