@@ -214,7 +214,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-204 | 🟠 | Hồ sơ nhân vật, nơi chốn | Trang hồ sơ không có lối sang hồ sơ trước, sau theo danh sách (V-23, đã chốt); chưa phiếu, chưa đợt nào nhận | TL nhận: P-F54 hàng 11 đến 13 |
 | MD-205 | 🟡 | Hồ sơ nhân vật, nơi chốn | Danh sách Wiki không cho biết hồ sơ nào chưa được nhắc tới trong truyện; P-F54 để sau mà không đợt nào giữ | TL nhận: để đợt 6, cần P-E47, P-E48 trước |
 | MD-206 | 🟡 | Hồ sơ nhân vật, nơi chốn | Gõ tên hồ sơ mới rồi «Quay lại» thì tên mất, không hỏi; chỉ chọn nhãn thì lại hỏi (trái chốt 23/12, P-B66) | TL nhận: P-F54 hàng 11 đến 13 |
-| MD-207 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Enter tách đoạn, nối đoạn hay dời đoạn trong Chương thì tên đã xác nhận mất chỗ dù chữ còn nguyên (thử: 7 còn 5); P-G36 chỉ sửa cho cảnh | TL nhận: P-G47 |
+| MD-207 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Enter tách đoạn, nối đoạn hay dời đoạn trong Chương thì tên đã xác nhận mất chỗ dù chữ còn nguyên (thử: 7 còn 5); P-G36 chỉ sửa cho cảnh | đã sửa 01/01 ở lõi: P-G47 |
 | MD-208 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tạo hồ sơ ở Chương 10 thì các Chương đã duyệt trước đó không được hỏi lại tên ấy; «Chương chưa duyệt kế tiếp» báo hết | TL nhận: P-K05 ca 20, P-E48 |
 | MD-209 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | «Nhắc tới ở 8 Chương · gần nhất Chương 15» không nói các Chương sau chưa duyệt; tưởng nhân vật vắng mặt từ đó | TL nhận: P-F29 ca 2b |
 | MD-210 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Gợi ý tên mới chỉ cho tạo hồ sơ hay bỏ qua: «anh Sáu», «Sáu Đò» thành hai hồ sơ mới thay vì tên khác của Ông Sáu | TL nhận: P-E48 Phần 2 |
@@ -396,12 +396,14 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-386 | 🔴 | Giữ bản thảo | Thay kho hỏng bằng bản cũ hơn thì số mốc sao lưu đi lùi; lần phục hồi sau, #1734 tưởng gói chụp trước lúc thay là mới hơn: lấy lại đúng bản đã bỏ mà báo đã lấy đủ, hoặc thiếu buổi cuối (thử trên nhánh của PR); ca hẹp, nên thêm ca 6b vào P-G72 trước khi gộp #1734 | mở |
 | MD-387 | 🟠 | Cấu trúc Truyện | Chưa có lệnh viết thêm một Chương vào giữa: phải tạo ở cuối Quyển rồi dời về, 10 lần bấm, số Chương đổi hai lượt; P-E85, P-E82, P-A99 chưa nhận; nên thêm «Chương mới sau Chương này» ở ⋯ | TL nhận: P-K37 |
 | MD-388 | 🟠 | Ghi ý, tìm lại, dùng ý | Ý để dành cho cảnh **chưa viết** vẫn không hiện ở cột Ý tưởng, cột Timeline hay màn Timeline; P-G75 chỉ sửa cho cảnh có bản văn và để phần này cho «phiếu Timeline sau», chưa ai viết; nên thêm dòng «2 ý để dành» ở cảnh, một phiếu nhỏ hoặc Phần 3 của P-F82 | mở |
-| MD-389 | 🟠 | Ghi ý, tìm lại, dùng ý | Lỡ sửa đè một ý thì 0,8 giây sau đã lưu, đóng cột là không lấy lại được; kho vẫn giữ mọi bản trước (thử ở lõi) mà không màn nào mở ra; nên có «Bản trước…» ở ⋯ của ý, phiếu mới sau P-F38 | mở |
-| MD-390 | 🟠 | Hồ sơ nhân vật, nơi chốn | Lỡ xóa hay gõ đè một trường của hồ sơ rồi rời trang là mất: không thông báo, không Hoàn tác, kho không giữ bản trước; P-F53, P-K20 chỉ có Hoàn tác cho trường đang có nguồn; nên vào P-F54 Phần 2 | mở |
-| MD-391 | 🟠 | Hồ sơ nhân vật, nơi chốn | P-F54 hàng 14 thêm nút «Sao chép để chỉnh riêng» mà không gửi `take_over`, trái chốt 1/1: lại ra hai Ông Sáu; phiếu này có thể gộp trước P-E38; nên sửa trước khi có người nhận P-F54 | mở |
-| MD-392 | 🟠 | Hồ sơ nhân vật, nơi chốn | Đưa một mục lên đầu ở trang Soạn thì trang đọc và khung bên vẫn theo thứ tự nhóm ghi cứng, nên phần hay tra vẫn nằm cuối; nên vào P-E53 hoặc P-F54 Phần 2 | mở |
-| MD-393 | 🟡 | Hồ sơ nhân vật, nơi chốn | «Soạn» ở khung bên mở trang đọc, phải bấm «Soạn» lần nữa; P-F15 đã hỏi mà chưa thấy trả lời; nên vào P-F54 | mở |
-| MD-394 | 🟡 | Hồ sơ nhân vật, nơi chốn | Đang lọc theo tag hay loại mà tạo hồ sơ thì hồ sơ mới không mang tag, loại đó và không hiện ở danh sách; nên vào P-F54 | mở |
+| MD-389 | 🟠 | Ghi ý, tìm lại, dùng ý | Lỡ sửa đè một ý thì 0,8 giây sau đã lưu, đóng cột là không lấy lại được; kho vẫn giữ mọi bản trước (thử ở lõi) mà không màn nào mở ra; nên có «Bản trước…» ở ⋯ của ý, phiếu mới sau P-F38 | TL nhận: P-K40 |
+| MD-390 | 🟠 | Hồ sơ nhân vật, nơi chốn | Lỡ xóa hay gõ đè một trường của hồ sơ rồi rời trang là mất: không thông báo, không Hoàn tác, kho không giữ bản trước; P-F53, P-K20 chỉ có Hoàn tác cho trường đang có nguồn; nên vào P-F54 Phần 2 | TL nhận: P-K42 ca 1, 2 |
+| MD-391 | 🟠 | Hồ sơ nhân vật, nơi chốn | P-F54 hàng 14 thêm nút «Sao chép để chỉnh riêng» mà không gửi `take_over`, trái chốt 1/1: lại ra hai Ông Sáu; phiếu này có thể gộp trước P-E38; nên sửa trước khi có người nhận P-F54 | TL nhận: P-F54 hàng 14, P-E38 |
+| MD-392 | 🟠 | Hồ sơ nhân vật, nơi chốn | Đưa một mục lên đầu ở trang Soạn thì trang đọc và khung bên vẫn theo thứ tự nhóm ghi cứng, nên phần hay tra vẫn nằm cuối; nên vào P-E53 hoặc P-F54 Phần 2 | TL nhận: P-K42 ca 3 |
+| MD-393 | 🟡 | Hồ sơ nhân vật, nơi chốn | «Soạn» ở khung bên mở trang đọc, phải bấm «Soạn» lần nữa; P-F15 đã hỏi mà chưa thấy trả lời; nên vào P-F54 | TL nhận: P-K42 ca 4 |
+| MD-394 | 🟡 | Hồ sơ nhân vật, nơi chốn | Đang lọc theo tag hay loại mà tạo hồ sơ thì hồ sơ mới không mang tag, loại đó và không hiện ở danh sách; nên vào P-F54 | TL nhận: P-K42 ca 5 |
+| MD-395 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Nút «tên mất chỗ» ở khung bài (P-E47) đếm cả tên tác giả tự xóa khi viết lại và chỗ đã từ chối, nhận lại tên ở câu khác cũng không hết (thử ở lõi: bỏ một đoạn, viết lại một câu là 7 mục); nên dời vào cột Duyệt Wiki, sửa trước khi có người nhận P-E47 | mở |
+| MD-396 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Ctrl+Shift+K không bôi chữ thì «lấy từ đó» (P-E47 ca 6), không nói là cả tên: dễ thành «Sáu» thay vì «Ông Sáu», «Vy» thay vì «Hạ Vy»; đổi tên về sau bỏ sót chỗ đó (P-F21); nên lấy cả tên khớp hay cụm viết hoa | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -420,7 +422,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 29/12 2112 | Có nút «Viết từ ý này» trong bản đầu không | Có, tạo nháp có sẵn nội dung ý và gắn ý vào đó | Có, 29/12 22:00: P-F12 Phần 2 |
 | 29/12 2212 | Khi chưa bật «Dữ kiện theo mốc», nhóm «Tình trạng tại mốc» có đổi thành «Tình trạng» không | Có | Có, 29/12 23:05: P-F15 ca 11, P-E31 |
 | 29/12 2212 | Thẻ của hồ sơ Wiki có vào bản đầu không | Có, chỉ gắn và lọc | Có, chỉ gắn và lọc, 29/12 23:05: P-F17 |
-| 29/12 2315 | Một lần bấm có nhận mọi chỗ khớp chắc của một hồ sơ trong một Chương không | Có, mỗi hồ sơ một nút, chỉ chỗ khớp chắc, chỉ Chương đang mở | chưa; nhắc lại 01/01 0117, nên sửa MD-313 trước |
+| 29/12 2315 | Một lần bấm có nhận mọi chỗ khớp chắc của một hồ sơ trong một Chương không | Có, mỗi hồ sơ một nút, chỉ chỗ khớp chắc, chỉ Chương đang mở | chưa; nhắc lại 01/01 0117 và 02/01 0320; chưa thấy ở Kế hoạch mục 4 |
 | 29/12 2315 | «Có mặt», «Được nhắc» theo Chương, cảnh có vào bản đầu không | Chưa; bản đầu chỉ có «Nhắc tới ở Chương nào» từ tên đã xác nhận, phần kia ghi vào đợt 6 | chưa |
 | 30/12 0020 | «Vợ chồng», «sư phụ» quá một người cùng lúc thì chặn hay chỉ nhắc | Chỉ nhắc, có nút «Vẫn thêm»; vòng lặp vẫn chặn | Chỉ nhắc, không chặn, 30/12 14:09: P-G06, P-E36, P-E38, P-E64 |
 | 30/12 0020 | Có cho ghi «con thứ mấy» để app chọn đúng anh hay em, bác hay chú không | Có, xếp thứ tự các con, không cần năm sinh | Có, không bắt buộc, 31/12 08:03: P-G56 |
