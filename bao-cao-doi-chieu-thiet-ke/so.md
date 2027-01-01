@@ -179,7 +179,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-169 | 🟡 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Hồ sơ ở Lưu trữ vẫn đổi tên, gộp được, không có Khôi phục; nên sửa thiết kế theo P-E05 | đã sửa 31/12 (P-E05, P-E30) |
 | HD-170 | 🟠 | Timeline của Truyện và Arc | Lưu xong mà đọc lại lỗi: danh sách vẫn hiện tên cũ, câu báo và «Thử lại» nằm ngoài khung nhìn 324 đến 3.076 px | đã sửa 31/12 (P-F27) |
 | HD-171 | 🟠 | Timeline của Truyện và Arc | Timeline tắt: chỉ ghi «Tính năng này đang tắt ở đây.», không có lối bật lại; ⋯ thiếu «Bộ công cụ của Truyện…»; P-E04 đã xong, chưa phiếu nào nhận | TL nhận: P-F62 |
-| HD-172 | 🟡 | Timeline của Truyện và Arc | Đang tải: mất thanh công cụ, không hàng chờ, không `aria-busy`; P-E79 không gồm màn này | TL nhận: P-F78 |
+| HD-172 | 🟡 | Timeline của Truyện và Arc | Đang tải: mất thanh công cụ, không hàng chờ, không `aria-busy`; P-E79 không gồm màn này | đã sửa 01/01 (P-F78) |
 | HD-173 | 🟡 | Timeline của Truyện và Arc | Bấm ô ở Bản đồ Chương bằng chuột: tới nơi mà không có dấu nào chỉ Chương vừa chọn | đã sửa 30/12 (P-F26) |
 | HD-174 | 🟡 | Timeline của Truyện và Arc | «Hoàn tác», «Thử lại» xong focus về `body` | đã sửa 31/12 (P-F27) |
 | HD-175 | 🟡 | Timeline của Truyện và Arc | Quyển có tên thì không ghi số Quyển: trang Truyện «Quyển 1 · Quyển 2», Timeline chỉ «Quyển 2» | đã sửa 31/12 (P-F27) |
@@ -523,9 +523,12 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-513 | 🟠 | Ghi ý nhanh, cột Ý tưởng | Vừa «Tạo Chương» trong Soạn thảo: ô ghi ý, tiêu đề cửa sổ, đầu trang, chân trang thiếu số Chương tới khi mở lại bài (`StudioPage.svelte:2365`); chưa có phiếu, nên vào P-F89 | TL nhận: P-F94 (hàng 35) |
 | HD-514 | 🟡 | Ghi ý nhanh, cột Ý tưởng | Thẻ ý của cảnh: «ở cảnh chưa đặt tên» dính vào «Mới · Tham khảo · 1» trên một dòng; tên cảnh dài chiếm bốn dòng; nên vào P-F45 hàng 17 | TL nhận: P-F45 (hàng 17) |
 | HD-515 | 🟡 | Ghi ý nhanh, cột Ý tưởng | Ở bản thảo mà cột báo «Chưa có ý gắn với Chương này.»; nên vào P-F45 hàng 22 | TL nhận: P-F45 (hàng 22) |
-| HD-516 | 🟠 | Wiki: danh sách, hồ sơ | Bấm một tag ở hồ sơ ra `#/p/wiki` trơ: không tiêu đề, không hàng tab, không nút về; cùng loại HD-441, nên vào P-F97 ca 7b | mở |
-| HD-517 | 🟠 | Wiki: danh sách, hồ sơ | Truyện chưa đặt tên: cột nơi chứa, «Phạm vi», nút và danh sách «Thuộc về» để trắng; chưa phiếu nào nhận, nên vào P-F54 | mở |
-| HD-518 | 🟠 | Wiki: danh sách, hồ sơ | «Thêm tag…» không có ô lọc khi trên 7 tag, «Tạo tag mới…» ngoài khung nhìn từ 30 tag (A11); nên vào P-F54 hoặc P-F45 | mở |
-| HD-519 | 🟠 | Wiki: danh sách, hồ sơ | Thêm tên theo ngôn ngữ từ hồ sơ: con trỏ ở «Ngôn ngữ gốc», phải Tab ba lần mới tới Đích (A28: focus Gốc); nên vào P-F54 Phần 2 | mở |
-| HD-520 | 🟡 | Wiki: danh sách, hồ sơ | «Thử lại» ở dòng Nguồn và Tên theo ngôn ngữ xong thì focus về `body`; nên vào P-F54 hàng 6 | mở |
-| HD-521 | 🟡 | Wiki: danh sách, hồ sơ | Đầu hồ sơ: dòng Nguồn hiện sau đẩy trang 30 px, lệch lề 12 px với Tag, «Thêm tag…» đổi cỡ khi mờ, viền «Thêm…» 1,29 đến 1,60 : 1, viên tag mất ranh giới ở Tương phản cao; nên vào P-F54 hàng 18 | mở |
+| HD-516 | 🟠 | Wiki: danh sách, hồ sơ | Bấm một tag ở hồ sơ ra `#/p/wiki` trơ: không tiêu đề, không hàng tab, không nút về; cùng loại HD-441, nên vào P-F97 ca 7b | TL nhận: P-F94 (hàng 16) |
+| HD-517 | 🟠 | Wiki: danh sách, hồ sơ | Truyện chưa đặt tên: cột nơi chứa, «Phạm vi», nút và danh sách «Thuộc về» để trắng; chưa phiếu nào nhận, nên vào P-F54 | TL nhận: P-K42 (hàng 6) |
+| HD-518 | 🟠 | Wiki: danh sách, hồ sơ | «Thêm tag…» không có ô lọc khi trên 7 tag, «Tạo tag mới…» ngoài khung nhìn từ 30 tag (A11); nên vào P-F54 hoặc P-F45 | TL nhận: P-K42 (hàng 7) |
+| HD-519 | 🟠 | Wiki: danh sách, hồ sơ | Thêm tên theo ngôn ngữ từ hồ sơ: con trỏ ở «Ngôn ngữ gốc», phải Tab ba lần mới tới Đích (A28: focus Gốc); nên vào P-F54 Phần 2 | TL nhận: P-K42 (hàng 8) |
+| HD-520 | 🟡 | Wiki: danh sách, hồ sơ | «Thử lại» ở dòng Nguồn và Tên theo ngôn ngữ xong thì focus về `body`; nên vào P-F54 hàng 6 | TL nhận: P-K42 (hàng 9) |
+| HD-521 | 🟡 | Wiki: danh sách, hồ sơ | Đầu hồ sơ: dòng Nguồn hiện sau đẩy trang 30 px, lệch lề 12 px với Tag, «Thêm tag…» đổi cỡ khi mờ, viền «Thêm…» 1,29 đến 1,60 : 1, viên tag mất ranh giới ở Tương phản cao; nên vào P-F54 hàng 18 | TL nhận: P-K42 (hàng 10) |
+| HD-522 | 🟡 | Timeline của Truyện và Arc | Tương phản cao: dòng Chương nào cũng có vạch như thuộc Arc, thẻ Arc đang chọn và Chương vừa tới không có dấu; nên vào P-F82 | mở |
+| HD-523 | 🟡 | Timeline của Truyện và Arc | Kho bị khóa: Timeline và danh sách chỉ có «Thử lại», không có «Mở lại kho»; cùng loại HD-462, nên vào P-G68 | mở |
+| HD-524 | 🟡 | Timeline của Truyện và Arc | Danh sách đọc lại lỗi: thẻ báo cách tiêu đề 0 px, đẩy danh sách xuống 92 px; nên vào P-G68 | mở |
