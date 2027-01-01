@@ -70,7 +70,7 @@
 - Ca rời trang viết **trước** phần chính và phải đỏ trên mã cũ.
 - «Cách soạn» của trang hồ sơ mặc định về Bản thảo (P-E31 để tạm Điền trường).
 - **Trang đọc hồ sơ** hiện bài ở từng mục dưới dạng chữ tĩnh, theo đích `body` của P-K08, kể cả mục không có trường nào: nay `pageOf` ở `wiki-browse/live.ts` bỏ mục không có trường, còn `WikiProfile.svelte` chỉ vẽ tóm tắt và trường. Đọc bài lỗi thì báo tại mục đó, không che mục khác.
-- P-K20 (#1584), P-F17 (#1569) sửa cùng `WikiProfile.svelte` và cầu mẫu, đang vào `main` ở #1680: bắt đầu sau đó.
+- P-K20 (#1584), P-F17 (#1569) sửa cùng `WikiProfile.svelte` và cầu mẫu, đã gộp: lấy `main` mới nhất trước khi sửa.
 - Bài của mục 17 px, **không** thụt đầu dòng, thẳng mép trái với trường ngay dưới (HD-163).
 - Cổng đóng cửa sổ chờ cả ô trường đang gõ của trang hồ sơ, không chỉ phiên viết bài.
 - Thanh trạng thái không cộng tiếng của hồ sơ vào Truyện; nhật ký ghi riêng theo [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md).
