@@ -5,5 +5,3 @@ import type { JsonValue } from "./serde_json/JsonValue";
  * Nội dung nguyên vẹn của một mốc.
  */
 export type VerRevisionGetRes = { content: JsonValue, };
-
-// Cũ tạm để thử ca 4 của P-C45.
