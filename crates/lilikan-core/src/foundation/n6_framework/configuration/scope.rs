@@ -22,7 +22,10 @@ use crate::{
         error::AppError,
         id::{LibraryId, StoryId},
     },
-    foundation::n1_vault::storage::{DbFile, Vault},
+    foundation::n1_vault::{
+        archive::story_archived,
+        storage::{DbFile, Vault},
+    },
 };
 
 /// Yêu cầu cfg_scope_get tại Thư viện, Truyện hoặc Quyển.
@@ -115,6 +118,7 @@ fn resolve_scope_path(
     match lifecycle.as_str() {
         "active" => {}
         "archived" if allow_archived => {}
+        "archived" if matches!(target, ScopeTarget::Story(_)) => return Err(story_archived(id)),
         "archived" => return Err(AppError::new("notfound.archived")),
         _ => return Err(AppError::new("notfound.object")),
     }
@@ -131,6 +135,16 @@ fn resolve_scope_path(
             |row| row.get(0),
         )?)),
     };
+    // Cất Truyện không đổi trạng thái của Quyển (P-G31).
+    if let (ScopeTarget::Volume(_), Some(story), false) = (target, story, allow_archived)
+        && conn
+            .prepare_cached(
+                "SELECT 1 FROM objects WHERE object_id = ?1 AND lifecycle = 'archived'",
+            )?
+            .exists([story.to_bytes()])?
+    {
+        return Err(story_archived(story.0));
+    }
     Ok(ScopePath { library, story })
 }
 
