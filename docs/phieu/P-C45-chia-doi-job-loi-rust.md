@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi PR có mã Rust, đợt gộp và `main`; [duyet-pr.md](../quy-trinh/duyet-pr.md) §1 (TL sửa khi đóng phiếu).
 - **Bản sửa của** Không có. Chủ dự án đồng ý 31/12 19:13. TL đo ngày 31/12 trên lượt `52948908513`. TL sửa 31/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1930.md).
 
-- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Thẳng · **Dấu** CI · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Thẳng · **Dấu** CI · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-C22](P-C22-tach-job-tauri-windows-va-dem-goi-linux.md) đã gộp #630) ([P-C23](P-C23-rut-ngan-bo-thu-loi-windows.md) đã gộp #761); **Mở khóa** —
 
 ## Mục lục đọc
