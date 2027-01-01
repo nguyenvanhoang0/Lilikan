@@ -12,6 +12,7 @@ import {
   createVersion,
   recordWrite,
   setMain,
+  setWorking,
   versionOf,
   type VersionBook,
 } from "./version-book";
@@ -189,6 +190,10 @@ export class SampleVersions {
   setMain(id: string | null): DocVersionInfo | undefined {
     this.#write(setMain(this.#book, id));
     return versionOf(this.#book.list, this.#book.list.main_version_id);
+  }
+
+  setWorking(id: string): void {
+    this.#write(setWorking(this.#book, id));
   }
 
   // `?case=written` chỉ ghi một lần cho mỗi lượt vào tham số đó: quay lại từ trang so sánh, hay hai bản của bảng cùng

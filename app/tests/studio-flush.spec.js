@@ -425,7 +425,7 @@ test("case 6b: a frame of an old version only copies and exports, from its own t
   await page.locator('[data-tool-button="versions"]').click();
   const column = page.locator("[data-studio-body] > aside");
   await button(column, "Tạo phiên bản…").click();
-  await button(page.getByRole("dialog"), "Lưu phiên bản").click();
+  await button(page.getByRole("dialog"), "Tạo phiên bản").click();
   await editor(page).click();
   await page.keyboard.press("Control+End");
   await page.keyboard.type(" Thêm.");

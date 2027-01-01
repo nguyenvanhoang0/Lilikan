@@ -96,8 +96,12 @@ import {
   sampleRevision,
   savedContent,
   saveVersion,
+  renameSampleVersion,
   setSampleMain,
+  setSampleWorking,
+  undoSampleVersion,
   versionTip,
+  publishableRevisions,
 } from "./sample-versions";
 import {
   blockedChapters,
@@ -1720,15 +1724,17 @@ export function sampleCommands(
               ...toChapter(c),
               stage: null,
               revisions:
-                doc && !doc.blank_history
-                  ? [
-                      {
-                        revision_id: doc.revision_id,
-                        version_no: 1,
-                        pickable: true,
-                      },
-                    ]
-                  : [],
+                doc && doc.versions
+                  ? publishableRevisions(doc.versions.list)
+                  : doc && !doc.blank_history
+                    ? [
+                        {
+                          revision_id: doc.revision_id,
+                          version_no: 1,
+                          pickable: true,
+                        },
+                      ]
+                    : [],
             };
           });
         const page = structuredClone(publications(context_id));
@@ -2925,6 +2931,14 @@ export function sampleCommands(
       ),
     verSetMain: (req) =>
       versionWrite(req.op_id, () => setSampleMain(findDoc(req), req, fail)),
+    verSetWorking: (req) =>
+      versionWrite(req.op_id, () => setSampleWorking(findDoc(req), req, fail)),
+    verCreateUndo: (req) =>
+      versionWrite(req.op_id, () => undoSampleVersion(findDoc(req), req, fail)),
+    verRename: (req) =>
+      versionWrite(req.op_id, () =>
+        renameSampleVersion(findDoc(req), req, fail),
+      ),
     verRestore: (req) =>
       versionWrite(req.op_id, () => restoreSample(findDoc(req), req, fail)),
     verCompare: (req) =>
@@ -3104,18 +3118,19 @@ export function sampleCommands(
           context_id: req.context_id,
           doc_id: req.doc_id,
         });
-        if (doc.revision_id !== req.revision_id) fail("notfound.object");
+        // Như lõi: mốc nào còn đọc được cũng xuất được, kể cả bản chính khi đang viết bản khác.
+        const content = sampleRevision(doc, req.revision_id, fail);
         const chapter = state.chapters.find(
           (item) => item.doc_id === req.doc_id,
         );
         const title = chapter?.title ?? doc.title ?? "";
-        const body = sampleText(doc.content);
+        const body = sampleText(content);
         const markdown =
           body.length > 0 ? `# ${title}\n\n${body}\n` : `# ${title}\n`;
         return chapter
           ? {
               markdown,
-              revision_id: doc.revision_id,
+              revision_id: req.revision_id,
               title,
               story_id: chapter.story_id,
               chapter_id: chapter.chapter_id,
@@ -3123,7 +3138,7 @@ export function sampleCommands(
             }
           : {
               markdown,
-              revision_id: doc.revision_id,
+              revision_id: req.revision_id,
               title,
             };
       }),

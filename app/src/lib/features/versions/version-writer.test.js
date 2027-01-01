@@ -73,7 +73,9 @@ class Desk {
       commands: {
         verList: async () => this.list(),
         verCreate: (req) => this.#mutate("create", req),
+        verCreateUndo: (req) => this.#mutate("undo_create", req),
         verSetMain: (req) => this.#mutate("set_main", req),
+        verSetWorking: (req) => this.#mutate("set_working", req),
         verRestore: (req) => this.#mutate("restore", req),
         edResumeSet: async ({ scope, point }) => {
           this.log.push(`resume ${scope.kind}`);
@@ -138,11 +140,17 @@ class Desk {
   }
 
   sent = [];
+  // Việc chen vào giữa lúc đọc danh sách và lúc lệnh ghi tới lõi.
+  between = null;
 
   async #mutate(kind, req) {
     this.log.push(kind);
     this.sent.push([kind, req]);
-    assert.equal(this.editing, false, "không ghi khi phiên viết còn mở");
+    // Đặt bản chính không chạm chỗ viết nên chạy khi phiên còn mở.
+    assert.equal(this.editing, kind === "set_main", "phiên viết lúc ghi");
+    const between = this.between;
+    this.between = null;
+    between?.();
     const fail = this.fail?.[0] === kind ? this.fail[1] : null;
     if (fail) this.fail = null;
     if (fail === "refuse") throw error("db.integrity");
@@ -159,9 +167,27 @@ class Desk {
         ? this.versions.some((v) => v.version_id === op_id)
         : kind === "restore" && this.#revision(op_id) !== undefined;
     if (replayed) return {};
+    if (kind === "undo_create") {
+      const { revision_id } = this.#revision(this.tip(req.version_id));
+      if (revision_id !== `${req.version_id}-r`) throw error("conflict.state");
+      this.versions = this.versions.filter(
+        (v) => v.version_id !== req.version_id,
+      );
+      if (this.working === revision_id) this.working = req.return_revision_id;
+      return {};
+    }
+    if (kind === "set_main") {
+      const main = req.version_id ?? this.main;
+      const auto = req.version_id === null;
+      if (main === this.main && auto === this.auto) return {};
+      if (req.expected_rev !== this.working) throw error("conflict.stale");
+      this.auto = auto;
+      this.main = main;
+      return {};
+    }
     if (req.expected_rev !== this.working) throw error("conflict.stale");
     if (kind === "create") {
-      const { text } = this.#revision(this.working);
+      const { text } = this.#revision(req.source_revision_id ?? this.working);
       this.#addVersion(op_id, req.label);
       this.#write(`${op_id}-r`, op_id, text);
     } else if (kind === "restore") {
@@ -171,11 +197,7 @@ class Desk {
         version_id,
         this.#revision(req.source_revision_id).text,
       );
-    } else {
-      this.auto = req.version_id === null;
-      this.main = req.version_id ?? this.main;
-      this.working = this.tip(this.main);
-    }
+    } else this.working = this.tip(req.version_id);
     return {};
   }
 }
@@ -187,8 +209,6 @@ async function writingV2() {
   const desk = new Desk();
   const { list } = await desk.writer.run(create);
   const v2 = list.versions[1].version_id;
-  await desk.writer.run({ kind: "set_main", versionId: "v1" });
-  await desk.writer.run({ kind: "set_main", versionId: v2 });
   desk.type(" hai");
   desk.main = "v1";
   desk.auto = false;
@@ -202,7 +222,11 @@ test("ca 1, 12: tạo v2 rồi gõ thì chữ vào v2, điểm Viết tiếp đ�
   const desk = new Desk();
   const result = await desk.writer.run(create);
   assert.equal(result.status, "done");
-  assert.equal(result.undo, null);
+  assert.deepEqual(result.undo, {
+    kind: "undo_create",
+    versionId: result.list.versions[1].version_id,
+    returnRevisionId: "v1-r1",
+  });
   assert.deepEqual(desk.log, [
     "end",
     "create",
@@ -254,7 +278,7 @@ test("ca 4: mở từ mục lục thấy v1, Khôi phục ghi vào v1", async ()
   assert.equal(desk.tip(v2), source);
 });
 
-test("màn hiện bản không phải bản chính lẫn bản đang viết thì không ghi, mở lại cho thấy bản đang viết", async () => {
+test("màn hiện bản không phải bản chính lẫn bản đang viết: khôi phục vào bản trên màn", async () => {
   const { desk } = await writingV2();
   desk.openMain();
   // Bản chính đổi ở nơi khác sau khi màn đã mở v1.
@@ -262,24 +286,99 @@ test("màn hiện bản không phải bản chính lẫn bản đang viết thì
   desk.main = third.list.versions[2].version_id;
   desk.shown = "v1";
   desk.sent = [];
-  const result = await desk.writer.run(create);
-  assert.equal(result.status, "failed");
-  assert.equal(result.error.code, "conflict.stale");
-  assert.equal(result.retry, null);
+  const result = await desk.writer.run({
+    kind: "restore",
+    revisionId: "v1-r1",
+  });
+  assert.equal(result.status, "done");
   assert.deepEqual(
     desk.sent.map(([kind]) => kind),
-    ["set_main"],
+    ["set_working", "restore"],
   );
-  desk.type("!");
+  assert.equal(desk.shown, "v1");
 });
 
-test("ca 5: đang viết v2, đặt v1 làm bản chính thì chữ gõ sau vào v1", async () => {
+test("P-F46 ca 12: đặt v1 làm bản chính, phiên viết v2 còn nguyên, chữ gõ sau vào v2", async () => {
+  const { desk, v2 } = await writingV2();
+  desk.main = v2;
+  const result = await desk.writer.run({ kind: "set_main", versionId: "v1" });
+  assert.equal(result.status, "done");
+  // Không khép phiên, không mở lại: con trỏ, chữ chưa lưu và lượt hoàn tác của trang còn.
+  assert.deepEqual(desk.log, ["set_main"]);
+  desk.type("!");
+  assert.equal(desk.text(v2), "một hai!");
+  assert.equal(desk.text("v1"), "một");
+  assert.deepEqual([desk.main, desk.auto], ["v1", false]);
+});
+
+test("P-F46 ca 12: mất phản hồi khi đặt bản chính lúc đang viết bản khác vẫn coi là xong", async () => {
+  const { desk, v2 } = await writingV2();
+  desk.main = v2;
+  desk.fail = ["set_main", "lose"];
+  const result = await desk.writer.run({ kind: "set_main", versionId: "v1" });
+  assert.equal(result.status, "done");
+  assert.equal(desk.sent.length, 1);
+});
+
+test("P-F46 ca 12: tự lưu chen vào lúc đặt bản chính thì đọc lại rồi đặt tiếp", async () => {
+  const { desk, v2 } = await writingV2();
+  desk.main = v2;
+  desk.between = () => desk.type("!");
+  const result = await desk.writer.run({ kind: "set_main", versionId: "v1" });
+  assert.equal(result.status, "done");
+  assert.equal(desk.main, "v1");
+  assert.equal(desk.text(v2), "một hai!");
+});
+
+test("P-F46 ca 12b: đặt v1 làm bản chính, không gõ, rồi khôi phục, tạo và hoàn tác đều chạy ở v2", async () => {
   const { desk, v2 } = await writingV2();
   desk.main = v2;
   await desk.writer.run({ kind: "set_main", versionId: "v1" });
+  const restored = await desk.writer.run({
+    kind: "restore",
+    revisionId: `${v2}-r`,
+  });
+  assert.equal(restored.status, "done");
+  const back = desk.working;
+  const made = await desk.writer.run(create);
+  assert.equal(made.status, "done");
+  assert.equal((await desk.writer.run(made.undo)).status, "done");
+  assert.deepEqual([desk.shown, desk.working], [v2, back]);
+  assert.equal(desk.versions.length, 2);
+});
+
+test("P-F46 ca 13: «Viết bản này» dời chỗ viết sang v1, bản chính giữ nguyên", async () => {
+  const { desk, v2 } = await writingV2();
+  desk.main = v2;
+  const result = await desk.writer.run({
+    kind: "set_working",
+    versionId: "v1",
+  });
+  assert.equal(result.status, "done");
+  assert.deepEqual([desk.shown, desk.main], ["v1", v2]);
+  assert.deepEqual(desk.resume, [
+    ["doc", "v1", "v1-r1"],
+    ["space", "v1", "v1-r1"],
+  ]);
   desk.type("!");
   assert.equal(desk.text("v1"), "một!");
   assert.equal(desk.text(v2), "một hai");
+});
+
+test("P-F46 ca 4: tạo từ mốc đang đọc, bản chính không bị ghim, Hoàn tác về đúng v2", async () => {
+  const { desk, v2 } = await writingV2();
+  desk.auto = true;
+  desk.main = v2;
+  const working = desk.working;
+  const result = await desk.writer.run({
+    ...create,
+    sourceRevisionId: "v1-r1",
+  });
+  assert.equal(result.status, "done");
+  assert.equal(desk.text(desk.shown), "một");
+  assert.deepEqual([desk.main, desk.auto], [v2, true]);
+  await desk.writer.run(result.undo);
+  assert.deepEqual([desk.shown, desk.working], [v2, working]);
 });
 
 test("ca 6: bản chính tự động, đặt v1 rồi Hoàn tác thì tự động trở lại", async () => {

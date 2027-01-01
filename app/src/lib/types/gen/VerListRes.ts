@@ -8,7 +8,11 @@ import type { RevisionInfo } from "./RevisionInfo";
 /**
  * Đầu Doc và lịch sử còn khả dụng trong cùng ảnh chụp.
  */
-export type VerListRes = { main_version_id: string, main_auto: boolean, working_revision_id: string, versions: Array<DocVersionInfo>, revisions: Array<RevisionInfo>, checkpoints: Array<CheckpointInfo>, last_day: DayRevisions, 
+export type VerListRes = { main_version_id: string, main_auto: boolean, working_revision_id: string, versions: Array<DocVersionInfo>, revisions: Array<RevisionInfo>, checkpoints: Array<CheckpointInfo>, 
+/**
+ * Số mà lượt `ver_create` kế tiếp sẽ cấp, tính cả phiên bản đã bỏ. Thiếu khi không cấp thêm được.
+ */
+next_version_no?: number, last_day: DayRevisions, 
 /**
  * Mốc ngay trước mỗi lượt chia Chương còn hiệu lực (P-A99).
  */
