@@ -72,10 +72,12 @@ fn read_folder(root: &Path) -> Files {
     fn walk(root: &Path, folder: &Path, files: &mut Files) {
         for entry in fs::read_dir(folder).unwrap() {
             let path = entry.unwrap().path();
+            let text = path.to_string_lossy();
             if path.is_dir() {
                 walk(root, &path, files);
-            } else if !path.to_string_lossy().ends_with("-shm") {
-                // Windows khóa chỉ mục bộ nhớ chung của WAL khi kho đang mở; nó cũng không phải dữ liệu.
+            } else if !text.ends_with("-shm") && !text.ends_with(".lock") {
+                // Kho đang mở thì Windows không cho đọc tệp khóa và chỉ mục bộ nhớ chung của WAL; cả hai không
+                // phải dữ liệu.
                 let name = path.strip_prefix(root).unwrap().to_str().unwrap();
                 files.insert(name.replace('\\', "/"), fs::read(&path).unwrap());
             }
