@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mở app, sao lưu tự động, phục hồi.
 - **Bản sửa của** Không có. [kiểm định mã nguồn 31/12 23:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/2348.md), mục 1, 2, 3; chưa phiếu nào nhận. TL đã đối chiếu `vault.rs` (`save`, `peek`, `lock`), `backup/automatic.rs` (`note_saved`). TL sửa 1/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0130.md). Ca 12 theo [kiểm định mã nguồn 1/1 1:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0148.md), mục 2. TL sửa 1/1 theo mô phỏng [#1740](https://github.com/nguyenvanhoang0/Lilikan/pull/1740). TL sửa 1/1 theo mô phỏng [#1748](https://github.com/nguyenvanhoang0/Lilikan/pull/1748). TL sửa 1/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0330.md). TL sửa 1/1 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0530.md).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #1748 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #1748 đã duyệt 1/1 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-E97](P-E97-tu-sao-luu-khi-ngung-go.md) đã gộp #1637); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
