@@ -271,6 +271,8 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-C48](P-C48-don-not-ba-import-nguoc.md) | Dời nốt ba chỗ import ngược, bỏ hai hàm cấu hình không ai gọi | C | Đợt 5 (dọn lỗi) | S | Thẳng | — | P-C43, P-F46 |
 | [P-C49](P-C49-tim-luot-gui-lai-va-dem-cau-lenh.md) | Tìm lượt gửi lại trong sổ sự kiện bằng một hàm có chỉ mục; bộ thử đếm câu lệnh đếm thật | C | Đợt 5 (dọn lỗi) | M | Cơ chế | Cơ chế (N1) | P-E62 |
 | [P-C50](P-C50-don-sau-cac-dot-01-01.md) | Dọn sau các đợt gộp 1/1: xuất gói có câu riêng, tìm gói đúng chỗ, bốn ca thử bắt được lỗi cũ | C | Đợt 5 (dọn lỗi) | M | Thường | UI/UX | P-A90, P-G82, P-F98, P-G84 |
+| [P-C51](P-C51-pr-chi-chay-ca-lien-quan.md) | CI: PR chỉ chạy ca giao diện liên quan; ca lặp theo chủ đề và cỡ màn chạy đủ ở đợt gộp | C | Đợt 3 (dọn CI) | M | Thường | CI | — |
+| [P-C52](P-C52-ca-rust-cham-nhat.md) | Bộ thử Rust: ca chậm nhất chạy nhanh hơn, ca kiểm trùng thì gộp | C | Đợt 3 (dọn CI) | M | Thường | CI | — |
 | [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | — | — | P-B01 |
 | [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | — | — |
 | [P-D03](P-D03-mau-vong-sqlite-bo-tep.md) | Mẫu vòng SQLite ↔ bộ tệp | D | Đợt 2 (2a) | S | Thường | — | P-T01, P-T02 |
