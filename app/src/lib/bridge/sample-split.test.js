@@ -172,6 +172,33 @@ test("rejects the same points with the same codes as the core", async () => {
   assert.equal(await split({ doc_id: crypto.randomUUID() }), "notfound.object");
 });
 
+test("refuses a draft, which is not the main text of a chapter", async () => {
+  const { commands, point, open } = await opened();
+  const draft = await commands.edDocCreate({
+    op_id: crypto.randomUUID(),
+    context_id: point.context_id,
+    volume_id: null,
+    title: "",
+    doc_kind: "prose",
+    language_tag: "vi",
+  });
+  const { revision_id } = await open(draft.doc_id);
+  const request = { ...point, doc_id: draft.doc_id, expected_rev: revision_id };
+  for (const run of [
+    () => commands.libChapterSplitPreview(request),
+    () => commands.libChapterSplit({ op_id: crypto.randomUUID(), ...request }),
+  ]) {
+    await assert.rejects(run, (error) => {
+      assert.equal(error.code, "input.invalid");
+      assert.deepEqual(
+        error.fields.map(({ field }) => field),
+        ["doc_id"],
+      );
+      return true;
+    });
+  }
+});
+
 test("refuses to undo after typing in either half", async () => {
   const { commands, point, open } = await opened();
   const op_id = crypto.randomUUID();

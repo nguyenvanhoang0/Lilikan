@@ -18,6 +18,7 @@ use super::{
     narrative::Sequence,
     storage::{require_active, story_context},
     structure::{Change, publish_draft_move, record_changes},
+    update::invalid_field,
 };
 use crate::{
     common::{
@@ -170,7 +171,7 @@ fn read_ground(
     point: &ChapterSplitPoint,
     new_paragraph_id: &str,
 ) -> Result<Ground, AppError> {
-    let (chapter_id, story) = conn
+    let found = conn
         .query_row(
             "SELECT d.chapter_id, p.story_id FROM chapter_docs d
              JOIN chapter_placements p USING (context_id, chapter_id)
@@ -185,8 +186,10 @@ fn read_ground(
                 ))
             },
         )
-        .optional()?
-        .ok_or_else(|| AppError::new("notfound.object").with_detail("Doc is not a chapter body"))?;
+        .optional()?;
+    let Some((chapter_id, story)) = found else {
+        return Err(not_a_main_text(conn, point.target())?);
+    };
     story_context(conn, story, Some(point.context_id))?;
     require_active(conn, chapter_id.0, "chapter")?;
     require_active(conn, point.doc_id.0, "doc")?;
@@ -220,8 +223,26 @@ fn read_ground(
     })
 }
 
+/// Lỗi cho Doc không chia được: Doc có thật mà không phải bản chính của Chương (bản dịch, phần ghép, bản thảo
+/// độc lập) là `input.invalid` ở `doc_id`; còn lại là `notfound.object`.
+fn not_a_main_text(conn: &Connection, target: DocTarget) -> Result<AppError, AppError> {
+    let exists: bool = conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM chapter_docs
+                        WHERE context_id = ?1 AND doc_id = ?2 AND role_code <> 'main')
+             OR EXISTS (SELECT 1 FROM doc_placements WHERE context_id = ?1 AND doc_id = ?2)",
+        params![target.context_id.to_bytes(), target.doc_id.to_bytes()],
+        |row| row.get(0),
+    )?;
+    Ok(if exists {
+        invalid_field("doc_id")
+    } else {
+        AppError::new("notfound.object").with_detail("Doc is not a chapter body")
+    })
+}
+
 /// Đọc trước lượt chia, không ghi, chạy được cả khi kho chỉ đọc. Điểm chia để một nửa trống trả
-/// `input.invalid`; bản văn đã đổi trả `conflict.stale`; Chương không dùng được trả `notfound.*`.
+/// `input.invalid`, Doc không phải bản chính của Chương cũng vậy; bản văn đã đổi trả `conflict.stale`; Chương
+/// không dùng được trả `notfound.*`.
 pub fn lib_chapter_split_preview(
     vault: &Vault,
     req: &LibChapterSplitPreviewReq,

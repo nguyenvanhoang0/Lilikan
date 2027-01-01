@@ -35,11 +35,17 @@ struct Log {
     source_doc: Uuid,
     evidence: Vec<OldReference>,
     notes: Vec<OldReference>,
-    /// Điều bỏ qua đổi tập đoạn ở Doc nguồn, kèm tập đoạn cũ.
-    narrowed: Vec<(Uuid, String)>,
-    /// Điều bỏ qua đã sang hẳn Doc đích, kèm tập đoạn cũ.
-    moved: Vec<(Uuid, String)>,
+    /// Điều bỏ qua đổi tập đoạn ở Doc nguồn hoặc đã sang hẳn Doc đích.
+    dismissals: Vec<OldDismissal>,
     created: Vec<Uuid>,
+}
+
+/// Điều bỏ qua trước lượt chuyển, đủ để trả lại nguyên hàng.
+#[derive(Serialize, Deserialize)]
+struct OldDismissal {
+    id: Uuid,
+    key: String,
+    paragraph_ids: String,
 }
 
 impl TextMoveHook for EditorTextMove {
@@ -83,8 +89,7 @@ impl TextMoveHook for EditorTextMove {
             source_doc: change.source.doc_id.0,
             evidence,
             notes,
-            narrowed: Vec::new(),
-            moved: Vec::new(),
+            dismissals: Vec::new(),
             created: Vec::new(),
         };
         move_dismissals(tx, change, &mut log)?;
@@ -104,23 +109,45 @@ impl TextMoveHook for EditorTextMove {
             tx.prepare_cached("DELETE FROM check_dismissals WHERE dismissal_id = ?1")?
                 .execute([id.as_bytes()])?;
         }
-        for (id, paragraphs) in log.narrowed.iter().chain(&log.moved) {
+        for old in &log.dismissals {
             tx.prepare_cached(
-                "UPDATE check_dismissals SET doc_id = ?2, paragraph_ids = ?3
+                "UPDATE check_dismissals SET doc_id = ?2, check_key = ?3, paragraph_ids = ?4
                  WHERE dismissal_id = ?1",
             )?
             .execute(params![
-                id.as_bytes(),
+                old.id.as_bytes(),
                 log.source_doc.as_bytes(),
-                paragraphs
+                old.key,
+                old.paragraph_ids
             ])?;
         }
         Ok(())
     }
 }
 
+/// ID đoạn mà giao diện đặt trong khóa của câu dài, đoạn dài và mở đầu lặp (`writing-checks/checks.ts`):
+/// `sentence:<đoạn>:…`, `paragraph:<đoạn>`, `start:<đoạn>:…`. Các điều này không kèm tập đoạn.
+fn split_key(key: &str) -> Option<(&str, &str, &str)> {
+    let (kind, rest) = key.split_once(':')?;
+    if !matches!(kind, "sentence" | "paragraph" | "start") {
+        return None;
+    }
+    let end = rest.find(':').unwrap_or(rest.len());
+    let (paragraph, tail) = rest.split_at(end);
+    Some((kind, paragraph, tail))
+}
+
+/// Một điều bỏ qua có chỗ ở cả hai Doc.
+struct Shared {
+    old: OldDismissal,
+    arrived_key: String,
+    arrived: String,
+    /// Tập đoạn còn ở Doc nguồn, khi khác tập cũ.
+    narrowed: Option<String>,
+}
+
 /// «Chỗ này» đi theo đoạn, đoạn bị cắt đôi thì có ở cả hai Doc vì không biết điều đó nằm ở nửa nào.
-/// «Cả Chương» chép cho cả hai. «Cả Truyện» không đổi.
+/// «Cả Chương» chép cho cả hai. «Cả Truyện» không đổi. Hai điều thành một ở Doc đích thì giữ một dòng.
 fn move_dismissals(
     tx: &Transaction<'_>,
     change: &TextMove<'_>,
@@ -129,7 +156,7 @@ fn move_dismissals(
     let destination = change.destination.doc_id.to_bytes();
     let rows = tx
         .prepare(
-            "SELECT dismissal_id, scope_code, paragraph_ids FROM check_dismissals
+            "SELECT dismissal_id, scope_code, check_key, paragraph_ids FROM check_dismissals
              WHERE context_id = ?1 AND doc_id = ?2 ORDER BY dismissal_id",
         )?
         .query_map(
@@ -138,72 +165,111 @@ fn move_dismissals(
                 change.source.doc_id.to_bytes()
             ],
             |row| {
-                Ok((
-                    Uuid::from_bytes(row.get(0)?),
-                    row.get::<_, String>(1)?,
-                    row.get::<_, String>(2)?,
-                ))
+                let old = OldDismissal {
+                    id: Uuid::from_bytes(row.get(0)?),
+                    key: row.get(2)?,
+                    paragraph_ids: row.get(3)?,
+                };
+                Ok((old, row.get::<_, String>(1)? == "doc"))
             },
         )?
         .collect::<Result<Vec<_>, _>>()?;
-    for (id, scope, stored) in rows {
-        let paragraphs: Vec<String> = serde_json::from_str(&stored)
+    let mut shared = Vec::new();
+    for (old, is_whole_doc) in rows {
+        let paragraphs: Vec<String> = serde_json::from_str(&old.paragraph_ids)
             .map_err(|error| AppError::new("db.integrity").with_detail(error.to_string()))?;
+        let keyed = split_key(&old.key);
+        let places: Vec<&str> = match keyed {
+            Some((_, paragraph, _)) if paragraphs.is_empty() => vec![paragraph],
+            _ => paragraphs.iter().map(String::as_str).collect(),
+        };
+        let arrives = places.iter().any(|id| change.paragraphs.contains_key(*id));
+        let stays =
+            |id: &str| !change.paragraphs.contains_key(id) || change.split_paragraph == Some(id);
+        if !arrives && !is_whole_doc {
+            continue;
+        }
+        let arrived_key = match keyed {
+            Some((kind, paragraph, tail)) => match change.paragraphs.get(paragraph) {
+                Some(new) => format!("{kind}:{new}{tail}"),
+                None => old.key.clone(),
+            },
+            None => old.key.clone(),
+        };
         // Bảng giữ mảng xếp tăng dần, không trùng, nên tập mới cũng phải xếp lại theo ID mới.
         let arrived: BTreeSet<_> = paragraphs
             .iter()
-            .filter_map(|paragraph| change.paragraphs.get(paragraph))
+            .filter_map(|id| change.paragraphs.get(id))
             .collect();
-        let staying: BTreeSet<_> = paragraphs
-            .iter()
-            .filter(|paragraph| {
-                !change.paragraphs.contains_key(*paragraph)
-                    || change.split_paragraph == Some(paragraph.as_str())
-            })
-            .collect();
-        let arrived_json = Value::from_iter(arrived.iter().map(|id| id.as_str())).to_string();
-        let staying_json = Value::from_iter(staying.iter().map(|id| id.as_str())).to_string();
-        let copies = scope == "doc" || !arrived.is_empty();
-        if scope != "doc" && !arrived.is_empty() && staying.is_empty() {
-            tx.prepare_cached(
-                "UPDATE check_dismissals SET doc_id = ?2, paragraph_ids = ?3
-                 WHERE dismissal_id = ?1",
-            )?
-            .execute(params![id.as_bytes(), destination, arrived_json])?;
-            log.moved.push((id, stored));
+        let arrived = Value::from_iter(arrived.into_iter().map(String::as_str)).to_string();
+        if !is_whole_doc && !places.iter().any(|id| stays(id)) {
+            let moved = tx
+                .prepare_cached(
+                    "UPDATE OR IGNORE check_dismissals
+                     SET doc_id = ?2, check_key = ?3, paragraph_ids = ?4 WHERE dismissal_id = ?1",
+                )?
+                .execute(params![
+                    old.id.as_bytes(),
+                    destination,
+                    arrived_key,
+                    arrived
+                ])?;
+            if moved == 1 {
+                log.dismissals.push(old);
+            }
             continue;
         }
-        if copies {
-            let copy = Uuid::new_v4();
-            let paragraphs = if arrived.is_empty() {
-                &stored
-            } else {
-                &arrived_json
-            };
-            tx.prepare_cached(
+        let staying: Vec<_> = paragraphs
+            .iter()
+            .map(String::as_str)
+            .filter(|id| stays(id))
+            .collect();
+        let narrowed =
+            (staying.len() < paragraphs.len()).then(|| Value::from_iter(staying).to_string());
+        shared.push(Shared {
+            old,
+            arrived_key,
+            arrived,
+            narrowed,
+        });
+    }
+    // Chép sau khi mọi điều sang hẳn đã có chỗ, để bản chép nhường chứ không chiếm khóa duy nhất của chúng.
+    for Shared {
+        old,
+        arrived_key,
+        arrived,
+        narrowed,
+    } in shared
+    {
+        let copy = Uuid::new_v4();
+        let copied = tx
+            .prepare_cached(
                 "INSERT INTO check_dismissals (dismissal_id, context_id, scope_code, doc_id,
                      check_key, paragraph_ids, title, detail, created_utc_ms)
-                 SELECT ?2, context_id, scope_code, ?3, check_key, ?4, title, detail, created_utc_ms
-                 FROM check_dismissals WHERE dismissal_id = ?1",
+                 SELECT ?2, context_id, scope_code, ?3, ?4, ?5, title, detail, created_utc_ms
+                 FROM check_dismissals WHERE dismissal_id = ?1
+                 ON CONFLICT DO NOTHING",
             )?
             .execute(params![
-                id.as_bytes(),
+                old.id.as_bytes(),
                 copy.as_bytes(),
                 destination,
-                paragraphs
+                arrived_key,
+                arrived
             ])?;
+        if copied == 1 {
             log.created.push(copy);
         }
-        if !arrived.is_empty() && staying.len() < paragraphs.len() {
+        if let Some(narrowed) = narrowed {
             // Tập thu hẹp có thể trùng một điều đã bỏ qua khác ở Doc nguồn: khi đó giữ tập cũ.
             let changed = tx
                 .prepare_cached(
                     "UPDATE OR IGNORE check_dismissals SET paragraph_ids = ?2
                      WHERE dismissal_id = ?1",
                 )?
-                .execute(params![id.as_bytes(), staying_json])?;
+                .execute(params![old.id.as_bytes(), narrowed])?;
             if changed == 1 {
-                log.narrowed.push((id, stored));
+                log.dismissals.push(old);
             }
         }
     }

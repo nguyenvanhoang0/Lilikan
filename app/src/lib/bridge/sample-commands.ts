@@ -854,7 +854,7 @@ export function sampleCommands(
     const doc = findDoc(point);
     const chapter =
       state.chapters.find((item) => item.doc_id === point.doc_id) ??
-      fail("notfound.object");
+      failField("doc_id");
     if (chapter.archived === true) fail("notfound.archived");
     if (doc.revision_id !== point.expected_rev) fail("conflict.stale");
     const halves =

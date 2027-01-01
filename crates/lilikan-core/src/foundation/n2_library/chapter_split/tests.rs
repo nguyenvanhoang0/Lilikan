@@ -285,6 +285,82 @@ fn rejects_bad_points_without_writing() {
     assert_eq!(case.dump(), before);
 }
 
+// Quyết định TL 1/1: chỉ chia được bản chính của Chương. Bản dịch, phần ghép và bản thảo độc lập bị từ chối nêu
+// trường, không ghi gì; bản chính nằm cạnh bản dịch vẫn chia được và bản dịch ở lại Chương đầu.
+#[test]
+fn refuses_docs_that_are_not_the_main_text_of_a_chapter() {
+    let case = Case::new();
+    let place = case.chapter(None);
+    let linked = |role: Option<&str>| {
+        let create = EdDocCreateReq {
+            op_id: OpId::new(),
+            context_id: case.context,
+            volume_id: None,
+            title: String::new(),
+            doc_kind: DocKind::Prose,
+            language_tag: "en".into(),
+        };
+        let doc_id = case.write(|tx| {
+            let doc_id = create_doc(tx, create)?.doc_id;
+            match role {
+                Some(role) => tx.execute(
+                    "INSERT INTO chapter_docs (context_id, chapter_id, doc_id, role_code, position)
+                     VALUES (?1, ?2, ?3, ?4, 1)",
+                    params![
+                        case.context.to_bytes(),
+                        place.chapter_id.to_bytes(),
+                        doc_id.to_bytes(),
+                        role
+                    ],
+                )?,
+                None => tx.execute(
+                    "INSERT INTO doc_placements (context_id, doc_id, scope_id, sort_key)
+                     VALUES (?1, ?2, ?3, 'a')",
+                    params![
+                        case.context.to_bytes(),
+                        doc_id.to_bytes(),
+                        case.story.to_bytes()
+                    ],
+                )?,
+            };
+            Ok(doc_id)
+        });
+        case.save(doc_id, blocks(&TEXT));
+        TextPlace { doc_id, ..place }
+    };
+    let others = [Some("translation"), Some("part"), None].map(|role| (role, linked(role)));
+    let before = case.dump();
+    for (role, other) in others {
+        let req = case.request(other);
+        let preview = LibChapterSplitPreviewReq {
+            point: req.point.clone(),
+        };
+        let preview = lib_chapter_split_preview(case.vault(), &preview, &[]).unwrap_err();
+        for error in [preview, case.split(&req).unwrap_err()] {
+            let fields: Vec<_> = error.fields.into_iter().flatten().collect();
+            assert_eq!(error.code, "input.invalid", "{role:?}");
+            assert_eq!(fields.len(), 1, "{role:?}");
+            assert_eq!(fields[0].field, "doc_id", "{role:?}");
+        }
+    }
+    assert_eq!(case.dump(), before);
+
+    let req = case.request(place);
+    case.split(&req).unwrap();
+    let (_, translated) = others[0];
+    let home = case
+        .vault()
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT chapter_id FROM chapter_docs WHERE doc_id = ?1",
+                [translated.doc_id.to_bytes()],
+                |row| row.get(0).map(ChapterId::from_bytes),
+            )?)
+        })
+        .unwrap();
+    assert_eq!(home, place.chapter_id);
+}
+
 // Khung đang giữ quyền sửa, hay còn bản cứu: phải chốt trước, nếu không lượt lưu sau ghi lại cả bài cũ.
 #[test]
 fn waits_for_the_pane_that_is_writing() {

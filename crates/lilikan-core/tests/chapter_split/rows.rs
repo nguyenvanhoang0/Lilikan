@@ -1,9 +1,12 @@
 //! Ca 4, 5, 6, 9: từng loại hàng khi điểm chia rơi vào giữa nó, hoặc khi nó gắn cả Chương.
+use std::collections::BTreeSet;
+
 use super::fixture::*;
 use lilikan_core::{
     contracts::facts::v1::{FactsProvider, Phase, StateAtRequest},
     foundation::{
         n1_vault::archive::{ArchiveOperation, archive},
+        n3_editor::{CheckDismissalScope, EdCheckDismissalAddReq, EdCheckDismissalListReq},
         n4_versions::{VerCreateReq, ver_create},
         n6_framework::configuration::{CfgModuleSetReq, ModuleChange, ScopeTarget, cfg_module_set},
     },
@@ -519,6 +522,154 @@ fn whole_chapter_records_go_where_they_stay_true() {
             ("doc", "[]".into())
         ])
     );
+    book.undo(op).unwrap();
+    book.assert_same(&before);
+}
+
+/// Bỏ qua một điều «Chỗ này» đúng như cột Kiểm tra gửi. `no` cho thứ tự `dismissal_id`.
+fn dismiss(book: &Book, no: u128, key: &str, paragraphs: &[&str]) {
+    let req = EdCheckDismissalAddReq {
+        op_id: OpId(Uuid::from_u128(no)),
+        target: book.target,
+        scope: CheckDismissalScope::Here,
+        key: key.into(),
+        paragraph_ids: paragraphs.iter().map(|id| (*id).into()).collect(),
+        title: String::new(),
+        detail: String::new(),
+    };
+    book.editor.ed_check_dismissal_add(req).unwrap();
+}
+
+fn dismissed(book: &Book, doc_id: DocId) -> Vec<(String, Vec<String>)> {
+    let target = DocTarget {
+        doc_id,
+        ..book.target
+    };
+    let list = book
+        .editor
+        .ed_check_dismissal_list(EdCheckDismissalListReq { target })
+        .unwrap();
+    let mut rows: Vec<_> = list
+        .dismissals
+        .into_iter()
+        .map(|row| (row.key, row.paragraph_ids))
+        .collect();
+    rows.sort();
+    rows
+}
+
+/// ID của đoạn đầu Chương sau.
+fn opening_id(book: &Book, doc_id: DocId) -> String {
+    let target = DocTarget {
+        doc_id,
+        ..book.target
+    };
+    let content = book.open(target).1;
+    content["content"][0]["attrs"]["id"]
+        .as_str()
+        .unwrap()
+        .to_owned()
+}
+
+// Ca 6f: câu dài, đoạn dài, mở đầu lặp không có tập đoạn, ID đoạn nằm trong khóa. Điều của đoạn đã sang thì sang
+// theo; của đoạn bị cắt thì có ở cả hai Chương, khóa bên sau theo ID mới; của đoạn khác thì ở yên.
+#[test]
+fn dismissals_that_name_their_paragraph_in_the_key_follow_it() {
+    for offset in [0, AT.1] {
+        let book = Book::new();
+        let keys = [
+            "paragraph:p1",
+            "paragraph:p6",
+            "paragraph:p8",
+            "paragraph:p88",
+            "repeat:start:p8:hạnh",
+            "sentence:p5:hạnh nhóm bếp",
+            "sentence:p6:hạnh nhóm: bếp",
+            "sentence:p9:hạnh nhóm bếp#2",
+            "start:p6:hạnh",
+            "start:p9:hạnh",
+        ];
+        for (no, key) in (1..).zip(keys) {
+            dismiss(&book, no, key, &[]);
+        }
+        let before = book.dump();
+        let (op, res) = book.split(AT.0, offset);
+        let new_id = opening_id(&book, res.second_doc_id);
+        let is_cut = offset > 0;
+        assert_eq!(new_id != "p6", is_cut);
+        let listed = |keys: &[String]| {
+            let mut rows: Vec<_> = keys.iter().map(|key| (key.clone(), Vec::new())).collect();
+            rows.sort();
+            rows
+        };
+        let mut first: Vec<String> = [0, 3, 4, 5].map(|at: usize| keys[at].into()).to_vec();
+        if is_cut {
+            first.extend([1, 6, 8].map(|at: usize| keys[at].into()));
+        }
+        assert_eq!(dismissed(&book, res.first_doc_id), listed(&first));
+        assert_eq!(
+            dismissed(&book, res.second_doc_id),
+            listed(&[
+                "paragraph:p8".into(),
+                "sentence:p9:hạnh nhóm bếp#2".into(),
+                "start:p9:hạnh".into(),
+                format!("paragraph:{new_id}"),
+                format!("sentence:{new_id}:hạnh nhóm: bếp"),
+                format!("start:{new_id}:hạnh"),
+            ])
+        );
+        book.undo(op).unwrap();
+        book.assert_same(&before);
+    }
+}
+
+// Ca 6f: hai lần bỏ qua một từ lặp có thể còn lại cùng một tập đoạn ở một trong hai Chương. Chương đó giữ một dòng,
+// lượt chia vẫn xong, và hoàn tác trả đủ cả hai dòng.
+#[test]
+fn dismissals_that_become_the_same_do_not_block_the_split() {
+    let sets = [
+        [&["p6"][..], &["p5", "p6"]],
+        [&["p8"], &["p2", "p8"]],
+        [&["p6", "p8"], &["p5", "p6", "p8"]],
+        [&["p3", "p8"], &["p2", "p8"]],
+        [&["p2"], &["p2", "p8"]],
+    ];
+    let book = Book::new();
+    // Mỗi cặp thử cả hai thứ tự ghi, mỗi thứ tự một từ riêng.
+    let mut cases = Vec::new();
+    for (at, [one, two]) in sets.into_iter().enumerate() {
+        cases.push((format!("repeat:{at}a"), [one, two]));
+        cases.push((format!("repeat:{at}b"), [two, one]));
+    }
+    for (no, (key, pair)) in (1..).step_by(2).zip(&cases) {
+        dismiss(&book, no, key, pair[0]);
+        dismiss(&book, no + 1, key, pair[1]);
+    }
+    let before = book.dump();
+    let (op, res) = book.split(AT.0, AT.1);
+    let new_id = opening_id(&book, res.second_doc_id);
+    let [first, second] =
+        [res.first_doc_id, res.second_doc_id].map(|doc_id| dismissed(&book, doc_id));
+    for (key, pair) in &cases {
+        let wanted: BTreeSet<&str> = pair.iter().copied().flatten().copied().collect();
+        let of = |rows: &[(String, Vec<String>)]| {
+            rows.iter()
+                .filter(|row| row.0 == *key)
+                .map(|row| row.1.clone())
+                .collect::<Vec<_>>()
+        };
+        let arrived: BTreeSet<_> = wanted
+            .iter()
+            .filter(|id| **id >= "p6")
+            .map(|id| if *id == "p6" { new_id.as_str() } else { id })
+            .collect();
+        assert_eq!(of(&second), [Vec::from_iter(arrived)], "{key}");
+        // Chương đầu vẫn biết mọi đoạn đã bỏ qua mà nó còn giữ.
+        let kept: BTreeSet<_> = of(&first).concat().into_iter().collect();
+        for id in wanted.iter().filter(|id| **id <= "p6") {
+            assert!(kept.contains(*id), "{key} {id}");
+        }
+    }
     book.undo(op).unwrap();
     book.assert_same(&before);
 }
