@@ -110,6 +110,8 @@ Các mục khác của Cài đặt của Truyện.
 
 **Ca đã có bộ thử:** 2, 2a, 2b, 7, 8 (`story_settings.rs`), 4 phần lõi, Chương ở Lưu trữ (`first_number.rs`). Chưa chạy các ca này trên mã cũ.
 
+**Bộ thử cũ đổi kỳ vọng:** `scope_set.rs` ca 4 (hai khóa nay đặt được ở Truyện); `rebuild/tests/restore/library.rs` (ngoài Phạm vi sửa: mỗi Truyện nhận thêm hai khóa, 50 thành 54 dòng).
+
 **Còn lại**
 
 1. Lõi: ca 9 (sao lưu, nhập gói, sao chép), ca 10 (đo 3.000 Chương), ca 6, kho chỉ đọc ở ca 8, một ca so số ở mọi lệnh trả số Chương.
