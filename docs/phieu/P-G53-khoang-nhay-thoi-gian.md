@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-31 08:10 (UTC+07:00)
 - **Ảnh hưởng đến** Timeline, Lịch.
-- **Bản sửa của** Không có. Chủ dự án chốt 31/12 07:59 (câu 31 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)). Nguyên văn: «có thể thêm tác giả tự quy ước. skip 30 phút cũng là skip. Lilikan chỉ giúp tự động gắn khi chắc chắn đó là một khoảng bị skip thật.» Thay cách hiểu «quá N ngày là nhảy» ở A16. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). Chủ dự án chốt 31/12 10:05, câu 40 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 1/1 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0530.md). TL sửa 1/1 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1630.md). TL sửa 1/1 theo mô phỏng [#1892](https://github.com/nguyenvanhoang0/Lilikan/pull/1892).
+- **Bản sửa của** Không có. Chủ dự án chốt 31/12 07:59 (câu 31 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)). Nguyên văn: «có thể thêm tác giả tự quy ước. skip 30 phút cũng là skip. Lilikan chỉ giúp tự động gắn khi chắc chắn đó là một khoảng bị skip thật.» Thay cách hiểu «quá N ngày là nhảy» ở A16. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). Chủ dự án chốt 31/12 10:05, câu 40 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 1/1 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0530.md). TL sửa 1/1 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1630.md). TL sửa 1/1 theo mô phỏng [#1892](https://github.com/nguyenvanhoang0/Lilikan/pull/1892). TL sửa 1/1 theo mô phỏng [#1901](https://github.com/nguyenvanhoang0/Lilikan/pull/1901).
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Schema, Hợp đồng, UI/UX · **Mô phỏng** #1892 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Schema, Hợp đồng, UI/UX · **Mô phỏng** #1901 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E40](P-E40-noi-man-lich.md), [P-G39](P-G39-thieu-gio-chi-tinh-tu-luc-bat.md); **Mở khóa** —
 
 ## Mục lục đọc
@@ -13,10 +13,10 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m05_cal/origins.rs` | dòng 1–90 | 1–90 | 404 |
-| 2 | `crates/lilikan-core/src/modules/m05_cal/commands/origins.rs` | dòng 1–84 | 1–84 | 329 |
-| 3 | `docs/thiet-ke/van-ban/A16-Lich-hu-cau.md` | dòng 225–245 | 225–245 | 196 |
-| 4 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 625–873 | 625–873 | 836 |
+| 1 | `crates/lilikan-core/src/modules/m05_cal/commands/origins.rs` | dòng 1–84 | 1–84 | 329 |
+| 2 | `docs/thiet-ke/van-ban/A16-Lich-hu-cau.md` | dòng 225–245 | 225–245 | 196 |
+| 3 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 625–873 | 625–873 | 836 |
+| 4 | `crates/lilikan-core/src/modules/m05_cal/origins.rs` | dòng 1–108 | 1–108 | 438 |
 
 ## Mục tiêu
 
@@ -58,7 +58,7 @@ Cảnh «Lời hẹn ở bến» ghi 4:00 đến 4:40, cảnh kế bắt đầu 
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4): bảng giữ dấu theo cặp (cảnh trước, cảnh kế).
 - Lõi trả một danh sách khoảng nhảy theo mạch kể: cặp cảnh, độ dài nhỏ nhất, chắc chắn hay ước chừng, và nguồn (tự gắn, quy ước, tác giả). Màn không tự tính. So giờ bằng đúng phép so khoảng của [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md).
-- Quy ước dùng cột `gap_threshold_min` và `cal_origin_set` sẵn có; cùng migration thêm chỗ giữ số, bậc và lịch lúc nhập để hiện lại. So sánh vẫn theo phút. Lệnh mới: `cal_time_skip_set` { `op_id`, `context_id`, `before_scene_id`, `after_scene_id`, `mark` (có, không, tự xét), `note` }, trả thay đổi để Hoàn tác.
+- Quy ước dùng cột `gap_threshold_min` và `cal_origin_set` sẵn có; cùng migration thêm chỗ giữ số, bậc và lịch lúc nhập để hiện lại. So sánh vẫn theo phút. Lệnh mới: `cal_time_skip_set` { `op_id`, `context_id`, `before_scene_id`, `after_scene_id`, `mark` (`marked`, `hidden`, trống là tự xét), `note` }, trả thay đổi để Hoàn tác.
 - Khoảng nhảy không là việc thiếu giờ: [P-G39](P-G39-thieu-gio-chi-tinh-tu-luc-bat.md) làm phần đó, cùng chỗ «quay về» và Chương chưa chia cảnh ở ca 6, 7.
 - **Lệnh đọc** `cal_time_skip_list` { `context_id` }: danh sách ở trên, đọc được cả khi tắt Thời gian thế giới và Lịch (ca 11). `cal_time_skip_set` chỉ đòi Timeline; đặt quy ước vẫn đòi Thời gian thế giới như nay.
 - Mã của dấu: `marked`, `hidden`; «tự xét» thì xóa hàng. Chữ ghi thêm chỉ giữ khi `marked`.
