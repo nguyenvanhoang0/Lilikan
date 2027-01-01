@@ -48,12 +48,15 @@ pub struct SetSourceReq {
     pub confirmed: bool,
 }
 
-/// Trạng thái tính tại thời điểm đọc, dựa trên mốc đã liên kết.
+/// Trạng thái tính tại thời điểm đọc, cùng luật với `TrTranslationStatus`. `Current` là chữ nguồn không đổi:
+/// «đã rà» khi có lượt rà, «chưa rà» khi không. `Unreviewed` là bản dịch còn trống mà nguồn đã đổi, nên chưa
+/// có gì để rà lại, kể cả khi từng có lượt rà.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, TS)]
 #[ts(export)]
 #[serde(rename_all = "snake_case")]
 pub enum SourceStatus {
     Current,
+    Unreviewed,
     NeedsReview,
     SourceMissing,
 }
@@ -90,13 +93,16 @@ pub struct SourceReview {
 }
 
 /// Nguồn hiệu lực trong ngữ cảnh đang đọc. Nguồn ngoài để trống phiên bản nguồn và trạng thái.
-/// `status` so chữ với mốc nguồn của lượt rà mới nhất, chưa rà thì với mốc đã liên kết.
+/// `status` đem mốc nguồn của lượt rà mới nhất (chưa rà thì mốc đã liên kết) so chữ với đầu của
+/// `compared_version`: bản chính của nguồn khi bản dịch gắn phiên bản cũ hơn nó, không thì chính phiên bản
+/// đã gắn. Trống khi nguồn mất hoặc là nguồn ngoài.
 #[derive(Debug, PartialEq, Eq, Serialize, TS)]
 #[ts(export)]
 pub struct ActiveSource {
     pub source_binding_id: Uuid,
     pub reference: SourceReference,
     pub version: Option<SourceVersion>,
+    pub compared_version: Option<SourceVersion>,
     pub status: Option<SourceStatus>,
     pub review: Option<SourceReview>,
 }

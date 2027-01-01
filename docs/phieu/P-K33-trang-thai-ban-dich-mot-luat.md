@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K33`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K33`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m10_tr/story_status.rs` | dòng 1–179 | 1–179 | 852 |
-| 2 | `crates/lilikan-core/src/modules/m10_tr/comparison.rs` | dòng 1–80 | 1–80 | 433 |
-| 3 | `crates/lilikan-core/src/modules/m10_tr/comparison.rs` | dòng 185–234 | 185–234 | 157 |
+| 1 | `crates/lilikan-core/src/modules/m10_tr/story_status.rs` | dòng 1–111 | 1–111 | 500 |
+| 2 | `crates/lilikan-core/src/modules/m10_tr/comparison.rs` | dòng 1–80 | 1–80 | 333 |
+| 3 | `crates/lilikan-core/src/modules/m10_tr/comparison.rs` | dòng 183–227 | 183–227 | 150 |
 
 ## Mục tiêu
 
@@ -55,13 +55,13 @@ Bản dịch gắn phiên bản **cũ hơn** bản chính thì so với bản ch
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1 đỏ trước khi sửa.
+- [x] Mọi ca của Bảng ca; ca 1 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -70,4 +70,16 @@ Rà theo từng đoạn.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 3/3, thêm `types.rs`, `review.rs`, `versions.rs` của `m10_tr`, bảng `doc_heads` và `ver_set_main` của N4 (bản chính lấy ở đâu), Hợp đồng của P-B50.
+
+- **Đã làm:** `m10_tr/status.rs` giữ cả phép nối SQL lẫn hàm tính trạng thái; `tr_source_list`, `tr_translation_list`, `tr_story_status` cùng dùng. Bản gốc có bản chính mới hơn phiên bản đã gắn thì so với bản chính, không thì so với phiên bản đã gắn.
+- **Hợp đồng đổi:** `ActiveSource` thêm `compared_version` (trống khi nguồn mất hoặc là nguồn ngoài); `SourceStatus` thêm `unreviewed`, chỉ dùng khi bản dịch trống mà nguồn đã đổi. Không migration, không lệnh mới.
+- **Điểm nối cho P-F59:** «Xem chỗ đã đổi» so mốc đang đúng (`review.source_revision_id`, chưa rà thì `reference`) với đầu của `compared_version`, lấy ở `ver_list`. `status = unreviewed` thì hiện «Chưa rà» dù có `review`: bản từng rà rồi bị xóa hết chữ vẫn còn lượt rà cũ.
+- **Bộ thử:** `tests/status.rs`, mọi ca đọc qua một hàm so danh sách với khung (ca 7). Đỏ trên mã cũ: ca 1, 3, 5b. Ca 2, 3b, 4, 5, 6 là hồi quy: trạng thái của chúng đã đúng từ trước.
+- **Kỳ vọng cũ phải đổi:** ca P-M74 nêu ở Hợp đồng, và `binds_the_selected_revision_only_to_the_requested_translation_version` của P-M25, vì ca đó có VI v2 đã viết (ca 1). Ba ca P-M25, P-M38 dùng bản dịch trống để thử «cần rà»: nay cho bản dịch có chữ, kỳ vọng giữ nguyên.
+- **Ngoài phạm vi:** `app/src/lib/features/translation/sample.ts` thêm `compared_version` để khớp kiểu; màn mẫu không đổi cách hiện. `src-tauri/src/tests/translation.rs`: ca P-B45 dùng bản dịch trống, nay cho có chữ, kỳ vọng giữ nguyên, kiểm thêm `compared_version` qua lệnh thật.
+- **Số đo** (bản debug, 1.001 Chương, 20.001 bản dịch): `tr_story_status` từ 0,63–0,80 giây lên 0,91–1,09 giây, vẫn một câu SQL.
+- **Câu hỏi cho TL:**
+  1. Đặc tả 09, M10 viết đổi bản chính «có thể gợi ý xem lại nguồn». Theo luật của phiếu thì đổi bản chính sang v2 khác chữ làm bản dịch thành «Cần rà», không chỉ gợi ý. Có cần sửa câu đó không?
+  2. Bản chính là v2 mà tác giả quay về viết ở v1: trạng thái so với v2, còn dấu `source_has_newer_version` vẫn theo bản đang viết nên tắt. Giữ như nay theo ca 3.
+- **Bước kế:** P-F59.
