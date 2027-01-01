@@ -2,8 +2,8 @@
 //! M3; mọi lệnh đọc chạy trong giao dịch chỉ đọc nên dùng được ở kho chỉ đọc, và vẫn đọc khi tắt
 //! Quan hệ. Tắt Wiki thì lệnh cần tên hồ sơ trả `contract.provider_off`.
 use super::{
-    Bound, CreateRelationType, Period, Relation, RelationDetails, RemovalMode, Role, Span, Term,
-    UtcMs, direct::lists, invalid_fields,
+    Bound, CreateRelationType, PathStep, Period, Relation, RelationDetails, RemovalMode, Role,
+    Span, Term, UtcMs, direct::lists, invalid_fields,
 };
 use crate::{
     common::{
