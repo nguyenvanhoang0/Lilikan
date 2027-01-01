@@ -3,7 +3,10 @@
   import type { FeatureViewProps } from "../../shell/registry";
   import { appCommands } from "../../bridge/app-commands";
   import { t } from "../../i18n/translate";
+  import { paintPart } from "../../shell/first-paint.svelte";
+  import { remembered } from "../../shell/session-memory";
   import { showToast } from "../../shell/toast";
+  import ErrorState from "../../ui/basic/ErrorState.svelte";
   import type { TlTimelineAllListRes } from "../../types/gen/TlTimelineAllListRes";
   import { lastEvents, lastStoryScenes, type LastScene } from "./last-scenes";
   import type { TimelineItem, TimelineWrite } from "./scenes";
@@ -11,7 +14,11 @@
 
   let { params }: FeatureViewProps = $props();
   const app = appCommands();
-  let data = $state.raw<TlTimelineAllListRes>();
+  // Đã xem trong phiên thì hiện ngay bản lần trước rồi đọc lại ngầm (phiếu P-E79).
+  const memory = remembered<TlTimelineAllListRes>(app, "scene-forms.timelines");
+  let data = $state.raw(memory.data);
+  const settle = paintPart(memory.data !== null);
+  let reading = 0;
   let error = $state.raw<unknown>();
   const stories = $derived(
     data?.stories.map((s) => ({
@@ -39,12 +46,17 @@
       : lastStoryScenes(await app.tlNarrativeList({ story_id: row.story_id }));
   }
 
+  // Lượt đọc sau thắng: kết quả về muộn của lượt cũ không đè danh sách vừa có thêm Timeline.
+  async function read(): Promise<void> {
+    const turn = ++reading;
+    const value = await app.tlTimelineAllList({});
+    settle(() => {
+      if (turn === reading) data = memory.data = value;
+    });
+  }
   function load() {
     error = undefined;
-    void app
-      .tlTimelineAllList({})
-      .then((value) => (data = value))
-      .catch((e: unknown) => (error = e));
+    read().catch((e: unknown) => settle(() => (error = e)));
   }
   onMount(load);
 
@@ -96,14 +108,19 @@
     });
     // Timeline đã tạo xong: lượt đọc lại lỗi thì danh sách báo lỗi kèm Thử lại, không mời Tạo lần nữa.
     try {
-      data = await app.tlTimelineAllList({});
+      await read();
       return timeline.timeline_id;
     } catch (e) {
+      data = memory.data = null;
       error = e;
     }
   }
 </script>
 
+<!-- Đọc lại ngầm mà lỗi thì danh sách đang hiện ở lại, lỗi đứng trên nó. -->
+{#if data && error !== undefined}
+  <ErrorState {error} onretry={retry} />
+{/if}
 {#key params}
   <TimelineList
     bind:this={list}
@@ -111,7 +128,7 @@
     {stories}
     {timelines}
     situation={!data ? "loading" : app.readOnly() ? "read_only" : "normal"}
-    {error}
+    error={data ? undefined : error}
     onretry={retry}
     independentEnabled={!!data?.enabled && !!data.library_context_id}
     onopentimeline={openTimeline}

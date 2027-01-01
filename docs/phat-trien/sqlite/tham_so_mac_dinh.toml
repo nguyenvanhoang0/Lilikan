@@ -67,6 +67,7 @@ giao_dien_treo_toi_da = { gia_tri = 30000, don_vi = "ms", trang_thai = "thu", ng
 hien_dang_luu_khi_dong = { gia_tri = 600, don_vi = "ms", trang_thai = "thu", nguon = "A19 mục 5, chốt 09/12", mo_ta = "Cổng kết phiên quá khoảng này mới hiện chữ Đang lưu trước khi đóng" }
 an_dai_khung_tap_trung = { gia_tri = 1200, don_vi = "ms", trang_thai = "thu", nguon = "A19 mục 1 (Tập trung), 09/12", mo_ta = "Ở chế độ Tập trung, chuột rời dải khung bao lâu thì dải ẩn lại" }
 thong_bao_tu_an = { gia_tri = 8000, don_vi = "ms", trang_thai = "thu", nguon = "bản sao A20, TL 22/12 (P-B62, mô phỏng #565)", mo_ta = "Thông báo ngắn ở đáy cửa sổ (Toast, có thể kèm Hoàn tác) hiện bao lâu thì tự ẩn" }
+hien_dang_tai = { gia_tri = 200, don_vi = "ms", trang_thai = "thu", nguon = "TL 31/12, P-E79", mo_ta = "Màn hay khối chờ dữ liệu quá khoảng này mới hiện «Đang tải…»; trong lúc chờ vẫn giữ chỗ" }
 mo_lan_dau_rong = { gia_tri = 1280, don_vi = "px", trang_thai = "thu", nguon = "A1.2 #54, P-F23", mo_ta = "Bề rộng cửa sổ chính ở lần mở đầu, px lô-gic; vùng làm việc nhỏ hơn thì mở phóng to" }
 mo_lan_dau_cao = { gia_tri = 800, don_vi = "px", trang_thai = "thu", nguon = "A1.2 #54, P-F23", mo_ta = "Bề cao cửa sổ chính ở lần mở đầu, px lô-gic; vùng làm việc nhỏ hơn thì mở phóng to" }
 nho_nhat_rong = { gia_tri = 800, don_vi = "px", trang_thai = "thu", nguon = "A1.2 #54, P-F23", mo_ta = "Bề rộng nhỏ nhất khi kéo cửa sổ chính, px lô-gic; không quá vùng làm việc của màn hình" }
@@ -95,6 +96,7 @@ lo_cap_nhat_chi_muc = { gia_tri = 200, don_vi = "sự kiện", trang_thai = "thu
 cho_dong_worker_tim = { gia_tri = 500, don_vi = "ms", trang_thai = "thu", nguon = "TL 20/12, P-B54 (mô phỏng #443)", mo_ta = "Hạn ghi chẩn đoán «worker đóng chậm» khi đóng phiên; phải dưới hạn đóng của nhóm ca b33. Đóng phiên đặt cờ hủy ngay, lô đang chạy rollback, không có commit sau khi đóng phiên bắt đầu (sửa 21/12, P-B54)" }
 thu_lai_chi_muc_ket = { gia_tri = 30000, don_vi = "ms", trang_thai = "thu", nguon = "TL 30/12, P-G26 (#1409)", mo_ta = "Chỉ mục đang kẹt: câu tìm mới chỉ thử lại khi lần thử do tìm trước đó đã cách ít nhất bấy lâu" }
 hien_dang_tim = { gia_tri = 200, don_vi = "ms", trang_thai = "thu", nguon = "TL 30/12, P-F32", mo_ta = "Chờ bấy lâu mà lượt tìm chưa xong thì màn Tìm kiếm hiện «Đang tìm» và làm mờ danh sách cũ; nút mở khóa ngay khi câu đổi" }
+hoi_lai_khi_ket = { gia_tri = 5000, don_vi = "ms", trang_thai = "thu", nguon = "TL 31/12, P-F43 (#1661)", mo_ta = "Chỉ mục đang kẹt: màn Tìm kiếm đọc lại trạng thái mỗi bấy lâu, hết kẹt thì dải báo tự tắt" }
 
 [hieu_nang]
 # Mục tiêu nghiệm thu (12, 17 §8)

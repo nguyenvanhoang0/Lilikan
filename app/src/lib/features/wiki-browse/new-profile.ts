@@ -88,7 +88,7 @@ export interface SameName {
   readonly message: string;
 }
 
-// Lõi chỉ trả tên khớp cả tên sau khi bỏ dấu, khớp đủ dấu xếp trước.
+// Lõi trả cả tên chỉ khớp khi bỏ dấu, khớp đủ dấu xếp trước. «Thành» và «Thanh» là hai tên (P-G47).
 export async function findSameName(
   commands: AppCommands,
   scope_id: string,
@@ -100,7 +100,7 @@ export async function findSameName(
     limit: 1,
   });
   const [match] = matches;
-  if (!match) return undefined;
+  if (!match?.exact) return undefined;
   const { id, title, type_codes, types } = await commands.wikiProfileGet({
     profile_id: match.profile_id,
   });

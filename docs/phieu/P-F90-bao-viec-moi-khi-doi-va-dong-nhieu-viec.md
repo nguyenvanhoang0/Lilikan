@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 15:45 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, trang Quyển, Cần xử lý.
-- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 15:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1518-can-xu-ly.md), MD-276, MD-277. TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md).
+- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 15:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1518-can-xu-ly.md), MD-276, MD-277. TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md). Ca 12 từ [đối chiếu mục đích 1/1 12:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1212-bo-cong-cu.md) (MD-359). TL sửa 1/1 theo [đối chiếu mục đích 1/1 17:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1715-can-xu-ly.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F67](P-F67-can-xu-ly-mo-dung-cho.md), [P-E91](P-E91-sap-lai-trang-quyen.md); **Mở khóa** —
@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 334–564 | 334–564 | 835 |
-| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 56–57 | 56–57 | 69 |
+| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 56–57 | 56–57 | 64 |
 
 ## Mục tiêu
 
@@ -35,12 +35,13 @@ Kéo Chương 5 ra sau Chương 14: «Đã dời Chương 5. 3 việc mới ở 
 | 3 | Dời nhiều Chương, dời cả Quyển, dời Chương vào Quyển mới, gom Chương, đổi thứ tự bằng kéo | mỗi lượt một thông báo, một số |
 | 4 | «Xem» | mở Cần xử lý, chỉ các việc của lượt đó, có «Bỏ lọc»; Quay lại về đúng chỗ |
 | 5 | Hoàn tác lượt dời | việc lượt đó mở tự đóng như nay; số ở tab và thanh trạng thái giảm theo |
-| 6 | Chọn việc bằng Ctrl, Shift; «Chọn cả nhóm» ở đầu mỗi nhóm | trang đọc là bảng lệnh cho nhóm: «Bỏ qua 12 việc», «Đánh dấu xong 12 việc». Nhóm có việc ở «Nguồn đã đổi» thì chỉ có «Đánh dấu xong»; nhóm toàn việc đã đóng chỉ có «Mở lại» |
+| 6 | Chọn việc bằng Ctrl, Shift; «Chọn cả nhóm» ở đầu mỗi nhóm | trang đọc là bảng lệnh cho nhóm: «Bỏ qua 12 việc», «Đánh dấu xong 12 việc». Nhóm toàn việc đã đóng chỉ có «Mở lại» |
 | 7 | Nhóm có 600 việc, danh sách mới tải một lô | «Chọn cả nhóm» lấy đủ 600, theo bộ lọc đang đặt |
 | 8 | Một việc trong nhóm vừa đổi ở nơi khác | `conflict.stale`, không đóng việc nào; đọc lại, giữ các việc còn được chọn |
 | 9 | Hoàn tác sau khi một việc trong nhóm đã được mở lại hay đóng lại | `conflict.state`, nêu việc đó, không trả nửa lượt |
 | 10 | Gửi lại cùng `op_id`; kho chỉ đọc; việc của công cụ đang tắt | một lượt; lệnh mờ kèm lý do; không nằm trong nhóm được chọn |
 | 11 | Sau khi đóng cả nhóm | focus về việc kế tiếp, không về đầu trang |
+| 12 | Dời Chương có cảnh sang Quyển đang tắt Timeline | bước Xem trước có một dòng «Quyển 2 đang tắt Timeline: 5 cảnh của Chương chỉ xem được.»; không hộp hỏi, không chặn |
 
 ## Phạm vi sửa
 

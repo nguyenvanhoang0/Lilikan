@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 02:50 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, hồ sơ Wiki.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-F24](P-F24-nhap-he-bac-va-ky-nang.md) theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 9. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md).
+- **Bản sửa của** Không có. Tách 30/12 từ [P-F24](P-F24-nhap-he-bac-va-ky-nang.md) theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 9. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). Tên lệnh ở ca 6a theo [đối chiếu mục đích 1/1 15:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1516-luu-tru-xoa.md) (MD-367). TL sửa 1/1 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1630.md).
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F24](P-F24-nhap-he-bac-va-ky-nang.md); **Mở khóa** —
@@ -32,7 +32,7 @@ Tác giả bấm «Tạo cây kỹ năng…», đặt tên «Kiếm thuật», t
 | 4 | Đổi tên, xóa kỹ năng có người từng học, hoặc là điều kiện của kỹ năng khác | theo luật của lõi, nói rõ ai, kỹ năng nào |
 | 5 | «Đã học…» khi còn thiếu điều kiện | nói thiếu gì, vẫn cho ghi |
 | 6 | «Đã mất…»; học lại; xóa một lần ghi | đúng thứ tự; có Hoàn tác |
-| 6a | Tạo nhầm một cây | ⋯ của cây có «Lưu trữ cây», có Hoàn tác; «Cây đã cất» để khôi phục, như ca 7b của [P-F24](P-F24-nhap-he-bac-va-ky-nang.md) |
+| 6a | Tạo nhầm một cây | ⋯ của cây có «Bỏ cây…», có Hoàn tác; «Cây đã bỏ» để khôi phục, như ca 7b của [P-F24](P-F24-nhap-he-bac-va-ky-nang.md) |
 | 6b | Chương 9 hồi tưởng: «Chưa biết Kiếm khí», «Chỉ trong Chương này» | Chương 9 ghi chưa biết, Chương 10 vẫn biết; hàng ở lịch sử có chữ «chỉ Chương 9» |
 | 7 | Hai màn cùng sửa điều kiện | `conflict.stale`: đọc lại, giữ điều đang nhập |
 | 8 | Kho chỉ đọc; `wiki.stat` tắt | nút mờ kèm lý do; ẩn cả phần |
@@ -43,6 +43,7 @@ Tác giả bấm «Tạo cây kỹ năng…», đặt tên «Kiếm thuật», t
 
 ## Hợp đồng
 
+- Trang Lưu trữ có dòng chỉ chỗ lấy lại ([P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md) ca 10f): thêm «cây kỹ năng đã bỏ» vào danh sách loại của dòng đó, nếu P-F65 đã gộp.
 - Dùng lệnh `rel_skill_*` của [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md), khuôn hộp và cách báo lỗi của [P-F24](P-F24-nhap-he-bac-va-ky-nang.md). Luật là của lõi, không viết lại ở giao diện.
 - Mở từ một Chương thì ô «Từ» đặt sẵn Chương đó. A18 chưa vẽ chỗ nhập: ghi Chỗ lệch bản sao.
 - Cây kỹ năng tổng mở được từ mục «Hệ bậc và kỹ năng» ở trang Wiki của Truyện ([P-F24](P-F24-nhap-he-bac-va-ky-nang.md)), không cần chọn hồ sơ. Kỹ năng ghi được cho Sinh vật.

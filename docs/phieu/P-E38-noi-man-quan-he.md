@@ -2,19 +2,21 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** trang hồ sơ Wiki.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 30/12 theo [đối chiếu mục đích 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-49 đến MD-51, MD-53, MD-54. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). Chủ dự án chốt 31/12 08:03, câu 27 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). Gợi ý ở lượt duyệt [#1607](https://github.com/nguyenvanhoang0/Lilikan/pull/1607) (P-E36). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2230.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 0:24](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0024-ho-so-wiki.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 2:22](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0222-quan-he.md). TL sửa 1/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0330.md). Chủ dự án chốt 1/1 07:20, câu 47, 48 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 1/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0730.md).
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 30/12 theo [đối chiếu mục đích 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-49 đến MD-51, MD-53, MD-54. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). Chủ dự án chốt 31/12 08:03, câu 27 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). Gợi ý ở lượt duyệt [#1607](https://github.com/nguyenvanhoang0/Lilikan/pull/1607) (P-E36). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2230.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 0:24](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0024-ho-so-wiki.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 2:22](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0222-quan-he.md). TL sửa 1/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0330.md). Chủ dự án chốt 1/1 07:20, câu 47, 48 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 1/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0730.md). TL sửa 1/1 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1030.md). Ca 5 từ [kiểm định mã nguồn 1/1 11:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/1148.md). TL sửa 1/1 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1630.md).
 
-- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G82](P-G82-ban-rieng-nhan-cho-noi-cua-truyen.md), [P-G83](P-G83-qua-doi-thi-con-ho-hang.md), [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md), [P-G78](P-G78-me-ke-em-chong-co-ten-goi.md), [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md) ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937) ([P-E37](P-E37-man-quan-he-cua-ho-so.md) đã gộp #1211) ([P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md) đã gộp #1334) ([P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md) đã gộp #1499) ([P-E36](P-E36-lenh-tauri-quan-he.md) đã gộp #1607) ([P-E64](P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md) đã gộp #1743); **Mở khóa** [P-F24](P-F24-nhap-he-bac-va-ky-nang.md), [P-F34](P-F34-menh-de-sua-sau-khi-tao.md), [P-F37](P-F37-giao-do-va-hang-chu-giu-o-luoi.md)
 
 ## Mục lục đọc
 
-**2 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E38`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+**4 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E38`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A18-Quan-he-Wiki.md` | dòng 22–59 | 22–59 | 585 |
 | 2 | `docs/phieu/P-B47-noi-danh-sach-va-trang-ho-so-wiki.md` | dòng 28–60 | 28–60 | 895 |
+| 3 | `docs/phieu/P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md` | dòng 118–151 | 118–151 | 419 |
+| 4 | `docs/phieu/P-G78-me-ke-em-chong-co-ten-goi.md` | dòng 30–62 | 30–62 | 629 |
 
 ## Mục tiêu
 
@@ -27,6 +29,8 @@ Như Mục tiêu của [P-E37](P-E37-man-quan-he-cua-ho-so.md) nhưng trên kho 
 | 1 | Đang ở Chương 18, thêm cha ruột cho Hạnh; xem ở Chương 5 | danh sách và cây gia đình cùng có cha |
 | 2 | Hạnh yêu Minh Chương 5 đến 20, quay lại từ Chương 45 | một quan hệ, hai khoảng; Chương 30 không còn yêu, Chương 50 có |
 | 3 | Dựng nhà sáu người ngay trong hộp, chọn giới tính cho từng người | cây ghi «ông nội», «bà nội», không ghi bốn từ |
+| 4 | «Vợ của em chồng», «cha của ông nội» | đúng chiều: P-G78 trả đường đi từ hồ sơ đang mở **đi ra**, màn mẫu ghi từ người kia về, nên phải đảo trước khi dựng chữ |
+| 5 | Cha ruột ghi «Từ Chương 5», xem ở Chương 3; hôn nhân đã hết, xem «Mọi lúc» | vẫn có trong cây; cạnh ghi đã kết thúc. Nay `family.ts` tự tính nên khác lõi |
 
 ## Phạm vi sửa
 
@@ -34,7 +38,9 @@ Như Mục tiêu của [P-E37](P-E37-man-quan-he-cua-ho-so.md) nhưng trên kho 
 
 ## Hợp đồng
 
+- Trang Lưu trữ có dòng chỉ chỗ lấy lại ([P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md) ca 10f): thêm «quan hệ đã gỡ» vào danh sách loại của dòng đó, nếu P-F65 đã gộp.
 - Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), giữ props và bộ thử trên dữ liệu mẫu. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
+- **Một bản luật:** người, đời, cạnh và dấu kết thúc của cây lấy từ `rel_family_get`; nơi chốn lấy từ lệnh của lõi. `family.ts`, `places.ts` chỉ còn xếp chỗ, phép tính cũ chuyển vào phần mẫu.
 - Lệnh `rel_*` của [P-E36](P-E36-lenh-tauri-quan-he.md). Đọc lại đúng phần vừa đổi, giữ chỗ cuộn và mức phóng.
 - Loại quan hệ bị xóa ở nơi khác: đọc lại danh sách loại, giữ điều đã nhập.
 - `wiki.rel` hoặc `wiki.stat` tắt: ẩn đúng phần, phần còn lại chạy.
@@ -61,6 +67,27 @@ Như Mục tiêu của [P-E37](P-E37-man-quan-he-cua-ho-so.md) nhưng trên kho 
 - Trong miền: MHT-02, MHT-05; 1.440 × 900 và 1.100 px; sáu chủ đề; chuột, bàn phím; Telex, VNI; 500 quan hệ.
 - **Ngoài miền:** như [P-E37](P-E37-man-quan-he-cua-ho-so.md).
 
+## Phần 2 · Cấp bậc, kỹ năng, nơi chốn trên kho thật
+
+### Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Hạnh lên bậc 3 ở Chương 5; xem ở Chương 4, Chương 5, «Mọi lúc» | bậc 2, bậc 3, cả lịch sử bậc |
+| 2 | Ghi bậc, học, mất kỹ năng «Chỉ trong Chương này»; Hoàn tác; Thử lại | qua lệnh của [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md), một lượt ghi |
+| 3 | Kỹ năng cần kỹ năng khác chưa học; hệ bậc, cây kỹ năng vừa đổi ở nơi khác | câu của lõi ngay trong hộp, điều đã nhập còn nguyên; đọc lại |
+| 4 | Mốc chưa chắc vì Chương đã cất ([P-G77](P-G77-cat-chuong-giu-moc-bac-ky-nang-quan-he.md)) | có dấu ở đúng mốc đó; phiếu nào gộp sau thì nối |
+| 5 | Nơi chốn: ai đang ở Bến Gió tại Chương 18, tại một cảnh | đúng theo mốc đang chọn; chưa rõ thì nói chưa rõ |
+| 6 | Kho chỉ đọc; `wiki.rel`, `wiki.stat` tắt | mờ kèm lý do; ẩn đúng phần |
+
+### Phạm vi sửa
+
+Như phần đầu.
+
+### Hợp đồng
+
+- Ba cách xem dùng màn P-E64 đã dựng, giữ props và bộ thử trên dữ liệu mẫu. Làm trong cùng PR, mỗi phần một commit.
+
 ## Tiến độ
 
 - [ ] Ca đỏ theo Nghiệm thu
@@ -69,7 +96,7 @@ Như Mục tiêu của [P-E37](P-E37-man-quan-he-cua-ho-so.md) nhưng trên kho 
 
 ## Nghiệm thu
 
-- [ ] Đi hết Mục tiêu qua lệnh thật.
+- [ ] Đi hết Mục tiêu qua lệnh thật; mọi ca của Phần 2.
 - [ ] Dựng một nhà sáu người từ hồ sơ Hạnh khi năm người kia chưa có hồ sơ, không rời hộp lần nào.
 - [ ] Tạo loại «bạn chèo» rồi dùng ngay; vợ trước «Trước truyện», vợ sau từ Chương 30.
 - [ ] Hồ sơ đầu kia đang Lưu trữ hoặc đã gộp hiện đúng tên và trạng thái.

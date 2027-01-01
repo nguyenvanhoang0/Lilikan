@@ -52,6 +52,23 @@ pub enum FoundBackup {
 /// Dò mọi kho có gói trong `folder` theo ngày công bố. Không ghi, không đổi thư mục.
 /// Thư mục đồng bộ (OneDrive, Dropbox) vẫn dò được vì chỉ đọc.
 pub fn discover_backup(folder: &Path, clock: &dyn Clock) -> Result<FoundBackup, AppError> {
+    discover(folder, None, clock)
+}
+
+/// Như [`discover_backup`], nhưng gói của `vault_id` được chọn trước, kể cả khi kho khác có gói mới hơn.
+pub fn discover_backup_of(
+    folder: &Path,
+    vault_id: Uuid,
+    clock: &dyn Clock,
+) -> Result<FoundBackup, AppError> {
+    discover(folder, Some(vault_id), clock)
+}
+
+fn discover(
+    folder: &Path,
+    preferred: Option<Uuid>,
+    clock: &dyn Clock,
+) -> Result<FoundBackup, AppError> {
     let io = StagingIo(Some(clock));
     let mut libraries: Vec<FoundLibrary> = Vec::new();
     let mut unreadable = None;
@@ -108,10 +125,11 @@ pub fn discover_backup(folder: &Path, clock: &dyn Clock) -> Result<FoundBackup, 
         }
     }
     let newest = libraries.into_iter().max_by_key(|library| {
-        library
+        let published = library
             .generations
             .first()
-            .map(|found| found.generation.published_utc_ms)
+            .map(|found| found.generation.published_utc_ms);
+        (preferred == Some(library.vault_id), published)
     });
     Ok(match (newest, unreadable) {
         (Some(library), _) => FoundBackup::Library(FoundLibrary {

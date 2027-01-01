@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2027-01-01 03:00 (UTC+07:00)
 - **Ảnh hưởng đến** nhập gói; [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md) không ảnh hưởng.
-- **Bản sửa của** Không có. Ba câu của lượt duyệt [#1650](https://github.com/nguyenvanhoang0/Lilikan/pull/1650) ([P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md)): phần M6, M10 chưa nối, và màn chưa đọc `pulled_items`. TL sửa 1/1 theo [kiểm định mã nguồn 1/1 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0548.md), mục 3.
+- **Bản sửa của** Không có. Ba câu của lượt duyệt [#1650](https://github.com/nguyenvanhoang0/Lilikan/pull/1650) ([P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md)): phần M6, M10 chưa nối, và màn chưa đọc `pulled_items`. TL sửa 1/1 theo [kiểm định mã nguồn 1/1 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0548.md), mục 3. TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md).
 
 - **Làn** A · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, M6), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md) ([P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) đã gộp #1650); **Mở khóa** —
+- **Cần có trước** [P-G90](P-G90-ban-dich-di-theo-khi-doi-va-nhap.md), [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md) ([P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) đã gộp #1650); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -33,7 +33,7 @@ Nhập gói, chọn Lấy «Ai đốt ghe», Giữ «Chìa khóa», mà máy nà
 | # | Tình huống | Ngắt | Được |
 |---|---|---|---|
 | 1 | Ca ở Mục tiêu | — | `conflict.state`, `fields` nêu loại và ID của mục thiếu; kho không đổi |
-| 2 | Bản dịch và Thuật ngữ (M10): Lấy mục cần một mục đang Giữ | — | như ca 1 |
+| 2 | Bản dịch và Thuật ngữ (M10): Lấy mục cần một mục **không có** trong kho và cũng không được nhận | — | Thuật ngữ như ca 1; bản dịch thì theo ca 10 của [P-G90](P-G90-ban-dich-di-theo-khi-doi-va-nhap.md). Bản gốc có trong kho, đang Giữ thì **nhận được** |
 | 3 | Một lần giữ bậc đã sang người khác: Lấy người này, Giữ người kia | — | như ca 1; ca thử cũ khóa câu lỗi ở lô mô-đun thì đổi kỳ vọng, kể tên |
 | 4 | Mệnh đề **mới** của gói trỏ hồ sơ đã gộp ở máy | — | trỏ sang hồ sơ được giữ; trùng người liên quan thì bỏ trùng |
 | 5 | Lấy mệnh đề đang có mà gói trỏ hồ sơ đã gộp | — | từ chối như nay, `fields` nêu thêm loại của đích; xem trước đã mờ «Lấy» kèm lý do |

@@ -1,23 +1,27 @@
-# P-G89 · Ba chỗ nhỏ ở lõi Timeline và Quan hệ: chèn cảnh sau khi xóa Quyển, chuyển loại quan hệ, mở cây gia đình
+# P-G89 · Năm chỗ nhỏ ở lõi Timeline và Quan hệ: chèn cảnh sau khi xóa Quyển, chuyển loại quan hệ, mở cây gia đình
 
 - **Tạo lúc** 2027-01-01 10:40 (UTC+07:00)
 - **Ảnh hưởng đến** Timeline, Quan hệ.
-- **Bản sửa của** Không có. [kiểm định mã nguồn 1/1 9:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0948.md), mục 1, 2, 4.
+- **Bản sửa của** Không có. [kiểm định mã nguồn 1/1 9:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0948.md), mục 1, 2, 4. TL sửa 1/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1130.md). Ca 8, 9 từ [#1806](https://github.com/nguyenvanhoang0/Lilikan/pull/1806) và [đối chiếu mục đích 1/1 12:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1212-bo-cong-cu.md) (MD-356). TL sửa 1/1 theo mô phỏng [#1828](https://github.com/nguyenvanhoang0/Lilikan/pull/1828). TL sửa 1/1 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1430.md). TL sửa 31/12 theo mô phỏng [#1828](https://github.com/nguyenvanhoang0/Lilikan/pull/1828). TL sửa 1/1 theo mô phỏng [#1841](https://github.com/nguyenvanhoang0/Lilikan/pull/1841). TL sửa 31/12 theo mô phỏng [#1841](https://github.com/nguyenvanhoang0/Lilikan/pull/1841).
 
-- **Làn** D · **Bước** Đợt 4 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N1) · **Mô phỏng** #1841 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G89`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**9 mục · khoảng 4.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G89`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m04_tl/volume_lifecycle.rs` | dòng 55–100 | 55–100 | 146 |
-| 2 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 515–594 | 515–594 | 316 |
-| 3 | `crates/lilikan-core/src/modules/m03_rel/direct/removal/batch.rs` | dòng 45–175 | 45–175 | 497 |
-| 4 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 325–425 | 325–425 | 393 |
-| 5 | `crates/lilikan-core/src/modules/m03_rel/commands/read_models.rs` | dòng 70–110 | 70–110 | 184 |
+| 1 | `crates/lilikan-core/src/modules/m04_tl/volume_lifecycle.rs` | dòng 19–135 | 19–135 | 396 |
+| 2 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 464–594 | 464–594 | 465 |
+| 3 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 329–449 | 329–449 | 426 |
+| 4 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 275–336 | 275–336 | 195 |
+| 5 | `crates/lilikan-core/src/modules/m04_tl/chapter_scenes.rs` | dòng 200–240 | 200–240 | 159 |
+| 6 | `crates/lilikan-core/src/modules/m03_rel/direct/removal/batch.rs` | dòng 1–206 | 1–206 | 853 |
+| 7 | `crates/lilikan-core/src/modules/m03_rel/direct/removal/types.rs` | dòng 1–285 | 1–285 | 988 |
+| 8 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 64–183 | 64–183 | 371 |
+| 9 | `crates/lilikan-core/src/modules/m03_rel/commands/read_models.rs` | dòng 65–200 | 65–200 | 534 |
 
 ## Mục tiêu
 
@@ -35,20 +39,29 @@ Xóa Quyển 2 có hai cảnh dự kiến trong khi «Chưa phân bổ» cũng c
 | 1 | Ca ở Mục tiêu; xóa Quyển, cất Quyển | — | cảnh của Quyển đứng **sau** các cảnh sẵn có, đúng thứ tự cũ |
 | 2 | Kho đã có sẵn hai cảnh trùng khóa, chèn vào giữa | giữa lượt ghi | cấp lại khóa cho cả nhóm rồi chèn, trong một giao dịch; cảnh ở Lưu trữ giữ chỗ tương đối |
 | 3 | Khôi phục Quyển, Hoàn tác xóa Quyển | — | cảnh về đúng chỗ trong Quyển, như nay |
+| 3b | Xóa Quyển, sắp lại hai cảnh ở «Chưa phân bổ», rồi Hoàn tác | — | về Quyển theo thứ tự đang thấy; không lỗi |
 | 4 | Sau lượt gộp hồ sơ, một món đồ có hai người «đang giữ»; chuyển loại khác sang «đang giữ» cho hồ sơ không liên quan | — | nhận |
 | 5 | Như ca 4 mà lượt chuyển thêm người thứ ba vào đúng món đồ đó | — | từ chối, lỗi chỉ đúng cặp |
 | 6 | Bỏ loại đang vượt số rồi lấy lại | — | lấy lại được |
+| 6b | Loại có sẵn một vòng (sau khi gộp hồ sơ), bỏ rồi lấy lại | — | lấy lại được |
 | 7 | Mở cây gia đình của Truyện 3.000 Chương, chọn một Chương | — | đọc đồ thị và mạch kể **một** lần cho cả ba phép tính; kết quả như nay; ghi số đo |
+| 8 | Đổi tên một kỹ năng gắn hồ sơ đang ở Lưu trữ, không đổi hồ sơ | — | được; nay lõi trả `notfound.archived` |
+| 9 | Quyển 1 tắt Timeline, Quyển 2 bật; dời Chương có ba cảnh từ 1 sang 2; chiều ngược lại | — | sửa, cất, lấy lại cảnh theo công tắc của Quyển **chứa Chương**; nay theo Quyển cũ nên báo «đang tắt ở đây». Cảnh dự kiến giữ như nay |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m04_tl/` (`scene.rs`, `volume_lifecycle.rs`), `crates/lilikan-core/src/modules/m03_rel/direct/`, `commands/read_models.rs`, và bộ thử. Không migration, không lệnh, không giao diện.
+`crates/lilikan-core/src/modules/m04_tl/` (`scene.rs`, `volume_lifecycle.rs`, chỗ xét công tắc), `crates/lilikan-core/src/modules/m03_rel/direct/`, `skills/` (ca 8), `commands/read_models.rs`, và bộ thử. `docs/phat-trien/sqlite/danh_muc_ma.toml` (một loại sự kiện, phiếu cho phép). Không migration, không lệnh, không giao diện.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
-- Ca 1, 2: theo `renew_keys` của bản thảo ([P-A97](P-A97-ban-thao-doi-duoc-va-giu-thu-tu.md)). [P-A32](P-A32-diem-noi-vong-doi-quyen.md) chốt giữ khóa khi dời để Hoàn tác đúng: nếu cấp khóa mới lúc nhả cảnh thì phải nhớ khóa cũ, nên ưu tiên sửa ở lúc chèn và lúc đọc; cách chọn nêu ở kế hoạch.
+- **Ca 1:** cấp khóa mới **ngay lúc nhả cảnh**, nối sau nhóm đang có, giữ thứ tự tương đối. Không cần nhớ khóa cũ: cả nhóm cùng về Quyển thì vẫn đúng thứ tự với nhau. TL đã sửa Bất biến 3 của [P-A32](P-A32-diem-noi-vong-doi-quyen.md) cho khớp; câu chú thích cũ ở `volume_lifecycle.rs` sửa kèm. Ca 2: cùng cách với `renew_keys` của [P-A97](P-A97-ban-thao-doi-duoc-va-giu-thu-tu.md), nhưng hàm đó riêng của N2 và ghi vào `structure_op_items`; viết một hàm nhỏ trong `m04_tl/scene.rs`, không mở N2.
+- **Ca 3b:** `move_scene` nay vô hiệu chỗ về của Quyển mỗi lần khóa đổi. Chỉ vô hiệu khi cảnh được đưa sang **Quyển khác**; `taking_back.rs` cũng so chuỗi khóa cũ nên sửa kèm; `undo_skips_a_scene_moved_back_to_the_same_unallocated_position` giữ nguyên.
+- **Ca 8:** so hồ sơ theo ID sau khi đi hết chuyển hướng gộp.
+- **Ca 9:** xét Quyển của Chương chứa **phần đầu** của cảnh, đọc thẳng `chapter_placements`, không lọc Lưu trữ; thiếu hàng thì theo cột cũ. Đừng gọi `chapter_volume` của `chapter_scenes.rs`: hàm đó trả `notfound.object` khi Chương hay Quyển đã cất.
+- **Ca 6, 6b:** kho không nhớ chỗ vượt số hay vòng nào đã có từ trước, và hai bộ thử của P-M52 (`restores_variant_and_checks_cycles`, `mentor_cycle_after_edit`) đòi báo `cycle` khi khoảng bị sửa sau lúc chuyển. Vì vậy: lúc **bỏ** loại, ghi một sự kiện `core_events` loại `rel.type_removed`, `payload` gồm `op_id` và `items` là **mã mọi quan hệ** đang nằm ở chỗ vượt số hay vòng (`batch::validate` dừng ở lỗi đầu nên phải gom riêng), áp cho cả «gỡ hết» lẫn «chuyển loại»; lúc lấy lại thì các quan hệ đó tính là «đã có», quan hệ khác vẫn từ chối như nay. Không có sự kiện (lượt bỏ trước phiếu này, sự kiện đã dọn, hay kho dựng từ gói) thì như nay. Hai bộ thử P-M52 giữ nguyên kỳ vọng.
 - Ca 4, 5: chỉ báo khi chỗ vượt số có quan hệ **đang chuyển** góp vào, như phần vòng đã làm ở P-G06. Một bộ ca chạy qua cả hai bản luật.
+- #1806 (P-E62) và #1786 (P-G13) sửa cùng `skills/mod.rs`, `removal.rs`, `removal/types.rs`: lấy `main` sau khi hai PR đó gộp.
 - Ca 7: [P-G78](P-G78-me-ke-em-chong-co-ten-goi.md), [P-G83](P-G83-qua-doi-thi-con-ho-hang.md) sửa cùng tệp; bên gộp sau lấy `main`.
 
 ## Miền hỗ trợ
@@ -64,7 +77,7 @@ Xóa Quyển 2 có hai cảnh dự kiến trong khi «Chưa phân bổ» cũng c
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2, 4, 6 đỏ trước khi sửa.
+- [ ] Mọi ca của Bảng ca; ca 1, 2, 4, 6, 9 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

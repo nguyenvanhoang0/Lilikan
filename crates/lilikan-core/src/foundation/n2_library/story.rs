@@ -115,6 +115,8 @@ pub struct LibShelfListRes {
 pub struct ShelfStory {
     #[serde(flatten)]
     pub story: Story,
+    /// Mạch chính của Truyện, cùng giá trị với `lib_story_get`, để Tìm kiếm chọn phạm vi không phải đọc từng Truyện.
+    pub context_id: ContextId,
     /// Số Quyển còn trong mạch.
     pub volume_count: i64,
     /// Số Chương còn trong mạch chính, như danh sách Chương của Truyện.
@@ -457,6 +459,19 @@ fn shelf_cards(
             })?
             .collect::<Result<_, _>>()?)
     };
+    let contexts: HashMap<StoryId, ContextId> = conn
+        .prepare(
+            "SELECT scope_id, context_id FROM contexts
+             WHERE context_kind = 'main'
+               AND scope_id IN (SELECT unhex(value) FROM json_each(?1))",
+        )?
+        .query_map([&ids], |row| {
+            Ok((
+                StoryId::from_bytes(row.get(0)?),
+                ContextId::from_bytes(row.get(1)?),
+            ))
+        })?
+        .collect::<Result<_, _>>()?;
     let volumes = count(
         "SELECT v.story_id, COUNT(*) FROM volumes v JOIN objects o ON o.object_id = v.volume_id
          WHERE v.story_id IN (SELECT unhex(value) FROM json_each(?1))
@@ -496,11 +511,15 @@ fn shelf_cards(
             ))
         })?
         .collect::<Result<_, _>>()?;
-    Ok(stories
+    stories
         .into_iter()
         .map(|story| {
             let edit = edits.get(&story.story_id);
-            ShelfStory {
+            let context_id = contexts.get(&story.story_id).copied().ok_or_else(|| {
+                AppError::new("db.integrity").with_detail("Story has no main context")
+            })?;
+            Ok(ShelfStory {
+                context_id,
                 volume_count: volumes.get(&story.story_id).copied().unwrap_or_default(),
                 chapter_count: chapters.get(&story.story_id).copied().unwrap_or_default(),
                 last_edited: ShelfEdit {
@@ -508,9 +527,9 @@ fn shelf_cards(
                     chapter: edit.and_then(|edit| named.get(&edit.chapter_id?)).cloned(),
                 },
                 story,
-            }
+            })
         })
-        .collect())
+        .collect()
 }
 
 /// Chương còn trong mạch chính của các Truyện ở `?1`, cùng điều kiện với `read_chapters`.

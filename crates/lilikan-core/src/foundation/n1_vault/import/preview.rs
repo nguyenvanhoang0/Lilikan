@@ -47,12 +47,14 @@ pub(super) fn compare(
         let source = parents::source_kinds(&package.records);
         let mut child_groups = PreviewGroups::default();
         let mut module_groups = Vec::new();
+        let mut used_fields = BTreeSet::new();
         for (name, ranges) in package.module_ranges {
             let codec = restore
                 .get(&name)
                 .ok_or_else(|| super::apply::conflict(format!("Restore codec missing: {name}")))?;
             for range in &ranges {
                 for record in &package.records[range.clone()] {
+                    used_fields.extend(codec.used_field(record));
                     if let Some(parent) = parents::declared_parent(codec, record, &source)? {
                         child_groups.add(parent, &name, record)?;
                     }
@@ -75,7 +77,7 @@ pub(super) fn compare(
                 }
             }
             if !records.is_empty() {
-                conflicts.extend(codec.check_conflicts(db, &records)?);
+                conflicts.extend(codec.check_import_conflicts(db, &records, &used_fields)?);
                 modules.insert(name, records);
             }
         }

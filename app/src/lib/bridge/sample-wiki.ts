@@ -269,7 +269,9 @@ export function sampleWiki(host: Host) {
                 profile_id: p.id,
                 matched_text: n.text,
                 role: n.role,
-                exact: n.text.toLowerCase() === text.toLowerCase(),
+                exact:
+                  n.text.normalize("NFC").toLowerCase() ===
+                  text.normalize("NFC").toLowerCase(),
               }));
             const best = names.find((n) => n.exact) ?? names[0];
             return best ? [best] : [];
@@ -356,8 +358,10 @@ export function sampleWiki(host: Host) {
       write(op_id, () => {
         const p = active(profile_id);
         if (!text.trim()) fail("input.invalid");
-        if (foldVi(text) === foldVi(p.title)) return { name_id: null };
-        const same = p.aliases.find((a) => foldVi(a.text) === foldVi(text));
+        // Lõi so tên như so tag: chữ thường, giữ dấu.
+        const key = tagKey(text);
+        if (key === tagKey(p.title)) return { name_id: null };
+        const same = p.aliases.find((a) => tagKey(a.text) === key);
         if (same) return { name_id: same.id };
         const name_id = alias(p, text);
         finish(p);
@@ -369,10 +373,10 @@ export function sampleWiki(host: Host) {
         const found = p.aliases.find(({ id }) => id === name_id);
         if (!found) return fail("notfound.object");
         if (!text.trim()) fail("input.invalid");
-        const key = foldVi(text);
+        const key = tagKey(text);
         if (
-          key === foldVi(p.title) ||
-          p.aliases.some((a) => a !== found && foldVi(a.text) === key)
+          key === tagKey(p.title) ||
+          p.aliases.some((a) => a !== found && tagKey(a.text) === key)
         )
           fail("conflict.state");
         found.text = text;

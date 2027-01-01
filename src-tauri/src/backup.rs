@@ -22,7 +22,10 @@ use lilikan_core::{
             storage::Vault,
         },
         n5_search::{SearchIndex, SearchProjectors, start_search_after_restore},
-        n6_framework::diagnostics::{SampleKind, SampleReporter},
+        n6_framework::{
+            configuration::{MachineSettings, cfg_machine_settings, cfg_machine_settings_apply},
+            diagnostics::{SampleKind, SampleReporter},
+        },
     },
 };
 use serde::{Deserialize, Serialize};
@@ -138,6 +141,17 @@ pub(crate) fn vault_backup_restore(
     let diagnostic = state.jobs.restore_diagnostic(job_id)?;
     let jobs = state.jobs.clone();
     let reporter = state.sample_reporter();
+    let mut current = None;
+    if let Ok(session) = state.session() {
+        // Kho mới mang theo chủ đề, cỡ chữ đang dùng trên máy này (P-G11, ca 10).
+        current = cfg_machine_settings(&session.vault).ok();
+        if let Some(vault_id) = session.vault_id
+            && RegistryRestore(&data).replaces_open_vault(vault_id, &destination)?
+        {
+            drop(session);
+            state.close_vault();
+        }
+    }
     state.jobs.start(
         job_id,
         identity,
@@ -145,39 +159,42 @@ pub(crate) fn vault_backup_restore(
         false,
         || Ok(()),
         move |_| {
-            let source = Source {
-                package: &source,
+            let places = Places {
+                data: &data,
+                source: &source,
                 include_later: req.include_later,
+                destination: &destination,
             };
-            restore(&data, source, &destination, &jobs, job_id, &reporter)
+            restore(&places, current, &jobs, job_id, &reporter)
         },
     )?;
     Ok(VaultBackupRestoreRes::Accepted { job_id, diagnostic })
 }
 
-/// Bản sao lưu tác giả chọn.
-#[derive(Clone, Copy)]
-struct Source<'a> {
-    package: &'a Path,
+/// Vùng dữ liệu của app, gói nguồn và thư mục kho của một lượt phục hồi.
+struct Places<'a> {
+    data: &'a Path,
+    source: &'a Path,
+    /// Lấy cả phần viết sau bản đã chọn (P-G72).
     include_later: bool,
+    destination: &'a Path,
 }
 
 /// Một lượt phục hồi. Lỗi để lại một dòng chẩn đoán (P-G41), trừ khi kho đã về đủ mà chỉ chỉ mục tìm
 /// chưa dựng được.
 fn restore(
-    data: &Path,
-    source: Source<'_>,
-    destination: &Path,
+    places: &Places<'_>,
+    current: Option<MachineSettings>,
     jobs: &Jobs,
     job_id: Uuid,
     reporter: &SampleReporter,
 ) -> Result<JobStatus, AppError> {
     let started = Instant::now();
     let mut published = false;
-    let registry = RegistryRestore(data);
+    let registry = RegistryRestore(places.data);
     // Việc này đã được đánh dấu đang chạy trước khi tới đây.
     let result = registry.release(|id| jobs.is_running(id)).and_then(|()| {
-        let result = run_restore(data, source, destination, jobs, job_id, &mut published);
+        let result = run_restore(places, current, jobs, job_id, &mut published);
         if result.is_err() {
             // Lỗi dọn không che lỗi phục hồi: lượt sau dọn lại ở bước trên.
             let _ = registry.release(|id| id != job_id && jobs.is_running(id));
@@ -199,24 +216,31 @@ fn restore(
 
 /// Bật `published` khi kho mới đã đăng ký, trước khi dựng chỉ mục tìm.
 fn run_restore(
-    data: &Path,
-    source: Source<'_>,
-    destination: &Path,
+    places: &Places<'_>,
+    current: Option<MachineSettings>,
     jobs: &Jobs,
     job_id: Uuid,
     published: &mut bool,
 ) -> Result<JobStatus, AppError> {
-    let registry = RegistryRestore(data);
-    let newer = if source.include_later {
-        newer_packages(source.package, &SystemClock::default())?
+    let registry = RegistryRestore(places.data);
+    let receipt = || {
+        registry.registered_job(job_id)?.ok_or_else(|| {
+            AppError::new("internal.bug").with_detail("Restored vault has no registry receipt")
+        })
+    };
+    let newer = if places.include_later {
+        newer_packages(places.source, &SystemClock::default())?
     } else {
         Vec::new()
     };
+    // Nơi sao lưu cũ của máy: kho dựng lại đã giữ nguyên, kho mới thì tác giả chọn có dùng tiếp không.
+    let mut backup_destination = None;
+    let mut settings_lost = false;
     let (restored, search_job_id) = restore_then_search(
         &RestoreVaultRequest {
             job_id,
-            package_directory: source.package,
-            vault_folder: destination,
+            package_directory: places.source,
+            vault_folder: places.destination,
             staging_root: &registry.staging_root(),
         },
         &newer,
@@ -225,6 +249,16 @@ fn run_restore(
             *published = true;
             let workspace = registry.workspace(vault_id);
             let vault = Vault::open(&workspace)?;
+            let job = receipt()?;
+            if let Some(replacement) = job.replacement {
+                backup_destination = replacement.backup_destination;
+                settings_lost = replacement.settings_lost;
+            } else if let Some(settings) = current {
+                if !job.is_copy {
+                    backup_destination = settings.text(manual::DESTINATION).map(str::to_owned);
+                }
+                cfg_machine_settings_apply(&vault, &settings.display_only(), utc_now_ms()?)?;
+            }
             let index = match SearchIndex::for_vault(&vault) {
                 Err(error) if error.code == "conflict.state" => {
                     SearchIndex::bind(&vault, search_projectors()?)?
@@ -238,12 +272,10 @@ fn run_restore(
             Ok(search_job_id)
         },
     )?;
-    let (folder, later) = registry
-        .registered_job(job_id)?
-        .and_then(|job| Some((job.vault_folder?, job.later)))
-        .ok_or_else(|| {
-            AppError::new("internal.bug").with_detail("Restored vault has no registry receipt")
-        })?;
+    let job = receipt()?;
+    let folder = job.vault_folder.ok_or_else(|| {
+        AppError::new("internal.bug").with_detail("Restored vault is not registered")
+    })?;
     Ok(JobStatus {
         phase: JobPhase::Done,
         item_count: 0,
@@ -253,7 +285,11 @@ fn run_restore(
             "unsupported_codecs": restored.unsupported_codecs,
             "diagnostic": restored.diagnostic.map(diagnostic_key),
             "search_job_id": search_job_id,
-            "later": later.receipt(&registry.workspace(restored.vault_id)),
+            "backup_destination": backup_destination,
+            "settings_lost": settings_lost,
+            "replaced": job.replacement.is_some(),
+            "old_copy_kept": job.old_copy_kept,
+            "later": job.later.receipt(&registry.workspace(restored.vault_id)),
         })),
     })
 }

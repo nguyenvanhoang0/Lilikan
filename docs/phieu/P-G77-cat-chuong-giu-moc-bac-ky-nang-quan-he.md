@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2027-01-01 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, bậc, kỹ năng, Cần xử lý; hộp cất Chương ở [P-E44](P-E44-noi-wiki-x-timeline.md).
-- **Bản sửa của** Không có. Phần 2 của [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md), tách 1/1 theo mô phỏng [#1738](https://github.com/nguyenvanhoang0/Lilikan/pull/1738): phần này cần hàm đọc của [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md), phần kia thì không. TL sửa 1/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0430.md). TL sửa 31/12 theo mô phỏng [#1800](https://github.com/nguyenvanhoang0/Lilikan/pull/1800).
+- **Bản sửa của** Không có. Phần 2 của [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md), tách 1/1 theo mô phỏng [#1738](https://github.com/nguyenvanhoang0/Lilikan/pull/1738): phần này cần hàm đọc của [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md), phần kia thì không. TL sửa 1/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0430.md). TL sửa 31/12 theo mô phỏng [#1800](https://github.com/nguyenvanhoang0/Lilikan/pull/1800). TL sửa 31/12 theo mô phỏng [#1809](https://github.com/nguyenvanhoang0/Lilikan/pull/1809). Ca 9 từ Bàn giao [#1786](https://github.com/nguyenvanhoang0/Lilikan/pull/1786) (P-G13).
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1800 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1809 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md), [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md); **Mở khóa** [P-E44](P-E44-noi-wiki-x-timeline.md)
 
 ## Mục lục đọc
@@ -16,11 +16,11 @@
 | 1 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 1–120 | 1–120 | 413 |
 | 2 | `docs/phieu/P-M69-doi-moc-anh-huong-du-kien.md` | dòng 30–75 | 30–75 | 949 |
 | 3 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 18–32 | 18–32 | 56 |
-| 4 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 126–170 | 126–170 | 172 |
-| 5 | `crates/lilikan-core/src/modules/m03_rel/skills/read_model.rs` | dòng 33–44 | 33–44 | 48 |
-| 6 | `crates/lilikan-core/src/modules/m03_rel/skills/read_model.rs` | dòng 225–251 | 225–251 | 93 |
-| 7 | `crates/lilikan-core/src/modules/m03_rel/direct/coverage.rs` | dòng 1–45 | 1–45 | 275 |
-| 8 | `docs/phat-trien/sqlite/workspace/m03_rel/0008_chi_trong_chuong_nay.sql` | dòng 1–18 | 1–18 | 136 |
+| 4 | `crates/lilikan-core/src/modules/m03_rel/skills/read_model.rs` | dòng 33–44 | 33–44 | 48 |
+| 5 | `crates/lilikan-core/src/modules/m03_rel/skills/read_model.rs` | dòng 225–251 | 225–251 | 93 |
+| 6 | `docs/phat-trien/sqlite/workspace/m03_rel/0008_chi_trong_chuong_nay.sql` | dòng 1–18 | 1–18 | 136 |
+| 7 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 126–173 | 126–173 | 175 |
+| 8 | `crates/lilikan-core/src/modules/m03_rel/direct/coverage.rs` | dòng 1–46 | 1–46 | 276 |
 
 ## Mục tiêu
 
@@ -49,18 +49,19 @@ Hạnh lên bậc 3 ở Chương 5. Cất Chương 5: nay mọi Chương sau đ�
 | 5c | Kỹ năng học ở Chương 5, mất ở Chương 6; cất Chương 5 | — | từ Chương 6 là đã mất |
 | 6 | Hỏi số mốc đang trỏ một Chương | — | hai số như [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md): chuyển được, và ở lại |
 | 7 | Gửi lại cùng `op_id`; hoàn tác sau khi mốc đã đổi tiếp; `wiki.rel` tắt; kho chỉ đọc | — | kết quả cũ; `conflict.state`; `module.off`; `vault.read_only` |
+| 9 | Việc «mất khoảng quan hệ» của P-G13 và việc mới của phiếu này ở Cần xử lý | — | nêu Chương và lý do như việc của dữ kiện: M3 có `ReviewItemPlaces`, nối ở `src-tauri/src/library.rs` |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m03_rel/` (`ranks/`, `skills/`, `direct/`) và bộ thử; `commands/` của `m03_rel`; `crates/lilikan-core/src/foundation/n2_library/review.rs` (việc của bậc, kỹ năng: thêm loại đối tượng cạnh quan hệ); `src-tauri/src/relation.rs`, `module_hooks.rs`, `main.rs`, `tests/relation.rs`; `docs/phat-trien/sqlite/danh_muc_ma.toml` (một loại sự kiện, và một loại việc nếu loại của P-G13 không dùng chung được), `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (ba lệnh), phiếu cho phép; `app/src/lib/features/review-queue/` (`kinds.ts`, câu dịch); tệp sinh. Không migration.
+`crates/lilikan-core/src/modules/m03_rel/` (`ranks/`, `skills/`, `direct/`) và bộ thử; `commands/` của `m03_rel`; `crates/lilikan-core/src/foundation/n2_library/review.rs` (việc của bậc, kỹ năng: thêm loại đối tượng cạnh quan hệ); `src-tauri/src/relation.rs`, `library.rs`, `module_hooks.rs`, `main.rs`, `tests/relation.rs`; `docs/phat-trien/sqlite/danh_muc_ma.toml` (một loại sự kiện, và một loại việc nếu loại của P-G13 không dùng chung được), `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (ba lệnh), phiếu cho phép; `app/src/lib/features/review-queue/` (`kinds.ts`, câu dịch); tệp sinh. Không migration.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - Lệnh: `rel_chapter_marks_count` { `context_id`, `chapter_id` }; `rel_chapter_marks_move` { `op_id`, `context_id`, `from_chapter_id`, `to_chapter_id` } và `rel_chapter_marks_move_undo` { `op_id`, `target_op_id` }. Gửi lại và Hoàn tác theo cách `rel_transfer` của P-G13: ghi trạng thái trước và sau ở `core_events`.
 - Bậc, kỹ năng và biên **đầu** của quan hệ: mốc ở Chương đã cất tính là Chương kế còn lại, như P-G71. Biên **cuối** của quan hệ tính hết Chương đó, nên lùi về Chương liền trước còn lại; lệnh chuyển cũng vậy.
-- `rel_chapter_marks_count` trả `{ movable, only_here }`, đúng tên của P-G71; gọi được **trước** khi cất Chương, Chương kế và Chương trước suy từ mạch kể kèm Lưu trữ.
-- Dấu «không chắc» ở ca 1 nằm ở **từng** bậc, từng kỹ năng: `RankAt`, `SkillAt` có cờ riêng; cờ chung giữ như nay. `rel.v1` không đổi kiểu cũ.
+- `rel_chapter_marks_count` trả `{ movable, only_here }`, đúng tên của P-G71; `only_here` đếm **mọi** mốc ở lại (ca 2, 4c, 5, 5d, 5e), không chỉ cột cùng tên; gọi được **trước** khi cất Chương, Chương kế và Chương trước suy từ mạch kể kèm Lưu trữ.
+- Dấu «không chắc» ở ca 1 nằm ở **từng** bậc, từng kỹ năng: `RankAt` đã có cờ, `SkillAt` thêm cờ; cờ chung giữ như nay. `rel.v1` không đổi kiểu cũ.
 - Chuyển biên cuối thì giữ mọi cột khác của khoảng, kể cả lý do kết thúc của [P-G83](P-G83-qua-doi-thi-con-ho-hang.md) khi phiếu đó đã gộp.
 - Cùng một chỗ thì mốc thật của Chương đó thắng; nhiều mốc đều của Chương đã cất thì theo thứ tự kể cũ.
 - Dùng hàm đọc đơn vị kể kèm Lưu trữ của phiếu đó, không viết phép thứ hai.

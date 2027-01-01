@@ -5,10 +5,14 @@
 #   giao_dien  chạy job Giao diện
 #   ma         có ít nhất một trong hai
 #   giao_dien_windows, rust_windows   job đó có chạy thêm trên Windows không (30/12, chủ dự án đồng ý 22:28)
+#   nhap       job nặng bị bỏ qua vì PR còn nháp (1/1/2027, chủ dự án đồng ý 14:51)
 #
 # Windows: PR nộp duyệt chỉ chạy Giao diện trên Linux; Lõi Rust thêm Windows khi chạm phần kho, tệp. Lượt đủ
 # hai hệ điều hành chạy một lần ở đợt gộp (nhánh lam/TL-ghep-dot-*), ở main, khi chạy tay, ở PR gắn nhãn `chạy-đủ`, và ở PR đổi
 # cách dựng hay cách chạy bộ thử. Job Tauri (windows-latest) luôn chạy cùng Lõi Rust.
+#
+# PR nháp không chạy job nặng nào; chuyển sang xin duyệt thì CI tự chạy lại, đủ như trên. Muốn PR nháp chạy như PR
+# nộp duyệt thì gắn nhãn `giữ-ci`, thêm cả Windows thì `chạy-đủ`; PR đo có `[đo …]` ở tiêu đề cũng chạy.
 #
 # Loại thay đổi:
 #   tài liệu, phiếu, báo cáo định kì       không job nặng nào
@@ -32,6 +36,7 @@ report() {
     echo "giao_dien=$2"
     echo "rust_windows=$3"
     echo "giao_dien_windows=$4"
+    echo "nhap=${5:-false}"
     if [ "$1" = true ] || [ "$2" = true ]; then echo "ma=true"; else echo "ma=false"; fi
   } >> "$out"
 }
@@ -67,15 +72,23 @@ case "$event" in
     ;;
 esac
 
-# Đợt gộp và PR gắn nhãn chạy đủ cả Windows. Nhãn đọc từ GitHub lúc chạy: gắn nhãn rồi bấm «Re-run all jobs» là đủ,
-# không cần commit mới. Không đọc được nhãn thì chạy cả Windows.
+# Đợt gộp và PR gắn nhãn chạy đủ cả Windows. Nhãn và trạng thái nháp đọc từ GitHub lúc chạy: gắn nhãn rồi bấm
+# «Re-run all jobs» là đủ, không cần commit mới. Không đọc được thì chạy đủ, cả Windows.
 every_os=true
+draft=false
 if [ "$event" = pull_request ]; then
   case "${GITHUB_HEAD_REF:-}" in
     lam/TL-ghep-dot-*) ;;
     *)
-      if labels=$(gh api "repos/$GITHUB_REPOSITORY/issues/${PR_NUMBER:-}/labels" --jq '.[].name'); then
-        grep -qxF 'chạy-đủ' <<< "$labels" || every_os=false
+      if pull=$(gh api "repos/$GITHUB_REPOSITORY/pulls/${PR_NUMBER:-}" \
+        --jq '"draft=\(.draft)", "title=\(.title)", (.labels[] | "label=\(.name)")'); then
+        if ! grep -qxF 'label=chạy-đủ' <<< "$pull"; then
+          every_os=false
+          if grep -qxF 'draft=true' <<< "$pull" && ! grep -qxF 'label=giữ-ci' <<< "$pull" \
+            && ! grep -q '^title=.*\[đo ' <<< "$pull"; then
+            draft=true
+          fi
+        fi
       fi
       ;;
   esac
@@ -102,6 +115,7 @@ while IFS= read -r path; do
     app/tests/fixtures/p-e57/local-settings.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-k20/citation-list.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-g75/idea-steps.json) rust=true; giao_dien=true ;;
+    app/tests/fixtures/p-g47/paragraph-moves.json) rust=true; giao_dien=true ;;
     app/*) giao_dien=true ;;
     crates/*|src-tauri/*|Cargo.toml|Cargo.lock) rust=true ;;
     */*) rust=true; giao_dien=true ;;
@@ -123,4 +137,9 @@ done <<< "$changed"
 
 echo "Lõi Rust: $rust (Windows: $rust_windows) · Giao diện: $giao_dien (Windows: $giao_dien_windows) · theo các tệp:" >&2
 echo "$changed" >&2
+if [ "$draft" = true ] && { [ "$rust" = true ] || [ "$giao_dien" = true ]; }; then
+  echo "PR còn nháp: bỏ qua các job trên, chạy khi chuyển sang xin duyệt." >&2
+  report false false false false true
+  exit 0
+fi
 report "$rust" "$giao_dien" "$rust_windows" "$giao_dien_windows"

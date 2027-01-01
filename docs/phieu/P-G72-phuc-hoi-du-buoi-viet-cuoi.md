@@ -9,24 +9,24 @@
 
 ## Mục lục đọc
 
-**15 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G72`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
+**15 mục · khoảng 5.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G72`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/backup/discovery.rs` | dòng 1–125 | 1–125 | 586 |
-| 2 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 1–120 | 1–120 | 432 |
-| 3 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 240–300 | 240–300 | 121 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/backup/discovery.rs` | dòng 1–125 | 1–125 | 565 |
+| 2 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 1–120 | 1–120 | 463 |
+| 3 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 240–300 | 240–300 | 113 |
 | 4 | `docs/phieu/P-A92-tu-sao-luu-ca-thu-vien.md` | dòng 40–75 | 40–75 | 752 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 45–110 | 45–110 | 221 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 320–372 | 320–372 | 219 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/backup/support.rs` | dòng 175–196 | 175–196 | 69 |
-| 8 | `src-tauri/src/vault/restore.rs` | dòng 1–120 | 1–120 | 405 |
-| 9 | `src-tauri/src/vault/restore.rs` | dòng 290–366 | 290–366 | 185 |
-| 10 | `src-tauri/src/vault.rs` | dòng 165–242 | 165–242 | 373 |
-| 11 | `src-tauri/src/backup.rs` | dòng 90–230 | 90–230 | 444 |
-| 12 | `src-tauri/src/backup/manual.rs` | dòng 180–242 | 180–242 | 193 |
+| 8 | `src-tauri/src/vault/restore.rs` | dòng 1–120 | 1–120 | 424 |
+| 9 | `src-tauri/src/vault/restore.rs` | dòng 290–366 | 290–366 | 264 |
+| 10 | `src-tauri/src/vault.rs` | dòng 165–242 | 165–242 | 392 |
+| 11 | `src-tauri/src/backup.rs` | dòng 90–230 | 90–230 | 498 |
+| 12 | `src-tauri/src/backup/manual.rs` | dòng 180–242 | 180–242 | 192 |
 | 13 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/payload.rs` | dòng 41–175 | 41–175 | 459 |
-| 14 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/restore.rs` | dòng 122–235 | 122–235 | 345 |
+| 14 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/restore.rs` | dòng 122–235 | 122–235 | 375 |
 | 15 | `crates/lilikan-core/src/foundation/n1_vault/backup/library.rs` | dòng 1–46 | 1–46 | 239 |
 
 ## Mục tiêu
