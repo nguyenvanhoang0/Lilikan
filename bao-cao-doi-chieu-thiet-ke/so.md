@@ -342,10 +342,10 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-332 | 🟡 | Viết tiếp và thanh trạng thái | «Độ dài 15 %» không có số đích ở chú giải, bấm không mở Kiểm tra; nên vào P-F79 | TL nhận: P-F79 |
 | HD-333 | 🟡 | Viết tiếp và thanh trạng thái | Hộp «Không thấy thư mục kho» ở Soạn thảo: focus ở nút ×, nút chính một mình ở hàng hai; nên vào P-F42 | TL nhận: P-F42 |
 | HD-334 | 🟠 | Khung app | F6 chỉ chạy ở Soạn thảo; ở Thư viện, Truyện, Tìm kiếm, Cài đặt, Lưu trữ bấm không có gì; nên vào P-F33 | TL nhận: P-F33 |
-| HD-335 | 🟠 | Khung app | Cửa sổ dưới 840 px, tên Chương dài: nhãn nổi ẩn đẩy cả app cuộn ngang tới 332 px, nút Đóng trôi khỏi mép; chưa có phiếu | TL nhận: P-F86 |
-| HD-336 | 🟡 | Khung app | Vào Soạn thảo thì thanh rộng từ 158 lên 160 px, cả trang nhích theo | TL nhận: P-F86 |
-| HD-337 | 🟡 | Khung app | Cỡ Gọn: trình đọc màn hình không biết «Trở lại vùng viết» dẫn về Chương nào | TL nhận: P-F86 |
-| HD-338 | 🟡 | Khung app | Tương phản cao: rê chuột lên mục của thanh không đổi gì; nên vào P-F42 | TL nhận: P-F86 |
+| HD-335 | 🟠 | Khung app | Cửa sổ dưới 840 px, tên Chương dài: nhãn nổi ẩn đẩy cả app cuộn ngang tới 332 px, nút Đóng trôi khỏi mép; chưa có phiếu | đã sửa 01/01 (P-F78 Phần 2, gộp từ P-F86) |
+| HD-336 | 🟡 | Khung app | Vào Soạn thảo thì thanh rộng từ 158 lên 160 px, cả trang nhích theo | đã sửa 01/01 (P-F78 Phần 2, gộp từ P-F86) |
+| HD-337 | 🟡 | Khung app | Cỡ Gọn: trình đọc màn hình không biết «Trở lại vùng viết» dẫn về Chương nào | đã sửa 01/01 (P-F78 Phần 2, gộp từ P-F86) |
+| HD-338 | 🟡 | Khung app | Tương phản cao: rê chuột lên mục của thanh không đổi gì; nên vào P-F42 | đã sửa 01/01 (P-F78 Phần 2, gộp từ P-F86) |
 | HD-339 | 🟠 | Sự cố và Chưa mở kho | Phục hồi gặp gói hỏng: «Chọn tệp khác…» mở lại đúng danh sách có gói vừa hỏng; thư mục một gói thì đi vòng; nên sửa cả B4; chưa có phiếu | TL nhận: P-F88 |
 | HD-340 | 🟡 | Sự cố và Chưa mở kho | Hộp hỏi và hộp kết quả mở với focus ở nút × (Enter là hủy); hủy thì focus về nút chính, không về nút đã bấm; nên vào P-F42 | TL nhận: P-F42 |
 | HD-341 | 🟡 | Sự cố và Chưa mở kho | Hộp đóng khi lưu lỗi: nút bỏ chữ nền đỏ đặc, một mình ở hàng trên; A19, A0 vẽ chữ đỏ viền đỏ; nên vào P-F42 hàng 4 | TL nhận: P-F42 |
@@ -486,6 +486,9 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-476 | 🟡 | Viết tiếp và thanh trạng thái | Bấm «Viết tiếp» gặp lỗi: focus về `body`, Tab bỏ qua «Thử lại», «Thử lại» không mở bài; nên vào P-F94 hàng 6 | TL nhận: P-F94 |
 | HD-477 | 🟡 | Viết tiếp và thanh trạng thái | Tương phản cao: chấm «đã lưu» và ô vuông báo lỗi trùng màu nền thanh, mất hẳn; nên vào P-F42 cạnh hàng 2i, 2l | TL nhận: P-F94 |
 | HD-478 | 🟡 | Viết tiếp và thanh trạng thái | Dòng «Viết tiếp»: tên Chương dài cắt mất câu «chỗ viết trước không còn mở được», chú giải cũng không có; nên vào P-F97 hàng 9 | TL nhận: P-F97 |
-| HD-479 | 🟠 | Bộ công cụ | Đổi phạm vi: lúc chờ vẫn hiện công tắc của phạm vi cũ, không «Đang tải…», không `aria-busy`; đọc lỗi thì đầu trang vẫn nói phạm vi cũ; nên vào P-F62 hàng 14 | mở |
-| HD-480 | 🟡 | Bộ công cụ | Mở từ Bảng lệnh ở Soạn thảo: nút về ghi «Mùa gió chướng» nhưng đưa về Chương; nên vào P-F62 hàng 10 | mở |
-| HD-481 | 🟡 | Bộ công cụ | Áp gặp «Cấu hình đã thay đổi»: focus về `body`, phải Tab ba lần mới tới «Tải lại»; nên vào P-F62 | mở |
+| HD-479 | 🟠 | Bộ công cụ | Đổi phạm vi: lúc chờ vẫn hiện công tắc của phạm vi cũ, không «Đang tải…», không `aria-busy`; đọc lỗi thì đầu trang vẫn nói phạm vi cũ; nên vào P-F62 hàng 14 | TL nhận: P-F62 |
+| HD-480 | 🟡 | Bộ công cụ | Mở từ Bảng lệnh ở Soạn thảo: nút về ghi «Mùa gió chướng» nhưng đưa về Chương; nên vào P-F62 hàng 10 | TL nhận: P-F62 |
+| HD-481 | 🟡 | Bộ công cụ | Áp gặp «Cấu hình đã thay đổi»: focus về `body`, phải Tab ba lần mới tới «Tải lại»; nên vào P-F62 | TL nhận: P-F62 |
+| HD-482 | 🟠 | Khung app | Bản thảo chưa đặt tên: ngoài Soạn thảo, chú giải «Trở lại vùng viết» và nút về ở Tìm kiếm ghi «Bản thảo chưa đặt tên», còn Thư viện và Soạn thảo gọi bằng dòng đầu; chưa có phiếu | mở |
+| HD-483 | 🟡 | Khung app | Chưa mở kho: đang ở Trợ giúp mà nút trên thanh trông như chưa bấm, rê chuột cũng không đổi nền; tiêu đề vẫn «Lilikan»; chưa có phiếu | mở |
+| HD-484 | 🟡 | Khung app | Tập trung: dải khung trượt xuống không có bóng như A0; Tối và Tương phản cao thì lẫn vào thanh định dạng; nên vào P-F91 hoặc P-F42 | mở |
