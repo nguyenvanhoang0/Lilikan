@@ -26,7 +26,7 @@
 | 11 | `crates/lilikan-core/src/modules/m01_idea/use_targets.rs` | dòng 30–55 | 30–55 | 181 |
 | 12 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 225–250 | 225–250 | 134 |
 | 13 | `crates/lilikan-core/src/modules/m02_wiki/candidates/scan.rs` | dòng 180–205 | 180–205 | 72 |
-| 14 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 125–160 | 125–160 | 195 |
+| 14 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 125–160 | 125–160 | 185 |
 
 ## Mục tiêu
 

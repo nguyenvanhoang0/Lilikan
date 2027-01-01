@@ -13,13 +13,13 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 186–309 | 186–309 | 403 |
+| 1 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 186–309 | 186–309 | 412 |
 | 2 | `crates/lilikan-core/src/foundation/n2_library/draft_placement.rs` | dòng 1–110 | 1–110 | 388 |
 | 3 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 100–135 | 100–135 | 214 |
 | 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 228–242 | 228–242 | 478 |
-| 5 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 93–306 | 93–306 | 776 |
+| 5 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 93–306 | 93–306 | 791 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/draft_order.rs` | dòng 1–246 | 1–246 | 969 |
-| 7 | `src-tauri/src/module_hooks.rs` | dòng 1–72 | 1–72 | 322 |
+| 7 | `src-tauri/src/module_hooks.rs` | dòng 1–72 | 1–72 | 282 |
 | 8 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 235–325 | 235–325 | 423 |
 
 ## Mục tiêu
