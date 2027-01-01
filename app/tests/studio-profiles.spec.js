@@ -391,6 +391,7 @@ test("P-F88 clicking «Thay khung Phụ đang mở» keeps the caret (23)", asyn
   await openPalette(page, "2");
   await page.keyboard.press("Control+Enter");
   await expect(cells(page)).toHaveCount(2);
+  await writing(page).focus();
   await page.setViewportSize({ width: 1280, height: 600 });
   await openPalette(page, "@hạnh");
   await page.keyboard.press("Control+Enter");
