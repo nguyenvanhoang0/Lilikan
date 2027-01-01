@@ -5,6 +5,7 @@
   import { isAppError } from "../../bridge/gen/commands";
   import { t } from "../../i18n/translate";
   import { showToast } from "../../shell/toast";
+  import type { IdeaGetRes } from "../../types/gen/IdeaGetRes";
   import type { IdeaSummary } from "../../types/gen/IdeaSummary";
   import type { IdeaCursor } from "../../types/gen/IdeaCursor";
   import type { IdeaTag } from "../../types/gen/IdeaTag";
@@ -13,6 +14,7 @@
   import type { LibraryId } from "../../types/gen/LibraryId";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import Button from "../../ui/basic/Button.svelte";
+  import LoadingState from "../../ui/basic/LoadingState.svelte";
   import TextField from "../../ui/basic/TextField.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
@@ -32,6 +34,8 @@
   } from "../../workspace/pending-saves";
   import type { Captured } from "../../workspace/idea-capture.svelte";
   import { guardIdeas } from "./leave";
+  import { paintPart } from "../../shell/first-paint.svelte";
+  import { remembered } from "../../shell/session-memory";
   let root: HTMLDivElement;
   let embedded = $state(false);
   let { params, onback }: FeatureViewProps = $props();
@@ -53,20 +57,45 @@
     );
     return query;
   }
-  let stories = $state.raw<Story[]>([]),
-    library = $state<LibraryId | null>(null);
-  let scope = $state(""),
-    life = $state("all"),
-    use = $state("all"),
-    tag = $state(""),
-    typed = $state(untrack(takeQuery)),
-    text = $state(untrack(() => typed.trim()));
-  let tags = $state.raw<string[]>([]),
-    items = $state.raw<IdeaSummary[]>([]),
-    next = $state.raw<IdeaCursor | null>(null);
-  let total = $state(0),
-    loading = $state(true),
-    updating = $state(false),
+  // Đã xem trong phiên thì hiện ngay danh sách, bộ lọc lần trước rồi đọc lại ngầm (phiếu P-E79). Ý đang mở chỉ giữ
+  // mã, nội dung luôn đọc lại.
+  interface Seen {
+    readonly library: LibraryId | null;
+    readonly stories: Story[];
+    readonly scope: string;
+    readonly life: string;
+    readonly use: string;
+    readonly tag: string;
+    readonly text: string;
+    readonly tags: string[];
+    readonly items: IdeaSummary[];
+    readonly next: IdeaCursor | null;
+    readonly total: number;
+    readonly updating: boolean;
+    readonly openId: string | null;
+  }
+  const memory = remembered<Seen>(api, "ideas.list");
+  // Có câu mang theo thì bắt đầu từ câu đó, không lấy bộ lọc lần trước.
+  const carried = untrack(takeQuery);
+  const seen = carried === "" ? memory.data : null;
+  const settleScopes = paintPart();
+  const settleList = paintPart(seen !== null);
+  const settleDetail = paintPart();
+  let listed = $state(seen !== null);
+  let stories = $state.raw<Story[]>(seen?.stories ?? []),
+    library = $state<LibraryId | null>(seen?.library ?? null);
+  let scope = $state(seen?.scope ?? ""),
+    life = $state(seen?.life ?? "all"),
+    use = $state(seen?.use ?? "all"),
+    tag = $state(seen?.tag ?? ""),
+    typed = $state(seen?.text ?? carried),
+    text = $state(seen?.text ?? carried.trim());
+  let tags = $state.raw<string[]>(seen?.tags ?? []),
+    items = $state.raw<IdeaSummary[]>(seen?.items ?? []),
+    next = $state.raw<IdeaCursor | null>(seen?.next ?? null);
+  let total = $state(seen?.total ?? 0),
+    loading = $state(seen === null),
+    updating = $state(seen?.updating ?? false),
     busy = $state(false);
   let editor = $state.raw<IdeaEditor>(),
     available = $state.raw<IdeaTag[]>([]),
@@ -77,6 +106,8 @@
   let captureDialog = $state<{ show(scope: string): Promise<void> }>(),
     naming = $state(false);
   let bodyField = $state<HTMLTextAreaElement>();
+  // Ý vừa đóng vì đang rời trang.
+  let leftOpen = $state<string | null>(null);
   // Lần đóng cửa sổ trước đã phải ở lại vì trang này. Hết phần chưa lưu ở cả ý đang mở lẫn hộp «Ghi ý» thì quên, để
   // lần lỗi sau lại ở lại trước như lần đầu (phiếu P-F20, hàng 7).
   let refused = false;
@@ -133,16 +164,20 @@
   function clearFailure(target: string) {
     failures = failures.filter((f) => f.target !== target);
   }
+  // Lượt đầu chưa lọc theo phạm vi nên hai lượt đọc không đợi nhau.
   async function init() {
+    clearFailure("init");
+    const list = load(undefined, items.length, listed);
     try {
-      ({ library, stories } = await readScopes(api));
-      await load();
+      const scopes = await readScopes(api);
+      settleScopes(() => ({ library, stories } = scopes));
     } catch (error) {
-      loading = false;
-      failure(error, () => void init(), "init");
+      settleScopes(() => failure(error, () => void init(), "init"));
     }
+    await list;
   }
-  // `quiet`: tự đọc lại trong lúc chỉ mục đang cập nhật, không nháy dòng «Đang đọc».
+  // `quiet`: đọc lại ngầm khi bản lần trước đang hiện hay khi chỉ mục đang cập nhật, nên không đổi màn sang trạng
+  // thái đang tải. Hai việc đó dùng chung lượt đọc và số lượt này: lượt mới bỏ lượt cũ cùng hẹn đọc lại của nó.
   async function load(cursor?: IdeaCursor, keep = 0, quiet = false) {
     clearFailure("list");
     globalThis.clearTimeout(recheck);
@@ -168,24 +203,30 @@
         res.items.push(...page.items);
         res.next = page.next;
       }
-      if (!cursor) {
-        tags = res.tag_names ?? [];
-        total = res.total ?? 0;
-      }
-      items = cursor ? [...items, ...res.items] : res.items;
-      next = res.next;
-      updating = res.index_updating;
-      if (updating)
-        recheck = globalThis.setTimeout(
-          () => void load(undefined, items.length, true),
-          INDEX_RECHECK_MS,
-        );
+      settleList(() => {
+        if (current !== generation) return;
+        if (!cursor) {
+          tags = res.tag_names ?? [];
+          total = res.total ?? 0;
+        }
+        items = cursor ? [...items, ...res.items] : res.items;
+        next = res.next;
+        listed = true;
+        loading = false;
+        updating = res.index_updating;
+        if (updating)
+          recheck = globalThis.setTimeout(
+            () => void load(undefined, items.length, true),
+            INDEX_RECHECK_MS,
+          );
+      });
     } catch (error) {
-      if (current !== generation) return;
-      updating = false;
-      failure(error, () => void load(cursor, keep), "list");
-    } finally {
-      if (current === generation) loading = false;
+      settleList(() => {
+        if (current !== generation) return;
+        failure(error, () => void load(cursor, keep), "list");
+        loading = false;
+        updating = false;
+      });
     }
   }
   function search(value: string) {
@@ -218,11 +259,8 @@
         }
       }
       showAround(around);
-      editor = new IdeaEditor(
-        api,
-        data,
-        () => void load(undefined, items.length),
-      );
+      leftOpen = null;
+      editor = editorOf(data);
       await tick();
       heading?.focus();
     } catch (error) {
@@ -230,6 +268,41 @@
         failure(error, () => void open(id, discard), "open");
     }
   }
+  const editorOf = (data: IdeaGetRes) =>
+    new IdeaEditor(api, data, () => void load(undefined, items.length));
+  // Ý đang mở lúc rời trang: mở lại mà không lấy focus. Ý không còn hay đọc lỗi thì chỉ còn danh sách.
+  async function reopen(id: string) {
+    const current = ++selection;
+    try {
+      const data = await api.ideaGet({ idea_id: id });
+      const around = await readAround(data.idea.id, data.idea.scope_id);
+      settleDetail(() => {
+        if (current !== selection || editor) return;
+        showAround(around);
+        editor = editorOf(data);
+      });
+    } catch {
+      settleDetail();
+    }
+  }
+  $effect(() => {
+    if (!listed) return;
+    memory.data = {
+      library,
+      stories,
+      scope,
+      life,
+      use,
+      tag,
+      text,
+      tags,
+      items,
+      next,
+      total,
+      updating,
+      openId: editor?.data.idea.id ?? leftOpen,
+    };
+  });
   // Tính năng, tag của phạm vi và nơi dùng hiện quanh nội dung ý.
   async function readAround(idea_id: string, scope_id: string) {
     const target = stories.find((s) => s.story_id === scope_id);
@@ -279,6 +352,7 @@
     const old = editor;
     if (!old || !(await old.flush())) return;
     selection++;
+    leftOpen = null;
     editor = undefined;
     await tick();
     globalThis.document
@@ -292,7 +366,7 @@
     await captureDialog?.show(scope);
   }
   function captured({ ideaId, place }: Captured) {
-    seen = desk.version;
+    seenVersion = desk.version;
     life = use = "all";
     tag = typed = text = "";
     if (scope && place) scope = place.scope_id;
@@ -306,10 +380,10 @@
     };
   });
   // Ý ghi bằng phím ở vỏ khi trang đang mở: đọc lại danh sách.
-  let seen = desk.version;
+  let seenVersion = desk.version;
   $effect(() => {
-    if (desk.version === seen) return;
-    seen = desk.version;
+    if (desk.version === seenVersion) return;
+    seenVersion = desk.version;
     untrack(() => void load(undefined, items.length));
   });
   // Cổng lưu chung khi đổi màn, đổi kho, đóng cửa sổ (P-E60): lưu ý đang mở. Chữ ở hộp «Ghi ý» có cổng riêng (P-F11).
@@ -399,6 +473,8 @@
   onMount(() => {
     // `?id=`: mở thẳng một ý, từ «Mở ý đầy đủ» ở cột Ý tưởng (phiếu P-E29).
     const wanted = params.get("id");
+    if (!wanted && seen?.openId) void reopen(seen.openId);
+    else settleDetail();
     void init().then(() => {
       if (wanted && choices.length && !editor) void open(wanted);
     });
@@ -413,6 +489,7 @@
           globalThis.confirm(t("ideas.live.stay"))
         )
           return false;
+        leftOpen = editor?.data.idea.id ?? null;
         editor = undefined;
         return true;
       },
@@ -428,6 +505,14 @@
     };
   });
 </script>
+
+{#snippet reading()}
+  {#if loading}
+    <LoadingState label={t("ideas.live.loading")} />
+  {:else if updating}
+    <p role="status">{t("ideas.live.updating")}</p>
+  {/if}
+{/snippet}
 
 {#snippet captureButton()}
   <Button
@@ -549,8 +634,6 @@
         </MenuButton>
       </span>
     </div>
-    {#if loading}<p role="status">{t("ideas.live.loading")}</p>
-    {:else if updating}<p role="status">{t("ideas.live.updating")}</p>{/if}
     {#if items.length}
       <div class="table">
         <div class="row head" aria-hidden="true">
@@ -604,7 +687,11 @@
             }}
           />{/if}
       </div>
-    {:else if !loading && !updating && !failures.length}
+      <!-- Dưới danh sách, để lượt đọc lại không đẩy các hàng đang hiện (phiếu P-E79). -->
+      {@render reading()}
+    {:else if loading || updating}
+      {@render reading()}
+    {:else if !failures.length}
       {#if scope || tag || life !== "all" || use !== "all" || text}
         <EmptyState
           title={t("ideas.no_match.title")}

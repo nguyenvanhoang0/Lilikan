@@ -45,6 +45,8 @@
     onarchive?: ((chapter: StructureChapter) => void) | undefined;
     // Không truyền thì không có nút nhãn.
     onstage?: ((chapter: StructureChapter, stage: Stage) => void) | undefined;
+    // Nhãn vừa chọn mà lõi chưa trả lời.
+    sendingStage?: ((id: ChapterId) => Stage | undefined) | undefined;
   }
 
   let {
@@ -64,6 +66,7 @@
     onorder,
     onarchive,
     onstage,
+    sendingStage,
   }: Props = $props();
 
   // Con trỏ phải đi quá khoảng này mới là kéo, để bấm thường không thành kéo.
@@ -361,6 +364,7 @@
             <StageButton
               {chapter}
               name={nameOf(chapter)}
+              sending={sendingStage?.(chapter.chapter_id)}
               {pubEnabled}
               readOnly={readOnly || chapter.doc_id === null}
               onselect={(stage: Stage) => onstage(chapter, stage)}

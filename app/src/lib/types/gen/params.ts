@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/sqlite/tham_so_mac_dinh.toml · SHA-256 e91ad2aded05b379766606911311c38b91b2df1d859abeb1a39977312af4d7d6
+// docs/phat-trien/sqlite/tham_so_mac_dinh.toml · SHA-256 ef1a982846cc2b7f9522d4fb410a8260e8230c1877dee0ccb6a11da54b8b670c
 
 export const PARAMS = {
   "chan_doan": {
@@ -12,6 +12,7 @@ export const PARAMS = {
     "an_dai_khung_tap_trung": 1200, // Đơn vị: ms
     "giao_dien_treo_toi_da": 30000, // Đơn vị: ms
     "hien_dang_luu_khi_dong": 600, // Đơn vị: ms
+    "hien_dang_tai": 200, // Đơn vị: ms
     "hoi_giao_dien_toi_da": 3000, // Đơn vị: ms
     "mo_lan_dau_cao": 800, // Đơn vị: px
     "mo_lan_dau_rong": 1280, // Đơn vị: px
