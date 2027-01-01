@@ -137,6 +137,33 @@ fn imported_chapters_are_searchable_and_survive_a_backup() {
     assert_eq!(find(&target), fortieth);
 }
 
+// P-G69, ca 7b: số đầu và kiểu ngoặc đi cùng lượt nhập vào Truyện mới.
+#[test]
+fn a_new_story_starts_at_the_number_of_the_file() {
+    let root = tempfile::tempdir().unwrap();
+    let app = app_with_files(root.path(), None);
+    let path = root.path().join("Tiếp.md");
+    std::fs::write(&path, "# Chương 41\n\n\"Về!\"\n\n# Chương 42\n\nĐêm.\n").unwrap();
+    let shown = preview(&app, json!([path]), Value::Null);
+    assert_eq!(shown["numbers"][0]["first"], 41);
+    let new_story = json!({"kind": "new_story", "title": null, "language_tag": null,
+        "first_chapter_no": shown["numbers"][0]["first"], "quote_style": shown["quote_style"]});
+    let status = import(&app, &request(&shown, new_story));
+    assert_eq!(status["phase"], "done", "{status}");
+    let story = &status["receipt"]["story_id"];
+    let list = app.call(
+        "lib_chapter_list",
+        json!({"story_id": story, "context_id": null, "scope": "story", "volume_id": null}),
+    );
+    assert_eq!(list["first_chapter_no"], 41);
+    assert_eq!(list["chapters"][1]["chapter_no"], 42);
+    let settings = app.call(
+        "cfg_scope_get",
+        json!({"target": {"kind": "story", "id": story}}),
+    );
+    assert_eq!(settings["settings"]["ed.quote_style"]["value"], "straight");
+}
+
 // Ca 4d: một lượt bỏ đưa cả 60 Chương ngoài Quyển vào Lưu trữ, Chương có sẵn ở lại.
 #[test]
 fn discarding_an_import_archives_all_of_it_at_once() {

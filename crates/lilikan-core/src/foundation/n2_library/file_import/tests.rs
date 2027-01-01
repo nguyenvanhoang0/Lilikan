@@ -22,6 +22,7 @@ use crate::{
         },
         n3_editor::{DocTarget, Editor},
         n4_versions::{revision_content, write_fixture_revisions},
+        n6_framework::configuration::{CfgScopeGetReq, ScopeSource, ScopeTarget, cfg_scope_get},
     },
 };
 
@@ -217,6 +218,8 @@ fn new_story() -> FileImportDestination {
     FileImportDestination::NewStory {
         title: None,
         language_tag: None,
+        first_chapter_no: None,
+        quote_style: None,
     }
 }
 
@@ -241,6 +244,8 @@ fn imports_sixty_chapters_into_a_new_story() {
         FileImportDestination::NewStory {
             title: Some(" ".into()),
             language_tag: Some("en".into()),
+            first_chapter_no: None,
+            quote_style: None,
         },
     );
     let receipt = case.run(&request).unwrap();
@@ -423,6 +428,59 @@ fn rename(case: &Case, story_id: StoryId, volume_id: VolumeId) {
         cover: None,
     };
     lib_volume_update(case.vault(), req, 1).unwrap();
+}
+
+// Nghiệm thu P-G69, ca 7, 7b: Truyện mới nhận số đầu và kiểu ngoặc cùng giao dịch nhập; số ngoài
+// khoảng thì không để lại gì.
+#[test]
+fn a_new_story_takes_the_first_number_and_the_quote_style() {
+    let case = Case::new();
+    let path = case.file("Tiếp.md", &book(41..=60));
+    let run = |first_chapter_no, quote_style| {
+        let destination = FileImportDestination::NewStory {
+            title: None,
+            language_tag: None,
+            first_chapter_no,
+            quote_style,
+        };
+        case.run(&case.request(std::slice::from_ref(&path), destination))
+    };
+    let settings = |receipt: &Value| {
+        let req = CfgScopeGetReq {
+            target: ScopeTarget::Story(story_of(receipt)),
+        };
+        let settings = cfg_scope_get(case.vault(), req).unwrap().settings;
+        ["lib.first_chapter_no", "ed.quote_style"].map(|key| {
+            let found = &settings[key];
+            (
+                found.value.clone(),
+                matches!(found.source, ScopeSource::Scope(_)),
+            )
+        })
+    };
+    let receipt = run(Some(41), Some(FileImportQuoteStyle::Straight)).unwrap();
+    let numbers: Vec<_> = case
+        .titles(story_of(&receipt))
+        .into_iter()
+        .map(|(number, _)| number)
+        .collect();
+    assert_eq!(numbers, (41..=60).map(Some).collect::<Vec<_>>());
+    assert_eq!(
+        settings(&receipt),
+        [(41.into(), true), ("straight".into(), true)]
+    );
+
+    let receipt = run(Some(0), None).unwrap();
+    assert_eq!(case.titles(story_of(&receipt))[0].0, Some(0));
+    let receipt = run(None, None).unwrap();
+    assert_eq!(case.titles(story_of(&receipt))[0].0, Some(1));
+    assert!(settings(&receipt).iter().all(|(_, own)| !own));
+
+    let before = case.rows();
+    for number in [-1, 100_000] {
+        assert_eq!(run(Some(number), None).unwrap_err().code, "input.invalid");
+    }
+    assert_eq!(case.rows(), before);
 }
 
 const VOLUMES: &str = "Lời thưa của người viết.\n\n# Quyển 1: Mưa\n\n## Chương 1: Một\n\nA.\n\n## Chương 2: Hai\n\nB.\n\n# Quyển 2: Nắng\n\n## Chương 3: Ba\n\nC.\n";

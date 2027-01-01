@@ -147,6 +147,11 @@ pub enum FileImportDestination {
     NewStory {
         title: Option<String>,
         language_tag: Option<String>,
+        /// Số của Chương đầu tiên, 0 đến 99.999; trống thì là 1.
+        #[ts(type = "number | null")]
+        first_chapter_no: Option<i64>,
+        /// Trống thì theo kiểu ngoặc của máy, như Truyện mới tạo tay.
+        quote_style: Option<FileImportQuoteStyle>,
     },
     /// Một Quyển mới ở cuối. Tệp tự có Quyển thì các Quyển của tệp đứng vào đó, không dùng `title`.
     NewVolume {

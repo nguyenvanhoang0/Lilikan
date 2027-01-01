@@ -187,6 +187,8 @@ fn new_story(
     let FileImportDestination::NewStory {
         title,
         language_tag,
+        first_chapter_no,
+        quote_style,
     } = destination
     else {
         return Err(AppError::new("internal.bug").with_detail("Destination story is missing"));
@@ -200,12 +202,21 @@ fn new_story(
         "UPDATE stories SET title = ?2 WHERE story_id = ?1",
         params![story_id.to_bytes(), title],
     )?;
-    if let Some(language_tag) = language_tag.as_deref().filter(|tag| !tag.is_empty()) {
+    let language_tag = language_tag.as_deref().filter(|tag| !tag.is_empty());
+    let settings = [
+        ("lang.default", json!(language_tag)),
+        ("lib.first_chapter_no", json!(first_chapter_no)),
+        ("ed.quote_style", json!(quote_style)),
+    ];
+    for (key, value) in settings {
+        if value.is_null() {
+            continue;
+        }
         let setting = CfgScopeSetReq {
             op_id: OpId::new(),
             target: ScopeTarget::Story(story_id),
-            key: "lang.default".to_owned(),
-            value: json!(language_tag),
+            key: key.to_owned(),
+            value,
         };
         set_scope_setting(tx, setting, now)?;
     }

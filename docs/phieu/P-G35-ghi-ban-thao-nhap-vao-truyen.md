@@ -95,6 +95,7 @@ Chọn tệp Word 60 Chương, xem trước, bấm Nhập: vài giây sau Truy�
 - [x] Ba lệnh, hộp chọn nhiều tệp, hợp đồng, dòng ở đặc tả 02/12 §6
 - [x] Bộ kiểm đầy đủ, Bàn giao
 - [x] Sửa vòng 1
+- [x] Lấy `main`, nối P-G74 và P-G69
 
 ## Nghiệm thu
 
@@ -115,6 +116,7 @@ Giao diện ([P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)).
 - `vault_file_import`: gửi lại `files`, `split`, `drop_blank_paragraphs` của bản xem trước. Lỗi của lượt (`conflict.stale`, `vault.read_only`, `io.*`) đến qua `vault_job_status`, không phải từ lệnh.
 - `item_count` đếm cả bản thảo. Biên nhận chỉ có Chương đầu; «Mở Chương cuối» lấy từ `lib_chapter_list`.
 - `quote_style` là `curly`, `straight` hoặc `null`, cùng mã với `ed.quote_style`.
+- Đích `new_story` nhận `first_chapter_no` (0 đến 99.999) và `quote_style`, ghi cùng giao dịch nhập; `null` thì theo mặc định.
 
 **Cách làm cần người duyệt để ý**
 
@@ -125,9 +127,9 @@ Giao diện ([P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)).
 **Ngoài Phạm vi sửa**
 
 - `n6_framework/configuration/` tách `set_scope_setting` chạy trong giao dịch của bên gọi, để ghi ngôn ngữ của Truyện mới qua đúng chủ.
-- Hai chỗ gọi `setup_desktop` chỉ dựng trên Windows: `window_recovery/windows/environment.rs`, `tests/reopen/fixture.rs`.
+- Hai chỗ gọi `setup_desktop` chỉ dựng trên Windows, thêm một dòng cho hộp chọn mới: `window_recovery/windows/environment.rs`, `tests/reopen/fixture.rs`.
 
-**Để bên gộp sau nối:** P-F13 (ngoại truyện đang là Chương thường), P-G69 (số của Chương đầu, kiểu ngoặc).
+**Để bên gộp sau nối:** P-F13 (ngoại truyện đang là Chương thường).
 
 **Sửa vòng 1** (báo cáo 1/1 19:05). Bốn ca mới đỏ trên `9460546c` (`cargo test -p lilikan-core --lib -- file_import manuscript`), xanh sau khi sửa.
 
@@ -135,8 +137,13 @@ Giao diện ([P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)).
 - Bản thảo đang mở để viết: xét trước khi cất mục nào (`refuses_to_discard_a_draft_being_written`).
 - `import_receipts` do N1 ghi, đọc ở `manuscript/receipt.rs`.
 - Tệp tên «Mở đầu», «00 - Vĩ thanh» là Chương không số; tệp Lilikan xuất có số (`001-`) giữ số (`files_named_as_unnumbered_chapters_take_no_number`).
-- Quyển trống đứng trước Quyển có Chương: chờ [P-G74](P-G74-chuong-dau-cua-quyen-trong.md) (#1805, đợt #1840) gộp rồi dùng `key_at_volume_end`.
 
-**Câu hỏi cho TL:** tệp «Mở đầu.txt» không có số vẫn xếp sau mọi tệp có số, và bản xem trước không đổi được thứ tự. Có đưa «Mở đầu», «Tiền truyện» lên đầu không? Đang giữ thứ tự cũ.
+**Lấy `main` lần ba** (Quyết định TL 1/1 20:16 UTC, mục Nên sửa của vòng 2)
 
-**Tiêu hao:** năm phiên; phần trăm hạn mức không đo được.
+- Nhập vào một Quyển đang có, kể cả Quyển trống, theo luật của [P-G74](P-G74-chuong-dau-cua-quyen-trong.md) ca 9. `key_at_volume_end` tách ra `gap_at_volume_end` để cả lượt cùng chia một khoảng. Ca: `a_file_imported_into_an_empty_volume_follows_the_volume_order` (15 ca chung của P-G74), `imports_into_an_empty_volume_before_a_written_one`.
+- Số đầu và kiểu ngoặc của Truyện mới ([P-G69](P-G69-hop-cai-dat-cua-truyen.md) ca 7b). Ca: `a_new_story_takes_the_first_number_and_the_quote_style`; qua IPC `a_new_story_starts_at_the_number_of_the_file`.
+- `Pickers` theo bản của `main`, thêm `manuscripts`.
+
+**Câu hỏi cho TL:** Quyển **mới** của lượt nhập vẫn đứng cuối mạch kể, sau cả Chương ngoài Quyển, như đã duyệt. Tạo tay một Quyển rồi thêm Chương thì Chương đứng trước các Chương ngoài Quyển ở cuối. Có cần hai đường như nhau không? Đang giữ như đã duyệt.
+
+**Tiêu hao:** sáu phiên; phần trăm hạn mức không đo được.
