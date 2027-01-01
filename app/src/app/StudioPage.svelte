@@ -2087,6 +2087,7 @@
     switch (aid) {
       case "versions":
       case "writing-checks":
+      case "notes":
         toolRail?.show(aid);
         break;
       case "commands":

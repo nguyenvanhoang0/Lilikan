@@ -89,9 +89,9 @@
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [x] Kế hoạch (không nộp riêng, `lam-tu-dong.md` §4)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 ## Nghiệm thu
 
@@ -106,4 +106,29 @@ Bảng Tài liệu.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 13/13. Đọc thêm vì phải sửa hoặc dùng lại: cả `anchor/scan.rs`, `scan/flow.rs`, `scan/follow.rs`; `text_move.rs`; `SceneLayer.svelte`, `DocPane.svelte`, `pending-form.svelte.ts`.
+
+**Đã làm:** sáu lệnh `ed_note_*`; điểm nối `NoteAnchorSave` thêm vào `anchor_hooks()`; luật neo đầu đoạn ở `scan/paragraph_start.rs`; bảng Ghi chú thật trên ray, dấu ở lề, số chưa xong, nút ở thanh nổi, lệnh «Ghi chú cho vùng chọn», mục trong Thư viện chức năng.
+
+**Ngoài Phạm vi sửa:** `command-palette/` và `settings-general/` (mỗi nơi một mục; bộ thử danh mục đòi mọi màn thật có mặt), `shell/registry.ts` (một mã).
+
+**Ca đã có sẵn trên `main`:** dời bản thảo, Sao chép Truyện, nhập gói (ca 6, 8) do bộ thử cũ của N1, N2 giữ.
+
+**Giới hạn:**
+
+- Ghi chú ôm nhiều đoạn mà Enter ngay trước chỗ bắt đầu thì hiện «chữ đã đổi», phải gắn lại.
+- Cắt cả đoạn dán chỗ khác với ID mới: ghi chú của cả đoạn thành «Cần gắn lại».
+- Neo của ghi chú đã xóa ở lại trong kho để Hoàn tác.
+
+**Chỗ lệch bản sao** (A0 `1798520565-0dc5`): ghi ở [nợ hình](../phat-trien/no-hinh/P-G01.md).
+
+**Số đo** (Bất biến 3): SO_DO
+
+**Kiểm:** KIEM
+
+**Câu hỏi cho TL:**
+
+1. Ca 9: khung xem mốc cũ không có dấu ở lề, vì khung đó dựng bằng `versions/VersionPane`, ngoài phạm vi. Bảng vẫn hiện đủ ghi chú khi focus ở khung đó. Đủ chưa?
+2. Ca 13, «đổi Chương»: chỉ hỏi khi bài rời hẳn Soạn thảo. Sang tab hay khung khác thì không hỏi, chữ gõ dở ở nguyên bài của nó. Đúng ý không?
+
+Tiêu hao: không đo được, 1 phiên.

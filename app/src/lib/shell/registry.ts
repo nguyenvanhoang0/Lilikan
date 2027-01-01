@@ -20,6 +20,7 @@ export interface OpenedScene {
 export type WritingAid =
   | "versions"
   | "writing-checks"
+  | "notes"
   | "commands"
   | "quick"
   | "find"

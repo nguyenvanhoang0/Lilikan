@@ -177,14 +177,13 @@ fn notes_come_back_with_an_archived_chapter() {
     let rev = c.save(&[("p1", LAMP)]);
     c.add(&rev, place("p1", LAMP, "mùi dầu đèn"), "x").unwrap();
     let before = c.list().unwrap();
-    let archived = op();
     c.app.call(
         "vault_archive",
-        json!({ "op_id": archived, "object_id": c.chapter }),
+        json!({ "op_id": op(), "object_id": c.chapter }),
     );
     c.app.call(
         "vault_restore",
-        json!({ "op_id": op(), "batch_id": archived }),
+        json!({ "op_id": op(), "object_id": c.chapter, "outside_volume": false }),
     );
     assert_eq!(c.list().unwrap(), before);
 }

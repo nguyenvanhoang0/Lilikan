@@ -39,8 +39,9 @@ const ids = (query) =>
 // Màn chỉ mở được từ một màn khác, hoặc là phần của một chức năng đã có trong danh mục.
 const PARTS = new Set([
   "feature-library",
-  // Cột trên ray: phần của Soạn thảo, Timeline, Ý tưởng, Phiên bản, Kiểm tra.
+  // Cột trên ray: phần của Soạn thảo, Timeline, Ý tưởng, Phiên bản, Kiểm tra, Ghi chú.
   "idea-panel",
+  "notes",
   "scene-panel",
   "versions",
   "writing-checks",
