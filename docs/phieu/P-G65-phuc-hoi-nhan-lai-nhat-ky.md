@@ -9,21 +9,21 @@
 
 ## Mục lục đọc
 
-**11 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G65`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G65`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 566–580 | 566–580 | 316 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/support.rs` | dòng 260–352 | 260–352 | 305 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 560–580 | 560–580 | 52 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/support.rs` | dòng 260–352 | 260–352 | 309 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 560–580 | 560–580 | 88 |
 | 4 | `docs/phat-trien/sqlite/journal/nen/0001_n6_bo_ghi_phien.sql` | dòng 1–30 | 1–30 | 199 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications/coverage.rs` | dòng 1–113 | 1–113 | 384 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 350–391 | 350–391 | 88 |
-| 7 | `src-tauri/src/vault/restore.rs` | dòng 20–90 | 20–90 | 273 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications/coverage.rs` | dòng 1–113 | 1–113 | 411 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 350–391 | 350–391 | 144 |
+| 7 | `src-tauri/src/vault/restore.rs` | dòng 20–90 | 20–90 | 277 |
 | 8 | `src-tauri/src/backup.rs` | dòng 92–240 | 92–240 | 531 |
-| 9 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 120–186 | 120–186 | 271 |
-| 10 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 48–90 | 48–90 | 207 |
-| 11 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 540–560 | 540–560 | 110 |
+| 9 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 120–186 | 120–186 | 264 |
+| 10 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 48–90 | 48–90 | 155 |
+| 11 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 540–560 | 540–560 | 80 |
 
 ## Mục tiêu
 
@@ -102,21 +102,22 @@ Máy cũ hỏng. Tác giả cài Lilikan ở máy mới, phục hồi từ USB: 
 
 ## Bàn giao
 
-- **Đã đọc:** 11/11.
-- **Đã xong:** mọi ca của Bảng ca. Bộ thử: `rebuild/tests/restore/journal.rs`, `backup/tests/journal.rs`, `m08_journey/tests.rs` (lõi); `src-tauri/src/tests/restore_journal.rs`, `recording_setting.rs`, `package_jobs/automatic/library.rs`, `idle.rs` (IPC thật); `backup-auto.spec.js`, `backup-b28.spec.js`.
-- **Sửa theo vòng 1 và Quyết định TL:**
-  - Ca 1b: lệnh `vault_backup_auto` nhận thêm `left_journey`, giao diện báo khi rời Hành trình viết. Lượt ngừng tay 10 phút tính cả mục tiêu, cột mốc, ghi chú; ghim không tính.
-  - Ca 11: đổi `journal.enabled` thì báo bộ ghi ngay. Trước khi chụp gói Toàn Thư viện, app chờ bộ ghi ghi bền (`JournalSettler`), nên lựa chọn tắt và chữ vừa gõ đều vào gói.
-  - Chưa đọc được tệp nhật ký thì biên nhận ghi `unreadable`, không ghi `damaged`.
-- **Điểm nối:** `GenerationJournal` là tình trạng nhật ký của một thế hệ; `BackupRequest.journal_mark` đọc giờ ghi cuối và dấu thay đổi; `Publication.replaces` ghi gói bị thay.
+- **Đã đọc:** 11/11. **Đã xong:** mọi ca của Bảng ca, vòng 1, Nên sửa vòng 2, và phần lấy `main` có P-G11.
+- **Lấy `main` có P-G11 (Quyết định TL 1/1 16:50):** biên nhận giữ đủ trường của hai phiếu. Lượt thay kho hỏng:
+  - Nhật ký tại máy còn đọc được và có nội dung thì giữ, biên nhận ghi `restored`. Trống, hỏng hay mất thì lấy của bản sao lưu và ghi đúng kết quả của nó.
+  - Lựa chọn «Ghi hoạt động» đang dùng trên máy thắng lựa chọn tắt cũ trong gói (`cfg_machine_settings_restore`).
+  - Ca: `a_replaced_vault_has_its_journal_and_reports_it` (sáu tổ hợp), `a_replaced_vault_keeps_the_current_recording_choice`. Cả hai đỏ khi chỉ ghép mã của hai bên.
+- **Nên sửa vòng 2:** `leaving_the_journey_during_a_comparison_…` giữ lượt sau khi nhật ký đã chép; đỏ khi bỏ `library.asked` ở `stop()`.
+- **Bộ thử khác:** `rebuild/tests/restore/journal.rs`, `backup/tests/journal.rs`, `m08_journey/tests.rs`; `restore_journal.rs`, `recording_setting.rs`, `package_jobs/automatic/` (IPC thật); `backup-auto.spec.js`, `backup-b28.spec.js`, `damaged-vault.spec.js`.
+- **Điểm nối:** `GenerationJournal` là tình trạng nhật ký của một thế hệ; `BackupRequest.journal_mark` đọc giờ ghi cuối và dấu thay đổi; `Publication.replaces` ghi gói bị thay; `JournalSettler` chờ bộ ghi ghi bền trước khi chụp.
 - **Ca 10 (bản release, Linux):** 100.000 phiên, nhật ký 62 MB, phục hồi mất 0,70 giây; nhật ký trống 0,30 giây.
 - **Lệch với phiếu:**
   - `RestoreVaultRequest` không thêm trường: lõi lấy thư mục thế hệ từ thư mục cha của gói.
   - Giờ ghi cuối không tính lượt sửa hay ẩn một mục, vì bảng không có giờ đó; dấu thay đổi thì có tính.
   - Hai ca cũ ở `catch_up.rs`, `workflow.rs` giữ nguyên kỳ vọng vì chỉ sửa `journal_info`.
-  - Xả dấu lúc chụp gói: dấu tới sau lượt chụp mà mang mốc sớm hơn thì kẹp vào mốc đã phát (17 §6.6 bất biến 8).
-- **Chạm #1714** ở `configuration.rs`, `journal.rs`, `journal/worker.rs`, `tests/activity.rs`, `tests/recording_setting.rs`: phần báo bộ ghi lấy nguyên từ nhánh đó. Bên gộp sau lấy `main`.
-- **Ngoài Phạm vi sửa:** một dòng ở `tools/ci_scope.sh`; `SelectionCards.catalog.svelte` đổi hai khóa chữ; `App.svelte` (Quyết định TL cho phép).
-- **Còn mở:** Người kiểm phục hồi trên máy Windows khác; phần hình ở nợ hình. Danh sách bản sao lưu vẫn ghi «Nhật ký hỏng» khi chưa đọc được tệp, vì Hợp đồng chỉ có bốn tình trạng.
-- **Môi trường:** `tools/setup_env.sh` thoát 1 vì `cdn.playwright.dev` bị chặn; chạy Playwright với `executablePath` là `/opt/pw-browsers/chromium`.
-- **Tiêu hao:** 5 phiên.
+- **Chạm #1714:** phần báo bộ ghi lấy nguyên từ nhánh đó. Bên gộp sau lấy `main`.
+- **Ngoài Phạm vi sửa:** một dòng ở `tools/ci_scope.sh`; `SelectionCards.catalog.svelte`; `App.svelte` (TL cho phép); tệp mẫu `mau-kho/damaged_vault.json` thêm `journal`.
+- **Còn mở:** Người kiểm phục hồi trên máy Windows khác; phần hình ở nợ hình. Danh sách vẫn ghi «Nhật ký hỏng» khi chưa đọc được tệp, vì Hợp đồng chỉ có bốn tình trạng.
+- **Câu hỏi cho TL:** nhật ký ở máy từng mất rồi dựng lại, đã có vài phiên mới, sau đó kho hỏng: nay giữ nhật ký mới theo Hợp đồng, nhật ký cũ còn trong bản sao lưu. Có nên nói cho tác giả?
+- **Môi trường:** `cdn.playwright.dev` bị chặn; chạy Playwright với `/opt/pw-browsers/chromium`.
+- **Tiêu hao:** 6 phiên.
