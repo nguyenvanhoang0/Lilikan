@@ -92,7 +92,7 @@
 - Dấu «do Tìm kiếm mở» giữ trong không gian tab, theo khung, sống qua lượt Soạn thảo bị gỡ. `searchOpening` đi theo khung, không theo khung Chính.
 - Địa chỉ vẫn là bản chính; mở ở khung phụ không thêm mục lịch sử, Lùi về Tìm kiếm giữ kết quả.
 - M06 chưa vẽ: ghi Chỗ lệch.
-- **Ca 11d đến 11g:** chỗ đang viết lấy theo điểm Viết tiếp (lần sửa đã lưu gần nhất), không theo khung đang mở lúc đóng app. Đổi Bất biến 1 của [P-E68](P-E68-soan-thao-nho-bo-cuc.md) («mở lại đúng như lúc đóng») ở đúng một điểm này; ca thử của P-E68 đòi vào Chương vừa xem thì đổi theo. «Trở lại vùng viết» cũng lấy từ điểm đó.
+- **Ca 11d đến 11g:** chỗ đang viết lấy theo điểm Viết tiếp (lần sửa đã lưu gần nhất), không theo khung đang mở lúc đóng app. Đổi Bất biến 1 của [P-E68](P-E68-soan-thao-nho-bo-cuc.md) («mở lại đúng như lúc đóng») ở đúng một điểm này; ca thử của P-E68 đòi vào Chương vừa xem thì đổi theo. Bất biến 4 của phiếu đó (điểm Viết tiếp trỏ bài ngoài bố cục thì mở tab mới) cũng đổi ở ca 11d: Chương 80 về đúng khung Chính mà Chương 12 đã thay, không thêm tab. «Trở lại vùng viết» cũng lấy từ điểm đó.
 - **Ca 12, 13:** chủ dự án chốt 30/12 21:05 (câu 21). Chỗ cũ giữ bằng vị trí đi theo giao dịch của trình soạn, không ghi kho, không thành điểm Viết tiếp. Thêm `app/src/lib/editor/` vào Phạm vi. Chưa có trong bản thiết kế: ghi Chỗ lệch.
 - `planFrame` nay chọn tab đang xem: nhận thêm tab đích, vắng thì như nay.
 - Dấu «do Tìm kiếm mở» chỉ sống trong phiên app, không ghi vào bố cục của P-E68.
