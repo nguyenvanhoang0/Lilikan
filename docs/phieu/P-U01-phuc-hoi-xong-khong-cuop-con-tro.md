@@ -1,15 +1,15 @@
-# P-K34 · Phục hồi xong khi đang viết thì không mất chữ; lượt lỗi giữ đúng bản đã chọn
+# P-U01 · Phục hồi xong khi đang viết thì không mất chữ; lượt lỗi giữ đúng bản đã chọn
 
 - **Tạo lúc** 2027-01-01 22:55 (UTC+07:00)
 - **Ảnh hưởng đến** Phục hồi toàn Thư viện, danh sách kho.
-- **Bản sửa của** Không có. [đối chiếu giao diện 1/1 22:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/2211-cai-dat-du-lieu.md), HD-505, HD-506, HD-508, HD-509.
+- **Bản sửa của** Không có. [đối chiếu giao diện 1/1 22:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/2211-cai-dat-du-lieu.md), HD-505, HD-506, HD-508, HD-509. TL sửa 2/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2330.md).
 
 - **Làn** B · **Bước** Đợt 5 (trước beta) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F42](P-F42-thanh-phan-chung-cong-tac-o-nhap-dai-bao.md), [P-F88](P-F88-don-sau-cac-dot-31-12.md); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**3 mục · khoảng 400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K34`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U01`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -28,6 +28,7 @@ Bấm Phục hồi, quay về Chương 3 viết tiếp. Xong thì thẻ ở góc
 | 1 | Ca ở Mục tiêu; đang ở Thư viện, Tìm kiếm | hộp chỉ mở khi trang Cài đặt đang hiện. Màn khác: thẻ «Xong» có «Mở kho mới», «Đóng», không lấy con trỏ |
 | 2 | Lượt phục hồi **lỗi** khi đang viết | như ca 1, thẻ ghi lỗi, có «Xem» mở Cài đặt đúng chỗ |
 | 3 | Đổi sang kho khác khi đang phục hồi | thẻ còn, kết quả vẫn báo |
+| 3b | Ở màn khác, bấm «Mở kho mới» trên thẻ mà kho đó không mở được | ở lại màn đang viết, lỗi hiện ở thẻ kèm «Thử lại»; cùng cách với ca 7 của [P-G97](P-G97-man-chua-mo-kho-viec-nen-lam.md), bên gộp sau nối |
 | 4 | Đóng hộp ở Cài đặt bằng Enter, Esc, dấu cách | con trỏ về nút đã mở hộp, không về `body` |
 | 5 | Chọn bản 09/12, đặt tên trùng kho đã có, bấm Phục hồi, rồi «Chọn thư mục khác…» (HD-506) | bản 09/12 và tên giữ nguyên, mở lại thẳng bước xem lại; chỉ bỏ khi phục hồi xong hoặc tác giả hủy. Tên trùng báo ngay ở ô tên |
 | 6 | Đặt kho trong thư mục đồng bộ (HD-508) | «Thư mục này đang được OneDrive hoặc Dropbox đồng bộ nên không đặt kho ở đây được.» |
