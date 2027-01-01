@@ -50,7 +50,7 @@
           value={choiceOf(item, choices)}
           onchange={(choice: ImportChoice) => onchoose(item, choice)}
         />
-        {#each new Set( [item.take_blocked, item.copy_blocked] ) as reason (reason)}
+        {#each new Set( [...item.kept, item.take_blocked, item.copy_blocked] ) as reason (reason)}
           {#if reason}<small class="reason">{reason}</small>{/if}
         {/each}
       </div>

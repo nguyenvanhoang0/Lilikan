@@ -39,7 +39,7 @@ Gói «Mua-gio-chuong» có 138 mục: 14 mục kho chưa có, 120 mục giống
 2. **Mỗi mục đếm một lần.** Đơn vị đếm là mục tác giả nhận ra: Truyện, Quyển, Chương, bản thảo, hồ sơ, ý tưởng, cảnh, Arc. Làn, loại cảnh, thành viên Arc, Arc của gói cũ không có chủ, cấu hình và mọi dòng không có lựa chọn riêng tính vào Truyện (hoặc Quyển) chứa nó. Mục đã xóa vĩnh viễn ở máy không vào số nào và không vào tổng; dòng giữ chỗ ở máy tính là mới. Revision, vị trí, neo, con đi theo cha tính vào mục chứa nó. Mới + giống hệt + khác + xung đột định danh = tổng số mục.
 3. **Một Chương khác nhau là một câu hỏi.** Doc chính và bản ghi con của Chương gộp vào Chương; lựa chọn gửi theo ID mà `vault_import` nhận cho Chương đó.
 4. **Không đoán.** Không đọc được tên hay mốc sửa thì trả trống, không lấy giờ xuất gói làm giờ sửa.
-5. **Lấy được bản gói hay không là chuyện của từng mục.** Chương khác chữ thì lấy được; Chương khác tên, vị trí, hoặc Doc đã dời chỗ thì không, vì phép nhập chỉ lấy chữ. Mục mô-đun thì theo codec.
+5. **Lấy được bản gói hay không là chuyện của từng mục.** Chương khác chữ hoặc khác tên thì lấy được; vị trí, nhãn, ngôn ngữ, bản chính giữ như máy này; Doc đã dời chỗ thì không lấy được (đổi theo [P-G28](P-G28-nhap-goi-nhan-chuong-doi-ten.md)). Mục mô-đun thì theo codec.
 6. **Chỉ đọc.** Kho và gói không đổi, kể cả khi kho chỉ đọc.
 
 ## Bảng ca

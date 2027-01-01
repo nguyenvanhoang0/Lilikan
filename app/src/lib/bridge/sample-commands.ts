@@ -267,11 +267,15 @@ function checkedTitle(raw: string): string {
   return title;
 }
 
-function failField(field: string): never {
+function failField(
+  field: string,
+  code: ErrorCode = "input.invalid",
+  reason_key = "invalid",
+): never {
   // eslint-disable-next-line @typescript-eslint/only-throw-error -- Lệnh mẫu từ chối bằng AppError như bridge.
   throw {
-    ...appError("input.invalid"),
-    fields: [{ field, reason_key: "invalid" }],
+    ...appError(code),
+    fields: [{ field, reason_key }],
   } satisfies AppError;
 }
 
@@ -1128,11 +1132,25 @@ export function sampleCommands(
       ? { ...goal, target: goal.waiting.target, waiting: null }
       : goal;
   }
-  const ideas = sampleIdeas(
+  const { draftEntered, ...ideas } = sampleIdeas(
     storage,
     SAMPLE_WORKSPACE.library_id,
     () => state.stories.map((s) => s.story),
-    useTarget,
+    {
+      find: useTarget,
+      chapterOf: (id) =>
+        state.chapters.find((c) => c.chapter_id === id || c.doc_id === id)
+          ?.chapter_id,
+      scenesOf: (chapterId) => {
+        const chapter = state.chapters.find((c) => c.chapter_id === chapterId);
+        const home = state.stories.find(
+          ({ story }) => story.story_id === chapter?.story_id,
+        );
+        return chapter && home && options.timelineOff !== true
+          ? writtenIn(home.context_id, chapter.chapter_id)
+          : [];
+      },
+    },
     fail,
   );
   function chapterDoc(
@@ -1154,7 +1172,7 @@ export function sampleCommands(
       paragraphs: paragraphsOf(doc.content),
     };
   }
-  const scenes = sampleTimelines({
+  const { writtenIn, ...scenes } = sampleTimelines({
     book: timelineBook,
     persist,
     once,
@@ -2407,9 +2425,17 @@ export function sampleCommands(
           const doc = findDoc(from);
           const { context_id } = findStory(req.story_id);
           requireDraftHome(context_id, req.volume_id);
+          // Ý tưởng đi theo bản thảo; cảnh của Timeline thì chưa, như lõi (P-G75).
+          if (
+            timelineBook().scenes.some((scene) =>
+              scene.parts?.some((part) => part.doc_id === req.doc_id),
+            )
+          )
+            failField("m04_tl", "conflict.state", "in_use");
           const to = { context_id, doc_id: req.doc_id };
           doc.context_id = context_id;
           doc.draft = { volume_id: req.volume_id };
+          draftEntered(req.doc_id, req.story_id);
           const point = state.doc_points[targetKey(from)];
           if (point) {
             delete state.doc_points[targetKey(from)];

@@ -5,15 +5,15 @@
 - **Bản sửa của** Không có. HD-435 (mức đỏ), HD-437, HD-438, HD-439 ở [đối chiếu thiết kế 1/1 6:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0616-nhap-xuat.md). HD-436 đăng lên #1667 (P-F42).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** —; **Mở khóa** —
+- **Cần có trước** —; **Mở khóa** [P-G85](P-G85-giu-ban-truoc-khi-nhap-goi.md)
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F98`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F98`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/transfer/vi.json` | dòng 55–127 | 55–127 | 563 |
+| 1 | `app/src/lib/features/transfer/vi.json` | dòng 55–127 | 55–127 | 632 |
 | 2 | `app/src/lib/features/transfer/ImportPackage.svelte` | dòng 1–120 | 1–120 | 467 |
 | 3 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 165–205 | 165–205 | 408 |
 
@@ -46,7 +46,7 @@ Nhập gói có hồ sơ «Ông Sáu» khác bản trong kho. Màn ghi «Hồ s�
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-06; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím.
-- **Ngoài miền:** giữ bản cũ của hồ sơ khi nhận từ gói (câu 53 ở Kế hoạch đợt 5 và 6).
+- **Ngoài miền:** giữ bản cũ của hồ sơ khi nhận từ gói ([P-G85](P-G85-giu-ban-truoc-khi-nhap-goi.md), sau beta).
 
 ## Tiến độ
 

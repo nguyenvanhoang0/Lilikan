@@ -798,7 +798,8 @@ mod parent_children;
 #[path = "copy_rules.rs"]
 mod copy_rules;
 
-// Nghiệm thu P-A64 ca 1–4, 13: đo cùng gói trước và sau từng lựa chọn.
+// Nghiệm thu P-A64 ca 1–4, 13: đo cùng gói trước và sau từng lựa chọn. Ba mục bị khóa vì Doc đã dời:
+// đổi tên thì nay nhận được (P-G28).
 #[test]
 fn preview_counts_and_decisions_agree() {
     let source = Fixture::new();
@@ -851,10 +852,22 @@ fn preview_counts_and_decisions_agree() {
         target
             .vault()
             .write(DbFile::Workspace, |tx| {
+                // Đổi vòng Doc của ba Chương đầu.
                 for c in &chapters[..3] {
                     tx.execute(
-                        "UPDATE chapters SET title='Local' WHERE chapter_id=?1",
+                        "DELETE FROM chapter_docs WHERE chapter_id=?1",
                         [c.chapter_id.0.as_bytes()],
+                    )?;
+                }
+                for (i, c) in chapters[..3].iter().enumerate() {
+                    tx.execute(
+                        "INSERT INTO chapter_docs (context_id,chapter_id,doc_id,role_code)
+                         SELECT context_id,chapter_id,?2,'main' FROM chapter_placements
+                         WHERE chapter_id=?1",
+                        params![
+                            c.chapter_id.0.as_bytes(),
+                            chapters[(i + 1) % 3].doc_id.0.as_bytes()
+                        ],
                     )?;
                 }
                 Ok(())
@@ -904,6 +917,14 @@ fn preview_counts_and_decisions_agree() {
             assert_eq!(item.chapter_no, Some(index as i64 + 1));
             assert!(!item.take_incoming_allowed);
             assert_eq!(item.identity_conflict, index == 3);
+            assert_eq!(
+                item.take_incoming_blocked.as_deref(),
+                Some(if index == 3 {
+                    "identity_conflict"
+                } else {
+                    "doc_moved"
+                })
+            );
             if !item.identity_conflict {
                 assert_eq!((item.local_utc_ms, item.incoming_utc_ms), (None, None));
                 if Some(item.id) != omitted {
@@ -922,11 +943,20 @@ fn preview_counts_and_decisions_agree() {
             .partition(|v| v["outcome"]["detail"]["kind"] == "identity");
         assert_eq!(identity.len(), 1, "{pending:?}");
         assert_eq!(identity[0]["item_key"], revision_key);
-        assert_eq!(regular.len(), usize::from(omitted.is_some()), "{pending:?}");
+        assert_eq!(regular.is_empty(), omitted.is_none(), "{pending:?}");
         if let Some(id) = omitted {
-            assert_eq!(
-                regular[0]["item_key"],
-                format!("chapter:{}", json!({"chapter_id":id}))
+            let doc = chapters
+                .iter()
+                .find(|c| c.chapter_id.0 == id)
+                .unwrap()
+                .doc_id
+                .0
+                .to_string();
+            assert!(
+                regular
+                    .iter()
+                    .all(|item| item["item_key"].as_str().unwrap().contains(&doc)),
+                "{pending:?}"
             );
         }
     }

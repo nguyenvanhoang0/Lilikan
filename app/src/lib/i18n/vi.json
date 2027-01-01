@@ -239,6 +239,8 @@
   "library.move.review_again": "Xem trước lại",
   "library.move.unsaved": "Chưa lưu được phần đang viết nên chưa ghi gì. Lưu xong hãy thử lại.",
   "library.move.in_use": "Bản thảo còn gắn với {modules} nên chưa dời được. Gỡ phần đó trước rồi thử lại.",
+  "library.move.story_idea": "Bản thảo đang gắn ý «{idea}» của Truyện. Gỡ ý đó rồi hoàn tác.",
+  "library.move.story_ideas": "Bản thảo đang gắn ý «{idea}» và {count} ý khác của Truyện. Gỡ các ý đó rồi hoàn tác.",
   "library.move.gone": "Bản thảo này không còn ở Thư viện. Đóng hộp để xem chỗ mới của nó.",
   "library.move.done": "Đã dời «{draft}» vào {where}.",
   "library.move.view": "Mở",
