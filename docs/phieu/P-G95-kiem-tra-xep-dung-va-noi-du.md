@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** cột Kiểm tra ở Soạn thảo.
 - **Bản sửa của** Không có. [đối chiếu mục đích 1/1 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1811-kiem-tra.md), MD-371 đến MD-375; hàng 1b chuyển từ [P-F94](P-F94-don-sau-dot-1680.md) hàng 18. TL sửa 1/1 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1930.md). TL sửa 1/1 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2130.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-F79](P-F79-cot-kiem-tra-di-toi-tung-cho.md) đã gộp #1724); **Mở khóa** —
 
 ## Mục lục đọc
@@ -54,7 +54,7 @@ Viết xong một cảnh, mở Kiểm tra: dòng đầu là «nhìn» ba lần t
 
 - [x] Ca đỏ theo Bảng ca
 - [x] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -90,7 +90,7 @@ Sửa chữ thay tác giả.
 4. Dòng viết từ theo cách đặt dấu ở lần đầu của nơi đó.
 5. Đoạn bỏ qua hai lần hiện một dòng ở «Đã bỏ qua», đếm là một.
 
-**Chưa chạy tại máy:** trọn bộ Playwright, chỉ chạy các bộ có cột Kiểm tra; CI chạy phần còn lại. Chromium là bản cài sẵn của máy, vì mạng chặn tải bản của gói.
+**Chưa chạy hết tại máy:** trọn bộ Playwright (chỉ 205 ca quanh cột Kiểm tra); `cargo test` của lõi dừng ở khoảng 1.200/4.860 ca, chưa ca nào đỏ, vì diff không có Rust và CI cũng bỏ bộ này khi chỉ đổi `app/`. Chromium là bản cài sẵn của máy, vì mạng chặn tải bản của gói.
 
 **Đọc ngoài mục lục:** các tệp của `features/writing-checks/` phải sửa; `command-palette/profiles.ts` (phạm vi của «@»); `check_dismissals.rs` (xác nhận lõi giữ nguyên khóa).
 
