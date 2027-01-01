@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2027-01-01 11:35 (UTC+07:00)
 - **Ảnh hưởng đến** bản dịch, dời bản thảo, nhập gói.
-- **Bản sửa của** Không có. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1030.md), mục 1, 2. Ca 12, 13 từ [kiểm định mã nguồn 1/1 11:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/1148.md).
+- **Bản sửa của** Không có. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1030.md), mục 1, 2. Ca 12, 13 từ [kiểm định mã nguồn 1/1 11:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/1148.md). TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md).
 
-- **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N7) · **Trạng thái** cho · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N7) · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G25](P-G25-ban-dich-thuoc-chuong.md) ([P-G75](P-G75-nhap-co-y-tuong-vao-truyen-duoc.md) đã gộp #1752) ([P-G28](P-G28-nhap-goi-nhan-chuong-doi-ten.md) đã gộp #1652); **Mở khóa** [P-F58](P-F58-noi-mo-va-tao-ban-dich.md)
 
 ## Mục lục đọc
@@ -39,11 +39,18 @@ Sửa bản tiếng Việt ở máy nhà, dịch tiếng Anh ở máy xách tay,
 |---|---|---|---|
 | 1 | Ca đầu ở Mục tiêu; Hoàn tác | giữa lượt ghi | như Mục tiêu; hoặc không có gì |
 | 2 | Dời riêng bản dịch | — | từ chối với lý do riêng, để màn nói «Dời bản gốc thì bản dịch đi theo» |
+| 1b | Chọn cả bản gốc lẫn bản dịch của nó trong một lượt | — | bản dịch coi như đi cùng; không từ chối |
+| 1c | Bản dịch đang mở để viết ở khung bên cạnh, hoặc còn bản cứu | — | từ chối cả lượt với lý do của chính bản dịch, như bản gốc |
+| 1d | Ý tưởng đang gắn vào bản dịch | — | đi theo, như ý gắn vào bản gốc; Hoàn tác đưa về đủ |
 | 3 | Bản gốc có hai bản dịch, một bản đang ở Lưu trữ | — | đi cả hai; bản ở Lưu trữ vẫn ở Lưu trữ |
 | 4 | Liên kết đã bỏ đánh dấu, hoặc nguồn là tệp ngoài | — | không chặn |
 | 5 | Dời nhiều nháp một lượt, có nháp kèm bản dịch | — | trần số nháp tính theo bản gốc; kết quả nêu số bản dịch đi cùng |
+| 5b | Nháp đã ở Truyện: dời từ Quyển 1 sang Quyển 2, ra ngoài Quyển; Hoàn tác | — | bản dịch đi cùng |
+| 5c | Lưu trữ nháp gốc rồi lấy lại | — | bản dịch đi cùng, như P-G25 chốt cho Chương |
 | 6 | Bản dịch lưu trữ khi bản gốc còn là nháp; bản gốc thành Chương; lấy bản dịch lại | — | theo vào Chương, như bản đang dùng (việc P-G25 để lại) |
 | 7 | Nhập gói, ca thứ hai ở Mục tiêu | — | hai mục «Chương 12», «Chương 12 · Tiếng Anh», mỗi mục một lựa chọn |
+| 7b | Ở máy xách tay sửa một câu tiếng Việt **rồi** mới dịch; ở nhà Giữ bản Việt, Nhận bản Anh | giữa lượt ghi | bản Anh vào kho, trỏ đúng mốc nó dịch từ đó; bản Việt đang viết không đổi; «Xem chỗ đã đổi» của [P-F59](P-F59-noi-ra-ban-dich.md) so được |
+| 7c | Như 7b mà Nhận cả hai | — | như trên; không lỗi, không hai mốc trùng nội dung |
 | 8 | Gói đánh dấu «Windmill Bridge» là bản dịch của Chương 12, ở nhà vẫn là bản thảo | — | Chương 12 không bị khóa; mục «Windmill Bridge» nhận được cả vai lẫn chỗ, hoặc giữ là bản thảo |
 | 9 | Ngược lại: ở nhà là bản dịch, gói là bản thảo | — | giữ vai ở kho, chữ vẫn nhận được |
 | 10 | Bản dịch trong gói trỏ bản gốc mà kho không có, hay tác giả bỏ qua | — | vào thành bản thảo chưa có nguồn, nêu ở kết quả; không lỗi cả lượt |
@@ -58,7 +65,9 @@ Sửa bản tiếng Việt ở máy nhà, dịch tiếng Anh ở máy xách tay,
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
-- Ca 1 đến 5: M10 đăng ký `DraftMoveHook` mà P-G75 đã mở, như M1. Liên kết đã gỡ không tính là dữ liệu đang dùng.
+- Ca 1 đến 5: điểm nối `DraftMoveHook` của P-G75 chỉ chuyển dữ liệu của **một** bài mà N2 đã dời, không thêm được bài khác vào lượt. Thêm ở điểm nối một hàm **chỉ đọc** trả «các bài phải đi cùng»; N2 mở rộng danh sách **trước** khi kiểm quyền sửa, bản cứu và ghi lịch sử. M10 đăng ký hàm đó. Liên kết đã gỡ không tính là dữ liệu đang dùng.
+- **Mốc nguồn (ca 7b, 7c):** bản dịch nhớ nó dịch từ mốc nào của bản gốc. Nhận bản dịch thì nạp kèm đúng mốc đó vào **lịch sử** của bản gốc, không đổi bản đang viết. Nay lượt nhập không đưa mốc này vào kho nên `verify_references` của M10 trả `io.unreadable` khi chữ đã vào.
+- **Với [P-G76](P-G76-kiem-cheo-luc-nhap-cho-menh-de-va-ban-dich.md):** nhận bản dịch khi bản gốc đang Giữ là hợp lệ.
 - Ca 7 đến 10: bài có vai `translation` là một mục riêng ở bước so; khóa của nó không lan sang Chương, và ngược lại. Lý do khóa dùng mã sẵn có.
 - Phần màn: câu ở ca 2 thuộc [P-F58](P-F58-noi-mo-va-tao-ban-dich.md); bảng mục trùng nay đã vẽ theo danh sách mục của lõi.
 
@@ -75,7 +84,7 @@ Sửa bản tiếng Việt ở máy nhà, dịch tiếng Anh ở máy xách tay,
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 4, 7, 8, 12 đỏ trước khi sửa.
+- [ ] Mọi ca của Bảng ca; ca 1, 1b, 4, 5b, 7, 7b, 7c, 8, 12 đỏ trước khi sửa.
 - [ ] Bộ thử của P-G75, P-G28, P-G25 đạt; đổi kỳ vọng chỉ ở ca coi bản dịch và Chương là một mục, kể tên ở Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

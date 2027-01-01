@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 12:33 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết, thanh trạng thái.
-- **Bản sửa của** Không có. Tách 1/1 từ [P-F51](P-F51-muc-tieu-theo-ky.md) ([#1714](https://github.com/nguyenvanhoang0/Lilikan/pull/1714)) để phần đã xong của phiếu đó được duyệt trước. MD-112.
+- **Bản sửa của** Không có. Tách 1/1 từ [P-F51](P-F51-muc-tieu-theo-ky.md) ([#1714](https://github.com/nguyenvanhoang0/Lilikan/pull/1714)) để phần đã xong của phiếu đó được duyệt trước. MD-112. TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md).
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F51](P-F51-muc-tieu-theo-ky.md); **Mở khóa** —
@@ -33,12 +33,12 @@ Tác giả có ba việc song song: «3.000 tiếng mỗi tuần» cho mọi Tru
 |---|---|---|
 | 1 | Ca ở Mục tiêu | như Mục tiêu |
 | 2 | Đo theo tiếng, phút, phiên, Chương; kỳ ngày, tuần, tháng | đúng bốn cách đo, ba kỳ của lõi; tổng của kỳ lấy từ lõi |
-| 3 | Phạm vi một Truyện, một Quyển, bản thảo độc lập, mọi Truyện | chữ ở bản thảo rời tính vào «mọi Truyện»; không cộng hai lần |
-| 4 | Ghim, bỏ ghim, xếp thứ tự bằng chuột và bàn phím | mục ghim đầu hiện ở thanh trạng thái khi mục đó đang bật, cả mục tiêu tuần, tháng |
+| 3 | Phạm vi mọi Truyện, một Truyện, một Quyển (ba phạm vi của lõi) | chữ ở bản thảo rời tính vào «mọi Truyện»; Quyển chỉ đo theo Chương, cách đo khác mờ kèm lý do; không cộng hai lần |
+| 4 | Ghim, bỏ ghim, xếp thứ tự bằng chuột và bàn phím | thanh trạng thái, khi mục đó đang bật, hiện mục ghim đầu **hợp với bài đang viết** (của Truyện đó, rồi tới mọi Truyện), đủ bốn cách đo: «2 / 4 Chương tháng này». Nay `pick-goal.ts` bỏ qua phiên và Chương |
 | 5 | Đổi chỉ tiêu; tạm dừng, tiếp tục; bỏ; lấy lại; Hoàn tác từng việc | theo A27; mục đã bỏ nằm ở «Đã bỏ» |
 | 6 | Mục tiêu của Truyện đang ở Lưu trữ; Truyện đã xóa | không chạy, ghi lý do; không hiện |
 | 7 | Chưa có mục tiêu nào; đọc lỗi; lõi im lặng | một câu và một nút; «Thử lại»; hết hạn chờ thì có «Thử lại» |
-| 8 | Ngày tắt ghi, ngày đo một phần, tuần đầu, tháng đầu | cùng câu với P-F51 (ca 5b đến 5f) |
+| 8 | Ngày tắt ghi, ngày đo một phần, tuần đầu, tháng đầu | cùng câu với hộp của P-F51 |
 | 9 | Gửi lại cùng `op_id`; kho chỉ đọc; Hành trình viết tắt | một lượt; mờ kèm lý do; khối báo tắt chung |
 
 ## Phạm vi sửa
@@ -49,6 +49,7 @@ Tác giả có ba việc song song: «3.000 tiếng mỗi tuần» cho mọi Tru
 
 - Hiện cho mọi người ở mục «Mục tiêu» của tab Hành trình viết: công cụ này không có mức Nâng cao để bật. A27 vẽ theo mức: ghi Chỗ lệch.
 - Không câu chê, không màu đỏ, không đếm chuỗi bị đứt.
+- Ca 6: `jour_goal_list` không cho biết Truyện đã cất hay xóa; lấy từ danh sách Truyện của Thư viện, kể cả ở Lưu trữ.
 - Hộp đặt nhanh của P-F51 giữ nguyên; «Thêm mục tiêu» mở hộp đầy đủ.
 - Ít nhất một ca so cầu mẫu với lõi thật, dùng lại `app/tests/fixtures/p-f51/`.
 
