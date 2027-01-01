@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Quan hệ, cây gia đình, bảng xưng hô.
 - **Bản sửa của** Không có. Phần 2 của [P-G56](P-G56-thu-tu-cac-con-va-xung-ho.md), tách 1/1: không cần màn nên làm trước [P-E38](P-E38-noi-man-quan-he.md). MD-320 ở [đối chiếu mục đích 1/1 2:22](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0222-quan-he.md); TL sửa 1/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0330.md). TL sửa 31/12 theo mô phỏng [#1756](https://github.com/nguyenvanhoang0/Lilikan/pull/1756). TL sửa 31/12 theo mô phỏng [#1764](https://github.com/nguyenvanhoang0/Lilikan/pull/1764). TL sửa 1/1 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0530.md).
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1764 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1764 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-G83](P-G83-qua-doi-thi-con-ho-hang.md), [P-E38](P-E38-noi-man-quan-he.md)
 
 ## Mục lục đọc
@@ -13,11 +13,11 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 1–449 | 1–449 | 1.573 |
-| 2 | `crates/lilikan-core/src/modules/m03_rel/direct/family/terms.rs` | dòng 1–159 | 1–159 | 521 |
+| 1 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 1–449 | 1–449 | 1.612 |
+| 2 | `crates/lilikan-core/src/modules/m03_rel/direct/family/terms.rs` | dòng 1–159 | 1–159 | 506 |
 | 3 | `docs/phieu/P-M71-cay-gia-dinh-va-xung-ho.md` | dòng 32–84 | 32–84 | 1.035 |
-| 4 | `crates/lilikan-core/src/modules/m03_rel/direct/family/types.rs` | dòng 1–165 | 1–165 | 536 |
-| 5 | `crates/lilikan-core/src/modules/m03_rel/commands/read_models.rs` | dòng 1–196 | 1–196 | 802 |
+| 4 | `crates/lilikan-core/src/modules/m03_rel/direct/family/types.rs` | dòng 1–165 | 1–165 | 474 |
+| 5 | `crates/lilikan-core/src/modules/m03_rel/commands/read_models.rs` | dòng 1–196 | 1–196 | 837 |
 
 ## Mục tiêu
 
@@ -65,14 +65,14 @@ Cha Hạnh lấy vợ kế ở Chương 30. Trong cây gia đình có người �
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa.
-- [ ] Bộ thử của P-M71 đạt, không đổi kỳ vọng.
+- [x] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa.
+- [x] Bộ thử của P-M71 đạt, không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -81,4 +81,15 @@ Thứ tự các con (P-G56).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 5/5. Đọc thêm: báo cáo mô phỏng #1756, #1764; P-G83 (để chặng thêm được cờ qua đời); `direct/coverage.rs`, bộ thử của P-G05, P-G06.
+- **Đã xong:** hai vai mới `step_parent`, `spouse_sibling` ở cuối bảng vai, xét sau cả vai cũ đã kết thúc (chồng cũ nay là anh của chồng thì vẫn là chồng cũ). `path` ở từng người của `rel_family_get`, `extra_path` ở `rel_kinship_get`. `rel_family_get` đọc đồ thị một lần qua `family_view`. Phần tìm đường ở `direct/family/paths.rs`.
+- **Kiểm:** 14 ca mới đỏ trên phép tính cũ, 38 ca cũ xanh; ca «vai cũ đã kết thúc vẫn thắng» là hồi quy. Ca qua hai lệnh (`commands_carry_both_paths`) thêm sau khi có mã nên không có lượt đỏ. Bộ kiểm đầy đủ xanh, trừ ba ca chỉ mục chỉ đọc ở `n5_search` đỏ vì máy chạy bằng root (đỏ y hệt trên `main`, xanh khi chạy bằng người dùng thường). Bộ thử P-M71 không đổi kỳ vọng; bản giả Wiki của nó nhận thêm hồ sơ lạ cho ca đo.
+- **Ca 8** (5.000 quan hệ, 3.336 người, trung vị 15 lượt, bản dev, ba lần đo): `rel_family_get` 116 ms còn 78 ms; `rel_kinship_get` 25 ms, không đổi. Chạy lại: `cargo test -p lilikan-core --lib five_thousand_relations -- --ignored --nocapture`.
+- **Cho P-E38:** `rel_kinship_get` chưa biết thứ bậc tuổi nên «em chồng» ở giữa đường đi còn hai từ. Chặng chưa mang dấu nhận nuôi.
+- **Tiêu hao:** 1 phiên; không đo được hạn mức.
+
+**Câu hỏi cho TL** (đã chọn cách hẹp):
+
+1. Vợ của cha **nuôi**: phiếu chỉ nói cha mẹ ruột. Đã chọn: không gọi «mẹ kế», trả đường đi, vì rất có thể là mẹ nuôi ghi thiếu.
+2. Cha và mẹ kế đã ly hôn nhưng có con chung: theo ca 6 đường chắc chắn thắng, nên đường đi là «mẹ của em» chứ không phải «vợ cũ của cha». Ở ca 1b có con chung thì hai đường bằng nhau, chọn theo mã quan hệ. Giữ vậy không?
+3. Đường chắc chắn dài quá bốn chặng mà có đường yếu hơn trong bốn chặng: đã trả đường yếu hơn, không để trống.

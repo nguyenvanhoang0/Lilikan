@@ -196,8 +196,8 @@ rel_removal_preview = { loai = "query", buoc = 7, mo_ta = "Cặp sắp gỡ và 
 rel_remove = { loai = "mutation", buoc = 7, mo_ta = "Gỡ quan hệ và thái độ được chọn qua remove_relation; gửi lại khác tập thái độ trả conflict.state (dùng: E36, E38; TL 31/12)" }
 rel_restore = { loai = "mutation", buoc = 7, mo_ta = "Lấy lại cả lượt gỡ qua restore_removed; trả quan hệ trùng lúc (dùng: E36, E38; TL 31/12)" }
 rel_removed_list = { loai = "query", buoc = 7, mo_ta = "Quan hệ đã gỡ của một hồ sơ, chỉ gốc của lượt gỡ, không gồm cạnh do gộp hồ sơ cất đi (dùng: E36, E38; TL 31/12)" }
-rel_family_get = { loai = "query", buoc = 7, mo_ta = "Cây gia đình tại một Chương qua family_tree, kèm hai đầu mỗi cạnh và hồ sơ thiếu giới tính, thiếu thứ bậc (dùng: E36, E38; TL 31/12)" }
-rel_kinship_get = { loai = "query", buoc = 7, mo_ta = "Vai và từ xưng hô tại một Chương qua kinship, thứ bậc tuổi là chưa biết (dùng: E36, E38; TL 31/12)" }
+rel_family_get = { loai = "query", buoc = 7, mo_ta = "Cây gia đình tại một Chương qua family_view, kèm hai đầu mỗi cạnh và hồ sơ thiếu giới tính, thiếu thứ bậc; path ở từng người là đường đi tối đa bốn chặng (role, ended, gender, profile_id), rỗng khi người đó đã có vai (P-G78) (dùng: E36, E38; TL 31/12)" }
+rel_kinship_get = { loai = "query", buoc = 7, mo_ta = "Vai và từ xưng hô tại một Chương qua kinship, thứ bậc tuổi là chưa biết; extra_path là đường đi của vai mẹ kế, cha dượng bị vai khác che (P-G78) (dùng: E36, E38; TL 31/12)" }
 rel_place_tree = { loai = "query", buoc = 7, mo_ta = "Cây nơi chốn tại một Chương qua place_tree (dùng: E36, E38; TL 31/12)" }
 rel_occupants_list = { loai = "query", buoc = 7, mo_ta = "Hồ sơ đang ở hoặc đặt tại một nơi và các nơi trong nó qua occupants (dùng: E36, E38; TL 31/12)" }
 rel_rank_system_list = { loai = "query", buoc = 7, mo_ta = "Hệ bậc của một Truyện kèm các bậc từ thấp tới cao, cả hệ ở Lưu trữ; đọc được khi tắt Wiki và công tắc cấp bậc (dùng: E62, E38; TL 31/12)" }
