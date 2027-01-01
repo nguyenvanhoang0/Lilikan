@@ -472,3 +472,98 @@ fn edges_folded_by_a_merge_are_not_removed_relations() {
         json!(kept)
     );
 }
+
+// Nghiệm thu P-G13 ca 1, 10 qua IPC: chuyển, dời Chương thì có việc, dời về thì đóng, hoàn tác.
+#[test]
+fn handing_over_then_moving_the_chapter_is_reported() {
+    let d = Desk::seeded();
+    let [hanh, sau] = ["Cha Hạnh", "Ông Sáu"].map(|t| d.person(t));
+    let letter = d.profile("Lá thư", "item");
+    // Chương trống chưa có tên được dùng lại ở lần tạo kế.
+    let chapters: Vec<_> = (1..=5)
+        .map(|number| {
+            let chapter = d.chapter();
+            let req = json!({"op_id":op(),"story_id":d.story,"chapter_id":chapter,
+                             "title":format!("Chương {number}")});
+            d.app.call("lib_chapter_update", req);
+            chapter
+        })
+        .collect();
+    let held = d.add("đang giữ", &hanh, &letter);
+    d.add("yêu", &hanh, &sau);
+    let give = json!({"op_id":op(),"type_id":d.ty("đang giữ"),"kept_profile_id":letter,
+                      "new_profile_id":sau,"from_chapter_id":chapters[2]});
+    let done = d.ok("rel_transfer", give.clone());
+    assert_eq!(done["already_held"], false);
+    assert_eq!(done["previous"]["relation_id"], json!(held));
+    assert_eq!(
+        done["previous"]["spans"][0]["end"]["chapter_id"],
+        chapters[1]
+    );
+    assert_eq!(done["current"]["source"]["profile_id"], json!(sau));
+    assert_eq!(
+        done["current"]["spans"][0]["start"]["chapter_id"],
+        chapters[2]
+    );
+    assert_eq!(d.ok("rel_transfer", give.clone()), done);
+
+    // Khoảng hết ở Chương 4, rồi Chương 3 dời xuống cuối.
+    let current = &done["current"];
+    let mut spans = current["spans"].clone();
+    spans[0]["end"] = json!({"mode":"chapter","chapter_id":chapters[3]});
+    let set = json!({"op_id":op(),"relation_id":current["relation_id"],"spans":spans,
+                     "seen":current["spans"]});
+    d.ok("rel_spans_set", set);
+    let shift = |before: Value| {
+        d.app.call(
+            "lib_chapter_move",
+            json!({"op_id":op(),"story_id":d.story,"context_id":d.context,
+                   "chapter_id":chapters[2],"volume_id":null,"before_chapter_id":before}),
+        )
+    };
+    let jobs = || {
+        let page = d.app.call(
+            "lib_review_list",
+            json!({"state":"open","limit":200,"item_kinds":["rel_shift_impact"]}),
+        );
+        page["items"].as_array().unwrap().clone()
+    };
+    shift(Value::Null);
+    let open = jobs();
+    assert_eq!(open.len(), 1);
+    assert_eq!(open[0]["payload"]["reason"], "empty_range");
+    assert_eq!(open[0]["payload"]["relation_id"], current["relation_id"]);
+    assert_eq!(open[0]["target_id"], json!(letter));
+    shift(chapters[3].clone());
+    assert_eq!(jobs(), Vec::<Value>::new());
+
+    // Tác giả đã sửa khoảng của lượt chuyển thì không hoàn tác được nữa.
+    let undo = |target: &Value| json!({"op_id":op(),"target_op_id":target});
+    assert_eq!(
+        d.code("rel_transfer_undo", undo(&give["op_id"])),
+        "conflict.state"
+    );
+    let back = json!({"op_id":op(),"type_id":give["type_id"],"kept_profile_id":letter,
+                      "new_profile_id":hanh,"from_chapter_id":chapters[3]});
+    let before = d.list(&letter);
+    d.ok("rel_transfer", back.clone());
+    let undone = d.ok("rel_transfer_undo", undo(&back["op_id"]));
+    assert_eq!(undone["relations"].as_array().unwrap().len(), 2);
+    assert_eq!(d.list(&letter), before);
+
+    let blocked = d.try_call("rel_transfer", {
+        let mut again = give.clone();
+        again["op_id"] = json!(op());
+        again["new_profile_id"] = json!(hanh);
+        again
+    });
+    let error = blocked.unwrap_err();
+    assert_eq!(error["code"], "conflict.state");
+    assert_eq!(error["fields"][0]["reason_key"], "span_starts_here");
+    reopen_read_only(&d.app);
+    assert_eq!(d.code("rel_transfer", back), "vault.read_only");
+    assert_eq!(
+        d.code("rel_transfer_undo", undo(&give["op_id"])),
+        "vault.read_only"
+    );
+}

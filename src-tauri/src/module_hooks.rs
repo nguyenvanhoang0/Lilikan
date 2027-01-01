@@ -11,6 +11,7 @@ use lilikan_core::{
     modules::{
         m01_idea::IdeaVolumeLifecycle,
         m02_wiki::WikiVolumeLifecycle,
+        m03_rel::RelationsShift,
         m04_tl::{TimelineReadProvider, TimelineVolumeLifecycle},
         m05_cal::{SceneTimeReviews, refresh_scene_time_reviews},
         m06_prop::PropositionPlaces,
@@ -27,6 +28,7 @@ const PROPOSITIONS: PropositionPlaces<'static, TimelineReadProvider> = Propositi
     hide: None,
 };
 const FACTS: FactsShift<'static> = FactsShift(&TimelineReadProvider);
+const RELATIONS: RelationsShift<'static> = RelationsShift(&TimelineReadProvider);
 const SCENE_TIMES: SceneTimeReviews<'static> = SceneTimeReviews(&TimelineReadProvider);
 
 /// Phần giữ cảnh dự kiến, ý tưởng và hồ sơ Wiki trong Quyển. Lệnh xóa, lưu trữ, hoàn tác và xem trước Quyển dùng chung.
@@ -42,6 +44,7 @@ pub(crate) const VOLUME: &[&dyn VolumeLifecycleHook] = &[
 pub(crate) const NARRATIVE: &[&dyn NarrativeChangeHook] = &[
     &PROPOSITIONS,
     &FACTS,
+    &RELATIONS,
     &SCENE_TIMES,
     #[cfg(test)]
     &Probe,
@@ -51,6 +54,7 @@ pub(crate) const NARRATIVE: &[&dyn NarrativeChangeHook] = &[
 pub(crate) const SCENE: &[&dyn SceneChangeHook] = &[
     &PROPOSITIONS,
     &FACTS,
+    &RELATIONS,
     &SCENE_TIMES,
     #[cfg(test)]
     &Probe,
@@ -67,6 +71,7 @@ pub(crate) fn recheck(vault: &Vault, context: ContextId, now: UtcMs) -> Result<(
     vault.write(DbFile::Workspace, |tx| {
         PROPOSITIONS.recalculate(tx, context, None, now)?;
         FACTS.recalculate(tx, context, now)?;
+        RELATIONS.recalculate(tx, context, now)?;
         refresh_scene_time_reviews(tx, &TimelineReadProvider, context, now)
     })
 }

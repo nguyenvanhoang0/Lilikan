@@ -9,7 +9,8 @@ use lilikan_core::{
             RelKinshipGetRes, RelListReq, RelListRes, RelOccupantsListReq, RelOccupantsListRes,
             RelPlaceTreeReq, RelPlaceTreeRes, RelRemovalPreviewReq, RelRemovalPreviewRes,
             RelRemoveReq, RelRemoveRes, RelRemovedListReq, RelRemovedListRes, RelRestoreReq,
-            RelRestoreRes, RelSpansSetReq, RelSpansSetRes, RelTypeCreateReq, RelTypeCreateRes,
+            RelRestoreRes, RelSpansSetReq, RelSpansSetRes, RelTransferReq, RelTransferRes,
+            RelTransferUndoReq, RelTransferUndoRes, RelTypeCreateReq, RelTypeCreateRes,
             RelTypeListReq, RelTypeListRes, RelTypeRemovalPreviewReq, RelTypeRemovalPreviewRes,
             RelTypeRemoveReq, RelTypeRemoveRes, RelTypeRestoreReq, RelTypeRestoreRes,
             RelTypeSeedReq, RelTypeSeedRes, RelUpdateReq, RelUpdateRes,
@@ -215,4 +216,32 @@ pub(crate) fn rel_occupants_list(
     req: RelOccupantsListReq,
 ) -> Result<RelOccupantsListRes, AppError> {
     commands::rel_occupants_list(&state.session()?.vault, &WikiReadProvider, req)
+}
+
+#[tauri::command]
+pub(crate) fn rel_transfer(
+    state: State<'_, AppState>,
+    req: RelTransferReq,
+) -> Result<RelTransferRes, AppError> {
+    commands::rel_transfer(
+        &state.session()?.vault,
+        &WikiReadProvider,
+        &TimelineReadProvider,
+        req,
+        utc_now_ms()?,
+    )
+}
+
+#[tauri::command]
+pub(crate) fn rel_transfer_undo(
+    state: State<'_, AppState>,
+    req: RelTransferUndoReq,
+) -> Result<RelTransferUndoRes, AppError> {
+    commands::rel_transfer_undo(
+        &state.session()?.vault,
+        &WikiReadProvider,
+        &TimelineReadProvider,
+        req,
+        utc_now_ms()?,
+    )
 }

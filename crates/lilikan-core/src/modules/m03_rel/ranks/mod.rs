@@ -3,7 +3,7 @@ use super::*;
 use crate::{
     common::id::{ContextId, OpId, StoryId},
     contracts::{
-        timeline::v1::{NarrativeUnitsRequest, TimelineProvider},
+        timeline::v1::{NarrativeUnit, NarrativeUnitsRequest, TimelineProvider},
         wiki::v1::{Lifecycle, ProfileGetRequest, ResolveRequest, WikiProvider},
     },
     foundation::{

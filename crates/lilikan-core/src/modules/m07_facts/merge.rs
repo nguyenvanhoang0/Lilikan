@@ -116,6 +116,14 @@ struct Change {
     review_id: Option<Uuid>,
 }
 
+fn subject(state: &State) -> review::ShiftSubject<'static> {
+    // Dời hồ sơ chỉ cần khóa của dữ kiện, không dựng lại payload.
+    review::ShiftSubject::Fact {
+        id: state.id,
+        attribute: "",
+    }
+}
+
 /// Tính hàng nào chuyển hay bị cắt, chưa ghi gì.
 fn chain(
     source: Uuid,
@@ -353,8 +361,12 @@ impl ProfileMergeHook for FactsMerge<'_> {
         for change in &mut log {
             change.after.write(tx)?;
             if change.moved {
-                change.review_id =
-                    review::move_shift_review(tx, change.after.id, op.source, op.destination)?;
+                change.review_id = review::move_shift_review(
+                    tx,
+                    subject(&change.after),
+                    op.source,
+                    op.destination,
+                )?;
             }
         }
         let log = if log.is_empty() {

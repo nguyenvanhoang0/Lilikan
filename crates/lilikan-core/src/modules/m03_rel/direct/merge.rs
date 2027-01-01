@@ -4,6 +4,9 @@ use crate::contracts::profile_merge::{
     MergePart, MergeSurvey, ProfileMerge, ProfileMergeHook, RelationDuplicate, ReviewItem,
     ReviewKind,
 };
+use crate::foundation::n2_library::review::{
+    ShiftSubject, move_shift_review, restore_shift_review,
+};
 use crate::modules::m03_rel::{
     package::{copied_row, copied_span},
     skills::can_learn,
@@ -131,13 +134,16 @@ struct LearnedImage {
     only_here: bool,
 }
 
-// `learned` thiếu ở nhật ký ghi trước P-M55.
+// `learned` thiếu ở nhật ký ghi trước P-M55, `reviews` thiếu ở nhật ký ghi trước P-G13.
 #[derive(Serialize, Deserialize)]
 struct MergeLog {
     relations: Vec<Change>,
     holdings: Vec<HoldingImage>,
     #[serde(default)]
     learned: Vec<LearnedImage>,
+    /// Việc dời mốc đã chuyển sang hồ sơ đích, để hoàn tác trả đúng các việc đó.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    reviews: Vec<Uuid>,
 }
 
 /// Đổi ID trong phần nhật ký đi theo bản sao. Chỉ giữ hàng đã được chép, vì hàng khác vẫn thuộc
@@ -150,6 +156,8 @@ pub(in crate::modules::m03_rel) fn remap_log(
         relations,
         holdings,
         learned,
+        // Việc ở hàng đợi không đi theo bản sao.
+        reviews: _,
     } = parse_log(log)?;
     let moved = |id: Uuid| ids(id).unwrap_or(id);
     let copied = |owner: Uuid, holder: Uuid, key: &str, row: Uuid| {
@@ -220,6 +228,7 @@ pub(in crate::modules::m03_rel) fn remap_log(
             relations,
             holdings,
             learned,
+            reviews: vec![],
         })
         .map(Some)
     } else if relations.is_empty() {
@@ -238,6 +247,7 @@ fn parse_log(log: &Value) -> Result<MergeLog, serde_json::Error> {
         relations: serde_json::from_value::<Option<_>>(log.clone())?.unwrap_or_default(),
         holdings: Vec::new(),
         learned: Vec::new(),
+        reviews: Vec::new(),
     })
 }
 
@@ -410,6 +420,7 @@ impl ProfileMergeHook for RelationMerge<'_> {
         };
         let learned = merge_learned(tx, op, learned, &types, &mut review)?;
         let mut changes = vec![];
+        let mut reviews = vec![];
         let mut archived_ids = BTreeSet::new();
         // Tính trước khi đổi đầu quan hệ nào, để xem trước và gộp dùng cùng một ảnh.
         let duplicates = survey::fold(tx, op.source, op.destination)?.duplicates;
@@ -425,6 +436,8 @@ impl ProfileMergeHook for RelationMerge<'_> {
                 r.target = op.destination
             }
             endpoints(tx, &r, r.source, r.target)?;
+            let subject = ShiftSubject::Relation(id);
+            reviews.extend(move_shift_review(tx, subject, op.source, op.destination)?);
             if !was_archived {
                 let ends = r.source == r.target || folded.contains(&(context, id));
                 if ends && archived_ids.insert(id) {
@@ -462,11 +475,12 @@ impl ProfileMergeHook for RelationMerge<'_> {
             }
         }
         // Giữ nguyên dạng nhật ký P-M57 nếu chỉ có quan hệ.
-        let log = if !holdings.is_empty() || !learned.is_empty() {
+        let log = if !holdings.is_empty() || !learned.is_empty() || !reviews.is_empty() {
             serde_json::to_value(MergeLog {
                 relations: changes,
                 holdings,
                 learned,
+                reviews,
             })
         } else if changes.is_empty() {
             Ok(Value::Null)
@@ -509,6 +523,7 @@ impl ProfileMergeHook for RelationMerge<'_> {
             relations: changes,
             holdings,
             learned,
+            reviews,
         } = parse_log(log).map_err(|_| conflict())?;
         for image in &holdings {
             if image.holder != op.destination || holding_image(tx, image.id)? != *image {
@@ -557,6 +572,9 @@ impl ProfileMergeHook for RelationMerge<'_> {
         // N1 lưu vòng đời theo đối tượng, nên phải trả đầu ở mọi nhánh trước khi khôi phục.
         for id in restore {
             archive::restore(tx, &operation(op, id, "restore"), |_, _| Ok(()))?;
+        }
+        for item in reviews {
+            restore_shift_review(tx, item, op.source)?;
         }
         Ok(())
     }

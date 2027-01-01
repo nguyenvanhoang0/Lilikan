@@ -55,64 +55,81 @@ pub fn remove_type(
     now: UtcMs,
 ) -> Result<(), AppError> {
     v.write(DbFile::Workspace, |tx| {
-        let scope = owner(tx, id)?;
-        require_features(tx, scope)?;
-        let req = operation(op_id, id, now);
-        if replay(tx, &req)? {
-            return Ok(());
-        }
-        let source = graph::rules(tx, scope, id)?;
-        let mut rows = members(tx, id)?;
-        let RemovalMode::Convert { to, reversed, kept } = mode else {
-            let ids: HashSet<_> = rows
-                .iter()
-                .filter(|m| !m.archived)
-                .map(|m| m.relation.id)
-                .collect();
-            return archive::archive(tx, &req, &ids.into_iter().collect::<Vec<_>>());
-        };
-        let target = graph::rules(tx, scope, to).map_err(|e| first_error(e, &rows))?;
-        if id == to || source.half != target.half {
-            return Err(first_error(invalid("type_id"), &rows));
-        }
-        let existing = members(tx, to)?;
-        let reverse = check_rows(
-            tx, wiki, &mut rows, &existing, &target,
-            !source.directed && target.directed, (reversed, kept),
-        )?;
-        archive::archive(tx, &req, &[])?;
-        let mut log = tx.prepare(
+        remove_type_in(tx, wiki, op_id, id, mode, now)?;
+        shift::refresh_scope(tx, owner(tx, id)?)
+    })
+}
+
+fn remove_type_in(
+    tx: &Transaction,
+    wiki: &impl for<'a> WikiProvider<Transaction<'a>>,
+    op_id: OpId,
+    id: Uuid,
+    mode: RemovalMode,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let scope = owner(tx, id)?;
+    require_features(tx, scope)?;
+    let req = operation(op_id, id, now);
+    if replay(tx, &req)? {
+        return Ok(());
+    }
+    let source = graph::rules(tx, scope, id)?;
+    let mut rows = members(tx, id)?;
+    let RemovalMode::Convert { to, reversed, kept } = mode else {
+        let ids: HashSet<_> = rows
+            .iter()
+            .filter(|m| !m.archived)
+            .map(|m| m.relation.id)
+            .collect();
+        return archive::archive(tx, &req, &ids.into_iter().collect::<Vec<_>>());
+    };
+    let target = graph::rules(tx, scope, to).map_err(|e| first_error(e, &rows))?;
+    if id == to || source.half != target.half {
+        return Err(first_error(invalid("type_id"), &rows));
+    }
+    let existing = members(tx, to)?;
+    let reverse = check_rows(
+        tx,
+        wiki,
+        &mut rows,
+        &existing,
+        &target,
+        !source.directed && target.directed,
+        (reversed, kept),
+    )?;
+    archive::archive(tx, &req, &[])?;
+    let mut log = tx.prepare(
             "INSERT INTO
              rel_type_changes(op_id,context_id,relation_id,from_type_id,to_type_id,reversed,old_variant)
              VALUES(?1,?2,?3,?4,?5,?6,?7)",
         )?;
-        let mut update = tx.prepare(
-            "UPDATE rel_relations SET type_id=?3,source_id=?4,target_id=?5, variant=CASE
+    let mut update = tx.prepare(
+        "UPDATE rel_relations SET type_id=?3,source_id=?4,target_id=?5, variant=CASE
              WHEN variant IN (SELECT value FROM json_each((SELECT variants FROM
              rel_types WHERE type_id=?3))) THEN variant END WHERE context_id=?1 AND
              relation_id=?2",
-        )?;
-        for m in rows {
-            let r = m.relation;
-            log.execute(params![
-                op_id.0.as_bytes(),
-                r.context.as_bytes(),
-                r.id.as_bytes(),
-                id.as_bytes(),
-                to.as_bytes(),
-                reverse.contains(&r.id),
-                r.variant
-            ])?;
-            update.execute(params![
-                r.context.as_bytes(),
-                r.id.as_bytes(),
-                to.as_bytes(),
-                r.source.as_bytes(),
-                r.target.as_bytes()
-            ])?;
-        }
-        Ok(())
-    })
+    )?;
+    for m in rows {
+        let r = m.relation;
+        log.execute(params![
+            op_id.0.as_bytes(),
+            r.context.as_bytes(),
+            r.id.as_bytes(),
+            id.as_bytes(),
+            to.as_bytes(),
+            reverse.contains(&r.id),
+            r.variant
+        ])?;
+        update.execute(params![
+            r.context.as_bytes(),
+            r.id.as_bytes(),
+            to.as_bytes(),
+            r.source.as_bytes(),
+            r.target.as_bytes()
+        ])?;
+    }
+    Ok(())
 }
 
 fn first_error(error: AppError, rows: &[TypeMember]) -> AppError {

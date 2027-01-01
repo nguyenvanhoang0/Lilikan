@@ -2,7 +2,7 @@
 use super::*;
 use crate::{
     common::clock::{Clock, SystemClock},
-    foundation::n2_library::review::ShiftReview,
+    foundation::n2_library::review::{ShiftReview, ShiftSubject},
 };
 use rusqlite::{
     Row, params_from_iter,
@@ -466,8 +466,10 @@ fn close_reviews(tx: &Transaction<'_>, dropped: &[Dropped]) -> Result<(), AppErr
             scope: *scope,
             context: *context,
             profile: *profile,
-            attribute,
-            fact: *fact,
+            subject: ShiftSubject::Fact {
+                id: *fact,
+                attribute,
+            },
         }
         .sync(tx, None, now, false)?;
     }

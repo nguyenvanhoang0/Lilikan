@@ -104,7 +104,8 @@ pub fn remove_relation(
         if !attitude_ids.iter().all(|i| allowed.remove(i)) {
             return Err(invalid("relation_ids"));
         }
-        archive::archive(tx, &req, attitude_ids)
+        archive::archive(tx, &req, attitude_ids)?;
+        shift::refresh(tx, None, context)
     })
 }
 

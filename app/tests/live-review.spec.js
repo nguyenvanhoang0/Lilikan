@@ -13,6 +13,7 @@ const batch = (n) => Array.from({ length: n }, () => "note_open");
 const keys = [
   "wiki.prof",
   "wiki.time",
+  "wiki.rel",
   "tl.lin",
   "wiki.prop",
   "idea.quick",
@@ -333,6 +334,20 @@ test("calendar is independent of timeline, unknown kinds stay visible", async ({
   await expect(rows(page)).toHaveCount(1);
   await expect(rows(page)).toContainText("Đích 1");
 });
+// Nghiệm thu P-G13: việc dời mốc của quan hệ có câu riêng, ẩn khi tắt Quan hệ.
+for (const off of [[], ["wiki.rel"]])
+  test(`relation shift with ${off.length ? "disabled" : "enabled"} wiki.rel`, async ({
+    page,
+  }) => {
+    await open(page, ["rel_shift_impact", "note_open"], { off });
+    await expect(rows(page)).toHaveCount(off.length ? 1 : 2);
+    await expect(page.getByText("Dời mốc ảnh hưởng đến quan hệ")).toHaveCount(
+      off.length ? 0 : 1,
+    );
+    if (off.length) return;
+    await choose(page, "Nguồn", "Wiki × Timeline");
+    await expect(rows(page)).toHaveCount(1);
+  });
 test("disabled wiki is excluded before paging, hidden count only in open", async ({
   page,
 }) => {

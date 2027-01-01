@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 153b8832d9b21cd0186463c26979cfb0dc762235e8c40815d612c5b65d936b7c
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 04d23122265429be7942b029e682dbfe307b563b80d38e91bd50c24be8ed339a
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 285616d2dcc6ea15c11ebbb5db7f8910460beac479694cdbd1f90a3bfce73f38
 
 import { invoke } from "@tauri-apps/api/core";
@@ -377,6 +377,10 @@ import type { RelRestoreReq } from "../../types/gen/RelRestoreReq";
 import type { RelRestoreRes } from "../../types/gen/RelRestoreRes";
 import type { RelSpansSetReq } from "../../types/gen/RelSpansSetReq";
 import type { RelSpansSetRes } from "../../types/gen/RelSpansSetRes";
+import type { RelTransferReq } from "../../types/gen/RelTransferReq";
+import type { RelTransferRes } from "../../types/gen/RelTransferRes";
+import type { RelTransferUndoReq } from "../../types/gen/RelTransferUndoReq";
+import type { RelTransferUndoRes } from "../../types/gen/RelTransferUndoRes";
 import type { RelTypeCreateReq } from "../../types/gen/RelTypeCreateReq";
 import type { RelTypeCreateRes } from "../../types/gen/RelTypeCreateRes";
 import type { RelTypeListReq } from "../../types/gen/RelTypeListReq";
@@ -1421,6 +1425,14 @@ export function relRestore(req: RelRestoreReq): Promise<RelRestoreRes> {
 
 export function relSpansSet(req: RelSpansSetReq): Promise<RelSpansSetRes> {
   return invoke<RelSpansSetRes>("rel_spans_set", { req }).catch(throwAppError);
+}
+
+export function relTransfer(req: RelTransferReq): Promise<RelTransferRes> {
+  return invoke<RelTransferRes>("rel_transfer", { req }).catch(throwAppError);
+}
+
+export function relTransferUndo(req: RelTransferUndoReq): Promise<RelTransferUndoRes> {
+  return invoke<RelTransferUndoRes>("rel_transfer_undo", { req }).catch(throwAppError);
 }
 
 export function relTypeCreate(req: RelTypeCreateReq): Promise<RelTypeCreateRes> {

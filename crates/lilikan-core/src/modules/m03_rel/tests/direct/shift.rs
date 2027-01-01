@@ -1,0 +1,454 @@
+//! P-G13 · Dời, Lưu trữ Chương và cảnh mở hoặc đóng việc ở Cần xử lý. Số Chương tính từ 1.
+use super::ranks::{Line, flag, merge_request};
+use super::transfer::*;
+use super::*;
+use crate::{
+    common::id::{ChapterId, ContextId, StoryId},
+    contracts::{
+        profile_merge::ProfileMergeHook,
+        scene_change::{SceneChange, SceneChangeHook},
+    },
+    foundation::n2_library::{
+        LifecycleReq, NarrativeChangeHook, archive_chapter, lib_chapter_move_with_hooks,
+        restore_chapter,
+    },
+};
+
+#[derive(Debug, PartialEq)]
+struct Job {
+    relation: Uuid,
+    target: Uuid,
+    state: String,
+    reason: String,
+}
+
+impl Fixture {
+    fn shift_with(&self, line: &Line, chapter: usize, before: Option<usize>) {
+        let id = |n: usize| ChapterId(self.chapters[n - 1]);
+        let req = LibChapterMoveReq {
+            op_id: OpId::new(),
+            story_id: StoryId(self.scope),
+            context_id: None,
+            chapter_id: id(chapter),
+            volume_id: None,
+            before_chapter_id: before.map(id),
+        };
+        lib_chapter_move_with_hooks(&self.vault, req, 6, &[&RelationsShift(line)]).unwrap();
+    }
+    /// Dời Chương tới ngay trước Chương `before`.
+    fn shift(&self, chapter: usize, before: usize) {
+        self.shift_with(&self.line(), chapter, Some(before));
+    }
+    fn lifecycle(&self, chapter: usize, archived: bool) {
+        let req = LifecycleReq {
+            op_id: OpId::new(),
+            story_id: StoryId(self.scope),
+            context_id: None,
+            id: ChapterId(self.chapters[chapter - 1]),
+        };
+        let line = self.line();
+        let hooks: [&dyn NarrativeChangeHook; 1] = [&RelationsShift(&line)];
+        if archived {
+            archive_chapter(&self.vault, req, 7, &hooks).unwrap();
+        } else {
+            restore_chapter(&self.vault, req, false, 8, &hooks).unwrap();
+        }
+    }
+    fn jobs(&self) -> Vec<Job> {
+        self.vault
+            .read(DbFile::Workspace, |c| {
+                Ok(c.prepare(
+                    "SELECT json_extract(payload,'$.relation_id'),target_id,state,
+                       json_extract(payload,'$.reason') FROM review_queue
+                     WHERE source_part='m03_rel' AND item_kind='rel_shift_impact'
+                       AND dedupe_key='rel_shift:'||json_extract(payload,'$.relation_id')
+                     ORDER BY rowid",
+                )?
+                .query_map([], |r| {
+                    Ok(Job {
+                        relation: Uuid::parse_str(&r.get::<_, String>(0)?).unwrap(),
+                        target: Uuid::from_bytes(r.get(1)?),
+                        state: r.get(2)?,
+                        reason: r.get(3)?,
+                    })
+                })?
+                .collect::<rusqlite::Result<_>>()?)
+            })
+            .unwrap()
+    }
+    fn job(&self, relation: Uuid, state: &str, reason: &str) -> Job {
+        Job {
+            relation,
+            target: self.wiki.0[LETTER],
+            state: state.into(),
+            reason: reason.into(),
+        }
+    }
+    /// Tác giả bỏ qua mọi việc đang mở.
+    fn dismiss(&self) {
+        self.write(
+            "UPDATE review_queue SET state='dismissed',closed_by='author' WHERE state='open'",
+        );
+    }
+    fn write(&self, sql: &str) {
+        self.vault
+            .write(DbFile::Workspace, |tx| Ok(tx.execute(sql, [])?))
+            .unwrap();
+    }
+}
+
+/// Cha Hạnh giữ tới Chương 8, Ông Sáu giữ từ Chương 9 tới hết `last`.
+fn letter(last: Option<usize>) -> (Fixture, Uuid, Uuid) {
+    let f = ready();
+    let hanh = f.holds(HANH, vec![f.from_to(1, 8)]);
+    let sau = f.holds(
+        SAU,
+        vec![last.map_or(f.since(9), |last| f.from_to(9, last))],
+    );
+    (f, hanh, sau)
+}
+
+// Nghiệm thu P-G13 ca 1, 8: dời Chương 9 ra sau Chương 13, bỏ qua, dời tiếp, rồi dời về.
+#[test]
+fn a_reversed_holding_opens_one_job_until_it_is_fixed() {
+    let (f, hanh, sau) = letter(Some(13));
+    let rows = || [hanh, sau].map(|id| get_relation(&f.vault, f.context, id).unwrap());
+    let before = rows();
+    f.shift(9, 14);
+    assert_eq!(f.jobs(), [f.job(sau, "open", "empty_range")]);
+    f.dismiss();
+    f.shift(9, 16);
+    assert_eq!(f.jobs(), [f.job(sau, "dismissed", "empty_range")]);
+    f.shift(9, 10);
+    assert_eq!(f.jobs()[0].state, "done");
+    f.shift(9, 14);
+    assert_eq!(f.jobs(), [f.job(sau, "open", "empty_range")]);
+    // Quan hệ giữ nguyên như tác giả ghi.
+    assert_eq!(rows(), before);
+}
+
+// Nghiệm thu P-G13 ca 7: Lưu trữ rồi khôi phục Chương là biên của cả hai lần giữ.
+#[test]
+fn a_missing_boundary_opens_one_job_per_relation() {
+    let f = ready();
+    let hanh = f.holds(HANH, vec![f.from_to(1, 8)]);
+    let other = f
+        .add(&f.edge(
+            "kính trọng",
+            HANH,
+            SAU,
+            vec![f.from_to(8, 12), f.from_to(20, 22)],
+        ))
+        .unwrap();
+    f.lifecycle(8, true);
+    let mut expected = vec![
+        f.job(hanh, "open", "boundary_missing"),
+        Job {
+            // Loại không giới hạn thì trỏ đầu nguồn.
+            target: f.wiki.0[HANH],
+            ..f.job(other, "open", "boundary_missing")
+        },
+    ];
+    expected.sort_by_key(|j| j.relation);
+    assert_eq!(f.jobs(), expected);
+    f.lifecycle(8, false);
+    assert!(f.jobs().iter().all(|j| j.state == "done"));
+}
+
+// Nghiệm thu P-G13 ca 7b: dời Chương 8 ra sau Chương 10 thì hai người cùng giữ Chương 9, 10.
+#[test]
+fn two_holders_at_once_is_a_conflict() {
+    let (f, hanh, _) = letter(Some(13));
+    f.shift(8, 11);
+    assert_eq!(f.jobs(), [f.job(hanh, "open", "conflict")]);
+    f.shift(8, 9);
+    assert_eq!(f.jobs()[0].state, "done");
+}
+
+// Nghiệm thu P-G13 ca 7b, kề bên: loại chỉ nhắc và loại không giới hạn không mở việc.
+#[test]
+fn types_that_only_remind_open_no_conflict() {
+    let f = ready();
+    for name in [MASTER, "kính trọng"] {
+        f.add(&f.edge(name, 0, 2, vec![f.from_to(1, 8)])).unwrap();
+        f.add(&f.edge(name, 1, 2, vec![f.from_to(9, 13)])).unwrap();
+    }
+    f.shift(8, 11);
+    f.shift(8, 9);
+    f.shift(8, 3);
+    assert_eq!(f.jobs(), []);
+}
+
+// Nghiệm thu P-G13 ca 7c, 8: Ông Sáu còn giữ tiếp, Chương 10 đến 13 thành không ai giữ.
+#[test]
+fn a_new_open_place_between_two_holdings_is_a_gap() {
+    let (f, _, sau) = letter(None);
+    f.shift(9, 14);
+    assert_eq!(f.jobs(), [f.job(sau, "open", "gap")]);
+    f.shift(9, 16);
+    assert_eq!(f.jobs(), [f.job(sau, "open", "gap")]);
+    f.dismiss();
+    f.shift(9, 18);
+    assert_eq!(f.jobs(), [f.job(sau, "dismissed", "gap")]);
+    f.shift(9, 10);
+    assert_eq!(f.jobs()[0].state, "done");
+}
+
+// Nghiệm thu P-G13 ca 7c, kề bên: Chương 8 là biên cuối dời lên trước; không có lần giữ sau thì thôi.
+#[test]
+fn a_gap_needs_a_holding_on_both_sides() {
+    let (f, hanh, _) = letter(None);
+    f.shift(8, 5);
+    assert_eq!(f.jobs(), [f.job(hanh, "open", "gap")]);
+
+    let f = ready();
+    f.holds(HANH, vec![f.from_to(1, 8)]);
+    f.shift(8, 5);
+    assert_eq!(f.jobs(), []);
+}
+
+// Nghiệm thu P-G13 ca 7d: hở sẵn từ Chương 10 đến 13.
+#[test]
+fn an_open_place_that_was_already_there_is_silent() {
+    let f = ready();
+    f.holds(HANH, vec![f.from_to(1, 9)]);
+    f.holds(SAU, vec![f.since(14)]);
+    f.shift(9, 6);
+    f.shift(9, 12);
+    assert_eq!(f.jobs(), []);
+}
+
+// Nghiệm thu P-G13 Hợp đồng: lần giữ chưa rõ biên có thể lấp chỗ hở nên không báo.
+#[test]
+fn an_uncertain_holding_may_fill_the_gap() {
+    let (f, _, _) = letter(None);
+    let unknown = Span {
+        period: Period::Between {
+            start: Bound::Unknown,
+            end: Bound::Unknown,
+        },
+        ..f.from_to(1, 1)
+    };
+    f.holds(BA, vec![unknown]);
+    f.shift(9, 14);
+    assert_eq!(f.jobs(), []);
+}
+
+// Nghiệm thu P-G13 bất biến 3 (P-M69 luật 6): tác giả sửa, gỡ, chuyển thì việc theo kịp.
+#[test]
+fn editing_settles_the_open_job_without_opening_new_ones() {
+    let (f, _, sau) = letter(Some(13));
+    f.shift(9, 14);
+    replace_spans(&f.vault, f.context, sau, &[f.from_to(10, 13)]).unwrap();
+    assert_eq!(f.jobs()[0].state, "done");
+
+    let (f, _, sau) = letter(Some(13));
+    f.shift(9, 14);
+    remove_relation(&f.vault, f.context, OpId::new(), sau, &[], 9).unwrap();
+    assert_eq!(f.jobs()[0].state, "done");
+
+    // Hai người cùng giữ: gỡ bên kia thì việc của bên này cũng hết.
+    let (f, hanh, sau) = letter(Some(13));
+    f.shift(8, 11);
+    assert_eq!(f.jobs(), [f.job(hanh, "open", "conflict")]);
+    remove_relation(&f.vault, f.context, OpId::new(), sau, &[], 9).unwrap();
+    assert_eq!(f.jobs()[0].state, "done");
+
+    // Gỡ cả loại.
+    let (f, _, _) = letter(Some(13));
+    f.shift(9, 14);
+    let ty = f.ty(HOLD);
+    remove_type(
+        &f.vault,
+        &f.wiki,
+        OpId::new(),
+        ty,
+        RemovalMode::RemoveAll,
+        9,
+    )
+    .unwrap();
+    assert_eq!(f.jobs()[0].state, "done");
+}
+
+// Nghiệm thu P-G13 ca 9, kèm nhật ký gộp ghi trước phiếu.
+#[test]
+fn merging_profiles_moves_the_job_and_undo_returns_it() {
+    let f = ready();
+    let r = f
+        .add(&f.edge("đang ở", HANH, BA, vec![f.from_to(9, 13)]))
+        .unwrap();
+    f.shift(9, 14);
+    let at = |who: usize| Job {
+        target: f.wiki.0[who],
+        ..f.job(r, "open", "empty_range")
+    };
+    assert_eq!(f.jobs(), [at(HANH)]);
+    let op = merge_request(&f);
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            let part = RelationMerge(&f.wiki).merge(tx, &op)?;
+            assert!(part.log.get("reviews").is_some());
+            Ok(part.log)
+        })
+        .map(|log| {
+            assert_eq!(f.jobs(), [at(SAU)]);
+            f.vault
+                .write(DbFile::Workspace, |tx| {
+                    RelationMerge(&f.wiki).undo(tx, &op, &log)
+                })
+                .unwrap();
+        })
+        .unwrap();
+    assert_eq!(f.jobs(), [at(HANH)]);
+}
+
+// Nghiệm thu P-G13 ca 10: tắt Quan hệ thì dời Chương vẫn chạy, không đổi việc nào.
+#[test]
+fn moves_chapters_silently_when_the_feature_is_off() {
+    let (f, _, _) = letter(Some(13));
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            flag(tx, &f, "wiki.rel", false);
+            Ok(())
+        })
+        .unwrap();
+    f.shift(9, 14);
+    assert_eq!(f.jobs(), []);
+    // Bật lại rồi xét cả ngữ cảnh: mở việc vì khoảng đảo, chạy lại không ghi gì.
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            flag(tx, &f, "wiki.rel", true);
+            let line = f.line();
+            RelationsShift(&line).recalculate(tx, ContextId(f.context), 9)?;
+            let changes = tx.total_changes();
+            RelationsShift(&line).recalculate(tx, ContextId(f.context), 10)?;
+            assert_eq!(tx.total_changes(), changes);
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(f.jobs().len(), 1);
+}
+
+// Nghiệm thu P-G13 Hợp đồng: xét lại cả ngữ cảnh không mở việc vì chỗ hở hay trùng người.
+#[test]
+fn rechecking_opens_no_gap_or_conflict() {
+    for (chapter, before) in [(9, 14), (8, 11)] {
+        let (f, _, _) = letter(None);
+        f.shift(chapter, before);
+        assert_eq!(f.jobs().len(), 1);
+        f.write("DELETE FROM review_queue");
+        f.vault
+            .write(DbFile::Workspace, |tx| {
+                RelationsShift(&f.line()).recalculate(tx, ContextId(f.context), 9)
+            })
+            .unwrap();
+        assert_eq!(f.jobs(), []);
+    }
+}
+
+// Nghiệm thu P-G13 Hợp đồng: biên cảnh. Timeline tắt thì giữ nguyên việc, dời cảnh chỉ xét biên.
+#[test]
+fn scene_boundaries_follow_the_timeline() {
+    let f = ready();
+    let line = Line(f.chapters[8], [Uuid::new_v4(), Uuid::new_v4()]);
+    let span = |scene: Uuid| Span {
+        period: Period::Between {
+            start: Bound::Scene(scene),
+            end: Bound::Chapter(f.chapters[12]),
+        },
+        ..f.from_to(1, 1)
+    };
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            flag(tx, &f, "tl.lin", true);
+            for id in line.1 {
+                create_object(tx, id, "tl_scene", Some(f.scope), 1)?;
+            }
+            Ok(())
+        })
+        .unwrap();
+    let held = f.holds(HANH, vec![span(line.1[1])]);
+    let scene = |line: &Line, scenes: &[Uuid]| {
+        f.vault
+            .write(DbFile::Workspace, |tx| {
+                let change = SceneChange {
+                    context_id: ContextId(f.context),
+                    scenes,
+                    before: &[],
+                    after: &[],
+                    now: 9,
+                };
+                SceneChangeHook::apply(&RelationsShift(line), tx, &change)
+            })
+            .unwrap();
+    };
+    // Cảnh sang Chương 20, sau biên cuối.
+    let late = Line(f.chapters[19], line.1);
+    scene(&late, &line.1);
+    assert_eq!(f.jobs(), [f.job(held, "open", "empty_range")]);
+    // Cảnh không còn trong mạch.
+    let gone = Line(f.chapters[8], [line.1[0], Uuid::new_v4()]);
+    scene(&gone, &line.1);
+    assert_eq!(f.jobs(), [f.job(held, "open", "boundary_missing")]);
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            flag(tx, &f, "tl.lin", false);
+            Ok(())
+        })
+        .unwrap();
+    scene(&line, &line.1);
+    assert_eq!(f.jobs(), [f.job(held, "open", "boundary_missing")]);
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            flag(tx, &f, "tl.lin", true);
+            Ok(())
+        })
+        .unwrap();
+    scene(&line, &line.1);
+    assert_eq!(f.jobs()[0].state, "done");
+}
+
+// Nghiệm thu P-G13 Miền hỗ trợ: 5.000 quan hệ cùng trỏ một Chương bị dời. In số đo, không khóa giờ.
+#[test]
+fn many_touched_relations_settle_in_one_move() {
+    let f = ready();
+    let ty = f.ty("kính trọng");
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            for _ in 0..5_000 {
+                let id = Uuid::new_v4();
+                let who = Uuid::new_v4();
+                create_object(tx, who, "wiki_profile", Some(f.scope), 1)?;
+                create_object(tx, id, "rel_relation", Some(f.scope), 1)?;
+                tx.execute(
+                    "INSERT INTO rel_relations(context_id,relation_id,type_id,source_id,source_kind,
+                       target_id,target_kind,created_utc_ms)
+                     VALUES(?,?,?,?,'wiki_profile',?,'wiki_profile',1)",
+                    params![
+                        f.context.as_bytes(),
+                        id.as_bytes(),
+                        ty.as_bytes(),
+                        who.as_bytes(),
+                        f.wiki.0[0].as_bytes()
+                    ],
+                )?;
+                tx.execute(
+                    "INSERT INTO rel_spans(span_id,context_id,relation_id,start_mode,start_chapter_id,
+                       end_mode,end_chapter_id,before_story) VALUES(?,?,?,'chapter',?,'chapter',?,0)",
+                    params![
+                        Uuid::new_v4().as_bytes(),
+                        f.context.as_bytes(),
+                        id.as_bytes(),
+                        f.chapters[8].as_bytes(),
+                        f.chapters[12].as_bytes()
+                    ],
+                )?;
+            }
+            Ok(())
+        })
+        .unwrap();
+    let start = std::time::Instant::now();
+    f.shift(9, 14);
+    eprintln!("5000 touched relations: {:?}", start.elapsed());
+    assert_eq!(f.jobs().len(), 5_000);
+}
