@@ -434,6 +434,11 @@ fn requests(f: &Shelf) -> Vec<(&'static str, WhenStored, Value)> {
         ("ed_check_dismissal_list", Refuses, place),
         ("tr_story_status", Refuses, at(json!({"story_id":s}))),
         (
+            "lib_progress_confirm_many_preview",
+            Refuses,
+            json!({"context_id":x,"chapter_ids":[chapter],"stage_code":"draft_done"}),
+        ),
+        (
             "lib_progress_get",
             Reads,
             at(json!({"chapter_id":chapter,"language_tag":"vi"})),
