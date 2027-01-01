@@ -78,8 +78,8 @@ Máy bàn đã gộp «Lão Lục» vào «Ông Sáu». Chiều nay nhập lại
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -94,4 +94,19 @@ Máy bàn đã gộp «Lão Lục» vào «Ông Sáu». Chiều nay nhập lại
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc 11/11**, bước `tiep-tuc` 5/5, `ma-rust` 1/1. Mở thêm `reconcile.rs`, `reconcile/children.rs`, `apply/`, `items.rs`, `copies.rs`, `incoming.rs`, `load/fields.rs`, codec M5: chính là mã phải sửa.
+- **Trạng thái:** mã và bộ thử đủ cho mọi ca; **chờ TL** một dòng ở phiếu khác (Câu hỏi 1).
+- **Đã làm:**
+  - Ca 1, 2, 2b, 2c, 5: `RestoreCodec::already_stored`; nhật ký gộp đã có thì «dùng lại», hiệu lực theo máy. Giữ Hạnh thì chuyển hướng dựng từ nhật ký. Nguồn đang riêng ở máy thì không nạp lượt gộp, không có nhật ký treo.
+  - Ca 4, 4b: `extra_children`, `drop_extra_children`, hỏi mọi codec đã đăng ký; M5 bỏ giờ của cảnh, mốc gốc của Truyện, không bỏ dòng thời gian. Chưa chọn thì giữ con ở máy, kể ở `leftover_items`, không chặn cả gói.
+  - Ca 6: `ImportResult::target_scope_id` đọc từ biên nhận; `imported_stories` dùng nó.
+  - Ca 7, 7b: `leftover_items` kiểu `ImportLeftover`; `item_title` cho Wiki, Lịch. Màn bỏ phần tách khóa và đọc Kệ.
+  - Ca 8, 8b: một luật mã có sẵn, ID, tên ở `find_local`; `resolve`, `adopt`, `equivalent` dùng chung.
+- **Khác phiếu:** Ca 1 và 2 trên `main` không còn báo `db.integrity` (P-K24 đã bỏ phần trùng), ca đỏ nay bắt biên nhận ghi `keep_local` thay vì «dùng lại».
+- **Ca cũ đổi dữ liệu dựng, giữ kỳ vọng:** `import_remaps_occupied_option_id_once_and_replays` đặt ID bị chiếm ở phạm vi khác, vì ca 8 nói cùng ID ở cùng trường là một lựa chọn.
+- **Ngoài phạm vi:** một dòng ở `tools/ci_scope.sh` cho tệp mẫu `p-g46/import-leftovers.json` (phien-code.md §3 cho phép).
+- **Câu hỏi cho TL:**
+  1. `import-source.ts` ngắn còn 186 dòng nên hàng 2 Mục lục đọc của [P-G76](P-G76-kiem-cheo-luc-nhap-cho-menh-de-va-ban-dich.md) (dòng 100–308) trỏ ra ngoài tệp và `check_phieu_doc.py` đỏ. PR này không được sửa phiếu khác: TL đổi thành dòng 88–186 giúp.
+  2. Loại cảnh của Timeline (`tl_scene_type`) cũng không có dòng ở `objects` nên lượt nhập nào cũng ghi «đã lấy». M4 ngoài phạm vi; có cần phiếu dùng `already_stored` không?
+  3. Ý tưởng, cảnh, quan hệ chưa có `item_title`, màn dùng tên lúc xem trước. Đủ chưa?
+- **Tiêu hao:** không đo được hạn mức; một phiên.

@@ -315,12 +315,7 @@ export class ImportSession {
       // Thẻ báo xong cùng lúc với kết quả, để số trên thẻ và trên khung là một.
       const result =
         status.phase === "done"
-          ? await importResult(
-              this.#app,
-              run.package.preview,
-              run.request,
-              status.receipt,
-            )
+          ? importResult(run.package.preview, run.request, status.receipt)
           : null;
       const { job } = this.#live();
       if (this.#stale(run) || job === null) return;

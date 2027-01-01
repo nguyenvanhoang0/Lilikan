@@ -14,6 +14,9 @@ use serde_json::Value;
 
 use super::*;
 
+#[path = "leftovers.rs"]
+mod leftovers;
+
 const TITLE: &str = "Lá thư gấp tư";
 const TAKE: &str = "take_incoming";
 const KEEP: &str = "keep_local";

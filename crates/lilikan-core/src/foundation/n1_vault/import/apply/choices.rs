@@ -52,7 +52,7 @@ impl ImportRun<'_> {
                 let accepted = if let Some(parent) = plan.child_parent(kind, id) {
                     self.loads_children(db, plan, name, parent)?
                 } else {
-                    let choice = self.module_choice(db, plan, record, &mapped)?;
+                    let choice = self.module_choice(db, plan, codec, record, &mapped)?;
                     if choice == ModuleChoice::Replace && codec.asks_target_owners() {
                         check_targets(db, codec, &mapped, codecs)?;
                     }

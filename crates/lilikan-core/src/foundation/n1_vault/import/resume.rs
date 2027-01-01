@@ -127,13 +127,14 @@ impl ImportProof {
         Ok(())
     }
 
+    /// Kiểm bằng chứng đã ghi rồi dọn vùng tạm. Trả phạm vi đích ghi ở biên nhận.
     pub(super) fn finish(
         &self,
         vault: &Vault,
         staged: &StagedImport,
         status: &JobStatus,
         clock: &dyn Clock,
-    ) -> Result<(), AppError> {
+    ) -> Result<Option<Uuid>, AppError> {
         let _claim = vault.claim_job(staged.job_id)?;
         let directory = staged.directory();
         let path = proof_path(directory);
@@ -141,20 +142,20 @@ impl ImportProof {
         if let Some(proof) = &proof {
             self.require_match(proof)?;
         }
-        vault.read_transaction(DbFile::Workspace, |tx| {
-            let persisted: Option<(String, i64)> = tx
+        let target = vault.read_transaction(DbFile::Workspace, |tx| {
+            let persisted: Option<(String, i64, Option<[u8; 16]>)> = tx
                 .query_row(
-                    "SELECT receipt.result, job.item_count
+                    "SELECT receipt.result, job.item_count, receipt.target_scope_id
                  FROM import_receipts AS receipt JOIN op_jobs AS job USING(job_id)
                  WHERE receipt.receipt_id=?1 AND receipt.job_id=?2
                    AND receipt.source_kind='package' AND job.job_kind='vault_import'
                    AND job.format_code='package' AND job.phase='done'
                    AND job.receipt=receipt.result",
                     params![self.receipt_id().as_bytes(), staged.job_id.as_bytes()],
-                    |row| Ok((row.get(0)?, row.get(1)?)),
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
                 )
                 .optional()?;
-            let Some((result, count)) = persisted else {
+            let Some((result, count, target)) = persisted else {
                 return Err(conflict("Matching completed import receipt is missing"));
             };
             let report: Value = serde_json::from_str(&result)
@@ -178,7 +179,8 @@ impl ImportProof {
                     AppError::new("db.integrity").with_detail("Invalid import commit evidence")
                 );
             }
-            check_references(tx)
+            check_references(tx)?;
+            Ok(target.map(Uuid::from_bytes))
         })?;
         if exists(directory, clock)? {
             if proof.is_none() {
@@ -190,7 +192,7 @@ impl ImportProof {
         if proof.is_some() {
             staging_io(clock, || absent_ok(fs::remove_file(&path)))?;
         }
-        Ok(())
+        Ok(target)
     }
 }
 

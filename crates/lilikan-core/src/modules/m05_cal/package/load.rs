@@ -9,8 +9,7 @@ use uuid::Uuid;
 use super::{
     super::{CALENDAR_KIND, Result, event_order, events::EVENT_KIND},
     records::{
-        Calendar, Event, LINE, ORDER, ORIGIN, Order, Origin, Placement, Record, SceneTime,
-        unreadable,
+        Calendar, Event, LINE, ORDER, Order, Origin, Placement, Record, SceneTime, unreadable,
     },
     storage::main_line,
 };
@@ -63,16 +62,6 @@ pub(super) fn load(
     for record in &records {
         match record {
             Record::Line(line) => {
-                if let Some(import) = import
-                    && import.takes_incoming(line.owner_scope_id)
-                    && !has_origin(import, line.owner_scope_id)
-                {
-                    // Gói không có mốc gốc: lấy bản gói nghĩa là bỏ mốc ở máy.
-                    tx.execute(
-                        "DELETE FROM cal_story_origins WHERE story_id=?",
-                        [line.owner_scope_id.as_bytes()],
-                    )?;
-                }
                 insert_line(tx, line.context_id, line.id)?;
             }
             Record::Origin(origin) => store_origin(tx, origin)?,
@@ -198,14 +187,6 @@ fn copy_children(event: &mut Event, with_story: bool) {
             }
         }
     }
-}
-
-fn has_origin(import: &ImportLoadContext<'_>, story: Uuid) -> bool {
-    let story = story.to_string();
-    import
-        .module_records()
-        .iter()
-        .any(|r| r["kind"] == ORIGIN && r["owner_scope_id"] == story.as_str())
 }
 
 fn main_context(tx: &Connection, scope: Uuid) -> Result<Uuid> {

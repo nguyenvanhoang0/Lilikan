@@ -15,7 +15,8 @@ use super::{
 };
 use crate::common::error::{AppError, FieldError};
 
-pub(super) type Parent = (&'static str, Uuid);
+/// Loại và ID của một mục có bản ghi con đi theo.
+pub type Parent = (&'static str, Uuid);
 
 pub(super) fn source_kinds(records: &[Value]) -> BTreeMap<Uuid, &str> {
     records

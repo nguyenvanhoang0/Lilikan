@@ -867,3 +867,118 @@ fn origins_follow_story_decision() {
     b.import(&package, &[(s.m.story.0, Take)]);
     assert!(origins(&b).is_empty());
 }
+
+fn choices(m: &Machine, package: &Path) -> Vec<(String, Uuid)> {
+    let preview = vault_import_preview(&m.v, package, &writers(), &readers()).unwrap();
+    let mut items: Vec<_> = preview.items.into_iter().map(|i| (i.kind, i.id)).collect();
+    items.sort();
+    items
+}
+
+/// Mục của Lịch mà biên nhận nói là đã lấy. Loại cảnh của Timeline luôn được nạp lại nên không xét.
+fn taken(m: &Machine, job: Uuid) -> Vec<String> {
+    m.run(|tx| {
+        Ok(tx
+            .prepare(
+                "SELECT item_key FROM op_item_results WHERE job_id=?
+                 AND result IN ('copy','take_incoming') AND item_key GLOB 'm05_cal:*' ORDER BY 1",
+            )?
+            .query_map([job.as_bytes()], |r| r.get(0))?
+            .collect::<Result<_, _>>()?)
+    })
+}
+
+// Nghiệm thu P-G46: ca 4, gói đã gỡ giờ của cảnh mà máy còn giờ.
+#[test]
+fn a_scene_time_removed_in_the_package_goes_with_the_scene() {
+    let s = sample();
+    let b = s.m.twin();
+    let (scene, neighbour) = (s.scenes[4], s.scenes[5]);
+    s.m.run(|tx| set_scene_time(tx, &TimelineReadProvider, s.m.ctx, scene, None, 9));
+    let package = s.m.pack();
+    assert_eq!(
+        choices(&b, &package),
+        [("tl_scene".to_owned(), scene)],
+        "only the scene without a time differs"
+    );
+    let old = b.minutes(scene);
+    assert!(old.is_some());
+    // Chưa chọn, ví dụ giờ đặt sau khi xem trước: giữ giờ ở máy, kể đúng cảnh đó.
+    let job = b.import(&package, &[]);
+    assert_eq!(b.minutes(scene), old);
+    assert_eq!(taken(&b, job), [""; 0]);
+    let receipt = b.v.job_status(job).unwrap().receipt.unwrap();
+    let left = receipt["leftover_items"].as_array().unwrap();
+    assert_eq!(left.len(), 1);
+    assert_eq!(left[0]["id"], json!(scene));
+    assert_eq!(left[0]["kind"], "tl_scene");
+    let job = b.import(&package, &[(scene, Keep)]);
+    assert_eq!(b.minutes(scene), old);
+    let receipt = b.v.job_status(job).unwrap().receipt.unwrap();
+    assert_eq!(receipt["leftover_items"], json!([]));
+    assert_eq!(taken(&b, job), [""; 0]);
+    let kept = b.minutes(neighbour);
+    let job = b.import(&package, &[(scene, Take)]);
+    assert_eq!(b.minutes(scene), None);
+    assert_eq!(b.minutes(neighbour), kept);
+    assert_eq!(taken(&b, job).len(), 1);
+    assert_eq!(choices(&b, &package), []);
+    let job = b.import(&package, &[(scene, Take)]);
+    assert_eq!(taken(&b, job), [""; 0]);
+}
+
+// Nghiệm thu P-G46: ca 4, kể cả khi gói không có bản ghi nào của Lịch.
+#[test]
+fn a_package_without_calendar_records_still_clears_a_taken_scene() {
+    let (a, key) = Machine::new();
+    let [first, second] = ["Một", "Hai"].map(|title| a.scene(key, title));
+    let b = a.twin();
+    let package = a.pack();
+    assert!(!package.join("records/modules/m05_cal").exists());
+    for scene in [first, second] {
+        b.at(scene, json!(["w", 50]));
+    }
+    b.import(&package, &[(first, Take), (second, Keep)]);
+    assert_eq!(b.minutes(first), None);
+    assert_eq!(b.minutes(second), Some(50.));
+}
+
+// Nghiệm thu P-G46: ca 4b, gói xuất trước khi Truyện dùng Lịch.
+#[test]
+fn taking_a_story_never_removes_the_world_line() {
+    let (a, _) = Machine::new();
+    let b = a.twin();
+    let package = a.pack();
+    let events = ["Trận Đông", "Lễ đăng cơ", "Ra biển"].map(|title| b.event(title));
+    for (event, minute) in events.into_iter().zip([10., 20., 30.]) {
+        b.event_at(event, minute, None);
+    }
+    let placed = |m: &Machine| {
+        let mut rows = m.rows();
+        rows.remove("cal_story_origins");
+        rows
+    };
+    let before = placed(&b);
+    assert_eq!(before["cal_event_placements"].len(), 3);
+    assert_eq!(choices(&b, &package), []);
+    let job = b.import(&package, &[(a.story.0, Take)]);
+    assert_eq!(placed(&b), before);
+    assert_eq!(taken(&b, job), [""; 0]);
+
+    // Thêm mốc gốc ở máy: đó mới là phần gói không có, và Lấy Truyện thì bỏ.
+    let origins = StoryOrigins {
+        narrator: Some(Mark::World(400.)),
+        ..Default::default()
+    };
+    b.run(|tx| set_story_origins(tx, &TimelineReadProvider, b.story, origins, 7));
+    assert_eq!(
+        choices(&b, &package),
+        [("story".to_owned(), a.story.0)],
+        "a local origin is missing from the package"
+    );
+    b.import(&package, &[(a.story.0, Keep)]);
+    assert_eq!(b.rows()["cal_story_origins"].len(), 1);
+    b.import(&package, &[(a.story.0, Take)]);
+    assert!(b.rows()["cal_story_origins"].is_empty());
+    assert_eq!(placed(&b), before);
+}

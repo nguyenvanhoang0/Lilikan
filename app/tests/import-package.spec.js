@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";
 
@@ -91,7 +92,7 @@ function ready(extra = {}) {
 const status = (extra = {}) => ({
   phase: "done",
   item_count: 412,
-  receipt: { unresolved_items: [] },
+  receipt: { unresolved_items: [], leftover_items: [] },
   error: null,
   ...extra,
 });
@@ -498,22 +499,16 @@ test("running again after a cancel keeps the operation, a new choice does not", 
   expect(changed.op_id).not.toBe(first.op_id);
 });
 
-const chapter = (n, title) => ({
-  chapter_id: id(n),
-  doc_id: id(n * 10),
-  volume_id: null,
-  title,
-  kind_id: "main",
-  position_no: n,
-  chapter_no: n,
-  sort_key: String(n),
+// Mục còn lại đúng dạng lõi ghi ở `leftover_items`; `package_jobs/library.rs` so với cùng tệp mẫu.
+const left = (n, extra = {}) => ({
+  kind: "chapter",
+  id: id(n),
+  title: null,
+  chapter_no: null,
+  story_title: "Mùa gió chướng",
+  reason: "conflict.state",
+  ...extra,
 });
-const left = (item_key, outcome = { code: "conflict.state" }) => ({
-  item_key,
-  outcome,
-});
-// Mỗi lỗi giả chỉ dùng một lần, nên đặt đủ cho mọi lượt đọc của một ca.
-const always = (command, replace) => Array(12).fill({ command, replace });
 
 test("a chapter edited after the preview is named as not handled", async ({
   page,
@@ -524,18 +519,12 @@ test("a chapter edited after the preview is named as not handled", async ({
     }),
     faults: [
       done({
-        unresolved_items: [
-          // Chữ và tên của cùng một Chương: hai bản ghi, một mục.
-          left(`chapter:{"chapter_id":"${id(7)}"}`),
-          left(`doc_head:{"doc_id":"${id(70)}"}`),
-          left(`doc_revision:{"id":"${id(90)}"}`, {
-            code: "conflict.state",
-            detail: { kind: "identity" },
-          }),
-          left(`chapter:{"chapter_id":"${id(9)}"}`),
+        leftover_items: [
+          left(7, { title: "Nước lên", chapter_no: 7 }),
+          // Mục đã báo trùng ở bước xem trước thì không kể lại.
+          left(9, { title: "Đoạn 9", chapter_no: 9, reason: "identity" }),
         ],
       }),
-      ...always("libChapterList", { chapters: [chapter(7, "Nước lên")] }),
     ],
   });
   await button(page, "Nhập").click();
@@ -543,6 +532,9 @@ test("a chapter edited after the preview is named as not handled", async ({
   await expect(page.getByRole("main")).toContainText(
     "1 mục đã đổi sau khi xem trước nên chưa xử lý: Chương 7 · Nước lên.",
   );
+  // Nghiệm thu P-G46 ca 7: tên đi theo biên nhận, màn không đọc lại Kệ hay Chương.
+  for (const command of ["libShelfList", "libChapterList", "libDocPlaceGet"])
+    expect(await ipc.requests(command)).toEqual([]);
   await button(page, "Xem trước lại").click();
   await expect(heading(page)).toHaveText("Nhập gói · xem trước");
   expect((await ipc.requests("vaultImportPreview"))[1]).toMatchObject({
@@ -550,48 +542,26 @@ test("a chapter edited after the preview is named as not handled", async ({
   });
 });
 
-// Khóa đúng dạng lõi ghi cho gói «Sao lưu ngay» của cả Thư viện; `package_jobs/library.rs` giữ dạng đó.
-const docKeys = (doc, version, outcome) => {
-  const at = `"context_id":"${id(500)}","doc_id":"${id(doc)}"`;
-  return [
-    left(`doc_head:{${at}}`, outcome),
-    left(`doc_version_tip:{${at},"version_id":"${id(version)}"}`, outcome),
-  ];
-};
 const LIBRARY = { story_title: null, scope: { kind: "library" } };
-const PLACE = {
-  kind: "chapter",
-  story_id: STORY,
-  story_title: "Mùa gió chướng",
-  volume_id: null,
-  volume_title: null,
-};
 
-async function importLibrary(page, unresolved_items, faults) {
+async function importLibrary(page, leftover_items, extra = {}) {
   const ipc = await openResolve(page, {
-    preview: ready(LIBRARY),
-    faults: [done({ unresolved_items }), ...faults],
+    preview: ready({ ...LIBRARY, ...extra }),
+    faults: [done({ leftover_items })],
   });
   await button(page, "Nhập").click();
-  await expect(heading(page)).toHaveText("Đã nhập 13 mục");
   return ipc;
 }
 
-test("a library package counts one edited chapter once and names it", async ({
+// Nghiệm thu P-G46 ca 7b: cùng tệp mẫu mà bộ thử Rust so với biên nhận thật.
+test("a library package names an edited, renamed and archived chapter", async ({
   page,
 }) => {
-  await importLibrary(
-    page,
-    [left(`chapter:{"chapter_id":"${id(2)}"}`), ...docKeys(20, 80)],
-    [
-      ...always("libDocPlaceGet", {
-        ...PLACE,
-        chapter_id: id(2),
-        title: "Nước lên",
-      }),
-      ...always("libChapterList", { chapters: [chapter(2, "Nước lên")] }),
-    ],
+  const { leftover_items } = JSON.parse(
+    readFileSync("tests/fixtures/p-g46/import-leftovers.json", "utf8"),
   );
+  await importLibrary(page, leftover_items);
+  await expect(heading(page)).toHaveText("Đã nhập 13 mục");
   await expect(page.getByRole("main")).toContainText(
     "1 mục đã đổi sau khi xem trước nên chưa xử lý: Chương 2 · Nước lên.",
   );
@@ -600,69 +570,41 @@ test("a library package counts one edited chapter once and names it", async ({
 test("a library package names a renamed chapter, a story and a draft", async ({
   page,
 }) => {
-  await importLibrary(
-    page,
-    [
-      // Chỉ đổi tên thì không có bản ghi Doc nào để hỏi chỗ.
-      left(`chapter:{"chapter_id":"${id(3)}"}`),
-      left(`story:{"story_id":"${STORY}"}`),
-      ...docKeys(40, 81),
-    ],
-    [
-      ...always("libShelfList", {
-        stories: [{ story_id: STORY, title: "Mùa gió chướng" }],
-        total_stories: 1,
-        library_context_id: null,
-        library_id: null,
-      }),
-      ...always("libDocPlaceGet", {
-        ...PLACE,
-        kind: "draft",
-        title: "Ghi vội",
-      }),
-      ...always("libChapterList", { chapters: [chapter(3, "Bến cũ")] }),
-    ],
-  );
+  await importLibrary(page, [
+    left(3, { title: "Bến cũ", chapter_no: 3 }),
+    left(1, { kind: "story", title: "Mùa gió chướng", story_title: null }),
+    left(40, { kind: "doc", title: "Ghi vội", story_title: null }),
+  ]);
+  await expect(heading(page)).toHaveText("Đã nhập 13 mục");
   await expect(page.getByRole("main")).toContainText(
     "3 mục đã đổi sau khi xem trước nên chưa xử lý: Chương 3 · Bến cũ, Truyện “Mùa gió chướng”, Ghi vội.",
   );
 });
 
-test("records of one item stay one item when its name cannot be read", async ({
+test("an item without a name here is named by its preview or its kind", async ({
   page,
 }) => {
-  await importLibrary(page, docKeys(20, 80), [
-    ...Array(2).fill({ command: "libDocPlaceGet", code: "notfound.object" }),
+  await importLibrary(page, [
+    left(21, { kind: "wiki_profile" }),
+    left(20, { kind: "something_new" }),
   ]);
+  // Lõi không đọc được tên của hai mục này: một mục đã có tên lúc xem trước, một mục thì không.
   await expect(page.getByRole("main")).toContainText(
-    "1 mục đã đổi sau khi xem trước nên chưa xử lý: Mục khác.",
+    "2 mục đã đổi sau khi xem trước nên chưa xử lý: Ông Sáu, Mục khác.",
   );
 });
 
 test("an announced collision does not hide one that came later", async ({
   page,
 }) => {
-  const identity = { code: "conflict.state", detail: { kind: "identity" } };
-  await openResolve(page, {
-    preview: ready({ items: [item(9, { identity_conflict: true })] }),
-    faults: [
-      done({
-        unresolved_items: [
-          ...docKeys(70, 82, identity),
-          ...docKeys(90, 83, identity),
-        ],
-      }),
-      ...[7, 9].map((n) => ({
-        command: "libDocPlaceGet",
-        match: { doc_id: id(n * 10) },
-        replace: { ...PLACE, chapter_id: id(n), title: "" },
-      })),
-      ...always("libChapterList", {
-        chapters: [chapter(7, "Nước lên"), chapter(9, "Đoạn 9")],
-      }),
+  await importLibrary(
+    page,
+    [
+      left(7, { title: "Nước lên", chapter_no: 7, reason: "identity" }),
+      left(9, { title: "Đoạn 9", chapter_no: 9, reason: "identity" }),
     ],
-  });
-  await button(page, "Nhập").click();
+    { items: [item(9, { identity_conflict: true })] },
+  );
   await expect(page.getByRole("main")).toContainText(
     "1 mục đã đổi sau khi xem trước nên chưa xử lý: Chương 7 · Nước lên.",
   );

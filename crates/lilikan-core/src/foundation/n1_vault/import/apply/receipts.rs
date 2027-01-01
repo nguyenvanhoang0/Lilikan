@@ -12,7 +12,7 @@ use crate::{
 };
 
 use super::{
-    super::reconcile::AcceptedItems,
+    super::{ImportLeftover, reconcile::AcceptedItems},
     StagedImport,
     children::{ChildResults, ParentEffects},
 };
@@ -28,7 +28,7 @@ pub(super) fn complete(
     scope_id: Option<Uuid>,
     changed: bool,
     now: UtcMs,
-    (children, effects): (&ChildResults, &ParentEffects),
+    (children, effects, leftovers): (&ChildResults, &ParentEffects, &[ImportLeftover]),
 ) -> Result<Value, AppError> {
     if changed {
         signal_index(tx, now)?;
@@ -53,6 +53,7 @@ pub(super) fn complete(
         "scope": manifest.scope,
         "unsupported_codecs": staged.unsupported_codecs(),
         "unresolved_items": unresolved,
+        "leftover_items": leftovers,
     });
     if !children.is_empty() {
         report["parent_results"] = json!(children.report());

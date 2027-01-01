@@ -7,7 +7,10 @@ mod discovery;
 mod foreign;
 mod items;
 pub(super) mod legacy;
-pub use items::{ImportCopyBlock, ImportItem, ImportKindCount, ImportMetadata, ImportStory};
+pub use items::{
+    ImportCopyBlock, ImportItem, ImportKindCount, ImportLeftover, ImportMetadata, ImportStory,
+};
+pub use parents::Parent as ImportParent;
 pub(super) mod limits;
 mod parents;
 mod preview;

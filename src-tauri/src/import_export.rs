@@ -509,7 +509,6 @@ pub(crate) fn vault_import(
             let (_, codecs) = crate::backup::package_codecs()?;
             let staged =
                 import::stage_import_package_with_cancel(&vault, &source, job_id, &codecs, cancel)?;
-            let known = shelf_stories(&vault)?;
             let result =
                 import::vault_import_with_cancel(&vault, staged, &codecs, &request, cancel)?;
             // Bù trước khi việc báo xong, để Truyện nhập từ bản cũ đủ mặc định ngay.
@@ -517,7 +516,7 @@ pub(crate) fn vault_import(
             if let Ok(shelf) = shelf_stories(&vault) {
                 recheck_stories(
                     &vault,
-                    &imported_stories(&known, shelf, result.scope, &request),
+                    &imported_stories(shelf, result.scope, result.target_scope_id),
                 );
             }
             let mut status = result.status;
@@ -553,26 +552,20 @@ fn shelf_stories(vault: &Vault) -> Result<Vec<StoryId>, AppError> {
         .collect())
 }
 
-/// Truyện mà lượt nhập vừa ghi: Truyện của gói, trừ khi tác giả chọn sao chép, và Truyện mới có
-/// trên Kệ. Gói cả Thư viện chỉ nhập được vào đúng kho của nó nên lấy mọi Truyện.
+/// Truyện mà lượt nhập vừa ghi: đúng Truyện đích lõi trả, kể cả bản sao. Gói cả Thư viện chỉ nhập
+/// được vào đúng kho của nó nên lấy mọi Truyện.
 pub(crate) fn imported_stories(
-    known: &[StoryId],
     shelf: Vec<StoryId>,
     scope: PackageScope,
-    request: &ImportRequest,
+    target: Option<Uuid>,
 ) -> Vec<StoryId> {
-    let merged = match scope {
-        PackageScope::Library => return shelf,
-        PackageScope::Story(id)
-            if !matches!(request.decisions.get(&id), Some(ImportDecision::Copy)) =>
-        {
-            Some(StoryId(id))
-        }
-        _ => None,
-    };
+    if scope == PackageScope::Library {
+        return shelf;
+    }
+    // Đích của bản thảo rời là Thư viện, không phải Truyện trên Kệ.
     shelf
         .into_iter()
-        .filter(|story| merged == Some(*story) || !known.contains(story))
+        .filter(|story| Some(story.0) == target)
         .collect()
 }
 
