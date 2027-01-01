@@ -447,8 +447,12 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-437 | 🟡 | Nhập gói, Xuất Markdown | Kho chỉ đọc: bước chọn gói không có dải báo, kiểm xong gói mới nói | TL nhận: P-F98 |
 | HD-438 | 🟡 | Nhập gói, Xuất Markdown | «Chọn tệp khác…» không mở hộp chọn, chỉ về bước đầu | TL nhận: P-F98 |
 | HD-439 | 🟡 | Nhập gói, Xuất Markdown | «12 Wiki», «Wiki: 110 trong gói» thay vì «hồ sơ»; B4 chưa vẽ «Theo loại» và khung kết quả | TL nhận: P-F98 |
-| HD-440 | 🟠 | Bảng lệnh và Mở nhanh | Bốn lệnh của menu «Thêm» (Gạch chân, Gạch ngang, Liên kết, Xóa định dạng) gõ không ra; P-F07 để «Còn mở», chưa phiếu nào nhận; nên vào P-F94 | mở |
-| HD-441 | 🟠 | Bảng lệnh và Mở nhanh | «Mở Wiki», «Mở Ý tưởng», «Mở Timeline» tới trang riêng không hàng tab, không nút về, thay vì tab của Thư viện; cùng loại HD-432, nên vào P-F97 ca 7 | mở |
-| HD-442 | 🟠 | Bảng lệnh và Mở nhanh | Hồ sơ đã có tag (P-F17) nhưng gõ «#» luôn báo «Không có kết quả khớp»; chưa phiếu nào nhận | mở |
-| HD-443 | 🟠 | Bảng lệnh và Mở nhanh | «hiển thị trang», «phông», «chính tả» (Cài đặt › Soạn thảo) và «kiểm tra» (cột Kiểm tra) không ra gì; nên vào P-F94, thêm Kiểm tra vào A24 | mở |
-| HD-444 | 🟡 | Bảng lệnh và Mở nhanh | Kho chỉ đọc: «Tạo hồ sơ Wiki» vẫn sáng, Enter tới trang có ô tên đã khóa | mở |
+| HD-440 | 🟠 | Bảng lệnh và Mở nhanh | Bốn lệnh của menu «Thêm» (Gạch chân, Gạch ngang, Liên kết, Xóa định dạng) gõ không ra; P-F07 để «Còn mở», chưa phiếu nào nhận; nên vào P-F94 | TL nhận: P-F94 |
+| HD-441 | 🟠 | Bảng lệnh và Mở nhanh | «Mở Wiki», «Mở Ý tưởng», «Mở Timeline» tới trang riêng không hàng tab, không nút về, thay vì tab của Thư viện; cùng loại HD-432, nên vào P-F97 ca 7 | TL nhận: P-F97 |
+| HD-442 | 🟠 | Bảng lệnh và Mở nhanh | Hồ sơ đã có tag (P-F17) nhưng gõ «#» luôn báo «Không có kết quả khớp»; chưa phiếu nào nhận | TL nhận: P-F94 |
+| HD-443 | 🟠 | Bảng lệnh và Mở nhanh | «hiển thị trang», «phông», «chính tả» (Cài đặt › Soạn thảo) và «kiểm tra» (cột Kiểm tra) không ra gì; nên vào P-F94, thêm Kiểm tra vào A24 | TL nhận: P-F94 |
+| HD-444 | 🟡 | Bảng lệnh và Mở nhanh | Kho chỉ đọc: «Tạo hồ sơ Wiki» vẫn sáng, Enter tới trang có ô tên đã khóa | TL nhận: P-F94 |
+| HD-445 | 🟠 | Kiểm tra trong lúc viết | Cửa sổ lớn: bấm một dòng thì cửa sổ đóng, trang không tô, không cuộn, focus về `body`; #1724 cũng vậy, nên vào P-F79 | mở |
+| HD-446 | 🟠 | Kiểm tra trong lúc viết | «Bỏ qua» lỗi khi đã cuộn xuống: thẻ lỗi ở trên khung nhìn, không có thông báo nổi; cùng loại HD-247, nên vào P-F79 | mở |
+| HD-447 | 🟡 | Kiểm tra trong lúc viết | Kho chỉ đọc: «Sắp xếp và ẩn» vẫn bấm được rồi hiện thẻ đỏ không lý do, không đóng được; nên vào P-F79 | mở |
+| HD-448 | 🟡 | Kiểm tra trong lúc viết | Đọc tên Wiki lỗi: mục biến mất không lời, thẻ lỗi dính sát nút; đọc điều đã bỏ qua lỗi: mất cả Lượng chữ; nên vào P-F79 | mở |
