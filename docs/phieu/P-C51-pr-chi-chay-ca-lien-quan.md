@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi PR có mã giao diện hay chạm tệp sinh; đợt gộp và `main` không đổi.
 - **Bản sửa của** Không có. Chủ dự án đồng ý 1/1 22:35. TL đo ngày 1/1: nhật ký 377 lượt CI đỏ từ 22/12, tệp đã đổi của 208 PR gộp từ 29/12.
 
-- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Thường · **Dấu** CI · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Thường · **Dấu** CI · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** —
 - **Gấp** (1/1): CI là chỗ nghẽn của mọi phiếu: lượt của một PR chờ và chạy tới vài giờ.
 
@@ -91,7 +91,7 @@ Nên phần lợi lớn là loại A; với loại D chỉ bớt được nhờ 
 
 - [x] Ca đỏ theo Bảng ca
 - [x] Phần chính, đã bật bộ chọn theo Quyết định TL 2/1 03:33
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -139,7 +139,7 @@ Tổng 14.490 còn 10.838 phút, bớt 25%. Ca lặp: 171 trên 3.822 ca, khoả
 
 Chỉ 11 PR là loại D riêng vì năm tệp này; thu hẹp chúng thôi thì bớt được ít.
 
-**Kiểm:** đang chạy.
+**Kiểm:** bộ thử `tools/`, mọi `check_*.py`, hợp đồng, DDL, `pnpm` check, lint, format, build, 810 ca Node, `cargo fmt`, `clippy` đạt. Playwright: 1.301 ca của 38 tệp vừa đổi đạt. Cả 3.822 ca và `cargo test`: theo CI của PR, PR không đổi mã Rust.
 
 **Còn mở:** lượt CI đủ đầu tiên sau khi bật, đối chiếu số ca ghi ở bình luận PR. Tiêu hao: không đo được, 2 phiên.
 
