@@ -1,5 +1,6 @@
 // nhóm: app
 import { expect, test } from "@playwright/test";
+import { clipboardText } from "./support/clipboard.js";
 import { pageTop, pageWidth } from "./support/page-scroll.js";
 
 const recent = "D:\\Viết\\Kho gần nhất";
@@ -130,7 +131,7 @@ async function start(
                   window.finishVaultPicker = () => resolve(picked);
                 });
               }
-              return picked;
+              return Array.isArray(picked) ? (picked.shift() ?? null) : picked;
             case "vault_backup_restore":
               window.restoreRequests.push(args.req);
               return { status: "accepted", job_id: args.req.op_id };
@@ -162,6 +163,17 @@ async function start(
               return { generations: [], coverage: null, failure: null };
             case "cfg_diag_mark":
               return { accepted: true };
+            case "cfg_diag_report_get":
+              return {
+                failures: [
+                  {
+                    kind: "restore_failed",
+                    code: "io.unreadable",
+                    duration_ms: 2_000,
+                    recorded_utc_ms: new Date(2026, 11, 31, 8, 0).getTime(),
+                  },
+                ],
+              };
             case "vault_app_info_get":
               return {
                 version: "0.1.0",
@@ -1470,13 +1482,14 @@ test("P-E71 a failed restore can run again for the same and another package (9, 
   await expect(asked(page, FOUND)).toContainText("bản mới hơn nhưng không đọc");
   await restoreFrom(page);
   const card = page.getByRole("region", { name: "Việc nền" });
-  await expect(card.getByRole("alert")).toContainText("Không đọc được tệp này");
+  await expect(card.getByRole("alert")).toContainText(
+    "Không đọc được bản sao lưu này",
+  );
   await expect(closedHeading(page)).toBeVisible();
   await expect(button(page, "Tạo kho mới…")).toBeEnabled();
-  // Gói thiếu tệp: xem lại danh sách rồi chọn thế hệ cũ hơn.
-  await button(card, "Chọn tệp khác…").click();
+  // Gói thiếu tệp: xem lại danh sách, thế hệ cũ hơn đã được chọn sẵn.
+  await button(card, "Chọn bản khác…").click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("radio").nth(1).check({ force: true });
   await button(dialog, "Tiếp").click();
   await button(dialog, "Phục hồi").click();
   await expect(card.getByRole("alert")).toContainText("Ổ đích đã đầy");
@@ -1487,7 +1500,7 @@ test("P-E71 a failed restore can run again for the same and another package (9, 
   await expect(asked(page, "Đã phục hồi")).toBeVisible();
   const restores = await page.evaluate(() => window.restoreRequests);
   expect(restores.map((req) => req.package_directory)).toEqual(
-    ["moi", "cu", "moi"].map((id) => generation(id).directory),
+    ["moi", "cu", "cu"].map((id) => generation(id).directory),
   );
   expect(restores[2].vault_folder.startsWith(`${copied}\\`)).toBe(true);
   expect(new Set(restores.map((req) => req.op_id)).size).toBe(3);
@@ -1916,6 +1929,168 @@ test("P-E78 the reason wraps in a narrow window (5)", async ({ page }) => {
   expect(await pageWidth(page)).toBeLessThanOrEqual(360);
 });
 
+// P-F88, ca 1: ba gói, hai gói mới hỏng.
+const threeBackups = (...ids) =>
+  foundLibrary({ generations: ids.map((id) => generation(id)) });
+const UNREADABLE = "Không đọc được bản sao lưu này.";
+
+test("P-F88 a broken package gives way to the next one (1)", async ({
+  page,
+}) => {
+  const broken = error("io.unreadable", false);
+  await start(
+    page,
+    [cancelled, threeBackups("moi", "giua", "cu")],
+    null,
+    null,
+    copied,
+    { restores: [broken, broken, { vault_folder: other }] },
+  );
+  await button(page, "Mở kho…").click();
+  await restoreFrom(page);
+  const card = page.getByRole("region", { name: "Việc nền" });
+  const dialog = page.getByRole("dialog");
+  for (const tried of [1, 2]) {
+    await expect(card.getByRole("alert")).toHaveText(UNREADABLE);
+    await button(card, "Chọn bản khác…").click();
+    await expect(dialog.getByText("· không đọc được")).toHaveCount(tried);
+    await expect(dialog.getByRole("radio").nth(tried)).toBeChecked();
+    await button(dialog, "Tiếp").click();
+    // Nơi đặt kho mới vẫn như đã chọn, không hỏi lại.
+    await button(dialog, "Phục hồi").click();
+  }
+  await expect(asked(page, "Đã phục hồi")).toBeVisible();
+  const restores = await page.evaluate(() => window.restoreRequests);
+  expect(restores.map((req) => req.package_directory)).toEqual(
+    ["moi", "giua", "cu"].map((id) => generation(id).directory),
+  );
+  expect(new Set(restores.map((req) => req.op_id)).size).toBe(3);
+  // Một lần cho thư mục có bản sao lưu, một lần cho nơi đặt kho mới.
+  expect(await page.evaluate(() => window.folderRequests)).toHaveLength(2);
+});
+
+// Rút ổ đích khi đang phục hồi: gói vẫn lành. Gói hỏng thật ở lượt sau thì mới gắn nhãn.
+test("P-F88 a lost destination keeps the newest package (1)", async ({
+  page,
+}) => {
+  const lost = {
+    ...error("io.unreadable", false),
+    detail: JSON.stringify({ reason: "target_lost" }),
+  };
+  await start(
+    page,
+    [cancelled, threeBackups("moi", "cu")],
+    null,
+    null,
+    copied,
+    { restores: [lost, error("io.unreadable", false)] },
+  );
+  await button(page, "Mở kho…").click();
+  await restoreFrom(page);
+  const card = page.getByRole("region", { name: "Việc nền" });
+  const dialog = page.getByRole("dialog");
+  await expect(card.getByRole("alert")).toContainText(
+    "Không còn tới được nơi lưu",
+  );
+  await button(card, "Chọn lại nơi lưu…").click();
+  await expect(dialog.getByRole("radio")).toHaveCount(2);
+  await expect(dialog.getByText("· không đọc được")).toHaveCount(0);
+  await expect(dialog.getByRole("radio").first()).toBeChecked();
+
+  await button(dialog, "Tiếp").click();
+  await button(dialog, "Phục hồi").click();
+  await button(card, "Chọn bản khác…").click();
+  await expect(dialog.getByText("· không đọc được")).toHaveCount(1);
+  await expect(dialog.getByRole("radio").nth(1)).toBeChecked();
+});
+
+test("P-F88 another backup folder is listed once every package is broken (1b)", async ({
+  page,
+}) => {
+  const broken = error("io.unreadable", false);
+  const usb = "F:\\Sao lưu";
+  // USB là bản chép của chính thư mục hỏng: cùng mã, khác chỗ nằm.
+  const copies = ["moi", "cu"].map((id) => ({
+    ...generation(id),
+    directory: `${usb}\\${id}`,
+  }));
+  await start(
+    page,
+    [cancelled, foundLibrary(), foundLibrary({ generations: copies })],
+    null,
+    null,
+    [copied, other, null, usb],
+    { restores: [broken, broken, { vault_folder: other }] },
+  );
+  await button(page, "Phục hồi từ bản sao lưu…").click();
+  await restoreFrom(page);
+  const card = page.getByRole("region", { name: "Việc nền" });
+  const dialog = page.getByRole("dialog");
+  await button(card, "Chọn bản khác…").click();
+  await button(dialog, "Tiếp").click();
+  await button(dialog, "Phục hồi").click();
+  await expect(card.getByRole("alert")).toHaveText(UNREADABLE);
+  await expect(button(card, "Chọn bản khác…")).toHaveCount(0);
+  // Hủy hộp chọn thì thẻ lỗi còn nguyên, bấm lại được.
+  await button(card, "Chọn thư mục khác…").click();
+  await expect
+    .poll(() => page.evaluate(() => window.folderRequests.length))
+    .toBe(3);
+  await button(card, "Chọn thư mục khác…").click();
+  await button(asked(page, FOUND), "Phục hồi từ bản này…").click();
+  await expect(card).toHaveCount(0);
+  await expect(dialog.getByRole("radio")).toHaveCount(2);
+  await expect(dialog.getByRole("radio").first()).toBeChecked();
+  await expect(dialog.getByText("· không đọc được")).toHaveCount(0);
+  await button(dialog, "Tiếp").click();
+  await button(dialog, "Phục hồi").click();
+  await expect(asked(page, "Đã phục hồi")).toBeVisible();
+  const [vaults, restores] = await page.evaluate(() => [
+    window.vaultRequests,
+    window.restoreRequests,
+  ]);
+  expect(vaults.at(-1).vault_folder).toBe(usb);
+  expect(restores[2].package_directory).toBe(copies[0].directory);
+  expect(
+    restores.every((req) => req.vault_folder.startsWith(`${other}\\`)),
+  ).toBe(true);
+});
+
+test("P-F88 a new vault inside another one asks for a different folder (4b)", async ({
+  page,
+}) => {
+  const inUse = {
+    ...error("conflict.state", false),
+    fields: [{ field: "vault_folder", reason_key: "folder_in_use" }],
+  };
+  await start(
+    page,
+    [
+      cancelled,
+      nothing,
+      inUse,
+      { ...nothing, vault_folder: other },
+      opened(true),
+    ],
+    null,
+    null,
+    [copied, other],
+  );
+  await button(page, "Tạo kho mới…").click();
+  const dialog = asked(page, "Chưa đặt kho ở đây được");
+  await expect(dialog).toContainText(copied);
+  await expect(dialog.getByRole("alert")).toContainText(
+    "đang là của một kho khác trên máy",
+  );
+  await expect(dialog.getByRole("button", { name: /ạo kho/ })).toHaveCount(0);
+  await button(dialog, "Chọn thư mục khác…").click();
+  await expect(libraryHeading(page)).toBeVisible();
+  expect((await vaultCalls(page)).at(-1)).toMatchObject({
+    vault_folder: other,
+    create_new: true,
+  });
+});
+
 // ---------- Trợ giúp khi kho chưa mở được (P-F70, ca 7 và Phần 2) ----------
 
 const helpPage = (page) => page.locator("[data-vault-help]");
@@ -1956,8 +2131,13 @@ for (const [name, results, last, screen] of [
     );
     await button(helpPage(page), "Sao chép").click();
     await expect(helpPage(page)).toContainText("Đã sao chép.");
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-      "Lilikan 0.1.0 · a1b2c3d",
+    expect(await clipboardText(page)).toBe("Lilikan 0.1.0 · a1b2c3d");
+
+    // P-F88, ca 20b: sổ lỗi nằm ngoài kho nên chép được cả lúc này.
+    await button(setting(page, "report_problem"), "Sao chép báo lỗi").click();
+    await expect(setting(page, "report_problem")).toContainText("Đã sao chép.");
+    expect(await clipboardText(page)).toBe(
+      "Lilikan 0.1.0 · a1b2c3d\n31/12 08:00 · phục hồi lỗi sau 2 giây · io.unreadable",
     );
 
     // Trang cần kho thì mờ kèm lý do; nội dung vẫn đọc được.

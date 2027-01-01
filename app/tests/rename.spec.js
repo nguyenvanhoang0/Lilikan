@@ -1,7 +1,11 @@
 // nhóm: library, structure
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
+import {
+  installSampleHook,
+  isWorkingProbe,
+  sampleIpc,
+} from "./support/sample-ipc.js";
 import { paperName } from "./support/paper-name.js";
 
 // Đổi tên tại chỗ (phiếu P-B57) trên bộ lệnh mẫu. Mỗi dòng Nghiệm thu một nhóm ca:
@@ -41,7 +45,8 @@ const ipc = (page) => sampleIpc((run, arg) => page.evaluate(run, arg));
 const calls = async (page, command) =>
   (await ipc(page).calls())
     .filter((call) => call.command === command)
-    .map((call) => call.req);
+    .map((call) => call.req)
+    .filter((req) => command !== "edDocOpen" || !isWorkingProbe(req));
 const heading = (page) => page.getByRole("heading", { level: 1 });
 const nameButton = (page) =>
   paperName(page).or(heading(page).getByRole("button"));

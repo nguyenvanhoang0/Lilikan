@@ -18,12 +18,12 @@
 | 3 | `app/src/lib/features/review-queue/live-row.ts` | dòng 1–93 | 1–93 | 328 |
 | 4 | `docs/phieu/P-K12-loai-cua-muc-can-xem-khi-gop.md` | dòng 24–70 | 24–70 | 530 |
 | 5 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 121–183 | 121–183 | 334 |
-| 6 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 301–345 | 301–345 | 155 |
+| 6 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 301–345 | 301–345 | 185 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/review_commands.rs` | dòng 32–87 | 32–87 | 227 |
 | 8 | `docs/phat-trien/sqlite/workspace/nen/0005_n2_vi_tri_anh_can_xu_ly.sql` | dòng 117–133 | 117–133 | 85 |
-| 9 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 375–396 | 375–396 | 49 |
+| 9 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 375–396 | 375–396 | 37 |
 | 10 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 250–268 | 250–268 | 62 |
-| 11 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 214–233 | 214–233 | 331 |
+| 11 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 214–233 | 214–233 | 319 |
 
 ## Mục tiêu
 

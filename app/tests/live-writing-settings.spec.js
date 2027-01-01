@@ -141,8 +141,15 @@ test("bracket and quote choices reach the open chapter", async ({ page }) => {
   await page.evaluate((hash) => (location.hash = hash), chapter);
   await writing(page).click();
   await page.keyboard.press("Control+End");
+  // Truyện giữ kiểu ngoặc đã nhận lúc tạo (phiếu P-G69); tự đóng ngoặc vẫn theo máy.
   await page.keyboard.type(' "');
-  await expect(writing(page)).toHaveText('A “” "');
+  await expect(writing(page)).toHaveText("A “” “");
+  // Bản thảo ở Thư viện theo máy.
+  await page.keyboard.press("Control+n");
+  await expect(writing(page)).toHaveText("");
+  await expect(writing(page)).toBeFocused();
+  await page.keyboard.type('A "');
+  await expect(writing(page)).toHaveText('A "');
 });
 
 test("toggling spellcheck while composing keeps text, caret and undo", async ({

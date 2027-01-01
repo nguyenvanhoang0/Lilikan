@@ -9,21 +9,21 @@
 
 ## Mục lục đọc
 
-**14 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F42`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F42`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/ui/basic/Switch.svelte` | dòng 1–108 | 1–108 | 222 |
-| 2 | `app/src/lib/ui/basic/TextField.svelte` | dòng 60–127 | 60–127 | 107 |
+| 2 | `app/src/lib/ui/basic/TextField.svelte` | dòng 60–127 | 60–127 | 109 |
 | 3 | `app/src/lib/shell/ViewStateNotice.svelte` | dòng 40–70 | 40–70 | 63 |
 | 4 | `app/src/lib/features/settings-writing/colors.ts` | dòng 1–11 | 1–11 | 49 |
 | 5 | `app/src/lib/features/settings-writing/ItemDialog.svelte` | dòng 315–345 | 315–345 | 65 |
 | 6 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 1–20 | 1–20 | 178 |
-| 7 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 101–225 | 101–225 | 690 |
-| 8 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 325–373 | 325–373 | 190 |
-| 9 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 523–693 | 523–693 | 409 |
+| 7 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 101–225 | 101–225 | 663 |
+| 8 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 325–373 | 325–373 | 207 |
+| 9 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 523–693 | 523–693 | 454 |
 | 10 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 1–60 | 1–60 | 422 |
-| 11 | `app/src/lib/ui/overlay/modal.ts` | dòng 10–35 | 10–35 | 138 |
+| 11 | `app/src/lib/ui/overlay/modal.ts` | dòng 10–35 | 10–35 | 162 |
 | 12 | `app/src/lib/ui/overlay/Dropdown.svelte` | dòng 150–260 | 150–260 | 251 |
 | 13 | `app/src/lib/ui/overlay/Picker.svelte` | dòng 1–60 | 1–60 | 205 |
 | 14 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–80 | 1–80 | 426 |

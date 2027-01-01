@@ -114,6 +114,39 @@ test("lists bundled software licenses after retry", async ({ page }) => {
   }
 });
 
+test("P-F88 the license list filters by name and has no empty column (15b)", async ({
+  page,
+}) => {
+  await openLicenses(page);
+  await expect(listed(page)).toHaveCount(LICENSES.packages.length);
+  const first = listed(page).first();
+  const gap = await first.evaluate(
+    (node) =>
+      node.querySelector(".text").getBoundingClientRect().left -
+      node.getBoundingClientRect().left,
+  );
+  expect(gap).toBeLessThan(16);
+  const filter = dialog(page).getByRole("searchbox", { name: "Lọc theo tên" });
+  await filter.fill("TAURI");
+  await expect(listed(page)).toHaveCount(
+    LICENSES.packages.filter(({ name }) => name.toLowerCase().includes("tauri"))
+      .length,
+  );
+  await entry(page, "tauri").click();
+  await expect(filter).toHaveCount(0);
+  await dialog(page).getByText("Về danh sách").click();
+  // Quay lại thì còn chữ lọc và đúng mục vừa đọc.
+  await expect(filter).toHaveValue("TAURI");
+  await expect(entry(page, "tauri")).toBeFocused();
+  await filter.fill("đèn kéo quân");
+  await expect(listed(page)).toHaveCount(0);
+  await expect(dialog(page)).toContainText("Không có thư viện nào khớp.");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await row(page, "software_license").locator("button").click();
+  await expect(listed(page)).toHaveCount(LICENSES.packages.length);
+});
+
 // Phiếu P-F70, Phần 3: hai phần của bộ cài, và Zstandard theo BSD.
 test("lists the installer parts and no GPL text", async ({ page }) => {
   await openLicenses(page);
@@ -160,6 +193,10 @@ test("reads a license with the keyboard alone", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(listed(page).first()).toBeVisible();
   // Danh sách dài chỉ là một điểm dừng Tab, nên tới được nút Đóng mà không đi qua từng mục.
+  await page.keyboard.press("Tab");
+  await expect(
+    dialog(page).getByRole("searchbox", { name: "Lọc theo tên" }),
+  ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(listed(page).first()).toBeFocused();
   await page.keyboard.press("Tab");

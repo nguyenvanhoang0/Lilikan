@@ -534,3 +534,33 @@ test("the back button returns to where the timeline was opened", async ({
   await button(page, "Quay lại").click();
   await expect(page).toHaveURL(/#\/library/);
 });
+
+test("P-F88 an undo with no answer says so and can be sent again (4e)", async ({
+  page,
+}) => {
+  const { PARAMS } = await import("../src/lib/types/gen/params.ts");
+  await page.clock.install();
+  await open(page);
+  await button(main(page), "Cảnh dự kiến").click();
+  await field(page, "Tên").fill("Trả lại lá thư");
+  await button(dialog(page), "Thêm cảnh").click();
+  await menu(page, "Lệnh cho cảnh Trả lại lá thư", "Xóa cảnh…");
+  await button(dialog(page), "Xóa cảnh").click();
+  await expect(scene(page, "Trả lại lá thư")).toHaveCount(0);
+  const undo = () => calls(page, "tlSceneRestore");
+  await page.evaluate(() => {
+    globalThis.lilikanSample.faults.push({
+      command: "tlSceneRestore",
+      hold: true,
+    });
+  });
+  await button(toast(page), "Hoàn tác").click();
+  await expect.poll(async () => (await undo()).length).toBe(1);
+  await page.clock.fastForward(PARAMS.luu.cho_ket_qua_toi_da);
+  await expect(toast(page)).toContainText(TIMEOUT);
+  await button(toast(page), "Hoàn tác").click();
+  await expect(toast(page)).toContainText("Đã hoàn tác.");
+  await expect(scene(page, "Trả lại lá thư")).toHaveCount(1);
+  const [first, again] = await undo();
+  expect(again).toEqual(first);
+});

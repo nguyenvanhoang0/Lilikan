@@ -138,7 +138,13 @@ const PLACES = {
     await openChapter(page);
     await page.locator('[data-tool-button="versions"]').click();
     await button(page, "Tạo phiên bản…").click();
-    return page.getByRole("dialog").getByLabel("Tên phiên bản");
+    return page.getByRole("dialog").getByLabel(/^Tên cho v2/);
+  },
+  "the name of the kept version": async (page) => {
+    await openChapter(page);
+    await page.locator('[data-tool-button="versions"]').click();
+    await button(page, "Tạo phiên bản…").click();
+    return page.getByRole("dialog").getByLabel(/^Tên cho v1/);
   },
   "a translation term": async (page) => {
     await visit(page, `#/p/translation-terms?story=${STORY}`, "?terms=design");

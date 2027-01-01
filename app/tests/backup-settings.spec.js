@@ -144,13 +144,82 @@ test("refuses a corrupt generation and keeps the open vault", async ({
   await button(page, "Tiếp").click();
   await button(page, "Phục hồi").click();
   const job = page.getByRole("region", { name: "Việc nền" });
-  await expect(job).toContainText("Tệp có thể bị hỏng");
+  await expect(job).toContainText("Không đọc được bản sao lưu này.");
   await expect(job).not.toContainText("io.unreadable");
   await expect(button(page, "Mở kho mới")).toHaveCount(0);
   expect(
     (await ipc.calls()).filter((call) => call.command === "vaultOpen"),
   ).toHaveLength(1);
 });
+
+// Phiếu P-F88, ca 1: cả ở Cài đặt › Dữ liệu.
+test("P-F88 settings move on to the next package, then to another folder (1)", async ({
+  page,
+}) => {
+  const ipc = await settings(page, "?backup-corrupt=1&backup-generations=2");
+  await button(page, "Phục hồi toàn Thư viện…").click();
+  const dialog = page.getByRole("dialog");
+  const job = page.getByRole("region", { name: "Việc nền" });
+  await button(dialog, "Tiếp").click();
+  await button(dialog, "Phục hồi").click();
+  await button(job, "Chọn bản khác…").click();
+  await expect(dialog.getByText("· không đọc được")).toHaveCount(1);
+  await expect(dialog.getByRole("radio").nth(1)).toBeChecked();
+  await button(dialog, "Tiếp").click();
+  await button(dialog, "Phục hồi").click();
+  await expect(button(job, "Chọn thư mục khác…")).toBeVisible();
+  await expect(button(job, "Chọn bản khác…")).toHaveCount(0);
+  const restores = (await ipc.calls()).filter(
+    ({ command }) => command === "vaultBackupRestore",
+  );
+  expect(new Set(restores.map(({ req }) => req.package_directory)).size).toBe(
+    2,
+  );
+});
+
+// Rút ổ đích khi đang phục hồi: gói vẫn lành nên không gắn nhãn, không nhường chỗ cho bản cũ hơn. Gói hỏng thật ở
+// lượt sau thì mới gắn. Lỗi về ở lúc gửi lệnh hay lúc đọc tiến độ đều vậy.
+for (const command of ["vaultBackupRestore", "vaultJobStatus"])
+  test(`P-F88 a lost destination in ${command} keeps the newest package (1)`, async ({
+    page,
+  }) => {
+    const ipc = await settings(page, "?backup-corrupt=1&backup-generations=2");
+    const dialog = page.getByRole("dialog");
+    const job = page.getByRole("region", { name: "Việc nền" });
+    const lost = {
+      code: "io.unreadable",
+      retry: false,
+      detail: JSON.stringify({ reason: "target_lost" }),
+      fields: null,
+    };
+    if (command === "vaultJobStatus")
+      await page.evaluate((error) => {
+        globalThis.lilikanSample.faults.push({
+          command: "vaultJobStatus",
+          callNumber: 1,
+          patch: { phase: "failed", error },
+        });
+      }, lost);
+    else
+      await ipc.fail(command, 1, lost.code, {
+        retry: lost.retry,
+        detail: lost.detail,
+      });
+    await button(page, "Phục hồi toàn Thư viện…").click();
+    await button(dialog, "Tiếp").click();
+    await button(dialog, "Phục hồi").click();
+    await expect(job).toContainText("Không còn tới được nơi lưu");
+    await button(job, "Chọn lại nơi lưu…").click();
+    await expect(dialog.getByRole("radio")).toHaveCount(2);
+    await expect(dialog.getByText("· không đọc được")).toHaveCount(0);
+    await expect(dialog.getByRole("radio").first()).toBeChecked();
+
+    await button(dialog, "Tiếp").click();
+    await button(dialog, "Phục hồi").click();
+    await button(job, "Chọn bản khác…").click();
+    await expect(dialog.getByText("· không đọc được")).toHaveCount(1);
+    await expect(dialog.getByRole("radio").nth(1)).toBeChecked();
+  });
 
 test("rejects synced destinations without replacing the previous setting", async ({
   page,
@@ -739,10 +808,13 @@ test.describe("review round 1", () => {
     const ipc = await settings(page, "?backup-picker=local-other");
     const library = row(page, "Toàn Thư viện");
     await expect(library).toContainText("12/12/2026");
+    await ipc.fail("vaultBackupNow", 1, "io.disk_full");
     await button(page, "Đổi nơi lưu…").click();
     await expect(page.locator("[data-backup-destination]")).toHaveText(
       "E:\\Sao lưu",
     );
+    // Nơi mới trống thì có ngay một lượt Toàn Thư viện (phiếu P-F88, ca 4c); lượt đó hỏng nên danh sách còn trống.
+    await expect(job(page).getByRole("alert")).toBeVisible();
     await expect(library).toContainText("Chưa có");
     await openRestore(page);
     await expect(dialog(page)).toContainText(
@@ -752,7 +824,6 @@ test.describe("review round 1", () => {
       scope: { kind: "library" },
       destination: "E:\\Sao lưu",
     });
-    expect(await requests(ipc, "vaultBackupNow")).toEqual([]);
   });
 });
 
@@ -1443,8 +1514,9 @@ test.describe("P-E75", () => {
     const ipc = await settings(page, "?backup-picker=local-other");
     await button(page, "Đổi nơi lưu…").click();
     await expect(place(page)).toHaveText("E:\\Sao lưu");
+    // Nơi mới trống nên có ngay một lượt; xong lượt đó mới nói bản sao lưu nằm ở đây (phiếu P-F88, ca 4c).
+    await expect(job(page)).toContainText("Xong");
     await expect(vaultNote(page)).toHaveText(ELSEWHERE);
-    await expect(row(page, "Toàn Thư viện")).toContainText("Chưa có");
     await button(page, "Dùng thư mục kho").click();
     await expect(place(page)).toHaveText("Thư mục kho");
     await expect(row(page, "Toàn Thư viện")).toContainText("Đã sao lưu");
@@ -1545,6 +1617,56 @@ test.describe("P-E75", () => {
     await expect(vaultNote(page)).toHaveCount(0);
     await expect(place(page)).not.toContainText("Hỏi khi sao lưu");
   });
+});
+
+test.describe("P-F88 a new destination", () => {
+  const OLD = "Các bản trước vẫn ở D:\\Viết\\Kho Lilikan.";
+  const former = (page) => page.locator("[data-former-destination]");
+  const vaultNote = (page) => page.locator("[data-vault-note]");
+
+  test("4c: an empty new drive is backed up at once and the page says where the old ones are", async ({
+    page,
+  }) => {
+    const ipc = await settings(page, "?backup-picker=local-other");
+    await expect(former(page)).toHaveCount(0);
+    await ipc.hold("vaultBackupNow", 1);
+    await button(page, "Đổi nơi lưu…").click();
+    await expect.poll(ipc.held).toHaveLength(1);
+    // Ở nơi mới chưa có gì thì không nói bản sao lưu nằm ở đó.
+    await expect(vaultNote(page)).toHaveCount(0);
+    await expect(former(page)).toHaveText(OLD);
+    await ipc.release("vaultBackupNow", 1);
+    await expect(job(page)).toContainText("Xong");
+    await expect(row(page, "Toàn Thư viện")).toContainText("Đã sao lưu");
+    await expect(vaultNote(page)).toBeVisible();
+    await expect(former(page)).toHaveText(OLD);
+    expect(await requests(ipc, "vaultBackupNow")).toEqual([
+      expect.objectContaining({
+        scope: { kind: "library" },
+        destination: "E:\\Sao lưu",
+      }),
+    ]);
+    // Về lại nơi đã có gói thì không chạy thêm lượt nào.
+    await button(page, "Dùng thư mục kho").click();
+    await expect(row(page, "Toàn Thư viện")).toContainText("Đã sao lưu");
+    await expect(former(page)).toHaveText("Các bản trước vẫn ở E:\\Sao lưu.");
+    expect(await requests(ipc, "vaultBackupNow")).toHaveLength(1);
+  });
+
+  for (const [title, code, reasonKey, reason] of [
+    ["a full drive", "io.disk_full", undefined, "Ổ đích đã đầy"],
+    ["a drive pulled out", "io.unreadable", "target_lost", "ổ đã rút"],
+  ])
+    test(`4d: ${title} is reported and the old ones are still named`, async ({
+      page,
+    }) => {
+      const ipc = await settings(page, "?backup-picker=local-other");
+      await ipc.fail("vaultBackupNow", 1, code, { reasonKey });
+      await button(page, "Đổi nơi lưu…").click();
+      await expect(job(page).getByRole("alert")).toContainText(reason);
+      await expect(former(page)).toHaveText(OLD);
+      await expect(vaultNote(page)).toHaveCount(0);
+    });
 });
 
 test.describe("P-F71", () => {

@@ -433,8 +433,7 @@ test("row 10: only the hint of tabs and the layout button shows the key", async 
   await expect(
     page.getByRole("tab", { name: "Tab mới 9", exact: true }),
   ).toHaveAttribute("title", "Tab mới 9");
-  await expect(layoutButton(page)).toHaveAttribute(
-    "title",
+  await expect(layoutButton(page)).toHaveAccessibleDescription(
     "Bố cục của tab: Hai cột · Ctrl+\\",
   );
   await expect(layoutButton(page)).toHaveAccessibleName(

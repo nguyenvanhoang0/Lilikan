@@ -3,10 +3,14 @@
 <script lang="ts">
   import { tick } from "svelte";
   import { t } from "../../i18n/translate";
+  import { foldVi } from "../../text/fold-vi";
+  import type { DiagFailureLine } from "../../types/gen/DiagFailureLine";
   import Button from "../../ui/basic/Button.svelte";
   import SelectableList from "../../ui/basic/SelectableList.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import fontLicense from "../../ui/token/fonts/OFL.txt?raw";
+  import { failureReport, unreadReport } from "./failure-report";
+  import SearchBox from "./SearchBox.svelte";
   import SettingRow from "./SettingRow.svelte";
   import { loadLicenses } from "./licenses";
   import {
@@ -30,6 +34,8 @@
     // Kho chưa mở: trang cần kho thì mờ, chỉ «Thư viện chức năng» còn mở được.
     closed?: boolean;
     readVersion?: () => Promise<AppVersion>;
+    // Các lần lưu, sao lưu, phục hồi lỗi máy này đã ghi (phiếu P-F88, ca 20); không cần kho.
+    readFailures?: () => Promise<readonly DiagFailureLine[]>;
   }
 
   let {
@@ -38,6 +44,7 @@
     onopen,
     closed = false,
     readVersion,
+    readFailures,
   }: Props = $props();
 
   type Reading = "guide" | "font_license" | "software_license";
@@ -48,23 +55,35 @@
   const text = (key: string) => t(`settings_general.help.${key}`);
 
   let region = $state<HTMLElement>();
-  let versionLine = $state<{ copy(): Promise<CopyResult | null> }>();
-  // Nút «Sao chép phiên bản» có thể đứng xa dòng phiên bản ở đầu trang nên hiện kết quả ngay dưới nút.
-  let reported = $state<CopyResult | null>(null);
+  let versionLine = $state<{
+    copy(
+      compose?: (version: string) => Promise<string>,
+    ): Promise<CopyResult | null>;
+  }>();
+  // Nút «Sao chép báo lỗi» có thể đứng xa dòng phiên bản ở đầu trang nên hiện kết quả ngay dưới nút.
+  let reported = $state<string | null>(null);
   let bundled = $state.raw<readonly SoftwareLicense[] | null>(null);
   let failed = $state(false);
   // Mục đang chọn giữ nguyên khi đọc toàn văn, để quay lại đúng chỗ trong danh sách.
   let selected = $state<string | null>(null);
   let detail = $state.raw<SoftwareLicense | null>(null);
   const shown = $derived(live ? bundled : licenses);
-  const items = $derived(
-    (shown ?? []).map((item, index) => ({
-      // Một tên có thể có hai phiên bản, hoặc ở cả kho Rust và JS: lấy vị trí làm mã.
-      id: String(index),
-      label: `${item.name} · ${item.license}`,
-      meta: item.version,
-    })),
-  );
+  let filter = $state("");
+  const items = $derived.by(() => {
+    const needle = foldVi(filter.trim());
+    return (shown ?? []).flatMap((item, index) =>
+      foldVi(item.name).includes(needle)
+        ? [
+            {
+              // Một tên có thể có hai phiên bản, hoặc ở cả kho Rust và JS: lấy vị trí làm mã.
+              id: String(index),
+              label: `${item.name} · ${item.license}`,
+              meta: item.version,
+            },
+          ]
+        : [],
+    );
+  });
   let generation = 0;
   async function load(): Promise<boolean> {
     const id = ++generation;
@@ -85,14 +104,30 @@
     if (!current || !open || detail) return;
     region?.querySelector<HTMLElement>('[tabindex="0"], button')?.focus();
   }
-  async function reportVersion() {
+  async function reportProblem() {
     reported = null;
-    reported = (await versionLine?.copy()) ?? null;
+    let said = "copied";
+    const result = await versionLine?.copy(async (version) => {
+      try {
+        const failures = (await readFailures?.()) ?? [];
+        if (failures.length === 0) said = "none";
+        return failureReport(version, failures);
+      } catch {
+        said = "unread";
+        return unreadReport(version);
+      }
+    });
+    if (!result) return;
+    reported =
+      result === "done"
+        ? text(`report_problem.${said}`)
+        : t(COPY_RESULT_KEYS[result]);
   }
   function read(next: Reading) {
     if (live && next === "software_license") void load();
     selected = null;
     detail = null;
+    filter = "";
     reading = next;
     open = true;
   }
@@ -115,7 +150,7 @@
   onclick: () => void,
   needsVault = false,
   prose = false,
-  result: CopyResult | null | undefined = undefined,
+  result: string | null | undefined = undefined,
 )}
   <SettingRow
     {id}
@@ -131,9 +166,7 @@
       />
       {#if needsVault && closed}<small>{text("needs_vault")}</small>{/if}
       {#if result !== undefined}
-        <small role="status">
-          {#if result !== null}{t(COPY_RESULT_KEYS[result])}{/if}
-        </small>
+        <small role="status">{result ?? ""}</small>
       {/if}
     </div>
   </SettingRow>
@@ -142,7 +175,7 @@
 {#snippet topic({ id, page }: HelpTopic)}
   {#if page === "version"}
     {#if readVersion}
-      {@render row(id, () => void reportVersion(), false, true, reported)}
+      {@render row(id, () => void reportProblem(), false, true, reported)}
     {/if}
   {:else}
     {@render row(id, () => onopen(page), page !== "features", true)}
@@ -181,6 +214,15 @@
       />
     </div>
   {/if}
+  {#if reading === "software_license" && !detail && shown}
+    <div class="filter">
+      <SearchBox
+        label={text("software_license.filter")}
+        placeholder={text("software_license.filter")}
+        bind:value={filter}
+      />
+    </div>
+  {/if}
   <!-- Vùng cuộn nhận focus để đọc bằng bàn phím; danh sách thì từng mục đã nhận focus. -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div
@@ -213,6 +255,8 @@
     {:else if reading === "software_license"}
       {#if live && failed}<p>{text("failed")}</p>
         <Button label={text("retry")} onclick={() => void retry()} />
+      {:else if shown && items.length === 0}
+        <p role="status">{text("software_license.no_match")}</p>
       {:else if shown}
         <SelectableList
           label={text("software_license.title")}
@@ -247,7 +291,8 @@
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
   }
-  .back {
+  .back,
+  .filter {
     margin-block-end: var(--space-2);
   }
   .name {

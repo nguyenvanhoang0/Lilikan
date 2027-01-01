@@ -410,11 +410,47 @@ test("P-G11 a failed restore keeps the way back (bất biến 2)", async ({
   await button(dialog, "Tiếp").click();
   await button(dialog, "Phục hồi").click();
   const card = page.getByRole("region", { name: "Việc nền" });
-  await expect(card.getByRole("alert")).toContainText("Không đọc được tệp này");
-  await expect(failedHeading(page)).toBeVisible();
-  await button(card, "Chọn tệp khác…").click();
+  // P-F88, ca 1: gói vừa hỏng có nhãn, gói kế được chọn sẵn, và vẫn là lượt thay đúng kho đó.
+  for (const tried of [1, 2, 3]) {
+    await expect(card.getByRole("alert")).toHaveText(
+      "Không đọc được bản sao lưu này.",
+    );
+    await expect(failedHeading(page)).toBeVisible();
+    if (tried === 3) break;
+    await button(card, "Chọn bản khác…").click();
+    await expect(dialog.getByText("· không đọc được")).toHaveCount(tried);
+    await expect(dialog.getByRole("radio").nth(tried)).toBeChecked();
+    await button(dialog, "Tiếp").click();
+    await expect(dialog.locator("[data-replace-loss]")).toBeVisible();
+    await button(dialog, "Phục hồi").click();
+  }
+  // Hết gói thì tìm ở thư mục khác, cũng cho đúng kho đó.
+  await expect(button(card, "Chọn bản khác…")).toHaveCount(0);
+  await button(card, "Chọn thư mục khác…").click();
+  await expect(card).toHaveCount(0);
+  await expect(dialog.getByRole("radio")).toHaveCount(3);
   await button(dialog, "Tiếp").click();
   await expect(dialog.locator("[data-replace-loss]")).toBeVisible();
+});
+
+// Gói duy nhất hỏng, nơi tự chọn cũng không có gói nào: hộp nói vì sao và còn lối tìm tiếp.
+test("P-F88 looking elsewhere for a damaged vault says when nothing is there (1)", async ({
+  page,
+}) => {
+  await page.goto(
+    "/?backup-workspace=damaged&backup-corrupt=1&backup-generations=1&backup-found=none",
+  );
+  await button(page, RESTORE).click();
+  const dialog = page.getByRole("dialog");
+  await button(dialog, "Tiếp").click();
+  await button(dialog, "Phục hồi").click();
+  const card = page.getByRole("region", { name: "Việc nền" });
+  await button(card, "Chọn thư mục khác…").click();
+  await expect(dialog.getByRole("alert")).toContainText(
+    "Không thấy bản sao lưu",
+  );
+  await expect(card).toHaveCount(0);
+  await expect(button(dialog, "Tìm ở nơi khác…")).toBeEnabled();
 });
 
 // Ca 7: nơi tự chọn có gói của kho khác hoặc chỉ có gói Truyện thì nói rõ lối ra, không phục hồi đè.

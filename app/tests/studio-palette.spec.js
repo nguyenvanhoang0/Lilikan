@@ -1,7 +1,7 @@
 // nhóm: command-palette, studio-tabs
 // Bảng lệnh và Mở nhanh trong Soạn thảo thật (phiếu P-B96), trên bộ lệnh mẫu.
 import { expect, test } from "@playwright/test";
-import { sampleIpc } from "./support/sample-ipc.js";
+import { isWorkingProbe, sampleIpc } from "./support/sample-ipc.js";
 import { paperName } from "./support/paper-name.js";
 
 const SAMPLE_KEY = "lilikan.sample";
@@ -137,7 +137,11 @@ test("a chapter number opens it after one save of the text just typed", async ({
   await expect(writing(page)).toBeFocused();
   const calls = (await ipcOf(page).calls())
     .slice(before)
-    .filter(({ command }) => ["edDocSave", "edDocOpen"].includes(command));
+    .filter(
+      ({ command, req }) =>
+        command === "edDocSave" ||
+        (command === "edDocOpen" && !isWorkingProbe(req)),
+    );
   expect(calls.map(({ command }) => command)).toEqual([
     "edDocSave",
     "edDocOpen",

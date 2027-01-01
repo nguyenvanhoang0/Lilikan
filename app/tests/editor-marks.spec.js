@@ -124,6 +124,54 @@ test("P-F07 case 1: pasted Word text keeps strike, underline and link", async ({
   expectValid(saved);
 });
 
+// Bài Word có khối kiểu: gạch chân của liên kết nằm ở luật `a:link`, `MsoHyperlink` chứ không ở chữ.
+const wordLink = (inner) => `<html><head><style><!--
+a:link, span.MsoHyperlink {mso-style-priority:99; color:#0563C1; text-decoration:underline;}
+a:visited, span.MsoHyperlinkFollowed {color:#954F72; text-decoration:underline;}
+--></style></head><body><p class="MsoNormal">${inner}</p></body></html>`;
+
+for (const [name, html, expected] of [
+  [
+    "the style block",
+    wordLink(
+      `Ra <span class="MsoHyperlink"><a href="${HREF}"><span lang="VI">bến</span></a></span>.`,
+    ),
+    [text("Ra "), text("bến", link()), text(".")],
+  ],
+  [
+    "an inline link style",
+    `<p>Ra <a href="${HREF}" style="color: blue; text-decoration: underline"><span style="text-decoration: underline">bến</span></a>.</p>`,
+    [text("Ra "), text("bến", link()), text(".")],
+  ],
+  [
+    "a struck link",
+    `<p>Ra <a href="${HREF}"><span style="text-decoration: underline line-through">bến</span></a>.</p>`,
+    [text("Ra "), text("bến", link(), mark("strike")), text(".")],
+  ],
+  [
+    "words the author underlined",
+    wordLink(
+      `<u>Ra</u> <span style="text-decoration: underline">bến</span> <a href="${HREF}"><u>xưa</u></a>.`,
+    ),
+    [
+      text("Ra", mark("underline")),
+      text(" "),
+      text("bến", mark("underline")),
+      text(" "),
+      text("xưa", link(), mark("underline")),
+      text("."),
+    ],
+  ],
+])
+  test(`P-F88 case 12: pasting keeps only the underline of the author: ${name}`, async ({
+    page,
+  }) => {
+    await mount(page, docOf(block("a")));
+    await pick(page, 1);
+    await pasteHtml(page, html);
+    expect((await content(page)).content[0].content).toEqual(expected);
+  });
+
 test("P-F07 case 2: clearing removes every mark, keeps the block style and undoes in one step", async ({
   page,
 }) => {
@@ -253,6 +301,8 @@ test("P-F07 case 4: Ctrl+click opens the link; case 11: a plain click only place
   await anchor.click({ button: "middle" });
   await anchor.click({ modifiers: ["Control"] });
   expect(await page.evaluate(() => window.openedLinks)).toEqual([HREF, HREF]);
+  // Trang mới, nếu có, chỉ báo tới sau vài trăm mili giây (phiếu P-F88, ca 13).
+  await page.waitForTimeout(700);
   expect(page.url()).toBe(before);
   expect(opened).toEqual([]);
 });
@@ -539,6 +589,37 @@ test("P-F07 case 8: Ctrl+K adds, edits and removes a link from the keyboard", as
   await expect(writing(page)).toHaveText("Ngxhe gió chướng về.");
 });
 
+test("P-F88 case 15: a bare web address gets its scheme, shown before it is saved", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await choose(page, 1, 5);
+  await page.keyboard.press("Control+k");
+  const address = box(page).getByRole("textbox", { name: "Địa chỉ" });
+  const refusals = [
+    "javascript:alert(1.5)",
+    "file:///C:/a.docx",
+    "lilikan",
+    "lilikan .vn",
+    "hanh@lilikan.vn",
+  ];
+  for (const typed of refusals) {
+    await address.fill(typed);
+    await page.keyboard.press("Enter");
+    await expect(address).toHaveAttribute("aria-invalid", "true");
+    await expect(address).toHaveValue(typed);
+  }
+  await address.fill(" lilikan.vn/tai-ve ");
+  await page.keyboard.press("Tab");
+  await expect(address).toHaveValue("https://lilikan.vn/tai-ve");
+  await address.fill("lilikan.vn");
+  await page.keyboard.press("Enter");
+  await expect(box(page)).toHaveCount(0);
+  expect((await written(page))[0].content[0]).toEqual(
+    text("Nghe", link("https://lilikan.vn")),
+  );
+});
+
 test("P-F07 case 8: Escape closes the box while text is selected", async ({
   page,
 }) => {
@@ -601,10 +682,26 @@ test("P-F07 case 9: a newer chapter opens read-only in Studio and is never saved
   const area = writing(page);
   await expect(area).toHaveAttribute("contenteditable", "false");
   await expect(area.locator("p")).toHaveText(FOREIGN_TEXT);
-  await expect(bar(page).getByRole("button", { name: "Đậm" })).toHaveAttribute(
-    "aria-disabled",
-    "true",
+  const bold = bar(page).getByRole("button", { name: "Đậm" });
+  await expect(bold).toHaveAttribute("aria-disabled", "true");
+  // P-F88, ca 14: nút mờ nêu lý do, câu báo thẳng cột với chữ.
+  await expect(bold).toHaveAccessibleDescription(
+    "Đậm (Ctrl+B) · Viết bằng bản Lilikan mới hơn",
   );
+  const textEdge = (locator) =>
+    locator.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return (
+        node.getBoundingClientRect().left + Number.parseFloat(style.paddingLeft)
+      );
+    });
+  const notice = page.locator("p.foreign");
+  for (const width of [1100, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect
+      .poll(async () => (await textEdge(notice)) - (await textEdge(area)))
+      .toBeCloseTo(0, 0);
+  }
   const saves = async () =>
     (await ipc.calls()).filter(({ command }) => command === "edDocSave").length;
   await area.click();

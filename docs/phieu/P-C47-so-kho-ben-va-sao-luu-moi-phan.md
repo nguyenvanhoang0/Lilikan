@@ -13,15 +13,15 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/vault.rs` | dòng 485–560 | 485–560 | 335 |
-| 2 | `src-tauri/src/vault/restore.rs` | dòng 160–215 | 160–215 | 224 |
+| 1 | `src-tauri/src/vault.rs` | dòng 485–560 | 485–560 | 337 |
+| 2 | `src-tauri/src/vault/restore.rs` | dòng 160–215 | 160–215 | 264 |
 | 3 | `src-tauri/src/backup/automatic.rs` | dòng 60–150 | 60–150 | 469 |
 | 4 | `src-tauri/src/backup/automatic.rs` | dòng 355–500 | 355–500 | 549 |
 | 5 | `docs/phieu/P-B11-phuc-hoi-tao-kho.md` | dòng 20–60 | 20–60 | 780 |
-| 6 | `src-tauri/src/vault.rs` | dòng 620–771 | 620–771 | 720 |
-| 7 | `src-tauri/src/vault/known.rs` | dòng 40–90 | 40–90 | 185 |
+| 6 | `src-tauri/src/vault.rs` | dòng 620–771 | 620–771 | 605 |
+| 7 | `src-tauri/src/vault/known.rs` | dòng 40–90 | 40–90 | 195 |
 | 8 | `src-tauri/src/backup/automatic.rs` | dòng 40–59 | 40–59 | 74 |
-| 9 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 385–435 | 385–435 | 199 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 385–435 | 385–435 | 231 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/storage/workspace_marks.rs` | dòng 1–98 | 1–98 | 287 |
 | 11 | `src-tauri/src/search/indexing.rs` | dòng 115–150 | 115–150 | 130 |
 | 12 | `src-tauri/src/journal.rs` | dòng 370–416 | 370–416 | 184 |

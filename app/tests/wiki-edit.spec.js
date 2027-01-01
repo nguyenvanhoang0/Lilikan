@@ -877,3 +877,38 @@ test("sample types and sections copy the code catalog", async ({ page }) => {
   });
   expect(sample).toEqual({ types, sections });
 });
+
+test("P-F88 a body of a newer version is called a wiki body, not a chapter (14)", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(async () => {
+    const [{ mount }, { default: BodyEditor }] = await Promise.all([
+      import("/@id/svelte"),
+      import("/src/lib/features/wiki-edit/BodyEditor.svelte"),
+    ]);
+    const target = document.createElement("div");
+    document.body.replaceChildren(target);
+    mount(BodyEditor, {
+      target,
+      props: {
+        content: {
+          type: "doc",
+          content: [
+            { type: "future", content: [{ type: "text", text: "Bến cũ" }] },
+          ],
+        },
+        label: "Bài viết",
+        lang: "vi",
+        readOnly: false,
+        onchange: () => {},
+      },
+    });
+  });
+  await expect(page.getByRole("status")).toHaveText(
+    "Bài này được viết bằng bản Lilikan mới hơn nên ở đây chỉ đọc được. Cập nhật Lilikan để sửa.",
+  );
+  await expect(page.getByRole("textbox", { name: "Bài viết" })).toHaveText(
+    "Bến cũ",
+  );
+});

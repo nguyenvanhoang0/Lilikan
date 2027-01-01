@@ -15,7 +15,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `tools/ci_scope.sh` | dòng 1–150 | 1–150 | 965 |
-| 2 | `.github/workflows/kiem.yml` | dòng 308–379 | 308–379 | 366 |
+| 2 | `.github/workflows/kiem.yml` | dòng 266–337 | 266–337 | 370 |
 | 3 | `tools/test_ci_scope.py` | dòng 1–60 | 1–60 | 186 |
 
 ## Mục tiêu
@@ -90,13 +90,13 @@ Nên phần lợi lớn là loại A; với loại D chỉ bớt được nhờ 
 ## Tiến độ
 
 - [x] Ca đỏ theo Bảng ca
-- [x] Phần chính (bộ chọn còn tắt, chờ TL)
+- [x] Phần chính, đã bật bộ chọn theo Quyết định TL 2/1 03:33
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [x] Mọi ca của Bảng ca có bộ thử ở `tools/`.
-- [ ] Bảng chạy thử ở Bàn giao, TL đã trả lời trước khi bật.
+- [x] Bảng chạy thử ở Bàn giao, TL đã trả lời trước khi bật.
 - [ ] Một lượt đủ sau khi bật có đúng số ca như trước phiếu này.
 
 ## Không làm
@@ -107,39 +107,40 @@ Xóa ca vì chưa từng đỏ.
 
 Đã đọc 3/3. Đọc thêm: phần còn lại của `kiem.yml` và `tools/test_ci_scope.py`, `shell/registry.ts`.
 
-**Trạng thái:** đã viết cả hai phần, bộ chọn **còn tắt** (`ENABLED = False` ở `tools/ci_specs.py`); CI chỉ in sẽ chọn gì.
+**Trạng thái:** xong cả hai phần, bộ chọn **đã bật** (`ENABLED = True` ở `tools/ci_specs.py`) theo Quyết định TL trên #1922. Đã lấy `main` mới, ghi nhóm cho 3 tệp thử mới, thêm nhóm cho 2 tệp có ca sang màn khác, gắn `@lap` cho 5 ca lặp mới.
 
-**Chạy thử, 147 lượt PR có job Giao diện đỏ từ 22/12** (không tính đợt gộp, `main`):
-
-| Với luật mới | Lượt |
-|---|---|
-| Vẫn đỏ | 131 |
-| Lọt | 16 |
-
-Cả 16 lượt lọt không do mã của PR:
+**Chạy thử, 147 lượt PR có job Giao diện đỏ từ 22/12:** 131 vẫn đỏ, 16 lọt, cả 16 không do mã của PR:
 
 - 9 lượt xanh khi chạy lại đúng commit đó: C24, M46, A64, M89, M93, M88, A88, E39, B46.
-- 6 lượt đỏ ở ca mà nhánh khác cũng đỏ, không chạm mã của ca đó: M60, M52, K08, G37, F79, G35.
+- 6 lượt đỏ ở ca mà nhánh khác cũng đỏ: M60, M52, K08, G37, F79, G35.
 - 1 lượt do giờ máy sang năm mới, `main` cũng đỏ: G47.
-
-Lần thử đầu lọt một lỗi thật (P-B72, `register.sample.ts`), nên tệp đăng ký màn nay là loại D.
 
 **Phút máy Playwright trên Linux, 175 PR gộp từ 29/12 có chạm giao diện** (nội suy từ một lượt đủ, 83 phút):
 
 | Loại | PR | Mỗi PR |
 |---|---|---|
-| Chọn nhóm (A, B, C) | 45 | trung vị 4,6 phút, 41 PR từ 10 phút trở xuống |
+| Chọn nhóm (A, B, C) | 45 | trung vị 4,6 phút |
 | D, bỏ ca lặp | 98 | 79 |
 | Chạy đủ cả ca lặp | 32 | 83 |
 
-Tổng 14.490 còn 10.838 phút, bớt 25%. Nhóm `chinh` 4,6 phút. Ca lặp: 166 trên 3.715 ca, 3,7 phút; vòng lặp nằm trong thân ca thì không gắn nhãn được.
+Tổng 14.490 còn 10.838 phút, bớt 25%. Ca lặp: 171 trên 3.822 ca, khoảng 3,7 phút.
 
-**Kiểm:** bộ thử `tools/`, mọi `check_*.py`, hợp đồng, DDL, `pnpm` check, lint, format, build, 778 ca Node, `cargo fmt`, `clippy` đều đạt. Playwright: nhóm `chinh` và 166 ca `@lap` đạt; chưa chạy đủ mọi ca. `cargo test`: 898 ca đạt, 4.860 ca của lõi chưa chạy hết; PR không đổi mã Rust.
+**Số ca:** nhánh 3.822, `main` 3.822 (`--list`, 137 tệp); loại D chạy 3.651.
 
-**Còn mở:** bật bộ chọn; sau khi bật, một lượt đủ phải có 3.736 ca cộng ca mới, như `main` lúc lấy vào. Tiêu hao: không đo được, 1 phiên.
+**Năm tệp làm nhiều PR thành loại D nhất.** Đếm lại trên 168 PR phiếu gộp từ 29/12 có chạm `app/`, 104 PR loại D; một PR có thể tính ở nhiều tệp:
 
-**Câu hỏi cho TL:**
+| Tệp | PR |
+|---|---|
+| `bridge/sample-commands.ts` | 48 |
+| `app/App.svelte` | 37 |
+| `bridge/commands.ts` | 35 |
+| `app/StudioPage.svelte` | 27 |
+| `i18n/vi.json` | 19 |
 
-1. Bật được chưa?
-2. Ca 1: `gen/commands.ts` đổi ở mọi PR thêm lệnh và có giá trị lúc chạy. Đã chọn: chỉ thêm hàm mới thì vẫn là loại A, sửa hay bỏ hàm cũ là loại D.
-3. Ca 3 và 4 ghi «chạy đủ»: đã hiểu là như loại D, bỏ ca lặp, vì Phần 2 không kể hai ca này.
+Chỉ 11 PR là loại D riêng vì năm tệp này; thu hẹp chúng thôi thì bớt được ít.
+
+**Kiểm:** đang chạy.
+
+**Còn mở:** lượt CI đủ đầu tiên sau khi bật, đối chiếu số ca ghi ở bình luận PR. Tiêu hao: không đo được, 2 phiên.
+
+**Câu hỏi cho TL:** không có.

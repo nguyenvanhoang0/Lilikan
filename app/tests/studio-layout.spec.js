@@ -264,7 +264,7 @@ test("saving a version in a frame and closing it does not bring the frame back",
   await page.locator('[data-tool-button="versions"]').click();
   const column = page.locator("[data-tool-body]");
   await button(column, "Tạo phiên bản…").click();
-  await button(page.getByRole("dialog"), "Lưu phiên bản").click();
+  await button(page.getByRole("dialog"), "Tạo phiên bản").click();
   await expect(button(column, "Tạo phiên bản…")).toBeEnabled();
   await editable(page, "Mười một", true);
   await frame(page, "Mười một")
