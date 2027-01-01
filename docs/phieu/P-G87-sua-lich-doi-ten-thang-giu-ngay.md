@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 10:40 (UTC+07:00)
 - **Ảnh hưởng đến** Lịch, giờ của cảnh, sự kiện, hai mốc gốc.
-- **Bản sửa của** Không có. Tách 1/1 từ [P-F31](P-F31-doi-ten-thang-them-bot-thang.md) theo mô phỏng [#1802](https://github.com/nguyenvanhoang0/Lilikan/pull/1802). MD-68, MD-69; chủ dự án chốt 31/12, câu 30. TL sửa 1/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1130.md). TL sửa 1/1 theo mô phỏng [#1830](https://github.com/nguyenvanhoang0/Lilikan/pull/1830). TL sửa 31/12 theo mô phỏng [#1830](https://github.com/nguyenvanhoang0/Lilikan/pull/1830). TL sửa 1/1 theo mô phỏng [#1843](https://github.com/nguyenvanhoang0/Lilikan/pull/1843). TL sửa 31/12 theo mô phỏng [#1843](https://github.com/nguyenvanhoang0/Lilikan/pull/1843). TL sửa 1/1 theo câu hỏi ở [#1835](https://github.com/nguyenvanhoang0/Lilikan/pull/1835) (P-G84).
+- **Bản sửa của** Không có. Tách 1/1 từ [P-F31](P-F31-doi-ten-thang-them-bot-thang.md) theo mô phỏng [#1802](https://github.com/nguyenvanhoang0/Lilikan/pull/1802). MD-68, MD-69; chủ dự án chốt 31/12, câu 30. TL sửa 1/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1130.md). TL sửa 1/1 theo mô phỏng [#1830](https://github.com/nguyenvanhoang0/Lilikan/pull/1830). TL sửa 1/1 theo mô phỏng [#1843](https://github.com/nguyenvanhoang0/Lilikan/pull/1843). TL sửa 1/1 theo câu hỏi ở [#1835](https://github.com/nguyenvanhoang0/Lilikan/pull/1835) (P-G84). TL sửa 1/1 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1830.md).
 
 - **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N5), Hợp đồng · **Mô phỏng** #1843 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G84](P-G84-su-kien-chi-biet-nam.md) ([P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md) đã gộp #1677); **Mở khóa** [P-F31](P-F31-doi-ten-thang-them-bot-thang.md)
@@ -20,7 +20,7 @@
 | 5 | `crates/lilikan-core/src/modules/m05_cal/label.rs` | dòng 200–220 | 200–220 | 110 |
 | 6 | `crates/lilikan-core/src/modules/m05_cal/label.rs` | dòng 265–370 | 265–370 | 450 |
 | 7 | `crates/lilikan-core/src/modules/m05_cal/commands/calendars.rs` | dòng 175–265 | 175–265 | 312 |
-| 8 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 200–210 | 200–210 | 371 |
+| 8 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 200–210 | 200–210 | 394 |
 | 9 | `crates/lilikan-core/src/modules/m05_cal/label.rs` | dòng 17–58 | 17–58 | 125 |
 | 10 | `crates/lilikan-core/src/modules/m05_cal/event_time.rs` | dòng 60–174 | 60–174 | 345 |
 | 11 | `crates/lilikan-core/src/modules/m05_cal/origins.rs` | dòng 1–121 | 1–121 | 479 |
@@ -58,11 +58,11 @@ Lịch của truyện có 365 ngày, 40 cảnh đã ghi giờ. Đổi năm thàn
 | 13 | Lịch kiểu Gregory có ít nhất một tên tháng tự đặt | — | mọi dạng nhãn có tháng dùng tên: «Thứ Năm, ngày 11 Trăng Lúa năm 3», dạng ngắn «11 Trăng Lúa năm 3»; quyết định lúc đọc |
 | 14 | Gửi lại cùng `op_id`; sao lưu, nhập gói; kho chỉ đọc | — | một kết quả; đủ tên; `vault.read_only` |
 | 15 | 3.000 cảnh có giờ | — | ghi số đo |
-| 16 | Đổi giờ một sự kiện nhập theo lịch, Hoàn tác, rồi sửa lịch | — | sự kiện vẫn được dời theo lịch mới |
+| 16 | Đổi giờ một sự kiện nhập theo lịch, Hoàn tác, rồi sửa lịch | — | sự kiện vẫn được dời theo lịch mới; thử qua lệnh, vì màn Sự kiện chưa có phiếu |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m05_cal/` và bộ thử; `src-tauri/src/calendar.rs`, `main.rs`, bộ thử; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh mới, trường mới của `cal_update`, phiếu cho phép); `docs/phat-trien/sqlite/danh_muc_ma.toml` (một loại sự kiện nếu cần); `app/src/lib/bridge/` (chỉ tệp sinh; cầu mẫu cho Lịch là việc của [P-F31](P-F31-doi-ten-thang-them-bot-thang.md)); tệp sinh. Không migration, không màn.
+`crates/lilikan-core/src/modules/m05_cal/` và bộ thử; `src-tauri/src/calendar.rs`, `main.rs`, bộ thử; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh mới, trường mới của `cal_update`, trường cách nhập của `cal_event_list`, `cal_event_time_set` và hai lệnh mốc gốc; phiếu cho phép); `docs/phat-trien/sqlite/danh_muc_ma.toml` (một loại sự kiện nếu cần); `app/src/lib/bridge/` (chỉ tệp sinh; cầu mẫu cho Lịch là việc của [P-F31](P-F31-doi-ten-thang-them-bot-thang.md)); tệp sinh. Không migration, không màn.
 
 ## Hợp đồng
 

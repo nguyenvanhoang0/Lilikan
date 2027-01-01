@@ -51,6 +51,8 @@
     vaults?: VaultListSource;
     // Mở màn xuất Markdown (phiếu P-B97); không có thì ẩn khối «Nhập và xuất».
     onexport?: () => void;
+    // Mở màn đó ngay ở khối «Xuất gói Truyện» (phiếu P-A90).
+    onexportpackage?: () => void;
     // Mở màn nhập gói (phiếu P-E28).
     onimport?: () => void;
     // «Dữ liệu của bạn» ở Trợ giúp (phiếu P-F51). Có thì trang có thêm tab «Hoạt động trên máy này».
@@ -80,6 +82,7 @@
     onopen,
     vaults,
     onexport,
+    onexportpackage,
     onimport,
     onhelp,
     grouped = false,
@@ -966,6 +969,19 @@
                     t("settings.transfer.export_description"),
                     exportEntry,
                   )}
+                  {#if onexportpackage}
+                    {#snippet packageEntry()}
+                      <Button
+                        label={t("transfer.package.submit")}
+                        onclick={onexportpackage}
+                      />
+                    {/snippet}
+                    {@render settingRow(
+                      t("transfer.package.title"),
+                      t("transfer.package.lead"),
+                      packageEntry,
+                    )}
+                  {/if}
                 </section>
               {/if}
             {/if}

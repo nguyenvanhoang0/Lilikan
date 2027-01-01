@@ -76,7 +76,3 @@ Người làm lỡ cho màn Ý tưởng gọi thẳng vào màn Timeline, hay ch
 ## Bàn giao
 
 Điền trước khi mở PR.
-
-## Bàn giao
-
-Điền trước khi mở PR.

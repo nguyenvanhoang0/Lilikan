@@ -1261,7 +1261,12 @@
       return statusPane?.editor() ?? null;
     },
     // Như `DocPane` đặt cho vùng viết.
-    lang: pageLanguage(),
+    get lang() {
+      return statusPane?.openedDoc()?.language_tag ?? pageLanguage();
+    },
+    get chapterLength() {
+      return status.chapterLength;
+    },
     get place() {
       return places.get(docKey(statusTarget ?? target)) ?? null;
     },

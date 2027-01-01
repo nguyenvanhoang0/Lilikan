@@ -11,9 +11,17 @@ use sha2::{Digest, Sha256};
 
 use super::{
     Observer, Phase, StagingIo,
+    archive_output::ArchiveOutput,
     manifest::{Limits, PackageFile, PackageFileKind},
 };
 use crate::common::error::AppError;
+
+/// Nơi nhận byte của lô: chỉ đo, thư mục tạm hoặc tệp nén.
+enum Sink<'a, 'io> {
+    Measure,
+    Directory(&'a Path),
+    Archive(&'a mut ArchiveOutput<'io>),
+}
 
 pub(super) fn write_batches(
     root: &Path,
@@ -25,7 +33,7 @@ pub(super) fn write_batches(
     (io, observe): (StagingIo<'_>, &mut Observer<'_>),
 ) -> Result<Vec<PackageFile>, AppError> {
     encode_batches(
-        Some(root),
+        Sink::Directory(root),
         directory,
         codec,
         kind,
@@ -44,7 +52,28 @@ pub(super) fn measure_batches(
     observe: &mut Observer<'_>,
 ) -> Result<Vec<PackageFile>, AppError> {
     encode_batches(
-        None,
+        Sink::Measure,
+        directory,
+        codec,
+        kind,
+        records,
+        limits,
+        (StagingIo(None), observe),
+    )
+}
+
+/// Cùng bộ cắt lô và mã hóa với gói thư mục, ghi thẳng vào tệp nén.
+pub(super) fn archive_batches(
+    archive: &mut ArchiveOutput<'_>,
+    directory: &str,
+    codec: Option<&str>,
+    kind: PackageFileKind,
+    records: impl IntoIterator<Item = Result<Value, AppError>>,
+    limits: Limits,
+    observe: &mut Observer<'_>,
+) -> Result<Vec<PackageFile>, AppError> {
+    encode_batches(
+        Sink::Archive(archive),
         directory,
         codec,
         kind,
@@ -55,7 +84,7 @@ pub(super) fn measure_batches(
 }
 
 fn encode_batches(
-    root: Option<&Path>,
+    mut sink: Sink<'_, '_>,
     directory: &str,
     codec: Option<&str>,
     kind: PackageFileKind,
@@ -79,10 +108,10 @@ fn encode_batches(
         }
         let current = match &mut batch {
             Some(current) => current,
-            slot => slot.insert(Batch::open(root, directory, files.len() + 1, io)?),
+            slot => slot.insert(Batch::open(&mut sink, directory, files.len() + 1, io)?),
         };
         line.push(b'\n');
-        current.write(&line, io)?;
+        current.write(&mut sink, &line, io)?;
     }
     finish(batch, &mut files, kind, codec, io, observe)?;
     Ok(files)
@@ -124,30 +153,38 @@ struct Batch {
 }
 
 enum Output {
-    Measure,
+    /// Chỉ băm và đếm tại đây; tệp nén nhận byte qua `Sink`.
+    Streamed,
     Buffered(BufWriter<File>),
     Direct(File),
 }
 
 impl Batch {
     fn open(
-        root: Option<&Path>,
+        sink: &mut Sink<'_, '_>,
         directory: &str,
         sequence: usize,
         io: StagingIo<'_>,
     ) -> Result<Self, AppError> {
         let relative = format!("{directory}/{sequence:06}.jsonl");
-        let path = root.map(|root| root.join(&relative));
-        let output = if let (Some(root), Some(path)) = (root, path.as_ref()) {
-            io.run(|| fs::create_dir_all(root.join(directory)))?;
-            let file = io.create("package.open_batch", path)?;
-            if io.0.is_some() {
-                Output::Direct(file)
-            } else {
-                Output::Buffered(BufWriter::new(file))
+        let mut path = None;
+        let output = match sink {
+            Sink::Measure => Output::Streamed,
+            Sink::Archive(archive) => {
+                archive.start(&relative, None)?;
+                Output::Streamed
             }
-        } else {
-            Output::Measure
+            Sink::Directory(root) => {
+                let target = root.join(&relative);
+                io.run(|| fs::create_dir_all(root.join(directory)))?;
+                let file = io.create("package.open_batch", &target)?;
+                path = Some(target);
+                if io.0.is_some() {
+                    Output::Direct(file)
+                } else {
+                    Output::Buffered(BufWriter::new(file))
+                }
+            }
         };
         Ok(Self {
             path,
@@ -159,9 +196,17 @@ impl Batch {
         })
     }
 
-    fn write(&mut self, line: &[u8], io: StagingIo<'_>) -> Result<(), AppError> {
+    fn write(
+        &mut self,
+        sink: &mut Sink<'_, '_>,
+        line: &[u8],
+        io: StagingIo<'_>,
+    ) -> Result<(), AppError> {
+        if let Sink::Archive(archive) = sink {
+            archive.write(line)?;
+        }
         match &mut self.output {
-            Output::Measure => {}
+            Output::Streamed => {}
             Output::Buffered(file) => file.write_all(line)?,
             Output::Direct(file) => io.write("package.write_batch", file, line)?,
         }
@@ -178,7 +223,7 @@ impl Batch {
         io: StagingIo<'_>,
     ) -> Result<PackageFile, AppError> {
         match self.output {
-            Output::Measure => {}
+            Output::Streamed => {}
             Output::Buffered(mut file) => {
                 file.flush()?;
                 file.get_ref().sync_all()?;

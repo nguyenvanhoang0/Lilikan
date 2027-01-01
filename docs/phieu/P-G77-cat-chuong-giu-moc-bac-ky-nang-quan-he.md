@@ -2,22 +2,22 @@
 
 - **Tạo lúc** 2027-01-01 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, bậc, kỹ năng, Cần xử lý; hộp cất Chương ở [P-E44](P-E44-noi-wiki-x-timeline.md).
-- **Bản sửa của** Không có. Phần 2 của [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md), tách 1/1 theo mô phỏng [#1738](https://github.com/nguyenvanhoang0/Lilikan/pull/1738): phần này cần hàm đọc của [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md), phần kia thì không. TL sửa 1/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0430.md). TL sửa 31/12 theo mô phỏng [#1800](https://github.com/nguyenvanhoang0/Lilikan/pull/1800). TL sửa 31/12 theo mô phỏng [#1809](https://github.com/nguyenvanhoang0/Lilikan/pull/1809). Ca 9 từ Bàn giao [#1786](https://github.com/nguyenvanhoang0/Lilikan/pull/1786) (P-G13).
+- **Bản sửa của** Không có. Phần 2 của [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md), tách 1/1 theo mô phỏng [#1738](https://github.com/nguyenvanhoang0/Lilikan/pull/1738): phần này cần hàm đọc của [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md), phần kia thì không. TL sửa 1/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0430.md). TL sửa 31/12 theo mô phỏng [#1800](https://github.com/nguyenvanhoang0/Lilikan/pull/1800). TL sửa 31/12 theo mô phỏng [#1809](https://github.com/nguyenvanhoang0/Lilikan/pull/1809). Ca 9 từ Bàn giao [#1786](https://github.com/nguyenvanhoang0/Lilikan/pull/1786) (P-G13). TL sửa 1/1 theo câu hỏi ở [#1786](https://github.com/nguyenvanhoang0/Lilikan/pull/1786) (P-G13). TL thêm ca 9d ngày 1/1 theo [đối chiếu mục đích 1/1 21:31](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/2131-can-xu-ly.md), MD-383.
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1809 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md), [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md); **Mở khóa** [P-E44](P-E44-noi-wiki-x-timeline.md)
 
 ## Mục lục đọc
 
-**8 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G77`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G77`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 1–120 | 1–120 | 413 |
 | 2 | `docs/phieu/P-M69-doi-moc-anh-huong-du-kien.md` | dòng 30–75 | 30–75 | 949 |
 | 3 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 18–32 | 18–32 | 56 |
-| 4 | `crates/lilikan-core/src/modules/m03_rel/skills/read_model.rs` | dòng 33–44 | 33–44 | 48 |
-| 5 | `crates/lilikan-core/src/modules/m03_rel/skills/read_model.rs` | dòng 225–251 | 225–251 | 93 |
+| 4 | `crates/lilikan-core/src/modules/m03_rel/skills/read_model.rs` | dòng 33–44 | 33–44 | 59 |
+| 5 | `crates/lilikan-core/src/modules/m03_rel/skills/read_model.rs` | dòng 225–251 | 225–251 | 115 |
 | 6 | `docs/phat-trien/sqlite/workspace/m03_rel/0008_chi_trong_chuong_nay.sql` | dòng 1–18 | 1–18 | 136 |
 | 7 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 126–173 | 126–173 | 175 |
 | 8 | `crates/lilikan-core/src/modules/m03_rel/direct/coverage.rs` | dòng 1–46 | 1–46 | 276 |
@@ -50,12 +50,17 @@ Hạnh lên bậc 3 ở Chương 5. Cất Chương 5: nay mọi Chương sau đ�
 | 6 | Hỏi số mốc đang trỏ một Chương | — | hai số như [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md): chuyển được, và ở lại |
 | 7 | Gửi lại cùng `op_id`; hoàn tác sau khi mốc đã đổi tiếp; `wiki.rel` tắt; kho chỉ đọc | — | kết quả cũ; `conflict.state`; `module.off`; `vault.read_only` |
 | 9 | Việc «mất khoảng quan hệ» của P-G13 và việc mới của phiếu này ở Cần xử lý | — | nêu Chương và lý do như việc của dữ kiện: M3 có `ReviewItemPlaces`, nối ở `src-tauri/src/library.rs` |
+| 9b | Việc «mất khoảng» do app tự đóng vì cất Chương; lấy lại Chương đó | — | mở lại nếu khoảng vẫn hở; việc tác giả tự đóng thì để yên |
+| 9c | Hạnh giữ từ Chương 1 đến 8; cất Chương 8; thêm Sáu từ 3 đến 5 | — | khoảng của Hạnh vẫn được xét, không coi là mất cả khoảng vì một biên ở Lưu trữ |
+| 9d | Bỏ qua mâu thuẫn «chèo đò» với «buôn ghe» ở Chương 2; sau đó dời Chương 7 làm «chèo đò» chồng lên một bản ghi khác ở Chương 9, 10. Hoặc bỏ qua việc mất Chương mở đầu, rồi cất cả Chương kết thúc | — | mở lại. Dời thêm một chỗ mà vẫn đúng những bản ghi đó thì im. Việc đóng từ trước phiếu này: coi căn cứ hôm nay là lúc đóng |
 
 ## Phạm vi sửa
 
 `crates/lilikan-core/src/modules/m03_rel/` (`ranks/`, `skills/`, `direct/`) và bộ thử; `commands/` của `m03_rel`; `crates/lilikan-core/src/foundation/n2_library/review.rs` (việc của bậc, kỹ năng: thêm loại đối tượng cạnh quan hệ); `src-tauri/src/relation.rs`, `library.rs`, `module_hooks.rs`, `main.rs`, `tests/relation.rs`; `docs/phat-trien/sqlite/danh_muc_ma.toml` (một loại sự kiện, và một loại việc nếu loại của P-G13 không dùng chung được), `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (ba lệnh), phiếu cho phép; `app/src/lib/features/review-queue/` (`kinds.ts`, câu dịch); tệp sinh. Không migration.
 
 ## Hợp đồng
+
+- **Ca 9d** (cả dữ kiện, quan hệ, bậc, kỹ năng): `payload` của việc giữ thêm **căn cứ**, là mã các bản ghi đang mâu thuẫn cùng, hoặc mốc đang mất. Căn cứ có thêm phần tử so với lúc tác giả đóng thì mở lại; bớt đi hay như cũ thì để yên. Nay lõi chỉ nhớ loại lý do. Cho phép chạm phần mở việc của `m07_facts/`. Phép so nguyên `payload` lúc nhập gói ([P-G37](P-G37-can-xu-ly-khong-mo-lai-viec-da-xong.md)) phải đọc lại.
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - Lệnh: `rel_chapter_marks_count` { `context_id`, `chapter_id` }; `rel_chapter_marks_move` { `op_id`, `context_id`, `from_chapter_id`, `to_chapter_id` } và `rel_chapter_marks_move_undo` { `op_id`, `target_op_id` }. Gửi lại và Hoàn tác theo cách `rel_transfer` của P-G13: ghi trạng thái trước và sau ở `core_events`.

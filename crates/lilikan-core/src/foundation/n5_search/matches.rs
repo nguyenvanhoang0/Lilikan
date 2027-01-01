@@ -229,6 +229,8 @@ pub(super) struct ResolvedDoc {
     heading: String,
     pub volume_title: Option<String>,
     pub chapter_title: Option<String>,
+    /// Ngôn ngữ của bản dịch trong Chương, trống với mọi Doc khác.
+    pub translation_language: Option<String>,
     content_key: String,
     pub manuscript: Option<Manuscript>,
 }
@@ -313,10 +315,11 @@ fn resolve_doc(
     // Workspace có thể đã đổi bản chính khi Index còn giữ đoạn của revision cũ.
     let result = conn.prepare_cached(&format!(
         "SELECT d.title, v.title, ch.title, r.content_key,
-                CASE WHEN d.doc_kind = 'prose' AND cd.role_code IN ('main', 'part')
+                CASE WHEN d.doc_kind = 'prose' AND cd.role_code IN ('main', 'part', 'translation')
                      THEN cd.chapter_id END,
                 (d.doc_kind = 'prose' AND p.doc_id IS NOT NULL AND cd.chapter_id IS NULL),
-                {DOC_HEADING}
+                {DOC_HEADING},
+                CASE WHEN cd.role_code = 'translation' THEN d.language_tag END
          FROM docs d JOIN doc_heads h USING (doc_id)
          JOIN doc_version_tips t ON (t.context_id, t.doc_id, t.version_id) =
                                    (h.context_id, h.doc_id, h.main_version_id)
@@ -349,6 +352,7 @@ fn resolve_doc(
                 chapter_title: row.get(2)?,
                 content_key: row.get(3)?,
                 heading: row.get(6)?,
+                translation_language: row.get(7)?,
                 manuscript,
             })
         },

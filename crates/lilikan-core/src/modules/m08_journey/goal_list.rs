@@ -1,10 +1,16 @@
 //! Đọc danh sách mục tiêu và quản lý ghim mục tiêu.
 
+use std::collections::HashSet;
+
 use rusqlite::{Connection, params};
 use uuid::Uuid;
 
 use crate::{
-    common::{UtcMs, error::AppError, id::StoryId},
+    common::{
+        UtcMs,
+        error::AppError,
+        id::{StoryId, VolumeId},
+    },
     foundation::n1_vault::storage::DbFile,
 };
 
@@ -59,9 +65,36 @@ pub struct GoalPin {
     pub sort: i64,
 }
 
+/// Truyện đang ở Lưu trữ cùng các Quyển của chúng. Mục tiêu nằm ở kho nhật ký nên phải đọc trước từ Workspace.
+pub(super) struct StoredScopes(HashSet<Uuid>);
+
+impl StoredScopes {
+    /// Phạm vi của mục tiêu có đang ở Lưu trữ theo Truyện không.
+    pub(super) fn hold(&self, scope: GoalScope) -> bool {
+        match scope {
+            GoalScope::All => false,
+            GoalScope::Story(StoryId(id)) | GoalScope::Volume(VolumeId(id)) => self.0.contains(&id),
+        }
+    }
+}
+
 impl Journey<'_> {
+    pub(super) fn stored_scopes(&self) -> Result<StoredScopes, AppError> {
+        self.vault.read(DbFile::Workspace, |conn| {
+            let mut stmt = conn.prepare(
+                "WITH stored AS (SELECT object_id AS id FROM objects
+                                 WHERE kind = 'story' AND lifecycle = 'archived')
+                 SELECT id FROM stored
+                 UNION ALL SELECT volume_id FROM volumes WHERE story_id IN (SELECT id FROM stored)",
+            )?;
+            let ids = stmt.query_map([], |row| uuid_column(row, 0))?;
+            Ok(StoredScopes(ids.collect::<Result<_, _>>()?))
+        })
+    }
+
     /// Đọc mục tiêu theo thời điểm tạo rồi ID, kể cả lúc M8 tắt. `scope` là đúng một Truyện,
-    /// không gồm mục tiêu của Quyển trong Truyện đó; trống là mọi mục tiêu trong kho.
+    /// không gồm mục tiêu của Quyển trong Truyện đó; trống là mọi mục tiêu trong kho. Mục tiêu của Truyện
+    /// đang ở Lưu trữ tạm vắng như mục tiêu ở Lưu trữ, khôi phục Truyện thì có lại (P-G31).
     /// Trả `input.invalid` khi `today` sai dạng.
     pub fn list_goals(
         &self,
@@ -69,6 +102,7 @@ impl Journey<'_> {
         today: &str,
         include_archived: bool,
     ) -> Result<Vec<GoalItem>, AppError> {
+        let stored = self.stored_scopes()?;
         self.vault.read(DbFile::Journal, |conn| {
             validate_day(conn, today, "today")?;
             let mut stmt = conn.prepare(
@@ -81,13 +115,21 @@ impl Journey<'_> {
                 params![scope.map(|story| story.to_bytes()), include_archived],
                 |row| uuid_column(row, 0),
             )?;
-            rows.map(|id| read_item(conn, id?, today)).collect()
+            let mut goals = Vec::new();
+            for id in rows {
+                let goal = read_item(conn, id?, today)?;
+                if include_archived || !stored.hold(goal.scope) {
+                    goals.push(goal);
+                }
+            }
+            Ok(goals)
         })
     }
 
-    /// Đọc ghim mục tiêu theo thứ tự ghim, bỏ qua mục tiêu ở Lưu trữ.
+    /// Đọc ghim mục tiêu theo thứ tự ghim, bỏ qua mục tiêu ở Lưu trữ hoặc của Truyện ở Lưu trữ.
     /// Trả `input.invalid` khi `today` sai dạng.
     pub fn list_pinned_goals(&self, today: &str) -> Result<Vec<GoalPin>, AppError> {
+        let stored = self.stored_scopes()?;
         self.vault.read(DbFile::Journal, |conn| {
             validate_day(conn, today, "today")?;
             let mut stmt = conn.prepare(
@@ -97,14 +139,15 @@ impl Journey<'_> {
                  ORDER BY p.sort, p.target_id",
             )?;
             let rows = stmt.query_map([], |row| Ok((uuid_column(row, 0)?, row.get(1)?)))?;
-            rows.map(|row| {
+            let mut goals = Vec::new();
+            for row in rows {
                 let (id, sort) = row?;
-                Ok(GoalPin {
-                    goal: read_item(conn, id, today)?,
-                    sort,
-                })
-            })
-            .collect()
+                let goal = read_item(conn, id, today)?;
+                if !stored.hold(goal.scope) {
+                    goals.push(GoalPin { goal, sort });
+                }
+            }
+            Ok(goals)
         })
     }
 

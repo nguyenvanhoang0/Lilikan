@@ -19,7 +19,7 @@
 | 4 | `app/src/lib/features/journey/goals.ts` | dòng 1–76 | 1–76 | 412 |
 | 5 | `docs/phieu/P-E07-noi-muc-tieu-viet.md` | dòng 24–70 | 24–70 | 908 |
 | 6 | `src-tauri/src/journal.rs` | dòng 340–440 | 340–440 | 411 |
-| 7 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 1–55 | 1–55 | 229 |
+| 7 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 1–55 | 1–55 | 234 |
 | 8 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 138–156 | 138–156 | 134 |
 | 9 | `docs/phieu/P-B12-noi-bo-ghi-phien-va-trang-thai-khung.md` | dòng 40–80 | 40–80 | 849 |
 | 10 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 128–155 | 128–155 | 148 |
@@ -29,7 +29,7 @@
 | 14 | `src-tauri/src/journal/worker.rs` | dòng 65–80 | 65–80 | 124 |
 | 15 | `src-tauri/src/journal/worker.rs` | dòng 230–258 | 230–258 | 91 |
 | 16 | `app/src/app/today-goal.ts` | dòng 1–56 | 1–56 | 282 |
-| 17 | `app/src/app/StudioStatus.svelte` | dòng 150–185 | 150–185 | 129 |
+| 17 | `app/src/app/StudioStatus.svelte` | dòng 150–185 | 150–185 | 123 |
 
 ## Mục tiêu
 
