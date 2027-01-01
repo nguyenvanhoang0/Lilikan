@@ -45,6 +45,8 @@ const PARTS = new Set([
   "versions",
   "writing-checks",
   "timeline",
+  // Hộp Thêm thuật ngữ dựng trên trang hồ sơ Wiki (P-F76).
+  "translation-term-add",
   "wiki-edit",
   "wiki-new",
   "wiki-profile",

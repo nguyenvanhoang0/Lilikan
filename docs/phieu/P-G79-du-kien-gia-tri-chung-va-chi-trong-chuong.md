@@ -27,7 +27,7 @@
 | 12 | `crates/lilikan-core/src/modules/m07_facts/tests/states/many_cases.rs` | dòng 405–425 | 405–425 | 76 |
 | 13 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 10–20 | 10–20 | 40 |
 | 14 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 5–15 | 5–15 | 49 |
-| 15 | `src-tauri/src/module_hooks.rs` | dòng 25–35 | 25–35 | 57 |
+| 15 | `src-tauri/src/module_hooks.rs` | dòng 25–35 | 25–35 | 56 |
 
 ## Mục tiêu
 

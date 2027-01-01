@@ -196,8 +196,8 @@
   const savedByRev = new Map<string, DocContent>();
   // Đang chờ lượt lưu của lệnh sao chép: chưa bỏ bản cũ.
   let holdingSaved = false;
-  // Ngôn ngữ Doc chưa có trong `EdDocOpenRes`; tạm dùng ngôn ngữ giao diện (câu hỏi ở Bàn giao P-B10).
-  const lang = pageLanguage();
+  // Ngôn ngữ của chính bài, không phải của giao diện: bản dịch tiếng Anh đếm và tìm từ lặp theo tiếng Anh (P-F79).
+  const lang = $derived(opened?.language_tag ?? pageLanguage());
 
   // Điểm khởi động chỉ dùng cho lượt mở đầu của khung.
   const startup = untrack(() => resume);

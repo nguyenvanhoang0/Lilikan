@@ -21,7 +21,8 @@ use crate::{
     },
 };
 
-/// Tạo bản dịch trống cạnh bản gốc, cùng Quyển, đã gắn đúng mốc nguồn. `op_id` là ID Doc: gửi lại trả
+/// Tạo bản dịch trống đã gắn đúng mốc nguồn: bản gốc ở Chương thì bản dịch vào chính Chương đó, bản gốc là
+/// Bản thảo thì bản dịch là Bản thảo cùng Quyển. `op_id` là ID Doc: gửi lại trả
 /// kết quả cũ, không gắn lại dù nguồn nay đã đổi; dùng cho ngữ cảnh, ngôn ngữ khác hoặc cho Doc không
 /// phải bản dịch trả `conflict.state`. Bản gốc thiếu trả `notfound.*`, trùng ngôn ngữ hoặc sai mốc trả
 /// `input.invalid`, tắt tính năng trả `module.off`. Lỗi ở bước nào cũng không để lại Doc.
@@ -71,6 +72,7 @@ pub fn create_translation(
         let source_binding_id = bind_source(
             tx,
             &SetSourceReq {
+                op_id: req.op_id,
                 context_id: context,
                 translated_doc_id: doc_id,
                 translated_version_id: version_id,
@@ -91,6 +93,7 @@ pub fn create_translation(
 }
 
 /// Kết quả của lượt đã ghi. Liên kết đầu tiên của Doc là liên kết lượt đó tạo, dù nay còn hiệu lực hay không.
+/// Đầu tiên theo thứ tự ghi, không theo giờ: đồng hồ máy có thể lùi giữa hai lần gắn.
 fn recorded(
     conn: &Connection,
     req: &CreateTranslationReq,
@@ -111,7 +114,7 @@ fn recorded(
             "SELECT s.translated_version_id, s.source_binding_id
              FROM tr_sources s JOIN doc_heads h ON h.context_id = s.context_id AND h.doc_id = s.translated_doc_id
              WHERE s.context_id = ?1 AND s.translated_doc_id = ?2
-             ORDER BY s.confirmed_utc_ms, s.rowid LIMIT 1",
+             ORDER BY s.rowid LIMIT 1",
             params![req.context_id.to_bytes(), doc_id.to_bytes()],
             |row| Ok((Uuid::from_bytes(row.get(0)?), Uuid::from_bytes(row.get(1)?))),
         )

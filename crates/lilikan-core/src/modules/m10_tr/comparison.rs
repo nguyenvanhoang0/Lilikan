@@ -19,13 +19,16 @@ use crate::{
 };
 
 // Cột 0 là phiên bản dịch, cột 1–14 cho `read_binding`. Hai danh sách đọc chung để trạng thái không lệch nhau.
+// So chữ chứ không so mã mốc: gõ rồi xóa có mốc mới nhưng không có gì phải rà. Mốc đã mất thì coi là khác.
+// Cột 8 trống khi phiên bản nguồn không còn đầu.
 const BINDING_COLUMNS: &str =
     "dv.version_id, s.source_binding_id, s.source_doc_id, s.source_revision_id,
-    s.external_source_ref, sv.version_id, sv.version_no, sv.label, tip.revision_id,
+    s.external_source_ref, sv.version_id, sv.version_no, sv.label,
+    CASE WHEN tip.revision_id IS NOT NULL THEN compared.content_key IS NOT source_now.content_key END,
     COALESCE(o.lifecycle = 'active' AND o.presence = 'present'
         AND version_object.lifecycle = 'active' AND version_object.presence = 'present', 0),
     v.review_id, v.source_revision_id, v.translated_revision_id, v.reviewed_utc_ms,
-    v.translated_revision_id <> translated_tip.revision_id";
+    translated_then.content_key IS NOT translated_now.content_key";
 const BINDING_JOINS: &str = "JOIN doc_versions dv ON dv.doc_id = translated_tip.doc_id AND dv.version_id = translated_tip.version_id
     LEFT JOIN tr_sources s ON s.context_id = translated_tip.context_id AND s.translated_doc_id = dv.doc_id
         AND s.translated_version_id = dv.version_id AND s.active = 1
@@ -37,7 +40,12 @@ const BINDING_JOINS: &str = "JOIN doc_versions dv ON dv.doc_id = translated_tip.
         AND tip.version_id = r.version_id
     LEFT JOIN tr_reviews v ON v.review_id = (
         SELECT review_id FROM tr_reviews WHERE source_binding_id = s.source_binding_id
-        ORDER BY write_order DESC, review_id DESC LIMIT 1)";
+        ORDER BY write_order DESC, review_id DESC LIMIT 1)
+    LEFT JOIN doc_revisions compared ON compared.doc_id = s.source_doc_id
+        AND compared.revision_id = COALESCE(v.source_revision_id, s.source_revision_id)
+    LEFT JOIN doc_revisions source_now ON source_now.revision_id = tip.revision_id
+    LEFT JOIN doc_revisions translated_then ON translated_then.revision_id = v.translated_revision_id
+    LEFT JOIN doc_revisions translated_now ON translated_now.revision_id = translated_tip.revision_id";
 
 /// Liệt kê phiên bản theo thứ tự tăng dần, kể cả bản chưa gắn nguồn và khi tính năng tắt.
 /// Doc dịch thiếu hoặc đã lưu trữ trả `notfound.*`; nguồn thiếu được báo trong từng phiên bản.
@@ -104,8 +112,6 @@ pub(super) fn read_translations(
              JOIN docs d ON d.doc_id = h.doc_id
              JOIN objects translated ON translated.object_id = d.doc_id
              {BINDING_JOINS}
-             LEFT JOIN doc_revisions compared ON compared.doc_id = s.source_doc_id
-                 AND compared.revision_id = COALESCE(v.source_revision_id, s.source_revision_id)
              WHERE h.context_id = ?1 AND s.source_doc_id = ?2
                AND translated.lifecycle = 'active' AND translated.presence = 'present'
              ORDER BY d.language_tag, d.title, d.doc_id"
@@ -199,7 +205,8 @@ fn read_binding(row: &Row<'_>, source_binding_id: Uuid) -> Result<ActiveSource, 
         }),
         None => None,
     };
-    let tip: Option<[u8; 16]> = row.get(8)?;
+    // Lượt rà chỉ dời mốc so. `reference` vẫn là mốc bản này được dịch từ đó.
+    let source_changed: Option<bool> = row.get(8)?;
     let available: bool = row.get(9)?;
     let review = match row.get(10)? {
         Some(review_id) => Some(SourceReview {
@@ -211,19 +218,10 @@ fn read_binding(row: &Row<'_>, source_binding_id: Uuid) -> Result<ActiveSource, 
         }),
         None => None,
     };
-    let status = match (&reference, tip, available) {
+    let status = match (&reference, source_changed, available) {
         (SourceReference::External(_), _, _) => None,
-        (SourceReference::Revision { revision_id, .. }, Some(tip), true) => {
-            // Lượt rà chỉ dời mốc so. `reference` vẫn là mốc bản này được dịch từ đó.
-            let compared = review
-                .as_ref()
-                .map_or(revision_id, |review| &review.source_revision_id);
-            Some(if compared.as_bytes() == &tip {
-                SourceStatus::Current
-            } else {
-                SourceStatus::NeedsReview
-            })
-        }
+        (SourceReference::Revision { .. }, Some(false), true) => Some(SourceStatus::Current),
+        (SourceReference::Revision { .. }, Some(true), true) => Some(SourceStatus::NeedsReview),
         _ => Some(SourceStatus::SourceMissing),
     };
     Ok(ActiveSource {

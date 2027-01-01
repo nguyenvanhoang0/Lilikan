@@ -218,6 +218,8 @@ graph LR
 | 5 | [P-G98](../phieu/P-G98-ngung-tay-bao-lau-thi-thoi-tinh.md) | Ngừng tay 3 phút, chỉnh được (thêm 1/1, trước beta) | P-F51 |
 | 3 | [P-G99](../phieu/P-G99-tim-kiem-khop-ten-khong-che-ket-qua.md) | Tìm kiếm: khớp tên không che kết quả (thêm 1/1) | P-G08 |
 | 5 | [P-K29](../phieu/P-K29-goi-khong-sot-bang.md) | Gói không sót bảng (thêm 1/1) | — |
+| 5 | [P-C50](../phieu/P-C50-don-sau-cac-dot-01-01.md) | Dọn sau các đợt 1/1 (thêm 1/1) | P-A90, P-G82, P-F98, P-G84 |
+| 6 | [P-K30](../phieu/P-K30-kiem-goi-theo-luong.md) | Kiểm gói theo luồng (thêm 1/1) | P-A90, P-C30 |
 | 3 | [P-K01](../phieu/P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | P-M85 |
 | 3 | [P-K02](../phieu/P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở giữa Chương, gắn đoạn văn (lõi) | P-G36, P-M85 |
 | 6 | [P-K23](../phieu/P-K23-nguon-cua-du-kien.md) | Nguồn của dữ kiện (lõi và lệnh) (tách 30/12) | P-K20, P-E43, P-M85 |
