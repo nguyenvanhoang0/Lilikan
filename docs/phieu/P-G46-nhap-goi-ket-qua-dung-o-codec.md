@@ -109,4 +109,5 @@ Máy bàn đã gộp «Lão Lục» vào «Ông Sáu». Chiều nay nhập lại
   1. `import-source.ts` ngắn còn 186 dòng nên hàng 2 Mục lục đọc của [P-G76](P-G76-kiem-cheo-luc-nhap-cho-menh-de-va-ban-dich.md) (dòng 100–308) trỏ ra ngoài tệp và `check_phieu_doc.py` đỏ. PR này không được sửa phiếu khác: TL đổi thành dòng 88–186 giúp.
   2. Loại cảnh của Timeline (`tl_scene_type`) cũng không có dòng ở `objects` nên lượt nhập nào cũng ghi «đã lấy». M4 ngoài phạm vi; có cần phiếu dùng `already_stored` không?
   3. Ý tưởng, cảnh, quan hệ chưa có `item_title`, màn dùng tên lúc xem trước. Đủ chưa?
+- **Kiểm:** đủ bộ ở `AGENTS.md`, chỉ đỏ `check_phieu_doc.py` vì Câu hỏi 1. Ca màn nhập mới, đã đổi: 10/10.
 - **Tiêu hao:** không đo được hạn mức; một phiên.
