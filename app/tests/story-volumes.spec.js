@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 // Bất biến, mỗi bất biến một ca:
 //   B20-1 bộ chọn Cột / Lưới chỉ hiện khi Truyện có Quyển, mặc định Cột; đổi Lưới rồi về Cột giữ trạng thái
 //         mở / thu của từng Quyển; kiểu xem giữ trong lần chạy, tải lại về Cột (Đã chốt "Nơi nhớ kiểu xem");
-//   B20-2 "+ Chương cuối Quyển N" tạo Chương có `volume_id` của đúng Quyển thứ N rồi mở trình viết;
+//   B20-2 "+ Chương mới ở cuối Quyển N" tạo Chương có `volume_id` của đúng Quyển thứ N rồi mở trình viết;
 //   B20-3 bàn phím tới bộ chọn bằng Tab, đổi bằng mũi tên; bìa nhỏ và bìa thẻ có tên đọc được;
 //   B20-4 bìa Quyển (thẻ Lưới và bìa nhỏ Cột) giữ đúng 2:3 với mọi độ dài tên Quyển và tên Truyện; chữ dài
 //         bị cắt trên bìa, tên đầy đủ vẫn đọc được qua tên truy cập của bìa (C2 duyệt vòng 1 #116).
@@ -220,7 +220,7 @@ test("B20-1 view choice shows only with volumes and keeps each volume open or cl
 
   await storyWithVolumes(page, ["Mùa nước", "Bến cũ", ""]);
   await expect(viewChoice(page)).toBeVisible();
-  await expect(page.getByRole("radio", { name: "Cột" })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "Danh sách" })).toBeChecked();
   await expect(article.locator("details")).toHaveCount(3);
   await expect(article.locator("details[open]")).toHaveCount(3);
 
@@ -242,7 +242,7 @@ test("B20-1 view choice shows only with volumes and keeps each volume open or cl
     "Quyển 3 · chưa đặt tên",
   );
 
-  await page.getByRole("radio", { name: "Cột" }).check();
+  await page.getByRole("radio", { name: "Danh sách" }).check();
   const details = article.locator("details");
   await expect(details).toHaveCount(3);
   await expect(details.nth(0)).toHaveAttribute("open", "");
@@ -256,12 +256,12 @@ test("B20-1 view choice shows only with volumes and keeps each volume open or cl
   await expect(page.getByRole("radio", { name: "Lưới" })).toBeChecked();
   await expect(volumeCards(page)).toHaveCount(3);
   await page.reload();
-  await expect(page.getByRole("radio", { name: "Cột" })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "Danh sách" })).toBeChecked();
 });
 
 for (const [view, number] of [
   ["Lưới", 2],
-  ["Cột", 3],
+  ["Danh sách", 3],
 ]) {
   test(`B20-2 new chapter at the end of volume ${number} in ${view} belongs to that volume and opens the writer`, async ({
     page,
@@ -273,7 +273,7 @@ for (const [view, number] of [
     ]);
     await page.getByRole("radio", { name: view }).check();
     await page
-      .getByRole("button", { name: `+ Chương cuối Quyển ${number}` })
+      .getByRole("button", { name: `+ Chương mới ở cuối Quyển ${number}` })
       .click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Chương chưa đặt tên",
@@ -310,7 +310,7 @@ test("B20-3 keyboard reaches the view choice and covers have readable names", as
     article.getByRole("link", { name: "Mở trang Quyển 2", exact: true }),
   ).toHaveAttribute("href", new RegExp(`${ids[1]}$`));
 
-  await page.getByRole("button", { name: "Chương mới" }).focus();
+  await page.getByRole("button", { name: "Chương mới", exact: true }).focus();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "+ Bản thảo" })).toBeFocused();
   // Hàng tab của trang Truyện, rồi nội dung tab (phiếu P-F18).
@@ -323,7 +323,7 @@ test("B20-3 keyboard reaches the view choice and covers have readable names", as
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Quyển mới" })).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("radio", { name: "Cột" })).toBeFocused();
+  await expect(page.getByRole("radio", { name: "Danh sách" })).toBeFocused();
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("radio", { name: "Lưới" })).toBeChecked();
   await expect(page.getByRole("radio", { name: "Lưới" })).toBeFocused();

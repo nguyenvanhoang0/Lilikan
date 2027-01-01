@@ -18,7 +18,7 @@ const notice = (page) => page.locator("[data-resume-notice]");
 const bar = (page) => page.locator("[data-status-bar]");
 const save = (page) => page.locator("[data-status-save]");
 const item = (page, id) => page.locator(`[data-status-item="${id}"]`);
-const more = (page) => button(bar(page), "Mục chưa đủ chỗ");
+const more = (page) => button(bar(page), "Các mục khác");
 const marked = (page) => page.locator("[data-highlighted]");
 const ipcOf = (page) => sampleIpc(page.evaluate.bind(page));
 const lost = (code) => ({ code, retry: false, detail: null, fields: null });
@@ -115,7 +115,7 @@ test("P-F20 row 1: the notice goes away with the first save and stays away acros
   await newChapter(page, "Bến đợi", "Nước lên chậm.");
   await loseResume(page, { fallback: "nearest_paragraph" });
   await reopen(page);
-  await expect(notice(page)).toContainText("chỗ gần nhất còn đúng");
+  await expect(notice(page)).toContainText("đoạn gần nhất còn lại");
   // Chỉ đọc, đổi tab qua lại: dải còn nguyên.
   const tabs = page
     .getByRole("tablist", { name: "Tab soạn thảo" })
@@ -404,7 +404,7 @@ for (const readOnly of [false, true])
     });
     await putArchive(page, secondPage("ch12"));
     await reopen(page, readOnly ? "/?vault=read-only" : "/");
-    await expect(notice(page)).toContainText("đang ở Lưu trữ nên mở");
+    await expect(notice(page)).toContainText("đã vào Lưu trữ nên Lilikan mở");
     await button(notice(page), "Xem trong Lưu trữ").press("Enter");
     await expect(marked(page)).toHaveCount(1);
     await expect(marked(page)).toContainText("Chương 12 · Bến đợi");

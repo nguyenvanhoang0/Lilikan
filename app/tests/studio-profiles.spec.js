@@ -333,7 +333,7 @@ test("case 7: a narrow window asks first, and the new tab shows the profile", as
     name: "Không đủ chỗ để mở thêm khung",
   });
   await expect(asked).toContainText(
-    "Vùng viết hiện tại không đủ rộng cho khung phụ.",
+    "Vùng viết hiện tại không đủ rộng cho khung Phụ.",
   );
   await page.keyboard.press("Escape");
   await expect(asked).toHaveCount(0);

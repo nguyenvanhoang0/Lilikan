@@ -436,9 +436,9 @@ test("the expected Chapter length shows in the column, and the status bar item o
   await expect(checks(page).locator(".bar")).toBeVisible();
   await button(page, "Kiểm tra").click();
   await expect(checks(page)).toHaveCount(0);
-  await showStatusItem(page, "Độ dài chương dự kiến");
+  await showStatusItem(page, "Độ dài Chương dự kiến");
   const goal = page.locator('[data-status-item="chapter_goal"]');
-  await expect(goal).toHaveText("Độ dài 10 %");
+  await expect(goal).toHaveText("10 % độ dài dự kiến");
   await expect(goal.getByRole("button")).toHaveAttribute(
     "title",
     "200 / 2.000 tiếng · độ dài Chương dự kiến",

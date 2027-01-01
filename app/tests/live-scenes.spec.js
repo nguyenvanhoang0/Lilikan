@@ -490,7 +490,7 @@ test("a read-only vault shows scenes and has no command that writes", async ({
   await text(page).evaluate((root) => {
     document.getSelection().selectAllChildren(root);
   });
-  await expect(bar(page).getByRole("button")).toHaveText(["Chép"]);
+  await expect(bar(page).getByRole("button")).toHaveText(["Sao chép"]);
 });
 
 test("drafts explain why they have no scenes", async ({ page }) => {

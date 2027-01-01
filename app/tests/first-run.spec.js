@@ -76,7 +76,7 @@ test("P-E78 an empty library offers the two ways in, by keyboard (8)", async ({
   await page.addInitScript(installSampleHook);
   await page.goto("/?vault=first-run&sample=empty&backup-found=library");
   const ipc = sampleIpc(page.evaluate.bind(page));
-  const elsewhere = button(page, "Đã có truyện ở máy khác?");
+  const elsewhere = button(page, "Đã có Truyện ở máy khác?");
   await elsewhere.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("menuitem")).toHaveText([
@@ -103,7 +103,7 @@ test("P-E78 opening another vault from an empty library lands in its library (8)
   page,
 }) => {
   await page.goto("/?vault=first-run&sample=empty");
-  await button(page, "Đã có truyện ở máy khác?").click();
+  await button(page, "Đã có Truyện ở máy khác?").click();
   await page.getByRole("menuitem", { name: "Mở kho…" }).click();
   await expect(title(page)).toBeVisible();
   await expect(place(page)).toBeVisible();
@@ -115,7 +115,7 @@ test("P-E78 a library with content does not offer the ways in (8)", async ({
 }) => {
   await page.goto("/?vault=first-run");
   await expect(place(page)).toBeVisible();
-  await expect(button(page, "Đã có truyện ở máy khác?")).toHaveCount(0);
+  await expect(button(page, "Đã có Truyện ở máy khác?")).toHaveCount(0);
 });
 
 test("P-E78 the same-drive line starts on the third day and replaces the vault line (9, 11)", async ({

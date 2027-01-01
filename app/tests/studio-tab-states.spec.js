@@ -112,27 +112,27 @@ test("row 1: a layout that does not fit says which way the window is short", asy
     "Bố cục của tab: Hai cột",
   );
   await layoutButton(page).click();
-  for (const name of ["Một lớn, hai chồng", "Hai trên, một dưới"])
+  for (const name of ["Một lớn, hai nhỏ xếp chồng", "Hai trên, một dưới"])
     await expect(layoutItem(page, name)).toHaveAccessibleDescription(
       "Cần cửa sổ cao hơn",
     );
   await expect(layoutItem(page, "Ba cột")).toHaveAccessibleDescription("");
-  await layoutItem(page, "Một lớn, hai chồng").click();
+  await layoutItem(page, "Một lớn, hai nhỏ xếp chồng").click();
   await expect(layoutButton(page)).toHaveAccessibleName(
-    "Bố cục của tab: Một lớn, hai chồng, đang hiện Hai cột",
+    "Bố cục của tab: Một lớn, hai nhỏ xếp chồng, đang hiện Hai cột",
   );
 
   await page.setViewportSize({ width: 900, height: 560 });
   await layoutButton(page).click();
   await expect(
-    layoutItem(page, "Một lớn, hai chồng"),
+    layoutItem(page, "Một lớn, hai nhỏ xếp chồng"),
   ).toHaveAccessibleDescription("Cần cửa sổ lớn hơn");
   await page.keyboard.press("Escape");
 
   // Đủ chỗ lại thì bố cục đã chọn hiện ra, chữ báo hết.
   await page.setViewportSize({ width: 1700, height: 900 });
   await expect(layoutButton(page)).toHaveAccessibleName(
-    "Bố cục của tab: Một lớn, hai chồng",
+    "Bố cục của tab: Một lớn, hai nhỏ xếp chồng",
   );
 });
 
@@ -334,13 +334,13 @@ test("rows 5 and 6: commands that cannot run are hidden, or say why", async ({
   await page.keyboard.press("Escape");
   await expect(button(side, "Sửa ở đây")).toHaveAttribute(
     "title",
-    "Nhận quyền sửa (Ctrl+Shift+E)",
+    "Chuyển quyền sửa sang khung này (Ctrl+Shift+E)",
   );
 
   await reopen(page, "?vault=read-only");
   await pickLayout(page, "Hai cột");
   await emptyCell(page).getByRole("button", { name: /Một$/ }).click();
-  const reason = "Kho đang mở chỉ để đọc nên không sửa được ở đây";
+  const reason = "Kho đang mở chỉ đọc nên không sửa được ở đây";
   for (const name of ["Sửa ở đây", "Đưa vào khung Chính"]) {
     await expect(button(side, name)).toBeDisabled();
     await expect(button(side, name)).toHaveAttribute("title", reason);

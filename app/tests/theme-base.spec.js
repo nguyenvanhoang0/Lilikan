@@ -77,7 +77,7 @@ test.describe("at 125 % scaling", () => {
           };
         }),
       );
-    for (const state of ["Phóng to", "Thu gọn"]) {
+    for (const state of ["Phóng to", "Về cỡ cũ"]) {
       const all = await shapes();
       expect(all).toHaveLength(3);
       for (const shape of all) {

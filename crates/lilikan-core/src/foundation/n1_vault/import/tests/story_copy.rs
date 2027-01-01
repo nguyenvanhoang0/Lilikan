@@ -93,7 +93,7 @@ fn seed(volume: bool, rich: bool) -> Story {
     v.write(DbFile::Workspace, |tx| {
         tx.execute(
             "INSERT INTO work_progress
-             SELECT randomblob(16), context_id, ?1, 'vi', 'draft_done', doc_id, working_revision_id, 4, NULL
+             SELECT randomblob(16), context_id, ?1, 'vi', 'draft_done', doc_id, working_revision_id, 4, NULL, NULL
              FROM doc_heads WHERE doc_id = ?2",
             params![a.chapter_id.0.as_bytes(), a.doc_id.0.as_bytes()],
         )?;

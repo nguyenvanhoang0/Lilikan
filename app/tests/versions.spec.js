@@ -544,7 +544,7 @@ test("a version created in the large window is in the column too", async ({
   await field.fill("Từ cửa sổ lớn");
   await field.press("Enter");
   await expect(big).toContainText("Từ cửa sổ lớn");
-  await button(big, "Đóng về bảng").click();
+  await button(big, "Về bảng bên cạnh").click();
   await expect(panel).toContainText("Từ cửa sổ lớn");
 });
 

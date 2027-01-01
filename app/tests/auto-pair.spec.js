@@ -836,5 +836,8 @@ test("the brackets button takes the same signs off again and says how to type th
     page
       .locator("[data-selection-bar]")
       .getByRole("button", { name: "Ngoặc", exact: true }),
-  ).toHaveAttribute("title", 'Gõ ( [ " khi đang bôi chữ');
+  ).toHaveAttribute(
+    "title",
+    'Bọc chữ đang bôi trong ngoặc. Gõ ( [ " cũng được.',
+  );
 });

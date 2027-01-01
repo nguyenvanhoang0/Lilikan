@@ -65,7 +65,7 @@ async function write(page) {
 async function showTime(page) {
   await button(page, "Mục trên thanh trạng thái").click();
   await page
-    .getByRole("menuitemcheckbox", { name: "Lần sao lưu", exact: true })
+    .getByRole("menuitemcheckbox", { name: "Sao lưu gần nhất", exact: true })
     .click();
 }
 
@@ -81,7 +81,7 @@ test("ca 1, 3, 7, 12: a lost drive shows at once, explains itself, and clears af
     error: LOST,
     unreadable: true,
   });
-  // Mục «Lần sao lưu» mặc định tắt: câu lỗi vẫn hiện, không phải rời trang.
+  // Mục «Sao lưu gần nhất» mặc định tắt: câu lỗi vẫn hiện, không phải rời trang.
   await expect(error(page)).toHaveText("Sao lưu lỗi");
   await expect(time(page)).toHaveCount(0);
 
@@ -197,7 +197,7 @@ test("ca 8: no destination and a missing vault folder are not failures", async (
   await expect(editor(page)).toBeVisible();
   await expect(error(page)).toHaveCount(0);
   await link(page, "Thư viện").click();
-  await expect(notice(page)).toContainText("nên chưa có bản sao lưu.");
+  await expect(notice(page)).toContainText("nên Lilikan không sao lưu vào đó.");
 });
 
 test("ca 8: a paused vault keeps the known failure quiet", async ({ page }) => {

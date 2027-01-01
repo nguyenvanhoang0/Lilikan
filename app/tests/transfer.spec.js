@@ -159,7 +159,7 @@ test.describe("import", () => {
       main.getByRole("listitem").filter({ visible: true }),
     ).toHaveText([
       /^\s*Chương:\s*134 trong gói, 12 mới\s*$/,
-      /^\s*Wiki:\s*5 trong gói, 2 mới\s*$/,
+      /^\s*Hồ sơ:\s*5 trong gói, 2 mới\s*$/,
       /^\s*14\s*mục mới\s*$/,
       /^\s*120\s*trùng hệt, dùng lại\s*$/,
       /^\s*4\s*khác nhau, cần chọn\s*$/,
@@ -181,10 +181,10 @@ test.describe("import", () => {
     for (const name of ["Giữ bản trong kho", "Nhận bản trong gói"])
       await expect(applyAll(page, name)).not.toBeChecked();
     await expect(table(page)).toContainText(
-      /Trong kho sửa hôm nay 11:42 · trong gói sửa 05\/12/,
+      /Trong kho sửa hôm nay 11:42 · trong gói sửa 05\/12 18:02/,
     );
     await expect(table(page)).toContainText(
-      "Wiki Dùng chung · đang dùng ở: Mùa gió chướng, Đồ ma lệnh",
+      "Hồ sơ Dùng chung · đang dùng ở: Mùa gió chướng, Đồ ma lệnh",
     );
   });
 
@@ -280,7 +280,7 @@ test.describe("import", () => {
     await expect(card(page)).toContainText("Xong · 15 mục");
     // Khung thôi mời chọn và nêu kết quả (HD-264).
     await expect(heading(page)).toHaveText("Đã nhập 15 mục");
-    await expect(page.getByRole("main")).toContainText("12 Chương · 3 Wiki");
+    await expect(page.getByRole("main")).toContainText("12 Chương · 3 hồ sơ");
     await button(card(page), "Đóng").click();
     await expect(card(page)).toHaveCount(0);
     await button(page.getByRole("main"), "Đóng").click();

@@ -525,8 +525,8 @@ for (const [label, first] of [
 
 for (const [result, parent, label] of [
   [error("vault.locked", true), false, "Mở thư mục kho"],
-  [opened(false), true, "Mở thư mục cha"],
-  [error("vault.not_found", false), true, "Mở thư mục cha"],
+  [opened(false), true, "Mở nơi từng đặt kho"],
+  [error("vault.not_found", false), true, "Mở nơi từng đặt kho"],
 ]) {
   test(`B22 ${result.code ?? result.status} opens an Explorer directory for the attempted vault`, async ({
     page,
@@ -586,7 +586,7 @@ test("B36 4c after selecting a missing vault focuses Open another vault", async 
   await expect(pick).toBeFocused();
   await expect(pick).toHaveClass(/\bprimary\b/);
   await page.keyboard.press("Tab");
-  await expect(button(page, "Mở thư mục cha")).toBeFocused();
+  await expect(button(page, "Mở nơi từng đặt kho")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect
     .poll(() => page.evaluate(() => window.folderRequests))
@@ -603,14 +603,14 @@ test("B36 4c cancellation preserves the attempted vault and restores focus", asy
   await pick.press("Enter");
   await expect(pick).toHaveAttribute("aria-busy", "true");
   await page.keyboard.press("Tab");
-  await expect(button(page, "Mở thư mục cha")).toBeFocused();
+  await expect(button(page, "Mở nơi từng đặt kho")).toBeFocused();
   await page.evaluate(() => window.finishVaultPicker());
   await expect(pick).toBeFocused();
   await expect(pick).toBeEnabled();
   await expect(missingHeading(page)).toBeVisible();
   await expect(page.getByText(attempted, { exact: true })).toBeVisible();
   expect(await page.evaluate(() => window.vaultRequests)).toHaveLength(1);
-  await button(page, "Mở thư mục cha").click();
+  await button(page, "Mở nơi từng đặt kho").click();
   await expect
     .poll(() => page.evaluate(() => window.folderRequests))
     .toEqual(["pick", { vault_folder: attempted, parent: true }]);
@@ -628,7 +628,7 @@ test("B36 4c owns the open attempt while the picker is pending", async ({
     { holdPicker: true, resumePoint: savedResume },
   );
   const pick = button(page, "Mở kho khác…");
-  const showParent = button(page, "Mở thư mục cha");
+  const showParent = button(page, "Mở nơi từng đặt kho");
   await pick.press("Enter");
   await expect(pick).toHaveAttribute("aria-busy", "true");
   await expect(showParent).toBeDisabled();
@@ -685,7 +685,7 @@ for (const [result, heading] of [
         requests[1],
       ]);
     } else {
-      await button(page, "Mở thư mục cha").click();
+      await button(page, "Mở nơi từng đặt kho").click();
       await expect
         .poll(() => page.evaluate(() => window.folderRequests))
         .toEqual(["pick", { vault_folder: other, parent: true }]);
@@ -966,7 +966,7 @@ for (const [name, result, primary] of [
         const mark = main.locator("[data-vault-badge]");
         const actions = main.locator("[data-vault-actions]");
         const action = button(page, primary);
-        const link = button(page, "Mở thư mục cha");
+      const link = button(page, "Mở nơi từng đặt kho");
         await expect(action).toBeFocused();
         const [nav, content, badge, heading, row, control, footer] =
           await Promise.all(
@@ -1002,10 +1002,15 @@ for (const [name, result, primary] of [
         }
         expect(footer.x).toBe(row.x);
         if (result.status === "opened") {
-          // Liên kết phụ «Mở kho khác…» nối cùng dòng, không tràn ở cửa sổ hẹp.
+        // Liên kết phụ «Mở kho khác…» nối cùng dòng; cửa sổ hẹp không đủ chỗ thì xuống dòng, không tràn.
           const other = await button(page, "Mở kho khác…").boundingBox();
-          expect(other.y).toBe(footer.y);
+        if (other.y === footer.y) {
           expect(other.x).toBeGreaterThan(footer.x + footer.width);
+        } else {
+          expect(width).toBe(360);
+          expect(other.x).toBe(footer.x);
+          expect(other.y).toBeGreaterThanOrEqual(footer.y + footer.height);
+        }
           expect(other.x + other.width).toBeLessThanOrEqual(width - 32);
         }
         if (result.status === "opened") {
@@ -1536,7 +1541,7 @@ test("P-E71 says when the folder holds packages of another vault (10)", async ({
   );
   await button(page, "Mở kho…").click();
   await expect(asked(page, FOUND)).toContainText(
-    "còn gói của kho khác. Đây là gói mới nhất đọc được.",
+    "còn có bản sao lưu của kho khác. Đây là bản mới nhất đọc được.",
   );
   // Gói cũ không ghi số Truyện: chỉ nêu ngày.
   await expect(asked(page, FOUND)).toContainText("Bản mới nhất sao lưu lúc");
@@ -1654,7 +1659,7 @@ test("P-E75 the closed screen says where the text is and what the folder holds",
   await expect(closedHeading(page)).toBeVisible();
   await expect(
     page.getByText(
-      "Lilikan giữ bản đang viết trên máy này. Thư mục kho là nơi đặt bộ tệp mang đi được của bạn. Chọn thư mục kho có sẵn, hoặc tạo kho mới ở chỗ bạn muốn.",
+      "Lilikan giữ bản đang viết trên máy này. Thư mục kho là nơi đặt bộ tệp của bạn, chép sang máy khác được. Chọn thư mục kho có sẵn, hoặc tạo kho mới ở chỗ bạn muốn.",
       { exact: true },
     ),
   ).toBeVisible();
@@ -1790,11 +1795,11 @@ const firstError = (page) => page.locator("[data-first-vault-error]");
 for (const [code, reason] of [
   [
     "io.permission",
-    "Máy không cho Lilikan tạo thư mục trong Documents hay thư mục người dùng.",
+    "Máy không cho Lilikan tạo thư mục trong Documents hay trong thư mục cá nhân của bạn.",
   ],
   [
     "io.unreadable",
-    "Documents và thư mục người dùng đang được đồng bộ hoặc không ghi được.",
+    "Documents và thư mục cá nhân của bạn đang được OneDrive hoặc Dropbox đồng bộ, hoặc không ghi được, nên Lilikan không đặt kho ở đó.",
   ],
   [
     "conflict.state",

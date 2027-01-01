@@ -56,11 +56,11 @@ test("B23-1 frame controls are named by state and stay out of the Tab order", as
       .evaluateAll((buttons) =>
         buttons.map((button) => button.getAttribute("aria-label")),
       );
-  expect(await names()).toEqual(["Ẩn", "Phóng to", "Đóng"]);
+  expect(await names()).toEqual(["Thu xuống thanh tác vụ", "Phóng to", "Đóng"]);
   await group.getByRole("button", { name: "Phóng to" }).click();
-  expect(await names()).toEqual(["Ẩn", "Thu gọn", "Đóng"]);
-  await group.getByRole("button", { name: "Thu gọn" }).click();
-  expect(await names()).toEqual(["Ẩn", "Phóng to", "Đóng"]);
+  expect(await names()).toEqual(["Thu xuống thanh tác vụ", "Về cỡ cũ", "Đóng"]);
+  await group.getByRole("button", { name: "Về cỡ cũ" }).click();
+  expect(await names()).toEqual(["Thu xuống thanh tác vụ", "Phóng to", "Đóng"]);
 
   // Đi hết vòng Tab của trang (quay về điểm đầu): focus không lần nào vào nhóm nút cửa sổ.
   await page.locator("body").focus();
@@ -250,7 +250,7 @@ for (const screen of screens) {
         // Phóng to: không chừa lề phải (A19 mục 1, Mép màn hình).
         await controls(page).getByRole("button", { name: "Phóng to" }).click();
         await expect(
-          controls(page).getByRole("button", { name: "Thu gọn" }),
+        controls(page).getByRole("button", { name: "Về cỡ cũ" }),
         ).toBeVisible();
         await expectFlush();
       },

@@ -251,8 +251,12 @@ pub struct PubRecordAddManyReq {
     pub language_tag: String,
     pub target_id: Uuid,
     pub items: Vec<PubRecordItem>,
+    /// Bản cập nhật của các Chương **đã có** lần đăng ở đích. Vắng hoặc `false` là lượt đăng Chương mới.
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_update: Option<bool>,
 }
-/// Chương đã có lần đăng ở đích.
+/// Chương vướng: đã có lần đăng ở đích, hoặc chưa có lần nào khi ghi bản cập nhật.
 #[derive(Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct PubBlockedChapter {
@@ -552,6 +556,7 @@ pub fn pub_record_add_many(
             language_tag: &req.language_tag,
             target_id: req.target_id,
             items: &items,
+            is_update: req.is_update.unwrap_or_default(),
         },
         now,
     )?;

@@ -8,9 +8,9 @@ import { paperName } from "./support/paper-name.js";
 
 const SAMPLE_KEY = "lilikan.sample";
 const SAVE_WAIT = PARAMS.luu.tu_luu_lang + 100;
-const RETRYING = "Chưa lưu được từ 21:00. Lilikan đang thử lại.";
-const SAVING_STOPPED =
-  "Chưa lưu được. Phần bạn đang viết vẫn được giữ lại trên màn hình.";
+const RETRYING =
+  "Phần gõ từ 21:00 đến giờ chưa lưu được. Lilikan đang thử lại.";
+const SAVING_STOPPED = "Phần bạn đang viết vẫn được giữ lại trên màn hình.";
 const COPIED = "Đã sao chép phần đang viết, gồm chữ chưa lưu";
 
 const writing = (page) => page.locator('.ProseMirror[contenteditable="true"]');
@@ -163,7 +163,7 @@ test("case 3: an error that cannot pass names its cause and keeps the retry butt
   await typeAtEnd(page, " Gió");
   await page.clock.runFor(SAVE_WAIT);
   await expect(save(page).getByRole("alert")).toHaveText(
-    `${SAVING_STOPPED} Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được.`,
+    `Chưa lưu được. Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được. ${SAVING_STOPPED}`,
   );
   await expect(button(save(page), "Thử lại")).toBeEnabled();
   await page.clock.runFor(600_000);

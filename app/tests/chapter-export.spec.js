@@ -167,7 +167,7 @@ test("B51-3 shows error when clipboard write is rejected", async ({ page }) => {
 
   await menuButton(page).click();
   await page.getByRole("menuitem", { name: "Sao chép Markdown" }).click();
-  await expect(page.getByRole("alert")).toContainText("clipboard");
+  await expect(page.getByRole("alert")).toContainText("máy không cho phép");
 });
 
 test("B51-4 cancels folder picker without calling export, then exports and confirms overwrite", async ({
@@ -619,7 +619,7 @@ test("P-E17 the ⋯ menu groups its commands and describes each one", async ({
   const menu = page.getByRole("menu");
   await expect(menu.locator(".heading")).toHaveText([/^Tài liệu · /, "Tab"]);
   const details = [
-    ["Sao chép Markdown", "giữ đoạn và nhấn mạnh"],
+    ["Sao chép Markdown", "giữ cách chia đoạn, chữ đậm, chữ nghiêng"],
     ["Sao chép văn bản thuần", "chỉ chữ, bỏ định dạng"],
     ["Xuất Markdown…", "lưu thành tệp .md"],
   ];
@@ -640,7 +640,7 @@ test("P-E17 menu details keep 4.5:1 on the focused item in every theme", async (
   await openNewChapter(page);
   await menuButton(page).focus();
   await page.keyboard.press("Enter");
-  const detail = page.getByText("giữ đoạn và nhấn mạnh");
+  const detail = page.getByText("giữ cách chia đoạn, chữ đậm, chữ nghiêng");
   for (const theme of ["sys", "sang", "giay_am", "nga", "dong_co", "dark"]) {
     const ratio = await detail.evaluate((node, chuDe) => {
       document.documentElement.dataset.chuDe = chuDe;

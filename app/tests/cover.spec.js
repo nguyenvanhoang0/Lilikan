@@ -467,10 +467,14 @@ test("B58-5 import errors use their sentence and retry keeps the operation", asy
   const sentences = [
     [
       "input.invalid",
-      "Không đọc được tệp này. Hãy chọn tệp ảnh được hỗ trợ.",
+      "Không đọc được tệp này. Hãy chọn ảnh PNG, JPG, WebP hoặc GIF.",
       "Chọn tệp…",
     ],
-    ["input.too_large", "Ảnh vượt giới hạn cho phép.", "Chọn tệp khác…"],
+    [
+      "input.too_large",
+      "Ảnh quá lớn. Hãy chọn ảnh không quá 20 MB và mỗi cạnh không quá 12.000 điểm ảnh.",
+      "Chọn tệp khác…",
+    ],
   ];
   for (const [index, [code, sentence, press]] of sentences.entries()) {
     await ipc(page).fail("libImageImport", index + 1, code);

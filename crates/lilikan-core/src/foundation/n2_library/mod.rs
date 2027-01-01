@@ -31,6 +31,13 @@ pub use drafts::*;
 mod empty_items;
 mod images;
 mod progress;
+mod progress_batch;
+pub use progress_batch::{
+    LibProgressConfirmManyPreviewReq, LibProgressConfirmManyPreviewRes, LibProgressConfirmManyReq,
+    LibProgressConfirmManyRes, LibProgressConfirmManyUndoReq, LibProgressConfirmManyUndoRes,
+    ProgressBlockedChapter, lib_progress_confirm_many, lib_progress_confirm_many_preview,
+    lib_progress_confirm_many_undo,
+};
 mod progress_commands;
 pub use progress_commands::*;
 pub(super) mod rebuild_rows;

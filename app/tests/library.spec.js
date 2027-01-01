@@ -126,9 +126,9 @@ test("B03-3 story and volume pages show sample data and open volumes", async ({
 }) => {
   // D01-1: 0 là số liệu, null là chưa có số liệu. Số chữ có ở trang Truyện (`lib_story_get`), không ở Kệ.
   await page.goto(`/#/story/${workspace.stories[1].story_id}`);
-  await expect(page.getByRole("article")).toContainText("· 0 chữ");
+  await expect(page.getByRole("article")).toContainText("· 0 tiếng");
   await page.goto(`/#/story/${workspace.stories[2].story_id}`);
-  await expect(page.getByRole("article")).toContainText("Chưa có số chữ");
+  await expect(page.getByRole("article")).toContainText("Chưa có số tiếng");
 
   await page.goto("/");
   await page.getByRole("link", { name: new RegExp(`^${STORY.title}`) }).click();
@@ -136,7 +136,7 @@ test("B03-3 story and volume pages show sample data and open volumes", async ({
   // Lõi chưa giải bìa thành ảnh: trang Truyện dùng bìa mặc định.
   await expect(article.locator(".cover.placeholder")).toBeVisible();
   await expect(article).toContainText(STORY.genre);
-  await expect(article).toContainText("1 Quyển · 2 Chương · 24 chữ");
+  await expect(article).toContainText("1 Quyển · 2 Chương · 24 tiếng");
   await expect(article).toContainText("Bên kia mùa nước lớn");
   // Quyển mở sẵn: Chương trong Quyển thấy được không cần bấm.
   await expect(article.locator("details[open]")).toHaveCount(1);
@@ -571,7 +571,9 @@ test("P-E15 row 11: the two Volume commands sit under the Volume name and above 
   await openStoryWith(page, ["Mùa nước nổi", ""]);
   const volume = page.locator(".volume").first();
   const open = volume.locator(".volume-actions a");
-  const add = volume.getByRole("button", { name: "+ Chương cuối Quyển 1" });
+  const add = volume.getByRole("button", {
+    name: "+ Chương mới ở cuối Quyển 1",
+  });
 
   // Chữ hiện ngắn; tên đọc giữ tên Quyển nên không trùng tên đọc của bìa.
   await expect(open).toHaveText("Mở trang Quyển ›");
@@ -627,7 +629,9 @@ test("P-E15 row 11: a failed new Chapter reports under the commands and keeps fo
     }),
   );
   const volume = page.locator(".volume");
-  const add = volume.getByRole("button", { name: "+ Chương cuối Quyển 1" });
+  const add = volume.getByRole("button", {
+    name: "+ Chương mới ở cuối Quyển 1",
+  });
   await add.focus();
   await page.keyboard.press("Enter");
   const failure = volume.getByRole("status");
@@ -649,7 +653,7 @@ test("P-E15 row 11: a read-only vault dims only the new Chapter command", async 
 }) => {
   await openStoryWith(page, ["Mùa nước nổi"], "?vault=read-only");
   await expect(
-    page.getByRole("button", { name: "+ Chương cuối Quyển 1" }),
+    page.getByRole("button", { name: "+ Chương mới ở cuối Quyển 1" }),
   ).toBeDisabled();
   await page.locator(".volume-actions a").click();
   await expect(page).toHaveURL(new RegExp(`${VOLUME.volume_id}$`));
@@ -748,7 +752,7 @@ test("P-E15 row 14: Volume covers cast a theme shadow and brighten on hover with
 }) => {
   await openStoryWith(page, ["Mùa nước nổi"]);
   for (const [view, selector, offset] of [
-    ["Cột", ".volume-thumb", "0px 3px 8px 0px"],
+    ["Danh sách", ".volume-thumb", "0px 3px 8px 0px"],
     ["Lưới", ".volume-cover", "0px 8px 20px 0px"],
   ]) {
     await page.getByRole("radio", { name: view }).check();
@@ -897,9 +901,9 @@ test.describe("P-E73", () => {
 
     await search(page).fill("không có tên này");
     await expect(
-      page.getByText("Không có Truyện nào tên có «không có tên này»."),
+      page.getByText("Không có Truyện nào khớp «không có tên này»."),
     ).toBeVisible();
-    await control(page, "Xóa tìm").click();
+    await control(page, "Xóa chữ đang tìm").click();
     await expect(storyCards(page)).toHaveCount(24);
     await expect(search(page)).toBeFocused();
   });
@@ -932,10 +936,10 @@ test.describe("P-E73", () => {
     await sorting(page).focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("option")).toHaveText([
-      "Thứ tự Kệ",
+      "Thứ tự mặc định",
       "Sửa gần nhất",
       "Tên A–Z",
-      "Tạo mới nhất",
+      "Tạo gần nhất",
     ]);
     await page.getByRole("option", { name: "Sửa gần nhất" }).click();
     await expect(page.getByText("Trang 1 / 2")).toBeVisible();
@@ -1091,7 +1095,7 @@ test.describe("P-E73", () => {
     const order = [
       control(page, "Viết tiếp"),
       control(page, "+ Tạo nháp"),
-      control(page, "Thêm thao tác Thư viện"),
+      control(page, "Lệnh của Thư viện"),
     ];
     await order[0].focus();
     const title = await page.getByRole("heading", { level: 1 }).boundingBox();
@@ -1227,7 +1231,7 @@ test.describe("P-E73", () => {
     );
     await page.goto("/?sample=empty");
     await expect(page.getByText("Chưa có Truyện nào.")).toBeVisible();
-    await control(page, "Lưu trữ").click();
+    await control(page, "Xem Lưu trữ").click();
     const tab = groupTabs(page).getByRole("tab", { name: "Lưu trữ 2" });
     await expect(tab).toBeFocused();
     await expect(tab).toHaveAttribute("aria-selected", "true");

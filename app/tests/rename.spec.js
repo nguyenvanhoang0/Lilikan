@@ -693,7 +693,7 @@ test("B57-7 leaving the Column view after a failed Volume save does not reopen a
   await expect(page.getByRole("button", { name: "Thử lại" })).toBeVisible();
   await page.getByRole("radio", { name: "Lưới" }).check({ force: true });
   await expect.poll(() => calls(page, "libVolumeUpdate")).toHaveLength(2);
-  await page.getByRole("radio", { name: "Cột" }).check({ force: true });
+  await page.getByRole("radio", { name: "Danh sách" }).check({ force: true });
   await expect(page.locator("summary")).toContainText(
     `Quyển 1 · ${VOLUME.title}`,
   );

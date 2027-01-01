@@ -2104,7 +2104,9 @@ test("P-B74 goal: find, step, replace all after confirming, undo once", async ({
   await barButton(page, "Thay tất cả…").click();
   const dialog = page.getByRole("dialog", { name: "Thay tất cả?" });
   await expect(dialog).toContainText("Thay 4 chỗ «ông sáu»");
-  await expect(dialog).toContainText("3 chỗ khác hoa thường");
+  await expect(dialog).toContainText(
+    "3 chỗ có chữ cái đầu viết hoa hoặc viết thường",
+  );
   await dialog.getByRole("button", { name: "Thay tất cả" }).click();
   await expect(dialog).toBeHidden();
   expect(await writingText(page)).toBe(
@@ -2266,7 +2268,7 @@ test("P-B74 case 12 a read-only chapter can be searched but offers no replacing"
     });
   });
   await page.reload();
-  await expect(page.getByText("chỉ để đọc")).toBeVisible();
+  await expect(page.getByText("chỉ đọc ở khung này")).toBeVisible();
   // Tìm và thay là lệnh ghi nên không mở ở khung chỉ xem (P-B96); Tìm vẫn mở.
   await page.keyboard.press("Control+h");
   await expect(bar(page)).toHaveCount(0);
@@ -2917,7 +2919,7 @@ test("P-B75 a read-only chapter keeps the format bar with every button dimmed", 
     });
   });
   await page.reload();
-  await expect(page.getByText("chỉ để đọc")).toBeVisible();
+  await expect(page.getByText("chỉ đọc ở khung này")).toBeVisible();
   await expect(formatBar(page)).toBeVisible();
   const buttons = formatBar(page).locator("button:visible");
   await expect(buttons).toHaveCount(8);
@@ -2976,7 +2978,7 @@ test("P-B75 keyboard: one Tab stop, arrows, focus stays on format buttons and re
     await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("End");
   await page.keyboard.press("ArrowLeft");
-  await expect(tool(page, "Thêm")).toBeFocused();
+  await expect(tool(page, "Định dạng khác")).toBeFocused();
   await page.keyboard.press("ArrowLeft");
   await expect(tool(page, "Chèn")).toBeFocused();
   await page.keyboard.press("Enter");
@@ -3203,7 +3205,7 @@ test("P-B75 a 360 px container keeps one row and the last buttons work from ⋯ 
       },
     });
   });
-  const more = tool(page, "Thêm công cụ");
+  const more = tool(page, "Công cụ khác");
   await expect(more).toBeVisible();
   await expect(tool(page, "Chèn")).toBeHidden();
   await expect(tool(page, "Tìm trong tài liệu")).toBeHidden();

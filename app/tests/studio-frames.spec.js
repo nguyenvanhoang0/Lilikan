@@ -878,7 +878,7 @@ test("a frame carries the place and title above the text and a foot at its botto
     await expect(name).toHaveText(title);
     const foot = box.locator("section > footer");
     await expect(foot).toContainText(`Lilikan · Chương ${number}`);
-    await expect(foot).toContainText(`${number} / 2 chương`);
+    await expect(foot).toContainText(`Chương ${number} / 2`);
     const [outer, kicker, head, first, end] = await Promise.all(
       [
         box,

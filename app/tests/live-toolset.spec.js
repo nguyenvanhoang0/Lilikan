@@ -208,7 +208,7 @@ test("an empty library sets the default, and only the next story follows it", as
   page,
 }) => {
   await page.goto("/?sample=empty");
-  await button(page, "Thêm thao tác Thư viện").click();
+  await button(page, "Lệnh của Thư viện").click();
   await page
     .getByRole("menuitem", { name: "Bộ công cụ cho Truyện mới" })
     .click();

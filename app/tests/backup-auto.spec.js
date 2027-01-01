@@ -11,7 +11,7 @@ const title = (page, name) =>
 const editor = (page) => page.getByRole("textbox", { name: "Vùng viết" });
 const notice = (page) =>
   page.getByText(
-    "Thư mục kho đang được OneDrive hoặc Dropbox đồng bộ nên chưa có bản sao lưu.",
+    "Chưa có bản sao lưu: thư mục kho đang được OneDrive hoặc Dropbox đồng bộ nên Lilikan không sao lưu vào đó.",
     { exact: true },
   );
 // Từ P-E75 chỉ kho ở nơi đồng bộ mới không có nơi lưu nào.
@@ -294,8 +294,8 @@ for (const chosen of [true, false]) {
     // Chưa chọn nơi lưu riêng thì nơi lưu là chính thư mục đang mất (P-E75).
     // Nơi lưu riêng ở ổ khác thì sao lưu vẫn chạy (P-E90, ca 8b).
     const paused =
-      "Bản làm việc vẫn mở được; sao lưu tạm dừng tới khi nối lại thư mục.";
-    const text = chosen ? "Bản làm việc vẫn mở được." : paused;
+      "Bản đang viết vẫn mở được; sao lưu tạm dừng tới khi nối lại thư mục.";
+    const text = chosen ? "Bản đang viết vẫn mở được." : paused;
     await expect(page.getByText(text, { exact: true })).toBeVisible();
     await button(page, "Để sau, vẫn viết").click();
     await link(page, "Cài đặt").click();

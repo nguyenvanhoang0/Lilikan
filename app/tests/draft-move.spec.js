@@ -53,7 +53,7 @@ const section = (page) => page.getByRole("region", { name: /^Bản thảo/ });
 const toast = (page) => page.locator("[data-toast]");
 const back = (page) => page.getByRole("link", { name: /^(← |Về )/ });
 const hash = (page) => page.evaluate(() => location.hash);
-const move = (page) => page.getByRole("button", { name: "Đưa vào Truyện…" });
+const move = (page) => page.getByRole("button", { name: "Dời vào Truyện…" });
 
 // Sửa dữ liệu mẫu đã lưu rồi mở lại trang từ đầu.
 async function reseed(page, url, edit, arg) {
@@ -94,7 +94,7 @@ async function chooseOption(page, label, name) {
 
 async function toPreview(page, volume = /^Quyển 1/) {
   await chooseStory(page);
-  if (volume) await chooseOption(page, /Nơi nhận/, volume);
+  if (volume) await chooseOption(page, /Nơi đến/, volume);
   await inDialog(page, "Tiếp").click();
 }
 
@@ -111,10 +111,10 @@ test("B60-1 a Library draft is moved into a Volume, then becomes a Chapter", asy
   await expect(dialog(page)).toBeVisible();
   await expect(inDialog(page, "Tiếp")).toBeDisabled();
   await chooseStory(page);
-  await chooseOption(page, /Nơi nhận/, /^Quyển 1/);
+  await chooseOption(page, /Nơi đến/, /^Quyển 1/);
   await inDialog(page, "Tiếp").click();
   await expect(dialog(page)).toContainText(
-    "Giữ nguyên ID, lịch sử và liên kết. Không còn ở Thư viện. Chưa thành Chương.",
+    "Giữ nguyên lịch sử và liên kết. Bản thảo sẽ không còn ở Thư viện và chưa thành Chương.",
   );
   expect(await calls(page, "libDraftMove")).toEqual([]);
   await inDialog(page, "Dời vào Quyển 1").click();
@@ -328,7 +328,7 @@ test("B60-4 a vault without a Story offers a new one, kept after Cancel", async 
   await back(page).click();
   await move(page).click();
   await expect(dialog(page)).toHaveAccessibleName(
-    "Đưa «Chưa đặt tên» vào Truyện",
+    "Dời «Chưa đặt tên» vào Truyện",
   );
   await inDialog(page, "+ Tạo Truyện").click();
   await expect(
@@ -396,7 +396,7 @@ test("B60-6 a Volume deleted after step 1 asks for another review", async ({
   });
   await inDialog(page, "Dời vào Quyển 1").click();
   await expect(dialog(page).getByRole("alert")).toContainText(
-    "Vị trí kể đã đổi",
+    "đã đổi từ lúc mở hộp này",
   );
   await expect(inDialog(page, "Dời vào Quyển 1")).toBeDisabled();
   await inDialog(page, "Xem trước lại").click();
@@ -452,7 +452,7 @@ test("B60-7 another choice after a failure is a new request", async ({
   await inDialog(page, "Dời vào Quyển 1").click();
   await expect(dialog(page)).toContainText(messages["loi.db.busy"]);
   await inDialog(page, "Quay lại").click();
-  await chooseOption(page, /Nơi nhận/, "Bản thảo của Truyện");
+  await chooseOption(page, /Nơi đến/, "Bản thảo của Truyện");
   await inDialog(page, "Tiếp").click();
   await expect(dialog(page)).not.toContainText(messages["loi.db.busy"]);
   await inDialog(page, "Dời vào Truyện").click();
@@ -524,7 +524,7 @@ test("B60-11 the Story box is as wide as the destination box", async ({
       .getByRole("button", { name: /^Truyện:/ })
       .boundingBox();
     const home = await dialog(page)
-      .getByRole("combobox", { name: /Nơi nhận/ })
+      .getByRole("combobox", { name: /Nơi đến/ })
       .boundingBox();
     expect(story.x).toBeCloseTo(home.x, 0);
     expect(story.width).toBeCloseTo(home.width, 0);
@@ -687,7 +687,7 @@ for (const place of PLACES)
     if (place.after)
       await chooseOption(page, /^Vị trí/, new RegExp(`^${place.after}`));
     await expect(
-      dialog(page).getByRole("listitem").filter({ hasText: "1 · Nơi nhận" }),
+      dialog(page).getByRole("listitem").filter({ hasText: "1 · Nơi đến" }),
     ).toHaveAttribute("aria-current", "step");
     await inDialog(page, "Tiếp").click();
     await expect(

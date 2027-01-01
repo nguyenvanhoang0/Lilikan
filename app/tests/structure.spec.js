@@ -669,7 +669,7 @@ test.describe("the story changed while a box is open", () => {
     test(`${name} waits for another look`, async ({ page }) => {
       await start(page);
       await expect(dialog(page).getByRole("alert")).toContainText(
-        "Vị trí kể đã đổi kể từ lúc mở hộp",
+        "Vị trí kể đã đổi từ lúc mở hộp này.",
       );
       await expect(inDialog(page, primary)).toBeDisabled();
       await inDialog(page, "Xem trước lại").click();

@@ -2,6 +2,6 @@
 import type { ChapterId } from "./ChapterId";
 
 /**
- * Chương đã có lần đăng ở đích.
+ * Chương vướng: đã có lần đăng ở đích, hoặc chưa có lần nào khi ghi bản cập nhật.
  */
 export type PubBlockedChapter = { chapter_id: ChapterId, title: string, };

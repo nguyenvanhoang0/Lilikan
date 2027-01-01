@@ -150,7 +150,7 @@ test("B59-1 a named draft keeps its name and the Library action comes first", as
   await page.goto("/");
   const actions = page.getByRole("main").getByRole("button");
   await expect(actions.nth(0)).toHaveText("+ Tạo nháp");
-  await expect(actions.nth(1)).toHaveAccessibleName("Thêm thao tác Thư viện");
+  await expect(actions.nth(1)).toHaveAccessibleName("Lệnh của Thư viện");
   await expect(draftTab(page)).toHaveText("Bản thảo 1");
   await expect(rows(page)).toContainText("Ghi chép về Bến Gió");
   // Dải tab nằm dưới nhóm Truyện như bảng B1.
