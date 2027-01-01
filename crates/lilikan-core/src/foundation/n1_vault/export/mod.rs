@@ -6,6 +6,8 @@ mod naming;
 mod snapshot;
 mod tree;
 
+pub(super) use naming::{ExportGroup, read_prefix};
+
 use std::{num::NonZeroU32, path::PathBuf, sync::atomic::AtomicBool};
 
 use rusqlite::{Connection, OptionalExtension, params};

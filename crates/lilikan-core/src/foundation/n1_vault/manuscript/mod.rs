@@ -32,7 +32,10 @@ use std::{
 
 use serde_json::json;
 
-pub use content::{BlockAttrs, DocContent, InlineNode, LinkAttrs, MarkNode, Node};
+pub use content::{
+    BlankParagraphs, BlockAttrs, DocContent, InlineNode, LinkAttrs, MarkNode, Node,
+    blank_paragraphs,
+};
 pub use model::{Loss, Manuscript, ManuscriptFormat, Report};
 pub use numbers::{NumberJump, SourceNumber, VolumeNumbers};
 pub use split::{

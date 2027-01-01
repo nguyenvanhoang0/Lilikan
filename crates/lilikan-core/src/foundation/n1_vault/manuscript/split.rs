@@ -2,6 +2,8 @@
 
 use std::ops::Range;
 
+use unicode_normalization::UnicodeNormalization;
+
 use super::{
     cut::title_text,
     label::{LabelKind, heading_label, paragraph_label},
@@ -12,7 +14,13 @@ use super::{
     prefix::LinePrefix,
     words::count_words,
 };
-use crate::{common::error::AppError, foundation::n1_vault::import::limits::limit_error};
+use crate::{
+    common::error::AppError,
+    foundation::n1_vault::{
+        export::{ExportGroup, read_prefix},
+        import::limits::limit_error,
+    },
+};
 
 /// Cách tách một tệp thành Chương.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -119,7 +127,7 @@ pub fn split_files(files: &[Manuscript]) -> Result<Split, AppError> {
 /// Tách một lượt nhiều tệp, xếp như [`split_files`]. Một tệp thì như [`split`].
 ///
 /// Tệp có từ hai dòng «Chương N», hoặc từ hai đề mục, thì tách bên trong; tệp còn lại là một
-/// Chương. Mọi tệp đều nhiều Chương thì mỗi tệp không tự ghi dòng «Quyển» là một Quyển, tên
+/// Chương, không có dòng tên thì lấy tên từ tên tệp. Mọi tệp đều nhiều Chương thì mỗi tệp không tự ghi dòng «Quyển» là một Quyển, tên
 /// lấy từ tên tệp. Lỗi như [`split`].
 pub fn split_files_by(files: &[Manuscript], by: SplitBy) -> Result<Split, AppError> {
     let limits = Limits::from_catalog()?;
@@ -140,11 +148,17 @@ pub fn split_files_by(files: &[Manuscript], by: SplitBy) -> Result<Split, AppErr
         let first = builder.split.chapters.len();
         builder.file(manuscript, index, pieces)?;
         let group = file_group(&manuscript.stem);
+        let unnamed = files.len() > 1
+            && !plan.files[index].many
+            && pieces.iter().all(|piece| piece.head.is_none());
         for chapter in &mut builder.split.chapters[first..] {
+            if unnamed {
+                (chapter.title, chapter.kind) = stem_title(&manuscript.stem, limits.title);
+            }
             match group {
-                FileGroup::Main => {}
-                FileGroup::Side => chapter.kind = ChapterKind::Side,
-                FileGroup::Unnumbered | FileGroup::Archived => {
+                ExportGroup::Main => {}
+                ExportGroup::Side => chapter.kind = ChapterKind::Side,
+                ExportGroup::Unnumbered | ExportGroup::Archived => {
                     chapter.unselected = true;
                     builder.split.report.add(Loss::Unselected, 1);
                 }
@@ -154,26 +168,58 @@ pub fn split_files_by(files: &[Manuscript], by: SplitBy) -> Result<Split, AppErr
     Ok(builder.done())
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-enum FileGroup {
-    Main,
-    Side,
-    Unnumbered,
-    Archived,
+fn file_group(stem: &str) -> ExportGroup {
+    read_prefix(stem).map_or(ExportGroup::Main, |(group, _)| group)
 }
 
-fn file_group(stem: &str) -> FileGroup {
-    match stem.get(..3) {
-        Some("NT-") => FileGroup::Side,
-        Some("KS-") => FileGroup::Unnumbered,
-        Some("LT-") => FileGroup::Archived,
-        _ => FileGroup::Main,
+/// Tên Chương đề sẵn từ tên tệp, khi trong tệp không có dòng nào làm tên: bỏ dấu của tệp xuất,
+/// «Chương N», hoặc số đứng một mình có dấu ngăn liền sau. Chỉ còn số thì chưa có tên.
+fn stem_title(stem: &str, title_limit: usize) -> (Option<String>, ChapterKind) {
+    let stem = read_prefix(stem).map_or(stem, |(_, name)| name);
+    let stem: String = one_line(stem).nfc().collect();
+    // Windows không cho «:» ở tên tệp; Word ghi «_» thay vào.
+    let typed = stem.replace('_', ":");
+    let label = heading_label(&typed).filter(|label| label.kind != LabelKind::Volume);
+    let (title, kind) = match &label {
+        Some(label) => {
+            let kind = match label.kind {
+                LabelKind::Side => ChapterKind::Side,
+                LabelKind::Appendix => ChapterKind::Appendix,
+                _ => ChapterKind::Main,
+            };
+            // Hai chuỗi cùng độ dài, nên đoạn đuôi của tên gốc giữ đúng dấu «_» ở giữa tên.
+            let title = match typed.strip_suffix(label.title) {
+                Some(before) => &stem[before.len()..],
+                None => label.title,
+            };
+            // App không đánh số phụ lục, nên bỏ «Phụ lục 1» là mất tên.
+            let keeps_label = title.is_empty() && kind == ChapterKind::Appendix;
+            (if keeps_label { stem.as_str() } else { title }, kind)
+        }
+        None => (strip_file_number(&stem), ChapterKind::Main),
+    };
+    let title: String = title.chars().take(title_limit).collect();
+    let title = title.trim().to_owned();
+    ((!title.is_empty()).then_some(title), kind)
+}
+
+// «12 - Bến sớm», «03. Bến sớm» thành «Bến sớm»; «3 ngày mưa», «1.5 triệu» giữ nguyên.
+fn strip_file_number(stem: &str) -> &str {
+    let digits = stem.bytes().take_while(u8::is_ascii_digit).count();
+    let rest = stem[digits..].trim_start();
+    if digits == 0 || rest.is_empty() {
+        return rest;
     }
+    let title = rest.trim_start_matches(['-', '–', '—', '.', '_', ':']);
+    if title.len() == rest.len() || title.starts_with(|next: char| next.is_ascii_digit()) {
+        return stem;
+    }
+    title.trim_start()
 }
 
 // Mọi số trong tên, để «Quyển 1 Chương 10» đứng sau «Quyển 1 Chương 2». Tên không có
 // số đứng sau tên có số.
-fn file_order(stem: &str) -> (FileGroup, bool, Vec<u64>, String) {
+fn file_order(stem: &str) -> (ExportGroup, bool, Vec<u64>, String) {
     let numbers: Vec<u64> = stem
         .split(|character: char| !character.is_ascii_digit())
         .filter(|digits| !digits.is_empty())
