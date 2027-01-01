@@ -53,8 +53,9 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 | M10 bước 2 | Nối cảnh, đoạn của bản gốc với bản dịch; hai khung cuộn theo nhau (MD-132, NDO-05, mức Nâng cao); tạo bản dịch cho cả Truyện một lượt | 2–3 | P-F59 |
 | N5 bước 2 | Tìm cảnh theo Arc, góc nhìn, nhân vật (TK-04 đến TK-07; ô tìm theo tên đã có ở P-F82); tìm trong bản cũ của Chương (MD-239, 241) | 2–3 | P-G08, P-F82 |
 | Ghi chú trong Cần xử lý | Sau P-G01: Cần xử lý có nguồn «Ghi chú», đọc các ghi chú chưa xong của cả Truyện, bấm thì mở đúng đoạn; không tính vào số ở thanh trạng thái (MD-163) | 1 | P-G01, P-F67 |
+| Lần đăng của bản dịch | Ghi và xem lần đăng theo từng ngôn ngữ: hộp ghi, màn Tiến độ, lượt xuất. Tới lúc đó «Ghi lần đăng…» ở khung bản dịch mờ kèm lý do (P-F05 ca 5c) | 1 | P-F57, P-F58, P-C30 |
 | Xuất Word | Một tệp cho cả Quyển hay Truyện, sau beta và trước bản bán đầu (chủ dự án chốt 30/12 14:09); EPUB, PDF theo A1.2 #106 | 2 | P-C30 |
-| Tên gõ nhầm | Ở mục Từ khóa Wiki của Kiểm tra: «“Hanh” gần giống Hạnh · đoạn 1», bấm để tới, có Bỏ qua; chỉ tiếng viết hoa giữa câu, chưa có trong Wiki, gặp dưới ba lần, khác một chữ hay một dấu (MD-281) | 1 | P-E48, P-F79 |
+| Tên gõ nhầm | Ở mục Từ khóa Wiki của Kiểm tra: «“Hanh” gần giống Hạnh · đoạn 1», bấm để tới, có Bỏ qua; chỉ tiếng viết hoa giữa câu, chưa có trong Wiki, gặp dưới ba lần, khác một chữ hay một dấu (MD-281); «Hoà» với «Hòa» chỉ khác cách đặt dấu, không phải gõ nhầm | 1 | P-E48, P-F79 |
 | Chuyển đoạn sang Chương khác | Đã viết [P-G45](../phieu/P-G45-chuyen-doan-sang-chuong-khac.md): cảnh, tên, ý, ghi chú đi theo đoạn. Sau beta và trước bản bán đầu (chủ dự án chốt 30/12 22:42) | 1 | P-A99, P-C30 |
 | Ý tưởng theo Quyển | Chọn Quyển khi ghi ý, lọc ý theo Quyển, tab Ý tưởng ở trang Quyển (TH dòng 115, 09 dòng 618). Lõi có sẵn từ P-M17, chưa có lệnh. Trước đó gắn tag là lối tạm (MD-198) | 1 | P-F41 |
 | Bước 11 | Nhánh, vòng lặp, định dạng bổ sung, nền tảng mới, Git hoặc AI | chưa ước lượng | quyết định sản phẩm |

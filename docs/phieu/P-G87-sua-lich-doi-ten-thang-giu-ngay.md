@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 10:40 (UTC+07:00)
 - **Ảnh hưởng đến** Lịch, giờ của cảnh, sự kiện, hai mốc gốc.
-- **Bản sửa của** Không có. Tách 1/1 từ [P-F31](P-F31-doi-ten-thang-them-bot-thang.md) theo mô phỏng [#1802](https://github.com/nguyenvanhoang0/Lilikan/pull/1802). MD-68, MD-69; chủ dự án chốt 31/12, câu 30. TL sửa 1/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1130.md). TL sửa 1/1 theo mô phỏng [#1830](https://github.com/nguyenvanhoang0/Lilikan/pull/1830). TL sửa 31/12 theo mô phỏng [#1830](https://github.com/nguyenvanhoang0/Lilikan/pull/1830). TL sửa 1/1 theo mô phỏng [#1843](https://github.com/nguyenvanhoang0/Lilikan/pull/1843). TL sửa 31/12 theo mô phỏng [#1843](https://github.com/nguyenvanhoang0/Lilikan/pull/1843).
+- **Bản sửa của** Không có. Tách 1/1 từ [P-F31](P-F31-doi-ten-thang-them-bot-thang.md) theo mô phỏng [#1802](https://github.com/nguyenvanhoang0/Lilikan/pull/1802). MD-68, MD-69; chủ dự án chốt 31/12, câu 30. TL sửa 1/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1130.md). TL sửa 1/1 theo mô phỏng [#1830](https://github.com/nguyenvanhoang0/Lilikan/pull/1830). TL sửa 1/1 theo mô phỏng [#1843](https://github.com/nguyenvanhoang0/Lilikan/pull/1843). TL sửa 1/1 theo câu hỏi ở [#1835](https://github.com/nguyenvanhoang0/Lilikan/pull/1835) (P-G84).
 
 - **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N5), Hợp đồng · **Mô phỏng** #1843 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G84](P-G84-su-kien-chi-biet-nam.md) ([P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md) đã gộp #1677); **Mở khóa** [P-F31](P-F31-doi-ten-thang-them-bot-thang.md)
@@ -58,6 +58,7 @@ Lịch của truyện có 365 ngày, 40 cảnh đã ghi giờ. Đổi năm thàn
 | 13 | Lịch kiểu Gregory có ít nhất một tên tháng tự đặt | — | mọi dạng nhãn có tháng dùng tên: «Thứ Năm, ngày 11 Trăng Lúa năm 3», dạng ngắn «11 Trăng Lúa năm 3»; quyết định lúc đọc |
 | 14 | Gửi lại cùng `op_id`; sao lưu, nhập gói; kho chỉ đọc | — | một kết quả; đủ tên; `vault.read_only` |
 | 15 | 3.000 cảnh có giờ | — | ghi số đo |
+| 16 | Đổi giờ một sự kiện nhập theo lịch, Hoàn tác, rồi sửa lịch | — | sự kiện vẫn được dời theo lịch mới |
 
 ## Phạm vi sửa
 
@@ -69,7 +70,7 @@ Lịch của truyện có 365 ngày, 40 cảnh đã ghi giờ. Đổi năm thàn
 - `cal_update` nhận thêm `changes` (**danh sách** thay đổi) và `keep_dates`; trường `change` cũ vẫn nhận, gửi cả hai hay không gửi gì thì `input.invalid`, vắng `keep_dates` thì như nay. Thêm một loại thay đổi: danh sách tên của một cách gọi. Kết quả thêm `weekday_count_mismatch` cho ca 12c.
 - **Hai lệnh mới:** `cal_update_preview` (nhận `changes`, hoặc mã mẫu khi dựng lại từ mẫu; trả số mục, tên, dấu để so ở ca 10) và `cal_update_undo` (nhận `op_id` của chính lượt hoàn tác, `update_op_id` của lượt sửa, `calendar_id`). Cả hai và `cal_update` cần `TimelineReadProvider`: `src-tauri/src/calendar.rs` nay chưa truyền.
 - **Ca 13:** dạng đầy đủ «{thu}, {ngay.ten} {ngay} {thangten} {nam.ten} {nam}», dạng ngắn «{ngay} {thangten}[ {nam.ten} {nam}]». «Tự đặt» là có ít nhất một tên khác danh sách của mẫu `greg`.
-- **Mục nào phải dời:** chỉ mục được **nhập theo lịch**. Cảnh đã nhớ cách nhập; sự kiện và hai mốc gốc thì [P-G84](P-G84-su-kien-chi-biet-nam.md) ca 15 ghi thêm. Không rõ cách nhập thì coi là theo phút, giữ nguyên.
+- **Mục nào phải dời:** chỉ mục được **nhập theo lịch**. Cảnh đã nhớ cách nhập; sự kiện và hai mốc gốc thì [P-G84](P-G84-su-kien-chi-biet-nam.md) ca 15 ghi thêm. Không rõ cách nhập thì coi là theo phút, giữ nguyên. Cách nhập (theo lịch hay theo phút) thêm vào `cal_event_list`, `cal_event_time_set` và hai lệnh mốc gốc: không có thì màn Hoàn tác một mốc nhập theo lịch sẽ ghi nó thành theo phút, và lần sửa lịch sau mốc đó không được dời.
 - Dời xong thì xét lại các việc thiếu giờ **một** lần cho cả lượt.
 - Hoàn tác phải nhớ giờ cũ của mọi mục đã dời. Dùng một sự kiện `core_events` loại mới `cal.calendar_edited` (khác `cal.calendar_changed`) mang `op_id`; sau khi dọn sự kiện hay dựng kho từ gói thì không hoàn tác được nữa: chấp nhận; cách nhớ và cỡ dữ liệu ở 3.000 cảnh nêu ở kế hoạch.
 - Đổi ngày sang phút và ngược lại bằng đúng hàm sẵn có của lịch cũ, lịch mới; không viết phép thứ hai.
