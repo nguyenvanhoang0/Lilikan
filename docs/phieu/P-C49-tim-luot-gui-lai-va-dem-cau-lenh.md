@@ -20,7 +20,7 @@
 | 5 | `crates/lilikan-core/src/foundation/n6_framework/configuration/setting.rs` | dòng 64–78 | 64–78 | 63 |
 | 6 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 238–258 | 238–258 | 89 |
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 107–135 | 107–135 | 75 |
-| 8 | `crates/lilikan-core/src/modules/m03_rel/tests/direct/commands.rs` | dòng 24–41 | 24–41 | 50 |
+| 8 | `crates/lilikan-core/src/modules/m03_rel/tests/direct/commands.rs` | dòng 24–41 | 24–41 | 33 |
 
 ## Mục tiêu
 
