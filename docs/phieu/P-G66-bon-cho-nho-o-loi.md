@@ -22,7 +22,7 @@
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/candidates.rs` | dòng 150–278 | 150–278 | 435 |
 | 8 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 285–400 | 285–400 | 417 |
 | 9 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 440–530 | 440–530 | 288 |
-| 10 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 585–625 | 585–625 | 198 |
+| 10 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 585–625 | 585–625 | 180 |
 | 11 | `crates/lilikan-core/src/modules/m01_idea/use_targets.rs` | dòng 30–55 | 30–55 | 174 |
 | 12 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 225–250 | 225–250 | 145 |
 | 13 | `crates/lilikan-core/src/modules/m02_wiki/candidates/scan.rs` | dòng 180–205 | 180–205 | 72 |

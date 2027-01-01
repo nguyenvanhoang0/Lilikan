@@ -14,12 +14,12 @@ use lilikan_core::{
     foundation::{
         n1_vault::{
             rebuild::{
-                RestoreIdentity, RestoreRegistration, RestoreRegistry, VerifiedWorkspace,
-                carry_journal, is_damaged, move_workspace, wait_closed,
+                JournalRestore, RestoreIdentity, RestoreRegistration, RestoreRegistry,
+                VerifiedWorkspace, carry_journal, is_damaged, move_workspace, wait_closed,
             },
             storage::Vault,
         },
-        n6_framework::configuration::cfg_machine_settings_apply,
+        n6_framework::configuration::cfg_machine_settings_restore,
     },
 };
 use serde::{Deserialize, Serialize};
@@ -43,6 +43,9 @@ struct Entry {
     phase: Phase,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     copy_of: Option<CopyOf>,
+    /// Kết quả nhật ký viết (P-G65). Hàng do bản app cũ ghi không có: chưa biết.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    journal: Option<JournalRestore>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     replaces: Option<Replacement>,
 }
@@ -164,6 +167,8 @@ pub(crate) struct RegistryRestore<'a>(pub(crate) &'a Path);
 pub(crate) struct RestoreJob {
     pub(crate) vault_id: Uuid,
     pub(crate) vault_folder: Option<String>,
+    /// Trống khi lượt phục hồi do bản app cũ làm.
+    pub(crate) journal: Option<JournalRestore>,
     /// Kho mới là bản sao đứng cạnh kho gốc đang tốt (P-G43).
     pub(crate) is_copy: bool,
     pub(crate) replacement: Option<Replacement>,
@@ -211,8 +216,13 @@ impl RegistryRestore<'_> {
     }
 
     /// Chuẩn bị bản mới trước khi công bố: kho cũ phải thật sự hỏng và đã đóng; nhật ký và thiết lập của máy
-    /// được chép sang. Không đổi gì ở bản cũ.
-    fn prepare_replacement(&self, vault_id: Uuid, staging: &Path) -> Result<Replacement, AppError> {
+    /// được chép sang. Không đổi gì ở bản cũ. Kết quả nhật ký là `from_package`, trừ khi nhật ký tại máy được giữ.
+    fn prepare_replacement(
+        &self,
+        vault_id: Uuid,
+        staging: &Path,
+        from_package: JournalRestore,
+    ) -> Result<(Replacement, JournalRestore), AppError> {
         let entry = Registry::peek(self.0)?
             .file
             .vaults
@@ -227,21 +237,24 @@ impl RegistryRestore<'_> {
         if !is_damaged(&old, vault_id, &clock)? {
             return Err(conflict());
         }
-        if old.try_exists()? {
-            carry_journal(&old, staging, &clock)?;
-        }
+        let journal = if old.try_exists()? && carry_journal(&old, staging, &clock)? {
+            JournalRestore::Restored
+        } else {
+            from_package
+        };
         let settings = machine_settings::rescue(self.0, &old, vault_id);
         if let Some(settings) = &settings {
-            cfg_machine_settings_apply(&Vault::open(staging)?, settings, utc_now_ms()?)?;
+            cfg_machine_settings_restore(&Vault::open(staging)?, settings, utc_now_ms()?)?;
         }
-        Ok(Replacement {
+        let replacement = Replacement {
             kept: replaced::free_kept_name(self.0, vault_id),
             backup_destination: settings
                 .as_ref()
                 .and_then(|settings| settings.text(DESTINATION))
                 .map(str::to_owned),
             settings_lost: settings.is_none(),
-        })
+        };
+        Ok((replacement, journal))
     }
 
     /// Đọc kết cục đăng ký mà không chạy phục hồi hoặc mở kho.
@@ -255,6 +268,7 @@ impl RegistryRestore<'_> {
             .map(|entry| RestoreJob {
                 vault_id: entry.vault_id,
                 vault_folder: (entry.phase == Phase::Registered).then(|| entry.folder.clone()),
+                journal: entry.journal,
                 is_copy: entry.copy_of.is_some(),
                 old_copy_kept: entry.replaces.as_ref().is_some_and(|replacement| {
                     replaced::kept_directory(self.0, entry.vault_id, &replacement.kept).is_dir()
@@ -613,6 +627,7 @@ impl RestoreRegistry for RegistryRestore<'_> {
                 vault_id,
                 phase: Phase::Reserved,
                 copy_of,
+                journal: None,
                 replaces: identity.replaces_damaged.then(Replacement::default),
             },
         );
@@ -622,10 +637,16 @@ impl RestoreRegistry for RegistryRestore<'_> {
 
     fn publish(&self, workspace: VerifiedWorkspace<'_>) -> Result<(), AppError> {
         let identity = workspace.identity();
-        let replacement = identity
-            .replaces_damaged
-            .then(|| self.prepare_replacement(workspace.vault_id(), workspace.directory()))
-            .transpose()?;
+        let (replacement, journal) = if identity.replaces_damaged {
+            let (replacement, journal) = self.prepare_replacement(
+                workspace.vault_id(),
+                workspace.directory(),
+                workspace.journal(),
+            )?;
+            (Some(replacement), journal)
+        } else {
+            (None, workspace.journal())
+        };
         let replaces = replacement.is_some();
         let mut registry = Registry::peek(self.0)?;
         let entry = registry.check_restore(identity)?.ok_or_else(conflict)?;
@@ -642,6 +663,7 @@ impl RestoreRegistry for RegistryRestore<'_> {
             .0
             .get_mut(&identity.job_id)
             .ok_or_else(conflict)?;
+        entry.journal = Some(journal);
         entry.phase = Phase::Verified;
         entry.replaces = replacement;
         registry.save()?;

@@ -1,7 +1,8 @@
 //! M8 · Hành trình viết. M8 sở hữu bảng journey_* trong journal.sqlite3.
 //! Phiên và quãng viết do N6 ghi, M8 chỉ đọc.
 
-use rusqlite::Transaction;
+use rusqlite::{Connection, Transaction};
+use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
 use crate::{
@@ -34,6 +35,44 @@ pub use sessions::{SessionDoc, SessionReport, SessionTarget, WritingSession};
 
 #[cfg(test)]
 mod tests;
+
+/// Giờ tạo sau cùng của mục tiêu, cột mốc, ghi chú và việc ghi tay, đọc trên một tệp nhật ký bất kỳ.
+pub fn last_journey_write_utc_ms(journal: &Connection) -> Result<Option<i64>, AppError> {
+    Ok(journal.query_row(
+        "SELECT max(at) FROM (
+           SELECT max(created_utc_ms) AS at FROM journey_goals
+           UNION ALL SELECT max(created_utc_ms) FROM journey_milestones
+           UNION ALL SELECT max(created_utc_ms) FROM journey_session_notes
+           UNION ALL SELECT max(created_utc_ms) FROM journey_manual_entries)",
+        [],
+        |row| row.get(0),
+    )?)
+}
+
+/// Dấu nội dung của mục tiêu, cột mốc, ghi chú và việc ghi tay, kể cả khi chỉ sửa hay ẩn một mục (P-G65).
+/// Ghim và cách đếm chuỗi ngày là lựa chọn hiển thị nên không tính.
+pub fn journey_stamp(journal: &Connection) -> Result<String, AppError> {
+    let mut digest = Sha256::new();
+    for table in [
+        "SELECT * FROM journey_goals ORDER BY goal_id",
+        "SELECT * FROM journey_goal_periods ORDER BY goal_id, period_no",
+        "SELECT * FROM journey_milestones ORDER BY milestone_id",
+        "SELECT * FROM journey_session_notes ORDER BY session_id, note_no",
+        "SELECT * FROM journey_manual_entries ORDER BY entry_id",
+    ] {
+        digest.update(table);
+        let mut query = journal.prepare(table)?;
+        let columns = query.column_count();
+        let mut rows = query.query([])?;
+        while let Some(row) = rows.next()? {
+            for column in 0..columns {
+                // Dạng chữ của từng giá trị ghi rõ kiểu và ranh giới, nên hai hàng khác nhau không trùng dấu.
+                digest.update(format!("{:?};", row.get_ref(column)?));
+            }
+        }
+    }
+    Ok(format!("{:x}", digest.finalize()))
+}
 
 /// Ca dùng Hành trình viết trong một kho. Mọi lượt ghi kiểm tính năng tại Thư viện.
 pub struct Journey<'a> {
