@@ -6,6 +6,7 @@
 
 - **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Thường · **Dấu** CI · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
+- **Gấp** (1/1): CI là chỗ nghẽn của mọi phiếu: lượt của một PR chờ và chạy tới vài giờ.
 
 ## Mục lục đọc
 
@@ -13,8 +14,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `tools/ci_scope.sh` | dòng 1–150 | 1–150 | 953 |
-| 2 | `.github/workflows/kiem.yml` | dòng 308–379 | 308–379 | 357 |
+| 1 | `tools/ci_scope.sh` | dòng 1–150 | 1–150 | 955 |
+| 2 | `.github/workflows/kiem.yml` | dòng 266–337 | 266–337 | 357 |
 | 3 | `tools/test_ci_scope.py` | dòng 1–60 | 1–60 | 186 |
 
 ## Mục tiêu

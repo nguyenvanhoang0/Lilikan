@@ -63,6 +63,12 @@ const CORE: readonly Omit<FeatureEntry, "group">[] = [
     words: true,
   },
   {
+    id: "focus",
+    nameKey: "studio.menu.focus",
+    opening: { kind: "writing", aid: "focus" },
+    words: true,
+  },
+  {
     id: "versions",
     nameKey: "versions.panel.title",
     opening: { kind: "writing", aid: "versions" },

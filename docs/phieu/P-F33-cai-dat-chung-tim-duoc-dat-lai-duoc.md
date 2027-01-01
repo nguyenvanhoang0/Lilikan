@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/settings-general/settings.ts` | dòng 1–82 | 1–82 | 395 |
-| 2 | `app/src/lib/features/settings-general/SettingsGeneral.svelte` | dòng 1–200 | 1–200 | 701 |
+| 2 | `app/src/lib/features/settings-general/SettingsGeneral.svelte` | dòng 1–200 | 1–200 | 709 |
 | 3 | `app/src/lib/features/settings-general/ShortcutsGroup.svelte` | dòng 28–116 | 28–116 | 275 |
 | 4 | `app/src/lib/features/settings-general/AppearanceGroup.svelte` | dòng 40–184 | 40–184 | 255 |
 | 5 | `app/src/lib/ui/basic/SegmentedControl.svelte` | dòng 1–120 | 1–120 | 331 |
@@ -22,10 +22,10 @@
 | 7 | `app/src/lib/features/settings-general/AppearanceGroup.svelte` | dòng 36–131 | 36–131 | 170 |
 | 8 | `app/src/lib/features/settings-general/settings.ts` | dòng 10–110 | 10–110 | 440 |
 | 9 | `app/src/lib/ui/token/tokens.css` | dòng 28–50 | 28–50 | 121 |
-| 10 | `app/src/lib/editor/DocEditor.svelte` | dòng 145–175 | 145–175 | 79 |
-| 11 | `app/src/lib/features/library/StoryPage.svelte` | dòng 405–416 | 405–416 | 42 |
-| 12 | `app/src/lib/features/library/StoryPage.svelte` | dòng 595–680 | 595–680 | 163 |
-| 13 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 305–322 | 305–322 | 540 |
+| 10 | `app/src/lib/editor/DocEditor.svelte` | dòng 145–175 | 145–175 | 70 |
+| 11 | `app/src/lib/features/library/StoryPage.svelte` | dòng 405–416 | 405–416 | 34 |
+| 12 | `app/src/lib/features/library/StoryPage.svelte` | dòng 595–680 | 595–680 | 188 |
+| 13 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 305–322 | 305–322 | 505 |
 
 ## Mục tiêu
 

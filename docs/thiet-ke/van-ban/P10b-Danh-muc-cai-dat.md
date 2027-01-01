@@ -37,7 +37,7 @@ Mục thuộc mô-đun chưa giao hiện nhãn mốc (“Bước 7A”, “Sau V
 | Soạn thảo | Chế độ khi mở | Bình thường | máy | V1 | Hồ sơ GD §5 |
 | Soạn thảo | Giấy kẻ (thử) · lề sổ · vị trí chương | Tắt · Bật · Bật | máy | Giấy kẻ: chờ khóa mốc | Hồ sơ GD §1, §6 |
 | Soạn thảo | Lưu tự động | Luôn bật (không tắt được) | ứng dụng | V1 | 03 ED · 17 |
-| Soạn thảo | Kiểu ngoặc kép · tự đổi ngoặc · tự đổi “...” | “ ” · Bật · Bật | máy | V1 | Hồ sơ GD §8 |
+| Soạn thảo | Kiểu ngoặc kép · tự đổi ngoặc · tự đổi “...” | “ ” · Bật · Bật | Truyện, mặc định theo máy (kiểu ngoặc kép, P-G69); máy (hai mục sau) | V1 | Hồ sơ GD §8 |
 | Soạn thảo | Kiểm chính tả theo ngôn ngữ đoạn | VI, EN · bỏ qua tên Wiki | máy | V1 | Hồ sơ GD §8 · 04 |
 | Soạn thảo | Đơn vị đếm | Số tiếng | máy | V1 | Hồ sơ GD §8 |
 | Soạn thảo | Độ dài chương dự kiến | 2.000 tiếng | máy | V1 | Mới · T3 Kiểm tra |

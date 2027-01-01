@@ -4,16 +4,16 @@
 - **Ảnh hưởng đến** Soạn thảo.
 - **Bản sửa của** Không có. Tách 31/12 từ Phần 2 của [P-F05](P-F05-menu-tai-lieu-du-lenh.md) theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md), mục 8; chủ dự án chốt việc này 29/12 22:00. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 8:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0817-phien-ban.md), MD-246. TL sửa 1/1 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1530.md). TL sửa 1/1 theo câu hỏi ở [#1823](https://github.com/nguyenvanhoang0/Lilikan/pull/1823) (P-A99).
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A99](P-A99-chia-chuong-loi.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A99](P-A99-chia-chuong-loi.md) đã gộp #1823); **Mở khóa** —
 
 ## Mục lục đọc
 
-**2 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F84`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+**2 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F84`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 1660–1740 | 1660–1740 | 327 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 1660–1740 | 1660–1740 | 225 |
 | 2 | `docs/phieu/P-A99-chia-chuong-loi.md` | dòng 27–82 | 27–82 | 1.262 |
 
 ## Mục tiêu

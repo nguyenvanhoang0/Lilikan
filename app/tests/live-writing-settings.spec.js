@@ -70,7 +70,7 @@ test("font, size and chapter length reach the open chapter and stay after a rest
     .toBeGreaterThan(0);
   const chapter = await page.evaluate(() => location.hash);
   await page.goto("/#/settings");
-  await row(page, "status_items").getByText("Độ dài chương dự kiến").click();
+  await row(page, "status_items").getByText("Độ dài Chương dự kiến").click();
   await openWriting(page);
   await row(page, "font").getByRole("radio", { name: "Segoe UI" }).click();
   await chooseSize(page, "Lớn");
@@ -80,7 +80,7 @@ test("font, size and chapter length reach the open chapter and stay after a rest
   await expect.poll(() => writesOf(page, "ed.chapter_length")).toEqual([3000]);
 
   const check = async () => {
-    await expect(page.getByText("Độ dài 50 %")).toBeVisible();
+    await expect(page.getByText("50 % độ dài dự kiến")).toBeVisible();
     const body = await textStyle(writing(page));
     expect(body.size).toBeCloseTo(21, 1);
     expect(body.line).toBeCloseTo((21 * 32) / 18.5, 1);
@@ -140,8 +140,15 @@ test("bracket and quote choices reach the open chapter", async ({ page }) => {
   await page.evaluate((hash) => (location.hash = hash), chapter);
   await writing(page).click();
   await page.keyboard.press("Control+End");
+  // Truyện giữ kiểu ngoặc đã nhận lúc tạo (phiếu P-G69); tự đóng ngoặc vẫn theo máy.
   await page.keyboard.type(' "');
-  await expect(writing(page)).toHaveText('A “” "');
+  await expect(writing(page)).toHaveText("A “” “");
+  // Bản thảo ở Thư viện theo máy.
+  await page.keyboard.press("Control+n");
+  await expect(writing(page)).toHaveText("");
+  await expect(writing(page)).toBeFocused();
+  await page.keyboard.type('A "');
+  await expect(writing(page)).toHaveText('A "');
 });
 
 test("toggling spellcheck while composing keeps text, caret and undo", async ({

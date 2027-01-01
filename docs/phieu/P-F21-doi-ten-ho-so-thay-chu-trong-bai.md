@@ -20,9 +20,9 @@
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 213–255 | 213–255 | 192 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/profile/names.rs` | dòng 24–265 | 24–265 | 930 |
 | 7 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 34–72 | 34–72 | 102 |
-| 8 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 413–525 | 413–525 | 413 |
+| 8 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 413–525 | 413–525 | 423 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/anchor_save.rs` | dòng 30–57 | 30–57 | 104 |
-| 10 | `app/src/lib/editor/create-editor.ts` | dòng 395–415 | 395–415 | 65 |
+| 10 | `app/src/lib/editor/create-editor.ts` | dòng 395–415 | 395–415 | 58 |
 
 ## Mục tiêu
 

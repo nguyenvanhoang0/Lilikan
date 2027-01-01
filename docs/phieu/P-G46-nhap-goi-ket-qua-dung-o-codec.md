@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 80–128 | 80–128 | 218 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 80–128 | 80–128 | 232 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 277–319 | 277–319 | 150 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 390–429 | 390–429 | 113 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/resume.rs` | dòng 150–185 | 150–185 | 120 |

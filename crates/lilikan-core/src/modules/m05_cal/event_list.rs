@@ -1,7 +1,8 @@
 //! Danh sách sự kiện kèm thứ tự, vị trí so với truyện, và chỗ giờ trái thứ tự.
 use super::event_order::{OrderGraph, Trail, active_edges};
-use super::event_time::event_minutes;
+use super::event_time::event_span;
 use super::events::context_story;
+use super::extent::{Extent, Span};
 use super::*;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -16,6 +17,10 @@ pub struct ListedEvent {
     pub start_world_min: Option<f64>,
     /// Phút cuối, trống khi chưa biết.
     pub end_world_min: Option<f64>,
+    /// Độ dài, theo phút, của bậc nhỏ nhất đã nhập ở giờ đầu. Trống là chính xác tới phút.
+    pub start_length_min: Option<f64>,
+    /// Như trên, cho giờ cuối.
+    pub end_length_min: Option<f64>,
     /// Các cảnh đang dùng kể sự kiện này, theo thứ tự gắn.
     pub told_in: Vec<Uuid>,
     /// Quan hệ trực tiếp nhìn từ sự kiện này: `(Before, x)` là sự kiện này trước `x`.
@@ -24,13 +29,23 @@ pub struct ListedEvent {
     pub before_story: Option<bool>,
 }
 
+impl ListedEvent {
+    fn span(&self) -> Option<Span> {
+        let extent = |start: Option<f64>, length| start.map(|start| Extent { start, length });
+        Some(Span {
+            start: extent(self.start_world_min, self.start_length_min)?,
+            end: extent(self.end_world_min, self.end_length_min),
+        })
+    }
+}
+
 /// Hai sự kiện có giờ trái với thứ tự bắc cầu giữa chúng.
 #[derive(Clone, Debug)]
 pub struct EventConflict {
     pub left: Uuid,
     pub right: Uuid,
-    /// `Before`: bên trái phải đứng trước mà giờ đầu không sớm hơn. `Same`: hai bên phải đồng
-    /// thời mà hai khoảng không chạm nhau.
+    /// `Before`: bên trái phải đứng trước mà giờ đầu chắc chắn không sớm hơn. `Same`: hai bên
+    /// phải đồng thời mà hai khoảng không chạm nhau.
     pub order: EventOrder,
     // Các cặp cùng bên trái dùng chung một bộ đường đi: chép riêng từng đường thì danh sách
     // 1.000 sự kiện ngược thứ tự tốn hàng GB.
@@ -48,7 +63,7 @@ impl EventConflict {
 /// Sự kiện của một ngữ cảnh: chỉ sự kiện đang dùng, hoặc chỉ sự kiện ở Lưu trữ.
 #[derive(Clone, Debug)]
 pub struct EventList {
-    /// Có giờ, xếp theo phút đầu.
+    /// Có giờ, xếp theo phút đầu; cùng phút thì mốc chính xác đứng trước.
     pub timed: Vec<ListedEvent>,
     /// Chưa có giờ, xếp theo lúc tạo.
     pub untimed: Vec<ListedEvent>,
@@ -82,8 +97,8 @@ pub fn event_conflict(
     context_story(t, context_id)?;
     let mut spans = HashMap::new();
     for event in [left, right] {
-        if let Some((start, end)) = event_minutes(t, context_id, event)? {
-            spans.insert(event, (start, end.unwrap_or(start)));
+        if let Some(span) = event_span(t, context_id, event)? {
+            spans.insert(event, span);
         }
     }
     let graph = OrderGraph::new(&active_edges(t, context_id, None)?);
@@ -99,7 +114,7 @@ fn read_list(
     let story = context_story(t, context_id)?;
     let mut told = scenes(t, context_id)?;
     let mut stmt = t.prepare(
-        "SELECT e.event_id,e.title,e.summary,s.world_min,f.world_min
+        "SELECT e.event_id,e.title,e.summary,s.world_min,f.world_min,s.length_min,f.length_min
          FROM cal_events e
          JOIN objects o ON o.object_id=e.event_id AND o.lifecycle=?2
            AND o.presence='present'
@@ -111,7 +126,7 @@ fn read_list(
          LEFT JOIN cal_world_points f ON f.context_id=p.context_id AND f.line_id=p.line_id
            AND f.point_id=p.end_point_id
          WHERE e.context_id=?1
-         ORDER BY s.world_min,o.created_utc_ms,e.event_id",
+         ORDER BY s.world_min,s.length_min IS NOT NULL,o.created_utc_ms,e.event_id",
     )?;
     let events = stmt
         .query_map(params![context_id.to_bytes(), lifecycle], |r| {
@@ -122,6 +137,8 @@ fn read_list(
                 summary: r.get(2)?,
                 start_world_min: r.get(3)?,
                 end_world_min: r.get(4)?,
+                start_length_min: r.get(5)?,
+                end_length_min: r.get(6)?,
                 told_in: told.remove(&event_id).unwrap_or_default(),
                 relations: graph.relations(event_id),
                 before_story: None,
@@ -158,16 +175,22 @@ pub(super) fn scenes(t: &Connection, context: ContextId) -> Result<HashMap<Uuid,
     Ok(told)
 }
 
-/// Có giờ thì so giờ đầu của chính nó. Không giờ thì suy theo bắc cầu từ các sự kiện có giờ;
-/// suy ra cả hai chiều hoặc không suy được thì để trống.
+/// So giờ đầu của chính sự kiện với mốc trước. Chưa có giờ, hoặc hai khoảng chồng nhau, thì suy
+/// theo bắc cầu từ các sự kiện đã chắc chắn; suy ra cả hai chiều hoặc không suy được thì để trống.
 fn place_in_story(
     graph: &OrderGraph,
-    narrator: f64,
+    narrator: Extent,
     timed: &mut [ListedEvent],
     untimed: &mut [ListedEvent],
 ) {
     for event in timed.iter_mut() {
-        event.before_story = event.start_world_min.map(|start| start < narrator);
+        event.before_story = event.span().and_then(|span| {
+            if span.start.is_before(narrator) {
+                Some(true)
+            } else {
+                span.start.is_not_before(narrator).then_some(false)
+            }
+        });
     }
     let known = |before: bool| {
         timed
@@ -177,7 +200,8 @@ fn place_in_story(
     };
     let early: HashSet<_> = graph.not_after(known(true)).into_iter().collect();
     let late: HashSet<_> = graph.not_before(known(false)).into_iter().collect();
-    for event in untimed {
+    let unknown = timed.iter_mut().chain(untimed);
+    for event in unknown.filter(|e| e.before_story.is_none()) {
         let id = &event.event_id;
         event.before_story = match (early.contains(id), late.contains(id)) {
             (true, false) => Some(true),
@@ -190,10 +214,7 @@ fn place_in_story(
 fn conflicts(graph: &OrderGraph, timed: &[ListedEvent]) -> Vec<EventConflict> {
     let spans: HashMap<_, _> = timed
         .iter()
-        .filter_map(|e| {
-            let start = e.start_world_min?;
-            Some((e.event_id, (start, e.end_world_min.unwrap_or(start))))
-        })
+        .filter_map(|e| Some((e.event_id, e.span()?)))
         .collect();
     timed
         .iter()
@@ -206,7 +227,7 @@ fn conflicts(graph: &OrderGraph, timed: &[ListedEvent]) -> Vec<EventConflict> {
 /// Các sự kiện trong `spans` mà `left` đứng trước hoặc đồng thời theo bắc cầu, nhưng giờ lại trái.
 fn clashes(
     graph: &OrderGraph,
-    spans: &HashMap<Uuid, (f64, f64)>,
+    spans: &HashMap<Uuid, Span>,
     left: Uuid,
 ) -> impl Iterator<Item = EventConflict> {
     let trail = Arc::new(graph.trail(left));
@@ -215,9 +236,9 @@ fn clashes(
         let (a, b) = (spans.get(&left)?, spans.get(&visit.event)?);
         let (order, clash) = if visit.ordered {
             // «Trước» chỉ so giờ đầu: sự kiện dài có thể trùm qua đầu của sự kiện sau.
-            (EventOrder::Before, a.0 >= b.0)
+            (EventOrder::Before, a.start.is_not_before(b.start))
         } else {
-            (EventOrder::Same, a.1 < b.0 || b.1 < a.0)
+            (EventOrder::Same, !a.touches(*b))
         };
         clash.then(|| EventConflict {
             left,

@@ -2,7 +2,7 @@
 // `edit-handover.test.js`; ở đây kiểm cùng các ca trên màn.
 import { expect, test } from "@playwright/test";
 import { PARAMS } from "../src/lib/types/gen/params";
-import { sampleIpc } from "./support/sample-ipc.js";
+import { isWorkingProbe, sampleIpc } from "./support/sample-ipc.js";
 import { paperName } from "./support/paper-name.js";
 
 const SAMPLE_KEY = "lilikan.sample";
@@ -39,7 +39,7 @@ const ipcOf = (page) => sampleIpc(page.evaluate.bind(page));
 const stream = async (page) =>
   (await ipcOf(page).calls()).filter(
     ({ command, req }) =>
-      command === "edDocOpen" ||
+      (command === "edDocOpen" && !isWorkingProbe(req)) ||
       (command === "edDocSave" && req.save_kind === "session_end"),
   );
 
@@ -877,7 +877,7 @@ test("a frame carries the place and title above the text and a foot at its botto
     await expect(name).toHaveText(title);
     const foot = box.locator("section > footer");
     await expect(foot).toContainText(`Lilikan · Chương ${number}`);
-    await expect(foot).toContainText(`${number} / 2 chương`);
+    await expect(foot).toContainText(`Chương ${number} / 2`);
     const [outer, kicker, head, first, end] = await Promise.all(
       [
         box,

@@ -3,6 +3,14 @@
 // dựng từ cùng `WritingCommands`, nên cùng kiểu và cùng cách đổi trang Kệ sang `offset`/`limit`.
 import type { WritingCommands } from "../../bridge/commands";
 import { isAppError } from "../../bridge/gen/commands";
+import {
+  FIRST_CHAPTER_KEY,
+  QUOTE_STYLE_KEY,
+  readStorySettings,
+  writeStorySetting,
+  type StorySettings,
+} from "../../bridge/story-settings";
+import type { QuoteStyle } from "../../editor/auto-pair";
 import type { AppError } from "../../types/gen/AppError";
 import type { Chapter } from "../../types/gen/Chapter";
 import type { ChapterId } from "../../types/gen/ChapterId";
@@ -10,6 +18,7 @@ import type { ContextId } from "../../types/gen/ContextId";
 import type { CoverChange } from "../../types/gen/CoverChange";
 import type { DocTarget } from "../../types/gen/DocTarget";
 import type { LibChapterCreateRes } from "../../types/gen/LibChapterCreateRes";
+import type { LibChapterListRes } from "../../types/gen/LibChapterListRes";
 import type { LibChapterStagesGetRes } from "../../types/gen/LibChapterStagesGetRes";
 import type { LibChaptersMoveReq } from "../../types/gen/LibChaptersMoveReq";
 import type { LibChaptersMoveRes } from "../../types/gen/LibChaptersMoveRes";
@@ -91,6 +100,8 @@ export interface StoryRead {
   readonly chapters: Chapter[];
   // Dấu thứ tự kể đọc cùng lượt với `chapters`, gửi lại khi gom Chương (phiếu P-E11).
   readonly stamp: string | null;
+  // Số của Chương đầu tiên trong dãy chính (phiếu P-G69).
+  readonly first_chapter_no: number;
   // Cách đánh số của các loại và nhãn của mọi Chương. Đọc lỗi thì trống, kèm lỗi; danh sách vẫn dùng được.
   readonly stages: LibChapterStagesGetRes | null;
   readonly stages_error: unknown;
@@ -101,10 +112,20 @@ export interface StoryHome {
   readonly context_id: ContextId;
 }
 
+// Lượt đổi số của Chương đầu tiên vừa ghi xong (phiếu P-G69). `own` là giá trị riêng trước đó, để Hoàn tác đặt lại;
+// `null` là Truyện chưa đặt riêng.
+export interface FirstChapterChange {
+  readonly number: number;
+  readonly own: number | null;
+}
+
 export interface LibraryAdapter {
   listShelf(query: ShelfQuery): Promise<ShelfPage>;
   getStory(storyId: StoryId): Promise<StoryDetails>;
-  listChapters(storyId: StoryId, scope: ChapterScope): Promise<Chapter[]>;
+  listChapters(
+    storyId: StoryId,
+    scope: ChapterScope,
+  ): Promise<LibChapterListRes>;
   readStory(storyId: StoryId): Promise<StoryRead>;
   // Mutation: gửi lại cùng `op_id` khi lượt trước chưa có kết quả (MHT-06) trả lại cùng Truyện, Chương.
   createStory(opId: OpId): Promise<StoryId>;
@@ -187,6 +208,19 @@ export interface LibraryAdapter {
   ): Promise<LibImageListRes>;
   // Mở hộp chọn tệp. Gửi lại cùng `op_id` dùng lại tệp đã chọn, không mở hộp lần nữa.
   importImage(opId: OpId): Promise<LibImageImportRes>;
+  // Hai thiết lập riêng của Truyện (phiếu P-G69).
+  readStorySettings(storyId: StoryId): Promise<StorySettings>;
+  // `null` bỏ giá trị riêng, Truyện theo lại bộ đã nhận hoặc theo máy.
+  setQuoteStyle(
+    opId: OpId,
+    storyId: StoryId,
+    value: QuoteStyle | null,
+  ): Promise<void>;
+  setFirstChapter(
+    opId: OpId,
+    storyId: StoryId,
+    value: number | null,
+  ): Promise<void>;
   // Chỉ có ID thì `mime` trống: trình duyệt tự nhận loại ảnh từ byte.
   readImage(assetId: string, mime?: string): Promise<Blob>;
 }
@@ -224,10 +258,12 @@ export function libraryAdapter(
     | "libImageList"
     | "libImageRead"
     | "edDocCreate"
+    | "cfgScopeGet"
+    | "cfgScopeSet"
   >,
 ): LibraryAdapter {
   async function readPlaces(story_id: StoryId) {
-    const [story, { chapters, stamp }] = await Promise.all([
+    const [story, { chapters, stamp, first_chapter_no }] = await Promise.all([
       commands.libStoryGet({ story_id }),
       commands.libChapterList({
         story_id,
@@ -236,7 +272,7 @@ export function libraryAdapter(
         volume_id: null,
       }),
     ]);
-    return { story, chapters, stamp };
+    return { story, chapters, stamp, first_chapter_no };
   }
 
   async function readStory(story_id: StoryId): Promise<StoryRead> {
@@ -263,15 +299,13 @@ export function libraryAdapter(
       return { ...res, page, page_size: size };
     },
     getStory: (storyId) => commands.libStoryGet({ story_id: storyId }),
-    async listChapters(storyId, scope) {
-      const res = await commands.libChapterList({
+    listChapters: (storyId, scope) =>
+      commands.libChapterList({
         story_id: storyId,
         context_id: null,
         scope: scope.kind,
         volume_id: scope.kind === "volume" ? scope.volume_id : null,
-      });
-      return res.chapters;
-    },
+      }),
     async createStory(opId) {
       return (await commands.libStoryCreate({ op_id: opId })).story_id;
     },
@@ -397,6 +431,11 @@ export function libraryAdapter(
     listImages: (story_id, offset, name_filter) =>
       commands.libImageList({ story_id, offset, limit: null, name_filter }),
     importImage: (op_id) => commands.libImageImport({ op_id }),
+    readStorySettings: (storyId) => readStorySettings(commands, storyId),
+    setQuoteStyle: (opId, storyId, value) =>
+      writeStorySetting(commands, opId, storyId, QUOTE_STYLE_KEY, value),
+    setFirstChapter: (opId, storyId, value) =>
+      writeStorySetting(commands, opId, storyId, FIRST_CHAPTER_KEY, value),
     async readImage(asset_id, mime) {
       const bytes = await commands.libImageRead({ asset_id });
       if (!(bytes instanceof ArrayBuffer))

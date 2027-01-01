@@ -16,10 +16,10 @@
 | 1 | `docs/thiet-ke/van-ban/A23-Wiki-va-Menh-de.md` | dòng 9–56 | 9–56 | 543 |
 | 2 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–64 | 32–64 | 881 |
 | 3 | `app/src/lib/editor/DocEditor.svelte` | dòng 1–229 | 1–229 | 809 |
-| 4 | `app/src/app/DocPane.svelte` | dòng 230–265 | 230–265 | 194 |
-| 5 | `app/src/app/DocPane.svelte` | dòng 810–840 | 810–840 | 61 |
-| 6 | `app/src/lib/editor/create-editor.ts` | dòng 50–70 | 50–70 | 239 |
-| 7 | `app/src/lib/editor/create-editor.ts` | dòng 370–385 | 370–385 | 44 |
+| 4 | `app/src/app/DocPane.svelte` | dòng 230–265 | 230–265 | 185 |
+| 5 | `app/src/app/DocPane.svelte` | dòng 810–840 | 810–840 | 62 |
+| 6 | `app/src/lib/editor/create-editor.ts` | dòng 50–70 | 50–70 | 246 |
+| 7 | `app/src/lib/editor/create-editor.ts` | dòng 370–385 | 370–385 | 42 |
 | 8 | `app/src/lib/editor/link.ts` | dòng 1–25 | 1–25 | 120 |
 | 9 | `docs/phieu/P-E45-lenh-lien-ket-ten-va-dua-y.md` | dòng 71–92 | 71–92 | 378 |
 

@@ -1,5 +1,5 @@
 //! Nghiệm thu P-A68 ca 13: tham chiếu treo lọt qua bộ đọc vẫn bị chặn ở mọi lô.
-//! Hồi quy, xanh trên mã cũ. Canh việc nới `check_references` để nhập mục Lưu trữ.
+//! Hồi quy, xanh trên mã cũ. Canh việc nới phép kiểm khóa ngoại để nhập mục Lưu trữ.
 use rusqlite::{Connection, Transaction};
 
 use super::*;

@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, OptionalExtension, params};
 use uuid::Uuid;
 
 use super::{
@@ -37,9 +37,11 @@ pub struct PublicationBatch<'a> {
     pub language_tag: &'a str,
     pub target_id: Uuid,
     pub items: &'a [BatchPublication<'a>],
+    /// Bản cập nhật: chỉ nhận Chương đã có lần đăng ở đích. Loại lần đăng vẫn là `publish`.
+    pub is_update: bool,
 }
 
-/// Chương đã có lần đăng ở đích, kèm tên.
+/// Chương vướng trong lượt ghi, kèm tên.
 #[derive(Debug, PartialEq, Eq)]
 pub struct PublishedChapter {
     pub chapter_id: ChapterId,
@@ -55,7 +57,7 @@ pub enum BatchOutcome {
 
 /// Ghi cả lượt trong một giao dịch; mã lượt là `op_id`. Gửi lại cùng nội dung trả mã cũ, khác nội dung
 /// trả `conflict.state` (MHT-06). Có Chương đã có lần đăng còn hiệu lực ở đích thì trả danh sách và
-/// không ghi gì. Danh sách rỗng hoặc trùng Chương trả `input.invalid`; lỗi khác như `record_publication`.
+/// không ghi gì; lượt `is_update` thì ngược lại, nêu Chương chưa có lần đăng nào ở đó. Danh sách rỗng hoặc trùng Chương trả `input.invalid`; lỗi khác như `record_publication`.
 pub fn record_publications(
     vault: &Vault,
     op_id: OpId,
@@ -89,7 +91,11 @@ pub fn record_publications(
             }
             return replayed(batch_id, same).map(BatchOutcome::Recorded);
         }
-        let blocked = published_chapters(tx, batch)?;
+        let blocked = if batch.is_update {
+            unpublished_chapters(tx, batch)?
+        } else {
+            published_chapters(tx, batch)?
+        };
         if !blocked.is_empty() {
             return Ok(BatchOutcome::Blocked(blocked));
         }
@@ -176,4 +182,37 @@ fn published_chapters(
                 })
         })
         .collect())
+}
+
+/// Chương của lượt chưa có lần đăng nào ở đích. Chương ngoài ngữ cảnh trả `notfound.object`.
+fn unpublished_chapters(
+    conn: &Connection,
+    batch: &PublicationBatch<'_>,
+) -> Result<Vec<PublishedChapter>, AppError> {
+    let published: HashSet<_> = published_chapters(conn, batch)?
+        .into_iter()
+        .map(|chapter| chapter.chapter_id)
+        .collect();
+    let mut title = conn.prepare(
+        "SELECT c.title FROM chapter_placements p JOIN chapters c USING (chapter_id)
+         WHERE p.context_id = ?1 AND p.chapter_id = ?2",
+    )?;
+    batch
+        .items
+        .iter()
+        .filter(|item| !published.contains(&item.chapter_id))
+        .map(|item| {
+            let title = title
+                .query_row(
+                    params![batch.context_id.to_bytes(), item.chapter_id.to_bytes()],
+                    |row| row.get(0),
+                )
+                .optional()?
+                .ok_or_else(|| AppError::new("notfound.object"))?;
+            Ok(PublishedChapter {
+                chapter_id: item.chapter_id,
+                title,
+            })
+        })
+        .collect()
 }
