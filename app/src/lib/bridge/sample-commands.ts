@@ -1130,6 +1130,31 @@ export function sampleCommands(
           ? writtenIn(home.context_id, chapter.chapter_id)
           : [];
       },
+      createDraft(id, scopeId, title, lines) {
+        if (options.readOnly === true) fail("vault.read_only");
+        const context_id =
+          state.stories.find(({ story }) => story.story_id === scopeId)
+            ?.context_id ?? SAMPLE_WORKSPACE.library_context_id;
+        state.docs[id] = {
+          context_id,
+          version_id: crypto.randomUUID(),
+          revision_id: crypto.randomUUID(),
+          content: {
+            type: "doc",
+            content: lines.map((text) => ({
+              type: "paragraph",
+              attrs: { id: crypto.randomUUID() },
+              content: text ? [{ type: "text", text }] : [],
+            })),
+          },
+          title,
+          draft: { volume_id: null },
+          updated_utc_ms: Date.now(),
+          blank_history: false,
+        };
+        persist();
+        return context_id;
+      },
     },
     fail,
   );

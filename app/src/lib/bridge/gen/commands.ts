@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 3a968184b731460ddc21fbd14be3e57169bd60d817a2f1098631254d1302fc45
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 b6f5d79e2f261c67ed98c44d1743340a6415a80f39c5d0b7f310492a7c2e9656
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 285616d2dcc6ea15c11ebbb5db7f8910460beac479694cdbd1f90a3bfce73f38
 
 import { invoke } from "@tauri-apps/api/core";
@@ -110,6 +110,8 @@ import type { IdeaCopyReq } from "../../types/gen/IdeaCopyReq";
 import type { IdeaCopyRes } from "../../types/gen/IdeaCopyRes";
 import type { IdeaCreateReq } from "../../types/gen/IdeaCreateReq";
 import type { IdeaCreateRes } from "../../types/gen/IdeaCreateRes";
+import type { IdeaDraftCreateReq } from "../../types/gen/IdeaDraftCreateReq";
+import type { IdeaDraftCreateRes } from "../../types/gen/IdeaDraftCreateRes";
 import type { IdeaGetReq } from "../../types/gen/IdeaGetReq";
 import type { IdeaGetRes } from "../../types/gen/IdeaGetRes";
 import type { IdeaLifecycleSetReq } from "../../types/gen/IdeaLifecycleSetReq";
@@ -889,6 +891,10 @@ export function ideaCopy(req: IdeaCopyReq): Promise<IdeaCopyRes> {
 
 export function ideaCreate(req: IdeaCreateReq): Promise<IdeaCreateRes> {
   return invoke<IdeaCreateRes>("idea_create", { req }).catch(throwAppError);
+}
+
+export function ideaDraftCreate(req: IdeaDraftCreateReq): Promise<IdeaDraftCreateRes> {
+  return invoke<IdeaDraftCreateRes>("idea_draft_create", { req }).catch(throwAppError);
 }
 
 export function ideaGet(req: IdeaGetReq): Promise<IdeaGetRes> {

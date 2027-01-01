@@ -46,6 +46,7 @@
     type Caret,
     type CaretPlacement,
   } from "../lib/workspace/caret";
+  import { takeCaretAtEnd } from "../lib/workspace/caret-request";
   import { followReading } from "../lib/workspace/frame-reading";
   import { TIMED_OUT, withDeadline } from "../lib/workspace/autosave";
   import { markReady } from "../lib/workspace/diagnostics";
@@ -704,6 +705,23 @@
     if (res.can_edit) oneditable?.();
   }
 
+  // Bản thảo vừa tạo có sẵn chữ: viết tiếp từ sau chữ đó (phiếu P-F38).
+  function placeCaretAtEnd(tiptap: Editor) {
+    const last = tiptap.state.doc.lastChild;
+    const id: unknown = last?.attrs.id;
+    if (!last || typeof id !== "string") return;
+    placeCaret(
+      tiptap,
+      { paragraph_id: id, offset: last.content.size },
+      "middle",
+    );
+    if (head === null)
+      centered = {
+        position: tiptap.state.selection.head,
+        top: frameBody()?.scrollTop ?? 0,
+      };
+  }
+
   // Theo quyền vừa nhận: dựng phiên viết, hoặc khóa vùng viết.
   function attach(tiptap: Editor, res: EdDocOpenRes) {
     // Cửa sổ đang đóng (bất biến 7): không mở phiên viết mới, vùng viết khóa.
@@ -711,6 +729,7 @@
     tiptap.setEditable(writable);
     if (writable) {
       returnsToReading = false;
+      if (takeCaretAtEnd(target)) placeCaretAtEnd(tiptap);
       const sessionCommands: WritingCommands = {
         ...commands,
         async edDocSave(req) {

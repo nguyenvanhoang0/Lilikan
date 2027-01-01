@@ -522,15 +522,11 @@ fn assert_matches(actual: Option<&Value>, expected: &Value, place: &str) {
     }
 }
 
-// Cùng tệp mẫu với cầu mẫu (`sample-idea-moves.test.js`), để màn chạy đúng trên cầu mẫu cũng đúng trên kho thật.
-#[test]
-fn the_sample_bridge_steps_answer_the_same_here() {
+/// Chạy chuỗi lệnh của tệp mẫu và so từng kết quả, mã lỗi.
+pub(super) fn run_steps(file: &str) {
     let d = Desk::new();
     d.f.story_module("m04_tl", ModuleLevel::Basic);
-    let file: Value = serde_json::from_str(include_str!(
-        "../../../../app/tests/fixtures/p-g75/idea-steps.json"
-    ))
-    .unwrap();
+    let file: Value = serde_json::from_str(file).unwrap();
     let mut ids = std::collections::HashMap::from([
         ("@story".to_owned(), json!(d.f.story)),
         ("@context".to_owned(), d.context.clone()),
@@ -554,4 +550,12 @@ fn the_sample_bridge_steps_answer_the_same_here() {
             assert_matches(answer.as_ref().ok(), &real(expected, &mut ids), &place);
         }
     }
+}
+
+// Cùng tệp mẫu với cầu mẫu (`sample-idea-moves.test.js`), để màn chạy đúng trên cầu mẫu cũng đúng trên kho thật.
+#[test]
+fn the_sample_bridge_steps_answer_the_same_here() {
+    run_steps(include_str!(
+        "../../../../app/tests/fixtures/p-g75/idea-steps.json"
+    ));
 }

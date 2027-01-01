@@ -26,6 +26,7 @@ mod draft_moves;
 mod ideas;
 mod lifecycle;
 mod link_target;
+mod new_draft;
 mod package;
 mod placement;
 mod review;
@@ -46,6 +47,7 @@ pub use ideas::{
     edit_idea, list_ideas, read_idea,
 };
 pub use lifecycle::{archive_idea, restore_idea, set_idea_lifecycle};
+pub use new_draft::{IdeaDraft, draft_from_idea};
 pub use package::IdeaPackageCodec;
 pub use placement::{IdeaVolumeLifecycle, idea_volume, place_idea_in_volume};
 pub use search::{IdeaSearchProjector, search_ideas};
