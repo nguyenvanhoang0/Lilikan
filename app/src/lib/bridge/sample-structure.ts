@@ -89,9 +89,9 @@ export function volumeAfterGroup(
   return volumes.find((item) => first(item.volume_id) > own)?.volume_id ?? null;
 }
 
-// Mọi Chương sau khi dời Quyển `id` tới trước `before`, như `chapter_steps` của lõi: Chương ở Lưu trữ của Quyển đi theo
-// nhóm, nhưng chỉ Chương trong mạch kể mới làm mốc.
-export function toldAfterVolumeMove<T extends Chapter & { archived?: boolean }>(
+// Mọi Chương sau khi dời Quyển `id` tới trước `before`, như `group_seat` của lõi: Chương ở Lưu trữ của Quyển đi theo
+// nhóm, Chương ở Lưu trữ của Quyển khác cũng làm mốc.
+export function toldAfterVolumeMove<T extends Chapter>(
   volumes: readonly Placed[],
   chapters: readonly T[],
   id: VolumeId,
@@ -102,21 +102,18 @@ export function toldAfterVolumeMove<T extends Chapter & { archived?: boolean }>(
   const target = before === null ? volumes.length : place(before);
   const group = chapters.filter((item) => item.volume_id === id);
   const rest = chapters.filter((item) => item.volume_id !== id);
-  const told = rest.filter((item) => item.archived !== true);
   const edges = (list: readonly Placed[]) =>
     list
       .map(({ volume_id }) => ({
-        first: told.findIndex((item) => item.volume_id === volume_id),
-        end: told.findLastIndex((item) => item.volume_id === volume_id) + 1,
+        first: rest.findIndex((item) => item.volume_id === volume_id),
+        end: rest.findLastIndex((item) => item.volume_id === volume_id) + 1,
       }))
       .filter(({ end }) => end > 0);
   const first = edges(volumes.slice(target))[0]?.first;
   const last = edges(volumes.slice(0, target)).at(-1)?.end;
   const index = target < place(id) ? (first ?? last) : (last ?? first);
   if (index === undefined) return [...chapters];
-  const next = told[index];
-  const at = next ? rest.indexOf(next) : rest.length;
-  return [...rest.slice(0, at), ...group, ...rest.slice(at)];
+  return [...rest.slice(0, index), ...group, ...rest.slice(index)];
 }
 
 export interface MovedChapter extends Chapter {

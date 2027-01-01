@@ -105,6 +105,50 @@
       "restored_order": [2, 0, 1, 3]
     },
     {
+      "name": "09c archived first chapter of the target, up",
+      "volumes": 2,
+      "places": [0, 0, 0, 1, 1, 1],
+      "archived": 0,
+      "volume": 1,
+      "before": 0,
+      "volume_order": [1, 0],
+      "order": [3, 4, 5, 1, 2],
+      "restored_order": [3, 4, 5, 0, 1, 2]
+    },
+    {
+      "name": "09c archived last chapter of the target, down",
+      "volumes": 2,
+      "places": [0, 1, null, 1, null],
+      "archived": 3,
+      "volume": 0,
+      "before": null,
+      "volume_order": [1, 0],
+      "order": [1, 2, 0, 4],
+      "restored_order": [1, 2, 3, 0, 4]
+    },
+    {
+      "name": "09c archived first chapter of the next volume, down",
+      "volumes": 3,
+      "places": [0, 1, 2, 2],
+      "archived": 2,
+      "volume": 0,
+      "before": 2,
+      "volume_order": [1, 0, 2],
+      "order": [1, 0, 3],
+      "restored_order": [1, 0, 2, 3]
+    },
+    {
+      "name": "09c target with only an archived chapter",
+      "volumes": 3,
+      "places": [0, 1, 2],
+      "archived": 1,
+      "volume": 2,
+      "before": 1,
+      "volume_order": [0, 2, 1],
+      "order": [0, 2],
+      "restored_order": [0, 2, 1]
+    },
+    {
       "name": "05 no chapters",
       "volumes": 2,
       "places": [0],

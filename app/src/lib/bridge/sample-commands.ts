@@ -830,43 +830,37 @@ export function sampleCommands(
     ];
   }
 
-  // Chương của Quyển đang ở Lưu trữ nằm ngoài `state.chapters`; đặt bản có dấu vào chỗ nó sẽ về.
-  function withArchivedOf(
-    volumeId: VolumeId | undefined,
-    chapters: SampleChapter[],
-  ): SampleChapter[] {
-    return Object.values(archive.removed ?? {}).reduce(
-      (all, { order, ...back }) => {
-        const hidden = back.chapters
-          .filter((item) => back.volume === null && item.volume_id === volumeId)
-          .map((item) => ({ ...item, archived: true }));
-        const from = hidden.map(({ chapter_id, volume_id }) => ({
-          chapter_id,
-          volume_id,
-        }));
+  // Cả Truyện theo thứ tự kể, gồm bản có dấu của Chương ở Lưu trữ (nằm ngoài `state.chapters`) tại chỗ nó sẽ về.
+  // Chương cất sau đặt trước, vì thứ tự ghi lúc cất nó không còn Chương đã cất từ trước.
+  function withArchived(storyId: StoryId): SampleChapter[] {
+    return Object.values(archive.removed ?? {})
+      .filter((back) => back.story_id === storyId)
+      .reverse()
+      .reduce((all, { order, chapters }) => {
+        const hidden = chapters.map((item) => ({ ...item, archived: true }));
         return ungathered([...all, ...hidden], {
           order,
-          from,
+          from: hidden,
           created: null,
           placed: null,
         });
-      },
-      chapters,
-    );
+      }, chaptersOf(storyId));
   }
 
-  // Chương còn ở Lưu trữ lấy thứ tự mới làm chỗ sẽ về, mang mã lượt như Chương trong mạch.
+  // Mọi Chương ở Lưu trữ lấy thứ tự mới làm chỗ sẽ về; Chương trong `ids` đi theo Quyển nên mang mã lượt.
   function keepArchivedOrder(
+    storyId: StoryId,
+    told: readonly SampleChapter[],
     ids: readonly ChapterId[],
-    chapters: readonly SampleChapter[],
     opId: string,
   ): void {
-    for (const back of Object.values(archive.removed ?? {}))
+    for (const back of Object.values(archive.removed ?? {})) {
+      if (back.story_id !== storyId) continue;
+      back.order = told.map((item) => item.chapter_id);
       for (const chapter of back.chapters)
-        if (ids.includes(chapter.chapter_id)) {
-          back.order = chapters.map((item) => item.chapter_id);
+        if (ids.includes(chapter.chapter_id))
           (chapter as SampleChapter).moved_by = opId;
-        }
+    }
   }
 
   function findDoc(target: DocTarget): SampleDoc {
@@ -2175,10 +2169,12 @@ export function sampleCommands(
           once(req.op_id, () => {
             const story = findStory(req.story_id);
             const { volume_id, before_volume_id: to } = req;
-            const old = withArchivedOf(volume_id, chaptersOf(req.story_id));
+            const old = withArchived(req.story_id);
             // Không Quyển nào khác có Chương thì lượt chỉ có Quyển, như lõi.
-            const alone = !keptChapters(req.story_id).some(
-              (item) => item.volume_id !== null && item.volume_id !== volume_id,
+            const alone = !story.volumes.some(
+              (volume) =>
+                volume.volume_id !== volume_id &&
+                old.some((item) => item.volume_id === volume.volume_id),
             );
             const group = alone
               ? []
@@ -2203,7 +2199,7 @@ export function sampleCommands(
             };
             const told = toldAfterVolumeMove(story.volumes, old, volume_id, to);
             for (const chapter of group) chapter.moved_by = req.op_id;
-            keepArchivedOrder(idsOf(true), told, req.op_id);
+            keepArchivedOrder(req.story_id, told, idsOf(true), req.op_id);
             placeChapters(
               req.story_id,
               told.filter((item) => state.chapters.includes(item)),
@@ -2390,7 +2386,7 @@ export function sampleCommands(
                 chapter.volume_id = volume_id;
                 chapter.moved_by = req.op_id;
               }
-          const all = withArchivedOf(placedId, chaptersOf(story_id));
+          const all = withArchived(story_id);
           // Chương đi theo Quyển lúc ở Lưu trữ cũng về, trừ khi đã lấy lại rồi dời đi.
           const hidden = all.filter(
             (item) =>
@@ -2400,7 +2396,7 @@ export function sampleCommands(
           for (const chapter of hidden) chapter.moved_by = req.op_id;
           const from = [...gather.from, ...hidden];
           const told = ungathered(all, { ...gather, from });
-          keepArchivedOrder(gather.hidden ?? [], told, req.op_id);
+          keepArchivedOrder(story_id, told, gather.hidden ?? [], req.op_id);
           placeChapters(
             story_id,
             told.filter((item) => state.chapters.includes(item)),

@@ -653,6 +653,90 @@ fn interruption_leaves_nothing_behind_11() {
     book.shift(1, Some(0));
 }
 
+/// Dời Quyển khi các Chương `hidden` đang ở Lưu trữ: thứ tự kể ngay sau đó, rồi sau khi lấy lại hết.
+/// Hoàn tác trả đúng khóa cũ ở cả hai lúc. Mô-đun nghe tên nhóm đúng khi thứ tự kể đổi.
+fn check_archived_anchor(
+    v: &Vault,
+    (volumes, places_of): (usize, &[usize]),
+    hidden: &[usize],
+    (volume, target): (usize, Option<usize>),
+    (moved, whole): (&[usize], &[usize]),
+) {
+    let book = Book::new(v, volumes, places_of);
+    let full = (book.state(), places(&book));
+    for index in hidden {
+        set_archived(v, book.s, book.ids[*index], false);
+    }
+    let before = (book.state(), places(&book));
+    let req = book.shift(volume, target);
+    assert_eq!(book.order(), moved, "{places_of:?}");
+    book.undo(&req).unwrap();
+    assert_eq!((book.state(), places(&book)), before, "{places_of:?}");
+
+    let log = Log::default();
+    let req = book.request(volume, target);
+    lib_volume_chapters_move(v, req.clone(), 30, &[&log]).unwrap();
+    let group: Vec<_> = (0..places_of.len())
+        .filter(|index| places_of[*index] == volume && !hidden.contains(index))
+        .map(|index| book.ids[index])
+        .collect();
+    let told = if moved.is_sorted() {
+        vec![]
+    } else {
+        vec![NarrativeKind::Moved(group)]
+    };
+    assert_eq!(*log.0.borrow(), told, "{places_of:?}");
+    for index in hidden {
+        set_archived(v, book.s, book.ids[*index], true);
+    }
+    assert_eq!(book.order(), whole, "{places_of:?}");
+    book.undo(&req).unwrap();
+    assert_eq!((book.state(), places(&book)), full, "{places_of:?}");
+}
+
+#[test]
+fn archived_edge_of_the_passed_volume_is_an_anchor_09c() {
+    let t = TestVault::new();
+    let v = t.vault();
+    // Ví dụ của Quyết định TL: cất A1, đưa Quyển 2 lên trước, lấy lại A1.
+    let two = (2, &[0, 0, 0, 1, 1, 1][..]);
+    let up = (1, Some(0));
+    let whole = &[3, 4, 5, 0, 1, 2][..];
+    check_archived_anchor(v, two, &[0], up, (&[3, 4, 5, 1, 2], whole));
+    check_archived_anchor(v, two, &[0, 1], up, (&[3, 4, 5, 2], whole));
+    // Chương cất không ở mép thì mốc vẫn là Chương đang dùng.
+    check_archived_anchor(v, two, &[1], up, (&[3, 4, 5, 0, 2], whole));
+    // Cả Chương đầu của nhóm lẫn của Quyển đích đều đang cất.
+    check_archived_anchor(v, two, &[0, 3], up, (&[4, 5, 1, 2], whole));
+    // Đi xuống: sau Chương cuối đang cất của Quyển vừa vượt.
+    let down = (0, None);
+    check_archived_anchor(v, two, &[5], down, (&[3, 4, 0, 1, 2], whole));
+    check_archived_anchor(v, two, &[2, 5], down, (&[3, 4, 0, 1], whole));
+    let apart = (2, &[0, 1, OUT, 1, OUT][..]);
+    check_archived_anchor(v, apart, &[3], down, (&[1, 2, 0, 4], &[1, 2, 3, 0, 4]));
+    let apart = (2, &[OUT, 0, OUT, 0, 1][..]);
+    check_archived_anchor(v, apart, &[1], up, (&[0, 4, 2, 3], &[0, 4, 1, 2, 3]));
+    // Chương cất của Quyển đứng sau chỗ mới không lọt lên trước nhóm.
+    let three = (3, &[0, 1, 2, 2][..]);
+    let between = (0, Some(2));
+    check_archived_anchor(v, three, &[2], between, (&[1, 0, 3], &[1, 0, 2, 3]));
+    check_archived_anchor(v, three, &[2, 3], between, (&[1, 0], &[1, 0, 2, 3]));
+}
+
+// Quyển chỉ còn Chương cất không phải Quyển trống, nên vẫn là mốc như Quyển có Chương.
+#[test]
+fn volume_with_only_archived_chapters_is_an_anchor_09c() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let three = (3, &[0, 1, 1, 2][..]);
+    let (up, down) = ((2, Some(1)), (0, Some(2)));
+    check_archived_anchor(v, three, &[1, 2], up, (&[0, 3], &[0, 3, 1, 2]));
+    check_archived_anchor(v, three, &[1, 2], down, (&[0, 3], &[1, 2, 0, 3]));
+    let two = (2, &[0, 0, 1][..]);
+    check_archived_anchor(v, two, &[0, 1], (1, Some(0)), (&[2], &[2, 0, 1]));
+    check_archived_anchor(v, two, &[2], (0, None), (&[0, 1], &[2, 0, 1]));
+}
+
 // Hợp đồng: báo mô-đun một lần, theo thứ tự kể mới, như lượt dời nhóm.
 #[test]
 fn modules_hear_once() {

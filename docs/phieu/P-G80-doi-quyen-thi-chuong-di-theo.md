@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 07:45 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, trang Quyển, số Chương, mọi nơi theo thứ tự kể.
-- **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 45 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). MD-302. TL sửa 1/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0730.md). TL sửa 31/12 theo mô phỏng [#1794](https://github.com/nguyenvanhoang0/Lilikan/pull/1794). Ca 9, 9b theo Quyết định TL 1/1 15:36 trên [#1834](https://github.com/nguyenvanhoang0/Lilikan/pull/1834).
+- **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 45 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). MD-302. TL sửa 1/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0730.md). TL sửa 31/12 theo mô phỏng [#1794](https://github.com/nguyenvanhoang0/Lilikan/pull/1794). Ca 9, 9b theo Quyết định TL 1/1 15:36, ca 9c theo Quyết định TL 1/1 17:52 trên [#1834](https://github.com/nguyenvanhoang0/Lilikan/pull/1834).
 
 - **Làn** D · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng · **Mô phỏng** #1794 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) đã gộp #1296); **Mở khóa** [P-E91](P-E91-sap-lai-trang-quyen.md)
@@ -47,6 +47,7 @@ Quyển 1 có Chương 1 đến 10, Quyển 2 có Chương 11 đến 20. Đưa Q
 | 8 | Hoàn tác sau khi một Chương trong nhóm đã dời tiếp, hay Quyển đã dời tiếp | — | Chương: `conflict.state`, như nay; chỉ Quyển dời tiếp: Chương về chỗ cũ, Quyển giữ chỗ mới |
 | 9 | Chương của Quyển đang ở Lưu trữ | — | cũng nhận khóa mới, giữ thứ tự cũ trong nhóm, vẫn ở Lưu trữ và không tính vào số Chương xem trước: Quyển 2 có B1, B2, B3, cất B2, đưa Quyển 2 lên trước, lấy lại B2 thì mạch kể là B1, B2, B3, A1, A2, A3 (Quyết định TL 1/1 15:36, MD-365) |
 | 9b | Hoàn tác lượt dời đó, Chương cất chưa hay đã được lấy lại ở giữa | — | trả lại cả khóa của các Chương này (Quyết định TL 1/1 15:36) |
+| 9c | Chương ở mép của Quyển đích đang ở Lưu trữ: Chương đầu khi đi lên, Chương cuối khi đi xuống | — | Chương cất cũng là mốc, nhóm đứng trước (hay sau) cả nó: Quyển 1 có A1, A2, A3, cất A1, đưa Quyển 2 lên trước Quyển 1, lấy lại A1 thì mạch kể là B1, B2, B3, A1, A2, A3 (Quyết định TL 1/1 17:52) |
 | 10 | Mất phản hồi, gửi lại cùng `op_id`; cùng `op_id` mà khác đích | sau khi ghi | kết quả cũ, không ghi thêm, kể cả khi sau đó đã có Chương mới; `conflict.state` |
 | 11 | Ngắt giữa lượt ghi | sau khi dời nửa số Chương | như chưa dời |
 | 12 | Quyển 500 Chương trong Truyện 3.000 Chương | — | ghi số đo |
@@ -88,10 +89,11 @@ Quyển 1 có Chương 1 đến 10, Quyển 2 có Chương 11 đến 20. Đưa Q
 
 - **Đã đọc:** 8/8 và mô phỏng #1794. Đọc thêm `narrative.rs`, `volume_undo.rs`, `volume_lifecycle.rs`, `archive_commands.rs` (phần đọc `structure_ops`), để hàng lịch sử mới không bị lệnh khác nhận nhầm.
 - **Đã xong:** `lib_volume_chapters_move` ở `n2_library/volume_chapters_move.rs`. Phần trong giao dịch của `move_chapters_with_hooks` tách thành `write_round`, hai lệnh cùng gọi. Hoàn tác vẫn là `lib_chapters_move_undo`; nó nhận thêm lượt chỉ có hàng Quyển (ca 3b), phân biệt với lượt xóa Quyển bằng `before_volume_id`.
-- **Ca 9, 9b theo Quyết định TL 1/1 15:36** (PR #1834): Chương của Quyển đang ở Lưu trữ đi theo nhóm, mỗi Chương một hàng lịch sử riêng có dấu `archived`. Hoàn tác trả khóa cũ dù Chương còn ở Lưu trữ hay đã lấy lại; Chương đã lấy lại thì mô-đun nghe tên nó.
-- **Kiểm:** 15 ca ở `tests/volume_chapters_move.rs`. Chạy trên bản tạm chỉ gọi `lib_volume_move` thì 13 ca đỏ, trong đó có ca 1, 2, 3, 8; ca 6 là hồi quy. Ca 9, 9b theo quyết định mới đỏ trên bản làm theo phiếu cũ (B2 ra cuối Truyện). Tệp mẫu `app/tests/fixtures/p-g80/volume-moves.json` chạy ở cả IPC lẫn cầu mẫu. Ca 12 (bản debug): dời 269 ms, Hoàn tác 104 ms. Ba ca P-C13 về chỉ mục chỉ đọc đỏ khi chạy bằng root trên máy này, xanh khi chạy bằng người dùng thường.
+- **Ca 9, 9b theo Quyết định TL 1/1 15:36** (PR #1834): Chương của Quyển đang ở Lưu trữ đi theo nhóm, mỗi Chương một hàng lịch sử riêng có dấu `archived`. Hoàn tác trả khóa cũ dù Chương còn ở Lưu trữ hay đã lấy lại; Chương đã lấy lại thì mô-đun nghe tên nó. Chương lấy lại rồi tự dời riêng thì ở yên chỗ tác giả đặt (Quyết định TL 1/1 17:52, câu 1, giữ như đã làm).
+- **Ca 9c theo Quyết định TL 1/1 17:52:** chỗ đặt nhóm tính trên cả mạch kể lẫn Chương đang cất (`group_seat`), nên Chương cất ở mép Quyển đích là mốc, và Chương cất của Quyển đứng sau chỗ mới không lọt lên trước nhóm. Cầu mẫu cũng vậy.
+- **Kiểm:** 17 ca ở `tests/volume_chapters_move.rs`. Hai ca 9c đỏ trên mã trước lượt này (lấy lại A1 được A1, B1, B2, B3, A2, A3), cầu mẫu đỏ ba trong bốn ca 9c của tệp mẫu. Các ca khác: 13 ca đỏ trên bản tạm chỉ gọi `lib_volume_move`, ca 6 là hồi quy, ca 9, 9b đỏ trên bản làm theo phiếu cũ. Tệp mẫu `app/tests/fixtures/p-g80/volume-moves.json` chạy ở cả IPC lẫn cầu mẫu. Ca 12 (bản debug): dời 298 ms, Hoàn tác 183 ms.
 - **Ngoài Phạm vi sửa:** `tools/ci_scope.sh` một dòng cho tệp mẫu (phien-code.md §3 cho phép).
-- **Đã chọn cách hẹp:** đi xuống mà trước chỗ mới không Quyển nào có Chương thì theo Quyển có Chương kề sau, ngược với ca 3. Gửi lại trả danh sách và dấu **hiện có**, như `lib_volume_move`. Dấu cũ xét trước ca 5, 6.
-- **Câu hỏi cho TL:** (1) Chương cất rồi lấy lại và dời riêng trước khi Hoàn tác: nay ở yên chỗ tác giả đặt, phần còn lại vẫn về. Có nên từ chối cả lượt như ca 8 không? (2) Đi lên, mà Chương **đầu** của Quyển đích đang ở Lưu trữ: nhóm đứng trước Chương đầu đang dùng, nên lấy lại Chương cất kia thì nó đứng trước nhóm, tách khỏi Quyển của nó. Có lấy cả Chương cất làm mốc không?
+- **Đã chọn cách hẹp:** đi xuống mà trước chỗ mới không Quyển nào có Chương thì theo Quyển có Chương kề sau, ngược với ca 3. Gửi lại trả danh sách và dấu **hiện có**, như `lib_volume_move`. Dấu cũ xét trước ca 5, 6. Quyển chỉ còn Chương cất cũng là mốc, vì nó không trống (`is_empty_volume` tính cả Chương cất); Quyển được dời thì vẫn cần Chương đang dùng (ca 5).
+- **Câu hỏi cho TL:** khi Chương khác đứng xen giữa Chương cất ở mép và Chương đang dùng của Quyển đích (cất A1, mạch A1, X, A2), nhóm đứng trước cả X. Hộp xem trước của P-E91 tự tính từ danh sách nên sẽ báo nhóm đứng sau X, lệch với kết quả. Giữ vậy, hay P-E91 cần lõi trả chỗ đứng?
 - **Còn mở:** màn ở P-E91.
-- **Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh từ trong phiên.
+- **Tiêu hao:** 2 phiên; không đo được % hạn mức và ngữ cảnh từ trong phiên.

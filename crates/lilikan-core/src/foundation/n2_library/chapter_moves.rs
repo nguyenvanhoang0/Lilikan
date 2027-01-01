@@ -183,6 +183,7 @@ pub fn move_chapters_with_hooks(
             fingerprint: &fingerprint,
             before: &before,
             volume_place: VolumePlace::AsGathered,
+            next_key: None,
             archived: &[],
             now,
         };
@@ -219,7 +220,7 @@ pub(super) struct ArchivedStep {
     pub chapter_id: ChapterId,
     /// Khóa trước lượt dời.
     pub sort_key: String,
-    /// Chương trong mạch đứng ngay sau nó khi lượt xong, rỗng thì về cuối.
+    /// Chương của nhóm đứng ngay sau nó khi lượt xong, rỗng khi nó đứng cuối nhóm.
     pub before: Option<ChapterId>,
 }
 
@@ -231,6 +232,9 @@ pub(super) struct Round<'a> {
     /// Mạch kể trước lượt.
     pub before: &'a [Chapter],
     pub volume_place: VolumePlace,
+    /// Khóa đứng ngay sau cả nhóm, có thể của Chương đang ở Lưu trữ nên các bước của `req` không
+    /// nêu được. Rỗng thì theo mốc của từng bước.
+    pub next_key: Option<&'a str>,
     /// Theo thứ tự cũ, đặt sau khi các bước của `req` đã xong.
     pub archived: &'a [ArchivedStep],
     pub now: UtcMs,
@@ -267,7 +271,8 @@ pub(super) fn write_round(
             .map(|id| find_chapter(tx, before, id))
             .transpose()?
             .map(|anchor| keys.get(&anchor.chapter_id).unwrap_or(&anchor.sort_key));
-        let key = move_before(tx, context_id, chapter, volume_id, next.map(String::as_str))?;
+        let next = round.next_key.or(next.map(String::as_str));
+        let key = move_before(tx, context_id, chapter, volume_id, next)?;
         keys.insert(*chapter_id, key);
     }
 
@@ -278,7 +283,8 @@ pub(super) fn write_round(
             .map(|id| find_chapter(tx, before, id))
             .transpose()?
             .map(|anchor| keys.get(&anchor.chapter_id).unwrap_or(&anchor.sort_key));
-        let key = key_before(tx, context_id, step.chapter_id, next.map(String::as_str))?;
+        let next = next.map(String::as_str).or(round.next_key);
+        let key = key_before(tx, context_id, step.chapter_id, next)?;
         set_archived_key(tx, context_id, step.chapter_id, &key)?;
         archived.push(archived_change(
             step.chapter_id,
