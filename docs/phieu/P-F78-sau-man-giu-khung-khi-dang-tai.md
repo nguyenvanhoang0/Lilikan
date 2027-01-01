@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Timeline, Hành trình viết, Tiến độ, Cần xử lý, Xuất Markdown, Bộ công cụ; [P-E79](P-E79-het-nhay-anh-bia-va-dang-tai.md).
 - **Bản sửa của** Không có. Gộp P-F86 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Không có. Tách 31/12 từ [P-E79](P-E79-het-nhay-anh-bia-va-dang-tai.md) theo mô phỏng [#1532](https://github.com/nguyenvanhoang0/Lilikan/pull/1532): HD-172, [HD-232](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1710-hanh-trinh.md), [HD-235](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1812-tien-do.md), [HD-244](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1909-can-xu-ly.md), [HD-262](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2112-nhap-xuat.md), [HD-271](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2210-bo-cong-cu.md). TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -96,8 +96,10 @@ Chương có tên dài cả câu, cửa sổ thu còn 820 px: trang đứng yên
 
 - [x] Mọi ca của Bảng ca, mỗi màn hai ca: đang tải và đọc lỗi; đỏ trước khi sửa.
 - [ ] **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [x] Phần 2: Mọi ca của Bảng ca.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1716 đã duyệt Đạt.
 
 ## Không làm
 
@@ -128,3 +130,5 @@ Chương có tên dài cả câu, cửa sổ thu còn 820 px: trang đứng yên
 **Còn mở:** hình trên Windows ([nợ hình](../phat-trien/no-hinh/P-F78.md)).
 
 - Tiêu hao: một phiên; không đo được % hạn mức.
+
+**Đóng phiếu (TL, 1/1):** PR #1716 đã gộp vào `main` qua PR ghép #1819. Sáu màn giữ khung khi tải hay đọc lỗi. Truyện chưa có nơi đăng: hàng tab nhích một lần, TL chấp nhận.

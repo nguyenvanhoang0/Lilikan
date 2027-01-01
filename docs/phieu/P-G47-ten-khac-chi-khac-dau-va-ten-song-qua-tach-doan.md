@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Wiki, Soạn thảo; [P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md), [P-E47](P-E47-ten-wiki-trong-vung-viet.md), [P-E48](P-E48-man-duyet-wiki-sau-chuong.md).
 - **Bản sửa của** Không có. TL viết 31/12 theo [đối chiếu mục đích 23:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2312-ho-so-wiki.md). MD-202; [đối chiếu mục đích 0:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0011-ten-trong-ban-van.md), MD-207. TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 1/1 theo mô phỏng [#1732](https://github.com/nguyenvanhoang0/Lilikan/pull/1732).
 
-- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1732 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1732 đã duyệt 1/1 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) đã gộp #1462); **Mở khóa** —
 
 ## Mục lục đọc
@@ -73,6 +73,7 @@ Duyệt xong tên ở Chương 12. Hôm sau đọc lại, chia ba đoạn dài c
 
 - [x] Mọi ca của Bảng ca; ca 1 đến 4 và 8 đỏ trước khi sửa. Ca 1 đến 6 dựng từ bản văn mà trình soạn thật tạo ra.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1753 đã duyệt Đạt.
 
 ## Không làm
 
@@ -96,3 +97,5 @@ Giao diện gắn lại tên ([P-E47](P-E47-ten-wiki-trong-vung-viet.md)).
 1. Dời chỗ xuống đoạn trong **một** lượt lưu (nối hai đoạn rồi tách ở chỗ khác): tên ở phần cuối có thể mất chỗ, vì phép so chung chỉ đọc một lượt tách hoặc nối. Có mở rộng `flow.rs` không? Cảnh cũng dùng phép này.
 2. Cắt, tự lưu, rồi dán: app so với nguyên văn đoạn ở lần gắn gần nhất. Đoạn đã sửa sau lần gắn đó mà tên không đổi vị trí thì không nhận ra, tên vẫn mất chỗ.
 3. Nguồn trích của hồ sơ (`citations`) giữ luật cũ. Có cho đi theo đoạn như tên không?
+
+**Đóng phiếu (TL, 1/1):** PR #1753 đã gộp vào `main` qua PR ghép #1819. Tên trong Wiki ghi được tên chỉ khác dấu; tên đã xác nhận còn chỗ khi tách, nối, dán.
