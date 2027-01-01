@@ -507,7 +507,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-G73](P-G73-giu-ban-truoc-khi-nang-cap-kho.md) | Lên bản app mới: giữ một bản của kho trước khi đổi định dạng | A | Đợt 5 (sau bản beta đầu) | S | Cơ chế | Cơ chế (N1) | P-G11 |
 | [P-G74](P-G74-chuong-dau-cua-quyen-trong.md) | Viết Quyển 2 trước rồi mới viết Quyển 1: Chương của Quyển 1 vẫn kể trước (lõi) | D | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N2), Hợp đồng, UI/UX | P-A96, P-F06 |
 | [P-G75](P-G75-nhap-co-y-tuong-vao-truyen-duoc.md) | Nháp đã ghi ý vẫn đưa được vào Truyện, và ý theo bài khi thành Chương | A | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N2, M1), UI/UX | — |
-| [P-G76](P-G76-kiem-cheo-luc-nhap-cho-menh-de-va-ban-dich.md) | Nhập gói: kiểm chéo cả mệnh đề và bản dịch trước khi ghi; màn nhập kể mục bị kéo theo | A | Đợt 4 (8C) | M | Cơ chế | Cơ chế (N1, M6), Hợp đồng, UI/UX | P-G46, P-A89 |
+| [P-G76](P-G76-kiem-cheo-luc-nhap-cho-menh-de-va-ban-dich.md) | Nhập gói: kiểm chéo cả mệnh đề và bản dịch trước khi ghi; màn nhập kể mục bị kéo theo | A | Đợt 4 (8C) | M | Cơ chế | Cơ chế (N1, M6), Hợp đồng, UI/UX | P-G90, P-G46, P-A89 |
 | [P-G77](P-G77-cat-chuong-giu-moc-bac-ky-nang-quan-he.md) | Cất Chương thì mốc của bậc, kỹ năng và quan hệ cũng được lo (lõi, lệnh) | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N1), Hợp đồng | P-G13, P-G71 |
 | [P-G78](P-G78-me-ke-em-chong-co-ten-goi.md) | Mẹ kế, em chồng, em vợ có tên gọi; người không có từ thì có đường đi (lõi) | D | Đợt 4 (8A) | M | Cơ chế | Cơ chế (N1), Hợp đồng | — |
 | [P-G79](P-G79-du-kien-gia-tri-chung-va-chi-trong-chuong.md) | Dữ kiện theo mốc: món có sẵn không biến mất, đổi được «Chỉ trong Chương này» sau khi ghi (lõi) | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N1, M2), Hợp đồng | P-G71 |
@@ -521,9 +521,9 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-G87](P-G87-sua-lich-doi-ten-thang-giu-ngay.md) | Sửa lịch: tên từng tháng, thêm bớt tháng trong một lượt, và giữ được ngày đã ghi của cảnh (lõi và lệnh) | D | Đợt 4 (8B) | M | Cơ chế | Cơ chế (N1, N5), Hợp đồng | P-G84, P-G10 |
 | [P-G88](P-G88-lan-dang-giu-so-chuong.md) | Lần đăng nhớ số Chương lúc đăng (lõi và lệnh) | D | Đợt 5 (phát hành) | S | Cơ chế | Cơ chế (N2), Schema, Hợp đồng | P-G22 |
 | [P-G89](P-G89-ba-cho-nho-timeline-quan-he.md) | Năm chỗ nhỏ ở lõi Timeline và Quan hệ: chèn cảnh sau khi xóa Quyển, chuyển loại quan hệ, mở cây gia đình | D | Đợt 4 (dọn lỗi) | M | Cơ chế | Cơ chế (N2, N1) | — |
-| [P-G90](P-G90-ban-dich-di-theo-khi-doi-va-nhap.md) | Bản dịch đi theo khi đưa nháp vào Truyện, và là một mục riêng khi nhập gói (lõi) | D | Đợt 3 (nối màn) | M | Cơ chế | Cơ chế (N2, N7) | P-G25, P-G75, P-G28 |
+| [P-G90](P-G90-ban-dich-di-theo-khi-doi-va-nhap.md) | Bản dịch đi theo khi đưa nháp vào Truyện, và là một mục riêng khi nhập gói (lõi) | D | Đợt 3 (nối màn) | L | Cơ chế | Cơ chế (N2, N7) | P-G25, P-G75, P-G28 |
 | [P-G91](P-G91-lay-thuat-ngu-tu-truyen-khac.md) | Bảng Thuật ngữ: «Lấy từ Truyện khác…» | D | Đợt 5 (10) | S | Thường | Hợp đồng, UI/UX | P-F76 |
-| [P-G92](P-G92-kho-hong-mot-phan.md) | Kho chỉ hỏng một phần: một Chương, hay riêng nhật ký viết, thì không phải thay cả kho | A | Đợt 5 (10) | M | Cơ chế | Cơ chế (N1, N4), Hợp đồng, UI/UX | P-G11, P-G65 |
+| [P-G92](P-G92-kho-hong-mot-phan.md) | Kho chỉ hỏng một phần: một Chương, hay riêng nhật ký viết, thì không phải thay cả kho | A | Đợt 5 (10) | M | Cơ chế | Cơ chế (N1, N4), Hợp đồng, UI/UX | P-G60, P-G11, P-G65 |
 | [P-G93](P-G93-danh-sach-muc-tieu-viet.md) | Danh sách Mục tiêu viết: nhiều mục tiêu, đo theo phiên, Chương, tháng, ghim và lấy lại | B | Đợt 5 (10) | M | Thường | UI/UX | P-F51 |
 | [P-K01](P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | D | Đợt 4 (9) | L | Cơ chế | Cơ chế (N0), Schema | P-K02, P-G71, P-M98, P-M85, P-G14 |
 | [P-K02](P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở giữa Chương, gắn với đoạn văn (lõi) | D | Đợt 4 (9) | L | Cơ chế | Cơ chế (N3, N10), Hợp đồng | P-G71, P-M85, P-G36, P-G14 |

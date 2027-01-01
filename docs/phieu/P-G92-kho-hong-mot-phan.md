@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2027-01-01 11:35 (UTC+07:00)
 - **Ảnh hưởng đến** mở Chương, mở kho.
-- **Bản sửa của** Không có. Câu hỏi để lại của [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md): duyệt và Bàn giao [#1689](https://github.com/nguyenvanhoang0/Lilikan/pull/1689).
+- **Bản sửa của** Không có. Câu hỏi để lại của [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md): duyệt và Bàn giao [#1689](https://github.com/nguyenvanhoang0/Lilikan/pull/1689). TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md).
 
 - **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md), [P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md); **Mở khóa** —
+- **Cần có trước** [P-G60](P-G60-xoa-toan-bo-nhat-ky-viet.md), [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md), [P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -36,11 +36,15 @@ Nhật ký viết hỏng mà bản văn còn lành: kho vẫn mở, nhật ký l
 |---|---|---|---|
 | 1 | Ca đầu ở Mục tiêu, chọn mốc gần nhất | giữa lượt ghi | bản đang viết là mốc đó, như một lượt Khôi phục; các phiên bản khác giữ nguyên |
 | 2 | Không mốc nào của Chương đọc được | — | chỉ còn lối lấy từ gói sao lưu; không có gói thì nói thẳng, kèm «Xem trong thư mục kho» |
+| 1b | Như ca 1, Chương có hai cảnh, năm tên đã nối theo chữ | — | khôi phục được. Bản cũ không đọc được thì coi như không có, dò chỗ bằng chữ trích đã lưu; không chắc thì «Cần gắn lại». Nay lượt dò đọc bản ngay trước, chính là bản hỏng, nên cả lượt bị bỏ |
+| 1c | Một gói sao lưu đọc được có **đúng** chữ đó (cùng mã nội dung) | giữa lượt thay | mời lối này **trước** mốc hôm qua: thay phần hỏng, cất phần cũ; không mất chữ nào |
+| 1d | Gõ lại đúng bài cũ, hay nhập Chương từ gói mà chữ trùng mã với phần hỏng | — | ghi lại phần đó; nay lượt ghi thấy trùng mã nên bỏ qua, báo đã lưu mà lần sau vẫn không đọc được |
 | 3 | Lấy Chương 12 từ gói | — | chỉ Chương 12 đổi; dùng đường nhập gói sẵn có với một mục |
 | 4 | Phần hỏng nằm ở một mốc cũ, không phải bản đang viết | — | như [P-G40](P-G40-moc-cu-hong-khong-chan-mo-app.md): kho và Chương mở bình thường |
 | 5 | Chỉ `journal.sqlite3` hỏng hoặc mất | giữa lượt thay | kho mở; cất tệp hỏng, lấy nhật ký từ gói mới nhất đọc được, không có thì dựng mới; một dòng nói thiếu từ ngày nào |
 | 6 | Cả nhật ký lẫn bản văn hỏng | — | như P-G11 |
-| 7 | Ổ báo lỗi đọc vùng hỏng (mã CRC của Windows) | — | nói ổ đĩa có vùng hỏng, khuyên chép sang ổ khác; mời phục hồi sang **chỗ khác**, không ghi đè lên ổ đó |
+| 5b | Tác giả đã xóa toàn bộ nhật ký ([P-G60](P-G60-xoa-toan-bo-nhat-ky-viet.md)), tuần sau tệp nhật ký hỏng | — | chỉ lấy gói tạo **sau** giờ xóa; không có thì dựng mới và nói rõ |
+| 7 | Ổ báo lỗi đọc vùng hỏng (mã CRC của Windows) | — | nói ổ đĩa có vùng hỏng, nhắc sao lưu sang ổ khác và phục hồi ở máy hay ổ lành; không ghi đè lên vùng đó. Lõi trả dấu riêng cho lỗi đọc ổ, nay chung mã `db.integrity` |
 | 8 | Kho chỉ đọc; gửi lại cùng `op_id` | — | chỉ xem được mốc cũ; một kết quả |
 
 ## Phạm vi sửa
@@ -51,13 +55,14 @@ Nhật ký viết hỏng mà bản văn còn lành: kho vẫn mở, nhật ký l
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - Ca 1: dùng ca dùng Khôi phục của N4, không viết đường ghi thứ hai. Bản hỏng giữ nguyên trong kho.
+- Ca 5, tệp **mất**: nay lõi tự dựng tệp trống mà không báo; phải coi như hỏng.
 - Ca 5: lấy nhật ký bằng phần P-G65 đã dựng.
 - Hộp và câu chữ: bản sao thiết kế chưa vẽ, ghi Chỗ lệch.
 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05, MHT-07; 1.100 và 1.440 px.
-- **Ngoài miền:** sửa từng byte; nhiều Chương hỏng cùng lúc (làm lần lượt).
+- **Ngoài miền:** sửa từng byte; nhiều Chương hỏng cùng lúc (làm lần lượt); đặt bản làm việc ở ổ khác.
 
 ## Tiến độ
 
@@ -67,7 +72,7 @@ Nhật ký viết hỏng mà bản văn còn lành: kho vẫn mở, nhật ký l
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 5 đỏ trước khi sửa.
+- [ ] Mọi ca của Bảng ca; ca 1b, 1d, 5, 5b đỏ trước khi sửa.
 - [ ] **Người kiểm:** thử ca 1, 5 trên Windows với kho thật.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
