@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** cột Phiên bản, Lịch sử, lượt dọn.
 - **Bản sửa của** Không có. MD-342 (mức đỏ), MD-343 ở [đối chiếu mục đích 1/1 8:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0817-phien-ban.md). Phải gộp **trước** [P-G70](P-G70-don-lich-su-chay-that.md): từ lượt dọn đầu tiên là mất thật. TL sửa 31/12 theo mô phỏng [#1801](https://github.com/nguyenvanhoang0/Lilikan/pull/1801). TL sửa 1/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0930.md). TL sửa 31/12 theo mô phỏng [#1810](https://github.com/nguyenvanhoang0/Lilikan/pull/1810).
 
-- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4), Hợp đồng, UI/UX · **Mô phỏng** #1810 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F46](P-F46-cot-phien-ban-luot-hai.md) ([P-E95](P-E95-lay-lai-doan-vua-xoa-trong-ngay.md) đã gộp #1636); **Mở khóa** [P-G70](P-G70-don-lich-su-chay-that.md)
+- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4), Hợp đồng, UI/UX · **Mô phỏng** #1810 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E95](P-E95-lay-lai-doan-vua-xoa-trong-ngay.md) đã gộp #1636) ([P-F46](P-F46-cot-phien-ban-luot-hai.md) đã gộp #1678); **Mở khóa** [P-G70](P-G70-don-lich-su-chay-that.md)
 
 ## Mục lục đọc
 
@@ -49,7 +49,7 @@ Chiều thứ hai viết lại xong Chương 12 mà không ưng, khôi phục b�
 | 4b | «Thôi giữ» ở hàng «trước khi khôi phục» | được, như ca 4; Hoàn tác trả lại đúng nhãn «trước khi khôi phục» |
 | 5 | Mốc đang được lý do khác giữ (đã đăng, đã gửi, nguồn của phiên bản) | «Thôi giữ» chỉ bỏ dấu của tác giả, lý do kia còn |
 | 6 | Mốc vừa bị dọn lúc danh sách đang mở, bấm «Giữ mốc này» | `notfound.object`, đọc lại danh sách, nói mốc không còn |
-| 7 | Mọi Chương, bản thảo, bản dịch, bài viết ở Wiki | như nhau |
+| 7 | Mọi Chương, bản thảo, bản dịch, bài viết ở Wiki | như nhau; hộp của bài Wiki do [P-K40](P-K40-ban-truoc-cua-y-tuong.md) làm |
 | 9 | Lượt Khôi phục đã có từ trước phiếu này | không có dấu, theo luật dọn như thường: app chưa phát hành nên không cần bù |
 | 10 | Gửi lại cùng `op_id`; kho chỉ đọc | không ghi lần hai; mục mờ kèm lý do |
 | 11 | Sao lưu, phục hồi, nhập gói, Sao chép Truyện | dấu giữ đi theo |

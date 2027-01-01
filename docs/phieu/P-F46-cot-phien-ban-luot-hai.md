@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Phiên bản, Tiến độ, Soạn thảo.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-100, MD-102, MD-105, MD-106 và phần màn của MD-104. TL gom vào một phiếu để chạy CI một lần. TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 1, 6. TL sửa 30/12 theo [đối chiếu giao diện 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1610-phien-ban.md). TL sửa 31/12 theo [đối chiếu mục đích 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md). Chủ dự án chốt 31/12 08:03, câu 39 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 31/12 theo mô phỏng [#1646](https://github.com/nguyenvanhoang0/Lilikan/pull/1646). TL sửa 31/12 theo mô phỏng [#1655](https://github.com/nguyenvanhoang0/Lilikan/pull/1655).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N4), UI/UX · **Mô phỏng** #1655 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N4), UI/UX · **Mô phỏng** #1655 đã duyệt 31/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262) ([P-G19](P-G19-doi-ten-va-bo-phien-ban-vua-tao.md) đã gộp #1401) ([P-F69](P-F69-phien-ban-va-so-sanh-doc-duoc.md) đã gộp #1558); **Mở khóa** [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md)
 
 ## Mục lục đọc
@@ -93,8 +93,11 @@
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1, 6 qua lệnh thật.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1678 đã duyệt Đạt).
 - [ ] **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1678 đã duyệt Đạt.
 
 ## Không làm
 
@@ -120,3 +123,5 @@ Ghi đã gửi cho ai (P-F48).
 - **Hộp «Tạo phiên bản» không giật con trỏ:** ca 11 đỏ lúc có lúc không. Hộp tự đưa con trỏ vào ô đầu thêm lần nữa ở khung hình sau khi mở, nên chữ điền ô thứ hai có thể rơi sang ô đầu. Bỏ lượt thừa, vì `Dialog` đã lo (P-F11). Ca «leaves the cursor…» ở `versions-live.spec.js` đỏ trên mã cũ.
 - **Gặp P-F78 (lấy `main` 1/1):** trang Tiến độ nay giữ khung khi chưa đọc được; «Mở bản v1» vẫn nối như cũ. `commands.ts` sinh lại.
 - **Tiêu hao:** 6 phiên.
+
+**Đóng phiếu (TL, 2/1):** PR #1678 đã gộp vào `main` qua PR ghép #1935. Mở lại đúng bản đã đăng, viết bản mới từ đây, so một mốc.

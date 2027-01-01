@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** nhập gói, tự lưu trong lúc nhập.
 - **Bản sửa của** Không có. [kiểm định mã nguồn 31/12 21:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/2148.md), mục 1. Đổi cách kiểm mà P-A68 chốt, giữ nguyên độ chặt. TL sửa 1/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2330.md). TL sửa 1/1 theo mô phỏng [#1719](https://github.com/nguyenvanhoang0/Lilikan/pull/1719). TL sửa 1/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0130.md).
 
-- **Làn** A · **Bước** Đợt 5 (10-8) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1719 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 5 (10-8) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1719 đã duyệt 1/1 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) đã gộp) ([P-G28](P-G28-nhap-goi-nhan-chuong-doi-ten.md) đã gộp #1652); **Mở khóa** —
 
 ## Mục lục đọc
@@ -80,6 +80,7 @@ Từ lượt duyệt [#1652](https://github.com/nguyenvanhoang0/Lilikan/pull/165
 - [x] Mọi ca của Bảng ca; ca 1 có số đo ở kho 300.000 mốc.
 - [x] Bộ thử nhập gói đạt, không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1866 đã duyệt Đạt.
 
 ## Không làm
 
@@ -102,3 +103,5 @@ Từ lượt duyệt [#1652](https://github.com/nguyenvanhoang0/Lilikan/pull/165
 1. Lỗi có sẵn, chưa sửa: máy kia viết thêm vào một Chương rồi đánh dấu «Sẵn sàng» cho một nơi đăng. Ở nhà chọn Nhận thì cả lượt báo `io.unreadable`, vì nhãn giữ như máy này còn `pub_readiness` của M9 vẫn nạp. Đã thử với codec thật, trên Chương thường lẫn Chương từ bản thảo. Cần phiếu riêng, hay thêm vào [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md)?
 2. Gói còn có dữ liệu mô-đun gắn vào Chương mà tác giả chọn Giữ: đang từ chối trước lô đầu, nêu Chương (`missing_record`, như P-A89); Sao chép vẫn được. Giữ cách này?
 3. Kho đã hỏng sẵn, và gói đem đúng hàng cha của dòng treo cũ: SQLite chỉ giữ một số đếm, nên một dòng treo mới trong cùng lô có thể lọt (đã thử bằng SQLite). Muốn chặn thì phải quét cả kho. Chấp nhận?
+
+**Đóng phiếu (TL, 2/1):** PR #1866 đã gộp vào `main` qua PR ghép #1935. Nhập gói vào kho lớn không quét cả kho. Chương của Quyển đã xóa và nhãn đi kèm ở P-K38.

@@ -156,6 +156,17 @@ def work_state(name, pr):
     return "SỬA" if DECISION.match(last) or verdict(last) == "cần sửa" else ""
 
 
+def waits_for_lead(name, pr):
+    """Người làm dừng chờ TL mà sau đó chưa có Quyết định TL hay câu trả lời nào."""
+    asked = False
+    for _, body in notes_of(name, pr["number"]):
+        if re.match(r"\W*(Quyết định TL|TL (trả lời|báo))", body):
+            asked = False
+        elif re.search(r"chờ TL", body[:200], re.I):
+            asked = True
+    return asked
+
+
 def conflicted(name, pr):
     """PR xung đột với `main` thì GitHub không chạy CI: chờ mãi không ai duyệt, nên trả về người làm."""
     return api(f"repos/{name}/pulls/{pr['number']}")["mergeable"] is False
@@ -244,6 +255,7 @@ def main(argv):
         if not any(state for *_, state in todo):
             print("Không có PR cần làm tiếp")
         return 0
+    everyone = work
     work = [w for w in work if not w[2]["draft"]]
     if mode == "duyet":
         waiting = []
@@ -259,6 +271,9 @@ def main(argv):
             print("Không có PR chờ duyệt")
         return 0
 
+    for code, title, pr in sorted(everyone, key=rank):
+        if waits_for_lead(name, pr):
+            print(f"CHỜ TL   #{pr['number']} {flag(code)}{code} · mở khóa {count.get(code, 0)} · người làm đang dừng, trả lời trước khi gộp")
     passed = []
     for code, title, pr in sorted(work, key=rank):
         state, note = review_state(name, pr)
