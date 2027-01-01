@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thuật ngữ bản dịch.
 - **Bản sửa của** Không có. Gộp P-F87 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 30/12 21:05; hình theo A28 bản 30/12. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). Chủ dự án chốt 31/12 16:06 (câu 44). TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md). TL sửa 31/12 theo mô phỏng [#1695](https://github.com/nguyenvanhoang0/Lilikan/pull/1695).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1695 đã duyệt 31/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1695 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) đã gộp #1413) ([P-F73](P-F73-khung-danh-sach-va-trang-doc.md) đã gộp #1534); **Mở khóa** —
 
 ## Mục lục đọc
@@ -19,7 +19,7 @@
 | 4 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 105–175 | 105–175 | 199 |
 | 5 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 118–132 | 118–132 | 198 |
 | 6 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 18–28 | 18–28 | 186 |
-| 7 | `app/src/lib/features/translation-terms/TermsPage.svelte` | dòng 1–699 | 1–699 | 2.188 |
+| 7 | `app/src/lib/features/translation-terms/TermsPage.svelte` | dòng 1–607 | 1–607 | 1.874 |
 | 8 | `app/src/lib/features/translation-terms/TermDialog.svelte` | dòng 1–200 | 1–200 | 737 |
 | 9 | `app/src/lib/features/translation-terms/terms.ts` | dòng 60–90 | 60–90 | 136 |
 
@@ -74,7 +74,7 @@ Lập hồ sơ «Kiếm Tâm», ghi luôn tên tiếng Anh «Heart Sword» ngay 
 | # | Tình huống | Được |
 |---|---|---|
 | 1 | Thuật ngữ bật; hồ sơ có thuật ngữ gắn | Tổng quan có dòng «Tên theo ngôn ngữ»: «EN · Heart Sword · Đã duyệt»; bấm thì mở đúng mục ở Thuật ngữ |
-| 1b | Chưa có thuật ngữ mà Wiki đã có tên loại «bản dịch» (`translated`) | «EN · Heart Sword · Tên ở Wiki» kèm nút «Đưa vào thuật ngữ…»; có cả hai mà khác nhau thì hiện cả hai, thuật ngữ đứng trước |
+| 1b | (TL bỏ ca này 1/1 09:34, [#1788](https://github.com/nguyenvanhoang0/Lilikan/pull/1788): không lệnh nào ghi hay trả tên vai «bản dịch» theo hồ sơ) Chưa có thuật ngữ mà Wiki đã có tên loại «bản dịch» (`translated`) | «EN · Heart Sword · Tên ở Wiki» kèm nút «Đưa vào thuật ngữ…»; có cả hai mà khác nhau thì hiện cả hai, thuật ngữ đứng trước |
 | 2 | Bấm «Thêm…» | hộp Thêm thuật ngữ, điền sẵn tên gốc và hồ sơ; lưu xong dòng hiện ngay |
 | 3 | Hồ sơ «chưa có tên đích» ở Thuật ngữ mà đã có «Tên khác» | hộp Thêm gợi ý các tên đó để bấm chọn; không tự chọn |
 | 4 | Nhiều ngôn ngữ, nhiều cách dịch cho một ngôn ngữ | mỗi cách một dòng, Đã duyệt đứng trước |
@@ -97,10 +97,10 @@ Lập hồ sơ «Kiếm Tâm», ghi luôn tên tiếng Anh «Heart Sword» ngay 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca (Phần 1 xong, Phần 2 chưa)
+- [x] Ca đỏ theo Bảng ca
 - [x] Phần chính (Phần 1)
-- [ ] Phần 2 · «Tên theo ngôn ngữ» ở hồ sơ Wiki
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Phần 2 · «Tên theo ngôn ngữ» ở hồ sơ Wiki
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -114,16 +114,20 @@ Chuẩn bị chương, gói gửi người dịch.
 
 ## Bàn giao
 
-**Trạng thái: Phần 1 xong, Phần 2 chưa làm.** Dừng ở mốc khoảng 150k token của phiên (phien-code.md §3). PR #1788 giữ nháp, phiên sau làm tiếp bằng `tiep-tuc`.
+**Trạng thái: xong cả hai phần, chờ duyệt** (PR #1788).
 
-- **Đã đọc:** 9/9. Đọc thêm: `ListReader.svelte`, `layout.ts`, `view-memory.ts` (khung phải dùng, không sửa); bản HTML của A28 (cây khối); báo cáo mô phỏng #1695.
-- **Đã xong:** `TermsList.svelte` mới thay `TermTable`, `MissingNames`; đủ các ca 1 đến 8 của Bảng ca đầu. Mục lục đọc hàng 3, 4 trỏ sang tệp mới vì hai tệp cũ đã bỏ.
-- **Cách chọn lại đúng mục:** khung chỉ đọc phần nhớ lúc dựng, nên `TermsList.show(id)` ghi `viewMemory` rồi dựng lại khung. Không sửa khung chung.
-- **Thêm ngoài phiếu:** cú bấm thứ hai của một lần bấm đúp lên «Duyệt», «Từ chối» bị bỏ qua, vì trang đọc đã sang mục kế ngay dưới con trỏ.
+- **Đã đọc:** 9/9. Đọc thêm: `ListReader.svelte`, `layout.ts`, `view-memory.ts` (khung phải dùng, không sửa); bản HTML của A28; `App.svelte` chỗ `provideCommands` (cách đưa lệnh cho màn); báo cáo mô phỏng #1695.
+- **Phần 1:** `TermsList.svelte` thay `TermTable`, `MissingNames`. `TermsList.show(id)` ghi `viewMemory` rồi dựng lại khung, không sửa khung chung. Cú bấm thứ hai của một lần bấm đúp lên «Duyệt», «Từ chối» bị bỏ qua.
+- **Phần 2:** `LanguageNames.svelte` ở Tổng quan; hộp Thêm là màn `translation-term-add` trong sổ màn, trang hồ sơ dựng ngay tại chỗ nên không rời trang. Bấm một dòng mở `#/p/translation-terms` với `source`, `target`, `term`.
+- **Nhớ bảng (ca 6):** `bridge/story-terms.ts` giữ bảng theo Truyện; `provideCommands` nghe các lệnh ghi thuật ngữ, gộp và gỡ gộp hồ sơ, nhập gói rồi bỏ bảng đã nhớ. Màn không phải tự báo.
+- **Tách ra:** lượt ghi kèm Hoàn tác, Thử lại sang `term-writer.ts`, hai hộp Thêm dùng chung.
 - **Ca của P-E12 đổi:** chỗ tìm hàng, nút, nhóm; «Thêm đề xuất» thành «Để Đề xuất»; nhóm «Chưa có tên đích» đọc lúc mở màn; bỏ ca chuột phải, Shift+F10 và ca đo năm cột.
+- **Ngoài phạm vi:** một ca ở `src-tauri/src/tests/translation/terms.rs` và một dòng ở `tools/ci_scope.sh`, để so cầu mẫu với lõi thật (phien-code.md §3); một dòng ở `feature-library.test.js`, vì hộp Thêm là màn chỉ mở từ hồ sơ. Không đổi mã Rust của sản phẩm.
 - **Kiểm:** xem thân PR.
-- **Chỗ lệch bản sao** (A28 `1798614438-7b78`): ghi ở [nợ hình](../phat-trien/no-hinh/P-F76.md).
-- **Việc kế (Phần 2):** `WikiProfile.svelte` đã có chỗ chèn `lines`, `WikiProfileView.svelte` giữ cờ tính năng; lõi trả tên khác không kèm vai hay ngôn ngữ (`WikiOtherName` chỉ có `text`, `merged`), còn `TrTermProfile.wiki_names` có tên vai bản dịch nhưng chỉ cho hồ sơ đã gắn thuật ngữ. Cần tìm nguồn cho ca 1b trước khi viết. Hộp Thêm mở qua sổ màn; ca 3 gợi ý tên trong `TermDialog`. Cần ca so cầu mẫu với lõi thật.
-- **Tiêu hao:** 1 phiên; không đọc được % hạn mức.
+- **Chỗ lệch bản sao:** [nợ hình](../phat-trien/no-hinh/P-F76.md).
+- **Tiêu hao:** 2 phiên; không đọc được % hạn mức.
 
-**Câu hỏi cho TL:** nguồn của «tên loại bản dịch» cho hồ sơ chưa có thuật ngữ (Phần 2, ca 1b) khi phiếu ghi «Không Rust». Chưa tra hết các lệnh Wiki, phiên sau kiểm lại trước khi coi là thiếu.
+**Câu hỏi cho TL:**
+
+1. Hồ sơ mở ở khung bên của Soạn thảo chưa có dòng «Tên theo ngôn ngữ», vì khung đó chỉ đọc và bấm liên kết không được đổi trang. Có cần hiện dạng chữ không?
+2. Cách dịch bị Từ chối vẫn hiện ở hồ sơ, đứng cuối và ghi rõ «Từ chối», vì phiếu ghi «mỗi cách một dòng». Có nên ẩn không?

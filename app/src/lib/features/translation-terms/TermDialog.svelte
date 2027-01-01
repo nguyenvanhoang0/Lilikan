@@ -31,8 +31,8 @@
     draft: TermDraft;
     // Trống khi Truyện chưa có cặp nào: hộp cho chọn hai ngôn ngữ.
     pair: TrTermPair | null;
-    // Mọi mục của cặp, để báo trùng tên gốc.
-    terms: readonly TrTermRow[];
+    // Mọi mục của một cặp, để báo trùng tên gốc.
+    termsOf: (pair: TrTermPair) => readonly TrTermRow[];
     commands: TermCommands;
     story: StoryId;
     wikiOff: boolean;
@@ -50,7 +50,7 @@
     open = $bindable(),
     draft,
     pair,
-    terms,
+    termsOf,
     commands,
     story,
     wikiOff,
@@ -63,7 +63,12 @@
 
   const id = $props.id();
   // Mỗi lượt mở là một hộp mới, nên chỉ đọc bản nháp một lần.
-  const { row, profile: prefilled, pickProfile } = untrack(() => draft);
+  const {
+    row,
+    profile: prefilled,
+    pickProfile,
+    languages: preset,
+  } = untrack(() => draft);
   const stored = profileOf(row) ?? prefilled;
 
   let form = $state<HTMLFormElement>();
@@ -71,8 +76,8 @@
   let target = $state(row?.target_text ?? "");
   let note = $state(row?.note ?? "");
   let profile = $state.raw<PickedProfile | null>(stored);
-  let sourceLang = $state("vi");
-  let targetLang = $state("en");
+  let sourceLang = $state(preset?.source_lang ?? "vi");
+  let targetLang = $state(preset?.target_lang ?? "en");
   let tried = $state(false);
 
   const languages = TRANSLATION_LANGUAGES.map((tag) => ({
@@ -82,6 +87,7 @@
   const chosen = $derived(
     pair ?? { source_lang: sourceLang, target_lang: targetLang },
   );
+  const terms = $derived(termsOf(chosen));
   const sameLanguage = $derived(!pair && sourceLang === targetLang);
   const sourceMissing = $derived(
     !source.trim() && (tried || invalidFields.includes("source_text")),
@@ -117,6 +123,35 @@
       { name, profile: profile.title, language },
     );
   });
+
+  // «Tên khác» của hồ sơ đang gắn, để tác giả bấm chọn làm tên đích khi thêm mới (ca 3 Phần 2). Đọc lỗi thì chỉ
+  // không có gợi ý.
+  let otherNames = $state.raw<readonly string[]>([]);
+  $effect(() => {
+    const profileId = row || wikiOff ? undefined : profile?.profile_id;
+    otherNames = [];
+    if (!profileId) return;
+    let active = true;
+    commands.wikiProfileGet({ profile_id: profileId }).then(
+      ({ other_names }) => {
+        if (active)
+          otherNames = [...new Set(other_names.map(({ text }) => text))];
+      },
+      () => undefined,
+    );
+    return () => {
+      active = false;
+    };
+  });
+  const suggested = $derived(
+    otherNames.filter((name) => name !== source.trim()),
+  );
+
+  function useName(name: string): void {
+    target = name;
+    // Focus ở đó thì Enter gửi được ngay.
+    form?.querySelector<HTMLInputElement>("[data-target] input")?.focus();
+  }
 
   // Giữ ID đang lưu khi tác giả không đổi hồ sơ, kể cả hồ sơ đã gộp hay đã xóa vĩnh viễn.
   function profileOf(term: TrTermRow | null): PickedProfile | null {
@@ -254,15 +289,31 @@
         )}
       </p>
     {/if}
-    <TextField
-      label={t("translation_terms.column.target", {
-        language: shortLanguage(chosen.target_lang),
-      })}
-      bind:value={target}
-      error={targetMissing
-        ? t("translation_terms.dialog.target_missing")
-        : undefined}
-    />
+    <div data-target>
+      <TextField
+        label={t("translation_terms.column.target", {
+          language: shortLanguage(chosen.target_lang),
+        })}
+        bind:value={target}
+        error={targetMissing
+          ? t("translation_terms.dialog.target_missing")
+          : undefined}
+      />
+    </div>
+    {#if suggested.length > 0}
+      <div
+        class="names"
+        role="group"
+        aria-label={t("translation_terms.dialog.other_names")}
+      >
+        <span aria-hidden="true">
+          {t("translation_terms.dialog.other_names")}
+        </span>
+        {#each suggested as name (name)}
+          <Button label={name} onclick={() => useName(name)} />
+        {/each}
+      </div>
+    {/if}
     {#if !wikiOff}
       <ProfileCombo
         {commands}
@@ -370,6 +421,16 @@
 
   textarea:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
+  }
+
+  .names {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
   }
 
   .error {

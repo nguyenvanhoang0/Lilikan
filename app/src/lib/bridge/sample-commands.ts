@@ -2620,7 +2620,7 @@ export function sampleCommands(
         ? terms.wikiProfileList(req)
         : libraryRead(() => wiki.list(req)),
     // Hồ sơ mẫu chưa gắn nguồn nào; bộ thử đặt sẵn qua `wikiSources`.
-    // Hồ sơ của bảng thuật ngữ nằm ở bộ riêng và không có nguồn.
+    // Hồ sơ của bảng thuật ngữ nằm ở bộ riêng, không có nguồn và không có lượt gộp.
     wikiCitationList: ({ profile_id }) =>
       libraryRead(() => {
         const id = options.terms
@@ -2628,6 +2628,10 @@ export function sampleCommands(
           : (wiki.get(profile_id) ?? fail("notfound.object")).id;
         return state.wikiSources?.[id] ?? { texts: [], ideas: [] };
       }),
+    wikiMergeList: (req) =>
+      options.terms
+        ? libraryRead(() => ({ items: [] }))
+        : wiki.commands.wikiMergeList(req),
     wikiProfileFind: (req) =>
       options.terms
         ? terms.wikiProfileFind(req)

@@ -1,6 +1,6 @@
 <!-- Màn Thuật ngữ bản dịch của một Truyện (phiếu P-E12, P-F76; A28 mục 1). Mỗi lần chỉ hiện một cặp ngôn ngữ. -->
 <script lang="ts">
-  import { onMount, tick } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import { newOpId } from "../../bridge/commands";
   import { isAppError } from "../../bridge/gen/commands";
   import { t } from "../../i18n/translate";
@@ -23,6 +23,7 @@
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { errorText, longPair, shortPair } from "./labels";
   import TermDialog from "./TermDialog.svelte";
+  import { TermWriter } from "./term-writer";
   import TermsList from "./TermsList.svelte";
   import {
     fieldsOf,
@@ -34,6 +35,7 @@
     type TermDraft,
     type TermFields,
     type TermsListHandle,
+    type TermTarget,
   } from "./terms";
 
   interface Props {
@@ -49,6 +51,8 @@
     onopenprofile?: (profileId: string) => void;
     // Lõi báo tính năng đã tắt: bỏ kết quả đã nhớ để trang Truyện ẩn lối vào.
     onoff?: () => void;
+    // Mục cần chọn sẵn khi màn mở từ nơi khác, như hồ sơ Wiki.
+    target?: TermTarget;
   }
 
   let {
@@ -60,6 +64,7 @@
     ontoolset,
     onopenprofile,
     onoff,
+    target,
   }: Props = $props();
 
   let list = $state<TermsListHandle>();
@@ -150,7 +155,7 @@
   }
 
   onMount(() => {
-    void load();
+    void load(target?.pair ?? null, target?.term_id);
     // Tên Truyện chỉ để ghi ở đường dẫn; đọc lỗi thì bảng vẫn dùng được.
     commands.storyTitle(story).then(
       (name) => (title = name),
@@ -173,60 +178,21 @@
     void load(next);
   }
 
-  function noticeOff(cause: unknown): void {
-    if (isAppError(cause) && cause.code === "module.off") onoff?.();
-  }
-
   function notify(request: ToastRequest): void {
     if (alive) undoToast = showToast(request);
   }
 
-  // Báo lượt ghi lỗi; lỗi thử lại được thì kèm nút gửi lại đúng lượt đó.
-  function notifyFailure(
-    cause: unknown,
-    retry: () => void,
-    message = errorText(cause),
-  ): void {
-    noticeOff(cause);
-    notify({
-      message,
-      ...(isAppError(cause) && cause.retry
-        ? { viewLabel: t("translation_terms.retry"), onview: retry }
-        : {}),
-    });
-  }
-
-  // Lỗi thử lại được thì giữ nút Hoàn tác. `undo` trả câu báo khi xong, rồi danh sách về lại đúng mục đó.
-  function undoable(
-    message: string,
-    term_id: string,
-    undo: () => Promise<string>,
-  ): void {
-    const onundo = () => {
-      void undo()
-        .then(
-          (done) => notify({ message: done }),
-          (cause: unknown) => {
-            noticeOff(cause);
-            notify({
-              message: errorText(cause),
-              ...(isAppError(cause) && cause.retry ? { onundo } : {}),
-            });
-          },
-        )
-        .then(() => (alive ? load(pair, term_id) : undefined));
-    };
-    notify({ message, onundo });
-  }
-
-  function putStatus(term_id: string, next: TrTermStatus, op_id = newOpId()) {
-    return commands.trTermStatusSet({
-      op_id,
-      story_id: story,
-      term_id,
-      status: next,
-    });
-  }
+  const writer = untrack(
+    () =>
+      new TermWriter({
+        commands,
+        story,
+        notify,
+        onoff: () => onoff?.(),
+        reload: (term_id, from) =>
+          alive ? load(from ?? pair, term_id) : undefined,
+      }),
+  );
 
   const TOAST_KEYS = {
     approved: "translation_terms.toast.approved",
@@ -253,21 +219,21 @@
       );
     let shown: string | undefined = following ?? term_id;
     try {
-      await putStatus(term_id, next, op_id);
-      undoable(
+      await writer.putStatus(term_id, next, op_id);
+      writer.undoable(
         t(isLast ? "translation_terms.toast.all_approved" : TOAST_KEYS[next], {
           source,
           target,
         }),
         term_id,
         async () => {
-          await putStatus(term_id, row.status);
+          await writer.putStatus(term_id, row.status);
           return t("translation_terms.toast.undone");
         },
       );
     } catch (cause) {
       shown = undefined;
-      notifyFailure(cause, () => void setStatus(row, next, op_id));
+      writer.notifyFailure(cause, () => void setStatus(row, next, op_id));
     } finally {
       settingStatus = false;
     }
@@ -302,9 +268,9 @@
       }
       if (row.status !== "pending") {
         try {
-          await putStatus(row.term_id, row.status);
+          await writer.putStatus(row.term_id, row.status);
         } catch (cause) {
-          noticeOff(cause);
+          writer.noticeOff(cause);
           return t("translation_terms.toast.undone_pending");
         }
       }
@@ -312,30 +278,6 @@
         unlinked
           ? "translation_terms.toast.undone_unlinked"
           : "translation_terms.toast.undone",
-      );
-    };
-  }
-
-  // Chỉ gỡ được mục còn ở Đề xuất; đã duyệt thì lõi từ chối và mục còn nguyên. Mục được duyệt ngay lúc thêm thì đưa
-  // về Đề xuất trước.
-  function undoAdd(term_id: string, approved: boolean) {
-    return async (): Promise<string> => {
-      if (approved) await putStatus(term_id, "pending");
-      try {
-        await commands.trTermRemove({
-          op_id: newOpId(),
-          story_id: story,
-          term_id,
-        });
-      } catch (cause) {
-        if (isAppError(cause) && cause.code === "conflict.state")
-          return t("translation_terms.toast.kept");
-        throw cause;
-      }
-      return t(
-        approved
-          ? "translation_terms.toast.removed_term"
-          : "translation_terms.toast.removed",
       );
     };
   }
@@ -359,33 +301,6 @@
     );
   }
 
-  // Mục đã nằm trong bảng ở Đề xuất; lượt duyệt lỗi thì «Thử lại» chỉ duyệt lại, không thêm lần hai.
-  async function approveAdded(
-    term_id: string,
-    fields: TermFields,
-    op_id = newOpId(),
-  ): Promise<void> {
-    const { source_text: source, target_text: target } = fields;
-    try {
-      await putStatus(term_id, "approved", op_id);
-      undoable(
-        t("translation_terms.toast.added_approved", { source, target }),
-        term_id,
-        undoAdd(term_id, true),
-      );
-    } catch (cause) {
-      notifyFailure(
-        cause,
-        () => void approveAdded(term_id, fields, op_id),
-        t("translation_terms.toast.added_not_approved", {
-          source,
-          reason: errorText(cause),
-        }),
-      );
-    }
-    if (alive) await load(fields, term_id);
-  }
-
   async function save(fields: TermFields, approve: boolean): Promise<void> {
     const row = draft?.row ?? null;
     if (saving || !dialogOp) return;
@@ -403,24 +318,14 @@
         ...fields,
       });
       dialogOpen = false;
-      if (!row && approve) {
-        await approveAdded(term_id, fields);
+      if (!row || !from) {
+        await writer.added(term_id, fields, approve);
         return;
       }
-      if (row && from)
-        undoable(editedText(row, fields), term_id, undoEdit(row, from));
-      else
-        undoable(
-          t("translation_terms.toast.added", {
-            source: fields.source_text,
-            target: fields.target_text,
-          }),
-          term_id,
-          undoAdd(term_id, false),
-        );
-      if (alive) await load(from ?? fields, term_id);
+      writer.undoable(editedText(row, fields), term_id, undoEdit(row, from));
+      if (alive) await load(from, term_id);
     } catch (cause) {
-      noticeOff(cause);
+      writer.noticeOff(cause);
       invalidFields =
         (isAppError(cause) && cause.fields?.map(({ field }) => field)) || [];
       dialogError =
@@ -448,7 +353,7 @@
         ...fieldsOf(row, from),
         profile_id: null,
       });
-      undoable(
+      writer.undoable(
         t(
           row.status === "pending"
             ? "translation_terms.toast.unlinked"
@@ -459,7 +364,7 @@
         undoEdit(row, from),
       );
     } catch (cause) {
-      notifyFailure(cause, () => void unlink(row, op_id));
+      writer.notifyFailure(cause, () => void unlink(row, op_id));
     }
     if (alive) await load(pair, row.term_id);
   }
@@ -605,7 +510,7 @@
       bind:open={dialogOpen}
       {draft}
       {pair}
-      terms={view?.terms ?? []}
+      termsOf={() => view?.terms ?? []}
       {commands}
       {story}
       wikiOff={view?.wiki_off ?? false}

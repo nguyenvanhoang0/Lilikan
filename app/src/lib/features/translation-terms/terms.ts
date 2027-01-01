@@ -47,6 +47,24 @@ export interface TermDraft {
   readonly profile: PickedProfile | null;
   // Mở thẳng ô chọn hồ sơ, cho lệnh «Gắn hồ sơ…».
   readonly pickProfile: boolean;
+  // Hai ngôn ngữ chọn sẵn khi hộp cho chọn cặp.
+  readonly languages?: TrTermPair;
+}
+
+// Một thuật ngữ trong bảng của một cặp, cho lối mở từ màn khác.
+export interface TermTarget {
+  readonly pair: TrTermPair;
+  readonly term_id: string;
+}
+
+// Tham số `source`, `target`, `term` của `#/p/translation-terms`; thiếu một phần thì mở như thường.
+export function targetOf(params: URLSearchParams): TermTarget | undefined {
+  const [source_lang, target_lang, term_id] = ["source", "target", "term"].map(
+    (name) => params.get(name),
+  );
+  return source_lang && target_lang && term_id
+    ? { pair: { source_lang, target_lang }, term_id }
+    : undefined;
 }
 
 export function samePair(a: TrTermPair | null, b: TrTermPair | null): boolean {
