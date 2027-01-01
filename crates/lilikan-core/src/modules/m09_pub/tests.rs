@@ -159,7 +159,19 @@ impl Fixture {
         text: &str,
         save_kind: SaveKind,
     ) -> PublishedRevision {
-        let target = DocTarget { context_id, doc_id };
+        self.save_nodes(
+            DocTarget { context_id, doc_id },
+            json!([{"type":"text","text":text}]),
+            save_kind,
+        )
+    }
+
+    fn save_nodes(
+        &self,
+        target: DocTarget,
+        nodes: serde_json::Value,
+        save_kind: SaveKind,
+    ) -> PublishedRevision {
         let pane_id = "publishing-test".to_owned();
         let edit_token = self.editor.acquire_edit_rights(target, &pane_id).unwrap();
         let opened = self
@@ -179,13 +191,34 @@ impl Fixture {
             edit_token,
             expected_rev: opened.revision_id,
             save_kind,
-            content: json!({"type":"doc","content":[{"type":"paragraph","attrs":{"id":"p"},"content":[{"type":"text","text":text}]}]}),
+            content: json!({"type":"doc","content":[{"type":"paragraph","attrs":{"id":"p"},"content":nodes}]}),
         }).unwrap();
         self.editor.release_edit_rights(edit_token).unwrap();
         PublishedRevision {
-            doc_id,
+            doc_id: target.doc_id,
             revision_id: result.revision_id,
         }
+    }
+
+    fn reopen_read_only(&mut self) {
+        self.vault
+            .write(DbFile::Workspace, |tx| {
+                tx.execute(
+                    "INSERT INTO vault_capabilities (capability_key, owner_part, format_version,
+                        need_to_write, first_app_version, added_utc_ms)
+                     VALUES ('test.unknown', 'test', 1, 1, '9.0.0', 1)",
+                    [],
+                )?;
+                Ok(())
+            })
+            .unwrap();
+        // Đóng mọi tay cầm của kho, kể cả trong bộ soạn thảo, rồi mở lại.
+        let other = TempDir::new();
+        let empty = Vault::open(&other.0).unwrap();
+        self.editor = Editor::new(empty.clone());
+        self.vault = empty;
+        self.vault = Vault::open(&self._dir.0).unwrap();
+        assert!(self.vault.is_read_only());
     }
 
     fn fork_version(&self, source: PublishedRevision, now: i64) -> PublishedRevision {
@@ -1233,6 +1266,7 @@ mod b88;
 mod codec;
 mod g22;
 mod g24;
+mod g61;
 mod m80;
 mod moved;
 

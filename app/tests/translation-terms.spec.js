@@ -490,7 +490,7 @@ test("search ignores accents, covers every group and says when nothing matches",
   await expect(nameless(page, "Bà Tư")).toBeVisible();
   await search.fill("xyz");
   await expect(page.getByText("Không có mục nào khớp «xyz».")).toBeVisible();
-  await button(page, "Xóa tìm").click();
+  await button(page, "Xóa chữ đang tìm").click();
   await expect(rows(page)).toHaveCount(10);
 });
 

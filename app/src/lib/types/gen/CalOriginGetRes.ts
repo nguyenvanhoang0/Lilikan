@@ -2,7 +2,7 @@
 import type { JsonValue } from "./serde_json/JsonValue";
 
 /**
- * Mốc gốc đang lưu, trường trống là chưa đặt. Màn giữ nguyên ba trường này để Hoàn tác.
+ * Mốc gốc đang lưu, trường trống là chưa đặt. Màn giữ nguyên các trường này để Hoàn tác.
  */
 export type CalOriginGetRes = { 
 /**
@@ -16,4 +16,13 @@ narrator: JsonValue | null,
 /**
  * Ngưỡng nhảy thời gian, tính bằng phút.
  */
-gap_threshold_min: number | null, };
+gap_threshold_min: number | null, 
+/**
+ * Độ dài, theo phút, của bậc nhỏ nhất đã nhập ở mốc thế giới bắt đầu. Vắng là chính xác tới
+ * phút.
+ */
+world_start_length_min?: number, 
+/**
+ * Như trên, cho mốc truyện bắt đầu kể.
+ */
+narrator_length_min?: number, };

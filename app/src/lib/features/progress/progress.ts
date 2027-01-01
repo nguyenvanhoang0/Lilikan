@@ -64,6 +64,21 @@ export interface PublicationRecord {
   readonly published_link: string | null;
   // `null` là lần đăng chưa gắn bản, hoặc lần gỡ.
   readonly revision_id: string | null;
+  // Chương đã vào Lưu trữ nên không có hàng ở `chapters`.
+  readonly archived_chapter?: {
+    readonly title: string;
+    readonly chapter_no: number | null;
+    readonly version_no: number | null;
+  };
+}
+
+// Một bản đã lưu cần mở ở khung chỉ đọc của Soạn thảo (phiếu P-F46).
+export interface SavedText {
+  readonly doc_id: string;
+  readonly revision_id: string;
+  readonly version_no: number;
+  // Có khi mở từ một lần đăng.
+  readonly published_utc_ms?: number;
 }
 
 export interface ProgressData {
@@ -367,6 +382,23 @@ export function recordRevision(
       (item) => item.publication_id === record.replaces_publication_id,
     )?.revision_id ?? null
   );
+}
+
+// Bản mở lại được: Chương còn trong mạch và mốc là của chính Chương ở ngôn ngữ đang xem. Khác thì `null`, không đoán bản.
+export function savedText(
+  chapter: ProgressChapter,
+  revisionId: string | null,
+  published?: number,
+): SavedText | null {
+  const number = versionNo(chapter, revisionId);
+  return revisionId !== null && number !== null && chapter.doc_id
+    ? {
+        doc_id: chapter.doc_id,
+        revision_id: revisionId,
+        version_no: number,
+        ...(published !== undefined && { published_utc_ms: published }),
+      }
+    : null;
 }
 
 // Lọc theo Quyển và theo nhãn đang hiện của Chương.

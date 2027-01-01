@@ -36,6 +36,7 @@
   "review_queue.kind.calendar_link_hidden": "Liên kết đang ẩn vì lịch đã bỏ",
   "review_queue.kind.idea_target_relink": "Cần gắn lại nơi dùng ý tưởng",
   "review_queue.kind.moc_shift_impact": "Dời mốc ảnh hưởng đến dữ kiện",
+  "review_queue.kind.rel_shift_impact": "Dời mốc ảnh hưởng đến quan hệ",
   "review_queue.kind.moc_unresolved": "Dữ kiện theo mốc cần đối chiếu",
   "review_queue.kind.note_open": "Ghi chú cần xử lý",
   "review_queue.kind.route_merge_broken": "Điểm gộp tuyến bị lệch",

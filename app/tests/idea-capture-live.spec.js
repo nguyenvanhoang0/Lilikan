@@ -187,7 +187,9 @@ test("a failed attach only retries the attach", async ({ page }) => {
   await fault(page, { command: "ideaUseAttach", code: "db.busy" });
   await page.keyboard.type(LINE);
   await page.keyboard.press("Enter");
-  await expect(box(page)).toContainText("Đã ghi ý, chưa gắn được.");
+  await expect(box(page)).toContainText(
+    "Đã ghi ý nhưng chưa gắn được vào nơi đang viết.",
+  );
   await expect(field(box(page))).toHaveValue("");
   await button(box(page), "Thử lại").click();
   await expect(box(page)).toBeHidden();

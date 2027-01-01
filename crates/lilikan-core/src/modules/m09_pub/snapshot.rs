@@ -1,6 +1,7 @@
 //! Dữ liệu trang Tiến độ trong một giao dịch đọc.
 use super::{
     ScopeTarget,
+    edited::Compared,
     language::{in_language_sql, on_page_sql, record_language_sql},
     read_scope_features,
     summary::{ordered_publications, ready_rows},
@@ -39,6 +40,40 @@ pub struct PubStoryProgressGetRes {
     pub readiness: Vec<StoryReady>,
     pub untargeted: Vec<StoryMark>,
     pub records: Vec<StoryRecord>,
+    /// Chương có lần đăng còn hiệu lực hoặc mốc sẵn sàng, theo thứ tự kể rồi theo nơi đăng.
+    pub chapter_targets: Vec<ChapterTarget>,
+}
+/// Một Chương ở một nơi đăng, kèm hai cờ so bản đang viết với bản đã đăng và bản đã xác nhận. Chỉ để báo,
+/// tính lại mỗi lượt đọc.
+#[derive(Debug, serde::Serialize, serde::Deserialize, ts_rs::TS)]
+#[ts(export)]
+pub struct ChapterTarget {
+    pub chapter_id: ChapterId,
+    /// Trống với mốc không đích. Đăng kỳ tắt thì luôn trống, mỗi Chương một phần tử.
+    pub target_id: Option<Uuid>,
+    /// So với lần đăng gần nhất ở nơi này. `no` cả khi Chương chưa đăng ở đây.
+    pub edited_after_published: EditedSince,
+    /// So với bản của mốc sẵn sàng đang chờ. `no` cả khi không có mốc.
+    pub edited_after_ready: EditedSince,
+    /// Giờ lưu, số và tên phiên bản của bản đã xác nhận sẵn sàng.
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ready_saved_utc_ms: Option<i64>,
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ready_version_no: Option<i64>,
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ready_version_label: Option<String>,
+}
+/// Bản đang viết có khác nội dung bản đem so không. `unknown` khi không biết hay không còn bản đó.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, ts_rs::TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum EditedSince {
+    Yes,
+    No,
+    Unknown,
 }
 /// Quyển trong mạch.
 #[derive(Debug, serde::Serialize, serde::Deserialize, ts_rs::TS)]
@@ -81,6 +116,9 @@ pub struct StorySave {
     pub revision_id: Uuid,
     pub version_no: i64,
     pub saved_utc_ms: i64,
+    /// Bản ghi lúc nhập tệp, màn ghi «Nhập từ …».
+    #[ts(optional)]
+    pub imported: Option<bool>,
 }
 /// Nơi đăng của Truyện.
 #[derive(Debug, serde::Serialize, serde::Deserialize, ts_rs::TS)]
@@ -174,7 +212,7 @@ pub(super) fn read(
             title: v.title,
         })
         .collect();
-    let targets = conn
+    let targets: Vec<StoryTarget> = conn
         .prepare(
             "SELECT target_id, name, is_default FROM pub_targets
          WHERE story_id = ?1 ORDER BY created_utc_ms, target_id",
@@ -187,7 +225,7 @@ pub(super) fn read(
             })
         })?
         .collect::<Result<Vec<_>, _>>()?;
-    let readiness = ready_rows(conn, context, &language_tag, None, true)?
+    let readiness: Vec<StoryReady> = ready_rows(conn, context, &language_tag, None, true)?
         .into_iter()
         .map(|(item, _)| item)
         .collect();
@@ -236,11 +274,15 @@ pub(super) fn read(
     let recorded: HashSet<_> = on_page().map(|r| r.chapter_id).collect();
     // Lần đăng xếp cũ trước nên giá trị ghi sau cùng là lần mới nhất ở từng đích.
     let latest: HashMap<_, _> = on_page()
-        .map(|r| ((r.chapter_id, r.target_id), r.record_kind != "unpublish"))
+        .enumerate()
+        .map(|(order, r)| {
+            let live = (r.record_kind != "unpublish").then_some((order, r.revision_id));
+            ((r.chapter_id, r.target_id), live)
+        })
         .collect();
     let mut published: HashSet<_> = latest
-        .into_iter()
-        .filter_map(|((chapter_id, _), live)| live.then_some(chapter_id))
+        .iter()
+        .filter_map(|((chapter_id, _), live)| live.map(|_| *chapter_id))
         .collect();
     let mut records: Vec<_> = rows.into_iter().map(|(record, _)| record).collect();
     let mut stages = HashMap::new();
@@ -310,6 +352,7 @@ pub(super) fn read(
                         revision_id: save.revision_id,
                         version_no: save.version_no,
                         saved_utc_ms: save.saved_utc_ms,
+                        imported: Some(save.is_import),
                     })
                     .collect(),
             ),
@@ -317,6 +360,23 @@ pub(super) fn read(
         })
         .collect();
     name_archived_chapters(conn, context, &chapters, &mut records)?;
+    let mut compared = Compared::new(enabled);
+    for ((chapter_id, target_id), live) in latest {
+        if let Some((order, revision_id)) = live {
+            compared.publish(chapter_id, Some(target_id), order, revision_id);
+        }
+    }
+    for item in &readiness {
+        compared.confirm(item.chapter_id, Some(item.target_id), item.revision_id);
+    }
+    for mark in &untargeted {
+        if mark.stage == "published" {
+            compared.publish(mark.chapter_id, None, 0, Some(mark.revision_id));
+        } else {
+            compared.confirm(mark.chapter_id, None, mark.revision_id);
+        }
+    }
+    let chapter_targets = compared.finish(conn, context, &chapters, &targets)?;
     Ok(PubStoryProgressGetRes {
         enabled,
         story_title,
@@ -327,6 +387,7 @@ pub(super) fn read(
         readiness,
         untargeted,
         records,
+        chapter_targets,
     })
 }
 

@@ -11,7 +11,7 @@
   import type { MenuItem } from "../../ui/overlay/menu";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import Picker from "../../ui/overlay/Picker.svelte";
-  import { splitLabel, visibleTabs } from "./labels";
+  import { splitLabel, splitSnapshot, visibleTabs } from "./labels";
   import {
     CELL_COUNT,
     LAYOUT_IDS,
@@ -152,6 +152,19 @@
   const holdsEdit = (tab: StudioTab) =>
     tab.frames.some((frame) => frame.id === space.editFrameId);
 
+  // Tab chỉ có một bản cũ cắt như đầu khung: số bản hay mốc luôn hiện đủ (phiếu P-F46, HD-414).
+  function labelParts(
+    tab: StudioTab,
+    name: string,
+  ): readonly [string, string, string] {
+    const [only, ...others] = tab.frames;
+    const parts = splitSnapshot(
+      name,
+      others.length === 0 ? only?.snapshot : undefined,
+    );
+    return parts[1] === "" ? [...splitLabel(name), ""] : parts;
+  }
+
   // Chú giải và tên truy cập: tên đủ, kèm vai trò mà ★ và chấm chỉ báo bằng hình.
   function describe(tab: StudioTab): string {
     let name = tabName(tab);
@@ -254,7 +267,7 @@
       {#each shown as tab (tab.id)}
         {@const selected = tab.id === space.activeId}
         {@const name = tabName(tab)}
-        {@const [head, tail] = splitLabel(name)}
+        {@const [head, tail, note] = labelParts(tab, name)}
         <div class="tab" class:selected data-tab={tab.id} role="presentation">
           {#if renaming === tab.id}
             <input
@@ -288,7 +301,7 @@
               <span class="name">
                 <span class="head">{head}</span>{#if tail}<span class="tail">
                     {tail}
-                  </span>{/if}
+                  </span>{/if}{#if note}<span class="head">{note}</span>{/if}
               </span>
               {#if holdsEdit(tab)}
                 <span class="dot" aria-hidden="true"></span>
