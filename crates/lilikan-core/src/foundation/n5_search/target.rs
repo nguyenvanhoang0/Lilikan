@@ -188,10 +188,12 @@ fn unavailable(doc_id: DocId, status: SearchTargetStatus) -> ResolvedSearchTarge
 
 fn doc_archived(conn: &Connection, hit: &SearchHit, doc_id: DocId) -> Result<bool, AppError> {
     conn.query_row(
-        "SELECT doc.lifecycle = 'archived'
+        "SELECT 'archived' IN (doc.lifecycle, scope.lifecycle)
          FROM doc_heads h
          JOIN objects doc ON doc.object_id = h.doc_id
          JOIN objects context ON context.object_id = h.context_id
+         JOIN contexts place ON place.context_id = h.context_id
+         JOIN objects scope ON scope.object_id = place.scope_id
          WHERE h.doc_id = ?1 AND h.context_id = ?2
            AND doc.lifecycle IN ('active', 'archived') AND doc.presence = 'present'
            AND context.lifecycle = 'active' AND context.presence = 'present'",

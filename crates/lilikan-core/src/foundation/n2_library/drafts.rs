@@ -71,8 +71,13 @@ pub struct LibDraftToChapterRes {
 }
 
 use super::{
-    ReviewTarget, ReviewTitles, draft_order::MANUAL_ORDER, draft_placement::require_draft_volume,
-    review_titles, storage::require_active, story::default_shelf_page_size, update::invalid_field,
+    ReviewTarget, ReviewTitles,
+    draft_order::MANUAL_ORDER,
+    draft_placement::require_draft_volume,
+    review_titles,
+    storage::{require_active, require_scope_in_use},
+    story::default_shelf_page_size,
+    update::invalid_field,
     volume_lifecycle::invalidate_volume_undo_placement,
 };
 use crate::foundation::n4_versions;
@@ -92,6 +97,12 @@ pub fn lib_draft_list(vault: &Vault, req: LibDraftListReq) -> Result<LibDraftLis
     }
     vault.read(DbFile::Workspace, |db| {
         require_active(db, req.context_id.0, "context")?;
+        let scope: uuid::Uuid = db.query_row(
+            "SELECT scope_id FROM contexts WHERE context_id=?1",
+            [req.context_id.to_bytes()],
+            |row| row.get(0).map(uuid::Uuid::from_bytes),
+        )?;
+        require_scope_in_use(db, scope)?;
         if let Some(volume) = req.volume_id {
             require_draft_volume(db, req.context_id, volume)?;
         }

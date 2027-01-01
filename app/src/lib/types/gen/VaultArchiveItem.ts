@@ -12,6 +12,10 @@ export type VaultArchiveItem = { number: number | null, object_id: string, item_
  */
 first_line?: string, 
 /**
+ * Chỉ có, và là `true`, khi cả Truyện chứa mục cũng đang ở Lưu trữ: phải khôi phục Truyện trước.
+ */
+story_archived?: boolean, 
+/**
  * Chỉ có ở Arc.
  */
 members?: ArchiveMembers, };

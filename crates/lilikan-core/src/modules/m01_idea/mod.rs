@@ -215,6 +215,9 @@ fn validate_code(
 pub struct IdeaReviewNames;
 
 impl crate::foundation::n2_library::ReviewTargetNames for IdeaReviewNames {
+    fn story_rank(&self) -> Option<i64> {
+        Some(2)
+    }
     fn kind(&self) -> &str {
         "idea"
     }

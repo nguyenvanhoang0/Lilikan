@@ -141,6 +141,11 @@ pub trait ReviewTargetNames {
     ) -> Result<ReviewTitles, AppError> {
         Ok(ReviewTitles::new())
     }
+    /// Chỗ của loại này khi liệt kê mọi mục trong một Truyện ở Lưu trữ (P-G31), từ 1 và số nhỏ đứng trước. Trống là
+    /// loại không liệt kê ở đó.
+    fn story_rank(&self) -> Option<i64> {
+        None
+    }
     /// Số thành viên của mục gom Chương và cảnh, chỉ danh sách Lưu trữ gọi. Loại khác giữ mặc định rỗng.
     fn members(
         &self,
