@@ -38,14 +38,29 @@
   const api = appCommands();
   const desk = captureDesk(api);
   const readonly = $derived(api.readOnly());
+  // `?q=`: câu mang theo từ «Tìm trong Ý tưởng» ở Tìm kiếm (phiếu P-F43). Dùng xong thì bỏ khỏi địa chỉ như bên Wiki, để
+  // quay lại trang không gặp lại câu tác giả đã đổi.
+  function takeQuery() {
+    const query = params.get("q");
+    if (query === null) return "";
+    params.delete("q");
+    const rest = params.toString();
+    const [place] = globalThis.location.hash.split("?");
+    globalThis.history.replaceState(
+      globalThis.history.state,
+      "",
+      rest ? `${place}?${rest}` : place,
+    );
+    return query;
+  }
   let stories = $state.raw<Story[]>([]),
     library = $state<LibraryId | null>(null);
   let scope = $state(""),
     life = $state("all"),
     use = $state("all"),
     tag = $state(""),
-    typed = $state(""),
-    text = $state("");
+    typed = $state(untrack(takeQuery)),
+    text = $state(untrack(() => typed.trim()));
   let tags = $state.raw<string[]>([]),
     items = $state.raw<IdeaSummary[]>([]),
     next = $state.raw<IdeaCursor | null>(null);
