@@ -211,6 +211,8 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         relation::rel_create,
         relation::rel_update,
         relation::rel_spans_set,
+        relation::rel_transfer,
+        relation::rel_transfer_undo,
         relation::rel_removal_preview,
         relation::rel_remove,
         relation::rel_restore,

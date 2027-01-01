@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 c5fb01742f5e87b648de71b8cd4d38327846b0928befb29b5df87e29401ef0b4
+// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 5f16f8be3c3b7d9aec7afaad0ab594d30ffdde33554ac177cc283ff9053fc000
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 export const KIND = {
@@ -88,6 +88,7 @@ export const EVENT_KIND = {
   "object.archived": "object.archived",
   "object.purged": "object.purged",
   "object.restored": "object.restored",
+  "rel.transferred": "rel.transferred",
   "scope.level_changed": "scope.level_changed",
   "scope.setting_changed": "scope.setting_changed",
   "structure.created": "structure.created",

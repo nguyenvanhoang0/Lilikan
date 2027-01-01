@@ -273,13 +273,54 @@ pub(in crate::foundation) fn resolve_shared_ref_missing(
     Ok(())
 }
 
-/// Một việc M7 giữ ID suốt các lần mở lại. M7 quyết định lượt nào được mở việc.
+/// Bản ghi của một việc dời mốc. Mỗi loại thuộc một mô-đun, có khóa và payload riêng.
+#[derive(Clone, Copy)]
+pub(crate) enum ShiftSubject<'a> {
+    /// Dữ kiện của M7.
+    Fact { id: Uuid, attribute: &'a str },
+    /// Quan hệ của M3, mỗi quan hệ một việc. `was_gap` nhớ chỗ hở đã báo mà lý do khác đang che,
+    /// như khi biên của nó ở Lưu trữ.
+    Relation { id: Uuid, was_gap: bool },
+}
+impl ShiftSubject<'_> {
+    fn part(self) -> &'static str {
+        match self {
+            Self::Fact { .. } => "m07_moc",
+            Self::Relation { .. } => "m03_rel",
+        }
+    }
+    fn kind(self) -> &'static str {
+        match self {
+            Self::Fact { .. } => "moc_shift_impact",
+            Self::Relation { .. } => "rel_shift_impact",
+        }
+    }
+    fn key(self) -> String {
+        match self {
+            Self::Fact { id, .. } => format!("shift:{id}"),
+            Self::Relation { id, .. } => format!("rel_shift:{id}"),
+        }
+    }
+    fn payload(self, reason: &str) -> String {
+        match self {
+            Self::Fact { id, attribute } => {
+                json!({"fact_id":id,"attribute_code":attribute,"reason":reason})
+            }
+            Self::Relation { id, was_gap: true } => {
+                json!({"relation_id":id,"reason":reason,"was_gap":true})
+            }
+            Self::Relation { id, .. } => json!({"relation_id":id,"reason":reason}),
+        }
+        .to_string()
+    }
+}
+
+/// Một việc dời mốc giữ ID suốt các lần mở lại. Mô-đun chủ quyết định lượt nào được mở việc.
 pub(crate) struct ShiftReview<'a> {
     pub scope: Uuid,
     pub context: ContextId,
     pub profile: Uuid,
-    pub attribute: &'a str,
-    pub fact: Uuid,
+    pub subject: ShiftSubject<'a>,
 }
 
 impl ShiftReview<'_> {
@@ -293,36 +334,50 @@ impl ShiftReview<'_> {
         now: UtcMs,
         open: bool,
     ) -> Result<(), AppError> {
-        let key = format!("shift:{}", self.fact);
+        let (part, key) = (self.subject.part(), self.subject.key());
         let Some(reason) = reason else {
             tx.execute(
                 "UPDATE review_queue SET state='done',closed_by='app',
                      resolved_utc_ms=iif(state='done',resolved_utc_ms,?)
-                 WHERE source_part='m07_moc' AND dedupe_key=? AND closed_by IS NOT 'app'",
-                params![now, key],
+                 WHERE source_part=? AND dedupe_key=? AND closed_by IS NOT 'app'",
+                params![now, part, key],
             )?;
             return Ok(());
         };
-        let payload = json!({"fact_id":self.fact,"attribute_code":self.attribute,"reason":reason})
-            .to_string();
+        let payload = self.subject.payload(reason);
         let changed = tx.execute(
             "UPDATE review_queue SET state='open',resolved_utc_ms=NULL,payload=?1,target_id=?2,
                 closed_by=NULL,created_utc_ms=iif(state='open',created_utc_ms,?6)
-            WHERE source_part='m07_moc' AND dedupe_key=?3 AND (state IN ('open','dismissed') OR ?4)
+            WHERE source_part=?7 AND dedupe_key=?3 AND (state IN ('open','dismissed') OR ?4)
             AND NOT (state<>'open' AND closed_by IS NOT 'app'
                      AND json_extract(payload,'$.reason') IS ?5)
             AND NOT (state='open' AND payload IS ?1 AND target_id IS ?2)",
-            params![payload, self.profile.as_bytes(), key, open, reason, now],
+            params![
+                payload,
+                self.profile.as_bytes(),
+                key,
+                open,
+                reason,
+                now,
+                part
+            ],
         )?;
         if open && changed == 0 {
             tx.execute(
                 "INSERT INTO review_queue(item_id,scope_id,context_id,source_part,
                     item_kind,dedupe_key,target_id,target_kind,payload,created_utc_ms)
-                SELECT ?,?,?,'m07_moc','moc_shift_impact',?,?,'wiki_profile',?,?
-                WHERE NOT EXISTS(SELECT 1 FROM review_queue WHERE source_part='m07_moc' AND dedupe_key=?)",
+                SELECT ?1,?2,?3,?4,?5,?6,?7,'wiki_profile',?8,?9
+                WHERE NOT EXISTS(SELECT 1 FROM review_queue WHERE source_part=?4 AND dedupe_key=?6)",
                 params![
-                    Uuid::new_v4().as_bytes(),self.scope.as_bytes(),self.context.to_bytes(),
-                    key,self.profile.as_bytes(),payload,now,key
+                    Uuid::new_v4().as_bytes(),
+                    self.scope.as_bytes(),
+                    self.context.to_bytes(),
+                    part,
+                    self.subject.kind(),
+                    key,
+                    self.profile.as_bytes(),
+                    payload,
+                    now
                 ],
             )?;
         }
@@ -330,10 +385,95 @@ impl ShiftReview<'_> {
     }
 }
 
+/// Việc dời mốc của một quan hệ mà lý do còn đó, kể cả khi tác giả đã bỏ qua hay đánh dấu xong.
+pub(crate) struct RelationReview {
+    pub relation: Uuid,
+    pub reason: String,
+    pub was_gap: bool,
+    pub saved: SavedReview,
+}
+/// Trạng thái của một việc trước khi app đóng nó, để hoàn tác trả lại.
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub(crate) struct SavedReview {
+    item: Uuid,
+    state: String,
+    resolved_utc_ms: Option<UtcMs>,
+}
+impl SavedReview {
+    pub(crate) fn is_open(&self) -> bool {
+        self.state == "open"
+    }
+}
+
+/// Các việc mà app chưa thấy lý do hết ở một ngữ cảnh. Việc tác giả đã đánh dấu xong cũng ở đây, để
+/// biết khi nào lý do hết rồi trở lại.
+pub(crate) fn relation_shift_reviews(
+    tx: &Transaction,
+    context: ContextId,
+) -> Result<Vec<RelationReview>, AppError> {
+    let rows = tx
+        .prepare_cached(
+            "SELECT json_extract(payload,'$.relation_id'),json_extract(payload,'$.reason'),
+                    json_extract(payload,'$.was_gap') IS 1,item_id,state,resolved_utc_ms
+             FROM review_queue WHERE source_part='m03_rel' AND item_kind='rel_shift_impact'
+               AND context_id=? AND closed_by IS NOT 'app'",
+        )?
+        .query_map([context.to_bytes()], |r| {
+            let saved = SavedReview {
+                item: Uuid::from_bytes(r.get(3)?),
+                state: r.get(4)?,
+                resolved_utc_ms: r.get(5)?,
+            };
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, bool>(2)?,
+                saved,
+            ))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    rows.into_iter()
+        .map(|(id, reason, was_gap, saved)| {
+            Ok(RelationReview {
+                relation: Uuid::parse_str(&id).map_err(|_| AppError::new("internal.bug"))?,
+                reason,
+                was_gap,
+                saved,
+            })
+        })
+        .collect()
+}
+
+/// Giữ lại các việc mà app đã đóng kể từ lúc đọc `reviews`.
+pub(crate) fn closed_since(
+    tx: &Transaction,
+    reviews: Vec<SavedReview>,
+) -> Result<Vec<SavedReview>, AppError> {
+    let mut q =
+        tx.prepare_cached("SELECT 1 FROM review_queue WHERE item_id=? AND closed_by='app'")?;
+    let mut closed = vec![];
+    for review in reviews {
+        if q.exists([review.item.as_bytes()])? {
+            closed.push(review);
+        }
+    }
+    Ok(closed)
+}
+
+/// Trả việc app đã đóng về trạng thái cũ. Việc đã được mở lại từ đó thì giữ nguyên.
+pub(crate) fn reopen_closed(tx: &Transaction, review: &SavedReview) -> Result<(), AppError> {
+    tx.execute(
+        "UPDATE review_queue SET state=?1,resolved_utc_ms=?2,
+             closed_by=iif(?1='open',NULL,'author') WHERE item_id=?3 AND closed_by='app'",
+        params![review.state, review.resolved_utc_ms, review.item.as_bytes()],
+    )?;
+    Ok(())
+}
+
 /// Trả ID để hoàn tác đúng việc đã chuyển, kể cả khi tác giả đã đóng.
 pub(crate) fn move_shift_review(
     tx: &Transaction,
-    fact: Uuid,
+    subject: ShiftSubject,
     from: Uuid,
     to: Uuid,
 ) -> Result<Option<Uuid>, AppError> {
@@ -341,20 +481,27 @@ pub(crate) fn move_shift_review(
     Ok(tx
         .query_row(
             "UPDATE review_queue SET target_id=?
-         WHERE source_part='m07_moc' AND dedupe_key=? AND target_id=?
+         WHERE source_part=? AND dedupe_key=? AND target_id=?
            AND state IN ('open','dismissed') RETURNING item_id",
-            params![to.as_bytes(), format!("shift:{fact}"), from.as_bytes()],
+            params![
+                to.as_bytes(),
+                subject.part(),
+                subject.key(),
+                from.as_bytes()
+            ],
             |r| r.get(0).map(Uuid::from_bytes),
         )
         .optional()?)
 }
+/// Trả việc mà lượt gộp đã chuyển về hồ sơ cũ.
 pub(crate) fn restore_shift_review(
     tx: &Transaction,
     item: Uuid,
     profile: Uuid,
 ) -> Result<(), AppError> {
     tx.execute(
-        "UPDATE review_queue SET target_id=? WHERE item_id=? AND source_part='m07_moc'",
+        "UPDATE review_queue SET target_id=? WHERE item_id=?
+           AND item_kind IN ('moc_shift_impact','rel_shift_impact')",
         params![profile.as_bytes(), item.as_bytes()],
     )?;
     Ok(())
