@@ -418,10 +418,10 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-408 | 🟡 | Wiki × Timeline (mẫu) | Mọi giá trị cùng một màu băng, A5 mỗi giá trị một màu; TL chọn tô theo giá trị hay sửa thiết kế | TL nhận: P-E44 |
 | HD-409 | 🟡 | Wiki × Timeline (mẫu) | 1.100 px: khung Tại mốc phủ luôn thanh cuộn dọc và cuối thanh cuộn ngang của lưới; nên vào P-E44 | TL nhận: P-E44 |
 | HD-410 | 🟡 | Wiki × Timeline (mẫu) | Tương phản cao: không thấy giá trị kéo tới đâu, chú giải «Giá trị» và «Chưa xác định» giống nhau, mất dấu ô đang chọn; nên vào P-E44 hoặc P-F42 | TL nhận: P-E44 |
-| HD-411 | 🟠 | Phiên bản và so sánh | Tạo v2 rồi viết: thanh trạng thái vẫn ghi «bản chính là v1» dù cột ghi v2 là bản chính; nên vào P-F46 | mở |
-| HD-412 | 🟠 | Phiên bản và so sánh | Khung bản cũ có thẻ lồng trong khung: 1.440 px chỉ còn 218 trên 360 px cho chữ | mở |
-| HD-413 | 🟡 | Phiên bản và so sánh | Khung bản cũ và So sánh luôn có hai thanh cuộn dọc, thanh ngoài chỉ chạy 24 px | mở |
-| HD-414 | 🟡 | Phiên bản và so sánh | Nhãn tab cắt mất số bản: «… 1 ↔ v2», «… 18:07» | mở |
+| HD-411 | 🟠 | Phiên bản và so sánh | Tạo v2 rồi viết: thanh trạng thái vẫn ghi «bản chính là v1» dù cột ghi v2 là bản chính; nên vào P-F46 | đã sửa 02/01 (P-F46) |
+| HD-412 | 🟠 | Phiên bản và so sánh | Khung bản cũ có thẻ lồng trong khung: 1.440 px chỉ còn 218 trên 360 px cho chữ | đã sửa 02/01 (P-F46) |
+| HD-413 | 🟡 | Phiên bản và so sánh | Khung bản cũ và So sánh luôn có hai thanh cuộn dọc, thanh ngoài chỉ chạy 24 px | đã sửa 02/01 (P-F46) |
+| HD-414 | 🟡 | Phiên bản và so sánh | Nhãn tab cắt mất số bản: «… 1 ↔ v2», «… 18:07» | đã sửa 02/01 (P-F46); tab So sánh mở từ khung bản cũ còn tràn: HD-529 |
 | HD-415 | 🟡 | Phiên bản và so sánh | Tương phản cao: đoạn không đổi cũng có vạch như đoạn đã sửa; nên vào P-F42 | mở |
 | HD-416 | 🟠 | Hành trình viết và Mục tiêu | Quyển chưa đặt tên là một dòng trắng ở ô Phạm vi; Quyển có tên thì thiếu số; nên vào P-F49 | TL nhận: P-F49 |
 | HD-417 | 🟠 | Hành trình viết và Mục tiêu | Hộp Mục tiêu viết: gõ 1000 nối vào số có sẵn thành 8.001.000 rồi lưu luôn; P-F42 hàng 6b chỉ kể hộp đổi tên | mở |
@@ -532,7 +532,14 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-522 | 🟡 | Timeline của Truyện và Arc | Tương phản cao: dòng Chương nào cũng có vạch như thuộc Arc, thẻ Arc đang chọn và Chương vừa tới không có dấu; nên vào P-F82 | TL nhận: P-F82 (hàng 11b) |
 | HD-523 | 🟡 | Timeline của Truyện và Arc | Kho bị khóa: Timeline và danh sách chỉ có «Thử lại», không có «Mở lại kho»; cùng loại HD-462, nên vào P-G68 | TL nhận: P-G68 (hàng 12) |
 | HD-524 | 🟡 | Timeline của Truyện và Arc | Danh sách đọc lại lỗi: thẻ báo cách tiêu đề 0 px, đẩy danh sách xuống 92 px; nên vào P-G68 | TL nhận: P-G68 (hàng 13) |
-| HD-525 | 🟠 | Wiki: tạo và soạn hồ sơ | Bỏ một mục ở hồ sơ dài: trang nhảy 3.196 px xuống dòng «mục đã bỏ» ở cuối, mất chỗ đang làm; chưa có phiếu, nên vào P-F54 Phần 2 | mở |
-| HD-526 | 🟠 | Wiki: tạo và soạn hồ sơ | «+ Trường» 43 dòng không có ô lọc; gõ tên thì dấu cách chọn luôn: gõ «ten cung com» lưu «cung com» vào «Nghề phụ»; nên vào P-K42 hàng 7 | mở |
-| HD-527 | 🟡 | Wiki: tạo và soạn hồ sơ | Đang mở, đọc lỗi, không có hồ sơ: không có nút về, thẻ lỗi dính góc trang; nên vào P-F54 hàng 22 | mở |
-| HD-528 | 🟡 | Wiki: tạo và soạn hồ sơ | Bỏ mục bằng bàn phím: nhãn nổi «Lệnh của mục…» kẹt ở góc trái trên cửa sổ, lỗi `state_unsafe_mutation` (do P-F88); chưa có phiếu | mở |
+| HD-525 | 🟠 | Wiki: tạo và soạn hồ sơ | Bỏ một mục ở hồ sơ dài: trang nhảy 3.196 px xuống dòng «mục đã bỏ» ở cuối, mất chỗ đang làm; chưa có phiếu, nên vào P-F54 Phần 2 | TL nhận: P-F54 (hàng 20b) |
+| HD-526 | 🟠 | Wiki: tạo và soạn hồ sơ | «+ Trường» 43 dòng không có ô lọc; gõ tên thì dấu cách chọn luôn: gõ «ten cung com» lưu «cung com» vào «Nghề phụ»; nên vào P-K42 hàng 7 | TL nhận: P-K42 (hàng 7) |
+| HD-527 | 🟡 | Wiki: tạo và soạn hồ sơ | Đang mở, đọc lỗi, không có hồ sơ: không có nút về, thẻ lỗi dính góc trang; nên vào P-F54 hàng 22 | TL nhận: P-F54 (hàng 22) |
+| HD-528 | 🟡 | Wiki: tạo và soạn hồ sơ | Bỏ mục bằng bàn phím: nhãn nổi «Lệnh của mục…» kẹt ở góc trái trên cửa sổ, lỗi `state_unsafe_mutation` (do P-F88); chưa có phiếu | TL nhận: P-F54 (hàng 20c) |
+| HD-529 | 🟠 | Phiên bản và so sánh | So sánh mở từ khung của bản có tên: nhãn tab tràn ra ngoài (chữ 369 trên ô 176 px), đè lên × và ＋, mất tên Chương; nên vào P-F91 | mở |
+| HD-530 | 🟠 | Phiên bản và so sánh | Đổi tên phiên bản tại hàng: ô chỉ rộng 41 đến 100 px trong hàng 247 px, không đọc lại được tên đang gõ; nên vào P-F95 | mở |
+| HD-531 | 🟠 | Phiên bản và so sánh | So sánh rộng 1.176 px mà đầu khung và tờ giấy 827 px: hai bản chìa ra ngoài giấy, đáy thò dải trắng; nên vào P-F91 hàng 8 | mở |
+| HD-532 | 🟡 | Phiên bản và so sánh | Phiên bản có tên: nút ⋯ rơi xuống một dòng riêng, hàng cao 176 đến 244 px; sửa cùng HD-530 | mở |
+| HD-533 | 🟡 | Phiên bản và so sánh | Khung bản cũ ở 1.440 px: đầu khung và hai lệnh xếp nhiều dòng, mất 130 đến 174 px trước chữ | mở |
+| HD-534 | 🟡 | Phiên bản và so sánh | Bản cũ không thụt đầu dòng, đoạn cách 20 px; khung Chính cạnh đó thụt 25,9 px, cách 8 px | mở |
+| HD-535 | 🟡 | Phiên bản và so sánh | Tương phản cao: chữ khác trong đoạn «Sửa» mất cả nền lẫn gạch; nên vào P-F42 cùng HD-415 | mở |
