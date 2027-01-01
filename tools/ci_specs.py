@@ -26,8 +26,8 @@ import re
 import subprocess
 import sys
 
-# Bật sau khi TL trả lời bảng chạy thử ở phiếu P-C51. Chưa bật thì chỉ in ra sẽ chọn gì, CI vẫn chạy đủ.
-ENABLED = False
+# TL đồng ý bật sau khi xem bảng chạy thử ở phiếu P-C51. Tắt thì chỉ in ra sẽ chọn gì, CI chạy đủ.
+ENABLED = True
 
 MAIN = "chinh"
 REPEAT_TAG = "@lap"
