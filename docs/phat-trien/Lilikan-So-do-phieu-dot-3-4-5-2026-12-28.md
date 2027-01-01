@@ -219,6 +219,8 @@ graph LR
 | 3 | [P-G99](../phieu/P-G99-tim-kiem-khop-ten-khong-che-ket-qua.md) | Tìm kiếm: khớp tên không che kết quả (thêm 1/1) | P-G08 |
 | 5 | [P-K29](../phieu/P-K29-goi-khong-sot-bang.md) | Gói không sót bảng (thêm 1/1) | — |
 | 5 | [P-C50](../phieu/P-C50-don-sau-cac-dot-01-01.md) | Dọn sau các đợt 1/1 (thêm 1/1) | P-A90, P-G82, P-F98, P-G84 |
+| 3 | [P-C51](../phieu/P-C51-pr-chi-chay-ca-lien-quan.md) | CI: PR chỉ chạy ca giao diện liên quan (thêm 1/1) | — |
+| 3 | [P-C52](../phieu/P-C52-ca-rust-cham-nhat.md) | Ca Rust chậm nhất chạy nhanh hơn (thêm 1/1) | — |
 | 6 | [P-K30](../phieu/P-K30-kiem-goi-theo-luong.md) | Kiểm gói theo luồng (thêm 1/1) | P-A90, P-C30 |
 | 3 | [P-K01](../phieu/P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | P-M85 |
 | 3 | [P-K02](../phieu/P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở giữa Chương, gắn đoạn văn (lõi) | P-G36, P-M85 |
