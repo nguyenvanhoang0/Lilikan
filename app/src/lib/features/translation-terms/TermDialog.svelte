@@ -1,4 +1,4 @@
-<!-- Hộp Thêm và Sửa thuật ngữ (phiếu P-E12, A28). Lưu lỗi thì hộp ở lại và giữ chữ đã gõ. -->
+<!-- Hộp Thêm và Sửa thuật ngữ (phiếu P-E12, P-F76; A28). Lưu lỗi thì hộp ở lại và giữ chữ đã gõ. -->
 <script lang="ts">
   import { tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
@@ -18,6 +18,7 @@
   import { longPair, shortLanguage, statusName } from "./labels";
   import ProfileCombo from "./ProfileCombo.svelte";
   import {
+    approvedDuplicateOf,
     duplicateOf,
     type PickedProfile,
     type TermCommands,
@@ -40,7 +41,8 @@
     error: string;
     // Trường lõi báo trống.
     invalidFields: readonly string[];
-    onsave: (fields: TermFields) => void;
+    // `approve`: thêm xong thì duyệt luôn.
+    onsave: (fields: TermFields, approve: boolean) => void;
     onclose: () => void;
   }
 
@@ -87,7 +89,14 @@
   const targetMissing = $derived(
     !target.trim() && (tried || invalidFields.includes("target_text")),
   );
-  const duplicate = $derived(duplicateOf(terms, source, row?.term_id ?? null));
+  const approved = $derived(
+    row ? undefined : approvedDuplicateOf(terms, source),
+  );
+  const duplicate = $derived(
+    approved ?? duplicateOf(terms, source, row?.term_id ?? null),
+  );
+  // Đã có cách dịch được duyệt thì mục mới mặc định chờ ở Đề xuất, để Enter không tạo hai tên cùng hiệu lực.
+  const approvesFirst = $derived(!row && !approved);
 
   // Wiki ghi tên gì cho hồ sơ đang gắn. Hồ sơ vừa chọn thì chưa biết, vì lệnh đọc hồ sơ không kèm vai của tên.
   const wikiLine = $derived.by(() => {
@@ -134,7 +143,7 @@
       void tick().then(() => form?.querySelector("input")?.focus());
   });
 
-  function submit(): void {
+  function submit(approve: boolean): void {
     if (busy) return;
     tried = true;
     if (!source.trim() || !target.trim() || sameLanguage) {
@@ -143,13 +152,16 @@
       );
       return;
     }
-    onsave({
-      ...chosen,
-      source_text: source.trim(),
-      target_text: target.trim(),
-      note: note.trim() || null,
-      profile_id: profile?.profile_id ?? null,
-    });
+    onsave(
+      {
+        ...chosen,
+        source_text: source.trim(),
+        target_text: target.trim(),
+        note: note.trim() || null,
+        profile_id: profile?.profile_id ?? null,
+      },
+      approve,
+    );
   }
 
   // Nút gửi nằm ở chân hộp, ngoài biểu mẫu, nên Enter ở ô chữ tự gửi. Đang ghép chữ thì Enter thuộc bộ gõ.
@@ -157,7 +169,7 @@
     if (event.key !== "Enter" || event.defaultPrevented) return;
     if (!(event.target instanceof HTMLInputElement)) return;
     event.preventDefault();
-    if (!isComposing(event)) submit();
+    if (!isComposing(event)) submit(approvesFirst);
   }
 
   function cancel(): void {
@@ -165,6 +177,19 @@
     onclose();
   }
 </script>
+
+{#snippet addButton(approve: boolean, primary: boolean)}
+  <Button
+    label={t(
+      approve
+        ? "translation_terms.dialog.add_approved"
+        : "translation_terms.dialog.add_pending",
+    )}
+    variant={primary ? "primary" : "secondary"}
+    disabled={busy}
+    onclick={() => submit(approve)}
+  />
+{/snippet}
 
 <Dialog
   {busy}
@@ -217,11 +242,16 @@
     />
     {#if duplicate}
       <p class="notice" role="status" data-duplicate>
-        {t("translation_terms.dialog.duplicate", {
-          source: duplicate.source_text,
-          target: duplicate.target_text,
-          status: statusName(duplicate.status),
-        })}
+        {t(
+          approved
+            ? "translation_terms.dialog.approved_duplicate"
+            : "translation_terms.dialog.duplicate",
+          {
+            source: duplicate.source_text,
+            target: duplicate.target_text,
+            status: statusName(duplicate.status),
+          },
+        )}
       </p>
     {/if}
     <TextField
@@ -267,14 +297,17 @@
       disabled={busy}
       onclick={cancel}
     />
-    <Button
-      label={t(
-        row ? "translation_terms.dialog.save" : "translation_terms.dialog.add",
-      )}
-      variant="primary"
-      disabled={busy}
-      onclick={() => submit()}
-    />
+    {#if row}
+      <Button
+        label={t("translation_terms.dialog.save")}
+        variant="primary"
+        disabled={busy}
+        onclick={() => submit(false)}
+      />
+    {:else}
+      {@render addButton(!approvesFirst, false)}
+      {@render addButton(approvesFirst, true)}
+    {/if}
   {/snippet}
 </Dialog>
 

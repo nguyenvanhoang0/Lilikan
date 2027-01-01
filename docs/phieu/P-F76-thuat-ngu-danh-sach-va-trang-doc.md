@@ -9,19 +9,19 @@
 
 ## Mục lục đọc
 
-**9 mục · khoảng 5.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F76`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 5.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F76`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 10–85 | 10–85 | 948 |
 | 2 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 140–160 | 140–160 | 529 |
-| 3 | `app/src/lib/features/translation-terms/TermTable.svelte` | dòng 1–200 | 1–200 | 604 |
-| 4 | `app/src/lib/features/translation-terms/MissingNames.svelte` | dòng 1–100 | 1–100 | 314 |
+| 3 | `app/src/lib/features/translation-terms/TermsList.svelte` | dòng 1–200 | 1–200 | 778 |
+| 4 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 105–175 | 105–175 | 199 |
 | 5 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 118–132 | 118–132 | 198 |
 | 6 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 18–28 | 18–28 | 186 |
-| 7 | `app/src/lib/features/translation-terms/TermsPage.svelte` | dòng 1–699 | 1–699 | 2.033 |
-| 8 | `app/src/lib/features/translation-terms/TermDialog.svelte` | dòng 1–200 | 1–200 | 689 |
-| 9 | `app/src/lib/features/translation-terms/terms.ts` | dòng 60–90 | 60–90 | 134 |
+| 7 | `app/src/lib/features/translation-terms/TermsPage.svelte` | dòng 1–699 | 1–699 | 2.188 |
+| 8 | `app/src/lib/features/translation-terms/TermDialog.svelte` | dòng 1–200 | 1–200 | 737 |
+| 9 | `app/src/lib/features/translation-terms/terms.ts` | dòng 60–90 | 60–90 | 136 |
 
 ## Mục tiêu
 
@@ -97,8 +97,9 @@ Lập hồ sơ «Kiếm Tâm», ghi luôn tên tiếng Anh «Heart Sword» ngay 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [ ] Ca đỏ theo Bảng ca (Phần 1 xong, Phần 2 chưa)
+- [x] Phần chính (Phần 1)
+- [ ] Phần 2 · «Tên theo ngôn ngữ» ở hồ sơ Wiki
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -113,4 +114,16 @@ Chuẩn bị chương, gói gửi người dịch.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Trạng thái: Phần 1 xong, Phần 2 chưa làm.** Dừng ở mốc khoảng 150k token của phiên (phien-code.md §3). PR #1788 giữ nháp, phiên sau làm tiếp bằng `tiep-tuc`.
+
+- **Đã đọc:** 9/9. Đọc thêm: `ListReader.svelte`, `layout.ts`, `view-memory.ts` (khung phải dùng, không sửa); bản HTML của A28 (cây khối); báo cáo mô phỏng #1695.
+- **Đã xong:** `TermsList.svelte` mới thay `TermTable`, `MissingNames`; đủ các ca 1 đến 8 của Bảng ca đầu. Mục lục đọc hàng 3, 4 trỏ sang tệp mới vì hai tệp cũ đã bỏ.
+- **Cách chọn lại đúng mục:** khung chỉ đọc phần nhớ lúc dựng, nên `TermsList.show(id)` ghi `viewMemory` rồi dựng lại khung. Không sửa khung chung.
+- **Thêm ngoài phiếu:** cú bấm thứ hai của một lần bấm đúp lên «Duyệt», «Từ chối» bị bỏ qua, vì trang đọc đã sang mục kế ngay dưới con trỏ.
+- **Ca của P-E12 đổi:** chỗ tìm hàng, nút, nhóm; «Thêm đề xuất» thành «Để Đề xuất»; nhóm «Chưa có tên đích» đọc lúc mở màn; bỏ ca chuột phải, Shift+F10 và ca đo năm cột.
+- **Kiểm:** xem thân PR.
+- **Chỗ lệch bản sao** (A28 `1798614438-7b78`): ghi ở [nợ hình](../phat-trien/no-hinh/P-F76.md).
+- **Việc kế (Phần 2):** `WikiProfile.svelte` đã có chỗ chèn `lines`, `WikiProfileView.svelte` giữ cờ tính năng; lõi trả tên khác không kèm vai hay ngôn ngữ (`WikiOtherName` chỉ có `text`, `merged`), còn `TrTermProfile.wiki_names` có tên vai bản dịch nhưng chỉ cho hồ sơ đã gắn thuật ngữ. Cần tìm nguồn cho ca 1b trước khi viết. Hộp Thêm mở qua sổ màn; ca 3 gợi ý tên trong `TermDialog`. Cần ca so cầu mẫu với lõi thật.
+- **Tiêu hao:** 1 phiên; không đọc được % hạn mức.
+
+**Câu hỏi cho TL:** nguồn của «tên loại bản dịch» cho hồ sơ chưa có thuật ngữ (Phần 2, ca 1b) khi phiếu ghi «Không Rust». Chưa tra hết các lệnh Wiki, phiên sau kiểm lại trước khi coi là thiếu.
