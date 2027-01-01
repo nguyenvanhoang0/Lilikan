@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-31 10:00 (UTC+07:00)
 - **Ảnh hưởng đến** Timeline, Soạn thảo.
-- **Bản sửa của** Không có. Gộp P-E88 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Câu 6 của người làm và ba mục Nên sửa ở các lượt duyệt vòng 3, 4 của [#1462](https://github.com/nguyenvanhoang0/Lilikan/pull/1462) (P-G36). TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo mô phỏng [#1767](https://github.com/nguyenvanhoang0/Lilikan/pull/1767).
+- **Bản sửa của** Không có. Gộp P-E88 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Câu 6 của người làm và ba mục Nên sửa ở các lượt duyệt vòng 3, 4 của [#1462](https://github.com/nguyenvanhoang0/Lilikan/pull/1462) (P-G36). TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo mô phỏng [#1767](https://github.com/nguyenvanhoang0/Lilikan/pull/1767). TL sửa 31/12 theo mô phỏng [#1772](https://github.com/nguyenvanhoang0/Lilikan/pull/1772).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1767 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1772 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) đã gộp #1462); **Mở khóa** —
 
 ## Mục lục đọc
@@ -93,7 +93,7 @@ Cảnh «Đêm trên đò» gắn với đoạn «Hạnh bước lên cầu.». 
 
 ### Phạm vi sửa
 
-`app/src/lib/editor/extensions.ts` và bộ thử của nó, `app/tests/editor.spec.js`, một ca ở `app/tests/live-scenes.spec.js`. Không Rust.
+`app/src/lib/editor/extensions.ts` và bộ thử của nó, `app/tests/editor.spec.js`, một ca ở `app/tests/live-scenes.spec.js`; vế «điểm Viết tiếp» của ca 9 thử ở `app/tests/writing-flow.spec.js`. [P-G47](P-G47-ten-khac-chi-khac-dau-va-ten-song-qua-tach-doan.md) (#1753) đang sửa `anchor/scan.rs`, `scan/flow.rs`: bên gộp sau lấy `main`. Bước đổi ID không được đặt `addToHistory: false`, để Ctrl+Z trả đúng ID. Không Rust.
 
 ### Hợp đồng
 
