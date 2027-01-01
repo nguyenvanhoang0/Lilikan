@@ -41,7 +41,7 @@ use crate::{
             object_registry::read_object,
             storage::{DbFile, Vault},
         },
-        n3_editor::{DocTarget, Editor, has_rescue_buffer},
+        n3_editor::{DocTarget, Editor, busy_reasons},
         n4_versions::has_doc_head,
     },
 };
@@ -452,11 +452,8 @@ fn check_free(
     hooks: &[&dyn DraftMoveHook],
     blocked: &mut Blocked,
 ) -> Result<(), AppError> {
-    if editing == Some(source.doc_id) {
-        blocked.add(source.doc_id, "editing");
-    }
-    if has_rescue_buffer(conn, source)? {
-        blocked.add(source.doc_id, "rescue");
+    for reason in busy_reasons(conn, source, editing)? {
+        blocked.add(source.doc_id, reason);
     }
     let carried = carried_modules(hooks);
     if !module_references(conn, source.context_id, source.doc_id, &carried)?.is_empty() {

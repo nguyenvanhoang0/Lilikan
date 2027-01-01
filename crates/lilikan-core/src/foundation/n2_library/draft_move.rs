@@ -28,7 +28,7 @@ use crate::{
     contracts::doc_references::module_references,
     foundation::{
         n1_vault::object_registry::{read_object, reassign_owner_scope},
-        n3_editor::{DocTarget, Editor, has_rescue_buffer, move_doc_rows},
+        n3_editor::{DocTarget, Editor, busy_reasons, move_doc_rows},
         n4_versions::{has_doc_head, move_head},
     },
 };
@@ -110,20 +110,18 @@ fn require_free(
     editing: Option<DocId>,
     hooks: &[&dyn DraftMoveHook],
 ) -> Result<(), AppError> {
-    let blocked = |mut error: AppError, reason: &str| {
+    if let Some(reason) = busy_reasons(tx, source, editing)?.first() {
+        let mut error = match *reason {
+            "editing" => AppError::new("conflict.edit_rights"),
+            _ => {
+                AppError::new("conflict.state").with_detail("Draft has an unresolved rescue buffer")
+            }
+        };
         error.fields = Some(vec![FieldError {
             field: source.doc_id.0.to_string(),
-            reason_key: reason.into(),
+            reason_key: (*reason).into(),
         }]);
-        error
-    };
-    if editing == Some(source.doc_id) {
-        return Err(blocked(AppError::new("conflict.edit_rights"), "editing"));
-    }
-    if has_rescue_buffer(tx, source)? {
-        let error =
-            AppError::new("conflict.state").with_detail("Draft has an unresolved rescue buffer");
-        return Err(blocked(error, "rescue"));
+        return Err(error);
     }
     require_no_module_data(tx, source, hooks)
 }

@@ -216,31 +216,32 @@ impl Desk {
         self.f
             .vault
             .read(DbFile::Workspace, |db| {
-                let (context, volume, chapter, lifecycle): (
-                    [u8; 16],
-                    Option<[u8; 16]>,
-                    Option<[u8; 16]>,
-                    String,
-                ) = db.query_row(
+                let found = db.query_row(
                     "SELECT h.context_id, p.volume_id, c.chapter_id, o.lifecycle
                      FROM doc_heads h JOIN objects o ON o.object_id = h.doc_id
                      LEFT JOIN doc_placements p USING (context_id, doc_id)
                      LEFT JOIN chapter_docs c USING (context_id, doc_id) WHERE h.doc_id = ?1",
                     [doc.to_bytes()],
-                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+                    |row| {
+                        let uuid = |index| {
+                            row.get::<_, Option<[u8; 16]>>(index)
+                                .map(|id| id.map(Uuid::from_bytes))
+                        };
+                        Ok(Place {
+                            context: ContextId::from_bytes(row.get(0)?),
+                            volume: uuid(1)?.map(VolumeId),
+                            chapter: uuid(2)?,
+                            lifecycle: row.get(3)?,
+                        })
+                    },
                 )?;
                 let apart: i64 = db.query_row(
                     "SELECT count(*) FROM tr_sources WHERE translated_doc_id = ?1 AND context_id <> ?2",
-                    params![doc.to_bytes(), context],
+                    params![doc.to_bytes(), found.context.to_bytes()],
                     |row| row.get(0),
                 )?;
                 assert_eq!(apart, 0);
-                Ok(Place {
-                    context: ContextId::from_bytes(context),
-                    volume: volume.map(VolumeId::from_bytes),
-                    chapter: chapter.map(Uuid::from_bytes),
-                    lifecycle,
-                })
+                Ok(found)
             })
             .unwrap()
     }

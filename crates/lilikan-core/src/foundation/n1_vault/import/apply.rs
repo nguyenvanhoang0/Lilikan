@@ -367,8 +367,11 @@ pub fn vault_import_with_cancel(
             import.scope_id,
             import.changed,
             now,
-            (&import.child_results, &import.parent_effects),
-            &import.unsourced_translations(tx, codecs)?,
+            (
+                &import.child_results,
+                &import.parent_effects,
+                &import.unsourced_translations(tx, codecs)?,
+            ),
         )?;
         check_references(tx)?;
         Ok(JobBatch::Done {

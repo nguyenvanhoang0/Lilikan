@@ -18,15 +18,29 @@ impl Editor {
 }
 
 /// Kiểm còn phần đệm cứu của đúng Doc và ngữ cảnh chưa được tác giả xử lý.
-pub(in crate::foundation) fn has_rescue_buffer(
-    conn: &Connection,
-    target: DocTarget,
-) -> Result<bool, AppError> {
+fn has_rescue_buffer(conn: &Connection, target: DocTarget) -> Result<bool, AppError> {
     Ok(conn.query_row(
         "SELECT EXISTS (SELECT 1 FROM local_rescue_buffers WHERE context_id = ?1 AND doc_id = ?2)",
         params![target.context_id.to_bytes(), target.doc_id.to_bytes()],
         |row| row.get(0),
     )?)
+}
+
+/// Vì sao bài chưa rời chỗ được ở phía trình soạn: `editing` khi một khung đang giữ quyền sửa (theo Doc mà
+/// [`Editor::with_drafts_move`] đưa), `rescue` khi còn phần đệm cứu. Trống là rời được.
+pub(in crate::foundation) fn busy_reasons(
+    conn: &Connection,
+    target: DocTarget,
+    editing: Option<DocId>,
+) -> Result<Vec<&'static str>, AppError> {
+    let mut reasons = Vec::new();
+    if editing == Some(target.doc_id) {
+        reasons.push("editing");
+    }
+    if has_rescue_buffer(conn, target)? {
+        reasons.push("rescue");
+    }
+    Ok(reasons)
 }
 
 /// Chuyển neo, căn cứ, ghi chú, điều bỏ qua khi kiểm tra, điểm Viết tiếp, khung và lần mở của Doc sang ngữ cảnh đích.

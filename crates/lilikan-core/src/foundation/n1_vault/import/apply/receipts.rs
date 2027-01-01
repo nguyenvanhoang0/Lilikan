@@ -28,8 +28,7 @@ pub(super) fn complete(
     scope_id: Option<Uuid>,
     changed: bool,
     now: UtcMs,
-    (children, effects): (&ChildResults, &ParentEffects),
-    unsourced: &[UnsourcedTranslation],
+    (children, effects, unsourced): (&ChildResults, &ParentEffects, &[UnsourcedTranslation]),
 ) -> Result<Value, AppError> {
     if changed {
         signal_index(tx, now)?;
