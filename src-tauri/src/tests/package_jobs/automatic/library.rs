@@ -15,7 +15,7 @@ use super::*;
 const HOUR_MS: i64 = 3_600_000;
 
 impl Desk {
-    fn library_id(&self) -> Uuid {
+    pub(super) fn library_id(&self) -> Uuid {
         let vault = self.state().session().unwrap().vault.clone();
         vault
             .read(DbFile::Workspace, |db| {
@@ -28,7 +28,7 @@ impl Desk {
             .unwrap()
     }
 
-    fn library_policies(&self) -> Vec<String> {
+    pub(super) fn library_policies(&self) -> Vec<String> {
         self.every_published()
             .into_iter()
             .filter(|(library, _, _)| *library)
@@ -36,7 +36,7 @@ impl Desk {
             .collect()
     }
 
-    fn library_captures(&self) -> usize {
+    pub(super) fn library_captures(&self) -> usize {
         self.codec.library_captures.load(Ordering::Acquire)
     }
 
@@ -44,7 +44,7 @@ impl Desk {
         self.list(json!({"kind": "library"}))["state"].clone()
     }
 
-    fn idea(&self, title: &str) {
+    pub(super) fn idea(&self, title: &str) {
         self.app.call(
             "idea_create",
             json!({"scope_id": self.library_id(), "op_id": Uuid::new_v4(), "title": title,
@@ -52,7 +52,7 @@ impl Desk {
         );
     }
 
-    fn use_module(&self, code: &str, level: ModuleLevel) {
+    pub(super) fn use_module(&self, code: &str, level: ModuleLevel) {
         cfg_module_set(
             &self.state().session().unwrap().vault,
             CfgModuleSetReq {
@@ -68,7 +68,7 @@ impl Desk {
         .unwrap();
     }
 
-    fn shared_profile(&self, title: &str) {
+    pub(super) fn shared_profile(&self, title: &str) {
         self.app.call(
             "wiki_profile_create",
             json!({"op_id": Uuid::new_v4(), "scope_id": self.library_id(), "title": title,
@@ -91,7 +91,7 @@ impl Desk {
     }
 
     /// Lùi giờ công bố của gói Toàn Thư viện mới nhất, ở cả nơi lưu lẫn sổ của kho.
-    fn age_library_package(&self, destination: &Path, hours: i64) {
+    pub(super) fn age_library_package(&self, destination: &Path, hours: i64) {
         let root = library_root(destination);
         let current: Value =
             serde_json::from_slice(&fs::read(root.join("current.json")).unwrap()).unwrap();
@@ -146,7 +146,7 @@ fn backed_up() -> (tempfile::TempDir, PathBuf, Desk, Chapter) {
 }
 
 /// Mở lại kho để có phiên mới.
-fn reopened(root: &Path, desk: Desk) -> Desk {
+pub(super) fn reopened(root: &Path, desk: Desk) -> Desk {
     desk.state().close_vault();
     drop(desk);
     Desk::open(root, "vault")

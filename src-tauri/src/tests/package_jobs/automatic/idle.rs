@@ -4,7 +4,7 @@ use super::*;
 
 impl Desk {
     /// Để yên thêm `minutes` phút rồi chờ hẹn giờ xét xong và mọi việc nền dừng.
-    fn rest(&self, minutes: u64) {
+    pub(super) fn rest(&self, minutes: u64) {
         let session = self.state().session().unwrap();
         session
             .automatic
@@ -21,7 +21,7 @@ impl Desk {
             .any(|pending| json!(pending.doc_id) == target["doc_id"])
     }
 
-    fn open_only(&self, target: &Value) {
+    pub(super) fn open_only(&self, target: &Value) {
         self.app.call(
             "ed_doc_open",
             json!({"context_id": target["context_id"], "doc_id": target["doc_id"],

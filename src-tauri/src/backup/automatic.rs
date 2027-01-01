@@ -1,9 +1,11 @@
 //! Sao lưu tự động khi rời Studio, khi ngừng gõ và tạo bù sau khi mở kho (17 §7.3, P-B61, P-E97).
 //! Giao diện chỉ báo lúc mở và lúc rời; phạm vi, thứ tự, lượt hủy và lỗi đã gặp giữ ở đây theo phiên kho.
 
+mod changes;
 pub(crate) mod idle;
 
 use std::{
+    cell::Cell,
     collections::{HashMap, VecDeque},
     path::Path,
     sync::{
@@ -14,7 +16,11 @@ use std::{
 };
 
 use lilikan_core::{
-    common::{clock::SystemClock, error::AppError, id::OpId},
+    common::{
+        clock::SystemClock,
+        error::AppError,
+        id::{OpId, StoryId},
+    },
     foundation::{
         n1_vault::{
             backup::{Backup, BackupPolicy},
@@ -29,17 +35,29 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Runtime, State};
 use uuid::Uuid;
 
-use self::idle::IdleTurn;
+use self::{
+    changes::{Changes, Pending},
+    idle::IdleTurn,
+};
 use super::manual::{active_destination, with_backup_request, with_extra_codec};
 use crate::state::{AppState, Session};
 
-/// Hai lúc giao diện báo. Tập này là hợp đồng của lệnh.
+/// Những lúc giao diện báo. Tập này là hợp đồng của lệnh.
 #[derive(Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub(crate) enum VaultBackupTrigger {
     LeftStudio,
     Opened,
+    /// Vừa vào một màn. Chỉ nhớ phạm vi cho lần ngừng kế, không chạy sao lưu (P-C47).
+    ScreenChanged,
+}
+
+/// Truyện của màn vừa vào.
+#[derive(Clone, Copy, PartialEq, Eq, Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultBackupScreen {
+    story_id: StoryId,
 }
 
 #[derive(Deserialize)]
@@ -47,7 +65,14 @@ pub(crate) enum VaultBackupTrigger {
 pub(crate) struct VaultBackupAutoReq {
     op_id: OpId,
     trigger: VaultBackupTrigger,
+    /// Chỉ đọc ở `screen_changed`; rỗng là màn chung: Thư viện, Ý tưởng, Lưu trữ.
+    #[serde(default)]
+    #[cfg_attr(test, ts(optional))]
+    scope: Option<VaultBackupScreen>,
 }
+
+/// Điều giao diện đã báo ở một `op_id`.
+type Report = (VaultBackupTrigger, Option<VaultBackupScreen>);
 
 #[derive(Clone, Copy, Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
@@ -67,6 +92,8 @@ struct Failure {
 struct Progress {
     /// Doc đã ghi bền mà chưa có lượt nào nhận. Chỉ quên khi lượt phủ nó đã vào `waiting`.
     written: Vec<DocTarget>,
+    /// Phần đổi mà không lệnh nào nói là của Doc nào: Wiki, Timeline, ý tưởng… (P-C47).
+    changes: Changes,
     /// Đã nhận lượt tạo bù của phiên kho này.
     caught_up: bool,
     waiting: VecDeque<(PackageScope, BackupPolicy)>,
@@ -82,6 +109,13 @@ struct Taken {
     last_saved: Option<Instant>,
 }
 
+/// Điều phải nhớ lại nếu phạm vi vừa xếp không sao lưu được.
+#[derive(Clone, Copy)]
+enum Claim {
+    Doc(DocTarget),
+    Changed,
+}
+
 impl Progress {
     fn remember(&mut self, target: DocTarget) {
         if !self.written.contains(&target) {
@@ -89,11 +123,30 @@ impl Progress {
         }
     }
 
+    /// Còn phần đổi chưa xếp thì giữ hẹn giờ: rời Studio chỉ nhận bản văn vừa viết.
     fn take(&mut self) -> Taken {
+        let last_saved = self.idle.last_saved;
+        if self.changes.is_empty() {
+            self.idle.last_saved = None;
+        }
         Taken {
             written: std::mem::take(&mut self.written),
-            last_saved: self.idle.last_saved.take(),
+            last_saved,
         }
+    }
+
+    /// Lượt sắp chạy các phạm vi này cũng phủ phần đổi đã ghi nhận của chúng.
+    fn claim_changes(&mut self, scopes: &[PackageScope]) {
+        for scope in self.changes.take_in(scopes) {
+            self.idle.claim(scope, Claim::Changed);
+        }
+        if !self.is_pending() {
+            self.idle.last_saved = None;
+        }
+    }
+
+    fn is_pending(&self) -> bool {
+        !self.written.is_empty() || !self.changes.is_empty()
     }
 
     /// Doc lưu xen giữa đã được ghi nhận lại nên không thêm lần hai, và giờ của nó mới hơn nên được giữ.
@@ -106,10 +159,14 @@ impl Progress {
 
     /// Phạm vi do lượt ngừng gõ xếp vào đã chạy xong. Lỗi thì phần đó vẫn chưa sao lưu, nên trả về tập vừa viết
     /// để lần rời Studio hay lần ngừng gõ kế nhận; không đặt lại giờ để hẹn giờ không tự chạy mãi (ca 8b).
-    fn release_claimed(&mut self, scope: PackageScope, failed: bool) {
-        for target in self.idle.release(scope) {
-            if failed {
-                self.remember(target);
+    fn release_claimed(&mut self, scope: PackageScope, error: Option<&AppError>) {
+        for claim in self.idle.release(scope) {
+            match claim {
+                Claim::Doc(target) if error.is_some() => self.remember(target),
+                Claim::Changed if error.is_some_and(|error| !is_gone(error)) => {
+                    self.changes.add(scope);
+                }
+                Claim::Doc(_) | Claim::Changed => {}
             }
         }
     }
@@ -125,6 +182,12 @@ struct LibraryTurn {
     compared_at: Option<String>,
     /// Nơi lưu mà lượt gần nhất đã lỗi. Không tự thử lại ở đó cho tới khi một lượt tay thành công.
     failed_at: Option<String>,
+    /// Phần của Thư viện vừa đổi: luồng nền đang chạy phải hỏi nhịp thêm một lần trước khi dừng.
+    requested: bool,
+}
+
+thread_local! {
+    static DOC_SAVE: Cell<bool> = const { Cell::new(false) };
 }
 
 #[derive(Default)]
@@ -132,7 +195,7 @@ struct Shared {
     /// Lượt lưu cũng lấy khóa này nên chỉ giữ trong bộ nhớ, không đọc kho khi đang giữ.
     progress: Mutex<Progress>,
     /// Kết quả theo `op_id`. Giữ suốt lượt tính để hai lần gửi trùng nhau chỉ tính một lần.
-    answered: Mutex<HashMap<OpId, (VaultBackupTrigger, VaultBackupAutoRes)>>,
+    answered: Mutex<HashMap<OpId, (Report, VaultBackupAutoRes)>>,
     cancel: AtomicBool,
     /// Dừng riêng lượt Toàn Thư viện. Chỉ đổi khi giữ `progress`, để không mất lệnh dừng gửi đúng lúc bắt đầu.
     cancel_library: AtomicBool,
@@ -179,6 +242,33 @@ impl AutomaticBackup {
         let mut progress = lock(&self.0.progress);
         progress.library.compared_at = None;
         progress.remember(target);
+        progress.idle.restart();
+        self.0.idle_changed.notify_all();
+    }
+
+    /// Lưu bản văn: `note_saved`, `note_session_end` báo đúng Doc nên tín hiệu ghi của lượt này không tính. Lượt khép
+    /// phiên không có chữ mới vẫn ghi vào kho, và không được hẹn giờ hay so lại Toàn Thư viện (P-E97).
+    /// Kho báo lượt ghi ngay trên luồng đã ghi nên dấu này chỉ cần theo luồng.
+    pub(crate) fn during_doc_save<T>(save: impl FnOnce() -> T) -> T {
+        struct Reset;
+        impl Drop for Reset {
+            fn drop(&mut self) {
+                DOC_SAVE.set(false);
+            }
+        }
+        DOC_SAVE.set(true);
+        let _reset = Reset;
+        save()
+    }
+
+    /// Một lượt ghi vừa đổi nội dung kho, không rõ phần nào. Chạy trên luồng ghi nên chỉ nhớ và đánh thức.
+    fn note_changed(&self) {
+        if DOC_SAVE.get() {
+            return;
+        }
+        let mut progress = lock(&self.0.progress);
+        progress.library.compared_at = None;
+        progress.changes.note();
         progress.idle.restart();
         self.0.idle_changed.notify_all();
     }
@@ -383,7 +473,8 @@ impl AutomaticBackup {
     /// Dừng luồng nền nếu hàng vẫn rỗng. Phạm vi xếp vào trong lúc hỏi nhịp không có luồng nào khác nhận.
     fn stop(&self) -> bool {
         let mut progress = lock(&self.0.progress);
-        progress.working = !self.0.cancel.load(Ordering::Acquire) && !progress.waiting.is_empty();
+        let left = !progress.waiting.is_empty() || progress.library.requested;
+        progress.working = !self.0.cancel.load(Ordering::Acquire) && left;
         !progress.working
     }
 
@@ -441,6 +532,7 @@ impl AutomaticBackup {
         notify: &dyn Fn(),
     ) {
         const SCOPE: PackageScope = PackageScope::Library;
+        lock(&self.0.progress).library.requested = false;
         let Ok(Some(destination)) = usable_destination(vault) else {
             return;
         };
@@ -498,7 +590,7 @@ impl AutomaticBackup {
             self.report_failure(started, error);
         }
         self.settle(scope, destination, result);
-        lock(&self.0.progress).release_claimed(scope, result.is_err());
+        lock(&self.0.progress).release_claimed(scope, result.as_ref().err());
     }
 
     /// Không bắt đầu khi phiên kho đã kết thúc hoặc có lượt tay đang chờ.
@@ -575,26 +667,43 @@ impl AutomaticBackup {
         self.0.idle_changed.notify_all();
     }
 
-    /// Lượt tạo bù nhận mọi phạm vi, gồm cả tập vừa viết. Quên tập trước khi đọc kho: Doc lưu xen giữa
-    /// được ghi nhận lại, không bị sót.
+    fn take_changes(&self) -> Pending {
+        lock(&self.0.progress).changes.take()
+    }
+
+    fn put_changes_back(&self, pending: Pending) {
+        lock(&self.0.progress).changes.put_back(pending);
+    }
+
+    /// Lượt tạo bù nhận mọi phạm vi, gồm cả tập vừa viết và phần vừa đổi. Quên tập trước khi đọc kho: lượt ghi
+    /// xen giữa được ghi nhận lại, không bị sót.
     fn take_all(
         &self,
         candidates: impl FnOnce() -> Result<Vec<PackageScope>, AppError>,
     ) -> Result<Vec<PackageScope>, AppError> {
+        let changed = self.take_changes();
         let taken = lock(&self.0.progress).take();
-        let scopes = candidates();
-        if scopes.is_ok() {
-            lock(&self.0.progress).caught_up = true;
-        } else {
-            self.put_back(taken);
+        match candidates() {
+            Ok(scopes) => {
+                let mut progress = lock(&self.0.progress);
+                progress.caught_up = true;
+                for scope in changed.into_scopes(&scopes) {
+                    progress.idle.claim(scope, Claim::Changed);
+                }
+                Ok(scopes)
+            }
+            Err(error) => {
+                self.put_changes_back(changed);
+                self.put_back(taken);
+                Err(error)
+            }
         }
-        scopes
     }
 
     fn accept(
         &self,
         session: &Session,
-        trigger: VaultBackupTrigger,
+        (trigger, screen): Report,
         spawn: impl FnOnce(BackupPolicy),
     ) -> Result<VaultBackupAutoRes, AppError> {
         let vault = &session.vault;
@@ -602,6 +711,11 @@ impl AutomaticBackup {
             no_destination: false,
         };
         if vault.is_read_only() {
+            return Ok(res);
+        }
+        if matches!(trigger, VaultBackupTrigger::ScreenChanged) {
+            let story = screen.map(|screen| screen.story_id.0);
+            lock(&self.0.progress).changes.enter(story);
             return Ok(res);
         }
         let clock = SystemClock::default();
@@ -614,20 +728,18 @@ impl AutomaticBackup {
         if active.is_paused() {
             return Ok(res);
         }
-        let (scopes, policy) = match trigger {
-            VaultBackupTrigger::LeftStudio => {
-                let written = self.take_written(&session.editor)?;
-                (unique_scopes(&written), BackupPolicy::SessionEnd)
-            }
-            VaultBackupTrigger::Opened => {
-                let scopes = if lock(&self.0.progress).caught_up {
-                    Vec::new()
-                } else {
-                    self.take_all(candidates)?
-                };
-                // Đã tạo bù thì không thêm phạm vi, chỉ chạy tiếp phần đang chờ thư mục kho.
-                (scopes, BackupPolicy::CatchUp)
-            }
+        let (scopes, policy) = if matches!(trigger, VaultBackupTrigger::LeftStudio) {
+            let scopes = unique_scopes(&self.take_written(&session.editor)?);
+            lock(&self.0.progress).claim_changes(&scopes);
+            (scopes, BackupPolicy::SessionEnd)
+        } else {
+            let scopes = if lock(&self.0.progress).caught_up {
+                Vec::new()
+            } else {
+                self.take_all(candidates)?
+            };
+            // Đã tạo bù thì không thêm phạm vi, chỉ chạy tiếp phần đang chờ thư mục kho.
+            (scopes, BackupPolicy::CatchUp)
         };
         if self.enqueue(scopes, policy) {
             spawn(policy);
@@ -695,19 +807,20 @@ pub(crate) fn vault_backup_auto<R: Runtime>(
     let session = state.session()?;
     let automatic = &session.automatic;
     let mut answered = lock(&automatic.0.answered);
-    if let Some((trigger, res)) = answered.get(&req.op_id) {
-        if *trigger != req.trigger {
+    let report = (req.trigger, req.scope);
+    if let Some((answered, res)) = answered.get(&req.op_id) {
+        if *answered != report {
             return Err(AppError::new("conflict.state").with_detail("Backup trigger has changed"));
         }
         return Ok(*res);
     }
     let codec = state.extra_codec();
-    let res = automatic.accept(&session, req.trigger, |reported| {
+    let res = automatic.accept(&session, report, |reported| {
         let (automatic, vault) = (automatic.clone(), session.vault.clone());
         tauri::async_runtime::spawn_blocking(move || {
             automatic.work(&vault, codec.as_deref(), reported, &|| notify_changed(&app));
         });
     })?;
-    answered.insert(req.op_id, (req.trigger, res));
+    answered.insert(req.op_id, (report, res));
     Ok(res)
 }

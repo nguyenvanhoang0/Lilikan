@@ -649,9 +649,9 @@ for (const kind of ["relink", "rebuild"]) {
     await expect(dialog(page)).toContainText(folder);
     await expect
       .poll(async () =>
-        (await ipcCalls(page, "vault_backup_auto")).map(
-          ({ args }) => args.req.trigger,
-        ),
+        (await ipcCalls(page, "vault_backup_auto"))
+          .map(({ args }) => args.req.trigger)
+          .filter((trigger) => trigger !== "screen_changed"),
       )
       .toEqual(["opened"]);
     await button(dialog(page), "Xong").click();
@@ -676,7 +676,10 @@ for (const kind of ["relink", "rebuild"]) {
       .click();
     await expect(page.getByTitle(folder, { exact: true })).toBeVisible();
     await expect(page.locator("[data-vault-missing]")).toHaveCount(0);
-    expect(await ipcCalls(page, "vault_backup_auto")).toHaveLength(1);
+    const reports = (await ipcCalls(page, "vault_backup_auto")).filter(
+      ({ args }) => args.req.trigger !== "screen_changed",
+    );
+    expect(reports).toHaveLength(1);
   });
 }
 

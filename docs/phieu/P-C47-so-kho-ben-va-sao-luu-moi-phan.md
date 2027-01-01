@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mở app, sao lưu tự động, phục hồi.
 - **Bản sửa của** Không có. [kiểm định mã nguồn 31/12 23:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/2348.md), mục 1, 2, 3; chưa phiếu nào nhận. TL đã đối chiếu `vault.rs` (`save`, `peek`, `lock`), `backup/automatic.rs` (`note_saved`). TL sửa 1/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0130.md). Ca 12 theo [kiểm định mã nguồn 1/1 1:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0148.md), mục 2. TL sửa 1/1 theo mô phỏng [#1740](https://github.com/nguyenvanhoang0/Lilikan/pull/1740). TL sửa 1/1 theo mô phỏng [#1748](https://github.com/nguyenvanhoang0/Lilikan/pull/1748). TL sửa 1/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0330.md). TL sửa 1/1 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0530.md).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #1748 đã duyệt 1/1 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #1748 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-E97](P-E97-tu-sao-luu-khi-ngung-go.md) đã gộp #1637); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -82,9 +82,9 @@ Mở app rồi mất điện ngay: bật máy lại, app vẫn thấy kho và m�
 ## Tiến độ
 
 - [x] Phần 1, lõi và lệnh: ca 1, 2, 2b, 2c, 3, 4, 5, 12, ca đỏ trước
-- [ ] Phần 1, giao diện: câu ở ca 2, 2b; cột lần sửa cuối, số Chương; mở đúng bản ở ca 2c; ca so cầu mẫu với lõi
-- [ ] Phần 2: ca 6 đến 11, ca đỏ trước
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Phần 1, giao diện: câu ở ca 2, 2b; lần sửa cuối, số Chương; mở đúng bản ở ca 2c; ca so cầu mẫu với lõi
+- [x] Phần 2: ca 6 đến 11
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -98,23 +98,36 @@ Mở app rồi mất điện ngay: bật máy lại, app vẫn thấy kho và m�
 
 ## Bàn giao
 
-Đã đọc 12/12. Phiên 1 dừng ở mốc ngữ cảnh, sau lõi của Phần 1. PR #1814 giữ nháp.
+Đã đọc 12/12. Hai phiên.
 
-**Đã làm.** `vault/registry_file.rs` (mới) ghi sổ bền, giữ bản liền trước `vaults.json.bak`, đọc lại và dựng lại sổ. `Registry::lock` không trả lỗi vì việc dở của kho khác nữa; lỗi chỉ hiện khi mở đúng thư mục đó. `vault_open` nhận `workspace`; `vault_registry_list` trả `rebuilt`, `workspace`, `last_modified_utc_ms`, `chapter_count`. Ca 12: `cfg_journal_disabled_scopes`, một câu SQL.
+**Phần 1.** `vault/registry_file.rs` ghi sổ bền, giữ bản liền trước `vaults.json.bak`, dựng lại sổ từ `vaults/`. Việc dở của một kho chỉ chặn đúng thư mục của nó. Màn `RebuiltVaults.svelte` nêu kho, lần sửa cuối, số Chương; không đọc được kho nào thì nói rõ, kèm lối Phục hồi.
 
-**Bộ thử.** `src-tauri/src/tests/registry.rs` (11 ca, đỏ cả trên mã cũ), `registry_file.rs` (ca 3), `configuration/tests/journal_scopes.rs` (ca 12). Ca 7c của P-E78 đổi kỳ vọng: mất sổ thì mở lại đúng kho còn lại, vẫn không dựng kho mới.
+**Phần 2.** `Vault` có nhiều nơi nghe; `observe_content_commits` bỏ qua lượt chỉ đổi bảng `local_*`. `automatic/changes.rs` nhớ phạm vi theo màn. Lượt so lỗi thì nhớ lại cho lần ngừng kế, không tự chạy lại.
 
 **Cách chọn hẹp nhất.**
 
-- Danh sách dựng lại chỉ ghi xuống đĩa khi một kho được mở, nên cờ `rebuilt` tự tắt và chưa chọn mà tắt app thì lần sau vẫn hỏi lại.
-- Còn một kho đọc được nhưng có bản làm việc khác không đọc được: không tự mở.
-- Sổ chỉ giữ được một lượt nối dở: kho khác muốn nối thì nhận `conflict.state` cho tới khi lượt đó xong.
+- Dấu đổi là một tập phạm vi trong bộ nhớ, không phải một số đếm.
+- Lượt lưu bản văn không tính vào dấu này, vì `note_saved` đã báo đúng Doc. Nhờ vậy lượt khép phiên không có chữ mới không hẹn giờ, như P-E97.
+- Rời Soạn thảo chỉ xếp Truyện vừa viết; phần đổi ở Truyện khác giữ hẹn giờ.
+- Giao diện chỉ báo khi Truyện của màn đổi. Hồ sơ, Timeline không ghi Truyện trong địa chỉ nên theo nơi đã mở trang đó.
+- Danh sách dựng lại chỉ ghi xuống đĩa khi một kho được mở; còn bản làm việc không đọc được thì không tự mở kho còn lại.
+- Sổ chỉ giữ được một lượt nối dở: kho khác muốn nối nhận `conflict.state`.
 
-**Phần 2, hướng đã xem, chưa viết mã.** Dấu đổi nội dung đặt ở `WorkspaceChanges` (bỏ thêm bảng `local_*`; tính cả bảng `WITHOUT ROWID` và lượt xóa cả bảng, vì hai loại này không gọi `update_hook`). Chỗ cần cẩn thận: lượt lưu Doc cũng phát dấu đó, nên ở màn chung hay khi chưa biết màn nó xếp mọi Truyện, làm đổi kỳ vọng của bộ thử P-E97; `take()` xóa `last_saved`, nên lượt rời Studio không được làm mất hẹn giờ của phần chưa xếp.
+**Số đo ca 11** (bản debug, máy đám mây, 400 Chương, 2,3 triệu từ): so cả Truyện 8,0 giây ở luồng nền; 313 lượt lưu liền trong lúc đó, chậm nhất 68 ms; lúc nghỉ chậm nhất 8 ms. Chưa đo trên Windows.
+
+**Giới hạn.** Sửa hồ sơ Dùng chung từ màn của Truyện A: chỉ so Truyện A và Toàn Thư viện. Truyện khác đang dùng hồ sơ đó chờ lượt tạo bù lúc mở app.
+
+**Nợ hình.** Bản thiết kế chưa vẽ màn chọn kho sau khi dựng lại sổ; hàng theo khuôn danh sách kho ở Cài đặt.
+
+**Ngoài Phạm vi sửa.** `editor.rs`, `state.rs`: nối nơi nghe. `tools/ci_scope.sh`: một dòng cho tệp mẫu.
 
 **Câu hỏi cho TL.**
 
-1. Dòng chẩn đoán của ca 1 đang dùng loại `restore_failed`, mã `io.unreadable`, vì danh mục chưa có loại cho sổ kho. Thêm loại riêng không?
-2. Bản liền trước thiếu lần mở cuối: vừa mở kho B lần đầu mà sổ hỏng thì app mở kho A, kho gần nhất mà bản đó biết. Giữ vậy không?
+1. Dòng chẩn đoán của ca 1 dùng loại `restore_failed`, mã `io.unreadable`. Thêm loại riêng cho sổ kho không?
+2. Bản liền trước thiếu lần mở cuối: vừa mở kho B lần đầu mà sổ hỏng thì app mở kho A. Giữ vậy không?
+3. Câu mới của ca 2: «Lilikan không đọc được kho nào trên máy này. Các tệp vẫn được giữ nguyên. Bạn có thể phục hồi từ bản sao lưu.» Được không?
+4. 17 §7.3 chưa nói sửa ngoài bản văn cũng được tự sao lưu; tệp đó ngoài Phạm vi sửa nên chưa đổi.
 
-**Tiêu hao.** 1 phiên, ngữ cảnh vượt 150k; không đo được phần trăm hạn mức.
+**Người kiểm:**
+
+**Tiêu hao.** 2 phiên; không đo được phần trăm hạn mức.

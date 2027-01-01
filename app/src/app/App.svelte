@@ -634,6 +634,15 @@
   type StudioRoute = Extract<Route, { page: "studio" }>;
   let lastStudio = $state<StudioRoute | null>(null);
 
+  // Truyện của khung đang dùng trong Soạn thảo, và của lần ở Soạn thảo gần nhất (phiếu P-C47).
+  let studioStory = $state<StoryId | null | undefined>(undefined);
+  let lastStudioStory = $state<StoryId | null>(null);
+
+  function studioStoryKnown(story: StoryId | null | undefined) {
+    studioStory = story;
+    if (story !== undefined) lastStudioStory = story;
+  }
+
   function visitStudio(place: StudioRoute) {
     lastStudio = place;
     writingPlace.visit(place.target);
@@ -1282,6 +1291,41 @@
     if (at.page !== "feature") return "";
     return at.params.get("story") ?? "";
   }
+
+  // Truyện mà phần sửa ở màn đang mở thuộc về; `null` là màn chung, `undefined` là chưa biết. Trang hồ sơ, Timeline
+  // không ghi Truyện trong địa chỉ nên theo nơi đã mở trang đó.
+  const screenStory = $derived.by((): StoryId | null | undefined => {
+    if (phase !== "ready") return undefined;
+    if (route.page === "studio") return studioStory;
+    const shown = [route, ...trail].find(
+      (at) =>
+        at.page !== "feature" ||
+        at.params.has("story") ||
+        findFeatureView(at.id)?.place !== "page",
+    );
+    if (shown === undefined) return null;
+    if (shown.page === "studio") return lastStudioStory;
+    return (storyOf(shown) || null) as StoryId | null;
+  });
+  let reportedStory: StoryId | null | undefined;
+
+  // Lõi chỉ biết kho vừa đổi, không biết Truyện nào; màn đang mở nói hộ cho lượt tự sao lưu kế (phiếu P-C47).
+  $effect(() => {
+    if (phase !== "ready") {
+      reportedStory = undefined;
+      return;
+    }
+    const story = screenStory;
+    if (story === undefined || story === reportedStory) return;
+    reportedStory = story;
+    commands
+      .vaultBackupAuto({
+        op_id: newOpId(),
+        trigger: "screen_changed",
+        ...(story === null ? {} : { scope: { story_id: story } }),
+      })
+      .catch(() => undefined);
+  });
 
   // Chốt từ đang ghép (Telex, VNI) và chờ editor báo nội dung, để cổng kết phiên lưu cả từ đó (MHT-12).
   async function commitWord() {
@@ -2653,6 +2697,7 @@
         preferences.change({ ...appearance, frameGap })}
       onmain={followMain}
       onplace={reportPlace}
+      onstory={studioStoryKnown}
       onopenview={(id: string, params = new URLSearchParams()) =>
         navigate({ page: "feature", id, params })}
       {commands}

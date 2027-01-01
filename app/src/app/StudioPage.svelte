@@ -173,6 +173,8 @@
     onmain: (target: DocTarget) => void;
     // Đường dẫn của tài liệu đang viết, cho dải khung cửa sổ; `null` khi chưa đọc xong.
     onplace: (place: string[] | null) => void;
+    // Truyện của khung đang dùng; `null` là tài liệu không thuộc Truyện nào, `undefined` khi chưa biết.
+    onstory: (story: StoryId | null | undefined) => void;
     // Khoảng cách khung là thiết lập `ui.frame_gap`; giá trị trong `space` không dùng.
     frameGap: FrameGap;
     onframegap: (frameGap: FrameGap) => void;
@@ -260,6 +262,7 @@
     onframegap,
     onmain,
     onplace,
+    onstory,
     onopenview,
     resume,
     searchOpening,
@@ -971,6 +974,12 @@
   // Ray chỉ hiện công cụ đang bật ở Truyện đang viết (phiếu P-F14). Chưa đọc được thì giữ nút: bảng tự nói tính năng
   // đang tắt.
   const nearStory = $derived(places.get(docKey(near))?.story_id ?? null);
+  const nearKnown = $derived(places.has(docKey(near)));
+  // Đang đọc chỗ của tài liệu kế thì giữ điều đã báo.
+  $effect(() => {
+    if (nearKnown) onstory(nearStory);
+  });
+  $effect(() => () => onstory(undefined));
   let toolsOff = $state.raw<ReadonlySet<string>>(new Set());
   $effect(() => {
     const id = nearStory;

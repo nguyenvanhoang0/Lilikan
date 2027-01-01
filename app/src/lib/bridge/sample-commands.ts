@@ -955,6 +955,7 @@ export function sampleCommands(
   const registry = options.backup?.registry
     ? sampleRegistry(options.backup.registry)
     : null;
+  const backupReports = new Map<string, string>();
   const vaultTarget = (): VaultLastTarget | null =>
     hasVaultTarget
       ? {
@@ -1736,10 +1737,20 @@ export function sampleCommands(
         },
       });
     },
-    vaultBackupAuto: () =>
-      Promise.resolve({
-        no_destination: !backup.hasDestination() && state.stories.length > 0,
-      }),
+    vaultBackupAuto: ({ op_id, trigger, scope }) => {
+      const report = JSON.stringify([trigger, scope?.story_id ?? null]);
+      const earlier = backupReports.get(op_id);
+      if (earlier !== undefined && earlier !== report)
+        return rejectWith(appError("conflict.state"));
+      backupReports.set(op_id, report);
+      return Promise.resolve({
+        // Báo màn chỉ để nhớ phạm vi, không xét nơi lưu (P-C47).
+        no_destination:
+          trigger !== "screen_changed" &&
+          !backup.hasDestination() &&
+          state.stories.length > 0,
+      });
+    },
     libShelfList: (req) =>
       libraryRead(() => {
         // Như lõi: gõ không dấu thì so bỏ dấu, gõ có dấu thì giữ dấu.

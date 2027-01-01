@@ -399,7 +399,7 @@ impl AppState {
             image_picks: Mutex::default(),
             library_id,
             idle: (!vault.is_read_only())
-                .then(|| automatic.watch_idle(session.clone(), self.extra_codec()))
+                .then(|| automatic.watch_idle(session.clone(), &vault, self.extra_codec()))
                 .flatten(),
             automatic,
             vault_id,

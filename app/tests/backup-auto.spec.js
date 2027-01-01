@@ -40,10 +40,12 @@ async function start(page, address = "/") {
   return sampleIpc(page.evaluate.bind(page));
 }
 
+// Lần báo vào màn có ca riêng ở `screen-backup.spec.js` (P-C47).
+const isReport = ({ command, req }) =>
+  command === "vaultBackupAuto" && req.trigger !== "screen_changed";
+
 async function triggers(ipc) {
-  return (await ipc.calls())
-    .filter(({ command }) => command === "vaultBackupAuto")
-    .map(({ req }) => req.trigger);
+  return (await ipc.calls()).filter(isReport).map(({ req }) => req.trigger);
 }
 
 async function openStory(page) {
@@ -177,9 +179,9 @@ test("ca 15, 18: a resumed chapter reports opened once it is editable, and a sec
   ipc = sampleIpc(page.evaluate.bind(page));
   await expect(editor(page)).toContainText("Viết tiếp");
   await expect.poll(() => triggers(ipc)).toEqual(["opened"]);
-  const commands = (await ipc.calls()).map(({ command }) => command);
-  expect(commands.indexOf("vaultBackupAuto")).toBeGreaterThan(
-    commands.indexOf("edDocOpen"),
+  const calls = await ipc.calls();
+  expect(calls.findIndex(isReport)).toBeGreaterThan(
+    calls.findIndex(({ command }) => command === "edDocOpen"),
   );
   await link(page, "Cài đặt").click();
   await page
@@ -194,9 +196,7 @@ test("ca 15, 18: a resumed chapter reports opened once it is editable, and a sec
   await expect(title(page, "Thư viện")).toBeVisible();
   // Kho mới chỉ có lượt mở; phần vừa viết thuộc kho cũ nên không báo rời Studio.
   await expect.poll(() => triggers(ipc)).toEqual(["opened", "opened"]);
-  const ids = (await ipc.calls())
-    .filter(({ command }) => command === "vaultBackupAuto")
-    .map(({ req }) => req.op_id);
+  const ids = (await ipc.calls()).filter(isReport).map(({ req }) => req.op_id);
   expect(new Set(ids).size).toBe(2);
 });
 

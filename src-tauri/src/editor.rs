@@ -20,6 +20,7 @@ use tauri::State;
 use uuid::Uuid;
 
 use crate::{
+    backup::automatic::AutomaticBackup,
     module_hooks,
     state::{AppState, EditGrant, Session},
 };
@@ -240,7 +241,7 @@ fn save(session: &Session, req: EdDocSaveReq) -> Result<EdDocSaveRes, AppError> 
         .ok_or_else(|| AppError::new("conflict.edit_rights"))?;
     let op_id = req.op_id;
     let session_end = matches!(req.save_kind, EditorSaveKind::SessionEnd);
-    let saved = session.editor.ed_doc_save(n3_editor::EdDocSaveReq {
+    let save = n3_editor::EdDocSaveReq {
         op_id,
         target: req.target,
         pane_id: req.pane_id,
@@ -248,7 +249,8 @@ fn save(session: &Session, req: EdDocSaveReq) -> Result<EdDocSaveRes, AppError> 
         expected_rev: req.expected_rev,
         save_kind: req.save_kind.into(),
         content: req.content,
-    });
+    };
+    let saved = AutomaticBackup::during_doc_save(|| session.editor.ed_doc_save(save));
     let changed = saved
         .as_ref()
         .is_ok_and(|res| res.revision_id != req.expected_rev);

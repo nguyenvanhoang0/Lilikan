@@ -367,3 +367,83 @@ fn a_folder_left_by_a_restored_vault_can_be_restored_into() {
         "conflict.state"
     );
 }
+
+/// So các trường mà tệp mẫu nêu. `@number` là một số bất kỳ.
+fn assert_answers(actual: &Value, expected: &Value, place: &str) {
+    match expected {
+        Value::String(kind) if kind == "@number" => assert!(actual.is_number(), "{place}"),
+        Value::Object(fields) => {
+            for (name, field) in fields {
+                assert_answers(&actual[name], field, &format!("{place}.{name}"));
+            }
+        }
+        Value::Array(items) => {
+            assert_eq!(
+                actual.as_array().map(Vec::len),
+                Some(items.len()),
+                "{place}"
+            );
+            for (index, item) in items.iter().enumerate() {
+                assert_answers(&actual[index], item, &format!("{place}[{index}]"));
+            }
+        }
+        other => assert_eq!(actual, other, "{place}"),
+    }
+}
+
+// Cùng tệp mẫu với cầu mẫu (`sample-vaults.test.js`), để màn chạy đúng trên cầu mẫu cũng đúng trên kho thật.
+#[test]
+fn the_sample_bridge_steps_answer_the_same_here() {
+    let steps: Value = serde_json::from_str(include_str!(
+        "../../../app/tests/fixtures/p-c47/vault-steps.json"
+    ))
+    .unwrap();
+    for (scene, names) in [
+        ("screens", &["Kho A"] as &[&str]),
+        ("rebuilt", &["Kho A", "Kho B"]),
+        ("unreadable", &["Kho A"]),
+    ] {
+        let machine = Machine::new(names);
+        match scene {
+            "rebuilt" => machine.damage_every_book(),
+            "unreadable" => {
+                fs::write(machine.workspace(0).join("workspace.sqlite3"), b"broken").unwrap();
+                machine.damage_every_book();
+            }
+            _ => {}
+        }
+        let app = machine.app();
+        let mut known = BTreeMap::from([("@folder".to_owned(), json!(machine.folder(0)))]);
+        if scene == "screens" {
+            startup(&app);
+            let story = app.call("lib_story_create", json!({ "op_id": op() }))["story_id"].clone();
+            known.insert("@story".to_owned(), story);
+        }
+        for (index, step) in steps[scene].as_array().unwrap().iter().enumerate() {
+            let command = step["command"].as_str().unwrap();
+            let place = format!("{scene} {index}: {command}");
+            let mut req = step["req"].clone();
+            fill(&mut req, &mut known);
+            let answer = app.invoke(command, req);
+            let error = answer.as_ref().err().map(|error| &error["code"]);
+            assert_eq!(error, step.get("error"), "{place}: {answer:?}");
+            if let Some(expected) = step.get("expect") {
+                assert_answers(&answer.unwrap(), expected, &place);
+            }
+        }
+    }
+}
+
+/// Thay tên `@…` bằng giá trị đã biết, tên mới nhận một ID mới.
+fn fill(value: &mut Value, known: &mut BTreeMap<String, Value>) {
+    match value {
+        Value::String(name) if name.starts_with('@') => {
+            *value = known
+                .entry(name.clone())
+                .or_insert_with(|| json!(Uuid::new_v4()))
+                .clone();
+        }
+        Value::Object(fields) => fields.values_mut().for_each(|field| fill(field, known)),
+        _ => {}
+    }
+}

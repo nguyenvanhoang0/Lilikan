@@ -1,0 +1,127 @@
+{
+  "screens": [
+    {
+      "command": "vault_registry_list",
+      "req": {},
+      "expect": {
+        "rebuilt": false,
+        "vaults": [
+          {
+            "workspace": null,
+            "last_modified_utc_ms": null,
+            "chapter_count": null,
+            "folder_exists": true,
+            "is_current": true
+          }
+        ]
+      }
+    },
+    {
+      "command": "vault_backup_auto",
+      "req": {
+        "op_id": "@story_screen",
+        "trigger": "screen_changed",
+        "scope": { "story_id": "@story" }
+      },
+      "expect": { "no_destination": false }
+    },
+    {
+      "command": "vault_backup_auto",
+      "req": {
+        "op_id": "@story_screen",
+        "trigger": "screen_changed",
+        "scope": { "story_id": "@story" }
+      },
+      "expect": { "no_destination": false }
+    },
+    {
+      "command": "vault_backup_auto",
+      "req": { "op_id": "@story_screen", "trigger": "screen_changed" },
+      "error": "conflict.state"
+    },
+    {
+      "command": "vault_backup_auto",
+      "req": { "op_id": "@shared_screen", "trigger": "screen_changed" },
+      "expect": { "no_destination": false }
+    },
+    {
+      "command": "vault_open",
+      "req": {
+        "op_id": "@unknown_workspace",
+        "vault_folder": "@folder",
+        "workspace": "@nowhere"
+      },
+      "error": "vault.not_found"
+    }
+  ],
+  "rebuilt": [
+    {
+      "command": "vault_open",
+      "req": { "op_id": "@startup", "vault_folder": null },
+      "expect": { "status": "cancelled" }
+    },
+    {
+      "command": "vault_registry_list",
+      "req": {},
+      "expect": {
+        "rebuilt": true,
+        "vaults": [
+          {
+            "workspace": null,
+            "last_opened_utc_ms": null,
+            "last_modified_utc_ms": "@number",
+            "chapter_count": "@number",
+            "folder_exists": true,
+            "is_current": false
+          },
+          {
+            "workspace": null,
+            "last_opened_utc_ms": null,
+            "last_modified_utc_ms": "@number",
+            "chapter_count": "@number",
+            "folder_exists": true,
+            "is_current": false
+          }
+        ]
+      }
+    },
+    {
+      "command": "vault_open",
+      "req": { "op_id": "@chosen", "vault_folder": "@folder" },
+      "expect": { "status": "opened" }
+    },
+    {
+      "command": "vault_registry_list",
+      "req": {},
+      "expect": {
+        "rebuilt": false,
+        "vaults": [
+          {
+            "last_opened_utc_ms": "@number",
+            "last_modified_utc_ms": null,
+            "chapter_count": null,
+            "is_current": true
+          },
+          {
+            "last_opened_utc_ms": null,
+            "last_modified_utc_ms": null,
+            "chapter_count": null,
+            "is_current": false
+          }
+        ]
+      }
+    }
+  ],
+  "unreadable": [
+    {
+      "command": "vault_open",
+      "req": { "op_id": "@startup", "vault_folder": null },
+      "error": "io.unreadable"
+    },
+    {
+      "command": "vault_registry_list",
+      "req": {},
+      "expect": { "rebuilt": true, "vaults": [] }
+    }
+  ]
+}
