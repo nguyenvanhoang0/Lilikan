@@ -88,4 +88,27 @@ Giảm số ca để lấy thời gian.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 2/2. Đọc thêm: `storage/template.rs` và bộ thử của nó, `opening.rs`, đoạn dựng kho ở `src-tauri/src/vault.rs` (chỗ phải nối khuôn).
+- **Nguyên nhân chính** Khuôn kho của P-C23 bỏ qua mọi ca `n1_vault`, còn bộ thử tích hợp và Tauri không có khuôn, nên ca nào cũng chạy lại toàn bộ migration.
+- **Đã xong**
+  - Ô 1: `n1_vault` dùng khuôn, trừ phần lưu trữ; ở đó chỉ ca về ảnh, việc nền, sự kiện, vòng đời, mốc dữ liệu dùng. Ca lượt mở, sổ, migration, khóa, mở lại vẫn dựng thật. Bộ thử tích hợp và Tauri dùng chung `tests/common/template.rs`; `vault_template.rs` so khuôn với kho thật.
+  - Ô 2: chờ 6,2 giây còn 0,3; chờ 15 giây còn 4.
+  - Ô 5: thành ca `bundled_sqlite_includes_the_wal_reset_fix`; bỏ hai tệp `tools/test_bundled_sqlite.*`.
+  - Ô 7: `tests/common/contract_sample.rs`.
+  - Ô 3, 4: không giảm lượng, không xóa hay gộp ca nào. Ca 138 mục của P-A64 giữ nguyên vì số đó ghi trong phiếu ấy.
+- **Trước và sau** (máy bốn nhân, bốn luồng, cùng ca)
+
+| Nhóm | Ca | Trước | Sau |
+|---|---|---|---|
+| `package`, `rebuild` | 106 | 101,5 giây | 11,4 giây |
+| `calendar_package` | 23 | 66,5 giây | 20,3 giây |
+| `fact_package` | 39 | 88,7 giây | 47,7 giây |
+| Tauri: sao lưu tự động, Wiki, Timeline, gom | 190 | 194,5 giây | 83,9 giây |
+
+  Số của CI, từng hệ: ghi ở bình luận PR khi CI xong.
+- **Kiểm** @KIEM@
+- **Ca đỏ** Cố ý làm sai rồi chạy: hai lượt mở không chung hàng ghi, lượt gửi lại tính là hoạt động, khuôn chụp sau khi có Truyện, ngưỡng SQLite cao hơn. Năm ca liên quan đều đỏ đúng chỗ.
+- **Chạm mã app** Một dòng `#[cfg(test)]` ở `src-tauri/src/vault.rs`, không vào bản phát hành.
+- **Còn mở** Người duyệt xem số Windows ở đợt gộp: PR không chạy Lõi Rust Windows.
+
+**Câu hỏi cho TL:** bốn luồng chạy chậm hơn bốn tiến trình vì SQLite giữ khóa bộ nhớ chung. Dựng thử với `LIBSQLITE3_FLAGS="-DSQLITE_DEFAULT_MEMSTATUS=0 -USQLITE_ENABLE_MEMORY_MANAGEMENT"`: 862 ca từ 156 giây còn 36 giây. Chưa đưa vào vì SQLite của bộ thử sẽ khác bản app dùng. Có đặt ở CI, hay cho cả app, không?
