@@ -1,6 +1,6 @@
 // Phần chung của hai hộp «Đưa vào Truyện» và «Tạo Chương từ bản thảo» (phiếu P-B60).
 import { newOpId } from "../../bridge/commands";
-import { isAppError } from "../../bridge/gen/commands";
+import { type ideaGet, isAppError } from "../../bridge/gen/commands";
 import { t } from "../../i18n/translate";
 import type { Chapter } from "../../types/gen/Chapter";
 import type { ChapterId } from "../../types/gen/ChapterId";
@@ -121,4 +121,23 @@ export function writeErrorText(error: unknown): string | undefined {
   return modules.length === 0
     ? undefined
     : t("library.move.in_use", { modules: modules.join(", ") });
+}
+
+// Câu khi hoàn tác lượt dời bị ý của Truyện giữ lại (P-G75). Lõi chỉ trả ID ý, nên đọc tên ở đây; lỗi
+// loại khác thì trả undefined. Màn hoàn tác nhiều bản gọi hàm này.
+export async function undoErrorText(
+  error: unknown,
+  read: typeof ideaGet,
+): Promise<string | undefined> {
+  if (!isAppError(error)) return undefined;
+  const ids = (error.fields ?? [])
+    .filter((entry) => entry.reason_key === "story_idea")
+    .map((entry) => entry.field);
+  const [first] = ids;
+  if (first === undefined) return undefined;
+  const { title, body } = (await read({ idea_id: first })).idea;
+  const idea = title || (body.split("\n")[0] ?? "");
+  return ids.length === 1
+    ? t("library.move.story_idea", { idea })
+    : t("library.move.story_ideas", { idea, count: ids.length - 1 });
 }

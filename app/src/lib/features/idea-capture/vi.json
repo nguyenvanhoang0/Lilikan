@@ -41,6 +41,8 @@
   "idea_capture.panel.show_story": "Xem ý của cả Truyện",
   "idea_capture.panel.title": "Ý tưởng",
   "idea_capture.panel.undo": "Hoàn tác",
+  "idea_capture.panel.via_scene": "ở cảnh «{scene}»",
+  "idea_capture.panel.via_scene_untitled": "ở cảnh chưa đặt tên",
   "idea_capture.panel.view": "Xem ý vừa ghi",
   "idea_capture.quick.blank": "Nhập ít nhất một chữ.",
   "idea_capture.quick.count": "Ý tưởng · {count}",

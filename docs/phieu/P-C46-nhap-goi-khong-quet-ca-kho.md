@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** nhập gói, tự lưu trong lúc nhập.
 - **Bản sửa của** Không có. [kiểm định mã nguồn 31/12 21:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/2148.md), mục 1. Đổi cách kiểm mà P-A68 chốt, giữ nguyên độ chặt. TL sửa 1/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2330.md). TL sửa 1/1 theo mô phỏng [#1719](https://github.com/nguyenvanhoang0/Lilikan/pull/1719). TL sửa 1/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0130.md).
 
-- **Làn** A · **Bước** Đợt 5 (10-8) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1719 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G28](P-G28-nhap-goi-nhan-chuong-doi-ten.md) ([P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) đã gộp); **Mở khóa** —
+- **Làn** A · **Bước** Đợt 5 (10-8) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1719 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) đã gộp) ([P-G28](P-G28-nhap-goi-nhan-chuong-doi-ten.md) đã gộp #1652); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 270–340 | 270–340 | 179 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 895–920 | 895–920 | 97 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 270–340 | 270–340 | 182 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 895–920 | 895–920 | 79 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/import/resume.rs` | dòng 165–195 | 165–195 | 80 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/jobs.rs` | dòng 135–195 | 135–195 | 171 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 398–442 | 398–442 | 130 |

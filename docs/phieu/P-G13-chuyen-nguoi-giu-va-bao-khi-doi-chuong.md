@@ -101,6 +101,7 @@ Nút trên màn.
 - **Kiểm trùng người** chỉ tính Chương đang dùng. Khoảng có biên ở Chương đã cất không còn chặn người khác.
 - **Ngoài Phạm vi sửa:** `m07_facts/` (ba chỗ gọi hàm chung), `m03_rel/ranks/read.rs` (tách phép đọc mạch kể để dùng lại), `app/tests/live-review.spec.js` (danh sách tính năng giả lập thiếu `wiki.rel`, thêm hai ca).
 - **Số đo:** dời một Chương mà 5.000 quan hệ trỏ vào: 0,3 giây, bản debug.
+- **Lấy main 1/1:** gỡ xung đột ở `commands.ts` bằng cách sinh lại; không đổi mã của phiếu.
 - **Câu hỏi cho TL:**
   1. Bốn khóa lý do ở trên chưa có ở `loi.toml` (ngoài Phạm vi). Thêm ở phiếu nào?
   2. Việc mới chưa hiện Chương và lý do như việc của dữ kiện: cần một `ReviewItemPlaces` cho M3 và một dòng ở `src-tauri/src/library.rs`, phiếu không nêu. Giao [P-E38](P-E38-noi-man-quan-he.md)?

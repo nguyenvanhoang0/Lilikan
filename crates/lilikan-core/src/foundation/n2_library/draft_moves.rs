@@ -14,7 +14,10 @@ use uuid::Uuid;
 
 use super::{
     chapter_moves::{conflict, undo_recorded, update_field, update_optional},
-    draft_move::{change_context, require_library_draft},
+    draft_move::{
+        SharedByMove, carried_modules, change_context, enter_story, require_library_draft,
+    },
+    draft_move_hook::{DraftMoveHook, DraftRelocation},
     draft_order::{Shelf, place, prepare_order},
     draft_placement::{read_placement, require_draft_volume},
     storage::{require_active, require_volume, story_context},
@@ -94,6 +97,7 @@ pub fn lib_drafts_move(
     editor: &Editor,
     req: LibDraftsMoveReq,
     now: UtcMs,
+    hooks: &[&dyn DraftMoveHook],
 ) -> Result<LibDraftsMoveRes, AppError> {
     let docs: HashSet<_> = req.moves.iter().map(|step| step.doc_id).collect();
     if docs.is_empty()
@@ -123,7 +127,7 @@ pub fn lib_drafts_move(
             }
             None
         } else {
-            Some(require_free_drafts(tx, &req, editing)?)
+            Some(require_free_drafts(tx, &req, editing, hooks)?)
         };
         let shelf = Shelf {
             context: to,
@@ -152,8 +156,17 @@ pub fn lib_drafts_move(
             let from = req.from_context_id;
             let old = read_placement(tx, from, step.doc_id)?;
             let sort_key = order.insert(step.doc_id, step.before_doc_id)?;
+            let mut shared = SharedByMove::new();
             if let Some(library) = library {
                 change_context(tx, step.doc_id, (from, library), (to, req.story_id.0), now)?;
+                let draft = DraftRelocation {
+                    doc_id: step.doc_id,
+                    from,
+                    to,
+                    story_id: req.story_id,
+                    now,
+                };
+                shared = enter_story(tx, &draft, hooks)?;
             } else {
                 invalidate_volume_undo_placement(tx, to, step.doc_id.0)?;
             }
@@ -174,11 +187,13 @@ pub fn lib_drafts_move(
                     context_id: from,
                     volume_id: volume_id.flatten(),
                     sort_key: old_key,
+                    shared: SharedByMove::new(),
                 },
                 &Place {
                     context_id: to,
                     volume_id: req.volume_id,
                     sort_key: Some(sort_key),
+                    shared,
                 },
             ));
         }
@@ -195,6 +210,7 @@ pub fn lib_drafts_move(
 /// vướng thì không bản nào về, `fields` nêu từng bản (`field` là `doc_id`) kèm lý do: `moved` đã đi
 /// chỗ khác, vào Lưu trữ hay thành Chương; `volume_gone` Quyển cũ không còn; `edited` đã có mốc viết
 /// trong Truyện; `in_use` còn dữ liệu của Truyện; `rescue` còn bản cứu; `editing` đang mở để viết.
+/// Mô-đun có điểm nối nêu thẳng đối tượng phải gỡ, ví dụ `story_idea` với `field` là ID của ý.
 ///
 /// Có bản `editing` thì trả `conflict.edit_rights`, còn lại `conflict.state`. Gửi lại cùng `op_id`
 /// không ghi thêm. Lượt không phải lượt dời Bản thảo hoặc đã hoàn tác trả `conflict.state`.
@@ -202,6 +218,7 @@ pub fn lib_drafts_move_undo(
     editor: &Editor,
     req: LibDraftsMoveUndoReq,
     now: UtcMs,
+    hooks: &[&dyn DraftMoveHook],
 ) -> Result<LibDraftsMoveUndoRes, AppError> {
     editor.with_drafts_move(|tx, editing| {
         if undo_recorded(tx, req.op_id, req.move_op_id)? {
@@ -212,7 +229,7 @@ pub fn lib_drafts_move_undo(
         story_context(tx, story, Some(origin.context_id))?;
         let mut blocked = Blocked::default();
         for draft in &origin.drafts {
-            check_return(tx, story, draft, editing, &mut blocked)?;
+            check_return(tx, story, draft, editing, hooks, now, &mut blocked)?;
         }
         blocked.finish()?;
 
@@ -230,6 +247,10 @@ pub fn lib_drafts_move_undo(
                     (before.context_id, library),
                     now,
                 )?;
+                let draft = returning(*doc, before, after, story, now);
+                for hook in hooks {
+                    hook.leave_story(tx, &draft)?;
+                }
                 library
             };
             if let Some(key) = &before.sort_key {
@@ -250,6 +271,17 @@ pub fn lib_drafts_move_undo(
                 now,
             )?;
             changes.push(draft_change(*doc, after, before));
+        }
+        // Sau khi mọi bản đã về: hai bản cùng gắn một ý thì bản về trước vẫn còn thấy bản kia dùng nó.
+        for hook in hooks {
+            let shared: Vec<_> = origin
+                .drafts
+                .iter()
+                .filter_map(|draft| draft.after.shared.get(hook.module()))
+                .flatten()
+                .copied()
+                .collect();
+            hook.release_shared(tx, story, &shared, origin.moved_utc_ms)?;
         }
         record_changes(
             tx,
@@ -317,11 +349,18 @@ pub fn drafts_returning_to_library(
 
 /// Các bản không dời được và lý do. Một bản có thể vướng nhiều lý do.
 #[derive(Default)]
-struct Blocked(Vec<(DocId, &'static str)>);
+struct Blocked(Vec<(Uuid, &'static str)>);
 
 impl Blocked {
     fn add(&mut self, doc: DocId, reason: &'static str) {
-        self.0.push((doc, reason));
+        self.0.push((doc.0, reason));
+    }
+
+    /// Đối tượng giữ nhiều bản vẫn chỉ nêu một lần.
+    fn add_object(&mut self, object: Uuid, reason: &'static str) {
+        if !self.0.contains(&(object, reason)) {
+            self.0.push((object, reason));
+        }
     }
 
     fn finish(self) -> Result<(), AppError> {
@@ -338,8 +377,8 @@ impl Blocked {
         error.fields = Some(
             self.0
                 .into_iter()
-                .map(|(doc, reason)| FieldError {
-                    field: doc.0.to_string(),
+                .map(|(id, reason)| FieldError {
+                    field: id.to_string(),
                     reason_key: reason.into(),
                 })
                 .collect(),
@@ -354,6 +393,7 @@ fn require_free_drafts(
     tx: &Transaction<'_>,
     req: &LibDraftsMoveReq,
     editing: Option<DocId>,
+    hooks: &[&dyn DraftMoveHook],
 ) -> Result<Uuid, AppError> {
     let library = context_scope(tx, req.from_context_id)?;
     let mut blocked = Blocked::default();
@@ -363,7 +403,7 @@ fn require_free_drafts(
             doc_id: step.doc_id,
         };
         require_library_draft(tx, source).map_err(|error| name_draft(error, step.doc_id))?;
-        check_free(tx, source, editing, &mut blocked)?;
+        check_free(tx, source, editing, hooks, &mut blocked)?;
     }
     blocked.finish()?;
     Ok(library)
@@ -374,6 +414,7 @@ fn check_free(
     conn: &Connection,
     source: DocTarget,
     editing: Option<DocId>,
+    hooks: &[&dyn DraftMoveHook],
     blocked: &mut Blocked,
 ) -> Result<(), AppError> {
     if editing == Some(source.doc_id) {
@@ -382,7 +423,8 @@ fn check_free(
     if has_rescue_buffer(conn, source)? {
         blocked.add(source.doc_id, "rescue");
     }
-    if !module_references(conn, source.context_id, source.doc_id)?.is_empty() {
+    let carried = carried_modules(hooks);
+    if !module_references(conn, source.context_id, source.doc_id, &carried)?.is_empty() {
         blocked.add(source.doc_id, "in_use");
     }
     Ok(())
@@ -393,6 +435,8 @@ fn check_return(
     story: StoryId,
     draft: &RecordedDraft,
     editing: Option<DocId>,
+    hooks: &[&dyn DraftMoveHook],
+    now: UtcMs,
     blocked: &mut Blocked,
 ) -> Result<(), AppError> {
     let RecordedDraft { doc, before, after } = draft;
@@ -419,7 +463,13 @@ fn check_return(
         context_id: after.context_id,
         doc_id: *doc,
     };
-    check_free(tx, source, editing, blocked)?;
+    check_free(tx, source, editing, hooks, blocked)?;
+    let relocation = returning(*doc, before, after, story, now);
+    for hook in hooks {
+        for held in hook.return_blockers(tx, &relocation)? {
+            blocked.add_object(held.object_id, held.reason_key);
+        }
+    }
     // Thư viện không đọc được mốc của Truyện, nên đưa về là mất mốc và hỏng gói sao lưu.
     if tx.query_row(
         "SELECT EXISTS (SELECT 1 FROM doc_revisions WHERE doc_id = ?1 AND context_id = ?2)",
@@ -445,6 +495,23 @@ fn check_return(
         blocked.add(*doc, "in_use");
     }
     Ok(())
+}
+
+/// Đường về Thư viện của một bản, để mô-đun chuyển dữ liệu theo.
+fn returning(
+    doc_id: DocId,
+    before: &Place,
+    after: &Place,
+    story_id: StoryId,
+    now: UtcMs,
+) -> DraftRelocation {
+    DraftRelocation {
+        doc_id,
+        from: after.context_id,
+        to: before.context_id,
+        story_id,
+        now,
+    }
 }
 
 /// Bản thảo còn hoạt động của ngữ cảnh này, chưa thành Chương.
@@ -496,6 +563,8 @@ struct Place {
     context_id: ContextId,
     volume_id: Option<VolumeId>,
     sort_key: Option<String>,
+    #[serde(default, skip_serializing_if = "SharedByMove::is_empty")]
+    shared: SharedByMove,
 }
 
 fn draft_change(doc: DocId, before: &Place, after: &Place) -> Change {
@@ -517,13 +586,14 @@ struct RecordedDraft {
 struct RecordedMove {
     story_id: StoryId,
     context_id: ContextId,
+    moved_utc_ms: UtcMs,
     drafts: Vec<RecordedDraft>,
 }
 
 fn read_move(tx: &Transaction<'_>, op_id: OpId) -> Result<RecordedMove, AppError> {
-    let (context_id, story_id) = tx
+    let (context_id, story_id, moved_utc_ms) = tx
         .query_row(
-            "SELECT op.context_id, c.scope_id
+            "SELECT op.context_id, c.scope_id, op.recorded_utc_ms
              FROM structure_ops op JOIN contexts c USING (context_id)
              JOIN structure_op_items item ON item.op_id = op.op_id AND item.item_no = 0
              WHERE op.op_id = ?1 AND op.op_kind = 'group_move'
@@ -534,6 +604,7 @@ fn read_move(tx: &Transaction<'_>, op_id: OpId) -> Result<RecordedMove, AppError
                 Ok((
                     ContextId::from_bytes(row.get(0)?),
                     StoryId::from_bytes(row.get(1)?),
+                    row.get(2)?,
                 ))
             },
         )
@@ -542,6 +613,7 @@ fn read_move(tx: &Transaction<'_>, op_id: OpId) -> Result<RecordedMove, AppError
     Ok(RecordedMove {
         story_id,
         context_id,
+        moved_utc_ms,
         drafts: recorded_drafts(tx, op_id)?,
     })
 }
