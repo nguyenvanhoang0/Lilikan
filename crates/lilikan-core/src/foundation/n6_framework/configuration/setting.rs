@@ -7,7 +7,8 @@ use ts_rs::TS;
 
 use super::{
     ScopeTarget,
-    catalog::{catalog, invalid},
+    catalog::{Catalog, catalog, invalid},
+    local::matches_setting,
     scope::{Effective, ScopeSource, decode, scope_path, selections_at},
 };
 use crate::{
@@ -21,6 +22,10 @@ use crate::{
 // Loại riêng: lượt hoàn tác công cụ coi mọi nội dung lạ ở `scope.level_changed` là đã chạm.
 const SETTING_CHANGED: &str = "scope.setting_changed";
 const LANG_DEFAULT: &str = "lang.default";
+pub(super) const QUOTE_STYLE: &str = "ed.quote_style";
+const FIRST_CHAPTER_NO: &str = "lib.first_chapter_no";
+/// Số đầu lớn nhất tác giả đặt được (P-G69, ca 7). 0 dành cho bộ có Chương 0.
+const MAX_FIRST_CHAPTER_NO: i64 = 99_999;
 
 /// Yêu cầu cfg_scope_set. Giữ op_id khi gửi lại cùng yêu cầu.
 #[derive(Clone, Debug, Deserialize, Serialize, TS)]
@@ -29,7 +34,7 @@ pub struct CfgScopeSetReq {
     pub op_id: OpId,
     /// Truyện hoặc Quyển. Chưa nhận Thư viện.
     pub target: ScopeTarget,
-    /// Khóa ở `[setting.scope]`. Nay chỉ nhận `lang.default`.
+    /// Khóa ở `[setting.scope]`. Nhận `lang.default`; riêng Truyện nhận thêm `ed.quote_style`, `lib.first_chapter_no`.
     pub key: String,
     /// Giá trị riêng, hoặc `null` để bỏ giá trị riêng và theo cấp trên.
     pub value: Value,
@@ -51,8 +56,8 @@ pub fn cfg_scope_set(
     req: CfgScopeSetReq,
     now: UtcMs,
 ) -> Result<CfgScopeSetRes, AppError> {
-    validate(&req)?;
     let catalog = catalog()?;
+    validate(catalog, &req)?;
     let CfgScopeSetReq {
         op_id,
         target,
@@ -119,18 +124,42 @@ pub fn cfg_scope_set(
 }
 
 /// Chỉ khóa đã có phần đọc mới ghi được. Mở thêm khóa thì thêm phép kiểm giá trị của khóa đó ở đây.
-fn validate(req: &CfgScopeSetReq) -> Result<(), AppError> {
-    if req.key != LANG_DEFAULT {
+fn validate(catalog: &Catalog, req: &CfgScopeSetReq) -> Result<(), AppError> {
+    let allowed = match req.key.as_str() {
+        LANG_DEFAULT => !matches!(req.target, ScopeTarget::Library(_)),
+        // Hai khóa này đi theo cả Truyện; Quyển không có giá trị riêng.
+        QUOTE_STYLE | FIRST_CHAPTER_NO => matches!(req.target, ScopeTarget::Story(_)),
+        _ => {
+            return Err(invalid(
+                "key",
+                format!("Scope setting {} cannot be set", req.key),
+            ));
+        }
+    };
+    if !allowed {
         return Err(invalid(
-            "key",
-            format!("Scope setting {} cannot be set", req.key),
+            "target",
+            format!("Scope setting {} cannot be set at this target", req.key),
         ));
     }
-    if matches!(req.target, ScopeTarget::Library(_)) {
-        return Err(invalid("target", "Library settings cannot be set"));
-    }
-    if !req.value.is_null() && !req.value.as_str().is_some_and(is_well_formed) {
-        return Err(invalid("value", "Malformed language tag"));
+    let valid = req.value.is_null()
+        || match req.key.as_str() {
+            LANG_DEFAULT => req.value.as_str().is_some_and(is_well_formed),
+            FIRST_CHAPTER_NO => req
+                .value
+                .as_i64()
+                .is_some_and(|number| (0..=MAX_FIRST_CHAPTER_NO).contains(&number)),
+            key => catalog
+                .settings
+                .scope
+                .get(key)
+                .is_some_and(|setting| matches_setting(setting, &req.value)),
+        };
+    if !valid {
+        return Err(invalid(
+            "value",
+            format!("Invalid value for scope setting {}", req.key),
+        ));
     }
     Ok(())
 }

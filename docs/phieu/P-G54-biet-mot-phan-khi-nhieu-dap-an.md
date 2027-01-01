@@ -19,7 +19,7 @@
 | 4 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 1–140 | 1–140 | 611 |
 | 5 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 236–302 | 236–302 | 253 |
 | 6 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 60–75 | 60–75 | 91 |
-| 7 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 540–560 | 540–560 | 106 |
+| 7 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 540–560 | 540–560 | 105 |
 | 8 | `crates/lilikan-core/src/modules/m06_prop/commands/values.rs` | dòng 90–210 | 90–210 | 328 |
 | 9 | `docs/phat-trien/sqlite/workspace/m06_prop/0002_luot_va_nguoi.sql` | dòng 30–109 | 30–109 | 501 |
 

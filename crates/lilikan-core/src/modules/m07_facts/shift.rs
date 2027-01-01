@@ -3,7 +3,8 @@ use super::*;
 use crate::{
     contracts::scene_change::{SceneChange, SceneChangeHook},
     foundation::n2_library::{
-        NarrativeChange, NarrativeChangeHook, NarrativeKind, review::ShiftReview,
+        NarrativeChange, NarrativeChangeHook, NarrativeKind,
+        review::{ShiftReview, ShiftSubject},
     },
 };
 
@@ -213,8 +214,10 @@ impl Reviews<'_, '_> {
             scope: self.scope,
             context: self.context,
             profile: self.view.profile,
-            attribute: self.attribute,
-            fact,
+            subject: ShiftSubject::Fact {
+                id: fact,
+                attribute: self.attribute,
+            },
         }
     }
     fn rows(&self, removed: bool) -> Result<Vec<Fact>, AppError> {

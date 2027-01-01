@@ -58,10 +58,14 @@ export async function startFrames(page, probe, arg) {
         id = requestAnimationFrame(step);
       };
       id = requestAnimationFrame(step);
-      globalThis.lilikanFrames = () => {
-        cancelAnimationFrame(id);
-        return frames;
-      };
+      // Chờ thêm một khung: chữ vừa đổi trong trang có thể chưa kịp được ghi vào khung nào.
+      globalThis.lilikanFrames = () =>
+        new Promise((resolve) => {
+          requestAnimationFrame(() => {
+            cancelAnimationFrame(id);
+            resolve(frames);
+          });
+        });
     },
     { source: probe.toString(), arg },
   );

@@ -27,6 +27,8 @@ fn story_of(n: usize, shape: Shape) -> (Machine, TimelineKey, Vec<Uuid>) {
                 let start = i as f64;
                 let time = EventTime {
                     start: Mark::World(start),
+                    start_length_min: None,
+                    end_length_min: None,
                     end: Some(Mark::World(start + 0.5)),
                 };
                 set_event_time(tx, m.ctx, event, Some(time), 6)?;

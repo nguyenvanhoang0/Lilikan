@@ -11,4 +11,12 @@ start_world_min: number | null,
 /**
  * Phút cuối, trống khi chưa biết.
  */
-end_world_min: number | null, };
+end_world_min: number | null, 
+/**
+ * Độ dài của giờ đầu, lõi tự tính khi mốc theo lịch. Vắng là chính xác tới phút.
+ */
+start_length_min?: number, 
+/**
+ * Độ dài của giờ cuối.
+ */
+end_length_min?: number, };

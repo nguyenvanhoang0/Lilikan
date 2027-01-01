@@ -200,7 +200,7 @@ for (const width of [1440, 820]) {
     await page.goto(VAULT_CLOSED);
     // «Trợ giúp» mở được khi chưa có kho (phiếu P-F70), nên không có lý do.
     for (const [name, reason, hint] of [
-      ["Cài đặt", "Mở kho trước", "Cài đặt. Mở kho trước"],
+      ["Cài đặt", "Mở kho trước", "Mở kho trước để dùng Cài đặt"],
       ["Trợ giúp", "", "Trợ giúp"],
     ]) {
       const item = closedItem(page, name);

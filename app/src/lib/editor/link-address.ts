@@ -12,3 +12,15 @@ export function linkAddress(value: unknown): string | null {
   if (CONTROL.test(address)) return null;
   return WEB.test(address) || MAIL.test(address) ? address : null;
 }
+
+// Địa chỉ tác giả gõ trong hộp Liên kết: quen gõ `lilikan.vn` thì thêm `https://` (phiếu P-F88, ca 15). Có sẵn phần
+// `…:` ở đầu thì để nguyên cho `linkAddress` xét, nên `javascript:`, `file:` vẫn bị từ chối.
+export function completeAddress(typed: string): string {
+  const address = typed.trim();
+  const bare =
+    address.includes(".") &&
+    !/[\s@]/.test(address) &&
+    !/^[^/?#]*:/.test(address);
+  const completed = `https://${address}`;
+  return bare && linkAddress(completed) !== null ? completed : address;
+}
