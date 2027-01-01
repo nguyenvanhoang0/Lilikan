@@ -70,6 +70,34 @@ test("the confirmed version is listed and suggested even without its save", () =
   assert.equal(pick(value, chapter(), at(5, 12)), "ready");
 });
 
+test("P-F57 case 2b: a confirmed version missing from the saves stands at its own saved time", () => {
+  const value = {
+    ...data([confirmed("ready")]),
+    chapter_targets: [
+      {
+        chapter_id: "c",
+        target_id: "site",
+        edited_after_published: "no",
+        edited_after_ready: "yes",
+        ready_saved_utc_ms: at(1, 21),
+      },
+    ],
+  };
+  const choices = recordChoices(value, chapter(), "site");
+  assert.deepEqual(
+    choices.map((item) => [item.revision_id, item.saved_utc_ms]),
+    [
+      ["new", at(5, 9)],
+      ["night", at(1, 21, 40)],
+      ["ready", at(1, 21)],
+      ["noon", at(1, 12)],
+    ],
+  );
+  assert.equal(pick(value, chapter(), at(1, 12)), "ready");
+  // Đăng trước ngày đó thì không chọn bản chưa có.
+  assert.equal(pick(value, chapter(), new Date(2026, 10, 30).getTime()), null);
+});
+
 test("the confirmed save wins over a newer one, unless it is after that day", () => {
   assert.equal(pick(data([confirmed("noon")]), chapter(), at(5, 12)), "noon");
   assert.equal(pick(data([confirmed("new")]), chapter(), at(1, 12)), "night");

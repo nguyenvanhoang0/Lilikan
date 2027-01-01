@@ -1,4 +1,4 @@
-//! Chọn bản chính của Doc theo tác giả hoặc lần ghi nội dung gần nhất.
+//! Chọn bản chính của Doc theo tác giả hoặc lần ghi nội dung gần nhất, và chọn phiên bản đang viết.
 
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
@@ -40,8 +40,9 @@ pub struct VerSetMainRes {
     pub main_auto: bool,
 }
 
-/// Đặt bản chính, đầu làm việc tại tip đã chọn và điểm Viết tiếp trong cùng giao dịch.
-/// Đích hoặc phiên bản không dùng được trả `notfound.*`, đầu làm việc cũ trả `conflict.stale`.
+/// Đặt bản chính. Chỗ đang viết, điểm Viết tiếp và chữ của mọi phiên bản giữ nguyên.
+/// Đích hoặc phiên bản không dùng được trả `notfound.*`. Đầu làm việc cũ trả `conflict.stale`,
+/// trừ khi bản chính đã đúng như yêu cầu.
 pub fn ver_set_main(
     vault: &Vault,
     req: VerSetMainReq,
@@ -60,30 +61,79 @@ pub fn ver_set_main(
             main_version_id,
             main_auto,
         };
-        let main_changed = main_version_id != head.main_version_id || main_auto != head.main_auto;
-        let working_changed = tip != head.working_revision_id;
+        // Gửi lại sau khi đã đặt chỉ đọc kết quả, dù chỗ viết đã đi tiếp.
+        if main_version_id == head.main_version_id && main_auto == head.main_auto {
+            return Ok(result);
+        }
         if head.working_revision_id != req.expected_rev {
-            // Gửi lại sau khi đầu đã chuyển chỉ đọc kết quả đặt giá trị đã có.
-            if !main_changed && !working_changed {
-                return Ok(result);
-            }
             return Err(AppError::new("conflict.stale"));
         }
-        if main_changed || working_changed {
+        tx.execute(
+            "UPDATE doc_heads SET main_version_id = ?3, main_auto = ?4
+             WHERE context_id = ?1 AND doc_id = ?2",
+            params![
+                req.context_id.to_bytes(),
+                req.doc_id.to_bytes(),
+                main_version_id.as_bytes(),
+                main_auto,
+            ],
+        )?;
+        publish_doc_event(tx, &head, "doc.main_changed", tip, req.op_id, now)?;
+        Ok(result)
+    })
+}
+
+/// Chuyển chỗ viết sang một phiên bản khác của Doc.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct VerSetWorkingReq {
+    pub op_id: OpId,
+    pub context_id: ContextId,
+    pub doc_id: DocId,
+    pub expected_rev: Uuid,
+    pub version_id: Uuid,
+}
+
+/// Phiên bản đang viết và mốc của nó.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct VerSetWorkingRes {
+    pub version_id: Uuid,
+    pub working_revision_id: Uuid,
+}
+
+/// Dời đầu làm việc và điểm Viết tiếp sang tip của phiên bản, bản chính giữ nguyên.
+/// Đích hoặc phiên bản không dùng được trả `notfound.*`. Đầu làm việc cũ trả `conflict.stale`,
+/// trừ khi chỗ viết đã ở đúng phiên bản đó.
+pub fn ver_set_working(
+    vault: &Vault,
+    req: VerSetWorkingReq,
+    now: UtcMs,
+) -> Result<VerSetWorkingRes, AppError> {
+    vault.write(DbFile::Workspace, |tx| {
+        let head = read_head(tx, req.context_id, req.doc_id)?;
+        let tip = read_tip(tx, req.context_id, req.doc_id, req.version_id)?;
+        let result = VerSetWorkingRes {
+            version_id: req.version_id,
+            working_revision_id: tip,
+        };
+        if head.working_revision_id != req.expected_rev {
+            return if head.working_revision_id == tip {
+                Ok(result)
+            } else {
+                Err(AppError::new("conflict.stale"))
+            };
+        }
+        if head.working_revision_id != tip {
             tx.execute(
-                "UPDATE doc_heads SET main_version_id = ?3, main_auto = ?4, working_revision_id = ?5
+                "UPDATE doc_heads SET working_revision_id = ?3
                  WHERE context_id = ?1 AND doc_id = ?2",
                 params![
                     req.context_id.to_bytes(),
                     req.doc_id.to_bytes(),
-                    main_version_id.as_bytes(),
-                    main_auto,
                     tip.as_bytes(),
                 ],
             )?;
-        }
-        if main_changed {
-            publish_doc_event(tx, &head, "doc.main_changed", tip, req.op_id, now)?;
         }
         let destination = read_tip_revision(tx, req.context_id, tip)?;
         retarget_resume_points(tx, &destination, now)?;

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 07:20 (UTC+07:00)
 - **Ảnh hưởng đến** canvas; `docs/thiet-ke/`; phiếu làm màn Sự kiện (viết sau phiếu này).
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 07:07: thiết kế trước, làm màn sau. Lõi đã có ở [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md), lệnh ở [P-E63](P-E63-lenh-tauri-su-kien-va-moc-goc.md), A25 mới có Bộ lịch và Sự kiện lặp. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 4. TL sửa 30/12 theo [đối chiếu mục đích 1:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0115-timeline.md), MD-64. TL sửa 30/12 theo [đối chiếu mục đích 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-66, MD-72. TL sửa 30/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 10. TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). Chủ dự án chốt 31/12 07:59 (câu 31 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)). TL sửa 1/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0730.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 07:07: thiết kế trước, làm màn sau. Lõi đã có ở [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md), lệnh ở [P-E63](P-E63-lenh-tauri-su-kien-va-moc-goc.md), A25 mới có Bộ lịch và Sự kiện lặp. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 4. TL sửa 30/12 theo [đối chiếu mục đích 1:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0115-timeline.md), MD-64. TL sửa 30/12 theo [đối chiếu mục đích 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-66, MD-72. TL sửa 30/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 10. TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). Chủ dự án chốt 31/12 07:59 (câu 31 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)). TL sửa 1/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0730.md). TL sửa 1/1 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1830.md).
 
 - **Làn** TL · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** TL · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) (đã gộp #1030); **Mở khóa** phiếu làm màn Sự kiện (đợt 4, dự kiến)
@@ -15,10 +15,10 @@
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-M90-su-kien-va-moc-goc-cua-truyen.md` | dòng 30–110 | 30–110 | 1.767 |
 | 2 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 154–202 | 154–202 | 679 |
-| 3 | `crates/lilikan-core/src/modules/m05_cal/event_list.rs` | dòng 8–58 | 8–58 | 274 |
-| 4 | `crates/lilikan-core/src/modules/m05_cal/origins.rs` | dòng 8–33 | 8–33 | 183 |
+| 3 | `crates/lilikan-core/src/modules/m05_cal/event_list.rs` | dòng 8–58 | 8–58 | 279 |
+| 4 | `crates/lilikan-core/src/modules/m05_cal/origins.rs` | dòng 8–33 | 8–33 | 163 |
 | 5 | `docs/quy-trinh/thiet-ke-man.md` | dòng 11–75 | 11–75 | 1.441 |
-| 6 | `crates/lilikan-core/src/modules/m05_cal/commands/events.rs` | dòng 1–120 | 1–120 | 425 |
+| 6 | `crates/lilikan-core/src/modules/m05_cal/commands/events.rs` | dòng 1–120 | 1–120 | 449 |
 
 ## Mục tiêu
 
@@ -35,6 +35,7 @@ Canvas gốc và bản sao ở `docs/thiet-ke/` (thêm một mục vào A25, kh�
 - **Danh sách** đủ những gì lõi trả: có giờ xếp theo giờ; chưa có giờ để riêng; «Trước truyện», «Từ lúc truyện bắt đầu» hoặc «Chưa biết»; các cảnh kể lại; quan hệ trước, sau, đồng thời.
 - **«Chưa biết»:** lõi chỉ suy ra «Trước truyện» khi sự kiện đứng trước hoặc đồng thời với một sự kiện sớm hơn mốc. Đặt trước một sự kiện nằm trong truyện thì vẫn chưa biết. Vẽ câu giải thích và lối ra: đặt giờ, đặt thứ tự với một sự kiện đã biết, hoặc ghi thêm tháng, ngày khi sự kiện mới chỉ biết năm ([P-G84](P-G84-su-kien-chi-biet-nam.md)).
 - **Trái giờ và thứ tự:** hiện cặp nào trái, vì sao (đường nối qua các sự kiện khác), và ba lối ra: sửa giờ, bỏ thứ tự, để sau. Có khi rất nhiều cặp: vẽ cả trường hợp «hơn 200 cặp».
+- **Cho phiếu nối màn:** Hoàn tác giờ của sự kiện phải gửi kèm cách nhập (theo lịch hay theo phút) của [P-G87](P-G87-sua-lich-doi-ten-thang-giu-ngay.md).
 - **Đặt thứ tự tạo vòng** bị từ chối: nêu vòng đi qua những sự kiện nào.
 - **Mốc chỉ biết tới năm hay tháng**, và năm trước năm 1 của lịch: vẽ cách nhập và cách đọc («năm 812», «năm 300 trước mốc»), không bắt điền đủ ngày.
 - **Mốc gốc:** «Thế giới bắt đầu», «Truyện bắt đầu kể» và ô quy ước nhảy thời gian. Đặt ở đâu, giải thích bằng ví dụ nào. Ô quy ước **để trống sẵn**, tác giả tự đặt số và đơn vị nào cũng được («30 phút», «2 ngày»); nghĩa của nhãn ở [P-G53](P-G53-khoang-nhay-thoi-gian.md).

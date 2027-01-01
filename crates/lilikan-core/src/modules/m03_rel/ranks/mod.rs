@@ -3,7 +3,7 @@ use super::*;
 use crate::{
     common::id::{ContextId, OpId, StoryId},
     contracts::{
-        timeline::v1::{NarrativeUnitsRequest, TimelineProvider},
+        timeline::v1::{NarrativeUnit, NarrativeUnitsRequest, TimelineProvider},
         wiki::v1::{Lifecycle, ProfileGetRequest, ResolveRequest, WikiProvider},
     },
     foundation::{
@@ -16,7 +16,10 @@ use rusqlite::{OptionalExtension, Row, Transaction};
 use std::collections::{HashMap, HashSet};
 pub(super) mod holdings;
 pub(super) mod read;
+mod uses;
+pub use holdings::HoldingValue;
 pub use read::*;
+pub use uses::*;
 
 /// Cổng M3 dùng cùng giao dịch với Wiki và Timeline. Bên gọi chuyển lỗi ra ngoài để hoàn tác.
 pub struct Ranks<'a, 'db> {
@@ -25,7 +28,7 @@ pub struct Ranks<'a, 'db> {
     timeline: &'a dyn TimelineProvider<Transaction<'db>>,
 }
 /// Bậc lớn có mã ổn định khi đổi tên hoặc đổi thứ tự.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RankInput {
     pub rank_id: String,
     pub name: String,
@@ -174,7 +177,15 @@ impl<'a, 'db> Ranks<'a, 'db> {
         )?;
         Ok(())
     }
-    /// Lưu trữ hoặc khôi phục qua N1, giữ nguyên lịch sử. Hệ thiếu trả notfound.object.
+    /// Đối tượng đang ở Lưu trữ hay không.
+    pub(super) fn in_archive(&self, object: Uuid) -> Result<bool, AppError> {
+        Ok(self
+            .tx
+            .prepare("SELECT 1 FROM objects WHERE object_id=? AND lifecycle='archived'")?
+            .exists([object.as_bytes()])?)
+    }
+    /// Lưu trữ hoặc khôi phục qua N1, giữ nguyên lịch sử. Đã đúng trạng thái thì thành công.
+    /// Hệ thiếu trả notfound.object.
     pub fn set_rank_system_archived(
         &self,
         s: Uuid,
@@ -184,6 +195,9 @@ impl<'a, 'db> Ranks<'a, 'db> {
     ) -> Result<(), AppError> {
         let (scope, _) = self.system(s, false)?;
         self.enabled(scope, true)?;
+        if self.in_archive(s)? == archived {
+            return Ok(());
+        }
         let req = archive::ArchiveOperation {
             op_id,
             root_object_id: s,
@@ -234,8 +248,23 @@ impl<'a, 'db> Ranks<'a, 'db> {
     }
     /// Thay danh sách theo thứ tự đầu vào. Không bỏ bậc còn người từng giữ (conflict.state).
     pub fn set_ranks(&self, s: Uuid, input: &[RankInput]) -> Result<(), AppError> {
+        self.set_ranks_seen(s, input, None)
+    }
+    /// Như `set_ranks`. Kho đã bằng `input` là thành công; khác `seen` trả conflict.stale.
+    pub fn set_ranks_seen(
+        &self,
+        s: Uuid,
+        input: &[RankInput],
+        seen: Option<&[RankInput]>,
+    ) -> Result<(), AppError> {
         self.system(s, true)?;
         let existing = self.levels(s)?;
+        if existing == input {
+            return Ok(());
+        }
+        if seen.is_some_and(|seen| seen != existing) {
+            return Err(AppError::new("conflict.stale"));
+        }
         let mut keep = HashSet::new();
         let mut uuids = HashSet::new();
         for r in input {
@@ -252,19 +281,10 @@ impl<'a, 'db> Ranks<'a, 'db> {
                 return Err(invalid("ranks"));
             }
         }
-        let removed: Vec<_> = existing
-            .into_iter()
-            .filter(|r| !keep.contains(&r.rank_id))
-            .collect();
-        for r in &removed {
-            if self
-                .tx
-                .prepare("SELECT 1 FROM rel_rank_holdings WHERE system_id=? AND rank_id=?")?
-                .exists(params![s.as_bytes(), r.rank_id])?
-            {
-                return Err(conflict());
-            }
+        if !self.held_ranks(s, input)?.is_empty() {
+            return Err(conflict());
         }
+        let removed = existing.iter().filter(|r| !keep.contains(&r.rank_id));
         for r in removed {
             self.tx.execute(
                 "DELETE FROM rel_ranks WHERE system_id=? AND rank_id=?",

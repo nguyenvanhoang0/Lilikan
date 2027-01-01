@@ -70,7 +70,9 @@ impl Case {
             let id = create_event(t, OpId::new(), self.context, title, None, 5).unwrap();
             let time = time.map(|(start, end)| EventTime {
                 start: Mark::World(start),
+                start_length_min: None,
                 end: end.map(Mark::World),
+                end_length_min: None,
             });
             set_event_time(t, self.context, id, time, 6).unwrap();
             id

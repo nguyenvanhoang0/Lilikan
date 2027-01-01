@@ -3,6 +3,13 @@ import type { ListEntry, ListRow } from "../../ui/list-reader/layout";
 import type { MenuItem } from "../../ui/overlay/menu";
 import type { PublicationRecord } from "./progress";
 
+export interface RowAction {
+  // Mã việc, như `id` của mục ⋯.
+  readonly id: string;
+  readonly label: string;
+  readonly disabled?: boolean;
+}
+
 // Mọi chữ đều đã qua t().
 export interface RowView extends ListEntry {
   // Tên đầy đủ «Chương 12 · Cầu Bến Gió», ở đầu trang đọc và tên của ⋯.
@@ -21,7 +28,9 @@ export interface RowView extends ListEntry {
   // Liên kết của lần đăng, mở ở trình duyệt mặc định.
   readonly link?: string;
   // Việc chính của mục: nút ở trang đọc, cũng là Enter và bấm đúp ở danh sách.
-  readonly action?: { readonly label: string; readonly disabled: boolean };
+  readonly action?: RowAction;
+  // Các nút phụ cạnh việc chính.
+  readonly others: readonly RowAction[];
   readonly menu: readonly MenuItem[];
 }
 

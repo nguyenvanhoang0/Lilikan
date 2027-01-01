@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 10:40 (UTC+07:00)
 - **Ảnh hưởng đến** Timeline, Quan hệ.
-- **Bản sửa của** Không có. [kiểm định mã nguồn 1/1 9:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0948.md), mục 1, 2, 4. TL sửa 1/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1130.md). Ca 8, 9 từ [#1806](https://github.com/nguyenvanhoang0/Lilikan/pull/1806) và [đối chiếu mục đích 1/1 12:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1212-bo-cong-cu.md) (MD-356). TL sửa 1/1 theo mô phỏng [#1828](https://github.com/nguyenvanhoang0/Lilikan/pull/1828). TL sửa 1/1 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1430.md). TL sửa 31/12 theo mô phỏng [#1828](https://github.com/nguyenvanhoang0/Lilikan/pull/1828). TL sửa 1/1 theo mô phỏng [#1841](https://github.com/nguyenvanhoang0/Lilikan/pull/1841). TL sửa 31/12 theo mô phỏng [#1841](https://github.com/nguyenvanhoang0/Lilikan/pull/1841).
+- **Bản sửa của** Không có. [kiểm định mã nguồn 1/1 9:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0948.md), mục 1, 2, 4. TL sửa 1/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1130.md). Ca 8, 9 từ [#1806](https://github.com/nguyenvanhoang0/Lilikan/pull/1806) và [đối chiếu mục đích 1/1 12:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1212-bo-cong-cu.md) (MD-356). TL sửa 1/1 theo mô phỏng [#1828](https://github.com/nguyenvanhoang0/Lilikan/pull/1828). TL sửa 1/1 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1430.md). TL sửa 1/1 theo mô phỏng [#1841](https://github.com/nguyenvanhoang0/Lilikan/pull/1841). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2230.md).
 
 - **Làn** D · **Bước** Đợt 4 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N1) · **Mô phỏng** #1841 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -15,13 +15,13 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m04_tl/volume_lifecycle.rs` | dòng 19–135 | 19–135 | 396 |
 | 2 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 464–594 | 464–594 | 465 |
-| 3 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 329–449 | 329–449 | 426 |
+| 3 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 329–449 | 329–449 | 433 |
 | 4 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 275–336 | 275–336 | 195 |
 | 5 | `crates/lilikan-core/src/modules/m04_tl/chapter_scenes.rs` | dòng 200–240 | 200–240 | 159 |
 | 6 | `crates/lilikan-core/src/modules/m03_rel/direct/removal/batch.rs` | dòng 1–206 | 1–206 | 853 |
-| 7 | `crates/lilikan-core/src/modules/m03_rel/direct/removal/types.rs` | dòng 1–285 | 1–285 | 988 |
-| 8 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 64–183 | 64–183 | 371 |
-| 9 | `crates/lilikan-core/src/modules/m03_rel/commands/read_models.rs` | dòng 65–200 | 65–200 | 534 |
+| 7 | `crates/lilikan-core/src/modules/m03_rel/direct/removal/types.rs` | dòng 1–285 | 1–285 | 958 |
+| 8 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 64–183 | 64–183 | 373 |
+| 9 | `crates/lilikan-core/src/modules/m03_rel/commands/read_models.rs` | dòng 65–200 | 65–200 | 547 |
 
 ## Mục tiêu
 
@@ -47,10 +47,11 @@ Xóa Quyển 2 có hai cảnh dự kiến trong khi «Chưa phân bổ» cũng c
 | 7 | Mở cây gia đình của Truyện 3.000 Chương, chọn một Chương | — | đọc đồ thị và mạch kể **một** lần cho cả ba phép tính; kết quả như nay; ghi số đo |
 | 8 | Đổi tên một kỹ năng gắn hồ sơ đang ở Lưu trữ, không đổi hồ sơ | — | được; nay lõi trả `notfound.archived` |
 | 9 | Quyển 1 tắt Timeline, Quyển 2 bật; dời Chương có ba cảnh từ 1 sang 2; chiều ngược lại | — | sửa, cất, lấy lại cảnh theo công tắc của Quyển **chứa Chương**; nay theo Quyển cũ nên báo «đang tắt ở đây». Cảnh dự kiến giữ như nay |
+| 10 | Mở cây kỹ năng tổng, hỏi ai đang biết từng kỹ năng ở Chương 31 ([P-F30](P-F30-nhap-cay-ky-nang.md)) | — | lệnh chỉ đọc `rel_skill_learners_get` { `context_id`, `tree_id`, `unit` }: mỗi kỹ năng kèm người đang biết, cùng luật với `skills_at`; số câu SQL không theo số người. Khuôn `rel_rank_holders_get` |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m04_tl/` (`scene.rs`, `volume_lifecycle.rs`, chỗ xét công tắc), `crates/lilikan-core/src/modules/m03_rel/direct/`, `skills/` (ca 8), `commands/read_models.rs`, và bộ thử. `docs/phat-trien/sqlite/danh_muc_ma.toml` (một loại sự kiện, phiếu cho phép). Không migration, không lệnh, không giao diện.
+`crates/lilikan-core/src/modules/m04_tl/` (`scene.rs`, `volume_lifecycle.rs`, chỗ xét công tắc), `crates/lilikan-core/src/modules/m03_rel/direct/`, `skills/` (ca 8), `commands/read_models.rs`, và bộ thử. `docs/phat-trien/sqlite/danh_muc_ma.toml` (một loại sự kiện, phiếu cho phép). `src-tauri/src/relation.rs`, `main.rs`, `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (một lệnh ở ca 10, phiếu cho phép); lệnh đọc mới khai vào ca quét của P-G31 (`story_archive/queries.rs`); tệp sinh. Không migration, không giao diện.
 
 ## Hợp đồng
 

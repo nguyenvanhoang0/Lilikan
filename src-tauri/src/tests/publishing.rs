@@ -36,7 +36,7 @@ struct Chapter {
     revision: Value,
 }
 
-fn merged(base: &Value, extra: Value) -> Value {
+pub(super) fn merged(base: &Value, extra: Value) -> Value {
     let mut result = base.clone();
     result
         .as_object_mut()
@@ -667,4 +667,62 @@ fn a_record_keeps_the_older_saved_version() {
     assert_eq!(after["records"].as_array().unwrap().len(), 1, "{after}");
     assert_eq!(after["records"][0]["publication_id"], record["op_id"]);
     assert_eq!(after["records"][0]["revision_id"], older);
+}
+
+// Nghiệm thu P-G25 ca 7: lần đăng của bản dịch ở nơi đăng tiếng Anh, Tiến độ tiếng Việt giữ nguyên.
+#[test]
+fn records_a_translation_without_touching_the_original_language() {
+    let f = Fixture::new();
+    cfg_module_set(
+        &f.vault(),
+        CfgModuleSetReq {
+            op_id: OpId::new(),
+            target: ScopeTarget::Story(serde_json::from_value(f.story.clone()).unwrap()),
+            change: ModuleChange::Feature {
+                feature_key: "lang.pair".into(),
+                enabled: true.into(),
+            },
+        },
+        utc_now_ms().unwrap(),
+    )
+    .unwrap();
+    let vietnamese = f.target("Wattpad");
+    let chapter = f.chapter(&vietnamese);
+    let made = f.app.call(
+        "tr_translation_create",
+        json!({"op_id":op(),"context_id":f.context,"source_doc_id":chapter.revision["doc_id"],
+            "source_revision_id":chapter.revision["revision_id"],"language_tag":"en","title":"One"}),
+    );
+    let english = f.target("Royal Road");
+    f.app.call(
+        "pub_target_default_set",
+        json!({"op_id":op(),"story_id":f.story,"target_id":english}),
+    );
+    let before = f.summary(&vietnamese);
+    let rows = f.app.call(
+        "tr_translation_list",
+        json!({"context_id":f.context,"source_doc_id":chapter.revision["doc_id"]}),
+    );
+    let record = merged(
+        &f.record_req(
+            &chapter,
+            json!([{"doc_id":made["doc_id"],"revision_id":rows["translations"][0]["revision_id"]}]),
+        ),
+        json!({"language_tag":"en","target_id":english}),
+    );
+    f.app.call("pub_record_add", record.clone());
+    let listed = |language: &str| {
+        f.app.call(
+            "pub_record_list",
+            merged(
+                &chapter.scope,
+                json!({"language_tag":language,"target_id":english}),
+            ),
+        )["publications"]
+            .as_array()
+            .unwrap()
+            .len()
+    };
+    assert_eq!((listed("en"), listed("vi")), (1, 0));
+    assert_eq!(f.summary(&vietnamese), before);
 }

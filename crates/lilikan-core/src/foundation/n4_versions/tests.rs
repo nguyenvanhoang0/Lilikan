@@ -366,6 +366,18 @@ fn main_req(editor: &Editor, target: DocTarget, version_id: Option<Uuid>) -> Ver
     }
 }
 
+/// Dời chỗ viết sang một phiên bản, theo đầu làm việc hiện có.
+fn work_on(vault: &Vault, target: DocTarget, version_id: Uuid, now: UtcMs) -> VerSetWorkingRes {
+    let req = VerSetWorkingReq {
+        op_id: OpId::new(),
+        context_id: target.context_id,
+        doc_id: target.doc_id,
+        expected_rev: history(vault, target).working_revision_id,
+        version_id,
+    };
+    ver_set_working(vault, req, now).unwrap()
+}
+
 fn count_event(vault: &Vault, event_kind: &str, op_id: Uuid) -> i64 {
     vault.read(DbFile::Workspace, |conn| {
         Ok(conn.query_row(
@@ -522,6 +534,7 @@ mod archived_volume;
 mod compare;
 mod compare_pasted;
 mod resume;
+mod working_version;
 
 // Hồi quy A08-B2: khép phiên sau tự lưu, gửi lại, rồi dọn sau cửa sổ kỹ thuật.
 #[test]

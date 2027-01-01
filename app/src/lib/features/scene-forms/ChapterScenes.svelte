@@ -12,6 +12,7 @@
   import type { ChapterId } from "../../types/gen/ChapterId";
   import type { DocTarget } from "../../types/gen/DocTarget";
   import type { OpId } from "../../types/gen/OpId";
+  import { ERROR_CODE } from "../../types/gen/codes";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import { canResend, toAppError } from "../../workspace/autosave";
@@ -34,7 +35,7 @@
     storyTimelineName,
     toastSceneMade,
   } from "./live";
-  import { sceneTypes } from "./labels";
+  import { chapterLabel, sceneTypes } from "./labels";
   import { sceneBook, type SceneScope } from "./scene-book.svelte";
   import ScenePanel from "./ScenePanel.svelte";
   import {
@@ -232,6 +233,49 @@
     });
   });
 
+  // Thứ làm cột không có danh sách cảnh. Chương đang xem đã biết thì đầu cột và lối về vẫn còn (phiếu P-F79).
+  const problem = $derived.by(
+    (): "gone" | { error: unknown; again: () => void } | null => {
+      if (archived) return "gone";
+      if (homeError) {
+        const target = studio.target;
+        return {
+          error: homeError,
+          again: () => {
+            studio.retryHome(target);
+          },
+        };
+      }
+      if (scope && read?.error) {
+        const failed = scope;
+        return { error: read.error, again: () => void book.load(failed) };
+      }
+      if (textError === null || !needsText || viewedDoc === null || paragraphs)
+        return null;
+      const target = { context_id: context, doc_id: viewedDoc };
+      return {
+        error: textError,
+        again: () => {
+          readText(target);
+        },
+      };
+    },
+  );
+  const goneText = $derived(
+    [read?.error, home.error].some(
+      (error) => error?.code === ERROR_CODE["notfound.archived"],
+    )
+      ? t("scene_forms.panel.archived")
+      : t("scene_forms.panel.gone"),
+  );
+  const failedText = (error: unknown): string | undefined =>
+    chapter
+      ? t("scene_forms.panel.read_failed", {
+          chapter: chapterLabel(chapterItem(chapter)),
+          reason: errorText(toAppError(error)),
+        })
+      : undefined;
+
   const neighbour = (step: -1 | 1) =>
     chapter
       ? neighbourChapter(list.map(chapterItem), chapter.chapter_id, step)
@@ -252,7 +296,12 @@
     const target = { context_id: context, doc_id };
     const show = () => studio.show(target);
     // Chương có thể đang mở ở tab khác: cột đi theo để vẫn còn chỗ bỏ tô.
-    if (tools) tools.leaveWindow(() => void tools.carry(show));
+    const row = CSS.escape(key);
+    if (tools)
+      tools.leaveWindow(
+        () => void tools.carry(show),
+        `[data-scene="${row}"], [data-scene-gap="${row}"] [aria-pressed]`,
+      );
     else void show();
   }
 
@@ -528,6 +577,20 @@
   });
 </script>
 
+{#snippet trouble()}
+  {#if problem === "gone"}
+    <p class="message" role="status">{goneText}</p>
+  {:else if problem}
+    <ErrorState
+      error={problem.error}
+      message={failedText(problem.error)}
+      onretry={() => {
+        retry(problem.again);
+      }}
+    />
+  {/if}
+{/snippet}
+
 <div
   class="column"
   bind:this={root}
@@ -536,38 +599,11 @@
   tabindex="-1"
   data-scene-column
 >
-  {#if archived}
-    <p class="message" role="status">{t("scene_forms.panel.archived")}</p>
-  {:else if homeError}
-    <ErrorState
-      error={homeError}
-      onretry={() => {
-        retry(() => {
-          studio.retryHome(studio.target);
-        });
-      }}
-    />
-  {:else if scope && read?.error}
-    {@const failed = scope}
-    <ErrorState
-      error={read.error}
-      onretry={() => {
-        retry(() => void book.load(failed));
-      }}
-    />
-  {:else if textError !== null && needsText && viewedDoc !== null && !paragraphs}
-    {@const target = { context_id: context, doc_id: viewedDoc }}
-    <ErrorState
-      error={textError}
-      onretry={() => {
-        retry(() => {
-          readText(target);
-        });
-      }}
-    />
-  {:else if place}
+  {#if place && (!problem || chapter)}
     <ScenePanel
       {place}
+      problem={problem ? trouble : undefined}
+      showNotice={false}
       scenes={scenes ?? []}
       {situation}
       picked={book.picked?.key ?? null}
@@ -597,6 +633,8 @@
       onrename={rename}
       onnamed={() => (naming = null)}
     />
+  {:else if problem}
+    {@render trouble()}
   {:else if home.place && home.chapters !== null}
     <p class="message">{t("scene_forms.panel.draft_in_story")}</p>
   {:else}
@@ -633,6 +671,10 @@
 {/key}
 
 <style>
+  .column {
+    block-size: 100%;
+  }
+
   .column:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: var(--border-width);

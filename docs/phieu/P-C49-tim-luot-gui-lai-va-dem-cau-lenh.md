@@ -2,20 +2,25 @@
 
 - **Tạo lúc** 2027-01-01 14:32 (UTC+07:00)
 - **Ảnh hưởng đến** lõi. Tác giả không thấy khác, trừ kho rất lâu năm thì đổi thiết lập nhanh hơn.
-- **Bản sửa của** Không có. [kiểm định mã nguồn 1/1 13:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/1348.md), mục 2; báo cáo duyệt [#1806](https://github.com/nguyenvanhoang0/Lilikan/pull/1806) (P-E62), mục Nên sửa 1.
+- **Bản sửa của** Không có. [kiểm định mã nguồn 1/1 13:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/1348.md), mục 2; báo cáo duyệt [#1806](https://github.com/nguyenvanhoang0/Lilikan/pull/1806) (P-E62), mục Nên sửa 1. TL sửa 1/1 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1730.md). TL sửa 1/1 theo mô phỏng [#1871](https://github.com/nguyenvanhoang0/Lilikan/pull/1871). TL sửa 1/1 theo mô phỏng [#1881](https://github.com/nguyenvanhoang0/Lilikan/pull/1881).
 
-- **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md); **Mở khóa** —
+- **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1881 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md) đã gộp #1806); **Mở khóa** —
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C49`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**8 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C49`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tool_history.rs` | dòng 80–110 | 80–110 | 127 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/archive_commands.rs` | dòng 280–305 | 280–305 | 143 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/archive_commands.rs` | dòng 280–305 | 280–305 | 136 |
 | 3 | `docs/phat-trien/sqlite/README.md` | dòng 1–48 | 1–48 | 805 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/core_events.rs` | dòng 51–96 | 51–96 | 124 |
+| 5 | `crates/lilikan-core/src/foundation/n6_framework/configuration/setting.rs` | dòng 64–78 | 64–78 | 57 |
+| 6 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 238–258 | 238–258 | 89 |
+| 7 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 107–135 | 107–135 | 75 |
+| 8 | `crates/lilikan-core/src/modules/m03_rel/tests/direct/commands.rs` | dòng 24–41 | 24–41 | 33 |
 
 ## Mục tiêu
 
@@ -31,7 +36,8 @@ Kho dùng ba năm có 300.000 sự kiện: đổi một thiết lập của Truy
 | # | Tình huống | Ngắt | Được |
 |---|---|---|---|
 | 1 | 300.000 sự kiện, đổi một thiết lập, chưa có lượt cũ | — | dùng chỉ mục (`EXPLAIN QUERY PLAN`), dưới 1 ms; ghi số đo trước và sau |
-| 2 | Gửi lại ở cả bảy chỗ: cùng nội dung, khác nội dung | — | như nay |
+| 2b | Hai câu ở `archive_commands.rs` (`require_unchanged_restore`) hỏi thứ tự sự kiện của một bản thảo, không phải lượt gửi lại: dời bản thảo sau khi khôi phục rồi hoàn tác | — | vẫn từ chối như nay; giữ cách hỏi, không dùng hàm chung |
+| 2 | Gửi lại ở năm chỗ còn lại: cùng nội dung, khác nội dung | — | như nay |
 | 3 | Kho cũ nâng cấp, có 300.000 sự kiện | giữa lúc dựng chỉ mục | xong hoặc như chưa làm; ghi thời gian dựng |
 | 4 | Sự kiện cũ có `payload` không có `op_id`, hay không đọc được | — | bỏ qua, không lỗi |
 | 5 | Bộ thử «số câu lệnh không tăng» của P-E36 và P-E62 | — | đếm trên đúng kết nối đang đọc, khẳng định số đếm lớn hơn 0. Nay đếm ra 0 rồi so 0 với 0 |
@@ -40,12 +46,15 @@ Kho dùng ba năm có 300.000 sự kiện: đổi một thiết lập của Truy
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/core_events.rs` (hàm chung), `n6_framework/configuration/`, `n2_library/archive_commands.rs`, `crates/lilikan-core/src/modules/m02_wiki/` (`summary.rs`, chỗ đọc thẻ hồ sơ của ca 6), `m01_idea/ideas.rs`, `m03_rel/commands/ranks.rs` và bộ thử; `src-tauri/src/tests/search/faults.rs` (ca 7); một migration mới ở thư mục N1 của `docs/phat-trien/sqlite/workspace/` (phiếu cho phép), `docs/phat-trien/hop-dong/loi.toml` (câu đầu tệp: `detail` có kiểu ở các lệnh Cấp bậc, Kỹ năng); tệp sinh.
+`crates/lilikan-core/src/foundation/n1_vault/core_events.rs` (hàm chung), `n6_framework/configuration/`, `n2_library/archive_commands.rs`, `crates/lilikan-core/src/modules/m02_wiki/` (`summary.rs`, `wiki_reader.rs` cho ca 6), `m01_idea/ideas.rs`, `m03_rel/commands/` (`ranks.rs`, `relations.rs`) và bộ thử; `src-tauri/src/tests/search/faults.rs` (ca 7); một migration mới ở thư mục N1 của `docs/phat-trien/sqlite/workspace/` (phiếu cho phép), `docs/phat-trien/hop-dong/loi.toml` (câu đầu tệp: `detail` có kiểu ở các lệnh Cấp bậc, Kỹ năng); tệp sinh.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
-- Một hàm tìm theo loại sự kiện và `op_id`; chỉ mục trên biểu thức lấy `op_id` của `payload`.
+- **Chỉ mục có điều kiện:** trên (loại sự kiện, `json_extract(payload, '$.op_id')`) với `WHERE json_valid(payload) AND json_extract(payload, '$.op_id') IS NOT NULL`. Chỉ mục trần lỗi `malformed JSON` ngay khi gặp một hàng `payload` hỏng (TL thử trên SQLite 3.53.1), trái ca 4. Câu hỏi của hàm chung lặp đúng điều kiện đó, không thì SQLite không dùng chỉ mục.
+- **Một hàm** nhận loại sự kiện và `op_id`, trả số thứ tự, mã đối tượng, `payload`; so đối tượng và chọn `conflict.state` hay `conflict.stale` vẫn là việc của từng nơi gọi. `module.rs` nay không so `payload` khi trùng `op_id`: giữ như vậy.
+- `archive_commands.rs`: dòng `restored` thêm `json_valid` cho khớp chỉ mục; dòng `moved` đang bỏ gạch nối thì so thẳng được, vì `append_core_event` chỉ nhận `op_id` có gạch nối. `tool_history.rs` tìm `$.undo_of`: để yên.
+- **Ca 5:** `Vault::read_transaction` mở kết nối mới ở mỗi lượt nên bộ thử không đếm được. Tách phần thân của `rel_list` và các lệnh bậc thành hàm nhận giao dịch; bộ thử gắn phép đếm vào chính giao dịch đó. Không đổi `Vault`.
 - Phiếu đang mở có dùng `core_events` theo cách cũ thì để yên; bên gộp sau đổi sang hàm chung.
 
 ## Miền hỗ trợ

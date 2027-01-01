@@ -90,6 +90,9 @@ pub(crate) struct SearchResultHit {
     title: Option<String>,
     volume_title: Option<String>,
     chapter_title: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(test, ts(optional))]
+    language_tag: Option<String>,
 }
 
 impl From<SearchHit> for SearchResultHit {
@@ -106,6 +109,7 @@ impl From<SearchHit> for SearchResultHit {
             title: hit.title,
             volume_title: hit.volume_title,
             chapter_title: hit.chapter_title,
+            language_tag: hit.language_tag,
         }
     }
 }
@@ -124,6 +128,7 @@ impl From<SearchResultHit> for SearchHit {
             title: hit.title,
             volume_title: hit.volume_title,
             chapter_title: hit.chapter_title,
+            language_tag: hit.language_tag,
         }
     }
 }

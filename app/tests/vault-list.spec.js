@@ -37,7 +37,7 @@ async function restoreAs(page, name) {
 }
 
 async function keep(page) {
-  await button(page, "Thêm việc với kho bản sao").click();
+  await button(page, "Lệnh của kho này").click();
   await page
     .getByRole("menuitem", { name: "Dùng kho này làm kho chính" })
     .click();
@@ -99,13 +99,13 @@ test("the copy is listed, marked and leads back to the vault being written", asy
   await button(copy, "Mở").click();
   await expect(libraryHeading(page)).toBeVisible();
   await expect(strip(page)).toContainText(
-    /Đây là bản sao từ bản sao lưu .*12\/12\/2026/,
+    /Đây là kho bản sao, phục hồi từ bản sao lưu lúc .*12\/12\/2026/,
   );
   await page.goto("/#/settings/data");
   await expect(strip(page)).toHaveCount(0);
   await expect(copy).toContainText("Đang mở");
   await button(page, "Trở lại Thư viện").click();
-  await button(strip(page), "Về kho đang viết").click();
+  await button(strip(page), "Về kho chính").click();
   await expect(libraryHeading(page)).toBeVisible();
   await expect(strip(page)).toHaveCount(0);
   const opened = await requests(ipc, "vaultOpen");
@@ -132,6 +132,118 @@ test("the strip stays above the page while writing", async ({ page }) => {
   expect(overflow).toBeLessThanOrEqual(1);
 });
 
+// P-F88 ca 24, 24b.
+const copyLine = (page) => page.locator("[data-written-copy]");
+
+// Mở kho bản sao «Kho cũ» rồi tạo một Chương ở đó, chưa gõ gì.
+async function editorInCopy(page, name = "Kho cũ") {
+  await restoreAs(page, name);
+  await button(dialog(page), "Mở kho mới").click();
+  await page
+    .getByRole("link", { name: /Mùa gió chướng/ })
+    .first()
+    .click();
+  await button(page, "Chương mới").click();
+  const editor = page.getByRole("textbox", { name: "Vùng viết" });
+  await expect(editor).toBeFocused();
+  return editor;
+}
+
+test("P-F88 new words in a copy change the strip without taking the caret (24)", async ({
+  page,
+}) => {
+  await settings(page);
+  const editor = await editorInCopy(page);
+  await expect(strip(page)).toContainText(
+    "Đây là kho bản sao, phục hồi từ bản sao lưu",
+  );
+  await expect(button(strip(page), "Dùng kho này làm kho chính")).toHaveCount(
+    0,
+  );
+  await page.keyboard.type("Gió đổi chiều.");
+  await expect(strip(page)).toContainText(
+    "Bạn đang viết trong bản sao. Lần sau mở app sẽ vào «Kho Lilikan».",
+  );
+  await expect(editor).toBeFocused();
+  await page.keyboard.type(" Nước lên.");
+  await expect(editor).toContainText("Gió đổi chiều. Nước lên.");
+  // Hai lối ngang nhau, không còn menu ⋯.
+  await expect(strip(page).getByRole("button")).toHaveText([
+    "Dùng kho này làm kho chính",
+    "Về kho chính",
+  ]);
+  await button(strip(page), "Dùng kho này làm kho chính").click();
+  await expect(strip(page)).toHaveCount(0);
+});
+
+test("P-F88 the library points at the copy written last until it is hidden (24b)", async ({
+  page,
+}) => {
+  const ipc = await settings(page);
+  await restoreAs(page, "Kho không viết");
+  await button(dialog(page), "Mở kho mới").click();
+  await button(strip(page), "Về kho chính").click();
+  await expect(libraryHeading(page)).toBeVisible();
+  // Chưa viết gì ở bản sao thì không có dòng nào.
+  await expect(strip(page)).toHaveCount(0);
+  await expect(copyLine(page)).toHaveCount(0);
+
+  await page.goto("/#/settings/data");
+  await editorInCopy(page);
+  await page.keyboard.type("Gió đổi chiều.");
+  await expect(strip(page)).toContainText("Bạn đang viết trong bản sao.");
+  await expect(copyLine(page)).toHaveCount(0);
+  await page.evaluate(() => (location.hash = "#/library"));
+  await button(strip(page), "Về kho chính").click();
+  await expect(copyLine(page)).toContainText(
+    "Hôm nay bạn viết ở kho «Kho cũ».",
+  );
+  await button(copyLine(page), "Mở kho đó").click();
+  await expect(strip(page)).toContainText("Bạn đang viết trong bản sao.");
+  await expect(copyLine(page)).toHaveCount(0);
+  expect((await requests(ipc, "vaultOpen")).at(-1).vault_folder).toBe(
+    "D:\\Viết\\Kho cũ",
+  );
+  await button(strip(page), "Về kho chính").click();
+  await button(copyLine(page), "Ẩn dòng nhắc").click();
+  await expect(copyLine(page)).toHaveCount(0);
+  await expect(libraryHeading(page)).toBeFocused();
+  // Ẩn rồi thì sang màn khác hay mở lại kho cũng không hiện lại.
+  await page.evaluate(() => (location.hash = "#/settings/data"));
+  await button(vaultRow(page, "Kho cũ"), "Mở").click();
+  await button(strip(page), "Về kho chính").click();
+  await expect(strip(page)).toHaveCount(0);
+  await expect(copyLine(page)).toHaveCount(0);
+});
+
+test("P-F88 the library line says when the copy was written (24b)", async ({
+  page,
+}) => {
+  const at = (day, hour) => new Date(2026, 11, day, hour);
+  await page.clock.setFixedTime(at(23, 21));
+  await settings(page);
+  await editorInCopy(page);
+  await page.keyboard.type("Gió đổi chiều.");
+  await expect(strip(page)).toContainText("Bạn đang viết trong bản sao.");
+  await page.evaluate(() => (location.hash = "#/library"));
+  for (const [day, hour, when] of [
+    [23, 23, "Hôm nay"],
+    [24, 8, "Tối qua"],
+    [26, 8, "3 ngày trước"],
+    [30, 8, "Ngày 23/12/2026"],
+    // Đồng hồ máy lùi lại: ghi ngày, không nói «ngày mai».
+    [22, 8, "Ngày 23/12/2026"],
+  ]) {
+    await page.clock.setFixedTime(at(day, hour));
+    await button(strip(page), "Về kho chính").click();
+    await expect(copyLine(page).getByRole("paragraph")).toHaveText(
+      `${when} bạn viết ở kho «Kho cũ».`,
+    );
+    await button(copyLine(page), "Mở kho đó").click();
+    await expect(strip(page)).toBeVisible();
+  }
+});
+
 // Ca 8b: chọn làm kho chính thì dải mất. Lượt đầu mất phản hồi thì gửi lại cùng `op_id` (MHT-06).
 test("keeping the copy as the main vault removes the strip", async ({
   page,
@@ -152,7 +264,7 @@ test("keeping the copy as the main vault removes the strip", async ({
 });
 
 // Dải mất thì focus về trang đang đứng, không rơi xuống `body`; phím Tab đi tiếp từ đó.
-for (const answer of [null, "Dùng tiếp cho kho này"]) {
+for (const answer of [null, "Dùng tiếp nơi này"]) {
   test(`keyboard focus stays on the page when the strip goes away: ${answer ?? "no question"}`, async ({
     page,
   }) => {
@@ -167,7 +279,7 @@ for (const answer of [null, "Dùng tiếp cho kho này"]) {
     await settings(page);
     await restoreAs(page, "Kho cũ");
     await button(dialog(page), "Mở kho mới").click();
-    await button(page, "Thêm việc với kho bản sao").focus();
+    await button(page, "Lệnh của kho này").focus();
     await page.keyboard.press("Enter");
     await expect(
       page.getByRole("menuitem", { name: "Dùng kho này làm kho chính" }),
@@ -233,7 +345,7 @@ test("the replaced vault says which vault is the main one", async ({
   await expect(replaced).toContainText(
     "Đây là kho cũ, kho chính là «Kho cũ hơn».",
   );
-  await button(replaced, "Về kho đang viết").click();
+  await button(replaced, "Về kho chính").click();
   await expect(replaced).toHaveCount(0);
   expect((await requests(ipc, "vaultOpen")).at(-1).vault_folder).toBe(
     "D:\\Viết\\Kho cũ hơn",
@@ -242,7 +354,7 @@ test("the replaced vault says which vault is the main one", async ({
 
 // TL bổ sung 30/12: kho cũ đang sao lưu ra nơi riêng thì hỏi trước khi đổi kho chính.
 for (const [answer, expected] of [
-  ["Dùng tiếp cho kho này", "D:\\Sao lưu\\Lilikan"],
+  ["Dùng tiếp nơi này", "D:\\Sao lưu\\Lilikan"],
   ["Chọn nơi khác…", "E:\\Sao lưu"],
 ]) {
   test(`the old backup folder is asked about: ${answer}`, async ({ page }) => {
@@ -261,14 +373,14 @@ for (const [answer, expected] of [
     await button(dialog(page), "Mở kho mới").click();
     await keep(page);
     await expect(strip(page)).toContainText(
-      "Kho cũ sao lưu vào D:\\Sao lưu\\Lilikan.",
+      "Kho cũ đang sao lưu vào D:\\Sao lưu\\Lilikan. Kho này sẽ sao lưu vào đâu?",
     );
     await button(strip(page), answer).click();
     await expect(strip(page)).toHaveCount(0);
     const sent = await requests(ipc, "vaultRegistrySetPrimary");
     expect(sent.map((req) => req.take_backup_destination)).toEqual([
       undefined,
-      answer === "Dùng tiếp cho kho này",
+      answer === "Dùng tiếp nơi này",
     ]);
     const stored = await page.evaluate(() =>
       sessionStorage.getItem("lilikan.backup-sample"),
@@ -334,6 +446,32 @@ test("a failed registry read is reported in the vault list", async ({
 });
 
 for (const width of [1100, 1440]) {
+  test(`P-F88 the written copy strip and its library line fit at ${width}px (24)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await settings(page);
+    await editorInCopy(page, "Kho cũ của bộ truyện dài Mùa gió chướng");
+    await page.keyboard.type("Gió đổi chiều.");
+    await expect(strip(page)).toContainText("Bạn đang viết trong bản sao.");
+    const apart = async (line) => {
+      const boxes = [await line.getByRole("paragraph").boundingBox()];
+      for (const item of await line.getByRole("button").all())
+        boxes.push(await item.boundingBox());
+      for (const [index, box] of boxes.entries()) {
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+        if (index === 0) continue;
+        const before = boxes[index - 1];
+        expect(before.x + before.width).toBeLessThanOrEqual(box.x);
+      }
+    };
+    await apart(strip(page));
+    await page.evaluate(() => (location.hash = "#/library"));
+    await button(strip(page), "Về kho chính").click();
+    await expect(copyLine(page)).toBeVisible();
+    await apart(copyLine(page));
+  });
+
   test(`the list and the strip fit at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await settings(page);
@@ -347,7 +485,7 @@ for (const width of [1100, 1440]) {
     await fits(strip(page));
     const [notice, back] = await Promise.all([
       strip(page).getByRole("paragraph").boundingBox(),
-      button(strip(page), "Về kho đang viết").boundingBox(),
+      button(strip(page), "Về kho chính").boundingBox(),
     ]);
     expect(notice.x + notice.width).toBeLessThanOrEqual(back.x);
     await page.goto("/#/settings/data");

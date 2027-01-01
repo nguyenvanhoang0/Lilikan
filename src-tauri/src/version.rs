@@ -7,7 +7,7 @@ use lilikan_core::{
         n4_versions::{
             self, VerCompareReq, VerCompareRes, VerCreateReq, VerCreateRes, VerCreateUndoReq,
             VerCreateUndoRes, VerListReq, VerListRes, VerRenameReq, VerRenameRes, VerRestoreReq,
-            VerRestoreRes, VerSetMainReq, VerSetMainRes,
+            VerRestoreRes, VerSetMainReq, VerSetMainRes, VerSetWorkingReq, VerSetWorkingRes,
         },
     },
 };
@@ -16,7 +16,10 @@ use serde_json::Value;
 use tauri::State;
 use uuid::Uuid;
 
-use crate::state::{AppState, utc_now_ms};
+use crate::{
+    module_hooks::VERSION,
+    state::{AppState, utc_now_ms},
+};
 
 /// Mốc cần đọc, trong Doc và ngữ cảnh của khung.
 #[derive(Debug, Deserialize)]
@@ -55,7 +58,7 @@ pub(crate) fn ver_create(
     let res = {
         // Tuần tự hóa với tiền kiểm của `ver_restore` để không xen đổi đầu làm việc.
         let _grant = session.lock_grant()?;
-        n4_versions::ver_create(&session.vault, req, utc_now_ms()?)?
+        n4_versions::ver_create_with_hooks(&session.vault, req, utc_now_ms()?, VERSION)?
     };
     session.automatic.note_saved(target);
     Ok(res)
@@ -85,7 +88,8 @@ pub(crate) fn ver_create_undo(
             version.version_id == req.version_id
                 && version.tip_revision_id == list.working_revision_id
         });
-        let res = n4_versions::ver_create_undo(&session.editor, req, utc_now_ms()?)?;
+        let res =
+            n4_versions::ver_create_undo_with_hooks(&session.editor, req, utc_now_ms()?, VERSION)?;
         if is_working && grant.as_ref().is_some_and(|held| held.target == target) {
             *grant = None;
         }
@@ -124,6 +128,25 @@ pub(crate) fn ver_set_main(
         // Tuần tự hóa với tiền kiểm của `ver_restore` để không xen đổi đầu làm việc.
         let _grant = session.lock_grant()?;
         n4_versions::ver_set_main(&session.vault, req, utc_now_ms()?)?
+    };
+    session.automatic.note_saved(target);
+    Ok(res)
+}
+
+#[tauri::command]
+pub(crate) fn ver_set_working(
+    state: State<'_, AppState>,
+    req: VerSetWorkingReq,
+) -> Result<VerSetWorkingRes, AppError> {
+    let session = state.session()?;
+    let target = DocTarget {
+        context_id: req.context_id,
+        doc_id: req.doc_id,
+    };
+    let res = {
+        // Tuần tự hóa với tiền kiểm của `ver_restore` để không xen đổi đầu làm việc.
+        let _grant = session.lock_grant()?;
+        n4_versions::ver_set_working(&session.vault, req, utc_now_ms()?)?
     };
     session.automatic.note_saved(target);
     Ok(res)

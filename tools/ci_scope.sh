@@ -105,6 +105,8 @@ while IFS= read -r path; do
     "") ;;
     docs/phat-trien/sqlite/*|docs/phat-trien/hop-dong/*) rust=true; giao_dien=true ;;
     docs/*) ;;
+    # Dữ liệu chung của lõi thật và cầu mẫu: phiếu mới đặt tệp ở đây, không thêm dòng vào công cụ này nữa.
+    app/tests/fixtures/*.json) rust=true; giao_dien=true ;;
     .github/pull_request_template.md) ;;
     bao-cao-*/*.md|tong-hop-bao-cao/*.md|ket-qua-kiem-tra-quan-trong/*.md) ;;
     # Kiểu sinh từ Rust và tệp của app mà mã Rust đọc (tools/test_ci_scope.py dò danh sách này).
@@ -114,6 +116,11 @@ while IFS= read -r path; do
     app/src/lib/i18n/vi.json|app/src/lib/samples/workspace.json|app/src/lib/editor/content-schema.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-e57/local-settings.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-k20/citation-list.json) rust=true; giao_dien=true ;;
+    app/tests/fixtures/p-g74/empty-volume-place.json) rust=true; giao_dien=true ;;
+    app/tests/fixtures/p-f76/profile-terms.json) rust=true; giao_dien=true ;;
+    app/tests/fixtures/p-a90/package-export.json) rust=true; giao_dien=true ;;
+    app/tests/fixtures/p-g69/story-settings.json) rust=true; giao_dien=true ;;
+    app/tests/fixtures/p-f88/vault-registry.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-g75/idea-steps.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-f57/progress-steps.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-g47/paragraph-moves.json) rust=true; giao_dien=true ;;
@@ -126,7 +133,7 @@ while IFS= read -r path; do
   case "$path" in
     # Cách dựng, cách chạy bộ thử.
     .github/pull_request_template.md) ;;
-    .github/*|tools/ci_scope.sh) rust_windows=true; giao_dien_windows=true ;;
+    .github/*) rust_windows=true; giao_dien_windows=true ;;
     app/package.json|app/pnpm-lock.yaml|app/playwright.config.*|app/vite.config.*) giao_dien_windows=true ;;
     Cargo.toml|Cargo.lock|*/Cargo.toml|rust-toolchain*|.cargo/*) rust_windows=true ;;
     # Hệ tệp, đường dẫn, khóa tệp: chỗ Windows khác Linux.

@@ -224,6 +224,7 @@ test("P-F57 part 2 case 8: untitled volumes and chapters still have a name", asy
         title: "Gió chướng",
       },
     ];
+    chapters[0].volume_id = story.volumes[2].volume_id;
     chapters[1].title = "";
     chapters[1].volume_id = story.volumes[1].volume_id;
   });
@@ -234,14 +235,13 @@ test("P-F57 part 2 case 8: untitled volumes and chapters still have a name", asy
       .getByRole("group", { name: "Quyển 2 · chưa đặt tên" })
       .getByRole("option"),
   ).toContainText([/chưa đặt tên/]);
-  await page.getByRole("combobox", { name: /^Quyển/ }).click();
-  await expect(choices(page)).toContainText([
-    "Mọi Quyển",
-    "Quyển 1 · chưa đặt tên",
-    "Quyển 2 · chưa đặt tên",
-    "Quyển 3 · Gió chướng",
-  ]);
-  await page.keyboard.press("Escape");
+  await expect(
+    page
+      .getByRole("group", { name: "Quyển 3 · Gió chướng" })
+      .getByRole("option"),
+  ).toHaveCount(1);
+  // Ô tìm và «Nhóm theo» thay hai ô lọc Quyển, Nhãn (quyết định TL 1/1).
+  await expect(page.getByRole("combobox")).toHaveCount(0);
   await button(page, "Ghi lần đăng…").click();
   await dialog(page)
     .getByRole("combobox", { name: /Chương/ })
@@ -255,8 +255,7 @@ test("P-F57 part 2 case 9: focus stays in the page when its button goes away", a
   await page.goto(ROUTE);
   await addTarget(page);
   await expect(button(page, "Ghi lần đăng…")).toBeFocused();
-  await page.getByRole("combobox", { name: /^Nhãn/ }).click();
-  await choices(page, /^Đã đăng$/).click();
+  await page.getByRole("radio", { name: "Đã sửa sau khi đăng" }).click();
   await button(page, "Bỏ lọc").click();
   await expect(rows(page).first()).toBeVisible();
   expect(await focused(page)).toBe("Tiến độ");
@@ -387,8 +386,7 @@ test("P-F57 HD-425: leaving the tab keeps the list and its filter", async ({
   page,
 }) => {
   await open(page, () => {});
-  await page.getByRole("combobox", { name: /^Nhãn/ }).click();
-  await choices(page, /^Đang viết$/).click();
+  await page.getByRole("radio", { name: "Đã sửa sau khi đăng" }).click();
   await tab(page, "Lần đăng").click();
   await page.evaluate((story) => {
     location.hash = `#/story/${story}`;
@@ -397,9 +395,9 @@ test("P-F57 HD-425: leaving the tab keeps the list and its filter", async ({
   await page.goBack();
   await expect(tab(page, "Lần đăng")).toHaveAttribute("aria-selected", "true");
   await tab(page, "Theo Chương").click();
-  await expect(page.getByRole("combobox", { name: /^Nhãn/ })).toContainText(
-    "Đang viết",
-  );
+  await expect(
+    page.getByRole("radio", { name: "Đã sửa sau khi đăng" }),
+  ).toBeChecked();
 });
 
 for (const width of [1100, 1440])

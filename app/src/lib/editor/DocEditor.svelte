@@ -18,12 +18,14 @@
   import LinkDialog from "./LinkDialog.svelte";
   import { openLink } from "./open-link";
 
-  import { typingSettings } from "./typing-settings";
+  import { spellcheckOn, typingSettings } from "./typing-settings";
 
   interface Props {
     content?: DocContent;
     label: string;
     lang: string;
+    // Loại bài, để câu báo nội dung của bản mới hơn gọi đúng tên (phiếu P-F88, ca 14).
+    kind?: "chapter" | "wiki";
     sceneBreakBackspace?: SceneBreakBackspace;
     // Thiết lập `ed.auto_pair`, `ed.quote_style` (P-F75); vắng thì theo Cài đặt đang chạy (P-E57).
     autoPair?: boolean;
@@ -38,6 +40,7 @@
   let {
     content,
     label,
+    kind = "chapter",
     lang,
     sceneBreakBackspace,
     autoPair,
@@ -77,7 +80,7 @@
       content,
       label,
       lang,
-      spellcheck: typing().spellcheck === "all",
+      spellcheck: spellcheckOn(typing().spellcheck, lang),
       sceneBreakBackspace,
       autoPair: autoPair ?? typing().autoPair,
       quoteStyle: quoteStyle ?? typing().quoteStyle,
@@ -106,7 +109,7 @@
     instance?.setLang(lang);
   });
   $effect(() => {
-    instance?.setSpellcheck(typing().spellcheck === "all");
+    instance?.setSpellcheck(spellcheckOn(typing().spellcheck, lang));
   });
   $effect(() => {
     // Prop vắng (cả khi bị bỏ sau lúc dựng) nghĩa là mặc định `select`.
@@ -123,7 +126,15 @@
 </script>
 
 {#if foreign}
-  <p class="foreign" role="status">{t("studio.editor.newer_version")}</p>
+  <p class="foreign" role="status">
+    <span>
+      {t(
+        kind === "wiki"
+          ? "studio.editor.newer_version_wiki"
+          : "studio.editor.newer_version",
+      )}
+    </span>
+  </p>
 {/if}
 <div class="doc-editor" bind:this={host}></div>
 {#if linking}
@@ -136,6 +147,11 @@
 <style>
   .foreign {
     margin: 0 0 var(--space-4);
+  }
+
+  /* Cỡ chữ đặt ở trong: lề cột chữ của trang Soạn thảo tính theo cỡ chữ của bài. */
+  .foreign span {
+    display: block;
     color: var(--color-text-muted);
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);

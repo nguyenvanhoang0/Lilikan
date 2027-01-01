@@ -1,5 +1,6 @@
 // Bộ thử hàm thuần đánh số và dời Chương (phiếu P-B79; đối chiếu `read_chapters`, `lib_chapter_move`).
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   gatheredVolumeNumber,
@@ -8,6 +9,7 @@ import {
   numberChapters,
   numberRanges,
   planMove,
+  volumeOrderPlace,
 } from "./renumber.ts";
 
 const KINDS = [
@@ -28,11 +30,14 @@ function chapters(text) {
 
 const show = (list) =>
   list.map((item) => `${item.chapter_id}${item.volume_id ?? ""}`).join(" ");
-const numbers = (list) => [...numberChapters(list, KINDS).values()];
+const numbers = (list, first = 1) => [
+  ...numberChapters(list, KINDS, first).values(),
+];
 const structure = (text) => ({
   rev: 3,
   chapters: chapters(text),
   kinds: KINDS,
+  first_chapter_no: 1,
 });
 const pairs = (changes) =>
   changes.map(({ chapter, from, to }) => `${chapter.chapter_id}:${from}>${to}`);
@@ -98,6 +103,73 @@ test("an empty or a new volume keeps the narrative place and every number", () =
       { chapter_id: "b", before_chapter_id: "c" },
     ]);
   }
+});
+
+const { cases: EMPTY_VOLUME_CASES } = JSON.parse(
+  readFileSync(
+    new URL(
+      "../../../../tests/fixtures/p-g74/empty-volume-place.json",
+      import.meta.url,
+    ),
+    "utf8",
+  ),
+);
+
+// Nghiệm thu P-G74 ca 7: cùng bảng ca với lõi, Chương được dời đang đứng cuối hoặc đầu Truyện.
+test("a chapter moved into an empty volume follows the volume order like the core", () => {
+  for (const item of EMPTY_VOLUME_CASES) {
+    const { name, before, archived = "", target, after } = item;
+    const volumes = Array.from({ length: item.volumes }, (_, index) => ({
+      volume_id: String(index + 1),
+    }));
+    // Giao diện chỉ thấy Chương không ở Lưu trữ.
+    const kept = before
+      .split(" ")
+      .filter((word) => word && !archived.split(" ").includes(word[0]));
+    for (const order of [
+      [...kept, "n"],
+      ["n", ...kept],
+    ]) {
+      const source = { ...structure(order.join(" ")), volumes };
+      const volume = String(target);
+      const place = volumeOrderPlace(volumes, source.chapters, ["n"], volume);
+      assert.equal(
+        show(moveChapters(source.chapters, ["n"], volume, place)),
+        after.replace("new", "n"),
+        name,
+      );
+    }
+  }
+});
+
+// Nghiệm thu P-G74 ca 7b.
+test("scattered chapters moved into an empty volume stand together in their order", () => {
+  const source = structure("a b2 c d3 e");
+  const volumes = ["1", "2", "3"].map((volume_id) => ({ volume_id }));
+  const ids = ["a", "c", "e"];
+  const place = volumeOrderPlace(volumes, source.chapters, ids, "1");
+  const plan = planMove(source, ids, "1", place);
+  assert.equal(
+    show(moveChapters(source.chapters, ids, "1", place)),
+    "a1 c1 e1 b2 d3",
+  );
+  // Lõi nhận đúng ba lượt này ở `src-tauri/src/tests/empty_volume.rs`.
+  assert.deepEqual(plan.request.moves, [
+    { chapter_id: "e", before_chapter_id: "b" },
+    { chapter_id: "c", before_chapter_id: "e" },
+    { chapter_id: "a", before_chapter_id: "c" },
+  ]);
+});
+
+// Nghiệm thu P-G69 ca 4, 5b: dãy chính cộng thêm, dãy riêng không đổi; xem trước lượt dời theo số đó.
+test("the main sequence starts at the story's first number, own sequences at one", () => {
+  const list = chapters("a1 s1:side b1 i:insert t:side c:part");
+  assert.deepEqual(numbers(list, 41), [41, 1, 42, null, 2, 43]);
+  assert.deepEqual(numbers(list, 0), [0, 1, 1, null, 2, 2]);
+  const source = { ...structure("a1 b1 c1"), first_chapter_no: 41 };
+  const plan = planMove(source, ["a"], null, "end");
+  assert.deepEqual(pairs(plan.moved), ["a:41>43"]);
+  assert.deepEqual(pairs(plan.shifted), ["b:42>41", "c:43>42"]);
 });
 
 test("leaving every volume goes to the end of the story and keeps counting", () => {

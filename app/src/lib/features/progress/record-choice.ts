@@ -19,10 +19,11 @@ export function recordChoices(
   chapter: ProgressChapter,
   targetId: string,
 ): RecordChoice[] {
-  const confirmed = data.readiness.find(
+  const ready = data.readiness.find(
     (item) =>
       item.chapter_id === chapter.chapter_id && item.target_id === targetId,
-  )?.revision_id;
+  );
+  const confirmed = ready?.revision_id;
   const saves = chapter.saves?.length
     ? chapter.saves
     : chapter.revisions
@@ -37,20 +38,27 @@ export function recordChoices(
       confirmed: revision_id === confirmed,
     }),
   );
-  if (!confirmed || choices.some((item) => item.confirmed)) return choices;
+  if (!ready || !confirmed || choices.some((item) => item.confirmed))
+    return choices;
   const version = chapter.revisions.find(
     (item) => item.revision_id === confirmed,
   );
   if (!version) return choices;
-  return [
-    {
-      revision_id: confirmed,
-      version_no: version.version_no,
-      saved_utc_ms: null,
-      confirmed: true,
-    },
-    ...choices,
-  ];
+  const saved_utc_ms =
+    data.chapter_targets?.find(
+      (item) =>
+        item.chapter_id === chapter.chapter_id && item.target_id === targetId,
+    )?.ready_saved_utc_ms ?? null;
+  const older =
+    saved_utc_ms === null
+      ? 0
+      : choices.findIndex((item) => (item.saved_utc_ms ?? 0) <= saved_utc_ms);
+  return choices.toSpliced(older < 0 ? choices.length : older, 0, {
+    revision_id: confirmed,
+    version_no: version.version_no,
+    saved_utc_ms,
+    confirmed: true,
+  });
 }
 
 // Hết ngày đăng theo múi giờ của máy.

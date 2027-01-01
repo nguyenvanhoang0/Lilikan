@@ -18,6 +18,7 @@ import {
   cfgDiagMark,
   cfgIncidentGet,
   cfgScopeGet,
+  cfgScopeSet,
   cfgToolsChange,
   cfgToolsGet,
   edDocCreate,
@@ -29,10 +30,13 @@ import {
   edResumeGet,
   verCompare,
   verCreate,
+  verCreateUndo,
   verList,
+  verRename,
   verRestore,
   verRevisionGet,
   verSetMain,
+  verSetWorking,
   edResumeSet,
   jourGoalList,
   jourGoalPinList,
@@ -58,8 +62,14 @@ import {
   libChapterUpdate,
   libProgressUndo,
   libProgressConfirm,
+  libProgressConfirmManyPreview,
+  libProgressConfirmMany,
+  libProgressConfirmManyUndo,
   libChaptersMove,
   libChaptersMoveUndo,
+  libChapterSplit,
+  libChapterSplitPreview,
+  libChapterSplitUndo,
   libDocPlaceGet,
   libDraftList,
   libDraftMove,
@@ -139,6 +149,8 @@ import {
   wikiProfileShare,
   wikiProfileUnshare,
   wikiProfileCopy,
+  wikiProfileTakeOverPreview,
+  wikiProfileTakeOverUndo,
   wikiProfileCreate,
   wikiProfileRename,
   wikiProfileTypesSet,
@@ -163,9 +175,12 @@ import {
   vaultImport,
   vaultImportPreview,
   vaultJobCancel,
+  vaultJobFolderShow,
   vaultJobStatus,
+  vaultPackageExport,
   vaultAppInfoGet,
   vaultLastGet,
+  cfgDiagReportGet,
   cfgLocalGet,
   cfgLocalSet,
   edCheckDismissalAdd,
@@ -201,6 +216,7 @@ export interface WritingCommands {
 
   readonly vaultLastGet: typeof vaultLastGet;
   readonly vaultAppInfoGet: typeof vaultAppInfoGet;
+  readonly cfgDiagReportGet: typeof cfgDiagReportGet;
   readonly cfgLocalGet: typeof cfgLocalGet;
   readonly cfgLocalSet: typeof cfgLocalSet;
   readonly edCheckDismissalAdd: typeof edCheckDismissalAdd;
@@ -224,6 +240,8 @@ export interface WritingCommands {
   readonly wikiProfileShare: typeof wikiProfileShare;
   readonly wikiProfileUnshare: typeof wikiProfileUnshare;
   readonly wikiProfileCopy: typeof wikiProfileCopy;
+  readonly wikiProfileTakeOverPreview: typeof wikiProfileTakeOverPreview;
+  readonly wikiProfileTakeOverUndo: typeof wikiProfileTakeOverUndo;
   readonly wikiProfileCreate: typeof wikiProfileCreate;
   readonly wikiProfileRename: typeof wikiProfileRename;
   readonly wikiProfileTypesSet: typeof wikiProfileTypesSet;
@@ -249,6 +267,8 @@ export interface WritingCommands {
   readonly vaultImportPreview: typeof vaultImportPreview;
   readonly vaultJobStatus: typeof vaultJobStatus;
   readonly vaultJobCancel: typeof vaultJobCancel;
+  readonly vaultJobFolderShow: typeof vaultJobFolderShow;
+  readonly vaultPackageExport: typeof vaultPackageExport;
   readonly ideaList: typeof ideaList;
   readonly ideaGet: typeof ideaGet;
   readonly ideaCreate: typeof ideaCreate;
@@ -303,8 +323,14 @@ export interface WritingCommands {
   readonly libChapterStagesGet: typeof libChapterStagesGet;
   readonly libChaptersMove: typeof libChaptersMove;
   readonly libChaptersMoveUndo: typeof libChaptersMoveUndo;
+  readonly libChapterSplit: typeof libChapterSplit;
+  readonly libChapterSplitPreview: typeof libChapterSplitPreview;
+  readonly libChapterSplitUndo: typeof libChapterSplitUndo;
   readonly libProgressConfirm: typeof libProgressConfirm;
   readonly libProgressUndo: typeof libProgressUndo;
+  readonly libProgressConfirmManyPreview: typeof libProgressConfirmManyPreview;
+  readonly libProgressConfirmMany: typeof libProgressConfirmMany;
+  readonly libProgressConfirmManyUndo: typeof libProgressConfirmManyUndo;
   readonly jourGoalList: typeof jourGoalList;
   readonly jourGoalPinList: typeof jourGoalPinList;
   readonly jourGoalProgressGet: typeof jourGoalProgressGet;
@@ -343,10 +369,13 @@ export interface WritingCommands {
   readonly edDocRename: typeof edDocRename;
   readonly verCompare: typeof verCompare;
   readonly verCreate: typeof verCreate;
+  readonly verCreateUndo: typeof verCreateUndo;
   readonly verList: typeof verList;
+  readonly verRename: typeof verRename;
   readonly verRestore: typeof verRestore;
   readonly verRevisionGet: typeof verRevisionGet;
   readonly verSetMain: typeof verSetMain;
+  readonly verSetWorking: typeof verSetWorking;
   readonly edLayoutGet: typeof edLayoutGet;
   readonly edLayoutSet: typeof edLayoutSet;
   readonly edResumeGet: typeof edResumeGet;
@@ -355,6 +384,7 @@ export interface WritingCommands {
   readonly cfgIncidentGet: typeof cfgIncidentGet;
   readonly cfgActivityMark: typeof cfgActivityMark;
   readonly cfgScopeGet: typeof cfgScopeGet;
+  readonly cfgScopeSet: typeof cfgScopeSet;
   readonly cfgToolsChange: typeof cfgToolsChange;
   readonly cfgToolsGet: typeof cfgToolsGet;
   readonly wikiCitationList: typeof wikiCitationList;
@@ -367,6 +397,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   ...SEARCH_TAURI_COMMANDS,
   vaultAppInfoGet,
   vaultLastGet,
+  cfgDiagReportGet,
   cfgLocalGet,
   cfgLocalSet,
   edCheckDismissalAdd,
@@ -390,6 +421,8 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   wikiProfileShare,
   wikiProfileUnshare,
   wikiProfileCopy,
+  wikiProfileTakeOverPreview,
+  wikiProfileTakeOverUndo,
   wikiProfileCreate,
   wikiProfileRename,
   wikiProfileTypesSet,
@@ -415,6 +448,8 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   vaultImportPreview,
   vaultJobStatus,
   vaultJobCancel,
+  vaultJobFolderShow,
+  vaultPackageExport,
   ideaList,
   ideaGet,
   ideaCreate,
@@ -469,8 +504,14 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   libChapterStagesGet,
   libChaptersMove,
   libChaptersMoveUndo,
+  libChapterSplit,
+  libChapterSplitPreview,
+  libChapterSplitUndo,
   libProgressConfirm,
   libProgressUndo,
+  libProgressConfirmManyPreview,
+  libProgressConfirmMany,
+  libProgressConfirmManyUndo,
   jourGoalList,
   jourGoalPinList,
   jourGoalProgressGet,
@@ -512,10 +553,13 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   edResumeGet,
   verCompare,
   verCreate,
+  verCreateUndo,
   verList,
+  verRename,
   verRestore,
   verRevisionGet,
   verSetMain,
+  verSetWorking,
   edResumeSet,
   cfgDiagMark,
   cfgIncidentGet,
@@ -533,6 +577,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   libProgressRevoke,
   cfgActivityMark,
   cfgScopeGet,
+  cfgScopeSet,
   cfgToolsChange,
   cfgToolsGet,
   wikiCitationList,

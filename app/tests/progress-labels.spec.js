@@ -114,16 +114,13 @@ test("P-F57 part 2 case 5: a new draft of a published chapter shows its label an
     { title: "Chỉ nháp", stages: ["draft_done"] },
   ]);
   await expect(fact(page, "Bản mới")).toHaveText("Xong nháp · Đã đăng");
-  // Lọc theo nhãn hay theo dấu đều ra Chương này.
-  const filter = page.getByRole("combobox", { name: /^Nhãn/ });
-  const names = rows(page).locator(".name");
-  await filter.click();
-  await choices(page, /^Xong nháp$/).click();
-  await expect(names).toHaveCount(2);
-  await filter.click();
-  await choices(page, /^Đã đăng$/).click();
-  await expect(names).toHaveCount(1);
-  await expect(names).toContainText("Bản mới");
+  // Nhóm theo nhãn đang viết, không theo dấu.
+  await page.getByRole("radio", { name: "Nhãn", exact: true }).click();
+  await expect(
+    page
+      .getByRole("group", { name: "Xong nháp", exact: true })
+      .getByRole("option"),
+  ).toHaveCount(2);
 });
 
 test("P-F57 part 2 case 6: without a label, text means writing and an empty chapter is planned", async ({

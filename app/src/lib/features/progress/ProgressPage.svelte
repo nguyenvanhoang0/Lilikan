@@ -38,6 +38,8 @@
     chaptersOfAction,
     chapterLabels,
     chapterStatus,
+    EDITED,
+    editedAfterPublished,
     formatDay,
     isUpdate,
     isUpdateRecord,
@@ -46,8 +48,10 @@
     newestFirst,
     NO_FILTER,
     NO_VOLUME,
+    readyTarget,
     recordChapter,
     recordRevision,
+    savedText,
     STAGES,
     untargetedMark,
     versionNo,
@@ -59,12 +63,13 @@
     type ProgressTab,
     type PublicationRecord,
     type Readiness,
+    type SavedText,
     type UntargetedMark,
   } from "./progress";
   import RecordDialog from "./RecordDialog.svelte";
   import RecordManyDialog from "./RecordManyDialog.svelte";
   import ProgressRow from "./ProgressRow.svelte";
-  import type { RecordDialogMode, RowView } from "./rows";
+  import type { RecordDialogMode, RowAction, RowView } from "./rows";
   import { pageMemory } from "./page-memory";
 
   // Mục kèm hộp mà việc chính của mục mở.
@@ -73,6 +78,12 @@
     readonly opens: RecordDialogMode;
     readonly ready: Readiness | null;
     readonly untargeted: UntargetedMark | null;
+    // Bản đã lưu mà mục mở lại được.
+    readonly saved: SavedText | null;
+    // Lần đăng chưa gắn bản mà mục gắn được.
+    readonly unbound?: PublicationRecord;
+    // Bản để xác nhận lại ngay; bỏ trống thì phải chọn ở hộp.
+    readonly fresh?: string;
   };
 
   interface Props {
@@ -88,9 +99,15 @@
     initialFilter?: ProgressFilter;
     // Gửi một việc ghi; xong khi `data` đã có việc đó.
     // Chụp yêu cầu trước khoảng Hoàn tác. Màn mẫu chỉ cần onsend.
-    capture?: (action: ProgressAction) => () => Promise<void>;
+    // `onsettled` chạy một lần khi việc rời hàng gửi: lõi đã ghi, hoặc không nhận. Lỗi còn gửi lại được thì chưa chạy.
+    capture?: (
+      action: ProgressAction,
+      onsettled?: (written: boolean) => void,
+    ) => () => Promise<void>;
     onsend?: (action: ProgressAction) => Promise<void>;
     onretry: () => void;
+    // Mở một bản đã lưu ở khung chỉ đọc (phiếu P-F46).
+    onopensaved: (saved: SavedText) => void;
     // Về trang Truyện.
     onstory: () => void;
     // Nằm trong hàng tab của trang Truyện: tên Truyện và lối về đã ở trên (phiếu P-F18).
@@ -113,11 +130,18 @@
     capture,
     onsend,
     onretry,
+    onopensaved,
     onstory,
     embedded = false,
     failure,
     memoryKey,
   }: Props = $props();
+
+  // Các việc của mục, ngoài các mã đã có ở `command`.
+  const OPEN_SAVED = "open_saved";
+  const RECORD = "record";
+  const BIND = "bind";
+  const RECONFIRM = "reconfirm";
 
   const TABS: readonly ProgressTab[] = ["chapters", "stock", "records"];
   const GROUPINGS: readonly ProgressGrouping[] = ["volume", "stage"];
@@ -157,22 +181,13 @@
       view.targets.length > 0,
   );
 
-  const volumeOptions = $derived([
-    { value: ALL, label: t("progress.filter.any_volume") },
-    ...view.volumes.map(({ volume_id }) => ({
-      value: volume_id,
-      label: volumeName(view.volumes, volume_id),
-    })),
-    ...(view.chapters.some((item) => item.volume_id === null)
-      ? [{ value: NO_VOLUME, label: t("progress.no_volume") }]
-      : []),
-  ]);
-  const stageOptions = $derived([
-    { value: ALL, label: t("progress.filter.any_stage") },
-    ...view.enabled_stages.map((stage) => ({
-      value: stage,
-      label: t(`progress.stage.${stage}`),
-    })),
+  const statusSegments = $derived([
+    {
+      value: ALL,
+      label: t("progress.filter.any_status"),
+      disabled: waiting,
+    },
+    { value: EDITED, label: t("progress.filter.edited"), disabled: waiting },
   ]);
   const targetOptions = $derived([
     { value: ALL, label: t("progress.filter.any_target") },
@@ -217,16 +232,8 @@
     view.targets.find((item) => item.target_id === id)?.name ?? "";
   const failedLabel = (chapterId: string): string | undefined =>
     failure?.chapters.includes(chapterId) ? failure.label : undefined;
-  // Kho đều đang Sẵn sàng đăng, còn Lần đăng là lịch sử: bộ lọc Nhãn chỉ có ở Theo Chương.
-  const matches = (chapter: ProgressChapter, targetId?: string): boolean =>
-    chapterMatches(
-      view,
-      chapter,
-      tab === "chapters" ? filter : { ...filter, stage: ALL },
-    ) &&
-    (targetId === undefined ||
-      filter.target === ALL ||
-      filter.target === targetId);
+  const atTarget = (targetId: string): boolean =>
+    filter.target === ALL || filter.target === targetId;
 
   // Số và tên ngắn của Chương ở danh sách; chưa đặt tên thì giữ cả câu có số để nhận ra.
   const nameInList = (chapter: ProgressChapter) => ({
@@ -240,19 +247,28 @@
       : waiting
         ? [fact, t("progress.pending")].filter(Boolean).join(" · ")
         : fact;
+  const openSaved = (saved: SavedText): RowAction => ({
+    id: OPEN_SAVED,
+    label: t("progress.open_version", { number: saved.version_no }),
+  });
+  // Lần đăng chưa gắn bản: «Mở bản» vẫn có mặt, mờ kèm lý do.
+  const openUnbound = () => ({
+    id: OPEN_SAVED,
+    label: t("progress.open_published"),
+    disabled: true,
+    detail: t("progress.open_unbound"),
+  });
   const searchText = ({ row: { number, name } }: Row): string =>
     foldVi(`${number ?? ""} ${name}`);
 
   function chapterRows(): Row[] {
     const waiting = new Set(pending.flatMap(chaptersOfAction));
     const list = view.chapters
-      .filter((chapter) => matches(chapter))
+      .filter((chapter) => chapterMatches(view, chapter, filter))
       .map((chapter): Row => {
-        const { live, ready, untargeted } = chapterStatus(
-          view,
-          chapter,
-          filter.target,
-        );
+        const status = chapterStatus(view, chapter, filter.target);
+        const { live, ready, untargeted } = status;
+        const edited = editedAfterPublished(view, chapter.chapter_id, status);
         const { label, mark: shownMark } = chapterLabels(
           view,
           chapter,
@@ -275,17 +291,35 @@
           ready && isUpdate(view, ready)
             ? versionNo(chapter, ready.revision_id)
             : null;
-        const sub = live
-          ? number
-            ? next
-              ? t("progress.sub.published_update", { number, next })
-              : t("progress.sub.published", { number })
-            : t("progress.sub.unbound")
-          : (untargeted ?? ready) && number
-            ? t(`progress.sub.${untargeted?.stage ?? "ready"}`, { number })
-            : number
-              ? t("progress.version", { number })
-              : t("progress.sub.no_revision");
+        const saved = live
+          ? savedText(chapter, live.revision_id, live.published_utc_ms)
+          : savedText(
+              chapter,
+              untargeted?.stage === "published" ? untargeted.revision_id : null,
+            );
+        const reopening = saved ? [openSaved(saved)] : [];
+        const unbound = live?.revision_id === null ? live : undefined;
+        const bindable =
+          publishing && unbound && !batched(unbound) ? unbound : undefined;
+        // Tình trạng của bản đã đăng cần nói ngay ở hàng, thay cho nhãn.
+        const news = next
+          ? live && !number
+            ? t("progress.sub.unbound_update", { next })
+            : t("progress.sub.published_update", { number: number ?? "", next })
+          : edited === "yes" && number
+            ? t("progress.sub.published_edited", { number })
+            : null;
+        const sub = news
+          ? news
+          : live
+            ? number
+              ? t("progress.sub.published", { number })
+              : t("progress.sub.unbound")
+            : (untargeted ?? ready) && number
+              ? t(`progress.sub.${untargeted?.stage ?? "ready"}`, { number })
+              : number
+                ? t("progress.version", { number })
+                : t("progress.sub.no_revision");
         const line = live
           ? number
             ? t("progress.detail.published", {
@@ -311,7 +345,7 @@
                       stage: t(`progress.stage.${label}`),
                     })
                   : t("progress.detail.unconfirmed");
-        const status = [label, shownMark]
+        const labels = [label, shownMark]
           .flatMap((stage) => (stage ? [t(`progress.stage.${stage}`)] : []))
           .join(" · ");
         const saving = waiting.has(chapter.chapter_id);
@@ -322,20 +356,21 @@
           chapter,
           ready: any ?? null,
           untargeted: mark,
+          saved,
           name: chapterName(chapter),
           row: {
             ...nameInList(chapter),
-            fact: withMark(next && live ? sub : status, saving, failed),
+            fact: withMark(news ?? labels, saving, failed),
             dot: {
               kind:
-                failed || next
+                failed || news
                   ? "active"
                   : shownMark
                     ? "done"
                     : label === "planned"
                       ? "planned"
                       : "none",
-              label: next && live && status ? status : sub,
+              label: news && labels ? labels : sub,
             },
           },
           group:
@@ -350,10 +385,19 @@
                     ? t(`progress.stage.${shownGroup}`)
                     : t("progress.no_stage"),
                 },
-          status,
+          status: labels,
           pending: saving,
           failed,
-          lines: [line],
+          lines: [
+            line,
+            ...(edited === "yes"
+              ? [t("progress.detail.edited")]
+              : unbound
+                ? [t("progress.detail.unbound_edited")]
+                : edited === "unknown"
+                  ? [t("progress.detail.unknown_edited")]
+                  : []),
+          ],
           version: sub,
           place: t("progress.place", {
             volume: volumeName(view.volumes, chapter.volume_id),
@@ -361,13 +405,25 @@
           }),
           ...(publishing && {
             action: {
+              id: RECORD,
               label: t("progress.record_command"),
               disabled: !canRecord,
             },
           }),
+          unbound: bindable,
+          others: bindable
+            ? [
+                {
+                  id: BIND,
+                  label: t("progress.bind_command"),
+                  disabled: !canRecord || newest === null,
+                },
+              ]
+            : [],
           opens: { kind: "record", chapter_id: chapter.chapter_id },
           menu: publishing
             ? [
+                ...(unbound ? [openUnbound()] : reopening),
                 {
                   id: "confirm",
                   label: t("progress.confirm_command"),
@@ -391,7 +447,7 @@
                     ]
                   : []),
               ]
-            : [],
+            : reopening,
         };
       });
     if (grouping === "volume") return list;
@@ -412,7 +468,7 @@
       const ready = view.readiness.find(
         (item) => item.chapter_id === chapter.chapter_id,
       );
-      if (!ready || !matches(chapter, ready.target_id)) return [];
+      if (!ready || !atTarget(ready.target_id)) return [];
       const number = versionNo(chapter, ready.revision_id) ?? "";
       const target = targetName(ready.target_id);
       const saving = waiting.has(ready.progress_id);
@@ -425,6 +481,15 @@
         view.targets.some(
           (item) => item.is_default && item.target_id === ready.target_id,
         );
+      const saved = savedText(chapter, ready.revision_id);
+      const edited = readyTarget(view, ready)?.edited_after_ready ?? "no";
+      const notes = [
+        ...(edited === "yes" ? [t("progress.stock.edited")] : []),
+        ...(chapter.stage === "writing" ? [t("progress.stock.rewriting")] : []),
+      ];
+      // Chương có nhiều phiên bản thì không đoán bản nào là bản mới: để tác giả chọn ở hộp.
+      const pickable = chapter.revisions.filter((r) => r.pickable !== false);
+      const fresh = pickable.length === 1 ? pickable[0] : undefined;
       return [
         {
           // Mỗi Chương có tối đa một mốc, và xác nhận lại thì vẫn là hàng này.
@@ -432,13 +497,14 @@
           chapter,
           ready,
           untargeted: null,
+          saved,
           name: chapterName(chapter),
           row: {
             ...nameInList(chapter),
-            fact: withMark(version, saving, failed),
+            fact: withMark(notes.join(" · ") || version, saving, failed),
             dot: {
-              kind: failed ? "active" : "done",
-              label: t("progress.stock.confirmed"),
+              kind: failed || notes.length > 0 ? "active" : "done",
+              label: notes.length > 0 ? version : t("progress.stock.confirmed"),
             },
           },
           group: { id: group, label: t(`progress.stock.group_${group}`) },
@@ -450,6 +516,13 @@
               target,
               language: languageName(view.language_tag),
             }),
+            ...notes,
+            // Mốc không còn mở được: nói rõ, không mở bản khác thay.
+            ...(saved
+              ? edited === "unknown"
+                ? [t("progress.stock.unknown_edited")]
+                : []
+              : [t("progress.detail.gone")]),
             ...(recordable
               ? []
               : [
@@ -465,10 +538,37 @@
           }),
           ...(publishing && {
             action: {
+              id: RECORD,
               label: t("progress.record_command"),
               disabled: !canRecord || !recordable,
             },
           }),
+          fresh: fresh?.revision_id,
+          others: [
+            ...(saved
+              ? [{ id: OPEN_SAVED, label: t("progress.stock.open") }]
+              : []),
+            ...(publishing && edited === "yes"
+              ? [
+                  {
+                    id: RECONFIRM,
+                    label: t(
+                      fresh
+                        ? "progress.stock.reconfirm"
+                        : "progress.stock.reconfirm_choose",
+                    ),
+                    disabled:
+                      !canRecord ||
+                      !recordable ||
+                      !pickable.some(
+                        ({ revision_id }) =>
+                          revision_id !== ready.revision_id &&
+                          canConfirm(view, chapter.chapter_id, revision_id),
+                      ),
+                  },
+                ]
+              : []),
+          ],
           opens: {
             kind: "record",
             chapter_id: chapter.chapter_id,
@@ -499,7 +599,7 @@
     );
     const list = newestFirst(view.records).flatMap((record): Row[] => {
       const chapter = recordChapter(view, record);
-      if (!chapter || !matches(chapter, record.target_id)) return [];
+      if (!chapter || !atTarget(record.target_id)) return [];
       return [recordRow(record, chapter, waiting.has(record.publication_id))];
     });
     // Nơi đăng theo thứ tự ở «Nơi đăng»; trong mỗi nơi, mới trước cũ sau.
@@ -509,6 +609,21 @@
     );
   }
 
+  // Lần gỡ mở lại bản của lần bị gỡ, nên mang ngày của lần đó.
+  const publishedAt = (record: PublicationRecord): number =>
+    record.record_kind === "unpublish"
+      ? (view.records.find(
+          (item) => item.publication_id === record.replaces_publication_id,
+        )?.published_utc_ms ?? record.published_utc_ms)
+      : record.published_utc_ms;
+
+  // Lần ghi theo lượt chưa gửi xong thì chưa có ID của lõi để sửa.
+  const batched = (record: PublicationRecord): boolean =>
+    pending.some(
+      (action) =>
+        action.kind === "record_many" && action.records.includes(record),
+    );
+
   function recordRow(
     record: PublicationRecord,
     chapter: ProgressChapter,
@@ -516,18 +631,18 @@
   ): Row {
     const removed = record.record_kind === "unpublish";
     // Bản của ngôn ngữ khác có thể không nằm trong các bản đã lưu của Chương.
-    const number = versionNo(chapter, recordRevision(view, record));
+    const revision = recordRevision(view, record);
+    const number = versionNo(chapter, revision);
+    const saved =
+      record.language_tag === data.language_tag
+        ? savedText(chapter, revision, publishedAt(record))
+        : null;
     const unbound = !removed && record.revision_id === null;
-    // Lần ghi theo lượt chưa gửi xong thì chưa có ID của lõi để sửa.
-    const batched = pending.some(
-      (action) =>
-        action.kind === "record_many" && action.records.includes(record),
-    );
     // Hộp sửa cần Chương trong mạch, nên Chương ở Lưu trữ chỉ đọc được.
     const archived = !view.chapters.includes(chapter);
     const editable =
       canRecord &&
-      !batched &&
+      !batched(record) &&
       !archived &&
       record.language_tag === data.language_tag;
     const target = targetName(record.target_id);
@@ -544,6 +659,7 @@
       chapter,
       ready: null,
       untargeted: null,
+      saved,
       name: chapterName(chapter),
       row: {
         ...nameInList(chapter),
@@ -573,28 +689,45 @@
               target,
               day: formatDay(record.published_utc_ms),
             }),
-        ...(removed && number
+        ...(removed && saved && number
           ? [t("progress.detail.removed", { number })]
           : []),
+        // Không mở được thì nói vì sao, không mở bản khác thay.
+        ...(saved || unbound || revision === null
+          ? []
+          : [
+              archived
+                ? t("progress.detail.archived")
+                : record.language_tag === data.language_tag
+                  ? t("progress.detail.gone")
+                  : t("progress.detail.other_language", {
+                      language: languageName(record.language_tag),
+                    }),
+            ]),
       ],
       version: number
         ? t("progress.version", { number })
         : t("progress.sub.unbound"),
       place,
       ...(record.published_link && { link: record.published_link }),
+      ...(saved && { action: openSaved(saved) }),
       ...(unbound && {
         action: {
+          id: BIND,
           label: t("progress.bind_command"),
           disabled:
             !editable ||
             !publishing ||
             !chapter.revisions.some((r) => r.pickable !== false),
         },
+        unbound: record,
       }),
+      others: [],
       opens: { kind: "bind", record },
       menu:
         publishing && !removed
           ? [
+              ...(unbound ? [openUnbound()] : []),
               {
                 id: "edit",
                 label: t("progress.edit_command"),
@@ -620,11 +753,13 @@
     filter = { ...filter, ...change };
   }
 
-  // Lựa chọn Nhãn đang ẩn ở hai danh sách kia thì giữ lại.
+  // Lựa chọn Tình trạng đang ẩn ở hai danh sách kia thì giữ lại.
   function clearFilter(): void {
     flushSync(() =>
       filterBy(
-        tab === "chapters" ? NO_FILTER : { ...NO_FILTER, stage: filter.stage },
+        tab === "chapters"
+          ? NO_FILTER
+          : { ...NO_FILTER, status: filter.status },
       ),
     );
     // Nút vừa bấm đã rời trang: về tiêu đề trước khi khung danh sách tự chọn một hàng.
@@ -642,6 +777,32 @@
 
   function command(row: Row, id: string): void {
     const { chapter_id } = row.chapter;
+    if (id === OPEN_SAVED) {
+      if (row.saved) onopensaved(row.saved);
+      return;
+    }
+    if (id === RECORD) {
+      dialog = row.opens;
+      return;
+    }
+    if (id === BIND) {
+      if (row.unbound) dialog = { kind: "bind", record: row.unbound };
+      return;
+    }
+    if (id === RECONFIRM) {
+      if (row.ready && row.fresh)
+        write({
+          kind: "confirm",
+          readiness: {
+            progress_id: globalThis.crypto.randomUUID(),
+            chapter_id,
+            target_id: row.ready.target_id,
+            revision_id: row.fresh,
+          },
+        });
+      else dialog = { kind: "confirm", chapter_id };
+      return;
+    }
     if ((id === "edit" || id === "void") && row.opens.kind === "bind") {
       dialog = { kind: id, record: row.opens.record };
       return;
@@ -695,15 +856,22 @@
     });
   }
 
-  // Lượt vừa ghi, giữ tới khi Hoàn tác, đóng thông báo hoặc rời trang.
+  // Lượt vừa ghi, giữ tới khi Hoàn tác, đóng thông báo hoặc rời trang. Lượt lỗi còn nằm trong hàng gửi thì vẫn giữ,
+  // để Thử lại ghi xong là Hoàn tác được; dải chỉ hiện khi đang gửi hoặc lõi đã ghi.
   type Batch = Extract<ProgressAction, { kind: "record_many" }>;
   let batch = $state.raw<Batch | null>(null);
+  let batchWritten = $state(false);
   let batchNote = $state("");
 
   // Lượt được gửi ngay, không chờ thông báo đóng: Hoàn tác là bỏ cả lượt ở lõi.
-  function sendNow(action: ProgressAction): Promise<void> {
+  function sendNow(
+    action: ProgressAction,
+    onsettled?: (written: boolean) => void,
+  ): Promise<void> {
     const fallback = onsend;
-    const send = capture?.(action) ?? (() => fallback!(action));
+    const send =
+      capture?.(action, onsettled) ??
+      (() => fallback!(action).then(() => onsettled?.(true)));
     flush();
     pending = [...pending, action];
     // Việc của thông báo vừa đóng vào hàng gửi ở vi tác vụ kế, và phải đứng trước.
@@ -716,15 +884,13 @@
 
   function writeMany(action: Batch): void {
     batch = action;
+    batchWritten = false;
     batchNote = "";
-    void sendNow(action).finally(() => {
+    void sendNow(action, (written) => {
+      if (batch !== action) return;
+      batchWritten = written;
       // Lõi không nhận lượt này thì không còn gì để hoàn tác.
-      if (
-        batch === action &&
-        changedSince(view.records, action.records).length ===
-          action.records.length
-      )
-        batch = null;
+      if (!written) batch = null;
     });
   }
 
@@ -780,20 +946,12 @@
 
 {#snippet tools()}
   <div class="tools">
-    <Dropdown
-      label={t("progress.filter.volume")}
-      options={volumeOptions}
-      value={filter.volume}
-      disabled={waiting}
-      onchange={(volume: string) => filterBy({ volume })}
-    />
     {#if tab === "chapters"}
-      <Dropdown
-        label={t("progress.filter.stage")}
-        options={stageOptions}
-        value={filter.stage}
-        disabled={waiting}
-        onchange={(stage: string) => filterBy({ stage })}
+      <SegmentedControl
+        label={t("progress.filter.status")}
+        options={statusSegments}
+        value={filter.status}
+        onchange={(status: string) => filterBy({ status })}
       />
     {/if}
     {#if publishing && view.targets.length > 1}
@@ -834,7 +992,8 @@
 {/snippet}
 
 {#snippet list()}
-  {#if view.chapters.length === 0}
+  <!-- Mọi Chương đều ở Lưu trữ thì lần đăng của chúng vẫn phải đọc được. -->
+  {#if view.chapters.length === 0 && view.records.length === 0}
     <EmptyState
       title={t("progress.first.title")}
       description={t("progress.first.text")}
@@ -856,7 +1015,8 @@
           filter={(item: Row, query: string) =>
             searchText(item).includes(foldVi(query))}
           onprimary={(item: Row) => {
-            if (item.action && !item.action.disabled) dialog = item.opens;
+            if (item.action && !item.action.disabled)
+              command(item, item.action.id);
           }}
           title={({ name }: Row) => name}
         >
@@ -887,7 +1047,13 @@
                 {/snippet}
               </EmptyState>
             {:else}
-              <EmptyState title={t(`progress.empty.${tab}`)} />
+              <EmptyState
+                title={t(
+                  tab === "chapters"
+                    ? "progress.first.title"
+                    : `progress.empty.${tab}`,
+                )}
+              />
             {/if}
           {/snippet}
           {#snippet readerHead(item: Row)}
@@ -897,28 +1063,34 @@
                 <span class="failed">{t("progress.not_saved")}</span>
               {/if}
             </span>
-            {#if item.failed}
-              <Button label={item.failed} onclick={onretry} />
-            {/if}
-            {#if item.action}
-              <Button
-                label={item.action.label}
-                variant="primary"
-                disabled={item.action.disabled}
-                onclick={() => (dialog = item.opens)}
-              />
-            {/if}
-            {#if item.menu.length > 0}
-              <MenuButton
-                items={item.menu}
-                label={t("progress.more", { name: item.name })}
-                onselect={(id: string) => command(item, id)}
-              >
-                <svg class="dots" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M6 12h.01M12 12h.01M18 12h.01" />
-                </svg>
-              </MenuButton>
-            {/if}
+            <div class="actions">
+              {#if item.failed}
+                <Button label={item.failed} onclick={onretry} />
+              {/if}
+              {#if item.action}
+                {@const { id, label, disabled } = item.action}
+                <Button
+                  {label}
+                  variant="primary"
+                  {disabled}
+                  onclick={() => command(item, id)}
+                />
+              {/if}
+              {#each item.others as { id, label, disabled } (id)}
+                <Button {label} {disabled} onclick={() => command(item, id)} />
+              {/each}
+              {#if item.menu.length > 0}
+                <MenuButton
+                  items={item.menu}
+                  label={t("progress.more", { name: item.name })}
+                  onselect={(id: string) => command(item, id)}
+                >
+                  <svg class="dots" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 12h.01M12 12h.01M18 12h.01" />
+                  </svg>
+                </MenuButton>
+              {/if}
+            </div>
           {/snippet}
           {#snippet reader(item: Row)}
             <ProgressRow row={item} />
@@ -991,7 +1163,7 @@
       {#if warning && !unread}
         <div class="notice-slot">{@render warning()}</div>
       {/if}
-      {#if batch}
+      {#if batch && (batchWritten || pending.includes(batch))}
         <div class="off" role="status">
           <span>
             {t("progress.many.done", {
@@ -1186,10 +1358,18 @@
   }
 
   /* `.ls-ph > span`: chữ phụ chiếm phần còn lại, đẩy nút sang phải. */
+  /* Đầu trang đọc hẹp thì các nút xuống dòng, chữ tình trạng vẫn đọc được. */
   .status {
     flex: 1;
-    min-inline-size: 0;
+    min-inline-size: calc(var(--space-8) * 2);
     overflow-wrap: anywhere;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
   }
 
   .failed {

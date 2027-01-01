@@ -144,7 +144,7 @@ pub struct EdResumeGetRes {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct LostArchiveItem {
-    /// `volume`, `chapter` hay `doc`, như `VaultArchiveItem.item_kind`.
+    /// `story`, `volume`, `chapter` hay `doc`, như `VaultArchiveItem.item_kind`.
     pub kind: String,
     pub id: Uuid,
 }
@@ -546,9 +546,13 @@ fn space_resume(
 
 /// Điều kiện «Chương chứa Doc này còn đang dùng» cho câu đọc nhiều Doc. Lưu trữ Chương hay Quyển chỉ đánh dấu ở
 /// Chương, không ở Doc của nó, nên chỉ xem `doc.lifecycle` là chưa đủ (P-F20). Doc ngoài Chương luôn qua.
+/// Cất cả Truyện chỉ đánh dấu ở Truyện, nên xét luôn phạm vi của ngữ cảnh (P-G31).
 fn chapter_in_use(context_id: &str, doc_id: &str) -> String {
     format!(
-        "NOT EXISTS (
+        "EXISTS (
+            SELECT 1 FROM contexts AS place JOIN objects AS scope ON scope.object_id = place.scope_id
+            WHERE place.context_id = {context_id} AND scope.lifecycle = 'active' AND scope.presence = 'present')
+         AND NOT EXISTS (
             SELECT 1 FROM chapter_docs AS held JOIN objects AS chapter ON chapter.object_id = held.chapter_id
             WHERE held.context_id = {context_id} AND held.doc_id = {doc_id}
               AND NOT (chapter.lifecycle = 'active' AND chapter.presence = 'present'))"
@@ -556,11 +560,26 @@ fn chapter_in_use(context_id: &str, doc_id: &str) -> String {
 }
 
 /// Mục gốc của lượt lưu trữ đang giữ Doc hoặc Chương của nó, khi trang Lưu trữ có hàng cho mục đó (cùng điều kiện
-/// với `vault_archive_list`). Chương đứng trước vì hàng của Chương mới là thứ tác giả đã cất.
+/// với `vault_archive_list`). Chương đứng trước vì hàng của Chương mới là thứ tác giả đã cất. Cả Truyện ở Lưu trữ thì
+/// trả Truyện, vì phải lấy lại Truyện trước mọi mục bên trong.
 fn find_archive_item(
     conn: &Connection,
     target: DocTarget,
 ) -> Result<Option<LostArchiveItem>, AppError> {
+    let story = conn
+        .query_row(
+            "SELECT scope.object_id FROM contexts JOIN objects AS scope ON scope.object_id = contexts.scope_id
+             WHERE contexts.context_id = ?1 AND scope.lifecycle = 'archived' AND scope.presence = 'present'",
+            [target.context_id.to_bytes()],
+            |row| row.get(0).map(Uuid::from_bytes),
+        )
+        .optional()?;
+    if let Some(id) = story {
+        return Ok(Some(LostArchiveItem {
+            kind: "story".into(),
+            id,
+        }));
+    }
     Ok(conn
         .query_row(
             "SELECT root.kind, root.object_id

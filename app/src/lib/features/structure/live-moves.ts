@@ -19,6 +19,7 @@ export interface StoryRead {
   readonly stamp: string | null;
   // Trống khi chưa đọc được, kèm lỗi (phiếu P-E11).
   readonly stages: LibChapterStagesGetRes | null;
+  readonly first_chapter_no: number;
   readonly stages_error: unknown;
 }
 

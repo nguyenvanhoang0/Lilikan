@@ -179,6 +179,49 @@ test("P-F57 case 6: a lost reply sends the same batch again", async ({
   await expect(button(page, "Hoàn tác cả lượt")).toBeVisible();
 });
 
+for (const code of ["db.disk_full", "op.timeout"])
+  test(`P-F57 case 6: a batch written by «Thử lại» after ${code} can still be undone`, async ({
+    page,
+  }) => {
+    const titles = await open(page);
+    for (const call of [1, 2])
+      await ipc(page).fail("pubRecordAddMany", call, code);
+    await openMany(page, titles);
+    await button(dialog(page), "Ghi 3 lần đăng").click();
+    const alert = page.getByRole("alert");
+    await expect(alert).toBeVisible();
+    // Chưa ghi được gì thì không nói «Đã ghi».
+    await expect(page.getByText("Đã ghi 3 lần đăng")).toHaveCount(0);
+    await button(alert, "Thử lại").click();
+    await expect(page.getByText("Đã ghi 3 lần đăng ở Blog.")).toBeVisible();
+    await button(page, "Hoàn tác cả lượt").click();
+    const [sent] = await requests(page, "pubRecordAddMany");
+    await expect
+      .poll(async () => (await requests(page, "pubRecordVoid"))[0]?.pick)
+      .toEqual({ kind: "batch", id: sent.op_id });
+  });
+
+// Kề bên: Thử lại mà lõi từ chối hẳn thì lượt không còn, không có gì để hoàn tác.
+test("P-F57 case 6: a batch refused on «Thử lại» leaves nothing to undo", async ({
+  page,
+}) => {
+  const titles = await open(page);
+  for (const [call, code] of [
+    [1, "db.disk_full"],
+    [2, "db.disk_full"],
+    [3, "input.invalid"],
+  ])
+    await ipc(page).fail("pubRecordAddMany", call, code);
+  await openMany(page, titles);
+  await button(dialog(page), "Ghi 3 lần đăng").click();
+  const alert = page.getByRole("alert");
+  await button(alert, "Thử lại").click();
+  await button(alert, "Tiếp tục").click();
+  await expect(alert).toHaveCount(0);
+  await expect(button(page, "Ghi nhiều Chương đã đăng…")).toBeEnabled();
+  await expect(button(page, "Hoàn tác cả lượt")).toHaveCount(0);
+});
+
 test("P-F57 case 6b: a batch changed since is not half undone", async ({
   page,
 }) => {

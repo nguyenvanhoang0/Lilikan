@@ -7,7 +7,7 @@ use crate::{
     },
     foundation::n1_vault::storage::{DbFile, Vault},
 };
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -71,8 +71,13 @@ pub struct LibDraftToChapterRes {
 }
 
 use super::{
-    ReviewTarget, ReviewTitles, draft_order::MANUAL_ORDER, draft_placement::require_draft_volume,
-    review_titles, storage::require_active, story::default_shelf_page_size, update::invalid_field,
+    ReviewTarget, ReviewTitles,
+    draft_order::MANUAL_ORDER,
+    draft_placement::require_draft_volume,
+    review_titles,
+    storage::{require_active, require_scope_in_use},
+    story::default_shelf_page_size,
+    update::invalid_field,
     volume_lifecycle::invalidate_volume_undo_placement,
 };
 use crate::foundation::n4_versions;
@@ -92,6 +97,12 @@ pub fn lib_draft_list(vault: &Vault, req: LibDraftListReq) -> Result<LibDraftLis
     }
     vault.read(DbFile::Workspace, |db| {
         require_active(db, req.context_id.0, "context")?;
+        let scope: uuid::Uuid = db.query_row(
+            "SELECT scope_id FROM contexts WHERE context_id=?1",
+            [req.context_id.to_bytes()],
+            |row| row.get(0).map(uuid::Uuid::from_bytes),
+        )?;
+        require_scope_in_use(db, scope)?;
         if let Some(volume) = req.volume_id {
             require_draft_volume(db, req.context_id, volume)?;
         }
@@ -190,9 +201,15 @@ pub(crate) fn target_first_lines(
 }
 
 use super::{
-    chapter::{LibChapterCreateReq, insert_chapter, key_after, link_main_doc, read_chapters},
+    chapter::{
+        LibChapterCreateReq, insert_chapter, key_after, key_at_volume_end, link_main_doc,
+        read_chapters,
+    },
     storage::creation_recorded,
     structure::{Change, record_changes},
+    translation_places::{
+        DraftBecameChapter, DraftChapterHook, chapter_of_doc, translation_conflict,
+    },
 };
 use serde_json::json;
 
@@ -202,6 +219,17 @@ pub fn lib_draft_to_chapter(
     vault: &Vault,
     req: LibDraftToChapterReq,
     now: UtcMs,
+) -> Result<LibDraftToChapterRes, AppError> {
+    lib_draft_to_chapter_with_hooks(vault, req, now, &[])
+}
+
+/// [`lib_draft_to_chapter`] kèm các mô-đun giữ bản dịch: bản dịch của Bản thảo vào Chương cùng giao dịch.
+/// Bản thảo đang là bản dịch trả `conflict.state` với lý do `translation` ở `doc_id`.
+pub fn lib_draft_to_chapter_with_hooks(
+    vault: &Vault,
+    req: LibDraftToChapterReq,
+    now: UtcMs,
+    hooks: &[&dyn DraftChapterHook],
 ) -> Result<LibDraftToChapterRes, AppError> {
     vault.write(DbFile::Workspace, |tx| {
         let context = req.context_id;
@@ -227,14 +255,16 @@ pub fn lib_draft_to_chapter(
             }
             return Err(AppError::new("conflict.state"));
         }
-        if recorded
-            || tx.query_row(
-                "SELECT EXISTS(SELECT 1 FROM chapter_docs WHERE context_id=? AND doc_id=?)",
-                params![ctx, doc],
-                |row| row.get::<_, bool>(0),
-            )?
-        {
+        let place = chapter_of_doc(tx, context, req.doc_id)?;
+        if recorded || matches!(place, Some((_, false))) {
             return Err(AppError::new("conflict.state"));
+        }
+        let mut is_translation = place.is_some();
+        for hook in hooks {
+            is_translation |= hook.is_translation(tx, context, req.doc_id)?;
+        }
+        if is_translation {
+            return Err(translation_conflict("doc_id".into()));
         }
         if let Some(volume) = req.volume_id {
             require_draft_volume(tx, context, volume)?;
@@ -256,7 +286,7 @@ pub fn lib_draft_to_chapter(
             )
             .optional()?
             .ok_or_else(|| invalid_field("doc_id"))?;
-        let sort_key = placement_key(tx, req)?;
+        let sort_key = placement_key(tx, req, story)?;
         let create = LibChapterCreateReq {
             op_id: req.op_id,
             story_id: story,
@@ -265,28 +295,58 @@ pub fn lib_draft_to_chapter(
         };
         insert_chapter(tx, create, context, &title, &sort_key, now)?;
         // Hai loại vị trí loại trừ nhau ngay khi INSERT, không chỉ lúc commit.
-        tx.execute(
-            "DELETE FROM doc_placements WHERE context_id=? AND doc_id=?",
-            params![ctx, doc],
-        )?;
-        invalidate_volume_undo_placement(tx, context, req.doc_id.0)?;
+        leave_draft_place(tx, context, req.doc_id, true)?;
         link_main_doc(tx, context, chapter_id, req.doc_id)?;
-        crate::foundation::n3_editor::clear_chapter_doc_title(tx, req.doc_id)?;
+        let joined = DraftBecameChapter {
+            op_id: req.op_id,
+            context_id: context,
+            chapter_id,
+            doc_id: req.doc_id,
+            now,
+        };
+        let mut translations = Vec::new();
+        for hook in hooks {
+            translations.extend(hook.apply(tx, &joined)?);
+        }
+        let mut after = json!({
+            "context_id": context, "chapter_id": chapter_id, "volume_id": req.volume_id,
+            "sort_key": sort_key, "role_code": "main", "after_chapter_id": req.after_chapter_id
+        });
+        // Chỗ cũ của từng bản dịch, để lượt hoàn tác trả được cả bộ.
+        if !translations.is_empty() {
+            after["translations"] = json!(translations);
+        }
         let change = Change {
             object_id: req.doc_id.0,
             kind: "doc",
             before: Some(json!({
                 "context_id": context, "volume_id": volume, "sort_key": key, "title": title
             })),
-            after: Some(json!({
-                "context_id": context, "chapter_id": chapter_id, "volume_id": req.volume_id,
-                "sort_key": sort_key, "role_code": "main", "after_chapter_id": req.after_chapter_id
-            })),
+            after: Some(after),
             neighbors: None,
         };
         record_changes(tx, req.op_id, context, "chapter_from_doc", &[change], now)?;
         Ok(LibDraftToChapterRes { chapter_id })
     })
+}
+
+/// Bỏ chỗ đứng trực tiếp của Bản thảo ngay trước khi Doc thành nội dung Chương, trong giao dịch của bên gọi.
+/// Doc chính (`is_main`) để lại tên trống vì tên từ đó nằm ở Chương. Doc vắng trả `notfound.object`.
+pub(in crate::foundation) fn leave_draft_place(
+    tx: &Transaction<'_>,
+    context: ContextId,
+    doc: DocId,
+    is_main: bool,
+) -> Result<(), AppError> {
+    tx.execute(
+        "DELETE FROM doc_placements WHERE context_id=? AND doc_id=?",
+        params![context.to_bytes(), doc.to_bytes()],
+    )?;
+    invalidate_volume_undo_placement(tx, context, doc.0)?;
+    if is_main {
+        crate::foundation::n3_editor::clear_chapter_doc_title(tx, doc)?;
+    }
+    Ok(())
 }
 
 // Một Chương tạo trắng cũng dùng op_id làm ID. Phải đối chiếu cả loại lượt và đích.
@@ -309,8 +369,15 @@ fn replay(db: &Connection, req: LibDraftToChapterReq) -> Result<Option<bool>, Ap
         .optional()?)
 }
 
-fn placement_key(db: &Connection, req: LibDraftToChapterReq) -> Result<String, AppError> {
+fn placement_key(
+    db: &Connection,
+    req: LibDraftToChapterReq,
+    story_id: StoryId,
+) -> Result<String, AppError> {
     let chapters = read_chapters(db, req.context_id)?;
+    if let (Some(volume_id), None) = (req.volume_id, req.after_chapter_id) {
+        return key_at_volume_end(db, (story_id, req.context_id), volume_id, &chapters);
+    }
     let mut same = chapters.iter().filter(|ch| ch.volume_id == req.volume_id);
     let previous = match req.after_chapter_id {
         Some(id) => Some(

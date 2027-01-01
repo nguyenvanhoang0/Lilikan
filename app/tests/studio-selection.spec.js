@@ -1,6 +1,7 @@
 // Dọn Soạn thảo, thanh nổi và menu chuột phải (phiếu P-F03), trên bộ lệnh mẫu. Tên ca: «1.n» là Bảng ca đầu,
 // «2.n» là Bảng ca của Phần 2.
 import { expect, test } from "@playwright/test";
+import { clipboardText } from "./support/clipboard.js";
 import { paperName } from "./support/paper-name.js";
 
 const SCENE = "Tạo cảnh từ vùng chọn…";
@@ -190,7 +191,7 @@ test.describe("1 · dọn Soạn thảo", () => {
         hasText: "Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được.",
       }),
     ).toHaveCount(1);
-    await expect(page.getByText("chỉ để đọc ở khung này")).toHaveCount(0);
+    await expect(page.getByText("chỉ đọc ở khung này")).toHaveCount(0);
   });
 
   test("1.2 dim format buttons say why and still take the focus", async ({
@@ -198,15 +199,16 @@ test.describe("1 · dọn Soạn thảo", () => {
   }) => {
     await openChapter(page);
     const bold = button(formatBar(page), "Đậm");
-    await expect(bold).toHaveAttribute("title", "Đậm (Ctrl+B)");
+    await expect(bold).toHaveAccessibleDescription("Đậm (Ctrl+B)");
     await page.keyboard.press("Control+t");
     await expect(bold).toHaveAttribute("aria-disabled", "true");
-    await expect(bold).toHaveAttribute(
-      "title",
+    await expect(bold).toHaveAccessibleDescription(
       "Đậm (Ctrl+B) · Quyền sửa đang ở khung khác",
     );
     await reopen(page, "vault=read-only");
-    await expect(bold).toHaveAttribute("title", "Đậm (Ctrl+B) · Kho chỉ đọc");
+    await expect(bold).toHaveAccessibleDescription(
+      "Đậm (Ctrl+B) · Kho chỉ đọc",
+    );
     await bold.focus();
     await expect(bold).toBeFocused();
   });
@@ -460,7 +462,7 @@ test.describe("2 · thanh nổi và menu chuột phải", () => {
         .allTextContents();
       expect(names.map((name) => name.trim())).toEqual([
         "Cắt",
-        "Chép",
+        "Sao chép",
         "Dán",
         "Đậm",
         "Nghiêng",
@@ -607,8 +609,8 @@ test.describe("2 · thanh nổi và menu chuột phải", () => {
     await text(side).click();
     await select(side, [1, 0], [1, 6]);
     await expect(bar(page).getByRole("button")).toHaveCount(1);
-    await button(bar(page), "Chép").click();
-    const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+    await button(bar(page), "Sao chép").click();
+    const clipboard = () => clipboardText(page);
     await expect.poll(clipboard).toBe("Lá thư");
     // Hết vùng chọn thì thanh hết; bôi lại đúng chỗ cũ thì hiện lại.
     await page.evaluate(() => getSelection().removeAllRanges());
@@ -619,7 +621,7 @@ test.describe("2 · thanh nổi và menu chuột phải", () => {
     await select(side, [2, 0], [2, 3]);
     await rightClick(page, side, 2, 1);
     await expect(menu(page).locator('[role^="menuitem"]')).toHaveCount(1);
-    await menuItem(page, "Chép").click();
+    await menuItem(page, "Sao chép").click();
     await expect.poll(clipboard).toBe("Mực");
 
     await side.locator("[data-frame-body]").focus();
@@ -684,7 +686,9 @@ test.describe("2 · thanh nổi và menu chuột phải", () => {
     await page.keyboard.press("Shift+F10");
     await menuItem(page, "Dán").click();
     await expect(
-      page.getByText("Máy không cho đọc clipboard. Bấm Ctrl+V để dán."),
+      page.getByText(
+        "Máy không cho Lilikan lấy chữ vừa sao chép. Bấm Ctrl+V để dán.",
+      ),
     ).toBeVisible();
     expect(await lines(page)).toEqual(LINES);
   });

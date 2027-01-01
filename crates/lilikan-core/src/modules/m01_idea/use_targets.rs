@@ -11,6 +11,7 @@ use crate::{
         id::{ContextId, DocId, StoryId},
     },
     contracts::timeline::v1::{SceneGetRequest, TimelineProvider},
+    foundation::n2_library::chapter_no_sql,
 };
 
 /// Trần một lô của `scene_get` (hợp đồng timeline.v1).
@@ -37,10 +38,7 @@ pub(super) fn read_linked(
             WHERE w.idea_id = ?1 AND w.detached_utc_ms IS NULL
          ), numbered AS MATERIALIZED (
             SELECT p.context_id, c.chapter_id,
-                   CASE k.numbering
-                     WHEN 'main_seq' THEN COUNT(*) FILTER (WHERE k.numbering = 'main_seq') OVER story
-                     WHEN 'own_seq' THEN COUNT(*) OVER kind
-                   END AS chapter_no
+                   {chapter_no} AS chapter_no
             FROM chapter_placements p
             JOIN chapters c ON c.chapter_id = p.chapter_id
             JOIN chapter_kinds k ON k.story_id = c.story_id AND k.kind_id = c.kind_id
@@ -54,7 +52,9 @@ pub(super) fn read_linked(
             WINDOW story AS (PARTITION BY p.context_id ORDER BY p.sort_key, c.chapter_id),
                    kind AS (PARTITION BY p.context_id, c.kind_id ORDER BY p.sort_key, c.chapter_id)
          )
-         SELECT u.use_id, u.target_id, u.target_kind, u.use_code, o.presence, o.lifecycle,
+         SELECT u.use_id, u.target_id, u.target_kind, u.use_code, o.presence,
+                -- Cất cả Truyện không đổi trạng thái của Chương, cảnh bên trong (P-G31).
+                CASE WHEN scope.lifecycle = 'archived' THEN 'archived' ELSE o.lifecycle END,
                 COALESCE(c.title, d.title), n.chapter_no, s.story_id, s.title, u.context_id,
                 CASE u.target_kind
                   WHEN 'chapter' THEN (
@@ -70,11 +70,13 @@ pub(super) fn read_linked(
          FROM linked u
          JOIN contexts x ON x.context_id = u.context_id
          LEFT JOIN stories s ON s.story_id = x.scope_id
+         LEFT JOIN objects scope ON scope.object_id = x.scope_id
          LEFT JOIN objects o ON o.object_id = u.target_id AND o.kind = u.target_kind
          LEFT JOIN chapters c ON u.target_kind = 'chapter' AND c.chapter_id = u.target_id
          LEFT JOIN docs d ON u.target_kind = 'doc' AND d.doc_id = u.target_id
          LEFT JOIN numbered n ON n.context_id = u.context_id AND n.chapter_id = u.target_id
-         ORDER BY u.created_utc_ms, u.use_id"
+         ORDER BY u.created_utc_ms, u.use_id",
+        chapter_no = chapter_no_sql!("c.story_id")
     ))?;
     let mut items = statement
         .query_map([idea_id.as_bytes()], |row| {

@@ -32,6 +32,8 @@ export const SAMPLE_KINDS: readonly ChapterKindRow[] = [
 export interface SampleMark extends ProgressRow {
   chapter_id: ChapterId;
   revoked_utc_ms: number | null;
+  // Mã lượt đặt nhãn nhiều Chương, trống ở nhãn đặt lẻ.
+  batch_id?: string;
 }
 
 export interface SampleGather {
@@ -96,8 +98,12 @@ export function sampleStamp(chapters: readonly Chapter[]): string {
   );
 }
 
-// Số Chương theo loại: dãy chính đếm chung, loại có dãy riêng đếm riêng, loại không đánh số thì trống.
-export function sampleNumbers(chapters: readonly Chapter[]): (number | null)[] {
+// Số Chương theo loại: dãy chính đếm chung từ số đầu của Truyện, loại có dãy riêng đếm riêng từ 1, loại không đánh số
+// thì trống.
+export function sampleNumbers(
+  chapters: readonly Chapter[],
+  first: number,
+): (number | null)[] {
   const counts = new Map<string, number>();
   return chapters.map(({ kind_id }) => {
     const rule = SAMPLE_KINDS.find((kind) => kind.kind_id === kind_id);
@@ -105,7 +111,7 @@ export function sampleNumbers(chapters: readonly Chapter[]): (number | null)[] {
     const sequence = rule.numbering === "main_seq" ? "main" : `own/${kind_id}`;
     const number = (counts.get(sequence) ?? 0) + 1;
     counts.set(sequence, number);
-    return number;
+    return sequence === "main" ? first - 1 + number : number;
   });
 }
 
@@ -174,6 +180,7 @@ export function confirmMark(
   marks: SampleMark[],
   req: LibProgressConfirmReq,
   saved: number | null,
+  batch?: string,
 ): void {
   // Mỗi lượt một mili-giây khác nhau, để nhãn đang hiện là lượt sau cùng.
   const now = Math.max(
@@ -197,6 +204,7 @@ export function confirmMark(
     revoked_utc_ms: null,
     language_tag: req.language_tag,
     revision_saved_utc_ms: saved,
+    ...(batch === undefined ? {} : { batch_id: batch }),
   });
 }
 

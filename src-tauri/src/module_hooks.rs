@@ -3,19 +3,23 @@
 
 use lilikan_core::{
     common::{UtcMs, error::AppError, id::ContextId},
-    contracts::{doc_language::DocLanguageHook, scene_change::SceneChangeHook},
+    contracts::{
+        doc_language::DocLanguageHook, scene_change::SceneChangeHook, text_move::TextMoveHook,
+    },
     foundation::{
         n1_vault::storage::{DbFile, Vault},
-        n2_library::{DraftMoveHook, NarrativeChangeHook, VolumeLifecycleHook},
+        n2_library::{DraftChapterHook, DraftMoveHook, NarrativeChangeHook, VolumeLifecycleHook},
+        n4_versions::VersionHook,
     },
     modules::{
-        m01_idea::{IdeaDraftMoves, IdeaVolumeLifecycle},
-        m02_wiki::WikiVolumeLifecycle,
-        m04_tl::{TimelineReadProvider, TimelineVolumeLifecycle},
+        m01_idea::{IdeaDraftMoves, IdeaTextMove, IdeaVolumeLifecycle},
+        m02_wiki::{WikiTextMove, WikiVolumeLifecycle},
+        m03_rel::{RelationTextMove, RelationsShift},
+        m04_tl::{TimelineReadProvider, TimelineTextMove, TimelineVolumeLifecycle},
         m05_cal::{SceneTimeReviews, refresh_scene_time_reviews},
-        m06_prop::PropositionPlaces,
-        m07_facts::FactsShift,
-        m10_tr::TranslationLinks,
+        m06_prop::{PropositionPlaces, PropositionTextMove},
+        m07_facts::{FactsShift, FactsTextMove},
+        m10_tr::{TranslationLinks, TranslationPlaces, TranslationTextMove, TranslationVersions},
     },
 };
 
@@ -27,6 +31,7 @@ const PROPOSITIONS: PropositionPlaces<'static, TimelineReadProvider> = Propositi
     hide: None,
 };
 const FACTS: FactsShift<'static> = FactsShift(&TimelineReadProvider);
+const RELATIONS: RelationsShift<'static> = RelationsShift(&TimelineReadProvider);
 const SCENE_TIMES: SceneTimeReviews<'static> = SceneTimeReviews(&TimelineReadProvider);
 
 /// Phần giữ cảnh dự kiến, ý tưởng và hồ sơ Wiki trong Quyển. Lệnh xóa, lưu trữ, hoàn tác và xem trước Quyển dùng chung.
@@ -42,10 +47,23 @@ pub(crate) const VOLUME: &[&dyn VolumeLifecycleHook] = &[
 /// không có ở đây mà còn dữ liệu gắn với bản đó thì lượt dời bị từ chối.
 pub(crate) const DRAFT_MOVE: &[&dyn DraftMoveHook] = &[&IdeaDraftMoves];
 
+/// Mô-đun chuyển dữ liệu theo chữ khi một Chương được chia (P-A99). Chạy cả khi mô-đun tắt, để bật lại không
+/// mất neo.
+pub(crate) const TEXT_MOVE: &[&dyn TextMoveHook] = &[
+    &IdeaTextMove,
+    &WikiTextMove,
+    &RelationTextMove,
+    &TimelineTextMove,
+    &PropositionTextMove,
+    &FactsTextMove,
+    &TranslationTextMove,
+];
+
 /// Mô-đun nghe dãy Chương đang được kể đổi.
 pub(crate) const NARRATIVE: &[&dyn NarrativeChangeHook] = &[
     &PROPOSITIONS,
     &FACTS,
+    &RELATIONS,
     &SCENE_TIMES,
     #[cfg(test)]
     &Probe,
@@ -55,6 +73,7 @@ pub(crate) const NARRATIVE: &[&dyn NarrativeChangeHook] = &[
 pub(crate) const SCENE: &[&dyn SceneChangeHook] = &[
     &PROPOSITIONS,
     &FACTS,
+    &RELATIONS,
     &SCENE_TIMES,
     #[cfg(test)]
     &Probe,
@@ -62,6 +81,12 @@ pub(crate) const SCENE: &[&dyn SceneChangeHook] = &[
 
 /// Mô-đun được hỏi trước khi đổi ngôn ngữ của một Doc.
 pub(crate) const DOC_LANGUAGE: &[&dyn DocLanguageHook] = &[&TranslationLinks];
+
+/// Mô-đun đưa bản dịch theo Bản thảo vừa thành Chương.
+pub(crate) const DRAFT_CHAPTER: &[&dyn DraftChapterHook] = &[&TranslationPlaces];
+
+/// Mô-đun chép dữ liệu của phiên bản sang phiên bản mới sao từ nó.
+pub(crate) const VERSION: &[&dyn VersionHook] = &[&TranslationVersions];
 
 /// Tính lại một ngữ cảnh chính của Truyện khi không có lời báo nào, trong một giao dịch.
 /// Lỗi của một mô-đun quay lui cả ngữ cảnh. Chạy lại khi không có gì đổi thì không ghi.
@@ -71,6 +96,7 @@ pub(crate) fn recheck(vault: &Vault, context: ContextId, now: UtcMs) -> Result<(
     vault.write(DbFile::Workspace, |tx| {
         PROPOSITIONS.recalculate(tx, context, None, now)?;
         FACTS.recalculate(tx, context, now)?;
+        RELATIONS.recalculate(tx, context, now)?;
         refresh_scene_time_reviews(tx, &TimelineReadProvider, context, now)
     })
 }

@@ -1,6 +1,8 @@
 // Quy tắc của màn Tiến độ (phiếu P-B73): nhãn của Chương, lần đăng gần nhất, kho sẵn sàng, bộ lọc và ngày đăng.
 // Không giữ trạng thái và không có chữ giao diện.
 
+import type { EditedSince } from "../../types/gen/EditedSince";
+
 export type StageCode =
   "planned" | "writing" | "draft_done" | "edited" | "ready" | "published";
 export type RecordKind = "publish" | "unpublish" | "republish";
@@ -83,6 +85,25 @@ export interface PublicationRecord {
   };
 }
 
+// Một bản đã lưu cần mở ở khung chỉ đọc của Soạn thảo (phiếu P-F46).
+export interface SavedText {
+  readonly doc_id: string;
+  readonly revision_id: string;
+  readonly version_no: number;
+  // Có khi mở từ một lần đăng.
+  readonly published_utc_ms?: number;
+}
+
+// Một Chương ở một nơi đăng, do lõi so bản đang viết với bản đã đăng và bản đã xác nhận. `target_id` trống là mốc
+// không đích, hoặc Đăng kỳ đang tắt.
+export interface ChapterTarget {
+  readonly chapter_id: string;
+  readonly target_id: string | null;
+  readonly edited_after_published: EditedSince;
+  readonly edited_after_ready: EditedSince;
+  readonly ready_saved_utc_ms?: number;
+}
+
 export interface ProgressData {
   readonly connected?: boolean;
   readonly story_title: string;
@@ -97,6 +118,8 @@ export interface ProgressData {
   readonly untargeted: readonly UntargetedMark[];
   // Theo thứ tự ghi.
   readonly records: readonly PublicationRecord[];
+  // Màn mẫu không có.
+  readonly chapter_targets?: readonly ChapterTarget[];
 }
 
 // Việc ghi chờ gửi. ID do màn tạo, để gửi lại cùng một việc không thành hai hàng.
@@ -149,19 +172,17 @@ export type ProgressAction =
     };
 
 export interface ProgressFilter {
-  // `ALL` hoặc mã; Chương ngoài Quyển dùng `NO_VOLUME`.
-  readonly volume: string;
-  readonly stage: string;
+  // `ALL`, hoặc `EDITED`: chỉ các Chương đã sửa sau khi đăng. Chỉ có ở Theo Chương.
+  readonly status: string;
+  // `ALL` hoặc mã.
   readonly target: string;
 }
 
 export const ALL = "all";
+export const EDITED = "edited";
+// Mã nhóm của các Chương ngoài Quyển.
 export const NO_VOLUME = "none";
-export const NO_FILTER: ProgressFilter = {
-  volume: ALL,
-  stage: ALL,
-  target: ALL,
-};
+export const NO_FILTER: ProgressFilter = { status: ALL, target: ALL };
 
 // Mặc định của `lib.page_size` (danh_muc_ma.toml); A26 «Nhiều dữ liệu» cũng ghi 24 mục một trang.
 export const PAGE_SIZE = 24;
@@ -225,6 +246,32 @@ export function changedSince(
   );
 }
 
+// Lần đăng hay mốc sẵn sàng vừa đổi mà chưa gửi thì cờ của bản cũ không còn nói đúng: bỏ dấu tới lượt đọc kế.
+function forget(
+  data: ProgressData,
+  flag: "edited_after_published" | "edited_after_ready",
+  places: readonly {
+    readonly chapter_id: string;
+    readonly target_id: string;
+  }[],
+): Pick<ProgressData, "chapter_targets"> {
+  if (!data.chapter_targets) return {};
+  return {
+    chapter_targets: data.chapter_targets.map((item) =>
+      places.some(
+        (place) =>
+          place.chapter_id === item.chapter_id &&
+          (item.target_id === null || place.target_id === item.target_id),
+      )
+        ? { ...item, [flag]: "no" }
+        : item,
+    ),
+  };
+}
+
+const recordsOf = (data: ProgressData, publicationId: string) =>
+  data.records.filter((item) => item.publication_id === publicationId);
+
 // Áp một việc ghi lên dữ liệu. Áp lại việc đã có thì không đổi gì thêm.
 export function applyAction(
   data: ProgressData,
@@ -245,6 +292,7 @@ export function applyAction(
         return next;
       return {
         ...next,
+        ...forget(data, "edited_after_published", [record]),
         // Đã đăng ở đích nào thì mốc sẵn sàng cho đích đó hết việc.
         readiness: data.readiness.filter(
           (item) =>
@@ -261,6 +309,7 @@ export function applyAction(
     case "void_many":
       return {
         ...data,
+        ...forget(data, "edited_after_published", action.records),
         records: data.records.filter(
           (item) =>
             changedSince([item], action.records).length ===
@@ -270,6 +319,11 @@ export function applyAction(
     case "bind":
       return {
         ...data,
+        ...forget(
+          data,
+          "edited_after_published",
+          recordsOf(data, action.publication_id),
+        ),
         records: data.records.map((item) =>
           item.publication_id === action.publication_id
             ? { ...item, revision_id: action.revision_id }
@@ -280,6 +334,13 @@ export function applyAction(
       const { date, revision_id } = action;
       return {
         ...data,
+        // Chỉ sửa liên kết thì bản đem so vẫn thế.
+        ...((date || revision_id !== undefined) &&
+          forget(
+            data,
+            "edited_after_published",
+            recordsOf(data, action.publication_id),
+          )),
         records: data.records.map((item) =>
           item.publication_id === action.publication_id
             ? {
@@ -301,6 +362,11 @@ export function applyAction(
     case "void":
       return {
         ...data,
+        ...forget(
+          data,
+          "edited_after_published",
+          recordsOf(data, action.publication_id),
+        ),
         records: data.records.filter(
           (item) => item.publication_id !== action.publication_id,
         ),
@@ -308,6 +374,7 @@ export function applyAction(
     case "confirm":
       return {
         ...data,
+        ...forget(data, "edited_after_ready", [action.readiness]),
         readiness: [
           ...data.readiness.filter(
             (item) => item.chapter_id !== action.readiness.chapter_id,
@@ -461,6 +528,42 @@ export function chapterStatus(
   };
 }
 
+// Cờ của Chương ở một nơi đăng. Đăng kỳ tắt thì lõi gộp mọi nơi vào cặp không đích.
+function chapterTarget(
+  data: ProgressData,
+  chapterId: string,
+  targetId: string | null,
+): ChapterTarget | undefined {
+  const own = data.chapter_targets?.filter(
+    (item) => item.chapter_id === chapterId,
+  );
+  return (
+    own?.find((item) => item.target_id === targetId) ??
+    own?.find((item) => item.target_id === null)
+  );
+}
+
+// Chữ đang viết có khác bản đã đăng gần nhất không; chưa đăng thì `no`.
+export function editedAfterPublished(
+  data: ProgressData,
+  chapterId: string,
+  { live, untargeted }: Pick<ChapterStatus, "live" | "untargeted">,
+): EditedSince {
+  if (!live && untargeted?.stage !== "published") return "no";
+  return (
+    chapterTarget(data, chapterId, live?.target_id ?? null)
+      ?.edited_after_published ?? "no"
+  );
+}
+
+// Chữ đang viết có khác bản đã xác nhận sẵn sàng không, và giờ lưu của bản đó.
+export function readyTarget(
+  data: ProgressData,
+  ready: Readiness,
+): ChapterTarget | undefined {
+  return chapterTarget(data, ready.chapter_id, ready.target_id);
+}
+
 // Nhãn đang viết và dấu «Đã đăng», «Sẵn sàng đăng» đứng cạnh nhãn.
 export interface ChapterLabels {
   readonly label: StageCode | null;
@@ -563,20 +666,32 @@ export function recordRevision(
   );
 }
 
-// Lọc theo Quyển và theo nhãn hay dấu đang hiện của Chương.
+// Bản mở lại được: Chương còn trong mạch và mốc là của chính Chương ở ngôn ngữ đang xem. Khác thì `null`, không đoán bản.
+export function savedText(
+  chapter: ProgressChapter,
+  revisionId: string | null,
+  published?: number,
+): SavedText | null {
+  const number = versionNo(chapter, revisionId);
+  return revisionId !== null && number !== null && chapter.doc_id
+    ? {
+        doc_id: chapter.doc_id,
+        revision_id: revisionId,
+        version_no: number,
+        ...(published !== undefined && { published_utc_ms: published }),
+      }
+    : null;
+}
+
+// Lọc «Đã sửa sau khi đăng» ở Theo Chương. Chưa biết đã sửa hay chưa thì không nằm trong lọc.
 export function chapterMatches(
   data: ProgressData,
   chapter: ProgressChapter,
   filter: ProgressFilter,
 ): boolean {
-  if (
-    filter.volume !== ALL &&
-    filter.volume !== (chapter.volume_id ?? NO_VOLUME)
-  )
-    return false;
-  if (filter.stage === ALL) return true;
-  const { label, mark } = chapterLabels(data, chapter, filter.target);
-  return label === filter.stage || mark === filter.stage;
+  if (filter.status !== EDITED) return true;
+  const status = chapterStatus(data, chapter, filter.target);
+  return editedAfterPublished(data, chapter.chapter_id, status) === "yes";
 }
 
 // Câu đếm ở đầu trang (phiếu P-F57 phần 2; đặc tả 09, ca 60/48/32/16).

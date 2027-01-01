@@ -62,6 +62,9 @@ impl ImportRun<'_> {
                     )
                 };
                 if accepted {
+                    if let Some(chapter) = plan.withheld_target(record, codec) {
+                        return Err(missing_record("chapter", chapter));
+                    }
                     choices
                         .loads
                         .insert((kind.to_owned(), require_uuid(&mapped, "id")?));
@@ -75,12 +78,7 @@ impl ImportRun<'_> {
                 continue;
             }
             if let Some((kind, id)) = codec.missing_choice(db, &records, &choices)? {
-                let mut error = conflict(id.to_string());
-                error.fields = Some(vec![FieldError {
-                    field: format!("{kind}:{id}"),
-                    reason_key: "missing_record".into(),
-                }]);
-                return Err(error);
+                return Err(missing_record(kind, id));
             }
         }
         Ok(())
@@ -97,6 +95,9 @@ impl ImportRun<'_> {
         if plan.unfinished_group(name, parent) || plan.copies_object(parent.1) {
             return Ok(true);
         }
+        if plan.withholds(parent.1) {
+            return Ok(false);
+        }
         let state = read_object(db, parent.1)?.and_then(|object| object.import_state());
         Ok(match state {
             Some(ImportLocalState::Purged) => false,
@@ -106,6 +107,16 @@ impl ImportRun<'_> {
             _ => true,
         })
     }
+}
+
+/// Mục mà lựa chọn của tác giả không đem vào trong khi bản ghi khác sắp nạp cần nó.
+fn missing_record(kind: &str, id: Uuid) -> AppError {
+    let mut error = conflict(id.to_string());
+    error.fields = Some(vec![FieldError {
+        field: format!("{kind}:{id}"),
+        reason_key: "missing_record".into(),
+    }]);
+    error
 }
 
 /// Hỏi codec chủ của từng loại đích. Bản ghi mang ID đích nên bản sao không bị tính nhầm.

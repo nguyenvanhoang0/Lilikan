@@ -25,6 +25,7 @@
     type ProgressAction,
     type ProgressData,
     type Readiness,
+    type SavedText,
   } from "./progress";
   let { params }: FeatureViewProps = $props();
   const story = untrack(() => params.get("story")) as StoryId | null;
@@ -55,6 +56,8 @@
   let loadingError = $state(false);
   type Job = ReturnType<typeof prepare> & {
     readonly chapters: readonly string[];
+    // Việc rời hàng gửi: lõi đã ghi, hoặc không nhận.
+    readonly settled?: (written: boolean) => void;
   };
   const queue: (Job & { done: () => void })[] = [];
   let running: Promise<void> | undefined;
@@ -69,6 +72,7 @@
     readiness: [],
     untargeted: [],
     records: [],
+    chapter_targets: [],
   };
   const view = $derived({
     ...(data ?? NOTHING),
@@ -82,6 +86,14 @@
       "published",
     ],
   } as ProgressData);
+  // Đi bằng địa chỉ của Soạn thảo: mô-đun này không gọi phần Phiên bản (phiếu P-F46). Vỏ bỏ phần sau dấu `?` khi đã nhận.
+  function openSaved(saved: SavedText) {
+    const published =
+      saved.published_utc_ms === undefined
+        ? ""
+        : `&published=${saved.published_utc_ms}`;
+    globalThis.location.hash = `#/studio/${encodeURIComponent(context)}/${encodeURIComponent(saved.doc_id)}?revision=${encodeURIComponent(saved.revision_id)}&version=${saved.version_no}${published}`;
+  }
   function describe(e: unknown) {
     return (
       (e as { text?: string })?.text ??
@@ -158,7 +170,7 @@
         failed = work.name;
         failedChapters = work.chapters;
         retryable = !!(problem as AppError).retry;
-        if (!retryable) queue.shift();
+        if (!retryable) queue.shift()?.settled?.(false);
         waiting = queue
           .slice(retryable ? 1 : 0)
           .map((w) => w.name)
@@ -168,7 +180,7 @@
         return;
       }
       retryable = false;
-      queue.shift();
+      queue.shift()?.settled?.(true);
       if (loadingError) {
         page?.flush();
         waiting = queue.map((w) => w.name).join(", ");
@@ -192,10 +204,14 @@
     });
     return running;
   }
-  function capture(action: ProgressAction) {
+  function capture(
+    action: ProgressAction,
+    settled?: (written: boolean) => void,
+  ) {
     const job = {
       ...prepare(app, context, data!, action),
       chapters: chaptersOfAction(action),
+      settled,
     };
     return () => enqueue(job);
   }
@@ -424,6 +440,7 @@
   {warning}
   {capture}
   onretry={retry}
+  onopensaved={openSaved}
   onstory={() => (globalThis.location.hash = "#/story/" + story)}
   onadd={() => (adding = true)}
   ontargets={() => void openPlaces()}

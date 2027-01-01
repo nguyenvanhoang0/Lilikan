@@ -4,4 +4,4 @@ import type { ContextId } from "./ContextId";
 /**
  * Vị trí tô sáng là cặp đầu–cuối UTF-16 trên đoạn gốc.
  */
-export type SearchResultHit = { source_part: string, source_kind: string, source_id: string, context_id: ContextId, revision_id: string | null, segment_key: string, excerpt: string, match_utf16: [number, number] | null, title: string | null, volume_title: string | null, chapter_title: string | null, };
+export type SearchResultHit = { source_part: string, source_kind: string, source_id: string, context_id: ContextId, revision_id: string | null, segment_key: string, excerpt: string, match_utf16: [number, number] | null, title: string | null, volume_title: string | null, chapter_title: string | null, language_tag?: string, };

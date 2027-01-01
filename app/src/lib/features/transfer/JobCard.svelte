@@ -16,6 +16,8 @@
     job: TransferJob;
     // Câu của việc đã xong, đã có số.
     doneStatus: string;
+    // Thay câu đếm mục khi việc không có số mục để đếm.
+    runningStatus?: string;
     // Câu khi việc bị dừng, nhận câu chung của mã lỗi.
     stoppedMessage?: (message: string) => string;
     mapError: MapTransferError;
@@ -24,17 +26,21 @@
     onaction: (action: TransferError["action"]) => void;
     oncancel: () => void;
     onclose: () => void;
+    // Nút «Mở thư mục» của việc xuất đã xong.
+    onopenfolder?: () => void;
   }
 
   let {
     job,
     doneStatus,
+    runningStatus,
     stoppedMessage = (message) => message,
     mapError,
     blocked,
     onaction,
     oncancel,
     onclose,
+    onopenfolder,
   }: Props = $props();
 
   let slot: HTMLDivElement;
@@ -48,7 +54,9 @@
   const status = $derived(
     job.phase === "done"
       ? doneStatus
-      : t(`settings.job.${job.phase}`, { count: job.item_count }),
+      : job.phase === "running" && runningStatus !== undefined
+        ? runningStatus
+        : t(`settings.job.${job.phase}`, { count: job.item_count }),
   );
   const message = $derived.by(() => {
     if (trouble) return mapError(trouble).message;
@@ -112,6 +120,12 @@
           <Button label={t("settings.common.cancel")} onclick={oncancel} />
         {:else}
           <Button label={t("settings.common.close")} onclick={onclose} />
+          {#if job.phase === "done" && onopenfolder}
+            <Button
+              label={t("transfer.export.open_folder")}
+              onclick={onopenfolder}
+            />
+          {/if}
           {#if error && error.action !== "close"}
             <Button
               variant="primary"

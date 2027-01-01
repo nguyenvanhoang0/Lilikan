@@ -7,11 +7,11 @@ import {
   chapterLabels,
   chapterMatches,
   chapterStatus,
+  EDITED,
   formatDay,
   isUpdateRecord,
   nextRecordKind,
   NO_FILTER,
-  NO_VOLUME,
   parseDay,
   recordRevision,
   shownStage,
@@ -247,15 +247,64 @@ test("publishing after a removal is a republish linked to it", () => {
   assert.equal(stage(late, "site"), "ready");
 });
 
-test("filters use the label on screen", () => {
-  const value = data({ readiness: [ready()] });
-  const match = (extra) =>
-    chapterMatches(value, chapter, { ...NO_FILTER, ...extra });
-  assert.ok(match({}));
-  assert.ok(match({ volume: NO_VOLUME }));
-  assert.ok(!match({ volume: "v1" }));
-  assert.ok(match({ stage: "ready" }));
-  assert.ok(match({ stage: "draft_done", target: "mail" }));
+test("P-F57: the edited filter takes only what the core says was edited", () => {
+  const flags = (edited_after_published, target_id = "site") => [
+    {
+      chapter_id: "c",
+      target_id,
+      edited_after_published,
+      edited_after_ready: "no",
+    },
+  ];
+  const match = (value, extra = {}) =>
+    chapterMatches(value, chapter, { ...NO_FILTER, status: EDITED, ...extra });
+  const out = (chapter_targets) =>
+    data({ records: [record()], chapter_targets });
+  assert.ok(chapterMatches(data(), chapter, NO_FILTER));
+  assert.ok(match(out(flags("yes"))));
+  assert.ok(!match(out(flags("yes")), { target: "mail" }));
+  for (const flag of ["no", "unknown"]) assert.ok(!match(out(flags(flag))));
+  // Chưa đăng, hoặc lượt đọc không có cờ.
+  assert.ok(!match(data({ chapter_targets: flags("yes") })));
+  assert.ok(!match(data({ records: [record()] })));
+  // Đăng kỳ tắt: lõi gộp mọi nơi vào cặp không đích.
+  assert.ok(match(out(flags("yes", null))));
+});
+
+test("P-F57: a flag is dropped once its publication changes, until the next read", () => {
+  const start = data({
+    records: [record()],
+    chapter_targets: [
+      {
+        chapter_id: "c",
+        target_id: "site",
+        edited_after_published: "yes",
+        edited_after_ready: "yes",
+      },
+    ],
+  });
+  const own = { chapter_id: "c", publication_id: "p1" };
+  const flags = (action) => {
+    const [item] = applyAction(start, action).chapter_targets;
+    return [item.edited_after_published, item.edited_after_ready];
+  };
+  const later = record({ publication_id: "p2", local_day: 11 });
+  const older = record({ publication_id: "p0", local_day: 9 });
+  assert.deepEqual(flags({ kind: "record", record: later }), ["no", "yes"]);
+  assert.deepEqual(flags({ kind: "record", record: older }), ["yes", "yes"]);
+  assert.deepEqual(flags({ kind: "bind", ...own, revision_id: "r2" }), [
+    "no",
+    "yes",
+  ]);
+  assert.deepEqual(flags({ kind: "void", ...own }), ["no", "yes"]);
+  assert.deepEqual(
+    flags({ kind: "update", ...own, published_link: "https://a" }),
+    ["yes", "yes"],
+  );
+  assert.deepEqual(flags({ kind: "confirm", readiness: ready() }), [
+    "yes",
+    "no",
+  ]);
 });
 
 test("dates are day first, real and never in the future", () => {

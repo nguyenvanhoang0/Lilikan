@@ -581,12 +581,25 @@ test("the read-only label keeps its size and its full name", async ({
         font: getComputedStyle(node).font,
       };
     });
+  // Tên đủ là nhãn nổi khi rê chuột, kể cả khi nút không bấm được.
+  const shownName = async () => {
+    await page.mouse.move(0, 0);
+    await expect(page.locator("[data-icon-tip]")).toHaveCount(0);
+    const { x, y, width, height } = await label(
+      page,
+      "Cầu Bến Gió",
+    ).boundingBox();
+    await page.mouse.move(x + width / 2, y + height / 2);
+    return page.locator("[data-icon-tip]").textContent({ timeout: 2000 });
+  };
   await open(page);
   const editable = await look(page);
   expect(editable.name).toMatch(/^Trạng thái Chương 12: /);
+  expect((await shownName()).trim()).toBe(editable.name);
   await open(page, "?state=read_only");
   await expect(label(page, "Cầu Bến Gió")).toBeDisabled();
   expect(await look(page)).toEqual(editable);
+  expect((await shownName()).trim()).toBe(editable.name);
 });
 
 test("row buttons, volume icons and chapter picks follow A21", async ({
@@ -668,7 +681,7 @@ test.describe("the story changed while a box is open", () => {
     test(`${name} waits for another look`, async ({ page }) => {
       await start(page);
       await expect(dialog(page).getByRole("alert")).toContainText(
-        "Vị trí kể đã đổi kể từ lúc mở hộp",
+        "Vị trí kể đã đổi từ lúc mở hộp này.",
       );
       await expect(inDialog(page, primary)).toBeDisabled();
       await inDialog(page, "Xem trước lại").click();

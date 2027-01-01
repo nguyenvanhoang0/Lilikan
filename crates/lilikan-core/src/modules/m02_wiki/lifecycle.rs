@@ -485,7 +485,7 @@ fn profile_state(conn: &Connection, id: Uuid) -> Result<(Uuid, String), AppError
     .ok_or_else(|| AppError::new("notfound.object").with_detail("Wiki profile not found"))
 }
 
-fn active_scope(conn: &Connection, id: Uuid) -> Result<Uuid, AppError> {
+pub(super) fn active_scope(conn: &Connection, id: Uuid) -> Result<Uuid, AppError> {
     let (scope_id, lifecycle) = profile_state(conn, id)?;
     if lifecycle != "active" {
         return Err(state_conflict("Wiki profile is not active"));

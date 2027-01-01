@@ -48,7 +48,7 @@ pub(super) fn story(vault: &Vault) -> StoryId {
         .story_id
 }
 
-fn volume(vault: &Vault, story_id: StoryId) -> VolumeId {
+pub(super) fn volume(vault: &Vault, story_id: StoryId) -> VolumeId {
     lib_volume_create(
         vault,
         LibVolumeCreateReq {
@@ -416,6 +416,7 @@ mod chapter_stages;
 mod creation;
 mod doc_id;
 mod empty_items;
+mod empty_volume;
 mod shared_refs;
 mod shelf;
 mod volume;
@@ -744,8 +745,10 @@ fn shelf_returns_library_id_matching_library_context_id() {
 
 mod draft_language;
 mod drafts;
+mod first_number;
 mod images;
 mod narrative;
 mod narrative_before;
+mod progress_batch;
 mod review_commands;
 mod updates;

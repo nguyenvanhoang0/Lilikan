@@ -1,0 +1,118 @@
+[
+  { "do": "machine", "value": "straight" },
+  { "do": "story", "name": "a" },
+  {
+    "do": "read",
+    "story": "a",
+    "result": { "quote": ["straight", "received"], "first": [1, "received"] }
+  },
+  {
+    "do": "set",
+    "story": "a",
+    "key": "lib.first_chapter_no",
+    "value": 0,
+    "result": [0, "scope"]
+  },
+  { "do": "machine", "value": "curly" },
+  { "do": "story", "name": "b" },
+  {
+    "do": "read",
+    "story": "b",
+    "result": { "quote": ["curly", "received"], "first": [1, "received"] }
+  },
+  {
+    "do": "read",
+    "story": "a",
+    "result": { "quote": ["straight", "received"], "first": [0, "scope"] }
+  },
+  { "do": "chapter", "story": "a", "result": 0 },
+  { "do": "chapter", "story": "a", "result": 1 },
+  {
+    "do": "set",
+    "story": "a",
+    "key": "lib.first_chapter_no",
+    "value": 41,
+    "result": [41, "scope"]
+  },
+  { "do": "chapter", "story": "a", "result": 43 },
+  { "do": "numbers", "story": "a", "result": [41, 42, 43], "first": 41 },
+  {
+    "do": "set",
+    "story": "b",
+    "key": "ed.quote_style",
+    "value": "straight",
+    "result": ["straight", "scope"]
+  },
+  {
+    "do": "set",
+    "story": "b",
+    "key": "ed.quote_style",
+    "value": null,
+    "result": ["curly", "received"]
+  },
+  {
+    "do": "set",
+    "story": "a",
+    "key": "lib.first_chapter_no",
+    "value": -1,
+    "error": ["input.invalid", "value"]
+  },
+  {
+    "do": "set",
+    "story": "a",
+    "key": "lib.first_chapter_no",
+    "value": 100000,
+    "error": ["input.invalid", "value"]
+  },
+  {
+    "do": "set",
+    "story": "a",
+    "key": "lib.first_chapter_no",
+    "value": 1.5,
+    "error": ["input.invalid", "value"]
+  },
+  {
+    "do": "set",
+    "story": "a",
+    "key": "lib.first_chapter_no",
+    "value": "41",
+    "error": ["input.invalid", "value"]
+  },
+  {
+    "do": "set",
+    "story": "a",
+    "key": "lib.first_chapter_no",
+    "value": true,
+    "error": ["input.invalid", "value"]
+  },
+  {
+    "do": "set",
+    "story": "a",
+    "key": "ed.quote_style",
+    "value": "guillemet",
+    "error": ["input.invalid", "value"]
+  },
+  {
+    "do": "set",
+    "story": "a",
+    "key": "ed.font",
+    "value": "serif",
+    "error": ["input.invalid", "key"]
+  },
+  {
+    "do": "set",
+    "target": "volume",
+    "story": "a",
+    "key": "lib.first_chapter_no",
+    "value": 41,
+    "error": ["input.invalid", "target"]
+  },
+  {
+    "do": "set",
+    "story": "a",
+    "key": "lib.first_chapter_no",
+    "value": null,
+    "result": [1, "received"]
+  },
+  { "do": "numbers", "story": "a", "result": [1, 2, 3], "first": 1 }
+]

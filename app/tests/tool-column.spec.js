@@ -419,7 +419,7 @@ for (const width of [280, 420])
     ).toBe(0);
   });
 
-test("10 picking the marked scene again clears it; the bar stands above the list", async ({
+test("10 picking the marked scene again clears it; the bar stands below the list", async ({
   page,
 }) => {
   await openChapter(page);
@@ -429,9 +429,9 @@ test("10 picking the marked scene again clears it; the bar stands above the list
   const bar = column(page).locator("[data-scene-marking]");
   await expect(bar).toContainText("Đang tô đoạn 2–3 · Hiên nhà");
   const list = column(page).getByRole("list", { name: "Cảnh của Chương" });
-  expect((await bar.boundingBox()).y).toBeLessThan(
-    (await list.boundingBox()).y,
-  );
+  // Ở đáy cột, trên chỗ chừa sẵn (P-F79 đổi hàng 10 của P-F14).
+  const { y, height } = await list.boundingBox();
+  expect((await bar.boundingBox()).y).toBeGreaterThanOrEqual(y + height);
   await scenes(page).click();
   await expect(marks(page)).toHaveCount(0);
   await expect(bar).toHaveCount(0);

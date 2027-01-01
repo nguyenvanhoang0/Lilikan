@@ -3,7 +3,7 @@ use super::{
     ArchiveAttached, VolumeLifecycleHook,
     archive_commands::{draft_context, existing},
     archive_list::{ATTACHED, NUMBERS},
-    storage::{require_active, require_volume, story_context},
+    storage::{require_active, require_scope_in_use, require_volume, story_context},
     update::invalid_field,
     volume::archive_children,
 };
@@ -22,7 +22,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use uuid::Uuid;
 
-/// Mục tác giả sắp lưu trữ: Chương, bản thảo độc lập hoặc Quyển.
+/// Mục tác giả sắp lưu trữ: Truyện, Chương, bản thảo độc lập hoặc Quyển.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct VaultArchivePreviewReq {
@@ -43,6 +43,15 @@ pub enum VolumeArchiveOutcome {
 #[serde(tag = "item_kind", rename_all = "snake_case")]
 #[ts(export)]
 pub enum VaultArchivePreviewRes {
+    /// Các mục đang dùng của Truyện sẽ rời Kệ cùng nó. Mục đã ở Lưu trữ riêng không tính.
+    Story {
+        title: String,
+        volumes: i64,
+        chapters: i64,
+        drafts: i64,
+        ideas: i64,
+        profiles: i64,
+    },
     /// `docs` gồm cả bài chính. `extra`: có ghi chú hoặc hơn một Doc, không tính nhiều phiên bản.
     Chapter {
         title: String,
@@ -82,6 +91,7 @@ pub(super) fn read_preview(
 ) -> Result<VaultArchivePreviewRes, AppError> {
     let object = existing(tx, id)?;
     match object.kind.as_str() {
+        "story" => read_story(tx, StoryId(id)),
         "chapter" => {
             let context = story_context(tx, owner(&object)?, None)?;
             require_active(tx, id, "chapter")?;
@@ -90,6 +100,7 @@ pub(super) fn read_preview(
         "doc" => {
             draft_context(tx, id)?;
             require_active(tx, id, "doc")?;
+            require_scope_in_use(tx, owner(&object)?.0)?;
             Ok(tx.query_row(
                 "SELECT title,(SELECT count(*) FROM doc_versions JOIN objects ON object_id=version_id
                                WHERE doc_id=?1 AND lifecycle<>'purged_stub')
@@ -106,6 +117,32 @@ pub(super) fn read_preview(
         "volume" => read_volume(tx, owner(&object)?, VolumeId(id), hooks),
         _ => Err(invalid_field("object_id")),
     }
+}
+
+// Đếm theo sổ đối tượng. Doc của Chương, Doc `body` và hồ sơ đã gộp thuộc về mục khác.
+fn read_story(conn: &Connection, story: StoryId) -> Result<VaultArchivePreviewRes, AppError> {
+    let context = story_context(conn, story, None)?;
+    Ok(conn.query_row(
+        "SELECT s.title,count(*) FILTER (WHERE o.kind='volume'),count(*) FILTER (WHERE o.kind='chapter'),
+           count(*) FILTER (WHERE o.kind='doc' AND d.doc_kind='prose' AND NOT EXISTS(
+             SELECT 1 FROM chapter_docs WHERE context_id=?2 AND doc_id=o.object_id)),
+           count(*) FILTER (WHERE o.kind='idea'),count(*) FILTER (WHERE o.kind='wiki_profile'
+             AND NOT EXISTS(SELECT 1 FROM wiki_redirects WHERE from_profile_id=o.object_id))
+         FROM stories s LEFT JOIN objects o ON o.owner_scope_id=s.story_id
+           AND o.lifecycle='active' AND o.presence='present'
+         LEFT JOIN docs d ON d.doc_id=o.object_id WHERE s.story_id=?1",
+        params![story.to_bytes(), context.to_bytes()],
+        |r| {
+            Ok(VaultArchivePreviewRes::Story {
+                title: r.get(0)?,
+                volumes: r.get(1)?,
+                chapters: r.get(2)?,
+                drafts: r.get(3)?,
+                ideas: r.get(4)?,
+                profiles: r.get(5)?,
+            })
+        },
+    )?)
 }
 
 fn owner(object: &Object) -> Result<StoryId, AppError> {

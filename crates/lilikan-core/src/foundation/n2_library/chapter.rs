@@ -11,8 +11,10 @@ use super::{
     chapter_moves::stamp_of,
     empty_items::empty_last_chapter,
     narrative::Listeners,
+    numbering::{chapter_no_sql, main_offset_sql},
     storage::{creation_recorded, require_active, require_volume, sort_key_between, story_context},
     structure::{Change, move_recorded, publish_creation, publish_move, record_changes},
+    volume::{Volume, read_volumes},
     volume_lifecycle::invalidate_volume_undo_placement,
 };
 use crate::{
@@ -45,8 +47,8 @@ pub struct Chapter {
     pub doc_id: Option<DocId>,
 }
 
-/// Lệnh tạo Chương chính ở cuối Quyển được chọn. Không chọn Quyển, hoặc Quyển chưa có Chương,
-/// thì ở cuối mạch của Truyện.
+/// Lệnh tạo Chương chính ở cuối Quyển được chọn; Quyển chưa có Chương thì theo thứ tự Quyển
+/// (P-G74). Không chọn Quyển thì ở cuối mạch của Truyện.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct LibChapterCreateReq {
@@ -96,6 +98,8 @@ pub struct LibChapterListRes {
     pub chapters: Vec<Chapter>,
     /// Dấu thứ tự kể đọc cùng lượt, để gửi lại cho `lib_chapters_move`. Chỉ có khi hỏi cả Truyện.
     pub stamp: Option<String>,
+    /// Số của Chương đầu tiên trong dãy chính, để bước xem trước đánh số như lõi.
+    pub first_chapter_no: i64,
 }
 
 /// Dời một Chương trong nhánh, trước Chương làm mốc hoặc xuống cuối khi không có mốc.
@@ -182,7 +186,18 @@ fn creation_result(
     let (Some(index), false) = (index, reused) else {
         return Ok(result);
     };
-    // Chỉ các Chương đứng sau và cùng dãy số với Chương mới mới đổi số.
+    result.renumbered_count = renumbered_after(conn, story_id, &chapters, index)?;
+    Ok(result)
+}
+
+/// Số Chương đứng sau và cùng dãy số với Chương ở `index`: thêm một Chương cùng loại ngay đó thì chỉ chúng
+/// đổi số.
+pub(super) fn renumbered_after(
+    conn: &Connection,
+    story_id: StoryId,
+    chapters: &[Chapter],
+    index: usize,
+) -> Result<i64, AppError> {
     let sequences = conn
         .prepare("SELECT kind_id, numbering FROM chapter_kinds WHERE story_id = ?1")?
         .query_map([story_id.to_bytes()], |row| Ok((row.get(0)?, row.get(1)?)))?
@@ -199,10 +214,10 @@ fn creation_result(
             .iter()
             .filter(|chapter| sequence(chapter).as_ref() == Some(&own))
             .count();
-        result.renumbered_count = i64::try_from(renumbered)
-            .map_err(|_| AppError::new("internal.bug").with_detail("Chapter count overflow"))?;
+        return i64::try_from(renumbered)
+            .map_err(|_| AppError::new("internal.bug").with_detail("Chapter count overflow"));
     }
-    Ok(result)
+    Ok(0)
 }
 
 fn create_new_chapter(
@@ -213,13 +228,14 @@ fn create_new_chapter(
 ) -> Result<(ChapterId, DocId), AppError> {
     let chapter_id = ChapterId(req.op_id.0);
     let language_tag = default_doc_language(tx, context_id, req.volume_id)?;
-    let last_in_volume = match req.volume_id {
-        Some(volume_id) => last_key_in_volume(tx, context_id, volume_id)?,
-        None => None,
-    };
-    let sort_key = match last_in_volume {
-        Some(last) => key_after(tx, context_id, Some(&last))?,
-        None => sort_key_between(previous_key(tx, context_id, None, None)?.as_deref(), None)?,
+    let sort_key = match req.volume_id {
+        Some(volume_id) => key_at_volume_end(
+            tx,
+            (req.story_id, context_id),
+            volume_id,
+            &read_chapters(tx, context_id)?,
+        )?,
+        None => key_at_story_end(tx, context_id)?,
     };
     insert_chapter(tx, req, context_id, "", &sort_key, now)?;
     let doc = create_doc(
@@ -334,7 +350,11 @@ pub fn lib_chapter_list(
                     .with_detail("Chapter scope and volume_id do not match"));
             }
         }
-        Ok(LibChapterListRes { chapters, stamp })
+        Ok(LibChapterListRes {
+            chapters,
+            stamp,
+            first_chapter_no: first_chapter_no(conn, req.story_id)?,
+        })
     })
 }
 
@@ -582,21 +602,67 @@ pub(super) fn key_after(
     sort_key_between(previous, next.as_deref())
 }
 
-/// Khóa của Chương cuối đang thấy trong Quyển. Bên gọi đã kiểm Quyển còn hoạt động.
-fn last_key_in_volume(
-    conn: &Connection,
-    context_id: ContextId,
+/// Chỗ của Chương mới ở cuối một Quyển.
+#[derive(Clone, Copy)]
+enum VolumeEnd<'a> {
+    After(&'a Chapter),
+    Before(&'a Chapter),
+    StoryEnd,
+}
+
+/// Cuối Quyển theo thứ tự Quyển (P-G74): sau Chương cuối của chính Quyển đó; Quyển trống thì sau
+/// Chương cuối của Quyển gần nhất phía trước đã có Chương, không có thì ngay trước Chương đầu của
+/// Quyển gần nhất phía sau, mọi Quyển đều trống thì cuối mạch. «Cuối», «đầu» tính theo thứ tự kể
+/// của `chapters`. Giao diện có cùng luật ở `volumeOrderPlace`, hai bên đọc chung một bảng ca.
+fn volume_end<'a>(
+    volumes: &[Volume],
+    chapters: &'a [Chapter],
     volume_id: VolumeId,
-) -> Result<Option<String>, AppError> {
-    Ok(conn.query_row(
-        "SELECT MAX(p.sort_key) FROM chapter_placements p
-         JOIN chapters c ON c.chapter_id = p.chapter_id
-         JOIN objects o ON o.object_id = p.chapter_id
-         WHERE p.context_id = ?1 AND p.volume_id = ?2 AND c.detached = 0
-           AND o.lifecycle = 'active' AND o.presence = 'present'",
-        params![context_id.to_bytes(), volume_id.to_bytes()],
-        |row| row.get(0),
-    )?)
+) -> VolumeEnd<'a> {
+    let in_volume = |volume: &Volume| {
+        let id = volume.volume_id;
+        move |chapter: &&Chapter| chapter.volume_id == Some(id)
+    };
+    let at = volumes
+        .iter()
+        .position(|volume| volume.volume_id == volume_id)
+        .map_or(0, |index| index + 1);
+    let (through, later) = volumes.split_at(at);
+    if let Some(last) = through
+        .iter()
+        .rev()
+        .find_map(|volume| chapters.iter().rfind(in_volume(volume)))
+    {
+        return VolumeEnd::After(last);
+    }
+    later
+        .iter()
+        .find_map(|volume| chapters.iter().find(in_volume(volume)))
+        .map_or(VolumeEnd::StoryEnd, VolumeEnd::Before)
+}
+
+/// Khóa cho Chương mới ở cuối Quyển `volume_id`, kể cả Quyển trống. `chapters` là kết quả
+/// `read_chapters` của cùng ngữ cảnh, nên Chương ở Lưu trữ không làm mốc; khóa của chúng vẫn được
+/// tính khi tìm khoảng trống và không đổi. Bên gọi đã kiểm Quyển còn hoạt động.
+pub(super) fn key_at_volume_end(
+    conn: &Connection,
+    (story_id, context_id): (StoryId, ContextId),
+    volume_id: VolumeId,
+    chapters: &[Chapter],
+) -> Result<String, AppError> {
+    match volume_end(&read_volumes(conn, story_id)?, chapters, volume_id) {
+        VolumeEnd::After(last) => key_after(conn, context_id, Some(&last.sort_key)),
+        VolumeEnd::Before(first) => {
+            let previous = previous_key(conn, context_id, None, Some(&first.sort_key))?;
+            sort_key_between(previous.as_deref(), Some(&first.sort_key))
+        }
+        VolumeEnd::StoryEnd => key_at_story_end(conn, context_id),
+    }
+}
+
+/// Khóa sau mọi Chương của mạch, kể cả Chương đang ở Lưu trữ.
+fn key_at_story_end(conn: &Connection, context_id: ContextId) -> Result<String, AppError> {
+    sort_key_between(previous_key(conn, context_id, None, None)?.as_deref(), None)
 }
 
 fn previous_key(
@@ -617,17 +683,23 @@ fn previous_key(
     )?)
 }
 
+/// Số của Chương đầu tiên trong dãy chính, đọc cùng chỗ với đoạn đánh số.
+fn first_chapter_no(conn: &Connection, story_id: StoryId) -> Result<i64, AppError> {
+    Ok(conn.query_row(
+        concat!("SELECT 1 + ", main_offset_sql!("?1")),
+        [story_id.to_bytes()],
+        |row| row.get(0),
+    )?)
+}
+
 pub(crate) fn read_chapters(
     conn: &Connection,
     context_id: ContextId,
 ) -> Result<Vec<Chapter>, AppError> {
-    let mut stmt = conn.prepare(
+    let mut stmt = conn.prepare(concat!(
         "SELECT c.chapter_id, p.volume_id, c.title, c.kind_id, p.sort_key,
                 CASE WHEN k.counts_in_order THEN COUNT(*) FILTER (WHERE k.counts_in_order) OVER story END,
-                CASE k.numbering
-                  WHEN 'main_seq' THEN COUNT(*) FILTER (WHERE k.numbering = 'main_seq') OVER story
-                  WHEN 'own_seq' THEN COUNT(*) OVER kind
-                END,
+                ", chapter_no_sql!("(SELECT scope_id FROM contexts WHERE context_id = ?1)"), ",
                 -- v0 mỗi Chương có một Doc chính do lib_chapter_create tạo; DDL không chặn
                 -- hai dòng main nên chọn xác định theo position rồi doc_id.
                 (SELECT d.doc_id FROM chapter_docs d
@@ -644,7 +716,7 @@ pub(crate) fn read_chapters(
            AND (p.volume_id IS NULL OR (v.detached = 0 AND vo.lifecycle = 'active' AND vo.presence = 'present'))
          WINDOW story AS (ORDER BY p.sort_key, c.chapter_id), kind AS (PARTITION BY c.kind_id ORDER BY p.sort_key, c.chapter_id)
          ORDER BY p.sort_key, c.chapter_id",
-    )?;
+    ))?;
     Ok(stmt
         .query_map([context_id.to_bytes()], |row| {
             Ok(Chapter {

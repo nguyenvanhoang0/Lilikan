@@ -83,12 +83,8 @@ async function command(page, name, item) {
   await page.getByRole("menuitem", { name: item }).click();
 }
 
-const stageFilter = (page) => page.getByRole("combobox", { name: /^Nhãn/ });
-
-async function chooseStage(page, name) {
-  await stageFilter(page).click();
-  await choices(page, new RegExp(`^${name}$`)).click();
-}
+const editedOnly = (page) =>
+  page.getByRole("radio", { name: "Đã sửa sau khi đăng" });
 
 test("recording Chapter 12 marks it published with its exact version", async ({
   page,
@@ -324,6 +320,8 @@ test("stock opens the dialog with its own version and target", async ({
   await tab(page, "Kho sẵn sàng").click();
   const detail = await pick(page, "Mái chèo");
   await expect(detail).toContainText("Sẵn sàng cho Bản tin");
+  await detail.getByRole("button", { name: "Mở bản đã lưu" }).click();
+  await expect(toast(page)).toContainText("Mở bản v1");
   await recordHere(page).click();
   await expect(dialog(page)).toContainText("Chương 15 · Mái chèo");
   await expect(dialog(page).getByLabel("Bản tin")).toBeChecked();
@@ -394,26 +392,21 @@ test.describe("recording from the reading page keeps focus in the frame", () => 
   });
 });
 
-test("the label filter belongs to the chapter list only", async ({ page }) => {
+test("the edited filter belongs to the chapter list only", async ({ page }) => {
   await open(page);
-  await chooseStage(page, "Xong nháp");
-  const chapters = await rows(page).count();
+  await editedOnly(page).click();
+  await expect(rows(page)).toHaveCount(0);
   for (const [name, count] of [
     ["Kho sẵn sàng", 2],
     ["Lần đăng", 10],
   ]) {
     await tab(page, name).click();
-    await expect(stageFilter(page)).toHaveCount(0);
+    await expect(editedOnly(page)).toHaveCount(0);
     await expect(rows(page)).toHaveCount(count);
   }
-  // Bỏ lọc ở đây cũng không đụng lựa chọn đang ẩn.
-  await page.getByRole("combobox", { name: /^Quyển/ }).click();
-  await choices(page, "Quyển 3").click();
-  await page.getByRole("button", { name: "Bỏ lọc" }).click();
-  await expect(rows(page)).toHaveCount(10);
   await tab(page, "Theo Chương").click();
-  await expect(stageFilter(page)).toContainText("Xong nháp");
-  await expect(rows(page)).toHaveCount(chapters);
+  await expect(editedOnly(page)).toBeChecked();
+  await expect(rows(page)).toHaveCount(0);
 });
 
 test("a published label without a target is revoked, then undone", async ({
@@ -507,7 +500,14 @@ test.describe("situations", () => {
         detail.getByRole("button", { name: "Gắn bản…" }),
       ).toBeDisabled();
     }
-    await expect(await pick(page, FERRY)).toContainText("Bản v2");
+    const ferry = await pick(page, FERRY);
+    await expect(ferry).toContainText("Bản v2");
+    await expect(
+      ferry.getByRole("button", { name: "Mở bản v2" }),
+    ).toBeEnabled();
+    // Enter ở danh sách là việc chính của mục.
+    await row(page, FERRY).first().press("Enter");
+    await expect(toast(page)).toContainText("Mở bản v2");
   });
 
   test("publishing turned off hides its commands", async ({ page }) => {
@@ -516,9 +516,13 @@ test.describe("situations", () => {
     await expect(row(page, FERRY)).toContainText("Đã đăng");
     await pick(page, FERRY);
     await expect(page.getByRole("button", { name: /Ghi lần/ })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /^Thêm lệnh/ })).toHaveCount(
-      0,
-    );
+    // ⋯ chỉ còn lệnh đọc lại bản đã đăng, kể cả nhãn không có nơi đăng (P-F46, ca 3c).
+    await reader(page)
+      .getByRole("button", { name: /^Thêm lệnh/ })
+      .click();
+    await expect(page.getByRole("menuitem")).toHaveText([
+      /^\s*Mở bản v\d+\s*$/,
+    ]);
   });
 
   test("retry and clearing the filter bring the list back", async ({
@@ -540,9 +544,8 @@ test.describe("situations", () => {
     await expect(rows(page).last()).toHaveAttribute("aria-posinset", "500");
     await expect(rows(page).last()).toBeFocused();
     await expect(reader(page)).toContainText("Chương 506 · Chương dự kiến");
-    await page.getByRole("combobox", { name: /^Quyển/ }).click();
-    await choices(page, "Quyển 2").click();
-    await expect(rows(page)).toHaveCount(4);
+    await page.getByRole("searchbox").fill("506");
+    await expect(rows(page)).toHaveCount(1);
   });
 });
 

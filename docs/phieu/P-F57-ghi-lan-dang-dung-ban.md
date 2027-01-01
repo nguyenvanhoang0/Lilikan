@@ -9,20 +9,20 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 5.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F57`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 5.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F57`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/progress/RecordDialog.svelte` | dòng 30–240 | 30–240 | 656 |
-| 2 | `app/src/lib/features/progress/StoryProgress.svelte` | dòng 1–332 | 1–332 | 1.124 |
-| 3 | `app/src/lib/features/progress/progress-write.ts` | dòng 1–134 | 1–134 | 431 |
-| 4 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 706–741 | 706–741 | 88 |
+| 1 | `app/src/lib/features/progress/RecordDialog.svelte` | dòng 30–240 | 30–240 | 772 |
+| 2 | `app/src/lib/features/progress/StoryProgress.svelte` | dòng 1–332 | 1–332 | 1.268 |
+| 3 | `app/src/lib/features/progress/progress-write.ts` | dòng 1–134 | 1–134 | 456 |
+| 4 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 706–741 | 706–741 | 97 |
 | 5 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 111–133 | 111–133 | 86 |
 | 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 293–301 | 293–301 | 169 |
-| 7 | `app/src/lib/features/progress/progress.ts` | dòng 127–147 | 127–147 | 80 |
-| 8 | `app/src/lib/features/progress/progress.ts` | dòng 217–443 | 217–443 | 870 |
-| 9 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 373–433 | 373–433 | 162 |
-| 10 | `app/src/lib/features/structure/stages.ts` | dòng 1–128 | 1–128 | 592 |
+| 7 | `app/src/lib/features/progress/progress.ts` | dòng 127–147 | 127–147 | 81 |
+| 8 | `app/src/lib/features/progress/progress.ts` | dòng 217–443 | 217–443 | 676 |
+| 9 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 373–433 | 373–433 | 139 |
+| 10 | `app/src/lib/features/structure/stages.ts` | dòng 1–128 | 1–128 | 610 |
 | 11 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1198–1204 | 1198–1204 | 392 |
 | 12 | `docs/phieu/P-M37-tien-do-dem-theo-muc-da-dat.md` | dòng 20–60 | 20–60 | 551 |
 
@@ -83,7 +83,7 @@ Ngày 05 ghi lần đăng của tối 01/12: đổi ngày thì hộp tự chọn
 | 5 | Đã đăng rồi đặt «Xong nháp» cho bản mới | nhãn «Xong nháp» kèm dấu «Đã đăng» ở cả ba trang |
 | 6 | Chương có chữ, chưa đặt nhãn | «Đang viết» ở cả ba trang; Chương trống là «Dự kiến» |
 | 7 | Quyển có Chương đã đăng vào Lưu trữ | Lần đăng vẫn có hàng đó kèm «Đang ở Lưu trữ», liên kết còn bấm được; đầu trang «33 đã đăng, 1 ở Lưu trữ» |
-| 8 | Quyển, Chương chưa đặt tên; hai Quyển đều chưa tên | «Quyển 2 · chưa đặt tên», «Chương 3 · chưa đặt tên» ở hàng, ô lọc, hộp và ô chọn Chương; Quyển có tên thì «Quyển 2 · Gió chướng». Số Quyển theo thứ tự của `volumes`. Nay là chỗ trống (HD-234) |
+| 8 | Quyển, Chương chưa đặt tên; hai Quyển đều chưa tên | «Quyển 2 · chưa đặt tên», «Chương 3 · chưa đặt tên» ở hàng, đầu nhóm, hộp và ô chọn Chương (ô lọc Quyển, Nhãn đã bỏ, TL 1/1 18:45); Quyển có tên thì «Quyển 2 · Gió chướng». Số Quyển theo thứ tự của `volumes`. Nay là chỗ trống (HD-234) |
 | 9 | Thêm nơi đăng đầu tiên; «Bỏ lọc»; «Thử lại», «Tiếp tục» | focus không về `body`: thêm xong về «Ghi lần đăng…», còn lại về tiêu đề khi nút không còn (HD-236) |
 | 10 | Hộp «Thêm nơi đăng»: gõ tên rồi Enter; ghi lỗi | thêm được bằng Enter, trừ lúc đang ghép chữ; lỗi theo kiểu lỗi của ô; «Thêm» là nút chính (HD-237) |
 | 11 | Chỉ có một nơi đăng; chưa có nơi nào | hộp ghi chữ thường «Trang tác giả», không vẽ thành nút; ẩn bộ lọc Đích (HD-238) |
@@ -109,7 +109,7 @@ Ngày 05 ghi lần đăng của tối 01/12: đổi ngày thì hộp tự chọn
 ## Tiến độ
 
 - [x] Ca đỏ theo Bảng ca
-- [x] Phần chính, trừ phần chờ P-G61 và #1678
+- [x] Phần chính
 - [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -126,23 +126,23 @@ Nhiều ngôn ngữ, nhiều nơi đăng cùng lúc ở đầu trang.
 
 ## Bàn giao
 
-**Chờ duyệt** ([#1725](https://github.com/nguyenvanhoang0/Lilikan/pull/1725)).
+**Chờ duyệt vòng 2** ([#1725](https://github.com/nguyenvanhoang0/Lilikan/pull/1725)).
 
-- **Đã đọc** 12/12. Đọc thêm: `ui/list-reader/` và `TimelineList.svelte` (cách dùng khung), phần Tiến độ của #1678 (chạm cùng tệp).
-- **Đã xong** Phần 1: ca 1, 2, 2b (thiếu giờ khi bản không có trong `saves`), 3 trừ «Mở bản v1», 4, 4b trừ «Mở bản» và so sánh mờ, 5, 6, 6b, 7, 8. Phần 2: ca 1, 2, 3, 4 đến 12. HD-424, 425, 426, 428. Hình theo A26 trên `ui/list-reader/`.
-- **Để bên gộp sau nối**
-  - Phần 2 ca 3b, 3c, 3d: cờ và giờ lưu của P-G61 (phiếu `san_sang`, chưa có PR), đúng mục Hợp đồng.
-  - «Mở bản v1» (ca 3, 4b): lối mở bản đã lưu nằm ở #1678. Bên gộp sau đặt nút vào `readerHead` của `ProgressPage`, gọi `onopensaved`; `ProgressRow.svelte` nay là thân trang đọc.
+- **Đã đọc** 12/12. Vòng này đọc thêm: báo cáo duyệt vòng 1, Quyết định TL 1/1 18:45, phần Tiến độ của #1678, `m09_pub/edited.rs` của P-G61.
+- **Đã xong** mọi ca của hai Bảng ca. P-G61 và #1678 đã vào `main` nên phiếu này nối luôn: cờ «đã sửa» (Phần 2 ca 3b, 3c, 3d), giờ của bản đã xác nhận (ca 2b), «Mở bản v1» (ca 3, 4b).
+- **Sửa theo vòng 1**
+  - Cất Quyển duy nhất: trang lần đầu chỉ hiện khi không có cả Chương lẫn lần đăng.
+  - Ghi nhiều Chương lỗi rồi Thử lại: hàng gửi báo khi việc **rời hàng** (`settled`), nên lượt còn chờ gửi lại vẫn giữ «Hoàn tác cả lượt». Lượt chưa ghi được thì không hiện «Đã ghi…».
+  - Nên sửa: lần đăng chưa gắn bản mà có bản chờ thì ghi «Chưa gắn bản · v1 chờ đăng».
+- **Quyết định TL 1/1 18:45** bỏ ô lọc Quyển, Nhãn; thay bằng «Tình trạng»: Mọi Chương, Đã sửa sau khi đăng.
 - **Điểm nối**
-  - `ProgressPage`: `chapterRows`, `stockRows`, `recordRows` trả `RowView` (`rows.ts`): `row` là hàng ở danh sách, `group` là nhóm, phần còn lại là trang đọc. Thân trang đọc ở `ProgressRow.svelte`.
-  - Khung nhớ mục chọn, chữ tìm, chỗ cuộn; `page-memory.ts` nhớ tab, bộ lọc, cách nhóm.
-  - `restoreFocus`: mục rời danh sách thì focus về mục thay nó, hết mục thì về tiêu đề.
-  - `record-choice.ts` chọn bản; `record-many.ts` đoạn Chương và nhịp; `levelCounts` là hàm đếm duy nhất; `labels.ts` đặt tên Quyển, Chương; `chapterLabels` cho nhãn và dấu; `sendSteps` gửi lần lượt ở hộp «Nơi đăng»; `published.ts` cho dấu «Đã đăng» ở trang Truyện, trang Quyển.
+  - `ProgressPage`: `chapterRows`, `stockRows`, `recordRows` trả `RowView` (`rows.ts`). Việc chính ở `action`, nút phụ ở `others`, còn lại ở `menu`; cả ba đi qua `command(row, id)`.
+  - Cờ của lõi đọc qua `editedAfterPublished`, `readyTarget` (`progress.ts`). Việc ghi chưa gửi thì `applyAction` bỏ cờ cũ tới lượt đọc kế.
+  - `record-choice.ts` chọn bản; `record-many.ts` đoạn Chương và nhịp; `levelCounts` là hàm đếm duy nhất; `published.ts` cho dấu «Đã đăng» ở trang Truyện, trang Quyển.
 - **Chỗ lệch bản sao** ghi ở [nợ hình](../phat-trien/no-hinh/P-F57.md).
 - **Ngoài phạm vi ghi ở phiếu** Chỉ bộ thử Rust (`src-tauri/src/tests/publishing.rs`, mở hai hàm của `idea/draft_moves.rs`) và một dòng ở `tools/ci_scope.sh`, theo phien-code.md §3; `App.svelte` hai dòng ghép.
-- **Ca đổi kỳ vọng** Bộ thử màn của Tiến độ: hàng là `option` của khung, nút và ⋯ tìm ở trang đọc (`tests/support/progress-list.js`); hết phân trang; mục rời kho thì focus về mục kế thay vì tiêu đề; «Quay lại» của hàng không còn.
 - **Kiểm** Xem thân PR.
 - **Câu hỏi cho TL**
-  1. Bản sao 30/12 bỏ ô lọc Quyển, Nhãn (thay bằng ô tìm và «Nhóm theo»), phiếu vẫn nhắc ô lọc. Đang giữ cả hai. Có bỏ không?
-  2. #1678 và PR này cùng sửa `ProgressPage.svelte`: nên gộp bên nào trước?
-- **Tiêu hao** 7 phiên; không đọc được % hạn mức.
+  1. Ô «Tình trạng» chỉ có hai lựa chọn, vì nhãn đã có ở «Nhóm theo». Có cần thêm lựa chọn nào không?
+  2. Chương có nhiều phiên bản: lượt đọc không nói bản nào đang viết, nên «Xác nhận lại bản mới…» mở hộp cho chọn. Chương một phiên bản thì xác nhận ngay, có Hoàn tác. Đúng ý không?
+- **Tiêu hao** 8 phiên; không đọc được % hạn mức.

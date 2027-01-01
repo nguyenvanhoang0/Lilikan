@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 14:00 (UTC+07:00)
 - **Ảnh hưởng đến** Lưu trữ, Thư viện, Tìm kiếm.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-151 đến MD-154. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [đối chiếu giao diện 20:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2013-luu-tru.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 14:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1414-luu-tru-xoa.md), MD-274, MD-275. TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md). HD-431 đến HD-434 ở [đối chiếu thiết kế 1/1 5:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0510-luu-tru.md) làm trước ở [P-F97](P-F97-luu-tru-noi-dung-muc-dang-an.md). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md). TL sửa 1/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0730.md). Ca 10e, 10f từ [đối chiếu mục đích 1/1 15:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1516-luu-tru-xoa.md) (MD-366, MD-367).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-151 đến MD-154. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [đối chiếu giao diện 20:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2013-luu-tru.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 14:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1414-luu-tru-xoa.md), MD-274, MD-275. TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md). HD-431 đến HD-434 ở [đối chiếu thiết kế 1/1 5:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0510-luu-tru.md) làm trước ở [P-F97](P-F97-luu-tru-noi-dung-muc-dang-an.md). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md). TL sửa 1/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0730.md). Ca 10e, 10f từ [đối chiếu mục đích 1/1 15:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1516-luu-tru-xoa.md) (MD-366, MD-367). TL sửa 1/1 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1630.md). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2230.md).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G31](P-G31-luu-tru-ca-truyen.md) ([P-F73](P-F73-khung-danh-sach-va-trang-doc.md) đã gộp #1534) ([P-G30](P-G30-luu-tru-doc-duoc-va-du-loai.md) đã gộp #1511); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-F73](P-F73-khung-danh-sach-va-trang-doc.md) đã gộp #1534) ([P-G30](P-G30-luu-tru-doc-duoc-va-du-loai.md) đã gộp #1511) ([P-G31](P-G31-luu-tru-ca-truyen.md) đã gộp #1769); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -16,7 +16,7 @@
 | 1 | `app/src/lib/features/archive/ArchiveRowItem.svelte` | dòng 1–70 | 1–70 | 195 |
 | 2 | `app/src/lib/features/archive/VaultArchive.svelte` | dòng 1–120 | 1–120 | 597 |
 | 3 | `app/src/lib/features/archive/vault-rows.ts` | dòng 1–80 | 1–80 | 360 |
-| 4 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 400–430 | 400–430 | 98 |
+| 4 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 400–430 | 400–430 | 97 |
 | 5 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 1–89 | 1–89 | 889 |
 
 ## Mục tiêu
@@ -30,7 +30,7 @@ Mở Lưu trữ, bấm «Chương 9»: chữ hiện ngay bên cạnh, bôi đo�
 | 1 | Bấm tên hàng Chương, bản thảo; Enter | chữ hiện ở **trang đọc** của A20, có «Khôi phục»; cửa sổ hẹp thì có nút về danh sách; bôi chọn, Ctrl+C được, còn chữ đậm, nghiêng |
 | 2 | Về danh sách (cửa sổ hẹp), đổi mục bằng ↑ ↓ | đúng hàng, giữ chữ đang tìm và chỗ cuộn |
 | 3 | Khôi phục từ khung xem | như nút ở hàng |
-| 4 | Chương nhiều phiên bản | chọn xem từng bản |
+| 4 | Chương nhiều phiên bản; Chương có bản dịch hay phần khác | chọn xem từng bản; chọn được từng bài, ghi ngôn ngữ |
 | 5 | Mục chưa tên | dòng đầu, chữ nhạt như danh sách nháp; gõ «Lan» vào ô tìm thì ra |
 | 6 | Arc | hàng có tên, Truyện, số Chương và số cảnh; Khôi phục; không có khung xem |
 | 6b | Cảnh | hàng có tên, Truyện, Quyển hoặc Chương cũ (cảnh ở Timeline độc lập thì tên Timeline); trang đọc hiện tóm tắt |
@@ -45,9 +45,9 @@ Mở Lưu trữ, bấm «Chương 9»: chữ hiện ngay bên cạnh, bôi đo�
 | 10c | Khôi phục cả Quyển, từ nút ở hàng Quyển | thông báo có Hoàn tác: lõi đã nhận `undo_of_op_id` từ P-A81. Đường hai bước (Quyển rồi Chương) phải đảo cả hai; chưa làm được thì không hiện nút ở riêng đường này (HD-248) |
 | 10d | Vào bằng «Xem trong Lưu trữ» | mục đó được chọn và nhận focus, tới Khôi phục trong một, hai phím (HD-252) |
 | 10e | Lấy lại Quyển 2 khi Quyển bên cạnh đã đổi chỗ | thông báo nói chỗ đứng: «Đã khôi phục Quyển 2 · Gió chướng, đứng sau Quyển 1 · Đầu mùa», hoặc «đứng đầu Truyện», kèm lối mở trang Truyện; không thêm hộp hỏi (đặc tả 02/12 dòng 73 và A20 ghi khác: Chỗ lệch) |
-| 10f | Tìm một hệ bậc, lịch hay quan hệ đã bỏ ở trang Lưu trữ | khi không khớp và ở cuối trang có dòng «Quan hệ đã gỡ, lịch, hệ bậc và cây kỹ năng đã bỏ được lấy lại ở chính màn của chúng.»; chỉ nêu loại đã có màn |
+| 10f | Tìm một hệ bậc, lịch hay quan hệ đã bỏ ở trang Lưu trữ | khi không khớp và ở cuối trang có dòng «Quan hệ đã gỡ, lịch, hệ bậc và cây kỹ năng đã bỏ được lấy lại ở chính màn của chúng.»; chỉ nêu loại đã có màn. Dòng này dựng từ một danh sách loại; chưa có loại nào thì không hiện |
 | 11 | Truyện ở Lưu trữ | hàng Truyện, mở ra danh sách Chương (`vault_archive_list` với `story_id`, P-G31), bấm Chương nào xem Chương đó; «Khôi phục» ở hàng Truyện |
-| 11b | Mở Truyện đã cất, muốn dùng lại hồ sơ «Ông Sáu» và ba ý ở truyện mới | có nhóm Hồ sơ, Ý tưởng, mở xem được, «Sao chép sang Truyện…»; không phải khôi phục cả Truyện |
+| 11b | Mở Truyện đã cất, muốn dùng lại hồ sơ «Ông Sáu» và ba ý ở truyện mới | có nhóm Hồ sơ, Ý tưởng, mở xem được, «Sao chép sang Truyện…»; không phải khôi phục cả Truyện. Mục đã cất riêng từ trước khi cất Truyện thì chỉ xem, nút Sao chép mờ kèm lý do (lõi từ chối) |
 | 12 | Chương cất riêng của một Truyện cũng đang ở Lưu trữ | vẫn có hàng, ghi «Truyện đang ở Lưu trữ», Khôi phục mờ kèm lý do |
 
 ## Phạm vi sửa

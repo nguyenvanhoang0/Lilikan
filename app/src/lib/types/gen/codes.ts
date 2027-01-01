@@ -1,6 +1,6 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 d36392fc16ab833ed08acf90d1188ceee0ee9e19f28b4011bef5bf4f01f0c994
-// docs/phat-trien/hop-dong/loi.toml · SHA-256 285616d2dcc6ea15c11ebbb5db7f8910460beac479694cdbd1f90a3bfce73f38
+// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 5f16f8be3c3b7d9aec7afaad0ab594d30ffdde33554ac177cc283ff9053fc000
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 export const KIND = {
   "asset": "asset",
@@ -88,6 +88,7 @@ export const EVENT_KIND = {
   "object.archived": "object.archived",
   "object.purged": "object.purged",
   "object.restored": "object.restored",
+  "rel.transferred": "rel.transferred",
   "scope.level_changed": "scope.level_changed",
   "scope.setting_changed": "scope.setting_changed",
   "structure.created": "structure.created",
@@ -100,7 +101,8 @@ export const EVENT_KIND = {
   "version.removed": "version.removed",
   "version.renamed": "version.renamed",
   "wiki.profile_changed": "wiki.profile_changed",
-  "wiki.profile_merged": "wiki.profile_merged"
+  "wiki.profile_merged": "wiki.profile_merged",
+  "wiki.profile_taken_over": "wiki.profile_taken_over"
 } as const;
 
 export const SETTING_KEY = {
@@ -141,7 +143,9 @@ export const SETTING_KEY = {
     "cal.default_calendar": "cal.default_calendar",
     "cfg.defaults_version": "cfg.defaults_version",
     "check.background": "check.background",
+    "ed.quote_style": "ed.quote_style",
     "lang.default": "lang.default",
+    "lib.first_chapter_no": "lib.first_chapter_no",
     "prop.hide_orphans_on_delete": "prop.hide_orphans_on_delete",
     "tl.color_layer": "tl.color_layer",
     "ver.main_auto": "ver.main_auto",

@@ -2,22 +2,22 @@
 
 - **Tạo lúc** 2026-12-29 23:55 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, Tìm kiếm, Cài đặt.
-- **Bản sửa của** Không có. Tách 29/12 từ Phần 2 của [P-F10](P-F10-tab-va-khung-noi-ro-trang-thai.md) theo mô phỏng [#1267](https://github.com/nguyenvanhoang0/Lilikan/pull/1267): kiểu `embedded` sẵn có không phủ màn Cài đặt thật. Nguồn: A1.2 #99. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 7. Thêm ca 4b theo mô phỏng [#1321](https://github.com/nguyenvanhoang0/Lilikan/pull/1321). TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md).
+- **Bản sửa của** Không có. Tách 29/12 từ Phần 2 của [P-F10](P-F10-tab-va-khung-noi-ro-trang-thai.md) theo mô phỏng [#1267](https://github.com/nguyenvanhoang0/Lilikan/pull/1267): kiểu `embedded` sẵn có không phủ màn Cài đặt thật. Nguồn: A1.2 #99. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 7. Thêm ca 4b theo mô phỏng [#1321](https://github.com/nguyenvanhoang0/Lilikan/pull/1321). TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md). TL sửa 1/1 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1730.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F39](P-F39-ket-qua-tim-mo-canh-chuong.md) ([P-F10](P-F10-tab-va-khung-noi-ro-trang-thai.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F19`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F19`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 713–738 | 713–738 | 58 |
+| 1 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 713–738 | 713–738 | 68 |
 | 2 | `app/src/lib/features/studio-tabs/sources.ts` | dòng 1–39 | 1–39 | 268 |
-| 3 | `app/src/lib/features/settings-general/SettingsGeneral.svelte` | dòng 100–160 | 100–160 | 162 |
-| 4 | `app/src/app/App.svelte` | dòng 589–618 | 589–618 | 81 |
-| 5 | `app/src/app/App.svelte` | dòng 1687–1731 | 1687–1731 | 230 |
+| 3 | `app/src/lib/features/settings-general/SettingsGeneral.svelte` | dòng 100–160 | 100–160 | 172 |
+| 4 | `app/src/app/App.svelte` | dòng 589–618 | 589–618 | 133 |
+| 5 | `app/src/app/App.svelte` | dòng 1687–1731 | 1687–1731 | 192 |
 | 6 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 108–109 | 108–109 | 241 |
 
 ## Mục tiêu
@@ -33,6 +33,7 @@
 | 3 | Đóng tab Tìm kiếm rồi mở lại | câu tìm và kết quả còn như khi rời trang nay |
 | 4 | Đổi chủ đề trong tab Cài đặt | thấy ngay ở tab viết |
 | 4b | Đổi phông, cỡ chữ trong tab Cài đặt khi Chương đang mở | đổi ngay, kể cả độ dài Chương dự kiến ở thanh trạng thái; con trỏ và Hoàn tác còn nguyên |
+| 4c | Tìm «sao lưu» trong tab Cài đặt ([P-F33](P-F33-cai-dat-chung-tim-duoc-dat-lai-duoc.md) ca 1) | kết quả của nhóm Dữ liệu vẫn hiện, kèm «Mở ở trang Cài đặt»; bấm thì qua cổng rời trang rồi tới đúng dòng; Lùi về đúng tab, con trỏ còn nguyên. Bên gộp sau nối |
 | 5 | Việc sao lưu đang chạy mà đóng tab Cài đặt | thẻ việc không mất |
 | 6 | Kho chỉ đọc | đọc được, nút ghi mờ kèm lý do |
 

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Chương, cảnh, liên kết Wiki, nơi dùng của ý, dữ kiện theo mốc, ghi chú.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-22; chủ dự án chốt 29/12 22:00. Đặc tả: 09 «Phân bổ và tách chương», 15 dòng «Tách chương có cảnh». TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL sửa 31/12 theo [đối chiếu mục đích 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md). TL sửa 31/12 theo [đối chiếu mục đích 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md). TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md). TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1730.md). TL sửa 31/12 theo mô phỏng [#1664](https://github.com/nguyenvanhoang0/Lilikan/pull/1664). TL sửa 31/12 theo mô phỏng [#1671](https://github.com/nguyenvanhoang0/Lilikan/pull/1671). TL sửa 31/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2030.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 6:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0616-du-kien-theo-moc.md).
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3), Hợp đồng · **Mô phỏng** #1671 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3), Hợp đồng · **Mô phỏng** #1671 đã duyệt 31/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226) ([P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) đã gộp #1462) ([P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) đã gộp #1296); **Mở khóa** [P-F84](P-F84-chia-chuong-tai-con-tro.md)
 
 ## Mục lục đọc
@@ -13,12 +13,12 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 63–209 | 63–209 | 447 |
-| 2 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 18–72 | 18–72 | 244 |
-| 3 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 197–287 | 197–287 | 307 |
+| 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 63–209 | 63–209 | 451 |
+| 2 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 18–72 | 18–72 | 249 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 197–287 | 197–287 | 301 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 29–76 | 29–76 | 252 |
 | 5 | `crates/lilikan-core/src/modules/m04_tl/parts/splitting.rs` | dòng 1–75 | 1–75 | 287 |
-| 6 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 1–177 | 1–177 | 947 |
+| 6 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 1–177 | 1–177 | 965 |
 | 7 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 34–85 | 34–85 | 287 |
 | 8 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 103–126 | 103–126 | 133 |
 | 9 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 851–851 | 851–851 | 81 |
@@ -101,15 +101,17 @@ Nay phải tạo Chương mới, cắt, dán: mọi thứ gắn vào nửa sau t
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
+
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca, đúng các chỗ ngắt; ca 1, 4, 5, 13 đọc lại từng bảng, không chỉ đọc màn.
-- [ ] Ca 1 chạy qua IPC thật.
-- [ ] Bộ thử neo, dời Chương, gói sẵn có đạt, không sửa kỳ vọng.
+- [x] Mọi ca của Bảng ca, đúng các chỗ ngắt; ca 1, 4, 5, 13 đọc lại từng bảng, không chỉ đọc màn.
+- [x] Ca 1 chạy qua IPC thật.
+- [x] Bộ thử neo, dời Chương, gói sẵn có đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1823 đã duyệt Đạt.
 
 ## Không làm
 
@@ -117,4 +119,19 @@ Màn ([P-F84](P-F84-chia-chuong-tai-con-tro.md)).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 15/15. Ngoài mục lục, vì phải nối vào: `n3_editor/mod.rs`, `anchor/scan.rs`, `check_dismissals.rs`, `n4_versions/`, `n2_library/` (`chapter`, `draft_moves`, `narrative`), `m04_tl/parts.rs`, `module_hooks.rs`, `writing-checks/checks.ts`.
+- **Làm được:** ba lệnh `lib_chapter_split_preview`, `lib_chapter_split`, `lib_chapter_split_undo`; `ver_list` trả `before_splits`. Migration `0021_n2_chia_chuong.sql` bỏ `CHECK` của `op_kind`, `reason_code`.
+- **Cách giữ neo:** N3 tạo neo mới ở Doc sau; neo cũ giữ lịch sử, bỏ lần gắn hiện hành, nên lượt lưu sau không dò. Mỗi phần tự đổi bảng của mình qua `contracts/text_move.rs` và trả nhật ký.
+- **Hoàn tác:** ngay sau khi chia, lõi ghi dấu của mọi hàng có khóa ngoại tới hai Chương, hai Doc, neo, mốc; dấu khác thì `conflict.state`. Bảng thêm sau này tự được xét.
+- **Cho P-G45:** `anchor::plan_transfer` và `transfer` nhận bảng đoạn cũ sang đoạn mới kèm độ lệch. Chuyển giữa bài thì neo **sau** vùng chuyển trong cùng đoạn còn phải dò lại.
+- **Cho P-F84:** lưu xong rồi mới gọi; khung phải mở lại Doc. Chia tiếp Chương đầu rồi hoàn tác lượt đó thì lượt chia trước không hoàn tác được nữa. Ghi chung một dòng «Ghi chú, ý gắn cả Chương ở lại Chương đầu» (TL 1/1). Cầu mẫu trả số mục đi theo bằng 0.
+- **Vòng 1:** điều bỏ qua ở câu dài, đoạn dài, mở đầu lặp mang ID đoạn **trong khóa** (`checks.ts`) nên đi theo khóa; hai điều thành một ở Chương sau thì giữ một dòng, hoàn tác trả đủ hai. Hai ca `dismissals_…` ở `rows.rs` đỏ trên mã cũ. Đổi dạng khóa ở `checks.ts` thì đổi cả `split_key`.
+- **Chỉ chia bản chính** (Quyết định TL 1/1): bản dịch, phần ghép, bản thảo trả `input.invalid` ở `doc_id`; ca đỏ trên mã cũ.
+- **Ngoài phạm vi:** một dòng ở `features/versions/sample.ts`, `versions-last-day.json` (`VerListRes` thêm trường bắt buộc) và `quy-uoc-ma.md`.
+- **Tiêu hao:** 2 phiên; % hạn mức và ngữ cảnh không đọc được từ trong phiên.
+
+### Câu hỏi cho TL
+
+1. Hai câu dài trùng khóa trong **cùng một đoạn** được đánh `#2`. Chia giữa đoạn đó mà tác giả chỉ bỏ qua câu thứ hai thì số thứ tự đổi, điều ấy có thể báo lại. Mã giữ nguyên `#2`; có cần sửa không?
+
+**Đóng phiếu (TL, 2/1):** PR #1823 đã gộp vào `main` qua PR ghép #1935. Chia Chương ở lõi: cảnh, tên, quan hệ đi theo nửa chữ của nó.

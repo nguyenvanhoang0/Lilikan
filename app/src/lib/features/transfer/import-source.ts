@@ -6,11 +6,20 @@ import type { DocId } from "../../types/gen/DocId";
 import type { ImportCopyBlock } from "../../types/gen/ImportCopyBlock";
 import type { ImportItem as CoreItem } from "../../types/gen/ImportItem";
 import type { StoryId } from "../../types/gen/StoryId";
+import type { VaultImportPackage } from "../../types/gen/VaultImportPackage";
 import type { VaultImportReady } from "../../types/gen/VaultImportReady";
 import type { JsonValue } from "../../types/gen/serde_json/JsonValue";
-import { fieldKindName, kindName, partName } from "./labels";
+import {
+  fieldKindName,
+  kindName,
+  kindNoun,
+  partName,
+  publishedAt,
+} from "./labels";
 import {
   importedKinds,
+  keptTitles,
+  type FoundPackage,
   type ImportItem,
   type ImportPreview,
   type ImportRequest,
@@ -34,7 +43,7 @@ function copyReason(block: ImportCopyBlock | null): string | null {
   // Lõi trả `conflict.state` khi mục vào Lưu trữ cùng một gốc.
   if (block.reason_key !== "conflict.state")
     return t("transfer.import.copy_blocked.other");
-  const parent = block.parent_title ?? kindName(block.parent_kind);
+  const parent = block.parent_title ?? kindNoun(block.parent_kind);
   return block.parent_kind === "volume"
     ? t("transfer.import.copy_blocked.volume", { volume: parent })
     : t("transfer.import.copy_blocked.archived", { parent });
@@ -116,6 +125,24 @@ export function importPreview(ready: VaultImportReady): ImportPreview {
         : null,
     other_library: ready.other_library,
     unsupported: ready.unsupported_codecs.map(partName),
+  };
+}
+
+export function foundPackage({
+  path,
+  scope,
+  story_title,
+  published_utc_ms,
+}: VaultImportPackage): FoundPackage {
+  return {
+    path,
+    title:
+      scope.kind === "story"
+        ? story_title || t("library.story.untitled")
+        : scope.kind === "library"
+          ? t("transfer.import.found_library")
+          : t("transfer.import.scope_draft"),
+    published: publishedAt(published_utc_ms),
   };
 }
 
@@ -316,11 +343,11 @@ export async function importResult(
   for (const { id } of preview.items)
     if (request.decisions[id] === undefined) unresolved.delete(id);
   const copied = story !== null && request.decisions[story.id] === "copy";
+  const skipped = new Set(unresolved.keys());
   return {
     copied: copied ? story.title : null,
-    kinds: copied
-      ? []
-      : importedKinds(preview, request, new Set(unresolved.keys())),
+    kinds: copied ? [] : importedKinds(preview, request, skipped),
     unresolved: [...unresolved.values()],
+    kept: keptTitles(preview, request, skipped),
   };
 }

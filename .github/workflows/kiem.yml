@@ -4,6 +4,13 @@ on:
   pull_request:
     # Thêm `ready_for_review`: PR nháp chỉ kiểm nhẹ, chuyển sang xin duyệt thì chạy đủ (tools/ci_scope.sh).
     types: [opened, synchronize, reopened, ready_for_review]
+    # Báo cáo và mô phỏng không bao giờ gộp vào main: PR chỉ có các tệp này thì không tạo lượt CI (1/1/2027, chủ dự án 19:12).
+    # Tính theo tệp, nên nhánh đó mà chạm chỗ khác thì CI vẫn chạy.
+    paths-ignore:
+      - "bao-cao-*/**"
+      - "docs/mo-phong/**"
+      - "ket-qua-kiem-tra-quan-trong/**"
+      - "tong-hop-bao-cao/**"
   push:
     branches: [main]
   # Chạy đủ mọi job bằng tay, ví dụ trước khi phát hành.
@@ -195,17 +202,6 @@ jobs:
       - name: Làm ấm Tauri trên Windows
         shell: pwsh
         run: ./src-tauri/src/tests/warmup.ps1
-      - name: Bật mốc đo và bộ lấy ngăn xếp P-B52 cho bộ thử Tauri
-        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'lam/P-B52-')
-        shell: pwsh
-        run: |
-          'LILIKAN_MEASURE_TAURI=1' >> $env:GITHUB_ENV
-          'LILIKAN_B52_WRITER_TRACE=1' >> $env:GITHUB_ENV
-          # Có debugger thì A quá hạn được lấy ngăn xếp trước khi dọn tiến trình.
-          $debugger = & ./src-tauri/src/tests/find_debugger.ps1
-          if ($debugger) { "LILIKAN_B52_STACK_DEBUGGER=$debugger" >> $env:GITHUB_ENV }
-          Write-Host "B52_STACK_TOOL path=$debugger"
-          Write-Host "B52_FULL commit=$env:GITHUB_SHA image=$env:ImageOS/$env:ImageVersion"
       - run: cargo test --no-fail-fast -p lilikan
       - name: Kiểu TypeScript sinh ra đã được commit
         if: ${{ !cancelled() }}
@@ -265,37 +261,6 @@ jobs:
           Write-Host "B52_STACK_TOOL path=$debugger"
           Write-Host "B89_RUN luot=${{ matrix.luot }} commit=$env:GITHUB_SHA image=$env:ImageOS/$env:ImageVersion"
           cargo test --no-fail-fast -p lilikan
-
-  do-ngan-xep-tauri:
-    name: Ngăn xếp và luồng Tauri Windows
-    needs: pham-vi
-    if: >-
-      !cancelled() && needs.pham-vi.outputs.rust != 'false' &&
-      github.event_name == 'pull_request' && github.event.pull_request.draft &&
-      startsWith(github.head_ref, 'lam/P-B52-') &&
-      contains(github.event.pull_request.title, '[đo ngăn xếp Tauri]')
-    runs-on: windows-latest
-    env:
-      RUSTUP_TOOLCHAIN: "1.101.0"
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/quiet-windows
-      - uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: "1.101.0"
-      - uses: Swatinem/rust-cache@v2
-        with:
-          key: tauri-windows
-          save-if: false
-      - name: Thư mục giao diện tối thiểu cho biên dịch Tauri
-        shell: bash
-        run: mkdir -p app/dist
-      - name: Làm ấm Tauri trên Windows
-        shell: pwsh
-        run: ./src-tauri/src/tests/warmup.ps1
-      - name: Kiểm bộ lấy stack rồi đối chứng cùng binary
-        shell: pwsh
-        run: ./src-tauri/src/tests/desktop_diagnostics.ps1
 
   # Soạn sẵn cho P-B01: tự chạy khi app/package.json đã có. app/package.json phải có script `check` (svelte-check), `lint` (ESLint), `format:check` (Prettier) và `build`.
   giao-dien:
