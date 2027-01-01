@@ -9,23 +9,23 @@
 
 ## Mục lục đọc
 
-**20 mục · khoảng 4.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F45`; không mở cả tệp. Đọc đủ 20/20 mục trước khi sửa, ghi "Đã đọc 20/20" vào Bàn giao.
+**20 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F45`; không mở cả tệp. Đọc đủ 20/20 mục trước khi sửa, ghi "Đã đọc 20/20" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 95–130 | 95–130 | 198 |
-| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 283–372 | 283–372 | 308 |
-| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 400–585 | 400–585 | 483 |
-| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 610–735 | 610–735 | 277 |
-| 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 850–890 | 850–890 | 66 |
+| 1 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 95–130 | 95–130 | 199 |
+| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 283–372 | 283–372 | 348 |
+| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 400–585 | 400–585 | 656 |
+| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 610–735 | 610–735 | 229 |
+| 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 850–890 | 850–890 | 103 |
 | 6 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 195–220 | 195–220 | 47 |
 | 7 | `app/src/lib/ui/overlay/Dropdown.svelte` | dòng 75–100 | 75–100 | 66 |
 | 8 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 160–175 | 160–175 | 279 |
 | 9 | `app/src/lib/features/idea-capture/LiveIdeaPanel.svelte` | dòng 190–260 | 190–260 | 229 |
 | 10 | `app/src/lib/features/idea-capture/LiveIdeaPanel.svelte` | dòng 360–470 | 360–470 | 238 |
 | 11 | `app/src/lib/features/idea-capture/LiveQuickIdea.svelte` | dòng 1–193 | 1–193 | 672 |
-| 12 | `app/src/lib/features/ideas/VaultUses.svelte` | dòng 1–120 | 1–120 | 546 |
-| 13 | `app/src/lib/features/ideas/VaultUses.svelte` | dòng 225–235 | 225–235 | 21 |
+| 12 | `app/src/lib/features/ideas/VaultUses.svelte` | dòng 1–120 | 1–120 | 542 |
+| 13 | `app/src/lib/features/ideas/VaultUses.svelte` | dòng 225–235 | 225–235 | 22 |
 | 14 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 388–415 | 388–415 | 53 |
 | 15 | `app/src/lib/features/ideas/idea-editor.svelte.ts` | dòng 95–136 | 95–136 | 157 |
 | 16 | `app/src/lib/features/ideas/AttachDialog.svelte` | dòng 60–140 | 60–140 | 296 |

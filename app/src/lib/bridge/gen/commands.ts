@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 ae187a996000817b116a147dd954e15ae3c739026c2dc1c9aa783a3e522b018d
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 edf4825995b0beeec104de64c796559249c435bb347004881fbe66ba501782aa
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 import { invoke } from "@tauri-apps/api/core";
@@ -112,6 +112,8 @@ import type { IdeaCopyReq } from "../../types/gen/IdeaCopyReq";
 import type { IdeaCopyRes } from "../../types/gen/IdeaCopyRes";
 import type { IdeaCreateReq } from "../../types/gen/IdeaCreateReq";
 import type { IdeaCreateRes } from "../../types/gen/IdeaCreateRes";
+import type { IdeaDraftCreateReq } from "../../types/gen/IdeaDraftCreateReq";
+import type { IdeaDraftCreateRes } from "../../types/gen/IdeaDraftCreateRes";
 import type { IdeaGetReq } from "../../types/gen/IdeaGetReq";
 import type { IdeaGetRes } from "../../types/gen/IdeaGetRes";
 import type { IdeaLifecycleSetReq } from "../../types/gen/IdeaLifecycleSetReq";
@@ -273,6 +275,8 @@ import type { LibStoryGetReq } from "../../types/gen/LibStoryGetReq";
 import type { LibStoryGetRes } from "../../types/gen/LibStoryGetRes";
 import type { LibStoryUpdateReq } from "../../types/gen/LibStoryUpdateReq";
 import type { LibStoryUpdateRes } from "../../types/gen/LibStoryUpdateRes";
+import type { LibVolumeChaptersMoveReq } from "../../types/gen/LibVolumeChaptersMoveReq";
+import type { LibVolumeChaptersMoveRes } from "../../types/gen/LibVolumeChaptersMoveRes";
 import type { LibVolumeCreateReq } from "../../types/gen/LibVolumeCreateReq";
 import type { LibVolumeCreateRes } from "../../types/gen/LibVolumeCreateRes";
 import type { LibVolumeDeleteReq } from "../../types/gen/LibVolumeDeleteReq";
@@ -981,6 +985,10 @@ export function ideaCreate(req: IdeaCreateReq): Promise<IdeaCreateRes> {
   return invoke<IdeaCreateRes>("idea_create", { req }).catch(throwAppError);
 }
 
+export function ideaDraftCreate(req: IdeaDraftCreateReq): Promise<IdeaDraftCreateRes> {
+  return invoke<IdeaDraftCreateRes>("idea_draft_create", { req }).catch(throwAppError);
+}
+
 export function ideaGet(req: IdeaGetReq): Promise<IdeaGetRes> {
   return invoke<IdeaGetRes>("idea_get", { req }).catch(throwAppError);
 }
@@ -1303,6 +1311,10 @@ export function libStoryGet(req: LibStoryGetReq): Promise<LibStoryGetRes> {
 
 export function libStoryUpdate(req: LibStoryUpdateReq): Promise<LibStoryUpdateRes> {
   return invoke<LibStoryUpdateRes>("lib_story_update", { req }).catch(throwAppError);
+}
+
+export function libVolumeChaptersMove(req: LibVolumeChaptersMoveReq): Promise<LibVolumeChaptersMoveRes> {
+  return invoke<LibVolumeChaptersMoveRes>("lib_volume_chapters_move", { req }).catch(throwAppError);
 }
 
 export function libVolumeCreate(req: LibVolumeCreateReq): Promise<LibVolumeCreateRes> {

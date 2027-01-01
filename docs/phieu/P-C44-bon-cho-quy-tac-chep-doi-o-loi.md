@@ -140,6 +140,7 @@ Viết ba tối ở nháp rời, được 2.010 tiếng, rồi tạo Truyện v�
   - Phiên vừa viết ở Truyện vừa ở nháp đã hết chi tiết: hàng phiên chỉ ghi phút của Truyện, không có dấu; dấu chỉ ở Sản lượng như ca 8d.
   - Xác nhận lại bằng **Doc khác** cùng ngôn ngữ nay là lượt xong nháp mới, do nối theo Doc.
 - **Câu hỏi cho TL:** phiếu ghi hai bảng tổng ngày không có `doc_id`, nhưng hàng của bản thảo độc lập giữ ID bài ở `scope_id` (`Scope::totals_key`), cả ở `act_session_day_scope_totals`. Phút vì thế tính được đúng kể cả khi đã dọn chi tiết, và ca 8b, 8d không cần để trống. Tôi làm đúng Bảng ca. Đề xuất: bỏ điều kiện so quãng ở `DraftTime::follows_doc`, chỉ để trống với phiên cũ chưa tách phạm vi.
-- **Chạm PR khác, bên gộp sau lấy `main`:** #1876 đổi danh sách Phiên sang bộ lọc của lõi: giữ dòng «Lúc còn là bản thảo độc lập», bỏ phép lọc ở `journey.ts`. #1797 (`words.rs`, `split.rs`), #1714 (`goal_progress.rs`), #1786, #1821, #1822, #1823.
+- **Lấy `main` 2/1** (đợt #1949): `m04_tl/reader.rs` ghép với lượt đọc Lưu trữ của #1821. `graph.rs` ngắn đi nên sửa số dòng ở [P-K45](P-K45-quan-he-hieu-moc-canh.md).
+- **Chạm PR đang mở, bên gộp sau lấy `main`:** #1876 đổi danh sách Phiên sang bộ lọc của lõi: giữ dòng «Lúc còn là bản thảo độc lập», bỏ phép lọc ở `journey.ts`. #1797 (`words.rs`, `split.rs`), #1714 (`goal_progress.rs`).
 - **Phần hình:** hai câu chữ mới, ghi ở [nợ hình](../phat-trien/no-hinh/P-C44.md).
 - **Tiêu hao:** một phiên; không đo được % hạn mức.

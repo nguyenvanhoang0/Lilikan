@@ -16,7 +16,7 @@
 | 1 | `crates/lilikan-core/src/foundation/n4_versions/retention.rs` | dòng 1–418 | 1–418 | 1.399 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/core_events.rs` | dòng 270–302 | 270–302 | 114 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/package/holds.rs` | dòng 40–114 | 40–114 | 250 |
-| 4 | `src-tauri/src/backup/automatic/idle.rs` | dòng 90–217 | 90–217 | 411 |
+| 4 | `src-tauri/src/backup/automatic/idle.rs` | dòng 90–217 | 90–217 | 420 |
 | 5 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 115–135 | 115–135 | 65 |
 | 6 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 17–46 | 17–46 | 729 |
 | 7 | `crates/lilikan-core/src/foundation/n4_versions/retention/storage.rs` | dòng 1–175 | 1–175 | 755 |
@@ -49,7 +49,7 @@ Viết ba tháng, mỗi Chương lưu 300 lần: kho giữ đủ phiên bản, m
 | 8 | Kho chỉ đọc; kho bản cũ mở lần đầu | — | không dọn; dọn sau khi migration xong |
 | 8b | Máy tắt sao lưu tự động, chưa đặt nơi lưu | — | vẫn dọn |
 | 8c | Khôi phục một mốc, viết tiếp, dọn sau 25 giờ và 200 ngày | — | bản bị thay còn, theo [P-G86](P-G86-giu-moc-truoc-khi-khoi-phuc.md) |
-| 8d | Một ý sửa nhiều lần: mỗi lần ngừng gõ 0,8 giây ghi một mốc loại lưu **tay**, nay không bao giờ bị dọn | — | quá 30 ngày thì giữ đúng các mốc mà danh sách của [P-K40](P-K40-ban-truoc-cua-y-tuong.md) kê (ca 2, 2b), bỏ phần còn lại; lượt lưu tay ở Chương không đổi |
+| 8d | Một ý sửa nhiều lần: mỗi lần ngừng gõ 0,8 giây ghi một mốc loại lưu **tay**, nay không bao giờ bị dọn | — | quá 30 ngày thì giữ đúng các mốc mà hàm gom của [P-K40](P-K40-ban-truoc-cua-y-tuong.md) kê (ca 2, 2b, 2c), bỏ phần còn lại; lượt lưu tay ở Chương không đổi |
 | 9 | Chỗ trống sau khi dọn | — | dùng lại cho lượt ghi sau; **không** `VACUUM` cả kho. Ghi số đo cỡ tệp trước và sau |
 
 ## Phạm vi sửa

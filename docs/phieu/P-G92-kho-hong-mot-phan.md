@@ -5,19 +5,19 @@
 - **Bản sửa của** Không có. Câu hỏi để lại của [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md): duyệt và Bàn giao [#1689](https://github.com/nguyenvanhoang0/Lilikan/pull/1689). TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md). TL sửa 1/1 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1830.md). TL sửa 1/1 theo [đối chiếu giao diện 1/1 19:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1910-su-co.md). TL sửa 1/1 theo mô phỏng [#1885](https://github.com/nguyenvanhoang0/Lilikan/pull/1885). TL sửa 1/1 theo mô phỏng [#1891](https://github.com/nguyenvanhoang0/Lilikan/pull/1891).
 
 - **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4), Hợp đồng, UI/UX · **Mô phỏng** #1891 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G73](P-G73-giu-ban-truoc-khi-nang-cap-kho.md), [P-G60](P-G60-xoa-toan-bo-nhat-ky-viet.md), [P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md) ([P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md) đã gộp #1689); **Mở khóa** —
+- **Cần có trước** [P-G73](P-G73-giu-ban-truoc-khi-nang-cap-kho.md), [P-G60](P-G60-xoa-toan-bo-nhat-ky-viet.md) ([P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md) đã gộp #1689) ([P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md) đã gộp #1679); **Mở khóa** —
 
 ## Mục lục đọc
 
-**12 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G92`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G92`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-G11-phuc-hoi-khi-ban-lam-viec-hong.md` | dòng 28–75 | 28–75 | 1.130 |
-| 2 | `docs/phieu/P-G65-phuc-hoi-nhan-lai-nhat-ky.md` | dòng 28–60 | 28–60 | 793 |
+| 2 | `docs/phieu/P-G65-phuc-hoi-nhan-lai-nhat-ky.md` | dòng 28–60 | 28–60 | 884 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 247–276 | 247–276 | 79 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 892–912 | 892–912 | 73 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 1009–1042 | 1009–1042 | 101 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 1009–1042 | 1009–1042 | 120 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/storage/probe.rs` | dòng 115–145 | 115–145 | 160 |
 | 7 | `crates/lilikan-core/src/foundation/n4_versions/restore.rs` | dòng 44–139 | 44–139 | 319 |
 | 8 | `crates/lilikan-core/src/foundation/n4_versions/content.rs` | dòng 55–110 | 55–110 | 182 |

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 08:55 (UTC+07:00)
 - **Ảnh hưởng đến** cột Phiên bản, Lịch sử, lượt dọn.
-- **Bản sửa của** Không có. MD-342 (mức đỏ), MD-343 ở [đối chiếu mục đích 1/1 8:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0817-phien-ban.md). Phải gộp **trước** [P-G70](P-G70-don-lich-su-chay-that.md): từ lượt dọn đầu tiên là mất thật. TL sửa 31/12 theo mô phỏng [#1801](https://github.com/nguyenvanhoang0/Lilikan/pull/1801). TL sửa 1/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0930.md). TL sửa 31/12 theo mô phỏng [#1810](https://github.com/nguyenvanhoang0/Lilikan/pull/1810).
+- **Bản sửa của** Không có. MD-342 (mức đỏ), MD-343 ở [đối chiếu mục đích 1/1 8:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0817-phien-ban.md). Phải gộp **trước** [P-G70](P-G70-don-lich-su-chay-that.md): từ lượt dọn đầu tiên là mất thật. TL sửa 31/12 theo mô phỏng [#1801](https://github.com/nguyenvanhoang0/Lilikan/pull/1801). TL sửa 1/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0930.md). TL sửa 31/12 theo mô phỏng [#1810](https://github.com/nguyenvanhoang0/Lilikan/pull/1810). TL sửa 2/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0330.md).
 
 - **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N4), Hợp đồng, UI/UX · **Mô phỏng** #1810 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E95](P-E95-lay-lai-doan-vua-xoa-trong-ngay.md) đã gộp #1636) ([P-F46](P-F46-cot-phien-ban-luot-hai.md) đã gộp #1678); **Mở khóa** [P-G70](P-G70-don-lich-su-chay-that.md)
@@ -42,6 +42,8 @@ Chiều thứ hai viết lại xong Chương 12 mà không ưng, khôi phục b�
 |---|---|---|
 | 1 | Khôi phục mốc cũ, viết tiếp một giờ; dọn sau 25 giờ, sau 200 ngày | bản bị thay còn **và còn hàng ở «Các mốc»**, ghi «trước khi khôi phục», mở và khôi phục lại được; xem lại sau khi dọn ở ngày 2, 31, 200. Nay danh sách chỉ kê mốc cuối phiên và 24 giờ qua, nên chữ còn mà không hàng nào mở được |
 | 1b | Phiên bản chỉ có mốc đang giữ, không có mốc nào khác | nút «Các mốc» vẫn hiện |
+| 1c | Mốc trước khi chia Chương (`before_splits` của P-A99), xem sau một ngày | còn hàng ở «Các mốc», ghi «trước khi chia, phần sau nay ở Chương 15»; không có «Thôi giữ» |
+| 1d | Chia Chương, bấm «Giữ mốc này» ở một trong hai Chương, rồi Hoàn tác lượt chia | hoàn tác được: dấu để biết Chương đã đổi bỏ qua dòng `author_pin`; nay bị từ chối là «đã được sửa tiếp» |
 | 2 | Khôi phục ba lần liền, mỗi lần viết thêm | ba bản bị thay đều còn |
 | 3 | Khôi phục đúng bản đang viết (không đổi chữ nào); bản bị thay vốn là bản của một phiên bản có tên | không thêm dấu giữ thừa; không hiện «trước khi khôi phục» ở hàng phiên bản |
 | 3b | Khôi phục rồi Hoàn tác ngay, chưa gõ chữ nào | bản vừa lấy ra không thành một mốc «trước khi khôi phục» nữa |
@@ -56,7 +58,7 @@ Chiều thứ hai viết lại xong Chương 12 mà không ưng, khôi phục b�
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n4_versions/` và bộ thử; `n1_vault/package/`, `n1_vault/import/` nếu dấu giữ chưa đi theo gói (thử cả lúc Sao chép Truyện đổi mã của mốc); `src-tauri/src/version.rs`, `main.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh, trường mới của `ver_list`, phiếu cho phép); `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` (một câu ở luật giữ lịch sử); `app/src/lib/features/versions/`, `app/src/app/StudioPage.svelte` (chỉ chỗ đặt nút ở đầu khung mốc, cạnh «Khôi phục…»), `app/src/lib/bridge/`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/foundation/n4_versions/`, `n2_library/chapter_split/stamp.rs` (ca 1d) và bộ thử; `n1_vault/package/`, `n1_vault/import/` nếu dấu giữ chưa đi theo gói (thử cả lúc Sao chép Truyện đổi mã của mốc); `src-tauri/src/version.rs`, `main.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh, trường mới của `ver_list`, phiếu cho phép); `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` (một câu ở luật giữ lịch sử); `app/src/lib/features/versions/`, `app/src/app/StudioPage.svelte` (chỉ chỗ đặt nút ở đầu khung mốc, cạnh «Khôi phục…»), `app/src/lib/bridge/`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
 
 ## Hợp đồng
 
