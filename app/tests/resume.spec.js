@@ -54,7 +54,7 @@ const openMain = (page) => button(page, "Mở Cầu Bến Gió").click();
 test("the card names the place and one click lands on it", async ({ page }) => {
   await open(page);
   await expect(card(page)).toContainText(DRAFT_CARD);
-  await expect(card(page)).toContainText("Điểm trên máy này: v2 · sửa 11:42");
+  await expect(card(page)).toContainText("v2 · sửa 11:42");
   await expect(card(page).getByRole("button")).toHaveCount(1);
   await resume(page);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
@@ -74,38 +74,38 @@ test("the card names the place and one click lands on it", async ({ page }) => {
 for (const [name, sentence, archive, place] of [
   [
     "lost_position",
-    "Đoạn đang viết lần trước không còn. Mở ở đoạn 3, chỗ gần nhất còn đúng.",
+    "Đoạn bạn viết lần trước không còn. Lilikan mở ở đoạn 3, đoạn gần nhất còn lại.",
     false,
     "Đoạn 3 / 5",
   ],
   [
     "archived",
-    "Bản đang viết lần trước đang ở Lưu trữ nên mở bản chính v1 từ đầu Chương.",
+    "Bản bạn viết lần trước đã vào Lưu trữ nên Lilikan mở bản chính v1, từ đầu bài.",
     // Trang Lưu trữ chưa có hàng cho phiên bản (phiếu P-F20, ca 10).
     false,
     "Đoạn 1 / 2",
   ],
   [
     "new_device",
-    "Máy này chưa có điểm Viết tiếp nên mở bản chính v1. Điểm Viết tiếp lưu theo máy, không theo gói.",
+    "Máy này chưa có điểm Viết tiếp nên Lilikan mở bản chính v1. Mỗi máy giữ điểm Viết tiếp riêng; gói và bản sao lưu không mang theo điểm này.",
     false,
     "Đoạn 1 / 2",
   ],
   [
     "document_start",
-    "Không tìm lại được đoạn đang viết lần trước nên mở v2 từ đầu Chương.",
+    "Không tìm lại được đoạn bạn viết lần trước nên Lilikan mở v2 từ đầu bài.",
     false,
     "Đoạn 1 / 6",
   ],
   [
     "lost_version",
-    "Bản đang viết lần trước không còn nên mở bản chính v1 từ đầu Chương.",
+    "Bản bạn viết lần trước không còn nên Lilikan mở bản chính v1, từ đầu bài.",
     false,
     "Đoạn 1 / 2",
   ],
   [
     "lost_doc",
-    "Chương đang viết lần trước đang ở Lưu trữ nên mở «Cầu Bến Gió», tài liệu ở khung chính.",
+    "Bài bạn viết lần trước đã vào Lưu trữ nên Lilikan mở «Cầu Bến Gió», bài đang ở khung Chính.",
     true,
     "Đoạn 1 / 2",
   ],
@@ -122,7 +122,7 @@ for (const [name, sentence, archive, place] of [
     await expect(view).toHaveCount(archive ? 1 : 0);
     if (archive) {
       await view.click();
-      await expect(toast(page)).toContainText("Mở Thư viện › Lưu trữ");
+      await expect(toast(page)).toContainText("mở Thư viện › Lưu trữ");
     }
   });
 
@@ -145,7 +145,7 @@ test("reading another version leaves the point alone, a saved letter moves it", 
   await settle(page);
   await expect(save(page)).toContainText("Đã lưu trên máy");
   await expect(toast(page)).toContainText(
-    "Điểm Viết tiếp trên máy này dời sang v1 · đoạn 1.",
+    "Điểm Viết tiếp trên máy này đã dời sang v1 · đoạn 1.",
   );
   await back(page);
   await expect(card(page)).toContainText(`${PLACE} · bản chính`);
@@ -190,7 +190,7 @@ test("undoing the move returns the point and keeps the text", async ({
   await page.keyboard.type(" xanh");
   await settle(page);
   await button(toast(page), "Hoàn tác").click();
-  await expect(toast(page)).toContainText("trở lại như trước");
+  await expect(toast(page)).toContainText("đã trở lại chỗ cũ");
   await expect(editor(page)).toContainText("Bến Gió. xanh");
   await back(page);
   await expect(card(page)).toContainText(DRAFT_CARD);
@@ -281,8 +281,8 @@ test("first, loading and read-only situations say their own words", async ({
   page,
 }) => {
   await open(page, "?state=first");
-  await expect(card(page)).toContainText("Chưa có trên máy này");
-  await button(card(page), "Mùa gió chướng · mở bản chính").click();
+  await expect(card(page)).toContainText("Máy này chưa có điểm Viết tiếp");
+  await button(card(page), "Mở bản chính của Mùa gió chướng").click();
   await expect(notice(page)).toHaveAttribute(
     "data-resume-notice",
     "new_device",
@@ -332,7 +332,7 @@ test("shows the default items in order and nothing the context lacks", async ({
   await status(page, "?writing=0&frames=1&tabs=1");
   await expect(save(page)).toHaveText("Mọi thay đổi đã lưu");
   await expect.poll(() => items(page)).toEqual([]);
-  // Đủ khung, tab và bật hết mục: ngoài vùng viết vẫn chỉ còn Lần sao lưu.
+  // Đủ khung, tab và bật hết mục: ngoài vùng viết vẫn chỉ còn Sao lưu gần nhất.
   await status(page, "?writing=0&items=all");
   await expect.poll(() => items(page)).toEqual(["last_backup"]);
   await status(page, "?writing=0&items=all&backup=error");
@@ -434,7 +434,7 @@ for (const [size, height] of [
   }) => {
     await page.setViewportSize({ width: 2200, height: 900 });
     await status(page, `?size=${size}&items=all`);
-    const more = button(page, "Mục chưa đủ chỗ");
+    const more = button(page, "Các mục khác");
     const counts = [];
     for (const width of [1900, 1000, 800, 640, 480]) {
       await narrow(page, width);
@@ -459,7 +459,7 @@ for (const [size, height] of [
     expect(counts[0]).toBe(13);
     expect(counts.at(-1)).toBeLessThan(counts[0]);
     expect(counts).toEqual([...counts].sort((a, b) => b - a));
-    // Mục cuối là Lần sao lưu, vào ⋯ trước tiên và vẫn dùng được từ đó.
+    // Mục cuối là Sao lưu gần nhất, vào ⋯ trước tiên và vẫn dùng được từ đó.
     await more.click();
     await page.getByRole("menuitem", { name: "Sao lưu hôm nay 11:44" }).click();
     await expect(toast(page)).toContainText("Mở Cài đặt › Dữ liệu");
@@ -475,7 +475,7 @@ test("both errors stay outside the overflow at 480 px", async ({ page }) => {
   await expect.poll(() => barProblems(page)).toEqual([]);
   await expect(save(page).getByRole("button")).toBeVisible();
   await expect(button(page, BACKUP_ERROR)).toBeVisible();
-  await button(page, "Mục chưa đủ chỗ").click();
+  await button(page, "Các mục khác").click();
   await expect(
     page.getByRole("menuitem", { name: /Sao lưu lỗi|Đã lưu/ }),
   ).toHaveCount(0);
@@ -494,7 +494,7 @@ test("widening the bar with the overflow menu open keeps the focus", async ({
   await page.setViewportSize({ width: 1440, height: 900 });
   await status(page);
   await narrow(page, 480);
-  const more = button(page, "Mục chưa đủ chỗ");
+  const more = button(page, "Các mục khác");
   await more.click();
   await expect(page.getByRole("menu")).toBeVisible();
   await narrow(page, 1400);
@@ -617,7 +617,7 @@ test.describe("the real studio and library", () => {
         lost_version_id: "gone",
         reason: lost("notfound.object"),
       },
-      "Bản đang viết lần trước không còn nên mở bản chính",
+      "Bản bạn viết lần trước không còn nên Lilikan mở bản chính",
     ],
     [
       "a lost version found through the main pane",
@@ -627,7 +627,7 @@ test.describe("the real studio and library", () => {
         lost_version_id: "gone",
         reason: lost("notfound.archived"),
       },
-      "Bản đang viết lần trước không còn nên mở bản chính",
+      "Bản bạn viết lần trước không còn nên Lilikan mở bản chính",
     ],
     [
       "an archived version",
@@ -636,7 +636,7 @@ test.describe("the real studio and library", () => {
         lost_version_id: "gone",
         reason: lost("notfound.archived"),
       },
-      "Bản đang viết lần trước đang ở Lưu trữ nên mở bản chính",
+      "Bản bạn viết lần trước đã vào Lưu trữ nên Lilikan mở bản chính",
     ],
     [
       "an archived chapter",
@@ -768,12 +768,12 @@ test.describe("the real studio and library", () => {
     [
       "no saved point",
       { point_source: "main_pane" },
-      "Bản viết gần nhất · máy này chưa có điểm đã lưu",
+      "Bản viết gần nhất · máy này chưa có điểm Viết tiếp",
     ],
     [
       "a saved point whose chapter is gone",
       { point_source: "main_pane", reason: lost("notfound.object") },
-      "Bản viết gần nhất · chỗ viết trước không còn mở được",
+      "Bản viết gần nhất · chỗ viết lần trước không còn mở được",
     ],
     [
       "a saved point whose version is gone",
@@ -914,7 +914,7 @@ test.describe("the real studio and library", () => {
       expect(names.join("|")).not.toContain(name);
     await page.keyboard.press("Escape");
     await toggle(page, "Số ký tự");
-    await toggle(page, "Độ dài chương dự kiến");
+    await toggle(page, "Độ dài Chương dự kiến");
     await expect(bar(page)).toContainText("14 ký tự");
     await toggle(page, "Vị trí đoạn");
     await page.keyboard.press("Control+,");
@@ -965,9 +965,9 @@ test.describe("the real studio and library", () => {
       pinned: true,
       created_utc_ms: 0,
     });
-    await toggle(page, "Độ dài chương dự kiến");
+    await toggle(page, "Độ dài Chương dự kiến");
     await toggle(page, "Mục tiêu hôm nay");
-    await expect(bar(page)).toContainText("Độ dài 0 %");
+    await expect(bar(page)).toContainText("0 % độ dài dự kiến");
     // Chưa có mục tiêu nào.
     await expect(page.locator('[data-status-item="today_goal"]')).toHaveCount(
       0,
@@ -976,7 +976,7 @@ test.describe("the real studio and library", () => {
       goals: [goal("other", { story: "another" }, 300)],
     });
     await reopen(page);
-    await expect(bar(page)).toContainText("Độ dài 0 %");
+    await expect(bar(page)).toContainText("0 % độ dài dự kiến");
     await expect(page.locator('[data-status-item="today_goal"]')).toHaveCount(
       0,
     );
@@ -1048,7 +1048,7 @@ test.describe("the real studio and library", () => {
   }) => {
     await newStory(page);
     await newChapter(page, "Bến đợi", "Nước lên chậm.");
-    await toggle(page, "Độ dài chương dự kiến");
+    await toggle(page, "Độ dài Chương dự kiến");
     await toggle(page, "Mục tiêu hôm nay");
     await patchState(page, {
       goals: [
@@ -1075,7 +1075,7 @@ test.describe("the real studio and library", () => {
       globalThis.lilikanSample.faults.push(...Array(9).fill(fault));
     });
     await reopen(page);
-    await expect(bar(page)).toContainText("Độ dài 0 %");
+    await expect(bar(page)).toContainText("0 % độ dài dự kiến");
     await expect
       .poll(async () =>
         (await ipcOf(page).calls()).some(

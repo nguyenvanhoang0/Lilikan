@@ -7,7 +7,8 @@ import { paperName } from "./support/paper-name.js";
 
 const SAMPLE_KEY = "lilikan.sample";
 const SAVE_WAIT = PARAMS.luu.tu_luu_lang + 100;
-const RETRYING = "Chưa lưu được từ 21:00. Lilikan đang thử lại.";
+const RETRYING =
+  "Phần gõ từ 21:00 đến giờ chưa lưu được. Lilikan đang thử lại.";
 const SAVING_STOPPED =
   "Chưa lưu được. Phần bạn đang viết vẫn được giữ lại trên màn hình.";
 const COPIED = "Đã sao chép phần đang viết, gồm chữ chưa lưu";

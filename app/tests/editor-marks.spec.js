@@ -429,7 +429,7 @@ test("P-F07 case 9: unknown marks and blocks open read-only with all text and ne
 const writing = (page) => page.getByRole("textbox", { name: "Vùng viết" });
 const bar = (page) => page.getByRole("toolbar", { name: "Thanh định dạng" });
 const extra = (page) =>
-  bar(page).getByRole("button", { name: "Thêm", exact: true });
+  bar(page).getByRole("button", { name: "Định dạng khác", exact: true });
 const box = (page) => page.getByRole("dialog", { name: "Liên kết" });
 const item = (page, name) =>
   page
@@ -593,7 +593,9 @@ test("P-F07 case 9: a newer chapter opens read-only in Studio and is never saved
   await page.reload();
   const ipc = sampleIpc((fn, arg) => page.evaluate(fn, arg));
   await expect(
-    page.getByText("Chương này được viết bằng bản Lilikan mới hơn"),
+    page.getByText(
+      "Bài này được viết bằng bản Lilikan mới hơn nên ở đây chỉ đọc được. Cập nhật Lilikan để sửa.",
+    ),
   ).toBeVisible();
   const area = writing(page);
   await expect(area).toHaveAttribute("contenteditable", "false");

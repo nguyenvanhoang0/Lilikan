@@ -406,7 +406,7 @@ test("closing_frames_moves_or_drops_edit_right_without_asking", async ({
 
 // P-B99: mỗi hàng xếp chồng cao ít nhất 240 px, như nhau khi kéo và khi bấm phím.
 test("row_grip_stops_at_240_px_for_mouse_and_keys", async ({ page }) => {
-  await pickLayout(page, "Một lớn, hai chồng");
+  await pickLayout(page, "Một lớn, hai nhỏ xếp chồng");
   const rows = grip(page, "Đổi chiều cao khung");
   const heights = async () => {
     const [, upper, lower] = await boxes(page);
@@ -676,7 +676,7 @@ test("no_layout_overflows_frames_or_headers", async ({ page }) => {
   for (const name of [
     "Hai cột",
     "Ba cột",
-    "Một lớn, hai chồng",
+    "Một lớn, hai nhỏ xếp chồng",
     "Hai trên, một dưới",
   ]) {
     await pickLayout(page, name);
@@ -698,8 +698,8 @@ test("no_layout_overflows_frames_or_headers", async ({ page }) => {
 const NOTES = "Ghi chép về Bến Gió";
 const CHAPTER_10 = "Chương 10 · Con nước rằm";
 const ASK_TITLE = "Không đủ chỗ để mở thêm khung";
-const TOO_NARROW = "Vùng viết hiện tại không đủ rộng cho khung phụ.";
-const ONE_SIDE = "Vùng viết hiện tại chỉ đủ một khung phụ cạnh khung viết.";
+const TOO_NARROW = "Vùng viết hiện tại không đủ rộng cho khung Phụ.";
+const ONE_SIDE = "Vùng viết hiện tại chỉ đủ một khung Phụ cạnh khung viết.";
 const FULL_TAB = "Tab này đã có đủ ba khung.";
 const layoutOf = (page) =>
   page.locator("[data-panel]:not([inert]) [data-layout]");
@@ -770,9 +770,9 @@ for (const gap of ["gap", "line"]) {
     if (gap === "line") await useLineGap(page);
     await openByAddress(page, "sample-chapter-11");
     await expectAsk(page, TOO_NARROW);
-    const replace = askButton(page, "Thay khung phụ đang mở");
+    const replace = askButton(page, "Thay khung Phụ đang mở");
     await expect(replace).toBeDisabled();
-    await expect(dialog(page)).toContainText("Chưa có khung phụ nào để thay.");
+    await expect(dialog(page)).toContainText("Chưa có khung Phụ nào để thay.");
     await expect(layoutOf(page)).toHaveAttribute("data-layout", "one");
   });
 }
@@ -811,7 +811,7 @@ test("full_page_tab_stays_until_ask_is_answered", async ({ page }) => {
   await page.getByRole("menuitem", { name: "Timeline", exact: true }).click();
   await openByAddress(page, "sample-chapter-11");
   await expectAsk(page, TOO_NARROW);
-  await askButton(page, "Thôi").click();
+  await askButton(page, "Hủy").click();
   await expect(activeTab(page)).toHaveText("Timeline");
   await expect(tabs(page)).toHaveCount(2);
 });
@@ -846,7 +846,7 @@ test("replace_choice_swaps_latest_side_frame_only", async ({ page }) => {
   await expect(cells(page)).toHaveCount(3);
   await openByAddress(page, "sample-chapter-10");
   await expectAsk(page, FULL_TAB);
-  await askButton(page, "Thay khung phụ đang mở").click();
+  await askButton(page, "Thay khung Phụ đang mở").click();
   await expect(dialog(page)).toBeHidden();
   await expect(cell(page, 0)).toContainText(CHAPTER_12);
   await expect(cell(page, 1)).toContainText(CHAPTER_11);
@@ -864,7 +864,7 @@ test("replace_shows_new_frame_when_side_is_hidden_child", async ({ page }) => {
   await setAreaWidth(page, 890);
   await openByAddress(page, "sample-notes");
   await expectAsk(page, TOO_NARROW);
-  await askButton(page, "Thay khung phụ đang mở").click();
+  await askButton(page, "Thay khung Phụ đang mở").click();
   await expect(cell(page, 0)).toContainText("Tài liệu");
   await expect(
     page
@@ -880,15 +880,17 @@ test("replace_is_off_while_only_side_frame_is_edited", async ({ page }) => {
   await cell(page, 1).getByRole("button", { name: "Sửa ở đây" }).click();
   await openByAddress(page, "sample-notes");
   await expectAsk(page, ONE_SIDE);
-  await expect(askButton(page, "Thay khung phụ đang mở")).toBeDisabled();
-  await expect(dialog(page)).toContainText("Khung phụ này đang được sửa.");
+  await expect(askButton(page, "Thay khung Phụ đang mở")).toBeDisabled();
+  await expect(dialog(page)).toContainText(
+    "Không thay được khung Phụ đang mở vì bạn đang sửa ở khung đó.",
+  );
   // Gọi bằng địa chỉ: tiêu điểm về khung đang sửa.
-  await askButton(page, "Thôi").click();
+  await askButton(page, "Hủy").click();
   await expect(editor(page, CHAPTER_11)).toBeFocused();
 });
 
 for (const [name, leave] of [
-  ["button", (page) => askButton(page, "Thôi").click()],
+  ["button", (page) => askButton(page, "Hủy").click()],
   ["escape", (page) => page.keyboard.press("Escape")],
   ["close", (page) => dialog(page).getByRole("button").first().click()],
 ]) {
