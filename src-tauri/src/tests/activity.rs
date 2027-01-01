@@ -36,7 +36,7 @@ use crate::{
 mod wiki;
 
 impl Harness {
-    fn save_text(&self, target: &Value, revision: &Value, text: &str) -> Value {
+    pub(super) fn save_text(&self, target: &Value, revision: &Value, text: &str) -> Value {
         self.call(
             "ed_doc_save",
             json!({ "op_id": op(), "context_id": target["context_id"], "doc_id": target["doc_id"],
@@ -46,7 +46,13 @@ impl Harness {
             .clone()
     }
 
-    fn mark(&self, op_id: &str, target: &Value, revision: &Value, marks: Value) -> Value {
+    pub(super) fn mark(
+        &self,
+        op_id: &str,
+        target: &Value,
+        revision: &Value,
+        marks: Value,
+    ) -> Value {
         self.call(
             "cfg_activity_mark",
             json!({ "op_id": op_id, "doc_id": target["doc_id"], "revision_id": revision,
@@ -688,7 +694,7 @@ impl ClockChange {
 }
 
 // Ngày địa phương `YYYY-MM-DD` của một mốc UTC với độ lệch cho trước, như `act_counts.day`.
-fn local_day(utc_ms: i64, tz_offset_min: i32) -> String {
+pub(super) fn local_day(utc_ms: i64, tz_offset_min: i32) -> String {
     chrono::DateTime::from_timestamp_millis(utc_ms + i64::from(tz_offset_min) * 60_000)
         .unwrap()
         .date_naive()

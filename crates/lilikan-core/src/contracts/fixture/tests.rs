@@ -96,6 +96,7 @@ fn timeline_results_match_every_schema_checked_fixture() {
     for case in &fixtures.timeline.cases {
         match case.method.as_str() {
             "narrative_units" => case.check_result(provider.narrative_units(&(), case.request())),
+            "unit_places" => case.check_result(provider.unit_places(&(), case.request())),
             "scene_get" => case.check_result(provider.scene_get(&(), case.request())),
             "presence" => case.check_result(provider.presence(&(), case.request())),
             method => panic!("Unknown Timeline fixture method: {method}"),

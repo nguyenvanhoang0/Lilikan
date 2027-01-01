@@ -39,7 +39,7 @@ pub(super) fn undo(v: &Vault, req: &MoveChapters) -> Result<(), AppError> {
     undo_move_chapters(v, OpId::new(), req.op_id, 20, &[], &[])
 }
 
-fn single(
+pub(super) fn single(
     v: &Vault,
     s: StoryId,
     c: ChapterId,
@@ -89,7 +89,7 @@ pub(super) fn refused<T: std::fmt::Debug>(
     assert_eq!(snapshot(v), before);
 }
 
-fn operations(v: &Vault) -> i64 {
+pub(super) fn operations(v: &Vault) -> i64 {
     v.read(DbFile::Workspace, |db| {
         Ok(db.query_row("SELECT count(*) FROM structure_ops", [], |r| r.get(0))?)
     })
@@ -690,7 +690,10 @@ fn moves_500_of_3000_chapters() {
     assert_eq!(chapters(v, s, None), before);
 }
 
-fn raw_placements(v: &Vault, context_id: ContextId) -> Vec<(ChapterId, Option<VolumeId>, String)> {
+pub(super) fn raw_placements(
+    v: &Vault,
+    context_id: ContextId,
+) -> Vec<(ChapterId, Option<VolumeId>, String)> {
     v.read(DbFile::Workspace, |db| {
         let mut stmt = db.prepare(
             "SELECT chapter_id, volume_id, sort_key

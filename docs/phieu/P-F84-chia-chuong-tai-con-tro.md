@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 08:50 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo.
-- **Bản sửa của** Không có. Tách 31/12 từ Phần 2 của [P-F05](P-F05-menu-tai-lieu-du-lenh.md) theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md), mục 8; chủ dự án chốt việc này 29/12 22:00. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 8:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0817-phien-ban.md), MD-246. TL sửa 1/1 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1530.md). TL sửa 1/1 theo câu hỏi ở [#1823](https://github.com/nguyenvanhoang0/Lilikan/pull/1823) (P-A99).
+- **Bản sửa của** Không có. Tách 31/12 từ Phần 2 của [P-F05](P-F05-menu-tai-lieu-du-lenh.md) theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md), mục 8; chủ dự án chốt việc này 29/12 22:00. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 8:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0817-phien-ban.md), MD-246. TL sửa 1/1 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1530.md). TL sửa 1/1 theo câu hỏi ở [#1823](https://github.com/nguyenvanhoang0/Lilikan/pull/1823) (P-A99). TL sửa 2/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0330.md). [kiểm định mã nguồn 2/1 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/0348.md), mục 2.
 
 - **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A99](P-A99-chia-chuong-loi.md) đã gộp #1823); **Mở khóa** —
@@ -28,7 +28,9 @@
 | 2 | Con trỏ ở đầu hoặc cuối bài | mục mờ, lý do «Hai bên đều phải có chữ» |
 | 3 | Đang bôi chọn một đoạn | chia ở **đầu** vùng chọn |
 | 4 | Có mục vắt qua điểm chia; có bản dịch; đã đăng; có việc của mệnh đề gắn cả Chương | hộp nêu từng điều một câu, không chặn: «3 việc của mệnh đề gắn cả Chương 14 sẽ ở lại Chương 14»; ghi chú, ý gắn cả Chương cũng vậy |
+| 4b | Bản chính là v1 mà đang viết v2 (P-F46 ca 12) | hộp nói «Bản chính v1 không được chia, nên khi xuất, nửa sau sẽ có ở hai Chương», kèm «Đặt v2 làm bản chính rồi chia» (`ver_set_main`); không chặn |
 | 5 | Chữ chưa lưu; bản văn đổi khi hộp đang mở | lưu xong mới xem trước; tính lại, không chia theo số cũ |
+| 5b | Lưu lỗi; Chương còn bản cứu chưa xử lý (lõi trả `conflict.state`, lý do `rescue`), cả lúc Hoàn tác | không mở hộp, hiện lỗi lưu như nay; «Chương này còn phần chữ cứu được chưa xử lý» kèm nút mở. Không dùng câu «đã được sửa tiếp» |
 | 6 | Chương đang mở ở khung khác | khung đó đọc lại, giữ chỗ cuộn |
 | 7 | Đặt tên «Bến vắng» cho Chương mới rồi Hoàn tác | một Chương như cũ (ca 13b của P-A99) |
 | 8 | Hoàn tác khi đã gõ thêm chữ | «Chương đã được sửa tiếp nên không hoàn tác được», cả hai Chương còn nguyên |
@@ -38,7 +40,7 @@
 | 10 | Bản thảo; kho chỉ đọc; khung không giữ quyền sửa | ẩn; mờ kèm lý do |
 | 11 | Chương đang ghi ở khung phụ | chia đúng Chương đó; khung Chính, địa chỉ không đổi |
 | 11b | Con trỏ ở khung **bản dịch** | «Chia Chương tại con trỏ…» mờ, lý do «Chia ở bản gốc»; lõi cũng từ chối `input.invalid` |
-| 12 | Sau khi chia, mở hộp Khôi phục một mốc có từ trước lượt chia | hộp nói trước nửa sau sẽ có ở hai Chương, theo ca 17, 17b của [P-A99](P-A99-chia-chuong-loi.md); thêm `app/src/lib/features/versions/` vào Phạm vi cho đúng câu này |
+| 12 | Sau khi chia, mở hộp Khôi phục một mốc có từ trước lượt chia | hộp nói trước nửa sau sẽ có ở hai Chương, theo ca 17, 17b của [P-A99](P-A99-chia-chuong-loi.md); thêm `app/src/lib/features/versions/` vào Phạm vi cho đúng câu này. Hàng của mốc trước khi chia do [P-G86](P-G86-giu-moc-truoc-khi-khoi-phuc.md) kê; bên gộp sau nối |
 
 ## Phạm vi sửa
 

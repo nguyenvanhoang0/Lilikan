@@ -116,6 +116,7 @@ fn backup(fixture: &StoryFixture) -> Files {
                 config_version: 1,
                 tz_offset_min: 0,
                 shared_dependencies: None,
+                journal_mark: None,
             },
             &CodecRegistry::default(),
             &AtomicBool::new(false),

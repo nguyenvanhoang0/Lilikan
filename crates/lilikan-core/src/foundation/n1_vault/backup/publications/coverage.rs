@@ -79,7 +79,15 @@ impl Verified {
         sync_directory(io, root)
     }
 
-    pub(in crate::foundation::n1_vault::backup) fn same_content(
+    /// Nhật ký trong gói có đúng như lúc chụp `info` không. Lượt chụp không đọc dấu thì chỉ xét có kèm hay không.
+    pub(in crate::foundation::n1_vault::backup) fn same_journal(&self, info: &Publication) -> bool {
+        self.journal.is_intact()
+            && info.journal_hash.is_some() == self.info.journal_hash.is_some()
+            && (info.journal_stamp.is_none() || info.journal_stamp == self.info.journal_stamp)
+    }
+
+    /// So phần truyện, không xét nhật ký.
+    pub(in crate::foundation::n1_vault::backup) fn same_stories(
         &self,
         info: &Publication,
         staged: &PackageManifest,
@@ -87,7 +95,6 @@ impl Verified {
     ) -> Result<bool, AppError> {
         let old = &self.manifest;
         if info.shared_deps_stamp != self.info.shared_deps_stamp
-            || info.journal_hash.is_some() != self.info.journal_hash.is_some()
             || old.files.len() != staged.files.len()
         {
             return Ok(false);

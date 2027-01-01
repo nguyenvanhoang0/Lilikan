@@ -1,4 +1,6 @@
-//! Chọn lượt tải lại hoặc hộp sự cố theo số lần lỗi trong tiến trình (P-B16).
+//! Chọn lượt tải lại, dựng lại cửa sổ hoặc hộp sự cố theo số lần lỗi trong tiến trình (P-B16, P-G51).
+
+use tauri::Url;
 
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Action {
@@ -11,8 +13,15 @@ pub(crate) enum Action {
 pub(super) struct WebviewRecovery {
     attempts: u32,
     browser_exited: bool,
+    /// Trang kẹt không nhận `Reload()`, nên chỉ cửa sổ mới cứu được (P-G51).
+    stuck: bool,
     dialog_open: bool,
     pub(super) replacing: bool,
+    /// Trang mở ở cửa sổ thay; trống là trang đầu.
+    pub(super) page: Option<Url>,
+    /// Cửa sổ cũ đang thu nhỏ thì cửa sổ thay cũng thu nhỏ, không bật lên trước app khác.
+    #[cfg(windows)]
+    pub(super) minimized: bool,
 }
 
 impl WebviewRecovery {
@@ -22,6 +31,36 @@ impl WebviewRecovery {
         automatic_reloads: u32,
     ) -> Option<Action> {
         self.browser_exited |= browser_exited;
+        self.recover(automatic_reloads)
+    }
+
+    /// Trang treo: cùng bộ đếm với sập, nhưng thay cửa sổ.
+    pub(super) fn hung(&mut self, automatic_reloads: u32) -> Option<Action> {
+        self.stuck = true;
+        self.recover(automatic_reloads)
+    }
+
+    /// Tác giả tự bấm mở lại khi trang im: thay cửa sổ mà không tiêu lượt tự mở lại (P-B17).
+    pub(super) fn replace_on_request(&mut self) -> Action {
+        self.stuck = true;
+        self.replacing = true;
+        Action::Recreate(self.attempts)
+    }
+
+    /// Trang đã trả lời lúc hộp sự cố còn mở: hết kẹt, nên nút ở hộp tải lại như khi sập. Tải lại cho trang
+    /// kịp lưu chữ vừa gõ, còn hủy cửa sổ thì không.
+    pub(super) fn page_answered(&mut self) {
+        if !self.replacing {
+            self.stuck = false;
+        }
+    }
+
+    /// Cửa sổ thay mở lại đúng trang đang treo.
+    pub(super) fn keeps_page(&self) -> bool {
+        self.stuck
+    }
+
+    fn recover(&mut self, automatic_reloads: u32) -> Option<Action> {
         if self.replacing || self.dialog_open {
             return None;
         }
@@ -35,12 +74,16 @@ impl WebviewRecovery {
 
     pub(super) fn retry(&mut self) -> Action {
         self.dialog_open = false;
-        self.reload()
+        let action = self.reload();
+        // Chính trang cũ có thể là thứ gây treo, nên lượt này mở trang đầu.
+        self.stuck = false;
+        self.page = None;
+        action
     }
 
     fn reload(&mut self) -> Action {
         self.attempts = self.attempts.saturating_add(1);
-        if self.browser_exited {
+        if self.browser_exited || self.stuck {
             self.replacing = true;
             Action::Recreate(self.attempts)
         } else {
@@ -51,6 +94,10 @@ impl WebviewRecovery {
     pub(super) fn replacement_finished(&mut self, succeeded: bool) {
         self.replacing = false;
         self.browser_exited = !succeeded;
+        self.stuck = false;
+        if succeeded {
+            self.page = None;
+        }
     }
 
     pub(super) fn keep_alive(&self) -> bool {

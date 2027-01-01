@@ -119,3 +119,25 @@ fn measures_backup_and_restore_at_supported_size() {
     println!("import replacing all 200 chains: {:?}", start.elapsed());
     assert_eq!(twin.all(), c.all());
 }
+
+// Nghiệm thu P-G71: số đo chuyển mốc của một Chương ở 5.000 dữ kiện. Chạy tay như trên.
+#[test]
+#[ignore = "measurement"]
+#[expect(clippy::print_stdout, reason = "kết quả đo là đầu ra")]
+fn measures_moving_a_chapter_at_supported_size() {
+    let c = Case::plain();
+    fill(&c, 50);
+    let (timeline, wiki) = (&TimelineReadProvider, &WikiReadProvider);
+    let [from, to] = [c.id.ch[4], c.id.ch[5]];
+    let start = Instant::now();
+    let change =
+        c.write(|tx| move_chapter_facts(tx, timeline, wiki, OpId::new(), c.id.ctx, from, to, 9));
+    println!("move {} facts: {:?}", change.count(), start.elapsed());
+    let start = Instant::now();
+    c.write(|tx| undo_facts(tx, timeline, wiki, &change, 10));
+    println!("undo: {:?}", start.elapsed());
+    let start = Instant::now();
+    c.archive_chapter(5);
+    assert!(c.recheck() > 0);
+    println!("archive and recheck: {:?}", start.elapsed());
+}
