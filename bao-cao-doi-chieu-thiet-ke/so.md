@@ -330,14 +330,14 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-320 | 🟡 | Soạn thảo: tab và khung | Đóng bản chính xong focus ở «Chọn Chương…», Enter không viết tiếp được | TL nhận: P-F91 (P-F83 đã gộp vào) |
 | HD-321 | 🟡 | Soạn thảo: tab và khung | Kho chỉ đọc: thanh trạng thái ghi «✎ Quyền sửa», hộp đóng tab ghi «Lưu và đóng tab» | TL nhận: P-F91 (P-F83 đã gộp vào) |
 | HD-322 | 🟡 | Soạn thảo: tab và khung | Tương phản cao: tab con nào cũng gạch chân, mất chấm quyền sửa; nên vào P-F42 | TL nhận: P-F42 |
-| HD-323 | 🟠 | Ray và cột công cụ | Cột đang xem Chương khác mà đọc lỗi: mất ‹ › và «Về chương đang viết», đóng mở lại vẫn kẹt, focus về `body` | TL nhận: P-F85 |
-| HD-324 | 🟠 | Ray và cột công cụ | Thanh «Đang tô…» đẩy danh sách xuống 40 px: bấm lại cảnh tại chỗ thì trúng «Tạo cảnh từ các đoạn này» hoặc cảnh khác | TL nhận: P-F85 |
-| HD-325 | 🟡 | Ray và cột công cụ | Bấm cảnh trong cửa sổ lớn: cửa sổ đóng, focus về `body` | TL nhận: P-F85 |
-| HD-326 | 🟡 | Ray và cột công cụ | «0 cảnh» lúc đang tải; Chương chưa có cảnh thì ghi «Timeline này chưa có cảnh» dù Chương khác đã có | TL nhận: P-F85 |
+| HD-323 | 🟠 | Ray và cột công cụ | Cột đang xem Chương khác mà đọc lỗi: mất ‹ › và «Về chương đang viết», đóng mở lại vẫn kẹt, focus về `body` | TL nhận: P-F79 Phần 2 (P-F85 đã gộp vào) |
+| HD-324 | 🟠 | Ray và cột công cụ | Thanh «Đang tô…» đẩy danh sách xuống 40 px: bấm lại cảnh tại chỗ thì trúng «Tạo cảnh từ các đoạn này» hoặc cảnh khác | TL nhận: P-F79 Phần 2 (P-F85 đã gộp vào) |
+| HD-325 | 🟡 | Ray và cột công cụ | Bấm cảnh trong cửa sổ lớn: cửa sổ đóng, focus về `body` | TL nhận: P-F79 Phần 2 (P-F85 đã gộp vào) |
+| HD-326 | 🟡 | Ray và cột công cụ | «0 cảnh» lúc đang tải; Chương chưa có cảnh thì ghi «Timeline này chưa có cảnh» dù Chương khác đã có | TL nhận: P-F79 Phần 2 (P-F85 đã gộp vào) |
 | HD-327 | 🟡 | Ray và cột công cụ | Cảnh «Cần gắn lại» cùng màu, cùng viền với cảnh thường; A0 có ⚠; nên vào P-F67 | TL nhận: P-F67 |
-| HD-328 | 🟡 | Ray và cột công cụ | Kho chỉ đọc: câu báo lặp ở đầu trang và trong cột (Timeline, Ý tưởng, Phiên bản) | TL nhận: P-F85 |
+| HD-328 | 🟡 | Ray và cột công cụ | Kho chỉ đọc: câu báo lặp ở đầu trang và trong cột (Timeline, Ý tưởng, Phiên bản) | TL nhận: P-F79 Phần 2 (P-F85 đã gộp vào) |
 | HD-329 | 🟡 | Ray và cột công cụ | Bản thảo độc lập: cột thiếu nút «Dời vào Truyện / Quyển…» của A0; nên vào P-F05 | TL nhận: P-F05 |
-| HD-330 | 🟡 | Ray và cột công cụ | Viền đứt của cảnh dự kiến chỉ 1,28 đến 1,60 : 1; A0 cũng nhạt, nên sửa thiết kế trước | TL nhận: P-F85 |
+| HD-330 | 🟡 | Ray và cột công cụ | Viền đứt của cảnh dự kiến chỉ 1,28 đến 1,60 : 1; A0 cũng nhạt, nên sửa thiết kế trước | TL nhận: P-F79 Phần 2 (P-F85 đã gộp vào) |
 | HD-331 | 🟠 | Viết tiếp và thanh trạng thái | Tab Hành trình viết: thanh vẫn ghi số tiếng, đoạn, phiên bản của Chương ở tab khác, không có tên màn; nên vào P-F83 | TL nhận: P-F91 (P-F83 đã gộp vào) |
 | HD-332 | 🟡 | Viết tiếp và thanh trạng thái | «Độ dài 15 %» không có số đích ở chú giải, bấm không mở Kiểm tra; nên vào P-F79 | TL nhận: P-F79 |
 | HD-333 | 🟡 | Viết tiếp và thanh trạng thái | Hộp «Không thấy thư mục kho» ở Soạn thảo: focus ở nút ×, nút chính một mình ở hàng hai; nên vào P-F42 | TL nhận: P-F42 |
@@ -477,5 +477,9 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-467 | 🟡 | Soạn thảo: vùng viết | Tập trung ở đầu Chương: dải lỗi lưu và thanh Tìm cách thanh định dạng 104 px, đứng giữa khoảng trống tạm | TL nhận: P-F91 |
 | HD-468 | 🟡 | Soạn thảo: vùng viết | Tương phản cao: viền focus của bài chạy ra nền bàn, cắt ngang tờ giấy; nên vào P-F91 ca 7 | TL nhận: P-F91 |
 | HD-469 | 🟡 | Soạn thảo: vùng viết | Menu «Thêm»: «Liên kết…», «Xóa định dạng» lệch trái 24 px so với hai mục trên; nên vào P-F94 hàng 13 | TL nhận: P-F94 |
-| HD-470 | 🟠 | Soạn thảo: tab và khung | Hộp đóng tab hứa «Viết tiếp vẫn mở lại đúng bản và vị trí này», nhưng Viết tiếp mở bài sửa gần nhất, có thể là Chương khác; nên sửa cả A0, vào P-F91 Phần 3 ca 6 | mở |
-| HD-471 | 🟡 | Soạn thảo: tab và khung | Mở lại app vào tab trống, tab màn hay kho chỉ đọc, hoặc mở Chương ở kho chỉ đọc: focus ở `body`, Tab về thanh điều hướng; nên vào P-F94 hàng 2 | mở |
+| HD-470 | 🟠 | Soạn thảo: tab và khung | Hộp đóng tab hứa «Viết tiếp vẫn mở lại đúng bản và vị trí này», nhưng Viết tiếp mở bài sửa gần nhất, có thể là Chương khác; nên sửa cả A0, vào P-F91 Phần 3 ca 6 | TL nhận: P-F91 |
+| HD-471 | 🟡 | Soạn thảo: tab và khung | Mở lại app vào tab trống, tab màn hay kho chỉ đọc, hoặc mở Chương ở kho chỉ đọc: focus ở `body`, Tab về thanh điều hướng; nên vào P-F94 hàng 2 | TL nhận: P-F91 |
+| HD-472 | 🟠 | Ray và cột công cụ | Đang Tập trung: «Thêm cảnh dự kiến», «Phiên bản…» ở Bảng lệnh và Ctrl+Shift+L chạy ở cột đang cất; tên cảnh gõ tiếp rơi vào bản văn; nên vào P-F91 Phần 2 | mở |
+| HD-473 | 🟠 | Ray và cột công cụ | Cửa sổ lớn của Timeline che thông báo: xóa, thêm, chuyển cảnh xong không thấy câu báo, không bấm được Hoàn tác; nên vào P-F79 Phần 2 | mở |
+| HD-474 | 🟠 | Ray và cột công cụ | Ẩn nút khỏi ray rồi bấm «v1 · bản chính», «26 tiếng» ở thanh trạng thái: không có gì, không câu nào; A0 vẫn mở cột; nên vào P-F94 hàng 7 | mở |
+| HD-475 | 🟡 | Ray và cột công cụ | Chỉ nhóm «Chưa phân bổ» đọc lỗi mà mất cả cột, kể cả cảnh đã đọc xong; nên vào P-F79 Phần 2 | mở |
