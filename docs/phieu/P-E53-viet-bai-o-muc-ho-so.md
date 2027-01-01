@@ -18,7 +18,7 @@
 | 3 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 36–89 | 36–89 | 1.183 |
 | 4 | `app/src/lib/workspace/edit-handover.ts` | dòng 1–185 | 1–185 | 901 |
 | 5 | `app/src/lib/features/wiki-browse/live.ts` | dòng 1–212 | 1–212 | 947 |
-| 6 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 1–50 | 1–50 | 244 |
+| 6 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 1–50 | 1–50 | 249 |
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/section/body.rs` | dòng 20–58 | 20–58 | 194 |
 | 8 | `crates/lilikan-core/src/modules/m02_wiki/section/body.rs` | dòng 118–150 | 118–150 | 129 |
 | 9 | `src-tauri/src/wiki.rs` | dòng 171–205 | 171–205 | 76 |

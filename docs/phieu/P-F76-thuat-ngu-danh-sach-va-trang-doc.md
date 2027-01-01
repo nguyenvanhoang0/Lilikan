@@ -19,7 +19,7 @@
 | 4 | `app/src/lib/features/translation-terms/MissingNames.svelte` | dòng 1–100 | 1–100 | 314 |
 | 5 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 118–132 | 118–132 | 198 |
 | 6 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 18–28 | 18–28 | 186 |
-| 7 | `app/src/lib/features/translation-terms/TermsPage.svelte` | dòng 1–699 | 1–699 | 2.033 |
+| 7 | `app/src/lib/features/translation-terms/TermsPage.svelte` | dòng 1–699 | 1–699 | 2.035 |
 | 8 | `app/src/lib/features/translation-terms/TermDialog.svelte` | dòng 1–200 | 1–200 | 689 |
 | 9 | `app/src/lib/features/translation-terms/terms.ts` | dòng 60–90 | 60–90 | 134 |
 

@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**8 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G87`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G87`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@
 | 5 | `crates/lilikan-core/src/modules/m05_cal/label.rs` | dòng 200–220 | 200–220 | 110 |
 | 6 | `crates/lilikan-core/src/modules/m05_cal/label.rs` | dòng 265–370 | 265–370 | 450 |
 | 7 | `crates/lilikan-core/src/modules/m05_cal/commands/calendars.rs` | dòng 175–265 | 175–265 | 312 |
-| 8 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 200–210 | 200–210 | 371 |
+| 8 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 200–210 | 200–210 | 360 |
 
 ## Mục tiêu
 

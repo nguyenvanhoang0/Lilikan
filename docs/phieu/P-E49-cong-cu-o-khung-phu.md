@@ -17,7 +17,7 @@
 | 2 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 1–113 | 1–113 | 429 |
 | 3 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 1–78 | 1–78 | 390 |
 | 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 366–384 | 366–384 | 498 |
-| 5 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 1–157 | 1–157 | 686 |
+| 5 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 1–157 | 1–157 | 685 |
 | 6 | `docs/phieu/P-E68-soan-thao-nho-bo-cuc.md` | dòng 30–91 | 30–91 | 1.058 |
 | 7 | `docs/phieu/P-F14-cot-cong-cu-va-cot-timeline.md` | dòng 24–75 | 24–75 | 917 |
 

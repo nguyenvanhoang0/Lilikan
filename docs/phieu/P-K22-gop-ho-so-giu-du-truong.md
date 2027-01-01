@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**10 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K22`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 3.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K22`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@
 | 3 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 347–439 | 347–439 | 324 |
 | 4 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle/bodies.rs` | dòng 113–156 | 113–156 | 205 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/commands/merge.rs` | dòng 1–120 | 1–120 | 484 |
-| 6 | `crates/lilikan-core/src/modules/m02_wiki/read_model.rs` | dòng 426–470 | 426–470 | 167 |
+| 6 | `crates/lilikan-core/src/modules/m02_wiki/read_model.rs` | dòng 426–470 | 426–470 | 149 |
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 80–95 | 80–95 | 31 |
 | 8 | `app/src/lib/features/wiki-browse/merge.ts` | dòng 121–265 | 121–265 | 577 |
 | 9 | `app/src/lib/features/wiki-browse/MergeDialog.svelte` | dòng 1–190 | 1–190 | 752 |

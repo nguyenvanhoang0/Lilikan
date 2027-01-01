@@ -25,7 +25,7 @@
   "scene_forms.panel.counts": "{scenes} cảnh · {paragraphs} đoạn",
   "scene_forms.panel.draft_in_story": "Bản thảo này chưa thuộc Chương nào nên chưa có cảnh.",
   "scene_forms.panel.elsewhere": "Đang xem cột {viewed} · khung viết vẫn ở {own}.",
-  "scene_forms.panel.empty": "Timeline này chưa có cảnh. Thêm cảnh dự kiến, hoặc bôi đoạn văn rồi chọn Tạo cảnh từ vùng chọn.",
+  "scene_forms.panel.empty": "Chương này chưa có cảnh. Thêm cảnh dự kiến, hoặc bôi đoạn văn rồi chọn Tạo cảnh từ vùng chọn.",
   "scene_forms.panel.gap": "Chưa gắn cảnh · đoạn {passage}",
   "scene_forms.panel.gap_create": "Tạo cảnh từ các đoạn này",
   "scene_forms.panel.list": "Cảnh của Chương",
@@ -84,5 +84,8 @@
   "scene_forms.type.flashback": "Hồi tưởng",
   "scene_forms.type.info": "Thông tin",
   "scene_forms.type.rest": "Lắng, nghỉ",
-  "scene_forms.type.transition": "Chuyển cảnh"
+  "scene_forms.type.transition": "Chuyển cảnh",
+  "scene_forms.panel.gone": "Không tìm thấy Chương này. Có thể Chương đã bị xóa.",
+  "scene_forms.panel.paragraphs": "{paragraphs} đoạn",
+  "scene_forms.panel.read_failed": "Chưa đọc được cảnh của {chapter}. {reason}"
 }

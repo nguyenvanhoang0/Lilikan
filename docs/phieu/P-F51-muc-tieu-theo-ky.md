@@ -29,7 +29,7 @@
 | 14 | `src-tauri/src/journal/worker.rs` | dòng 65–80 | 65–80 | 96 |
 | 15 | `src-tauri/src/journal/worker.rs` | dòng 230–258 | 230–258 | 101 |
 | 16 | `app/src/app/today-goal.ts` | dòng 1–56 | 1–56 | 261 |
-| 17 | `app/src/app/StudioStatus.svelte` | dòng 150–185 | 150–185 | 129 |
+| 17 | `app/src/app/StudioStatus.svelte` | dòng 150–185 | 150–185 | 123 |
 
 ## Mục tiêu
 

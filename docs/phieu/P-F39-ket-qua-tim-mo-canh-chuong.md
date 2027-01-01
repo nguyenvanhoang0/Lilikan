@@ -25,8 +25,8 @@
 | 10 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–75 | 1–75 | 496 |
 | 11 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 600–777 | 600–777 | 867 |
 | 12 | `app/src/app/StudioPage.svelte` | dòng 320–365 | 320–365 | 255 |
-| 13 | `app/src/app/StudioPage.svelte` | dòng 1645–1670 | 1645–1670 | 71 |
-| 14 | `app/src/app/StudioPage.svelte` | dòng 2234–2268 | 2234–2268 | 140 |
+| 13 | `app/src/app/StudioPage.svelte` | dòng 1645–1670 | 1645–1670 | 75 |
+| 14 | `app/src/app/StudioPage.svelte` | dòng 2234–2268 | 2234–2268 | 150 |
 | 15 | `app/src/lib/editor/find-match.ts` | dòng 1–117 | 1–117 | 590 |
 | 16 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 474–499 | 474–499 | 153 |
 | 17 | `app/src/lib/editor/find-replace.ts` | dòng 1–120 | 1–120 | 593 |

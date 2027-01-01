@@ -503,6 +503,8 @@ interface SampleHook {
   // Kết thúc một lượt sao lưu tự động (phiếu P-E94).
   settleBackup?: (run: SampleBackupRun) => void;
   loseVaultFolder?: () => void;
+  // Ngôn ngữ của từng Doc; Doc vắng ở đây là tiếng Việt (phiếu P-F79).
+  readonly languages?: Readonly<Record<string, string>>;
 }
 
 function sampleHook(): SampleHook | null {
@@ -2524,7 +2526,7 @@ export function sampleCommands(
           resume_relocated: false,
           fallback: null,
           lost_version_id: null,
-          language_tag: "vi",
+          language_tag: sampleHook()?.languages?.[target.doc_id] ?? "vi",
         };
       }),
     edDocSave: (req) => {

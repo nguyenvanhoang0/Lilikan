@@ -9,21 +9,21 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 6.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G31`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 7.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G31`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/archive.rs` | dòng 1–391 | 1–391 | 1.479 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/archive.rs` | dòng 1–391 | 1–391 | 1.505 |
 | 2 | `docs/phieu/P-A74-lenh-luu-tru-va-khoi-phuc.md` | dòng 30–115 | 30–115 | 1.459 |
-| 3 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 1–347 | 1–347 | 1.470 |
-| 4 | `crates/lilikan-core/src/foundation/n2_library/archive_commands.rs` | dòng 31–195 | 31–195 | 647 |
-| 5 | `crates/lilikan-core/src/foundation/n2_library/archive_doc.rs` | dòng 69–146 | 69–146 | 235 |
-| 6 | `crates/lilikan-core/src/foundation/n2_library/archive_preview.rs` | dòng 45–109 | 45–109 | 238 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 1–347 | 1–347 | 1.844 |
+| 4 | `crates/lilikan-core/src/foundation/n2_library/archive_commands.rs` | dòng 31–195 | 31–195 | 674 |
+| 5 | `crates/lilikan-core/src/foundation/n2_library/archive_doc.rs` | dòng 69–146 | 69–146 | 260 |
+| 6 | `crates/lilikan-core/src/foundation/n2_library/archive_preview.rs` | dòng 45–109 | 45–109 | 258 |
 | 7 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 521–544 | 521–544 | 72 |
-| 8 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 753–774 | 753–774 | 93 |
-| 9 | `crates/lilikan-core/src/modules/m01_idea/copy.rs` | dòng 49–121 | 49–121 | 207 |
+| 8 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 753–774 | 753–774 | 92 |
+| 9 | `crates/lilikan-core/src/modules/m01_idea/copy.rs` | dòng 49–121 | 49–121 | 224 |
 | 10 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 81–130 | 81–130 | 198 |
-| 11 | `src-tauri/src/library.rs` | dòng 593–653 | 593–653 | 149 |
+| 11 | `src-tauri/src/library.rs` | dòng 593–653 | 593–653 | 162 |
 | 12 | `crates/lilikan-core/src/foundation/n3_editor/relocation.rs` | dòng 1–40 | 1–40 | 211 |
 
 ## Mục tiêu
