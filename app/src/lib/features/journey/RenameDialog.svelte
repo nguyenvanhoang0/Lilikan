@@ -6,6 +6,7 @@
   import TextField from "../../ui/basic/TextField.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { askAboutForm, retyped } from "../../workspace/pending-form.svelte";
   import { dialogClosed } from "./dialog-closed";
 
   interface Props {
@@ -20,6 +21,12 @@
   let value = $state(untrack(() => name));
   let result: string | null = null;
   const trimmed = $derived(value.trim());
+
+  askAboutForm({
+    open: () => open,
+    dirty: () => retyped(value, name),
+    discard: () => (open = false),
+  });
 
   function submit(): void {
     if (!open || !trimmed) return;

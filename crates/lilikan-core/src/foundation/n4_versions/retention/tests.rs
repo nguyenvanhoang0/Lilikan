@@ -233,7 +233,8 @@ fn review_a08_q1_uses_durable_session_order_when_utc_repeats_or_moves_back() {
                 Ok((add(HOUR_MS, 4 * HOUR_MS)?, add(3 * HOUR_MS, end_time)?))
             })
             .unwrap();
-        prune_history(&vault, day + DAY_MS).unwrap();
+        // Qua 24 giờ, để mốc 10 phút không giữ thêm phiên cũ (P-E95).
+        prune_history(&vault, day + DAY_MS + 5 * HOUR_MS).unwrap();
         vault
             .read(DbFile::Workspace, |conn| {
                 for revision in old {
@@ -247,3 +248,5 @@ fn review_a08_q1_uses_durable_session_order_when_utc_repeats_or_moves_back() {
             .unwrap();
     }
 }
+
+mod day;

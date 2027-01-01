@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 08:10 (UTC+07:00)
 - **Ảnh hưởng đến** Timeline, Lịch.
-- **Bản sửa của** Không có. Chủ dự án chốt 31/12 07:59 (câu 31 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)). Nguyên văn: «có thể thêm tác giả tự quy ước. skip 30 phút cũng là skip. Lilikan chỉ giúp tự động gắn khi chắc chắn đó là một khoảng bị skip thật.» Thay cách hiểu «quá N ngày là nhảy» ở A16. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). Chủ dự án chốt 31/12 10:05, câu 40 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 31/12 07:59 (câu 31 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)). Nguyên văn: «có thể thêm tác giả tự quy ước. skip 30 phút cũng là skip. Lilikan chỉ giúp tự động gắn khi chắc chắn đó là một khoảng bị skip thật.» Thay cách hiểu «quá N ngày là nhảy» ở A16. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). Chủ dự án chốt 31/12 10:05, câu 40 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 1/1 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0530.md).
 
 - **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Schema, Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E40](P-E40-noi-man-lich.md); **Mở khóa** —
@@ -41,7 +41,7 @@ Cảnh «Lời hẹn ở bến» ghi 4:00 đến 4:40, cảnh kế bắt đầu 
 | 4b | Có quy ước «hơn 2 ngày»; hai cảnh ghi đủ giờ, cách nhau 30 phút | không có nhãn: đã có quy ước thì chỉ khoảng dài hơn quy ước mới có. Nhãn tác giả tự đánh dấu vẫn hiện; xóa quy ước thì nhãn «30 phút sau» trở lại |
 | 4c | Mở lại ô quy ước đã nhập «2 canh giờ»; đổi sang lịch khác | hiện lại đúng «2 canh giờ»; giữ độ dài, hiện thêm «khoảng … theo lịch này» |
 | 5 | Cuối chỉ ghi tới «ngày 278», cảnh kế «ngày 280»; cảnh kế «ngày 278» | gắn «khoảng 1 ngày sau»; không gắn |
-| 6 | Cảnh kế sớm hơn (hồi tưởng); trùng giờ; cảnh ở dòng thời gian khác | không gắn |
+| 6 | Cảnh kế sớm hơn (hồi tưởng); cảnh kế là chỗ **quay về** sau hồi tưởng (P-G39 ca 10c); trùng giờ; cảnh ở dòng thời gian khác | không gắn |
 | 7 | Giữa hai cảnh có Chương chưa chia cảnh | không gắn: Lilikan không biết Chương đó kể lúc nào |
 | 8 | Đánh dấu bằng tay giữa hai cảnh, kể cả hai cảnh chưa có giờ nào | nhãn «Nhảy thời gian», có ô ghi thêm chữ tùy ý («ba mùa lũ sau»); có Hoàn tác |
 | 9 | «Bỏ nhãn này» ở chỗ tự gắn | không hiện nữa ở đúng chỗ đó, kể cả khi giờ đổi; ⋯ có «Để Lilikan tự xét» |
