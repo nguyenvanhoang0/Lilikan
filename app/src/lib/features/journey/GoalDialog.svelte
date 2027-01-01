@@ -7,6 +7,7 @@
   import TextField from "../../ui/basic/TextField.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { askAboutForm, retyped } from "../../workspace/pending-form.svelte";
   import { dialogClosed } from "./dialog-closed";
   import {
     dailyGoals,
@@ -58,18 +59,23 @@
   const scheduled = goal?.scheduled ?? null;
 
   let open = $state(true);
-  let value = $state(
-    untrack(
-      () =>
-        initial ?? formatNumber(scheduled?.target ?? goal?.target ?? suggested),
-    ),
+  // Số đang có, hoặc số gợi ý. Hộp mở lại sau lượt ghi lỗi thì `initial` là chữ chưa lưu.
+  const current = untrack(() =>
+    formatNumber(scheduled?.target ?? goal?.target ?? suggested),
   );
+  let value = $state(untrack(() => initial ?? current));
   let failure = $state(untrack(() => error));
   let invalid = $state(false);
   let field = $state<HTMLDivElement>();
   let change: GoalChange | null = null;
   let toList = false;
   let resending = false;
+
+  askAboutForm({
+    open: () => open && !readonly,
+    dirty: () => retyped(value, current),
+    discard: () => (open = false),
+  });
 
   const hint = $derived(
     goal && scheduled

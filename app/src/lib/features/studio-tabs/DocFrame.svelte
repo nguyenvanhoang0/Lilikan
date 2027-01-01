@@ -425,7 +425,8 @@
   /* Khoảng trống đầu bài cuộn theo bài: đệm của khung cuộn sẽ đẩy thanh tìm dính xuống, chữ lọt lên phía trên. */
   .body::before {
     display: block;
-    block-size: var(--space-5);
+    /* `--focus-lead`: chỗ trống tạm khi Tập trung ở đầu Chương (P-E87). */
+    block-size: calc(var(--space-5) + var(--focus-lead, 0px));
     content: "";
   }
 

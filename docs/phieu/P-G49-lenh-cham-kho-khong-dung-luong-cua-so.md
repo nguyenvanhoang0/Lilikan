@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 05:00 (UTC+07:00)
 - **Ảnh hưởng đến** vỏ Tauri, mọi màn gọi lệnh.
-- **Bản sửa của** Không có. Nguồn: [kiểm định mã 31/12 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0348.md), mục 1. TL sửa 31/12 theo duyệt [#1546](https://github.com/nguyenvanhoang0/Lilikan/pull/1546). TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md). TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md). TL sửa 31/12 theo mô phỏng [#1733](https://github.com/nguyenvanhoang0/Lilikan/pull/1733). TL sửa 1/1 theo mô phỏng [#1733](https://github.com/nguyenvanhoang0/Lilikan/pull/1733).
+- **Bản sửa của** Không có. Nguồn: [kiểm định mã 31/12 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0348.md), mục 1. TL sửa 31/12 theo duyệt [#1546](https://github.com/nguyenvanhoang0/Lilikan/pull/1546). TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md). TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md). TL sửa 1/1 theo mô phỏng [#1733](https://github.com/nguyenvanhoang0/Lilikan/pull/1733).
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3) · **Mô phỏng** #1733 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —

@@ -7,7 +7,7 @@ use crate::foundation::n1_vault::storage::Vault;
 use crate::modules::m02_wiki::definition::{
     NewDefinition, ValueKind, add_option, change_definition_kind, create_definition,
     get_definition, list_selectable_options, rename_definition, rename_option,
-    set_definition_hidden, set_option_hidden,
+    set_definition_hidden, set_definition_many, set_option_hidden,
 };
 use crate::modules::m02_wiki::value::{AttributeValue, SetAttribute, get_attribute, set_attribute};
 
@@ -278,4 +278,37 @@ fn m81_duplicate_options() {
         "conflict.state"
     );
     assert!(get_definition(&vault, STORY, d.code).is_err());
+}
+
+fn many(vault: &Vault, scope: Uuid, code: &str) -> bool {
+    get_definition(vault, scope, code).unwrap().many
+}
+
+// Nghiệm thu P-G14: 7 và Hợp đồng «cờ chỉ cho kiểu Chữ, đổi được sau».
+#[test]
+fn only_text_fields_hold_many_things() {
+    let (_directory, vault) = sample_vault();
+    let create = |code, name, kind| {
+        let definition = NewDefinition {
+            code,
+            name,
+            ..color(kind)
+        };
+        create_definition(&vault, STORY, &definition, &[], NOW).unwrap();
+    };
+    create(COLOR, "Sắc", ValueKind::Text);
+    create("height", "Chiều cao", ValueKind::Number);
+    assert!(!many(&vault, STORY, COLOR));
+    for on in [true, true, false, true] {
+        set_definition_many(&vault, STORY, COLOR, on).unwrap();
+        assert_eq!(many(&vault, STORY, COLOR), on);
+    }
+    let error = set_definition_many(&vault, STORY, "height", true).unwrap_err();
+    assert_eq!(error.code, "input.invalid");
+    set_definition_many(&vault, STORY, "height", false).unwrap();
+    let error = set_definition_many(&vault, STORY, "nothing", true).unwrap_err();
+    assert_eq!(error.code, "notfound.object");
+
+    change_definition_kind(&vault, STORY, COLOR, ValueKind::Number).unwrap();
+    assert!(!many(&vault, STORY, COLOR));
 }

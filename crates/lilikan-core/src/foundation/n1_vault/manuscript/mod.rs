@@ -6,13 +6,18 @@
 //! một bằng [`Manuscript::chapter_content`], để bộ nhớ không giữ hai bản chữ.
 
 mod content;
+mod cut;
 mod label;
 mod legacy;
 mod limits;
 mod markdown;
 mod model;
+mod numbers;
 mod plain;
+mod plan;
+mod prefix;
 mod split;
+mod suggest;
 mod word;
 mod words;
 
@@ -29,10 +34,11 @@ use serde_json::json;
 
 pub use content::{BlockAttrs, DocContent, InlineNode, LinkAttrs, MarkNode, Node};
 pub use model::{Loss, Manuscript, ManuscriptFormat, Report};
+pub use numbers::{NumberJump, SourceNumber, VolumeNumbers};
 pub use split::{
-    ChapterKind, Split, SplitBy, SplitChapter, SplitOption, SplitSuggestion, SplitVolume, split,
-    split_files, suggest_split,
+    ChapterKind, Split, SplitBy, SplitChapter, SplitVolume, split, split_files, split_files_by,
 };
+pub use suggest::{SplitOption, SplitSuggestion, suggest_split, suggest_split_files};
 
 use self::limits::Limits;
 use super::{

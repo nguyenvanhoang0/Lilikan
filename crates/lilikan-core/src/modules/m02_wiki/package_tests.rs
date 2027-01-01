@@ -1851,3 +1851,43 @@ fn a64_field_conflict_precedes_explicit_keep() {
         }
     }
 }
+
+// Nghiệm thu P-G14: 7, 9. Cờ «nhiều điều» đi theo gói; gói cũ không có cờ thì là một giá trị.
+#[test]
+fn the_many_flag_travels_and_old_packages_read_as_single() {
+    let source = Fixture::new();
+    let story = source.story();
+    source.write(|tx| {
+        profile(tx, story, H, "Hạnh")?;
+        tx.execute(
+            "INSERT INTO wiki_attribute_defs (scope_id,attribute_code,name,value_kind,created_utc_ms,many)
+             VALUES (?1,'health','Sức khỏe','text',1,1)",
+            [story.as_bytes()],
+        )?;
+        tx.execute(
+            "INSERT INTO wiki_attributes VALUES (?1,?2,'status','health','\"khỏe\"',0,7)",
+            params![FIELD.as_bytes(), H.as_bytes()],
+        )?;
+        Ok(())
+    });
+    source.cover(story);
+    let restored = Fixture::restore(&source.capture(story, &WikiCodec), &WikiCodec).unwrap();
+    let flags = "SELECT many FROM wiki_attribute_defs WHERE attribute_code='health'";
+    assert_eq!(restored.count(flags), 1);
+
+    let mut old = field_record(story);
+    let field = &mut old["attributes"][0];
+    field["attribute_code"] = json!("health");
+    field["value"] = json!("khỏe");
+    field["definition"]["value_kind"] = json!("text");
+    field["option"] = Value::Null;
+    assert_eq!(field["definition"].get("many"), None);
+    let source = Fixture::new();
+    let story = source.story();
+    old["owner_scope_id"] = json!(story);
+    source.write(|tx| profile(tx, story, H, "Hạnh"));
+    source.cover(story);
+    let path = source.capture(story, &Wire(vec![old]));
+    let restored = Fixture::restore(&path, &WikiCodec).unwrap();
+    assert_eq!(restored.count(flags), 0);
+}

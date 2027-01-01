@@ -34,6 +34,7 @@
   "resume.status.backup_error": "Sao lưu lỗi",
   "resume.status.backup_paused": "Sao lưu tạm dừng · không thấy thư mục kho",
   "resume.status.choose": "Mục trên thanh trạng thái",
+  "resume.status.focus_exit": "Thoát tập trung · Esc",
   "resume.status.goal.minutes": "{a} / {b} phút",
   "resume.status.goal.partial": "{text} · đo một phần",
   "resume.status.goal.this_week": "{text} tuần này",

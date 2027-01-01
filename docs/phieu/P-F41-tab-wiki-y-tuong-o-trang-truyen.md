@@ -16,7 +16,7 @@
 | 1 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–89 | 1–89 | 384 |
 | 2 | `app/src/lib/features/wiki-browse/live.ts` | dòng 66–155 | 66–155 | 387 |
 | 3 | `app/src/lib/features/ideas/CaptureDialog.svelte` | dòng 59–134 | 59–134 | 281 |
-| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 406–469 | 406–469 | 123 |
+| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 406–469 | 406–469 | 114 |
 | 5 | `app/src/lib/features/ideas/leave.ts` | dòng 1–40 | 1–40 | 171 |
 | 6 | `docs/thiet-ke/bang/B2-Chi-tiet-truyen.dc.html` | dòng 166–173 | 166–173 | 123 |
 | 7 | `docs/phieu/P-M87-ho-so-wiki-theo-quyen.md` | dòng 28–60 | 28–60 | 493 |
@@ -27,7 +27,7 @@
 | 12 | `app/src/lib/features/wiki-browse/live.ts` | dòng 55–155 | 55–155 | 453 |
 | 13 | `app/src/lib/shell/registry.ts` | dòng 10–129 | 10–129 | 620 |
 | 14 | `app/src/app/router.ts` | dòng 94–110 | 94–110 | 107 |
-| 15 | `app/src/app/App.svelte` | dòng 573–638 | 573–638 | 279 |
+| 15 | `app/src/app/App.svelte` | dòng 573–638 | 573–638 | 255 |
 | 16 | `app/src/lib/features/wiki-browse/new-profile.ts` | dòng 50–82 | 50–82 | 108 |
 | 17 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–60 | 1–60 | 424 |
 

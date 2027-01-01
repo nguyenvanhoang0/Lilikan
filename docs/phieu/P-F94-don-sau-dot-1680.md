@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2027-01-01 03:00 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt, Soạn thảo, sao lưu.
-- **Bản sửa của** Không có. Các mục Nên sửa trong báo cáo duyệt của [#1605](https://github.com/nguyenvanhoang0/Lilikan/pull/1605), [#1587](https://github.com/nguyenvanhoang0/Lilikan/pull/1587), [#1569](https://github.com/nguyenvanhoang0/Lilikan/pull/1569), [#1637](https://github.com/nguyenvanhoang0/Lilikan/pull/1637), [#1649](https://github.com/nguyenvanhoang0/Lilikan/pull/1649), [#1593](https://github.com/nguyenvanhoang0/Lilikan/pull/1593), [#1588](https://github.com/nguyenvanhoang0/Lilikan/pull/1588), [#1570](https://github.com/nguyenvanhoang0/Lilikan/pull/1570), [#1688](https://github.com/nguyenvanhoang0/Lilikan/pull/1688), gom một phiếu để chạy CI một lần. TL sửa 1/1 theo [đối chiếu thiết kế 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0310-tien-do.md), HD-427. Hàng 11 từ các lượt CI đỏ của #1735, #1716.
+- **Bản sửa của** Không có. Các mục Nên sửa trong báo cáo duyệt của [#1605](https://github.com/nguyenvanhoang0/Lilikan/pull/1605), [#1587](https://github.com/nguyenvanhoang0/Lilikan/pull/1587), [#1569](https://github.com/nguyenvanhoang0/Lilikan/pull/1569), [#1637](https://github.com/nguyenvanhoang0/Lilikan/pull/1637), [#1649](https://github.com/nguyenvanhoang0/Lilikan/pull/1649), [#1593](https://github.com/nguyenvanhoang0/Lilikan/pull/1593), [#1588](https://github.com/nguyenvanhoang0/Lilikan/pull/1588), [#1570](https://github.com/nguyenvanhoang0/Lilikan/pull/1570), [#1688](https://github.com/nguyenvanhoang0/Lilikan/pull/1688), gom một phiếu để chạy CI một lần. TL sửa 1/1 theo [đối chiếu thiết kế 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0310-tien-do.md), HD-427. Hàng 11 từ các lượt CI đỏ của #1735, #1716. TL sửa 1/1 theo [kiểm định mã nguồn 1/1 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0348.md). Hàng 12 từ báo cáo duyệt [#1668](https://github.com/nguyenvanhoang0/Lilikan/pull/1668). TL sửa 1/1 theo [kiểm định mã nguồn 1/1 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0548.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G02](P-G02-tim-y-bang-vai-tu-roi.md); **Mở khóa** —
+- **Cần có trước** [P-E79](P-E79-het-nhay-anh-bia-va-dang-tai.md) ([P-G02](P-G02-tim-y-bang-vai-tu-roi.md) đã gộp #1688) ([P-G67](P-G67-tach-chuong-hieu-nhieu-kieu-trinh-bay.md) đã gộp #1668); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `src-tauri/src/backup/automatic.rs` | dòng 480–640 | 480–640 | 569 |
 | 2 | `src-tauri/src/backup/automatic/idle.rs` | dòng 1–90 | 1–90 | 371 |
-| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 95–185 | 95–185 | 388 |
+| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 95–185 | 95–185 | 356 |
 
 ## Bảng ca
 
@@ -31,11 +31,12 @@
 | 8 | Bỏ điều kiện ngôn ngữ ở `replaced_progress` mà không ca nào đỏ | thêm ca: hai ngôn ngữ của một Chương xác nhận cùng một mili giây, hoàn tác một |
 | 9 | Trang Ý tưởng khi chỉ mục đang dựng lại: mỗi giây đọc lại mọi trang đã mở | giãn dần 1, 2, 5 giây; xong thì đọc một lượt cuối |
 | 10 | Bảng lệnh trong Soạn thảo gõ «tiến độ», «lần đăng», «cần xử lý» không ra gì (HD-427) | mở đúng tab ở Truyện của khung vừa viết; công cụ tắt thì ẩn |
-| 11 | Khung bên mở lại thỉnh thoảng không về đúng đoạn đang đọc: `studio-layout.spec.js` ca 12 đỏ rải rác trên máy CI chậm | đầu giấy hiện sau khi đã về chỗ thì vẫn bù đúng đoạn. Chạy ca này 30 lượt với CPU chậm sáu lần để thấy đỏ trước; không nới hạn chờ của ca thử |
+| 11 | Khung bên mở lại thỉnh thoảng không về đúng đoạn đang đọc: `studio-layout.spec.js` ca 12 đỏ rải rác trên máy CI chậm | **ba** bộ «giữ chỗ đang đọc» (`followReading` ở `workspace/frame-reading.ts`, `keepReadingPlace` ở `tool-rail/reading-place.ts`, `FocusHold` ở `app/focus-mode.ts`) gộp về một, một điểm đo ở cột chữ; chỗ do app tự cuộn không tính là tác giả cuộn. Đầu giấy hiện muộn vẫn bù đúng đoạn. Thêm ca «mở lại khung chỉ xem rồi nhấn F11 ngay». Phần đỏ rải rác của bộ thử đã sửa ở #1761 (bộ thử rời màn trước sự kiện cuộn); hàng này còn phần gộp mã. Chạy ca này 30 lượt với CPU chậm sáu lần để thấy đỏ trước; không nới hạn chờ của ca thử |
+| 12 | Nhập bản thảo Word có dòng «KẾT» cuối cùng, sau nó không còn chữ: thành một Chương trống | dòng đó ở lại trong bài của Chương cuối. «Kết», «Vĩ thanh» có chữ theo sau thì vẫn tách như P-G67 ca 5 (TL chốt 1/1) |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/settings-writing/`, `settings-general/`, `studio-tabs/`, `library/`, `ideas/`, `command-palette/`, `app/src/app/` (hàng 2, 6, 7, 10, 11), `app/src/lib/editor/` (hàng 11), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`; `src-tauri/src/backup/` và bộ thử; bộ thử ở `m04_tl/`, `n2_library/` (hàng 5, 8). Không migration, không lệnh.
+`app/src/lib/features/settings-writing/`, `settings-general/`, `studio-tabs/`, `library/`, `ideas/`, `command-palette/`, `app/src/app/` (hàng 2, 6, 7, 10, 11), `app/src/lib/editor/`, `workspace/`, `features/tool-rail/` (hàng 11), `crates/lilikan-core/src/foundation/n1_vault/manuscript/` (hàng 12), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`; `src-tauri/src/backup/` và bộ thử; bộ thử ở `m04_tl/`, `n2_library/` (hàng 5, 8). Không migration, không lệnh.
 
 ## Hợp đồng
 

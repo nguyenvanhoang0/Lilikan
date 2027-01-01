@@ -30,6 +30,7 @@ use super::super::package::{
 
 mod children;
 mod copies;
+mod pulls;
 mod unfinished;
 
 type CopyGraph<'a> = BTreeMap<RecordKey<'a>, Vec<RecordKey<'a>>>;
@@ -88,6 +89,13 @@ pub(super) struct Reconciliation<'a> {
     existing_modules: BTreeSet<RecordKey<'a>>,
     child_parents: BTreeMap<RecordKey<'a>, Parent>,
     parent_kinds: BTreeMap<Uuid, &'static str>,
+}
+
+/// Codec khai tham chiếu này buộc có trong gói hay không.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Reference {
+    Required,
+    Optional,
 }
 
 struct SourceWorkingHead {
@@ -682,20 +690,27 @@ impl<'a> Reconciliation<'a> {
         None
     }
 
+    /// ID đích của một tham chiếu trong lượt này. Trường tùy chọn không đi theo bí danh Thư viện.
+    fn new_id(&self, key: RecordKey<'_>, reference: Reference) -> Option<Uuid> {
+        let alias = match reference {
+            Reference::Required => self.library_aliases.get(&key),
+            Reference::Optional => None,
+        };
+        alias.or_else(|| self.copies.get(&key)).copied()
+    }
+
     fn remap_fields(
         &self,
         record: &Value,
         module_targets: Option<&[(&str, &'static str)]>,
         optional: &[(&str, &str)],
+        new_id: &mut dyn FnMut(RecordKey<'_>, Reference) -> Option<Uuid>,
     ) -> Value {
         let mut copy = record.clone();
         if let Some(fields) = copy.as_object_mut() {
             for (field, value) in fields {
                 if let Some(key) = self.field_key(record, field, module_targets, optional)
-                    && let Some(new) = self
-                        .library_aliases
-                        .get(&key)
-                        .or_else(|| self.copies.get(&key))
+                    && let Some(new) = new_id(key, Reference::Required)
                 {
                     *value = Value::String(new.to_string());
                 }
@@ -705,10 +720,21 @@ impl<'a> Reconciliation<'a> {
     }
 
     pub(super) fn remap(&self, record: &Value) -> Value {
-        self.remap_fields(record, None, &[])
+        self.remap_fields(record, None, &[], &mut |key, kind| self.new_id(key, kind))
     }
 
     pub(super) fn remap_module(&self, record: &Value, codec: &dyn RestoreCodec) -> Value {
+        self.map_module(record, codec, &mut |key, kind| self.new_id(key, kind))
+    }
+
+    /// Đi qua mọi tham chiếu mà codec khai và đổi theo `new_id`. Một phép duyệt cho cả lúc nhập
+    /// và lúc xem trước tìm mục bị kéo theo, nên hai bên không thể nói khác nhau.
+    fn map_module(
+        &self,
+        record: &Value,
+        codec: &dyn RestoreCodec,
+        new_id: &mut dyn FnMut(RecordKey<'_>, Reference) -> Option<Uuid>,
+    ) -> Value {
         let targets = codec.reference_targets(record);
         let optional = codec.optional_reference_targets(record);
         let parent = codec.import_parent(record);
@@ -716,15 +742,15 @@ impl<'a> Reconciliation<'a> {
             let mut declared = Vec::with_capacity(targets.len() + 1);
             declared.push(parent);
             declared.extend_from_slice(targets);
-            self.remap_fields(record, Some(&declared), optional)
+            self.remap_fields(record, Some(&declared), optional, new_id)
         } else {
-            self.remap_fields(record, Some(targets), optional)
+            self.remap_fields(record, Some(targets), optional, new_id)
         };
         let required_paths = targets
             .iter()
             .copied()
             .filter(|(path, _)| path.contains('.') || path.contains("[]"))
-            .map(|(path, kind)| (path, kind, true));
+            .map(|(path, kind)| (path, kind, Reference::Required));
         let optional_paths = optional
             .iter()
             .copied()
@@ -734,23 +760,16 @@ impl<'a> Reconciliation<'a> {
                     .chain(targets)
                     .any(|(required, _)| required == path)
             })
-            .map(|(path, kind)| (path, kind, false));
-        for (path, kind, required) in required_paths.chain(optional_paths) {
+            .map(|(path, kind)| (path, kind, Reference::Optional));
+        for (path, kind, reference) in required_paths.chain(optional_paths) {
             let Ok(()) = super::reference_path::visit(&mut mapped, path, &mut |value| {
                 if let Some(id) = value.as_str().and_then(|text| Uuid::parse_str(text).ok()) {
                     let key = (self.namespace(kind, id), id);
-                    let new = if required {
-                        self.library_aliases
-                            .get(&key)
-                            .or_else(|| self.copies.get(&key))
-                    } else if key.0 == OBJECTS && self.source_kinds.get(&id).copied() != Some(kind)
-                    {
-                        // Truyện và cha mô-đun cùng dùng không gian ID của sổ.
-                        None
-                    } else {
-                        self.copies.get(&key)
-                    };
-                    if let Some(new) = new {
+                    // Truyện và cha mô-đun cùng dùng không gian ID của sổ.
+                    let other_kind = reference == Reference::Optional
+                        && key.0 == OBJECTS
+                        && self.source_kinds.get(&id).copied() != Some(kind);
+                    if !other_kind && let Some(new) = new_id(key, reference) {
                         *value = Value::String(new.to_string());
                     }
                 }
