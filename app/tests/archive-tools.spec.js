@@ -294,6 +294,25 @@ test.describe("case 7: one place for the Archive", () => {
       await expect(title(page)).toHaveText("Cài đặt");
     });
 
+  test("the strip reaches the top even though the tab was still empty on arrival", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 600 });
+    await page.goto("/#/settings");
+    await expect(title(page)).toHaveText("Cài đặt");
+    await go(page, "#/p/wiki");
+    await expect(page.locator("[data-profile-id]").first()).toBeVisible();
+    await expect
+      .poll(() =>
+        strip(page).evaluate(
+          (node) =>
+            node.getBoundingClientRect().top -
+            document.querySelector(".scroll-pane").getBoundingClientRect().top,
+        ),
+      )
+      .toBeLessThan(2);
+  });
+
   test("going back returns to the tab one came from, and a choice stays put", async ({
     page,
   }) => {

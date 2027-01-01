@@ -142,15 +142,20 @@
     openTab()?.focus();
   }
 
-  // Địa chỉ vừa mở một tab: dải tab nằm dưới Kệ nên phải cuộn tới. Chạy ngay trong lượt dựng, trước khi màn con đọc
-  // xong và tự cuộn tới mục của nó. Màn con đã đặt focus, như hàng vừa rời ở Wiki, thì chỗ đó đúng hơn.
+  // Địa chỉ vừa mở một tab: dải tab nằm dưới Kệ nên phải cuộn tới, trước khi màn con đọc xong và tự cuộn tới mục của
+  // nó. Lúc này nội dung tab còn trống, nên giữ sẵn một khung nhìn thì dải mới lên được tới đỉnh.
+  async function arrive() {
+    if (!host) return;
+    hold = pageScroller(host).clientHeight;
+    await tick();
+    // Màn con đã đặt focus, như hàng vừa rời ở Wiki, thì chỗ đó đúng hơn.
+    if (!host || !isFocusIdle(host.ownerDocument)) return;
+    host.scrollIntoView({ block: "start" });
+    openTab()?.focus({ preventScroll: true });
+  }
+
   $effect(() => {
-    if (!arrival?.fresh) return;
-    untrack(() => {
-      if (!arrived || !host || !isFocusIdle(host.ownerDocument)) return;
-      host.scrollIntoView({ block: "start" });
-      openTab()?.focus({ preventScroll: true });
-    });
+    if (arrived?.fresh) untrack(() => void arrive());
   });
 
   $effect(() => {
