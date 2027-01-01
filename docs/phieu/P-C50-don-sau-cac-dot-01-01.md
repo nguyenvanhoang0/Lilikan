@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Các mục Nên sửa trong báo cáo duyệt của [#1698](https://github.com/nguyenvanhoang0/Lilikan/pull/1698), [#1822](https://github.com/nguyenvanhoang0/Lilikan/pull/1822), [#1836](https://github.com/nguyenvanhoang0/Lilikan/pull/1836), [#1835](https://github.com/nguyenvanhoang0/Lilikan/pull/1835). TL sửa 1/1 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2130.md).
 
 - **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G82](P-G82-ban-rieng-nhan-cho-noi-cua-truyen.md), [P-F98](P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md), [P-G84](P-G84-su-kien-chi-biet-nam.md), [P-G61](P-G61-chuong-da-sua-sau-khi-dang.md), [P-G69](P-G69-hop-cai-dat-cua-truyen.md) ([P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md) đã gộp #1840); **Mở khóa** —
+- **Cần có trước** [P-G69](P-G69-hop-cai-dat-cua-truyen.md) ([P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md) đã gộp #1840) ([P-G82](P-G82-ban-rieng-nhan-cho-noi-cua-truyen.md) đã gộp #1822) ([P-F98](P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md) đã gộp #1836) ([P-G84](P-G84-su-kien-chi-biet-nam.md) đã gộp #1835) ([P-G61](P-G61-chuong-da-sua-sau-khi-dang.md) đã gộp #1848); **Mở khóa** —
 
 ## Mục lục đọc
 

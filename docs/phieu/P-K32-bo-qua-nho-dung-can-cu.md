@@ -1,10 +1,10 @@
 # P-K32 · Đã bỏ qua một mâu thuẫn thì mâu thuẫn khác của cùng dữ kiện vẫn được báo
 
 - **Tạo lúc** 2027-01-01 22:55 (UTC+07:00)
-- **Ảnh hưởng đến** Cần xử lý: dữ kiện, quan hệ, bậc, kỹ năng.
-- **Bản sửa của** Không có. [đối chiếu mục đích 1/1 21:31](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/2131-can-xu-ly.md), MD-383; tách từ [P-G77](P-G77-cat-chuong-giu-moc-bac-ky-nang-quan-he.md) ca 9d theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2230.md), mục 1. TL sửa 1/1 theo mô phỏng [#1910](https://github.com/nguyenvanhoang0/Lilikan/pull/1910).
+- **Ảnh hưởng đến** Cần xử lý: dữ kiện, quan hệ.
+- **Bản sửa của** Không có. [đối chiếu mục đích 1/1 21:31](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/2131-can-xu-ly.md), MD-383; tách từ [P-G77](P-G77-cat-chuong-giu-moc-bac-ky-nang-quan-he.md) ca 9d theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2230.md), mục 1. TL sửa 1/1 theo mô phỏng [#1910](https://github.com/nguyenvanhoang0/Lilikan/pull/1910). TL sửa 1/1 theo mô phỏng [#1920](https://github.com/nguyenvanhoang0/Lilikan/pull/1920).
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N1) · **Mô phỏng** #1910 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N1) · **Mô phỏng** #1920 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F77](P-F77-don-sau-dot-1500.md), [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md); **Mở khóa** —
 
 ## Mục lục đọc
@@ -41,7 +41,7 @@ Cố ý để Hạnh vừa chèo đò vừa buôn ghe ở Chương 2 nên bỏ q
 | 7 | Việc bỏ qua từ trước phiếu này | — | coi căn cứ hôm nay là lúc bỏ qua |
 | 8 | Quan hệ ([P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md)) | — | cùng luật. Việc của bậc, kỹ năng do [P-G77](P-G77-cat-chuong-giu-moc-bac-ky-nang-quan-he.md) mở, phiếu đó dùng lại hàm này |
 | 9 | Kho có việc đã bỏ qua từ trước, rồi nhập gói hay phục hồi và tính lại | giữa lượt ghi | giữ đúng trạng thái. Việc của M7, M3 không đi trong gói nên không có căn cứ nào từ gói vào |
-| 10 | Việc đã bỏ qua, tác giả sửa chính dữ kiện đó, mâu thuẫn còn nguyên | — | im; nay `review.rs` mở lại việc `dismissed` cả khi bên gọi không cho mở |
+| 10 | Bỏ qua khi mâu thuẫn với một bản ghi; tác giả sửa chính dữ kiện đó làm nó mâu thuẫn thêm bản ghi thứ hai | — | im: tác giả vừa tự sửa nên biết. Nay `review.rs` mở lại việc `dismissed` cả khi bên gọi không cho mở |
 
 ## Phạm vi sửa
 
@@ -50,8 +50,8 @@ Cố ý để Hạnh vừa chèo đò vừa buôn ghe ở Chương 2 nên bỏ q
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
-- Căn cứ nằm trong `payload`: mã các bản ghi đang mâu thuẫn cùng, và danh sách mốc đang mất mà P-F77 đã ghi. Lượt tính lại ghi sẵn căn cứ vào `payload` khi việc đang mở, nên lúc bỏ qua không phải chép gì và `review_commands.rs` giữ nguyên; việc mở từ trước mà chưa có căn cứ thì theo ca 7. So theo tập: có phần tử mới thì mở lại. Danh sách xếp tăng dần để không ghi thừa.
-- **Ca 6 khác ca 3:** lúc Timeline tắt, `payload` có dấu «chưa xét cảnh»; lượt bật lại đầu tiên thêm cảnh rồi gỡ dấu. Không có dấu mà có cảnh mới mất thì mở lại.
+- Căn cứ nằm trong `payload`: mã các bản ghi đang mâu thuẫn cùng, và danh sách mốc đang mất mà P-F77 đã ghi. Mọi lượt xét (dời mốc, sửa, tính lại) ghi sẵn căn cứ vào `payload` khi việc đang mở, nên lúc bỏ qua không phải chép gì và `review_commands.rs` giữ nguyên; việc mở từ trước mà chưa có căn cứ thì theo ca 7. Với quan hệ, căn cứ gồm cả cặp khoảng gây hở, giữ `was_gap` của P-G13. So theo tập: có phần tử mới thì mở lại. Danh sách xếp tăng dần để không ghi thừa.
+- **Ca 6 khác ca 3:** lúc Timeline tắt, `payload` có dấu «chưa xét cảnh»; lượt bật lại đầu tiên thêm cảnh rồi gỡ dấu. Không có dấu mà có cảnh mới mất thì mở lại. Chỉ gắn dấu khi biết chắc Timeline tắt và việc đang mở; `refresh` chạy không kèm Timeline thì giữ nguyên dấu cũ.
 
 ## Miền hỗ trợ
 
@@ -66,7 +66,7 @@ Cố ý để Hạnh vừa chèo đò vừa buôn ghe ở Chương 2 nên bỏ q
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa.
+- [ ] Mọi ca của Bảng ca; ca 1, 3, 4, 10 đỏ trước khi sửa.
 - [ ] Bộ thử của P-M69, P-M70, P-G13 đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

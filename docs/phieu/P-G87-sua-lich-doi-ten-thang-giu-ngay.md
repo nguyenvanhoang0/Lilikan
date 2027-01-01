@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Lịch, giờ của cảnh, sự kiện, hai mốc gốc.
 - **Bản sửa của** Không có. Tách 1/1 từ [P-F31](P-F31-doi-ten-thang-them-bot-thang.md) theo mô phỏng [#1802](https://github.com/nguyenvanhoang0/Lilikan/pull/1802). MD-68, MD-69; chủ dự án chốt 31/12, câu 30. TL sửa 1/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1130.md). TL sửa 1/1 theo mô phỏng [#1830](https://github.com/nguyenvanhoang0/Lilikan/pull/1830). TL sửa 1/1 theo mô phỏng [#1843](https://github.com/nguyenvanhoang0/Lilikan/pull/1843). TL sửa 1/1 theo câu hỏi ở [#1835](https://github.com/nguyenvanhoang0/Lilikan/pull/1835) (P-G84). TL sửa 1/1 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1830.md).
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N5), Hợp đồng · **Mô phỏng** #1843 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G84](P-G84-su-kien-chi-biet-nam.md) ([P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md) đã gộp #1677); **Mở khóa** [P-F31](P-F31-doi-ten-thang-them-bot-thang.md)
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N5), Hợp đồng · **Mô phỏng** #1843 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md) đã gộp #1677) ([P-G84](P-G84-su-kien-chi-biet-nam.md) đã gộp #1835); **Mở khóa** [P-F31](P-F31-doi-ten-thang-them-bot-thang.md)
 
 ## Mục lục đọc
 

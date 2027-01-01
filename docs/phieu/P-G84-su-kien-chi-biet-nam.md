@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sự kiện, hai mốc gốc, trục thế giới.
 - **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 51 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). [Đối chiếu mục đích 1/1 4:17](https://github.com/nguyenvanhoang0/Lilikan/tree/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01). Thay điều chốt 28/12 ở [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) là không nhớ cách nhập. Khuôn: [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md). TL sửa 1/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0730.md). TL sửa 31/12 theo mô phỏng [#1796](https://github.com/nguyenvanhoang0/Lilikan/pull/1796). TL sửa 1/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1130.md).
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng · **Mô phỏng** #1796 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng · **Mô phỏng** #1796 đã duyệt 1/1 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) đã gộp) ([P-E63](P-E63-lenh-tauri-su-kien-va-moc-goc.md) đã gộp) ([P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -92,6 +92,7 @@ Ghi sự kiện «Vỡ đê» năm 812, và mốc «Truyện bắt đầu» là 
 
 - [x] Mọi ca của Bảng ca; ca 1, 3, 4, 5, 8, 9 đỏ trước khi sửa. Bộ thử của P-M90, P-M98, P-M99, P-E63 đạt; đổi kỳ vọng chỉ ở ca coi bậc trống là 0, kể tên ở Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1835 đã duyệt Đạt.
 
 ## Không làm
 
@@ -117,3 +118,5 @@ Màn Sự kiện.
 - **Phiếu kế:** P-G87, P-K01. **Tiêu hao:** 1 phiên; không đo được hạn mức.
 
 **Câu hỏi cho TL:** Hoàn tác về một mốc nhập theo lịch thì có cần nhớ lại là «theo lịch» không? Nay màn gửi lại phút và độ dài, nên mốc về đúng chỗ nhưng kho ghi là theo phút, và P-G87 sẽ không dời nó khi sửa lịch. Phiếu không có trường để màn gửi cách nhập. Đề xuất: P-G87 thêm trường đó vào `cal_event_list`, `cal_event_time_set` và hai lệnh mốc gốc.
+
+**Đóng phiếu (TL, 2/1):** PR #1835 đã gộp vào `main` qua PR ghép #1902. Sự kiện chỉ biết năm đặt được, và xếp đúng trong năm đó.

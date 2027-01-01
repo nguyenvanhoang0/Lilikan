@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Màn nhập gói.
 - **Bản sửa của** Không có. HD-435 (mức đỏ), HD-437, HD-438, HD-439 ở [đối chiếu thiết kế 1/1 6:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0616-nhap-xuat.md). HD-436 đăng lên #1667 (P-F42). TL sửa 1/1 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1030.md). Ca 9, 10 từ [đối chiếu mục đích 1/1 14:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1420-nhap-xuat.md) (MD-363).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-G85](P-G85-giu-ban-truoc-khi-nhap-goi.md)
 
 ## Mục lục đọc
@@ -60,7 +60,9 @@ Nhập gói có hồ sơ «Ông Sáu» khác bản trong kho. Màn ghi «Hồ s�
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 2, 6, 7 đỏ trước khi sửa.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1836 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1836 đã duyệt Đạt.
 
 ## Không làm
 
@@ -100,3 +102,5 @@ Nhập gói có hồ sơ «Ông Sáu» khác bản trong kho. Màn ghi «Hồ s�
 3. Khác năm hiện tại thì vẫn ghi đủ năm kèm giờ (HD-259): «31/12/2026 08:15». Giữ vậy?
 
 **Tiêu hao:** 1 phiên.
+
+**Đóng phiếu (TL, 2/1):** PR #1836 đã gộp vào `main` qua PR ghép #1902. Nhập gói nói đúng hồ sơ, ý tưởng nào thay hẳn bản trong kho.

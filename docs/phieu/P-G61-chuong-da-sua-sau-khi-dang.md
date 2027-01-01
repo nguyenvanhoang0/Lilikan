@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Tiến độ, trang Quyển.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 9:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0912-tien-do-dang.md), MD-250, MD-251, MD-252. TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). TL sửa 1/1 theo mô phỏng [#1709](https://github.com/nguyenvanhoang0/Lilikan/pull/1709). TL sửa 1/1 theo mô phỏng [#1722](https://github.com/nguyenvanhoang0/Lilikan/pull/1722). Hàng 11, 12 từ [đối chiếu mục đích 1/1 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1010-tien-do-dang.md). TL sửa 1/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1130.md).
 
-- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng · **Mô phỏng** #1722 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng · **Mô phỏng** #1722 đã duyệt 1/1 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-G64](P-G64-nhieu-noi-dang-cung-luc.md)
 
 ## Mục lục đọc
@@ -83,6 +83,7 @@ Sửa năm Chương đã đăng, rải từ Chương 3 đến 41: lượt đọc
 - [x] Mọi ca của Bảng ca; ca 1, 4 đỏ trước khi sửa.
 - [x] Bộ thử của P-G22, P-M50, P-B88 đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1848 đã duyệt Đạt.
 
 ## Không làm
 
@@ -104,3 +105,5 @@ Giao diện.
 3. Lý do vướng là `empty`, `archived`, `missing`, `newer_stage`, đặt theo cách `lib_drafts_move` đã làm.
 
 **Tiêu hao:** một phiên; không đo được hạn mức.
+
+**Đóng phiếu (TL, 2/1):** PR #1848 đã gộp vào `main` qua PR ghép #1902. Chương đã đăng rồi sửa tiếp thì có dấu. Hai mục Nên sửa sang P-C50.
