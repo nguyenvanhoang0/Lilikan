@@ -16,7 +16,7 @@
 |---|---|---|---|---|
 | 1 | `app/src/lib/ui/overlay/modal.ts` | dòng 1–60 | 1–60 | 371 |
 | 2 | `app/src/lib/features/versions/CreateVersionDialog.svelte` | dòng 1–70 | 1–70 | 334 |
-| 3 | `app/src/lib/features/journey/GoalDialog.svelte` | dòng 1–60 | 1–60 | 242 |
+| 3 | `app/src/lib/features/journey/GoalDialog.svelte` | dòng 1–60 | 1–60 | 234 |
 | 4 | `docs/phieu/P-F25-hop-nhap-con-lai-qua-cong-cho.md` | dòng 24–60 | 24–60 | 697 |
 
 ## Mục tiêu
@@ -80,12 +80,13 @@ Gõ tên cho một phiên bản, bấm lưu, ổ vừa bị rút: hộp còn ngu
   - `ModalFocus` nhớ con trỏ của ô nhập; `LeaveQuestion` bỏ phần tự làm.
   - Chọn «Ở lại» thì lịch sử về đúng mục cũ (`returnTo` ở `router.ts`), không viết đè địa chỉ.
   - Cổng chờ lưu nối ở `ProfileDialog`, `FormDialog`, `UsageDialog` (prop `dirty`), hộp tag, Cảnh, Timeline mới, trang Tạo hồ sơ. Ô đổi tên ở hàng phiên bản đăng ký như `EditableTitle`.
-- **Kiểm:** `dialogs-keep-words.spec.js`, 44 ca, chạy lặp 10/10. Trên mã cũ 30 đỏ, 14 hồi quy (đóng hộp bằng Esc, Enter; 2b; 2c; hộp để nguyên thì không hỏi; tên Chương của ca 2a).
-- **Ca cũ đổi kỳ vọng:** `versions-live` ca 8, 9 (lỗi nằm trong hộp), 12c (dải còn hiện khi Tập trung), «no frame takes the edit right» (hộp che nút nên gọi thẳng); `wiki-write` (mới gõ tên cũng được hỏi); `live-journey` P-E56 ca 7 (focus về hàng).
+- **Kiểm:** `dialogs-keep-words.spec.js`, 45 ca, chạy lặp 10/10. Trên mã cũ 31 đỏ, 14 hồi quy (đóng hộp bằng Esc, Enter; 2b; 2c; hộp để nguyên thì không hỏi; tên Chương của ca 2a).
+- **Ca cũ đổi kỳ vọng:** `versions-live` ca 8, 9 (lỗi nằm trong hộp), 12c (dải còn hiện khi Tập trung), «no frame takes the edit right» (hộp che nút nên gọi thẳng); `wiki-write` (mới gõ tên cũng được hỏi); `live-journey` P-E56 ca 7 (focus về hàng); `period-goal` «a refused archive during a switch» (lỗi trong hộp).
 - **Ngoài Phạm vi:** một thuộc tính `data-title-edit` ở `ui/basic/EditableTitle.svelte`, để ca 2a tìm lại nút tên.
-- **Chạm:** #1876 ở `journey/` (ba tệp giống hệt; `Journal`, `JourneyPage`, `DailyGoal` xung đột, lấy bản #1876 rồi giữ `submit`, `closed` của `DailyGoal` ở đây); #1714 ở `GoalDialog`, `DailyGoal`. Bên gộp sau lấy `main`.
+- **Đã lấy `main` có P-F51 (#1714):** hộp Mục tiêu viết giữ đủ phút, tuần, tạm dừng, hạn chờ của P-F51 và ở lại khi ghi lỗi theo ca 1, kể cả Tạm dừng, Tiếp tục. Đổi cách đo hay kỳ mà mục tiêu cũ không bỏ được: mục tiêu mới được bỏ như P-F51, nhưng hộp ở lại với điều đã nhập thay vì đóng rồi báo ở góc. Chỉ khi lượt bỏ đó cũng lỗi thì hộp mới đóng, thông báo có «Thử lại».
+- **Chạm:** #1876 ở `journey/` (ba tệp giống hệt; `Journal`, `JourneyPage`, `DailyGoal` xung đột). Bên gộp sau lấy `main`; ở `DailyGoal` giữ `submit`, `start`, `closed` của PR này.
 - **Phần hình:** [P-F95](../phat-trien/no-hinh/P-F95.md).
-- **Tiêu hao:** một phiên; không đo được % hạn mức.
+- **Tiêu hao:** hai phiên (phiên hai lấy `main`); không đo được % hạn mức.
 
 **Câu hỏi cho TL**
 

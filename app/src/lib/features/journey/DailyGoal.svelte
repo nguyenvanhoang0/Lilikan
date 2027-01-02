@@ -7,78 +7,107 @@
   import type { OpId } from "../../types/gen/OpId";
   import type { ToastRequest } from "../../shell/toast";
   import { t } from "../../i18n/translate";
+  import { answered, mayBeWritten } from "../../workspace/idea-writes";
   import Button from "../../ui/basic/Button.svelte";
   import GoalDialog from "./GoalDialog.svelte";
-  import { localDay, addDays } from "./journey";
-  import { dayLabel, formatNumber, goalMessage, progressLabel } from "./labels";
-  import { writeProblem, type WriteProblem } from "./write-problem";
+  import { localDay, nextPeriodStart } from "./journey";
+  import { dayLabel, formatNumber, goalLineText, goalMessage } from "./labels";
+  import {
+    goalAnswered,
+    goalAsked,
+    goalOnStatusBar,
+  } from "./goal-request.svelte";
   import {
     storyGoals,
     scheduleTarget,
     SUGGESTED_TARGET,
-    type JourneyGoal,
     type GoalChange,
+    type SimpleGoal,
   } from "./goals";
+  import { writeProblem, type WriteProblem } from "./write-problem";
 
   interface Props {
     story: StoryId;
     // Trang đã đọc xong Truyện; chưa thì nút đứng sẵn nhưng mờ (phiếu P-F78).
     ready: boolean;
     disabled: boolean;
+    // Vì sao nút mờ: tính năng tắt hoặc kho chỉ đọc.
+    reason?: string;
     showUndo: (toast: ToastRequest) => void;
     onday: () => void;
     onoff: () => void;
     children: Snippet<[Snippet, Snippet]>;
   }
-  let { story, ready, disabled, showUndo, onday, onoff, children }: Props =
-    $props();
+  let {
+    story,
+    ready,
+    disabled,
+    reason,
+    showUndo,
+    onday,
+    onoff,
+    children,
+  }: Props = $props();
   const app = appCommands();
-  let goals = $state.raw<readonly JourneyGoal[]>();
+  let goals = $state.raw<readonly SimpleGoal[]>();
   let line = $state("");
   let failed = $state(false);
   let saving = $state(false);
   let alive = true;
   let today = $state(localDay(Date.now()));
   // Mục tiêu lúc mở hộp.
-  let form = $state.raw<readonly JourneyGoal[]>();
+  let form = $state.raw<readonly SimpleGoal[]>();
   // Lượt ghi của hộp đang mở. Gửi lại đúng cả ngày và số, kể cả sau nửa đêm.
-  let attempt: { change: GoalChange; send: () => Promise<unknown> } | null =
-    null;
+  interface Attempt {
+    readonly change: GoalChange;
+    readonly previous: SimpleGoal | undefined;
+    readonly date: string;
+    // Mục tiêu mới đã chắc chắn vào kho.
+    created: boolean;
+    readonly send: () => Promise<void>;
+  }
+  let attempt: Attempt | null = null;
   // Việc báo khi hộp đã đóng sau một lượt ghi xong.
   let announce: (() => Promise<void>) | null = null;
 
   // Mỗi lượt đọc chụp một ngày duy nhất. Bỏ cả kết quả lẫn lỗi của lượt về trễ.
   let generation = 0;
-  async function refresh() {
+  export async function refresh() {
     if (!alive) return;
     const token = ++generation;
     const now = new Date();
     const day = localDay(now.getTime());
     today = day;
     try {
-      const result = await app.jourGoalList({
-        scope: story,
-        today: day,
-        include_archived: false,
-      });
+      const result = await answered(
+        app.jourGoalList({
+          scope: story,
+          today: day,
+          include_archived: false,
+        }),
+      );
       if (token !== generation) return;
       const daily = storyGoals(result.goals, story);
       const progress =
         daily.length === 1
-          ? await app.jourGoalProgressGet({
-              goal_id: daily[0].goal_id,
-              day,
-              tz_offset_min: -now.getTimezoneOffset(),
-            })
+          ? await answered(
+              app.jourGoalProgressGet({
+                goal_id: daily[0].goal_id,
+                day,
+                tz_offset_min: -now.getTimezoneOffset(),
+              }),
+            )
           : null;
       if (token !== generation) return;
       goals = daily;
-      line = progress ? progressLabel(progress, day) : "";
+      line = progress ? goalLineText(daily[0], progress, day) : "";
       failed = false;
     } catch {
       if (token === generation) {
         failed = true;
         goals = undefined;
+        // Yêu cầu mở hộp hết hiệu lực, để hộp không tự bật ở lượt đọc sau.
+        goalAnswered();
       }
     }
   }
@@ -100,6 +129,12 @@
     if (today !== localDay(now.getTime())) onday();
     void refresh();
   }
+  // Lối vào thẳng hộp (HD-418). Nút mờ thì không mở hộp; lý do đã đứng ở nút.
+  $effect(() => {
+    if (!goalAsked() || !ready || !goals || saving || form) return;
+    goalAnswered();
+    if (!disabled) form = goals;
+  });
   // Trang đọc xong, kể cả đọc lại, thì mới đọc mục tiêu.
   $effect(() => {
     if (ready) untrack(wake);
@@ -112,68 +147,96 @@
     };
   });
   async function submit(change: GoalChange): Promise<WriteProblem | null> {
-    const previous = form?.[0];
-    const date = localDay(Date.now());
-    if (attempt?.change !== change)
-      attempt = { change, send: request(change, date) };
+    if (attempt?.change !== change) attempt = start(change);
+    const turn = attempt;
     saving = true;
     try {
-      await attempt.send();
+      await turn.send();
     } catch (e) {
       if (isAppError(e) && e.code === "module.off") onoff();
       const problem = writeProblem(e);
+      if (problem.pending) return problem;
       // Lỗi dứt khoát kết thúc lượt này.
-      if (!problem.pending) attempt = null;
+      attempt = null;
+      saving = false;
+      // Mục tiêu mới đã vào kho mà mục tiêu cũ không bỏ được: bỏ mục tiêu mới rồi mới báo. Bỏ cũng lỗi thì hộp đóng,
+      // thông báo của lượt bỏ có «Thử lại».
+      if (turn.created && !(await takeBack(turn))) return null;
       return problem;
     } finally {
       saving = false;
     }
     attempt = null;
-    announce = () => report(change, previous, date);
+    announce = () => report(turn);
     return null;
   }
 
-  function request(change: GoalChange, date: string): () => Promise<unknown> {
-    const { goal, kind } = change;
+  function start(change: GoalChange): Attempt {
+    const { goal } = change;
+    const date = localDay(Date.now());
     const req = {
-      op_id: kind === "create" ? (goal.goal_id as OpId) : newOpId(),
+      op_id: newOpId(),
       today: date,
       goal_id: goal.goal_id,
     };
     const target = goal.scheduled?.target ?? goal.target;
-    if (kind === "create")
-      return () =>
-        app.jourGoalCreate({
-          op_id: req.op_id,
-          start_day: date,
-          scope: { story },
-          measure: "words",
-          period: "day",
-          target,
-          pin: true,
-        });
-    if (kind === "archive") return () => app.jourGoalArchive(req);
-    return () => app.jourGoalTargetSet({ ...req, effective_day: null, target });
+    const send = async () => {
+      if (change.kind === "create" || change.kind === "replace") {
+        // `op_id` là ID mục tiêu: gửi lại sau khi mất phản hồi không thành mục tiêu thứ hai.
+        await answered(
+          app.jourGoalCreate({
+            op_id: goal.goal_id as OpId,
+            start_day: date,
+            scope: { story },
+            measure: goal.measure,
+            period: goal.period_kind,
+            target,
+            pin: goal.pinned,
+          }),
+        );
+        turn.created = true;
+        if (change.kind === "replace")
+          await answered(
+            app.jourGoalArchive({ ...req, goal_id: change.previous.goal_id }),
+          );
+      } else if (change.kind === "pause" || change.kind === "resume")
+        await answered(
+          app.jourGoalPausedSet({ ...req, paused: change.kind === "pause" }),
+        );
+      else if (change.kind === "archive")
+        await answered(app.jourGoalArchive(req));
+      else
+        await answered(
+          app.jourGoalTargetSet({ ...req, effective_day: null, target }),
+        );
+    };
+    const turn: Attempt = {
+      change,
+      previous: form?.[0],
+      date,
+      created: false,
+      send,
+    };
+    return turn;
   }
 
   function closed() {
     form = undefined;
     const run = announce;
+    const dropped = attempt;
     announce = null;
+    attempt = null;
     if (run) void run();
-    else if (attempt) {
-      // Bỏ khi chưa rõ kết quả: đừng mở lượt tạo thứ hai trên danh sách trước lúc mất phản hồi.
-      attempt = null;
+    // Bỏ cuộc giữa lúc đổi cách đo hay kỳ: về đúng mục tiêu cũ.
+    else if (dropped?.change.kind === "replace") void takeBack(dropped);
+    else if (dropped) {
+      // Đừng mở lượt tạo thứ hai trên danh sách trước lúc mất phản hồi.
       goals = undefined;
       void refresh();
     }
   }
 
-  async function report(
-    change: GoalChange,
-    previous: JourneyGoal | undefined,
-    date: string,
-  ) {
+  async function report({ change, previous, date }: Attempt) {
     const { goal } = change;
     saving = true;
     await reloadAfterWrite();
@@ -194,7 +257,7 @@
                       ? { ...previous, target: previous.scheduled.target }
                       : previous,
                     goal.scheduled?.target ?? goal.target,
-                    addDays(date, 1),
+                    nextPeriodStart(previous.period_kind, date),
                   ),
           }
         : change;
@@ -202,63 +265,146 @@
       showUndo({
         message: goalMessage(confirmed, date),
         onundo: () => void undo(change, previous, date),
+        ...showWhileWriting(change.kind),
       });
+  }
+  // Đặt xong mà thanh trạng thái chưa bật mục này thì thông báo có lối bật (P-F51, ca 6).
+  function showWhileWriting(kind: GoalChange["kind"]) {
+    const bar = goalOnStatusBar();
+    if ((kind !== "create" && kind !== "replace") || !bar || bar.shown())
+      return {};
+    return { onview: () => bar.show(), viewLabel: t("journey.goal.show") };
+  }
+  // Không để hai mục tiêu cùng đứng: hộp này chỉ sửa được một. Tính năng vừa tắt thì không ghi được nữa, chỉ đọc lại.
+  // Trả về `false` khi chưa bỏ được mục tiêu mới.
+  async function takeBack({
+    change,
+    previous,
+    date,
+  }: Attempt): Promise<boolean> {
+    goals = undefined;
+    if (!disabled) return undo(change, previous, date);
+    await refresh();
+    return true;
   }
   async function undo(
     change: GoalChange,
-    previous: JourneyGoal | undefined,
+    previous: SimpleGoal | undefined,
     date: string,
-  ) {
-    if (disabled || saving || !alive) return;
-    saving = true;
+  ): Promise<boolean> {
+    // Mọi lượt gửi lại dùng đúng các yêu cầu này, kể cả sau nửa đêm.
     const req = {
       op_id: newOpId(),
       goal_id: change.goal.goal_id,
       today: localDay(Date.now()),
     };
-    try {
-      if (change.kind === "create") await app.jourGoalArchive(req);
-      else if (change.kind === "archive") await app.jourGoalRestore(req);
-      else if (previous) {
-        const target = previous.scheduled?.target ?? previous.target;
-        await app.jourGoalTargetSet({ ...req, target, effective_day: null });
-        if (alive && req.today !== date)
-          showUndo({
-            message: t("journey.goal.undo_later", {
-              count: formatNumber(target),
-              day: dayLabel(addDays(req.today, 1), req.today),
-            }),
-          });
+    const dropNew = { ...req, op_id: newOpId() };
+    let lost = false;
+    const send = async (): Promise<boolean> => {
+      if (disabled || saving || !alive) return false;
+      saving = true;
+      try {
+        await revert(change, previous, req, dropNew);
+      } catch (e) {
+        if (isAppError(e) && e.code === "module.off") onoff();
+        const text = isAppError(e) ? t("loi." + e.code) : t("loi.internal.bug");
+        if (mayBeWritten(e, lost)) {
+          lost = true;
+          // Chưa biết lượt này đã vào kho chưa: không chờ lượt đọc lại, để «Thử lại» bấm được ngay.
+          goals = undefined;
+          saving = false;
+          if (alive)
+            showUndo({
+              message: text,
+              onview: () => void send(),
+              viewLabel: t("journey.retry"),
+            });
+          void refresh();
+          return false;
+        }
+        if (alive) showUndo({ message: text });
+        await reloadAfterWrite();
+        return false;
       }
-    } catch (e) {
-      if (isAppError(e) && e.code === "module.off") onoff();
-      if (alive)
-        showUndo({
-          message: isAppError(e) ? t("loi." + e.code) : t("loi.internal.bug"),
-        });
-    } finally {
+      if (change.kind === "update" && previous)
+        sayLaterTarget(previous, req.today, date);
       await reloadAfterWrite();
+      return true;
+    };
+    return send();
+  }
+  async function revert(
+    change: GoalChange,
+    previous: SimpleGoal | undefined,
+    req: { op_id: OpId; goal_id: string; today: string },
+    dropNew: typeof req,
+  ) {
+    if (change.kind === "create") await answered(app.jourGoalArchive(req));
+    else if (change.kind === "archive")
+      await answered(app.jourGoalRestore(req));
+    else if (change.kind === "pause" || change.kind === "resume")
+      await answered(
+        app.jourGoalPausedSet({ ...req, paused: change.kind === "resume" }),
+      );
+    else if (change.kind === "replace") {
+      // Lấy lại mục tiêu cũ trước: hỏng giữa chừng thì còn cả hai, không mất cái nào.
+      await answered(
+        app.jourGoalRestore({ ...req, goal_id: change.previous.goal_id }),
+      );
+      try {
+        await answered(app.jourGoalArchive(dropNew));
+      } catch (e) {
+        // Lượt đặt mất phản hồi có thể chưa từng vào kho: không có gì để bỏ.
+        if (!isAppError(e) || e.code !== "notfound.object") throw e;
+      }
+    } else if (previous) {
+      const target = previous.scheduled?.target ?? previous.target;
+      await answered(
+        app.jourGoalTargetSet({ ...req, target, effective_day: null }),
+      );
     }
+  }
+  // Hoàn tác sang kỳ khác thì số cũ chỉ áp từ kỳ kế tiếp, nên nói rõ ngày.
+  function sayLaterTarget(previous: SimpleGoal, today: string, date: string) {
+    const { measure, period_kind: period } = previous;
+    const next = nextPeriodStart(period, today);
+    if (!alive || next === nextPeriodStart(period, date)) return;
+    showUndo({
+      message: t(
+        period === "week"
+          ? "journey.goal.undo_later_week"
+          : "journey.goal.undo_later",
+        {
+          count: formatNumber(previous.scheduled?.target ?? previous.target),
+          unit: t(`journey.goal.unit.${measure}`),
+          day: dayLabel(next, today),
+        },
+      ),
+    });
   }
 </script>
 
 <svelte:window onfocus={wake} />
 {#snippet goalButton()}
-  <Button
-    label={t("journey.goal.open")}
-    disabled={disabled || saving || !ready || !goals}
-    onclick={() => {
-      form = goals;
-    }}
-  />
-{/snippet}
-{#snippet goalLine()}
-  {#if failed}
-    <div role="alert">
-      {t("journey.goal.error")}
+  <!-- Lỗi đọc đứng cạnh nút ở mọi mục, không chỉ ở mục Phiên (HD-419). -->
+  {#if failed && ready}
+    <div class="failed" role="alert">
+      <span>{t("journey.goal.error")}</span>
       <Button label={t("journey.retry")} onclick={() => void refresh()} />
     </div>
-  {:else if line}<p>{line}</p>{/if}
+  {/if}
+  <span title={reason ?? (failed ? t("journey.goal.error") : undefined)}>
+    <Button
+      label={t("journey.goal.open")}
+      disabled={disabled || saving || !ready || !goals}
+      onclick={() => {
+        form = goals;
+      }}
+    />
+  </span>
+{/snippet}
+{#snippet goalLine()}
+  {#if line && !failed}<p>{line}</p>{/if}
 {/snippet}
 {@render children(goalButton, goalLine)}
 {#if form}
@@ -274,8 +420,14 @@
 {/if}
 
 <style>
-  p,
-  div {
+  p {
     margin: 0 0 var(--space-3);
+  }
+
+  .failed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
   }
 </style>

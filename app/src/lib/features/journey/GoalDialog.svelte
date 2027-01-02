@@ -1,31 +1,44 @@
-<!-- Hộp «Mục tiêu viết» ở mức Cơ bản (phiếu P-B72; A26 `.dlg2`, A1.2 #118): một ô «Số tiếng mỗi ngày» cho cả Truyện.
+<!-- Hộp «Mục tiêu viết» (phiếu P-B72; A26 `.dlg2`, A1.2 #118): một ô số cho cả Truyện, chọn sẵn tiếng mỗi ngày, đổi được
+     sang phút, sang tuần; tạm dừng và tiếp tục ngay trong hộp (P-F51, ca 7).
      Nơi dùng gắn hộp khi mở, gỡ ở `onclosed`. Hộp ở lại tới khi ghi xong; lỗi hiện dưới ô (phiếu P-F95, ca 1). -->
 <script lang="ts">
-  import { tick, untrack } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
+  import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
   import TextField from "../../ui/basic/TextField.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
   import { askAboutForm, retyped } from "../../workspace/pending-form.svelte";
   import { dialogClosed } from "./dialog-closed";
   import {
-    dailyGoals,
     parseTarget,
     scheduleTarget,
+    simpleGoals,
+    SIMPLE_MEASURES,
+    SIMPLE_PERIODS,
     type GoalChange,
     type JourneyGoal,
+    type SimpleGoal,
+    type SimpleMeasure,
+    type SimplePeriod,
   } from "./goals";
-  import { addDays } from "./journey";
-  import { dayLabel, formatNumber } from "./labels";
+  import { nextPeriodStart } from "./journey";
+  import {
+    activeTimeText,
+    dayLabel,
+    firstWeekText,
+    formatNumber,
+    targetText,
+  } from "./labels";
   import type { WriteProblem } from "./write-problem";
 
   interface Props {
-    // Mọi mục tiêu đọc được; hộp tự chọn mục tiêu ngày của Truyện.
+    // Mọi mục tiêu đọc được; hộp tự chọn mục tiêu của Truyện.
     goals: readonly JourneyGoal[];
     story_id: string;
     today: string;
-    // Số điền sẵn khi chưa có mục tiêu ngày.
+    // Số tiếng mỗi ngày điền sẵn khi chưa có mục tiêu.
     suggested: number;
     readonly?: boolean;
     // «Mở Hành trình viết › Mục tiêu».
@@ -48,16 +61,33 @@
   }: Props = $props();
 
   // Hộp gắn lại mỗi lần mở, nên chỉ đọc mục tiêu một lần.
-  const daily = untrack(() => dailyGoals(goals, story_id));
+  const daily = untrack(() => simpleGoals(goals, story_id));
   const goal = daily.length === 1 ? daily[0] : undefined;
   const scheduled = goal?.scheduled ?? null;
 
   let open = $state(true);
   // Số đang có, hoặc số gợi ý.
-  const current = untrack(() =>
-    formatNumber(scheduled?.target ?? goal?.target ?? suggested),
+  const saved = scheduled?.target ?? goal?.target;
+  const START = {
+    measure: goal?.measure ?? "words",
+    period: goal?.period_kind ?? "day",
+  } as const;
+  let measure = $state<SimpleMeasure>(START.measure);
+  let period = $state<SimplePeriod>(START.period);
+  const same = $derived(
+    goal !== undefined &&
+      measure === goal.measure &&
+      period === goal.period_kind,
   );
-  let value = $state(current);
+  // Số điền sẵn theo lựa chọn đang có. Chỉ tiếng mỗi ngày có số gợi ý; cách khác để trống cho tác giả gõ.
+  const current = $derived(
+    same && saved !== undefined
+      ? formatNumber(saved)
+      : measure === "words" && period === "day"
+        ? formatNumber(suggested)
+        : "",
+  );
+  let value = $state(untrack(() => current));
   let problem = $state.raw<WriteProblem | null>(null);
   let sending = $state(false);
   // Chưa rõ lượt trước đã vào kho chưa: giữ nguyên điều đã gửi tới khi thử lại hay bỏ.
@@ -69,20 +99,53 @@
 
   askAboutForm({
     open: () => open && !readonly,
-    dirty: () => retyped(value, current),
+    dirty: () =>
+      measure !== START.measure ||
+      period !== START.period ||
+      retyped(value, current),
     sending: () => sending,
     discard: () => (open = false),
   });
 
   const hint = $derived(
-    goal && scheduled
-      ? t("journey.goal.scheduled", {
-          current: formatNumber(goal.target),
-          next: formatNumber(scheduled.target),
-          day: dayLabel(scheduled.start_day, today),
-        })
+    goal && same && scheduled
+      ? t(
+          period === "week"
+            ? "journey.goal.scheduled_week"
+            : "journey.goal.scheduled",
+          {
+            current: formatNumber(goal.target),
+            next: formatNumber(scheduled.target),
+            day: dayLabel(scheduled.start_day, today),
+          },
+        )
       : undefined,
   );
+
+  // Mục tiêu tuần mới đặt giữa tuần: nói trước chỉ tiêu của tuần này (MD-347). Số chưa hợp lệ thì chưa nói.
+  const firstWeek = $derived.by(() => {
+    const target = parseTarget(value);
+    return period === "week" && !same && target !== null
+      ? firstWeekText(measure, target, today)
+      : null;
+  });
+
+  // Số điền sẵn được bôi chọn khi mở, để gõ là thay chứ không nối vào (HD-417).
+  onMount(() => {
+    void tick().then(() =>
+      form?.querySelector<HTMLInputElement>(".field input")?.select(),
+    );
+  });
+
+  // Chưa gõ gì thì số điền sẵn đi theo lựa chọn; đã gõ thì giữ.
+  function choose(next: { measure?: SimpleMeasure; period?: SimplePeriod }) {
+    const untouched = value === current;
+    measure = next.measure ?? measure;
+    period = next.period ?? period;
+    if (untouched) value = current;
+    invalid = false;
+    problem = null;
+  }
 
   async function send(change: GoalChange): Promise<void> {
     if (sending) return;
@@ -106,28 +169,32 @@
     const target = parseTarget(value);
     if (target === null) {
       invalid = true;
-      void tick().then(() => form?.querySelector("input")?.focus());
+      void tick().then(() =>
+        form?.querySelector<HTMLInputElement>(".field input")?.focus(),
+      );
       return;
     }
-    if (!goal)
-      void send({
-        kind: "create",
-        goal: {
-          goal_id: globalThis.crypto.randomUUID(),
-          measure: "words",
-          scope_kind: "story",
-          scope_id: story_id,
-          period_kind: "day",
-          state: "active",
-          target,
-          scheduled: null,
-          pinned: true,
-        },
-      });
-    else if (target !== (scheduled?.target ?? goal.target))
+    if (!goal || !same) {
+      const created: SimpleGoal = {
+        goal_id: globalThis.crypto.randomUUID(),
+        measure,
+        scope_kind: "story",
+        scope_id: story_id,
+        period_kind: period,
+        state: "active",
+        target,
+        scheduled: null,
+        pinned: goal?.pinned ?? true,
+      };
+      void send(
+        goal
+          ? { kind: "replace", goal: created, previous: goal }
+          : { kind: "create", goal: created },
+      );
+    } else if (target !== (scheduled?.target ?? goal.target))
       void send({
         kind: "update",
-        goal: scheduleTarget(goal, target, addDays(today, 1)),
+        goal: scheduleTarget(goal, target, nextPeriodStart(period, today)),
       });
     else open = false;
   }
@@ -135,6 +202,14 @@
   function remove(): void {
     if (!goal || readonly) return;
     void send({ kind: "archive", goal: { ...goal, state: "archived" } });
+  }
+
+  function setPaused(paused: boolean): void {
+    if (!goal || readonly) return;
+    void send({
+      kind: paused ? "pause" : "resume",
+      goal: { ...goal, state: paused ? "paused" : "active" },
+    });
   }
 
   function onkeydown(event: KeyboardEvent): void {
@@ -169,13 +244,43 @@
         }}
       />
     {:else}
+      {#if goal?.state === "paused"}
+        <p role="status">{t("journey.goal.paused")}</p>
+      {/if}
+      <fieldset class="choices" disabled={readonly || retry || sending}>
+        <SegmentedControl
+          label={t("journey.goal.measure")}
+          options={SIMPLE_MEASURES.map((id) => ({
+            value: id,
+            label: t(`journey.goal.measure.${id}`),
+          }))}
+          value={measure}
+          onchange={(next: SimpleMeasure) => choose({ measure: next })}
+        />
+        <SegmentedControl
+          label={t("journey.goal.period")}
+          options={SIMPLE_PERIODS.map((id) => ({
+            value: id,
+            label: t(`journey.goal.period.${id}`),
+          }))}
+          value={period}
+          onchange={(next: SimplePeriod) => choose({ period: next })}
+        />
+      </fieldset>
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div class="field" {onkeydown}>
         <TextField
-          label={t("journey.goal.label")}
+          label={t("journey.goal.label", {
+            unit: t(`journey.goal.unit.${measure}`),
+            period: t(`journey.goal.each.${period}`),
+          })}
           bind:value
           {hint}
-          error={invalid ? t("journey.goal.invalid") : problem?.message}
+          error={invalid
+            ? t("journey.goal.invalid", {
+                unit: t(`journey.goal.unit.${measure}`),
+              })
+            : problem?.message}
           disabled={readonly || retry}
           oninput={() => {
             invalid = false;
@@ -183,13 +288,34 @@
           }}
         />
       </div>
+      {#if firstWeek}<p role="status">{firstWeek}</p>{/if}
+      <p>
+        {measure === "minutes"
+          ? activeTimeText()
+          : t("journey.goal.typed_only")}
+      </p>
       <p>{t(onlist ? "journey.goal.note" : "journey.goal.live_note")}</p>
+      {#if goal && !same}
+        <p role="status">
+          {t("journey.goal.replace", { old: targetText(goal, goal.target) })}
+        </p>
+      {/if}
+      {#if measure === "minutes"}<p>{t("journey.goal.open_session")}</p>{/if}
       <div class="actions">
         {#if goal}
           <Button
             label={t("journey.goal.remove")}
             disabled={readonly || retry || sending}
             onclick={remove}
+          />
+          <Button
+            label={t(
+              goal.state === "paused"
+                ? "journey.goal.resume"
+                : "journey.goal.pause",
+            )}
+            disabled={readonly || retry || sending}
+            onclick={() => setPaused(goal.state !== "paused")}
           />
         {/if}
         <span class="space"></span>
@@ -218,6 +344,16 @@
     color: var(--color-text-muted);
     font-size: var(--font-size-label);
     line-height: var(--line-height-label);
+  }
+
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    min-inline-size: 0;
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    border: 0;
   }
 
   .field {

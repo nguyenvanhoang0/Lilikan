@@ -63,6 +63,9 @@
       // Đọc lỗi: câu lỗi và «Thử lại» đứng ở chỗ danh sách, `situation` là `loading`.
       failure?: Snippet;
       openToolset: () => void;
+      // Nhật ký đang tắt ghi ở Thư viện hay ở Truyện này; lối bật lại (phiếu P-F51, phần 2).
+      recordingOff: "library" | "story" | null;
+      openRecording: () => void;
       showUndo: (request: ToastRequest) => void;
     };
     // Trong tab của Soạn thảo: không có đầu trang, Esc do Soạn thảo lo (A1.2 #119).
@@ -330,7 +333,7 @@
   {/if}
 {/snippet}
 
-<div class="page" bind:this={root}>
+<div class="page" class:embedded bind:this={root}>
   {#if embedded}
     {#if live}
       <div class="navigation end">{@render live.goalButton()}</div>
@@ -371,7 +374,12 @@
       {#if situation === "off"}
         <p role="status">{t("loi.module.off")}</p>
         {#if live}
-          <Button label={t("journey.off.toolset")} onclick={live.openToolset} />
+          <div class="off">
+            <Button
+              label={t("journey.off.toolset")}
+              onclick={live.openToolset}
+            />
+          </div>
         {:else}
           <EmptyState
             title={t("journey.off.title")}
@@ -385,6 +393,15 @@
             {/snippet}
           </EmptyState>
         {/if}{/if}
+      {#if live?.recordingOff}
+        <div class="recording-off" role="status">
+          <span>{t(`journey.recording_off.${live.recordingOff}`)}</span>
+          <Button
+            label={t("journey.recording_off.open")}
+            onclick={live.openRecording}
+          />
+        </div>
+      {/if}
       <div class="tools">
         <Dropdown
           label={t("journey.filter.scope")}
@@ -449,6 +466,24 @@
   /* A26 `.jm`: lề 20 px trên, 32 px hai bên, 30 px dưới. */
   .page {
     padding: var(--space-5) var(--space-6) var(--space-6);
+    font-size: var(--font-size-body);
+  }
+
+  /* Trong tab: nút «Mục tiêu viết…» cùng hàng với các mục, sát mép phải (HD-421). Có câu lỗi thì về hàng riêng. */
+  .embedded {
+    position: relative;
+    padding-block-start: var(--space-3);
+  }
+
+  .embedded .end:not(:has([role="alert"])) {
+    position: absolute;
+    inset-block-start: var(--space-3);
+    inset-inline-end: var(--space-6);
+    margin: 0;
+  }
+
+  .off {
+    margin-block-end: var(--space-4);
   }
 
   .navigation {
@@ -507,6 +542,7 @@
     stroke-linejoin: round;
   }
 
+  .recording-off,
   .tools,
   .period,
   .only-day,
@@ -528,6 +564,12 @@
     font-size: var(--font-size-secondary);
   }
 
+  .recording-off {
+    margin-block-end: var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+  }
+
   .commands {
     margin-block: var(--space-3);
   }
@@ -539,6 +581,14 @@
   @media (width < 840px) {
     .page {
       padding: var(--space-4);
+    }
+
+    .embedded {
+      padding-block-start: var(--space-3);
+    }
+
+    .embedded .end:not(:has([role="alert"])) {
+      inset-inline-end: var(--space-4);
     }
   }
 </style>

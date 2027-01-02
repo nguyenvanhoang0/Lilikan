@@ -16,7 +16,7 @@
   import { isComposing } from "../../ui/overlay/keyboard";
   import { askAboutForm, retyped } from "../../workspace/pending-form.svelte";
   import { filterRows } from "./browse";
-  import { guardRoute } from "./leave-guard";
+  import { guardRoute } from "../../shell/leave-guard";
   import {
     errorText,
     isWikiOff,

@@ -318,6 +318,46 @@ test("case 1: a goal that fails keeps its number, and sends the same goal again"
   expect(sent).toEqual([sent[0], sent[0]]);
 });
 
+test("case 1: switching a goal to a week, and pausing it, fail inside the box", async ({
+  page,
+}) => {
+  await visit(page, `#/p/journey?story=${STORY}`);
+  const open = button(page, "Mục tiêu viết…");
+  const mark = () => box(page).evaluate((node) => (node.dataset.same = "yes"));
+  const same = page.locator("dialog[data-same]");
+  await open.click();
+  await button(box(page), "Lưu").click();
+  await expect(box(page)).toHaveCount(0);
+
+  // Mục tiêu cũ không bỏ được: mục tiêu mới được bỏ, hộp giữ lựa chọn và số.
+  await open.click();
+  await mark();
+  await same.getByRole("radio", { name: "Tuần", exact: true }).check();
+  const weekly = same.getByLabel("Số tiếng mỗi tuần");
+  await weekly.fill("3.000");
+  await ipc(page).fail("jourGoalArchive", 1, "db.integrity");
+  await button(same, "Lưu").click();
+  await expect(same.getByText("có chỗ không khớp")).toBeVisible();
+  await expect(weekly).toHaveValue("3.000");
+  await expect(weekly).toBeEnabled();
+  await button(same, "Lưu").click();
+  await expect(same).toHaveCount(0);
+  await expect(toast(page)).toContainText("3.000 tiếng mỗi tuần");
+  const sent = (await calls(page, "jourGoalCreate")).slice(1);
+  expect(sent).toHaveLength(2);
+  expect(sent[0].op_id).not.toBe(sent[1].op_id);
+
+  await open.click();
+  await mark();
+  await ipc(page).fail("jourGoalPausedSet", 1, "db.busy");
+  await button(same, "Tạm dừng").click();
+  await expect(same.getByText("Kho đang bận")).toBeVisible();
+  await button(same, "Thử lại").click();
+  await expect(same).toHaveCount(0);
+  const paused = await calls(page, "jourGoalPausedSet");
+  expect(paused).toEqual([paused[0], paused[0]]);
+});
+
 test("case 1: a milestone that fails stays in its form, and its new name in its box", async ({
   page,
 }) => {

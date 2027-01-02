@@ -31,7 +31,7 @@
     ) => void | Promise<string | void>;
   }
 
-  import { PendingWrite } from "../timeline/pending-write";
+  import { PendingWrite } from "../../workspace/pending-write";
   import { isAppError } from "../../bridge/gen/commands";
   let busy = $state(false);
   let error = $state("");
