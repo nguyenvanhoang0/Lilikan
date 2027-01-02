@@ -741,7 +741,7 @@ Hồ sơ có thể thuộc một truyện hoặc thuộc nguồn **Dùng chung**
 ### 2. Duyệt ý tưởng thành hồ sơ Wiki chính thức
 
 1. Từ ý tưởng hoặc thẻ duyệt, chọn **Đưa vào Wiki**. Tác giả có thể lấy toàn bộ ý hoặc chỉ phần được chọn.
-2. Chọn **Dùng chung**, một Truyện hoặc một Quyển, rồi chọn **Tạo hồ sơ mới** hay **Bổ sung hồ sơ có sẵn**. Gợi ý hồ sơ trùng tên hoặc bí danh để đối chiếu. Tác giả chọn đích.
+2. Chọn **Dùng chung**, một Truyện hoặc một Quyển, rồi chọn **Tạo hồ sơ mới** hay **Bổ sung hồ sơ có sẵn**. Bản đầu: Dùng chung hoặc Truyện; đặt vào Quyển bằng «Đổi Quyển…» ở trang hồ sơ (P-F41). Gợi ý hồ sơ trùng tên hoặc bí danh để đối chiếu. Tác giả chọn đích.
 3. Xem trước tên, loại hồ sơ và thông tin sẽ bổ sung. Khi trường đã có giá trị khác, hiện cả hai để tác giả chọn giữ, thay hoặc bổ sung tùy loại trường. Nếu còn chi tiết bỏ ngỏ, có thể ghi là **Chưa xác định**.
 4. Khi xác nhận và lưu thành công, Wiki lưu dữ kiện đã duyệt và một liên kết về ý tưởng nguồn. Ý tưởng giữ nội dung và vòng đời. Giao diện Ý tưởng hiển thị phần nào đã đưa vào Wiki và mở được hồ sơ đích. Phần đã đưa được ghi bằng một neo (`text_anchors`) trên Doc nội dung của ý, không bằng offset, để đi theo khi ý được sửa; neo trống là toàn bộ ý (cột `source_anchor_id` của `wiki_adoptions`, migration của phiếu duyệt Ý tưởng vào Wiki). Ý tưởng đọc kết quả qua hợp đồng `wiki.v1` (phương thức đọc theo ý tưởng, trả hồ sơ đích và cờ đã dùng, đi theo chuyển hướng gộp; phiếu đó thêm). Wiki tắt thì Ý tưởng hiện «Đã đưa vào Wiki» không kèm tên hồ sơ (TL 21/12).
 

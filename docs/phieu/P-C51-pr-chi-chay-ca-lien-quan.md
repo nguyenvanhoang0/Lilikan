@@ -107,7 +107,7 @@ Xóa ca vì chưa từng đỏ.
 
 Đã đọc 3/3. Đọc thêm: phần còn lại của `kiem.yml` và `tools/test_ci_scope.py`, `shell/registry.ts`.
 
-**Trạng thái:** xong cả hai phần, bộ chọn **đã bật** (`ENABLED = True` ở `tools/ci_specs.py`) theo Quyết định TL trên #1922. Vòng 1: sửa cách đọc chú thích và khóa chữ ghép; trên 168 PR đếm lại, số PR mỗi loại không đổi. Sau đó lấy `main` (đợt #1963): ghi nhóm cho 3 tệp thử mới, thêm nhóm cho `studio-story-tabs`, gắn `@lap` cho 1 ca.
+**Trạng thái:** xong cả hai phần, bộ chọn **đã bật** (`ENABLED = True` ở `tools/ci_specs.py`) theo Quyết định TL trên #1922. Vòng 1: sửa cách đọc chú thích và khóa chữ ghép; trên 168 PR đếm lại, số PR mỗi loại không đổi. Đã lấy `main` tới #1980, tệp thử mới đều có nhóm.
 
 **Chạy thử, 147 lượt PR có job Giao diện đỏ từ 22/12:** 131 vẫn đỏ, 16 lọt, cả 16 không do mã của PR:
 
@@ -139,8 +139,8 @@ Tổng 14.490 còn 10.838 phút, bớt 25%. Ca lặp: 171 trên 3.919 ca, khoả
 
 Chỉ 11 PR là loại D riêng vì năm tệp này; thu hẹp chúng thôi thì bớt được ít.
 
-**Kiểm** (ca đỏ vòng 1: `python3 -m unittest tools.test_ci_specs` với mã cũ đỏ 4 ca): bộ thử `tools/`, mọi `check_*.py`, hợp đồng, DDL, `pnpm` check, lint, format, build, 846 ca Node, `cargo fmt`, `clippy` đạt. Playwright: 1.301 ca của 38 tệp vừa đổi đạt. Cả 3.854 ca và `cargo test`: theo CI của PR, PR không đổi mã Rust.
+**Kiểm** sau khi lấy `main` (ca đỏ vòng 1: `python3 -m unittest tools.test_ci_specs` với mã cũ đỏ 4 ca): bộ thử `tools/`, mọi `check_*.py`, hợp đồng, DDL, `pnpm` check, lint, format, build, 870 ca Node, `cargo fmt`, `clippy`, `cargo test` đạt (ba ca `n5_search` phải chạy không bằng root). Playwright: 342 ca của 12 tệp đạt; cả 3.919 ca theo CI của PR.
 
-**Còn mở:** không. Lượt đủ ở `2ef83a98`: 3.854 ca trên cả hai hệ. Tiêu hao: không đo được, 2 phiên.
+**Còn mở:** không. Lượt đủ ở `2ef83a98`: 3.854 ca trên cả hai hệ. Tiêu hao: không đo được, 3 phiên.
 
 **Câu hỏi cho TL:** không có.

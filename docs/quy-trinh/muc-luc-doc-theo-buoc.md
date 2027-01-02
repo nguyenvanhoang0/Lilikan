@@ -70,7 +70,7 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/quy-uoc-ma.md` | 5. TypeScript và Svelte | 84–96 | 392 |
+| 1 | `docs/quy-trinh/quy-uoc-ma.md` | 5. TypeScript và Svelte | 84–97 | 448 |
 
 ## mo-phong · Mô phỏng phiếu chưa làm
 
@@ -124,7 +124,7 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 | 8 | `docs/quy-trinh/duyet-pr.md` | 6. Bàn giao | 61–65 | 40 |
 | 9 | `docs/quy-trinh/duyet-pr.md` | 7. Phân mức và các vòng duyệt | 66–186 | 2.746 |
 | 10 | `docs/quy-trinh/duyet-pr.md` | 8. Tiêu chuẩn theo loại phiếu, gộp sớm, đóng băng quy ước | 187–248 | 1.298 |
-| 11 | `docs/quy-trinh/quy-uoc-ma.md` | 7. Khi duyệt | 102–104 | 46 |
+| 11 | `docs/quy-trinh/quy-uoc-ma.md` | 7. Khi duyệt | 103–105 | 46 |
 | 12 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–43 | 2.243 |
 | 13 | `docs/quy-trinh/mau-duyet.md` | Báo cáo duyệt | 56–89 | 410 |
 | 14 | `docs/quy-trinh/mau-duyet.md` | Ca tái hiện | 90–102 | 75 |
