@@ -396,6 +396,51 @@ fn u06_4b_templates_follow_a_story_without_profiles() {
     assert_eq!(column(&app, story, SCENE_TYPES), ["Hành động", "Đối thoại"]);
 }
 
+// Ca 1, 4, 4b: Truyện tạo bằng lượt nhập tệp nhận ngôn ngữ giao diện trước khi ghi mẫu, tên mốc đầu và loại Chương
+// không số; ngôn ngữ chọn ở hộp nhập thắng giao diện. Loại Chương đổi theo khi Truyện đổi ngôn ngữ.
+#[test]
+fn u06_4_an_imported_story_speaks_its_language() {
+    const KINDS: &str =
+        "SELECT name FROM chapter_kinds WHERE story_id = ?1 AND kind_id = 'unnumbered'";
+    const LABELS: &str = "SELECT DISTINCT v.label FROM doc_versions v
+        JOIN objects o ON o.object_id = v.doc_id WHERE o.owner_scope_id = ?1";
+    let root = tempfile::tempdir().unwrap();
+    let file = root.path().join("Ben.txt");
+    std::fs::write(&file, "Mở đầu\n\nTối.\n\nChương 1: Một\n\nA.\n").unwrap();
+    let app = start(root.path(), "vault");
+    speak(&app, "en");
+    let import = |tag: Value| -> Uuid {
+        let to = json!({"kind": "new_story", "title": null, "language_tag": tag});
+        let shown = app.call(
+            "vault_file_import_preview",
+            json!({"op_id": op(), "paths": [file], "split": null, "drop_blank_paragraphs": null,
+                "skip_volumes": false, "destination": to}),
+        );
+        let id = op();
+        app.call(
+            "vault_file_import",
+            json!({"op_id": id, "files": shown["files"], "split": shown["split"],
+                "drop_blank_paragraphs": shown["drop_blank_paragraphs"], "skip_volumes": false,
+                "edits": [], "destination": to}),
+        );
+        let status = finish(&app, id.parse().unwrap());
+        serde_json::from_value(status["receipt"]["story_id"].clone()).unwrap()
+    };
+
+    let story = import(Value::Null);
+    assert_eq!(language(&app, story), "en");
+    assert_eq!(column(&app, story, KINDS), ["Unnumbered"]);
+    assert_eq!(column(&app, story, LABELS), ["Imported from Ben.txt"]);
+    assert_eq!(column(&app, story, GENDERS), ["Male", "Female", "Other"]);
+    set_story_language(&app, story, &json!("vi"));
+    assert_eq!(column(&app, story, KINDS), ["Không số"]);
+
+    let story = import(json!("vi"));
+    assert_eq!(column(&app, story, KINDS), ["Không số"]);
+    assert_eq!(column(&app, story, LABELS), ["Nhập từ Ben.txt"]);
+    assert_eq!(column(&app, story, GENDERS), ["Nam", "Nữ", "Khác"]);
+}
+
 // Ca 4b: đã có hồ sơ, kể cả ở Lưu trữ, thì giữ mọi chữ; mẫu gieo và gợi ý sau đó cũng không lẫn tiếng Anh.
 #[test]
 fn u06_4b_a_story_with_a_profile_keeps_one_language() {

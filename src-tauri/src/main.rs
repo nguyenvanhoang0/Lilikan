@@ -573,7 +573,10 @@ fn main() -> Result<(), AppError> {
                 let files = handle
                     .dialog()
                     .file()
-                    .add_filter("Bản thảo (.docx, .md, .txt)", &["docx", "md", "txt"])
+                    .add_filter(
+                        shell_text(&handle, |shell| &shell.manuscript_filter),
+                        &["docx", "md", "txt"],
+                    )
                     .blocking_pick_files()?;
                 // Một tệp không có đường dẫn trên máy thì bỏ cả lượt chọn, không âm thầm nhập thiếu.
                 files

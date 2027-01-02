@@ -124,6 +124,14 @@ pub(crate) struct ExportText {
     pub missing_target_name: Text,
 }
 
+/// Chữ ở lượt nhập tệp.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct ImportText {
+    /// Tên mốc đầu của bài, có `{name}` là tên tệp.
+    pub version_label: Text,
+}
+
 /// Chữ của hộp Windows, dùng khi giao diện không tự vẽ được.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -132,6 +140,8 @@ pub struct ShellText {
     pub package_or_zip_filter: Text,
     /// Loại tệp ở hộp lưu gói.
     pub package_filter: Text,
+    /// Loại tệp ở hộp chọn bản thảo để nhập.
+    pub manuscript_filter: Text,
     /// Tiêu đề cửa sổ Sự cố.
     pub incident_window: Text,
     /// Tiêu đề hộp báo giao diện lỗi lặp lại.
@@ -167,9 +177,11 @@ pub struct CoreText {
     pub(crate) wiki_field: TextByCode,
     pub(crate) gender_option: TextByCode,
     pub(crate) scene_type: TextByCode,
+    pub(crate) chapter_kind: TextByCode,
     pub(crate) wiki: WikiText,
     pub(crate) calendar: CalendarText,
     pub(crate) export: ExportText,
+    pub(crate) import: ImportText,
     /// Chữ của vỏ Windows.
     pub shell: ShellText,
 }

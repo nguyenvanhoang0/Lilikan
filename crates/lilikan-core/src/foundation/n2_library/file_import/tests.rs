@@ -287,7 +287,7 @@ fn imports_sixty_chapters_into_a_new_story() {
             )?)
         })
         .unwrap();
-    let label = "Nhập từ Mùa gió chướng.md".to_owned();
+    let label = "Imported from Mùa gió chướng.md".to_owned();
     assert_eq!(
         first,
         (label, "import".into(), true, "en".into(), Some(NOW))

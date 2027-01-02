@@ -80,9 +80,10 @@ Dịch `vi.json`.
   - 4b: Wiki, Quan hệ, Timeline đổi chữ mẫu cùng giao dịch qua `contracts/templates.rs`. Đã có hồ sơ (kể cả Lưu trữ) thì mẫu gieo sau vẫn theo chữ cũ, không lẫn.
   - 5: trang Sự cố đọc `&lang=` và hiện tiếng Anh.
 - **CI đỏ ở `bo-cai.yml`:** lỗi thật của PR này. Gỡ bằng `/P` sau khi cài im lặng thì bộ gỡ mở hộp hỏi ngôn ngữ và treo. Đã sửa `un.onInit`, có ca giữ.
+- **Lấy `main` 2/1 (có nhập tệp P-G35):** bản xuất tiếng Anh ghi dấu `SS-`, `UN-`, `AR-` mà lượt nhập chỉ đọc `NT-`, `KS-`, `LT-`; nay đọc cả hai. Tên loại «Không số», tên mốc «Nhập từ …» và hộp chọn bản thảo chuyển vào bảng chữ, loại Chương đổi theo ở ca 4b.
 - **Kiểm:** xem thân PR.
 - **Ngoài Phạm vi sửa:** `common/`, `contracts/` (`rel.rs`, `templates.rs`), `m04_tl/timeline.rs`; `src-tauri` `library.rs`, `configuration.rs`, `module_hooks.rs`, `state.rs`, `webview2/`; `app` `i18n/translate.ts`, `en.json` (13 câu của trang Sự cố và nút Đóng), `bridge/` (thiết lập Truyện).
-- **Chữ Việt còn trong mã Rust:** luật nhận đầu đề, số đếm khi nhập Word, chữ thường (`manuscript/`); bảng xếp chữ cái (`story.rs`); lý do của lint, chú thích SQL, tệp sinh. Không câu nào hiện cho tác giả. Dữ liệu: bốn mẫu lịch (`templates.json`).
+- **Chữ Việt còn trong mã Rust:** luật nhận đầu đề, số đếm khi nhập Word, chữ thường (`manuscript/`); bảng xếp chữ cái (`story.rs`); lý do của lint, chú thích SQL, tệp sinh. Không câu nào hiện cho tác giả. Dữ liệu: bốn mẫu lịch (`templates.json`), làm ở P-U15.
 - **Cho P-U05:** «sys» nay là tiếng Việt, sửa ở `configuration/language.rs`; `startInLocale` ở `translate.ts` thay bằng trạng thái đổi được.
 
-**Câu hỏi cho TL:** nháp trống đã mở trước khi chọn English vẫn mang thẻ tiếng Việt, vì mở lại nháp trống không đổi ngôn ngữ của nó. Có cần đổi theo không? (Bốn câu trước TL đã trả lời 2/1; bản Anh của mẫu lịch làm ở P-U10.)
+**Câu hỏi cho TL:** nháp trống đã mở trước khi chọn English vẫn mang thẻ tiếng Việt, vì mở lại nháp trống không đổi ngôn ngữ của nó. Có cần đổi theo không? (Bốn câu trước TL đã trả lời 2/1.)

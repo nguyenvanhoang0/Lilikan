@@ -118,6 +118,9 @@ info = ["Thông tin", "Information"]
 flashback = ["Hồi tưởng", "Flashback"]
 transition = ["Chuyển cảnh", "Transition"]
 
+[chapter_kind]
+unnumbered = ["Không số", "Unnumbered"]
+
 [wiki]
 merged_section = ["Từ hồ sơ {title}", "From profile {title}"]
 
@@ -136,9 +139,14 @@ unnumbered_prefix = ["KS", "UN"]
 archived_prefix = ["LT", "AR"]
 missing_target_name = ["(Chưa có tên đích)", "(No target name yet)"]
 
+[import]
+# Tên mốc đầu của bài nhập từ tệp.
+version_label = ["Nhập từ {name}", "Imported from {name}"]
+
 [shell]
 package_or_zip_filter = ["Gói Lilikan (.lilikan, .zip)", "Lilikan package (.lilikan, .zip)"]
 package_filter = ["Gói Lilikan (.lilikan)", "Lilikan package (.lilikan)"]
+manuscript_filter = ["Bản thảo (.docx, .md, .txt)", "Draft (.docx, .md, .txt)"]
 incident_window = ["Lilikan · Sự cố", "Lilikan · Problem"]
 crash_title = ["Giao diện Lilikan gặp lỗi lặp lại", "Lilikan keeps failing to display"]
 crash_body = ["Lilikan đã mở lại giao diện {count} lần nhưng vẫn lỗi. Phần đã lưu vẫn an toàn trong kho.", "Lilikan reopened its window {count} times and it still fails. Your saved work is safe in the vault."]

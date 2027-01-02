@@ -19,7 +19,7 @@ use crate::{
         id::{LibraryId, OpId, StoryId},
     },
     contracts::templates::TemplateHook,
-    foundation::n2_library::is_unwritten,
+    foundation::n2_library::{is_unwritten, translate_chapter_kinds},
 };
 
 pub(super) const INTERFACE_LANGUAGE: &str = "ui.lang";
@@ -90,6 +90,7 @@ pub(in crate::foundation) fn translate_templates(
         return Ok(());
     }
     let language = scope_text_language(tx, scope_id)?;
+    translate_chapter_kinds(tx, scope_id, language)?;
     for hook in hooks {
         hook.translate(tx, scope_id, language)?;
     }
