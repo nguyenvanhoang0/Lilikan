@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-02 05:39 (UTC+07:00)
 - **Ảnh hưởng đến** Timeline, cột Timeline cạnh bài, hộp Chia Chương.
-- **Bản sửa của** Không có. [đối chiếu mục đích 2/1 5:26](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0526-timeline.md), MD-402.
+- **Bản sửa của** Không có. [đối chiếu mục đích 2/1 5:26](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0526-timeline.md), MD-402. TL sửa 2/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0630.md).
 
 - **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-F84](P-F84-chia-chuong-tai-con-tro.md)
@@ -26,30 +26,32 @@ Chương 14 là một cảnh «Bếp» dài 9.000 tiếng. Chia đôi để đă
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | Ca ở Mục tiêu, ở cột cạnh bài và ở màn Timeline | một dòng «Bếp · tiếp từ Chương 14» đứng đầu Chương 15; bấm thì mở chi tiết cảnh; không đánh số mới, không đếm là một cảnh nữa |
+| 1 | Ca ở Mục tiêu, ở cột cạnh bài và ở màn Timeline | một dòng «Bếp · tiếp từ Chương 14» đứng đầu Chương 15; ở cột cạnh bài, bấm thì tô các đoạn của phần này, chi tiết ở ⋯; ở màn Timeline, bấm thì mở chi tiết; không đánh số mới, không đếm là một cảnh nữa |
 | 2 | Nửa sau của «Bếp» rồi tới cảnh «Bến» | dòng «tiếp từ» đứng trước «Bến»; các đoạn của nửa sau không còn là «Chưa gắn cảnh» |
 | 3 | Cảnh qua ba Chương | hai Chương sau đều có dòng, đều ghi Chương có phần đầu |
 | 4 | Chương có phần đầu ở Lưu trữ, hoặc đã xóa Quyển | dòng vẫn có, ghi «phần đầu ở Lưu trữ» |
-| 5 | Chuyển đoạn đầu cảnh sang Chương sau, giữ đoạn cuối (phần đầu đứng **sau** phần cuối) | ghi «một phần ở Chương 14», không ghi «tiếp từ» |
+| 5 | Chuyển đoạn đầu cảnh sang Chương sau, giữ đoạn cuối (phần đầu đứng **sau** phần cuối; dựng bằng dữ liệu thử, lệnh chuyển đoạn ở đợt 6) | ghi «một phần ở Chương 14», không ghi «tiếp từ» |
 | 6 | Hoàn tác lượt chia | dòng mất, cảnh một phần như cũ |
 | 7 | Thứ tự kể, số cảnh, «Chương chưa chia cảnh» | thứ tự và số cảnh không đổi; Chương 15 không còn bị tính là chưa chia cảnh |
-| 8 | «Gắn thời gian…» ở Chương 15 ([P-F80](P-F80-gio-cho-chuong-chua-chia-canh-va-doi-ca-chuoi.md)) | coi như đã có cảnh: giờ ghi ở «Bếp» |
+| 8 | Nửa sau thật ra là cảnh khác: ⋯ của dòng «tiếp từ» › «Tách thành cảnh riêng…» | tạo cảnh mới từ đúng phần đó và gỡ phần đó khỏi «Bếp», một giao dịch, một Hoàn tác; ý, hồ sơ, giờ ở lại «Bếp». Chỉ cho phần đã nằm ở Chương sau |
 | 9 | Truyện 3.000 Chương | không thêm câu hỏi theo từng Chương; ghi số đo |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m04_tl/` (`reader.rs`, `chapter_scenes.rs`) và bộ thử; `crates/lilikan-core/src/contracts/timeline.rs` nếu `timeline.v1` cần thêm trường; `src-tauri/src/timeline.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (trường mới của `tl_chapter_scenes_get`, `tl_narrative_list`; phiếu cho phép); `app/src/lib/features/timeline/`, `scene-forms/`, `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/modules/m04_tl/` (`reader.rs`, `chapter_scenes.rs`) và bộ thử; `crates/lilikan-core/src/contracts/timeline.rs` nếu `timeline.v1` cần thêm trường; `src-tauri/src/timeline.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (trường mới của `tl_chapter_scenes_get`, `tl_narrative_list`, hai lệnh ở ca 8; phiếu cho phép), `docs/phat-trien/sqlite/danh_muc_ma.toml` (một loại sự kiện nếu cần); `app/src/lib/features/timeline/`, `scene-forms/`, `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
 
 ## Hợp đồng
 
 - Trường mới là danh sách riêng (cảnh, Chương có phần đầu, các đoạn), **không** trộn vào danh sách cảnh đang có: bên đọc cũ giữ nguyên số cảnh và thứ tự.
+- **Chương chỉ có phần tiếp là loại thứ ba**, không phải «chưa chia cảnh»: [P-G39](P-G39-thieu-gio-chi-tinh-tu-luc-bat.md), [P-G53](P-G53-khoang-nhay-thoi-gian.md) bỏ qua Chương đó, không coi là chỗ chặn; [P-F36](P-F36-ho-so-hien-gia-tri-tai-chuong-dang-viet.md) tra theo Chương chứa con trỏ, không theo «Bếp»; [P-K01](P-K01-du-kien-theo-moc-the-gioi.md) lấy giờ của «Bếp»; [P-F80](P-F80-gio-cho-chuong-chua-chia-canh-va-doi-ca-chuoi.md) coi là đã có cảnh. Bên gộp sau nối.
+- Lệnh mới ở ca 8: `tl_scene_part_split` { `op_id`, `context_id`, `scene_id`, `chapter_id` } và Hoàn tác của nó; khai ở `lenh_nen_v0.toml`.
 - Kiểm mọi bên đọc `timeline.v1` coi «Chương không có cảnh» là một đơn vị kể: kể ở Bàn giao bên nào đổi, bên nào không.
 - A25 chưa vẽ dòng này: dựng theo dòng cảnh, chữ nhạt hơn, ghi Chỗ lệch.
 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím.
-- **Ngoài miền:** tách một cảnh thành hai cảnh; nhiều nhánh truyện.
+- **Ngoài miền:** tách một cảnh ngay giữa một Chương; nhiều nhánh truyện.
 
 ## Tiến độ
 
