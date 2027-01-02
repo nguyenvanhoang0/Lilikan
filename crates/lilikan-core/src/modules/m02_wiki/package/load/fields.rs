@@ -218,15 +218,16 @@ impl Options {
             return Ok(id);
         }
         if self.importing {
-            let key = accepted_key(tx, scope, code, option)?;
-            let matched = self.match_local(tx, scope, code, &option.name, key)?;
-            if matched.len() > 1 {
-                return Err(AppError::new("conflict.state")
-                    .with_detail("Wiki field option name is ambiguous"));
-            }
-            if let Some(&id) = matched.first() {
-                self.mapped.insert(option.option_id, id);
-                return Ok(id);
+            match self.find_local(tx, scope, code, option)? {
+                Local::Found(id) => {
+                    self.mapped.insert(option.option_id, id);
+                    return Ok(id);
+                }
+                Local::Ambiguous => {
+                    return Err(AppError::new("conflict.state")
+                        .with_detail("Wiki field option name is ambiguous"));
+                }
+                Local::Missing => {}
             }
         }
         self.insert(tx, scope, code, option)
@@ -245,7 +246,7 @@ impl Options {
             return Ok(id);
         }
         if self.importing
-            && let Some(id) = self.find_local(tx, scope, code, option)?
+            && let Local::Found(id) = self.find_local(tx, scope, code, option)?
         {
             self.mapped.insert(option.option_id, id);
             return Ok(id);
@@ -253,31 +254,35 @@ impl Options {
         self.insert(tx, scope, code, option)
     }
 
-    /// Lựa chọn ở máy ứng với lựa chọn của gói. Chỉ đọc, nên bước so trước khi ghi dùng cùng luật.
+    /// Lựa chọn ở máy ứng với lựa chọn của gói: cùng mã có sẵn, rồi đúng ID ở cùng trường dù đã
+    /// đổi tên, rồi mới tới tên. Chỉ đọc; nạp, so và hậu kiểm dùng chung luật này.
     pub(super) fn find_local(
         &self,
         db: &Connection,
         scope: &[u8; 16],
         code: &str,
         option: &FieldOption,
-    ) -> Result<Option<Uuid>, AppError> {
+    ) -> Result<Local, AppError> {
+        let key = accepted_key(db, scope, code, option)?;
+        if let Some(key) = key
+            && let Some(id) = builtin_option(db, scope, code, key)?
+        {
+            return Ok(Local::Found(id));
+        }
         let own = db
             .prepare_cached(
-                "SELECT name FROM wiki_attribute_options
+                "SELECT 1 FROM wiki_attribute_options
                  WHERE option_id=?1 AND scope_id=?2 AND attribute_code=?3",
             )?
-            .query_row(params![option.option_id.as_bytes(), scope, code], |row| {
-                row.get::<_, String>(0)
-            })
-            .optional()?;
-        if own.as_ref() == Some(&option.name) {
-            return Ok(Some(option.option_id));
+            .exists(params![option.option_id.as_bytes(), scope, code])?;
+        if own {
+            return Ok(Local::Found(option.option_id));
         }
-        let key = accepted_key(db, scope, code, option)?;
         Ok(
-            match self.match_local(db, scope, code, &option.name, key)?[..] {
-                [id] => Some(id),
-                _ => own.map(|_| option.option_id),
+            match self.match_name(db, scope, code, &option.name, key)?[..] {
+                [] => Local::Missing,
+                [id] => Local::Found(id),
+                _ => Local::Ambiguous,
             },
         )
     }
@@ -316,7 +321,7 @@ impl Options {
         Ok(id)
     }
 
-    fn match_local(
+    fn match_name(
         &self,
         db: &Connection,
         scope: &[u8; 16],
@@ -324,12 +329,6 @@ impl Options {
         name: &str,
         key: Option<&str>,
     ) -> Result<Vec<Uuid>, AppError> {
-        if let Some(key)=key && let Some(id)=db.query_row(
-            "SELECT option_id FROM wiki_attribute_options WHERE scope_id=?1 AND attribute_code=?2 AND builtin_code=?3",
-            params![scope,code,key], |r| r.get(0).map(Uuid::from_bytes)
-        ).optional()? {
-            return Ok(vec![id]);
-        }
         // Gói cũ không có mã vẫn khớp theo tên với mọi lựa chọn.
         let mut query = db.prepare_cached(
             "SELECT option_id FROM wiki_attribute_options WHERE scope_id=?1 AND attribute_code=?2 AND name=?3 AND (?4 IS NULL OR builtin_code IS NULL)",
@@ -346,6 +345,31 @@ impl Options {
     pub(super) fn added(&self) -> usize {
         self.inserted.len()
     }
+}
+
+/// Lựa chọn ở máy ứng với một lựa chọn của gói.
+pub(super) enum Local {
+    Found(Uuid),
+    Missing,
+    /// Phải dùng tên mà máy có nhiều dòng cùng tên.
+    Ambiguous,
+}
+
+fn builtin_option(
+    db: &Connection,
+    scope: &[u8; 16],
+    code: &str,
+    key: &str,
+) -> Result<Option<Uuid>, AppError> {
+    Ok(db
+        .prepare_cached(
+            "SELECT option_id FROM wiki_attribute_options
+             WHERE scope_id=?1 AND attribute_code=?2 AND builtin_code=?3",
+        )?
+        .query_row(params![scope, code, key], |row| {
+            row.get(0).map(Uuid::from_bytes)
+        })
+        .optional()?)
 }
 
 // Trường của tác giả chỉ nhận tên. Phục hồi giữ nguyên bản ghi nguồn nên không đi qua đây.
@@ -443,30 +467,49 @@ fn load_reference(
     })
 }
 
-pub(super) fn equivalent(source: &[Attribute], target: &[Attribute], preserve_ids: bool) -> bool {
-    source.len() == target.len()
-        && source.iter().zip(target).all(|(left, right)| {
-            left.attribute_id == right.attribute_id
-                && left.section_code == right.section_code
-                && left.attribute_code == right.attribute_code
-                && left.position == right.position
-                && left.updated_utc_ms == right.updated_utc_ms
-                && left.definition.value_kind == right.definition.value_kind
-                && match (&left.option, &right.option) {
-                    (Some(left), Some(right)) if preserve_ids => left == right,
-                    (Some(left), Some(right)) => match (&left.builtin_code, &right.builtin_code) {
-                        (Some(a), Some(b)) => a == b,
-                        _ => left.name == right.name,
-                    },
-                    (None, None) => left.value == right.value,
-                    _ => false,
+/// Các trường của gói có giống ở máy không, `target` là bản đang có. Lựa chọn giống khi bước nạp
+/// sẽ nhận ra đúng lựa chọn mà máy đang dùng.
+pub(super) fn equivalent(
+    db: &Connection,
+    scope: &[u8; 16],
+    source: &[Attribute],
+    target: &[Attribute],
+    preserve_ids: bool,
+) -> Result<bool, AppError> {
+    let options = Options::new(true);
+    if source.len() != target.len() {
+        return Ok(false);
+    }
+    for (left, right) in source.iter().zip(target) {
+        let same = left.attribute_id == right.attribute_id
+            && left.section_code == right.section_code
+            && left.attribute_code == right.attribute_code
+            && left.position == right.position
+            && left.updated_utc_ms == right.updated_utc_ms
+            && left.definition.value_kind == right.definition.value_kind
+            && match (&left.option, &right.option) {
+                (Some(left), Some(right)) if preserve_ids => left == right,
+                (Some(incoming), Some(local)) => {
+                    match options.find_local(db, scope, &left.attribute_code, incoming)? {
+                        Local::Found(id) => id == local.option_id,
+                        // Không phân biệt được thì cùng tên coi như giống, để gói không bị chặn vô cớ.
+                        Local::Ambiguous => incoming.name == local.name,
+                        Local::Missing => false,
+                    }
                 }
-                && left
-                    .refs
-                    .iter()
-                    .map(ref_key)
-                    .eq(right.refs.iter().map(ref_key))
-        })
+                (None, None) => left.value == right.value,
+                _ => false,
+            }
+            && left
+                .refs
+                .iter()
+                .map(ref_key)
+                .eq(right.refs.iter().map(ref_key));
+        if !same {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
 
 fn ref_key(link: &Reference) -> (i64, Uuid, &str) {

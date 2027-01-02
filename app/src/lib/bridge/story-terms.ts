@@ -27,6 +27,7 @@ type ListTerms = Pick<WritingCommands, "trTermList">;
 
 // Gộp và gỡ gộp đổi hồ sơ mà thuật ngữ trỏ tới; nhập gói có thể thêm thuật ngữ vào Truyện đang có.
 const CHANGING = [
+  "trTermCopy",
   "trTermRemove",
   "trTermSave",
   "trTermStatusSet",

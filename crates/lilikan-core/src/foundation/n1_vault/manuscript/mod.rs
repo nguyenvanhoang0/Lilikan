@@ -16,6 +16,8 @@ mod numbers;
 mod plain;
 mod plan;
 mod prefix;
+mod quotes;
+mod receipt;
 mod split;
 mod suggest;
 mod word;
@@ -31,10 +33,18 @@ use std::{
 };
 
 use serde_json::json;
+use sha2::{Digest, Sha256};
 
-pub use content::{BlockAttrs, DocContent, InlineNode, LinkAttrs, MarkNode, Node};
+pub use content::{
+    BlankParagraphs, BlockAttrs, DocContent, InlineNode, LinkAttrs, MarkNode, Node,
+    blank_paragraphs, merged_content,
+};
 pub use model::{Loss, Manuscript, ManuscriptFormat, Report};
 pub use numbers::{NumberJump, SourceNumber, VolumeNumbers};
+pub use quotes::{QuoteStyle, main_quote_style};
+pub(in crate::foundation) use receipt::{
+    FileImportReceipt, file_import_result, record_file_import,
+};
 pub use split::{
     ChapterKind, Split, SplitBy, SplitChapter, SplitVolume, split, split_files, split_files_by,
 };
@@ -51,19 +61,30 @@ use crate::common::{clock::SystemClock, error::AppError};
 ///
 /// Lỗi như [`read_manuscript`], cộng lỗi mở và đọc tệp theo P-A23 (`io.permission`, …).
 pub fn read_manuscript_file(path: &Path) -> Result<Manuscript, AppError> {
+    read_hashed_manuscript_file(path).map(|(manuscript, _)| manuscript)
+}
+
+/// Như [`read_manuscript_file`], kèm SHA-256 (hex) của đúng byte vừa đọc, để biết tệp có đổi từ
+/// lúc xem trước tới lúc nhập không.
+pub fn read_hashed_manuscript_file(path: &Path) -> Result<(Manuscript, String), AppError> {
     let clock = SystemClock::default();
     let file = with_file_retry(&clock, || File::open(path))?;
     let name = path
         .file_name()
         .map(|name| name.to_string_lossy().into_owned())
         .unwrap_or_default();
-    read_manuscript(
-        ArchiveFile {
-            file,
-            clock: Some(&clock),
-        },
-        &name,
-    )
+    let mut file = ArchiveFile {
+        file,
+        clock: Some(&clock),
+    };
+    // Cùng một tệp đang mở cho cả hai lượt, nên đổi tên hay thay tệp ở giữa không làm lệch.
+    let mut hasher = Sha256::new();
+    io::copy(&mut file, &mut hasher).map_err(read_failure)?;
+    file.seek(SeekFrom::Start(0)).map_err(read_failure)?;
+    let manuscript = read_manuscript(file, &name)?;
+    let digest = hasher.finalize();
+    let hash = digest.iter().map(|byte| format!("{byte:02x}")).collect();
+    Ok((manuscript, hash))
 }
 
 /// Đọc một tệp rời; định dạng theo đuôi của `file_name` và phải khớp nội dung.

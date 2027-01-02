@@ -527,3 +527,47 @@ pub fn prop_turn_order_set(
         proposition_id: req.proposition_id,
     })
 }
+
+/// Yêu cầu đếm lượt mất chỗ nếu cất một Chương hoặc một Quyển lúc này.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PropChapterTurnsCountReq {
+    /// Ngữ cảnh chính của Truyện.
+    pub context_id: ContextId,
+    /// Chương sắp cất. Gửi đúng một trong hai: `chapter_id` hoặc `volume_id`.
+    #[ts(optional)]
+    pub chapter_id: Option<ChapterId>,
+    /// Quyển sắp cất, tính mọi Chương trong Quyển.
+    #[ts(optional)]
+    pub volume_id: Option<VolumeId>,
+}
+
+/// Kết quả đếm lượt mất chỗ.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PropChapterTurnsCountRes {
+    /// Lượt của mệnh đề đang dùng đứng ở các Chương đó, gồm lượt đang tắt.
+    #[ts(type = "number")]
+    pub turn_count: i64,
+    /// Lượt sẽ thành việc mới ở Cần xử lý nếu không ẩn.
+    #[ts(type = "number")]
+    pub review_count: i64,
+}
+
+/// Đếm trước, không ghi gì. Lỗi như `chapter_turns_count`.
+pub fn prop_chapter_turns_count(
+    vault: &Vault,
+    req: PropChapterTurnsCountReq,
+) -> Result<PropChapterTurnsCountRes, AppError> {
+    let target = match (req.chapter_id, req.volume_id) {
+        (Some(chapter), None) => prop::places::LeavingPlace::Chapter(chapter),
+        (None, Some(volume)) => prop::places::LeavingPlace::Volume(volume),
+        _ => return Err(AppError::new("input.invalid").with_detail("chapter_id or volume_id")),
+    };
+    let (turn_count, review_count) =
+        prop::places::chapter_turns_count(vault, req.context_id, target)?;
+    Ok(PropChapterTurnsCountRes {
+        turn_count,
+        review_count,
+    })
+}

@@ -12,8 +12,8 @@ use crate::{
         id::{OpId, StoryId},
     },
     contracts::wiki::v1::{
-        Lifecycle, NameRole, ProfileCard, ProfileGetRequest, ProfilePage, ProfilesListRequest,
-        ResolveRequest, WikiProvider,
+        Lifecycle, NameRole, ProfileCard, ProfileGetRequest, ProfileListItem, ProfilePage,
+        ProfilesListRequest, ResolveRequest, WikiProvider,
     },
     foundation::{
         n1_vault::storage::{DbFile, Vault},
@@ -64,7 +64,7 @@ pub enum TrTermStatus {
 }
 
 impl TrTermStatus {
-    fn as_str(self) -> &'static str {
+    pub(super) fn as_str(self) -> &'static str {
         match self {
             Self::Pending => "pending",
             Self::Approved => "approved",
@@ -92,11 +92,15 @@ pub struct TrTermPair {
 }
 
 impl TrTermPair {
-    fn normalized(source: &str, target: &str) -> Self {
+    pub(super) fn normalized(source: &str, target: &str) -> Self {
         Self {
             source_lang: base_language(source),
             target_lang: base_language(target),
         }
+    }
+
+    pub(super) fn normalize(&self) -> Self {
+        Self::normalized(&self.source_lang, &self.target_lang)
     }
 }
 
@@ -240,20 +244,20 @@ fn base_language(tag: &str) -> String {
     tag.split('-').next().unwrap_or(tag).to_lowercase()
 }
 
-fn term_enabled(db: &Connection, story: StoryId) -> Result<bool, AppError> {
+pub(super) fn term_enabled(db: &Connection, story: StoryId) -> Result<bool, AppError> {
     Ok(read_scope_features(db, ScopeTarget::Story(story))?
         .get("lang.term")
         .is_some_and(|f| f.value))
 }
 
-fn enabled(db: &Connection, story: StoryId) -> Result<(), AppError> {
+pub(super) fn enabled(db: &Connection, story: StoryId) -> Result<(), AppError> {
     if !term_enabled(db, story)? {
         return Err(AppError::new("module.off").with_detail("lang.term"));
     }
     Ok(())
 }
 
-fn conflict(detail: &str) -> AppError {
+pub(super) fn conflict(detail: &str) -> AppError {
     AppError::new("conflict.state").with_detail(detail)
 }
 
@@ -292,7 +296,7 @@ fn check_profile(
 ) -> Result<(), AppError> {
     if let Some(id) = profile_id
         && !tx
-            .prepare(
+            .prepare_cached(
                 "SELECT 1 FROM objects WHERE object_id=?1 AND kind='wiki_profile'
                     AND owner_scope_id=?2 AND presence='present' AND lifecycle<>'purged_stub'",
             )?
@@ -315,7 +319,7 @@ pub fn save_term(
     enabled(tx, story)?;
     let t = checked(t)?;
     let Some(id) = id else {
-        return insert_term(tx, story, Uuid::new_v4(), &t);
+        return insert_term(tx, story, Uuid::new_v4(), &t, TrTermStatus::Pending);
     };
     let kept: Option<[u8; 16]> = tx
         .query_row(
@@ -347,29 +351,31 @@ pub fn save_term(
     Ok(id)
 }
 
-fn insert_term(
+pub(super) fn insert_term(
     tx: &Transaction<'_>,
     story: StoryId,
     id: Uuid,
     t: &TermInput,
+    status: TrTermStatus,
 ) -> Result<Uuid, AppError> {
     check_profile(tx, story, t.profile_id)?;
-    tx.execute(
+    tx.prepare_cached(
         "INSERT INTO tr_terms(term_id, scope_id, profile_id, profile_kind, source_lang,
             source_text, target_lang, target_text, note, status) VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7,
-            ?8, ?9, 'pending')",
-        params![
-            id.as_bytes(),
-            story.to_bytes(),
-            t.profile_id.as_ref().map(Uuid::as_bytes),
-            t.profile_id.map(|_| "wiki_profile"),
-            t.source_lang,
-            t.source_text,
-            t.target_lang,
-            t.target_text,
-            t.note
-        ],
-    )?;
+            ?8, ?9, ?10)",
+    )?
+    .execute(params![
+        id.as_bytes(),
+        story.to_bytes(),
+        t.profile_id.as_ref().map(Uuid::as_bytes),
+        t.profile_id.map(|_| "wiki_profile"),
+        t.source_lang,
+        t.source_text,
+        t.target_lang,
+        t.target_text,
+        t.note,
+        status.as_str(),
+    ])?;
     Ok(id)
 }
 
@@ -404,7 +410,7 @@ fn save_request(tx: &Transaction<'_>, req: TrTermSaveReq) -> Result<Uuid, AppErr
         )
         .optional()?;
     match saved {
-        None => insert_term(tx, req.story_id, id, &input),
+        None => insert_term(tx, req.story_id, id, &input, TrTermStatus::Pending),
         Some((term, scope)) if scope == req.story_id.to_bytes() && term.input == input => Ok(id),
         Some(_) => Err(conflict("term op_id was used with different content")),
     }
@@ -536,6 +542,39 @@ fn linked_pairs(db: &Connection, story: StoryId) -> Result<BTreeSet<TrTermPair>,
         .collect::<Result<_, _>>()?)
 }
 
+/// Số mục theo thứ tự của `TrTermStatus`.
+pub(super) type PairCounts = BTreeMap<TrTermPair, [u32; 3]>;
+
+pub(super) fn count_pairs(counts: PairCounts) -> Vec<TrTermPairCount> {
+    counts
+        .into_iter()
+        .map(|(pair, [pending, approved, rejected])| TrTermPairCount {
+            source_lang: pair.source_lang,
+            target_lang: pair.target_lang,
+            pending,
+            approved,
+            rejected,
+        })
+        .collect()
+}
+
+/// Số mục của mọi bảng trong kho, chỉ gồm cặp có thuật ngữ.
+pub(super) fn pair_counts(db: &Connection) -> Result<BTreeMap<StoryId, PairCounts>, AppError> {
+    let mut stmt = db.prepare(
+        "SELECT scope_id, source_lang, target_lang, status, COUNT(*) FROM tr_terms
+         GROUP BY scope_id, source_lang, target_lang, status",
+    )?;
+    let mut rows = stmt.query([])?;
+    let mut counts: BTreeMap<StoryId, PairCounts> = BTreeMap::new();
+    while let Some(row) = rows.next()? {
+        let pair = TrTermPair::normalized(&row.get::<_, String>(1)?, &row.get::<_, String>(2)?);
+        let status = TrTermStatus::parse(&row.get::<_, String>(3)?)?;
+        let story = counts.entry(StoryId::from_bytes(row.get(0)?)).or_default();
+        story.entry(pair).or_default()[status as usize] += row.get::<_, u32>(4)?;
+    }
+    Ok(counts)
+}
+
 /// Lỗi Wiki tắt thành `None`; mọi lỗi khác đi nguyên.
 fn when_wiki_on<T>(result: Result<T, AppError>) -> Result<Option<T>, AppError> {
     match result {
@@ -547,7 +586,7 @@ fn when_wiki_on<T>(result: Result<T, AppError>) -> Result<Option<T>, AppError> {
 
 /// Thẻ hồ sơ theo **ID được hỏi**: `redirected_from` cho biết ID cũ đã gộp vào đâu.
 /// `None` khi Wiki tắt.
-fn cards(
+pub(super) fn profile_cards(
     db: &Connection,
     wiki: &dyn WikiProvider<Connection>,
     ids: &[Uuid],
@@ -608,7 +647,7 @@ pub(super) fn read_list(
     req: &TrTermListReq,
 ) -> Result<TrTermListRes, AppError> {
     let enabled = term_enabled(db, req.story_id)?;
-    let mut counts: BTreeMap<TrTermPair, [u32; 3]> = linked_pairs(db, req.story_id)?
+    let mut counts: PairCounts = linked_pairs(db, req.story_id)?
         .into_iter()
         .map(|pair| (pair, [0; 3]))
         .collect();
@@ -633,7 +672,7 @@ pub(super) fn read_list(
         .collect();
     let ids: Vec<_> = ids.into_iter().collect();
     let found = if wiki_on {
-        cards(db, wiki, &ids)?
+        profile_cards(db, wiki, &ids)?
     } else {
         None
     };
@@ -662,19 +701,39 @@ pub(super) fn read_list(
     Ok(TrTermListRes {
         enabled,
         wiki_off: found.is_none(),
-        pairs: counts
-            .into_iter()
-            .map(|(pair, [pending, approved, rejected])| TrTermPairCount {
-                source_lang: pair.source_lang,
-                target_lang: pair.target_lang,
-                pending,
-                approved,
-                rejected,
-            })
-            .collect(),
+        pairs: count_pairs(counts),
         pair,
         terms,
     })
+}
+
+/// Hồ sơ đang dùng do chính Truyện giữ, theo thứ tự tên của Wiki. `None` khi Wiki tắt.
+pub(super) fn owned_profiles(
+    db: &Connection,
+    wiki: &dyn WikiProvider<Connection>,
+    story: StoryId,
+) -> Result<Option<Vec<ProfileListItem>>, AppError> {
+    // Danh sách của Wiki gồm cả hồ sơ Dùng chung, thứ `save_term` không nhận.
+    let owned: BTreeSet<Uuid> = db
+        .prepare("SELECT object_id FROM objects WHERE kind='wiki_profile' AND owner_scope_id=?1")?
+        .query_map([story.to_bytes()], |r| Ok(Uuid::from_bytes(r.get(0)?)))?
+        .collect::<Result<_, _>>()?;
+    let mut found = Vec::new();
+    let mut after = None;
+    loop {
+        let Some(page) = story_pages(db, wiki, story, after, WIKI_BATCH)? else {
+            return Ok(None);
+        };
+        found.extend(
+            page.items
+                .into_iter()
+                .filter(|item| owned.contains(&item.id)),
+        );
+        after = page.next;
+        if after.is_none() {
+            return Ok(Some(found));
+        }
+    }
 }
 
 /// Ca dùng của `tr_term_missing_list`: hồ sơ đang dùng của Truyện chưa có thuật ngữ ở cặp này
@@ -698,29 +757,9 @@ fn read_missing(
         total: 0,
     };
     let pair = TrTermPair::normalized(&req.source_lang, &req.target_lang);
-    // Danh sách của Wiki gồm cả hồ sơ Dùng chung, thứ `save_term` không nhận.
-    let owned: BTreeSet<Uuid> = db
-        .prepare("SELECT object_id FROM objects WHERE kind='wiki_profile' AND owner_scope_id=?1")?
-        .query_map([req.story_id.to_bytes()], |r| {
-            Ok(Uuid::from_bytes(r.get(0)?))
-        })?
-        .collect::<Result<_, _>>()?;
-    let mut candidates = Vec::new();
-    let mut after = None;
-    loop {
-        let Some(page) = story_pages(db, wiki, req.story_id, after, WIKI_BATCH)? else {
-            return Ok(off());
-        };
-        candidates.extend(
-            page.items
-                .into_iter()
-                .filter(|item| owned.contains(&item.id)),
-        );
-        after = page.next;
-        if after.is_none() {
-            break;
-        }
-    }
+    let Some(mut candidates) = owned_profiles(db, wiki, req.story_id)? else {
+        return Ok(off());
+    };
     let listed: BTreeSet<Uuid> = candidates.iter().map(|item| item.id).collect();
     let mut named = BTreeSet::new();
     for term in terms(db, req.story_id)? {
@@ -743,7 +782,7 @@ fn read_missing(
     }
     candidates.retain(|item| !named.contains(&item.id));
     let ids: Vec<_> = candidates.iter().map(|item| item.id).collect();
-    let Some(found) = cards(db, wiki, &ids)? else {
+    let Some(found) = profile_cards(db, wiki, &ids)? else {
         return Ok(off());
     };
     candidates.retain(|item| {

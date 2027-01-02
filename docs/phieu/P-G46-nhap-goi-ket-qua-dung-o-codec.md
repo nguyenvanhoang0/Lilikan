@@ -4,26 +4,26 @@
 - **Ảnh hưởng đến** nhập gói, Wiki, Lịch; [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md), [P-E28](P-E28-noi-man-nhap-goi.md).
 - **Bản sửa của** Không có. Tách 31/12 từ [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) theo mô phỏng [#1538](https://github.com/nguyenvanhoang0/Lilikan/pull/1538). Nguồn: duyệt [#1184](https://github.com/nguyenvanhoang0/Lilikan/pull/1184), [#1198](https://github.com/nguyenvanhoang0/Lilikan/pull/1198), [#1226](https://github.com/nguyenvanhoang0/Lilikan/pull/1226). TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo [kiểm định mã nguồn 17:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1748.md). TL sửa 1/1 theo mô phỏng [#1721](https://github.com/nguyenvanhoang0/Lilikan/pull/1721). TL sửa 1/1 theo mô phỏng [#1728](https://github.com/nguyenvanhoang0/Lilikan/pull/1728). TL sửa 1/1 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0230.md). TL sửa 1/1 theo [kiểm định mã nguồn 1/1 17:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/1748.md). TL sửa 1/1 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1930.md).
 
-- **Làn** A · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1728 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1728 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) đã gộp #1184) ([P-M99](P-M99-codec-goi-lich.md) đã gộp #1198); **Mở khóa** —
 
 ## Mục lục đọc
 
-**11 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G46`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G46`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 80–128 | 80–128 | 232 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 277–319 | 277–319 | 150 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 390–429 | 390–429 | 113 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/resume.rs` | dòng 150–185 | 150–185 | 120 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 80–128 | 80–128 | 268 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 277–319 | 277–319 | 114 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 390–429 | 390–429 | 148 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/resume.rs` | dòng 150–185 | 150–185 | 119 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 280–295 | 280–295 | 37 |
-| 6 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 420–448 | 420–448 | 118 |
-| 7 | `src-tauri/src/import_export.rs` | dòng 320–390 | 320–390 | 267 |
+| 6 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 420–448 | 420–448 | 135 |
+| 7 | `src-tauri/src/import_export.rs` | dòng 320–390 | 320–390 | 254 |
 | 8 | `docs/phieu/P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md` | dòng 78–125 | 78–125 | 1.063 |
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 144–215 | 144–215 | 234 |
-| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 215–260 | 215–260 | 141 |
-| 11 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/receipts.rs` | dòng 24–70 | 24–70 | 117 |
+| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 215–260 | 215–260 | 156 |
+| 11 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/receipts.rs` | dòng 24–70 | 24–70 | 123 |
 
 ## Mục tiêu
 
@@ -78,9 +78,9 @@ Máy bàn đã gộp «Lão Lục» vào «Ông Sáu». Chiều nay nhập lại
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -94,4 +94,18 @@ Máy bàn đã gộp «Lão Lục» vào «Ông Sáu». Chiều nay nhập lại
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc 11/11**, bước `tiep-tuc` 5/5, `ma-rust` 1/1. Mở thêm `reconcile.rs`, `reconcile/children.rs`, `apply/`, `items.rs`, `copies.rs`, `incoming.rs`, `load/fields.rs`, codec M5: chính là mã phải sửa.
+- **Trạng thái:** mã và bộ thử đủ cho mọi ca, đã lấy `main` ở ee4e0461; chờ duyệt.
+- **Đã làm:**
+  - Ca 1, 2, 2b, 2c, 5: `RestoreCodec::already_stored`; nhật ký gộp đã có thì «dùng lại», hiệu lực theo máy. Giữ Hạnh thì chuyển hướng dựng từ nhật ký. Nguồn đang riêng ở máy thì không nạp lượt gộp, không có nhật ký treo.
+  - Ca 4, 4b: `extra_children`, `drop_extra_children`, hỏi mọi codec đã đăng ký; M5 bỏ giờ của cảnh, mốc gốc của Truyện, không bỏ dòng thời gian. Chưa chọn thì giữ con ở máy, kể ở `leftover_items`, không chặn cả gói.
+  - Ca 6: `ImportResult::target_scope_id` đọc từ biên nhận; `imported_stories` dùng nó.
+  - Ca 7, 7b: `leftover_items` kiểu `ImportLeftover`; `item_title` cho Wiki, Lịch. Màn bỏ phần tách khóa và đọc Kệ. Bản thảo đã thành Chương ở máy kia (P-C46 phần 2, vào `main` sau) mà chưa chọn thì cả Chương là một mục, màn dùng tên lúc xem trước.
+  - Ca 8, 8b: một luật mã có sẵn, ID, tên ở `find_local`; `resolve`, `adopt`, `equivalent` dùng chung.
+- **Khác phiếu:** Ca 1 và 2 trên `main` không còn báo `db.integrity` (P-K24 đã bỏ phần trùng), ca đỏ nay bắt biên nhận ghi `keep_local` thay vì «dùng lại».
+- **Ca cũ đổi dữ liệu dựng, giữ kỳ vọng:** `import_remaps_occupied_option_id_once_and_replays` đặt ID bị chiếm ở phạm vi khác, vì ca 8 nói cùng ID ở cùng trường là một lựa chọn.
+- **Ngoài phạm vi:** một dòng ở `tools/ci_scope.sh` cho tệp mẫu `p-g46/import-leftovers.json` (phien-code.md §3 cho phép).
+- **Ngoài phạm vi, TL đã cho:** hàng 2 Mục lục đọc của [P-G76](P-G76-kiem-cheo-luc-nhap-cho-menh-de-va-ban-dich.md) thành dòng 95–193, vì `import-source.ts` ngắn đi.
+- **Câu hỏi cho TL:** không còn. TL đã trả lời trên [#1903](https://github.com/nguyenvanhoang0/Lilikan/pull/1903): `tl_scene_type` vào P-K44; tên của Ý tưởng, cảnh, quan hệ không làm thêm.
+- **Kiểm:** đủ bộ ở `AGENTS.md` sau khi lấy `main`. Ba ca `p_c13` chỉ đỏ khi chạy bằng root, người dùng thường đạt. `the_fallback_exit_reports_a_hung_save` đỏ một lần, chạy riêng đạt 3/3 (chập chờn đã biết, P-F77 ca 8s). Ca màn nhập mới, đã đổi: 10/10.
+- **Tiêu hao:** không đo được hạn mức; hai phiên.

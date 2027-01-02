@@ -13,9 +13,9 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/propositions/TurnDialog.svelte` | dòng 30–110 | 30–110 | 247 |
-| 2 | `app/src/lib/features/propositions/PropositionDetail.svelte` | dòng 200–290 | 200–290 | 162 |
-| 3 | `app/src/lib/features/propositions/TurnList.svelte` | dòng 80–130 | 80–130 | 127 |
+| 1 | `app/src/lib/features/propositions/TurnDialog.svelte` | dòng 30–110 | 30–110 | 266 |
+| 2 | `app/src/lib/features/propositions/PropositionDetail.svelte` | dòng 200–290 | 200–290 | 208 |
+| 3 | `app/src/lib/features/propositions/TurnList.svelte` | dòng 80–130 | 80–130 | 106 |
 | 4 | `docs/phieu/P-E42-noi-man-menh-de.md` | dòng 36–71 | 36–71 | 1.218 |
 
 ## Mục tiêu
