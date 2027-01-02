@@ -667,6 +667,23 @@ test("case 16: undoing a goal gives the focus back to its button", async ({
   await expect(opener).toBeFocused();
 });
 
+test("case 16: retrying a lost goal undo gives the focus back to its button", async ({
+  page,
+}) => {
+  await faults(page, [{ command: "jourGoalArchive", code: "internal.bug" }]);
+  await page.goto(url);
+  const opener = button(page, "Mục tiêu viết…");
+  await opener.click();
+  await button(page.getByRole("dialog"), "Lưu").click();
+  for (const name of ["Hoàn tác", "Thử lại"]) {
+    await button(page, name).focus();
+    await page.keyboard.press("Enter");
+    await expect(button(page, name)).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  }
+  expect(await calls(page, "jourGoalArchive")).toHaveLength(2);
+});
+
 test("case 17, 18: long and missing names in the scope box", async ({
   page,
 }) => {

@@ -18,7 +18,7 @@
     type JourneyLine,
     type JourneyLines,
     type ResumeDoc,
-  } from "../lib/features/resume/journey-lines";
+  } from "./journey-lines";
   import { versionName } from "../lib/features/versions/labels";
   import { t } from "../lib/i18n/translate";
   import { paintPart } from "../lib/shell/first-paint.svelte";

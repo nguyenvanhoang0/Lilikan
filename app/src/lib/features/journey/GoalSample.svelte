@@ -8,8 +8,8 @@
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import GoalDialog from "./GoalDialog.svelte";
-  import { dailyGoals, SUGGESTED_TARGET, type GoalChange } from "./goals";
-  import { formatNumber, goalMessage } from "./labels";
+  import { simpleGoals, SUGGESTED_TARGET, type GoalChange } from "./goals";
+  import { goalMessage, targetText } from "./labels";
   import { goalStore, TODAY } from "./sample";
 
   let { params }: FeatureViewProps = $props();
@@ -17,7 +17,7 @@
   let open = $state(false);
   const situation = $derived(viewState(params));
   const store = $derived(goalStore(params.get("goals") ?? "0"));
-  const daily = $derived(dailyGoals(store.goals, store.story_id));
+  const daily = $derived(simpleGoals(store.goals, store.story_id));
   const summary = $derived.by(() => {
     const story = store.story_title;
     if (daily.length === 0) return t("journey.sample.goal_none", { story });
@@ -25,7 +25,7 @@
       return t("journey.sample.goal_many", { story, count: daily.length });
     return t("journey.sample.goal", {
       story,
-      count: formatNumber(daily[0]?.target ?? 0),
+      target: daily[0] ? targetText(daily[0], daily[0].target) : "",
     });
   });
 

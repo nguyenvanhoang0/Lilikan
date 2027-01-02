@@ -323,3 +323,10 @@ export function stageTotals(
       .reduce((sum, item) => sum + item.count, 0),
   }));
 }
+
+// Ngày đầu của kỳ kế tiếp, như lõi: tuần bắt đầu từ thứ Hai.
+export function nextPeriodStart(period: "day" | "week", today: string): string {
+  if (period === "day") return addDays(today, 1);
+  const weekday = new Date(`${today}T00:00:00Z`).getUTCDay();
+  return addDays(today, weekday === 0 ? 1 : 8 - weekday);
+}

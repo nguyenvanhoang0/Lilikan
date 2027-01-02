@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
-import { dailyGoals, parseTarget, scheduleTarget } from "./goals.ts";
+import { simpleGoals, parseTarget, scheduleTarget } from "./goals.ts";
 import {
   addDays,
   applyMilestoneAction,
   milestonesIn,
+  nextPeriodStart,
   periodRange,
   periodWith,
   sessionDocs,
@@ -303,7 +304,7 @@ test("a target is a positive whole number, dots only group thousands", () => {
     assert.equal(parseTarget(text), null, text);
 });
 
-test("only word goals per day of this very story count", () => {
+test("the dialog edits words or minutes, per day or week, of this very story", () => {
   const goal = (extra) => ({
     measure: "words",
     period_kind: "day",
@@ -312,15 +313,22 @@ test("only word goals per day of this very story count", () => {
     state: "active",
     ...extra,
   });
-  const counted = [goal({}), goal({ state: "paused" })];
-  const others = [
+  const daily = [goal({}), goal({ state: "paused" })];
+  const simple = [
     goal({ measure: "minutes" }),
-    goal({ period_kind: "week" }),
+    goal({ period_kind: "week", state: "paused" }),
+  ];
+  const others = [
+    goal({ measure: "sessions" }),
+    goal({ measure: "chapters" }),
+    goal({ period_kind: "month" }),
     goal({ scope_kind: "all", scope_id: null }),
     goal({ scope_id: "x" }),
     goal({ state: "archived" }),
   ];
-  assert.deepEqual(dailyGoals([...others, ...counted], "s"), counted);
+  assert.deepEqual(simpleGoals([...others, ...simple], "s"), simple);
+  // Mục tiêu tiếng mỗi ngày đứng trước: mục tiêu khác đặt thêm không khóa hộp.
+  assert.deepEqual(simpleGoals([...others, ...simple, ...daily], "s"), daily);
 });
 
 test("a new target replaces the scheduled one", () => {
@@ -336,4 +344,12 @@ test("a new target replaces the scheduled one", () => {
     1200,
   );
   assert.equal(scheduleTarget(first, 800, "2026-11-24").scheduled, null);
+});
+
+// Nghiệm thu P-F51, ca 2: kỳ kế tiếp của tuần là thứ Hai, như `GoalPeriod::bounds` của lõi.
+test("the next week starts on Monday", () => {
+  assert.equal(nextPeriodStart("day", "2026-12-31"), "2027-01-01");
+  assert.equal(nextPeriodStart("week", "2026-12-28"), "2027-01-04");
+  assert.equal(nextPeriodStart("week", "2027-01-01"), "2027-01-04");
+  assert.equal(nextPeriodStart("week", "2027-01-03"), "2027-01-04");
 });

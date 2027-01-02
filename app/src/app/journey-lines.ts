@@ -1,14 +1,14 @@
 // Hai dòng của Hành trình viết dưới chỗ viết tiếp ở Thư viện (phiếu P-F49, ca 9 và 10): ghi chú mới nhất ở một phiên có
 // sửa bài của chỗ viết tiếp, và cột mốc đứng đầu danh sách ghim.
-import type { AppCommands } from "../../bridge/app-commands";
-import { t } from "../../i18n/translate";
-import type { DocId } from "../../types/gen/DocId";
-import type { JourLatestNote } from "../../types/gen/JourLatestNote";
-import type { JourMilestone } from "../../types/gen/JourMilestone";
-import type { StoryId } from "../../types/gen/StoryId";
-import { localDay, milestoneDay } from "../journey/journey";
-import { journeyParams } from "../journey/journey-link";
-import { dayLabel } from "../journey/labels";
+import type { AppCommands } from "../lib/bridge/app-commands";
+import { t } from "../lib/i18n/translate";
+import type { DocId } from "../lib/types/gen/DocId";
+import type { JourLatestNote } from "../lib/types/gen/JourLatestNote";
+import type { JourMilestone } from "../lib/types/gen/JourMilestone";
+import type { StoryId } from "../lib/types/gen/StoryId";
+import { localDay, milestoneDay } from "../lib/features/journey/journey";
+import { journeyParams } from "../lib/features/journey/journey-link";
+import { dayLabel } from "../lib/features/journey/labels";
 
 export interface JourneyLine {
   readonly text: string;

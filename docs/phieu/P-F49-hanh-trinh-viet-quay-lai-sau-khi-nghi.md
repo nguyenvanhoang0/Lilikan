@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 80–301 | 80–301 | 659 |
+| 1 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 80–301 | 80–301 | 664 |
 | 2 | `app/src/lib/features/journey/SessionList.svelte` | dòng 1–195 | 1–195 | 484 |
 | 3 | `app/src/lib/features/journey/journey.ts` | dòng 1–220 | 1–220 | 944 |
 | 4 | `app/src/lib/features/journey/journal.ts` | dòng 1–148 | 1–148 | 508 |
@@ -91,12 +91,13 @@ Sản lượng (P-E34).
 ## Bàn giao
 
 - **Trạng thái:** đủ các ca của Bảng ca. Đã đọc 7/7. Ngoài mục lục: `session_notes.rs`, `sessions.rs` (chữ ký, thứ tự bài), `Journal.svelte`, `MilestoneList.svelte`, `sample-commands.ts` (nơi phải sửa), báo cáo mô phỏng #1697.
-- **Đã làm:** mục Phiên tự đọc theo bộ lọc của lõi (`SessionList.svelte`), nên lỗi của nó không chạm mục khác; phép lọc theo nơi bắt đầu chỉ còn ở `sample-rules.ts` của màn mẫu. Lượt ghi cột mốc và ghi chú trả lỗi về đúng ô, đúng hàng. Lõi: `jour_note_latest_get`; `jour_note_add` nhận `created_utc_ms`. Hai dòng ở Thư viện: `resume/journey-lines.ts`.
+- **Đã làm:** mục Phiên tự đọc theo bộ lọc của lõi (`SessionList.svelte`), nên lỗi của nó không chạm mục khác; phép lọc theo nơi bắt đầu chỉ còn ở `sample-rules.ts` của màn mẫu. Lượt ghi cột mốc và ghi chú trả lỗi về đúng ô, đúng hàng. Lõi: `jour_note_latest_get`; `jour_note_add` nhận `created_utc_ms`. Hai dòng ở Thư viện: `app/src/app/journey-lines.ts`.
 - **Điểm nối:** mở Hành trình viết ở đúng chỗ bằng `journeyParams()` (`journey-link.ts`). P-F61 nối `params: null` của `journey-lines.ts` khi kho chưa có Truyện.
 - **Chạm #1714** ở `features/journey/`: bên gộp sau lấy `main`. `change(period)`, `visible`, `loading` của `Journal.svelte` không còn; đọc lại Phiên là đổi `request`.
 - **Chỗ lệch bản sao (A26):** ô Kỳ là nút lùi, tiến thay hai đoạn; cột giờ từ 192 px và nở theo chữ, thay 120 px, để giờ qua đêm ở một dòng; «Thêm ghi chú…» và ghi chú ở hàng; hai dòng ở Thư viện. Hình vào [nợ hình](../phat-trien/no-hinh/P-F49.md).
 - **Sửa vòng 1:** cột giờ nở theo chữ, cả danh sách chung một cột; ca 17 mới thử ba bề rộng chữ ở hai cỡ cửa sổ. Tên bài đọc lỗi được đọc lại khi đổi kỳ hay phạm vi. `jour_note_latest_get` khai vào ca quét lệnh đọc của `main`.
 - **Sửa vòng 2:** chỉ đổi bộ thử. Ca cũ «500 sessions…» nhận cột giờ từ 192 px: với phông DejaVu Sans, bản cũ đỏ 2/2, bản mới 10/10. Ca chập chờn ở `journey-library-lines.spec.js`: trang cũ ghi bộ mẫu muộn, đè mất dữ liệu ca vừa đặt; nay đặt lúc trang mới nạp, 10/10. Đã lấy `main`, sinh lại `commands.ts`.
+- **Sửa vòng 3:** lấy `main`, viết lại chỗ giao với P-F51. Tab hiện ra lại thì `SessionList.refresh()` đọc ngầm đúng kỳ, phạm vi đang xem: danh sách cũ đứng yên tới khi đọc xong, lượt đó hỏng thì giữ nguyên; sang ngày mới thì đọc lại theo kỳ mới. Lượt đọc Phiên, lượt ghi cột mốc có hạn chờ như ca 5g của P-F51. Dòng «Đang tắt ghi» và lối tới Cài đặt còn nguyên. Hoàn tác, Thử lại mục tiêu vẫn trả tiêu điểm. `journey-lines.ts` dời từ `features/resume/` sang `app/src/app/` vì luật RG-06 của `main` cấm màn import màn khác. Ba ca mới, mỗi ca đỏ khi bỏ đúng phần của nó.
 - **Câu hỏi cho TL:**
   1. Ca 11 «kho chỉ đọc»: hiểu là nút ghi mờ, còn hai dòng ở Thư viện chỉ ẩn khi tắt công cụ. Đúng không?
   2. Ngày tắt ghi lấy từ `jour_output_get`, vì chỉ lệnh đó biết. Lệnh này lỗi thì phiên vẫn hiện, kèm một câu.

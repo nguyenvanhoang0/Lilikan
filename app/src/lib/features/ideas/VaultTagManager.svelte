@@ -10,7 +10,7 @@
   import { message } from "./idea-editor.svelte";
   import type { IdeaScope, ScopedTag } from "./ideas";
   import { scopeLabel } from "./labels";
-  import { PendingOp } from "./pending-op";
+  import { PendingOp } from "../../bridge/pending-op";
   import TagManager from "./TagManager.svelte";
 
   interface Props {

@@ -1,126 +1,10 @@
 <!-- Nối tab Timeline với lõi (phiếu P-E19): đọc lại sau mỗi lượt ghi, gửi lại cùng `op_id`, Hoàn tác bằng lệnh ngược. -->
-<script module lang="ts">
-  import { newOpId } from "../../bridge/commands";
-  import { isAppError } from "../../bridge/gen/commands";
-  import { t } from "../../i18n/translate";
-  import { answered } from "../../workspace/idea-writes";
-  import type { OpId } from "../../types/gen/OpId";
-  import { errorText, shownName } from "./labels";
-  import type {
-    SceneKey,
-    SceneWriter,
-    SceneWriterHost,
-    UndoOptions,
-  } from "./live";
-  import { PendingWrite, type WriteSteps } from "./pending-write";
-  import type { SceneFields } from "./timeline";
-
-  // Gửi lượt ghi kèm Hoàn tác, dùng chung với cột Timeline của Soạn thảo (phiếu P-F14).
-  export function sceneWriter({
-    app,
-    onfailed,
-    notify,
-    reload,
-    reveal,
-  }: SceneWriterHost): SceneWriter {
-    // Lượt ghi của hộp đang mở. Hộp nhắm đích khác là lượt khác, không nối vào lượt cũ.
-    let pending:
-      { readonly target: string; readonly write: unknown } | undefined;
-
-    async function write<C, R>(
-      target: string,
-      content: C,
-      steps: WriteSteps<C, R>,
-    ): Promise<R> {
-      if (pending?.target !== target)
-        pending = { target, write: new PendingWrite<C, R>() };
-      try {
-        const result = await (pending.write as PendingWrite<C, R>).save(
-          content,
-          steps,
-        );
-        pending = undefined;
-        return result;
-      } catch (cause) {
-        onfailed?.(cause);
-        throw cause;
-      }
-    }
-
-    // Lượt mà gửi lại hay sửa tiếp đều là cùng một lệnh ghi đè.
-    const overwrite = <C,>(
-      target: string,
-      content: C,
-      run: (op: OpId, content: C) => Promise<unknown>,
-    ): Promise<unknown> =>
-      write<C, unknown>(target, content, { first: run, amend: run });
-
-    // Lỗi thử lại được thì giữ nút Hoàn tác và gửi lại cùng `op_id`.
-    function undoable(
-      message: string,
-      undo: (op: OpId) => Promise<unknown>,
-      { after, say = errorText }: UndoOptions = {},
-    ): void {
-      const op = newOpId();
-      const onundo = () => {
-        void answered(undo(op))
-          .then(
-            () => notify({ message: t("timeline.toast.undone") }),
-            (cause: unknown) => {
-              onfailed?.(cause);
-              notify({
-                message: say(cause),
-                ...(isAppError(cause) && cause.retry ? { onundo } : {}),
-              });
-            },
-          )
-          .then(reload)
-          .then(after);
-      };
-      notify({ message, onundo });
-    }
-
-    async function saveScene(
-      scene: SceneKey,
-      fields: SceneFields,
-      { title, summary, type_code }: SceneFields,
-    ): Promise<void> {
-      await overwrite(`scene:${scene.scene_id}`, fields, (op_id, content) =>
-        app.tlSceneUpdate({ op_id, ...scene, ...content }),
-      );
-      undoable(
-        t("timeline.toast.scene_saved", { name: shownName(fields.title) }),
-        (op_id) =>
-          app.tlSceneUpdate({ op_id, ...scene, title, summary, type_code }),
-        { after: () => reveal?.(scene.scene_id) },
-      );
-      await reload();
-    }
-
-    async function archiveScene(scene: SceneKey, name: string): Promise<void> {
-      await overwrite(`archive:${scene.scene_id}`, null, (op_id) =>
-        app.tlSceneArchive({ op_id, ...scene }),
-      );
-      undoable(
-        t("timeline.toast.scene_archived", { name }),
-        (op_id) => app.tlSceneRestore({ op_id, ...scene }),
-        { after: () => reveal?.(scene.scene_id) },
-      );
-      await reload();
-    }
-
-    // Bỏ hộp sau một lượt lỗi: hộp sau là lượt mới, không dùng lại `op_id` cũ.
-    function forget(): void {
-      pending = undefined;
-    }
-
-    return { write, overwrite, undoable, forget, saveScene, archiveScene };
-  }
-</script>
-
 <script lang="ts">
   import { onMount, tick, untrack } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
+  import { newOpId } from "../../bridge/commands";
+  import { isAppError } from "../../bridge/gen/commands";
+  import { t } from "../../i18n/translate";
   import {
     currentToast,
     dismissToast,
@@ -128,11 +12,15 @@
     type ToastRequest,
   } from "../../shell/toast";
   import type { FeatureViewProps } from "../../shell/registry";
+  import type { OpId } from "../../types/gen/OpId";
   import type { TlArc } from "../../types/gen/TlArc";
   import type { TlArcSaveRes } from "../../types/gen/TlArcSaveRes";
   import type { TlArcTarget } from "../../types/gen/TlArcTarget";
   import type { TlNarrativeScene } from "../../types/gen/TlNarrativeScene";
   import Button from "../../ui/basic/Button.svelte";
+  import { answered } from "../../workspace/idea-writes";
+  import { sceneWriter, type SceneFields } from "../../workspace/scene-writer";
+  import { errorText, shownName } from "./labels";
   import {
     readPlace,
     readTimeline,

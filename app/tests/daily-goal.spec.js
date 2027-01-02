@@ -209,7 +209,7 @@ test("validation and definite rejection preserve editable input", async ({
 
 for (const [status, label] of Object.entries({
   measured: "Đã đạt mục tiêu hôm nay: 800 trên 800 tiếng",
-  recording_off: "Hôm nay chưa đo đủ",
+  recording_off: "Mục tiêu tạm dừng do tắt theo dõi",
   partially_unmeasured: "Hôm nay chưa đo đủ",
   unmeasured: "Hôm nay chưa đo đủ",
   paused: "Mục tiêu đang tạm dừng",
@@ -273,6 +273,10 @@ for (const command of ["jourGoalList", "jourGoalProgressGet"])
     await expect(p.getByRole("tabpanel")).toContainText("Cầu Bến Gió");
     await p.getByRole("tab", { name: "Cột mốc" }).click();
     await expect(button(p, "Tạo cột mốc…")).toBeEnabled();
+    // HD-419: câu lỗi, «Thử lại» và lý do nút mờ có ở cả mục khác.
+    await expect(p.getByText("Không đọc được mục tiêu viết.")).toBeVisible();
+    await expect(open(p)).toBeDisabled();
+    await expect(p.getByTitle("Không đọc được mục tiêu viết.")).toHaveCount(1);
     await p.getByRole("tab", { name: "Phiên", exact: true }).click();
     await button(p, "Thử lại").click();
     await expect(today(p)).toBeVisible();
@@ -289,7 +293,7 @@ const goal = {
   pinned: true,
   created_utc_ms: 0,
 };
-test("counts only daily goals of this story", async ({ page: p }) => {
+test("counts only the goals of this story", async ({ page: p }) => {
   const goals = [
     goal,
     { ...goal, goal_id: "b" },
@@ -306,7 +310,7 @@ test("counts only daily goals of this story", async ({ page: p }) => {
   await p.goto(url);
   await open(p).click();
   await expect(
-    p.getByText("Truyện này đang có 2 mục tiêu ngày, chưa sửa được ở đây"),
+    p.getByText("Truyện này đang có 2 mục tiêu, chưa sửa được ở đây"),
   ).toBeVisible();
   await expect(button(p, "Mở Hành trình viết › Mục tiêu")).toHaveCount(0);
   await expect(today(p)).toHaveCount(0);
@@ -328,6 +332,24 @@ for (const disabled of ["off", "read-only"])
     else await p.goto(url.replace("/#", "/?vault=read-only#"));
     await expect(open(p)).toBeDisabled();
     await expect(today(p)).toBeVisible();
+  });
+
+// Nghiệm thu P-F51 phần 2, ca 5b, 5d: có số thì giữ số kèm «đo một phần»; cả ngày tắt ghi thì nói vì sao.
+for (const [status, value, text] of [
+  ["partially_unmeasured", 200, "Hôm nay 200 trên 800 tiếng · đo một phần"],
+  [
+    "partially_unmeasured",
+    900,
+    "Đã đạt mục tiêu hôm nay: 900 trên 800 tiếng · đo một phần",
+  ],
+  ["partially_unmeasured", null, "Hôm nay chưa đo đủ"],
+  ["recording_off", null, "Mục tiêu tạm dừng do tắt theo dõi"],
+])
+  test(`today's line for ${status} with ${value}`, async ({ page: p }) => {
+    await faults(p, [progress(value, status, 1)]);
+    await p.goto(url);
+    await save(p, "800");
+    await expect(p.getByText(text, { exact: true })).toBeVisible();
   });
 
 test("an older progress reply cannot overwrite the latest focus", async ({
@@ -477,5 +499,32 @@ test("open dialog across midnight confirms the new schedule", async ({
   await open(p).click();
   await expect(
     p.getByText("Hôm nay vẫn 1.000. Đã hẹn 800 từ 03/12."),
+  ).toBeVisible();
+});
+
+// HD-417: ô có sẵn «800»; gõ 1000 phải thay số, không nối thành 8.001.000.
+test("typing in the opened goal dialog replaces the suggested number", async ({
+  page: p,
+}) => {
+  await p.goto(url);
+  await open(p).click();
+  await expect(field(p)).toBeFocused();
+  await p.keyboard.type("1000");
+  await expect(field(p)).toHaveValue("1000");
+  await p.keyboard.press("Enter");
+  await expect
+    .poll(async () => (await calls(p, "jourGoalCreate"))[0]?.target)
+    .toBe(1000);
+});
+
+// HD-419: nút mờ nói lý do khi kho chỉ đọc.
+test("a disabled goal button explains the read-only vault", async ({
+  page: p,
+}) => {
+  await p.goto(url.replace("/#", "/?vault=read-only#"));
+  await expect(open(p)).toBeDisabled();
+  // Nút ghi chú ở hàng phiên cũng mang câu này (P-F49, ca 11).
+  await expect(
+    p.getByTitle(/^Kho đang mở chỉ đọc/).filter({ has: open(p) }),
   ).toBeVisible();
 });

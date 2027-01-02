@@ -9,7 +9,10 @@ import { KIND } from "../types/gen/codes.ts";
 const workspace = JSON.parse(
   readFileSync(new URL("./workspace.json", import.meta.url), "utf8"),
 );
-const sqliteDir = new URL("../../../../docs/phat-trien/sqlite/", import.meta.url);
+const sqliteDir = new URL(
+  "../../../../docs/phat-trien/sqlite/",
+  import.meta.url,
+);
 const catalogUrl = new URL("danh_muc_ma.toml", sqliteDir);
 const workspaceDdlDir = new URL("workspace/", sqliteDir);
 const schemaDir = new URL("json/", sqliteDir);
@@ -336,7 +339,9 @@ function checkRoundFourReferences(data) {
 
   // Ràng buộc archive_op_id <-> lifecycle = archived và có dòng archive_op_items.
   const archiveItems = new Set(
-    data.archive_op_items.map(({ op_id, object_id }) => `${op_id}:${object_id}`),
+    data.archive_op_items.map(
+      ({ op_id, object_id }) => `${op_id}:${object_id}`,
+    ),
   );
   for (const obj of data.objects) {
     assert.equal(
@@ -365,7 +370,9 @@ function checkRoundFourReferences(data) {
     );
   }
   const levelPairs = new Set(
-    data.cal_levels.map(({ calendar_id, level_id }) => `${calendar_id}:${level_id}`),
+    data.cal_levels.map(
+      ({ calendar_id, level_id }) => `${calendar_id}:${level_id}`,
+    ),
   );
   for (const level of data.cal_levels) {
     assert.ok(
@@ -410,7 +417,10 @@ function checkRoundFourReferences(data) {
       `prop_answers.proposition_id: missing composite key`,
     );
     if (ans.answer_profile_id !== null) {
-      assert.equal(objectKinds.get(ans.answer_profile_id), ans.answer_profile_kind);
+      assert.equal(
+        objectKinds.get(ans.answer_profile_id),
+        ans.answer_profile_kind,
+      );
     }
   }
   for (const part of data.prop_participants) {
@@ -540,7 +550,9 @@ test("P-D07 closes all round-four references and matches calendar math", () => {
   checkSceneTimes(workspace);
 
   const marks = workspace.cal_scene_times.flatMap((row) =>
-    [row.start_mark, row.end_mark].filter(Boolean).map((raw) => JSON.parse(raw)),
+    [row.start_mark, row.end_mark]
+      .filter(Boolean)
+      .map((raw) => JSON.parse(raw)),
   );
   for (const region of workspace.cal_regions) {
     if (region.start_mark) marks.push(JSON.parse(region.start_mark));
@@ -609,7 +621,10 @@ test("P-D07 rejects a 1-minute drift in start_world_min and end_world_min", () =
 
 test("P-D07 uses registered catalog codes, valid timestamps and reused SQLite IDs", () => {
   const codes = loadCatalog();
-  const sql = readFileSync(new URL("du_lieu_mau/workspace.sql", sqliteDir), "utf8");
+  const sql = readFileSync(
+    new URL("du_lieu_mau/workspace.sql", sqliteDir),
+    "utf8",
+  );
 
   for (const { kind, owner_part } of workspace.objects) {
     assert.equal(KIND[kind], kind);

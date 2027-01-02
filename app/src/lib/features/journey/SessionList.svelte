@@ -113,14 +113,30 @@
     try {
       const result = await read(wanted);
       if (own === turn) {
-        // Tên bài đọc lỗi ở lượt trước được đọc lại cùng danh sách mới.
-        for (const [doc, found] of places)
-          if (found === "unread") places.delete(doc);
-        page = result;
+        show(result);
         await reveal();
       }
     } catch {
       if (own === turn) failed = true;
+    }
+  }
+
+  function show(result: SessionPage): void {
+    // Tên bài đọc lỗi ở lượt trước được đọc lại cùng danh sách mới.
+    for (const [doc, found] of places)
+      if (found === "unread") places.delete(doc);
+    page = result;
+  }
+
+  // Tab hiện ra lại: danh sách đang có đứng yên tới khi đọc xong, lượt đọc ngầm hỏng thì giữ nguyên (P-F51).
+  export async function refresh(): Promise<void> {
+    if (!page) return;
+    const own = ++turn;
+    try {
+      const result = await read(request);
+      if (own === turn) show(result);
+    } catch {
+      // Giữ danh sách đang có.
     }
   }
 
