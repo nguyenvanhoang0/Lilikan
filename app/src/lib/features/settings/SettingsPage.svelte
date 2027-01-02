@@ -4,6 +4,7 @@
   import {
     scopeKey,
     type BackupGeneration,
+    type JobReceipt,
   } from "../../bridge/backup-commands";
   import type {
     BackupJobStatus,
@@ -33,7 +34,6 @@
     failedState,
     middlePath,
     type BackupErrorAction,
-    type RestoredVault,
   } from "./backup-text";
   import { JobRun, type Job, type RestoreIntent } from "./job-run.svelte";
   import VaultList from "./VaultList.svelte";
@@ -133,7 +133,7 @@
   let restoreOpen = $state(false);
   // Nơi đặt kho mới tác giả đã chọn; chưa chọn thì gợi ý chỗ cạnh kho đang mở.
   let restoreParent = $state<string | null>(null);
-  let restored = $state.raw<RestoredVault | null>(null);
+  let restored = $state.raw<JobReceipt | null>(null);
   const besideVault = $derived.by(() => {
     const current = sample?.folder() ?? vaultFolder;
     return current === null ? null : parentFolder(current);
@@ -488,6 +488,7 @@
         : backup.vaultBackupRestore({
             package_directory: intent.directory,
             vault_folder: intent.folder,
+            include_later: intent.includeLater,
             op_id: opId,
           }),
     );
@@ -523,10 +524,7 @@
         void refresh();
       }
     } else if (status.phase === "done" && status.receipt?.vault_folder) {
-      restored = {
-        folder: status.receipt.vault_folder,
-        journal: status.receipt.journal ?? null,
-      };
+      restored = status.receipt;
       run.job = null;
     }
   }
@@ -771,7 +769,7 @@
                   <VaultList
                     source={vaults}
                     current={vaultFolder}
-                    added={restored?.folder ?? null}
+                  added={restored?.vault_folder ?? null}
                     {onopen}
                   />
                 {/if}
@@ -1206,16 +1204,24 @@
   bind:open={restoreOpen}
   generations={libraryRow.listing.generations}
   {unreadable}
-  {restored}
+  restored={restored?.vault_folder
+    ? { folder: restored.vault_folder, journal: restored.journal ?? null }
+    : null}
+  later={restored?.later ?? null}
   {backupDisabled}
   parent={restoreParent ?? besideVault}
   taken={vaults?.items.map((item) => item.vault_folder) ?? []}
   onchoose={chooseRestoreParent}
-  onrestore={(generation: BackupGeneration, folder: string) =>
+  onrestore={(
+    generation: BackupGeneration,
+    folder: string,
+    includeLater: boolean,
+  ) =>
     void submit({
       kind: "restore",
       directory: generation.directory,
       folder,
+      includeLater,
     })}
   onbackup={() => beginBackup(libraryRow)}
   {onopen}

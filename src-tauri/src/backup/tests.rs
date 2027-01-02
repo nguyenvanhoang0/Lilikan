@@ -134,7 +134,7 @@ fn cancels_the_index_job_from_restore_receipt_and_keeps_registered_data() {
         vault_folder: &destination,
         staging_root: &staging,
     };
-    let error = restore_then_search(&request, &RejectRegistration, |_| {
+    let error = restore_then_search(&request, &[], &RejectRegistration, |_| {
         panic!("Search was started before registration");
     })
     .unwrap_err();
@@ -144,7 +144,7 @@ fn cancels_the_index_job_from_restore_receipt_and_keeps_registered_data() {
     );
     assert!(registry.registered_job(request.job_id).unwrap().is_none());
 
-    let error = restore_then_search(&request, &registry, |vault_id| {
+    let error = restore_then_search(&request, &[], &registry, |vault_id| {
         let job = registry.registered_job(request.job_id).unwrap().unwrap();
         assert_eq!(job.vault_id, vault_id);
         assert!(job.vault_folder.is_some());
@@ -193,7 +193,8 @@ fn cancels_the_index_job_from_restore_receipt_and_keeps_registered_data() {
     );
     assert!(search_status(&vault).unwrap().updating);
 
-    let (repeated, repeated_search) = restore_then_search(&request, &registry, launch).unwrap();
+    let (repeated, repeated_search) =
+        restore_then_search(&request, &[], &registry, launch).unwrap();
     assert_eq!(repeated.vault_id, vault_id);
     assert_eq!(repeated_search, Some(job));
     let rebuild_count = vault
@@ -356,6 +357,7 @@ fn a_restored_vault_without_its_index_is_not_a_failed_restore() {
             let places = Places {
                 data: &data,
                 source: &package,
+                include_later: false,
                 destination: &destination,
             };
             let error = restore(&places, None, &jobs, job, &reporter).unwrap_err();

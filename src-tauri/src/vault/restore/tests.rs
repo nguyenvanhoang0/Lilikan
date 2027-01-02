@@ -6,7 +6,9 @@ use lilikan_core::foundation::n1_vault::{
         CaptureRequest, CodecRegistry, HistoryPolicy, PackageScope, RestoreCodecRegistry,
         capture_package,
     },
-    rebuild::{RestoreVaultRequest, vault_backup_restore},
+    rebuild::{
+        NewerPackages, RestoreVaultRequest, vault_backup_restore, vault_backup_restore_latest,
+    },
 };
 
 use super::*;
@@ -41,6 +43,90 @@ impl RestoreRegistry for InterruptPublish<'_> {
         }
         self.tripped.set(true);
         Err(AppError::new("internal.bug").with_detail("Interrupted at publish"))
+    }
+}
+
+// Ca 8 P-G72: ngắt lúc đang dựng, hay sau khi kho đã vào sổ, khi có gói Truyện mới hơn.
+#[test]
+fn an_interrupted_restore_with_later_packages_ends_with_one_vault() {
+    use lilikan_core::foundation::n2_library::{LibStoryCreateReq, lib_story_create};
+
+    for after_commit in [false, true] {
+        let root = tempfile::tempdir().unwrap();
+        let [data, directory, source_folder, packages] =
+            ["data", "vault-folder", "source", "packages"].map(|name| root.path().join(name));
+        for folder in [&directory, &source_folder, &packages] {
+            fs::create_dir(folder).unwrap();
+        }
+        let (vault, _) = vault_open(VaultOpenReq {
+            op_id: lilikan_core::common::id::OpId::new(),
+            workspace_directory: utf8(&root.path().join("source-workspace")).unwrap(),
+            vault_folder: Some(utf8(&source_folder).unwrap()),
+        })
+        .unwrap();
+        let capture = |scope| {
+            let request = CaptureRequest {
+                destination: &packages,
+                job_id: Uuid::new_v4(),
+                scope,
+                history: HistoryPolicy::Full,
+                policy_version: 1,
+                config_version: 1,
+            };
+            let codecs = CodecRegistry::default();
+            capture_package(&vault, &request, &codecs, || false)
+                .unwrap()
+                .directory
+        };
+        let library = capture(PackageScope::Library);
+        let op_id = lilikan_core::common::id::OpId::new();
+        let story = lib_story_create(&vault, LibStoryCreateReq { op_id }, 2)
+            .unwrap()
+            .story_id;
+        let scope = PackageScope::Story(story.0);
+        let newer = [NewerPackages {
+            scope,
+            generations: vec![capture(scope)],
+        }];
+
+        let registry = RegistryRestore(&data);
+        let staging = registry.staging_root();
+        let job_id = Uuid::new_v4();
+        let request = RestoreVaultRequest {
+            job_id,
+            package_directory: &library,
+            vault_folder: &directory,
+            staging_root: &staging,
+        };
+        let interrupt = InterruptPublish {
+            registry,
+            after_commit,
+            tripped: std::cell::Cell::new(false),
+        };
+        let codecs = RestoreCodecRegistry::default();
+        vault_backup_restore_latest(&request, &newer, &codecs, &interrupt).unwrap_err();
+        assert!(interrupt.tripped.get());
+        let vaults = |data| Registry::peek(data).unwrap().file.vaults.len();
+        assert_eq!(vaults(&data), usize::from(after_commit));
+        if !after_commit {
+            // Tệp dựng dở còn lại khi app bị tắt ngang: lượt sau dựng lại từ đầu.
+            fs::write(
+                staging.join(job_id.to_string()).join("workspace.sqlite3"),
+                "x",
+            )
+            .unwrap();
+        }
+
+        let registry = RegistryRestore(&data);
+        vault_backup_restore_latest(&request, &newer, &codecs, &registry).unwrap();
+        assert_eq!(vaults(&data), 1);
+        let job = registry.registered_job(job_id).unwrap().unwrap();
+        assert_eq!(job.later.merged.len(), 1);
+        assert!(job.later.skipped.is_empty());
+        let restored = Vault::open(registry.workspace(job.vault_id)).unwrap();
+        let clock = SystemClock::default();
+        Backup::new(&restored, &clock).scope_title(scope).unwrap();
+        assert!(!staging.join(job_id.to_string()).exists());
     }
 }
 

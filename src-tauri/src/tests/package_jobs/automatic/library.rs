@@ -623,7 +623,10 @@ fn closing_stops_the_library_backup_and_the_next_opening_repeats_it() {
 
     desk.switch(&root.path().join("vault"));
     assert_eq!(desk.library_policies().len(), 1);
-    assert_eq!(desk.list(json!({"kind": "library"}))["generations"], before);
+    // Gói Truyện của lượt vừa bị ngắt đã xong, nên thế hệ cũ nay có thêm `later` (P-G72).
+    let mut kept = desk.list(json!({"kind": "library"}))["generations"].clone();
+    kept[0].as_object_mut().unwrap().remove("later");
+    assert_eq!(kept, before);
     desk.report("opened");
     desk.wait_idle();
     assert_eq!(desk.library_policies(), ["session_end", "catch_up"]);

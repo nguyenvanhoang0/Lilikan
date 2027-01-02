@@ -7,16 +7,17 @@ pub(crate) use manual::VaultBackupGeneration;
 use std::{num::NonZeroU32, path::Path, time::Instant};
 
 use lilikan_core::{
-    common::{error::AppError, id::OpId},
+    common::{clock::SystemClock, error::AppError, id::OpId},
     foundation::{
         n1_vault::{
-            backup::package_directory,
+            backup::{newer_packages, package_directory},
             jobs::{JobBatch, JobPhase, JobRequest, JobStatus},
             package::{
                 CodecRegistry, PackageCodec, PackageDiagnostic, RestoreCodec, RestoreCodecRegistry,
             },
             rebuild::{
-                self, RebuildFolderRequest, RestoreRegistry, RestoreVaultRequest, RestoredVault,
+                self, NewerPackages, RebuildFolderRequest, RestoreRegistry, RestoreVaultRequest,
+                RestoredVault,
             },
             storage::Vault,
         },
@@ -98,6 +99,10 @@ pub(crate) struct VaultBackupRestoreReq {
     op_id: OpId,
     package_directory: Option<String>,
     vault_folder: Option<String>,
+    /// Lấy cả gói Truyện, bản thảo rời sao lưu sau bản này ở cùng thư mục (P-G72).
+    #[serde(default)]
+    #[cfg_attr(test, ts(optional, as = "Option<bool>"))]
+    include_later: bool,
 }
 
 #[derive(Serialize)]
@@ -126,7 +131,12 @@ pub(crate) fn vault_backup_restore(
     let source = package_directory(source);
     let job_id = req.op_id.0;
     let data = state.data_directory().clone();
-    let identity = json!(["vault_backup_restore", source, destination]);
+    let identity = json!([
+        "vault_backup_restore",
+        source,
+        destination,
+        req.include_later
+    ]);
     // Lượt đầu trả ID ngay. Khi gửi lại, có thể đã có chẩn đoán từ lần hoàn tất trước.
     let diagnostic = state.jobs.restore_diagnostic(job_id)?;
     let jobs = state.jobs.clone();
@@ -152,6 +162,7 @@ pub(crate) fn vault_backup_restore(
             let places = Places {
                 data: &data,
                 source: &source,
+                include_later: req.include_later,
                 destination: &destination,
             };
             restore(&places, current, &jobs, job_id, &reporter)
@@ -164,6 +175,8 @@ pub(crate) fn vault_backup_restore(
 struct Places<'a> {
     data: &'a Path,
     source: &'a Path,
+    /// Lấy cả phần viết sau bản đã chọn (P-G72).
+    include_later: bool,
     destination: &'a Path,
 }
 
@@ -215,6 +228,11 @@ fn run_restore(
             AppError::new("internal.bug").with_detail("Restored vault has no registry receipt")
         })
     };
+    let newer = if places.include_later {
+        newer_packages(places.source, &SystemClock::default())?
+    } else {
+        Vec::new()
+    };
     // Nơi sao lưu cũ của máy: kho dựng lại đã giữ nguyên, kho mới thì tác giả chọn có dùng tiếp không.
     let mut backup_destination = None;
     let mut settings_lost = false;
@@ -225,6 +243,7 @@ fn run_restore(
             vault_folder: places.destination,
             staging_root: &registry.staging_root(),
         },
+        &newer,
         &registry,
         |vault_id| {
             *published = true;
@@ -270,6 +289,7 @@ fn run_restore(
             "settings_lost": settings_lost,
             "replaced": job.replacement.is_some(),
             "old_copy_kept": job.old_copy_kept,
+            "later": job.later.receipt(&registry.workspace(restored.vault_id)),
             // Trống: lượt do bản app cũ làm, chưa biết nhật ký có về không.
             "journal": job.journal,
         })),
@@ -278,10 +298,12 @@ fn run_restore(
 
 fn restore_then_search(
     request: &RestoreVaultRequest<'_>,
+    newer: &[NewerPackages],
     registry: &dyn RestoreRegistry,
     start_search: impl FnOnce(Uuid) -> Result<Option<Uuid>, AppError>,
 ) -> Result<(RestoredVault, Option<Uuid>), AppError> {
-    let restored = rebuild::vault_backup_restore(request, &package_codecs()?.1, registry)?;
+    let restored =
+        rebuild::vault_backup_restore_latest(request, newer, &package_codecs()?.1, registry)?;
     let search_job_id = start_search(restored.vault_id)?;
     Ok((restored, search_job_id))
 }

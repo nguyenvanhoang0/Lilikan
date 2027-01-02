@@ -1,12 +1,12 @@
 use std::{
     fs::{self, File, OpenOptions},
     io::Read,
-    path::Path,
+    path::{Path, PathBuf},
 };
 
 use super::super::{
     file_errors::{with_file_retry, write_chunk_at},
-    package::{CapturedPackage, StagingIo},
+    package::{CapturedPackage, PackageFile, StagingIo},
 };
 use crate::common::{clock::Clock, error::AppError};
 
@@ -79,16 +79,13 @@ fn copy_file(
     with_file_retry(clock, || destination.sync_all())
 }
 
+/// Chép từng ảnh từ đúng thư mục gói có nó: bộ đã ghép có thể lấy ảnh ở nhiều gói.
 pub(super) fn restore_assets(
-    source: &Path,
+    assets: &[(PathBuf, PackageFile)],
     stage: &Path,
-    manifest: &super::super::package::PackageManifest,
     clock: &dyn Clock,
 ) -> Result<(), AppError> {
-    for entry in &manifest.files {
-        if entry.kind != super::super::package::PackageFileKind::Asset {
-            continue;
-        }
+    for (source, entry) in assets {
         let destination = stage.join(&entry.path);
         if let Some(parent) = destination.parent() {
             with_file_retry(clock, || fs::create_dir_all(parent))?;

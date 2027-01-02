@@ -52,7 +52,7 @@ pub(super) struct Generation {
 }
 
 impl Generation {
-    fn from_name(name: &str) -> Option<Self> {
+    pub(super) fn from_name(name: &str) -> Option<Self> {
         let (number, id) = name.split_once('-')?;
         let generation = Self {
             number: number.parse().ok()?,
@@ -380,13 +380,15 @@ pub(super) fn peek_generation(
                 journal: journal_state(path, &info, io).unwrap_or(GenerationJournal::Damaged),
             },
             story_count: info.story_count,
+            later: None,
         })),
         Err(error) if error.code == "internal.bug" => Err(error),
         Err(error) => Ok(Peeked::Unreadable(error)),
     }
 }
 
-fn peek_manifest(
+/// Phần của `peek_generation` không mở tệp nhật ký, cho nơi chỉ cần số mốc.
+pub(super) fn peek_manifest(
     path: &Path,
     generation: Generation,
     vault_id: Uuid,

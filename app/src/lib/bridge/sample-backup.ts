@@ -10,6 +10,7 @@ import type {
   BackupSettings,
   BackupStory,
   JobSubmission,
+  LaterOutcome,
 } from "./backup-commands";
 import type { AppError } from "../types/gen/AppError";
 import type { OpId } from "../types/gen/OpId";
@@ -39,6 +40,9 @@ export interface BackupSampleOptions {
   sameDrive?: boolean;
   // Mở app khi chưa có kho nào; thư mục tác giả chọn có đúng thứ này (P-E71).
   found?: VaultFolderBackup["kind"] | "registered";
+  // Hai Truyện đầu được sao lưu sau mọi gói cả kho. `damaged`: gói mới nhất của cả hai hỏng, chỉ Truyện
+  // đầu còn gói liền trước để lấy (P-G72).
+  later?: "taken" | "damaged";
   // Bản làm việc của kho lần trước đã hỏng hoặc đang bị giữ (P-G11).
   // «chapter»: kho vẫn mở được, đọc Chương mới báo hỏng.
   workspace?: "damaged" | "busy" | "chapter";
@@ -58,6 +62,7 @@ const FOUND_KINDS = [
   "none",
 ] as const;
 
+const LATER_KINDS = ["taken", "damaged"] as const;
 const WORKSPACES = ["damaged", "busy", "chapter"] as const;
 
 export function backupSampleOptions(
@@ -68,6 +73,7 @@ export function backupSampleOptions(
   const found = params.get("backup-found");
   const workspace = params.get("backup-workspace");
   const vault = params.get("backup-vault");
+  const later = params.get("backup-later");
   return {
     generations:
       count !== null && /^\d$/.test(count)
@@ -83,6 +89,7 @@ export function backupSampleOptions(
     vault: VAULT_PROBLEMS.find((problem) => problem === vault),
     sameDrive: params.get("backup-same-drive") === "1",
     found: FOUND_KINDS.find((kind) => kind === found),
+    later: LATER_KINDS.find((kind) => kind === later),
     workspace: WORKSPACES.find((kind) => kind === workspace),
   };
 }
@@ -326,10 +333,9 @@ export function sampleBackup(
 
   const libraryIn = (count: number) => ({
     kind: "library" as const,
-    generations: seed(count).map((entry) => ({
-      ...entry,
-      story_count: stories().length,
-    })),
+    generations: seed(count)
+      .map(withLater(DEFAULT_DESTINATION))
+      .map((entry) => ({ ...entry, story_count: stories().length })),
     newer_unreadable: false,
     other_vaults: false,
     registered_folder: null,
@@ -358,6 +364,75 @@ export function sampleBackup(
       ),
     );
     if (story) listings.set(story.id, covered(seed(1, place), "pending"));
+    if (options.later)
+      for (const [index, { id }] of stories().slice(0, 2).entries()) {
+        // Gói hỏng không đọc được kê khai nên danh sách của lõi cũng không có nó.
+        if (options.later === "damaged" && index === 1) continue;
+        const evening = fixtureTime + (index + 1) * 3_600_000;
+        const next = generation(420 + index, evening, `evening-${id}`, place);
+        const before = listings.get(id)?.generations ?? [];
+        listings.set(id, covered([next, ...before], "up_to_date"));
+      }
+  }
+
+  // Như lõi: gói mới nhất của từng phạm vi khác ở cùng nơi lưu, chỉ tính gói chụp sau `commit`.
+  function laterParts(place: string, commit: number) {
+    return [...(destinations.get(place) ?? [])].flatMap(([id, listing]) => {
+      const newest = listing.generations[0];
+      return id !== "library" && newest && newest.commit_seq > commit
+        ? [{ id, newest }]
+        : [];
+    });
+  }
+
+  function withLater(place: string) {
+    return (entry: BackupGeneration): BackupGeneration => {
+      const parts = laterParts(place, entry.commit_seq);
+      if (parts.length === 0) return entry;
+      const known = new Set(stories().map(({ id }) => id));
+      const count = parts.filter(({ id }) => known.has(id)).length;
+      const last = parts.reduce((left, right) =>
+        right.newest.commit_seq > left.newest.commit_seq ? right : left,
+      );
+      return {
+        ...entry,
+        later: {
+          stories: count,
+          library_items: parts.length - count,
+          latest_utc_ms: last.newest.published_utc_ms,
+        },
+      };
+    };
+  }
+
+  function laterOutcome(place: string, commit: number): LaterOutcome {
+    const titled = (id: string) => {
+      const found = stories().find((item) => item.id === id);
+      const kind = found ? ("story" as const) : ("library_item" as const);
+      return { scope: { kind, id }, title: found?.title || null };
+    };
+    const lost = options.later === "damaged" ? stories().slice(1, 2) : [];
+    return {
+      merged: laterParts(place, commit).map(({ id, newest }) => ({
+        ...titled(id),
+        created_utc_ms: newest.published_utc_ms,
+        fell_back: options.later === "damaged" && id === stories()[0]?.id,
+      })),
+      skipped: lost.map(({ id }) => ({
+        ...titled(id),
+        error_code: "io.unreadable",
+      })),
+    };
+  }
+
+  // Mốc tăng chung cho cả kho, nên gói chụp sau luôn có mốc lớn hơn mọi gói trước.
+  function nextCommit(): number {
+    const taken = [...destinations.values()].flatMap((listings) =>
+      [...listings.values()].flatMap(({ generations }) =>
+        generations.map((entry) => entry.commit_seq),
+      ),
+    );
+    return Math.max(0, ...taken) + 1;
   }
 
   function queue(
@@ -436,13 +511,18 @@ export function sampleBackup(
       const listings = place === null ? undefined : destinations.get(place);
       const failure =
         unavailable === "missing" ? undefined : firstFailure(scope, path);
+      const listing = listings?.get(scopeKey(scope)) ?? MISSING_BACKUP;
       return Promise.resolve({
         destination: path,
         follows_vault: follows,
         same_drive: path === null ? null : options.sameDrive === true,
         unavailable,
         vault_folder_unavailable: vaultProblem(),
-        ...(listings?.get(scopeKey(scope)) ?? MISSING_BACKUP),
+        ...listing,
+        generations:
+          scope.kind === "library" && place !== null
+            ? listing.generations.map(withLater(place))
+            : listing.generations,
         failure: failure
           ? { scope: failure.scope, title: failure.title, error: failure.error }
           : null,
@@ -490,11 +570,7 @@ export function sampleBackup(
             record(scope, title, failure);
             return { error: failure };
           }
-          const next = generation(
-            (original.coverage?.commit_seq ?? 0) + 1,
-            Date.now(),
-            op_id,
-          );
+          const next = generation(nextCommit(), Date.now(), op_id);
           next.directory = `${path}\\${op_id}`;
           listings.set(
             key,
@@ -511,7 +587,12 @@ export function sampleBackup(
         () => listings.set(key, { ...original, state: "pending" }),
       );
     },
-    vaultBackupRestore({ op_id, package_directory, vault_folder }) {
+    vaultBackupRestore({
+      op_id,
+      package_directory,
+      vault_folder,
+      include_later = false,
+    }) {
       const prior = submissions.get(op_id);
       if (prior) return Promise.resolve(prior);
       if (vault_folder !== null) checkDestination(vault_folder);
@@ -538,6 +619,13 @@ export function sampleBackup(
             return { error: error("conflict.state", refusal, "vault_folder") };
           if (selected === undefined || options.corrupt)
             return { error: error("io.unreadable") };
+          const place = package_directory.slice(
+            0,
+            package_directory.lastIndexOf("\\"),
+          );
+          const later = include_later
+            ? laterOutcome(place, selected.commit_seq)
+            : { merged: [], skipped: [] };
           if (replaced) {
             workspace = undefined;
             return {
@@ -547,6 +635,7 @@ export function sampleBackup(
                 settings_lost: false,
                 replaced,
                 old_copy_kept: true,
+                later,
                 // Nhật ký tại máy còn nguyên nên được giữ.
                 journal: "restored",
               },
@@ -575,6 +664,7 @@ export function sampleBackup(
               settings_lost: false,
               replaced: false,
               old_copy_kept: false,
+              later,
               journal:
                 selected.journal.status === "present"
                   ? "restored"
@@ -739,11 +829,7 @@ export function sampleBackup(
           key,
           covered(
             [
-              generation(
-                (original.coverage?.commit_seq ?? 0) + 1,
-                at,
-                `automatic-${key}-${at}`,
-              ),
+              generation(nextCommit(), at, `automatic-${key}-${at}`),
               ...original.generations,
             ],
             "up_to_date",

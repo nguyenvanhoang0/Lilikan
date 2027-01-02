@@ -63,10 +63,13 @@ fn reused_counter(marker: bool) {
     fs::create_dir(&staging).unwrap();
     // Thư mục có gói cũ không nhận kho mới (P-G43); các lượt sao lưu dưới vẫn ghi vào thư mục đó.
     let folder = f._directory.0.join("restored-folder");
+    // Phục hồi từ bản chép đứng rời: lượt dựng không thấy nơi sao lưu cũ nên mốc mới được lặp lại (P-G72, ca 6b).
+    let package = f._directory.0.join("loose");
+    super::super::discovery::copy_tree(&full.package_directory(), &package);
     vault_backup_restore(
         &RestoreVaultRequest {
             job_id: Uuid::new_v4(),
-            package_directory: &full.package_directory(),
+            package_directory: &package,
             vault_folder: &folder,
             staging_root: &staging,
         },

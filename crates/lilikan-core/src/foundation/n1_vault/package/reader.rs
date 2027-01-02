@@ -418,39 +418,14 @@ fn read_package(
             ));
         }
     }
-    let identities = identity::verify(&records).map_err(ReadError::Invalid)?;
-    let mut bindings = None;
-    for (row, codec) in records.iter().zip(&record_codecs) {
-        let Some(codec) = codec else { continue };
-        for &fields in readers.anchor_bindings(codec, row) {
-            let index = bindings.get_or_insert_with(|| {
-                bindings::Bindings::collect(
-                    records
-                        .iter()
-                        .zip(&record_codecs)
-                        .filter_map(|(row, name)| name.is_none().then_some(row)),
-                )
-            });
-            index.check(codec, row, fields)?;
-        }
-        for &(path, kind) in readers.reference_targets(codec, row) {
-            super::super::import::reference_path::visit(row, path, &mut |value| {
-                let found = value
-                    .as_str()
-                    .and_then(|id| uuid::Uuid::parse_str(id).ok())
-                    .is_some_and(|id| identities.contains(&(kind, id)));
-                if value.is_null() || found {
-                    Ok(())
-                } else {
-                    Err(ReadError::invalid(
-                        codec,
-                        format!("Missing reference {path} to {kind}: {value}"),
-                    ))
-                }
-            })?;
-        }
-    }
-    references::verify(&manifest, &records, &content, &assets).map_err(ReadError::Invalid)?;
+    verify_records(
+        &manifest,
+        &readers,
+        &records,
+        &record_codecs,
+        &content,
+        &assets,
+    )?;
     let mut module_records = BTreeMap::<String, Vec<Value>>::new();
     if matches!(readers, Readers::Restore(_)) {
         for (record, codec) in std::mem::take(&mut records).into_iter().zip(record_codecs) {
@@ -481,6 +456,101 @@ fn read_package(
         module_records,
         revision_order,
     })
+}
+
+/// Kiểm ID trùng, neo, tham chiếu và nhóm Lưu trữ trên cả bộ bản ghi, không đọc tệp.
+fn verify_records(
+    manifest: &PackageManifest,
+    readers: &Readers<'_, '_>,
+    records: &[Value],
+    record_codecs: &[Option<&str>],
+    content: &DecodedContent<'_>,
+    assets: &BTreeSet<&str>,
+) -> Result<(), ReadError> {
+    let identities = identity::verify(records).map_err(ReadError::Invalid)?;
+    let mut bindings = None;
+    for (row, codec) in records.iter().zip(record_codecs) {
+        let Some(codec) = codec else { continue };
+        for &fields in readers.anchor_bindings(codec, row) {
+            let index = bindings.get_or_insert_with(|| {
+                bindings::Bindings::collect(
+                    records
+                        .iter()
+                        .zip(record_codecs)
+                        .filter_map(|(row, name)| name.is_none().then_some(row)),
+                )
+            });
+            index.check(codec, row, fields)?;
+        }
+        for &(path, kind) in readers.reference_targets(codec, row) {
+            super::super::import::reference_path::visit(row, path, &mut |value| {
+                let found = value
+                    .as_str()
+                    .and_then(|id| uuid::Uuid::parse_str(id).ok())
+                    .is_some_and(|id| identities.contains(&(kind, id)));
+                if value.is_null() || found {
+                    Ok(())
+                } else {
+                    Err(ReadError::invalid(
+                        codec,
+                        format!("Missing reference {path} to {kind}: {value}"),
+                    ))
+                }
+            })?;
+        }
+    }
+    references::verify(manifest, records, content, assets).map_err(ReadError::Invalid)
+}
+
+/// Bộ bản ghi ghép từ nhiều gói phải qua đúng phép kiểm của một gói đọc từ đĩa (P-G72).
+/// Sai trả `io.unreadable`; đúng thì trả lại bộ đó kèm thứ tự mốc đã tính.
+pub(in crate::foundation::n1_vault) fn verify_merged_package(
+    mut merged: RestorePackage,
+    codecs: &RestoreCodecRegistry<'_>,
+) -> Result<RestorePackage, AppError> {
+    let mut records = std::mem::take(&mut merged.package.records);
+    let mut record_codecs = vec![None; records.len()];
+    for (name, group) in &mut merged.module_records {
+        records.append(group);
+        record_codecs.resize(records.len(), Some(name.as_str()));
+    }
+    let content: DecodedContent<'_> = std::mem::take(&mut merged.package.content)
+        .into_iter()
+        .map(|(key, tree)| (key, (tree, "content/")))
+        .collect();
+    let assets = merged
+        .package
+        .manifest
+        .files
+        .iter()
+        .filter(|entry| entry.kind == PackageFileKind::Asset)
+        .map(|entry| entry.sha256.as_str())
+        .collect();
+    verify_records(
+        &merged.package.manifest,
+        &Readers::Restore(codecs),
+        &records,
+        &record_codecs,
+        &content,
+        &assets,
+    )
+    .map_err(ReadError::into_app_error)?;
+    let mut core = Vec::new();
+    let mut modules = BTreeMap::<String, Vec<Value>>::new();
+    for (record, codec) in records.into_iter().zip(record_codecs) {
+        match codec {
+            Some(name) => modules.entry(name.to_owned()).or_default().push(record),
+            None => core.push(record),
+        }
+    }
+    merged.revision_order = super::revision_order::RevisionOrder::read(&core)?;
+    merged.package.records = core;
+    merged.module_records = modules;
+    merged.package.content = content
+        .into_iter()
+        .map(|(key, (tree, _))| (key, tree))
+        .collect();
+    Ok(merged)
 }
 
 fn verify_batch<'a>(

@@ -99,6 +99,7 @@ mod package_export;
 mod package_jobs;
 mod relation;
 mod restore_journal;
+mod restore_later;
 mod resume_archive;
 mod search;
 mod search_sources;
