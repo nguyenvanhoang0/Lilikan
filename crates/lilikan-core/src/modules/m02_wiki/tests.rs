@@ -19,6 +19,7 @@ mod catalog;
 mod definition;
 mod field_suggestions;
 mod lifecycle;
+mod merge_fields;
 mod migration;
 mod placement;
 mod profile;

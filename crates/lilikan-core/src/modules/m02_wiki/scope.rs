@@ -1,6 +1,8 @@
 //! Tham chiếu Wiki Dùng chung. Chỉ N2 ghi quan hệ.
 use super::{
-    PROFILE_KIND, invalid, lifecycle::resolve_profile_in, require_wiki_enabled, scope_target,
+    PROFILE_KIND, invalid,
+    lifecycle::{NOT_COPIED, resolve_profile_in},
+    require_wiki_enabled, scope_target,
 };
 use crate::{
     common::{
@@ -145,7 +147,7 @@ pub(super) fn list_using_stories(
 
 fn count_uses(c: &Connection, story: Uuid, current: Uuid) -> Result<(i64, i64), AppError> {
     Ok(c.query_row(
-        &format!("{TARGETS} {USAGE}"),
+        &format!("{TARGETS} {}", usage()),
         params![story.as_bytes(), current.as_bytes()],
         |r| Ok((r.get(0)?, r.get(1)?)),
     )?)
@@ -159,7 +161,9 @@ pub(super) const TARGETS: &str = "WITH RECURSIVE targets(id) AS (
 
 // Chọn quyết định mới nhất trước khi kiểm xác nhận như linked_profiles.
 // Hồ sơ Lưu trữ có thể khôi phục nên vẫn giữ chỗ dùng.
-const USAGE: &str = "SELECT (SELECT count(*) FROM contexts c
+fn usage() -> String {
+    format!(
+        "SELECT (SELECT count(*) FROM contexts c
      JOIN text_anchors a ON a.context_id = c.context_id
      JOIN anchor_revisions b ON b.anchor_id = a.anchor_id
      AND b.binding_no = a.current_binding_no
@@ -170,4 +174,6 @@ const USAGE: &str = "SELECT (SELECT count(*) FROM contexts c
      AND d.context_id = a.context_id AND d.binding_no<=a.current_binding_no)),
      (SELECT count(*) FROM wiki_attribute_refs r JOIN wiki_attributes a USING(attribute_id)
      JOIN objects o ON a.profile_id = o.object_id WHERE o.owner_scope_id = ?1
-     AND o.lifecycle<>'purged_stub' AND r.target_id IN targets)";
+     AND o.lifecycle<>'purged_stub' AND r.target_id IN targets AND {NOT_COPIED})"
+    )
+}

@@ -417,6 +417,7 @@
       profile={read.profile}
       {merger}
       onmovedto={replaceWithProfile}
+      onkept={() => screen?.focusHeading()}
       onclosed={(unsure: boolean) => {
         dialog = undefined;
         // Hồ sơ đang mở có thể đã gộp đi, nên đọc lại cả trang.

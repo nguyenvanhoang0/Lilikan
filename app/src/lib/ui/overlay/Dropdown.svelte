@@ -84,7 +84,7 @@
   }
 
   function choose(option: ChoiceOption | undefined): void {
-    if (!option) return;
+    if (!option || option.disabled) return;
     if (option.value !== value) {
       value = option.value;
       onchange?.(option.value);
@@ -218,6 +218,7 @@
         id={optionId(index)}
         role="option"
         aria-selected={option.value === value}
+        aria-disabled={option.disabled || undefined}
         class:active={index === active}
         class:indented={option.indented}
         data-overlay-active={index === active ? "" : undefined}
@@ -345,6 +346,11 @@
     border-right: var(--focus-ring-width) solid transparent;
     border-bottom: var(--focus-ring-width) solid transparent;
     transform: rotate(45deg);
+  }
+
+  li[aria-disabled="true"] {
+    opacity: 0.6;
+    cursor: default;
   }
 
   li[aria-selected="true"] {

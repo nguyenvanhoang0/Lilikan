@@ -114,7 +114,9 @@ impl Case {
             .unwrap()
     }
     fn commit(&self, a: usize, b: usize, op: OpId, stamp: &str) -> Result<MergeOutcome, AppError> {
-        self.hooked(|hooks| merge_previewed(&self.v, op, self.p[a], self.p[b], stamp, 5, hooks))
+        self.hooked(|hooks| {
+            merge_previewed(&self.v, op, self.p[a], self.p[b], stamp, &[], 5, hooks)
+        })
     }
     /// Xem trước rồi gộp ngay.
     fn join(&self, a: usize, b: usize) -> MergeOutcome {
@@ -387,6 +389,94 @@ fn rows_that_stay_behind_are_not_counted() {
     assert_eq!(f.owner(moved), f.p_relation_kept(r));
     // Một dữ kiện hồ sơ đã gỡ và một dữ kiện quan hệ.
     assert_eq!(parts["m07_moc"].as_array().unwrap().len(), 2);
+}
+
+// P-K22 ca 6c: đích chưa có loại nhận loại của nguồn trước, nên kỹ năng theo về đủ.
+#[test]
+fn skills_follow_the_type_the_destination_gains() {
+    let f = Case::reviewed_for_preview();
+    f.exec(
+        "DELETE FROM wiki_profile_types WHERE profile_id=?",
+        [f.p[1].as_bytes()],
+    );
+    let learned = |who: usize| {
+        f.number(
+            "SELECT count(*) FROM rel_skill_learned WHERE learner_id=?",
+            [f.p[who].as_bytes()],
+        )
+    };
+    let before = (learned(0), learned(1));
+    let seen = f.preview(0, 1);
+    assert_eq!(seen.totals.counts.learned_skills, 1);
+    let done = f.join(0, 1);
+    assert_eq!(done.totals.counts, seen.totals.counts);
+    assert_eq!((learned(0), learned(1)), (before.0 - 1, before.1 + 1));
+    f.unjoin(done.merge_id).unwrap();
+    assert_eq!((learned(0), learned(1)), before);
+    assert_eq!(f.preview(0, 1), seen);
+}
+
+// P-K22: dữ kiện theo mốc dùng trường lượt gộp tạo ra thì hoàn tác không gỡ trường đó.
+#[test]
+fn a_fact_keeps_the_field_a_merge_created() {
+    for recorded in [false, true] {
+        let f = Case::new();
+        f.section(0, "overview");
+        f.section(1, "overview");
+        let scar = NewDefinition {
+            code: "scar",
+            name: "Dấu vết",
+            kind: ValueKind::Text,
+            unit: None,
+            time_varying: false,
+            sort: 0,
+        };
+        create_definition(&f.v, f.s.0, &scar, &[], 2).unwrap();
+        for (who, value) in [(0, "cụt ngón út"), (1, "sẹo ở cằm")] {
+            let request = SetAttribute {
+                id: Uuid::new_v4(),
+                profile_id: f.p[who],
+                section_code: "overview",
+                attribute_code: "scar",
+                position: 0,
+                value: &AttributeValue::Text(value.into()),
+            };
+            set_attribute(&f.v, &request, 4).unwrap();
+        }
+        let choice = MergeChoice {
+            field: MergeField::Attribute {
+                section_code: "overview".into(),
+                attribute_code: "scar".into(),
+            },
+            pick: MergePick::Both,
+        };
+        let stamp = f.preview(0, 1).stamp;
+        let merge = f
+            .hooked(|hooks| {
+                let (from, to) = (f.p[0], f.p[1]);
+                merge_previewed(&f.v, OpId::new(), from, to, &stamp, &[choice], 5, hooks)
+            })
+            .unwrap()
+            .merge_id;
+        let code = f.log(merge)["profile"]["created_fields"][0]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        if recorded {
+            let code: &'static str = code.clone().leak();
+            f.facts(1, |mut facts| {
+                facts.attribute_code = code;
+                let from = facts::Bound::Chapter(f.ch[5]);
+                facts.record_from(OpId::new(), A, from, 6).unwrap();
+            });
+        }
+        f.unjoin(merge).unwrap();
+        let left = f.number(
+            "SELECT count(*) FROM wiki_attribute_defs WHERE attribute_code=?",
+            [&code],
+        );
+        assert_eq!(left, u32::from(recorded));
+    }
 }
 
 impl Case {
@@ -801,7 +891,8 @@ fn sides_and_warning_signs() {
     assert_eq!(seen.fields_left, 0);
     let turned = f.preview(1, 0);
     assert_eq!(sides(&turned), [(1, 3), (0, 1)]);
-    assert_eq!(turned.fields_left, 1);
+    // P-K22: trường sang đích hoặc chờ chọn, không còn trường nào ở lại.
+    assert_eq!((turned.fields_left, turned.added.len()), (0, 1));
 
     // «Ông lái đò» và «Lão Lục» không chung từ nào, và chưa có quan hệ.
     assert!(seen.unrelated && seen.no_shared_word);

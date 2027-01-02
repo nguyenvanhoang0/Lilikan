@@ -181,6 +181,8 @@ fn merge_moves_exactly_the_logged_positions_and_emits_one_event() {
     expected["parts"] = json!({});
     expected["order"] = json!([]);
     expected["needs_review"] = json!([]);
+    // P-K22: nguồn là nhân vật, đích chưa có loại.
+    expected["profile"] = json!({"added_types": ["character"]});
     let mut log = serde_json::from_str::<Value>(&log).unwrap();
     // P-G32: nhật ký giữ thêm số đếm để gửi lại trả y như cũ.
     let totals = log.as_object_mut().unwrap().remove("totals").unwrap();

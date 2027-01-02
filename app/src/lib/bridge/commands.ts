@@ -153,6 +153,7 @@ import {
   libReviewList,
   libReviewResolve,
   libStoryGet,
+  relList,
   libStoryUpdate,
   libVolumeChaptersMove,
   libVolumeCreate,
@@ -363,6 +364,7 @@ export interface WritingCommands {
   readonly libReviewList: typeof libReviewList;
   readonly libReviewResolve: typeof libReviewResolve;
   readonly libStoryGet: typeof libStoryGet;
+  readonly relList: typeof relList;
   readonly libStoryCreate: typeof libStoryCreate;
   readonly libChapterList: typeof libChapterList;
   readonly libChapterMove: typeof libChapterMove;
@@ -573,6 +575,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   libReviewList,
   libReviewResolve,
   libStoryGet,
+  relList,
   libStoryCreate,
   libChapterList,
   libChapterMove,

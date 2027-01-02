@@ -488,8 +488,19 @@ fn sources_follow_merged_profiles() {
     };
     let first = merge_profiles(&case.vault, OpId::new(), a, b, 4).unwrap();
     let second = merge_profiles(&case.vault, OpId::new(), b, c, 5).unwrap();
+    // P-K22 ca 7b: trường theo sang C nên nguồn của nó hiện ở đúng trường đó.
+    let moved = case
+        .vault
+        .read(DbFile::Workspace, |conn| {
+            Ok(conn.query_row(
+                "SELECT attribute_id FROM wiki_attributes WHERE profile_id = ?1",
+                [c.as_bytes()],
+                |row| row.get(0).map(Uuid::from_bytes),
+            )?)
+        })
+        .unwrap();
     let both = [
-        (of_field.citation_id, whole(c)),
+        (of_field.citation_id, part(c, moved)),
         (of_b.citation_id, whole(c)),
     ];
     for profile in [a, b, c] {
@@ -498,6 +509,8 @@ fn sources_follow_merged_profiles() {
     // Nguồn của hồ sơ đã gộp vào cũng tính là đã có.
     let again = case.cite(whole(c), word(BODY, "Bà Tư"));
     assert_eq!(again.citation_id, of_b.citation_id);
+    let again = case.cite(part(c, moved), word(BODY, "Ông Sáu"));
+    assert_eq!(again.citation_id, of_field.citation_id);
     undo_merge(&case.vault, second, 6).unwrap();
     assert_eq!(ids(c), []);
     assert_eq!(ids(b).len(), 2);

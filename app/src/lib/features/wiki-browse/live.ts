@@ -151,7 +151,7 @@ export async function publishProfile(
 }
 
 type Field = NonNullable<WikiSectionContent["fields"]>[number];
-function fieldOf(field: WikiProfileField): Field[] {
+export function fieldOf(field: WikiProfileField): Field[] {
   const { value, unit } = field;
   const name = field.name ?? field.code;
   if (field.hidden) return [];

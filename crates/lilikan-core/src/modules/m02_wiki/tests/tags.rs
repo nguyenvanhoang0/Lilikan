@@ -262,15 +262,13 @@ fn merged_profiles_lend_their_tags_until_undone() {
     assert_eq!(row_tags(&vault, SAU), ["Bến Gió", "Ghe", "Lái đò"]);
     assert_eq!(used(&vault, STORY), ["Bến Gió", "Ghe", "Lái đò"]);
 
-    // Tag của hồ sơ đã gộp không gỡ được từ đây; tag chung gỡ được phần của hồ sơ giữ lại.
+    // P-K22 ca 7c: gỡ từ hồ sơ giữ lại thì gỡ ở mọi hồ sơ đã gộp vào nó; gắn lại là của hồ sơ giữ lại.
     let before = written(&directory);
-    unlink(&vault, SAU, "Lái đò");
-    assert_eq!(written(&directory), before);
+    unlink(&vault, SAU, "Ghe");
+    assert_ne!(written(&directory), before);
     unlink(&vault, SAU, "Bến Gió");
-    assert_eq!(
-        tags(&vault, SAU)[0],
-        json!({"name": "Bến Gió", "merged": true})
-    );
+    let left = json!([{"name": "Lái đò", "merged": true}]);
+    assert_eq!(tags(&vault, SAU), left);
     link(&vault, SAU, "Bến Gió");
 
     undo_merge(&vault, merge, 23).unwrap();
@@ -278,8 +276,6 @@ fn merged_profiles_lend_their_tags_until_undone() {
     assert_eq!(
         tags(&vault, HAI),
         json!([
-            {"name": "Bến Gió", "merged": false},
-            {"name": "Ghe", "merged": true},
             {"name": "Lái đò", "merged": false},
         ])
     );

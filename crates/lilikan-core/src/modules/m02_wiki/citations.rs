@@ -8,7 +8,7 @@ use uuid::Uuid;
 
 use super::{
     OWNER_PART, invalid,
-    lifecycle::resolve_profile_in,
+    lifecycle::{ShownFields, resolve_profile_in},
     profile::{editable_head, read_head},
     require_wiki_enabled,
     text_links::{TextSpan, atomic, has_words, open_profile, open_story_doc, range_of, read_doc},
@@ -281,33 +281,31 @@ fn same_place(
     doc: DocTarget,
     place: &CitationPlace,
 ) -> Result<Option<AddedCitation>, AppError> {
-    // Nguồn của hồ sơ đã gộp vào hiện ở cấp hồ sơ, nên cũng tính là đã có ở cấp đó.
+    // Nguồn của hồ sơ đã gộp vào tính theo chỗ nó đang hiện.
+    let shown = ShownFields::read(conn, profile)?;
     let mut statement = conn.prepare_cached(&format!(
         "{ORIGINS}
-         SELECT c.citation_id, c.anchor_id FROM origins JOIN wiki_citations c ON c.profile_id = id
+         SELECT c.citation_id, c.anchor_id, c.attribute_id FROM origins JOIN wiki_citations c ON c.profile_id = id
          WHERE c.doc_id = ?2 AND c.anchor_id IS NOT NULL
-           AND (c.attribute_id IS ?3 OR (?3 IS NULL AND id <> ?1))
          ORDER BY c.citation_id"
     ))?;
-    let rows = statement.query_map(
-        params![
-            profile.as_bytes(),
-            doc.doc_id.to_bytes(),
-            attribute.as_ref().map(Uuid::as_bytes)
-        ],
-        |row| {
-            Ok(AddedCitation {
-                citation_id: Uuid::from_bytes(row.get(0)?),
-                anchor_id: Uuid::from_bytes(row.get(1)?),
-            })
-        },
-    )?;
+    let rows = statement.query_map(params![profile.as_bytes(), doc.doc_id.to_bytes()], |row| {
+        let added = AddedCitation {
+            citation_id: Uuid::from_bytes(row.get(0)?),
+            anchor_id: Uuid::from_bytes(row.get(1)?),
+        };
+        let field = row.get::<_, Option<[u8; 16]>>(2)?.map(Uuid::from_bytes);
+        Ok((added, field))
+    })?;
     let wanted = match place {
         CitationPlace::New { span, .. } => Some(span.clone()),
         CitationPlace::Anchor(anchor_id) => live_span(conn, *anchor_id)?,
     };
     for row in rows {
-        let found = row?;
+        let (found, field) = row?;
+        if field.and_then(|id| shown.find(id)) != attribute {
+            continue;
+        }
         let same_anchor = matches!(place, CitationPlace::Anchor(id) if *id == found.anchor_id);
         if same_anchor || (wanted.is_some() && live_span(conn, found.anchor_id)? == wanted) {
             return Ok(Some(found));
@@ -386,7 +384,7 @@ pub(super) fn copy_citations(
 ) -> Result<Vec<Uuid>, AppError> {
     let mut statement = tx.prepare(&format!(
         "{ORIGINS}
-         SELECT c.citation_id, c.attribute_id, id = ?1,
+         SELECT c.citation_id, c.attribute_id,
                 EXISTS (SELECT 1 FROM text_anchors a JOIN contexts x USING (context_id)
                         WHERE a.anchor_id = c.anchor_id AND x.scope_id = ?2)
          FROM origins JOIN wiki_citations c ON c.profile_id = id ORDER BY c.citation_id"
@@ -397,14 +395,13 @@ pub(super) fn copy_citations(
                 Uuid::from_bytes(row.get(0)?),
                 row.get::<_, Option<[u8; 16]>>(1)?.map(Uuid::from_bytes),
                 row.get::<_, bool>(2)?,
-                row.get::<_, bool>(3)?,
             ))
         })?
         .collect::<Result<Vec<_>, _>>()?;
     let mut omitted = Vec::new();
-    for (id, attribute, own, in_story) in rows {
-        // Trường của hồ sơ đã gộp không có ở bản sao; nguồn của nó vốn hiện ở cấp hồ sơ.
-        let attribute = attribute.filter(|_| own);
+    let shown = ShownFields::read(tx, source)?;
+    for (id, attribute, in_story) in rows {
+        let attribute = attribute.and_then(|id| shown.find(id));
         let copied = attribute.and_then(|old| fields.get(&old));
         if !in_story || (attribute.is_some() && copied.is_none()) {
             omitted.push(id);

@@ -65,7 +65,8 @@
             {/if}
             {#if merged}
               <small>{t("wiki_browse.names.from_merged")}</small>
-            {:else if actions}
+            {/if}
+            {#if actions}
               <button
                 class="remove"
                 type="button"

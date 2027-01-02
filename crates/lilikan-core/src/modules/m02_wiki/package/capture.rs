@@ -9,7 +9,7 @@ use sha2::{Digest, Sha256};
 use uuid::{Builder, Uuid};
 
 use super::{
-    super::lifecycle::displaced_in,
+    super::lifecycle::{Dropped, displaced_in},
     PROFILE_KIND,
     chapter_marks::ChapterMarks,
     placed::Candidates,
@@ -133,6 +133,13 @@ pub(super) fn capture(
                     require_doc_head(db, doc)?;
                     output.document_ids.insert(doc);
                 }
+                // Ảnh không được chọn lúc gộp cũng vậy. Ảnh đã dọn thì hoàn tác bỏ qua.
+                let dropped: Vec<Dropped> = super::records::decode(&log.dropped)?;
+                for asset in dropped.iter().filter_map(Dropped::cover) {
+                    if has_current_asset(db, asset)? {
+                        output.asset_ids.insert(asset);
+                    }
+                }
                 output.records.push(encode(MERGE, &log)?);
             }
         }
@@ -210,6 +217,15 @@ fn require_doc_head(db: &Connection, doc: Uuid) -> Result<(), AppError> {
     Ok(())
 }
 
+fn has_current_asset(db: &Connection, asset: Uuid) -> Result<bool, AppError> {
+    Ok(db
+        .prepare_cached(
+            "SELECT 1 FROM asset_items a JOIN asset_versions v
+             ON v.asset_id=a.asset_id AND v.ver=a.current_ver WHERE a.asset_id=?1",
+        )?
+        .exists([asset.as_bytes()])?)
+}
+
 fn collect_dependencies(
     db: &Connection,
     details: &Details,
@@ -222,13 +238,7 @@ fn collect_dependencies(
         output.document_ids.insert(doc);
     }
     if let Some(asset) = details.cover_asset_id {
-        if !db
-            .prepare_cached(
-                "SELECT 1 FROM asset_items a JOIN asset_versions v
-             ON v.asset_id=a.asset_id AND v.ver=a.current_ver WHERE a.asset_id=?1",
-            )?
-            .exists([asset.as_bytes()])?
-        {
+        if !has_current_asset(db, asset)? {
             return Err(unreadable(
                 "Wiki cover is missing its current asset version",
             ));

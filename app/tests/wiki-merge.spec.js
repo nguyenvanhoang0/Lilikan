@@ -166,8 +166,10 @@ test("case 1: previews the uses, merges, reopens the vault and undoes everything
     "Sẽ chuyển 4 quan hệ, 2 mệnh đề, 7 chỗ trong bản văn.",
   );
   await expect(dialog(page)).toContainText(
-    "1 quan hệ giữa hai hồ sơ thành tự trỏ và vào Lưu trữ.",
+    "1 quan hệ giữa hai hồ sơ không còn hiện; Hoàn tác gộp thì trở lại.",
   );
+  // P-K22: hai hồ sơ có quan hệ thì phải bấm lần hai.
+  await submit(page, "Ông Sáu").click();
   await submit(page, "Ông Sáu").click();
   await expect(dialog(page)).toHaveCount(0);
   await expect(toast(page)).toContainText("Đã gộp «Sáu lái đò» vào «Ông Sáu».");
@@ -309,7 +311,7 @@ test("case 4: an undo after a moved field was edited changes nothing", async ({
   await submit(page, "Ông Sáu").click();
   await button(log(page), "Hoàn tác gộp «Ông lái đò»").click();
   await expect(page.getByRole("alert")).toContainText(
-    "Không hoàn tác được vì đã sửa chỗ dùng sau khi gộp. Hai hồ sơ giữ như sau khi gộp.",
+    "Không hoàn tác được vì đã sửa trường hoặc chỗ dùng sau khi gộp. Hai hồ sơ giữ như sau khi gộp.",
   );
   await expect(log(page)).toContainText("Đã gộp «Ông lái đò»");
 });
@@ -424,7 +426,9 @@ test("case 10, 11: keeps the fuller profile, names both sides and lets the autho
   await expect(dialog(page)).toContainText(
     "Giữ «Ông Sáu». «Ông lái đò» thành bí danh.",
   );
-  await expect(dialog(page)).toContainText("3 trường ở lại hồ sơ cũ.");
+  await expect(
+    dialog(page).getByRole("region", { name: "Bổ sung cho «Ông Sáu»" }),
+  ).toContainText("Trường 2");
   await expect(submit(page, "Ông Sáu")).toBeEnabled();
 
   await button(dialog(page), "Đổi bên giữ lại").click();
@@ -472,7 +476,7 @@ test("case 12: opens each group of uses of the profile being merged away", async
   await group("Quan hệ 4").click();
   await expect(group("Quan hệ 4")).toHaveAttribute("aria-expanded", "true");
   await expect(dialog(page)).toContainText(
-    "3 quan hệ chuyển sang «Ông Sáu», trùng thì vào Lưu trữ.",
+    "3 quan hệ chuyển sang «Ông Sáu», trùng thì chỉ hiện một.",
   );
   await expect(dialog(page)).toContainText(
     "1 quan hệ đang ở Lưu trữ cũng chuyển.",
@@ -495,7 +499,7 @@ test("case 13: asks a second time about two profiles that share nothing", async 
   await submit(page, "Ông Sáu").click();
   const band = dialog(page).getByRole("alert");
   await expect(band).toContainText(
-    "«Hạnh» và «Ông Sáu» không có quan hệ với nhau, và tên, bí danh không chung từ nào. Bấm lần nữa để gộp.",
+    "Tên và bí danh của «Hạnh» và «Ông Sáu» không chung từ nào. Bấm lần nữa để gộp.",
   );
   await expect(band).toBeInViewport({ ratio: 1 });
   await expect(button(dialog(page), "Hủy")).toBeFocused();
@@ -504,30 +508,23 @@ test("case 13: asks a second time about two profiles that share nothing", async 
   await expect(toast(page)).toContainText("Đã gộp «Hạnh» vào «Ông Sáu».");
 });
 
-for (const [name, change] of [
-  ["a relation", { uses: { ...USES, related: [[HANH, SAU]] } }],
-  [
-    "a word without its accents",
-    {
-      profiles: [
-        PAIR[0],
-        PAIR[1],
-        profile(HANH, "Hạnh", {
-          other_names: [{ text: "Sau", merged: false }],
-        }),
-      ],
-    },
-  ],
-])
-  test(`case 13: does not ask twice when they share ${name}`, async ({
-    page,
-  }) => {
-    await open(page, profileUrl(SAU), change);
-    await openMerge(page);
-    await pick(page, "Hạnh");
-    await submit(page, "Ông Sáu").click();
-    await expect(toast(page)).toContainText("Đã gộp «Hạnh» vào «Ông Sáu».");
+test("case 13: does not ask twice when they share a word without its accents", async ({
+  page,
+}) => {
+  await open(page, profileUrl(SAU), {
+    profiles: [
+      PAIR[0],
+      PAIR[1],
+      profile(HANH, "Hạnh", {
+        other_names: [{ text: "Sau", merged: false }],
+      }),
+    ],
   });
+  await openMerge(page);
+  await pick(page, "Hạnh");
+  await submit(page, "Ông Sáu").click();
+  await expect(toast(page)).toContainText("Đã gộp «Hạnh» vào «Ông Sáu».");
+});
 
 test("case 14: an archived profile cannot be merged, only restored", async ({
   page,
@@ -540,29 +537,27 @@ test("case 14: an archived profile cannot be merged, only restored", async ({
   await expect(page.getByRole("menuitem", { name: /^Gộp/ })).toHaveCount(0);
 });
 
-for (const [name, other, reason] of [
-  [
-    "another type",
-    { type_codes: ["place"] },
-    "Hai hồ sơ không có nhãn nào chung nên không gộp được.",
-  ],
-  [
-    "another scope",
-    { scope_id: LIBRARY, shared: true },
-    "Một hồ sơ Riêng, một hồ sơ Dùng chung nên không gộp được.",
-  ],
-])
-  test(`dims Merge from the preview for ${name}`, async ({ page }) => {
-    const ipc = await open(page, profileUrl(SAU), {
-      profiles: [PAIR[1], profile(HANH, "Bến Gió", other)],
-      shares: other.shared ? [HANH] : [],
-    });
-    await openMerge(page);
-    await pick(page, "Bến Gió");
-    await expect(dialog(page)).toContainText(reason);
-    await expect(submit(page, "Ông Sáu")).toBeDisabled();
-    expect(await sent(ipc, "wikiProfileMerge")).toHaveLength(0);
+test("dims Merge from the preview for another scope, and shows only the reason", async ({
+  page,
+}) => {
+  // P-K22 Phần 2 ca 7: bị chặn thì không kể chiều gộp và năm nhóm số 0.
+  const ipc = await open(page, profileUrl(SAU), {
+    profiles: [
+      PAIR[1],
+      profile(HANH, "Bến Gió", { scope_id: LIBRARY, shared: true }),
+    ],
+    shares: [HANH],
   });
+  await openMerge(page);
+  await pick(page, "Bến Gió");
+  await expect(dialog(page)).toContainText(
+    "Một hồ sơ Riêng, một hồ sơ Dùng chung nên không gộp được.",
+  );
+  await expect(submit(page, "Ông Sáu")).toBeDisabled();
+  await expect(button(dialog(page), "Đổi bên giữ lại")).toHaveCount(0);
+  await expect(dialog(page)).not.toContainText("đang được dùng ở");
+  expect(await sent(ipc, "wikiProfileMerge")).toHaveLength(0);
+});
 
 const body = (i) => ({ body: { context_id: uuid(5), doc_id: uuid(i) } });
 const bodiesOf = (page, id) =>
@@ -720,48 +715,6 @@ test("a body already hidden in the profile merged away is not announced", async 
   await pick(page, "Ông lái đò");
   await expect(dialog(page)).toContainText("1 bài viết.");
   await expect(dialog(page)).not.toContainText("mục đang ẩn");
-});
-
-test("gives only the number when the vault counts other bodies than the page sees", async ({
-  page,
-}) => {
-  // Bài chưa có chữ: trang thấy hai mục có bài, lõi chỉ chuyển một.
-  const pair = (hidden, a, b) => [
-    section("look", "Ngoại hình", { hidden, ...a }),
-    section("story", "Tiểu sử", { hidden, ...b }),
-  ];
-  await open(page, profileUrl(SAU), {
-    profiles: [
-      profile(FERRY, "Ông lái đò", { sections: pair(false, body(6), body(7)) }),
-      profile(SAU, "Ông Sáu", { sections: pair(true) }),
-    ],
-    faults: [
-      {
-        command: "wikiMergePreview",
-        patch: {
-          counts: {
-            active_relations: 0,
-            archived_relations: 0,
-            self_relations: 0,
-            rank_holdings: 0,
-            learned_skills: 0,
-            propositions: 0,
-            facts: 0,
-            text_places: 0,
-            referring_fields: 0,
-            bodies: 1,
-            bodies_into_hidden: 1,
-          },
-        },
-      },
-    ],
-  });
-  await openMerge(page);
-  await pick(page, "Ông lái đò");
-  await expect(dialog(page)).toContainText("1 bài sẽ nằm trong mục đang ẩn.");
-  await submit(page, "Ông Sáu").click();
-  await expect(toast(page)).toContainText("Đã gộp «Ông lái đò»");
-  await expect(button(toast(page), "Hiện mục")).toHaveCount(0);
 });
 
 test("counts what needs another look by kind, without IDs", async ({

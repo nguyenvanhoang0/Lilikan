@@ -2,7 +2,9 @@
 use super::*;
 use crate::{
     contracts::profile_merge::{MergeCounts, ProfileMergeHook, ReviewItem},
-    modules::m02_wiki::lifecycle::{self, MergeBlock, MergeSide},
+    modules::m02_wiki::lifecycle::{
+        self, HiddenBodies, MergeAddition, MergeBlock, MergeChoice, MergeConflict, MergeSide,
+    },
 };
 
 /// Yêu cầu xem trước gộp hồ sơ.
@@ -31,8 +33,14 @@ pub struct WikiMergePreviewRes {
     pub source: MergeSide,
     /// Tổng trường và liên kết của hồ sơ giữ lại.
     pub destination: MergeSide,
-    /// Số trường ở lại hồ sơ cũ.
+    /// Số giá trị của hồ sơ sẽ gộp đi ở các trường khác nhau.
     pub fields_left: u32,
+    /// Điều sẽ bổ sung cho hồ sơ giữ lại, không phải hỏi. Trống khi không gộp được.
+    pub added: Vec<MergeAddition>,
+    /// Trường hai bên ghi khác nhau, mỗi trường cần một lựa chọn khi gộp.
+    pub conflicts: Vec<MergeConflict>,
+    /// Bài đang hiện sẽ khuất, kèm mọi mục phải hiện lại.
+    pub hidden_bodies: Vec<HiddenBodies>,
     /// Hai hồ sơ không có quan hệ với nhau.
     pub unrelated: bool,
     /// Tên và bí danh hai bên không chung từ nào sau khi bỏ dấu.
@@ -54,6 +62,9 @@ pub fn wiki_merge_preview(
         source: preview.source,
         destination: preview.destination,
         fields_left: preview.fields_left,
+        added: preview.added,
+        conflicts: preview.conflicts,
+        hidden_bodies: preview.hidden_bodies,
         unrelated: preview.unrelated,
         no_shared_word: preview.no_shared_word,
     })
@@ -71,6 +82,10 @@ pub struct WikiProfileMergeReq {
     pub destination_id: Uuid,
     /// Dấu của lần xem trước tác giả đang thấy.
     pub stamp: String,
+    /// Lựa chọn cho từng trường ở `conflicts` của lần xem trước đó. Thiếu trường nào thì trả
+    /// `input.invalid`, `fields` nêu trường đó.
+    #[serde(default)]
+    pub choices: Vec<MergeChoice>,
 }
 
 /// Kết quả gộp hồ sơ, giữ nguyên khi gửi lại.
@@ -85,6 +100,8 @@ pub struct WikiProfileMergeRes {
     pub off_features: Vec<String>,
     /// Mục cần tác giả xem lại.
     pub needs_review: Vec<ReviewItem>,
+    /// Bài vốn đang hiện nay khuất, kèm mọi mục phải hiện lại.
+    pub hidden_bodies: Vec<HiddenBodies>,
 }
 
 /// Gộp hồ sơ theo lần xem trước. Chuyển nguyên lỗi từ ca dùng gộp.
@@ -100,6 +117,7 @@ pub fn wiki_profile_merge(
         req.source_id,
         req.destination_id,
         &req.stamp,
+        &req.choices,
         now,
         hooks,
     )?;
@@ -108,6 +126,7 @@ pub fn wiki_profile_merge(
         counts: outcome.totals.counts,
         off_features: outcome.totals.off_features,
         needs_review: outcome.needs_review,
+        hidden_bodies: outcome.hidden_bodies,
     })
 }
 

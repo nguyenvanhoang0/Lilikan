@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Wiki.
 - **Bản sửa của** Không có. Gộp P-F64 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu giao diện 30/12 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1010-wiki-dung.md), HD-164. TL đã đọc `merge_profiles_with_hooks`: chỉ chuyển giá trị **trỏ tới** hồ sơ, `field_choices` luôn ghi `{}`; trường của chính hồ sơ bị gộp ở lại đó. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md). TL trả lời câu của lượt duyệt vòng 2 ở #1568 (P-E30) 31/12. TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 18:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1810-wiki-danh-sach.md), HD-379, HD-380. TL sửa 31/12 theo [đối chiếu giao diện 31/12 20:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/2010-wiki-dung.md), HD-391 đến HD-394. TL sửa 31/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2130.md). TL sửa 1/1 theo mô phỏng [#1708](https://github.com/nguyenvanhoang0/Lilikan/pull/1708). TL sửa 1/1 theo mô phỏng [#1718](https://github.com/nguyenvanhoang0/Lilikan/pull/1718). TL sửa 1/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0130.md). TL sửa 1/1 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0230.md). Ca 11 của phần màn từ [đối chiếu mục đích 1/1 15:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1516-luu-tru-xoa.md) (MD-367).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Hợp đồng, UI/UX · **Mô phỏng** #1718 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Hợp đồng, UI/UX · **Mô phỏng** #1718 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md) đã gộp) ([P-G32](P-G32-xem-truoc-va-gop-ho-so-lenh.md) đã gộp #1473) ([P-K09](P-K09-gop-ho-so-co-bai-viet.md) đã gộp #1488) ([P-E30](P-E30-noi-gop-ho-so-wiki.md) đã gộp #1568); **Mở khóa** [P-K25](P-K25-viec-can-xem-sau-khi-gop-ho-so.md)
 
 ## Mục lục đọc
@@ -121,15 +121,15 @@ Gộp «Ông lái đò» vào «Ông Sáu»: hộp kể Nghề sẽ được b�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Phần 2
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Phần 2
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 3 đỏ trước khi sửa.
-- [ ] Phần 2: Mọi ca của Bảng ca.
+- [x] Mọi ca của Bảng ca; ca 1, 3 đỏ trước khi sửa.
+- [x] Phần 2: Mọi ca của Bảng ca. Riêng ca 9, xem câu hỏi 1 ở Bàn giao.
 - [ ] Phần 2: **Người kiểm:** xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -139,4 +139,11 @@ Gộp bài viết của mục (P-K09).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 10/10. Đọc thêm `lifecycle/preview.rs`, `lifecycle/purge.rs`, `citations/reader.rs`, `value.rs`, `definition.rs`, `package/copies.rs`, `package/load.rs` vì nhật ký gộp đi qua các chỗ đó.
+- **Cách làm.** Gộp **chép** trường sang hồ sơ giữ lại, hàng của hồ sơ cũ ở yên. `moved_links.profile` nhớ hàng nào sang hàng nào, trường đã tạo, loại đã thêm; `field_choices` là `{"choices": […]}`; `dropped` giữ giá trị không được chọn của cả hai bên. Nhật ký cũ vẫn hoàn tác.
+- **Chạm ngoài Phạm vi, phiếu cần mới làm được:** `contracts/profile_merge.rs` (loại sau khi gộp cho xem trước, `uses_field`, loại mục `self_field`); `m03_rel/direct/merge/survey.rs` (đếm kỹ năng theo loại đã gộp); `m07_facts/merge.rs` (không gỡ trường đang có dữ kiện); `ui/overlay/Dropdown.svelte`, `choice.ts` (lựa chọn mờ); `src-tauri/src/tests/`, `tools/ci_scope.sh` (một dòng cho tệp mẫu).
+- **Ca cũ đổi kỳ vọng** vì phiếu đổi hành vi: `tests/tags.rs`, `tests/text_links/citations.rs`, `tests/lifecycle.rs`, `wiki-merge.spec.js`, `wiki-tags.spec.js`. Bỏ ca «chỉ nêu số bài»: lõi nay nêu đủ mục.
+- **Chỗ lệch bản sao:** F7 không vẽ «Lấy hết của…», nút mở giá trị dài, dải nhắc quan hệ.
+- **Câu hỏi cho TL:** không còn. Ba câu cũ TL đã trả lời 02/01: ô chọn không cần số; trường ở mục ẩn để vậy; nghĩa mới của `fields_left` được.
+- **Sửa vòng 1:** nhận bản của gói mà trường do lượt gộp chép đổi giá trị hay bị gỡ thì hoàn tác trả `conflict.state`, như sửa tay (`package/incoming.rs`, `package/load/fields.rs`; so lựa chọn sau khi đổi về ID ở máy). Ca đỏ trên mã cũ: `taking_an_edit_of_a_merged_field_blocks_undo`, `a_merged_field_edited_and_put_back_by_imports_still_blocks_undo`; ca kề `taking_a_profile_whose_merged_fields_are_unchanged_keeps_undo`. Nhiều hàng cùng trường giữ thứ tự của nguồn: `several_rows_of_one_field_keep_their_order`, đỏ trên mã cũ. Chạy: `cargo test -p lilikan-core --lib -- merged_fields merge_fields`.
+- **Giới hạn đã biết:** hai hồ sơ cùng trỏ tới một người, trong đó một chỗ đến từ lượt gộp khác; hoàn tác riêng lượt kia thì tên cũ chỉ hiện lại ở hồ sơ giữ lại sau khi hoàn tác cả lượt này. Không mất dữ liệu. Nhiều hàng cùng trường chép vào giữa trang thì có thể xen với trường đứng ngay sau, vì lượt gộp không dời trường khác.

@@ -5,9 +5,12 @@ use std::collections::BTreeSet;
 use rusqlite::{Transaction, params};
 use uuid::Uuid;
 
-use super::super::{
-    PROFILE_KIND,
-    candidates::{purge_marks, sync_reviews},
+use super::{
+    super::{
+        PROFILE_KIND,
+        candidates::{purge_marks, sync_reviews},
+    },
+    NOT_COPIED,
 };
 use crate::{
     common::{UtcMs, breakpoint::breakpoint, error::AppError},
@@ -103,6 +106,11 @@ fn clear_profile_content(tx: &Transaction<'_>, profile: Uuid) -> Result<(), AppE
     tx.execute("DELETE FROM wiki_placements WHERE profile_id = ?1", id)?;
     tx.execute("DELETE FROM wiki_adoptions WHERE profile_id = ?1", id)?;
     purge_marks(tx, profile)?;
+    // Giá trị không được chọn lúc gộp là nội dung của hồ sơ; hồ sơ đã xóa thì lượt đó hết hoàn tác được.
+    tx.execute(
+        "UPDATE wiki_merges SET dropped = '[]' WHERE kept_profile_id = ?1 OR merged_profile_id = ?1",
+        id,
+    )?;
     // Nhật ký gộp và chuyển hướng vẫn cần hàng hồ sơ làm đích khóa ngoại.
     tx.execute(
         "UPDATE wiki_profiles SET title = '', summary = NULL, body_doc_id = NULL, cover_asset_id = NULL
@@ -112,13 +120,14 @@ fn clear_profile_content(tx: &Transaction<'_>, profile: Uuid) -> Result<(), AppE
 }
 
 fn enqueue_ref_reviews(tx: &Transaction<'_>, profile: Uuid, now: UtcMs) -> Result<(), AppError> {
-    let mut uses = tx.prepare(
+    let mut uses = tx.prepare(&format!(
         "SELECT DISTINCT a.attribute_id, a.profile_id, o.owner_scope_id
          FROM wiki_attribute_refs AS r
          JOIN wiki_attributes AS a ON a.attribute_id = r.attribute_id
          JOIN objects AS o ON o.object_id = a.profile_id
-         WHERE r.target_id = ?1 AND r.target_kind = ?2 AND o.lifecycle <> 'purged_stub'",
-    )?;
+         WHERE r.target_id = ?1 AND r.target_kind = ?2 AND o.lifecycle <> 'purged_stub'
+           AND {NOT_COPIED}",
+    ))?;
     let rows = uses.query_map(params![profile.as_bytes(), PROFILE_KIND], |row| {
         Ok((
             Uuid::from_bytes(row.get(0)?),

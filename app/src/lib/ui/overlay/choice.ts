@@ -11,6 +11,8 @@ export interface ChoiceOption {
   readonly description?: string;
   // Lùi vào một bậc trong danh sách: mục này thuộc mục đứng trên, ví dụ Quyển của một Truyện (phiếu P-F43).
   readonly indented?: boolean;
+  // Hiện mờ và không chọn được; lý do nằm ở `description` (phiếu P-K22).
+  readonly disabled?: boolean;
 }
 
 export interface PickerOption extends ChoiceOption {

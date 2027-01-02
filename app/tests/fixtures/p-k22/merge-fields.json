@@ -1,0 +1,95 @@
+{
+  "source": {
+    "title": "Ông lái đò",
+    "summary": "Người chèo đò",
+    "fields": [
+      {
+        "code": "age",
+        "name": "Tuổi",
+        "text": "61"
+      },
+      {
+        "code": "job",
+        "name": "Nghề",
+        "text": " Lái đò "
+      },
+      {
+        "code": "home",
+        "name": "Quê",
+        "text": "Bến Gió"
+      },
+      {
+        "code": "note",
+        "name": "Ghi chú",
+        "text": "  "
+      }
+    ]
+  },
+  "destination": {
+    "title": "Ông Sáu",
+    "summary": null,
+    "fields": [
+      {
+        "code": "age",
+        "name": "Tuổi",
+        "text": "58"
+      },
+      {
+        "code": "home",
+        "name": "Quê",
+        "text": "Bến Gió"
+      },
+      {
+        "code": "scar",
+        "name": "Dấu vết",
+        "text": "sẹo ở cằm"
+      }
+    ]
+  },
+  "preview": {
+    "added": [null, "Nghề"],
+    "conflicts": ["Tuổi"],
+    "can_keep_both": [true],
+    "fields_left": 1
+  },
+  "without_choices": "input.invalid",
+  "extra_choice": "input.invalid",
+  "merges": [
+    {
+      "pick": "source",
+      "summary": "Người chèo đò",
+      "fields": [
+        "Dấu vết: sẹo ở cằm",
+        "Nghề:  Lái đò ",
+        "Quê: Bến Gió",
+        "Tuổi: 61"
+      ]
+    },
+    {
+      "pick": "destination",
+      "summary": "Người chèo đò",
+      "fields": [
+        "Dấu vết: sẹo ở cằm",
+        "Nghề:  Lái đò ",
+        "Quê: Bến Gió",
+        "Tuổi: 58"
+      ]
+    },
+    {
+      "pick": "both",
+      "summary": "Người chèo đò",
+      "fields": [
+        "Dấu vết: sẹo ở cằm",
+        "Nghề:  Lái đò ",
+        "Quê: Bến Gió",
+        "Tuổi (từ Ông lái đò): 61",
+        "Tuổi: 58"
+      ]
+    }
+  ],
+  "undone": {
+    "summary": null,
+    "fields": ["Dấu vết: sẹo ở cằm", "Quê: Bến Gió", "Tuổi: 58"]
+  },
+  "undo_after_edit": "conflict.state"
+}

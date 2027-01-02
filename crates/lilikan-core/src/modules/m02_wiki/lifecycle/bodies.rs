@@ -1,8 +1,9 @@
 //! Bài viết của mục qua gộp và hoàn tác. Chỉ đổi mục trỏ tới Doc, không sửa nội dung Doc.
 
 use rusqlite::{Connection, Transaction, params};
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
+use ts_rs::TS;
 use uuid::Uuid;
 
 use super::{
@@ -26,29 +27,81 @@ pub(in crate::modules::m02_wiki) struct MovedBody {
     /// Bài rỗng của đích phải nhường chỗ. Chỉ nhật ký này còn trỏ tới nó.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(in crate::modules::m02_wiki) displaced_doc_id: Option<Uuid>,
-    /// Mục đang ẩn ở đích làm khuất bài vốn đang hiện ở nguồn.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    hidden_section: Option<String>,
+    /// Mọi mục đang ẩn ở đích làm khuất bài vốn đang hiện ở nguồn, mục lớn trước.
+    #[serde(
+        default,
+        alias = "hidden_section",
+        deserialize_with = "one_or_more",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    hidden_sections: Vec<String>,
 }
 
-/// Số bài đang hiện ở nguồn mà sang đích thì khuất vì mục này đang ẩn.
-#[derive(Debug, PartialEq, Eq)]
+/// Nhật ký trước P-K22 chỉ ghi một mục, dưới tên `hidden_section`.
+fn one_or_more<'de, D: Deserializer<'de>>(from: D) -> Result<Vec<String>, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Logged {
+        Many(Vec<String>),
+        One(String),
+    }
+    Ok(match Logged::deserialize(from)? {
+        Logged::Many(codes) => codes,
+        Logged::One(code) => vec![code],
+    })
+}
+
+/// Một mục đang ẩn ở hồ sơ giữ lại.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export, rename = "WikiMergeHiddenSection")]
+pub struct HiddenSection {
+    pub code: String,
+    /// Tên mục, trống khi danh mục của phạm vi không có mã này.
+    pub name: Option<String>,
+}
+
+/// Số bài đang hiện ở nguồn mà sang đích thì khuất, và mọi mục phải hiện lại để thấy chúng.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export, rename = "WikiMergeHiddenBodies")]
 pub struct HiddenBodies {
-    pub section_code: String,
-    pub count: usize,
+    /// Mục lớn trước mục nhỏ.
+    pub sections: Vec<HiddenSection>,
+    pub count: u32,
 }
 
-/// Dựng từ nhật ký để gửi lại cùng lượt vẫn ra cùng kết quả.
-pub(super) fn hidden_bodies(moved: &[MovedBody]) -> Vec<HiddenBodies> {
+/// Dựng từ nhật ký để gửi lại cùng lượt vẫn ra cùng các mục.
+pub(super) fn hidden_bodies(
+    conn: &Connection,
+    scope: Uuid,
+    destination: Uuid,
+    moved: &[MovedBody],
+) -> Result<Vec<HiddenBodies>, AppError> {
+    let there = read_sections(conn, scope, destination, true)?;
+    Ok(group_hidden(
+        &there,
+        moved.iter().map(|body| body.hidden_sections.clone()),
+    ))
+}
+
+fn group_hidden(
+    there: &[ProfileSection],
+    covers: impl Iterator<Item = Vec<String>>,
+) -> Vec<HiddenBodies> {
     let mut found: Vec<HiddenBodies> = Vec::new();
-    for code in moved.iter().filter_map(|body| body.hidden_section.as_ref()) {
-        match found.iter_mut().find(|item| item.section_code == *code) {
-            Some(item) => item.count += 1,
-            None => found.push(HiddenBodies {
-                section_code: code.clone(),
-                count: 1,
-            }),
+    for codes in covers.filter(|codes| !codes.is_empty()) {
+        let same = |item: &&mut HiddenBodies| item.sections.iter().map(|s| &s.code).eq(&codes);
+        if let Some(item) = found.iter_mut().find(same) {
+            item.count += 1;
+            continue;
         }
+        let sections = codes.into_iter().map(|code| HiddenSection {
+            name: find(there, &code).and_then(|section| section.name.clone()),
+            code,
+        });
+        found.push(HiddenBodies {
+            sections: sections.collect(),
+            count: 1,
+        });
     }
     found
 }
@@ -110,16 +163,16 @@ fn takes_body(conn: &Connection, target: &ProfileSection) -> Result<bool, AppErr
     }
 }
 
-/// Mục đang ẩn ở đích sẽ làm khuất bài đang hiện ở `section` của nguồn. Đọc trên các mục của đích
+/// Mọi mục đang ẩn ở đích sẽ làm khuất bài đang hiện ở `section` của nguồn. Đọc trên các mục của đích
 /// trước khi bài chuyển, để xem trước và lượt gộp nói cùng một điều.
-fn covering<'a>(
+fn covering(
     conn: &Connection,
     from: &[ProfileSection],
-    there: &'a [ProfileSection],
+    there: &[ProfileSection],
     section: &ProfileSection,
-) -> Result<Option<&'a str>, AppError> {
+) -> Result<Vec<String>, AppError> {
     if hidden_by(from, section).is_some() {
-        return Ok(None);
+        return Ok(Vec::new());
     }
     let (target, parent) = match find(there, &section.code) {
         Some(target) => (Some(target), target.parent_code.as_deref()),
@@ -134,25 +187,26 @@ fn covering<'a>(
     Ok(parent
         .into_iter()
         .chain(landing)
-        .find(|item| item.hidden)
-        .map(|item| item.code.as_str()))
+        .filter(|item| item.hidden)
+        .map(|item| item.code.clone())
+        .collect())
 }
 
-/// Số bài sẽ chuyển, và số bài trong đó đang hiện mà sang đích thì khuất.
-pub(super) fn count_bodies(
+/// Số bài sẽ chuyển, và các bài trong đó đang hiện mà sang đích thì khuất.
+pub(super) fn covered_bodies(
     conn: &Connection,
     scope: Uuid,
     source: Uuid,
     destination: Uuid,
-) -> Result<(u32, u32), AppError> {
+) -> Result<(u32, Vec<HiddenBodies>), AppError> {
     let from = read_sections(conn, scope, source, true)?;
     let there = read_sections(conn, scope, destination, true)?;
-    let (mut bodies, mut covered) = (0, 0);
+    let (mut bodies, mut covers) = (0, Vec::new());
     for (section, _) in written(conn, &from)? {
         bodies += 1;
-        covered += u32::from(covering(conn, &from, &there, section)?.is_some());
+        covers.push(covering(conn, &from, &there, section)?);
     }
-    Ok((bodies, covered))
+    Ok((bodies, group_hidden(&there, covers.into_iter())))
 }
 
 /// Hai hồ sơ của một lượt gộp, cùng phạm vi.
@@ -180,20 +234,11 @@ impl Pair {
         for (section, doc) in written {
             let hidden = hidden_by(&from, section).is_some();
             let there = read_sections(tx, self.scope, self.destination, true)?;
-            let hidden_section = covering(tx, &from, &there, section)?.map(str::to_owned);
+            let hidden_sections = covering(tx, &from, &there, section)?;
             let mut displaced_doc_id = None;
             let to_section = match find(&there, &section.code) {
                 None => {
-                    if let Some(parent) = section.parent_code.as_deref()
-                        && find(&there, parent).is_none()
-                    {
-                        let root = find(&from, parent)
-                            .ok_or_else(|| state_conflict("Wiki section has no parent"))?;
-                        self.add_same(tx, &there, root, root.hidden)?;
-                        added.push(root.code.clone());
-                    }
-                    self.add_same(tx, &there, section, hidden)?;
-                    added.push(section.code.clone());
+                    self.add_section(tx, &from, &there, section, &mut added)?;
                     section.code.clone()
                 }
                 Some(target) => {
@@ -215,10 +260,50 @@ impl Pair {
                 from_section: section.code.clone(),
                 to_section,
                 displaced_doc_id,
-                hidden_section,
+                hidden_sections,
             });
         }
         Ok((moved, added))
+    }
+
+    /// Bảo đảm đích có mục `code` của nguồn để nhận trường. Nguồn có giá trị ở mục chưa thêm vào trang
+    /// thì đích cũng vậy.
+    pub(super) fn ensure_section(
+        &self,
+        tx: &Transaction<'_>,
+        from: &[ProfileSection],
+        code: &str,
+        added: &mut Vec<String>,
+    ) -> Result<(), AppError> {
+        let there = read_sections(tx, self.scope, self.destination, true)?;
+        match find(from, code) {
+            Some(section) if find(&there, code).is_none() => {
+                self.add_section(tx, from, &there, section, added)
+            }
+            _ => Ok(()),
+        }
+    }
+
+    /// Thêm mục của nguồn, kèm mục lớn chứa nó nếu đích chưa có.
+    fn add_section(
+        &self,
+        tx: &Transaction<'_>,
+        from: &[ProfileSection],
+        there: &[ProfileSection],
+        section: &ProfileSection,
+        added: &mut Vec<String>,
+    ) -> Result<(), AppError> {
+        if let Some(parent) = section.parent_code.as_deref()
+            && find(there, parent).is_none()
+        {
+            let root =
+                find(from, parent).ok_or_else(|| state_conflict("Wiki section has no parent"))?;
+            self.add_same(tx, there, root, root.hidden)?;
+            added.push(root.code.clone());
+        }
+        self.add_same(tx, there, section, hidden_by(from, section).is_some())?;
+        added.push(section.code.clone());
+        Ok(())
     }
 
     /// Thêm mục của nguồn vào cuối ở đích, giữ mã. Tên mục nhỏ trùng thì thêm số.

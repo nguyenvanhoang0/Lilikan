@@ -292,7 +292,7 @@ test("a list cut short by an error keeps the tag chosen on a profile", async ({
 test("dims tags of merged profiles and opens the list from a tag", async ({
   page,
 }) => {
-  // Ca 7: tag của hồ sơ đã gộp không có nút bỏ.
+  // P-K22 ca 7c: tag của hồ sơ đã gộp cũng bỏ được từ đây, có Hoàn tác.
   await open(page, "/#/p/wiki", TAGGED);
   await page
     .getByRole("textbox", { name: "Tìm theo tên hoặc bí danh" })
@@ -300,12 +300,12 @@ test("dims tags of merged profiles and opens the list from a tag", async ({
   await page.getByRole("link", { name: /Ông Sáu/ }).click();
   const merged = chips(page).filter({ hasText: "Lái đò" });
   await expect(merged).toContainText("từ hồ sơ đã gộp");
-  await expect(button(merged, "Bỏ tag Lái đò")).toHaveCount(0);
+  await button(merged, "Bỏ tag Lái đò").click();
+  await expect(merged).toHaveCount(0);
+  await button(page.locator("[data-toast]"), "Hoàn tác").click();
+  await expect(merged).toHaveCount(1);
+  await expect(merged).not.toContainText("từ hồ sơ đã gộp");
   await expect(button(tagRow(page), "Bỏ tag Bến Gió")).toBeEnabled();
-  const color = (item) => item.evaluate((node) => getComputedStyle(node).color);
-  expect(await color(merged)).not.toBe(
-    await color(chips(page).filter({ hasText: "Bến Gió" })),
-  );
   await button(tagRow(page), "Bến Gió").click();
   await expect(page).toHaveURL(/#\/p\/wiki$/);
   await expect(rowNames(page)).toHaveText(["Bến chung", "Ông Sáu"]);

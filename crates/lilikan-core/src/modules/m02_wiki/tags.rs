@@ -32,11 +32,11 @@ use crate::{
 pub struct WikiProfileTag {
     /// Tên theo cách viết đã lưu.
     pub name: String,
-    /// Chỉ có ở hồ sơ đã gộp vào hồ sơ này, nên không gỡ được từ đây.
+    /// Chỉ có ở hồ sơ đã gộp vào hồ sơ này. Gỡ từ đây thì gỡ ở chính hồ sơ đó.
     pub merged: bool,
 }
 
-/// Gắn hoặc gỡ một tag theo tên. Gắn thì dùng lại tag cùng tên trong phạm vi của hồ sơ, chưa có thì tạo với ID
+/// Gắn hoặc gỡ một tag theo tên. Gỡ thì gỡ cả ở các hồ sơ đã gộp vào hồ sơ này. Gắn thì dùng lại tag cùng tên trong phạm vi của hồ sơ, chưa có thì tạo với ID
 /// là `op_id`. Không đổi gì thì không phát sự kiện. Tên trống hoặc có ký tự điều khiển trả `input.invalid`;
 /// `op_id` đã tạo tag tên khác trả `conflict.state`; hồ sơ Lưu trữ trả `notfound.archived`, Wiki tắt trả `module.off`.
 pub fn set_profile_tag(
@@ -108,9 +108,15 @@ fn link(
     Ok(true)
 }
 
+/// Gỡ cả ở các hồ sơ đã gộp vào `profile`, vì tag của chúng hiện ở đây.
 fn unlink(tx: &Transaction<'_>, profile: Uuid, same_name: &[Uuid]) -> Result<bool, AppError> {
-    let mut remove =
-        tx.prepare("DELETE FROM wiki_tag_links WHERE profile_id = ?1 AND tag_id = ?2")?;
+    let mut remove = tx.prepare(
+        "WITH RECURSIVE carrier(id) AS (
+           SELECT ?1 UNION
+           SELECT r.from_profile_id FROM carrier c JOIN wiki_redirects r ON r.to_profile_id = c.id
+         )
+         DELETE FROM wiki_tag_links WHERE profile_id IN carrier AND tag_id = ?2",
+    )?;
     let mut removed = 0;
     for tag in same_name {
         removed += remove.execute(params![profile.as_bytes(), tag.as_bytes()])?;
