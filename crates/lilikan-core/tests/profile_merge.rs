@@ -181,6 +181,7 @@ impl Case {
                 end: Bound::Chapter(self.ch[b].0),
             },
             note: None,
+            end_reason: None,
         }
     }
     fn check(&self, id: Uuid, a: usize, b: usize, state: &str) {
@@ -1302,3 +1303,30 @@ fn independent_merge_destinations_allow_either_order() {
 }
 #[path = "profile_merge/take_over.rs"]
 mod take_over;
+
+// Nghiệm thu P-G83: 11. Gộp rồi bỏ gộp: lý do kết thúc đi theo quan hệ, về đúng giá trị cũ.
+#[test]
+fn the_end_reason_survives_a_merge_and_its_undo() {
+    let f = Case::new();
+    let moved = f.edge("vợ chồng", 0, 2, Some((1, 3)));
+    let (plain, dead) = (
+        f.edge("kính trọng", 0, 2, Some((1, 3))),
+        f.edge("kính trọng", 1, 2, Some((1, 3))),
+    );
+    let spans = |id| get_relation(&f.v, f.c.0, id).unwrap().spans;
+    for id in [moved, dead] {
+        let mut died = spans(id);
+        died[0].end_reason = Some("death".into());
+        replace_spans(&f.v, f.c.0, id, &died).unwrap();
+    }
+    let before = [moved, plain, dead].map(spans);
+    let merge = f.go();
+    assert_eq!([moved, plain, dead].map(spans), before);
+    f.check(moved, 1, 2, "active");
+    // Khác lý do nên không phải quan hệ trùng.
+    f.check(plain, 1, 2, "active");
+    f.check(dead, 1, 2, "active");
+    f.undo(merge).unwrap();
+    assert_eq!([moved, plain, dead].map(spans), before);
+    f.check(moved, 0, 2, "active");
+}

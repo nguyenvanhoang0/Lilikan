@@ -396,6 +396,7 @@ fn span((start, end): &(Edge, Edge)) -> rel::Span {
             end: end.clone(),
         },
         note: None,
+        end_reason: None,
     }
 }
 fn val(raw: &str) -> Status {
@@ -925,6 +926,7 @@ fn before() -> rel::Span {
         id: Uuid::new_v4(),
         period: Period::BeforeStory,
         note: None,
+        end_reason: None,
     }
 }
 

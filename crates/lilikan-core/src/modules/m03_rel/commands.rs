@@ -102,6 +102,10 @@ pub struct RelSpan {
     pub end: RelBound,
     /// Ghi chú.
     pub note: Option<String>,
+    /// Vì sao kết thúc: `death` là một người qua đời; vắng là chấm dứt, hoặc chưa kết thúc.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub end_reason: Option<String>,
 }
 
 impl From<Span> for RelSpan {
@@ -116,6 +120,7 @@ impl From<Span> for RelSpan {
             start: start.into(),
             end: end.into(),
             note: span.note,
+            end_reason: span.end_reason,
         }
     }
 }
@@ -129,6 +134,7 @@ fn core_spans(spans: Vec<RelSpan>) -> Result<Vec<Span>, AppError> {
             s.start.into(),
             s.end.into(),
             s.note,
+            s.end_reason,
         )
     };
     spans.into_iter().map(core).collect()

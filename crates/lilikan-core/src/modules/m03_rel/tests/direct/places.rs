@@ -510,3 +510,14 @@ fn a_place_before_the_story_is_in_no_tree() {
         }
     });
 }
+
+// Nghiệm thu P-G83: 9. Lý do kết thúc chỉ để hiện: nơi chốn vẫn hết ở Chương sau.
+#[test]
+fn a_death_reason_does_not_keep_a_place() {
+    run(3, |c| {
+        c.link("stay", 0, 2, 1, 1);
+        let written = c.tx.execute("UPDATE rel_spans SET end_reason='death'", []);
+        assert_eq!(written.unwrap(), 1);
+        assert_eq!([1, 2].map(|at| c.people(2, at).len()), [1, 0]);
+    });
+}

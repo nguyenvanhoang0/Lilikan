@@ -411,6 +411,9 @@ gender_code = ["male", "female", "other"]
 [m03.relation]
 # rel_types.family_no (đặc tả 30/11 §4.2; họ 17 «Khác» chốt 12/12, P-M03). DDL chỉ kiểm family_no >= 1; app kiểm theo mục này.
 family_no = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+# rel_spans.end_reason (P-G83): vì sao khoảng kết thúc. Trống là chấm dứt; death là một người qua đời, họ hàng vẫn gọi như cũ.
+# DDL không CHECK IN; app kiểm theo mục này.
+end_reason = ["death"]
 
 [m06.prop]
 # Lượt mệnh đề (A8 TYPES, chủ dự án chốt 20/12 theo Kế hoạch đợt 4 Q1; P-M41). DDL không CHECK IN; app kiểm theo mục này.

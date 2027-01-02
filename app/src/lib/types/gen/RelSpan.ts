@@ -24,4 +24,8 @@ end: RelBound,
 /**
  * Ghi chú.
  */
-note: string | null, };
+note: string | null, 
+/**
+ * Vì sao kết thúc: `death` là một người qua đời; vắng là chấm dứt, hoặc chưa kết thúc.
+ */
+end_reason?: string, };

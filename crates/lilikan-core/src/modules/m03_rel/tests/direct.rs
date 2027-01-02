@@ -146,6 +146,7 @@ impl Fixture {
                 end: Bound::Chapter(self.chapters[b]),
             },
             note: None,
+            end_reason: None,
         }
     }
     fn edge(&self, name: &str, a: usize, b: usize, spans: Vec<Span>) -> Relation {
@@ -539,6 +540,7 @@ mod adoption;
 mod before_story;
 mod boundaries;
 mod commands;
+mod end_reason;
 mod family;
 mod only_here;
 mod places;

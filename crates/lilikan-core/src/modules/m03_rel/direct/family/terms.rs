@@ -32,6 +32,7 @@ impl Graph {
             adopted: false,
             half: false,
             former: false,
+            ended_by_death: false,
             certain: true,
             extra_path: vec![],
         };

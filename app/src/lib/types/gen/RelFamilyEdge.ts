@@ -27,9 +27,13 @@ target_id: string,
  */
 adopted: boolean, 
 /**
- * Đã kết thúc tại mốc.
+ * Đã chấm dứt tại mốc.
  */
 former: boolean, 
+/**
+ * Đã kết thúc tại mốc vì một người qua đời; khi đó `former` là sai.
+ */
+ended_by_death: boolean, 
 /**
  * Biết chắc tình trạng tại mốc.
  */

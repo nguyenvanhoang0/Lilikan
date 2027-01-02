@@ -10,9 +10,14 @@ export type RelPathStep = {
  */
 role: RelPathRole, 
 /**
- * Hôn nhân hoặc việc nhận nuôi của chặng đã kết thúc tại mốc.
+ * Hôn nhân hoặc việc nhận nuôi của chặng đã chấm dứt tại mốc.
  */
 ended: boolean, 
+/**
+ * Hôn nhân hoặc việc nhận nuôi của chặng đã kết thúc vì một người qua đời; khi đó `ended` là
+ * sai. Vắng là không.
+ */
+ended_by_death?: boolean, 
 /**
  * Giới tính đã ghi của người ở cuối chặng.
  */

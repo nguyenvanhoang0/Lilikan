@@ -18,7 +18,7 @@ fn bound(row: &Row, i: usize) -> rusqlite::Result<Bound> {
     })
 }
 
-/// Đọc khoảng ở cột 1–11, theo đúng thứ tự cột của `load_spans`.
+/// Đọc khoảng ở cột 1–12, theo đúng thứ tự cột của `load_spans`.
 pub(super) fn read_span(row: &Row) -> rusqlite::Result<Span> {
     Span::from_parts(
         uuid(row, 1)?,
@@ -26,12 +26,13 @@ pub(super) fn read_span(row: &Row) -> rusqlite::Result<Span> {
         bound(row, 2)?,
         bound(row, 6)?,
         row.get(10)?,
+        row.get(12)?,
     )
     .map_err(|_| rusqlite::Error::InvalidQuery)
 }
 
-/// Dạng phẳng trong nhật ký gộp hồ sơ. Nhật ký cũ không có `before_story`, và khoảng thường
-/// vẫn ghi đúng như trước.
+/// Dạng phẳng trong nhật ký gộp hồ sơ. Nhật ký cũ không có `before_story`, `end_reason`, và
+/// khoảng thường vẫn ghi đúng như trước.
 #[derive(serde::Serialize, serde::Deserialize)]
 pub(super) struct FlatSpan {
     id: Uuid,
@@ -40,11 +41,13 @@ pub(super) struct FlatSpan {
     note: Option<String>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     before_story: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    end_reason: Option<String>,
 }
 impl TryFrom<FlatSpan> for Span {
     type Error = AppError;
     fn try_from(s: FlatSpan) -> Result<Self, AppError> {
-        Span::from_parts(s.id, s.before_story, s.start, s.end, s.note)
+        Span::from_parts(s.id, s.before_story, s.start, s.end, s.note, s.end_reason)
     }
 }
 impl From<Span> for FlatSpan {
@@ -56,6 +59,7 @@ impl From<Span> for FlatSpan {
             end,
             note: s.note,
             before_story,
+            end_reason: s.end_reason,
         }
     }
 }
@@ -101,7 +105,7 @@ pub(super) fn load_spans(c: &Connection, context: Uuid, id: Uuid) -> Result<Vec<
     Ok(c.prepare_cached(
         "SELECT relation_id, span_id, start_mode, start_chapter_id, start_scene_id,
             start_world_min, end_mode, end_chapter_id, end_scene_id, end_world_min, note,
-            before_story FROM rel_spans WHERE context_id=?1 AND relation_id=?2 ORDER BY rowid",
+            before_story, end_reason FROM rel_spans WHERE context_id=?1 AND relation_id=?2 ORDER BY rowid",
     )?
     .query_map(key, read_span)?
     .collect::<rusqlite::Result<_>>()?)
@@ -116,7 +120,7 @@ pub(super) fn load_spans_by(
     let mut q = c.prepare(&format!(
         "SELECT relation_id, span_id, start_mode, start_chapter_id, start_scene_id,
             start_world_min, end_mode, end_chapter_id, end_scene_id, end_world_min, note,
-            before_story FROM rel_spans WHERE context_id=?1 AND {within} ORDER BY rowid"
+            before_story, end_reason FROM rel_spans WHERE context_id=?1 AND {within} ORDER BY rowid"
     ))?;
     lists::group_spans(q.query_map(params, lists::keyed_span)?)
 }
@@ -195,8 +199,8 @@ pub(super) fn store(tx: &Transaction, r: &Relation) -> Result<(), AppError> {
         tx.execute(
             "INSERT INTO rel_spans(span_id, context_id, relation_id, start_mode,
             start_chapter_id, start_scene_id, start_world_min, end_mode, end_chapter_id,
-            end_scene_id, end_world_min, note, before_story) VALUES(?1, ?2, ?3, ?4, ?5,
-            ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
+            end_scene_id, end_world_min, note, before_story, end_reason) VALUES(?1, ?2, ?3,
+            ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
             params![
                 s.id.as_bytes(),
                 r.context.as_bytes(),
@@ -210,7 +214,8 @@ pub(super) fn store(tx: &Transaction, r: &Relation) -> Result<(), AppError> {
                 f,
                 u,
                 s.note,
-                before_story
+                before_story,
+                s.end_reason
             ],
         )?;
     }

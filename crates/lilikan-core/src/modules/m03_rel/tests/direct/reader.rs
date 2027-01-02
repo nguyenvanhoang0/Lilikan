@@ -304,8 +304,9 @@ fn all_bounds() {
         )
         .unwrap();
         tx.execute(
-            "INSERT INTO rel_spans(span_id,context_id,relation_id,start_mode,end_mode,before_story)
-             VALUES(?1,?2,?3,'unknown','unknown',1)",
+            "INSERT INTO rel_spans(span_id,context_id,relation_id,start_mode,end_mode,before_story,
+                                    end_reason)
+             VALUES(?1,?2,?3,'unknown','unknown',1,'death')",
             params![
                 Uuid::from_u128(3).as_bytes(),
                 CTX.to_bytes(),
@@ -326,6 +327,9 @@ fn all_bounds() {
         assert_eq!(spans[2]["before_story"], false);
         assert_eq!(spans[3]["before_story"], true);
         assert_eq!(spans[3]["end"]["mode"], "unknown");
+        // Nghiệm thu P-G83: 9, vế hợp đồng: lý do có khi được ghi, vắng khi trống.
+        assert_eq!(spans[3]["end_reason"], "death");
+        assert!(spans[2].get("end_reason").is_none());
         assert_eq!(
             spans,
             &checked(

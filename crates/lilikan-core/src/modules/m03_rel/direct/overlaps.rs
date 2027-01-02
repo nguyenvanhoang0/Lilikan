@@ -36,6 +36,7 @@ fn overlap(a: &[Span], b: &[Span], positions: &Positions) -> bool {
             end: Bound::Ongoing,
         },
         note: None,
+        end_reason: None,
     }];
     let or_whole = |spans: &'_ [Span]| {
         if spans.is_empty() {

@@ -161,13 +161,14 @@ fn members(c: &Connection, id: Uuid) -> Result<Vec<TypeMember>, AppError> {
     let mut spans = c.prepare(
         "SELECT
          relation_id,span_id,start_mode,start_chapter_id,start_scene_id,start_world_min,
-         end_mode,end_chapter_id,end_scene_id,end_world_min,note,before_story,context_id FROM
+         end_mode,end_chapter_id,end_scene_id,end_world_min,note,before_story,end_reason,
+         context_id FROM
          rel_spans s JOIN rel_relations USING(context_id,relation_id) WHERE
          type_id=?1 ORDER BY s.rowid",
     )?;
     let mut cursor = spans.query([id.as_bytes()])?;
     while let Some(row) = cursor.next()? {
-        if let Some(&i) = index.get(&(uuid(row, 12)?, uuid(row, 0)?)) {
+        if let Some(&i) = index.get(&(uuid(row, 13)?, uuid(row, 0)?)) {
             rows[i].relation.spans.push(read_span(row)?)
         }
     }

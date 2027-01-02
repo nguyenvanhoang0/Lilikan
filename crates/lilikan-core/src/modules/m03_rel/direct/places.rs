@@ -178,7 +178,7 @@ impl View {
         let mut q = tx.prepare(
             "SELECT r.relation_id,s.span_id,s.start_mode,s.start_chapter_id,s.start_scene_id,
              s.start_world_min,s.end_mode,s.end_chapter_id,s.end_scene_id,s.end_world_min,s.note,s.before_story,
-             r.source_id,r.target_id,t.builtin_code,r.created_utc_ms
+             s.end_reason,r.source_id,r.target_id,t.builtin_code,r.created_utc_ms
              FROM rel_relations r JOIN rel_types t USING(type_id)
              JOIN objects o ON o.object_id=r.relation_id
              LEFT JOIN rel_spans s USING(context_id,relation_id)
@@ -192,10 +192,10 @@ impl View {
         let mut row = rows.next()?;
         while let Some(r) = row {
             let relation_id = uuid(r, 0)?;
-            let source = uuid(r, 12)?;
-            let target = uuid(r, 13)?;
-            let code: String = r.get(14)?;
-            let created = r.get(15)?;
+            let source = uuid(r, 13)?;
+            let target = uuid(r, 14)?;
+            let code: String = r.get(15)?;
+            let created = r.get(16)?;
             let mut coverage = chapters.coverage(r)?;
             loop {
                 row = rows.next()?;

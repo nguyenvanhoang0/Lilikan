@@ -260,6 +260,7 @@ pub fn transfer_relation(
                 None => Span {
                     id: Uuid::new_v4(),
                     note: None,
+                    end_reason: None,
                     period: match chapter_at(0).zip(previous) {
                         Some((start, end)) => Period::Between { start, end },
                         None => Period::BeforeStory,
@@ -277,6 +278,8 @@ pub fn transfer_relation(
                             start: start.clone(),
                             end,
                         },
+                        // Lý do cũ nói về biên cuối vừa bị cắt.
+                        end_reason: None,
                         ..current
                             .span
                             .cloned()
@@ -320,6 +323,7 @@ pub fn transfer_relation(
         let span = Span {
             id: Uuid::new_v4(),
             note: None,
+            end_reason: None,
             period: Period::Between {
                 start: Bound::Chapter(request.from_chapter),
                 end,

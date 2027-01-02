@@ -81,6 +81,7 @@ fn zero_boundaries_remove_before_adding() {
             end: Bound::World(end),
         },
         note: None,
+        end_reason: None,
     };
     f.add(&f.edge(BOSS, 0, 1, vec![world(-10., 0.)])).unwrap();
     let id = f.add(&f.edge(BOSS, 2, 1, vec![world(0., 10.)])).unwrap();

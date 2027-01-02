@@ -84,6 +84,11 @@
         "before_story": {
           "type": "boolean",
           "description": "Đã kết thúc trước Chương đầu, hai biên là unknown; vắng là false"
+        },
+        "end_reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Vì sao kết thúc, nay có death (một người qua đời); vắng là chấm dứt hoặc chưa kết thúc. Tập còn tăng nên không liệt kê bằng enum"
         }
       }
     },

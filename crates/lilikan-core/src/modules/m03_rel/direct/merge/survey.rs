@@ -91,12 +91,12 @@ fn active_edges(tx: &Transaction, a: Uuid, b: Uuid) -> Result<Vec<Edge>, AppErro
     let mut query = tx.prepare(
         "SELECT s.relation_id, s.span_id, s.start_mode, s.start_chapter_id, s.start_scene_id,
                 s.start_world_min, s.end_mode, s.end_chapter_id, s.end_scene_id, s.end_world_min,
-                s.note, s.before_story, s.context_id
+                s.note, s.before_story, s.end_reason, s.context_id
          FROM rel_relations r JOIN rel_spans s USING (context_id, relation_id)
          WHERE r.source_id IN (?1, ?2) OR r.target_id IN (?1, ?2)",
     )?;
     for row in query.query_map(ends, |row| {
-        Ok(((uuid(row, 12)?, uuid(row, 0)?), data::read_span(row)?))
+        Ok(((uuid(row, 13)?, uuid(row, 0)?), data::read_span(row)?))
     })? {
         let (key, span) = row?;
         spans.entry(key).or_default().push(span);

@@ -70,6 +70,7 @@ impl From<Span> for rel::Span {
             end: end.into(),
             note: s.note,
             before_story,
+            end_reason: s.end_reason,
         }
     }
 }

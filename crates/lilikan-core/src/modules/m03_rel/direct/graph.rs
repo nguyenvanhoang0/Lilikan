@@ -225,7 +225,7 @@ pub(super) fn validate(
     let mut q = tx.prepare(
         "SELECT relation_id, span_id, start_mode, start_chapter_id, start_scene_id,
             start_world_min, end_mode, end_chapter_id, end_scene_id, end_world_min, note,
-            before_story
+            before_story, end_reason
             FROM rel_spans WHERE context_id=?1",
     )?;
     for item in q.query_map([r.context.as_bytes()], |row| {
