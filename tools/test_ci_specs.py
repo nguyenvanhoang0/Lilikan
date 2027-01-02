@@ -131,9 +131,58 @@ class CiSpecs(unittest.TestCase):
         self.assertEverything(keys(library__open="Mở Thư viện"))  # App.svelte đọc khóa này
         self.assertEverything(self.edit("app/src/lib/i18n/vi.json", "{"))
 
+    def test_row_2_and_3_keys_read_in_pieces_or_through_another_screen(self):
+        def key(name, *readers):
+            """Khóa `name` đổi chữ, khi các tệp `readers` (đường dẫn, mã) đọc nó."""
+            text = json.loads(FILES["app/src/lib/i18n/vi.json"]) | {"search.old": "Cũ"}
+            for path, code in readers:
+                self.write(path, code)
+            tree = ci_specs.Tree(self.root, lambda path: json.dumps(text))
+            self.write("app/src/lib/i18n/vi.json", json.dumps(text | {name: "Mới"}))
+            return ci_specs.Choice(tree, ["app/src/lib/i18n/vi.json"])
+
+        wiki, app = "app/src/lib/features/wiki/Wiki.svelte", "app/src/app/App.svelte"
+        # Tệp đọc khóa được màn khác nạp: `quick` nạp rows.ts.
+        rows = ("app/src/lib/features/search/rows.ts", 'export const rows = t("search.row");\n')
+        self.assertSpecs(key("search.row", rows), CORE, SEARCH, LIVE, QUICK)
+        # Khóa ghép từ phần đầu cố định: khuôn, nối chuỗi, phần đầu để ở biến.
+        for code in ("t(`search.job.${phase}`)", "t(`search.job.que${end}`)", 't("search.job." + phase)', 'const base = "search.job"; t(`${base}.${phase}`)', 'const key = "search.job.queued"; t(`${key}_tip`)'):
+            with self.subTest(code=code):
+                name = "search.job.queued_tip" if "_tip" in code else "search.job.queued"
+                self.assertSpecs(key(name, (wiki, code)), CORE, SEARCH, LIVE, WIKI)
+                self.write(wiki, FILES[wiki])
+                self.assertEverything(key(name, (app, FILES[app] + code)))
+                self.write(app, FILES[app])
+        # Phần đầu của khóa khác thì không tính, và một từ trong ngoặc không phải phần đầu.
+        other = (wiki, 't(`search.jobs.${phase}`); open("search"); t("search.job.queue")')
+        known = (rows[0], 'export const rows = t("search.job.queued");\n')
+        self.assertSpecs(key("search.job.queued", other, known), CORE, SEARCH, LIVE, QUICK)
+        # Không thấy chỗ nào đọc: không chắc nên chạy mọi tệp.
+        self.assertEverything(key("search.nowhere"))
+
+    def test_row_3_text_in_the_register_shows_on_every_page(self):
+        self.write("app/src/lib/features/search/register.ts", 'export default { labelKey: "search.title" };\n')
+        text = json.loads(FILES["app/src/lib/i18n/vi.json"]) | {"search.title": "Tìm kiếm"}
+        self.assertEverything(self.edit("app/src/lib/i18n/vi.json", json.dumps(text)))
+
+    def test_row_5_strings_are_not_read_as_syntax(self):
+        path = "app/src/lib/shell/registry.ts"
+        before = 'const files = glob("../features/*/register.ts");\n/** Ghi chú\n * dài. */\nexport type Mark = "(" | ";";\nexport function ready() {\n  return seen;\n}\n/* hết */\n'
+        for old, new, changed in (("seen;", "true;", True), ("/*/reg", "/a/reg", True), ("hết", "xong", False), ("dài", "ngắn", False), ('";"', '"}"', False)):
+            with self.subTest(old=old):
+                self.write(path, before.replace(old, new))
+                choice = ci_specs.Choice(ci_specs.Tree(self.root, lambda name: before), [path])
+                if changed:
+                    self.assertEverything(choice)
+                else:
+                    self.assertSpecs(choice, CORE)
+
     def test_row_4_sample_bridge(self):
         self.write("app/tests/wiki.spec.js", FILES["app/tests/wiki.spec.js"] + 'await ipc.fail("searchQuery", 1);\n')
         self.assertSpecs(self.choose("app/src/lib/bridge/sample-search.ts"), CORE, SEARCH, LIVE, WIKI)
+        # Màn nạp lại tệp có gọi lệnh cũng chịu ảnh hưởng.
+        self.write("app/src/lib/features/search/rows.ts", 'import { searchQuery } from "../../bridge/gen/commands";\nexport const rows = searchQuery;\n')
+        self.assertSpecs(self.choose("app/src/lib/bridge/sample-search.ts"), CORE, SEARCH, LIVE, WIKI, QUICK)
         self.assertEverything(self.choose("app/src/lib/bridge/sample-commands.ts"))
         self.assertEverything(self.choose("app/src/lib/bridge/sample-helper.ts"))
 

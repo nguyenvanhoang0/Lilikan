@@ -377,7 +377,7 @@ test("dialog error falls back to a page focus target when its opener is gone", a
 for (const width of [760, 839, 840, 1280]) {
   test(
     `B03-R5 every navbar target is at least 40 × 40 px at ${width} px`,
-    { tag: width === 760 ? [] : "@lap" },
+    { tag: [760, 840].includes(width) ? [] : "@lap" },
     async ({ page }) => {
       await page.setViewportSize({ width, height: 600 });
       await page.goto(`/#/story/${STORY.story_id}`);

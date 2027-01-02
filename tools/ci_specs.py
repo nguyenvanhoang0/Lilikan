@@ -56,7 +56,11 @@ IMPORT = re.compile(
     r"""|(?P<typeof>typeof\s+)?\bimport\(\s*["'](?P<call>[^"']+)["']\s*\)"""
 )
 QUOTED = re.compile(r"""["'`]([\w./-]+)["'`]""")
-COMMENT = re.compile(r"/\*.*?\*/|^\s*//[^\n]*$", re.S | re.M)
+# Phần đầu cố định của một chuỗi ghép: `settings.job.${phase}`.
+TEMPLATE = re.compile(r"`([\w.-]+)\$\{")
+# Chỉ chú thích đứng đầu dòng: `/*` giữa dòng có thể nằm trong chuỗi, như "../features/*/register.ts".
+COMMENT = re.compile(r"^[ \t]*/\*.*?\*/|^\s*//[^\n]*$", re.S | re.M)
+STRING = re.compile(r"""(["'`])(?:\\.|(?!\1)[^\\\n])*\1""")
 TYPE_START = re.compile(r"^(?:import type|(?:export )?(?:declare )?(?:type|interface))\s+[\w{*]", re.M)
 
 
@@ -86,6 +90,7 @@ class Tree:
             if ".test." not in path
         }
         self.strings = None
+        self.heads = None
         self.importers = {}
         for path, text in self.code.items():
             for target in self.runtime_imports(path, text):
@@ -141,7 +146,10 @@ class Tree:
         answered = commands & words(self.code.get(path, ""))
         if path == SAMPLE_ENTRY or not answered:
             raise Everything(f"{path} dùng cho mọi màn mẫu")
-        found = {feature_of(name) for name, text in self.code.items() if name.startswith(FEATURES) and answered & words(text)}
+        found = set()
+        for name, text in self.code.items():
+            if name.startswith(FEATURES) and answered & words(text):
+                found |= self.users(name)
         specs = {name for name, text in self.specs.items() if answered & words(text)}
         return found, specs
 
@@ -162,10 +170,32 @@ class Tree:
             if feature not in self.features:
                 raise Everything(f"khóa {key} không thuộc màn nào")
             found.add(feature)
-            for name in self.quoted().get(key, ()):
-                if not name.startswith(FEATURES):
+            readers = self.key_readers(key)
+            if not readers and key in new:
+                raise Everything(f"không thấy chỗ đọc khóa {key}")
+            for name in sorted(readers):
+                # Chữ ở sổ đăng ký màn hiện trên thanh công cụ của mọi trang.
+                if not name.startswith(FEATURES) or REGISTER.fullmatch(name):
                     raise Everything(f"khóa {key} dùng ở {name}")
-                found.add(feature_of(name))
+                found |= self.users(name)
+        return found
+
+    def key_readers(self, key):
+        """Tệp viết ra khóa này, hoặc viết phần đầu của nó rồi ghép tiếp: `settings.job.${phase}`, `${base}.${reason}`."""
+        if self.heads is None:
+            self.heads = {}
+            for name, text in self.code.items():
+                for head in set(TEMPLATE.findall(text)):
+                    self.heads.setdefault(head, set()).add(name)
+            for value, names in self.quoted().items():
+                # Chuỗi một từ («settings») có ở khắp nơi, không phải phần đầu của khóa.
+                if "." in value:
+                    for end in ("",) if value.endswith((".", "_")) else (".", "_"):
+                        self.heads.setdefault(value + end, set()).update(names)
+        found = set(self.quoted().get(key, ()))
+        for head, names in self.heads.items():
+            if "." in head and key.startswith(head):
+                found |= names
         return found
 
     def quoted(self):
@@ -234,8 +264,12 @@ def declaration_end(text, at):
     """Chỗ hết một khai báo kiểu: ngoặc đóng của `interface`, hoặc dấu chấm phẩy ngoài mọi ngoặc."""
     interface = re.match(r"(?:export )?(?:declare )?interface\b", text[at:])
     depth = 0
-    for index in range(at, len(text)):
-        if text[index] in "{([":
+    index = at - 1
+    while (index := index + 1) < len(text):
+        if string := STRING.match(text, index):
+            # Ngoặc, chấm phẩy trong chuỗi không phải cú pháp.
+            index = string.end() - 1
+        elif text[index] in "{([":
             depth += 1
         elif text[index] in "})]":
             depth -= 1

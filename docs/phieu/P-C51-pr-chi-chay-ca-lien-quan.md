@@ -97,7 +97,7 @@ Nên phần lợi lớn là loại A; với loại D chỉ bớt được nhờ 
 
 - [x] Mọi ca của Bảng ca có bộ thử ở `tools/`.
 - [x] Bảng chạy thử ở Bàn giao, TL đã trả lời trước khi bật.
-- [ ] Một lượt đủ sau khi bật có đúng số ca như trước phiếu này.
+- [x] Một lượt đủ sau khi bật có đúng số ca như trước phiếu này.
 
 ## Không làm
 
@@ -107,7 +107,7 @@ Xóa ca vì chưa từng đỏ.
 
 Đã đọc 3/3. Đọc thêm: phần còn lại của `kiem.yml` và `tools/test_ci_scope.py`, `shell/registry.ts`.
 
-**Trạng thái:** xong cả hai phần, bộ chọn **đã bật** (`ENABLED = True` ở `tools/ci_specs.py`) theo Quyết định TL trên #1922. Đã lấy `main` mới, ghi nhóm cho 5 tệp thử mới, thêm nhóm cho 3 tệp có ca sang màn khác, gắn `@lap` cho 6 ca lặp mới.
+**Trạng thái:** xong cả hai phần, bộ chọn **đã bật** (`ENABLED = True` ở `tools/ci_specs.py`) theo Quyết định TL trên #1922. Đã lấy `main` mới, ghi nhóm cho 5 tệp thử mới, thêm nhóm cho 3 tệp có ca sang màn khác, gắn `@lap` cho 6 ca lặp mới. Vòng 1: sửa cách đọc chú thích và khóa chữ ghép; trên 168 PR đếm lại, số PR mỗi loại không đổi.
 
 **Chạy thử, 147 lượt PR có job Giao diện đỏ từ 22/12:** 131 vẫn đỏ, 16 lọt, cả 16 không do mã của PR:
 
@@ -123,9 +123,9 @@ Xóa ca vì chưa từng đỏ.
 | D, bỏ ca lặp | 98 | 79 |
 | Chạy đủ cả ca lặp | 32 | 83 |
 
-Tổng 14.490 còn 10.838 phút, bớt 25%. Ca lặp: 172 trên 3.854 ca, khoảng 3,7 phút.
+Tổng 14.490 còn 10.838 phút, bớt 25%. Ca lặp: 170 trên 3.854 ca, khoảng 3,7 phút.
 
-**Số ca:** nhánh 3.854, `main` 3.854 (`--list`, 139 tệp); loại D chạy 3.682.
+**Số ca:** nhánh 3.854, `main` 3.854 (`--list`, 139 tệp); loại D chạy 3.684.
 
 **Năm tệp làm nhiều PR thành loại D nhất.** Đếm lại trên 168 PR phiếu gộp từ 29/12 có chạm `app/`, 104 PR loại D; một PR có thể tính ở nhiều tệp:
 
@@ -139,8 +139,8 @@ Tổng 14.490 còn 10.838 phút, bớt 25%. Ca lặp: 172 trên 3.854 ca, khoả
 
 Chỉ 11 PR là loại D riêng vì năm tệp này; thu hẹp chúng thôi thì bớt được ít.
 
-**Kiểm:** bộ thử `tools/`, mọi `check_*.py`, hợp đồng, DDL, `pnpm` check, lint, format, build, 810 ca Node, `cargo fmt`, `clippy` đạt. Playwright: 1.301 ca của 38 tệp vừa đổi đạt. Cả 3.854 ca và `cargo test`: theo CI của PR, PR không đổi mã Rust.
+**Kiểm** (ca đỏ vòng 1: `python3 -m unittest tools.test_ci_specs` với mã cũ đỏ 4 ca): bộ thử `tools/`, mọi `check_*.py`, hợp đồng, DDL, `pnpm` check, lint, format, build, 846 ca Node, `cargo fmt`, `clippy` đạt. Playwright: 1.301 ca của 38 tệp vừa đổi đạt. Cả 3.854 ca và `cargo test`: theo CI của PR, PR không đổi mã Rust.
 
-**Còn mở:** lượt CI đủ đầu tiên sau khi bật, đối chiếu số ca ghi ở bình luận PR. Tiêu hao: không đo được, 2 phiên.
+**Còn mở:** không. Lượt đủ ở `2ef83a98`: 3.854 ca trên cả hai hệ. Tiêu hao: không đo được, 2 phiên.
 
 **Câu hỏi cho TL:** không có.
