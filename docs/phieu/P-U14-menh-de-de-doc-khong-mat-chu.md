@@ -75,22 +75,23 @@ Thêm việc, thêm người, sửa câu hỏi ([P-F34](P-F34-menh-de-sua-sau-kh
 ## Bàn giao
 
 - **Đã đọc** 6/6, hai báo cáo nguồn, và mã còn lại của màn Mệnh đề (phiếu sửa chính mã đó). Đọc thêm `take_over.rs` (M2), `places.rs` (M6) để cầu mẫu đếm như lõi.
-- **Đã xong** chín hàng:
+- **Đã xong** mười hàng (2, 2b, 5 làm theo Quyết định TL 2/1 16:40):
   1. Ngưỡng theo bề rộng trang mệnh đề: dưới 900 px khung Lượt xuống dưới bảng; khung bảng dưới 560 px (chế độ Gọn 400 px) thì cột «Tại …» thôi ghim. Đổi bề rộng thì bảng cuộn lại tới cột đang xem.
-  2. Ba hộp (Thêm mệnh đề, Thêm lượt, Chọn lại chỗ) giữ nháp ở tab; Thêm lượt theo từng mệnh đề. Mở lại thì bỏ người, đáp án, chỗ không còn.
-  3. 4. 5. 6. Như Bảng ca. `prop_list` có `lost_turn_count`.
+  2. Ba hộp (Thêm mệnh đề, Thêm lượt, Chọn lại chỗ) dùng chung `drafts.svelte.ts`: Esc, × giữ nháp, «Hủy» bỏ nháp kèm Hoàn tác, mở lại có dòng «Nháp còn dở · Bắt đầu lại». Mở hộp kế thì thôi cho Hoàn tác, để nháp cũ không đè nháp mới.
+  2b. Còn nháp ở hộp đã đóng thì rời Soạn thảo, đổi kho, đóng app đều hỏi. Sang tab khác của Soạn thảo thì màn còn sống, nháp còn, nên không hỏi.
+  3. 4. 6. Như Bảng ca. `prop_list` có `lost_turn_count`.
+  5. `prop_list` trả `closing`: chỗ đóng **và** lý do cần mở lại, vì nhãn «Cần mở lại» cũng đổi dần. Bỏ hẳn lượt đọc điểm đóng từng mệnh đề (`readClosings`).
   7. `returnFocus` có thêm hàng đáp án, dải lượt mất cảnh, danh sách.
   8. Như Bảng ca.
   9. `workspace/moved-uses.ts` cộng đủ ba số, cầu mẫu dùng chung hàm này.
-- **Kiểm** trên mã cũ 16 ca giao diện đỏ đúng lỗi; ba ca hồi quy xanh (cột bên đóng ở hai cỡ, «leaves another one open»). Ca mới 190/190 khi lặp 10 lần. Kết quả bộ kiểm đầy đủ ở thân PR.
-- **Ca đổi kỳ vọng** `propositions.spec.js` «a new one shows everyone…»: Hoàn tác tạo về danh sách, không còn đứng ở «Không có mệnh đề này» (hàng 7).
+- **Kiểm** trên mã cũ 16 ca giao diện đỏ đúng lỗi; ba ca hồi quy xanh (cột bên đóng ở hai cỡ, «leaves another one open»). Ca mới 190/190 khi lặp 10 lần. Lượt sửa: năm ca mới và một ca viết lại đỏ trên mã cũ, một ca hồi quy; lõi đối chiếu danh sách với `closing_state` ở mọi ca đóng của `answers/closings.rs`. Kết quả bộ kiểm đầy đủ ở thân PR.
+- **Ca đổi kỳ vọng** `propositions.spec.js` «a new one shows everyone…»: Hoàn tác tạo về danh sách, không còn đứng ở «Không có mệnh đề này» (hàng 7). «geometry» bấm «Hủy» thay Esc, vì còn nháp thì màn hỏi. `live-propositions` «places already linked…» đóng hộp bằng Esc (câu hỏi 2).
 - **Chỗ lệch bản sao** A8 đặt khung Lượt cạnh bảng; trang hẹp thì đặt dưới. Cột «Tại …» thôi ghim khi hẹp (ghim là đề xuất HD-197). Phần hình: [nợ hình](../phat-trien/no-hinh/P-U14.md).
 - **Chạm** #2005 cùng sửa `LivePropositions.svelte`: bên gộp sau lấy `main`.
-- **Tiêu hao** một phiên; không đọc được % hạn mức.
+- **Tiêu hao** hai phiên; không đọc được % hạn mức.
 
 **Câu hỏi cho TL** (đã chọn cách hẹp nhất):
 
-1. «Hủy» cũng giữ nháp như Esc và ×, theo đúng chữ «tới khi tạo xong hoặc rời tab». Có muốn «Hủy» là bỏ hẳn không?
-2. Hộp đã đóng mà còn nháp, tác giả rời Soạn thảo: nháp mất, app không hỏi. Hộp đang mở thì vẫn hỏi như cũ.
+1. Bấm × **đóng hẳn tab** Mệnh đề trong Soạn thảo thì nháp vẫn mất mà không hỏi: đóng tab không đi qua cổng lưu chung, với mọi ô nhập của mọi màn (ví dụ ô ghi chú của mệnh đề). Sửa phải chạm `StudioPage.svelte`, `StudioTabs.svelte`, `App.svelte` và cần biết ô nào thuộc tab nào. Đề xuất một phiếu riêng cho mọi màn.
+2. Trong hộp vừa «Sao chép để chỉnh riêng» rồi bấm «Hủy» ngay: thông báo «Đã bỏ nháp» thay thông báo Hoàn tác của lượt sao chép, theo luật «thông báo sau thay thông báo trước». Giữ vậy được không?
 3. «… lượt mất cảnh» ở danh sách không đếm lượt tác giả đã bấm «Ẩn», bằng số nổi ở trang mệnh đề. Mệnh đề chỉ còn lượt đã ẩn vẫn ghi «Chưa có lượt».
-4. «Cần mở lại» luôn hiện dù «Tính tới» đứng trước chỗ đóng, vì là việc phải làm (HD-196).

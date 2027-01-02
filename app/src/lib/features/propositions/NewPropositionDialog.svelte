@@ -19,6 +19,7 @@
     placeOptions,
     placeTitle,
   } from "./labels";
+  import DraftNotice from "./DraftNotice.svelte";
   import SharedProfiles from "./SharedProfiles.svelte";
   import {
     answerKey,
@@ -35,9 +36,11 @@
     board: Board;
     byChapter: boolean;
     currentSceneId: string;
-    // Điều đã nhập ở lần mở trước mà chưa tạo; `onkeep` nhận `null` khi hộp chưa có gì để giữ.
+    // Nháp của lần mở trước.
     draft: PropositionDraft | null;
+    // Đóng mà chưa tạo: Esc, × giữ nháp; «Hủy» bỏ. `null` là hộp chưa có gì.
     onkeep: (draft: PropositionDraft | null) => void;
+    ondrop: (draft: PropositionDraft | null) => void;
     // Chờ lõi trả lời; lỗi thì hộp ở lại với đủ điều đã nhập.
     oncreate: (fields: PropositionFields) => Promise<void>;
     onopenexisting: (id: string) => void;
@@ -51,6 +54,7 @@
     currentSceneId,
     draft,
     onkeep,
+    ondrop,
     oncreate,
     onopenexisting,
     oncopyprofile,
@@ -171,47 +175,55 @@
         : "",
   );
 
-  // Còn chữ chưa lưu thì đổi màn hay đóng app phải hỏi.
-  askAboutForm({
-    open: () => open,
-    dirty: () =>
-      [question, typed, note].some((text) => text.trim() !== "") ||
-      answers.length > 0,
-    sending: () => saving,
-    // Tác giả đã chọn bỏ thì không giữ nháp nữa.
-    discard: () => {
-      open = false;
-      onkeep(null);
-    },
-  });
-
-  // Đóng bằng đường nào (Esc, ×, Hủy) thì điều đã nhập cũng còn cho lần mở sau.
-  $effect(() => {
-    if (!open) return;
+  const now = $derived.by<PropositionDraft | null>(() => {
     const empty =
       [question, typed, note].every((text) => text.trim() === "") &&
       answers.length === 0 &&
       subjects.length === 0 &&
       chosen === null &&
       pickedScene === undefined;
-    onkeep(
-      empty
-        ? null
-        : {
-            question,
-            answers: $state.snapshot(answers),
-            typed,
-            scene_id: pickedScene,
-            participants: $state.snapshot(chosen),
-            subjects: $state.snapshot(subjects),
-            note,
-            note_open: noteOpen,
-            template,
-            filled,
-            asking,
-          },
-    );
+    return empty
+      ? null
+      : {
+          question,
+          answers: $state.snapshot(answers),
+          typed,
+          scene_id: pickedScene,
+          participants: $state.snapshot(chosen),
+          subjects: $state.snapshot(subjects),
+          note,
+          note_open: noteOpen,
+          template,
+          filled,
+          asking,
+        };
   });
+  // Mở lại với nháp cũ thì báo, tới khi tác giả bắt đầu lại.
+  let resumed = $state(untrack(() => now !== null));
+
+  // Còn điều chưa lưu thì đổi màn hay đóng app phải hỏi.
+  askAboutForm({
+    open: () => open,
+    dirty: () => now !== null,
+    sending: () => saving,
+    discard: () => (open = false),
+  });
+
+  function restart(): void {
+    resumed = false;
+    question = "";
+    answers = [];
+    typed = "";
+    pickedScene = undefined;
+    chosen = null;
+    subjects = [];
+    note = "";
+    noteOpen = false;
+    template = "";
+    filled = { question: "", answers: [] };
+    asking = false;
+    form?.querySelector("input")?.focus();
+  }
 
   // Con trỏ đặt sẵn ở câu hỏi; hộp vừa mở đưa focus vào nút × trước.
   $effect(() => {
@@ -374,9 +386,11 @@
   title={t("propositions.add.title")}
   size="impact"
   busy={saving}
+  oncancel={() => onkeep(now)}
 >
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="form" bind:this={form} {onkeydown}>
+    {#if resumed}<DraftNotice onrestart={restart} />{/if}
     <div class="strip" role="group" aria-label={t("propositions.add.strip")}>
       <b>{t("propositions.add.strip")}</b>
       <ol data-strip>
@@ -418,7 +432,10 @@
         {#if duplicate}
           <Button
             label={t("propositions.add.open_duplicate")}
-            onclick={() => onopenexisting(duplicate.proposition_id)}
+            onclick={() => {
+              onkeep(now);
+              onopenexisting(duplicate.proposition_id);
+            }}
           />
         {/if}
         <div class="answers">
@@ -611,7 +628,11 @@
   {#snippet footer()}
     <Button
       label={t("propositions.add.cancel")}
-      onclick={() => (open = false)}
+      disabled={saving}
+      onclick={() => {
+        open = false;
+        ondrop(now);
+      }}
     />
     <Button
       label={t("propositions.add.create")}

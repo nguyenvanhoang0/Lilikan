@@ -249,8 +249,9 @@ export interface PropositionView extends Proposition {
   readonly closing: ClosingState | null;
   // Đóng và mở lại được.
   readonly closable: boolean;
-  // Lý do cần mở lại khi chưa đọc `closing` (hàng của danh sách trên kho thật).
+  // Lý do cần mở lại và chỗ đóng, khi chưa đọc `closing` (hàng của danh sách trên kho thật).
   readonly reopen?: readonly ReopenReason[];
+  readonly closing_place?: ClosingPlace | null;
   // So với chỗ danh sách đang tính tới: câu hỏi chưa bắt đầu, hoặc chỗ đóng còn ở phía sau.
   readonly starts_later?: boolean;
   readonly closes_later?: ClosingPlace | null;
@@ -666,7 +667,7 @@ export interface FocusReturn {
 // `list`: mệnh đề đang mở không còn thì về danh sách.
 export type FocusPart = "answers" | "closing" | "heading" | "list" | "lost";
 
-// Điều đã nhập ở hộp Thêm mệnh đề, giữ khi hộp đóng mà chưa tạo (HD-562).
+// Nháp của hộp Thêm mệnh đề (HD-562), xem `drafts.svelte.ts`.
 export interface PropositionDraft {
   readonly question: string;
   readonly answers: readonly {
@@ -699,12 +700,6 @@ export interface TurnDraft {
   readonly implies_open: boolean;
   readonly implied_id: string;
   readonly implied_answer: string;
-}
-
-// Nháp của một mệnh đề: hộp Thêm lượt, và chỗ đã chọn ở hộp Chọn lại chỗ theo lượt.
-export interface DetailDrafts {
-  turn?: TurnDraft;
-  readonly places: Record<string, string | undefined>;
 }
 
 // Câu lọc, cách xếp và cách nhóm được nhớ theo Truyện (HD-202).

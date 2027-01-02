@@ -156,13 +156,31 @@ impl Pot {
         let s = &self.c.s;
         restore_closing(&s.vault, s, s.context, self.c.p, previous, seen)
     }
+    /// Mỗi lần đọc còn đối chiếu với danh sách: nhãn ở hai nơi không được khác nhau (P-U14 ca 5).
     fn state(&self) -> Option<ClosingState> {
         let s = &self.c.s;
-        s.vault
+        let (state, list) = s
+            .vault
             .write(DbFile::Workspace, |tx| {
-                closing_state(tx, s, s.context, self.c.p)
+                let (filter, at) = (Filter::default(), ReadingPlace::default());
+                Ok((
+                    closing_state(tx, s, s.context, self.c.p)?,
+                    list_summaries(tx, s, s.context, &filter, at)?,
+                ))
             })
-            .unwrap()
+            .unwrap();
+        if let Some(row) = list.into_iter().find(|row| row.proposition.id == self.c.p) {
+            let expected = state.as_ref().and_then(|state| match &state.record {
+                ClosingRecord::Unplaced => None,
+                ClosingRecord::Placed(closing) => Some(ListedClosing {
+                    chapter: closing.chapter,
+                    scene: closing.scene,
+                    reopen: state.reopen.clone(),
+                }),
+            });
+            assert_eq!(row.closing, expected);
+        }
+        state
     }
     fn closed(&self) -> ClosingState {
         self.state().unwrap()

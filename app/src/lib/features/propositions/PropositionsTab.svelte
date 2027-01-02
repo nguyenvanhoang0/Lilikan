@@ -1,12 +1,14 @@
 <!-- Tab Mệnh đề (phiếu P-E21; A8 mục 1, 2, 4): danh sách có câu lọc, mở một mệnh đề ra bảng người × lượt. -->
 <script lang="ts">
-  import { tick, untrack } from "svelte";
+  import { onDestroy, tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
   import type { ViewState } from "../../shell/view-state";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import { askAboutForm } from "../../workspace/pending-form.svelte";
+  import { Drafts } from "./drafts.svelte";
   import NewPropositionDialog from "./NewPropositionDialog.svelte";
   import PropositionDetail from "./PropositionDetail.svelte";
   import PropositionList from "./PropositionList.svelte";
@@ -18,7 +20,6 @@
     type ClosingOptions,
     type ClosingPlace,
     type ClosingSuggestion,
-    type DetailDrafts,
     type Filters,
     type FocusPart,
     type GroupKey,
@@ -117,13 +118,9 @@
   // Mỗi lần mở là một hộp mới; hộp nằm lại sau khi đóng vì nó trả focus ở sự kiện `close`.
   let dialogKey = $state(0);
   let dialogOpen = $state(false);
-  // Hộp đóng mà chưa tạo xong thì điều đã nhập ở lại đây tới khi rời tab (HD-562). Chỉ đọc lúc mở hộp.
-  const drafts: {
-    question: PropositionDraft | null;
-    readonly details: Record<string, DetailDrafts>;
-  } = { question: null, details: {} };
-  const draftsOf = (id: string): DetailDrafts =>
-    (drafts.details[id] ??= { places: {} });
+  const drafts = new Drafts(() => void returnFocus("heading"));
+  let keptQuestion = $state.raw<PropositionDraft | null>(null);
+  onDestroy(() => drafts.forgetDropped());
 
   $effect(() => {
     const id = openId;
@@ -170,6 +167,15 @@
   }
 
   const writable = $derived(canWrite(situation));
+  // Hộp đã đóng mà còn nháp thì đổi màn hay đóng app vẫn phải hỏi; hộp đang mở tự hỏi.
+  askAboutForm({
+    open: () => writable,
+    dirty: () =>
+      drafts.isLeft(
+        board.propositions.map(({ proposition_id }) => proposition_id),
+      ),
+    discard: () => drafts.clear(),
+  });
   const loading = $derived(situation === "loading");
   const opened = $derived(
     board.propositions.find(({ proposition_id }) => proposition_id === openId),
@@ -227,6 +233,7 @@
   }
 
   function openDialog(): void {
+    keptQuestion = drafts.question.take();
     dialogKey += 1;
     dialogOpen = true;
   }
@@ -299,7 +306,7 @@
             onclose(opened.proposition_id, place, kind)}
           onreopen={() => onreopen(opened.proposition_id)}
           onkeepclosed={() => onkeepclosed(opened.proposition_id)}
-          drafts={draftsOf(opened.proposition_id)}
+          {drafts}
           {actions}
         />
       {/key}
@@ -364,12 +371,11 @@
       {board}
       {byChapter}
       {currentSceneId}
-      draft={drafts.question}
-      onkeep={(draft: PropositionDraft | null) => (drafts.question = draft)}
+      draft={keptQuestion}
+      onkeep={drafts.question.keep}
+      ondrop={drafts.question.drop}
       oncreate={async (fields: PropositionFields) => {
-        const id = await oncreate(fields);
-        drafts.question = null;
-        await openFromDialog(id);
+        await openFromDialog(await oncreate(fields));
       }}
       onopenexisting={(id: string) => void openFromDialog(id)}
       oncopyprofile={actions?.copyProfile}

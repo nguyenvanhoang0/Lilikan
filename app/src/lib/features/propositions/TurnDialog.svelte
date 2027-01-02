@@ -16,8 +16,10 @@
     placeOption,
     turnPlaces,
   } from "./labels";
+  import DraftNotice from "./DraftNotice.svelte";
   import SharedProfiles from "./SharedProfiles.svelte";
   import { message } from "../../workspace/idea-writes";
+  import { askAboutForm } from "../../workspace/pending-form.svelte";
   import {
     isBeforeStart,
     READER,
@@ -34,9 +36,11 @@
     board: Board;
     proposition: PropositionView;
     byChapter: boolean;
-    // Điều đã chọn ở lần mở trước mà chưa thêm; `onkeep` nhận `undefined` khi hộp còn như lúc mới mở.
-    kept: TurnDraft | undefined;
-    onkeep: (draft: TurnDraft | undefined) => void;
+    // Nháp của lần mở trước.
+    kept: TurnDraft | null;
+    // Đóng mà chưa thêm: Esc, × giữ nháp; «Hủy» bỏ. `null` là hộp còn như lúc mới mở.
+    onkeep: (draft: TurnDraft | null) => void;
+    ondrop: (draft: TurnDraft | null) => void;
     // Chờ lõi trả lời; lỗi thì hộp ở lại với đủ điều đã nhập.
     onsave: (fields: TurnFields) => Promise<void>;
     oncopyprofile?: CopyProfile;
@@ -49,6 +53,7 @@
     byChapter,
     kept,
     onkeep,
+    ondrop,
     onsave,
     oncopyprofile,
   }: Props = $props();
@@ -195,10 +200,8 @@
     };
   }
 
-  // Đóng bằng đường nào (Esc, ×, Hủy) thì điều đã chọn cũng còn cho lần mở sau.
-  $effect(() => {
-    if (!open) return;
-    const now: TurnDraft = {
+  const now = $derived.by<TurnDraft | null>(() => {
+    const draft: TurnDraft = {
       kind,
       from: $state.snapshot(from),
       to: $state.snapshot(to),
@@ -209,8 +212,32 @@
       implied_answer: impliedAnswer,
       scene_id: pickedScene,
     };
-    onkeep(JSON.stringify(now) === JSON.stringify(preset) ? undefined : now);
+    return JSON.stringify(draft) === JSON.stringify(preset) ? null : draft;
   });
+  // Mở lại với nháp cũ thì báo, tới khi tác giả bắt đầu lại.
+  let resumed = $state(untrack(() => now !== null));
+
+  // Còn điều chưa thêm thì đổi màn hay đóng app phải hỏi.
+  askAboutForm({
+    open: () => open,
+    dirty: () => now !== null,
+    sending: () => saving,
+    discard: () => (open = false),
+  });
+
+  function restart(): void {
+    resumed = false;
+    kind = preset.kind;
+    pickedScene = undefined;
+    from = [...preset.from];
+    to = [...preset.to];
+    reactions = { ...preset.reactions };
+    answer = preset.answer;
+    impliesOpen = preset.implies_open;
+    impliedId = preset.implied_id;
+    impliedAnswer = preset.implied_answer;
+    form?.querySelector<HTMLElement>('[role="radio"]')?.focus();
+  }
 
   async function submit(): Promise<void> {
     if (missing.length > 0 || early || saving) return;
@@ -252,8 +279,10 @@
   title={t("propositions.new_turn.title")}
   size="preview"
   busy={saving}
+  oncancel={() => onkeep(now)}
 >
   <div class="form" bind:this={form}>
+    {#if resumed}<DraftNotice onrestart={restart} />{/if}
     <div class="line">
       <span class="label">{t("propositions.new_turn.kind")}</span>
       <SegmentedControl
@@ -392,7 +421,11 @@
   {#snippet footer()}
     <Button
       label={t("propositions.new_turn.cancel")}
-      onclick={() => (open = false)}
+      disabled={saving}
+      onclick={() => {
+        open = false;
+        ondrop(now);
+      }}
     />
     <Button
       label={t("propositions.new_turn.save")}

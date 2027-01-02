@@ -596,6 +596,50 @@ fn a_thousand_propositions_read_the_narrative_once() {
     );
 }
 
+// Nghiệm thu P-U14 ca 5: danh sách trả chỗ đóng thật dù «Tính tới» đứng trước hay sau chỗ đó, mệnh đề đang mở thì trống.
+#[test]
+fn the_list_says_where_each_question_was_closed() {
+    let f = Story::new();
+    let p = f.pot();
+    let open = f.proposition("Khác?", None, &["A"]);
+    close_proposition(
+        &f.vault,
+        &f,
+        f.context,
+        p,
+        ClosingPlace {
+            chapter_id: f.chapters[1],
+            scene_id: None,
+        },
+        ClosingKind::LeftOpen,
+        ClosingOptions::default(),
+        5,
+    )
+    .unwrap();
+    let closings = |chapter_id| {
+        let at = ReadingPlace {
+            chapter_id,
+            scene_id: None,
+        };
+        let list = f.summaries(Filter::default(), at).unwrap();
+        [p, open].map(|id| {
+            let row = list.iter().find(|s| s.proposition.id == id).unwrap();
+            row.closing.clone()
+        })
+    };
+    let closed = |reopen| ListedClosing {
+        chapter: Some(f.chapters[1]),
+        scene: None,
+        reopen,
+    };
+    for at in [None, Some(f.chapters[0]), Some(f.chapters[2])] {
+        assert_eq!(closings(at), [Some(closed(vec![])), None]);
+    }
+    set_final(&f.vault, f.context, p, f.answer(p, "Dũng"), true).unwrap();
+    let changed = closed(vec![ReopenReason::FinalChanged]);
+    assert_eq!(closings(Some(f.chapters[0])), [Some(changed), None]);
+}
+
 // Nghiệm thu P-U14 ca 6: danh sách biết số lượt mất cảnh tác giả chưa ẩn, không lẫn với số lượt đang tính.
 #[test]
 fn the_list_counts_turns_that_lost_their_scene() {

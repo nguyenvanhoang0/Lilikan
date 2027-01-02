@@ -125,7 +125,7 @@ test("the chapter range follows story order, not chapter numbers", () => {
     profiles: [],
     scenes: scenesOf(CHAPTERS, false, new Set(), WORDS),
     propositions: [item("a", ["c1"]), item("b", ["cx"]), item("c", ["c2"])].map(
-      (row, index) => listView(row, index, ORDER),
+      (row, index) => listView(row, index, ORDER, CHAPTERS),
     ),
   };
   const found = filterPropositions(board, {
@@ -146,11 +146,28 @@ test("someone who only received a message is found, a tagged thing is not a pers
     item("a", ["c1"], { people: [{ profile_id: "dung" }, READER] }),
     0,
     ORDER,
+    CHAPTERS,
   );
   assert.deepEqual([...view.summary.people], ["lan", "dung", "reader"]);
   assert.deepEqual(view.participants, ["lan"]);
   assert.deepEqual(view.subjects, ["pot"]);
   assert.deepEqual(view.summary.verdicts.get("lan"), { doubt: false });
+});
+
+test("the list knows where a question was closed and why it should be opened again", () => {
+  const closed = (closing) => {
+    const view = listView(item("a", ["c1"], { closing }), 0, ORDER, CHAPTERS);
+    return [view.closing_place, view.reopen];
+  };
+  assert.deepEqual(
+    closed({ chapter_id: "c2", scene_id: null, reopen: ["final_changed"] }),
+    [{ chapter_no: 3, scene_id: null }, ["final_changed"]],
+  );
+  assert.deepEqual(closed({ chapter_id: "c1", scene_id: "s2", reopen: [] }), [
+    { chapter_no: 1, scene_id: "s2" },
+    [],
+  ]);
+  assert.deepEqual(closed(null), [null, undefined]);
 });
 
 test("a turn without its scene has no column, one switched off keeps it", () => {
@@ -160,7 +177,7 @@ test("a turn without its scene has no column, one switched off keeps it", () => 
     turn("t3", "witness", at(null), { orphan_code: "scene_lost" }),
   ];
   const view = detailView(
-    listView(item("a", []), 0, ORDER),
+    listView(item("a", []), 0, ORDER, CHAPTERS),
     turns,
     { people: [LAN], steps: [] },
     null,
@@ -209,7 +226,7 @@ test("only a pretending turn is explained as pretending", () => {
   });
   const kinds = ["witness", "pretend", "evidence"];
   const view = detailView(
-    listView(item("a", []), 0, ORDER),
+    listView(item("a", []), 0, ORDER, CHAPTERS),
     kinds.map((kind) => turn(kind, kind, at("c2"))),
     {
       people: [LAN],

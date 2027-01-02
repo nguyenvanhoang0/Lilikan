@@ -1365,7 +1365,8 @@ test.describe("geometry", () => {
       await questionBox(page).fill("Ai?");
       await choose(page, dialog(page), "Mẫu câu hỏi", "thật ra là ai");
       await measure();
-      await page.keyboard.press("Escape");
+      // Bỏ nháp, không thì màn hỏi trước khi sang địa chỉ khác.
+      await button(dialog(page), "Hủy").click();
       for (const id of ["watering", "football", "sapling"]) {
         await openClosing(page, id);
         await measure();

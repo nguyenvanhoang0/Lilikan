@@ -11,6 +11,7 @@
   import { message } from "../../workspace/idea-writes";
   import { askAboutForm } from "../../workspace/pending-form.svelte";
   import AnswerBoard from "./AnswerBoard.svelte";
+  import type { Drafts } from "./drafts.svelte";
   import ClosingPanel from "./ClosingPanel.svelte";
   import HistoryPanel from "./HistoryPanel.svelte";
   import LostTurns from "./LostTurns.svelte";
@@ -28,7 +29,6 @@
     type ClosingOptions,
     type ClosingPlace,
     type ClosingSuggestion,
-    type DetailDrafts,
     type LiveActions,
     type PropositionView,
     type Turn,
@@ -56,8 +56,8 @@
     onclose: (place: ClosingPlace, kind: ClosingKind) => void;
     onreopen: () => void;
     onkeepclosed: () => void;
-    // Nháp các hộp của mệnh đề này. Nơi gọi giữ, vì trang này mất khi về danh sách.
-    drafts: DetailDrafts;
+    // Nơi gọi giữ, vì trang này mất khi về danh sách.
+    drafts: Drafts;
     actions?: LiveActions;
   }
 
@@ -87,11 +87,13 @@
   let historyOpen = $state(false);
   let dialogKey = $state(0);
   let dialogOpen = $state(false);
+  let keptTurn = $state.raw<TurnDraft | null>(null);
 
   // Lượt đang chọn lại chỗ. Hộp nằm lại sau khi đóng vì nó trả focus ở sự kiện `close`.
   let placing = $state.raw<Turn | null>(null);
   let placeKey = $state(0);
   let placeOpen = $state(false);
+  let keptPlace = $state<string | null>(null);
   let adding = $state(false);
   let typed = $state("");
   let sendingAnswer = $state(false);
@@ -177,13 +179,19 @@
   async function addTurn(fields: TurnFields): Promise<void> {
     const id = await onaddturn(fields);
     dialogOpen = false;
-    drafts.turn = undefined;
     // Xem ngay cột vừa thêm.
     picked = id;
   }
 
+  function openTurn(): void {
+    keptTurn = drafts.turn(id).take();
+    dialogKey += 1;
+    dialogOpen = true;
+  }
+
   function openPlace(turn: Turn): void {
     placing = turn;
+    keptPlace = drafts.place(id, turn.turn_id).take();
     placeKey += 1;
     placeOpen = true;
   }
@@ -198,7 +206,6 @@
     const turnId = placing.turn_id;
     await actions.moveTurn(id, turnId, sceneId);
     placeOpen = false;
-    drafts.places[turnId] = undefined;
     picked = turnId;
   }
 
@@ -264,6 +271,9 @@
   // Nút xóa biến mất cùng lượt, nên đưa focus về nút Thêm lượt.
   async function removeTurn(turnId: string): Promise<void> {
     await onremoveturn(turnId);
+    // Lượt đã mất thì nháp chỗ của nó không còn hộp nào để mở.
+    if (!proposition.turns.some(({ turn_id }) => turn_id === turnId))
+      drafts.place(id, turnId).keep(null);
     await tick();
     root?.querySelector<HTMLElement>("[data-add-turn] button")?.focus();
   }
@@ -492,10 +502,7 @@
               <Button
                 label={t("propositions.new_turn.add")}
                 disabled={!writable}
-                onclick={() => {
-                  dialogKey += 1;
-                  dialogOpen = true;
-                }}
+                onclick={openTurn}
               />
             </span>
           {/snippet}
@@ -524,8 +531,9 @@
       {board}
       {proposition}
       {byChapter}
-      kept={drafts.turn}
-      onkeep={(draft: TurnDraft | undefined) => (drafts.turn = draft)}
+      kept={keptTurn}
+      onkeep={drafts.turn(id).keep}
+      ondrop={drafts.turn(id).drop}
       onsave={addTurn}
       oncopyprofile={actions?.copyProfile}
     />
@@ -533,7 +541,7 @@
 {/if}
 
 {#if placing && placeKey > 0}
-  {@const turnId = placing.turn_id}
+  {@const slot = drafts.place(id, placing.turn_id)}
   {#key placeKey}
     <PlaceDialog
       bind:open={placeOpen}
@@ -541,9 +549,9 @@
       {proposition}
       turn={placing}
       {byChapter}
-      kept={drafts.places[turnId]}
-      onkeep={(sceneId: string | undefined) =>
-        (drafts.places[turnId] = sceneId)}
+      kept={keptPlace}
+      onkeep={slot.keep}
+      ondrop={slot.drop}
       onsave={savePlace}
     />
   {/key}

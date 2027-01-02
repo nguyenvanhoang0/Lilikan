@@ -136,7 +136,7 @@ pub use text_move::PropositionTextMove;
 mod turn_removal;
 pub use turn_removal::{remove_turn, restore_turn};
 mod summaries;
-pub use summaries::{LatestTurn, PropositionSummary, ReadingPlace, list_summaries};
+pub use summaries::{LatestTurn, ListedClosing, PropositionSummary, ReadingPlace, list_summaries};
 pub mod commands;
 
 fn insert_answer(

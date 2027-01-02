@@ -25,12 +25,9 @@
     caretParagraph,
     readBoard,
     readDetail,
-    readClosings,
     readStanding,
     sceneAtCaret,
-    type KnownClosings,
     type Opened,
-    type SeenClosing,
   } from "./live";
   import {
     closingPlaceOf,
@@ -77,7 +74,6 @@
   let opened = $state.raw<Opened>();
   let detail = $state.raw<PropositionView | null>(null);
   let standing = $state.raw<ReadonlySet<string>>(new Set());
-  let closings = $state.raw<ReadonlyMap<string, SeenClosing>>(new Map());
   let savedView = $state.raw<ListView | null>(null);
   let tab = $state<FocusReturn>();
   let error = $state("");
@@ -108,13 +104,11 @@
       standing,
       propositions: opened.board.propositions.map((row) => {
         if (row.proposition_id === now?.proposition_id) return now;
-        const seen = closings.get(row.proposition_id);
+        const place = row.closing_place;
         return {
           ...row,
-          reopen: seen?.reasons,
           starts_later: (row.start_chapter?.no ?? 0) > upTo,
-          closes_later:
-            seen?.place && seen.place.chapter_no > upTo ? seen.place : null,
+          closes_later: place && place.chapter_no > upTo ? place : null,
         };
       }),
     };
@@ -203,7 +197,6 @@
   async function load(): Promise<void> {
     if (story === null) return;
     const read = ++reads;
-    for (const id of touched.splice(0)) knownClosings.read.delete(id);
     try {
       const next = await readBoard(app, story as StoryId, openId, at);
       if (!savedView) {
@@ -221,7 +214,6 @@
       standing = matched;
       off = !next.enabled;
       error = "";
-      void markClosings(next, read);
     } catch (cause) {
       if (read !== reads) return;
       noticeOff(cause);
@@ -241,25 +233,7 @@
       : { ...saved, filters: { ...saved.filters, person: "", role: "any" } };
   }
 
-  // Điểm đóng đã đọc từ lúc tab hiện ra, và mệnh đề vừa có lượt ghi điểm đóng nên phải đọc lại.
-  const knownClosings: KnownClosings = { places: "", read: new Map() };
-  const touched: string[] = [];
-
-  // Dấu «Cần mở lại» và chỗ đóng tới sau danh sách; đọc lỗi thì giữ dấu cũ, lượt đọc sau thử lại.
-  async function markClosings(next: Opened, read: number): Promise<void> {
-    const found = await readClosings(
-      app,
-      next,
-      knownClosings,
-      () => read !== reads,
-    ).catch(() => null);
-    if (found && read === reads) closings = found;
-  }
-
   // Đọc mỗi lần tab hiện ra, và mỗi khi đổi chỗ đang tính tới.
-  $effect(() => {
-    if (shown) untrack(() => knownClosings.read.clear());
-  });
   $effect(() => {
     void readingChapter;
     if (shown) untrack(() => void load());
@@ -738,17 +712,13 @@
   ): Promise<void> {
     const target = keyOf(id);
     const previous = current().closings.get(id) ?? null;
-    // Ghi xong mới đánh dấu: lượt đọc chen giữa chừng còn thấy điểm đóng cũ.
-    const touch = () => touched.push(id);
     await act(
-      (op) => run(op, target).finally(touch),
+      (op) => run(op, target),
       ({ current: seen }) =>
         undoable(
           text,
           (op_id) =>
-            app
-              .propClosingRestore({ op_id, ...target, previous, seen })
-              .finally(touch),
+            app.propClosingRestore({ op_id, ...target, previous, seen }),
           { focus: "closing" },
         ),
     );

@@ -24,6 +24,16 @@ pub struct LatestTurn {
     pub before_story: bool,
 }
 
+/// Chỗ đóng của một dòng trong danh sách, cùng kết quả với [`closing_state`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ListedClosing {
+    /// Chương hiện hành.
+    pub chapter: Option<ChapterId>,
+    /// Trống là đóng ở cả Chương.
+    pub scene: Option<Uuid>,
+    pub reopen: Vec<ReopenReason>,
+}
+
 /// Một dòng của danh sách. Phần lượt chỉ tính lượt đang bật và không mất cảnh, trong cả truyện.
 #[derive(Debug, PartialEq, Eq)]
 pub struct PropositionSummary {
@@ -38,6 +48,8 @@ pub struct PropositionSummary {
     /// Các Chương có lượt, theo thứ tự kể, mỗi Chương một lần.
     pub chapters: Vec<ChapterId>,
     pub latest: Option<LatestTurn>,
+    /// Trống khi đang mở hoặc đóng mà không ghi chỗ. Không phụ thuộc chỗ tính.
+    pub closing: Option<ListedClosing>,
     /// Nhãn từng người tại chỗ tính, theo thứ tự cột của bảng. Bỏ người chưa biết có câu hỏi.
     /// Trống khi mệnh đề bắt đầu sau chỗ tính.
     pub marks: Vec<(TurnSubject, Verdict)>,
@@ -59,6 +71,7 @@ pub fn list_summaries<'a>(
     let story = story_of(tx, ctx)?;
     let asked = asked_limit(tx, &map, story, (at.chapter_id, at.scene_id))?.map(|(limit, _)| limit);
     let mut limits = map.limits(tx, ctx)?;
+    let mut closings = map.closings(tx, ctx)?;
     let mut found = filtered(tx, ctx, f)?;
     set_current_chapters(&map.order, &mut found);
     if f.chapter.is_some() {
@@ -102,7 +115,21 @@ pub fn list_summaries<'a>(
             continue;
         }
         let told = told.remove(&id).unwrap_or_default();
+        let closing = closings.remove(&id).map(|closing| {
+            let finals = proposition
+                .answers
+                .iter()
+                .filter(|a| a.is_final)
+                .map(|a| a.id)
+                .collect();
+            ListedClosing {
+                reopen: closing.reopen(&finals, limits.contains_key(&id)),
+                chapter: closing.chapter,
+                scene: closing.scene,
+            }
+        });
         list.push(PropositionSummary {
+            closing,
             proposition,
             people: told.people.into_iter().collect(),
             speakers: told.speakers.into_iter().collect(),

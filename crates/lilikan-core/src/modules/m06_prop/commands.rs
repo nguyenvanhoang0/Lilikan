@@ -69,6 +69,18 @@ pub struct PropLatestTurn {
     pub place: PropPlace,
 }
 
+/// Chỗ đóng của một mệnh đề trong danh sách.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PropListClosing {
+    /// Chương hiện hành của chỗ đóng.
+    pub chapter_id: Option<ChapterId>,
+    /// Cảnh đóng, trống là hết Chương.
+    pub scene_id: Option<Uuid>,
+    /// Lý do cần mở lại, rỗng khi không cần.
+    pub reopen: Vec<PropReopenReason>,
+}
+
 /// Một dòng của danh sách. Phần lượt chỉ tính lượt đang bật và không mất cảnh, trong cả truyện.
 #[derive(Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -87,6 +99,8 @@ pub struct PropListItem {
     pub chapter_ids: Vec<ChapterId>,
     /// Lượt gần nhất.
     pub latest_turn: Option<PropLatestTurn>,
+    /// Chỗ đóng, trống khi đang mở hoặc đóng mà không ghi chỗ.
+    pub closing: Option<PropListClosing>,
     /// Nhãn từng người tại chỗ tính, bỏ người chưa biết có câu hỏi. Rỗng khi mệnh đề bắt đầu sau chỗ tính.
     pub marks: Vec<PropMark>,
 }
@@ -164,6 +178,11 @@ fn list_item(s: prop::PropositionSummary) -> Result<PropListItem, AppError> {
                 chapter_id: t.chapter,
                 scene_id: t.scene,
             },
+        }),
+        closing: s.closing.map(|c| PropListClosing {
+            chapter_id: c.chapter,
+            scene_id: c.scene,
+            reopen: c.reopen.into_iter().map(Into::into).collect(),
         }),
         marks: s
             .marks

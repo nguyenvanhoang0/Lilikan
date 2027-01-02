@@ -3,7 +3,7 @@
 use super::places::active_chapters;
 use super::turn_read::{NarrativeOrder, Position, start_of};
 use super::*;
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 /// Kiểu đóng theo `[m06.prop] closing_kind`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -105,6 +105,18 @@ impl Closing {
             && self.final_answers == other.final_answers
             && self.closed_at == other.closed_at
     }
+
+    /// Vì sao cần mở lại. `placed`: chỗ đóng còn vị trí kể.
+    pub(super) fn reopen(&self, finals: &BTreeSet<Uuid>, placed: bool) -> Vec<ReopenReason> {
+        let mut reasons = vec![];
+        if self.final_answers != *finals {
+            reasons.push(ReopenReason::FinalChanged);
+        }
+        if !placed {
+            reasons.push(ReopenReason::PlaceLost);
+        }
+        reasons
+    }
 }
 
 /// Trạng thái đóng để đọc và để Hoàn tác. Mệnh đề đang mở không có bản ghi.
@@ -187,6 +199,27 @@ impl ClosingMap {
             }
         }
         Ok(limits)
+    }
+
+    /// Mọi lần đóng có chỗ của ngữ cảnh, như [`closing_state`] trả cho từng mệnh đề.
+    pub(super) fn closings(
+        &self,
+        tx: &Transaction,
+        ctx: ContextId,
+    ) -> Result<HashMap<Uuid, Closing>, AppError> {
+        let mut stmt = tx.prepare_cached(
+            "SELECT proposition_id, chapter_id, scene_id, kind_code, final_answers, closed_utc_ms
+             FROM prop_closings
+             WHERE context_id=?1",
+        )?;
+        let mut rows = stmt.query([ctx.to_bytes()])?;
+        let mut closings = HashMap::new();
+        while let Some(r) = rows.next()? {
+            let mut closing = read_closing(r, r.get(3)?)?;
+            closing.chapter = self.order.current_chapter(closing.chapter, closing.scene);
+            closings.insert(uuid(r, 0)?, closing);
+        }
+        Ok(closings)
     }
 
     /// Kiểm chỗ tác giả đưa vào. `stored` là bản ghi đang có của mệnh đề.
@@ -300,6 +333,18 @@ impl Board {
     }
 }
 
+/// Một lần đóng có chỗ, từ hàng có Chương, cảnh, kiểu, đáp án cuối, giờ đóng ở cột 1 đến 5.
+fn read_closing(r: &rusqlite::Row<'_>, kind: String) -> Result<Closing, AppError> {
+    Ok(Closing {
+        chapter: optional(r, 1)?.map(ChapterId),
+        scene: optional(r, 2)?,
+        kind: ClosingKind::from_code(&kind)?,
+        final_answers: serde_json::from_str(&r.get::<_, String>(4)?)
+            .map_err(|e| AppError::new("db.integrity").with_detail(e.to_string()))?,
+        closed_at: r.get(5)?,
+    })
+}
+
 /// Bản ghi như đã lưu. Trống khi mệnh đề đang mở, thiếu mệnh đề trả `notfound.object`.
 pub(super) fn stored_record(
     tx: &Transaction,
@@ -325,14 +370,7 @@ pub(super) fn stored_record(
     let Some(kind) = r.get::<_, Option<String>>(3)? else {
         return Ok(Some(ClosingRecord::Unplaced));
     };
-    Ok(Some(ClosingRecord::Placed(Closing {
-        chapter: optional(r, 1)?.map(ChapterId),
-        scene: optional(r, 2)?,
-        kind: ClosingKind::from_code(&kind)?,
-        final_answers: serde_json::from_str(&r.get::<_, String>(4)?)
-            .map_err(|e| AppError::new("db.integrity").with_detail(e.to_string()))?,
-        closed_at: r.get(5)?,
-    })))
+    Ok(Some(ClosingRecord::Placed(read_closing(r, kind)?)))
 }
 
 /// Ghi trọn trạng thái đóng: `status` và bản ghi luôn đổi trong cùng giao dịch.
@@ -518,13 +556,7 @@ pub fn closing_state<'a>(
     let map = ClosingMap::load(tx, timeline, ctx)?;
     let limits = map.limits(tx, ctx)?;
     let board = board(tx, ctx, id, &map.order, &limits)?;
-    let mut reopen = vec![];
-    if closing.final_answers != board.finals() {
-        reopen.push(ReopenReason::FinalChanged);
-    }
-    if !limits.contains_key(&id) {
-        reopen.push(ReopenReason::PlaceLost);
-    }
+    let reopen = closing.reopen(&board.finals(), limits.contains_key(&id));
     closing.chapter = map.order.current_chapter(closing.chapter, closing.scene);
     Ok(Some(ClosingState {
         still_wrong: board

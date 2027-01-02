@@ -827,8 +827,8 @@ test("places already linked to a shared profile move with the copy, after asking
     story_id: STORY,
     take_over: true,
   });
-  // Chưa dùng bản riêng vào đâu thì Hoàn tác đưa mọi chỗ về bản chung.
-  await button(dialog(page), "Hủy").click();
+  // Chưa dùng bản riêng vào đâu thì Hoàn tác đưa mọi chỗ về bản chung. Đóng bằng Esc: «Hủy» có Hoàn tác của riêng nó.
+  await page.keyboard.press("Escape");
   await undo(page);
   await expect(toast(page)).toContainText("Đã hoàn tác");
   expect(await calls(page, "wikiProfileTakeOverUndo")).toEqual([
@@ -1372,7 +1372,7 @@ test("a suggestion that cannot be read says so and can be tried again", async ({
   await expect(closing.locator("[data-closing-place] button")).toBeFocused();
 });
 
-test("writing one question does not read the closing of every other one again", async ({
+test("the list knows which closed question needs opening again without reading each one", async ({
   page,
 }) => {
   await openChapter(page);
@@ -1396,14 +1396,9 @@ test("writing one question does not read the closing of every other one again", 
     { ids, chapter_id },
   );
   await openTab(page);
-  const asked = async () =>
-    (await calls(page, "propClosingGet")).map(
-      ({ proposition_id }) => proposition_id,
-    );
-  await expect.poll(async () => (await asked()).length).toBe(3);
+  const marked = rows(page).filter({ hasText: "Cần mở lại" });
   await open(page, "Ai một?");
   await expect(view(page).locator("[data-closed]")).toBeVisible();
-  const before = (await asked()).length;
   // Đổi đáp án cuối: chỉ mệnh đề này có thể phải mở lại.
   await view(page)
     .locator("[data-truth]")
@@ -1414,14 +1409,15 @@ test("writing one question does not read the closing of every other one again", 
   await expect(view(page).locator("[data-reopen-notice]")).toHaveCount(0);
   await button(view(page), "Danh sách mệnh đề").click();
   await expect(rows(page)).toHaveCount(3);
-  await expect(rows(page).filter({ hasText: "Cần mở lại" })).toHaveCount(0);
-  const again = (await asked()).slice(before);
-  expect(new Set(again)).toEqual(new Set([ids[0]]));
+  await expect(marked).toHaveCount(0);
   // Hoàn tác «Giữ đóng» từ danh sách: dấu về lại đúng hàng đó.
   await undo(page);
-  await expect(rows(page).filter({ hasText: "Cần mở lại" })).toHaveText(
-    /Ai một\?/,
+  await expect(marked).toHaveText(/Ai một\?/);
+  // Chỉ đọc điểm đóng của mệnh đề đã mở.
+  const asked = (await calls(page, "propClosingGet")).map(
+    ({ proposition_id }) => proposition_id,
   );
+  expect(new Set(asked)).toEqual(new Set([ids[0]]));
 });
 
 // ---------- lượt hai (phiếu P-U14) ----------
@@ -1657,6 +1653,179 @@ test("the box that gives a turn its place back keeps the place picked", async ({
   await expect(columns(page)).toHaveCount(1);
 });
 
+const draftNotice = (page) => dialog(page).locator("[data-draft-notice]");
+const questionBox = (page) =>
+  dialog(page).getByRole("textbox", { name: "Câu hỏi" });
+
+test("Cancel drops the draft and can be undone, a fresh start clears the box", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await openTab(page);
+  const add = button(view(page), "Thêm mệnh đề");
+  // Hộp chưa có gì thì «Hủy» không báo gì.
+  await add.click();
+  await expect(draftNotice(page)).toHaveCount(0);
+  await button(dialog(page), "Hủy").click();
+  await expect(dialog(page)).toHaveCount(0);
+  await expect(toast(page)).toHaveCount(0);
+
+  await fill(page, "Ai giấu thư?", ["Dì Tư"]);
+  await button(dialog(page), "Hủy").click();
+  await expect(toast(page)).toContainText("Đã bỏ nháp");
+  await undo(page);
+  await expect(toast(page)).toContainText("Đã hoàn tác");
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.tagName))
+    .not.toBe("BODY");
+  await add.click();
+  await expect(draftNotice(page)).toHaveText(/Nháp còn dở\s*·\s*Bắt đầu lại/);
+  await expect(questionBox(page)).toHaveValue("Ai giấu thư?");
+  await expect(dialog(page).locator("[data-answers] li")).toHaveCount(2);
+
+  await button(dialog(page), "Bắt đầu lại").click();
+  await expect(questionBox(page)).toHaveValue("");
+  await expect(questionBox(page)).toBeFocused();
+  await expect(dialog(page).locator("[data-answers] li")).toHaveCount(1);
+  await expect(draftNotice(page)).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await add.click();
+  await expect(draftNotice(page)).toHaveCount(0);
+
+  // Mở hộp khác thì nháp đã bỏ không còn đè lên được.
+  await questionBox(page).fill("Ai cũ?");
+  await button(dialog(page), "Hủy").click();
+  await expect(toast(page)).toContainText("Đã bỏ nháp");
+  await add.click();
+  await expect(toast(page)).toHaveCount(0);
+  await expect(questionBox(page)).toHaveValue("");
+});
+
+test("the boxes of a turn drop their draft on Cancel and start over too", async ({
+  page,
+}) => {
+  await openChapter(page, "?chapters=4");
+  const { all } = await seedAt(page, [0, 2]);
+  await archiveChapter(page, all[2].chapter_id);
+  await openTab(page);
+  await open(page);
+  const pretend = dialog(page).getByRole("radio", { name: "Giả vờ" });
+  const add = button(view(page), "Thêm lượt");
+  await add.click();
+  await pretend.click();
+  await button(dialog(page), "Hủy").click();
+  await undo(page);
+  await add.click();
+  await expect(draftNotice(page)).toBeVisible();
+  await expect(pretend).toBeChecked();
+  await button(dialog(page), "Bắt đầu lại").click();
+  await expect(pretend).not.toBeChecked();
+  await page.keyboard.press("Escape");
+
+  const again = button(view(page).locator("[data-lost]"), "Gắn lại…");
+  const place = combo(dialog(page), "Cảnh");
+  await again.click();
+  const first = await place.textContent();
+  await pick(page, dialog(page), "Cảnh", /^Chương 3/);
+  await button(dialog(page), "Hủy").click();
+  await undo(page);
+  await again.click();
+  await expect(place).toHaveText(/Chương 3/);
+  await button(dialog(page), "Bắt đầu lại").click();
+  await expect(place).toHaveText(first);
+  await expect(place).toBeFocused();
+  await button(dialog(page), "Hủy").click();
+  await expect(dialog(page)).toHaveCount(0);
+  await expect(toast(page)).not.toContainText("Đã bỏ nháp");
+});
+
+// Hai loại nháp: câu hỏi mới ở danh sách, lượt mới ở trang mệnh đề.
+const CLOSED_DRAFTS = {
+  question: async (page) => {
+    await fill(page, "Ai giấu thư?", []);
+    await page.keyboard.press("Escape");
+    return async () => {
+      await button(view(page), "Thêm mệnh đề").click();
+      await expect(questionBox(page)).toHaveValue("Ai giấu thư?");
+    };
+  },
+  turn: async (page) => {
+    const pretend = dialog(page).getByRole("radio", { name: "Giả vờ" });
+    await open(page);
+    await button(view(page), "Thêm lượt").click();
+    await pretend.click();
+    await page.keyboard.press("Escape");
+    await button(view(page), "Danh sách mệnh đề").click();
+    return async () => {
+      await open(page);
+      await button(view(page), "Thêm lượt").click();
+      await expect(pretend).toBeChecked();
+    };
+  },
+};
+for (const [kind, make] of Object.entries(CLOSED_DRAFTS))
+  test(`a ${kind} left in a closed box is asked about before leaving`, async ({
+    page,
+  }) => {
+    await openChapter(page);
+    await seedAt(page, [0]);
+    await openTab(page);
+    const expectKept = await make(page);
+    await expect(dialog(page)).toHaveCount(0);
+    const asked = page.getByRole("dialog", { name: /khi chưa lưu\?$/ });
+    // Sang tab khác của Soạn thảo: màn còn sống nên nháp còn, không phải hỏi.
+    await tabs(page).first().click();
+    await expect(asked).toHaveCount(0);
+    await tabs(page).last().click();
+    // Đóng app.
+    await page.evaluate(() => {
+      window.closing = window.lilikanSample.requestClose();
+    });
+    await expect(asked).toHaveAccessibleName("Đóng khi chưa lưu?");
+    await button(asked, "Ở lại").click();
+    await expect(asked).toHaveCount(0);
+    // Rời Soạn thảo.
+    const leave = () =>
+      page.evaluate(() => {
+        location.hash = "#/library";
+      });
+    await leave();
+    await expect(asked).toHaveAccessibleName("Rời màn khi chưa lưu?");
+    await button(asked, "Ở lại").click();
+    await expect(asked).toHaveCount(0);
+    await expectKept();
+    await page.keyboard.press("Escape");
+    await expect(dialog(page)).toHaveCount(0);
+    await leave();
+    await button(asked, "Bỏ phần chưa lưu").click();
+    await expect(
+      page.locator("main").getByRole("heading", { name: "Thư viện" }),
+    ).toBeVisible();
+  });
+
+test("a made question or a dropped draft leaves nothing to ask about", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await openTab(page);
+  await fill(page, "Ai giấu thư?", ["Lan"]);
+  await page.keyboard.press("Escape");
+  await button(view(page), "Thêm mệnh đề").click();
+  await submit(page);
+  await expect(heading(page)).toHaveText("Ai giấu thư?");
+  await button(view(page), "Thêm lượt").click();
+  await dialog(page).getByRole("radio", { name: "Giả vờ" }).click();
+  await button(dialog(page), "Hủy").click();
+  await expect(dialog(page)).toHaveCount(0);
+  await page.evaluate(() => {
+    location.hash = "#/library";
+  });
+  await expect(
+    page.locator("main").getByRole("heading", { name: "Thư viện" }),
+  ).toBeVisible();
+  await expect(dialog(page)).toHaveCount(0);
+});
+
 test("a question whose start chapter is archived says so", async ({ page }) => {
   await openChapter(page, "?chapters=4");
   const { all } = await seedAt(page, [2]);
@@ -1746,6 +1915,41 @@ test("the status is the one at the place being counted to", async ({
   await pick(page, view(page), "Tính tới", "cuối truyện");
   await expect(badge("Ai đóng?")).toHaveText("Đã đóng");
   await expect(badge("Ai muộn?")).toHaveText("Đang mở");
+});
+
+test("needing to be opened again comes before every other status", async ({
+  page,
+}) => {
+  await openChapter(page, "?chapters=14");
+  const changed = await seedAt(page, [5], "Ai đổi?");
+  const closed = await seedAt(page, [0], "Ai đóng?");
+  for (const { proposition_id } of [changed, closed])
+    await closeAt(page, proposition_id, closed.all[7].chapter_id);
+  await prepare(
+    page,
+    async (app, op_id, { context, proposition_id }) => {
+      const { proposition } = await app.propGet({
+        context_id: context,
+        proposition_id,
+      });
+      await app.propAnswerFinalSet({
+        op_id: op_id(),
+        context_id: context,
+        proposition_id,
+        answer_ids: proposition.answers
+          .filter(({ is_final }) => !is_final)
+          .map(({ answer_id }) => answer_id),
+      });
+    },
+    { proposition_id: changed.proposition_id },
+  );
+  await openTab(page);
+  // Đang viết Chương 1, trước cả chỗ bắt đầu lẫn chỗ đóng.
+  const badge = (question) => row(page, question).locator("[data-badge]");
+  await expect(badge("Ai đổi?")).toHaveText("Cần mở lại");
+  await expect(badge("Ai đóng?")).toHaveText("Đang mở · đóng ở Chương 8");
+  // Nhãn đúng ngay từ danh sách, không đọc riêng từng mệnh đề.
+  expect(await calls(page, "propClosingGet")).toHaveLength(0);
 });
 
 test("the list says how many turns lost their place", async ({ page }) => {

@@ -15,20 +15,12 @@ import {
   closingOf,
   detailView,
   listView,
-  placedAt,
   placeKey,
   scenesOf,
   subjectOf,
   type PlaceWords,
 } from "./live-map";
-import type {
-  Board,
-  ClosingPlace,
-  Filters,
-  Person,
-  PropositionView,
-  ReopenReason,
-} from "./propositions";
+import type { Board, Filters, Person, PropositionView } from "./propositions";
 
 export type PropositionSource = Pick<
   AppCommands,
@@ -145,7 +137,7 @@ export async function readBoard(
         .map(person),
       scenes,
       propositions: list.propositions.map((item, index) =>
-        listView(item, index, order),
+        listView(item, index, order, narrative.chapters),
       ),
     },
     closings: new Map(),
@@ -181,76 +173,6 @@ export async function readDetail(
         scenes.map(({ scene_id, title }) => [scene_id, title]),
       ),
     ),
-  );
-}
-
-// Điều danh sách cần biết về một điểm đóng: lý do cần mở lại, và chỗ đóng để so với chỗ đang tính tới.
-export interface SeenClosing {
-  readonly reasons: readonly ReopenReason[];
-  readonly place: ClosingPlace | null;
-}
-
-// Điểm đóng đã đọc, theo mệnh đề. Ngoài chính điểm đóng, chúng chỉ đổi khi đáp án hoặc các chỗ trong mạch kể đổi.
-export interface KnownClosings {
-  places: string;
-  readonly read: Map<string, SeenClosing & { readonly answers: string }>;
-}
-
-// `prop_list` chưa trả lý do cần mở lại và chỗ đóng, nên đọc điểm đóng của từng mệnh đề đã đóng, theo lô để không dồn
-// lệnh. Mệnh đề đã đọc mà những điều đó không đổi thì dùng lại.
-const CLOSING_BATCH = 8;
-
-export async function readClosings(
-  app: PropositionSource,
-  { context_id, board, chapters, byChapter }: Opened,
-  known: KnownClosings,
-  stopped: () => boolean,
-): Promise<ReadonlyMap<string, SeenClosing>> {
-  const places = JSON.stringify([
-    byChapter,
-    chapters.map(({ chapter_id, scenes }) => [
-      chapter_id,
-      ...scenes.map(({ scene_id }) => scene_id),
-    ]),
-  ]);
-  if (known.places !== places) known.read.clear();
-  known.places = places;
-  const closed = board.propositions
-    .filter(({ status }) => status === "closed")
-    .map(({ proposition_id, answers }) => ({
-      proposition_id,
-      answers: JSON.stringify(answers),
-    }));
-  const unread = closed.filter(
-    ({ proposition_id, answers }) =>
-      known.read.get(proposition_id)?.answers !== answers,
-  );
-  for (let from = 0; from < unread.length; from += CLOSING_BATCH) {
-    if (stopped()) break;
-    await Promise.all(
-      unread
-        .slice(from, from + CLOSING_BATCH)
-        .map(async ({ proposition_id, answers }) => {
-          const { closing } = await app.propClosingGet({
-            context_id,
-            proposition_id,
-          });
-          if (!stopped())
-            known.read.set(proposition_id, {
-              answers,
-              reasons: closing?.reopen ?? [],
-              place: closing?.record.placed
-                ? placedAt(closing.record.placed, chapters)
-                : null,
-            });
-        }),
-    );
-  }
-  return new Map(
-    closed.flatMap(({ proposition_id }) => {
-      const seen = known.read.get(proposition_id);
-      return seen ? [[proposition_id, seen] as const] : [];
-    }),
   );
 }
 

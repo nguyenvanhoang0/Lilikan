@@ -240,7 +240,7 @@ export const contentOf = (
 
 // Tra trong danh sách Chương, không phải danh sách cảnh: Chương đã chia cảnh có khi không còn dòng «cả Chương».
 export function placedAt(
-  { chapter_id, scene_id }: PropClosing,
+  { chapter_id, scene_id }: Pick<PropClosing, "chapter_id" | "scene_id">,
   chapters: readonly TlNarrativeChapter[],
 ): ClosingPlace {
   const holding = chapters.findIndex(({ scenes }) =>
@@ -310,8 +310,9 @@ export function listView(
   item: PropListItem,
   order: number,
   chapters: ReadonlyMap<string, PlacedChapter>,
+  narrative: readonly TlNarrativeChapter[],
 ): PropositionView {
-  const { proposition, latest_turn } = item;
+  const { proposition, latest_turn, closing } = item;
   const participants = [
     ...new Set(
       proposition.participants
@@ -356,6 +357,8 @@ export function listView(
     removable: [],
     draft: null,
     closing: null,
+    reopen: closing?.reopen,
+    closing_place: closing && placedAt(closing, narrative),
     closable: false,
   };
 }

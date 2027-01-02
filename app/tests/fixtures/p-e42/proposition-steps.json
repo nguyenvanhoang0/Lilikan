@@ -507,7 +507,8 @@
               "proposition_id": "@p"
             },
             "turn_count": 0,
-            "lost_turn_count": 1
+            "lost_turn_count": 1,
+            "closing": null
           }
         ]
       }
@@ -692,6 +693,27 @@
       }
     },
     {
+      "command": "prop_list",
+      "req": {
+        "context_id": "@context"
+      },
+      "expect": {
+        "propositions": [
+          {
+            "proposition": {
+              "proposition_id": "@p",
+              "closed": true
+            },
+            "closing": {
+              "chapter_id": "@c2",
+              "scene_id": null,
+              "reopen": []
+            }
+          }
+        ]
+      }
+    },
+    {
       "command": "prop_answer_final_set",
       "req": {
         "op_id": "@op24",
@@ -710,6 +732,27 @@
         "closing": {
           "reopen": ["final_changed"]
         }
+      }
+    },
+    {
+      "command": "prop_list",
+      "req": {
+        "context_id": "@context"
+      },
+      "expect": {
+        "propositions": [
+          {
+            "proposition": {
+              "proposition_id": "@p",
+              "closed": true
+            },
+            "closing": {
+              "chapter_id": "@c2",
+              "scene_id": null,
+              "reopen": ["final_changed"]
+            }
+          }
+        ]
       }
     },
     {
