@@ -14,8 +14,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `tools/ci_scope.sh` | dòng 1–150 | 1–150 | 932 |
-| 2 | `.github/workflows/kiem.yml` | dòng 266–337 | 266–337 | 352 |
+| 1 | `tools/ci_scope.sh` | dòng 1–150 | 1–150 | 918 |
+| 2 | `.github/workflows/kiem.yml` | dòng 266–337 | 266–337 | 351 |
 | 3 | `tools/test_ci_scope.py` | dòng 1–60 | 1–60 | 186 |
 
 ## Mục tiêu
@@ -137,7 +137,7 @@ Tổng 14.490 còn 10.838 phút, bớt 25%. Ca lặp: 171 trên 4.000 ca, khoả
 | `app/StudioPage.svelte` | 27 |
 | `i18n/vi.json` | 19 |
 
-Chỉ 11 PR là loại D riêng vì năm tệp này; thu hẹp chúng thôi thì bớt được ít.
+Chỉ 11 PR là loại D riêng vì năm tệp này.
 
 **Kiểm** sau khi lấy `main` (ca đỏ vòng 1: `python3 -m unittest tools.test_ci_specs` với mã cũ đỏ 4 ca): bộ thử `tools/`, mọi `check_*.py`, hợp đồng, DDL, `pnpm` check, lint, format, build, ca Node, `cargo fmt` đạt. Playwright: 474 ca của 11 tệp `main` vừa đổi đạt; cả 4.000 ca và `cargo test` theo CI của PR.
 
