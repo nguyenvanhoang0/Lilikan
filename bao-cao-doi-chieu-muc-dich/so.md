@@ -291,11 +291,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-281 | 🟠 | Kiểm tra trong lúc viết | Gõ nhầm tên nhân vật («Hanh», «Hạn» khi có hồ sơ Hạnh) không nơi nào chỉ ra; P-K05, P-E48 không nhận, Kế hoạch đợt 6 chưa có dòng | TL nhận: Kế hoạch đợt 6 |
 | MD-282 | 🟡 | Kiểm tra trong lúc viết | Bỏ qua hay tắt báo xong thì cột nói «Không có câu quá 40…» ngay dưới «Câu dài nhất 57 tiếng», hoặc để trống mà không nói đang tắt | đã sửa 02/01: P-F79, P-G95 |
 | MD-283 | 🟡 | Kiểm tra trong lúc viết | Thơ xuống dòng bằng Shift+Enter trong một đoạn bị tính là một câu: «Câu 56 tiếng» | đã sửa 01/01: P-F79 |
-| MD-284 | 🟠 | Tự hiểu app | «Thư viện chức năng» (PR #1588) ghi có mọi chức năng mà gõ «tìm và thay», «nền tối» thì đáp không có, dù app có; bộ thử không bắt được chức năng không có màn; nên sửa trước khi gộp #1588 | đã sửa 01/01: P-F70; Tập trung: P-F88 hàng 19 |
+| MD-284 | 🟠 | Tự hiểu app | «Thư viện chức năng» (PR #1588) ghi có mọi chức năng mà gõ «tìm và thay», «nền tối» thì đáp không có, dù app có; bộ thử không bắt được chức năng không có màn; nên sửa trước khi gộp #1588 | đã sửa 01/01: P-F70; Tập trung: đã sửa 02/01, P-F88 (#1706) |
 | MD-285 | 🟠 | Tự hiểu app | Nút «Mở» của Phiên bản, Kiểm tra, Bảng lệnh ở trang đó chỉ đưa về trang viết, cột vẫn đóng; chưa viết gì thì ra Thư viện, không nói vì sao; nên sửa trước khi gộp #1588 | đã sửa 01/01: P-F70 |
 | MD-286 | 🟠 | Tự hiểu app | Hướng dẫn «Đổi sang máy khác» (PR #1588) bảo bấm nút chỉ có khi Thư viện còn trống; gõ thử một nháp là mất nút; nên dẫn tới Cài đặt › Dữ liệu trước khi gộp #1588 | đã sửa 01/01: P-F70 |
 | MD-287 | 🟡 | Tự hiểu app | Bộ công cụ tả «Mệnh đề» bằng «mệnh đề và lượt xuất hiện», «Dữ kiện theo mốc» bằng «mốc kể»: người viết trinh thám không nhận ra công cụ mình cần; thêm vào P-F62 | TL nhận: P-F62 hàng 3b |
-| MD-288 | 🟡 | Tự hiểu app | Nút chỉ có hình trong Soạn thảo không hiện tên khi đi bằng Tab; P-F22 chỉ sửa thanh điều hướng, P-B06 hẹn phiếu dọn dẹp mà chưa có; thêm vào P-F88 | TL nhận: P-F88 hàng 18 |
+| MD-288 | 🟡 | Tự hiểu app | Nút chỉ có hình trong Soạn thảo không hiện tên khi đi bằng Tab; P-F22 chỉ sửa thanh điều hướng, P-B06 hẹn phiếu dọn dẹp mà chưa có; thêm vào P-F88 | đã sửa 02/01: P-F88 (#1706) |
 | MD-289 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Lỗi lưu đã để lại dấu (P-G41) mà người thử không có lối lấy ra: «Mở thư mục báo lỗi» chỉ hiện khi giao diện sập lần ba, Trợ giúp › «Báo lỗi» (#1588) chỉ sao chép số phiên bản; cùng gốc với PK-13 ở #521; nên có trước P-C30 | TL nhận: P-F88 hàng 20 (#1706); phần sập, treo: MD-379 |
 | MD-290 | 🟡 | Ngoại tuyến, dữ liệu ở máy, số đo | «Dữ liệu của bạn» (PR #1588) ghi phần ghi lỗi không có chữ của truyện, còn bản chụp lúc sập ở lại máy tới 14 ngày thì có thể có; thêm một câu trước khi gộp #1588 | đã sửa 31/12: P-F70 |
 | MD-291 | 🟡 | Ngoại tuyến, dữ liệu ở máy, số đo | Bản nháp web (PR #1100) còn bảo chọn thư mục kho lúc mở lần đầu, trái P-E78, và chưa nói app ghi gì; sửa trong lượt đang chờ của #1100 | TL nhận: P-W05 (#1100) |
@@ -461,6 +461,10 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-451 | 🟡 | Kiểm tra trong lúc viết | Từ lặp bỏ qua ở «Chỗ này» và «câu liền mở đầu» đã bỏ qua thì im mãi dù viết thêm: «khẽ» từ 3 lên 9 lần trong đoạn vẫn im; P-G95 ca 4 mới sửa cho câu, đoạn dài; nên vào P-C53 | mở |
 | MD-452 | 🟡 | Kiểm tra trong lúc viết | Đoạn thư tiếng Anh trong Chương tiếng Việt ra «“the” × 8», vì hư từ chọn theo ngôn ngữ cả bài; 09 `:429` muốn thử đoạn xen ngôn ngữ; nên vào P-C53 | mở |
 | MD-453 | 🟡 | Kiểm tra trong lúc viết | Câu kết bằng một chữ cái («phương án B.», «tầng B.») bị nối với câu sau, báo «Câu 42 tiếng» không có thật; nên vào P-C53 | mở |
+| MD-454 | 🟠 | Tự hiểu app | Tra «khôi phục» ở Thư viện chức năng chỉ ra Lưu trữ, ở Bảng lệnh sau P-F94 hàng 14b sẽ chỉ ra Kho, trong khi đoạn lỡ xóa nằm ở Phiên bản: dễ tin là mất hẳn; nên vào P-F94 hàng 14b | mở |
+| MD-455 | 🟠 | Tự hiểu app | «mở chương dở», «khôi phục nháp», «tìm Wiki», «xuất chương» (04 `:91`) đều không ra ở Thư viện chức năng và Bảng lệnh vì tìm nguyên cụm; danh mục còn thiếu Xuất gói Truyện, Cài đặt của Truyện; nên vào P-F94 hàng 30 | mở |
+| MD-456 | 🟡 | Tự hiểu app | Trợ giúp không có mục nào về xuất hay gửi truyện cho người khác đọc, dù 13 `:224` kể cả «xuất»; nên vào P-F94 hàng 29 | mở |
+| MD-457 | 🟡 | Tự hiểu app | «Dữ liệu của bạn» dồn năm điều vào một câu 66 chữ; nút mở tab Kho, nơi chỉ có công tắc «Đưa nhật ký vào bản sao lưu kho», nên dễ tắt nhầm mà tưởng app thôi ghi; nên vào P-F94 hàng 29 | mở |
 
 ## Câu hỏi chờ chủ dự án
 
