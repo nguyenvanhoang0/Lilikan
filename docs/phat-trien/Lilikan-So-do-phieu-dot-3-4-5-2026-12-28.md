@@ -221,6 +221,7 @@ graph LR
 | 5 | [P-C50](../phieu/P-C50-don-sau-cac-dot-01-01.md) | Dọn sau các đợt 1/1 (thêm 1/1) | P-A90, P-G82, P-F98, P-G84 |
 | 3 | [P-C51](../phieu/P-C51-pr-chi-chay-ca-lien-quan.md) | CI: PR chỉ chạy ca giao diện liên quan (thêm 1/1) | — |
 | 3 | [P-C52](../phieu/P-C52-ca-rust-cham-nhat.md) | Ca Rust chậm nhất chạy nhanh hơn (thêm 1/1) | — |
+| 3 | [P-C55](../phieu/P-C55-sqlite-bot-khoa-bo-nho.md) | SQLite bớt khóa bộ nhớ chung, bộ thử lõi nhanh hơn (Gấp) | — |
 | 5 | [P-U02](../phieu/P-U02-bao-loi-ca-khi-app-sap.md) | Báo lỗi cả khi app sập (thêm 1/1, trước beta) | P-F88 |
 | 4 | [P-K32](../phieu/P-K32-bo-qua-nho-dung-can-cu.md) | Bỏ qua nhớ đúng căn cứ (tách từ P-G77 1/1) | P-F77, P-G13 |
 | 3 | [P-K33](../phieu/P-K33-trang-thai-ban-dich-mot-luat.md) | Trạng thái bản dịch một luật (thêm 1/1) | — |
