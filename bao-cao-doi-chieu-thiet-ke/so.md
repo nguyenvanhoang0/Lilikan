@@ -267,9 +267,9 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-257 | 🟠 | Nhập gói, Xuất Markdown | Thư mục đích mất (rút USB): báo tệp hỏng «hoặc không phải của Lilikan», nút «Chọn tệp khác…»; lõi xuất không gắn lý do như B4 | đã sửa 01/01 (P-G29) |
 | HD-258 | 🟠 | Nhập gói, Xuất Markdown | Rời màn khi đang xuất: thẻ mất, xong hay hỏng không nơi nào báo; P-F42 chỉ làm ô góc dưới cho sao lưu | TL nhận: P-F42 |
 | HD-259 | 🟠 | Nhập gói, Xuất Markdown | Nhập gói (mẫu): ngày của gói và mốc sửa không có năm, gói năm ngoái trông như mới; nên sửa thiết kế B4 và P-E28 trước | đã sửa 01/01 (P-E28) |
-| HD-260 | 🟡 | Nhập gói, Xuất Markdown | «Mở thư mục» sau khi xuất: chưa phiếu nào nhận; lệnh mở Explorer cho thư mục kho đã có | TL nhận: P-A90 |
+| HD-260 | 🟡 | Nhập gói, Xuất Markdown | «Mở thư mục» sau khi xuất: chưa phiếu nào nhận; lệnh mở Explorer cho thư mục kho đã có | đã sửa 02/01 (P-A90) |
 | HD-261 | 🟡 | Nhập gói, Xuất Markdown | Hủy, Đóng thì về đầu trang Dữ liệu, không về nút đã mở; tiêu đề cửa sổ chỉ là «Lilikan»; Esc không làm gì | TL nhận: P-F33 |
-| HD-262 | 🟡 | Nhập gói, Xuất Markdown | Đang tải và đọc lỗi thì mất khung và tiêu đề, hộp lỗi dính 0 px, «Thử lại» xong focus về `body`; P-E79 chưa kể `transfer/` | TL nhận: P-F78 hàng 5 |
+| HD-262 | 🟡 | Nhập gói, Xuất Markdown | Đang tải và đọc lỗi thì mất khung và tiêu đề, hộp lỗi dính 0 px, «Thử lại» xong focus về `body`; P-E79 chưa kể `transfer/` | đã sửa 02/01 (P-F78) |
 | HD-263 | 🟡 | Nhập gói, Xuất Markdown | Mở màn là nút Xuất mờ mà không nêu thiếu thư mục đích; «Chưa chọn» trông như giá trị | đã sửa 01/01 (P-G29) |
 | HD-264 | 🟡 | Nhập gói, Xuất Markdown | Nhập gói (mẫu): nhập xong khung vẫn ghi «5 mục cần bạn chọn», chỉ thẻ góc dưới nói «Xong» | đã sửa 01/01 (P-E28) |
 | HD-265 | 🟡 | Nhập gói, Xuất Markdown | Khung trong trang có bóng, trái A1.2 #120; chưa có phiếu | đã sửa 01/01 (P-E28) |
@@ -442,11 +442,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-432 | 🟠 | Lưu trữ | «Xem trong Lưu trữ», «Mở Lưu trữ» mở trang không tiêu đề, không tab, không nút về; thiết kế là tab trong Thư viện; nên vào P-F65 | TL nhận: P-F97 |
 | HD-433 | 🟡 | Lưu trữ | Có công cụ tắt thì Arc được đếm mà không hiện: «25 mục», 24 hàng, trang 2 trống; nên vào P-F65 ca 6 | TL nhận: P-F97 |
 | HD-434 | 🟡 | Lưu trữ | Kho chỉ đọc: hai dải giống hệt nhau ở tab Lưu trữ, Wiki, Timeline của Thư viện; cùng loại HD-422 | TL nhận: P-F97 |
-| HD-435 | 🔴 | Nhập gói, Xuất Markdown | «Nhận bản trong gói… bản đang có vẫn còn trong lịch sử» sai với hồ sơ Wiki: thử trên lõi, tóm tắt và trường cũ mất hẳn khỏi kho; nên sửa thiết kế B4 | TL nhận: P-F98 |
+| HD-435 | 🔴 | Nhập gói, Xuất Markdown | «Nhận bản trong gói… bản đang có vẫn còn trong lịch sử» sai với hồ sơ Wiki: thử trên lõi, tóm tắt và trường cũ mất hẳn khỏi kho; nên sửa thiết kế B4 | đã sửa 02/01 (P-F98; B4 dòng 198 còn câu cũ) |
 | HD-436 | 🟠 | Nhập gói, Xuất Markdown | Rời màn khi đang nhập: thẻ mất, xong hay hỏng không nơi nào báo; P-F42 ca 2b mới kể xuất, P-E28 đã đóng; nên thêm vào P-F42 | TL nhận: P-F42 (#1667, theo P-F98) |
-| HD-437 | 🟡 | Nhập gói, Xuất Markdown | Kho chỉ đọc: bước chọn gói không có dải báo, kiểm xong gói mới nói | TL nhận: P-F98 |
-| HD-438 | 🟡 | Nhập gói, Xuất Markdown | «Chọn tệp khác…» không mở hộp chọn, chỉ về bước đầu | TL nhận: P-F98 |
-| HD-439 | 🟡 | Nhập gói, Xuất Markdown | «12 Wiki», «Wiki: 110 trong gói» thay vì «hồ sơ»; B4 chưa vẽ «Theo loại» và khung kết quả | TL nhận: P-F98 |
+| HD-437 | 🟡 | Nhập gói, Xuất Markdown | Kho chỉ đọc: bước chọn gói không có dải báo, kiểm xong gói mới nói | đã sửa 02/01 (P-F98) |
+| HD-438 | 🟡 | Nhập gói, Xuất Markdown | «Chọn tệp khác…» không mở hộp chọn, chỉ về bước đầu | đã sửa 02/01 (P-F98) |
+| HD-439 | 🟡 | Nhập gói, Xuất Markdown | «12 Wiki», «Wiki: 110 trong gói» thay vì «hồ sơ»; B4 chưa vẽ «Theo loại» và khung kết quả | đã sửa 02/01 (P-F98) |
 | HD-440 | 🟠 | Bảng lệnh và Mở nhanh | Bốn lệnh của menu «Thêm» (Gạch chân, Gạch ngang, Liên kết, Xóa định dạng) gõ không ra; P-F07 để «Còn mở», chưa phiếu nào nhận; nên vào P-F94 | TL nhận: P-F94 |
 | HD-441 | 🟠 | Bảng lệnh và Mở nhanh | «Mở Wiki», «Mở Ý tưởng», «Mở Timeline» tới trang riêng không hàng tab, không nút về, thay vì tab của Thư viện; cùng loại HD-432, nên vào P-F97 ca 7 | TL nhận: P-F97 |
 | HD-442 | 🟠 | Bảng lệnh và Mở nhanh | Hồ sơ đã có tag (P-F17) nhưng gõ «#» luôn báo «Không có kết quả khớp»; chưa phiếu nào nhận | TL nhận: P-F94 |
@@ -550,4 +550,8 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-540 | 🟡 | Tiến độ và Ghi lần đăng | Lần đăng của Chương ở Lưu trữ mất khỏi danh sách khi lọc Quyển, hoặc khi Truyện không còn Chương nào; nên vào P-F57 Phần 2 ca 7 | TL nhận: P-F57 (Phần 2 ca 7) |
 | HD-541 | 🟠 | Cần xử lý | Việc của quan hệ chỉ ghi «Dời mốc ảnh hưởng đến quan hệ» và tên hồ sơ: nhiều dòng giống hệt, không biết quan hệ nào; nên vào P-G77 ca 9 và P-F67 | TL nhận: P-F67 (hàng 23), P-G77 (ca 9) |
 | HD-542 | 🟡 | Cần xử lý | Đang lọc theo nguồn mà lúc tải, lúc đọc lỗi ô lọc ghi «Nguồn: Chưa chọn», các nút nhảy ngang 28 px; nên vào P-F67 | TL nhận: P-F67 (hàng 24) |
-| HD-543 | 🟠 | Lưu trữ | Bấm đúp «Khôi phục» lấy lại luôn mục ngay dưới, có khi cả một Quyển không có Hoàn tác; giữ Enter một giây lấy lại 16 mục; PR #1875 chưa có, nên vào P-F65 | mở |
+| HD-543 | 🟠 | Lưu trữ | Bấm đúp «Khôi phục» lấy lại luôn mục ngay dưới, có khi cả một Quyển không có Hoàn tác; giữ Enter một giây lấy lại 16 mục; PR #1875 chưa có, nên vào P-F65 | TL nhận: P-F65 (ca 3b) |
+| HD-544 | 🟠 | Nhập gói, Xuất Markdown | Chọn nhầm gói trong danh sách của thư mục: khung xem trước chỉ có «Hủy», rời hẳn màn, phải chọn lại thư mục từ đầu; nên vào P-C50 | mở |
+| HD-545 | 🟡 | Nhập gói, Xuất Markdown | «Xuất gói Truyện»: khối không có ô chọn Truyện, phải lên biểu mẫu Xuất Markdown; từ Cài đặt thì đứng sẵn ở Truyện đầu kệ; nên sửa thiết kế B4 | mở |
+| HD-546 | 🟡 | Nhập gói, Xuất Markdown | Danh sách gói ghi «9:05 ngày 28/12/2026», bước sau ghi «28/12/2026 09:05»; tên gói 12 px; 30 gói không có ô lọc; nên vào P-C50 | mở |
+| HD-547 | 🟡 | Nhập gói, Xuất Markdown | Cột «Khác nhau»: «22:40» rớt xuống dòng riêng ở 1.440 và 1.920 px khi mốc có năm, khó so hai giờ | mở |
