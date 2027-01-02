@@ -235,10 +235,10 @@ test("three chapters go into a new volume in one write, undo brings them back, a
   await expect(label(page, "Tên 3")).toHaveText("Xong nháp");
 });
 
-// Dãy chính, dãy riêng và loại không đánh số xen nhau; Chương 2 đã đăng.
+// Dãy chính, dãy riêng và loại không đánh số xen nhau; Chương 2 đã đăng, ở Quyển đứng giữa nhóm và Quyển 1.
 const KINDS = {
-  volumes: ["Một", "Hai"],
-  chapters: [[0], [1], [0, "side"], [1, "side"], [0, "note"], [0], [1]],
+  volumes: ["Một", "Hai", "Ba"],
+  chapters: [[0], [3], [0, "side"], [1, "side"], [0, "note"], [0], [1]],
   marks: [[2, "published", "new", 1, 5]],
 };
 for (const [name, volume, kept] of [
@@ -340,6 +340,137 @@ test("P-A96 picking the empty volume itself keeps its place", async ({
     volumeId(2),
   ]);
 });
+
+// P-K51: Chương được gom vào đầu hay cuối Quyển theo phía nó đang kể, xen giữa thì đứng yên.
+const numberLines = async (page) => {
+  const more = inDialog(page, /Chương khác đổi số$/);
+  if (await more.count()) await more.click();
+  return dialog(page).locator(".diff li").allInnerTexts();
+};
+for (const [name, volumes, places, volume, place, order, changed] of [
+  [
+    "ca 1: eight chapters before chapter 9 of volume 1",
+    ["Một"],
+    [0, 0, 0, 0, 0, 0, 0, 0, 1],
+    null,
+    "Quyển 1 · Một, không đổi thứ tự",
+    [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    0,
+  ],
+  [
+    "ca 2: chapters after the volume go last",
+    ["Một", "Hai"],
+    [1, 1, 2, 0, 0],
+    /^Quyển 1/,
+    "Cuối Quyển 1 · Một",
+    [1, 2, 4, 5, 3],
+    3,
+  ],
+  [
+    "ca 3, 4: both sides and one in between",
+    ["Một", "Hai"],
+    [0, 2, 1, 0, 1, 2, 0],
+    /^Quyển 1/,
+    "Quyển 1 · Một, theo thứ tự kể",
+    [2, 1, 3, 4, 5, 7, 6],
+    4,
+  ],
+  [
+    "ca 5: volume 1 in between",
+    ["Một", "Hai"],
+    [0, 0, 1, 2],
+    /^Quyển 2/,
+    "Quyển 2 · Hai, đầu Quyển",
+    [3, 1, 2, 4],
+    3,
+  ],
+])
+  test(`P-K51 ${name}: previewed, stored and undone`, async ({ page }) => {
+    await seed(page, { volumes, chapters: places.map((item) => [item]) });
+    await open(page, STORY_URL);
+    const before = await stored(page);
+    await preview(page, volume);
+    await expect(
+      dialog(page).locator(".place b").getByText(place, { exact: true }),
+    ).toBeVisible();
+    const lines = await numberLines(page);
+    await submit(page);
+    await expect(toast(page)).toContainText("Đã gom");
+    const after = await stored(page);
+    expect(after.chapters.map(([title]) => title)).toEqual(
+      order.map((number) => `Tên ${number}`),
+    );
+    const moves = order.flatMap((old, index) =>
+      old === index + 1 ? [] : [[old, index + 1]],
+    );
+    expect(moves).toHaveLength(changed);
+    const shown = lines.flatMap((line) => {
+      const [title, from, to] = line.match(/\d+/g).map(Number);
+      expect(title).toBe(from);
+      return from === to ? [] : [[from, to]];
+    });
+    expect(shown.sort(([a], [b]) => a - b)).toEqual(
+      moves.sort(([a], [b]) => a - b),
+    );
+    await undo(page);
+    await expect(toast(page)).toContainText("Đã hoàn tác lượt gom");
+    expect(await stored(page)).toEqual(before);
+  });
+
+test("P-K51 ca 6, 6b, 6c: the preselected volume follows the picks until the author chooses", async ({
+  page,
+}) => {
+  await seed(page, {
+    volumes: ["Một", "Hai", "Ba"],
+    chapters: [[0], [0], [1], [1], [1], [1], [2], [3], [0], [0], [0]],
+  });
+  await open(page, STORY_URL);
+  await gatherButton(page).click();
+  const volume = dialog(page).getByRole("combobox");
+  const box = (number) =>
+    dialog(page).getByRole("checkbox", { name: `Tên ${number}`, exact: false });
+  // Vào Quyển 1 thì 5 Chương đổi số, vào Quyển 3 thì 7.
+  await expect(volume).toContainText("Quyển 1 · Một");
+  await box(1).first().uncheck();
+  await box(2).uncheck();
+  await expect(volume).toContainText("Quyển 3 · Ba");
+  await box(2).check();
+  await box(9).uncheck();
+  await box(10).uncheck();
+  await box(11).uncheck();
+  await expect(volume).toContainText("Quyển 1 · Một");
+
+  await volume.focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("option", { name: /^Quyển 2/ }).click();
+  await expect(volume).toContainText("Quyển 2 · Hai");
+  await box(2).uncheck();
+  await box(11).check();
+  await expect(volume).toContainText("Quyển 2 · Hai");
+});
+
+for (const [name, volumes, places, place] of [
+  [
+    "ca 6d: ca 1 with an empty volume 2",
+    ["Một", "Hai"],
+    [0, 0, 0, 0, 0, 0, 0, 0, 1],
+    "Quyển 1 · Một, không đổi thứ tự",
+  ],
+  [
+    "ca 6e: ca 6b with an empty volume 4",
+    ["Một", "Hai", "Ba", "Bốn"],
+    [0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3, 0, 0, 0, 0, 0],
+    "Quyển 1 · Một, theo thứ tự kể",
+  ],
+])
+  test(`P-K51 ${name}: volume 1 is preselected`, async ({ page }) => {
+    await seed(page, { volumes, chapters: places.map((item) => [item]) });
+    await open(page, STORY_URL);
+    await preview(page, null);
+    await expect(
+      dialog(page).locator(".place b").getByText(place, { exact: true }),
+    ).toBeVisible();
+  });
 
 test("P-A96 ca 2, 3, 7: the sample bridge orders volumes like the core", async ({
   page,
