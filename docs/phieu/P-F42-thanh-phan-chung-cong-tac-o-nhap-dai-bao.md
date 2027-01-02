@@ -167,7 +167,7 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 
 ## Bàn giao
 
-- **Đã đọc** 14/14. Đã lấy `main` (a2e3d5c5).
+- **Đã đọc** 14/14. Đã lấy `main` (1bff68e5).
 - **Xong** mọi hàng, trừ 4b (P-F45) và phần điền sẵn của 9b (TL bỏ).
 - **Sửa theo duyệt vòng 1:** danh sách của `Dropdown` nằm trong khung chữ của hộp đang chứa nó (`Floating`, `placement.ts`); khung chờ và bảng sao lưu dùng chung `CoverageRow.svelte`, tên Truyện dài còn một dòng, câu đầu trang và nơi lưu giữ chỗ khi chưa đọc xong; xuất, nhập thôi hỏi khi cửa sổ thu nhỏ; hộp sửa mục bôi sẵn tên cũ (6b).
 - **Sửa theo duyệt vòng 2:** thẻ sao lưu luôn cao ba dòng (tên và hai dòng chữ), khung chờ cao đúng bằng, nên không còn phụ thuộc câu dài hay phông rộng. Lý do lỗi và câu về gói nối liền, quá hai dòng thì cắt bằng «…», đủ câu ở chú giải. Câu đầu trang luôn chừa hai dòng; ngày ở bảng không xuống dòng. «row 6: nothing moves…» nay 36 ca: chín trạng thái, 1.100 và 1.440 px, phông mặc định và DejaVu Sans; 22 ca đỏ trên mã cũ (+22, +40 px như báo cáo), 14 ca là hồi quy. `provideCommands` trả lại bộ lệnh vì `main` đổi nó thành `void`.
@@ -184,6 +184,6 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 - **Đổi kỳ vọng theo phiếu:** `backup-b28` (bấm «Xem cả» mới thấy Truyện trang hai; thu gọn thì hỏi mỗi 2.000 ms); `backup-settings` (thẻ «25 Truyện chờ sao lưu», đếm «tạm dừng» trong khối Sao lưu); tên nút «Sao lưu ngay» ở năm bộ; `vault-recovery` ca 4, 6, 8, 8b và «row 5b» (kết quả nối lại ở thẻ, không ở hộp).
 - **Chữ TL xem lại:** `settings.job.slot.*`, `settings.restore.slot.*`, `settings.restore.unread*`, `settings.backup.detail.empty*`, `detail.pending_many`, `show_fewer`, `settings.recovery.job.*`, `settings.recovery.failed.*`, `settings.recovery.unread`, `transfer.slot.*`.
 - **Chỗ lệch bản sao:** hàng 9b để trống ô nơi tạo, con trỏ ở «Chọn…» (TL 1/1); hàng 7 phần chính (A22 vẽ mờ 50 %); màu thẻ dưới 3 : 1 chỉnh nhẹ; Phần 2 hàng 7 trái B4; B4 mục 7 chưa kể nối lại, dựng lại. Ở Soạn thảo, ô góc dưới che phần cuối thanh trạng thái (nợ hình).
-- **Kiểm** (trên cây đã lấy `main` 72275fc2; lần lấy sau chỉ thêm tài liệu): bộ giao diện 3.969 ca, chỉ còn đỏ lúc có lúc không `editor.spec.js` «keeps a paragraph id while its text is edited or split», ca này đỏ cả trên `main` (P-G63 sửa); `node --test` 846/846; `cargo test` 6.501 đạt, 3 ca `p_c13_round_*` đỏ vì chạy bằng root (người dùng thường: 21/21 đạt). Chi tiết ở thân PR.
+- **Kiểm** (trên cây đã lấy `main` a2e3d5c5; lần lấy sau chỉ thêm tài liệu): bộ giao diện 4.035/4.035; `node --test` 870/870; `cargo test` 6.507 đạt, 3 ca `p_c13_round_*` đỏ vì chạy bằng root (người dùng thường: 21/21 đạt). Chi tiết ở thân PR.
 
 **Câu hỏi cho TL:** không còn. Hai câu trước TL đã trả lời (1/1 21:38 UTC): khung chờ giữ năm dòng là chấp nhận; cảnh báo «cùng ổ» làm như trên.
