@@ -68,7 +68,7 @@ Cất Chương 9 có bốn lượt và chọn ẩn lượt, khôi phục, rồi 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-05, MHT-06, MHT-08.
-- **Ngoài miền:** Hoàn tác qua lần mở app khác với dữ liệu đã dọn; màn mở đúng mục ([P-F77](P-F77-don-sau-dot-1500.md), [P-F34](P-F34-menh-de-sua-sau-khi-tao.md) nối sau).
+- **Ngoài miền:** khôi phục một **cảnh** rồi Hoàn tác ([P-K56](P-K56-xoa-canh-giu-luot-menh-de.md) ca 7); Hoàn tác qua lần mở app khác với dữ liệu đã dọn; màn mở đúng mục ([P-F77](P-F77-don-sau-dot-1500.md), [P-F34](P-F34-menh-de-sua-sau-khi-tao.md) nối sau).
 
 ## Tiến độ
 

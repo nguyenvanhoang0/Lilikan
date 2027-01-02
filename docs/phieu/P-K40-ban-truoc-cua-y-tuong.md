@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-02 01:41 (UTC+07:00)
 - **Ảnh hưởng đến** Trang Ý tưởng; bài viết ở hồ sơ Wiki.
-- **Bản sửa của** Không có. [đối chiếu mục đích 2/1 1:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0120-y-tuong.md), MD-389. TL sửa 2/1 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0230.md). TL sửa 2/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0330.md).
+- **Bản sửa của** Không có. [đối chiếu mục đích 2/1 1:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0120-y-tuong.md), MD-389. TL sửa 2/1 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0230.md). TL sửa 2/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0330.md). TL sửa 2/1 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/2030.md), mục 5.
 
 - **Làn** D · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E53](P-E53-viet-bai-o-muc-ho-so.md) ([P-F38](P-F38-viet-tu-y-nay.md) đã gộp #1895); **Mở khóa** —
@@ -37,12 +37,12 @@ Mở một ý ba dòng ghi từ năm ngoái, tưởng đang ở ô tìm nên Ctr
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n3_editor/` hoặc `n4_versions/` (một hàm đọc mốc của bài không phải Chương) và bộ thử; `src-tauri/src/`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả hai lệnh đọc, phiếu cho phép), ca quét `story_archive/queries.rs`; `app/src/lib/features/ideas/`, `wiki-edit/`, một hộp chung ở `app/src/lib/ui/`, `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/foundation/n3_editor/` (`body.rs`), `n4_versions/` (một hàm đọc mốc của bài không phải Chương), `crates/lilikan-core/src/modules/m01_idea/` và bộ thử; `src-tauri/src/`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả hai lệnh đọc, phiếu cho phép), ca quét `story_archive/queries.rs`; `app/src/lib/features/ideas/`, `wiki-edit/`, một hộp chung ở `app/src/lib/ui/`, `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
 
 ## Hợp đồng
 
 - **Luật gom là một hàm ở `n4_versions/`**: `ver_list` trả sẵn danh sách đã gom cho loại bài này, [P-G70](P-G70-don-lich-su-chay-that.md) ca 8d gọi cùng hàm để biết mốc nào phải giữ. Viết ở màn thì có hai bản luật, và màn không có số chữ của từng mốc.
-- Dùng lại `ver_list`, `ver_revision_get`: hai lệnh không chặn loại bài này, chỉ từ chối bài ở Lưu trữ. Thêm lối đọc cho ý ở Lưu trữ (ca 7). Lấy lại một ý thì qua lệnh lưu của ý.
+- Dùng lại `ver_list`, `ver_revision_get`: hai lệnh không chặn loại bài này, chỉ từ chối bài ở Lưu trữ. Thêm lối đọc cho ý ở Lưu trữ (ca 7). Lấy lại một ý thì qua lệnh lưu của ý, thêm một trường «lấy lại từ mốc nào»: lượt đó ghi `save_kind` là `restore` (mã đã có), `body::save` nhận loại lưu từ bên gọi. Hàm gom luôn kê mốc cha của mọi mốc `restore` (ca 2c); [P-G70](P-G70-don-lich-su-chay-that.md) dùng cùng hàm nên lượt dọn cũng không xóa mốc đó.
 - A26 chưa vẽ: dựng theo cột Phiên bản, ghi Chỗ lệch.
 
 ## Miền hỗ trợ

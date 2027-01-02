@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Xếp hàng việc cho các phiên tự động (lam-tu-dong.md mục 4 đến 8). Chỉ đọc, không đổi gì.
+"""Xếp hàng việc cho các phiên tự động (lam-tu-dong.md mục 4 đến 8). Chỉ đọc, không đổi gì, trừ `nhan`.
 
     python3 docs/quy-trinh/cong-cu/hang_viec.py tiep 0-1       # PR cần sửa hoặc làm tiếp, mã có chữ số cuối 0 hoặc 1
     python3 docs/quy-trinh/cong-cu/hang_viec.py lam 0-1        # phiếu mới nhận được
     python3 docs/quy-trinh/cong-cu/hang_viec.py duyet 0-1      # PR đang chờ duyệt: CI xong trước, hết thì PR CI đang chạy
     python3 docs/quy-trinh/cong-cu/hang_viec.py mo-phong le    # ba phiếu nên mô phỏng (le hoặc chan)
     python3 docs/quy-trinh/cong-cu/hang_viec.py gop            # PR đã Đạt và ngưỡng gộp
+    python3 docs/quy-trinh/cong-cu/hang_viec.py nhan 1234      # gắn nhãn trạng thái cho một PR; không có số là mọi PR đang mở (TL); --thu chỉ in
 
 Thứ tự: làn gấp đứng trước, rồi phiếu mở khóa nhiều phiếu nhất, tính cả phiếu mở khóa gián tiếp.
 Làn gấp: mã P-U…, phiếu có dòng «- **Gấp**», và mọi phiếu chưa xong mà các phiếu đó phải chờ.
@@ -15,6 +16,7 @@ import re
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
+from functools import cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -102,6 +104,7 @@ def when(text):
     return datetime.fromisoformat(text.replace("Z", "+00:00"))
 
 
+@cache
 def notes_of(name, number):
     """Bình luận và báo cáo của PR, cũ trước."""
     notes = [(when(n["created_at"]), n["body"] or "") for n in prs.gh_pages(f"repos/{name}/issues/{number}/comments?per_page=100")]
@@ -135,7 +138,7 @@ def review_state(name, pr):
     if not current:
         return "chờ duyệt", "vòng sau" if reports else "vòng 1"
     body = current[-1][1]
-    question = "còn câu hỏi cho chủ dự án" if re.search(r"(?<!hông )[Cc]ần chủ dự án (trả lời|chọn|quyết)", body[:900]) else ""
+    question = "còn câu hỏi cho chủ dự án" if re.search(r"(?<!hông )(?<!hưa )[Cc]ần chủ dự án (trả lời|chọn|quyết)", body[:900]) else ""
     return verdict(body), question
 
 
@@ -196,8 +199,118 @@ def ci_state(name, pr):
     return "CI đỏ: " + ", ".join(bad) if bad else "CI xanh"
 
 
+# Nhãn do `nhan` quản: (mẫu tên, màu, mô tả). Nhãn khác trên PR không bị đụng.
+LABELS = [
+    (r"đang làm", "1d76db", "PR nháp, hoặc đang có người làm lần đầu"),
+    (r"chờ làm tiếp", "bfd4f2", "PR nháp không ai đẩy gì hơn một giờ"),
+    (r"đang sửa (vòng \d+|theo TL)", "0e7490", "Đang có người sửa theo góp ý của vòng đó"),
+    (r"cần sửa (vòng \d+|theo TL)", "d93f0b", "Duyệt vòng đó chưa đạt, CI đỏ, hoặc có Quyết định TL; chưa ai nhận sửa"),
+    (r"chờ duyệt vòng \d+", "fbca04", "Đã xin duyệt, chưa ai nhận"),
+    (r"đang duyệt vòng \d+", "8250df", "Đang có người duyệt"),
+    (r"đạt vòng \d+", "0e8a16", "Đã duyệt Đạt ở vòng đó"),
+    (r"dừng vá", "5c2d00", "Người duyệt dừng vá, chờ TL hay chủ dự án"),
+    (r"trong đợt gộp", "006b75", "Đã nằm trong một PR «Gộp đợt» đang mở"),
+    (r"đợt gộp", "006b75", "PR ghép nhiều PR đã Đạt"),
+    (r"mô phỏng vòng \d+", "d4c5f9", "Báo cáo mô phỏng phiếu, không gộp"),
+    (r"báo cáo", "ededed", "Báo cáo định kỳ, không gộp"),
+    (r"gấp", "b60205", "Phiếu gấp, hoặc chặn một phiếu gấp"),
+    (r"CI đỏ", "e11d21", "Có job CI đỏ ở commit mới nhất"),
+    (r"CI chưa xong", "c5def5", "CI đang chờ máy hoặc đang chạy"),
+    (r"chờ TL", "f59e0b", "Người làm đang dừng, chờ TL trả lời"),
+    (r"chờ chủ dự án", "ff5ca8", "Có câu cần chủ dự án quyết"),
+]
+
+
+def stage(name, pr):
+    """Nhãn trạng thái của một PR phiếu, kèm số vòng duyệt."""
+    now = datetime.now(timezone.utc)
+    notes = notes_of(name, pr["number"])
+    reports = []
+    for note in notes:
+        # Báo cáo đăng hai nơi, hay sửa rồi đăng lại ngay, vẫn là một vòng.
+        if is_report(note[1]) and not (reports and note[0] - reports[-1][0] < timedelta(minutes=15)):
+            reports.append(note)
+    done = len(reports)
+    claims = [n for n in notes if WORKING.match(n[1]) or RELEASED.match(n[1])]
+    working = claims and WORKING.match(claims[-1][1]) and now - claims[-1][0] < ACTIVE
+    handed = claims and any(n[0] > claims[-1][0] and re.match(r"\**(Xin duyệt|Đang duyệt|Đã sửa)", n[1]) for n in notes)
+    which = f"vòng {done}" if done else "theo TL"
+    if pr["draft"]:
+        if work_state(name, pr):
+            return "chờ làm tiếp"
+        return f"đang sửa vòng {done}" if done else "đang làm"
+    if working and not handed and claims[-1][0] > (reports[-1][0] if reports else pr_opened(pr)):
+        return f"đang sửa {which}"
+    if work_state(name, pr):
+        return f"cần sửa {which}"
+    state, _ = review_state(name, pr)
+    if state == "dừng vá":
+        return "dừng vá"
+    return {"đạt": f"đạt vòng {done}", "cần sửa": f"cần sửa vòng {done}"}.get(state, f"{state} vòng {done + 1}")
+
+
+def pr_opened(pr):
+    return when(pr["created_at"])
+
+
+def batch_members(opened):
+    """Số các PR nằm trong một PR «Gộp đợt» đang mở, đọc từ danh sách ở thân PR."""
+    return {int(n) for pr in opened if pr["title"].startswith("Gộp đợt") for n in re.findall(r"(?m)^- #(\d+) · P-", pr["body"] or "")}
+
+
+def wanted_labels(name, pr, urgent, batched):
+    title = pr["title"]
+    code = CODE.search(title)
+    if title.startswith("Gộp đợt"):
+        labels = ["đợt gộp"]
+    elif title.startswith("[Mô phỏng]"):
+        again = re.search(r"vòng (\d+)", title)
+        return [f"mô phỏng vòng {again[1] if again else 1}"]
+    elif NOT_WORK.match(title) or not code:
+        return [] if title.startswith("TL") else ["báo cáo"]
+    else:
+        labels = [stage(name, pr)]
+        labels += ["trong đợt gộp"] if pr["number"] in batched else []
+        labels += ["gấp"] if code[0] in urgent else []
+        labels += ["chờ TL"] if waits_for_lead(name, pr) else []
+        labels += ["chờ chủ dự án"] if review_state(name, pr)[1].startswith("còn câu hỏi") else []
+    if not pr["draft"] and pr["number"] not in batched:  # đã vào đợt thì xem CI của đợt
+        ci = ci_state(name, pr)
+        labels += ["CI chưa xong"] if ci == "CI chưa xong" else ["CI đỏ"] if ci.startswith("CI đỏ") else []
+    return labels
+
+
+def write(method, path, body):
+    subprocess.run(["gh", "api", "-X", method, path, "--input", "-"], input=json.dumps(body), check=True, capture_output=True, text=True)
+
+
+def label_prs(name, opened, urgent, dry, only):
+    """Gắn nhãn cho các PR số `only`, trống là mọi PR đang mở. Gắn nhãn không làm CI chạy: `kiem.yml` không nghe sự kiện `labeled`."""
+    ours = re.compile("|".join(f"(?:{pattern})" for pattern, *_ in LABELS))
+    known = {label["name"] for label in prs.gh_pages(f"repos/{name}/labels?per_page=100")}
+    batched = batch_members(opened)
+    changed = 0
+    chosen = [pr for pr in opened if not only or pr["number"] in only]
+    for pr in sorted(chosen, key=lambda pr: -pr["number"]):
+        had = [label["name"] for label in pr["labels"]]
+        want = wanted_labels(name, pr, urgent, batched)
+        print(f"#{pr['number']} {' · '.join(want) or '(không gắn)'} · {pr['title'][:60]}")
+        labels = [label for label in had if not ours.fullmatch(label)] + want
+        if set(labels) == set(had):
+            continue
+        changed += 1
+        if dry:
+            continue
+        for label in set(want) - known:
+            color, text = next((color, text) for pattern, color, text in LABELS if re.fullmatch(pattern, label))
+            write("POST", f"repos/{name}/labels", {"name": label, "color": color, "description": text})
+            known.add(label)
+        write("PUT", f"repos/{name}/issues/{pr['number']}/labels", {"labels": labels})
+    print(f"{'Sẽ đổi' if dry else 'Đã đổi'} nhãn ở {changed} trên {len(chosen)} PR")
+
+
 def main(argv):
-    if not argv or argv[0] not in ("tiep", "lam", "duyet", "mo-phong", "gop"):
+    if not argv or argv[0] not in ("tiep", "lam", "duyet", "mo-phong", "gop", "nhan"):
         print(__doc__)
         return 1
     mode = argv[0]
@@ -216,6 +329,10 @@ def main(argv):
     if mode == "mo-phong" and (len(argv) < 2 or argv[1] not in ("le", "chan")):
         print("cần le hoặc chan")
         return 1
+
+    if mode == "nhan":
+        label_prs(name, opened, urgent, "--thu" in argv, {int(arg) for arg in argv[1:] if arg.isdigit()})
+        return 0
 
     if mode == "lam":
         ready = [

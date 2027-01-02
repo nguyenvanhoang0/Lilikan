@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 12:33 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết, thanh trạng thái.
-- **Bản sửa của** Không có. Tách 1/1 từ [P-F51](P-F51-muc-tieu-theo-ky.md) ([#1714](https://github.com/nguyenvanhoang0/Lilikan/pull/1714)) để phần đã xong của phiếu đó được duyệt trước. MD-112. TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md). TL sửa 2/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0930.md). TL sửa 2/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0830.md). [đối chiếu mục đích 2/1 11:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/1117-muc-tieu-hanh-trinh.md), MD-426.
+- **Bản sửa của** Không có. Tách 1/1 từ [P-F51](P-F51-muc-tieu-theo-ky.md) ([#1714](https://github.com/nguyenvanhoang0/Lilikan/pull/1714)) để phần đã xong của phiếu đó được duyệt trước. MD-112. TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md). TL sửa 2/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0930.md). TL sửa 2/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0830.md). [đối chiếu mục đích 2/1 11:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/1117-muc-tieu-hanh-trinh.md), MD-426. TL sửa 2/1 theo [đối chiếu giao diện 2/1 21:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/2113-viet-tiep.md), HD-591.
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-F51](P-F51-muc-tieu-theo-ky.md) đã gộp #1714); **Mở khóa** —
@@ -43,6 +43,7 @@ Tác giả có ba việc song song: «3.000 tiếng mỗi tuần» cho mọi Tru
 | 10 | Thay mục tiêu khi kho bận hai lần liền: cả hai mục tiêu cùng còn, câu «Kho đang bận» không có «Thử lại» (duyệt #1714) | lỗi thử lại được thì có «Thử lại» ngay trong hộp |
 | 11 | Chỉ có nháp rời, chưa có Truyện ([P-F61](P-F61-soan-thao-mo-khi-chua-co-chuong.md) ca 10) | «Mục tiêu viết…» hiện; mục tiêu tính cho mọi Truyện |
 | 12 | Sang tuần mới: «Tuần này 0 trên 3.000», không nơi nào nói tuần trước viết 3.100 là đạt (MD-426) | mỗi mục tiêu có hàng ô của A27 cho các kỳ gần đây: tám tuần, hoặc mười bốn ngày, sáu tháng; đủ các cách hiện của A27, theo chỉ tiêu của lúc đó. Lõi trả được tiến độ của bất cứ ngày nào |
+| 13 | Bấm số của mục tiêu ở thanh trạng thái: nay là chữ thường, Tab bỏ qua (HD-591) | là nút như bốn mục bên cạnh: mở tab Hành trình viết ở chỗ mục tiêu. Tên mục ở menu và ở Cài đặt là «Mục tiêu viết» |
 
 ## Phạm vi sửa
 

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-02 17:30 (UTC+07:00)
 - **Ảnh hưởng đến** Trang Truyện.
-- **Bản sửa của** Không có. Chủ dự án thêm 2/1 17:16 khi chốt câu 67 ([Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)). Danh sách dòng ở hàng 2, 3 và cách ẩn do TL đề xuất. TL sửa 2/1 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1730.md), mục 1, 2, 3, 4, 9.
+- **Bản sửa của** Không có. Chủ dự án thêm 2/1 17:16 khi chốt câu 67 ([Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)). Danh sách dòng ở hàng 2, 3 và cách ẩn do TL đề xuất. TL sửa 2/1 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1730.md), mục 1, 2, 3, 4, 9. TL sửa 2/1 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1930.md), mục 6.
 
 - **Làn** B · **Bước** Đợt 5 · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E82](P-E82-sap-lai-trang-truyen.md), [P-F62](P-F62-bo-cong-cu-noi-that.md), [P-U13](P-U13-muc-tieu-viet-dung-truyen.md); **Mở khóa** —
@@ -26,7 +26,7 @@ Bấm «+ Tạo Truyện»: vào thẳng trang Truyện như nay, nút chính v�
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | Truyện chưa Chương, bản thảo nào từng có chữ | khối hiện dưới đầu trang, sau nút chính; không chặn, không hỏi, không đòi làm xong. Chương xét `latest_saved_utc_ms` của `lib_chapter_stages_get`, bản thảo xét `first_line` của `lib_draft_list`, kể cả trong Quyển (`word_count` của Truyện nay luôn trống) |
+| 1 | Truyện chưa Chương, bản thảo nào từng có chữ | khối hiện dưới đầu trang, sau nút chính; không chặn, không hỏi, không đòi làm xong. Màn chỉ xét cờ `ever_written` của `lib_chapter_stages_get`: Truyện từng có lượt ghi chữ ở một Chương hay bản thảo nào, kể cả bài ở Lưu trữ (`word_count` của Truyện nay luôn trống) |
 | 2 | Nhóm «Cài đặt của Truyện» | mỗi dòng: tên, **giá trị đang dùng**, bấm thì tới đúng chỗ. Tên Truyện (sửa tại chỗ); Ảnh bìa và mô tả; Ngôn ngữ (ca 2b); Kiểu ngoặc kép; Số của Chương đầu tiên; Bộ công cụ (cách viết và gói); Mục tiêu viết |
 | 2b | Truyện mới, chưa có bài nào, muốn viết tiếng Anh | hộp «Cài đặt của Truyện» có thêm mục «Ngôn ngữ của Chương, ý tưởng, hồ sơ tạo sau», ghi `lang.default` bằng `cfg_scope_set` sẵn có; dòng Ngôn ngữ mở hộp này. Cùng một giá trị với ô ở hộp «Ngôn ngữ…» của [P-F05](P-F05-menu-tai-lieu-du-lenh.md) |
 | 2c | Hành trình viết đang tắt ở Thư viện (kho mới cài, cách viết «Kết hợp») | dòng ghi «Mục tiêu viết · Hành trình viết đang tắt»; bấm thì mở Cài đặt › Công cụ đúng công tắc ([P-F62](P-F62-bo-cong-cu-noi-that.md) hàng 12d), Quay lại về đúng dòng |
@@ -34,6 +34,7 @@ Bấm «+ Tạo Truyện»: vào thẳng trang Truyện như nay, nút chính v�
 | 4 | Dấu xong | tự có khi dữ liệu thật đã có: đã đặt tên, đã có bìa hay mô tả, đã đổi khỏi mặc định, đã có mục tiêu, đã có hồ sơ, cảnh, ý. Dòng đang theo mặc định ghi «theo mặc định», không ghi như một việc còn thiếu |
 | 5 | Bấm một dòng rồi Quay lại, đóng hộp, hay Esc | về trang Truyện, con trỏ ở đúng dòng đó, giá trị đã mới |
 | 6 | Viết chữ đầu tiên ở một Chương hay bản thảo của Truyện; về sau xóa hết chữ | lần sau mở trang Truyện thì khối không còn, xóa hết chữ cũng không tự hiện lại. Mở từ ⋯ («Trước khi viết…») thì hiện **tới lúc rời trang**, không ghi gì |
+| 6a | Cất hết Chương của Truyện đã viết; xóa hết chữ ở một bản thảo | `ever_written` vẫn đúng, khối không hiện lại |
 | 7 | Bấm «Ẩn» ở khối khi Truyện chưa có chữ | ẩn với Truyện này, có Hoàn tác; mở lại app vẫn ẩn. Mở từ ⋯ thì bỏ dấu ẩn, từ đó theo luật thường |
 | 7b | «Ẩn» ở Truyện còn trống, về Thư viện, bấm «+ Tạo Truyện» | vẫn một Truyện, khối hiện lại; Truyện trống không vào danh sách sao lưu tự động |
 | 8 | Nhập gói, nhập bản thảo, Sao chép Truyện đã có chữ | không tự hiện |
@@ -43,7 +44,7 @@ Bấm «+ Tạo Truyện»: vào thẳng trang Truyện như nay, nút chính v�
 
 ## Phạm vi sửa
 
-`app/src/lib/features/library/` (một thành phần mới, chỗ gắn ở `StoryPage.svelte`, mục ở ⋯), `app/src/app/App.svelte` (nối lối tới Bộ công cụ, Mục tiêu viết, Wiki, Timeline, Ý tưởng), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json` và `en.json` nếu đã có, `app/tests/`; `docs/phat-trien/sqlite/danh_muc_ma.toml` (một khóa ẩn khối theo Truyện, phiếu cho phép) và chỗ nhận khóa ở `crates/lilikan-core/src/foundation/n6_framework/configuration/`; một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration, không lệnh mới.
+`app/src/lib/features/library/` (một thành phần mới, chỗ gắn ở `StoryPage.svelte`, mục ở ⋯), `app/src/app/App.svelte` (nối lối tới Bộ công cụ, Mục tiêu viết, Wiki, Timeline, Ý tưởng), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json` và `en.json` nếu đã có, `app/tests/`; `docs/phat-trien/sqlite/danh_muc_ma.toml` (một khóa ẩn khối theo Truyện, phiếu cho phép) và chỗ nhận khóa ở `crates/lilikan-core/src/foundation/n6_framework/configuration/`; một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh; `crates/lilikan-core/src/foundation/n2_library/chapter_stages.rs` và một trường `ever_written` ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (phiếu cho phép). Không migration, không lệnh mới.
 
 ## Hợp đồng
 

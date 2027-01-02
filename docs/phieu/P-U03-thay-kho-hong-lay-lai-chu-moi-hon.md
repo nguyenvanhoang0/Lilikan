@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 23:33 (UTC+07:00)
 - **Ảnh hưởng đến** Phục hồi khi bản làm việc hỏng, Cài đặt › Dữ liệu.
-- **Bản sửa của** Không có. [đối chiếu mục đích 1/1 23:22](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/2322-giu-ban-thao.md), MD-385. TL sửa 2/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2330.md). TL sửa 1/1 theo mô phỏng [#1921](https://github.com/nguyenvanhoang0/Lilikan/pull/1921). TL sửa 2/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0130.md). TL sửa 1/1 theo mô phỏng [#1926](https://github.com/nguyenvanhoang0/Lilikan/pull/1926).
+- **Bản sửa của** Không có. [đối chiếu mục đích 1/1 23:22](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/2322-giu-ban-thao.md), MD-385. TL sửa 2/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2330.md). TL sửa 1/1 theo mô phỏng [#1921](https://github.com/nguyenvanhoang0/Lilikan/pull/1921). TL sửa 2/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0130.md). TL sửa 1/1 theo mô phỏng [#1926](https://github.com/nguyenvanhoang0/Lilikan/pull/1926). TL sửa 2/1 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/2030.md), mục 3, 8.
 
 - **Làn** A · **Bước** Đợt 5 (trước beta) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #1926 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G72](P-G72-phuc-hoi-du-buoi-viet-cuoi.md); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -43,8 +43,9 @@
 |---|---|---|---|
 | 1 | Ca ở Mục tiêu | — | mỗi bài một tệp, đúng chữ mới nhất; tên tệp có số và tên Chương, kèm giờ lưu |
 | 1b | Bản thảo, bản dịch, ý tưởng, bài viết ở hồ sơ Wiki; bài ở Lưu trữ | — | xuất đủ, mỗi loại một thư mục con; bản dịch kèm mã ngôn ngữ viết hoa ở tên tệp; bài đã cất, hay thuộc Chương, Truyện, ý, hồ sơ đã cất, nằm ở thư mục «Lưu trữ» |
-| 1c | Trường hồ sơ, Timeline, quan hệ sửa sau bản sao lưu | — | một câu chung, không dò từng phần: «Trường hồ sơ, Timeline, quan hệ sửa sau giờ đó không lấy lại được.» |
-| 2 | Bài không đổi từ bản sao lưu | — | không xuất: cùng ngữ cảnh, cùng bài và cùng `working_revision_id` với kho vừa dựng. Bài không có ở kho vừa dựng thì luôn xuất |
+| 1c | Các phần khác sửa sau bản sao lưu | — | một câu chung, không dò từng phần: «Chỉ lấy lại được chữ của Chương, bản thảo, bản dịch, ý tưởng và bài viết ở hồ sơ. Ghi chú, Timeline, quan hệ và các phần khác sửa sau giờ đó không lấy lại được.» |
+| 1d | Chương có v1, v2: sau lần sao lưu cuối sửa v1 hai tuần rồi chuyển sang viết v2; hoặc chỉ v1 đổi | — | mỗi **phiên bản** có chữ mới hơn ra một tệp, tên kèm «v1», «v2» khi bài có hơn một phiên bản; số ở hộp vẫn đếm theo bài |
+| 2 | Bài không đổi từ bản sao lưu | — | không xuất: cùng ngữ cảnh, cùng bài và mọi mốc cuối ở `doc_version_tips` của bài đều có trong kho vừa dựng. Bài không có ở kho vừa dựng thì luôn xuất |
 | 3 | Chương có trang dữ liệu hỏng | — | xuất các bài khác, nêu tên Chương không đọc được; mốc cũ hơn của chính Chương đó mà đọc được, vẫn mới hơn bản sao lưu, thì xuất mốc ấy: lùi theo `parent_revision_id` |
 | 4 | Cả tệp không mở được; bản làm việc không còn | — | «Lilikan không đọc được bản cũ nên không lấy lại được chữ viết sau …»; phục hồi vẫn chạy |
 | 5 | Đầy ổ, thư mục chỉ đọc | giữa lượt xuất | nói xuất được mấy trên mấy bài, có «Thử lại» và «Chọn nơi khác…»; phục hồi không bị chặn |
