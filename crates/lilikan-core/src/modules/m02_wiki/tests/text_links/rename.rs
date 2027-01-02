@@ -95,6 +95,34 @@ impl Book {
         }
     }
 
+    /// Chốt v1 là bản chính rồi viết tiếp ở v2, chép từ v1. Trả v1.
+    fn write_beside_main(&self, chapter: usize) -> Uuid {
+        let DocTarget { context_id, doc_id } = self.chapters[chapter];
+        let vault = &self.case.vault;
+        let v1 = ver_list(vault, VerListReq { context_id, doc_id })
+            .unwrap()
+            .versions[0]
+            .version_id;
+        let main = VerSetMainReq {
+            op_id: OpId::new(),
+            context_id,
+            doc_id,
+            expected_rev: self.rev(chapter),
+            version_id: Some(v1),
+        };
+        ver_set_main(vault, main, 11).unwrap();
+        let v2 = VerCreateReq {
+            op_id: OpId::new(),
+            context_id,
+            doc_id,
+            expected_rev: self.rev(chapter),
+            source_revision_id: None,
+            label: None,
+        };
+        ver_create(vault, v2, 12).unwrap();
+        v1
+    }
+
     fn rev(&self, chapter: usize) -> Uuid {
         let target = self.chapters[chapter];
         self.case
@@ -438,6 +466,17 @@ fn text_left_behind_can_be_replaced_later() {
     assert_eq!(book.texts(0), ["Ông Sáu cười.", "Nhớ Ông Sáu."]);
     assert!(book.preview().docs.is_empty());
 
+    // Hộp «Đổi tên…» thấy tên cũ ở v1 nên mời thay tiếp.
+    let skipped: Vec<_> = book
+        .preview()
+        .skipped
+        .into_iter()
+        .map(|place| (place.text, place.reason))
+        .collect();
+    assert_eq!(
+        skipped,
+        vec![("Ông Sáu".to_owned(), SkipReason::OtherName); 2]
+    );
     let left = preview_rename(&book.case.vault, book.sau, Some("Ông Sáu")).unwrap();
     assert_eq!(left.docs[0].places.len(), 2);
     let places = Book::choose(&left, |_| true);
@@ -626,39 +665,8 @@ fn a_shared_profile_still_changes_when_one_of_its_stories_is_stored() {
 fn only_the_version_being_written_changes_until_the_author_switches() {
     // Ca 7b: v1 là bản chính, đang viết v2. Ca 7c: chuyển về v1 rồi thay tiếp.
     let mut book = Book::new(&[&["Ông Sáu cười.", "Nhớ Ông Sáu."]]);
-    let target = book.chapters[0];
-    let (context_id, doc_id) = (target.context_id, target.doc_id);
-    let versions = |book: &Book| {
-        ver_list(&book.case.vault, VerListReq { context_id, doc_id })
-            .unwrap()
-            .versions
-    };
-    let v1 = versions(&book)[0].version_id;
-    ver_set_main(
-        &book.case.vault,
-        VerSetMainReq {
-            op_id: OpId::new(),
-            context_id,
-            doc_id,
-            expected_rev: book.rev(0),
-            version_id: Some(v1),
-        },
-        11,
-    )
-    .unwrap();
-    ver_create(
-        &book.case.vault,
-        VerCreateReq {
-            op_id: OpId::new(),
-            context_id,
-            doc_id,
-            expected_rev: book.rev(0),
-            source_revision_id: None,
-            label: None,
-        },
-        12,
-    )
-    .unwrap();
+    let DocTarget { context_id, doc_id } = book.chapters[0];
+    let v1 = book.write_beside_main(0);
     book.write(0, &["Hôm ấy Ông Sáu cười.", "Nhớ Ông Sáu."]);
 
     let preview = book.preview();
@@ -694,6 +702,29 @@ fn only_the_version_being_written_changes_until_the_author_switches() {
     assert_eq!(book.texts(0), ["Ông Tám cười.", "Nhớ Ông Tám."]);
     let sau = book.sau;
     assert_eq!(book.linked_words(0, sau), ["Ông Tám"; 2]);
+}
+
+#[test]
+fn a_main_version_is_behind_only_when_it_has_the_name_as_whole_words() {
+    for (name, main, behind) in [
+        ("An", "Người lan man bàn chuyện.", false),
+        ("Hà", "Về nhà thôi.", false),
+        ("An", "Anh về.", false),
+        ("An", "Lan gọi: «an!»", true),
+        ("An An", "Lan An An về.", true),
+        ("Ông T.", "Nhớ Ông T.", true),
+    ] {
+        let mut book = Book::new(&[&[main]]);
+        book.sau = book.case.profile(name);
+        book.write_beside_main(0);
+        book.write(0, &[&format!("{name} cười.")]);
+        book.confirm_all(0, name, book.sau);
+        let preview = book.preview();
+        assert_eq!(preview.docs[0].main_behind, behind, "{name} / {main}");
+        let places = Book::choose(&preview, |_| true);
+        let done = book.send(&book.request("Ông Tám", &places)).unwrap();
+        assert_eq!(done.main_behind.len(), usize::from(behind), "{name}");
+    }
 }
 
 #[test]

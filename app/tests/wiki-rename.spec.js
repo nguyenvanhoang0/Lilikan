@@ -120,6 +120,48 @@ function library(
   };
 }
 
+// Bản chính của Chương là v1, đang viết v2; hai bản cùng chữ.
+function writeBesideMain(stored, no) {
+  const main = uuid(900);
+  const doc = stored.docs[docId(no)];
+  const version = (version_id, version_no, tip_revision_id) => ({
+    version_id,
+    version_no,
+    label: null,
+    tip_revision_id,
+    created_utc_ms: 0,
+    is_archived: false,
+  });
+  const revision = (version_id, revision_id) => ({
+    revision_id,
+    version_id,
+    parent_revision_id: null,
+    save_kind: "auto",
+    is_content_write: true,
+    saved_utc_ms: 0,
+  });
+  doc.versions = {
+    list: {
+      main_version_id: main,
+      main_auto: false,
+      working_revision_id: doc.revision_id,
+      versions: [
+        version(main, 1, uuid(901)),
+        version(doc.version_id, 2, doc.revision_id),
+      ],
+      revisions: [
+        revision(main, uuid(901)),
+        revision(doc.version_id, doc.revision_id),
+      ],
+      checkpoints: [],
+    },
+    contents: {
+      [uuid(901)]: doc.content,
+      [doc.revision_id]: doc.content,
+    },
+  };
+}
+
 async function open(page, url, stored, faults = []) {
   await page.addInitScript(
     ({ stored, faults }) => {
@@ -281,7 +323,6 @@ test("names what stays: other names, lost links, archived chapters, main version
   page,
 }) => {
   const base = { profile_id: SAU, context_id: CONTEXT, paragraph_id: "p-1" };
-  const main = uuid(900);
   const stored = library(
     [
       ["Ông Sáu cười. Sáu Đò chống sào."],
@@ -304,33 +345,7 @@ test("names what stays: other names, lost links, archived chapters, main version
     },
   );
   stored.chapters[2].archived = true;
-  // Chương 4: bản chính là v1, đang viết v2.
-  const doc = stored.docs[docId(4)];
-  const version = (version_id, version_no, tip_revision_id) => ({
-    version_id,
-    version_no,
-    label: null,
-    tip_revision_id,
-    created_utc_ms: 0,
-    is_archived: false,
-  });
-  doc.versions = {
-    list: {
-      main_version_id: main,
-      main_auto: false,
-      working_revision_id: doc.revision_id,
-      versions: [
-        version(main, 1, uuid(901)),
-        version(doc.version_id, 2, doc.revision_id),
-      ],
-      revisions: [],
-      checkpoints: [],
-    },
-    contents: {
-      [uuid(901)]: doc.content,
-      [doc.revision_id]: doc.content,
-    },
-  };
+  writeBesideMain(stored, 4);
   await open(page, profileUrl, stored);
   await openBox(page);
   await nameField(page).fill("Ông Tám");
@@ -351,6 +366,134 @@ test("names what stays: other names, lost links, archived chapters, main version
   await expect(toast(page)).toContainText(behind);
   expect(await texts(page, 1)).toEqual(["Ông Tám cười. Sáu Đò chống sào."]);
   expect(await texts(page, 3)).toEqual(["Ông Sáu đi."]);
+});
+
+const BESIDE_MAIN = [["Ông Sáu về."], ["Nhớ Ông Sáu."]];
+
+// Ca 7b: thay hết mọi chỗ ở bản đang viết, bản chính còn tên cũ.
+async function renameBesideMain(page) {
+  const stored = library(BESIDE_MAIN);
+  writeBesideMain(stored, 1);
+  const ipc = await open(page, profileUrl, stored);
+  await openBox(page);
+  await nameField(page).fill("Ông Tám");
+  await box(page).getByText("Thay chữ ở 2 chỗ đã xác nhận").click();
+  await button(box(page), "Lưu tên").click();
+  await expect(toast(page)).toContainText("bản chính vẫn ghi «Ông Sáu»");
+  expect(await texts(page, 1)).toEqual(["Ông Tám về."]);
+  return ipc;
+}
+
+async function writeMain(page) {
+  await page.evaluate((url) => (location.hash = url), studioUrl(1).slice(1));
+  await page.locator('[data-tool-button="versions"]').click();
+  await page
+    .locator("[data-version]")
+    .filter({ has: page.locator("b", { hasText: /^v1( ·|$)/ }) })
+    .getByRole("button", { name: "Viết bản này", exact: true })
+    .click();
+  await expect.poll(() => texts(page, 1)).toEqual(["Ông Sáu về."]);
+}
+
+// Nút mở phần thay chữ của một tên khác, trong hộp «Đổi tên…».
+const replaceOther = (page, name) =>
+  button(box(page), `Thay chữ «${name}» trong bản văn`);
+async function openRename(page, name) {
+  await expect(title(page, name)).toBeVisible();
+  await button(page, "Lệnh của hồ sơ").click();
+  await page.getByRole("menuitem", { name: "Đổi tên…" }).click();
+  await expect(nameField(page)).toBeFocused();
+}
+
+test("after every place changed, the main version is replaced once it is being written", async ({
+  page,
+}) => {
+  // Ca 7c: chuyển về viết v1 thì thông báo của «Viết bản này» thay thông báo đổi tên; lối còn lại ở hộp «Đổi tên…».
+  const ipc = await renameBesideMain(page);
+  await openRename(page, "Ông Tám");
+  await expect(box(page)).toContainText("Thay chữ ở 2 chỗ đã xác nhận");
+  await expect(replaceOther(page, "Ông Sáu")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await writeMain(page);
+  await page.evaluate((url) => (location.hash = url), profileUrl.slice(1));
+  await openRename(page, "Ông Tám");
+  await expect(box(page)).toContainText("1 chỗ gọi bằng tên khác: «Ông Sáu»");
+  await replaceOther(page, "Ông Sáu").press("Enter");
+  await expect(box(page)).toContainText("1 chỗ sẽ thay · Ông Sáu → Ông Tám");
+  await expect(nameField(page)).toHaveCount(0);
+  await button(box(page), "Thay chữ").click();
+  await expect(toast(page)).toContainText(
+    "Đã thay «Ông Sáu» thành «Ông Tám» ở 1 chỗ.",
+  );
+  await expect(toast(page)).not.toContainText("bản chính vẫn ghi");
+  expect(await texts(page, 1)).toEqual(["Ông Tám về."]);
+  const calls = await sent(ipc, "wikiProfileRename");
+  expect(calls[1].req).toMatchObject({
+    title: "Ông Tám",
+    replaced_name: "Ông Sáu",
+  });
+  // Không còn bản nào ghi tên cũ thì thôi mời.
+  await openRename(page, "Ông Tám");
+  await expect(box(page)).toContainText("Thay chữ ở 2 chỗ đã xác nhận");
+  await expect(replaceOther(page, "Ông Sáu")).toHaveCount(0);
+});
+
+test("places left behind can still be replaced after the message is gone", async ({
+  page,
+}) => {
+  await open(page, profileUrl, library(CHAPTERS));
+  await openRename(page, "Ông Sáu");
+  await nameField(page).fill("Ông Tám");
+  await page.keyboard.press("Enter");
+  await expect(toast(page)).toContainText("Còn 6 chỗ ghi «Ông Sáu».");
+  await page.reload();
+  await openRename(page, "Ông Tám");
+  // «Ông Sáu», «ông Sáu», «ÔNG SÁU» là một tên. Đang gõ tên mới thì chưa mời.
+  await expect(
+    box(page).getByRole("button", { name: /^Thay chữ «/ }),
+  ).toHaveCount(1);
+  await nameField(page).fill("Ông Chín");
+  await expect(replaceOther(page, "Ông Sáu")).toHaveCount(0);
+  await nameField(page).fill("Ông Tám");
+  await replaceOther(page, "Ông Sáu").click();
+  await expect(box(page)).toContainText("6 chỗ sẽ thay · Ông Sáu → Ông Tám");
+  await page.keyboard.press("Escape");
+  await expect(box(page)).toHaveCount(0);
+  await expect(button(page, "Lệnh của hồ sơ")).toBeFocused();
+});
+
+// Chưa biết còn bao nhiêu chỗ thì vẫn mời thay, không nói số (ca 3c).
+for (const [state, fault] of [
+  ["still being read", { hold: true }],
+  ["could not be read", { code: "db.busy" }],
+])
+  test(`offers to replace the text when the places ${state}`, async ({
+    page,
+  }) => {
+    await open(page, profileUrl, library(CHAPTERS), [
+      { command: "wikiProfileRenamePreview", callNumber: 1, ...fault },
+    ]);
+    await openBox(page);
+    await nameField(page).fill("Ông Tám");
+    await button(box(page), "Lưu tên").click();
+    await expect(toast(page)).toContainText(
+      "Đã đổi tên «Ông Sáu» thành «Ông Tám».",
+    );
+    await expect(toast(page)).not.toContainText("Còn");
+    await button(toast(page), "Thay chữ…").click();
+    await expect(box(page)).toContainText("6 chỗ sẽ thay · Ông Sáu → Ông Tám");
+  });
+
+test("a name with no place left in the text is renamed without an offer", async ({
+  page,
+}) => {
+  await open(page, profileUrl, library([["Trời hửng."]]));
+  await openBox(page);
+  await expect(box(page)).toContainText("Không có chỗ nào trong bản văn");
+  await nameField(page).fill("Ông Tám");
+  await button(box(page), "Lưu tên").click();
+  await expect(button(toast(page), "Hoàn tác")).toBeVisible();
+  await expect(button(toast(page), "Thay chữ…")).toHaveCount(0);
 });
 
 for (const [name, fault, sends] of [

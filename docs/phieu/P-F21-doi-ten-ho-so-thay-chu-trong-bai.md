@@ -16,7 +16,7 @@
 | 1 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 81–213 | 81–213 | 599 |
 | 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 535–535 | 535–535 | 89 |
 | 3 | `docs/phieu/P-E58-thay-hang-loat-khong-tinh-chu-go.md` | dòng 20–61 | 20–61 | 388 |
-| 4 | `app/src/lib/features/wiki-browse/RenameDialog.svelte` | dòng 1–49 | 1–49 | 259 |
+| 4 | `app/src/lib/features/wiki-browse/RenameDialog.svelte` | dòng 1–49 | 1–49 | 257 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 213–255 | 213–255 | 192 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/profile/names.rs` | dòng 24–265 | 24–265 | 941 |
 | 7 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 34–63 | 34–63 | 82 |
@@ -96,20 +96,18 @@ Tự xác nhận tên.
 
 ## Bàn giao
 
-- **Đã đọc** 10/10 mục phiếu, 12/12 bước bắt đầu, ma-rust, ma-ts, mô phỏng #1713, #1723. Đọc thêm: `anchor/scan.rs`, `edit-handover.ts`, `DocPane.svelte` (khép phiên trước khi ghi), `sqlite/README.md` (tên bảng).
+- **Đã đọc** 10/10 mục phiếu, 12/12 bước bắt đầu, ma-rust, ma-ts, mô phỏng #1713, #1723.
 - **Đã xong** Mọi ca của Bảng ca. Bộ thử theo ca: thân PR.
 - **Cách làm** `n3_editor/prose.rs` thay và lưu chữ qua `write_doc`; `m02_wiki/rename.rs` chạy một giao dịch. M2 tự đặt lại neo của mình, cả nguồn trích chứa tên; neo phần khác do N3 dò. Khôi phục bản cũ thì lượt dò thử chữ của mọi lần gắn trước.
 - **Ca 5** Soạn thảo đóng khi sang trang hồ sơ, nên ca này chỉ gặp ở nút Hoàn tác. `outside-write.ts` lưu và khép phiên, ghi, rồi mở lại. Chưa lưu được thì chưa ghi gì.
 - **Ca 10** 3.000 Chương, 5.000 chỗ, một giao dịch, bản gỡ lỗi trên Linux: xem trước 0,6 giây, đổi 4,5 giây, hoàn tác 4,5 giây. Chưa đo Windows.
 - **Chỗ lệch bản sao** (A20 mục 2): không có «Cách đổi» và dòng đường dẫn (hộp P-E05 vốn vậy); thêm ô chọn từng chỗ, đầu đề Chương, phần «Không thay», câu bản chính (Mục tiêu, ca 3, 6, 7, 7b); «bí danh» thành «tên khác»; «Xem trước lại» tự chạy.
 - **Kỳ vọng đổi** `wiki-write.spec.js`: bỏ ca «gỡ tên khác lỗi khi hoàn tác» (nay là một lượt ở lõi); «Đổi tên…» kèm lý do khi kho chỉ đọc.
-- **Ngoài phạm vi** Mục lục đọc của P-K40 đổi số dòng cuối của `body.rs` (phien-code.md §3).
-- **Kiểm** Bộ kiểm ở `AGENTS.md` đạt trên Linux. Ba ca N5 về tệp chỉ đọc đỏ khi chạy bằng root, đạt bằng người dùng thường. Playwright: 837 ca Wiki, Soạn thảo, Phiên bản, lưu, Viết tiếp đạt; ca mới lặp 10/10; chưa chạy cả bộ giao diện.
+- **Kiểm** Bộ kiểm ở `AGENTS.md` đạt trên Linux. Ba ca N5 về tệp chỉ đọc đỏ khi chạy bằng root, đạt bằng người dùng thường. Playwright: 285 ca Wiki đạt sau bản sửa (837 ca các vùng liên quan ở vòng đầu); chưa chạy cả bộ giao diện.
+- **Sửa vòng 1** «Viết bản này» hiện thông báo riêng, thay mất thông báo đổi tên, nên ca 7c (và 3c) nay thay được từ hộp «Đổi tên…», cạnh dòng tên khác. Bản chính chỉ tính là còn tên cũ khi tên đứng trọn từ. Chưa đọc được danh sách chỗ thì vẫn mời «Thay chữ…».
 - **Còn mở** Người kiểm trên Windows. Phần hình: [nợ hình](../phat-trien/no-hinh/P-F21.md).
-- **Tiêu hao** 1 phiên; không đo được % hạn mức.
+- **Tiêu hao** 2 phiên.
 
-**Câu hỏi cho TL** (đã chọn cách hẹp)
+**Câu hỏi cho TL** (đã chọn cách hẹp). Ba câu đầu TL đã trả lời trên PR 02/01.
 
-1. Phiếu ghi bảng `wiki_rename_ops`, đóng gói `may`. `sqlite/README.md` buộc bảng theo máy mang `local_`, nên tên là `local_wiki_rename_ops`. Giữ vậy được không?
-2. Nhật ký đổi tên chưa có hạn giữ, lượt 5.000 chỗ ước vài MB. Có cần hạn 90 ngày như lượt nhận chỗ nối (P-G82) không?
-3. Ở Truyện để bản chính tự động, lượt thay làm bản đang viết thành bản chính, như khi gõ. Được không?
+4. Nút thay trong hộp «Đổi tên…» hiện cho mọi tên khác đang ghi trong bài, kể cả tên tự thêm như «Sáu Đò», vì lõi không phân biệt với tên cũ. Giữ vậy được không?

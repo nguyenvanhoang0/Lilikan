@@ -1,5 +1,6 @@
 // Chữ và lựa chọn của phần thay chữ trong hộp «Đổi tên» (phiếu P-F21). Chỗ thay được do `wiki_profile_rename_preview`
 // trả; ở đây chỉ nhóm, đếm và gọi tên.
+import { tagKey } from "../../bridge/tag-key";
 import { t } from "../../i18n/translate";
 import type { WikiRenameChoice } from "../../types/gen/WikiRenameChoice";
 import type { WikiRenameDoc } from "../../types/gen/WikiRenameDoc";
@@ -23,8 +24,8 @@ export interface RenamePlan {
   // Chỉ thay chữ của tên cũ còn sót, tên hồ sơ đã đúng.
   readonly textOnly: boolean;
   readonly places: WikiRenameChoice[];
-  // Chỗ thay được mà lượt này để lại.
-  readonly left: number;
+  // Chỗ thay được mà lượt này để lại; vắng khi chưa đọc được danh sách.
+  readonly left?: number;
 }
 
 const NUMBER = new Intl.NumberFormat("vi-VN");
@@ -118,8 +119,11 @@ const REASONS: readonly WikiRenameSkipReason[] = [
 ];
 
 // Mỗi lý do một câu: số chỗ, và tên gọi hay nơi có chỗ đó.
-export function skippedLines(skipped: readonly WikiRenameSkipped[]): string[] {
-  return REASONS.flatMap((reason) => {
+export function skippedLines(
+  skipped: readonly WikiRenameSkipped[],
+  reasons = REASONS,
+): string[] {
+  return reasons.flatMap((reason) => {
     const found = skipped.filter((item) => item.reason === reason);
     if (found.length === 0) return [];
     const names = listed(
@@ -138,6 +142,17 @@ export function skippedLines(skipped: readonly WikiRenameSkipped[]): string[] {
       }),
     ];
   });
+}
+
+// Các tên khác đang ghi trong bài, mỗi tên một lần, theo thứ tự gặp.
+export function otherNames(skipped: readonly WikiRenameSkipped[]): string[] {
+  const names = new Map<string, string>();
+  for (const { reason, text } of skipped) {
+    const key = tagKey(text);
+    if (reason === "other_name" && key !== "" && !names.has(key))
+      names.set(key, text.trim());
+  }
+  return [...names.values()];
 }
 
 export const behindLine = (

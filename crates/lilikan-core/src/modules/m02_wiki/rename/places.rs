@@ -3,6 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use rusqlite::{Connection, params};
+use unicode_normalization::char::is_combining_mark;
 use uuid::Uuid;
 
 use super::{
@@ -260,10 +261,9 @@ impl DocRow {
         let content =
             n4_versions::revision_content(conn, self.target.context_id, self.target.doc_id, tip)?;
         let name = normalized_name(name);
-        Ok(!name.is_empty()
-            && paragraph_texts(&content)
-                .iter()
-                .any(|text| normalized_name(text).contains(&name)))
+        Ok(paragraph_texts(&content)
+            .iter()
+            .any(|text| mentions(&normalized_name(text), &name)))
     }
 
     pub fn summary(&self) -> RenameDoc {
@@ -364,6 +364,20 @@ pub(super) fn locate_all(
     }
     sort_places(prose, &mut found);
     Ok(found)
+}
+
+/// `text` có `name` đứng trọn từ: «An» không tính ở «lan man». Cả hai đã qua `normalized_name`.
+fn mentions(text: &str, name: &str) -> bool {
+    let in_word = |c: Option<char>| c.is_some_and(|c| c.is_alphanumeric() || is_combining_mark(c));
+    let opens = in_word(name.chars().next());
+    let closes = in_word(name.chars().next_back());
+    !name.is_empty()
+        && text.char_indices().any(|(at, _)| {
+            text[at..].strip_prefix(name).is_some_and(|rest| {
+                !(opens && in_word(text[..at].chars().next_back()))
+                    && !(closes && in_word(rest.chars().next()))
+            })
+        })
 }
 
 fn sort_places(prose: &Prose, places: &mut [FoundPlace]) {

@@ -94,6 +94,23 @@ function casingOf(text: string, name: string): WikiRenameCasing {
     : "upper";
 }
 
+// Như `mentions` của lõi: tên đứng trọn từ, bỏ qua hoa thường và khoảng trắng thừa.
+function mentions(text: string, name: string): boolean {
+  const inWord = (c: string | undefined) =>
+    c !== undefined && /[\p{L}\p{N}\p{M}]/u.test(c);
+  const all = Array.from(tagKey(text));
+  const wanted = Array.from(tagKey(name));
+  return (
+    wanted.length > 0 &&
+    all.some(
+      (_, at) =>
+        wanted.every((c, index) => all[at + index] === c) &&
+        !(inWord(wanted[0]) && inWord(all[at - 1])) &&
+        !(inWord(wanted.at(-1)) && inWord(all[at + wanted.length])),
+    )
+  );
+}
+
 export function sampleWikiRename(host: Host): Commands {
   const { state, docs, fail } = host;
   const textPlaces = () => (state.wikiTextPlaces ??= []);
@@ -157,7 +174,7 @@ export function sampleWikiRename(host: Host): Commands {
         {
           doc,
           revision_id: docs!.read(target).revision_id,
-          main_behind: main_text?.includes(name) ?? false,
+          main_behind: main_text !== null && mentions(main_text, name),
           places: kept,
         },
       ];

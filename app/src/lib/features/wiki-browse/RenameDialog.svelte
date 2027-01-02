@@ -1,7 +1,7 @@
 <!-- Hộp «Đổi tên» (phiếu P-E05, P-F21; A20 mục 2). Ô thay chữ không chọn sẵn; danh sách chỗ thay đọc từ lõi lúc mở hộp.
      `replacing`: chỉ thay chữ của tên cũ còn sót trong bài, tên hồ sơ giữ nguyên. -->
 <script lang="ts">
-  import { onMount, untrack } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import { PendingOp } from "../../bridge/pending-op";
   import { isAppError } from "../../bridge/gen/commands";
@@ -20,6 +20,7 @@
     chosenPlaces,
     countPlaces,
     formatCount,
+    otherNames,
     placeGroups,
     skippedLines,
   } from "./rename-plan";
@@ -49,7 +50,7 @@
   let outdated = $state(false);
   let sending = $state(false);
   const dropped = new SvelteSet<string>();
-  let box: { submit(): Promise<void> };
+  let box: { submit(): Promise<void>; leave(next: Announce): void };
   let mounted = true;
 
   const next = $derived(name.trim());
@@ -59,6 +60,14 @@
   const chosen = $derived(replaces ? countPlaces(docs, dropped) : 0);
   const groups = $derived(placeGroups(docs));
   const skipped = $derived(skippedLines(preview?.skipped ?? []));
+  // Thông báo sau khi đổi tên mất khi tác giả chuyển phiên bản, nên tên cũ còn trong bài phải thay được từ đây
+  // (ca 3c, 7c). Đang gõ tên mới thì chưa mời, vì lượt này thay bằng tên đang có.
+  const others = $derived(
+    textOnly || next !== before ? [] : otherNames(preview?.skipped ?? []),
+  );
+  const otherLines = $derived(
+    skippedLines(preview?.skipped ?? [], ["other_name"]),
+  );
   const behind = $derived(
     behindLine(
       docs.filter(({ main_behind }) => main_behind).map(({ doc }) => doc),
@@ -86,7 +95,7 @@
         old,
         textOnly,
         places: replaces ? chosenPlaces(docs, dropped) : [],
-        left: total - chosen,
+        ...(preview && !failure ? { left: total - chosen } : {}),
       });
     } catch (error) {
       if (
@@ -102,6 +111,10 @@
       sending = false;
     }
   }
+
+  // Hộp này gỡ xong thì hộp thay chữ mới mở, để hai hộp không là một.
+  const replaceOther = (name: string) =>
+    box.leave(() => void tick().then(() => target.replaceRest(name)));
 
   onMount(() => {
     void look();
@@ -198,6 +211,22 @@
       </ul>
     </div>
   {/if}
+  {#if others.length > 0}
+    <div class="others">
+      {#if !replaces}
+        {#each otherLines as line (line)}
+          <p class="note">{line}</p>
+        {/each}
+      {/if}
+      {#each others as other (other)}
+        <Button
+          label={t("wiki_browse.rename.title_text", { name: other })}
+          disabled={sending}
+          onclick={() => replaceOther(other)}
+        />
+      {/each}
+    </div>
+  {/if}
   {#if sending && chosen > 0}
     <p class="note" role="status">
       {t("wiki_browse.rename.sending", { count: formatCount(chosen) })}
@@ -210,6 +239,17 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0 var(--space-5);
+  }
+
+  .others {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .others p {
+    flex-basis: 100%;
+    margin: 0;
   }
 
   .head {

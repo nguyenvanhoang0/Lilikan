@@ -132,7 +132,7 @@ export class ProfileWriter {
         new: title,
         count: formatCount(replaced),
       }),
-      left > 0
+      left !== undefined && left > 0
         ? t("wiki_browse.toast.renamed_left", {
             old,
             count: formatCount(left),
@@ -143,7 +143,8 @@ export class ProfileWriter {
     return this.#announce(
       message.filter((line) => line !== "").join(" "),
       this.#undoRename(done as OpId, plan, replaced > 0),
-      left > 0 ? () => this.#replaceRest(old) : undefined,
+      // Chưa đọc được danh sách thì chưa biết còn chỗ nào, nên vẫn mời (ca 3c).
+      left !== 0 ? () => this.replaceRest(old) : undefined,
       t("wiki_browse.toast.replace_rest"),
     );
   }
@@ -177,7 +178,7 @@ export class ProfileWriter {
   }
 
   // Trang hồ sơ đang mở thì hộp mở ngay; đã sang màn khác thì về trang đó rồi mở.
-  #replaceRest(old: string): void {
+  replaceRest(old: string): void {
     const { watchers } = this.#session;
     for (const watcher of watchers)
       if (watcher.onreplace?.(this.id, old)) return;
