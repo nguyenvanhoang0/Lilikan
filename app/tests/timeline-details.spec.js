@@ -341,7 +341,7 @@ const TYPED = [
   ["Chợ sớm", null, null],
 ];
 const shownScenes = (page) => page.locator("[data-scene] b");
-const filterType = (page, name) => pick(page, column(page), "Loại cảnh", name);
+const filterType = (page, name) => pick(page, main(page), "Loại cảnh", name);
 
 test("TL-1 a scene names its type, except the default one", async ({
   page,
@@ -377,10 +377,10 @@ test("TL-1 the type filter keeps the story order and joins the arc filter", asyn
   await filterType(page, "Mọi loại");
   await expect(chapter(page, 3)).toHaveCount(1);
   await expect(main(page)).not.toContainText("Không có cảnh nào");
-  // Đóng cột thì không còn chỗ bỏ lọc, nên danh sách hiện đủ.
+  // «Loại cảnh» đứng ngoài cột, nên đóng cột không bỏ lọc (phiếu P-F82, ca 4b).
   await filterType(page, "Hồi tưởng");
   await button(column(page), "Đóng Arc").click();
-  await expect(shownScenes(page)).toHaveCount(4);
+  await expect(shownScenes(page)).toHaveText(["Cha đi biển", "Đêm mưa"]);
 });
 
 test("TL-1 a scene or chapter outside the filter can still be reached", async ({

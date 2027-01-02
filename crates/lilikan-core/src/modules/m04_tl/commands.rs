@@ -25,6 +25,8 @@ mod last_scenes;
 mod narrative_list;
 pub use last_scenes::*;
 pub use narrative_list::*;
+mod scenes_move;
+pub use scenes_move::*;
 
 /// Loại Timeline.
 #[derive(Serialize, Deserialize, TS)]

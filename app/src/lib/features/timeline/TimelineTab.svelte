@@ -8,11 +8,13 @@
   import type { TlArc } from "../../types/gen/TlArc";
   import type { TlArcTarget } from "../../types/gen/TlArcTarget";
   import type { TlNarrativeScene } from "../../types/gen/TlNarrativeScene";
-  import type { TlScenePosition } from "../../types/gen/TlScenePosition";
+  import type { TlSceneMoveStep } from "../../types/gen/TlSceneMoveStep";
   import type { VolumeId } from "../../types/gen/VolumeId";
   import Button from "../../ui/basic/Button.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import { RowSelection } from "../../ui/list-reader/selection.svelte";
+  import { isComposing } from "../../ui/overlay/keyboard";
   import ArcColumn from "./ArcColumn.svelte";
   import ArcDialog from "./ArcDialog.svelte";
   import ArchiveDialog from "./ArchiveDialog.svelte";
@@ -29,20 +31,28 @@
   import MemberArcsDialog from "./MemberArcsDialog.svelte";
   import MoreButton from "./MoreButton.svelte";
   import SceneDialog from "./SceneDialog.svelte";
+  import { SceneFind } from "./scene-find.svelte";
+  import SceneFindBar from "./SceneFindBar.svelte";
   import ScenePlaceDialog from "./ScenePlaceDialog.svelte";
   import SceneRow from "./SceneRow.svelte";
+  import ScenesArcDialog from "./ScenesArcDialog.svelte";
+  import SelectionBar from "./SelectionBar.svelte";
   import {
     arcMembers,
     arcsInScope,
     boardGroups,
     canWrite,
-    edgeOf,
     groupsOf,
     hasScenes,
     isWritten,
+    othersAt,
     placeOfScene,
+    scenesIn,
+    scenesOf,
     scenesOfType,
+    sortedArcs,
     stepPosition,
+    stepsTo,
     type ArcChange,
     type Board,
     type BoardChapter,
@@ -50,6 +60,7 @@
     type BoardScene,
     type MemberArcs,
     type SceneFields,
+    type SceneSpot,
     type TabPlace,
   } from "./timeline";
 
@@ -75,8 +86,9 @@
       before: SceneFields,
     ) => void | Promise<void>;
     onarchivescene: (sceneId: string, name: string) => void | Promise<void>;
-    // Dời cảnh dự kiến (phiếu P-F27): `board` đổi ngay, nơi dùng tự gửi lõi và báo kết quả. Thiếu thì không có mục dời.
-    onmovescene?: (sceneId: string, name: string, to: TlScenePosition) => void;
+    // Dời cảnh dự kiến (phiếu P-F27, P-F82): `board` đổi ngay, nơi dùng tự gửi lõi và báo kết quả. Thiếu thì không có
+    // mục dời.
+    onmovescenes?: (steps: readonly TlSceneMoveStep[]) => void;
     // Lưu các Arc của một cảnh hay một Chương; thiếu thì không có «Thuộc Arc…».
     onmemberarcs?: (
       target: TlArcTarget,
@@ -97,6 +109,8 @@
     ) => void;
     // Chỗ đang xem lúc rời màn; chỉ đọc khi màn vừa mở.
     place?: TabPlace | null;
+    // Chữ tìm sẵn khi vừa mở màn (phiếu P-F82).
+    find?: string;
     // Tác giả bỏ hộp sau một lượt ghi lỗi.
     onabandon?: () => void;
     // Timeline tắt vẫn xem được, chỉ mờ lệnh ghi (phiếu P-E19); thiếu thì che cả bảng.
@@ -114,12 +128,13 @@
     onaddscene,
     onsavescene,
     onarchivescene,
-    onmovescene,
+    onmovescenes,
     onmemberarcs,
     onsavearc,
     onarchivearc,
     onopen,
     place = null,
+    find: startFind = "",
     onabandon,
     readableWhenOff = false,
     onopentools,
@@ -150,8 +165,9 @@
   let archiveOpen = $state(false);
   let placeOpen = $state(false);
   let memberArcsOpen = $state(false);
-  // Cảnh của hộp «Chuyển tới…».
-  let chosen = $state<BoardScene | null>(null);
+  // Các cảnh của hộp «Chuyển tới…» và hộp «Thuộc Arc…» của nhiều cảnh.
+  let chosen = $state.raw<readonly BoardScene[]>([]);
+  let scenesArcOpen = $state(false);
   // Cảnh hay Chương của hộp «Thuộc Arc…», kèm tên đang hiện.
   let member = $state.raw<{
     readonly target: TlArcTarget;
@@ -193,11 +209,9 @@
     ]);
   });
   const filtering = $derived(onlyArc && arcOpen && currentArc !== undefined);
-  // Chỉ lọc khi cột Arc đang mở, như tô theo Arc: ô lọc nằm ở đó.
+  // «Loại cảnh» đứng cạnh ô tìm nên lọc được cả khi cột Arc đóng (phiếu P-F82).
   const typed = $derived(
-    board && arcOpen && sceneType !== ""
-      ? scenesOfType(board, sceneType)
-      : null,
+    board && sceneType !== "" ? scenesOfType(board, sceneType) : null,
   );
   // Các dòng còn hiện khi đang lọc; null là hiện hết.
   const kept = $derived(
@@ -207,10 +221,16 @@
         ? marked
         : typed,
   );
-  const groups = $derived.by(() => {
-    const all = board ? boardGroups(board) : [];
-    return kept ? groupsOf(all, kept) : all;
-  });
+  const allGroups = $derived(board ? boardGroups(board) : []);
+  const groups = $derived(kept ? groupsOf(allGroups, kept) : allGroups);
+  // Bộ lọc đang bật không để lại dòng nào.
+  const emptied = $derived(
+    kept !== null && groups.length === 0 && allGroups.length > 0,
+  );
+  const searchable = $derived(
+    board !== null && !loading && !covered && hasScenes(board),
+  );
+  const shownScenes = $derived(scenesIn(groups));
   const places = $derived(
     board && board.volumes.length > 0
       ? [
@@ -256,15 +276,23 @@
     }
   }
 
+  const dialogOpen = $derived(
+    sceneOpen ||
+      arcDialogOpen ||
+      archiveOpen ||
+      memberArcsOpen ||
+      scenesArcOpen ||
+      placeOpen,
+  );
+
   // Đóng hộp mà câu lỗi còn đó là tác giả bỏ lượt ghi ấy.
   $effect(() => {
-    if (sceneOpen || arcDialogOpen || archiveOpen || memberArcsOpen || !failure)
-      return;
+    if (dialogOpen || !failure) return;
     failure = "";
     onabandon?.();
   });
 
-  function find(name: string, id: string): HTMLElement | null {
+  function rowBy(name: string, id: string): HTMLElement | null {
     return (
       root?.querySelector<HTMLElement>(`[${name}="${CSS.escape(id)}"]`) ?? null
     );
@@ -276,7 +304,8 @@
   ): Promise<void> {
     await tick();
     root?.ownerDocument.defaultView?.requestAnimationFrame(() => {
-      const element = target();
+      // Dòng định tới có thể vừa bị bộ lọc giấu cùng mọi dòng khác.
+      const element = emptied ? unfilterButton() : target();
       element?.scrollIntoView({ block: "nearest" });
       element?.focus({ preventScroll: true });
     });
@@ -317,17 +346,111 @@
     sceneType = "";
   }
 
+  // ---------- bộ lọc không còn dòng nào (phiếu P-F82) ----------
+
+  const unfilterButton = () =>
+    root?.querySelector<HTMLElement>("[data-filter-empty] button");
+
+  let noticed = false;
+  $effect(() => {
+    if (!emptied) noticed = false;
+    if (!emptied || noticed || dialogOpen) return;
+    noticed = true;
+    void focusAfterClose(unfilterButton);
+  });
+
+  async function leaveFilter(): Promise<void> {
+    showAll();
+    await tick();
+    root?.querySelector<HTMLElement>("[data-timeline-title]")?.focus();
+  }
+
+  // ---------- tìm cảnh (phiếu P-F82) ----------
+
+  const find = new SceneFind({
+    shown: () => shownScenes,
+    all: () => (board ? scenesOf(board) : []),
+    row: (id) => rowBy("data-scene", id),
+    pane: () => (root ? pageScroller(root) : null),
+  });
+  const findInput = () =>
+    root?.querySelector<HTMLInputElement>("[data-scene-find] input");
+
+  async function unfilterFound(): Promise<void> {
+    showAll();
+    await find.show(find.standing);
+    findInput()?.focus({ preventScroll: true });
+  }
+
+  // Mở từ trang Tìm kiếm kèm câu đang gõ: tìm ngay khi bảng vừa đọc xong.
+  let started = untrack(() => startFind === "" || place !== null);
+  $effect(() => {
+    if (started || !searchable) return;
+    started = true;
+    untrack(() => {
+      find.query = startFind;
+      void find.typed();
+    });
+    void tick().then(() => findInput()?.focus({ preventScroll: true }));
+  });
+
+  // ---------- chọn nhiều cảnh (phiếu P-F82, Phần 2) ----------
+
+  const selection = new RowSelection(() =>
+    shownScenes.map(({ scene_id }) => scene_id),
+  );
+  const selectedScenes = $derived.by(() => {
+    if (selection.ids.length === 0) return [];
+    const ids = new Set(selection.ids);
+    return shownScenes.filter(({ scene_id }) => ids.has(scene_id));
+  });
+
+  // Ctrl+F vào ô tìm; Esc bỏ chọn trước, lần nữa mới đóng tìm. Nghe cả cửa sổ vì focus có thể đang ở `body`.
+  function onkeydown(event: KeyboardEvent): void {
+    if (!root?.checkVisibility() || isComposing(event)) return;
+    const page = root.ownerDocument;
+    const plain = !event.shiftKey && !event.altKey && !event.metaKey;
+    if (event.ctrlKey && plain && event.key.toLowerCase() === "f") {
+      const input = findInput();
+      if (!input) return;
+      event.preventDefault();
+      if (page.querySelector("dialog[open]") !== null) return;
+      input.focus({ preventScroll: true });
+      input.select();
+      return;
+    }
+    if (event.key !== "Escape" || event.ctrlKey || !plain) return;
+    const { target } = event;
+    const elsewhere =
+      !(target instanceof Element) ||
+      (target !== page.body &&
+        !target.contains(root) &&
+        !root.contains(target)) ||
+      // Ô «Tìm Arc» tự xóa chữ của nó.
+      (target.matches("input") && target !== findInput());
+    if (
+      event.defaultPrevented ||
+      elsewhere ||
+      page.querySelector("dialog[open], :popover-open") !== null
+    )
+      return;
+    if (selection.ids.length > 0) selection.clear();
+    else if (find.query !== "") void find.close();
+    else return;
+    event.preventDefault();
+  }
+
   // Chương vừa tới từ Bản đồ Chương được tô nền tới lần bấm hay cuộn kế (HD-173).
   let arrived = $state<string | null>(null);
   let arrivedTop = 0;
 
   async function goToChapter(chapterId: string): Promise<void> {
     // Chương đang bị lọc mất: bỏ lọc để tới được.
-    if (kept && !find("data-chapter", chapterId)) {
+    if (kept && !rowBy("data-chapter", chapterId)) {
       showAll();
       await tick();
     }
-    const row = find("data-chapter", chapterId);
+    const row = rowBy("data-chapter", chapterId);
     if (!row) return;
     row.scrollIntoView({ block: "center" });
     (row.querySelector<HTMLElement>("[data-open]") ?? row).focus({
@@ -355,7 +478,7 @@
   });
 
   const rowOf = (id: string) =>
-    find("data-scene", id) ?? find("data-chapter", id);
+    rowBy("data-scene", id) ?? rowBy("data-chapter", id);
 
   function openRow(
     chapter: BoardChapter,
@@ -391,6 +514,19 @@
   const rowMenu = (row: Element | null | undefined) =>
     row?.querySelector<HTMLElement>('button[aria-haspopup="menu"]');
 
+  // Nút «Thêm cảnh» ở cuối mỗi nhóm đặt sẵn nhóm đó (phiếu P-F82).
+  function addTo({ volume_id }: BoardGroup): void {
+    lastPlace = volume_id ?? UNALLOCATED;
+    openScene(null);
+  }
+
+  // Cảnh dự kiến của một Quyển đi với nhóm cuối của Quyển đó; Chương ngoài Quyển không có chỗ cho cảnh dự kiến.
+  const takesScenes = (group: BoardGroup): boolean =>
+    group.kind === "unallocated" ||
+    (group.kind === "volume" &&
+      allGroups.findLast(({ volume_id }) => volume_id === group.volume_id)
+        ?.key === group.key);
+
   function openScene(scene: BoardScene | null): void {
     editedScene = scene;
     dialogKey += 1;
@@ -404,10 +540,13 @@
     null;
 
   // Bảng đổi ngay trong lượt này, nên dòng ở chỗ mới có trước khi tác giả bấm tiếp.
-  async function move(scene: BoardScene, to: TlScenePosition): Promise<void> {
-    onmovescene?.(scene.scene_id, scene.title, to);
+  async function move(
+    scene: BoardScene,
+    position: TlSceneMoveStep["position"],
+  ): Promise<void> {
+    onmovescenes?.([{ scene_id: scene.scene_id, position }]);
     await tick();
-    const row = find("data-scene", scene.scene_id);
+    const row = rowBy("data-scene", scene.scene_id);
     row?.scrollIntoView({ block: "nearest" });
     rowMenu(row)?.focus({ preventScroll: true });
   }
@@ -428,44 +567,74 @@
   };
 
   function orderOf(scene: BoardScene) {
-    if (!onmovescene || isWritten(scene)) return undefined;
+    if (!onmovescenes || isWritten(scene)) return undefined;
     return {
       up: stepOf(scene, -1),
       down: stepOf(scene, 1),
-      move: !inStory
-        ? null
-        : places.length > 0
-          ? () => {
-              choose(scene);
-              placeOpen = true;
-            }
-          : undefined,
+      move: inStory ? () => openPlaces([scene]) : null,
     };
   }
 
-  function choose(scene: BoardScene): void {
-    chosen = scene;
+  function openPlaces(scenes: readonly BoardScene[]): void {
+    chosen = scenes;
     dialogKey += 1;
+    placeOpen = true;
   }
 
-  // Các nơi khác nơi cảnh đang đứng.
-  const otherPlaces = $derived.by(() => {
-    const here = board && chosen && placeOfScene(board, chosen.scene_id);
-    return places.filter(
+  function openScenesArc(): void {
+    chosen = selectedScenes;
+    dialogKey += 1;
+    scenesArcOpen = true;
+  }
+
+  const chosenIds = $derived(chosen.map(({ scene_id }) => scene_id));
+  // Chọn sẵn một nơi khác nơi đang đứng, vì «Lên», «Xuống» đã lo việc gần; chỉ có một nơi thì là nơi đó.
+  const firstPlace = $derived.by(() => {
+    const id = chosenIds.at(0);
+    const here = board && id !== undefined && placeOfScene(board, id);
+    const other = places.find(
       ({ value }) => !here || value !== (here.volume_id ?? UNALLOCATED),
     );
+    return (other ?? places.at(0))?.value ?? UNALLOCATED;
   });
+  const othersOf = (place: string) =>
+    board
+      ? othersAt(board, volumeOf(place), chosenIds).map(
+          ({ scene_id, title }) => ({
+            value: scene_id,
+            label: shownName(title),
+          }),
+        )
+      : [];
 
-  function moveTo(place: string, edge: "start" | "end"): void {
-    const scene = chosen;
-    if (!scene || !board) return;
+  function moveTo(place: string, spot: SceneSpot): void {
+    const first = chosenIds.at(0);
+    if (!board || first === undefined) return;
     lastPlace = place;
-    onmovescene?.(
-      scene.scene_id,
-      scene.title,
-      edgeOf(board, volumeOf(place), edge),
+    onmovescenes?.(stepsTo(board, chosenIds, volumeOf(place), spot));
+    if (chosenIds.length === 1)
+      void focusAfterClose(() => rowMenu(rowBy("data-scene", first)));
+    else void find.show(first);
+  }
+
+  // Chỉ thêm: Arc khác của từng cảnh giữ nguyên, cảnh đã ở trong Arc thì lõi bỏ qua.
+  async function saveScenesArc(
+    arc: TlArc | null,
+    title: string,
+  ): Promise<void> {
+    const saved = await attempt(() =>
+      onsavearc(
+        {
+          arc_id: arc?.arc_id ?? null,
+          title,
+          color: arc?.color ?? null,
+          add: chosenIds.map((scene) => ({ scene })),
+          remove: [],
+        },
+        arc,
+      ),
     );
-    void focusAfterClose(() => rowMenu(find("data-scene", scene.scene_id)));
+    if (saved) scenesArcOpen = false;
   }
 
   function openMemberArcs(target: TlArcTarget, name: string): void {
@@ -496,7 +665,7 @@
       const page = root?.ownerDocument;
       if (!root || !page || page.activeElement !== page.body) return null;
       return (
-        (kind === "title" ? null : rowMenu(find(`data-${kind}`, id))) ??
+        (kind === "title" ? null : rowMenu(rowBy(`data-${kind}`, id))) ??
         (kind === "scene" || kind === "arc"
           ? root.querySelector<HTMLElement>(`[data-add-${kind}] button`)
           : null) ??
@@ -505,17 +674,27 @@
     });
   }
 
+  // Trả ID cảnh vừa thêm; null khi lỗi.
+  async function addNew(
+    fields: SceneFields,
+    place: string,
+  ): Promise<string | null> {
+    const added = await attempt(() => onaddscene(fields, volumeOf(place)));
+    if (!added) return null;
+    lastPlace = place;
+    // Cảnh mới chưa thuộc Arc nào nên đang bị lọc mất.
+    onlyArc = false;
+    if (fields.type_code !== sceneType) sceneType = "";
+    return added.value;
+  }
+
   async function saveScene(fields: SceneFields, place: string): Promise<void> {
     const scene = editedScene;
     if (!scene) {
-      const added = await attempt(() => onaddscene(fields, volumeOf(place)));
-      if (!added) return;
-      lastPlace = place;
-      // Cảnh mới chưa thuộc Arc nào nên đang bị lọc mất.
-      onlyArc = false;
-      if (fields.type_code !== sceneType) sceneType = "";
+      const added = await addNew(fields, place);
+      if (added === null) return;
       sceneOpen = false;
-      void focusAfterClose(() => rowMenu(find("data-scene", added.value)));
+      void focusAfterClose(() => rowMenu(rowBy("data-scene", added)));
       return;
     }
     // Lượt trước lỗi thì lõi có thể đã ghi tên khác: vẫn gửi.
@@ -552,6 +731,8 @@
     if (same || saved) arcDialogOpen = false;
     if (!saved) return;
     const id = saved.value;
+    // Arc mới chưa có cảnh nào khác: còn lọc theo Arc thì cả danh sách trống (HD-396).
+    if (!before) onlyArc = false;
     selectedArc = id;
     // Arc vừa lưu luôn còn trong cột: bỏ phạm vi Quyển hay chữ đang tìm nếu chúng làm nó khuất.
     if (!scopedArcs.some(({ arc_id }) => arc_id === id)) volumeId = null;
@@ -559,7 +740,7 @@
     // Tên mới có thể làm dòng cũ mất trước khi hộp đóng, cùng nút đã mở hộp: tìm lại nút ở dòng mới.
     const opener = editedArc ? 'button[aria-haspopup="menu"]' : "button";
     void focusAfterClose(() =>
-      find("data-arc", id)?.querySelector<HTMLElement>(opener),
+      rowBy("data-arc", id)?.querySelector<HTMLElement>(opener),
     );
   }
 
@@ -607,6 +788,8 @@
   }
 </script>
 
+<svelte:window {onkeydown} />
+
 <div class="page" bind:this={root}>
   <div class="main" data-timeline-main>
     {#if !board && loading}
@@ -650,6 +833,20 @@
       {#if loading}
         {@render skeletons()}
       {:else}
+        {#if searchable}
+          <SceneFindBar
+            bind:query={find.query}
+            active={find.active}
+            found={find.hits.size}
+            hidden={find.hidden}
+            types={board.scene_types}
+            type={sceneType}
+            ontype={(code: string) => (sceneType = code)}
+            oninput={() => void find.typed()}
+            onnext={() => void find.next()}
+            onunfilter={() => void unfilterFound()}
+          />
+        {/if}
         {#if !hasScenes(board)}
           <EmptyState
             title={t("timeline.empty.title")}
@@ -660,14 +857,35 @@
             {#snippet actions()}{@render addScene("primary")}{/snippet}
           </EmptyState>
         {/if}
-        {#if typed && groups.length === 0 && hasScenes(board)}
-          <p class="empty" role="status">
-            {t("timeline.scene.type_no_match")}
-          </p>
+        {#if emptied}
+          <div class="empty" role="status" data-filter-empty>
+            <span>
+              {t(
+                typed
+                  ? "timeline.scene.type_no_match"
+                  : "timeline.arc.only_empty",
+              )}
+            </span>
+            <Button
+              label={t("timeline.filter.clear")}
+              onclick={() => void leaveFilter()}
+            />
+          </div>
         {/if}
         {#each groups as group (group.key)}
           {@render section(group)}
         {/each}
+        {#if selectedScenes.length > 0}
+          <SelectionBar
+            count={selectedScenes.length}
+            written={selectedScenes.filter(isWritten).length}
+            onmove={onmovescenes && inStory
+              ? () => openPlaces(selectedScenes)
+              : undefined}
+            onarcs={openScenesArc}
+            onclear={() => selection.clear()}
+          />
+        {/if}
       {/if}
     {/if}
   </div>
@@ -682,8 +900,6 @@
       {writable}
       only={onlyArc}
       ononly={(on: boolean) => (onlyArc = on)}
-      type={sceneType}
-      ontype={(code: string) => (sceneType = code)}
       onscope={(id: string | null) => (volumeId = id)}
       onselect={(id: string) => void selectArc(id)}
       oncreate={() => openArc(null)}
@@ -765,6 +981,13 @@
     order={orderOf(scene)}
     onarcs={onmemberarcs &&
       (() => openMemberArcs({ scene: scene.scene_id }, shownName(scene.title)))}
+    hit={find.hits.get(scene.scene_id)}
+    current={find.current === scene.scene_id}
+    selected={selection.has(scene.scene_id)}
+    onpick={writable
+      ? (event: MouseEvent | KeyboardEvent) =>
+          selection.take(event, scene.scene_id)
+      : undefined}
   />
 {/snippet}
 
@@ -830,6 +1053,16 @@
         {@render sceneRow(scene, null)}
       {/each}
     </ul>
+    {#if takesScenes(group)}
+      <div class="add" data-add-here>
+        <Button
+          label={t("timeline.scene.create")}
+          icon={plus}
+          disabled={!writable}
+          onclick={() => addTo(group)}
+        />
+      </div>
+    {/if}
   </section>
 {/snippet}
 
@@ -846,13 +1079,28 @@
       place={volumeOf(lastPlace) ?? UNALLOCATED}
       onsave={(fields: SceneFields, place: string) =>
         void saveScene(fields, place)}
+      onmore={async (fields: SceneFields, place: string) =>
+        (await addNew(fields, place)) !== null}
     />
-    {#if chosen && board}
+    {#if chosen.length > 0 && board}
       <ScenePlaceDialog
         bind:open={placeOpen}
-        name={shownName(chosen.title)}
-        places={otherPlaces}
+        title={chosen.length === 1
+          ? t("timeline.scene.move_title", { name: shownName(chosen[0].title) })
+          : t("timeline.select.move_title", { count: chosen.length })}
+        {places}
+        place={firstPlace}
+        othersAt={othersOf}
         onmove={moveTo}
+      />
+      <ScenesArcDialog
+        bind:open={scenesArcOpen}
+        count={chosen.length}
+        arcs={sortedArcs(board)}
+        {busy}
+        error={failure}
+        onsave={(arc: TlArc | null, title: string) =>
+          void saveScenesArc(arc, title)}
       />
     {/if}
     {#if member && board}
@@ -962,6 +1210,9 @@
   }
 
   .empty {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
     margin: 0;
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
@@ -1008,6 +1259,15 @@
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
     overflow-wrap: anywhere;
+  }
+
+  /* Dòng tới bằng bàn phím không nằm dưới ô tìm dính ở đầu hay thanh chọn dính ở chân. */
+  .main :global(li) {
+    scroll-margin-block: calc(var(--control-height) * 2);
+  }
+
+  .add {
+    margin-block-start: var(--space-2);
   }
 
   .chapter b {
@@ -1100,5 +1360,21 @@
     block-size: calc(var(--space-6) + var(--space-3));
     border-radius: var(--radius-control);
     background: var(--color-selected);
+  }
+
+  /* Chế độ tương phản của Windows bỏ màu tự đặt: viền trong suốt thành vạch đen, nền thành trống (HD-522). */
+  @media (forced-colors: active) {
+    .chapter {
+      border-inline-start-color: Canvas;
+    }
+
+    .chapter.marked,
+    .chapter.arrived {
+      border-inline-start-color: Highlight;
+    }
+
+    .skeletons > div:empty {
+      border: var(--border-width) solid CanvasText;
+    }
   }
 </style>

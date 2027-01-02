@@ -10,6 +10,7 @@ mod parts;
 mod planned_order;
 mod reader;
 mod scene_change;
+mod scene_moves;
 mod volume_lifecycle;
 
 use super::*;

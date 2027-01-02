@@ -368,6 +368,7 @@ error_cases!(
     tl_scene_create => "module.off",
     tl_scene_update => "notfound.object",
     tl_scene_move => "notfound.object",
+    tl_scenes_move => "notfound.object",
     tl_scene_archive => "notfound.object",
     tl_scene_restore => "notfound.object",
     tl_arc_create => "module.off",
@@ -391,7 +392,8 @@ fn check_error(cmd: &str, code: &str) {
         "title":"Trả kiếm", "summary":null, "type_code":null, "color":null,
         "target":{"scene":op()}, "timeline_name":"Timeline chính",
         "fields":{"title":"Trả kiếm"}, "position":{"volume_id":null,"before_scene_id":null},
-        "add":[], "remove":[]
+        "add":[], "remove":[],
+        "moves":[{"scene_id":op(),"position":{"volume_id":null,"before_scene_id":null}}]
     });
     match cmd {
         "tl_view_get" => req["timeline_id"] = json!(op()),

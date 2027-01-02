@@ -53,7 +53,7 @@ pub struct ScenePosition {
 
 pub(super) struct SceneRow {
     timeline_id: Option<Uuid>,
-    volume_id: Option<VolumeId>,
+    pub(super) volume_id: Option<VolumeId>,
     lifecycle: String,
     presence: String,
 }
@@ -275,7 +275,7 @@ pub fn move_scene_with_hooks(
     })
 }
 
-fn place_scene(
+pub(super) fn place_scene(
     tx: &Transaction<'_>,
     context_id: ContextId,
     scene_id: Uuid,
@@ -295,20 +295,7 @@ fn place_scene(
             Err(invalid("before_scene_id"))
         };
     }
-    // Cảnh cũ của Truyện có thể chưa mang timeline_id. Chúng dùng chung nhóm
-    // với dòng story duy nhất, còn các dòng standalone của Thư viện tách riêng.
-    let is_story = matches!(scope, ScopeTarget::Story(_));
-    let timeline_id = if is_story && scene.timeline_id.is_none() {
-        tx.query_row(
-            "SELECT timeline_id FROM tl_timelines WHERE context_id = ?1 AND timeline_kind = 'story'
-             ORDER BY timeline_id LIMIT 1",
-            [context_id.to_bytes()],
-            |row| row.get::<_, [u8; 16]>(0).map(Uuid::from_bytes),
-        )
-        .optional()?
-    } else {
-        scene.timeline_id
-    };
+    let (timeline_id, is_story) = group_timeline(tx, context_id, scope, &scene)?;
     let sort_key = plan_key(
         tx,
         context_id,
@@ -332,6 +319,30 @@ fn place_scene(
         invalidate_volume_undo_placement(tx, context_id, scene_id)?;
     }
     Ok(())
+}
+
+/// Timeline của nhóm chứa cảnh, và nhóm có gồm cảnh chưa mang `timeline_id` hay không. Cảnh cũ của Truyện có thể
+/// chưa mang `timeline_id`. Chúng dùng chung nhóm với dòng story duy nhất, còn các dòng standalone của Thư viện
+/// tách riêng.
+pub(super) fn group_timeline(
+    conn: &Connection,
+    context_id: ContextId,
+    scope: ScopeTarget,
+    scene: &SceneRow,
+) -> Result<(Option<Uuid>, bool), AppError> {
+    let is_story = matches!(scope, ScopeTarget::Story(_));
+    if !is_story || scene.timeline_id.is_some() {
+        return Ok((scene.timeline_id, is_story));
+    }
+    let story = conn
+        .query_row(
+            "SELECT timeline_id FROM tl_timelines WHERE context_id = ?1 AND timeline_kind = 'story'
+             ORDER BY timeline_id LIMIT 1",
+            [context_id.to_bytes()],
+            |row| row.get::<_, [u8; 16]>(0).map(Uuid::from_bytes),
+        )
+        .optional()?;
+    Ok((story, is_story))
 }
 
 /// Lưu trữ cảnh qua N1, giữ vị trí và thành viên Arc để khôi phục.
@@ -461,7 +472,7 @@ pub(super) fn find_scene(
     ).optional()?)
 }
 
-fn require_scene(
+pub(super) fn require_scene(
     conn: &Connection,
     context_id: ContextId,
     scene_id: Uuid,
