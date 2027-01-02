@@ -4,13 +4,6 @@ import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 import {
-  blocksOf,
-  buildPlaces,
-  changedWords,
-  runsOf,
-  splitRuns,
-} from "./compare.ts";
-import {
   canSetMain,
   createVersion,
   lastEdited,
@@ -23,9 +16,14 @@ import {
   workingVersionId,
 } from "./version-book.ts";
 
-// Tệp mẫu nhập `./compare` không kèm đuôi nên phải nạp qua Vite.
+// Các tệp này nhập tệp khác không kèm đuôi nên phải nạp qua Vite.
 let server;
+let blocksOf;
+let changedWords;
+let splitRuns;
+let buildPlaces;
 let compareContents;
+let runsOf;
 let markNames;
 let createdText;
 
@@ -39,8 +37,10 @@ before(async () => {
     ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
   });
   ({ compareContents } = await server.ssrLoadModule(
-    "/src/lib/features/versions/compare.sample.ts",
+    "/src/lib/workspace/compare.sample.ts",
   ));
+  ({ blocksOf, buildPlaces, changedWords, runsOf, splitRuns } =
+    await server.ssrLoadModule("/src/lib/features/versions/compare.ts"));
   ({ markNames, createdText } = await server.ssrLoadModule(
     "/src/lib/features/versions/labels.ts",
   ));

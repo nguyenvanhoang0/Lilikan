@@ -27,11 +27,12 @@
     type IdeaScope,
   } from "../ideas/ideas";
   import { useSummaryLine } from "../ideas/labels";
-  import { PendingOp } from "../ideas/pending-op";
+  import { PendingOp } from "../../bridge/pending-op";
   import { readTargets } from "../ideas/use-targets";
   import { toolHost } from "../tool-rail/context";
   import { ideaBook, PlaceWatch } from "./book.svelte";
   import type { Captured } from "../../workspace/idea-capture.svelte";
+  import { readShelfStories } from "../../workspace/shelf-pages";
   import CaptureField from "./CaptureField.svelte";
   import { SCOPE_FILTERS, type ScopeFilter } from "./ideas";
   import OffNotice from "./OffNotice.svelte";
@@ -209,25 +210,14 @@
   }
 
   async function allStories(): Promise<IdeaScope[]> {
-    const stories: IdeaScope[] = [];
-    for (;;) {
-      const page = await answered(
-        api.libShelfList({
-          offset: stories.length,
-          limit: null,
-          sort: "title_asc",
-          title_filter: null,
-        }),
-      );
-      stories.push(
-        ...page.stories.map(({ story_id, title }) => ({
-          id: story_id,
-          label: title || t("library.story.untitled"),
-        })),
-      );
-      if (!page.stories.length || stories.length >= page.total_stories)
-        return stories;
-    }
+    const { stories } = await readShelfStories(
+      (req) => answered(api.libShelfList(req)),
+      "title_asc",
+    );
+    return stories.map(({ story_id, title }) => ({
+      id: story_id,
+      label: title || t("library.story.untitled"),
+    }));
   }
 
   // Ý của Truyện chỉ gắn trong Truyện đó; ý của Thư viện gắn được ở mọi Truyện và ở bản thảo đang mở.

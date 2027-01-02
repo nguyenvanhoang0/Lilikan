@@ -1,5 +1,6 @@
 // Hư từ không tính là từ lặp (phiếu P-B98). Danh sách ngắn, viết chữ thường, dạng NFC.
 import type { CheckLanguage } from "./limits";
+import { wordKey } from "./tokens";
 
 const VI = `và là của có không một những các cho đã đang sẽ được bị với thì mà ở trong ngoài trên dưới ra vào lên
 xuống đi lại này kia đó ấy nọ như khi để từ đến tới về cũng vẫn còn chỉ rất quá lắm rồi nữa nếu vì nên hay hoặc
@@ -15,7 +16,8 @@ when where why how up down out off into onto over under again just only too very
 i'll it's he's she's he'd she'd they'd we'd you'd that's there's don't didn't doesn't isn't wasn't weren't can't
 couldn't wouldn't won't hadn't hasn't haven't`;
 
-const setOf = (list: string): ReadonlySet<string> => new Set(list.split(/\s+/));
+const setOf = (list: string): ReadonlySet<string> =>
+  new Set(list.split(/\s+/).map(wordKey));
 
 export const FUNCTION_WORDS: Record<CheckLanguage, ReadonlySet<string>> = {
   vi: setOf(VI),

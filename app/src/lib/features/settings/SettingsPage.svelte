@@ -21,6 +21,7 @@
   import Switch from "../../ui/basic/Switch.svelte";
   import Tabs from "../../ui/basic/Tabs.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
+  import RecordingSettings from "./RecordingSettings.svelte";
   import RestoreDialog from "./RestoreDialog.svelte";
   import VaultFolderRecovery from "./VaultFolderRecovery.svelte";
   import {
@@ -59,6 +60,8 @@
     onexportpackage?: () => void;
     // Mở màn nhập gói (phiếu P-E28).
     onimport?: () => void;
+    // «Dữ liệu của bạn» ở Trợ giúp (phiếu P-F51). Có thì trang có thêm tab «Hoạt động trên máy này».
+    onhelp?: () => void;
     // Nằm trong tab của Soạn thảo: tên ở thanh tab, không có lối rời trang (A1.2 #99, phiếu P-B77).
     grouped?: boolean;
     embedded?: boolean;
@@ -87,6 +90,7 @@
     onexport,
     onexportpackage,
     onimport,
+    onhelp,
     grouped = false,
     embedded = false,
   }: Props = $props();
@@ -411,6 +415,9 @@
     }
   }
 
+  // Bản mẫu không truyền `vaultFolder`; đổi kho thì đọc lại thiết lập ghi.
+  const openedFolder = $derived(vaultFolder ?? sample?.folder() ?? null);
+
   async function changeJournal(value: boolean) {
     if (!backup || settingBusy) return;
     journal = !value;
@@ -709,319 +716,333 @@
         </p>
         <Tabs
           label={t("settings.page.tabs")}
-          tabs={[{ id: "backup", label: t("settings.backup.tab") }]}
+          tabs={[
+            { id: "backup", label: t("settings.backup.tab") },
+            ...(onhelp && openedFolder !== null
+              ? [{ id: "activity", label: t("settings.recording.title") }]
+              : []),
+          ]}
         >
-          {#snippet panel()}
-            <section class="block" aria-label={t("settings.vault.title")}>
-              <h3>{t("settings.vault.title")}</h3>
-              {#snippet path()}
-                {@const value = vaultFolder ?? sample?.folder()}
-                <strong class="path" title={value ?? undefined}>
-                  {value ? middlePath(value) : t("settings.backup.never")}
-                </strong>
-              {/snippet}
-              {@render settingRow(
-                t("settings.vault.folder"),
-                t("settings.vault.description"),
-                path,
-              )}
-              {#if sample && !folderAvailable}
-                <div class="setting-row" data-vault-missing>
-                  <p role="status">{t("shell.vault.missing_title")}</p>
-                  <div class="controls">
-                    <Button
-                      variant="primary"
-                      label={t("settings.recovery.relink")}
-                      busy={recovering}
-                      onclick={() => {
-                        relink = true;
-                      }}
-                    />
-                    <Button
-                      label={t("settings.recovery.rebuild")}
-                      disabled={recovering}
-                      onclick={() => {
-                        rebuild = true;
-                      }}
-                    />
-                  </div>
-                </div>
-              {/if}
-              {#if vaultNote}
-                <p class="note" data-vault-note>{t(vaultNote)}</p>
-              {/if}
-              {#if vaults}
-                <VaultList
-                  source={vaults}
-                  current={vaultFolder}
-                  added={restored?.folder ?? null}
-                  {onopen}
-                />
-              {/if}
-            </section>
-            {#if sample}
-              <section class="block" aria-label={t("settings.backup.title")}>
-                <h3>{t("settings.backup.title")}</h3>
-                {#if backupPaused && destinationRead}
-                  <p role="status">
-                    {t(
-                      destination === ""
-                        ? "shell.vault.missing_hint_no_backup"
-                        : "shell.vault.missing_hint",
-                    )}
-                  </p>
-                {/if}
-                {#if rows.length > 0}
-                  <div
-                    class="backup-card"
-                    data-state={backupState}
-                    data-backup-card
-                    role="status"
-                    aria-atomic="false"
-                  >
-                    {@render marker(backupState, true)}
-                    <div class="summary">
-                      <strong>
-                        {t(`settings.backup.card.${backupState}`)}
-                      </strong>
-                      <!-- Thẻ việc nền đã đọc lý do bằng role="alert"; ở đây chỉ hiện, không đọc lần hai. -->
-                      {#if failure}
-                        <span data-backup-reason aria-live="off">
-                          {backupError(failure).message}
-                        </span>
-                      {/if}
-                      <span>
-                        {statusRow.listing.coverage
-                          ? t(`settings.backup.detail.${backupState}`, {
-                              date: coverageDate(statusRow),
-                            })
-                          : t("settings.backup.detail.empty")}
-                      </span>
-                    </div>
-                    <div class="controls">
-                      {#if backupState === "pending"}
-                        <Button
-                          label={t("settings.backup.now")}
-                          disabled={backupDisabled}
-                          onclick={() => beginBackup(statusRow)}
-                        />
-                      {:else if backupState === "failed"}
-                        <Button
-                          variant="primary"
-                          label={t("settings.backup.retry")}
-                          disabled={backupDisabled}
-                          onclick={() => {
-                            if (
-                              job?.status.phase === "failed" &&
-                              job.intent.kind === "backup" &&
-                              scopeKey(job.intent.row.scope) ===
-                                scopeKey(statusRow.scope)
-                            )
-                              jobAction("retry");
-                            else beginBackup(statusRow);
-                          }}
-                        />
-                        <Button
-                          label={t("settings.backup.change_destination")}
-                          onclick={() => void changeDestination()}
-                        />
-                      {/if}
-                    </div>
-                  </div>
-                  <div
-                    class="coverage"
-                    role="table"
-                    aria-label={t("settings.backup.coverage")}
-                  >
-                    <div class="coverage-row coverage-header" role="row">
-                      <span role="columnheader">
-                        {t("settings.backup.scope")}
-                      </span>
-                      <span role="columnheader">
-                        {t("settings.backup.latest")}
-                      </span>
-                      <span role="columnheader">
-                        {t("settings.backup.state")}
-                      </span>
-                      <span
-                        role="columnheader"
-                        aria-label={t("settings.backup.actions")}
-                      ></span>
-                    </div>
-                    {#each rows as row (scopeKey(row.scope))}
-                      <div class="coverage-row" role="row">
-                        <span role="cell"><strong>{row.title}</strong></span>
-                        <span role="cell" class="when">
-                          {coverageDate(row)}
-                        </span>
-                        <span
-                          role="cell"
-                          class="state"
-                          class:failed={row.listing.state === "failed"}
-                        >
-                          {@render marker(row.listing.state)}{t(
-                            `settings.backup.state.${row.listing.state}`,
-                          )}
-                        </span>
-                        <span role="cell">
-                          <Button
-                            label={t("settings.backup.now")}
-                            disabled={row.listing.state === "running" ||
-                              backupDisabled}
-                            onclick={() => beginBackup(row)}
-                          />
-                        </span>
-                      </div>
-                    {/each}
-                  </div>
-                {/if}
-
-                {#snippet location()}
-                  <strong
-                    class="path"
-                    data-backup-destination
-                    title={destination || undefined}
-                  >
-                    {#if followsVault}
-                      {t("settings.vault.folder")}
-                    {:else if destination}
-                      {middlePath(destination)}
-                    {:else if destinationRead}
-                      {t("settings.backup.ask_destination")}
-                    {/if}
+          {#snippet panel(tab: string)}
+            {#if tab === "activity"}
+              {#key openedFolder}
+                <RecordingSettings row={settingRow} {onhelp} />
+              {/key}
+            {:else}
+              <section class="block" aria-label={t("settings.vault.title")}>
+                <h3>{t("settings.vault.title")}</h3>
+                {#snippet path()}
+                  {@const value = vaultFolder ?? sample?.folder()}
+                  <strong class="path" title={value ?? undefined}>
+                    {value ? middlePath(value) : t("settings.backup.never")}
                   </strong>
-                  {#if chosenDestination && vaultFolderReason === null}
-                    <Button
-                      label={t("settings.backup.use_vault_folder")}
-                      disabled={settingBusy || (loading && !listed)}
-                      onclick={() => void followVault()}
-                    />
-                  {/if}
-                  <span bind:this={changeButton}>
-                    <Button
-                      label={t("settings.backup.change_destination")}
-                      busy={settingBusy}
-                      onclick={() => void changeDestination()}
-                    />
-                  </span>
                 {/snippet}
                 {@render settingRow(
-                  t("settings.backup.destination"),
-                  t("settings.backup.destination_description"),
-                  location,
+                  t("settings.vault.folder"),
+                  t("settings.vault.description"),
+                  path,
                 )}
-                {#if formerDestination}
-                  <p class="note" data-former-destination>
-                    {t("settings.backup.former_destination", {
-                      path: formerDestination,
-                    })}
-                  </p>
-                {/if}
-                {#if vaultFolderNote}
-                  <div class="setting-row" data-vault-folder-reason>
-                    <p>{vaultFolderNote}</p>
-                  </div>
-                {/if}
-                {#if sameDrive && destination}
-                  <div class="setting-row" data-same-drive>
-                    <p>{t("settings.backup.same_drive")}</p>
+                {#if sample && !folderAvailable}
+                  <div class="setting-row" data-vault-missing>
+                    <p role="status">{t("shell.vault.missing_title")}</p>
                     <div class="controls">
                       <Button
-                        label={t("settings.backup.choose_other_drive")}
-                        disabled={settingBusy}
-                        onclick={() => void changeDestination()}
+                        variant="primary"
+                        label={t("settings.recovery.relink")}
+                        busy={recovering}
+                        onclick={() => {
+                          relink = true;
+                        }}
+                      />
+                      <Button
+                        label={t("settings.recovery.rebuild")}
+                        disabled={recovering}
+                        onclick={() => {
+                          rebuild = true;
+                        }}
                       />
                     </div>
                   </div>
                 {/if}
-                {#snippet generations()}
-                  <strong>
-                    {t("settings.backup.retention_count", {
-                      count: PARAMS.goi.the_he_sao_luu,
-                    })}
-                    <br />
-                    {t("settings.backup.retention_library", {
-                      automatic: PARAMS.goi.the_he_toan_thu_vien,
-                      manual: PARAMS.goi.the_he_sao_luu,
-                    })}
-                  </strong>
-                {/snippet}
-                {@render settingRow(
-                  t("settings.backup.retention"),
-                  t("settings.backup.retention_description"),
-                  generations,
-                )}
-                {#snippet journalControl()}
-                  <Switch
-                    label={t("settings.backup.journal")}
-                    bind:checked={journal}
-                    hideLabel
-                    disabled={settingBusy || loading}
-                    onchange={(value: boolean) => void changeJournal(value)}
+                {#if vaultNote}
+                  <p class="note" data-vault-note>{t(vaultNote)}</p>
+                {/if}
+                {#if vaults}
+                  <VaultList
+                    source={vaults}
+                    current={vaultFolder}
+                    added={restored?.folder ?? null}
+                    {onopen}
                   />
-                {/snippet}
-                {@render settingRow(
-                  t("settings.backup.journal"),
-                  t("settings.backup.journal_description"),
-                  journalControl,
-                )}
-                {#snippet recover()}
-                  <span bind:this={restoreButton}>
-                    <Button
-                      label={t("settings.restore.entry")}
-                      disabled={loading || !!polling || run.busy}
-                      onclick={() => startRestore()}
-                    />
-                  </span>
-                {/snippet}
-                {@render settingRow(
-                  t("settings.restore.confirm"),
-                  t("settings.restore.description"),
-                  recover,
-                )}
+                {/if}
               </section>
-            {/if}
-            {#if onexport}
-              <section class="block" aria-label={t("settings.transfer.title")}>
-                <h3>{t("settings.transfer.title")}</h3>
-                {#if onimport}
-                  {#snippet importEntry()}
-                    <Button
-                      label={t("settings.transfer.import_entry")}
-                      onclick={onimport}
+              {#if sample}
+                <section class="block" aria-label={t("settings.backup.title")}>
+                  <h3>{t("settings.backup.title")}</h3>
+                  {#if backupPaused && destinationRead}
+                    <p role="status">
+                      {t(
+                        destination === ""
+                          ? "shell.vault.missing_hint_no_backup"
+                          : "shell.vault.missing_hint",
+                      )}
+                    </p>
+                  {/if}
+                  {#if rows.length > 0}
+                    <div
+                      class="backup-card"
+                      data-state={backupState}
+                      data-backup-card
+                      role="status"
+                      aria-atomic="false"
+                    >
+                      {@render marker(backupState, true)}
+                      <div class="summary">
+                        <strong>
+                          {t(`settings.backup.card.${backupState}`)}
+                        </strong>
+                        <!-- Thẻ việc nền đã đọc lý do bằng role="alert"; ở đây chỉ hiện, không đọc lần hai. -->
+                        {#if failure}
+                          <span data-backup-reason aria-live="off">
+                            {backupError(failure).message}
+                          </span>
+                        {/if}
+                        <span>
+                          {statusRow.listing.coverage
+                            ? t(`settings.backup.detail.${backupState}`, {
+                                date: coverageDate(statusRow),
+                              })
+                            : t("settings.backup.detail.empty")}
+                        </span>
+                      </div>
+                      <div class="controls">
+                        {#if backupState === "pending"}
+                          <Button
+                            label={t("settings.backup.now")}
+                            disabled={backupDisabled}
+                            onclick={() => beginBackup(statusRow)}
+                          />
+                        {:else if backupState === "failed"}
+                          <Button
+                            variant="primary"
+                            label={t("settings.backup.retry")}
+                            disabled={backupDisabled}
+                            onclick={() => {
+                              if (
+                                job?.status.phase === "failed" &&
+                                job.intent.kind === "backup" &&
+                                scopeKey(job.intent.row.scope) ===
+                                  scopeKey(statusRow.scope)
+                              )
+                                jobAction("retry");
+                              else beginBackup(statusRow);
+                            }}
+                          />
+                          <Button
+                            label={t("settings.backup.change_destination")}
+                            onclick={() => void changeDestination()}
+                          />
+                        {/if}
+                      </div>
+                    </div>
+                    <div
+                      class="coverage"
+                      role="table"
+                      aria-label={t("settings.backup.coverage")}
+                    >
+                      <div class="coverage-row coverage-header" role="row">
+                        <span role="columnheader">
+                          {t("settings.backup.scope")}
+                        </span>
+                        <span role="columnheader">
+                          {t("settings.backup.latest")}
+                        </span>
+                        <span role="columnheader">
+                          {t("settings.backup.state")}
+                        </span>
+                        <span
+                          role="columnheader"
+                          aria-label={t("settings.backup.actions")}
+                        ></span>
+                      </div>
+                      {#each rows as row (scopeKey(row.scope))}
+                        <div class="coverage-row" role="row">
+                          <span role="cell"><strong>{row.title}</strong></span>
+                          <span role="cell" class="when">
+                            {coverageDate(row)}
+                          </span>
+                          <span
+                            role="cell"
+                            class="state"
+                            class:failed={row.listing.state === "failed"}
+                          >
+                            {@render marker(row.listing.state)}{t(
+                              `settings.backup.state.${row.listing.state}`,
+                            )}
+                          </span>
+                          <span role="cell">
+                            <Button
+                              label={t("settings.backup.now")}
+                              disabled={row.listing.state === "running" ||
+                                backupDisabled}
+                              onclick={() => beginBackup(row)}
+                            />
+                          </span>
+                        </div>
+                      {/each}
+                    </div>
+                  {/if}
+
+                  {#snippet location()}
+                    <strong
+                      class="path"
+                      data-backup-destination
+                      title={destination || undefined}
+                    >
+                      {#if followsVault}
+                        {t("settings.vault.folder")}
+                      {:else if destination}
+                        {middlePath(destination)}
+                      {:else if destinationRead}
+                        {t("settings.backup.ask_destination")}
+                      {/if}
+                    </strong>
+                    {#if chosenDestination && vaultFolderReason === null}
+                      <Button
+                        label={t("settings.backup.use_vault_folder")}
+                        disabled={settingBusy || (loading && !listed)}
+                        onclick={() => void followVault()}
+                      />
+                    {/if}
+                    <span bind:this={changeButton}>
+                      <Button
+                        label={t("settings.backup.change_destination")}
+                        busy={settingBusy}
+                        onclick={() => void changeDestination()}
+                      />
+                    </span>
+                  {/snippet}
+                  {@render settingRow(
+                    t("settings.backup.destination"),
+                    t("settings.backup.destination_description"),
+                    location,
+                  )}
+                  {#if formerDestination}
+                    <p class="note" data-former-destination>
+                      {t("settings.backup.former_destination", {
+                        path: formerDestination,
+                      })}
+                    </p>
+                  {/if}
+                  {#if vaultFolderNote}
+                    <div class="setting-row" data-vault-folder-reason>
+                      <p>{vaultFolderNote}</p>
+                    </div>
+                  {/if}
+                  {#if sameDrive && destination}
+                    <div class="setting-row" data-same-drive>
+                      <p>{t("settings.backup.same_drive")}</p>
+                      <div class="controls">
+                        <Button
+                          label={t("settings.backup.choose_other_drive")}
+                          disabled={settingBusy}
+                          onclick={() => void changeDestination()}
+                        />
+                      </div>
+                    </div>
+                  {/if}
+                  {#snippet generations()}
+                    <strong>
+                      {t("settings.backup.retention_count", {
+                        count: PARAMS.goi.the_he_sao_luu,
+                      })}
+                      <br />
+                      {t("settings.backup.retention_library", {
+                        automatic: PARAMS.goi.the_he_toan_thu_vien,
+                        manual: PARAMS.goi.the_he_sao_luu,
+                      })}
+                    </strong>
+                  {/snippet}
+                  {@render settingRow(
+                    t("settings.backup.retention"),
+                    t("settings.backup.retention_description"),
+                    generations,
+                  )}
+                  {#snippet journalControl()}
+                    <Switch
+                      label={t("settings.backup.journal")}
+                      bind:checked={journal}
+                      hideLabel
+                      disabled={settingBusy || loading}
+                      onchange={(value: boolean) => void changeJournal(value)}
                     />
                   {/snippet}
                   {@render settingRow(
-                    t("settings.transfer.import"),
-                    t("settings.transfer.import_description"),
-                    importEntry,
+                    t("settings.backup.journal"),
+                    t("settings.backup.journal_description"),
+                    journalControl,
                   )}
-                {/if}
-                {#snippet exportEntry()}
-                  <Button
-                    label={t("settings.transfer.export_entry")}
-                    onclick={onexport}
-                  />
-                {/snippet}
-                {@render settingRow(
-                  t("settings.transfer.export"),
-                  t("settings.transfer.export_description"),
-                  exportEntry,
-                )}
-                {#if onexportpackage}
-                  {#snippet packageEntry()}
+                  {#snippet recover()}
+                    <span bind:this={restoreButton}>
+                      <Button
+                        label={t("settings.restore.entry")}
+                        disabled={loading || !!polling || run.busy}
+                        onclick={() => startRestore()}
+                      />
+                    </span>
+                  {/snippet}
+                  {@render settingRow(
+                    t("settings.restore.confirm"),
+                    t("settings.restore.description"),
+                    recover,
+                  )}
+                </section>
+              {/if}
+              {#if onexport}
+                <section
+                  class="block"
+                  aria-label={t("settings.transfer.title")}
+                >
+                  <h3>{t("settings.transfer.title")}</h3>
+                  {#if onimport}
+                    {#snippet importEntry()}
+                      <Button
+                        label={t("settings.transfer.import_entry")}
+                        onclick={onimport}
+                      />
+                    {/snippet}
+                    {@render settingRow(
+                      t("settings.transfer.import"),
+                      t("settings.transfer.import_description"),
+                      importEntry,
+                    )}
+                  {/if}
+                  {#snippet exportEntry()}
                     <Button
-                      label={t("transfer.package.submit")}
-                      onclick={onexportpackage}
+                      label={t("settings.transfer.export_entry")}
+                      onclick={onexport}
                     />
                   {/snippet}
                   {@render settingRow(
-                    t("transfer.package.title"),
-                    t("transfer.package.lead"),
-                    packageEntry,
+                    t("settings.transfer.export"),
+                    t("settings.transfer.export_description"),
+                    exportEntry,
                   )}
-                {/if}
-              </section>
+                  {#if onexportpackage}
+                    {#snippet packageEntry()}
+                      <Button
+                        label={t("transfer.package.submit")}
+                        onclick={onexportpackage}
+                      />
+                    {/snippet}
+                    {@render settingRow(
+                      t("transfer.package.title"),
+                      t("transfer.package.lead"),
+                      packageEntry,
+                    )}
+                  {/if}
+                </section>
+              {/if}
             {/if}
           {/snippet}
         </Tabs>
