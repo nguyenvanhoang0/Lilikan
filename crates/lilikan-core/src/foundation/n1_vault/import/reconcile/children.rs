@@ -241,14 +241,7 @@ impl Reconciliation<'_> {
                 {
                     continue;
                 }
-                let mut mapped = self.remap_module(record, codec)?;
-                parents::map_child_working_version(
-                    parent,
-                    codec,
-                    record,
-                    &mut mapped,
-                    |doc, context, version| Ok(self.reused_working_version(doc, context, version)),
-                )?;
+                let mapped = self.mapped_child(parent, codec, record)?;
                 let same =
                     codec.matches_existing_import(db, &mapped, &context)? == ImportComparison::Same;
                 *groups.entry(parent).or_insert(true) &= same;
@@ -282,6 +275,24 @@ impl Reconciliation<'_> {
             }
         }
         Ok(groups)
+    }
+
+    /// Bản ghi con theo ID đích, phiên bản đang viết theo đầu đã dùng lại.
+    pub(super) fn mapped_child(
+        &self,
+        parent: Parent,
+        codec: &dyn RestoreCodec,
+        record: &Value,
+    ) -> Result<Value, AppError> {
+        let mut mapped = self.remap_module(record, codec)?;
+        parents::map_child_working_version(
+            parent,
+            codec,
+            record,
+            &mut mapped,
+            |doc, context, version| Ok(self.reused_working_version(doc, context, version)),
+        )?;
+        Ok(mapped)
     }
 
     /// Mục đang có ở máy mà máy giữ thêm bản ghi con, còn gói thì không. Hỏi mọi codec đã đăng ký,

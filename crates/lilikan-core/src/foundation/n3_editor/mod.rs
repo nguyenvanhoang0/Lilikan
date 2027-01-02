@@ -36,7 +36,7 @@ pub(super) use copy::{create_copied_doc, has_marks, read_copy_source};
 pub use empty_drafts::is_empty_body_doc;
 pub(super) use empty_drafts::is_empty_doc;
 pub use language::{EdDocLanguageSetReq, EdDocLanguageSetRes, LanguageConflict};
-pub(super) use relocation::{has_rescue_buffer, move_doc_rows};
+pub(super) use relocation::{busy_reasons, has_rescue_buffer, move_doc_rows};
 pub use rename::*;
 pub use resume::{
     EdResumeGetReq, EdResumeGetRes, EdResumeSetReq, EdResumeSetRes, LostArchiveItem, RecentDoc,

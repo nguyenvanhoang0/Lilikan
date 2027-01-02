@@ -9,10 +9,12 @@ use ts_rs::TS;
 use uuid::Uuid;
 
 use super::{
+    draft_companions::{companions, leader, recorded_companions},
     draft_move_hook::{DraftMoveHook, DraftRelocation},
     draft_placement::{place_draft, read_placement, require_draft_volume},
     storage::{require_active, story_context},
     structure::{Change, publish_draft_move, record_changes},
+    translation_places::translation_conflict,
     update::invalid_field,
     volume_lifecycle::invalidate_volume_undo_placement,
 };
@@ -26,7 +28,7 @@ use crate::{
     contracts::doc_references::module_references,
     foundation::{
         n1_vault::object_registry::{read_object, reassign_owner_scope},
-        n3_editor::{DocTarget, Editor, has_rescue_buffer, move_doc_rows},
+        n3_editor::{DocTarget, Editor, busy_reasons, move_doc_rows},
         n4_versions::{has_doc_head, move_head},
     },
 };
@@ -42,27 +44,33 @@ pub struct LibDraftMoveReq {
     pub volume_id: Option<VolumeId>,
 }
 
-/// Ngữ cảnh chính của Truyện đang giữ Bản thảo sau khi dời.
+/// Ngữ cảnh chính của Truyện đang giữ Bản thảo sau khi dời, và số bản dịch đã đi cùng.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct LibDraftMoveRes {
     pub context_id: ContextId,
+    pub translations_moved: u32,
 }
 
 /// Dời Bản thảo vào cuối chỗ chứa đích trong một giao dịch. Nguồn hoặc đích sai trả
 /// `input.invalid`, không còn dùng được trả `notfound.*`. Khung đang giữ quyền sửa Doc trả
 /// `conflict.edit_rights`. Còn bản cứu, còn dữ liệu của mô-đun không có trong `hooks` hoặc dùng lại
-/// mã lượt cho yêu cầu khác trả `conflict.state`. Dùng cùng `Editor` với các khung để thấy quyền đang cấp.
+/// mã lượt cho yêu cầu khác trả `conflict.state`. Các bài mà mô-đun nói là đi theo thì dời cùng lượt, bài nào
+/// vướng thì từ chối cả lượt với lý do của nó; bài đi theo bài khác trả `conflict.state`, lý do `translation`.
+/// `fields` nêu ID bài vướng. Dùng cùng `Editor` với các khung để thấy quyền đang cấp.
 pub fn lib_draft_move(
     editor: &Editor,
     req: LibDraftMoveReq,
     now: UtcMs,
     hooks: &[&dyn DraftMoveHook],
 ) -> Result<LibDraftMoveRes, AppError> {
-    editor.with_draft_move(req.doc_id, |tx, is_editing| {
+    editor.with_drafts_move(|tx, editing| {
         // Lượt đã xong phải nhận lại được cả khi Doc đang mở để viết ở chỗ mới.
         if let Some(context_id) = replay(tx, req)? {
-            return Ok(LibDraftMoveRes { context_id });
+            return Ok(LibDraftMoveRes {
+                context_id,
+                translations_moved: recorded_companions(tx, req.op_id)?,
+            });
         }
         let source = DocTarget {
             context_id: req.from_context_id,
@@ -73,67 +81,104 @@ pub fn lib_draft_move(
         if let Some(volume) = req.volume_id {
             require_draft_volume(tx, to, volume)?;
         }
-        if is_editing {
-            return Err(AppError::new("conflict.edit_rights"));
+        let carried = companions(tx, source.context_id, source.doc_id, hooks)?;
+        if leader(tx, source.context_id, source.doc_id, hooks)?
+            .is_some_and(|leader| !carried.contains(&leader))
+        {
+            return Err(translation_conflict(source.doc_id.0.to_string()));
         }
-        if has_rescue_buffer(tx, source)? {
-            return Err(AppError::new("conflict.state")
-                .with_detail("Draft has an unresolved rescue buffer"));
+        for doc_id in std::iter::once(source.doc_id).chain(carried.iter().copied()) {
+            require_free(tx, DocTarget { doc_id, ..source }, editing, hooks)?;
         }
-        require_no_module_data(tx, source, hooks)?;
-        move_draft(tx, req, library, to, now, hooks)?;
-        Ok(LibDraftMoveRes { context_id: to })
+        move_draft(tx, req, &carried, library, to, now, hooks)?;
+        Ok(LibDraftMoveRes {
+            context_id: to,
+            translations_moved: count(&carried)?,
+        })
     })
+}
+
+/// Số bài đi cùng, để trả ra ngoài.
+pub(super) fn count(carried: &[DocId]) -> Result<u32, AppError> {
+    u32::try_from(carried.len())
+        .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))
+}
+
+fn require_free(
+    tx: &Transaction<'_>,
+    source: DocTarget,
+    editing: Option<DocId>,
+    hooks: &[&dyn DraftMoveHook],
+) -> Result<(), AppError> {
+    if let Some(reason) = busy_reasons(tx, source, editing)?.first() {
+        let mut error = match *reason {
+            "editing" => AppError::new("conflict.edit_rights"),
+            _ => {
+                AppError::new("conflict.state").with_detail("Draft has an unresolved rescue buffer")
+            }
+        };
+        error.fields = Some(vec![FieldError {
+            field: source.doc_id.0.to_string(),
+            reason_key: (*reason).into(),
+        }]);
+        return Err(error);
+    }
+    require_no_module_data(tx, source, hooks)
 }
 
 fn move_draft(
     tx: &Transaction<'_>,
     req: LibDraftMoveReq,
+    carried: &[DocId],
     library: Uuid,
     to: ContextId,
     now: UtcMs,
     hooks: &[&dyn DraftMoveHook],
 ) -> Result<(), AppError> {
     let from = req.from_context_id;
-    let (old_volume, old_key) = read_placement(tx, from, req.doc_id)?.unzip();
-    change_context(tx, req.doc_id, (from, library), (to, req.story_id.0), now)?;
-    let shared = enter_story(
-        tx,
-        &DraftRelocation {
-            doc_id: req.doc_id,
+    let mut changes = Vec::with_capacity(carried.len() + 1);
+    // Bài đi cùng đứng liền sau bài gốc ở cuối chỗ chứa.
+    for doc_id in std::iter::once(req.doc_id).chain(carried.iter().copied()) {
+        let (old_volume, old_key) = read_placement(tx, from, doc_id)?.unzip();
+        change_context(tx, doc_id, (from, library), (to, req.story_id.0), now)?;
+        let draft = DraftRelocation {
+            doc_id,
             from,
             to,
             story_id: req.story_id,
             now,
-        },
-        hooks,
-    )?;
-    let sort_key = place_draft(tx, to, req.doc_id, req.story_id, req.volume_id)?;
-    let mut after = json!({
-        "context_id": to, "volume_id": req.volume_id, "sort_key": sort_key
-    });
-    if !shared.is_empty() {
-        after["shared"] = json!(shared);
+        };
+        let shared = enter_story(tx, &draft, hooks)?;
+        let sort_key = place_draft(tx, to, doc_id, req.story_id, req.volume_id)?;
+        let mut after = json!({
+            "context_id": to, "volume_id": req.volume_id, "sort_key": sort_key
+        });
+        if !shared.is_empty() {
+            after["shared"] = json!(shared);
+        }
+        if doc_id != req.doc_id {
+            after["carried"] = json!(true);
+        }
+        changes.push(Change {
+            object_id: doc_id.0,
+            kind: "doc",
+            before: Some(json!({
+                "context_id": from, "volume_id": old_volume.flatten(), "sort_key": old_key
+            })),
+            after: Some(after),
+            neighbors: None,
+        });
+        publish_draft_move(
+            tx,
+            req.op_id,
+            req.story_id.0,
+            doc_id,
+            (from, to),
+            req.volume_id,
+            now,
+        )?;
     }
-    let change = Change {
-        object_id: req.doc_id.0,
-        kind: "doc",
-        before: Some(json!({
-            "context_id": from, "volume_id": old_volume.flatten(), "sort_key": old_key
-        })),
-        after: Some(after),
-        neighbors: None,
-    };
-    record_changes(tx, req.op_id, to, "move", &[change], now)?;
-    publish_draft_move(
-        tx,
-        req.op_id,
-        req.story_id.0,
-        req.doc_id,
-        (from, to),
-        req.volume_id,
-        now,
-    )?;
+    record_changes(tx, req.op_id, to, "move", &changes, now)?;
     breakpoint!("n2.draft_move.before_commit");
     Ok(())
 }

@@ -24,12 +24,14 @@ use crate::{
 
 mod codec;
 mod create;
+mod draft_moves;
 mod fixture;
 mod language;
 mod places;
 mod reimport;
 mod review;
 mod status;
+mod translation_import;
 use fixture::Fixture;
 
 // Nghiệm thu P-M25: EN v2 giữ đúng mốc VI v1, kể cả khi VI v2 có nội dung mới.

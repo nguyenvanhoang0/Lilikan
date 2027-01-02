@@ -7,7 +7,7 @@ use std::{
 };
 
 use rusqlite::{Connection, OptionalExtension, Transaction};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
@@ -31,7 +31,7 @@ use super::{
     },
     StagedImport, foreign, parents,
     reconcile::{
-        ImportRows, Reconciliation, apply_head, chapter_of, is_removed_version,
+        ImportRows, Reconciliation, apply_head, chapter_of, is_removed_version, is_translation,
         metadata::MetadataAction, reject_moved_documents,
     },
     records::{self, CompareRows, Match, require_uuid, text, unreadable, uuid},
@@ -46,7 +46,7 @@ use crate::{
     },
     foundation::{
         n2_library::{
-            leave_draft_place,
+            leave_draft_place, place_without_chapter,
             review::{enqueue_shared_ref_missing, reopen_shared_ref_missing},
             shared_refs::{remove_shared_ref, remove_shared_refs_for_object},
             update::take_chapter_title,
@@ -88,6 +88,16 @@ pub struct ImportRequest {
     pub allow_partial: bool,
 }
 
+/// Bản dịch đã vào kho mà bản gốc thì không, nên nay là một bản thảo chưa có nguồn.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UnsourcedTranslation {
+    /// ID ở kho.
+    pub doc_id: Uuid,
+    /// Tên ở kho, có thể trống.
+    pub title: String,
+    pub language_tag: String,
+}
+
 /// Phạm vi gói và kết quả việc đã ghi. Codec lạ được giữ để nhập lại sau.
 #[derive(Debug)]
 pub struct ImportResult {
@@ -98,6 +108,8 @@ pub struct ImportResult {
     pub status: JobStatus,
     /// Giới hạn thứ tự nếu lượt này đã đọc lịch sử v2 cũ.
     pub diagnostic: Option<PackageDiagnostic>,
+    /// Các bản dịch vào kho mà không kèm được nguồn, cũng có trong biên nhận của việc.
+    pub unsourced_translations: Vec<UnsourcedTranslation>,
 }
 
 /// Ghi hoặc tiếp tục nhập cùng yêu cầu vào kho đích. Trả `conflict.state`
@@ -150,6 +162,7 @@ pub fn vault_import_with_anchors(
             scope,
             target_scope_id,
             unsupported_codecs,
+            unsourced_translations: unsourced_in(&status)?,
             status,
             diagnostic: staged
                 .staged_source()
@@ -402,7 +415,12 @@ pub fn vault_import_with_anchors(
             import.scope_id,
             import.changed,
             now,
-            (&import.child_results, &import.parent_effects, &leftovers),
+            (
+                &import.child_results,
+                &import.parent_effects,
+                &leftovers,
+                &import.unsourced_translations(tx, codecs)?,
+            ),
         )?;
         Ok(JobBatch::Done {
             item_count: count,
@@ -415,8 +433,21 @@ pub fn vault_import_with_anchors(
         scope,
         target_scope_id,
         unsupported_codecs,
+        unsourced_translations: unsourced_in(&status)?,
         status,
         diagnostic: source.revision_order.diagnostic(),
+    })
+}
+
+/// Đọc lại từ biên nhận, để lượt gửi lại trả đúng như lượt đầu.
+fn unsourced_in(status: &JobStatus) -> Result<Vec<UnsourcedTranslation>, AppError> {
+    let listed = status
+        .receipt
+        .as_ref()
+        .and_then(|receipt| receipt.get("unsourced_translations"));
+    listed.map_or(Ok(Vec::new()), |list| {
+        serde_json::from_value(list.clone())
+            .map_err(|error| AppError::new("db.integrity").with_detail(error.to_string()))
     })
 }
 
@@ -659,6 +690,11 @@ impl<'a> ImportRun<'a> {
             matches!(kind, "doc_version" | "chapter") && comparison.state == Match::New;
         let metadata = (!copied).then(|| plan.metadata_action(original)).flatten();
         let mut changed = false;
+        let lost_chapter = !copied
+            && is_translation(original)
+            && read_object(tx, require_uuid(&record, "chapter_id")?)?
+                .and_then(|chapter| chapter.import_state())
+                == Some(ImportLocalState::Purged);
         let result = if (state == Some(ImportLocalState::Purged) && !loads_removed)
             || purged_doc
             || (is_removed_version(original) && state == Some(ImportLocalState::Present))
@@ -669,6 +705,15 @@ impl<'a> ImportRun<'a> {
             || (external_purged_stub && state == Some(ImportLocalState::Present))
         {
             "keep_local"
+        } else if lost_chapter {
+            // Chương của bản dịch đã xóa hẳn ở đây: bản dịch vào kho thành bản thảo.
+            let context = ContextId(require_uuid(&record, "context_id")?);
+            if place_without_chapter(tx, context, DocId(require_uuid(&record, "doc_id")?))? {
+                changed = true;
+                "take_incoming"
+            } else {
+                "keep_local"
+            }
         } else if external_purged_stub
             && matches!(state, None | Some(ImportLocalState::Placeholder))
         {
@@ -789,6 +834,14 @@ impl<'a> ImportRun<'a> {
                     } else {
                         take_doc_title(tx, id, title, self.staged.job_id, now)?;
                     }
+                    changed = true;
+                    "take_incoming"
+                }
+                MetadataAction::TakeRole => {
+                    let context = ContextId(require_uuid(&record, "context_id")?);
+                    let doc = DocId(require_uuid(&record, "doc_id")?);
+                    leave_draft_place(tx, context, doc, false)?;
+                    records::load(tx, rows, &record, now)?;
                     changed = true;
                     "take_incoming"
                 }
@@ -969,7 +1022,7 @@ impl<'a> ImportRun<'a> {
         Self::observe_head(&mut self.kept_docs, plan, original, result);
         // Tên đã nhận hay phần giữ như kho không làm Doc thành Doc mới, cũng không bỏ lựa chọn của nó.
         let effect = match metadata {
-            Some(MetadataAction::TakeTitle) => "reuse",
+            Some(MetadataAction::TakeTitle | MetadataAction::TakeRole) => "reuse",
             Some(MetadataAction::KeepLocal)
                 if plan.record_decision(original) != Some(ImportDecision::KeepLocal) =>
             {
@@ -1007,6 +1060,56 @@ impl<'a> ImportRun<'a> {
             }
             _ => result,
         }
+    }
+
+    /// Bản dịch vừa được nhận mà liên kết nguồn của nó không nạp được, vì bản gốc không có trong kho. Tính
+    /// từ kết quả từng bản ghi con, nên lượt chạy tiếp sau khi ngắt vẫn kể đủ.
+    fn unsourced_translations(
+        &self,
+        tx: &Transaction<'_>,
+        codecs: &RestoreCodecRegistry<'_>,
+    ) -> Result<Vec<UnsourcedTranslation>, AppError> {
+        let plan = self
+            .reconciliation
+            .as_ref()
+            .ok_or_else(|| conflict("Missing import reconciliation"))?;
+        let mut docs = BTreeSet::new();
+        for (name, records) in &self.source.module_records {
+            let Some(codec) = codecs.get(name) else {
+                continue;
+            };
+            for record in records {
+                let Some((translated, _)) = codec.language_pair(record) else {
+                    continue;
+                };
+                let parent = ("doc", translated);
+                let accepted = plan.copies_object(translated)
+                    || self.parent_effects.is_new(parent)
+                    || plan.takes_document(translated);
+                let id = require_uuid(record, "id")?;
+                if accepted && self.child_results.is_kept(parent, name, id) {
+                    docs.insert(plan.remap_object(translated));
+                }
+            }
+        }
+        let mut read = tx.prepare(
+            "SELECT title, language_tag FROM docs JOIN objects ON object_id = doc_id
+             WHERE doc_id = ?1 AND lifecycle <> 'purged_stub'",
+        )?;
+        let mut found = Vec::new();
+        for doc_id in docs {
+            let row = read
+                .query_row([doc_id.as_bytes()], |row| {
+                    Ok(UnsourcedTranslation {
+                        doc_id,
+                        title: row.get(0)?,
+                        language_tag: row.get(1)?,
+                    })
+                })
+                .optional()?;
+            found.extend(row);
+        }
+        Ok(found)
     }
 
     fn apply_empty_incoming_kits(

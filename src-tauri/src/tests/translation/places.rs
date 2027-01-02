@@ -1,6 +1,7 @@
 //! Nghiệm thu P-G25 qua IPC: các điểm nối của M10 được truyền vào lệnh thật.
 use super::*;
 use crate::tests::{publishing::merged, search::drained};
+use lilikan_core::common::id::LibraryId;
 
 impl Pair {
     fn chapter(&self) -> Value {
@@ -243,4 +244,137 @@ fn a_translation_follows_every_structure_change() {
         json!({"op_id":op(),"object_id":volume,"outside_volume":false}),
     );
     expect(&volume);
+}
+
+// Nghiệm thu P-G90 ca 1, 1d, 2, 5c, 6 qua IPC: bản dịch đang mở ở khung chính, có ý gắn vào, vẫn theo bản gốc.
+#[test]
+fn a_translation_follows_its_draft_through_every_command() {
+    let root = tempfile::tempdir().unwrap();
+    let mut p = Pair::new(root.path());
+    let story_context = p.context;
+    let shelf = p.app.call(
+        "lib_shelf_list",
+        json!({"offset":0,"limit":null,"sort":"title_asc","title_filter":null}),
+    )["library_context_id"]
+        .clone();
+    let library: [u8; 16] = p
+        .vault
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT scope_id FROM scopes WHERE scope_kind = 'library'",
+                [],
+                |row| row.get(0),
+            )?)
+        })
+        .unwrap();
+    let library = LibraryId::from_bytes(library);
+    cfg_module_set(
+        &p.vault,
+        CfgModuleSetReq {
+            op_id: OpId::new(),
+            target: ScopeTarget::Library(library),
+            change: ModuleChange::Module {
+                module_code: "m10_tr".into(),
+                level: ModuleLevel::Basic.into(),
+            },
+        },
+        10,
+    )
+    .unwrap();
+    p.context = serde_json::from_value(shelf.clone()).unwrap();
+    let source = p.app.call(
+        "ed_doc_create",
+        json!({"op_id":op(),"context_id":shelf,"volume_id":null,"title":"Cầu Bến Gió",
+            "doc_kind":"prose","language_tag":"vi"}),
+    )["doc_id"]
+        .clone();
+    let revision = p.write(&source, "Cầu cũ.");
+    let doc = p.app.call(
+        "tr_translation_create",
+        json!({"op_id":op(),"context_id":shelf,"source_doc_id":source,
+            "source_revision_id":revision,"language_tag":"en","title":"Mill Bridge"}),
+    )["doc_id"]
+        .clone();
+    let idea = p.app.call(
+        "idea_create",
+        json!({"scope_id":library,"op_id":op(),"title":"Lá thư","body":"Mưa"}),
+    )["idea_id"]
+        .clone();
+    p.app.call(
+        "idea_use_attach",
+        json!({"op_id":op(),"idea_id":idea,"target_id":doc}),
+    );
+    // Khung chính vừa viết bản dịch nên còn giữ quyền của nó, không phải của bản gốc.
+    p.write(&doc, "Old bridge.");
+
+    let step = |doc: &Value| json!({"doc_id":doc,"before_doc_id":null});
+    let request = |from: &Value, docs: &[&Value]| {
+        json!({"op_id":op(),"from_context_id":from,"story_id":p.story,"volume_id":null,
+            "moves":docs.iter().map(|doc| step(doc)).collect::<Vec<_>>()})
+    };
+    let error = p
+        .app
+        .invoke("lib_drafts_move", request(&shelf, &[&doc]))
+        .unwrap_err();
+    assert_eq!(error["code"], "conflict.state");
+    assert_eq!(
+        error["fields"],
+        json!([{"field":doc,"reason_key":"translation"}])
+    );
+    let uses = |context: ContextId| -> i64 {
+        p.vault
+            .read(DbFile::Workspace, |db| {
+                Ok(db.query_row(
+                    "SELECT count(*) FROM idea_uses WHERE context_id = ?1",
+                    [context.to_bytes()],
+                    |row| row.get(0),
+                )?)
+            })
+            .unwrap()
+    };
+    let moving = request(&shelf, &[&source]);
+    let moved = p.app.call("lib_drafts_move", moving.clone());
+    assert_eq!(moved["translations_moved"], 1);
+    assert_eq!((uses(p.context), uses(story_context)), (0, 1));
+    p.app.call(
+        "lib_drafts_move_undo",
+        json!({"op_id":op(),"move_op_id":moving["op_id"]}),
+    );
+    assert_eq!((uses(p.context), uses(story_context)), (1, 0));
+    p.write(&doc, "Old bridge, again.");
+    let single = json!({"op_id":op(),"doc_id":source,"from_context_id":shelf,
+        "story_id":p.story,"volume_id":null});
+    assert_eq!(
+        p.app.call("lib_draft_move", single)["translations_moved"],
+        1
+    );
+
+    p.context = story_context;
+    let archive = |object: &Value| json!({"op_id":op(),"object_id":object});
+    let restore = |object: &Value| json!({"op_id":op(),"object_id":object,"outside_volume":false});
+    p.write(&doc, "Old bridge, in the story.");
+    p.app.call("vault_archive", archive(&source));
+    let archived = || -> i64 {
+        p.vault
+            .read(DbFile::Workspace, |db| {
+                Ok(db.query_row(
+                    "SELECT count(*) FROM objects WHERE kind = 'doc' AND lifecycle = 'archived'",
+                    [],
+                    |row| row.get(0),
+                )?)
+            })
+            .unwrap()
+    };
+    assert_eq!(archived(), 2);
+    p.app.call("vault_restore", restore(&source));
+    assert_eq!(archived(), 0);
+    p.app.call("vault_archive", archive(&doc));
+    let chapter = p.app.call(
+        "lib_draft_to_chapter",
+        json!({"op_id":op(),"context_id":p.context,"doc_id":source,"volume_id":null,
+            "after_chapter_id":null}),
+    )["chapter_id"]
+        .clone();
+    p.app.call("vault_restore", restore(&doc));
+    assert_eq!(p.place(&doc)["chapter_id"], chapter);
 }

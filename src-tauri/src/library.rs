@@ -266,17 +266,21 @@ pub(crate) fn lib_draft_move(
         context_id: req.from_context_id,
         doc_id: req.doc_id,
     };
-    let res = with_released_rights(&session, &[source], || {
+    // Bản dịch đi cùng cũng đổi chỗ, nên trả quyền và báo sao lưu cho cả nhóm.
+    let sources = n2_library::draft_with_companions(&session.vault, source, DRAFT_MOVE)?;
+    let res = with_released_rights(&session, &sources, || {
         n2_library::lib_draft_move(&session.editor, req, now, DRAFT_MOVE)
     })?;
     let context_id = res.context_id;
-    session.automatic.note_moved(
-        source,
-        DocTarget {
-            context_id,
-            ..source
-        },
-    );
+    for source in sources {
+        session.automatic.note_moved(
+            source,
+            DocTarget {
+                context_id,
+                ..source
+            },
+        );
+    }
     Ok(res)
 }
 
@@ -289,7 +293,7 @@ pub(crate) fn lib_drafts_move(
 ) -> Result<LibDraftsMoveRes, AppError> {
     let session = state.session()?;
     let now = utc_now_ms()?;
-    let sources = n2_library::drafts_leaving_library(&session.vault, &req)?;
+    let sources = n2_library::drafts_leaving_library(&session.vault, &req, DRAFT_MOVE)?;
     let res = with_released_rights(&session, &sources, || {
         n2_library::lib_drafts_move(&session.editor, req, now, DRAFT_MOVE)
     })?;
@@ -774,18 +778,19 @@ pub(crate) fn vault_archive(
         .filter(|target| target.doc_id.0 == req.object_id);
     let hooks = narrative(req.hide_turns);
     let archive = || {
-        n2_library::vault_archive(
+        n2_library::vault_archive_with_hooks(
             &session.vault,
             &session.editor,
             req,
             utc_now_ms()?,
             VOLUME,
             hooks,
+            DRAFT_MOVE,
         )
     };
     match held {
         Some(target) => with_released_rights(&session, &[target], archive),
-        // Cất Truyện: khung chính có thể còn giữ một Doc bên trong.
+        // Cất Truyện, hay cất nháp kèm bản dịch: khung chính có thể còn giữ một Doc bên trong.
         None => retry_with_released_rights(&session, archive),
     }
 }
@@ -794,11 +799,12 @@ pub(crate) fn vault_restore(
     state: State<'_, AppState>,
     req: VaultRestoreReq,
 ) -> Result<VaultRestoreRes, AppError> {
-    n2_library::vault_restore(
+    n2_library::vault_restore_with_hooks(
         &state.session()?.vault,
         req,
         utc_now_ms()?,
         VOLUME,
         NARRATIVE,
+        DRAFT_MOVE,
     )
 }

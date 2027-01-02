@@ -66,19 +66,19 @@ impl DraftOrder {
                     error
                 })?,
         };
-        self.insert_at(doc, at)
+        self.insert_at(at, doc, true)
     }
 
     /// Chọn khóa để `doc` đứng trước mọi bản đang dùng. Chưa có bản nào đang dùng thì ở đầu dãy.
     pub(super) fn insert_first(&mut self, doc: DocId) -> Result<String, AppError> {
         let at = self.0.iter().position(|slot| slot.is_active).unwrap_or(0);
-        self.insert_at(doc, at)
+        self.insert_at(at, doc, true)
     }
 
     /// Chỗ của một bản trở về với khóa cũ `key`. Khóa đó đã có bản khác giữ thì đứng ngay trước bản đó.
     pub(super) fn put_back(&mut self, doc: DocId, key: &str) -> Result<String, AppError> {
         if let Some(at) = self.0.iter().position(|slot| slot.key == key) {
-            return self.insert_at(doc, at);
+            return self.insert_at(at, doc, true);
         }
         let at = self.0.partition_point(|slot| slot.key.as_str() < key);
         self.0.insert(at, Slot::active(doc, key));
@@ -89,10 +89,30 @@ impl DraftOrder {
         self.0.iter().any(|slot| slot.key == key)
     }
 
-    fn insert_at(&mut self, doc: DocId, at: usize) -> Result<String, AppError> {
+    /// Chọn khóa cho `doc` ngay sau `previous`, không còn `previous` thì ở cuối. Bài ở Lưu trữ giữ chỗ nhưng
+    /// không làm mốc cho bài khác.
+    pub(super) fn insert_after(
+        &mut self,
+        doc: DocId,
+        previous: DocId,
+        is_active: bool,
+    ) -> Result<String, AppError> {
+        self.0.retain(|slot| slot.doc != doc);
+        let at = self.0.iter().position(|slot| slot.doc == previous);
+        self.insert_at(at.map_or(self.0.len(), |at| at + 1), doc, is_active)
+    }
+
+    fn insert_at(&mut self, at: usize, doc: DocId, is_active: bool) -> Result<String, AppError> {
         let previous = at.checked_sub(1).map(|index| self.0[index].key.as_str());
         let key = sort_key_between(previous, self.0.get(at).map(|slot| slot.key.as_str()))?;
-        self.0.insert(at, Slot::active(doc, &key));
+        self.0.insert(
+            at,
+            Slot {
+                doc,
+                key: key.clone(),
+                is_active,
+            },
+        );
         Ok(key)
     }
 }

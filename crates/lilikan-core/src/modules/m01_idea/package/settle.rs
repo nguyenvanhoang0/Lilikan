@@ -47,6 +47,43 @@ pub(super) fn tags(db: &Connection, idea: &mut IdeaRecord) -> Result<(), AppErro
     Ok(())
 }
 
+/// Đưa nơi dùng ở một Bản thảo về đúng nơi bài đang đứng: bài dời giữa Thư viện và Truyện sau khi xuất gói
+/// thì mọi nơi dùng của nó đã đi theo (P-G75), nên ngữ cảnh trong gói không phải là một khác biệt (P-G90).
+/// Ý của Truyện không gắn được vào bài ở Thư viện: lượt đang gắn thì bỏ, lượt đã gỡ thì để nguyên ở lịch sử
+/// của Truyện. Trả các lượt đã đổi nơi.
+pub(super) fn contexts(db: &Connection, idea: &mut IdeaRecord) -> Result<BTreeSet<Uuid>, AppError> {
+    let is_shared = storage::is_library_scope(db, idea.owner_scope_id)?;
+    // Bản thảo chỉ có đầu ở một ngữ cảnh. Bài có đầu ở nhiều nhánh thì không phải bài vừa dời.
+    let mut heads = db.prepare_cached(
+        "SELECT h.context_id, s.scope_kind = 'library' FROM doc_heads h
+         JOIN contexts c USING (context_id) JOIN scopes s USING (scope_id) WHERE h.doc_id = ?1",
+    )?;
+    let mut moved = BTreeSet::new();
+    let mut kept = Vec::with_capacity(idea.usages.len());
+    for mut usage in idea.usages.drain(..) {
+        if usage.target_kind == "doc" {
+            let places = heads
+                .query_map([usage.target_id.as_bytes()], |row| {
+                    Ok((Uuid::from_bytes(row.get(0)?), row.get::<_, bool>(1)?))
+                })?
+                .collect::<Result<Vec<_>, _>>()?;
+            if let [(context, in_library)] = places[..]
+                && context != usage.context_id
+            {
+                if is_shared || !in_library {
+                    usage.context_id = context;
+                    moved.insert(usage.use_id);
+                } else if usage.detached_utc_ms.is_none() {
+                    continue;
+                }
+            }
+        }
+        kept.push(usage);
+    }
+    idea.usages = kept;
+    Ok(moved)
+}
+
 /// Coi hai lượt đang gắn cùng ngữ cảnh, cùng đích là một và dùng ID của máy.
 /// Lượt máy có ID nằm trong gói đã có bản ghi riêng nên không nhận thay lượt khác.
 pub(super) fn usages(db: &Connection, idea: &mut IdeaRecord) -> Result<(), AppError> {
