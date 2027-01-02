@@ -201,6 +201,43 @@ test("a failed search keeps the names and can be retried", async ({ page }) => {
   await expect(retry).toHaveCount(0);
 });
 
+test("a failed search does not claim that nothing matches", async ({
+  page,
+}) => {
+  const ipc = await open(page);
+  await ipc.fail(SEARCH, 1, "db.busy", { retry: true });
+  await field(page).fill("sẹo");
+  const retry = page.getByRole("button", { name: "Thử lại" });
+  await expect(retry).toBeVisible();
+  await expect(page.getByText("Không có hồ sơ khớp.")).toHaveCount(0);
+  await retry.click();
+  await expect(names(page)).toHaveText(["Ông Bảy"]);
+  await field(page).fill("không có chữ này");
+  await expect(page.getByText("Không có hồ sơ khớp.")).toBeVisible();
+});
+
+test("a focused row keeps its focus when contents arrive or a count changes", async ({
+  page,
+}) => {
+  const ipc = await open(page);
+  await ipc.hold(SEARCH, 1);
+  await field(page).fill("bảy");
+  await expect.poll(() => ipc.held()).toHaveLength(1);
+  const name = page.locator(`[data-profile-id="${id(22)}"]`);
+  await name.focus();
+  await ipc.release(SEARCH, 1);
+  await expect(heading(page, "Khớp nội dung · 2")).toBeVisible();
+  await expect(name).toBeFocused();
+
+  // Lọc theo loại đổi cả hai số; hàng còn lại vẫn là hàng đó.
+  const content = page.locator(`[data-profile-id="${id(23)}"]`);
+  const kept = await content.elementHandle();
+  await page.getByRole("combobox", { name: "Loại" }).click();
+  await page.getByRole("option", { name: "Địa điểm" }).click();
+  await expect(heading(page, "Khớp nội dung · 1")).toBeVisible();
+  expect(await kept.evaluate((row) => row.isConnected)).toBe(true);
+});
+
 test("an old answer never stands beside a newer query", async ({ page }) => {
   const ipc = await open(page);
   await ipc.hold(SEARCH, 1);

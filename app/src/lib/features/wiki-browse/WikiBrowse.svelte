@@ -142,17 +142,20 @@
   const start = $derived((page - 1) * DEFAULT_PAGE_SIZE);
   const visible = $derived(matches.slice(start, start + DEFAULT_PAGE_SIZE));
   // Chỉ chia nhóm khi có hồ sơ khớp nội dung; số ở tiêu đề tính trên mọi trang.
+  // Khóa nhóm cố định: tiêu đề mang số đếm, lấy làm khóa thì đổi số là dựng lại hàng và mất focus.
   const sections = $derived(
     groups.contents.length === 0
-      ? [{ heading: undefined, items: visible }]
+      ? [{ key: "names", heading: undefined, items: visible }]
       : [
           {
+            key: "names",
             heading: t("wiki_browse.list.group_name", {
               count: groups.names.length,
             }),
             items: visible.filter(({ content }) => !content),
           },
           {
+            key: "contents",
             heading: t("wiki_browse.list.group_content", {
               count: groups.contents.length,
             }),
@@ -293,14 +296,14 @@
       <p class="count" role="status">
         {slow ? t("wiki_browse.list.searching") : ""}
       </p>
-    {:else if visible.length === 0 && !current?.index_updating}
+    {:else if visible.length === 0 && findError === undefined && !current?.index_updating}
       <EmptyState
         title={t("wiki_browse.no_match")}
         actions={oncreate ? create : undefined}
       />
     {:else if visible.length > 0}
       <div class="groups" bind:this={list}>
-        {#each sections as { heading, items } (heading)}
+        {#each sections as { key, heading, items } (key)}
           {#if heading}<h2 class="group">{heading}</h2>{/if}
           <ul class="rows" aria-label={heading ?? t("wiki_browse.list.label")}>
             {#each items as { row, matched, content } (row.id)}
