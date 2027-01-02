@@ -4,6 +4,8 @@ import { createSubscriber } from "svelte/reactivity";
 export interface ToastRequest {
   readonly message: string;
   readonly onundo?: () => void;
+  // Nhãn đã dịch của nút hoàn tác; không có thì là «Hoàn tác».
+  readonly undoLabel?: string;
   readonly onview?: () => void;
   // Nhãn đã dịch của nút xem; không có thì là «Xem trong Lưu trữ».
   readonly viewLabel?: string;

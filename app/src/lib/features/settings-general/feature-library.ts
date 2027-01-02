@@ -100,6 +100,12 @@ const CORE: readonly Omit<FeatureEntry, "group">[] = [
     opening: { kind: "view", id: "import-package" },
   },
   {
+    id: "manuscript",
+    nameKey: "transfer.manuscript.title",
+    opening: { kind: "view", id: "import-manuscript" },
+    words: true,
+  },
+  {
     id: "export",
     nameKey: "transfer.export.title",
     opening: { kind: "view", id: "export-markdown" },

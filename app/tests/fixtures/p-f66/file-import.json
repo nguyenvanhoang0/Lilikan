@@ -1,0 +1,1185 @@
+[
+  {
+    "name": "one file, one chapter per heading",
+    "files": [
+      {
+        "name": "Mùa gió chướng.md",
+        "text": "# Chương 1: Bến 1\n\nĐò số 1 ghé cồn Phụng.\n\n# Chương 2: Bến 2\n\nĐò số 2 ghé cồn Phụng.\n\n# Chương 3: Bến 3\n\nĐò số 3 ghé cồn Phụng.\n\n"
+      }
+    ],
+    "split": null,
+    "drop_blank_paragraphs": null,
+    "edits": [],
+    "order": [],
+    "volume_titles": [],
+    "destination": {
+      "kind": "new_story",
+      "title": null,
+      "language_tag": null,
+      "first_chapter_no": null,
+      "quote_style": null
+    },
+    "preview": {
+      "chapters": [
+        {
+          "excerpt": "Đò số 1 ghé cồn Phụng.",
+          "file": 0,
+          "kind": "main",
+          "selected": true,
+          "source_number": "1",
+          "title": "Bến 1",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 5
+        },
+        {
+          "excerpt": "Đò số 2 ghé cồn Phụng.",
+          "file": 0,
+          "kind": "main",
+          "selected": true,
+          "source_number": "2",
+          "title": "Bến 2",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 5
+        },
+        {
+          "excerpt": "Đò số 3 ghé cồn Phụng.",
+          "file": 0,
+          "kind": "main",
+          "selected": true,
+          "source_number": "3",
+          "title": "Bến 3",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 5
+        }
+      ],
+      "drop_blank_paragraphs": false,
+      "has_blank_paragraphs": false,
+      "losses": [
+        {
+          "count": 3,
+          "kind": "number_label"
+        }
+      ],
+      "numbers": [
+        {
+          "first": 1,
+          "jumps": [],
+          "last": 3,
+          "repeated": [],
+          "volume": null
+        }
+      ],
+      "options": [
+        {
+          "chapters": 3,
+          "split": {
+            "by": "heading",
+            "level": 1
+          }
+        },
+        {
+          "chapters": 3,
+          "split": {
+            "by": "chapter_line"
+          }
+        },
+        {
+          "chapters": 1,
+          "split": {
+            "by": "whole"
+          }
+        }
+      ],
+      "quote_style": null,
+      "split": {
+        "by": "heading",
+        "level": 1
+      },
+      "status": "ready",
+      "suggest_drop_blank": false,
+      "volumes": [],
+      "volumes_dropped": false
+    },
+    "written": {
+      "chapters": [
+        {
+          "chapter_no": 1,
+          "kind_id": "main",
+          "title": "Bến 1",
+          "volume": null
+        },
+        {
+          "chapter_no": 2,
+          "kind_id": "main",
+          "title": "Bến 2",
+          "volume": null
+        },
+        {
+          "chapter_no": 3,
+          "kind_id": "main",
+          "title": "Bến 3",
+          "volume": null
+        }
+      ],
+      "item_count": 3,
+      "story": "Mùa gió chướng",
+      "volumes": []
+    }
+  },
+  {
+    "name": "front matter, a joined number, a repeat and a jump",
+    "files": [
+      {
+        "name": "Tiếp.md",
+        "text": "Lời tựa dài.\n\n# Chương 1-2: Hai bến\n\nMột.\n\n# Chương 3\n\nHai.\n\n# Chương 3: Ba\n\n\"Về!\"\n\n# Chương 7: Bảy\n\nBảy.\n\n# Vĩ thanh\n\nHết.\n"
+      }
+    ],
+    "split": null,
+    "drop_blank_paragraphs": null,
+    "edits": [
+      {
+        "chapter": 0,
+        "title": "Lời tựa",
+        "kind": "main",
+        "selected": null,
+        "merge_into_previous": false
+      },
+      {
+        "chapter": 3,
+        "title": null,
+        "kind": null,
+        "selected": null,
+        "merge_into_previous": true
+      },
+      {
+        "chapter": 4,
+        "title": null,
+        "kind": null,
+        "selected": false,
+        "merge_into_previous": false
+      }
+    ],
+    "order": [],
+    "volume_titles": [],
+    "destination": {
+      "kind": "new_story",
+      "title": "Sông",
+      "language_tag": "vi",
+      "first_chapter_no": 41,
+      "quote_style": "straight"
+    },
+    "preview": {
+      "chapters": [
+        {
+          "excerpt": "Lời tựa dài.",
+          "file": 0,
+          "kind": "draft",
+          "selected": true,
+          "source_number": null,
+          "title": null,
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 3
+        },
+        {
+          "excerpt": "Một.",
+          "file": 0,
+          "kind": "main",
+          "selected": true,
+          "source_number": "1-2",
+          "title": "Hai bến",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 1
+        },
+        {
+          "excerpt": "Hai.",
+          "file": 0,
+          "kind": "main",
+          "selected": true,
+          "source_number": "3",
+          "title": null,
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 1
+        },
+        {
+          "excerpt": "\"Về!\"",
+          "file": 0,
+          "kind": "main",
+          "selected": true,
+          "source_number": "3",
+          "title": "Ba",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 1
+        },
+        {
+          "excerpt": "Bảy.",
+          "file": 0,
+          "kind": "main",
+          "selected": true,
+          "source_number": "7",
+          "title": "Bảy",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 1
+        },
+        {
+          "excerpt": "Hết.",
+          "file": 0,
+          "kind": "unnumbered",
+          "selected": true,
+          "source_number": null,
+          "title": "Vĩ thanh",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 1
+        }
+      ],
+      "drop_blank_paragraphs": false,
+      "has_blank_paragraphs": false,
+      "losses": [
+        {
+          "count": 4,
+          "kind": "number_label"
+        }
+      ],
+      "numbers": [
+        {
+          "first": 1,
+          "jumps": [
+            {
+              "chapter": 4,
+              "from": 3,
+              "to": 7
+            }
+          ],
+          "last": 7,
+          "repeated": [
+            3
+          ],
+          "volume": null
+        }
+      ],
+      "options": [
+        {
+          "chapters": 5,
+          "split": {
+            "by": "heading",
+            "level": 1
+          }
+        },
+        {
+          "chapters": 5,
+          "split": {
+            "by": "chapter_line"
+          }
+        },
+        {
+          "chapters": 1,
+          "split": {
+            "by": "whole"
+          }
+        }
+      ],
+      "quote_style": "straight",
+      "split": {
+        "by": "heading",
+        "level": 1
+      },
+      "status": "ready",
+      "suggest_drop_blank": false,
+      "volumes": [],
+      "volumes_dropped": false
+    },
+    "written": {
+      "chapters": [
+        {
+          "chapter_no": 41,
+          "kind_id": "main",
+          "title": "Lời tựa",
+          "volume": null
+        },
+        {
+          "chapter_no": 42,
+          "kind_id": "main",
+          "title": "Hai bến",
+          "volume": null
+        },
+        {
+          "chapter_no": 43,
+          "kind_id": "main",
+          "title": "",
+          "volume": null
+        },
+        {
+          "chapter_no": null,
+          "kind_id": "unnumbered",
+          "title": "Vĩ thanh",
+          "volume": null
+        }
+      ],
+      "item_count": 4,
+      "story": "Sông",
+      "volumes": []
+    }
+  },
+  {
+    "name": "volumes in the file, one renamed, chapters swapped inside a volume",
+    "files": [
+      {
+        "name": "Bộ.md",
+        "text": "# Quyển 1: Mùa mưa\n\n## Chương 1: Một\n\nA.\n\n## Chương 2: Hai\n\nB.\n\n# Quyển 2\n\n## Chương 1: Ba\n\nC.\n"
+      }
+    ],
+    "split": null,
+    "drop_blank_paragraphs": null,
+    "edits": [],
+    "order": [
+      1,
+      0,
+      2
+    ],
+    "volume_titles": [
+      null,
+      "Mùa nắng"
+    ],
+    "destination": {
+      "kind": "new_story",
+      "title": null,
+      "language_tag": null,
+      "first_chapter_no": null,
+      "quote_style": null
+    },
+    "preview": {
+      "chapters": [
+        {
+          "excerpt": "A.",
+          "file": 0,
+          "kind": "main",
+          "selected": true,
+          "source_number": "1",
+          "title": "Một",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": 0,
+          "words": 1
+        },
+        {
+          "excerpt": "B.",
+          "file": 0,
+          "kind": "main",
+          "selected": true,
+          "source_number": "2",
+          "title": "Hai",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": 0,
+          "words": 1
+        },
+        {
+          "excerpt": "C.",
+          "file": 0,
+          "kind": "main",
+          "selected": true,
+          "source_number": "1",
+          "title": "Ba",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": 1,
+          "words": 1
+        }
+      ],
+      "drop_blank_paragraphs": false,
+      "has_blank_paragraphs": false,
+      "losses": [
+        {
+          "count": 5,
+          "kind": "number_label"
+        }
+      ],
+      "numbers": [
+        {
+          "first": 1,
+          "jumps": [],
+          "last": 2,
+          "repeated": [],
+          "volume": 0
+        },
+        {
+          "first": 1,
+          "jumps": [],
+          "last": 1,
+          "repeated": [],
+          "volume": 1
+        }
+      ],
+      "options": [
+        {
+          "chapters": 2,
+          "split": {
+            "by": "heading",
+            "level": 1
+          }
+        },
+        {
+          "chapters": 3,
+          "split": {
+            "by": "heading",
+            "level": 2
+          }
+        },
+        {
+          "chapters": 3,
+          "split": {
+            "by": "chapter_line"
+          }
+        },
+        {
+          "chapters": 1,
+          "split": {
+            "by": "whole"
+          }
+        }
+      ],
+      "quote_style": null,
+      "split": {
+        "by": "heading",
+        "level": 2
+      },
+      "status": "ready",
+      "suggest_drop_blank": false,
+      "volumes": [
+        "Mùa mưa",
+        null
+      ],
+      "volumes_dropped": false
+    },
+    "written": {
+      "chapters": [
+        {
+          "chapter_no": 1,
+          "kind_id": "main",
+          "title": "Hai",
+          "volume": 0
+        },
+        {
+          "chapter_no": 2,
+          "kind_id": "main",
+          "title": "Một",
+          "volume": 0
+        },
+        {
+          "chapter_no": 3,
+          "kind_id": "main",
+          "title": "Ba",
+          "volume": 1
+        }
+      ],
+      "item_count": 3,
+      "story": "Bộ",
+      "volumes": [
+        "Mùa mưa",
+        "Mùa nắng"
+      ]
+    }
+  },
+  {
+    "name": "numbered files between an opening and a closing one",
+    "files": [
+      {
+        "name": "Vĩ thanh.txt",
+        "text": "Hết."
+      },
+      {
+        "name": "Chương 2.txt",
+        "text": "Hai."
+      },
+      {
+        "name": "Mở đầu.txt",
+        "text": "Tối."
+      },
+      {
+        "name": "Chương 1.txt",
+        "text": "Một."
+      },
+      {
+        "name": "Ghi chú.txt",
+        "text": "Nhớ."
+      }
+    ],
+    "split": null,
+    "drop_blank_paragraphs": null,
+    "edits": [],
+    "order": [],
+    "volume_titles": [],
+    "destination": {
+      "kind": "new_story",
+      "title": null,
+      "language_tag": null,
+      "first_chapter_no": null,
+      "quote_style": null
+    },
+    "preview": {
+      "chapters": [
+        {
+          "excerpt": "Tối.",
+          "file": 2,
+          "kind": "unnumbered",
+          "selected": true,
+          "source_number": null,
+          "title": "Mở đầu",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 1
+        },
+        {
+          "excerpt": "Một.",
+          "file": 3,
+          "kind": "main",
+          "selected": true,
+          "source_number": null,
+          "title": null,
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 1
+        },
+        {
+          "excerpt": "Hai.",
+          "file": 1,
+          "kind": "main",
+          "selected": true,
+          "source_number": null,
+          "title": null,
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 1
+        },
+        {
+          "excerpt": "Nhớ.",
+          "file": 4,
+          "kind": "main",
+          "selected": true,
+          "source_number": null,
+          "title": "Ghi chú",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 1
+        },
+        {
+          "excerpt": "Hết.",
+          "file": 0,
+          "kind": "unnumbered",
+          "selected": true,
+          "source_number": null,
+          "title": "Vĩ thanh",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 1
+        }
+      ],
+      "drop_blank_paragraphs": false,
+      "has_blank_paragraphs": false,
+      "losses": [],
+      "numbers": [],
+      "options": [
+        {
+          "chapters": 5,
+          "split": {
+            "by": "whole"
+          }
+        }
+      ],
+      "quote_style": null,
+      "split": {
+        "by": "whole"
+      },
+      "status": "ready",
+      "suggest_drop_blank": false,
+      "volumes": [],
+      "volumes_dropped": false
+    },
+    "written": {
+      "chapters": [
+        {
+          "chapter_no": null,
+          "kind_id": "unnumbered",
+          "title": "Mở đầu",
+          "volume": null
+        },
+        {
+          "chapter_no": 1,
+          "kind_id": "main",
+          "title": "",
+          "volume": null
+        },
+        {
+          "chapter_no": 2,
+          "kind_id": "main",
+          "title": "",
+          "volume": null
+        },
+        {
+          "chapter_no": 3,
+          "kind_id": "main",
+          "title": "Ghi chú",
+          "volume": null
+        },
+        {
+          "chapter_no": null,
+          "kind_id": "unnumbered",
+          "title": "Vĩ thanh",
+          "volume": null
+        }
+      ],
+      "item_count": 5,
+      "story": "",
+      "volumes": []
+    }
+  },
+  {
+    "name": "typed chapter lines with a blank line between paragraphs",
+    "files": [
+      {
+        "name": "Gõ tay.txt",
+        "text": "Chương 1: Một\n\nA.\n\nB.\n\nChương 2: Hai\n\nC.\n\nD.\n"
+      }
+    ],
+    "split": null,
+    "drop_blank_paragraphs": false,
+    "edits": [],
+    "order": [],
+    "volume_titles": [],
+    "destination": {
+      "kind": "new_story",
+      "title": null,
+      "language_tag": null,
+      "first_chapter_no": null,
+      "quote_style": null
+    },
+    "preview": {
+      "chapters": [
+        {
+          "excerpt": "A.\nB.",
+          "file": 0,
+          "kind": "main",
+          "selected": true,
+          "source_number": "1",
+          "title": "Một",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 2
+        },
+        {
+          "excerpt": "C.\nD.",
+          "file": 0,
+          "kind": "main",
+          "selected": true,
+          "source_number": "2",
+          "title": "Hai",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 2
+        }
+      ],
+      "drop_blank_paragraphs": false,
+      "has_blank_paragraphs": false,
+      "losses": [
+        {
+          "count": 2,
+          "kind": "number_label"
+        }
+      ],
+      "numbers": [
+        {
+          "first": 1,
+          "jumps": [],
+          "last": 2,
+          "repeated": [],
+          "volume": null
+        }
+      ],
+      "options": [
+        {
+          "chapters": 2,
+          "split": {
+            "by": "chapter_line"
+          }
+        },
+        {
+          "chapters": 1,
+          "split": {
+            "by": "whole"
+          }
+        }
+      ],
+      "quote_style": null,
+      "split": {
+        "by": "chapter_line"
+      },
+      "status": "ready",
+      "suggest_drop_blank": false,
+      "volumes": [],
+      "volumes_dropped": false
+    },
+    "written": {
+      "chapters": [
+        {
+          "chapter_no": 1,
+          "kind_id": "main",
+          "title": "Một",
+          "volume": null
+        },
+        {
+          "chapter_no": 2,
+          "kind_id": "main",
+          "title": "Hai",
+          "volume": null
+        }
+      ],
+      "item_count": 2,
+      "story": "Gõ tay",
+      "volumes": []
+    }
+  },
+  {
+    "name": "lines that start with a typed prefix",
+    "files": [
+      {
+        "name": "Đánh số.txt",
+        "text": "Phần thứ 1\nA.\nPhần thứ 2\nB.\n"
+      }
+    ],
+    "split": {
+      "by": "line_prefix",
+      "prefix": "Phần thứ 1"
+    },
+    "drop_blank_paragraphs": null,
+    "edits": [],
+    "order": [],
+    "volume_titles": [],
+    "destination": {
+      "kind": "new_story",
+      "title": null,
+      "language_tag": null,
+      "first_chapter_no": null,
+      "quote_style": null
+    },
+    "preview": {
+      "chapters": [
+        {
+          "excerpt": "A.",
+          "file": 0,
+          "kind": "main",
+          "selected": true,
+          "source_number": "1",
+          "title": null,
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 1
+        },
+        {
+          "excerpt": "B.",
+          "file": 0,
+          "kind": "main",
+          "selected": true,
+          "source_number": "2",
+          "title": null,
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 1
+        }
+      ],
+      "drop_blank_paragraphs": false,
+      "has_blank_paragraphs": false,
+      "losses": [
+        {
+          "count": 2,
+          "kind": "number_label"
+        }
+      ],
+      "numbers": [
+        {
+          "first": 1,
+          "jumps": [],
+          "last": 2,
+          "repeated": [],
+          "volume": null
+        }
+      ],
+      "options": [
+        {
+          "chapters": 1,
+          "split": {
+            "by": "whole"
+          }
+        }
+      ],
+      "quote_style": null,
+      "split": {
+        "by": "line_prefix",
+        "prefix": "Phần thứ 1"
+      },
+      "status": "ready",
+      "suggest_drop_blank": false,
+      "volumes": [],
+      "volumes_dropped": false
+    },
+    "written": {
+      "chapters": [
+        {
+          "chapter_no": 1,
+          "kind_id": "main",
+          "title": "",
+          "volume": null
+        },
+        {
+          "chapter_no": 2,
+          "kind_id": "main",
+          "title": "",
+          "volume": null
+        }
+      ],
+      "item_count": 2,
+      "story": "Đánh số",
+      "volumes": []
+    }
+  },
+  {
+    "name": "a pause between typed lines is kept when asked",
+    "files": [
+      {
+        "name": "Nghỉ.txt",
+        "text": "Chương 1: Một\nA.\n\nB.\nChương 2: Hai\nC.\n\nD.\n"
+      }
+    ],
+    "split": null,
+    "drop_blank_paragraphs": false,
+    "edits": [],
+    "order": [],
+    "volume_titles": [],
+    "destination": {
+      "kind": "new_story",
+      "title": null,
+      "language_tag": null,
+      "first_chapter_no": null,
+      "quote_style": null
+    },
+    "preview": {
+      "chapters": [
+        {
+          "excerpt": "A.\n\nB.",
+          "file": 0,
+          "kind": "main",
+          "selected": true,
+          "source_number": "1",
+          "title": "Một",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 2
+        },
+        {
+          "excerpt": "C.\n\nD.",
+          "file": 0,
+          "kind": "main",
+          "selected": true,
+          "source_number": "2",
+          "title": "Hai",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 2
+        }
+      ],
+      "drop_blank_paragraphs": false,
+      "has_blank_paragraphs": true,
+      "losses": [
+        {
+          "count": 2,
+          "kind": "number_label"
+        }
+      ],
+      "numbers": [
+        {
+          "first": 1,
+          "jumps": [],
+          "last": 2,
+          "repeated": [],
+          "volume": null
+        }
+      ],
+      "options": [
+        {
+          "chapters": 2,
+          "split": {
+            "by": "chapter_line"
+          }
+        },
+        {
+          "chapters": 1,
+          "split": {
+            "by": "whole"
+          }
+        }
+      ],
+      "quote_style": null,
+      "split": {
+        "by": "chapter_line"
+      },
+      "status": "ready",
+      "suggest_drop_blank": true,
+      "volumes": [],
+      "volumes_dropped": false
+    },
+    "written": {
+      "chapters": [
+        {
+          "chapter_no": 1,
+          "kind_id": "main",
+          "title": "Một",
+          "volume": null
+        },
+        {
+          "chapter_no": 2,
+          "kind_id": "main",
+          "title": "Hai",
+          "volume": null
+        }
+      ],
+      "item_count": 2,
+      "story": "Nghỉ",
+      "volumes": []
+    }
+  },
+  {
+    "name": "a folder that Lilikan exported",
+    "files": [
+      {
+        "name": "001-Một.md",
+        "text": "# Chương 1: Một\n\nA.\n"
+      },
+      {
+        "name": "002-Hai.md",
+        "text": "# Chương 2: Hai\n\nB.\n"
+      },
+      {
+        "name": "KS-Mở đầu.md",
+        "text": "# Mở đầu\n\nTối.\n"
+      },
+      {
+        "name": "KS-Vĩ thanh.md",
+        "text": "# Vĩ thanh\n\nHết.\n"
+      },
+      {
+        "name": "LT-Cũ.md",
+        "text": "# Cũ\n\nCũ.\n"
+      },
+      {
+        "name": "KS-Khúc giữa.md",
+        "text": "# Khúc giữa\n\nGiữa.\n"
+      }
+    ],
+    "split": {
+      "by": "heading",
+      "level": 1
+    },
+    "drop_blank_paragraphs": null,
+    "edits": [],
+    "order": [],
+    "volume_titles": [],
+    "destination": {
+      "kind": "new_story",
+      "title": null,
+      "language_tag": null,
+      "first_chapter_no": null,
+      "quote_style": null
+    },
+    "preview": {
+      "chapters": [
+        {
+          "excerpt": "Tối.",
+          "file": 2,
+          "kind": "unnumbered",
+          "selected": true,
+          "source_number": null,
+          "title": "Mở đầu",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 1
+        },
+        {
+          "excerpt": "A.",
+          "file": 0,
+          "kind": "main",
+          "selected": true,
+          "source_number": "1",
+          "title": "Một",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 1
+        },
+        {
+          "excerpt": "B.",
+          "file": 1,
+          "kind": "main",
+          "selected": true,
+          "source_number": "2",
+          "title": "Hai",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 1
+        },
+        {
+          "excerpt": "Giữa.",
+          "file": 5,
+          "kind": "unnumbered",
+          "selected": true,
+          "source_number": null,
+          "title": "Khúc giữa",
+          "title_exists": false,
+          "unplaced": true,
+          "volume": null,
+          "words": 1
+        },
+        {
+          "excerpt": "Hết.",
+          "file": 3,
+          "kind": "unnumbered",
+          "selected": true,
+          "source_number": null,
+          "title": "Vĩ thanh",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 1
+        },
+        {
+          "excerpt": "Cũ.",
+          "file": 4,
+          "kind": "main",
+          "selected": false,
+          "source_number": null,
+          "title": "Cũ",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 1
+        }
+      ],
+      "drop_blank_paragraphs": false,
+      "has_blank_paragraphs": false,
+      "losses": [
+        {
+          "count": 2,
+          "kind": "number_label"
+        },
+        {
+          "count": 1,
+          "kind": "unselected"
+        }
+      ],
+      "numbers": [
+        {
+          "first": 1,
+          "jumps": [],
+          "last": 2,
+          "repeated": [],
+          "volume": null
+        }
+      ],
+      "options": [
+        {
+          "chapters": 6,
+          "split": {
+            "by": "heading",
+            "level": 1
+          }
+        },
+        {
+          "chapters": 6,
+          "split": {
+            "by": "chapter_line"
+          }
+        },
+        {
+          "chapters": 6,
+          "split": {
+            "by": "whole"
+          }
+        }
+      ],
+      "quote_style": null,
+      "split": {
+        "by": "heading",
+        "level": 1
+      },
+      "status": "ready",
+      "suggest_drop_blank": false,
+      "volumes": [],
+      "volumes_dropped": false
+    },
+    "written": {
+      "chapters": [
+        {
+          "chapter_no": null,
+          "kind_id": "unnumbered",
+          "title": "Mở đầu",
+          "volume": null
+        },
+        {
+          "chapter_no": 1,
+          "kind_id": "main",
+          "title": "Một",
+          "volume": null
+        },
+        {
+          "chapter_no": 2,
+          "kind_id": "main",
+          "title": "Hai",
+          "volume": null
+        },
+        {
+          "chapter_no": null,
+          "kind_id": "unnumbered",
+          "title": "Khúc giữa",
+          "volume": null
+        },
+        {
+          "chapter_no": null,
+          "kind_id": "unnumbered",
+          "title": "Vĩ thanh",
+          "volume": null
+        }
+      ],
+      "item_count": 5,
+      "story": "",
+      "volumes": []
+    }
+  }
+]

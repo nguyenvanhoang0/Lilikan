@@ -9,6 +9,8 @@
     // Câu đã dịch.
     message: string;
     onundo?: () => void;
+    // Nhãn đã dịch của nút hoàn tác; không có thì là «Hoàn tác».
+    undoLabel?: string;
     // Có thì hiện nút xem.
     onview?: () => void;
     // Nhãn đã dịch của nút xem; không có thì là «Xem trong Lưu trữ».
@@ -16,7 +18,8 @@
     ondismiss: () => void;
   }
 
-  let { message, onundo, onview, viewLabel, ondismiss }: Props = $props();
+  let { message, onundo, undoLabel, onview, viewLabel, ondismiss }: Props =
+    $props();
 
   let root: HTMLDivElement;
   // Nút đã gọi ra thông báo, để trả focus khi nút đang bấm trong thông báo biến mất.
@@ -57,7 +60,7 @@
   <span>{message}</span>
   {#if onundo}
     <button type="button" onclick={() => close(onundo)}>
-      {t("shell.toast.undo")}
+      {undoLabel ?? t("shell.toast.undo")}
     </button>
   {/if}
   {#if onview}

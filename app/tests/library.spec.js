@@ -1110,6 +1110,7 @@ test.describe("P-E73", () => {
     await order[2].click();
     await expect(page.getByRole("menuitem")).toHaveText([
       "Sao lưu, phục hồi…",
+      "Nhập bản thảo…",
       "Nhập gói…",
       "Bộ công cụ cho Truyện mới",
     ]);

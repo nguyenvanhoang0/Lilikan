@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thư viện, Cài đặt, trang Truyện.
 - **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 31/12 theo câu hỏi của người làm P-G34 (#1461). TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 13:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1318-nhap-xuat.md), MD-270 đến MD-272. TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). Chủ dự án chốt 31/12 16:06 (câu 43). TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md). TL sửa 1/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0930.md). MD-352 ở [đối chiếu mục đích 1/1 11:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1115-ban-dich.md). Ca 2c6 từ [đối chiếu mục đích 1/1 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1311-cai-dat.md) (MD-360). TL sửa 1/1 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2130.md). TL sửa 2/1 theo [đối chiếu mục đích 2/1 16:25](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/1625-nhap-xuat.md), MD-443, 444, 445. TL sửa 2/1 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1730.md), mục 6, 7; câu hỏi ở [#2017](https://github.com/nguyenvanhoang0/Lilikan/pull/2017).
 
-- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-G67](P-G67-tach-chuong-hieu-nhieu-kieu-trinh-bay.md) đã gộp #1668) ([P-G69](P-G69-hop-cai-dat-cua-truyen.md) đã gộp #1816) ([P-G35](P-G35-ghi-ban-thao-nhap-vao-truyen.md) đã gộp #1797); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -79,13 +79,13 @@ Mở Lilikan lần đầu, Thư viện trống, bấm «Nhập bản thảo…»
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1 đi được chỉ bằng bàn phím.
+- [x] Mọi ca của Bảng ca; ca 1 đi được chỉ bằng bàn phím.
 - [ ] **Người kiểm:** nhập một bản thảo Word thật của mình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -95,4 +95,40 @@ Nhập ảnh; xuất Word.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 5/5. Đọc thêm `n2_library/file_import/`, `n1_vault/manuscript/{split,label,numbers,suggest}.rs` (ca 3b, 3d, 4b sửa ở đó), `import-session.ts` (cách giữ việc nền). Bảng ca → bộ thử ở thân PR. Làm theo Quyết định TL 2/1 16:40 và 18:52.
+
+**Điểm nối**
+
+- Màn `import-manuscript`, tham số `story`. Vào màn là mở ngay hộp chọn tệp; hủy hộp thì về nơi cũ. Phần chỉnh và việc nền ở `ManuscriptSession`: rời màn khi đã chỉnh thì lần sau còn nguyên.
+- `manuscript.ts` là luật của hàng, số Chương, phần giữ lại khi đọc lại tệp; hàm thuần.
+- Cầu mẫu `sample-manuscript.ts` so với kho thật bằng `app/tests/fixtures/p-f66/file-import.json` (8 tệp mẫu).
+
+**Sửa theo Quyết định TL 2/1 18:52**
+
+- Ca 4b, 4c: so dòng đầu của bài đang viết với dòng đầu sẽ nhập, cùng một phép cắt (`first_written_line`, 80 ký tự). Chương trống không có dòng đầu nên không có dấu.
+- Ca 3e: lõi đánh dấu `unplaced`; câu chỉ kể Chương còn đứng cuối, nên «Lên một chỗ», bỏ hay đổi thành Chương thường thì Chương đó ra khỏi câu.
+- Ca 4d: `placeOf` nhìn thêm Quyển của tệp; đổi cách tách mà hết Quyển thì về «Cuối Truyện».
+- Ca 6c: lỗi có `fields` là `files:<vị trí>`, ở cả lượt xem trước lẫn lượt nhập. Ở lượt chọn đầu, giao diện chưa biết tác giả đã chọn tệp nào, nên `vault_file_import_preview` có thêm câu trả lời `refused { paths, error }`, chỉ khi tệp đến từ hộp chọn.
+
+**Ngoài Phạm vi sửa**
+
+- `n2_library/file_import/{mod,plan}.rs`, `lenh_nen_v0.toml`: `vault_file_import` nhận thêm `order` (ca 3b, «Lên một chỗ») và `volume_titles` (ca 2d); trống là như cũ. Trước đó yêu cầu không nói được hai điều này.
+- `src-tauri/src/import_export.rs`, `loi.toml`: ca 6c như trên; không mã lỗi mới.
+- `App.svelte`, `SettingsPage.svelte`: lối vào. `Toast`: nhãn riêng cho nút hoàn tác, để ghi «Bỏ lượt nhập này».
+
+**Chỗ lệch bản sao**
+
+- F8 vẽ bốn bước, nay hai màn; F8 chưa nêu `.txt`, còn hứa giữ ảnh, danh sách, chú thích và hỏi «thay nội dung» khi trùng tên. B4, A21 gọi là «Nhập tệp…».
+- F8 có cột «Loại», «Ghi chú»: gộp vào cột đầu («không số», «vào Bản thảo») và dấu cuối hàng.
+- App không có nút «Tạo» chung: lối vào ở ⋯ của Thư viện, và là một nút ở màn Thư viện trống.
+
+**Chọn cách hẹp nhất**
+
+- `KS-Vĩ thanh` đứng cuối nhóm Chương thường, trước ngoại truyện `NT-`, như tệp «Vĩ thanh» thường.
+- Nhãn số ở đầu tên Chương không kể vào «Không giữ được», vì app tự ghi số và câu số Chương đã nói chỗ khác.
+
+**Câu hỏi cho TL:** không còn.
+
+**Còn chờ:** Người kiểm nhập tệp Word thật trên Windows; nợ hình ở `docs/phat-trien/no-hinh/P-F66.md`.
+
+**Tiêu hao:** hai phiên; phần trăm hạn mức không đo được.

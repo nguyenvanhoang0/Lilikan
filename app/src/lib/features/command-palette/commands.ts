@@ -194,7 +194,12 @@ export const COMMANDS: readonly PaletteCommand[] = [
 const VIEW_OVERRIDES: Readonly<
   Record<
     string,
-    Partial<Pick<PaletteCommand, "labelKey" | "aliasKey" | "menuKey">>
+    Partial<
+      Pick<
+        PaletteCommand,
+        "labelKey" | "aliasKey" | "menuKey" | "writes" | "writeScope"
+      >
+    >
   >
 > = {
   "feature-library": { menuKey: "command_palette.menu.help" },
@@ -205,6 +210,11 @@ const VIEW_OVERRIDES: Readonly<
   "export-markdown": {
     labelKey: "command_palette.command.story.export_markdown",
   },
+  "import-manuscript": {
+    labelKey: "transfer.manuscript.entry",
+    writes: true,
+    writeScope: "vault",
+  },
 };
 
 // Mỗi màn đã đăng ký thành một lệnh «Mở <tên màn>». Nơi gọi chọn màn nào được đưa vào.
@@ -213,8 +223,8 @@ export function viewCommands(views: readonly FeatureView[]): PaletteCommand[] {
     code: `views.${id}`,
     ...openView(titleKey),
     menuKey: VIEWS_MENU,
-    ...(Object.hasOwn(VIEW_OVERRIDES, id) ? VIEW_OVERRIDES[id] : {}),
     writes: false,
+    ...(Object.hasOwn(VIEW_OVERRIDES, id) ? VIEW_OVERRIDES[id] : {}),
     feature: feature ?? null,
   }));
 }

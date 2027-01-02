@@ -297,7 +297,7 @@ fn unnumbered_line(block: &Block) -> Option<Line> {
     if !matches!(block.kind, BlockKind::Paragraph | BlockKind::Heading(_)) {
         return None;
     }
-    unnumbered_name(&title_text(block)).map(|name| Line {
+    unnumbered_name(&title_text(block)).map(|(name, _)| Line {
         block: 0,
         kind: LabelKind::Unnumbered,
         key: Some(name.into()),

@@ -64,7 +64,7 @@ pub enum Loss {
     NumberLabel,
     /// Tên dài quá giới hạn: cắt, chữ đủ nằm ở đoạn đầu của Chương.
     LongTitle,
-    /// Tệp có dấu `KS-`, `LT-`: bỏ chọn sẵn.
+    /// Tệp có dấu `LT-`: bỏ chọn sẵn.
     Unselected,
 }
 

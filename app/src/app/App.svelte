@@ -100,6 +100,7 @@
   import { remembered as reviewFilters } from "../lib/features/review-queue/queue-state";
   import StoryPage from "../lib/features/library/StoryPage.svelte";
   import VolumePage from "../lib/features/library/VolumePage.svelte";
+  import { manuscriptDiscards } from "../lib/features/transfer/manuscript-session";
   import LiveArchive from "../lib/features/archive/LiveArchive.svelte";
   import type { ArchiveRequest } from "../lib/bridge/archive-request";
   import LiveChapters from "../lib/features/structure/LiveChapters.svelte";
@@ -806,6 +807,12 @@
         id: importView.id,
         params: new URLSearchParams(),
       }));
+  const openManuscript = (params = new URLSearchParams()) =>
+    navigate({ page: "feature", id: "import-manuscript", params });
+  // Bỏ lượt nhập bản thảo bấm từ thông báo, lúc trang Truyện đang mở (phiếu P-F66).
+  $effect(() => {
+    if (manuscriptDiscards() > 0) untrack(() => (storyVersion += 1));
+  });
   const toast = $derived(currentToast());
 
   const libraryHref = routeHref({ page: "library" });
@@ -2428,6 +2435,8 @@
               id: "import-package",
               params: new URLSearchParams(),
             })}
+          onimportmanuscript={() => openManuscript()}
+          readOnly={vaultReadOnly}
           onexport={() =>
             navigate({
               page: "feature",
@@ -2652,6 +2661,7 @@
       onready={libraryReady}
       writes={viewWrites}
       importPackage={openImport}
+      importManuscript={() => openManuscript()}
       onreopen={() =>
         void start({ op_id: newOpId(), vault_folder: vaultFolder }, "library")}
       needsBackup={noDestination && !backupNoticeHidden}
@@ -2732,6 +2742,8 @@
       draftToChapter={(draft: DraftRef, oncreated: () => void) =>
         draftMoves.askChapter(draft, oncreated)}
       {creatingDraft}
+      importManuscript={() =>
+        openManuscript(new URLSearchParams({ story: storyId }))}
       readOnly={vaultReadOnly}
       {chapterList}
       version={storyVersion}

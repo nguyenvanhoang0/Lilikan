@@ -164,6 +164,8 @@ impl Shelf {
             drop_blank_paragraphs: shown.drop_blank_paragraphs,
             skip_volumes: false,
             edits: Vec::new(),
+            order: Vec::new(),
+            volume_titles: Vec::new(),
             destination,
         };
         let cancel = std::sync::atomic::AtomicBool::new(false);
