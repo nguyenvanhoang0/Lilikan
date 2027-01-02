@@ -34,8 +34,15 @@ const progress = (value, status = "measured", callNumber = 1) => ({
     days: [{ day: "2026-12-01", segment_target: 800, status, value }],
   },
 });
+// Mục tiêu đặt hôm nay chọn sẵn «Hôm nay» (P-U13); các ca ở đây xem lần hẹn sang ngày mai.
+const tomorrowOnly = async (p) => {
+  const later = p.getByRole("radio", { name: "Ngày mai", exact: true });
+  if ((await later.count()) > 0) await later.check();
+};
 const submit = async (p, text) => {
   await open(p).click();
+  await expect(field(p)).toBeVisible();
+  await tomorrowOnly(p);
   await field(p).fill(text);
   await button(p, "Lưu").click();
 };

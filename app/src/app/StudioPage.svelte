@@ -593,10 +593,16 @@
     const doc = statusTarget ?? lastWritten;
     return doc ? (places.get(docKey(doc))?.story_id ?? null) : null;
   });
+  // Đang viết bản thảo ở Thư viện, không thuộc Truyện nào.
+  const writingLoose = $derived.by(() => {
+    const doc = statusTarget ?? lastWritten;
+    return doc !== null && places.get(docKey(doc))?.story_id === null;
+  });
   const tabViews = realFeatureViews("tab");
   // Màn đang tắt với Truyện đó. `null` là chưa đọc xong: chưa có lối mở. Đọc lỗi thì vẫn cho mở, màn tự nói.
   let viewsOff = $state.raw<{
-    readonly story: StoryId;
+    // Trống khi đang viết nháp rời: chỉ biết màn nào tắt ở cả Thư viện.
+    readonly story: StoryId | null;
     readonly ids: readonly string[];
   } | null>(null);
   // Một kho có một Thư viện, và Soạn thảo dựng lại khi mở kho khác, nên chỉ hỏi ID một lần; đọc lỗi thì hỏi lại.
@@ -615,11 +621,14 @@
   }
   async function isViewOff(
     { feature, featureScope }: FeatureView,
-    story: StoryId,
+    story: StoryId | null,
   ): Promise<boolean> {
     if (feature === undefined) return false;
     if (featureScope !== "library")
-      return !(await features.isEnabled({ kind: "story", id: story }, feature));
+      return (
+        story !== null &&
+        !(await features.isEnabled({ kind: "story", id: story }, feature))
+      );
     const id = await readLibraryId();
     return (
       id !== null &&
@@ -631,7 +640,7 @@
     void current.activeId;
     void paletteMode;
     const story = writtenStory;
-    if (story === null) return;
+    if (story === null && !writingLoose) return;
     let stopped = false;
     void Promise.all(
       tabViews.map((view) => isViewOff(view, story).catch(() => false)),
@@ -1708,10 +1717,19 @@
   );
   // Hành trình viết tắt ở Thư viện thì không có tab để mở hộp.
   const canSetGoal = $derived(views.some(({ id }) => id === "journey"));
+  // Hộp của đúng Truyện đang viết; tab cùng loại của Truyện khác không nhận (phiếu P-U13).
   function openGoal() {
+    const story = writtenStory;
+    if (story === null) return;
     studioTabs?.showView("journey");
-    askForGoal();
+    askForGoal({ story });
   }
+  // Nháp rời chưa có phạm vi nào để đặt mục tiêu (ca 4b); Hành trình viết tắt ở Thư viện thì không nhắc tới mục tiêu.
+  const goalNeedsStory = $derived(
+    writingLoose &&
+      viewsOff?.story === null &&
+      !viewsOff.ids.includes("journey"),
+  );
   const docMenuItems = $derived<MenuItem[]>([
     {
       id: "copy_markdown",
@@ -1744,7 +1762,16 @@
             disabled: readOnly,
           },
         ]
-      : []),
+      : place !== null && goalNeedsStory
+        ? [
+            {
+              id: "goal",
+              label: t("journey.goal.open"),
+              detail: t("journey.goal.story_only"),
+              disabled: true,
+            },
+          ]
+        : []),
     // Lõi chỉ dời bản thảo ở Thư viện, nên bản thảo đã thuộc Truyện không có «Dời vào Truyện…».
     ...(place?.kind === "draft" && !search?.snapshot
       ? [
@@ -2910,6 +2937,7 @@
         canSwap: paletteOnScreen && paletteCells > 1 && paletteFrames > 1,
         hasStory: writtenStory !== null,
         canSetGoal: writtenStory !== null && canSetGoal,
+        goalNeedsStory,
         hasVersions: shownTools.has("versions"),
         hasScenes:
           shownTools.has("scene-panel") &&

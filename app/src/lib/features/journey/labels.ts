@@ -155,12 +155,18 @@ export function goalMessage(change: GoalChange, today: string): string {
       target: targetText(goal, goal.target),
       old: targetText(change.previous, change.previous.target),
     });
-  return goal.scheduled
-    ? t("journey.goal.scheduled_done", {
-        target: targetText(goal, goal.scheduled.target),
-        day: dayLabel(goal.scheduled.start_day, today),
+  if (goal.scheduled)
+    return t("journey.goal.scheduled_done", {
+      target: targetText(goal, goal.scheduled.target),
+      day: dayLabel(goal.scheduled.start_day, today),
+    });
+  const target = targetText(goal, goal.target);
+  return change.kind === "update" && change.applied_day !== null
+    ? t("journey.goal.changed_done", {
+        target,
+        day: dayLabel(change.applied_day, today),
       })
-    : t("journey.goal.kept_done", { target: targetText(goal, goal.target) });
+    : t("journey.goal.kept_done", { target });
 }
 
 // Phút viết được tính thế nào; ngưỡng ngừng tay lấy từ tham số, không viết cứng (P-F51, ca 2c).

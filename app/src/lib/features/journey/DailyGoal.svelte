@@ -25,9 +25,12 @@
     type GoalDraft,
     type SimpleGoal,
   } from "./goals";
+  import { sendTargetNow, targetNow, type GoalDays } from "./goal-target";
 
   interface Props {
     story: StoryId;
+    // Tên Truyện ở dòng đầu hộp; trống khi chưa đặt tên.
+    title: string;
     // Trang đã đọc xong Truyện; chưa thì nút đứng sẵn nhưng mờ (phiếu P-F78).
     ready: boolean;
     disabled: boolean;
@@ -40,6 +43,7 @@
   }
   let {
     story,
+    title,
     ready,
     disabled,
     reason,
@@ -50,6 +54,8 @@
   }: Props = $props();
   const app = appCommands();
   let goals = $state.raw<readonly SimpleGoal[]>();
+  // Các ngày trong kỳ của mục tiêu duy nhất, để biết số mới áp được từ ngày nào.
+  let days = $state.raw<GoalDays>([]);
   let line = $state("");
   let failed = $state(false);
   let saving = $state(false);
@@ -95,6 +101,7 @@
           : null;
       if (token !== generation) return;
       goals = daily;
+      days = progress?.days ?? [];
       line = progress ? goalLineText(daily[0], progress, day) : "";
       failed = false;
     } catch {
@@ -102,7 +109,7 @@
         failed = true;
         goals = undefined;
         // Yêu cầu mở hộp hết hiệu lực, để hộp không tự bật ở lượt đọc sau.
-        goalAnswered();
+        goalAnswered({ story });
       }
     }
   }
@@ -126,8 +133,8 @@
   }
   // Lối vào thẳng hộp (HD-418). Nút mờ thì không mở hộp; lý do đã đứng ở nút.
   $effect(() => {
-    if (!goalAsked() || !ready || !goals || saving || form) return;
-    goalAnswered();
+    if (!goalAsked({ story }) || !ready || !goals || saving || form) return;
+    goalAnswered({ story });
     if (!disabled) form = { goals };
   });
   // Trang đọc xong, kể cả đọc lại, thì mới đọc mục tiêu.
@@ -135,9 +142,12 @@
     if (ready) untrack(wake);
   });
   onMount(() => {
+    const own = story;
     return () => {
       alive = false;
       generation++;
+      // Tab đóng trước khi hộp mở thì yêu cầu hết hiệu lực, không đợi lần mở sau.
+      goalAnswered({ story: own });
       globalThis.clearTimeout(timer);
     };
   });
@@ -170,6 +180,11 @@
     const previous = snapshot.goals[0];
     const target = goal.scheduled?.target ?? goal.target;
     let created = false;
+    const moved =
+      change.kind === "update" && change.applied_day !== null && previous
+        ? targetNow(previous, target, days, date)
+        : null;
+    let applied_day: string | null = null;
     const send = async () => {
       if (saving || disabled || !alive) return;
       saving = true;
@@ -200,6 +215,7 @@
             app.jourGoalPausedSet({ ...req, paused: kind === "pause" }),
           );
         else if (kind === "archive") await answered(app.jourGoalArchive(req));
+        else if (moved) applied_day = await sendTargetNow(app, moved);
         else
           await answered(
             app.jourGoalTargetSet({ ...req, effective_day: null, target }),
@@ -236,32 +252,38 @@
       // Khi lượt đọc bị thay thế, dùng chỉ tiêu đã biết tại ngày gửi.
       const current = goals?.find((item) => item.goal_id === goal.goal_id);
       const confirmed: GoalChange =
-        change.kind === "update"
-          ? {
-              kind: "update",
-              goal:
-                current && today === date
-                  ? current
-                  : scheduleTarget(
-                      previous.scheduled &&
-                        previous.scheduled.start_day <= date &&
-                        previous.state === "active"
-                        ? { ...previous, target: previous.scheduled.target }
-                        : previous,
-                      target,
-                      nextPeriodStart(previous.period_kind, date),
-                    ),
-            }
-          : change;
+        change.kind === "update" && applied_day !== null
+          ? { ...change, applied_day }
+          : change.kind === "update"
+            ? {
+                kind: "update",
+                applied_day: null,
+                goal:
+                  current && today === date
+                    ? current
+                    : scheduleTarget(
+                        reached(previous, date),
+                        target,
+                        nextPeriodStart(previous.period_kind, date),
+                      ),
+              }
+            : change;
       if (alive)
         showUndo({
           message: goalMessage(confirmed, date),
-          onundo: () => void undo(change, previous, date),
+          onundo: () => void undo(confirmed, previous, date),
           ...showWhileWriting(kind),
         });
     };
     void send();
   }
+  // Lần hẹn đã tới ngày thì là số đang áp, như lõi.
+  const reached = (goal: SimpleGoal, date: string): SimpleGoal =>
+    goal.scheduled &&
+    goal.scheduled.start_day <= date &&
+    goal.state === "active"
+      ? { ...goal, target: goal.scheduled.target, scheduled: null }
+      : goal;
   // Đặt xong mà thanh trạng thái chưa bật mục này thì thông báo có lối bật (P-F51, ca 6).
   function showWhileWriting(kind: GoalChange["kind"]) {
     const bar = goalOnStatusBar();
@@ -296,7 +318,7 @@
       if (disabled || saving || !alive) return;
       saving = true;
       try {
-        await revert(change, previous, req, dropNew);
+        await revert(change, previous, req, dropNew, date);
       } catch (e) {
         if (isAppError(e) && e.code === "module.off") onoff();
         const text = isAppError(e) ? t("loi." + e.code) : t("loi.internal.bug");
@@ -318,7 +340,7 @@
         await reloadAfterWrite();
         return;
       }
-      if (change.kind === "update" && previous)
+      if (change.kind === "update" && change.applied_day === null && previous)
         sayLaterTarget(previous, req.today, date);
       await reloadAfterWrite();
     };
@@ -329,6 +351,7 @@
     previous: SimpleGoal | undefined,
     req: { op_id: OpId; goal_id: string; today: string },
     dropNew: typeof req,
+    date: string,
   ) {
     if (change.kind === "create") await answered(app.jourGoalArchive(req));
     else if (change.kind === "archive")
@@ -348,6 +371,28 @@
         // Lượt đặt mất phản hồi có thể chưa từng vào kho: không có gì để bỏ.
         if (!isAppError(e) || e.code !== "notfound.object") throw e;
       }
+    } else if (
+      previous &&
+      change.kind === "update" &&
+      change.applied_day !== null
+    ) {
+      // Đổi ngay trong kỳ thì số cũ về đúng từ ngày đã đổi, rồi tới lần hẹn bị thay.
+      const { target, scheduled } = reached(previous, date);
+      await answered(
+        app.jourGoalTargetSet({
+          ...req,
+          target,
+          effective_day: change.applied_day,
+        }),
+      );
+      if (scheduled)
+        await answered(
+          app.jourGoalTargetSet({
+            ...dropNew,
+            target: scheduled.target,
+            effective_day: scheduled.start_day,
+          }),
+        );
     } else if (previous) {
       const target = previous.scheduled?.target ?? previous.target;
       await answered(
@@ -402,7 +447,9 @@
   <GoalDialog
     goals={form.goals}
     story_id={story}
+    story_title={title}
     {today}
+    {days}
     suggested={SUGGESTED_TARGET}
     onclosed={closed}
     initial={form.draft}

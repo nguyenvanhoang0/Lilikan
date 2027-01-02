@@ -48,6 +48,7 @@
   <GoalDialog
     goals={store.goals}
     story_id={store.story_id}
+    story_title={store.story_title}
     today={TODAY}
     suggested={SUGGESTED_TARGET}
     readonly={situation === "read_only"}
