@@ -26,6 +26,8 @@
 | 11 | `docs/phieu/P-F48-ghi-da-gui-ban-nao-cho-ai.md` | dòng 50–62 | 50–62 | 277 |
 | 12 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 697–733 | 697–733 | 137 |
 
+- **Gấp** (TL 2/1): hộp Khôi phục hứa giữ chữ đang có, mà lượt dọn bỏ mốc đó sau một ngày: mất chữ của tác giả.
+
 ## Mục tiêu
 
 Chiều thứ hai viết lại xong Chương 12 mà không ưng, khôi phục bản tuần trước rồi viết tiếp tới tối. Thứ tư nghĩ lại, mở «Các mốc»: bản viết lại hôm thứ hai còn đó, ghi «trước khi khôi phục». Thấy một mốc hay thì bấm «Giữ mốc này»: sáu tháng sau vẫn mở lại được. Nay hộp Khôi phục hứa «Chữ đang có được giữ thành một mốc», nhưng luật dọn bỏ mốc đó sau một ngày.
