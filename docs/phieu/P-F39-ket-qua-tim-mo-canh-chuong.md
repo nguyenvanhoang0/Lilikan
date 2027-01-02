@@ -9,27 +9,27 @@
 
 ## Mục lục đọc
 
-**17 mục · khoảng 6.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F39`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
+**17 mục · khoảng 6.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F39`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 477–534 | 477–534 | 305 |
-| 2 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 410–458 | 410–458 | 215 |
-| 3 | `app/src/app/writing-place.svelte.ts` | dòng 1–182 | 1–182 | 904 |
-| 4 | `app/src/lib/editor/FindBar.svelte` | dòng 1–120 | 1–120 | 531 |
-| 5 | `app/src/lib/features/search/SearchPage.svelte` | dòng 75–130 | 75–130 | 261 |
-| 6 | `app/src/app/App.svelte` | dòng 670–720 | 670–720 | 211 |
-| 7 | `app/src/app/App.svelte` | dòng 800–832 | 800–832 | 188 |
-| 8 | `app/src/app/DocPane.svelte` | dòng 362–492 | 362–492 | 491 |
-| 9 | `app/src/app/DocPane.svelte` | dòng 560–628 | 560–628 | 304 |
-| 10 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–75 | 1–75 | 496 |
-| 11 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 600–777 | 600–777 | 874 |
-| 12 | `app/src/app/StudioPage.svelte` | dòng 320–365 | 320–365 | 286 |
-| 13 | `app/src/app/StudioPage.svelte` | dòng 1645–1670 | 1645–1670 | 123 |
-| 14 | `app/src/app/StudioPage.svelte` | dòng 2234–2268 | 2234–2268 | 128 |
-| 15 | `app/src/lib/editor/find-match.ts` | dòng 1–117 | 1–117 | 590 |
-| 16 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 474–499 | 474–499 | 141 |
-| 17 | `app/src/lib/editor/find-replace.ts` | dòng 1–120 | 1–120 | 593 |
+| 1 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 477–534 | 477–534 | 258 |
+| 2 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 410–458 | 410–458 | 202 |
+| 3 | `app/src/app/writing-place.svelte.ts` | dòng 1–182 | 1–182 | 924 |
+| 4 | `app/src/lib/editor/FindBar.svelte` | dòng 1–120 | 1–120 | 518 |
+| 5 | `app/src/lib/features/search/SearchPage.svelte` | dòng 75–130 | 75–130 | 244 |
+| 6 | `app/src/app/App.svelte` | dòng 670–720 | 670–720 | 229 |
+| 7 | `app/src/app/App.svelte` | dòng 800–832 | 800–832 | 168 |
+| 8 | `app/src/app/DocPane.svelte` | dòng 362–492 | 362–492 | 439 |
+| 9 | `app/src/app/DocPane.svelte` | dòng 560–628 | 560–628 | 288 |
+| 10 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–75 | 1–75 | 575 |
+| 11 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 600–777 | 600–777 | 888 |
+| 12 | `app/src/app/StudioPage.svelte` | dòng 320–365 | 320–365 | 284 |
+| 13 | `app/src/app/StudioPage.svelte` | dòng 1645–1670 | 1645–1670 | 115 |
+| 14 | `app/src/app/StudioPage.svelte` | dòng 2234–2268 | 2234–2268 | 194 |
+| 15 | `app/src/lib/editor/find-match.ts` | dòng 1–117 | 1–117 | 606 |
+| 16 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 474–499 | 474–499 | 150 |
+| 17 | `app/src/lib/editor/find-replace.ts` | dòng 1–120 | 1–120 | 618 |
 
 ## Mục tiêu
 

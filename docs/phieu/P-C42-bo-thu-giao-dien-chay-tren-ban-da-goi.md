@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C42`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C42`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/playwright.config.js` | dòng 1–12 | 1–12 | 30 |
 | 2 | `app/tests/warm-up.js` | dòng 1–21 | 1–21 | 123 |
-| 3 | `.github/workflows/kiem.yml` | dòng 1–60 | 1–60 | 297 |
+| 3 | `.github/workflows/kiem.yml` | dòng 1–60 | 1–60 | 322 |
 
 ## Mục tiêu
 

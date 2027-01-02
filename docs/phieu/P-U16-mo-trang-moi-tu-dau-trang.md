@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/app/page-scroll.ts` | dòng 1–89 | 1–89 | 355 |
-| 2 | `app/tests/page-scroll.spec.js` | dòng 1–120 | 1–120 | 577 |
+| 2 | `app/tests/page-scroll.spec.js` | dòng 1–120 | 1–120 | 588 |
 
 ## Mục tiêu
 

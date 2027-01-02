@@ -9,15 +9,15 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F61`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F61`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/app/router.ts` | dòng 1–111 | 1–111 | 770 |
-| 2 | `app/src/app/StudioPage.svelte` | dòng 297–351 | 297–351 | 356 |
-| 3 | `app/src/app/StudioPage.svelte` | dòng 590–635 | 590–635 | 270 |
-| 4 | `app/src/app/App.svelte` | dòng 850–866 | 850–866 | 67 |
-| 5 | `app/src/app/App.svelte` | dòng 940–985 | 940–985 | 283 |
+| 2 | `app/src/app/StudioPage.svelte` | dòng 297–351 | 297–351 | 203 |
+| 3 | `app/src/app/StudioPage.svelte` | dòng 590–635 | 590–635 | 186 |
+| 4 | `app/src/app/App.svelte` | dòng 850–866 | 850–866 | 107 |
+| 5 | `app/src/app/App.svelte` | dòng 940–985 | 940–985 | 225 |
 
 ## Mục tiêu
 

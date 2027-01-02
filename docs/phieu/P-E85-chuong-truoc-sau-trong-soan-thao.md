@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**7 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E85`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E85`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 724–756 | 724–756 | 222 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 724–756 | 724–756 | 138 |
 | 2 | `app/src/lib/features/library/story-reader.svelte.ts` | dòng 100–126 | 100–126 | 88 |
 | 3 | `docs/hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md` | dòng 147–154 | 147–154 | 201 |
 | 4 | `app/src/lib/features/command-palette/StudioPalette.svelte` | dòng 1–163 | 1–163 | 512 |

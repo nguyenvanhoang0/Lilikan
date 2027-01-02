@@ -16,7 +16,7 @@
 | 1 | `app/src/lib/workspace/writing-session.ts` | dòng 63–277 | 63–277 | 1.322 |
 | 2 | `app/src/lib/features/wiki-edit/BodyEditor.svelte` | dòng 1–57 | 1–57 | 202 |
 | 3 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 36–89 | 36–89 | 1.183 |
-| 4 | `app/src/lib/workspace/edit-handover.ts` | dòng 1–185 | 1–185 | 930 |
+| 4 | `app/src/lib/workspace/edit-handover.ts` | dòng 1–185 | 1–185 | 939 |
 | 5 | `app/src/lib/features/wiki-browse/live.ts` | dòng 1–212 | 1–212 | 979 |
 | 6 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 1–50 | 1–50 | 248 |
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/section/body.rs` | dòng 20–58 | 20–58 | 194 |

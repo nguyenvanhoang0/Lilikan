@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 33–130 | 33–130 | 496 |
 | 2 | `app/src/lib/bridge/search.ts` | dòng 30–110 | 30–110 | 265 |
-| 3 | `app/src/lib/features/search/scopes.ts` | dòng 1–41 | 1–41 | 195 |
+| 3 | `app/src/lib/features/search/scopes.ts` | dòng 1–41 | 1–41 | 229 |
 | 4 | `docs/thiet-ke/van-ban/B5-Tim-toan-kho.md` | dòng 33–90 | 33–90 | 1.106 |
 | 5 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 186–572 | 186–572 | 1.447 |
 | 6 | `crates/lilikan-core/src/foundation/n5_search/matches.rs` | dòng 104–366 | 104–366 | 1.115 |

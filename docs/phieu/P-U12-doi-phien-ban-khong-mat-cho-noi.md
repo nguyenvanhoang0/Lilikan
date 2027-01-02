@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**11 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U12`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U12`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -23,7 +23,7 @@
 | 8 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/rebind.rs` | dòng 1–108 | 1–108 | 447 |
 | 9 | `docs/phieu/P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md` | dòng 24–63 | 24–63 | 672 |
 | 10 | `src-tauri/src/version.rs` | dòng 49–186 | 49–186 | 456 |
-| 11 | `app/src/app/DocPane.svelte` | dòng 442–513 | 442–513 | 357 |
+| 11 | `app/src/app/DocPane.svelte` | dòng 442–513 | 442–513 | 286 |
 
 - **Gấp** (TL 2/1): dữ liệu tác giả đã xác nhận bị mất chỗ mà không tự về, đúng loại lỗi chặn beta.
 

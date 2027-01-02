@@ -14,8 +14,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `.github/workflows/kiem.yml` | dòng 1–62 | 1–62 | 318 |
-| 2 | `tools/ci_scope.sh` | dòng 1–60 | 1–60 | 478 |
+| 1 | `.github/workflows/kiem.yml` | dòng 1–62 | 1–62 | 327 |
+| 2 | `tools/ci_scope.sh` | dòng 1–60 | 1–60 | 494 |
 | 3 | `docs/quy-trinh/cong-cu/hang_viec.py` | dòng 140–200 | 140–200 | 471 |
 
 ## Mục tiêu

@@ -9,14 +9,14 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F59`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F59`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B50-noi-doi-chieu-ban-dich.md` | dòng 36–66 | 36–66 | 694 |
 | 2 | `docs/phieu/P-B50-noi-doi-chieu-ban-dich.md` | dòng 100–119 | 100–119 | 256 |
 | 3 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 139–201 | 139–201 | 159 |
-| 4 | `app/src/app/DocPane.svelte` | dòng 1–126 | 1–126 | 746 |
+| 4 | `app/src/app/DocPane.svelte` | dòng 1–126 | 1–126 | 730 |
 | 5 | `docs/phieu/P-F46-cot-phien-ban-luot-hai.md` | dòng 24–64 | 24–64 | 803 |
 
 ## Mục tiêu
