@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2027-01-01 20:10 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết: số phút viết, mục tiêu theo phút.
-- **Bản sửa của** Không có. Chủ dự án chốt 1/1 20:08, câu 55 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). [đối chiếu mục đích 1/1 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0914-muc-tieu-hanh-trinh.md), MD-346. TL sửa 1/1 theo mô phỏng [#1893](https://github.com/nguyenvanhoang0/Lilikan/pull/1893). TL sửa 1/1 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2030.md). TL sửa 2/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0930.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 1/1 20:08, câu 55 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). [đối chiếu mục đích 1/1 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0914-muc-tieu-hanh-trinh.md), MD-346. TL sửa 1/1 theo mô phỏng [#1893](https://github.com/nguyenvanhoang0/Lilikan/pull/1893). TL sửa 1/1 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2030.md). TL sửa 2/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0930.md). [kiểm định mã nguồn 2/1 9:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/0948.md), mục 1. [đối chiếu mục đích 2/1 11:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/1117-muc-tieu-hanh-trinh.md), MD-424; câu cho TL ở báo cáo duyệt [#1923](https://github.com/nguyenvanhoang0/Lilikan/pull/1923).
 
-- **Làn** D · **Bước** Đợt 5 (trước beta) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Hợp đồng, UI/UX · **Mô phỏng** #1893 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 5 (trước beta) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Hợp đồng, UI/UX · **Mô phỏng** #1893 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-F51](P-F51-muc-tieu-theo-ky.md) đã gộp #1714); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -42,13 +42,16 @@ Sửa bài kiểu đọc hai phút, sửa mười giây, ngồi hai giờ: Hành
 | 4 | Đúng 3 phút; 3 phút 1 giây | — | tính; không tính |
 | 5 | Máy ngủ, đổi đồng hồ, sang ngày khác trong khoảng ngừng | — | như nay |
 | 6 | Đang tắt ghi; kho chỉ đọc | — | ô mờ kèm lý do |
+| 6b | Lõi im lặng lúc mở tab «Hoạt động trên máy này»; lúc tắt ghi; cả lượt đọc lại sau đó cũng im lặng | — | hết hạn chờ thì báo «chưa rõ đã lưu chưa» (`op.timeout`) kèm «Thử lại» cùng `op_id`; công tắc về đúng giá trị đọc được; không ô nào khóa mãi. Nay công tắc nằm ở «tắt», mọi ô khóa, không câu nào báo, trong khi app có thể vẫn đang ghi |
 | 7 | Kho đã dùng từ trước, chưa từng đặt số này | — | dùng 3 phút từ lần mở app sau khi cập nhật, không tính lại dữ liệu cũ |
 | 8 | Sao lưu, phục hồi sang máy khác | — | thay kho hỏng trên cùng máy thì giữ số đã đặt; máy khác hay kho mới thì dùng 3 phút. Số phút đã ghi vẫn về đủ |
 | 9 | Mục tiêu theo phút, số phút hôm nay ở thanh trạng thái | — | tăng đúng theo cách tính mới, không lùi |
+| 9b | Viết liền 55 phút, phiên chưa khép: mục tiêu theo phút ở thanh trạng thái vẫn «0 / 60», trong khi Sản lượng ghi 55 (MD-424) | — | mục tiêu theo phút cộng cả phiên đang mở, cùng hàm với Sản lượng; hai nơi cùng số, khép phiên không nhảy, không lùi. Bỏ câu «Buổi đang viết được cộng sau khi kết thúc.» ở hộp. Mục tiêu theo **phiên** vẫn đợi khép. Ca `an_open_session_reads_the_same_once_it_is_closed` đổi kỳ vọng |
+| 9c | Phút của bản thảo độc lập sau khi hết hạn giữ chi tiết ([P-C44](P-C44-bon-cho-quy-tac-chep-doi-o-loi.md) ca 8b, 8d) | — | vẫn tách được theo bài, vì `act_session_day_scope_totals` còn: hiện số, không để trống; trừ phiên cũ chưa tách phạm vi |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n6_framework/` (bộ ghi phiên, cấu hình) và bộ thử; bộ thử của `m08_journey/` (chỗ dựng `Observation`); `src-tauri/src/journal.rs`, `src-tauri/src/journal/`, `configuration.rs` và bộ thử; `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (`cap_thao_tac_tich_cuc` thành 180 giây; hai số nhỏ nhất, lớn nhất), `docs/phat-trien/sqlite/danh_muc_ma.toml` (một khóa); hai tệp này phiếu cho phép; `app/src/lib/features/journey/` (ca 2b), `app/src/lib/features/settings/` (thành phần của mục «Hoạt động trên máy này» do P-F51 dựng), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/foundation/n6_framework/` (bộ ghi phiên, cấu hình) và bộ thử; bộ thử của `m08_journey/` (chỗ dựng `Observation`); `src-tauri/src/journal.rs`, `src-tauri/src/journal/`, `configuration.rs` và bộ thử; `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (`cap_thao_tac_tich_cuc` thành 180 giây; hai số nhỏ nhất, lớn nhất), `docs/phat-trien/sqlite/danh_muc_ma.toml` (một khóa); hai tệp này phiếu cho phép; `app/src/lib/features/journey/` (ca 2b), `app/src/lib/workspace/`, `app/src/lib/features/settings-general/` (ca 6b), `app/src/lib/features/settings/` (thành phần của mục «Hoạt động trên máy này» do P-F51 dựng), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
 
 ## Hợp đồng
 
@@ -59,6 +62,7 @@ Sửa bài kiểu đọc hai phút, sửa mười giây, ngồi hai giờ: Hành
 - **Lúc đổi có hiệu lực:** đẩy mốc đổi vào kênh ghi như `journal.enabled` của P-F51, để thao tác trước lúc đổi vẫn tính theo số cũ dù tới muộn.
 - Hồ sơ Wiki dùng chung ngưỡng này (`is_active_pair`), như nay.
 - Tăng `rule_version` của nhật ký lên 2 cho phần ghi từ phiếu này, để sau còn phân biệt (17 §6.6).
+- **Ca 6b:** `RecordingSettings.svelte` đang chép tay phần gửi thiết lập của `settings-general/live.ts` mà thiếu hạn chờ ở lượt đọc. Tách phần đọc, ghi có hạn chờ và gửi lại xuống `app/src/lib/workspace/`, hai màn cùng gọi; ca thử giữ câu trả lời rồi tua đồng hồ.
 - Lời giải thích ngắn cạnh ô: số lớn hơn thì lúc đọc lại, nghĩ câu cũng được tính; rời bàn ít phút cũng vậy.
 - Đặc tả 09 và 17 TL đã sửa cùng lượt viết phiếu này.
 

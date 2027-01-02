@@ -25,8 +25,8 @@
 | Bản thảo, nháp | Draft | | Kỹ năng | Skill |
 | Bản dịch | Translation | | Dữ kiện | Fact |
 | Ngôn ngữ gốc, bản gốc | Original | | Tại mốc | At this point |
-| Ý tưởng | Idea | | Cần đối chiếu | Conflict |
-| Ghi chú | Note | | Chưa xác định, không rõ | Unknown |
+| Ý tưởng | Idea | | Cần đối chiếu | Needs checking |
+| Ghi chú | Note | | Chưa xác định | Undecided |
 | Cảnh | Scene | | Mệnh đề | Claim |
 | Cảnh dự kiến | Planned scene | | Gieo, hé lộ | Plant, reveal |
 | Dàn ý | Outline | | Cần xử lý | To review |
@@ -46,4 +46,38 @@
 | Thử lại | Try again | | Kiểm tra (bài viết) | Writing checks |
 | Nhận từ gói, giữ bản ở máy | Use package copy, keep this copy | | Thuật ngữ | Terms |
 
-«Mệnh đề» còn đang xét tên tiếng Việt; đổi thì xét lại «Claim».
+## 3. Từ dễ lẫn
+
+| Việt | Nghĩa | Anh |
+|---|---|---|
+| Mốc (kể), «tại mốc này» | chỗ đứng trong truyện | Point, at this point |
+| Mốc lịch sử, «Các mốc» của bài | bản lưu của bài | Snapshot |
+| Cột mốc (Hành trình viết) | việc đạt được | Milestone |
+| Mốc 0 của lịch | ngày bắt đầu đếm | Day zero |
+| Neo | chỗ gắn vào chữ | Anchor |
+| Chưa xác định | tác giả chưa quyết | Undecided |
+| Chưa rõ | không biết bắt đầu hay kết thúc | Unknown |
+| Cần đối chiếu | hai điều chưa khớp, cần xem | Needs checking |
+| Xung đột (đáp án, định danh) | hai bên trái nhau | Conflict |
+| Đối chiếu bản dịch | xem hai bản cạnh nhau | Compare translation |
+| Hành trình viết | tên màn | Writing journal |
+| Nhật ký | bản ghi việc đã làm, ở Cài đặt và sao lưu | Activity log |
+| Xóa | mất hẳn | Delete |
+| Gỡ | bỏ liên kết, còn cả hai bên | Remove |
+| Bỏ (lựa chọn, dấu) | thôi chọn | Clear |
+| Công cụ, tính năng | một mục trong Bộ công cụ | Tool, feature |
+| Đoạn | đoạn văn | Paragraph |
+| Đoạn khớp, đoạn trích | kết quả tìm, nguồn trích | Match, passage |
+| Trạng thái | của Chương, bài, việc | Status |
+| Tình trạng | của nhân vật tại một mốc | State |
+| Bậc, hệ bậc | của nhân vật | Rank, rank system |
+| Đáp án | của mệnh đề | Answer |
+| Đề xuất | chờ tác giả duyệt | Suggestion |
+| Bản riêng | bản chép sửa được | Own copy |
+| Góc nhìn | người kể | Point of view |
+| Gói ngữ cảnh | gói chữ gửi cho AI | Context pack |
+| Phạm vi | nơi áp dụng, nơi tìm | Scope |
+
+Từ chung chưa có ở đây: người dịch thêm một hàng **ngay trong PR**, lấy `main` và so bảng này trước khi xin duyệt. Hai bên chọn khác nhau thì theo từ đã vào `main`.
+
+«Mệnh đề» là «Claim» (chủ dự án chốt 2/1 11:16). Các từ còn lại do TL đề xuất, chủ dự án đổi được.
