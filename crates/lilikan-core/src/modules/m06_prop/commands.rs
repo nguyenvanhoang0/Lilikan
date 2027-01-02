@@ -379,6 +379,49 @@ pub fn prop_question_set(
     })
 }
 
+/// Yêu cầu đổi điểm bắt đầu.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PropStartSetReq {
+    /// Ngữ cảnh chính của Truyện.
+    pub context_id: ContextId,
+    /// ID mệnh đề.
+    pub proposition_id: Uuid,
+    /// Chỗ bắt đầu bên gọi đang thấy.
+    pub seen: PropPlace,
+    /// Chỗ bắt đầu mới.
+    pub place: PropPlace,
+}
+
+/// Kết quả đổi điểm bắt đầu.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PropStartSetRes {
+    /// ID mệnh đề.
+    pub proposition_id: Uuid,
+}
+
+/// Đổi điểm bắt đầu. Không có `op_id`: gửi lại cho cùng kết quả. Lỗi như `set_proposition_start`.
+pub fn prop_start_set(
+    vault: &Vault,
+    timeline: &impl for<'a> TimelineProvider<Transaction<'a>>,
+    req: PropStartSetReq,
+    now: UtcMs,
+) -> Result<PropStartSetRes, AppError> {
+    prop::set_proposition_start(
+        vault,
+        timeline,
+        req.context_id,
+        req.proposition_id,
+        req.seen.parse("seen")?,
+        req.place.parse("start")?,
+        now,
+    )?;
+    Ok(PropStartSetRes {
+        proposition_id: req.proposition_id,
+    })
+}
+
 /// Yêu cầu sửa ghi chú.
 #[derive(Serialize, Deserialize, TS)]
 #[ts(export)]

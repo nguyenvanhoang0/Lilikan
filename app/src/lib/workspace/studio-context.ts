@@ -2,6 +2,7 @@
 // `features/*/register.ts` rồi đọc ở đây, không thêm trường vào `FeatureViewProps`.
 import type { Editor } from "@tiptap/core";
 import { getContext, setContext } from "svelte";
+import type { OpenedScene } from "../shell/registry";
 import type { AppError } from "../types/gen/AppError";
 import type { Chapter } from "../types/gen/Chapter";
 import type { DocTarget } from "../types/gen/DocTarget";
@@ -37,6 +38,12 @@ export interface StudioContext {
   save: () => Promise<string>;
   // Cho thấy Doc trên màn, mở nó khi chưa khung nào giữ. `false`: không mở được, chỗ cũ giữ nguyên.
   show: (doc: DocTarget) => Promise<boolean>;
+  // Như `show`, kèm tô và cuộn tới đoạn của một cảnh khi có. Đầu dải tab có nút về tab đang đứng, mang nhãn `back`.
+  openScene: (
+    doc: DocTarget,
+    scene: OpenedScene | null,
+    back: string,
+  ) => Promise<boolean>;
 }
 
 const STUDIO = Symbol("studio");

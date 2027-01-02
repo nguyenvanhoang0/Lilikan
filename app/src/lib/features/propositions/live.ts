@@ -6,6 +6,7 @@ import { t } from "../../i18n/translate";
 import type { ChapterId } from "../../types/gen/ChapterId";
 import type { ContextId } from "../../types/gen/ContextId";
 import type { PropClosingRecord } from "../../types/gen/PropClosingRecord";
+import type { PropProposition } from "../../types/gen/PropProposition";
 import type { PropReadingPlace } from "../../types/gen/PropReadingPlace";
 import type { PropTurn } from "../../types/gen/PropTurn";
 import type { StoryId } from "../../types/gen/StoryId";
@@ -14,6 +15,7 @@ import type { WikiProfileListItem } from "../../types/gen/WikiProfileListItem";
 import {
   closingOf,
   detailView,
+  flashbacksOf,
   listView,
   placeKey,
   scenesOf,
@@ -30,6 +32,7 @@ import type {
 
 export type PropositionSource = Pick<
   AppCommands,
+  | "calSceneTimeList"
   | "features"
   | "libStoryGet"
   | "propClosingGet"
@@ -52,6 +55,8 @@ export interface Opened {
   readonly closings: Map<string, PropClosingRecord | null>;
   // Lượt của mệnh đề đang mở như lõi trả, để gửi lại khi dời chỗ.
   readonly turns: Map<string, PropTurn>;
+  // Mệnh đề như lõi trả: vai của từng người và chỗ bắt đầu đang lưu, để gửi lại khi Hoàn tác.
+  readonly stored: ReadonlyMap<string, PropProposition>;
 }
 
 const WORDS: PlaceWords = {
@@ -90,6 +95,38 @@ async function readProfiles(
 
 const CHARACTER = "character";
 
+// Số cảnh nhiều nhất mỗi lượt đọc giờ của `cal_scene_time_list`.
+const TIME_PAGE = 500;
+
+// Giờ của cảnh chỉ để nhận ra cảnh hồi tưởng, nên đọc lỗi thì coi như chưa có giờ.
+async function readTimes(
+  app: PropositionSource,
+  context_id: ContextId,
+  chapters: readonly TlNarrativeChapter[],
+): Promise<ReadonlyMap<string, number>> {
+  const ids = chapters.flatMap(({ scenes }) =>
+    scenes.map(({ scene_id }) => scene_id),
+  );
+  const pages: string[][] = [];
+  for (let from = 0; from < ids.length; from += TIME_PAGE)
+    pages.push(ids.slice(from, from + TIME_PAGE));
+  const read = await Promise.all(
+    pages.map((scene_ids) =>
+      app.calSceneTimeList({ context_id, scene_ids }).then(
+        ({ times }) => times,
+        () => [],
+      ),
+    ),
+  );
+  return new Map(
+    read
+      .flat()
+      .flatMap(({ scene_id, axis_world_min }) =>
+        axis_world_min === null ? [] : [[scene_id, axis_world_min] as const],
+      ),
+  );
+}
+
 export async function readBoard(
   app: PropositionSource,
   story: StoryId,
@@ -115,7 +152,19 @@ export async function readBoard(
     ]),
     ...turns.turns.map(({ place }) => placeKey(place)),
   ]);
-  const scenes = scenesOf(narrative.chapters, byChapter, used, WORDS);
+  const scenes = scenesOf(
+    narrative.chapters,
+    byChapter,
+    used,
+    WORDS,
+    flashbacksOf(
+      narrative.chapters,
+      // Chỉ bảng của một mệnh đề mới mang dấu hồi tưởng.
+      openId === null
+        ? new Map()
+        : await readTimes(app, context_id, narrative.chapters),
+    ),
+  );
   const order = new Map(
     narrative.chapters.map((chapter, index) => [
       chapter.chapter_id,
@@ -143,11 +192,17 @@ export async function readBoard(
         .map(person),
       scenes,
       propositions: list.propositions.map((item, index) =>
-        listView(item, index, order),
+        listView(item, index, order, byChapter),
       ),
     },
     closings: new Map(),
     turns: new Map(),
+    stored: new Map(
+      list.propositions.map(({ proposition }) => [
+        proposition.proposition_id,
+        proposition,
+      ]),
+    ),
   };
 }
 

@@ -1,12 +1,14 @@
 <!-- Tab Mệnh đề (phiếu P-E21; A8 mục 1, 2, 4): danh sách có câu lọc, mở một mệnh đề ra bảng người × lượt. -->
 <script lang="ts">
-  import { tick, untrack } from "svelte";
+  import { onDestroy, tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
   import type { ViewState } from "../../shell/view-state";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import { askAboutForm } from "../../workspace/pending-form.svelte";
+  import { Drafts } from "./drafts.svelte";
   import NewPropositionDialog from "./NewPropositionDialog.svelte";
   import PropositionDetail from "./PropositionDetail.svelte";
   import PropositionList from "./PropositionList.svelte";
@@ -24,7 +26,7 @@
     type LiveActions,
     type PropositionFields,
     type SortKey,
-    type TurnFields,
+    type TurnEntry,
   } from "./propositions";
 
   interface Props {
@@ -34,14 +36,16 @@
     byChapter: boolean;
     // Cảnh đang viết, để đoán chỗ bắt đầu của mệnh đề mới.
     currentSceneId: string;
+    // Như trên, nhưng trống khi không mở từ bài đang viết.
+    writingSceneId?: string;
     // Mở thẳng một mệnh đề.
     initialId: string | null;
     // Trả về ID vừa tạo.
     oncreate: (fields: PropositionFields) => Promise<string>;
-    onaddturn: (id: string, fields: TurnFields) => Promise<string>;
+    onaddturn: (id: string, entry: TurnEntry) => Promise<string>;
     onremoveturn: (id: string, turnId: string) => unknown;
     onswitchturn: (id: string, turnId: string, on: boolean) => void;
-    onsetfinal: (id: string, answerId: string, answer: string) => void;
+    onsetfinal: (id: string, answerId: string, final: boolean) => void;
     suggestClosing: (
       id: string,
       place: ClosingPlace,
@@ -71,6 +75,7 @@
     situation,
     byChapter,
     currentSceneId,
+    writingSceneId = "",
     initialId,
     oncreate,
     onaddturn,
@@ -115,6 +120,9 @@
   let dialogKey = $state(0);
   let dialogOpen = $state(false);
 
+  const drafts = new Drafts(() => void returnFocus("heading"));
+  onDestroy(() => drafts.forgetDropped());
+
   $effect(() => {
     const id = openId;
     untrack(() => onopened?.(id));
@@ -154,6 +162,15 @@
   }
 
   const writable = $derived(canWrite(situation));
+  // Hộp đã đóng mà còn nháp thì đổi màn hay đóng app vẫn phải hỏi; hộp đang mở tự hỏi.
+  askAboutForm({
+    open: () => writable,
+    dirty: () =>
+      drafts.isLeft(
+        board.propositions.map(({ proposition_id }) => proposition_id),
+      ),
+    discard: () => drafts.clear(),
+  });
   const loading = $derived(situation === "loading");
   const opened = $derived(
     board.propositions.find(({ proposition_id }) => proposition_id === openId),
@@ -204,6 +221,12 @@
     if (target) scroller()?.scrollTo({ top: target.scroll });
     if (opener) opener.focus({ preventScroll: true });
     else focusHeading();
+  }
+
+  // Hàng vừa cất mất cùng nút ⋯ của nó.
+  async function archiveRow(id: string): Promise<void> {
+    if (!(await actions?.archive(id))) return;
+    await returnFocus("heading");
   }
 
   function openDialog(): void {
@@ -265,21 +288,25 @@
           {byChapter}
           {writable}
           {markedTurn}
-          onaddturn={(fields: TurnFields) =>
-            onaddturn(opened.proposition_id, fields)}
+          {writingSceneId}
+          readingChapter={reading === "" ? null : Number(reading)}
+          onaddturn={(entry: TurnEntry) =>
+            onaddturn(opened.proposition_id, entry)}
           onremoveturn={(turnId: string) =>
             onremoveturn(opened.proposition_id, turnId)}
           onswitchturn={(turnId: string, on: boolean) =>
             onswitchturn(opened.proposition_id, turnId, on)}
-          onsetfinal={(answerId: string, answer: string) =>
-            onsetfinal(opened.proposition_id, answerId, answer)}
+          onsetfinal={(answerId: string, final: boolean) =>
+            onsetfinal(opened.proposition_id, answerId, final)}
           suggestClosing={(place: ClosingPlace, options: ClosingOptions) =>
             suggestClosing(opened.proposition_id, place, options)}
           onclose={(place: ClosingPlace, kind: ClosingKind) =>
             onclose(opened.proposition_id, place, kind)}
           onreopen={() => onreopen(opened.proposition_id)}
           onkeepclosed={() => onkeepclosed(opened.proposition_id)}
+          {drafts}
           {actions}
+          onarchive={() => void close()}
         />
       {/key}
     {:else}
@@ -323,6 +350,9 @@
         {onreading}
         onopen={(id: string, key: string, turnId: string | null) =>
           void open(id, key, turnId)}
+        onarchive={actions && writable
+          ? (id: string) => void archiveRow(id)
+          : undefined}
       />
     {/if}
   {/if}

@@ -285,6 +285,8 @@ export interface SampleOptions {
   readonly timelineHidden?: boolean;
   // Tính năng Mệnh đề đang tắt.
   readonly propositionsOff?: boolean;
+  // Giờ của cảnh dạng `<ID cảnh>:<phút>`, cách nhau bằng dấu phẩy.
+  readonly sceneTimes?: string;
   // `idea.quick` tắt (phiếu P-E29).
   readonly ideasOff?: boolean;
   // Số Chương có số của Truyện đầu, khi cần nhiều hơn bộ mẫu.
@@ -508,6 +510,7 @@ export function sampleOptionsFor(search: string): SampleOptions {
     timelineOff: ["off", "hidden"].includes(params.get("timeline") ?? ""),
     timelineHidden: params.get("timeline") === "hidden",
     propositionsOff: params.get("propositions") === "off",
+    sceneTimes: params.get("scene-times") ?? "",
     ideasOff: params.get("ideas") === "off",
     chapters: Number(params.get("chapters") ?? 0),
     terms:
@@ -1513,6 +1516,28 @@ export function sampleCommands(
     ...ideas,
     ...scenes,
     ...propositions.commands,
+    calSceneTimeList: ({ scene_ids }) =>
+      libraryRead(() => {
+        const times = new Map(
+          (options.sceneTimes ?? "").split(",").map((pair) => {
+            const [id, minute] = pair.split(":");
+            return [id, Number(minute)] as const;
+          }),
+        );
+        return {
+          times: scene_ids.map((scene_id) => ({
+            scene_id,
+            saved: null,
+            end_world_min: null,
+            end_length_min: null,
+            axis_world_min: times.get(scene_id) ?? null,
+            end_inferred: false,
+            end_before_start: false,
+            next_scene_id: null,
+            end_reason: null,
+          })),
+        };
+      }),
     ...wiki.commands,
     ...sampleArchive({
       state: archive,

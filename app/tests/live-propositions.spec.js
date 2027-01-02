@@ -87,15 +87,7 @@ async function addTurn(page, answer) {
     .first()
     .click();
   await page.keyboard.press("Escape");
-  await dialog(page)
-    .getByRole("button", { name: /^Người nghe|^Người nhận/ })
-    .click();
-  await page
-    .locator(".floating:popover-open [data-picker-option]")
-    .filter({ hasText: "Độc giả" })
-    .click();
-  await page.keyboard.press("Escape");
-  await dialog(page).getByRole("radio", { name: "Tin", exact: true }).click();
+  // Độc giả và phản ứng «Tin» đã chọn sẵn (P-F34).
   const box = dialog(page).getByRole("combobox", {
     name: "Đáp án",
     exact: true,
@@ -194,10 +186,14 @@ test("the final answer and closing go back to what they were", async ({
   await openTab(page);
   await create(page, "Ai mở cổng?", ["Lan", "Dũng"], ["Lan"]);
   const truth = view(page).locator("[data-truth]");
-  await truth.getByRole("radio", { name: "Dũng" }).click();
+  const final = (name) =>
+    view(page).getByRole("checkbox", { name: `Đáp án cuối: ${name}` });
+  await final("Lan").click();
+  await expect(truth.locator("b")).toHaveText("Tác giả chưa chọn");
+  await final("Dũng").click();
   await expect(truth.locator("b")).toHaveText("Dũng");
   await undo(page);
-  await expect(truth.locator("b")).toHaveText("Lan");
+  await expect(truth.locator("b")).toHaveText("Tác giả chưa chọn");
   const closing = view(page).locator("[data-closing]");
   await closing.getByRole("button", { name: /bỏ ngỏ/i }).click();
   await expect(closing.locator("[data-closed]")).toBeVisible();
@@ -617,9 +613,8 @@ test("a place before the start says where the question begins", async ({
   await expect(dialog(page).locator("[data-before-start]")).toHaveCount(0);
   await pick(page, dialog(page), "Cảnh", /^Chương 2/);
   await expect(dialog(page).locator("[data-before-start]")).toHaveText(
-    "Câu hỏi này bắt đầu ở Chương 3.",
+    "Câu hỏi này đang bắt đầu ở Chương 3. Lưu thì nó bắt đầu từ Chương 2.",
   );
-  await expect(dialog(page).locator("footer .primary")).toBeDisabled();
 });
 
 test("the last answer can go, and one can be added again", async ({ page }) => {
@@ -1042,15 +1037,12 @@ test("leaving while a write runs reports it once", async ({ page }) => {
   const sample = await ipc(page);
   const before = (await calls(page, "propAnswerFinalSet")).length;
   await sample.hold("propAnswerFinalSet", before + 1);
-  await view(page)
-    .locator("[data-truth]")
-    .getByRole("radio", { name: "Dũng" })
-    .click();
+  await view(page).getByRole("checkbox", { name: "Đáp án cuối: Dũng" }).click();
   await page.evaluate(() => (window.location.hash = "#/library"));
   await expect(view(page)).toHaveCount(0);
   await expect(toast(page)).toHaveCount(0);
   await sample.release("propAnswerFinalSet", before + 1);
-  await expect(toast(page)).toContainText("Đáp án cuối nay là Dũng");
+  await expect(toast(page)).toContainText("Đáp án cuối nay là Lan, Dũng");
 });
 
 test("a closing place that was archived can be chosen again", async ({
@@ -1405,10 +1397,7 @@ test("writing one question does not read the closing of every other one again", 
   await expect(view(page).locator("[data-closed]")).toBeVisible();
   const before = (await asked()).length;
   // Đổi đáp án cuối: chỉ mệnh đề này có thể phải mở lại.
-  await view(page)
-    .locator("[data-truth]")
-    .getByRole("radio", { name: "Mèo" })
-    .click();
+  await view(page).getByRole("checkbox", { name: "Đáp án cuối: Mèo" }).click();
   await expect(view(page).locator("[data-reopen-notice]")).toBeVisible();
   await button(view(page), "Giữ đóng").click();
   await expect(view(page).locator("[data-reopen-notice]")).toHaveCount(0);

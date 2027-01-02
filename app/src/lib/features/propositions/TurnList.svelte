@@ -2,10 +2,14 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { t } from "../../i18n/translate";
+  import Button from "../../ui/basic/Button.svelte";
   import Switch from "../../ui/basic/Switch.svelte";
+  import type { MenuItem } from "../../ui/overlay/menu";
+  import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import {
     columnName,
     implicationText,
+    pairText,
     placeLabel,
     placeTitle,
     reactionTexts,
@@ -14,6 +18,8 @@
   } from "./labels";
   import {
     isCounted,
+    neighbourTurn,
+    wholeChapterTurns,
     type Board,
     type Column,
     type PropositionView,
@@ -29,6 +35,11 @@
     onswitchturn: (turnId: string, on: boolean) => void;
     onremoveturn: (turnId: string) => void;
     onplace?: (turnId: string) => void;
+    // Mở cảnh của lượt ở khung viết.
+    onopenscene?: (sceneId: string) => void;
+    // «Sửa lượt…»; `pick` mở hộp ở ô cảnh, cho việc còn gắn cả Chương.
+    onedit?: (turnId: string, pick: boolean) => void;
+    onstep?: (turnId: string, by: -1 | 1) => void;
     add: Snippet;
   }
 
@@ -42,8 +53,38 @@
     onswitchturn,
     onremoveturn,
     onplace,
+    onopenscene,
+    onedit,
+    onstep,
     add,
   }: Props = $props();
+
+  const list = $derived(proposition.turns);
+  const whole = $derived(
+    onedit ? wholeChapterTurns(proposition, board.scenes) : [],
+  );
+
+  // Việc kế bên thuộc cảnh khác mà Timeline tắt thì nút mờ, kèm lý do.
+  function step(turnId: string, by: -1 | 1, label: string): MenuItem {
+    const { turn, barrier } = neighbourTurn(list, turnId, by);
+    return {
+      id: by < 0 ? "up" : "down",
+      label,
+      disabled: turn === null,
+      ...(barrier && { detail: t("propositions.turn.step_barrier") }),
+    };
+  }
+
+  const menuOf = (turnId: string): readonly MenuItem[] => [
+    { id: "edit", label: t("propositions.turn.edit") },
+    step(turnId, -1, t("propositions.turn.up")),
+    step(turnId, 1, t("propositions.turn.down")),
+  ];
+
+  function pick(turnId: string, item: string): void {
+    if (item === "edit") onedit?.(turnId, false);
+    else onstep?.(turnId, item === "up" ? -1 : 1);
+  }
 
   const id = $props.id();
   const turns = $derived(columns.filter(({ turn }) => turn !== null));
@@ -66,6 +107,22 @@
       ? t("propositions.turn.count", { on, total: turns.length })
       : t("propositions.turn.none")}
   </p>
+  {#each whole as { scene, turns: waiting } (scene.scene_id)}
+    <p data-whole-turns>
+      <span>
+        {t("propositions.turn.whole", {
+          count: waiting.length,
+          chapter: placeLabel(scene, true),
+        })}
+      </span>
+      <span aria-hidden="true">·</span>
+      <Button
+        label={t("propositions.turn.whole_pick")}
+        disabled={!writable}
+        onclick={() => onedit?.(waiting[0].turn_id, true)}
+      />
+    </p>
+  {/each}
   {#if fixed}
     <p id={`${id}-fixed`} data-fixed-reason>{t("propositions.turn.fixed")}</p>
   {/if}
@@ -74,6 +131,8 @@
       {@const { turn } = column}
       {#if turn}
         {@const locked = !proposition.switchable.includes(turn.turn_id)}
+        {@const { scene } = column}
+        {@const pair = pairText(board, proposition, turn, byChapter)}
         <li
           data-turn={turn.turn_id}
           class:off={!isCounted(column)}
@@ -96,13 +155,26 @@
             <small
               title={column.scene ? placeTitle(column.scene, byChapter) : ""}
             >
-              {placeLabel(column.scene, byChapter)} · {columnName(
-                column,
-                index,
-              )}
+              {#if onopenscene && scene}
+                <button
+                  type="button"
+                  class="place"
+                  data-open-scene
+                  title={t("propositions.turn.open_scene", {
+                    place: placeTitle(scene, byChapter),
+                  })}
+                  onclick={() => onopenscene(scene.scene_id)}
+                >
+                  {placeLabel(scene, byChapter)}
+                </button>
+              {:else}
+                {placeLabel(scene, byChapter)}
+              {/if}
+              · {columnName(column, index)}
             </small>
             <span>{turnText(board, proposition, turn)}</span>
             {#if turn.quote}<q>{turn.quote}</q>{/if}
+            {#if pair}<span class="implies" data-pair>{pair}</span>{/if}
             {#if turn.implication}
               <span class="implies">{implicationText(board, turn)}</span>
             {/if}
@@ -133,6 +205,18 @@
               </button>
             {/if}
           </div>
+          {#if onedit}
+            <span class:locked={!writable} inert={!writable} data-turn-menu>
+              <MenuButton
+                items={menuOf(turn.turn_id)}
+                label={t("propositions.turn.more", { no: index + 1 })}
+                variant="quiet"
+                onselect={(item: string) => pick(turn.turn_id, item)}
+              >
+                <span aria-hidden="true">⋯</span>
+              </MenuButton>
+            </span>
+          {/if}
           {#if proposition.removable.includes(turn.turn_id)}
             <button
               type="button"
@@ -201,12 +285,19 @@
 
   [data-turn] {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
     gap: var(--space-2);
     padding: var(--space-2) var(--space-1);
     border-block-start: var(--border-width) solid var(--color-line);
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
+  }
+
+  [data-whole-turns] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
   }
 
   [data-turn].current {
@@ -260,6 +351,12 @@
   .statement {
     background: var(--color-bg);
     font-weight: var(--font-weight-medium);
+  }
+
+  small .place {
+    min-block-size: 0;
+    text-align: start;
+    text-decoration: underline;
   }
 
   .place {

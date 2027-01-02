@@ -75,9 +75,9 @@ Chương 3 tạo «Ai giết ông Bảy?» với hai nghi phạm. Chương 14 ng
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính (trừ hàng 9, 15, 15b và «Trước truyện» ở hàng 12: chờ phiếu khác)
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -92,4 +92,17 @@ Mệnh đề lồng, phụ thuộc.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 4/4. Xong hàng 1 đến 8, 10 đến 14. **Để lại** đúng như Hợp đồng: hàng 9 (P-E38), 15 và 15b (P-K56, lệnh trả tên câu hỏi là của phiếu đó), «Trước truyện» ở hàng 12 (P-E51).
+- **Điểm nối:** `live-writes.ts` là các lượt ghi mới; `together` chạy nhiều lượt ghi thành một Hoàn tác, lỗi thì gỡ ngược. `TurnDialog.svelte` dùng cho cả thêm và sửa. Trường theo loại ở `kindFields`. Lệnh mới `prop_start_set` (không `op_id`), P-E51 dùng lại. `StudioContext.openScene` mở cảnh, tô đoạn, có nút «← Về Mệnh đề» đầu dải tab.
+- **Chạm PR đang mở:** #2012 (P-U14), #2016 (P-G54), #2037 (P-E51) ở `features/propositions/`. `drafts.svelte.ts`, `DraftNotice.svelte` chép từ #2012, bỏ hai ngăn của hộp Thêm mệnh đề và Chọn chỗ, thêm ngăn `edit` theo từng lượt: bên gộp sau giữ cả hai.
+- **Sửa kèm:** Timeline tắt mà câu hỏi bắt đầu ở một cảnh thì trang ghi «Bắt đầu ở Ngụ ý từ mệnh đề khác»; nay ghi Chương.
+- **Chỗ lệch bản sao:** ô vuông thay nút «Đổi đáp án cuối»; «+ Ai biết điều này?» chiếm cả hàng vì cột tên 170 px không đủ chữ; «Loại khác» là dropdown; chỗ bị chặn ở hàng 13c không mờ trong `Dropdown` mà có dòng lý do và khóa nút; A8 dòng 117 còn ghi lượt tự chuyển sang cảnh đầu.
+- **Ngoài Phạm vi sửa:** `workspace/studio-context.ts` (hàm mở cảnh), `tools/ci_scope.sh` một dòng cho tệp mẫu.
+- **Kiểm:** KIEM
+- **Đọc ngoài mục lục:** `m06_prop/start.rs`, `turn_types.rs`, `read.rs`, `commands/answers.rs` (chữ ký và luật trường), `scene-book.svelte.ts` (cách tô đoạn).
+- **Tiêu hao:** một phiên; không đọc được % hạn mức.
+
+**Câu hỏi cho TL:**
+
+1. Hàng 12: lõi không giữ liên hệ giữa hai lượt, nên «kể ở Chương 22» nhận ra bằng nội dung giống nhau. Giữ vậy, hay cần một cột ở lõi?
+2. Phiếu cho sẵn câu hệ quả của «Chứng kiến», «Giả vờ». Sáu câu còn lại tôi viết theo luật lõi (`propositions.kind_hint.*`): cần duyệt chữ.

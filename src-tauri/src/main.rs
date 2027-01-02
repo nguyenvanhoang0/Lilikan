@@ -282,6 +282,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         proposition::prop_get,
         proposition::prop_create,
         proposition::prop_question_set,
+        proposition::prop_start_set,
         proposition::prop_note_set,
         proposition::prop_archive,
         proposition::prop_restore,

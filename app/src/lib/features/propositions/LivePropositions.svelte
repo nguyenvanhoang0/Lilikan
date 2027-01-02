@@ -32,17 +32,19 @@
   } from "./live";
   import {
     closingPlaceOf,
-    contentOf,
     isLost,
     movedTo,
     placeOf,
     suggestionOf,
   } from "./live-map";
-  import { closingPlaceLabel, placeLabel } from "./labels";
+  import { closingPlaceLabel, finalText, placeLabel } from "./labels";
+  import { duplicateOf, liveWrites } from "./live-writes";
   import PropositionsTab from "./PropositionsTab.svelte";
   import { rememberedView, rememberView } from "./view-memory";
   import {
     DuplicateQuestion,
+    finalsWith,
+    isBeforeStart,
     NO_FILTERS,
     READER,
     type Board,
@@ -57,7 +59,6 @@
     type PropositionFields,
     type PropositionView,
     type ReopenReason,
-    type TurnFields,
   } from "./propositions";
 
   interface Props {
@@ -401,8 +402,8 @@
         question: fields.question,
         note: fields.note ?? "",
         start: sentPlace(fields.start_scene_id),
-        answers: fields.answers.map(({ text, is_final }) => ({
-          text,
+        answers: fields.answers.map(({ text, is_final, profile_id }) => ({
+          ...(profile_id === undefined ? { text } : { profile_id }),
           is_final,
         })),
         participants: [
@@ -418,16 +419,10 @@
         first_turn: null,
       });
     }).catch(async (cause: unknown) => {
-      // `detail` là mệnh đề đã có, trừ khi lõi nói về chính lượt vừa gửi.
-      if (
-        !isAppError(cause) ||
-        cause.code !== "conflict.state" ||
-        !cause.detail ||
-        cause.detail === sent
-      )
-        throw cause;
+      const same = duplicateOf(cause, sent);
+      if (same === null) throw cause;
       await load();
-      throw new DuplicateQuestion(cause.detail);
+      throw new DuplicateQuestion(same);
     });
     undoable(
       t("propositions.toast.created", { question: fields.question }),
@@ -436,23 +431,6 @@
     openId = proposition_id;
     await load();
     return proposition_id;
-  }
-
-  async function addTurn(id: string, fields: TurnFields): Promise<string> {
-    const target = keyOf(id);
-    const { turn_id } = await send([id, fields], (op_id) =>
-      app.propTurnCreate({
-        op_id,
-        ...target,
-        turn: contentOf(fields, sentPlace(fields.scene_id)),
-      }),
-    );
-    undoable(
-      t("propositions.toast.turn_added", { place: placeName(fields.scene_id) }),
-      (op_id) => app.propTurnRemove({ op_id, ...target, turn_id }),
-    );
-    await load();
-    return turn_id;
   }
 
   function removeTurn(id: string, turn_id: string): Promise<void> {
@@ -489,20 +467,81 @@
     );
   }
 
-  function setFinal(id: string, answerId: string, answer: string): void {
+  // Bấm nhanh hai ô: lượt sau tính trên tập của lượt trước, nên gửi lần lượt như công tắc.
+  function setFinal(id: string, answerId: string, final: boolean): void {
     const target = keyOf(id);
-    const before =
-      detail?.answers.flatMap(({ answer_id, is_final }) =>
+    switching = switching.then(async () => {
+      const answers = detail?.answers ?? [];
+      const before = answers.flatMap(({ answer_id, is_final }) =>
         is_final ? [answer_id] : [],
-      ) ?? [];
-    void act(
-      (op_id) =>
-        app.propAnswerFinalSet({ op_id, ...target, answer_ids: [answerId] }),
-      () =>
-        undoable(t("propositions.toast.final", { answer }), (op_id) =>
-          app.propAnswerFinalSet({ op_id, ...target, answer_ids: before }),
-        ),
+      );
+      const answer_ids = [...finalsWith(answers, answerId, final)];
+      await act(
+        (op_id) => app.propAnswerFinalSet({ op_id, ...target, answer_ids }),
+        () =>
+          undoable(finalText(answers, answer_ids), (op_id) =>
+            app.propAnswerFinalSet({ op_id, ...target, answer_ids: before }),
+          ),
+      );
+    });
+  }
+
+  async function archive(id: string): Promise<boolean> {
+    const target = keyOf(id);
+    const question =
+      board.propositions.find(({ proposition_id }) => proposition_id === id)
+        ?.question ?? "";
+    let archived = false;
+    await act(
+      (op_id) => app.propArchive({ op_id, ...target }),
+      () => {
+        archived = true;
+        undoable(t("propositions.toast.archived", { question }), (op_id) =>
+          app.propRestore({ op_id, ...target }),
+        );
+      },
     );
+    return archived;
+  }
+
+  // Chỗ của cảnh đọc lúc bấm, vì bài có thể vừa đổi từ khi màn này đọc.
+  async function openScene(sceneId: string): Promise<void> {
+    const { chapters, context_id } = current();
+    const at = placeOf(sceneId, chapters);
+    if (!studio || story === null || !at?.chapter_id) return;
+    const { chapter_id, scene_id } = at;
+    const back = t("propositions.back_from_scene");
+    try {
+      if (scene_id !== null) {
+        const { scenes } = await app.tlChapterScenesGet({
+          context_id,
+          chapter_id,
+        });
+        const part = scenes
+          .find((scene) => scene.scene_id === scene_id)
+          ?.parts.find(({ place }) => place !== null);
+        if (part) {
+          const doc = { context_id, doc_id: part.doc_id };
+          await studio.openScene(doc, { chapter_id, scene_id }, back);
+          return;
+        }
+      }
+      const { chapters: docs } = await app.libChapterList({
+        story_id: story as StoryId,
+        context_id,
+        scope: "story",
+        volume_id: null,
+      });
+      const doc_id = docs.find(
+        (chapter) => chapter.chapter_id === chapter_id,
+      )?.doc_id;
+      if (!doc_id) return;
+      await studio.openScene({ context_id, doc_id }, null, back);
+      if (scene_id !== null)
+        showToast({ message: t("propositions.scene_unplaced") });
+    } catch (cause) {
+      notify({ message: message(cause) });
+    }
   }
 
   async function saveNote(id: string, note: string): Promise<void> {
@@ -596,22 +635,16 @@
     );
   }
 
-  async function addAnswer(id: string, text: string): Promise<void> {
-    const target = keyOf(id);
-    const { answer_id } = await send([id, "answer", text], (op_id) =>
-      app.propAnswerAdd({ op_id, ...target, text }),
-    );
-    undoable(t("propositions.toast.answer_added", { answer: text }), (op_id) =>
-      app.propAnswerRemove({ op_id, ...target, answer_id }),
-    );
-    await load();
-  }
-
   function removeAnswer(id: string, answer_id: string): void {
     const target = keyOf(id);
     const answers = detail?.answers ?? [];
     const old = answers.find((answer) => answer.answer_id === answer_id);
     if (!old) return;
+    // Hồ sơ đã đổi tên thì đáp án về bằng chữ cũ, vì lõi luôn lấy tên hiện nay của hồ sơ.
+    const linked = board.profiles.find(
+      ({ id: profile, name }) =>
+        profile === old.profile_id && name === old.text,
+    );
     const finals = answers.flatMap((answer) =>
       answer.is_final && answer !== old ? [answer.answer_id] : [],
     );
@@ -633,7 +666,7 @@
             const added = await app.propAnswerAdd({
               op_id,
               ...target,
-              text: old.text,
+              ...(linked ? { profile_id: linked.id } : { text: old.text }),
             });
             if (old.is_final)
               await app.propAnswerFinalSet({
@@ -680,13 +713,35 @@
     return copy.profile_id;
   }
 
+  const { addTurn, ...writes } = liveWrites({
+    app,
+    current,
+    load,
+    noticeOff,
+    keyOf,
+    placeName,
+    sentPlace,
+    send,
+    undoable,
+    isEarly: (id, sceneId) => {
+      const start = board.propositions.find(
+        ({ proposition_id }) => proposition_id === id,
+      )?.start_scene_id;
+      return (
+        start !== undefined &&
+        isBeforeStart(board.scenes, sceneId, start, byChapter)
+      );
+    },
+  });
   const actions: LiveActions = {
+    ...writes,
     saveNote,
     moveTurn,
     putAway,
-    addAnswer,
     removeAnswer,
     copyProfile,
+    archive,
+    ...(studio && { openScene: (id: string) => void openScene(id) }),
   };
 
   // ---------- điểm kết thúc ----------
@@ -773,6 +828,7 @@
       {situation}
       {byChapter}
       currentSceneId={startPlace ?? ""}
+      writingSceneId={writingChapter ? (startPlace ?? "") : ""}
       {initialId}
       {onopened}
       {onfilter}

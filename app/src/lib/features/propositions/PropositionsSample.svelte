@@ -6,14 +6,15 @@
   import type { FeatureViewProps } from "../../shell/registry";
   import { showToast } from "../../shell/toast";
   import { viewState } from "../../shell/view-state";
-  import { closingPlaceLabel, placeLabel } from "./labels";
-  import type {
-    ClosingKind,
-    ClosingOptions,
-    ClosingPlace,
-    FocusReturn,
-    PropositionFields,
-    TurnFields,
+  import { finalText, closingPlaceLabel, placeLabel } from "./labels";
+  import {
+    finalsWith,
+    type ClosingKind,
+    type ClosingOptions,
+    type ClosingPlace,
+    type FocusReturn,
+    type PropositionFields,
+    type TurnEntry,
   } from "./propositions";
   import PropositionsTab from "./PropositionsTab.svelte";
   import { OPEN_SCENE, sampleStore } from "./sample";
@@ -65,7 +66,7 @@
     return Promise.resolve(id);
   }
 
-  function addTurn(id: string, fields: TurnFields): Promise<string> {
+  function addTurn(id: string, { fields }: TurnEntry): Promise<string> {
     const { id: turnId, undo } = store.addTurn(id, fields);
     undoable(
       t("propositions.toast.turn_added", { place: place(fields.scene_id) }),
@@ -82,11 +83,12 @@
     );
   }
 
-  function setFinal(id: string, answerId: string, answer: string): void {
-    undoable(
-      t("propositions.toast.final", { answer }),
-      store.setFinal(id, answerId),
-    );
+  function setFinal(id: string, answerId: string, final: boolean): void {
+    const answers =
+      board.propositions.find(({ proposition_id }) => proposition_id === id)
+        ?.answers ?? [];
+    const finals = finalsWith(answers, answerId, final);
+    undoable(finalText(answers, finals), store.setFinal(id, finals));
   }
 
   function close(id: string, closingAt: ClosingPlace, kind: ClosingKind): void {

@@ -1358,6 +1358,12 @@
     save: () =>
       editPane?.save() ?? Promise.reject(new Error("No frame is being edited")),
     show: showDoc,
+    async openScene(doc, scene, label) {
+      const tabId = current.activeId;
+      if (!(await showDoc(doc))) return false;
+      fromTab = { opening: scene && { target: doc, scene }, tabId, label };
+      return true;
+    },
   });
   provideChecksHost({
     get target() {
@@ -1387,10 +1393,30 @@
   const scenes = new SceneBook(untrack(() => commands));
   provideSceneBook(scenes);
 
-  // Tô đoạn bằng đúng cách của cột Timeline (phiếu P-F26).
+  // Cảnh mở từ một tab ngay trong Soạn thảo (phiếu P-F34); tab đó đã đóng thì không còn lối về.
+  let fromTab = $state.raw<{
+    readonly opening: SceneOpening | null;
+    readonly tabId: string;
+    readonly label: string;
+  } | null>(null);
+  const backToTab = $derived(
+    fromTab &&
+      current.activeId !== fromTab.tabId &&
+      current.tabs.some(({ id }) => id === fromTab?.tabId)
+      ? fromTab
+      : null,
+  );
+  // Về tab đó bằng dải tab cũng là đã về.
   $effect(() => {
-    if (!sceneOpening) return;
-    const { target: doc, scene } = sceneOpening;
+    if (fromTab?.tabId === current.activeId) fromTab = null;
+  });
+  $effect(() => (sceneOpening ? markScene(sceneOpening) : undefined));
+  $effect(() => {
+    const opening = fromTab?.opening;
+    return opening ? markScene(opening) : undefined;
+  });
+  // Tô đoạn bằng đúng cách của cột Timeline (phiếu P-F26).
+  function markScene({ target: doc, scene }: SceneOpening): () => void {
     const { chapter_id, scene_id } = scene;
     untrack(() => {
       scenes.pick(chapter_id, scene_id);
@@ -1425,7 +1451,7 @@
       )
         scenes.pick(chapter_id, null);
     };
-  });
+  }
 
   // ---------- phiên bản (phiếu P-E25) ----------
 
@@ -2624,6 +2650,20 @@
           >
             <span aria-hidden="true">←</span>
           </a>
+          {#if backToTab}
+            <button
+              type="button"
+              class="back writing"
+              data-tab-back
+              onclick={() => {
+                const { tabId } = backToTab;
+                fromTab = null;
+                setSpace(activateTab(current, tabId));
+              }}
+            >
+              {backToTab.label}
+            </button>
+          {/if}
           {#if backToWriting}
             {@const label =
               backToWriting.name === null
@@ -3140,6 +3180,13 @@
     line-height: var(--compact-control);
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  button.back {
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    cursor: pointer;
   }
 
   .back:hover {

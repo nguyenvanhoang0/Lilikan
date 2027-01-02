@@ -5,23 +5,24 @@
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
   import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
-  import { usesDropdown } from "../../ui/overlay/choice";
-  import Dropdown from "../../ui/overlay/Dropdown.svelte";
-  import { isComposing } from "../../ui/overlay/keyboard";
+  import { showToast } from "../../shell/toast";
+  import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import { message } from "../../workspace/idea-writes";
-  import { askAboutForm } from "../../workspace/pending-form.svelte";
   import AnswerBoard from "./AnswerBoard.svelte";
+  import AnswersEditor from "./AnswersEditor.svelte";
+  import type { Drafts } from "./drafts.svelte";
   import ClosingPanel from "./ClosingPanel.svelte";
   import HistoryPanel from "./HistoryPanel.svelte";
   import LostTurns from "./LostTurns.svelte";
   import NoteEditor from "./NoteEditor.svelte";
   import PlaceDialog from "./PlaceDialog.svelte";
-  import { answerText, personName, placeLabel } from "./labels";
+  import QuestionEditor from "./QuestionEditor.svelte";
+  import { personName, placeLabel } from "./labels";
   import {
     columnsOf,
     historyOf,
     isCounted,
-    lastReady,
+    lastReadyBy,
     statusOf,
     type Board,
     type ClosingKind,
@@ -31,7 +32,8 @@
     type LiveActions,
     type PropositionView,
     type Turn,
-    type TurnFields,
+    type TurnDraft,
+    type TurnEntry,
   } from "./propositions";
   import TurnDialog from "./TurnDialog.svelte";
   import TurnList from "./TurnList.svelte";
@@ -43,10 +45,14 @@
     writable: boolean;
     // Lượt có đáp án xung đột cần tô.
     markedTurn: string | null;
-    onaddturn: (fields: TurnFields) => Promise<string>;
+    // Cảnh có con trỏ, trống khi không mở từ bài đang viết.
+    writingSceneId: string;
+    // Thứ tự Chương đang tính tới, `null` là cuối truyện.
+    readingChapter: number | null;
+    onaddturn: (entry: TurnEntry) => Promise<string>;
     onremoveturn: (turnId: string) => unknown;
     onswitchturn: (turnId: string, on: boolean) => void;
-    onsetfinal: (answerId: string, answer: string) => void;
+    onsetfinal: (answerId: string, final: boolean) => void;
     suggestClosing: (
       place: ClosingPlace,
       options: ClosingOptions,
@@ -54,7 +60,11 @@
     onclose: (place: ClosingPlace, kind: ClosingKind) => void;
     onreopen: () => void;
     onkeepclosed: () => void;
+    // Nơi gọi giữ, vì trang này mất khi về danh sách.
+    drafts: Drafts;
     actions?: LiveActions;
+    // Cất xong thì về danh sách.
+    onarchive?: () => void;
   }
 
   let {
@@ -63,6 +73,8 @@
     byChapter,
     writable,
     markedTurn,
+    writingSceneId,
+    readingChapter,
     onaddturn,
     onremoveturn,
     onswitchturn,
@@ -71,7 +83,9 @@
     onclose,
     onreopen,
     onkeepclosed,
+    drafts,
     actions,
+    onarchive,
   }: Props = $props();
 
   let root = $state<HTMLElement>();
@@ -82,46 +96,29 @@
   let historyOpen = $state(false);
   let dialogKey = $state(0);
   let dialogOpen = $state(false);
+  let keptTurn = $state.raw<TurnDraft | null>(null);
+  // Lượt đang sửa, trống là thêm lượt mới; `atScene` là cảnh đề nghị cho việc còn gắn cả Chương.
+  let edited = $state.raw<{ turn: Turn; atScene?: string } | null>(null);
 
   // Lượt đang chọn lại chỗ. Hộp nằm lại sau khi đóng vì nó trả focus ở sự kiện `close`.
   let placing = $state.raw<Turn | null>(null);
   let placeKey = $state(0);
   let placeOpen = $state(false);
-  let adding = $state(false);
-  let typed = $state("");
-  let sendingAnswer = $state(false);
-  let answerFailure = $state("");
 
   const id = $derived(proposition.proposition_id);
   const status = $derived(statusOf(proposition));
   const columns = $derived(columnsOf(proposition, board.scenes));
   const current = $derived(
     columns.find((column) => column.key === picked && isCounted(column)) ??
-      lastReady(columns),
+      lastReadyBy(columns, readingChapter),
   );
   const finals = $derived(proposition.answers.filter((item) => item.is_final));
-  const choices = $derived(
-    proposition.answers
-      .filter(({ answer_id }) => proposition.final_choices.includes(answer_id))
-      .map(({ answer_id, text }) => ({
-        value: answer_id,
-        label: text,
-        disabled: !writable,
-      })),
-  );
   const conflictTurn = $derived(
     proposition.turns.find(
       ({ turn_id }) => turn_id === proposition.conflict_turn_id,
     ),
   );
   const history = $derived(historyOf(columns, person));
-
-  askAboutForm({
-    open: () => adding && writable,
-    dirty: () => typed.trim() !== "",
-    sending: () => sendingAnswer,
-    discard: () => (adding = false),
-  });
 
   // Hàng của một lượt là người nhận đầu tiên của lượt đó.
   function rowOf(turnId: string | null): number {
@@ -162,18 +159,73 @@
     focusRow();
   }
 
-  function setFinal(answerId: string): void {
-    const answer = proposition.answers.find(
-      ({ answer_id }) => answer_id === answerId,
-    );
-    if (answer && !answer.is_final) onsetfinal(answerId, answer.text);
+  const slot = $derived(
+    edited ? drafts.edit(id, edited.turn.turn_id) : drafts.turn(id),
+  );
+
+  function openTurn(next: typeof edited): void {
+    edited = next;
+    keptTurn = slot.take();
+    dialogKey += 1;
+    dialogOpen = true;
   }
 
-  async function addTurn(fields: TurnFields): Promise<void> {
-    const id = await onaddturn(fields);
+  function editTurn(turnId: string, pick: boolean): void {
+    const turn = proposition.turns.find(({ turn_id }) => turn_id === turnId);
+    if (!turn) return;
+    const scenes = board.scenes;
+    const at = scenes.find(({ scene_id }) => scene_id === turn.scene_id);
+    const first = pick
+      ? scenes.find(
+          ({ chapter_no, whole }) => chapter_no === at?.chapter_no && !whole,
+        )
+      : undefined;
+    openTurn({ turn, ...(first && { atScene: first.scene_id }) });
+  }
+
+  async function saveTurn(entry: TurnEntry): Promise<void> {
+    if (edited && actions) {
+      const { turn_id } = edited.turn;
+      await actions.editTurn(id, turn_id, entry.fields);
+      dialogOpen = false;
+      picked = turn_id;
+      return;
+    }
+    const added = await onaddturn(entry);
     dialogOpen = false;
     // Xem ngay cột vừa thêm.
-    picked = id;
+    picked = added;
+  }
+
+  async function archive(): Promise<void> {
+    if (await actions?.archive(id)) onarchive?.();
+  }
+
+  // Việc bấm thẳng trên trang không có hộp để giữ lỗi: báo ở thông báo.
+  async function attempt(write: Promise<void> | undefined): Promise<boolean> {
+    try {
+      await write;
+      return true;
+    } catch (cause) {
+      showToast({ message: message(cause) });
+      return false;
+    }
+  }
+
+  async function addPerson(profileId: string): Promise<void> {
+    if (profileId === "") return;
+    if (!(await attempt(actions?.addPerson(id, profileId)))) return;
+    await tick();
+    person = Math.max(proposition.table.people.indexOf(profileId), 0);
+    await tick();
+    focusRow();
+  }
+
+  async function removePerson(profileId: string): Promise<void> {
+    if (!(await attempt(actions?.removePerson(id, profileId)))) return;
+    person = 0;
+    await tick();
+    focusRow();
   }
 
   function openPlace(turn: Turn): void {
@@ -201,31 +253,12 @@
     closing?.focus({ preventScroll: true });
   }
 
-  async function startAnswer(): Promise<void> {
-    adding = true;
-    await tick();
-    root?.querySelector<HTMLElement>("[data-new-answer]")?.focus();
-  }
-
-  async function addAnswer(): Promise<void> {
-    const text = typed.trim();
-    if (text === "" || sendingAnswer || !actions) return;
-    sendingAnswer = true;
-    answerFailure = "";
-    try {
-      await actions.addAnswer(id, text);
-      typed = "";
-      adding = false;
-    } catch (cause) {
-      answerFailure = message(cause);
-    } finally {
-      sendingAnswer = false;
-    }
-  }
-
   // Nút xóa biến mất cùng lượt, nên đưa focus về nút Thêm lượt.
   async function removeTurn(turnId: string): Promise<void> {
     await onremoveturn(turnId);
+    // Lượt đã mất thì nháp sửa của nó không còn hộp nào để mở.
+    if (!proposition.turns.some(({ turn_id }) => turn_id === turnId))
+      drafts.edit(id, turnId).keep(null);
     await tick();
     root?.querySelector<HTMLElement>("[data-add-turn] button")?.focus();
   }
@@ -234,7 +267,13 @@
 <article data-proposition-detail bind:this={root}>
   <header>
     <div class="heading">
-      <h1 tabindex="-1">{proposition.question}</h1>
+      <QuestionEditor
+        {proposition}
+        others={board.propositions}
+        {writable}
+        onsave={actions &&
+          ((question: string) => actions.saveQuestion(id, question))}
+      />
       <p>
         {t("propositions.row.start", {
           place: place(proposition.start_scene_id),
@@ -277,6 +316,20 @@
       value={mode}
       onchange={(value: "detail" | "compact") => (mode = value)}
     />
+    {#if actions}
+      <span data-detail-menu inert={!writable}>
+        <MenuButton
+          items={[{ id: "archive", label: t("propositions.archive") }]}
+          label={t("propositions.row.more", {
+            question: proposition.question,
+          })}
+          variant="quiet"
+          onselect={() => void archive()}
+        >
+          <span aria-hidden="true">⋯</span>
+        </MenuButton>
+      </span>
+    {/if}
   </header>
 
   {#if conflictTurn}
@@ -316,95 +369,8 @@
         ? finals.map(({ text }) => text).join(", ")
         : t("propositions.truth.none")}
     </b>
-    {#if choices.length > 1}
-      <span class="change">
-        {#if usesDropdown(choices.length)}
-          <Dropdown
-            label={t("propositions.truth.change")}
-            options={choices}
-            value={finals[0]?.answer_id ?? ""}
-            disabled={!writable}
-            onchange={setFinal}
-          />
-        {:else}
-          <span>{t("propositions.truth.change")}</span>
-          <SegmentedControl
-            label={t("propositions.truth.change")}
-            options={choices}
-            value={finals[0]?.answer_id ?? ""}
-            onchange={setFinal}
-          />
-        {/if}
-      </span>
-    {/if}
   </div>
-  <ul class="answers" aria-label={t("propositions.answers.label")}>
-    {#each proposition.answers as answer (answer.answer_id)}
-      <li data-answer={answer.answer_id}>
-        {answer.text}
-        {#if actions}
-          <button
-            type="button"
-            aria-label={t("propositions.answers.remove", {
-              answer: answer.text,
-            })}
-            disabled={!writable}
-            onclick={() => actions.removeAnswer(id, answer.answer_id)}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
-          </button>
-        {/if}
-      </li>
-    {:else}
-      <li data-no-answer>{t("propositions.answers.none")}</li>
-    {/each}
-    <li>{answerText(proposition, "unknown")}</li>
-  </ul>
-  {#if actions && (adding || proposition.answers.length === 0)}
-    <div class="add-answer">
-      {#if adding}
-        <input
-          type="text"
-          data-new-answer
-          aria-label={t("propositions.add.answer")}
-          readonly={sendingAnswer}
-          bind:value={typed}
-          onkeydown={(event) => {
-            if (event.key !== "Enter" || isComposing(event)) return;
-            event.preventDefault();
-            void addAnswer();
-          }}
-        />
-        <Button
-          label={t("propositions.answers.add_save")}
-          variant="primary"
-          disabled={!writable || typed.trim() === ""}
-          busy={sendingAnswer}
-          onclick={() => void addAnswer()}
-        />
-        <Button
-          label={t("propositions.answers.add_cancel")}
-          disabled={sendingAnswer}
-          onclick={() => {
-            adding = false;
-            typed = "";
-            answerFailure = "";
-          }}
-        />
-        {#if answerFailure}
-          <p class="failure" role="alert">{answerFailure}</p>
-        {/if}
-      {:else}
-        <Button
-          label={t("propositions.answers.add")}
-          disabled={!writable}
-          onclick={() => void startAnswer()}
-        />
-      {/if}
-    </div>
-  {/if}
+  <AnswersEditor {board} {proposition} {writable} {onsetfinal} {actions} />
 
   <div class="columns">
     <div class="board">
@@ -422,6 +388,13 @@
         onpickcolumn={(key: string) => (picked = key)}
         onopenhistory={() => void openHistory()}
         onplace={actions && writable ? placeTurn : undefined}
+        onopenscene={actions?.openScene}
+        onaddperson={actions && writable
+          ? (profileId: string) => void addPerson(profileId)
+          : undefined}
+        onremoveperson={actions && writable
+          ? (profileId: string) => void removePerson(profileId)
+          : undefined}
       />
     </div>
     <div class="side">
@@ -451,16 +424,17 @@
           {onswitchturn}
           onremoveturn={(turnId: string) => void removeTurn(turnId)}
           onplace={actions && placeTurn}
+          onopenscene={actions?.openScene}
+          onedit={actions && editTurn}
+          onstep={(turnId: string, by: -1 | 1) =>
+            void attempt(actions?.stepTurn(id, turnId, by))}
         >
           {#snippet add()}
             <span data-add-turn>
               <Button
                 label={t("propositions.new_turn.add")}
                 disabled={!writable}
-                onclick={() => {
-                  dialogKey += 1;
-                  dialogOpen = true;
-                }}
+                onclick={() => openTurn(null)}
               />
             </span>
           {/snippet}
@@ -489,7 +463,14 @@
       {board}
       {proposition}
       {byChapter}
-      onsave={addTurn}
+      turn={edited?.turn}
+      atScene={edited?.atScene}
+      {writingSceneId}
+      canMoveStart={actions !== undefined}
+      kept={keptTurn}
+      onkeep={slot.keep}
+      ondrop={slot.drop}
+      onsave={saveTurn}
       oncopyprofile={actions?.copyProfile}
     />
   {/key}
@@ -532,20 +513,11 @@
     min-inline-size: 0;
   }
 
-  h1,
   p {
     margin: 0;
     overflow-wrap: anywhere;
   }
 
-  /* `.md-ch h3`: 19 px, đậm. */
-  h1 {
-    font-size: calc(var(--font-size-heading) * 1.25);
-    font-weight: var(--font-weight-strong);
-    line-height: 1.35;
-  }
-
-  h1:focus-visible,
   button:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: var(--border-width);
@@ -604,75 +576,6 @@
 
   .truth span {
     color: var(--color-text-muted);
-    font-size: var(--font-size-secondary);
-    line-height: var(--line-height-secondary);
-  }
-
-  .change {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    margin-inline-start: auto;
-  }
-
-  .answers {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .answers button {
-    display: inline-grid;
-    place-items: center;
-    inline-size: var(--space-5);
-    block-size: var(--space-5);
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-control);
-    background: transparent;
-    color: var(--color-text-muted);
-    vertical-align: middle;
-    cursor: pointer;
-  }
-
-  .answers svg {
-    inline-size: var(--space-3);
-    block-size: var(--space-3);
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-  }
-
-  .add-answer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-  }
-
-  .add-answer input {
-    min-block-size: var(--control-height);
-    padding: 0 var(--space-2);
-    border: var(--border-width) solid var(--color-control-line);
-    border-radius: var(--radius-control);
-    background: var(--color-paper);
-    color: var(--color-text);
-    font: inherit;
-  }
-
-  .failure {
-    color: var(--color-error-text);
-  }
-
-  .answers li {
-    padding: calc(var(--space-1) / 2) var(--space-2);
-    border: var(--border-width) solid var(--color-line);
-    border-radius: var(--radius-pill);
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
   }

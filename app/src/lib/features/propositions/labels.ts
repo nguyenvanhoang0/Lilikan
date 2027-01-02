@@ -5,6 +5,7 @@ import {
   isBeforeStart,
   READER,
   sameHeld,
+  toldPair,
   verdictCode,
   type Board,
   type Cell,
@@ -83,6 +84,19 @@ export function answerText(
   return held.negated ? t("propositions.not", { answer: text }) : text;
 }
 
+// Thông báo sau khi đổi tập đáp án cuối.
+export function finalText(
+  answers: Proposition["answers"],
+  finals: readonly string[],
+): string {
+  const chosen = answers.filter(({ answer_id }) => finals.includes(answer_id));
+  return chosen.length > 0
+    ? t("propositions.toast.final", {
+        answer: chosen.map(({ text }) => text).join(", "),
+      })
+    : t("propositions.toast.final_none");
+}
+
 type Judged = Pick<Cell, "verdict">;
 
 export function verdictLabel(cell: Judged): string {
@@ -142,6 +156,30 @@ export function turnText(
     ),
     answer: turn.answer ? answerText(proposition, turn.answer) : "",
   });
+}
+
+// Hai lượt ghi cùng lúc ở «Người này đã biết từ trước»: mỗi lượt nói tới lượt kia.
+export function pairText(
+  board: Board,
+  proposition: Proposition,
+  turn: Turn,
+  byChapter: boolean,
+): string {
+  const pair = toldPair(proposition.turns, turn);
+  if (!pair) return "";
+  const scene = board.scenes.find(
+    ({ scene_id }) => scene_id === pair.turn.scene_id,
+  );
+  const place = scene ? placeLabel(scene, byChapter) : "";
+  return pair.told
+    ? t("propositions.turn.told_at", { place })
+    : t("propositions.turn.known_since", {
+        names: names(
+          board,
+          pair.turn.to.map(({ subject }) => subject),
+        ),
+        place,
+      });
 }
 
 export function implicationText(board: Board, turn: Turn): string {

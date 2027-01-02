@@ -31,6 +31,7 @@
     onreading?: (chapter: string) => void;
     // `key` là chỗ đã bấm; `turnId` có khi mở từ dải xung đột.
     onopen: (id: string, key: string, turnId: string | null) => void;
+    onarchive?: (id: string) => void;
   }
 
   let {
@@ -42,6 +43,7 @@
     reading,
     onreading,
     onopen,
+    onarchive,
   }: Props = $props();
 
   let bar = $state<HTMLElement>();
@@ -256,6 +258,7 @@
             level={section.key ? 3 : 2}
             groupKey={section.key}
             {onopen}
+            {onarchive}
           />
         {/each}
       </ul>

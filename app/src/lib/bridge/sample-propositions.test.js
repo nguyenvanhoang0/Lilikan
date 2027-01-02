@@ -6,15 +6,13 @@ import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 
-const { steps } = JSON.parse(
-  readFileSync(
-    new URL(
-      "../../../tests/fixtures/p-e42/proposition-steps.json",
-      import.meta.url,
+const stepsOf = (file) =>
+  JSON.parse(
+    readFileSync(
+      new URL(`../../../tests/fixtures/${file}`, import.meta.url),
+      "utf8",
     ),
-    "utf8",
-  ),
-);
+  ).steps;
 
 let server;
 let sampleCommands;
@@ -62,41 +60,46 @@ function open() {
   );
 }
 
-test("the sample bridge answers proposition steps like the core", async () => {
-  const commands = open();
-  const { story_id } = await commands.libStoryCreate({
-    op_id: crypto.randomUUID(),
-  });
-  const { context_id } = await commands.libStoryGet({ story_id });
-  const shelf = await commands.libShelfList({
-    offset: 0,
-    limit: null,
-    sort: "title_asc",
-    title_filter: null,
-  });
-  const ids = new Map([
-    ["@story", story_id],
-    ["@context", context_id],
-    ["@library", shelf.library_id],
-    ["@library_context", shelf.library_context_id],
-    ["@pane", "main"],
-    ["@absent", "@absent"],
-  ]);
-  const real = (value) =>
-    JSON.parse(JSON.stringify(value), (_, item) => {
-      if (typeof item !== "string" || !item.startsWith("@")) return item;
-      if (!ids.has(item)) ids.set(item, crypto.randomUUID());
-      return ids.get(item);
+for (const file of [
+  "p-e42/proposition-steps.json",
+  "p-f34/proposition-edit-steps.json",
+])
+  test(`the sample bridge answers ${file} like the core`, async () => {
+    const steps = stepsOf(file);
+    const commands = open();
+    const { story_id } = await commands.libStoryCreate({
+      op_id: crypto.randomUUID(),
     });
-  for (const [index, step] of steps.entries()) {
-    const where = `step ${index}: ${step.command}`;
-    const answer = await commands[camel(step.command)](real(step.req)).then(
-      (result) => ({ result }),
-      ({ code }) => ({ error: code }),
-    );
-    assert.equal(answer.error, step.error, where);
-    for (const [name, field] of Object.entries(step.save ?? {}))
-      ids.set(name, answer.result[field]);
-    if (step.expect) matches(answer.result, real(step.expect), where);
-  }
-});
+    const { context_id } = await commands.libStoryGet({ story_id });
+    const shelf = await commands.libShelfList({
+      offset: 0,
+      limit: null,
+      sort: "title_asc",
+      title_filter: null,
+    });
+    const ids = new Map([
+      ["@story", story_id],
+      ["@context", context_id],
+      ["@library", shelf.library_id],
+      ["@library_context", shelf.library_context_id],
+      ["@pane", "main"],
+      ["@absent", "@absent"],
+    ]);
+    const real = (value) =>
+      JSON.parse(JSON.stringify(value), (_, item) => {
+        if (typeof item !== "string" || !item.startsWith("@")) return item;
+        if (!ids.has(item)) ids.set(item, crypto.randomUUID());
+        return ids.get(item);
+      });
+    for (const [index, step] of steps.entries()) {
+      const where = `step ${index}: ${step.command}`;
+      const answer = await commands[camel(step.command)](real(step.req)).then(
+        (result) => ({ result }),
+        ({ code }) => ({ error: code }),
+      );
+      assert.equal(answer.error, step.error, where);
+      for (const [name, field] of Object.entries(step.save ?? {}))
+        ids.set(name, answer.result[field]);
+      if (step.expect) matches(answer.result, real(step.expect), where);
+    }
+  });
