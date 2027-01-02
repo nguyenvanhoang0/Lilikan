@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/archive/vault-list.ts` | dòng 1–150 | 1–150 | 691 |
-| 2 | `app/src/lib/features/archive/VaultArchive.svelte` | dòng 120–200 | 120–200 | 324 |
+| 1 | `app/src/lib/features/archive/vault-list.ts` | dòng 1–150 | 1–150 | 759 |
+| 2 | `app/src/lib/features/archive/VaultArchive.svelte` | dòng 120–200 | 120–200 | 343 |
 | 3 | `docs/phieu/P-E20-noi-trang-luu-tru.md` | dòng 34–48 | 34–48 | 538 |
 
 ## Mục tiêu
@@ -77,14 +77,14 @@
 
 - **Đã đọc** 12/12 mục bước, 1/1 TypeScript, 3/3 mục phiếu; thêm bốn báo cáo đối chiếu nêu ở đầu phiếu, và các màn phải sửa.
 - **Đã xong** Đủ 17 hàng. Ca 7, 7b làm ở `router.ts`: địa chỉ và lệnh mở `archive`, `wiki`, `ideas`, `timelines` đều thành `#/library?tab=…`, nên các nút gọi không phải sửa. Đổi tab thì ghi vào mục lịch sử đang đứng, để Lùi về đúng tab.
-- **Kiểm** `archive-tools.spec.js` 22 ca, `library-head.spec.js` 9 ca: đỏ trên mã cũ đúng lỗi, lặp 10/10. Kết quả bộ đầy đủ ở thân PR.
-- **Sửa bộ thử cũ** 23 tệp, vì bốn màn nay là tab: địa chỉ mới, thêm một lượt đếm cho số trên tab, kho giả đủ trường của Truyện. `archive-live.spec.js` bỏ ca «wiki off» vì hợp đồng đã đổi. `library.spec.js`: vị trí cuộn cho lệch 1 px vì chiều cao thẻ có phần lẻ.
-- **Ngoài phạm vi** `app/src/lib/shell/` (dải tab, dải chỉ đọc dùng chung cho ca 8), `app/src/lib/ui/basic/Tabs.svelte` (biểu tượng, số), một dòng biểu tượng ở `register.ts` của `ideas/`, `scene-forms/`. Tab Timeline nằm ở `scene-forms/`, không phải `timeline/` như phiếu ghi; không phải sửa `timeline/`.
+- **Kiểm** `archive-tools.spec.js` 26 ca, `library-head.spec.js` 9 ca: đỏ trên mã cũ đúng lỗi, lặp 10/10. Kết quả bộ đầy đủ ở thân PR.
+- **Sửa bộ thử cũ** 23 tệp, vì bốn màn nay là tab: địa chỉ mới, thêm một lượt đếm cho số trên tab, kho giả đủ trường của Truyện. `archive-live.spec.js` bỏ ca «wiki off» vì hợp đồng đã đổi.
+- **Ngoài phạm vi** `app/src/lib/shell/` (dải tab, dải chỉ đọc dùng chung cho ca 8), `app/src/lib/ui/basic/Tabs.svelte` (biểu tượng, số), một dòng biểu tượng ở `register.ts` của `ideas/`, `scene-forms/`. Tab Timeline nằm ở `scene-forms/`, không phải `timeline/` như phiếu ghi.
 - **Điểm nối** [P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md): `Listing.off` và `tool-off.ts` cho lý do theo hàng. Màn Thư viện mới chỉ cần `iconPath` khi đăng ký.
 - **Còn mở** [nợ hình](../phat-trien/no-hinh/P-F97.md). Không có ca so cầu mẫu với lõi: phiếu không Rust, không dùng lệnh mới.
-- **Sửa vòng 1** ([#1875](https://github.com/nguyenvanhoang0/Lilikan/pull/1875)): hai ca cũ làm CI đỏ, chỉ sửa bộ thử. `test-release-build.js` đòi `#/p/probe-real` mở Thư viện đúng tab và giữ tham số, `#/p/probe-first` vẫn là trang riêng. `search-b29.spec.js`: kho giả trả đủ số liệu của thẻ Truyện. Lấy `main` có #1678 và lượt sửa chữ: gỡ xung đột `App.svelte`, `router.ts`; `library-head`, `pending-forms` theo chữ mới.
-- **Đề xuất phiếu sau** Kệ đọc lỗi thì `#/p/wiki`, `#/p/archive`… chưa có dải tab, bấm «Thử lại» mới về đúng tab: vẽ dải tab khi địa chỉ đã mở một tab.
-- **Tiêu hao** Hai phiên; không đo hạn mức.
+- **Sửa vòng 2** ([#1875](https://github.com/nguyenvanhoang0/Lilikan/pull/1875), B3): mở một tab Thư viện rồi Lùi ngay thì app ghi đè địa chỉ và đường quay lại của nơi vừa về. Nay `App.svelte` chỉ ghi khi địa chỉ vẫn ở tab đó. Bốn ca «going back at once»: ba ca đỏ trên mã cũ, ca về tab Wiki là hồi quy. Vòng 1 chỉ sửa bộ thử, xem bình luận PR.
+- **Đề xuất phiếu sau** (1) Lỗi cùng kiểu có sẵn trên `main` ở màn còn trang riêng: từ Cài đặt mở Bộ công cụ rồi Lùi ngay, màn là Cài đặt mà địa chỉ vẫn là `#/p/toolset`. Nhánh `feature`, `studio` của `show()` cần cùng điều kiện. (2) Kệ đọc lỗi thì `#/p/wiki`, `#/p/archive`… chưa có dải tab tới khi bấm «Thử lại».
+- **Tiêu hao** Ba phiên; không đo hạn mức.
 - **Câu hỏi cho TL** Không còn. TL trả lời 1/1: không thêm Quyển vào hàng Lưu trữ; giữ tên Truyện ở dòng Viết tiếp khi chỗ viết là bản thảo của Truyện.
 
 ### Chỗ lệch bản sao
