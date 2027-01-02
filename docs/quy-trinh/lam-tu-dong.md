@@ -84,6 +84,20 @@ Quy tắc 3, 7, 8 ở mục 1 vẫn áp dụng. Thêm:
 6. **Trùng phiếu:** chưa có mã thì PR số lớn hơn nhường; đã có mã thì theo [duyet-pr.md](duyet-pr.md) mục 9.
 7. **Chỉ đẩy khi bộ kiểm tại máy đã xanh, hoặc khi phải dừng.** PR nháp chỉ chạy các bước kiểm nhẹ; từ lúc chuyển sang xin duyệt, mỗi lần đẩy mã chạy một lượt CI đầy đủ. Vì vậy **giữ PR nháp tới khi làm xong hẳn**, và bộ kiểm tại máy vẫn phải đủ trước khi chuyển. Giữa chừng báo bằng bình luận «Còn đang làm».
 8. **PR nháp luôn là TIẾP**, kể cả khi có Quyết định TL yêu cầu sửa: cổng `sua-gop-y` đòi phiếu `cho_duyet` nên không dùng cho PR nháp.
+9. **Nhãn trạng thái** (chủ dự án, 2/1/2027 21:53): phiên nào cũng chạy một lệnh ngay sau khi nhận PR và ngay sau khi xong việc, từ nhánh bất kỳ. Lệnh tự tính nhãn từ bình luận, báo cáo duyệt, CI, và chỉ đổi nhãn của mình; không gắn tay. Lệnh lỗi thì bỏ qua, không dừng việc. Gắn nhãn không làm CI chạy.
+
+   ```sh
+   git fetch -q origin main && git show origin/main:docs/quy-trinh/cong-cu/nhan.sh | bash -s -- <số>
+   ```
+
+   | Nhãn | Nghĩa |
+   |---|---|
+   | `đang làm` · `chờ làm tiếp` | PR nháp đang có người làm · không ai đẩy gì hơn một giờ |
+   | `chờ duyệt vòng N` · `đang duyệt vòng N` · `đạt vòng N` | N là vòng duyệt đó |
+   | `cần sửa vòng N` · `đang sửa vòng N` | góp ý của vòng N; `theo TL` khi chỉ có Quyết định TL |
+   | `đợt gộp` · `trong đợt gộp` | PR ghép · PR đã nằm trong một đợt đang mở |
+   | `gấp` · `CI đỏ` · `CI chưa xong` · `chờ TL` · `chờ chủ dự án` · `dừng vá` | gắn thêm khi có |
+   | `mô phỏng vòng N` · `báo cáo` | không gộp |
 
 **`gh` bị chặn GraphQL (lỗi 403, phiên Claude trên đám mây):** dùng REST, với `R=repos/nguyenvanhoang0/Lilikan`.
 
@@ -114,6 +128,7 @@ BƯỚC 0 · CHỌN VIỆC (chưa đọc tài liệu khác, chưa dựng môi tr
 BƯỚC 1 · NHẬN NGAY
    Phiếu mới: git switch -c lam/<mã>-<mô-tả-ngắn>; commit đầu chỉ đổi dòng đầu tệp phiếu (dang_lam, Nhận <tài khoản>); đẩy; mở PR nháp tiêu đề "<mã> · <tên phiếu>" theo mẫu, dòng đầu thân PR "Người làm · <tài khoản> · <mô hình> · <PHIEN>". Chờ 60 giây rồi tìm lại PR cùng mã: có PR khác số nhỏ hơn (không tính [Mô phỏng]) thì đóng PR của mình kèm "Trùng #<số>, nhường · <PHIEN>", giữ nhánh, quay lại 0b.
    PR có sẵn: bình luận "Đang sửa theo góp ý vòng N · <tài khoản> · <PHIEN>" hoặc "Tiếp tục phiên · <tài khoản> · <PHIEN>". Chờ 30 giây rồi đọc lại: có dòng cùng loại của mã phiên khác viết trước dòng của bạn (sau commit cuối) thì bỏ PR này, quay lại 0a.
+   Giữ được PR rồi thì gắn nhãn: git fetch -q origin main && git show origin/main:docs/quy-trinh/cong-cu/nhan.sh | bash -s -- <số>
 
 BƯỚC 2 · MÔI TRƯỜNG
    Phiếu chỉ sửa docs/ thì bỏ qua. Còn lại: bash tools/setup_env.sh, rồi thử cargo, python3, pnpm --version. Không chạy được bộ kiểm ở AGENTS.md: bình luận "Nhả việc: không có môi trường · <PHIEN>" (phiếu mới thì đóng PR nháp của mình, giữ nhánh) rồi dừng.
@@ -129,7 +144,7 @@ BƯỚC 4 · LÀM LUÔN, không nộp kế hoạch
    Mốc dừng cứng (phien-code.md §3): ngữ cảnh khoảng 400k đến 500k token (mô hình có cửa sổ nhỏ hơn thì khi sắp đầy), cùng một họ lỗi sửa tới lần thứ 3, hoặc sắp hết hạn mức. Khi đó đẩy nhánh, giữ PR nháp, ghi chỗ vướng vào Bàn giao.
 
 BƯỚC 5 · KẾT THÚC
-   Chạy đủ bộ kiểm ở AGENTS.md; trả lời bốn câu tự kiểm ở phien-code.md §4; điền Bàn giao (tối đa khoảng 400 chữ); phiếu sang cho_duyet; thân PR theo mẫu; chuyển PR khỏi nháp; bình luận "Xin duyệt · commit <sha>".
+   Chạy đủ bộ kiểm ở AGENTS.md; trả lời bốn câu tự kiểm ở phien-code.md §4; điền Bàn giao (tối đa khoảng 400 chữ); phiếu sang cho_duyet; thân PR theo mẫu; chuyển PR khỏi nháp; bình luận "Xin duyệt · commit <sha>"; rồi chạy lại lệnh gắn nhãn ở BƯỚC 1. Nhả việc hay dừng giữa chừng cũng chạy lệnh đó.
 
 Không bao giờ: gộp PR; duyệt PR; tick ô "Người kiểm"; sửa tools/, CI hay tệp phiếu khác; xóa nhánh; đẩy đè hay rebase nhánh người khác; đóng PR của người khác; đụng phiếu ngoài cặp của bạn, trừ phiếu lệnh in "(mượn)".
 
@@ -148,13 +163,14 @@ Bạn là người duyệt tự động của repo nguyenvanhoang0/Lilikan, CẶ
    Lệnh in PR đã sẵn sàng, chưa có báo cáo cho commit đầu nhánh, chưa ai khai báo trong 2 giờ: PR CI đã xong trước, hết loại đó mới tới PR ghi "CI ĐANG CHẠY"; trong mỗi loại dòng GẤP đứng trước, rồi PR vòng sau, rồi PR mở khóa nhiều phiếu. Lấy PR đầu tiên. Rỗng thì trả lời "Không có việc" và dừng.
 2. Sang nhánh của PR (gh pr checkout <số>); python3 tools/check_phieu_doc.py --gate duyet-1 (hoặc duyet-2 ở vòng sau) <mã> <số>. Có DỪNG thì xét PR kế. Phiếu có hai PR mở: làm theo duyet-pr.md mục 9.
    PHIEN=$(date -u +%d%H%M)-$RANDOM; bình luận "Đang duyệt vòng N · <tài khoản> · <PHIEN>", chờ 30 giây rồi đọc lại bình luận: đã có dòng khai báo khác sớm hơn trong 2 giờ thì xét PR kế.
+   Giữ được PR rồi thì gắn nhãn: git fetch -q origin main && git show origin/main:docs/quy-trinh/cong-cu/nhan.sh | bash -s -- <số>
 3. Đọc --print-step duyet-1 hoặc duyet-2, --print <mã>, thân PR, mọi Quyết định TL và báo cáo trước. Chạy bash tools/setup_env.sh nếu cần, rồi tự chạy bộ kiểm.
    Đối chiếu từng ô Bảng ca và từng dòng Nghiệm thu với bộ thử thật; ca đỏ phải bắt đúng lỗi riêng của nó. Từ vòng 2 chỉ xem lỗi cũ và phần đã đổi. Lỗi Chặn phải đủ bốn điều kiện ở duyet-pr.md mục 7.
    Phiếu UI/UX: duyệt cấu trúc, trạng thái, bàn phím và ca đo theo bản sao docs/thiet-ke (khung tạm); ghi "Phần hình: chưa xem trên canvas" để vào nợ hình, không kết luận phần hình Đạt.
    CI đỏ chỉ ở ca nhiễu đã biết (duyet-pr.md mục 1) hoặc một ca hết giờ chờ ngoài phạm vi PR: chạy lại job đỏ một lần (gh run rerun <id> --failed), không tính là Chặn; ghi vào báo cáo.
    CI còn chạy thì không chờ: không có lỗi Chặn thì kết luận "Đạt, chờ CI", nêu job chưa xong; có lỗi Chặn đủ bốn điều kiện thì hủy lượt CI của đúng PR, đúng commit đang duyệt (gh run list --commit <sha> rồi gh run cancel <id>) và ghi một dòng vào báo cáo.
 4. Kiểm lại commit đầu nhánh: đã đổi so với lúc khai báo thì không đăng Đạt, ghi "Có commit mới, sẽ duyệt lại" và dừng.
-   Đăng một báo cáo theo mau-duyet.md bằng gh pr review --comment (GraphQL bị chặn thì theo lệnh REST ở mục 4), có "**Ý chính:**" ở đầu, kết luận Đạt, "Đạt, chờ CI" hoặc Cần sửa, vòng, commit đủ 40 ký tự.
+   Đăng một báo cáo theo mau-duyet.md bằng gh pr review --comment (GraphQL bị chặn thì theo lệnh REST ở mục 4), có "**Ý chính:**" ở đầu, kết luận Đạt, "Đạt, chờ CI" hoặc Cần sửa, vòng, commit đủ 40 ký tự. Đăng xong chạy lại lệnh gắn nhãn ở bước 2.
 
 Không bao giờ: gộp PR; đóng PR; tick ô "Người kiểm"; ghi Đạt khi chưa chạy bộ thử.
 5. Trả lời ngắn: PR, kết luận, số Chặn, câu hỏi cho chủ dự án.
@@ -171,7 +187,7 @@ Bạn mô phỏng phiếu của repo nguyenvanhoang0/Lilikan, phần <le hoặc 
    python3 docs/quy-trinh/cong-cu/hang_viec.py mo-phong <le hoặc chan>
    Lệnh in tối đa ba phiếu: dòng GẤP trước, rồi phiếu cần vòng 2, rồi phiếu sẵn sàng, rồi phiếu mở khóa nhiều phiếu. Đã có từ 12 PR "[Mô phỏng]" đang mở, hoặc lệnh in "Không có phiếu": trả lời lý do và dừng.
 2. Làm lần lượt từng phiếu, xong phiếu này mới sang phiếu kế, quay về main giữa hai phiếu. Trước mỗi phiếu kiểm lại gh pr list --state open --search "<mã> in:title"; đã có PR thì bỏ qua.
-3. Mỗi phiếu: làm bước 3 đến 8 của prompt ở mo-phong-phieu.md mục 2, nhánh mo-phong/<mã>-<YYYYMMDD-HHMM>, một PR nháp riêng.
+3. Mỗi phiếu: làm bước 3 đến 8 của prompt ở mo-phong-phieu.md mục 2, nhánh mo-phong/<mã>-<YYYYMMDD-HHMM>, một PR nháp riêng. Mở PR xong thì gắn nhãn: git fetch -q origin main && git show origin/main:docs/quy-trinh/cong-cu/nhan.sh | bash -s -- <số>
    Kiểm trước hết những chỗ phiếu hay sai: hàm, bảng, lệnh, thành phần phiếu nêu có thật trên main không; số dòng ở Mục lục đọc đúng đoạn cần không; Phạm vi sửa thiếu tệp phải chạm không; hai điều trong phiếu trái nhau không; phiếu khác có đang sửa cùng tệp không. Mở lại tệp kiểm dòng trước khi trích.
    Phiếu ghi VÒNG 2: đọc báo cáo vòng 1 và phần phiếu đã sửa; chỉ xét lỗi nặng của vòng 1 đã hết chưa và chỗ sửa có gây lỗi mới không. Tiêu đề "[Mô phỏng] <mã> · vòng 2 · <tên phiếu>".
    Câu hỏi chia hai nhóm: "TL chốt được" (kỹ thuật, kèm đề xuất) và "Cần chủ dự án" (đổi điều tác giả thấy, hoặc trái đặc tả). Đầu báo cáo ghi mức: Nhẹ hoặc Nặng.
@@ -199,4 +215,4 @@ Chủ dự án giao 28/12 23:39. TL chạy trong hội thoại của mình, mỗ
 3. **Đóng phiếu, mở phiếu hết chặn**, viết hoặc tách phiếu mới trong phạm vi kế hoạch đợt đã có.
 4. **Mô phỏng:** kiểm bằng chứng, sửa phiếu, ghi «đã duyệt» hoặc «cần vòng 2», đóng PR mô phỏng (giữ nhánh).
 5. **Báo cáo định kỳ và PR chờ TL** (`hang_viec.py gop` in dòng CHỜ TL ở đầu; kể cả hai sổ `so.md` của [ra-soat-dinh-ky.md](ra-soat-dinh-ky.md)): đối chiếu, trả lời câu kỹ thuật bằng Quyết định TL, để lại câu của chủ dự án. Câu chữ chủ dự án đã chốt ở `so.md` của [ra-soat-chu-viet.md](ra-soat-chu-viet.md): gom vào `vi.json` bằng một PR riêng, nhiều nhất mỗi ngày một lần.
-6. **Trang Phiếu việc** cập nhật theo repo. Báo chủ dự án ngắn gọn: đã gộp gì, kẹt gì, câu nào chờ chủ dự án.
+6. **Nhãn:** `hang_viec.py nhan` cho mọi PR đang mở, sau khi gộp và trả lời PR: sửa chỗ phiên trước quên và nhãn CI đã cũ. **Trang Phiếu việc** cập nhật theo repo. Báo chủ dự án ngắn gọn: đã gộp gì, kẹt gì, câu nào chờ chủ dự án.
