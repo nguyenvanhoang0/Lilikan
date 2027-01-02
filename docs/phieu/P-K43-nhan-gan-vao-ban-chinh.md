@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Tiến độ, trang Quyển.
 - **Bản sửa của** Không có. [kiểm định mã nguồn 2/1 1:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/0148.md), mục 1. Tách từ [P-C50](P-C50-don-sau-cac-dot-01-01.md) hàng 13. TL sửa 2/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0330.md).
 
-- **Làn** A · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** [P-E91](P-E91-sap-lai-trang-quyen.md)
 
 ## Mục lục đọc
@@ -71,6 +71,7 @@ Màn đặt nhãn nhiều Chương (P-E91).
 - **Đã xong:** `latest_saves_sql` ở `n4_versions/latest.rs` là luật duy nhất cho «bản lưu mới nhất của một phiên bản». Đặt nhãn từng Chương, đặt nhãn cả lượt và ô chọn bản ở Tiến độ đều dùng hàm này. Bản chính vừa tạo, chưa viết, lấy mốc mà nó tách ra, kể cả qua nhiều lượt tạo; tách từ Chương trắng thì vẫn trống. Cờ «đã sửa sau khi xác nhận» so với bản chính, cờ «sửa sau khi đăng» giữ như cũ. Cầu mẫu theo cùng luật.
 - **Ca mới:** bảng «ô Bảng ca → bộ thử → đỏ hay hồi quy» ở thân PR.
 - **Sửa ca cũ:** `labels_attach_to_the_version_being_written_not_the_main_one` đổi kỳ vọng và tên theo phiếu. `latest_follows_the_main_version` (P-A69) và `a_version_without_writes_has_a_latest_only_after_a_restore` (P-A85) đổi đúng dòng «bản vừa tạo thì trống» theo ca 3.
+- **Kiểm:** `cargo test` 6.516 ca xanh, 3 ca đỏ ở `n5_search::rebuild_faults` chỉ vì máy chạy bằng root (bằng người dùng thường thì xanh); các lệnh khác ở `AGENTS.md` đạt. Đọc Tiến độ 3.000 Chương, 45.000 bản lưu: 3,8 giây xuống 0,27 giây.
 - **Chỗ lệch:** A26 ghi «Nhãn tiến độ của bản đang viết»; theo luật TL chốt, nhãn là của bản chính.
 - **Ngoài Phạm vi sửa:** `n2_library/chapter_stages.rs` (tên hàm gọi, mở `main_doc_languages` cho lượt đặt nhãn dùng chung, chú thích); `sample-commands.ts`, `sample-versions.ts` (chỗ cầu mẫu chọn bản để gắn nhãn).
 - **Cần khi gộp:** #1969 sửa `progress_batch.rs` (`batch_marks`), `sample-stage-batch.ts` (thêm tham số cho `chapterTargets`), `lenh_nen_v0.toml`; #1947 sửa `snapshot.rs`. Khác đoạn, bên gộp sau lấy `main`.
