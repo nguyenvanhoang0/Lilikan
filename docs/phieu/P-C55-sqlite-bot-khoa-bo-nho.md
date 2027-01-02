@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Mọi lượt CI có Rust; lưu và tìm kiếm.
 - **Bản sửa của** Không có. Câu hỏi của người làm ở [P-C52](P-C52-ca-rust-cham-nhat.md) và đề xuất ở báo cáo duyệt [#1930](https://github.com/nguyenvanhoang0/Lilikan/pull/1930).
 
-- **Làn** A · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Thường · **Dấu** CI · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Thường · **Dấu** CI · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Gấp** (CI là chỗ nghẽn của mọi phiếu)
 - **Cần có trước** —; **Mở khóa** —
 
@@ -15,7 +15,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `.cargo/config.toml` | dòng 1–4 | 1–4 | 34 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 1040–1095 | 1040–1095 | 150 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 1040–1095 | 1040–1095 | 165 |
 | 3 | `docs/phieu/P-C52-ca-rust-cham-nhat.md` | dòng 60–116 | 60–116 | 629 |
 
 ## Mục tiêu
@@ -50,9 +50,9 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -65,4 +65,28 @@ Giảm số ca để lấy thời gian.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 3/3. Đọc thêm `build.rs` của `libsqlite3-sys` (cách nhận cờ), `tests/large_vault/` (bộ đo ca 4), `vault-damage.svelte.ts` (mã nào mở hộp báo hỏng), `kiem.yml`.
+- **Đã xong**
+  - Ca 1: cờ đặt một chỗ ở `.cargo/config.toml`, không `force`. Cargo tự dựng lại SQLite trên bộ đệm cũ khi cờ đổi, nên không sửa workflow.
+  - Ca 2: bộ thử `bundled_sqlite_skips_shared_memory_accounting`. So cả danh sách `compile_options` trước và sau: khác đúng hai cờ của phiếu, vẫn SQLite 3.51.3.
+  - Ca 5, 6: `SQLITE_PROTOCOL` thành `db.busy`; bộ thử `sqlite_failures_map_to_their_codes`.
+  - Kiểm lại Hợp đồng: mã không gọi hàm đếm hay giới hạn bộ nhớ nào của SQLite.
+- **Ca đỏ** Trên mã cũ, hai bộ thử đỏ đúng chỗ: thiếu `DEFAULT_MEMSTATUS=0`; `SQLITE_PROTOCOL` ra `db.integrity`. Các hàng khác của ca 6 là hồi quy. Đặt sẵn `LIBSQLITE3_FLAGS` khác ở máy thì bộ thử ca 2 đỏ.
+- **Ca 3, ca đơn vị của lõi** (Linux bốn nhân, bốn luồng, cùng commit, mỗi bản một lượt): 5.162 ca từ **786 giây còn 172 giây**. Job Lõi Rust ở Linux và Windows: chưa có số khi nộp; ghi ở bình luận PR khi CI xong.
+- **Ca 4, kho 300.000 tiếng** (`large_vault` bản `--release`, chỉ lõi, không WebView; mỗi bản hai lượt, trung vị, ms)
+
+| Phép | Trước | Sau |
+|---|---|---|
+| Mở kho | 15,4; 15,4 | 14,2; 14,4 |
+| Lưu Chương 1.000 từ | 1,01; 1,02 | 0,98; 1,00 |
+| Tìm từ thường gặp | 29,3; 28,5 | 30,5; 25,0 |
+| Tìm cụm hiếm | 5,7; 5,8 | 5,2; 5,3 |
+| Dựng lại chỉ mục | 1.111; 1.150 | 613; 617 |
+| Bộ nhớ cao nhất, MB | 89,7; 90,2 | 88,5; 87,9 |
+
+  Tìm từ thường gặp lệch giữa hai lượt của cùng một bản nhiều hơn giữa hai bản. Cỡ 300.000 tiếng sửa tạm ở bộ đo (sẵn có 200.000), không commit.
+- **Kiểm** `fmt`, Clippy, `kiem_tra.py`, `kiem_hop_dong.py`, mọi `tools/check_*.py` đạt. `cargo test` cả workspace: 6.640 ca đạt, ba ca `p_c13_round_*` về chỉ mục chỉ đọc đỏ vì máy chạy bằng root (mã cũ cũng vậy); chạy bằng người dùng thường thì đạt.
+- **Còn mở** Số CI của ca 3.
+- **Tiêu hao** Một phiên; % hạn mức không đọc được.
+
+**Câu hỏi cho TL:** không có.

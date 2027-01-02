@@ -148,6 +148,66 @@ fn bundled_sqlite_includes_the_wal_reset_fix() {
     );
 }
 
+// Nghiệm thu P-C55 ca 1, 2: SQLite đang chạy được dựng bằng đúng cờ ở `.cargo/config.toml`. Đỏ khi
+// `LIBSQLITE3_FLAGS` đặt sẵn ở máy đè mất cờ đó.
+#[test]
+fn bundled_sqlite_skips_shared_memory_accounting() {
+    let conn = Connection::open_in_memory().unwrap();
+    let options: Vec<String> = conn
+        .prepare("PRAGMA compile_options")
+        .unwrap()
+        .query_map([], |row| row.get(0))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    let has = |option: &str| options.iter().any(|found| found == option);
+    assert!(has("DEFAULT_MEMSTATUS=0"), "{options:?}");
+    assert!(!has("ENABLE_MEMORY_MANAGEMENT"), "{options:?}");
+    // Các cờ lõi đang dựa vào vẫn còn.
+    for kept in [
+        "DEFAULT_FOREIGN_KEYS",
+        "ENABLE_API_ARMOR",
+        "ENABLE_FTS5",
+        "ENABLE_STAT4",
+        "THREADSAFE=1",
+    ] {
+        assert!(has(kept), "missing {kept} in {options:?}");
+    }
+}
+
+// Nghiệm thu P-C55 ca 5, 6: hết lượt thử khóa WAL là kho bận, thử lại được, không phải kho hỏng; các lỗi
+// SQLite khác giữ mã cũ.
+#[test]
+fn sqlite_failures_map_to_their_codes() {
+    for (sqlite, code, retry, corrupt) in [
+        (ffi::SQLITE_PROTOCOL, "db.busy", true, false),
+        (ffi::SQLITE_BUSY, "db.busy", true, false),
+        (ffi::SQLITE_LOCKED, "db.busy", true, false),
+        (ffi::SQLITE_FULL, "db.disk_full", true, false),
+        (ffi::SQLITE_PERM, "io.permission", false, false),
+        (ffi::SQLITE_READONLY, "vault.read_only", false, false),
+        (ffi::SQLITE_CANTOPEN, "io.unreadable", false, false),
+        (ffi::SQLITE_CORRUPT, "io.unreadable", false, true),
+        (ffi::SQLITE_NOTADB, "io.unreadable", false, true),
+        (ffi::SQLITE_CONSTRAINT, "db.integrity", false, false),
+        (ffi::SQLITE_IOERR, "db.integrity", false, false),
+    ] {
+        SQLITE_CORRUPTION.set(None);
+        let failure = rusqlite::Error::SqliteFailure(ffi::Error::new(sqlite), None);
+        let error = AppError::from(failure);
+        assert_eq!(
+            (error.code.as_str(), error.retry),
+            (code, retry),
+            "SQLite {sqlite}"
+        );
+        assert_eq!(
+            SQLITE_CORRUPTION.take().is_some(),
+            corrupt,
+            "SQLite {sqlite}"
+        );
+    }
+}
+
 // Nghiệm thu P-A01: giao dịch rollback khi trả lỗi hoặc panic.
 #[test]
 fn commits_only_when_write_succeeds() {
