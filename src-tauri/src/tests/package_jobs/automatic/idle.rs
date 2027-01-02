@@ -105,6 +105,33 @@ fn reading_without_writing_is_never_backed_up() {
 }
 
 #[test]
+fn ten_quiet_minutes_after_a_goal_back_up_the_library_once() {
+    // Nghiệm thu P-G65 ca 1b: lượt ghi ở Hành trình viết cũng là phần chưa sao lưu, dù không có chữ nào mới.
+    // Gói Toàn Thư viện mới 1 giờ thì giữ nhịp 24 giờ.
+    for (age, packages) in [(25, 3), (1, 2)] {
+        let (root, destination, desk, _) = super::library::backed_up();
+        crate::tests::journey::set_enabled(&desk.app, true);
+        // Bật Hành trình viết cũng là phần đổi của kho (P-C47) nên có gói riêng; mở lại kho để không còn gì chờ.
+        desk.age_library_package(&destination, 25);
+        desk.rest(60);
+        desk.age_library_package(&destination, age);
+        let desk = super::library::reopened(root.path(), desk);
+        desk.report("opened");
+        desk.wait_idle();
+        desk.rest(60);
+        assert_eq!(desk.library_policies().len(), 2);
+        super::library::create_goal(&desk);
+        desk.rest(9);
+        assert_eq!(desk.library_policies().len(), 2);
+        desk.rest(1);
+        assert_eq!(desk.library_policies().len(), packages, "{age}");
+        let captures = desk.library_captures();
+        desk.rest(180);
+        assert_eq!(desk.library_captures(), captures);
+    }
+}
+
+#[test]
 fn every_story_written_before_the_pause_is_backed_up() {
     // Ca 5.
     let (_root, _destination, desk, first) = written_desk();

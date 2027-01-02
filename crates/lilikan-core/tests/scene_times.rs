@@ -567,7 +567,9 @@ fn calendar_contract_answers_the_goal_with_the_real_timeline() {
         let flood = create_event(tx, OpId::new(), c.ctx, "Lũ về", None, 6).unwrap();
         let time = EventTime {
             start: Mark::World(120.),
+            start_length_min: None,
             end: None,
+            end_length_min: None,
         };
         set_event_time(tx, c.ctx, flood, Some(time), 7).unwrap();
         let lines = reader

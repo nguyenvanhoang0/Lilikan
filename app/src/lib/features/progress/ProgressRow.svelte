@@ -27,10 +27,14 @@
   }
 
   async function toggle(): Promise<void> {
-    if (!row.detail) {
+    if (!row.detail || row.detail.direct) {
       onaction();
       return;
     }
+    await showDetail();
+  }
+
+  export async function showDetail(): Promise<void> {
     const opening = !open;
     ontoggle();
     await tick();

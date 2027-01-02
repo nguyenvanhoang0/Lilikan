@@ -5,23 +5,23 @@
 - **Bản sửa của** Không có. [đối chiếu mục đích 1/1 14:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1420-nhap-xuat.md), MD-363 (ý 2, 3), MD-364. Chủ dự án chốt 1/1 15:11: câu 58. TL sửa 1/1 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1430.md). TL sửa 1/1 theo mô phỏng [#1844](https://github.com/nguyenvanhoang0/Lilikan/pull/1844). TL sửa 1/1 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1530.md). TL sửa 1/1 theo mô phỏng [#1851](https://github.com/nguyenvanhoang0/Lilikan/pull/1851). TL sửa 1/1 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1630.md). TL sửa 1/1 theo câu hỏi ở [#1836](https://github.com/nguyenvanhoang0/Lilikan/pull/1836) (P-F98). Chủ dự án chốt 1/1 20:08, câu 59 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 1/1 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2030.md).
 
 - **Làn** A · **Bước** Đợt 5 (trước beta) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng, UI/UX · **Mô phỏng** #1851 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A86](P-A86-lay-ban-goi-mang-neo-theo.md), [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md), [P-F98](P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
+- **Cần có trước** [P-A86](P-A86-lay-ban-goi-mang-neo-theo.md), [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md) ([P-F98](P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md) đã gộp #1836); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**11 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G94`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G94`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 1–120 | 1–120 | 542 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 240–330 | 240–330 | 215 |
-| 3 | `docs/phieu/P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md` | dòng 20–60 | 20–60 | 563 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 1–120 | 1–120 | 540 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 240–330 | 240–330 | 216 |
+| 3 | `docs/phieu/P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md` | dòng 20–60 | 20–60 | 560 |
 | 4 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 165–205 | 165–205 | 408 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot/document_records.rs` | dòng 14–103 | 14–103 | 553 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 755–800 | 755–800 | 184 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1342–1376 | 1342–1376 | 105 |
-| 8 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 245–310 | 245–310 | 308 |
-| 9 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 140–200 | 140–200 | 264 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 755–800 | 755–800 | 146 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1342–1376 | 1342–1376 | 100 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 245–310 | 245–310 | 253 |
+| 9 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 140–200 | 140–200 | 252 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/import/records.rs` | dòng 205–262 | 205–262 | 198 |
 | 11 | `crates/lilikan-core/src/foundation/n4_versions/rebuild_rows.rs` | dòng 44–67 | 44–67 | 92 |
 

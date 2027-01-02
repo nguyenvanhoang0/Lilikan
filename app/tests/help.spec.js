@@ -1,7 +1,8 @@
 // Trợ giúp, Thư viện chức năng và các câu của phiếu P-F70 trên bộ lệnh mẫu.
 import { expect, test } from "@playwright/test";
+import { clipboardText } from "./support/clipboard.js";
 import { pageWidth } from "./support/page-scroll.js";
-import { installSampleHook } from "./support/sample-ipc.js";
+import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 
 const STORY = "00000000-0000-0000-0000-000000000010";
 const button = (scope, name) =>
@@ -68,20 +69,53 @@ test("reporting a problem copies the version line (part 2)", async ({
   await expect(page.locator("[data-app-version]")).toHaveText(
     "Lilikan 0.1.0 · 0123456",
   );
-  await button(setting(page, "report_problem"), "Sao chép phiên bản").click();
+  await button(setting(page, "report_problem"), "Sao chép báo lỗi").click();
   // Nút ở xa dòng phiên bản đầu trang: kết quả hiện ngay ở mục vừa bấm, chỉ một chỗ.
-  await expect(page.getByText("Đã sao chép.")).toHaveCount(1);
+  await expect(page.getByText("Đã sao chép")).toHaveCount(1);
   await expect(
-    setting(page, "report_problem").getByText("Đã sao chép."),
+    setting(page, "report_problem").getByText(
+      "Đã sao chép số phiên bản. Máy chưa ghi lỗi nào gần đây.",
+    ),
   ).toBeInViewport();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    "Lilikan 0.1.0 · 0123456",
+  expect(await clipboardText(page)).toBe(
+    "Lilikan 0.1.0 · 0123456\nChưa có lần lưu, sao lưu hay phục hồi nào lỗi trong 14 ngày qua.",
   );
   await page.goto("about:blank");
   await page.goto("/#/settings/help");
   await expect(page.locator("[data-app-version]")).toHaveText(
     "Lilikan 0.1.0 · bản thử trên máy",
   );
+});
+
+test("P-F88 the error report carries the recorded failures (20)", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/?commit=0123456789abcdef&failures=1#/settings/help");
+  const topic = setting(page, "report_problem");
+  const copied = () => clipboardText(page);
+  await button(topic, "Sao chép báo lỗi").click();
+  await expect(topic.getByRole("status")).toHaveText("Đã sao chép.");
+  expect((await copied()).split("\n")).toEqual([
+    "Lilikan 0.1.0 · 0123456",
+    "30/12 21:40 · chưa lưu được 40 giây rồi hết · db.disk_full",
+    "31/12 08:00 · phục hồi lỗi sau 2 giây · io.unreadable",
+  ]);
+  // Không đọc được sổ lỗi thì vẫn chép số phiên bản, và không nói máy chưa có lỗi.
+  await sampleIpc(page.evaluate.bind(page)).fail(
+    "cfgDiagReportGet",
+    2,
+    "io.unreadable",
+  );
+  await button(topic, "Sao chép báo lỗi").click();
+  await expect(topic.getByRole("status")).toHaveText(
+    "Đã sao chép số phiên bản. Không đọc được các lần lỗi đã ghi.",
+  );
+  expect((await copied()).split("\n")).toEqual([
+    "Lilikan 0.1.0 · 0123456",
+    "Không đọc được các lần lỗi đã ghi trên máy.",
+  ]);
 });
 
 test("the feature library finds with or without accents and opens each place (case 11)", async ({
@@ -159,6 +193,7 @@ const AIDED = [
   "find_replace",
   "quick_open",
   "two_panes",
+  "focus",
   "versions",
   "checks",
   "palette",
@@ -208,6 +243,12 @@ test("«Mở» goes to the text being written, with the column or panel it names
       await expect(
         page.getByRole("textbox", { name: "Thay bằng" }),
       ).toBeVisible();
+    },
+    focus: async () => {
+      const exit = page.locator("[data-focus-exit]");
+      await expect(exit).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(exit).toHaveCount(0);
     },
     two_panes: () =>
       expect(page.locator("[data-panel]:not([inert]) [data-cell]")).toHaveCount(

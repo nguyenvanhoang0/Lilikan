@@ -11,6 +11,10 @@ last_opened_utc_ms: number | null, folder_exists: boolean, is_current: boolean, 
  */
 primary_folder: string | null, 
 /**
+ * Lượt lưu có chữ mới sau cùng; rỗng khi chưa viết gì ở kho này.
+ */
+last_written_utc_ms: number | null, 
+/**
  * Chỉ có khi hai bản làm việc cùng trỏ một thư mục kho: gửi lại ở `vault_open` để mở đúng bản (P-C47).
  */
 workspace: string | null, 

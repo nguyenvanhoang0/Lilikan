@@ -110,6 +110,149 @@ fn gathers_and_undoes_through_ipc() {
     assert!(shelf.volumes().is_empty());
 }
 
+/// Dựng Truyện của một ca trong tệp mẫu qua lệnh, trả mã Quyển và mã Chương theo thứ tự trong ca.
+fn lay_out(shelf: &Shelf, case: &Value) -> (Vec<Value>, Vec<Value>) {
+    let (app, story) = (&shelf.app, &shelf.story);
+    let volumes: Vec<_> = (0..case["volumes"].as_u64().unwrap())
+        .map(|index| {
+            let id = app.call(
+                "lib_volume_create",
+                json!({ "op_id": op(), "story_id": story }),
+            )["volume_id"]
+                .clone();
+            app.call(
+                "lib_volume_update",
+                json!({ "op_id": op(), "story_id": story, "volume_id": id,
+                    "title": format!("Quyển {index}") }),
+            );
+            id
+        })
+        .collect();
+    let places = case["places"].as_array().unwrap();
+    let mut chapters = shelf.chapters.clone();
+    for index in chapters.len()..places.len() {
+        let id = app.call(
+            "lib_chapter_create",
+            json!({ "op_id": op(), "story_id": story, "context_id": null, "volume_id": null }),
+        )["chapter_id"]
+            .clone();
+        app.call(
+            "lib_chapter_update",
+            json!({ "op_id": op(), "story_id": story, "chapter_id": id,
+                "title": format!("Chương {index}") }),
+        );
+        chapters.push(id);
+    }
+    for (index, place) in places.iter().enumerate() {
+        if let Some(volume) = place.as_u64() {
+            app.call(
+                "lib_chapter_move",
+                json!({ "op_id": op(), "story_id": story, "context_id": null,
+                    "chapter_id": chapters[index], "volume_id": volumes[volume as usize],
+                    "before_chapter_id": chapters.get(index + 1) }),
+            );
+        }
+    }
+    if let Some(index) = case["archived"].as_u64() {
+        app.call(
+            "vault_archive",
+            json!({ "op_id": op(), "object_id": chapters[index as usize], "undo_of_op_id": null }),
+        );
+    }
+    (volumes, chapters)
+}
+
+// Nghiệm thu P-G80 qua IPC. Cùng tệp mẫu với cầu mẫu (`sample-volume-moves.test.js`), để màn chạy
+// đúng trên cầu mẫu cũng đúng trên kho thật.
+#[test]
+fn volume_moves_answer_like_the_sample_bridge() {
+    let file: Value = serde_json::from_str(include_str!(
+        "../../../app/tests/fixtures/p-g80/volume-moves.json"
+    ))
+    .unwrap();
+    for case in file["cases"].as_array().unwrap() {
+        let name = &case["name"];
+        let root = tempfile::tempdir().unwrap();
+        let shelf = Shelf::new(root.path());
+        let (volumes, chapters) = lay_out(&shelf, case);
+        let indexes = |items: &Value, key: &str, ids: &[Value]| -> Vec<Value> {
+            items
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter_map(|item| ids.iter().position(|id| *id == item[key]))
+                .map(|index| json!(index))
+                .collect()
+        };
+        let before = (shelf.list(), shelf.volumes());
+        let target = case["before"].as_u64();
+        let mut req = json!({
+            "op_id": op(), "story_id": shelf.story, "context_id": shelf.context,
+            "stamp": before.0["stamp"], "volume_id": volumes[case["volume"].as_u64().unwrap() as usize],
+            "before_volume_id": target.map(|index| &volumes[index as usize]),
+        });
+        let answer = shelf.app.invoke("lib_volume_chapters_move", req.clone());
+        if let Some(code) = case.get("error") {
+            let error = answer.unwrap_err();
+            assert_eq!(error["code"], *code, "{name}");
+            let field = error["fields"][0].get("field").cloned().unwrap_or_default();
+            assert_eq!(field, case["field"], "{name}");
+            assert_eq!((shelf.list(), shelf.volumes()), before, "{name}");
+            continue;
+        }
+        let res = answer.unwrap();
+        let keys: Vec<_> = res.as_object().unwrap().keys().cloned().collect();
+        assert_eq!(json!(keys), file["answer_keys"], "{name}");
+        assert_eq!(
+            json!(indexes(&res["volumes"], "volume_id", &volumes)),
+            case["volume_order"],
+            "{name}"
+        );
+        assert_eq!(
+            json!(indexes(&res["chapters"], "chapter_id", &chapters)),
+            case["order"],
+            "{name}"
+        );
+        let list = shelf.list();
+        assert_eq!(
+            (&res["chapters"], &res["stamp"]),
+            (&list["chapters"], &list["stamp"])
+        );
+        assert_eq!(res["volumes"], json!(shelf.volumes()));
+        assert_eq!(
+            shelf.app.call("lib_volume_chapters_move", req.clone()),
+            res,
+            "{name}"
+        );
+        assert_eq!(shelf.undo(&req).unwrap(), json!({}), "{name}");
+        assert_eq!((shelf.list(), shelf.volumes()), before, "{name}");
+        assert_eq!(shelf.undo(&req).unwrap_err()["code"], "conflict.state");
+
+        if let Some(index) = case["archived"].as_u64() {
+            // Ca 9, 9b: lấy lại giữa lượt dời và Hoàn tác.
+            req["op_id"] = json!(op());
+            shelf.app.call("lib_volume_chapters_move", req.clone());
+            shelf.app.call(
+                "vault_restore",
+                json!({ "op_id": op(), "object_id": chapters[index as usize],
+                    "outside_volume": false }),
+            );
+            let told = || json!(indexes(&shelf.list()["chapters"], "chapter_id", &chapters));
+            assert_eq!(told(), case["restored_order"], "{name}");
+            assert_eq!(shelf.undo(&req).unwrap(), json!({}), "{name}");
+            assert_eq!(told(), json!((0..chapters.len()).collect::<Vec<_>>()));
+        }
+
+        req["op_id"] = json!(op());
+        req["stamp"] = json!("stale");
+        let error = shelf
+            .app
+            .invoke("lib_volume_chapters_move", req)
+            .unwrap_err();
+        assert_eq!(error["code"], "conflict.stale", "{name}");
+    }
+}
+
 // Nghiệm thu P-E11: mỗi lệnh trả nguyên mã lỗi của lõi.
 #[test]
 fn commands_pass_core_errors_through() {
@@ -293,4 +436,62 @@ fn stages_read_and_undo_through_ipc() {
     assert_eq!(read(&app), before);
     let again = app.invoke("lib_progress_undo", undo).unwrap_err();
     assert_eq!(again["code"], "conflict.state");
+}
+
+// Nghiệm thu P-G61: ba lệnh của lượt đặt nhãn nhiều Chương qua IPC, còn hoàn tác được sau khi mở lại kho.
+#[test]
+fn a_batch_of_stages_goes_through_ipc() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, story, q, _, edited) = super::b88::setup(root.path());
+    let blank = app.call(
+        "lib_chapter_create",
+        json!({ "op_id": op(), "story_id": story, "context_id": null, "volume_id": null }),
+    )["chapter_id"]
+        .clone();
+    let read = |app: &Harness| {
+        app.call(
+            "lib_chapter_stages_get",
+            json!({ "story_id": story, "context_id": null }),
+        )
+    };
+    let before = read(&app);
+    let batch = op();
+    let written = q["chapter_id"].clone();
+    let mut req = json!({
+        "op_id": batch, "context_id": q["context_id"],
+        "chapter_ids": [written, blank], "stage_code": "edited",
+    });
+    let seen = app.call("lib_progress_confirm_many_preview", req.clone());
+    assert_eq!(seen["blocked"][0]["chapter_id"], blank);
+    assert_eq!(seen["blocked"][0]["reason"], "empty");
+    let refused = app
+        .invoke("lib_progress_confirm_many", req.clone())
+        .unwrap_err();
+    assert_eq!(refused["code"], "conflict.state");
+    assert_eq!(
+        refused["fields"],
+        json!([{ "field": blank, "reason_key": "empty" }])
+    );
+    assert_eq!(read(&app), before);
+
+    req["chapter_ids"] = json!([written]);
+    for _ in 0..2 {
+        assert_eq!(
+            app.call("lib_progress_confirm_many", req.clone()),
+            json!({ "batch_id": batch })
+        );
+    }
+    let stage = read(&app)["chapters"][0]["stages"][0].clone();
+    assert_eq!(stage["revision_id"], edited["revision_id"]);
+    drop(app);
+    let app = Harness::with_picker(&root.path().join("data"), Some(root.path().join("vault")));
+    app.open_vault();
+    let undo = json!({ "target_op_id": batch });
+    for _ in 0..2 {
+        assert_eq!(
+            app.call("lib_progress_confirm_many_undo", undo.clone()),
+            json!({})
+        );
+    }
+    assert_eq!(read(&app), before);
 }

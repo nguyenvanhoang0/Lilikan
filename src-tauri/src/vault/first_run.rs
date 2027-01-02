@@ -110,7 +110,8 @@ fn free_folder(parent: &Path) -> Result<Option<(PathBuf, bool)>, AppError> {
     Ok(None)
 }
 
-/// Tạo thư mục và thử ghi một tệp: thư mục có sẵn vẫn có thể không cho ghi.
+/// Tạo thư mục và thử ghi một tệp: thư mục có sẵn vẫn có thể không cho ghi. Không ghi được thì bỏ thư mục
+/// chính lượt này vừa tạo, để không để lại «Lilikan» trống ở nơi không dùng (P-F88, ca 2).
 fn prepare(free: Option<(PathBuf, bool)>, op_id: OpId) -> Result<Option<Home>, AppError> {
     let Some((folder, has_backup)) = free else {
         return Ok(None);
@@ -119,10 +120,27 @@ fn prepare(free: Option<(PathBuf, bool)>, op_id: OpId) -> Result<Option<Home>, A
     if has_backup {
         return Ok(Some(Home::HasBackup(path)));
     }
-    fs::create_dir_all(&folder)?;
+    // Documents có thể chưa có trên máy; chỉ «Lilikan» mới là thư mục của lượt này.
+    if let Some(parent) = folder.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    let created = match fs::create_dir(&folder) {
+        Ok(()) => true,
+        Err(error) if error.kind() == io::ErrorKind::AlreadyExists => false,
+        Err(error) => return Err(error.into()),
+    };
     let probe = folder.join(format!(".lilikan-{}", op_id.0));
-    File::create_new(&probe)?;
-    fs::remove_file(&probe)?;
+    // Đóng tệp trước khi xóa: Windows còn giữ tên trong thư mục tới khi tệp đóng.
+    let written = File::create_new(&probe)
+        .map(drop)
+        .and_then(|()| fs::remove_file(&probe));
+    if let Err(error) = written {
+        if created {
+            // `remove_dir` chỉ xóa được thư mục còn trống.
+            let _ = fs::remove_dir(&folder);
+        }
+        return Err(error.into());
+    }
     Ok(Some(Home::Ready(path)))
 }
 

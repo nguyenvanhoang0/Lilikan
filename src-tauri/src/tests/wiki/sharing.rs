@@ -188,3 +188,96 @@ fn refuses_when_the_target_or_the_profile_is_unavailable() {
     }
     assert!(listed(&a, s).is_empty());
 }
+
+// P-G82 ca 1, 2, 5, 9, 10: qua lệnh thật, bản riêng nhận chỗ nối rồi trả lại; gửi lại không đổi gì.
+#[test]
+fn a_story_takes_over_a_shared_profile_and_gives_it_back() {
+    let (_root, a, library, s) = shared();
+    let id = create(&a, library, "Ông Sáu");
+    a.call("wiki_profile_share", request(&id, s));
+    let own = create(&a, s, "Hạnh");
+    point(&a, s, &own, "Cha", &id);
+    let ask = json!({"profile_id":id,"story_id":s});
+    let uses = json!({"text_links":0,"attribute_refs":1});
+    assert_eq!(a.call("wiki_profile_take_over_preview", ask), uses);
+    let refused_source = json!({"profile_id":own,"story_id":story(&a)});
+    let error = refused(&a, "wiki_profile_take_over_preview", refused_source);
+    assert_eq!(error["code"], "input.invalid");
+
+    // Vắng `take_over` thì như trước phiếu này.
+    let plain = a.call("wiki_profile_copy", request(&id, s));
+    assert_eq!(plain["moved"], Value::Null);
+    let undo = |copy: &Value| json!({"op_id":op(),"copy_op_id":copy});
+    let error = refused(
+        &a,
+        "wiki_profile_take_over_undo",
+        undo(&plain["profile_id"]),
+    );
+    assert_eq!(error["code"], "conflict.state");
+    a.call(
+        "wiki_profile_archive",
+        json!({"op_id":op(),"profile_id":plain["profile_id"]}),
+    );
+
+    let mut req = request(&id, s);
+    req["take_over"] = json!(true);
+    let copy = a.call("wiki_profile_copy", req.clone());
+    assert_eq!(copy["moved"], uses);
+    let again = a.call("wiki_profile_copy", req);
+    assert_eq!(
+        (&again["profile_id"], &again["replayed"], &again["moved"]),
+        (&copy["profile_id"], &json!(true), &Value::Null)
+    );
+    let shown = |expected: [&Value; 2]| {
+        let rows = listed(&a, s);
+        assert_eq!(rows.len(), 2);
+        assert!(
+            expected
+                .iter()
+                .all(|id| rows.iter().any(|row| &&row["id"] == id))
+        );
+    };
+    shown([&json!(own), &copy["profile_id"]]);
+    assert_eq!(get(&a, &id)["used_in"], json!([]));
+
+    let back = undo(&copy["profile_id"]);
+    for _ in 0..2 {
+        assert_eq!(
+            a.call("wiki_profile_take_over_undo", back.clone()),
+            json!({})
+        );
+    }
+    shown([&json!(own), &json!(id)]);
+    assert_eq!(get(&a, &id)["used_in"][0]["use_count"], 1);
+}
+
+// P-G82 ca 9b qua lệnh thật: lắp đủ ba điểm nối, lỗi nêu đúng loại đang giữ.
+#[test]
+fn a_copy_holding_a_proposition_is_not_given_back() {
+    let (_root, a, library, s) = shared();
+    let [id, other] = [(library, "Ông Sáu"), (s, "Hạnh")].map(|(scope, title)| {
+        let id = create(&a, scope, title);
+        a.call(
+            "wiki_profile_types_set",
+            json!({"op_id":op(),"profile_id":id,"type_codes":["character"]}),
+        );
+        id
+    });
+    let mut req = request(&id, s);
+    req["take_over"] = json!(true);
+    let copy = a.call("wiki_profile_copy", req)["profile_id"].clone();
+    merge::uses(&a, s, copy.as_str().unwrap(), &other);
+    let error = refused(
+        &a,
+        "wiki_profile_take_over_undo",
+        json!({"op_id":op(),"copy_op_id":copy}),
+    );
+    assert_eq!(error["code"], "conflict.state");
+    let kinds: Vec<_> = error["fields"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|field| field["field"].clone())
+        .collect();
+    assert_eq!(kinds, ["relations", "propositions", "facts"]);
+}

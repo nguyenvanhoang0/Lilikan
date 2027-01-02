@@ -27,6 +27,7 @@ function vault(
     is_current: false,
     copy_of: null,
     primary_folder: null,
+    last_written_utc_ms: null,
     workspace,
     last_modified_utc_ms: edited,
     chapter_count: chapters,

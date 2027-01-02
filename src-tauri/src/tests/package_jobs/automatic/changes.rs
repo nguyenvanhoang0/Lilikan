@@ -7,7 +7,10 @@ use lilikan_core::{
     },
 };
 
-use super::{library::reopened, *};
+use super::{
+    library::{create_goal, reopened},
+    *,
+};
 
 /// Chờ ngừng gõ của P-E97.
 const PAUSE: u64 = 10;
@@ -428,4 +431,34 @@ fn a_screen_report_keeps_its_first_answer() {
     other["scope"] = Value::Null;
     let error = desk.app.invoke("vault_backup_auto", other).unwrap_err();
     assert_eq!(error["code"], "conflict.state");
+}
+
+#[test]
+fn a_goal_and_an_edit_waiting_together_are_both_backed_up() {
+    // Kề ca 6 và P-G65 ca 1b: rời Hành trình viết chỉ nhận mục tiêu, phần đổi ngoài bản văn vẫn giữ hẹn giờ.
+    for leaves_journey in [true, false] {
+        let (root, destination, desk, chapters) = settled_stories(1);
+        let story = &chapters[0].story;
+        crate::tests::journey::set_enabled(&desk.app, true);
+        // Bật Hành trình viết là phần đổi của kho: có gói riêng trước khi xét mục tiêu.
+        desk.age_library_package(&destination, 25);
+        desk.rest(PAUSE);
+        desk.age_library_package(&destination, 25);
+        let desk = reopened(root.path(), desk);
+        desk.report("opened");
+        desk.wait_idle();
+        let (stories, libraries) = (desk.published().len(), desk.library_policies().len());
+        desk.enter(Some(story));
+        desk.profile(story, "Lão Lục");
+        create_goal(&desk);
+        if leaves_journey {
+            desk.report("left_journey");
+            desk.wait_idle();
+            assert_eq!(desk.library_policies().len(), libraries + 1);
+            assert_eq!(desk.published().len(), stories);
+        }
+        desk.rest(PAUSE);
+        assert_eq!(desk.library_policies().len(), libraries + 1);
+        assert_eq!(desk.story_scopes()[stories..], [id(story)]);
+    }
 }

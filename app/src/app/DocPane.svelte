@@ -46,6 +46,7 @@
     type Caret,
     type CaretPlacement,
   } from "../lib/workspace/caret";
+  import { takeCaretAtEnd } from "../lib/workspace/caret-request";
   import { followReading } from "../lib/workspace/frame-reading";
   import { TIMED_OUT, withDeadline } from "../lib/workspace/autosave";
   import { markReady } from "../lib/workspace/diagnostics";
@@ -59,6 +60,7 @@
     type StartupResume,
     type WritingSession,
   } from "../lib/workspace/writing-session";
+  import type { QuoteStyle } from "../lib/editor/auto-pair";
   import { docCounts } from "./doc-counts";
   import type { DocCounts, DocPaneApi, SavedBody } from "./doc-pane";
   import { textOf } from "./doc-text";
@@ -95,6 +97,8 @@
       place: LibDocPlaceGetRes;
       onrenamed: (target: DocTarget, place: LibDocPlaceGetRes) => void;
     } | null;
+    // Kiểu ngoặc kép của Truyện chứa Doc (phiếu P-G69); vắng thì theo máy.
+    quoteStyle?: QuoteStyle;
     // Tên Doc trong ô tìm.
     findTarget: string;
     // Nơi nhận tiêu điểm khi vùng viết không nhận được.
@@ -134,6 +138,7 @@
     namesError,
     head,
     naming,
+    quoteStyle,
     findTarget,
     focusFallback,
     oneditable,
@@ -202,7 +207,12 @@
   const startup = untrack(() => resume);
   let startupPlaced = false;
   // Lượt nhận quyền kế tiếp mở bản đang viết, đặt con trỏ này (P-E25). Giữ tới khi mở được, để Thử lại vẫn đúng bản.
-  let toWorking: { readonly caret: Caret | null } | null = null;
+  let toWorking: {
+    readonly caret: Caret | null;
+    readonly fromPoint?: boolean;
+  } | null = null;
+  // Bản trên màn không phải bản đang viết, nên khung không nhận quyền sửa.
+  let behind = $state(false);
   // Con trỏ cho lượt mở không kèm điểm Viết tiếp.
   let keptCaret: Caret | null = null;
   // Dòng vừa được đặt vào giữa khi đầu giấy chưa hiện; không vẽ theo.
@@ -381,7 +391,7 @@
       open: claim,
       start(res) {
         readSeq += 1;
-        denied = !res.can_edit;
+        denied = !res.can_edit && !behind;
         show(res);
       },
       fail(received) {
@@ -414,6 +424,7 @@
           ? (editor?.docEditor() ?? null)
           : null,
       isShown: () => shown,
+      isForeign: () => shownDocEditor?.isForeign() ?? false,
       editor: () => shownEditor,
       save,
       coveredTop,
@@ -429,6 +440,9 @@
       caret: currentCaret,
       markSaved,
       openWorkingNext: () => (toWorking = { caret: currentCaret() }),
+      openResumeNext: () =>
+        (toWorking = { caret: currentCaret(), fromPoint: true }),
+      isBehind: () => behind,
       screenText,
       rename: () => title?.edit(),
     });
@@ -454,21 +468,37 @@
   }
 
   // Nhận quyền sửa. Có khóa không gian thì lõi trả bản chính, nên lượt mở sau khi ghi phiên bản, và lượt nhận lại
-  // quyền trên bài vừa sửa, hỏi bản đang viết trước. Bài vừa sửa mà bản đang viết là bản khác thì vẫn theo bản chính.
+  // quyền trên bài vừa sửa, hỏi bản đang viết trước. Bản chính mà không phải bản đang viết thì chỉ đọc, để chữ gõ không
+  // lặng lẽ vào bản tác giả không viết (phiếu P-F46, ca 12c).
   async function claim(): Promise<EdDocOpenRes> {
+    behind = false;
     const shownVersion = opened?.can_edit ? opened.version_id : undefined;
+    if (!searchOpening && toWorking?.fromPoint) {
+      const [point, working] = await Promise.all([
+        read(true, WORKSPACE_KEY, true),
+        read(false, null),
+      ]);
+      // Điểm Viết tiếp ở bản khác thì vẫn mở bản đang viết.
+      return point.version_id === working.version_id ? point : read(true, null);
+    }
     if (!searchOpening && (toWorking !== null || shownVersion !== undefined)) {
       const working = await read(true, null);
       if (toWorking !== null || working.version_id === shownVersion)
         return working;
     }
-    return read(true);
+    if (vaultReadOnly || searchOpening?.snapshot) return read(true);
+    const [res, working] = await Promise.all([read(true), read(false, null)]);
+    if (!res.can_edit || res.version_id === working.version_id) return res;
+    behind = true;
+    return { ...res, can_edit: false };
   }
 
   // Khung chỉ đọc mở với ID riêng, nên không nhận quyền và không đổi điểm Viết tiếp dự phòng (Bất biến 4).
   function read(
     claim: boolean,
     workspace_key: string | null = WORKSPACE_KEY,
+    // Về điểm Viết tiếp của Doc khi tác giả chọn bản đang viết, không phải lúc khởi động.
+    toPoint = false,
   ): Promise<EdDocOpenRes> {
     const snapshot = searchOpening?.snapshot;
     if (snapshot) return Promise.resolve(snapshot);
@@ -476,7 +506,8 @@
       pane_id: claim ? MAIN_PANE_ID : frameId,
       is_main_pane: claim,
       workspace_key,
-      continue_writing: claim && startup !== null && !startupPlaced,
+      continue_writing:
+        toPoint || (claim && startup !== null && !startupPlaced),
       ...target,
     });
   }
@@ -541,6 +572,8 @@
     }
     const instance = editor?.docEditor();
     keptCaret = toWorking ? toWorking.caret : currentCaret();
+    // Hai bản cùng chữ thì con trỏ trên màn vẫn là của bản kia: dựng lại để đặt đúng điểm.
+    const fromPoint = toWorking?.fromPoint === true;
     toWorking = null;
     // Nhận lại quyền trên đúng bài đang hiện, kể cả khi bài vừa chép sang phiên bản mới: giữ trình soạn để còn hoàn
     // tác, con trỏ và vị trí cuộn.
@@ -548,6 +581,7 @@
       instance &&
       prepared &&
       !search &&
+      !fromPoint &&
       (revisionId() === res.revision_id ||
         showsContent(instance.editor, res.content as DocContent))
     ) {
@@ -704,6 +738,23 @@
     if (res.can_edit) oneditable?.();
   }
 
+  // Bản thảo vừa tạo có sẵn chữ: viết tiếp từ sau chữ đó (phiếu P-F38).
+  function placeCaretAtEnd(tiptap: Editor) {
+    const last = tiptap.state.doc.lastChild;
+    const id: unknown = last?.attrs.id;
+    if (!last || typeof id !== "string") return;
+    placeCaret(
+      tiptap,
+      { paragraph_id: id, offset: last.content.size },
+      "middle",
+    );
+    if (head === null)
+      centered = {
+        position: tiptap.state.selection.head,
+        top: frameBody()?.scrollTop ?? 0,
+      };
+  }
+
   // Theo quyền vừa nhận: dựng phiên viết, hoặc khóa vùng viết.
   function attach(tiptap: Editor, res: EdDocOpenRes) {
     // Cửa sổ đang đóng (bất biến 7): không mở phiên viết mới, vùng viết khóa.
@@ -711,6 +762,7 @@
     tiptap.setEditable(writable);
     if (writable) {
       returnsToReading = false;
+      if (takeCaretAtEnd(target)) placeCaretAtEnd(tiptap);
       const sessionCommands: WritingCommands = {
         ...commands,
         async edDocSave(req) {
@@ -879,6 +931,7 @@
           content={opened.content as DocContent}
           label={t("studio.editor.label")}
           {lang}
+          {quoteStyle}
           onChange={changed}
           topInset={coveredTop}
           endRoom={() => endRoom}
@@ -975,6 +1028,11 @@
   }
 
   .head {
+    padding-inline: var(--text-start) var(--text-end);
+  }
+
+  /* Câu báo bài của bản mới hơn đứng thẳng cột chữ, không ra nền bàn (phiếu P-F88, ca 14). */
+  .paper > :global(.foreign) {
     padding-inline: var(--text-start) var(--text-end);
   }
 

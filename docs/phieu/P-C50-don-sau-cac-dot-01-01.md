@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2027-01-01 21:31 (UTC+07:00)
 - **Ảnh hưởng đến** Người xuất gói Truyện; người chọn gói ở thư mục sao lưu.
-- **Bản sửa của** Không có. Các mục Nên sửa trong báo cáo duyệt của [#1698](https://github.com/nguyenvanhoang0/Lilikan/pull/1698), [#1822](https://github.com/nguyenvanhoang0/Lilikan/pull/1822), [#1836](https://github.com/nguyenvanhoang0/Lilikan/pull/1836), [#1835](https://github.com/nguyenvanhoang0/Lilikan/pull/1835).
+- **Bản sửa của** Không có. Các mục Nên sửa trong báo cáo duyệt của [#1698](https://github.com/nguyenvanhoang0/Lilikan/pull/1698), [#1822](https://github.com/nguyenvanhoang0/Lilikan/pull/1822), [#1836](https://github.com/nguyenvanhoang0/Lilikan/pull/1836), [#1835](https://github.com/nguyenvanhoang0/Lilikan/pull/1835). TL sửa 1/1 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2130.md). [kiểm định mã nguồn 2/1 1:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/0148.md), mục 1; [duyệt #1834](https://github.com/nguyenvanhoang0/Lilikan/pull/1834), [duyệt #1894](https://github.com/nguyenvanhoang0/Lilikan/pull/1894). TL sửa 2/1 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0230.md). [duyệt #1679](https://github.com/nguyenvanhoang0/Lilikan/pull/1679). [đối chiếu giao diện 2/1 5:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/0513-phien-ban.md), HD-530, HD-532 đến HD-535. [Duyệt #1913](https://github.com/nguyenvanhoang0/Lilikan/pull/1913).
 
-- **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md), [P-G82](P-G82-ban-rieng-nhan-cho-noi-cua-truyen.md), [P-F98](P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md), [P-G84](P-G84-su-kien-chi-biet-nam.md); **Mở khóa** —
+- **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md) đã gộp #1840) ([P-G82](P-G82-ban-rieng-nhan-cho-noi-cua-truyen.md) đã gộp #1822) ([P-F98](P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md) đã gộp #1836) ([P-G84](P-G84-su-kien-chi-biet-nam.md) đã gộp #1835) ([P-G61](P-G61-chuong-da-sua-sau-khi-dang.md) đã gộp #1848) ([P-G69](P-G69-hop-cai-dat-cua-truyen.md) đã gộp #1816) ([P-G80](P-G80-doi-quyen-thi-chuong-di-theo.md) đã gộp #1834) ([P-F44](P-F44-khep-phien-luon-co-moc.md) đã gộp #1894) ([P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md) đã gộp #1679); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -22,17 +22,32 @@
 |---|---|---|
 | 1 | Xuất gói: chọn tên còn trống, tệp cùng tên xuất hiện trước lúc ghi. Mã đúng nhưng không ca nào giữ | thêm ca: lượt xuất báo đã có tệp, tệp đó còn nguyên |
 | 2 | Bỏ lần kiểm đích thứ hai ở `package_archive.rs` mà mọi ca vẫn xanh | thêm ca: tệp đích xuất hiện trong lúc chờ đồng bộ |
-| 3 | Chọn thư mục gói mà gói mới nhất hỏng bảng kê: mở thẳng gói cũ hơn, không nói gì | nói có gói mới hơn nhưng không đọc được, như `newer_unreadable` ở màn phục hồi |
+| 3 | Chọn thư mục gói mà gói mới nhất hỏng bảng kê: mở thẳng gói cũ hơn, không nói gì | nói có gói mới hơn nhưng không đọc được, như `newer_unreadable` ở màn phục hồi: trường cho từng gói trong danh sách, và cho bản xem trước mở thẳng khi thư mục chỉ có gói của một Truyện |
 | 4 | Chọn đúng thư mục `backup` hay `backup/<kho>` bên trong nơi lưu: «Chưa thấy gói nào ở đây» | nhận ra cả hai bậc đó |
 | 5 | Gói quá lớn lúc **xuất** ghi «Nội dung quá lớn để lưu một lần»; thiếu phần đọc ghi «Chưa sao lưu được…» | màn xuất có câu riêng |
 | 6 | Đã đồng ý thay tệp, lượt xuất lỗi, bấm «Thử lại» thì hỏi lại lần nữa | nhớ lời đồng ý cho đúng tệp đó trong hộp đang mở |
 | 7 | Sau khi chuyển chỗ nối sang bản riêng (P-G82), danh sách lượt gộp cũ vẫn ghi hoàn tác được | `can_undo` tắt kèm lý do khi hoàn tác sẽ bị từ chối; thêm ca 7b đi cùng ca 9a của phiếu đó |
 | 8 | Nhập gói thay hẳn hồ sơ mà không giữ gì của máy (P-F98): chưa có ca | thêm ca «không còn gì để giữ» |
 | 9 | Ca 6 của P-G84 có lúc xanh cả trên mã cũ vì ID ngẫu nhiên | đặt ID để mã cũ luôn đỏ; thêm một phép so ở `events_in_range` |
+| 10 | Đang xuất gói mà đóng app hay app sập: không hỏi gì, để lại tệp `.tmp` lớn trong thư mục tác giả chọn ([kiểm định mã nguồn 1/1 21:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/2148.md), mục 2) | đóng cửa sổ thì hỏi «Dừng xuất và đóng?», hủy rồi chờ dọn xong. App sập thì nơi tệp tạm đã ghi ở dữ liệu máy (không ghi vào kho), lần mở sau dọn |
+| 11 | P-G61 ([#1848](https://github.com/nguyenvanhoang0/Lilikan/pull/1848)): hoàn tác một lượt đặt nhãn bị chặn mãi khi nhãn đặt sau **đã thu hồi**; cầu mẫu chưa trả giờ lưu, số và tên bản đã xác nhận | chỉ chặn khi nhãn sau còn hiệu lực; cầu mẫu trả đủ ba trường |
+| 12 | P-G69 ([#1816](https://github.com/nguyenvanhoang0/Lilikan/pull/1816)): ghi kiểu ngoặc lỗi sau khi đã đóng hộp thì mất im lặng; đọc thiết lập lỗi thì khung gõ theo kiểu của máy mà không nói | có thông báo kèm «Thử lại»; đọc lại hoặc báo. Thêm ca: tệp xuất ra đúng số Chương |
+| 14 | P-G80: đổi thứ tự ưu tiên mốc neo ở `group_seat` mà 17 ca vẫn xanh | thêm ca `(3, [0, OUT, 1, 2], (2, Some(1)))` ra `[0, 1, 3, 2]`, cả ở `volume-moves.json` |
+| 15 | Hai chú thích ở `DocPane.svelte`, `src-tauri/src/editor.rs` còn nói không gửi mốc cuối phiên khi chữ đã tự lưu (P-F44 đã đổi) | sửa chú thích |
+| 16 | P-G65: kho hỏng mất luôn bản chép thiết lập mà nhật ký tại máy còn: việc tắt ghi hoạt động lấy theo **gói**, trong khi hộp nói «thiết lập mặc định» | lấy theo nhật ký tại máy (`keep_recording_off`); gói chỉ dùng khi nhật ký cũng mất |
+| 17 | `import-package.spec.js:143` chập chờn, làm đỏ CI của PR không liên quan | tìm nguyên nhân rồi sửa phép chờ; không tăng hạn giờ |
+| 18 | P-F42: cảnh báo «cùng ổ» hiện sau lượt đọc, đẩy các hàng dưới xuống 57 px | chừa sẵn chỗ khi nơi lưu đã đặt, hoặc đưa vào dòng phụ của hàng nơi lưu; không đẩy |
+| 19 | P-C45: bỏ `fail-fast: false` hay `!cancelled()` ở bước `--doc` mà bộ thử vẫn xanh | bộ thử phần chia job kiểm cả hai |
+| 20 | Đổi tên phiên bản: ô chỉ rộng 41 đến 100 px, gõ tên thường không đọc lại được (HD-530) | ô chiếm trọn một dòng, nhãn và ⋯ xuống dòng dưới |
+| 21 | Phiên bản có tên: ⋯ rơi xuống một dòng riêng, hàng cao 176 px (HD-532) | ⋯ ở góc phải dòng tên |
+| 22 | Khung bản cũ ở 1.440 px mất 130 đến 174 px cho đầu khung và lệnh (HD-533) | hai lệnh chung một dòng, nhãn ngắn («So với bản đang viết», «Viết bản mới…»); lý do chỉ đọc vào chú giải |
+| 23 | Bản cũ không thụt đầu dòng, khoảng giữa đoạn 20 px, trong khi khung bên cạnh thụt 26 px, cách 8 px (HD-534) | dùng cùng thụt dòng và khoảng cách của vùng viết; So sánh giữ như nay |
+| 24 | Tương phản cao: chữ khác trong đoạn «Sửa» không còn dấu gì (HD-535) | `del`, `ins` có `outline` hoặc nền `Highlight` khi `forced-colors` |
+| 25 | P-G95: «Câu liền mở đầu giống nhau» còn hai cụm mà dòng ghi «còn 1 nơi»; biến thử tên `cô` | đếm đúng số cụm còn lại; đổi tên biến sang tiếng Anh |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/backup/discovery.rs`, `n1_vault/export/`, `m02_wiki/` (hàng 7), bộ thử của `m02_wiki/`, `m01_idea/`, `m05_cal/`; `src-tauri/src/` (chỉ bộ thử); `app/src/lib/features/transfer/`, `app/src/lib/i18n/vi.json`, `app/tests/`. Không migration, không lệnh mới.
+`crates/lilikan-core/src/foundation/n1_vault/backup/discovery.rs`, `n1_vault/import/`, `n1_vault/export/`, `n2_library/progress_batch.rs` (hàng 11), `n2_library/tests/` (hàng 14), `src-tauri/src/vault/restore.rs` (hàng 16), `m02_wiki/` (hàng 7), bộ thử của `m02_wiki/`, `m01_idea/`, `m05_cal/`; `src-tauri/src/import_export.rs` và luồng đóng cửa sổ (hàng 10), bộ thử; `app/src/lib/bridge/`, `app/src/lib/workspace/`, `app/src/lib/features/versions/` (hàng 20 đến 24), `writing-checks/` (hàng 25), `app/src/lib/features/library/`, `app/src/app/story-quotes.svelte.ts`; `app/src/lib/features/transfer/`, `app/src/lib/i18n/vi.json`, `app/tests/`. Tệp sinh. Không migration, không lệnh mới.
 
 ## Hợp đồng
 

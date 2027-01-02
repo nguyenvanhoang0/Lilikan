@@ -3,4 +3,4 @@
 /**
  * Những lúc giao diện báo. Tập này là hợp đồng của lệnh.
  */
-export type VaultBackupTrigger = "left_studio" | "opened" | "screen_changed";
+export type VaultBackupTrigger = "left_studio" | "left_journey" | "opened" | "screen_changed";

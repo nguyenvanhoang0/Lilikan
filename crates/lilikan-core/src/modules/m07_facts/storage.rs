@@ -18,8 +18,48 @@ impl Facts<'_, '_> {
             self.context_id,
             Some(profile),
             Some(self.attribute_code),
-            false,
+            Rows::InUse,
         )
+    }
+
+    pub(super) fn load_removed_by_author(&self, profile: Uuid) -> Result<Vec<Fact>, AppError> {
+        Fact::load(
+            self.tx,
+            self.context_id,
+            Some(profile),
+            Some(self.attribute_code),
+            Rows::RemovedByAuthor,
+        )
+    }
+}
+
+/// Bản ghi nào được đọc.
+#[derive(Clone, Copy)]
+pub(super) enum Rows {
+    InUse,
+    /// Gồm cả bản ghi đã gỡ.
+    All,
+    RemovedByAuthor,
+}
+
+/// Vì sao một bản ghi bị gỡ. Hàng gỡ trước P-G71 để trống: không rõ.
+#[derive(Clone, Copy)]
+pub(super) enum Removal {
+    /// Tác giả bấm Gỡ.
+    Author,
+    /// Hoàn tác lượt ghi đã thêm hàng này.
+    Undo,
+    /// Chuyển mốc làm khoảng không còn phủ đâu.
+    Move,
+}
+
+impl Removal {
+    const fn code(self) -> &'static str {
+        match self {
+            Self::Author => "author",
+            Self::Undo => "undo",
+            Self::Move => "move",
+        }
     }
 }
 
@@ -31,8 +71,13 @@ impl Fact {
         context_id: ContextId,
         profile: Option<Uuid>,
         attribute_code: Option<&str>,
-        include_removed: bool,
+        rows: Rows,
     ) -> Result<Vec<Self>, AppError> {
+        let wanted = match rows {
+            Rows::InUse => "removed_utc_ms IS NULL",
+            Rows::All => "1",
+            Rows::RemovedByAuthor => "removed_utc_ms IS NOT NULL AND removed_reason_code='author'",
+        };
         // Tách hai dạng lọc để lượt đọc một hồ sơ vẫn dùng chỉ mục theo hồ sơ.
         let by_profile = if profile.is_some() {
             "profile_id=?2"
@@ -45,15 +90,14 @@ impl Fact {
                 "SELECT fact_id, value, {BOUNDS}, attribute_code, profile_id, removed_utc_ms
                  FROM moc_fact_states
                  WHERE context_id=?1 AND {by_profile} AND (?3 IS NULL OR attribute_code=?3)
-                   AND (?4 OR removed_utc_ms IS NULL)
+                   AND {wanted}
                    AND {READABLE}
                  ORDER BY fact_id"
             ),
             params![
                 context_id.to_bytes(),
                 profile.as_ref().map(Uuid::as_bytes),
-                attribute_code,
-                include_removed
+                attribute_code
             ],
         )
     }
@@ -108,7 +152,13 @@ impl Series<'_> {
             Self::Fact {
                 profile,
                 attribute_code,
-            } => Fact::load(tx, context_id, Some(profile), Some(attribute_code), false),
+            } => Fact::load(
+                tx,
+                context_id,
+                Some(profile),
+                Some(attribute_code),
+                Rows::InUse,
+            ),
             Self::Relation(id) => Fact::read(
                 tx,
                 &format!(
@@ -304,26 +354,32 @@ impl Chain<'_, '_> {
         start: Bound,
         end: Bound,
     ) -> Result<RowChange, AppError> {
-        let (table, key) = self.series.table();
-        let stored: String = self.tx.query_row(
-            &format!("SELECT value FROM {table} WHERE {key}=?"),
-            [fact.id.as_bytes()],
-            |r| r.get(0),
-        )?;
+        let before = self.snapshot(fact)?;
         let after = FactSnapshot {
-            value: value.map_or_else(|| stored.clone(), Into::into),
+            value: value.map_or_else(|| before.value.clone(), Into::into),
             start,
             end,
         };
         self.write(fact.id, &after)?;
         Ok(RowChange {
             fact_id: fact.id,
-            before: Some(FactSnapshot {
-                value: stored,
-                start: fact.start,
-                end: fact.end,
-            }),
+            before: Some(before),
             after,
+        })
+    }
+
+    /// Hàng như đang lưu, giá trị giữ nguyên từng ký tự.
+    pub(super) fn snapshot(&self, fact: &Fact) -> Result<FactSnapshot, AppError> {
+        let (table, key) = self.series.table();
+        let value = self.tx.query_row(
+            &format!("SELECT value FROM {table} WHERE {key}=?"),
+            [fact.id.as_bytes()],
+            |r| r.get(0),
+        )?;
+        Ok(FactSnapshot {
+            value,
+            start: fact.start,
+            end: fact.end,
         })
     }
 
@@ -352,6 +408,66 @@ impl Chain<'_, '_> {
         self.insert(id, value, start, end, now)
     }
 
+    /// Các khoảng đang dùng của chuỗi, trừ `except`. Bản ghi «chỉ trong Chương này» đứng ngoài chuỗi:
+    /// không bị cắt, không chặn khoảng khác.
+    pub(super) fn line(&self, except: Option<Uuid>) -> Result<Vec<Fact>, AppError> {
+        let mut facts = self.series.load(self.tx, self.context_id)?;
+        facts.retain(|fact| !fact.only_here() && Some(fact.id) != except);
+        Ok(facts)
+    }
+
+    /// Đầu chắc chắn kế tiếp sau một chỗ. `after` trống là từ đầu mạch kể.
+    pub(super) fn next_start(&self, facts: &[Fact], after: Option<Spot>) -> Option<Bound> {
+        facts
+            .iter()
+            .filter_map(|fact| Some((self.view.spot(fact.start)?, fact.start)))
+            .filter(|(spot, _)| Some(*spot) > after)
+            .min_by_key(|(spot, _)| *spot)
+            .map(|(_, start)| start)
+    }
+
+    /// Bản ghi trước phải hết ở đâu khi một điều mới bắt đầu ở `start`. Khoảng chắc chắn phủ `start`
+    /// thì hết ở đó. Khoảng có đầu hay cuối chưa rõ thì hết ở đầu chắc chắn kế tiếp sau nó, muộn nhất
+    /// là `start`: qua chỗ ấy tác giả đã ghi điều khác. Khoảng có đầu chưa rõ mà hết ở đó sẽ
+    /// không còn phủ đâu thì hết ở `start`, để điều tác giả đã ghi không biến mất im lặng.
+    pub(super) fn ends_before<'f>(
+        &self,
+        facts: &'f [Fact],
+        start: Bound,
+    ) -> Result<Vec<(&'f Fact, Bound)>, AppError> {
+        let v = self.view;
+        let i = v.required(start, "start")?;
+        let at = v.spot(start);
+        let first_unit = v.units.first().map(|unit| unit.index.get());
+        let mut ends = vec![];
+        for fact in facts {
+            let own = v.spot(fact.start);
+            if own >= at {
+                continue;
+            }
+            match fact.coverage(v, i) {
+                Coverage::Certain => ends.push((fact, start)),
+                Coverage::Possible("uncertain_boundary") => {
+                    // Đầu chưa rõ mà hết ở ngay đầu mạch kể thì không còn phủ đơn vị nào.
+                    let covers = |end| own.is_some() || v.span(fact.start, end).1 > first_unit;
+                    let next = self.next_start(facts, own);
+                    let end = next.filter(|b| v.spot(*b) < at && covers(*b));
+                    let end = end.unwrap_or(start);
+                    ends.push((fact, end));
+                }
+                _ => {}
+            }
+        }
+        Ok(ends)
+    }
+
+    fn end_before(&self, facts: &[Fact], start: Bound) -> Result<Vec<RowChange>, AppError> {
+        self.ends_before(facts, start)?
+            .into_iter()
+            .map(|(fact, end)| self.rewrite(fact, None, fact.start, end))
+            .collect()
+    }
+
     /// Ghi từ mốc trở đi. `id` chỉ dùng khi thêm hàng mới; trùng đầu thì trả ID hàng đang có.
     pub(super) fn record_from(
         &self,
@@ -360,43 +476,23 @@ impl Chain<'_, '_> {
         start: Bound,
         now: UtcMs,
     ) -> Result<(Uuid, Vec<RowChange>), AppError> {
-        let v = self.view;
         let parsed = validate(value)?;
-        let i = v.required(start, "start")?;
-        let mut same: Option<Fact> = None;
-        let mut next = None;
-        let mut cut = vec![];
-        for fact in self.series.load(self.tx, self.context_id)? {
-            // Bản ghi «chỉ trong Chương này» đứng ngoài chuỗi: không bị cắt, không chặn khoảng mới.
-            if fact.only_here() {
-                continue;
-            }
-            let Some(j) = v.index(fact.start) else {
-                continue;
-            };
-            if j == i {
-                if same.replace(fact).is_some() {
-                    return Err(invalid("start", "invalid"));
-                }
-            } else if j > i {
-                if next.is_none_or(|(k, _)| j < k) {
-                    next = Some((j, fact.start))
-                }
-            } else if matches!(fact.coverage(v, i), Coverage::Certain) {
-                cut.push(fact)
-            }
+        self.view.required(start, "start")?;
+        let at = self.view.spot(start);
+        let facts = self.line(None)?;
+        let mut same = facts.iter().filter(|fact| self.view.spot(fact.start) == at);
+        let found = same.next();
+        if same.next().is_some() {
+            return Err(invalid("start", "invalid"));
         }
-        let mut rows = cut
-            .iter()
-            .map(|fact| self.rewrite(fact, None, fact.start, start))
-            .collect::<Result<Vec<_>, _>>()?;
-        if let Some(fact) = same {
+        let mut rows = self.end_before(&facts, start)?;
+        if let Some(fact) = found {
             if fact.value != parsed {
-                rows.push(self.rewrite(&fact, Some(value), fact.start, fact.end)?);
+                rows.push(self.rewrite(fact, Some(value), fact.start, fact.end)?);
             }
             return Ok((fact.id, rows));
         }
-        let end = next.map_or(Bound::Ongoing, |(_, b)| b);
+        let end = self.next_start(&facts, at).unwrap_or(Bound::Ongoing);
         rows.push(self.insert(id, value, start, end, now)?);
         Ok((id, rows))
     }
@@ -430,7 +526,7 @@ impl Chain<'_, '_> {
 
 // Phần chắc chắn phủ của một khoảng nửa mở.
 fn certain_span(v: &View, start: Bound, end: Bound) -> Option<(u64, u64)> {
-    let (first, after) = v.span(start, end);
+    let (first, after) = v.live_span(start, end);
     let first = first?;
     let after = match end {
         Bound::Ongoing => u64::MAX,
@@ -438,6 +534,23 @@ fn certain_span(v: &View, start: Bound, end: Bound) -> Option<(u64, u64)> {
         _ => after?,
     };
     Some((first, after))
+}
+
+/// Đánh dấu gỡ kèm lý do, hoặc lấy lại khi `removed` trống.
+pub(super) fn mark_removed(
+    tx: &Transaction,
+    id: Uuid,
+    removed: Option<(UtcMs, Removal)>,
+) -> Result<(), AppError> {
+    tx.prepare_cached(
+        "UPDATE moc_fact_states SET removed_utc_ms=?, removed_reason_code=? WHERE fact_id=?",
+    )?
+    .execute(params![
+        removed.map(|(at, _)| at),
+        removed.map(|(_, reason)| reason.code()),
+        id.as_bytes()
+    ])?;
+    Ok(())
 }
 
 impl Facts<'_, '_> {
@@ -578,17 +691,9 @@ impl Facts<'_, '_> {
         let v = self.view(true)?;
         let fact = self.find(&v, id)?.ok_or_else(missing)?;
         if fact.removed_utc_ms.is_some() != removed.is_some() {
-            self.mark_removed(id, removed)?;
+            mark_removed(self.tx, id, removed.map(|at| (at, Removal::Author)))?;
             self.refresh(&v, now)?;
         }
-        Ok(())
-    }
-
-    pub(super) fn mark_removed(&self, id: Uuid, removed: Option<UtcMs>) -> Result<(), AppError> {
-        self.tx.execute(
-            "UPDATE moc_fact_states SET removed_utc_ms=? WHERE fact_id=?",
-            params![removed, id.as_bytes()],
-        )?;
         Ok(())
     }
 
@@ -599,7 +704,7 @@ impl Facts<'_, '_> {
             self.context_id,
             Some(v.profile),
             Some(self.attribute_code),
-            true,
+            Rows::All,
         )
     }
 

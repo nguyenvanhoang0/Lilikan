@@ -3,6 +3,7 @@
      (P-B57); bản thảo chưa đặt tên thì hiện mờ chữ đầu của bài. Nút quay lại về đúng nơi đã mở Doc (P-B59).
      Quyền sửa đổi khung qua `EditHandover`, lưu xong mới đổi (P-B95). -->
 <script lang="ts">
+  import { iconTip } from "../lib/ui/overlay/icon-tip.svelte";
   import { onMount, tick, untrack } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
   import { appCommands } from "../lib/bridge/app-commands";
@@ -130,6 +131,7 @@
     type StartupResume,
   } from "../lib/workspace/writing-session";
   import type { EdResumeSetReq } from "../lib/types/gen/EdResumeSetReq";
+  import type { VerSetMainReq } from "../lib/types/gen/VerSetMainReq";
   import type { ReadingPlace } from "../lib/features/studio-tabs/saved-layout";
   import { EditHandover } from "../lib/workspace/edit-handover";
   import type { DocPlace } from "../lib/workspace/open-layout";
@@ -139,10 +141,13 @@
     PROFILE_VIEW,
     type AidOpening,
     type DocPaneApi,
+    type SavedOpening,
     type SceneOpening,
   } from "./doc-pane";
   import { snapshotText } from "./doc-text";
   import DocPane from "./DocPane.svelte";
+  import { storyQuotes } from "./story-quotes.svelte";
+  import { storySettingsVersion } from "../lib/bridge/story-settings";
   import StudioStatus from "./StudioStatus.svelte";
   import type { Route } from "./router";
   import type { StudioStatusOptions } from "./studio-status";
@@ -187,6 +192,8 @@
     searchOpening: SearchOpenTarget | null;
     // Cảnh vừa bấm ở Timeline: tô và cuộn tới khi Chương mở xong.
     sceneOpening: SceneOpening | null;
+    // Bản đã lưu vừa bấm ở Tiến độ: mở cạnh Chương khi Chương mở xong.
+    savedOpening: SavedOpening | null;
     // Cột hay bảng mở kèm, chạy một lần khi Doc đó mở xong.
     aidOpening: AidOpening | null;
     status: StudioStatusOptions;
@@ -269,6 +276,7 @@
     resume,
     searchOpening,
     sceneOpening,
+    savedOpening,
     aidOpening,
     status,
     features,
@@ -393,9 +401,14 @@
   const openProfilePage = (id: string) =>
     onopenview(PROFILE_VIEW, new URLSearchParams({ id }));
 
-  // Mở nhanh đã đưa khung rời kết quả này: mở lại Doc của nó là mở bản đang viết, như khi rời qua địa chỉ.
+  // Khung đã rời kết quả này, vì mở nhanh hay vì tác giả chọn phiên bản: mở lại Doc của nó là mở bản đang viết, như khi
+  // rời qua địa chỉ.
   let leftSearch = $state.raw<SearchOpenTarget | null>(null);
   const search = $derived(searchOpening === leftSearch ? null : searchOpening);
+  // Từ lúc tác giả chọn bản để viết hay ghi phiên bản, khung theo lựa chọn đó chứ không theo đoạn tìm được (P-F46).
+  function leaveSearch(doc: DocTarget) {
+    if (search && docKey(search.target) === docKey(doc)) leftSearch = search;
+  }
   // Doc của kết quả vừa rời, tới khi biết lượt mở lại nó có thành không: khung chưa tự đọc lại trong lúc đó.
   let reopeningKey = $state<string | null>(null);
 
@@ -436,7 +449,9 @@
       ? "vault"
       : moving === null && editPane?.isShown() === false
         ? "other_frame"
-        : null,
+        : moving === null && editPane?.isForeign()
+          ? "newer_version"
+          : null,
   );
   const allFrames = $derived(current.tabs.flatMap((tab) => tab.frames));
   // Khung của Doc; khung mốc chỉ hiện nội dung cũ (P-E25), khung màn không có Doc (P-F15), nên không tham gia việc nào
@@ -792,6 +807,7 @@
   $effect(() => {
     void version;
     void chapterReads;
+    void storySettingsVersion();
     const keys = JSON.parse(storyKeys) as string[];
     let stopped = false;
     void Promise.all(
@@ -850,6 +866,17 @@
       stopped = true;
     };
   });
+
+  const storyIds = $derived(
+    (JSON.parse(storyKeys) as string[])
+      .map((key) => (JSON.parse(key) as [string, string])[1])
+      .join(" "),
+  );
+  const quoteStyleOf = storyQuotes(
+    untrack(() => commands),
+    () => storyIds,
+    () => version,
+  );
 
   function chapterNames(chapter: Pick<Chapter, "title" | "chapter_no">) {
     const title = chapter.title || t("library.chapter.untitled");
@@ -923,7 +950,8 @@
       home.kind === "chapter"
         ? (chapters.get(chapterKey(doc.context_id, home.story_id)) ?? [])
         : [];
-    const number = list.find(({ doc_id }) => doc_id === doc.doc_id)?.chapter_no;
+    const listed = list.find(({ doc_id }) => doc_id === doc.doc_id);
+    const number = listed?.chapter_no;
     const chapter =
       home.kind === "draft"
         ? t("studio.paper.draft")
@@ -954,11 +982,12 @@
         : [home.story_id === null ? chapter : story, title]
       ).filter((part) => part !== null),
       foot: t("studio.paper.foot", { doc: chapter ?? title }),
+      // Theo thứ tự kể, không theo số của Chương: Truyện bắt đầu từ Chương 41 vẫn là «1 / 20».
       position:
-        typeof number === "number"
+        typeof listed?.position_no === "number"
           ? t("studio.paper.position", {
-              number,
-              count: list.filter(({ chapter_no }) => chapter_no !== null)
+              number: listed.position_no,
+              count: list.filter(({ position_no }) => position_no !== null)
                 .length,
             })
           : "",
@@ -1151,7 +1180,14 @@
     // Esc đóng thứ đang mở trước. Xét trạng thái đang mở ở bước bắt sự kiện, nên không phụ thuộc bộ nghe nào gắn trước.
     if (!focusing || event.key !== "Escape" || isComposing(event)) return;
     // Lớp nổi đang mở (`Floating`, như ô ghi ý) tự nhận Esc; thanh nổi của vùng chọn do `closeTopLayer` đóng.
-    if (overlay || firstSeen(body, ":popover-open:not([data-selection-bar])"))
+    // Nhãn nổi của nút (`iconTip`) không nhận Esc nên không tính.
+    if (
+      overlay ||
+      firstSeen(
+        body,
+        ":popover-open:not([data-selection-bar], [data-icon-tip])",
+      )
+    )
       return;
     // Ô đổi tên trên giấy (P-F63) cũng tự nhận Esc để bỏ chữ đang sửa.
     if (
@@ -1338,8 +1374,16 @@
   const editingPane = (doc: DocTarget) =>
     docKey(doc) === editKey ? editPane : undefined;
 
-  // Khép phiên, rồi mở lại đúng khung đó ở bản đang viết.
-  const versionPane = (pane: DocPaneApi, doc: DocTarget) => ({
+  // Khung của Doc đang hiện bản khác với bản đang viết (phiếu P-F46, ca 12c).
+  const behindFrame = (doc: DocTarget) =>
+    frames.find(
+      (frame) =>
+        docKey(targetOf(frame)) === docKey(doc) &&
+        panes.get(frame.id)?.isBehind(),
+    );
+
+  // Khép phiên, rồi mở lại đúng khung đó ở bản đang viết. `frameId`: khung chưa giữ quyền sửa, mở lại thì nhận.
+  const versionPane = (pane: DocPaneApi, doc: DocTarget, frameId?: string) => ({
     shownVersionId: () => pane.openedDoc()?.version_id,
     caret: () => pane.caret(),
     async endSession(keepMark: boolean) {
@@ -1360,10 +1404,18 @@
       }
     },
     reopen() {
+      leaveSearch(doc);
       pane.openWorkingNext();
-      return handover.resume();
+      return frameId === undefined
+        ? handover.resume()
+        : handover.request((now) => takeEdit(now, frameId));
     },
   });
+  const behindPane = (doc: DocTarget) => {
+    const frame = moving === null ? behindFrame(doc) : undefined;
+    const pane = frame && panes.get(frame.id);
+    return pane ? versionPane(pane, doc, frame.id) : null;
+  };
 
   // Ghi phiên bản cũng dời điểm Viết tiếp của không gian: báo vỏ như một lượt lưu bền (phiếu P-E68).
   const versionCommands = {
@@ -1373,6 +1425,12 @@
       if (req.scope.kind === "space") onwrite(req.point.target);
       return res;
     },
+    // Đặt bản chính không mở lại khung, nên rời kết quả ngay ở đây.
+    async verSetMain(req: VerSetMainReq) {
+      const res = await commands.verSetMain(req);
+      leaveSearch(req);
+      return res;
+    },
   };
   const versionBook = new LiveVersions({
     commands: versionCommands,
@@ -1380,8 +1438,11 @@
     pane(doc) {
       // Quyền sửa đang chuyển sang khung khác thì chưa ghi: hai việc cùng khép và mở phiên.
       const pane = moving === null ? editingPane(doc) : undefined;
-      return pane?.openedDoc()?.can_edit ? versionPane(pane, doc) : null;
+      if (pane?.openedDoc()?.can_edit) return versionPane(pane, doc);
+      // Không khung nào đang sửa thì lượt ghi chép hay ghi vào đúng bản trên màn.
+      return current.editFrameId === null ? behindPane(doc) : null;
     },
+    behind: behindPane,
     exclusive: runExclusive,
     async save(doc) {
       await editingPane(doc)?.save();
@@ -1410,6 +1471,16 @@
   }
 
   provideLiveVersions(versionBook);
+
+  // Khung chỉ đọc cần biết chỗ trống cạnh Chương, nên đợi Chương hiện xong (phiếu P-F46, ca 1). Mỗi lượt bấm mở một lần.
+  let openedSaved: SavedOpening | null = null;
+  $effect(() => {
+    const opening = savedOpening;
+    if (opening === null || opening === openedSaved) return;
+    if (docKey(opening.target) !== mainKey || !pane?.openedDoc()) return;
+    openedSaved = opening;
+    untrack(() => void versionBook.openSaved(opening.target, opening));
+  });
   onMount(() => () => versionBook.leave());
 
   // Doc cần danh sách phiên bản: khung cột đang nói tới, khung đang sửa, và khung có mốc đang mở.
@@ -1448,27 +1519,23 @@
     return () => versionBook.dropUndo();
   });
 
-  // Mở từ mục lục thì khung hiện bản chính, còn chỗ viết có thể ở bản khác.
+  // Mở từ mục lục thì khung hiện bản chính chỉ đọc, còn chỗ viết ở bản khác: tác giả chọn bản để viết.
   const otherWorking = $derived.by(() => {
-    const doc = editPane?.openedDoc();
-    if (!doc?.can_edit || versionBook.writing || editKey === "") return null;
-    const [context_id, doc_id] = JSON.parse(editKey) as [
-      DocTarget["context_id"],
-      DocTarget["doc_id"],
-    ];
-    const list = versionBook.listOf({ context_id, doc_id });
+    const frame = behindFrame(near);
+    const doc = frame && panes.get(frame.id)?.openedDoc();
+    if (!doc || versionBook.writing || moving !== null) return null;
+    const list = versionBook.listOf(near);
     const working = list && versionOf(list, workingVersionId(list) ?? "");
     const shown = list && versionOf(list, doc.version_id);
-    return working && shown && working !== shown ? { working, shown } : null;
+    return working && shown && working !== shown
+      ? { frameId: frame.id, working, shown }
+      : null;
   });
 
-  function openWorking() {
-    const pane = editPane;
-    if (!pane || exclusive !== null || moving !== null) return;
-    const steps = versionPane(pane, near);
-    void runExclusive(async () => {
-      if (await steps.endSession(false)) await steps.reopen();
-    });
+  function openWorking(frameId: string) {
+    leaveSearch(near);
+    panes.get(frameId)?.openResumeNext();
+    void askEdit((now) => takeEdit(now, frameId));
   }
   let quickIdea = $state<{ show(): Promise<void> }>();
   let canQuickIdea = $state(false);
@@ -2006,6 +2073,9 @@
         // Đang xem nhiều khung thì giữ nguyên cách xếp của tác giả.
         if (activeTab?.layout === "one")
           studioTabs?.runCommand({ layout: "col2" }, null);
+        break;
+      case "focus":
+        void setFocusMode(true);
     }
   }
 
@@ -2484,6 +2554,7 @@
         }}
         bareSingle
         {readOnly}
+        behind={(frameId: string) => panes.get(frameId)?.isBehind() ?? false}
         {regionsBefore}
         {regionsAfter}
         {solo}
@@ -2496,7 +2567,7 @@
             class="back"
             href={back.href}
             aria-label={back.label}
-            title={back.label}
+            {@attach iconTip(back.label)}
             bind:this={backLink}
           >
             <span aria-hidden="true">←</span>
@@ -2569,7 +2640,15 @@
                       label={t("versions.working.open", {
                         version: versionNumber(otherWorking.working),
                       })}
-                      onclick={openWorking}
+                      onclick={() => openWorking(otherWorking.frameId)}
+                    />
+                    <Button
+                      label={t("versions.panel.write_here")}
+                      onclick={() =>
+                        void versionBook.write(near, {
+                          kind: "set_working",
+                          versionId: otherWorking.shown.version_id,
+                        })}
                     />
                   </div>
                 {/if}
@@ -2641,6 +2720,8 @@
               target={doc}
               revisionId={frame.snapshot.revisionId}
               compareWith={frame.snapshot.compareWith}
+              name={frame.snapshot.name}
+              opener={frame.snapshot.opener}
               onclose={() => studioTabs?.requestCloseFrame(frame.id)}
             />
           {:else}{#key key}
@@ -2670,6 +2751,7 @@
                   (metaError?.key === key ? metaError.error : null)}
                 head={paperOf(frame)?.head ?? null}
                 naming={isMain ? namingOf(doc) : null}
+                quoteStyle={quoteStyleOf(places.get(key)?.story_id)}
                 findTarget={places.get(key)?.title || t("studio.find.target")}
                 focusFallback={backLink}
                 {oneditable}

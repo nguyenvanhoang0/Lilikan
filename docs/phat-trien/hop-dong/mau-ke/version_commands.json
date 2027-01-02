@@ -1,0 +1,108 @@
+{
+  "note": "Chuỗi lệnh phiên bản chạy trên cả lõi (n4_versions) và cầu mẫu (sample-versions.test.js), từ Doc có v1 đang viết, đã có chữ. `rev`: expected_rev lấy mốc đang viết, hoặc `start` là mốc lúc bắt đầu. Phiếu P-F46.",
+  "steps": [
+    {
+      "run": "create",
+      "versions": [1, 2],
+      "main": 1,
+      "main_auto": true,
+      "working": 2,
+      "next": 3
+    },
+    {
+      "run": "set_main",
+      "version": 1,
+      "versions": [1, 2],
+      "main": 1,
+      "main_auto": false,
+      "working": 2,
+      "next": 3
+    },
+    {
+      "run": "set_main",
+      "version": 1,
+      "rev": "start",
+      "versions": [1, 2],
+      "main": 1,
+      "main_auto": false,
+      "working": 2,
+      "next": 3
+    },
+    {
+      "run": "set_main",
+      "version": 2,
+      "rev": "start",
+      "error": "conflict.stale",
+      "versions": [1, 2],
+      "main": 1,
+      "main_auto": false,
+      "working": 2,
+      "next": 3
+    },
+    {
+      "run": "set_working",
+      "version": 2,
+      "rev": "start",
+      "versions": [1, 2],
+      "main": 1,
+      "main_auto": false,
+      "working": 2,
+      "next": 3
+    },
+    {
+      "run": "set_working",
+      "version": 1,
+      "rev": "start",
+      "error": "conflict.stale",
+      "versions": [1, 2],
+      "main": 1,
+      "main_auto": false,
+      "working": 2,
+      "next": 3
+    },
+    {
+      "run": "set_working",
+      "version": 1,
+      "versions": [1, 2],
+      "main": 1,
+      "main_auto": false,
+      "working": 1,
+      "next": 3
+    },
+    {
+      "run": "create",
+      "versions": [1, 2, 3],
+      "main": 1,
+      "main_auto": false,
+      "working": 3,
+      "next": 4
+    },
+    {
+      "run": "undo_create",
+      "version": 3,
+      "back": 1,
+      "versions": [1, 2],
+      "main": 1,
+      "main_auto": false,
+      "working": 1,
+      "next": 4
+    },
+    {
+      "run": "create",
+      "versions": [1, 2, 4],
+      "main": 1,
+      "main_auto": false,
+      "working": 4,
+      "next": 5
+    },
+    {
+      "run": "set_main",
+      "version": null,
+      "versions": [1, 2, 4],
+      "main": 1,
+      "main_auto": true,
+      "working": 4,
+      "next": 5
+    }
+  ]
+}

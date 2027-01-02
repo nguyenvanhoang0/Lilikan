@@ -165,12 +165,42 @@ fn synced_documents_fall_back_to_the_profile() {
         "Hạnh/OneDrive - Công ty/Tài liệu",
         "Hạnh/Dropbox/Documents",
     ] {
-        let machine = Machine::with_documents(documents);
-        // Thư mục cùng tên đã có ở nơi đồng bộ cũng không được dùng hay hỏi tới.
-        fs::create_dir(machine.documents.join("Lilikan")).unwrap();
-        let opened = startup(&machine.app());
-        assert_opened_at(&opened, &machine.profile().join("Lilikan"));
-        assert!(names(&machine.documents.join("Lilikan")).is_empty());
+        // Thư mục cùng tên đã có ở nơi đồng bộ cũng không được dùng hay hỏi tới; chưa có thì không được tạo.
+        for existing in [&[][..], &["Lilikan"]] {
+            let machine = Machine::with_documents(documents);
+            for name in existing {
+                fs::create_dir(machine.documents.join(name)).unwrap();
+            }
+            let opened = startup(&machine.app());
+            assert_opened_at(&opened, &machine.profile().join("Lilikan"));
+            assert_eq!(names(&machine.documents), existing);
+            for name in existing {
+                assert!(names(&machine.documents.join(name)).is_empty());
+            }
+        }
+    }
+}
+
+// P-F88, ca 2: tạo được thư mục mà không ghi thử được thì không để lại thư mục trống; thư mục trống có sẵn thì
+// giữ. Đường dẫn sát hạn 4.096 byte của Linux: đủ chỗ cho «Lilikan», không đủ cho tệp ghi thử, kể cả khi chạy
+// bằng root.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_folder_that_cannot_be_written_is_not_left_behind() {
+    for existing in [&[][..], &["Lilikan"]] {
+        let mut machine = Machine::new();
+        let mut documents = machine.documents.clone();
+        while documents.as_os_str().len() < 4_060 {
+            let left = 4_070 - documents.as_os_str().len();
+            documents.push("d".repeat(left.min(200)));
+        }
+        fs::create_dir_all(&documents).unwrap();
+        for name in existing {
+            fs::create_dir(documents.join(name)).unwrap();
+        }
+        machine.documents = documents;
+        assert_opened_at(&startup(&machine.app()), &machine.profile().join("Lilikan"));
+        assert_eq!(names(&machine.documents), existing);
     }
 }
 

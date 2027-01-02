@@ -1,0 +1,9 @@
+[
+  {
+    "journal": { "status": "present", "through_utc_ms": 0 },
+    "result": "restored"
+  },
+  { "journal": { "status": "damaged" }, "result": "damaged" },
+  { "journal": { "status": "missing" }, "result": "missing" },
+  { "journal": { "status": "not_included" }, "result": "not_included" }
+]

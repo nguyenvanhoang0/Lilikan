@@ -107,7 +107,7 @@ fn setting(app: &Harness, key: &str) -> Value {
 }
 
 /// Ghi đè phần đầu tệp như ổ đĩa hỏng: SQLite không còn nhận ra tệp.
-fn wreck(workspace: &Path) {
+pub(super) fn wreck(workspace: &Path) {
     let mut file = OpenOptions::new()
         .write(true)
         .open(workspace.join("workspace.sqlite3"))
@@ -182,6 +182,32 @@ fn a_damaged_vault_is_restored_in_place() {
     // Bản cũ còn nguyên từng byte ở chỗ cất.
     let [kept] = desk.kept().try_into().unwrap();
     assert_eq!(fs::read(kept.join("workspace.sqlite3")).unwrap(), wrecked);
+}
+
+// P-F88 ca 4b chỉ chặn chỗ đặt kho mới: hai kho đã lồng nhau từ bản app cũ thì kho hỏng vẫn phục hồi đúng chỗ.
+#[test]
+fn a_damaged_vault_inside_another_one_is_restored_in_place() {
+    let desk = Desk::new();
+    let mut registry = desk.registry();
+    let mut outer = registry["vaults"][0].clone();
+    let outer_id = Uuid::new_v4().to_string();
+    outer["vault_id"] = json!(outer_id);
+    outer["workspace"] = json!(outer_id);
+    outer["folder"] = json!(desk.base());
+    registry["vaults"].as_array_mut().unwrap().push(outer);
+    fs::write(
+        desk.data().join("vaults.json"),
+        serde_json::to_vec(&registry).unwrap(),
+    )
+    .unwrap();
+    wreck(&desk.workspace());
+
+    let app = desk.app();
+    let done = desk.restore(&app);
+    assert_eq!(done["phase"], "done", "{done}");
+    assert_eq!(done["receipt"]["replaced"], true);
+    open(&app, &desk.folder, false);
+    assert_eq!(story_count(&app), 1);
 }
 
 // Ca 2: thư mục bản làm việc bị xóa hẳn. Lượt mở hỏng trước đó không được dựng kho trống vào chỗ này.

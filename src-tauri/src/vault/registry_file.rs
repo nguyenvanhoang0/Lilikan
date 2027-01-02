@@ -114,6 +114,7 @@ fn adopt_workspaces(data: &Path, file: &mut RegistryFile) -> Result<Vec<AppError
                 last_opened_utc_ms: None,
                 copy_of: None,
                 replaced_by: None,
+                last_written_utc_ms: None,
             }),
             Err(error) => unreadable.push(error),
         }

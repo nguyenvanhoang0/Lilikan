@@ -1,4 +1,5 @@
 //! Thay đổi của một lượt ghi dữ kiện: nhận ra lượt gửi lại, sửa một bản ghi, hoàn tác (phiếu P-K06).
+use super::storage::{Removal, mark_removed};
 use super::*;
 
 /// Giá trị và hai biên của một bản ghi tại một lúc.
@@ -12,7 +13,7 @@ pub struct FactSnapshot {
 
 impl FactSnapshot {
     // So giá trị theo nội dung JSON, không theo thứ tự khóa hay khoảng trắng.
-    fn matches(&self, fact: &Fact) -> bool {
+    pub(super) fn matches(&self, fact: &Fact) -> bool {
         self.start == fact.start
             && self.end == fact.end
             && serde_json::from_str::<Value>(&self.value).is_ok_and(|v| v == fact.value)
@@ -28,11 +29,11 @@ pub struct RowChange {
 }
 
 impl RowChange {
-    fn applied(&self, fact: &Fact) -> bool {
+    pub(super) fn applied(&self, fact: &Fact) -> bool {
         fact.removed_utc_ms.is_none() && self.after.matches(fact)
     }
     // Không so giờ gỡ: tác giả tự gỡ hàng vừa thêm cũng là đã hoàn tác.
-    fn undone(&self, fact: &Fact) -> bool {
+    pub(super) fn undone(&self, fact: &Fact) -> bool {
         match &self.before {
             Some(before) => fact.removed_utc_ms.is_none() && before.matches(fact),
             None => fact.removed_utc_ms.is_some() && self.after.matches(fact),
@@ -125,7 +126,23 @@ impl Facts<'_, '_> {
         now: UtcMs,
     ) -> Result<FactChange, AppError> {
         let v = self.view(true)?;
-        let fact = self.find(&v, id)?.ok_or_else(missing)?;
+        let Some(fact) = self.check_update(&v, id, seen, value, (start, end))? else {
+            return self.finish(&v, id, vec![], now);
+        };
+        let row = self.chain(&v).rewrite(&fact, Some(value), start, end)?;
+        self.finish(&v, id, vec![row], now)
+    }
+
+    /// Kiểm một lượt sửa và trả bản ghi cần sửa. Trống là bản ghi đã đúng như muốn.
+    pub(super) fn check_update(
+        &self,
+        v: &View,
+        id: Uuid,
+        seen: &FactSnapshot,
+        value: &str,
+        (start, end): (Bound, Bound),
+    ) -> Result<Option<Fact>, AppError> {
+        let fact = self.find(v, id)?.ok_or_else(missing)?;
         if fact.removed_utc_ms.is_some() {
             return Err(changed_since());
         }
@@ -136,7 +153,7 @@ impl Facts<'_, '_> {
             end,
         };
         if after.matches(&fact) {
-            return self.finish(&v, id, vec![], now);
+            return Ok(None);
         }
         if !seen.matches(&fact) {
             return Err(AppError::new("conflict.stale"));
@@ -155,11 +172,10 @@ impl Facts<'_, '_> {
         {
             return Err(invalid("end", "end_not_after_start"));
         }
-        if self.is_many(&v) {
-            self.require_new_item(&v, value, start, end, Some(&fact))?;
+        if self.is_many(v) {
+            self.require_new_item(v, value, start, end, Some(&fact))?;
         }
-        let row = self.chain(&v).rewrite(&fact, Some(value), start, end)?;
-        self.finish(&v, id, vec![row], now)
+        Ok(Some(fact))
     }
 
     /// Trả đúng các hàng của lượt ghi hoặc lượt sửa về như trước; hàng mới thêm thì đánh dấu gỡ.
@@ -194,7 +210,7 @@ impl Facts<'_, '_> {
         for (row, _) in rows {
             match &row.before {
                 Some(before) => chain.write(row.fact_id, before)?,
-                None => self.mark_removed(row.fact_id, Some(now))?,
+                None => mark_removed(self.tx, row.fact_id, Some((now, Removal::Undo)))?,
             }
         }
         self.refresh(&v, now)

@@ -20,7 +20,7 @@
 | 5 | `app/src/lib/features/timeline/ScenePlaceDialog.svelte` | dòng 1–84 | 1–84 | 224 |
 | 6 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 228–247 | 228–247 | 73 |
 | 7 | `crates/lilikan-core/src/modules/m04_tl/volume_lifecycle.rs` | dòng 45–134 | 45–134 | 306 |
-| 8 | `crates/lilikan-core/src/modules/m04_tl/parts.rs` | dòng 199–263 | 199–263 | 202 |
+| 8 | `crates/lilikan-core/src/modules/m04_tl/parts.rs` | dòng 199–263 | 199–263 | 201 |
 | 9 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 395–422 | 395–422 | 81 |
 | 10 | `app/src/lib/features/timeline/live.ts` | dòng 112–181 | 112–181 | 279 |
 | 11 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 519–560 | 519–560 | 172 |

@@ -166,6 +166,20 @@
       "null"
      ]
     },
+    "start_length_min": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "description": "Độ dài, theo phút, của bậc nhỏ nhất đã nhập ở giờ đầu; null là chính xác tới phút; lõi luôn trả"
+    },
+    "end_length_min": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "description": "Như trên, cho giờ cuối; lõi luôn trả"
+    },
     "placement": {
      "enum": [
       "trial",
@@ -211,6 +225,20 @@
       "number",
       "null"
      ]
+    },
+    "start_length_min": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "description": "Độ dài, theo phút, của bậc nhỏ nhất đã nhập ở giờ đầu; null là chính xác tới phút; lõi luôn trả"
+    },
+    "end_length_min": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "description": "Như trên, cho giờ cuối; lõi luôn trả"
     }
    }
   },

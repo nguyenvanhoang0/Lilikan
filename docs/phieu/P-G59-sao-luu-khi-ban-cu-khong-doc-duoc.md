@@ -2,22 +2,24 @@
 
 - **Tạo lúc** 2026-12-31 08:50 (UTC+07:00)
 - **Ảnh hưởng đến** Sao lưu tự động, Cài đặt, thanh trạng thái.
-- **Bản sửa của** Không có. [Kiểm định mã 31/12 7:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0748.md), mục 1, 2, 3. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 31/12 theo mô phỏng [#1760](https://github.com/nguyenvanhoang0/Lilikan/pull/1760). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md).
+- **Bản sửa của** Không có. [Kiểm định mã 31/12 7:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0748.md), mục 1, 2, 3. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 31/12 theo mô phỏng [#1760](https://github.com/nguyenvanhoang0/Lilikan/pull/1760). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md). TL sửa 1/1 theo mô phỏng [#1957](https://github.com/nguyenvanhoang0/Lilikan/pull/1957). TL sửa 31/12 theo mô phỏng [#1957](https://github.com/nguyenvanhoang0/Lilikan/pull/1957).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7), Hợp đồng · **Mô phỏng** #1760 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7), Hợp đồng · **Mô phỏng** #1957 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
-- **Tạm giữ** (TL 1/1): chờ #1679, #1689, #1698, #1706 gộp, vì bốn PR đó đang sửa cùng `backup/` và Cài đặt. TL gỡ dòng này khi xong.
+- **Gấp** (1/1): một bản sao lưu cũ không đọc được thì không tạo được bản mới; phải xong trước beta.
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G59`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**6 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G59`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 430–580 | 430–580 | 462 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 146–261 | 146–261 | 514 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/backup/runner.rs` | dòng 80–170 | 80–170 | 312 |
-| 4 | `src-tauri/src/backup/automatic.rs` | dòng 326–394 | 326–394 | 286 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 365–434 | 365–434 | 266 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 460–638 | 460–638 | 541 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 142–266 | 142–266 | 557 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/backup/runner.rs` | dòng 64–125 | 64–125 | 200 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/backup/runner.rs` | dòng 279–338 | 279–338 | 199 |
+| 6 | `src-tauri/src/backup/automatic.rs` | dòng 321–356 | 321–356 | 100 |
 
 ## Mục tiêu
 
@@ -43,7 +45,7 @@ USB có một chỗ hỏng, đúng ở tệp của bản sao lưu tuần trướ
 | 4c | Lỗi đọc đĩa ở một tệp của bản cũ, thư mục của phạm vi còn liệt kê được | — | như ca 1 |
 | 5 | Lần sau đọc lại được | — | trở lại bình thường, hết ghi chú |
 | 6 | Nơi lưu mất giữa lúc kiểm bản cũ | ngay sau tệp đầu | dừng, báo mất nơi lưu, không ghi gì |
-| 7 | Bản cũ sai băm; riêng tệp nhật ký sai băm | — | như nay; theo ca 4b của [P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md), P-G65 chưa gộp thì như nay |
+| 7 | Bản cũ sai băm; riêng tệp nhật ký sai băm | — | như nay; theo ca 4b của [P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md). Riêng tệp nhật ký **không đọc được** thì cũng chỉ đánh dấu nhật ký hỏng, gói truyện vẫn dùng được; vẫn liệt kê lại thư mục để nhận ra ca 6 |
 | 8 | Hỏi trạng thái của một Truyện, của Toàn Thư viện | — | chỉ đọc kê khai, không ghi, không dọn, không đổi chỉ dấu; phép kiểm đủ chỉ chạy lúc tạo bản và phục hồi |
 | 9 | 24 Truyện báo «đã đổi» liền nhau | — | giao diện hỏi lại Toàn Thư viện **một** lần |
 | 8b | Ngắt ngay sau khi công bố, mở lại | ngay sau công bố | lượt sao lưu kế ghi độ phủ đúng một lần |
@@ -59,12 +61,13 @@ USB có một chỗ hỏng, đúng ở tệp của bản sao lưu tuần trướ
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4). Kèm số đo trước và sau: 24 Truyện, 7 gói Toàn Thư viện ở kho 2 triệu từ, số byte đọc và thời gian lúc mở app.
-- Tách «lỗi gần nhất» (`readBackupFailure`) khỏi phép kiểm gói. `vault_backup_list` giữ `generations` chỉ gồm bản có kê khai hợp lệ, mỗi bản thêm `checked` (đã kiểm đủ hay chưa); thêm mảng riêng `unreadable` { `number`, `day?`, `reason`: `read_failed` hoặc `invalid` } để ca 3 không phải bịa ngày. `backup_state` không đổi.
-- Lượt sao lưu ghi kết quả kiểm của từng bản (số, đã kiểm, không đọc được, sai băm) vào biên nhận sẵn có của việc nền; `vault_backup_list` ghép kết quả gần nhất với kê khai (ca 1b, 8c).
+- Tách «lỗi gần nhất» (`readBackupFailure`) khỏi phép kiểm gói. `vault_backup_list` giữ `generations` chỉ gồm bản có kê khai hợp lệ, mỗi bản thêm `checked` (đã kiểm đủ hay chưa); thêm mảng riêng `unreadable` { `number`, `published_utc_ms?`, `reason`: `read_failed` hoặc `invalid` } để ca 3 không phải bịa ngày. `backup_state` không đổi.
+- Lượt sao lưu ghi kết quả kiểm của từng bản (số, đã kiểm, không đọc được, sai băm) vào biên nhận sẵn có của việc nền; `vault_backup_list` ghép kết quả gần nhất với kê khai (ca 1b, 8c). Biên nhận giữ nguyên các trường gốc của `BackupGeneration`, kết quả kiểm là một khóa phụ; chỉ lấy biên nhận `done` của `vault_backup_now` có cùng thư mục gốc (Toàn Thư viện và Truyện dùng chung `scope_id`, và tác giả có thể đổi nơi lưu); ghép từng bản theo (số, mã). Bản đã biết là hỏng hay không đọc được **chuyển hẳn** sang `unreadable`, không còn ở `generations`.
 - Ba nhóm khi dọn: đã kiểm và **sai băm** theo luật nay; **không đọc được** và **chưa kiểm** thì bỏ qua hẳn (ca 4, 4b, 7).
 - Ghi chú của bản cũ nằm ở kết quả của đúng phạm vi đó: Cài đặt hiện ở dòng Truyện, thanh trạng thái chỉ hiện của Truyện đang viết và Toàn Thư viện. Gom ở `App.svelte` cho ca 9; ca 10 chặn từ lõi.
 - Bản không đọc được để lâu chiếm chỗ: app không xóa, tác giả tự xóa ngoài app.
 - Câu của P-A16 «gặp lỗi đọc thì hoãn dọn» còn đúng cho **riêng** bản đó; ghi câu mới ở phiếu đó.
+- #1667, #1734, #1814, #1931 đang mở và sửa cùng `backup/`, Cài đặt: bên gộp sau lấy `main`.
 - [P-E97](P-E97-tu-sao-luu-khi-ngung-go.md) làm tăng số lần báo: bên gộp sau lấy `main` và chạy ca 9.
 
 ## Phần 2 · Một hàm đọc tham số chung

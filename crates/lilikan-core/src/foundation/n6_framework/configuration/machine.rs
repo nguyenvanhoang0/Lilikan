@@ -96,8 +96,35 @@ pub fn cfg_machine_settings_apply(
     settings: &MachineSettings,
     now: UtcMs,
 ) -> Result<(), AppError> {
+    write_settings(vault, settings, now, false)
+}
+
+/// Như `cfg_machine_settings_apply`, khi `settings` là toàn bộ thiết lập của chính kho này trên máy: lựa chọn
+/// «Ghi hoạt động» chỉ còn đúng những gì `settings` có, không giữ lựa chọn tắt cũ lấy từ nhật ký của gói (P-G65).
+pub fn cfg_machine_settings_restore(
+    vault: &Vault,
+    settings: &MachineSettings,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    write_settings(vault, settings, now, true)
+}
+
+fn write_settings(
+    vault: &Vault,
+    settings: &MachineSettings,
+    now: UtcMs,
+    reset_recording: bool,
+) -> Result<(), AppError> {
     let known = &catalog()?.settings.local;
     vault.write(DbFile::Workspace, |tx| {
+        if reset_recording {
+            for table in ["local_settings", "local_scope_settings"] {
+                tx.execute(
+                    &format!("DELETE FROM {table} WHERE setting_key = ?1"),
+                    [JOURNAL_ENABLED],
+                )?;
+            }
+        }
         for (key, value) in &settings.values {
             if known
                 .get(key)

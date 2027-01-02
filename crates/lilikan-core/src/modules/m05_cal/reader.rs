@@ -109,17 +109,24 @@ where
             return Err(AppError::new("notfound.object"));
         }
         let mut told = event_list::scenes(tx, request.context_id)?;
-        // Hai khoảng chạm nhau là khớp, nên sự kiện bắt đầu trước cận đầu vẫn có thể được trả.
+        // Hai khoảng chạm nhau là khớp, nên sự kiện bắt đầu trước cận đầu vẫn có thể được trả. Mốc
+        // cuối đã biết (hoặc mốc đầu khi chưa có cuối) mà chưa đủ bậc thì sự kiện kéo tới hết bậc
+        // đó, không tính điểm cuối, như `Span::touches`.
         let mut stmt = tx.prepare(&format!(
-            "SELECT e.event_id,e.title,s.world_min,f.world_min FROM cal_events e
+            "SELECT e.event_id,e.title,s.world_min,f.world_min,s.length_min,f.length_min
+             FROM cal_events e
              JOIN objects o ON o.object_id=e.event_id AND o.lifecycle='active'
                AND o.presence='present'
              JOIN cal_world_lines l ON l.context_id=e.context_id AND l.line_id=?2
              JOIN {PLACEMENT}
              WHERE e.context_id=?1 AND s.world_min IS NOT NULL
-               AND (?3 IS NULL OR coalesce(f.world_min,s.world_min)>=?3)
+               AND (?3 IS NULL OR CASE
+                 WHEN f.world_min IS NULL AND s.length_min IS NULL THEN s.world_min>=?3
+                 WHEN f.world_min IS NULL THEN s.world_min+s.length_min>?3
+                 WHEN f.length_min IS NULL THEN f.world_min>=?3
+                 ELSE f.world_min+f.length_min>?3 END)
                AND (?4 IS NULL OR s.world_min<=?4)
-             ORDER BY s.world_min,e.event_id"
+             ORDER BY s.world_min,s.length_min IS NOT NULL,e.event_id"
         ))?;
         Ok(stmt
             .query_map(params![context, line, from, to], |r| {
@@ -130,6 +137,8 @@ where
                     line_id: request.line_id,
                     start_world_min: r.get(2)?,
                     end_world_min: r.get(3)?,
+                    start_length_min: r.get(4)?,
+                    end_length_min: r.get(5)?,
                     placement: contract::EventPlacement::Confirmed,
                     told_in: told.remove(&event_id).unwrap_or_default(),
                 })
@@ -146,7 +155,8 @@ where
         provided(tx, request.context_id)?;
         let list = vec!["?"; request.event_ids.len()].join(",");
         let mut stmt = tx.prepare(&format!(
-            "SELECT e.event_id,o.lifecycle,s.world_min,f.world_min FROM cal_events e
+            "SELECT e.event_id,o.lifecycle,s.world_min,f.world_min,s.length_min,f.length_min
+             FROM cal_events e
              JOIN objects o ON o.object_id=e.event_id AND o.lifecycle IN ('active','archived')
                AND o.presence='present'
              LEFT JOIN cal_world_lines l ON l.context_id=e.context_id AND l.line_kind='main'
@@ -164,6 +174,8 @@ where
                 lifecycle: code(r.get(1)?)?,
                 start_world_min: r.get(2)?,
                 end_world_min: r.get(3)?,
+                start_length_min: r.get(4)?,
+                end_length_min: r.get(5)?,
             };
             found.insert(event_id, time);
         }

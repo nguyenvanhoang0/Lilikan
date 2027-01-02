@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick, untrack } from "svelte";
-  import { SvelteMap } from "svelte/reactivity";
+  import { SvelteMap, SvelteSet } from "svelte/reactivity";
   import {
     scopeKey,
     type BackupGeneration,
@@ -27,9 +27,12 @@
     asAppError,
     backupDate,
     backupError,
+    brokenPackage,
+    restoreError,
     failedState,
     middlePath,
     type BackupErrorAction,
+    type RestoredVault,
   } from "./backup-text";
   import { JobRun, type Job, type RestoreIntent } from "./job-run.svelte";
   import VaultList from "./VaultList.svelte";
@@ -49,6 +52,8 @@
     onopen: (folder: string) => void;
     // Mở một kho trong danh sách trên máy.
     onopenlisted: (item: VaultRegistryItem) => void;
+    // Mọi bản sao lưu ở nơi lưu đều hỏng: tìm ở thư mục khác, giữ nơi đặt kho mới đã chọn (phiếu P-F88, ca 1).
+    onrescan: (place: string | null) => void;
     // Các kho trên máy và lối mở kho khác (phiếu P-G43).
     vaults?: VaultListSource;
     // Mở màn xuất Markdown (phiếu P-B97); không có thì ẩn khối «Nhập và xuất».
@@ -81,6 +86,7 @@
     onreturn,
     onopen,
     onopenlisted,
+    onrescan,
     vaults,
     onexport,
     onexportpackage,
@@ -101,6 +107,10 @@
   // Nơi lưu đang dùng; rỗng khi không có nơi nào dùng được.
   let destination = $state("");
   let followsVault = $state(false);
+  // Nơi lưu trước lượt đổi, khi ở đó đã có bản sao lưu (phiếu P-F88, ca 4c).
+  let formerDestination = $state<string | null>(null);
+  // Nơi vừa đổi sang chưa có gói Toàn Thư viện: sao lưu ngay khi không còn lượt nào đang chạy.
+  let firstBackupDue = $state(false);
   let sameDrive = $state(false);
   // Nơi lưu là thư mục kho và thư mục đó đang mất.
   let backupPaused = $state(false);
@@ -123,12 +133,14 @@
   let restoreOpen = $state(false);
   // Nơi đặt kho mới tác giả đã chọn; chưa chọn thì gợi ý chỗ cạnh kho đang mở.
   let restoreParent = $state<string | null>(null);
-  let restored = $state<string | null>(null);
+  let restored = $state.raw<RestoredVault | null>(null);
   const besideVault = $derived.by(() => {
     const current = sample?.folder() ?? vaultFolder;
     return current === null ? null : parentFolder(current);
   });
   const run = new JobRun<Intent>();
+  // Thư mục của các bản đã thử phục hồi mà không đọc được.
+  const unreadable = new SvelteSet<string>();
   const job = $derived(run.job);
   let minimized = $state(false);
   let cancelling = $state(false);
@@ -173,7 +185,14 @@
   const polling = $derived(run.polling);
   const jobError = $derived(
     job?.status.error
-      ? backupError(job.status.error, job.intent.kind === "restore")
+      ? job.intent.kind === "restore"
+        ? restoreError(
+            job.status.error,
+            libraryRow.listing.generations.some(
+              ({ directory }) => !unreadable.has(directory),
+            ),
+          )
+        : backupError(job.status.error)
       : null,
   );
   const jobTitle = $derived(
@@ -192,16 +211,20 @@
     return own ? listing.failure.error : undefined;
   }
 
+  const hasGenerations = $derived(
+    rows.some(({ listing }) => listing.generations.length > 0),
+  );
   // Câu nói bản sao lưu nằm đâu ở mục Kho. Đang đọc hoặc đọc lỗi thì không hiện.
   const vaultNote = $derived.by(() => {
     if (!listed) return null;
     if (!followsVault)
-      return destination === "" ? null : "settings.vault.backup_elsewhere";
-    const empty = rows.every(
-      ({ listing }) =>
-        listing.state !== "failed" && listing.generations.length === 0,
-    );
-    return empty && !backupPaused ? "settings.vault.no_backup" : null;
+      return destination === "" || !hasGenerations
+        ? null
+        : "settings.vault.backup_elsewhere";
+    const failed = rows.some(({ listing }) => listing.state === "failed");
+    return hasGenerations || failed || backupPaused
+      ? null
+      : "settings.vault.no_backup";
   });
   const chosenDestination = $derived(destination !== "" && !followsVault);
   const currentVaultFolder = $derived(vaultFolder ?? sample?.folder() ?? "");
@@ -360,6 +383,7 @@
     if (!backup || !sample || settingBusy) return;
     errorOpen = false;
     settingBusy = true;
+    const former = { destination, hasGenerations };
     try {
       const path = await choose();
       if (path !== null) {
@@ -375,7 +399,14 @@
         }
         firstFailure = null;
         if (value !== "") destination = value;
+        firstBackupDue = false;
         await refresh(value);
+        if (destination !== former.destination) {
+          if (former.hasGenerations) formerDestination = former.destination;
+          firstBackupDue =
+            listed && libraryRow.listing.generations.length === 0;
+        }
+        if (formerDestination === destination) formerDestination = null;
       }
     } catch (reason) {
       showSettingsError(reason);
@@ -407,6 +438,14 @@
   function beginBackup(row: ScopeRow) {
     void submit({ kind: "backup", row, destination });
   }
+
+  $effect(() => {
+    if (!firstBackupDue || backupDisabled) return;
+    untrack(() => {
+      firstBackupDue = false;
+      beginBackup(libraryRow);
+    });
+  });
 
   async function submit(request: Intent) {
     if (
@@ -449,6 +488,8 @@
             op_id: opId,
           }),
     );
+    if (intent.kind === "restore" && result !== "cancelled")
+      markUnreadable(intent, result === "accepted" ? null : result);
     if (intent.kind !== "backup" || intent.destination !== destination) return;
     if (result === "cancelled") {
       // Đóng hộp chọn nơi lưu không phải một lượt sao lưu: trả lại cả lý do.
@@ -461,7 +502,13 @@
     }
   }
 
+  function markUnreadable(intent: RestoreIntent, error: AppError | null) {
+    if (brokenPackage(error)) unreadable.add(intent.directory);
+  }
+
   function finish(current: Job<Intent>, status: BackupJobStatus) {
+    if (current.intent.kind === "restore")
+      markUnreadable(current.intent, status.error);
     if (current.intent.kind === "backup") {
       const key = scopeKey(current.intent.row.scope);
       if (status.phase === "failed" && current.intent.destination !== "") {
@@ -473,7 +520,10 @@
         void refresh();
       }
     } else if (status.phase === "done" && status.receipt?.vault_folder) {
-      restored = status.receipt.vault_folder;
+      restored = {
+        folder: status.receipt.vault_folder,
+        journal: status.receipt.journal ?? null,
+      };
       run.job = null;
     }
   }
@@ -555,6 +605,8 @@
       run.job = null;
       if (current.intent.kind === "restore") startRestore();
       else void refresh();
+    } else if (action === "rescan") {
+      onrescan(restoreParent ?? besideVault);
     } else {
       run.job = null;
     }
@@ -706,7 +758,7 @@
                 <VaultList
                   source={vaults}
                   current={vaultFolder}
-                  added={restored}
+                  added={restored?.folder ?? null}
                   onopen={onopenlisted}
                 />
               {/if}
@@ -862,6 +914,13 @@
                   t("settings.backup.destination_description"),
                   location,
                 )}
+                {#if formerDestination}
+                  <p class="note" data-former-destination>
+                    {t("settings.backup.former_destination", {
+                      path: formerDestination,
+                    })}
+                  </p>
+                {/if}
                 {#if vaultFolderNote}
                   <div class="setting-row" data-vault-folder-reason>
                     <p>{vaultFolderNote}</p>
@@ -1129,6 +1188,7 @@
 <RestoreDialog
   bind:open={restoreOpen}
   generations={libraryRow.listing.generations}
+  {unreadable}
   {restored}
   {backupDisabled}
   parent={restoreParent ?? besideVault}

@@ -28,11 +28,16 @@
   }
   onMount(() => void load());
 
-  export async function copy(): Promise<CopyResult | null> {
+  // `compose` viết thêm quanh dòng phiên bản, cho nút «Sao chép báo lỗi».
+  export async function copy(
+    compose?: (version: string) => Promise<string>,
+  ): Promise<CopyResult | null> {
     copied = null;
     if (line === "") return null;
     try {
-      await globalThis.navigator.clipboard.writeText(line);
+      await globalThis.navigator.clipboard.writeText(
+        compose ? await compose(line) : line,
+      );
       return "done";
     } catch {
       return "failed";
