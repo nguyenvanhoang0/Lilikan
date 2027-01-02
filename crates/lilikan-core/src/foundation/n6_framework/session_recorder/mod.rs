@@ -26,8 +26,9 @@ const DAY_MS: i64 = 24 * HOUR_MS;
 // Bản sao [phien] trong tham_so_mac_dinh.toml, đối chiếu trong bộ thử.
 const USAGE_IDLE_MS: i64 = 15 * MINUTE_MS;
 const WRITING_LIMIT_MS: i64 = 4 * HOUR_MS;
-const ACTIVE_GAP_MS: i64 = 60_000;
 const TYPING_GAP_MS: i64 = 5_000;
+/// Ngừng tay tới chừng này vẫn là đang viết khi tác giả chưa đặt `journal.active_gap_min`, tính bằng mili giây.
+pub const DEFAULT_ACTIVE_GAP_MS: i64 = 3 * MINUTE_MS;
 
 /// Mốc quan sát với độ lệch múi giờ gốc tại thao tác.
 #[derive(Clone, Copy)]
@@ -40,6 +41,9 @@ pub struct Observation {
     pub monotonic_ms: i64,
     /// Giá trị `journal.enabled` hiệu lực do bên phát tín hiệu cung cấp.
     pub recording_enabled: bool,
+    /// Ngừng tay tối đa (mili giây) vẫn tính là đang viết, theo `journal.active_gap_min` hiệu lực tại thao tác.
+    /// Lượt đổi số không tính lại khoảng đã đo (P-G98).
+    pub active_gap_ms: i64,
 }
 
 impl Observation {
@@ -161,7 +165,8 @@ pub struct Edit {
 const SOURCE_CODE: &str = "auto";
 const AREA_CODE: &str = "editor";
 const ACTIVITY_CODE: &str = "writing";
-const RULE_VERSION: i64 = 1;
+// Bản 2: ngưỡng ngừng tay do tác giả đặt, mặc định 3 phút; bản 1 cố định 1 phút (P-G98).
+const RULE_VERSION: i64 = 2;
 
 /// Các tín hiệu khép phiên do bên phát hiện gửi.
 #[derive(Clone, Copy)]
@@ -331,12 +336,12 @@ impl Batch {
     }
 }
 
-/// Hai thao tác liên tiếp đủ gần và cùng loại đo được, khi bên gọi đã thấy cùng đích.
+/// Hai thao tác liên tiếp đủ gần theo ngưỡng của thao tác sau và cùng loại đo được, khi bên gọi đã thấy cùng đích.
 fn is_active_pair(
     (start, old_kind): (Observation, TransactionKind),
     (now, kind): (Observation, TransactionKind),
 ) -> bool {
-    (0..=ACTIVE_GAP_MS).contains(&now.elapsed_since(start))
+    (0..=now.active_gap_ms).contains(&now.elapsed_since(start))
         && now.tz_offset_min == start.tz_offset_min
         && kind.measures_activity()
         && old_kind.measures_activity()

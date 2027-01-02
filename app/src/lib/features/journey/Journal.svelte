@@ -11,6 +11,7 @@
   import { isAppError } from "../../bridge/gen/commands";
   import type { StoryId } from "../../types/gen/StoryId";
   import { t } from "../../i18n/translate";
+  import { readActiveGap } from "../../workspace/active-gap.svelte";
   import { answered } from "../../workspace/idea-writes";
   import Button from "../../ui/basic/Button.svelte";
   import DailyGoal from "./DailyGoal.svelte";
@@ -107,10 +108,14 @@
     }
   }
 
+  // Câu về cách tính phút viết. Đọc lỗi thì câu giữ số đang hiện.
+  const readGap = () => void readActiveGap(app).catch(() => undefined);
+
   // Tab hiện ra lại thì đọc lại phiên, kể cả trong cùng ngày; danh sách đang có vẫn đứng yên tới khi đọc xong.
   async function reappear() {
     if (!data || failed || loading) return;
     void readRecording(data.story_id as StoryId);
+    readGap();
     void goal?.refresh();
     const today = localDay(Date.now());
     if (data.today !== today) return void change(period);
@@ -195,6 +200,7 @@
   }
   onMount(() => {
     void load();
+    readGap();
     return () => {
       alive = false;
       if (undoToast) dismissToast(undoToast);

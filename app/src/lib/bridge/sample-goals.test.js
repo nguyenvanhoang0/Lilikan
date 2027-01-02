@@ -66,12 +66,11 @@ test("goal periods answer like the core", async () => {
   }
 });
 
-// Ca 2c của P-F51: ngưỡng ngừng tay đổi thì câu đổi theo, không viết cứng «một phút».
-test("the pause threshold is spelled from the parameter", async () => {
+// Ca 2c của P-F51, ca 2b của P-G98: số phút ngừng tay đổi thì câu đổi theo.
+test("the pause threshold is spelled from the chosen minutes", async () => {
   const { activeTimeText } = await server.ssrLoadModule(
     "/src/lib/features/journey/labels.ts",
   );
-  assert.match(activeTimeText(60), /quá một phút thì/);
-  assert.match(activeTimeText(120), /quá 2 phút thì/);
-  assert.match(activeTimeText(90), /quá 90 giây thì/);
+  assert.match(activeTimeText(1), /quá một phút thì/);
+  assert.match(activeTimeText(5), /quá 5 phút thì/);
 });

@@ -197,6 +197,47 @@ fn splits_words_and_minutes_at_midnight_but_counts_one_session() {
     }
 }
 
+// Nghiệm thu P-G98, ca 9, 9b: mục tiêu theo phút tăng theo cách tính mới và không lùi khi đổi số giữa các buổi.
+#[test]
+fn minute_progress_follows_the_chosen_pause_and_never_goes_back() {
+    use crate::foundation::n6_framework::session_recorder::{
+        Edit, EditPlace, Observation, TransactionKind,
+    };
+
+    let (_dir, vault) = open_vault();
+    let journey = Journey::new(&vault, LIBRARY);
+    let goal = seed_goal(&vault, "minutes", "day", STORY_SCOPE);
+    let mut recorder = SessionRecorder::open(&vault).unwrap();
+    // Mỗi buổi hai lượt gõ: phút của từng lượt, số phút ngừng tay đang đặt, số phút của ngày sau buổi đó.
+    for (typed, limit, expected) in [([0, 2], 3, 2.0), ([3, 5], 1, 2.0), ([5, 9], 5, 6.0)] {
+        for minute in typed {
+            recorder.record_edit(
+                Observation {
+                    utc_ms: START + minute * MINUTE_MS,
+                    tz_offset_min: 420,
+                    monotonic_ms: minute * MINUTE_MS,
+                    recording_enabled: true,
+                    active_gap_ms: limit * MINUTE_MS,
+                },
+                Edit {
+                    doc: DOC,
+                    place: EditPlace::Text(Scope::Story(STORY)),
+                    version_id: None,
+                    kind: TransactionKind::Typing,
+                    added: 1,
+                    removed: 0,
+                },
+            );
+        }
+        let value = || progress(&journey, goal, DAY).days[0].value;
+        // Ca 9b: phiên còn mở đã có phút, khép phiên thì số đứng yên.
+        recorder.flush().unwrap();
+        assert_eq!(value(), Some(expected), "{typed:?}");
+        finish_session(&mut recorder);
+        assert_eq!(value(), Some(expected), "{typed:?}");
+    }
+}
+
 fn seed_day_words(vault: &Vault, day: &str, kind: &str, scope: &[u8], words: i64) {
     vault
         .write(DbFile::Journal, |tx| {
@@ -695,7 +736,9 @@ fn refuses_to_replace_multiple_segments_after_the_clock_moves_back() {
 // Nghiệm thu P-M29 vòng 1 A: mốc đơn điệu của khoảng đang tắt không lùi theo giờ lịch.
 #[test]
 fn open_tracking_gap_uses_monotonic_end_after_clock_rollback() {
-    use crate::foundation::n6_framework::session_recorder::{Observation, RecordingScope};
+    use crate::foundation::n6_framework::session_recorder::{
+        DEFAULT_ACTIVE_GAP_MS, Observation, RecordingScope,
+    };
 
     let (_dir, vault) = open_vault();
     let journey = Journey::new(&vault, LIBRARY);
@@ -706,6 +749,7 @@ fn open_tracking_gap_uses_monotonic_end_after_clock_rollback() {
         monotonic_ms: 0,
         tz_offset_min: 420,
         recording_enabled: false,
+        active_gap_ms: DEFAULT_ACTIVE_GAP_MS,
     };
     recorder.observe_recording_setting(disabled, RecordingScope::Library(LIBRARY));
     recorder.flush().unwrap();

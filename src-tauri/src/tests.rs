@@ -40,6 +40,7 @@ mod translation;
 mod version;
 
 // Dấu thao tác editor cho nhật ký (P-B14).
+mod active_gap;
 mod activity;
 
 // Hỏi trước khi lưu trữ, hoàn tác xóa Quyển trống (P-A83).

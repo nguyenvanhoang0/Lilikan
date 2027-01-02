@@ -255,7 +255,7 @@ fn c17_day_without_an_active_pair_has_a_measured_zero() {
     let journal = Journal::new();
     let mut recorder = journal.recorder();
     let doc = DocId::new();
-    for delta in [-2_000, -1_000, MINUTE_MS] {
+    for delta in [-2_000, -1_000, 3 * MINUTE_MS] {
         recorder.record_edit(at(LOCAL_MIDNIGHT + delta), typing(doc, Scope::All));
     }
     recorder.close(SessionBoundary::Closed);
