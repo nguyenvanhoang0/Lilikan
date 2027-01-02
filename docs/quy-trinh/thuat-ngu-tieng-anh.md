@@ -46,4 +46,4 @@
 | Thử lại | Try again | | Kiểm tra (bài viết) | Writing checks |
 | Nhận từ gói, giữ bản ở máy | Use package copy, keep this copy | | Thuật ngữ | Terms |
 
-«Mệnh đề» còn đang xét tên tiếng Việt; đổi thì xét lại «Claim».
+«Mệnh đề» là «Claim» (chủ dự án chốt 2/1 11:16). Các từ còn lại do TL đề xuất, chủ dự án đổi được.
