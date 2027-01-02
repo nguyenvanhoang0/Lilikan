@@ -164,6 +164,24 @@ fn has_pair(db: &Connection, a: Uuid, b: i64, d: Uuid, require_live: bool) -> Re
     )?)
 }
 
+/// Lần gắn hiện hành của máy, khi neo chưa mất chỗ. Lượt lưu chỉ theo lần này, nên cảnh của gói trỏ
+/// lần cũ hơn sẽ không bao giờ được báo «Cần gắn lại».
+pub(super) fn current_live_binding(
+    db: &Connection,
+    anchor: Uuid,
+    doc: Uuid,
+) -> Result<Option<i64>> {
+    Ok(db
+        .query_row(
+            "SELECT r.binding_no FROM text_anchors a JOIN anchor_revisions r
+             ON r.anchor_id=a.anchor_id AND r.binding_no=a.current_binding_no
+             WHERE a.anchor_id=?1 AND a.doc_id=?2 AND r.attachment_code<>'lost'",
+            params![anchor.as_bytes(), doc.as_bytes()],
+            |r| r.get(0),
+        )
+        .optional()?)
+}
+
 // Kết quả cho hàng Có mặt khi Doc giữ bản máy. Hai trường luôn đi cùng nhau.
 pub(super) fn mention_pair(
     db: &Connection,
@@ -173,9 +191,13 @@ pub(super) fn mention_pair(
 ) -> Result<(Value, Value)> {
     let anchor = id(item, "anchor_id")?;
     let doc = id(item, "doc_id")?;
-    // Giữ lần nguồn còn dùng được như Phần, kể cả khi có lần mới hơn.
+    // Như Phần: lần nguồn còn dùng được thì theo lần hiện hành của máy, neo đã mất thì giữ lần nguồn.
     if has_pair(db, anchor, number(item, "binding_no")?, doc, true)? {
-        return Ok((item["anchor_id"].clone(), item["binding_no"].clone()));
+        let binding = match current_live_binding(db, anchor, doc)? {
+            Some(current) => json!(current),
+            None => item["binding_no"].clone(),
+        };
+        return Ok((item["anchor_id"].clone(), binding));
     }
     let last: Option<i64> = db.query_row(
         "SELECT max(r.binding_no) FROM anchor_revisions r
@@ -226,13 +248,11 @@ impl Group<'_> {
         let a = id(v, ak)?;
         let d = id(v, dk)?;
         // Khi nhập, số trùng nhưng lần gắn máy đã mất không còn là căn cứ.
-        if has_pair(
-            self.tx,
-            a,
-            number(v, bk)?,
-            d,
-            self.import.is_some_and(|ctx| ctx.keeps_local_doc(d)),
-        )? {
+        let kept = self.import.is_some_and(|ctx| ctx.keeps_local_doc(d));
+        if has_pair(self.tx, a, number(v, bk)?, d, kept)? {
+            if kept && let Some(current) = current_live_binding(self.tx, a, d)? {
+                v[bk] = json!(current);
+            }
             return Ok(None);
         }
         self.local_doc(d)?;
@@ -254,6 +274,41 @@ impl Group<'_> {
                 scene,
                 SystemClock::default().utc_now_ms()?,
             )?;
+        }
+        Ok(())
+    }
+    /// Neo đi theo Doc vừa nhận có thể đã mất chỗ từ trong gói, hay vừa mất khi đặt vào bản nhận. Lúc đó
+    /// cảnh chưa vào kho nên lượt dò không báo được: báo ở đây, mỗi neo một việc.
+    fn report_placed_lost(&self, v: &Value, scene: Uuid) -> Result<()> {
+        let Some(import) = self.import else {
+            return Ok(());
+        };
+        let now = SystemClock::default().utc_now_ms()?;
+        for part in items(v, "parts")? {
+            let p = id(part, "scene_part_id")?;
+            for (role, name) in [(Role::Outline, "outline"), (Role::Prose, "prose")] {
+                let anchor = format!("{name}_anchor_id");
+                if part[&anchor].is_null() {
+                    continue;
+                }
+                let a = id(part, &anchor)?;
+                let d = id(part, &format!("{name}_doc_id"))?;
+                if !import.places_anchor(a) || current_live_binding(self.tx, a, d)?.is_some() {
+                    continue;
+                }
+                let b = number(part, &format!("{name}_binding_no"))?;
+                if !self.known(p, name, a, b)? {
+                    let key = PartKey {
+                        context_id: crate::common::id::ContextId(self.context),
+                        part_id: p,
+                    };
+                    parts::report(self.tx, key, role, Problem::Lost, now)?;
+                }
+                if !has_review(self.tx, a, false)? {
+                    let context = crate::common::id::ContextId(self.context);
+                    review::enqueue_anchor_relink(self.tx, self.scope, context, a, scene, now)?;
+                }
+            }
         }
         Ok(())
     }
@@ -347,6 +402,7 @@ impl Group<'_> {
                 Write::Insert,
             )?;
         }
+        self.report_placed_lost(v, scene)?;
         for item in items(v, "mentions")? {
             let mut row = item.clone();
             let key = id(item, "mention_id")?;

@@ -27,7 +27,7 @@ impl TestVault {
         self.0.as_ref().unwrap()
     }
 
-    fn reopen(&mut self) -> &Vault {
+    pub(super) fn reopen(&mut self) -> &Vault {
         drop(self.0.take());
         self.0 = Some(Vault::open(&self.1).unwrap());
         self.vault()

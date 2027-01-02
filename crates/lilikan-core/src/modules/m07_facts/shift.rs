@@ -311,8 +311,8 @@ impl Reviews<'_, '_> {
             let recorded = self
                 .review(f.id, None)
                 .recorded(self.tx)?
-                .filter(|(reason, _)| reason == BOUNDARY_MISSING)
-                .map(|(_, missing)| missing);
+                .filter(|shift| shift.reason == BOUNDARY_MISSING)
+                .map(|shift| shift.missing);
             let scene_bound = bounds.iter().any(is_scene);
             let unknown = scene_bound && matches!(recorded, Some(None));
             let before = recorded.as_ref().and_then(Option::as_deref);

@@ -1,23 +1,50 @@
 //! Nghiệm thu P-G82 ca 9b: bản riêng đang giữ hàng của M3, M6, M7 thì không hoàn tác được.
+//! Nghiệm thu P-K41: kỹ năng đi theo bản riêng và trở về, thuật ngữ chặn Hoàn tác.
 use super::*;
 use lilikan_core::{
     foundation::n1_vault::archive::{ArchiveOperation, archive},
     modules::{
-        m02_wiki::copy::{copy_and_take_over, undo_take_over},
+        m02_wiki::copy::{MovedUses, copy_and_take_over, preview_take_over, undo_take_over},
         m03_rel::Bound::{Chapter, Unknown},
         m06_prop::{
             CreateProposition, NarrativePlace, PropositionMerge, add_profile_answer,
             create_proposition,
         },
+        m10_tr::{TermInput, TermTakeOver, TrTermStatus, remove_term, save_term, set_term_status},
     },
 };
 
 const OWN: usize = 0;
+const TAKE_OVER: &[&dyn ProfileTakeOverHook] = &[&SkillTakeOver, &TermTakeOver];
+
+/// Chủ ghi hỏng giữa lượt, sau khi chủ đứng trước đã ghi.
+struct Broken;
+impl ProfileTakeOverHook for Broken {
+    fn move_uses(
+        &self,
+        _: &Transaction<'_>,
+        _: Uuid,
+        _: &[Uuid],
+        _: Uuid,
+        counts: &mut TakeOverCounts,
+    ) -> Result<(), AppError> {
+        assert!(counts.skill_nodes > 0, "the skills must move first");
+        Err(AppError::new("db.busy"))
+    }
+}
+const INTERRUPTED: &[&dyn ProfileTakeOverHook] = &[&SkillTakeOver, &Broken];
 
 impl Case {
     /// Kho có `p[0]` là bản riêng vừa nhận chỗ nối của một hồ sơ Dùng chung.
     fn with_own_copy() -> Self {
-        let mut f = Case::new();
+        let (mut f, shared) = Self::with_shared();
+        f.p[OWN] = f.take(shared, TAKE_OVER).unwrap();
+        f
+    }
+
+    /// Kho kèm một hồ sơ Dùng chung mà Truyện chưa dùng.
+    fn with_shared() -> (Self, Uuid) {
+        let f = Case::new();
         for key in ["wiki.stat", "wiki.prop"] {
             f.feature(key, true);
         }
@@ -43,26 +70,42 @@ impl Case {
             2,
         )
         .unwrap();
+        let shared = f.shared(library, "Ông Sáu");
+        (f, shared)
+    }
+
+    fn shared(&self, library: Uuid, title: &str) -> Uuid {
         let shared = NewProfile {
             op_id: OpId::new(),
             scope_id: library,
-            title: "Ông Sáu",
+            title,
             type_codes: &["character"],
         };
-        let shared = create_profile(&f.v, &shared, 2).unwrap();
-        f.p[OWN] = copy_and_take_over(&f.v, OpId::new(), shared, f.s.0, 3)
-            .unwrap()
-            .id;
-        f
+        create_profile(&self.v, &shared, 2).unwrap()
+    }
+
+    fn take(&self, shared: Uuid, hooks: &[&dyn ProfileTakeOverHook]) -> Result<Uuid, AppError> {
+        copy_and_take_over(&self.v, OpId::new(), shared, self.s.0, 3, hooks).map(|copy| copy.id)
     }
 
     fn give_back(&self) -> Result<(), AppError> {
+        self.give_back_with(TAKE_OVER)
+    }
+
+    fn give_back_with(&self, take_over: &[&dyn ProfileTakeOverHook]) -> Result<(), AppError> {
         let hooks: [&dyn ProfileMergeHook; 3] = [
             &RelationMerge(&WikiReadProvider),
             &PropositionMerge,
             &facts::FactsMerge(&self.timeline),
         ];
-        undo_take_over(&self.v, OpId::new(), OpId(self.p[OWN]), 6, &hooks)
+        undo_take_over(
+            &self.v,
+            OpId::new(),
+            OpId(self.p[OWN]),
+            6,
+            &hooks,
+            take_over,
+        )
     }
 
     /// Loại nêu trong lỗi, sau khi kiểm không có gì được ghi.
@@ -294,5 +337,231 @@ fn a_fact_keeps_the_copy_until_it_is_removed() {
         Ok(())
     })
     .unwrap();
+    f.give_back().unwrap();
+}
+
+impl Case {
+    /// Cây có đúng một kỹ năng gắn `profile`.
+    fn skill_tree(&self, story: StoryId, profile: Uuid) -> Uuid {
+        self.v
+            .write(DbFile::Workspace, |tx| {
+                let skills = Skills::new(tx, &WikiReadProvider, &self.timeline);
+                let tree = skills.create_skill_tree(OpId::new(), story.0, "Võ", 3)?;
+                let node = Uuid::new_v4().to_string();
+                skills.upsert_skill(tree, &node, "Kiếm pháp Bến Gió", Some(profile), 1)?;
+                Ok(tree)
+            })
+            .unwrap()
+    }
+
+    /// Hồ sơ ghi ở kỹ năng của từng cây, đúng như đang lưu.
+    fn skill_profiles(&self, trees: &[Uuid]) -> Vec<Uuid> {
+        self.v
+            .read(DbFile::Workspace, |c| {
+                trees
+                    .iter()
+                    .map(|tree| {
+                        Ok(c.query_row(
+                            "SELECT profile_id FROM rel_skill_nodes WHERE tree_id=?1",
+                            [tree.as_bytes()],
+                            |row| row.get(0).map(Uuid::from_bytes),
+                        )?)
+                    })
+                    .collect()
+            })
+            .unwrap()
+    }
+
+    fn other_story(&self) -> StoryId {
+        let story = lib_story_create(&self.v, LibStoryCreateReq { op_id: OpId::new() }, 1)
+            .unwrap()
+            .story_id;
+        for key in ["wiki.prof", "wiki.stat"] {
+            cfg_module_set(
+                &self.v,
+                CfgModuleSetReq {
+                    op_id: OpId::new(),
+                    target: ScopeTarget::Story(story),
+                    change: ModuleChange::Feature {
+                        feature_key: key.into(),
+                        enabled: true.into(),
+                    },
+                },
+                2,
+            )
+            .unwrap();
+        }
+        story
+    }
+
+    fn uses_of(&self, shared: Uuid) -> MovedUses {
+        preview_take_over(&self.v, shared, self.s.0, TAKE_OVER).unwrap()
+    }
+
+    /// Những bảng mà một lượt bị hủy phải để nguyên.
+    fn saved(&self) -> Vec<String> {
+        [
+            "objects",
+            "wiki_profiles",
+            "scope_shared_refs",
+            "archive_ops",
+            "core_events",
+            "rel_skill_nodes",
+            "tr_terms",
+        ]
+        .iter()
+        .flat_map(|table| {
+            self.v
+                .read(DbFile::Workspace, |c| {
+                    let mut query = c.prepare(&format!("SELECT * FROM {table} ORDER BY 1, 2"))?;
+                    let width = query.column_count();
+                    let rows = query
+                        .query_map([], |row| {
+                            (0..width)
+                                .map(|n| row.get_ref(n).map(|cell| format!("{table} {cell:?}")))
+                                .collect::<rusqlite::Result<String>>()
+                        })?
+                        .collect::<rusqlite::Result<Vec<_>>>()?;
+                    Ok(rows)
+                })
+                .unwrap()
+        })
+        .collect()
+    }
+
+    fn term(&self, profile: Uuid) -> Uuid {
+        let input = TermInput {
+            profile_id: Some(profile),
+            source_lang: "vi".into(),
+            source_text: "Ông Sáu".into(),
+            target_lang: "en".into(),
+            target_text: "Old Six".into(),
+            note: None,
+        };
+        self.v
+            .write(DbFile::Workspace, |tx| save_term(tx, self.s, None, &input))
+            .unwrap()
+    }
+}
+
+// Nghiệm thu P-K41 ca 1, 2, 5, 6, 7: cây đang dùng, cây ở Lưu trữ, kỹ năng ghi dưới ID đã gộp đều
+// đi theo và trở về, dù Truyện chỉ dùng bản chung ở đó và công tắc cấp bậc đã tắt.
+#[test]
+fn skills_follow_the_copy_and_return() {
+    let (mut f, shared) = Case::with_shared();
+    f.feature("wiki.stat", true);
+    let library =
+        f.v.read(DbFile::Workspace, |c| {
+            Ok(c.query_row(
+                "SELECT owner_scope_id FROM objects WHERE object_id=?1",
+                [shared.as_bytes()],
+                |row| row.get(0).map(Uuid::from_bytes),
+            )?)
+        })
+        .unwrap();
+    let merged = f.shared(library, "Sáu đò");
+    let other = f.skill_tree(f.other_story(), shared);
+    let trees = [
+        f.skill_tree(f.s, shared),
+        f.skill_tree(f.s, shared),
+        f.skill_tree(f.s, merged),
+    ];
+    f.cut(trees[1]);
+    merge_profiles(&f.v, OpId::new(), merged, shared, 3).unwrap();
+    // Hồ sơ khác của Truyện không liên quan.
+    let beside = f.skill_tree(f.s, f.p[2]);
+    for key in ["wiki.stat", "wiki.rel"] {
+        f.feature(key, false);
+    }
+
+    let before = f.saved();
+    let uses = f.uses_of(shared);
+    assert_eq!(
+        uses,
+        MovedUses {
+            text_links: 0,
+            attribute_refs: 0,
+            skill_nodes: 3
+        }
+    );
+    assert_eq!(f.saved(), before);
+
+    let copy = copy_and_take_over(&f.v, OpId::new(), shared, f.s.0, 3, TAKE_OVER).unwrap();
+    assert_eq!(copy.moved, Some(uses));
+    f.p[OWN] = copy.id;
+    assert_eq!(f.skill_profiles(&trees), [copy.id; 3]);
+    assert_eq!(f.skill_profiles(&[other, beside]), [shared, f.p[2]]);
+    assert_eq!(f.uses_of(shared), MovedUses::default());
+
+    f.give_back().unwrap();
+    assert_eq!(f.skill_profiles(&trees), [shared; 3]);
+    assert_eq!(f.skill_profiles(&[other, beside]), [shared, f.p[2]]);
+}
+
+// Nghiệm thu P-K41 ca 1, Bất biến 1: hỏng sau khi kỹ năng đã ghi thì cả hai chiều không đổi gì.
+#[test]
+fn a_failure_after_the_skills_moved_changes_nothing() {
+    let (mut f, shared) = Case::with_shared();
+    f.feature("wiki.stat", true);
+    let tree = f.skill_tree(f.s, shared);
+    let before = f.saved();
+    assert_eq!(f.take(shared, INTERRUPTED).unwrap_err().code, "db.busy");
+    assert_eq!(f.saved(), before);
+
+    f.p[OWN] = f.take(shared, TAKE_OVER).unwrap();
+    let before = f.saved();
+    assert_eq!(f.give_back_with(INTERRUPTED).unwrap_err().code, "db.busy");
+    assert_eq!(f.saved(), before);
+    f.give_back().unwrap();
+    assert_eq!(f.skill_profiles(&[tree]), [shared]);
+}
+
+// Nghiệm thu P-K41 ca 3: kỹ năng gắn sau lượt sao chép cũng về bản chung nếu Truyện từng dùng nó,
+// còn không thì từ chối như chỗ nối trong bài.
+#[test]
+fn a_skill_added_to_the_copy_returns_only_to_a_profile_the_story_used() {
+    for used in [true, false] {
+        let (mut f, shared) = Case::with_shared();
+        f.feature("wiki.stat", true);
+        let mut trees = vec![];
+        if used {
+            trees.push(f.skill_tree(f.s, shared));
+        }
+        f.p[OWN] = f.take(shared, TAKE_OVER).unwrap();
+        trees.push(f.skill_tree(f.s, f.p[OWN]));
+        let before = f.saved();
+        let undone = f.give_back();
+        if used {
+            undone.unwrap();
+            assert_eq!(f.skill_profiles(&trees), [shared; 2]);
+        } else {
+            assert_eq!(undone.unwrap_err().code, "conflict.state");
+            assert_eq!(f.saved(), before);
+        }
+    }
+}
+
+// Nghiệm thu P-K41 ca 4, 7: thuật ngữ ở trạng thái nào cũng chặn, kể cả khi đã tắt; gỡ thì hết chặn.
+#[test]
+fn a_term_keeps_the_copy() {
+    let f = Case::with_own_copy();
+    f.feature("lang.term", true);
+    let term = f.term(f.p[OWN]);
+    assert_eq!(f.held(), ["terms"]);
+    f.v.write(DbFile::Workspace, |tx| {
+        set_term_status(tx, f.s, term, TrTermStatus::Rejected)
+    })
+    .unwrap();
+    f.feature("lang.term", false);
+    assert_eq!(f.held(), ["terms"]);
+    f.fact(OWN, 3, A);
+    assert_eq!(f.held(), ["facts", "terms"]);
+
+    let f = Case::with_own_copy();
+    f.feature("lang.term", true);
+    let term = f.term(f.p[OWN]);
+    f.term(f.p[2]);
+    f.v.write(DbFile::Workspace, |tx| remove_term(tx, f.s, term))
+        .unwrap();
     f.give_back().unwrap();
 }

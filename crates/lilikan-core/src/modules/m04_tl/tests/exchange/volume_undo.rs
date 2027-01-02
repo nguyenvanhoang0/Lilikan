@@ -36,6 +36,7 @@ impl Shelf {
             volume_id: self.volume,
             context_id: Some(self.case.f.context),
             mode: Some(VolumeDeleteMode::Archive),
+            hide_turns: None,
         };
         lib_volume_delete_with_hooks(&self.case.f.vault, req, NOW, HOOKS).unwrap();
         assert_eq!(self.home(), None);

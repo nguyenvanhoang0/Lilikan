@@ -8,7 +8,13 @@ import type { VolumeId } from "./VolumeId";
  */
 export type LibDocPlaceGetRes = { "kind": "chapter", story_id: StoryId, story_title: string, volume_id: VolumeId | null, volume_title: string | null, chapter_id: ChapterId, title: string, 
 /**
- * Có khi Doc là bản dịch: `title` khi đó là tên riêng của Doc, không phải tên Chương.
+ * `true` khi Chương, Quyển chứa nó hay chính Doc ở Lưu trữ, để lượt xuất vẫn lấy Chương đó; vắng là không.
+ * Lệnh còn từ chối mục ở Lưu trữ (`notfound.archived`) thì cờ luôn vắng.
+ */
+archived?: boolean, 
+/**
+ * Vai của Doc khi Doc là bản dịch: `title` khi đó là tên riêng của Doc, không phải tên Chương. Vắng là Doc
+ * chính, Doc duy nhất mà lượt xuất lấy.
  */
 role_code?: string, 
 /**

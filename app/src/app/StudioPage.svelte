@@ -114,7 +114,6 @@
   import type { OpId } from "../lib/types/gen/OpId";
   import type { LibraryId } from "../lib/types/gen/LibraryId";
   import type { StoryId } from "../lib/types/gen/StoryId";
-  import type { VaultChapterMarkdownGetRes } from "../lib/types/gen/VaultChapterMarkdownGetRes";
   import type { Volume } from "../lib/types/gen/Volume";
   import type { VaultJobStatusRes } from "../lib/types/gen/VaultJobStatusRes";
   import BackgroundJob from "../lib/ui/basic/BackgroundJob.svelte";
@@ -141,9 +140,11 @@
   import {
     PROFILE_VIEW,
     type AidOpening,
+    type DocHold,
     type DocPaneApi,
     type SavedOpening,
     type SceneOpening,
+    type WritingSeat,
   } from "./doc-pane";
   import { snapshotText } from "./doc-text";
   import DocPane from "./DocPane.svelte";
@@ -160,6 +161,7 @@
   import { FocusHold, type FocusView } from "./focus-mode";
   import { settleSelection } from "../lib/editor/selection";
   import { WINDOW_ACTIVATION } from "./window-activation";
+  import { editedDoc } from "./writing-place.svelte";
 
   interface Props {
     commands: WritingCommands;
@@ -213,13 +215,9 @@
       name: string | null;
       inPlace: boolean;
     } | null;
-    // Hai lệnh của bản thảo (phiếu P-B60); `oncreated` chạy sau khi bản thảo đang mở thành Chương.
+    // Hai lệnh của bản thảo (phiếu P-B60). Vỏ gọi `holdDoc` quanh lượt dời và `rereadDoc` khi bản thảo thành Chương.
     moveDraft: (draft: DraftRef) => void;
-    draftToChapter: (
-      draft: DraftRef,
-      independent: boolean,
-      oncreated: () => void,
-    ) => void;
+    draftToChapter: (draft: DraftRef, independent: boolean) => void;
     notice: IncidentNotice | null;
     onacknowledge: () => void;
     // Chế độ Tập trung: cờ ở vỏ app vì thanh điều hướng và dải khung cũng cất (P-E87).
@@ -325,11 +323,8 @@
   const paint = firstPaint();
   const settleMain = paint.part();
   const placeErrors = new SvelteMap<string, AppError>();
-  // Trạng thái sao chép và xuất Chương từ menu ⋯ (P-B51).
-  let chapterMeta = $state.raw<VaultChapterMarkdownGetRes | null>(null);
-  // Lỗi đọc số liệu của một Doc, hiện ở khung của Doc đó.
-  let metaError = $state.raw<{ key: string; error: AppError } | null>(null);
-  let chapterMetaSeq = 0;
+  // Trạng thái sao chép và xuất Chương từ menu ⋯ (P-B51). Lỗi dựng Markdown hiện ở khung của chính Doc đó.
+  let markdownError = $state.raw<{ key: string; error: AppError } | null>(null);
   let copyBusy = $state(false);
   let copyNotice = $state<string | null>(null);
   let copyError = $state<string | null>(null);
@@ -692,14 +687,8 @@
     if (docKey(doc) === before) return;
     copyNotice = null;
     copyError = null;
-    metaError = null;
-    chapterMeta = null;
-    chapterMetaSeq += 1;
+    markdownError = null;
     onmain(doc);
-    // Khung Phụ đã mở sẵn thành khung Chính: không có lượt mở nào nữa để đọc số liệu.
-    void tick().then(() => {
-      if (alive && docKey(doc) === mainKey) void loadChapterMeta();
-    });
   }
 
   const handover = new EditHandover({
@@ -719,10 +708,19 @@
     while (exclusive !== null) await exclusive.catch(() => undefined);
     return alive ? run() : false;
   }
+  // Lượt chuyển quyền đang chạy, để lượt dời bài chờ tới khi biết chắc bài nào đang viết.
+  let handing: Promise<unknown> | null = null;
+  function handOver(turn: Promise<boolean>): Promise<boolean> {
+    const done = turn.finally(() => {
+      if (handing === done) handing = null;
+    });
+    handing = done;
+    return done;
+  }
   const askEdit = (change: SpaceChange) =>
     exclusive === null
-      ? handover.request(change)
-      : whenFree(() => handover.request(change));
+      ? handOver(handover.request(change))
+      : whenFree(() => handOver(handover.request(change)));
 
   function runExclusive<T>(run: () => Promise<T>): Promise<T> {
     const done = run().finally(() => {
@@ -730,6 +728,64 @@
     });
     exclusive = done;
     return done;
+  }
+
+  // Khép phiên viết của bài và không cho phiên nào mở tới khi gọi `release`, để vỏ dời bài sang ngữ cảnh khác (phiếu
+  // P-F89). Bài không ở khung đang sửa thì không có phiên nào để khép. `null`: chữ chưa lưu được, phiên còn nguyên.
+  // `kept` là khung và chỗ đang viết của lượt giữ trước trong cùng lượt dời: lượt đó mất phản hồi thì bài đã ở ngữ cảnh
+  // mới, khung không mở lại được ở chỗ cũ nên mất quyền, và lượt gửi lại phải trả quyền về đúng đó (MHT-06).
+  export async function holdDoc(
+    doc: DocTarget,
+    kept: WritingSeat | null,
+  ): Promise<DocHold | null> {
+    while (alive && (exclusive ?? handing) !== null)
+      await (exclusive ?? handing)?.catch(() => undefined);
+    if (!alive) return { seat: null, release: () => undefined };
+    let free = () => {};
+    const held = new Promise<void>((resolve) => (free = resolve));
+    exclusive = held;
+    const unlock = () => {
+      if (exclusive === held) exclusive = null;
+      free();
+    };
+    const frameId = current.editFrameId;
+    let seat: WritingSeat | null = null;
+    if (frameId !== null && docKey(doc) === editKey) {
+      await editPane?.settle();
+      seat = { frameId, point: editPane?.writingPoint() ?? null };
+      if (!(await endActiveSession())) {
+        unlock();
+        return null;
+      }
+    } else if (frameId === null && kept !== null) {
+      const frame = frames.find(({ id }) => id === kept.frameId);
+      if (frame && docKey(targetOf(frame)) === docKey(doc)) seat = kept;
+    }
+    if (seat === null) return { seat, release: unlock };
+    const { frameId: home, point } = seat;
+    return {
+      seat,
+      release: () => {
+        // Trả quyền trước lượt vẽ kế, để khung dựng lại là khung đang sửa chứ không đọc bài ở chế độ chỉ đọc.
+        if (alive && current.editFrameId === null)
+          setSpace(takeEdit(current, home));
+        // Bài đã dời thì khung của nó dựng lại ở lượt vẽ kế, mới nhận được chỗ đang viết.
+        void tick().then(() => {
+          if (alive) {
+            if (point) panes.get(home)?.continueAt(point);
+            // Yêu cầu xin quyền đã chờ trong lúc giữ chạy sau lượt này nên thắng.
+            void handOver(handover.resume());
+          }
+          unlock();
+        });
+      },
+    };
+  }
+
+  // Bài vừa đổi tên hay đổi loại từ nơi khác: đọc lại chỗ của nó và số Chương.
+  export function rereadDoc(doc: DocTarget): void {
+    void loadPlace(doc);
+    chapterReads += 1;
   }
 
   $effect(() => {
@@ -851,6 +907,7 @@
 
   $effect(() => {
     void version;
+    void chapterReads;
     const home = JSON.parse(homeKey) as typeof mainHome;
     if (!crowded || home === null) return;
     let stopped = false;
@@ -1019,8 +1076,21 @@
   let focusedId = $state<string | null>(null);
   const seen = (id: string | null | undefined) =>
     id && panes.get(id)?.isShown() ? id : undefined;
+  // Mở một màn thì mọi khung bị ẩn: vẫn là khung vừa dùng, không lùi về bản chính (phiếu P-E42).
+  const stillOpen = (id: string | null | undefined) =>
+    frames.some((frame) => frame.id === id && !panes.get(frame.id)?.isShown())
+      ? (id ?? undefined)
+      : undefined;
+  const noneShown = $derived(
+    frames.every(({ id }) => !panes.get(id)?.isShown()),
+  );
   const nearId = $derived(
-    seen(focusedId) ?? seen(current.editFrameId) ?? mainFrame?.id,
+    seen(focusedId) ??
+      seen(current.editFrameId) ??
+      (noneShown
+        ? (stillOpen(focusedId) ?? stillOpen(current.editFrameId))
+        : undefined) ??
+      mainFrame?.id,
   );
   // Không còn khung nào thì về Doc của địa chỉ.
   const near = $derived.by(() => {
@@ -1360,8 +1430,8 @@
   // ---------- phiên bản (phiếu P-E25) ----------
 
   const editKey = $derived.by(() => {
-    const frame = frames.find(({ id }) => id === current.editFrameId);
-    return frame ? docKey(targetOf(frame)) : "";
+    const doc = editedDoc(current);
+    return doc ? docKey(doc) : "";
   });
   const editingPane = (doc: DocTarget) =>
     docKey(doc) === editKey ? editPane : undefined;
@@ -1580,7 +1650,6 @@
   const mainPlace = $derived(places.get(mainKey) ?? null);
   const mainSettled = $derived.by(() => {
     if (!mainTarget || (pane?.openedDoc() ?? null) === null) return false;
-    if (chapterMeta === null && metaError?.key !== mainKey) return false;
     if (mainPlace === null) return placeErrors.has(mainKey);
     const { context_id } = mainTarget;
     return (
@@ -1608,11 +1677,13 @@
   const backToWriting = $derived(
     search && docKey(search.target) === mainKey ? writingBack : null,
   );
+  // Lõi xuất Doc chính của Chương, nên bản dịch có dòng Xuất mà không bấm được; bản thảo thì không có dòng.
+  const barChapter = $derived.by(() => {
+    const home = places.get(barKey);
+    return home?.kind === "chapter" ? home : null;
+  });
   const canExport = $derived(
-    barKey === mainKey
-      ? chapterMeta?.story_id !== undefined &&
-          chapterMeta?.chapter_id !== undefined
-      : places.get(barKey)?.kind === "chapter",
+    barChapter !== null && barChapter.role_code === undefined,
   );
   const views = $derived(
     realFeatureViews().filter(({ id }) => !unavailableViews.has(id)),
@@ -1637,12 +1708,13 @@
       label: t("studio.menu.copy_plain"),
       detail: t("studio.menu.copy_plain.detail"),
     },
-    ...(canExport
+    ...(barChapter !== null
       ? [
           {
             id: "export_markdown",
             label: t("studio.menu.export_markdown"),
             detail: t("studio.menu.export_markdown.detail"),
+            disabled: !canExport,
           },
         ]
       : []),
@@ -1766,7 +1838,7 @@
     // Cửa sổ có thể được yêu cầu đóng giữa lượt chuyển quyền: khung đang giữ quyền viết tiếp.
     const release = onCloseCancelled(() => {
       // Lượt ghi phiên bản đang chạy tự mở lại khung.
-      if (exclusive === null) void handover.resume();
+      if (exclusive === null) void handOver(handover.resume());
     });
     return () => {
       alive = false;
@@ -1852,30 +1924,13 @@
     }
   }
 
+  // Nút «Thử lại» ở khung: đọc lại tên, hoặc chép lại Markdown vừa lỗi.
   function readNamesAgain(doc: DocTarget) {
-    if (placeErrors.has(docKey(doc))) void loadPlace(doc);
-    if (metaError?.key !== docKey(doc)) return;
-    if (docKey(doc) === mainKey) void loadChapterMeta();
-    else metaError = null;
-  }
-
-  async function loadChapterMeta(revisionId?: string) {
-    const currentRevision = revisionId ?? pane?.revisionId();
-    const doc = mainTarget;
-    if (!currentRevision || !doc) return;
-    const seq = ++chapterMetaSeq;
-    metaError = null;
-    try {
-      const meta = await commands.vaultChapterMarkdownGet({
-        ...doc,
-        revision_id: currentRevision,
-      });
-      if (!alive || seq !== chapterMetaSeq) return;
-      chapterMeta = meta;
-    } catch (reason) {
-      if (!alive || seq !== chapterMetaSeq) return;
-      metaError = { key: docKey(doc), error: asAppError(reason) };
-    }
+    const key = docKey(doc);
+    if (placeErrors.has(key)) void loadPlace(doc);
+    if (markdownError?.key !== key) return;
+    markdownError = null;
+    if (key === barKey) void copyChapter("markdown");
   }
 
   // F2 khi con trỏ ở vùng viết của khung Chính, như phím ghi ở lệnh «Đổi tên» (phiếu P-F63). Khung khác không có ô tên.
@@ -2178,27 +2233,24 @@
     return done;
   }
 
-  // Chỗ đọc và ghi lỗi của một Doc; khung Chính dùng chung lượt với số liệu đọc lúc mở.
+  // Chỉ dựng Markdown khi chép: Chương dài thì mỗi lượt là cả bài qua cầu (phiếu P-F89, ca 7).
   async function readMarkdown(
     doc: DocTarget,
     revision_id: string,
-  ): Promise<VaultChapterMarkdownGetRes | null> {
-    metaError = null;
-    const seq = docKey(doc) === mainKey ? ++chapterMetaSeq : chapterMetaSeq;
+  ): Promise<string | null> {
+    markdownError = null;
     try {
-      const res = await commands.vaultChapterMarkdownGet({
+      const { markdown } = await commands.vaultChapterMarkdownGet({
         ...doc,
         revision_id,
       });
-      if (!alive) return null;
-      if (docKey(doc) === mainKey && seq === chapterMetaSeq) chapterMeta = res;
-      return res;
+      return alive ? markdown : null;
     } catch (reason) {
-      if (!alive || seq !== chapterMetaSeq) return null;
+      if (!alive) return null;
       const error = asAppError(reason);
       // Bản cũ đứng một mình thì không có khung nào của Doc để hiện lỗi.
       if (frames.some((frame) => docKey(targetOf(frame)) === docKey(doc)))
-        metaError = { key: docKey(doc), error };
+        markdownError = { key: docKey(doc), error };
       else copyError = backupError(error).message;
       return null;
     }
@@ -2256,7 +2308,7 @@
       }
       const text =
         format === "markdown"
-          ? ((await readMarkdown(doc, saved.revisionId))?.markdown ?? null)
+          ? await readMarkdown(doc, saved.revisionId)
           : saved.plainText();
       if (!alive) return;
       copyNotice =
@@ -2308,19 +2360,14 @@
 
   async function exportChapter() {
     const doc = barTarget;
-    if (!barFrame || !doc) return;
-    const revisionId = barFrame.snapshot?.revisionId ?? barPane?.revisionId();
-    const title = places.get(barKey)?.title;
-    const known = docKey(doc) === mainKey ? chapterMeta : null;
-    const meta =
-      known ?? (revisionId ? await readMarkdown(doc, revisionId) : null);
-    if (!meta?.story_id || !meta.chapter_id) return;
+    const chapter = barChapter;
+    if (!doc || !chapter || !canExport) return;
     await chooseExportFolder({
       contextId: doc.context_id,
-      storyId: meta.story_id,
-      chapterId: meta.chapter_id,
-      title: title ?? meta.title,
-      includeArchived: meta.include_archived ?? false,
+      storyId: chapter.story_id,
+      chapterId: chapter.chapter_id,
+      title: chapter.title,
+      includeArchived: chapter.archived ?? false,
       directory: "",
     });
   }
@@ -2449,14 +2496,10 @@
     else if (id === "goal") openGoal();
     else if (id === "export_markdown") void exportChapter();
     else if (place?.kind === "draft" && barTarget) {
-      const doc = barTarget;
-      const draft = { target: doc, title: place.title };
+      const draft = { target: barTarget, title: place.title };
       if (id === "move_draft") moveDraft(draft);
       else if (id === "draft_to_chapter")
-        draftToChapter(draft, place.story_id === null, () => {
-          void loadPlace(doc);
-          if (docKey(doc) === mainKey) void loadChapterMeta();
-        });
+        draftToChapter(draft, place.story_id === null);
     }
   }
 
@@ -2551,8 +2594,8 @@
         request={(change: SpaceChange) => askEdit(change)}
         close={(change: SpaceChange) =>
           exclusive === null
-            ? handover.close(change)
-            : whenFree(() => handover.close(change))}
+            ? handOver(handover.close(change))
+            : whenFree(() => handOver(handover.close(change)))}
         {moving}
         {documents}
         {picker}
@@ -2760,7 +2803,7 @@
                   : null}
                 notice={isMain ? notice : null}
                 namesError={placeErrors.get(key) ??
-                  (metaError?.key === key ? metaError.error : null)}
+                  (markdownError?.key === key ? markdownError.error : null)}
                 head={paperOf(frame)?.head ?? null}
                 naming={isMain ? namingOf(doc) : null}
                 quoteStyle={quoteStyleOf(places.get(key)?.story_id)}
@@ -2773,10 +2816,7 @@
                 onretryedit={() =>
                   void askEdit((now) => takeEdit(now, frame.id))}
                 onresumed={() => (resumed = true)}
-                onopened={(revisionId: string) => {
-                  void loadPlace(doc);
-                  if (key === mainKey) void loadChapterMeta(revisionId);
-                }}
+                onopened={() => void loadPlace(doc)}
                 onedited={() => (copyNotice = null)}
                 onsavededit={() => onwrite(doc)}
                 oncloseblocked={() => askToClose(frame.id)}

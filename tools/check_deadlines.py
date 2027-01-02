@@ -24,8 +24,10 @@ SENDERS = {
     'lib/features/ideas/VaultSharing.svelte': {'run', 'offerUndo'},
     'lib/features/ideas/VaultTagManager.svelte': {'write'},
     'lib/features/ideas/VaultUses.svelte': {'run', 'write', 'offerUndo'},
+    'lib/features/propositions/LivePropositions.svelte': {'send', 'act', 'undoable', 'changeClosing'},
     'lib/features/scene-forms/Timelines.svelte': {'save'},  # `PendingWrite.save`
     'lib/features/timeline/LiveTimeline.svelte': {'write', 'overwrite', 'undoable'},  # `sceneWriter`
+    'lib/features/translation-terms/CopyTerms.svelte': {'run'},
     'lib/features/wiki-browse/NamesDialog.svelte': {'write'},
     'lib/features/wiki-browse/TypesDialog.svelte': {'write'},
     'lib/features/wiki-browse/WikiNewView.svelte': {'run'},
@@ -69,6 +71,7 @@ EXEMPT = {
     ('lib/features/progress/progress-write.ts', 'pubReadinessRevoke'): ELSEWHERE,
     ('lib/features/progress/progress-write.ts', 'pubRecordAdd'): ELSEWHERE,
     ('lib/features/progress/progress-write.ts', 'pubRecordBind'): ELSEWHERE,
+    ('lib/features/propositions/LivePropositions.svelte', 'propOrphanHiddenSet'): ELSEWHERE,  # `act`, `undoable`
     ('lib/features/scene-forms/ChapterScenes.svelte', 'tlSceneArchive'): ELSEWHERE,  # `toastSceneMade`
     ('lib/features/settings/SettingsPage.svelte', 'cfgLocalSet'): NOT_YET,
     ('lib/features/settings/SettingsPage.svelte', 'vaultBackupNow'): NOT_YET,

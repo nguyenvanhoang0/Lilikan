@@ -745,6 +745,7 @@ fn case_7_an_archived_chapter_keeps_its_name_and_number() {
             volume_id: volume,
             context_id: Some(f.context_id),
             mode: Some(VolumeDeleteMode::Archive),
+            hide_turns: None,
         },
         30,
     )

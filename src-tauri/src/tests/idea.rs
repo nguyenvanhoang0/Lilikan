@@ -15,7 +15,7 @@ use lilikan_core::{
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-pub(super) mod draft_moves;
+pub(crate) mod draft_moves;
 mod new_draft;
 mod review;
 mod sharing;

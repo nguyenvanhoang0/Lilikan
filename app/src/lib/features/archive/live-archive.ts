@@ -5,6 +5,7 @@ import type { ArchiveRequest } from "../../bridge/archive-request";
 import { newOpId } from "../../bridge/commands";
 import { answered } from "../../bridge/deadline";
 import { t } from "../../i18n/translate";
+import type { ChapterId } from "../../types/gen/ChapterId";
 import type { OpId } from "../../types/gen/OpId";
 import type { VaultArchivePreviewRes } from "../../types/gen/VaultArchivePreviewRes";
 import type { VolumeId } from "../../types/gen/VolumeId";
@@ -19,6 +20,12 @@ export interface Seen {
   // Câu về Timeline, Wiki ở hộp chỉ hiện khi công cụ đang bật ở Truyện.
   readonly timeline: boolean;
   readonly wiki: boolean;
+  // Lượt mệnh đề mất chỗ theo mục này (phiếu P-E42); `null` khi không có lượt nào.
+  readonly turns: {
+    readonly count: number;
+    // Số lượt thành việc mới ở Cần xử lý nếu không ẩn.
+    readonly reviews: number;
+  } | null;
 }
 
 export interface Attempt {
@@ -26,18 +33,58 @@ export interface Attempt {
   readonly op_id: OpId;
   // `null`: chưa đọc được số đi cùng nên chưa được ghi.
   seen: Seen | null;
+  // «Ẩn luôn các lượt này»; `null` là chưa hỏi, lõi theo thiết lập của Truyện.
+  hideTurns: boolean | null;
 }
 
 export const newAttempt = (request: ArchiveRequest): Attempt => ({
   request,
   op_id: newOpId(),
   seen: null,
+  hideTurns: null,
 });
 
-export async function readSeen(
+const HIDE_TURNS = "prop.hide_orphans_on_delete";
+
+// Đọc số đi cùng vào `attempt.seen`, và chọn sẵn ô ẩn lượt theo thiết lập của Truyện.
+export async function readInto(
+  app: AppCommands,
+  attempt: Attempt,
+): Promise<Seen> {
+  const { request } = attempt;
+  const [seen, turns] = await Promise.all([
+    readSeen(app, request),
+    countTurns(app, request),
+  ]);
+  if (turns && attempt.hideTurns === null) {
+    const { settings } = await app.cfgScopeGet({
+      target: { kind: "story", id: request.story.id },
+    });
+    attempt.hideTurns = settings[HIDE_TURNS]?.value === true;
+  }
+  attempt.seen = { ...seen, turns };
+  return attempt.seen;
+}
+
+async function countTurns(
+  app: AppCommands,
+  { kind, id, story }: ArchiveRequest,
+): Promise<Seen["turns"]> {
+  if (kind === "doc") return null;
+  const { context_id } = await app.libStoryGet({ story_id: story.id });
+  const { turn_count, review_count } = await app.propChapterTurnsCount({
+    context_id,
+    ...(kind === "volume"
+      ? { volume_id: id as VolumeId }
+      : { chapter_id: id as ChapterId }),
+  });
+  return turn_count > 0 ? { count: turn_count, reviews: review_count } : null;
+}
+
+async function readSeen(
   app: AppCommands,
   { id, story }: ArchiveRequest,
-): Promise<Seen> {
+): Promise<Omit<Seen, "turns">> {
   const [preview, tools] = await Promise.all([
     app.vaultArchivePreview({ object_id: id }),
     app.features
@@ -49,15 +96,17 @@ export async function readSeen(
 }
 
 // Chương không có gì đi kèm và bản thảo thì lưu trữ ngay, có Hoàn tác.
-export const needsReview = ({ preview }: Seen): boolean =>
+export const needsReview = ({ preview, turns }: Seen): boolean =>
+  turns !== null ||
   preview.item_kind === "volume" ||
   (preview.item_kind === "chapter" && preview.extra);
 
 // Trả `false` khi Quyển trống bị xóa hẳn: theo điều lõi vừa làm, không theo số đọc trước.
 export async function writeArchive(
   app: AppCommands,
-  { request, op_id }: Attempt,
+  { request, op_id, hideTurns }: Attempt,
 ): Promise<boolean> {
+  const choice = hideTurns === null ? {} : { hide_turns: hideTurns };
   if (request.kind !== "volume") {
     await answered(
       "vaultArchive",
@@ -65,6 +114,7 @@ export async function writeArchive(
         op_id,
         object_id: request.id,
         undo_of_op_id: null,
+        ...choice,
       }),
     );
     return true;
@@ -77,6 +127,7 @@ export async function writeArchive(
       volume_id: request.id as VolumeId,
       context_id: null,
       mode: "archive",
+      ...choice,
     }),
   );
   return archived;
@@ -176,11 +227,14 @@ export const attachedCount = (seen: Seen | null): number =>
 
 export function doneText(attempt: Attempt, archived: boolean): string {
   const name = nameOf(attempt);
-  return archived
-    ? t("archive.toast.archived", {
-        name: withAttached(name, attachedCount(attempt.seen)),
-      })
-    : t("archive.toast.deleted", { name });
+  if (!archived) return t("archive.toast.deleted", { name });
+  const text = t("archive.toast.archived", {
+    name: withAttached(name, attachedCount(attempt.seen)),
+  });
+  const reviews = attempt.hideTurns ? 0 : (attempt.seen?.turns?.reviews ?? 0);
+  return reviews > 0
+    ? t("archive.turns.review", { text, count: reviews })
+    : text;
 }
 
 export function undoneText(attempt: Attempt): string {

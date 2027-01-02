@@ -273,6 +273,12 @@ pub(crate) enum MissingBound {
     Scene(Uuid),
 }
 
+/// Điều một việc dời mốc của dữ kiện đã ghi. `missing` trống là việc ghi trước khi có trường này.
+pub(crate) struct RecordedShift {
+    pub reason: String,
+    pub missing: Option<Vec<MissingBound>>,
+}
+
 /// Bản ghi của một việc dời mốc. Mỗi loại thuộc một mô-đun, có khóa và payload riêng.
 #[derive(Clone, Copy)]
 pub(crate) enum ShiftSubject<'a> {
@@ -335,12 +341,8 @@ pub(crate) struct ShiftReview<'a> {
 }
 
 impl ShiftReview<'_> {
-    /// Lý do và các mốc đang mất mà việc này đã ghi, khi app chưa thấy nguyên nhân hết. Mốc trống là
-    /// việc ghi trước khi có trường này.
-    pub(crate) fn recorded(
-        &self,
-        tx: &Transaction,
-    ) -> Result<Option<(String, Option<Vec<MissingBound>>)>, AppError> {
+    /// Điều việc này đã ghi, khi app chưa thấy nguyên nhân hết.
+    pub(crate) fn recorded(&self, tx: &Transaction) -> Result<Option<RecordedShift>, AppError> {
         let row: Option<(String, Option<String>)> = tx
             .prepare_cached(
                 "SELECT json_extract(payload,'$.reason'),json_extract(payload,'$.missing')
@@ -355,7 +357,7 @@ impl ShiftReview<'_> {
                 .map(|text| serde_json::from_str(&text))
                 .transpose()
                 .map_err(|_| AppError::new("db.integrity").with_detail("Bad missing bounds"))?;
-            Ok((reason, missing))
+            Ok(RecordedShift { reason, missing })
         })
         .transpose()
     }

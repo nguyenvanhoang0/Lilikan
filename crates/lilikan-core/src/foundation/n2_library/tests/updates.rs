@@ -133,6 +133,8 @@ fn updates_survive_reopen() {
             assert_eq!(p["chapter_id"], json!(c));
             assert_eq!(p["chapter_no"], 1);
         }
+        // P-F89 ca 7: Doc chính của Chương đang dùng không mang vai hay cờ Lưu trữ.
+        assert_eq!((p.get("role_code"), p.get("archived")), (None, None));
     }
     let LibVolumeUpdateRes(cleared) = lib_volume_update(
         v,
@@ -400,6 +402,37 @@ fn check_search_rename(branches: usize) {
         );
     }
     assert_eq!(state(v, "doc.renamed"), (before.0 + 1, before.1 + 1));
+}
+
+#[test]
+fn place_of_an_archived_chapter_is_still_refused() {
+    // P-F89 ca 7, hồi quy: cờ Lưu trữ thêm vào kết quả không mở lối đọc chỗ của Chương đã cất.
+    let t = TestVault::new();
+    let v = t.vault();
+    let s = story(v);
+    let c = chapter(v, s, None);
+    let (context_id, doc_id) = v
+        .read(DbFile::Workspace, |conn| {
+            Ok(conn.query_row(
+                "SELECT context_id, doc_id FROM chapter_docs WHERE chapter_id = ?1",
+                [c.to_bytes()],
+                |r| {
+                    Ok((
+                        ContextId::from_bytes(r.get(0)?),
+                        DocId::from_bytes(r.get(1)?),
+                    ))
+                },
+            )?)
+        })
+        .unwrap();
+    v.write(DbFile::Workspace, |tx| archive_item(tx, c.0))
+        .unwrap();
+    assert_eq!(
+        lib_doc_place_get(v, LibDocPlaceGetReq { context_id, doc_id })
+            .unwrap_err()
+            .code,
+        "notfound.archived"
+    );
 }
 
 #[test]

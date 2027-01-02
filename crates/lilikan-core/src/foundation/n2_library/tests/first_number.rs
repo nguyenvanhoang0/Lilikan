@@ -248,13 +248,19 @@ fn a_doc_place_in_a_story_of_twenty_thousand_chapters() {
                 let id = ChapterId(Uuid::new_v4());
                 create_object(tx, id.0, "chapter", Some(story_id.0), 1)?;
                 tx.execute(
-                    "INSERT INTO chapters (chapter_id, story_id, kind_id, title)
-                     SELECT ?1, story_id, kind_id, 'Chương' FROM chapters WHERE chapter_id <> ?1 LIMIT 1",
+                    "INSERT INTO chapters (chapter_id, story_id, kind_id, title, created_utc_ms)
+                     SELECT ?1, story_id, kind_id, 'Chương', 1 FROM chapters LIMIT 1",
                     [id.to_bytes()],
                 )?;
                 tx.execute(
-                    "INSERT INTO chapter_placements (context_id, chapter_id, sort_key) VALUES (?1, ?2, ?3)",
-                    params![target.context_id.to_bytes(), id.to_bytes(), format!("0{index:05}")],
+                    "INSERT INTO chapter_placements (context_id, chapter_id, story_id, sort_key)
+                     VALUES (?1, ?2, ?3, ?4)",
+                    params![
+                        target.context_id.to_bytes(),
+                        id.to_bytes(),
+                        story_id.to_bytes(),
+                        format!("0{index:05}")
+                    ],
                 )?;
             }
             Ok(())

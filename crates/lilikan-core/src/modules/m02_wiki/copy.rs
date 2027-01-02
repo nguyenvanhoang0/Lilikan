@@ -11,6 +11,7 @@ use super::{
 };
 use crate::{
     common::{UtcMs, error::AppError, id::OpId, tag_name::normalized_name},
+    contracts::profile_merge::ProfileTakeOverHook,
     foundation::n1_vault::{
         object_registry::create_object,
         provenance::{NewProvenance, ProvenanceOperation, list_provenance, record_provenance},
@@ -104,19 +105,21 @@ pub fn copy_profile(
     story: Uuid,
     now: UtcMs,
 ) -> Result<CopyReport, AppError> {
-    copy(vault, op_id, source, story, false, now)
+    copy(vault, op_id, source, story, None, now)
 }
 
 /// Như [`copy_profile`], rồi chuyển mọi chỗ của Truyện đang trỏ hồ sơ Dùng chung sang bản sao và thôi
-/// dùng bản chung, trong cùng giao dịch. Nguồn không thuộc Thư viện trả `input.invalid`.
+/// dùng bản chung, trong cùng giao dịch. `hooks` chuyển chỗ của mô-đun khác. Nguồn không thuộc Thư viện
+/// trả `input.invalid`.
 pub fn copy_and_take_over(
     vault: &Vault,
     op_id: OpId,
     source: Uuid,
     story: Uuid,
     now: UtcMs,
+    hooks: &[&dyn ProfileTakeOverHook],
 ) -> Result<CopyReport, AppError> {
-    copy(vault, op_id, source, story, true, now)
+    copy(vault, op_id, source, story, Some(hooks), now)
 }
 
 fn copy(
@@ -124,7 +127,7 @@ fn copy(
     op_id: OpId,
     source: Uuid,
     story: Uuid,
-    take_over: bool,
+    take_over: Option<&[&dyn ProfileTakeOverHook]>,
     now: UtcMs,
 ) -> Result<CopyReport, AppError> {
     vault.write(DbFile::Workspace, |tx| {
@@ -145,7 +148,7 @@ fn copy(
                         && p.operation_id == Some(op_id)
                         && p.source_object_id == Some(source)
                 })
-                && take_over::recorded(tx, id)?.is_some() == take_over
+                && take_over::recorded(tx, id)?.is_some() == take_over.is_some()
             {
                 return Ok(CopyReport {
                     id,
@@ -160,7 +163,7 @@ fn copy(
         if owner == story {
             return Err(invalid("scope_id"));
         }
-        if take_over {
+        if take_over.is_some() {
             take_over::require_shared(tx, owner)?;
         }
         if read_head(tx, current)?.archived {
@@ -194,11 +197,9 @@ fn copy(
                 recorded_utc_ms: now,
             },
         )?;
-        let moved = if take_over {
-            Some(copy.take_over(op_id, &names)?)
-        } else {
-            None
-        };
+        let moved = take_over
+            .map(|hooks| copy.take_over(op_id, &names, hooks))
+            .transpose()?;
         emit_profile_changed(tx, op_id, story, id, now)?;
         Ok(CopyReport {
             id,

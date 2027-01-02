@@ -22,9 +22,9 @@ interface Host {
   readonly notify: (request: ToastRequest) => void;
   // Lõi báo tính năng đã tắt.
   readonly onoff: () => void;
-  // Sau một lượt ghi hay hoàn tác: đọc lại và chọn mục đó. `pair` vắng là cặp đang hiện.
+  // Sau một lượt ghi hay hoàn tác: đọc lại và chọn mục đó, vắng thì giữ mục đang chọn. `pair` vắng là cặp đang hiện.
   readonly reload?: (
-    termId: string,
+    termId: string | undefined,
     pair?: TrTermPair,
   ) => Promise<void> | undefined;
 }
@@ -67,7 +67,11 @@ export class TermWriter {
   }
 
   // Lỗi thử lại được thì giữ nút Hoàn tác. `undo` trả câu báo khi xong, rồi danh sách về lại đúng mục đó.
-  undoable(message: string, termId: string, undo: () => Promise<string>): void {
+  undoable(
+    message: string,
+    termId: string | undefined,
+    undo: () => Promise<string>,
+  ): void {
     const { notify, reload } = this.#host;
     const onundo = () => {
       void undo()
