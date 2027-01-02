@@ -496,7 +496,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-G54](P-G54-biet-mot-phan-khi-nhieu-dap-an.md) | Mệnh đề có hai đáp án cùng đúng: biết một là «Biết một phần» | D | Đợt 4 (8C) | M | Cơ chế | Cơ chế (N1), Schema, Hợp đồng, UI/UX | P-E42 |
 | [P-G55](P-G55-doi-chuong-ma-trang-thai-khac-truoc.md) | Dời Chương mà điều dùng trong đó khác trước thì có một việc cho cả Chương | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N2), Hợp đồng | P-E43, P-G62, P-G13, P-G71 |
 | [P-G56](P-G56-thu-tu-cac-con-va-xung-ho.md) | Xếp thứ tự các con để app chọn đúng «bác» hay «chú» | D | Đợt 4 (8A) | M | Cơ chế | Cơ chế (N1), Schema, Hợp đồng, UI/UX | P-E38 |
-| [P-G57](P-G57-tim-dung-hoa-thuong-va-nhieu-tu-roi.md) | Tìm kiếm: chỉ đúng «Lan», và tìm đoạn có đủ các từ dù không liền nhau | C | Đợt 5 (10-8) | M | Cơ chế | Cơ chế (N5), Hợp đồng, UI/UX | P-G08, P-F39, P-F43 |
+| [P-G57](P-G57-tim-dung-hoa-thuong-va-nhieu-tu-roi.md) | Tìm kiếm: chỉ đúng «Lan», và tìm đoạn có đủ các từ dù không liền nhau | C | Đợt 5 (10-8) | M | Cơ chế | Cơ chế (N5), Hợp đồng, UI/UX | P-U11, P-G08, P-F39, P-F43 |
 | [P-G59](P-G59-sao-luu-khi-ban-cu-khong-doc-duoc.md) | Sao lưu: một bản cũ không đọc được vẫn tạo được bản mới; hỏi trạng thái không đọc lại mọi gói | A | Đợt 5 (phát hành) | M | Cơ chế | Cơ chế (N1, N7), Hợp đồng | — |
 | [P-G60](P-G60-xoa-toan-bo-nhat-ky-viet.md) | Xóa được toàn bộ nhật ký viết trên máy này | D | Đợt 5 (10) | M | Cơ chế | Cơ chế (N0, N6), Hợp đồng, UI/UX | P-G65, P-F51 |
 | [P-G61](P-G61-chuong-da-sua-sau-khi-dang.md) | Tiến độ biết Chương nào đã sửa sau khi đăng, sau khi sẵn sàng; đặt nhãn nhiều Chương một lượt (lõi và lệnh) | D | Đợt 3 (7E) | M | Cơ chế | Cơ chế (N2), Hợp đồng | — |
@@ -586,6 +586,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-K50](P-K50-go-luot-dua-y-vao-wiki.md) | Gỡ một lượt đưa ý vào Wiki khi đưa nhầm hồ sơ (lõi và lệnh) | A | Đợt 5 (10) | S | Thường | Hợp đồng | — |
 | [P-K51](P-K51-gom-vao-quyen-giu-thu-tu-ke.md) | «Gom vào Quyển…» giữ nguyên thứ tự kể | B | Đợt 5 (trước beta) | S | Thường | UI/UX | — |
 | [P-K52](P-K52-dua-timeline-doc-lap-vao-truyen.md) | «Đưa vào Truyện…»: chép cảnh ở Timeline độc lập vào một Truyện | D | Đợt 6 (sau beta) | M | Cơ chế | Cơ chế (N6), Hợp đồng, UI/UX | P-C30, P-G68 |
+| [P-K53](P-K53-thuat-ngu-di-cung-ho-so.md) | Thuật ngữ đi cùng hồ sơ: sửa ghi chú không mất Đã duyệt, đổi tên thì nhắc, tra được bằng tên bản dịch | D | Đợt 5 (10) | M | Thường | Hợp đồng, UI/UX | — |
 | [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md) | Wiki: từ điển trường trong cơ sở dữ liệu, mục con của hồ sơ, giá trị trỏ hồ sơ khác | D | Đợt 3 (7B) | M | Đầu nhóm | Cơ chế (N10, N8) | P-T04 |
 | [P-M03](P-M03-ho-17-khac-cho-loai-quan-he.md) | Quan hệ: họ 17 «Khác» cho loại quan hệ tự đặt | D | Đợt 3 (7B) | S | Cơ chế | Cơ chế (N8) | P-T04 |
 | [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md) | Wiki: gộp hồ sơ chuyển đích `ref`, xóa vĩnh viễn để dấu và việc cần xử lý | D | Đợt 3 (7B) | M | Cơ chế | Cơ chế (N10) | P-M02 |

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-02 10:12 (UTC+07:00)
 - **Ảnh hưởng đến** Người dùng giao diện tiếng Anh.
-- **Bản sửa của** Không có. Chủ dự án chốt 2/1 10:07: giao diện tiếng Anh có trước beta. TL sửa 2/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1130.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 2/1 10:07: giao diện tiếng Anh có trước beta. TL sửa 2/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1130.md). TL sửa 2/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1230.md).
 
 - **Làn** B · **Bước** Đợt 5 (trước beta) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-U10](P-U10-soat-giao-dien-tieng-anh.md)
@@ -26,6 +26,7 @@ Các công cụ dựng thế giới, nhiều khái niệm riêng của Lilikan, 
 |---|---|---|
 | 1 | Mỗi `vi.json` trong Phạm vi | có `en.json` cùng thư mục, đủ mọi khóa, đủ tham số |
 | 2 | Từ ở [bảng thuật ngữ](../quy-trinh/thuat-ngu-tieng-anh.md) | dùng đúng, nhất là §3; từ chung chưa có thì thêm hàng vào bảng ngay trong PR, lấy `main` và so bảng trước khi xin duyệt |
+| 2b | Câu Anh giống hệt câu Việt | chỉ khi là tên riêng hay phím tắt; kể ở Bàn giao |
 | 3 | Câu có số đếm | `{count\|chapter\|chapters}`; không viết «chapter(s)» |
 | 4 | Câu về mất chữ, xóa, lưu trữ, sao lưu, phục hồi | đủ điều kiện, đúng mức cảnh báo; **liệt kê riêng ở thân PR** cặp Việt, Anh để người duyệt đọc từng câu |
 | 5 | Câu chỉ hiểu được khi thấy màn | mở màn đó rồi mới dịch; không đoán từ khóa |
