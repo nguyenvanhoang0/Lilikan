@@ -48,7 +48,17 @@ const history = (page) => page.locator("[data-history]");
 const dialog = (page) => page.getByRole("dialog", { name: /^Thêm/ });
 const toast = (page) => page.locator("[data-toast]");
 const finalChoice = (page, name) =>
-  page.locator("[data-truth]").getByRole("radio", { name, exact: true });
+  detail(page).getByRole("checkbox", {
+    name: `Đáp án cuối: ${name}`,
+    exact: true,
+  });
+// Chỉ còn một đáp án cuối: chọn đáp án này rồi bỏ các đáp án khác.
+async function onlyFinal(page, name) {
+  await finalChoice(page, name).check();
+  for (const other of ["Anh thợ", "Dũng", "Lan", "Mẹ Dũng", "Minh"])
+    if (other !== name && (await finalChoice(page, other).count()) > 0)
+      await finalChoice(page, other).uncheck();
+}
 
 async function open(page, query = "") {
   await page.goto(`/#/p/propositions-sample${query ? `?${query}` : ""}`);
@@ -87,8 +97,12 @@ async function addPrefilledTurnAgain(page) {
   await button(detail(page), "Thêm lượt").click();
   await choose(page, dialog(page), "Cảnh", "22.3");
   await pick(page, "Người nói", ["Lan"]);
+  // Độc giả đã chọn sẵn cùng phản ứng (P-F34).
   await pick(page, "Người nhận", ["Dũng"]);
-  await dialog(page).getByRole("radio", { name: "Tin", exact: true }).check();
+  await dialog(page)
+    .getByRole("radio", { name: "Tin", exact: true })
+    .last()
+    .check();
   await choose(page, dialog(page), "Đáp án", "Dũng");
   await button(dialog(page), "Thêm lượt").click();
   await expect(dialog(page)).toBeHidden();
@@ -325,7 +339,7 @@ test.describe("changing turns and the final answer", () => {
       if (extra) await addPrefilledTurn(page);
       const last = (name) => line(page, name).locator("td[data-cell]");
       for (const final of ["Anh thợ", "Dũng"]) {
-        await finalChoice(page, final).check();
+        await onlyFinal(page, final);
         for (const off of ["", "7", "67", "6"]) {
           await turnSwitch(page, 6).setChecked(!off.includes("6"));
           await turnSwitch(page, 7).setChecked(!off.includes("7"));
@@ -374,7 +388,7 @@ test.describe("changing turns and the final answer", () => {
     await turnSwitch(page, 7).uncheck();
     await addPrefilledTurn(page);
     await expect(now(page, "Mẹ Dũng")).toContainText("Nghi, đúng");
-    await finalChoice(page, "Dũng").check();
+    await onlyFinal(page, "Dũng");
     await expect(turns(page)).toHaveCount(8);
     await expect(turnSwitch(page, 7)).not.toBeChecked();
     await expect(now(page, "Mẹ Dũng")).toContainText("Nghi, sai");
@@ -382,7 +396,7 @@ test.describe("changing turns and the final answer", () => {
     await expect(page.locator("[data-truth] b")).toHaveText("Dũng");
     // Rời màn rồi quay lại vẫn còn; Hoàn tác chỉ gỡ việc sau cùng.
     await button(toast(page), "Hoàn tác").click();
-    await expect(now(page, "Mẹ Dũng")).toContainText("Nghi, đúng");
+    await expect(page.locator("[data-truth] b")).toHaveText("Anh thợ, Dũng");
     await button(screen(page), "Danh sách mệnh đề").click();
     await questions(page).first().click();
     await expect(turns(page)).toHaveCount(8);
@@ -427,9 +441,7 @@ test.describe("changing turns and the final answer", () => {
     await button(detail(page), "Thêm lượt").click();
     const save = button(dialog(page), "Thêm lượt");
     const missing = dialog(page).locator("[data-missing]");
-    await expect(missing).toHaveText(
-      "Còn thiếu: người nói, người nhận, đáp án.",
-    );
+    await expect(missing).toHaveText("Còn thiếu: người nói, đáp án.");
     await pick(page, "Người nhận", ["Dũng"]);
     await expect(missing).toHaveText(
       "Còn thiếu: người nói, đáp án, phản ứng của từng người nhận.",
@@ -439,7 +451,7 @@ test.describe("changing turns and the final answer", () => {
     await expect(dialog(page).locator("[data-reactions]")).toHaveCount(0);
     await dialog(page).getByRole("radio", { name: "Chứng kiến" }).check();
     await expect(save).toBeEnabled();
-    await pick(page, "Người chứng kiến", ["Dũng"]);
+    await pick(page, "Người chứng kiến", ["Dũng", "Độc giả"]);
     await expect(missing).toHaveText("Còn thiếu: người nhận.");
     await expect(save).toBeDisabled();
   });
@@ -543,7 +555,7 @@ test.describe("adding a proposition", () => {
     await button(dialog(page), "Tạo mệnh đề").click();
     await expect(page.locator("[data-truth] b")).toHaveText("Lan");
     await expect(detail(page).locator(".answers li")).toHaveText([
-      "Lan",
+      "✓ Lan",
       "Minh",
       "Chưa rõ",
     ]);
@@ -762,7 +774,7 @@ test.describe("closing", () => {
     await expect(closing(page).locator("[data-closed]")).toHaveText(
       "Đã đóng ở 22.1 · Bỏ ngỏ",
     );
-    await finalChoice(page, "Dũng").check();
+    await onlyFinal(page, "Dũng");
     await expect(button(closing(page), "Chọn chỗ đóng khác")).toHaveCount(0);
     await button(closing(page), "Giữ đóng").click();
     await expect(notice(page)).toHaveCount(0);
@@ -789,7 +801,7 @@ test.describe("closing", () => {
       "Minh",
     );
     // Đổi về đáp án lúc đóng thì hết báo.
-    await finalChoice(page, "Dũng").check();
+    await onlyFinal(page, "Dũng");
     await expect(notice(page)).toHaveCount(0);
     await expect(now(page, "Minh")).toContainText("Biết");
   });
@@ -802,10 +814,10 @@ test.describe("closing", () => {
     await expect(board(page)).not.toContainText(AFTER);
     await expect(button(closing(page), "Giữ đóng")).toHaveCount(0);
     // Có cả hai lý do thì vẫn không có Giữ đóng.
-    await finalChoice(page, "Dũng").check();
+    await onlyFinal(page, "Dũng");
     await expect(notice(page).locator("p")).toHaveText([CHANGED, LOST]);
     await expect(button(closing(page), "Giữ đóng")).toHaveCount(0);
-    await finalChoice(page, "Mẹ Dũng").check();
+    await onlyFinal(page, "Mẹ Dũng");
     await button(closing(page), "Chọn chỗ đóng khác").click();
     await expect(
       closing(page).getByRole("combobox", { name: "Đóng tại cảnh" }),

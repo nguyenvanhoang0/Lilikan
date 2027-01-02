@@ -527,6 +527,38 @@ fn the_list_carries_the_summary_and_the_reading_place() {
 }
 
 #[test]
+fn an_earlier_place_moves_the_start_and_comes_back_after_its_turn() {
+    // Nghiệm thu P-F34 hàng 13, 13b: dời chỗ bắt đầu rồi ghi việc; Hoàn tác gỡ việc trước, rồi trả chỗ bắt đầu.
+    let d = Desk::new();
+    let mut late = d.full();
+    late["question"] = json!("Ai giết ông Bảy?");
+    late["start"] = d.at(3, None);
+    late["first_turn"] = Value::Null;
+    late["op_id"] = json!(op());
+    let late = d.ok("prop_create", late)["proposition_id"].clone();
+    let (early, start) = (d.at(1, None), d.at(3, None));
+    let turn = json!({"kind":"witness","place":early,"from":[],
+        "to":[{"subject":{"profile_id":d.lan},"reaction":null}],
+        "answer":null,"implication":null,"quote":""});
+    let add = json!({"op_id":op(),"proposition_id":late,"turn":turn});
+    assert!(d.send("prop_turn_create", add.clone()).is_err());
+    let there = json!({"proposition_id":late,"seen":start,"place":early});
+    let back = json!({"proposition_id":late,"seen":early,"place":start});
+    // Gửi lại không cần `op_id`.
+    d.ok("prop_start_set", there.clone());
+    d.ok("prop_start_set", there);
+    let id = d.ok("prop_turn_create", add)["turn_id"].clone();
+    assert_eq!(d.code("prop_start_set", back.clone()), "conflict.state");
+    let gone = json!({"op_id":op(),"proposition_id":late,"turn_id":id});
+    d.ok("prop_turn_remove", gone.clone());
+    // Gỡ một lượt không còn, như khi không rõ lượt tạo đã vào kho chưa: vẫn thành công.
+    d.ok("prop_turn_remove", gone);
+    d.ok("prop_start_set", back);
+    let now = d.ok("prop_get", json!({"proposition_id":late}));
+    assert_eq!(now["proposition"]["start"], start);
+}
+
+#[test]
 fn losing_a_scene_reaches_the_turns_and_the_named_review() {
     let d = Desk::new();
     let turn = d.say(d.at(2, Some(1)));
@@ -583,6 +615,10 @@ fn writes(d: &Desk) -> Vec<(&'static str, Value)> {
     vec![
         ("prop_create", full),
         ("prop_question_set", json!({"question":"Khác?"})),
+        (
+            "prop_start_set",
+            json!({"seen":d.at(1, None),"place":d.at(2, None)}),
+        ),
         ("prop_note_set", json!({"note":"x"})),
         ("prop_archive", json!({})),
         ("prop_restore", json!({})),
@@ -819,6 +855,20 @@ fn archiving_a_volume_can_hide_its_turns() {
 // trên kho thật.
 #[test]
 fn the_sample_bridge_steps_answer_the_same_here() {
+    run_steps(include_str!(
+        "../../../../app/tests/fixtures/p-e42/proposition-steps.json"
+    ));
+}
+
+// Nghiệm thu P-F34: các lệnh sửa mệnh đề đã tạo, và dời chỗ bắt đầu.
+#[test]
+fn the_sample_bridge_edit_steps_answer_the_same_here() {
+    run_steps(include_str!(
+        "../../../../app/tests/fixtures/p-f34/proposition-edit-steps.json"
+    ));
+}
+
+fn run_steps(file: &str) {
     use crate::tests::idea::draft_moves::{assert_matches, real};
     let root = tempfile::tempdir().unwrap();
     let folder = root.path().join("vault");
@@ -839,10 +889,7 @@ fn the_sample_bridge_steps_answer_the_same_here() {
     for feature in FEATURES {
         c.switch(feature, true);
     }
-    let file: Value = serde_json::from_str(include_str!(
-        "../../../../app/tests/fixtures/p-e42/proposition-steps.json"
-    ))
-    .unwrap();
+    let file: Value = serde_json::from_str(file).unwrap();
     let mut ids = std::collections::HashMap::from([
         ("@story".to_owned(), story),
         ("@context".to_owned(), context),

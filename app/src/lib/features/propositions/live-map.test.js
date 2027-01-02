@@ -4,13 +4,23 @@ import test from "node:test";
 import {
   closingPlaceOf,
   detailView,
+  flashbacksOf,
   listView,
   placeKey,
   placeOf,
   scenesOf,
   tableOf,
 } from "./live-map.ts";
-import { columnsOf, filterPropositions, historyOf } from "./propositions.ts";
+import {
+  columnsOf,
+  filterPropositions,
+  heldBefore,
+  historyOf,
+  lastReadyBy,
+  neighbourTurn,
+  readerReaction,
+  toldPair,
+} from "./propositions.ts";
 
 const WORDS = {
   chapter: ({ number, title }) =>
@@ -250,4 +260,117 @@ test("closing at a whole chapter sends no scene", () => {
     closingPlaceOf({ chapter_no: 0, scene_id: null }, CHAPTERS),
     null,
   );
+});
+
+// ---------- P-F34 ----------
+
+test("a scene is a flashback by its kind, or when its clock goes back", () => {
+  const chapters = [
+    chapter("c1", 1, ["s1", "s2", "s3", "s4"]),
+    chapter("c2", 2, ["s5"]),
+  ];
+  chapters[1].scenes[0].type_code = "flashback";
+  // s2 không có giờ: s3 so với s1.
+  const times = new Map([
+    ["s1", 900],
+    ["s3", 300],
+    ["s4", 400],
+  ]);
+  assert.deepEqual([...flashbacksOf(chapters, times)], ["s3", "s5"]);
+  const scenes = scenesOf(
+    chapters,
+    true,
+    new Set(),
+    WORDS,
+    flashbacksOf(chapters, times),
+  );
+  assert.deepEqual(
+    scenes.map(({ flashback }) => flashback),
+    [true, true],
+  );
+});
+
+const PLACES = ["a", "b", "c"].map((scene_id, index) => ({
+  scene_id,
+  chapter_no: index + 1,
+}));
+const told = (turn_id, scene_id, to, more = {}) => ({
+  turn_id,
+  scene_id,
+  kind: "witness",
+  from: [],
+  to: to.map((subject) => ({ subject, reaction: null })),
+  answer: null,
+  implication: null,
+  quote: null,
+  ...more,
+});
+const KNOWN = { verdict: "known", held: "truth" };
+
+test("what the reader holds is read just before the new turn", () => {
+  const turns = [told("t1", "a", ["reader"]), told("t2", "b", ["reader"])];
+  const steps = turns.map(({ turn_id }, index) => ({
+    turn_id,
+    cells: [{ verdict: index ? "known" : "unknown" }],
+  }));
+  const view = { turns, table: { people: ["reader"], steps } };
+  const held = (...args) => heldBefore(view, PLACES, ...args)?.verdict;
+  assert.equal(held("a", "reader"), "unknown");
+  assert.equal(held("c", "reader"), "known");
+  // Sửa chính lượt t2: tính tới ngay trước nó.
+  assert.equal(held("b", "reader", "t2"), "unknown");
+  assert.equal(held("a", "reader", "t1"), undefined);
+});
+
+test("the reader doubts only a word against what is known", () => {
+  const answers = [
+    { answer_id: "x", is_final: true },
+    { answer_id: "y", is_final: false },
+  ];
+  const react = (cell, answer_id, negated = false) =>
+    readerReaction(cell, { answer_id, negated }, answers);
+  assert.equal(react(KNOWN, "x"), "believe");
+  assert.equal(react(KNOWN, "y"), "disbelieve");
+  assert.equal(react(KNOWN, "x", true), "disbelieve");
+  assert.equal(react(KNOWN, "y", true), "believe");
+  assert.equal(react({ verdict: "unknown", held: "unknown" }, "y"), "believe");
+  assert.equal(react(undefined, "y"), "believe");
+});
+
+test("a turn told later is paired by what it says, never with another one", () => {
+  const known = told("t1", "a", ["lan"], { quote: "con dao" });
+  const other = told("t2", "b", ["reader"]);
+  const later = told("t3", "c", ["reader"], { quote: "con dao" });
+  const turns = [known, other, later];
+  assert.deepEqual(toldPair(turns, known), { turn: later, told: true });
+  assert.deepEqual(toldPair(turns, later), { turn: known, told: false });
+  assert.equal(toldPair(turns, other), null);
+});
+
+test("turns step only inside the place the core keeps", () => {
+  const turns = [
+    told("t1", "a", ["lan"], { stored_scene: "s1" }),
+    told("t2", "a", ["lan"], { stored_scene: "s2" }),
+    told("t3", "a", ["lan"], { stored_scene: "s2" }),
+  ];
+  assert.deepEqual(neighbourTurn(turns, "t1", -1), {
+    turn: null,
+    barrier: false,
+  });
+  assert.deepEqual(neighbourTurn(turns, "t1", 1), {
+    turn: null,
+    barrier: true,
+  });
+  assert.equal(neighbourTurn(turns, "t2", 1).turn, turns[2]);
+});
+
+test("the page opens at the last column not past the reading place", () => {
+  const columns = PLACES.map((scene) => ({
+    key: scene.scene_id,
+    scene,
+    state: "ready",
+  }));
+  assert.equal(lastReadyBy(columns, null).key, "c");
+  assert.equal(lastReadyBy(columns, 2).key, "b");
+  assert.equal(lastReadyBy(columns, 0), undefined);
 });

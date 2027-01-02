@@ -3,6 +3,7 @@
 <script lang="ts">
   import { t } from "../../i18n/translate";
   import { stepIndex } from "../../ui/overlay/keyboard";
+  import Picker from "../../ui/overlay/Picker.svelte";
   import {
     answerText,
     cellText,
@@ -20,6 +21,8 @@
     columnGroups,
     historyOf,
     isCounted,
+    isIdle,
+    READER,
     type Board,
     type Cell,
     type Column,
@@ -40,6 +43,10 @@
     onopenhistory: () => void;
     // Có thì cột gắn cả Chương của Chương đã chia cảnh hiện nút «Chọn cảnh…».
     onplace?: (turnId: string) => void;
+    onopenscene?: (sceneId: string) => void;
+    // Thêm người vào bảng, và bớt người chưa có việc nào.
+    onaddperson?: (id: string) => void;
+    onremoveperson?: (id: string) => void;
   }
 
   let {
@@ -54,6 +61,9 @@
     onpickcolumn,
     onopenhistory,
     onplace,
+    onopenscene,
+    onaddperson,
+    onremoveperson,
   }: Props = $props();
 
   // Rê chưa tới ngưỡng này thì vẫn là bấm, không phải kéo.
@@ -67,6 +77,20 @@
   const numbers = $derived(new Map(columns.map(({ key }, no) => [key, no])));
   const current = $derived(columns.find(({ key }) => key === currentKey));
   const selectable = $derived(columns.filter(isCounted));
+  // Chỗ đang tính tới đứng trước mọi cột thì cột đầu nhận phím Tab.
+  const tabKey = $derived(currentKey ?? selectable[0]?.key);
+  const addable = $derived([
+    {
+      title: t("propositions.people.others"),
+      options: board.people
+        .filter(({ id }) => !proposition.table.people.includes(id))
+        .map(({ id, name: label, note }) => ({
+          value: id,
+          label,
+          description: note,
+        })),
+    },
+  ]);
 
   // Chưa có lượt nào được tính: ai cũng chưa rõ (P-M67 Bất biến 4).
   const START: Cell = {
@@ -219,9 +243,35 @@
             data-scene={group.scene?.label ?? "implied"}
             title={group.scene ? placeTitle(group.scene, byChapter) : undefined}
           >
-            <b>{placeLabel(group.scene, byChapter)}</b>
+            {#if onopenscene && group.scene}
+              {@const at = group.scene}
+              <button
+                type="button"
+                class="open"
+                data-open-scene
+                aria-label={t("propositions.turn.open_scene", {
+                  place: placeTitle(at, byChapter),
+                })}
+                onclick={(event) => {
+                  if (!afterDrag(event)) onopenscene(at.scene_id);
+                }}
+              >
+                <b>{placeLabel(at, byChapter)}</b>
+              </button>
+            {:else}
+              <b>{placeLabel(group.scene, byChapter)}</b>
+            {/if}
             {#if group.scene && !byChapter && !compact}
               <small>{group.scene.title}</small>
+            {/if}
+            {#if group.scene?.flashback}
+              <small
+                class="flashback"
+                data-flashback
+                title={t("propositions.board.flashback")}
+              >
+                {t("propositions.board.flashback")}
+              </small>
             {/if}
           </th>
         {/each}
@@ -231,6 +281,9 @@
                 place: placeLabel(current.scene, byChapter),
               })
             : t("propositions.board.now")}
+          {#if current?.scene?.flashback}
+            <small data-flashback>{t("propositions.board.flashback")}</small>
+          {/if}
         </th>
       </tr>
       {#if columns.length > 0}
@@ -252,7 +305,7 @@
                 })}
                 aria-pressed={column.key === currentKey}
                 title={name(column)}
-                tabindex={column.key === currentKey ? 0 : -1}
+                tabindex={column.key === tabKey ? 0 : -1}
                 disabled={!isCounted(column)}
                 onclick={(event) => {
                   if (!afterDrag(event)) onpickcolumn(column.key);
@@ -308,6 +361,26 @@
               <b>{personName(board, id)}</b>
               <small aria-hidden="true">{personNote(board, id)}</small>
             </button>
+            {#if onremoveperson && id !== READER && isIdle(proposition, id)}
+              <button
+                type="button"
+                class="drop"
+                data-remove-person
+                aria-label={t("propositions.board.remove_person", {
+                  name: personName(board, id),
+                })}
+                title={t("propositions.board.remove_person", {
+                  name: personName(board, id),
+                })}
+                onclick={(event) => {
+                  // Bấm vào hàng thì mở lịch sử.
+                  event.stopPropagation();
+                  onremoveperson(id);
+                }}
+              >
+                ×
+              </button>
+            {/if}
           </th>
           {#each columns as column (column.key)}
             {@const cell = column.step?.cells[index]}
@@ -355,6 +428,23 @@
           {/if}
         </tr>
       {/each}
+      {#if onaddperson}
+        <tr data-add-person>
+          <!-- Cả hàng, vì cột tên không đủ chỗ cho câu hỏi; nút vẫn đứng yên khi cuộn ngang. -->
+          <td class="add" colspan={columns.length + 2}>
+            <span>
+              <Picker
+                label={t("propositions.board.add_person")}
+                unit={t("propositions.add.unit_people")}
+                groups={addable}
+                value=""
+                compact
+                onchange={onaddperson}
+              />
+            </span>
+          </td>
+        </tr>
+      {/if}
     </tbody>
   </table>
 </div>
@@ -412,6 +502,39 @@
 
   tbody .name {
     padding: 0;
+  }
+
+  td.add {
+    padding: var(--space-1);
+    text-align: start;
+  }
+
+  td.add span {
+    position: sticky;
+    inset-inline-start: var(--space-1);
+    display: inline-block;
+    border: var(--border-width) solid var(--color-control-line);
+    border-radius: var(--radius-pill);
+  }
+
+  /* Nút bớt người nằm đè góc phải ô tên, không làm cột rộng thêm. */
+  tbody .drop {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    inline-size: var(--space-5);
+    min-block-size: var(--space-5);
+    padding: 0;
+    text-align: center;
+  }
+
+  .scene .open {
+    min-block-size: var(--space-5);
+    text-decoration: underline;
+  }
+
+  .scene .flashback {
+    white-space: normal;
   }
 
   .turn {

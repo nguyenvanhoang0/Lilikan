@@ -494,7 +494,7 @@ export class PropositionSampleStore {
     return this.#change(id, set(hidden), set(!hidden));
   }
 
-  setFinal(id: string, answerId: string): () => void {
+  setFinal(id: string, answerIds: readonly string[]): () => void {
     const set =
       (finals: readonly string[]): Change =>
       (item) => ({
@@ -507,7 +507,7 @@ export class PropositionSampleStore {
     const before = this.#find(id);
     return this.#change(
       id,
-      set([answerId]),
+      set(answerIds),
       set(before ? finalsOf(before) : []),
     );
   }
@@ -517,7 +517,7 @@ export class PropositionSampleStore {
       ...fields,
       turn_id: `${ADDED_TURN}${++this.#added}`,
       hidden: false,
-      quote: null,
+      quote: fields.quote ?? null,
     };
     return {
       id: turn.turn_id,

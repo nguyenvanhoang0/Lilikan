@@ -56,6 +56,7 @@ export function scenesOf(
   byChapter: boolean,
   used: ReadonlySet<string>,
   words: PlaceWords,
+  flashbacks: ReadonlySet<string> = new Set(),
 ): readonly Scene[] {
   const places = chapters.flatMap((chapter, index) => {
     const label = words.chapter(chapter);
@@ -72,6 +73,9 @@ export function scenesOf(
       label: scenes.length ? words.wholeChapter(label) : label,
       title: "",
       whole: scenes.length > 0,
+      flashback: chapter.scenes.some(({ scene_id }) =>
+        flashbacks.has(scene_id),
+      ),
     };
     return [
       // Lõi xếp việc gắn cả Chương trước cảnh đầu.
@@ -81,6 +85,7 @@ export function scenesOf(
         scene_id,
         label: number,
         title,
+        flashback: flashbacks.has(scene_id),
       })),
     ];
   });
@@ -96,6 +101,27 @@ export function scenesOf(
     },
     ...places,
   ];
+}
+
+// Loại cảnh «Hồi tưởng» ở `danh_muc_ma.toml`.
+const FLASHBACK = "flashback";
+
+// Cảnh hồi tưởng: theo loại cảnh, hoặc giờ lùi so với cảnh có giờ liền trước.
+export function flashbacksOf(
+  chapters: readonly TlNarrativeChapter[],
+  times: ReadonlyMap<string, number>,
+): ReadonlySet<string> {
+  const found = new Set<string>();
+  let before = -Infinity;
+  for (const { scene_id, type_code } of chapters.flatMap(
+    ({ scenes }) => scenes,
+  )) {
+    const time = times.get(scene_id);
+    if (type_code === FLASHBACK || (time !== undefined && time < before))
+      found.add(scene_id);
+    if (time !== undefined) before = time;
+  }
+  return found;
 }
 
 // Chỗ để gửi cho lõi: lõi đòi Chương kể cả khi có cảnh.
@@ -189,6 +215,7 @@ export const turnOf = (turn: PropTurn): Turn => ({
   },
   hidden: turn.hidden,
   quote: turn.quote === "" ? null : turn.quote,
+  stored_scene: placeKey(turn.stored_place),
 });
 
 export const lostOf = (turn: PropTurn): LostTurn => ({
@@ -233,7 +260,7 @@ export const contentOf = (
   })),
   answer: fields.answer && { ...fields.answer },
   implication: fields.implication && { ...fields.implication },
-  quote: "",
+  quote: fields.quote ?? "",
 });
 
 export function closingOf(
@@ -304,8 +331,11 @@ export function listView(
     string,
     { readonly no: number; readonly label: string }
   >,
+  byChapter = false,
 ): PropositionView {
   const { proposition, latest_turn } = item;
+  // Timeline tắt thì màn chỉ có chỗ theo Chương, còn lõi vẫn trả cảnh đang lưu.
+  const held = byChapter && proposition.start.scene_id !== null;
   const participants = [
     ...new Set(
       proposition.participants
@@ -318,7 +348,10 @@ export function listView(
     question: proposition.question,
     status: proposition.closed ? "closed" : "open",
     created_utc_ms: order,
-    start_scene_id: placeKey(proposition.start),
+    start_scene_id: placeKey(
+      held ? { ...proposition.start, scene_id: null } : proposition.start,
+    ),
+    start_held: held,
     participants,
     subjects: proposition.participants
       .filter(({ role }) => role === "subject")

@@ -1,6 +1,7 @@
 <!-- Một hàng của danh sách mệnh đề (phiếu P-E21; `.mdl-row` của A8). -->
 <script lang="ts">
   import { t } from "../../i18n/translate";
+  import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import {
     personName,
     placeLabel,
@@ -23,10 +24,19 @@
     level: 2 | 3;
     groupKey: string;
     onopen: (id: string, key: string, turnId: string | null) => void;
+    // Vắng thì không có menu ⋯.
+    onarchive?: (id: string) => void;
   }
 
-  let { board, proposition, byChapter, level, groupKey, onopen }: Props =
-    $props();
+  let {
+    board,
+    proposition,
+    byChapter,
+    level,
+    groupKey,
+    onopen,
+    onarchive,
+  }: Props = $props();
 
   // Quá số này thì gộp thành «và N người khác», để hàng không cao lên theo số người.
   const MAX_PEOPLE = 8;
@@ -148,12 +158,26 @@
   >
     {t("propositions.row.open")}
   </button>
+  {#if onarchive}
+    <span data-row-menu>
+      <MenuButton
+        items={[{ id: "archive", label: t("propositions.archive") }]}
+        label={t("propositions.row.more", { question: proposition.question })}
+        variant="quiet"
+        onselect={() => onarchive(id)}
+      >
+        <span aria-hidden="true">⋯</span>
+      </MenuButton>
+    </span>
+  {/if}
 </li>
 
 <style>
   [data-proposition] {
     display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-columns:
+      minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1fr)
+      auto auto;
     align-items: center;
     gap: var(--space-3);
     padding: var(--space-3);

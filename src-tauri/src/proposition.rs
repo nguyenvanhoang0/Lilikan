@@ -45,6 +45,19 @@ pub(crate) fn prop_question_set(
 }
 
 #[tauri::command]
+pub(crate) fn prop_start_set(
+    state: State<'_, AppState>,
+    req: commands::PropStartSetReq,
+) -> Result<commands::PropStartSetRes, AppError> {
+    commands::prop_start_set(
+        &state.session()?.vault,
+        &TimelineReadProvider,
+        req,
+        utc_now_ms()?,
+    )
+}
+
+#[tauri::command]
 pub(crate) fn prop_note_set(
     state: State<'_, AppState>,
     req: commands::PropNoteSetReq,

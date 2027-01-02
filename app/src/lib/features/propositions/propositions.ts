@@ -17,6 +17,47 @@ export type TurnKind =
   | "unmask";
 export type Reaction = "believe" | "doubt" | "disbelieve";
 
+// Ba loại hay dùng đứng sẵn ở hộp; năm loại còn lại mở bằng «Loại khác».
+export const COMMON_KINDS = ["witness", "say", "pretend"] as const;
+export const OTHER_KINDS = [
+  "rebut",
+  "reveal",
+  "evidence",
+  "propaganda",
+  "unmask",
+] as const satisfies readonly TurnKind[];
+
+// Chép bảng trường của `m06_prop/turn_types.rs`: loại nào cũng có người nhận.
+export interface KindFields {
+  readonly from: boolean;
+  readonly reaction: "required" | "optional" | null;
+  readonly answer: boolean;
+  readonly implication: boolean;
+}
+
+const KIND_FIELDS: Readonly<Record<TurnKind, KindFields>> = {
+  say: { from: true, reaction: "required", answer: true, implication: true },
+  rebut: { from: true, reaction: "required", answer: true, implication: true },
+  reveal: {
+    from: true,
+    reaction: "required",
+    answer: true,
+    implication: false,
+  },
+  propaganda: {
+    from: true,
+    reaction: "optional",
+    answer: true,
+    implication: true,
+  },
+  pretend: { from: true, reaction: null, answer: true, implication: false },
+  unmask: { from: false, reaction: null, answer: true, implication: true },
+  evidence: { from: false, reaction: null, answer: false, implication: true },
+  witness: { from: false, reaction: null, answer: false, implication: false },
+};
+
+export const kindFields = (kind: TurnKind): KindFields => KIND_FIELDS[kind];
+
 export interface SpokenAnswer {
   readonly answer_id: string;
   readonly negated: boolean;
@@ -89,12 +130,16 @@ export interface Scene {
   readonly present: readonly string[];
   // Cả Chương, trong khi Chương đã chia cảnh.
   readonly whole?: boolean;
+  // Cảnh hồi tưởng, hoặc Chương có cảnh hồi tưởng: bảng vẫn đọc theo thứ tự Chương (hàng 14 của P-F34).
+  readonly flashback?: boolean;
 }
 
 export interface Answer {
   readonly answer_id: string;
   readonly text: string;
   readonly is_final: boolean;
+  // Hồ sơ mà đáp án lấy tên lúc thêm; tên hồ sơ đổi thì chữ của đáp án không tự đổi.
+  readonly profile_id?: string | null;
 }
 
 export interface Recipient {
@@ -114,12 +159,22 @@ export interface TurnFields {
   readonly to: readonly Recipient[];
   readonly answer: SpokenAnswer | null;
   readonly implication: Implication | null;
+  // Câu đã nói hoặc chi tiết, không bắt buộc.
+  readonly quote?: string | null;
 }
 
 export interface Turn extends TurnFields {
   readonly turn_id: string;
   readonly hidden: boolean;
   readonly quote: string | null;
+  // Chỗ lõi đang lưu, khác `scene_id` khi Timeline tắt: chỉ các việc cùng chỗ này đổi thứ tự cho nhau được.
+  readonly stored_scene?: string;
+}
+
+// Điều hộp Thêm việc gửi đi. `known`: việc của người đã biết từ trước, ghi ở chỗ sớm hơn (hàng 12 của P-F34).
+export interface TurnEntry {
+  readonly fields: TurnFields;
+  readonly known?: TurnFields;
 }
 
 // Điểm kết thúc, chép hình `m06_prop/closings.rs` (P-E50).
@@ -179,6 +234,7 @@ export interface PropositionFields {
   readonly answers: readonly {
     readonly text: string;
     readonly is_final: boolean;
+    readonly profile_id?: string;
   }[];
   readonly start_scene_id: string;
   readonly participants: readonly string[];
@@ -192,6 +248,8 @@ export interface Proposition {
   readonly status: "open" | "closed";
   readonly created_utc_ms: number;
   readonly start_scene_id: string;
+  // Timeline tắt mà câu hỏi đang bắt đầu ở một cảnh: không trả lại được chỗ đó nên chưa dời được.
+  readonly start_held?: boolean;
   readonly participants: readonly string[];
   readonly subjects: readonly string[];
   readonly note: string | null;
@@ -622,6 +680,19 @@ export class DuplicateQuestion extends Error {
   }
 }
 
+// Tập đáp án cuối sau khi chọn hay bỏ một đáp án; lõi nhận cả tập.
+export function finalsWith(
+  answers: readonly Answer[],
+  answerId: string,
+  final: boolean,
+): readonly string[] {
+  return answers
+    .filter(({ answer_id, is_final }) =>
+      answer_id === answerId ? final : is_final,
+    )
+    .map(({ answer_id }) => answer_id);
+}
+
 // Việc chỉ có trên kho thật. Bản mẫu không có nên các nút của chúng không hiện.
 export interface LiveActions {
   readonly saveNote: (id: string, note: string) => Promise<void>;
@@ -632,10 +703,33 @@ export interface LiveActions {
   ) => Promise<void>;
   // Ẩn hay hiện một lượt mất cảnh ở dải của nó.
   readonly putAway: (id: string, turnId: string, hidden: boolean) => void;
-  readonly addAnswer: (id: string, text: string) => Promise<void>;
+  readonly addAnswer: (id: string, source: AnswerSource) => Promise<void>;
+  readonly reviseAnswer: (
+    id: string,
+    answerId: string,
+    text: string,
+  ) => Promise<void>;
   readonly removeAnswer: (id: string, answerId: string) => void;
   readonly copyProfile: CopyProfile;
+  // Câu đã có ở mệnh đề khác thì ném `DuplicateQuestion`.
+  readonly saveQuestion: (id: string, question: string) => Promise<void>;
+  readonly addPerson: (id: string, profileId: string) => Promise<void>;
+  readonly removePerson: (id: string, profileId: string) => Promise<void>;
+  readonly editTurn: (
+    id: string,
+    turnId: string,
+    fields: TurnFields,
+  ) => Promise<void>;
+  // Đổi chỗ với việc đứng ngay trước hay ngay sau, cùng chỗ đang lưu.
+  readonly stepTurn: (id: string, turnId: string, by: -1 | 1) => Promise<void>;
+  readonly archive: (id: string) => Promise<boolean>;
+  // Vắng khi màn không nằm trong Soạn thảo.
+  readonly openScene?: (sceneId: string) => void;
 }
+
+export type AnswerSource =
+  | { readonly text: string }
+  | { readonly profile_id: string; readonly name: string };
 
 // Chép hồ sơ Dùng chung thành hồ sơ riêng của Truyện, trả ID bản sao. Truyện đã có `uses` chỗ nối với hồ sơ đó thì hỏi
 // `confirm` trước; tác giả không đồng ý thì trả `null`, không ghi gì.
@@ -647,6 +741,22 @@ export type CopyProfile = (
 // Hàm `PropositionsTab` mở ra cho nơi gọi, dùng sau một lượt Hoàn tác.
 export interface FocusReturn {
   readonly returnFocus: (part: "closing" | "heading") => Promise<void>;
+}
+
+// Nháp của hộp Thêm lượt, Sửa lượt. `answer` là giá trị của ô chọn, có dấu «Không phải».
+export interface TurnDraft {
+  readonly kind: TurnKind;
+  readonly scene_id?: string;
+  readonly from: readonly string[];
+  readonly to: readonly string[];
+  readonly reactions: Readonly<Record<string, Reaction>>;
+  readonly answer: string;
+  readonly implies_open: boolean;
+  readonly implied_id: string;
+  readonly implied_answer: string;
+  readonly quote: string;
+  // Chỗ người nhận đã biết từ trước, trống là không có.
+  readonly known_at: string;
 }
 
 // Câu lọc, cách xếp và cách nhóm được nhớ theo Truyện (HD-202).
@@ -721,4 +831,133 @@ export function sameTurn(left: TurnFields, right: TurnFields): boolean {
     left.implication?.answer_id === right.implication?.answer_id &&
     left.implication?.proposition_id === right.implication?.proposition_id
   );
+}
+
+// Cột cuối cùng không quá Chương đang tính tới; Chương trống là cuối truyện.
+export function lastReadyBy(
+  columns: readonly Column[],
+  chapterNo: number | null,
+): Column | undefined {
+  return lastReady(
+    chapterNo === null
+      ? columns
+      : columns.filter(({ scene }) => (scene?.chapter_no ?? 0) <= chapterNo),
+  );
+}
+
+// Điều một người đang giữ ngay trước khi ghi một việc mới ở `sceneId`: việc mới đứng cuối chỗ đó.
+export function heldBefore(
+  { table, turns }: PropositionView,
+  scenes: readonly Scene[],
+  sceneId: string,
+  person: string,
+  skipped?: string,
+): Cell | undefined {
+  const order = new Map(scenes.map(({ scene_id }, index) => [scene_id, index]));
+  const limit = order.get(sceneId) ?? -1;
+  // Sửa một việc thì tính tới ngay trước chính việc đó.
+  const end = turns.findIndex(({ turn_id }) => turn_id === skipped);
+  const earlier = new Set(
+    turns
+      .filter(
+        ({ scene_id }, index) =>
+          (order.get(scene_id) ?? Infinity) <= limit &&
+          (end < 0 || scene_id !== sceneId || index < end),
+      )
+      .map(({ turn_id }) => turn_id),
+  );
+  return table.steps.findLast(
+    ({ turn_id }) =>
+      turn_id !== null && turn_id !== skipped && earlier.has(turn_id),
+  )?.cells[table.people.indexOf(person)];
+}
+
+// Phản ứng chọn sẵn của Độc giả: đang biết mà nghe điều trái lại thì không tin; để «Tin» thì lõi đổi «Biết» thành «Tin sai».
+export function readerReaction(
+  cell: Cell | undefined,
+  spoken: SpokenAnswer | null,
+  answers: readonly Answer[],
+): Reaction {
+  if (!cell || !spoken || verdictCode(cell.verdict) !== "known")
+    return "believe";
+  const { held } = cell;
+  if (held === "unknown") return "believe";
+  const isTrue = answers.some(
+    ({ answer_id, is_final }) => is_final && answer_id === spoken.answer_id,
+  );
+  // Đang biết tức là điều đang giữ đúng với đáp án cuối, nên chỉ cần xét lời có trái đáp án cuối không.
+  return isTrue === spoken.negated ? "disbelieve" : "believe";
+}
+
+// Hai việc ghi cùng lúc ở hàng 12: người trong truyện biết từ trước, Độc giả biết khi truyện kể lại. Lõi không giữ liên hệ
+// này, nên nhận ra bằng nội dung giống nhau. Trả việc kia của `turn`.
+export function toldPair(
+  turns: readonly Turn[],
+  turn: Turn,
+): { readonly turn: Turn; readonly told: boolean } | null {
+  const onlyReader = ({ to }: Turn) =>
+    to.length === 1 && to[0].subject === READER;
+  const withoutReader = ({ to }: Turn) =>
+    to.every(({ subject }) => subject !== READER);
+  const content = ({ kind, from, answer, implication, quote }: Turn) =>
+    JSON.stringify([
+      kind,
+      from,
+      answer && [answer.answer_id, answer.negated],
+      implication && [implication.proposition_id, implication.answer_id],
+      quote,
+    ]);
+  const at = turns.indexOf(turn);
+  const same = (other: Turn) =>
+    other.scene_id !== turn.scene_id && content(other) === content(turn);
+  if (withoutReader(turn)) {
+    const later = turns
+      .slice(at + 1)
+      .find((other) => onlyReader(other) && same(other));
+    return later ? { turn: later, told: true } : null;
+  }
+  if (!onlyReader(turn)) return null;
+  const earlier = turns
+    .slice(0, at)
+    .findLast((other) => withoutReader(other) && same(other));
+  return earlier ? { turn: earlier, told: false } : null;
+}
+
+// Các việc gắn cả Chương trong khi Chương đã chia cảnh, gom theo Chương (hàng 11 của P-F34).
+export function wholeChapterTurns(
+  { turns }: PropositionView,
+  scenes: readonly Scene[],
+): readonly { readonly scene: Scene; readonly turns: readonly Turn[] }[] {
+  return scenes
+    .filter(({ whole }) => whole)
+    .map((scene) => ({
+      scene,
+      turns: turns.filter(({ scene_id }) => scene_id === scene.scene_id),
+    }))
+    .filter((group) => group.turns.length > 0);
+}
+
+// Người không có trong việc nào thì bớt được.
+export function isIdle(
+  { turns, lost = [] }: PropositionView,
+  person: string,
+): boolean {
+  return ![...turns, ...lost].some(
+    ({ from, to }) =>
+      from.includes(person) || to.some(({ subject }) => subject === person),
+  );
+}
+
+// Việc đứng cạnh để đổi thứ tự. `barrier`: việc kế bên cùng Chương mà thuộc cảnh khác, chỉ gặp khi Timeline tắt.
+export function neighbourTurn(
+  turns: readonly Turn[],
+  turnId: string,
+  by: -1 | 1,
+): { readonly turn: Turn | null; readonly barrier: boolean } {
+  const at = turns.findIndex(({ turn_id }) => turn_id === turnId);
+  const next: Turn | undefined = at < 0 ? undefined : turns[at + by];
+  if (!next || next.scene_id !== turns[at].scene_id)
+    return { turn: null, barrier: false };
+  const same = next.stored_scene === turns[at].stored_scene;
+  return { turn: same ? next : null, barrier: !same };
 }

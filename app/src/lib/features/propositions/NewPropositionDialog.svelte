@@ -61,7 +61,9 @@
 
   let form = $state<HTMLElement>();
   let question = $state("");
-  let answers = $state<{ text: string; is_final: boolean }[]>([]);
+  let answers = $state<
+    { text: string; is_final: boolean; profile_id?: string }[]
+  >([]);
   let typed = $state("");
   // Chưa chọn thì theo chỗ đoán, vì cảnh có con trỏ có thể tới sau khi hộp đã mở.
   let pickedScene = $state<string>();
@@ -270,7 +272,11 @@
       .filter(
         ({ id: profile }) => ids.includes(profile) && !before.has(profile),
       )
-      .map(({ name }) => ({ text: name, is_final: false }));
+      .map(({ id: profile_id, name }) => ({
+        text: name,
+        is_final: false,
+        profile_id,
+      }));
     answers = [...kept, ...added];
     // Chữ đang gõ dở trùng tên vừa chọn thì đã thành đáp án.
     if (hasAnswer(added, pending)) typed = "";

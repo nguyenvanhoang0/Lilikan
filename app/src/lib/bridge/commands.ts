@@ -116,6 +116,13 @@ import {
   propGet,
   propList,
   propNoteSet,
+  propAnswerRevise,
+  propParticipantAdd,
+  propParticipantRemove,
+  propQuestionSet,
+  propStartSet,
+  propTurnOrderSet,
+  calSceneTimeList,
   propReopen,
   propRestore,
   propTableGet,
@@ -331,6 +338,13 @@ export interface WritingCommands {
   readonly propGet: typeof propGet;
   readonly propList: typeof propList;
   readonly propNoteSet: typeof propNoteSet;
+  readonly propAnswerRevise: typeof propAnswerRevise;
+  readonly propParticipantAdd: typeof propParticipantAdd;
+  readonly propParticipantRemove: typeof propParticipantRemove;
+  readonly propQuestionSet: typeof propQuestionSet;
+  readonly propStartSet: typeof propStartSet;
+  readonly propTurnOrderSet: typeof propTurnOrderSet;
+  readonly calSceneTimeList: typeof calSceneTimeList;
   readonly propReopen: typeof propReopen;
   readonly propRestore: typeof propRestore;
   readonly propTableGet: typeof propTableGet;
@@ -541,6 +555,13 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   propGet,
   propList,
   propNoteSet,
+  propAnswerRevise,
+  propParticipantAdd,
+  propParticipantRemove,
+  propQuestionSet,
+  propStartSet,
+  propTurnOrderSet,
+  calSceneTimeList,
   propReopen,
   propRestore,
   propTableGet,

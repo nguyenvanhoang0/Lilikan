@@ -275,6 +275,7 @@ prop_list = { loai = "query", buoc = 7, mo_ta = "Mệnh đề đang dùng qua li
 prop_get = { loai = "query", buoc = 7, mo_ta = "Một mệnh đề qua get_proposition, kèm ghi chú, đáp án, người tham gia; đọc được khi đã Lưu trữ (dùng: E42; P-E41)" }
 prop_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo mệnh đề kèm đáp án, người tham gia và lượt đầu trong một giao dịch qua create_full_proposition; op_id là ID mệnh đề; trùng câu hỏi trả conflict.state, detail là ID mệnh đề đã có (dùng: E42; P-E41)" }
 prop_question_set = { loai = "mutation", buoc = 7, mo_ta = "Sửa câu hỏi qua edit_question; trùng câu trả conflict.state kèm ID (dùng: E42; P-E41)" }
+prop_start_set = { loai = "mutation", buoc = 7, mo_ta = "Đổi điểm bắt đầu qua set_proposition_start; không có op_id vì gửi lại cho cùng kết quả; seen là chỗ bên gọi đang thấy, khác hiện trạng hoặc đã có lượt đứng trước chỗ mới thì conflict.state (dùng: F34, E51; TL 2/1)" }
 prop_note_set = { loai = "mutation", buoc = 7, mo_ta = "Sửa ghi chú qua edit_note, rỗng là xóa (dùng: E42; P-E41)" }
 prop_archive = { loai = "mutation", buoc = 7, mo_ta = "Lưu trữ mệnh đề qua set_archived, đóng việc mất cảnh của nó (dùng: E42; P-E41)" }
 prop_restore = { loai = "mutation", buoc = 7, mo_ta = "Lấy lại mệnh đề qua set_archived; trùng câu hỏi trả conflict.state kèm ID (dùng: E42; P-E41)" }
