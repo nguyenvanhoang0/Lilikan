@@ -470,4 +470,11 @@
       flex: none;
     }
   }
+  /* Sáu nhóm phải vừa cửa sổ thấp, không thì trang có hai thanh cuộn. */
+  @media (height < 520px) {
+    aside {
+      gap: var(--space-2);
+      padding-block: var(--space-2);
+    }
+  }
 </style>

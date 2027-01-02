@@ -119,6 +119,8 @@ const SCREENS = [
     ready: (page) => page.locator("[data-module]").first(),
     focused: (page) =>
       page.getByRole("heading", { name: "Bộ công cụ", exact: true }),
+    // P-F62 hàng 14.
+    unchanged: true,
   },
 ];
 
