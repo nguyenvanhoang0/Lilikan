@@ -16,7 +16,7 @@
 | 1 | `crates/lilikan-core/src/modules/m03_rel/skills/mod.rs` | dòng 200–250 | 200–250 | 160 |
 | 2 | `crates/lilikan-core/src/modules/m02_wiki/commands/sharing.rs` | dòng 108–262 | 108–262 | 679 |
 | 3 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 153–200 | 153–200 | 267 |
-| 4 | `src-tauri/src/wiki.rs` | dòng 30–34 | 30–34 | 28 |
+| 4 | `src-tauri/src/wiki.rs` | dòng 30–34 | 30–34 | 27 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/copy/take_over.rs` | dòng 41–315 | 41–315 | 1.241 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 100–209 | 100–209 | 352 |
 

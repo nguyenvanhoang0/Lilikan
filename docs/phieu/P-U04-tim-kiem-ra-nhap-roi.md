@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/foundation/n5_search/matches.rs` | dòng 308–350 | 308–350 | 236 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 118–145 | 118–145 | 113 |
 | 4 | `crates/lilikan-core/src/foundation/n5_search/tests/projectors/sources.rs` | dòng 255–300 | 255–300 | 162 |
-| 5 | `app/src/lib/features/search/results.ts` | dòng 90–175 | 90–175 | 297 |
+| 5 | `app/src/lib/features/search/results.ts` | dòng 90–175 | 90–175 | 310 |
 | 6 | `app/src/lib/features/search/scopes.ts` | dòng 1–41 | 1–41 | 195 |
 
 - **Gấp** (TL 2/1): nháp viết ở lần mở app đầu tiên tìm không ra, mà màn nói đã tìm đủ.

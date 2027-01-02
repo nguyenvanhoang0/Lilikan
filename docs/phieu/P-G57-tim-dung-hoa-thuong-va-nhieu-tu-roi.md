@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/search/SearchPage.svelte` | dòng 1–130 | 1–130 | 456 |
+| 1 | `app/src/lib/features/search/SearchPage.svelte` | dòng 1–130 | 1–130 | 472 |
 | 2 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 1–330 | 1–330 | 1.376 |
 | 3 | `crates/lilikan-core/src/foundation/n5_search/matches.rs` | dòng 24–100 | 24–100 | 365 |
 | 4 | `src-tauri/src/search/wire.rs` | dòng 51–130 | 51–130 | 208 |
