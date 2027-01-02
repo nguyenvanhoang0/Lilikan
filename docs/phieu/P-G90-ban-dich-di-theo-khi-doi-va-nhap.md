@@ -102,9 +102,11 @@ Bất kỳ màn nào.
 
 ## Bàn giao
 
-**Trạng thái:** đủ ba phần, xin duyệt vòng 1. Đã đọc 12/12, mô phỏng #1846. Không có màn nào.
+**Trạng thái:** đủ ba phần, đã sửa theo duyệt vòng 2, xin duyệt vòng 3. Đã đọc 12/12, mô phỏng #1846. Không có màn nào.
 
-**Lấy main 2/1 (sau đợt #1949):** xung đột chỉ ở tệp sinh `commands.ts`, đã sinh lại; không đổi mã của phiếu.
+**Lấy main 2/1 (sau #1949, rồi sau #1988):** cả hai lượt xung đột chỉ ở tệp sinh `commands.ts`, đã sinh lại.
+
+**Sửa vòng 2:** câu ghi `doc_pins` ở `import/reference_revision.rs` chuyển sang `n4_versions::pin_revision`, gọi trong cùng giao dịch. Trước khi sửa, `check_boundaries.py` báo RG-08 đúng dòng đó; sau khi sửa, Lỗi 0. Hành vi và bộ thử không đổi.
 
 **Đã có**
 
@@ -124,7 +126,7 @@ Bất kỳ màn nào.
 
 **Đổi kỳ vọng:** `takes_the_link_and_marks_documents_of_the_same_language` (P-G28) chọn bản dịch thay vì Chương; `a_package_from_before_the_clear…` (P-G25) nay Nhận được (ca 8); `c05_moved_documents_stay_locked…`, `c06_takes_the_titles…` (P-G28, `tests/import_package/`) liệt kê bản dịch thành mục riêng.
 
-**Ngoài Phạm vi sửa:** `n1_vault/package/codecs.rs` (một điểm nối chỉ đọc), `n3_editor/relocation.rs` (gom phép kiểm bài đang bận).
+**Ngoài Phạm vi sửa:** `n1_vault/package/codecs.rs` (một điểm nối chỉ đọc), `n4_versions/mod.rs` (hàm ghim mốc, sửa vòng 2), `n3_editor/relocation.rs` (gom phép kiểm bài đang bận).
 
 **Kiểm:** bộ kiểm ở `AGENTS.md` đạt tại máy, chi tiết ở thân PR. Ba ca `n5_search … read_only_index…` cần chạy bằng người dùng thường: quyền root ghi được tệp chỉ đọc nên chúng đỏ, cả trên mã cũ.
 

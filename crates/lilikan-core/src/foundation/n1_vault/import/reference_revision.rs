@@ -18,7 +18,9 @@ use crate::{
         error::AppError,
         id::{ContextId, DocId},
     },
-    foundation::n4_versions::{history_contexts, next_write_seq, rebuild_rows::restore_blob},
+    foundation::n4_versions::{
+        history_contexts, next_write_seq, pin_revision, rebuild_rows::restore_blob,
+    },
 };
 
 /// Dấu «chỉ để tham chiếu» ở `doc_pins`: mốc không phải do tác giả viết ở máy này, nên phép so bên nào mới hơn
@@ -121,12 +123,7 @@ pub(super) fn ensure(
     let mut rows = RestoreRows::loading(tx);
     records::load(tx, &mut rows, &row, now)?;
     let new = require_uuid(&row, "id")?;
-    let (code, part) = REFERENCE_ONLY;
-    tx.execute(
-        "INSERT INTO doc_pins (revision_id, reason_code, reason_part, reason_ref, pinned_utc_ms)
-         VALUES (?1, ?2, ?3, ?4, ?5)",
-        params![new.as_bytes(), code, part, origin.as_bytes(), now],
-    )?;
+    pin_revision(tx, new, REFERENCE_ONLY, origin, now)?;
     link_assets(tx, plan, source, &key, now)?;
     Ok(Some(new))
 }
