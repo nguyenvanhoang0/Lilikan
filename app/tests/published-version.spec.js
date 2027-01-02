@@ -125,6 +125,29 @@ test("case 1: the ready stock opens its saved text in the writing page, the seco
   }
 });
 
+for (const width of [1440, 1920])
+  test(`HD-539: at ${width} px the keys go to the published text, not to the chapter being written`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const { progress } = await publishThenWrite(page);
+    await openFromProgress(page, progress);
+    await expect(revision(page)).toHaveText(/Một\.\s*$/);
+    await expect(writing(page)).toBeVisible();
+    const reading = page.locator("[data-frame]", { has: revision(page) });
+    const held = () =>
+      reading.evaluate((frame) =>
+        frame.contains(globalThis.document.activeElement),
+      );
+    await expect.poll(held).toBe(true);
+    // Vùng viết nhận quyền sửa muộn vài nhịp: con trỏ vẫn ở lại khung vừa mở.
+    await page.waitForTimeout(500);
+    expect(await held()).toBe(true);
+    await page.keyboard.press("PageDown");
+    await page.keyboard.type("x");
+    await expect(writing(page)).toHaveText("Một. Hai.");
+  });
+
 test("case 2: a published text that is gone says so and opens nothing else", async ({
   page,
 }) => {

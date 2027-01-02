@@ -134,15 +134,18 @@ Nhiều ngôn ngữ, nhiều nơi đăng cùng lúc ở đầu trang.
   - Cất Quyển duy nhất: trang lần đầu chỉ hiện khi không có cả Chương lẫn lần đăng.
   - Ghi nhiều Chương lỗi rồi Thử lại: hàng gửi báo khi việc **rời hàng** (`settled`), nên lượt còn chờ gửi lại vẫn giữ «Hoàn tác cả lượt». Lượt chưa ghi được thì không hiện «Đã ghi…».
   - Nên sửa: lần đăng chưa gắn bản mà có bản chờ thì ghi «Chưa gắn bản · v1 chờ đăng».
+- **Lấy `main` 2/1** TL vừa thêm hai điều vào phiếu:
+  - HD-539 (ca 3): «Mở bản v1» xong thì con trỏ ở khung v1. Vùng viết đặt con trỏ trễ một khung hình nên giành mất; `StudioPage.svelte` nay mở khung bản cũ sau lượt ấy, như «Thư viện chức năng» đang làm. Ca ở `published-version.spec.js`, 1.440 và 1.920 px, đỏ trước khi sửa.
+  - HD-540 (Phần 2 ca 7): đã đúng từ bản sửa vòng 1. Ô lọc Quyển không còn nên không thêm dòng «Ở Lưu trữ».
 - **Quyết định TL 1/1 18:45** bỏ ô lọc Quyển, Nhãn; thay bằng «Tình trạng»: Mọi Chương, Đã sửa sau khi đăng.
 - **Điểm nối**
   - `ProgressPage`: `chapterRows`, `stockRows`, `recordRows` trả `RowView` (`rows.ts`). Việc chính ở `action`, nút phụ ở `others`, còn lại ở `menu`; cả ba đi qua `command(row, id)`.
   - Cờ của lõi đọc qua `editedAfterPublished`, `readyTarget` (`progress.ts`). Việc ghi chưa gửi thì `applyAction` bỏ cờ cũ tới lượt đọc kế.
   - `record-choice.ts` chọn bản; `record-many.ts` đoạn Chương và nhịp; `levelCounts` là hàm đếm duy nhất; `published.ts` cho dấu «Đã đăng» ở trang Truyện, trang Quyển.
 - **Chỗ lệch bản sao** ghi ở [nợ hình](../phat-trien/no-hinh/P-F57.md).
-- **Ngoài phạm vi ghi ở phiếu** Chỉ bộ thử Rust (`src-tauri/src/tests/publishing.rs`, mở hai hàm của `idea/draft_moves.rs`) và một dòng ở `tools/ci_scope.sh`, theo phien-code.md §3; `App.svelte` hai dòng ghép.
+- **Ngoài phạm vi ghi ở phiếu** Chỉ bộ thử Rust (`src-tauri/src/tests/publishing.rs`, mở hai hàm của `idea/draft_moves.rs`) và một dòng ở `tools/ci_scope.sh`, theo phien-code.md §3; `App.svelte` hai dòng ghép; `StudioPage.svelte` một chỗ cho HD-539, vì khung bản cũ mở ở đó.
 - **Kiểm** Xem thân PR.
 - **Câu hỏi cho TL**
   1. Ô «Tình trạng» chỉ có hai lựa chọn, vì nhãn đã có ở «Nhóm theo». Có cần thêm lựa chọn nào không?
   2. Chương có nhiều phiên bản: lượt đọc không nói bản nào đang viết, nên «Xác nhận lại bản mới…» mở hộp cho chọn. Chương một phiên bản thì xác nhận ngay, có Hoàn tác. Đúng ý không?
-- **Tiêu hao** 8 phiên; không đọc được % hạn mức.
+- **Tiêu hao** 9 phiên; không đọc được % hạn mức.
