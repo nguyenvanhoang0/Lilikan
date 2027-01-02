@@ -112,7 +112,7 @@ fn other_tables(vault: &Vault) -> BTreeMap<String, Vec<Vec<Value>>> {
 // Nghiệm thu P-A02: tạo đối tượng trong giao dịch của phần sở hữu và đọc lại từ sổ.
 #[test]
 fn registers_objects_and_reads_their_owner() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     let story = StoryId::new();
     assert_eq!(vault.read_object(story.0).unwrap(), None);
@@ -134,7 +134,7 @@ fn registers_objects_and_reads_their_owner() {
 // Nghiệm thu P-A02 · LT-05: chỉ sổ, lượt Lưu trữ và sự kiện đổi khi lưu trữ rồi khôi phục.
 #[test]
 fn archives_and_restores_a_volume_and_its_chapter() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     let (story, volume, chapter) = create_volume_with_chapter(&vault);
     vault.register_event_consumer("search", 1).unwrap();
@@ -233,7 +233,7 @@ fn archives_and_restores_a_volume_and_its_chapter() {
 // Nghiệm thu P-A02 · LT-05: N1 chặn mục đi cùng ở phạm vi khác trước khi ghi.
 #[test]
 fn rejects_archiving_objects_from_another_scope() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     let (story, ..) = create_volume_with_chapter(&vault);
     let other = StoryId::new();
@@ -255,7 +255,7 @@ fn rejects_archiving_objects_from_another_scope() {
 // Nghiệm thu P-A02 · LT-12: xóa dòng bị DDL chặn, purge giữ đầu mút cho tham chiếu cũ.
 #[test]
 fn purges_only_archived_objects_and_leaves_stubs() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     let (story, volume, chapter) = create_volume_with_chapter(&vault);
     vault.register_event_consumer("search", 1).unwrap();
@@ -310,7 +310,7 @@ fn purges_only_archived_objects_and_leaves_stubs() {
 }
 
 fn archive_wiki_sample() -> (TempDir, Vault, Uuid, OpId) {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     load_workspace_sample(&vault).unwrap();
     let profile = Uuid::from_u128(0x22);
@@ -442,7 +442,7 @@ fn purge_rolls_back_when_a_cleaner_fails() {
 // Nghiệm thu P-A02 · Q1: mục lưu trữ riêng không chuyển vào lượt của Quyển.
 #[test]
 fn archiving_skips_children_already_archived_separately() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     let (_, volume, chapter) = create_volume_with_chapter(&vault);
     let chapter_archive = operation(chapter.0, 2);
@@ -476,7 +476,7 @@ fn archiving_skips_children_already_archived_separately() {
 // Nghiệm thu P-A02 · Q4: N2 chỉ cho xóa ngay Quyển rỗng và dùng đúng một lượt purge.
 #[test]
 fn empty_volume_can_be_purged_without_archiving() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     let (_, volume, _) = create_volume_with_chapter(&vault);
     let request = operation(volume.0, 2);

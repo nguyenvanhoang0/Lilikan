@@ -47,7 +47,7 @@ fn retention_ms() -> i64 {
 // Nghiệm thu P-A02: kết nối đọc riêng chỉ thấy sự kiện đã commit; rollback không để lại dòng.
 #[test]
 fn events_are_visible_only_after_commit() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let writer = Vault::open(&directory.0).unwrap();
     let reader = Vault::open(&directory.0).unwrap();
     let doc = DocId::new();
@@ -83,7 +83,7 @@ fn events_are_visible_only_after_commit() {
 
 #[test]
 fn rejects_event_payloads_that_do_not_match_the_schema() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     let doc = DocId::new();
     for invalid in [
@@ -108,7 +108,7 @@ fn rejects_event_payloads_that_do_not_match_the_schema() {
 // Nghiệm thu P-A02: mỗi bên nhận tiếp tục từ last_seq của mình, theo thứ tự seq.
 #[test]
 fn resumes_independent_consumers_from_their_last_acknowledged_sequence() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     let doc = DocId::new();
     let first_page = NonZeroU32::new(1).unwrap();
@@ -157,7 +157,7 @@ fn resumes_independent_consumers_from_their_last_acknowledged_sequence() {
 // Nghiệm thu P-A02: mốc cắt đánh dấu cả bên nhận chậm đã dừng; đúng biên giữ lại.
 #[test]
 fn pruning_marks_consumers_that_missed_any_expired_event() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     let doc = DocId::new();
     let now = 4 + retention_ms();
@@ -211,7 +211,7 @@ fn pruning_marks_consumers_that_missed_any_expired_event() {
 // Nghiệm thu P-A02 · A02-2: nhận lại được sự kiện phát sinh khi đối chiếu.
 #[test]
 fn rebuild_resumes_at_the_scanned_sequence() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     load_workspace_sample(&vault).unwrap();
     let doc = DocId(super::Uuid::from_u128(0x14));
@@ -269,7 +269,7 @@ fn rebuild_resumes_at_the_scanned_sequence() {
 // Nghiệm thu P-A02 · XN-04: bên nhận mới bắt đầu ở mốc hiện tại.
 #[test]
 fn new_consumer_starts_at_current_sequence() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     let seq = vault
         .write(DbFile::Workspace, |tx| {
@@ -302,7 +302,7 @@ fn new_consumer_starts_at_current_sequence() {
 // Nghiệm thu P-A02 · XN-04: cắt phần cần đọc sau snapshot thì vẫn cần đối chiếu.
 #[test]
 fn rebuild_requires_a_new_snapshot_if_later_events_expire() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     let doc = DocId::new();
     let now = 3 + retention_ms();
@@ -336,7 +336,7 @@ fn rebuild_requires_a_new_snapshot_if_later_events_expire() {
 // Nghiệm thu P-G16 Phần 2 ca 1, 5c: chỉ lùi khi con trỏ còn đúng chỗ đã đọc và sự kiện sau mốc còn đủ.
 #[test]
 fn a_consumer_rewinds_only_over_retained_events() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     vault.register_event_consumer("search", 1).unwrap();
     let doc = DocId::new();

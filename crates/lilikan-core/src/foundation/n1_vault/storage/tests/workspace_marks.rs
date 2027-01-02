@@ -18,7 +18,7 @@ const COPY_REVISION: &str = "INSERT INTO doc_revisions
     FROM doc_revisions WHERE save_kind = 'session_end'";
 
 fn seeded_sample(mark: i64) -> (TempDir, Vault) {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     load_workspace_sample(&vault).unwrap();
     seed(&vault, mark);
@@ -26,7 +26,7 @@ fn seeded_sample(mark: i64) -> (TempDir, Vault) {
 }
 
 fn seeded_rows(mark: i64) -> (TempDir, Vault) {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     create_test_write_table(&vault);
     seed(&vault, mark);
@@ -132,7 +132,7 @@ fn operations_and_receipts_do_not_advance_the_mark() {
 // Nghiệm thu P-A22, ca 3: hồi quy, xanh trên mã cũ.
 #[test]
 fn pruning_core_events_keeps_the_mark() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let clock = std::sync::Arc::new(TestClock::new(1));
     let vault = Vault::open_with_clock(&directory.0, clock.clone()).unwrap();
     seed(&vault, 42);

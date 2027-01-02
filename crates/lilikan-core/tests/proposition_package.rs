@@ -4,6 +4,9 @@
 
 #[path = "proposition_package/closing.rs"]
 mod closing;
+#[path = "common/template.rs"]
+mod template;
+
 #[path = "proposition_package/copy.rs"]
 mod copy;
 #[path = "proposition_package/fixture.rs"]

@@ -1,6 +1,9 @@
 //! Nghiệm thu P-C25 qua API công khai: bật Quan hệ kéo Wiki thì dùng được cả hai ngay.
 #![cfg(test)]
 
+#[path = "common/template.rs"]
+mod template;
+
 use lilikan_core::{
     common::{error::AppError, id::*},
     foundation::{
@@ -32,6 +35,7 @@ struct Story {
 impl Story {
     fn new() -> Self {
         let dir = Dir(std::env::temp_dir().join(format!("lilikan-{}", Uuid::new_v4())));
+        template::seed(&dir.0);
         let vault = Vault::open(&dir.0).unwrap();
         let id = lib_story_create(&vault, LibStoryCreateReq { op_id: OpId::new() }, 1)
             .unwrap()
