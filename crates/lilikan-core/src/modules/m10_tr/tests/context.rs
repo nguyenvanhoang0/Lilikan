@@ -216,7 +216,14 @@ fn filters_profiles_before_building_items() {
             let p = preview(tx, &w, &r)?;
             assert_eq!(p.items[1].snapshot["text"], "Hanh");
             assert!(p.alternatives[&a].contains(&"Hạnh Nhi".to_owned()));
-            let md = open_export(tx, export(tx, &w, &p, 1)?)?;
+            let package = export(tx, &w, &p, 1)?;
+            // P-U06 ca 6: chữ của app theo ngôn ngữ của bài nguồn.
+            let language = "UPDATE docs SET language_tag=?2 WHERE doc_id=?1";
+            tx.execute(language, params![r.doc_id.to_bytes(), "en"])?;
+            let md = open_export(tx, package)?;
+            assert!(md.contains(" (No target name yet)\n"), "{md}");
+            tx.execute(language, params![r.doc_id.to_bytes(), "vi"])?;
+            let md = open_export(tx, package)?;
             assert!(
                 md.contains("Lão Lục")
                     && md.contains("Chưa có tên đích")

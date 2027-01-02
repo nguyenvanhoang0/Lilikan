@@ -6,6 +6,7 @@ use lilikan_webview2::{Failure, on_failure};
 use tauri::{Theme, Url, WebviewUrl, WebviewWindowBuilder, webview::Color};
 
 use super::{incident_window::is_app_page, theme, webview::Action, *};
+use crate::shell_language;
 
 mod environment;
 mod incident;
@@ -86,6 +87,8 @@ fn opaque((red, green, blue): (u8, u8, u8)) -> Color {
 fn dress_incident<R: Runtime>(app: &AppHandle<R>, query: &str) -> (String, Color) {
     let code = app.state::<AppState>().chosen_theme();
     let (query, color) = theme::dress(query, code.as_deref());
+    // Trang Sự cố không đọc được thiết lập của kho nên nhận ngôn ngữ qua địa chỉ (P-U06).
+    let query = format!("{query}&lang={}", shell_language(app).tag());
     (query, color.map_or_else(|| background(app), opaque))
 }
 

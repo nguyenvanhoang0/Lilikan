@@ -6,12 +6,13 @@ use serde::Deserialize;
 use super::{context_scope, invalid, not_found, write_scope};
 use crate::{
     common::{
+        core_text::{by_code, core_text},
         error::AppError,
         id::{ContextId, OpId},
     },
     foundation::{
         n1_vault::storage::{DbFile, Vault},
-        n6_framework::configuration::ScopeTarget,
+        n6_framework::configuration::{ScopeTarget, scope_text_language},
     },
 };
 use uuid::Uuid;
@@ -249,8 +250,6 @@ struct Catalog {
 
 #[derive(Deserialize)]
 struct SceneTypeDefault {
-    #[serde(rename = "ten")]
-    name: String,
     #[serde(rename = "mau")]
     color: String,
 }
@@ -271,8 +270,11 @@ fn seed_scene_types(conn: &Connection, scope_id: Uuid) -> Result<(), AppError> {
         "INSERT INTO tl_scene_types (scope_id, type_code, name, color, builtin)
          VALUES (?1, ?2, ?3, ?4, 1) ON CONFLICT(scope_id, type_code) DO NOTHING",
     )?;
+    let names = &core_text()?.scene_type;
+    let language = scope_text_language(conn, scope_id)?;
     for (code, kind) in &catalog.tl_scene_type {
-        stmt.execute(params![scope_id.as_bytes(), code, kind.name, kind.color])?;
+        let name = by_code(names, code)?.get(language);
+        stmt.execute(params![scope_id.as_bytes(), code, name, kind.color])?;
     }
     Ok(())
 }

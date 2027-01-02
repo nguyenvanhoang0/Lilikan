@@ -139,12 +139,12 @@ fn crash_report_directory(environment: &ICoreWebView2Environment) -> Option<Path
     Some(PathBuf::from(take_pwstr(path))).filter(|path| path.is_absolute())
 }
 
-// Như `wry`: ngôn ngữ hiển thị của tài khoản Windows.
+/// Ngôn ngữ hiển thị của tài khoản Windows, thẻ BCP 47, lấy như `wry`. Trống khi Windows không trả lời.
 #[allow(
     unsafe_code,
     reason = "Ngoại lệ của P-G42 để đọc ngôn ngữ hiển thị của Windows"
 )]
-fn display_language() -> String {
+pub fn display_language() -> String {
     let mut name = [0; LOCALE_NAME_LENGTH];
     // SAFETY: Windows chỉ ghi trong độ dài của `name`.
     let written = unsafe {

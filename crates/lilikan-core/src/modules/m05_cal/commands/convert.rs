@@ -1,6 +1,8 @@
 //! Quy đổi nhiều mốc một lượt, để màn không tự tính lịch.
 use super::*;
+use crate::common::core_text::TextLanguage;
 use crate::contracts::calendar::v1::LabelStyle;
+use crate::foundation::n6_framework::configuration::interface_language;
 use crate::modules::m05_cal::{
     Calendar, Position,
     extent::checked_length,
@@ -90,6 +92,11 @@ pub struct CalConvertReq {
     pub calendar_id: Uuid,
     /// 1 đến 500 mốc.
     pub items: Vec<CalConvertItem>,
+    /// Ngôn ngữ giao diện đang hiện, thẻ BCP 47, cho phần chữ lõi thêm vào nhãn («trước mốc», «nhuận»).
+    /// Thiếu thì theo `ui.lang` của máy. Tên bậc, tên tháng là dữ liệu của lịch nên giữ nguyên.
+    #[serde(default)]
+    #[ts(optional)]
+    pub language_tag: Option<String>,
 }
 
 /// Kết quả đúng thứ tự mốc gửi lên.
@@ -106,16 +113,20 @@ pub fn cal_convert(vault: &Vault, req: CalConvertReq) -> Result<CalConvertRes, A
     if !(1..=500).contains(&req.items.len()) {
         return Err(invalid("items", "out_of_range"));
     }
-    let calendar = vault.read(DbFile::Workspace, |conn| {
+    let (calendar, language) = vault.read(DbFile::Workspace, |conn| {
         let calendar = load_calendar(conn, req.calendar_id)?;
         is_calendar_active(conn, calendar.scope, req.calendar_id)?;
-        Ok(calendar)
+        let language = match &req.language_tag {
+            Some(tag) => TextLanguage::of_tag(tag),
+            None => interface_language(conn)?,
+        };
+        Ok((calendar, language))
     })?;
     let mut last_year = None;
     let results = req
         .items
         .into_iter()
-        .map(|item| convert(&calendar, item, &mut last_year).or_else(item_error))
+        .map(|item| convert(&calendar, item, language, &mut last_year).or_else(item_error))
         .collect::<Result<_, _>>()?;
     Ok(CalConvertRes { results })
 }
@@ -124,6 +135,7 @@ pub fn cal_convert(vault: &Vault, req: CalConvertReq) -> Result<CalConvertRes, A
 fn convert(
     calendar: &Calendar,
     item: CalConvertItem,
+    language: TextLanguage,
     last_year: &mut Option<i64>,
 ) -> Result<CalConverted, AppError> {
     match item {
@@ -171,6 +183,7 @@ fn convert(
                 .transpose()?;
             let year = position.get(YEAR_LEVEL).copied();
             let mut form = LabelForm::new(min_level, length_min, style)?;
+            form.language = language;
             form.omit_year = omit_same_year == Some(true) && year.is_some() && year == *last_year;
             let label = calendar.label(minute, &form)?.0;
             *last_year = year;

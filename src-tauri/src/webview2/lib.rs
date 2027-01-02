@@ -5,7 +5,7 @@
 
 mod environment;
 
-pub use environment::{Environment, identity};
+pub use environment::{Environment, display_language, identity};
 pub use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2Environment;
 
 use webview2_com::{

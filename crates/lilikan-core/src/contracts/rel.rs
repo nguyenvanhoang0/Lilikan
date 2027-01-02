@@ -1,7 +1,7 @@
 //! Hợp đồng đọc Quan hệ do M3 cung cấp.
 /// Phiên bản 1, dùng ảnh chụp của bên gọi.
 pub mod v1 {
-    use crate::common::{error::AppError, id::ContextId};
+    use crate::common::{core_text::core_text, error::AppError, id::ContextId};
     use serde::{Deserialize, Serialize};
     use uuid::Uuid;
 
@@ -124,7 +124,14 @@ pub mod v1 {
     /// Cạnh có tính vào số tối đa của loại không, dùng chung cho lúc ghi và lúc tra theo mốc.
     /// Cha mẹ nuôi không chiếm chỗ của cha mẹ ruột (phiếu P-G05). Biến thể lạ coi như ruột.
     pub fn counts_toward_limit(type_code: Option<&str>, variant: Option<&str>) -> bool {
-        !(type_code == Some("parent") && variant == Some("nuôi"))
+        !(type_code == Some("parent") && is_adoptive(variant))
+    }
+    /// Biến thể «nuôi» của loại mẫu `parent`, ở chữ của bất kỳ ngôn ngữ nào: kho chỉ lưu chữ, và Truyện
+    /// tiếng Việt vẫn mở được trên máy tiếng Anh (P-U06 ca 8).
+    pub fn is_adoptive(variant: Option<&str>) -> bool {
+        variant.is_some_and(|variant| {
+            core_text().is_ok_and(|text| text.relation_variant.adoptive.matches(variant))
+        })
     }
     /// Việc phải làm khi một đầu vượt số tối đa của loại.
     #[derive(Clone, Copy, Debug, PartialEq, Eq)]

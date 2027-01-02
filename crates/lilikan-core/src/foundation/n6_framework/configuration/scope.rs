@@ -94,7 +94,7 @@ pub(super) fn scope_path(conn: &Connection, target: ScopeTarget) -> Result<Scope
     resolve_scope_path(conn, target, false)
 }
 
-fn resolve_scope_path(
+pub(super) fn resolve_scope_path(
     conn: &Connection,
     target: ScopeTarget,
     allow_archived: bool,

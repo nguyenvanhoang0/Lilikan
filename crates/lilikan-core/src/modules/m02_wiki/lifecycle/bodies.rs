@@ -7,14 +7,14 @@ use uuid::Uuid;
 
 use super::{
     super::{
-        edit,
+        edit, profile_scope,
         section::{ProfileSection, place, read_sections},
     },
     MovedLinks, decode, state_conflict,
 };
 use crate::{
-    common::{error::AppError, id::DocId},
-    foundation::n3_editor::is_empty_body_doc,
+    common::{core_text::core_text, error::AppError, id::DocId},
+    foundation::{n3_editor::is_empty_body_doc, n6_framework::configuration::scope_text_language},
 };
 
 /// Một bài đã chuyển từ mục của nguồn sang mục của đích.
@@ -285,7 +285,15 @@ impl Pair {
                 )
             }
         };
-        let name = free_name(there, parent, format!("Từ hồ sơ {title}").trim());
+        let wanted = core_text()?
+            .wiki
+            .merged_section
+            .get(scope_text_language(
+                tx,
+                profile_scope(tx, self.destination)?,
+            )?)
+            .replace("{title}", &title);
+        let name = free_name(there, parent, wanted.trim());
         // Mã theo lượt gộp để chạy lại cùng lượt ra cùng mục.
         let code = edit::code(Uuid::new_v5(&self.merge_id, target.code.as_bytes()));
         tx.execute(

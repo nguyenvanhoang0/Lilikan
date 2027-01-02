@@ -297,3 +297,14 @@ fn seeding_an_older_story_adds_the_two_types_unless_the_name_is_taken() {
     let love = "SELECT 1 FROM rel_types WHERE builtin_code='love'";
     assert_eq!(rows(&f._dir.snapshot(), love).len(), 1);
 }
+
+// Nghiệm thu P-U06 ca 8: «adoptive» của Truyện tiếng Anh được nhận ra như «nuôi», trong cùng một kho.
+#[test]
+fn the_english_variant_is_adoptive_too() {
+    let f = ready();
+    for variant in [Some("adoptive"), ADOPTIVE, None, Some("biological")] {
+        f.raise(variant);
+    }
+    let third = f.parent_of(f.person(), f.wiki.0[CHILD], None);
+    f.too_many(&third);
+}

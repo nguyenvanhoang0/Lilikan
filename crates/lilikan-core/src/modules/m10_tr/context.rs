@@ -3,6 +3,7 @@ use super::{require_translation, source::require_pair_enabled, terms};
 use crate::{
     common::{
         UtcMs,
+        core_text::{TextLanguage, core_text},
         error::AppError,
         id::{ContextId, DocId, StoryId},
     },
@@ -310,18 +311,22 @@ pub fn export(
     }
     Ok(id)
 }
-/// Dựng Markdown từ ảnh chụp bất biến, không tra Wiki. Gói chưa xuất trả notfound.object.
+/// Dựng Markdown từ ảnh chụp bất biến, không tra Wiki. Chữ của app theo ngôn ngữ của bài nguồn. Gói chưa xuất trả notfound.object.
 pub fn open_export(db: &Connection, id: Uuid) -> Result<String, AppError> {
-    let (revision, date): (String, String) = db
+    let (revision, date, language): (String, String, Option<String>) = db
         .query_row(
             "SELECT json_extract(reveal_limit, '$.revision_id'), date(exported_utc_ms/1000,
-            'unixepoch') FROM tr_context_packages WHERE package_id=?1 AND exported_utc_ms IS NOT
-            NULL",
+            'unixepoch'), (SELECT language_tag FROM docs
+            WHERE doc_id=unhex(replace(json_extract(reveal_limit, '$.doc_id'), '-', '')))
+            FROM tr_context_packages WHERE package_id=?1 AND exported_utc_ms IS NOT NULL",
             [id.as_bytes()],
-            |r| Ok((r.get(0)?, r.get(1)?)),
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
         )
         .optional()?
         .ok_or_else(|| AppError::new("notfound.object"))?;
+    let language = language.as_deref().map(TextLanguage::of_tag);
+    let missing = &core_text()?.export.missing_target_name;
+    let missing = missing.get(language.unwrap_or_default());
     let mut out = format!("# {revision} · {date}\n\n");
     let mut stmt = db.prepare(
         "SELECT item_kind, json_extract(approved_snapshot, '$.text'),
@@ -335,7 +340,8 @@ pub fn open_export(db: &Connection, id: Uuid) -> Result<String, AppError> {
         }
         out.push_str(&row.get::<_, String>(1)?);
         if row.get::<_, bool>(2)? {
-            out.push_str(" (Chưa có tên đích)")
+            out.push(' ');
+            out.push_str(missing)
         }
         out.push_str("\n\n")
     }

@@ -24,6 +24,7 @@ use lilikan_core::{
         },
         n3_editor::DocTarget,
     },
+    modules::m02_wiki::catalog::translate_untouched_names,
 };
 use tauri::State;
 
@@ -49,6 +50,10 @@ pub(crate) fn lib_story_create(
 ) -> Result<LibStoryCreateRes, AppError> {
     let session = state.session()?;
     let res = n2_library::lib_story_create(&session.vault, req, utc_now_ms()?)?;
+    if res.reused {
+        // Giao diện có thể đã đổi ngôn ngữ từ lần tạo Truyện trống này. Lỗi ở đây không làm hỏng lượt mở lại.
+        let _ = translate_untouched_names(&session.vault, res.story_id.0);
+    }
     // Bù cả kho, vì phạm vi Thư viện cũng có thể còn thiếu.
     fill_wiki_defaults(&session.vault);
     Ok(res)

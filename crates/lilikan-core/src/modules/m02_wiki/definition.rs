@@ -14,8 +14,11 @@ use super::{
     invalid, require_scope, require_wiki_enabled,
 };
 use crate::{
-    common::{UtcMs, error::AppError},
-    foundation::n1_vault::storage::{DbFile, Vault},
+    common::{UtcMs, core_text::TextLanguage, error::AppError},
+    foundation::{
+        n1_vault::storage::{DbFile, Vault},
+        n6_framework::configuration::scope_text_language,
+    },
 };
 
 /// Kiểu giá trị trường theo `[m02.attribute]` trong danh mục.
@@ -159,11 +162,12 @@ pub(super) fn create_custom(
 fn matching_definition<'a>(
     definitions: &'a [Definition],
     suggestion: &FieldSuggestion,
+    language: TextLanguage,
 ) -> Result<Option<&'a Definition>, AppError> {
     if let Some(found) = definitions.iter().find(|d| d.code == suggestion.code) {
         return Ok(Some(found));
     }
-    let wanted = key(&suggestion.name)?;
+    let wanted = key(suggestion.name.get(language))?;
     Ok(definitions
         .iter()
         .filter(|d| key(&d.name).ok().as_ref() == Some(&wanted))
@@ -186,7 +190,8 @@ pub(super) fn create_suggested(
             .find(|field| field.code == code)
             .ok_or_else(|| invalid("suggestion"))?;
         let definitions = read_all(tx, scope, true)?;
-        if let Some(found) = matching_definition(&definitions, suggestion)? {
+        let language = scope_text_language(tx, scope)?;
+        if let Some(found) = matching_definition(&definitions, suggestion, language)? {
             return if found.hidden {
                 Err(conflict(&found.code))
             } else {
@@ -195,7 +200,7 @@ pub(super) fn create_suggested(
         }
         let definition = NewDefinition {
             code: &suggestion.code,
-            name: &suggestion.name,
+            name: suggestion.name.get(language),
             kind: ValueKind::Text,
             unit: None,
             time_varying: false,
@@ -209,27 +214,31 @@ pub(super) fn create_suggested(
     })
 }
 
+/// Gợi ý kèm tên theo ngôn ngữ của phạm vi.
+pub(super) type NamedSuggestion = (&'static FieldSuggestion, &'static str);
+
 /// Mọi trường của phạm vi, kể cả trường ẩn, và các gợi ý chưa có trường ứng với nó, trong một
 /// ảnh chụp. Mục có tính năng đang tắt thì không có gợi ý, Wiki tắt thì không có gợi ý nào.
 /// Phạm vi chưa tồn tại trả `notfound.object`.
 pub(super) fn list_with_suggestions(
     vault: &Vault,
     scope: Uuid,
-) -> Result<(Vec<Definition>, Vec<&'static FieldSuggestion>), AppError> {
+) -> Result<(Vec<Definition>, Vec<NamedSuggestion>), AppError> {
     vault.read(DbFile::Workspace, |conn| {
         let definitions = read_all(conn, scope, true)?;
         let features = match available_wiki_features(conn, scope) {
             Err(error) if error.code == "module.off" => return Ok((definitions, Vec::new())),
             result => result?,
         };
+        let language = scope_text_language(conn, scope)?;
         let mut suggestions = Vec::new();
         for field in field_suggestions()? {
             let enabled = field
                 .feature
                 .as_ref()
                 .is_none_or(|feature| features.get(feature).is_some_and(|status| status.value));
-            if enabled && matching_definition(&definitions, field)?.is_none() {
-                suggestions.push(field);
+            if enabled && matching_definition(&definitions, field, language)?.is_none() {
+                suggestions.push((field, field.name.get(language)));
             }
         }
         Ok((definitions, suggestions))

@@ -2,6 +2,7 @@
 
 mod catalog;
 mod kit;
+mod language;
 mod local;
 mod machine;
 mod module;
@@ -21,6 +22,8 @@ use uuid::Uuid;
 use crate::common::id::{LibraryId, StoryId, VolumeId};
 
 pub use kit::{CfgKitApplyReq, CfgKitApplyRes, Kit, KitAction, cfg_kit_apply};
+pub use language::interface_language;
+pub(crate) use language::scope_text_language;
 pub(in crate::foundation) use local::turn_recording_off;
 pub use local::{
     CfgLocalGetReq, CfgLocalGetRes, CfgLocalSetReq, CfgLocalSetRes, LocalSettingSource,

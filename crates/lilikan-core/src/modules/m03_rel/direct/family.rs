@@ -7,7 +7,7 @@ use super::{
 };
 use crate::{
     common::id::ChapterId,
-    contracts::{timeline::v1::TimelineProvider, wiki::v1::Gender},
+    contracts::{rel::v1::is_adoptive, timeline::v1::TimelineProvider, wiki::v1::Gender},
 };
 use std::{
     cmp::Ordering,
@@ -105,7 +105,7 @@ impl Graph {
         let mut q = tx.prepare(
             "SELECT r.relation_id,s.span_id,s.start_mode,s.start_chapter_id,s.start_scene_id,
  s.start_world_min,s.end_mode,s.end_chapter_id,s.end_scene_id,s.end_world_min,s.note,s.before_story,
- r.source_id,r.target_id,t.builtin_code='parent',coalesce(r.variant='nuôi',0)
+ r.source_id,r.target_id,t.builtin_code='parent',r.variant
  FROM rel_relations r JOIN rel_types t USING(type_id)
  JOIN objects o ON o.object_id=r.relation_id
  LEFT JOIN rel_spans s USING(context_id,relation_id)
@@ -124,7 +124,7 @@ impl Graph {
                     source: uuid(r, 12)?,
                     target: uuid(r, 13)?,
                     parent: r.get(14)?,
-                    adopted: r.get(15)?,
+                    adopted: is_adoptive(r.get::<_, Option<String>>(15)?.as_deref()),
                     spans: vec![],
                 });
             }

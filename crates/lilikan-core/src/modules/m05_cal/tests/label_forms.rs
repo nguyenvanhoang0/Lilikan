@@ -1,6 +1,7 @@
 //! Nhãn tới bậc đã biết, năm, tên bậc và dạng ngắn (phiếu P-G10).
 use super::*;
 use crate::{
+    common::core_text::TextLanguage,
     contracts::calendar::v1::LabelStyle::{self, Full, Short},
     modules::m05_cal::{
         commands::{CalConvertItem, CalConvertReq, CalConverted, cal_convert},
@@ -435,9 +436,16 @@ fn a_batch_drops_the_year_only_when_it_repeats() {
                 .unwrap()
         };
         let convert = |calendar_id, items| {
-            let results = cal_convert(vault, CalConvertReq { calendar_id, items })
-                .unwrap()
-                .results;
+            let results = cal_convert(
+                vault,
+                CalConvertReq {
+                    calendar_id,
+                    items,
+                    language_tag: None,
+                },
+            )
+            .unwrap()
+            .results;
             let text = |result| match result {
                 CalConverted::Position { label, .. } => label,
                 CalConverted::World { length_min, .. } => format!("{length_min:?}"),
@@ -538,10 +546,17 @@ fn converting_a_position_returns_its_length() {
             let items = vec![CalConvertItem::ToWorld {
                 position: position.collect(),
             }];
-            match cal_convert(vault, CalConvertReq { calendar_id, items })
-                .unwrap()
-                .results
-                .remove(0)
+            match cal_convert(
+                vault,
+                CalConvertReq {
+                    calendar_id,
+                    items,
+                    language_tag: None,
+                },
+            )
+            .unwrap()
+            .results
+            .remove(0)
             {
                 CalConverted::World { length_min, .. } => length_min,
                 _ => panic!("expected a minute"),
@@ -555,5 +570,56 @@ fn converting_a_position_returns_its_length() {
         exact.extend([("gio", 4), ("phut", 5)]);
         assert_eq!(length(&exact), None);
         assert_eq!(length(&[("nam", 5), ("ngay", 3)]), None);
+    });
+}
+
+// Nghiệm thu P-U06 ca 7: chữ lõi thêm vào nhãn theo ngôn ngữ giao diện, tên bậc và tên tháng là dữ liệu.
+#[test]
+fn added_words_follow_the_interface_language() {
+    fixture(true, |vault, s| {
+        let lunar = vault
+            .write(DbFile::Workspace, |t| Ok(add(t, s, "amduong")))
+            .unwrap();
+        let labels = |tag: Option<&str>| {
+            let items = [1_192_385., -100_000.].map(|w| short_item(w, "ngay"));
+            let req = CalConvertReq {
+                calendar_id: lunar,
+                items: items.into(),
+                language_tag: tag.map(Into::into),
+            };
+            let results = cal_convert(vault, req).unwrap().results;
+            results
+                .into_iter()
+                .map(|result| match result {
+                    CalConverted::Position { label, .. } => label,
+                    _ => panic!("expected a label"),
+                })
+                .collect::<Vec<_>>()
+        };
+        let vietnamese = ["3 tháng Tư nhuận năm 3", "20 tháng Mười năm 1 trước mốc"];
+        let english = [
+            "3 tháng Tư (leap) năm 3",
+            "20 tháng Mười năm 1 before year 1",
+        ];
+        assert_eq!(labels(None), vietnamese);
+        assert_eq!(labels(Some("en-US")), english);
+        // Không gửi thẻ thì theo thiết lập của máy.
+        vault
+            .write(DbFile::Workspace, |t| {
+                t.execute(
+                    "INSERT INTO local_settings (setting_key, value, updated_utc_ms)
+                     VALUES ('ui.lang', '\"en\"', 1)",
+                    [],
+                )?;
+                Ok(())
+            })
+            .unwrap();
+        assert_eq!(labels(None), english);
+        assert_eq!(labels(Some("vi")), vietnamese);
+
+        let mut form = LabelForm::default();
+        form.language = TextLanguage::English;
+        let (label, _) = model("chuky").label(1233. * 1440., &form).unwrap();
+        assert_eq!(label, "ngày 1,234 · Mùa Gió · tuần 177");
     });
 }

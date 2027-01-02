@@ -39,14 +39,22 @@ pub(super) fn output_directory(directory: &Path) -> Result<PathBuf, AppError> {
 }
 
 /// Tên tệp Windows an toàn: `prefix`, phần đọc được của `title`, `suffix` rồi `.md`.
-/// `prefix` và `suffix` luôn còn đủ, chỉ phần tên bị rút cho vừa đường dẫn.
+/// `prefix` và `suffix` luôn còn đủ, chỉ phần tên bị rút cho vừa đường dẫn. `unreadable` thay tên không còn
+/// chữ nào đọc được.
 pub(super) fn file_name(
     directory: &Path,
     prefix: &str,
     title: &str,
     suffix: &str,
+    unreadable: &str,
 ) -> Result<String, AppError> {
-    safe_name(directory, prefix, title, &format!("{suffix}.md"), "Chương")
+    safe_name(
+        directory,
+        prefix,
+        title,
+        &format!("{suffix}.md"),
+        unreadable,
+    )
 }
 
 /// Cùng luật làm sạch cho mọi tệp xuất. `untitled` thay tên không còn chữ nào đọc được.
@@ -341,12 +349,12 @@ mod tests {
         // Kiểm biên cắt khi chỉ còn đúng một đơn vị hoặc cạn hẳn ngân sách.
         let short_budget = PathBuf::from("a".repeat(231));
         assert_eq!(
-            file_name(&short_budget, "001-", "🙂", "").unwrap(),
+            file_name(&short_budget, "001-", "🙂", "", "Chương").unwrap(),
             "001-C.md"
         );
         let no_budget = PathBuf::from("a".repeat(232));
         assert_eq!(
-            file_name(&no_budget, "001-", "Chương", "")
+            file_name(&no_budget, "001-", "Chương", "", "Chương")
                 .unwrap_err()
                 .code,
             "input.too_large"

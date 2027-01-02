@@ -33,10 +33,13 @@ mod window_state;
 use std::{num::NonZeroUsize, path::PathBuf, time::Instant};
 
 use lilikan_core::{
-    common::error::AppError,
+    common::{
+        core_text::{ShellText, Text, TextLanguage, core_text},
+        error::AppError,
+    },
     foundation::n6_framework::diagnostics::{Recorder, RunKind},
 };
-use tauri::Manager;
+use tauri::{AppHandle, Manager, Runtime};
 use tauri_plugin_dialog::DialogExt;
 
 use crate::state::{AppState, FolderPicker, HomeFolders, SavePicker};
@@ -499,6 +502,20 @@ fn setup_desktop<R: tauri::Runtime>(
     Ok(())
 }
 
+/// Ngôn ngữ chữ của hộp Windows lúc này.
+pub(crate) fn shell_language<R: Runtime>(app: &AppHandle<R>) -> TextLanguage {
+    #[cfg(windows)]
+    let system = lilikan_webview2::display_language();
+    #[cfg(not(windows))]
+    let system = String::new();
+    app.state::<AppState>().shell_language(&system)
+}
+
+/// Một câu của hộp Windows. Bảng chữ hỏng thì để trống, hộp vẫn mở.
+fn shell_text<R: Runtime>(app: &AppHandle<R>, pick: fn(&ShellText) -> &Text) -> &'static str {
+    core_text().map_or("", |text| pick(&text.shell).get(shell_language(app)))
+}
+
 fn main() -> Result<(), AppError> {
     // Mốc đơn điệu của HP-01 lấy sớm nhất có thể trong tiến trình.
     let started = Instant::now();
@@ -524,7 +541,10 @@ fn main() -> Result<(), AppError> {
                 handle
                     .dialog()
                     .file()
-                    .add_filter("Gói Lilikan (.lilikan, .zip)", &["lilikan", "zip"])
+                    .add_filter(
+                        shell_text(&handle, |shell| &shell.package_or_zip_filter),
+                        &["lilikan", "zip"],
+                    )
                     .blocking_pick_file()
                     .and_then(|file| file.into_path().ok())
             });
@@ -545,7 +565,10 @@ fn main() -> Result<(), AppError> {
                 handle
                     .dialog()
                     .file()
-                    .add_filter("Gói Lilikan (.lilikan)", &["lilikan"])
+                    .add_filter(
+                        shell_text(&handle, |shell| &shell.package_filter),
+                        &["lilikan"],
+                    )
                     .set_file_name(suggested)
                     .blocking_save_file()
                     .and_then(|file| file.into_path().ok())

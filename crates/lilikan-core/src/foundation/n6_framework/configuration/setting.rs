@@ -21,7 +21,7 @@ use crate::{
 
 // Loại riêng: lượt hoàn tác công cụ coi mọi nội dung lạ ở `scope.level_changed` là đã chạm.
 const SETTING_CHANGED: &str = "scope.setting_changed";
-const LANG_DEFAULT: &str = "lang.default";
+pub(super) const LANG_DEFAULT: &str = "lang.default";
 pub(super) const QUOTE_STYLE: &str = "ed.quote_style";
 const FIRST_CHAPTER_NO: &str = "lib.first_chapter_no";
 /// Số đầu lớn nhất tác giả đặt được (P-G69, ca 7). 0 dành cho bộ có Chương 0.

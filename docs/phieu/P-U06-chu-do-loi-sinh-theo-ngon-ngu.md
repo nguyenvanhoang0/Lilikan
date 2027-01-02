@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Quan hệ, Wiki, Lịch, xuất tệp, màn lỗi, bộ cài.
 - **Bản sửa của** Không có. Chủ dự án chốt 2/1 10:07: giao diện tiếng Anh có trước beta.
 
-- **Làn** A · **Bước** Đợt 5 (trước beta) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 5 (trước beta) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** [P-U10](P-U10-soat-giao-dien-tieng-anh.md)
 
 ## Mục lục đọc
@@ -53,13 +53,13 @@ Chọn English, tạo Truyện tiếng Anh: loại quan hệ sẵn có là «par
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca.
+- [x] Mọi ca của Bảng ca; ca 4 chưa có hộp tạo (câu hỏi 2), ca 9 còn phần Người kiểm.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** chạy bộ cài trên Windows tiếng Anh.
 
@@ -69,4 +69,17 @@ Dịch `vi.json`.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 5/5, thêm 17 §6.10 (tạo Truyện), P-U05.
+- **Đã xong:** chữ ở một bảng `common/core_text.toml`, bộ thử giữ cột Việt khớp `danh_muc_ma.toml`, `vi.json`. Mẫu Wiki, Quan hệ, loại cảnh theo `lang.default` của Truyện; Truyện mới lấy `lang.default` từ giao diện. Truyện trống mở lại (17 §6.10) thì mẫu Wiki còn nguyên đổi chữ theo giao diện, không thêm dòng. Xuất Markdown theo ngôn ngữ từng Chương, tên gói theo Truyện, gói ngữ cảnh theo bài nguồn. `cal_convert` nhận `language_tag`. Bộ cài chọn được Việt, Anh.
+- **Ca 8:** «nuôi» và «adoptive» đều được nhận ra, vì biến thể chỉ lưu chữ, không có mã.
+- **Kiểm:** bộ kiểm ở `AGENTS.md` đạt trên Linux; `cargo clippy` cho Windows (`x86_64-pc-windows-gnu`) sạch; hai tệp câu của bộ cài biên dịch được bằng `makensis`. Ca mới đỏ trên mã cũ, trừ ca 8 mở gói (hồi quy). Ba ca P-C13 đỏ khi chạy bằng root, xanh bằng người dùng thường.
+- **Ngoài Phạm vi sửa:** `common/` (bảng chữ), `contracts/rel.rs` (nhận ra «adoptive»), `n6_framework/configuration/` (ngôn ngữ của Truyện, giao diện), `m04_tl/timeline.rs` (loại cảnh cũng gieo vào Truyện), `src-tauri` `library.rs`, `state.rs`, `webview2/`.
+- **Chữ Việt còn trong mã Rust:** luật nhận đầu đề, số đếm khi nhập Word, chữ thường (`manuscript/`); bảng xếp chữ cái (`story.rs`); lý do của lint, chú thích SQL, tệp sinh. Không câu nào hiện cho tác giả. Dữ liệu: bốn mẫu lịch (`templates.json`).
+- **Còn mở:** trang Sự cố nhận `&lang=` ở địa chỉ nhưng chưa dùng, chờ P-U05, P-U07 có câu Anh. `bo-cai.yml` chưa so dòng đầu của `English.nsh`. Hộp chọn ngôn ngữ của bộ cài: Người kiểm.
+
+**Câu hỏi cho TL:**
+
+1. `ui.lang` là «sys» hay chưa chọn thì lõi vẫn coi là tiếng Việt, vì giao diện đang là tiếng Việt và mẫu đã gieo không đổi lại được. P-U05 nối «sys» thì sửa `configuration/language.rs`, được không?
+2. Ca 4 ghi «đổi được ở hộp tạo», còn 17 §6.10 tạo Truyện ngay, không hộp. Đã theo đặc tả; đổi sau bằng `cfg_scope_set` thì mẫu đã gieo giữ chữ cũ. Có cần hộp không?
+3. Tên bậc, thứ, tháng của mẫu lịch («ngày», «Thứ Hai») nằm trong dữ liệu lịch, ngoài ca 7. Có làm bản Anh ở phiếu sau không?
+4. Thư viện không có chỗ đặt ngôn ngữ nên mẫu Dùng chung theo giao diện lúc gieo. Đúng ý không?

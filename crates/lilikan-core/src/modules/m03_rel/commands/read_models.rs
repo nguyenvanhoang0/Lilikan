@@ -1,6 +1,9 @@
 //! Lệnh đọc dựng sẵn: cây gia đình, xưng hô, cây nơi chốn, người ở một nơi.
 use super::*;
-use crate::modules::m03_rel::{family_view, kinship, occupants, place_tree};
+use crate::{
+    contracts::rel::v1::is_adoptive,
+    modules::m03_rel::{family_view, kinship, occupants, place_tree},
+};
 
 /// Yêu cầu đọc cây gia đình của một người.
 #[derive(Serialize, Deserialize, TS)]
@@ -105,7 +108,7 @@ pub fn rel_family_get(
                 },
                 source_id: names.get(r.source).profile_id,
                 target_id: names.get(r.target).profile_id,
-                adopted: parent && r.variant.as_deref() == Some("nuôi"),
+                adopted: parent && is_adoptive(r.variant.as_deref()),
                 former: edge.former,
                 certain: edge.certain,
                 spans: r.spans.into_iter().map(Into::into).collect(),
