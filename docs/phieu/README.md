@@ -588,6 +588,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-K52](P-K52-dua-timeline-doc-lap-vao-truyen.md) | «Đưa vào Truyện…»: chép cảnh ở Timeline độc lập vào một Truyện | D | Đợt 6 (sau beta) | M | Cơ chế | Cơ chế (N6), Hợp đồng, UI/UX | P-C30, P-G68 |
 | [P-K53](P-K53-thuat-ngu-di-cung-ho-so.md) | Thuật ngữ đi cùng hồ sơ: sửa ghi chú không mất Đã duyệt, đổi tên thì nhắc, tra được bằng tên bản dịch | D | Đợt 5 (10) | M | Thường | Hợp đồng, UI/UX | P-K19 |
 | [P-K54](P-K54-hoan-tac-dung-nhu-cu-o-loi.md) | Lõi: bỏ đáp án, khôi phục Chương rồi Hoàn tác thì mọi thứ đúng như cũ; ý đưa vào hồ sơ nhớ mục đã nhận | D | Đợt 4 (lõi) | M | Cơ chế | Cơ chế (N2), Hợp đồng | — |
+| [P-K55](P-K55-viec-truoc-khi-viet.md) | Truyện mới có danh sách «Trước khi viết»: mỗi dòng là một lối tắt tới đúng chỗ đặt | B | Đợt 5 | M | Thường | UI/UX | P-E82, P-F62, P-U13 |
 | [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md) | Wiki: từ điển trường trong cơ sở dữ liệu, mục con của hồ sơ, giá trị trỏ hồ sơ khác | D | Đợt 3 (7B) | M | Đầu nhóm | Cơ chế (N10, N8) | P-T04 |
 | [P-M03](P-M03-ho-17-khac-cho-loai-quan-he.md) | Quan hệ: họ 17 «Khác» cho loại quan hệ tự đặt | D | Đợt 3 (7B) | S | Cơ chế | Cơ chế (N8) | P-T04 |
 | [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md) | Wiki: gộp hồ sơ chuyển đích `ref`, xóa vĩnh viễn để dấu và việc cần xử lý | D | Đợt 3 (7B) | M | Cơ chế | Cơ chế (N10) | P-M02 |
