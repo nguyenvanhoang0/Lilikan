@@ -198,7 +198,7 @@ fn a_story_takes_over_a_shared_profile_and_gives_it_back() {
     let own = create(&a, s, "Hạnh");
     point(&a, s, &own, "Cha", &id);
     let ask = json!({"profile_id":id,"story_id":s});
-    let uses = json!({"text_links":0,"attribute_refs":1});
+    let uses = json!({"text_links":0,"attribute_refs":1,"skill_nodes":0});
     assert_eq!(a.call("wiki_profile_take_over_preview", ask), uses);
     let refused_source = json!({"profile_id":own,"story_id":story(&a)});
     let error = refused(&a, "wiki_profile_take_over_preview", refused_source);
@@ -280,4 +280,101 @@ fn a_copy_holding_a_proposition_is_not_given_back() {
         .map(|field| field["field"].clone())
         .collect();
     assert_eq!(kinds, ["relations", "propositions", "facts"]);
+}
+
+fn feature(a: &Harness, story: Uuid, key: &str) {
+    cfg_module_set(
+        &a.state().session().unwrap().vault,
+        CfgModuleSetReq {
+            op_id: OpId::new(),
+            target: ScopeTarget::Story(StoryId(story)),
+            change: ModuleChange::Feature {
+                feature_key: key.into(),
+                enabled: true.into(),
+            },
+        },
+        utc_now_ms().unwrap(),
+    )
+    .unwrap();
+}
+
+fn tree(a: &Harness, story: Uuid) -> Value {
+    feature(a, story, "wiki.stat");
+    let req = json!({"op_id":op(),"story_id":story,"name":"Võ công"});
+    a.call("rel_skill_tree_create", req)["tree_id"].clone()
+}
+
+fn skill(a: &Harness, tree: &Value, name: &str, sort: i64, profile: &Value) {
+    a.call(
+        "rel_skill_save",
+        json!({"op_id":op(),"tree_id":tree,"node_id":op(),"seen":null,
+               "fields":{"name":name,"profile_id":profile,"sort":sort}}),
+    );
+}
+
+/// Hồ sơ mở ra từ từng kỹ năng, theo thứ tự trong cây.
+fn opened(a: &Harness, tree: &Value) -> Vec<Value> {
+    a.call("rel_skill_tree_get", json!({"tree_id":tree}))["skills"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|skill| skill["profile"]["profile_id"].clone())
+        .collect()
+}
+
+// Nghiệm thu P-K41 ca 1, 2, 3, 5, 6 qua lệnh thật: Truyện chỉ dùng bản chung ở cây kỹ năng.
+#[test]
+fn skills_open_the_copy_and_return_to_the_shared_profile() {
+    let (_root, a, library, s) = shared();
+    let id = json!(create(&a, library, "Kiếm pháp Bến Gió"));
+    let (own_tree, elsewhere) = (tree(&a, s), tree(&a, story(&a)));
+    skill(&a, &own_tree, "Kiếm pháp Bến Gió", 0, &id);
+    skill(&a, &elsewhere, "Kiếm pháp Bến Gió", 0, &id);
+
+    let ask = json!({"profile_id":id,"story_id":s});
+    let uses = json!({"text_links":0,"attribute_refs":0,"skill_nodes":1});
+    assert_eq!(a.call("wiki_profile_take_over_preview", ask), uses);
+    let mut req = request(id.as_str().unwrap(), s);
+    req["take_over"] = json!(true);
+    let copy = a.call("wiki_profile_copy", req);
+    assert_eq!(copy["moved"], uses);
+    let own = &copy["profile_id"];
+    assert_eq!(opened(&a, &own_tree), std::slice::from_ref(own));
+
+    skill(&a, &own_tree, "Chiêu cuối", 1, own);
+    let back = json!({"op_id":op(),"copy_op_id":own});
+    a.call("wiki_profile_take_over_undo", back);
+    assert_eq!(opened(&a, &own_tree), [id.clone(), id.clone()]);
+    assert_eq!(opened(&a, &elsewhere), [id]);
+    assert_eq!(get(&a, own.as_str().unwrap())["archived"], true);
+}
+
+// Nghiệm thu P-K41 ca 4 qua lệnh thật: thuật ngữ của bản riêng chặn Hoàn tác và được nêu tên.
+#[test]
+fn a_copy_with_a_translated_name_is_not_given_back() {
+    let (_root, a, library, s) = shared();
+    let id = create(&a, library, "Ông Sáu");
+    a.call("wiki_profile_share", request(&id, s));
+    let mut req = request(&id, s);
+    req["take_over"] = json!(true);
+    let copy = a.call("wiki_profile_copy", req)["profile_id"].clone();
+    feature(&a, s, "lang.term");
+    let term = a.call(
+        "tr_term_save",
+        json!({"op_id":op(),"story_id":s,"term_id":null,"source_lang":"vi","target_lang":"en",
+               "source_text":"Ông Sáu","target_text":"Old Six","note":null,"profile_id":copy}),
+    )["term_id"]
+        .clone();
+    let undo = json!({"op_id":op(),"copy_op_id":copy});
+    let error = refused(&a, "wiki_profile_take_over_undo", undo.clone());
+    assert_eq!(error["code"], "conflict.state");
+    assert_eq!(
+        error["fields"],
+        json!([{"field":"terms","reason_key":"in_use"}])
+    );
+    assert_eq!(get(&a, copy.as_str().unwrap())["archived"], false);
+
+    let remove = json!({"op_id":op(),"story_id":s,"term_id":term});
+    a.call("tr_term_remove", remove);
+    a.call("wiki_profile_take_over_undo", undo);
 }

@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2027-01-02 10:12 (UTC+07:00)
 - **Ảnh hưởng đến** Mọi màn của app.
-- **Bản sửa của** Không có. Chủ dự án chốt 2/1 10:07: giao diện tiếng Anh có trước beta.
+- **Bản sửa của** Không có. Chủ dự án chốt 2/1 10:07: giao diện tiếng Anh có trước beta. Câu cho TL ở [#1983](https://github.com/nguyenvanhoang0/Lilikan/pull/1983). TL sửa 2/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1230.md). TL sửa 2/1 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1330.md).
 
 - **Làn** B · **Bước** Đợt 5 (trước beta) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-U05](P-U05-chon-ngon-ngu-giao-dien.md), [P-U06](P-U06-chu-do-loi-sinh-theo-ngon-ngu.md), [P-U07](P-U07-ban-anh-khung-va-vung-viet.md), [P-U08](P-U08-ban-anh-cai-dat-va-du-lieu.md), [P-U09](P-U09-ban-anh-wiki-quan-he-timeline.md); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
+- **Cần có trước** [P-U15](P-U15-lich-tieng-anh.md), [P-U05](P-U05-chon-ngon-ngu-giao-dien.md), [P-U06](P-U06-chu-do-loi-sinh-theo-ngon-ngu.md), [P-U07](P-U07-ban-anh-khung-va-vung-viet.md), [P-U08](P-U08-ban-anh-cai-dat-va-du-lieu.md), [P-U09](P-U09-ban-anh-wiki-quan-he-timeline.md); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
@@ -24,7 +24,7 @@ Người viết chỉ biết tiếng Anh cài app, viết, sao lưu, phục hồ
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | Mọi màn, hộp, menu, thông báo ở giao diện Anh | không còn chữ Việt, không mã khóa; một bộ thử đi hết các đường dẫn và dò chữ có dấu |
+| 1 | Mọi màn, hộp, menu, thông báo ở giao diện Anh | không còn chữ Việt, không mã khóa; hai phép thử. Một, câu Anh giống hệt câu Việt thì phải nằm trong danh sách cho phép (Timeline, Wiki, phím tắt), vì khoảng 210 câu Việt không có dấu. Hai, đi hết các đường dẫn bằng kho mẫu **toàn tiếng Anh** rồi dò chữ có dấu, để bắt chữ viết thẳng trong mã |
 | 2 | 1.100 và 1.440 px, sáu chủ đề | không tràn, không đè, không cắt mất phần quan trọng; nhãn bị rút gọn có chú giải |
 | 3 | Menu, hàng nút, tab, cột có bề rộng cố định | vừa cả hai ngôn ngữ; ưu tiên chữ ngắn hơn trước khi nới khung |
 | 4 | Số 1 và số nhiều ở mọi câu đếm | đúng |
@@ -33,6 +33,7 @@ Người viết chỉ biết tiếng Anh cài app, viết, sao lưu, phục hồ
 | 7 | Bộ Playwright chính | chạy một phần ở tiếng Anh: luồng viết, lưu lỗi, sao lưu, phục hồi, nhập gói |
 | 8 | Thiếu câu Anh ở PR sau này | CI đỏ: đổi cảnh báo của `tools/check_i18n.py` thành lỗi |
 | 9 | Bản phát hành | chọn được English; «Theo hệ thống» và lối ở màn đầu chạy thật (gỡ cả ba chốt của P-U05) |
+| 10 | Lịch ở Truyện tiếng Anh, sau [P-U15](P-U15-lich-tieng-anh.md) | soát trên màn: nhãn ngày, tên bậc, ô nhập ngày đều một thứ tiếng |
 
 ## Phạm vi sửa
 

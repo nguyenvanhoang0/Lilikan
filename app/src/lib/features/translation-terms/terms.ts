@@ -7,6 +7,8 @@ import type { TrTermRow } from "../../types/gen/TrTermRow";
 // Lệnh màn cần. Bản mẫu và app thật cùng đưa vào đây, nên màn đi chung một đường mã.
 export type TermCommands = Pick<
   AppCommands,
+  | "trTermCopy"
+  | "trTermCopyPreview"
   | "trTermList"
   | "trTermMissingList"
   | "trTermRemove"

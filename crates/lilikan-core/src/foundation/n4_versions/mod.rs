@@ -53,7 +53,7 @@ use crate::common::{
     id::{ContextId, DocId, OpId},
 };
 
-pub(super) use content::{ContentBlob, read_content};
+pub(super) use content::{ContentBlob, PackedBlob, read_content};
 pub use content::{first_lines, readable_first_lines};
 pub(super) use main_version::{
     inherited_resume_key, read_expected_tip, read_main_tip, read_version_tip,
@@ -82,7 +82,31 @@ pub(super) fn initialize(
     content: Value,
     now: UtcMs,
 ) -> Result<Revision, AppError> {
-    let blob = ContentBlob::from_content(content)?;
+    let blob = ContentBlob::from_content(content)?.pack()?;
+    start_history(tx, (context_id, doc_id, scope_id), &blob, None, now)
+}
+
+/// Tạo v1 với nội dung lấy từ tệp của tác giả. Mốc này là lần ghi nội dung (`import`), nên không
+/// bị dọn; `label` là tên của v1, bên gọi đã kiểm theo luật đặt tên.
+pub(super) fn initialize_imported(
+    tx: &Transaction<'_>,
+    context_id: ContextId,
+    doc_id: DocId,
+    scope_id: Uuid,
+    (blob, label): (&PackedBlob, &str),
+    now: UtcMs,
+) -> Result<Revision, AppError> {
+    start_history(tx, (context_id, doc_id, scope_id), blob, Some(label), now)
+}
+
+// `imported` là tên của v1 khi nội dung đến từ tệp; rỗng là bản trắng.
+fn start_history(
+    tx: &Transaction<'_>,
+    (context_id, doc_id, scope_id): (ContextId, DocId, Uuid),
+    blob: &PackedBlob,
+    imported: Option<&str>,
+    now: UtcMs,
+) -> Result<Revision, AppError> {
     let revision = Revision {
         context_id,
         doc_id,
@@ -90,25 +114,37 @@ pub(super) fn initialize(
         revision_id: Uuid::new_v4(),
         parent_revision_id: None,
         content_key: blob.key().to_owned(),
-        save_kind: "manual".to_owned(),
+        save_kind: if imported.is_some() {
+            "import"
+        } else {
+            "manual"
+        }
+        .to_owned(),
     };
     create_object(tx, revision.version_id, "doc_version", Some(scope_id), now)?;
     tx.execute(
-        "INSERT INTO doc_versions (version_id, doc_id, version_no, created_utc_ms)
-         VALUES (?1, ?2, 1, ?3)",
-        params![revision.version_id.as_bytes(), doc_id.to_bytes(), now],
+        "INSERT INTO doc_versions (version_id, doc_id, version_no, label, created_utc_ms)
+         VALUES (?1, ?2, 1, ?3, ?4)",
+        params![
+            revision.version_id.as_bytes(),
+            doc_id.to_bytes(),
+            imported,
+            now
+        ],
     )?;
     blob.store(tx)?;
-    insert_revision(tx, &revision, false, now)?;
+    insert_revision(tx, &revision, imported.is_some(), now)?;
     insert_tip(tx, &revision)?;
     tx.execute(
-        "INSERT INTO doc_heads (context_id, doc_id, main_version_id, working_revision_id)
-         VALUES (?1, ?2, ?3, ?4)",
+        "INSERT INTO doc_heads (context_id, doc_id, main_version_id, working_revision_id,
+                                last_content_write_utc_ms)
+         VALUES (?1, ?2, ?3, ?4, ?5)",
         params![
             context_id.to_bytes(),
             doc_id.to_bytes(),
             revision.version_id.as_bytes(),
             revision.revision_id.as_bytes(),
+            imported.map(|_| now),
         ],
     )?;
     Ok(revision)

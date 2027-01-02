@@ -2,7 +2,7 @@
 use crate::state::{AppState, utc_now_ms};
 use lilikan_core::{
     common::error::AppError,
-    contracts::profile_merge::ProfileMergeHook,
+    contracts::profile_merge::{ProfileMergeHook, ProfileTakeOverHook},
     foundation::n1_vault::storage::DbFile,
     modules::{
         m01_idea::{read_idea_text, read_seen_idea_text},
@@ -18,10 +18,11 @@ use lilikan_core::{
                 WikiProfileTypesSetRes, WikiProfileVolumeSetReq, WikiProfileVolumeSetRes,
             },
         },
-        m03_rel::RelationMerge,
+        m03_rel::{RelationMerge, SkillTakeOver},
         m04_tl::TimelineReadProvider,
         m06_prop::PropositionMerge,
         m07_facts::FactsMerge,
+        m10_tr::TermTakeOver,
     },
 };
 use tauri::State;
@@ -32,6 +33,9 @@ const MERGE: &[&dyn ProfileMergeHook] = &[
     &PropositionMerge,
     &FactsMerge(&TimelineReadProvider, &WikiReadProvider),
 ];
+
+/// Phần của các mô-đun khi bản riêng thay hồ sơ Dùng chung. Xem trước, sao chép và Hoàn tác dùng chung.
+const TAKE_OVER: &[&dyn ProfileTakeOverHook] = &[&SkillTakeOver, &TermTakeOver];
 
 #[tauri::command]
 pub(crate) fn wiki_profile_create(
@@ -174,7 +178,7 @@ pub(crate) fn wiki_profile_copy(
     state: State<'_, AppState>,
     req: commands::WikiProfileCopyReq,
 ) -> Result<commands::WikiProfileCopyRes, AppError> {
-    commands::wiki_profile_copy(&state.session()?.vault, req, utc_now_ms()?)
+    commands::wiki_profile_copy(&state.session()?.vault, req, utc_now_ms()?, TAKE_OVER)
 }
 
 #[tauri::command]
@@ -182,7 +186,7 @@ pub(crate) fn wiki_profile_take_over_preview(
     state: State<'_, AppState>,
     req: commands::WikiProfileTakeOverPreviewReq,
 ) -> Result<commands::WikiProfileTakeOverPreviewRes, AppError> {
-    commands::wiki_profile_take_over_preview(&state.session()?.vault, req)
+    commands::wiki_profile_take_over_preview(&state.session()?.vault, req, TAKE_OVER)
 }
 
 #[tauri::command]
@@ -190,7 +194,13 @@ pub(crate) fn wiki_profile_take_over_undo(
     state: State<'_, AppState>,
     req: commands::WikiProfileTakeOverUndoReq,
 ) -> Result<commands::WikiProfileTakeOverUndoRes, AppError> {
-    commands::wiki_profile_take_over_undo(&state.session()?.vault, req, utc_now_ms()?, MERGE)
+    commands::wiki_profile_take_over_undo(
+        &state.session()?.vault,
+        req,
+        utc_now_ms()?,
+        MERGE,
+        TAKE_OVER,
+    )
 }
 
 #[tauri::command]

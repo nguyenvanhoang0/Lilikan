@@ -18,9 +18,9 @@
 | 3 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 20–60 | 20–60 | 164 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 40–75 | 40–75 | 243 |
 | 5 | `crates/lilikan-core/src/foundation/n3_editor/word_count.rs` | dòng 1–85 | 1–85 | 380 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/manuscript/words.rs` | dòng 1–80 | 1–80 | 305 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/manuscript/words.rs` | dòng 1–80 | 1–80 | 276 |
 | 7 | `app/src/lib/features/scene-forms/last-scenes.ts` | dòng 1–39 | 1–39 | 193 |
-| 8 | `crates/lilikan-core/src/modules/m10_tr/terms.rs` | dòng 235–245 | 235–245 | 43 |
+| 8 | `crates/lilikan-core/src/modules/m10_tr/terms.rs` | dòng 235–245 | 235–245 | 54 |
 | 9 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 224–466 | 224–466 | 1.082 |
 
 ## Mục tiêu

@@ -28,6 +28,7 @@
     currentKey: string | null;
     onswitchturn: (turnId: string, on: boolean) => void;
     onremoveturn: (turnId: string) => void;
+    onplace?: (turnId: string) => void;
     add: Snippet;
   }
 
@@ -40,6 +41,7 @@
     currentKey,
     onswitchturn,
     onremoveturn,
+    onplace,
     add,
   }: Props = $props();
 
@@ -115,6 +117,21 @@
                 <li class="statement">{statementText(board, statement)}</li>
               {/each}
             </ul>
+            {#if onplace}
+              <button
+                type="button"
+                class="place"
+                data-move-turn
+                disabled={!writable}
+                onclick={() => onplace(turn.turn_id)}
+              >
+                {t(
+                  column.scene?.whole
+                    ? "propositions.place.pick_scene"
+                    : "propositions.place.move",
+                )}
+              </button>
+            {/if}
           </div>
           {#if proposition.removable.includes(turn.turn_id)}
             <button
@@ -138,6 +155,10 @@
 
 <style>
   section {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-block-size: 0;
     min-inline-size: 0;
     padding-inline-start: var(--space-4);
     border-inline-start: var(--border-width) solid var(--color-line);
@@ -172,7 +193,8 @@
   }
 
   ol {
-    max-block-size: 65vh;
+    flex: 1;
+    min-block-size: 0;
     margin-block-start: var(--space-2);
     overflow: auto;
   }
@@ -238,6 +260,26 @@
   .statement {
     background: var(--color-bg);
     font-weight: var(--font-weight-medium);
+  }
+
+  .place {
+    align-self: flex-start;
+    min-block-size: var(--space-5);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-accent);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .place:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .place:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
   }
 
   .remove {

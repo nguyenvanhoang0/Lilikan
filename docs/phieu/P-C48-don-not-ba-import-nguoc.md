@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 13:37 (UTC+07:00)
 - **Ảnh hưởng đến** bộ kiểm ranh giới, Soạn thảo, Phiên bản. Tác giả không thấy khác.
-- **Bản sửa của** Không có. Câu 1, 2 ở Bàn giao của [#1715](https://github.com/nguyenvanhoang0/Lilikan/pull/1715) ([P-C43](P-C43-bo-kiem-ranh-gioi-chan-that.md)). [kiểm định mã nguồn 2/1 9:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/0948.md), mục 2. Ca 5 từ báo cáo duyệt [#1734](https://github.com/nguyenvanhoang0/Lilikan/pull/1734), [#1923](https://github.com/nguyenvanhoang0/Lilikan/pull/1923).
+- **Bản sửa của** Không có. Câu 1, 2 ở Bàn giao của [#1715](https://github.com/nguyenvanhoang0/Lilikan/pull/1715) ([P-C43](P-C43-bo-kiem-ranh-gioi-chan-that.md)). [kiểm định mã nguồn 2/1 9:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/0948.md), mục 2. Ca 5 từ báo cáo duyệt [#1734](https://github.com/nguyenvanhoang0/Lilikan/pull/1734), [#1923](https://github.com/nguyenvanhoang0/Lilikan/pull/1923). [kiểm định mã nguồn 2/1 11:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/1148.md), mục 1. Ca 7 từ job đỏ của đợt [#2011](https://github.com/nguyenvanhoang0/Lilikan/pull/2011).
 
 - **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** S · **Hạng** Thẳng · **Dấu** — · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-F46](P-F46-cot-phien-ban-luot-hai.md) đã gộp #1678) ([P-C43](P-C43-bo-kiem-ranh-gioi-chan-that.md) đã gộp #1715); **Mở khóa** —
@@ -28,10 +28,12 @@
 | 3 | Mục lục đọc của phiếu khác trỏ vào đoạn vừa dời | sửa đúng dòng đó, kể tên ở Bàn giao |
 | 4 | Ba nơi còn tự viết vòng đọc hết Kệ Truyện: `settings/RecordingSettings.svelte` (`load`), `wiki-browse/new-profile.ts` (`readShelf`), `bridge/tauri-search.ts` (`readShelf`); hai nơi đầu không bỏ Truyện trùng | gọi `readShelfStories`; hàm chung trả thêm `library_context_id` cho Tìm kiếm |
 | 5 | Hai ca thử chập chờn: `pages_12` (so số câu SQL của 1 hàng và 200 hàng, P-G72) và `the_fallback_exit_reports_a_hung_save` (đòi ít nhất 150 ms ngay sau khi ngủ 150 ms) | không phụ thuộc đồng hồ hay việc nền; chạy lặp 30 lần đều đạt |
+| 6 | So sánh hai bản có một đoạn rất dài, như chữ dán vào không tách đoạn: `changedWords` (`versions/compare.ts`) lập bảng bằng tích số tiếng của hai bản, 12.000 tiếng mất 1,6 giây và 576 MB | có trần số ô, khai ở `tham_so_mac_dinh.toml` (phiếu cho phép); vượt thì không tô từng tiếng, như khi hai bản khác gần hết. Ca thử với đoạn 20.000 tiếng |
+| 7 | `src/app/draft-move.test.js` đỏ bảy ca trên Windows với `ERR_OUTDATED_OPTIMIZED_DEP`: nhiều tệp thử Node dựng Vite cùng lúc trên một thư mục `.vite/deps_ssr` | tệp thử Node không dựng pre-bundle, hoặc mỗi tệp một `cacheDir`; đặt ở **một** hàm dựng chung cho mọi tệp, kể tên các tệp đổi; xóa `.vite` rồi chạy lặp 20 lần đều đạt |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/studio-tabs/`, `app/src/lib/features/versions/`, `app/src/lib/text/`, `app/src/lib/workspace/`, chỗ import ba tệp đó; ba tệp ở ca 4; hai tệp thử ở ca 5; `crates/lilikan-core/src/foundation/` và `src-tauri/src/` (hai hàm ở ca 2); `tools/check_boundaries.py` (bỏ ngoại lệ); Mục lục đọc ở `docs/phieu/` (ca 3).
+các tệp `*.test.js` dựng Vite trong `app/src/` và một hàm chung ở `app/tests/support/` (ca 7); `app/src/lib/features/studio-tabs/`, `app/src/lib/features/versions/`, `app/src/lib/text/`, `app/src/lib/workspace/`, chỗ import ba tệp đó; ba tệp ở ca 4; hai tệp thử ở ca 5; `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (ca 6); `crates/lilikan-core/src/foundation/` và `src-tauri/src/` (hai hàm ở ca 2); `tools/check_boundaries.py` (bỏ ngoại lệ); Mục lục đọc ở `docs/phieu/` (ca 3).
 
 ## Hợp đồng
 

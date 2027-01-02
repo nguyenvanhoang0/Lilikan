@@ -53,6 +53,7 @@ impl VolumeScenes {
             op_id: OpId::new(),
             object_id: self.volume.0,
             undo_of_op_id: Some(restored),
+            hide_turns: None,
         };
         vault_archive(vault, &Editor::new(vault.clone()), request, NOW, HOOKS, &[]).unwrap();
         assert_eq!(self.lifecycle(), "archived");

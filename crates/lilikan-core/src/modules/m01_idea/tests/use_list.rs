@@ -196,6 +196,7 @@ fn keeps_archived_and_purged_targets_without_a_way_in() {
             volume_id: volume,
             context_id: None,
             mode: Some(VolumeDeleteMode::Archive),
+            hide_turns: None,
         },
         NOW,
         &[&IdeaVolumeLifecycle],
