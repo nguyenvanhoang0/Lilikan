@@ -286,13 +286,13 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-276 | 🟡 | Bảng lệnh và Mở nhanh | Menu nguồn sai: «Tìm và thay · Thêm» mà Soạn thảo không có menu «Thêm»; nên thêm vào P-F05 | TL nhận: P-F05 |
 | HD-277 | 🟡 | Bảng lệnh và Mở nhanh | Chuột đứng yên và dòng đang chọn cùng một nền: hai dòng sáng như nhau; nên sửa thiết kế | đã sửa 01/01 (P-F70) |
 | HD-278 | 🟡 | Bảng lệnh và Mở nhanh | «Mở Hồ sơ mới» gõ «tạo hồ sơ» không ra; «Xuất Markdown…» và «Mở Xuất Markdown» gần trùng tên | đã sửa 01/01 (P-F70) |
-| HD-279 | 🟠 | Kiểm tra trong lúc viết (mẫu) | Bấm dòng chỉ tới chỗ đầu, không sang được chỗ kế («Hạnh × 8» chỉ thấy bốn); #1497 cũng vậy | TL nhận: P-F79 |
-| HD-280 | 🟠 | Kiểm tra trong lúc viết (mẫu) | Cột thật (#1497) bỏ «Dự kiến … tiếng» và lối sang Cần xử lý vì phiếu không nêu nguồn; chưa phiếu nào nhận | TL nhận: P-F79 |
+| HD-279 | 🟠 | Kiểm tra trong lúc viết (mẫu) | Bấm dòng chỉ tới chỗ đầu, không sang được chỗ kế («Hạnh × 8» chỉ thấy bốn); #1497 cũng vậy | đã sửa 02/01 (P-F79) |
+| HD-280 | 🟠 | Kiểm tra trong lúc viết (mẫu) | Cột thật (#1497) bỏ «Dự kiến … tiếng» và lối sang Cần xử lý vì phiếu không nêu nguồn; chưa phiếu nào nhận | một nửa 02/01 (P-F79): có «Dự kiến»; dòng «việc ở Cần xử lý» còn thiếu, không phiếu nào nhận, nên thêm ca vào P-F67 |
 | HD-281 | 🟠 | Kiểm tra trong lúc viết (mẫu) | «Mở thành khung phụ» (A1.2 #115) chưa phiếu nào nhận; P-E49 chưa kể Kiểm tra | TL nhận: P-E49 |
-| HD-282 | 🟡 | Kiểm tra trong lúc viết (mẫu) | Không thấy dòng nào đang được tô; #1497 có `aria-pressed` nhưng không có kiểu hiện | TL nhận: P-F79 |
-| HD-283 | 🟡 | Kiểm tra trong lúc viết (mẫu) | Hàng hồ sơ: chấm một màu, không nói đoạn nào | TL nhận: P-F79 |
-| HD-284 | 🟡 | Kiểm tra trong lúc viết (mẫu) | Viền nút chỉ 1,27 đến 1,61 : 1; Tương phản cao mất thanh tiến độ và chấm | TL nhận: P-F79 |
-| HD-285 | 🟡 | Kiểm tra trong lúc viết (mẫu) | Tên dòng 12,5 px gần bằng dòng phụ 12 px; thiết kế 13,5 px | TL nhận: P-F79 |
+| HD-282 | 🟡 | Kiểm tra trong lúc viết (mẫu) | Không thấy dòng nào đang được tô; #1497 có `aria-pressed` nhưng không có kiểu hiện | đã sửa 02/01 (P-F79) |
+| HD-283 | 🟡 | Kiểm tra trong lúc viết (mẫu) | Hàng hồ sơ: chấm một màu, không nói đoạn nào | một nửa 02/01 (P-F79): có số đoạn; màu chấm còn thiếu, nên thêm vào P-F42 |
+| HD-284 | 🟡 | Kiểm tra trong lúc viết (mẫu) | Viền nút chỉ 1,27 đến 1,61 : 1; Tương phản cao mất thanh tiến độ và chấm | đã sửa 02/01 (P-F79) |
+| HD-285 | 🟡 | Kiểm tra trong lúc viết (mẫu) | Tên dòng 12,5 px gần bằng dòng phụ 12 px; thiết kế 13,5 px | đã sửa 02/01 (P-F79) |
 | HD-286 | 🟠 | Đối chiếu bản dịch (mẫu) | Danh sách ngôn ngữ ghi tên bản ngữ («日本語»): gõ «Nhật», «Tiếng Anh» không ra; màn Thuật ngữ ghi tên tiếng Việt | TL nhận: P-F58 |
 | HD-287 | 🟠 | Đối chiếu bản dịch (mẫu) | Hộp chọn: tên phiên bản bị cắt từ tên bản dịch khoảng 32 ký tự, mất hẳn ở 37; hai bản cùng ngôn ngữ giống hệt nhau | TL nhận: P-F58 |
 | HD-288 | 🟠 | Đối chiếu bản dịch (mẫu) | Hộp chọn bày mọi bản thảo chưa liên kết (30 bản cuộn 2.850 px); trái P-F58 dòng 45, phiếu chưa nói hộp đổi thế nào | TL nhận: P-F58 |
@@ -452,10 +452,10 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-442 | 🟠 | Bảng lệnh và Mở nhanh | Hồ sơ đã có tag (P-F17) nhưng gõ «#» luôn báo «Không có kết quả khớp»; chưa phiếu nào nhận | TL nhận: P-F94 |
 | HD-443 | 🟠 | Bảng lệnh và Mở nhanh | «hiển thị trang», «phông», «chính tả» (Cài đặt › Soạn thảo) và «kiểm tra» (cột Kiểm tra) không ra gì; nên vào P-F94, thêm Kiểm tra vào A24 | TL nhận: P-F94 |
 | HD-444 | 🟡 | Bảng lệnh và Mở nhanh | Kho chỉ đọc: «Tạo hồ sơ Wiki» vẫn sáng, Enter tới trang có ô tên đã khóa | TL nhận: P-F94 |
-| HD-445 | 🟠 | Kiểm tra trong lúc viết | Cửa sổ lớn: bấm một dòng thì cửa sổ đóng, trang không tô, không cuộn, focus về `body`; #1724 cũng vậy, nên vào P-F79 | TL nhận: P-F79 (hàng 18); phiếu ghi đã xong, lượt sau xem lại |
-| HD-446 | 🟠 | Kiểm tra trong lúc viết | «Bỏ qua» lỗi khi đã cuộn xuống: thẻ lỗi ở trên khung nhìn, không có thông báo nổi; cùng loại HD-247, nên vào P-F79 | TL nhận: P-F79 (hàng 19); phiếu ghi đã xong, lượt sau xem lại |
-| HD-447 | 🟡 | Kiểm tra trong lúc viết | Kho chỉ đọc: «Sắp xếp và ẩn» vẫn bấm được rồi hiện thẻ đỏ không lý do, không đóng được; nên vào P-F79 | TL nhận: P-F79 (hàng 20); phiếu ghi đã xong, lượt sau xem lại |
-| HD-448 | 🟡 | Kiểm tra trong lúc viết | Đọc tên Wiki lỗi: mục biến mất không lời, thẻ lỗi dính sát nút; đọc điều đã bỏ qua lỗi: mất cả Lượng chữ; nên vào P-F79 | TL nhận: P-F79 (hàng 21); phiếu ghi đã xong, lượt sau xem lại |
+| HD-445 | 🟠 | Kiểm tra trong lúc viết | Cửa sổ lớn: bấm một dòng thì cửa sổ đóng, trang không tô, không cuộn, focus về `body`; #1724 cũng vậy, nên vào P-F79 | đã sửa 02/01 (P-F79) |
+| HD-446 | 🟠 | Kiểm tra trong lúc viết | «Bỏ qua» lỗi khi đã cuộn xuống: thẻ lỗi ở trên khung nhìn, không có thông báo nổi; cùng loại HD-247, nên vào P-F79 | đã sửa 02/01 (P-F79) |
+| HD-447 | 🟡 | Kiểm tra trong lúc viết | Kho chỉ đọc: «Sắp xếp và ẩn» vẫn bấm được rồi hiện thẻ đỏ không lý do, không đóng được; nên vào P-F79 | đã sửa 02/01 (P-F79) |
+| HD-448 | 🟡 | Kiểm tra trong lúc viết | Đọc tên Wiki lỗi: mục biến mất không lời, thẻ lỗi dính sát nút; đọc điều đã bỏ qua lỗi: mất cả Lượng chữ; nên vào P-F79 | đã sửa 02/01 (P-F79) |
 | HD-449 | 🟠 | Thành phần chung | Khung danh sách (`ListReader`): đang tìm mà mục đang xem không khớp thì trang đọc và nút vẫn thuộc mục cũ; nên vào P-F67 | TL nhận: P-F67 |
 | HD-450 | 🟡 | Thành phần chung | Khung danh sách, Tương phản cao: chấm «Xong nháp», «Đang viết», «Chưa viết» cùng là vòng tròn rỗng; nên vào P-F42 | TL nhận: P-F67 |
 | HD-451 | 🟡 | Thành phần chung | Khung danh sách: vùng hẹp không giới hạn 720 px (dòng rộng tới 832 px); ô tìm thiếu kính lúp; nên vào P-F67 | TL nhận: P-F67 |
@@ -555,7 +555,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-545 | 🟡 | Nhập gói, Xuất Markdown | «Xuất gói Truyện»: khối không có ô chọn Truyện, phải lên biểu mẫu Xuất Markdown; từ Cài đặt thì đứng sẵn ở Truyện đầu kệ; nên sửa thiết kế B4 | TL nhận: P-C54 (hàng 2) |
 | HD-546 | 🟡 | Nhập gói, Xuất Markdown | Danh sách gói ghi «9:05 ngày 28/12/2026», bước sau ghi «28/12/2026 09:05»; tên gói 12 px; 30 gói không có ô lọc; nên vào P-C50 | TL nhận: P-C54 (hàng 3) |
 | HD-547 | 🟡 | Nhập gói, Xuất Markdown | Cột «Khác nhau»: «22:40» rớt xuống dòng riêng ở 1.440 và 1.920 px khi mốc có năm, khó so hai giờ | TL nhận: P-C54 (hàng 4) |
-| HD-548 | 🔴 | Bảng lệnh và Mở nhanh | Đang viết Truyện này, «Mục tiêu viết…» ở Bảng lệnh hoặc ⋯ lại đặt, sửa, bỏ mục tiêu của Truyện khác đang có tab Hành trình viết; hộp không ghi tên Truyện; chưa phiếu nào nhận | mở |
-| HD-549 | 🟠 | Bảng lệnh và Mở nhanh | «phục hồi», «khôi phục», «chuyển kho», «xuất gói» không ra gì, A21 ghi cả ba việc có lối ở Bảng lệnh; nên vào P-F94 | mở |
-| HD-550 | 🟡 | Bảng lệnh và Mở nhanh | Lệnh bố cục: cửa sổ hẹp thì chọn xong không đổi, không nói gì, trong khi menu ghi «Cần cửa sổ rộng hơn»; hai tên khác menu nên gõ không ra; nên vào P-F94, sửa tên ở A24, L3 | mở |
-| HD-551 | 🟡 | Bảng lệnh và Mở nhanh | «Mục tiêu viết…» ghi nguồn «Các màn» dù nằm ở ⋯ tài liệu; menu «Thêm» nay tên «Định dạng khác», P-F94 hàng 13 còn ghi tên cũ | mở |
+| HD-548 | 🔴 | Bảng lệnh và Mở nhanh | Đang viết Truyện này, «Mục tiêu viết…» ở Bảng lệnh hoặc ⋯ lại đặt, sửa, bỏ mục tiêu của Truyện khác đang có tab Hành trình viết; hộp không ghi tên Truyện; chưa phiếu nào nhận | TL nhận: P-U13 |
+| HD-549 | 🟠 | Bảng lệnh và Mở nhanh | «phục hồi», «khôi phục», «chuyển kho», «xuất gói» không ra gì, A21 ghi cả ba việc có lối ở Bảng lệnh; nên vào P-F94 | TL nhận: P-F94 (hàng 14b) |
+| HD-550 | 🟡 | Bảng lệnh và Mở nhanh | Lệnh bố cục: cửa sổ hẹp thì chọn xong không đổi, không nói gì, trong khi menu ghi «Cần cửa sổ rộng hơn»; hai tên khác menu nên gõ không ra; nên vào P-F94, sửa tên ở A24, L3 | TL nhận: P-F94 (hàng 14c) |
+| HD-551 | 🟡 | Bảng lệnh và Mở nhanh | «Mục tiêu viết…» ghi nguồn «Các màn» dù nằm ở ⋯ tài liệu; menu «Thêm» nay tên «Định dạng khác», P-F94 hàng 13 còn ghi tên cũ | TL nhận: P-F94 (hàng 14d) |
+| HD-552 | 🟡 | Kiểm tra trong lúc viết | «Thu gọn» mục dài: cả mục trôi lên trên, nút đang giữ focus ở y 46, ngoài vùng cuộn (từ y 96); nên vào P-C50 cạnh hàng 25 | mở |
+| HD-553 | 🟡 | Kiểm tra trong lúc viết | Hồ sơ chưa gắn nhãn: dòng phụ ghi «· đoạn 1–15», thừa dấu chấm ở đầu; nên vào P-C50 cạnh hàng 25 | mở |
+| HD-554 | 🟡 | Kiểm tra trong lúc viết | Tương phản cao: dòng chỉ có một chỗ đang tô trông y như không tô; nên vào P-C50 hàng 24 | mở |
+| HD-555 | 🟡 | Kiểm tra trong lúc viết | Kho bị khóa: thẻ lỗi chỉ có «Thử lại», không có «Mở lại kho»; cùng loại HD-523, nên vào P-G68 hàng 12 | mở |
