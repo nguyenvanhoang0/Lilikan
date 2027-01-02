@@ -192,6 +192,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         timeline::tl_timeline_list,
         timeline::tl_chapter_scenes_get,
         timeline::tl_narrative_list,
+        timeline::tl_last_scenes,
         timeline::tl_scene_create,
         timeline::tl_scene_create_from_text,
         timeline::tl_scene_update,

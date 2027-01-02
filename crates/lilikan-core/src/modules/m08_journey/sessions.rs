@@ -1,6 +1,9 @@
 //! Đọc phiên viết N6: phiên đã khép và phiên đang mở, từng bài trong phiên, phiên gần nhất ngoài kỳ.
 
-use std::{cmp::Reverse, collections::HashMap};
+use std::{
+    cmp::Reverse,
+    collections::{HashMap, HashSet},
+};
 
 use rusqlite::{Connection, OptionalExtension, Row, params};
 use uuid::Uuid;
@@ -14,7 +17,11 @@ use crate::{
     foundation::n1_vault::storage::DbFile,
 };
 
-use super::{Journey, OutputScope, optional_uuid_column, output::docs_json, uuid_column};
+use super::{
+    Journey, OutputScope, optional_uuid_column,
+    output::{PLACE_DOCS, WRITTEN_AS_DRAFT, docs_json},
+    uuid_column,
+};
 
 /// Đích tác giả đã làm trong phiên, đọc từ dấu N6 đã ghi.
 #[derive(Debug, PartialEq, Eq)]
@@ -82,37 +89,52 @@ pub struct SessionReport {
     pub nearest_after_day: Option<String>,
 }
 
-/// Điều kiện phiên `s` có sửa bài trong phạm vi; ?4 là ID phạm vi, ?5 là Doc của Quyển. Phiên nào cũng có
-/// một lượt sửa ở nơi bắt đầu, nên nơi đó xét trước, đủ cho cả dòng đếm cũ chưa ghi phạm vi; các nơi khác
-/// xét ở dòng đếm.
+/// Điều kiện phiên `s` có sửa bài trong phạm vi; ?4 là ID phạm vi, ?5 là Doc của nơi đọc (xem `OutputPlace`).
+/// Phiên nào cũng có một lượt sửa ở nơi bắt đầu, nên nơi đó xét trước, đủ cho cả dòng đếm cũ chưa ghi phạm vi;
+/// các nơi khác xét ở dòng đếm.
 fn edited_in(scope: OutputScope) -> String {
-    let (started, counted) = match scope {
-        OutputScope::All => return "1".into(),
+    // N6 cộng tổng ngày cùng giao dịch với dòng đếm, nên quanh ngày không có tổng của phạm vi thì khỏi dò
+    // dòng đếm. Lấy dư hai ngày như Sản lượng; CASE giữ đúng thứ tự xét. Tổng của bản thảo độc lập giữ ID bài ở
+    // `scope_id`, nên phiên chỉ viết ở bản thảo nay thuộc Truyện không bị sót.
+    let edited = |started: &str, totalled: &str, counted: &str| {
+        format!(
+            "({started} OR CASE WHEN EXISTS (
+                     SELECT 1 FROM act_daily_totals
+                     WHERE day BETWEEN date(s.local_day, '-2 days') AND date(s.local_day, '+2 days')
+                       AND {totalled})
+                 THEN EXISTS (
+                     SELECT 1 FROM act_counts AS c WHERE c.session_id = s.session_id AND {counted}) END)"
+        )
+    };
+    match scope {
+        OutputScope::All => "1".into(),
         OutputScope::Volume(_) => {
             // Chỉ dòng đếm biết Doc. Quyển không có phiên quanh kỳ, vì đã xong từ lâu hay chưa viết bao giờ,
             // phải dò xa trong nhật ký; Quyết định TL 31/12 nhận tới 400 ms để khỏi thêm chỉ mục.
-            let docs = "doc_id IN (SELECT unhex(value) FROM json_each(?5))";
-            return format!(
-                "(s.{docs} OR EXISTS (
-                     SELECT 1 FROM act_counts WHERE session_id = s.session_id AND {docs}))"
-            );
+            format!(
+                "(s.doc_id IN {PLACE_DOCS} OR EXISTS (
+                     SELECT 1 FROM act_counts
+                     WHERE session_id = s.session_id AND doc_id IN {PLACE_DOCS}))"
+            )
         }
-        OutputScope::Story(_) => ("s.scope_id = ?4", "scope_kind = 'story' AND scope_id = ?4"),
-        OutputScope::Standalone => (
-            "s.scope_id IS NULL AND s.doc_id IS NOT NULL",
-            "scope_kind = 'standalone'",
+        OutputScope::Story(_) => {
+            let own = "scope_kind = 'story' AND scope_id = ?4";
+            format!(
+                "({} OR {})",
+                edited("s.scope_id = ?4", own, own),
+                edited(
+                    &format!("(s.scope_id IS NULL AND s.doc_id IN {PLACE_DOCS})"),
+                    &format!("scope_kind = 'standalone' AND scope_id IN {PLACE_DOCS}"),
+                    &format!("{WRITTEN_AS_DRAFT} AND c.doc_id IN {PLACE_DOCS}"),
+                )
+            )
+        }
+        OutputScope::Standalone => edited(
+            &format!("(s.scope_id IS NULL AND s.doc_id NOT IN {PLACE_DOCS})"),
+            &format!("scope_kind = 'standalone' AND scope_id NOT IN {PLACE_DOCS}"),
+            &format!("{WRITTEN_AS_DRAFT} AND c.doc_id NOT IN {PLACE_DOCS}"),
         ),
-    };
-    // N6 cộng tổng ngày cùng giao dịch với dòng đếm, nên quanh ngày không có tổng của phạm vi thì khỏi dò
-    // dòng đếm. Lấy dư hai ngày như Sản lượng; CASE giữ đúng thứ tự xét.
-    format!(
-        "({started} OR CASE WHEN EXISTS (
-                 SELECT 1 FROM act_daily_totals
-                 WHERE day BETWEEN date(s.local_day, '-2 days') AND date(s.local_day, '+2 days')
-                   AND {counted})
-             THEN EXISTS (
-                 SELECT 1 FROM act_counts WHERE session_id = s.session_id AND {counted}) END)"
-    )
+    }
 }
 
 // Phiên của kỳ cho hai câu đọc chi tiết, chưa lọc phạm vi.
@@ -128,7 +150,8 @@ struct SpentTime {
 
 impl Journey<'_> {
     /// Đọc phiên bắt đầu trong khoảng ngày YYYY-MM-DD gồm cả hai đầu và có sửa bài trong phạm vi, kể cả
-    /// phiên đang mở. Không khép phiên, không ghi gì. Quyển lấy theo nơi Doc đang thuộc lúc đọc.
+    /// phiên đang mở. Không khép phiên, không ghi gì. Quyển lấy theo nơi Doc đang thuộc lúc đọc; bài viết lúc
+    /// còn là bản thảo độc lập cũng vậy, tính cho Truyện đang giữ nó.
     ///
     /// Trả `input.invalid` cho ngày sai, `notfound.object` khi không còn Quyển.
     pub fn list_sessions(
@@ -137,11 +160,11 @@ impl Journey<'_> {
         through_day: &str,
         scope: OutputScope,
     ) -> Result<SessionReport, AppError> {
-        let volume_docs = self.output_place(scope)?.docs;
+        let place_docs = self.output_place(scope)?.docs;
         let mut report = self.vault.read(DbFile::Journal, |conn| {
             super::goals::validate_day(conn, from_day, "from_day")?;
             super::goals::validate_day(conn, through_day, "through_day")?;
-            self.read_sessions(conn, (from_day, through_day), scope, &volume_docs)
+            self.read_sessions(conn, (from_day, through_day), scope, &place_docs)
         })?;
         self.read_target_availability(&mut report.sessions)?;
         Ok(report)
@@ -158,15 +181,15 @@ impl Journey<'_> {
         conn: &Connection,
         (from_day, through_day): (&str, &str),
         scope: OutputScope,
-        volume_docs: &[Uuid],
+        place_docs: &[Uuid],
     ) -> Result<SessionReport, AppError> {
         let (kind, id) = scope.parts();
-        if matches!(scope, OutputScope::Volume(_)) && volume_docs.is_empty() {
+        if matches!(scope, OutputScope::Volume(_)) && place_docs.is_empty() {
             return Ok(SessionReport::default());
         }
-        let docs = docs_json(volume_docs)?;
+        let docs = docs_json(place_docs)?;
         let open = self.reads_open_sessions();
-        // ?1, ?2 hai đầu kỳ; ?3, ?4 loại và ID phạm vi; ?5 Doc của Quyển; ?6 có đọc phiên chưa khép không.
+        // ?1, ?2 hai đầu kỳ; ?3, ?4 loại và ID phạm vi; ?5 Doc của nơi đọc; ?6 có đọc phiên chưa khép không.
         let params = params![from_day, through_day, kind, id, docs, open];
         let listed = format!(
             "s.session_kind = 'writing' AND (s.ended_utc_ms IS NOT NULL OR ?6) AND {}",
@@ -203,8 +226,9 @@ impl Journey<'_> {
                 .collect();
             read_docs(conn, (from_day, through_day), &rows, &mut sessions)?;
             let spent = read_spent_time(conn, (from_day, through_day), &rows)?;
+            let place_docs = place_docs.iter().copied().collect();
             for (session, spent) in sessions.iter_mut().zip(spent) {
-                session.apply_spent_time(&spent, scope, volume_docs);
+                session.apply_spent_time(&spent, scope, &place_docs);
             }
             // Xem lại lúc đang viết một Quyển đã xong không phải dò cả phần nhật ký về sau.
             return Ok(SessionReport {
@@ -260,7 +284,12 @@ impl Journey<'_> {
 impl WritingSession {
     /// Điền thời lượng từ quãng chi tiết và xếp lại các bài. Quãng chỉ dùng được khi cộng lại đúng tổng
     /// của phiên: hết hạn giữ, kể cả mới dọn một ngày, thì thiếu; phiên bị ngắt không có tổng để so.
-    fn apply_spent_time(&mut self, spent: &[SpentTime], scope: OutputScope, volume_docs: &[Uuid]) {
+    fn apply_spent_time(
+        &mut self,
+        spent: &[SpentTime],
+        scope: OutputScope,
+        place_docs: &HashSet<Uuid>,
+    ) {
         let sum = |keep: &dyn Fn(&SpentTime) -> bool| -> i64 {
             spent
                 .iter()
@@ -279,17 +308,34 @@ impl WritingSession {
         }
         self.docs
             .sort_unstable_by_key(|doc| (Reverse((doc.active_ms, doc.words)), doc.doc_id));
+        let in_place = |doc: DocId| place_docs.contains(&doc.0);
+        // Phần viết lúc còn là bản thảo độc lập ở bài nay thuộc Truyện, chỉ biết khi còn đủ quãng.
+        let moved =
+            complete.then(|| sum(&|part| part.story.is_none() && part.doc.is_some_and(in_place)));
         self.active_ms = match scope {
             OutputScope::All => self.total_active_ms,
-            OutputScope::Volume(_) => complete
-                .then(|| sum(&|part| part.doc.is_some_and(|doc| volume_docs.contains(&doc.0)))),
-            OutputScope::Story(story) if self.open => Some(sum(&|part| part.story == Some(story))),
-            OutputScope::Standalone if self.open => {
-                Some(sum(&|part| part.story.is_none() && part.doc.is_some()))
+            OutputScope::Volume(_) => complete.then(|| sum(&|part| part.doc.is_some_and(in_place))),
+            OutputScope::Story(story) if self.open => {
+                Some(sum(&|part| part.story == Some(story)) + moved.unwrap_or_default())
             }
-            OutputScope::Story(_) | OutputScope::Standalone => {
-                self.total_active_ms.and(self.active_ms)
-            }
+            OutputScope::Standalone if self.open => Some(sum(&|part| {
+                part.story.is_none() && part.doc.is_some_and(|doc| !in_place(doc))
+            })),
+            OutputScope::Story(_) => self.total_active_ms.and(self.active_ms).and_then(|own| {
+                let has_moved = self
+                    .docs
+                    .iter()
+                    .any(|doc| doc.story_id.is_none() && in_place(doc.doc_id));
+                match moved {
+                    Some(moved) => Some(own + moved),
+                    // Giữ số của Truyện khi có; chỉ viết ở bản thảo mà hết quãng thì trống, không ghi 0.
+                    None => (own > 0 || !has_moved).then_some(own),
+                }
+            }),
+            OutputScope::Standalone => self
+                .total_active_ms
+                .and(self.active_ms)
+                .map(|all| all - moved.unwrap_or_default()),
         };
     }
 }

@@ -222,12 +222,9 @@ pub(super) fn validate(
         return Ok(None);
     }
     let mut periods = HashMap::new();
-    let mut q = tx.prepare(
-        "SELECT relation_id, span_id, start_mode, start_chapter_id, start_scene_id,
-            start_world_min, end_mode, end_chapter_id, end_scene_id, end_world_min, note,
-            before_story
-            FROM rel_spans WHERE context_id=?1",
-    )?;
+    let mut q = tx.prepare(&format!(
+        "SELECT relation_id, {SPAN_COLUMNS} FROM rel_spans s WHERE context_id=?1"
+    ))?;
     for item in q.query_map([r.context.as_bytes()], |row| {
         Ok((uuid(row, 0)?, read_span(row)?))
     })? {

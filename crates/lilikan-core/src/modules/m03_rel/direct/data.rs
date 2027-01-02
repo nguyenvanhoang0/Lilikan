@@ -18,7 +18,13 @@ fn bound(row: &Row, i: usize) -> rusqlite::Result<Bound> {
     })
 }
 
-/// Đọc khoảng ở cột 1–11, theo đúng thứ tự cột của `load_spans`.
+/// Cột của `rel_spans s` theo đúng thứ tự [`read_span`] đọc. Câu nào cũng để ID quan hệ ở cột 0, rồi tới
+/// hằng này; cột riêng đặt sau, từ cột 12. ID quan hệ không nằm ở đây vì câu `LEFT JOIN` phải lấy của `r`.
+pub(super) const SPAN_COLUMNS: &str = "s.span_id, s.start_mode, s.start_chapter_id, s.start_scene_id, \
+    s.start_world_min, s.end_mode, s.end_chapter_id, s.end_scene_id, s.end_world_min, s.note, \
+    s.before_story";
+
+/// Đọc khoảng ở cột 1–11, chọn bằng [`SPAN_COLUMNS`].
 pub(super) fn read_span(row: &Row) -> rusqlite::Result<Span> {
     Span::from_parts(
         uuid(row, 1)?,
@@ -98,11 +104,9 @@ pub(super) fn load(c: &Connection, context: Uuid, id: Uuid) -> Result<Relation, 
 
 pub(super) fn load_spans(c: &Connection, context: Uuid, id: Uuid) -> Result<Vec<Span>, AppError> {
     let key = [context.as_bytes(), id.as_bytes()];
-    Ok(c.prepare_cached(
-        "SELECT relation_id, span_id, start_mode, start_chapter_id, start_scene_id,
-            start_world_min, end_mode, end_chapter_id, end_scene_id, end_world_min, note,
-            before_story FROM rel_spans WHERE context_id=?1 AND relation_id=?2 ORDER BY rowid",
-    )?
+    Ok(c.prepare_cached(&format!(
+        "SELECT relation_id, {SPAN_COLUMNS} FROM rel_spans s WHERE context_id=?1 AND relation_id=?2 ORDER BY rowid"
+    ))?
     .query_map(key, read_span)?
     .collect::<rusqlite::Result<_>>()?)
 }
@@ -114,9 +118,7 @@ pub(super) fn load_spans_by(
     params: impl rusqlite::Params,
 ) -> Result<std::collections::HashMap<Uuid, Vec<Span>>, AppError> {
     let mut q = c.prepare(&format!(
-        "SELECT relation_id, span_id, start_mode, start_chapter_id, start_scene_id,
-            start_world_min, end_mode, end_chapter_id, end_scene_id, end_world_min, note,
-            before_story FROM rel_spans WHERE context_id=?1 AND {within} ORDER BY rowid"
+        "SELECT relation_id, {SPAN_COLUMNS} FROM rel_spans s WHERE context_id=?1 AND {within} ORDER BY rowid"
     ))?;
     lists::group_spans(q.query_map(params, lists::keyed_span)?)
 }

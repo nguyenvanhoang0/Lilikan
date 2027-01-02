@@ -8,7 +8,7 @@
   import { showToast } from "../../shell/toast";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
   import type { TlTimelineAllListRes } from "../../types/gen/TlTimelineAllListRes";
-  import { lastEvents, lastStoryScenes, type LastScene } from "./last-scenes";
+  import { LAST_SCENES, lastEvents, type LastScene } from "./last-scenes";
   import type { TimelineItem, TimelineWrite } from "./scenes";
   import TimelineList from "./TimelineList.svelte";
 
@@ -39,11 +39,15 @@
   }: TimelineItem): Promise<readonly LastScene[]> {
     const row = data?.timelines.find((r) => r.timeline_id === timeline_id);
     if (!row) return [];
-    return row.story_id === null
-      ? lastEvents(
-          await app.tlViewGet({ context_id: row.context_id, timeline_id }),
-        )
-      : lastStoryScenes(await app.tlNarrativeList({ story_id: row.story_id }));
+    const { context_id, story_id } = row;
+    if (story_id === null)
+      return lastEvents(await app.tlViewGet({ context_id, timeline_id }));
+    const { scenes } = await app.tlLastScenes({
+      context_id,
+      story_id,
+      limit: LAST_SCENES,
+    });
+    return scenes;
   }
 
   // Lượt đọc sau thắng: kết quả về muộn của lượt cũ không đè danh sách vừa có thêm Timeline.

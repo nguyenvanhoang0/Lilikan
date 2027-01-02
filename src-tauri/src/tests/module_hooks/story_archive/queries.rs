@@ -269,6 +269,11 @@ fn requests(f: &Shelf) -> Vec<(&'static str, WhenStored, Value)> {
         ),
         ("tl_narrative_list", Refuses, json!({"story_id":s})),
         (
+            "tl_last_scenes",
+            Refuses,
+            at(json!({"story_id":s,"limit":3})),
+        ),
+        (
             "rel_type_list",
             Reads,
             json!({"story_id":s,"include_removed":false}),

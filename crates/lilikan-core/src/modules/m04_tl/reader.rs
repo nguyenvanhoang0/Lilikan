@@ -11,7 +11,7 @@ use crate::{
     contracts::timeline::v1::*,
     foundation::n3_editor::{DocTarget, anchor},
 };
-use rusqlite::{Connection, Transaction, params};
+use rusqlite::{Connection, Row, Transaction, params};
 use std::collections::{HashMap, HashSet, hash_map::Entry};
 use uuid::Uuid;
 
@@ -256,6 +256,18 @@ pub(super) fn narrative(
     narrative_rows(tx, q)?.units(tx, context, None, &mut Orders::new())
 }
 
+/// Vòng đời của mục đang dùng, và của mục còn chỗ trong mạch kể cả khi ở Lưu trữ.
+const IN_USE: &str = "'active'";
+const KEPT: &str = "'active', 'archived'";
+
+/// Chương `c`, chỗ `p`, Quyển `v` và hai đối tượng `o`, `vo` đều có vòng đời thuộc `lifecycles`.
+fn chapter_shown(lifecycles: &str) -> String {
+    format!(
+        "c.detached = 0 AND o.lifecycle IN ({lifecycles}) AND o.presence = 'present'
+         AND (p.volume_id IS NULL OR (v.detached = 0 AND vo.lifecycle IN ({lifecycles}) AND vo.presence = 'present'))"
+    )
+}
+
 pub(super) fn narrative_rows(
     tx: &Connection,
     q: NarrativeUnitsRequest,
@@ -271,17 +283,17 @@ fn read_rows(
 ) -> Result<NarrativeRows, AppError> {
     breakpoint!("m4.narrative.read");
     // Giữ cả vị trí bị ẩn để kiểm cận theo tư cách thành viên nhánh.
-    let mut stmt = tx.prepare(
+    let mut stmt = tx.prepare(&format!(
         "SELECT p.chapter_id,
-         c.detached = 0 AND o.lifecycle IN ('active', 'archived') AND o.presence = 'present'
-         AND (p.volume_id IS NULL OR (v.detached = 0 AND vo.lifecycle IN ('active', 'archived') AND vo.presence = 'present')),
+         {},
          o.lifecycle = 'archived' OR coalesce(vo.lifecycle = 'archived', 0)
          FROM chapter_placements p JOIN chapters c ON c.chapter_id = p.chapter_id
          JOIN objects o ON o.object_id = p.chapter_id
          LEFT JOIN volumes v ON v.volume_id = p.volume_id
          LEFT JOIN objects vo ON vo.object_id = p.volume_id
          WHERE p.context_id = ?1 ORDER BY p.sort_key, p.chapter_id",
-    )?;
+        chapter_shown(KEPT)
+    ))?;
     let chapters = stmt
         .query_map([q.context_id.to_bytes()], |r| {
             let (placed, archived): (bool, bool) = (r.get(1)?, r.get(2)?);
@@ -320,46 +332,21 @@ fn read_rows(
         visible.iter().map(|&id| (id, Vec::new())).collect();
     let mut tail = Vec::new();
 
-    // Chọn phần trước khi nối với Chương để không biến cảnh của Chương bị ẩn thành cảnh dự kiến.
-    let mut stmt = tx.prepare(
-        "WITH prose AS (
-             SELECT scene_id, prose_anchor_id, row_number() OVER (PARTITION BY scene_id ORDER BY part_order, scene_part_id) AS n
-             FROM tl_scene_parts WHERE context_id = ?1 AND prose_anchor_id IS NOT NULL)
-         SELECT s.scene_id, s.plan_sort_key, d.chapter_id, d.position, d.doc_id,
-         b.attachment_code, b.start_paragraph_id, b.start_offset, o.lifecycle = 'archived'
-         FROM tl_scenes s JOIN objects o ON o.object_id = s.scene_id
-         LEFT JOIN prose p ON p.scene_id = s.scene_id AND p.n = 1
-         LEFT JOIN text_anchors a ON a.anchor_id = p.prose_anchor_id
-         LEFT JOIN anchor_revisions b ON b.anchor_id = a.anchor_id AND b.binding_no = a.current_binding_no
-         LEFT JOIN chapter_docs d ON d.context_id = s.context_id AND d.doc_id = a.doc_id AND d.role_code IN ('main', 'part')
-         WHERE s.context_id = ?1 AND s.planning_code != 'cut' AND o.presence = 'present'
-           AND (o.lifecycle = 'active' OR (?2 AND o.lifecycle = 'archived'))",
-    )?;
-    let mut rows = stmt.query(params![q.context_id.to_bytes(), keep_archived])?;
+    let lifecycles = if keep_archived { KEPT } else { IN_USE };
+    let mut stmt = tx.prepare(&scenes_sql(lifecycles, "1"))?;
+    let mut rows = stmt.query([q.context_id.to_bytes()])?;
     while let Some(r) = rows.next()? {
-        let scene = Uuid::from_bytes(r.get(0)?);
-        let key: String = r.get(1)?;
-        let scene_archived: bool = r.get(8)?;
-        let Some(chapter) = r.get::<_, Option<[u8; 16]>>(2)?.map(ChapterId::from_bytes) else {
+        let Some(chapter) = scene_chapter(r)? else {
             // Cảnh dự kiến ở Lưu trữ chưa có chỗ nào trong bản văn để giữ.
-            if q.from_chapter_id.is_none() && q.to_chapter_id.is_none() && !scene_archived {
-                tail.push((key, scene));
+            if q.from_chapter_id.is_none() && q.to_chapter_id.is_none() && !r.get::<_, bool>(8)? {
+                tail.push((r.get(1)?, Uuid::from_bytes(r.get(0)?)));
             }
             continue;
         };
         let Some(list) = grouped.get_mut(&chapter) else {
             continue;
         };
-        list.push(NarrativeSceneRow {
-            scene,
-            archived: scene_archived,
-            key,
-            position: r.get(3)?,
-            doc: DocId::from_bytes(r.get(4)?),
-            attachment: r.get(5)?,
-            paragraph: r.get(6)?,
-            offset: r.get(7)?,
-        });
+        list.push(NarrativeSceneRow::read(r)?);
     }
     for rows in grouped.values_mut() {
         rows.sort_unstable();
@@ -447,25 +434,7 @@ impl NarrativeRows {
         chapter: ChapterId,
         orders: &mut Orders,
     ) -> Result<Vec<PlacedScene>, AppError> {
-        let rows = &self.groups[&chapter];
-        if let [row] = rows.as_slice() {
-            return Ok(vec![PlacedScene {
-                scene: row.scene,
-                lost: row.attachment == "lost",
-            }]);
-        }
-        let mut ordered = Vec::with_capacity(rows.len());
-        for row in rows {
-            ordered.push((row.locate(tx, context_id, orders)?, &row.key, row.scene));
-        }
-        ordered.sort_unstable();
-        Ok(ordered
-            .into_iter()
-            .map(|(position, _, scene)| PlacedScene {
-                scene,
-                lost: position == Position::Lost,
-            })
-            .collect())
+        place(tx, context_id, &self.groups[&chapter], orders)
     }
 
     // Hàng đọc kèm Lưu trữ. Mục ở Lưu trữ mang chỉ số của đơn vị còn lại ngay sau nó.
@@ -544,7 +513,174 @@ impl NarrativeRows {
     }
 }
 
+fn place(
+    tx: &Connection,
+    context_id: ContextId,
+    rows: &[NarrativeSceneRow],
+    orders: &mut Orders,
+) -> Result<Vec<PlacedScene>, AppError> {
+    if let [row] = rows {
+        return Ok(vec![PlacedScene {
+            scene: row.scene,
+            lost: row.attachment == "lost",
+        }]);
+    }
+    let mut ordered = Vec::with_capacity(rows.len());
+    for row in rows {
+        ordered.push((row.locate(tx, context_id, orders)?, &row.key, row.scene));
+    }
+    ordered.sort_unstable();
+    Ok(ordered
+        .into_iter()
+        .map(|(position, _, scene)| PlacedScene {
+            scene,
+            lost: position == Position::Lost,
+        })
+        .collect())
+}
+
+/// Cảnh của một Chương đang dùng, cùng luật và thứ tự với [`NarrativeRows::placed`], chỉ dò các cảnh có phần
+/// ở bản văn của Chương đó.
+fn chapter_scenes(
+    tx: &Connection,
+    context_id: ContextId,
+    chapter: ChapterId,
+) -> Result<Vec<PlacedScene>, AppError> {
+    // `CROSS JOIN` giữ thứ tự dò từ Chương ra: bản văn, neo, phần của cảnh.
+    let mut stmt = tx.prepare_cached(&scenes_sql(
+        IN_USE,
+        "s.scene_id IN (
+             SELECT part.scene_id FROM chapter_docs cd
+             CROSS JOIN text_anchors ta ON ta.doc_id = cd.doc_id
+             CROSS JOIN tl_scene_parts part ON part.prose_anchor_id = ta.anchor_id
+             WHERE cd.context_id = ?1 AND cd.chapter_id = ?2 AND part.context_id = ?1)",
+    ))?;
+    let mut found = stmt.query(params![context_id.to_bytes(), chapter.to_bytes()])?;
+    let mut rows = Vec::new();
+    while let Some(r) = found.next()? {
+        // Cảnh có phần ở đây nhưng phần đầu tiên ở Chương khác thì thuộc Chương kia.
+        if scene_chapter(r)? == Some(chapter) {
+            rows.push(NarrativeSceneRow::read(r)?);
+        }
+    }
+    place(tx, context_id, &rows, &mut Orders::new())
+}
+
+/// Tối đa `limit` cảnh cuối đã có bản văn, cảnh sau cùng đứng đầu: Chương, thứ tự từ 1 trong Chương, cảnh.
+pub(super) fn last_written_scenes(
+    tx: &Connection,
+    context_id: ContextId,
+    limit: usize,
+) -> Result<Vec<(ChapterId, usize, Uuid)>, AppError> {
+    // Một câu đi ngược các Chương và chỉ trả Chương có cảnh, nên hàng nghìn Chương cuối chưa chia cảnh vẫn
+    // nhanh. `LIMIT -1` giữ thứ tự của câu trong, `CROSS JOIN` giữ thứ tự dò, nhờ đó dừng được giữa chừng.
+    let mut stmt = tx.prepare_cached(&format!(
+        "SELECT p.chapter_id
+         FROM (SELECT chapter_id, volume_id FROM chapter_placements WHERE context_id = ?1
+               ORDER BY sort_key DESC, chapter_id DESC LIMIT -1) p
+         CROSS JOIN chapter_docs cd ON cd.context_id = ?1 AND cd.chapter_id = p.chapter_id
+         CROSS JOIN text_anchors ta ON ta.doc_id = cd.doc_id
+         CROSS JOIN tl_scene_parts part ON part.prose_anchor_id = ta.anchor_id
+         CROSS JOIN chapters c ON c.chapter_id = p.chapter_id
+         CROSS JOIN objects o ON o.object_id = p.chapter_id
+         LEFT JOIN volumes v ON v.volume_id = p.volume_id
+         LEFT JOIN objects vo ON vo.object_id = p.volume_id
+         WHERE part.context_id = ?1 AND {}",
+        chapter_shown(IN_USE)
+    ))?;
+    let mut rows = stmt.query([context_id.to_bytes()])?;
+    let mut previous = None;
+    let mut scenes = Vec::with_capacity(limit);
+    while scenes.len() < limit
+        && let Some(row) = rows.next()?
+    {
+        let chapter = ChapterId::from_bytes(row.get(0)?);
+        if previous.replace(chapter) != Some(chapter) {
+            let placed = chapter_scenes(tx, context_id, chapter)?;
+            let last = (1..).zip(&placed).collect::<Vec<_>>().into_iter().rev();
+            scenes.extend(
+                last.take(limit - scenes.len())
+                    .map(|(order, scene)| (chapter, order, scene.scene)),
+            );
+        }
+    }
+    Ok(scenes)
+}
+
+/// Tối đa `limit` cảnh dự kiến cuối, theo Quyển rồi thứ tự dự kiến, Chưa phân bổ ở cuối; kèm tên.
+pub(super) fn last_planned_scenes(
+    tx: &Connection,
+    context_id: ContextId,
+    limit: usize,
+) -> Result<Vec<(Uuid, String)>, AppError> {
+    // Xếp trước, xét từng cảnh sau: đủ thì dừng, không dò bản văn của mọi cảnh.
+    let mut ordered = tx.prepare_cached(
+        "SELECT s.scene_id, s.title FROM tl_scenes s
+         LEFT JOIN volumes v ON v.volume_id = s.volume_id
+         WHERE s.context_id = ?1
+         ORDER BY s.volume_id IS NULL DESC, v.sort_key DESC, v.volume_id DESC,
+                  s.plan_sort_key DESC, s.scene_id DESC",
+    )?;
+    let mut current = tx.prepare_cached(&scenes_sql(IN_USE, "s.scene_id = ?2"))?;
+    let mut rows = ordered.query([context_id.to_bytes()])?;
+    let mut scenes = Vec::with_capacity(limit);
+    while scenes.len() < limit
+        && let Some(row) = rows.next()?
+    {
+        let id: [u8; 16] = row.get(0)?;
+        let chapter = current
+            .query_row(params![context_id.to_bytes(), id], scene_chapter)
+            .optional()?;
+        // Không có hàng là cảnh đã cắt hay ở Lưu trữ.
+        if chapter == Some(None) {
+            scenes.push((Uuid::from_bytes(id), row.get(1)?));
+        }
+    }
+    scenes.reverse();
+    Ok(scenes)
+}
+
+/// Cảnh có vòng đời thuộc `lifecycles` trong ngữ cảnh `?1` kèm Chương của phần bản văn đầu tiên, trống là cảnh
+/// dự kiến. `within` là điều kiện thêm do mã này dựng.
+fn scenes_sql(lifecycles: &str, within: &str) -> String {
+    // Chọn phần trước khi nối với Chương để không biến cảnh của Chương bị ẩn thành cảnh dự kiến.
+    format!(
+        "SELECT s.scene_id, s.plan_sort_key, d.chapter_id, d.position, d.doc_id,
+         b.attachment_code, b.start_paragraph_id, b.start_offset, o.lifecycle = 'archived'
+         FROM tl_scenes s JOIN objects o ON o.object_id = s.scene_id
+         LEFT JOIN tl_scene_parts p ON p.context_id = s.context_id AND p.scene_part_id = (
+             SELECT scene_part_id FROM tl_scene_parts
+             WHERE context_id = s.context_id AND scene_id = s.scene_id AND prose_anchor_id IS NOT NULL
+             ORDER BY part_order, scene_part_id LIMIT 1)
+         LEFT JOIN text_anchors a ON a.anchor_id = p.prose_anchor_id
+         LEFT JOIN anchor_revisions b ON b.anchor_id = a.anchor_id AND b.binding_no = a.current_binding_no
+         LEFT JOIN chapter_docs d ON d.context_id = s.context_id AND d.doc_id = a.doc_id AND d.role_code IN ('main', 'part')
+         WHERE s.context_id = ?1 AND s.planning_code != 'cut' AND o.lifecycle IN ({lifecycles}) AND o.presence = 'present'
+           AND {within}"
+    )
+}
+
+fn scene_chapter(row: &Row<'_>) -> rusqlite::Result<Option<ChapterId>> {
+    Ok(row
+        .get::<_, Option<[u8; 16]>>(2)?
+        .map(ChapterId::from_bytes))
+}
+
 impl NarrativeSceneRow {
+    /// Hàng của [`scenes_sql`] có Chương.
+    fn read(row: &Row<'_>) -> rusqlite::Result<Self> {
+        Ok(Self {
+            scene: Uuid::from_bytes(row.get(0)?),
+            archived: row.get(8)?,
+            key: row.get(1)?,
+            position: row.get(3)?,
+            doc: DocId::from_bytes(row.get(4)?),
+            attachment: row.get(5)?,
+            paragraph: row.get(6)?,
+            offset: row.get(7)?,
+        })
+    }
+
     fn locate(
         &self,
         tx: &Connection,

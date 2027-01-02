@@ -111,6 +111,7 @@ type Commands = Pick<
   | "tlViewGet"
   | "tlChapterScenesGet"
   | "tlNarrativeList"
+  | "tlLastScenes"
   | "tlSceneCreate"
   | "tlSceneCreateFromText"
   | "tlSceneUpdate"
@@ -172,6 +173,9 @@ const BUILTIN_TYPES: readonly TlSceneType[] = [
 
 const targetId = (target: TlArcTarget): string =>
   "scene" in target ? target.scene : target.chapter;
+
+// Như `MAX_SCENES` của `tl_last_scenes` ở lõi.
+const MAX_LAST_SCENES = 20;
 
 export function sampleTimelines(source: TimelineSource): Commands & {
   readonly writtenIn: (
@@ -400,6 +404,24 @@ export function sampleTimelines(source: TimelineSource): Commands & {
     tlChapterScenesGet: ({ context_id, chapter_id }) =>
       source.read(() => chapterScenes(context_id, chapter_id)),
     tlNarrativeList: ({ story_id }) => source.read(() => narrative(story_id)),
+    tlLastScenes: ({ context_id, story_id, limit }) =>
+      source.read(() => {
+        if (limit < 1 || limit > MAX_LAST_SCENES) fail("input.invalid");
+        if (source.narrative(story_id)?.context_id !== context_id)
+          fail("notfound.object");
+        const { chapters, planned } = narrative(story_id);
+        const written = chapters.flatMap(({ scenes }) => scenes);
+        const scenes = written.length
+          ? written
+          : planned.map((scene) => ({ ...scene, number: null }));
+        return {
+          scenes: scenes.slice(-limit).map(({ scene_id, title, number }) => ({
+            scene_id,
+            title,
+            number,
+          })),
+        };
+      }),
     // Như lõi: nhận ra lượt gửi lại trước khi so bản, rồi mới kiểm bản và hai biên.
     tlSceneCreateFromText: async (req) =>
       source

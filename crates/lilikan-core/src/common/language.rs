@@ -10,6 +10,11 @@ fn primary(tag: &str) -> &str {
     tag.split('-').next().unwrap_or(tag)
 }
 
+/// Phần đầu của thẻ, viết thường, bỏ khoảng trắng hai bên, để lưu và so bằng `==` như [`same_language`].
+pub(crate) fn primary_language(tag: &str) -> String {
+    primary(tag.trim()).to_lowercase()
+}
+
 /// Biểu thức SQL cho phần đầu của thẻ, để so bằng `=` như [`same_language`]. `tag` là tên cột, tham số
 /// hay biểu thức cố định trong mã, không phải dữ liệu.
 pub(crate) fn primary_sql(tag: &str) -> String {
@@ -49,6 +54,20 @@ mod tests {
                 .query_row(&sql, [left, right], |row| row.get(0))
                 .unwrap();
             assert_eq!(in_sql, same, "SQL {left} {right}");
+        }
+    }
+
+    // Nghiệm thu P-C44 ca 9: bảng thuật ngữ lưu cặp theo phần đầu này.
+    #[test]
+    fn primary_language_ignores_region_case_and_outer_spaces() {
+        for (tag, primary) in [
+            ("vi", "vi"),
+            ("vi-VN", "vi"),
+            (" vi ", "vi"),
+            (" EN-us", "en"),
+            ("", ""),
+        ] {
+            assert_eq!(primary_language(tag), primary, "{tag:?}");
         }
     }
 

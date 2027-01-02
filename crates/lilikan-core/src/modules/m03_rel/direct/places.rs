@@ -2,6 +2,7 @@
 use super::{
     AppError, Bound, Uuid,
     coverage::{Coverage, coverage},
+    data::SPAN_COLUMNS,
     invalid, read_span, uuid,
 };
 use crate::{common::id::ChapterId, contracts::wiki::v1::*};
@@ -175,17 +176,16 @@ impl View {
             redirects.insert(id, current);
             Ok(current)
         };
-        let mut q = tx.prepare(
-            "SELECT r.relation_id,s.span_id,s.start_mode,s.start_chapter_id,s.start_scene_id,
-             s.start_world_min,s.end_mode,s.end_chapter_id,s.end_scene_id,s.end_world_min,s.note,s.before_story,
+        let mut q = tx.prepare(&format!(
+            "SELECT r.relation_id, {SPAN_COLUMNS},
              r.source_id,r.target_id,t.builtin_code,r.created_utc_ms
              FROM rel_relations r JOIN rel_types t USING(type_id)
              JOIN objects o ON o.object_id=r.relation_id
              LEFT JOIN rel_spans s USING(context_id,relation_id)
              WHERE r.context_id=?1 AND o.lifecycle='active' AND o.presence='present'
              AND (t.builtin_code IN ('inside','adjacent') OR (?2 AND t.builtin_code IN ('stay','located')))
-             ORDER BY r.created_utc_ms,r.relation_id",
-        )?;
+             ORDER BY r.created_utc_ms,r.relation_id"
+        ))?;
         let mut rows = q.query(rusqlite::params![context.as_bytes(), !places_only])?;
         let mut candidates: HashMap<Uuid, Vec<Edge>> = HashMap::new();
         // Gom các khoảng của cùng một quan hệ trước khi xét ưu tiên giữa các cạnh.

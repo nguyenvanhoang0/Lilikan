@@ -10,6 +10,7 @@ use crate::{
     common::{
         error::{AppError, FieldError},
         id::{OpId, StoryId},
+        language::primary_language,
     },
     contracts::wiki::v1::{
         Lifecycle, NameRole, ProfileCard, ProfileGetRequest, ProfileListItem, ProfilePage,
@@ -94,8 +95,8 @@ pub struct TrTermPair {
 impl TrTermPair {
     pub(super) fn normalized(source: &str, target: &str) -> Self {
         Self {
-            source_lang: base_language(source),
-            target_lang: base_language(target),
+            source_lang: primary_language(source),
+            target_lang: primary_language(target),
         }
     }
 
@@ -236,12 +237,6 @@ pub struct TrTermMissingListRes {
     pub profiles: Vec<TrTermMissingProfile>,
     /// Số hồ sơ thiếu tên, kể cả phần vượt giới hạn một lượt.
     pub total: u32,
-}
-
-/// «vi-VN» và «vi» là một ngôn ngữ trong bảng thuật ngữ, như lúc gắn nguồn bản dịch.
-fn base_language(tag: &str) -> String {
-    let tag = tag.trim();
-    tag.split('-').next().unwrap_or(tag).to_lowercase()
 }
 
 pub(super) fn term_enabled(db: &Connection, story: StoryId) -> Result<bool, AppError> {
@@ -609,7 +604,7 @@ pub(super) fn profile_cards(
 fn translated_names(card: &ProfileCard, language: &str) -> Vec<String> {
     card.names
         .iter()
-        .filter(|n| n.role == NameRole::Translated && base_language(&n.language_tag) == language)
+        .filter(|n| n.role == NameRole::Translated && primary_language(&n.language_tag) == language)
         .map(|n| n.text.clone())
         .collect()
 }

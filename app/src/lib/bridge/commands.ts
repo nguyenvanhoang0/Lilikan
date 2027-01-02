@@ -125,6 +125,7 @@ import {
   propTurnRemove,
   propTurnRestore,
   tlNarrativeList,
+  tlLastScenes,
   tlSceneCreate,
   tlSceneCreateFromText,
   tlSceneUpdate,
@@ -340,6 +341,7 @@ export interface WritingCommands {
   readonly propTurnRemove: typeof propTurnRemove;
   readonly propTurnRestore: typeof propTurnRestore;
   readonly tlNarrativeList: typeof tlNarrativeList;
+  readonly tlLastScenes: typeof tlLastScenes;
   readonly tlSceneCreate: typeof tlSceneCreate;
   readonly tlSceneCreateFromText: typeof tlSceneCreateFromText;
   readonly tlSceneUpdate: typeof tlSceneUpdate;
@@ -550,6 +552,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   propTurnRemove,
   propTurnRestore,
   tlNarrativeList,
+  tlLastScenes,
   tlSceneCreate,
   tlSceneCreateFromText,
   tlSceneUpdate,

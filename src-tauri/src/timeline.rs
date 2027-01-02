@@ -13,11 +13,12 @@ use lilikan_core::{
         self, TlArcArchiveReq, TlArcArchiveRes, TlArcCreateReq, TlArcCreateRes, TlArcMemberAddReq,
         TlArcMemberAddRes, TlArcMemberRemoveReq, TlArcMemberRemoveRes, TlArcRestoreReq,
         TlArcRestoreRes, TlArcSaveReq, TlArcSaveRes, TlArcUpdateReq, TlArcUpdateRes,
-        TlNarrativeListReq, TlNarrativeListRes, TlSceneArchiveReq, TlSceneArchiveRes,
-        TlSceneCreateReq, TlSceneCreateRes, TlSceneMoveReq, TlSceneMoveRes, TlSceneRestoreReq,
-        TlSceneRestoreRes, TlSceneUpdateReq, TlSceneUpdateRes, TlTimelineAllListReq,
-        TlTimelineAllListRes, TlTimelineCreateReq, TlTimelineCreateRes, TlTimelineListReq,
-        TlTimelineListRes, TlTimelineRenameReq, TlTimelineRenameRes, TlViewGetReq, TlViewGetRes,
+        TlLastScenesReq, TlLastScenesRes, TlNarrativeListReq, TlNarrativeListRes,
+        TlSceneArchiveReq, TlSceneArchiveRes, TlSceneCreateReq, TlSceneCreateRes, TlSceneMoveReq,
+        TlSceneMoveRes, TlSceneRestoreReq, TlSceneRestoreRes, TlSceneUpdateReq, TlSceneUpdateRes,
+        TlTimelineAllListReq, TlTimelineAllListRes, TlTimelineCreateReq, TlTimelineCreateRes,
+        TlTimelineListReq, TlTimelineListRes, TlTimelineRenameReq, TlTimelineRenameRes,
+        TlViewGetReq, TlViewGetRes,
     },
 };
 use tauri::State;
@@ -52,6 +53,15 @@ pub(crate) fn tl_narrative_list(
     req: TlNarrativeListReq,
 ) -> Result<TlNarrativeListRes, AppError> {
     commands::tl_narrative_list(&state.session()?.vault, req)
+}
+
+// Trang đọc gọi mỗi lần đổi dòng, nên chạy ngoài luồng cửa sổ (P-G49).
+#[tauri::command(async)]
+pub(crate) fn tl_last_scenes(
+    state: State<'_, AppState>,
+    req: TlLastScenesReq,
+) -> Result<TlLastScenesRes, AppError> {
+    commands::tl_last_scenes(&state.session()?.vault, req)
 }
 
 #[tauri::command]

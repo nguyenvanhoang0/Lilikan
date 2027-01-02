@@ -12,4 +12,8 @@ wiki_words?: number,
 /**
  * Phần của `minutes` ở hồ sơ Wiki, chỉ có khi đọc gồm Wiki và đủ căn cứ.
  */
-wiki_minutes?: number, };
+wiki_minutes?: number, 
+/**
+ * `true` khi `minutes` chưa gồm phút viết lúc bài còn là bản thảo độc lập, vắng khi đủ.
+ */
+drafts_untimed?: boolean, };

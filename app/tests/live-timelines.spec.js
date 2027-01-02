@@ -247,46 +247,43 @@ const written = (count) =>
   Array.from({ length: count }, (_, index) => ({
     ...scene("w" + index, "Đã viết " + (index + 1)),
     number: "12." + (index + 1),
-    needs_reattach: false,
   }));
 const planned = ["Dời nhà", "Ra chợ nổi"].map((title) => ({
   ...scene(title, title),
   volume_id: null,
 }));
-const narrative = (scenes) => ({
-  command: "tlNarrativeList",
+const lastOfStory = (scenes) => ({
+  command: "tlLastScenes",
   patch: {
-    chapters: [
-      {
-        chapter_id: "c12",
-        kind_id: "chapter",
-        number: 12,
-        title: "",
-        volume_id: null,
-        scenes,
-      },
-    ],
-    planned,
+    scenes: scenes.map(({ scene_id, title, number = null }) => ({
+      scene_id,
+      title,
+      number,
+    })),
   },
 });
 
 // Quyết định TL 30/12 trên PR #1534.
-test("P-F73 40 written scenes and 2 planned ones show the last written", async ({
+// P-C44: trang đọc chỉ xin ba cảnh cuối của đúng Truyện, không đọc mọi cảnh.
+test("P-F73 a story shows its last three written scenes", async ({
   page: p,
 }) => {
-  await open(p, {}, [narrative(written(40))]);
+  await open(p, {}, [lastOfStory(written(40).slice(-3))]);
   await rows(p).first().click();
   await expect(lastScenes(p)).toHaveText([
     /12\.38\s*Đã viết 38/,
     /12\.39\s*Đã viết 39/,
     /12\.40\s*Đã viết 40/,
   ]);
+  const asked = await calls(p, "tlLastScenes");
+  expect(asked.map(({ limit }) => limit)).toEqual([3]);
+  expect(await calls(p, "tlNarrativeList")).toEqual([]);
 });
 
 test("P-F73 a story without written scenes shows its planned ones", async ({
   page: p,
 }) => {
-  await open(p, {}, [narrative([])]);
+  await open(p, {}, [lastOfStory(planned)]);
   await rows(p).first().click();
   await expect(lastScenes(p)).toHaveText([
     /Dự kiến\s*Dời nhà/,
@@ -328,7 +325,7 @@ test("P-F73 case 8 a failed scene read keeps the list and is retried in place", 
   page: p,
 }) => {
   await open(p, {}, [
-    { command: "tlNarrativeList", callNumber: 1, code: "db.busy" },
+    { command: "tlLastScenes", callNumber: 1, code: "db.busy" },
   ]);
   await rows(p).first().click();
   await expect(reader(p).getByRole("alert")).toBeVisible();

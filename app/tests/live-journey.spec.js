@@ -272,6 +272,42 @@ for (const mode of ["empty", "off", "read-only", "error"])
     else await expect(button(p, "Tạo cột mốc…")).toBeEnabled();
   });
 
+// Nghiệm thu P-C44 phần 2, ca 4: phiên viết ở nháp nay là Chương của Truyện có trong danh sách của Truyện, nói rõ
+// lúc đó là bản thảo độc lập, và không tra bài ở nơi cũ.
+test("a session written in a draft is listed in the story that holds it now", async ({
+  page: p,
+}) => {
+  const [first] = w.act_sessions;
+  const at = {
+    ended_utc_ms: +new Date(2026, 10, 30, 22, 10),
+    started_utc_ms: +new Date(2026, 10, 30, 22),
+    local_day: "2026-11-30",
+    active_ms: 600_000,
+    end_estimated: false,
+    targets: [],
+    note_count: 0,
+  };
+  const sessions = [
+    { ...first, ...at, session_id: "1", scope_id: null },
+    { ...first, ...at, session_id: "2", active_ms: 300_000 },
+  ];
+  await patch(p, [
+    { command: "jourSessionList", callNumber: 1, patch: { sessions } },
+  ]);
+  await p.goto("/" + url);
+  const rows = p.getByRole("tabpanel").getByRole("listitem");
+  const label = "Lúc còn là bản thảo độc lập";
+  await expect(rows).toHaveCount(2);
+  await expect(rows.filter({ hasText: label })).toHaveText(
+    /Cầu Bến Gió\s+Lúc còn là bản thảo độc lập\s+10 phút/,
+  );
+  await expect(rows.filter({ hasNotText: label })).toContainText("5 phút");
+  await p.getByRole("combobox", { name: "Phạm vi" }).click();
+  await p.getByRole("option", { name: "Bản thảo độc lập" }).click();
+  await expect(rows).toHaveCount(0);
+  expect(await calls(p, "libDocPlaceGet")).toEqual([]);
+});
+
 test("a missing story leads back to the library", async ({ page: p }) => {
   for (const suffix of [
     "",
@@ -489,6 +525,36 @@ test.describe("P-E34 output", () => {
       "Số phiên tính mọi phiên có gõ ở phạm vi này, nên có thể khác số hàng ở mục Phiên.",
     );
     await expect(panel(p)).toContainText("Thói quen viết: 4 phiên");
+  });
+
+  // Nghiệm thu P-C44 phần 2, ca 8b, 8d: thiếu phút lúc còn là bản thảo thì nói rõ, không ghi 0.
+  test("says when the minutes leave out the time as a draft", async ({
+    page: p,
+  }) => {
+    const note = "Số phút chưa gồm phút lúc còn là bản thảo.";
+    const missing = { drafts_untimed: true };
+    const day = { amounts: sum(2100, 120, 3, missing) };
+    await outputs(p, [
+      { replace: report([day], sum(2100, 120, 3, missing)) },
+      { replace: report([], sum(670, null, 1, missing)) },
+      { replace: week },
+    ]);
+    await p.goto("/" + url);
+    await open(p);
+    await expect(stats(p).getByRole("listitem").nth(1)).toHaveText(
+      /^120\s+phút/,
+    );
+    await expect(panel(p).getByText(note)).toHaveCount(1);
+    await previous(p).click();
+    await expect(stats(p).getByRole("listitem").nth(1)).toHaveText(
+      /^Chưa có dữ liệu\s+phút/,
+    );
+    await expect(panel(p).getByText(note)).toHaveCount(1);
+    await scope(p, "Tất cả");
+    await expect(stats(p).getByRole("listitem").nth(1)).toHaveText(
+      /^95\s+phút/,
+    );
+    await expect(panel(p).getByText(note)).toHaveCount(0);
   });
 
   test("a period without any measure shows words, never a zero", async ({
