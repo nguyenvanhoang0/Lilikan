@@ -16,7 +16,7 @@ use crate::{
         error::{AppError, FieldError},
         id::OpId,
     },
-    contracts::profile_merge::ProfileMergeHook,
+    contracts::profile_merge::{ProfileMergeHook, ProfileTakeOverHook, TakeOverCounts},
     foundation::{
         n1_vault::{
             archive::ArchiveOperation,
@@ -45,6 +45,8 @@ pub struct MovedUses {
     pub text_links: u32,
     /// Chỗ trong trường của các hồ sơ thuộc Truyện.
     pub attribute_refs: u32,
+    /// Kỹ năng gắn hồ sơ ở các cây của Truyện, gồm cả cây ở Lưu trữ.
+    pub skill_nodes: u32,
 }
 
 // Chỗ nối đếm ở mọi nhánh và mọi lần gắn, khác `USAGE` chỉ đếm chỗ đang dùng.
@@ -59,7 +61,12 @@ const REFS: &str = "target_kind = 'wiki_profile' AND target_id IN targets AND at
 /// Đọc trước số chỗ mà lượt sao chép kèm nhận chỗ nối sẽ đổi, không ghi gì. Số lúc bấm có thể khác.
 /// Hồ sơ không thuộc Thư viện trả `input.invalid`, ở Lưu trữ trả `conflict.state`, Wiki tắt ở Truyện
 /// trả `module.off`.
-pub fn preview_take_over(vault: &Vault, source: Uuid, story: Uuid) -> Result<MovedUses, AppError> {
+pub fn preview_take_over(
+    vault: &Vault,
+    source: Uuid,
+    story: Uuid,
+    hooks: &[&dyn ProfileTakeOverHook],
+) -> Result<MovedUses, AppError> {
     vault.read(DbFile::Workspace, |conn| {
         require_story(conn, story)?;
         let head = read_head(conn, source)?;
@@ -67,7 +74,7 @@ pub fn preview_take_over(vault: &Vault, source: Uuid, story: Uuid) -> Result<Mov
         if head.archived {
             return Err(conflict("Wiki profile is archived"));
         }
-        count(conn, story, head.id)
+        count(conn, story, head.id, hooks)
     })
 }
 
@@ -76,13 +83,15 @@ pub fn preview_take_over(vault: &Vault, source: Uuid, story: Uuid) -> Result<Mov
 ///
 /// Trả `conflict.state`, không ghi, khi: lượt đó không nhận chỗ nối hay đã quá hạn nhớ; bản Dùng chung
 /// ở Lưu trữ hoặc đã mất; bản riêng ở Lưu trữ, đã vào một lượt gộp, hoặc đang giữ hàng của mô-đun khác
-/// (nêu từng loại ở `fields`); trước lượt đó Truyện chưa dùng bản chung mà nay đã có chỗ trỏ bản riêng.
+/// (`holders` và `hooks` nêu từng loại ở `fields`); trước lượt đó Truyện chưa dùng bản chung mà nay đã
+/// có chỗ trỏ bản riêng.
 pub fn undo_take_over(
     vault: &Vault,
     op_id: OpId,
     copy: OpId,
     now: UtcMs,
-    hooks: &[&dyn ProfileMergeHook],
+    holders: &[&dyn ProfileMergeHook],
+    hooks: &[&dyn ProfileTakeOverHook],
 ) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
         let own = copy.0;
@@ -112,13 +121,13 @@ pub fn undo_take_over(
             return Err(conflict("Wiki copy took part in a merge"));
         }
         let shared = shared_origin(tx, copy)?;
-        refuse_holdings(tx, own, hooks)?;
+        refuse_holdings(tx, own, holders, hooks)?;
         if was_used {
-            move_uses(tx, story, own, shared.id, |tx, name| {
+            move_uses(tx, story, own, shared.id, hooks, |tx, name| {
                 same_name(tx, name, shared.id)
             })?;
             ensure_reference(tx, story, shared.id, now)?;
-        } else if count(tx, story, own)? != MovedUses::default() {
+        } else if count(tx, story, own, hooks)? != MovedUses::default() {
             return Err(conflict("Story did not use the shared profile before"));
         }
         archive_profile_in(
@@ -139,13 +148,15 @@ impl Copy<'_> {
         &self,
         op_id: OpId,
         names: &BTreeMap<Uuid, Uuid>,
+        hooks: &[&dyn ProfileTakeOverHook],
     ) -> Result<MovedUses, AppError> {
         breakpoint!(AFTER_COPY);
-        let moved = move_uses(self.tx, self.story, self.source, self.id, |tx, name| {
+        let (story, source, own) = (self.story, self.source, self.id);
+        let moved = move_uses(self.tx, story, source, own, hooks, |tx, name| {
             // Tên của hồ sơ từng gộp vào bản chung không nằm trong cặp nào.
             match names.get(&name) {
-                Some(own) => Ok(Some(*own)),
-                None => same_name(tx, name, self.id),
+                Some(new) => Ok(Some(*new)),
+                None => same_name(tx, name, own),
             }
         })?;
         let references = stored_references(self.tx, self.story, self.source)?;
@@ -216,9 +227,13 @@ fn shared_origin(tx: &Transaction<'_>, copy: OpId) -> Result<ProfileHead, AppErr
 fn refuse_holdings(
     tx: &Transaction<'_>,
     own: Uuid,
-    hooks: &[&dyn ProfileMergeHook],
+    holders: &[&dyn ProfileMergeHook],
+    hooks: &[&dyn ProfileTakeOverHook],
 ) -> Result<(), AppError> {
     let mut held = Vec::new();
+    for holder in holders {
+        held.extend(holder.holdings(tx, own)?);
+    }
     for hook in hooks {
         held.extend(hook.holdings(tx, own)?);
     }
@@ -237,7 +252,26 @@ fn refuse_holdings(
     Err(error)
 }
 
-fn count(conn: &Connection, story: Uuid, from: Uuid) -> Result<MovedUses, AppError> {
+/// Hồ sơ và mọi ID đã gộp vào nó, vì mô-đun khác không đọc sổ chuyển hướng của M2.
+fn all_targets(conn: &Connection, profile: Uuid) -> Result<Vec<Uuid>, AppError> {
+    Ok(conn
+        .prepare(&format!("{TARGETS} SELECT id FROM targets"))?
+        .query_map(params![None::<i64>, profile.as_bytes()], |row| {
+            row.get(0).map(Uuid::from_bytes)
+        })?
+        .collect::<rusqlite::Result<_>>()?)
+}
+
+fn count(
+    conn: &Connection,
+    story: Uuid,
+    from: Uuid,
+    hooks: &[&dyn ProfileTakeOverHook],
+) -> Result<MovedUses, AppError> {
+    let (targets, mut counts) = (all_targets(conn, from)?, TakeOverCounts::default());
+    for hook in hooks {
+        hook.count(conn, story, &targets, &mut counts)?;
+    }
     Ok(conn.query_row(
         &format!(
             "{TARGETS} SELECT (SELECT count(*) FROM wiki_text_links WHERE {LINKS}),
@@ -248,6 +282,7 @@ fn count(conn: &Connection, story: Uuid, from: Uuid) -> Result<MovedUses, AppErr
             Ok(MovedUses {
                 text_links: row.get(0)?,
                 attribute_refs: row.get(1)?,
+                skill_nodes: counts.skill_nodes,
             })
         },
     )?)
@@ -260,6 +295,7 @@ fn move_uses<'a>(
     story: Uuid,
     from: Uuid,
     to: Uuid,
+    hooks: &[&dyn ProfileTakeOverHook],
     name_at: impl Fn(&Transaction<'a>, Uuid) -> Result<Option<Uuid>, AppError>,
 ) -> Result<MovedUses, AppError> {
     let mut moved = MovedUses::default();
@@ -293,6 +329,11 @@ fn move_uses<'a>(
         params![story.as_bytes(), from.as_bytes(), to.as_bytes()],
     )? as u32;
     move_marks(tx, story, from, to)?;
+    let (targets, mut counts) = (all_targets(tx, from)?, TakeOverCounts::default());
+    for hook in hooks {
+        hook.move_uses(tx, story, &targets, to, &mut counts)?;
+    }
+    moved.skill_nodes = counts.skill_nodes;
     Ok(moved)
 }
 

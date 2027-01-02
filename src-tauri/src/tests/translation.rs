@@ -17,6 +17,7 @@ use lilikan_core::{
 };
 
 mod places;
+mod term_copy;
 mod terms;
 
 struct Pair {

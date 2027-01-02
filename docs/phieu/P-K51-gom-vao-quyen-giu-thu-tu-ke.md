@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-02 10:12 (UTC+07:00)
 - **Ảnh hưởng đến** Hộp Gom Chương vào Quyển.
-- **Bản sửa của** Không có. Chủ dự án chốt 2/1 10:07, câu 61 ở [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). Thay chốt 23/12 của [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md) (luôn đứng sau Chương cuối).
+- **Bản sửa của** Không có. Chủ dự án chốt 2/1 10:07, câu 61 ở [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). Thay chốt 23/12 của [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md) (luôn đứng sau Chương cuối). TL sửa 2/1 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1030.md).
 
 - **Làn** B · **Bước** Đợt 5 (trước beta) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -29,7 +29,9 @@ Viết 8 Chương ngoài Quyển, tạo Quyển 1, viết Chương 9 trong đó,
 | 3 | Vừa có Chương trước, vừa có Chương sau Quyển | trước vào đầu, sau vào cuối, mỗi nhóm giữ thứ tự |
 | 4 | Chương ngoài Quyển xen giữa các Chương của Quyển | giữ đúng chỗ |
 | 5 | Giữa Chương được chọn và Quyển đích có Quyển khác | vẫn vào đầu hoặc cuối theo phía; xem trước nêu đủ Chương nào đổi số |
-| 6 | Quyển chọn sẵn | Quyển **gần** các Chương đang chọn nhất; bằng nhau thì Quyển đứng sau |
+| 6 | Quyển chọn sẵn | Quyển làm **ít Chương đổi số nhất**; bằng nhau thì Quyển đứng sau |
+| 6b | Ba Chương đứng trước Quyển 1, năm Chương đứng sau Quyển 3, tất cả được đánh dấu sẵn | không chọn Quyển bắt ba Chương đầu nhảy qua Quyển 1 và 2 nếu có Quyển khác đổi ít số hơn |
+| 6c | Bỏ, thêm dấu một Chương; tác giả đã tự chọn Quyển rồi mới đổi dấu | tính lại; Quyển đã tự chọn giữ nguyên |
 | 7 | Gom vào Quyển mới, Quyển trống | như nay |
 | 8 | Hoàn tác; danh sách đổi khi hộp đang mở; mất phản hồi | như nay |
 | 9 | «Dời…» (hộp khác) | không đổi |

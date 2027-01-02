@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Cảnh giữ chỗ trong bài.
 - **Bản sửa của** Không có. Mục Nên sửa ở báo cáo duyệt [#1886](https://github.com/nguyenvanhoang0/Lilikan/pull/1886). TL sửa 2/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0730.md). Tách từ hàng 6 cũ của [P-C53](P-C53-don-sau-cac-dot-02-01.md). TL sửa 2/1 theo mô phỏng [#1975](https://github.com/nguyenvanhoang0/Lilikan/pull/1975), [#1978](https://github.com/nguyenvanhoang0/Lilikan/pull/1978).
 
-- **Làn** A · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1978 đã duyệt 2/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G63](P-G63-canh-giu-cho-bon-ca-con-lai.md); **Mở khóa** —
+- **Làn** A · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1978 đã duyệt 2/1 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-G63](P-G63-canh-giu-cho-bon-ca-con-lai.md) đã gộp #1886); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -15,8 +15,8 @@
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-G63-canh-giu-cho-bon-ca-con-lai.md` | dòng 27–68 | 27–68 | 666 |
 | 2 | `docs/phieu/P-G36-canh-giu-cho-theo-hai-dau.md` | dòng 25–80 | 25–80 | 1.062 |
-| 3 | `crates/lilikan-core/src/modules/m04_tl/tests/anchor_save/spans.rs` | dòng 952–1042 | 952–1042 | 350 |
-| 4 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/flow.rs` | dòng 684–775 | 684–775 | 486 |
+| 3 | `crates/lilikan-core/src/modules/m04_tl/tests/anchor_save/spans.rs` | dòng 952–1042 | 952–1042 | 383 |
+| 4 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/flow.rs` | dòng 684–775 | 684–775 | 534 |
 
 ## Mục tiêu
 

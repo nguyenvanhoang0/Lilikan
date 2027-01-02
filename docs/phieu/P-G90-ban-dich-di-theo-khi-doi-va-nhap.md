@@ -9,21 +9,21 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G90`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G90`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n2_library/draft_move.rs` | dòng 1–140 | 1–140 | 462 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 90–140 | 90–140 | 264 |
+| 1 | `crates/lilikan-core/src/foundation/n2_library/draft_move.rs` | dòng 1–140 | 1–140 | 537 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 90–140 | 90–140 | 270 |
 | 3 | `crates/lilikan-core/src/modules/m01_idea/draft_moves.rs` | dòng 1–120 | 1–120 | 445 |
 | 4 | `crates/lilikan-core/src/contracts/doc_references.rs` | dòng 1–80 | 1–80 | 325 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1000–1040 | 1000–1040 | 101 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1225–1290 | 1225–1290 | 209 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/metadata.rs` | dòng 1–120 | 1–120 | 538 |
-| 8 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 1–89 | 1–89 | 331 |
-| 9 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 209–280 | 209–280 | 327 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1000–1040 | 1000–1040 | 149 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1225–1290 | 1225–1290 | 240 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/metadata.rs` | dòng 1–120 | 1–120 | 580 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 1–89 | 1–89 | 351 |
+| 9 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 209–280 | 209–280 | 306 |
 | 10 | `crates/lilikan-core/src/contracts/doc_references.rs` | dòng 75–121 | 75–121 | 204 |
-| 11 | `crates/lilikan-core/src/modules/m10_tr/codec.rs` | dòng 606–665 | 606–665 | 160 |
+| 11 | `crates/lilikan-core/src/modules/m10_tr/codec.rs` | dòng 606–665 | 606–665 | 154 |
 | 12 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 321–350 | 321–350 | 105 |
 
 ## Mục tiêu
@@ -104,9 +104,9 @@ Bất kỳ màn nào.
 
 **Trạng thái:** đủ ba phần, đã sửa theo duyệt vòng 2, xin duyệt vòng 3. Đã đọc 12/12, mô phỏng #1846. Không có màn nào.
 
-**Lấy main 2/1 (sau #1949, rồi sau #1988):** cả hai lượt xung đột chỉ ở tệp sinh `commands.ts`, đã sinh lại.
+**Lấy main 2/1:** hai lượt đầu (sau #1949, #1988) chỉ xung đột ở tệp sinh `commands.ts`. Lượt ba (tới #2010) xung đột ở mã với P-A86, P-G46, P-E42 (`n1_vault/import/`, `src-tauri/src/library.rs`). Giữ đủ cả hai bên: biên nhận có cả `leftover_items` lẫn `unsourced_translations`; bản ghi được đổi mốc nguồn rồi đổi số lần gắn neo; `vault_archive` truyền cả `hide_turns` lẫn `DRAFT_MOVE`. Không đổi hành vi của bên nào.
 
-**Sửa vòng 2:** câu ghi `doc_pins` ở `import/reference_revision.rs` chuyển sang `n4_versions::pin_revision`, gọi trong cùng giao dịch. Trước khi sửa, `check_boundaries.py` báo RG-08 đúng dòng đó; sau khi sửa, Lỗi 0. Hành vi và bộ thử không đổi.
+**Sửa vòng 2:** câu ghi `doc_pins` ở `import/reference_revision.rs` chuyển sang `n4_versions::pin_revision`, gọi trong cùng giao dịch. Hành vi không đổi.
 
 **Đã có**
 
@@ -135,3 +135,4 @@ Bất kỳ màn nào.
 1. Dấu tham chiếu dùng lại `reason_code` `review` có sẵn, vì phiếu không cho thêm mã. P-A99 vừa bỏ `CHECK` của cột này: có muốn mã riêng không?
 2. Màn nhập hiện in tên mục là số Chương và tên bản dịch; bản dịch chưa đặt tên trông như chính Chương. P-F58 có nhận phần đọc `language_tag` không?
 3. Từ duyệt vòng 1 (Đạt, một Nên sửa): `vault_archive_preview` chưa nêu số bản dịch đi cùng nháp vào Lưu trữ. Người duyệt đề xuất phiếu sau; TL có mở không?
+4. `vault_file_import_discard` (P-G35, mới vào main) cất bản thảo ngoài Quyển mà không hỏi bản dịch. Có bản dịch rồi bỏ lượt nhập thì bản gốc vào Lưu trữ, bản dịch ở lại, trái Bất biến 1 (đọc mã thấy, chưa dựng ca, chưa sửa). Cất cả bản dịch, hay từ chối như khi Quyển có thêm mục khác?

@@ -81,7 +81,7 @@ impl Report {
         self.0.iter().map(|(loss, count)| (*loss, *count))
     }
 
-    pub(super) fn merge(&mut self, other: &Self) {
+    pub(in crate::foundation) fn merge(&mut self, other: &Self) {
         for (loss, count) in other.iter() {
             self.add(loss, count);
         }

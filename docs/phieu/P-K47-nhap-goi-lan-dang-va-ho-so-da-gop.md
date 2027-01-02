@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. [kiểm định mã nguồn 2/1 7:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/0748.md), mục 1; câu cho TL ở báo cáo duyệt [#1903](https://github.com/nguyenvanhoang0/Lilikan/pull/1903). TL sửa 2/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0930.md). Hàng 9 từ báo cáo duyệt [#1914](https://github.com/nguyenvanhoang0/Lilikan/pull/1914). TL sửa 2/1 theo mô phỏng [#1976](https://github.com/nguyenvanhoang0/Lilikan/pull/1976), [#1979](https://github.com/nguyenvanhoang0/Lilikan/pull/1979).
 
 - **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1979 đã duyệt 2/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A86](P-A86-lay-ban-goi-mang-neo-theo.md), [P-G90](P-G90-ban-dich-di-theo-khi-doi-va-nhap.md), [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md); **Mở khóa** —
+- **Cần có trước** [P-G90](P-G90-ban-dich-di-theo-khi-doi-va-nhap.md) ([P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md) đã gộp #1903) ([P-A86](P-A86-lay-ban-goi-mang-neo-theo.md) đã gộp #1914); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -13,17 +13,17 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 780–860 | 780–860 | 296 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 780–860 | 780–860 | 233 |
 | 2 | `crates/lilikan-core/src/modules/m09_pub/codec/load.rs` | dòng 1–243 | 1–243 | 775 |
 | 3 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 269–411 | 269–411 | 464 |
 | 4 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 112–129 | 112–129 | 67 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/package/incoming.rs` | dòng 58–144 | 58–144 | 318 |
-| 6 | `crates/lilikan-core/src/modules/m02_wiki/package/placed.rs` | dòng 114–160 | 114–160 | 102 |
-| 7 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 1–165 | 1–165 | 613 |
+| 6 | `crates/lilikan-core/src/modules/m02_wiki/package/placed.rs` | dòng 114–160 | 114–160 | 108 |
+| 7 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 1–165 | 1–165 | 658 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 175–247 | 175–247 | 186 |
-| 9 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 292–329 | 292–329 | 140 |
-| 10 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 308–384 | 308–384 | 229 |
-| 11 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 544–673 | 544–673 | 525 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 292–329 | 292–329 | 143 |
+| 10 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 308–384 | 308–384 | 256 |
+| 11 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 544–673 | 544–673 | 521 |
 
 ## Mục tiêu
 

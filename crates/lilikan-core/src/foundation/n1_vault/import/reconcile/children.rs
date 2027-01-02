@@ -295,6 +295,43 @@ impl Reconciliation<'_> {
         Ok(mapped)
     }
 
+    /// Mục đang có ở máy mà máy giữ thêm bản ghi con, còn gói thì không. Hỏi mọi codec đã đăng ký,
+    /// vì gói có thể không mang mô-đun nào của codec đó.
+    pub(in crate::foundation::n1_vault::import) fn extra_children(
+        &self,
+        db: &Connection,
+        source: ImportRows<'_>,
+        codecs: &RestoreCodecRegistry<'_>,
+    ) -> Result<BTreeSet<Parent>, AppError> {
+        // Chỉ mục có thân trong gói: dòng sổ giữ chỗ không nói gì về các con.
+        let mut parents = BTreeMap::new();
+        for record in source.core.iter().chain(source.modules.values().flatten()) {
+            if let Some(kind) = record["kind"].as_str()
+                && let Some(id) = super::uuid(record, "id")
+                && self.source_kind(id) == Some(kind)
+                && self.remap_object(id) == id
+            {
+                parents.insert(id, kind);
+            }
+        }
+        let mut extras = BTreeSet::new();
+        for codec in codecs.iter() {
+            let records = source
+                .modules
+                .get(codec.name())
+                .map_or(&[][..], Vec::as_slice);
+            for parent in codec.extra_children(db, &parents, records)? {
+                if read_object(db, parent.1)?.is_some_and(|local| {
+                    local.kind == parent.0
+                        && local.import_state() == Some(ImportLocalState::Present)
+                }) {
+                    extras.insert(parent);
+                }
+            }
+        }
+        Ok(extras)
+    }
+
     fn reused_working_version(&self, doc: Uuid, context: Uuid, version: Uuid) -> Option<Uuid> {
         let address = (doc, context);
         let source = self.working_heads.get(&address)?;

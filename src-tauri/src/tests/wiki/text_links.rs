@@ -390,3 +390,83 @@ fn save_time_with_one_and_two_owners() {
 
 mod candidates;
 mod citations;
+
+/// Gói của cả Truyện với đúng bộ codec mà app đăng ký.
+fn package(c: &Chapter, folder: &std::path::Path) -> std::path::PathBuf {
+    use lilikan_core::foundation::n1_vault::package::{
+        CaptureRequest, HistoryPolicy, PackageScope, capture_package,
+    };
+    let (codecs, _) = crate::backup::package_codecs().unwrap();
+    let request = CaptureRequest {
+        destination: folder,
+        job_id: Uuid::new_v4(),
+        scope: PackageScope::Story(c.story),
+        history: HistoryPolicy::Full,
+        policy_version: 1,
+        config_version: 1,
+    };
+    let session = c.app.state().session().unwrap();
+    let captured = capture_package(&session.vault, &request, &codecs, || false).unwrap();
+    captured.directory
+}
+
+fn import(app: &Harness, package: &std::path::Path, decisions: Value) {
+    let job = Uuid::new_v4();
+    app.call(
+        "vault_import",
+        json!({"op_id":job,"package_path":package,"decisions":decisions,"allow_partial":false}),
+    );
+    let status = super::super::package_jobs::finish(app, job);
+    assert_eq!(status["phase"], "done", "{status}");
+    assert_eq!(status["receipt"]["unresolved_items"], json!([]), "{status}");
+}
+
+// Nghiệm thu P-A86 ca 12: lệnh nhập của app mang tên đã nối theo Chương, và dò lại tên chỉ nối ở máy.
+#[test]
+fn importing_a_chapter_brings_its_names_and_follows_the_local_ones() {
+    let there = Chapter::new();
+    let sau = create(&there.app, there.story, "Ông Sáu");
+    let hanh = create(&there.app, there.story, "Hạnh");
+    let text = "Rồi Ông Sáu chống đò, Hạnh ngồi nhìn.";
+    let rev = there.save(&[RAIN, text]);
+
+    let root = tempfile::tempdir().unwrap();
+    let [folder, packages] = ["target", "packages"].map(|name| root.path().join(name));
+    for path in [&folder, &packages] {
+        std::fs::create_dir(path).unwrap();
+    }
+    let app = Harness::with_picker(&root.path().join("data"), Some(folder));
+    app.open_vault();
+    import(&app, &package(&there, &packages), json!({}));
+    let here = Chapter {
+        app,
+        _root: root,
+        story: there.story,
+        chapter_id: there.chapter_id.clone(),
+        doc: there.doc.clone(),
+    };
+    let local = here.save(&[RAIN, text, "Máy viết thêm."]);
+    here.decide(&local, at_span(&span(2, text, "Hạnh")), confirm(&hanh))
+        .unwrap();
+
+    there
+        .decide(&rev, at_span(&span(2, text, "Ông Sáu")), confirm(&sau))
+        .unwrap();
+    let longer = "Gà chưa gáy. Rồi Ông Sáu chống đò, Hạnh ngồi nhìn.";
+    there.save(&[RAIN, longer]);
+    let chapter = here.chapter_id.as_str().unwrap().to_owned();
+    let source = package(&there, &packages);
+    import(&here.app, &source, json!({chapter: "take_incoming"}));
+
+    let list = here.list();
+    assert_eq!(list["lost"], json!([]));
+    let mut found: Vec<_> = list["links"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|link| (link["decision"]["title"].clone(), link["span"].clone()))
+        .collect();
+    found.sort_by_key(|(title, _)| title.to_string());
+    let expected = ["Hạnh", "Ông Sáu"].map(|name| (json!(name), span(2, longer, name)));
+    assert_eq!(found, expected);
+}

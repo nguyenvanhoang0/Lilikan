@@ -100,6 +100,13 @@ impl ImportRun<'_> {
         let codec = codecs
             .get(name)
             .ok_or_else(|| conflict(format!("Restore codec missing: {name}")))?;
+        if let Some(plan) = &mut self.reconciliation
+            && records
+                .iter()
+                .any(|record| !codec.anchor_bindings(record).is_empty())
+        {
+            plan.bindings.refresh(tx)?;
+        }
         let plan = self
             .reconciliation
             .as_ref()
@@ -159,6 +166,7 @@ impl ImportRun<'_> {
             context.module_records.push(mapped.clone());
             if let Some(item) = self.committed.get(&key) {
                 item.require_copy_target(uuid(&mapped, "id"))?;
+                self.leftovers.module(plan, parent, id, kind, &item.result);
                 if let Some(parent) = parent {
                     self.child_results.push(ChildResult {
                         parent,
@@ -253,6 +261,7 @@ impl ImportRun<'_> {
                     target,
                 });
             }
+            self.leftovers.module(plan, parent, id, kind, result);
             outcomes.push((key, result, target, kind, parent));
         }
         // Chỉ codec biết thứ tự phụ thuộc. Biên nhận vẫn theo khóa nguồn.
@@ -355,6 +364,63 @@ impl ImportRun<'_> {
         item_count(processed)
     }
 
+    /// Bỏ các con mà gói không có của những cha được Lấy, ở mọi codec đã đăng ký. Cha không nhận
+    /// được thân thì con ở máy ở lại. Chỉ bỏ con cũng là đã đổi nên có biên nhận riêng. Cha chưa
+    /// được chọn thì không bỏ gì, ghi là chưa xử lý.
+    pub(super) fn drop_extras(
+        &mut self,
+        tx: &Transaction<'_>,
+        codecs: &RestoreCodecRegistry<'_>,
+        now: UtcMs,
+    ) -> Result<u32, AppError> {
+        let plan = self
+            .reconciliation
+            .as_ref()
+            .ok_or_else(|| conflict("Missing import reconciliation"))?;
+        let mut count = 0;
+        for &(kind, id) in &self.undecided_extras {
+            self.leftovers.add(plan, id, kind, UNRESOLVED);
+            let key = format!("{kind}:{id}");
+            if !self.committed.contains_key(&key) {
+                receipt_item(tx, self.staged.job_id, &key, UNRESOLVED, None, Some(kind))?;
+                count += 1;
+            }
+        }
+        let mut parents = BTreeMap::new();
+        for &parent in &self.extra_parents {
+            if matches!(
+                self.parent_effects.action(tx, plan, parent, false)?,
+                Action::Replace
+            ) {
+                parents.insert(parent.1, parent.0);
+            }
+        }
+        let mut dropped = false;
+        for codec in codecs.iter() {
+            let name = codec.name();
+            let records = self.source.module_records.get(name);
+            let records = records.map_or(&[][..], Vec::as_slice);
+            for (kind, id) in codec.drop_extra_children(tx, &parents, records)? {
+                let key = format!("{name}:{kind}:{id}:removed");
+                receipt_item(
+                    tx,
+                    self.staged.job_id,
+                    &key,
+                    "take_incoming",
+                    Some(id),
+                    Some(kind),
+                )?;
+                count += 1;
+                dropped = true;
+            }
+        }
+        if dropped {
+            signal_index(tx, now)?;
+            self.changed = true;
+        }
+        item_count(count)
+    }
+
     /// Bước sau mọi lô mô-đun: nạp liên kết cho bản ghi đã nhận trong việc này. Đọc lại biên
     /// nhận trong kho để gồm cả bản ghi của lượt bị ngắt. Không thêm gì thì không ghi biên nhận,
     /// vì `take_incoming` mà kho không đổi là bằng chứng nhập sai (`ImportProof::finish`).
@@ -431,7 +497,7 @@ impl ImportRun<'_> {
         mapped: &Value,
         now: UtcMs,
     ) -> Result<ModuleAction, AppError> {
-        Ok(match self.module_choice(tx, plan, record, mapped)? {
+        Ok(match self.module_choice(tx, plan, codec, record, mapped)? {
             ModuleChoice::Purged | ModuleChoice::Keep => ModuleAction::Retain("keep_local"),
             ModuleChoice::Copy => ModuleAction::Load("copy"),
             ModuleChoice::New => ModuleAction::Load("take_incoming"),
@@ -453,6 +519,7 @@ impl ImportRun<'_> {
         &self,
         db: &Connection,
         plan: &Reconciliation<'_>,
+        codec: &dyn RestoreCodec,
         record: &Value,
         mapped: &Value,
     ) -> Result<ModuleChoice, AppError> {
@@ -469,7 +536,12 @@ impl ImportRun<'_> {
             || self.created_objects.contains(&id)
             || !plan.previously_had_module(record)
         {
-            return Ok(ModuleChoice::New);
+            // Bản ghi không có dòng ở sổ thì chỉ codec biết máy đã có nó chưa.
+            return Ok(if codec.already_stored(db, mapped)? == Some(true) {
+                ModuleChoice::Same
+            } else {
+                ModuleChoice::New
+            });
         }
         if plan.module_comparison(id) == Some(super::super::ImportComparison::Same) {
             return Ok(ModuleChoice::Same);

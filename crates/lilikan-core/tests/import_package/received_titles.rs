@@ -16,6 +16,8 @@ use super::*;
 
 #[path = "received_titles/chapter_drafts.rs"]
 mod chapter_drafts;
+#[path = "leftovers.rs"]
+mod leftovers;
 
 const TITLE: &str = "Lá thư gấp tư";
 const TAKE: &str = "take_incoming";

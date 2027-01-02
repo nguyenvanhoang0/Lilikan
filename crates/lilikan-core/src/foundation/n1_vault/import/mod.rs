@@ -7,7 +7,10 @@ mod discovery;
 mod foreign;
 mod items;
 pub(super) mod legacy;
-pub use items::{ImportCopyBlock, ImportItem, ImportKindCount, ImportMetadata, ImportStory};
+pub use items::{
+    ImportCopyBlock, ImportItem, ImportKindCount, ImportLeftover, ImportMetadata, ImportStory,
+};
+pub use parents::Parent as ImportParent;
 pub(super) mod limits;
 mod parents;
 mod preview;
@@ -21,7 +24,7 @@ mod staging;
 pub use super::object_registry::ImportLocalState;
 pub use apply::{
     ImportDecision, ImportRequest, ImportResult, UnsourcedTranslation, vault_import,
-    vault_import_with_cancel,
+    vault_import_with_anchors, vault_import_with_cancel,
 };
 pub use discovery::{FoundPackage, FoundPackages, discover_packages};
 pub(crate) use reference_revision::REFERENCE_ONLY;
@@ -191,6 +194,13 @@ impl ImportLoadContext<'_> {
     pub fn keeps_local_doc(&self, doc: Uuid) -> bool {
         self.kept_docs.contains(&doc)
     }
+    /// Đúng khi lượt này đã gắn neo của gói vào bản vừa nhận; số lần gắn trong bản ghi đã đổi theo.
+    pub fn places_anchor(&self, anchor: Uuid) -> bool {
+        self.remapped
+            .as_ref()
+            .is_some_and(|map| map.plan.bindings.is_placed(anchor))
+    }
+
     /// ID nguồn của bản ghi được chọn Sao chép trực tiếp trong lô này.
     pub fn copy_source_id(&self, target: Uuid) -> Option<Uuid> {
         self.copy_sources.get(&target).copied()

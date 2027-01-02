@@ -6,7 +6,9 @@ use rusqlite::Connection;
 use serde_json::Value;
 use uuid::Uuid;
 
-use super::super::import::{ImportChoices, ImportCompareContext, ImportComparison, ImportConflict};
+use super::super::import::{
+    ImportChoices, ImportCompareContext, ImportComparison, ImportConflict, ImportParent,
+};
 use super::manifest::{ExternalEndpoint, valid_codec_name};
 use crate::common::error::AppError;
 
@@ -250,6 +252,48 @@ pub trait RestoreCodec: Send + Sync {
         _db: &Connection,
         _record: &Value,
     ) -> Result<Option<bool>, AppError> {
+        Ok(None)
+    }
+
+    /// Bản ghi độc lập không có dòng ở sổ `objects` (ví dụ nhật ký gộp) đã có sẵn ở máy chưa, theo
+    /// ID đích. `Some(true)` thì N1 ghi «dùng lại» và không nạp; `None` là không biết, N1 nạp và
+    /// codec tự bỏ phần trùng bằng `skip_record`. Chỉ đọc. Lỗi đọc kho truyền nguyên.
+    fn already_stored(&self, _db: &Connection, _record: &Value) -> Result<Option<bool>, AppError> {
+        Ok(None)
+    }
+
+    /// Các cha trong `parents` (ID và loại) mà máy có bản ghi con của codec này còn gói thì không.
+    /// `records` là mọi bản ghi của codec trong gói, rỗng khi gói không mang mô-đun. N1 chỉ hỏi cho
+    /// cha giữ nguyên ID. Chỉ đọc; dùng lúc xem trước và trước lô đầu. Phần không bao giờ bỏ theo
+    /// cha thì không kể.
+    fn extra_children(
+        &self,
+        _db: &Connection,
+        _parents: &BTreeMap<Uuid, &str>,
+        _records: &[Value],
+    ) -> Result<BTreeSet<ImportParent>, AppError> {
+        Ok(BTreeSet::new())
+    }
+
+    /// Bỏ đúng các con mà `extra_children` nói tới, cho những cha được Lấy. Gọi sau mọi lô mô-đun,
+    /// kể cả khi gói không có bản ghi nào của codec. Trả các cha thật sự đã đổi.
+    fn drop_extra_children(
+        &self,
+        _workspace: &rusqlite::Transaction<'_>,
+        _parents: &BTreeMap<Uuid, &str>,
+        _records: &[Value],
+    ) -> Result<BTreeSet<ImportParent>, AppError> {
+        Ok(BTreeSet::new())
+    }
+
+    /// Tên ở máy của một mục thuộc mô-đun, để kể lại mục chưa xử lý. `None` khi loại không thuộc
+    /// codec này hoặc kho không có mục đó. Chỉ đọc.
+    fn item_title(
+        &self,
+        _db: &Connection,
+        _kind: &str,
+        _id: Uuid,
+    ) -> Result<Option<String>, AppError> {
         Ok(None)
     }
 

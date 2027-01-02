@@ -196,7 +196,8 @@ pub(super) fn assert_round_trip(original: &Value, case: &str) {
     }) {
         expected.pop();
     }
-    let actual = characters(&serde_json::to_value(manuscript.chapter_content(chapter)).unwrap());
+    let actual =
+        characters(&serde_json::to_value(manuscript.chapter_content(chapter, false)).unwrap());
     assert_eq!(actual, expected, "{case}: {original}\n{exported}");
 }
 
@@ -392,4 +393,46 @@ fn joins_wrapped_lines_between_indented_dialogue() {
         }
         assert_eq!(text(source), expected);
     }
+}
+
+// Nghiệm thu P-G35, ca 5c: một dòng trống giữa hai đoạn thì bỏ, hai dòng liền nhau còn một.
+#[test]
+fn drops_blank_lines_between_paragraphs() {
+    let body = |parts: &[&str]| {
+        let text: String = parts.iter().map(|part| p(part)).collect();
+        Docx::new(text).read().unwrap()
+    };
+    let kinds = |manuscript: &Manuscript, drop_blank| -> Vec<String> {
+        let split = split(manuscript, SplitBy::Whole).unwrap();
+        let content = manuscript.chapter_content(&split.chapters[0], drop_blank);
+        let content = serde_json::to_value(content).unwrap();
+        let nodes = content["content"].as_array().unwrap().iter();
+        nodes
+            .map(|node| match node["type"].as_str().unwrap() {
+                "sceneBreak" => "***".to_owned(),
+                _ => node["content"][0]["text"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_owned(),
+            })
+            .collect()
+    };
+    let blank = |manuscript: Manuscript| {
+        let split = split(&manuscript, SplitBy::Whole).unwrap();
+        let blank = blank_paragraphs(&[manuscript], &split);
+        (blank.present, blank.suggest_drop)
+    };
+    let spaced = [
+        "Một", "", "Hai", "", "", "", "Ba", "", "***", "", "Bốn", "Năm",
+    ];
+    let manuscript = body(&spaced);
+    assert_eq!(kinds(&manuscript, false), spaced);
+    assert_eq!(
+        kinds(&manuscript, true),
+        ["Một", "Hai", "", "Ba", "***", "Bốn", "Năm"]
+    );
+    assert_eq!(blank(manuscript), (true, true));
+    // Đúng một nửa thì chưa quá nửa; dòng trống ở hai đầu Chương vốn đã bỏ.
+    assert_eq!(blank(body(&["Một", "", "Hai", "Ba"])), (true, false));
+    assert_eq!(blank(body(&["", "Một", "Hai", ""])), (false, false));
 }

@@ -151,6 +151,7 @@ impl Desk {
             op_id: OpId::new(),
             object_id: doc.0,
             undo_of_op_id,
+            hide_turns: None,
         };
         // Gửi lại cùng mã lượt không đổi kết quả.
         for _ in 0..2 {
