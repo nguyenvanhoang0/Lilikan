@@ -48,14 +48,22 @@ export interface RowText {
   readonly detail: string;
 }
 
-export function repeatText(finding: RepeatFinding, unit: string): RowText {
-  const { text, count, distance, phrase, paragraphNos } = finding;
+export function repeatText(
+  finding: RepeatFinding,
+  unit: string,
+  place: WritingPlace,
+): RowText {
+  const { text, count, distance, phrase, paragraphNos, others } = finding;
+  const detail = t(
+    phrase ? "writing_checks.repeat.phrase" : "writing_checks.repeat.word",
+    { distance, unit, paragraphs: paragraphList(paragraphNos) },
+  );
   return {
     title: t("writing_checks.repeat.title", { text, count }),
-    detail: t(
-      phrase ? "writing_checks.repeat.phrase" : "writing_checks.repeat.word",
-      { distance, unit, paragraphs: paragraphList(paragraphNos) },
-    ),
+    detail:
+      others > 0
+        ? t(`writing_checks.repeat.others_${place}`, { detail, count: others })
+        : detail,
   };
 }
 

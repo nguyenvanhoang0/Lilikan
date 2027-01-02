@@ -4,6 +4,7 @@ import type { AppCommands } from "../../bridge/app-commands";
 import type { LibraryId } from "../../types/gen/LibraryId";
 import type { Story } from "../../types/gen/Story";
 import { IdeaCapture } from "../../workspace/idea-capture.svelte";
+import { readShelfStories } from "../../workspace/shelf-pages";
 
 export class CaptureDesk {
   // Tăng sau mỗi lượt ghi để trang Ý tưởng đang mở đọc lại.
@@ -32,16 +33,9 @@ export function captureDesk(api: AppCommands): CaptureDesk {
 export async function readScopes(
   api: AppCommands,
 ): Promise<{ library: LibraryId | null; stories: Story[] }> {
-  const stories: Story[] = [];
-  for (;;) {
-    const res = await api.libShelfList({
-      offset: stories.length,
-      limit: null,
-      sort: "title_asc",
-      title_filter: null,
-    });
-    stories.push(...res.stories);
-    if (!res.stories.length || stories.length >= res.total_stories)
-      return { library: res.library_id, stories };
-  }
+  const { library_id, stories } = await readShelfStories(
+    (req) => api.libShelfList(req),
+    "title_asc",
+  );
+  return { library: library_id, stories };
 }

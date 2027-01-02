@@ -15,7 +15,7 @@
   import type { AttachOutcome } from "./actions";
   import { message } from "./idea-editor.svelte";
   import type { IdeaScope } from "./ideas";
-  import { PendingOp } from "./pending-op";
+  import { PendingOp } from "../../bridge/pending-op";
   import { noteOff, offerUndo } from "./undo";
 
   interface Props {

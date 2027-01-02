@@ -201,9 +201,9 @@ test("B60-1 Create Chapter on a Library draft moves first, then asks", async ({
   await expect(dialog(page)).toHaveCount(0);
   await expect(toast(page)).toContainText("Đã tạo Chương 2");
   await expect(editor(page)).toBeFocused();
-  // Đã là Chương: menu không còn lệnh của bản thảo.
+  // Đã là Chương: menu không còn lệnh của bản thảo, có thêm «Mục tiêu viết…» (P-F51, HD-418).
   await page.getByRole("button", { name: "Lệnh của tài liệu" }).click();
-  await expect(page.getByRole("menuitem")).toHaveCount(7);
+  await expect(page.getByRole("menuitem")).toHaveCount(8);
   await expect(page.getByRole("menu").locator(".heading")).toHaveText([
     /^Tài liệu · /,
     "Tab",
