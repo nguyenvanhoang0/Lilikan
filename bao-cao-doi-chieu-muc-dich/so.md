@@ -101,11 +101,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-91 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Bản ghi theo Chương không có nguồn, và khung Tại mốc không mở được Chương | TL nhận: P-E44, P-K23 (nguồn; màn ở MD-236) |
 | MD-92 | 🟡 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Không có trường gợi ý «Ngày sinh», «Tuổi»; đợt 6 tính tuổi sẽ không biết đọc ở đâu | đã sửa 30/12: P-K18 (lõi) |
 | MD-93 | 🟠 | Tìm lại một chi tiết | Tìm bản văn chỉ khớp cụm liền nhau: «mắt Hạnh» không ra «Đôi mắt nâu của Hạnh»; P-G02, P-K19 chỉ sửa Ý tưởng, Wiki | TL nhận: P-G57 |
-| MD-94 | 🟠 | Tìm lại một chi tiết | Tìm theo tên Chương không bao giờ ra: chỉ mục đọc tên Doc, mà tên Chương nằm chỗ khác | đã sửa ở lõi 31/12: P-G16; dòng riêng trên màn: P-F43 |
+| MD-94 | 🟠 | Tìm lại một chi tiết | Tìm theo tên Chương không bao giờ ra: chỉ mục đọc tên Doc, mà tên Chương nằm chỗ khác | đã sửa 01/01: P-G16, P-F43 |
 | MD-95 | 🟠 | Tìm lại một chi tiết | «Hòa» và «Hoà» bị coi là hai chữ: kết quả thiếu mà số đếm vẫn ghi như đủ | đã sửa 31/12: P-G16 |
-| MD-96 | 🟠 | Tìm lại một chi tiết | Mở Tìm kiếm từ Thư viện: app lấy Truyện đầu kệ, gọi là «Truyện đang mở», không cho chọn Truyện khác | TL nhận: P-F43 |
-| MD-97 | 🟠 | Tìm lại một chi tiết | Xem nhanh xếp các đoạn khớp cách xa nhau thành ba đoạn liền nhau, không cho đọc đoạn thật ở trước và sau | TL nhận: P-F43 |
-| MD-98 | 🟡 | Tìm lại một chi tiết | Không có kết quả thì không nói là chưa tìm trong Ý tưởng, Wiki | TL nhận: P-F43 |
+| MD-96 | 🟠 | Tìm lại một chi tiết | Mở Tìm kiếm từ Thư viện: app lấy Truyện đầu kệ, gọi là «Truyện đang mở», không cho chọn Truyện khác | đã sửa 01/01: P-F43 |
+| MD-97 | 🟠 | Tìm lại một chi tiết | Xem nhanh xếp các đoạn khớp cách xa nhau thành ba đoạn liền nhau, không cho đọc đoạn thật ở trước và sau | đã sửa 01/01: P-F43 |
+| MD-98 | 🟡 | Tìm lại một chi tiết | Không có kết quả thì không nói là chưa tìm trong Ý tưởng, Wiki | đã sửa 01/01: P-F43 |
 | MD-99 | 🟠 | Viết lại, bản cũ, bản gửi đi | Dán bản biên tập về rồi So sánh: sửa 2 câu trong 6 đoạn mà báo 12 chỗ khác, vì lõi chỉ ghép đoạn theo ID | đã sửa 30/12: P-G18 |
 | MD-100 | 🟠 | Viết lại, bản cũ, bản gửi đi | «Mở bản v1» ở Tiến độ chỉ hiện một câu và nút «Quay lại»; không màn nào mở được bản đã đăng | TL nhận: P-F46 |
 | MD-101 | 🟠 | Viết lại, bản cũ, bản gửi đi | Không ghi được đã gửi bản nào cho ai; kho có bảng, chưa phiếu nào nhận | TL nhận: P-F48 |
@@ -244,11 +244,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-234 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Ghi điều chắc chắn sau một khoảng «chưa rõ đến đâu» mà app vẫn nói «Chưa xác định» | lõi đã sửa 02/01: P-G71; câu báo xem MD-416 |
 | MD-235 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Cất một Chương thì trường đổi ở đó thành «Chưa xác định» trên cả Truyện, ghi lại cũng không khỏi; P-E42 giao hộp cất cho P-E44 mà P-E44 không nhận | lõi đã sửa 02/01: P-G71 (dữ kiện); P-G77, P-E44; ô chọn sẵn xem MD-412 |
 | MD-236 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Lịch sử thay đổi, lấy lại bản ghi đã gỡ (A1.2 #107), nguồn của dữ kiện: lõi có, không màn nào nhận | TL nhận: P-E44 |
-| MD-237 | 🟠 | Tìm lại một chi tiết | Mở một kết quả rồi quay lại thì danh sách về trang 1, dòng đầu; rà qua nhiều Chương phải tự dò lại chỗ mỗi lần; nên vào P-F39 | TL nhận: P-F39 |
-| MD-238 | 🟠 | Tìm lại một chi tiết | App khuyên «chọn phạm vi hẹp hơn» nhưng ô «Trong» không có Quyển khi mở từ trang Truyện; P-F43 chỉ thêm Truyện | TL nhận: P-F43 |
+| MD-237 | 🟠 | Tìm lại một chi tiết | Mở một kết quả rồi quay lại thì danh sách về trang 1, dòng đầu; rà qua nhiều Chương phải tự dò lại chỗ mỗi lần; nên vào P-F39 | TL nhận: P-F39 (#1924 chờ duyệt) |
+| MD-238 | 🟠 | Tìm lại một chi tiết | App khuyên «chọn phạm vi hẹp hơn» nhưng ô «Trong» không có Quyển khi mở từ trang Truyện; P-F43 chỉ thêm Truyện | đã sửa 01/01: P-F43 |
 | MD-239 | 🟠 | Tìm lại một chi tiết | Không tìm được cảnh theo tên, tóm tắt ở Timeline hay Tìm kiếm; TK-04 đến TK-07 không có hàng nào ở Kế hoạch đợt 6 | TL nhận: P-F82 |
 | MD-240 | 🟠 | Tìm lại một chi tiết | «Tìm chỗ nhắc tên và bí danh» chỉ tìm tên chính trên app thật: cầu nối bỏ `aliases`; P-K19 nối nhóm hồ sơ mà không có ca này | TL nhận: P-G08, P-K19 |
-| MD-241 | 🟡 | Tìm lại một chi tiết | Không nói là chỉ tìm trong bản chính; đoạn đã cắt ở bản cũ trông như đã mất | TL nhận: P-F43 |
+| MD-241 | 🟡 | Tìm lại một chi tiết | Không nói là chỉ tìm trong bản chính; đoạn đã cắt ở bản cũ trông như đã mất | đã sửa 01/01: P-F43 |
 | MD-242 | 🟡 | Tìm lại một chi tiết | Tìm từ Chương đang viết mà danh sách không cho biết chỗ nào ở trước, chỗ nào ở sau Chương đó | TL nhận: P-G08 |
 | MD-243 | 🟠 | Viết lại, bản cũ, bản gửi đi | Hộp «Lưu phiên bản» nói là giữ bản đang viết nhưng tên lại gắn vào bản sửa tiếp: «Bản gửi chị Lam» chứa chữ viết sau khi gửi; nên vào P-F46 | TL nhận: P-F46 ca 11 |
 | MD-244 | 🟠 | Viết lại, bản cũ, bản gửi đi | Đang viết v2, đặt v1 làm bản chính thì chữ gõ tiếp vào v1 mà hộp không nói; không có «Viết bản này» để viết tiếp v2; nên vào P-F46 | TL nhận: P-F46 ca 12 (chủ dự án chốt 31/12 08:03) |
@@ -345,8 +345,8 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-335 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | «Trước truyện» ở ô Hiệu lực từ (P-E44) ghi đè giá trị chung của hồ sơ, nên đổi cả các Chương trong truyện; ở Quan hệ cùng chữ này nghĩa ngược lại | TL nhận: P-E44 |
 | MD-336 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Quên chọn «Chỉ trong Chương này» thì hộp Sửa không đổi lại được: lõi từ chối, hoặc các Chương sau thành trống; chiều ngược lại ra «Cần đối chiếu» | TL nhận: P-G79 |
 | MD-337 | 🟡 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Hồ sơ Dùng chung ở Wiki × Timeline chỉ có câu «chưa ghi được», thiếu nút «Sao chép để chỉnh riêng» như ở Quan hệ | TL nhận: P-E44 |
-| MD-338 | 🟠 | Tìm lại một chi tiết | Chọn tìm trong một Quyển hay Chương một lần thì lần sau app tự thu hẹp vào Quyển, Chương đang mở: kết quả thiếu hoặc «Không có»; nhánh #1676 vẫn vậy | TL nhận: P-F39 |
-| MD-339 | 🟠 | Tìm lại một chi tiết | Ctrl+F không ra, bấm Ctrl+Shift+F để tìm cả Truyện thì phải gõ lại; chữ đang bôi cũng không mang theo; chưa có phiếu | TL nhận: P-F39 |
+| MD-338 | 🟠 | Tìm lại một chi tiết | Chọn tìm trong một Quyển hay Chương một lần thì lần sau app tự thu hẹp vào Quyển, Chương đang mở: kết quả thiếu hoặc «Không có»; nhánh #1676 vẫn vậy | TL nhận: P-F39 (#1924 chờ duyệt) |
+| MD-339 | 🟠 | Tìm lại một chi tiết | Ctrl+F không ra, bấm Ctrl+Shift+F để tìm cả Truyện thì phải gõ lại; chữ đang bôi cũng không mang theo; chưa có phiếu | TL nhận: P-F39 (#1924 chờ duyệt) |
 | MD-340 | 🟠 | Tìm lại một chi tiết | Danh sách in trọn đoạn văn: đoạn 165 tiếng thì mỗi màn chỉ thấy 2 kết quả; Xem nhanh không cuộn tới chỗ khớp ở đoạn rất dài; nên vào P-G08 | TL nhận: P-G08 |
 | MD-341 | 🟡 | Tìm lại một chi tiết | Chỉ khớp trọn từ: «Seraph» không ra «Seraphina», «Heart Sword» bỏ sót «Heart Swords»; Ctrl+F thì ra; nên thêm ca vào P-G57 | TL nhận: P-G57 |
 | MD-342 | 🔴 | Viết lại, bản cũ, bản gửi đi | Hộp Khôi phục hứa «chữ đang có được giữ thành một mốc», nhưng viết tiếp trong ngày thì sau 25 giờ lượt dọn bỏ mốc đó (đã thử trên lõi); chưa mất gì vì app chưa chạy lượt dọn; sửa trước khi gộp P-G70 | TL nhận: P-G86 |
@@ -419,11 +419,14 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-409 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Đáp án lấy «Từ Wiki» chỉ chép tên, không gửi `profile_id`: đổi tên hồ sơ thì đáp án giữ tên cũ, từ hồ sơ không tra ra; `prop_answer_revise` chưa phiếu nào gọi; nên sửa ở #1878, phần sửa chữ vào P-F34 | TL nhận: P-F34 hàng 1c |
 | MD-410 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Tạo nhầm câu hỏi thì không cất được: `prop_archive` chỉ gọi từ Hoàn tác ngay sau khi tạo; trang Lưu trữ có Khôi phục mà không có lối vào; nên thêm hàng vào P-F34 | TL nhận: P-F34 hàng 1d |
 | MD-411 | 🟡 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Truyện chưa có Chương: chỗ bắt đầu trống mà vẫn cho Tạo, lõi sẽ từ chối, cầu mẫu lại nhận; nên thêm ca chọn sẵn «Trước truyện» vào P-E51 | TL nhận: P-E51 |
-| MD-412 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Hộp cất Chương chọn sẵn «Chuyển mốc»: lấy lại Chương từ Lưu trữ thì vết thương không về theo, có bản ghi bị gỡ (thử ở lõi); không chuyển thì lấy lại đúng hết; nên bỏ chọn sẵn ở P-E44 | mở |
-| MD-413 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Chia Chương mà việc xảy ra ở nửa sau: nửa đầu vẫn ghi «gãy tay», hộp Chia không nhắc dữ kiện; hàm chuyển mốc sẵn có sửa được (thử ở lõi); nên thêm một ca vào P-F84 | mở |
-| MD-414 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | P-K01 đọc theo giờ nhưng khung Tại mốc, lưới vẫn ghi khoảng theo số Chương: «Bến Gió» ở Chương 5 mà «đến trước Chương 4», sửa theo thì hỏng; chưa phiếu nào nhận phần màn | mở |
-| MD-415 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Chương chỉ vào Lưu trữ mà lưới ghi «từ một Chương đã mất»; dấu chưa chắc `uncertain_fact_ids` của lõi không màn nào hiện; nên thêm vào P-E43, P-E44, P-F36 | mở |
-| MD-416 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Ghi tiếp sau một khoảng «chưa rõ đến đâu»: app tự đặt chỗ hết cho điều cũ mà không nói; có khi đoạn giữa thành trống rồi hiện «khỏe» của hồ sơ (thử ở lõi); nên thêm câu báo vào P-E44 | mở |
+| MD-412 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Hộp cất Chương chọn sẵn «Chuyển mốc»: lấy lại Chương từ Lưu trữ thì vết thương không về theo, có bản ghi bị gỡ (thử ở lõi); không chuyển thì lấy lại đúng hết; nên bỏ chọn sẵn ở P-E44 | TL nhận: P-E44 |
+| MD-413 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Chia Chương mà việc xảy ra ở nửa sau: nửa đầu vẫn ghi «gãy tay», hộp Chia không nhắc dữ kiện; hàm chuyển mốc sẵn có sửa được (thử ở lõi); nên thêm một ca vào P-F84 | TL nhận: P-F84 ca 4c, P-E44 |
+| MD-414 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | P-K01 đọc theo giờ nhưng khung Tại mốc, lưới vẫn ghi khoảng theo số Chương: «Bến Gió» ở Chương 5 mà «đến trước Chương 4», sửa theo thì hỏng; chưa phiếu nào nhận phần màn | TL nhận: P-K49 |
+| MD-415 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Chương chỉ vào Lưu trữ mà lưới ghi «từ một Chương đã mất»; dấu chưa chắc `uncertain_fact_ids` của lõi không màn nào hiện; nên thêm vào P-E43, P-E44, P-F36 | TL nhận: P-E43, P-E44, P-F36 |
+| MD-416 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Ghi tiếp sau một khoảng «chưa rõ đến đâu»: app tự đặt chỗ hết cho điều cũ mà không nói; có khi đoạn giữa thành trống rồi hiện «khỏe» của hồ sơ (thử ở lõi); nên thêm câu báo vào P-E44 | TL nhận: P-E44 |
+| MD-417 | 🔴 | Tìm lại một chi tiết | Nháp rời ở Thư viện và nháp ngoài Quyển không bao giờ ra ở Tìm kiếm (thử với lõi thật): lõi đòi có dòng `doc_placements` mà các nháp này không có; P-C18 `:70` đã hỏi, chưa ai trả lời; nên có phiếu lõi cỡ S trước beta | mở |
+| MD-418 | 🟠 | Tìm lại một chi tiết | Kết quả không nói là Chương mấy; Chương chưa đặt tên thì dòng trống trơn, cả ở Xem nhanh; nên vào P-G99 hoặc P-G08 | mở |
+| MD-419 | 🟠 | Tìm lại một chi tiết | Tìm từ một nháp thì lần nào cũng chỉ trong nháp đó, chọn Thư viện rồi vẫn bị quên; nút «Tìm trong cả Truyện» ở #1924 đưa nháp rời sang Truyện đầu kệ; nên vào P-F39 ca 15, 15b | mở |
 
 ## Câu hỏi chờ chủ dự án
 
