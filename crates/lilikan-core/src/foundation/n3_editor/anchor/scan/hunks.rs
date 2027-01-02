@@ -2,7 +2,7 @@
 //! nhiều chỗ sửa trong một lượt lưu không gộp thành một khúc lớn.
 
 use std::{
-    collections::{HashMap, HashSet},
+    collections::{BTreeSet, HashMap, HashSet},
     ops::Range,
 };
 
@@ -21,8 +21,7 @@ const MAX_WORD_EDITS: usize = 512;
 
 /// Các khúc khác nhau theo thứ tự. Hai khúc sát nhau là một từ được sửa và chữ ngoài từ ở cạnh nó.
 pub(super) fn hunks(old: &[char], new: &[char]) -> Vec<Hunk> {
-    let prefix = common_prefix(old, new);
-    let suffix = common_suffix(&old[prefix..], &new[prefix..]);
+    let (prefix, suffix) = same_edges(old, new);
     let old_end = old.len() - suffix;
     let new_end = new.len() - suffix;
 
@@ -62,19 +61,25 @@ fn push_gap(
     after: Range<usize>,
 ) {
     let (left, right) = (&old[before.clone()], &new[after.clone()]);
-    let prefix = common_prefix(left, right);
-    let suffix = common_suffix(&left[prefix..], &right[prefix..]);
-    let changed = Hunk {
+    let without = |(prefix, suffix): (usize, usize)| Hunk {
         old: before.start + prefix..before.end - suffix,
         new: after.start + prefix..after.end - suffix,
     };
+    let prefix = common_prefix(left, right);
+    let changed = without((prefix, common_suffix(&left[prefix..], &right[prefix..])));
+    let whole_words = without(same_edges(left, right));
     if changed.old.is_empty() || changed.new.is_empty() {
         if !changed.old.is_empty() || !changed.new.is_empty() {
             found.push(changed);
         }
         return;
     }
-    for piece in word_by_word(old, before, new, after) {
+    let is_one_word = |text: &[char]| words(text, 0..text.len()).len() < 2;
+    for piece in word_by_word(old, before.clone(), new, after.clone()) {
+        // Một từ được sửa thì so tới từng chữ cái; nhiều từ chung một khúc thì từ nào cũng đứng trọn một bên.
+        let one_to_one =
+            is_one_word(&old[piece.old.clone()]) && is_one_word(&new[piece.new.clone()]);
+        let changed = if one_to_one { &changed } else { &whole_words };
         let hunk = Hunk {
             old: clip(&piece.old, &changed.old),
             new: clip(&piece.new, &changed.new),
@@ -83,6 +88,30 @@ fn push_gap(
             found.push(hunk);
         }
     }
+}
+
+/// Độ dài phần đầu và phần cuối giống nhau, không dừng ở giữa một từ của cả hai bên: hai từ chỉ chung vài
+/// chữ cái là hai từ khác nhau (P-G63). Từ trọn của một bên nằm trong từ dài hơn của bên kia là chữ dính vào.
+fn same_edges(old: &[char], new: &[char]) -> (usize, usize) {
+    let inside_word = |text: &[char], at: usize| {
+        at > 0 && at < text.len() && is_word(text[at - 1]) && is_word(text[at])
+    };
+    let mut prefix = common_prefix(old, new);
+    if inside_word(old, prefix) && inside_word(new, prefix) {
+        prefix -= old[..prefix]
+            .iter()
+            .rev()
+            .take_while(|&&c| is_word(c))
+            .count();
+    }
+    let mut suffix = common_suffix(&old[prefix..], &new[prefix..]);
+    if inside_word(old, old.len() - suffix) && inside_word(new, new.len() - suffix) {
+        suffix -= old[old.len() - suffix..]
+            .iter()
+            .take_while(|&&c| is_word(c))
+            .count();
+    }
+    (prefix, suffix)
 }
 
 fn clip(range: &Range<usize>, within: &Range<usize>) -> Range<usize> {
@@ -143,6 +172,74 @@ pub(super) fn word_chars(text: &[char]) -> usize {
     text.iter().filter(|&&c| is_word(c)).count()
 }
 
+/// Số lần mỗi từ xuất hiện.
+pub(super) type WordCounts<'c> = HashMap<&'c [char], usize>;
+
+pub(super) fn word_counts(text: &[char]) -> WordCounts<'_> {
+    let mut counts = WordCounts::new();
+    for word in words(text, 0..text.len()) {
+        *counts.entry(&text[word]).or_default() += 1;
+    }
+    counts
+}
+
+/// Số chữ của các từ trong `text` cũng có ở `other`, mỗi lần xuất hiện tính một lần, không xét thứ tự.
+pub(super) fn shared_words(text: &[char], other: &[char]) -> usize {
+    shared_with(text, &word_counts(other))
+}
+
+/// Như [`shared_words`], khi bên kia đã đếm sẵn.
+pub(super) fn shared_with(text: &[char], other: &WordCounts<'_>) -> usize {
+    shared_counts(&word_counts(text), other)
+}
+
+pub(super) fn shared_counts(text: &WordCounts<'_>, other: &WordCounts<'_>) -> usize {
+    text.iter()
+        .map(|(word, count)| word.len() * count.min(other.get(word).unwrap_or(&0)))
+        .sum()
+}
+
+/// Nhiều khúc chữ tra được theo từ, để không phải so từng khúc.
+#[derive(Default)]
+pub(super) struct WordIndex(HashMap<Vec<char>, Vec<usize>>);
+
+impl WordIndex {
+    /// Khúc thứ `index` mang chữ này.
+    pub(super) fn add(&mut self, index: usize, text: &[char]) {
+        for word in word_set(text) {
+            match self.0.get_mut(word) {
+                Some(found) => found.push(index),
+                None => {
+                    self.0.insert(word.to_vec(), vec![index]);
+                }
+            }
+        }
+    }
+
+    /// Các khúc có thể thiếu không quá `spare` chữ của `text`, tính theo từ còn nguyên. Các từ hiếm nhất cộng lại
+    /// đã quá `spare` chữ thì khúc cần tìm phải có một trong số đó; bên gọi còn phải so lại.
+    pub(super) fn missing_at_most(&self, text: &[char], spare: usize) -> BTreeSet<usize> {
+        let mut words: Vec<_> = word_counts(text)
+            .into_iter()
+            .map(|(word, count)| {
+                let found = self.0.get(word).map_or(&[][..], Vec::as_slice);
+                (found, word.len() * count)
+            })
+            .collect();
+        words.sort_by_key(|(found, _)| found.len());
+        let mut seen = 0;
+        let mut candidates = BTreeSet::new();
+        for (found, chars) in words {
+            if seen > spare {
+                break;
+            }
+            seen += chars;
+            candidates.extend(found);
+        }
+        candidates
+    }
+}
+
 /// Các từ khác nhau trong một khoảng chữ.
 pub(super) fn word_set(text: &[char]) -> HashSet<&[char]> {
     words(text, 0..text.len())
@@ -151,7 +248,8 @@ pub(super) fn word_set(text: &[char]) -> HashSet<&[char]> {
         .collect()
 }
 
-fn words(text: &[char], within: Range<usize>) -> Vec<Range<usize>> {
+/// Các từ trong một khoảng chữ, theo vị trí.
+pub(super) fn words(text: &[char], within: Range<usize>) -> Vec<Range<usize>> {
     let mut found: Vec<Range<usize>> = Vec::new();
     for at in within {
         if !is_word(text[at]) {

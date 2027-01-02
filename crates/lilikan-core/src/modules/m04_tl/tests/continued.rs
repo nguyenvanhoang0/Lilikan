@@ -396,6 +396,7 @@ fn the_row_stays_when_the_first_volume_is_deleted() {
             volume_id: volume,
             context_id: None,
             mode: Some(mode),
+            hide_turns: None,
         };
         lib_volume_delete(&f.vault, request, NOW).unwrap();
         let found = f.continued(second);

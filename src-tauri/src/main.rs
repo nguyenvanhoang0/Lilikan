@@ -39,7 +39,7 @@ use lilikan_core::{
 use tauri::Manager;
 use tauri_plugin_dialog::DialogExt;
 
-use crate::state::{AppState, FolderPicker, HomeFolders, SavePicker};
+use crate::state::{AppState, FilesPicker, FolderPicker, HomeFolders, SavePicker};
 
 const DEFAULTS: &str = include_str!("../../docs/phat-trien/sqlite/tham_so_mac_dinh.toml");
 
@@ -104,6 +104,9 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         import_export::vault_package_export,
         import_export::vault_import_preview,
         import_export::vault_import,
+        import_export::vault_file_import_preview,
+        import_export::vault_file_import,
+        import_export::vault_file_import_discard,
         image::lib_image_import,
         image::lib_image_list,
         image::lib_image_read,
@@ -297,6 +300,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         proposition::prop_turn_restore,
         proposition::prop_turn_hidden_set,
         proposition::prop_orphan_hidden_set,
+        proposition::prop_chapter_turns_count,
         proposition::prop_turn_order_set,
         proposition::prop_table_get,
         proposition::prop_closing_get,
@@ -361,6 +365,8 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         translation::tr_term_status_set,
         translation::tr_term_remove,
         translation::tr_term_missing_list,
+        translation::tr_term_copy_preview,
+        translation::tr_term_copy,
         library::lib_story_get,
         library::lib_volume_create,
         library::lib_volume_move,
@@ -460,12 +466,13 @@ fn desktop_builder<R: tauri::Runtime>(
     ))
 }
 
-/// Bốn hộp chọn của hệ điều hành mà các lệnh dùng.
+/// Các hộp chọn của hệ điều hành mà các lệnh dùng.
 struct Pickers {
     folder: FolderPicker,
     zip: FolderPicker,
     image: FolderPicker,
     save: SavePicker,
+    manuscripts: FilesPicker,
 }
 
 fn setup_desktop<R: tauri::Runtime>(
@@ -479,6 +486,7 @@ fn setup_desktop<R: tauri::Runtime>(
     let state = AppState::new(directory, pickers.folder, None)
         .with_zip_picker(pickers.zip)
         .with_image_picker(pickers.image)
+        .with_manuscript_picker(pickers.manuscripts)
         .with_save_picker(pickers.save)
         .with_home_folders(home_folders);
     if let Ok(mut recorder) = state.lock_recorder() {
@@ -543,6 +551,19 @@ fn main() -> Result<(), AppError> {
                     .and_then(|file| file.into_path().ok())
             });
             let handle = app.handle().clone();
+            let pick_manuscripts = Box::new(move || {
+                let files = handle
+                    .dialog()
+                    .file()
+                    .add_filter("Bản thảo (.docx, .md, .txt)", &["docx", "md", "txt"])
+                    .blocking_pick_files()?;
+                // Một tệp không có đường dẫn trên máy thì bỏ cả lượt chọn, không âm thầm nhập thiếu.
+                files
+                    .into_iter()
+                    .map(|file| file.into_path().ok())
+                    .collect()
+            });
+            let handle = app.handle().clone();
             let pick_save = Box::new(move |suggested: &str| {
                 handle
                     .dialog()
@@ -561,6 +582,7 @@ fn main() -> Result<(), AppError> {
                     folder: pick_folder,
                     zip: pick_zip,
                     image: pick_image,
+                    manuscripts: pick_manuscripts,
                     save: pick_save,
                 },
                 started,

@@ -13,10 +13,10 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m04_tl/chapter_scenes.rs` | dòng 50–112 | 50–112 | 307 |
-| 2 | `crates/lilikan-core/src/modules/m04_tl/chapter_scenes.rs` | dòng 239–345 | 239–345 | 346 |
-| 3 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 318–380 | 318–380 | 281 |
-| 4 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 1–120 | 1–120 | 577 |
+| 1 | `crates/lilikan-core/src/modules/m04_tl/chapter_scenes.rs` | dòng 50–112 | 50–112 | 296 |
+| 2 | `crates/lilikan-core/src/modules/m04_tl/chapter_scenes.rs` | dòng 239–345 | 239–345 | 374 |
+| 3 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 318–380 | 318–380 | 285 |
+| 4 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 1–120 | 1–120 | 571 |
 
 ## Mục tiêu
 
@@ -79,10 +79,11 @@ Hộp Chia Chương (P-F84).
 - **Bên đọc `timeline.v1`** thêm `continued_scene_id`, chỉ có ở Chương không có cảnh nào bắt đầu mà còn phần tiếp. Không bên nào phải đổi: Lịch và Ý tưởng chỉ lấy cảnh; Quan hệ, Mệnh đề, Dữ kiện dùng Chương làm vị trí, chỉ số không đổi. P-G39, P-G53, P-F36, P-K01, P-F80 đọc trường này.
 - **Ngoài Phạm vi sửa** `text/scene-label.ts` (nhãn dùng chung hai màn, RG-06), `tl.scene_part_split` ở danh mục (phiếu cho phép), hợp đồng `timeline.v1`, một dòng ở bộ thử của M3, M5, M6, M7, hai bộ thử của bước P-G75.
 - **Chỗ lệch bản sao** A25 không vẽ dòng này: dựng theo dòng cảnh, chữ nhạt hơn, không đậm. Phần hình ở `no-hinh/P-K46.md`.
+- **Lấy `main`** sau đợt #1974: sinh lại ba tệp xung đột bằng `gen_ts.py`; thêm `hide_turns: None` ở một ca của `continued.rs`. Không đổi hành vi.
 - **Còn mở** ô Người kiểm; P-F84 nối hộp Chia Chương.
 - **Tiêu hao** một phiên; không đọc được % hạn mức.
 
-**Câu hỏi cho TL**
+**Câu hỏi cho TL** (TL trả lời 2/1 14:36: cả ba giữ như đã làm)
 
 1. Ca 5: dòng nêu Chương đang có phần đầu. Phần đầu sang Chương 15 thì dòng ở Chương 14 ghi «một phần ở Chương 15». Đúng ý phiếu không?
 2. Hoàn tác lượt tách đưa cảnh mới (không còn phần nào) vào Lưu trữ, như Hoàn tác tạo cảnh. Có cần xóa hẳn không?
