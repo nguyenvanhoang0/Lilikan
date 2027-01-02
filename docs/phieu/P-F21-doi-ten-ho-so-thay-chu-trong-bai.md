@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Wiki, Soạn thảo.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 23:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2315-ten-trong-ban-van.md), MD-41 (phần 2). Chủ dự án chốt chức năng này 14/12 (17 §6.9, «Đổi tên Wiki có tùy chọn thay văn bản»), tới nay chưa phiếu nào nhận. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 6. TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 1/1 theo mô phỏng [#1713](https://github.com/nguyenvanhoang0/Lilikan/pull/1713). TL sửa 1/1 theo mô phỏng [#1723](https://github.com/nguyenvanhoang0/Lilikan/pull/1723). TL sửa 1/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0130.md).
 
-- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1723 đã duyệt 1/1 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1723 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249) ([P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) đã gộp #1323) ([P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) đã gộp #1475); **Mở khóa** —
 
 ## Mục lục đọc
@@ -82,11 +82,11 @@ Tới Chương 30, đổi «Ông Sáu» thành «Ông Tám». Hộp đổi tên 
 
 - [x] Ca đỏ theo Bảng ca
 - [x] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca, đỏ trước khi sửa; ca 1, 5, 9 qua lệnh thật.
+- [x] Mọi ca của Bảng ca, đỏ trước khi sửa; ca 1, 5, 9 qua lệnh thật.
 - [ ] **Người kiểm:** đổi tên một nhân vật ở truyện thật trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -96,15 +96,15 @@ Tự xác nhận tên.
 
 ## Bàn giao
 
-- **Đã đọc** 10/10 mục phiếu, 12/12 bước bắt đầu, ma-rust, ma-ts, mô phỏng #1713, #1723. Đọc thêm: `anchor/scan.rs`, `scan/edit.rs`, `text_links.rs`, `citations/reader.rs`, `StudioPage.svelte`, `DocPane.svelte`, `edit-handover.ts` (khép phiên trước khi ghi), `sqlite/README.md` (tên bảng theo máy).
+- **Đã đọc** 10/10 mục phiếu, 12/12 bước bắt đầu, ma-rust, ma-ts, mô phỏng #1713, #1723. Đọc thêm: `anchor/scan.rs`, `edit-handover.ts`, `DocPane.svelte` (khép phiên trước khi ghi), `sqlite/README.md` (tên bảng).
 - **Đã xong** Mọi ca của Bảng ca. Bảng «ca → bộ thử» ở thân PR.
-- **Cách làm** `n3_editor/prose.rs` đọc, thay và lưu văn xuôi qua đúng `write_doc`. `m02_wiki/rename.rs` chạy một giao dịch: tên, chữ, liên kết, nhật ký `local_wiki_rename_ops`. M2 biết chỗ nào đổi nên tự đặt lại neo của mình (cả nguồn trích chứa tên); neo của phần khác do N3 dò. Khôi phục bản trước lượt thay: lượt dò thử thêm chữ của các lần gắn trước, không chỉ lần liền trước.
-- **Ca 5** Soạn thảo đóng khi sang trang hồ sơ, nên ca này xảy ra ở nút Hoàn tác của thông báo. `outside-write.ts`: lưu, khép phiên, ghi, rồi mở lại bản mới với con trỏ đúng chữ. Chưa lưu được thì chưa ghi gì.
+- **Cách làm** `n3_editor/prose.rs` thay và lưu chữ qua `write_doc`; `m02_wiki/rename.rs` chạy một giao dịch. M2 tự đặt lại neo của mình, cả nguồn trích chứa tên; neo phần khác do N3 dò. Khôi phục bản cũ thì lượt dò thử chữ của mọi lần gắn trước.
+- **Ca 5** Soạn thảo đóng khi sang trang hồ sơ, nên ca này xảy ra ở nút Hoàn tác của thông báo. `outside-write.ts` lưu và khép phiên, ghi, rồi mở lại. Chưa lưu được thì chưa ghi gì.
 - **Ca 10** 3.000 Chương, 5.000 chỗ, một giao dịch, bản gỡ lỗi trên Linux: xem trước 0,6 giây, đổi 4,5 giây, hoàn tác 4,5 giây. Chưa đo Windows.
-- **Chỗ lệch bản sao** (A20 mục 2): bỏ «Cách đổi › Đổi tên từ mốc» và dòng đường dẫn (hộp P-E05 vốn không có); mỗi chỗ thêm ô chọn, mỗi Chương một đầu đề (Mục tiêu đòi bỏ chọn từng chỗ); thêm phần «Không thay» và câu bản chính (ca 3, 6, 7, 7b); «bí danh» ghi là «tên khác» như các hộp khác; «Xem trước lại» tự chạy khi bài đã đổi.
-- **Kỳ vọng đổi** `wiki-write.spec.js`: bỏ ca «gỡ tên khác lỗi khi hoàn tác» vì nay là một lượt ở lõi; menu «Đổi tên…» kèm lý do khi kho chỉ đọc.
+- **Chỗ lệch bản sao** (A20 mục 2): không có «Cách đổi» và dòng đường dẫn (hộp P-E05 vốn vậy); thêm ô chọn từng chỗ, đầu đề Chương, phần «Không thay», câu bản chính (Mục tiêu, ca 3, 6, 7, 7b); «bí danh» thành «tên khác»; «Xem trước lại» tự chạy.
+- **Kỳ vọng đổi** `wiki-write.spec.js`: bỏ ca «gỡ tên khác lỗi khi hoàn tác» (nay là một lượt ở lõi); «Đổi tên…» kèm lý do khi kho chỉ đọc.
 - **Ngoài phạm vi** Mục lục đọc của P-K40 đổi số dòng cuối của `body.rs` (phien-code.md §3).
-- **Kiểm** __KIEM__
+- **Kiểm** Bộ kiểm ở `AGENTS.md` đạt trên Linux. Ba ca N5 về tệp chỉ đọc đỏ khi chạy bằng root, đạt bằng người dùng thường. Playwright: 837 ca Wiki, Soạn thảo, Phiên bản, lưu, Viết tiếp đạt; ca mới lặp 10/10; không chạy cả bộ giao diện. Chưa có kết quả CI.
 - **Còn mở** Người kiểm trên Windows. Phần hình: [nợ hình](../phat-trien/no-hinh/P-F21.md).
 - **Tiêu hao** 1 phiên; không đo được % hạn mức.
 
