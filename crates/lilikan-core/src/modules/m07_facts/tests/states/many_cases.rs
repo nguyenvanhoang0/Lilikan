@@ -12,12 +12,12 @@ const DEAD: &str = r#""đã chết""#;
 const ALIVE: &str = r#""còn sống""#;
 
 impl Fixture {
-    fn health<'a, 'db>(&'a self, tx: &'a Transaction<'db>) -> Facts<'a, 'db> {
+    pub(super) fn health<'a, 'db>(&'a self, tx: &'a Transaction<'db>) -> Facts<'a, 'db> {
         let mut x = self.facts(tx);
         x.attribute_code = HEALTH;
         x
     }
-    fn set_many(&self, tx: &Transaction, many: bool) {
+    pub(super) fn set_many(&self, tx: &Transaction, many: bool) {
         tx.execute(
             "INSERT INTO wiki_attribute_defs(scope_id,attribute_code,name,value_kind,created_utc_ms,many)
              SELECT scope_id,?2,'Sức khỏe','text',1,?3 FROM contexts WHERE context_id=?1
@@ -26,7 +26,7 @@ impl Fixture {
         )
         .unwrap();
     }
-    fn set_base(&self, tx: &Transaction, code: &str, value: &str) {
+    pub(super) fn set_base(&self, tx: &Transaction, code: &str, value: &str) {
         tx.execute(
             "INSERT INTO wiki_profiles(profile_id,title,created_utc_ms,updated_utc_ms)
              VALUES (?,'Hạnh',1,1)",
@@ -40,10 +40,15 @@ impl Fixture {
         )
         .unwrap();
     }
-    fn chapter(&self, n: usize) -> ChapterId {
+    pub(super) fn chapter(&self, n: usize) -> ChapterId {
         self.chapters[n - 1]
     }
-    fn published(&self, tx: &Transaction, code: &str, chapter: ChapterId) -> moc::StateAt {
+    pub(super) fn published(
+        &self,
+        tx: &Transaction,
+        code: &str,
+        chapter: ChapterId,
+    ) -> moc::StateAt {
         let request = moc::StateAtRequest {
             context_id: self.context,
             profile_id: self.profile,

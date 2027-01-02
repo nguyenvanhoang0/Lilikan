@@ -70,6 +70,9 @@ enum Held {
     /// Đổi Doc ở khung chính, kèm phạm vi đang cấp cờ ghi cho Doc mới. Đổi Doc cắt quãng và thiết lập ghi đổi
     /// theo Doc, nên cả hai xếp cùng dấu (làm rõ (c), B14-Q6).
     DocChange(Option<RecordingScope>),
+    /// Đổi `journal.enabled` ở một phạm vi, kèm cờ của chính phạm vi đó (phiếu P-F51). Xếp cùng dấu để chữ gõ
+    /// trước lúc tắt vẫn vào phiên trước khi phiên khép.
+    Setting(RecordingScope, bool),
     /// Ranh giới ngủ máy hoặc đổi đồng hồ tại mốc của quan sát phát hiện, cũng là điểm bắt đầu một mốc neo
     /// (bất biến 8 làm rõ (a), bất biến 10).
     Boundary(SessionBoundary),
@@ -136,6 +139,14 @@ impl Worker<'_> {
                 self.recording_enabled = now.recording_enabled;
                 self.hold(now, Held::DocChange(setting_scope));
             }
+            Signal::SettingChanged {
+                scope,
+                scope_enabled,
+                ..
+            } => {
+                self.recording_enabled = now.recording_enabled;
+                self.hold(now, Held::Setting(scope, scope_enabled));
+            }
             // Mở kho và đóng kho (kèm thiết lập ghi lúc mở) đi thẳng: khoảng chưa đo bền ngay (C5, làm rõ (c)).
             Signal::Opened { disabled, .. } => {
                 self.release_until(now.monotonic_ms);
@@ -146,6 +157,11 @@ impl Worker<'_> {
                     };
                     self.emit_setting(off, scope);
                 }
+            }
+            Signal::Settle { done, .. } => {
+                self.release_until(now.monotonic_ms);
+                let _ = self.recorder.flush();
+                let _ = done.send(());
             }
             Signal::Closed { .. } => {
                 self.release_until(i64::MAX);
@@ -240,6 +256,17 @@ impl Worker<'_> {
                     self.recorder.observe_recording_setting(at, scope);
                 }
                 self.recorder.observe_doc_change(at);
+            }
+            Held::Setting(scope, enabled) => {
+                self.recorder.observe_recording_setting(
+                    Observation {
+                        recording_enabled: enabled,
+                        ..at
+                    },
+                    scope,
+                );
+                // Nhịp mang cờ hiệu lực của Doc đang viết: tắt thì phiên khép ngay tại lúc đổi, không chờ rảnh.
+                self.recorder.tick(at);
             }
             // Lý do chốt (`sleep` ưu tiên) tách khỏi đổi miền: mốc sau ranh giới đã lấy giờ lịch từ mốc neo mới
             // (bất biến 8 làm rõ (b), bất biến 10).

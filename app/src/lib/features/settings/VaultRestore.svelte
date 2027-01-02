@@ -328,7 +328,9 @@
     onsearch={() => damage.choose(replacing?.chapter ?? null)}
     searchProblem={damage.problem}
     {ready}
-    restored={restored?.vault_folder ?? null}
+    restored={restored?.vault_folder
+      ? { folder: restored.vault_folder, journal: restored.journal ?? null }
+      : null}
     receipt={restored}
     {destination}
     onkeepdestination={() =>

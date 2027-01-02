@@ -5,6 +5,8 @@ use std::{
     time::{Duration, Instant},
 };
 
+use super::webview;
+
 // Tin hỏi và tin trả lời dùng chung với `hang.rs`.
 pub(super) const QUERY: &str = "lilikan://window-activation";
 pub(super) const ACKNOWLEDGEMENT: &str = "lilikan://window-activation-acknowledged";
@@ -25,7 +27,8 @@ enum Phase {
         armed: bool,
         sent: bool,
     },
-    Dialog(u32),
+    /// Hộp đang mở; `answered` là trang đã trả lời muộn câu hỏi của chính lượt này.
+    Dialog { id: u32, answered: bool },
 }
 
 #[derive(Default)]
@@ -63,7 +66,11 @@ impl Activation {
     }
 
     pub(super) fn dialog_open(&self) -> bool {
-        matches!(self.phase, Phase::Dialog(_))
+        matches!(self.phase, Phase::Dialog { .. })
+    }
+
+    pub(super) fn page_recovered(&self) -> bool {
+        matches!(self.phase, Phase::Dialog { answered: true, .. })
     }
 
     #[cfg(test)]
@@ -80,7 +87,7 @@ impl Activation {
                 // Bộ hẹn và ACK của cửa sổ cũ hết hiệu lực, nhưng hạn của lượt mở còn nguyên.
                 self.hold_until(probe.deadline);
             }
-            Phase::Dialog(_) => self.clear(),
+            Phase::Dialog { .. } => self.clear(),
             _ => {}
         }
     }
@@ -120,13 +127,24 @@ impl Activation {
         if matches!(self.phase, Phase::Waiting { probe, sent: true, .. } if probe.id == id && now < probe.deadline)
         {
             self.clear();
+        } else if let Phase::Dialog {
+            id: current,
+            answered,
+        } = &mut self.phase
+            && *current == id
+        {
+            // Hộp vẫn mở để tác giả chọn, nhưng trang đã sống lại.
+            *answered = true;
         }
     }
 
     fn expire(&mut self, id: u32, now: Instant) -> bool {
         if matches!(self.phase, Phase::Waiting { probe, .. } if probe.id == id && now >= probe.deadline)
         {
-            self.phase = Phase::Dialog(id);
+            self.phase = Phase::Dialog {
+                id,
+                answered: false,
+            };
             return true;
         }
         false
@@ -141,7 +159,7 @@ impl Activation {
     }
 
     fn is_showing(&self, id: u32) -> bool {
-        matches!(self.phase, Phase::Dialog(current) if current == id)
+        matches!(self.phase, Phase::Dialog { id: current, .. } if current == id)
     }
 }
 
@@ -153,12 +171,28 @@ impl super::Lifecycle {
         .then_some(self.reloaded)
     }
 
-    fn reload_after_activation(&mut self, id: u32, count: u32, reload: bool) -> bool {
-        self.activation.dismiss(id)
+    /// Việc làm sau khi tác giả đáp hộp. «Mở lại giao diện» không tiêu lượt tự mở lại do sập.
+    fn replace_after_activation(
+        &mut self,
+        id: u32,
+        count: u32,
+        reload: bool,
+    ) -> Option<webview::Action> {
+        let answered = self.activation.page_recovered();
+        let wanted = self.activation.dismiss(id)
             && reload
             && self.can_probe_on_activation()
             && !self.webview.keep_alive()
-            && self.reloaded == count
+            && self.reloaded == count;
+        wanted.then(|| {
+            self.hang.close();
+            if answered {
+                // Trang sống thì tải lại như P-B17, để nó kịp lưu chữ vừa gõ trước khi mất.
+                webview::Action::Reload(self.reloaded)
+            } else {
+                self.webview.replace_on_request()
+            }
+        })
     }
 }
 
@@ -183,7 +217,7 @@ mod desktop {
     };
 
     use super::*;
-    use crate::window_recovery::{MAIN_WINDOW, WindowRecovery, windows};
+    use crate::window_recovery::{MAIN_WINDOW, WindowRecovery, perform_webview_action, windows};
 
     /// Nhận tín hiệu từ lần mở thứ hai. Trả callback trước khi thao tác với cửa sổ cũ.
     pub(crate) fn activate_existing<R: Runtime>(app: &AppHandle<R>) {
@@ -462,19 +496,19 @@ mod desktop {
 
     fn dismiss<R: Runtime>(app: &AppHandle<R>, id: u32, count: u32, reload: bool) {
         let recovery = app.state::<WindowRecovery>();
-        let should_reload = recovery
+        let action = recovery
             .lifecycle
             .lock()
-            .is_ok_and(|mut state| state.reload_after_activation(id, count, reload));
-        if should_reload && let Some(window) = app.get_webview_window(MAIN_WINDOW) {
+            .ok()
+            .and_then(|mut state| state.replace_after_activation(id, count, reload));
+        if let Some(action) = action {
             #[cfg(test)]
             if let Some(control) = app.try_state::<ActivationControl>() {
                 control
                     .reloads
                     .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
             }
-            // Đây là yêu cầu của tác giả, không tiêu lượt tự tải lại do sập.
-            let _ = windows::reload_page(&window);
+            perform_webview_action(app, action, windows::perform);
         }
     }
 
@@ -817,6 +851,63 @@ mod tests {
         assert!(!activation.expire(second.id, second.deadline));
     }
 
+    // Nghiệm thu P-G51 ca 3: nút của hộp thay cửa sổ, bật cờ đang thay và không tiêu lượt tự mở lại.
+    #[test]
+    fn g51_the_dialog_button_replaces_the_window_without_counting() {
+        use super::super::Lifecycle;
+
+        let ask = |state: &mut Lifecycle, choice| {
+            let start = Instant::now();
+            let probe = state.activation.start(start, timeout()).unwrap();
+            let count = state
+                .begin_activation_dialog(probe.id, probe.deadline)
+                .unwrap();
+            state.replace_after_activation(probe.id, count, choice)
+        };
+        let mut state = Lifecycle::default();
+        assert_eq!(ask(&mut state, false), None);
+        assert!(!state.webview.keep_alive());
+
+        assert_eq!(ask(&mut state, true), Some(webview::Action::Recreate(0)));
+        assert!(state.webview.keep_alive());
+        assert!(state.webview.keeps_page());
+        assert_eq!(state.webview_failed(false, 2), None);
+        state.webview.replacement_finished(true);
+        assert_eq!(
+            state.webview_failed(false, 2),
+            Some(webview::Action::Reload(1))
+        );
+    }
+
+    // Bất biến 1 của P-G51: trang trả lời muộn khi hộp còn mở thì nút tải lại, không hủy cửa sổ.
+    #[test]
+    fn g51_the_dialog_button_reloads_a_page_that_has_recovered() {
+        use super::super::Lifecycle;
+
+        for (answer, expected) in [
+            (0, webview::Action::Reload(0)),
+            // Câu trả lời của lượt khác không chứng tỏ gì về lượt này.
+            (1, webview::Action::Recreate(0)),
+        ] {
+            let mut state = Lifecycle::default();
+            let start = Instant::now();
+            let probe = state.activation.start(start, timeout()).unwrap();
+            state.activation.arm_pending().unwrap();
+            state.activation.send_pending(start).unwrap();
+            let count = state
+                .begin_activation_dialog(probe.id, probe.deadline)
+                .unwrap();
+            state
+                .activation
+                .acknowledge(probe.id + answer, probe.deadline + timeout());
+            assert!(state.activation.is_showing(probe.id));
+            assert_eq!(
+                state.replace_after_activation(probe.id, count, true),
+                Some(expected)
+            );
+        }
+    }
+
     // Nghiệm thu P-B17, ca 3: đóng đã nhận vô hiệu hóa hạn và kết quả hộp cũ.
     #[test]
     fn b17_acknowledged_close_invalidates_queued_incidents_and_choices() {
@@ -842,11 +933,11 @@ mod tests {
                 None
             );
             assert!(!state.activation.is_showing(probe.id));
-            assert!(!state.reload_after_activation(probe.id, 0, true));
+            assert!(state.replace_after_activation(probe.id, 0, true).is_none());
 
             state.cancel(close.id);
             assert!(state.can_probe_on_activation());
-            assert!(!state.reload_after_activation(probe.id, 0, true));
+            assert!(state.replace_after_activation(probe.id, 0, true).is_none());
             assert!(state.activation.start(probe.deadline, timeout()).is_some());
         }
     }

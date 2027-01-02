@@ -130,7 +130,8 @@ pub(super) fn copied_from(
     }))
 }
 
-pub(super) fn used_in(
+/// Các Truyện đang dùng chung ý, bỏ Truyện ở Lưu trữ, theo thứ tự tác giả đã thêm.
+pub(in crate::modules::m01_idea) fn used_in(
     tx: &Transaction<'_>,
     idea_id: Uuid,
 ) -> Result<Vec<IdeaUsingStory>, AppError> {

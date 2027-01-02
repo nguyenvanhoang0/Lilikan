@@ -76,6 +76,7 @@ pub_target = { bang = "pub_targets", chu = "m09_pub" }
 "wiki.profile_merged" = "Hồ sơ đã gộp; ID cũ chuyển hướng"
 "wiki.profile_taken_over" = "Bản riêng của Truyện nhận chỗ nối của hồ sơ Dùng chung; giữ điều cần cho Hoàn tác (P-G82)"
 "rel.transferred" = "Chuyển người giữ, chủ hoặc nơi ở trong một lượt, và lượt hoàn tác của nó (TL 1/1, P-G13)"
+"moc.fact_changed" = "Một lượt sửa, gỡ dữ kiện kéo theo bản ghi kề bên, hoặc chuyển mốc của một Chương (P-G71)"
 "tl.scene_changed" = "Cảnh thêm, sửa, xóa"
 "tl.order_changed" = "Thứ tự kể đổi (dời cảnh, dời Chương, gắn neo)"
 "tl.anchor_lost" = "Neo cảnh mất sau khi sửa"

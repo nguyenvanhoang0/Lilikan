@@ -1,4 +1,5 @@
 //! M7 xét biên bị động tới trong cùng giao dịch với N2 hoặc Timeline.
+use super::storage::Rows;
 use super::*;
 use crate::{
     contracts::scene_change::{SceneChange, SceneChangeHook},
@@ -25,7 +26,7 @@ impl SceneChangeHook for FactsShift<'_> {
     }
 }
 
-type Groups = HashMap<(Uuid, String), HashSet<Uuid>>;
+pub(super) type Groups = HashMap<(Uuid, String), HashSet<Uuid>>;
 
 /// Vì sao xét lại. Quyết định việc nào được mở, việc sẵn có thì luôn theo hiện trạng.
 #[derive(Clone, Copy)]
@@ -50,7 +51,7 @@ impl Cause {
 }
 
 // Lọc ngay trên cột biên, không giải mã giá trị của hồ sơ khác.
-fn collect(
+pub(super) fn collect(
     tx: &Transaction,
     context: ContextId,
     column: &str,
@@ -165,19 +166,21 @@ impl FactsShift<'_> {
         if groups.is_empty() {
             return Ok(());
         }
-        let units = if enabled {
-            match narrative_units(tx, self.0, context) {
-                Ok(u) => Some(u),
+        let line = if enabled {
+            match narrative_line(tx, self.0, context) {
+                Ok(line) => Some(line),
                 Err(e) if e.code == "module.off" => None,
                 Err(e) => return Err(e),
             }
         } else {
             None
         };
-        let ordered = units.is_some();
+        let ordered = line.is_some();
+        let (units, kept) = line.unwrap_or_default();
         let mut view = View {
             profile: Uuid::nil(),
-            units: units.unwrap_or_default(),
+            units,
+            kept,
             many: many_value_codes(tx, scope)?,
         };
         for ((profile, attribute), ids) in groups {
@@ -226,7 +229,7 @@ impl Reviews<'_, '_> {
             self.context,
             Some(self.view.profile),
             Some(self.attribute),
-            removed,
+            if removed { Rows::All } else { Rows::InUse },
         )
     }
     fn sync(&self, ids: &HashSet<Uuid>, cause: Cause) -> Result<(), AppError> {
