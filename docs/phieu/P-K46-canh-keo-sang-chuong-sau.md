@@ -80,11 +80,12 @@ Hộp Chia Chương (P-F84).
 - **Ngoài Phạm vi sửa** `text/scene-label.ts` (nhãn dùng chung hai màn, RG-06), `tl.scene_part_split` ở danh mục (phiếu cho phép), hợp đồng `timeline.v1`, một dòng ở bộ thử của M3, M5, M6, M7, hai bộ thử của bước P-G75.
 - **Chỗ lệch bản sao** A25 không vẽ dòng này: dựng theo dòng cảnh, chữ nhạt hơn, không đậm. Phần hình ở `no-hinh/P-K46.md`.
 - **Lấy `main`** sau đợt #1974: sinh lại ba tệp xung đột bằng `gen_ts.py`; thêm `hide_turns: None` ở một ca của `continued.rs`. Không đổi hành vi.
+- **Sửa theo duyệt vòng 1** (Đạt, một Nên sửa): `continued_scenes_are_listed_in_text_order` đỏ khi bỏ chỗ trong bài khỏi phép xếp.
 - **Còn mở** ô Người kiểm; P-F84 nối hộp Chia Chương.
 - **Tiêu hao** một phiên; không đọc được % hạn mức.
 
-**Câu hỏi cho TL** (TL trả lời 2/1 14:36: cả ba giữ như đã làm)
+**Câu hỏi cho TL** (TL trả lời 2/1 14:36: giữ cả ba)
 
-1. Ca 5: dòng nêu Chương đang có phần đầu. Phần đầu sang Chương 15 thì dòng ở Chương 14 ghi «một phần ở Chương 15». Đúng ý phiếu không?
-2. Hoàn tác lượt tách đưa cảnh mới (không còn phần nào) vào Lưu trữ, như Hoàn tác tạo cảnh. Có cần xóa hẳn không?
-3. Dòng «tiếp từ» không có «Xóa cảnh…», vì lệnh đó xóa cả cảnh ở Chương trước. Giữ vậy không?
+1. Ca 5: dòng nêu Chương đang có phần đầu, như «một phần ở Chương 15».
+2. Hoàn tác lượt tách đưa cảnh mới vào Lưu trữ, không xóa hẳn.
+3. Dòng «tiếp từ» không có «Xóa cảnh…», vì lệnh đó xóa cả cảnh ở Chương trước.

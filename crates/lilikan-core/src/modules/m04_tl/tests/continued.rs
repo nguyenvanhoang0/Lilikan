@@ -462,6 +462,20 @@ fn several_continued_scenes_follow_the_text() {
     assert_eq!(f.continued(second)[1].3, [None]);
 }
 
+// Ca kề bên của ca 2: xếp theo chỗ trong bài, ngược với thứ tự dự kiến lúc tạo cảnh.
+#[test]
+fn continued_scenes_are_listed_in_text_order() {
+    let f = Fixture::new();
+    let (first, scenes) = f.kitchen(&[("Mưa", 1, 1), ("Bếp", 2, 2)]);
+    let (second, _) = f.cut(first, 3);
+    let target = f.prose(second);
+    let rev = f.column_revision(target);
+    f.cover(scenes[0], target, rev, 5, 6);
+    f.cover(scenes[1], target, rev, 3, 4);
+    let titles: Vec<_> = f.continued(second).into_iter().map(|c| c.0).collect();
+    assert_eq!(titles, ["Bếp", "Mưa"]);
+}
+
 /// Cảnh được báo, và cảnh của các đơn vị kể sau lượt ghi.
 type Told = (Vec<Uuid>, Vec<Option<Uuid>>);
 
