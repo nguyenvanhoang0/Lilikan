@@ -154,6 +154,38 @@ pub fn relink(
     })
 }
 
+/// Gắn lại các neo của một Doc vào vùng mà bên gọi đã tính trên đầu làm việc, mỗi neo một lần
+/// `relinked`. Chỉ đọc bài một lần. Lỗi như [`relink`]; neo của Doc khác trả `input.invalid`.
+pub fn relink_all(
+    tx: &Transaction<'_>,
+    target: DocTarget,
+    owner_part: &str,
+    places: &[(Uuid, Boundary, Boundary)],
+    now: UtcMs,
+) -> Result<(), AppError> {
+    if places.is_empty() {
+        return Ok(());
+    }
+    let revision = n4_versions::read_working_revision(tx, target.context_id, target.doc_id)?;
+    let content = n4_versions::read_content(tx, &revision.content_key)?;
+    let mut paragraphs = Vec::new();
+    collect_paragraphs(&content, &mut paragraphs);
+    for (anchor_id, start, end) in places {
+        let previous = owned_current(tx, *anchor_id, owner_part)?;
+        if previous.target != target {
+            return Err(invalid("anchor_id"));
+        }
+        let range = AnchorRange {
+            revision_id: revision.revision_id,
+            start: start.clone(),
+            end: end.clone(),
+        };
+        let excerpt = excerpt_in(&paragraphs, &range)?;
+        relink_found(tx, *anchor_id, &previous, &range, Some(&excerpt), now)?;
+    }
+    Ok(())
+}
+
 /// Ghi lần `relinked` tại vùng mà lượt dò đã thấy trong bản vừa lưu, cùng chữ của vùng đó.
 /// Không đọc lại Chương để kiểm vùng, vì một lượt lưu có thể dời hàng trăm neo.
 fn relink_found(
@@ -358,8 +390,12 @@ fn validate_range(
     let content = n4_versions::read_content(conn, &revision.content_key)?;
     let mut paragraphs = Vec::new();
     collect_paragraphs(&content, &mut paragraphs);
-    let start = locate(&paragraphs, &range.start, "start")?;
-    let end = locate(&paragraphs, &range.end, "end")?;
+    excerpt_in(&paragraphs, range)
+}
+
+pub(super) fn excerpt_in(paragraphs: &[&Value], range: &AnchorRange) -> Result<String, AppError> {
+    let start = locate(paragraphs, &range.start, "start")?;
+    let end = locate(paragraphs, &range.end, "end")?;
     if start > end {
         return Err(invalid("end"));
     }
@@ -402,7 +438,7 @@ pub fn paragraph_order(
         .collect())
 }
 
-fn collect_paragraphs<'a>(node: &'a Value, paragraphs: &mut Vec<&'a Value>) {
+pub(super) fn collect_paragraphs<'a>(node: &'a Value, paragraphs: &mut Vec<&'a Value>) {
     if matches!(node["type"].as_str(), Some("paragraph" | "heading")) {
         paragraphs.push(node);
     }
@@ -439,7 +475,7 @@ pub(crate) fn paragraph_texts(content: &Value) -> impl Iterator<Item = (&str, St
         .filter_map(|node| Some((node["attrs"]["id"].as_str()?, paragraph_text(node))))
 }
 
-fn paragraph_text(paragraph: &Value) -> String {
+pub(super) fn paragraph_text(paragraph: &Value) -> String {
     paragraph["content"]
         .as_array()
         .into_iter()

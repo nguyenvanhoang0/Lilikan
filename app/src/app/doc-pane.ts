@@ -5,6 +5,7 @@ import type { OpenedScene, WritingAid } from "../lib/shell/registry";
 import type { AppError } from "../lib/types/gen/AppError";
 import type { DocTarget } from "../lib/types/gen/DocTarget";
 import type { EdDocOpenRes } from "../lib/types/gen/EdDocOpenRes";
+import type { WikiChangedText } from "../lib/types/gen/WikiChangedText";
 import type { Caret } from "../lib/workspace/caret";
 import type { EditPane } from "../lib/workspace/edit-handover";
 
@@ -95,6 +96,9 @@ export interface DocPaneApi extends EditPane {
   caret(): Caret | null;
   // Ghi mốc cuối phiên cho bản đã lưu sau cùng, dùng ngay sau khi phiên khép. Lỗi thì ném (phiếu P-E25).
   markSaved(): Promise<void>;
+  // Lõi vừa thay chữ trong bài (phiếu P-F21): lượt mở lại kế tiếp đọc bản mới, con trỏ đi theo chữ. Khung chỉ đọc thì
+  // đọc lại ngay.
+  textReplaced(edits: readonly WikiChangedText[]): void;
   // Lượt nhận quyền kế tiếp mở bản đang viết thay bản chính, giữ con trỏ (phiếu P-E25).
   openWorkingNext(): void;
   // Phiên bản và con trỏ đang viết; `null` khi khung không giữ quyền sửa.

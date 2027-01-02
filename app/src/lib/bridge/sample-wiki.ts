@@ -19,6 +19,12 @@ import {
 } from "./sample-wiki-merge";
 import { searchProfiles } from "./sample-wiki-search";
 import {
+  sampleWikiRename,
+  type SampleRename,
+  type SampleTextDocs,
+  type SampleTextPlace,
+} from "./sample-wiki-rename";
+import {
   sampleWikiTakeOver,
   type SampleTakeOver,
 } from "./sample-wiki-take-over";
@@ -97,7 +103,6 @@ type Commands = Pick<
   | "wikiProfileFind"
   | "wikiProfileSearch"
   | "wikiProfileCreate"
-  | "wikiProfileRename"
   | "wikiProfileTypesSet"
   | "wikiProfileTagSet"
   | "wikiTagList"
@@ -127,7 +132,11 @@ interface Host {
     wikiIndexLag?: number;
     // Lượt sao chép đã nhận chỗ nối (phiếu P-G82).
     wikiTakeOvers?: SampleTakeOver[];
+    // Chỗ đã xác nhận trong bài và các lượt đổi tên còn hoàn tác được (phiếu P-F21).
+    wikiTextPlaces?: SampleTextPlace[];
+    wikiRenames?: Record<string, SampleRename>;
   };
+  readonly textDocs?: SampleTextDocs;
   readonly empty: boolean;
   readonly wikiOff: boolean;
   readonly stories: () => Story[];
@@ -374,18 +383,6 @@ export function sampleWiki(host: Host) {
         });
         return { profile_id: op_id };
       }),
-    // Lõi so tên khi đổi tên bằng đúng chữ, giữ tên cũ làm bí danh.
-    wikiProfileRename: ({ op_id, profile_id, title }) =>
-      write(op_id, () => {
-        const p = active(profile_id);
-        if (p.title === title) return {};
-        const old = p.title;
-        p.aliases = p.aliases.filter(({ text }) => text !== title);
-        if (!p.aliases.some(({ text }) => text === old)) alias(p, old);
-        p.title = title;
-        finish(p);
-        return {};
-      }),
     wikiProfileTypesSet: ({ op_id, profile_id, type_codes }) =>
       write(op_id, () => {
         const p = active(profile_id);
@@ -579,8 +576,24 @@ export function sampleWiki(host: Host) {
     fail,
   });
 
+  const renaming = sampleWikiRename({
+    state,
+    docs: host.textDocs,
+    active,
+    finish,
+    read,
+    write,
+    fail,
+  });
+
   return {
-    commands: { ...commands, ...fields, ...merging, ...takingOver.commands },
+    commands: {
+      ...commands,
+      ...fields,
+      ...merging,
+      ...renaming,
+      ...takingOver.commands,
+    },
     get(id: string) {
       const old = book().find((p) => p.redirected_from?.id === id);
       if (old) {

@@ -105,6 +105,11 @@ export class EditHandover {
     });
   }
 
+  // Xong lượt chuyển đang chạy, dù thành hay không. Nơi sắp khép phiên đợi ở đây để không khép giữa lượt chuyển.
+  async settled(): Promise<void> {
+    while (this.#running !== null) await this.#running.catch(() => undefined);
+  }
+
   // Rời Soạn thảo: lượt đang chờ không đụng không gian nữa.
   dispose(): void {
     this.#disposed = true;

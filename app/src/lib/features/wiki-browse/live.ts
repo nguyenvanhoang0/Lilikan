@@ -63,6 +63,8 @@ export interface ReadProfile {
 interface ProfileWatcher {
   onread(read: ReadProfile): void;
   onerror?(id: string, error: unknown): void;
+  // Mở hộp thay chữ của tên cũ còn sót; `true` khi màn này đang hiện hồ sơ đó (phiếu P-F21).
+  onreplace?(id: string, old: string): boolean;
 }
 function memory(folder: string | null) {
   return {
@@ -72,6 +74,8 @@ function memory(folder: string | null) {
     watchers: new Set<ProfileWatcher>(),
     // Lượt ghi cuối của từng hồ sơ: mỗi lúc một lượt.
     writes: new Map<string, Promise<unknown>>(),
+    // Trang hồ sơ mở xong thì mở hộp thay chữ cho tên cũ này.
+    replacing: null as { id: string; old: string } | null,
   };
 }
 export const session = (commands: AppCommands) =>

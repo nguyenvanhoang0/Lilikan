@@ -1,0 +1,20 @@
+[
+  ["Ông Sáu", "Ông Sáu", "Ông Tám", "Ông Tám"],
+  ["Ông Sáu", "ông Sáu", "Ông Tám", "ông Tám"],
+  ["ông Sáu", "Ông Sáu", "ông Tám", "Ông Tám"],
+  ["Ông Sáu", "ÔNG SÁU", "Ông Tám", "ÔNG TÁM"],
+  ["Ông Sáu", "ông sáu", "Ông Tám", "ông Tám"],
+  ["Hạnh", "Hạnh", "bé Hạnh", "Bé Hạnh"],
+  ["AI", "AI", "Minh", "Minh"],
+  ["Ý", "Ý", "Minh", "Minh"],
+  ["Đò", "đò", "Ánh", "ánh"],
+  ["Ông Sáu", " Ông Sáu ", "Ông Tám", " Ông Tám "],
+  [
+    "Ông Sáu",
+    "O\u0302ng Sa\u0301u",
+    "O\u0302ng Ta\u0301m",
+    "O\u0302ng Ta\u0301m"
+  ],
+  ["Sáu", "SÁU", "ông Tám", "ÔNG TÁM"],
+  ["Sáu", "sáu", "«Tám» Đò", "«tám» Đò"]
+]

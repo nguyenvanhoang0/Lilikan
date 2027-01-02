@@ -179,6 +179,8 @@ import {
   wikiProfileTakeOverUndo,
   wikiProfileCreate,
   wikiProfileRename,
+  wikiProfileRenamePreview,
+  wikiProfileRenameUndo,
   wikiProfileTypesSet,
   wikiProfileTagSet,
   wikiAliasAdd,
@@ -265,6 +267,8 @@ export interface WritingCommands {
   readonly wikiProfileTakeOverUndo: typeof wikiProfileTakeOverUndo;
   readonly wikiProfileCreate: typeof wikiProfileCreate;
   readonly wikiProfileRename: typeof wikiProfileRename;
+  readonly wikiProfileRenamePreview: typeof wikiProfileRenamePreview;
+  readonly wikiProfileRenameUndo: typeof wikiProfileRenameUndo;
   readonly wikiProfileTypesSet: typeof wikiProfileTypesSet;
   readonly wikiProfileTagSet: typeof wikiProfileTagSet;
   readonly wikiAliasAdd: typeof wikiAliasAdd;
@@ -477,6 +481,8 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   wikiProfileTakeOverUndo,
   wikiProfileCreate,
   wikiProfileRename,
+  wikiProfileRenamePreview,
+  wikiProfileRenameUndo,
   wikiProfileTypesSet,
   wikiProfileTagSet,
   wikiAliasAdd,

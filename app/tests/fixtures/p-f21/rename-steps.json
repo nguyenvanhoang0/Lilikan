@@ -1,0 +1,268 @@
+{
+  "note": "Chuỗi lệnh đổi tên có thay chữ, chạy trên cả lõi thật và cầu mẫu (phiếu P-F21). «$x» ở yêu cầu lấy giá trị đã biết; ở kết quả thì gắn giá trị lần đầu gặp, lần sau phải trùng.",
+  "title": "Ông Sáu",
+  "body": [
+    "Mưa suốt đêm.",
+    "Rồi Ông Sáu chống đò.",
+    "Bến vắng, ông Sáu ngồi.",
+    "Nhớ Ông Sáu."
+  ],
+  "places": [
+    { "anchor": "boat", "paragraph": 2, "start": 4, "end": 11 },
+    { "anchor": "pier", "paragraph": 3, "start": 10, "end": 17 },
+    { "anchor": "miss", "paragraph": 4, "start": 4, "end": 11 }
+  ],
+  "steps": [
+    {
+      "command": "wiki_profile_rename_preview",
+      "req": { "profile_id": "$profile" },
+      "res": {
+        "replaced_name": "Ông Sáu",
+        "docs": [
+          {
+            "doc": {
+              "context_id": "$context",
+              "doc_id": "$doc",
+              "story_id": "$story",
+              "story_title": "$story_title",
+              "volume_title": null,
+              "chapter_id": "$chapter",
+              "chapter_no": 1,
+              "title": "$chapter_title"
+            },
+            "revision_id": "$first",
+            "main_behind": false,
+            "places": [
+              {
+                "anchor_id": "$boat",
+                "text": "Ông Sáu",
+                "before": "Rồi ",
+                "after": " chống đò.",
+                "casing": "upper"
+              },
+              {
+                "anchor_id": "$pier",
+                "text": "ông Sáu",
+                "before": "Bến vắng, ",
+                "after": " ngồi.",
+                "casing": "lower"
+              },
+              {
+                "anchor_id": "$miss",
+                "text": "Ông Sáu",
+                "before": "Nhớ ",
+                "after": ".",
+                "casing": "upper"
+              }
+            ]
+          }
+        ],
+        "skipped": []
+      }
+    },
+    {
+      "command": "wiki_profile_rename",
+      "req": {
+        "op_id": "$rename",
+        "profile_id": "$profile",
+        "title": "Ông Tám Đò",
+        "places": [
+          {
+            "context_id": "$context",
+            "doc_id": "$doc",
+            "expected_rev": "$first",
+            "anchor_ids": ["$boat", "$pier"]
+          }
+        ]
+      },
+      "res": {
+        "replaced": 2,
+        "docs": [
+          {
+            "context_id": "$context",
+            "doc_id": "$doc",
+            "previous_revision_id": "$first",
+            "revision_id": "$second",
+            "edits": [
+              {
+                "paragraph_id": "p-2",
+                "start": 4,
+                "end": 11,
+                "text": "Ông Tám Đò"
+              },
+              {
+                "paragraph_id": "p-3",
+                "start": 10,
+                "end": 17,
+                "text": "ông Tám Đò"
+              }
+            ]
+          }
+        ],
+        "main_behind": []
+      },
+      "body": [
+        "Mưa suốt đêm.",
+        "Rồi Ông Tám Đò chống đò.",
+        "Bến vắng, ông Tám Đò ngồi.",
+        "Nhớ Ông Sáu."
+      ]
+    },
+    {
+      "command": "wiki_profile_rename",
+      "req": {
+        "op_id": "$late",
+        "profile_id": "$profile",
+        "title": "Ông Chín",
+        "replaced_name": "Ông Sáu",
+        "places": [
+          {
+            "context_id": "$context",
+            "doc_id": "$doc",
+            "expected_rev": "$first",
+            "anchor_ids": ["$miss"]
+          }
+        ]
+      },
+      "code": "conflict.stale"
+    },
+    {
+      "command": "wiki_profile_rename",
+      "req": {
+        "op_id": "$rest",
+        "profile_id": "$profile",
+        "title": "Ông Tám Đò",
+        "replaced_name": "Ông Sáu",
+        "places": [
+          {
+            "context_id": "$context",
+            "doc_id": "$doc",
+            "expected_rev": "$second",
+            "anchor_ids": ["$miss"]
+          }
+        ]
+      },
+      "res": {
+        "replaced": 1,
+        "docs": [
+          {
+            "context_id": "$context",
+            "doc_id": "$doc",
+            "previous_revision_id": "$second",
+            "revision_id": "$third",
+            "edits": [
+              {
+                "paragraph_id": "p-4",
+                "start": 4,
+                "end": 11,
+                "text": "Ông Tám Đò"
+              }
+            ]
+          }
+        ],
+        "main_behind": []
+      }
+    },
+    {
+      "command": "wiki_profile_rename_undo",
+      "req": { "op_id": "$undo", "target_op_id": "$rename" },
+      "res": {
+        "restored": 2,
+        "kept": 0,
+        "docs": [
+          {
+            "context_id": "$context",
+            "doc_id": "$doc",
+            "previous_revision_id": "$third",
+            "revision_id": "$fourth",
+            "edits": [
+              {
+                "paragraph_id": "p-2",
+                "start": 4,
+                "end": 14,
+                "text": "Ông Sáu"
+              },
+              {
+                "paragraph_id": "p-3",
+                "start": 10,
+                "end": 20,
+                "text": "ông Sáu"
+              }
+            ]
+          }
+        ]
+      },
+      "body": [
+        "Mưa suốt đêm.",
+        "Rồi Ông Sáu chống đò.",
+        "Bến vắng, ông Sáu ngồi.",
+        "Nhớ Ông Tám Đò."
+      ]
+    },
+    {
+      "command": "wiki_profile_rename_undo",
+      "req": { "op_id": "$again", "target_op_id": "$rename" },
+      "code": "conflict.state"
+    },
+    {
+      "command": "wiki_profile_rename_undo",
+      "req": { "op_id": "$nothing", "target_op_id": "$unknown" },
+      "code": "notfound.object"
+    },
+    {
+      "command": "wiki_profile_rename",
+      "req": {
+        "op_id": "$blank",
+        "profile_id": "$profile",
+        "title": " ",
+        "places": [
+          {
+            "context_id": "$context",
+            "doc_id": "$doc",
+            "expected_rev": "$fourth",
+            "anchor_ids": ["$boat"]
+          }
+        ]
+      },
+      "code": "input.invalid"
+    },
+    {
+      "command": "wiki_profile_rename",
+      "req": {
+        "op_id": "$plain",
+        "profile_id": "$profile",
+        "title": "Ông Chín",
+        "keep_old_name": false
+      },
+      "res": { "replaced": 0, "docs": [], "main_behind": [] }
+    },
+    {
+      "command": "wiki_profile_rename_preview",
+      "req": { "profile_id": "$profile", "replaced_name": "ÔNG CHÍN" },
+      "res": {
+        "replaced_name": "ÔNG CHÍN",
+        "docs": [],
+        "skipped": [
+          {
+            "anchor_id": "$boat",
+            "text": "Ông Sáu",
+            "reason": "other_name",
+            "doc": "$same_doc"
+          },
+          {
+            "anchor_id": "$pier",
+            "text": "ông Sáu",
+            "reason": "other_name",
+            "doc": "$same_doc"
+          },
+          {
+            "anchor_id": "$miss",
+            "text": "Ông Tám Đò",
+            "reason": "other_name",
+            "doc": "$same_doc"
+          }
+        ]
+      }
+    }
+  ]
+}

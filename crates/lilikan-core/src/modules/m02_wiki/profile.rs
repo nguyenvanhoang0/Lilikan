@@ -34,7 +34,9 @@ use crate::{
 };
 
 mod names;
-pub(super) use names::add_alias_in;
+pub(super) use names::{
+    NameChange, add_alias_in, point_link, primary_name, rename_with_log, undo_rename,
+};
 pub use names::{ProfileAlias, add_alias, edit_alias, remove_alias, rename_profile};
 
 pub(super) const PROFILE_CHANGED: &str = "wiki.profile_changed";

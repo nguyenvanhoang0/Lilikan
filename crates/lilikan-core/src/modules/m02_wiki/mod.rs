@@ -28,6 +28,7 @@ mod package;
 pub mod placement;
 pub mod profile;
 mod read_model;
+pub mod rename;
 mod restore;
 pub mod scope;
 pub mod search;

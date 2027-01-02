@@ -10,8 +10,8 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use super::{
-    AnchorBinding, AnchorRange, collect_paragraphs, paragraph_text, read_current, relink_found,
-    validate_range,
+    AnchorBinding, AnchorRange, Attachment, collect_paragraphs, paragraph_text, read_binding,
+    read_current, relink_found, validate_range,
 };
 use crate::{
     common::{UtcMs, breakpoint::breakpoint, error::AppError},
@@ -76,7 +76,8 @@ pub trait AnchorSaveHook: Send + Sync {
     /// Xét điểm nối có hoạt động ở đích này. Lỗi làm quay lui lượt lưu.
     fn accepts(&self, tx: &Transaction<'_>, target: DocTarget) -> Result<bool, AppError>;
 
-    /// Vai của neo được thử gắn lại khi lượt lưu đưa chữ đã mất về đúng chỗ cũ (P-G03).
+    /// Vai của neo được thử gắn lại khi lượt lưu đưa chữ đã mất về đúng chỗ cũ (P-G03). Neo từng mang
+    /// chữ khác, như tên trước lượt đổi tên hồ sơ, còn được thử bằng chữ của các lần gắn đó (P-F21).
     /// Mặc định không có vai nào: neo đã mất đứng yên tới khi phần sở hữu tự gắn lại.
     fn returning_roles(&self) -> &'static [&'static str] {
         &[]
@@ -236,6 +237,10 @@ pub(in crate::foundation::n3_editor) fn scan_saved_doc(
                         rivals: Vec::new(),
                         came_back: true,
                     });
+                } else if let Some(earlier) =
+                    sources.earlier_wording(anchor_id, &original, revision_id)?
+                {
+                    returning.entry(owner).or_default().push(earlier);
                 } else if follows_paragraph {
                     lost_with_paragraph.push((owner, anchor_id, original));
                 }
@@ -301,7 +306,21 @@ pub(in crate::foundation::n3_editor) fn scan_saved_doc(
                     tx, *anchor_id, original, &range, excerpt, now,
                 )?)
             }
-            Outcome::Problem(problem) => AnchorSaveChange::NeedsRelink(*problem),
+            Outcome::Problem(problem) => {
+                // Khôi phục bản trước lượt đổi tên: chữ của lần gắn cũ đã về, neo gắn lại sau dấu mất.
+                if hook
+                    .returning_roles()
+                    .contains(&original.anchor_role.as_str())
+                    && let Some(earlier) =
+                        sources.earlier_wording(*anchor_id, original, revision_id)?
+                {
+                    returning
+                        .entry(hook.owner_part())
+                        .or_default()
+                        .push(earlier);
+                }
+                AnchorSaveChange::NeedsRelink(*problem)
+            }
         };
         hook.apply(
             tx,
@@ -608,6 +627,55 @@ impl Sources<'_> {
             .is_some_and(|edit| edit.brings_back(offset, &excerpt)))
     }
 
+    /// Lần gắn gần nhất mang chữ khác lần hiện hành mà chữ đó đang đứng đúng chỗ cũ trong bản vừa lưu.
+    /// Neo đã mất từ trước còn đòi chữ vừa trở về trong lượt này, như [`Self::brings_back`].
+    fn earlier_wording(
+        &mut self,
+        anchor_id: Uuid,
+        current: &AnchorBinding,
+        revision_id: Uuid,
+    ) -> Result<Option<ReturningAnchor>, AppError> {
+        let numbers = self
+            .tx
+            .prepare_cached(
+                "SELECT binding_no FROM anchor_revisions
+                 WHERE anchor_id = ?1 AND binding_no < ?2 AND boundary_excerpt <> ?3
+                 ORDER BY binding_no DESC",
+            )?
+            .query_map(
+                params![
+                    anchor_id.as_bytes(),
+                    current.binding_no,
+                    current.boundary_excerpt
+                ],
+                |row| row.get::<_, i64>(0),
+            )?
+            .collect::<Result<Vec<_>, _>>()?;
+        for number in numbers {
+            let Some(earlier) = read_binding(self.tx, anchor_id, number)? else {
+                continue;
+            };
+            let stands = earlier.attachment != Attachment::Lost
+                && earlier
+                    .boundary_excerpt
+                    .as_deref()
+                    .is_some_and(|text| !text.is_empty() && self.next.reads(&earlier.range, text));
+            if stands && (current.attachment != Attachment::Lost || self.brings_back(&earlier)?) {
+                let mut range = earlier.range;
+                range.revision_id = revision_id;
+                return Ok(Some(ReturningAnchor {
+                    anchor_id,
+                    lost: current.clone(),
+                    range,
+                    excerpt: earlier.boundary_excerpt,
+                    rivals: Vec::new(),
+                    came_back: true,
+                }));
+            }
+        }
+        Ok(None)
+    }
+
     /// Đoạn ở bản cũ so với bản vừa lưu. Bản cũ chưa có đoạn đó thì so với đoạn rỗng; `None` khi
     /// không đọc được bản cũ hoặc bản vừa lưu không có đoạn.
     fn edit(
@@ -703,6 +771,11 @@ impl Text {
 
     fn paragraph(&self, id: &str) -> Option<&str> {
         self.text.get(self.paragraphs.get(id)?.clone())
+    }
+
+    /// Vùng có đúng chữ này hay không.
+    fn reads(&self, range: &AnchorRange, text: &str) -> bool {
+        self.between(range).and_then(|passage| passage.at(range)) == Some(text)
     }
 
     fn between(&self, range: &AnchorRange) -> Option<Passage<'_>> {

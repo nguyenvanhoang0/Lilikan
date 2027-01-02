@@ -370,7 +370,7 @@ fn repeated(conn: &Connection, req: &AddCitation) -> Result<Option<AddedCitation
 }
 
 /// Hồ sơ hiện hành `?1` cùng mọi hồ sơ đã gộp vào nó. Gộp không dời hàng nên đọc theo chuyển hướng.
-const ORIGINS: &str = "WITH RECURSIVE origins(id) AS (
+pub(super) const ORIGINS: &str = "WITH RECURSIVE origins(id) AS (
     SELECT ?1 UNION
     SELECT r.from_profile_id FROM origins JOIN wiki_redirects r ON r.to_profile_id = origins.id
  )";

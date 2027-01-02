@@ -74,6 +74,13 @@
     root.querySelector<HTMLElement>("footer button")?.focus();
   }
 
+  // Đóng hộp mà không ghi, rồi chạy việc tiếp theo khi hộp đã đóng hẳn.
+  export function leave(next: Announce): void {
+    if (pending) return;
+    after = next;
+    open = false;
+  }
+
   const intoView = (node: HTMLElement) =>
     node.scrollIntoView({ block: "nearest" });
 

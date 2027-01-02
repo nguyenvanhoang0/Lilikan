@@ -102,6 +102,11 @@ fn clear_profile_content(tx: &Transaction<'_>, profile: Uuid) -> Result<(), AppE
     tx.execute("DELETE FROM wiki_tag_links WHERE profile_id = ?1", id)?;
     tx.execute("DELETE FROM wiki_placements WHERE profile_id = ?1", id)?;
     tx.execute("DELETE FROM wiki_adoptions WHERE profile_id = ?1", id)?;
+    // Lượt đổi tên còn giữ tên và chữ cũ.
+    tx.execute(
+        "DELETE FROM local_wiki_rename_ops WHERE profile_id = ?1",
+        id,
+    )?;
     purge_marks(tx, profile)?;
     // Nhật ký gộp và chuyển hướng vẫn cần hàng hồ sơ làm đích khóa ngoại.
     tx.execute(

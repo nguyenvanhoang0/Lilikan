@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**2 mục · khoảng 500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K40`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+**2 mục · khoảng 400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K40`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 30–72 | 30–72 | 182 |
-| 2 | `app/src/lib/features/ideas/idea-editor.svelte.ts` | dòng 50–110 | 50–110 | 311 |
+| 1 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 30–63 | 30–63 | 182 |
+| 2 | `app/src/lib/features/ideas/idea-editor.svelte.ts` | dòng 50–110 | 50–110 | 238 |
 
 ## Mục tiêu
 

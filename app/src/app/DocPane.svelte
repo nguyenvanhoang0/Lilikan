@@ -10,6 +10,7 @@
   import type { SearchOpenTarget, TargetResult } from "../lib/bridge/search";
   import { onPageHide, pageLanguage } from "../lib/bridge/runtime";
   import type { EditMark } from "../lib/editor/activity-marks";
+  import { caretAfterEdits } from "../lib/editor/caret-after-edits";
   import DocEditor from "../lib/editor/DocEditor.svelte";
   import FindBar from "../lib/editor/FindBar.svelte";
   import { readDoc } from "../lib/editor/foreign-content";
@@ -35,6 +36,7 @@
   import type { DocTarget } from "../lib/types/gen/DocTarget";
   import type { EdDocOpenRes } from "../lib/types/gen/EdDocOpenRes";
   import type { LibDocPlaceGetRes } from "../lib/types/gen/LibDocPlaceGetRes";
+  import type { WikiChangedText } from "../lib/types/gen/WikiChangedText";
   import Button from "../lib/ui/basic/Button.svelte";
   import ErrorState from "../lib/ui/basic/ErrorState.svelte";
   import LoadingState from "../lib/ui/basic/LoadingState.svelte";
@@ -446,6 +448,7 @@
       savedBody,
       caret: currentCaret,
       markSaved,
+      textReplaced,
       openWorkingNext: () => (toWorking = { caret: currentCaret() }),
       writingPoint: () =>
         opened?.can_edit
@@ -472,6 +475,20 @@
     const instance = editor?.docEditor();
     if (instance?.editor.view.composing) instance.editor.commands.blur();
     await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+  }
+
+  // Đổi con trỏ trên chữ cũ, trước khi trình soạn dựng lại với bản mới. Khung chỉ đọc không qua lượt nhận quyền nên tự
+  // đọc lại ở đúng đoạn đang đọc.
+  function textReplaced(edits: readonly WikiChangedText[]): void {
+    const caret = currentCaret();
+    if (owner) {
+      const block = shownEditor?.state.selection.$head.parent;
+      const text = block?.textBetween(0, block.content.size, "", "\n") ?? "";
+      toWorking = { caret: caret && caretAfterEdits(caret, text, edits) };
+    } else if (opened !== null && searchOpening?.snapshot === undefined) {
+      toWorking = { caret };
+      void readOnlyOpen();
+    }
   }
 
   function currentCaret(): Caret | null {

@@ -369,6 +369,11 @@ chu = "n6"
 dong_goi = "may"
 migration = "workspace/nen/0007_n6_cau_hinh.sql"
 
+[workspace.local_wiki_rename_ops]
+chu = "m02_wiki"
+dong_goi = "may"
+migration = "workspace/m02_wiki/0008_luot_doi_ten.sql"
+
 [workspace.local_workspace_tabs]
 chu = "n3"
 dong_goi = "may"
