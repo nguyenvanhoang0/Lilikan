@@ -9,6 +9,7 @@
   import TextField from "../../ui/basic/TextField.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { activeGap } from "../../workspace/active-gap.svelte";
   import { askAboutForm, retyped } from "../../workspace/pending-form.svelte";
   import { dialogClosed } from "./dialog-closed";
   import {
@@ -359,7 +360,7 @@
         {#if applied}<p role="status">{applied}</p>{/if}
       {/if}
       {#if firstWeek}<p role="status">{firstWeek}</p>{/if}
-      {#if measure === "minutes"}<p>{activeTimeText()}</p>{/if}
+      {#if measure === "minutes"}<p>{activeTimeText(activeGap())}</p>{/if}
       <p>{t("journey.goal.typed_only")}</p>
       <p>{t(onlist ? "journey.goal.note" : "journey.goal.live_note")}</p>
       {#if goal && !same}
@@ -367,7 +368,6 @@
           {t("journey.goal.replace", { old: targetText(goal, goal.target) })}
         </p>
       {/if}
-      {#if measure === "minutes"}<p>{t("journey.goal.open_session")}</p>{/if}
       <div class="actions">
         {#if goal}
           <Button

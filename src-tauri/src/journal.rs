@@ -27,7 +27,8 @@ use lilikan_core::{
                 cfg_journal_disabled_scopes, cfg_local_get,
             },
             session_recorder::{
-                CfgActivityMarkReq, Edit, EditPlace, Observation, RecordingScope, Scope,
+                CfgActivityMarkReq, DEFAULT_ACTIVE_GAP_MS, Edit, EditPlace, Observation,
+                RecordingScope, Scope,
             },
         },
     },
@@ -46,10 +47,13 @@ pub(crate) use worker::{Pace, place_mark, run_with};
 
 // Khóa thiết lập ghi nhật ký theo `danh_muc_ma.toml` (`journal.enabled`, chủ n6).
 pub(crate) const RECORDING_SETTING: &str = "journal.enabled";
+// Ngừng tay quá bấy nhiêu phút thì thôi tính là đang viết (phiếu P-G98).
+pub(crate) const ACTIVE_GAP_SETTING: &str = "journal.active_gap_min";
 
 /// Tín hiệu gửi cho luồng nhật ký, mỗi tín hiệu một mốc quan sát.
 pub(crate) enum Signal {
-    /// Mốc mở kho, kèm các phạm vi đang tắt ghi (17 §6.6 bất biến 3; duyệt #86 C2).
+    /// Mốc mở kho, kèm các phạm vi đang tắt ghi (17 §6.6 bất biến 3; duyệt #86 C2). `now` mang ngưỡng ngừng tay
+    /// đang đặt.
     Opened {
         now: Observation,
         disabled: Vec<RecordingScope>,
@@ -68,6 +72,8 @@ pub(crate) enum Signal {
         scope: RecordingScope,
         scope_enabled: bool,
     },
+    /// Tác giả vừa đổi số phút ngừng tay; `now` mang ngưỡng mới, có hiệu lực từ đúng mốc này (phiếu P-G98).
+    ActiveGapChanged { now: Observation },
     /// Dấu thao tác của một lượt lưu thành công, theo thứ tự gửi; `received` là mốc nhận của adapter.
     Marks {
         received: Observation,
@@ -88,6 +94,7 @@ impl Signal {
             | Self::DocOpened { now, .. }
             | Self::Activity { now }
             | Self::SettingChanged { now, .. }
+            | Self::ActiveGapChanged { now }
             | Self::Tick { now }
             | Self::Settle { now, .. }
             | Self::Closed { now } => *now,
@@ -233,6 +240,10 @@ impl Journal {
         };
         if let Some(now) = opened {
             let disabled = disabled_scopes(editor, vault).unwrap_or_default();
+            let now = Observation {
+                active_gap_ms: active_gap_ms(vault).unwrap_or(DEFAULT_ACTIVE_GAP_MS),
+                ..now
+            };
             journal.send(Signal::Opened { now, disabled });
         }
         Some(journal)
@@ -380,6 +391,21 @@ impl Journal {
         }
     }
 
+    /// Báo số phút ngừng tay vừa được lưu (phiếu P-G98). Lấy mốc trước rồi mới đọc kho: hai lượt đổi sát nhau thì
+    /// mốc muộn hơn luôn mang số lưu sau cùng. Lỗi đọc bị bỏ qua, lần mở kho sau đọc lại.
+    pub(crate) fn active_gap_changed(&self, vault: &Vault) {
+        if let Ok(now) = self.clock.observe(true)
+            && let Ok(active_gap_ms) = active_gap_ms(vault)
+        {
+            self.send(Signal::ActiveGapChanged {
+                now: Observation {
+                    active_gap_ms,
+                    ..now
+                },
+            });
+        }
+    }
+
     /// Gửi một tín hiệu; luồng đã dừng thì bỏ qua.
     pub(crate) fn send(&self, signal: Signal) {
         send(&self.sender, signal);
@@ -445,6 +471,24 @@ fn enabled(effective: &Effective<Value>) -> Result<bool, AppError> {
     effective.value.as_bool().ok_or_else(|| {
         AppError::new("internal.bug").with_detail("journal.enabled is not a boolean")
     })
+}
+
+/// Ngưỡng ngừng tay tác giả đang đặt, tính bằng mili giây.
+fn active_gap_ms(vault: &Vault) -> Result<i64, AppError> {
+    let effective = cfg_local_get(
+        vault,
+        CfgLocalGetReq {
+            key: ACTIVE_GAP_SETTING.into(),
+            target: None,
+        },
+    )?;
+    effective
+        .value
+        .as_i64()
+        .map(|minutes| minutes.saturating_mul(60_000))
+        .ok_or_else(|| {
+            AppError::new("internal.bug").with_detail("journal.active_gap_min is not an integer")
+        })
 }
 
 fn read_setting(vault: &Vault, target: Option<ScopeTarget>) -> Result<Effective<Value>, AppError> {
@@ -545,6 +589,7 @@ impl Clock {
         i64::try_from(self.origin.elapsed().as_millis()).unwrap_or(i64::MAX)
     }
 
+    /// Quan sát đồng hồ. Ngưỡng ngừng tay ở đây là mặc định: luồng nhật ký đặt ngưỡng theo mốc của từng dấu.
     pub(crate) fn observe(&self, recording_enabled: bool) -> Result<Observation, AppError> {
         let monotonic_ms = i64::try_from(self.origin.elapsed().as_millis())
             .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
@@ -553,6 +598,7 @@ impl Clock {
             tz_offset_min: Local::now().offset().fix().local_minus_utc() / 60,
             monotonic_ms,
             recording_enabled,
+            active_gap_ms: DEFAULT_ACTIVE_GAP_MS,
         })
     }
 }

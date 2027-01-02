@@ -733,6 +733,7 @@ const CATALOG_DEFAULTS: Readonly<Record<string, string | number | boolean>> = {
   "ed.auto_pair": true,
   "ed.quote_style": "curly",
   "ed.chapter_length": 2000,
+  "journal.active_gap_min": 3,
 };
 
 export function sampleCommands(

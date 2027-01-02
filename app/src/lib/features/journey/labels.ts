@@ -4,7 +4,6 @@ import type { GoalChange, SimpleGoal } from "./goals";
 import { periodCount } from "./period-count";
 import type { JourGoalDayStatus } from "../../types/gen/JourGoalDayStatus";
 import type { JourGoalProgressGetRes } from "../../types/gen/JourGoalProgressGetRes";
-import { PARAMS } from "../../types/gen/params";
 import { t } from "../../i18n/translate";
 import type { JourSession } from "../../types/gen/JourSession";
 import {
@@ -182,17 +181,14 @@ export function goalMessage(change: GoalChange, today: string): string {
     : t("journey.goal.kept_done", { target });
 }
 
-// Phút viết được tính thế nào; ngưỡng ngừng tay lấy từ tham số, không viết cứng (P-F51, ca 2c).
-export function activeTimeText(
-  seconds: number = PARAMS.phien.cap_thao_tac_tich_cuc,
-): string {
-  const gap =
-    seconds === 60
-      ? t("journey.active_time.one_minute")
-      : seconds % 60 === 0
-        ? t("journey.active_time.minutes", { count: seconds / 60 })
-        : t("journey.active_time.seconds", { count: seconds });
-  return t("journey.active_time", { gap });
+// Phút viết được tính thế nào, theo số phút ngừng tay tác giả đang đặt (P-F51, ca 2c; P-G98, ca 2b).
+export function activeTimeText(minutes: number): string {
+  return t("journey.active_time", {
+    gap:
+      minutes === 1
+        ? t("journey.active_time.one_minute")
+        : t("journey.active_time.minutes", { count: minutes }),
+  });
 }
 
 // Tuần đầu của mục tiêu đặt giữa tuần: chỉ tiêu chia theo số ngày còn lại, làm tròn lên như lõi. Thứ Hai thì `null`.

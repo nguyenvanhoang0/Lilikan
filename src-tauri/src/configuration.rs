@@ -15,7 +15,7 @@ use tauri::State;
 
 use crate::{
     backup::manual::DESTINATION,
-    journal::RECORDING_SETTING,
+    journal::{ACTIVE_GAP_SETTING, RECORDING_SETTING},
     state::{AppState, utc_now_ms},
     vault::{machine_settings, recheck_stories},
 };
@@ -63,6 +63,7 @@ pub(crate) fn cfg_local_set(
     let session = state.session()?;
     let is_destination = req.key == DESTINATION;
     let is_recording = req.key == RECORDING_SETTING;
+    let is_active_gap = req.key == ACTIVE_GAP_SETTING;
     let target = req.target.map(Into::into);
     let result = configuration::cfg_local_set(
         &session.vault,
@@ -76,6 +77,9 @@ pub(crate) fn cfg_local_set(
     )?;
     if is_recording && let Some(journal) = &session.journal {
         journal.setting_changed(&session.editor, &session.vault, target);
+    }
+    if is_active_gap && let Some(journal) = &session.journal {
+        journal.active_gap_changed(&session.vault);
     }
     if is_destination && let Some(destination) = result.value.as_str() {
         session.automatic.destination_saved(destination);

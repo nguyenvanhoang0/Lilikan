@@ -19,6 +19,9 @@ const box = (p) => p.getByRole("dialog");
 const pick = (p, name) =>
   box(p).getByRole("radio", { name, exact: true }).check();
 
+const COUNTED =
+  "Tính lúc gõ và sửa. Ngừng tay quá 3 phút thì khoảng đó không tính.";
+
 test.use({ timezoneId: "Asia/Ho_Chi_Minh" });
 test.beforeEach(async ({ page: p }) => {
   await p.addInitScript(installSampleHook);
@@ -60,16 +63,16 @@ test("cases 2, 7: words a day stay preselected, a week starts empty and is saved
   await expect(p.getByText("Tuần này 0 trên 2.143 tiếng")).toBeVisible();
 });
 
-test("case 2b: a minutes goal says when the open session counts", async ({
+// P-G98, ca 9b: phút của buổi đang viết được cộng ngay như ở Sản lượng, nên hộp không còn câu «cộng sau khi kết thúc».
+test("case 2b: a minutes goal no longer waits for the open session", async ({
   page: p,
 }) => {
   await p.goto(url);
   await open(p).click();
-  const note = box(p).getByText("Buổi đang viết được cộng sau khi kết thúc.");
-  await expect(note).toHaveCount(0);
   await pick(p, "Phút");
   await pick(p, "Tuần");
-  await expect(note).toBeVisible();
+  await expect(box(p).getByText(COUNTED)).toBeVisible();
+  await expect(box(p).getByText(/Buổi đang viết/)).toHaveCount(0);
   await box(p).getByLabel("Số phút mỗi tuần").fill("600");
   await button(box(p), "Lưu").click();
   await expect(p.getByText("Tuần này 0 trên 429 phút")).toBeVisible();
@@ -391,9 +394,6 @@ test("case 5e: on Monday the week is whole; three paused days are named", async 
     "Tuần này 0 trên 1.715 tiếng · đã trừ 3 ngày tạm dừng",
   );
 });
-
-const COUNTED =
-  "Tính lúc gõ và sửa. Ngừng tay quá một phút thì khoảng đó không tính.";
 
 test("cases 2c, 5f: the dialog says how minutes and words are counted", async ({
   page: p,

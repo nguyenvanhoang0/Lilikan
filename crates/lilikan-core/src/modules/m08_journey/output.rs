@@ -114,7 +114,7 @@ impl Journey<'_> {
     ///
     /// Số phiên khác [`Journey::read_goal_progress`]: ở đây phiên tính cho mọi phạm vi có lượt gõ,
     /// còn Mục tiêu viết tính theo nơi phiên bắt đầu. Phiên đang mở có số ngay ở đây, theo lô cuối bộ ghi
-    /// đã ghi bền; Mục tiêu viết đợi phiên khép.
+    /// đã ghi bền; ở Mục tiêu viết chỉ mục tiêu theo phiên đợi phiên khép.
     ///
     /// Trả `input.invalid` cho ngày sai, `to` trước `from`, quá 366 ngày, hoặc đọc gồm Wiki ở Quyển
     /// và bản thảo độc lập; `notfound.object` khi không còn Quyển.
@@ -286,7 +286,7 @@ impl Journey<'_> {
     }
 
     /// Phút của ngày có dữ liệu.
-    fn output_minutes(
+    pub(super) fn output_minutes(
         &self,
         journal: &Connection,
         range: &DayRange,
@@ -344,6 +344,16 @@ impl Journey<'_> {
     }
 }
 
+impl From<GoalScope> for OutputScope {
+    fn from(scope: GoalScope) -> Self {
+        match scope {
+            GoalScope::All => Self::All,
+            GoalScope::Story(id) => Self::Story(id),
+            GoalScope::Volume(id) => Self::Volume(id),
+        }
+    }
+}
+
 impl OutputScope {
     /// Loại và ID phạm vi như N6 ghi; `volume` không có trong bảng của N6.
     pub(super) fn parts(self) -> (&'static str, Option<[u8; 16]>) {
@@ -380,7 +390,7 @@ fn read_docs(
 
 /// Phút cộng dồn của một ngày hay cả khoảng.
 #[derive(Clone, Copy, Default)]
-struct Minutes {
+pub(super) struct Minutes {
     known: f64,
     /// Có phiên thiếu căn cứ thời lượng, nên cả tổng cũng thiếu.
     incomplete: bool,
@@ -402,7 +412,7 @@ impl Minutes {
     }
 
     /// Chỉ có phần không rõ phút thì trống, không phải 0.
-    fn value(self) -> Option<f64> {
+    pub(super) fn value(self) -> Option<f64> {
         let only_untimed = self.drafts_untimed && self.known == 0.0;
         (!self.incomplete && !only_untimed).then_some(self.known)
     }

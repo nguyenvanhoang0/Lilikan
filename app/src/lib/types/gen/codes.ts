@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 b0d42dd4e23c1bb272c0a8ab3854f357e1d86d169724373fe6ddaa87961979ec
+// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 057a2bc126f6b9f53500f98d9a2dbfb71ed4980ca14efe34c9e771c82f7749cf
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 export const KIND = {
@@ -124,6 +124,7 @@ export const SETTING_KEY = {
     "ed.restore_tabs": "ed.restore_tabs",
     "ed.scene_break_backspace": "ed.scene_break_backspace",
     "ed.spellcheck": "ed.spellcheck",
+    "journal.active_gap_min": "journal.active_gap_min",
     "journal.enabled": "journal.enabled",
     "journal.in_backup": "journal.in_backup",
     "journal.span_retention": "journal.span_retention",

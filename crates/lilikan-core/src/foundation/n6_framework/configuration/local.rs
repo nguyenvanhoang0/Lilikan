@@ -1,5 +1,7 @@
 //! Thiết lập trên máy, lưu giá trị JSON theo danh mục N6.
 
+use std::ops::RangeInclusive;
+
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -21,6 +23,9 @@ use crate::{
 };
 
 pub(super) const JOURNAL_ENABLED: &str = "journal.enabled";
+const ACTIVE_GAP_MIN: &str = "journal.active_gap_min";
+// Bản sao [phien] ngung_tay_nho_nhat, ngung_tay_lon_nhat trong tham_so_mac_dinh.toml, đối chiếu trong bộ thử.
+pub(super) const ACTIVE_GAP_MINUTES: RangeInclusive<i64> = 1..=10;
 
 /// Cấp cung cấp giá trị cục bộ theo 17 §6.6.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, TS)]
@@ -224,7 +229,7 @@ pub fn cfg_local_set(
 ) -> Result<CfgLocalSetRes, AppError> {
     let setting = local_setting(&req.key, req.target)?;
     let reset_journal = req.key == JOURNAL_ENABLED && req.value.is_null();
-    if !reset_journal && !matches_setting(setting, &req.value) {
+    if !reset_journal && !matches_local_setting(&req.key, setting, &req.value) {
         return Err(invalid(
             "value",
             format!("Invalid value for local setting {}", req.key),
@@ -272,6 +277,15 @@ fn local_setting(key: &str, target: Option<ScopeTarget>) -> Result<&'static Sett
         .local
         .get(key)
         .ok_or_else(|| invalid("key", format!("Unknown local setting {key}")))
+}
+
+/// Như `matches_setting`, thêm khoảng riêng của số phút ngừng tay (P-G98).
+pub(super) fn matches_local_setting(key: &str, setting: &Setting, value: &Value) -> bool {
+    matches_setting(setting, value)
+        && (key != ACTIVE_GAP_MIN
+            || value
+                .as_i64()
+                .is_some_and(|minutes| ACTIVE_GAP_MINUTES.contains(&minutes)))
 }
 
 pub(super) fn matches_setting(setting: &Setting, value: &Value) -> bool {

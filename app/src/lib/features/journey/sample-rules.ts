@@ -167,7 +167,9 @@ export function outputIn(
   const measured = days
     .filter((item) => item.status !== "unmeasured")
     .map((item) => item.amounts);
-  const total = (key: keyof JourOutputAmounts): number | null => {
+  const total = (
+    key: Exclude<keyof JourOutputAmounts, "drafts_untimed">,
+  ): number | null => {
     const values = measured.map((item) => item[key] ?? null);
     const known = values.filter((value) => value !== null);
     return !values.length || known.length < values.length

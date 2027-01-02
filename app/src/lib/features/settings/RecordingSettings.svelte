@@ -1,11 +1,13 @@
 <!-- Tab «Hoạt động trên máy này» của nhóm Dữ liệu (phiếu P-F51 phần 2; A22): tắt, bật ghi giờ viết cho cả Thư viện,
      và tắt riêng ở một Truyện, một Quyển. Phần đọc của lõi coi khoảng tắt ở cấp trên phủ mọi cấp dưới, nên ô riêng
-     chỉ ghi `false` (tắt) hoặc `null` (theo cấp trên), không bao giờ ghi `true`. -->
+     chỉ ghi `false` (tắt) hoặc `null` (theo cấp trên), không bao giờ ghi `true`.
+     Dưới công tắc Thư viện là số phút ngừng tay vẫn tính là đang viết (phiếu P-G98). -->
 <script lang="ts">
   import { onMount, type Snippet } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import { newOpId } from "../../bridge/commands";
   import { t } from "../../i18n/translate";
+  import type { CfgLocalSetReq } from "../../types/gen/CfgLocalSetReq";
   import type { CfgLocalTarget } from "../../types/gen/CfgLocalTarget";
   import type { StoryId } from "../../types/gen/StoryId";
   import type { VolumeId } from "../../types/gen/VolumeId";
@@ -13,10 +15,20 @@
   import Switch from "../../ui/basic/Switch.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import {
-    TIMED_OUT,
-    toAppError,
-    withDeadline,
-  } from "../../workspace/autosave";
+    ACTIVE_GAP_KEY,
+    ACTIVE_GAP_MAX,
+    ACTIVE_GAP_MIN,
+    activeGap,
+    parseActiveGap,
+    readActiveGap,
+    showActiveGap,
+  } from "../../workspace/active-gap.svelte";
+  import { toAppError } from "../../workspace/autosave";
+  import { answered } from "../../workspace/idea-writes";
+  import {
+    readLocalSetting,
+    sendLocalSetting,
+  } from "../../workspace/local-setting";
 
   interface Props {
     // Hàng thiết lập của trang Dữ liệu: tên, mô tả, điều khiển.
@@ -28,6 +40,7 @@
   const KEY = "journal.enabled";
   const PAGE = 200;
   const WHOLE = "";
+  const NUMBER_MARK = "\u001f";
   const app = appCommands();
   const readonly = app.readOnly();
 
@@ -43,11 +56,18 @@
   let busy = $state(false);
   let failure = $state<{ text: string; retry?: () => void }>();
   let token = 0;
+  let gapText = $state(String(activeGap()));
+  const gapInvalid = $derived(parseActiveGap(gapText) === null);
+  const gapId = $props.id();
+  // Câu có ô số ở giữa: chữ trước ô và chữ sau ô.
+  const gapSentence = t("settings.recording.gap", {
+    count: NUMBER_MARK,
+  }).split(NUMBER_MARK);
 
   const message = (error: unknown) => t("loi." + toAppError(error).code);
 
   async function read(target: CfgLocalTarget | null): Promise<boolean> {
-    return (await app.cfgLocalGet({ key: KEY, target })).value !== false;
+    return (await readLocalSetting(app, KEY, target)) !== false;
   }
 
   async function load() {
@@ -55,14 +75,17 @@
     ready = false;
     try {
       library = await read(null);
+      gapText = String(await readActiveGap(app));
       const found: { value: string; label: string }[] = [];
       for (;;) {
-        const page = await app.libShelfList({
-          title_filter: null,
-          sort: null,
-          offset: found.length,
-          limit: PAGE,
-        });
+        const page = await answered(
+          app.libShelfList({
+            title_filter: null,
+            sort: null,
+            offset: found.length,
+            limit: PAGE,
+          }),
+        );
         found.push(
           ...page.stories.map((item) => ({
             value: item.story_id,
@@ -94,7 +117,7 @@
         volumeId === WHOLE
           ? true
           : read({ kind: "volume", id: volumeId as VolumeId }),
-        app.libStoryGet({ story_id: target.id }),
+        answered(app.libStoryGet({ story_id: target.id })),
       ]);
       if (current !== token) return;
       story = ownStory;
@@ -105,8 +128,12 @@
       }));
       scopeReady = true;
     } catch (error) {
+      // Câu và nút của lượt ghi vừa lỗi vẫn đứng.
       if (current === token)
-        failure = { text: message(error), retry: () => void retryScope() };
+        failure = {
+          text: failure?.text ?? message(error),
+          retry: failure?.retry ?? (() => void retryScope()),
+        };
     }
   }
 
@@ -127,63 +154,116 @@
     await retryScope();
   }
 
-  async function send(target: CfgLocalTarget | null, value: boolean | null) {
-    const request = { op_id: newOpId(), key: KEY, target, value };
-    const attempt = async () => {
-      try {
-        return (await withDeadline(app.cfgLocalSet(request))) !== TIMED_OUT;
-      } catch (error) {
-        const { code } = toAppError(error);
-        if (code === "op.timeout" || code === "internal.bug") return false;
-        throw error;
-      }
-    };
-    // MHT-06: mất phản hồi thì gửi lại cùng yêu cầu, cùng op_id.
-    if (!(await attempt()) && !(await attempt()))
-      throw new Error("setting not confirmed");
-  }
-
-  // Công tắc đã đổi hình; lỗi thì đọc lại giá trị đang có trong kho, vì lượt mất phản hồi có thể đã ghi.
-  async function save(
+  const request = (
+    key: string,
     target: CfgLocalTarget | null,
-    value: boolean | null,
-    apply: (value: boolean) => void,
-    before: boolean,
+    value: CfgLocalSetReq["value"],
+  ): CfgLocalSetReq => ({ op_id: newOpId(), key, target, value });
+
+  // Điều khiển đã đổi hình trước khi ghi. Lỗi hay không có trả lời thì đọc lại giá trị đang có trong kho, vì lượt mất
+  // phản hồi có thể đã ghi. `again` gửi lại đúng yêu cầu này, cùng `op_id` (MHT-06).
+  async function save<T>(
+    sent: CfgLocalSetReq,
+    wanted: T,
+    before: T,
+    reread: () => Promise<T>,
+    apply: (value: T) => void,
+    again: () => void,
   ) {
     busy = true;
     failure = undefined;
+    let text: string | undefined;
+    let retry: (() => void) | undefined;
     try {
-      await send(target, value);
+      if (
+        !(await sendLocalSetting(app, sent)) &&
+        !(await sendLocalSetting(app, sent))
+      ) {
+        text = t("settings.recording.unconfirmed");
+        retry = again;
+      }
     } catch (error) {
-      apply(await read(target).catch(() => before));
-      failure = { text: message(error) };
-    } finally {
-      busy = false;
+      text = message(error);
     }
+    const now =
+      text === undefined ? wanted : await reread().catch(() => before);
+    apply(now);
+    // Không rõ kết quả mà kho đã mang đúng giá trị vừa chọn thì lượt đó đã lưu.
+    if (text !== undefined && !(retry && now === wanted))
+      failure = { text, retry };
+    busy = false;
   }
 
-  // Lượt ghi lỗi cũng đọc lại, vì có thể đã vào kho; câu lỗi của lượt ghi vẫn đứng.
-  async function setLibrary(on: boolean) {
-    await save(null, on, (value) => (library = value), !on);
+  // Lượt ghi lỗi cũng đọc lại, vì có thể đã vào kho.
+  async function setLibrary(on: boolean, sent = request(KEY, null, on)) {
+    await save(
+      sent,
+      on,
+      !on,
+      () => read(null),
+      (value) => (library = value),
+      () => void setLibrary(on, sent),
+    );
     await readScope();
   }
 
   async function setScope(on: boolean) {
     const value = on ? null : false;
-    if (volumeId === WHOLE) {
-      await save(
+    if (volumeId === WHOLE)
+      await saveScope(
         { kind: "story", id: storyId as StoryId },
-        value,
+        on,
+        request(KEY, { kind: "story", id: storyId as StoryId }, value),
         (next) => (story = next),
-        !on,
       );
-    } else
-      await save(
+    else
+      await saveScope(
         { kind: "volume", id: volumeId as VolumeId },
-        value,
+        on,
+        request(KEY, { kind: "volume", id: volumeId as VolumeId }, value),
         (next) => (volume = next),
-        !on,
       );
+  }
+
+  async function saveScope(
+    target: CfgLocalTarget,
+    on: boolean,
+    sent: CfgLocalSetReq,
+    apply: (value: boolean) => void,
+  ) {
+    await save(
+      sent,
+      on,
+      !on,
+      () => read(target),
+      apply,
+      () => void saveScope(target, on, sent, apply),
+    );
+  }
+
+  async function saveGap(
+    minutes: number,
+    sent = request(ACTIVE_GAP_KEY, null, minutes),
+  ) {
+    await save(
+      sent,
+      minutes,
+      activeGap(),
+      () => readActiveGap(app),
+      (value) => {
+        showActiveGap(value);
+        gapText = String(value);
+      },
+      () => void saveGap(minutes, sent),
+    );
+  }
+
+  // Ghi khi rời ô hoặc nhấn Enter, để gõ «10» không ghi «1» trước.
+  function commitGap() {
+    const minutes = parseActiveGap(gapText);
+    if (minutes === null) return;
+    if (minutes === activeGap()) gapText = String(minutes);
+    else void saveGap(minutes);
   }
 
   // Cấp trên đang tắt thì ô riêng mờ, kèm lý do (ca 3b).
@@ -228,6 +308,37 @@
       <Button label={t("settings.recording.help")} onclick={onhelp} />
     {/if}
   </p>
+  <div class="gap">
+    <p class="sentence">
+      <span>{gapSentence[0]}</span>
+      <input
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        aria-label={t("settings.recording.gap_label")}
+        aria-invalid={gapInvalid ? true : undefined}
+        aria-describedby={`${gapInvalid ? `${gapId}-error ` : ""}${gapId}-note`}
+        bind:value={gapText}
+        disabled={readonly || busy || !ready || !library}
+        onchange={commitGap}
+      />
+      <span>{gapSentence[1]}</span>
+    </p>
+    {#if gapInvalid}
+      <p id={`${gapId}-error`} class="error">
+        {t("settings.recording.gap_invalid", {
+          min: ACTIVE_GAP_MIN,
+          max: ACTIVE_GAP_MAX,
+          count: activeGap(),
+        })}
+      </p>
+    {/if}
+    <div id={`${gapId}-note`}>
+      {#if ready && !library}<p>{t("settings.recording.gap_off")}</p>{/if}
+      <p>{t("settings.recording.gap_from_now")}</p>
+      <p>{t("settings.recording.gap_help")}</p>
+    </div>
+  </div>
   {#if stories.length}
     {#snippet scopeSwitch()}
       <Switch
@@ -289,6 +400,59 @@
 
   .scope {
     margin-block-start: var(--space-5);
+  }
+
+  .gap {
+    margin: var(--space-5) 0 0 calc(var(--space-3) + var(--space-1) / 2);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+  }
+
+  .gap p {
+    margin: 0;
+  }
+
+  .gap .sentence {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-block-end: var(--space-1);
+    color: var(--color-text);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+  }
+
+  .gap .error {
+    color: var(--color-error);
+  }
+
+  .gap input {
+    box-sizing: border-box;
+    inline-size: var(--space-8);
+    min-block-size: var(--control-height);
+    padding: 0 var(--space-2);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-control);
+    background: var(--color-paper);
+    color: var(--color-text);
+    font: inherit;
+    text-align: center;
+  }
+
+  .gap input[aria-invalid="true"] {
+    border-color: var(--color-error);
+  }
+
+  .gap input:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-width);
+  }
+
+  .gap input:disabled {
+    background: var(--color-bg);
+    color: var(--color-text-muted);
   }
 
   .note {

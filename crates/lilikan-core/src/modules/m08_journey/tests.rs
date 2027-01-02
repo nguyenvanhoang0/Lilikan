@@ -20,8 +20,8 @@ use crate::{
                 CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, cfg_module_set,
             },
             session_recorder::{
-                Edit, EditPlace, Observation, Scope, SessionBoundary, SessionRecorder,
-                SpanRetention, TransactionKind,
+                DEFAULT_ACTIVE_GAP_MS, Edit, EditPlace, Observation, Scope, SessionBoundary,
+                SessionRecorder, SpanRetention, TransactionKind,
             },
         },
     },
@@ -623,6 +623,7 @@ fn observation(utc_ms: i64) -> Observation {
         tz_offset_min: 420,
         monotonic_ms: utc_ms - START,
         recording_enabled: true,
+        active_gap_ms: DEFAULT_ACTIVE_GAP_MS,
     }
 }
 
@@ -943,7 +944,7 @@ fn review_requires_full_coverage_before_reporting_session_time() {
 }
 
 #[test]
-fn c17_clean_session_measures_zero_for_edits_61_seconds_apart() {
+fn c17_clean_session_measures_zero_for_edits_181_seconds_apart() {
     // Nghiệm thu P-C17, ca 1: phiên đóng sạch đo được 0 ms.
     let (_directory, vault) = open_vault();
     let mut recorder = SessionRecorder::open(&vault).unwrap();
@@ -952,7 +953,7 @@ fn c17_clean_session_measures_zero_for_edits_61_seconds_apart() {
         DOC,
         Scope::Story(STORY),
         None,
-        &[(0, 1), (61_000, 1)],
+        &[(0, 1), (181_000, 1)],
     );
     finish_session(&mut recorder);
     let sessions = listed(&Journey::new(&vault, LIBRARY), DAY, OutputScope::All);

@@ -9,7 +9,7 @@ use uuid::Uuid;
 
 use super::{
     catalog::catalog,
-    local::{JOURNAL_ENABLED, matches_setting},
+    local::{JOURNAL_ENABLED, matches_local_setting},
     scope::decode,
 };
 use crate::{
@@ -128,7 +128,7 @@ fn write_settings(
         for (key, value) in &settings.values {
             if known
                 .get(key)
-                .is_some_and(|setting| matches_setting(setting, value))
+                .is_some_and(|setting| matches_local_setting(key, setting, value))
             {
                 tx.execute(
                     "INSERT INTO local_settings (setting_key, value, updated_utc_ms) VALUES (?1, ?2, ?3)

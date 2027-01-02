@@ -13,7 +13,8 @@ use lilikan_core::{
             CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, Selection, cfg_module_set,
         },
         n6_framework::session_recorder::{
-            Edit, EditPlace, Observation, RecordingScope, Scope, SessionRecorder, TransactionKind,
+            DEFAULT_ACTIVE_GAP_MS, Edit, EditPlace, Observation, RecordingScope, Scope,
+            SessionRecorder, TransactionKind,
         },
     },
 };
@@ -715,12 +716,14 @@ fn clock_case(change: ClockChange, two_sided: bool) {
         tz_offset_min: 0,
         monotonic_ms: base.monotonic_ms + ms,
         recording_enabled: true,
+        active_gap_ms: DEFAULT_ACTIVE_GAP_MS,
     };
     let after = |ms: i64| Observation {
         utc_ms: ORIGIN_UTC + ms + jump,
         tz_offset_min: tz,
         monotonic_ms: base.monotonic_ms + ms,
         recording_enabled: true,
+        active_gap_ms: DEFAULT_ACTIVE_GAP_MS,
     };
     let doc = DocId::new();
     let received = detected + 1_500;
@@ -867,6 +870,7 @@ fn late_batch_after_a_time_zone_change(doc: DocId, tick_first: bool) -> LateBatc
         tz_offset_min: if ms < 6_800 { 0 } else { -60 },
         monotonic_ms: base.monotonic_ms + ms,
         recording_enabled: true,
+        active_gap_ms: DEFAULT_ACTIVE_GAP_MS,
     };
     let batch = |received: i64, marks: [i64; 2]| Signal::Marks {
         received: at(received),

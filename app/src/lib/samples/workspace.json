@@ -1717,7 +1717,7 @@
       "ended_utc_ms": 1796088720000,
       "local_day": "2026-12-01",
       "tz_offset_min": 420,
-      "rule_version": 1,
+      "rule_version": 2,
       "end_reason": "closed",
       "scope_id": "00000000-0000-0000-0000-000000000010",
       "doc_id": "00000000-0000-0000-0000-000000000014"
@@ -1731,7 +1731,7 @@
       "ended_utc_ms": 1796128560000,
       "local_day": "2026-12-01",
       "tz_offset_min": 420,
-      "rule_version": 1,
+      "rule_version": 2,
       "end_reason": "closed",
       "scope_id": "00000000-0000-0000-0000-000000000010",
       "doc_id": "00000000-0000-0000-0000-000000000014"
@@ -1745,7 +1745,7 @@
       "ended_utc_ms": 1796173860000,
       "local_day": "2026-12-02",
       "tz_offset_min": 420,
-      "rule_version": 1,
+      "rule_version": 2,
       "end_reason": "closed",
       "scope_id": "00000000-0000-0000-0000-000000000010",
       "doc_id": "00000000-0000-0000-0000-000000000014"
@@ -1759,7 +1759,7 @@
       "ended_utc_ms": 1796218620000,
       "local_day": "2026-12-02",
       "tz_offset_min": 420,
-      "rule_version": 1,
+      "rule_version": 2,
       "end_reason": "closed",
       "scope_id": "00000000-0000-0000-0000-000000000010",
       "doc_id": "00000000-0000-0000-0000-000000000014"
@@ -1773,7 +1773,7 @@
       "ended_utc_ms": 1796265600000,
       "local_day": "2026-12-03",
       "tz_offset_min": 420,
-      "rule_version": 1,
+      "rule_version": 2,
       "end_reason": "closed",
       "scope_id": "00000000-0000-0000-0000-000000000010",
       "doc_id": "00000000-0000-0000-0000-000000000014"
@@ -1787,7 +1787,7 @@
       "ended_utc_ms": 1796317980000,
       "local_day": "2026-12-03",
       "tz_offset_min": 420,
-      "rule_version": 1,
+      "rule_version": 2,
       "end_reason": "closed",
       "scope_id": "00000000-0000-0000-0000-000000000010",
       "doc_id": "00000000-0000-0000-0000-000000000014"
@@ -1801,7 +1801,7 @@
       "ended_utc_ms": 1796349300000,
       "local_day": "2026-12-04",
       "tz_offset_min": 420,
-      "rule_version": 1,
+      "rule_version": 2,
       "end_reason": "closed",
       "scope_id": "00000000-0000-0000-0000-000000000010",
       "doc_id": "00000000-0000-0000-0000-000000000014"
@@ -1815,7 +1815,7 @@
       "ended_utc_ms": 1796385660000,
       "local_day": "2026-12-04",
       "tz_offset_min": 420,
-      "rule_version": 1,
+      "rule_version": 2,
       "end_reason": "closed",
       "scope_id": "00000000-0000-0000-0000-000000000010",
       "doc_id": "00000000-0000-0000-0000-000000000014"
@@ -1829,7 +1829,7 @@
       "ended_utc_ms": 1796442480000,
       "local_day": "2026-12-05",
       "tz_offset_min": 420,
-      "rule_version": 1,
+      "rule_version": 2,
       "end_reason": "closed",
       "scope_id": "00000000-0000-0000-0000-000000000010",
       "doc_id": "00000000-0000-0000-0000-000000000014"
@@ -1843,7 +1843,7 @@
       "ended_utc_ms": 1796477040000,
       "local_day": "2026-12-05",
       "tz_offset_min": 420,
-      "rule_version": 1,
+      "rule_version": 2,
       "end_reason": "closed",
       "scope_id": "00000000-0000-0000-0000-000000000010",
       "doc_id": "00000000-0000-0000-0000-000000000014"
