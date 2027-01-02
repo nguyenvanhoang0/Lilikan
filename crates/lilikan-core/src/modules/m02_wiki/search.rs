@@ -359,7 +359,8 @@ pub fn wiki_profile_search(
     req: &WikiProfileSearchReq,
 ) -> Result<WikiProfileSearchRes, AppError> {
     // Hỏi trước khi tìm: chỉ mục kịp giữa chừng thì màn hỏi lại thêm một lượt, không sót.
-    let index_updating = search_status(vault)?.updating;
+    // Kho chỉ đọc không bao giờ bắt kịp nên không nói là đang cập nhật.
+    let index_updating = !vault.is_read_only() && search_status(vault)?.updating;
     let (items, total) =
         vault.read_transaction(DbFile::Workspace, |conn| find_profiles(vault, conn, req))?;
     Ok(WikiProfileSearchRes {
