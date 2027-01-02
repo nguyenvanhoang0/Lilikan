@@ -36,7 +36,7 @@
 | 7 | Đặt tên «Bến vắng» cho Chương mới rồi Hoàn tác | một Chương như cũ (ca 13b của P-A99) |
 | 8 | Hoàn tác khi đã gõ thêm chữ | «Chương đã được sửa tiếp nên không hoàn tác được», cả hai Chương còn nguyên |
 | 9 | Hoàn tác thành công khi đang đứng ở Chương mới | về Chương 14, con trỏ ở đúng điểm chia |
-| 9b | Chia xong, chưa gõ gì, bấm Ctrl+Z | chạy đúng Hoàn tác của lượt chia |
+| 9b | Chia xong, chưa gõ gì, bấm Ctrl+Z | chạy đúng Hoàn tác của lượt chia; cùng cách với Khôi phục ở [P-U12](P-U12-doi-phien-ban-khong-mat-cho-noi.md) ca 8, bên gộp sau dùng chung |
 | 9c | Chia xong, gõ thêm rồi Ctrl+Z | chỉ hoàn tác chữ vừa gõ; danh sách hoàn tác chữ của cả hai Chương bắt đầu lại từ lúc chia |
 | 10 | Bản thảo; kho chỉ đọc; khung không giữ quyền sửa | ẩn; mờ kèm lý do |
 | 11 | Chương đang ghi ở khung phụ | chia đúng Chương đó; khung Chính, địa chỉ không đổi |
