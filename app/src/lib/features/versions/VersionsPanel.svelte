@@ -38,7 +38,7 @@
     sessionMarks,
     workingVersionId,
     type DayMarkActions,
-  } from "./version-book";
+  } from "../../workspace/version-book";
 
   interface Props {
     list: VerListRes;

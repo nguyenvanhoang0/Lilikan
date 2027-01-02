@@ -2,22 +2,14 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createTestServer } from "../../../tests/support/vite-server.js";
 
 let server;
 let sampleWiki;
 let library;
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../../..", import.meta.url)),
-    logLevel: "silent",
-    server: { middlewareMode: true },
-    cacheDir: "node_modules/.cache/vite-sample-wiki-take-over-test",
-    optimizeDeps: { noDiscovery: true, include: [] },
-    ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
-  });
+  server = await createTestServer();
   ({ sampleWiki } = await server.ssrLoadModule(
     "/src/lib/bridge/sample-wiki.ts",
   ));

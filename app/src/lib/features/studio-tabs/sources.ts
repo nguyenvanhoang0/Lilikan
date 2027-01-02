@@ -2,7 +2,7 @@
 // phiếu nối dây thay bản mẫu bằng Doc thật và danh sách màn của vỏ.
 import type { FeatureView } from "../../shell/registry";
 import type { StoryId } from "../../types/gen/StoryId";
-import type { LayoutId } from "./layout";
+import type { LayoutId } from "../../workspace/layout";
 
 // Màn mở được thành tab: phần của `FeatureView` mà Soạn thảo cần.
 export type StudioView = Pick<

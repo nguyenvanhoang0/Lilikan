@@ -1,4 +1,5 @@
 // Đổi kết quả `ver_compare` thành các chỗ để đi qua (phiếu P-B82).
+import { PARAMS } from "../../types/gen/params";
 import type { ParagraphChange } from "../../types/gen/ParagraphChange";
 import type { VerCompareRes } from "../../types/gen/VerCompareRes";
 import type { JsonValue } from "../../types/gen/serde_json/JsonValue";
@@ -53,7 +54,8 @@ function joined(words: readonly TextRange[], kept: ReadonlySet<number>) {
 }
 
 // Chữ khác nhau của hai bản một đoạn, so theo tiếng (phiếu P-F46, ca 8). Chung chưa tới nửa số tiếng thì trả
-// `undefined`: tô từng khúc vụn khó đọc hơn đọc cả đoạn.
+// `undefined`: tô từng khúc vụn khó đọc hơn đọc cả đoạn. Đoạn quá dài cũng vậy (phiếu P-C48, ca 6): bảng so tốn bộ nhớ
+// theo tích số tiếng của hai bản.
 export function changedWords(
   before: string,
   after: string,
@@ -73,6 +75,8 @@ export function changedWords(
   let [endA, endB] = [a.length, b.length];
   while (endA > head && endB > head && a[endA - 1] === b[endB - 1])
     keep(--endA, --endB);
+  if ((endA - head) * (endB - head) > PARAMS.so_sanh.o_tieng_toi_da)
+    return undefined;
   // Dãy tiếng chung dài nhất của phần giữa; ô (i, j) là độ dài tính từ i, j tới cuối.
   const columns = endB - head + 1;
   const best = new Uint32Array((endA - head + 1) * columns);

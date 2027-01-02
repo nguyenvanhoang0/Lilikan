@@ -1,9 +1,9 @@
 // Dạng lưu của tab và khung ở Soạn thảo, nhớ theo máy cho từng kho (phiếu P-E68). Mỗi tab, mỗi khung kiểm riêng:
 // phần nào hỏng, lạ hay trỏ nơi không còn thì chỉ bỏ đúng phần đó.
-import type { ContextId } from "../../types/gen/ContextId";
-import type { DocId } from "../../types/gen/DocId";
-import type { DocTarget } from "../../types/gen/DocTarget";
-import type { StoryId } from "../../types/gen/StoryId";
+import type { ContextId } from "../types/gen/ContextId";
+import type { DocId } from "../types/gen/DocId";
+import type { DocTarget } from "../types/gen/DocTarget";
+import type { StoryId } from "../types/gen/StoryId";
 import {
   INITIAL_RATIOS,
   LAYOUT_IDS,

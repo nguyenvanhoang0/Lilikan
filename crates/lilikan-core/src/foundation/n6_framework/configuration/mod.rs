@@ -20,7 +20,6 @@ use uuid::Uuid;
 
 use crate::common::id::{LibraryId, StoryId, VolumeId};
 
-pub use kit::{CfgKitApplyReq, CfgKitApplyRes, Kit, KitAction, cfg_kit_apply};
 pub(in crate::foundation) use local::turn_recording_off;
 pub use local::{
     CfgLocalGetReq, CfgLocalGetRes, CfgLocalSetReq, CfgLocalSetRes, LocalSettingSource,
@@ -30,6 +29,8 @@ pub use machine::{
     MachineSettings, cfg_machine_settings, cfg_machine_settings_apply, cfg_machine_settings_closed,
     cfg_machine_settings_restore,
 };
+// Chỉ bộ thử gọi, kể cả bộ thử ở `tests/` và ở adapter nên phải công khai (P-C48, ca 2). App đổi công cụ bằng `change_tools`.
+#[doc(hidden)]
 pub use module::{
     CfgModuleSetReq, CfgModuleSetRes, InheritedChoice, ModuleChange, Selection, cfg_module_set,
 };

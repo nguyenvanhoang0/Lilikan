@@ -2,8 +2,7 @@
 // `bridge/sample-tools.test.js`; ở đây chỉ thử cách màn đọc kết quả đó.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createTestServer } from "../../../../tests/support/vite-server.js";
 
 let server;
 let catalog;
@@ -15,15 +14,7 @@ let generated;
 let i18n;
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../../../..", import.meta.url)),
-    logLevel: "silent",
-    server: { middlewareMode: true },
-    // Thư mục đệm riêng và không gom phụ thuộc: các bộ thử chạy song song tranh nhau đổi tên `deps_ssr` trên Windows.
-    cacheDir: "node_modules/.cache/vite-toolset-test",
-    optimizeDeps: { noDiscovery: true, include: [] },
-    ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
-  });
+  server = await createTestServer();
   const load = (path) => server.ssrLoadModule(`/src/lib/${path}.ts`);
   catalog = (await load("features/toolset/catalog")).CATALOG;
   toolset = await load("features/toolset/toolset");

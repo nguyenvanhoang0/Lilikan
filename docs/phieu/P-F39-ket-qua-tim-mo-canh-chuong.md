@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 477–534 | 477–534 | 305 |
+| 1 | `app/src/lib/workspace/tabs.ts` | dòng 477–534 | 477–534 | 305 |
 | 2 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 410–458 | 410–458 | 215 |
 | 3 | `app/src/app/writing-place.svelte.ts` | dòng 1–182 | 1–182 | 904 |
 | 4 | `app/src/lib/editor/FindBar.svelte` | dòng 1–120 | 1–120 | 531 |
@@ -22,8 +22,8 @@
 | 7 | `app/src/app/App.svelte` | dòng 800–832 | 800–832 | 129 |
 | 8 | `app/src/app/DocPane.svelte` | dòng 362–492 | 362–492 | 509 |
 | 9 | `app/src/app/DocPane.svelte` | dòng 560–628 | 560–628 | 304 |
-| 10 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–75 | 1–75 | 496 |
-| 11 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 600–777 | 600–777 | 874 |
+| 10 | `app/src/lib/workspace/tabs.ts` | dòng 1–75 | 1–75 | 496 |
+| 11 | `app/src/lib/workspace/tabs.ts` | dòng 600–777 | 600–777 | 874 |
 | 12 | `app/src/app/StudioPage.svelte` | dòng 320–365 | 320–365 | 266 |
 | 13 | `app/src/app/StudioPage.svelte` | dòng 1645–1670 | 1645–1670 | 118 |
 | 14 | `app/src/app/StudioPage.svelte` | dòng 2234–2268 | 2234–2268 | 126 |

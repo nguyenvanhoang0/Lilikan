@@ -1,8 +1,7 @@
 // Danh mục «Thư viện chức năng» và mục Trợ giúp (phiếu P-F70, ca 6, 11).
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createTestServer } from "../../../../tests/support/vite-server.js";
 
 let server;
 let library;
@@ -13,14 +12,7 @@ let t;
 let toolsets;
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../../../..", import.meta.url)),
-    logLevel: "silent",
-    server: { middlewareMode: true, hmr: false, ws: false, watch: null },
-    cacheDir: "node_modules/.cache/vite-feature-library-test",
-    optimizeDeps: { noDiscovery: true, include: [] },
-    ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
-  });
+  server = await createTestServer();
   const load = (path) => server.ssrLoadModule(`/src/lib/${path}.ts`);
   library = await load("features/settings-general/feature-library");
   settings = await load("features/settings-general/settings");

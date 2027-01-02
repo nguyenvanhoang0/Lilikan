@@ -1,8 +1,7 @@
 // Cầu mẫu của ba lệnh chia Chương (phiếu P-A99): cùng hình dạng, chỗ cắt và mã lỗi như lõi.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createTestServer } from "../../../tests/support/vite-server.js";
 
 const OPTIONS = { empty: false, failLibraryWith: null };
 let server;
@@ -18,11 +17,7 @@ function storage() {
 }
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../../..", import.meta.url)),
-    logLevel: "silent",
-    server: { middlewareMode: true },
-  });
+  server = await createTestServer();
   ({ sampleCommands } = await server.ssrLoadModule(
     "/src/lib/bridge/sample-commands.ts",
   ));

@@ -4,9 +4,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
 import { nodeClock } from "../../../tests/support/sample-ipc.js";
+import { createTestServer } from "../../../tests/support/vite-server.js";
 
 const scenarios = JSON.parse(
   await readFile(
@@ -23,11 +22,7 @@ let session;
 let PARAMS;
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../../..", import.meta.url)),
-    logLevel: "silent",
-    server: { middlewareMode: true },
-  });
+  server = await createTestServer();
   session = await server.ssrLoadModule("/src/lib/workspace/writing-session.ts");
   ({ PARAMS } = await server.ssrLoadModule("/src/lib/types/gen/params.ts"));
 });

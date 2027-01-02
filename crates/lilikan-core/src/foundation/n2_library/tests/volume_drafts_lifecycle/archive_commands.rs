@@ -338,7 +338,15 @@ fn rollback() {
     assert_eq!(before, table_snapshot(v));
 }
 fn archived_object(tx: &Transaction<'_>, s: StoryId, kind: &str) -> Result<Uuid, AppError> {
-    let id = Uuid::new_v4();
+    archived_object_as(tx, s, kind, Uuid::new_v4())
+}
+
+fn archived_object_as(
+    tx: &Transaction<'_>,
+    s: StoryId,
+    kind: &str,
+    id: Uuid,
+) -> Result<Uuid, AppError> {
     crate::foundation::n1_vault::object_registry::create_object(tx, id, kind, Some(s.0), 1)?;
     archive(
         tx,
@@ -547,7 +555,10 @@ fn pages_12() {
     group(v, s, b);
     let mut ids = vec![b.0, d, h.0, later];
     v.write(DbFile::Workspace, |tx| {
-        for _ in 4..1000 {
+        // ID nhỏ nhất nên luôn là hàng đầu, và chưa có tên như các hàng khác: trang nào cũng phải đọc dòng đầu. Để ID
+        // ngẫu nhiên thì có lượt Quyển đứng đầu, trang một hàng ít hơn ba câu SQL (P-C48, ca 5).
+        ids.push(archived_object_as(tx, s, "doc", Uuid::from_u128(1))?);
+        for _ in 5..1000 {
             ids.push(archived_object(tx, s, "doc")?);
         }
         Ok(())

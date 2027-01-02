@@ -1,7 +1,7 @@
 // Chỗ đang đọc của một khung (phiếu P-E68, ca 12): nhớ đoạn đầu tiên còn thấy ở mép trên, và đưa khung về đúng đoạn đó
 // khi mở lại.
 import type { Editor } from "@tiptap/core";
-import type { ReadingPlace } from "../features/studio-tabs/saved-layout";
+import type { ReadingPlace } from "./saved-layout";
 
 // Khối có mã riêng: khối chữ hoặc dấu phân cảnh. Khung chứa như danh sách thì đi vào từng khối bên trong.
 type Block = { readonly id: string; readonly element: HTMLElement };

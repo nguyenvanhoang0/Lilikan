@@ -3,8 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createTestServer } from "../../../tests/support/vite-server.js";
 
 const core = JSON.parse(
   readFileSync(
@@ -24,14 +23,7 @@ let watchStoryTerms;
 let languageNames;
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../../..", import.meta.url)),
-    logLevel: "silent",
-    server: { middlewareMode: true, ws: false, watch: null },
-    cacheDir: "node_modules/.cache/vite-story-terms-test",
-    optimizeDeps: { noDiscovery: true, include: [] },
-    ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
-  });
+  server = await createTestServer();
   ({ sampleCommands } = await server.ssrLoadModule(
     "/src/lib/bridge/sample-commands.ts",
   ));

@@ -3,14 +3,13 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
 import {
   id,
   profile,
   PROFILE,
   source,
 } from "../../../tests/support/wiki-source-rows.js";
+import { createTestServer } from "../../../tests/support/vite-server.js";
 
 const core = JSON.parse(
   readFileSync(
@@ -26,14 +25,7 @@ let server;
 let sampleCommands;
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../../..", import.meta.url)),
-    logLevel: "silent",
-    server: { middlewareMode: true, ws: false, watch: null },
-    cacheDir: "node_modules/.cache/vite-sample-wiki-sources-test",
-    optimizeDeps: { noDiscovery: true, include: [] },
-    ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
-  });
+  server = await createTestServer();
   ({ sampleCommands } = await server.ssrLoadModule(
     "/src/lib/bridge/sample-commands.ts",
   ));

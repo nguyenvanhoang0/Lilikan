@@ -10,7 +10,7 @@ import {
   findMain,
   type Frame,
   type Workspace,
-} from "../lib/features/studio-tabs/tabs";
+} from "../lib/workspace/tabs";
 import { t } from "../lib/i18n/translate";
 import type { DocId } from "../lib/types/gen/DocId";
 import type { DocTarget } from "../lib/types/gen/DocTarget";

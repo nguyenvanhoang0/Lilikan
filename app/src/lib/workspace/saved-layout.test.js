@@ -2,8 +2,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { after, before, mock, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createTestServer } from "../../../tests/support/vite-server.js";
 
 let server;
 let tabs;
@@ -14,17 +13,10 @@ let sampleCommands;
 let delay;
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../../../..", import.meta.url)),
-    logLevel: "silent",
-    server: { middlewareMode: true },
-    cacheDir: "node_modules/.cache/vite-saved-layout-test",
-    optimizeDeps: { noDiscovery: true, include: [] },
-    ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
-  });
+  server = await createTestServer();
   const load = (path) => server.ssrLoadModule(path);
-  tabs = await load("/src/lib/features/studio-tabs/tabs.ts");
-  saved = await load("/src/lib/features/studio-tabs/saved-layout.ts");
+  tabs = await load("/src/lib/workspace/tabs.ts");
+  saved = await load("/src/lib/workspace/saved-layout.ts");
   ({ LayoutKeeper } = await load("/src/lib/workspace/layout-keeper.ts"));
   studio = await load("/src/lib/workspace/open-layout.ts");
   ({ sampleCommands } = await load("/src/lib/bridge/sample-commands.ts"));
@@ -373,7 +365,7 @@ test("sample_bridge_matches_the_core", async () => {
   const steps = JSON.parse(
     await readFile(
       new URL(
-        "../../../../../docs/phat-trien/hop-dong/mau-bo-cuc/ipc.json",
+        "../../../../docs/phat-trien/hop-dong/mau-bo-cuc/ipc.json",
         import.meta.url,
       ),
       "utf8",

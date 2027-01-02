@@ -1,18 +1,13 @@
 // Bộ thử vòng tự lưu (phiếu P-B05): hàng đợi theo đích và gửi lại cùng op_id (MHT-06).
 import assert from "node:assert/strict";
 import { after, before, mock, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createTestServer } from "../../../tests/support/vite-server.js";
 
 let server;
 let Autosave;
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../../..", import.meta.url)),
-    logLevel: "silent",
-    server: { middlewareMode: true },
-  });
+  server = await createTestServer();
   ({ Autosave } = await server.ssrLoadModule("/src/lib/workspace/autosave.ts"));
 });
 

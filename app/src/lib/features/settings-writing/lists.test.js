@@ -1,8 +1,7 @@
 // Trùng tên, gộp, và áp bộ của Thư viện cho Truyện (phiếu P-B78).
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createTestServer } from "../../../../tests/support/vite-server.js";
 
 // `lists.ts` dùng `foldVi` theo đường dẫn không đuôi, nên nạp qua Vite như `palette.test.js`.
 let server;
@@ -16,15 +15,7 @@ let applyChange,
   storyView;
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../../../..", import.meta.url)),
-    logLevel: "silent",
-    server: { middlewareMode: true },
-    // Thư mục đệm riêng, không gom phụ thuộc: lý do ở `palette.test.js`.
-    cacheDir: "node_modules/.cache/vite-settings-writing-test",
-    optimizeDeps: { noDiscovery: true, include: [] },
-    ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
-  });
+  server = await createTestServer();
   ({
     applyChange,
     applyLibrary,

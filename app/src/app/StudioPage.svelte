@@ -43,7 +43,7 @@
     LARGE_MIN,
     STRIP_HEIGHT,
     type FrameGap,
-  } from "../lib/features/studio-tabs/layout";
+  } from "../lib/workspace/layout";
   import type {
     DocPicker,
     MainReopener,
@@ -74,7 +74,7 @@
     type NewFrame,
     type SpaceChange,
     type Workspace,
-  } from "../lib/features/studio-tabs/tabs";
+  } from "../lib/workspace/tabs";
   import LiveQuickIdea from "../lib/features/idea-capture/LiveQuickIdea.svelte";
   import { provideChecksHost } from "../lib/features/tool-rail/context";
   import { visibleTools } from "../lib/features/tool-rail/rail";
@@ -90,10 +90,7 @@
   import RestoreMark from "../lib/features/versions/RestoreMark.svelte";
   import { openerButton } from "../lib/features/versions/return-focus";
   import RevisionFrame from "../lib/features/versions/RevisionFrame.svelte";
-  import {
-    versionOf,
-    workingVersionId,
-  } from "../lib/features/versions/version-book";
+  import { versionOf, workingVersionId } from "../lib/workspace/version-book";
   import { answered } from "../lib/features/versions/version-writer";
   import WikiProfileView from "../lib/features/wiki-browse/WikiProfileView.svelte";
   import type { ScopeFeatures } from "../lib/bridge/scope-features";
@@ -132,7 +129,7 @@
   } from "../lib/workspace/writing-session";
   import type { EdResumeSetReq } from "../lib/types/gen/EdResumeSetReq";
   import type { VerSetMainReq } from "../lib/types/gen/VerSetMainReq";
-  import type { ReadingPlace } from "../lib/features/studio-tabs/saved-layout";
+  import type { ReadingPlace } from "../lib/workspace/saved-layout";
   import { EditHandover } from "../lib/workspace/edit-handover";
   import type { DocPlace } from "../lib/workspace/open-layout";
   import { provideStudio } from "../lib/workspace/studio-context";

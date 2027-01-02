@@ -11,7 +11,7 @@ import {
   takeEdit,
   type SpaceChange,
   type Workspace,
-} from "../features/studio-tabs/tabs";
+} from "./tabs";
 import type { EdDocOpenRes } from "../types/gen/EdDocOpenRes";
 import {
   endActiveSession,

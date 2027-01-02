@@ -47,14 +47,8 @@ FEATURE_EXCEPTIONS = {
     ('features/writing-checks/LiveWritingChecks.svelte', 'tool-rail'),
 }
 
-# Tệp ở lớp dùng chung còn import ngược lên tính năng. Phiếu P-C48 dời nốt (Quyết định TL 1/1/2027 ở P-C43).
-SHARED_EXCEPTIONS = {
-    ('bridge/sample-commands.ts', 'versions'),
-    ('bridge/sample-versions.ts', 'versions'),
-    ('workspace/edit-handover.ts', 'studio-tabs'),
-    ('workspace/frame-reading.ts', 'studio-tabs'),
-    ('workspace/open-layout.ts', 'studio-tabs'),
-}
+# Tệp ở lớp dùng chung còn import ngược lên tính năng; phiếu P-C48 đã dời hết.
+SHARED_EXCEPTIONS = set()
 
 # Tệp Rust và mô-đun nó còn dùng; ghi lý do cạnh từng cặp.
 RUST_EXCEPTIONS = set()

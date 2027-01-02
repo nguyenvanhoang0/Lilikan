@@ -1,8 +1,7 @@
 // Chữ ghi ý giữ riêng theo kho, và lượt chưa rõ kết quả giữ `op_id` qua lúc kho bận (phiếu P-F11, Bảng ca 4b, 5, 5b).
 import assert from "node:assert/strict";
 import { after, before, beforeEach, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createTestServer } from "../../../tests/support/vite-server.js";
 
 let server;
 let IdeaCapture;
@@ -11,12 +10,7 @@ let gate;
 let ERROR_RETRY;
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../../..", import.meta.url)),
-    appType: "custom",
-    logLevel: "error",
-    server: { middlewareMode: true, hmr: false, ws: false },
-  });
+  server = await createTestServer();
   const load = (path) => server.ssrLoadModule(`/src/lib/${path}`);
   ({ IdeaCapture } = await load("workspace/idea-capture.svelte.ts"));
   ({ PendingOp } = await load("bridge/pending-op.ts"));

@@ -13,7 +13,7 @@
   import MarkCommands from "./MarkCommands.svelte";
   import { markNames } from "./labels";
   import type { OpenedRow } from "./return-focus";
-  import { sessionMarks, versionOf } from "./version-book";
+  import { sessionMarks, versionOf } from "../../workspace/version-book";
   import VersionCompare from "./VersionCompare.svelte";
 
   interface Props {

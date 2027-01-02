@@ -3,11 +3,10 @@ import { foldVi } from "../text/fold-vi";
 import type { Chapter } from "../types/gen/Chapter";
 import type { ContextId } from "../types/gen/ContextId";
 import type { DocId } from "../types/gen/DocId";
-import type { LibShelfListRes } from "../types/gen/LibShelfListRes";
 import type { LibStoryGetRes } from "../types/gen/LibStoryGetRes";
 import type { SearchResultHit } from "../types/gen/SearchResultHit";
-import type { ShelfStory } from "../types/gen/ShelfStory";
 import type { StoryId } from "../types/gen/StoryId";
+import { readShelfStories } from "../workspace/shelf-pages";
 import { libChapterList, libShelfList, libStoryGet } from "./gen/commands";
 import {
   SEARCH_TAURI_COMMANDS,
@@ -44,25 +43,6 @@ function toDocResult(
       match,
     },
   ];
-}
-
-// Đọc hết các trang của Kệ: mỗi trang chỉ có `lib.page_size` Truyện.
-async function readShelf() {
-  const seen = new Map<StoryId, ShelfStory>();
-  let page: LibShelfListRes;
-  let offset = 0;
-  do {
-    page = await libShelfList({
-      offset,
-      limit: null,
-      title_filter: null,
-      sort: "edited_utc_ms",
-    });
-    for (const story of page.stories) seen.set(story.story_id, story);
-    offset += page.stories.length;
-  } while (page.stories.length && offset < page.total_stories);
-  const { library_context_id, library_id } = page;
-  return { stories: [...seen.values()], library_context_id, library_id };
 }
 
 export function tauriSearchCommands(): SearchCommands {
@@ -123,7 +103,7 @@ export function tauriSearchCommands(): SearchCommands {
 
   return {
     async searchScopes({ chosen, ...hint }) {
-      const shelf = await readShelf();
+      const shelf = await readShelfStories(libShelfList, "edited_utc_ms");
       storyIds = new Map(
         shelf.stories.map(({ context_id, story_id }) => [context_id, story_id]),
       );

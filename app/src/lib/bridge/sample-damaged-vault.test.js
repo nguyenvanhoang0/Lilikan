@@ -3,8 +3,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createTestServer } from "../../../tests/support/vite-server.js";
 
 const expected = JSON.parse(
   await readFile(
@@ -20,11 +19,7 @@ let server;
 let sampleCommands;
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../../..", import.meta.url)),
-    logLevel: "silent",
-    server: { middlewareMode: true },
-  });
+  server = await createTestServer();
   ({ sampleCommands } = await server.ssrLoadModule(
     "/src/lib/bridge/sample-commands.ts",
   ));

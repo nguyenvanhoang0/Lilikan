@@ -7,9 +7,9 @@
   import type { WikiProfileCopyRes } from "../../types/gen/WikiProfileCopyRes";
   import type { WikiProfileGetRes } from "../../types/gen/WikiProfileGetRes";
   import StoryDialog from "../../ui/overlay/StoryDialog.svelte";
+  import { readShelfStories } from "../../workspace/shelf-pages";
   import CopiedDialog from "./CopiedDialog.svelte";
   import { errorText, scopeOf } from "./live";
-  import { readShelf } from "./new-profile";
   import type { ProfileWriter, StoryChoice } from "./profile-writer";
 
   interface Props {
@@ -38,7 +38,9 @@
 
   async function rows() {
     const using = new Set(profile.used_in.map(({ id }) => id));
-    const { stories } = await readShelf(commands);
+    const { stories } = await readShelfStories((req) =>
+      commands.libShelfList(req),
+    );
     return Promise.all(
       stories.map(async ({ story_id: id, title: label }) => {
         if (id === profile.scope_id)

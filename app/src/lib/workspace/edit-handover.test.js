@@ -2,8 +2,7 @@
 // thứ tự lệnh.
 import assert from "node:assert/strict";
 import { after, afterEach, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createTestServer } from "../../../tests/support/vite-server.js";
 
 let server;
 let tabs;
@@ -12,15 +11,8 @@ let handovers;
 let codes;
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../../..", import.meta.url)),
-    logLevel: "silent",
-    server: { middlewareMode: true },
-    cacheDir: "node_modules/.cache/vite-edit-handover-test",
-    optimizeDeps: { noDiscovery: true, include: [] },
-    ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
-  });
-  tabs = await server.ssrLoadModule("/src/lib/features/studio-tabs/tabs.ts");
+  server = await createTestServer();
+  tabs = await server.ssrLoadModule("/src/lib/workspace/tabs.ts");
   session = await server.ssrLoadModule("/src/lib/workspace/writing-session.ts");
   codes = await server.ssrLoadModule("/src/lib/types/gen/codes.ts");
   handovers = await server.ssrLoadModule("/src/lib/workspace/edit-handover.ts");

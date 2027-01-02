@@ -1,4 +1,4 @@
-// Kích thước hai khung của màn Đối chiếu bản dịch (phiếu P-B86). Số chép từ `features/studio-tabs/layout.ts`
+// Kích thước hai khung của màn Đối chiếu bản dịch (phiếu P-B86). Số chép từ `workspace/layout.ts`
 // (P-B63: `LARGE_MIN`, `SMALL_MIN`, `SPACING.gap`, `INITIAL_RATIOS.col2`), vì màn không import màn khác.
 export const MAIN_MIN = 560;
 export const SIDE_MIN = 320;

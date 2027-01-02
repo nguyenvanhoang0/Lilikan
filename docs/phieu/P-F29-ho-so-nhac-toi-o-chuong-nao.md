@@ -23,7 +23,7 @@
 | 8 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 40–275 | 40–275 | 706 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/candidates.rs` | dòng 150–278 | 150–278 | 435 |
 | 10 | `app/src/lib/features/wiki-browse/WikiProfileView.svelte` | dòng 25–60 | 25–60 | 163 |
-| 11 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 735–745 | 735–745 | 30 |
+| 11 | `app/src/lib/workspace/tabs.ts` | dòng 735–745 | 735–745 | 30 |
 
 ## Mục tiêu
 

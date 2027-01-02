@@ -13,7 +13,7 @@ import {
   versionOf,
   workingVersionId,
   type VersionBook,
-} from "../features/versions/version-book";
+} from "../workspace/version-book";
 import { lastDay } from "./sample-last-day";
 import type { BeforeSplitInfo } from "../types/gen/BeforeSplitInfo";
 import type { CheckpointInfo } from "../types/gen/CheckpointInfo";

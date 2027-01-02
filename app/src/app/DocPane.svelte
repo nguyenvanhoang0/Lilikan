@@ -26,7 +26,7 @@
   import { contentParagraphs } from "../lib/features/scene-forms/scenes";
   import PaperHead from "../lib/features/studio-tabs/PaperHead.svelte";
   import { asAppError } from "../lib/features/settings/backup-text";
-  import type { ReadingPlace } from "../lib/features/studio-tabs/saved-layout";
+  import type { ReadingPlace } from "../lib/workspace/saved-layout";
   import { keepReadingPlace } from "../lib/features/tool-rail/reading-place";
   import { t } from "../lib/i18n/translate";
   import { showToast } from "../lib/shell/toast";

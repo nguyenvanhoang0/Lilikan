@@ -78,7 +78,8 @@ pub struct CfgModuleSetRes {
     pub event_seq: i64,
 }
 
-/// Đặt ghim hoặc xóa dòng của một khóa và ghi sự kiện cùng giao dịch.
+/// Hàm giúp của bộ thử: đặt ghim hoặc xóa dòng của một khóa và ghi sự kiện cùng giao dịch, như lệnh cùng tên đã bỏ khỏi
+/// hợp đồng (P-C43). Mã chính gọi `change_tools`.
 /// Khóa sai trả `input.invalid`.
 /// Gửi lại op_id trả mốc cũ khi sự kiện còn trong nhật ký.
 pub fn cfg_module_set(

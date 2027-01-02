@@ -16,7 +16,7 @@
     type Grip,
     type LayoutId,
     type LayoutRatios,
-  } from "./layout";
+  } from "../../workspace/layout";
   import {
     frameCell,
     shownChild,
@@ -24,7 +24,7 @@
     type NewFrame,
     type StudioTab,
     type Workspace,
-  } from "./tabs";
+  } from "../../workspace/tabs";
   import type { DocPicker } from "./sources";
 
   interface Props {

@@ -162,12 +162,23 @@ impl SaveOutages {
         }
     }
 
-    /// Dời lượt lỗi đầu của mọi đợt về trước, thay cho việc chờ thật trong bộ thử.
+    /// Dời lượt lỗi đầu của mọi đợt, và lúc bắt đầu của mọi lượt chưa trả kết quả, về trước, thay cho việc chờ thật
+    /// trong bộ thử. Lượt đang chạy đã dời thì chỉ được trả kết quả sau khi kho đóng.
     #[cfg(test)]
     pub(crate) fn age(&self, by: Duration) {
-        for outage in &mut self.lock().outages {
+        let mut attempts = self.lock();
+        for outage in &mut attempts.outages {
             outage.first = outage.first.checked_sub(by).unwrap();
         }
+        for (_, started) in &mut attempts.running {
+            *started = started.checked_sub(by).unwrap();
+        }
+    }
+
+    /// Số lượt lưu đã bắt đầu mà chưa trả kết quả.
+    #[cfg(test)]
+    pub(crate) fn running(&self) -> usize {
+        self.lock().running.len()
     }
 
     /// Giữ danh sách trong lúc `body` chạy, như một lượt lưu đang ghi nhận.

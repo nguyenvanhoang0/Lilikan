@@ -199,12 +199,12 @@
     type OpenedScene,
     type WritingAid,
   } from "../lib/shell/registry";
-  import type { FrameGap } from "../lib/features/studio-tabs/layout";
+  import type { FrameGap } from "../lib/workspace/layout";
   import {
     writeLayout,
     type ReadingPlace,
-  } from "../lib/features/studio-tabs/saved-layout";
-  import { rehomeDoc, type Workspace } from "../lib/features/studio-tabs/tabs";
+  } from "../lib/workspace/saved-layout";
+  import { rehomeDoc, type Workspace } from "../lib/workspace/tabs";
   import { LayoutKeeper } from "../lib/workspace/layout-keeper";
   import {
     openLayout,

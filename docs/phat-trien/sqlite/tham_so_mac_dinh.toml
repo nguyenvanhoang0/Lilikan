@@ -29,6 +29,7 @@ ban_luu_moi_chuong = { gia_tri = 100, don_vi = "bản", trang_thai = "thu", nguo
 [so_sanh]
 # So hai mốc của một Doc (dùng: P-G18)
 cap_doan_toi_da = { gia_tri = 1000000, don_vi = "cặp", trang_thai = "thu", nguon = "TL 30/12 (P-G18, mô phỏng #1358)", mo_ta = "Số cặp đoạn tối đa của một khoảng khi ghép theo chữ; khoảng nhiều hơn thì chỉ ghép chữ giống hệt" }
+o_tieng_toi_da = { gia_tri = 4000000, don_vi = "ô", trang_thai = "thu", nguon = "P-C48 ca 6", mo_ta = "Số ô tối đa (số tiếng bản trước × số tiếng bản sau, sau khi bỏ phần đầu và cuối giống nhau) khi tìm tiếng khác nhau trong một đoạn đã sửa; đoạn dài hơn thì không tô từng tiếng" }
 
 [su_kien]
 giu_su_kien_nen = { gia_tri = 90, don_vi = "ngày", trang_thai = "chot", nguon = "XN-04", mo_ta = "Cắt core_events cũ; bên nhận quá hạn đối chiếu toàn phần" }

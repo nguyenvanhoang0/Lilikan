@@ -9,7 +9,12 @@
   import SampleDocBody from "./SampleDocBody.svelte";
   import type { StudioPageEntry, StudioView } from "./sources";
   import StudioTabs from "./StudioTabs.svelte";
-  import type { Frame, NewFrame, SpaceChange, Workspace } from "./tabs";
+  import type {
+    Frame,
+    NewFrame,
+    SpaceChange,
+    Workspace,
+  } from "../../workspace/tabs";
 
   // Bản mẫu chỉ có tình huống bình thường; mã đang chọn ghi ra thuộc tính để công cụ xem đọc được.
   let { params }: FeatureViewProps = $props();

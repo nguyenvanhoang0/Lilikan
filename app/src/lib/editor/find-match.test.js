@@ -2,8 +2,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createTestServer } from "../../../tests/support/vite-server.js";
 
 let server;
 let find;
@@ -11,11 +10,7 @@ let firstCaseDiffers;
 let placeTones;
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../../..", import.meta.url)),
-    logLevel: "silent",
-    server: { middlewareMode: true },
-  });
+  server = await createTestServer();
   const module = await server.ssrLoadModule("/src/lib/editor/find-match.ts");
   firstCaseDiffers = module.firstCaseDiffers;
   ({ placeTones } = await server.ssrLoadModule(

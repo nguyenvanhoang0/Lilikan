@@ -1,6 +1,6 @@
 <!-- Hình thu nhỏ của một bố cục trên nút Bố cục (phiếu P-B63; A0 `.lg`). -->
 <script lang="ts">
-  import { CELL_COUNT, type LayoutId } from "./layout";
+  import { CELL_COUNT, type LayoutId } from "../../workspace/layout";
 
   let { layout }: { layout: LayoutId } = $props();
 </script>

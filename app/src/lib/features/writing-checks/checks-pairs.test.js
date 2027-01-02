@@ -1,8 +1,7 @@
 // Từ hai tiếng, cụm che tiếng, chữ gọi người và cách tách câu của Kiểm tra (phiếu P-F79, ca 11, 14 đến 15i, 17).
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createTestServer } from "../../../../tests/support/vite-server.js";
 
 let server;
 let checkText;
@@ -12,11 +11,7 @@ let sentenceSpans;
 let namedTexts;
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../../../..", import.meta.url)),
-    logLevel: "silent",
-    server: { middlewareMode: true },
-  });
+  server = await createTestServer();
   const load = (name) =>
     server.ssrLoadModule(`/src/lib/features/writing-checks/${name}.ts`);
   ({ checkText, withoutKinds } = await load("checks"));

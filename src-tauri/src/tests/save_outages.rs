@@ -111,6 +111,13 @@ impl Desk {
             crate::editor::ed_doc_save(handle.state::<AppState>(), req).is_ok()
         });
         wait_entered.recv_timeout(Duration::from_secs(15)).unwrap();
+        // Việc nền cũng ghi bản làm việc nên có thể tới móc trước: chờ tới khi chính lượt lưu đã bắt đầu.
+        let session = self.app.state().session().unwrap();
+        let deadline = Instant::now() + Duration::from_secs(15);
+        while session.save_outages.running() == 0 {
+            assert!(Instant::now() < deadline, "the save never started");
+            thread::sleep(Duration::from_millis(1));
+        }
         Hung { release, save }
     }
 
@@ -299,7 +306,9 @@ fn the_fallback_exit_reports_a_hung_save() {
         |root, recorder| {
             let desk = Desk::open(root, recorder, Some(Duration::from_millis(100)));
             let hung = desk.hang_save();
-            thread::sleep(Duration::from_millis(150));
+            let session = desk.app.state().session().unwrap();
+            session.save_outages.age(Duration::from_millis(150));
+            drop(session);
             desk.exit_after_incident();
             hung.release();
             assert_eq!(
@@ -321,8 +330,8 @@ fn a_hung_save_joins_the_open_outage_when_the_vault_closes() {
             let desk = Desk::open(root, recorder, Some(Duration::from_millis(100)));
             desk.fail_stale();
             let hung = desk.hang_save();
-            thread::sleep(Duration::from_millis(150));
             let session = desk.app.state().session().unwrap();
+            session.save_outages.age(Duration::from_millis(150));
             session.save_outages.close();
             hung.release();
             drop(session);

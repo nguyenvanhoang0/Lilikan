@@ -4,24 +4,15 @@ import { glob, readFile } from "node:fs/promises";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
 import {
   messageProblems,
   viewProblems,
 } from "../../../tests/support/feature-checks.js";
+import { createTestServer } from "../../../tests/support/vite-server.js";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 
-const openServer = () =>
-  createServer({
-    root,
-    logLevel: "error",
-    server: { middlewareMode: true, hmr: false, ws: false, watch: null },
-    // Chỗ nhớ đệm riêng và không gói sẵn thư viện, để không làm máy chủ dev đang chạy phải gói lại.
-    cacheDir: "node_modules/.cache/vite-registry-test",
-    optimizeDeps: { noDiscovery: true, include: [] },
-    ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
-  });
+const openServer = () => createTestServer();
 
 async function sourceFiles(patterns) {
   const files = [];

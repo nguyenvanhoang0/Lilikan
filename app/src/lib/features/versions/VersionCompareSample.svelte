@@ -8,7 +8,7 @@
   import { compareContents } from "../../workspace/compare.sample";
   import { setComparing } from "./return-focus";
   import { sampleVersions } from "./sample";
-  import { tipContent, versionOf } from "./version-book";
+  import { tipContent, versionOf } from "../../workspace/version-book";
   import VersionCompare from "./VersionCompare.svelte";
 
   let { params, onback }: FeatureViewProps = $props();

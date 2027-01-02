@@ -1,8 +1,7 @@
 // Thứ tự của lượt dời bản thảo với vỏ giả (phiếu P-F89, Bất biến 1, 3); trên màn thật ở `draft-move-side.spec.js`.
 import assert from "node:assert/strict";
 import { after, before, beforeEach, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createTestServer } from "../../tests/support/vite-server.js";
 
 const DOC = { context_id: "library", doc_id: "d1" };
 const MOVED = {
@@ -24,12 +23,7 @@ let moves;
 let kept;
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../..", import.meta.url)),
-    appType: "custom",
-    logLevel: "error",
-    server: { middlewareMode: true, hmr: false, ws: false },
-  });
+  server = await createTestServer();
   ({ DraftMoves } = await server.ssrLoadModule(
     "/src/app/draft-move.svelte.ts",
   ));

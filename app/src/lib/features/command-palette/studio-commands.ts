@@ -2,7 +2,7 @@
 // hiện. Mỗi việc là đúng hàm mà nút hoặc phím đang gọi, nên hộp hỏi và cổng kết phiên giữ nguyên.
 import type { FormatCommand } from "../../editor/format";
 import type { FeatureView } from "../../shell/registry";
-import type { LayoutId } from "../studio-tabs/layout";
+import type { LayoutId } from "../../workspace/layout";
 import type { TabCommand } from "../studio-tabs/sources";
 import {
   COMMANDS,
