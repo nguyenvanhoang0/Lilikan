@@ -9,6 +9,7 @@ mod language;
 mod placement;
 mod review;
 mod source;
+mod status;
 mod story_status;
 mod take_over;
 mod term_copy;

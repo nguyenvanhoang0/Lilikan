@@ -205,7 +205,8 @@ export function sampleState(linked: boolean): SampleState {
   };
 }
 
-// So mốc đã gắn với đầu của chính phiên bản chứa mốc đó: có phiên bản mới hơn thì vẫn khớp.
+// Màn mẫu giữ bản chính ở phiên bản đã gắn, nên so mốc đã gắn với đầu của chính phiên bản đó; phiên bản mới
+// hơn chỉ là gợi ý (P-K33 ca 3).
 function statusOf(point: SourcePoint | undefined): SourceStatus {
   if (!point) return "source_missing";
   return point.version.revisions.at(-1) === point.revision
@@ -220,19 +221,22 @@ function activeSource(original: Original, binding: Binding): ActiveSource {
       revision: { doc_id: original.docId, revision_id: binding.revisionId },
     },
     version: null,
+    compared_version: null,
     status: null,
     review: null,
   };
   const point = sourcePoint(original, source);
+  const version = point
+    ? {
+        version_id: point.version.version_id,
+        version_no: point.version.version_no,
+        label: point.version.label,
+      }
+    : null;
   return {
     ...source,
-    version: point
-      ? {
-          version_id: point.version.version_id,
-          version_no: point.version.version_no,
-          label: point.version.label,
-        }
-      : null,
+    version,
+    compared_version: version,
     status: statusOf(point),
   };
 }
