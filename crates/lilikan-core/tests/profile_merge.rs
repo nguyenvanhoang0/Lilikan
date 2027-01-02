@@ -792,14 +792,22 @@ impl Case {
 // Nghiệm thu P-M57: kề ca 3, nhãn không còn hợp lệ chỉ yêu cầu đối chiếu.
 #[test]
 fn wrong_label() {
-    let f = Case::new();
-    let r = f.edge("sư phụ của", 0, 2, None);
-    // Chung một loại để gộp được (P-G32), nhưng loại đó không đứng đầu quan hệ này được.
-    set_profile_types(&f.v, OpId::new(), f.p[0], &["character", "place"], 4).unwrap();
-    set_profile_types(&f.v, OpId::new(), f.p[1], &["place"], 4).unwrap();
-    let id = f.go();
-    f.check(r, 1, 2, "active");
-    assert_eq!(f.log(id)["needs_review"], relations(&[r]));
+    for (source, valid) in [
+        // Loại «place» không đứng đầu quan hệ này được; nhãn đã sai từ trước khi gộp.
+        (&["place"][..], false),
+        // P-K22 ca 6c: đích nhận cả loại của nguồn nên nhãn vẫn đúng.
+        (&["character", "place"][..], true),
+    ] {
+        let f = Case::new();
+        let r = f.edge("sư phụ của", 0, 2, None);
+        // Chung một loại để gộp được (P-G32).
+        set_profile_types(&f.v, OpId::new(), f.p[0], source, 4).unwrap();
+        set_profile_types(&f.v, OpId::new(), f.p[1], &["place"], 4).unwrap();
+        let id = f.go();
+        f.check(r, 1, 2, "active");
+        let expected = if valid { json!([]) } else { relations(&[r]) };
+        assert_eq!(f.log(id)["needs_review"], expected);
+    }
 }
 // Nghiệm thu P-M57: kề ca 7, đổi giá trị rồi trả lại đúng ảnh.
 #[test]

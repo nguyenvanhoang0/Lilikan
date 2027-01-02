@@ -891,7 +891,8 @@ fn sides_and_warning_signs() {
     assert_eq!(seen.fields_left, 0);
     let turned = f.preview(1, 0);
     assert_eq!(sides(&turned), [(1, 3), (0, 1)]);
-    assert_eq!(turned.fields_left, 1);
+    // P-K22: trường sang đích hoặc chờ chọn, không còn trường nào ở lại.
+    assert_eq!((turned.fields_left, turned.added.len()), (0, 1));
 
     // «Ông lái đò» và «Lão Lục» không chung từ nào, và chưa có quan hệ.
     assert!(seen.unrelated && seen.no_shared_word);
