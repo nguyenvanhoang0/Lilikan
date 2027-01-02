@@ -1423,3 +1423,132 @@ test("writing one question does not read the closing of every other one again", 
     /Ai một\?/,
   );
 });
+
+// Mở hộp thêm lượt Chứng kiến cho Độc giả, bỏ chọn các đáp án ở `unseen`; trả khung chọn đáp án (phiếu P-G54).
+async function addWitness(page, unseen) {
+  await button(view(page), "Thêm lượt").click();
+  await dialog(page).getByRole("radio", { name: "Chứng kiến" }).click();
+  await dialog(page)
+    .getByRole("button", { name: /^Người chứng kiến/ })
+    .click();
+  await page
+    .locator(".floating:popover-open [data-picker-option]")
+    .filter({ hasText: "Độc giả" })
+    .click();
+  await page.keyboard.press("Escape");
+  const boxes = dialog(page).locator("[data-seen-answers]");
+  for (const answer of unseen)
+    await boxes.getByRole("checkbox", { name: answer }).press("Space");
+  return boxes;
+}
+
+const choose = async (page, name, option) => {
+  await view(page).getByRole("combobox", { name, exact: true }).click();
+  await page.getByRole("option", { name: option }).first().click();
+};
+
+test("with two final answers, seeing one is knowing a part until the other comes out", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await openTab(page);
+  await create(
+    page,
+    "Ai giết ông Bảy?",
+    ["Dì Tư", "Chú Năm", "Bác Ba"],
+    ["Dì Tư", "Chú Năm"],
+  );
+  const boxes = await addWitness(page, []);
+  // Chọn sẵn mọi đáp án cuối; đáp án khác không có ở đây.
+  await expect(boxes.getByRole("checkbox")).toHaveCount(2);
+  for (const answer of ["Dì Tư", "Chú Năm"])
+    await expect(boxes.getByRole("checkbox", { name: answer })).toBeChecked();
+  const save = dialog(page).locator("footer .primary");
+  for (const answer of ["Dì Tư", "Chú Năm"])
+    await boxes.getByRole("checkbox", { name: answer }).press("Space");
+  await expect(dialog(page).locator("[data-missing]")).toContainText(
+    "đáp án đã thấy",
+  );
+  await expect(save).toBeDisabled();
+  await boxes.getByRole("checkbox", { name: "Dì Tư" }).press("Space");
+  await submit(page);
+  await expect(dialog(page)).toHaveCount(0);
+
+  const now = view(page).locator('[data-person="reader"] [data-now]');
+  await expect(now).toContainText("Biết một phần (1 trên 2)");
+  await expect(now).toContainText("Dì Tư");
+  await expect(view(page).locator("[data-seen]")).toHaveText("Chỉ thấy: Dì Tư");
+  await button(view(page), "Danh sách mệnh đề").click();
+  await expect(
+    rows(page).getByRole("img", { name: "Biết một phần (1 trên 2)" }),
+  ).toBeVisible();
+  await choose(page, "Người", "Độc giả");
+  await choose(page, "Vai", /^biết đúng/);
+  await expect(rows(page)).toHaveCount(0);
+  await choose(page, "Vai", /^biết một phần/);
+  await expect(rows(page)).toHaveCount(1);
+
+  await button(rows(page), "Ai giết ông Bảy?").click();
+  await addWitness(page, ["Dì Tư"]);
+  await submit(page);
+  await expect(dialog(page)).toHaveCount(0);
+  await expect(now.locator(".tag")).toHaveText(/Biết$/);
+  await expect(now).toContainText("Dì Tư, Chú Năm");
+  const sent = await calls(page, "propTurnCreate");
+  expect(sent.map(({ turn }) => turn.seen_answer_ids?.length)).toEqual([1, 1]);
+});
+
+test("moving and removing a turn keep the answers it saw", async ({ page }) => {
+  await openChapter(page);
+  await openTab(page);
+  await create(page, "Ai đốt ghe?", ["Dì Tư", "Chú Năm"], ["Dì Tư", "Chú Năm"]);
+  await addWitness(page, ["Chú Năm"]);
+  await submit(page);
+  await expect(dialog(page)).toHaveCount(0);
+  await addWitness(page, []);
+  await submit(page);
+  await expect(dialog(page)).toHaveCount(0);
+  const seen = view(page).locator("[data-seen]");
+  // Thấy đủ thì không ghi riêng, để lượt theo đáp án cuối khi đổi về sau.
+  await expect(seen).toHaveText(["Chỉ thấy: Dì Tư"]);
+  await view(page)
+    .getByRole("button", { name: /^Xóa lượt/ })
+    .first()
+    .click();
+  await expect(seen).toHaveCount(0);
+  await undo(page);
+  await expect(seen).toHaveText(["Chỉ thấy: Dì Tư"]);
+  const [first, second] = await calls(page, "propTurnCreate");
+  expect(first.turn.seen_answer_ids).toHaveLength(1);
+  expect(second.turn).not.toHaveProperty("seen_answer_ids");
+});
+
+test("one final answer asks nothing new of a witness", async ({ page }) => {
+  await openChapter(page);
+  await openTab(page);
+  await create(page, "Ai mở cửa?", ["Dì Tư", "Chú Năm"], ["Dì Tư"]);
+  await addWitness(page, []);
+  await expect(dialog(page).locator("[data-seen-answers]")).toHaveCount(0);
+  await submit(page);
+  await expect(
+    view(page).locator('[data-person="reader"] [data-now] .tag'),
+  ).toHaveText(/Biết$/);
+});
+
+for (const width of [1100, 1440])
+  test(`the seen-answers box fits at ${width} px with targets of 24 px or more`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await openChapter(page);
+    await openTab(page);
+    const names = ["Dì Tư", "Chú Năm", "Người đưa thư ".repeat(8).trim()];
+    await create(page, "Những ai biết?", names, names);
+    const boxes = await addWitness(page, []);
+    const frame = await dialog(page).boundingBox();
+    for (const label of await boxes.locator("label").all()) {
+      const box = await label.boundingBox();
+      expect(box.height).toBeGreaterThanOrEqual(24);
+      expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width);
+    }
+  });

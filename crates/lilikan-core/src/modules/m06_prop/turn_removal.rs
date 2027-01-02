@@ -1,6 +1,6 @@
 //! Xóa hẳn một lượt và đặt lại nguyên hàng để Hoàn tác (P-E41).
 use super::turn_read::{NarrativeOrder, ORPHAN_CODES, stored_turn};
-use super::turns::{insert_people, is_safe, writable};
+use super::turns::{insert_people, insert_seen, is_safe, writable};
 use super::*;
 use crate::foundation::n2_library::review::{self, TurnReview};
 
@@ -24,6 +24,10 @@ pub fn remove_turn(
         }
         tx.execute(
             "DELETE FROM prop_turn_people WHERE turn_id=?1",
+            [id.as_bytes()],
+        )?;
+        tx.execute(
+            "DELETE FROM prop_turn_seen_answers WHERE turn_id=?1",
             [id.as_bytes()],
         )?;
         tx.execute("DELETE FROM prop_turns WHERE turn_id=?1", [id.as_bytes()])?;
@@ -121,6 +125,7 @@ fn checked<'a>(
             proposition_id: *id,
             answer_id: a.id,
         }),
+        seen: turn.seen.iter().map(|a| a.id).collect(),
         quote: String::new(),
     })?;
     let current = |subject: &mut TurnSubject, field| {
@@ -138,6 +143,7 @@ fn checked<'a>(
     for to in &mut turn.to {
         current(&mut to.subject, "to")?;
     }
+    turn.seen.sort_by_key(|a| a.id);
     turn.from.sort();
     turn.from.dedup();
     turn.to.sort();
@@ -188,6 +194,11 @@ fn same_row(old: &Turn, new: &Turn) -> bool {
         && old.answer.as_ref().map(version) == new.answer.as_ref().map(version)
         && old.answer_negated == new.answer_negated
         && implied(old) == implied(new)
+        && old
+            .seen
+            .iter()
+            .map(version)
+            .eq(new.seen.iter().map(version))
         && old.quote == new.quote
         && old.hidden == new.hidden
 }
@@ -200,7 +211,8 @@ fn insert(
 ) -> Result<(), AppError> {
     let spoken = turn.answer.as_ref().map(|a| (proposition, a));
     let implied = turn.implication.as_ref().map(|(id, a)| (*id, a));
-    for (owner, answer) in spoken.into_iter().chain(implied) {
+    let seen = turn.seen.iter().map(|a| (proposition, a));
+    for (owner, answer) in spoken.into_iter().chain(implied).chain(seen) {
         if !tx.query_row(
             "SELECT EXISTS(SELECT 1
              FROM prop_answers
@@ -248,5 +260,10 @@ fn insert(
             turn.orphan_hidden,
         ],
     )?;
-    insert_people(tx, turn.id, &turn.from, &turn.to)
+    insert_people(tx, turn.id, &turn.from, &turn.to)?;
+    insert_seen(
+        tx,
+        (ctx, proposition, turn.id),
+        turn.seen.iter().map(|a| (a.id, a.version)),
+    )
 }

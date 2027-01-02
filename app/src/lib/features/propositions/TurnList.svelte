@@ -9,6 +9,7 @@
     placeLabel,
     placeTitle,
     reactionTexts,
+    seenText,
     statementText,
     turnText,
   } from "./labels";
@@ -102,6 +103,11 @@
               )}
             </small>
             <span>{turnText(board, proposition, turn)}</span>
+            {#if turn.seen}
+              <span class="implies" data-seen>
+                {seenText(proposition, turn)}
+              </span>
+            {/if}
             {#if turn.quote}<q>{turn.quote}</q>{/if}
             {#if turn.implication}
               <span class="implies">{implicationText(board, turn)}</span>

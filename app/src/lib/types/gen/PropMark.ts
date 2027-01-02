@@ -13,4 +13,12 @@ subject: PropSubject,
 /**
  * Nhãn.
  */
-verdict: PropVerdict, };
+verdict: PropVerdict, 
+/**
+ * Số đáp án cuối đã biết, 0 khi chỉ biết ai không phải.
+ */
+known_count: number, 
+/**
+ * Số đáp án cuối của mệnh đề.
+ */
+total_count: number, };

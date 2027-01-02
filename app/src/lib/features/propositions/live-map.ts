@@ -143,7 +143,8 @@ const heldOf = (held: PropHeld): Held =>
     ? { answer_id: held.answer_id, negated: held.negated }
     : held.kind;
 
-function cellOf({ verdict, held, level, basis, shown }: PropCell): Cell {
+function cellOf(cell: PropCell): Cell {
+  const { verdict, held, level, basis, shown } = cell;
   return {
     verdict: verdictOf(verdict),
     held: heldOf(held),
@@ -151,6 +152,9 @@ function cellOf({ verdict, held, level, basis, shown }: PropCell): Cell {
     basis: basis ?? null,
     // Lõi chỉ gửi điều thể hiện khi khác điều tin.
     shown: heldOf(shown ?? held),
+    pretends: shown !== undefined,
+    beliefs: cell.beliefs,
+    score: { known: cell.known_count, total: cell.total_count },
   };
 }
 
@@ -187,6 +191,9 @@ export const turnOf = (turn: PropTurn): Turn => ({
     proposition_id: turn.implication.proposition_id,
     answer_id: turn.implication.answer.answer_id,
   },
+  ...(turn.seen_answers.length > 0
+    ? { seen: turn.seen_answers.map(({ answer_id }) => answer_id) }
+    : {}),
   hidden: turn.hidden,
   quote: turn.quote === "" ? null : turn.quote,
 });
@@ -216,6 +223,9 @@ export const movedTo = (
     proposition_id: turn.implication.proposition_id,
     answer_id: turn.implication.answer.answer_id,
   },
+  ...(turn.seen_answers.length > 0
+    ? { seen_answer_ids: turn.seen_answers.map(({ answer_id }) => answer_id) }
+    : {}),
   quote: turn.quote,
 });
 
@@ -233,6 +243,7 @@ export const contentOf = (
   })),
   answer: fields.answer && { ...fields.answer },
   implication: fields.implication && { ...fields.implication },
+  ...(fields.seen ? { seen_answer_ids: [...fields.seen] } : {}),
   quote: "",
 });
 
@@ -339,6 +350,12 @@ export function listView(
         item.marks.map(({ subject, verdict }) => [
           subjectId(subject),
           verdictOf(verdict),
+        ]),
+      ),
+      scores: new Map(
+        item.marks.map(({ subject, known_count, total_count }) => [
+          subjectId(subject),
+          { known: known_count, total: total_count },
         ]),
       ),
     },

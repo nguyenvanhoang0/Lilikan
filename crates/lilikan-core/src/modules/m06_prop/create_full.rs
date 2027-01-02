@@ -23,10 +23,12 @@ pub struct SpokenIndex {
     pub negated: bool,
 }
 
-/// Lượt đầu. `content.answer` luôn để trống, đáp án đi ở `answer`.
+/// Lượt đầu. `content.answer` và `content.seen` luôn để trống, đáp án đi ở `answer` và `seen`.
 pub struct FirstTurn {
     pub turn_id: Uuid,
     pub answer: Option<SpokenIndex>,
+    /// Các đáp án đã thấy, theo số thứ tự. Trống là thấy đủ.
+    pub seen: Vec<usize>,
     pub content: TurnContent,
 }
 
@@ -50,7 +52,7 @@ fn answer_id(op: Uuid, index: usize) -> Uuid {
 /// Tạo trọn bộ, hoặc không ghi gì. Đáp án thứ n ghi giờ tạo `now + n` nên đọc lại đúng thứ tự gõ.
 /// Gửi lại cùng bộ trả ID cũ, khác nội dung trả `conflict.state` kèm ID mệnh đề hoặc ID lượt.
 /// Trùng câu hỏi trả `conflict.state` kèm ID mệnh đề đã có. Số thứ tự đáp án ngoài danh sách trả
-/// `input.invalid` (`answer`), ID lượt trùng ID mệnh đề trả `input.invalid` (`turn_id`).
+/// `input.invalid` (`answer`, `seen_answer_ids`), ID lượt trùng ID mệnh đề trả `input.invalid` (`turn_id`).
 /// Lỗi khác như [`create_proposition`] và [`create_turn`].
 pub fn create_full_proposition(
     v: &Vault,
@@ -121,11 +123,15 @@ fn spoken(id: Uuid, first: &FirstTurn, r: &CreateFull) -> Result<(Uuid, TurnCont
     if first.answer.is_some_and(|a| a.index >= r.answers.len()) {
         return Err(invalid("answer"));
     }
+    if first.seen.iter().any(|&index| index >= r.answers.len()) {
+        return Err(invalid("seen_answer_ids"));
+    }
     let content = TurnContent {
         answer: first.answer.map(|a| SpokenAnswer {
             answer_id: answer_id(id, a.index),
             negated: a.negated,
         }),
+        seen: first.seen.iter().map(|&i| answer_id(id, i)).collect(),
         ..first.content.clone()
     };
     Ok((first.turn_id, content))

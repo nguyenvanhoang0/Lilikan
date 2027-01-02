@@ -20,12 +20,13 @@ import {
   subjectOf,
   type PlaceWords,
 } from "./live-map";
-import type {
-  Board,
-  Filters,
-  Person,
-  PropositionView,
-  ReopenReason,
+import {
+  isJudged,
+  type Board,
+  type Filters,
+  type Person,
+  type PropositionView,
+  type ReopenReason,
 } from "./propositions";
 
 export type PropositionSource = Pick<
@@ -287,19 +288,25 @@ export function caretParagraph({ state }: Editor): CaretParagraph | null {
   return parent.isTextblock ? { ids, caret: String(parent.attrs.id) } : null;
 }
 
-// Vai «biết đúng», «tin sai» do lõi xét ([P-K10]); màn không tự suy từ nhãn.
+const STANDING = {
+  right: "correct",
+  partial: "partial",
+  wrong: "wrong",
+} as const;
+
+// Vai «biết đúng», «biết một phần», «tin sai» do lõi xét ([P-K10]); màn không tự suy từ nhãn.
 export async function readStanding(
   app: PropositionSource,
   { context_id }: Opened,
   { person, role }: Filters,
   at: PropReadingPlace | null,
 ): Promise<ReadonlySet<string>> {
-  if (person === "" || (role !== "right" && role !== "wrong")) return new Set();
+  if (person === "" || !isJudged(role)) return new Set();
   const { propositions } = await app.propList({
     context_id,
     standing: {
       subject: subjectOf(person),
-      standing: role === "right" ? "correct" : "wrong",
+      standing: STANDING[role],
     },
     ...(at ? { at } : {}),
   });

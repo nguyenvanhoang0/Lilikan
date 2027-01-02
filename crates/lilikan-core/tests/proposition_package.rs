@@ -22,3 +22,5 @@ mod note;
 mod quote;
 #[path = "proposition_package/restore.rs"]
 mod restore;
+#[path = "proposition_package/seen.rs"]
+mod seen;

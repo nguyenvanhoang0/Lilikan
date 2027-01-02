@@ -25,7 +25,7 @@ profile_id?: string,
  */
 chapter_id?: ChapterId, 
 /**
- * Chỉ mệnh đề mà người này biết đúng hay tin sai tại chỗ tính.
+ * Chỉ mệnh đề mà người này biết đúng, biết một phần hay tin sai tại chỗ tính.
  */
 standing?: PropStandingFilter, 
 /**

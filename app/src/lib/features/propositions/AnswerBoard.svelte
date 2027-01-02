@@ -4,9 +4,9 @@
   import { t } from "../../i18n/translate";
   import { stepIndex } from "../../ui/overlay/keyboard";
   import {
-    answerText,
     cellText,
     columnName,
+    heldText,
     personName,
     personNote,
     placeLabel,
@@ -184,7 +184,7 @@
   {:else}
     <span class="verdict">{verdictLabel(cell)}</span>
     {#if cell.held !== "unknown"}
-      <small>{answerText(proposition, cell.held)}</small>
+      <small>{heldText(proposition, cell)}</small>
     {/if}
     {#if shownText(proposition, cell)}
       <small class="shown">{shownText(proposition, cell)}</small>
@@ -338,9 +338,7 @@
               </span>
               <small>
                 {[
-                  cell.held === "unknown"
-                    ? ""
-                    : answerText(proposition, cell.held),
+                  cell.held === "unknown" ? "" : heldText(proposition, cell),
                   shownText(proposition, cell),
                   since(index),
                 ]

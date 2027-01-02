@@ -95,6 +95,14 @@ pub(super) struct PersonRow {
     pub reaction_code: Option<String>,
 }
 
+/// Một đáp án đã thấy ở lượt Chứng kiến, Bằng chứng.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct SeenRow {
+    pub answer_id: Uuid,
+    pub answer_version: i64,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct TurnRow {
@@ -126,6 +134,9 @@ pub(super) struct TurnRow {
     /// Chỉ ghi khi có chữ, như ghi chú của mệnh đề. Thiếu trường là không có câu.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub quote: String,
+    /// Chỉ ghi khi tác giả chọn riêng, như `quote`. Thiếu trường là thấy đủ mọi đáp án cuối.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub seen_answers: Vec<SeenRow>,
     pub people: Vec<PersonRow>,
 }
 
@@ -317,7 +328,15 @@ impl Record {
         if t.before_story && !self.start_before_story {
             return Err(bad("turns[].before_story"));
         }
-        TurnKind::from_code(&t.turn_kind).map_err(|_| bad("turns[].turn_kind"))?;
+        let kind = TurnKind::from_code(&t.turn_kind).map_err(|_| bad("turns[].turn_kind"))?;
+        let mut seen = BTreeSet::new();
+        if !t.seen_answers.is_empty() && kind.rules().answer
+            || !t.seen_answers.iter().all(|a| {
+                seen.insert(a.answer_id) && answers.contains(&(a.answer_id, a.answer_version))
+            })
+        {
+            return Err(bad("turns[].seen_answers"));
+        }
         if !ORPHAN_CODES.contains(&t.orphan_code.as_str())
             || (t.before_story && t.orphan_code != "none")
         {
@@ -389,6 +408,7 @@ impl Record {
         self.pins.sort();
         for turn in &mut self.turns {
             turn.people.sort();
+            turn.seen_answers.sort();
         }
         self
     }

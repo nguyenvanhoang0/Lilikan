@@ -253,6 +253,7 @@ fn say(
             negated: false,
         }),
         implication: None,
+        seen: vec![],
         quote: String::new(),
         place: prop::NarrativePlace::Chapter(chapter_id),
     };

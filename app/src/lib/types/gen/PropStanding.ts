@@ -3,4 +3,4 @@
 /**
  * Nhóm người để lọc danh sách.
  */
-export type PropStanding = "correct" | "wrong";
+export type PropStanding = "correct" | "partial" | "wrong";

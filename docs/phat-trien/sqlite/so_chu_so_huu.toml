@@ -479,6 +479,11 @@ chu = "m06_prop"
 dong_goi = "pham_vi"
 migration = "workspace/m06_prop/0002_luot_va_nguoi.sql"
 
+[workspace.prop_turn_seen_answers]
+chu = "m06_prop"
+dong_goi = "pham_vi"
+migration = "workspace/m06_prop/0008_dap_an_da_thay.sql"
+
 [workspace.prop_turn_templates]
 chu = "m06_prop"
 dong_goi = "pham_vi"

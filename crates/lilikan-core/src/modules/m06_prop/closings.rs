@@ -235,15 +235,16 @@ fn optional(r: &rusqlite::Row<'_>, index: usize) -> rusqlite::Result<Option<Uuid
     Ok(r.get::<_, Option<[u8; 16]>>(index)?.map(Uuid::from_bytes))
 }
 
-/// Mức theo nhãn của ô và điều đang giữ, không theo điều thể hiện (Bất biến 3).
+/// Mức theo nhãn của ô và số đáp án cuối đã biết, không theo điều thể hiện (Bất biến 3).
 /// Trống khi người đó không biết có câu hỏi.
 fn grade(cell: &Cell, count_lucky: bool) -> Option<Grade> {
     use Verdict::*;
-    let negated = matches!(cell.held, Held::Answer(a) if a.negated);
     Some(match cell.verdict {
         Unaware => return None,
         RightForWrongReason if !count_lucky => Grade::Unknown,
-        RightForWrongReason if negated => Grade::Partial,
+        RightForWrongReason if !cell.score.is_complete() => Grade::Partial,
+        // Một phần đến từ lời dối thì chưa tính là đủ.
+        Known if !count_lucky && cell.score.sound < cell.score.total => Grade::Partial,
         Known | RightForWrongReason => Grade::Full,
         Partial | Doubt(Some(true)) => Grade::Partial,
         Wrong | HardWrong | Doubt(Some(false)) => Grade::Wrong,
@@ -254,7 +255,8 @@ fn grade(cell: &Cell, count_lucky: bool) -> Option<Grade> {
 impl Standing {
     fn includes(self, grade: Grade) -> bool {
         match self {
-            Self::Correct => matches!(grade, Grade::Full | Grade::Partial),
+            Self::Correct => grade == Grade::Full,
+            Self::Partial => grade == Grade::Partial,
             Self::Wrong => grade == Grade::Wrong,
         }
     }

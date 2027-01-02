@@ -1,12 +1,14 @@
 // Cầu mẫu của Mệnh đề (phiếu P-E42): giữ cạnh sổ chung nên còn sau khi tải lại trang. Bảng câu trả lời ở đây chỉ đủ để thử
-// màn (người nhận tin đúng điều được nghe); luật đầy đủ và bộ thử của nó ở `m06_prop`.
+// màn (người nhận tin hay nghi đúng điều được nghe, giữ nhiều điều theo P-G54); luật đầy đủ và bộ thử của nó ở `m06_prop`.
 import type { ContextId } from "../types/gen/ContextId";
 import type { LibReviewItem } from "../types/gen/LibReviewItem";
 import type { PropAnswer } from "../types/gen/PropAnswer";
+import type { PropBelief } from "../types/gen/PropBelief";
 import type { PropCell } from "../types/gen/PropCell";
 import type { PropClosingRecord } from "../types/gen/PropClosingRecord";
 import type { PropListItem } from "../types/gen/PropListItem";
 import type { PropPlace } from "../types/gen/PropPlace";
+import type { PropStanding } from "../types/gen/PropStanding";
 import type { PropSubject } from "../types/gen/PropSubject";
 import type { PropTableGetRes } from "../types/gen/PropTableGetRes";
 import type { PropTurn } from "../types/gen/PropTurn";
@@ -86,7 +88,19 @@ interface SampleLinks {
   readonly leaving: (chapters: readonly string[], hide: boolean) => void;
 }
 
-const WRONG: readonly PropVerdict[] = ["wrong", "hard_wrong", "doubt_wrong"];
+const GROUPS: Readonly<Record<PropStanding, readonly PropVerdict[]>> = {
+  correct: ["known", "right_for_wrong_reason"],
+  partial: ["partial", "doubt_right"],
+  wrong: ["wrong", "hard_wrong", "doubt_wrong"],
+};
+
+// Điều một người đang giữ: trọn sự thật, và các điều riêng.
+interface Mind {
+  readonly whole: boolean;
+  readonly beliefs: readonly PropBelief[];
+}
+const affirms = ({ negated, level }: PropBelief) =>
+  !negated && level !== "doubt";
 const key = ({ profile_id }: PropSubject) => profile_id ?? "";
 const samePlace = (left: PropPlace, right: PropPlace) =>
   left.scene_id === null && right.scene_id === null
@@ -178,13 +192,93 @@ export function samplePropositions(source: PropositionSource): {
             order(item.context_id, right.place) || left.sort - right.sort,
       );
 
-  function verdict(item: SampleProposition, held: PropCell["held"]) {
-    const finals = item.answers.filter(({ is_final }) => is_final);
-    if (held.kind === "unknown") return "unknown";
-    if (held.kind === "truth") return "known";
-    if (finals.length === 0) return "undetermined";
-    const right = finals.some(({ answer_id }) => answer_id === held.answer_id);
-    return right === held.negated ? "wrong" : "known";
+  const finalIds = (item: SampleProposition) =>
+    item.answers.flatMap(({ answer_id, is_final }) =>
+      is_final ? answer_id : [],
+    );
+
+  // Như lõi: điều mới chỉ thay điều trái với nó.
+  function take(
+    { whole, beliefs }: Mind,
+    added: readonly PropBelief[],
+    finals: readonly string[],
+  ): Mind {
+    const single = finals.length <= 1;
+    const replaces = (belief: PropBelief, old: PropBelief) =>
+      belief.answer_id === old.answer_id ||
+      (single &&
+        ((affirms(belief) && (affirms(old) || old.level === "doubt")) ||
+          (affirms(old) && belief.level === "doubt")));
+    const before: readonly PropBelief[] = whole
+      ? finals.map((answer_id) => ({
+          answer_id,
+          negated: false,
+          level: "know",
+          basis: "witness",
+        }))
+      : [];
+    return {
+      whole: false,
+      beliefs: [
+        ...[...before, ...beliefs].filter(
+          (old) => !added.some((belief) => replaces(belief, old)),
+        ),
+        ...added,
+      ],
+    };
+  }
+
+  function cellOf(
+    { whole, beliefs: all }: Mind,
+    finals: readonly string[],
+  ): PropCell {
+    const answered = whole || all.some(affirms);
+    const beliefs =
+      finals.length <= 1 && answered ? all.filter(affirms) : [...all];
+    const isRight = ({ answer_id, negated }: PropBelief) =>
+      finals.includes(answer_id) !== negated;
+    const doubts = beliefs.filter(({ level }) => level === "doubt");
+    const rated = answered
+      ? beliefs.filter(affirms)
+      : doubts.length > 0
+        ? doubts
+        : beliefs;
+    const right = rated.filter(isRight);
+    const main = (answered ? right.at(-1) : undefined) ?? rated.at(-1);
+    const known = whole ? finals.length : answered ? right.length : 0;
+    const verdict = (): PropVerdict => {
+      if (!whole && !main) return "unknown";
+      if (!answered && doubts.length > 0) {
+        if (finals.length === 0) return "doubt_undetermined";
+        if (right.length === rated.length) return "doubt_right";
+        return right.length === 0 ? "doubt_wrong" : "doubt_undetermined";
+      }
+      if (finals.length === 0) return "undetermined";
+      if (!whole && right.length === 0) return "wrong";
+      return known === finals.length && right.length === rated.length
+        ? "known"
+        : "partial";
+    };
+    return {
+      verdict: verdict(),
+      held: whole
+        ? { kind: "truth" }
+        : main
+          ? {
+              kind: "answer",
+              answer_id: main.answer_id,
+              negated: main.negated,
+            }
+          : { kind: "unknown" },
+      beliefs,
+      known_count: known,
+      total_count: finals.length,
+      ...(whole
+        ? { level: "know", basis: "witness" }
+        : main
+          ? { level: main.level, basis: main.basis }
+          : {}),
+    };
   }
 
   function table(item: SampleProposition, upTo = Infinity): PropTableGetRes {
@@ -201,42 +295,60 @@ export function samplePropositions(source: PropositionSource): {
       for (const subject of [...from, ...to.map((entry) => entry.subject)])
         if (subject.profile_id !== null) people.set(key(subject), subject);
     people.set("", { profile_id: null });
-    const held = new Map<string, PropCell>();
+    const finals = finalIds(item);
+    const minds = new Map<string, Mind>();
+    const masks = new Map<string, PropCell["held"]>();
+    const cell = (id: string): PropCell => {
+      const shown = masks.get(id);
+      return {
+        ...cellOf(minds.get(id) ?? { whole: false, beliefs: [] }, finals),
+        ...(shown ? { shown } : {}),
+      };
+    };
     return {
       people: [...people.values()],
-      steps: turns.map(({ turn_id, kind, to, answer, answer_negated }) => {
+      steps: turns.map((turn) => {
+        const { turn_id, kind, from, to, answer, answer_negated } = turn;
+        if (kind === "pretend" && answer)
+          for (const subject of from)
+            masks.set(key(subject), {
+              kind: "answer",
+              answer_id: answer.answer_id,
+              negated: answer_negated,
+            });
         for (const { subject, reaction } of to) {
-          if (reaction === "disbelieve") continue;
-          const belief: PropCell["held"] = answer
-            ? {
-                kind: "answer",
-                answer_id: answer.answer_id,
-                negated: answer_negated,
-              }
-            : { kind: "truth" };
-          const before = held.get(key(subject));
-          held.set(
-            key(subject),
-            kind === "pretend" && before
-              ? { ...before, shown: belief }
-              : {
-                  verdict: verdict(item, belief),
-                  held: belief,
-                  level: answer ? "believe" : "know",
-                  basis: answer ? "heard" : "witness",
+          if (reaction === "disbelieve" || kind === "pretend") continue;
+          const before = minds.get(key(subject)) ?? {
+            whole: false,
+            beliefs: [],
+          };
+          const told: PropBelief[] = answer
+            ? [
+                {
+                  answer_id: answer.answer_id,
+                  negated: answer_negated,
+                  level: reaction === "doubt" ? "doubt" : "believe",
+                  basis: "heard",
                 },
+              ]
+            : turn.seen_answers.map(({ answer_id }) => ({
+                answer_id,
+                negated: false,
+                level: "know",
+                basis: "witness",
+              }));
+          minds.set(
+            key(subject),
+            told.length > 0
+              ? take(before, told, finals)
+              : { whole: true, beliefs: [] },
           );
+          masks.delete(key(subject));
         }
         return {
           turn_id,
           statements: [],
-          cells: [...people.keys()].map(
-            (id) =>
-              held.get(id) ?? {
-                verdict: "unknown",
-                held: { kind: "unknown" },
-              },
-          ),
+          cells: [...people.keys()].map(cell),
         };
       }),
     };
@@ -278,6 +390,11 @@ export function samplePropositions(source: PropositionSource): {
     const answer = item.answers.find(
       ({ answer_id }) => answer_id === turn.answer?.answer_id,
     );
+    const seen = turn.seen_answer_ids ?? [];
+    if (
+      seen.some((id) => item.answers.every((other) => other.answer_id !== id))
+    )
+      fail("input.invalid");
     return {
       turn_id,
       kind: turn.kind,
@@ -296,6 +413,9 @@ export function samplePropositions(source: PropositionSource): {
         : null,
       answer_negated: turn.answer?.negated ?? false,
       implication: null,
+      seen_answers: item.answers.flatMap(({ answer_id, version, text }) =>
+        seen.includes(answer_id) ? { answer_id, version, text } : [],
+      ),
       quote: turn.quote,
       hidden: false,
       orphan_code: "none",
@@ -427,7 +547,11 @@ export function samplePropositions(source: PropositionSource): {
     propAnswerRemove: (req) =>
       edit(req, (item) => {
         if (
-          item.turns.some(({ answer }) => answer?.answer_id === req.answer_id)
+          item.turns.some(({ answer, seen_answers }) =>
+            [answer, ...seen_answers].some(
+              (used) => used?.answer_id === req.answer_id,
+            ),
+          )
         )
           fail("conflict.state", item.proposition_id);
         item.answers = item.answers.filter(
@@ -516,11 +640,15 @@ export function samplePropositions(source: PropositionSource): {
                 marks:
                   order(context_id, item.start) > upTo
                     ? []
-                    : people.map((subject, index) => ({
-                        subject,
-                        verdict:
-                          steps.at(-1)?.cells[index].verdict ?? "unknown",
-                      })),
+                    : people.map((subject, index) => {
+                        const cell = steps.at(-1)?.cells[index];
+                        return {
+                          subject,
+                          verdict: cell?.verdict ?? "unknown",
+                          known_count: cell?.known_count ?? 0,
+                          total_count: finalIds(item).length,
+                        };
+                      }),
               };
             })
             .filter(({ marks }) => {
@@ -528,10 +656,10 @@ export function samplePropositions(source: PropositionSource): {
               const mark = marks.find(
                 ({ subject }) => key(subject) === key(standing.subject),
               );
-              if (!mark) return false;
-              return standing.standing === "wrong"
-                ? WRONG.includes(mark.verdict)
-                : mark.verdict === "known";
+              return (
+                mark !== undefined &&
+                GROUPS[standing.standing].includes(mark.verdict)
+              );
             }),
         };
       }),
@@ -651,19 +779,35 @@ export function samplePropositions(source: PropositionSource): {
     propClosingSuggest: ({ context_id, proposition_id, count_reader }) =>
       read(() => {
         const { people, steps } = table(find(context_id, proposition_id));
-        const lacking = people.flatMap((subject, index) => {
-          const mark = steps.at(-1)?.cells[index].verdict ?? "unknown";
-          if (mark === "known") return [];
-          if (subject.profile_id === null && !count_reader) return [];
-          const grade: "wrong" | "unknown" = WRONG.includes(mark)
-            ? "wrong"
-            : "unknown";
-          return [{ subject, grade }];
-        });
+        const marks = people.flatMap((subject, index) =>
+          subject.profile_id === null && !count_reader
+            ? []
+            : [
+                {
+                  subject,
+                  verdict: steps.at(-1)?.cells[index].verdict ?? "unknown",
+                },
+              ],
+        );
+        const partial = marks.some(({ verdict }) =>
+          GROUPS.partial.includes(verdict),
+        );
+        const lacking = marks
+          .filter(
+            ({ verdict }) =>
+              !GROUPS.correct.includes(verdict) &&
+              !GROUPS.partial.includes(verdict),
+          )
+          .map(({ subject, verdict }) => ({
+            subject,
+            grade: GROUPS.wrong.includes(verdict)
+              ? ("wrong" as const)
+              : ("unknown" as const),
+          }));
         return {
           suggestion: lacking.length
             ? { state: "open", lacking }
-            : { state: "close", kind: "resolved" },
+            : { state: "close", kind: partial ? "partial" : "resolved" },
         };
       }),
     propClose: (req) =>

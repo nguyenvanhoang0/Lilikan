@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-M67-bang-cau-tra-loi-theo-nguoi.md` | dòng 40–72 | 40–72 | 775 |
-| 2 | `crates/lilikan-core/src/modules/m06_prop/answers.rs` | dòng 1–388 | 1–388 | 1.415 |
+| 2 | `crates/lilikan-core/src/modules/m06_prop/answers.rs` | dòng 1–381 | 1–381 | 1.415 |
 | 3 | `crates/lilikan-core/src/modules/m06_prop/answers/load.rs` | dòng 95–155 | 95–155 | 188 |
 | 4 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 1–140 | 1–140 | 611 |
 | 5 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 236–302 | 236–302 | 253 |
@@ -84,14 +84,14 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 3, 7 đỏ trước khi sửa.
-- [ ] Bộ thử của P-M41, P-M67, P-K03, P-G09 đạt, trừ ca nêu ở Hợp đồng.
+- [x] Mọi ca của Bảng ca; ca 1, 3, 7 đỏ trước khi sửa.
+- [x] Bộ thử của P-M41, P-M67, P-K03, P-G09 đạt, trừ ca nêu ở Hợp đồng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
 
@@ -101,4 +101,22 @@
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 9/9, thêm phần còn lại của `m06_prop` (lượt, gói, lệnh) vì bảng con đi qua cả ba.
+- **Điểm nối:**
+  - `answers/mind.rs` là luật thuần: một người giữ nhiều `Belief`, mỗi điều có mức và căn cứ riêng. `Cell.held` chỉ là điều đại diện, nên `prop.v1` không đổi.
+  - Bảng con `prop_turn_seen_answers` (migration 0008). Gói ghi trường `seen_answers` chỉ khi tác giả chọn riêng, như `quote`; app cũ không đọc được gói có trường này.
+  - Lệnh: `beliefs`, `known_count`, `total_count`; `seen_answer_ids`, `seen_indexes`, `seen_answers`; `standing` thêm `partial`.
+- **Ca đổi kỳ vọng:** P-M67 ca 14 (`multiple_finals`). Theo ca 8: bốn ca P-K10 ở `standing.rs`, người biết một phần hay nghi đúng rời «biết đúng».
+- **Bất biến 1** có ca so luật mới với bản chép luật cũ trên 6.000 kịch bản ngẫu nhiên (`single_final.rs`). Chỗ khác có chủ đích: câu hỏi 1.
+- **Số đo ca 10:** @MEASURE@
+- **Ngoài Phạm vi sửa:** `src-tauri/src/tests/module_hooks.rs` và ba bộ thử ở `crates/lilikan-core/tests/` thêm trường mới để biên dịch.
+- **Chỗ lệch bản sao:** A8 không có khung chọn đáp án đã thấy; dựng bằng ô chọn sẵn của app, dưới ô Người chứng kiến.
+- **Kiểm:** @CHECK@
+- **Tiêu hao:** một phiên; không đọc được % hạn mức.
+
+**Câu hỏi cho TL:**
+
+1. Một đáp án cuối, đang biết X, rồi Lật vỏ hay Tuyên truyền «không phải Y»: luật cũ làm mất X (Bất biến 1), Bất biến 2 nói không trái nhau. Đã giữ X. Đúng không?
+2. Đang nghi X, nghe «là X» và Tin: vẫn là «nghi», như nay. Bất biến 2 có thể hiểu là lên «tin». Giữ vậy?
+3. Một đáp án cuối, nghi cả Dũng và Minh mà nói «Là Dũng»: xếp là trái, theo chữ của ca 12d. Giữ vậy, hay coi là nói thật?
+4. Mọi đáp án đã biết đều nghe từ lời dối: nhãn «Đúng, căn cứ sai (1 trên 2)», vào nhóm «biết một phần». Đúng ý không?

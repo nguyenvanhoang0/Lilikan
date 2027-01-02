@@ -14,6 +14,7 @@ import {
   type HistoryEntry,
   type Proposition,
   type Scene,
+  type SpokenAnswer,
   type Statement,
   type Turn,
 } from "./propositions";
@@ -83,10 +84,68 @@ export function answerText(
   return held.negated ? t("propositions.not", { answer: text }) : text;
 }
 
-type Judged = Pick<Cell, "verdict">;
+// Mọi điều đang giữ trong lòng, theo thứ tự đáp án: «Dì Tư · tin nhầm Bác Ba», «Minh · đã loại Dũng». Điều nghi chỉ thêm
+// chữ «nghi» khi ô không mang nhãn nghi.
+export function heldText(proposition: Proposition, cell: Cell): string {
+  const { beliefs = [], held } = cell;
+  const extra = held === "truth" ? 0 : 1;
+  if (beliefs.length <= extra) return answerText(proposition, held);
+  const finals = new Set(
+    proposition.answers.flatMap(({ answer_id, is_final }) =>
+      is_final ? answer_id : [],
+    ),
+  );
+  const order = new Map(
+    proposition.answers.map(({ answer_id }, index) => [answer_id, index]),
+  );
+  const ordered = [...beliefs].sort(
+    (left, right) =>
+      (order.get(left.answer_id) ?? 0) - (order.get(right.answer_id) ?? 0),
+  );
+  const list = (found: readonly SpokenAnswer[]) =>
+    found
+      .map(({ answer_id }) =>
+        answerText(proposition, { answer_id, negated: false }),
+      )
+      .join(", ");
+  const doubts = ordered.filter(({ level }) => level === "doubt");
+  const sure = ordered.filter(({ level }) => level !== "doubt");
+  const named = sure.filter(({ negated }) => !negated);
+  const excluded = sure.filter(({ negated }) => negated);
+  const right = named.filter(({ answer_id }) => finals.has(answer_id));
+  const astray = named.filter(({ answer_id }) => !finals.has(answer_id));
+  const answered = held === "truth" || right.length > 0;
+  const suspected = doubts.map((doubt) => answerText(proposition, doubt));
+  const parts = [
+    held === "truth" ? answerText(proposition, held) : list(right),
+    astray.length > 0 && answered
+      ? t("propositions.held.astray", { answers: list(astray) })
+      : list(astray),
+    suspected.length > 0 && (answered || astray.length > 0)
+      ? t("propositions.held.doubt", { answers: suspected.join(", ") })
+      : suspected.join(", "),
+  ].filter(Boolean);
+  if (excluded.length > 0)
+    parts.push(
+      parts.length > 0
+        ? t("propositions.held.excluded", { answers: list(excluded) })
+        : t("propositions.not", { answer: list(excluded) }),
+    );
+  return parts.join(" · ");
+}
 
-export function verdictLabel(cell: Judged): string {
-  return t(`propositions.verdict.${verdictCode(cell.verdict)}`);
+type Judged = Pick<Cell, "verdict" | "score">;
+
+// Nhiều đáp án cuối mà mới biết một số thì nói rõ bao nhiêu: «Biết một phần (1 trên 2)».
+export function verdictLabel({ verdict, score }: Judged): string {
+  const label = t(`propositions.verdict.${verdictCode(verdict)}`);
+  return score && score.known > 0 && score.known < score.total
+    ? t("propositions.verdict.counted", {
+        verdict: label,
+        known: score.known,
+        total: score.total,
+      })
+    : label;
 }
 
 export function verdictSign(cell: Judged): string {
@@ -110,7 +169,7 @@ export function verdictTone(cell: Judged): "good" | "part" | "bad" | "none" {
 }
 
 export function shownText(proposition: Proposition, cell: Cell): string {
-  return sameHeld(cell.held, cell.shown)
+  return !(cell.pretends ?? !sameHeld(cell.held, cell.shown))
     ? ""
     : t("propositions.shown", { answer: answerText(proposition, cell.shown) });
 }
@@ -123,7 +182,7 @@ export function cellText(proposition: Proposition, cell: Cell): string {
       ? verdict
       : t("propositions.cell", {
           verdict,
-          answer: answerText(proposition, cell.held),
+          answer: heldText(proposition, cell),
         });
   const shown = shownText(proposition, cell);
   return shown ? t("propositions.cell_shown", { text, shown }) : text;
@@ -142,6 +201,19 @@ export function turnText(
     ),
     answer: turn.answer ? answerText(proposition, turn.answer) : "",
   });
+}
+
+// Lượt chứng kiến chỉ thấy một số đáp án; trống khi thấy đủ.
+export function seenText(proposition: Proposition, { seen }: Turn): string {
+  return seen
+    ? t("propositions.turn.seen", {
+        answers: seen
+          .map((answer_id) =>
+            answerText(proposition, { answer_id, negated: false }),
+          )
+          .join(", "),
+      })
+    : "";
 }
 
 export function implicationText(board: Board, turn: Turn): string {
@@ -186,14 +258,15 @@ export function statementText(board: Board, statement: Statement): string {
 // Vì sao câu trả lời đổi ở lượt đó, đọc từ căn cứ mà lõi ghi.
 export function causeText(
   board: Board,
-  { column, cell, onlyShown }: HistoryEntry,
+  { column, source, onlyShown }: HistoryEntry,
 ): string {
   const { turn } = column;
   if (!turn) return t("propositions.cause.implied");
   if (onlyShown) return t("propositions.cause.pretend");
   const who = names(board, turn.from);
-  if (cell.level === "hard") return t("propositions.cause.propaganda", { who });
-  switch (cell.basis) {
+  if (source.level === "hard")
+    return t("propositions.cause.propaganda", { who });
+  switch (source.basis) {
     case "heard":
       return t("propositions.cause.heard", { who });
     case "heard_lie":

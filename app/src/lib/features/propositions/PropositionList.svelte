@@ -11,6 +11,7 @@
     filterPropositions,
     groupPropositions,
     isFiltering,
+    isJudged,
     NO_FILTERS,
     READER,
     sortPropositions,
@@ -91,10 +92,10 @@
     { value: "reopen", label: t("propositions.filter.reopen") },
     { value: "closed", label: t("propositions.filter.closed") },
   ];
-  // Lõi xét «biết đúng», «tin sai» theo từng người, nên hai vai đó chỉ có khi đã chọn người.
+  // Lõi xét «biết đúng», «biết một phần», «tin sai» theo từng người, nên ba vai đó chỉ có khi đã chọn người.
   const asksCore = $derived(board.standing !== undefined);
   const roles = $derived(
-    (["any", "right", "wrong", "speak"] as const)
+    (["any", "right", "partial", "wrong", "speak"] as const)
       .filter((role) => !asksCore || filters.person !== "" || !isJudged(role))
       .map((role) => ({
         value: role,
@@ -106,8 +107,6 @@
         ),
       })),
   );
-
-  const isJudged = (role: PersonRole) => role === "right" || role === "wrong";
 
   function setPerson(person: string): void {
     const drop = asksCore && person === "" && isJudged(filters.role);

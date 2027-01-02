@@ -55,6 +55,10 @@ pub struct PropMark {
     pub subject: PropSubject,
     /// Nhãn.
     pub verdict: PropVerdict,
+    /// Số đáp án cuối đã biết, 0 khi chỉ biết ai không phải.
+    pub known_count: usize,
+    /// Số đáp án cuối của mệnh đề.
+    pub total_count: usize,
 }
 
 /// Lượt đứng cuối theo thứ tự kể.
@@ -104,7 +108,7 @@ pub struct PropListReq {
     /// Chỉ mệnh đề bắt đầu ở Chương này.
     #[ts(optional)]
     pub chapter_id: Option<ChapterId>,
-    /// Chỉ mệnh đề mà người này biết đúng hay tin sai tại chỗ tính.
+    /// Chỉ mệnh đề mà người này biết đúng, biết một phần hay tin sai tại chỗ tính.
     #[ts(optional)]
     pub standing: Option<PropStandingFilter>,
     /// Chỗ tính nhãn và `standing`, trống là cuối truyện.
@@ -165,9 +169,11 @@ fn list_item(s: prop::PropositionSummary) -> Result<PropListItem, AppError> {
         marks: s
             .marks
             .into_iter()
-            .map(|(who, verdict)| PropMark {
-                subject: who.into(),
-                verdict: verdict.into(),
+            .map(|mark| PropMark {
+                subject: mark.who.into(),
+                verdict: mark.verdict.into(),
+                known_count: mark.score.known,
+                total_count: mark.score.total,
             })
             .collect(),
     })
@@ -247,6 +253,10 @@ pub struct PropFirstTurn {
     pub answer: Option<PropFirstAnswer>,
     /// Điều ngụ ý.
     pub implication: Option<PropImplication>,
+    /// Các đáp án đã thấy, số thứ tự như `PropFirstAnswer::index`. Chỉ ở Chứng kiến và Bằng chứng;
+    /// vắng hay rỗng là thấy đủ mọi đáp án cuối.
+    #[ts(optional)]
+    pub seen_indexes: Option<Vec<usize>>,
     /// Câu đã nói, rỗng là không có.
     pub quote: String,
 }
@@ -314,6 +324,7 @@ pub fn prop_create(
                     index: a.index,
                     negated: a.negated,
                 }),
+                seen: t.seen_indexes.unwrap_or_default(),
                 content: PropTurnContent {
                     kind: t.kind,
                     place: t.place,
@@ -322,6 +333,7 @@ pub fn prop_create(
                     to: t.to,
                     answer: None,
                     implication: t.implication,
+                    seen_answer_ids: None,
                     quote: t.quote,
                 }
                 .parse()?,

@@ -55,6 +55,7 @@ const turn = (turn_id, kind, place, extra = {}) => ({
   answer: null,
   answer_negated: false,
   implication: null,
+  seen_answers: [],
   quote: "",
   hidden: false,
   orphan_code: "none",

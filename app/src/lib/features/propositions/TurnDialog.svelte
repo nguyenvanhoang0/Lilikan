@@ -4,6 +4,7 @@
   import { untrack } from "svelte";
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
+  import Checkbox from "../../ui/basic/Checkbox.svelte";
   import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
@@ -88,6 +89,13 @@
   let impliedId = $state("");
   let impliedAnswer = $state("");
 
+  // Từ hai đáp án cuối trở lên mới hỏi; chọn sẵn mọi đáp án (phiếu P-G54 ca 5).
+  const finals = untrack(() =>
+    proposition.answers.filter(({ is_final }) => is_final),
+  );
+  let seen = $state(finals.map(({ answer_id }) => answer_id));
+  const asksSeen = $derived(kind === "witness" && finals.length > 1);
+
   const scene = $derived(
     board.scenes.find(({ scene_id }) => scene_id === sceneId),
   );
@@ -144,6 +152,7 @@
       kind !== "witness" && from.length === 0 && "from",
       to.length === 0 && "to",
       kind !== "witness" && answer === "" && "answer",
+      asksSeen && seen.length === 0 && "seen",
       kind === "say" && to.some((id) => !reactions[id]) && "reaction",
       kind === "say" && impliedId && !impliedAnswer && "implied",
     ].filter((field) => typeof field === "string" && field !== ""),
@@ -171,6 +180,8 @@
         kind === "say" && impliedId
           ? { proposition_id: impliedId, answer_id: impliedAnswer }
           : null,
+      // Thấy đủ thì để trống, để lượt theo đáp án cuối khi tác giả đổi về sau.
+      ...(asksSeen && seen.length < finals.length ? { seen: [...seen] } : {}),
     };
     saving = true;
     failure = "";
@@ -254,6 +265,23 @@
         oncopy={oncopyprofile}
         oncopied={(person: string) => (to = [...to, person])}
       />
+    {/if}
+    {#if asksSeen}
+      <fieldset data-seen-answers>
+        <legend>{t("propositions.new_turn.seen")}</legend>
+        {#each finals as { answer_id, text } (answer_id)}
+          <Checkbox
+            label={text}
+            checked={seen.includes(answer_id)}
+            onchange={(checked: boolean) =>
+              (seen = finals
+                .map((item) => item.answer_id)
+                .filter((id) =>
+                  id === answer_id ? checked : seen.includes(id),
+                ))}
+          />
+        {/each}
+      </fieldset>
     {/if}
     {#if kind !== "witness"}
       <Dropdown

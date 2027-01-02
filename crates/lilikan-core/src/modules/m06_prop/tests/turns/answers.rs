@@ -164,7 +164,7 @@ impl AnswerTable {
             .iter()
             .position(|&p| p == who)
             .expect("missing person");
-        self.steps[i].cells[j]
+        self.steps[i].cells[j].clone()
     }
     fn last(&self, id: Uuid) -> crate::modules::m06_prop::Cell {
         self.at(self.steps.len() - 1, person(id))
@@ -177,5 +177,6 @@ impl AnswerTable {
 mod cases;
 mod closings;
 mod edges;
+mod many;
 mod shared_place;
 mod standing;

@@ -388,6 +388,7 @@ impl Story {
             to: vec![silent(to)],
             answer: None,
             implication: None,
+            seen: vec![],
             quote: String::new(),
             place: place(Some(self.chapters[0]), Some(self.s20_1)),
         }
@@ -457,7 +458,7 @@ impl Story {
             .find(|turn| turn.id == id)
             .unwrap()
     }
-    /// Từ chối thì không để lại hàng nào ở hai bảng của lượt.
+    /// Từ chối thì không để lại hàng nào ở các bảng của lượt.
     fn refuses(&self, proposition: Uuid, r: &TurnContent, field: &str) {
         let before = self.rows();
         rejects(self.create(proposition, r), field);
@@ -471,6 +472,7 @@ impl Story {
                 for sql in [
                     "SELECT * FROM prop_turns ORDER BY turn_id",
                     "SELECT * FROM prop_turn_people ORDER BY turn_id, role_code, subject_id",
+                    "SELECT * FROM prop_turn_seen_answers ORDER BY turn_id, answer_id",
                 ] {
                     let mut stmt = c.prepare(sql)?;
                     let width = stmt.column_count();
