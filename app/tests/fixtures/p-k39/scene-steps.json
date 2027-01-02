@@ -1,0 +1,315 @@
+{
+  "steps": [
+    {
+      "command": "tl_scene_create",
+      "req": {
+        "op_id": "@op1",
+        "context_id": "@context",
+        "timeline_name": "Mùa gió",
+        "fields": {
+          "title": "Lời hẹn ở bến"
+        },
+        "position": {
+          "volume_id": null,
+          "before_scene_id": null
+        }
+      },
+      "save": {
+        "@meet": "scene_id"
+      }
+    },
+    {
+      "command": "tl_scene_create",
+      "req": {
+        "op_id": "@op2",
+        "context_id": "@context",
+        "timeline_name": "Mùa gió",
+        "fields": {
+          "title": "Đêm trước"
+        },
+        "position": {
+          "volume_id": null,
+          "before_scene_id": null
+        }
+      },
+      "save": {
+        "@night": "scene_id"
+      }
+    },
+    {
+      "command": "idea_scene_counts",
+      "req": {
+        "context_id": "@context"
+      },
+      "expect": {
+        "scenes": []
+      }
+    },
+    {
+      "command": "idea_create",
+      "req": {
+        "op_id": "@op3",
+        "scope_id": "@story",
+        "title": "Lá thư",
+        "body": "Mưa"
+      },
+      "save": {
+        "@letter": "idea_id"
+      }
+    },
+    {
+      "command": "idea_create",
+      "req": {
+        "op_id": "@op4",
+        "scope_id": "@library",
+        "title": "Mái chèo",
+        "body": "Mưa"
+      },
+      "save": {
+        "@oar": "idea_id"
+      }
+    },
+    {
+      "command": "idea_use_attach",
+      "req": {
+        "op_id": "@op5",
+        "idea_id": "@letter",
+        "target_id": "@meet"
+      },
+      "save": {
+        "@use1": "use_id"
+      }
+    },
+    {
+      "command": "idea_use_attach",
+      "req": {
+        "op_id": "@op6",
+        "idea_id": "@oar",
+        "target_id": "@meet"
+      },
+      "save": {
+        "@use2": "use_id"
+      }
+    },
+    {
+      "command": "idea_scene_counts",
+      "req": {
+        "context_id": "@context"
+      },
+      "expect": {
+        "scenes": [
+          {
+            "scene_id": "@meet",
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "command": "idea_list",
+      "req": {
+        "archived": false,
+        "limit": 50,
+        "scope_id": "@story",
+        "target_id": "@meet",
+        "use_code": "unused"
+      },
+      "expect": {
+        "total": 2
+      }
+    },
+    {
+      "command": "idea_use_set",
+      "req": {
+        "op_id": "@op7",
+        "use_id": "@use2",
+        "use_code": "planned"
+      },
+      "expect": {}
+    },
+    {
+      "command": "idea_scene_counts",
+      "req": {
+        "context_id": "@context"
+      },
+      "expect": {
+        "scenes": [
+          {
+            "scene_id": "@meet",
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "command": "idea_use_attach",
+      "req": {
+        "op_id": "@op8",
+        "idea_id": "@oar",
+        "target_id": "@night"
+      },
+      "save": {
+        "@use3": "use_id"
+      }
+    },
+    {
+      "command": "idea_scene_counts",
+      "req": {
+        "context_id": "@context",
+        "scene_ids": ["@night"]
+      },
+      "expect": {
+        "scenes": [
+          {
+            "scene_id": "@night",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "command": "idea_scene_counts",
+      "req": {
+        "context_id": "@context",
+        "scene_ids": []
+      },
+      "expect": {
+        "scenes": []
+      }
+    },
+    {
+      "command": "idea_use_detach",
+      "req": {
+        "op_id": "@op9",
+        "use_id": "@use3"
+      },
+      "expect": {}
+    },
+    {
+      "command": "idea_use_set",
+      "req": {
+        "op_id": "@op10",
+        "use_id": "@use1",
+        "use_code": "used"
+      },
+      "expect": {}
+    },
+    {
+      "command": "idea_scene_counts",
+      "req": {
+        "context_id": "@context"
+      },
+      "expect": {
+        "scenes": [
+          {
+            "scene_id": "@meet",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "command": "idea_list",
+      "req": {
+        "archived": false,
+        "limit": 50,
+        "scope_id": "@story",
+        "target_id": "@meet",
+        "use_code": "unused"
+      },
+      "expect": {
+        "total": 1
+      }
+    },
+    {
+      "command": "idea_archive",
+      "req": {
+        "op_id": "@op11",
+        "idea_id": "@oar"
+      },
+      "expect": {}
+    },
+    {
+      "command": "idea_scene_counts",
+      "req": {
+        "context_id": "@context"
+      },
+      "expect": {
+        "scenes": []
+      }
+    },
+    {
+      "command": "idea_list",
+      "req": {
+        "archived": false,
+        "limit": 50,
+        "scope_id": "@story",
+        "target_id": "@meet",
+        "use_code": "unused"
+      },
+      "expect": {
+        "total": 0
+      }
+    },
+    {
+      "command": "idea_restore",
+      "req": {
+        "op_id": "@op12",
+        "idea_id": "@oar"
+      },
+      "expect": {}
+    },
+    {
+      "command": "idea_scene_counts",
+      "req": {
+        "context_id": "@context"
+      },
+      "expect": {
+        "scenes": [
+          {
+            "scene_id": "@meet",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "command": "idea_unshare",
+      "req": {
+        "op_id": "@op13",
+        "idea_id": "@oar",
+        "story_id": "@story"
+      },
+      "expect": {}
+    },
+    {
+      "command": "idea_scene_counts",
+      "req": {
+        "context_id": "@context"
+      },
+      "expect": {
+        "scenes": []
+      }
+    },
+    {
+      "command": "idea_list",
+      "req": {
+        "archived": false,
+        "limit": 50,
+        "scope_id": "@story",
+        "target_id": "@meet",
+        "use_code": "unused"
+      },
+      "expect": {
+        "total": 0
+      }
+    },
+    {
+      "command": "idea_scene_counts",
+      "req": {
+        "context_id": "@unknown"
+      },
+      "error": "notfound.object"
+    }
+  ]
+}

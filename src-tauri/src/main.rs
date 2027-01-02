@@ -125,6 +125,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         idea::idea_tag_rename,
         idea::idea_tag_remove,
         idea::idea_use_list,
+        idea::idea_scene_counts,
         idea::idea_use_attach,
         idea::idea_use_set,
         idea::idea_use_detach,

@@ -213,6 +213,12 @@
     type OpenedLayout,
   } from "../lib/workspace/open-layout";
   import {
+    provideSceneIdeas,
+    SceneIdeaCounts,
+    sceneIdeaParams,
+    type IdeaScene,
+  } from "../lib/workspace/scene-ideas.svelte";
+  import {
     focusPane,
     releasePane,
     rememberPress,
@@ -570,6 +576,20 @@
       features: scopeFeatures,
     }),
   );
+  // Dòng «2 ý để dành» ở cột và màn Timeline (phiếu P-K39).
+  const sceneIdeaCounts = new SceneIdeaCounts({
+    ideaSceneCounts: (req) => commands.ideaSceneCounts(req),
+  });
+  $effect(() => {
+    void viewWrites;
+    untrack(() => sceneIdeaCounts.refresh());
+  });
+  provideSceneIdeas({
+    countOf: (contextId, sceneId) =>
+      sceneIdeaCounts.countOf(contextId, sceneId),
+    watch: (contextId) => sceneIdeaCounts.watch(contextId),
+    open: openSceneIdeas,
+  });
   let folderAvailable = $state(true);
   const settingsBackup = untrack(
     () =>
@@ -974,6 +994,13 @@
     sceneOpening = scene && { target, scene };
     aidOpening = aid ? { target, aid } : null;
     openDoc(target);
+  }
+
+  // Trang Ý tưởng lọc sẵn theo một cảnh; `place` là chỗ đang xem ở Timeline, để Lùi về đúng cảnh.
+  function openSceneIdeas(scene: IdeaScene, place?: URLSearchParams) {
+    if (isWindowClosing()) return;
+    if (place && isTimeline(route)) setFeatureParams("timeline", place);
+    navigate({ page: "feature", id: "ideas", params: sceneIdeaParams(scene) });
   }
 
   function openSearchResult(opening: SearchOpenTarget) {

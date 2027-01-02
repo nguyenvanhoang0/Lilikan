@@ -33,6 +33,7 @@
     registerPendingSave,
     type SaveOutcome,
   } from "../../workspace/pending-saves";
+  import { readSceneIdeaParams } from "../../workspace/scene-ideas.svelte";
   import type { Captured } from "../../workspace/idea-capture.svelte";
   import { guardIdeas } from "./leave";
   import { paintPart } from "../../shell/first-paint.svelte";
@@ -43,12 +44,14 @@
   const api = appCommands();
   const desk = captureDesk(api);
   const readonly = $derived(api.readOnly());
-  // `?q=`: câu mang theo từ «Tìm trong Ý tưởng» ở Tìm kiếm (phiếu P-F43). Dùng xong thì bỏ khỏi địa chỉ như bên Wiki, để
-  // quay lại trang không gặp lại câu tác giả đã đổi.
-  function takeQuery() {
+  // `?q=`: câu mang theo từ «Tìm trong Ý tưởng» ở Tìm kiếm (phiếu P-F43). `?scene=`: cảnh vừa bấm «2 ý để dành» ở
+  // Timeline (phiếu P-K39). Dùng xong thì bỏ khỏi địa chỉ như bên Wiki, để quay lại trang không gặp lại bộ lọc tác giả
+  // đã đổi.
+  function takeFilter() {
     const query = params.get("q");
-    if (query === null) return "";
-    params.delete("q");
+    const scene = readSceneIdeaParams(params);
+    if (query === null && scene === null) return { query: "", scene };
+    for (const name of ["q", "scene", "name", "story"]) params.delete(name);
     const rest = params.toString();
     const [place] = globalThis.location.hash.split("?");
     globalThis.history.replaceState(
@@ -56,7 +59,7 @@
       "",
       rest ? `${place}?${rest}` : place,
     );
-    return query;
+    return { query: query ?? "", scene };
   }
   // Đã xem trong phiên thì hiện ngay danh sách, bộ lọc lần trước rồi đọc lại ngầm (phiếu P-E79). Ý đang mở chỉ giữ
   // mã, nội dung luôn đọc lại.
@@ -74,18 +77,20 @@
     readonly total: number;
     readonly updating: boolean;
     readonly openId: string | null;
+    readonly scene: ReturnType<typeof readSceneIdeaParams>;
   }
   const memory = remembered<Seen>(api, "ideas.list");
-  // Có câu mang theo thì bắt đầu từ câu đó, không lấy bộ lọc lần trước.
-  const carried = untrack(takeQuery);
-  const seen = carried === "" ? memory.data : null;
+  // Có câu hay cảnh mang theo thì bắt đầu từ đó, không lấy bộ lọc lần trước.
+  const { query: carried, scene: asked } = untrack(takeFilter);
+  const seen = carried === "" && asked === null ? memory.data : null;
   const settleScopes = paintPart();
   const settleList = paintPart(seen !== null);
   const settleDetail = paintPart();
   let listed = $state(seen !== null);
   let stories = $state.raw<Story[]>(seen?.stories ?? []),
     library = $state<LibraryId | null>(seen?.library ?? null);
-  let scope = $state(seen?.scope ?? ""),
+  let scene = $state.raw(seen?.scene ?? asked);
+  let scope = $state<string>(seen?.scope ?? asked?.story_id ?? ""),
     life = $state(seen?.life ?? "all"),
     use = $state(seen?.use ?? "all"),
     tag = $state(seen?.tag ?? ""),
@@ -234,7 +239,9 @@
         limit: DEFAULT_PAGE_SIZE,
 
         lifecycle_code: archived || life === "all" ? undefined : life,
-        use_code: use === "all" ? undefined : use,
+        target_id: scene?.scene_id,
+        // Mọi nơi dùng của cảnh là các ý còn để dành, đúng số đã hiện ở Timeline.
+        use_code: use !== "all" ? use : scene ? "unused" : undefined,
         tag_name: tag || undefined,
         text: archived ? undefined : text || undefined,
       };
@@ -272,6 +279,12 @@
         updating = false;
       });
     }
+  }
+  // Nút vừa bấm đi cùng dòng của cảnh: focus về ô tìm.
+  function clearScene() {
+    scene = null;
+    void load();
+    root.querySelector<HTMLElement>("[data-search] input")?.focus();
   }
   function search(value: string) {
     typed = value;
@@ -345,6 +358,7 @@
       total,
       updating,
       openId: editor?.data.idea.id ?? leftOpen,
+      scene,
     };
   });
   // Tính năng, tag của phạm vi và nơi dùng hiện quanh nội dung ý.
@@ -413,6 +427,7 @@
     seenVersion = desk.version;
     life = use = "all";
     tag = typed = text = "";
+    scene = null;
     if (scope && place) scope = place.scope_id;
     void Promise.all([load(), open(ideaId)]);
   }
@@ -585,6 +600,7 @@
       globalThis.clearTimeout(delay);
       scope = tag = typed = text = "";
       life = use = "all";
+      scene = null;
       void load();
       root.querySelector<HTMLElement>("[data-search] input")?.focus();
     }}
@@ -637,6 +653,8 @@
         onchange={(v: string) => {
           scope = v;
           tag = "";
+          // Cảnh thuộc nơi vừa rời.
+          scene = null;
           void load();
         }}
       />
@@ -688,6 +706,16 @@
         </MenuButton>
       </span>
     </div>
+    {#if scene}
+      <div class="scene" data-scene-filter>
+        <span role="status">
+          {scene.title
+            ? t("ideas.filter.scene", { scene: scene.title })
+            : t("ideas.filter.scene_untitled")}
+        </span>
+        <Button label={t("ideas.filter.scene_clear")} onclick={clearScene} />
+      </div>
+    {/if}
     {#if items.length}
       <div class="table">
         <div class="row head" aria-hidden="true">
@@ -746,7 +774,7 @@
     {:else if loading || updating}
       {@render reading()}
     {:else if !failures.length}
-      {#if scope || tag || life !== "all" || use !== "all" || text}
+      {#if scene || scope || tag || life !== "all" || use !== "all" || text}
         <EmptyState
           title={t("ideas.no_match.title")}
           description={t("ideas.no_match.description")}
@@ -956,6 +984,14 @@
     flex-wrap: wrap;
     align-items: flex-end;
     gap: var(--space-2);
+  }
+
+  .scene {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    overflow-wrap: anywhere;
   }
 
   .search {

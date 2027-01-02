@@ -3,6 +3,7 @@
 <script lang="ts">
   import { t } from "../../i18n/translate";
   import ContextMenu from "../../ui/overlay/ContextMenu.svelte";
+  import SceneIdeasLine from "../../workspace/SceneIdeasLine.svelte";
   import { shownName } from "./labels";
   import MoreButton from "./MoreButton.svelte";
   import { isWritten, type BoardScene } from "./timeline";
@@ -31,6 +32,9 @@
       readonly move?: (() => void) | null;
     };
     onarcs?: () => void;
+    // Số ý để dành và lối mở (phiếu P-K39).
+    ideas: number;
+    onideas: () => void;
   }
 
   let {
@@ -45,6 +49,8 @@
     onarchive,
     order,
     onarcs,
+    ideas,
+    onideas,
   }: Props = $props();
 
   let row = $state<HTMLElement>();
@@ -118,13 +124,22 @@
   tabindex="-1"
 >
   <span class="dot" aria-hidden="true"></span>
-  {#if onopen}
-    <button type="button" class="name" data-open onclick={onopen}>
-      {@render content()}
-    </button>
-  {:else}
-    <span class="name">{@render content()}</span>
-  {/if}
+  <div class="main">
+    {#if onopen}
+      <button type="button" class="name" data-open onclick={onopen}>
+        {@render content()}
+      </button>
+    {:else}
+      <span class="name">{@render content()}</span>
+    {/if}
+    {#if ideas > 0}
+      <SceneIdeasLine
+        count={ideas}
+        scene={shownName(scene.title)}
+        onopen={onideas}
+      />
+    {/if}
+  </div>
   {#if mark}<span class="mark" data-arc-mark>{mark}</span>{/if}
   {#if planned}
     <span class="tag">{t("timeline.scene.planned")}</span>
@@ -180,9 +195,14 @@
     background: var(--color-accent);
   }
 
-  .name {
+  .main {
     flex: 1;
     min-inline-size: 0;
+  }
+
+  .name {
+    display: block;
+    inline-size: 100%;
   }
 
   button.name {

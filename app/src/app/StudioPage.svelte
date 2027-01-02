@@ -75,6 +75,7 @@
     type SpaceChange,
     type Workspace,
   } from "../lib/features/studio-tabs/tabs";
+  import { ideaBook } from "../lib/features/idea-capture/book.svelte";
   import LiveQuickIdea from "../lib/features/idea-capture/LiveQuickIdea.svelte";
   import { provideChecksHost } from "../lib/features/tool-rail/context";
   import { visibleTools } from "../lib/features/tool-rail/rail";
@@ -135,6 +136,10 @@
   import type { ReadingPlace } from "../lib/features/studio-tabs/saved-layout";
   import { EditHandover } from "../lib/workspace/edit-handover";
   import type { DocPlace } from "../lib/workspace/open-layout";
+  import {
+    provideSceneIdeas,
+    sceneIdeas,
+  } from "../lib/workspace/scene-ideas.svelte";
   import { provideStudio } from "../lib/workspace/studio-context";
   import type { IncidentNotice } from "../lib/workspace/incident";
   import {
@@ -1386,6 +1391,19 @@
   });
   const scenes = new SceneBook(untrack(() => commands));
   provideSceneBook(scenes);
+
+  // Bấm «2 ý để dành» ở cột Timeline thì cột Ý tưởng mở đúng các ý đó (phiếu P-K39). Tác giả đã ẩn cột ấy thì tới trang
+  // Ý tưởng.
+  const pageIdeas = sceneIdeas();
+  if (pageIdeas)
+    provideSceneIdeas({
+      ...pageIdeas,
+      open: (scene) => {
+        if (!shownTools.has("idea-panel")) return pageIdeas.open(scene);
+        ideaBook(app).showScene(scene, near.doc_id);
+        toolRail?.show("idea-panel");
+      },
+    });
 
   // Tô đoạn bằng đúng cách của cột Timeline (phiếu P-F26).
   $effect(() => {

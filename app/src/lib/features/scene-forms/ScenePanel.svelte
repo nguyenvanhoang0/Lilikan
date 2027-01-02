@@ -19,6 +19,7 @@
     type ChapterItem,
     type ColumnRow,
     type SceneGap,
+    type SceneIdeasEntry,
     type SceneItem,
     type WritingPlace,
   } from "./scenes";
@@ -61,6 +62,8 @@
     naming?: string | null;
     onrename?: (opId: OpId, title: string) => Promise<unknown>;
     onnamed?: () => void;
+    // Ý để dành của một cảnh (phiếu P-K39); trống khi cảnh không có.
+    ideasOf?: (scene: SceneItem) => SceneIdeasEntry | undefined;
   }
 
   let {
@@ -89,6 +92,7 @@
     naming = null,
     onrename,
     onnamed,
+    ideasOf,
   }: Props = $props();
 
   const chapter = $derived(place.kind === "chapter" ? place.chapter : null);
@@ -285,6 +289,7 @@
                   {onrename}
                   {onnamed}
                   onpick={() => toggle(scene.scene_id)}
+                  ideas={ideasOf?.(scene)}
                 />
               {/if}
             {/each}
@@ -321,6 +326,7 @@
                   : undefined}
                 onadopt={onadopt && writable ? () => onadopt(scene) : undefined}
                 onpick={() => undefined}
+                ideas={ideasOf?.(scene)}
               />
             {/each}
           </ul>

@@ -2,15 +2,28 @@
 // thành phần khác nhau, và chữ phải còn khi cả ba đã gỡ.
 import { untrack } from "svelte";
 import type { AppCommands } from "../../bridge/app-commands";
+import type { DocId } from "../../types/gen/DocId";
 import type { LibraryId } from "../../types/gen/LibraryId";
 import type { DocTarget } from "../../types/gen/DocTarget";
+import type { IdeaScene } from "../../workspace/scene-ideas.svelte";
 import type { DocHome, StudioContext } from "../../workspace/studio-context";
 import { IdeaCapture, libraryOf } from "../../workspace/idea-capture.svelte";
 import type { ScopeFilter } from "./ideas";
 import { placeOf, type WritingCapturePlace } from "./place";
 
+export type PanelFilter = ScopeFilter | "scene";
+
+interface SceneFilter extends Pick<IdeaScene, "scene_id" | "title"> {
+  // Doc của khung lúc bấm.
+  readonly doc_id: DocId;
+}
+
 export class IdeaBook {
-  filter = $state<ScopeFilter>("draft");
+  filter = $state<PanelFilter>("draft");
+  // Cảnh vừa bấm «2 ý để dành» (phiếu P-K39). Khung sang Doc khác thì bộ lọc này không còn.
+  scene = $state.raw<SceneFilter>();
+  // Cột vừa được mở để xem cảnh đó: nhận focus thay cho dòng vừa bấm.
+  arriving = false;
   // Tăng sau mỗi lượt ghi để cột đọc lại.
   version = $state(0);
   // Ô ở con trỏ và ô ở đầu cột giữ chữ riêng.
@@ -21,6 +34,12 @@ export class IdeaBook {
     const changed = () => (this.version += 1);
     this.caret = new IdeaCapture(api, changed);
     this.panel = new IdeaCapture(api, changed);
+  }
+
+  showScene({ scene_id, title }: IdeaScene, doc_id: DocId): void {
+    this.scene = { scene_id, title, doc_id };
+    this.filter = "scene";
+    this.arriving = true;
   }
 }
 

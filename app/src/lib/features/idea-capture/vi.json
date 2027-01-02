@@ -37,6 +37,8 @@
   "idea_capture.panel.scope.all": "Tất cả",
   "idea_capture.panel.scope.draft": "Gắn với bản thảo này",
   "idea_capture.panel.scope.free": "Độc lập",
+  "idea_capture.panel.scope.scene": "Để dành cho cảnh «{scene}»",
+  "idea_capture.panel.scope.scene_untitled": "Để dành cho cảnh chưa đặt tên",
   "idea_capture.panel.scope.story": "Trong Truyện này",
   "idea_capture.panel.show_story": "Xem ý của cả Truyện",
   "idea_capture.panel.title": "Ý tưởng",

@@ -21,6 +21,8 @@ mod use_links;
 pub use use_links::*;
 mod review;
 pub use review::*;
+mod scene_counts;
+pub use scene_counts::*;
 mod sharing;
 pub use sharing::*;
 mod new_draft;

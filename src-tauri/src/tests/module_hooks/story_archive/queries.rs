@@ -220,6 +220,7 @@ fn requests(f: &Shelf) -> Vec<(&'static str, WhenStored, Value)> {
         ("idea_list", Hides, json!({"archived":false,"limit":50})),
         ("idea_tag_list", Reads, json!({"scope_id":s})),
         ("idea_use_list", Differs, json!({"idea_id":f.shared_idea})),
+        ("idea_scene_counts", Refuses, json!({"context_id":x})),
         ("idea_review_open", Reads, json!({"scope_id":s})),
         ("wiki_profile_get", Differs, json!({"profile_id":a})),
         ("wiki_profile_list", Hides, json!({})),

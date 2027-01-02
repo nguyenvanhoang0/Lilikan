@@ -9,12 +9,12 @@ use lilikan_core::{
         IdeaRestoreRes, IdeaReviewBeginReq, IdeaReviewBeginRes, IdeaReviewCloseReq,
         IdeaReviewCloseRes, IdeaReviewNextReq, IdeaReviewNextRes, IdeaReviewOpenReq,
         IdeaReviewOpenRes, IdeaReviewRateReq, IdeaReviewRateRes, IdeaReviewUndoReq,
-        IdeaReviewUndoRes, IdeaShareReq, IdeaShareRes, IdeaTagCreateReq, IdeaTagCreateRes,
-        IdeaTagLinkReq, IdeaTagLinkRes, IdeaTagListReq, IdeaTagListRes, IdeaTagRemoveReq,
-        IdeaTagRemoveRes, IdeaTagRenameReq, IdeaTagRenameRes, IdeaUnshareReq, IdeaUnshareRes,
-        IdeaUpdateReq, IdeaUpdateRes, IdeaUseAttachReq, IdeaUseAttachRes, IdeaUseDetachReq,
-        IdeaUseDetachRes, IdeaUseListReq, IdeaUseListRes, IdeaUseRestoreReq, IdeaUseRestoreRes,
-        IdeaUseSetReq, IdeaUseSetRes,
+        IdeaReviewUndoRes, IdeaSceneCountsReq, IdeaSceneCountsRes, IdeaShareReq, IdeaShareRes,
+        IdeaTagCreateReq, IdeaTagCreateRes, IdeaTagLinkReq, IdeaTagLinkRes, IdeaTagListReq,
+        IdeaTagListRes, IdeaTagRemoveReq, IdeaTagRemoveRes, IdeaTagRenameReq, IdeaTagRenameRes,
+        IdeaUnshareReq, IdeaUnshareRes, IdeaUpdateReq, IdeaUpdateRes, IdeaUseAttachReq,
+        IdeaUseAttachRes, IdeaUseDetachReq, IdeaUseDetachRes, IdeaUseListReq, IdeaUseListRes,
+        IdeaUseRestoreReq, IdeaUseRestoreRes, IdeaUseSetReq, IdeaUseSetRes,
     },
     modules::m04_tl::TimelineReadProvider,
 };
@@ -117,6 +117,14 @@ pub(crate) fn idea_tag_remove(
     req: IdeaTagRemoveReq,
 ) -> Result<IdeaTagRemoveRes, AppError> {
     commands::idea_tag_remove(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn idea_scene_counts(
+    state: State<'_, AppState>,
+    req: IdeaSceneCountsReq,
+) -> Result<IdeaSceneCountsRes, AppError> {
+    commands::idea_scene_counts(&state.session()?.vault, req)
 }
 
 #[tauri::command]
