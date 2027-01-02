@@ -31,17 +31,18 @@
   import {
     amendMembers,
     arcsOfMember,
+    isPlaced,
     mergeMembers,
-    placeOfScene,
-    placeScene,
-    samePlace,
+    placeScenes,
+    scenesOf,
+    stepsBack,
     targetKey,
     type ArcChange,
     type BoardChapter,
     type MemberArcs,
     type TabPlace,
   } from "./timeline";
-  import type { TlScenePosition } from "../../types/gen/TlScenePosition";
+  import type { TlSceneMoveStep } from "../../types/gen/TlSceneMoveStep";
   import type { VolumeId } from "../../types/gen/VolumeId";
   import TimelineTab from "./TimelineTab.svelte";
 
@@ -53,6 +54,8 @@
   let { story, timeline, params, onback, onopendoc }: Props = $props();
 
   const place = untrack(() => readPlace(params));
+  // Câu mang từ trang Tìm kiếm sang (phiếu P-F82).
+  const find = untrack(() => params.get("q") ?? "");
 
   const app = appCommands();
   type RevealKind = "scene" | "chapter" | "arc" | "title";
@@ -181,21 +184,23 @@
   // ---------- xếp lại cảnh dự kiến (phiếu P-F27) ----------
 
   const moves = new SceneMoves({
-    send: ({ scene_id, to }) =>
-      app.tlSceneMove({
-        op_id: newOpId(),
-        context_id: current().context_id,
-        scene_id,
-        position: to,
-      }),
-    settle: ({ scene_id, to }) => {
+    newOpId,
+    // Một cảnh vẫn đi lệnh cũ; nhiều cảnh là một lượt ghi, một Hoàn tác (phiếu P-F82).
+    send: async (op_id, steps) => {
+      const { context_id } = current();
+      const [only, ...others] = steps;
+      if (only && others.length === 0) {
+        await app.tlSceneMove({ op_id, context_id, ...only });
+        return null;
+      }
+      return (await app.tlScenesMove({ op_id, context_id, moves: [...steps] }))
+        .moves;
+    },
+    settle: ({ to }) => {
       const now = current();
       // Lượt đọc bắt đầu trước khi lõi nhận lượt này sẽ về với thứ tự cũ.
       reads += 1;
-      opened = {
-        ...now,
-        board: placeScene(now.board, scene_id, to) ?? now.board,
-      };
+      opened = { ...now, board: placeScenes(now.board, to) };
     },
     reread: async () => {
       await load();
@@ -214,26 +219,37 @@
     );
   }
 
-  function moveScene(
-    scene_id: string,
-    sceneName: string,
-    to: TlScenePosition,
-  ): void {
-    const back = board && placeOfScene(board, scene_id);
-    if (!back || samePlace(back, to)) return;
-    const name = shownName(sceneName);
+  function moveScenes(to: readonly TlSceneMoveStep[]): void {
+    const first = to.at(0);
+    if (!first || !board || isPlaced(board, to)) return;
+    const back = stepsBack(
+      board,
+      to.map(({ scene_id }) => scene_id),
+    );
+    if (!back) return;
+    const { scene_id, position } = first;
+    const leaves = back.some(
+      (step) => step.position.volume_id !== position.volume_id,
+    );
+    const count = to.length;
+    const name = shownName(
+      scenesOf(board).find((scene) => scene.scene_id === scene_id)?.title ?? "",
+    );
+    const place = placeName(position.volume_id);
     about("scene", scene_id);
     moves.add({
+      op_id: newOpId(),
       scene_id,
       to,
       back,
       message:
-        to.volume_id === back.volume_id
-          ? t("timeline.toast.scene_moved", { name })
-          : t("timeline.toast.scene_moved_to", {
-              name,
-              place: placeName(to.volume_id),
-            }),
+        count > 1
+          ? leaves
+            ? t("timeline.toast.scenes_moved_to", { count, place })
+            : t("timeline.toast.scenes_moved", { count })
+          : leaves
+            ? t("timeline.toast.scene_moved_to", { name, place })
+            : t("timeline.toast.scene_moved", { name }),
     });
   }
 
@@ -616,6 +632,7 @@
   readError={error ? readError : undefined}
   readableWhenOff
   {place}
+  {find}
   onopen={onopendoc
     ? (chapter: BoardChapter, scene: TlNarrativeScene | null, here: TabPlace) =>
         void openInStudio(chapter, scene, here)
@@ -623,7 +640,7 @@
   onaddscene={addScene}
   onsavescene={saveScene}
   onarchivescene={archiveScene}
-  onmovescene={moveScene}
+  onmovescenes={moveScenes}
   onmemberarcs={saveMemberArcs}
   onsavearc={saveArc}
   onarchivearc={archiveArc}

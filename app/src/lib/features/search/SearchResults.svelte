@@ -2,7 +2,7 @@
   import { tick } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
   import { t } from "../../i18n/translate";
-  import Highlight from "./Highlight.svelte";
+  import Highlight from "../../ui/basic/Highlight.svelte";
   import {
     formatCount,
     nameRange,

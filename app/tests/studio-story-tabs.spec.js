@@ -245,6 +245,23 @@ test("case 6: Escape stays in the chapter, and goes to the tab from the view", a
   await expect(tabs(page)).toHaveCount(3);
 });
 
+// Phiếu P-F82, ca 7: tab đang xem là một màn thì phím thuộc về màn đó.
+test("P-F82 case 7: Ctrl+F in a view tab does not open the find bar of the hidden chapter", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await writing(page).click();
+  await page.keyboard.press("Control+f");
+  await expect(page.locator(".find-bar")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".find-bar")).toHaveCount(0);
+  await openFromPlus(page, "Hành trình viết");
+  await expect(journeyScope(page)).toBeVisible();
+  await page.keyboard.press("Control+f");
+  await page.keyboard.press("Control+h");
+  await expect(page.locator(".find-bar")).toHaveCount(0);
+});
+
 test("case 7: no way in when translation is off", async ({ page }) => {
   await openChapter(page, "");
   const menu = await plusMenu(page);

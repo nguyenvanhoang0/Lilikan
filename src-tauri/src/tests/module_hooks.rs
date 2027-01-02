@@ -602,14 +602,10 @@ fn moves_are_reported_only_when_the_order_changes() {
     assert!(report[0].starts_with("moved "), "{report:?}");
 }
 
-/// Hai cảnh cùng đoạn ở Chương 2: cảnh có sẵn và cảnh mới. Lượt ở cảnh mới, mệnh đề bắt đầu ở cảnh có sẵn.
-fn twin_scenes(c: &Case) -> (Uuid, Uuid) {
-    let doc = c.doc(c.chapters[1]);
-    let second = c.scene_at(&doc, &c.revision(&doc));
-    let proposition = c.proposition(c.chapters[1], Some(c.scenes[0]));
-    let content = TurnContent {
+fn witness(chapter: Uuid, scene: Uuid) -> TurnContent {
+    TurnContent {
         kind: TurnKind::Witness,
-        place: narrative_place(c.chapters[1], Some(second)),
+        place: narrative_place(chapter, Some(scene)),
         sort: None,
         from: vec![],
         to: vec![Recipient {
@@ -619,7 +615,15 @@ fn twin_scenes(c: &Case) -> (Uuid, Uuid) {
         answer: None,
         implication: None,
         quote: String::new(),
-    };
+    }
+}
+
+/// Hai cảnh cùng đoạn ở Chương 2: cảnh có sẵn và cảnh mới. Lượt ở cảnh mới, mệnh đề bắt đầu ở cảnh có sẵn.
+fn twin_scenes(c: &Case) -> (Uuid, Uuid) {
+    let doc = c.doc(c.chapters[1]);
+    let second = c.scene_at(&doc, &c.revision(&doc));
+    let proposition = c.proposition(c.chapters[1], Some(c.scenes[0]));
+    let content = witness(c.chapters[1], second);
     c.turn(proposition, &content);
     calls();
     (c.scenes[0], second)
@@ -647,6 +651,43 @@ fn a_moved_scene_opens_work_with_the_time_of_the_move() {
     request["op_id"] = json!(op());
     c.app.call("tl_scene_move", request);
     assert_eq!(calls(), Vec::<String>::new());
+}
+
+// Nghiệm thu P-F82: ca 14b. Lượt của hai mệnh đề mất chỗ vì mười cảnh cùng đi; gửi từng cảnh thì các mô-đun được gọi
+// mười lần, mỗi lần với một thứ tự dở dang.
+#[test]
+fn ten_scenes_moved_at_once_are_judged_by_the_last_order() {
+    let c = Case::new();
+    let doc = c.doc(c.chapters[1]);
+    let first = c.scenes[0];
+    let later: Vec<_> = (0..10)
+        .map(|_| c.scene_at(&doc, &c.revision(&doc)))
+        .collect();
+    for &scene in &later[..2] {
+        let proposition = c.proposition(c.chapters[1], Some(first));
+        c.turn(proposition, &witness(c.chapters[1], scene));
+    }
+    calls();
+    let before = c.open_in("m06_prop");
+    let moves = |before: Option<Uuid>| {
+        later
+            .iter()
+            .map(|scene| {
+                json!({"scene_id":scene,"position":{"volume_id":null,"before_scene_id":before}})
+            })
+            .collect::<Vec<_>>()
+    };
+    let request = |moves: Value| json!({"op_id":op(),"context_id":c.context,"moves":moves});
+    assert_eq!(
+        c.twice("tl_scenes_move", request(json!(moves(Some(first))))),
+        [format!("scene {later:?}")]
+    );
+    assert_eq!(c.open_in("m06_prop"), before + 2);
+    assert_eq!(
+        c.twice("tl_scenes_move", request(json!(moves(None)))),
+        [format!("scene {later:?}")]
+    );
+    assert_eq!(c.open_in("m06_prop"), before);
 }
 
 // Nghiệm thu P-G62 qua IPC: ca 1, 3 đọc được thứ tự cũ rồi thứ tự mới; ca 1b đổi chỗ Quyển không

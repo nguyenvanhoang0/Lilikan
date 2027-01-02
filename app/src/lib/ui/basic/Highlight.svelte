@@ -1,3 +1,4 @@
+<!-- Tô chữ khớp trong một dòng: kết quả của trang Tìm kiếm, cảnh ở Timeline (phiếu P-F82). -->
 <script lang="ts">
   interface Props {
     text: string;

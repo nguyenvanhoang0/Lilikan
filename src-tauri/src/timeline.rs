@@ -15,9 +15,10 @@ use lilikan_core::{
         TlArcRestoreRes, TlArcSaveReq, TlArcSaveRes, TlArcUpdateReq, TlArcUpdateRes,
         TlNarrativeListReq, TlNarrativeListRes, TlSceneArchiveReq, TlSceneArchiveRes,
         TlSceneCreateReq, TlSceneCreateRes, TlSceneMoveReq, TlSceneMoveRes, TlSceneRestoreReq,
-        TlSceneRestoreRes, TlSceneUpdateReq, TlSceneUpdateRes, TlTimelineAllListReq,
-        TlTimelineAllListRes, TlTimelineCreateReq, TlTimelineCreateRes, TlTimelineListReq,
-        TlTimelineListRes, TlTimelineRenameReq, TlTimelineRenameRes, TlViewGetReq, TlViewGetRes,
+        TlSceneRestoreRes, TlSceneUpdateReq, TlSceneUpdateRes, TlScenesMoveReq, TlScenesMoveRes,
+        TlTimelineAllListReq, TlTimelineAllListRes, TlTimelineCreateReq, TlTimelineCreateRes,
+        TlTimelineListReq, TlTimelineListRes, TlTimelineRenameReq, TlTimelineRenameRes,
+        TlViewGetReq, TlViewGetRes,
     },
 };
 use tauri::State;
@@ -84,6 +85,14 @@ pub(crate) fn tl_scene_move(
     req: TlSceneMoveReq,
 ) -> Result<TlSceneMoveRes, AppError> {
     commands::tl_scene_move(&state.session()?.vault, req, utc_now_ms()?, SCENE)
+}
+
+#[tauri::command]
+pub(crate) fn tl_scenes_move(
+    state: State<'_, AppState>,
+    req: TlScenesMoveReq,
+) -> Result<TlScenesMoveRes, AppError> {
+    commands::tl_scenes_move(&state.session()?.vault, req, utc_now_ms()?, SCENE)
 }
 
 #[tauri::command]

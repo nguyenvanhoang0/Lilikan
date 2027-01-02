@@ -9,6 +9,7 @@ import type { DocId } from "../../types/gen/DocId";
 import type { TlChapter } from "../../types/gen/TlChapter";
 import type { TlNarrativeScene } from "../../types/gen/TlNarrativeScene";
 import type { TlPlannedScene } from "../../types/gen/TlPlannedScene";
+import type { TlSceneMoveStep } from "../../types/gen/TlSceneMoveStep";
 import type { TlScenePosition } from "../../types/gen/TlScenePosition";
 import type { TlViewGetRes } from "../../types/gen/TlViewGetRes";
 import type { VolumeId } from "../../types/gen/VolumeId";
@@ -228,19 +229,6 @@ export function stepPosition(
   };
 }
 
-// Đầu hoặc cuối một nơi, cho «Chuyển tới…».
-export function edgeOf(
-  board: Board,
-  volume_id: VolumeId | null,
-  edge: "start" | "end",
-): TlScenePosition {
-  const first = scenesAt(board, volume_id)?.at(0)?.scene_id ?? null;
-  return { volume_id, before_scene_id: edge === "start" ? first : null };
-}
-
-export const samePlace = (a: TlScenePosition, b: TlScenePosition): boolean =>
-  a.volume_id === b.volume_id && a.before_scene_id === b.before_scene_id;
-
 // Bảng sau khi dời một cảnh, như lõi sẽ trả. null khi cảnh, Quyển hay cảnh mốc không còn ở đó.
 export function placeScene(
   board: Board,
@@ -275,6 +263,100 @@ export function placeScene(
     })),
     unallocated: at(null, board.unallocated),
   };
+}
+
+// ---------- dời nhiều cảnh trong một lượt (phiếu P-F82) ----------
+
+// Chỗ đứng ở nơi đến: đầu, cuối, hoặc ngay sau một cảnh.
+export type SceneSpot = "start" | "end" | { readonly after: string };
+
+// Các cảnh dự kiến có thể đứng trước nhóm đang dời ở một nơi.
+export function othersAt(
+  board: Board,
+  volumeId: string | null,
+  ids: readonly string[],
+): readonly TlPlannedScene[] {
+  return (scenesAt(board, volumeId) ?? []).filter(
+    ({ scene_id }) => !ids.includes(scene_id),
+  );
+}
+
+// Các bước đưa những cảnh này tới đứng liền nhau ở một chỗ, giữ thứ tự nhận vào.
+export function stepsTo(
+  board: Board,
+  ids: readonly string[],
+  volume_id: VolumeId | null,
+  spot: SceneSpot,
+): readonly TlSceneMoveStep[] {
+  const others = othersAt(board, volume_id, ids);
+  const index =
+    spot === "start"
+      ? 0
+      : spot === "end"
+        ? others.length
+        : others.findIndex(({ scene_id }) => scene_id === spot.after) + 1;
+  const before_scene_id = others.at(index)?.scene_id ?? null;
+  return ids.map((scene_id) => ({
+    scene_id,
+    position: { volume_id, before_scene_id },
+  }));
+}
+
+// Chỗ đang đứng của các cảnh, cùng dạng: gửi lại thì mọi cảnh về đúng chỗ này. null khi có cảnh không còn là cảnh dự kiến.
+export function stepsBack(
+  board: Board,
+  ids: readonly string[],
+): readonly TlSceneMoveStep[] | null {
+  const moving = new Set(ids);
+  const places = [...board.volumes.map(({ volume_id }) => volume_id), null];
+  const steps = places.flatMap((volume_id) => {
+    const scenes = scenesAt(board, volume_id) ?? [];
+    return scenes.flatMap(({ scene_id }, index) =>
+      moving.has(scene_id)
+        ? [
+            {
+              scene_id,
+              position: {
+                volume_id,
+                before_scene_id:
+                  scenes
+                    .slice(index + 1)
+                    .find((scene) => !moving.has(scene.scene_id))?.scene_id ??
+                  null,
+              },
+            },
+          ]
+        : [],
+    );
+  });
+  return steps.length === moving.size ? steps : null;
+}
+
+// Bảng sau cả lượt dời, như lõi sẽ trả. Bước không đặt được thì bỏ qua, lượt đọc lại sẽ cho thứ tự thật.
+export const placeScenes = (
+  board: Board,
+  steps: readonly TlSceneMoveStep[],
+): Board =>
+  steps.reduce(
+    (now, { scene_id, position }) => placeScene(now, scene_id, position) ?? now,
+    board,
+  );
+
+// Các cảnh đã đứng đúng như sau lượt dời.
+export function isPlaced(
+  board: Board,
+  steps: readonly TlSceneMoveStep[],
+): boolean {
+  const order = (from: Board) =>
+    [...from.volumes.map((volume) => volume.planned_scenes), from.unallocated]
+      .map((scenes) => scenes.map(({ scene_id }) => scene_id).join())
+      .join(";");
+  return (
+    steps.every(({ scene_id, position }) => {
+      const here = placeOfScene(board, scene_id);
+      return here !== null && here.volume_id === position.volume_id;
+    }) && order(placeScenes(board, steps)) === order(board)
+  );
 }
 
 // Danh sách chỉ còn thành viên của Arc đang xem, giữ thứ tự kể. Chương không thuộc Arc vẫn hiện khi có cảnh thuộc Arc,
@@ -316,8 +398,13 @@ export function arcsOfMember(
   return (member?.arc_ids ?? []).filter((arc) => known.has(arc));
 }
 
-function scenesOf(board: Board): readonly BoardScene[] {
-  return boardGroups(board).flatMap(({ chapters, scenes }) => [
+export function scenesOf(board: Board): readonly BoardScene[] {
+  return scenesIn(boardGroups(board));
+}
+
+// Các cảnh của những nhóm này, theo thứ tự trên màn.
+export function scenesIn(groups: readonly BoardGroup[]): readonly BoardScene[] {
+  return groups.flatMap(({ chapters, scenes }) => [
     ...chapters.flatMap((chapter) => chapter.scenes),
     ...scenes,
   ]);

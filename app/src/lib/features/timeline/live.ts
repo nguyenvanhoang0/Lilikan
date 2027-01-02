@@ -150,6 +150,8 @@ export function withPlace(
   { arcOpen, arc, volume, mapOpen, mapHeight, row, top }: TabPlace,
 ): URLSearchParams {
   const next = new URLSearchParams(params);
+  // Quay lại thì về đúng dòng đã bấm, không tìm lại câu mang từ trang Tìm kiếm.
+  next.delete("q");
   const values = {
     arcs: arcOpen ? "1" : null,
     arc,

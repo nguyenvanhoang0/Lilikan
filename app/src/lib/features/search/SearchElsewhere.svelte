@@ -1,4 +1,5 @@
-<!-- Không có kết quả: nói rõ chưa tìm ở đâu và lối sang Ý tưởng, Wiki mang theo câu đang gõ (phiếu P-F43). -->
+<!-- Không có kết quả: nói rõ chưa tìm ở đâu và lối sang Ý tưởng, Wiki, Timeline mang theo câu đang gõ (phiếu P-F43,
+     P-F82). -->
 <script lang="ts">
   import { appCommands } from "../../bridge/app-commands";
   import type { ScopeTarget } from "../../types/gen/ScopeTarget";
@@ -16,6 +17,7 @@
   const PLACES = [
     { id: "ideas", feature: "m01_idea" },
     { id: "wiki", feature: "m02_wiki" },
+    { id: "timeline", feature: "tl.lin" },
   ] as const;
   const ownerKind = $derived(owner?.kind);
   const ownerId = $derived(owner?.id);
@@ -34,9 +36,12 @@
       .then(
         (enabled) => {
           if (current)
-            open = PLACES.filter(({ feature }) => enabled[feature]).map(
-              ({ id }) => id,
-            );
+            // Timeline là của một Truyện; tìm cả Thư viện thì chưa biết mở Timeline nào.
+            open = PLACES.filter(
+              ({ id, feature }) =>
+                enabled[feature] &&
+                (id !== "timeline" || target.kind === "story"),
+            ).map(({ id }) => id);
         },
         // Chưa biết công cụ có bật không thì không mời sang.
         () => undefined,
@@ -57,7 +62,10 @@
           commands.navigate({
             page: "feature",
             id,
-            params: new URLSearchParams({ q: query }),
+            params: new URLSearchParams({
+              ...(id === "timeline" && ownerId ? { story: ownerId } : {}),
+              q: query,
+            }),
           })}
       />
     {/each}

@@ -143,6 +143,7 @@ fn commands_take_every_hook_from_the_shared_list() {
         "vault_archive",
         "vault_restore",
         "tl_scene_move",
+        "tl_scenes_move",
         "tl_scene_archive",
         "tl_scene_restore",
         "move_scene_with_hooks",

@@ -196,6 +196,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         timeline::tl_scene_create_from_text,
         timeline::tl_scene_update,
         timeline::tl_scene_move,
+        timeline::tl_scenes_move,
         timeline::tl_scene_archive,
         timeline::tl_scene_restore,
         timeline::tl_arc_create,

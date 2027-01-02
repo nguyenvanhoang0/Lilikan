@@ -115,6 +115,9 @@ ban_thao_moi_lan = { gia_tri = 10, don_vi = "dòng", trang_thai = "thu", nguon =
 ban_thao_doi_moi_luot = { gia_tri = 200, don_vi = "bản", trang_thai = "thu", nguon = "TL 30/12 (P-A97)", mo_ta = "Số bản thảo tối đa của một lượt dời lib_drafts_move; vượt thì input.invalid" }
 nhan_chuong_moi_luot = { gia_tri = 300, don_vi = "Chương", trang_thai = "thu", nguon = "TL 1/1 (P-G61)", mo_ta = "Số Chương tối đa của một lượt đặt nhãn lib_progress_confirm_many; vượt thì input.invalid" }
 
+[timeline]
+canh_doi_moi_luot = { gia_tri = 100, don_vi = "cảnh", trang_thai = "thu", nguon = "TL 31/12 (P-F82)", mo_ta = "Số cảnh tối đa của một lượt dời tl_scenes_move; vượt thì input.invalid" }
+
 [kiem_tra]
 # Ngưỡng của khung Kiểm tra trong lúc viết (P-B98; chủ dự án chốt theo thiết kế 24/12). Đúng bằng ngưỡng câu, đoạn thì chưa báo.
 vi_lap_so_lan = { gia_tri = 3, don_vi = "lần", trang_thai = "chot", nguon = "A1.2 #115, chủ dự án 24/12", mo_ta = "Số lần lặp một từ thì báo, tiếng Việt" }

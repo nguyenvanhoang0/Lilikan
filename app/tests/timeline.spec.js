@@ -609,7 +609,8 @@ test.describe("keyboard and geometry", () => {
       const controls = frame(page).locator(
         "button, input, a, textarea, [role='combobox']",
       );
-      expect(await controls.count()).toBeLessThanOrEqual(20);
+      // 20 của bản thiết kế, thêm ô «Tìm cảnh» và «Thêm cảnh» ở cuối hai nhóm (phiếu P-F82).
+      expect(await controls.count()).toBeLessThanOrEqual(23);
       await expect(page.locator("[data-chapter-map]")).toHaveCount(0);
       await mapBar(page).click();
       await timelineMenu(page).click();
