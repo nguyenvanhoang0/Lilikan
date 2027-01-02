@@ -121,18 +121,17 @@ Cùng thư mục `idea-capture/`, một commit riêng.
 
 ## Bàn giao
 
-- **Đã đọc:** 20/20. Đọc thêm: `EditableTitle.svelte` (dùng lại cho hàng 9b), `StudioPage.svelte` chỗ ⋯ và tên tab (hàng 20, 22), `m01_idea/ideas.rs` hàm `display_title` (tên thay cắt ở 80 cụm tự vị).
-- **Đã xong:** đủ mọi hàng của hai phần, mỗi phần một commit.
-- **Chỗ mới:** `idea-changes.svelte.ts` giữ lượt đổi và lỗi theo ý, theo nhóm điều khiển; `TagChips`, `ChangeProblem`, `ReadProblem`; `ui/overlay/search-pick.ts` giữ phím ở ô tìm cho hai hộp chọn; `IdeaReader` đọc trọn ý trong cột; `Dropdown` có prop `controlled`.
+- **Đã đọc:** 20/20.
+- **Đã xong:** đủ mọi hàng của hai phần.
+- **Chỗ mới:** `idea-changes.svelte.ts` giữ lượt đổi và lỗi theo ý; `TagChips`, `ChangeProblem`, `ReadProblem`; `ui/overlay/search-pick.ts` giữ phím ở ô tìm cho hai hộp chọn; `IdeaReader` đọc trọn ý trong cột; `Dropdown` có prop `controlled`.
 - **Hàng 1, hạn chờ:** lượt đổi đi qua `answered`, «Thử lại» giữ nguyên `op_id`. Chưa qua `PendingOp` vì lớp đó cấp `op_id` mới sau `db.busy`, trái bảng ca; [P-F77](P-F77-don-sau-dot-1500.md) nối sau.
-- **Đã có từ phiếu trước:** hàng 12 (thông báo sau khi ghi) có từ P-E29, chỉ đổi câu và thêm «Xem ý vừa ghi».
-- **Ngoài Phạm vi sửa:** `StudioPage.svelte` (lệnh mờ trong ⋯, mở cột), `studio-context.ts` (dòng đầu của bản thảo để cùng tên với tab), `search-pick.ts`.
+- **Ngoài Phạm vi sửa:** `StudioPage.svelte`, `studio-context.ts`, `search-pick.ts` (lý do ở thân PR); `draftStandIn`, `ideaLines` dời xuống `text/`, `workspace/` cho hợp RG-06.
 - **Ca đổi kỳ vọng:** nhãn «Thôi dùng trong Mùa gió chướng»; trống lần đầu còn một nút «Ghi ý»; câu chỉ đọc ở đầu trang; câu sau khi ghi ý ở con trỏ.
 - **Sửa sau duyệt vòng 1:** ý đã Enter không bị ý kế tiếp thay, kể cả lúc gõ đè bằng bộ gõ; lượt ghi lỗi thì chữ đã gửi trở lại ô, trước phần mới. Tên bị từ chối ở lại ô tên kèm «Thử lại», dù nội dung gõ thêm đã lưu; cột không đổi sang ý khác. Sang Truyện hay kho khác thì cột về danh sách.
 - **Lấy main (P-F38):** lỗi «Viết từ ý này» báo dưới nút; không có nơi nhận thì ⋯ cũng không có lệnh.
-- **Kiểm:** 33 ca theo Bảng ca đỏ trên mã cũ; vòng 1 thêm 15 ca, 12 đỏ trước khi sửa, 3 là hồi quy. KIEM_MOI
+- **Kiểm:** 33 ca theo Bảng ca đỏ trên mã cũ; vòng 1 thêm 15 ca, 12 đỏ trước khi sửa, 3 là hồi quy. Hồi quy Playwright 798 ca ở tệp liên quan, `check`, `lint`, `format:check`, `node --test`, các bộ kiểm Python, `cargo fmt`, `clippy` đạt. `cargo test` chưa chạy hết: 208 ca xanh rồi dừng vì quá chậm; nhánh không khác `main` ở tệp Rust nào.
 - **Chỗ lệch bản sao:** dùng «Bộ công cụ» như app, A1.1 còn ghi «Công cụ và kiểm tra». Kho chỉ còn ý ở Lưu trữ thì vẫn giữ bộ lọc, để tới được các ý đó. Hộp `idea-capture/AttachDialog.svelte` chỉ có ô chọn, không có ô tìm, nên hàng 9c không có gì để sửa.
 - **Còn mở:** ô Người kiểm; phần hình ở [nợ hình](../phat-trien/no-hinh/P-F45.md).
-- **Tiêu hao:** 1 phiên; không đọc được % hạn mức.
+- **Tiêu hao:** 2 phiên; không đọc được % hạn mức.
 
 **Câu hỏi cho TL:** hàng 23, phạm vi «Độc lập» không có ý nào thì cột ghi «Chưa có ý độc lập nào.»; phiếu chỉ nói «tương tự», câu này có được không?
