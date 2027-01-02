@@ -238,6 +238,11 @@ fn requests(f: &Shelf) -> Vec<(&'static str, WhenStored, Value)> {
             Refuses,
             json!({"scope_id":s,"text":"Lão Lục"}),
         ),
+        (
+            "wiki_profile_search",
+            Refuses,
+            json!({"scope_id":s,"text":"Lão Lục"}),
+        ),
         ("wiki_tag_list", Reads, json!({"scope_id":s})),
         ("wiki_definition_list", Refuses, json!({"scope_id":s})),
         (

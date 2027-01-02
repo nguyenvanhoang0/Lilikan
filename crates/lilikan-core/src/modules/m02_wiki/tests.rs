@@ -23,6 +23,7 @@ mod migration;
 mod placement;
 mod profile;
 mod read_model;
+mod search;
 mod section;
 mod section_body;
 mod summary;

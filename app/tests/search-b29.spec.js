@@ -140,6 +140,26 @@ async function start(page, scenario = "khop", beside = false) {
                 chapter_id: args.req.doc_id,
                 title: args.req.doc_id === docId ? "Mốc cũ" : "Bên cạnh",
               };
+            case "cfg_scope_get":
+              return {
+                features: {
+                  m01_idea: { value: true },
+                  m02_wiki: { value: window.wikiOff !== true },
+                },
+              };
+            case "wiki_profile_list":
+              return {
+                items: [],
+                total: 0,
+                types: [
+                  { code: "character", name: "Nhân vật", hidden: false },
+                  { code: "u_guild", name: "Bang hội", hidden: false },
+                  { code: "term", name: "Thuật ngữ", hidden: true },
+                ],
+              };
+            case "wiki_profile_search":
+              if (window.wikiFails) throw new Error("wiki search failed");
+              return window.wikiFound ?? { items: [], total: 0 };
             case "search_status":
               return scenario === "updating" && !window.searchIndexReady
                 ? { ...status, updating: true }
@@ -1062,7 +1082,100 @@ test("R1 finds independent Library drafts without a Chapter denominator", async 
     kind: "context",
     context_id: libraryContext,
   });
-  await expect(page.getByText(/Hồ sơ Wiki/)).toHaveCount(0);
+  await expect(
+    page.getByText("Hồ sơ Wiki · không áp ở Thư viện"),
+  ).toBeVisible();
+  expect(
+    (await calls(page, "wiki_profile_search")).map(({ req }) => req.scope_id),
+  ).not.toContain("library");
+});
+
+// Nghiệm thu P-K19 ca 8: nhóm «Hồ sơ Wiki» trên dữ liệu của lõi.
+const wikiMatch = (rest) => ({
+  profile_id: id(70),
+  title: "Ông Sáu",
+  types: ["u_guild"],
+  summary: "Người giữ bến",
+  other_names: [{ text: "chú Sáu", merged: false }],
+  place: { kind: "title" },
+  hidden: false,
+  excerpt: "Ông Sáu",
+  match_utf16: [0, 7],
+  ...rest,
+});
+
+test("P-K19 lists the profiles of the core and opens one", async ({ page }) => {
+  await start(page);
+  await page.evaluate(
+    (items) => (window.wikiFound = { items, total: 23 }),
+    [
+      wikiMatch({}),
+      wikiMatch({
+        profile_id: id(71),
+        title: "Hạnh",
+        types: ["character"],
+        place: { kind: "field", name: "Người thân" },
+        hidden: true,
+        excerpt: "Cháu ông Sáu.",
+        match_utf16: [5, 12],
+      }),
+    ],
+  );
+  await search(page);
+  const list = page.getByRole("region", { name: "Kết quả tìm", exact: true });
+  const wiki = list
+    .locator("[data-search-result]")
+    .filter({ hasText: "Hồ sơ Wiki" });
+  await expect(wiki).toHaveCount(2);
+  await expect(wiki.first()).toContainText("khớp tên");
+  await expect(wiki.first()).toContainText("Bang hội");
+  await expect(wiki.first().locator("strong mark")).toHaveText("Ông Sáu");
+  await expect(wiki.last()).toContainText("khớp nội dung");
+  await expect(wiki.last()).toContainText("mục ẩn");
+  await expect(wiki.last()).toContainText("Người thân:");
+  await expect(wiki.last().locator(".excerpt mark")).toHaveText("ông Sáu");
+  await expect(
+    list.getByRole("button", { name: "Hồ sơ Wiki", exact: true }),
+  ).toContainText("2 trong 23 hồ sơ");
+  expect((await calls(page, "wiki_profile_search")).at(-1).req).toEqual({
+    scope_id: storyId,
+    text: "ông Sáu",
+    types: [],
+    limit: 20,
+  });
+  await page.getByRole("button", { name: "Tìm không dấu «ong Sau»" }).click();
+  await expect
+    .poll(
+      async () => (await calls(page, "wiki_profile_search")).at(-1).req.text,
+    )
+    .toBe("ong Sau");
+
+  await wiki.last().click();
+  // Chờ P-G08: lõi chưa tìm theo bí danh nên chưa mời.
+  await expect(
+    preview(page).getByRole("button", { name: /Tìm chỗ nhắc/ }),
+  ).toHaveCount(0);
+  await expect(preview(page)).toContainText("Cháu ông Sáu.");
+  await preview(page).getByRole("button", { name: "Mở hồ sơ" }).click();
+  await expect(page).toHaveURL(new RegExp(`#/p/wiki-profile\\?id=${id(71)}$`));
+});
+
+test("P-K19 keeps the chapters when Wiki is off or fails", async ({ page }) => {
+  await start(page);
+  await page.evaluate(() => (window.wikiOff = true));
+  await search(page);
+  const segments = page.getByText(/Chương và bản thảo|120 đoạn/).first();
+  await expect(segments).toBeVisible();
+  await expect(page.getByText(/^\s*Hồ sơ Wiki ·/)).toHaveCount(0);
+  expect(await calls(page, "wiki_profile_search")).toEqual([]);
+
+  await page.evaluate(() => {
+    window.wikiOff = false;
+    window.wikiFails = true;
+  });
+  await queryBox(page).fill("bến Gió");
+  await expect(page.getByText("Hồ sơ Wiki · chưa tìm được")).toBeVisible();
+  await expect(segments).toBeVisible();
 });
 
 test("R2 searches the current independent draft before offering the Library scope", async ({

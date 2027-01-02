@@ -1,5 +1,4 @@
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
-import { foldVi } from "../text/fold-vi";
 import type { ContextId } from "../types/gen/ContextId";
 import type { DocId } from "../types/gen/DocId";
 import type { StoryId } from "../types/gen/StoryId";
@@ -17,7 +16,6 @@ import type {
   ScopeChapter,
   ScopeOption,
   TargetResult,
-  WikiProfile,
   WikiType,
 } from "./search";
 import {
@@ -27,6 +25,7 @@ import {
   withStoryScopes,
 } from "./search";
 import { phraseRange } from "./search-matches";
+import { searchProfiles, type SearchedProfile } from "./sample-wiki-search";
 
 const sampleStory = SAMPLE_WORKSPACE.stories[0];
 const libraryContext = SAMPLE_WORKSPACE.library_context_id;
@@ -167,28 +166,33 @@ function crowdedDocs(size: string | null): SampleDoc[] | null {
   });
 }
 
-const profiles: WikiProfile[] = [
-  {
-    id: sampleId(2751),
-    title: "Ông Sáu",
-    summary: "Người giữ bến đò ở Bến Gió.",
-    typeCode: "character",
-    aliases: ["chú Sáu", "ông lái đò"],
-  },
-  {
-    id: sampleId(2752),
-    title: "Bến Gió",
-    summary: "Bến đò ở hạ lưu.",
-    typeCode: "place",
-    aliases: [],
-  },
-  {
-    id: sampleId(2753),
-    title: "Bộ pháp qua sông",
-    summary: "Bộ pháp được truyền ở Bến Gió.",
-    typeCode: sampleId(2754),
-    aliases: [],
-  },
+const profile = (
+  number: number,
+  title: string,
+  summary: string,
+  type: string,
+  aliases: readonly string[] = [],
+): SearchedProfile => ({
+  id: sampleId(number),
+  title,
+  summary,
+  type_codes: [type],
+  other_names: aliases.map((text) => ({ text, merged: false })),
+  sections: [],
+});
+
+const profiles = [
+  profile(2751, "Ông Sáu", "Người giữ bến đò ở Bến Gió.", "character", [
+    "chú Sáu",
+    "ông lái đò",
+  ]),
+  profile(2752, "Bến Gió", "Bến đò ở hạ lưu.", "place"),
+  profile(
+    2753,
+    "Bộ pháp qua sông",
+    "Bộ pháp được truyền ở Bến Gió.",
+    sampleId(2754),
+  ),
 ];
 
 const typeCatalog: WikiType[] = [
@@ -438,32 +442,10 @@ export function sampleSearchCommands(params: URLSearchParams): SearchCommands {
     searchQuery(req) {
       return Promise.resolve(searchDrafts(docs, req, req));
     },
-    findByName(req) {
-      const relevant =
-        req.scope_id === sampleStory.story_id
-          ? profiles.filter(
-              ({ typeCode }) =>
-                !req.types.length || req.types.includes(typeCode),
-            )
-          : [];
-      const needle = foldVi(req.text.trim());
-      const names = relevant.flatMap(({ title, aliases, id }) =>
-        [title, ...aliases, ...aliases].flatMap((name, index) => {
-          if (foldVi(name) !== needle) return [];
-          return [
-            {
-              profile_id: id,
-              matched_text: name,
-              role: index === 0 ? ("primary" as const) : ("alias" as const),
-              exact: name.toLowerCase() === req.text.toLowerCase(),
-            },
-          ];
-        }),
-      );
-      return Promise.resolve({
-        names: names.slice(0, req.limit),
-        profiles: relevant,
-      });
+    searchesAliases: true,
+    findProfiles(req) {
+      const known = req.scope_id === sampleStory.story_id ? profiles : [];
+      return Promise.resolve(searchProfiles(known, req, () => []));
     },
     wikiTypes() {
       return Promise.resolve(typeCatalog);

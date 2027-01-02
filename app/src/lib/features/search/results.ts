@@ -1,13 +1,12 @@
 import type {
+  AliasProfile,
   DocResult,
   DraftResults,
   MatchMode,
   ScopeChapter,
-  WikiNameMatch,
-  WikiProfile,
-  WikiResults,
 } from "../../bridge/search";
 import { foldVi } from "../../text/fold-vi";
+import type { WikiProfileMatch } from "../../types/gen/WikiProfileMatch";
 import type { ScopeChoice } from "./scopes";
 
 export const LEVELS = ["basic", "advanced"] as const;
@@ -28,7 +27,7 @@ export type Filters = Partial<Record<Condition, string[]>>;
 
 export interface SearchPreferences {
   query: string;
-  aliasProfile: WikiProfile | null;
+  aliasProfile: AliasProfile | null;
   scope: ScopeChoice;
   preferCurrentDraft: boolean;
   override: MatchMode | null;
@@ -61,8 +60,7 @@ interface RowBase {
 
 export interface WikiRow extends RowBase {
   kind: "wiki";
-  profile: WikiProfile;
-  name: WikiNameMatch;
+  match: WikiProfileMatch;
 }
 
 export interface DocRow extends RowBase {
@@ -93,29 +91,13 @@ export function segmentNumber(key: string): number | null {
   return Number.isSafeInteger(index + 1) ? index + 1 : null;
 }
 
-export function groupWiki({ names, profiles }: WikiResults): WikiRow[] {
-  const byId = new Map(profiles.map((profile) => [profile.id, profile]));
-  const grouped = new Map<string, WikiRow>();
-  for (const name of names) {
-    const profile = byId.get(name.profile_id);
-    if (!profile) continue;
-    const previous = grouped.get(profile.id)?.name;
-    if (
-      previous &&
-      ((previous.exact && !name.exact) ||
-        (previous.exact === name.exact && previous.role === "primary"))
-    )
-      continue;
-    grouped.set(profile.id, {
-      kind: "wiki",
-      key: profile.id,
-      title: profile.title,
-      profile,
-      name,
-    });
-  }
-  return [...grouped.values()];
-}
+export const wikiRows = (items: readonly WikiProfileMatch[]): WikiRow[] =>
+  items.map((match) => ({
+    kind: "wiki",
+    key: match.profile_id,
+    title: match.title,
+    match,
+  }));
 
 export function docTitle({ hit }: DocResult): string {
   return hit.chapter_title ?? hit.title ?? "";
@@ -286,8 +268,10 @@ export function densityVolumes(bars: DensityBar[]): DensityVolume[] {
   return groups;
 }
 
-// Chỗ khớp trong tên hồ sơ; khớp bằng bí danh thì không tô tên.
-export function nameRange({ title, name }: WikiRow): [number, number] | null {
-  const start = name.role === "primary" ? title.indexOf(name.matched_text) : -1;
-  return start < 0 ? null : [start, start + name.matched_text.length];
-}
+// Chỗ khớp trong tên hồ sơ; khớp bằng tên khác hay nội dung thì không tô tên.
+export const nameRange = ({ match }: WikiRow): [number, number] | null =>
+  match.place.kind === "title" ? match.match_utf16 : null;
+
+// Khớp tên khác vẫn là khớp tên: mẩu chữ là cả tên đó.
+export const matchesName = ({ match: { place } }: WikiRow): boolean =>
+  place.kind === "title" || place.kind === "other_name";
