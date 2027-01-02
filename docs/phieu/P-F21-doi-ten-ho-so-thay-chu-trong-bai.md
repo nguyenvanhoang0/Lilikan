@@ -80,8 +80,8 @@ Tới Chương 30, đổi «Ông Sáu» thành «Ông Tám». Hộp đổi tên 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -96,4 +96,20 @@ Tự xác nhận tên.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 10/10 mục phiếu, 12/12 bước bắt đầu, ma-rust, ma-ts, mô phỏng #1713, #1723. Đọc thêm: `anchor/scan.rs`, `scan/edit.rs`, `text_links.rs`, `citations/reader.rs`, `StudioPage.svelte`, `DocPane.svelte`, `edit-handover.ts` (khép phiên trước khi ghi), `sqlite/README.md` (tên bảng theo máy).
+- **Đã xong** Mọi ca của Bảng ca. Bảng «ca → bộ thử» ở thân PR.
+- **Cách làm** `n3_editor/prose.rs` đọc, thay và lưu văn xuôi qua đúng `write_doc`. `m02_wiki/rename.rs` chạy một giao dịch: tên, chữ, liên kết, nhật ký `local_wiki_rename_ops`. M2 biết chỗ nào đổi nên tự đặt lại neo của mình (cả nguồn trích chứa tên); neo của phần khác do N3 dò. Khôi phục bản trước lượt thay: lượt dò thử thêm chữ của các lần gắn trước, không chỉ lần liền trước.
+- **Ca 5** Soạn thảo đóng khi sang trang hồ sơ, nên ca này xảy ra ở nút Hoàn tác của thông báo. `outside-write.ts`: lưu, khép phiên, ghi, rồi mở lại bản mới với con trỏ đúng chữ. Chưa lưu được thì chưa ghi gì.
+- **Ca 10** __SODO__
+- **Chỗ lệch bản sao** (A20 mục 2): bỏ «Cách đổi › Đổi tên từ mốc» và dòng đường dẫn (hộp P-E05 vốn không có); mỗi chỗ thêm ô chọn, mỗi Chương một đầu đề (Mục tiêu đòi bỏ chọn từng chỗ); thêm phần «Không thay» và câu bản chính (ca 3, 6, 7, 7b); «bí danh» ghi là «tên khác» như các hộp khác; «Xem trước lại» tự chạy khi bài đã đổi.
+- **Kỳ vọng đổi** `wiki-write.spec.js`: bỏ ca «gỡ tên khác lỗi khi hoàn tác» vì nay là một lượt ở lõi; menu «Đổi tên…» kèm lý do khi kho chỉ đọc.
+- **Ngoài phạm vi** Mục lục đọc của P-K40 đổi số dòng cuối của `body.rs` (phien-code.md §3).
+- **Kiểm** __KIEM__
+- **Còn mở** Người kiểm trên Windows. Phần hình: [nợ hình](../phat-trien/no-hinh/P-F21.md).
+- **Tiêu hao** 1 phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL** (đã chọn cách hẹp)
+
+1. Phiếu ghi bảng `wiki_rename_ops`, đóng gói `may`. `sqlite/README.md` buộc bảng theo máy mang `local_`, nên tên là `local_wiki_rename_ops`. Giữ vậy được không?
+2. Nhật ký đổi tên chưa có hạn giữ: mỗi lượt một hàng, 5.000 chỗ khoảng 1 MB. Có cần dọn theo ngày như lượt gộp không?
+3. Ở Truyện mà bản chính tự theo bản vừa viết, lượt thay làm bản đang viết thành bản chính, như khi gõ. Có chấp nhận không?
