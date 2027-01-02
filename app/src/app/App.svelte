@@ -621,8 +621,7 @@
     helpOpen = false;
   });
   const readVersion = () => commands.vaultAppInfoGet({});
-  const readFailures = async () =>
-    (await commands.cfgDiagReportGet({})).failures;
+  const readFailures = () => commands.cfgDiagReportGet({});
   // Điểm Viết tiếp lúc khởi động, chỉ dùng cho lần mở Studio đầu tiên.
   let startupResume = $state<StartupResume | null>(null);
   // Điểm của lượt bấm thẻ Viết tiếp, chờ địa chỉ đổi sang Soạn thảo.

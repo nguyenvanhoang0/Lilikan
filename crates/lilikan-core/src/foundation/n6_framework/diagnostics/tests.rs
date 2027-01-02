@@ -25,12 +25,16 @@ impl Drop for TempDir {
 }
 
 pub(super) fn recorder(directory: &Path) -> Recorder {
+    recorder_of(directory, "0.1.0")
+}
+
+fn recorder_of(directory: &Path, app_version: &'static str) -> Recorder {
     Recorder::open(
         directory,
         Instant::now(),
         true,
         RunKind::Cold,
-        "0.1.0",
+        app_version,
         NonZeroUsize::new(8).unwrap(),
         |_| {},
     )
@@ -1050,6 +1054,79 @@ fn failure_lines_list_recent_failures_only() {
     let after_retention = utc_now_ms() + 15 * 24 * 3_600_000;
     assert_eq!(
         super::storage::failure_lines(&dir.0, after_retention).unwrap(),
+        []
+    );
+}
+
+// Nghiệm thu P-U02 ca 2b, 7: lần giao diện sập, treo, không dựng được có dòng; tùy chọn của WebView2, ghi mỗi lần mở
+// app, thì không, nên câu «chưa lần nào sập» còn nguyên. Mã lạ không lọt ra chữ được chép.
+#[test]
+fn ui_recovery_lines_skip_the_crash_report_option() {
+    let dir = TempDir::new();
+    let recorder = recorder(&dir.0);
+    let reporter = recorder.sample_reporter();
+    reporter.crash_report_option_rejected();
+    recorder.shutdown();
+    assert_eq!(failure_lines(&dir.0).unwrap(), []);
+    let conn = database(&dir);
+    for code in UiRecovery::CODES.iter().chain(&["C:\\Truyện của Lan"]) {
+        conn.execute(
+            "INSERT INTO diag_samples (sample_kind, sample_id, event_schema_version, metric_rule_version,
+                                       result_code, recorded_utc_ms)
+             VALUES ('ui_recovery', randomblob(16), 1, 1, ?1, ?2)",
+            rusqlite::params![code, utc_now_ms()],
+        )
+        .unwrap();
+    }
+    let lines = failure_lines(&dir.0).unwrap();
+    let mut found: Vec<_> = lines.iter().map(|line| line.code.as_str()).collect();
+    let mut expected = UiRecovery::CODES.to_vec();
+    found.sort_unstable();
+    expected.sort_unstable();
+    assert_eq!(found, expected);
+}
+
+// Nghiệm thu P-U02 ca 3, 3b, 4: lượt trước bị tắt ngang có một dòng mang giờ bắt đầu, kể cả khi lượt sau đã là bản mới;
+// đóng êm và lượt đang chạy thì không.
+#[test]
+fn abnormal_runs_skip_clean_and_current_ones() {
+    let dir = TempDir::new();
+    assert_eq!(abnormal_runs(&dir.0).unwrap(), []);
+    let open = |version| recorder_of(&dir.0, version);
+    let finish = |recorder: Recorder, outcome| {
+        recorder.finish(outcome);
+        recorder.shutdown();
+    };
+    open("1").shutdown(); // tắt ngang
+    finish(open("1"), RunOutcome::Clean);
+    finish(open("1"), RunOutcome::ForcedClose);
+    finish(open("1"), RunOutcome::Crash);
+    open("1").shutdown(); // tắt ngang, rồi tác giả cài bản 2
+    open("2").shutdown(); // lượt đang chạy, chưa có kết cục
+
+    let runs = abnormal_runs(&dir.0).unwrap();
+    let found: Vec<_> = runs.iter().map(|run| run.outcome).collect();
+    assert_eq!(
+        found,
+        [
+            RunOutcome::Unknown,
+            RunOutcome::ForcedClose,
+            RunOutcome::Crash,
+            RunOutcome::Unknown
+        ]
+    );
+    let starts: Vec<i64> = database(&dir)
+        .prepare("SELECT started_utc_ms FROM diag_runs ORDER BY rowid")
+        .unwrap()
+        .query_map([], |row| row.get(0))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    let reported: Vec<_> = runs.iter().map(|run| run.started_utc_ms).collect();
+    assert_eq!(reported, [starts[0], starts[2], starts[3], starts[4]]);
+    let after_retention = utc_now_ms() + 15 * 24 * 3_600_000;
+    assert_eq!(
+        super::storage::abnormal_runs(&dir.0, after_retention).unwrap(),
         []
     );
 }

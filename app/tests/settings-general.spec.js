@@ -629,7 +629,7 @@ for (const embedded of [true, false]) {
   });
 }
 
-test("P-F88 the error report writes each failure as one readable line (20)", async ({
+test("P-F88, P-U02 the error report writes each failure, crash and broken run as one readable line", async ({
   page,
 }) => {
   await page.goto("/");
@@ -642,25 +642,44 @@ test("P-F88 the error report writes each failure as one readable line (20)", asy
       duration_ms,
       recorded_utc_ms: new Date(2026, ...at).getTime(),
     });
+    const run = (outcome, ...at) => ({
+      outcome,
+      started_utc_ms: new Date(2026, ...at).getTime(),
+    });
+    const failures = [
+      line("save_recovered", "db.disk_full", 40_200, 11, 30, 21, 40),
+      line("save_unrecovered", "db.busy", 185_000, 11, 30, 23, 5),
+      line("backup_failed", "io.disk_full", 90, 11, 31, 0, 7),
+      line("ui_recovery", "crash_reload", 0, 11, 31, 0, 30),
+      line("ui_recovery", "unresponsive_reload", 0, 11, 31, 1, 2),
+      line("ui_recovery", "startup_failed", 0, 11, 31, 1, 5),
+      line("restore_failed", "io.unreadable", 2_000, 11, 31, 8, 0),
+    ];
+    const runs = [
+      run("unknown", 11, 30, 8, 10),
+      run("forced_close", 11, 30, 22, 0),
+      run("crash", 11, 31, 0, 20),
+    ];
     return [
-      [
-        line("save_recovered", "db.disk_full", 40_200, 11, 30, 21, 40),
-        line("save_unrecovered", "db.busy", 185_000, 11, 30, 23, 5),
-        line("backup_failed", "io.disk_full", 90, 11, 31, 0, 7),
-        line("restore_failed", "io.unreadable", 2_000, 11, 31, 8, 0),
-      ],
-      [],
-    ].map((failures) => failureReport("Lilikan 0.3.0", failures));
+      { failures, runs },
+      { failures: [], runs: [] },
+    ].map((found) => failureReport("Lilikan 0.3.0", found));
   });
   expect(report.split("\n")).toEqual([
     "Lilikan 0.3.0",
+    "30/12 · lượt mở lúc 08:10: app đóng không bình thường, chưa rõ vì sao",
     "30/12 21:40 · chưa lưu được 40 giây rồi hết · db.disk_full",
+    "30/12 · lượt mở lúc 22:00: app đóng khi giao diện không phản hồi",
     "30/12 23:05 · chưa lưu được 3 phút, chưa hết khi đóng kho · db.busy",
     "31/12 00:07 · sao lưu lỗi sau chưa tới 1 giây · io.disk_full",
+    "31/12 · lượt mở lúc 00:20: giao diện lỗi lặp lại, đã thoát app",
+    "31/12 00:30 · giao diện sập, đã mở lại",
+    "31/12 01:02 · giao diện không phản hồi, đã mở lại",
+    "31/12 01:05 · giao diện không dựng được",
     "31/12 08:00 · phục hồi lỗi sau 2 giây · io.unreadable",
   ]);
   expect(clean.split("\n")).toEqual([
     "Lilikan 0.3.0",
-    "Chưa có lần lưu, sao lưu hay phục hồi nào lỗi trong 14 ngày qua.",
+    "Chưa có lần lưu, sao lưu, phục hồi nào lỗi, và app chưa lần nào sập, trong 14 ngày qua.",
   ]);
 });

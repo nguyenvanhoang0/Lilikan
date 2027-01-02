@@ -56,7 +56,7 @@ codes! {
 
 codes! {
     /// Kết cục chỉ ghi khi có tín hiệu đáng tin cậy.
-    #[derive(Clone, Copy, Debug, Deserialize, Serialize, TS)]
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, TS)]
     #[ts(export)]
     RunOutcome {
         Clean => "clean",
@@ -78,15 +78,15 @@ pub fn previous_run_outcome(directory: &Path) -> Result<Option<RunOutcome>, AppE
     storage::previous_run_outcome(directory)
 }
 
-/// Một lần lưu, sao lưu hay phục hồi không xong mà máy này đã ghi. Chỉ có mã và giờ, không có tên, chữ của
-/// truyện hay đường dẫn, để tác giả gửi đi được (P-F88, ca 20).
+/// Một lần lưu, sao lưu, phục hồi không xong, hay giao diện phải mở lại, mà máy này đã ghi. Chỉ có mã và giờ,
+/// không có tên, chữ của truyện hay đường dẫn, để tác giả gửi đi được (P-F88, ca 20; P-U02).
 #[derive(Debug, PartialEq, Eq, Serialize, TS)]
 #[ts(export)]
 pub struct DiagFailureLine {
     pub kind: SampleKind,
-    /// Mã ở `loi.toml`.
+    /// Mã ở `loi.toml`; loại `ui_recovery` thì là mã `ui_recovery_result` ở `danh_muc_ma.toml`.
     pub code: String,
-    /// Từ lúc bắt đầu tới lúc hết hoặc tới lượt lỗi cuối.
+    /// Từ lúc bắt đầu tới lúc hết hoặc tới lượt lỗi cuối; `ui_recovery` không đo nên là 0.
     #[ts(type = "number")]
     pub duration_ms: i64,
     #[ts(type = "number")]
@@ -97,6 +97,21 @@ pub struct DiagFailureLine {
 /// chưa ghi dòng nào.
 pub fn failure_lines(directory: &Path) -> Result<Vec<DiagFailureLine>, AppError> {
     storage::failure_lines(directory, utc_now_ms())
+}
+
+/// Một lượt mở app không đóng êm (P-U02). Chỉ biết giờ bắt đầu, không biết app tắt lúc nào.
+#[derive(Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct DiagRunLine {
+    pub outcome: RunOutcome,
+    #[ts(type = "number")]
+    pub started_utc_ms: i64,
+}
+
+/// Các lượt mở không đóng êm còn trong hạn giữ `giu_chan_doan`, cũ trước. Lượt đang chạy
+/// chưa có kết cục nên không kể.
+pub fn abnormal_runs(directory: &Path) -> Result<Vec<DiagRunLine>, AppError> {
+    storage::abnormal_runs(directory, utc_now_ms())
 }
 
 codes! {
@@ -156,13 +171,15 @@ codes! {
 }
 
 codes! {
-    /// Lý do giao diện phải tự mở lại hoặc phải hiện màn báo (P-G42).
-    #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+    /// Lý do giao diện phải mở lại hoặc phải hiện màn báo (P-G42).
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
     UiRecovery {
         /// Trang không dựng được và đang hiện màn báo.
         StartupFailed => "startup_failed",
         /// Trang treo quá hạn nên adapter tự tải lại.
         UnresponsiveReload => "unresponsive_reload",
+        /// Tiến trình của trang sập nên trang được mở lại (P-U02).
+        CrashReload => "crash_reload",
     }
 }
 
@@ -293,7 +310,7 @@ impl SampleReporter {
         self.send(kind, known_code(code), Some(elapsed), utc_ms);
     }
 
-    /// Ghi một lượt adapter tự mở lại giao diện (P-G42).
+    /// Ghi một lượt giao diện phải mở lại (P-G42, P-U02).
     pub fn ui_recovery(&self, reason: UiRecovery) {
         self.send(SampleKind::UiRecovery, reason.code(), None, utc_now_ms());
     }

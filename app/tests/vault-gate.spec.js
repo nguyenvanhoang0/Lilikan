@@ -172,6 +172,7 @@ async function start(
                     recorded_utc_ms: new Date(2026, 11, 31, 8, 0).getTime(),
                   },
                 ],
+                runs: [],
               };
             case "vault_app_info_get":
               return {

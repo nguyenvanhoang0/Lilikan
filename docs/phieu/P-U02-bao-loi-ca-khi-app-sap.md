@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U02`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U02`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/window_recovery.rs` | dòng 270–310 | 270–310 | 104 |
+| 1 | `src-tauri/src/window_recovery.rs` | dòng 270–310 | 270–310 | 101 |
 | 2 | `src-tauri/src/state.rs` | dòng 440–470 | 440–470 | 67 |
-| 3 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 1–80 | 1–80 | 280 |
+| 3 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 1–80 | 1–80 | 282 |
 
 ## Mục tiêu
 
@@ -51,13 +51,13 @@ Màn trắng rồi app tự mở lại, mất câu cuối. Vào Trợ giúp, b�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2, 3 đỏ trước khi sửa.
+- [x] Mọi ca của Bảng ca; ca 1, 2, 3 đỏ trước khi sửa.
 - [ ] **Người kiểm:** trên bản cài Windows, làm sập tiến trình giao diện rồi chép báo lỗi; tắt máy khi app đang mở rồi chép lại.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -67,4 +67,25 @@ Màn trắng rồi app tự mở lại, mất câu cuối. Vào Trợ giúp, b�
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Một phiên. Đã đọc 3/3. Đọc thêm: `windows.rs`, `hang.rs`, `webview.rs`, `diagnostics/storage.rs`, `windows/installer.nsi` (ca 3b), mã nguồn `tao` (tin tắt máy).
+
+**Đã làm → bộ thử**
+
+- **1, 2:** mỗi lần treo hay sập giữ một dấu trong `WebviewRecovery`, lượt mở lại kế tiếp lấy ra và ghi **sau** khi đã gọi mở lại. Mã mới `crash_reload` ở `ui_recovery_result`. Lần thứ ba mà tác giả bấm «Mở lại một lần nữa» cũng có dòng; dựng cửa sổ thay không được thì không tính là lần sập nữa. `tests/failure_report.rs`.
+- **2b, 5, 7:** chỉ ba mã của `ui_recovery_result` ra dòng, `contract.version` và mã lạ thì không. Câu trên màn lấy đúng câu được chép. `ui_recovery_lines_skip_the_crash_report_option`, `help`, `settings-general`.
+- **3, 4:** `cfg_diag_report_get` trả thêm `runs`: kết cục và giờ bắt đầu, trừ đóng êm và lượt đang chạy. Dòng có ngày ở đầu như các dòng khác: «30/12 · lượt mở lúc 08:10: app đóng không bình thường, chưa rõ vì sao». `abnormal_runs_*`.
+- **3b:** cửa sổ chính nghe tin Windows sắp tắt và ghi `clean` ngay, trước khi đóng kho, chờ tối đa `cho_ghi_ket_cuc_toi_da`. Lượt tắt bị app khác hủy thì không ghi. Cập nhật app: bộ cài của mình không tắt app mà chờ tác giả đóng, nên không có dòng nào (`installer.rs` đã giữ).
+- **6:** P-F88 không gom thêm: mỗi đợt một dòng, cũ trước.
+
+**Ca đỏ:** sáu ca của `failure_report.rs` đỏ khi trả phần adapter về cách làm cũ.
+
+**Ngoài Phạm vi sửa:** `lenh_nen_v0.toml` (mô tả lệnh), `App.svelte`, `VaultHelp.svelte`, `sample-commands.ts` (kiểu trả về đổi), `no-hinh/P-U02.md`.
+
+**Chưa kiểm được ở đây:** Windows thật. Mã Windows chỉ qua clippy biên dịch chéo; việc NWG nhận đúng tin tắt máy do ô Người kiểm xem.
+
+**Câu hỏi cho TL**
+
+1. Hộp «không phản hồi» mà tác giả tự bấm «Mở lại giao diện» (P-B17) vẫn không có dòng, vì ca 1 chỉ nói app tự mở lại. Có cần ghi không?
+2. Chữ cho ca 4 phiếu không nêu; đang dùng «giao diện lỗi lặp lại, đã thoát app» và «app đóng khi giao diện không phản hồi».
+
+**Tiêu hao:** một phiên; không đo được % hạn mức. Hình: `no-hinh/P-U02.md`.

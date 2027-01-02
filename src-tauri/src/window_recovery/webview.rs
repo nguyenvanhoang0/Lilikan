@@ -1,5 +1,6 @@
 //! Chọn lượt tải lại, dựng lại cửa sổ hoặc hộp sự cố theo số lần lỗi trong tiến trình (P-B16, P-G51).
 
+use lilikan_core::foundation::n6_framework::diagnostics::UiRecovery;
 use tauri::Url;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -16,6 +17,8 @@ pub(super) struct WebviewRecovery {
     /// Trang kẹt không nhận `Reload()`, nên chỉ cửa sổ mới cứu được (P-G51).
     stuck: bool,
     dialog_open: bool,
+    /// Lần sập hay treo chưa thành một dòng ở báo lỗi, vì trang chưa được mở lại (P-U02).
+    unreported: Option<UiRecovery>,
     pub(super) replacing: bool,
     /// Trang mở ở cửa sổ thay; trống là trang đầu.
     pub(super) page: Option<Url>,
@@ -30,6 +33,10 @@ impl WebviewRecovery {
         browser_exited: bool,
         automatic_reloads: u32,
     ) -> Option<Action> {
+        // Lượt thay cửa sổ trước không xong thì đây vẫn là lần sập cũ, đã có dòng.
+        if !self.browser_exited && !self.keep_alive() {
+            self.unreported = Some(UiRecovery::CrashReload);
+        }
         self.browser_exited |= browser_exited;
         self.recover(automatic_reloads)
     }
@@ -37,7 +44,15 @@ impl WebviewRecovery {
     /// Trang treo: cùng bộ đếm với sập, nhưng thay cửa sổ.
     pub(super) fn hung(&mut self, automatic_reloads: u32) -> Option<Action> {
         self.stuck = true;
+        if !self.keep_alive() {
+            self.unreported = Some(UiRecovery::UnresponsiveReload);
+        }
         self.recover(automatic_reloads)
+    }
+
+    /// Dòng báo lỗi của lượt mở lại sắp chạy, mỗi lần sập hay treo đúng một lần.
+    pub(super) fn take_unreported(&mut self) -> Option<UiRecovery> {
+        self.unreported.take()
     }
 
     /// Tác giả tự bấm mở lại khi trang im: thay cửa sổ mà không tiêu lượt tự mở lại (P-B17).

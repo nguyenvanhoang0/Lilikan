@@ -110,6 +110,9 @@ pub(crate) use package_jobs::finish;
 // Lưu, sao lưu, phục hồi lỗi để lại một dòng chẩn đoán (P-G41).
 mod save_outages;
 
+// Chữ để chép khi báo lỗi có cả lần app sập, treo, tắt đột ngột (P-U02).
+mod failure_report;
+
 #[cfg(windows)]
 mod reopen;
 

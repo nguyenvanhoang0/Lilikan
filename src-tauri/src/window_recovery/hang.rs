@@ -15,7 +15,6 @@ use super::{
     activation::{ACKNOWLEDGEMENT, QUERY, READY},
     perform_webview_action, webview,
 };
-use crate::state::AppState;
 
 /// Một câu hỏi đã gửi và lúc phải xem lại.
 #[derive(Clone, Copy, Debug)]
@@ -166,12 +165,7 @@ fn check<R: Runtime>(
     });
     match step {
         Some(Step::Ask(question)) => ask(app, question, perform),
-        Some(Step::Recover(action)) => {
-            if !matches!(action, webview::Action::Dialog) {
-                app.state::<AppState>().report_unresponsive_reload();
-            }
-            perform_webview_action(app, action, perform);
-        }
+        Some(Step::Recover(action)) => perform_webview_action(app, action, perform),
         None => {}
     }
 }

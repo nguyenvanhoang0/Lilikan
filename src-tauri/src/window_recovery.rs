@@ -95,6 +95,9 @@ struct Lifecycle {
     next_close: u32,
     close: Option<CloseAttempt>,
     exiting: bool,
+    /// Windows đã báo sắp tắt máy, khởi động lại hay đăng xuất (P-U02).
+    #[cfg(any(test, windows))]
+    session_ending: bool,
     reloaded: u32,
     #[cfg(any(test, windows))]
     webview: webview::WebviewRecovery,
@@ -326,6 +329,14 @@ pub(crate) fn finish_replacement<R: Runtime>(app: &AppHandle<R>) {
     state.webview.replacement_finished(true);
 }
 
+/// Báo không dựng được cửa sổ thay, cho bộ thử không dựng WebView2.
+#[cfg(test)]
+pub(crate) fn fail_replacement<R: Runtime>(app: &AppHandle<R>) {
+    let recovery = app.state::<WindowRecovery>();
+    let mut state = recovery.lifecycle.lock().unwrap();
+    state.webview.replacement_finished(false);
+}
+
 #[cfg(any(test, windows))]
 pub(crate) fn retry_webview<R: Runtime>(
     app: &AppHandle<R>,
@@ -350,18 +361,24 @@ fn perform_webview_action<R: Runtime>(
     perform: impl FnOnce(&AppHandle<R>, webview::Action),
 ) {
     let recovery = app.state::<WindowRecovery>();
+    let mut recovered = None;
     if !recovery.lifecycle.lock().is_ok_and(|mut state| {
         if state.exiting {
             return false;
         }
         if let webview::Action::Reload(count) | webview::Action::Recreate(count) = action {
             state.reloaded = count;
+            recovered = state.webview.take_unreported();
         }
         true
     }) {
         return;
     }
     perform(app, action);
+    // Ghi sau, để dòng báo lỗi không làm chậm việc mở lại (P-U02).
+    if let Some(reason) = recovered {
+        app.state::<AppState>().report_ui_recovery(reason);
+    }
 }
 
 // Cấu hình Tauri giữ tiêu đề, viền và bóng; `create: false` để adapter tự dựng (P-G42).
@@ -564,6 +581,50 @@ pub(crate) fn quit_after_crash<R: Runtime>(app: &AppHandle<R>) {
     }
 }
 
+/// `WM_QUERYENDSESSION`: Windows hỏi mọi cửa sổ trước khi tắt máy, khởi động lại hay đăng xuất.
+#[cfg(any(test, windows))]
+pub(crate) const SESSION_QUERIED: u32 = 0x0011;
+/// `WM_ENDSESSION`: `wParam` khác 0 là sẽ tắt, bằng 0 là lượt tắt đã bị hủy.
+#[cfg(any(test, windows))]
+pub(crate) const SESSION_ENDED: u32 = 0x0016;
+
+/// Tin về phiên Windows của cửa sổ chính. Xử lý xong tin «sẽ tắt», Windows được quyền tắt app bất cứ lúc nào, nên kết
+/// cục phải xuống đĩa ngay trong lượt này (P-U02, ca 3b).
+#[cfg(any(test, windows))]
+pub(crate) fn session_message<R: Runtime>(app: &AppHandle<R>, message: u32, wparam: usize) {
+    let ending = match message {
+        SESSION_QUERIED => true,
+        SESSION_ENDED => wparam != 0,
+        _ => return,
+    };
+    let running = app
+        .state::<WindowRecovery>()
+        .lifecycle
+        .lock()
+        .is_ok_and(|mut state| {
+            state.session_ending = ending;
+            !state.exiting
+        });
+    if message == SESSION_ENDED && ending && running {
+        record_session_end(app);
+    }
+}
+
+// Cửa sổ ẩn của Tauri có thể nhận tin «sẽ tắt» trước cửa sổ chính và chạy `RunEvent::Exit` luôn.
+#[cfg(any(test, windows))]
+pub(crate) fn session_is_ending<R: Runtime>(app: &AppHandle<R>) -> bool {
+    app.state::<WindowRecovery>()
+        .lifecycle
+        .lock()
+        .is_ok_and(|state| state.session_ending)
+}
+
+#[cfg(any(test, windows))]
+fn record_session_end<R: Runtime>(app: &AppHandle<R>) {
+    let deadline = Instant::now() + app.state::<WindowRecovery>().outcome_timeout;
+    app.state::<AppState>().record_session_end(deadline);
+}
+
 pub(crate) fn run_event<R: Runtime>(app: &AppHandle<R>, event: RunEvent) {
     match event {
         RunEvent::WindowEvent {
@@ -588,6 +649,10 @@ pub(crate) fn run_event<R: Runtime>(app: &AppHandle<R>, event: RunEvent) {
         RunEvent::Exit => {
             let recovery = app.state::<WindowRecovery>();
             if recovery.lifecycle.lock().is_ok_and(|state| !state.exiting) {
+                #[cfg(any(test, windows))]
+                if session_is_ending(app) {
+                    record_session_end(app);
+                }
                 let state = app.state::<AppState>();
                 state.close_vault();
                 state.finish_recorder();

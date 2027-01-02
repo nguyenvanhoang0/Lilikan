@@ -2,15 +2,15 @@
 import type { SampleKind } from "./SampleKind";
 
 /**
- * Một lần lưu, sao lưu hay phục hồi không xong mà máy này đã ghi. Chỉ có mã và giờ, không có tên, chữ của
- * truyện hay đường dẫn, để tác giả gửi đi được (P-F88, ca 20).
+ * Một lần lưu, sao lưu, phục hồi không xong, hay giao diện phải mở lại, mà máy này đã ghi. Chỉ có mã và giờ,
+ * không có tên, chữ của truyện hay đường dẫn, để tác giả gửi đi được (P-F88, ca 20; P-U02).
  */
 export type DiagFailureLine = { kind: SampleKind, 
 /**
- * Mã ở `loi.toml`.
+ * Mã ở `loi.toml`; loại `ui_recovery` thì là mã `ui_recovery_result` ở `danh_muc_ma.toml`.
  */
 code: string, 
 /**
- * Từ lúc bắt đầu tới lúc hết hoặc tới lượt lỗi cuối.
+ * Từ lúc bắt đầu tới lúc hết hoặc tới lượt lỗi cuối; `ui_recovery` không đo nên là 0.
  */
 duration_ms: number, recorded_utc_ms: number, };
