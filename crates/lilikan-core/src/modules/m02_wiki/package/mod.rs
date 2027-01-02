@@ -105,6 +105,26 @@ impl RestoreCodec for WikiPackageCodec {
         incoming::support(db, record, group)
     }
 
+    fn already_stored(&self, db: &Connection, record: &Value) -> Result<Option<bool>, AppError> {
+        load::merge_stored(db, record)
+    }
+
+    fn item_title(
+        &self,
+        db: &Connection,
+        kind: &str,
+        id: Uuid,
+    ) -> Result<Option<String>, AppError> {
+        use rusqlite::OptionalExtension;
+        if kind != PROFILE_KIND {
+            return Ok(None);
+        }
+        Ok(db
+            .prepare_cached("SELECT title FROM wiki_profiles WHERE profile_id=?1")?
+            .query_row([id.as_bytes()], |row| row.get(0))
+            .optional()?)
+    }
+
     fn refused_target(
         &self,
         db: &Connection,

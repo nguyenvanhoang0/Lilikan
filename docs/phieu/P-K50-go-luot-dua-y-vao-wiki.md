@@ -69,10 +69,11 @@ Nút trên màn ([P-E46](P-E46-dua-y-vao-wiki-tren-man.md)).
 - **Cách làm** Hàng và neo ở lại, chỉ ghi giờ gỡ, nên chỗ trích vẫn đi theo chữ trong lúc gỡ. Mỗi lượt phát một `wiki.profile_changed` có sẵn, không thêm loại sự kiện.
 - **Nhập gói** Gói mang cả lượt đã gỡ. Hai bên khác nhau ở trạng thái gỡ thì lượt nhập hỏi ở hồ sơ; lấy ý mà giữ hồ sơ thì lượt đã gỡ không sống lại. Hồ sơ đã gộp thì theo hồ sơ hiện hành.
 - **Kiểm** Hàm đều mới nên ca đỏ được chứng minh bằng 17 bản mã sai có chủ ý, mỗi bản làm đỏ ca của nó (bảng ở thân PR). Bộ đầy đủ đạt trên Linux; ba ca `p_c13_…read_only…` đỏ khi chạy bằng root, đạt bằng người dùng thường.
+- **Lấy `main` 2/1 14:30** Xung đột ở `bridge/gen/commands.ts` (sinh lại) và cuối `tests/wiki_placed_package.rs` (hai bên cùng thêm ca, giữ cả hai). Không đổi mã của phiếu. Đường nhập mới trên `main` (neo đi theo bản gói, mục chưa xử lý) không đọc hay ghi trạng thái gỡ.
 - **Ngoài Phạm vi sửa** `docs/phat-trien/hop-dong/doc/wiki.v1.toml` (một câu và một cột nguồn của `idea_adoptions`, vì phương thức đọc cột mới); `crates/lilikan-core/tests/wiki_placed_package.rs` (ca 7 cần cả M1 lẫn M2).
 - **Điểm nối** Màn P-E46 gửi `context_id` của Truyện đang mở, hoặc của Thư viện. Lượt đã gỡ hay đã lấy lại từ trước trả kết quả như cũ, không ghi gì.
 - **Còn mở** Số 0008 để cho PR #1966. Bản app cũ đọc gói mới không biết cột này nên vẫn hiện lượt đã gỡ.
-- **Tiêu hao** 1 phiên. Không có số đo hạn mức.
+- **Tiêu hao** 2 phiên (phiên 2 chỉ lấy `main`). Không có số đo hạn mức.
 - **Câu hỏi cho TL** (đã chọn cách hẹp nhất, không chặn)
   1. Phiếu không nói `context_id` là nơi của ý hay nơi tác giả đang đứng. Đã chọn nơi đang đứng, vì hồ sơ Dùng chung hiện nguồn của mọi Truyện. Wiki phải bật ở đó và ở phạm vi của hồ sơ; nơi không thấy hồ sơ trả `input.invalid`.
   2. Lượt đã gỡ không còn tính là chỗ đang dùng hồ sơ, nên Hoàn tác tạo hồ sơ ở lượt duyệt cất được hồ sơ đó.
