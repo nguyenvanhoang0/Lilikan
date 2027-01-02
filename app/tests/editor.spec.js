@@ -112,6 +112,11 @@ const getText = (page) =>
   page.evaluate(() =>
     window.docEditor.editor.getText({ blockSeparator: "\n" }),
   );
+// Vị trí con trỏ trong đoạn, theo trạng thái của trình soạn chứ không theo trang.
+const caretOffset = (page) =>
+  page.evaluate(
+    () => window.docEditor.editor.state.selection.$from.parentOffset,
+  );
 
 // Một lượt IME: các bước cập nhật composition rồi chốt chữ (như bộ gõ Windows gửi qua WebView2).
 async function compose(client, steps, committed) {
@@ -384,7 +389,12 @@ test("keeps a paragraph id while its text is edited or split", async ({
   await mountEditor(page, frameSchema.examples[0]);
   await page.keyboard.press("ControlOrMeta+End");
   await page.keyboard.insertText(" Trời chuyển");
-  await page.keyboard.press("Home");
+  // Trình soạn đọc vùng chọn của trang ở lượt sau, và chữ vừa chèn có thể kéo con trỏ về cuối: bấm lại tới khi con
+  // trỏ đã ở đầu dòng rồi mới Enter, nếu không Enter rơi vào cuối đoạn.
+  await expect(async () => {
+    await page.keyboard.press("Home");
+    await expect.poll(() => caretOffset(page), { timeout: 500 }).toBe(0);
+  }).toPass();
   await page.keyboard.press("Enter");
   const content = await getContent(page);
   const ids = blockIds(content);
@@ -393,6 +403,199 @@ test("keeps a paragraph id while its text is edited or split", async ({
   const kept = content.content.find((node) => node.attrs?.id === "p1");
   expect(kept.content[0].text).toBe("Gió chướng về. Trời chuyển");
   expect(new Set(ids).size).toBe(ids.length);
+});
+
+// Phiếu P-G63, Phần 2: tách đoạn thì ID đi theo chữ. Số ca theo Bảng ca của Phần 2.
+const HANH = "Hạnh bước lên cầu.";
+const idAndText = (content) =>
+  content.content.map((node) => [
+    node.attrs.id,
+    (node.content ?? []).map((part) => part.text ?? "\n").join(""),
+  ]);
+const NEW_ID = expect.stringMatching(/^[0-9a-f-]{36}$/);
+
+test("P-G63 cases 1 and 6: Enter at the start keeps the id on the sentence, also after undo and redo", async ({
+  page,
+}) => {
+  const before = docOf(block("p1", HANH), block("p2", "Gió thổi."));
+  await mountEditor(page, before);
+  await placeCaret(page, 1);
+  await page.keyboard.press("Enter");
+  const split = await getContent(page);
+  expectValidContent(split);
+  expect(idAndText(split)).toEqual([
+    [NEW_ID, ""],
+    ["p1", HANH],
+    ["p2", "Gió thổi."],
+  ]);
+  expect(await caretOffset(page)).toBe(0);
+  // Một lần Ctrl+Z là về bản đầu: việc đổi ID không thành bước hoàn tác riêng.
+  await page.keyboard.press("ControlOrMeta+z");
+  expect(await getContent(page)).toEqual(before);
+  await page.keyboard.press("ControlOrMeta+Shift+z");
+  expect(await getContent(page)).toEqual(split);
+  await page.keyboard.press("Backspace");
+  expect(await getContent(page)).toEqual(before);
+});
+
+test("P-G63 cases 2 and 5: Enter in the middle, at the end and in an empty paragraph keeps the id above", async ({
+  page,
+}) => {
+  await mountEditor(page, docOf(block("p1", HANH), block("p2")));
+  await placeCaret(page, 1 + "Hạnh".length);
+  await page.keyboard.press("Enter");
+  expect(idAndText(await getContent(page))).toEqual([
+    ["p1", "Hạnh"],
+    [NEW_ID, " bước lên cầu."],
+    ["p2", ""],
+  ]);
+  await page.keyboard.press("ControlOrMeta+z");
+  await placeCaret(page, 1 + HANH.length);
+  await page.keyboard.press("Enter");
+  expect(idAndText(await getContent(page))).toEqual([
+    ["p1", HANH],
+    [NEW_ID, ""],
+    ["p2", ""],
+  ]);
+  await page.keyboard.press("ControlOrMeta+z");
+  await placeCaret(page, 1 + HANH.length + 2);
+  await page.keyboard.press("Enter");
+  expect(idAndText(await getContent(page))).toEqual([
+    ["p1", HANH],
+    ["p2", ""],
+    [NEW_ID, ""],
+  ]);
+});
+
+test("P-G63 case 3: pressing Enter three times at the start keeps the id on the sentence", async ({
+  page,
+}) => {
+  const before = docOf(block("p1", HANH));
+  await mountEditor(page, before);
+  await placeCaret(page, 1);
+  for (let time = 0; time < 3; time += 1) await page.keyboard.press("Enter");
+  const content = await getContent(page);
+  expectValidContent(content);
+  expect(idAndText(content)).toEqual([
+    [NEW_ID, ""],
+    [NEW_ID, ""],
+    [NEW_ID, ""],
+    ["p1", HANH],
+  ]);
+  expect(new Set(blockIds(content)).size).toBe(4);
+});
+
+test("P-G63 case 4: Enter at the start of a heading keeps the id on the heading", async ({
+  page,
+}) => {
+  const heading = { ...block("h1", "Đêm trên đò"), type: "heading" };
+  heading.attrs = { id: "h1", level: 2 };
+  await mountEditor(page, docOf(heading));
+  await placeCaret(page, 1);
+  await page.keyboard.press("Enter");
+  const content = await getContent(page);
+  expectValidContent(content);
+  expect(types(content)).toEqual(["paragraph", "heading"]);
+  expect(idAndText(content)).toEqual([
+    [NEW_ID, ""],
+    ["h1", "Đêm trên đò"],
+  ]);
+});
+
+for (const [what, lead] of [
+  ["spaces", "  "],
+  ["a line break", { type: "hardBreak" }],
+]) {
+  test(`P-G63 case 1: an upper half holding only ${what} leaves the id to the text below`, async ({
+    page,
+  }) => {
+    await mountEditor(page, docOf(block("p1", lead, HANH)));
+    await placeCaret(page, 1 + (typeof lead === "string" ? lead.length : 1));
+    await page.keyboard.press("Enter");
+    expect(idAndText(await getContent(page))).toEqual([
+      [NEW_ID, typeof lead === "string" ? lead : "\n"],
+      ["p1", HANH],
+    ]);
+  });
+}
+
+test("P-G63 case 1: Enter over the first word keeps the id on what is left", async ({
+  page,
+}) => {
+  const before = docOf(block("p1", HANH));
+  await mountEditor(page, before);
+  await placeCaret(page, 1, 1 + "Hạnh ".length);
+  await page.keyboard.press("Enter");
+  expect(idAndText(await getContent(page))).toEqual([
+    [NEW_ID, ""],
+    ["p1", "bước lên cầu."],
+  ]);
+  await page.keyboard.press("ControlOrMeta+z");
+  expect(await getContent(page)).toEqual(before);
+});
+
+test("P-G63 case 7: pasting a paragraph with the same id before the original leaves the id where it was", async ({
+  page,
+}) => {
+  await mountEditor(page, docOf(block("p0", "Mở đầu."), block("p1", HANH)));
+  await placeCaret(page, 1 + "Mở đầu.".length);
+  await paste(page, {
+    "text/html": `<p data-id="p0"></p><p data-id="p1">${HANH}</p>`,
+  });
+  const content = await getContent(page);
+  expectValidContent(content);
+  const ids = blockIds(content);
+  expect(new Set(ids).size).toBe(ids.length);
+  expect(ids[0]).toBe("p0");
+  expect(ids.at(-1)).toBe("p1");
+  expect(idAndText(content).at(-1)).toEqual(["p1", HANH]);
+});
+
+test("P-G63: text put in by a command never takes the id of the paragraph it replaces", async ({
+  page,
+}) => {
+  await mountEditor(page, docOf(block("p1", HANH)));
+  await page.evaluate(() => {
+    const { state, view } = window.docEditor.editor;
+    const { paragraph } = state.schema.nodes;
+    view.dispatch(
+      state.tr.replaceWith(0, state.doc.content.size, [
+        paragraph.create({ id: "p1" }),
+        paragraph.create(null, state.schema.text("Chữ mới.")),
+      ]),
+    );
+  });
+  expect(idAndText(await getContent(page))).toEqual([
+    ["p1", ""],
+    [NEW_ID, "Chữ mới."],
+  ]);
+});
+
+test("P-G63 case 8: Enter right after composing at the start loses no text", async ({
+  page,
+}) => {
+  await mountEditor(page, docOf(block("p1", HANH)));
+  await placeCaret(page, 1);
+  const cdp = await page.context().newCDPSession(page);
+  await compose(cdp, ["d", "de", "dê", "đê", "đêm"], "đêm");
+  await page.keyboard.press("Enter");
+  // Cả hai nửa có chữ: nửa trên giữ ID.
+  expect(idAndText(await getContent(page))).toEqual([
+    ["p1", "đêm"],
+    [NEW_ID, HANH],
+  ]);
+  // Từ đang ghép bị bỏ hết thì nửa trên trống: như ca 1.
+  await page.evaluate(
+    (content) => window.docEditor.setContent(content),
+    docOf(block("p1", HANH)),
+  );
+  await placeCaret(page, 1);
+  await compose(cdp, ["d", "de", ""], "");
+  await page.keyboard.press("Enter");
+  expect(idAndText(await getContent(page))).toEqual([
+    [NEW_ID, ""],
+    ["p1", HANH],
+  ]);
 });
 
 // Hồi quy B04-2 · I1: Shift+Enter là xuống dòng chủ ý trong cùng đoạn.

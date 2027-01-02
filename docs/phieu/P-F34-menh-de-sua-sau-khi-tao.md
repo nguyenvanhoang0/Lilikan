@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Mệnh đề.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-76 đến MD-79, MD-81. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 1, 7. TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [đối chiếu mục đích 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md). Chủ dự án chốt 31/12 08:03, câu 33 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2230.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 5:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0516-menh-de.md). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md). [đối chiếu mục đích 2/1 7:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0716-menh-de.md), MD-407 đến MD-410.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-76 đến MD-79, MD-81. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 1, 7. TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [đối chiếu mục đích 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md). Chủ dự án chốt 31/12 08:03, câu 33 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2230.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 5:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0516-menh-de.md). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md). [đối chiếu mục đích 2/1 7:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0716-menh-de.md), MD-407 đến MD-410. Câu 3, 4 cho TL ở [#1878](https://github.com/nguyenvanhoang0/Lilikan/pull/1878). TL sửa 2/1 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1430.md). TL sửa 2/1 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1530.md), mục 6.
 
-- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E42](P-E42-noi-man-menh-de.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E42](P-E42-noi-man-menh-de.md) đã gộp #1878); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -13,9 +13,9 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/propositions/TurnDialog.svelte` | dòng 30–110 | 30–110 | 247 |
-| 2 | `app/src/lib/features/propositions/PropositionDetail.svelte` | dòng 200–290 | 200–290 | 162 |
-| 3 | `app/src/lib/features/propositions/TurnList.svelte` | dòng 80–130 | 80–130 | 127 |
+| 1 | `app/src/lib/features/propositions/TurnDialog.svelte` | dòng 30–110 | 30–110 | 266 |
+| 2 | `app/src/lib/features/propositions/PropositionDetail.svelte` | dòng 200–290 | 200–290 | 208 |
+| 3 | `app/src/lib/features/propositions/TurnList.svelte` | dòng 80–130 | 80–130 | 106 |
 | 4 | `docs/phieu/P-E42-noi-man-menh-de.md` | dòng 36–71 | 36–71 | 1.218 |
 
 ## Mục tiêu
@@ -55,6 +55,8 @@ Chương 3 tạo «Ai giết ông Bảy?» với hai nghi phạm. Chương 14 ng
 
 ## Hợp đồng
 
+- Hộp «Sửa lượt…» và mọi hộp nhập mới: giữ nháp, bỏ nháp, hỏi trước khi rời theo đúng luật ở [P-U14](P-U14-menh-de-de-doc-khong-mat-chu.md) hàng 2, 2b.
+- Hoàn tác bỏ đáp án trả đúng mã cũ là của [P-K54](P-K54-hoan-tac-dung-nhu-cu-o-loi.md): phiếu đó chưa gộp thì như nay, bên gộp sau nối.
 - Mọi lệnh đã có ở [P-E41](P-E41-lenh-tauri-menh-de.md): `prop_answer_add`, `prop_participant_add`, `prop_participant_remove`, `prop_question_set`, `prop_turn_order_set`, `quote` ở lệnh tạo và sửa lượt.
 - Mỗi việc ghi có Hoàn tác đúng một thao tác, theo bảng ở [P-E42](P-E42-noi-man-menh-de.md). Đáp án chưa có lượt nào dùng thì Hoàn tác là `prop_answer_remove`; đã dùng thì nút Hoàn tác mờ kèm lý do. Hàng 2 gửi vai `knower`.
 - **Phản ứng chọn sẵn của Độc giả tùy điều Độc giả đang giữ ngay trước chỗ đó** (đọc từ `prop_table_get`): đang «Biết» mà lời trái với điều đó thì «Không tin», còn lại «Tin». Để mặc định «Tin» thì lõi đổi «Biết» thành «Tin sai». Đổi bằng một lần bấm.

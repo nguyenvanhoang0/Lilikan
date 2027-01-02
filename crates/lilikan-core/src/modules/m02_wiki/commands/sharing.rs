@@ -2,7 +2,7 @@
 //! `wiki_profile_get`.
 use super::*;
 use crate::{
-    contracts::profile_merge::ProfileMergeHook,
+    contracts::profile_merge::{ProfileMergeHook, ProfileTakeOverHook},
     foundation::n1_vault::provenance::list_provenance,
     modules::m02_wiki::{
         copy::{self, CopyOutcome, MovedUses},
@@ -113,6 +113,8 @@ pub struct WikiMovedUses {
     pub text_links: u32,
     /// Chỗ trong trường của các hồ sơ thuộc Truyện.
     pub attribute_refs: u32,
+    /// Kỹ năng gắn hồ sơ ở các cây của Truyện, gồm cả cây ở Lưu trữ.
+    pub skill_nodes: u32,
 }
 
 impl From<MovedUses> for WikiMovedUses {
@@ -120,6 +122,7 @@ impl From<MovedUses> for WikiMovedUses {
         Self {
             text_links: moved.text_links,
             attribute_refs: moved.attribute_refs,
+            skill_nodes: moved.skill_nodes,
         }
     }
 }
@@ -166,13 +169,14 @@ pub fn wiki_profile_copy(
     vault: &Vault,
     req: WikiProfileCopyReq,
     now: UtcMs,
+    hooks: &[&dyn ProfileTakeOverHook],
 ) -> Result<WikiProfileCopyRes, AppError> {
-    let copy = if req.take_over.unwrap_or_default() {
-        copy::copy_and_take_over
+    let (op_id, source, story) = (req.op_id, req.profile_id, req.story_id);
+    let report = if req.take_over.unwrap_or_default() {
+        copy::copy_and_take_over(vault, op_id, source, story, now, hooks)?
     } else {
-        copy::copy_profile
+        copy::copy_profile(vault, op_id, source, story, now)?
     };
-    let report = copy(vault, req.op_id, req.profile_id, req.story_id, now)?;
     let (omissions, replayed) = match report.outcome {
         CopyOutcome::Created(omissions) => (omissions, false),
         CopyOutcome::Replayed => (copy::Omissions::default(), true),
@@ -218,6 +222,8 @@ pub struct WikiProfileTakeOverPreviewRes {
     pub text_links: u32,
     /// Chỗ trong trường của các hồ sơ thuộc Truyện.
     pub attribute_refs: u32,
+    /// Kỹ năng gắn hồ sơ ở các cây của Truyện, gồm cả cây ở Lưu trữ.
+    pub skill_nodes: u32,
 }
 
 /// Đọc số chỗ sẽ chuyển nếu sao chép ngay lúc này, không ghi gì. Giữ nguyên lỗi từ
@@ -225,11 +231,13 @@ pub struct WikiProfileTakeOverPreviewRes {
 pub fn wiki_profile_take_over_preview(
     vault: &Vault,
     req: WikiProfileTakeOverPreviewReq,
+    hooks: &[&dyn ProfileTakeOverHook],
 ) -> Result<WikiProfileTakeOverPreviewRes, AppError> {
-    let uses = copy::preview_take_over(vault, req.profile_id, req.story_id)?;
+    let uses = copy::preview_take_over(vault, req.profile_id, req.story_id, hooks)?;
     Ok(WikiProfileTakeOverPreviewRes {
         text_links: uses.text_links,
         attribute_refs: uses.attribute_refs,
+        skill_nodes: uses.skill_nodes,
     })
 }
 
@@ -248,16 +256,17 @@ pub struct WikiProfileTakeOverUndoReq {
 #[ts(export)]
 pub struct WikiProfileTakeOverUndoRes {}
 
-/// Trả mọi chỗ về hồ sơ Dùng chung và cất bản riêng. Bản riêng đang giữ quan hệ, cấp bậc, kỹ năng,
-/// mệnh đề hay dữ kiện thì `conflict.state`, mỗi loại một dòng ở `fields`; giữ nguyên các lỗi khác từ
-/// `undo_take_over`.
+/// Trả mọi chỗ về hồ sơ Dùng chung và cất bản riêng. Bản riêng đang giữ quan hệ, cấp bậc, kỹ năng đã
+/// học, mệnh đề, dữ kiện hay thuật ngữ thì `conflict.state`, mỗi loại một dòng ở `fields`; giữ nguyên
+/// các lỗi khác từ `undo_take_over`.
 pub fn wiki_profile_take_over_undo(
     vault: &Vault,
     req: WikiProfileTakeOverUndoReq,
     now: UtcMs,
-    hooks: &[&dyn ProfileMergeHook],
+    holders: &[&dyn ProfileMergeHook],
+    hooks: &[&dyn ProfileTakeOverHook],
 ) -> Result<WikiProfileTakeOverUndoRes, AppError> {
-    copy::undo_take_over(vault, req.op_id, req.copy_op_id, now, hooks)?;
+    copy::undo_take_over(vault, req.op_id, req.copy_op_id, now, holders, hooks)?;
     Ok(WikiProfileTakeOverUndoRes {})
 }
 

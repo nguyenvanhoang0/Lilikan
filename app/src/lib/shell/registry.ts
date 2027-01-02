@@ -32,6 +32,8 @@ export interface FeatureViewProps {
   params: URLSearchParams;
   // Về nơi đã mở màn.
   onback: () => void;
+  // Chỉ có ở màn `tab`: tab ẩn vẫn sống trong lúc viết ở tab khác, nên `true` lần nữa là lúc đọc lại.
+  shown?: boolean;
   // Mở một Doc trong Soạn thảo (phiếu P-F26). `returnTo` là tham số màn nhận lại khi tác giả quay về. Chỉ có ở màn mở
   // bằng tuyến riêng.
   onopendoc?: (

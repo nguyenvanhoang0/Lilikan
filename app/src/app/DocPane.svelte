@@ -63,7 +63,12 @@
   } from "../lib/workspace/writing-session";
   import type { QuoteStyle } from "../lib/editor/auto-pair";
   import { docCounts } from "./doc-counts";
-  import type { DocCounts, DocPaneApi, SavedBody } from "./doc-pane";
+  import type {
+    DocCounts,
+    DocPaneApi,
+    SavedBody,
+    WritingPoint,
+  } from "./doc-pane";
   import { textOf } from "./doc-text";
   import DocTitle from "./DocTitle.svelte";
   import IncidentBanner from "./IncidentBanner.svelte";
@@ -112,7 +117,7 @@
     onretryedit: () => void;
     // Điểm Viết tiếp lúc khởi động đã dùng: dựng lại khung thì không dùng nữa.
     onresumed: () => void;
-    onopened: (revisionId: string) => void;
+    onopened: () => void;
     onedited: () => void;
     // Một lượt lưu bền vừa tạo revision mới; lưu lỗi hay lưu không đổi nội dung thì không gọi (phiếu P-E81).
     onsavededit: () => void;
@@ -215,6 +220,8 @@
     readonly caret: Caret | null;
     readonly fromPoint?: boolean;
   } | null = null;
+  // Chỗ đang viết ở khung cũ, khi bài vừa sang ngữ cảnh khác và khung dựng lại (P-F89).
+  let continued: WritingPoint | null = null;
   // Bản trên màn không phải bản đang viết, nên khung không nhận quyền sửa.
   let behind = $state(false);
   // Con trỏ cho lượt mở không kèm điểm Viết tiếp.
@@ -445,6 +452,11 @@
       caret: currentCaret,
       markSaved,
       openWorkingNext: () => (toWorking = { caret: currentCaret() }),
+      writingPoint: () =>
+        opened?.can_edit
+          ? { versionId: opened.version_id, caret: currentCaret() }
+          : null,
+      continueAt: (point) => (continued = point),
       openResumeNext: () =>
         (toWorking = { caret: currentCaret(), fromPoint: true }),
       isBehind: () => behind,
@@ -477,7 +489,9 @@
   // lặng lẽ vào bản tác giả không viết (phiếu P-F46, ca 12c).
   async function claim(): Promise<EdDocOpenRes> {
     behind = false;
-    const shownVersion = opened?.can_edit ? opened.version_id : undefined;
+    const shownVersion = opened?.can_edit
+      ? opened.version_id
+      : continued?.versionId;
     if (!searchOpening && toWorking?.fromPoint) {
       const [point, working] = await Promise.all([
         read(true, WORKSPACE_KEY, true),
@@ -576,10 +590,13 @@
       return;
     }
     const instance = editor?.docEditor();
-    keptCaret = toWorking ? toWorking.caret : currentCaret();
+    keptCaret = toWorking
+      ? toWorking.caret
+      : (continued?.caret ?? currentCaret());
     // Hai bản cùng chữ thì con trỏ trên màn vẫn là của bản kia: dựng lại để đặt đúng điểm.
     const fromPoint = toWorking?.fromPoint === true;
     toWorking = null;
+    continued = null;
     // Nhận lại quyền trên đúng bài đang hiện, kể cả khi bài vừa chép sang phiên bản mới: giữ trình soạn để còn hoàn
     // tác, con trỏ và vị trí cuộn.
     if (
@@ -607,7 +624,7 @@
       // Dựng trình soạn và phiên viết ngay, để lúc quyền đổi xong thì phiên đã có.
       flushSync();
     }
-    onopened(res.revision_id);
+    onopened();
   }
 
   // Nội dung lạ chỉ hiện bản dựng để đọc, nên không bao giờ «đang hiện đúng».

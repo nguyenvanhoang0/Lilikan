@@ -174,6 +174,7 @@ fn archived_chapter_is_not_found_by_title_until_restored() {
         op_id: OpId::new(),
         object_id: chapter.chapter_id.0,
         undo_of_op_id: None,
+        hide_turns: None,
     };
     vault_archive(vault, &fixture.workspace.editor(), request, NOW, &[], &[]).unwrap();
     assert!(fixture.hits(TITLE).is_empty());

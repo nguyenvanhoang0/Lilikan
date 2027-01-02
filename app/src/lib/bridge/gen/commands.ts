@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 73510e31015d17612b3ba64bfd63d8d6ba2e11623f258938c67cbc018edd99c4
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 b209ea51c8f3fa6f24c9872661d8476b2a268d3743e1df7f8e5ab5db30deaebe
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 import { invoke } from "@tauri-apps/api/core";
@@ -309,6 +309,8 @@ import type { PropAnswerReviseReq } from "../../types/gen/PropAnswerReviseReq";
 import type { PropAnswerReviseRes } from "../../types/gen/PropAnswerReviseRes";
 import type { PropArchiveReq } from "../../types/gen/PropArchiveReq";
 import type { PropArchiveRes } from "../../types/gen/PropArchiveRes";
+import type { PropChapterTurnsCountReq } from "../../types/gen/PropChapterTurnsCountReq";
+import type { PropChapterTurnsCountRes } from "../../types/gen/PropChapterTurnsCountRes";
 import type { PropCloseReq } from "../../types/gen/PropCloseReq";
 import type { PropCloseRes } from "../../types/gen/PropCloseRes";
 import type { PropClosingGetReq } from "../../types/gen/PropClosingGetReq";
@@ -537,6 +539,10 @@ import type { TrSourceSetReq } from "../../types/gen/TrSourceSetReq";
 import type { TrSourceSetRes } from "../../types/gen/TrSourceSetRes";
 import type { TrStoryStatusReq } from "../../types/gen/TrStoryStatusReq";
 import type { TrStoryStatusRes } from "../../types/gen/TrStoryStatusRes";
+import type { TrTermCopyReq } from "../../types/gen/TrTermCopyReq";
+import type { TrTermCopyRes } from "../../types/gen/TrTermCopyRes";
+import type { TrTermCopyPreviewReq } from "../../types/gen/TrTermCopyPreviewReq";
+import type { TrTermCopyPreviewRes } from "../../types/gen/TrTermCopyPreviewRes";
 import type { TrTermListReq } from "../../types/gen/TrTermListReq";
 import type { TrTermListRes } from "../../types/gen/TrTermListRes";
 import type { TrTermMissingListReq } from "../../types/gen/TrTermMissingListReq";
@@ -573,6 +579,12 @@ import type { VaultChapterMarkdownGetReq } from "../../types/gen/VaultChapterMar
 import type { VaultChapterMarkdownGetRes } from "../../types/gen/VaultChapterMarkdownGetRes";
 import type { VaultExportReq } from "../../types/gen/VaultExportReq";
 import type { VaultExportRes } from "../../types/gen/VaultExportRes";
+import type { VaultFileImportReq } from "../../types/gen/VaultFileImportReq";
+import type { VaultFileImportRes } from "../../types/gen/VaultFileImportRes";
+import type { VaultFileImportDiscardReq } from "../../types/gen/VaultFileImportDiscardReq";
+import type { VaultFileImportDiscardRes } from "../../types/gen/VaultFileImportDiscardRes";
+import type { VaultFileImportPreviewReq } from "../../types/gen/VaultFileImportPreviewReq";
+import type { VaultFileImportPreviewRes } from "../../types/gen/VaultFileImportPreviewRes";
 import type { VaultFolderRelinkReq } from "../../types/gen/VaultFolderRelinkReq";
 import type { VaultFolderRelinkRes } from "../../types/gen/VaultFolderRelinkRes";
 import type { VaultImportReq } from "../../types/gen/VaultImportReq";
@@ -1375,6 +1387,10 @@ export function propArchive(req: PropArchiveReq): Promise<PropArchiveRes> {
   return invoke<PropArchiveRes>("prop_archive", { req }).catch(throwAppError);
 }
 
+export function propChapterTurnsCount(req: PropChapterTurnsCountReq): Promise<PropChapterTurnsCountRes> {
+  return invoke<PropChapterTurnsCountRes>("prop_chapter_turns_count", { req }).catch(throwAppError);
+}
+
 export function propClose(req: PropCloseReq): Promise<PropCloseRes> {
   return invoke<PropCloseRes>("prop_close", { req }).catch(throwAppError);
 }
@@ -1839,6 +1855,14 @@ export function trStoryStatus(req: TrStoryStatusReq): Promise<TrStoryStatusRes> 
   return invoke<TrStoryStatusRes>("tr_story_status", { req }).catch(throwAppError);
 }
 
+export function trTermCopy(req: TrTermCopyReq): Promise<TrTermCopyRes> {
+  return invoke<TrTermCopyRes>("tr_term_copy", { req }).catch(throwAppError);
+}
+
+export function trTermCopyPreview(req: TrTermCopyPreviewReq): Promise<TrTermCopyPreviewRes> {
+  return invoke<TrTermCopyPreviewRes>("tr_term_copy_preview", { req }).catch(throwAppError);
+}
+
 export function trTermList(req: TrTermListReq): Promise<TrTermListRes> {
   return invoke<TrTermListRes>("tr_term_list", { req }).catch(throwAppError);
 }
@@ -1909,6 +1933,18 @@ export function vaultChapterMarkdownGet(req: VaultChapterMarkdownGetReq): Promis
 
 export function vaultExport(req: VaultExportReq): Promise<VaultExportRes> {
   return invoke<VaultExportRes>("vault_export", { req }).catch(throwAppError);
+}
+
+export function vaultFileImport(req: VaultFileImportReq): Promise<VaultFileImportRes> {
+  return invoke<VaultFileImportRes>("vault_file_import", { req }).catch(throwAppError);
+}
+
+export function vaultFileImportDiscard(req: VaultFileImportDiscardReq): Promise<VaultFileImportDiscardRes> {
+  return invoke<VaultFileImportDiscardRes>("vault_file_import_discard", { req }).catch(throwAppError);
+}
+
+export function vaultFileImportPreview(req: VaultFileImportPreviewReq): Promise<VaultFileImportPreviewRes> {
+  return invoke<VaultFileImportPreviewRes>("vault_file_import_preview", { req }).catch(throwAppError);
 }
 
 export function vaultFolderPick(req: VaultFolderPickReq): Promise<VaultFolderPickRes> {

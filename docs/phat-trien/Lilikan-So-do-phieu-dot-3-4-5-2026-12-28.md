@@ -234,6 +234,11 @@ graph LR
 | 5 | [P-U10](../phieu/P-U10-soat-giao-dien-tieng-anh.md) | Soát giao diện tiếng Anh, mở cho bản phát hành (trước beta) | P-U05 đến P-U09 |
 | 5 | [P-U11](../phieu/P-U11-tim-trong-moi-truyen.md) | Tìm trong mọi Truyện (trước beta) | P-U04 |
 | 5 | [P-U12](../phieu/P-U12-doi-phien-ban-khong-mat-cho-noi.md) | Đổi phiên bản không mất chỗ nối, trở lại đúng bản đang viết (trước beta, Gấp) | — |
+| 5 | [P-U13](../phieu/P-U13-muc-tieu-viet-dung-truyen.md) | Mục tiêu viết đặt đúng Truyện (trước beta, Gấp) | — |
+| 5 | [P-K53](../phieu/P-K53-thuat-ngu-di-cung-ho-so.md) | Thuật ngữ đi cùng hồ sơ | P-K19 |
+| 5 | [P-U14](../phieu/P-U14-menh-de-de-doc-khong-mat-chu.md) | Mệnh đề lượt hai | — |
+| 5 | [P-U15](../phieu/P-U15-lich-tieng-anh.md) | Lịch ở Truyện tiếng Anh (trước beta) | P-U06 |
+| 4 | [P-K54](../phieu/P-K54-hoan-tac-dung-nhu-cu-o-loi.md) | Hoàn tác đúng như cũ ở lõi | — |
 | 5 | [P-K51](../phieu/P-K51-gom-vao-quyen-giu-thu-tu-ke.md) | «Gom vào Quyển…» giữ thứ tự kể (trước beta) | — |
 | 6 | [P-K52](../phieu/P-K52-dua-timeline-doc-lap-vao-truyen.md) | Chép Timeline độc lập vào Truyện (sau beta) | P-C30, P-G68 |
 | 5 | [P-U01](../phieu/P-U01-phuc-hoi-xong-khong-cuop-con-tro.md) | Phục hồi xong không cướp con trỏ (thêm 1/1, trước beta) | P-F42, P-F88 |

@@ -348,6 +348,7 @@ fn b17_desktop_child() {
                     zip: Box::new(|| None),
                     image: Box::new(|| None),
                     save: Box::new(|_| None),
+                    manuscripts: Box::new(|| None),
                 },
                 started,
             )?;

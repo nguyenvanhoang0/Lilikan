@@ -19,10 +19,12 @@ use std::collections::HashMap;
 mod changes;
 mod learned;
 mod read_model;
+mod take_over;
 pub use changes::{SkillFields, SkillUses};
 pub(super) use learned::can_learn;
 pub use learned::{LearnedRow, SkillRecord};
 pub use read_model::*;
+pub use take_over::SkillTakeOver;
 
 /// Cổng cây kỹ năng, dùng chung cách xếp mốc với cấp bậc.
 /// Bên gọi chuyển lỗi ra ngoài để hoàn tác.

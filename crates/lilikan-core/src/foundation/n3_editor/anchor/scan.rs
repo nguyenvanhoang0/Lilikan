@@ -1,7 +1,7 @@
 //! N3 dò lần gắn hiện hành khi ghi nội dung Doc.
 
 use std::{
-    collections::{BTreeMap, btree_map::Entry},
+    collections::{BTreeMap, BTreeSet, btree_map::Entry},
     ops::Range,
 };
 
@@ -22,12 +22,16 @@ mod edit;
 mod flow;
 mod follow;
 mod hunks;
+mod incoming;
 mod paragraph_start;
 mod rebind;
+mod regain;
 mod span;
 mod standing;
+mod stray;
 mod verbatim;
 use edit::ParagraphEdit;
+pub(in crate::foundation) use incoming::{BindingNumbers, IncomingAnchor, take_incoming};
 use paragraph_start::is_paragraph_start;
 pub(in crate::foundation::n3_editor) use standing::{Standing, WorkingText};
 
@@ -117,6 +121,8 @@ pub trait AnchorSaveHook: Send + Sync {
     fn apply(&self, tx: &Transaction<'_>, notice: &AnchorSaveNotice<'_>) -> Result<(), AppError>;
 }
 
+/// Dò mọi neo của Doc trong bản vừa ghi. `settled` là các neo bên gọi vừa đặt vào chính bản đó:
+/// không dời, chỉ tính là đang giữ chỗ khi xét vùng hai đầu của neo khác.
 pub(in crate::foundation::n3_editor) fn scan_saved_doc(
     tx: &Transaction<'_>,
     target: DocTarget,
@@ -124,6 +130,7 @@ pub(in crate::foundation::n3_editor) fn scan_saved_doc(
     content_key: &str,
     now: UtcMs,
     hooks: &[&dyn AnchorSaveHook],
+    settled: &BTreeSet<Uuid>,
 ) -> Result<(), AppError> {
     if hooks.is_empty() {
         return Ok(());
@@ -150,13 +157,26 @@ pub(in crate::foundation::n3_editor) fn scan_saved_doc(
         )?
         .collect::<Result<Vec<_>, _>>()?;
     anchors.retain(|anchor| {
+        let has_role = |roles: &[&str]| roles.contains(&anchor.role.as_str());
+        if settled.contains(&anchor.anchor_id) {
+            return !anchor.is_lost
+                && hooks
+                    .iter()
+                    .any(|hook| hook.owner_part() == anchor.owner && has_role(hook.span_roles()));
+        }
         !anchor.is_lost
             || hooks.iter().any(|hook| {
                 hook.owner_part() == anchor.owner
-                    && (hook.returning_roles().contains(&anchor.role.as_str())
-                        || hook.span_roles().contains(&anchor.role.as_str()))
+                    && (has_role(hook.returning_roles()) || has_role(hook.span_roles()))
             })
     });
+
+    if anchors
+        .iter()
+        .all(|anchor| settled.contains(&anchor.anchor_id))
+    {
+        return Ok(());
+    }
 
     let mut active = BTreeMap::new();
     for &hook in hooks {
@@ -203,6 +223,7 @@ pub(in crate::foundation::n3_editor) fn scan_saved_doc(
                 if is_lost { lost } else { live }.push(span::Item {
                     anchor_id,
                     binding: original,
+                    is_settled: settled.contains(&anchor_id),
                 });
                 continue;
             }
@@ -264,7 +285,11 @@ pub(in crate::foundation::n3_editor) fn scan_saved_doc(
         }
     }
     // Xét tranh chỗ khi đã có đủ nhóm rồi mới ghi, để kết quả không theo thứ tự ID.
-    for (index, problem) in contest_losers(&scanned) {
+    let goals: Vec<_> = scanned
+        .iter()
+        .map(|item| (&item.original, &item.outcome))
+        .collect();
+    for (index, problem) in contest_losers(&goals) {
         scanned[index].outcome = Outcome::Problem(problem);
     }
 
@@ -347,7 +372,12 @@ fn write_spans(
 ) -> Result<(), AppError> {
     let mut references = None;
     for (item, change) in live.iter().zip(changes) {
-        let span::Item { anchor_id, binding } = item;
+        let span::Item {
+            anchor_id, binding, ..
+        } = item;
+        if item.is_settled {
+            continue;
+        }
         let change = match change {
             span::Change::Keep => continue,
             span::Change::Problem(problem) => AnchorSaveChange::NeedsRelink(problem),
@@ -465,17 +495,17 @@ fn offsets(range: &AnchorRange) -> (i64, i64) {
 
 /// Neo thua khi nhiều neo cùng chủ, cùng chữ trích, vốn ở các chỗ khác nhau lại nhắm một chỗ.
 /// Neo vốn cùng vùng luôn được xử như nhau. Nhiều neo ở đầu đoạn được đứng chung một chỗ.
-fn contest_losers(scanned: &[Scanned<'_>]) -> Vec<(usize, AnchorProblem)> {
+fn contest_losers(scanned: &[(&AnchorBinding, &Outcome)]) -> Vec<(usize, AnchorProblem)> {
     let mut contests: BTreeMap<_, Vec<(usize, usize)>> = BTreeMap::new();
-    for (index, item) in scanned.iter().enumerate() {
-        if let Outcome::Found(place) = &item.outcome
-            && !is_paragraph_start(&item.original)
+    for (index, &(original, outcome)) in scanned.iter().enumerate() {
+        if let Outcome::Found(place) = outcome
+            && !is_paragraph_start(original)
         {
             contests
                 .entry((
-                    &item.original.owner_part,
-                    &item.original.boundary_excerpt,
-                    place.spot(&item.original.range),
+                    &original.owner_part,
+                    &original.boundary_excerpt,
+                    place.spot(&original.range),
                 ))
                 .or_default()
                 .push((index, place.score));
@@ -486,9 +516,7 @@ fn contest_losers(scanned: &[Scanned<'_>]) -> Vec<(usize, AnchorProblem)> {
     for ((.., goal), members) in contests {
         let mut origins: BTreeMap<_, usize> = BTreeMap::new();
         for &(index, score) in &members {
-            let best = origins
-                .entry(spot_of(&scanned[index].original.range))
-                .or_default();
+            let best = origins.entry(spot_of(&scanned[index].0.range)).or_default();
             *best = score.max(*best);
         }
         if origins.len() < 2 {
@@ -498,7 +526,7 @@ fn contest_losers(scanned: &[Scanned<'_>]) -> Vec<(usize, AnchorProblem)> {
         let leads = |origin| origins.get(&origin) == Some(&top);
         let tied = origins.values().filter(|&&score| score == top).count() > 1;
         for &(index, _) in &members {
-            let origin = spot_of(&scanned[index].original.range);
+            let origin = spot_of(&scanned[index].0.range);
             if !leads(origin) || (tied && leads(goal) && origin != goal) {
                 losers.push((index, AnchorProblem::Lost));
             } else if tied && origin != goal {

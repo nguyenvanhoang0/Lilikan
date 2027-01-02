@@ -357,6 +357,36 @@ test("numbers follow a paragraph added above and the column reads again after th
   await expect(scenes(page)).toContainText("Đoạn 3–4");
 });
 
+test("P-G63 case 9: Enter before the sentence moves the scene with it, not to the blank line", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await tool(page).click();
+  await makeScene(page, [2, 0], [2, null]);
+  await expect(scenes(page)).toContainText("Đoạn 2 ·");
+  const { req } = (await sent(page, "tlSceneCreateFromText")).at(-1);
+  await select(page, [2, 0], [2, 0]);
+  await page.keyboard.press("Enter");
+  await expect(scenes(page)).toContainText("Đoạn 3 ·");
+  await scenes(page).click();
+  await expect(marks(page)).toHaveText([LINES[1]]);
+  await expect
+    .poll(async () => {
+      const saved = (await sent(page, "edDocSave")).at(-1).req.content.content;
+      return saved.map(({ attrs, content }) => [
+        attrs.id === req.start.paragraph_id,
+        content?.[0].text ?? "",
+      ]);
+    })
+    .toEqual([
+      [false, LINES[0]],
+      [false, ""],
+      [true, LINES[1]],
+      [false, LINES[2]],
+      [false, LINES[3]],
+    ]);
+});
+
 for (const [what, lines, shown] of [
   ["paragraphs 2 and 3", LINES, "Đoạn 2–3"],
   ["paragraph 2 when 3 is blank", [LINES[0], LINES[1], "", LINES[3]], "Đoạn 2"],
