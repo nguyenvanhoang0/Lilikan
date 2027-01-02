@@ -24,7 +24,7 @@
 | 9 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | dòng 50–72 | 50–72 | 517 |
 | 10 | `app/src/lib/editor/SelectionBar.svelte` | dòng 1–104 | 1–104 | 392 |
 | 11 | `app/src/lib/editor/SelectionLayer.svelte` | dòng 120–220 | 120–220 | 378 |
-| 12 | `app/src/lib/ui/overlay/placement.ts` | dòng 1–84 | 1–84 | 489 |
+| 12 | `app/src/lib/ui/overlay/placement.ts` | dòng 1–84 | 1–84 | 513 |
 | 13 | `docs/thiet-ke/van-ban/T2-Quy-tac-bo-cong-cu.md` | dòng 30–60 | 30–60 | 881 |
 | 14 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 150–215 | 150–215 | 244 |
 | 15 | `app/src/lib/features/studio-tabs/TabStrip.svelte` | dòng 280–330 | 280–330 | 105 |

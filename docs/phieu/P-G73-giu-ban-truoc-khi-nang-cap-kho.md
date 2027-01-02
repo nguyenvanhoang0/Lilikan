@@ -9,18 +9,18 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G73`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G73`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/storage/migration.rs` | dòng 150–262 | 150–262 | 364 |
-| 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 650–660 | 650–660 | 567 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/backup/support.rs` | dòng 302–406 | 302–406 | 405 |
+| 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 650–660 | 650–660 | 523 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/backup/support.rs` | dòng 302–406 | 302–406 | 412 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/opening.rs` | dòng 29–242 | 29–242 | 932 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 203–302 | 203–302 | 321 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 896–996 | 896–996 | 451 |
 | 7 | `src-tauri/src/vault/replaced.rs` | dòng 1–55 | 1–55 | 237 |
-| 8 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 605–715 | 605–715 | 261 |
+| 8 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 605–715 | 605–715 | 381 |
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/replace.rs` | dòng 20–45 | 20–45 | 184 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/storage/probe.rs` | dòng 195–218 | 195–218 | 113 |
 | 11 | `src-tauri/src/jobs.rs` | dòng 262–332 | 262–332 | 247 |

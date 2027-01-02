@@ -9,14 +9,14 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-W08`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-W08`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/web/README.md` | dòng 45–49 | 45–49 | 163 |
 | 2 | `docs/web/README.md` | dòng 53–56 | 53–56 | 84 |
 | 3 | `docs/web/README.md` | dòng 60–68 | 60–68 | 105 |
-| 4 | `app/src/lib/ui/token/tokens.css` | dòng 102–282 | 102–282 | 501 |
+| 4 | `app/src/lib/ui/token/tokens.css` | dòng 102–282 | 102–282 | 496 |
 
 ## Mục tiêu
 

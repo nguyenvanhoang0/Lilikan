@@ -27,7 +27,7 @@
 | 12 | `app/src/lib/features/wiki-browse/live.ts` | dòng 55–155 | 55–155 | 450 |
 | 13 | `app/src/lib/shell/registry.ts` | dòng 10–129 | 10–129 | 600 |
 | 14 | `app/src/app/router.ts` | dòng 94–110 | 94–110 | 94 |
-| 15 | `app/src/app/App.svelte` | dòng 573–638 | 573–638 | 321 |
+| 15 | `app/src/app/App.svelte` | dòng 573–638 | 573–638 | 281 |
 | 16 | `app/src/lib/features/wiki-browse/new-profile.ts` | dòng 50–82 | 50–82 | 108 |
 | 17 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–60 | 1–60 | 405 |
 

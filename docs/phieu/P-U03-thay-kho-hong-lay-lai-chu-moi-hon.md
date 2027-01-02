@@ -21,10 +21,10 @@
 | 6 | `src-tauri/src/vault/replaced.rs` | dòng 147–209 | 147–209 | 266 |
 | 7 | `src-tauri/src/jobs.rs` | dòng 326–345 | 326–345 | 53 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/export/markdown.rs` | dòng 1–38 | 1–38 | 119 |
-| 9 | `crates/lilikan-core/src/foundation/n1_vault/export/files.rs` | dòng 43–65 | 43–65 | 69 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/export/files.rs` | dòng 43–65 | 43–65 | 70 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/storage/probe.rs` | dòng 199–215 | 199–215 | 54 |
 | 11 | `src-tauri/src/vault/restore.rs` | dòng 590–620 | 590–620 | 85 |
-| 12 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 1–12 | 1–12 | 35 |
+| 12 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 1–12 | 1–12 | 42 |
 
 ## Mục tiêu
 

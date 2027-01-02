@@ -13,11 +13,11 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 1141–1193 | 1141–1193 | 221 |
+| 1 | `app/src/app/App.svelte` | dòng 1141–1193 | 1141–1193 | 225 |
 | 2 | `app/src/lib/features/wiki-browse/WikiBrowse.svelte` | dòng 96–261 | 96–261 | 502 |
 | 3 | `app/src/lib/features/wiki-browse/browse.ts` | dòng 1–106 | 1–106 | 497 |
 | 4 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 90–178 | 90–178 | 271 |
-| 5 | `app/src/lib/ui/basic/Pagination.svelte` | dòng 1–93 | 1–93 | 237 |
+| 5 | `app/src/lib/ui/basic/Pagination.svelte` | dòng 1–93 | 1–93 | 238 |
 | 6 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4870–4900 | 4870–4900 | 499 |
 | 7 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 161–173 | 161–173 | 249 |
 

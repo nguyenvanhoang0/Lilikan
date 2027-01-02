@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G97`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G97`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/VaultGate.svelte` | dòng 60–200 | 60–200 | 422 |
-| 2 | `app/src/app/VaultGate.svelte` | dòng 255–380 | 255–380 | 257 |
+| 1 | `app/src/app/VaultGate.svelte` | dòng 60–200 | 60–200 | 453 |
+| 2 | `app/src/app/VaultGate.svelte` | dòng 255–380 | 255–380 | 272 |
 | 3 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | dòng 1–60 | 1–60 | 866 |
 
 ## Mục tiêu

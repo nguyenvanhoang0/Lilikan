@@ -14,12 +14,12 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/backup/discovery.rs` | dòng 1–125 | 1–125 | 590 |
-| 2 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 1–120 | 1–120 | 566 |
-| 3 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 240–300 | 240–300 | 114 |
+| 2 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 1–120 | 1–120 | 585 |
+| 3 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 240–300 | 240–300 | 110 |
 | 4 | `docs/phieu/P-A92-tu-sao-luu-ca-thu-vien.md` | dòng 40–75 | 40–75 | 752 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 45–110 | 45–110 | 297 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 320–372 | 320–372 | 204 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/backup/support.rs` | dòng 175–196 | 175–196 | 73 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/backup/support.rs` | dòng 175–196 | 175–196 | 76 |
 | 8 | `src-tauri/src/vault/restore.rs` | dòng 1–120 | 1–120 | 342 |
 | 9 | `src-tauri/src/vault/restore.rs` | dòng 290–366 | 290–366 | 248 |
 | 10 | `src-tauri/src/vault.rs` | dòng 165–242 | 165–242 | 392 |
