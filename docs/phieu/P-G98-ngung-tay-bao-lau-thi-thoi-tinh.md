@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 20:10 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết: số phút viết, mục tiêu theo phút.
-- **Bản sửa của** Không có. Chủ dự án chốt 1/1 20:08, câu 55 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). [đối chiếu mục đích 1/1 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0914-muc-tieu-hanh-trinh.md), MD-346. TL sửa 1/1 theo mô phỏng [#1893](https://github.com/nguyenvanhoang0/Lilikan/pull/1893). TL sửa 1/1 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2030.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 1/1 20:08, câu 55 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). [đối chiếu mục đích 1/1 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0914-muc-tieu-hanh-trinh.md), MD-346. TL sửa 1/1 theo mô phỏng [#1893](https://github.com/nguyenvanhoang0/Lilikan/pull/1893). TL sửa 1/1 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2030.md). TL sửa 2/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0930.md).
 
 - **Làn** D · **Bước** Đợt 5 (trước beta) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Hợp đồng, UI/UX · **Mô phỏng** #1893 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-F51](P-F51-muc-tieu-theo-ky.md) đã gộp #1714); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -37,6 +37,7 @@ Sửa bài kiểu đọc hai phút, sửa mười giây, ngồi hai giờ: Hành
 |---|---|---|---|
 | 1 | Ca ở Mục tiêu, mặc định 3 phút | — | các khoảng đọc 2 phút được tính; nghỉ 4 phút thì không tính phút nào của khoảng đó, như luật nay |
 | 2 | Cài đặt › Dữ liệu › «Hoạt động trên máy này», ô số ở câu «Ngừng tay quá [3] phút thì thôi tính là đang viết» | — | nhận số nguyên từ 1 đến 10; ngoài khoảng, trống hay chữ thì báo ngay ở ô, không ghi; lệnh gửi 0 hay 500 thì lõi trả `input.invalid`. Có dòng phụ «Áp dụng từ bây giờ. Số phút đã ghi giữ nguyên.» |
+| 2b | Đặt 5 phút, rồi mở hộp «Mục tiêu viết…» và phần cách đọc của Sản lượng | — | hai chỗ ghi «Ngừng tay quá 5 phút thì khoảng đó không tính», đổi ngay khi số đổi; cạnh Sản lượng có «Số phút đã ghi trước khi đổi giữ cách tính cũ». Nay số ở câu này ghi cứng lúc dựng app (`activeTimeText`) |
 | 3 | Đổi từ 3 sang 5 khi một Chương đang mở, gõ tiếp sau 4 phút | giữa lượt ghi | khoảng 4 phút đó được tính; phần đo trước lúc đổi còn nguyên |
 | 4 | Đúng 3 phút; 3 phút 1 giây | — | tính; không tính |
 | 5 | Máy ngủ, đổi đồng hồ, sang ngày khác trong khoảng ngừng | — | như nay |
@@ -47,7 +48,7 @@ Sửa bài kiểu đọc hai phút, sửa mười giây, ngồi hai giờ: Hành
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n6_framework/` (bộ ghi phiên, cấu hình) và bộ thử; bộ thử của `m08_journey/` (chỗ dựng `Observation`); `src-tauri/src/journal.rs`, `src-tauri/src/journal/`, `configuration.rs` và bộ thử; `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (`cap_thao_tac_tich_cuc` thành 180 giây; hai số nhỏ nhất, lớn nhất), `docs/phat-trien/sqlite/danh_muc_ma.toml` (một khóa); hai tệp này phiếu cho phép; `app/src/lib/features/settings/` (thành phần của mục «Hoạt động trên máy này» do P-F51 dựng), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/foundation/n6_framework/` (bộ ghi phiên, cấu hình) và bộ thử; bộ thử của `m08_journey/` (chỗ dựng `Observation`); `src-tauri/src/journal.rs`, `src-tauri/src/journal/`, `configuration.rs` và bộ thử; `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (`cap_thao_tac_tich_cuc` thành 180 giây; hai số nhỏ nhất, lớn nhất), `docs/phat-trien/sqlite/danh_muc_ma.toml` (một khóa); hai tệp này phiếu cho phép; `app/src/lib/features/journey/` (ca 2b), `app/src/lib/features/settings/` (thành phần của mục «Hoạt động trên máy này» do P-F51 dựng), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
 
 ## Hợp đồng
 
