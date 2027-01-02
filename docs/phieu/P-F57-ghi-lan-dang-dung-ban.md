@@ -9,19 +9,19 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 5.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F57`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 5.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F57`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/progress/RecordDialog.svelte` | dòng 30–240 | 30–240 | 656 |
 | 2 | `app/src/lib/features/progress/StoryProgress.svelte` | dòng 1–332 | 1–332 | 1.158 |
 | 3 | `app/src/lib/features/progress/progress-write.ts` | dòng 1–134 | 1–134 | 431 |
-| 4 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 706–741 | 706–741 | 67 |
+| 4 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 706–741 | 706–741 | 64 |
 | 5 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 111–133 | 111–133 | 86 |
 | 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 293–301 | 293–301 | 169 |
-| 7 | `app/src/lib/features/progress/progress.ts` | dòng 127–147 | 127–147 | 95 |
-| 8 | `app/src/lib/features/progress/progress.ts` | dòng 217–443 | 217–443 | 838 |
-| 9 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 373–433 | 373–433 | 153 |
+| 7 | `app/src/lib/features/progress/progress.ts` | dòng 127–147 | 127–147 | 85 |
+| 8 | `app/src/lib/features/progress/progress.ts` | dòng 217–443 | 217–443 | 823 |
+| 9 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 373–433 | 373–433 | 139 |
 | 10 | `app/src/lib/features/structure/stages.ts` | dòng 1–128 | 1–128 | 592 |
 | 11 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1198–1204 | 1198–1204 | 392 |
 | 12 | `docs/phieu/P-M37-tien-do-dem-theo-muc-da-dat.md` | dòng 20–60 | 20–60 | 551 |

@@ -118,6 +118,9 @@
     ]}
   />
   {#if share}<p>{share}</p>{/if}
+  {#if output.total.drafts_untimed}
+    <p>{t("journey.output.drafts_untimed")}</p>
+  {/if}
   <ul aria-label={t("journey.output.days")}>
     {#each output.days as item (item.day)}
       {@const words = item.amounts.words}

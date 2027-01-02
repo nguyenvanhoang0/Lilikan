@@ -9,16 +9,16 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G90`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 3.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G90`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n2_library/draft_move.rs` | dòng 1–140 | 1–140 | 462 |
 | 2 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 90–140 | 90–140 | 264 |
 | 3 | `crates/lilikan-core/src/modules/m01_idea/draft_moves.rs` | dòng 1–120 | 1–120 | 445 |
-| 4 | `crates/lilikan-core/src/contracts/doc_references.rs` | dòng 1–80 | 1–80 | 325 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1000–1040 | 1000–1040 | 112 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1225–1290 | 1225–1290 | 256 |
+| 4 | `crates/lilikan-core/src/contracts/doc_references.rs` | dòng 1–80 | 1–80 | 326 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1000–1040 | 1000–1040 | 124 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1225–1290 | 1225–1290 | 314 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/metadata.rs` | dòng 1–120 | 1–120 | 539 |
 | 8 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 1–89 | 1–89 | 331 |
 | 9 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 209–280 | 209–280 | 327 |

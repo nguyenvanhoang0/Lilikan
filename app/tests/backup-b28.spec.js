@@ -6,6 +6,9 @@ import {
   sampleIpc,
 } from "./support/sample-ipc";
 
+// Nút lặp ở nhiều hàng nên tên truy cập có thêm tên phạm vi.
+const backupNow = (scope) =>
+  scope.getByRole("button", { name: /^Sao lưu ngay/ });
 const button = (scope, name) =>
   scope.getByRole("button", { name, exact: true });
 const table = (page) =>
@@ -386,6 +389,7 @@ test("an empty destination lists the vault folder and loads paginated stories fr
   await expect(page.locator("[data-backup-destination]")).toHaveText(
     "Thư mục kho",
   );
+  await button(page, /^Xem cả \d+ Truyện$/).click();
   await expect(row(page, "Truyện trang hai")).toBeVisible();
   const listCalls = await ipcCalls(page, "vault_backup_list");
   expect(listCalls.length).toBeGreaterThan(0);
@@ -406,7 +410,7 @@ test("first backup sends null destination, saves path, shows published_utc_ms, a
   });
   const library = row(page, "Toàn Thư viện");
   await expect(library).toContainText("Chưa có");
-  await button(library, "Sao lưu ngay").click();
+  await backupNow(library).click();
   await expect(job(page)).toContainText("Xong");
   await expect(page.locator("[data-backup-destination]")).toHaveText(
     "E:\\Sao lưu\\Lilikan",
@@ -423,7 +427,7 @@ test("first backup sends null destination, saves path, shows published_utc_ms, a
   expect(listCalls.at(-1).args.req.destination).toBe("E:\\Sao lưu\\Lilikan");
 
   await button(job(page), "Đóng").click();
-  await button(library, "Sao lưu ngay").click();
+  await backupNow(library).click();
   await expect
     .poll(async () => (await ipcCalls(page, "vault_backup_now")).length)
     .toBe(2);
@@ -466,7 +470,7 @@ test("destination picker uses vault_folder_pick without req and journal switch w
   });
 });
 
-test("polls vault_job_status every 500ms, stops when done and when minimized", async ({
+test("polls vault_job_status every 500ms, every 2000ms when minimized, and stops when done", async ({
   page,
 }) => {
   // Nghiệm thu P-B28: đếm lần gọi vault_job_status theo chu kỳ 500 ms bằng đồng hồ giả P-B19.
@@ -477,10 +481,11 @@ test("polls vault_job_status every 500ms, stops when done and when minimized", a
       { phase: "queued", item_count: 0, receipt: null, error: null },
       { phase: "running", item_count: 3, receipt: null, error: null },
       { phase: "running", item_count: 5, receipt: null, error: null },
+      { phase: "running", item_count: 6, receipt: null, error: null },
       { phase: "done", item_count: 5, receipt: null, error: null },
     ],
   });
-  await button(row(page, "Toàn Thư viện"), "Sao lưu ngay").click();
+  await backupNow(row(page, "Toàn Thư viện")).click();
   await expect(job(page)).toContainText("Đang chờ tới lượt");
   expect(await ipcCalls(page, "vault_job_status")).toHaveLength(1);
 
@@ -492,19 +497,22 @@ test("polls vault_job_status every 500ms, stops when done and when minimized", a
   expect(await ipcCalls(page, "vault_job_status")).toHaveLength(2);
 
   await button(job(page), "Thu gọn thẻ việc nền").click();
-  await page.clock.runFor(1500);
+  // P-F42: thu gọn vẫn hỏi, mỗi 2.000 ms; mở lại thì hỏi ngay.
+  await page.clock.runFor(1999);
   expect(await ipcCalls(page, "vault_job_status")).toHaveLength(2);
+  await page.clock.runFor(1);
+  expect(await ipcCalls(page, "vault_job_status")).toHaveLength(3);
 
   await button(page, "Sao lưu · Toàn Thư viện").click();
-  await expect(job(page)).toContainText("Đang chạy · đã xử lý 5 mục");
-  expect(await ipcCalls(page, "vault_job_status")).toHaveLength(3);
+  await expect(job(page)).toContainText("Đang chạy · đã xử lý 6 mục");
+  expect(await ipcCalls(page, "vault_job_status")).toHaveLength(4);
 
   await page.clock.runFor(500);
   await expect(job(page)).toContainText("Xong");
-  expect(await ipcCalls(page, "vault_job_status")).toHaveLength(4);
+  expect(await ipcCalls(page, "vault_job_status")).toHaveLength(5);
 
   await page.clock.runFor(1500);
-  expect(await ipcCalls(page, "vault_job_status")).toHaveLength(4);
+  expect(await ipcCalls(page, "vault_job_status")).toHaveLength(5);
 });
 
 test("cancel returning cancelled=false keeps progress and shows no error", async ({
@@ -519,7 +527,7 @@ test("cancel returning cancelled=false keeps progress and shows no error", async
       { phase: "running", item_count: 4, receipt: null, error: null },
     ],
   });
-  await button(row(page, "Toàn Thư viện"), "Sao lưu ngay").click();
+  await backupNow(row(page, "Toàn Thư viện")).click();
   await expect(job(page)).toContainText("Đang chạy · đã xử lý 4 mục");
   await button(job(page), "Hủy").click();
   await expect
@@ -586,16 +594,14 @@ test("pauses backups in Tauri when vault opened with missing folder", async ({
   await expect(
     page.getByText(/sao lưu tạm dừng tới khi nối lại thư mục/i),
   ).toBeVisible();
-  await expect(
-    button(row(page, "Toàn Thư viện"), "Sao lưu ngay"),
-  ).toBeDisabled();
+  await expect(backupNow(row(page, "Toàn Thư viện"))).toBeDisabled();
 });
 
 test("P-E90 ca 9: losing the vault folder while Settings is open pauses «Sao lưu ngay» until it returns", async ({
   page,
 }) => {
   await startTauri(page);
-  const backUpNow = button(row(page, "Toàn Thư viện"), "Sao lưu ngay");
+  const backUpNow = backupNow(row(page, "Toàn Thư viện"));
   const missing = page.locator("[data-vault-missing]");
   const comeBack = (exists) =>
     page.evaluate((value) => {
@@ -654,9 +660,9 @@ for (const kind of ["relink", "rebuild"]) {
     await expect(dialog(page)).toContainText(folder);
     await expect
       .poll(async () =>
-        (await ipcCalls(page, "vault_backup_auto")).map(
-          ({ args }) => args.req.trigger,
-        ),
+        (await ipcCalls(page, "vault_backup_auto"))
+          .map(({ args }) => args.req.trigger)
+          .filter((trigger) => trigger !== "screen_changed"),
       )
       .toEqual(["opened"]);
     await button(dialog(page), "Xong").click();
@@ -681,7 +687,10 @@ for (const kind of ["relink", "rebuild"]) {
       .click();
     await expect(page.getByTitle(folder, { exact: true })).toBeVisible();
     await expect(page.locator("[data-vault-missing]")).toHaveCount(0);
-    expect(await ipcCalls(page, "vault_backup_auto")).toHaveLength(1);
+    const reports = (await ipcCalls(page, "vault_backup_auto")).filter(
+      ({ args }) => args.req.trigger !== "screen_changed",
+    );
+    expect(reports).toHaveLength(1);
   });
 }
 
@@ -796,7 +805,7 @@ test("missing_codec, unsupported_table, and missing_record map to module names a
   await ipc.fail("vaultBackupNow", 1, "io.unreadable", {
     fields: [{ field: "m01_idea", reason_key: "missing_codec" }],
   });
-  await button(row(page, "Mùa gió chướng"), "Sao lưu ngay").click();
+  await backupNow(row(page, "Mùa gió chướng")).click();
   await expect(job(page).getByRole("alert")).toContainText("Ý tưởng");
   await expect(job(page)).not.toContainText("m01_idea");
   await expect(job(page)).not.toContainText("{module}");
@@ -808,7 +817,7 @@ test("missing_codec, unsupported_table, and missing_record map to module names a
   await ipc.fail("vaultBackupNow", 2, "io.unreadable", {
     fields: [{ field: "tr_terms", reason_key: "unsupported_table" }],
   });
-  await button(row(page, "Mùa gió chướng"), "Sao lưu ngay").click();
+  await backupNow(row(page, "Mùa gió chướng")).click();
   await expect(job(page).getByRole("alert")).toContainText(
     "Đối chiếu bản dịch",
   );
@@ -821,7 +830,7 @@ test("missing_codec, unsupported_table, and missing_record map to module names a
   await ipc.fail("vaultBackupNow", 3, "io.unreadable", {
     fields: [{ field: "ideas", reason_key: "unsupported_table" }],
   });
-  await button(row(page, "Mùa gió chướng"), "Sao lưu ngay").click();
+  await backupNow(row(page, "Mùa gió chướng")).click();
   await expect(job(page).getByRole("alert")).toContainText("Ý tưởng");
   await expect(job(page).getByRole("button")).toHaveCount(2);
   await expect(button(job(page), "Thu gọn thẻ việc nền")).toHaveCount(1);
@@ -831,7 +840,7 @@ test("missing_codec, unsupported_table, and missing_record map to module names a
   await ipc.fail("vaultBackupNow", 4, "io.unreadable", {
     fields: [{ field: "doc_1", reason_key: "missing_record" }],
   });
-  await button(row(page, "Mùa gió chướng"), "Sao lưu ngay").click();
+  await backupNow(row(page, "Mùa gió chướng")).click();
   await expect(job(page).getByRole("alert")).toContainText("Không đọc được");
   await expect(button(job(page), "Thử lại")).toHaveCount(0);
   await expect(job(page).getByRole("button")).toHaveCount(2);

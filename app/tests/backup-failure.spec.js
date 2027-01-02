@@ -16,6 +16,9 @@ const LOST = {
 const FULL = { code: "io.disk_full", retry: true, detail: null, fields: null };
 const LIBRARY = { kind: "library" };
 
+// Nút lặp ở nhiều hàng nên tên truy cập có thêm tên phạm vi.
+const backupNow = (scope) =>
+  scope.getByRole("button", { name: /^Sao lưu ngay/ });
 const button = (scope, name) =>
   scope.getByRole("button", { name, exact: true });
 const link = (page, name) => page.getByRole("link", { name, exact: true });
@@ -248,7 +251,7 @@ for (const failed of [false, true]) {
       .getByRole("row", {
         name: failed ? /Những lá thư gửi từ/ : /Toàn Thư viện/,
       });
-    await button(row, "Sao lưu ngay").click();
+    await backupNow(row).click();
     await button(page, "Trở lại chỗ đang viết").click();
     await expect(editor(page)).toBeVisible();
     if (failed) await expect(error(page)).toBeVisible();

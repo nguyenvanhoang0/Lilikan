@@ -56,7 +56,9 @@ export async function openJournal(app: AppCommands, story: LibStoryGetRes) {
   const notes = new Map<string, Promise<JourNote[]>>();
   function place(s: JourneySession) {
     const id = s.doc_id;
-    if (!id || s.scope_id === story_id) return;
+    // Bài đã có ở Truyện này, kể cả bài viết lúc còn là bản thảo độc lập, thì không tra ở nơi cũ.
+    if (!id || s.scope_id === story_id || docs.some((d) => d.doc_id === id))
+      return;
     const key = JSON.stringify([s.scope_id, id]);
     if (!places.has(key))
       places.set(

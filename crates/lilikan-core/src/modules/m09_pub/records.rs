@@ -1,6 +1,6 @@
 //! Xác nhận theo đích và lưu lịch sử lần đăng với đúng tập revision.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use uuid::Uuid;
@@ -19,7 +19,7 @@ use crate::{
     },
     foundation::{
         n1_vault::storage::{DbFile, Vault},
-        n2_library::{LibProgressConfirmReq, confirm_once, revoke_progress},
+        n2_library::{LibProgressConfirmReq, confirm_once, read_chapters, revoke_progress},
         n4_versions::find_visible_revision,
         n6_framework::configuration::ScopeTarget,
     },
@@ -170,17 +170,37 @@ pub fn record_publication(
         if let Some(same) = matches_recorded(tx, publication_id, publication)? {
             return replayed(publication_id, same);
         }
-        insert_publication(tx, publication_id, None, publication, now)?;
+        let numbers = ChapterNumbers::read(tx, publication.scope.context_id)?;
+        insert_publication(tx, publication_id, None, publication, &numbers, now)?;
         Ok(publication_id)
     })
 }
 
+/// Dãy và số đang hiện của các Chương còn trong mạch. Đọc một lần cho cả lượt ghi, vì mỗi lượt đọc đi qua
+/// cả Truyện.
+pub(super) struct ChapterNumbers(HashMap<ChapterId, (String, i64)>);
+
+impl ChapterNumbers {
+    pub(super) fn read(conn: &Connection, context_id: ContextId) -> Result<Self, AppError> {
+        let chapters = read_chapters(conn, context_id)?.into_iter();
+        Ok(Self(
+            chapters
+                .filter_map(|chapter| {
+                    Some((chapter.chapter_id, (chapter.series?, chapter.chapter_no?)))
+                })
+                .collect(),
+        ))
+    }
+}
+
 /// Kiểm và ghi một lần đăng mới trong giao dịch của bên gọi, rồi đặt mốc Đã đăng. `batch_id` trống là ghi lẻ.
+/// Lần đăng giữ số của Chương trong `numbers`; không có ở đó thì để trống, không đoán (P-G88).
 pub(super) fn insert_publication(
     tx: &Transaction<'_>,
     publication_id: Uuid,
     batch_id: Option<Uuid>,
     publication: &NewPublication<'_>,
+    numbers: &ChapterNumbers,
     now: UtcMs,
 ) -> Result<(), AppError> {
     let NewPublication {
@@ -201,11 +221,13 @@ pub(super) fn insert_publication(
     check_date(published_utc_ms, tz_offset_min, now)?;
     let recorded = next_recorded_time(tx, scope, now)?;
     let owned = owned_mark(tx, scope)?;
+    let number = numbers.0.get(&scope.chapter_id);
     tx.execute(
         "INSERT INTO pub_records
            (publication_id, context_id, chapter_id, target_id, language_tag, published_utc_ms,
-            published_link, unbound, recorded_utc_ms, tz_offset_min, batch_id)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
+            published_link, unbound, recorded_utc_ms, tz_offset_min, batch_id,
+            recorded_series, recorded_chapter_no)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
         params![
             publication_id.as_bytes(),
             scope.context_id.to_bytes(),
@@ -218,6 +240,8 @@ pub(super) fn insert_publication(
             recorded,
             tz_offset_min,
             batch_id.map(Uuid::into_bytes),
+            number.map(|(series, _)| series),
+            number.map(|(_, chapter_no)| chapter_no),
         ],
     )?;
     if let Some(first) = revisions.first() {

@@ -93,13 +93,14 @@ test.describe("a new feature folder", () => {
     const strip = await box(groups(page));
     expect(strip.y).toBeGreaterThanOrEqual(pager.y + pager.height);
 
-    // Màn nằm trong tab không có nơi đã mở: `onback` giữ nguyên tab đang chọn, `params` rỗng (TL, vòng 1).
+    // Màn nằm trong tab không có nơi đã mở: `onback` giữ nguyên tab đang chọn, `params` rỗng (TL, vòng 1). Địa chỉ
+    // nhớ tab nhưng không thêm mục lịch sử (phiếu P-F97).
     const other = groups(page).getByRole("tab", { name: "Nhóm dò khác" });
     await other.click();
     const steps = await page.evaluate(() => history.length);
     await page.getByRole("button", { name: "Về nơi mở màn dò" }).click();
     await expect(other).toHaveAttribute("aria-selected", "true");
-    await expect(page).toHaveURL(/#\/library$/);
+    await expect(page).toHaveURL(/#\/library\?tab=probe-other$/);
     expect(await page.evaluate(() => history.length)).toBe(steps);
     await expect(page.locator("[data-probe]")).toHaveText("probe");
   });
@@ -108,14 +109,14 @@ test.describe("a new feature folder", () => {
     page,
   }) => {
     await page.goto(`${origin}/#/search`);
-    for (const id of ["probe", "probe-real", "probe-other", "probe"]) {
+    for (const id of ["probe", "probe-first", "probe-second", "probe"]) {
       await page.evaluate((next) => {
         location.hash = `#/p/${next}`;
       }, id);
       await expect(page).toHaveURL(new RegExp(`#/p/${id}$`));
       await expect(page.locator("[data-feature-frame]")).toHaveAttribute(
         "data-feature-frame",
-        id === "probe" ? "page" : "library",
+        "page",
       );
     }
     await page.getByRole("button", { name: "Về nơi mở màn dò" }).click();
@@ -176,11 +177,11 @@ test.describe("a new feature folder", () => {
     await expect(heading(page)).toHaveText("Thư viện");
     await page.evaluate(() => {
       sessionStorage.setItem("reopen", "1");
-      history.replaceState(null, "", "#/p/probe-real");
+      history.replaceState(null, "", "#/p/probe-first");
     });
     await page.reload();
     await expect(page.locator("[data-probe]")).toBeVisible();
-    await expect(page).toHaveURL(/#\/p\/probe-real$/);
+    await expect(page).toHaveURL(/#\/p\/probe-first$/);
     await page.getByRole("button", { name: "Về nơi mở màn dò" }).click();
     await expect(page).toHaveURL(/#\/library$/);
 

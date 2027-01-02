@@ -825,17 +825,24 @@ for (const width of [1100, 1440]) {
       "#/search",
       "#/settings",
       "#/settings/data",
-      "#/p/wiki",
+      "#/library?tab=wiki",
       "#/p/timeline",
-      "#/p/archive",
+      "#/library?tab=archive",
     ]) {
-      await page.evaluate((to) => history.replaceState(null, "", to), hash);
+      // Mục lịch sử của trang đã mở mang đường quay lại; thiếu nó thì là vừa tới tab, và trang cuộn tới dải tab.
+      await page.evaluate(
+        (to) => history.replaceState({ trail: [] }, "", to),
+        hash,
+      );
       await setIncident(page, 1, "clean");
       const notice = banner(page, restored);
       await expect(notice, hash).toHaveCount(1);
       await expect(notice, hash).toBeVisible();
       await expect(notice, hash).toContainText(LOST);
-      expect(new URL(page.url()).hash.split("?")[0], hash).toBe(hash);
+      const { hash: kept } = new URL(page.url());
+      expect(hash.startsWith("#/library") ? kept : kept.split("?")[0]).toBe(
+        hash,
+      );
       await expect(editor(page), hash).toHaveCount(0);
       const scroller = page.locator("[data-scroll-pane]");
       const [box, content, pane] = await Promise.all(
@@ -959,3 +966,28 @@ test("P-F28 row 3: a page that stays put does not wait for the resume point", as
   ).toBeVisible();
   await expect(banner(page, restored)).toBeVisible();
 });
+
+// Phiếu P-F42, hàng 5c: trang rộng hết cửa sổ thì dải cũng vậy.
+for (const [name, hash, narrow] of [
+  ["Search", "#/search", false],
+  ["Settings", "#/settings", false],
+  ["the Library", "#/", true],
+]) {
+  test(`the notice after a reload ${narrow ? "keeps" : "drops"} the reading width on ${name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockIncident(page);
+    await page.goto(`/${hash}`);
+    await setIncident(page, 1, "clean");
+    const notice = banner(page, restored);
+    await expect(notice).toBeVisible();
+    const pane = await page.locator("[data-scroll-pane]").boundingBox();
+    const box = await notice.boundingBox();
+    const left = box.x - pane.x;
+    const right = pane.x + pane.width - box.x - box.width;
+    if (narrow) expect(right).toBeGreaterThan(100);
+    // Lề hai bên bằng nhau; thanh cuộn được phép chiếm chỗ ở mép phải.
+    else expect(Math.abs(right - left)).toBeLessThanOrEqual(20);
+  });
+}

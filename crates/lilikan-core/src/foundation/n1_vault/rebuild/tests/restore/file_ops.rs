@@ -31,6 +31,7 @@ fn restore_maps_manifest_permission_without_writing() {
         || {
             restore_vault(
                 &fixture.request(),
+                &[],
                 &fixture_codecs(),
                 &fixture.registry(),
                 &TestClock::new(1),
@@ -66,6 +67,7 @@ fn restore_retries_a_batch_open_and_resumes() {
         || {
             restore_vault(
                 &fixture.request(),
+                &[],
                 &fixture_codecs(),
                 &fixture.registry(),
                 &clock,
@@ -93,6 +95,7 @@ fn restore_times_out_a_locked_manifest_without_registering() {
     let (result, visits) = with_faults(&schedule, || {
         restore_vault(
             &fixture.request(),
+            &[],
             &fixture_codecs(),
             &fixture.registry(),
             &clock,
@@ -117,6 +120,7 @@ fn restore_applies_file_retry_when_copying_an_already_verified_source_asset() {
     let restore = || {
         restore_vault(
             &fixture.request(),
+            &[],
             &fixture_codecs(),
             &fixture.registry(),
             &clock,
@@ -159,6 +163,7 @@ fn restores_no_vault_when_destination_write_fails() {
         let (result, visits) = with_faults(&faults, || {
             restore_vault(
                 &fixture.request(),
+                &[],
                 &fixture_codecs(),
                 &fixture.registry(),
                 &clock,

@@ -63,6 +63,10 @@ class Slot {
   // Lượt trước có thể đã vào kho ở nơi chứa cũ.
   uncertain = $state(false);
   job: Job | undefined;
+  // Chữ của lượt đang ghi; trống khi không ghi.
+  sent: string | undefined;
+  // Tác giả đã xóa hết hay thay hết chữ đã gửi: chữ trong ô là của ý kế tiếp, không phải chỗ sửa của ý đang ghi.
+  restarted = false;
 
   get dirty(): boolean {
     return this.text.trim() !== "" || this.unlinked.length > 0;
@@ -78,6 +82,27 @@ class Slot {
   }
 }
 
+// Phần gõ thêm trong lúc lượt ghi đang chạy (phiếu P-F45, hàng 21). `undefined` khi chữ đã gửi bị sửa chứ không chỉ
+// được thêm vào, ví dụ bộ gõ vừa đặt dấu cho từ cuối.
+function typedSince({
+  sent: sentText = "",
+  text: nowText,
+  restarted,
+}: Slot): string | undefined {
+  if (restarted) return nowText;
+  const sent = Array.from(sentText);
+  const now = Array.from(nowText);
+  const most = Math.min(sent.length, now.length);
+  let head = 0;
+  while (head < most && sent[head] === now[head]) head += 1;
+  let tail = 0;
+  while (tail < most - head && sent.at(-1 - tail) === now.at(-1 - tail))
+    tail += 1;
+  return head + tail < sent.length
+    ? undefined
+    : now.slice(head, now.length - tail).join("");
+}
+
 export class IdeaCapture {
   sending = $state(false);
   // Ô đang thấy trên màn, để biết lỗi lúc đóng cửa sổ có chỗ hiện chưa.
@@ -90,6 +115,8 @@ export class IdeaCapture {
   #slot: Slot = $state.raw(new Slot());
   #running: Promise<Captured | undefined> | undefined;
   #refused = false;
+  // Từ đang ghép trong ô: chưa thay chữ của ô, kẻo bộ gõ mất từ.
+  #composition: { ended: Promise<void>; end: () => void } | undefined;
   #unregister: (() => void) | undefined;
 
   constructor(api: AppCommands, done: () => void) {
@@ -134,8 +161,29 @@ export class IdeaCapture {
   }
 
   input(value: string): void {
-    this.#enter().text = value;
+    const slot = this.#enter();
+    slot.text = value;
+    if (slot.sent !== undefined) {
+      if (value.trim() === "") slot.restarted = true;
+      // Hoàn tác về đúng chữ đã gửi.
+      else if (value === slot.sent) slot.restarted = false;
+    }
     this.#track();
+  }
+
+  // Ô sắp thay toàn bộ chữ đang có, ví dụ chọn hết rồi gõ.
+  replacing(): void {
+    const slot = this.#enter();
+    if (slot.sent !== undefined) slot.restarted = true;
+  }
+
+  composing(active: boolean): void {
+    this.#composition?.end();
+    this.#composition = undefined;
+    if (!active) return;
+    let end = (): void => undefined;
+    const ended = new Promise<void>((resolve) => (end = resolve));
+    this.#composition = { ended, end };
   }
 
   // Esc: bỏ chữ, và thôi thử lại phần gắn đang báo lỗi. Lượt đang gửi thì chờ kết quả đã.
@@ -148,7 +196,23 @@ export class IdeaCapture {
 
   // Trả ý vừa ghi; `undefined` khi chưa ghi được, chữ còn nguyên và lỗi ở `error`.
   save(): Promise<Captured | undefined> {
-    return this.#start((slot) => this.#write(slot));
+    return this.#start(async (slot) => {
+      slot.sent = slot.text;
+      slot.restarted = false;
+      try {
+        return await this.#write(slot);
+      } catch (cause) {
+        // Chữ đã gửi chưa chắc vào kho mà tác giả đã viết ý khác đè lên: trả nó lại trước phần mới.
+        await this.#composition?.ended;
+        if (slot.restarted)
+          slot.text = [slot.sent, slot.text]
+            .filter((part) => part.trim() !== "")
+            .join("\n");
+        throw cause;
+      } finally {
+        slot.sent = undefined;
+      }
+    });
   }
 
   async retryLinks(): Promise<boolean> {
@@ -180,7 +244,7 @@ export class IdeaCapture {
   }
 
   async #write(slot: Slot): Promise<Captured | undefined> {
-    const body = ideaText(slot.text);
+    let body = ideaText(slot.text);
     if (body === undefined) return undefined;
     const job = await this.#jobFor(slot, body);
     if (!job.created) {
@@ -197,7 +261,18 @@ export class IdeaCapture {
     const ideaId = job.create.op_id;
     if (job.update || body !== job.create.body)
       await this.#revise(job, ideaId, body);
-    // Chữ đã vào kho: từ đây ô trống, phần gắn có đường thử lại riêng.
+    // Chữ vừa gửi bị sửa trong lúc ghi thì ý nhận luôn chỗ sửa; chữ gõ thêm, hay chữ của ý kế tiếp, thì ở lại ô.
+    await this.#composition?.ended;
+    let rest = typedSince(slot);
+    while (rest === undefined) {
+      slot.sent = slot.text;
+      body = ideaText(slot.sent);
+      if (body === undefined) break;
+      await this.#revise(job, ideaId, body);
+      await this.#composition?.ended;
+      rest = typedSince(slot);
+    }
+    // Chữ đã vào kho: từ đây phần gắn có đường thử lại riêng.
     const { target } = job;
     const unlinked = target
       ? [
@@ -213,6 +288,7 @@ export class IdeaCapture {
         ]
       : slot.unlinked;
     slot.clear();
+    if (rest !== undefined && ideaText(rest) !== undefined) slot.text = rest;
     slot.unlinked = unlinked;
     try {
       await this.#attachAll(slot);
@@ -289,12 +365,19 @@ export class IdeaCapture {
     }
   }
 
+  // Một đích bị từ chối không giữ chân các ý còn lại: thử hết rồi mới báo lỗi đầu tiên (phiếu P-F45, hàng 15).
   async #attachAll(slot: Slot): Promise<void> {
+    const failures: unknown[] = [];
     for (const link of slot.unlinked) {
-      await answered(this.#api.ideaUseAttach(link.request));
-      slot.unlinked = slot.unlinked.filter((other) => other !== link);
+      try {
+        await answered(this.#api.ideaUseAttach(link.request));
+        slot.unlinked = slot.unlinked.filter((other) => other !== link);
+      } catch (cause) {
+        failures.push(cause);
+      }
     }
     this.#done();
+    if (failures.length > 0) throw failures[0];
   }
 
   // Tính năng vừa tắt ở nơi khác: ô và cột đọc lại.

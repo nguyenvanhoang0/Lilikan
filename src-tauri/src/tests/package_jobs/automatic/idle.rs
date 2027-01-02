@@ -4,7 +4,7 @@ use super::*;
 
 impl Desk {
     /// Để yên thêm `minutes` phút rồi chờ hẹn giờ xét xong và mọi việc nền dừng.
-    fn rest(&self, minutes: u64) {
+    pub(super) fn rest(&self, minutes: u64) {
         let session = self.state().session().unwrap();
         session
             .automatic
@@ -21,7 +21,7 @@ impl Desk {
             .any(|pending| json!(pending.doc_id) == target["doc_id"])
     }
 
-    fn open_only(&self, target: &Value) {
+    pub(super) fn open_only(&self, target: &Value) {
         self.app.call(
             "ed_doc_open",
             json!({"context_id": target["context_id"], "doc_id": target["doc_id"],
@@ -108,15 +108,21 @@ fn reading_without_writing_is_never_backed_up() {
 fn ten_quiet_minutes_after_a_goal_back_up_the_library_once() {
     // Nghiệm thu P-G65 ca 1b: lượt ghi ở Hành trình viết cũng là phần chưa sao lưu, dù không có chữ nào mới.
     // Gói Toàn Thư viện mới 1 giờ thì giữ nhịp 24 giờ.
-    for (age, packages) in [(25, 2), (1, 1)] {
-        let (_root, destination, desk, _) = super::library::backed_up();
+    for (age, packages) in [(25, 3), (1, 2)] {
+        let (root, destination, desk, _) = super::library::backed_up();
         crate::tests::journey::set_enabled(&desk.app, true);
-        desk.age_library_package(&destination, age);
+        // Bật Hành trình viết cũng là phần đổi của kho (P-C47) nên có gói riêng; mở lại kho để không còn gì chờ.
+        desk.age_library_package(&destination, 25);
         desk.rest(60);
-        assert_eq!(desk.library_policies().len(), 1);
+        desk.age_library_package(&destination, age);
+        let desk = super::library::reopened(root.path(), desk);
+        desk.report("opened");
+        desk.wait_idle();
+        desk.rest(60);
+        assert_eq!(desk.library_policies().len(), 2);
         super::library::create_goal(&desk);
         desk.rest(9);
-        assert_eq!(desk.library_policies().len(), 1);
+        assert_eq!(desk.library_policies().len(), 2);
         desk.rest(1);
         assert_eq!(desk.library_policies().len(), packages, "{age}");
         let captures = desk.library_captures();

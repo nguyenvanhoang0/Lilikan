@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**2 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F84`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+**2 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F84`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 1660–1740 | 1660–1740 | 280 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 1660–1740 | 1660–1740 | 418 |
 | 2 | `docs/phieu/P-A99-chia-chuong-loi.md` | dòng 27–82 | 27–82 | 1.262 |
 
 ## Mục tiêu

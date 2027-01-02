@@ -160,6 +160,14 @@ export const volumeScope = (volume_id: string): string =>
 export const scopeVolume = (scope: string): string | null =>
   scope.startsWith(VOLUME_PREFIX) ? scope.slice(VOLUME_PREFIX.length) : null;
 
+// Phiên bắt đầu ở bản thảo độc lập mà bài nay thuộc Truyện này (P-C44).
+export const writtenAsDraft = (
+  data: JourneyData,
+  session: JourneySession,
+): boolean =>
+  session.scope_id === null &&
+  sessionDoc(data, session)?.story_id === data.story_id;
+
 // Màn đọc mọi phiên của kỳ rồi lọc ở đây theo nơi bắt đầu phiên; P-F49 chuyển sang bộ lọc của lõi.
 function inScope(
   data: JourneyData,
@@ -167,8 +175,9 @@ function inScope(
   scope: string,
 ): boolean {
   if (scope === "all") return true;
-  if (scope === "standalone") return session.scope_id === null;
-  if (session.scope_id !== data.story_id) return false;
+  const moved = writtenAsDraft(data, session);
+  if (scope === "standalone") return session.scope_id === null && !moved;
+  if (session.scope_id !== data.story_id && !moved) return false;
   const volume = scopeVolume(scope);
   return volume === null || sessionDoc(data, session)?.volume_id === volume;
 }
@@ -332,7 +341,9 @@ export function outputIn(
   const measured = days
     .filter((item) => item.status !== "unmeasured")
     .map((item) => item.amounts);
-  const total = (key: keyof JourOutputAmounts): number | null => {
+  const total = (
+    key: Exclude<keyof JourOutputAmounts, "drafts_untimed">,
+  ): number | null => {
     const values = measured.map((item) => item[key] ?? null);
     const known = values.filter((value) => value !== null);
     return !values.length || known.length < values.length
@@ -452,3 +463,6 @@ export function nextPeriodStart(period: "day" | "week", today: string): string {
   const weekday = new Date(`${today}T00:00:00Z`).getUTCDay();
   return addDays(today, weekday === 0 ? 1 : 8 - weekday);
 }
+
+export const periodStart = (period: "day" | "week", today: string): string =>
+  period === "day" ? today : addDays(nextPeriodStart(period, today), -7);

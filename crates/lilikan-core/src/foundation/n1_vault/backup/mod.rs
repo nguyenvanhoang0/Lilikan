@@ -24,6 +24,8 @@ pub use discovery::{
     FoundBackup, FoundGeneration, FoundLibrary, discover_backup, discover_backup_of,
     package_directory,
 };
+pub use later::{LaterWriting, later_writing, newer_packages};
+pub(in crate::foundation::n1_vault) use later::{destination_of, highest_commit_seq};
 pub(super) use owner::holds_only_other_vaults;
 use owner::{Check, FolderOwner, folder_owner};
 pub(super) use publications::publish_rebuilt_library;
@@ -36,10 +38,12 @@ pub use support::check_location;
 
 mod candidates;
 mod discovery;
+mod later;
 mod library;
 mod owner;
 mod publications;
 mod queue;
+mod readable;
 mod runner;
 mod support;
 

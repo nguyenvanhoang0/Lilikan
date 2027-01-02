@@ -121,3 +121,16 @@ pub(in crate::foundation) fn clear_chapter_doc_title(
     }
     Ok(())
 }
+
+/// Trả tên cho Doc vừa thôi làm Doc chính của Chương, ngược với [`clear_chapter_doc_title`].
+pub(in crate::foundation) fn return_draft_title(
+    tx: &Transaction<'_>,
+    doc_id: DocId,
+    title: &str,
+) -> Result<(), AppError> {
+    tx.execute(
+        "UPDATE docs SET title = ?2 WHERE doc_id = ?1",
+        params![doc_id.to_bytes(), title],
+    )?;
+    Ok(())
+}

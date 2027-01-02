@@ -10,6 +10,7 @@ use crate::foundation::n1_vault::storage::workspace_commit_seq;
 mod batch_cases;
 mod clients;
 pub(super) mod durability;
+mod listeners;
 mod migrations;
 
 const COPY_REVISION: &str = "INSERT INTO doc_revisions

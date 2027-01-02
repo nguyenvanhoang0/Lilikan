@@ -26,7 +26,7 @@
     type AttachTarget,
     type IdeaScope,
   } from "../ideas/ideas";
-  import { useSummaryLine } from "../ideas/labels";
+  import { storyName, summaryLines, useSummaryLine } from "../ideas/labels";
   import { PendingOp } from "../../bridge/pending-op";
   import { readTargets } from "../ideas/use-targets";
   import { toolHost } from "../tool-rail/context";
@@ -34,6 +34,7 @@
   import type { Captured } from "../../workspace/idea-capture.svelte";
   import { readShelfStories } from "../../workspace/shelf-pages";
   import CaptureField from "./CaptureField.svelte";
+  import IdeaReader from "./IdeaReader.svelte";
   import { SCOPE_FILTERS, type ScopeFilter } from "./ideas";
   import OffNotice from "./OffNotice.svelte";
 
@@ -53,6 +54,7 @@
   const pending = new PendingOp();
 
   let root = $state<HTMLElement>();
+  let field = $state<{ focus: () => void }>();
   let items = $state.raw<readonly IdeaSummary[]>([]);
   let next = $state.raw<IdeaCursor | null>(null);
   let loading = $state(true);
@@ -102,6 +104,21 @@
     watch.home?.error ?? (watch.error === undefined ? null : watch.error),
   );
 
+  // Ý đang đọc chỉ thuộc Truyện và kho lúc mở nó: sang Truyện khác thì cột về danh sách.
+  const home = $derived(
+    place && JSON.stringify([api.vaultFolder(), place.scope_id]),
+  );
+  const reading = $derived(
+    book.readingHome === undefined || !home || book.readingHome === home
+      ? book.reading
+      : undefined,
+  );
+  $effect(() => {
+    if (!home || book.reading === undefined) return;
+    if (book.readingHome === undefined) book.readingHome = home;
+    else if (book.readingHome !== home) book.reading = undefined;
+  });
+
   $effect(() => {
     const key = scopeKey;
     void book.version;
@@ -150,6 +167,9 @@
   });
 
   function retryRead(): void {
+    // Nút biến mất cùng câu lỗi: focus về ô ghi ý, chưa ghi được thì về bộ lọc.
+    if (place && watch.enabled && !readOnly) field?.focus();
+    else focusScope();
     if (watch.home?.error) studio.retryHome(studio.target);
     void watch.read();
     void load();
@@ -179,7 +199,11 @@
     });
   }
 
+  const focusScope = () =>
+    root?.querySelector<HTMLElement>("[data-scope] button")?.focus();
+
   async function view(ideaId: string, linked: boolean): Promise<void> {
+    book.reading = undefined;
     if (!linked) book.filter = place?.story_id === null ? "free" : "story";
     await tick();
     await load();
@@ -192,13 +216,44 @@
     const card = root?.querySelector<HTMLElement>(
       `[data-idea="${CSS.escape(ideaId)}"] button`,
     );
-    (card ?? root?.querySelector<HTMLElement>("[data-scope] button"))?.focus();
+    if (card) card.focus();
+    else focusScope();
+  }
+
+  // Vùng cuộn là của ray, chứa cả cột: nhớ chỗ để Quay lại về đúng thẻ đã bấm.
+  let left: { readonly area: Element; readonly top: number } | undefined;
+  function openIdea(id: string): void {
+    let area: Element | null | undefined = root;
+    while (area && area.scrollTop === 0) area = area.parentElement;
+    left = area ? { area, top: area.scrollTop } : undefined;
+    book.read(id);
+  }
+
+  async function backToList(): Promise<void> {
+    const id = book.reading;
+    book.reading = undefined;
+    await tick();
+    if (left) left.area.scrollTop = left.top;
+    left = undefined;
+    const card =
+      id &&
+      root?.querySelector<HTMLElement>(
+        `[data-idea="${CSS.escape(id)}"] button`,
+      );
+    if (card) card.focus({ preventScroll: true });
+    else focusScope();
   }
 
   async function showStory(): Promise<void> {
     book.filter = place?.story_id === null ? "free" : "story";
     await tick();
-    root?.querySelector<HTMLElement>("[data-scope] button")?.focus();
+    focusScope();
+  }
+
+  async function showAll(): Promise<void> {
+    book.filter = "all";
+    await tick();
+    focusScope();
   }
 
   function openFull(id: string): void {
@@ -216,7 +271,7 @@
     );
     return stories.map(({ story_id, title }) => ({
       id: story_id,
-      label: title || t("library.story.untitled"),
+      label: storyName(title),
     }));
   }
 
@@ -234,7 +289,7 @@
               ? [{ id: here.scope_id, label: here.scope_label }]
               : []),
           ]
-        : [{ id: idea.scope_id, label: idea.story_title ?? "" }];
+        : [{ id: idea.scope_id, label: storyName(idea.story_title ?? "") }];
       subject = {
         idea,
         uses,
@@ -293,10 +348,103 @@
     }
   }
 
-  function offerUndo(target: string, ideaId: string, use_id: string): void {
+  // Chưa có nơi dùng nào, hoặc chỉ qua cảnh của Chương, thì chắc chắn chưa gắn thẳng vào đây.
+  function unattached({ use_summary, via_scene_title }: IdeaSummary): boolean {
+    const { reference, planned, used } = use_summary;
+    return (
+      reference + planned + used === 0 ||
+      (filter === "draft" && via_scene_title !== undefined)
+    );
+  }
+
+  // Ý của Truyện khác không gắn được vào đây.
+  const fitsHere = (idea: IdeaSummary): boolean =>
+    idea.scope_id === watch.library || idea.scope_id === place?.scope_id;
+
+  let marking = false;
+
+  // «Đã dùng ở Chương này» (phiếu P-F45, hàng 17): chưa gắn thì gắn rồi đổi loại, Hoàn tác là gỡ; đã gắn thì Hoàn tác
+  // trả loại cũ.
+  async function markUsed(idea_id: string): Promise<void> {
+    const here = place?.target;
+    if (!here || marking) return;
+    marking = true;
+    const { target_id, label: target } = here;
     const op = new PendingOp();
-    const send = (op_id: OpId) =>
-      answered(api.ideaUseDetach({ op_id, use_id }));
+    try {
+      const { uses } = await answered(api.ideaUseList({ idea_id }));
+      const use = uses.find((each) => each.target_id === target_id);
+      if (use?.use_code === "used") {
+        report({ message: t("ideas.attach.exists", { target }) });
+        return;
+      }
+      const attached =
+        use ??
+        (await op.run("attach", (op_id) =>
+          answered(api.ideaUseAttach({ op_id, idea_id, target_id })),
+        ));
+      if (!use) book.version += 1;
+      const { use_id } = attached;
+      await setUsed({
+        ideaId: idea_id,
+        target,
+        attached: !use,
+        op,
+        send: (op_id) =>
+          answered(api.ideaUseSet({ op_id, use_id, use_code: "used" })),
+        undo: (op_id) =>
+          answered<unknown>(
+            use
+              ? api.ideaUseSet({ op_id, use_id, use_code: use.use_code })
+              : api.ideaUseDetach({ op_id, use_id }),
+          ),
+      });
+    } catch (cause) {
+      noteOff(cause);
+      report({ message: message(cause) });
+    } finally {
+      marking = false;
+    }
+  }
+
+  interface Marking {
+    readonly ideaId: string;
+    readonly target: string;
+    // Vừa gắn trong chính lượt này.
+    readonly attached: boolean;
+    readonly op: PendingOp;
+    readonly send: (opId: OpId) => Promise<unknown>;
+    readonly undo: (opId: OpId) => Promise<unknown>;
+  }
+
+  async function setUsed(mark: Marking): Promise<void> {
+    const { ideaId, target, attached, op, send, undo } = mark;
+    try {
+      await op.run("set", send);
+      book.version += 1;
+      reportUndo(t("idea_capture.used.done", { target }), ideaId, undo);
+    } catch (cause) {
+      noteOff(cause);
+      report({
+        message: attached ? t("idea_capture.used.half") : message(cause),
+        viewLabel: t("idea_capture.live.retry"),
+        onview: () => void setUsed(mark),
+      });
+    }
+  }
+
+  function offerUndo(target: string, ideaId: string, use_id: string): void {
+    reportUndo(t("idea_capture.attach.done", { target }), ideaId, (op_id) =>
+      answered(api.ideaUseDetach({ op_id, use_id })),
+    );
+  }
+
+  function reportUndo(
+    note: string,
+    ideaId: string,
+    send: (opId: OpId) => Promise<unknown>,
+  ): void {
+    const op = new PendingOp();
     async function undo(): Promise<void> {
       try {
         await op.run("undo", send);
@@ -307,10 +455,7 @@
         report({ message: message(cause), onundo: () => void undo() });
       }
     }
-    report({
-      message: t("idea_capture.attach.done", { target }),
-      onundo: () => void undo(),
-    });
+    report({ message: note, onundo: () => void undo() });
   }
 </script>
 
@@ -319,6 +464,7 @@
     <OffNotice />
   {:else}
     <CaptureField
+      bind:this={field}
       capture={book.panel}
       {place}
       disabled={readOnly || !place || !watch.enabled}
@@ -327,7 +473,7 @@
   {/if}
   <div class="notice" role="status">
     {#if notice}
-      {@const { message, onundo, onview } = notice}
+      {@const { message, onundo, onview, viewLabel } = notice}
       <span>{message}</span>
       {#if onundo}
         <Button
@@ -337,104 +483,156 @@
       {/if}
       {#if onview}
         <Button
-          label={t("idea_capture.panel.view")}
+          label={viewLabel ?? t("idea_capture.panel.view")}
           onclick={() => answer(onview)}
         />
       {/if}
     {/if}
   </div>
-  <div class="scope" data-scope>
-    <Dropdown
-      label={t("idea_capture.panel.scope")}
-      {options}
-      value={filter}
-      onchange={(value: string) => (book.filter = value as ScopeFilter)}
-    />
-  </div>
-  {#if placeError || failure}
-    <div class="empty" role="alert">
-      <span>{failure || message(placeError)}</span>
-      <Button label={t("idea_capture.live.retry")} onclick={retryRead} />
-    </div>
+  {#if reading !== undefined}
+    {@const id = reading}
+    {#key id}
+      <IdeaReader
+        ideaId={id}
+        version={book.version}
+        takeFocus={() => book.takeOpened()}
+        onback={() => void backToList()}
+        onfull={() => openFull(id)}
+      />
+    {/key}
   {/if}
-  {#if items.length > 0}
-    <ul aria-label={t("idea_capture.panel.list")}>
-      {#each items as idea (idea.id)}
-        <li data-idea={idea.id}>
-          <div class="text">
-            <b>{idea.display_title}</b>
-            {#if idea.via_scene_title !== undefined}
-              <small data-via-scene>
-                {idea.via_scene_title
+  <!-- Đang đọc một ý thì danh sách chỉ ẩn đi, để Quay lại còn nguyên các trang đã mở. -->
+  <div class="browse" class:away={reading !== undefined}>
+    <div class="scope" data-scope>
+      <Dropdown
+        label={t("idea_capture.panel.scope")}
+        {options}
+        value={filter}
+        onchange={(value: string) => (book.filter = value as ScopeFilter)}
+      />
+    </div>
+    {#if placeError || failure}
+      <div class="empty" role="alert">
+        <span>{failure || message(placeError)}</span>
+        <Button label={t("idea_capture.live.retry")} onclick={retryRead} />
+      </div>
+    {/if}
+    {#if items.length > 0}
+      <ul aria-label={t("idea_capture.panel.list")}>
+        {#each items as idea (idea.id)}
+          {@const { title, rest } = summaryLines(idea)}
+          <li data-idea={idea.id}>
+            <button
+              type="button"
+              class="text"
+              aria-label={t("idea_capture.panel.read", { title })}
+              onclick={() => openIdea(idea.id)}
+            >
+              <b>{title}</b>
+              {#if rest}<span class="rest">{rest}</span>{/if}
+              {#if idea.via_scene_title !== undefined}
+                {@const scene = idea.via_scene_title
                   ? t("idea_capture.panel.via_scene", {
                       scene: idea.via_scene_title,
                     })
                   : t("idea_capture.panel.via_scene_untitled")}
+                <small class="scene" data-via-scene title={scene}>
+                  {scene}
+                </small>
+              {/if}
+              <small>
+                {[
+                  t(`idea_capture.lifecycle.${idea.lifecycle_code}`),
+                  ...idea.tags.map((tag) => tag.name),
+                  useSummaryLine(idea.use_summary),
+                ].join(" · ")}
               </small>
-            {/if}
-            <small>
-              {[
-                t(`idea_capture.lifecycle.${idea.lifecycle_code}`),
-                ...idea.tags.map((tag) => tag.name),
-                useSummaryLine(idea.use_summary),
-              ].join(" · ")}
-            </small>
-          </div>
-          <MenuButton
-            label={t("idea_capture.panel.menu", { title: idea.display_title })}
-            items={[
-              { id: "open", label: t("idea_capture.live.open_full") },
-              {
-                id: "attach",
-                label: t("idea_capture.panel.attach"),
-                detail: off ? t("loi.module.off") : undefined,
-                disabled: readOnly || !watch.enabled,
-              },
-            ]}
-            onselect={(id: string) => {
-              if (id === "open") openFull(idea.id);
-              else void openAttach(idea);
-            }}
-          >
-            <span aria-hidden="true">⋯</span>
-          </MenuButton>
-        </li>
-      {/each}
-    </ul>
-    {#if next}
-      <div>
-        <Button
-          label={t("idea_capture.live.more")}
-          disabled={loading}
-          onclick={() => next && void load(scopeKey, next)}
-        />
+            </button>
+            <MenuButton
+              label={t("idea_capture.panel.menu", {
+                title: idea.display_title,
+              })}
+              items={[
+                { id: "open", label: t("idea_capture.live.open_full") },
+                {
+                  id: "attach",
+                  label: t(
+                    unattached(idea)
+                      ? "idea_capture.panel.attach"
+                      : "ideas.detail.attach",
+                  ),
+                  detail: off ? t("loi.module.off") : undefined,
+                  disabled: readOnly || !watch.enabled,
+                },
+                ...(place && fitsHere(idea)
+                  ? [
+                      {
+                        id: "used",
+                        label: t(`idea_capture.used.here_${place.kind}`),
+                        detail: off ? t("loi.module.off") : undefined,
+                        disabled: readOnly || !watch.enabled,
+                      },
+                    ]
+                  : []),
+              ]}
+              onselect={(id: string) => {
+                if (id === "open") openFull(idea.id);
+                else if (id === "used") void markUsed(idea.id);
+                else void openAttach(idea);
+              }}
+            >
+              <span aria-hidden="true">⋯</span>
+            </MenuButton>
+          </li>
+        {/each}
+      </ul>
+      {#if next}
+        <div>
+          <Button
+            label={t("idea_capture.live.more")}
+            disabled={loading}
+            onclick={() => next && void load(scopeKey, next)}
+          />
+        </div>
+      {/if}
+    {:else if placeError || failure}
+      <!-- Câu lỗi ở trên đã nói thay. -->
+    {:else if loading || shownKey !== scopeKey}
+      <p class="loading" role="status">{t("idea_capture.live.loading")}</p>
+    {:else}
+      <div class="empty">
+        {#if filter === "draft"}
+          <b>
+            {t(
+              place?.kind === "draft"
+                ? "idea_capture.panel.empty_draft"
+                : "idea_capture.panel.empty",
+            )}
+          </b>
+          {#if place?.story_id !== null}
+            <Button
+              label={t("idea_capture.panel.show_story")}
+              onclick={() => void showStory()}
+            />
+          {/if}
+        {:else}
+          <b>
+            {t(
+              filter === "all"
+                ? "idea_capture.empty"
+                : `idea_capture.panel.empty_${filter}`,
+            )}
+          </b>
+          {#if filter !== "all"}
+            <Button
+              label={t("idea_capture.panel.show_all")}
+              onclick={() => void showAll()}
+            />
+          {/if}
+        {/if}
       </div>
     {/if}
-  {:else if placeError || failure}
-    <!-- Câu lỗi ở trên đã nói thay. -->
-  {:else if loading || shownKey !== scopeKey}
-    <p class="loading" role="status">{t("idea_capture.live.loading")}</p>
-  {:else}
-    <div class="empty">
-      {#if filter === "draft"}
-        <b>{t("idea_capture.panel.empty")}</b>
-        {#if place?.story_id !== null}
-          <Button
-            label={t("idea_capture.panel.show_story")}
-            onclick={() => void showStory()}
-          />
-        {/if}
-      {:else}
-        <b>
-          {t(
-            filter === "all"
-              ? "idea_capture.empty"
-              : "idea_capture.panel.no_match",
-          )}
-        </b>
-      {/if}
-    </div>
-  {/if}
+  </div>
   <div class="footer">
     <Button
       label={t("idea_capture.panel.library")}
@@ -468,6 +666,16 @@
     min-block-size: 100%;
     /* Viền focus của ô nhập không bị vùng cuộn cắt. */
     padding-block: var(--space-1);
+  }
+
+  .browse {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .browse.away {
+    display: none;
   }
 
   .notice {
@@ -525,7 +733,46 @@
   .text {
     flex: 1;
     min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
     overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .text:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--border-width);
+  }
+
+  .text small {
+    display: block;
+  }
+
+  .text .scene {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Thẻ đủ chữ để nhận ra ý; đọc hết thì bấm vào. */
+  .text b,
+  .rest {
+    display: -webkit-box;
+    line-clamp: 3;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .rest {
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+    white-space: pre-line;
   }
 
   b {
@@ -554,7 +801,7 @@
     align-items: flex-start;
     gap: var(--space-2);
     padding: var(--space-3);
-    border: var(--border-width) dashed var(--color-line);
+    border: var(--border-width) dashed var(--color-control-line);
     border-radius: var(--radius-control);
   }
 </style>

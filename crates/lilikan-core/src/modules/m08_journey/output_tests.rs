@@ -39,7 +39,12 @@ fn query<'a>(
     }
 }
 
-fn read(journey: &Journey<'_>, scope: OutputScope, from: &str, to: &str) -> OutputReport {
+pub(super) fn read(
+    journey: &Journey<'_>,
+    scope: OutputScope,
+    from: &str,
+    to: &str,
+) -> OutputReport {
     journey
         .output_by_day(query(scope, from, to, 420), LATER)
         .unwrap()

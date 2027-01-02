@@ -13,9 +13,9 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 740–830 | 740–830 | 271 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 740–830 | 740–830 | 282 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 540–585 | 540–585 | 153 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1342–1375 | 1342–1375 | 121 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1342–1375 | 1342–1375 | 118 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 76–107 | 76–107 | 196 |
 | 5 | `src-tauri/src/import_export.rs` | dòng 312–334 | 312–334 | 109 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 152–247 | 152–247 | 258 |

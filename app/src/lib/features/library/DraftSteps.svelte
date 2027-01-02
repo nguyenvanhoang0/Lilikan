@@ -330,9 +330,9 @@
     gap: var(--space-3);
     padding: var(--space-2) var(--space-3);
     border: var(--border-width) solid
-      color-mix(in srgb, var(--color-warm) 30%, transparent);
+      color-mix(in srgb, var(--color-warning) 30%, transparent);
     border-radius: var(--radius-control);
-    background: color-mix(in srgb, var(--color-warm) 10%, var(--color-paper));
+    background: var(--color-warning-bg);
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
   }
@@ -347,7 +347,7 @@
     inline-size: var(--space-4);
     block-size: var(--space-4);
     fill: none;
-    stroke: var(--color-warm);
+    stroke: var(--color-warning);
     stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;

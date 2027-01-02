@@ -1,12 +1,16 @@
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";
 
+// Danh sách nằm trong tab của Thư viện (phiếu P-F97): lượt đọc đầu tiên đếm cho số trên tab, danh sách bắt đầu từ lượt 2.
+// Quay lại từ một hồ sơ thì danh sách đọc trước, số đếm đọc sau.
 const list = "wikiProfileList",
   get = "wikiProfileGet";
 const button = (p, name) => p.getByRole("button", { name, exact: true });
 const search = (p) =>
-  p.getByRole("textbox", { name: "Tìm theo tên hoặc bí danh" });
+  p.getByRole("textbox", { name: "Tìm theo tên hoặc nội dung" });
 const rows = (p) => p.locator("[data-profile-id]");
+const listReads = async (ipc) =>
+  (await ipc.calls()).filter((c) => c.command === list && c.req.limit !== 1);
 const profile = (id) => "/#/p/wiki-profile?id=" + id;
 const id = (i) => "00000000-0000-0000-0000-" + String(i).padStart(12, "0");
 const entry = (i, title) => ({
@@ -141,7 +145,15 @@ async function open(
         JSON.stringify({
           stories: count
             ? Array.from({ length: 500 }, (_, i) => ({
-                story: { story_id: storyId(i), title: "Truyện " + i },
+                story: {
+                  story_id: storyId(i),
+                  title: "Truyện " + i,
+                  description: null,
+                  cover_asset_id: null,
+                  created_utc_ms: 0,
+                  updated_utc_ms: 0,
+                },
+                context_id: "ctx-" + i,
                 volumes: [],
               }))
             : [
@@ -149,7 +161,12 @@ async function open(
                   story: {
                     story_id: profiles[0]?.scope_id,
                     title: "Mùa gió chướng",
+                    description: null,
+                    cover_asset_id: null,
+                    created_utc_ms: 0,
+                    updated_utc_ms: 0,
                   },
+                  context_id: "ctx",
                   volumes: [],
                 },
               ],
@@ -173,7 +190,7 @@ test("reads aliases, restores focus during refresh and reloads a direct link", a
   page,
 }) => {
   const ipc = await open(page, {
-    faults: [{ command: list, callNumber: 2, hold: true }],
+    faults: [{ command: list, callNumber: 3, hold: true }],
   });
   await search(page).fill("hat");
   await expect(rows(page)).toHaveCount(1);
@@ -190,7 +207,7 @@ test("reads aliases, restores focus during refresh and reloads a direct link", a
   await expect.poll(() => ipc.held()).toHaveLength(1);
   await expect(rows(page)).toBeFocused();
   expect((await rows(page).boundingBox()).y).toBeCloseTo(before.y, 0);
-  await ipc.release(list, 2);
+  await ipc.release(list, 3);
   await rows(page).click();
   await page.waitForURL("**/wiki-profile?id=*");
   await page.reload();
@@ -253,25 +270,25 @@ test("redirect without old title", async ({ page }) => {
 test("filters only after ten pages", async ({ page }) => {
   const ipc = await open(page, {
     count: 5000,
-    faults: [{ command: list, callNumber: 10, hold: true }],
+    faults: [{ command: list, callNumber: 11, hold: true }],
   });
   await expect
     .poll(() => ipc.held())
-    .toEqual([{ command: list, callNumber: 10 }]);
+    .toEqual([{ command: list, callNumber: 11 }]);
   await expect(search(page)).toHaveCount(0);
   await expect(page.getByText("Đang đọc hồ sơ…")).toBeVisible();
-  await ipc.release(list, 10);
+  await ipc.release(list, 11);
   await expect(page.getByText("5000 hồ sơ", { exact: true })).toBeVisible();
   await search(page).fill("Tên 4999");
   await expect(rows(page)).toHaveCount(1);
-  const calls = (await ipc.calls()).filter((c) => c.command === list);
+  const calls = await listReads(ipc);
   expect(calls).toHaveLength(10);
   expect(calls.every((c) => c.req.limit === 500)).toBe(true);
 });
 test("keeps page one on error and retries", async ({ page }) => {
   await open(page, {
     count: 501,
-    faults: [{ command: list, callNumber: 2, code: "db.busy" }],
+    faults: [{ command: list, callNumber: 3, code: "db.busy" }],
   });
   await expect(page.getByText("500 hồ sơ", { exact: true })).toBeVisible();
   await button(page, "Thử lại").click();
@@ -296,13 +313,13 @@ for (const change of [false, true])
   test(
     "drops delayed page after " + (change ? "changing vault" : "leaving"),
     async ({ page }) => {
-      // Mở kho khác thì về Thư viện, nơi số trên tab Wiki dùng một lượt đọc (P-E73).
-      const second = change ? 3 : 2;
+      // Mở kho khác thì về Thư viện, số trên tab lại đọc trước danh sách.
+      const second = change ? 4 : 3;
       const ipc = await open(page, {
         url: "/?backup-generations=3#/p/wiki",
         count: 501,
         faults: [
-          { command: list, callNumber: 1, hold: true },
+          { command: list, callNumber: 2, hold: true },
           { command: list, callNumber: second, hold: true },
         ],
       });
@@ -322,8 +339,9 @@ for (const change of [false, true])
           ),
         ).toHaveLength(2);
       }
-      await ipc.release(list, 1);
-      await page.evaluate(() => (location.hash = "#/p/wiki"));
+      await ipc.release(list, 2);
+      // Kho mới không có bản thảo nên Thư viện tự mở tab Wiki.
+      if (!change) await page.evaluate(() => (location.hash = "#/p/wiki"));
       await expect
         .poll(() => ipc.held())
         .toEqual([{ command: list, callNumber: second }]);
@@ -341,9 +359,7 @@ test("times the first filter on 500 stories", async ({ page }, info) => {
   await search(page).fill("Tên 4999");
   await expect(rows(page)).toHaveCount(1);
   await expect(rows(page)).toContainText("Truyện 499");
-  expect((await ipc.calls()).filter((c) => c.command === list)).toHaveLength(
-    10,
-  );
+  expect(await listReads(ipc)).toHaveLength(10);
   info.annotations.push({
     type: "filter-ms",
     description: String(Math.round(elapsed)),
@@ -429,8 +445,8 @@ test("B1 restores a partial list and its retry until the refresh succeeds", asyn
   const ipc = await open(page, {
     count: 501,
     faults: [
-      { command: list, callNumber: 2, code: "db.busy" },
-      { command: list, callNumber: 3, hold: true },
+      { command: list, callNumber: 3, code: "db.busy" },
+      { command: list, callNumber: 4, hold: true },
     ],
   });
   const retry = button(page, "Thử lại");
@@ -444,7 +460,7 @@ test("B1 restores a partial list and its retry until the refresh succeeds", asyn
   await button(page, "Quay lại").click();
   await expect
     .poll(() => ipc.held())
-    .toEqual([{ command: list, callNumber: 3 }]);
+    .toEqual([{ command: list, callNumber: 4 }]);
   await expect(page.getByText("500 hồ sơ", { exact: true })).toBeVisible();
   await expect(rows(page)).toHaveCount(24);
   await expect(retry).toBeVisible();
@@ -452,7 +468,7 @@ test("B1 restores a partial list and its retry until the refresh succeeds", asyn
   await expect(first).toHaveAttribute("data-profile-id", opened);
   await expect(first).toBeFocused();
   expect((await first.boundingBox()).y).toBeCloseTo(top, 0);
-  await ipc.release(list, 3);
+  await ipc.release(list, 4);
   await expect(page.getByText("501 hồ sơ", { exact: true })).toBeVisible();
   await expect(retry).toHaveCount(0);
   await expect(first).toHaveAttribute("data-profile-id", opened);
@@ -462,11 +478,15 @@ test("B1 restores a partial list and its retry until the refresh succeeds", asyn
 test("B1 retains a complete list after a partial refresh fails", async ({
   page,
 }) => {
-  await open(page, {
-    count: 501,
-    faults: [{ command: list, callNumber: 4, code: "db.busy" }],
-  });
+  const ipc = await open(page, { count: 501 });
   await expect(page.getByText("501 hồ sơ", { exact: true })).toBeVisible();
+  // Lần đọc lại hỏng ở trang hai; số trên tab đọc xen vào nên không đếm theo lượt.
+  const { after } = (await listReads(ipc)).at(-1).req;
+  await page.evaluate((fault) => window.lilikanSample.faults.push(fault), {
+    command: list,
+    match: { after },
+    code: "db.busy",
+  });
   const first = rows(page).first();
   const title = await first.locator("[data-profile-name]").innerText();
   await first.click();
@@ -484,9 +504,9 @@ test("B1 switching vaults clears the partial list and retry", async ({
     url: "/?backup-generations=3#/p/wiki",
     count: 501,
     faults: [
-      { command: list, callNumber: 2, code: "db.busy" },
-      // Lượt 3 là số trên tab Wiki của Thư viện (P-E73).
-      { command: list, callNumber: 4, hold: true },
+      { command: list, callNumber: 3, code: "db.busy" },
+      // Lượt 4 là số trên tab của kho mới.
+      { command: list, callNumber: 5, hold: true },
     ],
   });
   await expect(button(page, "Thử lại")).toBeVisible();
@@ -498,13 +518,12 @@ test("B1 switching vaults clears the partial list and retry", async ({
   await expect(
     page.getByRole("heading", { name: "Thư viện", exact: true }),
   ).toBeVisible();
-  await page.evaluate(() => (location.hash = "#/p/wiki"));
   await expect
     .poll(() => ipc.held())
-    .toEqual([{ command: list, callNumber: 4 }]);
+    .toEqual([{ command: list, callNumber: 5 }]);
   await expect(rows(page)).toHaveCount(0);
   await expect(button(page, "Thử lại")).toHaveCount(0);
   await expect(page.getByText("Đang đọc hồ sơ…")).toBeVisible();
-  await ipc.release(list, 4);
+  await ipc.release(list, 5);
   await expect(page.getByText("501 hồ sơ", { exact: true })).toBeVisible();
 });

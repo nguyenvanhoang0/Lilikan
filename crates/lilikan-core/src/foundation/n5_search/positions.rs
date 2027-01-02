@@ -40,7 +40,8 @@ pub(super) fn match_range(
         .ok_or_else(|| AppError::new("db.integrity").with_detail("Invalid FTS match offsets"))
 }
 
-fn source_range(
+/// Biên UTF-16 trong `source` của vùng byte trên khóa. Rỗng khi vùng không nằm trong khóa.
+pub(super) fn source_range(
     source: &str,
     key: &str,
     bytes: Range<usize>,

@@ -14,14 +14,14 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 1–120 | 1–120 | 591 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 240–330 | 240–330 | 208 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 240–330 | 240–330 | 210 |
 | 3 | `docs/phieu/P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md` | dòng 20–60 | 20–60 | 560 |
 | 4 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 165–205 | 165–205 | 408 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot/document_records.rs` | dòng 14–103 | 14–103 | 553 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 755–800 | 755–800 | 133 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1342–1376 | 1342–1376 | 122 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot/document_records.rs` | dòng 14–103 | 14–103 | 564 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 755–800 | 755–800 | 161 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1342–1376 | 1342–1376 | 120 |
 | 8 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 245–310 | 245–310 | 253 |
-| 9 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 140–200 | 140–200 | 252 |
+| 9 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 140–200 | 140–200 | 231 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/import/records.rs` | dòng 205–262 | 205–262 | 198 |
 | 11 | `crates/lilikan-core/src/foundation/n4_versions/rebuild_rows.rs` | dòng 44–67 | 44–67 | 92 |
 

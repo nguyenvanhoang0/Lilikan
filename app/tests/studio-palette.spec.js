@@ -776,7 +776,7 @@ for (const [typed, address] of [
   ["phim tat", "#/settings/keys"],
   ["sao lưu", "#/settings/data"],
   ["tro giup", "#/settings/help"],
-  ["lưu trữ", "#/p/archive"],
+  ["lưu trữ", "#/library?tab=archive"],
 ])
   test(`P-F70 case 1, 3: «${typed}» saves the last words, then opens ${address}`, async ({
     page,

@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 1–215 | 1–215 | 783 |
 | 2 | `crates/lilikan-core/src/modules/m04_tl/timeline.rs` | dòng 100–230 | 100–230 | 431 |
-| 3 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 857–891 | 857–891 | 124 |
+| 3 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 857–891 | 857–891 | 105 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 55–164 | 55–164 | 744 |
 | 5 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 215–252 | 215–252 | 103 |
 | 6 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 404–425 | 404–425 | 95 |

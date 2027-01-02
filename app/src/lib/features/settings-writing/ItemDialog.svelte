@@ -164,6 +164,7 @@
   title={heading}
   {crumb}
   step={pending ? "preview" : "edit"}
+  selectOnOpen={before !== null}
   onclosed={() => onclosed(result)}
 >
   {#if pending}
@@ -318,9 +319,9 @@
     margin-block-start: var(--space-3);
     padding: var(--space-2) var(--space-3);
     border: var(--border-width) solid
-      color-mix(in srgb, var(--color-warm) 28%, transparent);
+      color-mix(in srgb, var(--color-warning) 28%, transparent);
     border-radius: var(--radius-control);
-    background: color-mix(in srgb, var(--color-warm) 10%, var(--color-paper));
+    background: var(--color-warning-bg);
   }
 
   .duplicate p {
@@ -349,7 +350,6 @@
     inline-size: calc(var(--space-5) + var(--space-1) / 2);
     block-size: calc(var(--space-5) + var(--space-1) / 2);
     box-sizing: border-box;
-    /* Màu mượn có thể trùng nền ở chủ đề Tối; viền giữ cho chấm luôn thấy được. */
     border: var(--border-width) solid var(--color-text-muted);
     border-radius: var(--radius-pill);
     background: var(--item-color);
@@ -377,5 +377,20 @@
 
   .back {
     margin-inline-end: auto;
+  }
+
+  @media (forced-colors: active) {
+    .swatches label {
+      forced-color-adjust: none;
+    }
+
+    .swatches label:has(:checked) {
+      outline: var(--focus-ring-width) solid Highlight;
+      outline-offset: var(--focus-ring-width);
+    }
+
+    .swatches label:has(:focus-visible) {
+      outline-width: var(--space-1);
+    }
   }
 </style>

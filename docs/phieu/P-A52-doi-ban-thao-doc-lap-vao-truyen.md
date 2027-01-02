@@ -68,6 +68,7 @@ Bản thảo độc lập «Cảnh đoàn tụ» có 8 revision, một mốc ghi
 - Ghi một lượt `move` sẵn có trong `structure_ops`, một mục loại `doc`, trước và sau gồm ngữ cảnh và chỗ đặt; gửi lại thì so cả Doc lẫn đích. Kế hoạch kiểm rằng đường Hoàn tác hiện có không đọc nhầm mục này.
 - Đặt ở cuối chỗ chứa. Phát `structure.moved` với `object_kind = "doc"`, payload `{ op_id, from_context_id, to_context_id, volume_id }`, để bộ chiếu chỉ mục bỏ bản cũ và lập bản mới.
 - Thống kê phiên đã ghi giữ phạm vi lúc viết (09, dòng «Chi tiết phiên giữ phạm vi tại lúc viết»); không chuyển lịch sử phiên.
+- Số liệu theo ID bản thảo (nửa đầu của cùng dòng 09 «Lượng chữ đã viết»): Sản lượng và danh sách Phiên của Truyện tính cả chữ gõ lúc còn là bản thảo độc lập, xem [P-C44](P-C44-bon-cho-quy-tac-chep-doi-o-loi.md) Phần 2.
 
 ## Điểm nối
 

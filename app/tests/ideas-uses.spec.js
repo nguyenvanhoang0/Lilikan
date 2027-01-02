@@ -254,8 +254,9 @@ test("lists all 60 drafts across pages and keeps the button in the dialog", asyn
   const search = box(page).getByLabel("Tìm Chương, bản thảo, cảnh");
   await search.fill("nhap so");
   await expect(box(page).getByRole("option")).toHaveCount(60);
+  // Lượt đầu là của tab Bản thảo ở Thư viện, trang chứa tab Ý tưởng.
   expect((await calls(page, "libDraftList")).map((r) => r.offset)).toEqual([
-    0, 0, 24, 24,
+    0, 0, 0, 24, 24,
   ]);
   await search.fill("");
   await expect(box(page).getByRole("option")).toHaveCount(200);
@@ -582,7 +583,7 @@ test("feature off and read-only keep uses readable with writes disabled", async 
       patch: { features: { "idea.quick": disabled, "idea.review": disabled } },
     });
   await button(page, "Mở ý").click();
-  await expect(detail(page)).toContainText("Tính năng này đang tắt");
+  await expect(detail(page)).toContainText("Bật lại ở Bộ công cụ.");
   await off();
   await page.goto("/?vault=read-only#/p/ideas");
   await button(page, "Mở ý").click();

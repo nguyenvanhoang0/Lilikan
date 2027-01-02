@@ -13,7 +13,9 @@
   import { requestCaretAtEnd } from "../../workspace/caret-request";
   import { answered, message } from "./idea-editor.svelte";
   import type { IdeaScope } from "./ideas";
+  import ChangeProblem from "./ChangeProblem.svelte";
   import { draftPlaces } from "./draft-places";
+  import { storyName } from "./labels";
   import { PendingOp } from "../../bridge/pending-op";
   import { noteOff } from "./undo";
 
@@ -31,7 +33,6 @@
     busy: boolean;
     // Chốt và lưu chữ đang gõ của ý; không lưu được thì trang đã tự báo.
     settle: () => Promise<boolean>;
-    onerror: (error: unknown, retry: () => void) => void;
   }
 
   let {
@@ -44,12 +45,14 @@
     refusal = $bindable(),
     busy = $bindable(),
     settle,
-    onerror,
   }: Props = $props();
 
   const api = appCommands();
   const pending = new PendingOp();
   let picking = $state(false);
+  // Lượt viết ngay bị từ chối: báo dưới nút, như các lượt khác của cột (phiếu P-F45, hàng 2). Lỗi ở hộp chọn nơi thì
+  // hộp tự báo.
+  let failure = $state.raw<{ problem: string; scope: string }>();
   let starting = false;
   // Đổi khi lõi vừa báo tắt, để hỏi lại công tắc.
   let checked = $state(0);
@@ -83,7 +86,9 @@
   });
 
   async function rows() {
-    const names = new Map(usedIn.map((story) => [story.id, story.title]));
+    const names = new Map(
+      usedIn.map((story) => [story.id, storyName(story.title)]),
+    );
     return Promise.all(
       places.map(async (id) => {
         const label = names.get(id) ?? t("ideas.live.library");
@@ -119,10 +124,12 @@
   async function write(scope: string): Promise<void> {
     busy = true;
     try {
-      open(await create(scope));
+      const made = await create(scope);
+      failure = undefined;
+      open(made);
     } catch (error) {
       failed(error);
-      onerror(error, () => void write(scope));
+      failure = { problem: message(error), scope };
     } finally {
       busy = false;
     }
@@ -159,6 +166,16 @@
   />
   {#if refusal}<small>{refusal}</small>{/if}
 </div>
+{#if failure}
+  {@const { problem, scope } = failure}
+  <ChangeProblem
+    title={t("ideas.draft.failed")}
+    {problem}
+    {busy}
+    disabled={!writable || refusal !== ""}
+    onretry={() => void write(scope)}
+  />
+{/if}
 
 <StoryDialog
   bind:open={picking}

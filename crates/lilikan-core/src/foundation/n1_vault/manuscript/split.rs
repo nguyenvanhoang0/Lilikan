@@ -12,10 +12,9 @@ use super::{
     numbers::{SourceNumber, VolumeNumbers, summarize},
     plan::{Piece, Plan},
     prefix::LinePrefix,
-    words::count_words,
 };
 use crate::{
-    common::error::AppError,
+    common::{error::AppError, words::count_words},
     foundation::n1_vault::{
         export::{ExportGroup, read_prefix},
         import::limits::limit_error,

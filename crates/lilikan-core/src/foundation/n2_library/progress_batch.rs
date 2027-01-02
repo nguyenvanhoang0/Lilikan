@@ -11,6 +11,7 @@ use uuid::Uuid;
 
 use super::{
     chapter::read_chapters,
+    chapter_stages::main_doc_languages,
     mark_language_sql,
     progress::{ConfirmProgress, confirm_in_batch, invalid, undo_progress},
 };
@@ -24,7 +25,7 @@ use crate::{
     foundation::{
         n1_vault::storage::{DbFile, Vault},
         n3_editor::default_doc_language,
-        n4_versions::revision_write_order,
+        n4_versions::latest_main_saves,
     },
 };
 
@@ -104,9 +105,9 @@ pub fn lib_progress_confirm_many_preview(
     })
 }
 
-/// Đặt nhãn cho mọi Chương trong một giao dịch, gắn vào bản lưu mới nhất của bản đang viết. Còn Chương
-/// không đổi được thì không ghi gì và trả `conflict.state`, `fields` nêu từng Chương kèm lý do như lệnh
-/// xem trước. Gửi lại cùng `op_id`, cùng danh sách trả kết quả cũ kể cả khi lượt đã hoàn tác; danh sách
+/// Đặt nhãn cho mọi Chương trong một giao dịch, gắn vào bản lưu mới nhất của bản chính như khi đặt từng
+/// Chương (P-K43). Còn Chương không đổi được thì không ghi gì và trả `conflict.state`, `fields` nêu từng Chương
+/// kèm lý do như lệnh xem trước. Gửi lại cùng `op_id`, cùng danh sách trả kết quả cũ kể cả khi lượt đã hoàn tác; danh sách
 /// khác trả `conflict.state` (MHT-06). Lỗi khác như lệnh xem trước.
 pub fn lib_progress_confirm_many(
     vault: &Vault,
@@ -265,7 +266,8 @@ fn plan(
         return Err(AppError::new("notfound.object"));
     }
     let story_language = default_doc_language(conn, context_id, None)?;
-    let mut docs = working_docs(conn, context_id)?;
+    let mut languages = main_doc_languages(conn, context_id)?;
+    let saves = latest_main_saves(conn, context_id)?;
     let mut chapters: HashMap<_, _> = read_chapters(conn, context_id)?
         .into_iter()
         .map(|chapter| (chapter.chapter_id, chapter))
@@ -290,10 +292,9 @@ fn plan(
             });
             continue;
         };
-        let doc = chapter.doc_id.and_then(|id| Some((id, docs.remove(&id)?)));
-        let latest = doc
-            .as_ref()
-            .and_then(|(id, doc)| Some((*id, doc.latest_revision_id?)));
+        let latest = chapter
+            .doc_id
+            .and_then(|id| Some((id, saves.get(&id)?.revision_id)));
         if needs_text && latest.is_none() {
             plan.blocked.push(ProgressBlockedChapter {
                 chapter_id,
@@ -304,7 +305,10 @@ fn plan(
         }
         plan.items.push(PlannedStage {
             chapter_id,
-            language_tag: doc.map_or_else(|| story_language.clone(), |(_, doc)| doc.language_tag),
+            language_tag: chapter
+                .doc_id
+                .and_then(|id| languages.remove(&id))
+                .unwrap_or_else(|| story_language.clone()),
             latest,
         });
     }
@@ -325,47 +329,6 @@ fn archived_title(
             |row| row.get(0),
         )
         .optional()?)
-}
-
-struct WorkingDoc {
-    language_tag: String,
-    latest_revision_id: Option<Uuid>,
-}
-
-/// Bản lưu mới nhất của bản **đang viết** ở mọi Doc trong ngữ cảnh. Cùng luật với `latest_main_writes`
-/// nhưng theo đầu đang viết, không theo bản chính: đầu không ghi nội dung thì lấy lần ghi cùng chữ trong
-/// phiên bản đó. Phiên bản vừa tạo từ bản có chữ tính là đã viết.
-fn working_docs(
-    conn: &Connection,
-    context_id: ContextId,
-) -> Result<HashMap<DocId, WorkingDoc>, AppError> {
-    let mut statement = conn.prepare(&format!(
-        "SELECT h.doc_id, d.language_tag,
-                CASE WHEN tip.is_content_write = 1 THEN tip.revision_id ELSE coalesce(
-                    (SELECT w.revision_id FROM doc_revisions w
-                     WHERE w.doc_id = tip.doc_id AND w.version_id = tip.version_id
-                       AND w.content_key = tip.content_key AND w.is_content_write = 1
-                       AND w.{order} < tip.{order} ORDER BY w.{order} DESC LIMIT 1),
-                    CASE WHEN tip.save_kind = 'restore' OR EXISTS (
-                        SELECT 1 FROM doc_revisions w WHERE w.doc_id = tip.doc_id AND w.is_content_write = 1
-                          AND (w.version_id = tip.version_id OR w.content_key = tip.content_key))
-                    THEN tip.revision_id END) END
-         FROM doc_heads h JOIN docs d USING (doc_id)
-         JOIN doc_revisions tip ON tip.revision_id = h.working_revision_id
-         WHERE h.context_id = ?1",
-        order = revision_write_order(conn)?
-    ))?;
-    Ok(statement
-        .query_map([context_id.to_bytes()], |row| {
-            Ok((
-                DocId::from_bytes(row.get(0)?),
-                WorkingDoc {
-                    language_tag: row.get(1)?,
-                    latest_revision_id: row.get::<_, Option<[u8; 16]>>(2)?.map(Uuid::from_bytes),
-                },
-            ))
-        })?
-        .collect::<Result<_, _>>()?)
 }
 
 struct BatchMark {

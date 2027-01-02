@@ -94,7 +94,14 @@ async function open(page, url, profiles = PAIR, faults = []) {
           JSON.stringify({
             stories: [
               {
-                story: { story_id: story, title: "Mùa gió chướng" },
+                story: {
+                  story_id: story,
+                  title: "Mùa gió chướng",
+                  description: null,
+                  cover_asset_id: null,
+                  created_utc_ms: 0,
+                  updated_utc_ms: 0,
+                },
                 context_id: "00000000-0000-0000-0004-000000000000",
                 volumes: [],
               },
@@ -213,7 +220,7 @@ test("combines with the other filters and survives a visit to a profile", async 
   await pick(page, "Loại", "Nhân vật");
   await expect(rowNames(page)).toHaveText(["Ông Sáu"]);
   const search = page.getByRole("textbox", {
-    name: "Tìm theo tên hoặc bí danh",
+    name: "Tìm theo tên hoặc nội dung",
   });
   await search.fill("chung");
   await expect(rowNames(page)).toHaveCount(0);
@@ -280,7 +287,7 @@ test("a list cut short by an error keeps the tag chosen on a profile", async ({
     page,
     profileUrl(SAU),
     [...fillers, profile(SAU, "Ông Sáu", [tag("Bến Gió")])],
-    [{ command: "wikiProfileList", callNumber: 2, code: "db.busy" }],
+    [{ command: "wikiProfileList", callNumber: 3, code: "db.busy" }],
   );
   await button(tagRow(page), "Bến Gió").click();
   await expect(page.getByText("500 hồ sơ", { exact: true })).toBeVisible();
@@ -295,7 +302,7 @@ test("dims tags of merged profiles and opens the list from a tag", async ({
   // Ca 7: tag của hồ sơ đã gộp không có nút bỏ.
   await open(page, "/#/p/wiki", TAGGED);
   await page
-    .getByRole("textbox", { name: "Tìm theo tên hoặc bí danh" })
+    .getByRole("textbox", { name: "Tìm theo tên hoặc nội dung" })
     .fill("sáu");
   await page.getByRole("link", { name: /Ông Sáu/ }).click();
   const merged = chips(page).filter({ hasText: "Lái đò" });
@@ -307,10 +314,10 @@ test("dims tags of merged profiles and opens the list from a tag", async ({
     await color(chips(page).filter({ hasText: "Bến Gió" })),
   );
   await button(tagRow(page), "Bến Gió").click();
-  await expect(page).toHaveURL(/#\/p\/wiki$/);
+  await expect(page).toHaveURL(/#\/library\?tab=wiki$/);
   await expect(rowNames(page)).toHaveText(["Bến chung", "Ông Sáu"]);
   await expect(
-    page.getByRole("textbox", { name: "Tìm theo tên hoặc bí danh" }),
+    page.getByRole("textbox", { name: "Tìm theo tên hoặc nội dung" }),
   ).toHaveValue("");
 });
 

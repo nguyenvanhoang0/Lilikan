@@ -146,6 +146,27 @@ export function sampleNumbers(
   });
 }
 
+// Dãy và số mà lần đăng giữ, như `ChapterNumbers` của M9; Chương ở Lưu trữ hay không đánh số thì vắng (phiếu P-G88).
+export function sampleRecordedNumber(
+  chapter: (Chapter & { archived?: boolean }) | undefined,
+): {
+  recorded_series?: string;
+  recorded_chapter_no?: number;
+  recorded_series_name?: string;
+} {
+  const rule = SAMPLE_KINDS.find((kind) => kind.kind_id === chapter?.kind_id);
+  if (!chapter || chapter.archived || chapter.chapter_no === null || !rule)
+    return {};
+  const recorded_chapter_no = chapter.chapter_no;
+  return rule.numbering === "main_seq"
+    ? { recorded_series: "main", recorded_chapter_no }
+    : {
+        recorded_series: rule.kind_id,
+        recorded_chapter_no,
+        recorded_series_name: rule.name,
+      };
+}
+
 // Đặt lại các Chương của lượt gom vào chỗ cũ; Chương khác giữ thứ tự đang có.
 export function ungathered<T extends Chapter>(
   chapters: readonly T[],

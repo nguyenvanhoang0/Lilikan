@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**15 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G79`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
+**15 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G79`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 330–498 | 330–498 | 568 |
+| 1 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 330–498 | 330–498 | 564 |
 | 2 | `crates/lilikan-core/src/modules/m07_facts/change.rs` | dòng 1–202 | 1–202 | 901 |
 | 3 | `docs/phat-trien/hop-dong/doc/moc.v1.toml` | dòng 1–47 | 1–47 | 857 |
 | 4 | `crates/lilikan-core/src/contracts/wiki.rs` | dòng 175–235 | 175–235 | 411 |
@@ -27,7 +27,7 @@
 | 12 | `crates/lilikan-core/src/modules/m07_facts/tests/states/many_cases.rs` | dòng 405–425 | 405–425 | 75 |
 | 13 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 10–20 | 10–20 | 40 |
 | 14 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 5–15 | 5–15 | 40 |
-| 15 | `src-tauri/src/module_hooks.rs` | dòng 25–35 | 25–35 | 30 |
+| 15 | `src-tauri/src/module_hooks.rs` | dòng 25–35 | 25–35 | 23 |
 
 ## Mục tiêu
 

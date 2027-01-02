@@ -4,35 +4,35 @@
 - **Ảnh hưởng đến** trang Ý tưởng.
 - **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 6:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0610-y-tuong.md), HD-130 (đỏ) đến HD-138. HD-139: ba lệnh mức Nâng cao để sau bản đầu. Hàng 10 đến 13 thêm 30/12 theo [đối chiếu 7:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0710-ghi-duyet-y.md). TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 12. TL sửa 31/12 theo mô phỏng [#1464](https://github.com/nguyenvanhoang0/Lilikan/pull/1464). TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 31/12 theo [đối chiếu mục đích 22:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2217-y-tuong.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 16:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1611-y-tuong.md), HD-361, HD-363 đến HD-367. TL sửa 31/12 theo mô phỏng [#1629](https://github.com/nguyenvanhoang0/Lilikan/pull/1629). TL sửa 31/12 theo [đối chiếu giao diện 31/12 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1710-ghi-duyet-y.md), HD-368 đến HD-374. TL sửa 1/1 theo [đối chiếu mục đích 31/12 23:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2318-y-tuong.md). TL sửa 1/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0330.md). [đối chiếu giao diện 2/1 0:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/0012-y-tuong.md), HD-512. [đối chiếu giao diện 2/1 1:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/0112-ghi-duyet-y.md), HD-514, HD-515.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1629 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1629 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-B46](P-B46-noi-trang-y-tuong.md), [P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp) ([P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) đã gộp #1313); **Mở khóa** —
 
 ## Mục lục đọc
 
-**20 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F45`; không mở cả tệp. Đọc đủ 20/20 mục trước khi sửa, ghi "Đã đọc 20/20" vào Bàn giao.
+**20 mục · khoảng 5.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F45`; không mở cả tệp. Đọc đủ 20/20 mục trước khi sửa, ghi "Đã đọc 20/20" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 95–130 | 95–130 | 199 |
-| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 283–372 | 283–372 | 348 |
-| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 400–585 | 400–585 | 656 |
-| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 610–735 | 610–735 | 229 |
-| 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 850–890 | 850–890 | 103 |
-| 6 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 195–220 | 195–220 | 47 |
-| 7 | `app/src/lib/ui/overlay/Dropdown.svelte` | dòng 75–100 | 75–100 | 66 |
+| 1 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 95–130 | 95–130 | 208 |
+| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 283–372 | 283–372 | 426 |
+| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 400–585 | 400–585 | 753 |
+| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 610–735 | 610–735 | 449 |
+| 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 850–890 | 850–890 | 84 |
+| 6 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 195–220 | 195–220 | 38 |
+| 7 | `app/src/lib/ui/overlay/Dropdown.svelte` | dòng 75–100 | 75–100 | 72 |
 | 8 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 160–175 | 160–175 | 279 |
-| 9 | `app/src/lib/features/idea-capture/LiveIdeaPanel.svelte` | dòng 190–260 | 190–260 | 239 |
-| 10 | `app/src/lib/features/idea-capture/LiveIdeaPanel.svelte` | dòng 360–470 | 360–470 | 238 |
-| 11 | `app/src/lib/features/idea-capture/LiveQuickIdea.svelte` | dòng 1–193 | 1–193 | 672 |
-| 12 | `app/src/lib/features/ideas/VaultUses.svelte` | dòng 1–120 | 1–120 | 542 |
-| 13 | `app/src/lib/features/ideas/VaultUses.svelte` | dòng 225–235 | 225–235 | 22 |
-| 14 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 388–415 | 388–415 | 53 |
-| 15 | `app/src/lib/features/ideas/idea-editor.svelte.ts` | dòng 95–136 | 95–136 | 157 |
-| 16 | `app/src/lib/features/ideas/AttachDialog.svelte` | dòng 60–140 | 60–140 | 296 |
-| 17 | `app/src/lib/workspace/idea-capture.svelte.ts` | dòng 270–300 | 270–300 | 85 |
-| 18 | `app/src/lib/features/idea-capture/CaptureField.svelte` | dòng 50–75 | 50–75 | 62 |
-| 19 | `app/src/lib/features/idea-capture/QuickIdea.svelte` | dòng 50–102 | 50–102 | 159 |
-| 20 | `app/src/lib/ui/overlay/StoryDialog.svelte` | dòng 1–150 | 1–150 | 525 |
+| 9 | `app/src/lib/features/idea-capture/LiveIdeaPanel.svelte` | dòng 190–260 | 190–260 | 263 |
+| 10 | `app/src/lib/features/idea-capture/LiveIdeaPanel.svelte` | dòng 360–470 | 360–470 | 389 |
+| 11 | `app/src/lib/features/idea-capture/LiveQuickIdea.svelte` | dòng 1–193 | 1–193 | 799 |
+| 12 | `app/src/lib/features/ideas/VaultUses.svelte` | dòng 1–120 | 1–120 | 546 |
+| 13 | `app/src/lib/features/ideas/VaultUses.svelte` | dòng 225–235 | 225–235 | 23 |
+| 14 | `app/src/lib/features/ideas/TagChips.svelte` | dòng 42–99 | 42–99 | 96 |
+| 15 | `app/src/lib/features/ideas/idea-editor.svelte.ts` | dòng 95–136 | 95–136 | 247 |
+| 16 | `app/src/lib/features/ideas/AttachDialog.svelte` | dòng 60–140 | 60–140 | 309 |
+| 17 | `app/src/lib/workspace/idea-capture.svelte.ts` | dòng 270–300 | 270–300 | 103 |
+| 18 | `app/src/lib/features/idea-capture/CaptureField.svelte` | dòng 50–75 | 50–75 | 98 |
+| 19 | `app/src/lib/features/idea-capture/QuickIdea.svelte` | dòng 50–102 | 50–102 | 211 |
+| 20 | `app/src/lib/ui/overlay/StoryDialog.svelte` | dòng 1–150 | 1–150 | 545 |
 
 ## Mục tiêu
 
@@ -105,13 +105,13 @@ Cùng thư mục `idea-capture/`, một commit riêng.
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi hàng của hai phần đạt; hàng 1 đến 6, 9b, 9c, 14, 15, 17 đến 20 đỏ trước khi sửa, hàng 1, 2 với lỗi `db.busy` giả ở cầu mẫu.
+- [x] Mọi hàng của hai phần đạt; hàng 1 đến 6, 9b, 9c, 14, 15, 17 đến 20 đỏ trước khi sửa, hàng 1, 2 với lỗi `db.busy` giả ở cầu mẫu.
 - [ ] **Người kiểm:** xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -121,4 +121,17 @@ Cùng thư mục `idea-capture/`, một commit riêng.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 20/20.
+- **Đã xong:** đủ mọi hàng của hai phần.
+- **Chỗ mới:** `idea-changes.svelte.ts` giữ lượt đổi và lỗi theo ý; `TagChips`, `ChangeProblem`, `ReadProblem`; `ui/overlay/search-pick.ts` giữ phím ở ô tìm cho hai hộp chọn; `IdeaReader` đọc trọn ý trong cột; `Dropdown` có prop `controlled`.
+- **Hàng 1, hạn chờ:** lượt đổi đi qua `answered`, «Thử lại» giữ nguyên `op_id`. Chưa qua `PendingOp` vì lớp đó cấp `op_id` mới sau `db.busy`, trái bảng ca; [P-F77](P-F77-don-sau-dot-1500.md) nối sau.
+- **Ngoài Phạm vi sửa:** `StudioPage.svelte`, `studio-context.ts`, `search-pick.ts` (lý do ở thân PR); `draftStandIn`, `ideaLines` dời xuống `text/`, `workspace/` cho hợp RG-06.
+- **Ca đổi kỳ vọng:** nhãn «Thôi dùng trong Mùa gió chướng»; trống lần đầu còn một nút «Ghi ý»; câu chỉ đọc ở đầu trang; câu sau khi ghi ý ở con trỏ.
+- **Sửa sau duyệt vòng 1:** ý đã Enter không bị ý kế tiếp thay, kể cả lúc gõ đè bằng bộ gõ; lượt ghi lỗi thì chữ đã gửi trở lại ô, trước phần mới. Tên bị từ chối ở lại ô tên kèm «Thử lại», dù nội dung gõ thêm đã lưu; cột không đổi sang ý khác. Sang Truyện hay kho khác thì cột về danh sách.
+- **Lấy main (P-F38):** lỗi «Viết từ ý này» báo dưới nút; không có nơi nhận thì ⋯ cũng không có lệnh.
+- **Kiểm:** 33 ca theo Bảng ca đỏ trên mã cũ; vòng 1 thêm 15 ca, 12 đỏ trước khi sửa, 3 là hồi quy. Hồi quy Playwright 798 ca ở tệp liên quan, `check`, `lint`, `format:check`, `node --test`, các bộ kiểm Python, `cargo fmt`, `clippy` đạt. `cargo test` chưa chạy hết: 208 ca xanh rồi dừng vì quá chậm; nhánh không khác `main` ở tệp Rust nào.
+- **Chỗ lệch bản sao:** dùng «Bộ công cụ» như app, A1.1 còn ghi «Công cụ và kiểm tra». Kho chỉ còn ý ở Lưu trữ thì vẫn giữ bộ lọc, để tới được các ý đó. Hộp `idea-capture/AttachDialog.svelte` chỉ có ô chọn, không có ô tìm, nên hàng 9c không có gì để sửa.
+- **Còn mở:** ô Người kiểm; phần hình ở [nợ hình](../phat-trien/no-hinh/P-F45.md).
+- **Tiêu hao:** 2 phiên; không đọc được % hạn mức.
+
+**Câu hỏi cho TL:** hàng 23, phạm vi «Độc lập» không có ý nào thì cột ghi «Chưa có ý độc lập nào.»; phiếu chỉ nói «tương tự», câu này có được không?

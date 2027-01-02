@@ -289,8 +289,9 @@ fn translations_of_a_draft_follow_it_into_its_chapter() {
         .vault
         .read(DbFile::Workspace, |conn| {
             Ok(conn.query_row(
-                "SELECT json_array_length(after, '$.translations') FROM structure_op_items
-                 WHERE object_id = ?1 AND json_extract(after, '$.role_code') = 'main'",
+                "SELECT count(*) FROM structure_op_items translation JOIN structure_op_items main USING (op_id)
+                 WHERE main.object_id = ?1 AND json_extract(main.after, '$.role_code') = 'main'
+                   AND json_extract(translation.after, '$.role_code') = 'translation'",
                 [draft.to_bytes()],
                 |row| row.get(0),
             )?)

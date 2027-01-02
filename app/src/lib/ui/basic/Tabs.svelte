@@ -2,6 +2,7 @@
      đang chọn vào nội dung. Nhãn dài cắt bớt, chú giải hiện đủ tên. Tab đang chọn biến mất thì tự
      chọn tab kề (quyết định Q4, 06/12). Với `controlled`, nơi gọi quyết định tab đang chọn (P-F18). -->
 <script lang="ts">
+  import { t } from "../../i18n/translate";
   import type { TabItem } from "./types";
   import { tick, type Snippet } from "svelte";
   import { nextIndex } from "./roving";
@@ -75,6 +76,9 @@
     });
   });
 
+  const nameOf = ({ label: name, count }: TabItem) =>
+    count === undefined ? name : t("ui.basic.tabs.count", { name, count });
+
   function choose(index: number) {
     const tab = tabs[index];
     if (tab === undefined || tab.id === selected) return;
@@ -105,11 +109,19 @@
         aria-selected={index === current}
         aria-controls={`${id}-panel`}
         tabindex={index === current ? 0 : -1}
-        title={tab.label}
+        title={nameOf(tab)}
         onclick={() => choose(index)}
         onkeydown={(event) => void handleKeydown(event, index)}
       >
+        {#if tab.iconPath}
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={tab.iconPath} />
+          </svg>
+        {/if}
         <span class="label">{tab.label}</span>
+        {#if tab.count !== undefined}
+          <small>{tab.count}</small>
+        {/if}
       </button>
     {/each}
   </div>
@@ -137,6 +149,10 @@
   }
 
   .tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
     flex: 0 1 auto;
     min-inline-size: 0;
     max-inline-size: calc(var(--space-8) * 3);
@@ -158,8 +174,37 @@
     font-weight: var(--font-weight-strong);
   }
 
+  /* B1 `.sh-tab .ico`: 17 px (16 + 1). */
+  svg {
+    flex: none;
+    inline-size: calc(var(--space-4) + var(--border-width));
+    block-size: calc(var(--space-4) + var(--border-width));
+    fill: none;
+    stroke: var(--color-text-muted);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .tab[aria-selected="true"] svg {
+    stroke: var(--color-accent);
+  }
+
+  small {
+    flex: none;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+    font-weight: var(--font-weight-regular);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tab:hover:not([aria-selected="true"]) {
+    background: var(--color-selected);
+  }
+
   .label {
     display: block;
+    min-inline-size: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -173,5 +218,15 @@
 
   .panel {
     padding: var(--space-4) 0;
+  }
+
+  @media (forced-colors: active) {
+    .tab:not([aria-selected="true"]) {
+      border-bottom-color: Canvas;
+    }
+
+    .tab[aria-selected="true"] {
+      border-bottom-color: Highlight;
+    }
   }
 </style>

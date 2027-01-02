@@ -42,10 +42,10 @@
     draftRows,
     formatCount,
     groupChapters,
-    groupWiki,
     matchMode,
     readSegments,
     splitTitles,
+    wikiRows,
     withoutAccents,
     type Condition,
     type ResultRow,
@@ -87,7 +87,10 @@
   let scopesOf = $state<StoryId>();
   let index = $state<SampleIndexStatus | null>(null);
   let data = $state.raw<DraftResults | null>(null);
-  let wiki = $state.raw<WikiRow[]>([]);
+  // `null` khi Truyện đang tắt Wiki; `total` đếm cả hồ sơ ngoài `limit`.
+  let wikiFound = $state.raw<{ rows: WikiRow[]; total: number } | null>(null);
+  const wiki = $derived(wikiFound?.rows ?? []);
+  let wikiFailed = $state(false);
   let types = $state<WikiType[]>([]);
   let error = $state<unknown>(null);
   let statusError = $state<unknown>(null);
@@ -153,7 +156,7 @@
     ),
   );
   const wantsWiki = $derived(
-    Boolean(commands?.findByName) && sources.includes("wiki"),
+    Boolean(commands?.findProfiles) && sources.includes("wiki"),
   );
   const searchesDrafts = $derived(
     sources.includes("drafts") && docKinds.length > 0,
@@ -183,7 +186,7 @@
   );
   const options = $derived({
     source: SOURCES.filter(
-      (value) => value !== "wiki" || commands?.findByName,
+      (value) => value !== "wiki" || commands?.findProfiles,
     ).map((value) => ({
       value,
       label: t(`search.source.${value}`),
@@ -427,9 +430,8 @@
       (next) => {
         if (current) types = next;
       },
-      (received: unknown) => {
-        if (current) error = received;
-      },
+      // Thiếu danh mục thì chỉ thiếu điều kiện Nhãn hồ sơ, không che kết quả ở Bản thảo.
+      () => undefined,
     );
     return () => {
       current = false;
@@ -506,7 +508,7 @@
       !text
     ) {
       data = null;
-      wiki = [];
+      wikiFound = null;
       loadedKey = "";
       return;
     }
@@ -523,9 +525,10 @@
           })
         : null,
       showWiki && base.storyId
-        ? adapter.findByName?.({
+        ? findProfiles(adapter, {
             scope_id: base.storyId,
-            text,
+            // Lõi xét có dấu hay không theo chính chữ gửi lên, như `searchQuery` ở cầu thật.
+            text: matching === "folded" ? withoutAccents(text) : text,
             types: labels,
             limit: wikiLimit,
           })
@@ -539,7 +542,10 @@
         // Trang và dòng chọn trong lúc chờ thuộc danh sách của câu cũ.
         if (loadedKey && loadedKey !== key) resetPosition();
         data = drafts;
-        wiki = profiles ? groupWiki(profiles) : [];
+        wikiFailed = profiles === undefined;
+        wikiFound = profiles
+          ? { rows: wikiRows(profiles.items), total: profiles.total }
+          : null;
         loadedKey = key;
         if (focusInList) void restoreFocus(() => input);
       },
@@ -547,7 +553,7 @@
         if (!current) return;
         error = received;
         data = null;
-        wiki = [];
+        wikiFound = null;
         loadedKey = "";
       },
     );
@@ -555,6 +561,12 @@
       current = false;
     };
   });
+
+  // Không tìm được hồ sơ thì kết quả ở Bản thảo vẫn hiện; trả `undefined` để màn nói rõ.
+  const findProfiles = (
+    { findProfiles: find }: SearchCommands,
+    req: Parameters<NonNullable<SearchCommands["findProfiles"]>>[0],
+  ) => find?.(req).catch(() => undefined) ?? null;
 
   $effect(() => {
     if (!pending) {
@@ -756,6 +768,8 @@
 
   function searchKeys(event: KeyboardEvent) {
     if (event.isComposing || event.defaultPrevented) return;
+    // Hộp đang mở trên trang (như «Ghi ý») tự nhận phím của nó; Esc chỉ đóng hộp, trang ở lại (phiếu P-F45).
+    if (globalThis.document.querySelector("dialog[open]")) return;
     if (event.key === "Escape") {
       if (embedded) return;
       event.preventDefault();
@@ -797,8 +811,12 @@
   }
 
   function useAliases(row: WikiRow) {
-    preferences.query = row.profile.title;
-    preferences.aliasProfile = row.profile;
+    const { title, other_names } = row.match;
+    preferences.query = title;
+    preferences.aliasProfile = {
+      title,
+      aliases: other_names.map(({ text }) => text),
+    };
     preferences.override = null;
     resetPosition();
     input?.focus();
@@ -1166,9 +1184,11 @@
                   scope: scopeTitle(scope),
                 })}
               </span>
-            {:else if wantsWiki && !preferences.aliasProfile}
+            {:else if wikiFailed}
+              <span>{t("search.results.wiki_failed")}</span>
+            {:else if wikiFound}
               <span>
-                {t("search.results.wiki_total", { count: wiki.length })}
+                {t("search.results.wiki_total", { count: wikiFound.total })}
               </span>
             {/if}
           </p>
@@ -1215,6 +1235,7 @@
               bind:this={resultView}
               {titles}
               {wiki}
+              wikiTotal={wikiFound?.total ?? 0}
               drafts={visibleRows}
               {selected}
               {segment}
@@ -1723,6 +1744,17 @@
     }
     .index {
       margin-inline-start: 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .index-state i {
+      forced-color-adjust: none;
+      border-color: CanvasText;
+    }
+
+    .index-state[data-state="ready"] i {
+      background: CanvasText;
     }
   }
 </style>

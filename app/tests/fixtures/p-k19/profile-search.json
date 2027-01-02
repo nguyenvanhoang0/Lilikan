@@ -1,0 +1,79 @@
+{
+  "profiles": [
+    {
+      "key": "bay",
+      "title": "Ông Bảy",
+      "aliases": ["lão Hoà"],
+      "summary": "Chèo đò thuê ở bến Gió.",
+      "fields": [
+        { "section": "overview", "name": "Dấu riêng", "text": "Người gầy. Có vết sẹo ở cổ tay trái! Ít nói.", "hidden": false }
+      ]
+    },
+    {
+      "key": "an",
+      "title": "An",
+      "aliases": [],
+      "summary": "Cháu ông Bảy.",
+      "fields": [
+        { "section": "personality", "name": "Mong muốn", "text": "Rời bến, học chữ.", "hidden": true }
+      ]
+    },
+    {
+      "key": "tham",
+      "title": "Cô Thắm",
+      "aliases": ["thợ may", "Bảy Thắm"],
+      "summary": null,
+      "fields": []
+    }
+  ],
+  "cases": [
+    {
+      "text": "sẹo cổ tay",
+      "expected": [
+        { "key": "bay", "place": { "kind": "field", "name": "Dấu riêng" }, "hidden": false, "excerpt": "Có vết sẹo ở cổ tay trái!", "match": "sẹo" }
+      ]
+    },
+    {
+      "text": "seo co tay",
+      "expected": [
+        { "key": "bay", "place": { "kind": "field", "name": "Dấu riêng" }, "hidden": false, "excerpt": "Có vết sẹo ở cổ tay trái!", "match": "sẹo" }
+      ]
+    },
+    { "text": "sẹo co tay", "expected": [] },
+    { "text": "\"sẹo cổ tay\"", "expected": [] },
+    {
+      "text": "\"cổ tay\" đò",
+      "expected": [
+        { "key": "bay", "place": { "kind": "summary" }, "hidden": false, "excerpt": "Chèo đò thuê ở bến Gió.", "match": "đò" }
+      ]
+    },
+    {
+      "text": "bảy",
+      "expected": [
+        { "key": "tham", "place": { "kind": "other_name" }, "hidden": false, "excerpt": "Bảy Thắm", "match": "Bảy" },
+        { "key": "bay", "place": { "kind": "title" }, "hidden": false, "excerpt": "Ông Bảy", "match": "Bảy" },
+        { "key": "an", "place": { "kind": "summary" }, "hidden": false, "excerpt": "Cháu ông Bảy.", "match": "Bảy" }
+      ]
+    },
+    {
+      "text": "bảy cháu",
+      "expected": [
+        { "key": "an", "place": { "kind": "summary" }, "hidden": false, "excerpt": "Cháu ông Bảy.", "match": "Cháu" }
+      ]
+    },
+    {
+      "text": "học chữ",
+      "expected": [
+        { "key": "an", "place": { "kind": "field", "name": "Mong muốn" }, "hidden": true, "excerpt": "Rời bến, học chữ.", "match": "học chữ" }
+      ]
+    },
+    {
+      "text": "lão hòa",
+      "expected": [
+        { "key": "bay", "place": { "kind": "other_name" }, "hidden": false, "excerpt": "lão Hoà", "match": "lão Hoà" }
+      ]
+    },
+    { "text": "bả", "expected": [] },
+    { "text": "...", "expected": [] }
+  ]
+}

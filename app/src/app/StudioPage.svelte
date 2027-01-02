@@ -183,6 +183,8 @@
     onmain: (target: DocTarget) => void;
     // Đường dẫn của tài liệu đang viết, cho dải khung cửa sổ; `null` khi chưa đọc xong.
     onplace: (place: string[] | null) => void;
+    // Truyện của khung đang dùng; `null` là tài liệu không thuộc Truyện nào, `undefined` khi chưa biết.
+    onstory: (story: StoryId | null | undefined) => void;
     // Khoảng cách khung là thiết lập `ui.frame_gap`; giá trị trong `space` không dùng.
     frameGap: FrameGap;
     onframegap: (frameGap: FrameGap) => void;
@@ -268,6 +270,7 @@
     onframegap,
     onmain,
     onplace,
+    onstory,
     onopenview,
     resume,
     searchOpening,
@@ -590,10 +593,16 @@
     const doc = statusTarget ?? lastWritten;
     return doc ? (places.get(docKey(doc))?.story_id ?? null) : null;
   });
+  // Đang viết bản thảo ở Thư viện, không thuộc Truyện nào.
+  const writingLoose = $derived.by(() => {
+    const doc = statusTarget ?? lastWritten;
+    return doc !== null && places.get(docKey(doc))?.story_id === null;
+  });
   const tabViews = realFeatureViews("tab");
   // Màn đang tắt với Truyện đó. `null` là chưa đọc xong: chưa có lối mở. Đọc lỗi thì vẫn cho mở, màn tự nói.
   let viewsOff = $state.raw<{
-    readonly story: StoryId;
+    // Trống khi đang viết nháp rời: chỉ biết màn nào tắt ở cả Thư viện.
+    readonly story: StoryId | null;
     readonly ids: readonly string[];
   } | null>(null);
   // Một kho có một Thư viện, và Soạn thảo dựng lại khi mở kho khác, nên chỉ hỏi ID một lần; đọc lỗi thì hỏi lại.
@@ -612,11 +621,14 @@
   }
   async function isViewOff(
     { feature, featureScope }: FeatureView,
-    story: StoryId,
+    story: StoryId | null,
   ): Promise<boolean> {
     if (feature === undefined) return false;
     if (featureScope !== "library")
-      return !(await features.isEnabled({ kind: "story", id: story }, feature));
+      return (
+        story !== null &&
+        !(await features.isEnabled({ kind: "story", id: story }, feature))
+      );
     const id = await readLibraryId();
     return (
       id !== null &&
@@ -628,7 +640,7 @@
     void current.activeId;
     void paletteMode;
     const story = writtenStory;
-    if (story === null) return;
+    if (story === null && !writingLoose) return;
     let stopped = false;
     void Promise.all(
       tabViews.map((view) => isViewOff(view, story).catch(() => false)),
@@ -1101,6 +1113,12 @@
   // Ray chỉ hiện công cụ đang bật ở Truyện đang viết (phiếu P-F14). Chưa đọc được thì giữ nút: bảng tự nói tính năng
   // đang tắt.
   const nearStory = $derived(places.get(docKey(near))?.story_id ?? null);
+  const nearKnown = $derived(places.has(docKey(near)));
+  // Đang đọc chỗ của tài liệu kế thì giữ điều đã báo.
+  $effect(() => {
+    if (nearKnown) onstory(nearStory);
+  });
+  $effect(() => () => onstory(undefined));
   let toolsOff = $state.raw<ReadonlySet<string>>(new Set());
   $effect(() => {
     const id = nearStory;
@@ -1349,6 +1367,16 @@
           null,
         chaptersError: (key !== null && chapterErrors.get(key)) || null,
         volumes: (key !== null && volumes.get(key)) || [],
+        openingLine:
+          place?.kind === "draft" && !place.title
+            ? panes
+                .get(
+                  frames.find(
+                    (frame) => docKey(targetOf(frame)) === docKey(doc),
+                  )?.id ?? "",
+                )
+                ?.openingLine()
+            : undefined,
       };
     },
     retryHome(doc) {
@@ -1601,6 +1629,8 @@
   }
   let quickIdea = $state<{ show(): Promise<void> }>();
   let canQuickIdea = $state(false);
+  // Kho chỉ đọc: lệnh còn trong ⋯ nhưng mờ, kèm lý do (phiếu P-F45, hàng 20).
+  let quickIdeaLocked = $state(false);
 
   // ---------- đầu trang ----------
 
@@ -1687,10 +1717,19 @@
   );
   // Hành trình viết tắt ở Thư viện thì không có tab để mở hộp.
   const canSetGoal = $derived(views.some(({ id }) => id === "journey"));
+  // Hộp của đúng Truyện đang viết; tab cùng loại của Truyện khác không nhận (phiếu P-U13).
   function openGoal() {
+    const story = writtenStory;
+    if (story === null) return;
     studioTabs?.showView("journey");
-    askForGoal();
+    askForGoal({ story });
   }
+  // Nháp rời chưa có phạm vi nào để đặt mục tiêu (ca 4b); Hành trình viết tắt ở Thư viện thì không nhắc tới mục tiêu.
+  const goalNeedsStory = $derived(
+    writingLoose &&
+      viewsOff?.story === null &&
+      !viewsOff.ids.includes("journey"),
+  );
   const docMenuItems = $derived<MenuItem[]>([
     {
       id: "copy_markdown",
@@ -1723,7 +1762,16 @@
             disabled: readOnly,
           },
         ]
-      : []),
+      : place !== null && goalNeedsStory
+        ? [
+            {
+              id: "goal",
+              label: t("journey.goal.open"),
+              detail: t("journey.goal.story_only"),
+              disabled: true,
+            },
+          ]
+        : []),
     // Lõi chỉ dời bản thảo ở Thư viện, nên bản thảo đã thuộc Truyện không có «Dời vào Truyện…».
     ...(place?.kind === "draft" && !search?.snapshot
       ? [
@@ -1749,14 +1797,16 @@
       : []),
   ]);
   const sharedMenuItems = $derived<MenuItem[]>([
-    // Tính năng tắt, kho chỉ đọc hay không khung nào sửa được thì không có lệnh này (phiếu P-E29).
-    ...(canQuickIdea
+    // Tính năng tắt hay không khung nào sửa được thì không có lệnh này (phiếu P-E29).
+    ...(canQuickIdea || quickIdeaLocked
       ? [
           {
             id: "quick_idea",
             label: t("idea_capture.quick.title"),
             separatorBefore: true,
             shortcut: t("idea_capture.quick.shortcut"),
+            disabled: quickIdeaLocked,
+            detail: quickIdeaLocked ? t("loi.vault.read_only") : undefined,
           },
         ]
       : []),
@@ -1765,7 +1815,7 @@
           {
             id: "focus_mode",
             label: t("studio.menu.focus"),
-            separatorBefore: !canQuickIdea,
+            separatorBefore: !canQuickIdea && !quickIdeaLocked,
             shortcut: DEFAULT_BINDINGS.focus_mode,
           },
         ]
@@ -2835,7 +2885,14 @@
       />{/if}
   </div>
 
-  <LiveQuickIdea bind:this={quickIdea} bind:available={canQuickIdea} />
+  <LiveQuickIdea
+    bind:this={quickIdea}
+    bind:available={canQuickIdea}
+    bind:locked={quickIdeaLocked}
+    onview={shownTools.has("idea-panel")
+      ? () => outsideFocus(() => toolRail?.show("idea-panel"))
+      : undefined}
+  />
 
   <StudioStatus
     {commands}
@@ -2880,6 +2937,7 @@
         canSwap: paletteOnScreen && paletteCells > 1 && paletteFrames > 1,
         hasStory: writtenStory !== null,
         canSetGoal: writtenStory !== null && canSetGoal,
+        goalNeedsStory,
         hasVersions: shownTools.has("versions"),
         hasScenes:
           shownTools.has("scene-panel") &&
@@ -3025,6 +3083,11 @@
         : t("studio.close.lost_since", { time: CLOCK.format(closeSavedAt) })}
     {/if}
   </p>
+  <p>
+    <button type="button" class="copy-link" onclick={() => void copyUnsaved()}>
+      {t("studio.close.copy")}
+    </button>
+  </p>
   {#if closeCopyNotice !== null}
     <p class="notice" role="status">{closeCopyNotice}</p>
   {/if}
@@ -3032,15 +3095,13 @@
     <p class="copy-error" role="alert">{closeCopyError}</p>
   {/if}
   {#snippet footer()}
-    <span class:danger={!savedWhileAsking}>
-      <Button
-        label={savedWhileAsking
-          ? t("studio.close.close")
-          : t("studio.close.discard")}
-        onclick={() => void discard()}
-      />
-    </span>
-    <Button label={t("studio.close.copy")} onclick={() => void copyUnsaved()} />
+    <Button
+      variant={savedWhileAsking ? "secondary" : "danger"}
+      label={savedWhileAsking
+        ? t("studio.close.close")
+        : t("studio.close.discard")}
+      onclick={() => void discard()}
+    />
     <span bind:this={keepButton}>
       <Button
         variant="primary"
@@ -3222,10 +3283,18 @@
     cursor: pointer;
   }
 
-  /* Nút bỏ chữ: màu cảnh báo tô tại chỗ, như hộp xem trước của Lưu trữ (P-F28). */
-  .danger :global(button) {
-    border-color: var(--color-error);
-    background: var(--color-error);
-    color: var(--color-paper);
+  .copy-link {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-accent);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .copy-link:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-width);
   }
 </style>

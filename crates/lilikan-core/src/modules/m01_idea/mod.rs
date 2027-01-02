@@ -23,6 +23,7 @@ use crate::{
 pub mod commands;
 mod copy;
 mod draft_moves;
+mod draft_references;
 mod ideas;
 mod lifecycle;
 mod link_target;
@@ -43,6 +44,7 @@ mod uses;
 
 pub use copy::{copy_idea, share_idea, unshare_idea};
 pub use draft_moves::IdeaDraftMoves;
+pub use draft_references::IdeaReferences;
 pub use ideas::{
     CreateIdea, EditIdea, Idea, IdeaCursor, IdeaSource, IdeaSummary, ListIdeas, create_idea,
     edit_idea, list_ideas, read_idea,

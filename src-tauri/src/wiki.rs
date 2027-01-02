@@ -17,6 +17,7 @@ use lilikan_core::{
                 WikiProfileRestoreReq, WikiProfileRestoreRes, WikiProfileTypesSetReq,
                 WikiProfileTypesSetRes, WikiProfileVolumeSetReq, WikiProfileVolumeSetRes,
             },
+            search::{self, WikiProfileSearchReq, WikiProfileSearchRes},
         },
         m03_rel::{RelationMerge, SkillTakeOver},
         m04_tl::TimelineReadProvider,
@@ -25,7 +26,7 @@ use lilikan_core::{
         m10_tr::TermTakeOver,
     },
 };
-use tauri::State;
+use tauri::{State, async_runtime::spawn_blocking};
 
 /// Phần của các mô-đun trong một lượt gộp hồ sơ. Xem trước, gộp và hoàn tác dùng chung.
 const MERGE: &[&dyn ProfileMergeHook] = &[
@@ -67,6 +68,22 @@ pub(crate) fn wiki_profile_find(
     req: WikiProfileFindReq,
 ) -> Result<WikiProfileFindRes, AppError> {
     commands::wiki_profile_find(&state.session()?.vault, req)
+}
+
+/// Chạy ngoài luồng cửa sổ vì màn gọi theo từng phím gõ. Chỉ mục đang kẹt thì lượt tìm này gọi thử lại.
+#[tauri::command]
+pub(crate) async fn wiki_profile_search(
+    state: State<'_, AppState>,
+    req: WikiProfileSearchReq,
+) -> Result<WikiProfileSearchRes, AppError> {
+    let session = state.session()?;
+    spawn_blocking(move || {
+        let result = search::wiki_profile_search(&session.vault, &req);
+        session.retry_stalled_search(&req.text);
+        result
+    })
+    .await
+    .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?
 }
 
 #[tauri::command]

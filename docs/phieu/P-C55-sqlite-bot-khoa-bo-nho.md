@@ -10,12 +10,12 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C55`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C55`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `.cargo/config.toml` | dòng 1–4 | 1–4 | 34 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 1040–1095 | 1040–1095 | 150 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 1040–1095 | 1040–1095 | 194 |
 | 3 | `docs/phieu/P-C52-ca-rust-cham-nhat.md` | dòng 60–116 | 60–116 | 629 |
 
 ## Mục tiêu

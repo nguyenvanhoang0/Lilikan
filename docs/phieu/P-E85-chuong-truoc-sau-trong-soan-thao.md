@@ -13,12 +13,12 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 724–756 | 724–756 | 234 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 724–756 | 724–756 | 219 |
 | 2 | `app/src/lib/features/library/story-reader.svelte.ts` | dòng 100–126 | 100–126 | 88 |
 | 3 | `docs/hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md` | dòng 147–154 | 147–154 | 201 |
 | 4 | `app/src/lib/features/command-palette/StudioPalette.svelte` | dòng 1–163 | 1–163 | 512 |
-| 5 | `app/src/lib/features/command-palette/commands.ts` | dòng 55–110 | 55–110 | 229 |
-| 6 | `app/src/lib/features/command-palette/studio-commands.ts` | dòng 1–131 | 1–131 | 507 |
+| 5 | `app/src/lib/features/command-palette/commands.ts` | dòng 55–110 | 55–110 | 224 |
+| 6 | `app/src/lib/features/command-palette/studio-commands.ts` | dòng 1–131 | 1–131 | 521 |
 | 7 | `docs/thiet-ke/van-ban/T2-Quy-tac-bo-cong-cu.md` | dòng 40–52 | 40–52 | 406 |
 
 ## Mục tiêu

@@ -602,3 +602,30 @@ test("no target is under 24px on both screens", async ({ page }) => {
   await expect(row(column(page), "v1")).toBeVisible();
   expect(await small()).toBe(0);
 });
+
+// HD-415 (phiếu P-F42): Tương phản cao tô viền trong suốt thành vạch, đoạn nào cũng trông như đã sửa.
+test("in high contrast only changed paragraphs have a bar, at the same indent", async ({
+  page,
+}) => {
+  await openWritten(page);
+  const blocks = pane(page, 0).locator(".block");
+  // Ở chủ đề thường, vạch của đoạn không đổi trong suốt.
+  const changed = await blocks.evaluateAll((items) =>
+    items.map(
+      (item) =>
+        getComputedStyle(item).borderInlineStartColor !== "rgba(0, 0, 0, 0)",
+    ),
+  );
+  expect(new Set(changed).size).toBe(2);
+  await page.emulateMedia({ forcedColors: "active" });
+  const bars = await blocks.evaluateAll((items) =>
+    items.map((item) => {
+      const style = getComputedStyle(item);
+      const bar = parseFloat(style.borderInlineStartWidth);
+      const { left } = item.getBoundingClientRect();
+      return { bar, text: left + bar + parseFloat(style.paddingInlineStart) };
+    }),
+  );
+  expect(bars.map(({ bar }) => bar > 0)).toEqual(changed);
+  expect(new Set(bars.map(({ text }) => text)).size).toBe(1);
+});

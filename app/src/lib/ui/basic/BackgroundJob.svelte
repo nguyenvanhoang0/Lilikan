@@ -157,4 +157,11 @@
       animation: none;
     }
   }
+
+  @media (forced-colors: active) {
+    .progress span {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+  }
 </style>

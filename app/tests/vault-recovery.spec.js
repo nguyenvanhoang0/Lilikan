@@ -4,9 +4,14 @@ import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 // Phiếu P-E90, phần giao diện của Bảng ca. Lõi và adapter ở `rebuild/tests/relink.rs` và
 // `src-tauri/src/tests/package_jobs/automatic/recovery.rs`.
 const NEW_FOLDER = "E:\\Viết\\Kho Lilikan";
+// Nút lặp ở nhiều hàng nên tên truy cập có thêm tên phạm vi.
+const backupNow = (scope) =>
+  scope.getByRole("button", { name: /^Sao lưu ngay/ });
 const button = (scope, name) =>
   scope.getByRole("button", { name, exact: true });
 const dialog = (page) => page.getByRole("dialog");
+// Nối lại, dựng lại chạy nền: kết quả và lỗi ở thẻ, không ở hộp (phiếu P-F42, Phần 2 hàng 2b2).
+const card = (page) => page.getByRole("region", { name: "Việc nền" });
 const editor = (page) => page.getByRole("textbox", { name: "Vùng viết" });
 const paused = (page) => page.locator("[data-status-backup-paused] button");
 const missing = (page) => page.locator("[data-vault-missing]");
@@ -59,12 +64,20 @@ test("ca 8: the status bar says backups are paused and reconnects without leavin
   const url = page.url();
   await paused(page).click();
   await expect(dialog(page)).toContainText("Không thấy thư mục kho");
-  // Đúng ba lối của màn 4c, «Chỉ chỗ mới…» là nút chính ở cuối.
+  // Đúng ba lối của màn 4c: «Chỉ chỗ mới…» là nút chính và nhận focus, «Dựng lại bộ tệp…» là dòng dưới
+  // (phiếu P-F42, hàng 6e).
   await expect(dialog(page).locator("footer button")).toHaveText([
     "Để sau, vẫn viết",
-    "Dựng lại bộ tệp từ bản làm việc…",
     "Chỉ chỗ mới…",
+    "Dựng lại bộ tệp từ bản làm việc…",
   ]);
+  await expect(button(dialog(page), "Chỉ chỗ mới…")).toBeFocused();
+  const top = async (name) =>
+    (await button(dialog(page), name).boundingBox()).y;
+  expect(await top("Chỉ chỗ mới…")).toBe(await top("Để sau, vẫn viết"));
+  expect(await top("Dựng lại bộ tệp từ bản làm việc…")).toBeGreaterThan(
+    await top("Chỉ chỗ mới…"),
+  );
   await button(dialog(page), "Để sau, vẫn viết").click();
   await expect(dialog(page)).toHaveCount(0);
   await expect(paused(page)).toBeFocused();
@@ -73,12 +86,14 @@ test("ca 8: the status bar says backups are paused and reconnects without leavin
   const reported = (await requests(page, "vaultBackupAuto")).length;
   await paused(page).click();
   await button(dialog(page), "Chỉ chỗ mới…").click();
-  await expect(dialog(page)).toContainText("Đã nối lại thư mục kho");
-  await expect(dialog(page)).toContainText(NEW_FOLDER);
+  // Hộp đóng ngay khi việc bắt đầu, con trỏ về vùng viết: viết tiếp được trong lúc chạy.
+  await expect(dialog(page)).toHaveCount(0);
+  await expect(editor(page)).toBeFocused();
+  await expect(card(page)).toContainText(NEW_FOLDER);
   await expect(paused(page)).toHaveCount(0);
   const reports = (await requests(page, "vaultBackupAuto")).slice(reported);
   expect(reports.map(({ trigger }) => trigger)).toEqual(["opened"]);
-  await button(dialog(page), "Xong").click();
+  await button(card(page), "Đóng").click();
   await expect(editor(page)).toBeFocused();
   await page.keyboard.type(" Gió nổi.");
   await expect(editor(page)).toContainText("Nước lên chậm. Gió nổi.");
@@ -99,8 +114,9 @@ test("ca 8: rebuilding from the studio stays in the studio, also when it is dism
   await button(dialog(page), "Dựng lại bộ tệp từ bản làm việc…").click();
   await button(dialog(page), "Chọn…").click();
   await button(dialog(page), "Dựng lại").click();
-  await expect(dialog(page)).toContainText("Đã dựng lại bộ tệp kho");
-  await button(dialog(page), "Xong").click();
+  await expect(dialog(page)).toHaveCount(0);
+  await expect(card(page)).toContainText("Kho đang trỏ tới");
+  await button(card(page), "Đóng").click();
   await expect(paused(page)).toHaveCount(0);
   await expect(editor(page)).toContainText("Nước lên chậm.");
   expect(page.url()).toBe(url);
@@ -137,12 +153,12 @@ test("ca 8b: a separate destination is not paused, and Settings offers both ways
     "Dựng lại bộ tệp từ bản làm việc…",
   ]);
   await expect(page.getByText(/sao lưu tạm dừng/i)).toHaveCount(0);
-  await expect(button(page, "Sao lưu ngay").first()).toBeEnabled();
+  await expect(backupNow(page).first()).toBeEnabled();
 
   await button(missing(page), "Chỉ chỗ mới…").click();
-  await expect(dialog(page)).toContainText("Đã nối lại thư mục kho");
-  await button(dialog(page), "Xong").click();
-  await expect(dialog(page)).toHaveCount(0);
+  await expect(card(page)).toContainText("Kho đang trỏ tới");
+  await button(card(page), "Đóng").click();
+  await expect(card(page)).toHaveCount(0);
   await expect(missing(page)).toHaveCount(0);
   // Dòng thư mục kho và danh sách kho (P-G43) cùng sang đường dẫn mới.
   const shown = page.getByTitle(NEW_FOLDER, { exact: true });
@@ -175,14 +191,15 @@ for (const [name, code, reason_key, message] of [
       await button(dialog(page), "Chọn…").click();
       await button(dialog(page), "Dựng lại").click();
     }
-    await expect(dialog(page).getByRole("alert")).toContainText(message);
-    await button(dialog(page), "Chọn thư mục khác…").click();
+    await expect(card(page).getByRole("alert")).toContainText(message);
+    await button(card(page), "Chọn thư mục khác…").click();
     if (name === "ca 6") {
       await expect(dialog(page)).toContainText("Chưa chọn thư mục");
       await button(dialog(page), "Chọn…").click();
       await button(dialog(page), "Dựng lại").click();
     }
-    await button(dialog(page), "Xong").click();
+    await expect(card(page)).toContainText("Kho đang trỏ tới");
+    await button(card(page), "Đóng").click();
     await expect(missing(page)).toHaveCount(0);
     const [first, second] = await requests(page, command);
     expect(second.op_id).not.toBe(first.op_id);

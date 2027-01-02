@@ -812,13 +812,13 @@ pub(super) fn previous_move(
 pub(super) fn undo_recorded(
     tx: &Transaction<'_>,
     op_id: OpId,
-    move_op_id: OpId,
+    undone_op_id: OpId,
 ) -> Result<bool, AppError> {
     let previous: Option<bool> = tx
         .query_row(
-            "SELECT op_kind = 'group_move' AND undo_of_op_id IS ?2
+            "SELECT undo_of_op_id IS ?2
              FROM structure_ops WHERE op_id = ?1 OR operation_id = ?1",
-            params![op_id.to_bytes(), move_op_id.to_bytes()],
+            params![op_id.to_bytes(), undone_op_id.to_bytes()],
             |row| row.get(0),
         )
         .optional()?;

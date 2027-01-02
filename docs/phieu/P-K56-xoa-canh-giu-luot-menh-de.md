@@ -13,11 +13,11 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 470–541 | 470–541 | 275 |
+| 1 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 470–541 | 470–541 | 273 |
 | 2 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 212–451 | 212–451 | 704 |
 | 3 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 70–115 | 70–115 | 179 |
 | 4 | `crates/lilikan-core/src/modules/m06_prop/commands/turns.rs` | dòng 531–573 | 531–573 | 176 |
-| 5 | `src-tauri/src/module_hooks.rs` | dòng 70–115 | 70–115 | 194 |
+| 5 | `src-tauri/src/module_hooks.rs` | dòng 70–115 | 70–115 | 152 |
 
 ## Mục tiêu
 

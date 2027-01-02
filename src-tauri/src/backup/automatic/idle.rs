@@ -3,21 +3,25 @@
 //! Một luồng của phiên kho ngủ tới hạn trên khóa `progress`; lượt sao lưu chạy ở luồng nền như khi rời Studio.
 
 use std::{
-    sync::{Mutex, PoisonError, Weak},
+    sync::{Arc, Mutex, PoisonError, Weak},
     thread::{self, JoinHandle},
     time::{Duration, Instant},
 };
 
 use lilikan_core::{
-    common::error::AppError,
+    common::{clock::SystemClock, error::AppError},
     foundation::{
-        n1_vault::{backup::BackupPolicy, package::PackageScope},
+        n1_vault::{
+            backup::{Backup, BackupPolicy},
+            package::PackageScope,
+            storage::Vault,
+        },
         n3_editor::DocTarget,
     },
 };
 use tauri::{AppHandle, Runtime};
 
-use super::{AutomaticBackup, lock, notify_changed, unique_scopes, usable_destination};
+use super::{AutomaticBackup, Claim, lock, notify_changed, unique_scopes, usable_destination};
 use crate::{
     default_parameter,
     state::{ExtraCodec, Session},
@@ -30,8 +34,8 @@ pub(super) struct IdleTurn {
     pub(super) last_saved: Option<Instant>,
     /// Lượt lưu gần nhất lỗi: bản trong kho thiếu chữ đang hiện, nên chờ tới khi lưu được.
     save_failing: bool,
-    /// Doc của các phạm vi do lượt ngừng gõ xếp vào, giữ tới khi phạm vi đó chạy xong.
-    claimed: Vec<(PackageScope, DocTarget)>,
+    /// Phần đổi của các phạm vi đã xếp, giữ tới khi phạm vi đó chạy xong.
+    claimed: Vec<(PackageScope, Claim)>,
     /// Bộ thử cho đồng hồ chạy trước thay vì chờ thật.
     #[cfg(test)]
     ahead: Duration,
@@ -51,17 +55,23 @@ impl IdleTurn {
 
     /// Phạm vi đang chạy giữ nguyên: chỉ đổi đích sẽ trả về nếu lượt đó lỗi.
     pub(super) fn moved(&mut self, from: DocTarget, to: DocTarget) {
-        for (_, target) in &mut self.claimed {
-            if *target == from {
+        for (_, claim) in &mut self.claimed {
+            if let Claim::Doc(target) = claim
+                && *target == from
+            {
                 *target = to;
             }
         }
     }
 
-    pub(super) fn release(&mut self, scope: PackageScope) -> Vec<DocTarget> {
+    pub(super) fn claim(&mut self, scope: PackageScope, claim: Claim) {
+        self.claimed.push((scope, claim));
+    }
+
+    pub(super) fn release(&mut self, scope: PackageScope) -> Vec<Claim> {
         self.claimed
             .extract_if(.., |(claimed, _)| *claimed == scope)
-            .map(|(_, target)| target)
+            .map(|(_, claim)| claim)
             .collect()
     }
 }
@@ -73,8 +83,8 @@ enum Step {
     Wait(Option<Duration>),
 }
 
-/// `unsaved`: lượt lưu gần nhất lỗi. `pending`: còn Doc vừa viết hay điều vừa ghi ở nhật ký chưa có lượt sao
-/// lưu nào nhận.
+/// `unsaved`: lượt lưu gần nhất lỗi. `pending`: còn Doc vừa viết, điều vừa ghi ở nhật ký hay phần vừa đổi chưa có
+/// lượt sao lưu nào nhận.
 /// Máy ngủ thì đồng hồ có thể chạy tiếp hoặc đứng yên tùy hệ điều hành; cả hai đều ra một lượt trong vòng
 /// `limit` sau khi dậy (ca 7).
 fn next_step(
@@ -101,9 +111,13 @@ fn idle_limit() -> Result<Duration, AppError> {
     Ok(Duration::from_secs(minutes * 60))
 }
 
+type ChangeObserver = Arc<dyn Fn(&Vault) + Send + Sync>;
+
 /// Luồng hẹn giờ của một phiên kho. Bỏ đi thì luồng tự dừng; `join` chờ nó dừng hẳn.
 pub(crate) struct IdleWatch {
     automatic: AutomaticBackup,
+    /// Kho chỉ giữ tham chiếu yếu tới nơi nghe lượt ghi này.
+    _changes: ChangeObserver,
     task: Mutex<Option<JoinHandle<()>>>,
 }
 
@@ -133,6 +147,7 @@ impl AutomaticBackup {
     pub(crate) fn watch_idle(
         &self,
         session: Weak<Session>,
+        vault: &Vault,
         codec: ExtraCodec,
     ) -> Option<IdleWatch> {
         let limit = idle_limit().ok()?;
@@ -162,8 +177,12 @@ impl AutomaticBackup {
                 }
             })
             .ok()?;
+        let noted = self.clone();
+        let changes: ChangeObserver = Arc::new(move |_| noted.note_changed());
+        vault.observe_content_commits(&changes);
         Some(IdleWatch {
             automatic: self.clone(),
+            _changes: changes,
             task: Mutex::new(Some(task)),
         })
     }
@@ -205,21 +224,52 @@ impl AutomaticBackup {
         }
     }
 
-    /// Xếp phần vừa viết. Chưa có nơi lưu hoặc thư mục kho đang mất thì để nguyên tập, không tính là lỗi.
+    /// Xếp phần vừa viết và vừa đổi. Chưa có nơi lưu hoặc thư mục kho đang mất thì để nguyên, không tính là lỗi.
     fn accept_idle(&self, session: &Session) -> Result<bool, AppError> {
         if usable_destination(&session.vault)?.is_none() {
             return Ok(false);
         }
-        let written = self.take_written(&session.editor)?;
-        let scopes = unique_scopes(&written);
+        let changed = self.take_changes();
+        let library = changed.everything;
+        let found = self
+            .existing_scopes(&session.vault, library)
+            .and_then(|existing| Ok((self.take_written(&session.editor)?, existing)));
+        let (written, existing) = match found {
+            Ok(found) => found,
+            Err(error) => {
+                self.put_changes_back(changed);
+                return Err(error);
+            }
+        };
+        let mut scopes = unique_scopes(&written);
+        let changed = changed.into_scopes(&existing);
+        for scope in &changed {
+            if !scopes.contains(scope) {
+                scopes.push(*scope);
+            }
+        }
         {
             let mut progress = lock(&self.0.progress);
+            progress.library.asked |= library;
             if scopes.is_empty() && !progress.library.asked {
                 return Ok(false);
             }
-            progress.idle.claimed.extend(written);
+            for (scope, target) in written {
+                progress.idle.claim(scope, Claim::Doc(target));
+            }
+            for scope in changed {
+                progress.idle.claim(scope, Claim::Changed);
+            }
         }
         Ok(self.enqueue(scopes, BackupPolicy::SessionEnd))
+    }
+
+    fn existing_scopes(&self, vault: &Vault, every: bool) -> Result<Vec<PackageScope>, AppError> {
+        if every {
+            Backup::new(vault, &SystemClock::default()).automatic_scopes()
+        } else {
+            Ok(Vec::new())
+        }
     }
 
     /// Kết quả của mọi lượt lưu Doc. Lưu lại được thì tính giờ từ lượt đó, không chạy bù ngay lúc đang gõ.

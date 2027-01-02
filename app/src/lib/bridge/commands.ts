@@ -125,6 +125,7 @@ import {
   propTurnRemove,
   propTurnRestore,
   tlNarrativeList,
+  tlLastScenes,
   tlSceneCreate,
   tlSceneCreateFromText,
   tlSceneUpdate,
@@ -144,6 +145,7 @@ import {
   trTermSave,
   trTermStatusSet,
   wikiProfileFind,
+  wikiProfileSearch,
   wikiCitationList,
   wikiProfileGet,
   wikiProfileList,
@@ -340,6 +342,7 @@ export interface WritingCommands {
   readonly propTurnRemove: typeof propTurnRemove;
   readonly propTurnRestore: typeof propTurnRestore;
   readonly tlNarrativeList: typeof tlNarrativeList;
+  readonly tlLastScenes: typeof tlLastScenes;
   readonly tlSceneCreate: typeof tlSceneCreate;
   readonly tlSceneCreateFromText: typeof tlSceneCreateFromText;
   readonly tlSceneUpdate: typeof tlSceneUpdate;
@@ -359,6 +362,7 @@ export interface WritingCommands {
   readonly trTermSave: typeof trTermSave;
   readonly trTermStatusSet: typeof trTermStatusSet;
   readonly wikiProfileFind: typeof wikiProfileFind;
+  readonly wikiProfileSearch: typeof wikiProfileSearch;
   readonly libShelfList: typeof libShelfList;
   readonly libReviewList: typeof libReviewList;
   readonly libReviewResolve: typeof libReviewResolve;
@@ -550,6 +554,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   propTurnRemove,
   propTurnRestore,
   tlNarrativeList,
+  tlLastScenes,
   tlSceneCreate,
   tlSceneCreateFromText,
   tlSceneUpdate,
@@ -569,6 +574,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   trTermSave,
   trTermStatusSet,
   wikiProfileFind,
+  wikiProfileSearch,
   libShelfList,
   libReviewList,
   libReviewResolve,

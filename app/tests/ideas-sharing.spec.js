@@ -127,7 +127,7 @@ test("stops sharing, keeps the use and says when the idea comes back", async ({
   await expect(using(page)).toContainText(STORY);
 
   const stop = async () => {
-    await button(using(page), "Thôi dùng trong Truyện").click();
+    await button(using(page), `Thôi dùng trong ${STORY}`).click();
     const dialog = box(page, `Thôi dùng trong ${STORY}?`);
     await expect(dialog).toContainText("Ý còn gắn ở 1 chỗ trong Truyện này.");
     await button(dialog, "Thôi dùng trong Truyện").click();
@@ -162,7 +162,7 @@ test("says why undoing a stop is refused", async ({ page }) => {
   await start(page);
   await capture(page);
   await share(page);
-  await button(using(page), "Thôi dùng trong Truyện").click();
+  await button(using(page), `Thôi dùng trong ${STORY}`).click();
   await expect(using(page)).toHaveCount(0);
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await fault(page, { command: "ideaShare", code: "module.off" });
@@ -236,17 +236,17 @@ test("attaches two loose drafts found by title and by first line", async ({
 const ARCHIVED = "Ý đang ở Lưu trữ nên chỉ xem được.";
 const READ_ONLY = "Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được.";
 
-// Mọi nút của phần dùng chung mờ, và cột chi tiết nói đúng một lý do.
+// Mọi nút của phần dùng chung mờ, và trang nói đúng một lý do: chỉ đọc ở đầu trang, Lưu trữ trong cột (P-F45, hàng 7).
 async function expectDimmed(page, reason, other) {
   for (const name of [
     "Dùng trong Truyện…",
     "Sao chép để dùng riêng…",
     "Gắn nơi dùng…",
-    "Thôi dùng trong Truyện",
+    `Thôi dùng trong ${STORY}`,
   ])
     await expect(button(detail(page), name)).toBeDisabled();
-  await expect(detail(page)).toContainText(reason);
-  await expect(detail(page)).not.toContainText(other);
+  await expect(page.getByText(reason)).toHaveCount(1);
+  await expect(page.getByText(other)).toHaveCount(0);
 }
 
 // Ca 8: công cụ tắt ở Truyện đích.

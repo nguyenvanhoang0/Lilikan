@@ -6,7 +6,9 @@ use lilikan_core::foundation::n1_vault::{
         CaptureRequest, CodecRegistry, HistoryPolicy, PackageScope, RestoreCodecRegistry,
         capture_package,
     },
-    rebuild::{RestoreVaultRequest, vault_backup_restore},
+    rebuild::{
+        NewerPackages, RestoreVaultRequest, vault_backup_restore, vault_backup_restore_latest,
+    },
 };
 
 use super::*;
@@ -41,6 +43,90 @@ impl RestoreRegistry for InterruptPublish<'_> {
         }
         self.tripped.set(true);
         Err(AppError::new("internal.bug").with_detail("Interrupted at publish"))
+    }
+}
+
+// Ca 8 P-G72: ngắt lúc đang dựng, hay sau khi kho đã vào sổ, khi có gói Truyện mới hơn.
+#[test]
+fn an_interrupted_restore_with_later_packages_ends_with_one_vault() {
+    use lilikan_core::foundation::n2_library::{LibStoryCreateReq, lib_story_create};
+
+    for after_commit in [false, true] {
+        let root = tempfile::tempdir().unwrap();
+        let [data, directory, source_folder, packages] =
+            ["data", "vault-folder", "source", "packages"].map(|name| root.path().join(name));
+        for folder in [&directory, &source_folder, &packages] {
+            fs::create_dir(folder).unwrap();
+        }
+        let (vault, _) = vault_open(VaultOpenReq {
+            op_id: lilikan_core::common::id::OpId::new(),
+            workspace_directory: utf8(&root.path().join("source-workspace")).unwrap(),
+            vault_folder: Some(utf8(&source_folder).unwrap()),
+        })
+        .unwrap();
+        let capture = |scope| {
+            let request = CaptureRequest {
+                destination: &packages,
+                job_id: Uuid::new_v4(),
+                scope,
+                history: HistoryPolicy::Full,
+                policy_version: 1,
+                config_version: 1,
+            };
+            let codecs = CodecRegistry::default();
+            capture_package(&vault, &request, &codecs, || false)
+                .unwrap()
+                .directory
+        };
+        let library = capture(PackageScope::Library);
+        let op_id = lilikan_core::common::id::OpId::new();
+        let story = lib_story_create(&vault, LibStoryCreateReq { op_id }, 2)
+            .unwrap()
+            .story_id;
+        let scope = PackageScope::Story(story.0);
+        let newer = [NewerPackages {
+            scope,
+            generations: vec![capture(scope)],
+        }];
+
+        let registry = RegistryRestore(&data);
+        let staging = registry.staging_root();
+        let job_id = Uuid::new_v4();
+        let request = RestoreVaultRequest {
+            job_id,
+            package_directory: &library,
+            vault_folder: &directory,
+            staging_root: &staging,
+        };
+        let interrupt = InterruptPublish {
+            registry,
+            after_commit,
+            tripped: std::cell::Cell::new(false),
+        };
+        let codecs = RestoreCodecRegistry::default();
+        vault_backup_restore_latest(&request, &newer, &codecs, &interrupt).unwrap_err();
+        assert!(interrupt.tripped.get());
+        let vaults = |data| Registry::peek(data).unwrap().file.vaults.len();
+        assert_eq!(vaults(&data), usize::from(after_commit));
+        if !after_commit {
+            // Tệp dựng dở còn lại khi app bị tắt ngang: lượt sau dựng lại từ đầu.
+            fs::write(
+                staging.join(job_id.to_string()).join("workspace.sqlite3"),
+                "x",
+            )
+            .unwrap();
+        }
+
+        let registry = RegistryRestore(&data);
+        vault_backup_restore_latest(&request, &newer, &codecs, &registry).unwrap();
+        assert_eq!(vaults(&data), 1);
+        let job = registry.registered_job(job_id).unwrap().unwrap();
+        assert_eq!(job.later.merged.len(), 1);
+        assert!(job.later.skipped.is_empty());
+        let restored = Vault::open(registry.workspace(job.vault_id)).unwrap();
+        let clock = SystemClock::default();
+        Backup::new(&restored, &clock).scope_title(scope).unwrap();
+        assert!(!staging.join(job_id.to_string()).exists());
     }
 }
 
@@ -148,9 +234,9 @@ fn retry_across_publish_boundaries_keeps_one_id() {
 }
 
 // Nghiệm thu P-G16 Phần 2 ca 6: gói Toàn Thư viện giữ ID kho, nên bản làm việc cũ còn nằm ở đó, kèm chỉ mục
-// và mốc của nó, thì phục hồi dừng chứ không trộn vào.
+// và mốc của nó, thì được cất riêng chứ không trộn vào kho mới (từ P-C47; trước đó lượt phục hồi dừng).
 #[test]
-fn a_leftover_workspace_with_the_same_id_blocks_the_restore() {
+fn a_leftover_workspace_with_the_same_id_is_set_aside() {
     let root = tempfile::tempdir().unwrap();
     let data = root.path().join("data");
     let [directory, source_folder] = ["vault-folder", "source"].map(|name| {
@@ -192,14 +278,15 @@ fn a_leftover_workspace_with_the_same_id_blocks_the_restore() {
         vault_folder: &directory,
         staging_root: &staging,
     };
-    let error =
-        vault_backup_restore(&request, &RestoreCodecRegistry::default(), &registry).unwrap_err();
-    assert_eq!(error.code, "conflict.state");
-    assert_eq!(
-        fs::read(leftover.join("index.sqlite3")).unwrap(),
-        b"old index"
+    vault_backup_restore(&request, &RestoreCodecRegistry::default(), &registry).unwrap();
+    assert_ne!(
+        fs::read(leftover.join("index.sqlite3")).ok().as_deref(),
+        Some(b"old index".as_slice())
     );
-    assert!(Registry::peek(&data).unwrap().file.vaults.is_empty());
+    let job = registry.registered_job(job_id).unwrap().unwrap();
+    let kept = replaced::kept_directory(&data, job.vault_id, &job.replacement.unwrap().kept);
+    assert_eq!(fs::read(kept.join("index.sqlite3")).unwrap(), b"old index");
+    assert_eq!(Registry::peek(&data).unwrap().file.vaults.len(), 1);
 }
 
 /// Một kho đã đăng ký có gói Toàn Thư viện, rồi bản làm việc bị ghi đè.
@@ -260,6 +347,12 @@ impl Damaged {
         RegistryRestore(&self.data()).workspace(self.vault_id)
     }
 
+    fn lose_registry(&self) {
+        for name in ["vaults.json", "vaults.json.bak"] {
+            fs::write(self.data().join(name), b"").unwrap();
+        }
+    }
+
     fn restore(&self, job_id: Uuid) -> Result<(), AppError> {
         let data = self.data();
         let registry = RegistryRestore(&data);
@@ -298,15 +391,22 @@ impl Damaged {
     }
 }
 
-// P-G11 ca 5, bất biến 3: ngắt sau từng bước thay kho, lần khóa sổ kế tiếp làm nốt thành kho mới.
+// P-G11 ca 5, bất biến 3: ngắt sau từng bước thay kho, lần khóa sổ kế tiếp làm nốt thành kho mới, kể cả khi sổ từng mất
+// mục của kho (P-C47).
 #[test]
 fn an_interrupted_replacement_is_finished_on_the_next_start() {
-    for step in [
-        ReplaceStep::Verified,
-        ReplaceStep::OldKept,
-        ReplaceStep::Placed,
+    for (step, registered) in [
+        (ReplaceStep::Verified, true),
+        (ReplaceStep::OldKept, true),
+        (ReplaceStep::Placed, true),
+        (ReplaceStep::Verified, false),
+        (ReplaceStep::OldKept, false),
+        (ReplaceStep::Placed, false),
     ] {
         let desk = Damaged::new();
+        if !registered {
+            desk.lose_registry();
+        }
         let job = Uuid::new_v4();
         CRASH_AFTER.with(|crash| crash.set(Some(step)));
         assert_eq!(desk.restore(job).unwrap_err().code, "internal.bug");

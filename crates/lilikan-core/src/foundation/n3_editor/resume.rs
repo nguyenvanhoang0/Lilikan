@@ -7,8 +7,8 @@ use ts_rs::TS;
 use uuid::Uuid;
 
 use super::{
-    DocTarget, Editor, history::HistoryProbe, read_context_scope, read_doc_scope,
-    require_available, utc_now,
+    DocTarget, Editor, anchor::paragraph_texts, history::HistoryProbe, read_context_scope,
+    read_doc_scope, require_available, utc_now,
 };
 use crate::{
     common::{
@@ -665,22 +665,10 @@ fn resolve_resume(
 fn relocate_caret(content: &Value, caret: &Value) -> Option<Value> {
     let id = caret["paragraph_id"].as_str()?;
     let offset = caret["offset"].as_u64()?;
-    let paragraph = find_paragraph(content, id)?;
+    let (_, text) = paragraph_texts(content).find(|&(found, _)| found == id)?;
     // Tiptap dùng đơn vị UTF-16 cho chữ và một đơn vị cho nút xuống dòng.
-    let characters = paragraph["content"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .flat_map(|inline| {
-            let text = match inline["type"].as_str() {
-                Some("text") => inline["text"].as_str().unwrap_or_default(),
-                Some("hardBreak") => "\n",
-                _ => "",
-            };
-            text.chars()
-        });
     let mut boundary = 0;
-    for character in characters {
+    for character in text.chars() {
         let next = boundary + character.len_utf16() as u64;
         if next > offset {
             // Giữa cặp surrogate, hai biên cách đều nên chọn biên trước.
@@ -689,16 +677,6 @@ fn relocate_caret(content: &Value, caret: &Value) -> Option<Value> {
         boundary = next;
     }
     Some(json!({ "paragraph_id": id, "offset": boundary }))
-}
-
-fn find_paragraph<'a>(node: &'a Value, id: &str) -> Option<&'a Value> {
-    if paragraph_id(node) == Some(id) {
-        return Some(node);
-    }
-    node["content"]
-        .as_array()?
-        .iter()
-        .find_map(|child| find_paragraph(child, id))
 }
 
 fn saved_resume(

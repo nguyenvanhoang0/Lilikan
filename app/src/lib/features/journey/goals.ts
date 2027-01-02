@@ -15,6 +15,7 @@ export interface JourneyGoal {
     readonly start_day: string;
   } | null;
   readonly pinned: boolean;
+  readonly created_utc_ms: number;
 }
 
 // Hai cách đo và hai kỳ hộp «Mục tiêu viết…» đổi được ở mức Cơ bản (P-F51, ca 7).
@@ -63,13 +64,21 @@ export interface GoalDraft {
   readonly text: string;
   readonly measure: SimpleMeasure;
   readonly period: SimplePeriod;
+  // «Áp từ» kỳ này: «hôm nay», «tuần này».
+  readonly now: boolean;
 }
 
+// `update` với `applied_day` là đổi ngay trong kỳ này, từ ngày đó; `null` là hẹn sang kỳ kế tiếp.
 // `replace`: đổi cách đo hay kỳ thì đặt mục tiêu mới rồi bỏ mục tiêu cũ; mục tiêu cũ lấy lại được.
 export type GoalChange =
   | {
-      readonly kind: "create" | "update" | "archive" | "pause" | "resume";
+      readonly kind: "create" | "archive" | "pause" | "resume";
       readonly goal: SimpleGoal;
+    }
+  | {
+      readonly kind: "update";
+      readonly goal: SimpleGoal;
+      readonly applied_day: string | null;
     }
   | {
       readonly kind: "replace";

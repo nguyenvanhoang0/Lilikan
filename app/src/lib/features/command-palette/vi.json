@@ -105,6 +105,7 @@
   "command_palette.placeholder.quick": "Gõ tên hoặc số Chương…",
   "command_palette.profiles_loading": "Đang đọc hồ sơ Wiki…",
   "command_palette.read_only": "Kho chỉ đọc",
+  "command_palette.story_only": "Mục tiêu đặt theo Truyện",
   "command_palette.row.chapter": "Chương {number} · {title}",
   "command_palette.row.doc": "Tài liệu",
   "command_palette.row.outside_volume": "Ngoài Quyển",

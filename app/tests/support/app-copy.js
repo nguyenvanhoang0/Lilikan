@@ -14,6 +14,8 @@ const PROBE_FILES = {
     "probe.tab": "Tab dò",
     "probe.real": "Nhóm dò",
     "probe.other": "Nhóm dò khác",
+    "probe.first": "Trang dò một",
+    "probe.second": "Trang dò hai",
     "probe.back": "Về nơi mở màn dò",
   }),
   "register.sample.ts": `import type { FeatureView } from "../../shell/registry";
@@ -29,6 +31,8 @@ import Probe from "./Probe.svelte";
 export default [
   { id: "probe-real", place: "library", titleKey: "probe.real", order: 1, component: Probe },
   { id: "probe-other", place: "library", titleKey: "probe.other", order: 2, component: Probe },
+  { id: "probe-first", place: "page", titleKey: "probe.first", order: 3, component: Probe },
+  { id: "probe-second", place: "page", titleKey: "probe.second", order: 4, component: Probe },
 ] satisfies readonly FeatureView[];
 `,
   "Probe.svelte": `<script lang="ts">

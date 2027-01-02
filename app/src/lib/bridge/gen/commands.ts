@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 92042f72ba75e90bce2a073b4f6f9e19ff904ea9f022d44db6a86b8bd461dba0
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 36fe27f685a2b4a6ccdff3bc10a32b5b08a3c280984ebe1089853be77dd5d060
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 import { invoke } from "@tauri-apps/api/core";
@@ -232,14 +232,22 @@ import type { LibChaptersMoveReq } from "../../types/gen/LibChaptersMoveReq";
 import type { LibChaptersMoveRes } from "../../types/gen/LibChaptersMoveRes";
 import type { LibChaptersMoveUndoReq } from "../../types/gen/LibChaptersMoveUndoReq";
 import type { LibChaptersMoveUndoRes } from "../../types/gen/LibChaptersMoveUndoRes";
+import type { LibDocOriginGetReq } from "../../types/gen/LibDocOriginGetReq";
+import type { LibDocOriginGetRes } from "../../types/gen/LibDocOriginGetRes";
 import type { LibDocPlaceGetReq } from "../../types/gen/LibDocPlaceGetReq";
 import type { LibDocPlaceGetRes } from "../../types/gen/LibDocPlaceGetRes";
+import type { LibDraftCopyReq } from "../../types/gen/LibDraftCopyReq";
+import type { LibDraftCopyRes } from "../../types/gen/LibDraftCopyRes";
+import type { LibDraftCopyUndoReq } from "../../types/gen/LibDraftCopyUndoReq";
+import type { LibDraftCopyUndoRes } from "../../types/gen/LibDraftCopyUndoRes";
 import type { LibDraftListReq } from "../../types/gen/LibDraftListReq";
 import type { LibDraftListRes } from "../../types/gen/LibDraftListRes";
 import type { LibDraftMoveReq } from "../../types/gen/LibDraftMoveReq";
 import type { LibDraftMoveRes } from "../../types/gen/LibDraftMoveRes";
 import type { LibDraftToChapterReq } from "../../types/gen/LibDraftToChapterReq";
 import type { LibDraftToChapterRes } from "../../types/gen/LibDraftToChapterRes";
+import type { LibDraftToChapterUndoReq } from "../../types/gen/LibDraftToChapterUndoReq";
+import type { LibDraftToChapterUndoRes } from "../../types/gen/LibDraftToChapterUndoRes";
 import type { LibDraftsMoveReq } from "../../types/gen/LibDraftsMoveReq";
 import type { LibDraftsMoveRes } from "../../types/gen/LibDraftsMoveRes";
 import type { LibDraftsMoveUndoReq } from "../../types/gen/LibDraftsMoveUndoReq";
@@ -487,6 +495,8 @@ import type { TlArcUpdateReq } from "../../types/gen/TlArcUpdateReq";
 import type { TlArcUpdateRes } from "../../types/gen/TlArcUpdateRes";
 import type { TlChapterScenesGetReq } from "../../types/gen/TlChapterScenesGetReq";
 import type { TlChapterScenesGetRes } from "../../types/gen/TlChapterScenesGetRes";
+import type { TlLastScenesReq } from "../../types/gen/TlLastScenesReq";
+import type { TlLastScenesRes } from "../../types/gen/TlLastScenesRes";
 import type { TlNarrativeListReq } from "../../types/gen/TlNarrativeListReq";
 import type { TlNarrativeListRes } from "../../types/gen/TlNarrativeListRes";
 import type { TlSceneArchiveReq } from "../../types/gen/TlSceneArchiveReq";
@@ -677,6 +687,8 @@ import type { WikiProfileRenameReq } from "../../types/gen/WikiProfileRenameReq"
 import type { WikiProfileRenameRes } from "../../types/gen/WikiProfileRenameRes";
 import type { WikiProfileRestoreReq } from "../../types/gen/WikiProfileRestoreReq";
 import type { WikiProfileRestoreRes } from "../../types/gen/WikiProfileRestoreRes";
+import type { WikiProfileSearchReq } from "../../types/gen/WikiProfileSearchReq";
+import type { WikiProfileSearchRes } from "../../types/gen/WikiProfileSearchRes";
 import type { WikiProfileShareReq } from "../../types/gen/WikiProfileShareReq";
 import type { WikiProfileShareRes } from "../../types/gen/WikiProfileShareRes";
 import type { WikiProfileSummarySetReq } from "../../types/gen/WikiProfileSummarySetReq";
@@ -1225,8 +1237,20 @@ export function libChaptersMoveUndo(req: LibChaptersMoveUndoReq): Promise<LibCha
   return invoke<LibChaptersMoveUndoRes>("lib_chapters_move_undo", { req }).catch(throwAppError);
 }
 
+export function libDocOriginGet(req: LibDocOriginGetReq): Promise<LibDocOriginGetRes> {
+  return invoke<LibDocOriginGetRes>("lib_doc_origin_get", { req }).catch(throwAppError);
+}
+
 export function libDocPlaceGet(req: LibDocPlaceGetReq): Promise<LibDocPlaceGetRes> {
   return invoke<LibDocPlaceGetRes>("lib_doc_place_get", { req }).catch(throwAppError);
+}
+
+export function libDraftCopy(req: LibDraftCopyReq): Promise<LibDraftCopyRes> {
+  return invoke<LibDraftCopyRes>("lib_draft_copy", { req }).catch(throwAppError);
+}
+
+export function libDraftCopyUndo(req: LibDraftCopyUndoReq): Promise<LibDraftCopyUndoRes> {
+  return invoke<LibDraftCopyUndoRes>("lib_draft_copy_undo", { req }).catch(throwAppError);
 }
 
 export function libDraftList(req: LibDraftListReq): Promise<LibDraftListRes> {
@@ -1239,6 +1263,10 @@ export function libDraftMove(req: LibDraftMoveReq): Promise<LibDraftMoveRes> {
 
 export function libDraftToChapter(req: LibDraftToChapterReq): Promise<LibDraftToChapterRes> {
   return invoke<LibDraftToChapterRes>("lib_draft_to_chapter", { req }).catch(throwAppError);
+}
+
+export function libDraftToChapterUndo(req: LibDraftToChapterUndoReq): Promise<LibDraftToChapterUndoRes> {
+  return invoke<LibDraftToChapterUndoRes>("lib_draft_to_chapter_undo", { req }).catch(throwAppError);
 }
 
 export function libDraftsMove(req: LibDraftsMoveReq): Promise<LibDraftsMoveRes> {
@@ -1745,6 +1773,10 @@ export function tlChapterScenesGet(req: TlChapterScenesGetReq): Promise<TlChapte
   return invoke<TlChapterScenesGetRes>("tl_chapter_scenes_get", { req }).catch(throwAppError);
 }
 
+export function tlLastScenes(req: TlLastScenesReq): Promise<TlLastScenesRes> {
+  return invoke<TlLastScenesRes>("tl_last_scenes", { req }).catch(throwAppError);
+}
+
 export function tlNarrativeList(req: TlNarrativeListReq): Promise<TlNarrativeListRes> {
   return invoke<TlNarrativeListRes>("tl_narrative_list", { req }).catch(throwAppError);
 }
@@ -2131,6 +2163,10 @@ export function wikiProfileRename(req: WikiProfileRenameReq): Promise<WikiProfil
 
 export function wikiProfileRestore(req: WikiProfileRestoreReq): Promise<WikiProfileRestoreRes> {
   return invoke<WikiProfileRestoreRes>("wiki_profile_restore", { req }).catch(throwAppError);
+}
+
+export function wikiProfileSearch(req: WikiProfileSearchReq): Promise<WikiProfileSearchRes> {
+  return invoke<WikiProfileSearchRes>("wiki_profile_search", { req }).catch(throwAppError);
 }
 
 export function wikiProfileShare(req: WikiProfileShareReq): Promise<WikiProfileShareRes> {

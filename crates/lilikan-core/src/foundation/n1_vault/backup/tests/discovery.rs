@@ -44,7 +44,7 @@ fn tree(folder: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
     files
 }
 
-fn copy_tree(from: &Path, to: &Path) {
+pub(super) fn copy_tree(from: &Path, to: &Path) {
     for (path, bytes) in tree(from) {
         let target = to.join(path.strip_prefix(from).unwrap());
         if path.is_dir() {

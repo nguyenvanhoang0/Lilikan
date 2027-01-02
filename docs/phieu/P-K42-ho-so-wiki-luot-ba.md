@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K42`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K42`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/wiki-browse/browse.ts` | dòng 70–106 | 70–106 | 157 |
+| 1 | `app/src/lib/features/wiki-browse/browse.ts` | dòng 70–106 | 70–106 | 221 |
 | 2 | `app/src/lib/features/wiki-browse/ProfileTags.svelte` | dòng 60–130 | 60–130 | 119 |
 | 3 | `app/src/lib/features/wiki-browse/live.ts` | dòng 30–60 | 30–60 | 130 |
 | 4 | `app/src/lib/features/translation-terms/TermDialog.svelte` | dòng 160–200 | 160–200 | 104 |

@@ -9,15 +9,15 @@
 
 ## Mục lục đọc
 
-**8 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E61`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E61`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 134–163 | 134–163 | 265 |
-| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 95–130 | 95–130 | 199 |
-| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 300–372 | 300–372 | 248 |
-| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 500–585 | 500–585 | 214 |
-| 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 610–700 | 610–700 | 166 |
+| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 95–130 | 95–130 | 208 |
+| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 300–372 | 300–372 | 343 |
+| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 500–585 | 500–585 | 388 |
+| 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 610–700 | 610–700 | 324 |
 | 6 | `crates/lilikan-core/src/modules/m01_idea/lifecycle.rs` | dòng 45–86 | 45–86 | 151 |
 | 7 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 640–650 | 640–650 | 334 |
 | 8 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 250–261 | 250–261 | 215 |

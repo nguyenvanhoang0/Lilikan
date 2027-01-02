@@ -617,6 +617,86 @@ for (const [name, reason] of [
       expect(page.url()).toBe(before);
     },
   );
+// Chương ghi lần đăng qua màn, rồi đổi số như khi chèn hai Chương phía trước.
+async function renumber(page) {
+  const number = await page.evaluate(() => {
+    const state = JSON.parse(sessionStorage.getItem("lilikan.sample"));
+    const c = state.chapters.find((c) => c.title === "Cầu Bến Gió");
+    c.chapter_no += 2;
+    sessionStorage.setItem("lilikan.sample", JSON.stringify(state));
+    return c.chapter_no - 2;
+  });
+  await page.reload();
+  await page.getByRole("tab", { name: "Lần đăng" }).click();
+  return number;
+}
+test("P-G88 ca 1 · lần đăng nói số lúc đăng khi Chương đã đổi số", async ({
+  page,
+}) => {
+  await page.goto(route);
+  await target(page);
+  await record(page, "https://example.com/1");
+  expect(await close(page)).toBe(true);
+  await page.reload();
+  await page.getByRole("tab", { name: "Lần đăng" }).click();
+  const row = screen(page).getByRole("listitem");
+  const line = row.getByText(/lúc (đăng|ghi)/);
+  await showRecord(page, row);
+  await expect(row.getByText(/^Blog, ngày/)).toBeVisible();
+  await expect(line).toHaveCount(0);
+  const number = await renumber(page);
+  await expect(row).toContainText(`Chương ${number + 2}`);
+  await showRecord(page, row);
+  await expect(line).toHaveText(`Chương ${number} lúc đăng`);
+});
+// Lần chưa gắn bản: nút của hàng vẫn là «Bổ sung bản…», số nằm ở ⋯ như hàng đã gắn bản.
+test("P-G88 ca 1 · lần đăng chưa gắn bản cũng nói số lúc đăng", async ({
+  page,
+}) => {
+  await fixture(page);
+  const row = screen(page).getByRole("listitem");
+  const more = row.getByRole("button", { name: /^Thêm lệnh của/ });
+  await page.getByRole("tab", { name: "Lần đăng" }).click();
+  // Lần đăng có từ trước, chưa có số: hàng như cũ.
+  await expect(button(row, "Bổ sung bản…")).toBeVisible();
+  await expect(more).toHaveCount(0);
+  await page.evaluate(() => {
+    const state = JSON.parse(sessionStorage.getItem("lilikan.sample"));
+    const [item] = Object.values(state.publications)[0].records;
+    const c = state.chapters.find((c) => c.title === "Cầu Bến Gió");
+    Object.assign(item, {
+      recorded_utc_ms: item.published_utc_ms,
+      tz_offset_min: 0,
+      recorded_series: "main",
+      recorded_chapter_no: c.chapter_no,
+    });
+    sessionStorage.setItem("lilikan.sample", JSON.stringify(state));
+  });
+  const number = await renumber(page);
+  await showRecord(page, row);
+  await expect(row.getByText(/lúc (đăng|ghi)/)).toHaveText(
+    `Chương ${number} lúc đăng`,
+  );
+  await button(row, "Bổ sung bản…").first().click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+});
+test("P-G88 ca 3b · ghi sau ngày đăng thì nói số lúc ghi", async ({ page }) => {
+  await page.goto(route);
+  await target(page);
+  await record(page, "https://example.com/1", "01/12/2025");
+  expect(await close(page)).toBe(true);
+  const number = await renumber(page);
+  const row = screen(page).getByRole("listitem");
+  await showRecord(page, row);
+  const today = await page.evaluate(() => {
+    const two = (value) => String(value).padStart(2, "0");
+    const now = new Date();
+    return `${two(now.getDate())}/${two(now.getMonth() + 1)}/${now.getFullYear()}`;
+  });
+  await expect(row.getByText(/lúc (đăng|ghi)/)).toHaveText(
+    `Chương ${number} lúc ghi ${today}`,
+  );
+});
 for (const readonly of [true, false])
   test(
     "A26 · giới hạn bổ sung bản, kho chỉ đọc " + readonly,

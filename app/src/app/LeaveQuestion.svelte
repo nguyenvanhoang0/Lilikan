@@ -129,9 +129,12 @@
   <Dialog bind:open title={text.title} busy={leaving} oncancel={stay}>
     <p>{text.note}</p>
     {#snippet footer()}
-      <span class="danger">
-        <Button label={text.drop} disabled={leaving} onclick={drop} />
-      </span>
+      <Button
+        variant="danger"
+        label={text.drop}
+        disabled={leaving}
+        onclick={drop}
+      />
       <span bind:this={stayButton}>
         <Button
           variant="primary"
@@ -143,12 +146,3 @@
     {/snippet}
   </Dialog>
 {/if}
-
-<style>
-  /* Nút bỏ chữ: màu cảnh báo tô tại chỗ, như hộp xem trước của Lưu trữ (P-F28). */
-  .danger :global(button) {
-    border-color: var(--color-error);
-    background: var(--color-error);
-    color: var(--color-paper);
-  }
-</style>

@@ -16,6 +16,8 @@ use super::{
     vault_discovery::{back_up, open, restore, story_count},
 };
 
+mod lost_registry;
+
 /// Kho «Truyện của tôi» có một Truyện trong bản sao lưu và một Truyện viết sau đó.
 struct Desk {
     root: TempDir,
@@ -93,7 +95,7 @@ impl Desk {
     }
 }
 
-fn set(app: &Harness, key: &str, value: &Value) {
+pub(super) fn set(app: &Harness, key: &str, value: &Value) {
     app.call(
         "cfg_local_set",
         json!({ "op_id": op(), "key": key, "target": null, "value": value }),
@@ -114,7 +116,7 @@ pub(super) fn wreck(workspace: &Path) {
 }
 
 /// Ghi đè gốc của một bảng: kho vẫn mở được, đọc bảng đó mới báo hỏng.
-fn wreck_table(workspace: &Path, table: &str) {
+pub(super) fn wreck_table(workspace: &Path, table: &str) {
     let path = workspace.join("workspace.sqlite3");
     let conn = rusqlite::Connection::open(&path).unwrap();
     conn.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()))

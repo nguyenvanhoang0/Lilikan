@@ -52,7 +52,7 @@ pub(super) struct Generation {
 }
 
 impl Generation {
-    fn from_name(name: &str) -> Option<Self> {
+    pub(super) fn from_name(name: &str) -> Option<Self> {
         let (number, id) = name.split_once('-')?;
         let generation = Self {
             number: number.parse().ok()?,
@@ -380,13 +380,15 @@ pub(super) fn peek_generation(
                 journal: journal_state(path, &info, io).unwrap_or(GenerationJournal::Damaged),
             },
             story_count: info.story_count,
+            later: None,
         })),
         Err(error) if error.code == "internal.bug" => Err(error),
         Err(error) => Ok(Peeked::Unreadable(error)),
     }
 }
 
-fn peek_manifest(
+/// Phần của `peek_generation` không mở tệp nhật ký, cho nơi chỉ cần số mốc.
+pub(super) fn peek_manifest(
     path: &Path,
     generation: Generation,
     vault_id: Uuid,
@@ -780,6 +782,14 @@ pub(super) fn current_publication_time(
     io: StagingIo<'_>,
     root: &Path,
 ) -> Result<Option<i64>, AppError> {
+    Ok(current_publication(io, root)?.map(|(_, info)| info.published_utc_ms))
+}
+
+/// Thư mục và kê khai của thế hệ mà chỉ dấu đang trỏ tới, không đọc kiểm gói.
+pub(super) fn current_publication(
+    io: StagingIo<'_>,
+    root: &Path,
+) -> Result<Option<(PathBuf, Publication)>, AppError> {
     if !directory_exists(io, root)? {
         return Ok(None);
     }
@@ -793,7 +803,7 @@ pub(super) fn current_publication_time(
     let info = read_json::<Publication>(io, &directory.join(PUBLICATION))?;
     Ok(info
         .filter(|info| info.generation == current)
-        .map(|info| info.published_utc_ms))
+        .map(|info| (directory, info)))
 }
 
 /// Giờ công bố của thế hệ chứa gói. Gói chép rời khỏi thư mục thế hệ thì không có.

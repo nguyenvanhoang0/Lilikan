@@ -41,6 +41,18 @@ pub struct PubRecord {
     pub tz_offset_min: Option<i32>,
     pub published_link: Option<String>,
     pub revisions: Option<Vec<PubRevision>>,
+    /// Dãy của số Chương lúc ghi: `main`, hoặc mã loại Chương của dãy riêng. Trống khi không biết số.
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recorded_series: Option<String>,
+    /// Số của Chương lúc ghi, không đổi theo số hiện nay.
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recorded_chapter_no: Option<i64>,
+    /// Tên đang dùng của loại ở dãy riêng. Trống với dãy chính và loại đã xóa.
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recorded_series_name: Option<String>,
 }
 
 /// Tiến độ ở một đích. Kho và bản cập nhật chờ đăng theo thứ tự kể.
@@ -332,6 +344,9 @@ impl From<Publication> for PubRecord {
             revisions: publication
                 .revisions
                 .map(|revisions| revisions.into_iter().map(Into::into).collect()),
+            recorded_series: publication.number.series,
+            recorded_chapter_no: publication.number.chapter_no,
+            recorded_series_name: publication.number.series_name,
         }
     }
 }

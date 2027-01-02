@@ -521,6 +521,8 @@ fn save_story_a_scenario(f: &Fixture) -> (Uuid, Uuid, Uuid, Uuid) {
 fn p_m38_01_backup_and_restore_preserve_bindings_timestamps_and_needs_review() {
     let f = Fixture::new();
     let (ext_id, rev_id, en_v1, en_v2) = save_story_a_scenario(&f);
+    // Bản dịch trống thì không có gì để «cần rà» (P-K33 ca 5b).
+    f.save(f.en_doc, "English V2");
     let _other = seed_second_story(&f);
     let out = TempDir::new();
     let package =

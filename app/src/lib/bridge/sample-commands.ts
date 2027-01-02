@@ -44,6 +44,7 @@ import {
   type ImageSampleOptions,
 } from "./sample-images";
 import type { BackupSample } from "./backup-commands";
+import { sampleRegistry } from "./sample-registry";
 import {
   backupSampleOptions,
   INITIAL_VAULT,
@@ -96,6 +97,7 @@ import {
   compareSample,
   createSampleVersion,
   labelSplit,
+  latestMainSave,
   listVersions,
   restoreSample,
   sampleRevision,
@@ -120,6 +122,7 @@ import {
   marksOf,
   SAMPLE_KINDS,
   sampleNumbers,
+  sampleRecordedNumber,
   sampleStamp,
   undoMark,
   nextVolume,
@@ -746,6 +749,8 @@ export function sampleCommands(
     empty: options.empty,
     wikiOff: options.wikiOff === true,
     stories: () => state.stories.map(({ story }) => story),
+    bodyText: (target) =>
+      paragraphsOf(findDoc(target).content).map(({ text }) => text),
     read: libraryRead,
     write: writeOnce,
     fail,
@@ -852,10 +857,12 @@ export function sampleCommands(
     return id ? state.docs[id] : undefined;
   }
 
-  // Doc đã có chữ của Chương, nơi nhãn gắn vào.
-  function writtenDoc(chapterId: ChapterId) {
-    const doc = docOf(chapterId);
-    return doc && !blankDocument(doc.content) ? doc : undefined;
+  // Bản lưu của bản chính mà nhãn của Chương gắn vào, trống khi bản chính chưa có chữ.
+  function labelledSave(doc: SampleDoc | undefined) {
+    const save = doc && latestMainSave(doc);
+    return save && !blankDocument(savedContent(doc, save.revision_id) ?? null)
+      ? save
+      : undefined;
   }
 
   // Chương theo cách nhìn của lượt đặt nhãn. Ngữ cảnh lạ thì từ chối.
@@ -870,7 +877,7 @@ export function sampleCommands(
         chapter && {
           title: chapter.title,
           archived: chapter.archived === true,
-          written: writtenDoc(id) !== undefined,
+          written: labelledSave(docOf(id)) !== undefined,
         }
       );
     };
@@ -1130,6 +1137,10 @@ export function sampleCommands(
     options.backup?.missing !== undefined ||
     options.backup?.workspace !== undefined ||
     options.firstRun === true;
+  const registry = options.backup?.registry
+    ? sampleRegistry(options.backup.registry)
+    : null;
+  const backupReports = new Map<string, string>();
   const vaultTarget = (): VaultLastTarget | null =>
     hasVaultTarget
       ? {
@@ -1672,6 +1683,10 @@ export function sampleCommands(
         const next = new Date(goalDays(goal, today).at(-1) ?? today);
         next.setUTCDate(next.getUTCDate() + 1);
         settleGoal(goal, today);
+        // Lõi không đổi số trước ngày đầu của đoạn đang áp.
+        const applied = goal.segments?.at(-1);
+        if (effective_day && applied && effective_day < applied.start_day)
+          fail("input.invalid");
         goal.waiting = {
           target,
           start_day: effective_day ?? next.toISOString().slice(0, 10),
@@ -1681,8 +1696,13 @@ export function sampleCommands(
     jourGoalPausedSet: ({ op_id, goal_id, today, paused }) =>
       once(op_id, () => {
         const goal = goalById(goal_id);
-        // Tiếp tục thì nhận chỉ tiêu đã tới ngày hẹn, như lõi.
-        if (!paused) goal.state = "active";
+        // Tiếp tục thì nhận chỉ tiêu đã tới ngày hẹn, như lõi; các ngày đã tạm dừng vẫn là tạm dừng.
+        if (!paused) {
+          const { waiting } = goal;
+          if (goal.state === "paused" && waiting && waiting.start_day < today)
+            goal.waiting = { ...waiting, start_day: today };
+          goal.state = "active";
+        }
         settleGoal(goal, today);
         goal.state = paused ? "paused" : "active";
         goal.segments?.push({ start_day: today, target: goal.target, paused });
@@ -1936,11 +1956,15 @@ export function sampleCommands(
           chapter_targets: chapterTargets(
             page,
             chapters.map((item) => item.chapter_id),
-            (chapter_id, revision_id) => {
+            (chapter_id, revision_id, against) => {
               const doc = docOf(chapter_id);
               const then = doc && savedContent(doc, revision_id);
               if (!doc || then === undefined) return "unknown";
-              return JSON.stringify(then) === JSON.stringify(doc.content)
+              const now =
+                against === "main"
+                  ? versionTip(doc, null).content
+                  : doc.content;
+              return JSON.stringify(then) === JSON.stringify(now)
                 ? "no"
                 : "yes";
             },
@@ -1974,6 +1998,10 @@ export function sampleCommands(
           revision_id: req.revisions[0]?.revision_id ?? null,
           local_day: Math.floor(
             (req.published_utc_ms + req.tz_offset_min * 60000) / 86400000,
+          ),
+          recorded_utc_ms: Date.now(),
+          ...sampleRecordedNumber(
+            state.chapters.find((c) => c.chapter_id === req.chapter_id),
           ),
         });
         page.readiness = page.readiness.filter(
@@ -2050,7 +2078,14 @@ export function sampleCommands(
         last_opened: vaultTarget(),
         last_attempt: vaultTarget(),
       }),
-    vaultRegistryList: () => Promise.resolve({ vaults: backup.vaults() }),
+    vaultRegistryList: () =>
+      Promise.resolve(
+        registry?.list() ?? {
+          vaults: backup.vaults(),
+          rebuilt: false,
+          unreadable_count: 0,
+        },
+      ),
     vaultWorkspaceCheck: ({ backup_folder }) =>
       Promise.resolve(backup.check(backup_folder)),
     vaultReplacedFolderShow: () => Promise.resolve({}),
@@ -2060,7 +2095,16 @@ export function sampleCommands(
         ? rejectWith(appError("vault.not_found"))
         : Promise.resolve(result);
     },
-    vaultOpen: ({ vault_folder, create_new }) => {
+    vaultOpen: ({ vault_folder, create_new, workspace }) => {
+      if (registry !== null && vault_folder === null && registry.waiting()) {
+        return registry.readable()
+          ? Promise.resolve({ status: "cancelled" })
+          : rejectWith(appError("io.unreadable"));
+      }
+      const listed = registry?.open({ vault_folder, workspace }) ?? false;
+      if (workspace !== undefined && !listed) {
+        return rejectWith(appError("vault.not_found"));
+      }
       if (vault_folder === null && options.backup?.found && !hasVaultTarget) {
         return Promise.resolve({ status: "cancelled" });
       }
@@ -2105,10 +2149,20 @@ export function sampleCommands(
         },
       });
     },
-    vaultBackupAuto: () =>
-      Promise.resolve({
-        no_destination: !backup.hasDestination() && state.stories.length > 0,
-      }),
+    vaultBackupAuto: ({ op_id, trigger, scope }) => {
+      const report = JSON.stringify([trigger, scope?.story_id ?? null]);
+      const earlier = backupReports.get(op_id);
+      if (earlier !== undefined && earlier !== report)
+        return rejectWith(appError("conflict.state"));
+      backupReports.set(op_id, report);
+      return Promise.resolve({
+        // Báo màn chỉ để nhớ phạm vi, không xét nơi lưu (P-C47).
+        no_destination:
+          trigger !== "screen_changed" &&
+          !backup.hasDestination() &&
+          state.stories.length > 0,
+      });
+    },
     libShelfList: (req) =>
       libraryRead(() => {
         // Như lõi: gõ không dấu thì so bỏ dấu, gõ có dấu thì giữ dấu.
@@ -2629,15 +2683,15 @@ export function sampleCommands(
           chapters: chaptersOf(req.story_id)
             .filter((item) => item.archived !== true)
             .map(({ chapter_id, doc_id }) => {
-              const doc = doc_id === null ? undefined : state.docs[doc_id];
-              const saved =
-                doc && !blankDocument(doc.content) ? doc : undefined;
+              const saved = labelledSave(
+                doc_id === null ? undefined : state.docs[doc_id],
+              );
               return {
                 chapter_id,
                 doc_id,
                 language_tag: doc_id === null ? null : "vi",
                 latest_revision_id: saved?.revision_id ?? null,
-                latest_saved_utc_ms: saved?.updated_utc_ms ?? null,
+                latest_saved_utc_ms: saved?.saved_utc_ms ?? null,
                 stages:
                   doc_id === null ? [] : marksOf(state.marks ?? [], chapter_id),
               };
@@ -2921,12 +2975,14 @@ export function sampleCommands(
             !state.chapters.some((item) => item.chapter_id === req.chapter_id)
           )
             fail("notfound.object");
-          const doc = req.doc_id ? state.docs[req.doc_id] : undefined;
+          const save = labelledSave(
+            req.doc_id ? state.docs[req.doc_id] : undefined,
+          );
           confirmMark(
             (state.marks ??= []),
             req,
-            doc?.revision_id === req.revision_id
-              ? (doc?.updated_utc_ms ?? null)
+            save?.revision_id === req.revision_id
+              ? (save?.saved_utc_ms ?? null)
               : null,
           );
           return { progress_id: req.op_id };
@@ -2975,7 +3031,7 @@ export function sampleCommands(
           })),
         );
         req.chapter_ids.forEach((chapter_id, index) => {
-          const doc = writtenDoc(chapter_id);
+          const save = labelledSave(docOf(chapter_id));
           const doc_id = state.chapters.find(
             (item) => item.chapter_id === chapter_id,
           )?.doc_id;
@@ -2987,9 +3043,9 @@ export function sampleCommands(
               chapter_id,
               language_tag: "vi",
               stage_code,
-              ...(doc_id && doc && { doc_id, revision_id: doc.revision_id }),
+              ...(doc_id && save && { doc_id, revision_id: save.revision_id }),
             },
-            doc?.updated_utc_ms ?? null,
+            save?.saved_utc_ms ?? null,
             op_id,
           );
         });
@@ -3373,6 +3429,7 @@ export function sampleCommands(
       options.terms
         ? terms.wikiProfileFind(req)
         : wiki.commands.wikiProfileFind(req),
+    wikiProfileSearch: wiki.commands.wikiProfileSearch,
     wikiProfileGet: (req) =>
       options.terms
         ? terms.wikiProfileGet(req)

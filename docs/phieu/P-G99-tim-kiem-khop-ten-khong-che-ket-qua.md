@@ -9,14 +9,14 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G99`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G99`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/search/SearchResults.svelte` | dòng 140–200 | 140–200 | 157 |
+| 1 | `app/src/lib/features/search/SearchResults.svelte` | dòng 140–200 | 140–200 | 136 |
 | 2 | `app/src/lib/features/search/SearchResults.svelte` | dòng 280–340 | 280–340 | 133 |
-| 3 | `app/src/lib/features/search/SearchPreview.svelte` | dòng 95–130 | 95–130 | 151 |
-| 4 | `app/src/lib/features/search/SearchPreview.svelte` | dòng 375–435 | 375–435 | 115 |
+| 3 | `app/src/lib/features/search/SearchPreview.svelte` | dòng 95–130 | 95–130 | 147 |
+| 4 | `app/src/lib/features/search/SearchPreview.svelte` | dòng 375–435 | 375–435 | 125 |
 
 ## Mục tiêu
 

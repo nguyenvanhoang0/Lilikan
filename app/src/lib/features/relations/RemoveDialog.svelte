@@ -56,7 +56,7 @@
     />
     <Button
       label={t("relations.remove.confirm")}
-      variant="primary"
+      variant="danger"
       onclick={() => onremove([...picked])}
     />
   {/snippet}

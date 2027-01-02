@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Mục tiêu viết, người viết nhiều Truyện.
 - **Bản sửa của** Không có. [đối chiếu giao diện 2/1 11:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/1112-bang-lenh.md), HD-548; [đối chiếu mục đích 2/1 11:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/1117-muc-tieu-hanh-trinh.md), MD-425, MD-427. TL sửa 2/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1230.md).
 
-- **Làn** B · **Bước** Đợt 5 (trước beta) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 5 (trước beta) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -13,9 +13,9 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/journey/goal-request.svelte.ts` | dòng 1–23 | 1–23 | 126 |
-| 2 | `app/src/lib/features/journey/DailyGoal.svelte` | dòng 85–235 | 85–235 | 607 |
-| 3 | `app/src/app/StudioPage.svelte` | dòng 1600–1640 | 1600–1640 | 263 |
+| 1 | `app/src/lib/features/journey/goal-request.svelte.ts` | dòng 1–23 | 1–23 | 191 |
+| 2 | `app/src/lib/features/journey/DailyGoal.svelte` | dòng 85–235 | 85–235 | 632 |
+| 3 | `app/src/app/StudioPage.svelte` | dòng 1600–1640 | 1600–1640 | 216 |
 
 - **Gấp** (TL 2/1): app ghi, sửa, bỏ mục tiêu của một Truyện khác mà không nói.
 
@@ -60,9 +60,9 @@ Tab Hành trình viết của «Mùa gió chướng» đang mở ở phía sau, 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -76,4 +76,33 @@ Danh sách mục tiêu ([P-G93](P-G93-danh-sach-muc-tieu-viet.md)).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Chờ duyệt vòng 1**, PR #1998, gồm Quyết định TL 2/1 (ca 4b, 7, 7b, 8, 8b). Đã đọc 3/3; đọc thêm `m08_journey/goals.rs`, `goal_progress.rs` để biết lõi nhận `effective_day` từ ngày nào và chia chỉ tiêu tuần ra sao.
+
+**Đã xong**
+
+- Ca 1 đến 4, 6: `askForGoal` mang phạm vi, `DailyGoal` chỉ nhận yêu cầu của mình; đọc lỗi hoặc đóng tab thì yêu cầu hết hiệu lực.
+- Ca 4b: viết nháp rời thì «Mục tiêu viết…» ở ⋯ và Bảng lệnh mờ, ghi lý do. Hành trình viết tắt ở Thư viện thì không hiện.
+- Ca 5, 9: dòng đầu hộp là tên Truyện; câu về chữ ở hồ sơ Wiki có ở cả tiếng lẫn phút.
+- Ca 7 đến 8b: `goal-target.ts`. Gửi ngày đầu kỳ, hoặc ngày đầu của đoạn đang áp; câu xem trước ghi số lõi sẽ tính. Tạm dừng rồi tiếp tục trong một ngày thì số đo không cho thấy đoạn mới: lõi từ chối ngày nào thì gửi ngày kế. Hoàn tác trả số cũ rồi số hẹn.
+
+**Ngoài Phạm vi sửa**
+
+- `bridge/sample-commands.ts`: hai chỗ cầu mẫu trả khác lõi khi đổi số ngay trong kỳ. `goal-steps.json` thêm 18 bước, lõi và cầu mẫu cùng đọc.
+- `features/command-palette/`: lý do mờ của ca 4b.
+
+**Ca cũ đã sửa:** `daily-goal`, `period-goal` chọn rõ kỳ sau khi xem lần hẹn.
+
+**Chỗ lệch bản sao** (A26 `.dlg2`, A27 «Đổi chỉ tiêu…»; canvas `1798614438-7b78`)
+
+- Tên Truyện ở dòng đầu hộp: bản sao chưa có (ca 5).
+- «Áp từ» của A27 có ba lựa chọn, có «Ngày khác»; mã có hai (ca 7).
+- A27: kỳ bị cắt chia theo ngày; mã đổi cả tuần (ca 8).
+
+**Kiểm:** xem thân PR. Người kiểm còn: thử hai Truyện trên Windows. Phần hình ở `docs/phat-trien/no-hinh/P-U13.md`.
+
+**Còn mở:** #1952, #1876 cũng sửa `DailyGoal.svelte`: bên gộp sau lấy `main`.
+
+**Câu hỏi cho TL**
+
+1. Hộp chưa đặt được mục tiêu tháng (`SIMPLE_PERIODS`), nên chưa có «tháng này · tháng sau». Để P-G93 thêm cùng kỳ tháng?
+2. «Đặt trong chính hôm nay» hiểu là **tạo** hôm nay, vì lõi không trả ngày của lần đổi số. Đang có lần hẹn thì chọn sẵn kỳ sau, vì ô hiện số đã hẹn. Giữ vậy?

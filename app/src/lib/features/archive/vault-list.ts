@@ -11,12 +11,7 @@ import type { StoryId } from "../../types/gen/StoryId";
 import type { VaultArchiveListRes } from "../../types/gen/VaultArchiveListRes";
 import { readShelfStories } from "../../workspace/shelf-pages";
 import { ALL, FREE, type ArchiveFilter, type StoryRef } from "./archive";
-import {
-  KIND_FEATURES,
-  VAULT_KINDS,
-  vaultRow,
-  type VaultRow,
-} from "./vault-rows";
+import { KIND_TOOLS, vaultRow, type VaultRow } from "./vault-rows";
 
 // Bằng mặc định của `lib.page_size` trong danh_muc_ma.toml.
 export const PAGE_SIZE = 24;
@@ -32,20 +27,22 @@ export interface ArchivePlaces {
   readonly stories: readonly StoryRef[];
 }
 
-type Kind = (typeof VAULT_KINDS)[number];
+// Hàng của Truyện đọc theo Truyện đó. Hàng không thuộc Truyện nào đọc mức Thư viện, là mặc định cho Truyện mới.
+export interface ToolOff {
+  readonly module: string;
+  // `null`: mức Thư viện.
+  readonly story_id: string | null;
+}
 
 export interface Listing {
   readonly rows: readonly VaultRow[];
   // `null`: đã đọc hết các trang của bộ lọc.
   readonly next: ArchiveCursor | null;
-  // Số mục của bộ lọc đang chọn, và của mọi loại đang hiện trong cùng phạm vi.
+  // Số mục của bộ lọc đang chọn, và của mọi loại trong cùng phạm vi, gồm cả loại trang này chưa biết tên.
   readonly matching: number;
   readonly total: number;
-  // Loại có mục nhưng không hiện vì công cụ đang tắt.
-  readonly hidden: readonly Kind[];
-  readonly kinds: readonly Kind[];
-  // Loại thực sự đã lọc: loại vừa bị tắt thì về «Tất cả».
-  readonly kind: string;
+  // Hàng chưa khôi phục được vì công cụ của nó đang tắt, theo ID.
+  readonly off: ReadonlyMap<string, ToolOff>;
   readonly request: {
     readonly scope_id: string | null;
     readonly item_kinds: string[] | null;
@@ -66,11 +63,59 @@ export async function readPlaces(app: AppCommands): Promise<ArchivePlaces> {
   };
 }
 
-const sum = (counts: readonly ReviewCount[], keep: (kind: string) => boolean) =>
+const sum = (counts: readonly ReviewCount[], kind: string = ALL) =>
   counts.reduce(
-    (total, { item_kind, count }) => total + (keep(item_kind) ? count : 0),
+    (total, { item_kind, count }) =>
+      total + (kind === ALL || item_kind === kind ? count : 0),
     0,
   );
+
+// Số trên tab của Thư viện: đúng bằng số hàng khi chưa lọc.
+export async function countArchive(app: AppCommands): Promise<number> {
+  const { counts } = await app.vaultArchiveList({
+    scope_id: null,
+    item_kinds: null,
+    after: null,
+    limit: 1,
+  });
+  return sum(counts);
+}
+
+// Khôi phục hàng này là gọi lệnh của công cụ nào. Hàng đi cùng Quyển thì khôi phục Quyển, không cần công cụ nào.
+const toolOf = ({ target }: VaultRow) => target && KIND_TOOLS[target.kind];
+
+// Hỏi mỗi Truyện có mặt một lần, không hỏi từng hàng. Chưa đọc được thì coi như đang bật: lõi vẫn chặn lúc khôi phục.
+export async function readOff(
+  app: AppCommands,
+  { library_id }: ArchivePlaces,
+  rows: readonly VaultRow[],
+): Promise<Listing["off"]> {
+  const tooled = rows.filter((row) => toolOf(row));
+  const scopes = new Set(tooled.map(({ story_id }) => story_id));
+  const features = Object.values(KIND_TOOLS).map(({ feature }) => feature);
+  const enabled = new Map(
+    await Promise.all(
+      [...scopes].map(async (story_id) => {
+        const target: ScopeTarget | null =
+          story_id !== null
+            ? { kind: "story", id: story_id as StoryId }
+            : library_id && { kind: "library", id: library_id };
+        const read: Partial<Record<string, boolean>> = target
+          ? await app.features.read(target, features).catch(() => ({}))
+          : {};
+        return [story_id, read] as const;
+      }),
+    ),
+  );
+  const off = new Map<string, ToolOff>();
+  for (const row of tooled) {
+    const { id, story_id } = row;
+    const tool = toolOf(row);
+    if (tool && enabled.get(story_id)?.[tool.feature] === false)
+      off.set(id, { module: tool.module, story_id });
+  }
+  return off;
+}
 
 export async function openListing(
   app: AppCommands,
@@ -79,29 +124,14 @@ export async function openListing(
   needed: number,
 ): Promise<Listing> {
   const inStory = filter.story !== ALL && filter.story !== FREE;
-  const target: ScopeTarget | null = inStory
-    ? { kind: "story", id: filter.story as StoryId }
-    : places.library_id && { kind: "library", id: places.library_id };
-  const enabled: Partial<Record<string, boolean>> = target
-    ? await app.features.read(target, Object.values(KIND_FEATURES))
-    : {};
-  const isOn = (kind: Kind) => {
-    const feature = KIND_FEATURES[kind];
-    return feature === undefined || enabled[feature] !== false;
-  };
-  const kinds = VAULT_KINDS.filter(isOn);
-  const kind = kinds.some((item) => item === filter.kind) ? filter.kind : ALL;
-  const isOff = (name: string) =>
-    VAULT_KINDS.some((item) => item === name && !isOn(item));
   const request = {
     scope_id: inStory
       ? filter.story
       : filter.story === FREE
         ? (places.library_id ?? NO_SCOPE)
         : null,
-    // Lọc ở lõi, không lọc sau khi nhận: trang phải đủ mục dù loại đang tắt chiếm hết các mục mới nhất.
-    item_kinds:
-      kind !== ALL ? [kind] : kinds.length < VAULT_KINDS.length ? kinds : null,
+    // «Tất cả» thì để trống: loại lõi thêm sau này vẫn vào danh sách và vào số đếm.
+    item_kinds: filter.kind === ALL ? null : [filter.kind],
   };
   const first = await app.vaultArchiveList({
     ...request,
@@ -111,27 +141,18 @@ export async function openListing(
   const listing: Listing = {
     rows: first.items.map(vaultRow),
     next: first.next,
-    matching: sum(first.counts, (name) =>
-      kind === ALL ? !isOff(name) : name === kind,
-    ),
-    total: sum(first.counts, (name) => !isOff(name)),
-    hidden: VAULT_KINDS.filter(
-      (item) =>
-        !isOn(item) &&
-        first.counts.some(
-          ({ item_kind, count }) => item_kind === item && count > 0,
-        ),
-    ),
-    kinds,
-    kind,
+    matching: sum(first.counts, filter.kind),
+    total: sum(first.counts),
+    off: new Map(),
     request,
   };
-  return extendListing(app, listing, needed);
+  return extendListing(app, places, listing, needed);
 }
 
 // Đọc tiếp cho tới khi có ít nhất `needed` hàng hoặc hết.
 export async function extendListing(
   app: AppCommands,
+  places: ArchivePlaces,
   listing: Listing,
   needed: number,
 ): Promise<Listing> {
@@ -145,7 +166,7 @@ export async function extendListing(
     rows = [...rows, ...res.items.map(vaultRow)];
     next = res.next;
   }
-  return { ...listing, rows, next };
+  return { ...listing, rows, next, off: await readOff(app, places, rows) };
 }
 
 // Một hàng theo ID, cho nơi chỉ cần nêu tên mục đã cất (thẻ Viết tiếp, phiếu P-F20); `null` khi mục không còn ở đó.

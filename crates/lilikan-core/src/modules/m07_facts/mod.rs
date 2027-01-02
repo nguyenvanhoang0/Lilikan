@@ -4,6 +4,8 @@
 
 mod change;
 mod chapter_marks;
+mod draft_references;
+pub use draft_references::FactReferences;
 mod history;
 mod shift;
 pub use shift::FactsShift;

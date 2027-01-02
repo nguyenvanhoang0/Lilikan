@@ -391,4 +391,16 @@
     color: var(--color-text-muted);
     font-size: var(--font-size-label);
   }
+
+  @media (forced-colors: active) {
+    button[aria-pressed="true"] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    button[aria-pressed="true"]:focus-visible {
+      outline-color: HighlightText;
+    }
+  }
 </style>

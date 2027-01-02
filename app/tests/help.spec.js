@@ -29,7 +29,7 @@ test("the guide names no missing feature and says when backups run (case 5)", as
 
 for (const [id, name, address] of [
   ["backup_place", "Mở Kho và sao lưu", null],
-  ["recover_text", "Mở Lưu trữ", "#/p/archive"],
+  ["recover_text", "Mở Lưu trữ", "#/library?tab=archive"],
   ["other_machine", "Mở Kho và sao lưu", null],
   ["more_tools", "Xem công cụ", "#/p/feature-library"],
   ["your_data", "Xem Kho và sao lưu", null],
@@ -145,7 +145,7 @@ test("the feature library finds with or without accents and opens each place (ca
   );
   await search.fill("");
   for (const [id, name, address] of [
-    ["archive", "Mở Lưu trữ", /^#\/p\/archive$/],
+    ["archive", "Mở Lưu trữ", /^#\/library\?tab=archive$/],
     ["review", "Mở Cần xử lý", /^#\/story\/.+\?tab=review-queue$/],
     ["backup", "Mở Kho và sao lưu", /^#\/settings\/data$/],
     ["library", "Mở Thư viện", /^#\/library$/],

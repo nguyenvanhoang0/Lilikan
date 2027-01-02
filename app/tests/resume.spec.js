@@ -599,8 +599,10 @@ test.describe("the real studio and library", () => {
       .getByRole("navigation")
       .getByRole("link", { name: "Thư viện", exact: true })
       .click();
-    await expect(line(page)).toHaveText("Viết tiếp · Chương 1 · Bến đợi");
-    await expect(line(page)).toHaveAttribute("title", /^v1 · sửa /);
+    await expect(line(page)).toHaveText(
+      "Viết tiếp · Truyện chưa đặt tên · Chương 1 · Bến đợi",
+    );
+    await expect(line(page)).toHaveAttribute("title", /\nv1 · sửa /);
     await button(page, "Viết tiếp").click();
     await expect(heading(page)).toHaveText("Bến đợi");
     await expect(writing(page)).toBeFocused();
@@ -793,8 +795,8 @@ test.describe("the real studio and library", () => {
         .getByRole("link", { name: "Thư viện", exact: true })
         .click();
       if (sentence === null)
-        await expect(line(page)).toHaveAttribute("title", /^v1 · sửa /);
-      else await expect(line(page).locator("span")).toHaveText(sentence);
+        await expect(line(page)).toHaveAttribute("title", /\nv1 · sửa /);
+      else await expect(line(page).getByText(sentence)).toBeVisible();
       await expect(line(page)).toContainText("Bến đợi");
     });
   }

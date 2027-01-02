@@ -36,6 +36,7 @@
     openListing,
     PAGE_SIZE,
     READ_LIMIT,
+    readOff,
     readPlaces,
     type ArchivePlaces,
     type Listing,
@@ -53,7 +54,13 @@
     type RestoreCommand,
     type RestoreStep,
   } from "./vault-restore";
-  import { slidIn, type VaultRow } from "./vault-rows";
+  import {
+    offText,
+    toolsetHref,
+    toolsetParams,
+    type OffPlace,
+  } from "./tool-off";
+  import { KIND_TOOLS, slidIn, VAULT_KINDS, type VaultRow } from "./vault-rows";
 
   // `?focus=` là mục cần chỉ ra: tới trang có nó, tô và cuộn tới (phiếu P-F20).
   let { params }: FeatureViewProps = $props();
@@ -76,8 +83,6 @@
 
   let places = $state.raw<ArchivePlaces | null>(seen?.places ?? null);
   let listing = $state.raw<Listing | null>(seen?.listing ?? null);
-  // Giữ qua các lượt đọc, để vẫn đổi được bộ lọc trong lúc đang tải.
-  let kinds = $state.raw<Listing["kinds"]>(seen?.listing.kinds ?? []);
   let filter = $state.raw<ArchiveFilter>(seen?.filter ?? NO_FILTER);
   let page = $state(seen?.page ?? 1);
   let placesCurrent = false;
@@ -118,18 +123,10 @@
   const visible = $derived(
     matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
   );
-  const kindOptions = $derived([
+  const kindOptions = [
     { value: ALL, label: t("archive.kind.all") },
-    ...kinds.map((kind) => ({
-      value: kind,
-      label: kindName(kind),
-    })),
-  ]);
-  const hiddenTools = $derived([
-    ...new Set(
-      (listing?.hidden ?? []).map((kind) => t(`archive.list.tool.${kind}`)),
-    ),
-  ]);
+    ...VAULT_KINDS.map((kind) => ({ value: kind, label: kindName(kind) })),
+  ];
 
   onMount(() => {
     const view = (returned: ArchiveRow | null) => void onoutside(returned);
@@ -155,8 +152,6 @@
       await new Promise<void>((show) => settle(show));
       if (ticket !== generation) return false;
       listing = next;
-      kinds = next.kinds;
-      if (filter.kind !== next.kind) filter = { ...filter, kind: next.kind };
       page = Math.min(page, pages);
       today = localDay(Date.now());
       return true;
@@ -198,11 +193,14 @@
     if (!searching || reading || readError !== null) return;
     untrack(() => {
       const from = listing;
-      if (from) void read(() => extendListing(app, from, Infinity));
+      if (from && places) {
+        const known = places;
+        void read(() => extendListing(app, known, from, Infinity));
+      }
     });
   });
 
-  // Mục có thể ở trang sau: đọc tiếp tới khi gặp. Đọc hết mà không thấy thì mục đã rời Lưu trữ.
+  // Mục có thể ở trang sau: đọc tiếp tới khi gặp. Đọc hết mà không thấy thì chỉ biết mục không còn ở đây.
   $effect(() => {
     const id = sought;
     const from = listing;
@@ -210,8 +208,9 @@
     const index = from.rows.findIndex((row) => row.id === id);
     if (index < 0 && from.next !== null) {
       untrack(() => {
+        const known = places;
         const needed = from.rows.length + READ_LIMIT;
-        void read(() => extendListing(app, from, needed));
+        if (known) void read(() => extendListing(app, known, from, needed));
       });
       return;
     }
@@ -244,11 +243,13 @@
     const from = listing;
     const asked = filter;
     const end = Math.min(next * PAGE_SIZE, count);
+    const known = places;
     if (
       from &&
+      known &&
       !typed &&
       from.rows.length < end &&
-      !(await read(() => extendListing(app, from, next * PAGE_SIZE)))
+      !(await read(() => extendListing(app, known, from, next * PAGE_SIZE)))
     )
       return;
     // Bộ lọc đổi trong lúc đọc thì đã về trang 1.
@@ -349,13 +350,51 @@
     await readAgain(before, clicked);
   }
 
+  // Công cụ tắt ở đâu khi lõi từ chối. Cảnh còn có thể thuộc một Quyển tắt Timeline trong khi Truyện vẫn bật; hàng của
+  // lõi không nói cảnh thuộc Quyển nào, nên chỉ biết được lúc này. `null`: không rõ.
+  async function findOff(row: ArchiveRow): Promise<OffPlace | null> {
+    const tool = KIND_TOOLS[row.kind];
+    if (!tool || !places) return null;
+    const own = { ...row, target: row, root_id: row.id };
+    const { story_id } = row;
+    if ((await readOff(app, places, [own])).has(row.id))
+      return { ...tool, story_id, in_volume: false };
+    return row.kind === "tl_scene" && story_id !== null
+      ? { ...tool, story_id, in_volume: true }
+      : null;
+  }
+
   // Lượt ghi hỏng mà chưa bước nào xong.
   async function report(
     command: RestoreCommand,
     error: unknown,
     clicked: string,
   ): Promise<void> {
-    const name = rowName(command.steps.at(-1)!.row);
+    const { row } = command.steps.at(-1)!;
+    const name = rowName(row);
+    const off = errorCode(error) === "module.off" ? await findOff(row) : null;
+    if (off) {
+      failed = null;
+      showToast({
+        message: t("archive.toast.off", {
+          name,
+          reason: offText(row.kind, off),
+        }),
+        viewLabel: t("archive.row.toolset"),
+        onview: () =>
+          app.navigate({
+            page: "feature",
+            id: "toolset",
+            params: toolsetParams(off),
+          }),
+      });
+      // Nút vừa bấm mờ đi cùng hàng thì focus sang lối tới Bộ công cụ của chính hàng đó.
+      if (mounted && !off.in_volume && (await refresh())) {
+        await tick();
+        list?.querySelector<HTMLElement>(`[data-row="${clicked}"] a`)?.focus();
+      }
+      return;
+    }
     if (isChanged(error)) {
       failed = null;
       showToast({ message: t("archive.toast.changed", { name }) });
@@ -506,11 +545,6 @@
       retry,
     )}
   {/if}
-  {#if hiddenTools.length > 0}
-    <p class="hint" role="status">
-      {t("archive.list.tools_off", { tools: hiddenTools.join(", ") })}
-    </p>
-  {/if}
 
   {#if listing?.total === 0 && !isFiltered(filter)}
     <!-- Đọc lại lỗi thì câu «chưa có mục nào» của lần trước ở lại, không nói là do bộ lọc (phiếu P-E79). -->
@@ -552,11 +586,16 @@
     {:else}
       <ArchiveTable bind:list>
         {#each visible as row (row.id)}
+          {@const off = listing.off.get(row.id)}
           <ArchiveRowItem
             {row}
             {today}
             {readOnly}
             highlighted={row.id === focus}
+            blocked={off && {
+              reason: offText(row.kind, off),
+              href: toolsetHref(off),
+            }}
             onrestore={row.target ? () => onrestore(row) : undefined}
           />
         {/each}

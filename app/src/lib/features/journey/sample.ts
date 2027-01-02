@@ -301,6 +301,8 @@ const goal = (
   target,
   scheduled: null,
   pinned: true,
+  // Đặt từ trước hôm nay của bộ mẫu.
+  created_utc_ms: Date.parse("2026-11-01T08:00:00+07:00"),
   ...extra,
 });
 

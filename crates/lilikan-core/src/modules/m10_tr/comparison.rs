@@ -5,7 +5,9 @@ use uuid::Uuid;
 
 use super::{
     ActiveSource, SourceReference, SourceReview, SourceStatus, SourceVersion, TrTranslationListRes,
-    Translation, UnlinkedDraft, VersionSource, require_translation, review::require_open,
+    TrTranslationStatus, Translation, UnlinkedDraft, VersionSource, require_translation,
+    review::require_open,
+    status::{BINDING_JOINS, STATUS_COLUMN_COUNT, STATUS_COLUMNS, StatusFacts},
 };
 use crate::{
     common::{
@@ -18,34 +20,17 @@ use crate::{
     },
 };
 
-// Cột 0 là phiên bản dịch, cột 1–14 cho `read_binding`. Hai danh sách đọc chung để trạng thái không lệch nhau.
-// So chữ chứ không so mã mốc: gõ rồi xóa có mốc mới nhưng không có gì phải rà. Mốc đã mất thì coi là khác.
-// Cột 8 trống khi phiên bản nguồn không còn đầu.
+// Cột 0 là phiên bản dịch, cột 1–15 cho `read_binding`, `STATUS_COLUMNS` nối tiếp từ `STATUS_AT`.
 const BINDING_COLUMNS: &str =
     "dv.version_id, s.source_binding_id, s.source_doc_id, s.source_revision_id,
     s.external_source_ref, sv.version_id, sv.version_no, sv.label,
-    CASE WHEN tip.revision_id IS NOT NULL THEN compared.content_key IS NOT source_now.content_key END,
-    COALESCE(o.lifecycle = 'active' AND o.presence = 'present'
-        AND version_object.lifecycle = 'active' AND version_object.presence = 'present', 0),
     v.review_id, v.source_revision_id, v.translated_revision_id, v.reviewed_utc_ms,
-    translated_then.content_key IS NOT translated_now.content_key";
-const BINDING_JOINS: &str = "JOIN doc_versions dv ON dv.doc_id = translated_tip.doc_id AND dv.version_id = translated_tip.version_id
-    LEFT JOIN tr_sources s ON s.context_id = translated_tip.context_id AND s.translated_doc_id = dv.doc_id
-        AND s.translated_version_id = dv.version_id AND s.active = 1
-    LEFT JOIN objects o ON o.object_id = s.source_doc_id
-    LEFT JOIN doc_revisions r ON r.doc_id = s.source_doc_id AND r.revision_id = s.source_revision_id
-    LEFT JOIN doc_versions sv ON sv.doc_id = r.doc_id AND sv.version_id = r.version_id
-    LEFT JOIN objects version_object ON version_object.object_id = sv.version_id
-    LEFT JOIN doc_version_tips tip ON tip.context_id = s.context_id AND tip.doc_id = r.doc_id
-        AND tip.version_id = r.version_id
-    LEFT JOIN tr_reviews v ON v.review_id = (
-        SELECT review_id FROM tr_reviews WHERE source_binding_id = s.source_binding_id
-        ORDER BY write_order DESC, review_id DESC LIMIT 1)
-    LEFT JOIN doc_revisions compared ON compared.doc_id = s.source_doc_id
-        AND compared.revision_id = COALESCE(v.source_revision_id, s.source_revision_id)
-    LEFT JOIN doc_revisions source_now ON source_now.revision_id = tip.revision_id
-    LEFT JOIN doc_revisions translated_then ON translated_then.revision_id = v.translated_revision_id
-    LEFT JOIN doc_revisions translated_now ON translated_now.revision_id = translated_tip.revision_id";
+    translated_then.content_key IS NOT translated_now.content_key,
+    CASE WHEN main.version_id IS NULL THEN sv.version_id ELSE main.version_id END,
+    CASE WHEN main.version_id IS NULL THEN sv.version_no ELSE main.version_no END,
+    CASE WHEN main.version_id IS NULL THEN sv.label ELSE main.label END";
+const STATUS_AT: usize = 16;
+const AFTER_STATUS: usize = STATUS_AT + STATUS_COLUMN_COUNT;
 
 /// Liệt kê phiên bản theo thứ tự tăng dần, kể cả bản chưa gắn nguồn và khi tính năng tắt.
 /// Doc dịch thiếu hoặc đã lưu trữ trả `notfound.*`; nguồn thiếu được báo trong từng phiên bản.
@@ -57,7 +42,7 @@ pub fn list_sources(
     vault.read(DbFile::Workspace, |conn| {
         require_translation(conn, context_id, doc_id)?;
         let mut statement = conn.prepare(&format!(
-            "SELECT {BINDING_COLUMNS}
+            "SELECT {BINDING_COLUMNS}, {STATUS_COLUMNS}
              FROM doc_version_tips translated_tip
              {BINDING_JOINS}
              WHERE translated_tip.context_id = ?1 AND translated_tip.doc_id = ?2
@@ -103,7 +88,7 @@ pub(super) fn read_translations(
         |row| row.get(0),
     )?;
     let mut statement = conn.prepare(&format!(
-            "SELECT {BINDING_COLUMNS}, d.doc_id, d.title, d.language_tag, dv.version_no, dv.label,
+            "SELECT {BINDING_COLUMNS}, {STATUS_COLUMNS}, d.doc_id, d.title, d.language_tag, dv.version_no, dv.label,
                     translated_tip.revision_id, compared.saved_utc_ms
              FROM doc_heads h
              JOIN doc_revisions working ON working.revision_id = h.working_revision_id
@@ -120,18 +105,18 @@ pub(super) fn read_translations(
     let mut translations = Vec::new();
     while let Some(row) = rows.next()? {
         translations.push(Translation {
-            doc_id: DocId::from_bytes(row.get(15)?),
-            title: row.get(16)?,
+            doc_id: DocId::from_bytes(row.get(AFTER_STATUS)?),
+            title: row.get(AFTER_STATUS + 1)?,
             first_line: String::new(),
-            language_tag: row.get(17)?,
+            language_tag: row.get(AFTER_STATUS + 2)?,
             version: SourceVersion {
                 version_id: Uuid::from_bytes(row.get(0)?),
-                version_no: row.get(18)?,
-                label: row.get(19)?,
+                version_no: row.get(AFTER_STATUS + 3)?,
+                label: row.get(AFTER_STATUS + 4)?,
             },
-            revision_id: Uuid::from_bytes(row.get(20)?),
+            revision_id: Uuid::from_bytes(row.get(AFTER_STATUS + 5)?),
             source: read_binding(row, Uuid::from_bytes(row.get(1)?))?,
-            source_saved_utc_ms: row.get(21)?,
+            source_saved_utc_ms: row.get(AFTER_STATUS + 6)?,
         });
     }
     let revisions: Vec<Uuid> = translations.iter().map(|item| item.revision_id).collect();
@@ -197,38 +182,46 @@ pub(super) fn read_unlinked_drafts(
 
 fn read_binding(row: &Row<'_>, source_binding_id: Uuid) -> Result<ActiveSource, AppError> {
     let reference = SourceReference::read(row, 2)?;
-    let version = match row.get(5)? {
-        Some(version_id) => Some(SourceVersion {
-            version_id: Uuid::from_bytes(version_id),
-            version_no: row.get(6)?,
-            label: row.get(7)?,
-        }),
-        None => None,
+    let facts = StatusFacts::read(row, STATUS_AT)?;
+    let status = match (&reference, facts.status()) {
+        (SourceReference::External(_), _) => None,
+        (_, TrTranslationStatus::NeedsReview) => Some(SourceStatus::NeedsReview),
+        (_, TrTranslationStatus::SourceMissing) => Some(SourceStatus::SourceMissing),
+        (_, TrTranslationStatus::Unreviewed) if facts.is_changed => Some(SourceStatus::Unreviewed),
+        _ => Some(SourceStatus::Current),
+    };
+    let compared_version = match status {
+        None | Some(SourceStatus::SourceMissing) => None,
+        _ => read_version(row, 13)?,
     };
     // Lượt rà chỉ dời mốc so. `reference` vẫn là mốc bản này được dịch từ đó.
-    let source_changed: Option<bool> = row.get(8)?;
-    let available: bool = row.get(9)?;
-    let review = match row.get(10)? {
+    let review = match row.get(8)? {
         Some(review_id) => Some(SourceReview {
             review_id: Uuid::from_bytes(review_id),
-            source_revision_id: Uuid::from_bytes(row.get(11)?),
-            translated_revision_id: Uuid::from_bytes(row.get(12)?),
-            reviewed_utc_ms: row.get(13)?,
-            translation_changed: row.get(14)?,
+            source_revision_id: Uuid::from_bytes(row.get(9)?),
+            translated_revision_id: Uuid::from_bytes(row.get(10)?),
+            reviewed_utc_ms: row.get(11)?,
+            translation_changed: row.get(12)?,
         }),
         None => None,
-    };
-    let status = match (&reference, source_changed, available) {
-        (SourceReference::External(_), _, _) => None,
-        (SourceReference::Revision { .. }, Some(false), true) => Some(SourceStatus::Current),
-        (SourceReference::Revision { .. }, Some(true), true) => Some(SourceStatus::NeedsReview),
-        _ => Some(SourceStatus::SourceMissing),
     };
     Ok(ActiveSource {
         source_binding_id,
         reference,
-        version,
+        version: read_version(row, 5)?,
+        compared_version,
         status,
         review,
+    })
+}
+
+fn read_version(row: &Row<'_>, start: usize) -> Result<Option<SourceVersion>, AppError> {
+    Ok(match row.get(start)? {
+        Some(version_id) => Some(SourceVersion {
+            version_id: Uuid::from_bytes(version_id),
+            version_no: row.get(start + 1)?,
+            label: row.get(start + 2)?,
+        }),
+        None => None,
     })
 }

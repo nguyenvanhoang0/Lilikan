@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-G59-sao-luu-khi-ban-cu-khong-doc-duoc.md` | dòng 20–60 | 20–60 | 843 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 1–120 | 1–120 | 439 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 1–120 | 1–120 | 440 |
 
 ## Mục tiêu
 

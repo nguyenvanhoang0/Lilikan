@@ -17,6 +17,7 @@ import type { JournalRestore } from "../types/gen/JournalRestore";
 import type { OpId } from "../types/gen/OpId";
 import type { VaultBackupJournal } from "../types/gen/VaultBackupJournal";
 import type { VaultBackupUnavailable } from "../types/gen/VaultBackupUnavailable";
+import type { VaultLaterWriting } from "../types/gen/VaultLaterWriting";
 
 // `library_item` là một bản thảo độc lập.
 export type BackupScope =
@@ -33,6 +34,8 @@ export interface BackupGeneration {
   commit_seq: number;
   journal: VaultBackupJournal;
   published_utc_ms: number;
+  // Truyện, bản thảo rời sao lưu sau thế hệ Toàn Thư viện này; vắng khi không có (P-G72).
+  later?: VaultLaterWriting;
 }
 
 export interface BackupListing {
@@ -71,6 +74,18 @@ type BackupSetting = keyof BackupSettings;
 export type JobSubmission =
   { status: "accepted"; job_id: string } | { status: "cancelled" };
 
+// Kết quả lấy kèm phần viết sau bản đã chọn. `title` trống khi chưa đặt tên hoặc không có trong kho mới.
+export interface LaterOutcome {
+  merged: {
+    scope: BackupScope;
+    title: string | null;
+    created_utc_ms: number;
+    // Gói mới nhất hỏng, đã lấy gói liền trước.
+    fell_back: boolean;
+  }[];
+  skipped: { scope: BackupScope; title: string | null; error_code: string }[];
+}
+
 export interface JobReceipt {
   vault_folder?: string;
   // Nơi sao lưu riêng trước đây trên máy này; chỉ có khi cần hỏi tác giả (P-G11, ca 10).
@@ -80,6 +95,8 @@ export interface JobReceipt {
   // Lượt này thay bản làm việc hỏng của chính kho đó, và bản cũ còn ở chỗ cất.
   replaced?: boolean;
   old_copy_kept?: boolean;
+  // Phần viết sau bản đã chọn (P-G72).
+  later?: LaterOutcome;
   // Chỉ có ở lượt phục hồi; `null` là lượt của bản app cũ, chưa biết nhật ký có về không.
   journal?: JournalRestore | null;
 }
@@ -115,6 +132,7 @@ export interface BackupSettingsCommands {
   vaultBackupRestore(req: {
     package_directory: string;
     vault_folder: string | null;
+    include_later?: boolean;
     op_id: OpId;
   }): Promise<JobSubmission>;
   vaultJobStatus(req: { job_id: string }): Promise<BackupJobStatus>;

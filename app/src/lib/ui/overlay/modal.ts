@@ -6,6 +6,9 @@ import { isComposing, tabbables } from "./keyboard";
 const FIELD =
   "input, textarea, select, [contenteditable='true'], [aria-haspopup='listbox'], [role='radio'], [role='switch'], [role='checkbox']";
 
+// Con trỏ khi hộp mở: ô nhập đầu tiên (con trỏ ở cuối chữ), ô đó và bôi sẵn chữ, hoặc nút chính (phiếu P-F42).
+export type DialogStart = "field" | "select" | "primary";
+
 function isChosen(option: HTMLElement): boolean {
   return option instanceof HTMLInputElement
     ? option.checked
@@ -14,8 +17,18 @@ function isChosen(option: HTMLElement): boolean {
 
 // Hộp có ô nhập thì gõ được ngay: focus vào trường đầu tiên, nhóm nút thì vào nút đang chọn. Hộp chỉ có nút thì vào
 // phần tử Tab tới được đầu tiên (phiếu P-F11).
-function focusFirst(node: HTMLDialogElement): void {
+function focusFirst(node: HTMLDialogElement, start: DialogStart): void {
   const items = tabbables(node);
+  if (start === "primary") {
+    // Nút chính ở chân hộp; nút đó còn mờ thì tới nút đầu tiên trong thân hộp.
+    const target =
+      items.find((item) => item.matches("footer .primary")) ??
+      items.find((item) => item.matches(".body *"));
+    if (target) {
+      target.focus();
+      return;
+    }
+  }
   const first = items.find((item) => item.matches(FIELD));
   const options = first
     ?.closest<HTMLElement>("[role='radiogroup']")
@@ -33,7 +46,10 @@ function focusFirst(node: HTMLDialogElement): void {
     target instanceof HTMLTextAreaElement ||
     (target instanceof HTMLInputElement && target.selectionStart !== null)
   )
-    target.setSelectionRange(target.value.length, target.value.length);
+    target.setSelectionRange(
+      start === "select" ? 0 : target.value.length,
+      target.value.length,
+    );
 }
 
 export class ModalFocus {
@@ -43,13 +59,17 @@ export class ModalFocus {
   // không trả con trỏ (phiếu P-F88, ca 23).
   #caret: Range | undefined;
 
-  sync(node: HTMLDialogElement, open: boolean): void {
+  sync(
+    node: HTMLDialogElement,
+    open: boolean,
+    start: DialogStart = "field",
+  ): void {
     if (open && !node.open) {
       const focused = node.ownerDocument.activeElement;
       this.#opener = focused instanceof HTMLElement ? focused : undefined;
       this.#caret = caretIn(this.#opener);
       node.showModal();
-      focusFirst(node);
+      focusFirst(node, start);
     } else if (!open && node.open) {
       node.close();
       // `close()` trả focus ngay còn sự kiện `close` tới sau: đặt con trỏ liền để phím kế tiếp không mất.

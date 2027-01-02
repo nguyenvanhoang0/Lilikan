@@ -80,7 +80,14 @@ async function open(
           JSON.stringify({
             stories: [
               {
-                story: { story_id: story, title: "Mùa gió chướng" },
+                story: {
+                  story_id: story,
+                  title: "Mùa gió chướng",
+                  description: null,
+                  cover_asset_id: null,
+                  created_utc_ms: 0,
+                  updated_utc_ms: 0,
+                },
                 context_id: "00000000-0000-0000-0004-000000000000",
                 volumes: [],
               },
@@ -776,7 +783,7 @@ test("leaving while a save fails asks once and can stay or drop", async ({
   await expect(box(page, "Vai trong dàn")).toBeFocused();
   await leave();
   await button(dialog(page), "Bỏ và rời trang").click();
-  await expect(page).toHaveURL(/#\/p\/wiki$/);
+  await expect(page).toHaveURL(/#\/library\?tab=wiki$/);
   expect(await fieldsOf(page, "overview")).toEqual([
     ["Vai trong dàn", "Người lái đò"],
   ]);
@@ -835,7 +842,7 @@ test("starts in fields, remembers the way of writing and hides what the core can
   await expect(card(page, "overview")).toContainText("Chưa viết bài ở đây.");
   await expect(card(page, "overview")).toContainText("Người lái đò");
   await page.evaluate(() => (location.hash = "#/p/wiki"));
-  await expect(page).toHaveURL(/#\/p\/wiki$/);
+  await expect(page).toHaveURL(/#\/library\?tab=wiki$/);
   await page.evaluate((id) => (location.hash = `#/p/wiki-edit?id=${id}`), SAU);
   await expect(draft).toBeChecked();
 });

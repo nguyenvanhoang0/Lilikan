@@ -421,7 +421,8 @@ test.describe("canvas details", () => {
       await item.click();
       await expect(button(dialog(page), "Hủy")).toBeFocused();
       const go = button(dialog(page), confirm);
-      expect(await color(go, "background-color")).toBe(red);
+      expect(await color(go, "color")).toBe(red);
+      expect(await color(go, "border-top-color")).toBe(red);
       await page.keyboard.press("Enter");
       await expect(dialog(page)).toBeHidden();
       await expect(opener).toBeFocused();

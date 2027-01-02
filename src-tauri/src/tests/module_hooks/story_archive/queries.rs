@@ -38,6 +38,11 @@ fn requests(f: &Shelf) -> Vec<(&'static str, WhenStored, Value)> {
     let [a, b] = &f.profiles;
     let day = "2026-12-30";
 
+    let copy = made(
+        "lib_draft_copy",
+        json!({"doc_id":doc,"title":"Bản sao","to":{"story_id":s}}),
+    )["doc_id"]
+        .clone();
     made("rel_type_seed", json!({"story_id":s}));
     let types = app.call(
         "rel_type_list",
@@ -233,6 +238,11 @@ fn requests(f: &Shelf) -> Vec<(&'static str, WhenStored, Value)> {
             Refuses,
             json!({"scope_id":s,"text":"Lão Lục"}),
         ),
+        (
+            "wiki_profile_search",
+            Refuses,
+            json!({"scope_id":s,"text":"Lão Lục"}),
+        ),
         ("wiki_tag_list", Reads, json!({"scope_id":s})),
         ("wiki_definition_list", Refuses, json!({"scope_id":s})),
         (
@@ -268,6 +278,11 @@ fn requests(f: &Shelf) -> Vec<(&'static str, WhenStored, Value)> {
             at(json!({"chapter_id":chapter})),
         ),
         ("tl_narrative_list", Refuses, json!({"story_id":s})),
+        (
+            "tl_last_scenes",
+            Refuses,
+            at(json!({"story_id":s,"limit":3})),
+        ),
         (
             "rel_type_list",
             Reads,
@@ -439,6 +454,8 @@ fn requests(f: &Shelf) -> Vec<(&'static str, WhenStored, Value)> {
             at(json!({"doc_id":doc,"revision_id":revision})),
         ),
         ("lib_doc_place_get", Refuses, place.clone()),
+        // Bản sao vẫn nhớ tên bài gốc, chỉ thôi chỉ chỗ mở.
+        ("lib_doc_origin_get", Differs, json!({"doc_id":copy})),
         (
             "lib_draft_list",
             Refuses,

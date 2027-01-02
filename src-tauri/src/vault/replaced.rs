@@ -94,7 +94,7 @@ pub(crate) fn vault_workspace_check(
 }
 
 /// Các nơi kho này từng sao lưu vào: nơi lưu riêng nếu còn đọc được thiết lập, rồi thư mục kho.
-fn own_places(data: &Path, entry: &RegistryEntry) -> Vec<String> {
+pub(super) fn own_places(data: &Path, entry: &RegistryEntry) -> Vec<String> {
     let mut places = vec![entry.folder.clone()];
     if let Some(destination) =
         machine_settings::rescue(data, &entry.workspace_directory(data), entry.vault_id)

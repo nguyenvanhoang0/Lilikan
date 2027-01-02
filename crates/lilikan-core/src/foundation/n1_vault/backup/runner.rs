@@ -81,6 +81,8 @@ impl Backup<'_> {
             .run_job_with_progress(job_id, |_| {
                 let (generation, proof) =
                     self.publish(job_id, req, source, codecs, cancel, hooks)?;
+                // Cả lượt dùng lại gói cũ cũng vào đây, để bộ đọc được theo kịp gói hiện hành.
+                self.refresh_readable(req, source, cancel)?;
                 Ok(JobCompletion::Write(Box::new(move |tx| {
                     write_receipt(tx, job_id, generation, proof)
                 })))
@@ -342,7 +344,7 @@ struct Hooks<'a, 'b> {
     available: &'a dyn Fn(&Path) -> std::io::Result<u64>,
 }
 
-fn check_cancelled(cancel: &AtomicBool) -> Result<(), AppError> {
+pub(super) fn check_cancelled(cancel: &AtomicBool) -> Result<(), AppError> {
     if cancel.load(Ordering::Relaxed) {
         Err(AppError::new("op.cancelled"))
     } else {

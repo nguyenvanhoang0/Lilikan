@@ -227,6 +227,7 @@ test("case 5: a new weekly number waits for Monday", async ({ page: p }) => {
   await p.goto(url);
   await setWeekly(p, "3000");
   await open(p).click();
+  await pick(p, "Tuần sau");
   await box(p).getByLabel("Số tiếng mỗi tuần").fill("2000");
   await button(box(p), "Lưu").click();
   await expect(
@@ -394,12 +395,16 @@ test("cases 2c, 5f: the dialog says how minutes and words are counted", async ({
 }) => {
   await p.goto(url);
   await open(p).click();
-  const typed = box(p).getByText("Chỉ tính chữ gõ trong app.");
+  // MD-427: cả tiếng lẫn phút đều nói chữ ở Wiki không tính và xem ở đâu.
+  const typed = box(p).getByText(
+    "Chỉ tính chữ gõ ở bản thảo và Chương. Chữ ở hồ sơ Wiki xem ở Sản lượng.",
+    { exact: true },
+  );
   await expect(typed).toBeVisible();
   await expect(box(p).getByText(COUNTED)).toHaveCount(0);
   await pick(p, "Phút");
   await expect(box(p).getByText(COUNTED)).toBeVisible();
-  await expect(typed).toHaveCount(0);
+  await expect(typed).toBeVisible();
 });
 
 test("cases 2c, 5f: the output help says the same and explains a zero", async ({

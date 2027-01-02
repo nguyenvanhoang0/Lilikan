@@ -296,7 +296,7 @@ fn review_a08_b6_prunes_expired_autosaves_that_only_share_the_restore_blob() {
 fn latest_write(vault: &super::Vault, target: DocTarget) -> Option<(Uuid, i64, String)> {
     vault
         .read(DbFile::Workspace, |conn| {
-            let mut latest = super::latest_main_writes(conn, target.context_id)?;
+            let mut latest = super::latest_main_saves(conn, target.context_id)?;
             let Some(write) = latest.remove(&target.doc_id) else {
                 return Ok(None);
             };
@@ -360,8 +360,8 @@ fn pruning_never_moves_the_latest_write_back_to_older_text() {
     }
 }
 
-// Nghiệm thu P-A85 ca 3 (hồi quy, xanh trên mã cũ) và ca 7: bản chưa có lần ghi nào thì trống,
-// khôi phục chính chữ đang có thì trả đầu.
+// Nghiệm thu P-A85 ca 3 và ca 7: bản trắng thì trống, khôi phục chính chữ đang có thì trả đầu. Phiên bản
+// vừa tạo từ bản có chữ trả mốc mà nó tách ra (P-K43 ca 3).
 #[test]
 fn a_version_without_writes_has_a_latest_only_after_a_restore() {
     let dir = TestDirectory::new();
@@ -379,15 +379,104 @@ fn a_version_without_writes_has_a_latest_only_after_a_restore() {
     );
 
     let target = doc(&editor, context_id);
-    write_text(&editor, target, "Bản một");
+    let source = write_text(&editor, target, "Bản một");
     let v2 = ver_create(&vault, create_req(&editor, target), 6).unwrap();
     let main = super::main_req(&editor, target, Some(v2.version_id));
     super::ver_set_main(&vault, main, 7).unwrap();
-    assert_eq!(latest_write(&vault, target), None);
+    assert_eq!(latest_write(&vault, target).map(|w| w.0), Some(source));
     let req = restore_req(target, v2.revision_id, v2.revision_id);
     let restored = ver_restore(&editor, req, 8).unwrap();
     assert_eq!(
         latest_write(&vault, target),
         Some((restored.revision_id, 8, "Bản một".to_owned()))
     );
+}
+
+// Nghiệm thu P-K43 ca 3: bản chính vừa tạo lấy mốc nó tách ra, qua nhiều lượt tạo và cả khi phiên bản cũ
+// đã viết tiếp; tách từ Chương trắng thì vẫn trống.
+#[test]
+fn an_unwritten_main_version_takes_the_save_it_was_split_from() {
+    use super::{VerCreateReq, main_req, ver_set_main};
+
+    let dir = TestDirectory::new();
+    let vault = dir.open();
+    let editor = Editor::new(dir.open());
+    let context_id = context(&vault);
+    let target = doc(&editor, context_id);
+    let split_main = |target, source_revision_id, now| {
+        let req = VerCreateReq {
+            source_revision_id,
+            ..create_req(&editor, target)
+        };
+        let created = ver_create(&vault, req, now).unwrap();
+        let main = main_req(&editor, target, Some(created.version_id));
+        ver_set_main(&vault, main, now + 1).unwrap();
+        created.revision_id
+    };
+    let latest = |target| latest_write(&vault, target).map(|(id, _, text)| (id, text));
+
+    let first = write_text(&editor, target, "Bản A");
+    let second = write_text(&editor, target, "Bản B");
+    let v2_tip = split_main(target, Some(first), 10);
+    assert_eq!(latest(target), Some((first, "Bản A".to_owned())));
+    // v3 tách từ v2, mà v2 cũng chưa viết gì.
+    split_main(target, Some(v2_tip), 20);
+    assert_eq!(latest(target), Some((first, "Bản A".to_owned())));
+    // Nguồn là lần khôi phục không đổi chữ thì lấy lần ghi mà nó nối tiếp.
+    let working = opened(&editor, target).revision_id;
+    let other = ver_restore(&editor, restore_req(target, working, second), 30).unwrap();
+    let again = restore_req(target, other.revision_id, other.revision_id);
+    let same = ver_restore(&editor, again, 31).unwrap().revision_id;
+    split_main(target, Some(same), 40);
+    assert_eq!(
+        latest(target),
+        Some((other.revision_id, "Bản B".to_owned()))
+    );
+
+    let blank = doc(&editor, context_id);
+    for now in [50, 60] {
+        split_main(blank, None, now);
+        assert_eq!(latest(blank), None);
+    }
+}
+
+// Nghiệm thu P-K43 ca 4: A, B rồi lại A; lần ghi A sau bị dọn thì mốc mới nhất là lần ghi A trước, nên nhãn
+// gắn vào đó vẫn là «chưa sửa». Nhánh «phiên bản vừa tạo» đỏ trên mã cũ, nhánh kia là hồi quy.
+#[test]
+fn pruning_a_repeated_text_falls_back_to_the_earlier_save_of_it() {
+    use super::{main_req, prune_history, ver_set_main, work_on, write_text_as};
+    use crate::foundation::n3_editor::SaveKind;
+
+    for main_is_unwritten in [false, true] {
+        let dir = TestDirectory::new();
+        let vault = dir.open();
+        let editor = Editor::new(dir.open());
+        let target = doc(&editor, context(&vault));
+        let v1 = history(&vault, target).main_version_id;
+        let labelled = write_text_as(&editor, target, "Bản A", SaveKind::Manual);
+        write_text_as(&editor, target, "Bản B", SaveKind::Auto);
+        let repeated = write_text_as(&editor, target, "Bản A", SaveKind::Auto);
+        let now = latest_write(&vault, target).unwrap().1;
+        ver_restore(&editor, restore_req(target, repeated, repeated), now + 1).unwrap();
+        let v2 = ver_create(&vault, create_req(&editor, target), now + 2).unwrap();
+        let main = if main_is_unwritten { v2.version_id } else { v1 };
+        ver_set_main(&vault, main_req(&editor, target, Some(main)), now + 3).unwrap();
+        // Viết ở phiên bản khác để đầu làm việc rời khỏi lần khôi phục, không còn ghim nguồn của nó.
+        ver_create(&vault, create_req(&editor, target), now + 4).unwrap();
+        write_text_as(&editor, target, "Chữ của v3", SaveKind::Auto);
+        work_on(&vault, target, v2.version_id, now + 5);
+        assert_eq!(
+            latest_write(&vault, target).map(|w| w.0),
+            Some(repeated),
+            "{main_is_unwritten}"
+        );
+        prune_history(&vault, now + 25 * 60 * 60 * 1_000).unwrap();
+        let revisions = history(&vault, target).revisions;
+        assert!(revisions.iter().all(|r| r.revision_id != repeated));
+        assert_eq!(
+            latest_write(&vault, target).map(|w| w.0),
+            Some(labelled),
+            "{main_is_unwritten}"
+        );
+    }
 }

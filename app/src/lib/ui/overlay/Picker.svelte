@@ -421,6 +421,7 @@
   }
 
   .trigger:disabled {
+    border-color: var(--color-line);
     color: var(--color-text-muted);
     cursor: default;
   }
@@ -442,7 +443,7 @@
 
   .label {
     flex-shrink: 0;
-    max-width: 50%;
+    max-width: 100%;
     color: var(--color-text-muted);
   }
 

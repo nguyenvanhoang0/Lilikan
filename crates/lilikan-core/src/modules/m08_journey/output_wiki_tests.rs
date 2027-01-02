@@ -57,6 +57,7 @@ fn both(
         sessions: Some(sessions),
         wiki_words: Some(wiki_words),
         wiki_minutes,
+        drafts_untimed: false,
     }
 }
 
