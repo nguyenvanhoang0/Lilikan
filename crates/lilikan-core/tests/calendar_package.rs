@@ -1,6 +1,9 @@
 //! Nghiệm thu P-M99: gói mang lịch, giờ của cảnh, sự kiện và mốc gốc, với Timeline và N1 thật.
 #![cfg(test)]
 
+#[path = "common/template.rs"]
+mod template;
+
 use lilikan_core::{
     common::{error::AppError, id::*},
     contracts::calendar::v1::{CalendarProvider, FormatRequest, SceneTimesRequest},
@@ -94,6 +97,7 @@ struct Machine {
 impl Machine {
     fn empty() -> Self {
         let dir = Dir::new();
+        template::seed(&dir.0.join("vault"));
         let v = Vault::open(dir.0.join("vault")).unwrap();
         v.write(DbFile::Workspace, |tx| {
             tx.execute(

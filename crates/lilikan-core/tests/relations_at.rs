@@ -1,6 +1,9 @@
 //! Nghiệm thu P-M68 với Wiki, Quan hệ và thứ tự kể thật.
 #![cfg(test)]
 
+#[path = "common/template.rs"]
+mod template;
+
 use lilikan_core::{
     common::{error::AppError, id::*},
     contracts::{
@@ -98,6 +101,7 @@ struct Case {
 impl Case {
     fn new() -> Self {
         let dir = Dir(std::env::temp_dir().join(Uuid::new_v4().to_string()));
+        template::seed(&dir.0);
         let v = Vault::open(&dir.0).unwrap();
         let s = lib_story_create(&v, LibStoryCreateReq { op_id: OpId::new() }, 1)
             .unwrap()

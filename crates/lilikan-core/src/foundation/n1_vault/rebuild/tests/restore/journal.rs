@@ -254,15 +254,14 @@ fn restores_every_journal_row_under_the_new_vault_id() {
 // Nghiệm thu P-G65, ca 2: nhật ký chưa từng có hàng danh tính thì nhận giờ dựng của chính tệp.
 #[test]
 fn a_journal_without_identity_gets_its_own_creation_time() {
-    let backup = Backup::new(|_, _| {});
-    let created: i64 = Connection::open(backup.journal())
-        .unwrap()
-        .query_row(
-            "SELECT applied_utc_ms FROM schema_migrations WHERE owner = 'nen' AND seq = 1",
-            [],
-            |row| row.get(0),
-        )
-        .unwrap();
+    // Kho cũ và kho phục hồi chép từ một khuôn nên giờ dựng trùng nhau. Đặt giờ riêng cho nhật ký cũ.
+    let created = 4_242;
+    let backup = Backup::new(|journal, _| {
+        execute(
+            journal,
+            &format!("UPDATE schema_migrations SET applied_utc_ms = {created}"),
+        );
+    });
     let (outcome, vault) = backup.restore();
     assert_eq!(outcome, JournalRestore::Restored);
     assert_eq!(info(&vault).1, created);

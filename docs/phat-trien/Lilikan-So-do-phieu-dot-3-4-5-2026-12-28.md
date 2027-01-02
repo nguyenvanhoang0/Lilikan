@@ -221,6 +221,7 @@ graph LR
 | 5 | [P-C50](../phieu/P-C50-don-sau-cac-dot-01-01.md) | Dọn sau các đợt 1/1 (thêm 1/1) | P-A90, P-G82, P-F98, P-G84 |
 | 3 | [P-C51](../phieu/P-C51-pr-chi-chay-ca-lien-quan.md) | CI: PR chỉ chạy ca giao diện liên quan (thêm 1/1) | — |
 | 3 | [P-C52](../phieu/P-C52-ca-rust-cham-nhat.md) | Ca Rust chậm nhất chạy nhanh hơn (thêm 1/1) | — |
+| 3 | [P-C55](../phieu/P-C55-sqlite-bot-khoa-bo-nho.md) | SQLite bớt khóa bộ nhớ chung, bộ thử lõi nhanh hơn (Gấp) | — |
 | 5 | [P-U02](../phieu/P-U02-bao-loi-ca-khi-app-sap.md) | Báo lỗi cả khi app sập (thêm 1/1, trước beta) | P-F88 |
 | 4 | [P-K32](../phieu/P-K32-bo-qua-nho-dung-can-cu.md) | Bỏ qua nhớ đúng căn cứ (tách từ P-G77 1/1) | P-F77, P-G13 |
 | 3 | [P-K33](../phieu/P-K33-trang-thai-ban-dich-mot-luat.md) | Trạng thái bản dịch một luật (thêm 1/1) | — |
@@ -240,6 +241,9 @@ graph LR
 | 5 | [P-U15](../phieu/P-U15-lich-tieng-anh.md) | Lịch ở Truyện tiếng Anh (trước beta) | P-U06 |
 | 5 | [P-K55](../phieu/P-K55-viec-truoc-khi-viet.md) | Truyện mới có danh sách «Trước khi viết» | P-E82, P-F62, P-U13 |
 | 5 | [P-U16](../phieu/P-U16-mo-trang-moi-tu-dau-trang.md) | Mở trang mới từ đầu trang (trước beta, Gấp) | — |
+| 5 | [P-U17](../phieu/P-U17-khung-ban-khac-noi-ro-va-khong-mat-chu.md) | Khung mở bản khác không làm chữ vào sai bài (trước beta, Gấp) | — |
+| 4 | [P-K56](../phieu/P-K56-xoa-canh-giu-luot-menh-de.md) | Lõi: xóa cảnh giữ lượt mệnh đề | P-K54 |
+| 5 | [P-K57](../phieu/P-K57-goi-ban-moi-hon-khong-bi-don.md) | Gói của bản mới hơn không bị dọn | P-G59 |
 | 4 | [P-K54](../phieu/P-K54-hoan-tac-dung-nhu-cu-o-loi.md) | Hoàn tác đúng như cũ ở lõi | — |
 | 5 | [P-K51](../phieu/P-K51-gom-vao-quyen-giu-thu-tu-ke.md) | «Gom vào Quyển…» giữ thứ tự kể (trước beta) | — |
 | 6 | [P-K52](../phieu/P-K52-dua-timeline-doc-lap-vao-truyen.md) | Chép Timeline độc lập vào Truyện (sau beta) | P-C30, P-G68 |
