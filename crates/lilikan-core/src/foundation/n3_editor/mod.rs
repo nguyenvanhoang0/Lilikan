@@ -1,6 +1,7 @@
 //! N3 · Tạo, mở và ghi bản làm việc của Doc. N4 sở hữu blob, revision và các đầu nội dung.
 
 use std::{
+    collections::BTreeSet,
     sync::{Mutex, MutexGuard},
     time::{SystemTime, UNIX_EPOCH},
 };
@@ -456,6 +457,7 @@ impl Editor {
                     &revision.content_key,
                     now,
                     &self.registered_anchor_hooks(),
+                    &BTreeSet::new(),
                 )?;
             }
             Ok((result, !matches!(write, RestoreWrite::Replay)))
@@ -563,7 +565,15 @@ impl Editor {
                 now,
             )?;
             record_content_write(tx, req.target, scope_id, revision_id, req.op_id, now)?;
-            anchor::scan_saved_doc(tx, req.target, revision_id, blob.key(), now, hooks)?;
+            anchor::scan_saved_doc(
+                tx,
+                req.target,
+                revision_id,
+                blob.key(),
+                now,
+                hooks,
+                &BTreeSet::new(),
+            )?;
             revision_id
         } else {
             current.revision_id

@@ -6,6 +6,7 @@ use std::{
     collections::{BTreeMap, BTreeSet},
     fs,
     path::{Path, PathBuf},
+    sync::atomic::AtomicBool,
 };
 
 use lilikan_core::{
@@ -15,8 +16,8 @@ use lilikan_core::{
         n1_vault::{
             archive::ArchiveOperation,
             import::{
-                ImportDecision, ImportPreview, ImportRequest, stage_import_package, vault_import,
-                vault_import_preview,
+                ImportDecision, ImportPreview, ImportRequest, stage_import_package,
+                vault_import_preview, vault_import_with_anchors,
             },
             package::{
                 CaptureRequest, CodecRegistry, HistoryPolicy, PackageScope, RestoreCodecRegistry,
@@ -31,7 +32,7 @@ use lilikan_core::{
         n2_library::{shared_refs::add_shared_ref, *},
         n3_editor::{
             DocKind, DocTarget, EdDocCreateReq, EdDocOpenReq, EdDocSaveReq, Editor, SaveKind,
-            anchor::{self, Boundary},
+            anchor::{self, AnchorSaveHook, Boundary},
         },
         n6_framework::configuration::*,
     },
@@ -423,7 +424,12 @@ impl Machine {
             decisions,
             allow_partial: false,
         };
-        let result = vault_import(&self.vault, staged, &readers(), &request).unwrap();
+        // Cùng điểm nối với `editor`, như lệnh nhập của app.
+        let hooks: [&dyn AnchorSaveHook; 1] = [&WikiAnchorSave];
+        let cancel = AtomicBool::new(false);
+        let result =
+            vault_import_with_anchors(&self.vault, staged, &readers(), &request, &hooks, &cancel)
+                .unwrap();
         let receipt = result.status.receipt.unwrap();
         assert_eq!(receipt["unresolved_items"], json!([]));
         self.assert_intact();
@@ -768,10 +774,15 @@ fn an_adopted_idea_loses_only_the_source_this_machine_lacks() {
             (adopted.adoption_id, adopted.profile_id),
             (adoption, case.hanh)
         );
-        assert_eq!(adopted.anchor, None);
-        let sources =
-            "SELECT source_doc_id,source_revision_id,source_anchor_id FROM wiki_adoptions";
-        assert_eq!(here.rows(sources), [[Cell::Null, Cell::Null, Cell::Null]]);
+        // P-A86: lấy cả thân ý thì đoạn đã đưa vào đi theo, chỉ revision của gói không vào kho.
+        let has_anchor = i64::from(choice == TakeIncoming);
+        assert_eq!(adopted.anchor.is_some(), choice == TakeIncoming);
+        let sources = "SELECT source_doc_id,source_revision_id,source_anchor_id IS NOT NULL
+                       FROM wiki_adoptions";
+        assert_eq!(
+            here.rows(sources),
+            [[Cell::Null, Cell::Null, Cell::Integer(has_anchor)]]
+        );
         // Hàng thiếu nguồn vẫn sao lưu và phục hồi được.
         let again = Machine::restore(&here.capture(PackageScope::Library));
         assert_eq!(again.adoption_rows(), here.adoption_rows());
@@ -826,9 +837,9 @@ fn a_link_to_a_profile_purged_here_does_not_break_the_import() {
     assert_eq!(here.adoptions(idea), []);
 }
 
-// Ca 10, Bất biến 4.
+// Ca 10, Bất biến 4. Từ P-A86 tên chỉ nối ở gói cũng vào kho, tên nối ở cả hai bên theo gói.
 #[test]
-fn taking_a_changed_chapter_loads_only_links_bound_here() {
+fn taking_a_changed_chapter_loads_every_link_of_the_package() {
     let case = Case::new();
     let first = case.m.link(case.chapter, "Ông Sáu", Some(case.sau));
     let here = case.twin();
@@ -849,6 +860,8 @@ fn taking_a_changed_chapter_loads_only_links_bound_here() {
     let expected = BTreeSet::from([
         (first.link_id.unwrap(), Some(case.hanh)),
         (own.link_id.unwrap(), None),
+        (later[0], Some(case.hanh)),
+        (later[1], Some(case.hanh)),
     ]);
     let found = here.read(|db| {
         let mut query = db.prepare("SELECT link_id,profile_id FROM wiki_text_links")?;
@@ -865,8 +878,8 @@ fn taking_a_changed_chapter_loads_only_links_bound_here() {
 
     let results = [
         (first.link_id.unwrap(), "take_incoming"),
-        (later[0], "keep_local"),
-        (later[1], "keep_local"),
+        (later[0], "take_incoming"),
+        (later[1], "take_incoming"),
     ];
     let children = receipt["parent_results"][0]["children"].as_array().unwrap();
     assert_eq!(children.len(), results.len());
@@ -911,5 +924,8 @@ fn taking_an_unchanged_chapter_replaces_the_same_binding() {
 
 #[path = "wiki_placed_package/citations.rs"]
 mod citations;
+
 #[path = "wiki_placed_package/take_over.rs"]
 mod take_over;
+#[path = "wiki_placed_package/taken_chapter.rs"]
+mod taken_chapter;

@@ -361,6 +361,8 @@ fn core_changes(
                 diff.offers = true;
                 diff.times = Some((local, incoming));
             }
+        } else if plan.bindings.covers(row) {
+            continue;
         } else if state == Match::New
             && let Some(d) = plan.missing_reused_revision_dependency(db, row)?
         {

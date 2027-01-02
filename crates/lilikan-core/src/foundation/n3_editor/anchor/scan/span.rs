@@ -30,6 +30,8 @@ use crate::{
 pub(super) struct Item {
     pub(super) anchor_id: Uuid,
     pub(super) binding: AnchorBinding,
+    /// Vừa được đặt vào đúng bản mới: bên gọi bỏ kết quả của neo này, nó chỉ giữ chỗ.
+    pub(super) is_settled: bool,
 }
 
 pub(super) enum Change {
@@ -69,7 +71,7 @@ pub(super) fn plan(
     let mut flats = Flats::default();
     let origins = live
         .iter()
-        .map(|item| flats.origin(sources, &item.binding))
+        .map(|item| flats.origin(sources, item))
         .collect::<Result<Vec<_>, _>>()?;
     let parent = match sources.parent {
         Some(parent) if !lost.is_empty() => {
@@ -194,10 +196,15 @@ impl Flats {
     fn origin(
         &mut self,
         sources: &mut Sources<'_>,
-        binding: &AnchorBinding,
+        Item {
+            binding,
+            is_settled,
+            ..
+        }: &Item,
     ) -> Result<Option<Origin>, AppError> {
         let bound = binding.range.revision_id;
-        for revision_id in [sources.parent, Some(bound)].into_iter().flatten() {
+        let parent = sources.parent.filter(|_| !is_settled);
+        for revision_id in [parent, Some(bound)].into_iter().flatten() {
             self.load(sources, revision_id)?;
             if let Some(flat) = self.get(revision_id)
                 && let Some(span) = locate(&flat, &binding.range)
