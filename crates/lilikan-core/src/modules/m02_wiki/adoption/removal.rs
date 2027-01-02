@@ -4,9 +4,10 @@ use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use uuid::Uuid;
 
 use super::super::{
-    PROFILE_KIND, invalid,
+    invalid,
     profile::{ProfileHead, editable_head, finish_edit},
     require_wiki_enabled,
+    scope::stored_references,
 };
 use super::{IdeaScope, read_idea_scope};
 use crate::{
@@ -103,7 +104,8 @@ fn open_both(
     Ok(head)
 }
 
-/// Lượt này hiện ở nơi của ý, nơi của hồ sơ, và ở mọi Truyện dùng hồ sơ Dùng chung đó.
+/// Lượt này hiện ở nơi của ý, nơi của hồ sơ, và ở mọi Truyện dùng hồ sơ Dùng chung đó, kể cả Truyện
+/// thêm hồ sơ từ trước khi gộp.
 fn is_visible(
     conn: &Connection,
     scope: Uuid,
@@ -113,10 +115,5 @@ fn is_visible(
     if scope == idea.scope_id || scope == head.scope {
         return Ok(true);
     }
-    Ok(conn
-        .prepare_cached(
-            "SELECT 1 FROM scope_shared_refs
-             WHERE using_scope_id = ?1 AND object_id = ?2 AND object_kind = ?3",
-        )?
-        .exists(params![scope.as_bytes(), head.id.as_bytes(), PROFILE_KIND])?)
+    Ok(!stored_references(conn, scope, head.id)?.is_empty())
 }

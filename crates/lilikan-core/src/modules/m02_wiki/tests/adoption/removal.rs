@@ -221,6 +221,44 @@ fn a_shared_profile_drops_a_source_from_any_place_that_shows_it() {
     assert_eq!(case.sources(shared).len(), 1);
 }
 
+// Kề bên: Truyện thêm hồ sơ Dùng chung từ trước khi gộp vẫn thấy hồ sơ hiện hành, dù gộp một hay
+// nhiều lần; Truyện chỉ dùng hồ sơ khác thì không.
+#[test]
+fn a_story_that_used_the_profile_before_a_merge_can_still_remove_a_source() {
+    let case = Case::new();
+    let [using, stranger] = [(); 2].map(|()| case.add_story());
+    let [oldest, old, current, other] =
+        ["Sáu", "Sáu Đò", "Ông Sáu", "Hạnh"].map(|title| case.profile(case.library, title));
+    reference_profile(&case.vault, using, oldest, 5).unwrap();
+    reference_profile(&case.vault, stranger, other, 5).unwrap();
+    let source = case.idea(case.story, BODY);
+    let id = case.adopt(OpId::new(), &source, current, &[]).unwrap();
+    let request = case.at(using, id.adoption_id);
+    let hidden = case.at(stranger, id.adoption_id);
+    let refused = triple("input.invalid", "context_id", "invalid");
+    // Chưa gộp thì «Sáu» là hồ sơ khác, nơi dùng nó chưa thấy nguồn này.
+    assert_eq!(
+        field_error(remove_adoption(&case.vault, &request, 200)),
+        refused
+    );
+
+    for (from, into) in [(oldest, old), (old, current)] {
+        merge_profiles(&case.vault, OpId::new(), from, into, 250).unwrap();
+    }
+    remove_adoption(&case.vault, &request, 300).unwrap();
+    assert_eq!(case.sources(current), []);
+    assert_eq!(
+        field_error(restore_adoption(&case.vault, &hidden, 301)),
+        refused
+    );
+    restore_adoption(&case.vault, &request, 301).unwrap();
+    assert_eq!(case.sources(current).len(), 1);
+    assert_eq!(
+        field_error(remove_adoption(&case.vault, &hidden, 302)),
+        refused
+    );
+}
+
 // Kề bên: hồ sơ đã gộp thì gỡ qua hồ sơ hiện hành; lượt đã gỡ không còn là chỗ dùng hồ sơ.
 #[test]
 fn follows_a_merge_and_no_longer_counts_as_a_use() {
