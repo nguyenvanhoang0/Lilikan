@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-02 13:35 (UTC+07:00)
 - **Ảnh hưởng đến** Bản dịch, Thuật ngữ, Wiki.
-- **Bản sửa của** Không có. [đối chiếu mục đích 2/1 13:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/1312-ban-dich.md), MD-432, MD-433, MD-434. Câu 15, 44 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md): chủ dự án đã chốt không phải duyệt lại. TL sửa 2/1 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1430.md).
+- **Bản sửa của** Không có. [đối chiếu mục đích 2/1 13:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/1312-ban-dich.md), MD-432, MD-433, MD-434. Câu 15, 44 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md): chủ dự án đã chốt không phải duyệt lại. TL sửa 2/1 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1430.md). TL sửa 2/1 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1630.md), mục 3.
 
 - **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-K19](P-K19-tim-ho-so-theo-noi-dung.md); **Mở khóa** —
@@ -36,8 +36,8 @@ Dịch tới Chương 20, tác giả ghi thêm «chỉ dùng khi Hạnh giễu»
 | 4b | Gốc cố ý là bí danh («Sáu Đò») | chữ Gốc là **tên khác** của hồ sơ nên cũng có dòng nhắc; «Bỏ qua» nhớ theo bộ ba thuật ngữ, chữ Gốc, tên hồ sơ lúc đó: đổi tên lần nữa thì nhắc lại |
 | 4c | Chữ Gốc **chưa từng** là tên của hồ sơ | không nhắc |
 | 4d | Đổi theo hồ sơ mà đã có thuật ngữ trùng Gốc và ngôn ngữ | báo trùng, mở thuật ngữ đó; không ghi |
-| 4e | Hồ sơ «Kiếm Tâm» có tên khác «Heart Sword»; thuật ngữ cặp EN → JA có Gốc «Heart Sword» | không nhắc: ngôn ngữ nguồn của thuật ngữ khác ngôn ngữ tên chính |
-| 4f | Đổi «Ông Sáu» thành «Ông Tám», bỏ chọn «Giữ tên cũ làm tên khác» | vẫn nhắc: «Ông Sáu» từng là tên của hồ sơ |
+| 4e | Hồ sơ «Kiếm Tâm» có tên khác «Heart Sword»; thuật ngữ cặp EN → JA có Gốc «Heart Sword» | không nhắc: ngôn ngữ nguồn của thuật ngữ khác **ngôn ngữ của Truyện**. Không so nhãn ngôn ngữ của tên: nhãn giữ từ lúc tạo, Truyện đổi sang tiếng Anh thì nhãn vẫn là tiếng Việt |
+| 4f | Đổi «Ông Sáu» thành «Ông Tám», bỏ chọn «Giữ tên cũ làm tên khác»; mở lại sau nhiều tháng | vẫn nhắc: «Ông Sáu» từng là tên của hồ sơ. Lượt đổi tên đã Hoàn tác thì không tính. Sang máy khác hay phục hồi từ sao lưu thì không nhắc theo tên đã bỏ |
 | 5 | Vừa đổi tên hồ sơ kèm thay chữ ([P-F21](P-F21-doi-ten-ho-so-thay-chu-trong-bai.md)) | thông báo nêu thêm «2 thuật ngữ còn ghi «Ông Sáu»», mở đúng bảng, lọc đúng hai hàng |
 | 6 | Danh sách Wiki và «@» ở Bảng lệnh: gõ «Heart Sword», tên đích **đã duyệt** | ra hồ sơ «Kiếm Tâm», hàng ghi «EN · Heart Sword»; nhóm riêng «Khớp tên bản dịch», đứng giữa «Khớp tên» và «Khớp nội dung» của P-K19; ô Sắp xếp áp trong từng nhóm |
 | 7 | Như ca 6, thuật ngữ còn Đề xuất, hay không gắn hồ sơ; công cụ Thuật ngữ tắt | không ra theo tên đó |
