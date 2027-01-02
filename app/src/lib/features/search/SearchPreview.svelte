@@ -9,8 +9,8 @@
   import { isAppError } from "../../bridge/gen/commands";
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
-  import { placeText } from "../wiki-browse/labels";
-  import Highlight from "./Highlight.svelte";
+  import { placeText } from "../../text/match-place";
+  import Highlight from "../../ui/basic/Highlight.svelte";
   import type { VerRevisionGetReq } from "../../types/gen/VerRevisionGetReq";
   import { previewPassages, readPassages, type Passage } from "./passages";
   import {

@@ -6,15 +6,16 @@
   import type { ViewState } from "../../shell/view-state";
   import type { WikiProfileSearchRes } from "../../types/gen/WikiProfileSearchRes";
   import { PARAMS } from "../../types/gen/params";
+  import { placeText } from "../../text/match-place";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
+  import Highlight from "../../ui/basic/Highlight.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import Pagination from "../../ui/basic/Pagination.svelte";
   import TextField from "../../ui/basic/TextField.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
-  import Highlight from "../search/Highlight.svelte";
   import {
     DEFAULT_PAGE_SIZE,
     groupMatches,
@@ -23,7 +24,7 @@
     type WikiFilter,
   } from "./browse";
   import { browseState as sampleState, type BrowseState } from "./browse-state";
-  import { otherNameText, placeText, sourceText, typeNames } from "./labels";
+  import { otherNameText, sourceText, typeNames } from "./labels";
   import type { WikiProfileRow, WikiTypeEntry } from "./sample";
 
   interface Props {

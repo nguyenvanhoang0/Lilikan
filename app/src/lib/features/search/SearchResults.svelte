@@ -2,8 +2,8 @@
   import { tick } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
   import { t } from "../../i18n/translate";
-  import { placeText } from "../wiki-browse/labels";
-  import Highlight from "./Highlight.svelte";
+  import { placeText } from "../../text/match-place";
+  import Highlight from "../../ui/basic/Highlight.svelte";
   import {
     formatCount,
     matchesName,
