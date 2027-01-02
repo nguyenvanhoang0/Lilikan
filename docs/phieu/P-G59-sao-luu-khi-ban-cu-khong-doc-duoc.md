@@ -85,9 +85,9 @@ Bảy tệp ở lõi và `default_parameter` ở vỏ Tauri mỗi nơi tự nhú
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -102,4 +102,18 @@ Bảy tệp ở lõi và `default_parameter` ở vỏ Tauri mỗi nơi tự nhú
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 6/6, cộng bước `bat-dau`, `ma-rust`, `ma-ts`. Đọc thêm vì phiếu sửa chính các chỗ đó: phần còn lại của `backup/`, `reader.rs`, `jobs.rs`, `automatic.rs`, `manual.rs`, `SettingsPage`, `StudioStatus`, `StatusBar`.
+- **Đã xong** Một bản cũ không đọc được không còn chặn bản mới và không bao giờ bị dọn. Hỏi trạng thái chỉ đọc kê khai. Kết quả kiểm nằm ở khóa phụ `checks` của biên nhận. Lượt không có gì khác thì không báo; giao diện gom các lần báo liền nhau. Phần 2: `common/defaults.rs`, phiên bản định dạng gói chỉ đọc ở `package/manifest.rs`.
+- **Số đo** kho 2 triệu từ, 24 Truyện, 7 gói Toàn Thư viện, `--release` trên Linux. Một lần hỏi Toàn Thư viện: 162 MB, 1,58 giây → 1,1 MB, 11 ms. Hỏi đủ 24 Truyện: 38,6 MB, 357 ms → 21,0 MB, 205 ms.
+- **Kiểm** ở thân PR #1982. Người kiểm (Windows) còn chờ.
+- **Ngoài phạm vi ghi** `import/limits.rs` (đọc phiên bản gói ở một nơi), `m02_wiki/shared_stamp/tests.rs` (hai chỗ gọi `status`, nay bớt một tham số).
+- **Ca cũ đổi** 12 ca lõi của P-A16, P-G15, P-G65 từng nhờ lượt hỏi trạng thái để dọn và hòa giải, nay gọi thẳng phần đầu của lượt sao lưu. Ba ca đổi kỳ vọng vì một bản không đọc được không còn làm dừng lượt (c20, hai ca `review_r2`).
+- **Chỗ lệch bản sao** hai câu ghi chú không có trong bản sao; [nợ hình](../phat-trien/no-hinh/P-G59.md).
+- **Xung đột** #1667, #1734, #1814, #1931, #1960: bên gộp sau lấy `main`. `Backup::status` bớt tham số `codecs`, nên ca mới của các PR đó có thể phải sửa chỗ gọi.
+- **Tiêu hao** 1 phiên; hạn mức không đo được trong phiên này.
+
+**Câu hỏi cho TL**
+
+1. Bản sai nội dung (`invalid`) có cần nói với tác giả không? Đang giữ như trước: không hiện câu nào, chỉ bản **chưa đọc được** mới có ghi chú.
+2. Ghi chú ở thanh trạng thái nằm trong mục «Sao lưu gần nhất», mục này mặc định tắt. Có cần hiện cả khi mục tắt không? Cài đặt luôn hiện.
+3. Nhịp gom báo ở giao diện dùng lại `chu_ky_hoi_tien_do` (500 ms). Có cần một tham số riêng không?

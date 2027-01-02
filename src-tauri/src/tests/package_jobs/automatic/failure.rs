@@ -415,3 +415,30 @@ fn the_listing_names_an_old_package_that_cannot_be_used() {
     );
     assert_eq!(desk.list_library()["unreadable"], json!([]));
 }
+
+// P-G59 ca 11: gói hỏng nội dung sau lần kiểm cuối vẫn có trong danh sách, vì danh sách chỉ đọc kê khai. Phục hồi
+// từ gói đó vẫn kiểm đủ trước, nên từ chối và không để lại kho nào.
+#[test]
+fn restoring_still_checks_a_package_the_listing_did_not() {
+    let (root, destination) = root_with_backup();
+    let desk = Desk::open(root.path(), "vault");
+    desk.choose(&destination);
+    desk.chapter();
+    assert_eq!(desk.back_up(&json!({"kind": "library"}))["phase"], "done");
+    let listed = desk.list_library();
+    let package =
+        Path::new(listed["generations"][0]["directory"].as_str().unwrap()).join("package");
+    let manifest: Value =
+        serde_json::from_slice(&fs::read(package.join("manifest.json")).unwrap()).unwrap();
+    let records = manifest["files"][0]["path"].as_str().unwrap();
+    fs::write(package.join(records), "{}\n").unwrap();
+    assert_eq!(desk.list_library()["generations"], listed["generations"]);
+
+    let target = root.path().join("phục hồi");
+    let directory = &listed["generations"][0]["directory"];
+    let failed =
+        crate::tests::vault_discovery::restore(&desk.app, Uuid::new_v4(), directory, &target);
+    assert_eq!(failed["phase"], "failed", "{failed}");
+    assert_eq!(failed["error"]["code"], "io.unreadable");
+    assert!(!target.exists());
+}
