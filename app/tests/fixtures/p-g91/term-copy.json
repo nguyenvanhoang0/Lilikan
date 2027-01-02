@@ -1,0 +1,76 @@
+{
+  "source": {
+    "title": "Phần một",
+    "profiles": ["Lão Lục", "Cô Ba", "Chợ Nổi"],
+    "terms": [
+      ["Bến Gió", "Windward Wharf", "approved", null, null],
+      ["Chợ Nổi", "Floating Market", "approved", null, "Chợ Nổi"],
+      ["Cô Ba", "Miss Three", "approved", "giữ số thứ", "Cô Ba"],
+      ["Lão Lục", "Old Six", "approved", null, "Lão Lục"],
+      ["Lão Lục", "Uncle Six", "approved", null, "Lão Lục"],
+      ["ghe", "sampan", "approved", "thuyền nhỏ có mui", null],
+      ["gió chướng", "contrary wind", "pending", null, null],
+      ["đò ngang", "ferry", "approved", null, null],
+      ["đò dọc", "longboat", "rejected", null, null]
+    ]
+  },
+  "target": {
+    "title": "Phần hai",
+    "profiles": ["Lão Lục", "Cô Ba", "Cô Ba"],
+    "terms": [
+      ["BẾN GIÓ", "Windy Pier", "approved", null, null],
+      ["Ghe", "boat", "pending", null, null],
+      ["đò ngang", "raft", "rejected", null, null]
+    ]
+  },
+  "edit": ["đò ngang", "river ferry"],
+  "expect": {
+    "stories": [
+      {
+        "title": "Phần một",
+        "archived": false,
+        "pairs": [
+          {
+            "source_lang": "vi",
+            "target_lang": "en",
+            "pending": 1,
+            "approved": 7,
+            "rejected": 1
+          }
+        ]
+      }
+    ],
+    "preview": {
+      "terms": 5,
+      "existing": ["Bến Gió", "ghe"],
+      "linkable": ["Lão Lục", "Lão Lục"],
+      "ambiguous": ["Cô Ba"]
+    },
+    "copy": { "terms": 5, "linked": 2, "untouched": ["Bến Gió", "ghe"] },
+    "table": [
+      ["BẾN GIÓ", "Windy Pier", "approved", null, null],
+      ["Chợ Nổi", "Floating Market", "approved", null, null],
+      ["Cô Ba", "Miss Three", "approved", "giữ số thứ", null],
+      ["Ghe", "boat", "pending", null, null],
+      ["Lão Lục", "Old Six", "approved", null, "Lão Lục"],
+      ["Lão Lục", "Uncle Six", "approved", null, "Lão Lục"],
+      ["đò ngang", "ferry", "approved", null, null],
+      ["đò ngang", "raft", "rejected", null, null]
+    ],
+    "undo": { "terms": 4, "linked": 0, "untouched": ["đò ngang"] },
+    "after_undo": [
+      ["BẾN GIÓ", "Windy Pier", "approved", null, null],
+      ["Ghe", "boat", "pending", null, null],
+      ["đò ngang", "raft", "rejected", null, null],
+      ["đò ngang", "river ferry", "pending", null, null]
+    ],
+    "errors": {
+      "copy_after_undo": "conflict.state",
+      "copy_op_with_other_request": "conflict.state",
+      "undo_again": "conflict.state",
+      "undo_unknown": "conflict.state",
+      "from_itself": "input.invalid",
+      "from_nowhere": "notfound.object"
+    }
+  }
+}

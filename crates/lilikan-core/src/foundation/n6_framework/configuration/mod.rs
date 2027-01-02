@@ -46,6 +46,7 @@ pub(in crate::foundation) use scope::read_scope_setting_including_archived;
 pub use scope::{
     CfgScopeGetReq, CfgScopeGetRes, Effective, RulePreference, ScopeSource, cfg_scope_get,
 };
+pub(in crate::foundation) use setting::set_scope_setting;
 pub use setting::{CfgScopeSetReq, CfgScopeSetRes, cfg_scope_set, cfg_scope_set_with_hooks};
 
 pub use tools::{

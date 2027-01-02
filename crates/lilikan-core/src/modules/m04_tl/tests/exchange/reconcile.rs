@@ -156,12 +156,12 @@ fn reconcile_choice_with(mode: &str, explicit: bool, unkept_edit: bool) {
             && let Some(change) = change_source
         {
             let sql = match change {
-                "binding" => "UPDATE tl_mentions SET binding_no=3 WHERE scene_id=?1",
+                "binding" => "UPDATE tl_mentions SET binding_no=2 WHERE scene_id=?1",
                 "unlink" => {
                     "UPDATE tl_mentions SET anchor_id=NULL,binding_no=NULL WHERE scene_id=?1"
                 }
                 "kind" => "UPDATE tl_mentions SET mention_code='mentioned' WHERE scene_id=?1",
-                "part" => "UPDATE tl_scene_parts SET prose_binding_no=3 WHERE scene_id=?1",
+                "part" => "UPDATE tl_scene_parts SET prose_binding_no=2 WHERE scene_id=?1",
                 _ => unreachable!(),
             };
             dest.write(DbFile::Workspace, |tx| {
@@ -268,7 +268,8 @@ fn reconcile_choice_with(mode: &str, explicit: bool, unkept_edit: bool) {
             assert_eq!(list.len(), 1);
             assert_eq!(list[0].description.as_deref(), Some("keep"));
             assert_eq!(list[0].outline, Some((b, 1)));
-            let expected = if both {2} else {1};
+            // P-A86 ca 6b: số của gói là 2, cảnh theo lần gắn hiện hành của máy là 3.
+            let expected = if both {3} else {1};
             assert_eq!(list[0].prose, (!empty).then_some((a, expected)));
             if has_mention {
                 let mut stmt = tx.prepare(

@@ -185,7 +185,7 @@ pub fn lib_story_create_with_hooks(
     })
 }
 
-fn create_new_story(
+pub(super) fn create_new_story(
     tx: &Transaction<'_>,
     op_id: OpId,
     now: UtcMs,

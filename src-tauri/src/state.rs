@@ -50,6 +50,8 @@ use crate::{
 
 /// Hộp chọn thư mục kho. Bản chạy thật mở hộp thoại hệ điều hành; bộ thử cấp thư mục tạm.
 pub(crate) type FolderPicker = Box<dyn Fn() -> Option<PathBuf> + Send + Sync>;
+/// Hộp chọn một hay nhiều tệp; rỗng khi tác giả hủy.
+pub(crate) type FilesPicker = Box<dyn Fn() -> Option<Vec<PathBuf>> + Send + Sync>;
 /// Hộp lưu tệp, nhận tên gợi ý.
 pub(crate) type SavePicker = Box<dyn Fn(&str) -> Option<PathBuf> + Send + Sync>;
 type SavePick = Arc<OnceLock<Option<SaveTarget>>>;
@@ -203,6 +205,7 @@ pub(crate) struct AppState {
     lifecycle: Mutex<()>,
     pick_zip: FolderPicker,
     pick_image: FolderPicker,
+    pick_manuscripts: FilesPicker,
     pick_save: SavePicker,
     home_folders: HomeFolders,
     pub(crate) jobs: crate::jobs::Jobs,
@@ -242,6 +245,7 @@ impl AppState {
             lifecycle: Mutex::new(()),
             pick_zip: Box::new(|| None),
             pick_image: Box::new(|| None),
+            pick_manuscripts: Box::new(|| None),
             pick_save: Box::new(|_| None),
             home_folders: HomeFolders::default(),
             jobs: crate::jobs::Jobs::default(),
@@ -330,6 +334,17 @@ impl AppState {
     pub(crate) fn with_image_picker(mut self, pick_image: FolderPicker) -> Self {
         self.pick_image = pick_image;
         self
+    }
+
+    /// Gắn hộp chọn các tệp bản thảo của hệ điều hành khi khởi động ứng dụng.
+    pub(crate) fn with_manuscript_picker(mut self, pick_manuscripts: FilesPicker) -> Self {
+        self.pick_manuscripts = pick_manuscripts;
+        self
+    }
+
+    /// Chọn một hay nhiều tệp bản thảo hoặc trả rỗng khi tác giả hủy.
+    pub(crate) fn pick_manuscripts(&self) -> Option<Vec<PathBuf>> {
+        (self.pick_manuscripts)()
     }
 
     /// Gắn hộp lưu tệp của hệ điều hành khi khởi động ứng dụng.

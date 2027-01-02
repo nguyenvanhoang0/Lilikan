@@ -9,4 +9,9 @@ import type { VolumeId } from "./VolumeId";
  * Lệnh xóa Quyển. Cách mặc định đưa Chương và bản thảo lên Truyện.
  * Ngữ cảnh rỗng chọn nhánh chính. Lưu trữ cả Quyển chỉ thực hiện từ nhánh chính.
  */
-export type LibVolumeDeleteReq = { op_id: OpId, story_id: StoryId, volume_id: VolumeId, context_id: ContextId | null, mode: VolumeDeleteMode | null, };
+export type LibVolumeDeleteReq = { op_id: OpId, story_id: StoryId, volume_id: VolumeId, context_id: ContextId | null, mode: VolumeDeleteMode | null, 
+/**
+ * Ẩn luôn các lượt mệnh đề vừa mất chỗ (P-E42). Bỏ trống thì theo thiết lập của Truyện.
+ * Adapter chuyển cho điểm nối của Mệnh đề, N2 không đọc.
+ */
+hide_turns?: boolean, };

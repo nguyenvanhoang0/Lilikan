@@ -72,6 +72,39 @@ impl ChapterLabel {
     }
 }
 
+/// Nhóm của tệp do Lilikan xuất, theo thứ tự nhập lại.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(in crate::foundation::n1_vault) enum ExportGroup {
+    Main,
+    Side,
+    Unnumbered,
+    Archived,
+}
+
+/// Đọc lại dấu do [`ChapterLabel::prefix`] ghi ở cả hai ngôn ngữ: nhóm và phần tên sau dấu. Tệp khác thì `None`.
+pub(in crate::foundation::n1_vault) fn read_prefix(stem: &str) -> Option<(ExportGroup, &str)> {
+    // Bảng chữ nhúng trong app; bảng hỏng thì lượt xuất đã báo lỗi.
+    let words = &core_text().ok()?.export;
+    let after = |mark: &Text| {
+        [TextLanguage::Vietnamese, TextLanguage::English]
+            .into_iter()
+            .find_map(|language| stem.strip_prefix(mark.get(language))?.strip_prefix('-'))
+    };
+    if let Some(name) = after(&words.unnumbered_prefix) {
+        return Some((ExportGroup::Unnumbered, name));
+    }
+    if let Some(name) = after(&words.archived_prefix) {
+        return Some((ExportGroup::Archived, name));
+    }
+    let (group, numbered) = match after(&words.side_prefix) {
+        Some(rest) => (ExportGroup::Side, rest),
+        None => (ExportGroup::Main, stem),
+    };
+    let (number, name) = numbered.split_once('-')?;
+    let is_number = number.len() >= 3 && number.bytes().all(|byte| byte.is_ascii_digit());
+    is_number.then_some((group, name))
+}
+
 /// Nhãn của mọi Chương còn trong Truyện ở nhánh này, theo thứ tự kể, kể cả Chương ở Lưu trữ.
 /// Số lấy từ danh sách Chương của N2 nên luôn khớp trang Truyện.
 pub(super) fn chapter_labels(
@@ -161,4 +194,57 @@ fn unique_name(
 /// Windows coi hai tên chỉ khác chữ hoa, chữ thường là một tệp.
 pub(super) fn folded(name: &str) -> String {
     name.to_lowercase()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Nghiệm thu P-G35, ca 7d: dấu do lượt xuất đặt thì đọc lại đủ bốn loại, ở cả hai ngôn ngữ (P-U06, ca 6).
+    #[test]
+    fn reads_back_every_prefix_it_writes() {
+        let cases = [
+            (Place::Main(1), ExportGroup::Main),
+            (Place::Main(1_204), ExportGroup::Main),
+            (Place::Side(2, "Ngoại truyện".into()), ExportGroup::Side),
+            (Place::Unnumbered, ExportGroup::Unnumbered),
+            (Place::Archived, ExportGroup::Archived),
+        ];
+        for (place, group) in cases {
+            for (title, language) in [
+                ("Bến sớm", TextLanguage::Vietnamese),
+                ("3-4 giờ sáng", TextLanguage::Vietnamese),
+                ("NT-001-Hội", TextLanguage::Vietnamese),
+                ("Early ferry", TextLanguage::English),
+                ("SS-001-Fair", TextLanguage::English),
+            ] {
+                let label = ChapterLabel {
+                    title: title.into(),
+                    place: match &place {
+                        Place::Main(number) => Place::Main(*number),
+                        Place::Side(number, kind) => Place::Side(*number, kind.clone()),
+                        Place::Unnumbered => Place::Unnumbered,
+                        Place::Archived => Place::Archived,
+                    },
+                    language,
+                    words: &core_text().unwrap().export,
+                };
+                let directory = Path::new("out");
+                let (mut used, mut copies) = (HashSet::new(), HashMap::new());
+                let name = unique_name(directory, &label, &mut used, &mut copies).unwrap();
+                let stem = name.strip_suffix(".md").unwrap();
+                assert_eq!(read_prefix(stem), Some((group, title)), "{name}");
+            }
+        }
+        for stem in [
+            "12-Bến",
+            "NT-Hội",
+            "NT-12-Hội",
+            "SS-Fair",
+            "001 Bến",
+            "Bến sớm",
+        ] {
+            assert_eq!(read_prefix(stem), None, "{stem}");
+        }
+    }
 }

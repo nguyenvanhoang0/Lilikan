@@ -70,6 +70,18 @@ pub fn cfg_scope_set_with_hooks(
     now: UtcMs,
     hooks: &[&dyn TemplateHook],
 ) -> Result<CfgScopeSetRes, AppError> {
+    vault.write(DbFile::Workspace, |tx| {
+        set_scope_setting(tx, req, now, hooks)
+    })
+}
+
+/// Như [`cfg_scope_set_with_hooks`] trong giao dịch của bên gọi, ví dụ lượt nhập tệp tạo Truyện mới.
+pub(in crate::foundation) fn set_scope_setting(
+    tx: &Transaction<'_>,
+    req: CfgScopeSetReq,
+    now: UtcMs,
+    hooks: &[&dyn TemplateHook],
+) -> Result<CfgScopeSetRes, AppError> {
     let catalog = catalog()?;
     validate(catalog, &req)?;
     let CfgScopeSetReq {
@@ -80,42 +92,40 @@ pub fn cfg_scope_set_with_hooks(
     } = req;
     let id = target.id();
     let payload = setting_payload(op_id, &key, &value);
-    vault.write(DbFile::Workspace, |tx| {
-        let path = scope_path(tx, target)?;
-        let recorded: Option<(Option<[u8; 16]>, String)> = tx
-            .query_row(
-                "SELECT object_id, payload FROM core_events
-                 WHERE event_kind = ?1 AND json_extract(payload, '$.op_id') = ?2",
-                params![SETTING_CHANGED, op_id.0.to_string()],
-                |row| Ok((row.get(0)?, row.get(1)?)),
-            )
-            .optional()?;
-        if let Some((object_id, recorded)) = recorded {
-            if object_id != Some(*id.as_bytes()) || decode::<Value>(&recorded)? != payload {
-                return Err(AppError::new("conflict.state")
-                    .with_detail("Operation ID was used for another change"));
-            }
-        } else {
-            let change = ScopeChange {
-                op_id,
-                target,
-                scope_id: path.scope_id(),
-                key: &key,
-                value: &value,
-            };
-            let changed = store_scope_setting(tx, &change, now)?;
-            if changed && key == LANG_DEFAULT && matches!(target, ScopeTarget::Story(_)) {
-                translate_templates(tx, id, hooks)?;
-            }
+    let path = scope_path(tx, target)?;
+    let recorded: Option<(Option<[u8; 16]>, String)> = tx
+        .query_row(
+            "SELECT object_id, payload FROM core_events
+             WHERE event_kind = ?1 AND json_extract(payload, '$.op_id') = ?2",
+            params![SETTING_CHANGED, op_id.0.to_string()],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()?;
+    if let Some((object_id, recorded)) = recorded {
+        if object_id != Some(*id.as_bytes()) || decode::<Value>(&recorded)? != payload {
+            return Err(AppError::new("conflict.state")
+                .with_detail("Operation ID was used for another change"));
         }
-        let Effective { value, source } = selections_at(tx, catalog, &path, target, None)?
-            .settings
-            .remove(&key)
-            .ok_or_else(|| {
-                AppError::new("internal.bug").with_detail(format!("Unknown scope setting: {key}"))
-            })?;
-        Ok(CfgScopeSetRes { value, source })
-    })
+    } else {
+        let change = ScopeChange {
+            op_id,
+            target,
+            scope_id: path.scope_id(),
+            key: &key,
+            value: &value,
+        };
+        let changed = store_scope_setting(tx, &change, now)?;
+        if changed && key == LANG_DEFAULT && matches!(target, ScopeTarget::Story(_)) {
+            translate_templates(tx, id, hooks)?;
+        }
+    }
+    let Effective { value, source } = selections_at(tx, catalog, &path, target, None)?
+        .settings
+        .remove(&key)
+        .ok_or_else(|| {
+            AppError::new("internal.bug").with_detail(format!("Unknown scope setting: {key}"))
+        })?;
+    Ok(CfgScopeSetRes { value, source })
 }
 
 fn setting_payload(op_id: OpId, key: &str, value: &Value) -> Value {

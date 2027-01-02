@@ -37,8 +37,8 @@
     "split_at_start": [
       [
         ["p0", "Ông Sáu chống sào. Bà Tư gọi Ông Sáu."],
-        ["p1", ""],
-        ["new1", "Đêm ấy Hạnh chờ. Hạnh thắp đèn. Rồi Hạnh ngủ."],
+        ["new1", ""],
+        ["p1", "Đêm ấy Hạnh chờ. Hạnh thắp đèn. Rồi Hạnh ngủ."],
         ["p2", "Trời sáng, Ông Sáu ra bến."],
         ["p3", "Bến vắng."]
       ]

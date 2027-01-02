@@ -82,6 +82,25 @@ pub struct ImportItem {
     pub settled_by_keeping: Vec<Uuid>,
 }
 
+/// Một mục lượt nhập chưa xử lý, đã gom mọi bản ghi của mục. Mục tác giả chọn giữ thì không kể.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
+#[ts(export)]
+pub struct ImportLeftover {
+    /// Loại mục ở nguồn.
+    pub kind: String,
+    /// ID trong gói, cùng khóa với mục ở bản xem trước.
+    pub id: Uuid,
+    /// Tên ở máy, kể cả khi mục đã cất vào Lưu trữ. Trống khi chưa đặt tên hoặc không đọc được.
+    pub title: Option<String>,
+    /// Số chương ở máy; Chương ở Lưu trữ thì như lúc chưa cất.
+    #[ts(type = "number | null")]
+    pub chapter_no: Option<i64>,
+    /// Tên Truyện chứa mục.
+    pub story_title: Option<String>,
+    /// `identity` khi trùng định danh khác nội dung, còn lại `conflict.state`.
+    pub reason: String,
+}
+
 use super::{
     ImportComparison, ImportConflict, ImportCopyRestriction, ImportLocalState, ImportMatch,
     RestoreCodecRegistry,
@@ -99,7 +118,7 @@ use crate::{
     },
     foundation::n2_library::chapter_no_sql,
 };
-use rusqlite::{Connection, OptionalExtension};
+use rusqlite::{Connection, OptionalExtension, params};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -222,22 +241,28 @@ fn title(row: &Value) -> Option<String> {
         .map(str::to_owned)
 }
 
-// Cùng thứ tự với N2 read_chapters. Đếm trên toàn ngữ cảnh trước khi lọc mục lệch.
-fn chapter_order(db: &Connection, context: Uuid) -> Result<Vec<(Uuid, Option<i64>)>, AppError> {
+// Cùng thứ tự với N2 read_chapters. Đếm trên toàn ngữ cảnh trước khi lọc mục lệch. `archived` là
+// Chương ở Lưu trữ vẫn được đếm, như lúc nó chưa cất.
+pub(super) fn chapter_order(
+    db: &Connection,
+    context: Uuid,
+    archived: Option<Uuid>,
+) -> Result<Vec<(Uuid, Option<i64>)>, AppError> {
     let mut stmt=db.prepare_cached(concat!(
         "SELECT c.chapter_id, ", chapter_no_sql!("(SELECT scope_id FROM contexts WHERE context_id = ?1)"), "
          FROM chapter_placements p JOIN chapters c USING(chapter_id)
          JOIN chapter_kinds k ON k.story_id=c.story_id AND k.kind_id=c.kind_id
          JOIN objects o ON o.object_id=c.chapter_id
          LEFT JOIN volumes v ON v.volume_id=p.volume_id LEFT JOIN objects vo ON vo.object_id=v.volume_id
-         WHERE p.context_id=?1 AND c.detached=0 AND o.lifecycle='active' AND o.presence='present'
-          AND (p.volume_id IS NULL OR (v.detached=0 AND vo.lifecycle='active' AND vo.presence='present'))
+         WHERE p.context_id=?1 AND (c.chapter_id IS ?2 OR (c.detached=0 AND o.lifecycle='active' AND o.presence='present'
+          AND (p.volume_id IS NULL OR (v.detached=0 AND vo.lifecycle='active' AND vo.presence='present'))))
          WINDOW story AS (ORDER BY p.sort_key,c.chapter_id), kind AS (PARTITION BY c.kind_id ORDER BY p.sort_key,c.chapter_id)
          ORDER BY p.sort_key,c.chapter_id"))?;
     Ok(stmt
-        .query_map([context.as_bytes()], |r| {
-            Ok((Uuid::from_bytes(r.get(0)?), r.get(1)?))
-        })?
+        .query_map(
+            params![context.as_bytes(), archived.as_ref().map(Uuid::as_bytes)],
+            |r| Ok((Uuid::from_bytes(r.get(0)?), r.get(1)?)),
+        )?
         .collect::<Result<_, _>>()?)
 }
 
@@ -279,20 +304,7 @@ fn core_changes(
     }
     for row in rows {
         let kind = row["kind"].as_str().unwrap_or_default();
-        let doc = plan.document(row);
-        let target = match kind {
-            "object" => uuid(row, "object_id"),
-            "scope" => uuid(row, "scope_id"),
-            "chapter_placement" | "work_progress" | "chapter_note" => uuid(row, "chapter_id"),
-            "story" | "volume" | "chapter" | "asset" => uuid(row, "id"),
-            "provenance" => uuid(row, "dest_object_id"),
-            "scope_shared_ref" => uuid(row, "using_scope_id"),
-            _ if is_config_kind(kind) => plan.config_owner(row).map(|(_, id)| id),
-            _ => doc
-                .or_else(|| uuid(row, "story_id"))
-                .or_else(|| uuid(row, "asset_id")),
-        };
-        let Some(id) = target.map(owner) else {
+        let Some(id) = plan.row_item(row) else {
             continue;
         };
         if plan.is_purged_config_owner(row)
@@ -349,6 +361,8 @@ fn core_changes(
                 diff.offers = true;
                 diff.times = Some((local, incoming));
             }
+        } else if plan.bindings.covers(row) {
+            continue;
         } else if state == Match::New
             && let Some(d) = plan.missing_reused_revision_dependency(db, row)?
         {
@@ -437,7 +451,7 @@ impl PreviewRows<'_> {
                 && let Some(ctx) = uuid(row, "context_id")
                 && contexts.insert(ctx)
             {
-                for (rank, (id, no)) in chapter_order(db, ctx)?.into_iter().enumerate() {
+                for (rank, (id, no)) in chapter_order(db, ctx, None)?.into_iter().enumerate() {
                     order.entry(id).or_insert((rank, no));
                 }
             }
