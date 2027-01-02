@@ -1,0 +1,813 @@
+{
+  "steps": [
+    {
+      "command": "lib_chapter_create",
+      "req": {
+        "op_id": "@op1",
+        "story_id": "@story",
+        "context_id": null,
+        "volume_id": null
+      },
+      "save": {
+        "@c1": "chapter_id"
+      }
+    },
+    {
+      "command": "lib_chapter_update",
+      "req": {
+        "op_id": "@op2",
+        "story_id": "@story",
+        "chapter_id": "@c1",
+        "title": "Một"
+      }
+    },
+    {
+      "command": "lib_chapter_create",
+      "req": {
+        "op_id": "@op3",
+        "story_id": "@story",
+        "context_id": null,
+        "volume_id": null
+      },
+      "save": {
+        "@c2": "chapter_id"
+      }
+    },
+    {
+      "command": "lib_chapter_update",
+      "req": {
+        "op_id": "@op4",
+        "story_id": "@story",
+        "chapter_id": "@c2",
+        "title": "Hai"
+      }
+    },
+    {
+      "command": "wiki_profile_create",
+      "req": {
+        "op_id": "@op5",
+        "scope_id": "@story",
+        "title": "Lan",
+        "type_codes": [
+          "character"
+        ]
+      },
+      "save": {
+        "@lan": "profile_id"
+      }
+    },
+    {
+      "command": "wiki_profile_create",
+      "req": {
+        "op_id": "@op6",
+        "scope_id": "@story",
+        "title": "Mẹ",
+        "type_codes": [
+          "character"
+        ]
+      },
+      "save": {
+        "@me": "profile_id"
+      }
+    },
+    {
+      "command": "prop_create",
+      "req": {
+        "op_id": "@op7",
+        "context_id": "@context",
+        "question": "Ai làm vỡ chậu cây?",
+        "note": "Nhớ hỏi Mẹ",
+        "start": {
+          "before_story": false,
+          "chapter_id": "@c1",
+          "scene_id": null
+        },
+        "answers": [
+          {
+            "text": "Mèo",
+            "is_final": false
+          }
+        ],
+        "participants": [
+          {
+            "profile_id": "@lan",
+            "role": "witness"
+          }
+        ],
+        "first_turn": null
+      },
+      "save": {
+        "@p": "proposition_id"
+      }
+    },
+    {
+      "command": "prop_create",
+      "req": {
+        "op_id": "@op8",
+        "context_id": "@context",
+        "question": "ai làm  vỡ chậu cây",
+        "note": "Nhớ hỏi Mẹ",
+        "start": {
+          "before_story": false,
+          "chapter_id": "@c1",
+          "scene_id": null
+        },
+        "answers": [
+          {
+            "text": "Mèo",
+            "is_final": false
+          }
+        ],
+        "participants": [
+          {
+            "profile_id": "@lan",
+            "role": "witness"
+          }
+        ],
+        "first_turn": null
+      },
+      "error": "conflict.state"
+    },
+    {
+      "command": "prop_answer_add",
+      "req": {
+        "op_id": "@op9",
+        "context_id": "@context",
+        "proposition_id": "@p",
+        "text": "Dũng"
+      },
+      "save": {
+        "@a": "answer_id"
+      }
+    },
+    {
+      "command": "prop_answer_final_set",
+      "req": {
+        "op_id": "@op10",
+        "context_id": "@context",
+        "proposition_id": "@p",
+        "answer_ids": [
+          "@a"
+        ]
+      }
+    },
+    {
+      "command": "prop_turn_create",
+      "req": {
+        "op_id": "@op11",
+        "context_id": "@context",
+        "proposition_id": "@p",
+        "turn": {
+          "kind": "say",
+          "place": {
+            "before_story": false,
+            "chapter_id": "@c1",
+            "scene_id": null
+          },
+          "from": [
+            {
+              "profile_id": "@lan"
+            }
+          ],
+          "to": [
+            {
+              "subject": {
+                "profile_id": "@me"
+              },
+              "reaction": "believe"
+            }
+          ],
+          "answer": {
+            "answer_id": "@a",
+            "negated": false
+          },
+          "implication": null,
+          "quote": "Là Dũng đấy"
+        }
+      },
+      "save": {
+        "@t": "turn_id"
+      }
+    },
+    {
+      "command": "prop_list",
+      "req": {
+        "context_id": "@context"
+      },
+      "expect": {
+        "propositions": [
+          {
+            "proposition": {
+              "proposition_id": "@p",
+              "question": "Ai làm vỡ chậu cây?",
+              "note": "Nhớ hỏi Mẹ",
+              "closed": false
+            },
+            "turn_count": 1,
+            "chapter_ids": [
+              "@c1"
+            ],
+            "speakers": [
+              {
+                "profile_id": "@lan"
+              }
+            ],
+            "latest_turn": {
+              "turn_id": "@t",
+              "kind": "say"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "command": "prop_list",
+      "req": {
+        "context_id": "@context",
+        "standing": {
+          "subject": {
+            "profile_id": "@me"
+          },
+          "standing": "correct"
+        },
+        "at": {
+          "chapter_id": "@c1",
+          "scene_id": null
+        }
+      },
+      "expect": {
+        "propositions": [
+          {
+            "proposition": {
+              "proposition_id": "@p",
+              "question": "Ai làm vỡ chậu cây?",
+              "note": "Nhớ hỏi Mẹ",
+              "closed": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "command": "prop_list",
+      "req": {
+        "context_id": "@context",
+        "standing": {
+          "subject": {
+            "profile_id": "@me"
+          },
+          "standing": "wrong"
+        }
+      },
+      "expect": {
+        "propositions": []
+      }
+    },
+    {
+      "command": "prop_turn_list",
+      "req": {
+        "context_id": "@context",
+        "proposition_id": "@p"
+      },
+      "expect": {
+        "turns": [
+          {
+            "turn_id": "@t",
+            "kind": "say",
+            "quote": "Là Dũng đấy",
+            "answer": {
+              "answer_id": "@a",
+              "text": "Dũng",
+              "version": 1
+            },
+            "answer_negated": false,
+            "hidden": false,
+            "orphan_code": "none",
+            "orphan_hidden": false,
+            "sort": 1
+          }
+        ]
+      }
+    },
+    {
+      "command": "prop_table_get",
+      "req": {
+        "context_id": "@context",
+        "proposition_id": "@p"
+      },
+      "expect": {
+        "steps": [
+          {
+            "turn_id": "@t"
+          }
+        ]
+      }
+    },
+    {
+      "command": "prop_answer_remove",
+      "req": {
+        "op_id": "@op12",
+        "context_id": "@context",
+        "proposition_id": "@p",
+        "answer_id": "@a"
+      },
+      "error": "conflict.state"
+    },
+    {
+      "command": "prop_orphan_hidden_set",
+      "req": {
+        "op_id": "@op13",
+        "context_id": "@context",
+        "turn_id": "@t",
+        "hidden": true
+      },
+      "error": "input.invalid"
+    },
+    {
+      "command": "prop_turn_hidden_set",
+      "req": {
+        "op_id": "@op14",
+        "context_id": "@context",
+        "proposition_id": "@p",
+        "turn_id": "@t",
+        "hidden": true
+      }
+    },
+    {
+      "command": "prop_chapter_turns_count",
+      "req": {
+        "context_id": "@context",
+        "chapter_id": "@c1"
+      },
+      "expect": {
+        "turn_count": 1,
+        "review_count": 0
+      }
+    },
+    {
+      "command": "prop_turn_remove",
+      "req": {
+        "op_id": "@op15",
+        "context_id": "@context",
+        "proposition_id": "@p",
+        "turn_id": "@t"
+      },
+      "expect": {
+        "turn": {
+          "turn_id": "@t",
+          "hidden": true
+        }
+      },
+      "save": {
+        "@removed": "turn"
+      }
+    },
+    {
+      "command": "prop_turn_list",
+      "req": {
+        "context_id": "@context",
+        "proposition_id": "@p"
+      },
+      "expect": {
+        "turns": []
+      }
+    },
+    {
+      "command": "prop_turn_restore",
+      "req": {
+        "op_id": "@op16",
+        "context_id": "@context",
+        "proposition_id": "@p",
+        "turn": "@removed"
+      },
+      "expect": {
+        "turn_id": "@t"
+      }
+    },
+    {
+      "command": "prop_turn_list",
+      "req": {
+        "context_id": "@context",
+        "proposition_id": "@p"
+      },
+      "expect": {
+        "turns": [
+          {
+            "turn_id": "@t",
+            "kind": "say",
+            "quote": "Là Dũng đấy",
+            "answer": {
+              "answer_id": "@a",
+              "text": "Dũng",
+              "version": 1
+            },
+            "answer_negated": false,
+            "hidden": true
+          }
+        ]
+      }
+    },
+    {
+      "command": "prop_turn_hidden_set",
+      "req": {
+        "op_id": "@op17",
+        "context_id": "@context",
+        "proposition_id": "@p",
+        "turn_id": "@t",
+        "hidden": false
+      }
+    },
+    {
+      "command": "prop_chapter_turns_count",
+      "req": {
+        "context_id": "@context",
+        "chapter_id": "@c1"
+      },
+      "expect": {
+        "turn_count": 1,
+        "review_count": 1
+      }
+    },
+    {
+      "command": "prop_chapter_turns_count",
+      "req": {
+        "context_id": "@context"
+      },
+      "error": "input.invalid"
+    },
+    {
+      "command": "vault_archive",
+      "req": {
+        "op_id": "@op18",
+        "object_id": "@c1",
+        "undo_of_op_id": null,
+        "hide_turns": true
+      }
+    },
+    {
+      "command": "prop_turn_list",
+      "req": {
+        "context_id": "@context",
+        "proposition_id": "@p"
+      },
+      "expect": {
+        "turns": [
+          {
+            "turn_id": "@t",
+            "kind": "say",
+            "quote": "Là Dũng đấy",
+            "answer": {
+              "answer_id": "@a",
+              "text": "Dũng",
+              "version": 1
+            },
+            "answer_negated": false,
+            "orphan_code": "chapter_archived",
+            "orphan_hidden": true
+          }
+        ]
+      }
+    },
+    {
+      "command": "prop_list",
+      "req": {
+        "context_id": "@context"
+      },
+      "expect": {
+        "propositions": [
+          {
+            "proposition": {
+              "proposition_id": "@p",
+              "question": "Ai làm vỡ chậu cây?",
+              "note": "Nhớ hỏi Mẹ",
+              "closed": false
+            },
+            "turn_count": 0,
+            "chapter_ids": [],
+            "latest_turn": null
+          }
+        ]
+      }
+    },
+    {
+      "command": "prop_orphan_hidden_set",
+      "req": {
+        "op_id": "@op19",
+        "context_id": "@context",
+        "turn_id": "@t",
+        "hidden": false
+      },
+      "expect": {
+        "turn_id": "@t"
+      }
+    },
+    {
+      "command": "prop_turn_update",
+      "req": {
+        "op_id": "@op20",
+        "context_id": "@context",
+        "proposition_id": "@p",
+        "turn_id": "@t",
+        "turn": {
+          "kind": "say",
+          "place": {
+            "before_story": false,
+            "chapter_id": "@c2",
+            "scene_id": null
+          },
+          "from": [
+            {
+              "profile_id": "@lan"
+            }
+          ],
+          "to": [
+            {
+              "subject": {
+                "profile_id": "@me"
+              },
+              "reaction": "believe"
+            }
+          ],
+          "answer": {
+            "answer_id": "@a",
+            "negated": false
+          },
+          "implication": null,
+          "quote": "Là Dũng đấy"
+        }
+      },
+      "expect": {
+        "turn_id": "@t"
+      }
+    },
+    {
+      "command": "prop_turn_list",
+      "req": {
+        "context_id": "@context",
+        "proposition_id": "@p"
+      },
+      "expect": {
+        "turns": [
+          {
+            "turn_id": "@t",
+            "kind": "say",
+            "quote": "Là Dũng đấy",
+            "answer": {
+              "answer_id": "@a",
+              "text": "Dũng",
+              "version": 1
+            },
+            "answer_negated": false,
+            "orphan_code": "none",
+            "place": {
+              "before_story": false,
+              "chapter_id": "@c2",
+              "scene_id": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "command": "vault_restore",
+      "req": {
+        "op_id": "@op21",
+        "object_id": "@c1",
+        "outside_volume": false
+      }
+    },
+    {
+      "command": "prop_turn_update",
+      "req": {
+        "op_id": "@op22",
+        "context_id": "@context",
+        "proposition_id": "@p",
+        "turn_id": "@t",
+        "turn": {
+          "kind": "say",
+          "place": {
+            "before_story": false,
+            "chapter_id": "@c1",
+            "scene_id": null
+          },
+          "from": [
+            {
+              "profile_id": "@lan"
+            }
+          ],
+          "to": [
+            {
+              "subject": {
+                "profile_id": "@me"
+              },
+              "reaction": "believe"
+            }
+          ],
+          "answer": {
+            "answer_id": "@a",
+            "negated": false
+          },
+          "implication": null,
+          "quote": "Là Dũng đấy",
+          "sort": 1
+        }
+      }
+    },
+    {
+      "command": "prop_turn_list",
+      "req": {
+        "context_id": "@context",
+        "proposition_id": "@p"
+      },
+      "expect": {
+        "turns": [
+          {
+            "turn_id": "@t",
+            "kind": "say",
+            "quote": "Là Dũng đấy",
+            "answer": {
+              "answer_id": "@a",
+              "text": "Dũng",
+              "version": 1
+            },
+            "answer_negated": false,
+            "sort": 1,
+            "orphan_code": "none"
+          }
+        ]
+      }
+    },
+    {
+      "command": "prop_close",
+      "req": {
+        "op_id": "@op23",
+        "context_id": "@context",
+        "proposition_id": "@p",
+        "at": {
+          "chapter_id": "@c2",
+          "scene_id": null
+        },
+        "kind": "left_open",
+        "options": {
+          "count_reader": true,
+          "count_lucky": true
+        }
+      },
+      "expect": {
+        "current": {
+          "placed": {
+            "chapter_id": "@c2",
+            "scene_id": null,
+            "kind": "left_open",
+            "final_answer_ids": [
+              "@a"
+            ]
+          }
+        }
+      },
+      "save": {
+        "@closed": "current"
+      }
+    },
+    {
+      "command": "prop_closing_get",
+      "req": {
+        "context_id": "@context",
+        "proposition_id": "@p"
+      },
+      "expect": {
+        "closing": {
+          "ignored_turn_ids": [],
+          "reopen": []
+        }
+      }
+    },
+    {
+      "command": "prop_answer_final_set",
+      "req": {
+        "op_id": "@op24",
+        "context_id": "@context",
+        "proposition_id": "@p",
+        "answer_ids": []
+      }
+    },
+    {
+      "command": "prop_closing_get",
+      "req": {
+        "context_id": "@context",
+        "proposition_id": "@p"
+      },
+      "expect": {
+        "closing": {
+          "reopen": [
+            "final_changed"
+          ]
+        }
+      }
+    },
+    {
+      "command": "prop_reopen",
+      "req": {
+        "op_id": "@op25",
+        "context_id": "@context",
+        "proposition_id": "@p"
+      },
+      "expect": {
+        "current": null
+      }
+    },
+    {
+      "command": "prop_closing_restore",
+      "req": {
+        "op_id": "@op26",
+        "context_id": "@context",
+        "proposition_id": "@p",
+        "previous": "@closed",
+        "seen": null
+      },
+      "expect": {
+        "current": "@closed"
+      }
+    },
+    {
+      "command": "prop_note_set",
+      "req": {
+        "op_id": "@op27",
+        "context_id": "@context",
+        "proposition_id": "@p",
+        "note": ""
+      }
+    },
+    {
+      "command": "prop_get",
+      "req": {
+        "context_id": "@context",
+        "proposition_id": "@p"
+      },
+      "expect": {
+        "proposition": {
+          "note": "",
+          "closed": true
+        }
+      }
+    },
+    {
+      "command": "prop_archive",
+      "req": {
+        "op_id": "@op28",
+        "context_id": "@context",
+        "proposition_id": "@p"
+      }
+    },
+    {
+      "command": "prop_list",
+      "req": {
+        "context_id": "@context"
+      },
+      "expect": {
+        "propositions": []
+      }
+    },
+    {
+      "command": "vault_archive_list",
+      "req": {
+        "scope_id": "@story",
+        "item_kinds": null,
+        "after": null,
+        "limit": 50
+      },
+      "expect": {
+        "items": [
+          {
+            "object_id": "@p",
+            "item_kind": "prop_proposition",
+            "title": "Ai làm vỡ chậu cây?"
+          }
+        ]
+      }
+    },
+    {
+      "command": "prop_restore",
+      "req": {
+        "op_id": "@op29",
+        "context_id": "@context",
+        "proposition_id": "@p"
+      }
+    },
+    {
+      "command": "prop_list",
+      "req": {
+        "context_id": "@context"
+      },
+      "expect": {
+        "propositions": [
+          {
+            "proposition": {
+              "proposition_id": "@p"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

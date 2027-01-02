@@ -19,7 +19,11 @@ use lilikan_core::{
             package::{ExternalEndpoint, PackageScope},
             storage::Vault,
         },
-        n2_library::{LibShelfListReq, lib_shelf_list},
+        n2_library::{
+            self, FileImportDestination, FileImportPreview, FileImportPreviewReq, FileImportSplit,
+            LibShelfListReq, VaultFileImportDiscardReq, VaultFileImportDiscardRes,
+            VaultFileImportReq, lib_shelf_list,
+        },
     },
 };
 use serde::{Deserialize, Serialize};
@@ -29,7 +33,8 @@ use uuid::Uuid;
 
 use crate::{
     jobs::JobSubmission,
-    state::AppState,
+    module_hooks::{NARRATIVE, VOLUME},
+    state::{AppState, utc_now_ms},
     vault::{fill_wiki_defaults, package_scope::VaultPackageScope, recheck_stories},
 };
 
@@ -400,7 +405,7 @@ fn found_packages(found: FoundPackages) -> Result<VaultImportPreviewRes, AppErro
 fn unicode_path(path: &Path) -> Result<String, AppError> {
     path.to_str()
         .map(str::to_owned)
-        .ok_or_else(|| AppError::new("input.invalid").with_detail("Package path is not Unicode"))
+        .ok_or_else(|| AppError::new("input.invalid").with_detail("Path is not Unicode"))
 }
 
 /// Kiểm nguồn và đối chiếu mà không dựng vùng tạm hoặc thay đổi kho.
@@ -531,15 +536,18 @@ pub(crate) fn vault_import(
             let (_, codecs) = crate::backup::package_codecs()?;
             let staged =
                 import::stage_import_package_with_cancel(&vault, &source, job_id, &codecs, cancel)?;
-            let known = shelf_stories(&vault)?;
-            let result =
-                import::vault_import_with_cancel(&vault, staged, &codecs, &request, cancel)?;
+            // Neo của gói và của máy đi theo Chương nhận từ gói đúng như khi lưu.
+            let hooks = crate::state::anchor_hooks();
+            let hooks: Vec<_> = hooks.iter().map(AsRef::as_ref).collect();
+            let result = import::vault_import_with_anchors(
+                &vault, staged, &codecs, &request, &hooks, cancel,
+            )?;
             // Bù trước khi việc báo xong, để Truyện nhập từ bản cũ đủ mặc định ngay.
             fill_wiki_defaults(&vault);
             if let Ok(shelf) = shelf_stories(&vault) {
                 recheck_stories(
                     &vault,
-                    &imported_stories(&known, shelf, result.scope, &request),
+                    &imported_stories(shelf, result.scope, result.target_scope_id),
                 );
             }
             let mut status = result.status;
@@ -559,6 +567,110 @@ pub(crate) fn vault_import(
     Ok(VaultImportRes(JobSubmission::Accepted { job_id }))
 }
 
+#[derive(Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultFileImportPreviewReq {
+    #[serde(rename = "op_id")]
+    _op_id: OpId,
+    /// Có đường dẫn thì đọc đúng các tệp đó, không mở hộp chọn.
+    paths: Option<Vec<String>>,
+    /// Trống thì dùng cách tách gợi ý.
+    split: Option<FileImportSplit>,
+    /// Trống thì dùng lựa chọn gợi ý.
+    drop_blank_paragraphs: Option<bool>,
+    #[serde(default)]
+    skip_volumes: bool,
+    /// Trống khi tác giả chưa chọn nơi nhận.
+    destination: Option<FileImportDestination>,
+}
+
+#[derive(Serialize)]
+#[serde(tag = "status", rename_all = "snake_case")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) enum VaultFileImportPreviewRes {
+    Ready(Box<FileImportPreview>),
+    Cancelled,
+}
+
+/// Đọc và tách các tệp bản thảo, không ghi gì vào kho.
+#[tauri::command(async)]
+pub(crate) fn vault_file_import_preview(
+    state: State<'_, AppState>,
+    req: VaultFileImportPreviewReq,
+) -> Result<VaultFileImportPreviewRes, AppError> {
+    let paths = match req.paths {
+        Some(paths) => paths,
+        None => {
+            let Some(files) = state.pick_manuscripts() else {
+                return Ok(VaultFileImportPreviewRes::Cancelled);
+            };
+            files
+                .iter()
+                .map(|file| unicode_path(file))
+                .collect::<Result<_, _>>()?
+        }
+    };
+    let request = FileImportPreviewReq {
+        paths,
+        split: req.split,
+        drop_blank_paragraphs: req.drop_blank_paragraphs,
+        skip_volumes: req.skip_volumes,
+        destination: req.destination,
+    };
+    let preview = n2_library::vault_file_import_preview(&state.session()?.vault, &request)?;
+    Ok(VaultFileImportPreviewRes::Ready(Box::new(preview)))
+}
+
+#[derive(Serialize)]
+#[serde(transparent)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultFileImportRes(JobSubmission);
+
+/// Nhập các tệp đã xem trước ở luồng nền, dùng cùng ID việc khi gửi lại.
+#[tauri::command(async)]
+pub(crate) fn vault_file_import(
+    state: State<'_, AppState>,
+    req: VaultFileImportReq,
+) -> Result<VaultFileImportRes, AppError> {
+    let job_id = req.op_id.0;
+    let session = state.session()?;
+    let vault = session.vault.clone();
+    let identity = json!(["vault_file_import", session.vault_id, req]);
+    state.jobs.start(
+        job_id,
+        identity,
+        Some(vault.clone()),
+        true,
+        || Ok(()),
+        move |cancel| {
+            let status = n2_library::vault_file_import(&vault, &req, cancel, utc_now_ms()?)?;
+            // Bù trước khi việc báo xong, để Truyện mới đủ mặc định ngay.
+            fill_wiki_defaults(&vault);
+            let story = status.receipt.as_ref().and_then(|receipt| {
+                serde_json::from_value::<StoryId>(receipt["story_id"].clone()).ok()
+            });
+            recheck_stories(&vault, story.as_slice());
+            Ok(status)
+        },
+    )?;
+    Ok(VaultFileImportRes(JobSubmission::Accepted { job_id }))
+}
+
+/// Đưa mọi mục của một lượt nhập tệp vào Lưu trữ trong một lượt.
+#[tauri::command(async)]
+pub(crate) fn vault_file_import_discard(
+    state: State<'_, AppState>,
+    req: VaultFileImportDiscardReq,
+) -> Result<VaultFileImportDiscardRes, AppError> {
+    n2_library::vault_file_import_discard(
+        &state.session()?.editor,
+        req,
+        utc_now_ms()?,
+        VOLUME,
+        NARRATIVE,
+    )
+}
+
 /// Truyện đang trên Kệ.
 fn shelf_stories(vault: &Vault) -> Result<Vec<StoryId>, AppError> {
     let everything = LibShelfListReq {
@@ -575,26 +687,20 @@ fn shelf_stories(vault: &Vault) -> Result<Vec<StoryId>, AppError> {
         .collect())
 }
 
-/// Truyện mà lượt nhập vừa ghi: Truyện của gói, trừ khi tác giả chọn sao chép, và Truyện mới có
-/// trên Kệ. Gói cả Thư viện chỉ nhập được vào đúng kho của nó nên lấy mọi Truyện.
+/// Truyện mà lượt nhập vừa ghi: đúng Truyện đích lõi trả, kể cả bản sao. Gói cả Thư viện chỉ nhập
+/// được vào đúng kho của nó nên lấy mọi Truyện.
 pub(crate) fn imported_stories(
-    known: &[StoryId],
     shelf: Vec<StoryId>,
     scope: PackageScope,
-    request: &ImportRequest,
+    target: Option<Uuid>,
 ) -> Vec<StoryId> {
-    let merged = match scope {
-        PackageScope::Library => return shelf,
-        PackageScope::Story(id)
-            if !matches!(request.decisions.get(&id), Some(ImportDecision::Copy)) =>
-        {
-            Some(StoryId(id))
-        }
-        _ => None,
-    };
+    if scope == PackageScope::Library {
+        return shelf;
+    }
+    // Đích của bản thảo rời là Thư viện, không phải Truyện trên Kệ.
     shelf
         .into_iter()
-        .filter(|story| merged == Some(*story) || !known.contains(story))
+        .filter(|story| Some(story.0) == target)
         .collect()
 }
 

@@ -39,6 +39,7 @@ fn uses(text_links: u32, attribute_refs: u32) -> MovedUses {
     MovedUses {
         text_links,
         attribute_refs,
+        skill_nodes: 0,
     }
 }
 
@@ -52,7 +53,7 @@ impl Case {
     }
 
     fn take_over_as(&self, op: OpId, shared: Uuid) -> Result<CopyReport, AppError> {
-        copy_and_take_over(&self.vault, op, shared, self.story, 20)
+        copy_and_take_over(&self.vault, op, shared, self.story, 20, &[])
     }
 
     fn plain_copy(&self, shared: Uuid) -> CopyReport {
@@ -64,11 +65,11 @@ impl Case {
     }
 
     fn undo_as(&self, op: OpId, own: Uuid) -> Result<(), AppError> {
-        undo_take_over(&self.vault, op, OpId(own), 30, &[])
+        undo_take_over(&self.vault, op, OpId(own), 30, &[], &[])
     }
 
     fn preview(&self, shared: Uuid) -> MovedUses {
-        preview_take_over(&self.vault, shared, self.story).unwrap()
+        preview_take_over(&self.vault, shared, self.story, &[]).unwrap()
     }
 
     /// Mọi hàng của câu hỏi, đủ kiểu và giá trị từng ô.
@@ -293,6 +294,7 @@ fn every_place_of_the_story_moves_to_its_own_copy() {
             profile_id: shared,
             story_id: case.story,
         },
+        &[],
     )
     .unwrap();
     assert_eq!((res.text_links, res.attribute_refs), (42, 0));
@@ -668,7 +670,7 @@ fn resending_the_copy_reports_a_replay() {
             story_id: case.story,
             take_over,
         };
-        wiki_profile_copy(&case.vault, req, 20)
+        wiki_profile_copy(&case.vault, req, 20, &[])
     };
     let first = send(Some(true)).unwrap();
     let moved = first.moved.unwrap();
@@ -722,7 +724,7 @@ fn only_a_usable_library_profile_can_be_taken_over() {
     let attempt = |case: &Case, id| {
         (
             case.take_over_as(OpId::new(), id).map(drop),
-            preview_take_over(&case.vault, id, case.story).map(drop),
+            preview_take_over(&case.vault, id, case.story, &[]).map(drop),
         )
     };
     let before = case.everything();

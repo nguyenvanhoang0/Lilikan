@@ -47,6 +47,15 @@ pub(super) fn verify_link(
     if actual == (Some(anchor.into_bytes()), Some(binding)) {
         return Ok(());
     }
+    // Giữ Doc của máy thì cảnh vừa nhận theo lần gắn hiện hành còn sống của máy (P-A86).
+    if !history
+        && let (Some(local), Some(number)) = actual
+        && local == anchor.into_bytes()
+        && load::current_live_binding(db, anchor, id(p, &format!("{role}_doc_id"))?)?
+            == Some(number)
+    {
+        return Ok(());
+    }
     // So lượt cũ chấp nhận dấu vết đã xử lý. Sau khi vừa nạp một cặp
     // bị xóa vì mất neo, việc của lần mất mới phải đang mở.
     if actual.0.is_none() {

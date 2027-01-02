@@ -1,10 +1,10 @@
-// Tab Mệnh đề trên dữ liệu mẫu (phiếu P-E21). Phiếu nối lệnh P-E42 chuyển sang `register.ts`.
+// Tab Mệnh đề trên dữ liệu mẫu (phiếu P-E21). Màn trên kho thật ở `register.ts`.
 import type { FeatureView } from "../../shell/registry";
 import PropositionsSample from "./PropositionsSample.svelte";
 
 export default [
   {
-    id: "propositions",
+    id: "propositions-sample",
     place: "tab",
     titleKey: "propositions.title",
     order: 74,

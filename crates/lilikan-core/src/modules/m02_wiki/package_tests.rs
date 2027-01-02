@@ -846,9 +846,11 @@ fn import_remaps_occupied_option_id_once_and_replays() {
     let base_path = source.capture(story, &WikiCodec);
     let target = Fixture::restore(&base_path, &WikiCodec).unwrap();
     let existing = Uuid::from_u128(67);
+    // ID bị chiếm ở trường của phạm vi khác. Cùng ID ở cùng trường là cùng lựa chọn (P-G46 ca 8).
+    let library = target.library();
     target.write(|tx| {
-        profile(tx, story, existing, "Hồ sơ đích")?;
-        blood_group(tx, story, existing, SOURCE_OPTION, "AB")
+        profile(tx, library, existing, "Hồ sơ đích")?;
+        blood_group(tx, library, existing, SOURCE_OPTION, "AB")
     });
     source.write(|tx| {
         profile(tx, story, H, "Hạnh")?;

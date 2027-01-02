@@ -7,6 +7,7 @@ mod package_archive;
 mod snapshot;
 mod tree;
 
+pub(super) use naming::{ExportGroup, read_prefix};
 pub use package_archive::{PackageExport, PackageExportRequest, temporary_name};
 
 use std::{

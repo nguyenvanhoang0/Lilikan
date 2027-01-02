@@ -14,6 +14,7 @@ const destinations = new Map([
   ["doc", "review_queue.action.doc"],
   ["chapter", "review_queue.action.chapter"],
   ["volume", "review_queue.action.volume"],
+  ["prop_proposition", "review_queue.action.proposition"],
 ]);
 export function present(
   row: LibReviewItem,

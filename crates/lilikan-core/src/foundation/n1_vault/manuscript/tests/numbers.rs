@@ -91,6 +91,29 @@ fn reports_repeated_and_skipped_numbers() {
     assert_eq!(back.jumps, [jump(1, 3, 5), jump(2, 5, 4)]);
 }
 
+// Nghiệm thu P-G35, ca 7c: Chương gộp «1-2» mở đầu, nhảy tới, hay trùng một phần.
+#[test]
+fn counts_joined_numbers_as_a_range() {
+    let jump = |chapter, from, to| NumberJump { chapter, from, to };
+    let numbers = |heads: &[&str]| read(heads).numbers.remove(0);
+    let opening = numbers(&["Chương 1-2", "Chương 3", "Chương 60"]);
+    assert_eq!((opening.first, opening.last), (1, 60));
+    assert_eq!(
+        (opening.repeated, opening.jumps),
+        (vec![], vec![jump(2, 3, 60)])
+    );
+    let skipped = numbers(&["Chương 2", "Chương 5-6", "Chương 7"]);
+    assert_eq!((skipped.first, skipped.last), (2, 7));
+    assert_eq!(skipped.jumps, [jump(1, 2, 5)]);
+    let repeated = numbers(&["Chương 5-6", "Chương 6", "Chương 7"]);
+    assert_eq!((repeated.repeated, repeated.jumps), (vec![1], vec![]));
+    let overlapping = numbers(&["Chương 5", "Chương 5-6", "Chương 7", "Chương 6"]);
+    assert_eq!(
+        (overlapping.repeated, overlapping.jumps),
+        (vec![1, 3], vec![])
+    );
+}
+
 // Nghiệm thu P-G67, ca 2c: Quyển nào cũng đánh từ Chương 1 thì không phải số trùng.
 #[test]
 fn counts_numbers_in_each_volume() {
@@ -279,7 +302,11 @@ fn reads_exported_files_back_unnamed() {
         ("001 Bến", false),
         ("Chương 001-Bến", false),
     ] {
-        assert_eq!(super::super::cut::is_exported(stem), exported, "{stem}");
+        assert_eq!(
+            crate::foundation::n1_vault::export::read_prefix(stem).is_some(),
+            exported,
+            "{stem}"
+        );
     }
 }
 
@@ -399,13 +426,17 @@ fn says_when_the_prefix_finds_nothing() {
     let files = [file(), file()];
     assert!(split_files_by(&files, none).unwrap().chapters.is_empty());
     // Lượt có tệp khớp: tệp không khớp vẫn là một Chương, tệp một dòng khớp lấy tên ở dòng đó.
+    // Không có dòng tên thì lấy tên tệp (P-G35).
     let files = [
         text_file("a1", &format!("1. Lũ\n\n{BODY}\n\n2. Hạn\n\n{BODY}\n")),
         text_file("a2", &format!("3. Gió\n\n{BODY}\n")),
         text_file("a3", BODY),
     ];
     let split = split_files_by(&files, SplitBy::LinePrefix("1.".into())).unwrap();
-    assert_eq!(titles(&split), [Some("Lũ"), Some("Hạn"), Some("Gió"), None]);
+    assert_eq!(
+        titles(&split),
+        [Some("Lũ"), Some("Hạn"), Some("Gió"), Some("a3")]
+    );
     assert_eq!(split.volumes.len(), 0);
 }
 

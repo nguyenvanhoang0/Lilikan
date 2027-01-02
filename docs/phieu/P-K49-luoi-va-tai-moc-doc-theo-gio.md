@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-02 08:39 (UTC+07:00)
 - **Ảnh hưởng đến** Lưới Wiki × Timeline, khung Tại mốc, hồ sơ ở khung bên.
-- **Bản sửa của** Không có. [đối chiếu mục đích 2/1 8:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0816-du-kien-theo-moc.md), MD-414.
+- **Bản sửa của** Không có. [đối chiếu mục đích 2/1 8:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0816-du-kien-theo-moc.md), MD-414. TL sửa 2/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0930.md).
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-K01](P-K01-du-kien-theo-moc-the-gioi.md), [P-E44](P-E44-noi-wiki-x-timeline.md), [P-F36](P-F36-ho-so-hien-gia-tri-tai-chuong-dang-viet.md); **Mở khóa** —
@@ -24,8 +24,9 @@ Chương 4 là hồi tưởng, «nhà ngoại» ghi từ Chương 4. Xem tại C
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | Ca ở Mục tiêu, ở khung Tại mốc | «Từ Chương 1 · đọc theo giờ xảy ra»; không ghi «đến trước Chương 4» |
-| 2 | Cột của Chương hồi tưởng ở lưới | có dấu riêng như A5, chú giải «hồi tưởng, đọc theo giờ» |
+| 1 | Ca ở Mục tiêu, ở khung Tại mốc | «Từ Chương 1 · đọc theo giờ xảy ra»; không ghi «đến trước Chương 4». Câu này chỉ hiện khi có bản ghi nhường chỗ vì so theo giờ |
+| 2 | Cột của Chương hồi tưởng; của Chương trộn | dấu riêng theo `is_flashback`, `has_flashback` của [P-K01](P-K01-du-kien-theo-moc-the-gioi.md), chú giải «hồi tưởng, đọc theo giờ» |
+| 2b | Truyện đủ giờ, không có hồi tưởng | không dấu nào |
 | 3 | Hộp Sửa của bản ghi có chỗ hết do app tự đặt | nói rõ «chỗ hết này do Lilikan đặt khi bạn ghi điều kế tiếp; đọc theo giờ thì không dùng tới» |
 | 4 | Trường đọc theo số Chương vì thiếu giờ | dấu «chưa có giờ, đọc theo thứ tự Chương», cùng câu với [P-F36](P-F36-ho-so-hien-gia-tri-tai-chuong-dang-viet.md) |
 | 5 | Truyện chưa cảnh nào có giờ; tắt Thời gian thế giới | y như trước phiếu này, không dấu nào |

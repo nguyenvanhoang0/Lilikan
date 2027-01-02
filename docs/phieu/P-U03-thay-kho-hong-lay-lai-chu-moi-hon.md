@@ -24,7 +24,7 @@
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/export/files.rs` | dòng 43–65 | 43–65 | 69 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/storage/probe.rs` | dòng 199–215 | 199–215 | 54 |
 | 11 | `src-tauri/src/vault/restore.rs` | dòng 590–620 | 590–620 | 86 |
-| 12 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 1–12 | 1–12 | 33 |
+| 12 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 1–12 | 1–12 | 35 |
 
 ## Mục tiêu
 

@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-C35-tim-tu-hay-gap-tren-kho-lon.md` | dòng 28–91 | 28–91 | 1.063 |
 | 2 | `app/src/lib/features/search/results.ts` | dòng 1–273 | 1–273 | 1.008 |
-| 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 75–76 | 75–76 | 74 |
+| 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 75–76 | 75–76 | 68 |
 | 4 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 60–110 | 60–110 | 249 |
 | 5 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 185–240 | 185–240 | 237 |
 | 6 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 95–160 | 95–160 | 293 |
