@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-02 03:33 (UTC+07:00)
 - **Ảnh hưởng đến** Nhập gói.
-- **Bản sửa của** Không có. Câu hỏi của người làm ở [#1914](https://github.com/nguyenvanhoang0/Lilikan/pull/1914) (câu 4) và [#1903](https://github.com/nguyenvanhoang0/Lilikan/pull/1903) (câu 2). TL sửa 1/1 theo mô phỏng [#1950](https://github.com/nguyenvanhoang0/Lilikan/pull/1950). TL sửa 1/1 theo mô phỏng [#1956](https://github.com/nguyenvanhoang0/Lilikan/pull/1956). TL sửa 2/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0430.md). TL sửa 31/12 theo mô phỏng [#1956](https://github.com/nguyenvanhoang0/Lilikan/pull/1956). TL sửa 2/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0630.md).
+- **Bản sửa của** Không có. Câu hỏi của người làm ở [#1914](https://github.com/nguyenvanhoang0/Lilikan/pull/1914) (câu 4) và [#1903](https://github.com/nguyenvanhoang0/Lilikan/pull/1903) (câu 2). TL sửa 1/1 theo mô phỏng [#1950](https://github.com/nguyenvanhoang0/Lilikan/pull/1950). TL sửa 1/1 theo mô phỏng [#1956](https://github.com/nguyenvanhoang0/Lilikan/pull/1956). TL sửa 2/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0430.md). TL sửa 31/12 theo mô phỏng [#1956](https://github.com/nguyenvanhoang0/Lilikan/pull/1956). TL sửa 2/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0630.md). Hàng 8i của P-F77, câu cho TL ở [#2005](https://github.com/nguyenvanhoang0/Lilikan/pull/2005).
 
 - **Làn** A · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1956 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md) đã gộp #1903) ([P-A86](P-A86-lay-ban-goi-mang-neo-theo.md) đã gộp #1914); **Mở khóa** —
@@ -41,6 +41,7 @@ Hai máy có cùng Chương 12, cùng chữ, cùng tên đã nối. Nhập gói 
 | 3 | Loại cảnh của Timeline (`tl_scene_type`) khi Truyện hay Thư viện chứa nó được **Lấy**, nhập lần hai | — | «đã có sẵn»; nay lần nào cũng ghi «đã lấy» |
 | 4 | Loại cảnh cùng mã mà khác tên hay màu, kể cả loại có sẵn | — | như nay: báo khác để tác giả chọn, không âm thầm đè tên đã đổi. Loại cảnh chỉ có khóa (phạm vi, mã), không có luật ba bậc |
 | 5 | Ngắt sau một lô rồi chạy tiếp; gói cũ trước phiếu này | giữa hai lô | biên nhận đúng như lượt chạy liền; nhập được |
+| 6 | Lượt duyệt của một Chương trỏ tới mốc không có trong gói nên đã bị bỏ lúc nhập; nhập lại gói đó | — | «giống nhau»: mốc không có ở cả hai nơi và máy chưa có lượt duyệt của Chương đó. N1 đưa danh sách mốc của gói vào `ImportCompareContext` |
 
 ## Phạm vi sửa
 
