@@ -326,7 +326,7 @@ test("F38-8b stays with the text when it cannot be saved", async ({ page }) => {
   }
   expect(await sent(page, "ideaDraftCreate")).toHaveLength(0);
   expect(await sent(page, "ideaCopy")).toHaveLength(0);
-  expect(page.url()).toContain("#/p/ideas");
+  expect(page.url()).toContain("#/library?tab=ideas");
 });
 
 // Ca 10, 11, 13: ý của Truyện sao chép được về Thư viện, mở từ ⋯; không dùng chung được.
@@ -368,6 +368,13 @@ test("F38-12 copies to the library when the vault has one story", async ({
 }) => {
   await start(page);
   await capture(page, STORY.title);
+  // Ý tưởng mở trong Thư viện nên Kệ cũng được vẽ: kho giả trả đủ số liệu của thẻ.
+  const card = {
+    ...STORY,
+    volume_count: 1,
+    chapter_count: 1,
+    last_edited: { utc_ms: 0, chapter: null },
+  };
   await page.addInitScript(
     (stories) => {
       for (let index = 0; index < 4; index += 1)
@@ -376,7 +383,7 @@ test("F38-12 copies to the library when the vault has one story", async ({
           patch: { stories, total_stories: 1 },
         });
     },
-    [STORY],
+    [card],
   );
   await page.reload();
   await button(page, "Mở ý").click();
