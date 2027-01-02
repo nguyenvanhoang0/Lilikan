@@ -106,6 +106,20 @@ impl WikiProvider<Transaction<'_>> for Fixture {
     ) -> Result<AttributeDefinitionsResult, AppError> {
         unreachable!()
     }
+    fn many_value_codes(
+        &self,
+        _: &Transaction,
+        _: ManyValueCodesRequest,
+    ) -> Result<Vec<String>, AppError> {
+        unreachable!()
+    }
+    fn base_values(
+        &self,
+        _: &Transaction,
+        _: BaseValuesRequest,
+    ) -> Result<Vec<BaseValue>, AppError> {
+        unreachable!()
+    }
 }
 impl TimelineProvider<Transaction<'_>> for Fixture {
     fn scene_get(&self, _: &Transaction, r: SceneGetRequest) -> Result<SceneGetResult, AppError> {

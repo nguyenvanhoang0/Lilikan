@@ -24,7 +24,7 @@ fn one(fact: Uuid, state: &str, reason: &str) -> Work {
     vec![(fact, state.into(), reason.into())]
 }
 fn recheck(tx: &Transaction, f: &Fixture) {
-    FactsShift(f).recalculate(tx, f.context, 20).unwrap()
+    FactsShift(f, f).recalculate(tx, f.context, 20).unwrap()
 }
 fn set_state(tx: &Transaction, state: &str) {
     tx.execute("UPDATE review_queue SET state=?", [state])

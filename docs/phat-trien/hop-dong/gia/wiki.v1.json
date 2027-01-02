@@ -1,7 +1,7 @@
 {
  "hop_dong": "wiki",
  "phien_ban": 1,
- "nguon": "sqlite/du_lieu_mau/workspace.sql, rồi sqlite/du_lieu_mau/wiki_truong.sql",
+ "nguon": "sqlite/du_lieu_mau/workspace.sql, rồi sqlite/du_lieu_mau/wiki_truong.sql, rồi sqlite/du_lieu_mau/moc_nhieu_canh.sql",
  "ca": [
   {
    "phuong_thuc": "profile_get",
@@ -424,6 +424,59 @@
      "age"
     ]
    }
+  },
+  {
+   "phuong_thuc": "many_value_codes",
+   "tham_so": {
+    "scope_id": "00000000-0000-0000-0000-000000000500",
+    "codes": [
+     "hand",
+     "carried",
+     "unknown",
+     "carried"
+    ]
+   },
+   "ket_qua": [
+    "carried"
+   ]
+  },
+  {
+   "phuong_thuc": "many_value_codes",
+   "tham_so": {
+    "scope_id": "00000000-0000-0000-0000-000000000010",
+    "codes": [
+     "role",
+     "carried"
+    ]
+   },
+   "ket_qua": []
+  },
+  {
+   "phuong_thuc": "base_values",
+   "tham_so": {
+    "profile_ids": [
+     "00000000-0000-0000-0000-000000000520",
+     "00000000-0000-0000-0000-000000000021",
+     "00000000-0000-0000-0000-000000000022"
+    ],
+    "codes": [
+     "role",
+     "carried",
+     "hand"
+    ]
+   },
+   "ket_qua": [
+    {
+     "profile_id": "00000000-0000-0000-0000-000000000021",
+     "attribute_code": "role",
+     "value": "nhân vật chính"
+    },
+    {
+     "profile_id": "00000000-0000-0000-0000-000000000520",
+     "attribute_code": "carried",
+     "value": "con dao, đèn bão"
+    }
+   ]
   }
  ]
 }

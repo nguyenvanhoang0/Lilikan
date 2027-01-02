@@ -22,6 +22,20 @@ impl WikiProvider<Connection> for Wiki {
     ) -> Result<AttributeDefinitionsResult, AppError> {
         unreachable!()
     }
+    fn many_value_codes(
+        &self,
+        _: &Connection,
+        _: ManyValueCodesRequest,
+    ) -> Result<Vec<String>, AppError> {
+        unreachable!()
+    }
+    fn base_values(
+        &self,
+        _: &Connection,
+        _: BaseValuesRequest,
+    ) -> Result<Vec<BaseValue>, AppError> {
+        unreachable!()
+    }
     fn linked_profiles(
         &self,
         _: &Connection,

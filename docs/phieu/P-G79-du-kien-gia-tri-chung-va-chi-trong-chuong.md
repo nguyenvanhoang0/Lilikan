@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Dữ kiện theo mốc, hồ sơ, Wiki × Timeline.
 - **Bản sửa của** Không có. MD-334, MD-336 ở [đối chiếu mục đích 1/1 6:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0616-du-kien-theo-moc.md); mục 1 của [kiểm định mã nguồn 1/1 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0548.md). Gom một phiếu vì cùng sửa `m07_facts/` và đều cần trước [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md). TL sửa 31/12 theo mô phỏng [#1793](https://github.com/nguyenvanhoang0/Lilikan/pull/1793). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md). TL sửa 31/12 theo mô phỏng [#1799](https://github.com/nguyenvanhoang0/Lilikan/pull/1799). [kiểm định mã nguồn 2/1 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/0548.md), mục 1, 2. TL sửa 2/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0730.md). Câu 2 cho TL ở [#2000](https://github.com/nguyenvanhoang0/Lilikan/pull/2000).
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, M2), Hợp đồng · **Mô phỏng** #1799 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, M2), Hợp đồng · **Mô phỏng** #1799 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md) đã gộp #1821); **Mở khóa** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
 
 ## Mục lục đọc
@@ -82,14 +82,14 @@ Hồ sơ Hạnh ghi «Đồ mang theo: con dao, đèn bão». Ở Chương 3 th�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa.
-- [ ] Bộ thử của P-G14, P-G71 đạt; ca nào chờ `base` trống ở trường nhiều điều thì đổi kỳ vọng, kể tên.
+- [x] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa.
+- [x] Bộ thử của P-G14, P-G71 đạt; ca nào chờ `base` trống ở trường nhiều điều thì đổi kỳ vọng, kể tên.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -98,4 +98,25 @@ Hồ sơ Hạnh ghi «Đồ mang theo: con dao, đèn bão». Ở Chương 3 th�
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 15/15. Đọc thêm: phần còn lại của `m07_facts/`, vì hàm ghi, gỡ, gộp cùng đổi; `m03_rel/ranks/holdings.rs`, `skills/learned.rs` cho ca 7.
+- **Đã xong:** đủ Bảng ca; bảng ô ↔ bộ thử ở thân PR.
+  - Đổi qua lại: `update_fact_with_neighbours` với `FactEdit::extend_previous`. `update_fact` giữ nghĩa cũ.
+  - `UpdatePreview` thêm `emptied` (chỗ sẽ trống, ca 5) và `replaced` (bản ghi cùng mốc đầu bị thay, ca 4).
+  - `wiki.v1`: `many_value_codes`, `base_values`. Hai hàm SQL cũ đã bỏ; `FactsMerge`, `FactsShift` nhận cổng Wiki.
+  - `read_grid` cho P-E43: băng theo cảnh, một trường mỗi lượt, đi chung phép tính với `read_at`. Bên gọi kiểm hồ sơ và cận 100 × 300.
+- **Ca 7:** bậc đổi qua lại đúng (`edit_holding`). **Kỹ năng chưa có hàm sửa**, phải xóa rồi ghi lại, thành hai lượt. Không sửa ở đây.
+- **Ca 8:** 100 hồ sơ × 300 Chương, 5.000 dữ kiện: 59 ms (bản debug). Trên Wiki và Timeline thật, 1 hồ sơ × 1 Chương và 100 hồ sơ × 3 Chương cùng 37 câu SQL.
+- **Đổi kỳ vọng:** chỉ `every_gap_carries_the_value_of_the_profile` (P-G14: trường nhiều điều nay có `base` cả ở chỗ có bản ghi). Bộ thử P-M47 không ca nào phải đổi. Ở `kiem_hop_dong.py` đổi `moc_state_at`.
+- **Ngoài Phạm vi sửa:** `docs/phat-trien/sqlite/du_lieu_mau/moc_nhieu_canh.sql` (mới): mẫu cũ chỉ có một đơn vị kể, không dựng được bản giả có Chương nhiều cảnh.
+- **Kiểm:** bộ kiểm đầy đủ ở `AGENTS.md` đạt, trừ 3 ca chỉ mục chỉ đọc của N5 (`rebuild_faults`) đỏ vì máy chạy bằng root; chạy lại bằng người dùng thường thì xanh.
+- **Tiêu hao:** không đo được % hạn mức; 2 phiên.
+
+**Quyết định TL 2/1, hai câu hỏi vòng đầu** (phiên 2, lấy `main` có ca 12c):
+
+1. Ca 4 khi đã có bản ghi cùng mốc đầu: giữ cách đã làm.
+2. Ca 12c đã sửa ở một chỗ, `coverage_at`, nên tra tại mốc, lưới, tìm theo khoảng, Lịch sử, xem trước, chặn ghi trùng và `relations_at` cùng một luật. Ca thử: năm ca cuối `reach_cases.rs`, `relations_at::an_open_end_lasts_through_the_chapter_it_starts_in`, ba ca ở bản giả `moc.v1`. Dấu «chưa rõ đến đâu» đọc ở biên cuối `unknown` của bản ghi trong `fact_history`, như trước phiếu này; `state_at` không thêm trường.
+   Ghi tiếp ở giữa Chương đó vẫn theo P-G71 ca 11: điều để ngỏ hết ở đầu chắc chắn kế tiếp.
+
+**Lấy `main` lần hai** (phiên 3): xung đột chỉ ở `tests/facts_contract.rs`, vì P-C52 đã dời khuôn kho mẫu sang `tests/common/contract_sample.rs`. Giữ khuôn chung, Truyện nhiều cảnh nạp thêm ở `facts_contract.rs`; khuôn chung thêm `feature_of`, mở `Dir::workspace`. Không đổi mã sản phẩm.
+
+**Câu hỏi cho TL:** không còn.

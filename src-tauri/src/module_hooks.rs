@@ -13,7 +13,7 @@ use lilikan_core::{
     },
     modules::{
         m01_idea::{IdeaDraftMoves, IdeaTextMove, IdeaVolumeLifecycle},
-        m02_wiki::{WikiTextMove, WikiVolumeLifecycle},
+        m02_wiki::{WikiReadProvider, WikiTextMove, WikiVolumeLifecycle},
         m03_rel::{RelationTextMove, RelationsShift},
         m04_tl::{TimelineReadProvider, TimelineTextMove, TimelineVolumeLifecycle},
         m05_cal::{SceneTimeReviews, refresh_scene_time_reviews},
@@ -30,7 +30,7 @@ const PROPOSITIONS: PropositionPlaces<'static, TimelineReadProvider> = Propositi
     timeline: &TimelineReadProvider,
     hide: None,
 };
-const FACTS: FactsShift<'static> = FactsShift(&TimelineReadProvider);
+const FACTS: FactsShift<'static> = FactsShift(&TimelineReadProvider, &WikiReadProvider);
 const RELATIONS: RelationsShift<'static> = RelationsShift(&TimelineReadProvider);
 const SCENE_TIMES: SceneTimeReviews<'static> = SceneTimeReviews(&TimelineReadProvider);
 

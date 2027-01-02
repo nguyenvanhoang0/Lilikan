@@ -91,7 +91,7 @@
           "description": "Chỉ có ở trường nhiều điều: điều chắc chắn trước, rồi điều chưa rõ"
         },
         "base": {
-          "description": "Giá trị nền ở hồ sơ; chỉ có khi status là empty và hồ sơ có ghi trường này. Trường một giá trị mà có empty_after_remove thì không có"
+          "description": "Giá trị chung ở hồ sơ, khi hồ sơ có ghi trường này. Trường nhiều điều: có với mọi status. Trường một giá trị: chỉ khi status là empty và không có empty_after_remove"
         },
         "uncertain_fact_ids": {
           "type": "array",

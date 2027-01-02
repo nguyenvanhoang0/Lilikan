@@ -442,6 +442,56 @@ fn phases_shift_one_unit() {
     assert_eq!(others(&f.holders_in(f.u(14), After)), [f.p[HANH]]);
 }
 
+// Nghiệm thu P-G79: 12, 12b với quan hệ. Chương 12 có hai cảnh: tại Chương là tới hết Chương, trước là hết
+// Chương 11, sau là đầu Chương 13.
+#[test]
+fn a_chapter_is_read_to_its_last_scene() {
+    let f = Case::new();
+    let first = f.edge("đang giữ", CHA, THU, &[(f.e(1), f.es(12, 1))]);
+    let second = f.edge("đang giữ", SAU, THU, &[(f.es(12, 2), Edge::Ongoing)]);
+    f.from(first, f.u(1), COAT).unwrap();
+    f.from(second, f.us(12, 2), COAT).unwrap();
+    f.from(second, f.u(13), BOAT).unwrap();
+    f.held(f.us(12, 1), CHA, Some(COAT));
+    f.held(f.u(12), SAU, Some(COAT));
+    f.held(f.u(11), CHA, Some(COAT));
+    for (unit, phase, holder, value) in [
+        (f.u(12), Before, CHA, COAT),
+        (f.u(13), Before, SAU, COAT),
+        (f.u(12), After, SAU, BOAT),
+        (f.u(11), After, CHA, COAT),
+    ] {
+        let found = f.holders_in(unit, phase);
+        assert_eq!(others(&found), [f.p[holder]], "{phase:?} {unit:?}");
+        assert_eq!(found[0].value, val(value), "{phase:?} {unit:?}");
+    }
+}
+
+// Nghiệm thu P-G79: 12c với quan hệ, cả khoảng tồn tại lẫn giá trị. Biên đầu theo Chương thì chắc ở mọi cảnh
+// của Chương đó, theo cảnh thì chỉ ở cảnh đó.
+#[test]
+fn an_open_end_lasts_through_the_chapter_it_starts_in() {
+    let f = Case::new();
+    let unsure = "uncertain_boundary";
+    let id = f.edge("đang giữ", CHA, THU, &[(f.e(12), Edge::Unknown)]);
+    let existence = |unit| f.holders(unit).first().map(|r| r.status);
+    for unit in [f.u(12), f.us(12, 1), f.us(12, 2)] {
+        assert_eq!(existence(unit), Some(RelationStatus::InEffect), "{unit:?}");
+    }
+    assert_eq!(existence(f.u(11)), None);
+    let undetermined = Some(RelationStatus::Undetermined(unsure));
+    assert_eq!(existence(f.u(13)), undetermined);
+    f.spans(id, &[(f.es(12, 1), Edge::Unknown)]);
+    assert_eq!(existence(f.us(12, 1)), Some(RelationStatus::InEffect));
+    assert_eq!(existence(f.u(12)), undetermined);
+
+    f.spans(id, &[]);
+    f.between(id, f.u(12), Unknown, COAT).unwrap();
+    f.held(f.u(12), CHA, Some(COAT));
+    f.held(f.us(12, 2), CHA, Some(COAT));
+    assert_eq!(f.holders(f.u(13))[0].value, Status::Undetermined(unsure));
+}
+
 // Nghiệm thu P-M68: 3
 #[test]
 fn chapter_end_covers_every_scene() {
@@ -643,7 +693,10 @@ fn merged_profile_id_reads_the_current_profile() {
         f.p[SAU],
         f.p[HANH],
         5,
-        &[&RelationMerge(&WikiReadProvider), &FactsMerge(&f.order)],
+        &[
+            &RelationMerge(&WikiReadProvider),
+            &FactsMerge(&f.order, &WikiReadProvider),
+        ],
     )
     .unwrap();
     for unit in [f.u(11), f.us(12, 1), f.u(14)] {

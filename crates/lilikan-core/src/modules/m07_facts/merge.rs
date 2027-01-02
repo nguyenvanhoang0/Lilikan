@@ -13,7 +13,11 @@ mod remap;
 pub(super) use remap::remap_log;
 
 /// Dùng thứ tự kể của M4 kể cả khi phần tra cứu wiki.time đang tắt.
-pub struct FactsMerge<'a>(pub &'a dyn for<'db> TimelineProvider<Transaction<'db>>);
+/// Wiki chỉ cho biết trường nào giữ nhiều điều, hỏi được cả khi nó tắt.
+pub struct FactsMerge<'a>(
+    pub &'a dyn for<'db> TimelineProvider<Transaction<'db>>,
+    pub &'a dyn for<'db> WikiProvider<Transaction<'db>>,
+);
 
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
 struct Boundary {
@@ -39,12 +43,19 @@ impl Boundary {
             edge: row.get(i + 7)?,
         })
     }
-    fn index(&self, v: &View) -> Option<u64> {
-        if let Some(id) = self.chapter {
-            v.index(Bound::Chapter(ChapterId::from_bytes(id)))
-        } else {
-            v.index(Bound::Scene(Uuid::from_bytes(self.scene?)))
+    // Biên khác Chương, cảnh thì không có chỗ trong mạch kể.
+    fn place(&self) -> Option<Bound> {
+        match self.chapter {
+            Some(id) => Some(Bound::Chapter(ChapterId::from_bytes(id))),
+            None => Some(Bound::Scene(Uuid::from_bytes(self.scene?))),
         }
+    }
+    fn index(&self, v: &View) -> Option<u64> {
+        v.index(self.place()?)
+    }
+    /// Chỗ trong mạch kể, kể cả khi ở Lưu trữ, như lúc đọc (phiếu P-G71).
+    fn spot(&self, v: &View) -> Option<Spot> {
+        v.spot(self.place()?)
     }
 }
 
@@ -133,7 +144,7 @@ fn chain(
     mut rows: Vec<State>,
     log: &mut Vec<Change>,
 ) -> Result<(), AppError> {
-    let starts: Vec<_> = rows.iter().map(|r| r.start.index(view)).collect();
+    let starts: Vec<_> = rows.iter().map(|r| r.start.spot(view)).collect();
     let values = rows
         .iter()
         .map(|r| serde_json::from_str::<Value>(&r.value).map_err(|_| AppError::new("db.integrity")))
@@ -149,7 +160,7 @@ fn chain(
             .iter()
             .enumerate()
             .filter(|(j, _)| rows[*j].profile != rows[i].profile && !rows[*j].only_here())
-            .filter_map(|(j, index)| index.filter(|k| *k > at).map(|k| (k, j)))
+            .filter_map(|(j, spot)| spot.filter(|k| *k > at).map(|k| (k, j)))
             .min()
         {
             rows[i].end = rows[j].start.clone();
@@ -157,8 +168,8 @@ fn chain(
         }
     }
     // So sau khi cắt cả hai phía. Bản trùng của nguồn không nhận cả thay đổi biên tạm.
-    let ends: Vec<_> = rows.iter().map(|r| r.end.index(view)).collect();
-    let same = |a: Option<u64>, b: Option<u64>, x: &Boundary, y: &Boundary| {
+    let ends: Vec<_> = rows.iter().map(|r| r.end.spot(view)).collect();
+    let same = |a: Option<Spot>, b: Option<Spot>, x: &Boundary, y: &Boundary| {
         x == y || (a.is_some() && a == b)
     };
     let mut skip = vec![false; rows.len()];
@@ -189,7 +200,19 @@ fn chain(
 }
 
 impl FactsMerge<'_> {
-    /// Đơn vị kể của một ngữ cảnh, trống khi Timeline tắt.
+    /// Mạch kể của một ngữ cảnh kèm chỗ của mục ở Lưu trữ, trống khi Timeline tắt.
+    fn line(
+        &self,
+        tx: &Transaction,
+        context_id: ContextId,
+    ) -> Result<(Vec<NarrativeUnit>, Kept), AppError> {
+        match narrative_line(tx, self.0, context_id) {
+            Err(e) if e.code == "module.off" => Ok(Default::default()),
+            line => line,
+        }
+    }
+    /// Đơn vị kể cho giá trị của quan hệ, trống khi Timeline tắt. Lượt đọc quan hệ cũng bỏ qua mục ở
+    /// Lưu trữ.
     fn units(
         &self,
         tx: &Transaction,
@@ -229,6 +252,10 @@ impl FactsMerge<'_> {
                 .or_insert_with(Vec::new)
                 .push(row);
         }
+        let codes: BTreeSet<_> = groups
+            .keys()
+            .map(|(context, attribute, _)| (*context, attribute.clone()))
+            .collect();
         let mut log = vec![];
         let mut current = None;
         let mut view = View {
@@ -254,13 +281,15 @@ impl FactsMerge<'_> {
                 continue;
             }
             if current != Some(context) {
-                view.units = self.units(tx, context)?;
+                (view.units, view.kept) = self.line(tx, context)?;
                 let scope = tx.query_row(
                     "SELECT scope_id FROM contexts WHERE context_id=?",
                     [context.to_bytes()],
                     |r| r.get(0),
                 )?;
-                view.many = many_value_codes(tx, Uuid::from_bytes(scope))?;
+                let here = codes.iter().filter(|(other, _)| *other == context);
+                let here = here.map(|(_, code)| code.as_str());
+                view.many = many_codes(tx, self.1, Uuid::from_bytes(scope), here)?;
                 current = Some(context);
             }
             let many = view.many.contains(&attribute);

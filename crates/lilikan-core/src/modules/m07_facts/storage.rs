@@ -21,16 +21,6 @@ impl Facts<'_, '_> {
             Rows::InUse,
         )
     }
-
-    pub(super) fn load_removed_by_author(&self, profile: Uuid) -> Result<Vec<Fact>, AppError> {
-        Fact::load(
-            self.tx,
-            self.context_id,
-            Some(profile),
-            Some(self.attribute_code),
-            Rows::RemovedByAuthor,
-        )
-    }
 }
 
 /// Bản ghi nào được đọc.
@@ -39,7 +29,6 @@ pub(super) enum Rows {
     InUse,
     /// Gồm cả bản ghi đã gỡ.
     All,
-    RemovedByAuthor,
 }
 
 /// Vì sao một bản ghi bị gỡ. Hàng gỡ trước P-G71 để trống: không rõ.
@@ -49,7 +38,7 @@ pub(super) enum Removal {
     Author,
     /// Hoàn tác lượt ghi đã thêm hàng này.
     Undo,
-    /// Chuyển mốc làm khoảng không còn phủ đâu.
+    /// Chuyển mốc, hay đổi bản ghi khác thế chỗ nó, làm khoảng không còn phủ đâu.
     Move,
 }
 
@@ -76,7 +65,6 @@ impl Fact {
         let wanted = match rows {
             Rows::InUse => "removed_utc_ms IS NULL",
             Rows::All => "1",
-            Rows::RemovedByAuthor => "removed_utc_ms IS NOT NULL AND removed_reason_code='author'",
         };
         // Tách hai dạng lọc để lượt đọc một hồ sơ vẫn dùng chỉ mục theo hồ sơ.
         let by_profile = if profile.is_some() {
@@ -87,8 +75,7 @@ impl Fact {
         Self::read(
             tx,
             &format!(
-                "SELECT fact_id, value, {BOUNDS}, attribute_code, profile_id, removed_utc_ms
-                 FROM moc_fact_states
+                "{FACTS}
                  WHERE context_id=?1 AND {by_profile} AND (?3 IS NULL OR attribute_code=?3)
                    AND {wanted}
                    AND {READABLE}
@@ -97,6 +84,33 @@ impl Fact {
             params![
                 context_id.to_bytes(),
                 profile.as_ref().map(Uuid::as_bytes),
+                attribute_code
+            ],
+        )
+    }
+
+    /// Mọi bản ghi cần để tra một trường của các hồ sơ: bản ghi đang dùng, và bản ghi tác giả đã gỡ để
+    /// nhận ra chỗ trống do gỡ. Theo ID, một câu SQL cho mọi số hồ sơ.
+    pub(super) fn load_readable(
+        tx: &Transaction,
+        context_id: ContextId,
+        profiles: &[Uuid],
+        attribute_code: &str,
+    ) -> Result<Vec<Self>, AppError> {
+        let ids = profiles.iter().map(|id| id.simple().to_string());
+        Self::read(
+            tx,
+            &format!(
+                "{FACTS}
+                 WHERE context_id=?1 AND attribute_code=?3
+                   AND profile_id IN (SELECT unhex(value) FROM json_each(?2))
+                   AND (removed_utc_ms IS NULL OR removed_reason_code='author')
+                   AND {READABLE}
+                 ORDER BY fact_id"
+            ),
+            params![
+                context_id.to_bytes(),
+                Value::from_iter(ids).to_string(),
                 attribute_code
             ],
         )
@@ -126,6 +140,9 @@ impl Fact {
     }
 }
 
+const FACTS: &str = "SELECT fact_id, value, start_mode, start_chapter_id, start_scene_id,
+    end_mode, end_chapter_id, end_scene_id, attribute_code, profile_id, removed_utc_ms
+    FROM moc_fact_states";
 const BOUNDS: &str = "start_mode, start_chapter_id, start_scene_id,
     end_mode, end_chapter_id, end_scene_id";
 // Dòng chính với các chế độ biên mà M7 xếp được.
@@ -436,7 +453,9 @@ impl Chain<'_, '_> {
         start: Bound,
     ) -> Result<Vec<(&'f Fact, Bound)>, AppError> {
         let v = self.view;
-        let i = v.required(start, "start")?;
+        // `start` có thể ở Lưu trữ khi đổi bản ghi «chỉ trong Chương này» của Chương đã cất.
+        let i = v.index(start).or_else(|| v.kept.index(start));
+        let i = i.ok_or_else(missing)?;
         let at = v.spot(start);
         let first_unit = v.units.first().map(|unit| unit.index.get());
         let mut ends = vec![];
@@ -446,10 +465,10 @@ impl Chain<'_, '_> {
                 continue;
             }
             match fact.coverage(v, i) {
-                Coverage::Certain => ends.push((fact, start)),
-                Coverage::Possible("uncertain_boundary") => {
+                Coverage::Certain if fact.end != Bound::Unknown => ends.push((fact, start)),
+                Coverage::Certain | Coverage::Possible("uncertain_boundary") => {
                     // Đầu chưa rõ mà hết ở ngay đầu mạch kể thì không còn phủ đơn vị nào.
-                    let covers = |end| own.is_some() || v.span(fact.start, end).1 > first_unit;
+                    let covers = |end| own.is_some() || v.span(fact.start, end).end > first_unit;
                     let next = self.next_start(facts, own);
                     let end = next.filter(|b| v.spot(*b) < at && covers(*b));
                     let end = end.unwrap_or(start);
@@ -524,16 +543,33 @@ impl Chain<'_, '_> {
     }
 }
 
-// Phần chắc chắn phủ của một khoảng nửa mở.
-fn certain_span(v: &View, start: Bound, end: Bound) -> Option<(u64, u64)> {
-    let (first, after) = v.live_span(start, end);
-    let first = first?;
-    let after = match end {
-        Bound::Ongoing => u64::MAX,
-        Bound::Unknown => first + 1,
-        _ => after?,
-    };
-    Some((first, after))
+/// Phần chắc chắn phủ trong mạch kể đang có, nửa mở. Biên ở Lưu trữ tính từ đơn vị kế tiếp.
+pub(super) struct CertainUnits {
+    first: u64,
+    after: u64,
+    /// Biên đầu ở Lưu trữ, nên chỗ bắt đầu chỉ là tạm tính.
+    moved_start: bool,
+}
+
+impl CertainUnits {
+    pub(super) fn of(v: &View, start: Bound, end: Bound) -> Option<Self> {
+        let extent = v.span(start, end);
+        let first = extent.start?;
+        let past = v.last_unit()? + 1;
+        let after = match end {
+            Bound::Ongoing => past,
+            Bound::Unknown => extent.sure? + 1,
+            _ => extent.end?,
+        };
+        Some(Self {
+            first,
+            after: after.min(past),
+            moved_start: v.kept.spot(start).is_some(),
+        })
+    }
+    pub(super) fn meets(&self, other: &Self) -> bool {
+        self.first.max(other.first) < self.after.min(other.after)
+    }
 }
 
 /// Đánh dấu gỡ kèm lý do, hoặc lấy lại khi `removed` trống.
@@ -572,6 +608,7 @@ impl Facts<'_, '_> {
 
     // Ở trường nhiều điều, cùng một điều không ghi hai lần cho cùng một chỗ. Lỗi kèm ID bản ghi đã có.
     // `edited` là bản ghi đang sửa: bỏ qua chính nó và những bản nó đã trùng sẵn, để vẫn kết thúc được.
+    // Bản có biên đầu ở Lưu trữ không tính là trùng: tác giả ghi lại điều đó từ Chương còn dùng được.
     pub(super) fn require_new_item(
         &self,
         v: &View,
@@ -581,11 +618,12 @@ impl Facts<'_, '_> {
         edited: Option<&Fact>,
     ) -> Result<(), AppError> {
         let value = validate(value)?;
+        let sure = |start, end| CertainUnits::of(v, start, end).filter(|units| !units.moved_start);
         let repeats = |fact: &Fact, value: &Value, start, end| {
             fact.value == *value
-                && certain_span(v, start, end)
-                    .zip(certain_span(v, fact.start, fact.end))
-                    .is_some_and(|((first, after), (a, b))| first.max(a) < after.min(b))
+                && sure(start, end)
+                    .zip(sure(fact.start, fact.end))
+                    .is_some_and(|(units, known)| units.meets(&known))
         };
         for fact in self.load(v.profile)? {
             let known = edited.is_some_and(|old| {

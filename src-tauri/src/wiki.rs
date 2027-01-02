@@ -31,7 +31,7 @@ use tauri::State;
 const MERGE: &[&dyn ProfileMergeHook] = &[
     &RelationMerge(&WikiReadProvider),
     &PropositionMerge,
-    &FactsMerge(&TimelineReadProvider),
+    &FactsMerge(&TimelineReadProvider, &WikiReadProvider),
 ];
 
 /// Phần của các mô-đun khi bản riêng thay hồ sơ Dùng chung. Xem trước, sao chép và Hoàn tác dùng chung.

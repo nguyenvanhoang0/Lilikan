@@ -28,7 +28,8 @@ impl Dir {
         seed(&dir.0);
         (Vault::open(&dir.0).unwrap(), dir)
     }
-    fn workspace(&self) -> Connection {
+    /// Kết nối SQLite thẳng vào kho làm việc, để nạp thêm dữ liệu mẫu.
+    pub fn workspace(&self) -> Connection {
         Connection::open(self.0.join("workspace.sqlite3")).unwrap()
     }
 }
@@ -40,11 +41,16 @@ impl Drop for Dir {
 
 /// Bật hoặc tắt một công cụ của Truyện mẫu.
 pub fn feature(vault: &Vault, key: &str, on: bool) {
+    feature_of(vault, STORY, key, on)
+}
+
+/// Bật hoặc tắt một công cụ của Truyện `story`.
+pub fn feature_of(vault: &Vault, story: Uuid, key: &str, on: bool) {
     cfg_module_set(
         vault,
         CfgModuleSetReq {
             op_id: OpId::new(),
-            target: ScopeTarget::Story(StoryId(STORY)),
+            target: ScopeTarget::Story(StoryId(story)),
             change: ModuleChange::Feature {
                 feature_key: key.into(),
                 enabled: on.into(),

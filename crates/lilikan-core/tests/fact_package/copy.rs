@@ -67,7 +67,7 @@ fn merged() -> (Case, Uuid, Rows) {
             id: i.ch[7],
         },
         6,
-        &[&FactsShift(&TimelineReadProvider)],
+        &[&FactsShift(&TimelineReadProvider, &WikiReadProvider)],
     )
     .unwrap();
     assert!(!c.reviews().is_empty());

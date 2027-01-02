@@ -59,7 +59,7 @@ impl Fixture {
         };
         moc::FactsProvider::state_at(&self.moc(), tx, request).unwrap()
     }
-    fn moc(&self) -> FactsReader<'_, Self, Self> {
+    pub(super) fn moc(&self) -> FactsReader<'_, Self, Self> {
         FactsReader {
             timeline: self,
             wiki: self,
@@ -382,7 +382,7 @@ fn only_here_follows_its_chapter() {
             volume_id: None,
             before_chapter_id: Some(f.chapter(5)),
         };
-        lib_chapter_move_with_hooks(vault, request, 6, &[&FactsShift(f)]).unwrap();
+        lib_chapter_move_with_hooks(vault, request, 6, &[&FactsShift(f, f)]).unwrap();
         run_write(vault, |tx| {
             let x = f.facts(tx);
             let reviews: i64 = tx.query_row(
@@ -425,7 +425,9 @@ fn every_gap_carries_the_value_of_the_profile() {
                 assert_eq!(shown.items, many.then(Vec::new));
             }
             let covered = f.published(tx, code, f.chapter(3));
-            assert_eq!((covered.status, covered.base), (StateStatus::Value, None));
+            // P-G79 ca 1: trường nhiều điều có giá trị chung cả ở chỗ có bản ghi.
+            let base = many.then(|| "buôn ghe".into());
+            assert_eq!((covered.status, covered.base), (StateStatus::Value, base));
         }
     })
 }
@@ -500,7 +502,7 @@ fn merging_profiles_keeps_both_sides() {
                     now: 6,
                 };
                 let before = rows(tx);
-                let part = FactsMerge(f).merge(tx, &op).unwrap();
+                let part = FactsMerge(f, f).merge(tx, &op).unwrap();
                 f.apart = false;
                 let x = f.health(tx);
                 if many {
@@ -511,7 +513,7 @@ fn merging_profiles_keeps_both_sides() {
                     let read = [1, 2, 3, 4, 5].map(|n| x.at(f.c(n)));
                     assert_eq!(read, [ARM, ARM, ALIVE, FEVER, FEVER].map(val));
                 }
-                FactsMerge(f).undo(tx, &op, &part.log).unwrap();
+                FactsMerge(f, f).undo(tx, &op, &part.log).unwrap();
                 assert_eq!(rows(tx), before);
                 Ok(())
             })

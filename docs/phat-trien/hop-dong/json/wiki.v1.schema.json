@@ -434,6 +434,30 @@
      }
     }
    }
+  },
+  "AttributeCode": {
+   "type": "string",
+   "description": "Mã trường"
+  },
+  "BaseValue": {
+   "type": "object",
+   "required": [
+    "profile_id",
+    "attribute_code",
+    "value"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "profile_id": {
+     "$ref": "#/$defs/Id"
+    },
+    "attribute_code": {
+     "$ref": "#/$defs/AttributeCode"
+    },
+    "value": {
+     "description": "Giá trị chung như đã lưu ở hồ sơ, kiểu theo trường"
+    }
+   }
   }
  }
 }

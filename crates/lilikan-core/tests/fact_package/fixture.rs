@@ -513,7 +513,11 @@ impl Case {
         self.write(|tx| {
             let changes = || tx.query_row("SELECT total_changes()", [], |r| r.get::<_, i64>(0));
             let before = changes()?;
-            FactsShift(&TimelineReadProvider).recalculate(tx, self.id.ctx, 20)?;
+            FactsShift(&TimelineReadProvider, &WikiReadProvider).recalculate(
+                tx,
+                self.id.ctx,
+                20,
+            )?;
             Ok(changes()? - before)
         })
     }
@@ -750,7 +754,7 @@ impl Case {
             5,
             &[
                 &RelationMerge(&WikiReadProvider),
-                &FactsMerge(&TimelineReadProvider),
+                &FactsMerge(&TimelineReadProvider, &WikiReadProvider),
             ],
         )
         .unwrap()
@@ -763,7 +767,7 @@ impl Case {
             6,
             &[
                 &RelationMerge(&WikiReadProvider),
-                &FactsMerge(&TimelineReadProvider),
+                &FactsMerge(&TimelineReadProvider, &WikiReadProvider),
             ],
         )
         .unwrap()

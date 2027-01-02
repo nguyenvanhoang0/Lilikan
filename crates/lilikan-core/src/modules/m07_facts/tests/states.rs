@@ -9,10 +9,13 @@ use crate::{
 use Bound::*;
 mod cases;
 mod change_cases;
+mod conversion_cases;
+mod grid_cases;
 mod history_cases;
 mod many_cases;
 mod neighbour_cases;
 mod query_cases;
+mod reach_cases;
 mod recheck_cases;
 mod relation_cases;
 mod removal_cases;
@@ -29,6 +32,8 @@ struct Fixture {
     archived: bool,
     // Hồ sơ `old` chưa gộp vào `profile`.
     apart: bool,
+    // Cảnh thứ ba của Ch 2, khi bộ thử cần một chỗ nằm giữa Chương.
+    third: Option<Uuid>,
     extra: usize,
 }
 
@@ -98,6 +103,49 @@ impl WikiProvider<Transaction<'_>> for Fixture {
         _: AttributeDefinitionsRequest,
     ) -> Result<AttributeDefinitionsResult, AppError> {
         unreachable!()
+    }
+    // Đọc bảng thật như Wiki, để bộ thử đặt cờ và giá trị chung bằng SQL.
+    fn many_value_codes(
+        &self,
+        tx: &Transaction,
+        r: ManyValueCodesRequest,
+    ) -> Result<Vec<String>, AppError> {
+        assert!((1..=200).contains(&r.codes.len()));
+        let mut many = vec![];
+        for code in r.codes {
+            let found = tx
+                .prepare("SELECT 1 FROM wiki_attribute_defs WHERE scope_id=? AND attribute_code=? AND many=1")?
+                .exists(params![r.scope_id.as_bytes(), code])?;
+            if found {
+                many.push(code);
+            }
+        }
+        Ok(many)
+    }
+    fn base_values(
+        &self,
+        tx: &Transaction,
+        r: BaseValuesRequest,
+    ) -> Result<Vec<BaseValue>, AppError> {
+        assert!((1..=500).contains(&r.profile_ids.len()) && (1..=200).contains(&r.codes.len()));
+        let mut values = vec![];
+        for &profile_id in &r.profile_ids {
+            for code in &r.codes {
+                let value: Option<String> = tx
+                    .query_row(
+                        "SELECT value FROM wiki_attributes WHERE profile_id=? AND attribute_code=?",
+                        params![profile_id.as_bytes(), code],
+                        |r| r.get(0),
+                    )
+                    .optional()?;
+                values.extend(value.map(|value| BaseValue {
+                    profile_id,
+                    attribute_code: code.clone(),
+                    value: serde_json::from_str(&value).unwrap(),
+                }));
+            }
+        }
+        Ok(values)
     }
 }
 
@@ -173,6 +221,9 @@ impl TimelineProvider<Transaction<'_>> for Fixture {
                 add(Some(self.scenes[0]));
                 if !self.deleted {
                     add(Some(self.scenes[1]))
+                }
+                if self.third.is_some() {
+                    add(self.third)
                 }
             } else {
                 add(None)
@@ -301,6 +352,7 @@ fn story_fixture() -> (
             deleted: false,
             archived: false,
             apart: false,
+            third: None,
             extra: 0,
         };
         Ok(f)

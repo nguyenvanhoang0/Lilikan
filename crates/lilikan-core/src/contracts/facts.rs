@@ -32,11 +32,11 @@ pub mod v1 {
         pub profile_id: Uuid,
         /// Mã thuộc tính.
         pub attribute_code: String,
-        /// Chương, tính là đơn vị đầu của nó.
+        /// Chương, tính trọn: tại Chương là tới hết Chương, trước và sau là hai đơn vị kề nó.
         pub chapter_id: Option<ChapterId>,
         /// Cảnh.
         pub scene_id: Option<Uuid>,
-        /// Tra trước, tại hoặc sau đơn vị đó.
+        /// Tra trước, tại hoặc sau Chương hay cảnh đó.
         pub phase: Phase,
     }
 
@@ -128,8 +128,8 @@ pub mod v1 {
         /// `status`, `value`, `reason` ở trên khi đó là của điều đầu.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         pub items: Option<Vec<StateItem>>,
-        /// Giá trị nền ở hồ sơ, chỉ có khi `status` là `empty` và hồ sơ có ghi trường này. Trường một
-        /// giá trị ở chỗ `empty_after_remove` thì không có.
+        /// Giá trị chung ở hồ sơ, khi hồ sơ có ghi trường này. Trường nhiều điều: có với mọi `status`.
+        /// Trường một giá trị: chỉ khi `status` là `empty` và không có `empty_after_remove`.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         pub base: Option<Value>,
         /// Căn cứ có đầu ở Chương, cảnh đang Lưu trữ: đang tính từ đơn vị kể kế tiếp nên không chắc.

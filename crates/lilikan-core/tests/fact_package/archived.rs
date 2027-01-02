@@ -47,7 +47,7 @@ impl Case {
             now: 5,
             kind: NarrativeKind::Moved(chapters.iter().map(|n| self.id.ch[n - 1]).collect()),
         };
-        self.write(|tx| FactsShift(&TimelineReadProvider).apply(tx, &change));
+        self.write(|tx| FactsShift(&TimelineReadProvider, &WikiReadProvider).apply(tx, &change));
     }
     fn count(&self, chapters: &[ChapterId]) -> [usize; 2] {
         let count = self.write(|tx| {

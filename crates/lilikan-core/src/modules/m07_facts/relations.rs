@@ -96,12 +96,12 @@ impl Existence {
             let end = point(&span.end)?;
             // M3 tính trọn Chương, cảnh cuối. Cộng một để thành biên nửa mở của M7.
             let after_end = self.positions.last(end).map(|i| i + 1);
-            let coverage = coverage_within(
-                self.last_unit,
-                (start, self.positions.first(start)),
-                (end, after_end),
-                self.at,
-            );
+            let extent = Extent {
+                start: self.positions.first(start),
+                end: after_end,
+                sure: self.positions.last(start),
+            };
+            let coverage = coverage_within(self.last_unit, (start, end), extent, self.at);
             match (&found, &coverage) {
                 (_, Coverage::Certain) => return Ok(coverage),
                 (Coverage::Outside, _) => found = coverage,

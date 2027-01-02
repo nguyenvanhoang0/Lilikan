@@ -18,7 +18,7 @@ pub use lilikan_core::{
     },
     modules::{
         m01_idea::IdeaTextMove,
-        m02_wiki::{WikiAnchorSave, WikiTextMove},
+        m02_wiki::{WikiAnchorSave, WikiReadProvider, WikiTextMove},
         m03_rel::RelationTextMove,
         m04_tl::{TimelineAnchorSave, TimelineReadProvider, TimelineTextMove},
         m05_cal::SceneTimeReviews,
@@ -50,7 +50,7 @@ pub fn narrative<'a>() -> [&'a dyn NarrativeChangeHook; 3] {
         timeline: &TimelineReadProvider,
         hide: None,
     };
-    const FACTS: FactsShift<'static> = FactsShift(&TimelineReadProvider);
+    const FACTS: FactsShift<'static> = FactsShift(&TimelineReadProvider, &WikiReadProvider);
     const TIMES: SceneTimeReviews<'static> = SceneTimeReviews(&TimelineReadProvider);
     [&PROPOSITIONS, &FACTS, &TIMES]
 }

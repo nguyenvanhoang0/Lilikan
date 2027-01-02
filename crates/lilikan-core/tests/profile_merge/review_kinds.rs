@@ -113,7 +113,7 @@ impl Case {
         run(&[
             &RelationMerge(&WikiReadProvider),
             &PropositionMerge,
-            &facts::FactsMerge(&self.timeline),
+            &facts::FactsMerge(&self.timeline, &WikiReadProvider),
         ])
     }
 

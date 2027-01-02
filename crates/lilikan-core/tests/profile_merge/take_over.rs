@@ -96,7 +96,7 @@ impl Case {
         let hooks: [&dyn ProfileMergeHook; 3] = [
             &RelationMerge(&WikiReadProvider),
             &PropositionMerge,
-            &facts::FactsMerge(&self.timeline),
+            &facts::FactsMerge(&self.timeline, &WikiReadProvider),
         ];
         undo_take_over(
             &self.v,
