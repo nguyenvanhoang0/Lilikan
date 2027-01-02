@@ -571,3 +571,38 @@ pub fn prop_chapter_turns_count(
         review_count,
     })
 }
+
+/// Yêu cầu dời điểm bắt đầu. Không có `op_id`: gửi lại thấy đã ở đúng chỗ đích thì thành công, không ghi.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PropStartSetReq {
+    /// Ngữ cảnh chính của Truyện.
+    pub context_id: ContextId,
+    /// ID mệnh đề.
+    pub proposition_id: Uuid,
+    /// Điểm bắt đầu mà màn đang thấy.
+    pub seen: PropPlace,
+    /// Chỗ mới, «Nền» cũng được.
+    pub place: PropPlace,
+}
+
+/// Kết quả dời điểm bắt đầu.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PropStartSetRes {
+    /// ID mệnh đề.
+    pub proposition_id: Uuid,
+}
+
+/// Dời điểm bắt đầu. Lỗi và quy tắc gửi lại như `set_proposition_start`.
+pub fn prop_start_set(
+    vault: &Vault,
+    timeline: &impl for<'a> TimelineProvider<Transaction<'a>>,
+    req: PropStartSetReq,
+    now: UtcMs,
+) -> Result<PropStartSetRes, AppError> {
+    let (seen, place) = (req.seen.parse("seen")?, req.place.parse("place")?);
+    let (ctx, id) = (req.context_id, req.proposition_id);
+    prop::set_proposition_start(vault, timeline, ctx, id, seen, place, now)?;
+    Ok(PropStartSetRes { proposition_id: id })
+}

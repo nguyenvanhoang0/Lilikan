@@ -1,7 +1,7 @@
 <!-- Hộp thêm lượt (phiếu P-E21; khung thêm lượt của A8 mục 1): ba loại chứng kiến, nói, giả vờ. Trường bắt buộc theo
      `m06_prop/turn_types.rs`: loại nào cũng có người nhận; nói thì ghi phản ứng từng người. -->
 <script lang="ts">
-  import { untrack } from "svelte";
+  import { tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
   import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
@@ -17,9 +17,11 @@
     turnPlaces,
   } from "./labels";
   import SharedProfiles from "./SharedProfiles.svelte";
+  import StartShift from "./StartShift.svelte";
   import { message } from "../../workspace/idea-writes";
   import {
     isBeforeStart,
+    needsEarlierStart,
     type Board,
     type CopyProfile,
     type PropositionView,
@@ -96,9 +98,35 @@
       ({ scene_id }) => scene_id === proposition.start_scene_id,
     ),
   );
-  const early = $derived(
-    isBeforeStart(board.scenes, sceneId, proposition.start_scene_id, byChapter),
+  const shifts = $derived(
+    needsEarlierStart(board.scenes, sceneId, proposition.start_scene_id),
   );
+  let agreed = $state(false);
+  // Chỗ đã chọn trước khi bấm «Trước truyện», để «Không» trả về đó.
+  let kept = untrack(() => sceneId);
+  const early = $derived(
+    shifts
+      ? proposition.start_held === true || !agreed
+      : isBeforeStart(
+          board.scenes,
+          sceneId,
+          proposition.start_scene_id,
+          byChapter,
+        ),
+  );
+
+  function pickPlace(value: string): void {
+    if (!shifts) kept = sceneId;
+    sceneId = value;
+  }
+
+  // Nút vừa bấm biến mất cùng câu hỏi, nên đưa focus về ô chỗ.
+  async function answerShift(yes: boolean): Promise<void> {
+    agreed = yes;
+    if (!yes) sceneId = kept;
+    await tick();
+    form?.querySelector<HTMLElement>('[role="combobox"]')?.focus();
+  }
   // Timeline tắt mà Chương có việc gắn cảnh: việc gắn cả Chương sẽ đứng trước cảnh đầu khi bật lại.
   const mixed = $derived(
     byChapter &&
@@ -210,9 +238,17 @@
           : "propositions.new_turn.place",
       )}
       options={places}
-      bind:value={sceneId}
+      value={sceneId}
+      onchange={pickPlace}
     />
-    {#if early && start}
+    {#if shifts}
+      <StartShift
+        held={proposition.start_held ?? false}
+        {agreed}
+        onagree={() => void answerShift(true)}
+        onkeep={() => void answerShift(false)}
+      />
+    {:else if early && start}
       <p role="status" data-before-start>
         {t("propositions.new_turn.before_start", {
           chapter: chapterLabel(start),

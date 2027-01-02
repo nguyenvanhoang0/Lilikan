@@ -9,5 +9,10 @@
 </script>
 
 {#key story}
-  <LivePropositions {story} {shown} initialId={params.get("proposition")} />
+  <LivePropositions
+    {story}
+    {shown}
+    initialId={params.get("proposition")}
+    initialTurn={params.get("turn")}
+  />
 {/key}

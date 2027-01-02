@@ -808,6 +808,294 @@
           }
         ]
       }
+    },
+    {
+      "command": "prop_answer_final_set",
+      "req": {
+        "op_id": "@op30",
+        "context_id": "@context",
+        "proposition_id": "@p",
+        "answer_ids": [
+          "@a"
+        ]
+      }
+    },
+    {
+      "command": "prop_turn_create",
+      "req": {
+        "op_id": "@op31",
+        "context_id": "@context",
+        "proposition_id": "@p",
+        "turn": {
+          "kind": "witness",
+          "place": {
+            "before_story": true,
+            "chapter_id": null,
+            "scene_id": null
+          },
+          "from": [],
+          "to": [
+            {
+              "subject": {
+                "profile_id": "@me"
+              },
+              "reaction": null
+            }
+          ],
+          "answer": null,
+          "implication": null,
+          "quote": ""
+        }
+      },
+      "error": "input.invalid"
+    },
+    {
+      "command": "prop_start_set",
+      "req": {
+        "context_id": "@context",
+        "proposition_id": "@p",
+        "seen": {
+          "before_story": false,
+          "chapter_id": "@c1",
+          "scene_id": null
+        },
+        "place": {
+          "before_story": true,
+          "chapter_id": null,
+          "scene_id": null
+        }
+      },
+      "expect": {
+        "proposition_id": "@p"
+      }
+    },
+    {
+      "command": "prop_start_set",
+      "req": {
+        "context_id": "@context",
+        "proposition_id": "@p",
+        "seen": {
+          "before_story": false,
+          "chapter_id": "@c1",
+          "scene_id": null
+        },
+        "place": {
+          "before_story": true,
+          "chapter_id": null,
+          "scene_id": null
+        }
+      },
+      "expect": {
+        "proposition_id": "@p"
+      }
+    },
+    {
+      "command": "prop_start_set",
+      "req": {
+        "context_id": "@context",
+        "proposition_id": "@p",
+        "seen": {
+          "before_story": false,
+          "chapter_id": "@c2",
+          "scene_id": null
+        },
+        "place": {
+          "before_story": false,
+          "chapter_id": "@c1",
+          "scene_id": null
+        }
+      },
+      "error": "conflict.state"
+    },
+    {
+      "command": "prop_turn_create",
+      "req": {
+        "op_id": "@op32",
+        "context_id": "@context",
+        "proposition_id": "@p",
+        "turn": {
+          "kind": "witness",
+          "place": {
+            "before_story": true,
+            "chapter_id": null,
+            "scene_id": null
+          },
+          "from": [],
+          "to": [
+            {
+              "subject": {
+                "profile_id": "@me"
+              },
+              "reaction": null
+            }
+          ],
+          "answer": null,
+          "implication": null,
+          "quote": ""
+        }
+      },
+      "save": {
+        "@b": "turn_id"
+      }
+    },
+    {
+      "command": "prop_start_set",
+      "req": {
+        "context_id": "@context",
+        "proposition_id": "@p",
+        "seen": {
+          "before_story": true,
+          "chapter_id": null,
+          "scene_id": null
+        },
+        "place": {
+          "before_story": false,
+          "chapter_id": "@c1",
+          "scene_id": null
+        }
+      },
+      "error": "conflict.state"
+    },
+    {
+      "command": "prop_get",
+      "req": {
+        "context_id": "@context",
+        "proposition_id": "@p"
+      },
+      "expect": {
+        "proposition": {
+          "start": {
+            "before_story": true,
+            "chapter_id": null,
+            "scene_id": null
+          }
+        }
+      }
+    },
+    {
+      "command": "prop_turn_list",
+      "req": {
+        "context_id": "@context",
+        "proposition_id": "@p"
+      },
+      "expect": {
+        "turns": [
+          {
+            "turn_id": "@b",
+            "place": {
+              "before_story": true,
+              "chapter_id": null,
+              "scene_id": null
+            },
+            "stored_place": {
+              "before_story": true,
+              "chapter_id": null,
+              "scene_id": null
+            },
+            "orphan_code": "none"
+          },
+          {
+            "turn_id": "@t"
+          }
+        ]
+      }
+    },
+    {
+      "command": "prop_table_get",
+      "req": {
+        "context_id": "@context",
+        "proposition_id": "@p"
+      },
+      "expect": {
+        "steps": [
+          {
+            "turn_id": "@b",
+            "cells": [
+              {},
+              {
+                "verdict": "known"
+              },
+              {}
+            ]
+          },
+          {
+            "turn_id": "@t"
+          }
+        ]
+      }
+    },
+    {
+      "command": "prop_create",
+      "req": {
+        "op_id": "@op33",
+        "context_id": "@context",
+        "question": "Chỗ trống?",
+        "note": "Nhớ hỏi Mẹ",
+        "start": {
+          "before_story": false,
+          "chapter_id": null,
+          "scene_id": null
+        },
+        "answers": [
+          {
+            "text": "Mèo",
+            "is_final": false
+          }
+        ],
+        "participants": [
+          {
+            "profile_id": "@lan",
+            "role": "witness"
+          }
+        ],
+        "first_turn": null
+      },
+      "error": "input.invalid"
+    },
+    {
+      "command": "prop_turn_remove",
+      "req": {
+        "op_id": "@op34",
+        "context_id": "@context",
+        "proposition_id": "@p",
+        "turn_id": "@b"
+      }
+    },
+    {
+      "command": "prop_start_set",
+      "req": {
+        "context_id": "@context",
+        "proposition_id": "@p",
+        "seen": {
+          "before_story": true,
+          "chapter_id": null,
+          "scene_id": null
+        },
+        "place": {
+          "before_story": false,
+          "chapter_id": "@c1",
+          "scene_id": null
+        }
+      },
+      "expect": {
+        "proposition_id": "@p"
+      }
+    },
+    {
+      "command": "prop_get",
+      "req": {
+        "context_id": "@context",
+        "proposition_id": "@p"
+      },
+      "expect": {
+        "proposition": {
+          "start": {
+            "before_story": false,
+            "chapter_id": "@c1",
+            "scene_id": null
+          }
+        }
+      }
     }
   ]
 }

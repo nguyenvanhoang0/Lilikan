@@ -6,6 +6,7 @@ import { t } from "../../i18n/translate";
 import type { ChapterId } from "../../types/gen/ChapterId";
 import type { ContextId } from "../../types/gen/ContextId";
 import type { PropClosingRecord } from "../../types/gen/PropClosingRecord";
+import type { PropPlace } from "../../types/gen/PropPlace";
 import type { PropReadingPlace } from "../../types/gen/PropReadingPlace";
 import type { PropTurn } from "../../types/gen/PropTurn";
 import type { StoryId } from "../../types/gen/StoryId";
@@ -52,6 +53,8 @@ export interface Opened {
   readonly closings: Map<string, PropClosingRecord | null>;
   // Lượt của mệnh đề đang mở như lõi trả, để gửi lại khi dời chỗ.
   readonly turns: Map<string, PropTurn>;
+  // Chỗ bắt đầu như lõi trả, để lúc dời gửi đúng chỗ đang thấy và trả về được.
+  readonly starts: ReadonlyMap<string, PropPlace>;
 }
 
 const WORDS: PlaceWords = {
@@ -148,12 +151,26 @@ export async function readBoard(
     },
     closings: new Map(),
     turns: new Map(),
+    starts: new Map(
+      list.propositions.map(({ proposition }) => [
+        proposition.proposition_id,
+        proposition.start,
+      ]),
+    ),
   };
 }
 
 export async function readDetail(
   app: PropositionSource,
-  { context_id, chapters, board, closings, turns: kept }: Opened,
+  {
+    context_id,
+    chapters,
+    board,
+    byChapter,
+    closings,
+    turns: kept,
+    starts,
+  }: Opened,
   proposition_id: string,
 ): Promise<PropositionView | null> {
   const row = board.propositions.find(
@@ -169,7 +186,7 @@ export async function readDetail(
   closings.set(proposition_id, closing?.record ?? null);
   kept.clear();
   for (const turn of turns) kept.set(turn.turn_id, turn);
-  return detailView(
+  const view = detailView(
     row,
     turns,
     table,
@@ -180,6 +197,8 @@ export async function readDetail(
       ),
     ),
   );
+  const start = starts.get(proposition_id);
+  return { ...view, start_held: byChapter && (start?.scene_id ?? "") !== "" };
 }
 
 // Lý do cần mở lại đã đọc, theo mệnh đề. Ngoài chính điểm đóng, lý do chỉ đổi khi đáp án hoặc các chỗ trong mạch kể đổi.

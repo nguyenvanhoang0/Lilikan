@@ -60,8 +60,11 @@
   const chapterChoices = $derived(
     board.scenes
       .filter(
-        ({ chapter_no }, index, all) =>
-          all.findIndex((other) => other.chapter_no === chapter_no) === index,
+        ({ chapter_no, scene_id, before_story }, index, all) =>
+          all.findIndex((other) => other.chapter_no === chapter_no) === index &&
+          // «Trước truyện» chỉ là một mục lọc khi có câu hỏi bắt đầu ở đó.
+          (!before_story ||
+            board.propositions.some((p) => p.start_scene_id === scene_id)),
       )
       .map((scene) => ({
         value: String(scene.chapter_no),
@@ -74,7 +77,7 @@
   ]);
   const readings = $derived([
     { value: "", label: t("propositions.filter.at_end") },
-    // «Nền» đứng trước mọi Chương nên không phải chỗ để tính tới.
+    // «Trước truyện» đứng trước mọi Chương nên không phải chỗ để tính tới.
     ...chapterChoices.filter(({ value }) => value !== "0"),
   ]);
   const people = $derived([

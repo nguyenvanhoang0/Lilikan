@@ -16,7 +16,7 @@ const WORDS = {
   chapter: ({ number, title }) =>
     number === null ? title : `Chương ${number}`,
   wholeChapter: (chapter) => `Cả ${chapter}`,
-  before: "Nền",
+  before: "Trước truyện",
 };
 const chapter = (id, number, scenes = [], title = "") => ({
   chapter_id: id,
@@ -106,16 +106,27 @@ test("a chapter with scenes has a whole-chapter place only when something stands
     scenesOf(CHAPTERS, byChapter, new Set(used), WORDS).map(
       ({ label }) => label,
     );
-  assert.deepEqual(labels([]), ["1.1", "1.2", "Mùa nước lớn", "Chương 2"]);
-  assert.deepEqual(labels(["before", placeKey(at("c1"))]), [
-    "Nền",
+  assert.deepEqual(labels([]), [
+    "Trước truyện",
+    "1.1",
+    "1.2",
+    "Mùa nước lớn",
+    "Chương 2",
+  ]);
+  assert.deepEqual(labels([placeKey(at("c1"))]), [
+    "Trước truyện",
     "Cả Chương 1",
     "1.1",
     "1.2",
     "Mùa nước lớn",
     "Chương 2",
   ]);
-  assert.deepEqual(labels([], true), ["Chương 1", "Mùa nước lớn", "Chương 2"]);
+  assert.deepEqual(labels([], true), [
+    "Trước truyện",
+    "Chương 1",
+    "Mùa nước lớn",
+    "Chương 2",
+  ]);
 });
 
 test("the chapter range follows story order, not chapter numbers", () => {

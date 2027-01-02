@@ -21,7 +21,7 @@ interface SampleProposition {
   readonly proposition_id: string;
   question: string;
   note: string;
-  readonly start: PropPlace;
+  start: PropPlace;
   archived: boolean;
   archived_utc_ms?: number;
   closing: PropClosingRecord | null;
@@ -69,6 +69,7 @@ type Commands = Pick<
   | "propOrphanHiddenSet"
   | "propReopen"
   | "propRestore"
+  | "propStartSet"
   | "propTableGet"
   | "propTurnCreate"
   | "propTurnHiddenSet"
@@ -158,6 +159,28 @@ export function samplePropositions(source: PropositionSource): {
       ? "scene_moved"
       : "none";
   }
+
+  // Như lõi: chỗ phải có thật; lượt «Trước truyện» chỉ nhận khi câu hỏi cũng bắt đầu ở đó.
+  function checkPlace(contextId: ContextId, place: PropPlace): void {
+    const chapters = source.narrative(contextId) ?? [];
+    const chapter = chapters.find(
+      ({ chapter_id }) => chapter_id === place.chapter_id,
+    );
+    const real = place.before_story
+      ? place.chapter_id === null && place.scene_id === null
+      : chapter &&
+        (place.scene_id === null ||
+          chapter.scenes.some(({ scene_id }) => scene_id === place.scene_id));
+    if (!real) fail("input.invalid");
+  }
+
+  function checkTurnPlace(item: SampleProposition, place: PropPlace): void {
+    checkPlace(item.context_id, place);
+    if (place.before_story && !item.start.before_story) fail("input.invalid");
+  }
+
+  const sameStart = (left: PropPlace, right: PropPlace) =>
+    left.before_story === right.before_story && samePlace(left, right);
 
   const ordered = (item: SampleProposition) =>
     item.turns
@@ -458,6 +481,7 @@ export function samplePropositions(source: PropositionSource): {
         const old =
           item.turns.find(({ turn_id }) => turn_id === req.turn_id) ??
           fail("notfound.object");
+        checkTurnPlace(item, req.turn.place);
         if (orphanCode(item, req.turn.place) !== "none") fail("input.invalid");
         item.turns = item.turns.filter((turn) => turn !== old);
         const same = samePlace(old.stored_place, req.turn.place);
@@ -548,6 +572,7 @@ export function samplePropositions(source: PropositionSource): {
         const { op_id: proposition_id, context_id, question, note } = req;
         check(context_id);
         refuseDuplicate({ context_id, question, proposition_id });
+        checkPlace(context_id, req.start);
         book().push({
           context_id,
           proposition_id,
@@ -569,6 +594,24 @@ export function samplePropositions(source: PropositionSource): {
           participants: req.participants,
           turns: [],
         });
+        return { proposition_id };
+      }),
+    // Lệnh không có `op_id`: gửi lại thì thấy đã ở đúng chỗ đích.
+    propStartSet: ({ context_id, proposition_id, seen, place }) =>
+      once(crypto.randomUUID(), () => {
+        check(context_id);
+        const item = find(context_id, proposition_id);
+        if (sameStart(item.start, place)) return { proposition_id };
+        if (!sameStart(item.start, seen))
+          fail("conflict.state", proposition_id);
+        if (place.scene_id !== null && !source.timelineOn) fail("module.off");
+        checkPlace(context_id, place);
+        const earlier = item.turns.some(
+          (turn) =>
+            order(context_id, turn.stored_place) < order(context_id, place),
+        );
+        if (earlier) fail("conflict.state", proposition_id);
+        item.start = place;
         return { proposition_id };
       }),
     propNoteSet: (req) =>
@@ -598,6 +641,7 @@ export function samplePropositions(source: PropositionSource): {
       }),
     propTurnCreate: (req) =>
       edit(req, (item) => {
+        checkTurnPlace(item, req.turn.place);
         item.turns.push(stored(item, req.op_id, req.turn));
         return { turn_id: req.op_id };
       }),

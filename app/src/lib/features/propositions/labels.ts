@@ -3,6 +3,7 @@ import { t } from "../../i18n/translate";
 import type { ChoiceOption, PickerGroup } from "../../ui/overlay/choice";
 import {
   isBeforeStart,
+  needsEarlierStart,
   READER,
   sameHeld,
   verdictCode,
@@ -13,6 +14,7 @@ import {
   type Held,
   type HistoryEntry,
   type Proposition,
+  type PropositionView,
   type Scene,
   type Statement,
   type Turn,
@@ -235,23 +237,28 @@ export function placeOptions(
 // Chỗ cho một lượt: chỗ đứng trước chỗ câu hỏi bắt đầu vẫn hiện, kèm lý do chưa chọn được.
 export function turnPlaces(
   board: Board,
-  { start_scene_id }: Proposition,
+  { start_scene_id, start_held }: PropositionView,
   byChapter: boolean,
 ): readonly ChoiceOption[] {
   const start = board.scenes.find(
     ({ scene_id }) => scene_id === start_scene_id,
   );
-  return placeOptions(board.scenes, byChapter, "last").map((option) =>
-    start &&
-    isBeforeStart(board.scenes, option.value, start_scene_id, byChapter)
+  return placeOptions(board.scenes, byChapter, "last").map((option) => {
+    if (
+      start_held &&
+      needsEarlierStart(board.scenes, option.value, start_scene_id)
+    )
+      return { ...option, description: t("propositions.start_shift.held") };
+    return start &&
+      isBeforeStart(board.scenes, option.value, start_scene_id, byChapter)
       ? {
           ...option,
           description: t("propositions.new_turn.before_start", {
             chapter: chapterLabel(start),
           }),
         }
-      : option,
-  );
+      : option;
+  });
 }
 
 export function placeOption(

@@ -75,14 +75,16 @@
       byChapter ? scene.chapter_no === start?.chapter_no : scene === start,
     );
     return placeOptions(
-      board.scenes.slice(Math.max(from, 0)),
+      board.scenes
+        .slice(Math.max(from, 0))
+        .filter(({ before_story }) => !before_story),
       byChapter,
       "last",
     );
   });
   const sceneId = $derived(
     placeOption(board.scenes, picked ?? currentSceneId, places) ||
-      places[0].value,
+      (places.at(0)?.value ?? ""),
   );
   const place = $derived<ClosingPlace>({
     chapter_no:
@@ -93,7 +95,7 @@
   let tries = $state(0);
   const asked = $derived.by(() => {
     void tries;
-    return choosing && proposition.closable
+    return choosing && proposition.closable && places.length > 0
       ? suggest(place, { count_reader: countReader, count_lucky: countLucky })
       : null;
   });
@@ -247,7 +249,9 @@
         {/if}
       </div>
     {/if}
-    {#if choosing}
+    {#if choosing && places.length === 0}
+      <p data-no-chapter>{t("propositions.closing.no_chapter")}</p>
+    {:else if choosing}
       <div class="line">
         <span data-closing-place>
           <Dropdown
