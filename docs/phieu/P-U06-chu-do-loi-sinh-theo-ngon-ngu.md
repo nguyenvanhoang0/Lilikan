@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U06`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U06`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/modules/m02_wiki/catalog.rs` | dòng 30–60 | 30–60 | 71 |
 | 3 | `crates/lilikan-core/src/modules/m02_wiki/catalog.rs` | dòng 255–275 | 255–275 | 113 |
 | 4 | `src-tauri/tauri.conf.json` | dòng 14–32 | 14–32 | 43 |
-| 5 | `docs/quy-trinh/thuat-ngu-tieng-anh.md` | dòng 1–49 | 1–49 | 614 |
+| 5 | `docs/quy-trinh/thuat-ngu-tieng-anh.md` | dòng 1–83 | 1–83 | 1.010 |
 
 ## Mục tiêu
 
