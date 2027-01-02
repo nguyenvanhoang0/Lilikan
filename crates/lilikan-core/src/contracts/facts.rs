@@ -128,9 +128,18 @@ pub mod v1 {
         /// `status`, `value`, `reason` ở trên khi đó là của điều đầu.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         pub items: Option<Vec<StateItem>>,
-        /// Giá trị nền ở hồ sơ, chỉ có khi `status` là `empty` và hồ sơ có ghi trường này.
+        /// Giá trị nền ở hồ sơ, chỉ có khi `status` là `empty` và hồ sơ có ghi trường này. Trường một
+        /// giá trị ở chỗ `empty_after_remove` thì không có.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         pub base: Option<Value>,
+        /// Căn cứ có đầu ở Chương, cảnh đang Lưu trữ: đang tính từ đơn vị kể kế tiếp nên không chắc.
+        /// Là một phần của `fact_ids`, kể cả của các điều trong `items`. Vắng là không có.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub uncertain_fact_ids: Vec<Uuid>,
+        /// `status` là `empty` vì tác giả đã gỡ bản ghi phủ chỗ này, trong khi trước đó còn bản ghi khác
+        /// đang dùng. Vắng là sai.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        pub empty_after_remove: bool,
     }
 
     /// Một điều của trường nhiều điều tại một đơn vị kể.

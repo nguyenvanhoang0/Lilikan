@@ -33,6 +33,7 @@
     NO_VOLUME,
     PAGE_SIZE,
     recordRevision,
+    savedText,
     shownStage,
     stageCounts,
     untargetedMark,
@@ -44,6 +45,7 @@
     type ProgressTab,
     type PublicationRecord,
     type Readiness,
+    type SavedText,
     type UntargetedMark,
   } from "./progress";
   import ProgressRow from "./ProgressRow.svelte";
@@ -56,6 +58,8 @@
     readonly opens: RecordDialogMode;
     readonly ready: Readiness | null;
     readonly untargeted: UntargetedMark | null;
+    // Bản đã lưu mà hàng mở lại được.
+    readonly saved: SavedText | null;
   };
 
   interface Props {
@@ -72,6 +76,8 @@
     capture?: (action: ProgressAction) => () => Promise<void>;
     onsend?: (action: ProgressAction) => Promise<void>;
     onretry: () => void;
+    // Mở một bản đã lưu ở khung chỉ đọc (phiếu P-F46).
+    onopensaved: (saved: SavedText) => void;
     // Về trang Truyện.
     onstory: () => void;
     // Nằm trong hàng tab của trang Truyện: tên Truyện và lối về đã ở trên (phiếu P-F18).
@@ -89,9 +95,15 @@
     capture,
     onsend,
     onretry,
+    onopensaved,
     onstory,
     embedded = false,
   }: Props = $props();
+
+  // Mục ⋯ của hàng, ngoài các mã đã có ở `command`.
+  const OPEN_SAVED = "open_saved";
+  const RECORD = "record";
+  const DETAIL = "detail";
 
   const TABS: readonly ProgressTab[] = ["chapters", "stock", "records"];
 
@@ -102,9 +114,12 @@
   let dialog = $state.raw<RecordDialogMode | null>(null);
   let heading = $state<HTMLHeadingElement>();
   // Các hàng đang vẽ, theo khóa.
-  const rowNodes = $state<Record<string, { focusAction: () => void } | null>>(
-    {},
-  );
+  const rowNodes = $state<
+    Record<
+      string,
+      { focusAction: () => void; showDetail: () => Promise<void> } | null
+    >
+  >({});
   // Các việc đã hiện trên màn mà chưa gửi xong, theo thứ tự ghi.
   let pending = $state.raw<readonly ProgressAction[]>([]);
   let toast: ToastRequest | null = null;
@@ -216,6 +231,20 @@
           (item) => item.chapter_id === chapter.chapter_id,
         );
         const mark = untargetedMark(view, chapter.chapter_id);
+        const saved = live
+          ? savedText(chapter, live.revision_id, live.published_utc_ms)
+          : savedText(
+              chapter,
+              untargeted?.stage === "published" ? untargeted.revision_id : null,
+            );
+        const reopening = saved
+          ? [
+              {
+                id: OPEN_SAVED,
+                label: t("progress.open_version", { number: saved.version_no }),
+              },
+            ]
+          : [];
         const sub = live
           ? number
             ? t("progress.sub.published", { number })
@@ -255,6 +284,7 @@
           chapter,
           ready: any ?? null,
           untargeted: mark,
+          saved,
           name: chapterName(chapter),
           sub,
           place: t("progress.place", {
@@ -284,6 +314,7 @@
           opens: { kind: "record", chapter_id: chapter.chapter_id },
           menu: publishing
             ? [
+                ...reopening,
                 {
                   id: "confirm",
                   label: t("progress.confirm_command"),
@@ -307,7 +338,7 @@
                     ]
                   : []),
               ]
-            : [],
+            : reopening,
         };
       });
   }
@@ -325,12 +356,20 @@
       if (!ready || !matches(chapter, ready.target_id)) return [];
       const number = versionNo(chapter, ready.revision_id) ?? "";
       const target = targetName(ready.target_id);
+      const saved = savedText(chapter, ready.revision_id);
+      // Kho thật chỉ ghi được ở nơi đăng mặc định.
+      const byDefault =
+        !data.connected ||
+        view.targets.some(
+          (t) => t.is_default && t.target_id === ready.target_id,
+        );
       return [
         {
           key: ready.progress_id,
           chapter,
           ready,
           untargeted: null,
+          saved,
           name: chapterName(chapter),
           sub: t("progress.version", { number }),
           place: t("progress.place", {
@@ -341,46 +380,36 @@
           tone: "accent",
           pending: waiting.has(ready.progress_id),
           action: t("progress.stock.open"),
-          detail: {
-            crumb: t("progress.detail.crumb_stock", {
-              name: chapterName(chapter),
-              number,
-            }),
-            lines: [
-              t("progress.detail.ready", {
-                target,
-                language: languageName(view.language_tag),
-              }),
-              ...(data.connected &&
-              !view.targets.some(
-                (t) => t.target_id === ready.target_id && t.is_default,
-              )
-                ? [
-                    t("progress.default_only", {
-                      name: view.targets.find((t) => t.is_default)?.name ?? "",
-                    }),
-                  ]
-                : []),
-            ],
-            ...(publishing
-              ? {
-                  action: t("progress.record_command"),
-                  disabled:
-                    !canRecord ||
-                    (data.connected === true &&
-                      !view.targets.some(
-                        (t) => t.is_default && t.target_id === ready.target_id,
-                      )),
-                }
-              : {}),
-          },
+          // Mốc không còn mở được: nói rõ, không mở hộp hay bản khác thay.
+          detail: saved
+            ? null
+            : {
+                crumb: t("progress.detail.crumb_record", {
+                  name: chapterName(chapter),
+                  label: t("progress.stock.confirmed"),
+                }),
+                lines: [t("progress.detail.gone")],
+              },
           opens: {
             kind: "record",
             chapter_id: chapter.chapter_id,
             target_id: ready.target_id,
             revision_id: ready.revision_id,
           },
-          menu: [],
+          menu: publishing
+            ? [
+                {
+                  id: RECORD,
+                  label: t("progress.record_command"),
+                  disabled: !canRecord || !byDefault,
+                  ...(!byDefault && {
+                    detail: t("progress.default_only", {
+                      name: view.targets.find((t) => t.is_default)?.name ?? "",
+                    }),
+                  }),
+                },
+              ]
+            : [],
         },
       ];
     });
@@ -397,13 +426,28 @@
       ),
     );
     return newestFirst(view.records).flatMap((record): Row[] => {
-      const chapter = view.chapters.find(
-        (item) => item.chapter_id === record.chapter_id,
-      );
+      const { archived_chapter: archived, chapter_id } = record;
+      const chapter =
+        view.chapters.find((item) => item.chapter_id === chapter_id) ??
+        (archived && {
+          ...archived,
+          chapter_id,
+          volume_id: null,
+          stage: null,
+          revisions: [],
+        });
       if (!chapter || !matches(chapter, record.target_id)) return [];
       return [recordRow(record, chapter, waiting.has(record.publication_id))];
     });
   }
+
+  // Lần gỡ mở lại bản của lần bị gỡ, nên mang ngày của lần đó.
+  const publishedAt = (record: PublicationRecord): number =>
+    record.record_kind === "unpublish"
+      ? (view.records.find(
+          (item) => item.publication_id === record.replaces_publication_id,
+        )?.published_utc_ms ?? record.published_utc_ms)
+      : record.published_utc_ms;
 
   function recordRow(
     record: PublicationRecord,
@@ -412,21 +456,38 @@
   ): Row {
     const removed = record.record_kind === "unpublish";
     // Bản của ngôn ngữ khác có thể không nằm trong các bản đã lưu của Chương.
-    const number = versionNo(chapter, recordRevision(view, record));
-    const unbound = !removed && record.revision_id === null;
+    const revision = recordRevision(view, record);
+    const number =
+      versionNo(chapter, revision) ??
+      record.archived_chapter?.version_no ??
+      null;
+    const saved =
+      record.language_tag === data.language_tag
+        ? savedText(chapter, revision, publishedAt(record))
+        : null;
+    const unbound =
+      !removed && record.revision_id === null && !record.archived_chapter;
     const target = targetName(record.target_id);
     const lines = [
       t("progress.detail.record", {
         target,
         day: formatDay(record.published_utc_ms),
       }),
-      ...(number
-        ? [
-            t(removed ? "progress.detail.removed" : "progress.detail.reopen", {
-              number,
-            }),
-          ]
+      ...(removed && saved && number
+        ? [t("progress.detail.removed", { number })]
         : []),
+      // Không mở được thì nói vì sao, không mở bản khác thay.
+      ...(saved || unbound || revision === null
+        ? []
+        : [
+            record.archived_chapter
+              ? t("progress.detail.archived")
+              : record.language_tag === data.language_tag
+                ? t("progress.detail.gone")
+                : t("progress.detail.other_language", {
+                    language: languageName(record.language_tag),
+                  }),
+          ]),
       ...(record.published_link
         ? [t("progress.detail.link", { link: record.published_link })]
         : []),
@@ -436,6 +497,7 @@
       chapter,
       ready: null,
       untargeted: null,
+      saved,
       name: chapterName(chapter),
       sub: unbound
         ? t("progress.sub.unbound_day", {
@@ -455,8 +517,8 @@
         ? t("progress.bind_command")
         : removed
           ? t("progress.open_removed")
-          : number
-            ? t("progress.open_version", { number })
+          : saved
+            ? t("progress.open_version", { number: saved.version_no })
             : t("progress.open_record"),
       actionDisabled:
         unbound &&
@@ -467,6 +529,13 @@
       detail: unbound
         ? null
         : {
+            direct: saved !== null && !removed,
+            ...(removed &&
+              saved && {
+                action: t("progress.open_version", {
+                  number: saved.version_no,
+                }),
+              }),
             crumb: t("progress.detail.crumb_record", {
               name: chapterName(chapter),
               label: recordLabel(record),
@@ -474,7 +543,10 @@
             lines,
           },
       opens: { kind: "bind", record },
-      menu: [],
+      menu:
+        saved && !removed
+          ? [{ id: DETAIL, label: t("progress.open_record") }]
+          : [],
     };
   }
 
@@ -499,8 +571,26 @@
     openKey = null;
   }
 
+  // Nút việc của hàng: mở bản đã lưu, hoặc hộp của hàng. Hàng Theo Chương có cả hai thì bản đã lưu nằm ở ⋯.
+  function act(row: Row): void {
+    if (row.saved && tab !== "chapters") onopensaved(row.saved);
+    else dialog = row.opens;
+  }
+
   function command(row: Row, id: string): void {
     const { chapter_id } = row.chapter;
+    if (id === OPEN_SAVED) {
+      if (row.saved) onopensaved(row.saved);
+      return;
+    }
+    if (id === DETAIL) {
+      void rowNodes[row.key]?.showDetail();
+      return;
+    }
+    if (id === RECORD) {
+      dialog = row.opens;
+      return;
+    }
     if (id === "confirm") {
       dialog = { kind: "confirm", chapter_id };
       return;
@@ -662,7 +752,7 @@
             {row}
             open={openKey === row.key}
             ontoggle={() => (openKey = openKey === row.key ? null : row.key)}
-            onaction={() => (dialog = row.opens)}
+            onaction={() => act(row)}
             oncommand={(id: string) => command(row, id)}
           />
         {/each}

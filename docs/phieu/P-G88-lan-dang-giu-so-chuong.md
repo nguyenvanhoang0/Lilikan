@@ -9,19 +9,19 @@
 
 ## Mục lục đọc
 
-**9 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G88`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G88`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/sqlite/workspace/m09_pub/0001_khoi_tao.sql` | dòng 25–75 | 25–75 | 310 |
 | 2 | `docs/phat-trien/sqlite/workspace/m09_pub/0003_bo_lan_dang.sql` | dòng 1–6 | 1–6 | 86 |
-| 3 | `crates/lilikan-core/src/modules/m09_pub/batch.rs` | dòng 1–140 | 1–140 | 440 |
-| 4 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 74–79 | 74–79 | 154 |
+| 3 | `crates/lilikan-core/src/modules/m09_pub/batch.rs` | dòng 1–140 | 1–140 | 475 |
+| 4 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 74–79 | 74–79 | 174 |
 | 5 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 175–260 | 175–260 | 257 |
-| 6 | `crates/lilikan-core/src/modules/m09_pub/snapshot.rs` | dòng 117–175 | 117–175 | 222 |
+| 6 | `crates/lilikan-core/src/modules/m09_pub/snapshot.rs` | dòng 117–175 | 117–175 | 228 |
 | 7 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 200–255 | 200–255 | 191 |
-| 8 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 620–662 | 620–662 | 179 |
-| 9 | `app/src/lib/features/progress/StoryProgress.svelte` | dòng 60–110 | 60–110 | 154 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 620–662 | 620–662 | 218 |
+| 9 | `app/src/lib/features/progress/StoryProgress.svelte` | dòng 60–110 | 60–110 | 157 |
 
 ## Mục tiêu
 

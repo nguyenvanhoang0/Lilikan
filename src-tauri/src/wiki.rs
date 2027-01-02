@@ -195,6 +195,22 @@ pub(crate) fn wiki_profile_copy(
 }
 
 #[tauri::command]
+pub(crate) fn wiki_profile_take_over_preview(
+    state: State<'_, AppState>,
+    req: commands::WikiProfileTakeOverPreviewReq,
+) -> Result<commands::WikiProfileTakeOverPreviewRes, AppError> {
+    commands::wiki_profile_take_over_preview(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_profile_take_over_undo(
+    state: State<'_, AppState>,
+    req: commands::WikiProfileTakeOverUndoReq,
+) -> Result<commands::WikiProfileTakeOverUndoRes, AppError> {
+    commands::wiki_profile_take_over_undo(&state.session()?.vault, req, utc_now_ms()?, MERGE)
+}
+
+#[tauri::command]
 pub(crate) fn wiki_section_add(
     state: State<'_, AppState>,
     req: commands::WikiSectionAddReq,

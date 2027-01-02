@@ -2,22 +2,22 @@
 
 - **Tạo lúc** 2026-12-31 16:50 (UTC+07:00)
 - **Ảnh hưởng đến** kho Truyện, cột Phiên bản, chỉ mục.
-- **Bản sửa của** Không có. [kiểm định mã nguồn 31/12 15:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1548.md), mục 2. Hai hàm dọn đã viết ở [P-A08](P-A08-don-lich-su-va-so-sanh.md) nhưng app chưa gọi ở đâu. TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md). TL sửa 31/12 theo mô phỏng [#1776](https://github.com/nguyenvanhoang0/Lilikan/pull/1776). TL sửa 31/12 theo mô phỏng [#1780](https://github.com/nguyenvanhoang0/Lilikan/pull/1780). MD-342 ở [đối chiếu mục đích 1/1 8:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0817-phien-ban.md). TL sửa 1/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0930.md). Chủ dự án chốt 1/1 20:08, câu 54 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 1/1 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2030.md).
+- **Bản sửa của** Không có. [kiểm định mã nguồn 31/12 15:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1548.md), mục 2. Hai hàm dọn đã viết ở [P-A08](P-A08-don-lich-su-va-so-sanh.md) nhưng app chưa gọi ở đâu. TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md). TL sửa 31/12 theo mô phỏng [#1776](https://github.com/nguyenvanhoang0/Lilikan/pull/1776). TL sửa 31/12 theo mô phỏng [#1780](https://github.com/nguyenvanhoang0/Lilikan/pull/1780). MD-342 ở [đối chiếu mục đích 1/1 8:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0817-phien-ban.md). TL sửa 1/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0930.md). Chủ dự án chốt 1/1 20:08, câu 54 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 1/1 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2030.md). TL sửa 2/1 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0230.md).
 
 - **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N4, N1) · **Mô phỏng** #1780 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G86](P-G86-giu-moc-truoc-khi-khoi-phuc.md) ([P-E95](P-E95-lay-lai-doan-vua-xoa-trong-ngay.md) đã gộp #1636); **Mở khóa** —
 
 ## Mục lục đọc
 
-**7 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G70`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G70`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n4_versions/retention.rs` | dòng 1–418 | 1–418 | 1.399 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/core_events.rs` | dòng 270–302 | 270–302 | 114 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/package/holds.rs` | dòng 40–114 | 40–114 | 250 |
-| 4 | `src-tauri/src/backup/automatic/idle.rs` | dòng 90–217 | 90–217 | 411 |
-| 5 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 115–135 | 115–135 | 128 |
+| 4 | `src-tauri/src/backup/automatic/idle.rs` | dòng 90–217 | 90–217 | 420 |
+| 5 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 115–135 | 115–135 | 65 |
 | 6 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 17–46 | 17–46 | 729 |
 | 7 | `crates/lilikan-core/src/foundation/n4_versions/retention/storage.rs` | dòng 1–175 | 1–175 | 755 |
 
@@ -49,6 +49,7 @@ Viết ba tháng, mỗi Chương lưu 300 lần: kho giữ đủ phiên bản, m
 | 8 | Kho chỉ đọc; kho bản cũ mở lần đầu | — | không dọn; dọn sau khi migration xong |
 | 8b | Máy tắt sao lưu tự động, chưa đặt nơi lưu | — | vẫn dọn |
 | 8c | Khôi phục một mốc, viết tiếp, dọn sau 25 giờ và 200 ngày | — | bản bị thay còn, theo [P-G86](P-G86-giu-moc-truoc-khi-khoi-phuc.md) |
+| 8d | Một ý sửa nhiều lần: mỗi lần ngừng gõ 0,8 giây ghi một mốc loại lưu **tay**, nay không bao giờ bị dọn | — | quá 30 ngày thì giữ đúng các mốc mà hàm gom của [P-K40](P-K40-ban-truoc-cua-y-tuong.md) kê (ca 2, 2b, 2c), bỏ phần còn lại; lượt lưu tay ở Chương không đổi |
 | 9 | Chỗ trống sau khi dọn | — | dùng lại cho lượt ghi sau; **không** `VACUUM` cả kho. Ghi số đo cỡ tệp trước và sau |
 
 ## Phạm vi sửa

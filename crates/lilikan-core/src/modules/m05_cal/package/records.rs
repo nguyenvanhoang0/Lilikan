@@ -10,7 +10,7 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use super::{
-    super::{CALENDAR_KIND, MarkJson, Result, events::EVENT_KIND},
+    super::{CALENDAR_KIND, MarkJson, Result, events::EVENT_KIND, marks::BY_CALENDAR},
     storage::{calendar, event, main_line, order, origin, scene_time},
 };
 use crate::common::error::AppError;
@@ -98,6 +98,11 @@ pub(super) struct Placement {
 pub(super) struct Point {
     pub point_id: Uuid,
     pub world_min: f64,
+    /// Gói cũ không có hai trường dưới: mốc chính xác tới phút và nhập theo phút.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub length_min: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub coordinate_kind: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -120,6 +125,15 @@ pub(super) struct Origin {
     pub world_start_mark: Option<String>,
     pub narrator_mark: Option<String>,
     pub gap_threshold_min: Option<f64>,
+    /// Gói cũ không có bốn trường dưới, như `Point`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub world_start_length_min: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub narrator_length_min: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub world_start_coordinate_kind: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub narrator_coordinate_kind: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -159,6 +173,15 @@ pub(super) enum Record {
     Origin(Origin),
     SceneTime(SceneTime),
     Order(Order),
+}
+
+/// Độ dài phải dương, và cách nhập chỉ nêu tên khi theo lịch; vắng là theo phút.
+fn check_mark(length: Option<f64>, kind: &Option<String>) -> Result<()> {
+    if length.is_some_and(|length| length <= 0.) || kind.as_ref().is_some_and(|k| k != BY_CALENDAR)
+    {
+        return Err(unreadable("Invalid calendar field: mark precision"));
+    }
+    Ok(())
 }
 
 impl Record {
@@ -231,6 +254,24 @@ impl Record {
                 if !r.world_start_mark.iter().all(is_json) || !r.narrator_mark.iter().all(is_json) {
                     return bad("origins");
                 }
+                let marks = [
+                    (
+                        r.world_start_mark.is_some(),
+                        r.world_start_length_min,
+                        &r.world_start_coordinate_kind,
+                    ),
+                    (
+                        r.narrator_mark.is_some(),
+                        r.narrator_length_min,
+                        &r.narrator_coordinate_kind,
+                    ),
+                ];
+                for (marked, length, kind) in marks {
+                    if !marked && (length.is_some() || kind.is_some()) {
+                        return bad("origins");
+                    }
+                    check_mark(length, kind)?;
+                }
             }
             Self::SceneTime(r) => {
                 let marks = std::iter::once(&r.start_mark).chain(&r.end_mark);
@@ -251,7 +292,13 @@ impl Record {
                     return bad("constraint_code");
                 }
             }
-            Self::Event(_) | Self::Line(_) => {}
+            Self::Event(r) => {
+                let points = r.placement.iter();
+                for point in points.flat_map(|p| std::iter::once(&p.start).chain(&p.end)) {
+                    check_mark(point.length_min, &point.coordinate_kind)?;
+                }
+            }
+            Self::Line(_) => {}
         }
         Ok(())
     }

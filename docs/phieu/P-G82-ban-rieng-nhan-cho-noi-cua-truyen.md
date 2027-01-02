@@ -4,27 +4,27 @@
 - **Ảnh hưởng đến** Wiki, tên trong bài, mọi hộp có «Sao chép để chỉnh riêng».
 - **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 47 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). MD-308. TL sửa 31/12 theo mô phỏng [#1785](https://github.com/nguyenvanhoang0/Lilikan/pull/1785). TL sửa 1/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0730.md). TL sửa 31/12 theo mô phỏng [#1792](https://github.com/nguyenvanhoang0/Lilikan/pull/1792).
 
-- **Làn** D · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10), Hợp đồng · **Mô phỏng** #1792 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10), Hợp đồng · **Mô phỏng** #1792 đã duyệt 1/1 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-F16](P-F16-ho-so-dung-chung-vao-truyen.md) đã gộp) ([P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) đã gộp); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md)
 
 ## Mục lục đọc
 
-**14 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G82`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G82`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 66–215 | 66–215 | 565 |
-| 2 | `crates/lilikan-core/src/modules/m02_wiki/scope.rs` | dòng 28–164 | 28–164 | 615 |
-| 3 | `crates/lilikan-core/src/modules/m02_wiki/commands/sharing.rs` | dòng 80–185 | 80–185 | 397 |
+| 1 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 66–215 | 66–215 | 508 |
+| 2 | `crates/lilikan-core/src/modules/m02_wiki/scope.rs` | dòng 28–164 | 28–164 | 596 |
+| 3 | `crates/lilikan-core/src/modules/m02_wiki/commands/sharing.rs` | dòng 80–185 | 80–185 | 460 |
 | 4 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 82–130 | 82–130 | 222 |
 | 5 | `docs/phat-trien/sqlite/workspace/m02_wiki/0006_tu_choi_lien_ket_khong_ho_so.sql` | dòng 1–33 | 1–33 | 193 |
 | 6 | `docs/phieu/P-F16-ho-so-dung-chung-vao-truyen.md` | dòng 60–80 | 60–80 | 159 |
 | 7 | `crates/lilikan-core/src/modules/m03_rel/direct/merge/survey.rs` | dòng 120–211 | 120–211 | 380 |
-| 8 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 310–340 | 310–340 | 94 |
-| 9 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 100–183 | 100–183 | 391 |
-| 10 | `crates/lilikan-core/src/modules/m02_wiki/copy/fields.rs` | dòng 1–182 | 1–182 | 701 |
+| 8 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 310–340 | 310–340 | 101 |
+| 9 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 100–183 | 100–183 | 421 |
+| 10 | `crates/lilikan-core/src/modules/m02_wiki/copy/fields.rs` | dòng 1–182 | 1–182 | 720 |
 | 11 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 190–262 | 190–262 | 279 |
-| 12 | `crates/lilikan-core/src/modules/m06_prop/merge.rs` | dòng 501–528 | 501–528 | 60 |
+| 12 | `crates/lilikan-core/src/modules/m06_prop/merge.rs` | dòng 501–528 | 501–528 | 81 |
 | 13 | `src-tauri/src/wiki.rs` | dòng 29–34 | 29–34 | 29 |
 | 14 | `crates/lilikan-core/src/foundation/n1_vault/core_events.rs` | dòng 51–96 | 51–96 | 124 |
 
@@ -87,14 +87,16 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1, 3, 5, 9 đỏ trước khi sửa.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1822 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1822 đã duyệt Đạt.
 
 ## Không làm
 
@@ -102,4 +104,14 @@
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 12/12 mục bước, 14/14 mục phiếu, 1/1 Rust, báo cáo mô phỏng #1792. Ngoài mục lục: `m02_wiki/text_links.rs`, `lifecycle.rs`, `candidates/marks.rs`, `n1_vault/archive.rs`, `provenance.rs`, `shared_refs.rs`, `sample-wiki.ts` (chỗ phải gọi hoặc sửa).
+- **Đã xong** `copy_and_take_over`, `preview_take_over`, `undo_take_over` ở `m02_wiki/copy/take_over.rs`; `wiki_profile_copy` nhận `take_over`, trả `moved`; hai lệnh `wiki_profile_take_over_preview`, `wiki_profile_take_over_undo`. Ca 7c áp cho mọi lượt chép. `ProfileMergeHook::holdings` là hàm đọc mới, M3, M6, M7 tự trả loại đang giữ. Sự kiện mới `wiki.profile_taken_over`. Cầu mẫu ở `sample-wiki-take-over.ts`.
+- **Kiểm** Bảng ô → bộ thử → đỏ hay hồi quy, và số đo ca 13, ở thân PR.
+- **Chọn hẹp nhất** `fields` của lỗi ca 9b dùng đúng tên ở `MergeCounts`: `relations`, `rank_holdings`, `learned_skills`, `propositions`, `facts`. Bản riêng đã vào một lượt gộp thì Hoàn tác trả `conflict.state`. Cùng `op_id` mà khác `take_over` cũng `conflict.state`. Trường của chính bản riêng trỏ về nó thì ở lại khi Hoàn tác.
+- **Thêm ngoài Bảng ca** Dấu «Để sau» của Truyện đi theo bản riêng và về lại khi Hoàn tác (Bất biến 3), nếu không thì việc ở Cần xử lý trỏ tới hồ sơ Truyện không còn thấy.
+- **Điểm nối** Màn gửi `take_over: true`, lấy số ở lệnh xem trước để hỏi, lấy `moved` để báo; `copy_op_id` của Hoàn tác là `op_id` lượt chép. Trên cầu mẫu, số chỗ trong bài đặt ở `wikiUses.counts[<id>].text_places`.
+- **Còn mở** Không. Chưa màn nào gửi `take_over`: [P-E38](P-E38-noi-man-quan-he.md), [P-E42](P-E42-noi-man-menh-de.md), [P-E44](P-E44-noi-wiki-x-timeline.md), [P-F24](P-F24-nhap-he-bac-va-ky-nang.md).
+- **Tiêu hao** Một phiên; không có số đo hạn mức.
+- **Câu hỏi cho TL** 1) Việc «Để sau» tác giả đã đóng ở Cần xử lý hiện lại một lần sau khi chuyển, vì N2 nhận ra việc theo ID hồ sơ; giữ vậy hay sửa ở N2? 2) Ý đã đưa vào bản chung vẫn ghi là của bản chung, không theo bản riêng. Đúng ý không?
+
+**Đóng phiếu (TL, 2/1):** PR #1822 đã gộp vào `main` qua PR ghép #1902. Hồ sơ Dùng chung dùng trong Truyện: sao chép thành bản riêng thì chỗ nối của Truyện đi theo.

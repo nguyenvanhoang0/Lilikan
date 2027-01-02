@@ -18,6 +18,10 @@ import {
   type SampleWikiUses,
 } from "./sample-wiki-merge";
 import { searchProfiles } from "./sample-wiki-search";
+import {
+  sampleWikiTakeOver,
+  type SampleTakeOver,
+} from "./sample-wiki-take-over";
 
 // Bảy loại trong [wiki_type] của danh_muc_ma.toml.
 export const sampleBuiltinTypes = [
@@ -121,6 +125,8 @@ interface Host {
     wikiMerges?: SampleWikiMerge[];
     // Số lượt tìm nội dung nữa thì chỉ mục mới kịp, do bộ thử đặt (phiếu P-K19).
     wikiIndexLag?: number;
+    // Lượt sao chép đã nhận chỗ nối (phiếu P-G82).
+    wikiTakeOvers?: SampleTakeOver[];
   };
   readonly empty: boolean;
   readonly wikiOff: boolean;
@@ -256,6 +262,36 @@ export function sampleWiki(host: Host) {
     p.aliases.push({ id, text, language_tag: "vi" });
     return id;
   }
+
+  const share = (profile_id: string, story_id: string) => {
+    if (!isUsing(profile_id, story_id)) shares().push({ profile_id, story_id });
+  };
+  const unshare = (id: string, story_id: string) => {
+    state.wikiShares = shares().filter(
+      (s) => !isShareOf(s, id) || s.story_id !== story_id,
+    );
+  };
+  const takingOver = sampleWikiTakeOver({
+    state,
+    profiles: book,
+    editable,
+    requireStory,
+    isUsing,
+    share,
+    unshare,
+    read,
+    write,
+    fail,
+  });
+  // Bản riêng đang dùng của Truyện, chép thẳng từ một hồ sơ Dùng chung (phiếu P-G82 ca 7c).
+  const ownCopies = (id: string, story_id: string) =>
+    book().filter(
+      (p) =>
+        kept(p) &&
+        !p.archived &&
+        p.scope_id === story_id &&
+        p.copied_from?.id === id,
+    );
 
   const commands: Commands = {
     wikiProfileFind: ({ scope_id, text, limit }) =>
@@ -435,7 +471,7 @@ export function sampleWiki(host: Host) {
         if (!p.shared) fail("input.invalid");
         if (isUsing(p.id, story_id)) return {};
         if (p.archived) fail("conflict.state");
-        shares().push({ profile_id: p.id, story_id });
+        share(p.id, story_id);
         return {};
       }),
     wikiProfileUnshare: ({ op_id, profile_id, story_id }) =>
@@ -444,18 +480,17 @@ export function sampleWiki(host: Host) {
         const p = editable(profile_id);
         if (isUsing(p.id, story_id) && useCount(p.id, story_id) > 0)
           fail("conflict.state");
-        state.wikiShares = shares().filter(
-          (s) => !isShareOf(s, p.id) || s.story_id !== story_id,
-        );
+        unshare(p.id, story_id);
         return {};
       }),
-    wikiProfileCopy: ({ op_id, profile_id, story_id }) => {
+    wikiProfileCopy: ({ op_id, profile_id, story_id, take_over }) => {
       // Gửi lại thì lõi nhận ra bản đã tạo và không dựng lại báo cáo.
       const replayed = book().some((p) => p.id === op_id);
       return write(op_id, () => {
         requireStory(story_id);
         const p = editable(profile_id);
         if (p.scope_id === story_id) fail("input.invalid");
+        if (take_over && !p.shared) fail("input.invalid");
         if (p.archived) fail("conflict.state");
         const omitted = new Map<string, string>();
         const copy = structuredClone(p);
@@ -463,8 +498,20 @@ export function sampleWiki(host: Host) {
         for (const { value } of fields) {
           if (value?.kind !== "ref") continue;
           value.targets = value.targets.filter((target) => {
+            if (target.id === p.id) {
+              target.id = op_id;
+              return true;
+            }
             const found = book().find((o) => o.id === target.id);
-            if (found && inScope(found, story_id)) return true;
+            const [own, ...more] = found?.shared
+              ? ownCopies(found.id, story_id)
+              : [];
+            if (own && more.length === 0) {
+              target.id = own.id;
+              target.title = own.title;
+              return true;
+            }
+            if (!own && found && inScope(found, story_id)) return true;
             omitted.set(target.id, target.title ?? "");
             return false;
           });
@@ -490,15 +537,23 @@ export function sampleWiki(host: Host) {
         });
         finish(copy);
         book().push(copy);
+        const moved = take_over ? takingOver.takeOver(p, copy, story_id) : null;
         return {
           profile_id: op_id,
           omitted_refs: [...omitted].map(([id, title]) => ({ id, title })),
           omitted_fields: [],
+          moved,
           replayed: false,
         };
       }).then((res) =>
         replayed
-          ? { ...res, omitted_refs: [], omitted_fields: [], replayed }
+          ? {
+              ...res,
+              omitted_refs: [],
+              omitted_fields: [],
+              moved: null,
+              replayed,
+            }
           : res,
       );
     },
@@ -525,7 +580,7 @@ export function sampleWiki(host: Host) {
   });
 
   return {
-    commands: { ...commands, ...fields, ...merging },
+    commands: { ...commands, ...fields, ...merging, ...takingOver.commands },
     get(id: string) {
       const old = book().find((p) => p.redirected_from?.id === id);
       if (old) {

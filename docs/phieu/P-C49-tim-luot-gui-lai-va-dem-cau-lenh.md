@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2027-01-01 14:32 (UTC+07:00)
 - **Ảnh hưởng đến** lõi. Tác giả không thấy khác, trừ kho rất lâu năm thì đổi thiết lập nhanh hơn.
-- **Bản sửa của** Không có. [kiểm định mã nguồn 1/1 13:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/1348.md), mục 2; báo cáo duyệt [#1806](https://github.com/nguyenvanhoang0/Lilikan/pull/1806) (P-E62), mục Nên sửa 1. TL sửa 1/1 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1730.md). TL sửa 1/1 theo mô phỏng [#1871](https://github.com/nguyenvanhoang0/Lilikan/pull/1871). TL sửa 1/1 theo mô phỏng [#1881](https://github.com/nguyenvanhoang0/Lilikan/pull/1881).
+- **Bản sửa của** Không có. [kiểm định mã nguồn 1/1 13:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/1348.md), mục 2; báo cáo duyệt [#1806](https://github.com/nguyenvanhoang0/Lilikan/pull/1806) (P-E62), mục Nên sửa 1. TL sửa 1/1 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1730.md). TL sửa 1/1 theo mô phỏng [#1871](https://github.com/nguyenvanhoang0/Lilikan/pull/1871). TL sửa 1/1 theo mô phỏng [#1881](https://github.com/nguyenvanhoang0/Lilikan/pull/1881). [kiểm định mã nguồn 2/1 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/0548.md), mục 3.
 
 - **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1881 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md) đã gộp #1806); **Mở khóa** —
 
 ## Mục lục đọc
 
-**8 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C49`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C49`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/foundation/n2_library/archive_commands.rs` | dòng 280–305 | 280–305 | 136 |
 | 3 | `docs/phat-trien/sqlite/README.md` | dòng 1–48 | 1–48 | 805 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/core_events.rs` | dòng 51–96 | 51–96 | 124 |
-| 5 | `crates/lilikan-core/src/foundation/n6_framework/configuration/setting.rs` | dòng 64–78 | 64–78 | 63 |
+| 5 | `crates/lilikan-core/src/foundation/n6_framework/configuration/setting.rs` | dòng 64–78 | 64–78 | 57 |
 | 6 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 238–258 | 238–258 | 89 |
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 107–135 | 107–135 | 75 |
 | 8 | `crates/lilikan-core/src/modules/m03_rel/tests/direct/commands.rs` | dòng 24–41 | 24–41 | 33 |
@@ -37,7 +37,8 @@ Kho dùng ba năm có 300.000 sự kiện: đổi một thiết lập của Truy
 |---|---|---|---|
 | 1 | 300.000 sự kiện, đổi một thiết lập, chưa có lượt cũ | — | dùng chỉ mục (`EXPLAIN QUERY PLAN`), dưới 1 ms; ghi số đo trước và sau |
 | 2b | Hai câu ở `archive_commands.rs` (`require_unchanged_restore`) hỏi thứ tự sự kiện của một bản thảo, không phải lượt gửi lại: dời bản thảo sau khi khôi phục rồi hoàn tác | — | vẫn từ chối như nay; giữ cách hỏi, không dùng hàm chung |
-| 2 | Gửi lại ở năm chỗ còn lại: cùng nội dung, khác nội dung | — | như nay |
+| 2 | Gửi lại ở năm chỗ còn lại, thêm `m07_facts/neighbours.rs` (`replayed`) và `m03_rel/direct/transfer.rs` (`event`): cùng nội dung, khác nội dung | — | như nay |
+| 2c | Ai đó viết thêm câu tìm `op_id` trong `payload` ngoài `core_events.rs` | — | một ca dò mã đỏ; hai câu ở ca 2b và `$.undo_of` là ngoại lệ có ghi lý do |
 | 3 | Kho cũ nâng cấp, có 300.000 sự kiện | giữa lúc dựng chỉ mục | xong hoặc như chưa làm; ghi thời gian dựng |
 | 4 | Sự kiện cũ có `payload` không có `op_id`, hay không đọc được | — | bỏ qua, không lỗi |
 | 5 | Bộ thử «số câu lệnh không tăng» của P-E36 và P-E62 | — | đếm trên đúng kết nối đang đọc, khẳng định số đếm lớn hơn 0. Nay đếm ra 0 rồi so 0 với 0 |
@@ -46,7 +47,7 @@ Kho dùng ba năm có 300.000 sự kiện: đổi một thiết lập của Truy
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/core_events.rs` (hàm chung), `n6_framework/configuration/`, `n2_library/archive_commands.rs`, `crates/lilikan-core/src/modules/m02_wiki/` (`summary.rs`, `wiki_reader.rs` cho ca 6), `m01_idea/ideas.rs`, `m03_rel/commands/` (`ranks.rs`, `relations.rs`) và bộ thử; `src-tauri/src/tests/search/faults.rs` (ca 7); một migration mới ở thư mục N1 của `docs/phat-trien/sqlite/workspace/` (phiếu cho phép), `docs/phat-trien/hop-dong/loi.toml` (câu đầu tệp: `detail` có kiểu ở các lệnh Cấp bậc, Kỹ năng); tệp sinh.
+`crates/lilikan-core/src/foundation/n1_vault/core_events.rs` (hàm chung), `n6_framework/configuration/`, `n2_library/archive_commands.rs`, `crates/lilikan-core/src/modules/m02_wiki/` (`summary.rs`, `wiki_reader.rs` cho ca 6), `m01_idea/ideas.rs`, `m03_rel/commands/` (`ranks.rs`, `relations.rs`), `m03_rel/direct/transfer.rs`, `m07_facts/neighbours.rs` và bộ thử; `src-tauri/src/tests/search/faults.rs` (ca 7); một migration mới ở thư mục N1 của `docs/phat-trien/sqlite/workspace/` (phiếu cho phép), `docs/phat-trien/hop-dong/loi.toml` (câu đầu tệp: `detail` có kiểu ở các lệnh Cấp bậc, Kỹ năng); tệp sinh.
 
 ## Hợp đồng
 

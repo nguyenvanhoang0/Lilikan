@@ -110,6 +110,8 @@
   if (page === 1 && mode !== "replacement-window") await mark("webview-loaded");
   // Mang thế hệ để mốc đến muộn của trang cũ không tính cho cửa sổ thay (P-B89).
   if (mode === "replacement-window") {
+    const { reloaded } = await call("cfg_incident_get", {});
+    await emit("b17-test://checkpoint", { name: `replacement-reloaded-${reloaded}`, generation });
     await emit("b17-test://checkpoint", { name: "replacement-page-ready", generation });
   }
   else await openVault();

@@ -6,15 +6,16 @@
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** miễn (chủ dự án 31/12 22:03) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
+- **Gấp** (1/1): đưa bản thảo vào Truyện lúc đang viết thì mất chữ; phải xong trước beta.
 
 ## Mục lục đọc
 
-**2 mục · khoảng 900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F89`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+**2 mục · khoảng 800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F89`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 880–1010 | 880–1010 | 629 |
-| 2 | `app/src/app/StudioPage.svelte` | dòng 1480–1530 | 1480–1530 | 300 |
+| 1 | `app/src/app/App.svelte` | dòng 880–1010 | 880–1010 | 648 |
+| 2 | `app/src/app/StudioPage.svelte` | dòng 1480–1530 | 1480–1530 | 189 |
 
 ## Mục tiêu
 

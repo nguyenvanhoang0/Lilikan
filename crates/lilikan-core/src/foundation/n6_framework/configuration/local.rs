@@ -123,20 +123,58 @@ fn read_local_setting(
             }
         }
     }
-    let stored: Option<String> = conn
-        .query_row(
-            "SELECT value FROM local_settings WHERE setting_key = ?1",
-            [key],
-            |row| row.get(0),
-        )
-        .optional()?;
-    let (value, source) = match stored {
-        Some(stored) => (decode(&stored)?, LocalSettingSource::Library),
+    let (value, source) = match stored_on_machine(conn, key)? {
+        Some(stored) => (stored, LocalSettingSource::Library),
         None => (setting.default.clone(), LocalSettingSource::Default),
     };
     Ok(Effective {
         value,
         source: ScopeSource::Local(source),
+    })
+}
+
+/// Giá trị tác giả đã đặt ở cấp máy. Trống khi máy còn theo mặc định danh mục.
+pub(super) fn stored_on_machine(conn: &Connection, key: &str) -> Result<Option<Value>, AppError> {
+    conn.query_row(
+        "SELECT value FROM local_settings WHERE setting_key = ?1",
+        [key],
+        |row| row.get::<_, String>(0),
+    )
+    .optional()?
+    .map(|stored| decode(&stored))
+    .transpose()
+}
+
+/// Tắt ghi hoạt động ở từng phạm vi. Truyện, Quyển trong Lưu trữ vẫn giữ lựa chọn tắt;
+/// phạm vi không có trong kho thì bỏ qua.
+pub(in crate::foundation) fn turn_recording_off(
+    vault: &Vault,
+    scopes: &[(String, Uuid)],
+    now: UtcMs,
+) -> Result<(), AppError> {
+    if scopes.is_empty() {
+        return Ok(());
+    }
+    let off = Value::Bool(false).to_string();
+    vault.write(DbFile::Workspace, |tx| {
+        for (kind, id) in scopes {
+            if kind == "library" {
+                tx.execute(
+                    "INSERT INTO local_settings (setting_key, value, updated_utc_ms) VALUES (?1, ?2, ?3)
+                     ON CONFLICT (setting_key) DO UPDATE SET value = excluded.value, updated_utc_ms = excluded.updated_utc_ms",
+                    params![JOURNAL_ENABLED, off, now],
+                )?;
+                continue;
+            }
+            tx.execute(
+                "INSERT INTO local_scope_settings (setting_key, target_kind, target_id, value, updated_utc_ms)
+                 SELECT ?1, ?2, object_id, ?4, ?5 FROM objects WHERE object_id = ?3 AND kind = ?2
+                 ON CONFLICT (setting_key, target_kind, target_id) DO UPDATE SET value = excluded.value,
+                     updated_utc_ms = excluded.updated_utc_ms",
+                params![JOURNAL_ENABLED, kind, id.as_bytes(), off, now],
+            )?;
+        }
+        Ok(())
     })
 }
 

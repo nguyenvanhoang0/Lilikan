@@ -982,12 +982,11 @@ test("closing an old version alone in its tab, in focus mode, goes back to writi
   await page.locator('[data-tool-button="versions"]').click();
   const column = page.locator("[data-tool-body]");
   await button(column, "Tạo phiên bản…").click();
-  await button(page.getByRole("dialog"), "Lưu phiên bản").click();
+  await button(page.getByRole("dialog"), "Tạo phiên bản").click();
   await button(
     column.locator("[data-version]").last(),
     "Mở ở khung Phụ",
   ).click();
-  await button(page.getByRole("dialog"), "Mở ở tab mới").click();
   await expect(page.locator("[data-pane-text]")).toHaveCount(1);
   await settled(page);
   await page.keyboard.press("F11");

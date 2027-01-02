@@ -221,11 +221,24 @@ graph LR
 | 5 | [P-C50](../phieu/P-C50-don-sau-cac-dot-01-01.md) | Dọn sau các đợt 1/1 (thêm 1/1) | P-A90, P-G82, P-F98, P-G84 |
 | 3 | [P-C51](../phieu/P-C51-pr-chi-chay-ca-lien-quan.md) | CI: PR chỉ chạy ca giao diện liên quan (thêm 1/1) | — |
 | 3 | [P-C52](../phieu/P-C52-ca-rust-cham-nhat.md) | Ca Rust chậm nhất chạy nhanh hơn (thêm 1/1) | — |
-| 5 | [P-K31](../phieu/P-K31-bao-loi-ca-khi-app-sap.md) | Báo lỗi cả khi app sập (thêm 1/1, trước beta) | P-F88 |
+| 5 | [P-U02](../phieu/P-U02-bao-loi-ca-khi-app-sap.md) | Báo lỗi cả khi app sập (thêm 1/1, trước beta) | P-F88 |
 | 4 | [P-K32](../phieu/P-K32-bo-qua-nho-dung-can-cu.md) | Bỏ qua nhớ đúng căn cứ (tách từ P-G77 1/1) | P-F77, P-G13 |
 | 3 | [P-K33](../phieu/P-K33-trang-thai-ban-dich-mot-luat.md) | Trạng thái bản dịch một luật (thêm 1/1) | — |
-| 5 | [P-K34](../phieu/P-K34-phuc-hoi-xong-khong-cuop-con-tro.md) | Phục hồi xong không cướp con trỏ (thêm 1/1, trước beta) | P-F42, P-F88 |
+| 5 | [P-U03](../phieu/P-U03-thay-kho-hong-lay-lai-chu-moi-hon.md) | Thay kho hỏng: lấy lại chữ mới hơn (thêm 1/1, trước beta) | P-G72 |
+| 5 | [P-U01](../phieu/P-U01-phuc-hoi-xong-khong-cuop-con-tro.md) | Phục hồi xong không cướp con trỏ (thêm 1/1, trước beta) | P-F42, P-F88 |
 | 6 | [P-K35](../phieu/P-K35-khung-ben-di-theo-bai.md) | Khung bên đi theo bài (thêm 1/1) | P-F39, P-C30 |
+| 5 | [P-K36](../phieu/P-K36-thuoc-tinh-la-thi-chi-doc.md) | Thuộc tính lạ thì chỉ đọc (thêm 2/1, trước beta) | — |
+| 3 | [P-K37](../phieu/P-K37-chuong-moi-sau-chuong-nay.md) | Chương mới sau Chương này (thêm 2/1) | — |
+| 4 | [P-K38](../phieu/P-K38-nhap-goi-chuong-vao-quyen-da-xoa.md) | Nhập gói: Chương của Quyển đã xóa (thêm 2/1) | P-C46, P-G46 |
+| 4 | [P-K39](../phieu/P-K39-y-de-danh-cho-canh-hien-luc-viet.md) | Ý để dành cho cảnh hiện lúc viết (thêm 2/1) | — |
+| 4 | [P-K40](../phieu/P-K40-ban-truoc-cua-y-tuong.md) | «Bản trước…» của ý tưởng (thêm 2/1) | P-F38, P-E53 |
+| 4 | [P-K41](../phieu/P-K41-ban-rieng-keo-theo-ky-nang-thuat-ngu.md) | Bản riêng kéo theo kỹ năng, thuật ngữ (thêm 2/1) | — |
+| 4 | [P-K42](../phieu/P-K42-ho-so-wiki-luot-ba.md) | Hồ sơ Wiki lượt ba (thêm 2/1) | P-F54 |
+| 3 | [P-K43](../phieu/P-K43-nhan-gan-vao-ban-chinh.md) | Nhãn gắn vào bản chính (tách từ P-C50 2/1) | — |
+| 5 | [P-K44](../phieu/P-K44-nhap-lai-goi-khong-bao-khac.md) | Nhập gói: hai máy cùng chữ thì không báo khác (câu hỏi ở #1914, #1903) | P-A86, P-G46 |
+| 4 | [P-K45](../phieu/P-K45-quan-he-hieu-moc-canh.md) | Quan hệ hiểu mốc ở giữa Chương (đối chiếu mục đích 2/1 4:22) | — |
+| 3 | [P-K46](../phieu/P-K46-canh-keo-sang-chuong-sau.md) | Cảnh kéo sang Chương sau khi chia (đối chiếu mục đích 2/1 5:26) | — |
+| 5 | [P-C53](../phieu/P-C53-don-sau-cac-dot-02-01.md) | Dọn sau các đợt 2/1 | P-F49, P-G91, P-G63 |
 | 6 | [P-K30](../phieu/P-K30-kiem-goi-theo-luong.md) | Kiểm gói theo luồng (thêm 1/1) | P-A90, P-C30 |
 | 3 | [P-K01](../phieu/P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | P-M85 |
 | 3 | [P-K02](../phieu/P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở giữa Chương, gắn đoạn văn (lõi) | P-G36, P-M85 |

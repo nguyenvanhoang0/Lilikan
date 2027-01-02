@@ -1168,7 +1168,7 @@ fn p_m43_08_invalid_legacy_row_rolls_back_entire_migration() {
     drop(legacy.open_m7_0001());
 }
 
-// Nghiệm thu P-M63: 10. Kho 0002 có sẵn bản ghi: mọi cột cũ nguyên, mọi hàng đang dùng.
+// Nghiệm thu P-M63: 10, P-G71: 15e. Kho 0002 có sẵn bản ghi: mọi cột cũ nguyên, mọi hàng đang dùng.
 #[test]
 fn removed_column_keeps_existing_rows_live() {
     let legacy = TestWorkspace::new();
@@ -1181,11 +1181,11 @@ fn removed_column_keeps_existing_rows_live() {
     let read = |conn: &Connection| tables.each_ref().map(|sql| rows(conn, sql));
     let mut expected = read(&legacy.snapshot());
     assert!(expected.iter().all(|table| table.len() == 1));
-    expected[0][0].push(Value::Null);
+    expected[0][0].extend([Value::Null, Value::Null]);
 
     drop(legacy.open());
     let upgraded = legacy.snapshot();
-    assert_eq!(applied_sequence(&upgraded), 3);
+    assert_eq!(applied_sequence(&upgraded), 4);
     assert_eq!(read(&upgraded), expected);
     assert!(rows(&upgraded, "PRAGMA foreign_key_check").is_empty());
 

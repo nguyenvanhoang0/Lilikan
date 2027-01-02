@@ -420,7 +420,7 @@ test("a chapter moved elsewhere while the box is open: nothing is written until 
   await patchNextList(page, await movedElsewhere(page, chapterId(1)));
   await submit(page);
   await expect(dialog(page).getByRole("alert")).toContainText(
-    "Vị trí kể đã đổi kể từ lúc mở hộp",
+    "Vị trí kể đã đổi từ lúc mở hộp này.",
   );
   await expect(inDialog(page, "Dời Chương")).toBeDisabled();
   expect(await calls(page, "libChapterMove")).toEqual([]);
@@ -799,7 +799,7 @@ test.describe("P-A96 new chapter at the end of a volume", () => {
       page.getByRole("textbox", { name: "Vùng viết" }),
     ).toBeVisible();
     await expect(toast(page)).toHaveText(
-      "Đã tạo Chương 3. 2 chương sau đổi số.",
+      "Đã tạo Chương 3. 2 Chương sau đổi số.",
     );
     const { chapters } = await stored(page);
     expect(chapters).toEqual([
@@ -853,7 +853,9 @@ test.describe("«Quyển mới» on the story page", () => {
     await page.locator("summary").click();
     await expect(page.locator("details")).not.toHaveAttribute("open");
     await newVolume(page).click();
-    await expect(toast(page)).toHaveText("Đang có Quyển trống.");
+    await expect(toast(page)).toHaveText(
+      "Truyện đã có một Quyển trống nên không tạo thêm.",
+    );
     await expect(nameField(page)).toBeFocused();
     await expect(page.locator("details")).toHaveAttribute("open");
     expect((await stored(page)).volumes).toHaveLength(1);
@@ -880,7 +882,7 @@ test.describe("«Quyển mới» on the story page", () => {
     await newVolume(page).click();
     await expect(nameField(page)).toBeFocused();
     await undo(page);
-    await expect(toast(page)).toHaveText("Đã hoàn tác, bỏ Quyển vừa tạo.");
+    await expect(toast(page)).toHaveText("Đã bỏ Quyển vừa tạo.");
     await expect(page.getByText("Truyện chưa có Quyển nào.")).toBeVisible();
 
     for (const content of ["chapter", "draft"]) {
@@ -1335,7 +1337,7 @@ test("P-F06 7: a list changed elsewhere writes nothing and keeps the box and its
   await patchNextList(page, await movedElsewhere(page, chapterId(1)));
   await submit(page);
   await expect(dialog(page).getByRole("alert")).toContainText(
-    "Vị trí kể đã đổi kể từ lúc mở hộp",
+    "Vị trí kể đã đổi từ lúc mở hộp này.",
   );
   expect(await calls(page, "libChapterMove")).toEqual([]);
   await inDialog(page, "Xem trước lại").click();
@@ -1493,7 +1495,7 @@ test("P-G74: the first chapter of an empty volume takes its place in the volume 
   await page.getByRole("button", { name: "Chương mới", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Vùng viết" })).toBeVisible();
   await expect(toast(page)).toContainText(
-    "Đã tạo Chương 1. 3 chương sau đổi số.",
+    "Đã tạo Chương 1. 3 Chương sau đổi số.",
   );
   expect((await stored(page)).chapters).toEqual([
     ["", 1, volumeId(1)],

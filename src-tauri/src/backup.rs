@@ -270,6 +270,8 @@ fn run_restore(
             "settings_lost": settings_lost,
             "replaced": job.replacement.is_some(),
             "old_copy_kept": job.old_copy_kept,
+            // Trống: lượt do bản app cũ làm, chưa biết nhật ký có về không.
+            "journal": job.journal,
         })),
     })
 }

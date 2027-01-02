@@ -1,6 +1,6 @@
 // Bảng lệnh và Mở nhanh trong Soạn thảo thật (phiếu P-B96), trên bộ lệnh mẫu.
 import { expect, test } from "@playwright/test";
-import { sampleIpc } from "./support/sample-ipc.js";
+import { isWorkingProbe, sampleIpc } from "./support/sample-ipc.js";
 import { paperName } from "./support/paper-name.js";
 
 const SAMPLE_KEY = "lilikan.sample";
@@ -136,11 +136,17 @@ test("a chapter number opens it after one save of the text just typed", async ({
   await expect(writing(page)).toBeFocused();
   const calls = (await ipcOf(page).calls())
     .slice(before)
-    .filter(({ command }) => ["edDocSave", "edDocOpen"].includes(command));
-  expect(calls.map(({ command }) => command)).toEqual([
-    "edDocSave",
-    "edDocOpen",
-  ]);
+    .filter(
+      ({ command, req }) =>
+        command === "edDocSave" ||
+        (command === "edDocOpen" && !isWorkingProbe(req)),
+    );
+  // Phiên chưa lưu lượt nào: chữ đi một lượt, rồi lượt chỉ gắn mốc cuối phiên (P-F44).
+  expect(
+    calls.map(({ command, req }) =>
+      command === "edDocSave" ? req.save_kind : command,
+    ),
+  ).toEqual(["auto", "session_end", "edDocOpen"]);
   expect(JSON.stringify(calls[0].req.content)).toContain("Vừa gõ.");
 });
 
@@ -637,7 +643,7 @@ test("P-E84 case 3: a window too narrow for two columns asks first", async ({
   await quickBeside(page, 3);
   const asked = page.getByRole("dialog", { name: NO_ROOM });
   await expect(asked).toContainText(
-    "Vùng viết hiện tại không đủ rộng cho khung phụ.",
+    "Vùng viết hiện tại không đủ rộng cho khung Phụ.",
   );
   await page.keyboard.press("Escape");
   await expect(asked).toHaveCount(0);
@@ -690,11 +696,13 @@ for (const sideEdits of [false, true]) {
     const asked = page.getByRole("dialog", { name: NO_ROOM });
     await expect(asked).toBeVisible();
     await expect(cells(page)).toHaveCount(2);
-    const replace = button(asked, "Thay khung phụ đang mở");
+    const replace = button(asked, "Thay khung Phụ đang mở");
     if (sideEdits) {
       await expect(replace).toBeDisabled();
-      await expect(asked).toContainText("Khung phụ này đang được sửa.");
-      await button(asked, "Thôi").click();
+      await expect(asked).toContainText(
+        "Không thay được khung Phụ đang mở vì bạn đang sửa ở khung đó.",
+      );
+      await button(asked, "Hủy").click();
       await expect(paneText(page, 79)).toBeFocused();
       await expect(cells(page)).toHaveCount(2);
     } else {
@@ -743,7 +751,7 @@ test("P-E84 case 7: beside a Library draft the cell offers the Library's other d
   await expect(saved(page)).toContainText("Đã lưu trên máy");
   await runCommand(page, "hai cot");
   await expect(button(page, PICK)).toHaveCount(0);
-  await button(page, "Chọn bài khác…").click();
+  await button(page, "Chọn bản thảo khác…").click();
   await expect(palette(page)).not.toContainText("Đang tải…");
   await page.keyboard.type("nuoc len");
   await expect(rows(page)).toHaveCount(1);
