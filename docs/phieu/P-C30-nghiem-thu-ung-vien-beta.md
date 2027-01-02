@@ -36,6 +36,7 @@ Có một danh sách ca đi từ cài app tới viết, đóng, mở lại, sao 
 - Đo thêm ô tìm Ý tưởng ở một Truyện dùng ý Dùng chung, kho mười Truyện: lượt tìm này đọc chỉ mục hai lần (P-C35).
 - **Ca trang treo** ([P-G51](P-G51-trang-treo-that-thi-dung-lai-cua-so.md)): làm treo giao diện rồi (a) không chạm gì, (b) bấm, (c) gõ. WebView2 không báo «không phản hồi» ở (a) trong 30 giây; cần biết (b), (c) có khiến app tự mở lại không. Không thì viết phiếu cho app tự hỏi trang theo nhịp.
 - Người thử báo lỗi bằng nút «Sao chép báo lỗi» ở Trợ giúp (P-F88 hàng 20), dán vào thư. Gói chẩn đoán đầy đủ để đợt 6.
+- Ca gửi lại: duyệt một ý vào Wiki, mất phản hồi, bấm lại; kết quả vẫn một (nghiệm thu bước 10 ở 15 §4, PK-03).
 - Ca đổi máy: viết **hai buổi** cách nhau dưới 24 giờ, phục hồi ở máy khác, phải có đủ chữ của buổi cuối ([P-G72](P-G72-phuc-hoi-du-buoi-viet-cuoi.md)).
 
 ## Miền hỗ trợ

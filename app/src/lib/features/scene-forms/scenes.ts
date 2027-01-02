@@ -3,7 +3,7 @@ import type { ViewState } from "../../shell/view-state";
 import type { TlChapterScenesGetRes } from "../../types/gen/TlChapterScenesGetRes";
 import type { TlPartPlace } from "../../types/gen/TlPartPlace";
 import type { TlTimeline } from "../../types/gen/TlTimeline";
-import type { PendingWrite } from "../timeline/pending-write";
+import type { PendingWrite } from "../../workspace/pending-write";
 
 // Đoạn đếm từ 1, gồm cả hai đầu.
 export interface Passage {

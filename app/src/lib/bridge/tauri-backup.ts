@@ -25,6 +25,7 @@ import type { JournalRestore } from "../types/gen/JournalRestore";
 import type { AppError } from "../types/gen/AppError";
 import { ERROR_CODE, ERROR_RETRY } from "../types/gen/codes";
 import type { JsonValue } from "../types/gen/serde_json/JsonValue";
+import { readShelfStories } from "../workspace/shelf-pages";
 
 function invalidSetting(detail: string): AppError {
   return {
@@ -82,22 +83,8 @@ function parseReceipt(receipt: JsonValue | null): BackupJobStatus["receipt"] {
 }
 
 async function loadShelfStories(): Promise<BackupStory[]> {
-  const collected: BackupStory[] = [];
-  let offset = 0;
-  for (;;) {
-    const page = await libShelfList({
-      offset: offset === 0 ? null : offset,
-      limit: null,
-      title_filter: null,
-      sort: null,
-    });
-    for (const story of page.stories) {
-      collected.push({ id: story.story_id, title: story.title });
-    }
-    offset += page.stories.length;
-    if (page.stories.length === 0 || offset >= page.total_stories) break;
-  }
-  return collected;
+  const { stories } = await readShelfStories(libShelfList);
+  return stories.map(({ story_id, title }) => ({ id: story_id, title }));
 }
 
 export interface TauriBackupContext {
