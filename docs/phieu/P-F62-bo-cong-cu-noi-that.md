@@ -127,19 +127,19 @@ Làm chính các tính năng còn thiếu.
 ## Bàn giao
 
 - **Đã đọc:** 6/6.
-- **Phần chính:** công cụ của Thư viện tách khỏi mặc định (`library_tools.rs`); dấu `chua_co`; khối chung `ToolOffNotice`; quay lại đúng liên kết (`return-focus.ts`); nhóm Công cụ ở Cài đặt (`SettingsTools.svelte`).
+- **Phần chính:** công cụ của Thư viện tách khỏi mặc định (`library_tools.rs`); dấu `chua_co`; khối chung `ToolOffNotice`; quay lại đúng liên kết (`return-focus.ts`); nhóm Công cụ ở Cài đặt.
 - **Hàng 17, 18:** Truyện chỉ lưu tên bộ nhận nội dung mới của bộ; mục tự tắt vẫn tắt. Truyện mới ghi Ý tưởng «Nâng cao».
 - **Hàng 20:** tên bộ Truyện nhận lúc tạo nằm ở `story_received_defaults`, khóa `cfg.received_kit`.
 - **Hàng 9b:** lõi cũng từ chối ghi Hành trình viết ở Truyện, Quyển.
 - **Đổi kỳ vọng ca cũ:**
   - Phiếu cho phép: `configuration/tests.rs`, `tests/kits.rs`, `tools.rs`, `new_story.rs`, `new_story/reuse.rs`, `scope_set.rs`; `rebuild/tests/restore/library.rs`; `src-tauri/src/tests/configuration.rs`; `cfg_tools_cases.json`.
   - Ngoài danh sách, vì Thư viện luôn bật bốn công cụ nên phải tắt ở Truyện: năm ca `n5_search`, ba ca M1 (`tests.rs`, `m17.rs`), một ca M2 (`attribute_definitions.rs`). Ở `src-tauri`: `activity.rs`, `journal.rs`, `story_archive.rs` ghi Hành trình viết ở Thư viện; `idea.rs` tắt riêng vòng đời.
-  - Giao diện: ca báo «đang tắt» ở `app/tests/`, xem diff.
-- **Ngoài phạm vi:** `app/router.ts`, `app/return-focus.ts`, `app/SettingsTools.svelte` (theo luật ranh giới), `shell/registry.ts`, `shell/FeatureFrame.svelte` (nút về ghi tên nơi sẽ về), `lib/i18n/vi.json`; `features/archive/vault-list.ts` (Thư viện không còn công tắc Mệnh đề nên mục bị ẩn), `vi.json` của nó (thiếu chữ).
-- **Còn mở:** Thuật ngữ, Lịch, Tiến độ, Dữ kiện theo mốc, chỗ dùng hồ sơ ở Wiki ngoài phạm vi nên còn câu báo tắt riêng; cần một phiếu nối vào khối chung.
-- **Câu hỏi:** tên khóa `cfg.received_kit` có giữ không? Lượt «Về Cơ bản» trước phiếu này để lại dòng tắt không phân biệt được với mục tác giả tự tắt, nên giữ nguyên; có cần gỡ không?
+  - `app/tests/`: ca báo «đang tắt».
+- **Ngoài phạm vi:** `app/router.ts`, `app/return-focus.ts`, `app/SettingsTools.svelte` (theo luật ranh giới), `shell/registry.ts`, `shell/FeatureFrame.svelte` (nút về ghi tên nơi sẽ về), `lib/i18n/vi.json`; `features/archive/vault-list.ts` (Thư viện hết công tắc Mệnh đề nên mục bị ẩn) và `vi.json` của nó.
+- **Còn mở:** Quan hệ, Thuật ngữ, Lịch, Tiến độ, Dữ kiện theo mốc, chỗ dùng hồ sơ ngoài phạm vi nên còn câu báo tắt riêng; cần phiếu nối vào khối chung.
+- **Câu hỏi:** giữ tên khóa `cfg.received_kit`? Dòng tắt do «Về Cơ bản» trước phiếu này để lại trông như mục tự tắt nên giữ nguyên; có cần gỡ?
 - **Người kiểm (Windows):** các chỗ ở [nợ hình](../phat-trien/no-hinh/P-F62.md).
-- **Kiểm:** mọi lệnh ở `AGENTS.md`; Rust 6.700 ca, Playwright 3.999 ca (chạy theo phần), Node 817 ca; `tool-places.spec.js` 10/10. Ba ca `p_c13_*` cần chạy không có quyền root.
+- **Kiểm:** mọi lệnh ở `AGENTS.md`; Rust khoảng 6.650 ca, Playwright 3.999, Node 817; `tool-places.spec.js` 10/10. Ba ca `p_c13_*` cần chạy không có quyền root.
 - **Tiêu hao:** một phiên.
 
 **Chỗ lệch bản sao**
