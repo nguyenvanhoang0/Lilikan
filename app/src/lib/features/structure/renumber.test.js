@@ -7,10 +7,11 @@ import { createServer } from "vite";
 
 let server;
 let gatheredVolumeNumber;
-let lastPlace;
+let gatherVolume;
 let moveChapters;
 let numberChapters;
 let numberRanges;
+let planGather;
 let planMove;
 let volumeOrderPlace;
 
@@ -26,10 +27,11 @@ before(async () => {
   });
   ({
     gatheredVolumeNumber,
-    lastPlace,
+    gatherVolume,
     moveChapters,
     numberChapters,
     numberRanges,
+    planGather,
     planMove,
   } = await server.ssrLoadModule("/src/lib/features/structure/renumber.ts"));
   ({ volumeOrderPlace } = await server.ssrLoadModule(
@@ -120,9 +122,8 @@ test("moves within one volume, both ways", () => {
 test("an empty or a new volume keeps the narrative place and every number", () => {
   const source = structure("a1 b1 c1");
   for (const volume of ["2", "new"]) {
-    const place = lastPlace(source.chapters, ["b"], volume);
-    assert.equal(place, "keep");
-    const plan = planMove(source, ["b"], volume, place);
+    const plan = planGather(source, ["b"], volume);
+    assert.equal(plan.spot, "keep");
     assert.deepEqual(plan.shifted, []);
     assert.deepEqual(pairs(plan.moved), ["b:2>2"]);
     assert.equal(plan.unchanged, false);
@@ -201,12 +202,7 @@ test("the main sequence starts at the story's first number, own sequences at one
 
 test("leaving every volume goes to the end of the story and keeps counting", () => {
   const source = structure("a1 b1 c1 d");
-  const plan = planMove(
-    source,
-    ["b"],
-    null,
-    lastPlace(source.chapters, ["b"], null),
-  );
+  const plan = planMove(source, ["b"], null, "end");
   assert.deepEqual(pairs(plan.moved), ["b:2>4"]);
   assert.deepEqual(pairs(plan.shifted), ["c:3>2", "d:4>3"]);
   assert.deepEqual(plan.request.moves, [
@@ -236,25 +232,125 @@ test("moving an unnumbered chapter changes no number", () => {
   assert.equal(plan.unchanged, false);
 });
 
-test("gathering keeps the order and follows the last chapter of the volume", () => {
-  const source = structure("a1 b1 c2 d2 s:side e f");
-  const ids = ["f", "e"];
-  const into1 = planMove(
-    source,
-    ids,
+// Chạy từng bước của lượt ghi như lõi: dời một Chương tới ngay trước mốc của nó.
+const written = (source, volume, { request }) =>
+  request.moves.reduce(
+    (list, { chapter_id, before_chapter_id }) =>
+      moveChapters(
+        list,
+        [chapter_id],
+        volume,
+        before_chapter_id === null ? "end" : { before: before_chapter_id },
+      ),
+    source.chapters,
+  );
+
+// Bảng ca P-K51, hàng 1 đến 5: [tên, trước, Chương được gom, Quyển, sau, chỗ, mọi Chương đổi số].
+for (const [name, text, ids, volume, after, spot, changed] of [
+  [
+    "ca 1: chapters told just before the volume keep every number",
+    "a b c d e f g h i1",
+    "a b c d e f g h",
     "1",
-    lastPlace(source.chapters, ids, "1"),
-  );
-  assert.deepEqual(pairs(into1.moved), ["e:5>3", "f:6>4"]);
-  assert.deepEqual(pairs(into1.shifted), ["c:3>5", "d:4>6"]);
-  const into2 = planMove(
-    source,
-    ids,
+    "a1 b1 c1 d1 e1 f1 g1 h1 i1",
+    "same_order",
+    "",
+  ],
+  [
+    "ca 2: chapters told after the volume go last, in their order",
+    "a1 b1 c2 d2 s:side e f",
+    "f e",
+    "1",
+    "a1 b1 e1 f1 c2 d2 s",
+    "last",
+    "c:3>5 d:4>6 e:5>3 f:6>4",
+  ],
+  [
+    "ca 3: one side goes first and the other last",
+    "a b c2 d1 e1 f2 g h",
+    "a b g h",
+    "1",
+    "c2 a1 b1 d1 e1 g1 h1 f2",
+    "story_order",
+    "a:1>2 b:2>3 c:3>1 f:6>8 g:7>6 h:8>7",
+  ],
+  [
+    "ca 4: a chapter between the volume's own stays where it is",
+    "a1 b c1 d2",
+    "b",
+    "1",
+    "a1 b1 c1 d2",
+    "same_order",
+    "",
+  ],
+  [
+    "ca 4: only the chapters outside the volume's span move",
+    "a b2 c1 d e f1",
+    "a d",
+    "1",
+    "b2 a1 c1 d1 e f1",
+    "story_order",
+    "a:1>2 b:2>1",
+  ],
+  [
+    "ca 5: another volume in between, going down",
+    "a b c1 d1 e2",
+    "a b",
     "2",
-    lastPlace(source.chapters, ids, "2"),
-  );
-  assert.deepEqual(into2.shifted, []);
+    "c1 d1 a2 b2 e2",
+    "first",
+    "a:1>3 b:2>4 c:3>1 d:4>2",
+  ],
+])
+  test(`P-K51 ${name}`, () => {
+    const source = structure(text);
+    const plan = planGather(source, ids.split(" "), volume);
+    assert.equal(show(written(source, volume, plan)), after);
+    assert.equal(plan.spot, spot);
+    assert.deepEqual(
+      pairs(
+        [...plan.moved, ...plan.shifted].filter(({ from, to }) => from !== to),
+      ).sort(),
+      changed.split(" ").filter(Boolean),
+    );
+  });
+
+// Lượt ghi chỉ nêu Chương được gom, từ cuối lên.
+test("P-K51 only the gathered chapters are written", () => {
+  const source = structure("a b2 c1 d e f1");
+  assert.deepEqual(planGather(source, ["a", "d"], "1").request.moves, [
+    { chapter_id: "d", before_chapter_id: "e" },
+    { chapter_id: "a", before_chapter_id: "c" },
+  ]);
 });
+
+const withVolumes = (text, count) => ({
+  ...structure(text),
+  volumes: Array.from({ length: count }, (_, index) => ({
+    volume_id: String(index + 1),
+  })),
+});
+
+for (const [name, text, count, ids, expected] of [
+  ["ca 6: the volume told right after them", "a b c1 d2 e2", 2, "a b", "1"],
+  ["ca 6: a tie goes to the later volume", "a1 b c2", 2, "b", "2"],
+  ["ca 6: nothing picked", "a1 b c2", 2, "", "2"],
+  // Ba Chương đứng trước, năm Chương đứng sau: vào Quyển 3 đổi 14 số, vào Quyển 1 chỉ đổi 7.
+  [
+    "ca 6b: three before volume 1, five after volume 3",
+    "a b c d1 e1 f1 g1 h1 i1 j1 k1 l1 m1 n2 o3 p q r s t",
+    3,
+    "a b c p q r s t",
+    "1",
+  ],
+  ["ca 7: no volume yet", "a b", 0, "a b", "new"],
+  ["ca 7: an empty volume at the end", "a b1 c", 2, "a c", "2"],
+])
+  test(`P-K51 ${name}`, () => {
+    const source = withVolumes(text, count);
+    const picked = ids.split(" ").filter(Boolean);
+    assert.equal(gatherVolume(source, picked), expected);
+  });
 
 test("the same place is not a change", () => {
   const source = structure("a1 b1 c1");

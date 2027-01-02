@@ -91,6 +91,8 @@
   "structure.dest.after_in": "{volume}, sau {chapter} ({home})",
   "structure.dest.story_first": "{volume}, đầu Truyện",
   "structure.dest.last": "Cuối {volume}",
+  "structure.dest.same_order": "{volume}, không đổi thứ tự",
+  "structure.dest.story_order": "{volume}, theo thứ tự kể",
   "structure.dest.volume_order": "{volume}, theo thứ tự Quyển",
   "structure.dest.keep": "{volume}, giữ chỗ kể",
   "structure.dest.end": "{volume}, cuối Truyện",

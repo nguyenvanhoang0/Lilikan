@@ -58,18 +58,46 @@ export function moveChapters<T extends Placed>(
   return [...rest.slice(0, at), ...moved, ...rest.slice(at)];
 }
 
-// Chỗ mặc định khi đưa vào một Quyển: sau Chương cuối; Quyển trống hoặc Quyển mới giữ chỗ kể; ra ngoài Quyển
-// thì cuối Truyện.
-export function lastPlace(
-  chapters: readonly Placed[],
+// Chỗ nhóm được gom sẽ đứng, trùng đuôi khóa `structure.dest.*`. `same_order`: cả Truyện giữ nguyên thứ tự kể.
+export type GatherSpot =
+  "keep" | "same_order" | "first" | "last" | "story_order";
+
+// Gom Chương vào Quyển (phiếu P-K51): Chương kể trước Quyển vào đầu, kể sau vào cuối, xen giữa thì đứng yên.
+// Quyển trống hoặc Quyển mới giữ chỗ kể.
+function gatherChapters<T extends Placed>(
+  chapters: readonly T[],
   ids: readonly ChapterId[],
-  volume: TargetVolume,
-): Place {
-  if (volume === null) return "end";
-  const last = chapters.findLast(
-    (item) => item.volume_id === volume && !ids.includes(item.chapter_id),
+  volume_id: T["volume_id"],
+): { after: T[]; spot: GatherSpot } {
+  const moving = new Set(ids);
+  const isMoving = (item: T) => moving.has(item.chapter_id);
+  const stays = (item: T) => item.volume_id === volume_id && !isMoving(item);
+  const placed = (item: T): T =>
+    isMoving(item) ? { ...item, volume_id } : item;
+  const first = chapters.findIndex(stays);
+  if (first < 0) return { after: chapters.map(placed), spot: "keep" };
+  const end = chapters.findLastIndex(stays) + 1;
+  const before = chapters.slice(0, first);
+  const between = chapters.slice(first, end);
+  const behind = chapters.slice(end);
+  const head = before.filter(isMoving);
+  const tail = behind.filter(isMoving);
+  const after = [
+    ...before.filter((item) => !isMoving(item)),
+    ...[...head, ...between, ...tail].map(placed),
+    ...behind.filter((item) => !isMoving(item)),
+  ];
+  const sameOrder = after.every(
+    (item, index) => item.chapter_id === chapters[index]?.chapter_id,
   );
-  return last ? { after: last.chapter_id } : "keep";
+  const spot = sameOrder
+    ? "same_order"
+    : head.length === ids.length
+      ? "first"
+      : tail.length === ids.length
+        ? "last"
+        : "story_order";
+  return { after, spot };
 }
 
 export interface NumberChange {
@@ -90,14 +118,60 @@ export interface MovePlan {
 // Id tạm của Quyển mới trong bản tính trước; lõi cấp id thật khi ghi.
 const NEW_VOLUME = "new" as NonNullable<StructureChapter["volume_id"]>;
 
+const targetId = (volume: TargetVolume) =>
+  volume === "new" ? NEW_VOLUME : volume;
+
 export function planMove(
-  { rev, chapters, kinds, first_chapter_no }: Structure,
+  structure: Structure,
   ids: readonly ChapterId[],
   volume: TargetVolume,
   place: Place,
 ): MovePlan {
-  const target = volume === "new" ? NEW_VOLUME : volume;
-  const after = moveChapters(chapters, ids, target, place);
+  const after = moveChapters(structure.chapters, ids, targetId(volume), place);
+  return planOrder(structure, ids, volume, after);
+}
+
+export function planGather(
+  structure: Structure,
+  ids: readonly ChapterId[],
+  volume: TargetVolume,
+): MovePlan & { readonly spot: GatherSpot } {
+  const { after, spot } = gatherChapters(
+    structure.chapters,
+    ids,
+    targetId(volume),
+  );
+  return { ...planOrder(structure, ids, volume, after), spot };
+}
+
+// Quyển chọn sẵn ở hộp Gom: Quyển làm ít Chương đổi số nhất, bằng nhau thì Quyển đứng sau.
+export function gatherVolume(
+  { volumes, chapters, kinds, first_chapter_no }: Structure,
+  ids: readonly ChapterId[],
+): TargetVolume {
+  const from = numberChapters(chapters, kinds, first_chapter_no);
+  let chosen: TargetVolume = "new";
+  let fewest = Infinity;
+  for (const { volume_id } of volumes) {
+    const { after, spot } = gatherChapters(chapters, ids, volume_id);
+    let changed = 0;
+    if (spot !== "keep" && spot !== "same_order")
+      for (const [id, number] of numberChapters(after, kinds, first_chapter_no))
+        if (number !== from.get(id)) changed += 1;
+    if (changed <= fewest) {
+      fewest = changed;
+      chosen = volume_id;
+    }
+  }
+  return chosen;
+}
+
+function planOrder(
+  { rev, chapters, kinds, first_chapter_no }: Structure,
+  ids: readonly ChapterId[],
+  volume: TargetVolume,
+  after: readonly StructureChapter[],
+): MovePlan {
   const from = numberChapters(chapters, kinds, first_chapter_no);
   const to = numberChapters(after, kinds, first_chapter_no);
   const changes = chapters.map((chapter) => ({

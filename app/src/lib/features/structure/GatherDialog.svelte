@@ -1,4 +1,4 @@
-<!-- Hộp «Gom Chương vào Quyển» (phiếu P-B79; A21 mục 2). -->
+<!-- Hộp «Gom Chương vào Quyển» (phiếu P-B79, P-K51; A21 mục 2). -->
 <script lang="ts">
   import { untrack } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
@@ -8,7 +8,7 @@
   import { chapterLabel, numbersOf, volumeLabel } from "./labels";
   import MovePreview from "./MovePreview.svelte";
   import MoveSteps from "./MoveSteps.svelte";
-  import { gatheredVolumeNumber, lastPlace, planMove } from "./renumber";
+  import { gatheredVolumeNumber, gatherVolume, planGather } from "./renumber";
   import type {
     MoveDone,
     MoveOutcome,
@@ -37,7 +37,7 @@
     seen.chapters.filter((item) => item.volume_id === null),
   );
 
-  // Đánh dấu sẵn Chương thuộc dãy chính, vào Quyển cuối, như bản thử.
+  // Đánh dấu sẵn Chương thuộc dãy chính, như bản thử.
   const picked = new SvelteSet(
     untrack(() => {
       const main = seen.kinds
@@ -48,9 +48,8 @@
         .map((item) => item.chapter_id);
     }),
   );
-  let volume = $state<TargetVolume>(
-    untrack(() => seen.volumes.at(-1)?.volume_id ?? "new"),
-  );
+  // Quyển tác giả đã tự chọn. Chưa chọn thì Quyển chọn sẵn tính lại mỗi khi đổi dấu.
+  let chosen = $state<TargetVolume>();
 
   const numbers = $derived(numbersOf(seen));
   const ids = $derived(
@@ -58,15 +57,13 @@
       .map((item) => item.chapter_id)
       .filter((chapterId) => picked.has(chapterId)),
   );
-  const place = $derived(lastPlace(seen.chapters, ids, volume));
-  const plan = $derived(planMove(seen, ids, volume, place));
+  const volume = $derived(chosen ?? gatherVolume(seen, ids));
+  const plan = $derived(planGather(seen, ids, volume));
   const volumeName = $derived(
-    volumeLabel(seen, volume, gatheredVolumeNumber(seen, ids, place)),
+    volumeLabel(seen, volume, gatheredVolumeNumber(seen, ids, "keep")),
   );
   const destination = $derived(
-    t(place === "keep" ? "structure.dest.keep" : "structure.dest.last", {
-      volume: volumeName,
-    }),
+    t(`structure.dest.${plan.spot}`, { volume: volumeName }),
   );
 </script>
 
@@ -115,7 +112,7 @@
         label={t("structure.dialog.volume")}
         options={volumeOptions(seen, "gather")}
         value={volume ?? "new"}
-        onchange={(value: string) => (volume = volumeValue(value))}
+        onchange={(value: string) => (chosen = volumeValue(value))}
       />
     </div>
     <p class="note">{t("structure.gather.hint")}</p>
