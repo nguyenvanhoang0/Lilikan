@@ -107,13 +107,13 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-97 | 🟠 | Tìm lại một chi tiết | Xem nhanh xếp các đoạn khớp cách xa nhau thành ba đoạn liền nhau, không cho đọc đoạn thật ở trước và sau | đã sửa 01/01: P-F43 |
 | MD-98 | 🟡 | Tìm lại một chi tiết | Không có kết quả thì không nói là chưa tìm trong Ý tưởng, Wiki | đã sửa 01/01: P-F43 |
 | MD-99 | 🟠 | Viết lại, bản cũ, bản gửi đi | Dán bản biên tập về rồi So sánh: sửa 2 câu trong 6 đoạn mà báo 12 chỗ khác, vì lõi chỉ ghép đoạn theo ID | đã sửa 30/12: P-G18 |
-| MD-100 | 🟠 | Viết lại, bản cũ, bản gửi đi | «Mở bản v1» ở Tiến độ chỉ hiện một câu và nút «Quay lại»; không màn nào mở được bản đã đăng | TL nhận: P-F46 |
+| MD-100 | 🟠 | Viết lại, bản cũ, bản gửi đi | «Mở bản v1» ở Tiến độ chỉ hiện một câu và nút «Quay lại»; không màn nào mở được bản đã đăng | đã sửa 02/01: P-F46 (#1678) |
 | MD-101 | 🟠 | Viết lại, bản cũ, bản gửi đi | Không ghi được đã gửi bản nào cho ai; kho có bảng, chưa phiếu nào nhận | TL nhận: P-F48 |
-| MD-102 | 🟠 | Viết lại, bản cũ, bản gửi đi | Đứng ở bản cũ chỉ có «Khôi phục…»: không viết bản mới từ đó, không so được một mốc (PB-03) | TL nhận: P-F46 |
+| MD-102 | 🟠 | Viết lại, bản cũ, bản gửi đi | Đứng ở bản cũ chỉ có «Khôi phục…»: không viết bản mới từ đó, không so được một mốc (PB-03) | đã sửa 02/01: P-F46 (#1678) |
 | MD-103 | 🟠 | Viết lại, bản cũ, bản gửi đi | «Bản chính» trên thanh trạng thái là tab, ở cột Phiên bản là phiên bản: viết v2 mà thấy «★ Bản chính» | đã sửa 31/12: P-F69 (#1558) |
-| MD-104 | 🟠 | Viết lại, bản cũ, bản gửi đi | Phiên bản không đổi tên được, v1 không bao giờ có tên, tạo nhầm không bỏ được; chưa có phiếu | TL nhận: P-G19 (lõi đã sửa 30/12), màn ở P-F46 |
-| MD-105 | 🟠 | Viết lại, bản cũ, bản gửi đi | Ở 1440 px, đóng So sánh hay bản cũ thì ra tab trống, Chương đang viết khuất đi; sửa được ở #1262 | TL nhận: P-F46 |
-| MD-106 | 🟡 | Viết lại, bản cũ, bản gửi đi | So sánh tô cả đoạn, không chỉ ra chữ nào đổi | TL nhận: P-F46 |
+| MD-104 | 🟠 | Viết lại, bản cũ, bản gửi đi | Phiên bản không đổi tên được, v1 không bao giờ có tên, tạo nhầm không bỏ được; chưa có phiếu | đã sửa 02/01: P-F46 (#1678) |
+| MD-105 | 🟠 | Viết lại, bản cũ, bản gửi đi | Ở 1440 px, đóng So sánh hay bản cũ thì ra tab trống, Chương đang viết khuất đi; sửa được ở #1262 | đã sửa 02/01: P-F46 (#1678) |
+| MD-106 | 🟡 | Viết lại, bản cũ, bản gửi đi | So sánh tô cả đoạn, không chỉ ra chữ nào đổi | đã sửa 02/01: P-F46 (#1678) |
 | MD-107 | 🟠 | Mục tiêu, phiên viết, sản lượng | Nghỉ hơn hai tuần rồi quay lại thì app nói «Chưa có phiên được ghi»; chỉ xem được 14 ngày gần nhất | TL nhận: P-F49, lõi P-G20 |
 | MD-108 | 🟠 | Mục tiêu, phiên viết, sản lượng | Phiên đang viết không có trong danh sách; lõi trả 992 tiếng, 0 phút, 0 phiên tới khi đóng app hoặc nghỉ quá 15 phút | lõi đã sửa 31/12: P-G20; chữ «Đang viết»: P-F49 ca 7 |
 | MD-109 | 🟠 | Mục tiêu, phiên viết, sản lượng | Phiên mang tên bài mở đầu tiên dù cả buổi viết ở Chương khác; tên không bấm mở được | TL nhận: P-F49, lõi P-G20 |
@@ -250,10 +250,10 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-240 | 🟠 | Tìm lại một chi tiết | «Tìm chỗ nhắc tên và bí danh» chỉ tìm tên chính trên app thật: cầu nối bỏ `aliases`; P-K19 nối nhóm hồ sơ mà không có ca này | TL nhận: P-G08, P-K19 |
 | MD-241 | 🟡 | Tìm lại một chi tiết | Không nói là chỉ tìm trong bản chính; đoạn đã cắt ở bản cũ trông như đã mất | đã sửa 01/01: P-F43 |
 | MD-242 | 🟡 | Tìm lại một chi tiết | Tìm từ Chương đang viết mà danh sách không cho biết chỗ nào ở trước, chỗ nào ở sau Chương đó | TL nhận: P-G08 |
-| MD-243 | 🟠 | Viết lại, bản cũ, bản gửi đi | Hộp «Lưu phiên bản» nói là giữ bản đang viết nhưng tên lại gắn vào bản sửa tiếp: «Bản gửi chị Lam» chứa chữ viết sau khi gửi; nên vào P-F46 | TL nhận: P-F46 ca 11 |
-| MD-244 | 🟠 | Viết lại, bản cũ, bản gửi đi | Đang viết v2, đặt v1 làm bản chính thì chữ gõ tiếp vào v1 mà hộp không nói; không có «Viết bản này» để viết tiếp v2; nên vào P-F46 | TL nhận: P-F46 ca 12 (chủ dự án chốt 31/12 08:03) |
+| MD-243 | 🟠 | Viết lại, bản cũ, bản gửi đi | Hộp «Lưu phiên bản» nói là giữ bản đang viết nhưng tên lại gắn vào bản sửa tiếp: «Bản gửi chị Lam» chứa chữ viết sau khi gửi; nên vào P-F46 | đã sửa 02/01: P-F46 (#1678) |
+| MD-244 | 🟠 | Viết lại, bản cũ, bản gửi đi | Đang viết v2, đặt v1 làm bản chính thì chữ gõ tiếp vào v1 mà hộp không nói; không có «Viết bản này» để viết tiếp v2; nên vào P-F46 | đã sửa 02/01: P-F46 (#1678); trở lại từ màn khác thì xem MD-421 |
 | MD-245 | 🟠 | Viết lại, bản cũ, bản gửi đi | Cùng menu, Sao chép lấy bản đang viết còn Xuất lấy bản chính; không xuất được bản đang viết hay bản cũ, P-F48 sẽ ghi sai bản đã gửi; chưa phiếu nào nhận | TL nhận: P-G52 |
-| MD-246 | 🟠 | Viết lại, bản cũ, bản gửi đi | Chia Chương rồi khôi phục mốc trước lúc chia thì nửa sau có ở hai Chương mà app không báo; sửa ở P-A99, P-G45 trước khi làm | TL nhận: P-A99 (lõi); câu ở hộp Khôi phục: P-F46 ca 14 để lại, nên vào P-F84 (xem 01/01 0817) |
+| MD-246 | 🟠 | Viết lại, bản cũ, bản gửi đi | Chia Chương rồi khôi phục mốc trước lúc chia thì nửa sau có ở hai Chương mà app không báo; sửa ở P-A99, P-G45 trước khi làm | TL nhận: P-A99 (lõi, đã gộp 02/01); câu ở hộp Khôi phục: P-F84 ca 12 |
 | MD-247 | 🟠 | Mục tiêu, phiên viết, sản lượng | Người chỉ có nháp rời không mở được Hành trình viết: «+», Bảng lệnh và Thư viện đều không có lối; nên vào P-F61 | TL nhận: P-F61 ca 10 |
 | MD-248 | 🟠 | Mục tiêu, phiên viết, sản lượng | Viết 2.010 tiếng ở nháp rồi đưa vào Truyện: Truyện ghi 0, Quyển ghi 2.010 (thử ở lõi); chưa phiếu nào nhận | TL nhận: P-C44 Phần 2 (P-G58 cũ) |
 | MD-249 | 🟠 | Mục tiêu, phiên viết, sản lượng | Tắt ghi một phút là mục tiêu bỏ cả ngày; tắt riêng một Truyện thì mục tiêu «Mọi Truyện» luôn trống (thử ở lõi); sửa trước P-F51 | TL nhận: P-F51 ca 5b |
@@ -424,9 +424,13 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-414 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | P-K01 đọc theo giờ nhưng khung Tại mốc, lưới vẫn ghi khoảng theo số Chương: «Bến Gió» ở Chương 5 mà «đến trước Chương 4», sửa theo thì hỏng; chưa phiếu nào nhận phần màn | TL nhận: P-K49 |
 | MD-415 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Chương chỉ vào Lưu trữ mà lưới ghi «từ một Chương đã mất»; dấu chưa chắc `uncertain_fact_ids` của lõi không màn nào hiện; nên thêm vào P-E43, P-E44, P-F36 | TL nhận: P-E43, P-E44, P-F36 |
 | MD-416 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Ghi tiếp sau một khoảng «chưa rõ đến đâu»: app tự đặt chỗ hết cho điều cũ mà không nói; có khi đoạn giữa thành trống rồi hiện «khỏe» của hồ sơ (thử ở lõi); nên thêm câu báo vào P-E44 | TL nhận: P-E44 |
-| MD-417 | 🔴 | Tìm lại một chi tiết | Nháp rời ở Thư viện và nháp ngoài Quyển không bao giờ ra ở Tìm kiếm (thử với lõi thật): lõi đòi có dòng `doc_placements` mà các nháp này không có; P-C18 `:70` đã hỏi, chưa ai trả lời; nên có phiếu lõi cỡ S trước beta | mở |
-| MD-418 | 🟠 | Tìm lại một chi tiết | Kết quả không nói là Chương mấy; Chương chưa đặt tên thì dòng trống trơn, cả ở Xem nhanh; nên vào P-G99 hoặc P-G08 | mở |
-| MD-419 | 🟠 | Tìm lại một chi tiết | Tìm từ một nháp thì lần nào cũng chỉ trong nháp đó, chọn Thư viện rồi vẫn bị quên; nút «Tìm trong cả Truyện» ở #1924 đưa nháp rời sang Truyện đầu kệ; nên vào P-F39 ca 15, 15b | mở |
+| MD-417 | 🔴 | Tìm lại một chi tiết | Nháp rời ở Thư viện và nháp ngoài Quyển không bao giờ ra ở Tìm kiếm (thử với lõi thật): lõi đòi có dòng `doc_placements` mà các nháp này không có; P-C18 `:70` đã hỏi, chưa ai trả lời; nên có phiếu lõi cỡ S trước beta | TL nhận: P-U04 |
+| MD-418 | 🟠 | Tìm lại một chi tiết | Kết quả không nói là Chương mấy; Chương chưa đặt tên thì dòng trống trơn, cả ở Xem nhanh; nên vào P-G99 hoặc P-G08 | TL nhận: P-U04 |
+| MD-419 | 🟠 | Tìm lại một chi tiết | Tìm từ một nháp thì lần nào cũng chỉ trong nháp đó, chọn Thư viện rồi vẫn bị quên; nút «Tìm trong cả Truyện» ở #1924 đưa nháp rời sang Truyện đầu kệ; nên vào P-F39 ca 15, 15b | TL nhận: P-U04 |
+| MD-420 | 🔴 | Viết lại, bản cũ, bản gửi đi | Bỏ bản viết lại, về v1 bằng «Viết bản này» hay «Viết bản mới từ đây…»: tên đã nối ở các đoạn từng viết lại mất chỗ và không tự về, cảnh báo mất chỗ tới khi gõ thêm (thử ở lõi); «Khôi phục…» thì về đủ; nên có phiếu lõi S trước bản beta | mở |
+| MD-421 | 🟠 | Viết lại, bản cũ, bản gửi đi | Ghim v1, đang viết v2: sang Thư viện, Tìm kiếm, Cài đặt rồi trở lại (kể cả Esc) là ra v1 chỉ đọc, gõ không ra chữ; nên tách phiếu S hoặc thêm ca vào P-F99 | mở |
+| MD-422 | 🟠 | Viết lại, bản cũ, bản gửi đi | Chỉ so được với bản đang viết; muốn xem v1 và v2 khác gì khi đang viết v3 thì phải dời chỗ viết hai lần (PB-03: «So sánh hai bản») | mở |
+| MD-423 | 🟡 | Viết lại, bản cũ, bản gửi đi | Ctrl+Z ngay sau khi Khôi phục không làm gì, thông báo Hoàn tác tự ẩn sau 8 giây; nên dùng chung cách của P-F84 ca 9b | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -445,7 +449,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 29/12 2112 | Có nút «Viết từ ý này» trong bản đầu không | Có, tạo nháp có sẵn nội dung ý và gắn ý vào đó | Có, 29/12 22:00: P-F12 Phần 2 |
 | 29/12 2212 | Khi chưa bật «Dữ kiện theo mốc», nhóm «Tình trạng tại mốc» có đổi thành «Tình trạng» không | Có | Có, 29/12 23:05: P-F15 ca 11, P-E31 |
 | 29/12 2212 | Thẻ của hồ sơ Wiki có vào bản đầu không | Có, chỉ gắn và lọc | Có, chỉ gắn và lọc, 29/12 23:05: P-F17 |
-| 29/12 2315 | Một lần bấm có nhận mọi chỗ khớp chắc của một hồ sơ trong một Chương không | Có, mỗi hồ sơ một nút, chỉ chỗ khớp chắc, chỉ Chương đang mở | chưa; Kế hoạch mục 4 câu 62 |
+| 29/12 2315 | Một lần bấm có nhận mọi chỗ khớp chắc của một hồ sơ trong một Chương không | Có, mỗi hồ sơ một nút, chỉ chỗ khớp chắc, chỉ Chương đang mở | Có, theo đề xuất, 2/1 10:07: P-E48 |
 | 29/12 2315 | «Có mặt», «Được nhắc» theo Chương, cảnh có vào bản đầu không | Chưa; bản đầu chỉ có «Nhắc tới ở Chương nào» từ tên đã xác nhận, phần kia ghi vào đợt 6 | chưa |
 | 30/12 0020 | «Vợ chồng», «sư phụ» quá một người cùng lúc thì chặn hay chỉ nhắc | Chỉ nhắc, có nút «Vẫn thêm»; vòng lặp vẫn chặn | Chỉ nhắc, không chặn, 30/12 14:09: P-G06, P-E36, P-E38, P-E64 |
 | 30/12 0020 | Có cho ghi «con thứ mấy» để app chọn đúng anh hay em, bác hay chú không | Có, xếp thứ tự các con, không cần năm sinh | Có, không bắt buộc, 31/12 08:03: P-G56 |
@@ -462,8 +466,8 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 0415 | Sức khỏe và Đồ mang theo có giữ nhiều điều cùng lúc không | Có, bật sẵn ở hai trường này | Có, 31/12 08:03: P-G14 |
 | 30/12 0515 | Tên không có dấu như Lan, An, Mai: có cho tìm đúng chữ đó không (nay «Lan» khớp cả lần, lân, lăn) | Có, một nút «Chỉ đúng «Lan»» và lựa chọn phân biệt hoa thường; mặc định như nay | Có, mặc định như nay, 31/12 08:03: P-G57 |
 | 30/12 0515 | Gõ nhiều từ thì tìm cả đoạn có đủ các từ mà không liền nhau không | Có, cụm liền nhau vẫn đứng trước; nháy kép thì đúng nguyên cụm | Có, cụm liền nhau đứng trước, 31/12 08:03: P-G57 |
-| 30/12 0615 | Đang viết lại dở v2 thì xuất, tìm, đếm chữ theo bản nào (nay theo v2 ngay khi gõ vài chữ) | Giữ Q-06; hộp «Tạo phiên bản…» có ô đánh dấu sẵn «Giữ v1 làm bản chính tới khi tôi đổi» | chưa; Kế hoạch mục 4 câu 7; nhắc lại 01/01 0817 |
-| 30/12 0615 | Có tạo phiên bản cho cả Truyện hay Quyển một lượt không | Có, sau bản đầu, một tên chung cho mọi Chương | chưa; Kế hoạch mục 4 câu 8; nhắc lại 01/01 0817 |
+| 30/12 0615 | Đang viết lại dở v2 thì xuất, tìm, đếm chữ theo bản nào (nay theo v2 ngay khi gõ vài chữ) | Giữ Q-06; hộp «Tạo phiên bản…» có ô đánh dấu sẵn «Giữ v1 làm bản chính tới khi tôi đổi» | chưa; Kế hoạch mục 4 câu 7; nhắc lại 01/01 0817, 02/01 1021 |
+| 30/12 0615 | Có tạo phiên bản cho cả Truyện hay Quyển một lượt không | Có, sau bản đầu, một tên chung cho mọi Chương | chưa; Kế hoạch mục 4 câu 8; nhắc lại 01/01 0817, 02/01 1021 |
 | 30/12 0713 | Mức Cơ bản có cho đặt mục tiêu theo tuần và theo phút không (nay chỉ số tiếng mỗi ngày, chốt #118) | Có, cùng hộp thêm «Đo theo: tiếng, phút» và «Mỗi: ngày, tuần»; mặc định như nay | Có, mặc định vẫn là số tiếng mỗi ngày, 31/12 08:53: P-F51 |
 | 30/12 0713 | Bản đầu có chỗ tắt ghi hoạt động và xóa nhật ký không | Có tắt (Thư viện, từng Truyện) và xóa toàn bộ có hỏi lại; xuất để sau | Xóa: có, hỏi lại trước khi xóa, 31/12 08:53: P-G60; tắt ghi: P-F51 Phần 2 |
 | 30/12 0815 | Chương đã đăng từ trước mà không còn đúng bản: có cho ghi «Chưa rõ bản» không (chốt A1.2 #107 bắt chọn bản đã lưu) | Có, một lựa chọn trong ô bản; mặc định vẫn chọn sẵn một bản | Có, 31/12 10:05: Kế hoạch mục 4 câu 13 (P-F57) |
@@ -507,6 +511,6 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 01/01 1420 | Nhập gói: Chương chỉ sửa ở máy kia, máy này không chạm, có chọn sẵn «Nhận từ gói» không (nay mọi mục chọn sẵn Giữ, B4 `:201`) | Có, chỉ cho Chương và bản thảo; cả hai máy cùng sửa, hồ sơ và ý tưởng vẫn chọn sẵn Giữ | Có, như đề xuất, 1/1 15:11: P-G94 ca 3b |
 | 01/01 1811 | Ngưỡng từ lặp có giữ 3 lần trong 100 tiếng không (chốt 24/12; cảnh 689 tiếng ra 21 dòng, Chương mẫu 540 tiếng ra 6) | Giữ, sửa thứ tự trước (MD-371); thử trên ba Chương truyện thật trước bản beta rồi quyết số | chưa |
 | 01/01 2113 | Viết Chương 80, mở Chương 12 chỉ để xem rồi đóng app: lần sau mở app vào đâu (P-E68: Chương 12, như lúc đóng; 16 `:53`: bài đang viết) | Vào Chương 80, vẫn giữ tab Chương 12 | Vào Chương 80; Chương 12 mở lại nếu trước đó ở khung phụ hoặc tab khác, 1/1 22:39: P-F39 ca 11d đến 11g |
-| 02/01 0010 | Gom Chương ngoài Quyển vào Quyển đã có Chương thì có giữ thứ tự kể không (chốt 23/12: luôn xếp sau Chương cuối của Quyển; gom Chương 1–8 vào Quyển có Chương 9 thì Chương 9 thành Chương 1, bằng đúng các lựa chọn đặt sẵn) | Có: Chương đứng trước Quyển thì vào đầu Quyển, đứng sau thì vào cuối, xen giữa thì giữ chỗ; chọn sẵn Quyển gần nhất theo thứ tự kể; trước bản beta | chưa; Kế hoạch mục 4 câu 61 |
-| 02/01 0526 | Có lối đưa một Timeline độc lập vào Truyện không, và lúc nào (P-G68: ngoài miền; nay phải gõ lại từng cảnh) | Có, chép vào «Chưa phân bổ», bản gốc ở lại; sau bản beta, trước bản bán đầu; trong beta hộp «Timeline mới» mời tạo Truyện trước | chưa; Kế hoạch mục 4 câu 63 |
-| 02/01 0617 | Cảnh đứng ngay trước đoạn hồi tưởng có là việc «thiếu giờ cuối» không (09 `:954`, P-G39 Bất biến 4: có; 40 cảnh hai mạch xen kẽ ra 20 việc) | Không; cuối để trống, dòng nhỏ vẫn ghi «Cảnh sau sớm hơn»; nên trả lời trước khi P-G39 có người nhận | chưa; Kế hoạch mục 4 câu 64 |
+| 02/01 0010 | Gom Chương ngoài Quyển vào Quyển đã có Chương thì có giữ thứ tự kể không (chốt 23/12: luôn xếp sau Chương cuối của Quyển; gom Chương 1–8 vào Quyển có Chương 9 thì Chương 9 thành Chương 1, bằng đúng các lựa chọn đặt sẵn) | Có: Chương đứng trước Quyển thì vào đầu Quyển, đứng sau thì vào cuối, xen giữa thì giữ chỗ; chọn sẵn Quyển gần nhất theo thứ tự kể; trước bản beta | Có, theo đề xuất, 2/1 10:07: P-K51 |
+| 02/01 0526 | Có lối đưa một Timeline độc lập vào Truyện không, và lúc nào (P-G68: ngoài miền; nay phải gõ lại từng cảnh) | Có, chép vào «Chưa phân bổ», bản gốc ở lại; sau bản beta, trước bản bán đầu; trong beta hộp «Timeline mới» mời tạo Truyện trước | Có, theo đề xuất, 2/1 10:07: P-K52 |
+| 02/01 0617 | Cảnh đứng ngay trước đoạn hồi tưởng có là việc «thiếu giờ cuối» không (09 `:954`, P-G39 Bất biến 4: có; 40 cảnh hai mạch xen kẽ ra 20 việc) | Không; cuối để trống, dòng nhỏ vẫn ghi «Cảnh sau sớm hơn»; nên trả lời trước khi P-G39 có người nhận | Không tính là việc, theo đề xuất, 2/1 10:07: P-G39 Bất biến 4 |
