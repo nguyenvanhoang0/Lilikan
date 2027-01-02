@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi PR có mã Rust, đợt gộp và `main`.
 - **Bản sửa của** Không có. Chủ dự án đồng ý 1/1 22:35. TL đo ngày 1/1 trên lượt CI đủ của `6760b076e` ([#1840](https://github.com/nguyenvanhoang0/Lilikan/pull/1840)). [kiểm định mã nguồn 1/1 23:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/2348.md), mục 2.
 
-- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Thường · **Dấu** CI · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Thường · **Dấu** CI · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** —
 - **Gấp** (1/1): cùng lý do với P-C51, phần bộ thử Rust.
 
@@ -81,6 +81,7 @@ Bộ thử và đồ dựng của bộ thử ở `crates/lilikan-core/` và `src
 - [x] Bảng đo trước và sau, từng hệ, ở Bàn giao; đạt mức ở Mục tiêu hoặc nói rõ còn kẹt ở đâu.
 - [x] Mọi ca của Bảng ca.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp riêng phiếu CI 2/1 19:51; PR #1930 đã duyệt Đạt, CI xanh.
 
 ## Không làm
 
@@ -111,3 +112,5 @@ Giảm số ca để lấy thời gian.
 - **Còn mở** Không có.
 
 **Câu hỏi cho TL:** bốn luồng chạy chậm hơn bốn tiến trình vì SQLite giữ khóa bộ nhớ chung. Dựng thử với `LIBSQLITE3_FLAGS="-DSQLITE_DEFAULT_MEMSTATUS=0 -USQLITE_ENABLE_MEMORY_MANAGEMENT"`: 862 ca từ 156 giây còn 36 giây. Chưa đưa vào vì SQLite của bộ thử sẽ khác bản app dùng. Có đặt ở CI, hay cho cả app, không?
+
+**Đóng phiếu (TL, 2/1):** PR #1930 đã gộp thẳng vào `main`. Gộp riêng theo lời chủ dự án 2/1 19:51. Kho mẫu dựng một lần cho cả lượt thử; CI xanh Linux và Windows. TL trả lời câu về cờ SQLite: đặt cho cả app lẫn bộ thử, ở P-C55.
