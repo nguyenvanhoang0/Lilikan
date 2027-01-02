@@ -57,7 +57,7 @@ Hồ sơ Hạnh ghi «Đồ mang theo: con dao, đèn bão». Ở Chương 3 th�
 | 11b | Như ca 11 mà biên đầu ở Chương đã cất, ghi lại rồi khôi phục Chương | — | lưới hiện một điều, Lịch sử còn hai dòng, gỡ từng dòng được |
 | 12 | Tra ở mức **Chương** là tra tới **hết** Chương: «cụt hai ngón» bắt đầu ở cảnh hai của Chương 12, tra tại Chương 12; tại cảnh một; tại Chương 11 | — | «cụt hai ngón»; «đủ ngón»; «đủ ngón». Nay tại Chương 12 ra «đủ ngón», trong khi bậc và nơi ở theo [P-K45](P-K45-quan-he-hieu-moc-canh.md) đã tính tới hết Chương |
 | 12b | Hai dữ kiện một trường bắt đầu ở cảnh một và cảnh hai của Chương 12; pha trước, tại, sau của Chương 12 | — | trước: như hết Chương 11; tại: dữ kiện sau cùng; sau: như đầu Chương 13 |
-| 12b | Bản ghi «từ Chương 12, chưa rõ đến đâu», Chương 12 có hai cảnh; tra tại Chương 12, Chương 13 | — | có giá trị kèm dấu «chưa rõ đến đâu»; Chưa xác định. Biên đầu theo **Chương** thì chắc ở mọi đơn vị của Chương đó; biên đầu theo cảnh thì chỉ chắc ở cảnh đó, như Bất biến 3 của P-M47 |
+| 12c | Bản ghi «từ Chương 12, chưa rõ đến đâu», Chương 12 có hai cảnh; tra tại Chương 12, Chương 13 | — | có giá trị kèm dấu «chưa rõ đến đâu»; Chưa xác định. Biên đầu theo **Chương** thì chắc ở mọi đơn vị của Chương đó; biên đầu theo cảnh thì chỉ chắc ở cảnh đó, như Bất biến 3 của P-M47 |
 
 ## Phạm vi sửa
 
