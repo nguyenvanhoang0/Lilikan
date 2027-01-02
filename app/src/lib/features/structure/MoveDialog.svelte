@@ -4,6 +4,7 @@
   import { t } from "../../i18n/translate";
   import type { ChapterId } from "../../types/gen/ChapterId";
   import type { VolumeId } from "../../types/gen/VolumeId";
+  import { volumeOrderPlace, type Place } from "../../workspace/chapter-place";
   import type { ChoiceOption } from "../../ui/overlay/choice";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import {
@@ -15,7 +16,7 @@
   } from "./labels";
   import MovePreview from "./MovePreview.svelte";
   import MoveSteps from "./MoveSteps.svelte";
-  import { planMove, volumeOrderPlace, type Place } from "./renumber";
+  import { planMove } from "./renumber";
   import type {
     MoveDone,
     MoveOutcome,

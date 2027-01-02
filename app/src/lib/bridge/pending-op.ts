@@ -1,18 +1,18 @@
-// Giữ `op_id` của lượt ghi chưa rõ kết quả để lần thử lại gửi đúng lượt đó (MHT-06). Dùng chung cho hai thư mục
-// Wiki vì `RG-06` cấm chúng import nhau (phiếu P-E05, P-E31).
+// Giữ `op_id` của lượt ghi chưa rõ kết quả để lần thử lại gửi đúng lượt đó (MHT-06). Mọi màn dùng chung (phiếu P-E05,
+// P-E31, P-C43).
 import { newOpId } from "./commands";
 import { isAppError } from "./gen/commands";
 import type { OpId } from "../types/gen/OpId";
 
-const isUncertain = (error: unknown): boolean =>
-  !isAppError(error) ||
-  error.code === "op.timeout" ||
-  error.code === "internal.bug";
-
-// Lõi đã đọc dữ liệu rồi mới từ chối, nên câu trả lời này nói đúng cho cả lượt đầu. Kho bận hay công cụ tắt thì
-// lõi trả lời trước khi xem `op_id`.
-const isRefusal = (error: unknown): boolean =>
-  isAppError(error) && /^(input|notfound|conflict)\./.test(error.code);
+// Sau lỗi này, yêu cầu có thể đã vào kho không. `before`: lượt trước của chính yêu cầu ấy đã mất phản hồi. Khi đó chỉ
+// lỗi lõi trả sau khi đã đọc `op_id` và dữ liệu mới chứng minh nó chưa từng ghi; kho bận hay công cụ tắt thì lõi trả
+// lời trước bước đó, nên không nói gì về lượt trước. Lượt đầu thì ngược lại: mọi lỗi có mã đều là chưa ghi, trừ hai
+// lỗi lõi không biết mình đã làm tới đâu.
+export function mayBeWritten(error: unknown, before: boolean): boolean {
+  if (!isAppError(error)) return true;
+  if (before) return !/^(input|notfound|conflict)\./.test(error.code);
+  return error.code === "op.timeout" || error.code === "internal.bug";
+}
 
 export class PendingOp {
   // Chỉ nhớ lượt cuối: việc khác chen vào thì gửi lại lượt cũ không còn đúng ý tác giả.
@@ -36,8 +36,8 @@ export class PendingOp {
       if (this.#last === op) this.#last = undefined;
       return result;
     } catch (error) {
-      const known = unsure ? isRefusal(error) : !isUncertain(error);
-      if (known && this.#last === op) this.#last = undefined;
+      if (!mayBeWritten(error, unsure !== undefined) && this.#last === op)
+        this.#last = undefined;
       throw error;
     }
   }

@@ -18,6 +18,8 @@ export interface CheckRowData {
   // Chú giải của phần chữ bấm được.
   readonly hint?: string;
   readonly dot?: "entry" | "pending";
+  // Số nơi còn lại khi lượt đi của dòng này vừa sửa xong một nơi (phiếu P-G95).
+  readonly left?: number;
   readonly actions: readonly RowAction[];
   // Có câu hỏi thì lệnh cuối mở hộp hỏi phạm vi thay vì chạy ngay.
   readonly question?: string;

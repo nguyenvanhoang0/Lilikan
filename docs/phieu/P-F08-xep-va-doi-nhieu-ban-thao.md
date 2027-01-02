@@ -52,6 +52,7 @@
 - Lõi của [P-A97](P-A97-ban-thao-doi-duoc-va-giu-thu-tu.md) có thể nêu một bản thảo hai lần trong `fields` cùng lý do `in_use`: màn gộp trùng; tiện thì sửa ở `draft_moves.rs` (bỏ cặp `Blocked::add` đã giữ), phiếu cho phép kèm một ca.
 - Danh sách dựng trên khung của [P-F73](P-F73-khung-danh-sach-va-trang-doc.md); chọn nhiều dùng lại phần [P-E91](P-E91-sap-lai-trang-quyen.md) thêm vào khung. E91 chưa gộp thì phiếu này làm phần đó, bên gộp sau lấy `main`.
 - Sao chép dùng lệnh của [P-G44](P-G44-sao-chep-ban-thao-hoan-tac-tao-chuong.md) và cùng hộp chọn nơi nhận. Nút Hoàn tác bị từ chối thì nói đúng lý do lõi trả.
+- Nối `lib_drafts_move_undo` thì phải xử lý điều P-G72 để lại: sau khi phục hồi lấy gói Truyện mới hơn, bản thảo đã được Hoàn tác về Thư viện có thể vắng ở gói cả kho. Chưa có cách thì nút không hiện ở kho vừa phục hồi.
 
 ## Miền hỗ trợ
 
