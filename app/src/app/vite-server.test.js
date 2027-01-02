@@ -1,6 +1,7 @@
 // Tệp thử Node không dùng chung thư viện gói sẵn của Vite (phiếu P-C48, ca 7).
 import assert from "node:assert/strict";
 import { glob, readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createTestServer } from "../../tests/support/vite-server.js";
@@ -14,7 +15,7 @@ test("every Node test file starts Vite through the shared helper", async () => {
     ["src/**/*.test.js", "tests/support/test-*.js"],
     { cwd: root },
   )) {
-    const source = await readFile(new URL(file, `file://${root}/`), "utf8");
+    const source = await readFile(join(root, file), "utf8");
     if (/import \{[^}]*\bcreateServer\b[^}]*\} from "vite"/.test(source))
       direct.push(file);
     if (source.includes("/vite-server.js")) shared += 1;
