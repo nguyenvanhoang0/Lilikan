@@ -77,6 +77,26 @@ test("case 15b: nothing found in the library offers the whole story", async ({
   await expect(button(page, "Tìm trong cả Truyện")).toHaveCount(0);
 });
 
+// Quyết định TL 2/1: bản thảo độc lập không thuộc Truyện nào, nên không mời sang Truyện.
+test("case 15b: nothing found in an independent draft offers every independent draft, not a story", async ({
+  page,
+}) => {
+  await page.keyboard.press("Control+n");
+  await expect(writing(page)).toHaveText("");
+  await expect(writing(page)).toBeFocused();
+  await page.evaluate(() => (window.searchRows = 0));
+  await railLink(page, "Tìm kiếm").click();
+  await expect(scope(page)).toContainText("Nháp");
+  await query(page).fill("cổ tay");
+  const wider = button(page, "Tìm trong mọi bản thảo độc lập");
+  await expect(wider).toBeVisible();
+  await expect(button(page, "Tìm trong cả Truyện")).toHaveCount(0);
+  await wider.click();
+  await expect(scope(page)).toContainText("Thư viện · Bản thảo độc lập");
+  await expect(query(page)).toBeFocused();
+  await expect(wider).toHaveCount(0);
+});
+
 test("case 16: Ctrl+Shift+F brings the words of the find bar, then the selection, else keeps the old query", async ({
   page,
 }) => {

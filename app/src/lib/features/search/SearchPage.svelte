@@ -629,8 +629,8 @@
     return () => keepPlace(place);
   });
 
-  function searchStory() {
-    preferences.scope = { kind: "story", key: null };
+  function searchWider(kind: "story" | "library") {
+    preferences.scope = { kind, key: null };
     preferences.preferCurrentDraft = false;
     resetPosition();
     void restoreFocus(() => input);
@@ -1297,9 +1297,12 @@
                 />
               </strong>
               <div class="empty-actions">
-                {#if scope.kind !== "story" && scopes.some(({ kind }) => kind === "story")}<Button
+                {#if scope.kind === "draft"}<Button
+                    label={t("search.empty.all_drafts")}
+                    onclick={() => searchWider("library")}
+                  />{:else if scope.kind !== "story" && scopes.some(({ kind }) => kind === "story")}<Button
                     label={t("search.empty.whole_story")}
-                    onclick={searchStory}
+                    onclick={() => searchWider("story")}
                   />{/if}
                 {#if !preferences.aliasProfile && mode === "accented"}<span
                     class="switch"

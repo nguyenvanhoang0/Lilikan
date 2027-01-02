@@ -420,7 +420,7 @@
   // Đưa focus về vùng viết, con trỏ giữ nguyên. Khung đó ở tab khác hoặc đang bị che thì tới khung đó; chỗ của nó đang
   // hiện mốc cũ của chính bài đó thì mở lại bài, vì địa chỉ không đổi nên không có lượt mở nào khác.
   export function focusWriting(): void {
-    if (writingBack && openWritten.length === 0) {
+    if (writingBack?.inPlace && openWritten.length === 0) {
       const doc = docFrame(writingBack.target);
       void askEdit((now) => {
         const placed = placeDoc(now, doc);

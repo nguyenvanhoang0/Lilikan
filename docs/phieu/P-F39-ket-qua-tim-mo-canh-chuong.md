@@ -168,6 +168,8 @@ Giữ Hoàn tác qua trang khác ([P-F19](P-F19-trang-ung-dung-thanh-tab.md)).
 - `studio-profiles.spec.js`: ca «Thay khung Phụ đang mở» của P-F88 dùng một Chương ở khung Phụ, vì hai hồ sơ «@» nay thay nhau mà không hỏi.
 - `studio-layout.spec.js`: ca 1b «quyền dời mà chưa gõ» đổi theo ca 11e; ba ca mở ba tab gõ thêm một câu ở Mười hai để nó là Chương đang viết.
 
+**Sửa vòng 1:** hết chỗ mà mở mốc cũ của chính Chương đang viết thì có «← Về Chương … đang viết», và nút đó cùng «Trở lại vùng viết» mở lại bản hiện hành ở con trỏ cũ. Ở 1.100 px, khung kết quả che Chương đang viết (hàng 3, 4) cũng có lối về. «@» thứ ba thay hồ sơ mở sau cùng. Thêm ca 11g cho Chương đã vào Lưu trữ. `WritingPlace.isOpen` không tính khung mốc cũ. Theo Quyết định TL 2/1 (ca 15b): ở phạm vi «Nháp» không có kết quả thì nút là «Tìm trong mọi bản thảo độc lập».
+
 **Chỗ lệch bản sao:** M06, A0 chưa vẽ khung kết quả cạnh bài, «← Về chỗ đang viết», «Tìm trong cả Truyện» ở thanh Tìm, và hai nút của ca 10 ở hàng tab. Ghi ở [nợ hình](../phat-trien/no-hinh/P-F39.md).
 
 **Câu hỏi cho TL (đã chọn cách hẹp nhất):**
