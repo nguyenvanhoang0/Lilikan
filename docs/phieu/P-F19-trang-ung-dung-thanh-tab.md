@@ -17,7 +17,7 @@
 | 2 | `app/src/lib/features/studio-tabs/sources.ts` | dòng 1–39 | 1–39 | 268 |
 | 3 | `app/src/lib/features/settings-general/SettingsGeneral.svelte` | dòng 100–160 | 100–160 | 172 |
 | 4 | `app/src/app/App.svelte` | dòng 589–618 | 589–618 | 161 |
-| 5 | `app/src/app/App.svelte` | dòng 1687–1731 | 1687–1731 | 204 |
+| 5 | `app/src/app/App.svelte` | dòng 1687–1731 | 1687–1731 | 212 |
 | 6 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 108–109 | 108–109 | 241 |
 
 ## Mục tiêu

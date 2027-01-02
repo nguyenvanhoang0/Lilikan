@@ -13,9 +13,9 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/journey/goal-request.svelte.ts` | dòng 1–23 | 1–23 | 126 |
-| 2 | `app/src/lib/features/journey/DailyGoal.svelte` | dòng 85–235 | 85–235 | 607 |
-| 3 | `app/src/app/StudioPage.svelte` | dòng 1600–1640 | 1600–1640 | 272 |
+| 1 | `app/src/lib/features/journey/goal-request.svelte.ts` | dòng 1–23 | 1–23 | 191 |
+| 2 | `app/src/lib/features/journey/DailyGoal.svelte` | dòng 85–235 | 85–235 | 632 |
+| 3 | `app/src/app/StudioPage.svelte` | dòng 1600–1640 | 1600–1640 | 216 |
 
 - **Gấp** (TL 2/1): app ghi, sửa, bỏ mục tiêu của một Truyện khác mà không nói.
 

@@ -17,7 +17,7 @@
 | 2 | `app/src/lib/features/journey/SessionList.svelte` | dòng 1–195 | 1–195 | 482 |
 | 3 | `app/src/lib/features/journey/journey.ts` | dòng 1–220 | 1–220 | 966 |
 | 4 | `app/src/lib/features/journey/journal.ts` | dòng 1–148 | 1–148 | 536 |
-| 5 | `app/src/lib/features/journey/vi.json` | dòng 1–134 | 1–134 | 1.001 |
+| 5 | `app/src/lib/features/journey/vi.json` | dòng 1–134 | 1–134 | 1.052 |
 | 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 300–311 | 300–311 | 270 |
 | 7 | `app/src/app/LiveResumeCard.svelte` | dòng 50–112 | 50–112 | 266 |
 

@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C47`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C47`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@
 | 3 | `src-tauri/src/backup/automatic.rs` | dòng 60–150 | 60–150 | 344 |
 | 4 | `src-tauri/src/backup/automatic.rs` | dòng 355–500 | 355–500 | 557 |
 | 5 | `docs/phieu/P-B11-phuc-hoi-tao-kho.md` | dòng 20–60 | 20–60 | 780 |
-| 6 | `src-tauri/src/vault.rs` | dòng 620–771 | 620–771 | 698 |
+| 6 | `src-tauri/src/vault.rs` | dòng 620–771 | 620–771 | 643 |
 | 7 | `src-tauri/src/vault/known.rs` | dòng 40–90 | 40–90 | 254 |
 | 8 | `src-tauri/src/backup/automatic.rs` | dòng 40–59 | 40–59 | 70 |
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 385–435 | 385–435 | 197 |

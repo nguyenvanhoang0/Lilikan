@@ -16,7 +16,7 @@
 | 1 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 80–113 | 80–113 | 101 |
 | 2 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 212–342 | 212–342 | 342 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 148–213 | 148–213 | 173 |
-| 4 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 543–570 | 543–570 | 117 |
+| 4 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 543–570 | 543–570 | 116 |
 | 5 | `crates/lilikan-core/src/modules/m06_prop/turn_removal.rs` | dòng 10–155 | 10–155 | 525 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/commands/adoption.rs` | dòng 60–95 | 60–95 | 142 |
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/commands/adoption.rs` | dòng 240–306 | 240–306 | 247 |

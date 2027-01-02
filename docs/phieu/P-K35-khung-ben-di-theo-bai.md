@@ -20,7 +20,7 @@
 | 5 | `app/src/lib/workspace/open-layout.ts` | dòng 1–156 | 1–156 | 732 |
 | 6 | `app/src/lib/workspace/layout-keeper.ts` | dòng 1–82 | 1–82 | 377 |
 | 7 | `app/src/app/StudioPage.svelte` | dòng 399–415 | 399–415 | 190 |
-| 8 | `app/src/app/StudioPage.svelte` | dòng 665–687 | 665–687 | 96 |
+| 8 | `app/src/app/StudioPage.svelte` | dòng 665–687 | 665–687 | 103 |
 | 9 | `docs/phieu/P-E68-soan-thao-nho-bo-cuc.md` | dòng 31–81 | 31–81 | 1.002 |
 
 ## Mục tiêu

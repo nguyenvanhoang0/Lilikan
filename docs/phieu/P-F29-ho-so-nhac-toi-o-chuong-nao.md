@@ -17,8 +17,8 @@
 | 2 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 190–225 | 190–225 | 136 |
 | 3 | `app/src/lib/features/wiki-browse/PlaceGroups.svelte` | dòng 1–149 | 1–149 | 387 |
 | 4 | `app/src/lib/shell/registry.ts` | dòng 10–35 | 10–35 | 124 |
-| 5 | `app/src/app/StudioPage.svelte` | dòng 1060–1100 | 1060–1100 | 187 |
-| 6 | `app/src/app/StudioPage.svelte` | dòng 2205–2240 | 2205–2240 | 152 |
+| 5 | `app/src/app/StudioPage.svelte` | dòng 1060–1100 | 1060–1100 | 166 |
+| 6 | `app/src/app/StudioPage.svelte` | dòng 2205–2240 | 2205–2240 | 154 |
 | 7 | `app/src/app/DocPane.svelte` | dòng 560–615 | 560–615 | 238 |
 | 8 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 40–275 | 40–275 | 706 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/candidates.rs` | dòng 150–278 | 150–278 | 432 |
