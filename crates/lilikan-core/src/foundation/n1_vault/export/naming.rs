@@ -27,14 +27,14 @@ enum Place {
     Archived,
 }
 
-pub(super) struct ChapterLabel {
+pub(in crate::foundation::n1_vault) struct ChapterLabel {
     title: String,
     place: Place,
 }
 
 impl ChapterLabel {
     /// Dòng đầu của tệp và của «Sao chép Markdown». Chương chưa tên lấy số thay tên.
-    pub(super) fn heading(&self) -> String {
+    pub(in crate::foundation::n1_vault) fn heading(&self) -> String {
         if !self.title.trim().is_empty() {
             return self.title.clone();
         }
@@ -45,11 +45,12 @@ impl ChapterLabel {
         }
     }
 
-    pub(super) fn is_archived(&self) -> bool {
+    pub(in crate::foundation::n1_vault) fn is_archived(&self) -> bool {
         matches!(self.place, Place::Archived)
     }
 
-    fn prefix(&self) -> String {
+    /// Phần đứng trước tên trong tên tệp, đã có dấu nối.
+    pub(in crate::foundation::n1_vault) fn prefix(&self) -> String {
         match &self.place {
             Place::Main(number) => format!("{number:03}-"),
             Place::Side(number, _) => format!("NT-{number:03}-"),
@@ -61,7 +62,7 @@ impl ChapterLabel {
 
 /// Nhãn của mọi Chương còn trong Truyện ở nhánh này, theo thứ tự kể, kể cả Chương ở Lưu trữ.
 /// Số lấy từ danh sách Chương của N2 nên luôn khớp trang Truyện.
-pub(super) fn chapter_labels(
+pub(in crate::foundation::n1_vault) fn chapter_labels(
     conn: &Connection,
     context_id: ContextId,
 ) -> Result<Vec<(ChapterId, ChapterLabel)>, AppError> {
@@ -125,6 +126,6 @@ fn unique_name(
 }
 
 /// Windows coi hai tên chỉ khác chữ hoa, chữ thường là một tệp.
-pub(super) fn folded(name: &str) -> String {
+pub(in crate::foundation::n1_vault) fn folded(name: &str) -> String {
     name.to_lowercase()
 }

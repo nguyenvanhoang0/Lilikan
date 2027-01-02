@@ -7,6 +7,8 @@ mod package_archive;
 mod snapshot;
 mod tree;
 
+pub(super) use files::{markdown_hash, safe_name};
+pub(super) use naming::{ChapterLabel, chapter_labels, folded};
 pub use package_archive::{PackageExport, PackageExportRequest};
 
 use std::{
@@ -21,9 +23,8 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use self::{
-    files::{Destination, inspect_destination, markdown_hash, occupied, output_directory, publish},
+    files::{Destination, inspect_destination, occupied, output_directory, publish},
     markdown::to_markdown,
-    naming::chapter_labels,
     snapshot::{
         Item, Manifest, Selection, Snapshot, invalid_snapshot, leftover_files, release_content,
     },

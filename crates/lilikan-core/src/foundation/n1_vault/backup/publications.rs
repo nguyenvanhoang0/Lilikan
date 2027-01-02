@@ -780,6 +780,14 @@ pub(super) fn current_publication_time(
     io: StagingIo<'_>,
     root: &Path,
 ) -> Result<Option<i64>, AppError> {
+    Ok(current_publication(io, root)?.map(|(_, info)| info.published_utc_ms))
+}
+
+/// Thư mục và kê khai của thế hệ mà chỉ dấu đang trỏ tới, không đọc kiểm gói.
+pub(super) fn current_publication(
+    io: StagingIo<'_>,
+    root: &Path,
+) -> Result<Option<(PathBuf, Publication)>, AppError> {
     if !directory_exists(io, root)? {
         return Ok(None);
     }
@@ -793,7 +801,7 @@ pub(super) fn current_publication_time(
     let info = read_json::<Publication>(io, &directory.join(PUBLICATION))?;
     Ok(info
         .filter(|info| info.generation == current)
-        .map(|info| info.published_utc_ms))
+        .map(|info| (directory, info)))
 }
 
 /// Giờ công bố của thế hệ chứa gói. Gói chép rời khỏi thư mục thế hệ thì không có.

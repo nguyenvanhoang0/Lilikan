@@ -40,6 +40,7 @@ mod library;
 mod owner;
 mod publications;
 mod queue;
+mod readable;
 mod runner;
 mod support;
 

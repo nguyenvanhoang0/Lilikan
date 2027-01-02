@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** nơi sao lưu.
 - **Bản sửa của** Không có. Gộp P-E96 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 19:55, câu 2 của [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md). Lilikan-10:62 và 17 §7.2 ghi `readable/` là «có thể». TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2230.md). TL sửa 1/1 theo mô phỏng [#1749](https://github.com/nguyenvanhoang0/Lilikan/pull/1749). TL sửa 31/12 theo mô phỏng [#1755](https://github.com/nguyenvanhoang0/Lilikan/pull/1755). TL sửa 1/1 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1530.md).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1755 đã duyệt 1/1 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1755 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) đã gộp #1412) ([P-G29](P-G29-tep-xuat-mang-so-chuong.md) đã gộp #1523); **Mở khóa** —
 
 ## Mục lục đọc
@@ -13,14 +13,14 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/export/files.rs` | dòng 30–205 | 30–205 | 576 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/export/files.rs` | dòng 30–205 | 30–205 | 577 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/export/markdown.rs` | dòng 1–110 | 1–110 | 418 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 57–240 | 57–240 | 692 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/backup/runner.rs` | dòng 92–257 | 92–257 | 538 |
-| 5 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 600–620 | 600–620 | 395 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 57–240 | 57–240 | 693 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/backup/runner.rs` | dòng 92–257 | 92–257 | 536 |
+| 5 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 600–620 | 600–620 | 413 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 65–186 | 65–186 | 509 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 799–836 | 799–836 | 168 |
-| 8 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 605–620 | 605–620 | 390 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 799–836 | 799–836 | 155 |
+| 8 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 605–620 | 605–620 | 408 |
 
 ## Mục tiêu
 
@@ -119,15 +119,15 @@ Máy hỏng, tác giả mở thư mục sao lưu ở máy mượn: thấy «Đ�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; bộ thử sao lưu, phục hồi, dọn thế hệ và Xuất Markdown sẵn có đạt, không sửa kỳ vọng.
+- [x] Mọi ca của Bảng ca; bộ thử sao lưu, phục hồi, dọn thế hệ và Xuất Markdown sẵn có đạt, không sửa kỳ vọng.
 - [ ] **Người kiểm:** mở cây thư mục trên Windows và đọc vài Chương.
-- [ ] Phần 2: Mọi ca của Bảng ca; bộ thử sao lưu, phục hồi, dọn thế hệ sẵn có đạt.
+- [x] Phần 2: Mọi ca của Bảng ca; bộ thử sao lưu, phục hồi, dọn thế hệ sẵn có đạt.
 - [ ] Phần 2: **Người kiểm:** mở bằng Notepad trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -137,4 +137,31 @@ Màn hình.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Trạng thái: chờ duyệt.** Đã đọc 8/8, hai mô phỏng #1749, #1755. Đọc thêm phần còn lại của `backup/`, `export/`, `package/snapshot*`: phiếu sửa và đọc chính dữ liệu đó.
+
+**Đã làm** (`n1_vault/backup/readable/`, gọi từ `runner.rs`)
+
+- Sau mỗi lượt sao lưu, kể cả lượt dùng lại gói cũ, so gói hiện hành với tệp kê; khác thì dựng lại bộ Markdown từ chính gói đó. Lỗi bỏ qua, riêng hủy vẫn là hủy.
+- Tệp kê ghi băm **trước** khi ghi tệp, nên bị ngắt ở đâu lượt sau cũng nhận ra tệp của mình.
+- Số và tên Chương chạy bằng chính câu đánh số của N2 trên bản ghi của gói, khớp Xuất Markdown.
+- «Đọc trước» viết lại khi có đổi, có cả dòng Toàn Thư viện của gói có từ trước.
+
+**Đo** (Linux, bản phát hành, 2 triệu từ): 1.000 Chương thêm 0,5 s trên 9,6 s ở lượt đầu, 0,13 s khi sửa một Chương; 3.000 Chương thêm 1,4 s trên 30 s, rồi 0,25 s. Thêm 10 MB. Dưới mức 20%.
+
+**Ngoài Phạm vi sửa:** hàm tìm đường dẫn ở `src-tauri/src/tests/package_jobs/automatic/library.rs` giả định `backup/` chỉ có một mục; nay lấy thư mục mang mã kho, không đổi kỳ vọng nào.
+
+**Đã chọn hẹp**
+
+- Quyển ở Lưu trữ: thư mục `LT-<tên>`, không số.
+- Phiên bản đang viết chưa có chữ thì không có tệp.
+- Mất tệp kê: tệp trùng nội dung được nhận lại, «Đọc trước» cũ không rõ chủ thì giữ và ghi tệp tên khác.
+- Bị chương trình khác giữ: bỏ riêng tệp đó, lượt sau làm nốt.
+
+**Chưa kiểm:** Windows thật (đổi tên thư mục khi có tệp đang mở, Notepad); để hai ô Người kiểm.
+
+**Câu hỏi cho TL**
+
+1. Doc vai «phần» (`part`) của Chương chưa có tệp, vì phiếu chỉ nêu bản gốc và bản dịch; nay app chưa có lối tạo loại này. Đề xuất: thêm khi có.
+2. Câu chữ của «Đọc trước» do người làm đặt (`readable/guide.rs`), cần rà.
+
+**Tiêu hao:** một phiên; không đo được % hạn mức.

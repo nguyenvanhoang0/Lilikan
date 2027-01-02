@@ -50,7 +50,7 @@ pub(super) fn file_name(
 }
 
 /// Cùng luật làm sạch cho mọi tệp xuất. `untitled` thay tên không còn chữ nào đọc được.
-pub(super) fn safe_name(
+pub(in crate::foundation::n1_vault) fn safe_name(
     directory: &Path,
     prefix: &str,
     title: &str,
@@ -220,7 +220,7 @@ pub(super) fn remove_temporary(temporary: &Path) -> Result<(), AppError> {
     }
 }
 
-pub(super) fn markdown_hash(bytes: &[u8]) -> String {
+pub(in crate::foundation::n1_vault) fn markdown_hash(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
 

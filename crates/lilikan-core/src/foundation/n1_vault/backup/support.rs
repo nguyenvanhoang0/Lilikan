@@ -29,6 +29,9 @@ use super::{
     publications::{JOURNAL, Source, hash_file},
 };
 
+/// Thư mục con của nơi lưu chứa gói của mọi kho.
+pub(super) const BACKUP_FOLDER: &str = "backup";
+
 pub(super) fn source(vault: &Vault, scope: PackageScope) -> Result<Source, AppError> {
     vault.read(DbFile::Workspace, |conn| {
         let vault_id: [u8; 16] = conn.query_row(
@@ -192,7 +195,7 @@ pub(super) fn root(io: StagingIo<'_>, base: &Path, source: Source) -> Result<Pat
     };
     let mut path = base.to_path_buf();
     for part in [
-        "backup",
+        BACKUP_FOLDER,
         &source.vault_id.to_string(),
         kind,
         &id.to_string(),
