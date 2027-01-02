@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cảnh giữ chỗ trong bài.
 - **Bản sửa của** Không có. Mục Nên sửa ở báo cáo duyệt [#1886](https://github.com/nguyenvanhoang0/Lilikan/pull/1886). TL sửa 2/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0730.md). Tách từ hàng 6 cũ của [P-C53](P-C53-don-sau-cac-dot-02-01.md). TL sửa 2/1 theo mô phỏng [#1975](https://github.com/nguyenvanhoang0/Lilikan/pull/1975), [#1978](https://github.com/nguyenvanhoang0/Lilikan/pull/1978).
 
-- **Làn** A · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1978 đã duyệt 2/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1978 đã duyệt 2/1 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-G63](P-G63-canh-giu-cho-bon-ca-con-lai.md) đã gộp #1886); **Mở khóa** —
 
 ## Mục lục đọc
