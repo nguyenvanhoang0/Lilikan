@@ -1,6 +1,9 @@
 //! Nghiệm thu P-C24 qua API công khai: kho mới dùng được Timeline mà không bật gì.
 #![cfg(test)]
 
+#[path = "common/template.rs"]
+mod template;
+
 use lilikan_core::{
     common::id::*,
     foundation::{
@@ -21,6 +24,7 @@ impl Drop for Dir {
 
 fn new_vault() -> (Dir, Vault, StoryId) {
     let dir = Dir(std::env::temp_dir().join(format!("lilikan-{}", Uuid::new_v4())));
+    template::seed(&dir.0);
     let vault = Vault::open(&dir.0).unwrap();
     // Truyện đầu tạo cả phạm vi Thư viện.
     let story = lib_story_create(&vault, LibStoryCreateReq { op_id: OpId::new() }, 1)

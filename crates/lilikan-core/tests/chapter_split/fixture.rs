@@ -99,6 +99,7 @@ impl Book {
     pub fn new() -> Self {
         let dir = Dir(std::env::temp_dir().join(format!("lilikan-a99-{}", Uuid::new_v4())));
         fs::create_dir(&dir.0).unwrap();
+        crate::template::seed(&dir.0.join("workspace"));
         let vault = Vault::open(dir.0.join("workspace")).unwrap();
         vault
             .write(DbFile::Workspace, |tx| {

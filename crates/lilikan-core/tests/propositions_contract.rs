@@ -1,15 +1,15 @@
 //! Nghiệm thu P-M92 qua API công khai: `prop.v1` trên kho mẫu với Timeline và Wiki thật.
 #![cfg(test)]
 
+#[path = "common/contract_sample.rs"]
+mod contract_sample;
+#[path = "common/template.rs"]
+mod template;
+
 use lilikan_core::{
-    common::{error::AppError, id::*},
+    common::id::*,
     contracts::prop::v1::*,
-    foundation::{
-        n1_vault::storage::{DbFile, Vault},
-        n2_library::*,
-        n3_editor::{DocTarget, EdDocOpenReq, EdDocSaveReq, Editor, SaveKind},
-        n6_framework::configuration::*,
-    },
+    foundation::{n1_vault::storage::Vault, n2_library::*},
     modules::{
         m02_wiki::{WikiReadProvider, lifecycle::merge_profiles_with_hooks},
         m04_tl::TimelineReadProvider,
@@ -19,15 +19,13 @@ use lilikan_core::{
         },
     },
 };
-use rusqlite::{Connection, Transaction};
-use serde::{Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-const SAMPLE: &str = include_str!("../../../docs/phat-trien/sqlite/du_lieu_mau/workspace.sql");
+use contract_sample::{Dir, STORY, call, check_shape, feature, item, read};
+
 const CASES: &str = include_str!("../../../docs/phat-trien/hop-dong/gia/prop.v1.json");
 const SCHEMA: &str = include_str!("../../../docs/phat-trien/hop-dong/json/prop.v1.schema.json");
-const STORY: Uuid = Uuid::from_u128(0x10);
 const CONTEXT: ContextId = ContextId(Uuid::from_u128(0x11));
 const CHAPTER: ChapterId = ChapterId(Uuid::from_u128(0x13));
 const HANH: Uuid = Uuid::from_u128(0x21);
@@ -42,155 +40,17 @@ const READER: PropositionReader<'static, TimelineReadProvider, WikiReadProvider>
         wiki: &WikiReadProvider,
     };
 
-struct Dir(std::path::PathBuf);
-impl Dir {
-    fn open() -> (Vault, Self) {
-        let dir = Self(std::env::temp_dir().join(format!("lilikan-prop-{}", Uuid::new_v4())));
-        (Vault::open(&dir.0).unwrap(), dir)
-    }
-    fn workspace(&self) -> Connection {
-        Connection::open(self.0.join("workspace.sqlite3")).unwrap()
-    }
-}
-impl Drop for Dir {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.0);
-    }
-}
-
-fn feature(vault: &Vault, key: &str, on: bool) {
-    cfg_module_set(
-        vault,
-        CfgModuleSetReq {
-            op_id: OpId::new(),
-            target: ScopeTarget::Story(StoryId(STORY)),
-            change: ModuleChange::Feature {
-                feature_key: key.into(),
-                enabled: on.into(),
-            },
-        },
-        5,
-    )
-    .unwrap();
-}
-
-// Kho mẫu chỉ có nội dung giữ chỗ `{}`, Timeline thật không đọc được thứ tự đoạn từ đó.
-// Lưu ba đoạn p1–p3 bằng Editor ở một kho khác rồi chép nguyên hàng nội dung sang.
-fn real_content(sample: &Connection) -> String {
-    let (vault, dir) = Dir::open();
-    let story_id = lib_story_create(&vault, LibStoryCreateReq { op_id: OpId::new() }, 1)
-        .unwrap()
-        .story_id;
-    let request = LibChapterCreateReq {
-        op_id: OpId::new(),
-        story_id,
-        context_id: None,
-        volume_id: None,
-    };
-    let target = DocTarget {
-        doc_id: lib_chapter_create(&vault, request, 1).unwrap().doc_id,
-        context_id: lib_story_get(&vault, LibStoryGetReq { story_id })
-            .unwrap()
-            .context_id,
-    };
-    let editor = Editor::new(vault);
-    let pane_id = "prop".to_string();
-    let head = editor
-        .ed_doc_open(EdDocOpenReq {
-            continue_writing: false,
-            target,
-            pane_id: pane_id.clone(),
-            is_main_pane: false,
-            workspace_key: None,
-        })
-        .unwrap();
-    let paragraphs = ["p1", "p2", "p3"].map(|id| {
-        json!({"type": "paragraph", "attrs": {"id": id},
-               "content": [{"type": "text", "text": "Nước lên quá bến."}]})
-    });
-    let saved = editor
-        .ed_doc_save(EdDocSaveReq {
-            op_id: OpId::new(),
-            target,
-            edit_token: editor.acquire_edit_rights(target, &pane_id).unwrap(),
-            pane_id,
-            expected_rev: head.revision_id,
-            save_kind: SaveKind::Manual,
-            content: json!({"type": "doc", "content": paragraphs}),
-        })
-        .unwrap()
-        .revision_id;
-    dir.workspace()
-        .query_row(
-            "SELECT b.* FROM content_blobs b JOIN doc_revisions r USING (content_key)
-             WHERE r.revision_id=?",
-            [saved.as_bytes()],
-            |row| {
-                let row = (0..7)
-                    .map(|i| row.get::<_, rusqlite::types::Value>(i))
-                    .collect::<Result<Vec<_>, _>>()?;
-                sample.execute(
-                    "INSERT INTO content_blobs VALUES (?,?,?,?,?,?,?)",
-                    rusqlite::params_from_iter(&row),
-                )?;
-                match &row[0] {
-                    rusqlite::types::Value::Text(key) => Ok(key.clone()),
-                    other => panic!("content key: {other:?}"),
-                }
-            },
-        )
-        .unwrap()
-}
-
 fn sample() -> (Vault, Dir) {
-    let (vault, dir) = Dir::open();
-    let conn = dir.workspace();
-    conn.pragma_update(None, "foreign_keys", true).unwrap();
-    let key = real_content(&conn);
-    let placeholder = "'k1', 'session_end'";
-    assert!(SAMPLE.contains(placeholder));
-    conn.execute_batch(&SAMPLE.replace(placeholder, &format!("'{key}', 'session_end'")))
-        .unwrap();
-    // Bỏ khả năng N4 trong kho mẫu để kho ghi được (cùng cách với bộ thử Wiki).
-    conn.execute(
-        "DELETE FROM vault_capabilities WHERE capability_key = 'n4.route_merge'",
-        [],
-    )
-    .unwrap();
-    drop(conn);
-    for key in ["wiki.prof", "wiki.prop", "tl.lin"] {
-        feature(&vault, key, true);
-    }
-    (vault, dir)
-}
-
-fn read<T>(vault: &Vault, run: impl FnOnce(&Transaction) -> T) -> T {
-    vault.write(DbFile::Workspace, |tx| Ok(run(tx))).unwrap()
-}
-
-fn call<Q: DeserializeOwned, R: Serialize>(
-    parameters: &Value,
-    method: impl FnOnce(Q) -> Result<R, AppError>,
-) -> Value {
-    let request = serde_json::from_value(parameters.clone()).unwrap();
-    serde_json::to_value(method(request).unwrap()).unwrap()
+    contract_sample::sample(&["wiki.prof", "wiki.prop", "tl.lin"])
 }
 
 fn check_schema(method: &str, actual: &Value) {
-    let mut root: Value = serde_json::from_str(SCHEMA).unwrap();
-    let item = |name: &str| json!({"$ref": format!("#/$defs/{name}")});
     let shape = match method {
         "propositions_get" => item("PropositionsGetResult"),
         "propositions_query" => item("PropositionPage"),
         _ => json!({"type": "array", "items": item("AnswerAt")}),
     };
-    root.as_object_mut()
-        .unwrap()
-        .extend(shape.as_object().unwrap().clone());
-    jsonschema::validator_for(&root)
-        .unwrap()
-        .validate(actual)
-        .unwrap_or_else(|e| panic!("{method}: {e}"));
+    check_shape(SCHEMA, &shape, method, actual);
 }
 
 fn query(vault: &Vault, change: impl FnOnce(&mut PropositionsQueryRequest)) -> PropositionPage {

@@ -16,7 +16,7 @@
 | 1 | `crates/lilikan-core/src/foundation/n5_search/matches.rs` | dòng 150–212 | 150–212 | 267 |
 | 2 | `crates/lilikan-core/src/foundation/n5_search/matches.rs` | dòng 308–350 | 308–350 | 236 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 118–145 | 118–145 | 113 |
-| 4 | `crates/lilikan-core/src/foundation/n5_search/tests/projectors/sources.rs` | dòng 255–300 | 255–300 | 162 |
+| 4 | `crates/lilikan-core/src/foundation/n5_search/tests/projectors/sources.rs` | dòng 255–300 | 255–300 | 157 |
 | 5 | `app/src/lib/features/search/results.ts` | dòng 90–175 | 90–175 | 297 |
 | 6 | `app/src/lib/features/search/scopes.ts` | dòng 1–41 | 1–41 | 195 |
 
