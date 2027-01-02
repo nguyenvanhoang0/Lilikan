@@ -548,5 +548,6 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-538 | 🟡 | Hành trình viết và Mục tiêu | Mỗi lần mở tab, ô Kỳ nhảy ngang 29 px, tên Truyện dài thì 556 px, vì «Truyện này» đổi thành tên thật; nên vào P-F49 ca 17 | TL nhận: P-C53 (hàng 3) |
 | HD-539 | 🟠 | Tiến độ và Ghi lần đăng | «Mở bản v1», «Mở bản đã lưu» ở 1.440, 1.920 px: con trỏ nằm ở bản đang viết, PageDown và chữ gõ rơi vào bản thảo; nên vào P-F57 ca 3 | TL nhận: P-F57 (ca 3) |
 | HD-540 | 🟡 | Tiến độ và Ghi lần đăng | Lần đăng của Chương ở Lưu trữ mất khỏi danh sách khi lọc Quyển, hoặc khi Truyện không còn Chương nào; nên vào P-F57 Phần 2 ca 7 | TL nhận: P-F57 (Phần 2 ca 7) |
-| HD-541 | 🟠 | Cần xử lý | Việc của quan hệ chỉ ghi «Dời mốc ảnh hưởng đến quan hệ» và tên hồ sơ: nhiều dòng giống hệt, không biết quan hệ nào; nên vào P-G77 ca 9 và P-F67 | mở |
-| HD-542 | 🟡 | Cần xử lý | Đang lọc theo nguồn mà lúc tải, lúc đọc lỗi ô lọc ghi «Nguồn: Chưa chọn», các nút nhảy ngang 28 px; nên vào P-F67 | mở |
+| HD-541 | 🟠 | Cần xử lý | Việc của quan hệ chỉ ghi «Dời mốc ảnh hưởng đến quan hệ» và tên hồ sơ: nhiều dòng giống hệt, không biết quan hệ nào; nên vào P-G77 ca 9 và P-F67 | TL nhận: P-F67 (hàng 23), P-G77 (ca 9) |
+| HD-542 | 🟡 | Cần xử lý | Đang lọc theo nguồn mà lúc tải, lúc đọc lỗi ô lọc ghi «Nguồn: Chưa chọn», các nút nhảy ngang 28 px; nên vào P-F67 | TL nhận: P-F67 (hàng 24) |
+| HD-543 | 🟠 | Lưu trữ | Bấm đúp «Khôi phục» lấy lại luôn mục ngay dưới, có khi cả một Quyển không có Hoàn tác; giữ Enter một giây lấy lại 16 mục; PR #1875 chưa có, nên vào P-F65 | mở |
