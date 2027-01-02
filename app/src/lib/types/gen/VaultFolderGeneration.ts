@@ -5,4 +5,8 @@ export type VaultFolderGeneration = {
 /**
  * Số Truyện đang hoạt động lúc chụp; gói cũ không có.
  */
-story_count: number | null, id: string, directory: string, commit_seq: number, published_utc_ms: number, journal: VaultBackupJournal, };
+story_count: number | null, id: string, directory: string, commit_seq: number, published_utc_ms: number, journal: VaultBackupJournal, 
+/**
+ * Lượt sao lưu gần nhất đã đọc kiểm đủ bản này. Sai thì mới chỉ đọc kê khai (P-G59).
+ */
+checked: boolean, };

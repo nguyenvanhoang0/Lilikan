@@ -157,7 +157,7 @@ impl Desk {
         );
     }
 
-    /// Giữ luồng nền ngay sau phạm vi kế tiếp, lúc nó báo giao diện đọc lại: lượt chụp, gồm cả bản chép nhật ký,
+    /// Giữ luồng nền ngay sau phạm vi kế tiếp có gì khác để hiện, lúc nó báo giao diện đọc lại: lượt chụp, gồm cả bản chép nhật ký,
     /// đã xong mà luồng chưa dừng.
     fn hold_after_next_scope(&self) -> Held {
         let (entered, wait_entered) = mpsc::channel();

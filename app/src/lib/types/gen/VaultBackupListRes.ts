@@ -4,6 +4,7 @@ import type { VaultBackupFailure } from "./VaultBackupFailure";
 import type { VaultBackupGeneration } from "./VaultBackupGeneration";
 import type { VaultBackupState } from "./VaultBackupState";
 import type { VaultBackupUnavailable } from "./VaultBackupUnavailable";
+import type { VaultBackupUnreadable } from "./VaultBackupUnreadable";
 
 export type VaultBackupListRes = { 
 /**
@@ -21,4 +22,8 @@ same_drive: boolean | null, unavailable: VaultBackupUnavailable | null,
 /**
  * Vì sao chính thư mục kho không làm nơi lưu được, tính cả khi tác giả đang dùng nơi khác.
  */
-vault_folder_unavailable: VaultBackupUnavailable | null, state: VaultBackupState, generations: Array<VaultBackupGeneration>, coverage: VaultBackupCoverage | null, failure: VaultBackupFailure | null, };
+vault_folder_unavailable: VaultBackupUnavailable | null, state: VaultBackupState, generations: Array<VaultBackupGeneration>, 
+/**
+ * Bản của chính phạm vi được hỏi, không có trong `generations`.
+ */
+unreadable: Array<VaultBackupUnreadable>, coverage: VaultBackupCoverage | null, failure: VaultBackupFailure | null, };

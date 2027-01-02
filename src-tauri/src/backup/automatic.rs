@@ -18,7 +18,7 @@ use lilikan_core::{
     common::{clock::SystemClock, error::AppError, id::OpId},
     foundation::{
         n1_vault::{
-            backup::{Backup, BackupPolicy},
+            backup::{Backup, BackupOutcome, BackupPolicy},
             package::{PackageCodec, PackageScope},
             storage::Vault,
         },
@@ -290,27 +290,42 @@ impl AutomaticBackup {
     }
 
     /// Ghi kết quả một lượt, tay hay tự động. Lượt bị hủy không đổi điều đã biết về phạm vi.
+    /// Trả về việc lỗi đang báo có đổi không.
     pub(crate) fn settle<T>(
         &self,
         scope: PackageScope,
         destination: &str,
         result: &Result<T, AppError>,
-    ) {
+    ) -> bool {
         let mut progress = lock(&self.0.progress);
+        let count = progress.failures.len();
         match result {
-            Ok(_) => progress
-                .failures
-                .retain(|failure| !shown_on(scope, failure.scope)),
-            Err(error) if error.code == "op.cancelled" => {}
+            Ok(_) => {
+                progress
+                    .failures
+                    .retain(|failure| !shown_on(scope, failure.scope));
+                progress.failures.len() != count
+            }
+            Err(error) if error.code == "op.cancelled" => false,
             Err(error) => {
+                let known = progress.failures.iter().any(|failure| {
+                    failure.scope == scope
+                        && failure.destination == destination
+                        && failure.error == *error
+                });
+                if known {
+                    return false;
+                }
                 progress.failures.retain(|failure| failure.scope != scope);
-                if !is_gone(error) {
+                let gone = is_gone(error);
+                if !gone {
                     progress.failures.push(Failure {
                         scope,
                         destination: destination.to_owned(),
                         error: error.clone(),
                     });
                 }
+                !gone || progress.failures.len() != count
             }
         }
     }
@@ -442,7 +457,7 @@ impl AutomaticBackup {
     }
 
     /// Mỗi lúc chỉ gửi một phạm vi vào hàng của lõi, nên lượt tay chờ nhiều nhất một phạm vi.
-    /// Gọi `notify` sau mỗi phạm vi đã chạy.
+    /// Gọi `notify` sau mỗi phạm vi có gì khác để hiện: bản mới, lỗi, tạm dừng hay ghi chú về bản cũ (P-G59).
     fn work(
         &self,
         vault: &Vault,
@@ -470,8 +485,9 @@ impl AutomaticBackup {
             if result.is_err() && is_paused(vault) {
                 return self.pause(scope, policy);
             }
-            self.finish_turn(started, scope, &destination, &result);
-            notify();
+            if self.finish_turn(started, scope, &destination, &result) {
+                notify();
+            }
         }
     }
 
@@ -518,7 +534,7 @@ impl AutomaticBackup {
                 }
                 let cancel = &self.0.cancel_library;
                 let result = self.back_up(vault, codec, &destination, SCOPE, policy, cancel);
-                self.end_library(matches!(result, Ok(false)));
+                self.end_library(result.as_ref().is_ok_and(|outcome| !outcome.created));
                 result
             }
             // Truyện vừa lỗi ở chính nơi lưu này: thẻ đã báo, lần báo sau hỏi lại.
@@ -534,25 +550,31 @@ impl AutomaticBackup {
         {
             lock(&self.0.progress).library.failed_at = Some(destination.clone());
         }
-        self.finish_turn(started, SCOPE, &destination, &result);
-        notify();
+        if self.finish_turn(started, SCOPE, &destination, &result) {
+            notify();
+        }
     }
 
-    /// Chốt một lượt tự động: nhớ kết quả cho thẻ sao lưu và để lại dòng chẩn đoán nếu lỗi.
+    /// Chốt một lượt tự động: nhớ kết quả cho thẻ sao lưu và để lại dòng chẩn đoán nếu lỗi. Trả về việc thẻ sao
+    /// lưu có gì khác để hiện không.
     fn finish_turn(
         &self,
         started: Instant,
         scope: PackageScope,
         destination: &str,
-        result: &Result<bool, AppError>,
-    ) {
+        result: &Result<BackupOutcome, AppError>,
+    ) -> bool {
         if let Err(error) = result
             && !is_gone(error)
         {
             self.report_failure(started, error);
         }
-        self.settle(scope, destination, result);
+        let failure_changed = self.settle(scope, destination, result);
         lock(&self.0.progress).release_claimed(scope, result.is_err());
+        failure_changed
+            || result
+                .as_ref()
+                .is_ok_and(|outcome| outcome.created || outcome.problems_changed)
     }
 
     /// Không bắt đầu khi phiên kho đã kết thúc, có lượt tay đang chờ, hoặc đã so đúng nội dung này rồi.
@@ -581,7 +603,6 @@ impl AutomaticBackup {
         self.0.cancel_library.store(closed, Ordering::Release);
     }
 
-    /// Trả về có thế hệ mới hay không: nội dung không đổi thì lõi dùng lại thế hệ cũ.
     fn back_up(
         &self,
         vault: &Vault,
@@ -590,16 +611,15 @@ impl AutomaticBackup {
         scope: PackageScope,
         policy: BackupPolicy,
         cancel: &AtomicBool,
-    ) -> Result<bool, AppError> {
+    ) -> Result<BackupOutcome, AppError> {
         let job_id = Uuid::new_v4();
         let clock = SystemClock::default();
         let backup = Backup::new(vault, &clock);
         let (codecs, _) = super::package_codecs()?;
         let codecs = with_extra_codec(codecs, codec)?;
-        let generation = with_backup_request(Path::new(destination), scope, policy, |request| {
-            backup.run(job_id, request, &codecs, cancel)
-        })?;
-        Ok(generation.id == job_id)
+        with_backup_request(Path::new(destination), scope, policy, |request| {
+            backup.run_with_outcome(job_id, request, &codecs, cancel)
+        })
     }
 
     /// Nhận tập vừa viết và suy phạm vi hiện tại của từng Doc. Điều vừa ghi ở nhật ký không có phạm vi riêng:
@@ -741,7 +761,8 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Báo giao diện đọc lại `vault_backup_list` sau mỗi lượt, tay hay tự động. Không kèm dữ liệu.
+/// Báo giao diện đọc lại `vault_backup_list`: sau mỗi lượt tay, và sau lượt tự động có gì khác để hiện. Không
+/// kèm dữ liệu.
 pub(super) fn notify_changed<R: Runtime>(app: &AppHandle<R>) {
     // Cửa sổ có thể đã đóng; lần mở sau tự đọc.
     let _ = app.emit("lilikan://backup-changed", ());

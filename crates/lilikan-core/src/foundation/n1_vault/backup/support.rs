@@ -4,14 +4,16 @@ use std::{
     fs::{self, File},
     io::{self, BufReader, Read},
     path::{Component, Path, PathBuf},
-    sync::LazyLock,
 };
 
 use rusqlite::{Connection, OpenFlags, OptionalExtension, Transaction};
 use uuid::Uuid;
 
 use crate::{
-    common::error::{AppError, FieldError},
+    common::{
+        defaults::{default_parameter, sized_parameter},
+        error::{AppError, FieldError},
+    },
     foundation::{
         n1_vault::{
             package::{PackageScope, StagingIo},
@@ -224,47 +226,17 @@ pub(super) struct Limits {
 }
 
 pub(super) fn limits() -> Result<Limits, AppError> {
-    #[derive(serde::Deserialize)]
-    struct Defaults {
-        goi: PackageDefaults,
-    }
-    #[derive(serde::Deserialize)]
-    struct PackageDefaults {
-        #[serde(rename = "the_he_sao_luu")]
-        retention: Value,
-        #[serde(rename = "the_he_toan_thu_vien")]
-        automatic_library_retention: Value,
-        #[serde(rename = "nhip_sao_luu_toan_thu_vien")]
-        library_interval_hours: Value,
-        #[serde(rename = "sao_luu_tu_dong_dong_thoi")]
-        automatic_concurrency: Value,
-    }
-    #[derive(serde::Deserialize)]
-    struct Value {
-        #[serde(rename = "gia_tri")]
-        value: usize,
-    }
-    static LIMITS: LazyLock<Result<Limits, AppError>> = LazyLock::new(|| {
-        let source = include_str!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../docs/phat-trien/sqlite/tham_so_mac_dinh.toml",
-        ));
-        let config = toml::from_str::<Defaults>(source)
-            .map_err(|err| AppError::new("internal.bug").with_detail(err.to_string()))?
-            .goi;
-        Ok(Limits {
-            retain: config.retention.value.max(2),
-            retain_automatic_library: config.automatic_library_retention.value.max(2),
-            library_interval_ms: i64::try_from(config.library_interval_hours.value)
-                .ok()
-                .and_then(|hours| hours.checked_mul(60 * 60 * 1_000))
-                .ok_or_else(|| {
-                    AppError::new("internal.bug").with_detail("Invalid library backup interval")
-                })?,
-            automatic_concurrency: config.automatic_concurrency.value,
-        })
-    });
-    LIMITS.clone()
+    let count = |key| sized_parameter::<usize>("goi", key);
+    Ok(Limits {
+        retain: count("the_he_sao_luu")?.max(2),
+        retain_automatic_library: count("the_he_toan_thu_vien")?.max(2),
+        library_interval_ms: default_parameter("goi", "nhip_sao_luu_toan_thu_vien")?
+            .checked_mul(60 * 60 * 1_000)
+            .ok_or_else(|| {
+                AppError::new("internal.bug").with_detail("Invalid library backup interval")
+            })?,
+        automatic_concurrency: count("sao_luu_tu_dong_dong_thoi")?,
+    })
 }
 
 pub(super) fn include_journal(vault: &Vault, scope: PackageScope) -> Result<bool, AppError> {

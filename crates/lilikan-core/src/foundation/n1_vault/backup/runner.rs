@@ -329,7 +329,7 @@ fn write_receipt(
     published: &Published,
 ) -> Result<(), AppError> {
     let generation = &published.generation;
-    // Khóa nội bộ nhận diện lần kiểm cụ thể. Biên nhận IPC vẫn chỉ chứa thế hệ.
+    // Khóa nội bộ nhận diện lần kiểm cụ thể.
     tx.execute(
         "INSERT INTO op_item_results (job_id,item_key,result,target_id)
          VALUES (?1,?2,'done',?3)
