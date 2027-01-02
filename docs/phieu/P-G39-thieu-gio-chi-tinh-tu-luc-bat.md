@@ -61,6 +61,7 @@ Truyện 60 cảnh viết ba năm nay, hôm nay mới bật Thời gian thế gi
 | 9b | Cảnh cũ mất chỗ, gắn lại, kể cả sang Chương khác; bỏ gắn rồi gắn lại | không thêm việc nào |
 | 10 | Có giờ đầu; cảnh kế sớm hơn; xa quá quy ước; chưa có giờ; là cảnh cuối | có việc; không; không; không |
 | 10b | Giữa hai cảnh có Chương chưa chia cảnh: cảnh ở Chương 1 ngày 5, cảnh kế ở Chương 9 ngày 40 (MD-225) | **không** lấy giờ cuối qua các Chương đó; lý do mới `chapter_between`, «Chương ở giữa chưa có giờ», không thành việc. Nay cảnh đầu «kéo dài 35 ngày» |
+| 10b2 | Chương ở giữa chỉ có phần tiếp của cảnh trước sau khi chia Chương ([P-K46](P-K46-canh-keo-sang-chuong-sau.md)) | không coi là chỗ chặn: «Bếp» vẫn lấy giờ của cảnh kế. P-K46 chưa gộp thì bên gộp sau nối |
 | 10c | Đang kể ngày 276, chen hai cảnh hồi tưởng 300 năm trước, rồi quay về ngày 277 (MD-325) | cảnh hồi tưởng cuối **không** lấy giờ của cảnh quay về: cuối trống, lý do mới `back_to_present`, không thành việc. Hai cảnh trong cùng đoạn hồi tưởng vẫn lấy giờ của nhau. Nay cảnh đó dài 109.489 ngày |
 | 10d | Ngày 276, thoáng thấy ngày 110.000, về ngày 277, hồi tưởng ngày 10, về ngày 278 | cảnh hồi tưởng để trống cuối |
 | 11 | Sao lưu rồi phục hồi | mốc và việc như cũ |

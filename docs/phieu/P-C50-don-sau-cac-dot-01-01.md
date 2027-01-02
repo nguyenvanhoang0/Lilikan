@@ -42,7 +42,7 @@
 | 22 | Khung bản cũ ở 1.440 px mất 130 đến 174 px cho đầu khung và lệnh (HD-533) | hai lệnh chung một dòng, nhãn ngắn («So với bản đang viết», «Viết bản mới…»); lý do chỉ đọc vào chú giải |
 | 23 | Bản cũ không thụt đầu dòng, khoảng giữa đoạn 20 px, trong khi khung bên cạnh thụt 26 px, cách 8 px (HD-534) | dùng cùng thụt dòng và khoảng cách của vùng viết; So sánh giữ như nay |
 | 24 | Tương phản cao: chữ khác trong đoạn «Sửa» không còn dấu gì (HD-535) | `del`, `ins` có `outline` hoặc nền `Highlight` khi `forced-colors` |
-| 25 | P-G95: «Câu liền mở đầu giống nhau» còn hai cụm mà dòng ghi «còn 1 nơi»; biến thử tên `cô` | đếm đúng số cụm còn lại; đổi tên biến sang tiếng Anh |
+| 25 | (sau khi #1963 gộp) P-G95: «Câu liền mở đầu giống nhau» còn hai cụm mà dòng ghi «còn 1 nơi»; biến thử tên `cô` | đếm đúng số cụm còn lại; đổi tên biến sang tiếng Anh |
 
 ## Phạm vi sửa
 

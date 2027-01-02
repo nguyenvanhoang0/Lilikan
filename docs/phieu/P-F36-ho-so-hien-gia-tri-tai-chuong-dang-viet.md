@@ -27,6 +27,7 @@ Hạnh nền «Sức khỏe: khỏe», đã ghi «cụt hai ngón» từ Chươn
 |---|---|---|
 | 1 | Ca ở Mục tiêu | như Mục tiêu |
 | 1b | Hạnh mất ngón ở cảnh 12.2, đang viết cảnh 12.3, rồi lên cảnh 12.1 | «cụt hai ngón»; «khỏe» |
+| 1c | Con trỏ ở nửa sau của một cảnh đã kéo sang Chương 15 ([P-K46](P-K46-canh-keo-sang-chuong-sau.md)) | tra theo Chương 15, không theo chỗ bắt đầu của cảnh ở Chương 14 |
 | 2 | Trường không có bản ghi theo Chương | giá trị nền như nay, không ghi thêm gì |
 | 3 | Có bản ghi nhưng chỗ đang viết trống: trước bản ghi đầu, hay sau khi bản ghi cuối đã hết | giá trị nền, chữ nhạt, «giá trị chung của hồ sơ»; riêng chỗ trống **do gỡ** thì ghi «chưa có bản ghi», không hiện giá trị nền (P-G71 ca 15b); trường nhiều điều thì theo ca 3b |
 | 3b | Trường nhiều điều: hồ sơ ghi «con dao, đèn bão», thêm «lá thư» từ Chương 3 (MD-334) | từ Chương 3: «lá thư», và dòng nhạt «Giá trị chung của hồ sơ: con dao, đèn bão». Nay hai món kia biến mất |
