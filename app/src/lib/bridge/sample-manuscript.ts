@@ -163,14 +163,20 @@ function splitFiles(files: readonly SourceFile[], split: FileImportSplit) {
   const numbersIn = (stem: string) => (stem.match(/\d+/gu) ?? []).map(Number);
   const bare = (stem: string) =>
     LABEL.exec(stem)?.[3] ?? stem.replace(/^\d+\s*[-.]\s*/u, "");
-  const place = (stem: string) =>
-    numbersIn(stem).length > 0
+  // Dấu của tệp do Lilikan xuất: `KS-` là Chương không số, `LT-` là Chương ở Lưu trữ.
+  const mark = (stem: string) => /^(KS|LT)-/u.exec(stem)?.[1] ?? null;
+  const unmarked = (stem: string) => stem.replace(/^(?:KS|LT)-/u, "");
+  const place = (name: string) => {
+    const stem = unmarked(name);
+    if (mark(name) === "LT") return 4;
+    return numbersIn(stem).length > 0 && mark(name) === null
       ? 1
       : OPENING.test(stem)
         ? 0
         : UNNUMBERED.test(stem)
           ? 3
           : 2;
+  };
   const order = files
     .map((_, index) => index)
     .toSorted((a, b) => {
@@ -178,7 +184,7 @@ function splitFiles(files: readonly SourceFile[], split: FileImportSplit) {
       return (
         place(left) - place(right) ||
         (numbersIn(left)[0] ?? 0) - (numbersIn(right)[0] ?? 0) ||
-        left.localeCompare(right, "vi")
+        unmarked(left).localeCompare(unmarked(right), "vi")
       );
     });
   const many = files.map(
@@ -199,8 +205,16 @@ function splitFiles(files: readonly SourceFile[], split: FileImportSplit) {
     const single = chapterCount(found) === 0 && split.by !== "line_prefix";
     if (batch && many.every(Boolean) && split.by !== "whole")
       volumes.push(stem);
+    // Đề mục mở đầu tệp là tên của Chương duy nhất đó.
+    const opening = batch && file.blocks[0]?.level ? file.blocks[0] : null;
     const parts: readonly Part[] = single
-      ? [{ head: null, body: [...file.blocks], volume: false }]
+      ? [
+          {
+            head: opening,
+            body: file.blocks.slice(opening ? 1 : 0),
+            volume: false,
+          },
+        ]
       : chapterCount(found) === 0
         ? []
         : found;
@@ -210,11 +224,13 @@ function splitFiles(files: readonly SourceFile[], split: FileImportSplit) {
       const front = volume || (head === null && !single);
       const texts = trimmed(body.map(({ text }) => text));
       if (front && texts.length === 0) continue;
-      const own = batch && single ? bare(stem) : front ? "" : title;
+      const named = head === null && batch && single;
+      const own = named ? bare(unmarked(stem)) : front ? "" : title;
       const unnumbered =
-        batch && single
+        mark(stem) === "KS" ||
+        (batch && single
           ? numbered && UNNUMBERED.test(bare(stem))
-          : !front && UNNUMBERED.test(head?.text.trim() ?? "");
+          : !front && UNNUMBERED.test(head?.text.trim() ?? ""));
       chapters.push({
         file: index,
         volume: volumes.length > 0 ? volumes.length - 1 : null,
@@ -222,7 +238,7 @@ function splitFiles(files: readonly SourceFile[], split: FileImportSplit) {
         kind: front ? "draft" : unnumbered ? "unnumbered" : "main",
         source_number: front ? null : number,
         words: texts.reduce((sum, text) => sum + countWords(text), 0),
-        selected: true,
+        selected: mark(stem) !== "LT",
         lines: [],
         texts,
       });
@@ -315,15 +331,18 @@ interface Host {
   readonly files: () => SampleManuscripts;
   // Hộp chọn: các đường dẫn, hoặc `null` khi tác giả hủy.
   readonly pick: () => Promise<readonly string[] | null>;
-  // Tên các Chương của Truyện đích, chữ thường.
-  readonly titlesIn: (storyId: string) => ReadonlySet<string>;
+  // Chương của Truyện đích: tên và số.
+  readonly chaptersIn: (storyId: string) => readonly {
+    readonly title: string;
+    readonly chapter_no: number | null;
+  }[];
   readonly fail: (
     code: "conflict.stale" | "input.invalid" | "io.unreadable",
     detail?: string,
   ) => never;
 }
 
-export function sampleManuscripts({ files, pick, titlesIn, fail }: Host) {
+export function sampleManuscripts({ files, pick, chaptersIn, fail }: Host) {
   function load(paths: readonly string[]) {
     const all = files();
     return paths.map((path) => {
@@ -386,22 +405,30 @@ export function sampleManuscripts({ files, pick, titlesIn, fail }: Host) {
       req.drop_blank_paragraphs,
     );
     const { destination } = req;
-    const titles =
+    const existing =
       destination === null || destination.kind === "new_story"
-        ? new Set<string>()
-        : titlesIn(destination.story_id);
+        ? []
+        : chaptersIn(destination.story_id);
+    // Cùng tên, hoặc cả hai chưa đặt tên mà cùng số.
+    const known = ({ title, source_number }: FileImportChapter) =>
+      existing.some((old) =>
+        title === null
+          ? old.title === "" &&
+            old.chapter_no !== null &&
+            String(old.chapter_no) === source_number
+          : old.title.toLocaleLowerCase("vi") === title.toLocaleLowerCase("vi"),
+      );
     const takes =
       destination === null ||
       destination.kind === "new_story" ||
       destination.kind === "new_volume";
-    const shown = chapters.map(({ lines, ...chapter }) => ({
-      ...chapter,
-      excerpt: Array.from(lines.join("\n")).slice(0, EXCERPT_CHARS).join(""),
-      title_exists:
-        chapter.kind !== "draft" &&
-        chapter.title !== null &&
-        titles.has(chapter.title.toLocaleLowerCase("vi")),
-    }));
+    const shown = chapters.map(({ lines, ...chapter }) => {
+      const excerpt = Array.from(lines.join("\n"))
+        .slice(0, EXCERPT_CHARS)
+        .join("");
+      const read = { ...chapter, excerpt, title_exists: false };
+      return { ...read, title_exists: read.kind !== "draft" && known(read) };
+    });
     return {
       status: "ready",
       ...read,

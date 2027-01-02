@@ -42,17 +42,17 @@ fn orders_files_by_number() {
             ("10-Chợ", Some("Chợ"), Main, false),
             ("026-Chương 26", None, Main, false),
             ("Ghi chú", Some("Ghi chú"), Main, false),
+            ("KS-Lời tựa", Some("Lời tựa"), Main, false),
             ("NT-001-Đêm hội đèn", Some("Đêm hội đèn"), Side, false),
             ("NT-002-Ngoại truyện 2", None, Side, false),
-            ("KS-Lời tựa", Some("Lời tựa"), Main, true),
             ("LT-Bỏ rồi", Some("Bỏ rồi"), Main, true),
         ]
     );
-    assert_eq!(split.report.count(Loss::Unselected), 2);
+    assert_eq!(split.report.count(Loss::Unselected), 1);
     assert_eq!(
         all_text(&files, &split),
         squeezed(
-            "Trống. Bến Bến. Chợ Chợ. Chưa tên. Ghi chú Không có tên. Đêm hội đèn Hội. Hai. Lời tựa Tựa. Bỏ rồi Cũ."
+            "Trống. Bến Bến. Chợ Chợ. Chưa tên. Ghi chú Không có tên. Lời tựa Tựa. Đêm hội đèn Hội. Hai. Bỏ rồi Cũ."
         )
     );
 }
@@ -148,6 +148,42 @@ fn opening_and_closing_files_frame_the_numbered_ones() {
     assert_eq!(shown[9], ("Chương 9", None, false));
     assert_eq!(shown[10], ("Kết bạn", Some("Kết bạn"), false));
     assert_eq!(shown[11], ("Vĩ thanh", Some("Vĩ thanh"), true));
+}
+
+// Nghiệm thu P-F66, ca 3d: nhập lại thư mục do Lilikan xuất. `KS-` chọn sẵn, không số, đứng theo tên;
+// chỉ `LT-` bỏ chọn sẵn. Một tệp `KS-` đứng riêng cũng không số.
+#[test]
+fn exported_unnumbered_chapters_return_to_their_place() {
+    let files = [
+        named("LT-Bỏ rồi", "# Bỏ rồi\n\nCũ."),
+        named("KS-Vĩ thanh", "# Vĩ thanh\n\nHết."),
+        named("KS-Thư số 3", "# Thư số 3\n\nThư."),
+        named("KS-Mở đầu", "# Mở đầu\n\nTối."),
+        named("002-Hai", "# Chương 2: Hai\n\nHai."),
+        named("001-Một", "# Chương 1: Một\n\nMột."),
+    ];
+    let split = split_files(&files).unwrap();
+    let shown: Vec<_> = split
+        .chapters
+        .iter()
+        .map(|chapter| {
+            let title = chapter.title.as_deref().unwrap_or_default();
+            (title, chapter.unnumbered, chapter.unselected)
+        })
+        .collect();
+    assert_eq!(
+        shown,
+        [
+            ("Mở đầu", true, false),
+            ("Một", false, false),
+            ("Hai", false, false),
+            ("Thư số 3", true, false),
+            ("Vĩ thanh", true, false),
+            ("Bỏ rồi", false, true),
+        ]
+    );
+    let alone = split_files(&files[2..3]).unwrap();
+    assert!(alone.chapters[0].unnumbered);
 }
 
 // Ca 3b: mọi tên của danh sách, kể cả tên tệp gõ hoa hay ghi dấu tách rời như macOS.

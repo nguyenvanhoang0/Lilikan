@@ -75,13 +75,13 @@ Mở Lilikan lần đầu, Thư viện trống, bấm «Nhập bản thảo…»
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1 đi được chỉ bằng bàn phím.
+- [x] Mọi ca của Bảng ca; ca 1 đi được chỉ bằng bàn phím.
 - [ ] **Người kiểm:** nhập một bản thảo Word thật của mình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -91,4 +91,35 @@ Nhập ảnh; xuất Word.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 5/5. Đọc thêm `n2_library/file_import/`, `n1_vault/manuscript/{split,label,numbers,suggest}.rs` (ca 3b, 3d, 4b sửa ở đó), `import-session.ts` (cách giữ việc nền). Bảng ca → bộ thử ở thân PR. Làm theo Quyết định TL 2/1 16:40.
+
+**Điểm nối**
+
+- Màn `import-manuscript`, tham số `story`. Vào màn là mở ngay hộp chọn tệp; hủy hộp thì về nơi cũ. Phần chỉnh và việc nền ở `ManuscriptSession`: rời màn khi đã chỉnh thì lần sau còn nguyên.
+- `manuscript.ts` là luật của hàng, số Chương, phần giữ lại khi đọc lại tệp; hàm thuần.
+- Cầu mẫu `sample-manuscript.ts` so với kho thật bằng `app/tests/fixtures/p-f66/file-import.json` (8 tệp mẫu).
+
+**Ngoài Phạm vi sửa**
+
+- `n2_library/file_import/{mod,plan}.rs`, `lenh_nen_v0.toml`: `vault_file_import` nhận thêm `order` (ca 3b, «Lên một chỗ») và `volume_titles` (ca 2d); trống là như cũ. Trước đó yêu cầu không nói được hai điều này.
+- `App.svelte`, `SettingsPage.svelte`: lối vào. `Toast`: nhãn riêng cho nút hoàn tác, để ghi «Bỏ lượt nhập này».
+
+**Chỗ lệch bản sao**
+
+- F8 vẽ bốn bước, nay hai màn; F8 chưa nêu `.txt`, còn hứa giữ ảnh, danh sách, chú thích và hỏi «thay nội dung» khi trùng tên. B4, A21 gọi là «Nhập tệp…».
+- F8 có cột «Loại», «Ghi chú»: gộp vào cột đầu («không số», «vào Bản thảo») và dấu cuối hàng.
+- App không có nút «Tạo» chung: lối vào ở ⋯ của Thư viện, và là một nút ở màn Thư viện trống.
+
+**Chọn cách hẹp nhất**
+
+- `KS-Vĩ thanh` đứng cuối nhóm Chương thường, trước ngoại truyện `NT-`, như tệp «Vĩ thanh» thường.
+- Nhãn số ở đầu tên Chương không kể vào «Không giữ được», vì app tự ghi số và câu số Chương đã nói chỗ khác.
+
+**Câu hỏi cho TL**
+
+1. Chọn nhiều tệp mà một tệp hỏng: lõi không nói tệp nào, nên câu lỗi cũng không nêu được tên. Có thêm tên tệp vào lỗi không?
+2. Truyện chưa chia Quyển mà tệp có Quyển: theo ca 4 thì chọn sẵn «Cuối Truyện», tức là bỏ cấp Quyển của tệp (có câu báo). Có nên chọn sẵn «Quyển mới theo tệp» ở riêng trường hợp này không?
+
+**Còn chờ:** Người kiểm nhập tệp Word thật trên Windows; nợ hình ở `docs/phat-trien/no-hinh/P-F66.md`.
+
+**Tiêu hao:** một phiên; phần trăm hạn mức không đo được.

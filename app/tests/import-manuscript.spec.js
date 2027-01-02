@@ -218,8 +218,10 @@ test("case 2, 2b: changing how the file is split never asks for the file again",
   await expect(rows(page)).toHaveCount(2);
   await expect(button(page, "Nhập 2 Chương")).toBeDisabled();
   await field.pressSequentially("Phần thứ 1");
-  await expect(rowAt(page, 1)).toContainText("Phần thứ 1");
+  // Chữ đầu dòng và số của nó là nhãn, không phải tên Chương.
   await expect(rows(page)).toHaveCount(3);
+  await expect(rowAt(page, 2)).toContainText("Chương 2");
+  await expect(rowAt(page, 2)).toContainText("B.");
   await field.fill("Hồi");
   await expect(page.getByRole("main")).toContainText(
     "Không có dòng nào bắt đầu như vậy.",
@@ -405,6 +407,115 @@ test("case 3, 3b: a row is merged, moved, dropped and taken back", async ({
   await expect(page.getByRole("main")).toContainText("Bến 2");
 });
 
+test("case 3c: several rows are picked with the mouse, then only they are imported", async ({
+  page,
+}) => {
+  const ipc = await open(page);
+  const bar = page.locator("[data-chosen]");
+  const at = { position: { x: 40, y: 20 } };
+  await rowAt(page, 0).click(at);
+  await expect(bar).toHaveCount(0);
+  await rowAt(page, 4).click({ ...at, modifiers: ["Shift"] });
+  await expect(button(bar, "Chỉ nhập 5 Chương này")).toBeVisible();
+  await expect(rowAt(page, 3)).toHaveAttribute("aria-selected", "true");
+  // Giữ Ctrl mà bấm trúng tên thì vẫn là chọn hàng, không mở ô sửa.
+  await rowAt(page, 2)
+    .getByRole("button", { name: "Bến 3", exact: true })
+    .click({ modifiers: ["Control"] });
+  await expect(page.getByRole("textbox", { name: /^Đổi tên/ })).toHaveCount(0);
+  await expect(rowAt(page, 2)).toHaveAttribute("aria-selected", "false");
+  await button(bar, "Chỉ nhập 4 Chương này").click();
+  await expect(bar).toHaveCount(0);
+  await expect(rowAt(page, 2)).toContainText("đã bỏ");
+  await expect(rowAt(page, 4)).toContainText("Chương 4");
+  await button(page, "Nhập 4 Chương").click();
+  await expect(toast(page)).toContainText("Đã nhập 4 Chương");
+  const [sent] = await ipc.requests("vaultFileImport");
+  expect(sent.edits).toHaveLength(56);
+  expect(sent.edits.every(({ selected }) => selected === false)).toBe(true);
+});
+
+test("case 3c: the keyboard picks the same rows, and takes all of them back", async ({
+  page,
+}) => {
+  await open(page, { manuscripts: { [md("Gió.md")]: book(1, 6) } });
+  await rowAt(page, 1).focus();
+  await page.keyboard.press("Shift+ArrowDown");
+  await page.keyboard.press("Shift+ArrowDown");
+  await page.keyboard.press("Control+ArrowDown");
+  await page.keyboard.press("Control+ArrowDown");
+  await expect(rowAt(page, 5)).toBeFocused();
+  await page.keyboard.press("Space");
+  const bar = page.locator("[data-chosen]");
+  await button(bar, "Bỏ 4 Chương").focus();
+  await page.keyboard.press("Enter");
+  await expect(button(page, "Nhập 2 Chương")).toBeVisible();
+  // Nút vừa bấm biến mất thì focus về danh sách.
+  await expect(list(page).locator(":focus")).toHaveCount(1);
+  await page.keyboard.press("Control+a");
+  await button(bar, "Chỉ nhập 6 Chương này").click();
+  await expect(button(page, "Nhập 6 Chương")).toBeVisible();
+  await page.keyboard.press("Control+a");
+  await expect(bar).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(bar).toHaveCount(0);
+});
+
+test("case 4, 4b: the second import names the chapters the story already has", async ({
+  page,
+}) => {
+  const ipc = await open(page, {
+    manuscripts: {
+      [md("Gió.md")]: `# Chương 1\n\nX.\n\n${book(2, 6)}`,
+    },
+  });
+  const known = page.locator("[data-known]");
+  await rowAt(page, 0).click({ position: { x: 40, y: 20 } });
+  await rowAt(page, 2).click({
+    position: { x: 40, y: 20 },
+    modifiers: ["Shift"],
+  });
+  await button(page, "Chỉ nhập 3 Chương này").click();
+  await expect(known).toHaveCount(0);
+  await button(page, "Nhập 3 Chương").click();
+  await expect(toast(page)).toContainText("Đã nhập 3 Chương");
+
+  // Truyện vừa tạo chưa chia Quyển: chọn sẵn «Cuối Truyện».
+  await button(page, "Lệnh của Truyện").click();
+  await page.getByRole("menuitem", { name: "Nhập bản thảo…" }).click();
+  await expect(combo(page, "Chỗ đặt")).toContainText("Cuối Truyện");
+  await expect(known).toContainText("3 Chương có thể đã có trong Truyện.");
+  await expect(rowAt(page, 0)).toContainText("có thể đã có");
+  // Chỉ báo, không tự bỏ.
+  await expect(button(page, "Nhập 6 Chương")).toBeVisible();
+  await button(known, "Bỏ 3 Chương này").click();
+  await expect(known).toHaveCount(0);
+  await expect(list(page).locator(":focus")).toHaveCount(1);
+  await expect(rowAt(page, 3)).toContainText("Chương 4");
+  await expect(notes(page)).toBeEmpty();
+  await button(page, "Nhập 3 Chương").click();
+  await expect(toast(page)).toContainText("Đã nhập 3 Chương");
+  const sent = await ipc.requests("vaultFileImport");
+  expect(sent[1].destination.kind).toBe("story_end");
+});
+
+test("case 3d: a folder exported by Lilikan comes back in order", async ({
+  page,
+}) => {
+  await open(page, {
+    manuscripts: {
+      [md("001-Một.md")]: "# Chương 1: Một\n\nA.\n",
+      [md("KS-Mở đầu.md")]: "# Mở đầu\n\nTối.\n",
+      [md("KS-Vĩ thanh.md")]: "# Vĩ thanh\n\nHết.\n",
+      [md("LT-Cũ.md")]: "# Cũ\n\nCũ.\n",
+    },
+  });
+  await expect(rows(page)).toContainText(["Mở đầu", "Một", "Vĩ thanh", "Cũ"]);
+  await expect(rows(page).first()).toContainText("không số");
+  await expect(rows(page).last()).toContainText("đã bỏ");
+  await expect(button(page, "Nhập 3 Chương")).toBeVisible();
+});
+
 test("case 3: Esc leaves the name alone and an unfinished Vietnamese word is not sent", async ({
   page,
 }) => {
@@ -465,6 +576,9 @@ test("case 4, 6b, 8b: opened from a story, it stays the destination", async ({
   await expect(combo(page, "Chỗ đặt")).toContainText("Quyển mới");
   await expect(page.getByRole("main")).toContainText(
     "Chưa nhập được bản dịch vào Chương đang có.",
+  );
+  await expect(page.getByRole("main")).toContainText(
+    "mở Chương, tạo phiên bản rồi dán vào.",
   );
   await expect(page.getByRole("textbox", { name: "Tên Truyện" })).toHaveCount(
     0,
@@ -556,6 +670,26 @@ for (const [code, reason, sentence] of [
     await button(page, "Chọn tệp khác…").click();
     await expect(heading(page)).toHaveText(PREVIEW);
   });
+
+test("a broken second file leaves the first one and its edits alone", async ({
+  page,
+}) => {
+  await open(page, {
+    manuscripts: { [md("Gió.md")]: book(1, 3) },
+    faults: [
+      {
+        command: "vaultFileImportPreview",
+        callNumber: 2,
+        code: "io.legacy_encoding",
+      },
+    ],
+  });
+  await rowMenu(page, 1, "Bỏ");
+  await button(page, "Chọn tệp khác…").click();
+  await expect(page.getByRole("alert")).toContainText("bảng mã cũ");
+  await expect(rowAt(page, 1)).toContainText("đã bỏ");
+  await expect(button(page, "Nhập 2 Chương")).toBeEnabled();
+});
 
 test("cancelling the file dialog goes back where the author was", async ({
   page,

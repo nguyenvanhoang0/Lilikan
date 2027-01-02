@@ -1545,12 +1545,8 @@ export function sampleCommands(
             : Object.keys(sampleHook()?.manuscripts ?? SAMPLE_MANUSCRIPTS),
         ),
       ) as Promise<string[] | null>,
-    titlesIn: (storyId) =>
-      new Set(
-        keptChapters(findStory(storyId as StoryId).story.story_id).map(
-          ({ title }) => title.toLocaleLowerCase("vi"),
-        ),
-      ),
+    chaptersIn: (storyId) =>
+      keptChapters(findStory(storyId as StoryId).story.story_id),
     fail,
   });
 

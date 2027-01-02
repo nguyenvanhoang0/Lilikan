@@ -26,6 +26,7 @@ import {
 import {
   destinationOf,
   emptyTarget,
+  STORY_END,
   type TargetForm,
 } from "./manuscript-target";
 import { jobActive, readsAgain, type TransferJob } from "./transfer";
@@ -163,14 +164,9 @@ export class ManuscriptSession {
       // Đích đổi trong lúc hộp chọn còn mở.
       if (this.#readAgain) void this.#refresh();
     } catch (reason) {
+      // Tệp vừa chọn hỏng thì tệp đang xem, cùng phần đã chỉnh, vẫn còn đó.
       if (!this.#dropped(read))
-        this.#update({
-          reading: false,
-          preview: null,
-          edits: NO_EDITS,
-          job: null,
-          error: asAppError(reason),
-        });
+        this.#update({ reading: false, error: asAppError(reason) });
     }
     return true;
   }
@@ -317,9 +313,9 @@ export class ManuscriptSession {
     return this.#read !== read;
   }
 
-  // Đích gửi kèm lượt xem trước chỉ để lõi đối chiếu, nên chưa cần tên và số của Truyện mới.
+  // Đích gửi kèm lượt xem trước chỉ để lõi đối chiếu các Chương của Truyện đó, nên chưa cần chỗ đặt, tên và số.
   #destination(): FileImportDestination {
-    return destinationOf(this.#current.target, {
+    return destinationOf(this.#current.target, STORY_END, {
       title: "",
       language: null,
       first: null,

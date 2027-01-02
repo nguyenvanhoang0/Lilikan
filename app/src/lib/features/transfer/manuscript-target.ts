@@ -19,7 +19,7 @@ export interface TargetForm {
   // `null` là Truyện mới.
   readonly storyId: StoryId | null;
   // `NEW_VOLUME`, `STORY_END` hoặc mã của một Quyển.
-  readonly place: string;
+  readonly place: string | null;
   readonly title: string | null;
   readonly language: string | null;
   readonly first: string | null;
@@ -28,16 +28,12 @@ export interface TargetForm {
 
 export const emptyTarget = (storyId: StoryId | null): TargetForm => ({
   storyId,
-  place: NEW_VOLUME,
+  place: null,
   title: null,
   language: null,
   first: null,
   quote: null,
 });
-
-// Chỉ Truyện mới và Quyển mới chứa được Quyển của tệp, như `takes_volumes` của lõi.
-export const takesVolumes = ({ storyId, place }: TargetForm): boolean =>
-  storyId === null || place === NEW_VOLUME;
 
 export interface TargetStory {
   readonly storyId: StoryId;
@@ -83,6 +79,18 @@ export async function readTarget(
   };
 }
 
+// Chỗ đặt đang hiện: tác giả chưa chọn thì Truyện đã chia Quyển nhận một Quyển mới, Truyện chưa chia thì nối vào cuối.
+export function placeOf(
+  { place }: TargetForm,
+  story: TargetStory | null,
+): string {
+  return place ?? (story?.volumes.length === 0 ? STORY_END : NEW_VOLUME);
+}
+
+// Chỉ Truyện mới và Quyển mới chứa được Quyển của tệp, như `takes_volumes` của lõi.
+export const takesVolumes = ({ storyId }: TargetForm, place: string): boolean =>
+  storyId === null || place === NEW_VOLUME;
+
 export interface Placement {
   // Số của Chương có số đầu tiên trong lượt nhập.
   readonly first: number;
@@ -103,7 +111,8 @@ export function placementOf(target: TargetStory, place: string): Placement {
 }
 
 export function destinationOf(
-  form: TargetForm,
+  { storyId: story_id }: TargetForm,
+  place: string,
   newStory: {
     readonly title: string;
     readonly language: string | null;
@@ -111,7 +120,6 @@ export function destinationOf(
     readonly quote: FileImportQuoteStyle | null;
   },
 ): FileImportDestination {
-  const { storyId: story_id, place } = form;
   if (story_id === null)
     return {
       kind: "new_story",

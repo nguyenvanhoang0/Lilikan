@@ -14,7 +14,7 @@ use crate::{
     foundation::{
         n1_vault::{
             manuscript::{
-                Loss, QuoteStyle, blank_paragraphs, main_quote_style, split_files_by,
+                Loss, QuoteStyle, SplitChapter, blank_paragraphs, main_quote_style, split_files_by,
                 suggest_split_files,
             },
             storage::{DbFile, Vault},
@@ -25,6 +25,9 @@ use crate::{
 
 /// Chữ đầu mỗi Chương ở bản xem trước, theo hợp đồng của lệnh.
 const EXCERPT_CHARS: usize = 300;
+
+/// Loại «Chương» có sẵn của mọi Truyện.
+const MAIN_KIND: &str = "main";
 
 /// Xem trước các tệp ở `paths`. Cách tách trống thì dùng cách gợi ý, lựa chọn dòng trống cũng vậy.
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -60,7 +63,8 @@ pub struct FileImportChapter {
     /// Chữ đầu Chương, đúng như sẽ nằm trong kho.
     pub excerpt: String,
     pub selected: bool,
-    /// Truyện đích đã có Chương cùng tên.
+    /// Chương này có thể đã có trong Truyện đích: có Chương cùng tên, hoặc cả hai chưa đặt tên và
+    /// số trong tệp là số của Chương đó.
     pub title_exists: bool,
 }
 
@@ -142,12 +146,12 @@ pub fn vault_file_import_preview(
     vault: &Vault,
     req: &FileImportPreviewReq,
 ) -> Result<FileImportPreview, AppError> {
-    let titles = match &req.destination {
+    let existing = match &req.destination {
         Some(destination) => {
             check_destination(vault, destination)?;
-            existing_titles(vault, destination)?
+            Existing::read(vault, destination)?
         }
-        None => HashSet::new(),
+        None => Existing::default(),
     };
     let paths: Vec<&Path> = req.paths.iter().map(Path::new).collect();
     let batch = Batch::read(&paths, &AtomicBool::new(false))?;
@@ -179,11 +183,7 @@ pub fn vault_file_import_preview(
                 words: chapter.words,
                 excerpt: content.unwrap_or_default(),
                 selected: !chapter.unselected,
-                title_exists: !chapter.front_matter
-                    && chapter
-                        .title
-                        .as_ref()
-                        .is_some_and(|title| titles.contains(&title.to_lowercase())),
+                title_exists: existing.has(chapter),
             })
         })
         .collect::<Result<_, AppError>>()?;
@@ -260,22 +260,50 @@ pub fn vault_file_import_preview(
     })
 }
 
-// So không phân biệt hoa thường: «Bến Sớm» và «Bến sớm» là trùng với mắt tác giả.
-fn existing_titles(
-    vault: &Vault,
-    destination: &FileImportDestination,
-) -> Result<HashSet<String>, AppError> {
-    let Some(story_id) = destination.story_id() else {
-        return Ok(HashSet::new());
-    };
-    vault.read(DbFile::Workspace, |conn| {
-        let context_id = story_context(conn, story_id, None)?;
-        let chapters = read_chapters(conn, context_id)?;
-        Ok(chapters
-            .into_iter()
-            .map(|chapter| chapter.title.to_lowercase())
-            .collect())
-    })
+/// Những gì dùng để nhận ra Chương đã có trong Truyện đích.
+#[derive(Default)]
+struct Existing {
+    // Chữ thường: «Bến Sớm» và «Bến sớm» là trùng với mắt tác giả.
+    titles: HashSet<String>,
+    // Số của các Chương chưa đặt tên.
+    untitled: HashSet<i64>,
+}
+
+impl Existing {
+    fn read(vault: &Vault, destination: &FileImportDestination) -> Result<Self, AppError> {
+        let Some(story_id) = destination.story_id() else {
+            return Ok(Self::default());
+        };
+        let chapters = vault.read(DbFile::Workspace, |conn| {
+            read_chapters(conn, story_context(conn, story_id, None)?)
+        })?;
+        let mut existing = Self::default();
+        for chapter in chapters {
+            if !chapter.title.is_empty() {
+                existing.titles.insert(chapter.title.to_lowercase());
+            } else if let Some(number) = chapter.chapter_no
+                && chapter.kind_id == MAIN_KIND
+            {
+                // Ngoại truyện có dãy số riêng, trùng số không nói lên gì.
+                existing.untitled.insert(number);
+            }
+        }
+        Ok(existing)
+    }
+
+    fn has(&self, chapter: &SplitChapter) -> bool {
+        if chapter.front_matter {
+            return false;
+        }
+        match &chapter.title {
+            Some(title) => self.titles.contains(&title.to_lowercase()),
+            None => chapter
+                .source_number
+                .as_ref()
+                .and_then(|number| i64::try_from(number.value?).ok())
+                .is_some_and(|number| self.untitled.contains(&number)),
+        }
+    }
 }
 
 fn number(value: usize) -> Result<u32, AppError> {

@@ -132,6 +132,72 @@ export function withRow(
   };
 }
 
+export function withDropped(
+  edits: ManuscriptEdits,
+  rows: readonly ManuscriptRow[],
+  dropped: boolean,
+): ManuscriptEdits {
+  const changed = rows.filter((row) => row.dropped !== dropped);
+  return {
+    ...edits,
+    rows: {
+      ...edits.rows,
+      ...Object.fromEntries(
+        changed.map(({ index }) => [index, { ...edits.rows[index], dropped }]),
+      ),
+    },
+  };
+}
+
+// «Chỉ nhập 5 Chương này»: lấy lại các hàng đã chọn, bỏ mọi hàng khác.
+export function onlyRows(
+  edits: ManuscriptEdits,
+  rows: readonly ManuscriptRow[],
+  kept: ReadonlySet<number>,
+): ManuscriptEdits {
+  const inside = rows.filter(({ index }) => kept.has(index));
+  const outside = rows.filter(({ index }) => !kept.has(index));
+  return withDropped(withDropped(edits, inside, false), outside, true);
+}
+
+// Các hàng đang nhập mà Truyện đích có thể đã có (ca 4b).
+export const knownRows = (
+  rows: readonly ManuscriptRow[],
+): readonly ManuscriptRow[] =>
+  rows.filter(({ dropped, chapter }) => !dropped && chapter.title_exists);
+
+// Chọn nhiều hàng bằng Shift, Ctrl như danh sách của Windows (ca 3c). Chọn theo mã hàng, `anchor` là đầu cố định của
+// khoảng Shift.
+export interface RowSelection {
+  readonly rows: readonly number[];
+  readonly anchor: number | null;
+}
+
+export const NO_SELECTION: RowSelection = { rows: [], anchor: null };
+
+export function picked(
+  { rows: selected, anchor }: RowSelection,
+  rows: readonly ManuscriptRow[],
+  index: number,
+  mode: "one" | "toggle" | "range",
+): RowSelection {
+  const order = rows.map((row) => row.index);
+  if (mode === "one") return { rows: [index], anchor: index };
+  if (mode === "toggle") {
+    const next = selected.includes(index)
+      ? selected.filter((item) => item !== index)
+      : [...selected, index];
+    return { rows: next, anchor: index };
+  }
+  const from = anchor === null ? -1 : order.indexOf(anchor);
+  const to = order.indexOf(index);
+  if (from < 0) return { rows: [index], anchor: index };
+  return {
+    rows: order.slice(Math.min(from, to), Math.max(from, to) + 1),
+    anchor,
+  };
+}
+
 export function withVolume(
   edits: ManuscriptEdits,
   index: number,

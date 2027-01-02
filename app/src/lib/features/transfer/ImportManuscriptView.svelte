@@ -53,7 +53,8 @@
     return { message, action: "retry", label: t("settings.job.restart") };
   }
 
-  async function pick(): Promise<void> {
+  // Hủy hộp chọn mở ngay lúc vào màn thì về nơi vừa đứng; hủy hộp tự bấm mở thì ở lại.
+  async function pickFirst(): Promise<void> {
     const shown = await session.pick();
     if (!shown && alive) onback();
   }
@@ -105,7 +106,7 @@
       session.enter((params.get("story") as StoryId | null) ?? null),
     );
     void readLibrary();
-    if (!held && !readOnly) void pick();
+    if (!held && !readOnly) void pickFirst();
   });
   onDestroy(() => {
     alive = false;
@@ -142,7 +143,7 @@
       if (stories === null) void readLibrary();
       attempt += 1;
     }}
-    onpick={() => void pick()}
+    onpick={() => void session.pick()}
     onimport={(order: ManuscriptOrder) => session.start(order)}
     {onback}
   />
@@ -161,7 +162,7 @@
         label={t("transfer.manuscript.choose_other")}
         disabled={readOnly}
         busy={work.reading}
-        onclick={() => void pick()}
+        onclick={() => void session.pick()}
       />
     {/snippet}
   </Pane>

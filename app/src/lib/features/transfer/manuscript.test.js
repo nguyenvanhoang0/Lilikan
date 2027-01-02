@@ -225,6 +225,50 @@ test("case 3b: a row moves with what was merged into it, inside its volume only"
   );
 });
 
+test("case 3c: Shift picks a range, Ctrl adds one, and only the picked rows stay", () => {
+  const shown = preview(span(1, 6));
+  const rows = rowsOf(shown);
+  let selection = model.picked(model.NO_SELECTION, rows, 1, "range");
+  assert.deepEqual(selection, { rows: [1], anchor: 1 });
+  selection = model.picked(selection, rows, 3, "range");
+  assert.deepEqual(selection.rows, [1, 2, 3]);
+  // Khoảng Shift luôn tính từ đầu cố định, kéo ngược lại thì thu về.
+  selection = model.picked(selection, rows, 0, "range");
+  assert.deepEqual(selection.rows, [0, 1]);
+  selection = model.picked(selection, rows, 5, "toggle");
+  selection = model.picked(selection, rows, 0, "toggle");
+  assert.deepEqual(selection.rows, [1, 5]);
+
+  const gone = model.withRow(model.NO_EDITS, 1, { dropped: true });
+  const only = model.onlyRows(gone, rowsOf(shown, gone), new Set([1, 5]));
+  assert.deepEqual(
+    rowsOf(shown, only).map(({ dropped }) => dropped),
+    [true, false, true, true, true, false],
+  );
+});
+
+test("case 4b: only chapters still being imported count as known", () => {
+  const shown = preview([
+    chapter(1, { title_exists: true }),
+    chapter(2, { title_exists: true }),
+    chapter(3),
+  ]);
+  const known = (edits) =>
+    model.knownRows(rowsOf(shown, edits)).map(({ index }) => index);
+  assert.deepEqual(known(), [0, 1]);
+  const dropped = model.withRow(model.NO_EDITS, 0, { dropped: true });
+  assert.deepEqual(known(dropped), [1]);
+});
+
+test("case 4: a story without volumes receives the chapters at its end", () => {
+  const form = targets.emptyTarget("story");
+  const story = (volumes) => ({ volumes });
+  assert.equal(targets.placeOf(form, story([])), "story_end");
+  assert.equal(targets.placeOf(form, story([{}])), "new_volume");
+  const chosen = { ...form, place: "new_volume" };
+  assert.equal(targets.placeOf(chosen, story([])), "new_volume");
+});
+
 test("case 2d: a renamed volume is sent with the import", () => {
   const shown = preview(
     [chapter(1, { volume: 0 }), chapter(1, { volume: 1 })],

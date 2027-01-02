@@ -950,5 +950,186 @@
       "story": "Nghỉ",
       "volumes": []
     }
+  },
+  {
+    "name": "a folder that Lilikan exported",
+    "files": [
+      {
+        "name": "001-Một.md",
+        "text": "# Chương 1: Một\n\nA.\n"
+      },
+      {
+        "name": "002-Hai.md",
+        "text": "# Chương 2: Hai\n\nB.\n"
+      },
+      {
+        "name": "KS-Mở đầu.md",
+        "text": "# Mở đầu\n\nTối.\n"
+      },
+      {
+        "name": "KS-Vĩ thanh.md",
+        "text": "# Vĩ thanh\n\nHết.\n"
+      },
+      {
+        "name": "LT-Cũ.md",
+        "text": "# Cũ\n\nCũ.\n"
+      }
+    ],
+    "split": {
+      "by": "heading",
+      "level": 1
+    },
+    "drop_blank_paragraphs": null,
+    "edits": [],
+    "order": [],
+    "volume_titles": [],
+    "destination": {
+      "kind": "new_story",
+      "title": null,
+      "language_tag": null,
+      "first_chapter_no": null,
+      "quote_style": null
+    },
+    "preview": {
+      "chapters": [
+        {
+          "file": 2,
+          "volume": null,
+          "title": "Mở đầu",
+          "kind": "unnumbered",
+          "source_number": null,
+          "words": 1,
+          "excerpt": "Tối.",
+          "selected": true,
+          "title_exists": false
+        },
+        {
+          "file": 0,
+          "volume": null,
+          "title": "Một",
+          "kind": "main",
+          "source_number": "1",
+          "words": 1,
+          "excerpt": "A.",
+          "selected": true,
+          "title_exists": false
+        },
+        {
+          "file": 1,
+          "volume": null,
+          "title": "Hai",
+          "kind": "main",
+          "source_number": "2",
+          "words": 1,
+          "excerpt": "B.",
+          "selected": true,
+          "title_exists": false
+        },
+        {
+          "file": 3,
+          "volume": null,
+          "title": "Vĩ thanh",
+          "kind": "unnumbered",
+          "source_number": null,
+          "words": 1,
+          "excerpt": "Hết.",
+          "selected": true,
+          "title_exists": false
+        },
+        {
+          "file": 4,
+          "volume": null,
+          "title": "Cũ",
+          "kind": "main",
+          "source_number": null,
+          "words": 1,
+          "excerpt": "Cũ.",
+          "selected": false,
+          "title_exists": false
+        }
+      ],
+      "drop_blank_paragraphs": false,
+      "has_blank_paragraphs": false,
+      "losses": [
+        {
+          "count": 2,
+          "kind": "number_label"
+        },
+        {
+          "count": 1,
+          "kind": "unselected"
+        }
+      ],
+      "numbers": [
+        {
+          "first": 1,
+          "jumps": [],
+          "last": 2,
+          "repeated": [],
+          "volume": null
+        }
+      ],
+      "options": [
+        {
+          "chapters": 5,
+          "split": {
+            "by": "heading",
+            "level": 1
+          }
+        },
+        {
+          "chapters": 5,
+          "split": {
+            "by": "chapter_line"
+          }
+        },
+        {
+          "chapters": 5,
+          "split": {
+            "by": "whole"
+          }
+        }
+      ],
+      "quote_style": null,
+      "split": {
+        "by": "heading",
+        "level": 1
+      },
+      "status": "ready",
+      "suggest_drop_blank": false,
+      "volumes": [],
+      "volumes_dropped": false
+    },
+    "written": {
+      "chapters": [
+        {
+          "chapter_no": null,
+          "kind_id": "unnumbered",
+          "title": "Mở đầu",
+          "volume": null
+        },
+        {
+          "chapter_no": 1,
+          "kind_id": "main",
+          "title": "Một",
+          "volume": null
+        },
+        {
+          "chapter_no": 2,
+          "kind_id": "main",
+          "title": "Hai",
+          "volume": null
+        },
+        {
+          "chapter_no": null,
+          "kind_id": "unnumbered",
+          "title": "Vĩ thanh",
+          "volume": null
+        }
+      ],
+      "item_count": 4,
+      "story": "",
+      "volumes": []
+    }
   }
 ]

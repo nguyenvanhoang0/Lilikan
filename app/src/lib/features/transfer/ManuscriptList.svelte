@@ -4,6 +4,7 @@
   import { tick } from "svelte";
   import { t } from "../../i18n/translate";
   import type { FileImportPreview } from "../../types/gen/FileImportPreview";
+  import { SvelteSet } from "svelte/reactivity";
   import { PARAMS } from "../../types/gen/params";
   import Button from "../../ui/basic/Button.svelte";
   import { nextIndex } from "../../ui/basic/roving";
@@ -14,11 +15,17 @@
   import { pointBox, type Box } from "../../ui/overlay/placement";
   import {
     moved,
+    NO_SELECTION,
+    onlyRows,
+    picked,
+    splitKey,
     unmerged,
+    withDropped,
     withRow,
     withVolume,
     type ManuscriptEdits,
     type ManuscriptRow,
+    type RowSelection,
   } from "./manuscript";
   import { countText, rowPlace, rowTitle } from "./manuscript-labels";
   import {
@@ -53,6 +60,7 @@
   let cursor = $state<string | null>(null);
   let renaming = $state<{ key: string; text: string } | null>(null);
   let input = $state<HTMLInputElement>();
+  let selection = $state.raw<RowSelection>(NO_SELECTION);
   let menu = $state.raw<{
     row: ManuscriptRow;
     anchor: HTMLElement | Box;
@@ -67,12 +75,29 @@
   // Danh sách vừa ngắn đi thì trình duyệt chỉnh chỗ cuộn ở khung hình sau.
   const offset = $derived(Math.min(scrollTop, Math.max(0, height - viewport)));
   const drawn = $derived(visibleLines(lines, offset, viewport, stop));
+  const selectedIndexes = $derived(new SvelteSet(selection.rows));
+  // Hàng vừa gộp vào hàng khác thì thôi được chọn.
+  const chosen = $derived(
+    rows.filter(({ index }) => selectedIndexes.has(index)),
+  );
   const counts = $derived.by(() => {
     const found: Record<number, number> = {};
     for (const { volume, number } of rows)
       if (volume !== null && number !== null)
         found[volume] = (found[volume] ?? 0) + 1;
     return found;
+  });
+
+  // Cách tách hay tệp khác đi thì vị trí trỏ sang Chương khác. Chỉ đổi dòng trống thì danh sách vẫn vậy.
+  const source = $derived(
+    [splitKey(preview.split), ...preview.files.map((file) => file.sha256)].join(
+      "\n",
+    ),
+  );
+  $effect.pre(() => {
+    void source;
+    selection = NO_SELECTION;
+    opened = null;
   });
 
   const titleOfVolume = (index: number) =>
@@ -151,6 +176,19 @@
     cursor = rowKey(row.index);
   }
 
+  function pick(row: ManuscriptRow, mode: "one" | "toggle" | "range"): void {
+    selection = picked(selection, rows, row.index, mode);
+  }
+
+  const modeOf = ({ shiftKey, ctrlKey, metaKey }: MouseEvent) =>
+    shiftKey ? "range" : ctrlKey || metaKey ? "toggle" : "one";
+
+  function applyToChosen(next: ManuscriptEdits): void {
+    onedit(next);
+    selection = NO_SELECTION;
+    focus();
+  }
+
   const menuItems = $derived.by((): MenuItem[] => {
     if (menu === null) return [];
     const { row } = menu;
@@ -218,14 +256,42 @@
   function onkeydown(event: KeyboardEvent, line: Line): void {
     // Phím của nút bên trong thuộc về nút đó, trừ các phím đi lại.
     const own = event.target === event.currentTarget;
-    if (isComposing(event) || event.altKey || event.metaKey || event.ctrlKey)
-      return;
+    if (isComposing(event) || event.altKey || event.metaKey) return;
     const at = lines.indexOf(line);
     const next = nextIndex(event.key, at, lines.length, "vertical");
     if (next !== null) {
       event.preventDefault();
-      const key = lines[next]?.key;
-      if (key !== undefined) void focusLine(key);
+      const target = lines[next];
+      if (!target) return;
+      // Shift kéo khoảng chọn từ hàng đang đứng, Ctrl chỉ dời chỗ đứng, không phím nào thì thôi chọn.
+      if (event.shiftKey && !locked) {
+        if (selection.anchor === null && "row" in line) pick(line.row, "one");
+        if ("row" in target) pick(target.row, "range");
+      } else if (!event.ctrlKey)
+        selection = {
+          rows: [],
+          anchor: "row" in target ? target.row.index : null,
+        };
+      void focusLine(target.key);
+      return;
+    }
+    if (own && event.key === " ") {
+      event.preventDefault();
+      if ("row" in line && !locked) pick(line.row, "toggle");
+      return;
+    }
+    if (event.ctrlKey) {
+      if (event.key.toLowerCase() !== "a" || locked) return;
+      event.preventDefault();
+      selection = {
+        rows: rows.map(({ index }) => index),
+        anchor: rows[0]?.index ?? null,
+      };
+      return;
+    }
+    if (own && event.key === "Escape" && selection.rows.length > 0) {
+      event.preventDefault();
+      selection = NO_SELECTION;
       return;
     }
     if (event.key === "F2") {
@@ -266,7 +332,10 @@
       class="name"
       tabindex={stop === line.key ? 0 : -1}
       title={t("ui.basic.editable_title.hint")}
-      onclick={() => void rename(line)}
+      onclick={(event) => {
+        // Giữ Shift, Ctrl là đang chọn hàng, không phải sửa tên.
+        if (modeOf(event) === "one") void rename(line);
+      }}
     >
       {shown}
     </button>
@@ -279,6 +348,7 @@
   aria-label={t("transfer.manuscript.list")}
   aria-rowcount={lines.length}
   aria-busy={busy}
+  aria-multiselectable="true"
   bind:this={scroller}
   bind:clientHeight={viewport}
   onscroll={(event) => (scrollTop = event.currentTarget.scrollTop)}
@@ -292,15 +362,33 @@
         <div
           class="row"
           class:dropped={row.dropped}
+          class:chosen={selectedIndexes.has(row.index)}
           role="row"
           aria-rowindex={lines.indexOf(line) + 1}
           aria-expanded={line.open}
+          aria-selected={selectedIndexes.has(row.index)}
           tabindex={stop === line.key ? 0 : -1}
           data-line={line.key}
           style:inset-block-start={`${line.top}px`}
           style:block-size={`${line.height}px`}
           onfocusin={() => (cursor = line.key)}
           onkeydown={(event) => onkeydown(event, line)}
+          onmousedown={(event) => {
+            // Shift + bấm là chọn khoảng, không bôi đen chữ.
+            if (event.shiftKey) event.preventDefault();
+          }}
+          onclick={(event) => {
+            const mode = modeOf(event);
+            const control = (event.target as Element).closest("button, input");
+            // Bấm thường vào nút là việc của nút; Lấy lại và ⋯ thì lúc nào cũng vậy.
+            if (
+              locked ||
+              (control && (mode === "one" || !control.matches(".name")))
+            )
+              return;
+            pick(row, mode);
+            void focusLine(line.key);
+          }}
           ondblclick={(event) => {
             if (!(event.target as Element).closest("button, input"))
               toggle(row);
@@ -323,7 +411,7 @@
                 {t("transfer.manuscript.merged", {
                   count: row.parts.length - 1,
                 })}
-              {:else if row.chapter.title_exists && !row.dropped && row.title === row.chapter.title}
+              {:else if row.chapter.title_exists && !row.dropped}
                 {t("transfer.manuscript.title_exists")}
               {/if}
             </span>
@@ -403,6 +491,32 @@
   </div>
 </div>
 
+{#if chosen.length > 1}
+  <div
+    class="chosen-actions"
+    role="group"
+    aria-label={t("transfer.manuscript.chosen", {
+      count: countText(chosen.length),
+    })}
+    data-chosen
+  >
+    <Button
+      label={t("transfer.manuscript.chosen_only", {
+        count: countText(chosen.length),
+      })}
+      disabled={locked}
+      onclick={() => applyToChosen(onlyRows(edits, rows, selectedIndexes))}
+    />
+    <Button
+      label={t("transfer.manuscript.chosen_drop", {
+        count: countText(chosen.length),
+      })}
+      disabled={locked}
+      onclick={() => applyToChosen(withDropped(edits, chosen, true))}
+    />
+  </div>
+{/if}
+
 <Floating
   open={menu !== null}
   anchor={menu?.anchor}
@@ -444,6 +558,24 @@
     inset-inline: 0;
     box-sizing: border-box;
     border-block-end: var(--border-width) solid var(--color-line);
+  }
+
+  .chosen {
+    background: var(--color-selected);
+  }
+
+  /* Tương phản cao bỏ màu nền: hàng đã chọn còn một vạch ở mép. */
+  @media (forced-colors: active) {
+    .chosen {
+      border-inline-start: var(--space-1) solid Highlight;
+    }
+  }
+
+  .chosen-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-block-end: var(--space-3);
   }
 
   .row:focus-visible {

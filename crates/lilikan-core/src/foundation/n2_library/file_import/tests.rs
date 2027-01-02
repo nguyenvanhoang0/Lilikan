@@ -689,6 +689,50 @@ fn keeps_every_chapter_in_its_volume_when_reordered() {
     assert_eq!(titles(story_id), ["Ba", "Một", "Hai"]);
 }
 
+// Nghiệm thu P-F66, ca 4b: nhập năm Chương rồi nhập lại cả tệp. Chương không tên nhận ra bằng số; Chương
+// đã đặt tên mang số đó thì không.
+#[test]
+fn marks_the_chapters_the_story_may_already_have() {
+    let case = Case::new();
+    let text = "# Chương 1\n\nA.\n\n# Chương 2: Hai\n\nB.\n\n# Chương 3\n\nC.\n\n# Chương 4: Bốn\n\nD.\n\n# Chương 5-6\n\nE.\n";
+    let path = case.file("Sách.md", text);
+    let mut request = case.request(std::slice::from_ref(&path), new_story());
+    request.edits = vec![
+        FileImportEdit {
+            title: Some("Đã đặt tên".into()),
+            ..edit(2)
+        },
+        FileImportEdit {
+            selected: Some(false),
+            ..edit(3)
+        },
+    ];
+    let story_id = story_of(&case.run(&request).unwrap());
+    let end = FileImportDestination::StoryEnd { story_id };
+    let marks = |destination| -> Vec<bool> {
+        let preview = case.preview(std::slice::from_ref(&path), destination);
+        let chapters = preview.chapters.iter();
+        assert!(preview.chapters.iter().all(|chapter| chapter.selected));
+        chapters.map(|chapter| chapter.title_exists).collect()
+    };
+    assert_eq!(marks(Some(end)), [true, true, false, false, false]);
+    assert_eq!(marks(Some(new_story())), [false; 5]);
+
+    case.vault()
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "INSERT INTO chapter_kinds (story_id, kind_id, name, counts_in_order, numbering)
+                 VALUES (?1, 'side', 'Ngoại truyện', 0, 'own_seq')",
+                [story_id.to_bytes()],
+            )?;
+            tx.execute("UPDATE chapters SET kind_id = 'side' WHERE title = ''", [])?;
+            Ok(())
+        })
+        .unwrap();
+    let end = FileImportDestination::StoryEnd { story_id };
+    assert_eq!(marks(Some(end)), [false, true, false, false, false]);
+}
+
 // Nghiệm thu P-F66, ca 2d: hai tệp, mỗi tệp một Quyển; tên Quyển sửa ở bản xem trước được ghi cùng lượt.
 #[test]
 fn writes_the_volume_titles_the_author_changed() {

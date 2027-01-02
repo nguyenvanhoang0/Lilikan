@@ -19,6 +19,7 @@ source_number: string | null, words: number,
  */
 excerpt: string, selected: boolean, 
 /**
- * Truyện đích đã có Chương cùng tên.
+ * Chương này có thể đã có trong Truyện đích: có Chương cùng tên, hoặc cả hai chưa đặt tên và
+ * số trong tệp là số của Chương đó.
  */
 title_exists: boolean, };

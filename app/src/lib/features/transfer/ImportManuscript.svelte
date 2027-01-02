@@ -21,11 +21,13 @@
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import {
     importEdits,
+    knownRows,
     manuscriptRows,
     numberChanges,
     sameSplit,
     splitKey,
     suggestedFirst,
+    withDropped,
     type ManuscriptEdits,
   } from "./manuscript";
   import {
@@ -44,6 +46,7 @@
     destinationOf,
     NEW_VOLUME,
     placementOf,
+    placeOf,
     STORY_END,
     takesVolumes,
     volumeName,
@@ -115,12 +118,11 @@
   const DEFAULT_LANGUAGE = "default";
 
   const isNew = $derived(target.storyId === null);
+  const place = $derived(placeOf(target, story));
   const keepsVolumes = $derived(
-    preview.volumes.length > 0 && takesVolumes(target),
+    preview.volumes.length > 0 && takesVolumes(target, place),
   );
-  const placement = $derived(
-    story === null ? null : placementOf(story, target.place),
-  );
+  const placement = $derived(story === null ? null : placementOf(story, place));
   // Số đầu điền sẵn tính trên các hàng đang chọn; đánh số từ 1 ở lượt này chỉ để biết hàng nào mang số.
   const suggested = $derived(
     suggestedFirst(
@@ -142,6 +144,7 @@
   const numbered = $derived(
     chosen.filter(({ number }) => number !== null).length,
   );
+  const known = $derived(knownRows(rows));
   const words = $derived(
     chosen
       .flatMap(({ parts }) => parts)
@@ -258,7 +261,7 @@
     if (blocked || running) return;
     onimport({
       ...importEdits(rows, preview, edits),
-      destination: destinationOf(target, {
+      destination: destinationOf(target, place, {
         title: storyTitle,
         language: languageTag,
         first: newFirst,
@@ -269,6 +272,7 @@
     });
   }
 
+  let listed = $state<FocusHandle>();
   let pane = $state<FocusHandle>();
   // Màn vừa thay hộp chọn tệp, hay vừa nhận tệp khác: trình đọc màn hình đọc từ tiêu đề.
   let heard = "";
@@ -333,7 +337,25 @@
       {waitingPrefix ? "" : t("transfer.manuscript.empty")}
     </p>
   {:else}
+    {#if known.length > 0}
+      <div class="known" data-known>
+        <p role="status">
+          {t("transfer.manuscript.known", { count: countText(known.length) })}
+        </p>
+        <Button
+          label={t("transfer.manuscript.known_drop", {
+            count: countText(known.length),
+          })}
+          disabled={running}
+          onclick={() => {
+            onedit(withDropped(edits, known, true));
+            listed?.focus();
+          }}
+        />
+      </div>
+    {/if}
     <ManuscriptList
+      bind:this={listed}
       {preview}
       {rows}
       {edits}
@@ -356,16 +378,16 @@
         onchange={(value: string) =>
           ontarget({
             storyId: value === NEW_STORY ? null : (value as StoryId),
-            place: NEW_VOLUME,
+            place: null,
           })}
       />
       {#if !isNew}
         <Dropdown
           label={t("transfer.manuscript.place")}
           options={placeOptions}
-          value={target.place}
+          value={place}
           disabled={running}
-          onchange={(place: string) => ontarget({ place })}
+          onchange={(next: string) => ontarget({ place: next })}
         />
       {/if}
     </div>
@@ -427,7 +449,8 @@
       </div>
     {:else}
       <p class="note">{t("transfer.manuscript.no_translation")}</p>
-      {#if preview.volumes.length > 0 && !takesVolumes(target)}
+      <p class="note">{t("transfer.manuscript.no_revision")}</p>
+      {#if preview.volumes.length > 0 && !takesVolumes(target, place)}
         <p class="note">{t("transfer.manuscript.volume_dropped")}</p>
       {/if}
       {#if quoteNote !== null}<p class="note">{quoteNote}</p>{/if}
@@ -515,6 +538,17 @@
     gap: var(--space-2);
     align-items: center;
     font-size: var(--font-size-secondary);
+  }
+
+  .known {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    align-items: center;
+  }
+
+  .known p {
+    margin: 0;
   }
 
   .nothing {

@@ -218,9 +218,8 @@ fn chapter_order<'a>(
     order: &[u32],
     keep_volumes: bool,
 ) -> Result<Vec<(usize, &'a SplitChapter)>, AppError> {
-    let listed = split.chapters.iter().enumerate();
     if order.is_empty() {
-        return Ok(listed.collect());
+        return Ok(split.chapters.iter().enumerate().collect());
     }
     let mut seen = vec![false; split.chapters.len()];
     let mut ordered = Vec::with_capacity(order.len());
@@ -236,7 +235,7 @@ fn chapter_order<'a>(
     }
     let volumes = ordered.iter().map(|(_, chapter)| chapter.volume);
     if ordered.len() != split.chapters.len()
-        || (keep_volumes && !volumes.eq(listed.map(|(_, chapter)| chapter.volume)))
+        || (keep_volumes && !volumes.eq(split.chapters.iter().map(|chapter| chapter.volume)))
     {
         return Err(invalid_field("order"));
     }

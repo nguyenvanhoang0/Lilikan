@@ -120,7 +120,8 @@ pub(super) fn split_with_limits(
 
 /// Mỗi tệp một Chương, xếp theo số ở tên tệp rồi tới tên. Tệp không số đứng sau tệp có số, riêng
 /// «Mở đầu», «Lời mở đầu», «Tiền truyện» đứng đầu và «Kết», «Vĩ thanh» đứng cuối. Dấu của tệp
-/// Lilikan xuất (P-G29): `NT-` là ngoại truyện, xếp sau; `KS-`, `LT-` xếp cuối và bỏ chọn sẵn.
+/// Lilikan xuất (P-G29): `KS-` là Chương không số, xếp theo tên như trên; `NT-` là ngoại
+/// truyện, xếp sau; `LT-` xếp cuối và bỏ chọn sẵn.
 pub fn split_files(files: &[Manuscript]) -> Result<Split, AppError> {
     split_files_by(files, SplitBy::Whole)
 }
@@ -160,10 +161,18 @@ pub fn split_files_by(files: &[Manuscript], by: SplitBy) -> Result<Split, AppErr
         let unnamed = files.len() > 1
             && !plan.files[index].many
             && pieces.iter().all(|piece| piece.head.is_none());
-        let unnumbered = files.len() > 1
-            && !plan.files[index].many
-            && numbered
-            && stem_is_unnumbered(&manuscript.stem);
+        let unnumbered = match group {
+            // Lilikan chỉ ghi dấu này cho Chương không số, mỗi tệp một Chương.
+            ExportGroup::Unnumbered => {
+                pieces.iter().filter(|piece| piece.is_chapter()).count() == 1
+            }
+            _ => {
+                files.len() > 1
+                    && !plan.files[index].many
+                    && numbered
+                    && stem_is_unnumbered(&manuscript.stem)
+            }
+        };
         for chapter in &mut builder.split.chapters[first..] {
             if unnamed {
                 (chapter.title, chapter.kind) = stem_title(&manuscript.stem, limits.title);
@@ -173,9 +182,9 @@ pub fn split_files_by(files: &[Manuscript], by: SplitBy) -> Result<Split, AppErr
                 chapter.unnumbered = true;
             }
             match group {
-                ExportGroup::Main => {}
+                ExportGroup::Main | ExportGroup::Unnumbered => {}
                 ExportGroup::Side => chapter.kind = ChapterKind::Side,
-                ExportGroup::Unnumbered | ExportGroup::Archived => {
+                ExportGroup::Archived => {
                     chapter.unselected = true;
                     builder.split.report.add(Loss::Unselected, 1);
                 }
@@ -263,7 +272,12 @@ fn file_order(stem: &str) -> (ExportGroup, FilePlace, Vec<u64>, String) {
         .map(|digits| digits.parse().unwrap_or(u64::MAX))
         .collect();
     let (group, name) = read_prefix(stem).unwrap_or((ExportGroup::Main, stem));
-    let place = if numbers.is_empty() {
+    // Chương không số đứng cùng nhóm với Chương thường; số trong tên của nó chỉ là chữ.
+    let (group, named) = match group {
+        ExportGroup::Unnumbered => (ExportGroup::Main, true),
+        group => (group, numbers.is_empty()),
+    };
+    let place = if named {
         let name: String = one_line(name).nfc().collect();
         match unnumbered_name(&name) {
             Some((_, UnnumberedPlace::Opening)) => FilePlace::Opening,
@@ -273,7 +287,7 @@ fn file_order(stem: &str) -> (ExportGroup, FilePlace, Vec<u64>, String) {
     } else {
         FilePlace::Numbered
     };
-    (group, place, numbers, stem.to_lowercase())
+    (group, place, numbers, name.to_lowercase())
 }
 
 /// Tên lấy từ một khối: đã bỏ nhãn số, gộp dòng, cắt theo giới hạn.
