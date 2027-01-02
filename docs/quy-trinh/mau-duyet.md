@@ -28,7 +28,7 @@ Quyết định 09/12, áp dụng cho các phiếu sau P-B16 (P-B16 giữ tiến
 Giữ **tiếng Việt**:
 
 - Khối **Ý chính** ở đầu báo cáo, 2–4 dòng cho chủ dự án: kết luận, số lỗi Chặn, điều cần chủ dự án làm.
-- Từ khóa kết luận mà công cụ và prompt tìm: "Đạt", "Cần sửa", "Xác nhận kế hoạch", "Xác nhận kế hoạch kèm điều kiện", "Phần hình: Đạt", "Dừng vá".
+- Từ khóa kết luận mà công cụ và prompt tìm: "Đạt", "Đạt, chờ CI", "Cần sửa", "Xác nhận kế hoạch", "Xác nhận kế hoạch kèm điều kiện", "Phần hình: Đạt", "Dừng vá".
 - Mục **Câu hỏi cho chủ dự án**.
 - Câu trả lời trong phiên gửi chủ dự án.
 
@@ -67,7 +67,7 @@ Changes required. Tier, depth reviewed (L1–L4), round n of limit. Commit revie
 # Duyệt vòng <n> · PR #<số> · <mã phiếu>
 
 ## 1. Kết luận
-Đạt / Cần sửa. Hạng, độ sâu đã duyệt (L1–L4), vòng số mấy trên giới hạn. Nếu có lỗi Chặn ở lớp sâu hơn độ sâu tự kiểm: một dòng "Hạng nên là …". Commit đã duyệt (đủ 40 ký tự), kết quả CI, lệnh đã chạy lại và kết quả.
+Đạt / Đạt, chờ CI / Cần sửa. Hạng, độ sâu đã duyệt (L1–L4), vòng số mấy trên giới hạn. Nếu có lỗi Chặn ở lớp sâu hơn độ sâu tự kiểm: một dòng "Hạng nên là …". Commit đã duyệt (đủ 40 ký tự), kết quả CI, lệnh đã chạy lại và kết quả.
 
 ## 2. Lỗi Chặn của vòng trước (từ vòng 2)
 | Lỗi | Trạng thái | Bằng chứng kiểm lại |
