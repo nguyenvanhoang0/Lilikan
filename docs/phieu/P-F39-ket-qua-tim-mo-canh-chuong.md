@@ -170,6 +170,8 @@ Giữ Hoàn tác qua trang khác ([P-F19](P-F19-trang-ung-dung-thanh-tab.md)).
 
 **Sửa vòng 1:** hết chỗ mà mở mốc cũ của chính Chương đang viết thì có «← Về Chương … đang viết», và nút đó cùng «Trở lại vùng viết» mở lại bản hiện hành ở con trỏ cũ. Ở 1.100 px, khung kết quả che Chương đang viết (hàng 3, 4) cũng có lối về. «@» thứ ba thay hồ sơ mở sau cùng. Thêm ca 11g cho Chương đã vào Lưu trữ. `WritingPlace.isOpen` không tính khung mốc cũ. Theo Quyết định TL 2/1 (ca 15b): ở phạm vi «Nháp» không có kết quả thì nút là «Tìm trong mọi bản thảo độc lập».
 
+**Ghép `main` 2/1 (đợt #1974, P-F89), theo Quyết định TL:** `reopenDoc` bỏ kết quả bản thường, giữ mốc cũ đang xem; `claim` mở lại đúng bản và con trỏ của lượt dời, trừ khi kết quả Tìm kiếm vừa tới; `backToWriting` và `barChapter` cùng ở lại. Thêm một chỗ không báo xung đột: `rehome` của P-F89 dùng biến P-F39 đã bỏ, nay là `rehomeOpenings` (`doc-pane.ts`): bài sang ngữ cảnh khác thì mốc cũ của nó đi theo. Ba ca mới ở `search-beside.spec.js`; hai ca về mốc cũ đỏ khi bỏ hết kết quả.
+
 **Chỗ lệch bản sao:** M06, A0 chưa vẽ khung kết quả cạnh bài, «← Về chỗ đang viết», «Tìm trong cả Truyện» ở thanh Tìm, và hai nút của ca 10 ở hàng tab. Ghi ở [nợ hình](../phat-trien/no-hinh/P-F39.md).
 
 **Câu hỏi cho TL (đã chọn cách hẹp nhất):**
