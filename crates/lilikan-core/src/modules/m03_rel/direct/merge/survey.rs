@@ -143,8 +143,13 @@ fn free_rows(table: &str, person: &str, kind: &str, scope: &[&str]) -> String {
 }
 
 impl RelationMerge<'_> {
-    /// Hồ sơ đích có học được kỹ năng không. Không đọc được thẻ thì kỹ năng ở lại nguồn.
-    fn destination_learns(&self, tx: &Transaction, destination: Uuid) -> Result<bool, AppError> {
+    /// Hồ sơ đích có học được kỹ năng không, tính cả `merged` là loại nó có sau khi gộp. Không đọc được thẻ thì kỹ năng ở lại nguồn.
+    fn destination_learns(
+        &self,
+        tx: &Transaction,
+        destination: Uuid,
+        merged: &[String],
+    ) -> Result<bool, AppError> {
         let request = ProfileGetRequest {
             ids: vec![destination],
         };
@@ -152,7 +157,7 @@ impl RelationMerge<'_> {
             Ok(found) => Ok(found
                 .profiles
                 .iter()
-                .any(|p| p.id == destination && can_learn(&p.types))),
+                .any(|p| p.id == destination && (can_learn(&p.types) || can_learn(merged)))),
             Err(e) if e.code == "contract.provider_off" => Ok(false),
             Err(e) => Err(e),
         }
@@ -188,7 +193,9 @@ impl RelationMerge<'_> {
             &["context_id", "system_id"],
         ))?;
         // Đích nil là lượt hỏi «hồ sơ đã được dùng chưa»: không có ai để so nhãn nên đếm hết.
-        if destination.is_nil() || self.destination_learns(tx, destination)? {
+        if destination.is_nil()
+            || self.destination_learns(tx, destination, &survey.destination_types)?
+        {
             survey.counts.learned_skills = count(&free_rows(
                 "rel_skill_learned",
                 "learner_id",

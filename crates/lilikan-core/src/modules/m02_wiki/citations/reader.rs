@@ -5,7 +5,10 @@ use std::collections::BTreeMap;
 use rusqlite::{Connection, params};
 use uuid::Uuid;
 
-use super::{CITATION_ROLE, CitationTarget, ORIGINS, OWNER_PART, TextSpan, current_head};
+use super::{
+    super::lifecycle::ShownFields, CITATION_ROLE, CitationTarget, ORIGINS, OWNER_PART, TextSpan,
+    current_head,
+};
 use crate::{
     common::{
         UtcMs,
@@ -103,7 +106,7 @@ const TEXTS: &str = concat!(
         WINDOW story AS (PARTITION BY p.context_id ORDER BY p.sort_key, c.chapter_id),
                kind AS (PARTITION BY p.context_id, c.kind_id ORDER BY p.sort_key, c.chapter_id)
     )
-    SELECT cited.citation_id, cited.profile_id = ?1, cited.attribute_id, cited.anchor_id,
+    SELECT cited.citation_id, cited.attribute_id, cited.anchor_id,
            cited.doc_id, cited.context_id, COALESCE(ch.title, d.title), s.story_id, s.title,
            cited.chapter_id, n.chapter_no,
            EXISTS (SELECT 1 FROM objects o WHERE o.lifecycle = 'archived'
@@ -133,27 +136,27 @@ pub fn list_citations(conn: &Connection, profile_id: Uuid) -> Result<ProfileCita
 fn read_texts(conn: &Connection, profile: Uuid) -> Result<Vec<CitedText>, AppError> {
     let mut statement = conn.prepare_cached(&format!("{ORIGINS}{TEXTS}"))?;
     let mut rows = statement.query(params![profile.as_bytes(), OWNER_PART, CITATION_ROLE])?;
+    let shown = ShownFields::read(conn, profile)?;
     let mut orders = BTreeMap::new();
     let mut texts = Vec::new();
     while let Some(row) = rows.next()? {
         let doc = DocTarget {
-            doc_id: DocId::from_bytes(row.get(4)?),
-            context_id: ContextId::from_bytes(row.get(5)?),
+            doc_id: DocId::from_bytes(row.get(3)?),
+            context_id: ContextId::from_bytes(row.get(4)?),
         };
-        // Trường của hồ sơ đã gộp không có ở hồ sơ này, nên nguồn của nó hiện ở cấp hồ sơ.
-        let own: bool = row.get(1)?;
-        let attribute = optional_id(row.get(2)?).filter(|_| own);
+        // Trường không được đưa sang lúc gộp thì nguồn của nó hiện ở cấp hồ sơ.
+        let attribute = optional_id(row.get(1)?).and_then(|id| shown.find(id));
         let span = TextSpan {
             start: Boundary {
-                paragraph_id: row.get(14)?,
-                offset: row.get(15)?,
+                paragraph_id: row.get(13)?,
+                offset: row.get(14)?,
             },
             end: Boundary {
-                paragraph_id: row.get(16)?,
-                offset: row.get(17)?,
+                paragraph_id: row.get(15)?,
+                offset: row.get(16)?,
             },
         };
-        let (lost, has_text): (bool, bool) = (row.get(13)?, row.get(18)?);
+        let (lost, has_text): (bool, bool) = (row.get(12)?, row.get(17)?);
         let place = if lost || !has_text {
             None
         } else {
@@ -181,20 +184,20 @@ fn read_texts(conn: &Connection, profile: Uuid) -> Result<Vec<CitedText>, AppErr
                     profile_id: profile,
                 },
             },
-            anchor_id: Uuid::from_bytes(row.get(3)?),
+            anchor_id: Uuid::from_bytes(row.get(2)?),
             doc,
-            doc_title: row.get(6)?,
-            story_id: StoryId::from_bytes(row.get(7)?),
-            story_title: row.get(8)?,
-            chapter: match optional_id(row.get(9)?) {
+            doc_title: row.get(5)?,
+            story_id: StoryId::from_bytes(row.get(6)?),
+            story_title: row.get(7)?,
+            chapter: match optional_id(row.get(8)?) {
                 Some(chapter_id) => Some(CitationChapter {
                     chapter_id,
-                    number: row.get(10)?,
+                    number: row.get(9)?,
                 }),
                 None => None,
             },
-            archived: row.get(11)?,
-            excerpt: row.get::<_, Option<String>>(12)?.unwrap_or_default(),
+            archived: row.get(10)?,
+            excerpt: row.get::<_, Option<String>>(11)?.unwrap_or_default(),
             place,
         });
     }

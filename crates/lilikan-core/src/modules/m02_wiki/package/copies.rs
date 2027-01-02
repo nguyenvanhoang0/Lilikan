@@ -1,9 +1,9 @@
 //! ID lồng trong gói Wiki v1. Nạp và hậu kiểm cùng dùng ánh xạ của cả lô.
 use super::{
-    super::lifecycle::MovedBody,
+    super::lifecycle::{Dropped, MovedBody, MovedProfile},
     AppError, ImportLoadContext, PROFILE_KIND, Record,
     capture::read_merge,
-    records::{FieldOption, MergeLog, unreadable},
+    records::{CITATION, FieldOption, MergeLog, unreadable},
 };
 use rusqlite::Connection;
 use serde_json::{Value, json};
@@ -273,6 +273,31 @@ pub(super) fn decode(
                 if kept_copied && !moved["added_sections"].is_null() {
                     links["added_sections"] = moved["added_sections"].clone();
                 }
+                // Trường chép sang đích, và giá trị của đích phải nhường chỗ, theo đúng bên được chép.
+                let sides = (
+                    kept_copied.then_some(log.kept_profile_id),
+                    copied(log.merged_profile_id).then_some(log.merged_profile_id),
+                );
+                if !moved["profile"].is_null() {
+                    let mut profile: MovedProfile = super::records::decode(&moved["profile"])?;
+                    profile.remap(sides.0, sides.1, child);
+                    links["profile"] = json!(profile);
+                }
+                let mut dropped: Vec<Dropped> = super::records::decode(&log.dropped)?;
+                // Đích không được chép thì hoàn tác ở bản sao không trả gì cho nó.
+                dropped.retain(|_| kept_copied);
+                for item in &mut dropped {
+                    item.remap(
+                        sides,
+                        |parent, id| child(parent, "attribute_id", id),
+                        |parent, id| {
+                            ctx.remapped_id(CITATION, id)
+                                .unwrap_or_else(|| child(parent, "citation_id", id))
+                        },
+                        |id| ctx.remapped_id("asset", id).unwrap_or(id),
+                    );
+                }
+                log.dropped = json!(dropped);
                 log.moved_links = links;
             }
             _ => {}

@@ -9,6 +9,6 @@ export type WikiProfileTag = {
  */
 name: string, 
 /**
- * Chỉ có ở hồ sơ đã gộp vào hồ sơ này, nên không gỡ được từ đây.
+ * Chỉ có ở hồ sơ đã gộp vào hồ sơ này. Gỡ từ đây thì gỡ ở chính hồ sơ đó.
  */
 merged: boolean, };

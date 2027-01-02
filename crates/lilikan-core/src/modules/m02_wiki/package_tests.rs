@@ -52,6 +52,7 @@ mod bodies;
 mod copies;
 mod definitions;
 mod incoming;
+mod merged_fields;
 mod placement;
 mod unlabeled;
 

@@ -36,6 +36,8 @@ pub enum ReviewKind {
     Proposition,
     RankHolding,
     SkillLearned,
+    /// Trường trỏ về chính hồ sơ giữ lại sau khi gộp; ID là hàng giá trị.
+    SelfField,
     /// Nhật ký cũ không còn chủ nào nhận ID, hoặc loại do bản sau ghi.
     /// Đọc được cả hai để một nhãn lạ không khóa hoàn tác.
     #[serde(other)]
@@ -83,6 +85,8 @@ pub struct MergeCounts {
 pub struct MergeSurvey {
     pub counts: MergeCounts,
     pub duplicates: Vec<RelationDuplicate>,
+    /// Loại của hồ sơ đích sau khi gộp, vì lượt gộp thêm loại trước khi gọi các chủ.
+    pub destination_types: Vec<String>,
     stamp: Sha256,
 }
 impl MergeSurvey {
@@ -194,6 +198,16 @@ pub trait ProfileMergeHook {
         _id: Uuid,
     ) -> Result<Option<ReviewKind>, AppError> {
         Ok(None)
+    }
+    /// Chỉ đọc: phạm vi có hàng nào của mình dùng mã trường này không. Hoàn tác hỏi trước khi gỡ
+    /// trường do lượt gộp tạo, để không bỏ lại hàng trỏ tới trường đã mất.
+    fn uses_field(
+        &self,
+        _tx: &Transaction<'_>,
+        _scope: Uuid,
+        _attribute_code: &str,
+    ) -> Result<bool, AppError> {
+        Ok(false)
     }
     /// Trả conflict.state nếu ảnh sau gộp không còn khớp.
     fn undo(&self, tx: &Transaction<'_>, op: &ProfileMerge, log: &Value) -> Result<(), AppError>;

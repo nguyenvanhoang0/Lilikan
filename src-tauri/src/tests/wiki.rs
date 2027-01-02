@@ -14,6 +14,7 @@ use uuid::Uuid;
 mod adoption;
 mod bodies;
 mod merge;
+mod merge_fields;
 mod sharing;
 mod tags;
 mod text_links;

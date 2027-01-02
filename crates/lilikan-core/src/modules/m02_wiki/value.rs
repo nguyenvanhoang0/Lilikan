@@ -8,7 +8,7 @@ use super::{
     PROFILE_KIND,
     definition::{ValueKind, find_option, read_definition},
     invalid,
-    lifecycle::record_ref_replacement,
+    lifecycle::record_replacement,
     profile_scope,
 };
 use crate::{
@@ -158,7 +158,7 @@ pub(super) fn write_attribute_in(
         if previous.is_none() {
             return Ok(false);
         }
-        record_ref_replacement(tx, req.id)?;
+        record_replacement(tx, req.id)?;
         tx.execute("DELETE FROM wiki_attribute_refs WHERE attribute_id=?", [id])?;
         // Nguồn của trường đi theo trường. Màn giữ danh sách đã đọc để Hoàn tác gắn lại.
         tx.execute("DELETE FROM wiki_citations WHERE attribute_id=?", [id])?;
@@ -213,8 +213,10 @@ pub(super) fn write_attribute_in(
             params![req.id.as_bytes(), h.id.as_bytes(), req.section_code,
                 req.attribute_code, json, req.position.unwrap_or_default(), now],
         )?;
+    if previous.is_some() {
+        record_replacement(tx, req.id)?;
+    }
     if let AttributeValue::Ref(targets) = value {
-        record_ref_replacement(tx, req.id)?;
         breakpoint!(AFTER_VALUE_WRITE);
         tx.execute(
             "DELETE FROM wiki_attribute_refs WHERE attribute_id = ?1",

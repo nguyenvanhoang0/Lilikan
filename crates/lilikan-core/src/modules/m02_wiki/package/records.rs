@@ -7,7 +7,11 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use super::{
-    super::{PROFILE_KIND, WikiProfileRecord, definition::ValueKind, lifecycle::MovedLinks},
+    super::{
+        PROFILE_KIND, WikiProfileRecord,
+        definition::ValueKind,
+        lifecycle::{Dropped, MovedLinks},
+    },
     chapter_marks::{ChapterReview, SuggestionMark},
     cited::Citation,
     placed::{Adoption, TextLink},
@@ -99,12 +103,12 @@ impl Record {
                 let row: Merge = decode(value)?;
                 if row.log.kept_profile_id == row.log.merged_profile_id
                     || !row.log.field_choices.is_object()
-                    || !row.log.dropped.is_array()
                     || (row.kept_stub.is_some() && row.log.undone_utc_ms.is_some())
                 {
                     return Err(unreadable("Invalid Wiki merge"));
                 }
                 let _: MovedLinks = decode(&row.log.moved_links)?;
+                let _: Vec<Dropped> = decode(&row.log.dropped)?;
                 Ok(Self::Merge(row))
             }
             Some(TEXT_LINK) => {
@@ -437,13 +441,15 @@ pub(super) struct MergeLog {
 
 impl MergeLog {
     /// Cùng một lượt gộp. `replaced_attribute` là dấu mỗi máy tự ghi khi giá trị ở máy đó bị
-    /// thay sau lượt gộp, nên không làm hai nhật ký thành khác nhau.
+    /// thay sau lượt gộp, `dropped` bị bỏ trống khi xóa vĩnh viễn một bên, nên cả hai không làm hai
+    /// nhật ký thành khác nhau.
     pub(super) fn same_merge(&self, other: &Self) -> bool {
         let shared = |log: &Self| {
             let mut log = log.clone();
             if let Some(links) = log.moved_links.as_object_mut() {
                 links.remove("replaced_attribute");
             }
+            log.dropped = Value::Null;
             log
         };
         shared(self) == shared(other)

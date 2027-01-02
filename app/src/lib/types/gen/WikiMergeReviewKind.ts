@@ -3,4 +3,4 @@
 /**
  * Loại của một mục cần tác giả xem lại sau khi gộp.
  */
-export type WikiMergeReviewKind = "relation" | "proposition" | "rank_holding" | "skill_learned" | "unknown";
+export type WikiMergeReviewKind = "relation" | "proposition" | "rank_holding" | "skill_learned" | "self_field" | "unknown";

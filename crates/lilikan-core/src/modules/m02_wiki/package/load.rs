@@ -10,7 +10,7 @@ use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde_json::Value;
 use uuid::Uuid;
 
-use super::super::load_wiki_profile;
+use super::super::{lifecycle::Dropped, load_wiki_profile};
 use super::{
     PROFILE_KIND,
     capture::{read_attribute_defs, read_merge, read_profile, read_sections, read_types},
@@ -502,14 +502,21 @@ fn map_logged_values(
     log: &mut MergeLog,
     context: Option<&super::ImportLoadContext>,
 ) -> Result<(), AppError> {
-    if let Some(context) = context
-        && let Some(parts) = log.moved_links.get_mut("parts")
+    let Some(context) = context else {
+        return Ok(());
+    };
+    if let Some(parts) = log.moved_links.get_mut("parts")
         && let Some(parts) = parts.as_object_mut()
     {
         for (part, log) in parts {
             context.remap_merge_values(part, log)?;
         }
     }
+    let mut dropped: Vec<Dropped> = super::records::decode(&log.dropped)?;
+    for item in &mut dropped {
+        item.map_option(|id| context.value_id(id))?;
+    }
+    log.dropped = serde_json::json!(dropped);
     Ok(())
 }
 

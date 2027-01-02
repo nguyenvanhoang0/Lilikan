@@ -95,7 +95,7 @@ pub struct WikiProfileSection {
 }
 
 /// Một trường của hồ sơ và giá trị đã đọc.
-#[derive(Debug, PartialEq, Serialize, Deserialize, TS)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct WikiProfileField {
     /// ID hàng giá trị.
@@ -121,7 +121,7 @@ pub struct WikiProfileField {
 }
 
 /// Giá trị của trường theo kiểu.
-#[derive(Debug, PartialEq, Serialize, Deserialize, TS)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum WikiFieldValue {
@@ -145,7 +145,7 @@ pub enum WikiFieldValue {
 }
 
 /// Hồ sơ đích của một tham chiếu.
-#[derive(Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct WikiRefTarget {
     /// ID hồ sơ giữ lại sau khi gộp.
@@ -416,6 +416,33 @@ pub(super) fn read_page(
     }
     sections.extend(off_page.into_values());
     Ok(sections)
+}
+
+/// Một trường kèm mục và JSON đang lưu, để gộp hồ sơ so và chép đúng hàng.
+pub(super) struct StoredField {
+    pub section_code: String,
+    pub section_name: Option<String>,
+    pub json: String,
+    pub field: WikiProfileField,
+}
+
+/// Mọi trường của hồ sơ theo thứ tự trên trang, kể cả trường ẩn và trường không đọc được.
+pub(super) fn read_fields(
+    conn: &Connection,
+    scope_id: Uuid,
+    profile_id: Uuid,
+) -> Result<Vec<StoredField>, AppError> {
+    read_field_rows(conn, scope_id, profile_id)?
+        .into_iter()
+        .map(|row| {
+            Ok(StoredField {
+                field: read_field(conn, scope_id, row.field, row.kind_code, &row.json)?,
+                section_code: row.section_code,
+                section_name: row.section_name,
+                json: row.json,
+            })
+        })
+        .collect()
 }
 
 struct FieldRow {

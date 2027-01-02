@@ -22,15 +22,19 @@ use crate::{
 };
 
 mod bodies;
+mod fields;
 mod preview;
 pub(super) use preview::has_incoming_uses;
 pub use preview::{
     MergeBlock, MergeEntry, MergePreview, MergeSide, MergeTotals, list_merges, preview_merge,
 };
 mod purge;
-pub use bodies::HiddenBodies;
+pub use bodies::{HiddenBodies, HiddenSection};
 pub(super) use bodies::{MovedBody, displaced_bodies, displaced_in};
-use bodies::{Pair, count_bodies, hidden_bodies};
+use bodies::{Pair, covered_bodies, hidden_bodies};
+use fields::{ChoiceLog, CopiedRefs, Plan, self_fields};
+pub(super) use fields::{Dropped, MovedProfile, NOT_COPIED, ShownFields};
+pub use fields::{MergeAddition, MergeChoice, MergeConflict, MergeContent, MergeField, MergePick};
 #[cfg(test)]
 pub(super) use purge::AFTER_PURGE_REVIEWS;
 pub use purge::{clean_purged_profiles, purge_profile};
@@ -56,6 +60,9 @@ pub(super) struct MovedLinks {
     pub(super) moved_bodies: Vec<MovedBody>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     added_sections: Vec<String>,
+    /// Trống ở nhật ký trước P-K22: hoàn tác không đụng trường nào.
+    #[serde(default, skip_serializing_if = "MovedProfile::is_empty")]
+    profile: MovedProfile,
     /// Trống ở nhật ký ghi trước P-G32 và ở bản sao Truyện: lượt đó không có ai gửi lại.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     totals: Option<MergeTotals>,
@@ -73,13 +80,15 @@ struct MergeLog {
     source: Uuid,
     destination: Uuid,
     moved_links: String,
+    dropped: String,
     undone_at: Option<UtcMs>,
 }
 
 /// Gộp đích `ref` trong một giao dịch và dùng `op_id` làm ID nhật ký chống lặp.
 /// Tự gộp trả `input.invalid`; hồ sơ đã gộp đi trả `conflict.state`. Không gộp được vì một lý do
 /// của [`MergeBlock`] cũng trả `conflict.state`, `detail` là `{"reason": mã}`.
-/// Bài của nguồn sang đích, đủ mọi bài có chữ.
+/// Bài của nguồn sang đích, đủ mọi bài có chữ. Có trường hai bên ghi khác nhau thì trả `input.invalid`
+/// vì lượt này không mang lựa chọn nào.
 pub fn merge_profiles(
     vault: &Vault,
     op_id: OpId,
@@ -95,7 +104,7 @@ pub fn merge_profiles(
 pub struct MergeOutcome {
     pub merge_id: Uuid,
     pub needs_review: Vec<ReviewItem>,
-    /// Bài vốn đang hiện nay khuất vì mục ở đích đang ẩn, gom theo mục phải hiện lại.
+    /// Bài vốn đang hiện nay khuất vì mục ở đích đang ẩn, gom theo các mục phải hiện lại.
     pub hidden_bodies: Vec<HiddenBodies>,
     pub totals: MergeTotals,
 }
@@ -140,29 +149,43 @@ pub fn merge_profiles_with_hooks(
     now: UtcMs,
     hooks: &[&dyn ProfileMergeHook],
 ) -> Result<MergeOutcome, AppError> {
-    merge(vault, op_id, source, destination, None, now, hooks)
+    merge(vault, op_id, source, destination, None, &[], now, hooks)
 }
 
 /// Gộp đúng điều tác giả đã xem ở [`preview_merge`]. Hai hồ sơ hoặc chỗ dùng đã đổi từ lúc đó trả
-/// `conflict.stale`, không ghi gì. Gửi lại lượt đã gộp trả kết quả cũ, không so dấu.
+/// `conflict.stale`, không ghi gì. `choices` phải nêu đúng mọi trường khác nhau ở bản xem trước, thiếu hay
+/// thừa trả `input.invalid`. Gửi lại lượt đã gộp trả kết quả cũ, không so dấu và lựa chọn.
+#[allow(clippy::too_many_arguments)]
 pub fn merge_previewed(
     vault: &Vault,
     op_id: OpId,
     source: Uuid,
     destination: Uuid,
     stamp: &str,
+    choices: &[MergeChoice],
     now: UtcMs,
     hooks: &[&dyn ProfileMergeHook],
 ) -> Result<MergeOutcome, AppError> {
-    merge(vault, op_id, source, destination, Some(stamp), now, hooks)
+    merge(
+        vault,
+        op_id,
+        source,
+        destination,
+        Some(stamp),
+        choices,
+        now,
+        hooks,
+    )
 }
 
+#[allow(clippy::too_many_arguments)]
 fn merge(
     vault: &Vault,
     op_id: OpId,
     source: Uuid,
     destination: Uuid,
     stamp: Option<&str>,
+    choices: &[MergeChoice],
     now: UtcMs,
     hooks: &[&dyn ProfileMergeHook],
 ) -> Result<MergeOutcome, AppError> {
@@ -177,16 +200,17 @@ fn merge(
                 && previous.undone_at.is_none()
             {
                 let log = decode(&previous.moved_links)?;
+                let (scope, _) = profile_state(tx, destination)?;
                 return Ok(MergeOutcome {
                     merge_id,
-                    hidden_bodies: hidden_bodies(&log.moved_bodies),
+                    hidden_bodies: hidden_bodies(tx, scope, destination, &log.moved_bodies)?,
                     needs_review: name_reviews(tx, log.needs_review, hooks)?,
                     totals: log.totals.unwrap_or_default(),
                 });
             }
             return Err(state_conflict("Merge operation already used"));
         }
-        let (scope_id, totals) = preview::check(tx, source, destination, stamp, hooks)?;
+        let (scope_id, totals, plan) = preview::check(tx, source, destination, stamp, hooks)?;
 
         // Thứ tự phải theo nhật ký qua phục hồi và nhập gói, kể cả khi đồng hồ lùi.
         // Giữ cả mốc đã hoàn tác. Giờ sự kiện và điểm nối vẫn dùng now. Tính cả các lượt vào nguồn
@@ -203,6 +227,13 @@ fn merge(
             _ => now,
         };
 
+        let pair = Pair {
+            merge_id,
+            scope: scope_id,
+            source,
+            destination,
+        };
+        pair.add_types(tx, &plan)?;
         let mut moved = tx.prepare(
             "UPDATE wiki_attribute_refs SET target_id = ?2
              WHERE target_id = ?1 AND target_kind = ?3 RETURNING attribute_id, position",
@@ -214,13 +245,9 @@ fn merge(
             )?
             .collect::<Result<Vec<_>, _>>()?;
         positions.sort_unstable();
-        let (moved_bodies, added_sections) = Pair {
-            merge_id,
-            scope: scope_id,
-            source,
-            destination,
-        }
-        .move_bodies(tx)?;
+        let (moved_bodies, mut added_sections) = pair.move_bodies(tx)?;
+        // Sau khi mọi chỗ trỏ tới nguồn đã sang đích, để nối danh sách không thành trùng.
+        let (profile, dropped) = pair.move_fields(tx, plan, choices, &mut added_sections, now)?;
         breakpoint!(AFTER_MOVING_REFS);
 
         let op = ProfileMerge {
@@ -232,7 +259,14 @@ fn merge(
         };
         let mut parts = BTreeMap::new();
         let mut order = Vec::new();
-        let mut needs_review = Vec::new();
+        let changed = positions.iter().map(|(id, _)| *id).chain(profile.written());
+        let mut needs_review: Vec<_> = self_fields(tx, destination, &changed.collect())?
+            .into_iter()
+            .map(|id| ReviewItem {
+                kind: ReviewKind::SelfField,
+                id,
+            })
+            .collect();
         let mut duplicates = vec![];
         for hook in hooks {
             let part = hook.merge(tx, &op)?;
@@ -259,8 +293,8 @@ fn merge(
             let mut seen = std::collections::BTreeSet::new();
             needs_review.retain(|item: &ReviewItem| seen.insert(item.id));
         }
-        let hidden_bodies = hidden_bodies(&moved_bodies);
-        let moved_links = serde_json::to_string(&MovedLinks {
+        let hidden_bodies = hidden_bodies(tx, scope_id, destination, &moved_bodies)?;
+        let moved_links = encode(&MovedLinks {
             parts,
             order,
             needs_review: needs_review
@@ -272,18 +306,20 @@ fn merge(
             replaced_attribute: None,
             moved_bodies,
             added_sections,
+            profile,
             totals: Some(totals.clone()),
-        })
-        .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
+        })?;
         tx.execute(
             "INSERT INTO wiki_merges (merge_id, kept_profile_id, merged_profile_id,
                                       field_choices, moved_links, dropped, merged_utc_ms)
-             VALUES (?1, ?2, ?3, '{}', ?4, '[]', ?5)",
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
             params![
                 merge_id.as_bytes(),
                 destination.as_bytes(),
                 source.as_bytes(),
+                encode(&ChoiceLog { choices })?,
                 moved_links,
+                encode(&dropped)?,
                 merged_at
             ],
         )?;
@@ -318,19 +354,28 @@ fn merge(
     })
 }
 
-/// Ghi giá trị đầu tiên bị thay `ref` vào mỗi nhật ký gộp còn hiệu lực có liên quan.
-pub(super) fn record_ref_replacement(
-    tx: &Transaction<'_>,
-    attribute_id: Uuid,
-) -> Result<(), AppError> {
+fn encode(log: &impl Serialize) -> Result<String, AppError> {
+    serde_json::to_string(log)
+        .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))
+}
+
+/// Ghi giá trị đầu tiên tác giả thay hay xóa vào mỗi nhật ký gộp còn hiệu lực đã chuyển một đích của
+/// nó, hoặc đã chép hay nối thêm vào nó.
+pub(super) fn record_replacement(tx: &Transaction<'_>, attribute_id: Uuid) -> Result<(), AppError> {
     // Cùng giao dịch với lần sửa vì vị trí và UUID đích có thể được tác giả tạo lại y hệt.
     tx.execute(
         "UPDATE wiki_merges SET moved_links = json_set(moved_links, '$.replaced_attribute', ?1)
-         WHERE undone_utc_ms IS NULL AND json_extract(moved_links, '$.replaced_attribute') IS NULL
-           AND EXISTS (
+         WHERE undone_utc_ms IS NULL AND instr(moved_links, ?1) > 0
+           AND json_extract(moved_links, '$.replaced_attribute') IS NULL
+           AND (EXISTS (
              SELECT 1 FROM json_each(wiki_merges.moved_links, '$.wiki_attribute_refs') AS moved
              WHERE json_extract(moved.value, '$[0]') = ?1
-           )",
+           ) OR EXISTS (
+             SELECT 1 FROM json_each(wiki_merges.moved_links, '$.profile.fields') AS field
+             WHERE json_extract(field.value, '$.to') = ?1
+               AND coalesce(json_extract(field.value, '$.added'),
+                            json_type(field.value, '$.refs') IS NOT NULL)
+           ))",
         [attribute_id.to_string()],
     )?;
     Ok(())
@@ -392,29 +437,43 @@ pub fn undo_merge_with_hooks(
                 "Moved Wiki reference was replaced after merge",
             ));
         }
+        let pair = Pair {
+            merge_id,
+            scope: scope_id,
+            source: log.source,
+            destination: log.destination,
+        };
+        if !pair.unchanged(tx, &moved.profile)? {
+            return Err(state_conflict("Merged Wiki field changed after merge"));
+        }
+        let dropped: Vec<Dropped> = serde_json::from_str(&log.dropped)
+            .map_err(|error| AppError::new("db.integrity").with_detail(error.to_string()))?;
+        pair.return_fields(tx, &moved.profile, &dropped, hooks)?;
+        let copied = CopiedRefs::read(tx, merge_id)?;
         let mut restore = tx.prepare(
             "UPDATE wiki_attribute_refs SET target_id = ?1
              WHERE attribute_id = ?2 AND position = ?3 AND target_id = ?4 AND target_kind = ?5",
         )?;
-        for (attribute_id, position) in moved.wiki_attribute_refs {
-            if restore.execute(params![
+        let mut restore = |(attribute_id, position): (Uuid, i64)| {
+            restore.execute(params![
                 log.source.as_bytes(),
                 attribute_id.as_bytes(),
                 position,
                 log.destination.as_bytes(),
                 PROFILE_KIND,
-            ])? != 1
-            {
+            ])
+        };
+        for place in moved.wiki_attribute_refs {
+            if restore(place)? != 1 && !copied.taken_back(place) {
                 return Err(state_conflict("Moved Wiki reference changed after merge"));
             }
+            // Lượt gộp khác có thể đã chép chỗ này sang hồ sơ giữ lại của nó.
+            for copy in copied.copies(place) {
+                restore(copy)?;
+            }
         }
-        Pair {
-            merge_id,
-            scope: scope_id,
-            source: log.source,
-            destination: log.destination,
-        }
-        .return_bodies(tx, &moved.moved_bodies, &moved.added_sections)?;
+        pair.return_bodies(tx, &moved.moved_bodies, &moved.added_sections)?;
+        pair.remove_types(tx, &moved.profile)?;
         if tx.execute(
             "DELETE FROM wiki_redirects
              WHERE from_profile_id = ?1 AND to_profile_id = ?2 AND merge_id = ?3",
@@ -464,8 +523,11 @@ pub(super) fn resolve_profile_in(conn: &Connection, id: Uuid) -> Result<Uuid, Ap
 pub fn count_ref_uses(vault: &Vault, target: Uuid) -> Result<i64, AppError> {
     vault.read(DbFile::Workspace, |conn| {
         Ok(conn.query_row(
-            "SELECT count(DISTINCT attribute_id) FROM wiki_attribute_refs
-             WHERE target_id = ?1 AND target_kind = ?2",
+            &format!(
+                "SELECT count(DISTINCT a.attribute_id) FROM wiki_attribute_refs r
+                 JOIN wiki_attributes a ON a.attribute_id = r.attribute_id
+                 WHERE r.target_id = ?1 AND r.target_kind = ?2 AND {NOT_COPIED}"
+            ),
             params![target.as_bytes(), PROFILE_KIND],
             |row| row.get(0),
         )?)
@@ -496,7 +558,7 @@ pub(super) fn active_scope(conn: &Connection, id: Uuid) -> Result<Uuid, AppError
 fn read_merge(conn: &Connection, id: Uuid) -> Result<Option<MergeLog>, AppError> {
     Ok(conn
         .query_row(
-            "SELECT merged_profile_id, kept_profile_id, moved_links, undone_utc_ms
+            "SELECT merged_profile_id, kept_profile_id, moved_links, undone_utc_ms, dropped
          FROM wiki_merges WHERE merge_id = ?1",
             [id.as_bytes()],
             |row| {
@@ -505,6 +567,7 @@ fn read_merge(conn: &Connection, id: Uuid) -> Result<Option<MergeLog>, AppError>
                     destination: Uuid::from_bytes(row.get(1)?),
                     moved_links: row.get(2)?,
                     undone_at: row.get(3)?,
+                    dropped: row.get(4)?,
                 })
             },
         )

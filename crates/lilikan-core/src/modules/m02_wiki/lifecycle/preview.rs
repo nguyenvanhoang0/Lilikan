@@ -46,7 +46,7 @@ pub struct MergeSide {
 }
 
 /// Kết quả xem trước.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq)]
 pub struct MergePreview {
     /// Gửi lại nguyên vẹn khi gộp.
     pub stamp: String,
@@ -54,8 +54,13 @@ pub struct MergePreview {
     pub block: Option<MergeBlock>,
     pub source: MergeSide,
     pub destination: MergeSide,
-    /// Số trường ở lại hồ sơ nguồn vì gộp chưa chuyển trường (P-K22).
+    /// Số giá trị của hồ sơ nguồn ở các trường hai bên ghi khác nhau, chờ tác giả chọn.
     pub fields_left: u32,
+    /// Trống khi không gộp được.
+    pub added: Vec<MergeAddition>,
+    /// Trống khi không gộp được.
+    pub conflicts: Vec<MergeConflict>,
+    pub hidden_bodies: Vec<HiddenBodies>,
     /// Không quan hệ đang dùng nào nối hai hồ sơ.
     pub unrelated: bool,
     /// Tên và bí danh hai bên không chung từ nào sau khi bỏ dấu.
@@ -119,9 +124,11 @@ fn survey(
     tx: &Transaction<'_>,
     source: Uuid,
     destination: Uuid,
+    destination_types: Vec<String>,
     hooks: &[&dyn ProfileMergeHook],
-) -> Result<(MergeCounts, String), AppError> {
+) -> Result<(MergeCounts, String, Vec<HiddenBodies>), AppError> {
     let mut survey = MergeSurvey::default();
+    survey.destination_types = destination_types;
     let pair = params![source.as_bytes(), destination.as_bytes()];
     for sql in [
         // Không lấy `updated_utc_ms`: sửa chữ trong bài cũng đổi nó.
@@ -133,6 +140,13 @@ fn survey(
         "SELECT * FROM wiki_names WHERE profile_id IN (?1, ?2) ORDER BY name_id",
         "SELECT attribute_id, profile_id, section_code, attribute_code, value, position
          FROM wiki_attributes WHERE profile_id IN (?1, ?2) ORDER BY 1",
+        // Tên và cờ «nhiều điều» của trường quyết định trường nào phải hỏi.
+        "SELECT d.scope_id, d.attribute_code, d.name, d.value_kind, d.many
+         FROM wiki_attribute_defs d WHERE EXISTS (
+           SELECT 1 FROM wiki_attributes a JOIN objects o ON o.object_id = a.profile_id
+           WHERE a.profile_id IN (?1, ?2) AND a.attribute_code = d.attribute_code
+             AND o.owner_scope_id = d.scope_id)
+         ORDER BY 1, 2",
         "SELECT * FROM wiki_tag_links WHERE profile_id IN (?1, ?2) ORDER BY profile_id, tag_id",
         "SELECT * FROM wiki_placements WHERE profile_id IN (?1, ?2) ORDER BY profile_id, context_id",
         "SELECT profile_id, section_code, name, parent_section_code, hidden, body_doc_id
@@ -148,15 +162,18 @@ fn survey(
     survey.counts.text_places = survey.stamp_rows(tx, TEXT_PLACES, [source.as_bytes()])?;
     survey.stamp_rows(tx, TEXT_PLACES, [destination.as_bytes()])?;
     survey.counts.referring_fields = tx.query_row(
-        "SELECT count(DISTINCT r.attribute_id)
-         FROM wiki_attribute_refs r JOIN wiki_attributes a ON a.attribute_id = r.attribute_id
-         WHERE r.target_id = ?1 AND r.target_kind = ?2 AND a.profile_id <> ?1",
+        &format!(
+            "SELECT count(DISTINCT r.attribute_id)
+             FROM wiki_attribute_refs r JOIN wiki_attributes a ON a.attribute_id = r.attribute_id
+             WHERE r.target_id = ?1 AND r.target_kind = ?2 AND a.profile_id <> ?1 AND {NOT_COPIED}"
+        ),
         params![source.as_bytes(), PROFILE_KIND],
         |row| row.get(0),
     )?;
     let (scope, _) = profile_state(tx, source)?;
-    (survey.counts.bodies, survey.counts.bodies_into_hidden) =
-        count_bodies(tx, scope, source, destination)?;
+    let (bodies, hidden) = covered_bodies(tx, scope, source, destination)?;
+    survey.counts.bodies = bodies;
+    survey.counts.bodies_into_hidden = hidden.iter().map(|item| item.count).sum();
     for hook in hooks {
         hook.survey(tx, source, destination, &mut survey)?;
     }
@@ -166,7 +183,8 @@ fn survey(
             hook.survey_relations(tx, &duplicates, &mut survey)?;
         }
     }
-    survey.finish()
+    let (counts, stamp) = survey.finish()?;
+    Ok((counts, stamp, hidden))
 }
 
 /// Hồ sơ đã có dữ liệu khác trỏ tới: bản văn, trường, ý đã đưa vào, hồ sơ gộp vào, quan hệ, cấp
@@ -182,7 +200,7 @@ pub(in crate::modules::m02_wiki) fn has_incoming_uses(
         [profile.as_bytes()],
         |row| row.get(0),
     )?;
-    let (counts, _) = survey(tx, profile, Uuid::nil(), hooks)?;
+    let (counts, ..) = survey(tx, profile, Uuid::nil(), Vec::new(), hooks)?;
     Ok(kept_here
         || [
             counts.active_relations,
@@ -269,17 +287,19 @@ pub(super) fn check(
     destination: Uuid,
     stamp: Option<&str>,
     hooks: &[&dyn ProfileMergeHook],
-) -> Result<(Uuid, MergeTotals), AppError> {
+) -> Result<(Uuid, MergeTotals, Plan), AppError> {
     let (scope, _) = profile_state(tx, source)?;
     profile_state(tx, destination)?;
-    let (counts, current) = survey(tx, source, destination, hooks)?;
+    let plan = Plan::read(tx, scope, source, destination)?;
+    let types = plan.merged_types(tx, destination)?;
+    let (counts, current, _) = survey(tx, source, destination, types, hooks)?;
     if stamp.is_some_and(|seen| seen != current) {
         return Err(AppError::new("conflict.stale").with_detail("Wiki profiles changed"));
     }
     if let Some(block) = block(tx, source, destination)? {
         return Err(block.error());
     }
-    Ok((scope, totals(tx, scope, counts)?))
+    Ok((scope, totals(tx, scope, counts)?, plan))
 }
 
 /// Đọc trong một ảnh chụp, không ghi gì. Hai hồ sơ là một trả `input.invalid`; hồ sơ không có trả
@@ -298,9 +318,16 @@ pub fn preview_merge(
         let (scope, _) = profile_state(tx, source)?;
         let block = block(tx, source, destination)?;
         require_wiki_enabled(tx, scope)?;
-        let (counts, stamp) = survey(tx, source, destination, hooks)?;
+        let plan = Plan::read(tx, scope, source, destination)?;
+        // Hai bên có chung một tập loại sau khi gộp, dù giữ bên nào.
+        let types = plan.merged_types(tx, destination)?;
+        let (counts, stamp, hidden_bodies) = survey(tx, source, destination, types.clone(), hooks)?;
         // Bên giữ lại đếm bằng đúng luật đó, như khi tác giả đổi bên.
-        let (reverse, _) = survey(tx, destination, source, hooks)?;
+        let (reverse, ..) = survey(tx, destination, source, types, hooks)?;
+        let (added, conflicts) = match block {
+            Some(_) => Default::default(),
+            None => plan.describe((source, destination)),
+        };
         let side = |id: Uuid, counts: &MergeCounts| -> Result<_, AppError> {
             let fields = tx.query_row(
                 "SELECT count(*) FROM wiki_attributes WHERE profile_id = ?1",
@@ -316,12 +343,14 @@ pub fn preview_merge(
                 + counts.referring_fields;
             Ok(MergeSide { fields, links })
         };
-        let from = side(source, &counts)?;
         Ok(MergePreview {
             stamp,
             block,
-            fields_left: from.fields,
-            source: from,
+            fields_left: conflicts.iter().map(MergeConflict::source_values).sum(),
+            added,
+            conflicts,
+            hidden_bodies,
+            source: side(source, &counts)?,
             destination: side(destination, &reverse)?,
             unrelated: counts.self_relations == 0,
             no_shared_word: name_words(tx, source)?.is_disjoint(&name_words(tx, destination)?),
@@ -362,7 +391,7 @@ pub fn list_merges(vault: &Vault, profile_id: Uuid) -> Result<Vec<MergeEntry>, A
                SELECT r.from_profile_id FROM kept JOIN wiki_redirects r ON r.to_profile_id = kept.id
              ), entries AS (
                SELECT m.merge_id, m.merged_profile_id, m.kept_profile_id, m.merged_utc_ms,
-                 json_extract(m.moved_links, '$.replaced_attribute') IS NULL AS untouched,
+                 m.moved_links, json_extract(m.moved_links, '$.replaced_attribute') IS NULL AS untouched,
                  {BLOCKER} AS blocker
                FROM kept JOIN wiki_merges m ON m.kept_profile_id = kept.id
                WHERE m.undone_utc_ms IS NULL
@@ -370,7 +399,8 @@ pub fn list_merges(vault: &Vault, profile_id: Uuid) -> Result<Vec<MergeEntry>, A
              SELECT e.merge_id, e.merged_profile_id, p.title, e.merged_utc_ms, e.blocker,
                e.untouched AND p.title IS NOT NULL
                  AND s.lifecycle = 'active' AND s.presence = 'present'
-                 AND d.lifecycle = 'active' AND d.presence = 'present'
+                 AND d.lifecycle = 'active' AND d.presence = 'present',
+               e.kept_profile_id, d.owner_scope_id, e.moved_links
              FROM entries e
              JOIN objects s ON s.object_id = e.merged_profile_id
              JOIN objects d ON d.object_id = e.kept_profile_id
@@ -378,17 +408,28 @@ pub fn list_merges(vault: &Vault, profile_id: Uuid) -> Result<Vec<MergeEntry>, A
                AND s.lifecycle <> 'purged_stub'
              ORDER BY e.merged_utc_ms DESC, e.merge_id DESC"
         ))?;
-        let rows = query.query_map([kept.as_bytes()], |row| {
+        let mut rows = query.query([kept.as_bytes()])?;
+        let mut entries = Vec::new();
+        while let Some(row) = rows.next()? {
             let blocked_by = row.get::<_, Option<[u8; 16]>>(4)?.map(Uuid::from_bytes);
-            Ok(MergeEntry {
+            let pair = Pair {
                 merge_id: Uuid::from_bytes(row.get(0)?),
                 source: Uuid::from_bytes(row.get(1)?),
+                destination: Uuid::from_bytes(row.get(6)?),
+                scope: Uuid::from_bytes(row.get(7)?),
+            };
+            let can_undo = blocked_by.is_none()
+                && row.get(5)?
+                && pair.unchanged(conn, &decode(&row.get::<_, String>(8)?)?.profile)?;
+            entries.push(MergeEntry {
+                merge_id: pair.merge_id,
+                source: pair.source,
                 source_title: row.get(2)?,
                 merged_utc_ms: row.get(3)?,
-                can_undo: blocked_by.is_none() && row.get(5)?,
+                can_undo,
                 blocked_by,
-            })
-        })?;
-        Ok(rows.collect::<Result<_, _>>()?)
+            });
+        }
+        Ok(entries)
     })
 }

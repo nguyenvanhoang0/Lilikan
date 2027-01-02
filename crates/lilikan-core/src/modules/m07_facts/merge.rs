@@ -335,6 +335,20 @@ impl ProfileMergeHook for FactsMerge<'_> {
             )],
         )
     }
+    // Tính cả dữ kiện đã gỡ: Hoàn tác có thể đưa nó trở lại.
+    fn uses_field(
+        &self,
+        tx: &Transaction,
+        scope: Uuid,
+        attribute_code: &str,
+    ) -> Result<bool, AppError> {
+        Ok(tx
+            .prepare(
+                "SELECT 1 FROM moc_fact_states f JOIN contexts c USING (context_id)
+                 WHERE c.scope_id = ?1 AND f.attribute_code = ?2",
+            )?
+            .exists(params![scope.as_bytes(), attribute_code])?)
+    }
     fn survey(
         &self,
         tx: &Transaction,

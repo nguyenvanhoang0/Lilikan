@@ -8,7 +8,7 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use super::{
-    super::{lifecycle::record_ref_replacement, section::section_bodies},
+    super::{lifecycle::record_replacement, section::section_bodies},
     PROFILE_KIND,
     load::stored_placements,
     records::{Details, MERGE, Profile, Record, unreadable},
@@ -248,7 +248,7 @@ pub(super) fn prepare(
     // Như sửa tay: giá trị `ref` bị thay thì hoàn tác gộp không được đổi nó nữa.
     for (field, refs) in &local {
         if incoming.get(field) != Some(refs) {
-            record_ref_replacement(tx, *field)?;
+            record_replacement(tx, *field)?;
         }
     }
     let kept = links_of(&incoming);

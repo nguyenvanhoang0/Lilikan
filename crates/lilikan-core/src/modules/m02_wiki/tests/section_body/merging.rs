@@ -8,7 +8,7 @@ use super::*;
 use crate::{
     common::breakpoint::{is_breakpoint, with_breakpoints},
     modules::m02_wiki::lifecycle::{
-        AFTER_MOVING_REFS, HiddenBodies, merge_previewed, merge_profiles,
+        AFTER_MOVING_REFS, HiddenBodies, HiddenSection, merge_previewed, merge_profiles,
         merge_profiles_with_hooks, preview_merge, undo_merge,
     },
 };
@@ -97,6 +97,7 @@ impl Case {
             self.from,
             self.to,
             &seen.stamp,
+            &[],
             5,
             &[],
         )
@@ -106,8 +107,9 @@ impl Case {
         assert_eq!(done.totals.counts.bodies as usize, moved.len());
         let lost = &(&moved & &visible) - &docs(self.to, false);
         assert_eq!(done.totals.counts.bodies_into_hidden as usize, lost.len());
-        let named: usize = done.hidden_bodies.iter().map(|item| item.count).sum();
-        assert_eq!(named, lost.len());
+        let named: u32 = done.hidden_bodies.iter().map(|item| item.count).sum();
+        assert_eq!(named as usize, lost.len());
+        assert_eq!(done.hidden_bodies, seen.hidden_bodies);
         done.merge_id
     }
 
@@ -469,9 +471,12 @@ fn a_section_hidden_in_the_destination_stays_hidden_and_is_reported() {
         |now| merge_profiles_with_hooks(&case.vault, op, case.from, case.to, now, &[]).unwrap();
     let outcome = merge(5);
     let mut reported = outcome.hidden_bodies.iter().collect::<Vec<_>>();
-    reported.sort_by_key(|item| &item.section_code);
+    reported.sort_by_key(|item| &item.sections[0].code);
     let hidden = |code: &str| HiddenBodies {
-        section_code: code.into(),
+        sections: vec![HiddenSection {
+            code: code.into(),
+            name: section(&case.vault, case.to, code).name,
+        }],
         count: 1,
     };
     assert_eq!(reported, [&hidden("personality"), &hidden("status")]);
@@ -487,6 +492,42 @@ fn a_section_hidden_in_the_destination_stays_hidden_and_is_reported() {
         (true, Some(kept))
     );
     assert_eq!(shown(&case.vault, case.to), ["overview"]);
+}
+
+#[test]
+fn every_hidden_level_over_a_body_is_named() {
+    // P-K22: mục lớn và mục nhỏ cùng ẩn thì phải nêu cả hai, hiện một mục vẫn chưa thấy bài.
+    let mut case = Case::new();
+    let shared = add_titled(&case.vault, LIBRARY, "Sáu lái đò");
+    let twin = case.child(shared, "overview", "Bí mật");
+    let copies = [OpId::new(), OpId::new()];
+    for op in copies {
+        copy_profile(&case.vault, op, shared, STORY, 4).unwrap();
+    }
+    [case.from, case.to] = copies.map(|op| op.0);
+    case.write(case.from, &twin, "Giữ thư");
+    case.hide(case.to, "overview");
+    case.hide(case.to, &twin);
+    let seen = preview_merge(&case.vault, case.from, case.to, &[]).unwrap();
+    let [hidden] = <[_; 1]>::try_from(seen.hidden_bodies).unwrap();
+    let codes: Vec<_> = hidden.sections.iter().map(|s| s.code.clone()).collect();
+    assert_eq!((codes, hidden.count), (vec!["overview".into(), twin], 1));
+    assert_eq!(hidden.sections[1].name.as_deref(), Some("Bí mật"));
+    let merge = case.merge();
+
+    // Nhật ký cũ ghi một mục bằng chữ.
+    case.directory
+        .workspace()
+        .execute(
+            "UPDATE wiki_merges SET moved_links = json_remove(json_set(moved_links,
+               '$.moved_bodies[0].hidden_section', 'overview'), '$.moved_bodies[0].hidden_sections')",
+            [],
+        )
+        .unwrap();
+    let again =
+        merge_profiles_with_hooks(&case.vault, OpId(merge), case.from, case.to, 6, &[]).unwrap();
+    assert_eq!(again.hidden_bodies[0].sections, hidden.sections[..1]);
+    undo_merge(&case.vault, merge, 7).unwrap();
 }
 
 #[test]

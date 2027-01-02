@@ -304,6 +304,82 @@ fn create_in(
     }
     Ok(ids)
 }
+/// Tạo trường tự đặt `code` giống trường `from` về kiểu, đơn vị, cờ và mọi lựa chọn, trong giao dịch
+/// của bên gọi. `option_id` cho ID mới của từng lựa chọn.
+pub(super) fn create_variant(
+    tx: &Transaction<'_>,
+    scope: Uuid,
+    from: &str,
+    (code, name): (&str, &str),
+    option_id: impl Fn(Uuid) -> Uuid,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let original = read_definition(tx, scope, from)?;
+    let variant = NewDefinition {
+        code,
+        name,
+        kind: original.kind,
+        unit: original.unit.as_deref(),
+        time_varying: original.time_varying,
+        sort: next_sort(tx, scope)?,
+    };
+    if !insert_definition(tx, scope, &variant, false, now)? {
+        return Err(conflict(code));
+    }
+    tx.execute(
+        "UPDATE wiki_attribute_defs SET hidden = ?3, many = ?4
+         WHERE scope_id = ?1 AND attribute_code = ?2",
+        params![scope.as_bytes(), code, original.hidden, original.many],
+    )?;
+    for (_, option) in read_options_in(tx, scope, &[from.to_owned()])? {
+        let id = option_id(option.id);
+        insert_option(tx, scope, code, &option.name, option.sort, id)?;
+        tx.execute(
+            "UPDATE wiki_attribute_options SET hidden = ?2 WHERE option_id = ?1",
+            params![id.as_bytes(), option.hidden],
+        )?;
+    }
+    Ok(())
+}
+
+/// Tên chưa trường nào của phạm vi mang, so sau khi bỏ dấu; trùng thì thêm số như tên mục.
+pub(super) fn free_name(taken: &mut Vec<String>, name: &str) -> Result<String, AppError> {
+    let mut candidate = name.to_owned();
+    let mut number = 2;
+    loop {
+        let wanted = key(&candidate)?;
+        if !taken.contains(&wanted) {
+            taken.push(wanted);
+            return Ok(candidate);
+        }
+        candidate = format!("{name} ({number})");
+        number += 1;
+    }
+}
+
+/// Gỡ trường không hồ sơ nào trong phạm vi còn giá trị, kể cả giá trị một lượt gộp đang cất để hoàn
+/// tác. Đang dùng thì để yên.
+pub(super) fn remove_unused(tx: &Transaction<'_>, scope: Uuid, code: &str) -> Result<(), AppError> {
+    let used = tx
+        .prepare(
+            "SELECT 1 FROM wiki_attributes a JOIN objects o ON o.object_id = a.profile_id
+             WHERE o.owner_scope_id = ?1 AND a.attribute_code = ?2
+             UNION ALL
+             SELECT 1 FROM wiki_merges WHERE undone_utc_ms IS NULL AND instr(dropped, ?2) > 0",
+        )?
+        .exists(params![scope.as_bytes(), code])?;
+    if !used {
+        // Lựa chọn có khóa ngoại tới trường nên phải đi trước.
+        for table in ["wiki_attribute_options", "wiki_attribute_defs"] {
+            tx.execute(
+                &format!("DELETE FROM {table} WHERE scope_id = ?1 AND attribute_code = ?2"),
+                params![scope.as_bytes(), code],
+            )?;
+        }
+    }
+    Ok(())
+}
+
 pub(super) fn insert_definition(
     tx: &Transaction<'_>,
     scope_id: Uuid,
@@ -411,6 +487,19 @@ pub fn list_definitions(
     vault.read(DbFile::Workspace, |conn| {
         read_all(conn, scope_id, include_hidden)
     })
+}
+
+/// Mã, tên và cờ «nhiều điều» của mọi trường trong phạm vi. Trường mang kiểu lạ vẫn có mặt.
+pub(super) fn read_names(
+    conn: &Connection,
+    scope_id: Uuid,
+) -> Result<Vec<(String, String, bool)>, AppError> {
+    Ok(conn
+        .prepare("SELECT attribute_code, name, many FROM wiki_attribute_defs WHERE scope_id = ?1")?
+        .query_map([scope_id.as_bytes()], |row| {
+            Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+        })?
+        .collect::<Result<_, _>>()?)
 }
 
 fn read_all(
