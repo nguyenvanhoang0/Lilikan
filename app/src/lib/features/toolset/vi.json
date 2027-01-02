@@ -132,8 +132,6 @@
   "toolset.preview.reload": "Tải lại",
   "toolset.preview.scope": "Xem trước · {scope}",
   "toolset.preview.stale": "Cấu hình đã thay đổi. Tải cấu hình mới và xem lại tác động trước khi áp.",
-  "toolset.preview.still_recording": "Nhật ký vẫn được ghi. Tắt ghi ở Cài đặt › Dữ liệu.",
-  "toolset.preview.still_recording.open": "Mở Cài đặt › Dữ liệu",
   "toolset.preview.unchanged": "Không có công cụ nào đổi.",
   "toolset.preview.waiting": "Chưa có trong bản này: {names}.",
   "toolset.row.adv_waiting": "Nâng cao chưa có trong bản này.",

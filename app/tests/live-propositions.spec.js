@@ -1027,12 +1027,14 @@ test("with the tool off, questions are read but not written", async ({
   await page.goto(
     `/?propositions=off#/p/propositions?story=${STORY}&proposition=${proposition_id}`,
   );
-  await expect(view(page).locator("[data-off-notice]")).toBeVisible();
+  await expect(
+    view(page).locator('[data-tool-off="m06_prop"]:visible'),
+  ).toContainText("Mệnh đề đang tắt ở Truyện này.");
   await expect(columns(page)).toHaveCount(1);
-  await expect(button(view(page), "Thêm lượt")).toBeDisabled();
+  await expect(button(view(page), "Thêm lượt")).toHaveCount(0);
   await button(view(page), "Danh sách mệnh đề").click();
   await expect(rows(page)).toHaveCount(1);
-  await expect(button(view(page), "Thêm mệnh đề")).toBeDisabled();
+  await expect(button(view(page), "Thêm mệnh đề")).toHaveCount(0);
 });
 
 test("leaving while a write runs reports it once", async ({ page }) => {

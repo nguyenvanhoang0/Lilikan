@@ -250,7 +250,9 @@ impl StoryDefaults {
             policy: None,
             ..kit
         };
-        save(RECEIVED_KIT.into(), serde_json::to_string(&kit))?;
+        // Qua `Value` để thứ tự khóa giống bản đọc lại từ gói; `matches` so nguyên chuỗi.
+        let kit = serde_json::to_value(&kit).map(|kit| kit.to_string());
+        save(RECEIVED_KIT.into(), kit)?;
         Ok(Self {
             version: defaults_version,
             values,

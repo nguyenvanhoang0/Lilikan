@@ -251,6 +251,7 @@
           proposition={opened}
           {byChapter}
           {writable}
+          off={situation === "off"}
           {markedTurn}
           onaddturn={(fields: TurnFields) =>
             onaddturn(opened.proposition_id, fields)}
@@ -278,13 +279,15 @@
         <h1 tabindex="-1">{t("propositions.title")}</h1>
         <p>{t("propositions.lead")}</p>
       </div>
-      <Button
-        label={t("propositions.add.title")}
-        icon={plus}
-        variant={board.propositions.length ? "secondary" : "primary"}
-        disabled={!writable}
-        onclick={openDialog}
-      />
+      {#if situation !== "off"}
+        <Button
+          label={t("propositions.add.title")}
+          icon={plus}
+          variant={board.propositions.length ? "secondary" : "primary"}
+          disabled={!writable}
+          onclick={openDialog}
+        />
+      {/if}
     </header>
     <ViewStateNotice state={situation} />
     {#if loading}

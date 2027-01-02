@@ -82,7 +82,7 @@ test("library off still permits a story; story off keeps name", async ({
   ]);
   await btn(p, "+ Timeline").click();
   await expect(independent(p)).toBeDisabled();
-  await expect(dialog(p)).toContainText("Tính năng này đang tắt");
+  await expect(dialog(p)).toContainText("Timeline đang tắt.");
   await field(p).fill("Gió");
   await btn(p, "Tạo").click();
   await expect(dialog(p).getByRole("alert")).toContainText(

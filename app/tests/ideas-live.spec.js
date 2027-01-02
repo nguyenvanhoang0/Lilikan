@@ -285,7 +285,7 @@ test("without the idea lifecycle the state stays readable and says why", async (
     sessionStorage.setItem("lilikan.sample", JSON.stringify(state));
   }, scope_id);
   await page.reload();
-  await page.locator("[data-idea-id]").first().click();
+  await button(page, "Mở ý").click();
   await expect(
     detail(page).getByRole("combobox", { name: "Vòng đời" }),
   ).toBeDisabled();

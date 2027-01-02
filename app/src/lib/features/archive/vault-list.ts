@@ -86,6 +86,8 @@ export async function openListing(
     ? await app.features.read(target, Object.values(KIND_FEATURES))
     : {};
   const isOn = (kind: Kind) => {
+    // Mệnh đề chỉ có công tắc ở Truyện: đứng ngoài một Truyện thì luôn hiện (phiếu P-F62, hàng 11).
+    if (!inStory && kind === "prop_proposition") return true;
     const feature = KIND_FEATURES[kind];
     return feature === undefined || enabled[feature] !== false;
   };

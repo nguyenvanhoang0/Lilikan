@@ -507,9 +507,9 @@ test("loading, busy and off show their own sentence", async ({ page }) => {
   await expect(page.getByText("Đang tải…", { exact: true })).toBeVisible();
 
   await page.goto(`${VIEW}?state=off`);
-  await expect(
-    page.getByRole("heading", { name: "Tính năng này đang tắt ở đây." }),
-  ).toBeVisible();
+  await expect(page.locator('[data-tool-off="m10_tr"]')).toContainText(
+    "Đối chiếu bản dịch đang tắt.",
+  );
 
   await page.goto(`${VIEW}?state=busy`);
   await page.getByRole("button", { name: "Thử lại" }).click();

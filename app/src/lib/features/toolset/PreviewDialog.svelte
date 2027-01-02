@@ -19,8 +19,6 @@
     // Gói mang Hành trình viết theo mà Thư viện đang tắt: dòng đánh dấu để bật kèm. `null` là không có dòng đó.
     journey?: boolean | null;
     onjourney?: (on: boolean) => void;
-    // Đang tắt Hành trình viết: app vẫn ghi nhật ký, chỗ tắt ghi ở nơi khác (phiếu P-F51, phần 2 ca 4).
-    stillRecording?: boolean;
     // Không công cụ nào đổi.
     unchanged: boolean;
     // Đang chờ lõi tính tác động.
@@ -45,7 +43,6 @@
     waiting,
     journey = null,
     onjourney,
-    stillRecording = false,
     unchanged,
     loading,
     failure,
@@ -116,14 +113,6 @@
         disabled={applying}
         onchange={onjourney}
       />
-    {/if}
-    {#if stillRecording}
-      <p>
-        {t("toolset.preview.still_recording")}
-        <a href="#/settings/data">
-          {t("toolset.preview.still_recording.open")}
-        </a>
-      </p>
     {/if}
   </div>
   {#snippet footer()}

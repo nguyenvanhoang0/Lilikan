@@ -453,6 +453,12 @@ for (const [name, setup] of [
           command: "cfgScopeGet",
           patch: { features: { "tl.lin": { value: false } } },
         },
+        // Quyển theo Truyện, mà cầu mẫu vẫn trả mức sẵn có của Quyển.
+        {
+          command: "cfgScopeGet",
+          callNumber: 2,
+          patch: { features: { "tl.lin": { value: false } } },
+        },
       ],
     },
   ],

@@ -534,27 +534,19 @@ for (const [what, command] of [
     await expect(page.getByRole("dialog")).toBeVisible();
   });
 
-// Nghiệm thu P-F51, phần 2 ca 4.
-test("turning the journey tool off says the journal is still written", async ({
+// Nghiệm thu P-F51, phần 2 ca 4. Công tắc nay ở Cài đặt › Công cụ (P-F62 hàng 11c).
+test("the journey switch says the journal is still written while it is off", async ({
   page,
 }) => {
-  await page.goto("/#/p/toolset?scope=new-story");
-  const note = page.getByText("Nhật ký vẫn được ghi.", { exact: false });
-  const tool = page.getByRole("switch", {
-    name: "Hành trình viết",
-    exact: true,
-  });
-  const preview = page.locator("dialog[open]");
-  // Cấu hình mẫu tắt sẵn: bật thì không có câu này, tắt mới có.
+  await page.goto("/#/settings/tools");
+  const main = page.getByRole("main");
+  const tool = main.getByRole("switch", { name: JOURNEY, exact: true });
+  await expect(tool).toBeChecked();
   await tool.click();
-  await expect(preview).toBeVisible();
-  await expect(note).toHaveCount(0);
-  await button(preview, "Áp thay đổi").click();
-  await expect(preview).toHaveCount(0);
-  await tool.click();
-  await expect(note).toBeVisible();
-  await page.getByRole("link", { name: "Mở Cài đặt › Dữ liệu" }).click();
-  await expect(page).toHaveURL(/#\/settings\/data$/);
+  await expect(tool).not.toBeChecked();
+  await expect(main).toContainText(
+    "Tắt thì nhật ký vẫn được ghi; tắt ghi ở nhóm Dữ liệu.",
+  );
 });
 
 test("P-F79 a read-only vault says so once, above the tabs, for both pages", async ({

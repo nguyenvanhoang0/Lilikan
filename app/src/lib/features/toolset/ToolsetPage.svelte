@@ -412,9 +412,6 @@
     : undefined}
   journey={change.journey}
   onjourney={(on: boolean) => change.setJourney(on)}
-  stillRecording={preview?.lines.some(
-    (line) => line.kind === "off" && line.module === "m08_journey",
-  ) ?? false}
   unchanged={preview?.unchanged ?? false}
   loading={change.open && change.read.status === "loading"}
   failure={change.read.status === "failed"
