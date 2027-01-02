@@ -20,12 +20,11 @@ use lilikan_core::{
     common::{error::AppError, id::OpId},
     foundation::{
         n1_vault::storage::Vault,
-        n2_library::{LibShelfListReq, LibStoryGetReq, lib_shelf_list, lib_story_get},
         n3_editor::{DocTarget, Editor},
         n6_framework::{
             configuration::{
                 CfgLocalGetReq, Effective, LocalSettingSource, ScopeSource, ScopeTarget,
-                cfg_local_get,
+                cfg_journal_disabled_scopes, cfg_local_get,
             },
             session_recorder::{
                 CfgActivityMarkReq, Edit, EditPlace, Observation, RecordingScope, Scope,
@@ -490,38 +489,12 @@ fn disabled_scopes(editor: &Editor, vault: &Vault) -> Result<Vec<RecordingScope>
     {
         scopes.push(RecordingScope::Library(library));
     }
-    let explicitly_off = |target, level| -> Result<bool, AppError> {
-        let effective = read_setting(vault, Some(target))?;
-        Ok(effective.source == ScopeSource::Local(level) && !enabled(&effective)?)
-    };
-    let mut offset = 0;
-    loop {
-        let page = lib_shelf_list(
-            vault,
-            LibShelfListReq {
-                offset: Some(offset),
-                ..LibShelfListReq::default()
-            },
-        )?;
-        if page.stories.is_empty() {
-            break;
-        }
-        offset += i64::try_from(page.stories.len()).unwrap_or(i64::MAX);
-        for card in page.stories {
-            let story_id = card.story.story_id;
-            if explicitly_off(ScopeTarget::Story(story_id), LocalSettingSource::Story)? {
-                scopes.push(RecordingScope::Story(story_id));
-            }
-            for volume in lib_story_get(vault, LibStoryGetReq { story_id })?.volumes {
-                let volume_id = volume.volume_id;
-                if explicitly_off(ScopeTarget::Volume(volume_id), LocalSettingSource::Volume)? {
-                    scopes.push(RecordingScope::Volume(volume_id));
-                }
-            }
-        }
-        if offset >= page.total_stories {
-            break;
-        }
+    for target in cfg_journal_disabled_scopes(vault)? {
+        scopes.push(match target {
+            ScopeTarget::Library(id) => RecordingScope::Library(id),
+            ScopeTarget::Story(id) => RecordingScope::Story(id),
+            ScopeTarget::Volume(id) => RecordingScope::Volume(id),
+        });
     }
     Ok(scopes)
 }

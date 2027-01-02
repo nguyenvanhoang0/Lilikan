@@ -15,7 +15,7 @@ use super::*;
 const HOUR_MS: i64 = 3_600_000;
 
 impl Desk {
-    fn library_id(&self) -> Uuid {
+    pub(super) fn library_id(&self) -> Uuid {
         let vault = self.state().session().unwrap().vault.clone();
         vault
             .read(DbFile::Workspace, |db| {
@@ -53,7 +53,7 @@ impl Desk {
             .collect()
     }
 
-    fn idea(&self, title: &str) {
+    pub(super) fn idea(&self, title: &str) {
         self.app.call(
             "idea_create",
             json!({"scope_id": self.library_id(), "op_id": Uuid::new_v4(), "title": title,
@@ -61,7 +61,7 @@ impl Desk {
         );
     }
 
-    fn use_module(&self, code: &str, level: ModuleLevel) {
+    pub(super) fn use_module(&self, code: &str, level: ModuleLevel) {
         cfg_module_set(
             &self.state().session().unwrap().vault,
             CfgModuleSetReq {
@@ -77,7 +77,7 @@ impl Desk {
         .unwrap();
     }
 
-    fn shared_profile(&self, title: &str) {
+    pub(super) fn shared_profile(&self, title: &str) {
         self.app.call(
             "wiki_profile_create",
             json!({"op_id": Uuid::new_v4(), "scope_id": self.library_id(), "title": title,
@@ -160,7 +160,7 @@ pub(super) fn backed_up() -> (tempfile::TempDir, PathBuf, Desk, Chapter) {
 }
 
 /// Mở lại kho để có phiên mới.
-fn reopened(root: &Path, desk: Desk) -> Desk {
+pub(super) fn reopened(root: &Path, desk: Desk) -> Desk {
     desk.state().close_vault();
     drop(desk);
     Desk::open(root, "vault")

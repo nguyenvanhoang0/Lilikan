@@ -442,13 +442,20 @@ fn unfinished_entries_block_automatic_creation() {
     }
 }
 
-// Ca 7c.
+// Ca 7c. Từ P-C47: mất sổ thì tìm lại đúng kho đó thay vì về màn Chưa mở kho; vẫn không dựng kho mới.
 #[test]
 fn a_lost_registry_does_not_start_over() {
     let machine = Machine::new();
-    register_vaults(machine.root.path(), &machine.data(), &["Kho A"]);
-    fs::remove_file(machine.data().join("vaults.json")).unwrap();
-    assert_eq!(startup(&machine.app()), json!({ "status": "cancelled" }));
+    let registered = register_vaults(machine.root.path(), &machine.data(), &["Kho A"]);
+    for entry in fs::read_dir(machine.data()).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_file() {
+            fs::remove_file(path).unwrap();
+        }
+    }
+    let opened = startup(&machine.app());
+    assert_opened_at(&opened, &registered[0].1);
+    assert_eq!(opened["vault_id"], json!(registered[0].0));
     machine.assert_nothing_created();
-    assert_eq!(machine.registry(), None);
+    assert_eq!(machine.vaults().len(), 1);
 }

@@ -13,4 +13,12 @@ primary_folder: string | null,
 /**
  * Lượt lưu có chữ mới sau cùng; rỗng khi chưa viết gì ở kho này.
  */
-last_written_utc_ms: number | null, };
+last_written_utc_ms: number | null, 
+/**
+ * Chỉ có khi hai bản làm việc cùng trỏ một thư mục kho: gửi lại ở `vault_open` để mở đúng bản (P-C47).
+ */
+workspace: string | null, 
+/**
+ * Hai số dưới chỉ đọc khi danh sách vừa dựng lại, để tác giả nhận ra kho đang viết.
+ */
+last_modified_utc_ms: number | null, chapter_count: number | null, };

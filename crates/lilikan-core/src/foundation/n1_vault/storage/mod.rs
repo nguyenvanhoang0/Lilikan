@@ -29,6 +29,7 @@ use crate::common::{
 };
 
 mod batch_commit;
+mod last_modified;
 mod migration;
 mod probe;
 mod workspace_marks;
@@ -37,7 +38,7 @@ mod writer;
 pub use probe::WorkspaceHealth;
 #[cfg(test)]
 pub(in crate::foundation) use tests::index_check::on_index_check_step;
-use workspace_marks::WorkspaceChanges;
+use workspace_marks::{Changed, WorkspaceChanges};
 pub(in crate::foundation) use writer::StagedIndex;
 #[cfg(test)]
 pub(in crate::foundation) use writer::notify_on_next_enqueue;
@@ -156,8 +157,15 @@ type SearchState = OnceLock<Box<dyn Any + Send + Sync>>;
 
 type CommitObserver = dyn Fn(&Vault) + Send + Sync;
 
+/// Một nơi nghe lượt ghi của kho.
+struct Listener {
+    observer: Weak<CommitObserver>,
+    /// Bỏ qua lượt chỉ đổi các bảng `local_*` (P-C47).
+    content_only: bool,
+}
+
 struct VaultStorage {
-    observer: RwLock<Option<Weak<CommitObserver>>>,
+    listeners: RwLock<Vec<Listener>>,
     directory: PathBuf,
     clock: Arc<dyn Clock + Send + Sync>,
     active_jobs: Mutex<HashSet<Uuid>>,
@@ -280,7 +288,7 @@ impl Vault {
             writer::discard_index_staging(&directory)?;
         }
         let storage = Arc::new(VaultStorage {
-            observer: RwLock::default(),
+            listeners: RwLock::default(),
             clock,
             writers,
             index: RwLock::new(IndexAccess::new(index_available)),
@@ -384,15 +392,42 @@ impl Vault {
         })
     }
 
-    /// Gắn nơi nhận tín hiệu sau commit đổi dữ liệu Workspace cho cả các bản sao.
+    /// Thêm nơi nhận tín hiệu sau commit đổi dữ liệu Workspace, cho cả các bản sao.
     /// Phiên giữ quyền sở hữu, thả Arc để ngừng nhận. Hàm chỉ được phát tín hiệu
     /// không chờ, không gọi lại đường ghi.
     pub fn observe_workspace_commits(&self, observer: &Arc<CommitObserver>) {
-        *self
+        self.listen(observer, false);
+    }
+
+    /// Như `observe_workspace_commits`, nhưng bỏ qua lượt chỉ đổi trạng thái của máy (các bảng `local_*`):
+    /// mở xem, đổi tab, đổi cài đặt. Không nói phần nào vừa đổi.
+    pub fn observe_content_commits(&self, observer: &Arc<CommitObserver>) {
+        self.listen(observer, true);
+    }
+
+    fn listen(&self, observer: &Arc<CommitObserver>, content_only: bool) {
+        let mut listeners = self
             .storage
-            .observer
+            .listeners
             .write()
-            .unwrap_or_else(|e| e.into_inner()) = Some(Arc::downgrade(observer));
+            .unwrap_or_else(|e| e.into_inner());
+        listeners.retain(|listener| listener.observer.strong_count() > 0);
+        listeners.push(Listener {
+            observer: Arc::downgrade(observer),
+            content_only,
+        });
+    }
+
+    /// Nơi nghe còn sống của một lượt ghi. Khóa đã nhả trước khi gọi chúng.
+    fn listeners_of(&self, changed: Changed) -> Vec<Arc<CommitObserver>> {
+        self.storage
+            .listeners
+            .read()
+            .unwrap_or_else(|e| e.into_inner())
+            .iter()
+            .filter(|listener| changed.content || !listener.content_only)
+            .filter_map(|listener| listener.observer.upgrade())
+            .collect()
     }
 
     /// Ghi trong một giao dịch. Bỏ mọi thay đổi khi hàm trả lỗi hoặc panic.
@@ -426,8 +461,8 @@ impl Vault {
                 .then(|| WorkspaceChanges::start(&tx))
                 .transpose()?;
             let result = write(&tx)?;
-            let changed = changes.is_some_and(WorkspaceChanges::changed);
-            if changed {
+            let changed = changes.map(WorkspaceChanges::changed).unwrap_or_default();
+            if changed.data {
                 let next = workspace_commit_seq(&tx)?.checked_add(1).ok_or_else(|| {
                     AppError::new("db.integrity").with_detail("Workspace commit sequence overflow")
                 })?;
@@ -441,14 +476,8 @@ impl Vault {
                 tests::before_workspace_commit(&tx)?;
             }
             commit(tx)?;
-            if changed {
-                let observer = self
-                    .storage
-                    .observer
-                    .try_read()
-                    .ok()
-                    .and_then(|slot| slot.as_ref()?.upgrade());
-                if let Some(notify) = observer {
+            if changed.data {
+                for notify in self.listeners_of(changed) {
                     // Giao dịch đã bền vững, lỗi bên nhận không được đổi kết quả ghi.
                     let _ = catch_unwind(AssertUnwindSafe(|| notify(self)));
                 }

@@ -88,6 +88,9 @@ mod first_run;
 // Phục hồi cạnh kho đang có, danh sách kho và kho chính (P-G43).
 mod side_vault;
 
+// Sổ kho hỏng hoặc mất, và việc dở của một kho (P-C47).
+mod registry;
+
 // Phục hồi đúng kho có bản làm việc hỏng hoặc mất (P-G11).
 mod damaged_vault;
 

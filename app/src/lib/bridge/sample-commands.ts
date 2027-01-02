@@ -44,6 +44,7 @@ import {
   type ImageSampleOptions,
 } from "./sample-images";
 import type { BackupSample } from "./backup-commands";
+import { sampleRegistry } from "./sample-registry";
 import {
   backupSampleOptions,
   INITIAL_VAULT,
@@ -1133,6 +1134,10 @@ export function sampleCommands(
     options.backup?.missing !== undefined ||
     options.backup?.workspace !== undefined ||
     options.firstRun === true;
+  const registry = options.backup?.registry
+    ? sampleRegistry(options.backup.registry)
+    : null;
+  const backupReports = new Map<string, string>();
   const vaultTarget = (): VaultLastTarget | null =>
     hasVaultTarget
       ? {
@@ -2057,7 +2062,14 @@ export function sampleCommands(
         last_opened: vaultTarget(),
         last_attempt: vaultTarget(),
       }),
-    vaultRegistryList: () => Promise.resolve({ vaults: backup.vaults() }),
+    vaultRegistryList: () =>
+      Promise.resolve(
+        registry?.list() ?? {
+          vaults: backup.vaults(),
+          rebuilt: false,
+          unreadable_count: 0,
+        },
+      ),
     vaultWorkspaceCheck: ({ backup_folder }) =>
       Promise.resolve(backup.check(backup_folder)),
     vaultReplacedFolderShow: () => Promise.resolve({}),
@@ -2067,7 +2079,16 @@ export function sampleCommands(
         ? rejectWith(appError("vault.not_found"))
         : Promise.resolve(result);
     },
-    vaultOpen: ({ vault_folder, create_new }) => {
+    vaultOpen: ({ vault_folder, create_new, workspace }) => {
+      if (registry !== null && vault_folder === null && registry.waiting()) {
+        return registry.readable()
+          ? Promise.resolve({ status: "cancelled" })
+          : rejectWith(appError("io.unreadable"));
+      }
+      const listed = registry?.open({ vault_folder, workspace }) ?? false;
+      if (workspace !== undefined && !listed) {
+        return rejectWith(appError("vault.not_found"));
+      }
       if (vault_folder === null && options.backup?.found && !hasVaultTarget) {
         return Promise.resolve({ status: "cancelled" });
       }
@@ -2112,10 +2133,20 @@ export function sampleCommands(
         },
       });
     },
-    vaultBackupAuto: () =>
-      Promise.resolve({
-        no_destination: !backup.hasDestination() && state.stories.length > 0,
-      }),
+    vaultBackupAuto: ({ op_id, trigger, scope }) => {
+      const report = JSON.stringify([trigger, scope?.story_id ?? null]);
+      const earlier = backupReports.get(op_id);
+      if (earlier !== undefined && earlier !== report)
+        return rejectWith(appError("conflict.state"));
+      backupReports.set(op_id, report);
+      return Promise.resolve({
+        // Báo màn chỉ để nhớ phạm vi, không xét nơi lưu (P-C47).
+        no_destination:
+          trigger !== "screen_changed" &&
+          !backup.hasDestination() &&
+          state.stories.length > 0,
+      });
+    },
     libShelfList: (req) =>
       libraryRead(() => {
         // Như lõi: gõ không dấu thì so bỏ dấu, gõ có dấu thì giữ dấu.

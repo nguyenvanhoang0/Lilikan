@@ -9,7 +9,9 @@
   import Button from "../lib/ui/basic/Button.svelte";
   import ErrorState from "../lib/ui/basic/ErrorState.svelte";
   import { showVaultFolder } from "../lib/bridge/vault";
+  import type { VaultRegistryItem } from "../lib/types/gen/VaultRegistryItem";
   import LogoMark from "./LogoMark.svelte";
+  import RebuiltVaults from "./RebuiltVaults.svelte";
 
   interface Props {
     screen: "closed" | "locked" | "missing" | "failed";
@@ -36,6 +38,11 @@
     neverOpened: boolean;
     // Chữ của nút vừa bấm; nơi gọi giữ vì màn dựng lại trong lúc mở kho (phiếu P-F42).
     pressed: string | null;
+    // Các kho tìm lại được khi sổ kho vừa dựng lại; rỗng khi sổ còn nguyên (phiếu P-C47).
+    rebuilt: readonly VaultRegistryItem[] | null;
+    // Số kho còn trên máy mà chưa đọc được nên không có trong danh sách trên.
+    unreadable: number;
+    openListed: (item: VaultRegistryItem) => void;
     open: () => Promise<void>;
     create: () => Promise<void>;
     restore?: () => Promise<void>;
@@ -61,6 +68,9 @@
     canRetry,
     neverOpened,
     pressed = $bindable(),
+    rebuilt,
+    unreadable,
+    openListed,
     open,
     create,
     restore,
@@ -71,6 +81,7 @@
   let heading: HTMLHeadingElement;
   let primary: HTMLSpanElement;
   let footer = $state<HTMLParagraphElement>();
+  let listed = $state<HTMLDivElement>();
   let desktopBusy = $state(false);
   let desktopError = $state<unknown>(null);
   const pickerError = $derived(desktopError ?? pickError);
@@ -88,6 +99,7 @@
       isAppError(failure) &&
       failure.code === ERROR_CODE["vault.format_newer"],
   );
+  const found = $derived(rebuilt !== null && rebuilt.length > 0);
   const busy = $derived(openingVault || desktopBusy || recoveryBusy);
 
   // Lý do nói theo việc dựng kho; mã khác, và lỗi của kho đã dựng, dùng câu chung của mã.
@@ -97,7 +109,8 @@
     "conflict.state": "shell.vault.first_names_taken",
   };
   const firstVaultReason = $derived.by(() => {
-    if (unfinishedFolder !== null || !isAppError(firstVaultError)) return;
+    if (rebuilt !== null || unfinishedFolder !== null) return;
+    if (!isAppError(firstVaultError)) return;
     const key = FIRST_VAULT_REASONS[firstVaultError.code];
     return key === undefined ? undefined : t(key);
   });
@@ -152,6 +165,7 @@
 
   onMount(() => {
     const target =
+      (screen === "closed" ? listed?.querySelector("button") : null) ??
       primary.querySelector<HTMLButtonElement>("button:not(:disabled)") ??
       footer?.querySelector<HTMLButtonElement>("button");
     (target ?? heading).focus();
@@ -194,8 +208,22 @@
     )}
   </h1>
   {#if screen === "closed"}
-    <p>{t("shell.vault.empty_description")}</p>
-    {#if firstVaultError !== null}
+    {#if rebuilt === null}
+      <p>{t("shell.vault.empty_description")}</p>
+    {:else if found}
+      <p>{t("shell.vault.rebuilt")}</p>
+      {#if unreadable > 0}
+        <p>{t("shell.vault.some_unreadable", { count: unreadable })}</p>
+      {/if}
+    {/if}
+    {#if rebuilt !== null && !found}
+      <div class="first-error">
+        <ErrorState
+          error={firstVaultError}
+          message={t("shell.vault.none_readable")}
+        />
+      </div>
+    {:else if firstVaultError !== null}
       <div class="first-error" data-first-vault-error>
         <p>
           {#if unfinishedFolder === null}
@@ -245,6 +273,12 @@
     {/if}
   {/if}
 
+  {#if found && rebuilt !== null && screen !== "missing"}
+    <div class="rebuilt" bind:this={listed}>
+      <RebuiltVaults vaults={rebuilt} {busy} onopen={openListed} />
+    </div>
+  {/if}
+
   <div class="actions" data-vault-actions>
     {#if screen === "closed"}
       <Button
@@ -281,7 +315,7 @@
     <span bind:this={primary}>
       {#if screen === "closed"}
         <Button
-          variant="primary"
+          variant={found ? "secondary" : "primary"}
           label={t(neverOpened ? "shell.vault.create" : "shell.vault.open")}
           {busy}
           onclick={() => void runDesktop(neverOpened ? create : open)}
@@ -435,6 +469,10 @@
     color: var(--color-text);
     font: var(--font-size-body) / var(--line-height-body) var(--font-ui);
     overflow-wrap: anywhere;
+  }
+
+  .rebuilt {
+    display: contents;
   }
 
   .first-error {

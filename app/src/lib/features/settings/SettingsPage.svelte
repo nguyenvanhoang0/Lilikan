@@ -46,6 +46,7 @@
   import type { ScopeRow } from "./scope-rows";
   import StateMark from "./StateMark.svelte";
   import VaultList from "./VaultList.svelte";
+  import type { VaultRegistryItem } from "../../types/gen/VaultRegistryItem";
   import type { VaultListSource } from "./vault-list";
   import { parentFolder } from "./vault-path";
 
@@ -67,6 +68,8 @@
     returnLabel: string;
     onreturn: () => void;
     onopen: (folder: string) => void;
+    // Mở một kho trong danh sách trên máy.
+    onopenlisted: (item: VaultRegistryItem) => void;
     // Mọi bản sao lưu ở nơi lưu đều hỏng: tìm ở thư mục khác, giữ nơi đặt kho mới đã chọn (phiếu P-F88, ca 1).
     onrescan: (place: string | null) => void;
     // Các kho trên máy và lối mở kho khác (phiếu P-G43).
@@ -100,6 +103,7 @@
     returnLabel,
     onreturn,
     onopen,
+    onopenlisted,
     onrescan,
     vaults,
     onexport,

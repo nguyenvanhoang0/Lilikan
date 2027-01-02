@@ -59,6 +59,7 @@
     provideVaultDamage,
   } from "../lib/features/settings/vault-damage.svelte";
   import type { VaultRegistryItem } from "../lib/types/gen/VaultRegistryItem";
+  import type { VaultRegistryListRes } from "../lib/types/gen/VaultRegistryListRes";
   import type { VaultRegistrySetPrimaryReq } from "../lib/types/gen/VaultRegistrySetPrimaryReq";
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
   import type {
@@ -741,6 +742,15 @@
   type StudioRoute = Extract<Route, { page: "studio" }>;
   let lastStudio = $state<StudioRoute | null>(null);
 
+  // Truyện của khung đang dùng trong Soạn thảo, và của lần ở Soạn thảo gần nhất (phiếu P-C47).
+  let studioStory = $state<StoryId | null | undefined>(undefined);
+  let lastStudioStory = $state<StoryId | null>(null);
+
+  function studioStoryKnown(story: StoryId | null | undefined) {
+    studioStory = story;
+    if (story !== undefined) lastStudioStory = story;
+  }
+
   function visitStudio(place: StudioRoute) {
     lastStudio = place;
     writingPlace.visit(place.target);
@@ -1310,6 +1320,46 @@
     return at.params.get("story") ?? "";
   }
 
+  // Truyện mà phần sửa ở màn đang mở thuộc về; `null` là màn chung, `undefined` là chưa biết. Trang hồ sơ, Timeline
+  // không ghi Truyện trong địa chỉ nên theo nơi đã mở trang đó.
+  const screenStory = $derived.by((): StoryId | null | undefined => {
+    if (phase !== "ready") return undefined;
+    if (route.page === "studio") return studioStory;
+    const shown = [route, ...trail].find(
+      (at) =>
+        at.page !== "feature" ||
+        at.params.has("story") ||
+        findFeatureView(at.id)?.place !== "page",
+    );
+    if (shown === undefined) return null;
+    if (shown.page === "studio") return lastStudioStory;
+    return (storyOf(shown) || null) as StoryId | null;
+  });
+  let reportedStory: StoryId | null | undefined;
+
+  // Lõi chỉ biết kho vừa đổi, không biết Truyện nào; màn đang mở nói hộ cho lượt tự sao lưu kế (phiếu P-C47).
+  $effect(() => {
+    if (phase !== "ready") {
+      reportedStory = undefined;
+      return;
+    }
+    const story = screenStory;
+    // Đổi trang trong cùng Truyện cũng xét lại, để lượt báo lỗi có lần gửi sau.
+    void route;
+    if (story === undefined || story === reportedStory) return;
+    reportedStory = story;
+    commands
+      .vaultBackupAuto({
+        op_id: newOpId(),
+        trigger: "screen_changed",
+        ...(story === null ? {} : { scope: { story_id: story } }),
+      })
+      .catch(() => {
+        // Lõi còn nhớ Truyện trước: lần đổi trang kế, kể cả trong cùng Truyện, phải báo lại.
+        if (reportedStory === story) reportedStory = undefined;
+      });
+  });
+
   // Chốt từ đang ghép (Telex, VNI) và chờ editor báo nội dung, để cổng kết phiên lưu cả từ đó (MHT-12).
   async function commitWord() {
     const focused = globalThis.document.activeElement;
@@ -1717,12 +1767,16 @@
   ) {
     let targets: VaultLastGetRes | null = null;
     let lookupError: unknown = null;
+    let rebuilt: VaultRegistryListRes | null = null;
     try {
       targets = await commands.vaultLastGet({});
+      // Chỉ đọc số Chương của từng kho khi sổ vừa dựng lại, nên kho chưa từng mở thì mới phải hỏi.
+      if (targets.last_opened === null) rebuilt = await readRebuiltVaults();
     } catch (received) {
       lookupError = received;
     }
     if (activeVaultAction !== action) return;
+    rebuiltVaults = rebuilt;
     vaultTargets = targets;
     vaultLookupError = lookupError;
     // Nếu IPC trả sổ hợp lệ mà thiếu đích đang bị giữ, hiện lỗi mở kho chung như trước.
@@ -1734,6 +1788,19 @@
     const firstVault =
       lastOpen?.request.vault_folder === null && targets?.last_opened === null;
     phase = shown === "failed" && firstVault ? "closed" : shown;
+  }
+
+  // Sổ kho bị mất và vừa dựng lại từ các bản làm việc còn đọc được (phiếu P-C47); rỗng khi sổ còn nguyên.
+  let rebuiltVaults = $state.raw<VaultRegistryListRes | null>(null);
+
+  async function readRebuiltVaults() {
+    try {
+      const listed = await commands.vaultRegistryList({});
+      return listed.rebuilt ? listed : null;
+    } catch {
+      // Màn vẫn còn các lối mở kho khác.
+      return null;
+    }
   }
 
   async function continueStartup() {
@@ -1960,6 +2027,18 @@
 
   function openFolder(folder: string) {
     void start({ op_id: newOpId(), vault_folder: folder }, "library");
+  }
+
+  // Hai bản làm việc cùng trỏ một thư mục thì phải nói rõ bản nào (phiếu P-C47).
+  function openListed({ vault_folder, workspace }: VaultRegistryItem) {
+    return start(
+      {
+        op_id: newOpId(),
+        vault_folder,
+        ...(workspace === null ? {} : { workspace }),
+      },
+      "library",
+    );
   }
 
   // Mở kho vừa phục hồi, rồi ghi nơi sao lưu tác giả vừa chọn cho nó.
@@ -2316,7 +2395,11 @@
               unfinishedFolder={vaultTargets?.last_attempt?.vault_folder ??
                 null}
               neverOpened={vaultTargets !== null &&
-                vaultTargets.last_opened === null}
+                vaultTargets.last_opened === null &&
+                rebuiltVaults === null}
+              rebuilt={rebuiltVaults?.vaults ?? null}
+              unreadable={rebuiltVaults?.unreadable_count ?? 0}
+              openListed={(item: VaultRegistryItem) => void openListed(item)}
               open={() => chooseVaultFolder("open")}
               create={() => chooseVaultFolder("create")}
               restore={settingsBackup && (() => chooseVaultFolder("restore"))}
@@ -2464,6 +2547,7 @@
           returnLabel={settingsReturnLabel}
           onreturn={() => navigate(settingsReturn)}
           onopen={openFolder}
+          onopenlisted={openListed}
           onrescan={(place: string | null) => {
             restorePlace = place;
             void chooseOtherFolder("restore", "library");
@@ -2851,6 +2935,7 @@
         preferences.change({ ...appearance, frameGap })}
       onmain={followMain}
       onplace={reportPlace}
+      onstory={studioStoryKnown}
       onopenview={(id: string, params = new URLSearchParams()) =>
         navigate({ page: "feature", id, params })}
       {commands}

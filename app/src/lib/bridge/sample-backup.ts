@@ -22,6 +22,7 @@ import type { VaultRegistrySetPrimaryRes } from "../types/gen/VaultRegistrySetPr
 import type { VaultWorkspaceCheckRes } from "../types/gen/VaultWorkspaceCheckRes";
 import { ERROR_RETRY } from "../types/gen/codes";
 import { PARAMS } from "../types/gen/params";
+import { REGISTRY_STATES, type SampleRegistryState } from "./sample-registry";
 
 const SAMPLE_VAULT_ID = "00000000-0000-4000-8000-0000000000a1";
 export const INITIAL_VAULT = "D:\\Viết\\Kho Lilikan";
@@ -45,6 +46,8 @@ export interface BackupSampleOptions {
   later?: "taken" | "damaged";
   // Kho mở chỉ đọc: từ chối ghi thiết lập và sao lưu như lõi; phục hồi vẫn được vì tạo kho mới.
   readOnly?: boolean;
+  // Sổ kho vừa bị mất (P-C47).
+  registry?: SampleRegistryState;
   // Bản làm việc của kho lần trước đã hỏng hoặc đang bị giữ (P-G11).
   // «chapter»: kho vẫn mở được, đọc Chương mới báo hỏng.
   workspace?: "damaged" | "busy" | "chapter";
@@ -76,6 +79,7 @@ export function backupSampleOptions(
   const workspace = params.get("backup-workspace");
   const vault = params.get("backup-vault");
   const later = params.get("backup-later");
+  const registry = params.get("backup-registry");
   return {
     generations:
       count !== null && /^\d$/.test(count)
@@ -93,6 +97,7 @@ export function backupSampleOptions(
     found: FOUND_KINDS.find((kind) => kind === found),
     later: LATER_KINDS.find((kind) => kind === later),
     readOnly: params.get("vault") === "read-only",
+    registry: REGISTRY_STATES.find((state) => state === registry),
     workspace: WORKSPACES.find((kind) => kind === workspace),
   };
 }
@@ -766,6 +771,9 @@ export function sampleBackup(
           copy_of: copy,
           primary_folder: primaryOf(folder),
           last_written_utc_ms: written ?? null,
+          workspace: null,
+          last_modified_utc_ms: null,
+          chapter_count: null,
         })),
     // Lõi chỉ ghi lượt đầu của phiên và lúc đóng kho; kho mẫu ghi mọi lượt.
     markWritten() {

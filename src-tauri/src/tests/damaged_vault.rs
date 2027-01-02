@@ -16,6 +16,8 @@ use super::{
     vault_discovery::{back_up, open, restore, story_count},
 };
 
+mod lost_registry;
+
 /// Kho «Truyện của tôi» có một Truyện trong bản sao lưu và một Truyện viết sau đó.
 struct Desk {
     root: TempDir,

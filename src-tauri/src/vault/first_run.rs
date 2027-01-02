@@ -34,7 +34,10 @@ impl Registry {
     pub(super) fn startup_entry(&self) -> Option<RegistryEntry> {
         self.most_recent()
             .or_else(|| match self.file.vaults.as_slice() {
-                [only] if self.has_only_vaults() => Some(only.clone()),
+                // Còn bản làm việc không đọc được thì kho duy nhất này có thể không phải kho đang viết.
+                [only] if self.has_only_vaults() && self.unreadable.is_empty() => {
+                    Some(only.clone())
+                }
                 _ => None,
             })
     }
