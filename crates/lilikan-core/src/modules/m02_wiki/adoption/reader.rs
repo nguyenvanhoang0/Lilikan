@@ -20,7 +20,7 @@ use crate::{
     modules::m02_wiki::PROFILE_KIND,
 };
 
-/// Mọi lượt đưa vào của lô ý, xếp theo ý, giờ đưa vào rồi ID lượt. Không xét công tắc Wiki.
+/// Mọi lượt đưa vào còn hiệu lực của lô ý, xếp theo ý, giờ đưa vào rồi ID lượt. Không xét công tắc Wiki.
 /// Lô rỗng, quá 500 ID hoặc lẫn hai phạm vi trả `input.invalid`; ID không phải ý được bỏ qua.
 pub(in crate::modules::m02_wiki) fn read_idea_adoptions(
     conn: &Connection,
@@ -50,7 +50,7 @@ pub(in crate::modules::m02_wiki) fn read_idea_adoptions(
         "SELECT a.idea_id, a.adoption_id, a.profile_id, a.adopted_utc_ms, a.source_anchor_id
          FROM wiki_adoptions a JOIN objects o ON o.object_id = a.idea_id AND o.kind = a.idea_kind
          WHERE a.idea_id IN (SELECT unhex(value) FROM json_each(?1)) AND a.idea_kind = ?2
-           AND o.lifecycle <> 'purged_stub'
+           AND a.removed_utc_ms IS NULL AND o.lifecycle <> 'purged_stub'
          ORDER BY a.idea_id, a.adopted_utc_ms, a.adoption_id",
     )?;
     let rows = query.query_map(params![ids, IDEA_KIND], |row| {

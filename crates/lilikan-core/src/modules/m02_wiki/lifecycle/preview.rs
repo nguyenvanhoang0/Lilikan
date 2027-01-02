@@ -178,7 +178,8 @@ pub(in crate::modules::m02_wiki) fn has_incoming_uses(
 ) -> Result<bool, AppError> {
     let kept_here: bool = tx.query_row(
         "SELECT EXISTS (SELECT 1 FROM wiki_redirects WHERE to_profile_id = ?1)
-             OR EXISTS (SELECT 1 FROM wiki_adoptions WHERE profile_id = ?1)",
+             OR EXISTS (SELECT 1 FROM wiki_adoptions
+                        WHERE profile_id = ?1 AND removed_utc_ms IS NULL)",
         [profile.as_bytes()],
         |row| row.get(0),
     )?;

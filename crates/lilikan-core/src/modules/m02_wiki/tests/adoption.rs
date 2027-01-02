@@ -45,6 +45,8 @@ use crate::{
     },
 };
 
+mod removal;
+
 const QUOTE: &str = "Ông Sáu giấu thư vì sợ Hạnh bỏ đi";
 const BODY: &str = "Mưa. Ông Sáu giấu thư vì sợ Hạnh bỏ đi. Hết.";
 const NOW: i64 = 100;

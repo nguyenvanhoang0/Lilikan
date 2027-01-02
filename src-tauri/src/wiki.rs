@@ -398,6 +398,22 @@ pub(crate) fn wiki_idea_adoption_list(
 }
 
 #[tauri::command]
+pub(crate) fn wiki_idea_adoption_remove(
+    state: State<'_, AppState>,
+    req: commands::WikiIdeaAdoptionRemoveReq,
+) -> Result<commands::WikiIdeaAdoptionRemoveRes, AppError> {
+    commands::wiki_idea_adoption_remove(&state.session()?.vault, &req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_idea_adoption_restore(
+    state: State<'_, AppState>,
+    req: commands::WikiIdeaAdoptionRestoreReq,
+) -> Result<commands::WikiIdeaAdoptionRestoreRes, AppError> {
+    commands::wiki_idea_adoption_restore(&state.session()?.vault, &req, utc_now_ms()?)
+}
+
+#[tauri::command]
 pub(crate) fn wiki_merge_preview(
     state: State<'_, AppState>,
     req: commands::WikiMergePreviewReq,

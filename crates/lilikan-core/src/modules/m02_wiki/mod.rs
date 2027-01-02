@@ -43,8 +43,8 @@ mod wiki_reader;
 mod tests;
 
 pub use adoption::{
-    AdoptIdea, AdoptedField, AdoptedIdea, AdoptionSource, AdoptionTarget, FieldMode, IdeaPart,
-    SeenDoc, adopt_idea,
+    AdoptIdea, AdoptedField, AdoptedIdea, AdoptionRef, AdoptionSource, AdoptionTarget, FieldMode,
+    IdeaPart, SeenDoc, adopt_idea, remove_adoption, restore_adoption,
 };
 pub use anchor_save::WikiAnchorSave;
 pub use catalog::{Gender, profile_gender};

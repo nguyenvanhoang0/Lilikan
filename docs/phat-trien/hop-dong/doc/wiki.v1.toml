@@ -54,13 +54,13 @@ nguon = [
 [phuong_thuc.idea_adoptions]
 mo_ta = """
 Mọi lượt đã đưa một lô ý vào Wiki, xếp theo idea_id, adopted_utc_ms rồi adoption_id. Mỗi lô một phạm vi; lẫn hai phạm vi trả input.invalid. ID không phải ý được bỏ qua.
-profile_id đi theo chuyển hướng gộp; hồ sơ đã xóa vĩnh viễn thì bỏ lượt đó, hồ sơ đã Lưu trữ thì giữ. Không xét công tắc Wiki.
+profile_id đi theo chuyển hướng gộp; hồ sơ đã xóa vĩnh viễn thì bỏ lượt đó, hồ sơ đã Lưu trữ thì giữ. Lượt tác giả đã gỡ thì bỏ. Không xét công tắc Wiki.
 anchor trống là cả ý. Neo mất chỗ có attachment lost và span trống; các trạng thái khác có span là vùng chữ hiện hành trên bản văn nội dung của ý.
 """
 tham_so = { idea_ids = "Id[] (1–500)" }
 ket_qua = "IdeaAdoption[]"
 nguon = [
-    "wiki_adoptions.adoption_id", "wiki_adoptions.idea_id", "wiki_adoptions.profile_id", "wiki_adoptions.adopted_utc_ms", "wiki_adoptions.source_anchor_id",
+    "wiki_adoptions.adoption_id", "wiki_adoptions.idea_id", "wiki_adoptions.profile_id", "wiki_adoptions.adopted_utc_ms", "wiki_adoptions.source_anchor_id", "wiki_adoptions.removed_utc_ms",
     "text_anchors.anchor_id", "text_anchors.current_binding_no",
     "anchor_revisions.revision_id", "anchor_revisions.start_paragraph_id", "anchor_revisions.start_offset",
     "anchor_revisions.end_paragraph_id", "anchor_revisions.end_offset", "anchor_revisions.attachment_code",

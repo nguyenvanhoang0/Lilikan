@@ -119,6 +119,8 @@ import {
   trTermStatusSet,
   wikiProfileFind,
   wikiCitationList,
+  wikiIdeaAdoptionRemove,
+  wikiIdeaAdoptionRestore,
   wikiProfileGet,
   wikiProfileList,
   wikiTagList,
@@ -384,6 +386,8 @@ export interface WritingCommands {
   readonly cfgToolsChange: typeof cfgToolsChange;
   readonly cfgToolsGet: typeof cfgToolsGet;
   readonly wikiCitationList: typeof wikiCitationList;
+  readonly wikiIdeaAdoptionRemove: typeof wikiIdeaAdoptionRemove;
+  readonly wikiIdeaAdoptionRestore: typeof wikiIdeaAdoptionRestore;
   readonly wikiProfileGet: typeof wikiProfileGet;
   readonly wikiProfileList: typeof wikiProfileList;
   readonly wikiTagList: typeof wikiTagList;
@@ -575,6 +579,8 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   cfgToolsChange,
   cfgToolsGet,
   wikiCitationList,
+  wikiIdeaAdoptionRemove,
+  wikiIdeaAdoptionRestore,
   wikiProfileGet,
   wikiProfileList,
   wikiTagList,

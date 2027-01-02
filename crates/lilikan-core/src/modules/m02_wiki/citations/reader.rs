@@ -210,7 +210,8 @@ fn read_ideas(conn: &Connection, profile: Uuid) -> Result<Vec<CitedIdea>, AppErr
                  WHERE a.anchor_id = w.source_anchor_id)
          FROM origins JOIN wiki_adoptions w ON w.profile_id = origins.id
          JOIN objects o ON o.object_id = w.idea_id AND o.kind = w.idea_kind
-         WHERE o.presence = 'present' AND o.lifecycle <> 'purged_stub'
+         WHERE w.removed_utc_ms IS NULL AND o.presence = 'present'
+           AND o.lifecycle <> 'purged_stub'
          ORDER BY w.adopted_utc_ms, w.adoption_id"
     ))?;
     let rows = statement.query_map([profile.as_bytes()], |row| {

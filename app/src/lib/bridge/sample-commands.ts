@@ -149,6 +149,10 @@ import {
 } from "./sample-story-settings";
 import { FIRST_CHAPTER_KEY } from "./story-settings";
 import { sampleWiki, type SampleWikiShare } from "./sample-wiki";
+import {
+  sampleWikiAdoptions,
+  type SampleRemovedIdea,
+} from "./sample-wiki-adoptions";
 import type { SampleFieldBook } from "./sample-wiki-fields";
 import type { SampleWikiMerge, SampleWikiUses } from "./sample-wiki-merge";
 import type { SampleTakeOver } from "./sample-wiki-take-over";
@@ -227,6 +231,7 @@ interface SampleState {
   wikiFields?: Record<string, SampleFieldBook>;
   // Nguồn theo ID hồ sơ (P-K20).
   wikiSources?: Record<string, WikiCitationListRes>;
+  wikiRemovedIdeas?: SampleRemovedIdea[];
   wikiUses?: SampleWikiUses;
   wikiMerges?: SampleWikiMerge[];
   wikiTakeOvers?: SampleTakeOver[];
@@ -3323,6 +3328,13 @@ export function sampleCommands(
           : (wiki.get(profile_id) ?? fail("notfound.object")).id;
         return state.wikiSources?.[id] ?? { texts: [], ideas: [] };
       }),
+    ...sampleWikiAdoptions({
+      state,
+      wikiOff: options.wikiOff === true,
+      profile: wiki.get,
+      write: writeOnce,
+      fail,
+    }),
     wikiMergeList: (req) =>
       options.terms
         ? libraryRead(() => ({ items: [] }))

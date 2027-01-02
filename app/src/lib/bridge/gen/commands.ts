@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 3d8374b68174b7307edd3ff0a10f5b87092c2c20e2273749bcc0b09cf129e41f
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 fc39b26a356ffb0977ec16d6c93e205a347ca0e36e85663760e848eb9ed30802
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 import { invoke } from "@tauri-apps/api/core";
@@ -715,6 +715,10 @@ type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderShowReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderShowRes = unknown; // Chờ ts-rs sinh kiểu.
+type WikiIdeaAdoptionRemoveReq = unknown; // Chờ ts-rs sinh kiểu.
+type WikiIdeaAdoptionRemoveRes = unknown; // Chờ ts-rs sinh kiểu.
+type WikiIdeaAdoptionRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
+type WikiIdeaAdoptionRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
 
 function isFieldError(field: unknown): field is FieldError {
   return (
@@ -2039,6 +2043,14 @@ export function wikiIdeaAdopt(req: WikiIdeaAdoptReq): Promise<WikiIdeaAdoptRes> 
 
 export function wikiIdeaAdoptionList(req: WikiIdeaAdoptionListReq): Promise<WikiIdeaAdoptionListRes> {
   return invoke<WikiIdeaAdoptionListRes>("wiki_idea_adoption_list", { req }).catch(throwAppError);
+}
+
+export function wikiIdeaAdoptionRemove(req: WikiIdeaAdoptionRemoveReq): Promise<WikiIdeaAdoptionRemoveRes> {
+  return invoke<WikiIdeaAdoptionRemoveRes>("wiki_idea_adoption_remove", { req }).catch(throwAppError);
+}
+
+export function wikiIdeaAdoptionRestore(req: WikiIdeaAdoptionRestoreReq): Promise<WikiIdeaAdoptionRestoreRes> {
+  return invoke<WikiIdeaAdoptionRestoreRes>("wiki_idea_adoption_restore", { req }).catch(throwAppError);
 }
 
 export function wikiMergeList(req: WikiMergeListReq): Promise<WikiMergeListRes> {
