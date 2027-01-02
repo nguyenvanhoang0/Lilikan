@@ -110,7 +110,7 @@ pub(super) fn compare(
             |_, _| false,
             Some(&mut settled_modules),
         )?;
-        let groups = plan.compare_child_groups(
+        let mut groups = plan.compare_child_groups(
             db,
             &mut probe,
             source,
@@ -118,6 +118,12 @@ pub(super) fn compare(
             |_| None,
             Some((&mut settled_groups, &mut blocked_children)),
         )?;
+        for parent in plan.extra_children(db, source, restore)? {
+            groups.insert(parent, false);
+            // Giữ đầu Doc không làm con thừa ở máy biến mất.
+            settled_groups.remove(&parent);
+            settled_modules.remove(&parent.1);
+        }
         for item in &mut matches {
             if item.local_state == Some(ImportLocalState::Present)
                 && plan.module_comparison(item.id) == Some(super::ImportComparison::Different)

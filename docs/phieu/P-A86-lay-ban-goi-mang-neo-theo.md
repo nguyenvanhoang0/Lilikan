@@ -13,14 +13,14 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1342–1385 | 1342–1385 | 118 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 125–232 | 125–232 | 625 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 152–169 | 152–169 | 122 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1342–1385 | 1342–1385 | 127 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 125–232 | 125–232 | 626 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 152–169 | 152–169 | 123 |
 | 4 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 63–201 | 63–201 | 417 |
 | 5 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 33–63 | 33–63 | 169 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 680–745 | 680–745 | 211 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 240–300 | 240–300 | 168 |
-| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/resume.rs` | dòng 140–182 | 140–182 | 145 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 680–745 | 680–745 | 216 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 240–300 | 240–300 | 165 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/resume.rs` | dòng 140–182 | 140–182 | 156 |
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot/document_records.rs` | dòng 45–103 | 45–103 | 315 |
 | 10 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 109–583 | 109–583 | 1.433 |
 | 11 | `src-tauri/src/import_export.rs` | dòng 335–385 | 335–385 | 166 |

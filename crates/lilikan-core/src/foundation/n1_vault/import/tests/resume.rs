@@ -1014,3 +1014,70 @@ fn preview_unknown_module() {
     assert_eq!(p.unsupported_codecs, [links.name]);
     assert_eq!((p.new_count, p.same_count, p.items.len()), (0, 1, 0));
 }
+
+// Nghiệm thu P-G46: ca 3, hồi quy, xanh trên mã cũ. Biên nhận nói đã lấy mà kho không có lần ghi nào.
+// Ca 6: chạy tiếp sau khi ngắt vẫn trả đúng Truyện đích, kể cả khi đích là bản sao.
+#[test]
+fn a_resumed_import_names_its_target_but_never_trusts_an_unwritten_receipt() {
+    for copied in [false, true] {
+        let source = Fixture::new();
+        let (path, links) = package(&source);
+        let codecs = readers(&links);
+        let story = source.vault().read(DbFile::Workspace, |db| {
+            Ok(db
+                .query_row("SELECT story_id FROM stories", [], |row| row.get(0))
+                .map(Uuid::from_bytes)?)
+        });
+        let story = story.unwrap();
+        let mut target = receiver();
+        let mark = target.workspace().1;
+        let job = Uuid::new_v4();
+        let request = ImportRequest {
+            decisions: copied
+                .then_some((story, ImportDecision::Copy))
+                .into_iter()
+                .collect(),
+            ..ImportRequest::default()
+        };
+        for (point, nth) in [
+            ("import.after_batch_commit", 1),
+            ("import.after_final_commit", 1),
+        ] {
+            let stops = [(point, NonZeroUsize::new(nth).unwrap())];
+            let (result, _) =
+                with_breakpoints(&stops, || receive(&target, &path, job, &codecs, &request))
+                    .unwrap();
+            assert!(is_breakpoint(&result.unwrap_err(), point));
+            reopen(&mut target);
+        }
+        let committed = target.workspace().1;
+        let set_mark = |mark| {
+            target
+                .vault()
+                .write(DbFile::Workspace, |tx| {
+                    tx.execute("UPDATE workspace_marks SET commit_seq=?1", [mark])?;
+                    Ok(())
+                })
+                .unwrap();
+        };
+        set_mark(mark);
+        assert_eq!(
+            receive(&target, &path, job, &codecs, &request)
+                .unwrap_err()
+                .code,
+            "db.integrity"
+        );
+        set_mark(committed);
+        let stored = target.vault().read(DbFile::Workspace, |db| {
+            Ok(db
+                .query_row("SELECT story_id FROM stories", [], |row| row.get(0))
+                .map(Uuid::from_bytes)?)
+        });
+        let stored = stored.unwrap();
+        assert_eq!(stored != story, copied);
+        for _ in 0..2 {
+            let replay = receive(&target, &path, job, &codecs, &request).unwrap();
+            assert_eq!(replay.target_scope_id, Some(stored));
+        }
+    }
+}

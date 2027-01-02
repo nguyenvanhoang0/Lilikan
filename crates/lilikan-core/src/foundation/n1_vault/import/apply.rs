@@ -59,10 +59,12 @@ use crate::{
 mod assets;
 mod children;
 mod choices;
+mod leftovers;
 mod modules;
 mod receipts;
 
 use children::{ChildResults, ParentEffects};
+use leftovers::Leftovers;
 pub(super) use receipts::accepted_items;
 use receipts::{
     CommittedItems, IDENTITY_CONFLICT, UNRESOLVED, committed_items, complete, receipt_item,
@@ -89,6 +91,8 @@ pub struct ImportRequest {
 #[derive(Debug)]
 pub struct ImportResult {
     pub scope: PackageScope,
+    /// Truyện hay phạm vi đích đã nhận gói, kể cả bản sao vừa tạo. Trống với gói cả Thư viện.
+    pub target_scope_id: Option<Uuid>,
     pub unsupported_codecs: Vec<String>,
     pub status: JobStatus,
     /// Giới hạn thứ tự nếu lượt này đã đọc lịch sử v2 cũ.
@@ -126,9 +130,10 @@ pub fn vault_import_with_cancel(
     let has_job = previous.is_some();
     if let Some(status) = previous.filter(|status| status.phase == JobPhase::Done) {
         let unsupported_codecs = completed_codec_names(&status)?;
-        proof.finish(vault, &staged, &status, &clock)?;
+        let target_scope_id = proof.finish(vault, &staged, &status, &clock)?;
         return Ok(ImportResult {
             scope,
+            target_scope_id,
             unsupported_codecs,
             status,
             diagnostic: staged
@@ -190,9 +195,13 @@ pub fn vault_import_with_cancel(
         module_ledger: BTreeMap::new(),
         purged_in_package,
         undone_kit_targets: BTreeSet::new(),
+        extra_parents: BTreeSet::new(),
+        undecided_extras: BTreeSet::new(),
+        leftovers: Leftovers::default(),
     };
     let mut batches = source.module_records.iter();
     let mut first = true;
+    let mut trimmed = false;
     let mut linked = false;
     let mut foreign_records = Some(foreign_records);
     let status = vault.run_job(staged.job_id, cancel, |tx, _| {
@@ -305,6 +314,19 @@ pub fn vault_import_with_cancel(
                 }
                 import.reusable_child_groups.insert(parent);
             }
+            for parent in plan.extra_children(tx, rows, codecs)? {
+                match plan.parent_decision(parent) {
+                    Some(ImportDecision::TakeIncoming) => {
+                        plan.watch_parent(parent);
+                        import.extra_parents.insert(parent);
+                    }
+                    Some(_) => {}
+                    // Kho đổi sau khi xem trước: giữ con ở máy và kể lại, không chặn cả gói.
+                    None => {
+                        import.undecided_extras.insert(parent);
+                    }
+                }
+            }
             plan.check_incoming(tx, rows, codecs)?;
             import.check_choices(tx, &plan, codecs)?;
             import.changed = import.committed.values().any(|item| item.changed());
@@ -315,6 +337,13 @@ pub fn vault_import_with_cancel(
         }
         for (name, records) in batches.by_ref() {
             count = import.module(tx, codecs, name, records, now)?;
+            if let Some(count) = NonZeroU32::new(count) {
+                return Ok(JobBatch::More(count));
+            }
+        }
+        if !trimmed {
+            trimmed = true;
+            count = import.drop_extras(tx, codecs, now)?;
             if let Some(count) = NonZeroU32::new(count) {
                 return Ok(JobBatch::More(count));
             }
@@ -345,6 +374,7 @@ pub fn vault_import_with_cancel(
                 .checked_add(item_count(records.len())?)
                 .ok_or_else(|| unreadable("Too many imported items"))?;
         }
+        let leftovers = import.leftover_items(tx, codecs)?;
         let report = complete(
             tx,
             &staged,
@@ -352,7 +382,7 @@ pub fn vault_import_with_cancel(
             import.scope_id,
             import.changed,
             now,
-            (&import.child_results, &import.parent_effects),
+            (&import.child_results, &import.parent_effects, &leftovers),
         )?;
         Ok(JobBatch::Done {
             item_count: count,
@@ -360,9 +390,10 @@ pub fn vault_import_with_cancel(
         })
     })?;
     crate::common::breakpoint::breakpoint!("import.after_final_commit");
-    proof.finish(vault, &staged, &status, &clock)?;
+    let target_scope_id = proof.finish(vault, &staged, &status, &clock)?;
     Ok(ImportResult {
         scope,
+        target_scope_id,
         unsupported_codecs,
         status,
         diagnostic: source.revision_order.diagnostic(),
@@ -411,6 +442,11 @@ struct ImportRun<'a> {
     module_ledger: BTreeMap<Uuid, &'a Value>,
     purged_in_package: BTreeSet<Uuid>,
     undone_kit_targets: BTreeSet<Uuid>,
+    /// Cha được Lấy mà máy có con còn gói thì không.
+    extra_parents: BTreeSet<parents::Parent>,
+    /// Như trên, mà tác giả chưa chọn.
+    undecided_extras: BTreeSet<parents::Parent>,
+    leftovers: Leftovers,
 }
 
 impl<'a> ImportRun<'a> {
@@ -535,6 +571,7 @@ impl<'a> ImportRun<'a> {
         if let Some(item) = self.committed.get(&key) {
             item.require_copy_target(target)?;
             Self::observe_head(&mut self.kept_docs, plan, original, &item.result);
+            self.leftovers.core(plan, original, &item.result);
             let effect = self.committed_effect(plan, original, &item.result);
             self.parent_effects.observe(plan, original, &key, effect);
             return Ok(None);
@@ -545,6 +582,7 @@ impl<'a> ImportRun<'a> {
                 _ => UNRESOLVED,
             };
             self.parent_effects.observe(plan, original, &key, result);
+            self.leftovers.core(plan, original, result);
             receipt_item(tx, self.staged.job_id, &key, result, None, Some(kind))?;
             return Ok(Some(false));
         }
@@ -894,6 +932,7 @@ impl<'a> ImportRun<'a> {
             _ => result,
         };
         self.parent_effects.observe(plan, original, &key, effect);
+        self.leftovers.core(plan, original, result);
         receipt_item(tx, self.staged.job_id, &key, result, target, Some(kind))?;
         Ok(Some(changed))
     }
@@ -940,7 +979,9 @@ impl<'a> ImportRun<'a> {
                 "kit_apply:{}",
                 json!({ "target_id": target_id, "target_kind": target_kind })
             );
-            if self.committed.contains_key(&key) {
+            if let Some(item) = self.committed.get(&key) {
+                self.leftovers
+                    .add(plan, target_id, target_kind, &item.result);
                 continue;
             }
             let result = match plan.config_owner_decision(target_kind, target_id) {
@@ -958,6 +999,7 @@ impl<'a> ImportRun<'a> {
                 Some(ImportDecision::KeepLocal) => "keep_local",
                 None => UNRESOLVED,
             };
+            self.leftovers.add(plan, target_id, target_kind, result);
             receipt_item(
                 tx,
                 self.staged.job_id,

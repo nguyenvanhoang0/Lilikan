@@ -9,18 +9,18 @@
 
 ## Mục lục đọc
 
-**8 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G76`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G76`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m06_prop/package/mod.rs` | dòng 1–120 | 1–120 | 391 |
-| 2 | `app/src/lib/features/transfer/import-source.ts` | dòng 100–308 | 100–308 | 771 |
+| 2 | `app/src/lib/features/transfer/import-source.ts` | dòng 95–193 | 95–193 | 361 |
 | 3 | `docs/phieu/P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md` | dòng 24–75 | 24–75 | 742 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/choices.rs` | dòng 40–135 | 40–135 | 316 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 575–655 | 575–655 | 247 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/choices.rs` | dòng 40–135 | 40–135 | 317 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 575–655 | 575–655 | 268 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/package/incoming.rs` | dòng 170–186 | 170–186 | 65 |
 | 7 | `crates/lilikan-core/src/modules/m10_tr/codec.rs` | dòng 60–195 | 60–195 | 415 |
-| 8 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 1–200 | 1–200 | 987 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 1–200 | 1–200 | 973 |
 
 ## Mục tiêu
 

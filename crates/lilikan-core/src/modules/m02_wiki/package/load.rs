@@ -328,8 +328,11 @@ fn load_merge(tx: &Transaction<'_>, merge: &Merge) -> Result<bool, AppError> {
             "Wiki merge requires both profile endpoints before loading",
         ));
     }
-    if let Some(existing) = read_merge(tx, log.id)? {
-        if !existing.same_merge(log) {
+    let existing = read_merge(tx, log.id)?;
+    // Lượt gộp đã có thì hiệu lực theo máy: máy đã hoàn tác thì không dựng lại chuyển hướng.
+    let active = existing.as_ref().unwrap_or(log).undone_utc_ms.is_none();
+    if let Some(existing) = existing {
+        if !existing.same_entry(log) {
             return Err(AppError::new("conflict.state")
                 .with_detail("Wiki merge already has different data"));
         }
@@ -349,7 +352,7 @@ fn load_merge(tx: &Transaction<'_>, merge: &Merge) -> Result<bool, AppError> {
             ],
         )?;
     }
-    if redirect_from_log(merge) && load_redirect(tx, log)? {
+    if active && redirect_from_log(merge) && load_redirect(tx, log)? {
         added += 1;
     }
     Ok(added != 0)
@@ -486,7 +489,7 @@ pub(super) fn local_value_ids(
         let scope = target(catalog.owner_scope_id);
         for field in &catalog.attribute_defs {
             for option in &field.options {
-                if let Some(id) =
+                if let fields::Local::Found(id) =
                     options.find_local(db, scope.as_bytes(), &field.attribute_code, option)?
                     && id != option.option_id
                 {
@@ -577,10 +580,16 @@ pub(super) fn verify(
                 same_entries && has_definitions(db, &catalog, context)?
             }
             Record::Merge(merge) => {
+                let redirected = !redirect_from_log(&merge) || has_redirect(db, &merge.log)?;
                 read_merge(db, merge.log.id)?.is_some_and(|local| {
-                    // Dựng kho mới giữ cả dấu «đã thay». Nhập thì dấu đó là của máy.
-                    local == merge.log || (context.is_some() && local.same_merge(&merge.log))
-                }) && (!redirect_from_log(&merge) || has_redirect(db, &merge.log)?)
+                    // Dựng kho mới giữ cả dấu «đã thay». Nhập thì dấu đó và việc hoàn tác là của máy.
+                    if context.is_some() {
+                        local.same_entry(&merge.log)
+                            && (redirected || local.undone_utc_ms.is_some())
+                    } else {
+                        local == merge.log && redirected
+                    }
+                })
             }
             Record::Link(link) => link.is_stored(db)?,
             Record::Adoption(adoption) => adoption.is_stored(db)?,
@@ -611,6 +620,19 @@ pub(super) fn is_stored(db: &Connection, value: &Value) -> Result<bool, AppError
         // N1 chỉ so bản ghi có đối tượng ở sổ. Danh mục và nhật ký gộp luôn nạp thêm cái thiếu.
         _ => Ok(false),
     }
+}
+
+/// Nhật ký gộp đã có ở máy chưa. Không xét việc hoàn tác, như bước nạp. Loại khác trả `None`.
+pub(super) fn merge_stored(db: &Connection, value: &Value) -> Result<Option<bool>, AppError> {
+    if value["kind"] != MERGE {
+        return Ok(None);
+    }
+    let Record::Merge(merge) = Record::decode(value)? else {
+        return Ok(None);
+    };
+    Ok(Some(
+        read_merge(db, merge.log.id)?.is_some_and(|local| local.same_entry(&merge.log)),
+    ))
 }
 
 /// Mức so một hồ sơ với kho.
@@ -694,8 +716,10 @@ fn verify_profile(db: &Connection, expected: &Profile, check: Check) -> Result<b
         && same_tags
         && stored_placements(db, scope.as_bytes(), expected)? == details.placements
         && fields::equivalent(
+            db,
+            scope.as_bytes(),
             &expected.attributes,
             &details.attributes,
             check == Check::Identical,
-        ))
+        )?)
 }

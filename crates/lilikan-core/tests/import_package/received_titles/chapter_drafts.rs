@@ -613,3 +613,46 @@ fn a_ready_mark_of_a_withheld_chapter_is_refused_before_any_write() {
         assert_eq!(m.home.number("SELECT count(*) FROM op_item_results"), 0);
     }
 }
+
+// P-G46 ca 7: chưa chọn thì cả Chương bị giữ lại là một mục trong biên nhận, không kể từng bản ghi. Kho chưa có
+// Chương nên không có tên ở máy; màn dùng tên lúc xem trước.
+#[test]
+fn an_undecided_draft_is_one_leftover_chapter() {
+    for (text, archived) in [(true, false), (false, false), (true, true)] {
+        let d = Drafted::new(true, text);
+        if archived {
+            vault_archive(
+                &d.machines.laptop.vault,
+                &Editor::new(d.machines.laptop.vault.clone()),
+                VaultArchiveReq {
+                    op_id: OpId::new(),
+                    object_id: d.chapter,
+                    undo_of_op_id: None,
+                },
+                80,
+                &[],
+                &[],
+            )
+            .unwrap();
+        }
+        let package = d.machines.package();
+        let import = |decisions: &[(Uuid, &str)]| {
+            let status = d
+                .machines
+                .home
+                .import(&package, &CodecRegistry::default(), decisions, false)
+                .unwrap()
+                .status;
+            status.receipt.unwrap()["leftover_items"].clone()
+        };
+        assert_eq!(
+            import(&[]),
+            json!([{
+                "kind": "chapter", "id": d.chapter, "title": null, "chapter_no": null,
+                "story_title": null, "reason": "conflict.state",
+            }]),
+            "{text} {archived}"
+        );
+        assert_eq!(import(&[(d.chapter, KEEP)]), json!([]));
+    }
+}
