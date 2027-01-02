@@ -12,11 +12,8 @@
   import Button from "../../ui/basic/Button.svelte";
   import Switch from "../../ui/basic/Switch.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
-  import {
-    TIMED_OUT,
-    toAppError,
-    withDeadline,
-  } from "../../workspace/autosave";
+  import { TIMED_OUT, withDeadline } from "../../bridge/deadline";
+  import { toAppError } from "../../workspace/autosave";
 
   interface Props {
     // Hàng thiết lập của trang Dữ liệu: tên, mô tả, điều khiển.

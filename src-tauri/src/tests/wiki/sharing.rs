@@ -378,3 +378,19 @@ fn a_copy_with_a_translated_name_is_not_given_back() {
     a.call("tr_term_remove", remove);
     a.call("wiki_profile_take_over_undo", undo);
 }
+
+// Nghiệm thu P-F77 ca 8q: cùng tệp mẫu với cầu mẫu (`sample-wiki-sharing.test.js`) cho ba lệnh Dùng chung.
+#[test]
+fn the_sample_bridge_steps_answer_the_same_here() {
+    let (_root, a, library, s) = shared();
+    let file = serde_json::from_str(include_str!(
+        "../../../../app/tests/fixtures/p-f77/wiki-sharing-steps.json"
+    ))
+    .unwrap();
+    let mut ids = std::collections::HashMap::from([
+        ("@library".to_owned(), json!(library)),
+        ("@story".to_owned(), json!(s)),
+        ("@other".to_owned(), json!(story(&a))),
+    ]);
+    super::super::idea::draft_moves::play_steps(&a, &file, &mut ids);
+}

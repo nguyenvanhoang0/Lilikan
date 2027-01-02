@@ -11,7 +11,8 @@ import type { DocTarget } from "../../types/gen/DocTarget";
 import type { DocVersionInfo } from "../../types/gen/DocVersionInfo";
 import type { RevisionInfo } from "../../types/gen/RevisionInfo";
 import type { VerListRes } from "../../types/gen/VerListRes";
-import { TIMED_OUT, toAppError, withDeadline } from "../../workspace/autosave";
+import { answered, TIMED_OUT, withDeadline } from "../../bridge/deadline";
+import { toAppError } from "../../workspace/autosave";
 import { contentWords } from "./content-words";
 import {
   dayMonth,
@@ -30,7 +31,6 @@ import {
 } from "./version-book";
 import { newOpId } from "../../bridge/commands";
 import {
-  answered,
   VersionWriter,
   type VersionAction,
   type VersionWriteHost,
@@ -207,7 +207,7 @@ export class LiveVersions {
     const send = async (): Promise<boolean> => {
       this.failure = null;
       try {
-        await answered(this.#host.commands.verRename(req));
+        await answered("verRename", this.#host.commands.verRename(req));
         onrenamed?.();
         return true;
       } catch (reason) {

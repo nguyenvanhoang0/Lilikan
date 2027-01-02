@@ -1090,6 +1090,7 @@ export function sampleCommands(
       volume_title: volume?.title ?? null,
       chapter_id: chapter.chapter_id,
       title: chapter.title,
+      chapter_no: chapter.archived ? null : chapter.chapter_no,
       ...(chapter.archived || doc.archived ? { archived: true } : {}),
     };
   }

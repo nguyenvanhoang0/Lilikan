@@ -2,6 +2,7 @@
 // của trường. Không gắn với màn nào, vì Hoàn tác trong thông báo còn bấm được khi đã rời trang.
 import { SvelteMap } from "svelte/reactivity";
 import type { AppCommands } from "../../bridge/app-commands";
+import { answered } from "../../bridge/deadline";
 import { PendingOp } from "../../bridge/pending-op";
 import { t } from "../../i18n/translate";
 import { showToast } from "../../shell/toast";
@@ -143,7 +144,8 @@ export class EditSession {
   }
 
   async #load(): Promise<void> {
-    this.#adopt(await this.#commands.wikiProfileGet({ profile_id: this.id }));
+    const read = this.#commands.wikiProfileGet({ profile_id: this.id });
+    this.#adopt(await answered("wikiProfileGet", read));
   }
 
   // Đã ghi xong mà chưa đọc lại được: giữ phần đang hiện và cho đọc lại.

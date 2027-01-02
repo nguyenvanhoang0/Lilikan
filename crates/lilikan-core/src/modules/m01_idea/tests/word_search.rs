@@ -362,3 +362,29 @@ fn sample_bridge_cases_hold_on_a_real_vault() {
         assert_eq!(found(&vault, story, text), expected, "{text}");
     }
 }
+
+// Nghiệm thu P-F77 ca 8b (hồi quy, xanh trên mã cũ từ khi tìm ý đi qua `search_objects`): lượt tìm đầu
+// gặp chỉ mục hỏng thì trả trống như khi thiếu chỉ mục, lượt sau đọc chỉ mục dựng lại.
+#[test]
+fn a_damaged_index_answers_like_a_missing_one() {
+    let (dir, vault, _, story) = fixture();
+    let index = bind(&vault);
+    let letter = create(&vault, story.0, None, LETTER);
+    catch_up(&index);
+    assert_eq!(found(&vault, story, "mái chèo"), [letter]);
+    drop(index);
+    drop(vault);
+    // Hỏng riêng phần dữ liệu FTS5: mở kho không thấy, lượt đọc đầu mới gặp.
+    let file = rusqlite::Connection::open(dir.0.join("workspace/index.sqlite3")).unwrap();
+    file.execute(
+        "UPDATE search_postings_data SET block = x'00' WHERE id > 10",
+        [],
+    )
+    .unwrap();
+    drop(file);
+    let vault = open(&dir);
+    assert!(found(&vault, story, "mái chèo").is_empty());
+    let index = bind(&vault);
+    catch_up(&index);
+    assert_eq!(found(&vault, story, "mái chèo"), [letter]);
+}

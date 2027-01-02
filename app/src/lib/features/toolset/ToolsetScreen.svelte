@@ -3,6 +3,7 @@
 <script lang="ts">
   import { onDestroy, onMount, tick, untrack } from "svelte";
   import { newOpId } from "../../bridge/commands";
+  import { answered } from "../../bridge/deadline";
   import { t } from "../../i18n/translate";
   import {
     dismissToast,
@@ -91,7 +92,10 @@
     const read = ++reads;
     const wanted = scope;
     const get = (at: ToolScope) =>
-      commands.cfgToolsGet({ target: targetOf(at, story?.id ?? null) });
+      answered(
+        "cfgToolsGet",
+        commands.cfgToolsGet({ target: targetOf(at, story?.id ?? null) }),
+      );
     try {
       const [tools, storyTools] = await Promise.all([
         get(wanted),
@@ -149,12 +153,15 @@
     const undo = async (): Promise<void> => {
       let message = t("toolset.toast.undone", { title });
       try {
-        await commands.cfgToolsChange({
-          op_id: undoId,
-          target,
-          stamp: null,
-          action: { kind: "undo", op_id: opId },
-        });
+        await answered(
+          "cfgToolsChange",
+          commands.cfgToolsChange({
+            op_id: undoId,
+            target,
+            stamp: null,
+            action: { kind: "undo", op_id: opId },
+          }),
+        );
       } catch (reason) {
         if (isUncertain(reason) || errorCode(reason) === "db.busy") {
           undoable = showToast({

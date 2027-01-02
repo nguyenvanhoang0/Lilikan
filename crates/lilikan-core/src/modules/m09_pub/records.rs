@@ -220,9 +220,9 @@ pub(super) fn insert_publication(
             batch_id.map(Uuid::into_bytes),
         ],
     )?;
-    if let Some(first) = revisions.first() {
+    if !revisions.is_empty() {
         write_revisions(tx, scope, publication_id, revisions)?;
-        confirm_latest_bound(tx, scope, owned, publication_id, *first, now)?;
+        confirm_latest_bound(tx, scope, owned, publication_id, now)?;
     }
     Ok(())
 }
@@ -272,7 +272,7 @@ pub(super) fn matches_recorded(
 }
 
 /// Bổ sung ít nhất một revision vào lần đăng chưa gắn bản, giữ ID và ngày đăng.
-/// Mốc đại diện khi gắn bản lấy từ Doc vai main đầu tiên trong thứ tự đã lưu. Doc chính đã đổi ngôn ngữ
+/// Mốc đại diện lấy từ Doc vai main đầu tiên trong thứ tự đã lưu, không có thì bản đầu. Doc chính đã đổi ngôn ngữ
 /// sau lần đăng vẫn gắn được, lần đăng giữ ngôn ngữ lúc ghi.
 /// ID thiếu trả `notfound.object`, đã gắn hoặc đã bỏ trả `conflict.state`, mốc sai trả `input.invalid`,
 /// tính năng tắt trả `module.off`.
@@ -324,10 +324,8 @@ pub fn bind_publication(
             "UPDATE pub_records SET unbound = 0 WHERE publication_id = ?1",
             [publication_id.as_bytes()],
         )?;
-        if let Some(main) = write_revisions(tx, scope, publication_id, revisions)? {
-            confirm_latest_bound(tx, scope, owned, publication_id, main, now)?;
-        }
-        Ok(())
+        write_revisions(tx, scope, publication_id, revisions)?;
+        confirm_latest_bound(tx, scope, owned, publication_id, now)
     })
 }
 
@@ -375,11 +373,10 @@ pub(super) fn write_revisions(
     scope: PublicationScope<'_>,
     publication_id: Uuid,
     revisions: &[PublishedRevision],
-) -> Result<Option<PublishedRevision>, AppError> {
+) -> Result<(), AppError> {
     let mut seen_docs = HashSet::new();
-    let mut first_main = None;
     let mut validate = tx.prepare(&format!(
-        "SELECT cd.role_code = 'main' FROM chapter_docs cd JOIN docs d ON d.doc_id = cd.doc_id
+        "SELECT 1 FROM chapter_docs cd JOIN docs d ON d.doc_id = cd.doc_id
          WHERE cd.context_id = ?1 AND {} AND cd.chapter_id = ?3 AND d.doc_id = ?4",
         in_language_sql("d.language_tag")
     ))?;
@@ -388,18 +385,13 @@ pub(super) fn write_revisions(
          VALUES (?1, ?2, ?3, ?4)",
     )?;
     for (position, revision) in (1_i64..).zip(revisions) {
-        let is_main: Option<bool> = validate
-            .query_row(
-                params![
-                    scope.context_id.to_bytes(),
-                    scope.language_tag,
-                    scope.chapter_id.to_bytes(),
-                    revision.doc_id.to_bytes()
-                ],
-                |row| row.get(0),
-            )
-            .optional()?;
-        if is_main.is_none()
+        let belongs = validate.exists(params![
+            scope.context_id.to_bytes(),
+            scope.language_tag,
+            scope.chapter_id.to_bytes(),
+            revision.doc_id.to_bytes()
+        ])?;
+        if !belongs
             || !seen_docs.insert(revision.doc_id)
             || find_visible_revision(tx, scope.context_id, revision.doc_id, revision.revision_id)?
                 .is_none()
@@ -410,9 +402,6 @@ pub(super) fn write_revisions(
                 "Expected one revision per document of the chapter and language",
             ));
         }
-        if is_main == Some(true) && first_main.is_none() {
-            first_main = Some(*revision);
-        }
         // Khóa ngoại của danh sách ghim cả các mốc ngoài mốc đại diện của N2.
         insert.execute(params![
             publication_id.as_bytes(),
@@ -421,5 +410,5 @@ pub(super) fn write_revisions(
             revision.revision_id.as_bytes()
         ])?;
     }
-    Ok(first_main)
+    Ok(())
 }

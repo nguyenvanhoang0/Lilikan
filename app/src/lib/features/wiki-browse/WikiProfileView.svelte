@@ -76,11 +76,14 @@
   const merger = $derived(read && new ProfileMerger(commands, read.profile));
 
   const story = $derived(beside?.story ?? null);
+  // Hai lượt hỏi công cụ có thể chạy chồng; chỉ lượt hỏi cuối được ghi.
+  let featureTurn = 0;
   // Hồ sơ Dùng chung đọc cạnh bài thì theo Truyện đang viết, mở thành trang thì theo Thư viện.
   async function readFeatures(
     { profile: { scope_id, shared } }: ReadProfile,
     valid: () => boolean,
   ) {
+    const turn = ++featureTurn;
     const target =
       shared && story !== null
         ? scopeOf(story, false)
@@ -93,7 +96,7 @@
         "wiki.time": false,
         "lang.term": true,
       }));
-    if (!valid()) return;
+    if (!valid() || turn !== featureTurn) return;
     wikiOff = !enabled["wiki.prof"];
     timed = enabled["wiki.time"];
     termsOn = enabled["lang.term"];

@@ -1,0 +1,92 @@
+[
+  {
+    "name": "200 letters",
+    "unit": "a",
+    "repeat": 200,
+    "fits": true
+  },
+  {
+    "name": "201 letters",
+    "unit": "a",
+    "repeat": 201,
+    "fits": false
+  },
+  {
+    "name": "200 decomposed Vietnamese letters",
+    "unit": "e\u0302\u0301",
+    "repeat": 200,
+    "fits": true
+  },
+  {
+    "name": "201 decomposed Vietnamese letters",
+    "unit": "e\u0302\u0301",
+    "repeat": 201,
+    "fits": false
+  },
+  {
+    "name": "200 joined emoji",
+    "unit": "\ud83d\udc69\u200d\ud83d\udc69\u200d\ud83d\udc67",
+    "repeat": 200,
+    "fits": true
+  },
+  {
+    "name": "201 joined emoji",
+    "unit": "\ud83d\udc69\u200d\ud83d\udc69\u200d\ud83d\udc67",
+    "repeat": 201,
+    "fits": false
+  },
+  {
+    "name": "200 flags",
+    "unit": "\ud83c\uddfb\ud83c\uddf3",
+    "repeat": 200,
+    "fits": true
+  },
+  {
+    "name": "line break U+000A",
+    "unit": "B\u1ebfn\nGi\u00f3",
+    "repeat": 1,
+    "fits": false
+  },
+  {
+    "name": "line break U+000D",
+    "unit": "B\u1ebfn\rGi\u00f3",
+    "repeat": 1,
+    "fits": false
+  },
+  {
+    "name": "line break U+000B",
+    "unit": "B\u1ebfn\u000bGi\u00f3",
+    "repeat": 1,
+    "fits": false
+  },
+  {
+    "name": "line break U+000C",
+    "unit": "B\u1ebfn\fGi\u00f3",
+    "repeat": 1,
+    "fits": false
+  },
+  {
+    "name": "line break U+0085",
+    "unit": "B\u1ebfn\u0085Gi\u00f3",
+    "repeat": 1,
+    "fits": false
+  },
+  {
+    "name": "line break U+2028",
+    "unit": "B\u1ebfn\u2028Gi\u00f3",
+    "repeat": 1,
+    "fits": false
+  },
+  {
+    "name": "line break U+2029",
+    "unit": "B\u1ebfn\u2029Gi\u00f3",
+    "repeat": 1,
+    "fits": false
+  },
+  {
+    "name": "a tab is not a line break",
+    "unit": "B\u1ebfn\tGi\u00f3",
+    "repeat": 1,
+    "fits": true
+  }
+]

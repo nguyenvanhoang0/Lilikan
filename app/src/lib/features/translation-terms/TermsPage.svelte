@@ -2,6 +2,7 @@
 <script lang="ts">
   import { onMount, tick, untrack } from "svelte";
   import { newOpId } from "../../bridge/commands";
+  import { answered } from "../../bridge/deadline";
   import { isAppError } from "../../bridge/gen/commands";
   import { t } from "../../i18n/translate";
   import {
@@ -10,7 +11,6 @@
     type ToastRequest,
   } from "../../shell/toast";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
-  import type { OpId } from "../../types/gen/OpId";
   import type { StoryId } from "../../types/gen/StoryId";
   import type { TrTermCopyStory } from "../../types/gen/TrTermCopyStory";
   import type { TrTermListRes } from "../../types/gen/TrTermListRes";
@@ -27,7 +27,7 @@
   import CopyTerms from "./CopyTerms.svelte";
   import { errorText, longPair, shortPair } from "./labels";
   import TermDialog from "./TermDialog.svelte";
-  import { TermWriter } from "./term-writer";
+  import { TermForm, TermWriter } from "./term-writer";
   import TermsList from "./TermsList.svelte";
   import {
     fieldsOf,
@@ -88,9 +88,7 @@
   let draft = $state.raw<TermDraft>();
   let dialogOpen = $state(false);
   let dialogKey = $state(0);
-  // Một hộp giữ một `op_id` tới khi thành công hoặc đóng: gửi lại sau khi hết giờ chờ không tạo mục thứ hai.
-  let dialogOp: OpId | undefined;
-  let dialogSent = false;
+  let form: TermForm | undefined;
   let saving = $state(false);
   let dialogError = $state("");
   let invalidFields = $state.raw<readonly string[]>([]);
@@ -227,11 +225,14 @@
     const op_id = newOpId();
     writer.undoable(copiedText(run), undefined, async () =>
       uncopiedText(
-        await commands.trTermCopy({
-          op_id,
-          story_id: story,
-          change: { kind: "undo", target_op_id: run.op_id },
-        }),
+        await answered(
+          "trTermCopy",
+          commands.trTermCopy({
+            op_id,
+            story_id: story,
+            change: { kind: "undo", target_op_id: run.op_id },
+          }),
+        ),
       ),
     );
     if (alive) await load(run.pair);
@@ -286,13 +287,7 @@
   // Trả nội dung cũ rồi trả trạng thái cũ. Lượt sau lỗi thì mục ở Đề xuất và phải duyệt lại.
   function undoEdit(row: TrTermRow, from: TrTermPair) {
     const save = (fields: Partial<ReturnType<typeof fieldsOf>> = {}) =>
-      commands.trTermSave({
-        op_id: newOpId(),
-        story_id: story,
-        term_id: row.term_id,
-        ...fieldsOf(row, from),
-        ...fields,
-      });
+      writer.put(row.term_id, { ...fieldsOf(row, from), ...fields });
     return async (): Promise<string> => {
       let unlinked = false;
       try {
@@ -327,8 +322,7 @@
 
   function openDialog(next: TermDraft): void {
     draft = next;
-    dialogOp = newOpId();
-    dialogSent = false;
+    form = new TermForm();
     dialogError = "";
     invalidFields = [];
     dialogKey += 1;
@@ -346,56 +340,40 @@
 
   async function save(fields: TermFields, approve: boolean): Promise<void> {
     const row = draft?.row ?? null;
-    if (saving || !dialogOp) return;
+    if (saving || !form) return;
     saving = true;
     dialogError = "";
     invalidFields = [];
     const from = pair;
-    const resent = dialogSent;
-    dialogSent = true;
-    try {
-      const { term_id } = await commands.trTermSave({
-        op_id: dialogOp,
-        story_id: story,
-        term_id: row?.term_id ?? null,
-        ...fields,
-      });
-      dialogOpen = false;
-      if (!row || !from) {
-        await writer.added(term_id, fields, approve);
-        return;
-      }
+    const result = await writer.submit(form, row?.term_id ?? null, fields);
+    if ("error" in result) {
+      ({ error: dialogError, invalidFields } = result);
+      saving = false;
+      return;
+    }
+    dialogOpen = false;
+    const { term_id } = result;
+    if (row && from) {
       writer.undoable(editedText(row, fields), term_id, undoEdit(row, from));
       if (alive) await load(from, term_id);
-    } catch (cause) {
-      writer.noticeOff(cause);
-      invalidFields =
-        (isAppError(cause) && cause.fields?.map(({ field }) => field)) || [];
-      dialogError =
-        !row && resent && isAppError(cause) && cause.code === "conflict.state"
-          ? t("translation_terms.dialog.already_saved")
-          : errorText(cause);
-    } finally {
-      saving = false;
-    }
+    } else await writer.added(term_id, fields, approve);
+    saving = false;
   }
 
   // Bỏ hộp sau một lượt lỗi: lõi có thể đã ghi, nên đọc lại.
   function abandonDialog(): void {
-    if (dialogSent) void load();
+    if (form?.sent) void load();
   }
 
   async function unlink(row: TrTermRow, op_id = newOpId()): Promise<void> {
     if (!pair) return;
     const from = pair;
     try {
-      await commands.trTermSave({
+      await writer.put(
+        row.term_id,
+        { ...fieldsOf(row, from), profile_id: null },
         op_id,
-        story_id: story,
-        term_id: row.term_id,
-        ...fieldsOf(row, from),
-        profile_id: null,
-      });
+      );
       writer.undoable(
         t(
           row.status === "pending"

@@ -196,7 +196,8 @@ fn read(data: &Path) -> Vec<Mark> {
         .collect()
 }
 
-/// In kết luận kèm mọi mốc, để một lượt đỏ và một lượt xanh so được với nhau.
+/// In kết luận kèm mọi mốc, để một lượt đỏ và một lượt xanh so được với nhau. Cửa sổ không gắn bộ nghe điều
+/// hướng thì `result` chỉ ra «chưa kết luận»: khi đó đọc `marks` để biết trang dừng ở chặng nào.
 pub(in crate::tests) fn report(
     output: &mut impl Write,
     data: &Path,

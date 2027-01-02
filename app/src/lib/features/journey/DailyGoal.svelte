@@ -75,6 +75,7 @@
     today = day;
     try {
       const result = await answered(
+        "jourGoalList",
         app.jourGoalList({
           scope: story,
           today: day,
@@ -86,6 +87,7 @@
       const progress =
         daily.length === 1
           ? await answered(
+              "jourGoalProgressGet",
               app.jourGoalProgressGet({
                 goal_id: daily[0].goal_id,
                 day,
@@ -177,6 +179,7 @@
         if (kind === "create" || kind === "replace") {
           // `op_id` là ID mục tiêu: gửi lại sau khi mất phản hồi không thành mục tiêu thứ hai.
           await answered(
+            "jourGoalCreate",
             app.jourGoalCreate({
               op_id: goal.goal_id as OpId,
               start_day: date,
@@ -190,6 +193,7 @@
           created = true;
           if (kind === "replace")
             await answered(
+              "jourGoalArchive",
               app.jourGoalArchive({
                 ...req,
                 goal_id: change.previous.goal_id,
@@ -197,11 +201,14 @@
             );
         } else if (kind === "pause" || kind === "resume")
           await answered(
+            "jourGoalPausedSet",
             app.jourGoalPausedSet({ ...req, paused: kind === "pause" }),
           );
-        else if (kind === "archive") await answered(app.jourGoalArchive(req));
+        else if (kind === "archive")
+          await answered("jourGoalArchive", app.jourGoalArchive(req));
         else
           await answered(
+            "jourGoalTargetSet",
             app.jourGoalTargetSet({ ...req, effective_day: null, target }),
           );
       } catch (e) {
@@ -330,20 +337,23 @@
     req: { op_id: OpId; goal_id: string; today: string },
     dropNew: typeof req,
   ) {
-    if (change.kind === "create") await answered(app.jourGoalArchive(req));
+    if (change.kind === "create")
+      await answered("jourGoalArchive", app.jourGoalArchive(req));
     else if (change.kind === "archive")
-      await answered(app.jourGoalRestore(req));
+      await answered("jourGoalRestore", app.jourGoalRestore(req));
     else if (change.kind === "pause" || change.kind === "resume")
       await answered(
+        "jourGoalPausedSet",
         app.jourGoalPausedSet({ ...req, paused: change.kind === "resume" }),
       );
     else if (change.kind === "replace") {
       // Lấy lại mục tiêu cũ trước: hỏng giữa chừng thì còn cả hai, không mất cái nào.
       await answered(
+        "jourGoalRestore",
         app.jourGoalRestore({ ...req, goal_id: change.previous.goal_id }),
       );
       try {
-        await answered(app.jourGoalArchive(dropNew));
+        await answered("jourGoalArchive", app.jourGoalArchive(dropNew));
       } catch (e) {
         // Lượt đặt mất phản hồi có thể chưa từng vào kho: không có gì để bỏ.
         if (!isAppError(e) || e.code !== "notfound.object") throw e;
@@ -351,6 +361,7 @@
     } else if (previous) {
       const target = previous.scheduled?.target ?? previous.target;
       await answered(
+        "jourGoalTargetSet",
         app.jourGoalTargetSet({ ...req, target, effective_day: null }),
       );
     }

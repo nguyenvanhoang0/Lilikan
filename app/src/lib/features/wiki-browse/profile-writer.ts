@@ -16,6 +16,7 @@ import {
   session,
   type WikiSession,
 } from "./live";
+import { answered } from "../../bridge/deadline";
 import { PendingOp } from "../../bridge/pending-op";
 import { tagKey } from "../../bridge/tag-key";
 
@@ -119,17 +120,21 @@ export class ProfileWriter {
         );
         if (keepsNew) return true;
         try {
-          const { aliases } = await this.#commands.wikiProfileGet({
-            profile_id: id,
-          });
+          const { aliases } = await answered(
+            "wikiProfileGet",
+            this.#commands.wikiProfileGet({ profile_id: id }),
+          );
           // Lõi so tên khi đổi tên bằng đúng chữ, không bỏ dấu.
           const added = aliases.find(({ text }) => text === title);
           if (added)
-            await this.#commands.wikiAliasRemove({
-              op_id: crypto.randomUUID() as OpId,
-              profile_id: id,
-              name_id: added.id,
-            });
+            await answered(
+              "wikiAliasRemove",
+              this.#commands.wikiAliasRemove({
+                op_id: crypto.randomUUID() as OpId,
+                profile_id: id,
+                name_id: added.id,
+              }),
+            );
           return true;
         } catch {
           return false;

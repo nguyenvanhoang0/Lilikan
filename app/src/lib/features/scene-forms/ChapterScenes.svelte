@@ -26,10 +26,10 @@
   import { sceneWriter, type SceneFields } from "../../workspace/scene-writer";
   import SceneDialog from "../timeline/SceneDialog.svelte";
   import { toolHost } from "../tool-rail/context";
+  import { answered } from "../../bridge/deadline";
   import {
     chapterItem,
     errorText,
-    send,
     storyTimelineName,
     toastSceneMade,
   } from "./live";
@@ -427,7 +427,8 @@
       to: typeof volume_id | null,
       before_scene_id: string | null,
     ): Promise<void> => {
-      await send(
+      await answered(
+        "tlSceneMove",
         app.tlSceneMove({
           op_id,
           context_id,
@@ -486,7 +487,8 @@
     const { scene_id, summary = null, type_code } = scene;
     const target = scope;
     const { context_id } = target;
-    const run = send(
+    const run = answered(
+      "tlSceneUpdate",
       app.tlSceneUpdate({
         op_id,
         context_id,
@@ -519,7 +521,8 @@
       unsure?.key === key ? unsure : { key, title, op_id: newOpId() };
     unsure = attempt;
     try {
-      const { scene_id } = await send(
+      const { scene_id } = await answered(
+        "tlSceneCreate",
         app.tlSceneCreate({
           op_id: attempt.op_id,
           context_id: target.context_id,

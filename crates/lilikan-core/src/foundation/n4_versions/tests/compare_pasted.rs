@@ -714,3 +714,21 @@ fn pair_limit_matches_the_catalog() {
         i64::try_from(PARAGRAPH_PAIR_LIMIT).ok()
     );
 }
+
+// Nghiệm thu P-F77 ca 10: đoạn giống hệt được giữ trước khi xét đoạn gần giống.
+#[test]
+fn an_identical_paragraph_wins_over_a_similar_one() {
+    let res = pasted(&["Đi."], &["Đi!", "Đi."]);
+    assert_eq!(unchanged_pairs(&res), [(0, 1)]);
+    assert_eq!(res.added.len(), 1);
+    assert!(res.changed.is_empty() && res.removed.is_empty() && res.moved.is_empty());
+}
+
+// Nghiệm thu P-F77 ca 10: chữ hoa không tính là tiếng khác, nên cặp đúng ngưỡng vẫn ghép.
+#[test]
+fn letter_case_does_not_count_against_the_threshold() {
+    let at_half = pasted(&["Đi."], &["ĐI thôi con."]);
+    assert_eq!(changed_pairs(&at_half), [(0, 0)]);
+    let only_case = pasted(&["Đi thôi con."], &["ĐI THÔI CON."]);
+    assert_eq!(changed_pairs(&only_case), [(0, 0)]);
+}

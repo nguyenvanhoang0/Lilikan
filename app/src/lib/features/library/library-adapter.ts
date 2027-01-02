@@ -2,6 +2,7 @@
 // `lib_*`, không bịa trường lõi chưa có (bìa đã giải, số chữ trên Kệ). Bản thảo thêm ở P-B59. Adapter thật và mẫu
 // dựng từ cùng `WritingCommands`, nên cùng kiểu và cùng cách đổi trang Kệ sang `offset`/`limit`.
 import type { WritingCommands } from "../../bridge/commands";
+import { answered } from "../../bridge/deadline";
 import { isAppError } from "../../bridge/gen/commands";
 import {
   FIRST_CHAPTER_KEY,
@@ -127,7 +128,7 @@ export interface LibraryAdapter {
     scope: ChapterScope,
   ): Promise<LibChapterListRes>;
   readStory(storyId: StoryId): Promise<StoryRead>;
-  // Mutation: gửi lại cùng `op_id` khi lượt trước chưa có kết quả (MHT-06) trả lại cùng Truyện, Chương.
+  // Mọi mutation có hạn chờ, trừ `importImage`. Gửi lại cùng `op_id` khi lượt trước chưa có kết quả (MHT-06) trả lại cùng Truyện, Chương.
   createStory(opId: OpId): Promise<StoryId>;
   createChapter(chapter: NewChapter): Promise<LibChapterCreateRes>;
   // `null` là Thư viện. Trả `null` khi kho chưa có phạm vi Thư viện để chứa. Đã có bản thảo trống ở chỗ đó thì
@@ -307,30 +308,42 @@ export function libraryAdapter(
         volume_id: scope.kind === "volume" ? scope.volume_id : null,
       }),
     async createStory(opId) {
-      return (await commands.libStoryCreate({ op_id: opId })).story_id;
+      return (
+        await answered(
+          "libStoryCreate",
+          commands.libStoryCreate({ op_id: opId }),
+        )
+      ).story_id;
     },
-    createChapter: (chapter) => commands.libChapterCreate(chapter),
+    createChapter: (chapter) =>
+      answered("libChapterCreate", commands.libChapterCreate(chapter)),
     async createDraft(op_id, home) {
       let context_id = home?.context_id ?? null;
       if (home === null) {
-        const shelf = await commands.libShelfList({
-          offset: 0,
-          limit: 1,
-          title_filter: null,
-          sort: null,
-        });
+        const shelf = await answered(
+          "libShelfList",
+          commands.libShelfList({
+            offset: 0,
+            limit: 1,
+            title_filter: null,
+            sort: null,
+          }),
+        );
         context_id = shelf.library_context_id;
       }
       if (context_id === null) return null;
-      const { doc_id } = await commands.edDocCreate({
-        op_id,
-        context_id,
-        ...(home?.volume_id ? { volume_id: home.volume_id } : {}),
-        title: "",
-        doc_kind: "prose",
-        // Trống: lõi lấy ngôn ngữ của chỗ chứa (P-A59).
-        language_tag: "",
-      });
+      const { doc_id } = await answered(
+        "edDocCreate",
+        commands.edDocCreate({
+          op_id,
+          context_id,
+          ...(home?.volume_id ? { volume_id: home.volume_id } : {}),
+          title: "",
+          doc_kind: "prose",
+          // Trống: lõi lấy ngôn ngữ của chỗ chứa (P-A59).
+          language_tag: "",
+        }),
+      );
       return { context_id, doc_id };
     },
     listDrafts: ({ context_id, volume_id }, offset) =>
@@ -369,67 +382,110 @@ export function libraryAdapter(
       }
     },
     async moveDraft(op_id, { context_id, doc_id }, to) {
-      const moved = await commands.libDraftMove({
-        op_id,
-        doc_id,
-        from_context_id: context_id,
-        ...to,
-      });
+      const moved = await answered(
+        "libDraftMove",
+        commands.libDraftMove({
+          op_id,
+          doc_id,
+          from_context_id: context_id,
+          ...to,
+        }),
+      );
       return { context_id: moved.context_id, doc_id };
     },
     async draftToChapter(op_id, { context_id, doc_id }, place) {
-      const created = await commands.libDraftToChapter({
-        op_id,
-        context_id,
-        doc_id,
-        ...place,
-      });
+      const created = await answered(
+        "libDraftToChapter",
+        commands.libDraftToChapter({
+          op_id,
+          context_id,
+          doc_id,
+          ...place,
+        }),
+      );
       return created.chapter_id;
     },
     createVolume: (op_id, story_id) =>
-      commands.libVolumeCreate({ op_id, story_id }),
+      answered(
+        "libVolumeCreate",
+        commands.libVolumeCreate({ op_id, story_id }),
+      ),
     async deleteEmptyVolume(op_id, { story_id, context_id }, volume_id) {
-      const { story, chapters } = await readPlaces(story_id);
+      const { story, chapters } = await answered(
+        "libStoryGet",
+        readPlaces(story_id),
+      );
       // Lượt trước hết hạn chờ nhưng lõi đã xóa.
       if (!story.volumes.some((item) => item.volume_id === volume_id))
         return true;
       if (chapters.some((item) => item.volume_id === volume_id)) return false;
-      const { total } = await commands.libDraftList({
-        context_id,
-        volume_id,
-        offset: 0,
-        limit: 1,
-      });
+      const { total } = await answered(
+        "libDraftList",
+        commands.libDraftList({
+          context_id,
+          volume_id,
+          offset: 0,
+          limit: 1,
+        }),
+      );
       if (total > 0) return false;
-      await commands.libVolumeDelete({
-        op_id,
-        story_id,
-        volume_id,
-        context_id,
-        mode: null,
-      });
+      await answered(
+        "libVolumeDelete",
+        commands.libVolumeDelete({
+          op_id,
+          story_id,
+          volume_id,
+          context_id,
+          mode: null,
+        }),
+      );
       return true;
     },
     moveChapter: (op_id, home, chapter_id, to) =>
-      commands.libChapterMove({ op_id, ...home, chapter_id, ...to }),
-    moveChapters: (req) => commands.libChaptersMove(req),
+      answered(
+        "libChapterMove",
+        commands.libChapterMove({ op_id, ...home, chapter_id, ...to }),
+      ),
+    moveChapters: (req) =>
+      answered("libChaptersMove", commands.libChaptersMove(req)),
     undoMoveChapters: (op_id, move_op_id) =>
-      commands.libChaptersMoveUndo({ op_id, move_op_id }),
-    confirmStage: (req) => commands.libProgressConfirm(req),
-    undoStage: (progress_id) => commands.libProgressUndo({ progress_id }),
+      answered(
+        "libChaptersMoveUndo",
+        commands.libChaptersMoveUndo({ op_id, move_op_id }),
+      ),
+    confirmStage: (req) =>
+      answered("libProgressConfirm", commands.libProgressConfirm(req)),
+    undoStage: (progress_id) =>
+      answered("libProgressUndo", commands.libProgressUndo({ progress_id })),
     renameStory: (op_id, story_id, title) =>
-      commands.libStoryUpdate({ op_id, story_id, title }),
+      answered(
+        "libStoryUpdate",
+        commands.libStoryUpdate({ op_id, story_id, title }),
+      ),
     renameVolume: (op_id, story_id, volume_id, title) =>
-      commands.libVolumeUpdate({ op_id, story_id, volume_id, title }),
+      answered(
+        "libVolumeUpdate",
+        commands.libVolumeUpdate({ op_id, story_id, volume_id, title }),
+      ),
     renameChapter: (op_id, story_id, chapter_id, title) =>
-      commands.libChapterUpdate({ op_id, story_id, chapter_id, title }),
+      answered(
+        "libChapterUpdate",
+        commands.libChapterUpdate({ op_id, story_id, chapter_id, title }),
+      ),
     changeStoryCover: (op_id, story_id, cover) =>
-      commands.libStoryUpdate({ op_id, story_id, cover }),
+      answered(
+        "libStoryUpdate",
+        commands.libStoryUpdate({ op_id, story_id, cover }),
+      ),
     changeVolumeCover: (op_id, story_id, volume_id, cover) =>
-      commands.libVolumeUpdate({ op_id, story_id, volume_id, cover }),
+      answered(
+        "libVolumeUpdate",
+        commands.libVolumeUpdate({ op_id, story_id, volume_id, cover }),
+      ),
     // `limit` trống: lõi tự dùng `anh_moi_luot`.
     listImages: (story_id, offset, name_filter) =>
       commands.libImageList({ story_id, offset, limit: null, name_filter }),
+    // Không có hạn chờ: lượt này còn chờ tác giả chọn tệp.
     importImage: (op_id) => commands.libImageImport({ op_id }),
     readStorySettings: (storyId) => readStorySettings(commands, storyId),
     setQuoteStyle: (opId, storyId, value) =>

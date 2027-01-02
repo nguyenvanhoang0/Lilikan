@@ -16,7 +16,8 @@
   import { studioContext } from "../../workspace/studio-context";
   import CreateSceneDialog from "./CreateSceneDialog.svelte";
   import { sceneTypes } from "./labels";
-  import { chapterItem, send, storyTimelineName, toastSceneMade } from "./live";
+  import { answered } from "../../bridge/deadline";
+  import { chapterItem, storyTimelineName, toastSceneMade } from "./live";
   import {
     addPassageHighlight,
     highlightPassages,
@@ -285,7 +286,8 @@
         type_code: type ?? (await typeFor(chosen.passage, at)),
       });
       try {
-        await send(
+        await answered(
+          "tlSceneCreateFromText",
           app.tlSceneCreateFromText({
             op_id: attempt.op_id,
             ...target,
@@ -322,7 +324,8 @@
       // ID cảnh là `op_id` của lượt tạo.
       const scene_id: string = made.op_id;
       if (made.title !== title || (type !== null && made.type_code !== type)) {
-        await send(
+        await answered(
+          "tlSceneUpdate",
           app.tlSceneUpdate({
             op_id: newOpId(),
             context_id: at.context_id,

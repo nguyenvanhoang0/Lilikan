@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { PARAMS } from "../src/lib/types/gen/params.ts";
 
 // Ý Thư viện đưa vào Truyện, sao chép và gắn vào nháp rời qua lệnh kho (phiếu P-F12).
 
@@ -329,3 +330,22 @@ for (const width of [1100, 1440])
     const [copy, , attach] = boxes;
     expect(attach.y > copy.y || attach.x > copy.x).toBe(true);
   });
+
+test("P-F77 row 8c: a silent core lets the sharing dialog go, and trying again is the same write", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await start(page);
+  await capture(page);
+  await fault(page, { command: "ideaShare", hold: true });
+  await button(detail(page), "Dùng trong Truyện…").click();
+  await option(picker(page), STORY).click();
+  await button(picker(page), "Dùng").click();
+  await expect.poll(() => calls(page, "ideaShare")).toHaveLength(1);
+  await page.clock.fastForward(PARAMS.luu.cho_ket_qua_toi_da);
+  await expect(picker(page)).toContainText("mất quá nhiều thời gian");
+  await button(picker(page), "Thử lại").click();
+  await expect(using(page)).toContainText(STORY);
+  const [first, again] = await calls(page, "ideaShare");
+  expect(again).toEqual(first);
+});

@@ -1,0 +1,242 @@
+{
+  "steps": [
+    {
+      "command": "wiki_profile_create",
+      "req": {
+        "op_id": "@op1",
+        "scope_id": "@library",
+        "title": "Hạnh",
+        "type_codes": []
+      },
+      "save": {
+        "@hanh": "profile_id"
+      }
+    },
+    {
+      "command": "wiki_profile_create",
+      "req": {
+        "op_id": "@op2",
+        "scope_id": "@story",
+        "title": "Ông Sáu",
+        "type_codes": []
+      },
+      "save": {
+        "@sau": "profile_id"
+      }
+    },
+    {
+      "command": "wiki_profile_create",
+      "req": {
+        "op_id": "@op3",
+        "scope_id": "@story",
+        "title": "Bà Tư",
+        "type_codes": []
+      },
+      "save": {
+        "@tu": "profile_id"
+      }
+    },
+    {
+      "command": "wiki_profile_share",
+      "req": {
+        "op_id": "@op4",
+        "profile_id": "@hanh",
+        "story_id": "@story"
+      },
+      "expect": {}
+    },
+    {
+      "command": "wiki_profile_share",
+      "req": {
+        "op_id": "@op5",
+        "profile_id": "@hanh",
+        "story_id": "@story"
+      },
+      "expect": {}
+    },
+    {
+      "command": "wiki_profile_share",
+      "req": {
+        "op_id": "@op6",
+        "profile_id": "@hanh",
+        "story_id": "@other"
+      },
+      "expect": {}
+    },
+    {
+      "command": "wiki_profile_share",
+      "req": {
+        "op_id": "@op7",
+        "profile_id": "@sau",
+        "story_id": "@other"
+      },
+      "error": "input.invalid"
+    },
+    {
+      "command": "wiki_profile_share",
+      "req": {
+        "op_id": "@op8",
+        "profile_id": "@hanh",
+        "story_id": "@nowhere"
+      },
+      "error": "notfound.object"
+    },
+    {
+      "command": "wiki_profile_unshare",
+      "req": {
+        "op_id": "@op9",
+        "profile_id": "@hanh",
+        "story_id": "@other"
+      },
+      "expect": {}
+    },
+    {
+      "command": "wiki_profile_unshare",
+      "req": {
+        "op_id": "@op10",
+        "profile_id": "@hanh",
+        "story_id": "@other"
+      },
+      "expect": {}
+    },
+    {
+      "command": "wiki_profile_share",
+      "req": {
+        "op_id": "@op11",
+        "profile_id": "@hanh",
+        "story_id": "@other"
+      },
+      "expect": {}
+    },
+    {
+      "command": "wiki_definition_create",
+      "req": {
+        "op_id": "@op12",
+        "scope_id": "@story",
+        "name": "Người quen",
+        "kind": "ref",
+        "options": []
+      },
+      "save": {
+        "@friends": "attribute_code"
+      }
+    },
+    {
+      "command": "wiki_section_add",
+      "req": {
+        "op_id": "@op13",
+        "profile_id": "@sau",
+        "section_code": "overview",
+        "position": null
+      }
+    },
+    {
+      "command": "wiki_attribute_set",
+      "req": {
+        "op_id": "@op14",
+        "profile_id": "@sau",
+        "attribute_id": "@field",
+        "section_code": "overview",
+        "attribute_code": "@friends",
+        "position": null,
+        "value": {
+          "kind": "ref",
+          "targets": ["@tu", "@hanh"]
+        }
+      }
+    },
+    {
+      "command": "wiki_profile_unshare",
+      "req": {
+        "op_id": "@op15",
+        "profile_id": "@hanh",
+        "story_id": "@story"
+      },
+      "error": "conflict.state"
+    },
+    {
+      "command": "wiki_profile_copy",
+      "req": {
+        "op_id": "@op16",
+        "profile_id": "@sau",
+        "story_id": "@story"
+      },
+      "error": "input.invalid"
+    },
+    {
+      "command": "wiki_profile_copy",
+      "req": {
+        "op_id": "@op17",
+        "profile_id": "@sau",
+        "story_id": "@nowhere"
+      },
+      "error": "notfound.object"
+    },
+    {
+      "command": "wiki_profile_copy",
+      "req": {
+        "op_id": "@copy",
+        "profile_id": "@sau",
+        "story_id": "@other"
+      },
+      "expect": {
+        "profile_id": "@copy",
+        "omitted_refs": [
+          {
+            "id": "@tu",
+            "title": "Bà Tư"
+          }
+        ],
+        "omitted_fields": [],
+        "moved": null,
+        "replayed": false
+      }
+    },
+    {
+      "command": "wiki_profile_copy",
+      "req": {
+        "op_id": "@copy",
+        "profile_id": "@sau",
+        "story_id": "@other"
+      },
+      "expect": {
+        "profile_id": "@copy",
+        "omitted_refs": [],
+        "omitted_fields": [],
+        "moved": null,
+        "replayed": true
+      }
+    },
+    {
+      "command": "wiki_profile_get",
+      "req": {
+        "profile_id": "@copy"
+      },
+      "expect": {
+        "title": "Ông Sáu",
+        "scope_id": "@other",
+        "shared": false,
+        "copied_from": {
+          "id": "@sau",
+          "title": "Ông Sáu"
+        }
+      }
+    },
+    {
+      "command": "wiki_profile_archive",
+      "req": {
+        "op_id": "@op20",
+        "profile_id": "@sau"
+      }
+    },
+    {
+      "command": "wiki_profile_copy",
+      "req": {
+        "op_id": "@op21",
+        "profile_id": "@sau",
+        "story_id": "@other"
+      },
+      "error": "conflict.state"
+    }
+  ]
+}

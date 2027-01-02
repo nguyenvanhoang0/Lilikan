@@ -124,13 +124,14 @@ pub(super) fn confirm_latest_bound(
     scope: PublicationScope<'_>,
     owned: Option<OwnedMark>,
     publication_id: Uuid,
-    revision: PublishedRevision,
     now: UtcMs,
 ) -> Result<(), AppError> {
-    if latest_bound(tx, scope)?.is_some_and(|(latest, _)| latest == publication_id) {
-        replace_mark(tx, scope, owned, Some(revision), now)?;
+    match latest_bound(tx, scope)? {
+        Some((latest, revision)) if latest == publication_id => {
+            replace_mark(tx, scope, owned, Some(revision), now)
+        }
+        _ => Ok(()),
     }
-    Ok(())
 }
 
 /// Gỡ các mốc chồng từ trước P-G22 nằm dưới mốc hiện hành của M9. Gọi trước khi đổi bản của một lần

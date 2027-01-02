@@ -18,7 +18,8 @@
   import type { StoryId } from "../../types/gen/StoryId";
   import Button from "../../ui/basic/Button.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
-  import { answered, mayBeWritten, message } from "../../workspace/idea-writes";
+  import { answered } from "../../bridge/deadline";
+  import { mayBeWritten, message } from "../../workspace/idea-writes";
   import { studioIfOpen } from "../../workspace/studio-context";
   import {
     caretParagraph,
@@ -293,7 +294,7 @@
     const again = unsure?.content === key;
     const op = again && unsure ? unsure.op : newOpId();
     try {
-      const result = await answered(run(op));
+      const result = await answered("pending write", run(op));
       unsure = undefined;
       return result;
     } catch (cause) {
@@ -320,7 +321,7 @@
   ): void {
     const op = newOpId();
     const onundo = (): void => {
-      void answered(undo(op))
+      void answered("pending write", undo(op))
         .then(
           () => notify({ message: undone }),
           (cause: unknown) => {
@@ -349,7 +350,7 @@
     op = newOpId(),
   ): Promise<void> {
     try {
-      done(await answered(run(op)));
+      done(await answered("pending write", run(op)));
     } catch (cause) {
       noticeOff(cause);
       notify({

@@ -199,3 +199,88 @@ fn a_read_only_vault_still_answers() {
     assert_eq!(refused.unwrap_err().code, "internal.bug");
     assert_eq!(read(), val(A));
 }
+
+fn recorded_bounds(tx: &Transaction) -> serde_json::Value {
+    let payload: String = tx
+        .query_row("SELECT payload FROM review_queue", [], |r| r.get(0))
+        .unwrap();
+    serde_json::from_str::<serde_json::Value>(&payload).unwrap()["missing"].clone()
+}
+
+// Nghiệm thu P-F77 ca 3: việc chỉ do Chương thì Chương trở lại là đóng, kể cả khi Timeline tắt và biên
+// kia là cảnh.
+#[test]
+fn a_returning_chapter_closes_its_work_without_the_timeline() {
+    for state in ["open", "done", "dismissed"] {
+        check(|tx, f| {
+            let fact = f.facts(tx).seed(A, f.s(1), f.c(5));
+            f.off = true;
+            chapter_state(tx, f, 5, "archived");
+            recheck(tx, f);
+            assert_eq!(work(tx), one(fact, "open", "boundary_missing"));
+            set_state(tx, state);
+            chapter_state(tx, f, 5, "active");
+            recheck(tx, f);
+            let closed = "SELECT state='done' AND closed_by='app' FROM review_queue";
+            assert!(tx.query_row(closed, [], |r| r.get::<_, bool>(0)).unwrap());
+        })
+    }
+}
+
+// Ca kề bên: cảnh cũng mất, hoặc việc ghi trước khi có danh sách mốc, thì chờ Timeline bật.
+#[test]
+fn work_that_may_need_a_scene_waits_for_the_timeline() {
+    for old_row in [false, true] {
+        check(|tx, f| {
+            let fact = f.facts(tx).seed(A, f.s(2), f.c(5));
+            f.deleted = !old_row;
+            chapter_state(tx, f, 5, "archived");
+            recheck(tx, f);
+            if old_row {
+                tx.execute(
+                    "UPDATE review_queue SET payload=json_remove(payload,'$.missing')",
+                    [],
+                )
+                .unwrap();
+            } else {
+                let (Scene(scene), Chapter(chapter)) = (f.s(2), f.c(5)) else {
+                    unreachable!()
+                };
+                assert_eq!(
+                    recorded_bounds(tx),
+                    serde_json::json!([
+                        {"kind":"scene","id":scene},
+                        {"kind":"chapter","id":chapter.0}
+                    ])
+                );
+            }
+            f.off = true;
+            // Lượt xét khi Timeline tắt không được quên cảnh đã báo mất.
+            recheck(tx, f);
+            chapter_state(tx, f, 5, "active");
+            recheck(tx, f);
+            assert_eq!(work(tx), one(fact, "open", "boundary_missing"));
+            f.off = false;
+            f.deleted = false;
+            recheck(tx, f);
+            assert_eq!(work(tx)[0].1, "done");
+        })
+    }
+}
+
+// Ca kề bên: việc đã bỏ qua mà mốc mất chuyển từ Chương sang cảnh thì không bị coi là đã hết.
+#[test]
+fn dismissed_work_follows_the_bound_that_is_missing() {
+    check(|tx, f| {
+        let fact = f.facts(tx).seed(A, f.s(2), f.c(5));
+        chapter_state(tx, f, 5, "archived");
+        recheck(tx, f);
+        set_state(tx, "dismissed");
+        f.deleted = true;
+        recheck(tx, f);
+        chapter_state(tx, f, 5, "active");
+        f.off = true;
+        recheck(tx, f);
+        assert_eq!(work(tx), one(fact, "dismissed", "boundary_missing"));
+    })
+}

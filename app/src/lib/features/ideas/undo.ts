@@ -6,6 +6,7 @@ import { t } from "../../i18n/translate";
 import { showToast } from "../../shell/toast";
 import type { OpId } from "../../types/gen/OpId";
 import { message } from "./idea-editor.svelte";
+import { withDeadline } from "../../bridge/deadline";
 import { PendingOp } from "../../bridge/pending-op";
 
 export type Send = (opId: OpId) => Promise<unknown>;
@@ -35,10 +36,10 @@ export function offerUndo(
   async function undo(): Promise<void> {
     try {
       await op.run("undo", send);
-      await reload(ideaId);
+      await withDeadline(reload(ideaId));
     } catch (error) {
       noteOff(api, error);
-      await reload(ideaId);
+      await withDeadline(reload(ideaId));
       const code = isAppError(error) ? error.code : undefined;
       if (code === "conflict.state" || code === "notfound.archived")
         showToast({ message: await refusal(api, ideaId) });

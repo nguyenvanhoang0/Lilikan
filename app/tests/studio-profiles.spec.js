@@ -473,6 +473,23 @@ test("case 10: a failed profile read is told apart from the chapters and can be 
   await expect(rows(page)).toHaveCount(3);
 });
 
+for (const typed of ["zzz", "@zzz"])
+  test(`P-F77 row 1: «${typed}» with a failed profile read shows only the error`, async ({
+    page,
+  }) => {
+    await openStudio(page);
+    await ipcOf(page).fail(LIST, undefined, "db.busy");
+    await openPalette(page, typed, "Control+Shift+P");
+    await expect(
+      anyPalette(page).getByRole("button", { name: "Thử lại" }),
+    ).toBeVisible();
+    await expect(rows(page)).toHaveCount(0);
+    await expect(anyPalette(page)).not.toContainText("Không có kết quả khớp");
+    // Đọc lại được thì câu «không có» mới đúng.
+    await button(anyPalette(page), "Thử lại").click();
+    await expect(anyPalette(page)).toContainText("Không có kết quả khớp");
+  });
+
 test("case 10: Enter pressed while profiles are read opens the first one", async ({
   page,
 }) => {
@@ -558,6 +575,56 @@ test("case 11: the status group speaks of a point in time only when facts are on
   await expect(
     page.getByRole("region", { name: "Tình trạng", exact: true }),
   ).toContainText("Cạn");
+});
+
+// Khung bên đọc công cụ hai lượt khi Truyện đang viết chỉ biết được sau hồ sơ: lượt đầu theo Thư viện, lượt sau theo
+// Truyện. Lượt đầu về muộn không được đè lượt sau.
+test("P-F77 row 2: a slower answer for the earlier scope does not win", async ({
+  page,
+}) => {
+  const shared = profile(31, "Bến Gió", {
+    shared: true,
+    scope_id: LIBRARY,
+    sections: [section("status", "Mực nước", "Cạn")],
+  });
+  await openStudio(page, { profiles: [shared] });
+  await openBeside(page, "@bến gió", "Bến Gió");
+  await toggleTool(page, "Dữ kiện theo mốc");
+  const status = (name) =>
+    side(page, "Bến Gió").getByRole("region", { name, exact: true });
+  await expect(status("Tình trạng tại mốc")).toBeVisible();
+
+  // Lượt hỏi chỗ của bài đầu tiên là của bước khởi động; lượt sau mới cho khung bên biết Truyện.
+  await page.addInitScript((id) => {
+    globalThis.lilikanSample.faults.push(
+      { command: "libDocPlaceGet", callNumber: 2, hold: true },
+      {
+        command: "cfgScopeGet",
+        match: { target: { kind: "library", id } },
+        hold: true,
+      },
+    );
+  }, LIBRARY);
+  await page.reload();
+  const held = async (command) =>
+    (await ipcOf(page).held()).filter((call) => call.command === command);
+  await expect.poll(() => held("cfgScopeGet")).toHaveLength(1);
+  const release = async (command) => {
+    for (const call of await held(command))
+      await ipcOf(page).release(call.command, call.callNumber);
+  };
+  await release("libDocPlaceGet");
+  await expect
+    .poll(async () =>
+      (await ipcOf(page).calls()).some(
+        ({ command, req, done }) =>
+          command === "cfgScopeGet" && req.target.kind === "story" && done,
+      ),
+    )
+    .toBe(true);
+  await release("cfgScopeGet");
+  await expect(named(page, "Bến Gió")).toBeVisible();
+  await expect(status("Tình trạng tại mốc")).toBeVisible();
 });
 
 test("a profile link in the wiki page still goes by address", async ({

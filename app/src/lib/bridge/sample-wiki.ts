@@ -470,6 +470,20 @@ export function sampleWiki(host: Host) {
         if (p.archived) fail("conflict.state");
         const omitted = new Map<string, string>();
         const copy = structuredClone(p);
+        // Nơi nhận đã có trường cùng mã mà khác kiểu thì bỏ giá trị, như `copy/fields.rs` của lõi.
+        const kinds = new Map(
+          state.wikiFields?.[story_id]?.definitions.map((d) => [
+            d.code,
+            d.kind,
+          ]),
+        );
+        const omittedFields = new Map<string, string>();
+        for (const section of copy.sections)
+          section.fields = section.fields.filter(({ code, name, kind }) => {
+            if ((kinds.get(code) ?? kind) === kind) return true;
+            omittedFields.set(code, name ?? "");
+            return false;
+          });
         const fields = copy.sections.flatMap((section) => section.fields);
         for (const { value } of fields) {
           if (value?.kind !== "ref") continue;
@@ -517,7 +531,10 @@ export function sampleWiki(host: Host) {
         return {
           profile_id: op_id,
           omitted_refs: [...omitted].map(([id, title]) => ({ id, title })),
-          omitted_fields: [],
+          omitted_fields: [...omittedFields].map(([code, name]) => ({
+            code,
+            name,
+          })),
           moved,
           replayed: false,
         };

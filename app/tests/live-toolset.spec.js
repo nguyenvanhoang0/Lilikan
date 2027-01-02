@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { PARAMS } from "../src/lib/types/gen/params.ts";
 import { pageWidth } from "./support/page-scroll.js";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
+
+const DEADLINE = PARAMS.luu.cho_ket_qua_toi_da;
 
 // Bộ công cụ trên đường lệnh của app (phiếu P-E04): mọi kết quả qua `cfg_tools_get`, `cfg_tools_change`.
 const STORY = "00000000-0000-0000-0000-000000000010";
@@ -309,6 +312,38 @@ test("undo that lost its answer is confirmed on the second press", async ({
   await expect(toggle(page, PROP)).not.toBeChecked();
   const [first, again] = await sent(page, "undo");
   expect(again).toEqual(first);
+});
+
+test("P-F77 row 8c2: a silent core frees the dialog and the undo, and both resend the same operation", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await open(page);
+  await toggle(page, PROP).click();
+  await expect(lines(page)).toHaveCount(1);
+  await ipc(page).hold("cfgToolsChange", 2);
+  await applyButton(page).click();
+  await expect.poll(() => sent(page, "apply")).toHaveLength(1);
+  await page.clock.fastForward(DEADLINE);
+  await expect(dialog(page)).toContainText(
+    "Việc đang chạy mất quá nhiều thời gian.",
+  );
+  await expect(button(dialog(page), "Hủy")).toBeEnabled();
+  await apply(page);
+  const [first, again] = await sent(page, "apply");
+  expect(again).toEqual(first);
+  await expect(toggle(page, PROP)).toBeChecked();
+
+  await ipc(page).hold("cfgToolsChange", 4);
+  await undo(page);
+  await expect.poll(() => sent(page, "undo")).toHaveLength(1);
+  await page.clock.fastForward(DEADLINE);
+  await expect(toast(page)).toContainText("Chưa hoàn tác được.");
+  await undo(page);
+  await expect(toast(page)).toContainText("Đã hoàn tác: Bật Mệnh đề.");
+  const undone = await sent(page, "undo");
+  expect(undone[1]).toEqual(undone[0]);
+  await expect(toggle(page, PROP)).not.toBeChecked();
 });
 
 for (const [code, message] of [

@@ -534,12 +534,21 @@ pub(super) fn run_steps(file: &str) {
         ("@library_context".to_owned(), d.shelf.clone()),
         ("@pane".to_owned(), json!(super::super::PANE_ID)),
     ]);
+    play_steps(&d.f.app, &file, &mut ids);
+}
+
+/// Gửi từng lệnh của `file` tới `app`. `ids` là các tên `@…` đã biết, lượt chạy thêm tên mới vào đó.
+pub(in crate::tests) fn play_steps(
+    app: &Harness,
+    file: &Value,
+    ids: &mut std::collections::HashMap<String, Value>,
+) {
     for (index, step) in file["steps"].as_array().unwrap().iter().enumerate() {
         let command = step["command"].as_str().unwrap();
         let place = format!("step {index}: {command}");
         // Hai ý sửa cùng mili giây thì thứ tự danh sách theo ID ngẫu nhiên.
         std::thread::sleep(std::time::Duration::from_millis(3));
-        let answer = d.f.app.invoke(command, real(&step["req"], &mut ids));
+        let answer = app.invoke(command, real(&step["req"], ids));
         let error = answer.as_ref().err().map(|error| &error["code"]);
         assert_eq!(error, step.get("error"), "{place}: {answer:?}");
         for (name, field) in step["save"].as_object().into_iter().flatten() {
@@ -547,7 +556,7 @@ pub(super) fn run_steps(file: &str) {
             ids.insert(name.clone(), saved);
         }
         if let Some(expected) = step.get("expect") {
-            assert_matches(answer.as_ref().ok(), &real(expected, &mut ids), &place);
+            assert_matches(answer.as_ref().ok(), &real(expected, ids), &place);
         }
     }
 }

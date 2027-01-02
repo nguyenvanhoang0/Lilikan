@@ -12,7 +12,7 @@
     registerPendingSave,
     sendPendingSaves,
   } from "../lib/workspace/pending-saves";
-  import { withDeadline } from "../lib/workspace/autosave";
+  import { withDeadline } from "../lib/bridge/deadline";
   import { provideCommands } from "../lib/bridge/app-commands";
   import {
     createScopeFeatures,

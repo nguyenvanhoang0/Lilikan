@@ -74,6 +74,23 @@ impl Case {
         )
     }
     fn job(&self, id: Uuid, state: &str, reason: &str, p: usize) {
+        self.check_job(id, state, json!({"reason":reason}), p)
+    }
+    /// Việc «Cần gắn lại» ghi đúng các mốc đang mất (P-F77, ca 3).
+    fn lost(&self, id: Uuid, state: &str, missing: &[facts::Bound], p: usize) {
+        let missing: Vec<_> = missing
+            .iter()
+            .map(|bound| match bound {
+                Chapter(id) => json!({"kind":"chapter","id":id}),
+                Scene(id) => json!({"kind":"scene","id":id}),
+                other => panic!("{other:?} can not go missing"),
+            })
+            .collect();
+        self.check_job(id, state, json!({"reason":LOST,"missing":missing}), p)
+    }
+    fn check_job(&self, id: Uuid, state: &str, mut payload: Value, p: usize) {
+        payload["fact_id"] = json!(id);
+        payload["attribute_code"] = json!("job");
         self.v
             .read(DbFile::Workspace, |db| {
                 let row = db.query_row(
@@ -92,10 +109,7 @@ impl Case {
                     },
                 )?;
                 assert_eq!(row.0, state);
-                assert_eq!(
-                    serde_json::from_str::<Value>(&row.1).unwrap(),
-                    json!({"fact_id":id,"attribute_code":"job","reason":reason})
-                );
+                assert_eq!(serde_json::from_str::<Value>(&row.1).unwrap(), payload);
                 assert_eq!(row.2, *self.p[p].as_bytes());
                 assert_eq!(row.3, self.c.to_bytes());
                 assert_eq!(row.4, self.s.to_bytes());
@@ -156,7 +170,8 @@ fn shared_03() {
     for on in [true, false] {
         f.archive(7, on);
         for id in ids {
-            f.job(id, if on { "open" } else { "done" }, LOST, 0)
+            let state = if on { "open" } else { "done" };
+            f.lost(id, state, &[Chapter(f.ch[7])], 0)
         }
     }
 }
@@ -167,12 +182,13 @@ fn scene_04() {
     let original = f.timeline.0;
     f.timeline.0 = ChapterId::new();
     f.notify_scene();
-    f.job(a, "open", LOST, 0);
+    let scene = [Scene(f.timeline.1)];
+    f.lost(a, "open", &scene, 0);
     f.timeline.0 = original;
     f.notify_scene();
-    f.job(a, "done", LOST, 0);
+    f.lost(a, "done", &scene, 0);
     f.archive(3, true);
-    f.job(a, "open", LOST, 0)
+    f.lost(a, "open", &scene, 0)
 }
 #[test]
 fn overlap_05() {
@@ -217,7 +233,7 @@ fn ignored_07() {
 fn changed_08() {
     let (f, a) = dismissed();
     f.archive(3, true);
-    f.job(a, "open", LOST, 0)
+    f.lost(a, "open", &[Chapter(f.ch[3])], 0)
 }
 #[test]
 fn replaced_09() {
@@ -323,14 +339,14 @@ fn no_timeline_17() {
     f.archive(3, false);
     f.feature("tl.lin", false);
     f.slide(3, None).unwrap();
-    f.job(ids[0], "done", LOST, 0);
-    f.job(scene, "done", LOST, 1);
+    f.lost(ids[0], "done", &[Chapter(f.ch[3])], 0);
+    f.lost(scene, "done", &[Scene(f.timeline.1)], 1);
     f.count_jobs(2);
     f.archive(7, true);
     for id in ids {
-        f.job(id, "open", LOST, 0)
+        f.lost(id, "open", &[Chapter(f.ch[7])], 0)
     }
-    f.job(scene, "done", LOST, 1)
+    f.lost(scene, "done", &[Scene(f.timeline.1)], 1)
 }
 #[test]
 fn unrelated_scene_18() {
@@ -411,7 +427,7 @@ fn first_part_after_archive_across_batches() {
         &[&FactsShift(&TimelineReadProvider)],
     )
     .unwrap();
-    f.job(a, "open", LOST, 0);
+    f.lost(a, "open", &[Scene(f.timeline.1)], 0);
     f.sql("UPDATE tl_scenes SET planning_code='cut'");
     f.v.write(DbFile::Workspace, |tx| {
         let mut chapters = vec![f.ch[4]; 500];
@@ -434,11 +450,12 @@ fn first_part_after_archive_across_batches() {
 fn removed_missing_stays_done_until_rechecked() {
     let f = Case::new();
     let a = f.fact(0, 3, A);
+    let missing = [Chapter(f.ch[3])];
     f.archive(3, true);
-    f.job(a, "open", LOST, 0);
+    f.lost(a, "open", &missing, 0);
     f.remove(0, a);
     f.restore(0, a);
-    f.job(a, "done", LOST, 0);
+    f.lost(a, "done", &missing, 0);
 }
 
 #[test]
@@ -463,7 +480,8 @@ fn removing_other_span_closes_existing_conflict() {
     f.count_jobs(1)
 }
 
-// P-M69, ca 17: phải giữ đúng việc cũ trong lúc chưa kiểm được cảnh.
+// P-M69, ca 17 và P-F77, ca 3: biên kia là cảnh, nhưng việc chỉ do Chương thì Chương trở lại là đóng,
+// Timeline bật hay tắt đều vậy. Việc do cảnh thì ca 17 ở trên giữ nguyên.
 fn only_job_id(f: &Case) -> Uuid {
     f.count_jobs(1);
     f.v.read(DbFile::Workspace, |db| {
@@ -497,11 +515,12 @@ fn check_mixed_boundary(chapter: usize, enabled: bool) {
     if !enabled {
         f.feature("tl.lin", false);
     }
+    let missing = [Chapter(f.ch[chapter])];
     f.archive(chapter, true);
-    f.job(id, "open", LOST, 0);
+    f.lost(id, "open", &missing, 0);
     let item = only_job_id(&f);
     f.archive(chapter, false);
-    f.job(id, if enabled { "done" } else { "open" }, LOST, 0);
+    f.lost(id, "done", &missing, 0);
     assert_eq!(only_job_id(&f), item);
 }
 
@@ -521,18 +540,20 @@ fn mixed_boundary_timeline_enabled() {
     check_mixed_boundary(7, true);
 }
 
+// P-M69, bất biến 4: hết lý do thì đóng cả việc đã bỏ qua, nên lý do trở lại là mở lại.
 #[test]
-fn mixed_boundary_preserves_dismissal() {
+fn mixed_boundary_closes_dismissed_work() {
     let f = Case::new();
     let id = mixed_span(&f, 1);
+    let missing = [Chapter(f.ch[1])];
     f.archive(1, true);
     f.dismiss();
     let item = only_job_id(&f);
     f.feature("tl.lin", false);
     f.archive(1, false);
-    f.job(id, "dismissed", LOST, 0);
+    f.lost(id, "done", &missing, 0);
     f.archive(1, true);
-    f.job(id, "dismissed", LOST, 0);
+    f.lost(id, "open", &missing, 0);
     assert_eq!(only_job_id(&f), item);
 }
 

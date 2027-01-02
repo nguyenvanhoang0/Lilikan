@@ -3,6 +3,7 @@
 import type { AppCommands } from "../../bridge/app-commands";
 import type { ArchiveRequest } from "../../bridge/archive-request";
 import { newOpId } from "../../bridge/commands";
+import { answered } from "../../bridge/deadline";
 import { t } from "../../i18n/translate";
 import type { ChapterId } from "../../types/gen/ChapterId";
 import type { OpId } from "../../types/gen/OpId";
@@ -107,22 +108,28 @@ export async function writeArchive(
 ): Promise<boolean> {
   const choice = hideTurns === null ? {} : { hide_turns: hideTurns };
   if (request.kind !== "volume") {
-    await app.vaultArchive({
-      op_id,
-      object_id: request.id,
-      undo_of_op_id: null,
-      ...choice,
-    });
+    await answered(
+      "vaultArchive",
+      app.vaultArchive({
+        op_id,
+        object_id: request.id,
+        undo_of_op_id: null,
+        ...choice,
+      }),
+    );
     return true;
   }
-  const { archived } = await app.libVolumeDelete({
-    op_id,
-    story_id: request.story.id,
-    volume_id: request.id as VolumeId,
-    context_id: null,
-    mode: "archive",
-    ...choice,
-  });
+  const { archived } = await answered(
+    "libVolumeDelete",
+    app.libVolumeDelete({
+      op_id,
+      story_id: request.story.id,
+      volume_id: request.id as VolumeId,
+      context_id: null,
+      mode: "archive",
+      ...choice,
+    }),
+  );
   return archived;
 }
 
@@ -135,12 +142,18 @@ export function undoArchive(
   const op_id = newOpId();
   return () =>
     archived
-      ? app.vaultRestore({
-          op_id,
-          object_id: request.id,
-          outside_volume: false,
-        })
-      : app.libVolumeDeleteUndo({ op_id, undo_of_op_id });
+      ? answered(
+          "vaultRestore",
+          app.vaultRestore({
+            op_id,
+            object_id: request.id,
+            outside_volume: false,
+          }),
+        )
+      : answered(
+          "libVolumeDeleteUndo",
+          app.libVolumeDeleteUndo({ op_id, undo_of_op_id }),
+        );
 }
 
 // Lõi từ chối trước khi ghi, gửi lại cũng vậy. Lỗi khác thì chưa biết đã ghi hay chưa.

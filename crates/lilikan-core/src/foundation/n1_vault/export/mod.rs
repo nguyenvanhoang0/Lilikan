@@ -268,8 +268,9 @@ impl Vault {
                 None => (doc_title, None, None, None),
             };
             let content = read_content(conn, &revision.content_key)?;
-            // Chương chưa tên có cùng dòng đầu với tệp xuất (P-G29, ca 2).
-            let heading = match chapter_id {
+            // Chương chưa tên có cùng dòng đầu với tệp xuất (P-G29, ca 2). Chương có tên thì dòng đầu là tên, không
+            // cần nhãn của cả Truyện.
+            let heading = match chapter_id.filter(|_| title.trim().is_empty()) {
                 Some(id) => chapter_labels(conn, context_id)?
                     .into_iter()
                     .find_map(|(chapter, label)| (chapter == id).then(|| label.heading())),

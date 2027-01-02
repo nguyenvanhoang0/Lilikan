@@ -94,7 +94,7 @@
     versionOf,
     workingVersionId,
   } from "../lib/features/versions/version-book";
-  import { answered } from "../lib/features/versions/version-writer";
+  import { answered } from "../lib/bridge/deadline";
   import WikiProfileView from "../lib/features/wiki-browse/WikiProfileView.svelte";
   import type { ScopeFeatures } from "../lib/bridge/scope-features";
   import type { VerListRes } from "../lib/types/gen/VerListRes";
@@ -1453,7 +1453,10 @@
       if (!(await endActiveSession())) return false;
       if (!keepMark) return true;
       try {
-        const { checkpoints } = await answered(commands.verList(doc));
+        const { checkpoints } = await answered(
+          "verList",
+          commands.verList(doc),
+        );
         const saved = pane.revisionId();
         if (!checkpoints.some(({ revision_id }) => revision_id === saved))
           await pane.markSaved();

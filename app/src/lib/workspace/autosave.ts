@@ -10,6 +10,7 @@
 // Mốc cuối phiên (phiếu P-F44) chỉ dành cho bản do chính phiên này ghi ra. Phiên chưa ghi ra bản nào thì lượt chốt đi
 // bằng `auto`: lõi so nội dung, nên gõ rồi hoàn tác hết không gắn mốc cho bản của phiên trước. Sau đó `markEnd` gắn mốc.
 import type { EditMark } from "../editor/activity-marks";
+import { TIMED_OUT, withDeadline } from "../bridge/deadline";
 import { isAppError } from "../bridge/gen/commands";
 import type { AppError } from "../types/gen/AppError";
 import { ERROR_CODE, ERROR_RETRY } from "../types/gen/codes";
@@ -21,7 +22,6 @@ import { PARAMS } from "../types/gen/params";
 import type { JsonValue } from "../types/gen/serde_json/JsonValue";
 
 const {
-  cho_ket_qua_toi_da,
   gui_lai_toi_da,
   thu_lai_khi_loi_dau,
   thu_lai_khi_loi_tran,
@@ -71,24 +71,6 @@ export function toAppError(error: unknown): AppError {
 // Lỗi chưa chắc là kết quả của lõi (IPC hỏng thành `internal.bug`) hoặc lỗi cho phép thử lại: gửi lại cùng lượt.
 export function canResend(error: AppError): boolean {
   return error.retry || error.code === "internal.bug";
-}
-
-// Kết quả của lượt chờ quá hạn, để phân biệt với lỗi do lõi trả.
-export const TIMED_OUT = Symbol("timed out");
-
-// Chờ kết quả của một lượt tối đa `cho_ket_qua_toi_da`. Phản hồi muộn bị bỏ qua; lõi chống trùng theo `op_id`.
-export function withDeadline<T>(
-  attempt: Promise<T>,
-): Promise<T | typeof TIMED_OUT> {
-  let timer: ReturnType<typeof setTimeout> | null = null;
-  const deadline = new Promise<typeof TIMED_OUT>((resolve) => {
-    timer = setTimeout(() => {
-      resolve(TIMED_OUT);
-    }, cho_ket_qua_toi_da);
-  });
-  return Promise.race([attempt, deadline]).finally(() => {
-    if (timer !== null) clearTimeout(timer);
-  });
 }
 
 // Lượt quá hạn thành `op.timeout` (có thể thử lại); chọn mã này là câu hỏi B05-Q16.

@@ -16,4 +16,9 @@ archived?: boolean,
  * Vai của Doc khi Doc là bản dịch: `title` khi đó là tên riêng của Doc, không phải tên Chương. Vắng là Doc
  * chính, Doc duy nhất mà lượt xuất lấy.
  */
-role_code?: string, } | { "kind": "draft", story_id: StoryId | null, story_title: string | null, volume_id: VolumeId | null, volume_title: string | null, title: string, };
+role_code?: string, 
+/**
+ * Số của Chương như ở trang Truyện. Trống khi loại Chương không đánh số, Chương hay Quyển chứa nó ở
+ * Lưu trữ, hoặc Doc không phải Doc chính của Chương.
+ */
+chapter_no: number | null, } | { "kind": "draft", story_id: StoryId | null, story_title: string | null, volume_id: VolumeId | null, volume_title: string | null, title: string, };

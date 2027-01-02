@@ -509,6 +509,10 @@ fn the_preview_counts_what_the_hidden_parent_covers() {
         case.write(case.from, &only, "Sợ nước lớn");
         // Bài chưa có chữ ở lại nguồn nên không được đếm.
         case.empty(case.from, "status");
+        // Bài đã ẩn sẵn ở nguồn thì lượt gộp không làm khuất thêm.
+        let asleep = case.child(case.from, "overview", "Chuyện cũ");
+        case.write(case.from, &asleep, "Từng đi buôn");
+        case.hide(case.from, &asleep);
         if parent_hidden {
             case.hide(case.to, "overview");
         }
@@ -517,7 +521,7 @@ fn the_preview_counts_what_the_hidden_parent_covers() {
         }
         let seen = preview_merge(&case.vault, case.from, case.to, &[]).unwrap();
         let counts = seen.totals.counts;
-        assert_eq!((counts.bodies, counts.bodies_into_hidden), (2, covered));
+        assert_eq!((counts.bodies, counts.bodies_into_hidden), (3, covered));
         case.merge();
     }
 }

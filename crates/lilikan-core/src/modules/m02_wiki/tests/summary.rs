@@ -508,3 +508,28 @@ fn measures_a_list_of_5000_profiles_without_summaries() {
          with summary {written} ms (slowest page {written_slowest} ms)"
     );
 }
+
+// Nghiệm thu P-F77 ca 8d: cầu mẫu đọc cùng tệp ở `sample-wiki-fields.test.js`.
+#[test]
+fn the_shared_summary_lengths_match_the_sample_bridge() {
+    #[derive(serde::Deserialize)]
+    struct Case {
+        name: String,
+        unit: String,
+        repeat: usize,
+        fits: bool,
+    }
+    let cases: Vec<Case> = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../app/tests/fixtures/p-f77/summary-lengths.json"
+    )))
+    .unwrap();
+    for case in cases {
+        let (_directory, vault) = vault();
+        let summary = case.unit.repeat(case.repeat);
+        let sent = set(&vault, Some(&summary), None);
+        assert_eq!(sent.is_ok(), case.fits, "{}: {sent:?}", case.name);
+        let kept = card_summary(&vault, HANH);
+        assert_eq!(kept, case.fits.then_some(summary), "{}", case.name);
+    }
+}

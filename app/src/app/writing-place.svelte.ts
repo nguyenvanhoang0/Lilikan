@@ -50,10 +50,7 @@ const frameCount = (space: Workspace | null) =>
   (space?.tabs ?? []).reduce((count, { frames }) => count + frames.length, 0);
 
 export class WritingPlace {
-  readonly #commands: Pick<
-    WritingCommands,
-    "libDocPlaceGet" | "libChapterList"
-  >;
+  readonly #commands: Pick<WritingCommands, "libDocPlaceGet">;
   readonly #space: () => Workspace | null;
   #written = $state.raw<DocTarget | null>(null);
   // Các tài liệu đã mở, gần nhất trước.
@@ -64,7 +61,7 @@ export class WritingPlace {
   #checks = 0;
 
   constructor(
-    commands: Pick<WritingCommands, "libDocPlaceGet" | "libChapterList">,
+    commands: Pick<WritingCommands, "libDocPlaceGet">,
     space: () => Workspace | null,
   ) {
     this.#commands = commands;
@@ -166,20 +163,9 @@ export class WritingPlace {
       const name = home.title || draftStandIn("");
       return { full: name, short: name };
     }
-    // Không đọc được danh sách thì chỉ thiếu số Chương.
-    const list = await this.#commands
-      .libChapterList({
-        story_id: home.story_id,
-        context_id: doc.context_id,
-        scope: "story",
-        volume_id: null,
-      })
-      .catch(() => null);
-    const number = list?.chapters.find(
-      ({ doc_id }) => doc_id === doc.doc_id,
-    )?.chapter_no;
     const title = home.title || t("library.chapter.untitled");
-    if (typeof number !== "number") return { full: title, short: title };
+    const number = home.chapter_no;
+    if (number === null) return { full: title, short: title };
     const short = t("library.chapter.number", { number });
     return { full: `${short} · ${title}`, short };
   }

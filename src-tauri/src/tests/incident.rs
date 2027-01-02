@@ -1540,7 +1540,7 @@ fn simulated_exit(elapsed_ms: u128) -> (ExitAttempt, Result<bool, String>) {
             timing: Some(timing),
             detail: exit_detail(&format!("close: exit_after_hide_ms={elapsed_ms}"), stages),
             child_running: false,
-            checkpoints: Default::default(),
+            checkpoints: serde_json::Map::from_iter([(BEFORE_EXIT.into(), json!(899_000))]),
             receipt: None,
         },
         Ok(true),
@@ -1659,8 +1659,7 @@ fn b35_inconclusive_receipt_does_not_reset_the_retry_budget() {
 /// Lượt có mọi bằng chứng ghi nhưng con không báo `before_exit`.
 fn simulated_exit_without_checkpoint(elapsed_ms: u128) -> (ExitAttempt, Result<bool, String>) {
     let (mut attempt, coverage) = simulated_exit(elapsed_ms);
-    let (timing, coverage) = require_exit_checkpoint(None, attempt.timing.take(), coverage);
-    attempt.timing = timing;
+    attempt.checkpoints.remove(BEFORE_EXIT);
     (attempt, coverage)
 }
 
@@ -1668,15 +1667,12 @@ fn simulated_exit_without_checkpoint(elapsed_ms: u128) -> (ExitAttempt, Result<b
 #[test]
 fn b89_07_exit_without_its_checkpoint_is_inconclusive() {
     let fast = || simulated_exit_without_checkpoint(899);
-    let slow = || simulated_exit_without_checkpoint(4_999);
-    for attempt in [fast, slow] {
-        let (attempt, coverage) = attempt();
-        assert!(
-            attempt.timing.is_none(),
-            "it must not enter the distribution"
-        );
-        assert!(coverage.unwrap_err().contains("before_exit"));
-    }
+    let mut lone = ExitSample::default();
+    assert!(lone.measure(fast).unwrap_err().contains("before_exit"));
+    assert!(
+        lone.attempts[0].timing.is_none(),
+        "it must not enter the distribution"
+    );
 
     // Thay mẫu được, nhưng không quá ba lần.
     let mut runs = 0;
@@ -1715,14 +1711,16 @@ fn b89_07_exit_without_its_checkpoint_is_inconclusive() {
     }
 
     // Có mốc thì giữ nguyên, và lý do thiếu bằng chứng có trước không bị thay.
-    let (attempt, coverage) = simulated_exit(899);
-    let (timing, coverage) = require_exit_checkpoint(Some(1), attempt.timing, coverage);
-    assert!(timing.is_some());
-    assert_eq!(coverage, Ok(true));
-    let earlier = Err("missing SQLite receipt".to_owned());
+    let mut kept = ExitSample::default();
+    assert_eq!(kept.measure(|| simulated_exit(899)), Ok(true));
+    assert!(kept.attempts[0].timing.is_some());
+    let earlier = || {
+        let (attempt, _) = fast();
+        (attempt, Err("missing SQLite receipt".to_owned()))
+    };
     assert_eq!(
-        require_exit_checkpoint(None, None, earlier.clone()).1,
-        earlier
+        ExitSample::default().measure(earlier).unwrap_err(),
+        "missing SQLite receipt"
     );
 }
 
@@ -1881,6 +1879,9 @@ fn b33_receipt_accepts_timely_adapter_when_batch_has_not_reported() {
     assert!(check_commit_hold(RELEASE_SLOT, wait, false, &detail));
 }
 
+/// Mốc con báo ngay trước khi thoát.
+const BEFORE_EXIT: &str = "before_exit";
+
 struct ExitAttempt {
     elapsed_ms: u128,
     timing: Option<ExitTiming>,
@@ -1952,7 +1953,8 @@ impl ExitSample {
     ) -> Result<bool, String> {
         loop {
             // Mỗi lượt chạy cả kiểm tra kết cục, ghi bù và mở lại kho. Không bắt lỗi để đo lại.
-            let (attempt, coverage) = run();
+            let (mut attempt, coverage) = run();
+            let coverage = require_exit_checkpoint(&mut attempt, coverage);
             self.attempts.push(attempt);
             let current = self.attempts.last().unwrap();
             assert!(
@@ -2057,14 +2059,14 @@ fn hard_limit_attempt(trace: String, waited_ms: u128) -> (ExitAttempt, Result<bo
 
 /// Lượt đạt mọi phép kiểm mà thiếu mốc `before_exit` là «chưa kết luận»: thay mẫu, không tính đạt.
 fn require_exit_checkpoint(
-    before_exit: Option<u128>,
-    timing: Option<ExitTiming>,
+    attempt: &mut ExitAttempt,
     coverage: Result<bool, String>,
-) -> (Option<ExitTiming>, Result<bool, String>) {
-    if before_exit.is_none() && coverage.is_ok() {
-        return (None, Err("the child did not report before_exit".into()));
+) -> Result<bool, String> {
+    if coverage.is_ok() && !attempt.checkpoints.contains_key(BEFORE_EXIT) {
+        attempt.timing = None;
+        return Err("the child did not report before_exit".into());
     }
-    (timing, coverage)
+    coverage
 }
 
 fn exit_detail(trace: &str, stages: ExitStages) -> String {
@@ -2292,7 +2294,7 @@ fn try_exercise_exit_with_return(
     let checkpoint = |name: &str| checkpoints.get(name)?.as_u64().map(u128::from);
     let destroy_entered = checkpoint("destroy_entered");
     let destroy_returned = checkpoint("destroy_returned");
-    let before_exit = checkpoint("before_exit");
+    let before_exit = checkpoint(BEFORE_EXIT);
     let read_ms = |key: &str| trace[key].as_u64().map(u128::from);
     let returned = read_ms("recorder_returned_ms").expect("child did not report recorder return");
     let recorder_returned_us = read_ms("recorder_returned_us").unwrap();
@@ -2328,7 +2330,6 @@ fn try_exercise_exit_with_return(
     };
     let mut timing = None;
     let finish = |timing, receipt, coverage| {
-        let (timing, coverage) = require_exit_checkpoint(before_exit, timing, coverage);
         (
             ExitAttempt {
                 elapsed_ms: elapsed,

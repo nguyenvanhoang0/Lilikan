@@ -11,7 +11,7 @@ export function keepReadingPlace(
   const Observer = area.ownerDocument.defaultView?.ResizeObserver;
   if (!Observer) return () => {};
   let place:
-    | { position: number; top: number; caret: boolean; atStart: boolean }
+    | { position: number; top: number; caret: boolean; scrollTop: number }
     | undefined;
   let width = area.clientWidth;
 
@@ -46,8 +46,14 @@ export function keepReadingPlace(
     // Bề rộng đã đổi mà chưa bù: số đo lúc này là của bố cục mới, ghi lại thì mất chỗ cũ.
     if (area.clientWidth !== width || editor.isDestroyed) return;
     const now = currentPlace();
-    place = now ? { ...now, atStart: area.scrollTop <= 0 } : undefined;
+    place = now ? { ...now, scrollTop: area.scrollTop } : undefined;
   }
+
+  // Tác giả đã cuộn sau lần ghi chỗ cuối, ngay trước lúc bề rộng đổi: bù theo chỗ cũ là kéo họ quay lại. Trình duyệt tự
+  // kẹp `scrollTop` khi chữ ngắn đi thì vị trí nằm đúng ở cuối, không tính là cuộn.
+  const scrolledSince = (scrollTop: number) =>
+    area.scrollTop !== scrollTop &&
+    area.scrollTop < Math.floor(area.scrollHeight - area.clientHeight);
 
   function restore(): void {
     if (editor.isDestroyed) return;
@@ -57,10 +63,14 @@ export function keepReadingPlace(
       return;
     }
     width = area.clientWidth;
-    if (place && place.position <= view.state.doc.content.size) {
+    if (
+      place &&
+      place.position <= view.state.doc.content.size &&
+      !scrolledSince(place.scrollTop)
+    ) {
       // Đang ở đầu bài thì ở lại đầu bài, trừ khi làm khuất con trỏ đang thấy.
       const stays =
-        place.atStart && (!place.caret || lineShown(place.position));
+        place.scrollTop <= 0 && (!place.caret || lineShown(place.position));
       if (!stays) area.scrollTop += topOf(place.position) - place.top;
     }
     remember();

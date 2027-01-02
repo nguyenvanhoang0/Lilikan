@@ -17,7 +17,6 @@ import type {
   verSetWorking,
 } from "../../bridge/gen/commands";
 import type { AppError } from "../../types/gen/AppError";
-import { ERROR_RETRY } from "../../types/gen/codes";
 import type { DocTarget } from "../../types/gen/DocTarget";
 import type { VerCreateReq } from "../../types/gen/VerCreateReq";
 import type { VerCreateUndoReq } from "../../types/gen/VerCreateUndoReq";
@@ -25,12 +24,8 @@ import type { VerListRes } from "../../types/gen/VerListRes";
 import type { VerRestoreReq } from "../../types/gen/VerRestoreReq";
 import type { VerSetMainReq } from "../../types/gen/VerSetMainReq";
 import type { VerSetWorkingReq } from "../../types/gen/VerSetWorkingReq";
-import {
-  canResend,
-  TIMED_OUT,
-  toAppError,
-  withDeadline,
-} from "../../workspace/autosave";
+import { answered } from "../../bridge/deadline";
+import { canResend, toAppError } from "../../workspace/autosave";
 import type { Caret } from "../../workspace/caret";
 import { setResumePoint, WORKSPACE_KEY } from "../../workspace/writing-session";
 import { versionOf, workingVersionId } from "./version-book";
@@ -101,35 +96,21 @@ export type VersionWriteResult =
       readonly retry: (() => Promise<VersionWriteResult>) | null;
     };
 
-const appError = (code: "conflict.stale" | "op.timeout"): AppError => ({
-  code,
-  retry: ERROR_RETRY[code],
-  fields: null,
-  detail: null,
-});
-
-export async function answered<T>(sent: Promise<T>): Promise<T> {
-  const result = await withDeadline(sent);
-  // eslint-disable-next-line @typescript-eslint/only-throw-error -- Quá hạn đi chung nhánh lỗi với AppError.
-  if (result === TIMED_OUT) throw appError("op.timeout");
-  return result;
-}
-
 function send(
   commands: VersionWriteCommands,
   request: Request,
 ): Promise<unknown> {
   switch (request.kind) {
     case "create":
-      return answered(commands.verCreate(request.req));
+      return answered("verCreate", commands.verCreate(request.req));
     case "undo_create":
-      return answered(commands.verCreateUndo(request.req));
+      return answered("verCreateUndo", commands.verCreateUndo(request.req));
     case "set_main":
-      return answered(commands.verSetMain(request.req));
+      return answered("verSetMain", commands.verSetMain(request.req));
     case "set_working":
-      return answered(commands.verSetWorking(request.req));
+      return answered("verSetWorking", commands.verSetWorking(request.req));
     case "restore":
-      return answered(commands.verRestore(request.req));
+      return answered("verRestore", commands.verRestore(request.req));
   }
 }
 
@@ -333,7 +314,7 @@ export class VersionWriter {
 
   #list(): Promise<VerListRes> {
     const { commands, target } = this.#host;
-    return answered(commands.verList(target));
+    return answered("verList", commands.verList(target));
   }
 
   // Mở từ mục lục thì màn hiện bản chính còn bản đang viết có thể là bản khác: dời chỗ viết sang bản trên màn, để
@@ -344,6 +325,7 @@ export class VersionWriter {
     const shown = shownVersionId();
     if (shown === undefined || shown === workingVersionId(list)) return list;
     await answered(
+      "verSetWorking",
       commands.verSetWorking({
         op_id: newOpId(),
         context_id: target.context_id,

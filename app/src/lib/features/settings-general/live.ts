@@ -14,7 +14,8 @@ import {
   THEMES,
 } from "../../ui/token/appearance";
 import { applyTheme } from "./theme";
-import { TIMED_OUT, toAppError, withDeadline } from "../../workspace/autosave";
+import { TIMED_OUT, withDeadline } from "../../bridge/deadline";
+import { toAppError } from "../../workspace/autosave";
 import {
   DEFAULT_APPEARANCE,
   FRAME_GAPS,

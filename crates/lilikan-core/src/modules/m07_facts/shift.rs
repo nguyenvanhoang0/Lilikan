@@ -5,7 +5,7 @@ use crate::{
     contracts::scene_change::{SceneChange, SceneChangeHook},
     foundation::n2_library::{
         NarrativeChange, NarrativeChangeHook, NarrativeKind,
-        review::{ShiftReview, ShiftSubject},
+        review::{MissingBound, ShiftReview, ShiftSubject},
     },
 };
 
@@ -24,6 +24,26 @@ impl SceneChangeHook for FactsShift<'_> {
     fn apply(&self, tx: &Transaction, c: &SceneChange) -> Result<(), AppError> {
         self.update(tx, c.context_id, &[], c.scenes, c.now)
     }
+}
+
+const BOUNDARY_MISSING: &str = "boundary_missing";
+
+/// Các mốc trong mạch kể của hai biên, mỗi mốc một lần. Biên khác không mất được.
+fn places(start: Option<Bound>, end: Option<Bound>) -> Vec<MissingBound> {
+    let mut found: Vec<_> = [start, end]
+        .into_iter()
+        .flatten()
+        .filter_map(|bound| match bound {
+            Bound::Chapter(id) => Some(MissingBound::Chapter(id.0)),
+            Bound::Scene(id) => Some(MissingBound::Scene(id)),
+            _ => None,
+        })
+        .collect();
+    found.dedup();
+    found
+}
+fn is_scene(bound: &MissingBound) -> bool {
+    matches!(bound, MissingBound::Scene(_))
 }
 
 pub(super) type Groups = HashMap<(Uuid, String), HashSet<Uuid>>;
@@ -212,7 +232,7 @@ struct Reviews<'a, 'db> {
     now: UtcMs,
 }
 impl Reviews<'_, '_> {
-    fn review(&self, fact: Uuid) -> ShiftReview<'_> {
+    fn review<'s>(&'s self, fact: Uuid, missing: Option<&'s [MissingBound]>) -> ShiftReview<'s> {
         ShiftReview {
             scope: self.scope,
             context: self.context,
@@ -220,6 +240,7 @@ impl Reviews<'_, '_> {
             subject: ShiftSubject::Fact {
                 id: fact,
                 attribute: self.attribute,
+                missing,
             },
         }
     }
@@ -238,13 +259,14 @@ impl Reviews<'_, '_> {
             if !ids.contains(&item.fact_id) {
                 continue;
             }
-            let missing = |b, index: Option<u64>| {
-                matches!(b, Bound::Chapter(_) | Bound::Scene(_)) && index.is_none()
-            };
+            let missing = places(
+                item.start_index.is_none().then_some(item.start),
+                item.end_index.is_none().then_some(item.end),
+            );
             let reason = if item.removed_utc_ms.is_some() {
                 None
-            } else if missing(item.start, item.start_index) || missing(item.end, item.end_index) {
-                Some("boundary_missing")
+            } else if !missing.is_empty() {
+                Some(BOUNDARY_MISSING)
             } else if matches!((item.start_index,item.end_index),(Some(a),Some(b)) if a>=b) {
                 Some("empty_range")
             } else if item.conflicting {
@@ -252,14 +274,22 @@ impl Reviews<'_, '_> {
             } else {
                 None
             };
-            self.settle(item.fact_id, reason, cause)?;
+            self.settle(item.fact_id, reason, Some(&missing), cause)?;
         }
         Ok(())
     }
 
-    fn settle(&self, fact: Uuid, reason: Option<&str>, cause: Cause) -> Result<(), AppError> {
+    fn settle(
+        &self,
+        fact: Uuid,
+        reason: Option<&str>,
+        missing: Option<&[MissingBound]>,
+        cause: Cause,
+    ) -> Result<(), AppError> {
         let open = reason.is_some_and(|reason| cause.may_open(reason));
-        self.review(fact).sync(self.tx, reason, self.now, open)
+        let missing = missing.filter(|_| reason == Some(BOUNDARY_MISSING));
+        self.review(fact, missing)
+            .sync(self.tx, reason, self.now, open)
     }
 
     // Khi Timeline tắt chỉ N2 còn xác nhận được Chương hiện diện.
@@ -275,21 +305,38 @@ impl Reviews<'_, '_> {
             if !ids.contains(&f.id) {
                 continue;
             }
-            let bounds = [f.start, f.end];
-            let mut reason = None;
-            for b in bounds {
-                if let Bound::Chapter(c) = b
-                    && !q.exists(params![self.context.to_bytes(), c.to_bytes()])?
-                {
-                    reason = Some("boundary_missing");
-                    break;
+            let bounds = places(Some(f.start), Some(f.end));
+            // Timeline tắt thì không xét được cảnh: cảnh đã báo mất vẫn coi là mất. Việc ghi trước khi có
+            // danh sách mốc thì chưa biết cảnh còn hay không.
+            let recorded = self
+                .review(f.id, None)
+                .recorded(self.tx)?
+                .filter(|shift| shift.reason == BOUNDARY_MISSING)
+                .map(|shift| shift.missing);
+            let scene_bound = bounds.iter().any(is_scene);
+            let unknown = scene_bound && matches!(recorded, Some(None));
+            let before = recorded.as_ref().and_then(Option::as_deref);
+            let mut missing = vec![];
+            for bound in bounds {
+                let lost = match bound {
+                    MissingBound::Chapter(c) => {
+                        !q.exists(params![self.context.to_bytes(), c.as_bytes()])?
+                    }
+                    MissingBound::Scene(_) => before.is_some_and(|known| known.contains(&bound)),
+                };
+                if lost {
+                    missing.push(bound);
                 }
             }
-            // Mất Chương đã đủ để báo. Chương còn thì phải chờ kiểm được cảnh mới đóng.
-            if reason.is_none() && bounds.iter().any(|b| matches!(b, Bound::Scene(_))) {
+            let lost_chapter = missing.iter().any(|bound| !is_scene(bound));
+            // Mất Chương đã đủ để báo. Chương còn thì chỉ đóng việc đã biết là không do cảnh.
+            let waits = unknown || !missing.is_empty() || recorded.is_none();
+            if !lost_chapter && scene_bound && waits {
                 continue;
             }
-            self.settle(f.id, reason, cause)?;
+            let reason = lost_chapter.then_some(BOUNDARY_MISSING);
+            let missing = (!unknown).then_some(missing.as_slice());
+            self.settle(f.id, reason, missing, cause)?;
         }
         Ok(())
     }

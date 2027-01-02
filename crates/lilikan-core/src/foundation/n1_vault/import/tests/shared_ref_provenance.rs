@@ -742,6 +742,7 @@ fn p_a37_04_and_06_legacy_missing_shared_ref_and_reconnect() {
     assert!(review.resolved_utc_ms.is_none());
     let payload: Value = serde_json::from_str(review.payload.as_deref().unwrap()).unwrap();
     assert_eq!(payload["object_id"], x.to_string());
+    assert_eq!(payload["reason"], "missing");
 
     // Thử lại cùng job_id giữ đúng 1 việc.
     import_into(target.vault(), &story_pkg, job_id, BTreeMap::new()).unwrap();
@@ -1489,6 +1490,86 @@ fn p_a37_04b_r2_purged_snapshot_reopens_resolved_review_without_duplicate() {
     assert_eq!(kept_done[0].item_id, purged_item);
     assert_eq!(kept_done[0].state, "done");
     assert_eq!(kept_done[0].resolved_utc_ms, Some(1234));
+}
+
+/// Hai gói của cùng một Truyện đang dùng chung X: gói đầu thiếu X, gói sau báo X đã dọn.
+fn packages_without_x(source: &Fixture) -> [PathBuf; 2] {
+    let (_, x) = seed_library_doc(source.vault(), 10);
+    let (story, _, _) = story_with_doc(source.vault(), 20);
+    add_ref(source.vault(), story, x, "doc", 30);
+    let missing = capture_story(source.vault(), &source.root.join("missing"), story);
+    strip_doc_from_package(&missing, x);
+    source
+        .vault()
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE objects SET lifecycle = 'purged_stub' WHERE object_id = ?1",
+                [x.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let purged = capture_story(source.vault(), &source.root.join("purged"), story);
+    [missing, purged]
+}
+
+/// Nhập gói như một lượt mới rồi trả trạng thái và lý do của việc duy nhất.
+fn import_and_read_loss(target: &Fixture, package: &Path) -> (String, Value) {
+    import_into(target.vault(), package, Uuid::new_v4(), BTreeMap::new()).unwrap();
+    let mut reviews = read_reviews(target.vault());
+    assert_eq!(reviews.len(), 1);
+    let review = reviews.remove(0);
+    let payload: Value = serde_json::from_str(review.payload.as_deref().unwrap()).unwrap();
+    (review.state, payload["reason"].clone())
+}
+
+/// Tác giả bỏ qua việc; `old_row` là hàng ghi trước khi có lý do.
+fn dismiss_loss(target: &Fixture, old_row: bool) {
+    target
+        .vault()
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE review_queue SET state='dismissed',closed_by='author',resolved_utc_ms=9,
+                     payload=iif(?1,json_remove(payload,'$.reason'),payload)",
+                [old_row],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+}
+
+// Nghiệm thu P-F77 ca 4: việc đã bỏ qua không mở lại khi nhập lại gói cùng lý do. Hàng cũ chưa có lý do thì xét
+// theo đích trong kho: đã dọn từ trước nên lý do không đổi.
+#[test]
+fn dismissed_purged_ref_work_stays_closed_on_the_same_package() {
+    let source = Fixture::new();
+    let [_, purged] = packages_without_x(&source);
+    for old_row in [false, true] {
+        let target = Fixture::new();
+        target.initialize_vault_id();
+        assert_eq!(import_and_read_loss(&target, &purged).0, "open");
+        dismiss_loss(&target, old_row);
+        assert_eq!(import_and_read_loss(&target, &purged).0, "dismissed");
+    }
+}
+
+// Nghiệm thu P-F77 ca 4: từ «thiếu» sang «đã dọn» thì mở lại. Nhập lại đúng gói «thiếu» cũng phải nhập được, dù
+// không còn gì để ghi.
+#[test]
+fn dismissed_ref_work_reopens_when_missing_becomes_purged() {
+    let source = Fixture::new();
+    let [missing, purged] = packages_without_x(&source);
+    for old_row in [false, true] {
+        let target = Fixture::new();
+        target.initialize_vault_id();
+        let bring = |package: &Path| import_and_read_loss(&target, package);
+        assert_eq!(bring(&missing).0, "open");
+        dismiss_loss(&target, old_row);
+        assert_eq!(bring(&missing).0, "dismissed");
+        assert_eq!(bring(&purged), ("open".into(), json!("purged")));
+        dismiss_loss(&target, old_row);
+        assert_eq!(bring(&missing).0, "dismissed");
+    }
 }
 
 // Nghiệm thu TL điểm 1 & 2: dòng giữ chỗ không chủ được gán chủ Thư viện đích và nối lại đóng việc của hai Truyện.

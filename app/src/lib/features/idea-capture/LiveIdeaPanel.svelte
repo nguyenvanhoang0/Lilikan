@@ -211,7 +211,7 @@
 
   async function allStories(): Promise<IdeaScope[]> {
     const { stories } = await readShelfStories(
-      (req) => answered(api.libShelfList(req)),
+      (req) => answered("libShelfList", api.libShelfList(req)),
       "title_asc",
     );
     return stories.map(({ story_id, title }) => ({
@@ -225,7 +225,10 @@
     const here = place;
     pending.reset();
     try {
-      const { uses } = await answered(api.ideaUseList({ idea_id: idea.id }));
+      const { uses } = await answered(
+        "ideaUseList",
+        api.ideaUseList({ idea_id: idea.id }),
+      );
       const shared = idea.scope_id === watch.library;
       const stories = shared
         ? [
@@ -279,7 +282,7 @@
     if (idea_id === undefined) return message(undefined);
     try {
       const { use_id, created } = await pending.run(target_id, (op_id) =>
-        answered(api.ideaUseAttach({ op_id, idea_id, target_id })),
+        api.ideaUseAttach({ op_id, idea_id, target_id }),
       );
       book.version += 1;
       return () => {
@@ -295,8 +298,7 @@
 
   function offerUndo(target: string, ideaId: string, use_id: string): void {
     const op = new PendingOp();
-    const send = (op_id: OpId) =>
-      answered(api.ideaUseDetach({ op_id, use_id }));
+    const send = (op_id: OpId) => api.ideaUseDetach({ op_id, use_id });
     async function undo(): Promise<void> {
       try {
         await op.run("undo", send);

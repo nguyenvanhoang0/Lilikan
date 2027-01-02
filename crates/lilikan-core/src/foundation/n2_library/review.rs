@@ -4,7 +4,7 @@
 //! nguyên nhân đã hết. Việc `app` đóng mở lại khi nguyên nhân trở lại, việc khác (kể cả hàng cũ
 //! để trống) chỉ mở lại khi lý do đổi. Mở lại thì ngày là ngày mở lại.
 
-use rusqlite::{Transaction, params};
+use rusqlite::{OptionalExtension, Transaction, params};
 use serde_json::json;
 use uuid::Uuid;
 
@@ -180,37 +180,34 @@ pub(crate) fn close_outside_wiki_ref_reviews(
     Ok(())
 }
 
-/// Ghi một việc `shared_ref_missing` cho cặp Truyện B → đối tượng X trong giao dịch của N1.
-/// Phạm vi dùng không phải Truyện trả `io.unreadable` và không ghi việc.
+/// Vì sao mục Dùng chung mà Truyện đang dùng không mở được.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(in crate::foundation) enum SharedRefLoss {
+    /// Mục không có trong gói lẫn trong kho.
+    Missing,
+    /// Mục đã dọn: còn dấu `purged_stub`.
+    Purged,
+}
+impl SharedRefLoss {
+    fn code(self) -> &'static str {
+        match self {
+            Self::Missing => "missing",
+            Self::Purged => "purged",
+        }
+    }
+}
+
+/// Ghi việc `shared_ref_missing` cho cặp Truyện B → đối tượng X trong giao dịch của N1.
+///
+/// Việc tác giả đã đóng chỉ mở lại khi lý do đổi; mở lại thì giữ `item_id` và xóa mốc đóng cũ. Việc đang
+/// mở chỉ đổi lý do. Hàng ghi trước khi có lý do thì lấy `before`, lý do theo trạng thái của đích trong kho
+/// trước lượt này. Phạm vi dùng không phải Truyện trả `io.unreadable` và không ghi việc.
 pub(in crate::foundation) fn enqueue_shared_ref_missing(
     tx: &Transaction<'_>,
     using_scope_id: Uuid,
-    object_id: Uuid,
-    object_kind: &str,
-    now: UtcMs,
-) -> Result<(), AppError> {
-    upsert_shared_ref_missing(tx, using_scope_id, object_id, object_kind, false, now)
-}
-
-/// Ghi hoặc mở lại việc `shared_ref_missing` khi gói báo đối tượng đã dọn (`purged_stub`).
-/// Đích từ thiếu thành đã dọn là lý do mới, nên việc tác giả đã đóng cũng mở lại.
-/// Giữ nguyên `item_id` để không tạo bản trùng khi thử lại, nhưng xóa mốc đóng cũ.
-pub(in crate::foundation) fn reopen_shared_ref_missing(
-    tx: &Transaction<'_>,
-    using_scope_id: Uuid,
-    object_id: Uuid,
-    object_kind: &str,
-    now: UtcMs,
-) -> Result<(), AppError> {
-    upsert_shared_ref_missing(tx, using_scope_id, object_id, object_kind, true, now)
-}
-
-fn upsert_shared_ref_missing(
-    tx: &Transaction<'_>,
-    using_scope_id: Uuid,
-    object_id: Uuid,
-    object_kind: &str,
-    reopen: bool,
+    (object_id, object_kind): (Uuid, &str),
+    loss: SharedRefLoss,
+    before: SharedRefLoss,
     now: UtcMs,
 ) -> Result<(), AppError> {
     let is_story: bool = tx.query_row(
@@ -222,32 +219,27 @@ fn upsert_shared_ref_missing(
         return Err(AppError::new("io.unreadable")
             .with_detail("Shared reference using_scope_id must be a story"));
     }
-    let payload = json!({ "object_id": object_id, "object_kind": object_kind });
-    let sql = if reopen {
+    let payload =
+        json!({ "object_id": object_id, "object_kind": object_kind, "reason": loss.code() });
+    tx.execute(
         "INSERT INTO review_queue
              (item_id, scope_id, source_part, item_kind, dedupe_key, target_id, target_kind,
               payload, created_utc_ms)
          VALUES (?1, ?2, 'n2', 'shared_ref_missing', ?3, ?2, 'story', ?4, ?5)
          ON CONFLICT (source_part, dedupe_key) DO UPDATE
-         SET payload = excluded.payload, state = 'open', resolved_utc_ms = NULL,
-             closed_by = NULL, created_utc_ms = excluded.created_utc_ms
+         SET payload = excluded.payload, state = 'open', resolved_utc_ms = NULL, closed_by = NULL,
+             created_utc_ms = iif(state = 'open', created_utc_ms, excluded.created_utc_ms)
          WHERE review_queue.item_kind = excluded.item_kind
-           AND review_queue.state <> 'open'"
-    } else {
-        "INSERT INTO review_queue
-             (item_id, scope_id, source_part, item_kind, dedupe_key, target_id, target_kind,
-              payload, created_utc_ms)
-         VALUES (?1, ?2, 'n2', 'shared_ref_missing', ?3, ?2, 'story', ?4, ?5)
-         ON CONFLICT (source_part, dedupe_key) DO NOTHING"
-    };
-    tx.execute(
-        sql,
+           AND (closed_by IS 'app'
+                OR coalesce(json_extract(payload, '$.reason'), ?6) <> ?7)",
         params![
             Uuid::new_v4().as_bytes(),
             using_scope_id.as_bytes(),
             format!("shared:{using_scope_id}:{object_id}"),
             payload.to_string(),
             now,
+            before.code(),
+            loss.code(),
         ],
     )?;
     Ok(())
@@ -273,11 +265,29 @@ pub(in crate::foundation) fn resolve_shared_ref_missing(
     Ok(())
 }
 
+/// Một mốc của dữ kiện không còn trong mạch.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "kind", content = "id", rename_all = "snake_case")]
+pub(crate) enum MissingBound {
+    Chapter(Uuid),
+    Scene(Uuid),
+}
+
+/// Điều một việc dời mốc của dữ kiện đã ghi. `missing` trống là việc ghi trước khi có trường này.
+pub(crate) struct RecordedShift {
+    pub reason: String,
+    pub missing: Option<Vec<MissingBound>>,
+}
+
 /// Bản ghi của một việc dời mốc. Mỗi loại thuộc một mô-đun, có khóa và payload riêng.
 #[derive(Clone, Copy)]
 pub(crate) enum ShiftSubject<'a> {
-    /// Dữ kiện của M7.
-    Fact { id: Uuid, attribute: &'a str },
+    /// Dữ kiện của M7. `missing` là các mốc đang mất, trống khi chưa biết hết.
+    Fact {
+        id: Uuid,
+        attribute: &'a str,
+        missing: Option<&'a [MissingBound]>,
+    },
     /// Quan hệ của M3, mỗi quan hệ một việc. `was_gap` nhớ chỗ hở đã báo mà lý do khác đang che,
     /// như khi biên của nó ở Lưu trữ.
     Relation { id: Uuid, was_gap: bool },
@@ -303,7 +313,14 @@ impl ShiftSubject<'_> {
     }
     fn payload(self, reason: &str) -> String {
         match self {
-            Self::Fact { id, attribute } => {
+            Self::Fact {
+                id,
+                attribute,
+                missing: Some(missing),
+            } => {
+                json!({"fact_id":id,"attribute_code":attribute,"reason":reason,"missing":missing})
+            }
+            Self::Fact { id, attribute, .. } => {
                 json!({"fact_id":id,"attribute_code":attribute,"reason":reason})
             }
             Self::Relation { id, was_gap: true } => {
@@ -324,6 +341,27 @@ pub(crate) struct ShiftReview<'a> {
 }
 
 impl ShiftReview<'_> {
+    /// Điều việc này đã ghi, khi app chưa thấy nguyên nhân hết.
+    pub(crate) fn recorded(&self, tx: &Transaction) -> Result<Option<RecordedShift>, AppError> {
+        let row: Option<(String, Option<String>)> = tx
+            .prepare_cached(
+                "SELECT json_extract(payload,'$.reason'),json_extract(payload,'$.missing')
+                 FROM review_queue WHERE source_part=? AND dedupe_key=? AND closed_by IS NOT 'app'",
+            )?
+            .query_row(params![self.subject.part(), self.subject.key()], |r| {
+                Ok((r.get(0)?, r.get(1)?))
+            })
+            .optional()?;
+        row.map(|(reason, missing)| {
+            let missing = missing
+                .map(|text| serde_json::from_str(&text))
+                .transpose()
+                .map_err(|_| AppError::new("db.integrity").with_detail("Bad missing bounds"))?;
+            Ok(RecordedShift { reason, missing })
+        })
+        .transpose()
+    }
+
     /// Đồng bộ trong giao dịch của bên gọi. Việc tác giả đã đóng giữ nguyên nếu lý do chưa đổi,
     /// việc đang mở mà không có gì đổi thì không ghi. `open` cho phép tạo việc hoặc mở lại việc
     /// đã xong.
@@ -362,6 +400,16 @@ impl ShiftReview<'_> {
                 part
             ],
         )?;
+        // Việc tác giả đã đóng vẫn nhớ đúng mốc đang mất, để biết khi nào nguyên nhân hết.
+        if changed == 0 {
+            tx.execute(
+                "UPDATE review_queue SET payload=?1
+                 WHERE source_part=?2 AND dedupe_key=?3 AND state<>'open' AND closed_by IS NOT 'app'
+                   AND json_extract(payload,'$.reason') IS ?4
+                   AND json_extract(payload,'$.missing') IS NOT json_extract(?1,'$.missing')",
+                params![payload, part, key, reason],
+            )?;
+        }
         if open && changed == 0 {
             tx.execute(
                 "INSERT INTO review_queue(item_id,scope_id,context_id,source_part,

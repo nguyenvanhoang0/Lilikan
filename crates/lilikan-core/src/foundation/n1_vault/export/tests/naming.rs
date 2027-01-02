@@ -111,8 +111,11 @@ impl StoryFixture {
 #[test]
 fn g29_01_volumes_share_a_folder_without_mixing_numbers() {
     let fixture = StoryFixture::new();
-    let (one, two) = (fixture.volume(), fixture.volume());
+    // Tạo Quyển khi Quyển cuối còn trống thì mở lại Quyển đó, nên phải có Chương ở Quyển 1 trước.
+    let one = fixture.volume();
     fixture.place(fixture.first.chapter_id, Some(one), None);
+    let two = fixture.volume();
+    assert_ne!(one, two);
     fixture.place(fixture.second.chapter_id, Some(two), None);
     fixture.place(fixture.third.chapter_id, Some(two), None);
 

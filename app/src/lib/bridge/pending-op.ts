@@ -1,6 +1,7 @@
 // Giữ `op_id` của lượt ghi chưa rõ kết quả để lần thử lại gửi đúng lượt đó (MHT-06). Mọi màn dùng chung (phiếu P-E05,
 // P-E31, P-C43).
 import { newOpId } from "./commands";
+import { answered } from "./deadline";
 import { isAppError } from "./gen/commands";
 import type { OpId } from "../types/gen/OpId";
 
@@ -27,12 +28,13 @@ export class PendingOp {
     this.#last = undefined;
   }
 
+  // Lõi im lặng quá hạn chờ cũng là chưa rõ kết quả (P-F77): bên gọi không bị giữ lại, lần sau gửi lại đúng lượt đó.
   async run<T>(key: string, send: (opId: OpId) => Promise<T>): Promise<T> {
     const unsure = this.#last?.key === key ? this.#last : undefined;
     const op = unsure ?? { key, opId: newOpId() };
     this.#last = op;
     try {
-      const result = await send(op.opId);
+      const result = await answered("pending write", send(op.opId));
       if (this.#last === op) this.#last = undefined;
       return result;
     } catch (error) {

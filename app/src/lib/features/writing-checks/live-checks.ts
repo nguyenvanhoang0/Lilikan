@@ -14,7 +14,7 @@ import {
   parseCheckItems,
   type CheckItems,
 } from "./check-items";
-import { answered } from "./send";
+import { answered } from "../../bridge/deadline";
 import type { WikiNames } from "./wiki";
 
 const ITEMS_KEY = "ed.check_items";
@@ -205,6 +205,7 @@ export class LiveChecks {
         rowOf(
           (
             await answered(
+              "edCheckDismissalAdd",
               commands.edCheckDismissalAdd({
                 op_id: opId as ReturnType<typeof newOpId>,
                 context_id,
@@ -220,6 +221,7 @@ export class LiveChecks {
         ),
       remove: async (id, opId) => {
         await answered(
+          "edCheckDismissalRemove",
           commands.edCheckDismissalRemove({
             op_id: opId as ReturnType<typeof newOpId>,
             dismissal_id: id,
@@ -281,6 +283,7 @@ export class LiveChecks {
     this.#itemsQueue = this.#itemsQueue.then(async () => {
       try {
         await answered(
+          "cfgLocalSet",
           this.#commands.cfgLocalSet({
             op_id: write.opId as ReturnType<typeof newOpId>,
             key: ITEMS_KEY,

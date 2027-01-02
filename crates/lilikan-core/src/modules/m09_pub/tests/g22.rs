@@ -922,3 +922,49 @@ fn case_11_a_read_only_vault_refuses_corrections_and_still_reads() {
     }
     assert_eq!(page(&f).records.len(), 1);
 }
+
+// Nghiệm thu P-F77 ca 8k: Doc phần đứng trước Doc chính thì mốc vẫn theo Doc chính, sửa liên kết không dời mốc.
+#[test]
+fn the_mark_follows_the_main_doc_through_every_path() {
+    for bound_later in [false, true] {
+        let (f, scope, main) = setup();
+        let part = f.save(f.attach_doc(scope.chapter_id, "vi"), "Phần hai");
+        let both = [part, main];
+        let id = if bound_later {
+            let id = record(&f, scope, None, DEC_1, DEC_1);
+            super::super::bind_publication(&f.vault, id, &both, DEC_1 + 1).unwrap();
+            id
+        } else {
+            let publication = NewPublication {
+                scope,
+                revisions: &both,
+                published_utc_ms: DEC_1,
+                tz_offset_min: 0,
+                published_link: None,
+            };
+            let op_id = OpId::new();
+            super::super::record_publication(&f.vault, op_id, &publication, DEC_1).unwrap()
+        };
+        let before = mark(&f, scope.chapter_id).unwrap();
+        assert_eq!(before.1, Some(main.revision_id));
+        let linked = PublicationEdit {
+            published_link: Some("https://example.com/12"),
+            revisions: Some(&both),
+            ..edit()
+        };
+        update_publication(&f.vault, id, &linked, DEC_1 + 2).unwrap();
+        assert_eq!(mark(&f, scope.chapter_id), Some(before));
+    }
+}
+
+// Ca kề bên: không có Doc chính thì mốc theo bản đầu, kể cả khi bản được gắn sau.
+#[test]
+fn a_record_without_the_main_doc_marks_its_first_revision() {
+    let (f, scope, _) = setup();
+    let [first, second] =
+        ["Phần hai", "Phần ba"].map(|text| f.save(f.attach_doc(scope.chapter_id, "vi"), text));
+    let id = record(&f, scope, None, DEC_1, DEC_1);
+    super::super::bind_publication(&f.vault, id, &[first, second], DEC_1 + 1).unwrap();
+    let revision = mark(&f, scope.chapter_id).unwrap().1;
+    assert_eq!(revision, Some(first.revision_id));
+}

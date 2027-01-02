@@ -51,6 +51,7 @@ export class PendingWrite<C, R> {
     const { op, content } = turn;
     try {
       const result = await answered(
+        "pending write",
         this.#written
           ? amend(op, content, this.#written, resent)
           : first(op, content, resent),

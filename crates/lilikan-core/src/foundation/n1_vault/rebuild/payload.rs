@@ -31,7 +31,10 @@ use super::{
 use crate::{
     common::{UtcMs, breakpoint::breakpoint, error::AppError},
     foundation::{
-        n2_library::{rebuild_rows as library, review::enqueue_shared_ref_missing},
+        n2_library::{
+            rebuild_rows as library,
+            review::{SharedRefLoss, enqueue_shared_ref_missing},
+        },
         n3_editor::rebuild_rows as editor,
         n4_versions::rebuild_rows as versions,
         n6_framework::configuration::rebuild_rows as configuration,
@@ -339,7 +342,14 @@ fn apply_shared_ref(
     let in_module_payload = module_objects.contains(&(object_kind.to_owned(), object_id));
     match (writer, state, in_module_payload) {
         (Some((tx, now)), Some(ImportLocalState::Purged), _) => {
-            enqueue_shared_ref_missing(tx, using_scope, object_id, object_kind, now)?;
+            enqueue_shared_ref_missing(
+                tx,
+                using_scope,
+                (object_id, object_kind),
+                SharedRefLoss::Purged,
+                SharedRefLoss::Purged,
+                now,
+            )?;
         }
         (None, Some(ImportLocalState::Purged), _) => {
             let db = rows.connection();
@@ -365,7 +375,14 @@ fn apply_shared_ref(
             ensure_external_object(tx, &placeholder, now)?;
             library::restore_record(rows, "scope_shared_ref", record)?;
             if !in_module {
-                enqueue_shared_ref_missing(tx, using_scope, object_id, object_kind, now)?;
+                enqueue_shared_ref_missing(
+                    tx,
+                    using_scope,
+                    (object_id, object_kind),
+                    SharedRefLoss::Missing,
+                    SharedRefLoss::Missing,
+                    now,
+                )?;
             }
         }
         (Some((tx, now)), Some(ImportLocalState::Placeholder), false) => {
@@ -382,7 +399,14 @@ fn apply_shared_ref(
                 ensure_external_object(tx, &placeholder, now)?;
             }
             library::restore_record(rows, "scope_shared_ref", record)?;
-            enqueue_shared_ref_missing(tx, using_scope, object_id, object_kind, now)?;
+            enqueue_shared_ref_missing(
+                tx,
+                using_scope,
+                (object_id, object_kind),
+                SharedRefLoss::Missing,
+                SharedRefLoss::Missing,
+                now,
+            )?;
         }
         (None, Some(ImportLocalState::Placeholder), false) => {
             library::restore_record(rows, "scope_shared_ref", record)?;

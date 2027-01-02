@@ -111,17 +111,9 @@
         title: home.title || (await untitled(target)),
       });
     } else {
-      const { chapters } = await commands.libChapterList({
-        story_id: home.story_id,
-        context_id: target.context_id,
-        scope: "story",
-        volume_id: null,
-      });
-      const no = chapters.find(
-        ({ doc_id }) => doc_id === target.doc_id,
-      )?.chapter_no;
+      const no = home.chapter_no;
       const title = home.title || t("library.chapter.untitled");
-      line = no == null ? title : t("library.resume.chapter", { no, title });
+      line = no === null ? title : t("library.resume.chapter", { no, title });
     }
     const name = version ? versionName(version) : "";
     return {

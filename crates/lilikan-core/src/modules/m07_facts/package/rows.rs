@@ -503,6 +503,7 @@ fn close_reviews(tx: &Transaction<'_>, dropped: &[Dropped]) -> Result<(), AppErr
             subject: ShiftSubject::Fact {
                 id: *fact,
                 attribute,
+                missing: None,
             },
         }
         .sync(tx, None, now, false)?;

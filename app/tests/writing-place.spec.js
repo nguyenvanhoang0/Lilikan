@@ -287,6 +287,28 @@ test("case 4: every page outside the editor names the chapter and leads to it", 
   await backAtColour(page, address);
 });
 
+// Nghiệm thu P-F77 ca 8l: số Chương đi kèm chỗ của Doc, không đọc cả danh sách Chương mỗi lần đổi trang.
+test("case 4: naming the chapter does not read the whole chapter list", async ({
+  page,
+}) => {
+  await writeColour(page);
+  const count = async (name) =>
+    (await sampleIpc(page.evaluate.bind(page)).calls()).filter(
+      ({ command }) => command === name,
+    ).length;
+  await go(page, "#/search");
+  await expect(query(page)).toBeVisible();
+  await expect(write(page)).toHaveAttribute("title", HINT);
+  const [lists, places] = [
+    await count("libChapterList"),
+    await count("libDocPlaceGet"),
+  ];
+  await go(page, "#/settings");
+  await expect.poll(() => count("libDocPlaceGet")).toBeGreaterThan(places);
+  await expect(write(page)).toHaveAttribute("title", HINT);
+  expect(await count("libChapterList")).toBe(lists);
+});
+
 test("case 4: the hint follows a new chapter name", async ({ page }) => {
   await writeColour(page);
   await paperName(page).click();

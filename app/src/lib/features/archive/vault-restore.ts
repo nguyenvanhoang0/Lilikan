@@ -2,6 +2,7 @@
 // phản hồi vẫn là một lượt ghi (MHT-06).
 import type { AppCommands } from "../../bridge/app-commands";
 import { newOpId } from "../../bridge/commands";
+import { answered } from "../../bridge/deadline";
 import { isAppError } from "../../bridge/gen/commands";
 import { t } from "../../i18n/translate";
 import type { ContextId } from "../../types/gen/ContextId";
@@ -58,19 +59,25 @@ async function contextOf(
   row: ArchiveRow,
 ): Promise<ContextId> {
   if (row.story_id === null) {
-    const { library_context_id } = await app.libShelfList({
-      offset: 0,
-      limit: 1,
-      title_filter: null,
-      sort: null,
-    });
+    const { library_context_id } = await answered(
+      "libShelfList",
+      app.libShelfList({
+        offset: 0,
+        limit: 1,
+        title_filter: null,
+        sort: null,
+      }),
+    );
     if (library_context_id === null)
       throw new Error("library context is missing");
     return library_context_id;
   }
-  const { context_id } = await app.libStoryGet({
-    story_id: row.story_id as StoryId,
-  });
+  const { context_id } = await answered(
+    "libStoryGet",
+    app.libStoryGet({
+      story_id: row.story_id as StoryId,
+    }),
+  );
   return context_id;
 }
 
@@ -78,27 +85,42 @@ async function restoreStep(app: AppCommands, step: RestoreStep): Promise<void> {
   const { row, op_id, outside_volume } = step;
   switch (row.kind) {
     case "wiki_profile":
-      await app.wikiProfileRestore({ op_id, profile_id: row.id });
+      await answered(
+        "wikiProfileRestore",
+        app.wikiProfileRestore({ op_id, profile_id: row.id }),
+      );
       return;
     case "idea":
-      await app.ideaRestore({ op_id, idea_id: row.id });
+      await answered(
+        "ideaRestore",
+        app.ideaRestore({ op_id, idea_id: row.id }),
+      );
       return;
     case "prop_proposition":
-      await app.propRestore({
-        op_id,
-        context_id: await contextOf(app, row),
-        proposition_id: row.id,
-      });
+      await answered(
+        "propRestore",
+        app.propRestore({
+          op_id,
+          context_id: await contextOf(app, row),
+          proposition_id: row.id,
+        }),
+      );
       return;
     case "tl_scene":
-      await app.tlSceneRestore({
-        op_id,
-        scene_id: row.id,
-        context_id: await contextOf(app, row),
-      });
+      await answered(
+        "tlSceneRestore",
+        app.tlSceneRestore({
+          op_id,
+          scene_id: row.id,
+          context_id: await contextOf(app, row),
+        }),
+      );
       return;
     default:
-      await app.vaultRestore({ op_id, object_id: row.id, outside_volume });
+      await answered(
+        "vaultRestore",
+        app.vaultRestore({ op_id, object_id: row.id, outside_volume }),
+      );
   }
 }
 
@@ -127,31 +149,46 @@ export async function undoRestore(
 ): Promise<void> {
   switch (row.kind) {
     case "wiki_profile":
-      await app.wikiProfileArchive({ op_id, profile_id: row.id });
+      await answered(
+        "wikiProfileArchive",
+        app.wikiProfileArchive({ op_id, profile_id: row.id }),
+      );
       return;
     case "idea":
-      await app.ideaArchive({ op_id, idea_id: row.id });
+      await answered(
+        "ideaArchive",
+        app.ideaArchive({ op_id, idea_id: row.id }),
+      );
       return;
     case "prop_proposition":
-      await app.propArchive({
-        op_id,
-        context_id: await contextOf(app, row),
-        proposition_id: row.id,
-      });
+      await answered(
+        "propArchive",
+        app.propArchive({
+          op_id,
+          context_id: await contextOf(app, row),
+          proposition_id: row.id,
+        }),
+      );
       return;
     case "tl_scene":
-      await app.tlSceneArchive({
-        op_id,
-        scene_id: row.id,
-        context_id: await contextOf(app, row),
-      });
+      await answered(
+        "tlSceneArchive",
+        app.tlSceneArchive({
+          op_id,
+          scene_id: row.id,
+          context_id: await contextOf(app, row),
+        }),
+      );
       return;
     default:
-      await app.vaultArchive({
-        op_id,
-        object_id: row.id,
-        undo_of_op_id: restored,
-      });
+      await answered(
+        "vaultArchive",
+        app.vaultArchive({
+          op_id,
+          object_id: row.id,
+          undo_of_op_id: restored,
+        }),
+      );
   }
 }
 

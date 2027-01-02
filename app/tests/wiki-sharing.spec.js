@@ -63,10 +63,10 @@ const pointing = (...targets) => [
 async function open(
   page,
   url,
-  { profiles, shares = [], archive = [], faults = [] },
+  { profiles, shares = [], archive = [], faults = [], fields = {} },
 ) {
   await page.addInitScript(
-    ({ stories, profiles, shares, archive, faults }) => {
+    ({ stories, profiles, shares, archive, faults, fields }) => {
       if (!sessionStorage.getItem("lilikan.sample"))
         sessionStorage.setItem(
           "lilikan.sample",
@@ -84,12 +84,13 @@ async function open(
             space_point: null,
             wiki: profiles,
             wikiShares: shares,
+            wikiFields: fields,
             archive: { rows: archive, restored: {} },
           }),
         );
       window.lilikanSample = { faults, held: [], calls: [] };
     },
-    { stories: STORIES, profiles, shares, archive, faults },
+    { stories: STORIES, profiles, shares, archive, faults, fields },
   );
   await page.goto(url);
   return sampleIpc(page.evaluate.bind(page));
@@ -245,6 +246,33 @@ test("copies to another story, names what was left out and keeps the old one", a
   await origin.getByRole("link", { name: "Ông Sáu" }).click();
   await expect(origin).toHaveCount(0);
   await expect(title(page, "Ông Sáu")).toBeVisible();
+});
+
+// Nghiệm thu P-F77 ca 8q: nêu cả hồ sơ đã xóa vĩnh viễn lẫn trường mà Truyện nhận đã dùng cho kiểu khác.
+test("names the fields of another kind and the deleted profiles it left out", async ({
+  page,
+}) => {
+  const sections = pointing([TU, ""]);
+  sections[0].fields.push({
+    code: "height",
+    name: "Chiều cao",
+    kind: "text",
+    value: { kind: "text", text: "Một mét bảy" },
+  });
+  await open(page, profileUrl(SAU), {
+    profiles: [profile(SAU, "Ông Sáu", GIO, { sections })],
+    fields: {
+      [BEN]: {
+        definitions: [{ code: "height", name: "Chiều cao", kind: "number" }],
+        options: {},
+      },
+    },
+  });
+  await copyTo(page, "Bến cũ");
+  const done = box(page, "Đã sao chép «Ông Sáu» sang Bến cũ");
+  await expect(done.getByRole("list")).toHaveCount(2);
+  await expect(done.getByRole("list").first()).toHaveText("Hồ sơ đã xóa");
+  await expect(done.getByRole("list").last()).toHaveText("Chiều cao");
 });
 
 // Ca 3b: lõi không bỏ phần nào thì câu ấy vẫn có; Lưu trữ bản cũ rồi hoàn tác được.
