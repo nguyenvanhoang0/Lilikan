@@ -122,8 +122,8 @@ pub enum LibDocPlaceGetRes {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
         role_code: Option<String>,
-        /// Số của Chương như ở trang Truyện. Trống khi loại Chương không đánh số, hoặc Doc không phải Doc
-        /// chính của Chương.
+        /// Số của Chương như ở trang Truyện. Trống khi loại Chương không đánh số, Chương hay Quyển chứa nó ở
+        /// Lưu trữ, hoặc Doc không phải Doc chính của Chương.
         chapter_no: Option<i64>,
     },
     Draft {

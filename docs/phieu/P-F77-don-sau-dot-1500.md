@@ -99,16 +99,17 @@ Mở Bảng lệnh, gõ tên một nhân vật đúng lúc đọc hồ sơ hỏn
 
 - **Đã đọc** 6/6. Đọc thêm mã của từng hàng, vì mục lục chỉ dẫn sáu đoạn.
 - **Đã xong:** hàng 1 đến 5, 7, 8, 8c, 8c2, 8c3, 8d, 8e, 8k, 8l, 8m, 8n, 8o, 8q, 8r, 8s, 9 đến 13. Hàng 8b đã hết trên `main` từ khi tìm ý đi qua `search_objects`; chỉ thêm ca hồi quy.
-- **Để lại:**
-  - Hàng 6: bảng `wiki_adoptions` không lưu mục nhận ý, suy từ trường đã ghi thì sai khi trường được sửa sau. Cần thêm cột, tức một migration, mà phiếu không cho.
-  - Hàng 8i: M2 không biết gói có mốc hay không. N1 phải đưa danh sách mốc của gói vào phép so, ngoài phạm vi.
-  - Hàng 8p: nhánh #2003 đã còn một tệp ca đếm tiếng, gộp xong thì không cần phép so.
+- **Để lại** (TL chuyển hai hàng đầu sang phiếu khác, 2/1):
+  - Hàng 6: sang [P-K54](P-K54-hoan-tac-dung-nhu-cu-o-loi.md) ca 7, vì cần thêm cột ở `wiki_adoptions`.
+  - Hàng 8i: sang [P-K44](P-K44-nhap-lai-goi-khong-bao-khac.md) ca 6, vì N1 phải đưa danh sách mốc của gói vào phép so.
+  - Hàng 8p: P-C44 (#1923) bỏ tệp chép ở lõi, gộp xong thì không cần phép so.
 - **Lỗi gặp thêm, đã sửa ở hàng 4:** nhập lại đúng gói thiếu mục Dùng chung bị từ chối `db.integrity`, vì báo «lấy từ gói» mà không ghi gì.
 - **Hàng 8:** khung kéo ngược lượt cuộn khi khung đổi cỡ trước lượt vẽ kế. Chưa tái hiện được đúng lượt đỏ trên Windows; nối hai việc là suy từ cơ chế.
 - **Hàng 8s:** móc chặn bắt lượt ghi đầu tiên của kho, không riêng lượt lưu, khớp nghi vấn của phiếu. Nay chỉ giữ lượt ghi trên luồng lưu. Chưa tái hiện được lượt đỏ trên CI.
-- **Ngoài phạm vi:** `tool-rail/reading-place.ts` (hàng 8), `workspace/compare.sample.ts` (chỗ thật của tệp mẫu ở hàng 7), `LiveResumeCard.svelte` (hàng 8l), các màn đang gọi `answered`, `tools/ci_scope.sh`, số dòng ở P-F39.
-- **Kiểm:** lõi 5.172 ca đạt; ba ca `p_c13_round…` đỏ vì phiên chạy bằng root, chạy bằng người dùng thường thì đạt. Tauri 966 ca đạt. Node 897. Playwright: 592 ca trước khi lấy `main`, 444 ca sau; sáu ca hết giờ khi máy quá tải, chạy lại đạt. Ca giao diện mới lặp 10/10, hàng 8 lặp 40/40. Hàng 8l ở 20.000 Chương, bản gỡ lỗi: `lib_doc_place_get` 55 ms, cả danh sách 189 ms.
+- **Sửa sau duyệt vòng 1:** mười ca `shift::` ở `tests/profile_merge/` theo hàng 3: so cả danh sách mốc đang mất, và Chương trở lại thì đóng cả việc đã bỏ qua (P-M69, bất biến 4). Ca 8d đọc được tệp xuống dòng kiểu CRLF. Đã lấy `main`.
+- **Ngoài phạm vi:** `crates/lilikan-core/tests/profile_merge/shift.rs` (hàng 3 đổi điều ca này kiểm), `tool-rail/reading-place.ts` (hàng 8), `workspace/compare.sample.ts` (chỗ thật của tệp mẫu ở hàng 7), `LiveResumeCard.svelte` (hàng 8l), các màn đang gọi `answered`, `tools/ci_scope.sh`, số dòng ở P-F39.
+- **Kiểm** (sau khi lấy `main`): lõi 5.173 ca và 509 ca tích hợp đạt; ba ca `p_c13_round…` đỏ khi chạy bằng root, bằng người dùng thường thì đạt. Tauri 966, Node 897 ca đạt. Playwright chạy trước vòng 1 (592 ca, rồi 444 ca), vòng này không chạy lại vì mã app không đổi. Ca giao diện mới lặp 10/10, hàng 8 lặp 40/40. Hàng 8l ở 20.000 Chương, bản gỡ lỗi: `lib_doc_place_get` 55 ms, cả danh sách 189 ms.
 - **Còn mở:** 46 chỗ miễn ở `tools/check_deadlines.py`, trong đó các chỗ `NOT_YET` chưa có hạn chờ (đổi tên từ trang soạn, màn Ý tưởng, Cài đặt, nút Hủy việc nền). PR đang mở mà gọi thẳng lệnh ghi sẽ đỏ HC-01 sau khi lấy `main`.
 - **Chỗ lệch bản sao:** không đổi hình.
 
-**Câu hỏi cho TL:** hàng 6 và 8i nên thành phiếu riêng, hay sửa phạm vi để làm tiếp?
+**Câu hỏi cho TL:** mở phiếu nào cho các chỗ `NOT_YET` ở `tools/check_deadlines.py`? Có mã thì ghi vào lý do miễn.

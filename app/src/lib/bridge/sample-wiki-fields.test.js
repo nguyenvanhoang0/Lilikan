@@ -6,8 +6,12 @@ import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 
+// Git trên Windows trả tệp xuống dòng bằng CRLF.
 const readText = (path) =>
-  readFileSync(new URL(`../../../../${path}`, import.meta.url), "utf8");
+  readFileSync(new URL(`../../../../${path}`, import.meta.url), "utf8").replace(
+    /\r\n/g,
+    "\n",
+  );
 
 // Một bảng của danh mục: mã → các giá trị trong ngoặc nhọn.
 function catalog(table) {

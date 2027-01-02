@@ -18,7 +18,7 @@ archived?: boolean,
  */
 role_code?: string, 
 /**
- * Số của Chương như ở trang Truyện. Trống khi loại Chương không đánh số, hoặc Doc không phải Doc
- * chính của Chương.
+ * Số của Chương như ở trang Truyện. Trống khi loại Chương không đánh số, Chương hay Quyển chứa nó ở
+ * Lưu trữ, hoặc Doc không phải Doc chính của Chương.
  */
 chapter_no: number | null, } | { "kind": "draft", story_id: StoryId | null, story_title: string | null, volume_id: VolumeId | null, volume_title: string | null, title: string, };
