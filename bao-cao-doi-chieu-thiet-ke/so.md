@@ -472,7 +472,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-462 | 🟡 | Trang Truyện | Kho bị khóa: trang Truyện, trang Quyển chỉ có «Thử lại», không có «Mở lại kho» như Thư viện và A26; nên vào P-E82, P-E91 | TL nhận: P-E82, P-E91 |
 | HD-463 | 🟡 | Trang Quyển | Dời Chương ra khỏi Quyển thì trang nhảy về đầu (985 → 3), Lưu trữ thì giữ chỗ; A21 và A20 nói khác nhau, nên sửa A21; nên vào P-E91 | TL nhận: P-E91 (ca 6b) |
 | HD-464 | 🟡 | Trang Quyển | Danh sách chọn Quyển cao 466 đến 556 px (A21 tối đa 340), che đầu hộp Dời và dải khung; nên vào P-F42 hàng 6c | mở |
-| HD-465 | 🟠 | Soạn thảo: vùng viết | Câu «Chương này được viết bằng bản Lilikan mới hơn» ở x 160, ngoài tờ giấy, mép giấy cắt ngang chữ; chín nút mờ không nêu lý do; nên vào P-F88 hàng 14 (#1706) | TL nhận: P-F88; phiếu ghi đã xong, lượt sau xem lại |
+| HD-465 | 🟠 | Soạn thảo: vùng viết | Câu «Chương này được viết bằng bản Lilikan mới hơn» ở x 160, ngoài tờ giấy, mép giấy cắt ngang chữ; chín nút mờ không nêu lý do; nên vào P-F88 hàng 14 (#1706) | đã sửa 02/01 (P-F88); nút «Tìm» mờ theo HD-313 |
 | HD-466 | 🟠 | Soạn thảo: vùng viết | Bôi chữ rồi Ctrl+K: Esc đầu chỉ tắt thanh nổi, phải Esc lần hai mới đóng hộp Liên kết; nên vào P-F91 Phần 2 ca 5 | TL nhận: P-F91 |
 | HD-467 | 🟡 | Soạn thảo: vùng viết | Tập trung ở đầu Chương: dải lỗi lưu và thanh Tìm cách thanh định dạng 104 px, đứng giữa khoảng trống tạm | TL nhận: P-F91 |
 | HD-468 | 🟡 | Soạn thảo: vùng viết | Tương phản cao: viền focus của bài chạy ra nền bàn, cắt ngang tờ giấy; nên vào P-F91 ca 7 | TL nhận: P-F91 |
@@ -582,5 +582,9 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-572 | 🟠 | Trang Truyện | Kho chỉ đọc: mục «Cài đặt của Truyện…» mờ, không lý do, không mở ra xem được; A22 cho xem và khóa nút; nên vào P-C50 hàng 12 | TL nhận: P-E82 (hàng 20) |
 | HD-573 | 🟡 | Trang Truyện | Cài đặt của Truyện: ghi kiểu ngoặc lỗi mà nút vẫn sáng ở kiểu chưa lưu, «Thử lại» xong focus về `body`; nên vào P-C50 hàng 12 | TL nhận: P-C53 (hàng 18) |
 | HD-574 | 🟡 | Trang Truyện | Vào lại trang mà đọc lại lỗi: thẻ lỗi đẩy cả trang xuống 116 px, không nói đang xem bản lần trước; nên vào P-E82 hàng 17 | TL nhận: P-E82 (hàng 21) |
-| HD-575 | 🟠 | Trang Quyển | Cuộn trang Truyện rồi bấm Quyển 2: trang Quyển mở ở giữa danh sách (cuộn 690, tên Quyển ở y −578), bản 01/01 mở từ đầu; `page-scroll.ts` không đưa trang mới về đầu; nên vào P-F94 | mở |
-| HD-576 | 🟡 | Trang Quyển | Vào lại trang mà đọc lại lỗi: thẻ lỗi đẩy trang xuống 116 px như HD-574, vào từ trang đã cuộn thì không thấy thẻ; nên vào P-E91 hàng 10 | mở |
+| HD-575 | 🟠 | Trang Quyển | Cuộn trang Truyện rồi bấm Quyển 2: trang Quyển mở ở giữa danh sách (cuộn 690, tên Quyển ở y −578), bản 01/01 mở từ đầu; `page-scroll.ts` không đưa trang mới về đầu; nên vào P-F94 | TL nhận: P-U16 |
+| HD-576 | 🟡 | Trang Quyển | Vào lại trang mà đọc lại lỗi: thẻ lỗi đẩy trang xuống 116 px như HD-574, vào từ trang đã cuộn thì không thấy thẻ; nên vào P-E91 hàng 10 | TL nhận: P-E91 (hàng 10) |
+| HD-577 | 🟠 | Soạn thảo: vùng viết | Mở v1 khi đang viết v2: gõ không ra chữ mà không chỗ nào nói «chỉ đọc», tám nút mờ không nêu lý do; nên vào P-F91 Phần 2 cạnh ca 6 | mở |
+| HD-578 | 🟠 | Soạn thảo: vùng viết | Cửa sổ 1100 px mở cột nào cũng mất nút «Định dạng khác» và «Tìm» vào ⋯, từ lượt đổi chữ 01/01; T2 §5 bỏ nhãn chữ trước; nên vào P-F91 Phần 2 | mở |
+| HD-579 | 🟠 | Soạn thảo: vùng viết | ⋯ › «Mục tiêu viết…»: Hủy, Esc hay Lưu xong thì ở lại tab Hành trình viết, không về bài; A26 «Về điều khiển mở»; nên vào P-U13 | mở |
+| HD-580 | 🟡 | Soạn thảo: vùng viết | Hộp Liên kết vẫn gợi ý «Bắt đầu bằng http://…» dù đã nhận `lilikan.vn`; địa chỉ thư thiếu `mailto:` bị từ chối; nên vào P-F94 cạnh hàng 13b | mở |
