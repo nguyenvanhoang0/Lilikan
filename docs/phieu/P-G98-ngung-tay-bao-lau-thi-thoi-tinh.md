@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Hành trình viết: số phút viết, mục tiêu theo phút.
 - **Bản sửa của** Không có. Chủ dự án chốt 1/1 20:08, câu 55 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). [đối chiếu mục đích 1/1 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0914-muc-tieu-hanh-trinh.md), MD-346. TL sửa 1/1 theo mô phỏng [#1893](https://github.com/nguyenvanhoang0/Lilikan/pull/1893). TL sửa 1/1 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2030.md). TL sửa 2/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0930.md). [kiểm định mã nguồn 2/1 9:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/0948.md), mục 1.
 
-- **Làn** D · **Bước** Đợt 5 (trước beta) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Hợp đồng, UI/UX · **Mô phỏng** #1893 đã duyệt 1/1 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 5 (trước beta) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Hợp đồng, UI/UX · **Mô phỏng** #1893 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-F51](P-F51-muc-tieu-theo-ky.md) đã gộp #1714); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -71,13 +71,13 @@ Sửa bài kiểu đọc hai phút, sửa mười giây, ngồi hai giờ: Hành
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa.
+- [x] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
 
@@ -87,4 +87,28 @@ Sửa bài kiểu đọc hai phút, sửa mười giây, ngồi hai giờ: Hành
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 7/7, và báo cáo mô phỏng #1893. PR #1991.
+
+**Cách làm**
+
+- `Observation` có thêm `active_gap_ms`. Bộ ghi so cặp theo ngưỡng của lượt gõ sau.
+- Đổi số gửi `Signal::ActiveGapChanged`. Luồng nhật ký nhớ từng mốc đổi và tra ngưỡng theo lúc gõ thật, nên dấu tới muộn vẫn theo số cũ, kể cả khi lượt sao lưu đã xả cửa sổ.
+- Khoảng 1 đến 10 kiểm ở `matches_local_setting`; lệnh đặt và lượt chép thiết lập máy cùng dùng.
+- `workspace/local-setting.ts`: đọc, ghi có hạn chờ cho hai màn Cài đặt. `workspace/active-gap.svelte.ts`: số phút dùng chung, hai câu ở ca 2b đổi ngay.
+- Không rõ kết quả mà đọc lại thấy kho đã mang đúng giá trị vừa chọn thì coi là đã lưu, không báo.
+
+**Đổi kỳ vọng ở bộ thử cũ** (ngưỡng 1 phút thành 3 phút): `monotonic_time_controls_active_and_typing_thresholds`, `c17_day_without_an_active_pair_has_a_measured_zero`, `only_close_edits_of_the_same_profile_are_measured`, `c17_clean_session_measures_zero_for_edits_181_seconds_apart` (tên cũ có 61), câu ở `period-goal.spec.js`, `sample-goals.test.js`.
+
+**Ngoài Phạm vi sửa**, vì `rule_version` lên 2
+
+- `app/src/lib/editor/word-count.test.js`: ca này buộc bảng đếm tiếng bằng `rule_version` của nhật ký. Luật đếm không đổi, nên ca nay tra bảng «bản nhật ký → bản luật đếm»; bản mới chưa khai thì đỏ.
+- `app/src/lib/samples/workspace.json`: phiên mẫu theo bản 2.
+
+**Câu hỏi cho TL**
+
+1. Ca 6b lúc mở tab: chưa ghi gì nên báo câu `op.timeout` sẵn có, không nói «chưa rõ đã lưu chưa». Câu đó chỉ dùng khi ghi. Được không?
+2. Ô số mờ theo công tắc Thư viện. Chỉ tắt riêng một Truyện thì ô vẫn đổi được, vì số dùng chung cả máy.
+
+**Chỗ lệch bản sao:** bản sao chưa vẽ ô này; dựng theo chữ của phiếu. Phần hình ở `docs/phat-trien/no-hinh/P-G98.md`.
+
+**Người kiểm còn lại:** thử trên Windows với kho thật.

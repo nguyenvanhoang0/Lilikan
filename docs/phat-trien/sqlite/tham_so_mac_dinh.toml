@@ -77,7 +77,9 @@ nho_nhat_cao = { gia_tri = 620, don_vi = "px", trang_thai = "thu", nguon = "A1.2
 # Bộ ghi phiên (17 §6.6)
 phien_su_dung_ranh = { gia_tri = 15, don_vi = "phút", trang_thai = "thu", nguon = "17 §6.6", mo_ta = "Rảnh quá thì khép phiên sử dụng" }
 tach_phien_viet = { gia_tri = 4, don_vi = "giờ", trang_thai = "thu", nguon = "17 §6.6", mo_ta = "Tách phiên thống kê ở thao tác kế tiếp" }
-cap_thao_tac_tich_cuc = { gia_tri = 60, don_vi = "giây", trang_thai = "thu", nguon = "17 §6.6", mo_ta = "Hai thao tác cùng Doc cách nhau tối đa bấy nhiêu thì tính viết tích cực" }
+cap_thao_tac_tich_cuc = { gia_tri = 180, don_vi = "giây", trang_thai = "chot", nguon = "chủ dự án 01/01, P-G98; 17 §6.6", mo_ta = "Hai thao tác cùng Doc cách nhau tối đa bấy nhiêu thì tính viết tích cực, khi tác giả chưa đặt journal.active_gap_min" }
+ngung_tay_nho_nhat = { gia_tri = 1, don_vi = "phút", trang_thai = "chot", nguon = "P-G98", mo_ta = "Số nhỏ nhất của journal.active_gap_min" }
+ngung_tay_lon_nhat = { gia_tri = 10, don_vi = "phút", trang_thai = "chot", nguon = "P-G98", mo_ta = "Số lớn nhất của journal.active_gap_min; trên nữa thì chạm phien_su_dung_ranh" }
 cum_go = { gia_tri = 5, don_vi = "giây", trang_thai = "thu", nguon = "17 §6.6", mo_ta = "Ngưỡng cụm gõ" }
 cua_so_sap_xep = { gia_tri = 30, don_vi = "giây", trang_thai = "thu", nguon = "duyệt #93 B14-Q1, 08/12", mo_ta = "Adapter giữ dấu thao tác, hoạt động và tick để phát theo mốc; dấu trễ hơn thì kẹp vào mốc đã phát cuối" }
 nhip_quan_sat = { gia_tri = 5, don_vi = "giây", trang_thai = "thu", nguon = "duyệt #86 C3, 07/12", mo_ta = "Nhịp adapter gửi tick cho bộ ghi phiên để phát hiện ranh giới" }

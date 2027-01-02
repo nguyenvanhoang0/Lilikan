@@ -454,6 +454,8 @@ fn machine_settings_survive_a_restore() {
     let app = desk.app();
     app.open_vault();
     set(&app, "ed.font_size", &json!("large"));
+    // P-G98, ca 8: thay kho hỏng trên cùng máy thì giữ số phút ngừng tay đã đặt.
+    set(&app, "journal.active_gap_min", &json!(7));
     drop(app);
     // Bỏ tệp chép: giá trị phải tới từ chính bản cũ.
     fs::remove_dir_all(desk.data().join("vaults.settings")).unwrap();
@@ -464,6 +466,7 @@ fn machine_settings_survive_a_restore() {
     open(&app, &desk.folder, false);
     assert_eq!(setting(&app, "ui.theme"), "nga");
     assert_eq!(setting(&app, "ed.font_size"), "large");
+    assert_eq!(setting(&app, "journal.active_gap_min"), 7);
 }
 
 // Ca 10b: kho hỏng nặng, nơi sao lưu riêng ở ổ E. Thiết lập lấy từ tệp chép cạnh sổ kho.
@@ -514,6 +517,7 @@ fn a_vault_new_to_this_machine_takes_display_settings_only() {
     app.open_vault();
     set(&app, "ui.theme", &json!("dark"));
     set(&app, "backup.destination", &json!(own));
+    set(&app, "journal.active_gap_min", &json!(7));
     let folder = desk.base().join("Kho mang tới");
     let done = restore(&app, Uuid::new_v4(), &other.package, &folder);
     assert_eq!(done["receipt"]["backup_destination"], json!(own), "{done}");
@@ -521,6 +525,8 @@ fn a_vault_new_to_this_machine_takes_display_settings_only() {
     open(&app, &folder, false);
     assert_eq!(setting(&app, "ui.theme"), "dark");
     assert_eq!(setting(&app, "backup.destination"), "");
+    // P-G98, ca 8: máy khác hay kho mới thì về 3 phút.
+    assert_eq!(setting(&app, "journal.active_gap_min"), 3);
 
     // Bản sao cạnh kho đang tốt (P-G43, ca 10b): không hỏi nơi sao lưu.
     let app = desk.app();

@@ -7,6 +7,7 @@
   import type { JourOutputGetRes } from "../../types/gen/JourOutputGetRes";
   import Button from "../../ui/basic/Button.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import { activeGap } from "../../workspace/active-gap.svelte";
   import {
     scopeHasWiki,
     unmeasuredRanges,
@@ -175,7 +176,8 @@
         })}
       {/if}
       {t("journey.output.help_text")}
-      {activeTimeText()}
+      {activeTimeText(activeGap())}
+      {t("journey.active_time.earlier")}
     </p>
     <p>{t("journey.output.help_sessions")}</p>
     {#if scopeHasWiki(request.scope)}

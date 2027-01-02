@@ -145,7 +145,7 @@
   "journey.active_time": "Tính lúc gõ và sửa. Ngừng tay quá {gap} thì khoảng đó không tính.",
   "journey.active_time.one_minute": "một phút",
   "journey.active_time.minutes": "{count} phút",
-  "journey.active_time.seconds": "{count} giây",
+  "journey.active_time.earlier": "Số phút đã ghi trước khi đổi giữ cách tính cũ.",
   "journey.goal.each.day": "mỗi ngày",
   "journey.goal.each.week": "mỗi tuần",
   "journey.goal.measure": "Đo theo",

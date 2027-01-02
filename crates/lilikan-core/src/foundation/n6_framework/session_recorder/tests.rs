@@ -8,6 +8,7 @@ use rusqlite::params;
 
 use super::*;
 
+mod active_gap;
 mod scope_totals;
 pub(super) mod session_day_totals;
 mod wiki;
@@ -67,6 +68,7 @@ fn at(utc_ms: i64) -> Observation {
         tz_offset_min: OFFSET_MIN,
         monotonic_ms: utc_ms - LOCAL_MIDNIGHT,
         recording_enabled: true,
+        active_gap_ms: DEFAULT_ACTIVE_GAP_MS,
     }
 }
 
@@ -423,7 +425,7 @@ fn session_parameters_match_the_catalog() {
     for (key, value, unit_ms) in [
         ("phien_su_dung_ranh", USAGE_IDLE_MS, MINUTE_MS),
         ("tach_phien_viet", WRITING_LIMIT_MS, HOUR_MS),
-        ("cap_thao_tac_tich_cuc", ACTIVE_GAP_MS, 1_000),
+        ("cap_thao_tac_tich_cuc", DEFAULT_ACTIVE_GAP_MS, 1_000),
         ("cum_go", TYPING_GAP_MS, 1_000),
     ] {
         assert_eq!(
@@ -593,6 +595,7 @@ fn review_disabled_gap_uses_elapsed_time_after_clock_rollback() {
         tz_offset_min: 0,
         monotonic_ms: elapsed,
         recording_enabled,
+        active_gap_ms: DEFAULT_ACTIVE_GAP_MS,
     };
     let gap_id = {
         let mut recorder = journal.recorder();
@@ -674,6 +677,7 @@ fn review_close_ends_all_gaps_at_the_monotonic_observation() {
         tz_offset_min: 0,
         monotonic_ms: elapsed,
         recording_enabled: false,
+        active_gap_ms: DEFAULT_ACTIVE_GAP_MS,
     };
     let mut recorder = journal.recorder();
     recorder.observe_recording_setting(observation(0, 0), story);
@@ -713,6 +717,7 @@ fn review_reopening_while_disabled_starts_a_new_gap_after_clock_rollback() {
         tz_offset_min: 0,
         monotonic_ms: elapsed,
         recording_enabled,
+        active_gap_ms: DEFAULT_ACTIVE_GAP_MS,
     };
     let first_id = {
         let mut recorder = journal.recorder();
@@ -1113,7 +1118,7 @@ fn monotonic_time_controls_active_and_typing_thresholds() {
     let mut recorder = journal.recorder();
     let doc = DocId::new();
     let start = LOCAL_MIDNIGHT + 10 * HOUR_MS;
-    for (index, (wall, elapsed)) in [(0, 0), (59_999, 60_001), (65_001, 65_001)]
+    for (index, (wall, elapsed)) in [(0, 0), (179_999, 180_001), (185_001, 185_001)]
         .into_iter()
         .enumerate()
     {

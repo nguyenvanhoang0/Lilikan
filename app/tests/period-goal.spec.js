@@ -387,7 +387,7 @@ test("case 5e: on Monday the week is whole; three paused days are named", async 
 });
 
 const COUNTED =
-  "Tính lúc gõ và sửa. Ngừng tay quá một phút thì khoảng đó không tính.";
+  "Tính lúc gõ và sửa. Ngừng tay quá 3 phút thì khoảng đó không tính.";
 
 test("cases 2c, 5f: the dialog says how minutes and words are counted", async ({
   page: p,

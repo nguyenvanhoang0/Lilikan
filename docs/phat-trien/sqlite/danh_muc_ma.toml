@@ -328,6 +328,7 @@ trans = { nhom = "pub", ten = "Dịch, Song ngữ", tinh_nang = ["lang.pair", "l
 "lib.view" = { chu = "n2", kieu = "enum", mac_dinh = "auto", chon = ["auto", "list", "grid"], ten = "Kiểu xem ở Thư viện" }
 "lib.page_size" = { chu = "n2", kieu = "int", mac_dinh = 24, ten = "Số mục mỗi trang ở Thư viện" }
 "journal.enabled" = { chu = "n6", kieu = "bool", mac_dinh = true, ten = "Ghi hoạt động viết trên máy" }
+"journal.active_gap_min" = { chu = "n6", kieu = "int", mac_dinh = 3, ten = "Ngừng tay quá bấy nhiêu phút thì thôi tính là đang viết, 1 đến 10 (P-G98)" }
 "journal.span_retention" = { chu = "n6", kieu = "enum", mac_dinh = "12m", chon = ["3m", "12m", "all"], ten = "Giữ quãng viết chi tiết" }
 "journal.in_backup" = { chu = "n6", kieu = "bool", mac_dinh = true, ten = "Đưa nhật ký vào bản sao lưu kho" }
 "backup.destination" = { chu = "n6", kieu = "string", mac_dinh = "", ten = "Thư mục lưu gói sao lưu (rỗng: theo thư mục kho; chủ dự án 29/12, P-E75)" }
@@ -373,7 +374,7 @@ resume_result = [
 source_code = "auto"
 area_code = "editor"
 activity_code = "writing"
-rule_version = 1
+rule_version = 2
 end_reason = ["closed", "sleep", "clock_changed", "idle", "writing_limit", "recording_disabled", "interrupted_estimated"]
 # Loại giao dịch của dấu thao tác và dòng act_counts (khớp CHECK của journal 0001; 08/12, P-B14).
 txn_kind = ["typing", "paste", "delete", "import", "undo"]

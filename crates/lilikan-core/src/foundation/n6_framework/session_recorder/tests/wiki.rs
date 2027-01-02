@@ -116,21 +116,21 @@ fn only_close_edits_of_the_same_profile_are_measured() {
     r.record_edit(second(2), wiki(a, Some(STORY)));
     r.observe_doc_change(second(3));
     r.record_edit(second(4), wiki(a, Some(STORY)));
-    r.record_edit(second(65), wiki(a, Some(STORY)));
+    r.record_edit(second(185), wiki(a, Some(STORY)));
     let paste = Edit {
         kind: TransactionKind::Paste,
         ..wiki(a, Some(STORY))
     };
-    r.record_edit(second(66), paste);
-    r.record_edit(second(67), wiki(a, Some(STORY)));
+    r.record_edit(second(186), paste);
+    r.record_edit(second(187), wiki(a, Some(STORY)));
     // Múi giờ đổi rồi đổi về giữa hai lượt gõ, độ lệch hai đầu vẫn bằng nhau.
     r.tick(Observation {
         tz_offset_min: OFFSET_MIN - 60,
-        ..second(68)
+        ..second(188)
     });
-    r.tick(second(69));
-    r.record_edit(second(70), wiki(a, Some(STORY)));
-    r.record_edit(second(130), wiki(a, Some(STORY)));
+    r.tick(second(189));
+    r.record_edit(second(190), wiki(a, Some(STORY)));
+    r.record_edit(second(250), wiki(a, Some(STORY)));
     finish(&mut r);
     assert_eq!(totals(&j), [row(SECOND, Some(STORY), Some(60_000))]);
 }

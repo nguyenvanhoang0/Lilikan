@@ -37,6 +37,10 @@ for (const sample of table.cases) {
   });
 }
 
+// Luật đếm tiếng ứng với từng bản quy tắc nhật ký. Bản 2 chỉ đổi ngưỡng ngừng tay (P-G98), luật đếm vẫn là bản 1.
+// Danh mục lên bản mới mà chưa có dòng ở đây thì ca đỏ, để người đổi trả lời luật đếm có đổi không.
+const COUNTING_RULE = { 1: 1, 2: 1 };
+
 test("the case table follows the catalog rule version", () => {
   const catalog = readFileSync(
     new URL(
@@ -47,7 +51,7 @@ test("the case table follows the catalog rule version", () => {
   );
   const section = catalog.slice(catalog.indexOf("[n6.journal]"));
   const version = Number(/^rule_version = (\d+)$/m.exec(section)[1]);
-  assert.equal(table.rule_version, version);
+  assert.equal(table.rule_version, COUNTING_RULE[version]);
 });
 
 test("NFC and NFD of the same text count the same words", () => {
