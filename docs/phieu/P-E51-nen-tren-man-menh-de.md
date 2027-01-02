@@ -4,21 +4,21 @@
 - **Ảnh hưởng đến** màn Mệnh đề; lệnh Mệnh đề ([P-E41](P-E41-lenh-tauri-menh-de.md)).
 - **Bản sửa của** Không có. Gộp P-G12 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Viết theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 7 (TL 29/12): P-K03 chỉ có lõi, chưa phiếu nào nhận lệnh và màn. **Bản đầu**: TL kiểm lại số dòng và tên hàm trước khi chuyển `san_sang`. TL sửa theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 10. TL sửa 30/12 theo [đối chiếu mục đích 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-74 chờ chủ dự án: chọn «đã biết từ trước» ngay ở hộp Thêm việc. TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md). TL sửa 1/1 theo mô phỏng [#1890](https://github.com/nguyenvanhoang0/Lilikan/pull/1890). TL sửa 1/1 theo mô phỏng [#1899](https://github.com/nguyenvanhoang0/Lilikan/pull/1899). [đối chiếu mục đích 2/1 7:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0716-menh-de.md), MD-411. TL sửa 2/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0830.md).
 
-- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng, UI/UX · **Mô phỏng** #1899 đã duyệt 1/1 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng, UI/UX · **Mô phỏng** #1899 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-K03](P-K03-menh-de-bat-dau-o-nen.md) đã gộp #1274) ([P-E41](P-E41-lenh-tauri-menh-de.md) đã gộp #1576) ([P-G62](P-G62-diem-goi-truoc-khi-doi-chuong.md) đã gộp #1649) ([P-E42](P-E42-noi-man-menh-de.md) đã gộp #1878); **Mở khóa** —
 
 ## Mục lục đọc
 
-**7 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E51`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E51`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-K03-menh-de-bat-dau-o-nen.md` | dòng 33–76 | 33–76 | 830 |
 | 2 | `crates/lilikan-core/src/modules/m06_prop/answers.rs` | dòng 100–140 | 100–140 | 184 |
 | 3 | `docs/phieu/P-M69-doi-moc-anh-huong-du-kien.md` | dòng 53–93 | 53–93 | 862 |
-| 4 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 1–353 | 1–353 | 1.041 |
-| 5 | `crates/lilikan-core/src/contracts/scene_change.rs` | dòng 17–63 | 17–63 | 317 |
-| 6 | `crates/lilikan-core/src/modules/m06_prop/start.rs` | dòng 1–82 | 1–82 | 341 |
+| 4 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 1–353 | 1–353 | 1.103 |
+| 5 | `crates/lilikan-core/src/contracts/scene_change.rs` | dòng 17–63 | 17–63 | 331 |
+| 6 | `crates/lilikan-core/src/modules/m06_prop/start.rs` | dòng 1–82 | 1–82 | 343 |
 | 7 | `crates/lilikan-core/src/modules/m06_prop/commands/closings.rs` | dòng 70–100 | 70–100 | 131 |
 
 ## Mục tiêu
@@ -91,17 +91,17 @@ Lan thấy hung thủ ở Chương 22, nói dối ở Chương 24. Tác giả k�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
-- [ ] Phần 2
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần chính
+- [x] Phần 2
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đi hết Mục tiêu qua lệnh thật, bằng chuột và chỉ bằng bàn phím; mở lại app vẫn còn.
-- [ ] Thêm Chương mới lên đầu Truyện: cột «Trước truyện» vẫn đầu bảng.
-- [ ] Phần 2: Mọi ca của Bảng ca, đỏ trước khi sửa trừ ca 3, 7.
-- [ ] Phần 2: Bộ thử của P-M69, P-M70 đạt.
+- [x] Đi hết Mục tiêu qua lệnh thật, bằng chuột và chỉ bằng bàn phím; mở lại app vẫn còn.
+- [x] Thêm Chương mới lên đầu Truyện: cột «Trước truyện» vẫn đầu bảng.
+- [x] Phần 2: Mọi ca của Bảng ca, đỏ trước khi sửa trừ ca 3, 7.
+- [x] Phần 2: Bộ thử của P-M69, P-M70 đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
 
@@ -111,4 +111,18 @@ Luật ở lõi ([P-K03](P-K03-menh-de-bat-dau-o-nen.md)); đóng mệnh đề t
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Trạng thái:** đủ hai phần, chờ duyệt. Đã đọc 7/7.
+- **Đọc thêm:** `m06_prop/` (`answers`, `closings`, `turn_read`, `turns`, `turn_removal`), `review.rs`, `review_commands.rs`, `m04_tl/scene_change.rs`, vì phiếu sửa đúng chỗ đó.
+- **Phần 1:** `prop_start_set`; «Trước truyện» đứng đầu mọi bộ chọn chỗ của lượt và chỗ bắt đầu, không có ở chỗ đóng. Chọn cho câu hỏi bắt đầu muộn hơn thì hỏi rồi dời, ghi. Ghi lỗi thì trả chỗ cũ; Hoàn tác gỡ lượt trước, trả chỗ bắt đầu sau. Timeline tắt mà bắt đầu ở cảnh thì không cho dời (13c).
+- **Phần 2:** `m06_prop/shift.rs` tính nhãn, `n2_library/review/prop_shift.rs` giữ việc. Nhãn là chữ ở ô cuối của từng người (kèm đáp án, trừ «Biết») và loại lời nói. `payload` có thêm `order` (thứ tự lượt lúc có nhãn gốc) để tìm đúng cột đầu tiên đổi.
+- **Ca đỏ:** 12 trong 13 ca lõi đỏ khi tắt phép so; ca 3 là hồi quy. 11 trong 13 ca màn đỏ trên mã cũ; hồi quy: chỗ đóng, cuộn ngang. Ca chỉ bàn phím thêm sau.
+- **Ca 8:** 1.000 mệnh đề, 200 bị động tới: 1.853 câu SQL, khoảng 0,14 giây ở bản dev; thêm 500 Chương vẫn đúng số câu đó.
+- **Chỗ lệch bản sao:** bản sao chưa vẽ «Trước truyện», câu hỏi chuyển điểm bắt đầu, hàng việc mới; dùng thành phần sẵn có. Nhãn «Nền» trên màn đổi thành «Trước truyện».
+- **Bên gộp sau:** #2012, #2016 cùng sửa hộp Thêm lượt và bảng câu trả lời; `tl_scenes_move` (#2004) truyền danh sách cảnh vào `with_scene_hooks`; P-F34 dùng lại `prop_start_set`.
+- **Câu hỏi cho TL** (đã chọn cách hẹp):
+  1. Dời Chương chỉ chứa chỗ đóng, không có lượt: Bất biến 2 nói không xét, nhưng lượt có thể ra sau chỗ đóng làm nhãn đổi. Có xét thêm không?
+  2. Sửa lượt ngụ ý của mệnh đề khác: chỉ mệnh đề sở hữu lượt rời khỏi việc, mệnh đề đích ở lại. Đúng ý không?
+  3. Gộp hồ sơ khi đang có việc: nhãn gốc giữ ID người cũ, nên dời về chỗ cũ không tự đóng việc. Có cần đổi ID theo không?
+- **Lỗi có sẵn, không sửa ở đây:** mở hộp Thêm lượt, focus không vào «Loại» (`[role="radio"]` không khớp ô radio thật); #2012 vẫn còn.
+- **Bộ kiểm:** đạt, trừ ba ca `p_c13_round_*` về chỉ mục chỉ đọc đỏ vì phiên chạy quyền root; chạy lại bằng người dùng thường thì cả ba xanh.
+- **Tiêu hao:** 1 phiên; không đo được hạn mức.
