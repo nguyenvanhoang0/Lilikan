@@ -13,13 +13,13 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 780–860 | 780–860 | 296 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 780–860 | 780–860 | 233 |
 | 2 | `crates/lilikan-core/src/modules/m09_pub/codec/load.rs` | dòng 1–243 | 1–243 | 775 |
 | 3 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 269–411 | 269–411 | 464 |
 | 4 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 112–129 | 112–129 | 67 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/package/incoming.rs` | dòng 58–144 | 58–144 | 318 |
-| 6 | `crates/lilikan-core/src/modules/m02_wiki/package/placed.rs` | dòng 114–160 | 114–160 | 102 |
-| 7 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 1–165 | 1–165 | 613 |
+| 6 | `crates/lilikan-core/src/modules/m02_wiki/package/placed.rs` | dòng 114–160 | 114–160 | 108 |
+| 7 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 1–165 | 1–165 | 658 |
 
 ## Mục tiêu
 

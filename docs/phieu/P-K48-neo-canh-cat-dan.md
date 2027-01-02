@@ -9,14 +9,14 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K48`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K48`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-G63-canh-giu-cho-bon-ca-con-lai.md` | dòng 27–68 | 27–68 | 666 |
 | 2 | `docs/phieu/P-G36-canh-giu-cho-theo-hai-dau.md` | dòng 25–80 | 25–80 | 1.062 |
-| 3 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/flow.rs` | dòng 690–740 | 690–740 | 245 |
-| 4 | `crates/lilikan-core/src/modules/m04_tl/tests/anchor_save/spans.rs` | dòng 952–1042 | 952–1042 | 350 |
+| 3 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/flow.rs` | dòng 690–740 | 690–740 | 287 |
+| 4 | `crates/lilikan-core/src/modules/m04_tl/tests/anchor_save/spans.rs` | dòng 952–1042 | 952–1042 | 383 |
 
 ## Mục tiêu
 
