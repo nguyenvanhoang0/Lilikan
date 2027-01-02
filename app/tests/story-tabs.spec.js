@@ -1,5 +1,6 @@
 // Nghiệm thu P-F18: tab trong trang Truyện. Số ca theo Bảng ca của phiếu.
 import { expect, test } from "@playwright/test";
+import { choices } from "./support/progress-list.js";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 
 const story = "00000000-0000-0000-0000-000000000010";
@@ -51,7 +52,7 @@ async function record(page, link) {
   await button(page, "Ghi lần đăng…").click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: /Chương/ }).click();
-  await page.getByRole("option", { name: /Cầu Bến Gió/ }).click();
+  await choices(page, /Cầu Bến Gió/).click();
   await dialog.getByLabel("Liên kết").fill(link);
   await button(dialog, "Ghi lần đăng").click();
   await expect(button(page, "Hoàn tác")).toBeVisible();

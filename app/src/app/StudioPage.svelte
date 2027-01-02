@@ -1599,13 +1599,19 @@
   provideLiveVersions(versionBook);
 
   // Khung chỉ đọc cần biết chỗ trống cạnh Chương, nên đợi Chương hiện xong (phiếu P-F46, ca 1). Mỗi lượt bấm mở một lần.
+  // Chương vừa dựng còn đặt con trỏ vào bài ở khung hình kế: chạy sau lượt ấy, để khung bản cũ giữ focus (HD-539).
   let openedSaved: SavedOpening | null = null;
   $effect(() => {
     const opening = savedOpening;
     if (opening === null || opening === openedSaved) return;
     if (docKey(opening.target) !== mainKey || !pane?.openedDoc()) return;
     openedSaved = opening;
-    untrack(() => void versionBook.openSaved(opening.target, opening));
+    globalThis.requestAnimationFrame(() => {
+      globalThis.requestAnimationFrame(() => {
+        if (alive && docKey(opening.target) === mainKey)
+          void versionBook.openSaved(opening.target, opening);
+      });
+    });
   });
   onMount(() => () => versionBook.leave());
 

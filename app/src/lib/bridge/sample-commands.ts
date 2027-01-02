@@ -28,6 +28,7 @@ import {
   sampleTerms,
   type TermBook,
 } from "./sample-terms";
+import type { PubRecordAddManyRes } from "../types/gen/PubRecordAddManyRes";
 import { PARAMS } from "../types/gen/params";
 import type { CfgLocalTarget } from "../types/gen/CfgLocalTarget";
 import type { TlTimeline } from "../types/gen/TlTimeline";
@@ -120,6 +121,7 @@ import {
 import {
   confirmMark,
   marksOf,
+  workingStage,
   SAMPLE_KINDS,
   sampleNumbers,
   sampleRecordedNumber,
@@ -211,10 +213,18 @@ interface SampleDoc {
 
 import type { OpId } from "../types/gen/OpId";
 import type { PubStoryProgressGetRes } from "../types/gen/PubStoryProgressGetRes";
+import type { StorySave } from "../types/gen/StorySave";
 type PublicationState = Pick<
   PubStoryProgressGetRes,
   "records" | "targets" | "readiness" | "untargeted"
->;
+> & {
+  // Mốc cuối mỗi buổi theo Chương, bộ thử đặt sẵn (phiếu P-F57).
+  saves?: Record<string, StorySave[]>;
+  // Lần đã bỏ, để bỏ lại lần nữa không thành lỗi.
+  voided?: string[];
+  // Các lần đăng của mỗi lượt ghi nhiều Chương, theo mã lượt.
+  batches?: Record<string, string[]>;
+};
 // Mục tiêu kèm các đoạn chỉ tiêu theo ngày bắt đầu, như `journey_goal_periods`; đoạn sau thay đoạn trước từ ngày của nó.
 type SampleGoal = JourGoal & {
   segments?: { start_day: string; target: number; paused: boolean }[];
@@ -1966,6 +1976,7 @@ export function sampleCommands(
       libraryRead(() => {
         const story = state.stories.find((s) => s.context_id === context_id);
         if (!story) return fail("notfound.object");
+        const { saves, ...page } = structuredClone(publications(context_id));
         const chapters = state.chapters
           .filter((c) => !c.archived && c.story_id === story.story.story_id)
           .sort((a, b) => a.sort_key.localeCompare(b.sort_key))
@@ -1973,7 +1984,8 @@ export function sampleCommands(
             const doc = c.doc_id && state.docs[c.doc_id];
             return {
               ...toChapter(c),
-              stage: null,
+              stage: workingStage(marksOf(state.marks ?? [], c.chapter_id)),
+              saves: saves?.[c.chapter_id] ?? [],
               revisions:
                 doc && doc.versions
                   ? publishableRevisions(doc.versions.list)
@@ -1988,7 +2000,6 @@ export function sampleCommands(
                     : [],
             };
           });
-        const page = structuredClone(publications(context_id));
         return {
           enabled: true,
           language_tag: "vi",
@@ -2024,6 +2035,26 @@ export function sampleCommands(
         });
         return { target_id: req.op_id };
       }),
+    pubTargetRename: (req) =>
+      once(req.op_id, () => {
+        if (!req.name.trim()) return failField("name");
+        const found = allPages()
+          .flatMap((page) => page.targets)
+          .find((t) => t.target_id === req.target_id);
+        if (!found) return fail("notfound.object");
+        found.name = req.name;
+        return {};
+      }),
+    pubTargetDefaultSet: (req) =>
+      once(req.op_id, () => {
+        const page = allPages().find((item) =>
+          item.targets.some((t) => t.target_id === req.target_id),
+        );
+        if (!page) return fail("notfound.object");
+        for (const target of page.targets)
+          target.is_default = target.target_id === req.target_id;
+        return {};
+      }),
     pubRecordAdd: (req) =>
       once(req.op_id, () => {
         const page = publications(req.context_id);
@@ -2053,6 +2084,59 @@ export function sampleCommands(
         );
         return { publication_id: req.op_id };
       }),
+    pubRecordAddMany: (req) =>
+      once(req.op_id, (): PubRecordAddManyRes => {
+        const page = publications(req.context_id);
+        if (
+          !page.targets.some(
+            (t) => t.is_default && t.target_id === req.target_id,
+          )
+        )
+          return fail("conflict.state");
+        const taken = req.items.filter((item) =>
+          page.records.some(
+            (r) =>
+              r.chapter_id === item.chapter_id &&
+              r.target_id === req.target_id &&
+              r.language_tag === req.language_tag,
+          ),
+        );
+        if (taken.length)
+          return {
+            kind: "blocked",
+            chapters: taken.map(({ chapter_id }) => ({
+              chapter_id,
+              title:
+                state.chapters.find((c) => c.chapter_id === chapter_id)
+                  ?.title ?? "",
+            })),
+          };
+        const ids = req.items.map((item) => {
+          const publication_id = crypto.randomUUID();
+          page.records.push({
+            publication_id,
+            chapter_id: item.chapter_id,
+            target_id: req.target_id,
+            language_tag: req.language_tag,
+            record_kind: "publish",
+            replaces_publication_id: null,
+            published_utc_ms: item.date.published_utc_ms,
+            published_link: null,
+            revision_id: item.revisions[0]?.revision_id ?? null,
+            local_day: Math.floor(
+              (item.date.published_utc_ms + item.date.tz_offset_min * 60000) /
+                86400000,
+            ),
+          });
+          return publication_id;
+        });
+        (page.batches ??= {})[req.op_id] = ids;
+        const written = new Set(req.items.map((item) => item.chapter_id));
+        page.readiness = page.readiness.filter(
+          (r) => !written.has(r.chapter_id) || r.target_id !== req.target_id,
+        );
+        return { kind: "recorded", batch_id: req.op_id };
+      }),
     pubRecordBind: (req) =>
       once(req.op_id, () => {
         const item = allPages()
@@ -2060,6 +2144,61 @@ export function sampleCommands(
           .find((r) => r.publication_id === req.publication_id);
         if (!item) return fail("notfound.object");
         item.revision_id = req.revisions[0]?.revision_id ?? null;
+        return {};
+      }),
+    pubRecordUpdate: (req) =>
+      once(req.op_id, () => {
+        const page = allPages().find((p) =>
+          p.records.some((r) => r.publication_id === req.publication_id),
+        );
+        const item = page?.records.find(
+          (r) => r.publication_id === req.publication_id,
+        );
+        if (!item)
+          return fail(
+            allPages().some((p) => p.voided?.includes(req.publication_id))
+              ? "conflict.state"
+              : "notfound.object",
+          );
+        item.published_link = req.published_link;
+        if (req.revisions)
+          item.revision_id = req.revisions[0]?.revision_id ?? null;
+        if (req.date) {
+          item.published_utc_ms = req.date.published_utc_ms;
+          item.local_day = Math.floor(
+            (req.date.published_utc_ms + req.date.tz_offset_min * 60000) /
+              86400000,
+          );
+        }
+        return {};
+      }),
+    pubRecordVoid: (req) =>
+      once(req.op_id, () => {
+        const page = publications(req.context_id);
+        const { id } = req.pick;
+        if (page.voided?.includes(id)) return {};
+        const ids =
+          req.pick.kind === "batch"
+            ? (page.batches?.[id] ?? []).filter((item) =>
+                page.records.some((r) => r.publication_id === item),
+              )
+            : [id].filter((item) =>
+                page.records.some((r) => r.publication_id === item),
+              );
+        if (!ids.length) return fail("notfound.object");
+        if (
+          page.records.some(
+            (r) =>
+              r.replaces_publication_id !== null &&
+              ids.includes(r.replaces_publication_id) &&
+              !ids.includes(r.publication_id),
+          )
+        )
+          return fail("conflict.state");
+        page.records = page.records.filter(
+          (r) => !ids.includes(r.publication_id),
+        );
+        (page.voided ??= []).push(id);
         return {};
       }),
     pubReadinessConfirm: (req) =>

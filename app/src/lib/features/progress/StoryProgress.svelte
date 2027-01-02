@@ -17,15 +17,28 @@
   import TextField from "../../ui/basic/TextField.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import ProgressPage from "./ProgressPage.svelte";
-  import { prepare, attempt } from "./progress-write";
-  import type { ProgressAction, ProgressData, SavedText } from "./progress";
+  import TargetsDialog from "./TargetsDialog.svelte";
+  import { prepare, attempt, sendSteps } from "./progress-write";
+  import { isComposing } from "../../ui/overlay/keyboard";
+  import {
+    chaptersOfAction,
+    type ProgressAction,
+    type ProgressData,
+    type Readiness,
+    type SavedText,
+  } from "./progress";
   let { params }: FeatureViewProps = $props();
   const story = untrack(() => params.get("story")) as StoryId | null;
   const app = appCommands();
   const vault = app.vaultFolder();
   let context: ContextId;
   let data = $state.raw<PubStoryProgressGetRes>();
-  let page = $state<{ flush: () => void; focusHeading: () => void }>();
+  let page = $state<{
+    flush: () => void;
+    keepFocus: (prefer?: "record") => Promise<void>;
+  }>();
+  let failedChapters = $state.raw<readonly string[]>([]);
+  let places = $state(false);
   let adding = $state(false),
     name = $state(""),
     saving = $state(false),
@@ -41,7 +54,12 @@
   let refused = false;
   let disposed = false;
   let loadingError = $state(false);
-  const queue: (ReturnType<typeof prepare> & { done: () => void })[] = [];
+  type Job = ReturnType<typeof prepare> & {
+    readonly chapters: readonly string[];
+    // Việc rời hàng gửi: lõi đã ghi, hoặc không nhận.
+    readonly settled?: (written: boolean) => void;
+  };
+  const queue: (Job & { done: () => void })[] = [];
   let running: Promise<void> | undefined;
   // Khung của trang khi chưa đọc được gì (phiếu P-F78).
   const NOTHING: PubStoryProgressGetRes = {
@@ -77,7 +95,10 @@
     globalThis.location.hash = `#/studio/${encodeURIComponent(context)}/${encodeURIComponent(saved.doc_id)}?revision=${encodeURIComponent(saved.revision_id)}&version=${saved.version_no}${published}`;
   }
   function describe(e: unknown) {
-    return t("loi." + ((e as AppError)?.code ?? "internal.bug"));
+    return (
+      (e as { text?: string })?.text ??
+      t("loi." + ((e as AppError)?.code ?? "internal.bug"))
+    );
   }
   async function read() {
     if (
@@ -147,8 +168,9 @@
       if (problem) {
         page?.flush();
         failed = work.name;
+        failedChapters = work.chapters;
         retryable = !!(problem as AppError).retry;
-        if (!retryable) queue.shift();
+        if (!retryable) queue.shift()?.settled?.(false);
         waiting = queue
           .slice(retryable ? 1 : 0)
           .map((w) => w.name)
@@ -158,7 +180,7 @@
         return;
       }
       retryable = false;
-      queue.shift();
+      queue.shift()?.settled?.(true);
       if (loadingError) {
         page?.flush();
         waiting = queue.map((w) => w.name).join(", ");
@@ -172,7 +194,7 @@
     app.features.invalidate();
   }
   function acknowledge() {
-    if (!refused || error || addError) return;
+    if (!refused || error || addError || places) return;
     refused = false;
     app.features.invalidate();
   }
@@ -182,11 +204,18 @@
     });
     return running;
   }
-  function capture(action: ProgressAction) {
-    const job = prepare(app, context, data!, action);
+  function capture(
+    action: ProgressAction,
+    settled?: (written: boolean) => void,
+  ) {
+    const job = {
+      ...prepare(app, context, data!, action),
+      chapters: chaptersOfAction(action),
+      settled,
+    };
     return () => enqueue(job);
   }
-  function enqueue(job: ReturnType<typeof prepare>) {
+  function enqueue(job: Job) {
     warned = false;
     return new Promise<void>((done) => {
       queue.push({ ...job, done });
@@ -212,6 +241,7 @@
   function retry() {
     error = "";
     failed = "";
+    failedChapters = [];
     waiting = "";
     warned = false;
     if (loadingError)
@@ -222,9 +252,12 @@
         const { activeElement, body } = globalThis.document;
         if (disposed || activeElement !== body) return;
         if (loadingError) notice?.querySelector("button")?.focus();
-        else page?.focusHeading();
+        else void page?.keepFocus();
       });
-    else void start(retryable).then(acknowledge);
+    else {
+      void page?.keepFocus();
+      void start(retryable).then(acknowledge);
+    }
   }
   let creating: Promise<void> | undefined;
   // Hộp thêm nơi đăng là ô nhập tay nên hỏi; phần tự lưu ở trên giữ luật của P-E60, không hỏi.
@@ -238,6 +271,66 @@
     adding = false;
     addError = "";
     acknowledge();
+  }
+  // Đổi nơi mặc định xen giữa các lần ghi thì lõi từ chối lần ghi vào nơi cũ, nên gửi hết việc đang chờ trước.
+  async function openPlaces() {
+    page?.flush();
+    await Promise.resolve();
+    while (running) await running;
+    if (!error) places = true;
+  }
+  // Mỗi lần gọi gửi tiếp các bước chưa xong, cùng `op_id`, rồi đọc lại.
+  // `moving` là số Chương cần chuyển, đứng sau các bước khác; lỗi giữa chừng thì nói đã chuyển được mấy Chương.
+  function placeJob(steps: readonly (() => Promise<unknown>)[], moving = 0) {
+    const { send, left } = sendSteps(steps);
+    return async (): Promise<string | null> => {
+      warned = false;
+      let problem: unknown;
+      try {
+        await send();
+      } catch (e) {
+        problem = e;
+      }
+      await load();
+      if (!problem) return null;
+      noteRefusal(problem);
+      const reason = describe(problem);
+      // Còn cả bước đặt mặc định thì chưa chuyển Chương nào.
+      return moving > 0 && left() <= moving
+        ? t("progress.targets.moved_part", {
+            done: moving - left(),
+            count: moving,
+            reason,
+          })
+        : reason;
+    };
+  }
+  function renamePlace(target_id: string, name: string) {
+    const req = { op_id: newOpId(), target_id, name };
+    return placeJob([() => app.pubTargetRename(req)]);
+  }
+  function setDefaultPlace(target_id: string, moved: readonly Readiness[]) {
+    const { language_tag, chapters } = data!;
+    const req = { op_id: newOpId(), target_id };
+    const confirms = moved.flatMap(({ chapter_id, revision_id }) => {
+      const chapter = chapters.find((c) => c.chapter_id === chapter_id);
+      if (!chapter?.doc_id) return [];
+      const confirm = {
+        op_id: newOpId(),
+        context_id: context,
+        chapter_id: chapter.chapter_id,
+        language_tag,
+        target_id,
+        doc_id: chapter.doc_id,
+        revision_id,
+      };
+      return [() => app.pubReadinessConfirm(confirm)];
+    });
+    // Lõi chỉ nhận mốc sẵn sàng ở nơi mặc định, nên đặt mặc định trước rồi mới chuyển.
+    return placeJob(
+      [() => app.pubTargetDefaultSet(req), ...confirms],
+      confirms.length,
+    );
   }
   // Khi chưa biết lõi đã tạo hay chưa, chỉ được gửi lại cùng yêu cầu.
   let uncertainTarget = $state(false);
@@ -266,9 +359,13 @@
 
       uncertainTarget = false;
       lastTarget = undefined;
+      const more = (data?.targets.length ?? 0) > 0;
       adding = false;
       name = "";
       await load();
+      // Thêm từ hộp «Nơi đăng» thì về lại hộp đó.
+      if (more) places = true;
+      else await page?.keepFocus("record");
     } catch (e) {
       addError = describe(e);
       noteRefusal(e);
@@ -276,6 +373,20 @@
       saving = false;
     }
   }
+  function submitTarget() {
+    if (!saving && name.trim()) creating = add();
+  }
+  function submitOnEnter(event: KeyboardEvent) {
+    if (event.key !== "Enter" || isComposing(event)) return;
+    event.preventDefault();
+    submitTarget();
+  }
+  // Trường bị khóa lúc đang gửi nên mất focus: gửi lỗi thì trả lại để sửa ngay.
+  let targetField = $state<HTMLDivElement>();
+  $effect(() => {
+    if (addError && !saving && !uncertainTarget)
+      targetField?.querySelector("input")?.focus();
+  });
   onMount(() => {
     void load();
     const unregister = registerPendingSave(drain);
@@ -315,22 +426,52 @@
         : "normal"}
   blocked={!!error}
   unread={!data && !!error}
+  failure={failedChapters.length
+    ? {
+        chapters: failedChapters,
+        label: t(
+          retryable || loadingError
+            ? "ui.basic.error_state.retry"
+            : "progress.continue",
+        ),
+      }
+    : undefined}
+  memoryKey={story ?? undefined}
   {warning}
   {capture}
   onretry={retry}
   onopensaved={openSaved}
   onstory={() => (globalThis.location.hash = "#/story/" + story)}
   onadd={() => (adding = true)}
+  ontargets={() => void openPlaces()}
   embedded
 />
-<Dialog busy={saving} bind:open={adding} title={t("progress.add_target")}>
-  <TextField
-    label={t("progress.target_name")}
-    bind:value={name}
-    disabled={saving || uncertainTarget}
-    required
+{#if data}
+  <TargetsDialog
+    bind:open={places}
+    data={view}
+    onrename={renamePlace}
+    ondefault={setDefaultPlace}
+    onadd={() => {
+      places = false;
+      adding = true;
+    }}
+    onclosed={acknowledge}
   />
-  {#if addError}<p role="alert">{addError}</p>{/if}
+{/if}
+<Dialog busy={saving} bind:open={adding} title={t("progress.add_target")}>
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div bind:this={targetField} onkeydown={submitOnEnter}>
+    <TextField
+      label={t("progress.target_name")}
+      bind:value={name}
+      error={(!uncertainTarget && addError) || undefined}
+      disabled={saving || uncertainTarget}
+      required
+    />
+  </div>
+  <!-- Chưa rõ lõi đã tạo hay chưa thì trường bị khóa: đây là lỗi của lượt gửi, không phải của chữ đã gõ. -->
+  {#if uncertainTarget && addError}<p role="alert">{addError}</p>{/if}
   {#snippet footer()}
     <Button
       label={t("progress.dialog.cancel")}
@@ -341,10 +482,9 @@
       label={uncertainTarget
         ? t("ui.basic.error_state.retry")
         : t("progress.add")}
+      variant="primary"
       disabled={saving || !name.trim()}
-      onclick={() => {
-        creating = add();
-      }}
+      onclick={submitTarget}
     />
   {/snippet}
 </Dialog>

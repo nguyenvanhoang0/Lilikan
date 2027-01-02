@@ -1,4 +1,5 @@
-<!-- Hộp «Ghi lần đăng», «Bổ sung bản đã đăng» và «Xác nhận sẵn sàng đăng» (phiếu P-B73; A26 `.dlg2.wide`). Chỉ nhận
+<!-- Hộp «Ghi lần đăng», «Bổ sung bản đã đăng», «Xác nhận sẵn sàng đăng» (phiếu P-B73; A26 `.dlg2.wide`),
+     sửa và bỏ lần ghi nhầm (phiếu P-F57). Chỉ nhận
      dữ liệu qua props nên mở được từ Soạn thảo với Chương điền sẵn. Nơi dùng gắn hộp khi mở, gỡ ở `onclosed`. -->
 <script lang="ts">
   import { onMount, tick, untrack } from "svelte";
@@ -11,7 +12,7 @@
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
   import { askAboutForm, retyped } from "../../workspace/pending-form.svelte";
-  import { chapterName } from "./labels";
+  import { chapterName, choiceLabel, shortDay } from "./labels";
   import {
     canConfirm,
     defaultTarget,
@@ -19,9 +20,18 @@
     nextRecordKind,
     parseDay,
     localDay,
+    updatedRecord,
+    versionNo,
     type ProgressAction,
     type ProgressData,
   } from "./progress";
+  import {
+    recordChoices,
+    savedAfter,
+    suggestedChoice,
+    UNKNOWN_REVISION,
+    type RecordChoice,
+  } from "./record-choice";
   import type { RecordDialogMode } from "./rows";
 
   interface Props {
@@ -35,20 +45,22 @@
 
   // Hộp gắn lại mỗi lần mở, nên chỉ đọc điều điền sẵn một lần.
   const start = untrack(() => mode);
-  const bound = start.kind === "bind" ? start.record : null;
+  // Lần đăng đã có, khi hộp làm việc trên nó.
+  const bound = "record" in start ? start.record : null;
+  const editing = start.kind === "record" || start.kind === "edit";
 
   let open = $state(true);
   let chapterId = $state(
-    bound?.chapter_id ??
-      (start.kind === "bind" ? "" : (start.chapter_id ?? "")),
+    bound?.chapter_id ?? ("record" in start ? "" : (start.chapter_id ?? "")),
   );
   const chapter = $derived(
     data.chapters.find((item) => item.chapter_id === chapterId),
   );
-  const newest = () =>
-    chapter?.revisions.findLast((r) => r.pickable !== false)?.revision_id ?? "";
-  let revisionId = $state(
-    untrack(() => (start.kind === "record" && start.revision_id) || newest()),
+  // Bản tác giả tự chọn; chưa chọn thì theo ngày đăng.
+  let picked = $state<string | null>(
+    start.kind === "edit"
+      ? (start.record.revision_id ?? UNKNOWN_REVISION)
+      : null,
   );
   let targetId = $state(
     untrack(
@@ -58,9 +70,10 @@
           (defaultTarget(data.targets)?.target_id ?? "")),
     ),
   );
-  const filledDay = formatDay(bound?.published_utc_ms ?? Date.now());
-  let day = $state(filledDay);
-  let link = $state("");
+  const firstDay = formatDay(bound?.published_utc_ms ?? Date.now());
+  const firstLink = (start.kind === "edit" && bound?.published_link) || "";
+  let day = $state(firstDay);
+  let link = $state(firstLink);
   // Chỉ báo lỗi ngày sau lần bấm ghi đầu tiên.
   let tried = $state(false);
   let root: HTMLDivElement;
@@ -69,7 +82,7 @@
 
   askAboutForm({
     open: () => open,
-    dirty: () => retyped(day, filledDay) || retyped(link),
+    dirty: () => retyped(day, firstDay) || retyped(link, firstLink),
     discard: () => (open = false),
   });
 
@@ -79,23 +92,71 @@
       ? t(`progress.dialog.day_${dayResult.kind}`)
       : undefined,
   );
-  const revisions = $derived(
-    (chapter?.revisions ?? [])
-      .filter(
-        (r) =>
-          r.pickable !== false &&
-          (start.kind !== "confirm" ||
-            canConfirm(data, chapterId, r.revision_id)),
-      )
-      .toReversed()
-      .map((item) => ({
-        value: item.revision_id,
-        label: t("progress.version", { number: item.version_no }),
-      })),
+  const publishedMs = $derived(
+    dayResult.kind === "ok" ? dayResult.utc_ms : Date.now(),
+  );
+  const choices = $derived.by((): readonly RecordChoice[] => {
+    if (!chapter) return [];
+    if (start.kind === "confirm")
+      return chapter.revisions
+        .filter(
+          (r) =>
+            r.pickable !== false && canConfirm(data, chapterId, r.revision_id),
+        )
+        .toReversed()
+        .map((r) => ({ ...r, saved_utc_ms: null, confirmed: false }));
+    const known = recordChoices(data, chapter, targetId);
+    const current = bound?.revision_id ?? null;
+    const number = versionNo(chapter, current);
+    // Bản đang gắn có thể không nằm trong các mốc để chọn.
+    return current === null ||
+      number === null ||
+      known.some((item) => item.revision_id === current)
+      ? known
+      : [
+          {
+            revision_id: current,
+            version_no: number,
+            saved_utc_ms: null,
+            confirmed: false,
+          },
+          ...known,
+        ];
+  });
+  const suggested = $derived(
+    start.kind === "confirm"
+      ? choices[0]?.revision_id
+      : (suggestedChoice(choices, publishedMs)?.revision_id ??
+          (editing ? UNKNOWN_REVISION : choices[0]?.revision_id)),
+  );
+  const revisionId = $derived(picked ?? suggested ?? UNKNOWN_REVISION);
+  const revisions = $derived([
+    ...choices.map((item) => ({
+      value: item.revision_id,
+      label: choiceLabel(item),
+    })),
+    ...(editing && chapter
+      ? [{ value: UNKNOWN_REVISION, label: t("progress.dialog.unknown") }]
+      : []),
+  ]);
+  const lateChoice = $derived(
+    choices.some(
+      (item) =>
+        item.revision_id === revisionId && savedAfter(item, publishedMs),
+    ),
+  );
+  // Chương còn đang đăng ở nơi này: nói rõ lần ghi mới là bản cập nhật.
+  const already = $derived(
+    start.kind === "record" && chapter
+      ? updatedRecord(data, chapterId, targetId, publishedMs)
+      : null,
+  );
+  const alreadyNumber = $derived(
+    chapter && already ? versionNo(chapter, already.revision_id) : null,
   );
   const targets = $derived(
     data.targets
-      .filter((t) => !data.connected || start.kind === "bind" || t.is_default)
+      .filter((t) => !data.connected || bound !== null || t.is_default)
       .map(({ target_id, name }) => ({
         value: target_id,
         label: name,
@@ -106,18 +167,41 @@
   );
   const ready = $derived(
     chapter !== undefined &&
-      revisions.some((r) => r.value === revisionId) &&
+      (start.kind === "void" ||
+        revisions.some((r) => r.value === revisionId)) &&
       targetName !== "",
   );
 
   function buildAction(): ProgressAction | null {
-    if (bound)
+    if (bound) {
+      const { publication_id } = bound;
+      if (start.kind === "void")
+        return { kind: "void", chapter_id: chapterId, publication_id };
+      if (start.kind === "bind")
+        return {
+          kind: "bind",
+          chapter_id: chapterId,
+          publication_id,
+          revision_id: revisionId,
+        };
+      const next = parseDay(day, new Date());
+      if (next.kind !== "ok") return null;
+      const revision = revisionId || null;
       return {
-        kind: "bind",
+        kind: "update",
         chapter_id: chapterId,
-        publication_id: bound.publication_id,
-        revision_id: revisionId,
+        publication_id,
+        published_link: link.trim() || null,
+        // Ngày không đổi thì không gửi, để giữ đúng giờ và múi giờ lúc ghi.
+        ...(formatDay(next.utc_ms) !== firstDay && {
+          date: {
+            published_utc_ms: next.utc_ms,
+            tz_offset_min: -new Date(next.utc_ms).getTimezoneOffset(),
+          },
+        }),
+        ...(revision !== bound.revision_id && { revision_id: revision }),
       };
+    }
     const newId = globalThis.crypto.randomUUID();
     if (start.kind === "confirm")
       return {
@@ -149,7 +233,7 @@
         local_day: localDay(result.utc_ms),
         tz_offset_min: -new Date(result.utc_ms).getTimezoneOffset(),
         published_link: link.trim() || null,
-        revision_id: revisionId,
+        revision_id: revisionId || null,
       },
     };
   }
@@ -158,8 +242,16 @@
     if (!open || !ready) return;
     tried = true;
     action = buildAction();
+    // Sửa mà không đổi gì thì đóng như Hủy.
+    const unchanged =
+      action?.kind === "update" &&
+      !action.date &&
+      action.revision_id === undefined &&
+      action.published_link === (bound?.published_link ?? null);
     if (action) open = false;
-    else void tick().then(() => dayField?.querySelector("input")?.focus());
+    if (unchanged) action = null;
+    if (!open) return;
+    void tick().then(() => dayField?.querySelector("input")?.focus());
   }
 
   function onkeydown(event: KeyboardEvent): void {
@@ -218,24 +310,55 @@
             label: chapterName(item),
           }))}
           bind:value={chapterId}
-          onchange={() => (revisionId = newest())}
+          onchange={() => (picked = null)}
         />
+        {#if already}
+          {@const day = shortDay(already.published_utc_ms)}
+          <p class="note" role="status">
+            {alreadyNumber
+              ? t("progress.dialog.already", { number: alreadyNumber, day })
+              : t("progress.dialog.already_unbound", { day })}
+          </p>
+        {/if}
       {:else if chapter}
         {@render fixed(t("progress.dialog.chapter"), chapterName(chapter))}
       {/if}
-      {#if revisions.length > 0}
+      {#if start.kind === "void"}
+        {@render fixed(
+          t("progress.dialog.revision"),
+          revisions.find((r) => r.value === (bound?.revision_id ?? ""))
+            ?.label ?? t("progress.dialog.unknown"),
+        )}
+      {:else if start.kind !== "confirm" && revisions.length > 0}
+        <Dropdown
+          label={t("progress.dialog.revision")}
+          options={revisions}
+          value={revisionId}
+          onchange={(value: string) => (picked = value)}
+        />
+        {#if choices.length === 0}
+          <p class="note" role="status">{t("progress.dialog.no_revision")}</p>
+        {/if}
+        {#if lateChoice}
+          <p class="note" role="status">
+            {t("progress.dialog.saved_after", { day: shortDay(publishedMs) })}
+          </p>
+        {/if}
+      {:else if revisions.length > 0}
         {@render choice(
           t("progress.dialog.revision"),
           revisions,
           revisionId,
-          (value) => (revisionId = value),
+          (value) => (picked = value),
         )}
       {:else if chapter}
         <p class="note" role="status">{t("progress.dialog.no_revision")}</p>
       {/if}
-      {#if bound}
+      {#if bound || targets.length === 1}
         {@render fixed(t("progress.dialog.target"), targetName)}
-        {@render fixed(t("progress.dialog.day"), day)}
+        {#if bound && start.kind !== "edit"}
+          {@render fixed(t("progress.dialog.day"), day)}
+        {/if}
       {:else}
         {@render choice(
           t("progress.dialog.target"),
@@ -244,7 +367,7 @@
           (value) => (targetId = value),
         )}
       {/if}
-      {#if start.kind === "record"}
+      {#if editing}
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div class="fields" {onkeydown}>
           <div bind:this={dayField}>

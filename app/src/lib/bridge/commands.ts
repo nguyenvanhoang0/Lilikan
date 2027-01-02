@@ -4,8 +4,13 @@
 import {
   pubStoryProgressGet,
   pubTargetCreate,
+  pubTargetDefaultSet,
+  pubTargetRename,
   pubRecordAdd,
+  pubRecordAddMany,
   pubRecordBind,
+  pubRecordUpdate,
+  pubRecordVoid,
   pubReadinessConfirm,
   pubReadinessRevoke,
   libProgressRevoke,
@@ -232,8 +237,13 @@ export function newOpId(): OpId {
 export interface WritingCommands {
   readonly pubStoryProgressGet: typeof pubStoryProgressGet;
   readonly pubTargetCreate: typeof pubTargetCreate;
+  readonly pubTargetDefaultSet: typeof pubTargetDefaultSet;
+  readonly pubTargetRename: typeof pubTargetRename;
   readonly pubRecordAdd: typeof pubRecordAdd;
+  readonly pubRecordAddMany: typeof pubRecordAddMany;
   readonly pubRecordBind: typeof pubRecordBind;
+  readonly pubRecordUpdate: typeof pubRecordUpdate;
+  readonly pubRecordVoid: typeof pubRecordVoid;
   readonly pubReadinessConfirm: typeof pubReadinessConfirm;
   readonly pubReadinessRevoke: typeof pubReadinessRevoke;
   readonly libProgressRevoke: typeof libProgressRevoke;
@@ -657,8 +667,13 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   cfgIncidentGet,
   pubStoryProgressGet,
   pubTargetCreate,
+  pubTargetDefaultSet,
+  pubTargetRename,
   pubRecordAdd,
+  pubRecordAddMany,
   pubRecordBind,
+  pubRecordUpdate,
+  pubRecordVoid,
   pubReadinessConfirm,
   pubReadinessRevoke,
   libProgressRevoke,

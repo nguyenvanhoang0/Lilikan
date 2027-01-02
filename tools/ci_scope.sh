@@ -127,6 +127,7 @@ while IFS= read -r path; do
     app/tests/fixtures/p-f88/vault-registry.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-g75/idea-steps.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-c47/vault-steps.json) rust=true; giao_dien=true ;;
+    app/tests/fixtures/p-f57/progress-steps.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-g80/volume-moves.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-f51/goal-steps.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-e42/proposition-steps.json) rust=true; giao_dien=true ;;
