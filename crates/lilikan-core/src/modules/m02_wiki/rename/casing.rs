@@ -58,8 +58,10 @@ mod tests {
     // Bảng ca 4, dùng chung với phần xem trước của màn.
     #[test]
     fn follows_the_shared_casing_cases() {
-        let cases: Vec<(String, String, String, String)> =
-            serde_json::from_str(include_str!("casing_cases.json")).unwrap();
+        let cases: Vec<(String, String, String, String)> = serde_json::from_str(include_str!(
+            "../../../../../../app/tests/fixtures/p-f21/casing.json"
+        ))
+        .unwrap();
         assert!(cases.len() > 8);
         for (old, found, new, expected) in cases {
             assert_eq!(

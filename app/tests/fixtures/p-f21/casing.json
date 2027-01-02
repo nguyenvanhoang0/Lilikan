@@ -9,7 +9,12 @@
   ["Ý", "Ý", "Minh", "Minh"],
   ["Đò", "đò", "Ánh", "ánh"],
   ["Ông Sáu", " Ông Sáu ", "Ông Tám", " Ông Tám "],
-  ["Ông Sáu", "O\u0302ng Sa\u0301u", "O\u0302ng Ta\u0301m", "O\u0302ng Ta\u0301m"],
+  [
+    "Ông Sáu",
+    "O\u0302ng Sa\u0301u",
+    "O\u0302ng Ta\u0301m",
+    "O\u0302ng Ta\u0301m"
+  ],
   ["Sáu", "SÁU", "ông Tám", "ÔNG TÁM"],
   ["Sáu", "sáu", "«Tám» Đò", "«tám» Đò"]
 ]

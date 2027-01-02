@@ -119,7 +119,10 @@ fn profile_lifecycle() {
         req["profile_id"] = json!(id);
         assert_eq!(a.call(cmd, req), json!({}));
     };
-    change("wiki_profile_rename", json!({"title":"Thu Hạnh"}));
+    a.call(
+        "wiki_profile_rename",
+        json!({"op_id":op(),"profile_id":id,"title":"Thu Hạnh"}),
+    );
     change(
         "wiki_profile_types_set",
         json!({"type_codes":["character"]}),

@@ -228,9 +228,10 @@ pub(super) fn read_links(
         };
         docs.push((doc, vec![link]));
     }
-    // Hồ sơ Dùng chung có chỗ ở nhiều Truyện, mỗi Truyện một công tắc.
+    // Hồ sơ Dùng chung có chỗ ở nhiều Truyện, mỗi Truyện một công tắc. Truyện đã cất không cho đọc công tắc
+    // (P-G31) mà cũng đã có lý do riêng.
     let mut switched_off = BTreeMap::new();
-    for (doc, _) in &mut docs {
+    for (doc, _) in docs.iter_mut().filter(|(doc, _)| doc.closed.is_none()) {
         let off = match switched_off.get(&doc.story_id) {
             Some(off) => *off,
             None => {
@@ -243,7 +244,7 @@ pub(super) fn read_links(
                 off
             }
         };
-        if off && doc.closed.is_none() {
+        if off {
             doc.closed = Some(SkipReason::WikiOff);
         }
     }

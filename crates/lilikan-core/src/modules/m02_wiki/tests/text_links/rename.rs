@@ -574,6 +574,55 @@ fn a_story_with_wiki_off_is_named_and_kept() {
 }
 
 #[test]
+fn a_shared_profile_still_changes_when_one_of_its_stories_is_stored() {
+    // Ca 7, hồ sơ Dùng chung: Truyện đã cất giữ nguyên chữ và không chặn Truyện khác.
+    let mut book = Book::new(&[&["Bà Tư nhóm bếp."], &["Nhớ Bà Tư."]]);
+    let shared = book.case.profile_in(book.case.library, "Bà Tư");
+    book.confirm_all(0, "Bà Tư", shared);
+    let other = lib_story_create(
+        &book.case.vault,
+        LibStoryCreateReq { op_id: OpId::new() },
+        1,
+    )
+    .unwrap()
+    .story_id;
+    set_wiki_level(
+        &book.case.vault,
+        ScopeTarget::Story(other),
+        ModuleLevel::Basic,
+    );
+    let doc = lib_chapter_create(
+        &book.case.vault,
+        LibChapterCreateReq {
+            op_id: OpId::new(),
+            story_id: other,
+            context_id: None,
+            volume_id: None,
+        },
+        3,
+    )
+    .unwrap()
+    .doc_id;
+    book.chapters[1] = DocTarget {
+        context_id: context_of(&book.case.vault, other.0),
+        doc_id: doc,
+    };
+    book.write(1, &["Nhớ Bà Tư."]);
+    book.confirm_all(1, "Bà Tư", shared);
+    book.sau = shared;
+    assert_eq!(book.preview().docs.len(), 2);
+
+    put_away(&book, other.0, 8);
+    let preview = book.preview();
+    assert_eq!(preview.docs.len(), 1);
+    assert_eq!(preview.skipped[0].reason, SkipReason::Archived);
+    let op = book.rename_all("Bà Năm");
+    assert_eq!(book.everything(), [["Bà Năm nhóm bếp."], ["Nhớ Bà Tư."]]);
+    book.undo(op).unwrap();
+    assert_eq!(book.everything(), [["Bà Tư nhóm bếp."], ["Nhớ Bà Tư."]]);
+}
+
+#[test]
 fn only_the_version_being_written_changes_until_the_author_switches() {
     // Ca 7b: v1 là bản chính, đang viết v2. Ca 7c: chuyển về v1 rồi thay tiếp.
     let mut book = Book::new(&[&["Ông Sáu cười.", "Nhớ Ông Sáu."]]);

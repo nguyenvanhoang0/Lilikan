@@ -100,7 +100,7 @@ Tự xác nhận tên.
 - **Đã xong** Mọi ca của Bảng ca. Bảng «ca → bộ thử» ở thân PR.
 - **Cách làm** `n3_editor/prose.rs` đọc, thay và lưu văn xuôi qua đúng `write_doc`. `m02_wiki/rename.rs` chạy một giao dịch: tên, chữ, liên kết, nhật ký `local_wiki_rename_ops`. M2 biết chỗ nào đổi nên tự đặt lại neo của mình (cả nguồn trích chứa tên); neo của phần khác do N3 dò. Khôi phục bản trước lượt thay: lượt dò thử thêm chữ của các lần gắn trước, không chỉ lần liền trước.
 - **Ca 5** Soạn thảo đóng khi sang trang hồ sơ, nên ca này xảy ra ở nút Hoàn tác của thông báo. `outside-write.ts`: lưu, khép phiên, ghi, rồi mở lại bản mới với con trỏ đúng chữ. Chưa lưu được thì chưa ghi gì.
-- **Ca 10** __SODO__
+- **Ca 10** 3.000 Chương, 5.000 chỗ, một giao dịch, bản gỡ lỗi trên Linux: xem trước 0,6 giây, đổi 4,5 giây, hoàn tác 4,5 giây. Chưa đo Windows.
 - **Chỗ lệch bản sao** (A20 mục 2): bỏ «Cách đổi › Đổi tên từ mốc» và dòng đường dẫn (hộp P-E05 vốn không có); mỗi chỗ thêm ô chọn, mỗi Chương một đầu đề (Mục tiêu đòi bỏ chọn từng chỗ); thêm phần «Không thay» và câu bản chính (ca 3, 6, 7, 7b); «bí danh» ghi là «tên khác» như các hộp khác; «Xem trước lại» tự chạy khi bài đã đổi.
 - **Kỳ vọng đổi** `wiki-write.spec.js`: bỏ ca «gỡ tên khác lỗi khi hoàn tác» vì nay là một lượt ở lõi; menu «Đổi tên…» kèm lý do khi kho chỉ đọc.
 - **Ngoài phạm vi** Mục lục đọc của P-K40 đổi số dòng cuối của `body.rs` (phien-code.md §3).

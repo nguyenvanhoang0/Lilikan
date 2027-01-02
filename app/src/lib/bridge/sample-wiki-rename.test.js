@@ -10,8 +10,7 @@ import { createServer } from "vite";
 const read = (path) =>
   JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const sample = read("../../../tests/fixtures/p-f21/rename-steps.json");
-const CASES =
-  "../../../../crates/lilikan-core/src/modules/m02_wiki/rename/casing_cases.json";
+const CASES = "../../../tests/fixtures/p-f21/casing.json";
 
 let server;
 let sampleCommands;
