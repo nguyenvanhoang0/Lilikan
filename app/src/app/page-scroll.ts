@@ -3,6 +3,9 @@
 const STORAGE_KEY = "lilikan.page_scroll";
 
 export interface PageScroll {
+  // Gọi ngay trước khi trang khác dựng vào vùng cuộn, khi trang cũ còn hiện (phiếu P-U16): trang mới tự cuộn tới mục
+  // cần xem trong lúc dựng thì chỗ đó còn nguyên.
+  startAtTop: () => void;
   // Gọi sau khi trang của tuyến mới đã dựng.
   follow: () => void;
   dispose: () => void;
@@ -45,6 +48,11 @@ export function rememberPageScroll(pane: HTMLElement): PageScroll {
     if (entry !== null) tops.set(entry, pane.scrollTop);
   }
 
+  function startAtTop(): void {
+    stopWaiting();
+    pane.scrollTop = 0;
+  }
+
   function follow(): void {
     const key = navigation.currentEntry?.key ?? null;
     if (key === entry) return;
@@ -76,6 +84,7 @@ export function rememberPageScroll(pane: HTMLElement): PageScroll {
     view.addEventListener(type, stopWaiting, { capture: true, passive: true });
 
   return {
+    startAtTop,
     follow,
     dispose() {
       stopWaiting();

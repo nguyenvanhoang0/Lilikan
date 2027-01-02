@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Điều hướng, mọi trang có cuộn.
 - **Bản sửa của** Không có. [đối chiếu giao diện 2/1 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/1710-quyen.md), HD-575.
 
-- **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -47,13 +47,13 @@ Trang Truyện đang cuộn tới «Quyển 2», bấm vào tên: trang Quyển 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca.
+- [x] Mọi ca của Bảng ca.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -62,4 +62,13 @@ Trang Truyện đang cuộn tới «Quyển 2», bấm vào tên: trang Quyển 
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 2/2. Đọc thêm `router.ts`, chỗ dựng vùng cuộn ở `App.svelte` (phiếu sửa chính mã đó), `toolset`, `archive`, `timeline` để biết trang nào tự cuộn tới mục cần xem.
+- **Đã xong** `page-scroll.ts` có `startAtTop()`; `App.svelte` gọi nó khi đổi trang, **trước** khi trang mới dựng, nên trang tự cuộn tới đúng mục không bị kéo về đầu, và Lùi, Tiến vẫn đặt lại chỗ cũ sau đó.
+- **Cùng một trang** không dùng thẳng `pageKey`: nó gồm cả `?tab=` của trang Truyện và nhóm của Cài đặt, trái ca 3. `scrollKey` bỏ hai phần này; màn `#/p/<id>` vốn không tính tham số.
+- **Kiểm** 15 ca mới ở `page-scroll.spec.js`. Trên mã cũ 9 ca đỏ đúng lỗi: bốn ca 1, và Thư viện, Wiki, Ý tưởng, Lưu trữ, Cài đặt ở ca 4. Hồi quy, xanh trên mã cũ: Tìm kiếm (trang không tràn), hồ sơ Wiki (tự về đầu), ca 2, 3, 5, 6. Ca 2, 3, 6 đỏ khi cố ý làm sai (đặt về 0 sau khi dựng; so cả địa chỉ; bỏ phần dừng khi tác giả cuộn). Ca mới lặp 10 lần: 10/10.
+- **Ca 5** đo «Xem trong Lưu trữ» và Bộ công cụ `&focus=`. Kết quả Tìm kiếm mở ở Soạn thảo, vùng trang không cuộn.
+- **Phần hình** không đổi, nên không có nợ hình.
+- **Ngoài phạm vi, giữ như cũ** hồ sơ Wiki sang hồ sơ khác: cùng màn, tự về đầu bằng mã sẵn có.
+- **Tiêu hao** một phiên; không đọc được % hạn mức.
+
+**Câu hỏi cho TL** không có.

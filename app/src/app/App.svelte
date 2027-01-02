@@ -2171,6 +2171,22 @@
     route.page === "feature" ? route.id : routeHref(route),
   );
 
+  // Tab của trang Truyện và nhóm của Cài đặt có địa chỉ riêng nhưng vẫn cùng một trang, nên giữ chỗ cuộn.
+  const scrollKey = $derived(
+    route.page === "story"
+      ? routeHref({ page: "story", storyId: route.storyId })
+      : route.page === "settings"
+        ? routeHref({ page: "settings" })
+        : pageKey,
+  );
+  let scrolledPage = untrack(() => scrollKey);
+
+  $effect.pre(() => {
+    if (scrollKey === scrolledPage) return;
+    scrolledPage = scrollKey;
+    untrack(() => pageScroll)?.startAtTop();
+  });
+
   $effect(() => {
     void [pageKey, phase, vaultGate];
     const target = pane;

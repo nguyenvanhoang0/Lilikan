@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { pageOverflow, pageTop, scrollPageTo } from "./support/page-scroll.js";
+import { sampleIpc } from "./support/sample-ipc.js";
 
 // Vùng trang cuộn dưới dải khung (phiếu P-E18, A19 mục 1 · Kích thước, Mép màn hình):
 //   E18-1 trang ngắn, dài: dải và ba nút đứng yên từng điểm ảnh, thanh cuộn bắt đầu dưới dải, sát mép phải;
@@ -14,6 +15,7 @@ import { pageOverflow, pageTop, scrollPageTo } from "./support/page-scroll.js";
 test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } });
 
 const FRAME = 36;
+const EXACT = { exact: true };
 const heading = (page) => page.getByRole("heading", { level: 1 });
 const frameButtons = (page) =>
   page.getByRole("group", { name: "Điều khiển cửa sổ" }).getByRole("button");
@@ -630,4 +632,277 @@ test("E18-7 hiding the scrollbar still lets the page scroll", async ({
   expect(await gutter()).toBe(8);
   await page.emulateMedia({ forcedColors: "active" });
   expect(await gutter()).toBe(8);
+});
+
+// Phiếu P-U16: sang trang khác thì trang hiện từ đầu. Truyện có ba Quyển, mỗi Quyển 20 Chương; Lưu trữ có 60 mục.
+const LONG_STORY = "e1600000-0000-4000-8000-000000000001";
+const longId = (group, number) =>
+  `e1600000-0000-4000-800${group}-${String(number).padStart(12, "0")}`;
+const VOLUMES = ["Một", "Mùa nước nổi", "Ba"];
+const STORY_HASH = `#/story/${LONG_STORY}`;
+const VOLUME_HASH = `${STORY_HASH}/volume/${longId(1, 2)}`;
+
+async function openLongStory(page, width = 1100, height = 400) {
+  await page.addInitScript(() => {
+    window.lilikanSample = { faults: [], held: [], calls: [] };
+  });
+  await page.setViewportSize({ width, height });
+  await page.goto("/");
+  await expect(heading(page)).toHaveText("Thư viện");
+  const chapters = Array.from({ length: 60 }, (_, index) => ({
+    chapter_id: longId(2, index + 1),
+    story_id: LONG_STORY,
+    volume_id: longId(1, Math.floor(index / 20) + 1),
+    title: `Tên ${index + 1}`,
+    kind_id: "main",
+    position_no: index + 1,
+    chapter_no: index + 1,
+    sort_key: String(index + 1).padStart(8, "0"),
+    doc_id: longId(3, index + 1),
+  }));
+  const blank = {
+    context_id: "long-context",
+    version_id: "v",
+    revision_id: "r",
+    content: { type: "doc", content: [{ type: "paragraph" }] },
+  };
+  const state = {
+    stories: [
+      {
+        story: {
+          story_id: LONG_STORY,
+          title: "Mùa gió chướng",
+          description: null,
+          cover_asset_id: null,
+          created_utc_ms: 1,
+          updated_utc_ms: 1,
+        },
+        context_id: "long-context",
+        volumes: VOLUMES.map((title, index) => ({
+          volume_id: longId(1, index + 1),
+          title,
+          cover_asset_id: null,
+        })),
+        genre: null,
+        word_count: null,
+      },
+    ],
+    chapters,
+    docs: Object.fromEntries(chapters.map(({ doc_id }) => [doc_id, blank])),
+    ops: {},
+    doc_points: {},
+    space_point: null,
+    diagnostics: [],
+    archive: {
+      restored: {},
+      rows: Array.from({ length: 60 }, (_, index) => ({
+        number: null,
+        object_id: `d${index + 1}`,
+        item_kind: "doc",
+        title: `Nháp ${index + 1}`,
+        scope_id: LONG_STORY,
+        story_id: LONG_STORY,
+        story_title: "Mùa gió chướng",
+        archived_utc_ms: 1_000_000 - index,
+        root_id: `d${index + 1}`,
+        volume: null,
+        attached: null,
+      })),
+    },
+  };
+  await page.evaluate((state) => {
+    sessionStorage.setItem("lilikan.sample", JSON.stringify(state));
+  }, state);
+  await page.goto("about:blank");
+  await page.goto(`/${STORY_HASH}`);
+  await expect(heading(page)).toHaveText("Mùa gió chướng");
+  await expect.poll(() => pageOverflow(page)).toBeGreaterThan(1000);
+}
+
+// Sự kiện cuộn tới sau khung hình đặt vị trí: qua hai khung hình thì vị trí của trang đang hiện đã được ghi.
+const settle = (page) =>
+  page.evaluate(
+    () =>
+      new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(done)),
+      ),
+  );
+
+async function scrollAndSettle(page, top) {
+  await scrollPageTo(page, top);
+  await settle(page);
+  expect(await pageTop(page)).toBe(top);
+}
+
+for (const width of [1100, 1440])
+  for (const way of ["a click", "Enter"])
+    test(`P-U16 a volume opened by ${way} far down the story page starts at the top at ${width} px`, async ({
+      page,
+    }) => {
+      await openLongStory(page, width, width === 1100 ? 700 : 900);
+      const link = page.locator(`main a[href='${VOLUME_HASH}']`).first();
+      await link.evaluate((node) => node.scrollIntoView({ block: "center" }));
+      await settle(page);
+      expect(await pageTop(page)).toBeGreaterThan(300);
+      if (way === "Enter") await link.press("Enter");
+      else await link.click();
+      await expect(heading(page)).toHaveText("Mùa nước nổi");
+      await expect.poll(() => pageOverflow(page)).toBeGreaterThan(300);
+      await settle(page);
+      expect(await pageTop(page)).toBe(0);
+      await expect(heading(page)).toBeInViewport({ ratio: 1 });
+    });
+
+// Mỗi trang mở từ trang Truyện đang cuộn xa; cửa sổ thấp để trang nào cũng có phần khuất, trừ Tìm kiếm. Mở trước một
+// lần để lượt sau hiện ngay từ bộ nhớ: trang rút ngắn lúc «Đang tải…» thì vị trí tự về 0.
+for (const [name, hash, shown] of [
+  ["library", "#/library", (page) => heading(page).getByText("Thư viện")],
+  ["search", "#/search", (page) => page.getByRole("searchbox").first()],
+  ["wiki", "#/p/wiki", (page) => page.getByRole("link", { name: /Ông Sáu/ })],
+  [
+    "wiki profile",
+    "#/p/wiki-profile-sample?id=00000000-0000-0000-0000-000000000022",
+    (page) => heading(page).getByText("Ông Sáu"),
+  ],
+  [
+    "ideas",
+    "#/p/ideas-sample",
+    (page) => page.getByRole("button", { name: "Mở ý" }),
+  ],
+  ["archive", "#/p/archive", (page) => page.getByText("Nháp 1", EXACT)],
+  [
+    "settings",
+    "#/settings/look",
+    (page) => page.locator("aside nav button").first(),
+  ],
+])
+  test(`P-U16 the ${name} page starts at the top when it opens from far down another page`, async ({
+    page,
+  }) => {
+    await openLongStory(page);
+    await follow(page, hash);
+    await expect(shown(page).first()).toBeVisible();
+    await follow(page, STORY_HASH);
+    await expect(heading(page)).toHaveText("Mùa gió chướng");
+    await settle(page);
+    await scrollAndSettle(page, 900);
+    await follow(page, hash);
+    await expect(shown(page).first()).toBeVisible();
+    if (name !== "search")
+      await expect.poll(() => pageOverflow(page)).toBeGreaterThan(50);
+    await settle(page);
+    expect(await pageTop(page)).toBe(0);
+  });
+
+test("P-U16 back, forward and a reload still return to the old place", async ({
+  page,
+}) => {
+  await openLongStory(page);
+  await scrollAndSettle(page, 900);
+  await follow(page, VOLUME_HASH);
+  await expect(heading(page)).toHaveText("Mùa nước nổi");
+  await settle(page);
+  await scrollAndSettle(page, 240);
+  await page.goBack();
+  await expect(heading(page)).toHaveText("Mùa gió chướng");
+  await expect.poll(() => pageTop(page)).toBe(900);
+  await page.goForward();
+  await expect(heading(page)).toHaveText("Mùa nước nổi");
+  await expect.poll(() => pageTop(page)).toBe(240);
+  await page.reload();
+  await expect(heading(page)).toHaveText("Mùa nước nổi");
+  await expect.poll(() => pageTop(page)).toBe(240);
+  await page.goBack();
+  await expect.poll(() => pageTop(page)).toBe(900);
+});
+
+test("P-U16 a tab, a settings group, a filter or an address parameter keeps the place", async ({
+  page,
+}) => {
+  await openLongStory(page);
+  const top = 20;
+  const expectStill = async (change, shown) => {
+    await scrollAndSettle(page, top);
+    await change();
+    await expect(shown).toBeVisible();
+    await settle(page);
+    expect(await pageTop(page)).toBe(top);
+  };
+  const progress = page.getByRole("tab", { name: "Tiến độ" });
+  await expectStill(
+    () => follow(page, `${STORY_HASH}?tab=progress`),
+    progress.and(page.locator("[aria-selected='true']")),
+  );
+
+  await follow(page, "#/settings/look");
+  const group = (name) =>
+    page
+      .getByRole("navigation", { name: "Nhóm cài đặt" })
+      .getByRole("button", { name })
+      .and(page.locator("[aria-current='page']"));
+  await expect(group("Giao diện")).toBeVisible();
+  await settle(page);
+  await expectStill(() => follow(page, "#/settings/data"), group("Dữ liệu"));
+
+  await follow(page, "#/p/ideas-sample");
+  const ideas = page.getByRole("button", { name: "Mở ý" }).first();
+  await expect(ideas).toBeVisible();
+  await settle(page);
+  await expectStill(() => follow(page, "#/p/ideas-sample?from=x"), ideas);
+
+  await follow(page, "#/p/archive");
+  const drafts = page.getByText("Nháp 1", EXACT);
+  await expect(drafts).toBeVisible();
+  await settle(page);
+  await expectStill(
+    () => page.getByRole("textbox", { name: "Tìm trong Lưu trữ" }).fill("nhap"),
+    drafts,
+  );
+});
+
+test("P-U16 a page opened at one of its rows shows that row", async ({
+  page,
+}) => {
+  await openLongStory(page);
+  for (const [hash, row] of [
+    ["#/p/archive?focus=d20", page.locator("[data-highlighted]")],
+    [
+      `#/p/toolset?story=${LONG_STORY}&focus=m07_moc`,
+      page.locator("[data-module='m07_moc']"),
+    ],
+  ]) {
+    await scrollAndSettle(page, 900);
+    await follow(page, hash);
+    await expect(row).toBeInViewport({ ratio: 1 });
+    await settle(page);
+    await expect(row).toBeInViewport({ ratio: 1 });
+    expect(await pageTop(page), hash).toBeGreaterThan(0);
+    await follow(page, STORY_HASH);
+    await expect(heading(page)).toHaveText("Mùa gió chướng");
+  }
+});
+
+test("P-U16 the author scrolling first wins over the old place", async ({
+  page,
+}) => {
+  await openLongStory(page);
+  await scrollAndSettle(page, 900);
+  await page.addInitScript(() => {
+    window.lilikanSample.faults.push({
+      command: "libStoryGet",
+      callNumber: 1,
+      hold: true,
+    });
+  });
+  await page.reload();
+  const { held, release } = sampleIpc((run, arg) => page.evaluate(run, arg));
+  await expect.poll(async () => (await held()).length).toBe(1);
+  await page.mouse.move(600, 200);
+  await page.mouse.wheel(0, 30);
+  await settle(page);
+  await release("libStoryGet", 1);
+  await expect(heading(page)).toHaveText("Mùa gió chướng");
+  await expect.poll(() => pageOverflow(page)).toBeGreaterThan(1000);
+  await settle(page);
+  expect(await pageTop(page)).toBeLessThan(100);
 });
