@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thuật ngữ bản dịch.
 - **Bản sửa của** Không có. MD-354 ở [đối chiếu mục đích 1/1 11:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1115-ban-dich.md). Khuôn: ca 6 của [P-F96](P-F96-lich-dat-ngay-va-lay-tu-truyen-khac.md). TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md).
 
-- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-F76](P-F76-thuat-ngu-danh-sach-va-trang-doc.md) đã gộp #1788); **Mở khóa** —
 
 ## Mục lục đọc
@@ -59,7 +59,9 @@ Dịch xong phần một với 60 thuật ngữ, có ghi chú. Mở bảng của
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca, qua lệnh thật.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1939 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1939 đã duyệt Đạt.
 
 ## Không làm
 
@@ -79,3 +81,5 @@ Bảng thuật ngữ chung cho nhiều Truyện.
   2. «Cùng tên» chỉ xét tên chính của hồ sơ, không phân biệt hoa thường, có phân biệt dấu; không xét bí danh, không xét hồ sơ ở Lưu trữ và hồ sơ Dùng chung.
   3. Bảng chưa có cặp nào thì hộp liệt kê từng cặp của Truyện kia («Phần một · VI → EN»), vì phiếu chỉ nói cặp đang xem.
 - **Tiêu hao** 1 phiên; không đọc được % hạn mức.
+
+**Đóng phiếu (TL, 2/1):** PR #1939 đã gộp vào `main` qua PR ghép #1974. «Lấy từ Truyện khác…» ở bảng Thuật ngữ. Hai mục Nên sửa ở P-C53 hàng 4, 5.

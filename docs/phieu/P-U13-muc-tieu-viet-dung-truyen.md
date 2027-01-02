@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-02 11:34 (UTC+07:00)
 - **Ảnh hưởng đến** Mục tiêu viết, người viết nhiều Truyện.
-- **Bản sửa của** Không có. [đối chiếu giao diện 2/1 11:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/1112-bang-lenh.md), HD-548; [đối chiếu mục đích 2/1 11:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/1117-muc-tieu-hanh-trinh.md), MD-425, MD-427.
+- **Bản sửa của** Không có. [đối chiếu giao diện 2/1 11:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/1112-bang-lenh.md), HD-548; [đối chiếu mục đích 2/1 11:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/1117-muc-tieu-hanh-trinh.md), MD-425, MD-427. TL sửa 2/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1230.md).
 
 - **Làn** B · **Bước** Đợt 5 (trước beta) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -31,10 +31,13 @@ Tab Hành trình viết của «Mùa gió chướng» đang mở ở phía sau, 
 | 2 | Cả hai Truyện đều có tab Hành trình viết; tab kia mở trước | chỉ hộp của đúng Truyện mở |
 | 3 | Truyện kia đã có mục tiêu 1.500 tiếng: sửa, rồi «Bỏ mục tiêu» | chạm đúng mục tiêu của Truyện đang viết; mục tiêu kia còn nguyên |
 | 4 | Hai khung, hai Truyện | theo khung đang giữ quyền sửa |
+| 4b | Đang viết nháp rời, tab Hành trình viết của «Mùa gió chướng» mở phía sau | không hộp của Truyện nào mở; mục mờ, ghi «Mục tiêu đặt theo Truyện», tới khi [P-G93](P-G93-danh-sach-muc-tieu-viet.md) gộp |
 | 5 | Hộp | dòng đầu có tên Truyện; chưa đặt tên thì «Truyện chưa đặt tên». Chưa có trong A27: ghi Chỗ lệch |
 | 6 | Đọc mục tiêu lỗi, tab đích đóng trước khi hộp mở | yêu cầu hết hiệu lực, không hộp nào tự bật sau đó |
-| 7 | Gõ nhầm 30.000 rồi sửa thành 3.000 trong cùng ngày (MD-425) | sửa mục tiêu đang có thì hộp có «Áp từ: hôm nay · tuần sau» (kỳ ngày: «hôm nay · ngày mai»; kỳ tháng: «hôm nay · tháng sau»), kèm dòng nói trước kết quả. Đặt trong chính hôm nay thì chọn sẵn «hôm nay», còn lại chọn sẵn kỳ sau |
-| 8 | Chọn «hôm nay» vào giữa tuần | cả tuần này theo số mới; các tuần đã qua giữ số cũ |
+| 7 | Gõ nhầm 30.000 rồi sửa thành 3.000 trong cùng ngày (MD-425) | sửa mục tiêu đang có thì hộp có «Áp từ: tuần này · tuần sau» (kỳ ngày: «hôm nay · ngày mai»; kỳ tháng: «tháng này · tháng sau»), kèm dòng nói trước kết quả. Đặt trong chính hôm nay thì chọn sẵn kỳ này, còn lại chọn sẵn kỳ sau |
+| 7b | Hoàn tác lượt đổi áp từ kỳ này; trước đó đang có một số hẹn cho kỳ sau | số của kỳ này về như cũ **ngay**, số đã hẹn cũng trở lại. Nay `revert` luôn gửi `effective_day: null` nên chỉ đổi từ kỳ sau |
+| 8 | Mục tiêu tuần gõ nhầm 30.000, thứ Năm sửa thành 3.000, chọn «tuần này» | cả tuần này là 3.000. Gửi ngày hôm nay thì lõi chia theo ngày, ra 14.572 |
+| 8b | Đặt hôm thứ Ba, thứ Năm sửa, chọn «tuần này» | theo số mới từ thứ Ba; không `input.invalid` |
 | 9 | Ba tuần viết luật phép thuật ở hồ sơ Wiki, mục tiêu vẫn 0 (MD-427) | hộp ghi «Chỉ tính chữ gõ ở bản thảo và Chương. Chữ ở hồ sơ Wiki xem ở Sản lượng.»; chọn phút cũng có câu đó |
 | 10 | Kho chỉ đọc; lõi im lặng | như nay |
 
@@ -44,7 +47,9 @@ Tab Hành trình viết của «Mùa gió chướng» đang mở ở phía sau, 
 
 ## Hợp đồng
 
-- Yêu cầu mở hộp mang mã Truyện; `DailyGoal` chỉ nhận khi đúng Truyện của nó. Bỏ cờ chung không kèm đích.
+- Yêu cầu mở hộp mang **phạm vi** (một Truyện, hoặc mọi Truyện); `DailyGoal` chỉ nhận khi đúng phạm vi của nó.
+- Kỳ tuần, tháng áp từ kỳ này: gửi **ngày đầu kỳ**; đoạn đang áp bắt đầu sau ngày đó thì gửi ngày đầu của đoạn. Trong kỳ còn đoạn cũ (đã tạm dừng rồi tiếp tục) thì câu nói trước ghi đúng số lõi sẽ tính.
+- Hoàn tác có số hẹn: hai lượt gửi, mỗi lượt một `op_id`, số hiện tại trước, số hẹn sau. Bỏ cờ chung không kèm đích.
 - Bộ thử của P-F51 chỉ có một Truyện: thêm ca **hai Truyện** cho cả hai lối mở, xem đúng lệnh gửi đi.
 - [P-G93](P-G93-danh-sach-muc-tieu-viet.md) làm danh sách trên nền này; [P-F49](P-F49-hanh-trinh-viet-quay-lai-sau-khi-nghi.md) sửa cùng tab: bên gộp sau lấy `main`.
 

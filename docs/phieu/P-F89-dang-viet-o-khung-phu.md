@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo.
 - **Bản sửa của** Không có. [kiểm định mã nguồn 31/12 13:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1348.md), mục 1 và 3. Lỗi có từ #1608 (P-F63): ⋯ nay làm trên bài đang viết, còn `App.svelte` vẫn coi «đang viết» là bài ở địa chỉ. TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md). TL sửa 1/1 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1730.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** miễn (chủ dự án 31/12 22:03) · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** miễn (chủ dự án 31/12 22:03) · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 - **Gấp** (1/1): đưa bản thảo vào Truyện lúc đang viết thì mất chữ; phải xong trước beta.
 
@@ -66,6 +66,7 @@ Khung Chính là Chương 12, khung phụ là bản thảo «Ý mở đầu» �
 
 - [x] Mọi ca của Bảng ca; ca 1, 1b, 2 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1916 đã duyệt Đạt.
 
 ## Không làm
 
@@ -86,3 +87,5 @@ Khung Chính là Chương 12, khung phụ là bản thảo «Ý mở đầu» �
   1. `lib_doc_place_get` từ chối Chương, Quyển, Doc ở Lưu trữ (`notfound.archived`), và lõi cũng không mở bài đó ở Soạn thảo, nên cờ `archived` vừa thêm luôn vắng. Giữ cờ, hay bỏ và luôn xuất với `include_archived: false`? Chốt rồi thì sửa bộ lệnh mẫu và B51-6, B51-12 theo lõi.
   2. Dòng Xuất mờ ở bản dịch chưa có chú giải «Chưa xuất được bản dịch», vì `vi.json` ngoài Phạm vi; để P-G52 ca 10 thêm?
 - **Tiêu hao:** 2 phiên.
+
+**Đóng phiếu (TL, 2/1):** PR #1916 đã gộp vào `main` qua PR ghép #1974. Đang viết ở khung phụ thì dời, xuất, lưu đúng bài. TL trả lời: cờ `archived` bỏ ở P-C53 hàng 7; câu còn lại ở P-G52 ca 10; câu báo sai sau khi Hủy ở P-C53 hàng 6.

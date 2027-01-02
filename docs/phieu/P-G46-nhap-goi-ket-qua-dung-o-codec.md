@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** nhập gói, Wiki, Lịch; [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md), [P-E28](P-E28-noi-man-nhap-goi.md).
 - **Bản sửa của** Không có. Tách 31/12 từ [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) theo mô phỏng [#1538](https://github.com/nguyenvanhoang0/Lilikan/pull/1538). Nguồn: duyệt [#1184](https://github.com/nguyenvanhoang0/Lilikan/pull/1184), [#1198](https://github.com/nguyenvanhoang0/Lilikan/pull/1198), [#1226](https://github.com/nguyenvanhoang0/Lilikan/pull/1226). TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo [kiểm định mã nguồn 17:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1748.md). TL sửa 1/1 theo mô phỏng [#1721](https://github.com/nguyenvanhoang0/Lilikan/pull/1721). TL sửa 1/1 theo mô phỏng [#1728](https://github.com/nguyenvanhoang0/Lilikan/pull/1728). TL sửa 1/1 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0230.md). TL sửa 1/1 theo [kiểm định mã nguồn 1/1 17:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/1748.md). TL sửa 1/1 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1930.md).
 
-- **Làn** A · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1728 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1728 đã duyệt 1/1 · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) đã gộp #1184) ([P-M99](P-M99-codec-goi-lich.md) đã gộp #1198); **Mở khóa** —
 
 ## Mục lục đọc
@@ -85,8 +85,11 @@ Máy bàn đã gộp «Lão Lục» vào «Ông Sáu». Chiều nay nhập lại
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1, 2, 4, 5 đỏ trước khi sửa.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1903 đã duyệt Đạt).
 - [ ] Bộ thử nhập gói sẵn có đạt, không sửa kỳ vọng.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1903 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1903 đã duyệt Đạt.
 
 ## Không làm
 
@@ -109,3 +112,5 @@ Máy bàn đã gộp «Lão Lục» vào «Ông Sáu». Chiều nay nhập lại
 - **Câu hỏi cho TL:** không còn. TL đã trả lời trên [#1903](https://github.com/nguyenvanhoang0/Lilikan/pull/1903): `tl_scene_type` vào P-K44; tên của Ý tưởng, cảnh, quan hệ không làm thêm.
 - **Kiểm:** đủ bộ ở `AGENTS.md` sau khi lấy `main`. Ba ca `p_c13` chỉ đỏ khi chạy bằng root, người dùng thường đạt. `the_fallback_exit_reports_a_hung_save` đỏ một lần, chạy riêng đạt 3/3 (chập chờn đã biết, P-F77 ca 8s). Ca màn nhập mới, đã đổi: 10/10.
 - **Tiêu hao:** không đo được hạn mức; hai phiên.
+
+**Đóng phiếu (TL, 2/1):** PR #1903 đã gộp vào `main` qua PR ghép #1974. Nhập gói nêu đúng mục nào chưa vào và vì sao. Lỗi có sẵn «hồ sơ chọn Giữ vẫn bị gộp» ở P-K47.

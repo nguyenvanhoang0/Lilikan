@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Timeline, Soạn thảo.
 - **Bản sửa của** Không có. Gộp P-E88 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Câu 6 của người làm và ba mục Nên sửa ở các lượt duyệt vòng 3, 4 của [#1462](https://github.com/nguyenvanhoang0/Lilikan/pull/1462) (P-G36). TL sửa 31/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1030.md). TL sửa 31/12 theo mô phỏng [#1767](https://github.com/nguyenvanhoang0/Lilikan/pull/1767). TL sửa 31/12 theo mô phỏng [#1772](https://github.com/nguyenvanhoang0/Lilikan/pull/1772). Hàng 6, 7 từ Bàn giao [#1753](https://github.com/nguyenvanhoang0/Lilikan/pull/1753) (P-G47).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1772 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1772 đã duyệt 1/1 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) đã gộp #1462); **Mở khóa** —
 
 ## Mục lục đọc
@@ -117,9 +117,11 @@ Cảnh «Đêm trên đò» gắn với đoạn «Hạnh bước lên cầu.». 
 
 - [x] Mọi ca của Bảng ca; ca 1, 2, 3, 4, 6, 7 đỏ trước khi sửa.
 - [ ] Bộ thử của P-G36 đạt, không đổi kỳ vọng.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1886 đã duyệt Đạt).
 - [x] Phần 2: Mọi ca của Bảng ca; ca 1, 3, 9 đỏ trước khi sửa.
 - [x] Phần 2: Ca cũ đã sửa chạy lặp 120 lượt khi máy tải nặng: 0 đỏ.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1886 đã duyệt Đạt.
 
 ## Không làm
 
@@ -145,3 +147,5 @@ Sửa hộp Gắn lại.
 3. Nguồn trích qua hai đoạn vẫn theo luật cũ. Cần đi theo đoạn không?
 4. Từ mới gõ sát ranh giới trong cùng lượt lưu với cú xóa thuộc cảnh trước, dù có thể là chữ của cảnh sau. Giữ vậy không?
 5. Hoàn tác một đoạn ngoài cảnh rồi nối nó vào cuối cảnh trong cùng lượt lưu thì đọc như gõ tiếp ở cuối cảnh, nên khi tách lại cảnh giữ luôn đoạn đó (hạt giống 50013). Giữ vậy không?
+
+**Đóng phiếu (TL, 2/1):** PR #1886 đã gộp vào `main` qua PR ghép #1974. Cảnh giữ chỗ khi cắt dán một phần, dán lại cả Chương. Chuỗi hiếm còn lại ở P-K48, P-C53 hàng 6.
