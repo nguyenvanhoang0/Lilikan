@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Điều hướng, mọi trang có cuộn.
 - **Bản sửa của** Không có. [đối chiếu giao diện 2/1 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/1710-quyen.md), HD-575. TL sửa 2/1 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1830.md), mục 4, 6, 7.
 
-- **Làn** C · **Bước** Đợt 5 (trước beta) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 5 (trước beta) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -48,13 +48,13 @@ Trang Truyện đang cuộn tới «Quyển 2», bấm vào tên: trang Quyển 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca.
+- [x] Mọi ca của Bảng ca.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -63,4 +63,14 @@ Trang Truyện đang cuộn tới «Quyển 2», bấm vào tên: trang Quyển 
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 2/2. Đọc thêm `router.ts`, chỗ dựng vùng cuộn ở `App.svelte` (phiếu sửa chính mã đó) và các màn tự cuộn (Thư viện, Wiki, Timeline, Ý tưởng, Bộ công cụ, Lưu trữ) để biết tham số nào chỉ mục đang mở.
+- **Đã xong** `page-scroll.ts` có `scrollKey()` và `startAtTop()`; `App.svelte` đặt về 0 khi khóa đổi, **trước** khi trang mới dựng. Trang tự cuộn tới đúng mục, hay về hàng cũ, không bị kéo về đầu; Lùi, Tiến vẫn đặt lại chỗ cũ sau đó.
+- **Khóa cuộn** tách khỏi `pageKey` theo Quyết định TL 2/1 19:35: trang Truyện bỏ `tab`, Cài đặt bỏ nhóm, màn theo thư mục lấy `id` của màn cùng `story`, `timeline`, `id` trong địa chỉ. Bộ lọc, hàng cần tô (`focus`), chỗ đang xem của Timeline không tính.
+- **Kiểm** 19 ca P-U16 ở `page-scroll.spec.js`. Đỏ trên mã cũ 10 ca: bốn ca 1; Thư viện, Wiki, Ý tưởng, Lưu trữ, Cài đặt ở ca 4; «cùng màn, mục khác» (cũng đỏ khi khóa chỉ có `id` của màn). Hồi quy, xanh trên mã cũ: Tìm kiếm (trang không tràn), hồ sơ Wiki (tự về đầu), ca 2, 3, 5, 5b, 6.
+- **Ca 5b** ba ca: Kệ, danh sách Wiki, Timeline. Cố ý đặt về 0 sau khi dựng thì Wiki đỏ ngay, Timeline đỏ khi đặt muộn 300 ms; Kệ không đỏ ở cả hai cách, vì nó chờ đọc xong mới tự cuộn. Ca mới lặp 10 lần: 10/10.
+- **Bộ kiểm đầy đủ** đạt: Playwright 4.019 ca, `node --test` 890 ca, fmt, clippy, bộ kiểm Python, `check`, `lint`, `format:check`. `cargo test` 6.639 ca đạt, 3 ca `p_c13_round_*` (chỉ mục chỉ đọc) đỏ vì máy chạy bằng root, xanh khi chạy bằng người dùng thường. Chromium là bản cài sẵn của máy, cũ hơn bản gói ghim.
+- **Ca 5** đo «Xem trong Lưu trữ» và Bộ công cụ `&focus=`. Kết quả Tìm kiếm mở ở Soạn thảo, vùng trang không cuộn.
+- **Phần hình** không đổi, nên không có nợ hình.
+- **Tiêu hao** hai phiên; không đọc được % hạn mức.
+
+**Câu hỏi cho TL** không có.

@@ -160,7 +160,11 @@
   import LeaveQuestion from "./LeaveQuestion.svelte";
   import Navbar from "./Navbar.svelte";
   import { placeName } from "./place-name";
-  import { rememberPageScroll, type PageScroll } from "./page-scroll";
+  import {
+    rememberPageScroll,
+    scrollKey,
+    type PageScroll,
+  } from "./page-scroll";
   import {
     navigate,
     parseRoute,
@@ -2170,6 +2174,15 @@
   const pageKey = $derived(
     route.page === "feature" ? route.id : routeHref(route),
   );
+
+  const scrollPage = $derived(scrollKey(route));
+  let scrolledPage = untrack(() => scrollPage);
+
+  $effect.pre(() => {
+    if (scrollPage === scrolledPage) return;
+    scrolledPage = scrollPage;
+    untrack(() => pageScroll)?.startAtTop();
+  });
 
   $effect(() => {
     void [pageKey, phase, vaultGate];
