@@ -591,7 +591,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-K53](P-K53-thuat-ngu-di-cung-ho-so.md) | Thuật ngữ đi cùng hồ sơ: sửa ghi chú không mất Đã duyệt, đổi tên thì nhắc, tra được bằng tên bản dịch | D | Đợt 5 (10) | M | Thường | Hợp đồng, UI/UX | P-K19 |
 | [P-K54](P-K54-hoan-tac-dung-nhu-cu-o-loi.md) | Lõi: bỏ đáp án, khôi phục Chương rồi Hoàn tác thì mọi thứ đúng như cũ; ý đưa vào hồ sơ nhớ mục đã nhận | D | Đợt 4 (lõi) | M | Cơ chế | Cơ chế (N2), Hợp đồng | — |
 | [P-K55](P-K55-viec-truoc-khi-viet.md) | Truyện mới có danh sách «Trước khi viết»: mỗi dòng là một lối tắt tới đúng chỗ đặt | B | Đợt 5 | M | Thường | UI/UX | P-E82, P-F62, P-U13 |
-| [P-K56](P-K56-xoa-canh-giu-luot-menh-de.md) | Lõi: xóa cảnh thì chọn được giữ hay không nhắc các lượt mệnh đề, một lượt ghi, một Hoàn tác | D | Đợt 4 (lõi) | M | Cơ chế | Cơ chế (M4, M6), Hợp đồng | P-K54 |
+| [P-K56](P-K56-xoa-canh-giu-luot-menh-de.md) | Lõi: xóa cảnh thì chọn được giữ hay không nhắc các lượt mệnh đề, một lượt ghi, một Hoàn tác | D | Đợt 4 (lõi) | M | Cơ chế | Cơ chế (N0, N2), Hợp đồng | P-K54 |
 | [P-K57](P-K57-goi-ban-moi-hon-khong-bi-don.md) | Sao lưu: gói do bản Lilikan mới hơn tạo không bị gọi là hỏng và không bị dọn; một tệp phụ hỏng không chặn sao lưu | A | Đợt 5 (dọn lỗi) | S | Cơ chế | Cơ chế (N1) | P-G59 |
 | [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md) | Wiki: từ điển trường trong cơ sở dữ liệu, mục con của hồ sơ, giá trị trỏ hồ sơ khác | D | Đợt 3 (7B) | M | Đầu nhóm | Cơ chế (N10, N8) | P-T04 |
 | [P-M03](P-M03-ho-17-khac-cho-loai-quan-he.md) | Quan hệ: họ 17 «Khác» cho loại quan hệ tự đặt | D | Đợt 3 (7B) | S | Cơ chế | Cơ chế (N8) | P-T04 |
