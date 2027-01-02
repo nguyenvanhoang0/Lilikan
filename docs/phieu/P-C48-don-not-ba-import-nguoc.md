@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** bộ kiểm ranh giới, Soạn thảo, Phiên bản. Tác giả không thấy khác.
 - **Bản sửa của** Không có. Câu 1, 2 ở Bàn giao của [#1715](https://github.com/nguyenvanhoang0/Lilikan/pull/1715) ([P-C43](P-C43-bo-kiem-ranh-gioi-chan-that.md)). [kiểm định mã nguồn 2/1 9:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/0948.md), mục 2. Ca 5 từ báo cáo duyệt [#1734](https://github.com/nguyenvanhoang0/Lilikan/pull/1734), [#1923](https://github.com/nguyenvanhoang0/Lilikan/pull/1923). [kiểm định mã nguồn 2/1 11:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/1148.md), mục 1. Ca 7 từ job đỏ của đợt [#2011](https://github.com/nguyenvanhoang0/Lilikan/pull/2011). Ca 8 từ báo cáo duyệt [#1998](https://github.com/nguyenvanhoang0/Lilikan/pull/1998).
 
-- **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** S · **Hạng** Thẳng · **Dấu** — · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** S · **Hạng** Thẳng · **Dấu** — · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-F46](P-F46-cot-phien-ban-luot-hai.md) đã gộp #1678) ([P-C43](P-C43-bo-kiem-ranh-gioi-chan-that.md) đã gộp #1715); **Mở khóa** —
 
 ## Mục lục đọc
