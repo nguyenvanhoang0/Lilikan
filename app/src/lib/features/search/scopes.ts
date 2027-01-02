@@ -25,7 +25,10 @@ export function pickScope(
   const isStory = (option: ScopeOption) => option.kind === "story";
   return (
     first((option) => option.key === key) ??
-    (preferDraft ? first((option) => option.kind === "draft") : undefined) ??
+    // Đã chọn Thư viện thì mở lại từ một nháp rời vẫn là Thư viện (phiếu P-U04, ca 7).
+    (preferDraft && kind !== "library"
+      ? first((option) => option.kind === "draft")
+      : undefined) ??
     // Quyển hay Truyện đã chọn không còn thì về Truyện chứa nó.
     (storyId
       ? first((option) => isStory(option) && storyOf(option) === storyId)

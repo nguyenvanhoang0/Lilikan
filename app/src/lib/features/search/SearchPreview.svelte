@@ -10,14 +10,13 @@
   import Button from "../../ui/basic/Button.svelte";
   import Highlight from "./Highlight.svelte";
   import type { VerRevisionGetReq } from "../../types/gen/VerRevisionGetReq";
-  import { previewPassages, readPassages, type Passage } from "./passages";
   import {
-    docTitle,
-    nameRange,
+    previewPassages,
+    readPassages,
     segmentNumber,
-    type ResultRow,
-    type WikiRow,
-  } from "./results";
+    type Passage,
+  } from "./passages";
+  import { docTitle, nameRange, type ResultRow, type WikiRow } from "./results";
 
   interface Props {
     commands: SearchCommands;

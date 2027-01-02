@@ -7,7 +7,10 @@ import type {
   WikiProfile,
   WikiResults,
 } from "../../bridge/search";
+import { t } from "../../i18n/translate";
 import { foldVi } from "../../text/fold-vi";
+import { draftStandIn } from "../library/draft-text";
+import { segmentNumber } from "./passages";
 import type { ScopeChoice } from "./scopes";
 
 export const LEVELS = ["basic", "advanced"] as const;
@@ -86,13 +89,6 @@ export function matchMode(text: string): MatchMode {
     : "accented";
 }
 
-export function segmentNumber(key: string): number | null {
-  const match = /^\/content\/(\d+)(?:\/|$)/.exec(key);
-  if (!match) return null;
-  const index = Number(match[1]);
-  return Number.isSafeInteger(index + 1) ? index + 1 : null;
-}
-
 export function groupWiki({ names, profiles }: WikiResults): WikiRow[] {
   const byId = new Map(profiles.map((profile) => [profile.id, profile]));
   const grouped = new Map<string, WikiRow>();
@@ -117,8 +113,24 @@ export function groupWiki({ names, profiles }: WikiResults): WikiRow[] {
   return [...grouped.values()];
 }
 
-export function docTitle({ hit }: DocResult): string {
-  return hit.chapter_title ?? hit.title ?? "";
+/** Mọi chỗ nêu Chương ở màn này ghi như nút quay lại: «Chương 41 · Chương chưa đặt tên» (phiếu P-U04, ca 6). */
+export function chapterName({
+  title,
+  chapterNo,
+}: {
+  title: string;
+  chapterNo?: number | null;
+}): string {
+  const name = title || t("library.chapter.untitled");
+  return typeof chapterNo === "number"
+    ? `${t("library.chapter.number", { number: chapterNo })} · ${name}`
+    : name;
+}
+
+export function docTitle({ hit, kind, chapterNo }: DocResult): string {
+  return kind === "chapter"
+    ? chapterName({ title: hit.chapter_title ?? "", chapterNo })
+    : hit.title || draftStandIn("");
 }
 
 export function groupChapters(rows: DocResult[]): DocRow[] {
@@ -254,11 +266,11 @@ export function densityBars(
   if (complete && matched.every(({ key }) => known.has(key)))
     return [...chapters]
       .sort((a, b) => a.position - b.position)
-      .map(({ docId, title, volumeId, volumeTitle }) => ({
-        title,
-        volumeId,
-        volumeTitle,
-        row: docId === null ? undefined : rows.get(docId),
+      .map((chapter) => ({
+        title: chapterName(chapter),
+        volumeId: chapter.volumeId,
+        volumeTitle: chapter.volumeTitle,
+        row: chapter.docId === null ? undefined : rows.get(chapter.docId),
       }));
   return matched.map((row) => ({
     title: row.title,

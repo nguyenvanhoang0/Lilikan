@@ -208,7 +208,10 @@ test("row 4: the density strip is one control over the matching chapters", async
   await slider.focus();
   await page.keyboard.press("ArrowRight");
   await expect(slider).toBeFocused();
-  await expect(slider).toHaveAttribute("aria-valuetext", "Chương 8 · 2 đoạn");
+  await expect(slider).toHaveAttribute(
+    "aria-valuetext",
+    "Chương 8 · Chương chưa đặt tên · 2 đoạn",
+  );
   await page.keyboard.press("End");
   await expect(slider).toHaveAttribute("aria-valuetext", /^Chương 26 /);
   await page.keyboard.press("ArrowRight");
@@ -219,7 +222,9 @@ test("row 4: the density strip is one control over the matching chapters", async
   const box = await density.locator(".density-bar.unmatched").boundingBox();
   await page.mouse.click(box.x + box.width / 2, box.y + 2);
   await page.mouse.move(10, 10);
-  await expect(density.locator(".viewed")).toHaveText("Đang xem: Chương 26");
+  await expect(density.locator(".viewed")).toHaveText(
+    "Đang xem: Chương 26 · Chương chưa đặt tên",
+  );
 });
 
 test("row 4: a strip of 110 chapters stays inside its frame", async ({

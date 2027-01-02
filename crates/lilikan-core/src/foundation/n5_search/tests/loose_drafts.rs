@@ -12,7 +12,7 @@ use uuid::Uuid;
 use crate::{
     common::id::{ContextId, DocId, OpId, StoryId, VolumeId},
     foundation::{
-        n1_vault::storage::{DbFile, Vault},
+        n1_vault::storage::Vault,
         n2_library::{
             LibDraftListReq, LibDraftMoveReq, VaultArchiveReq, lib_draft_list, lib_draft_move,
             vault_archive,
@@ -302,18 +302,30 @@ fn an_existing_vault_needs_no_rebuild() {
     assert_eq!(after.analyzer_version, before.analyzer_version);
 }
 
-// Bảng ca 9: 3.000 Chương, 500 nháp, 2.000 thân của hồ sơ. In thời gian để so trước và sau khi sửa.
+// Bảng ca 9: 3.000 Chương, 500 nháp, 2.000 thân của hồ sơ. Nháp trong Quyển thì mã trước P-U04 cũng tìm ra, nên
+// so được cùng một lượng việc; nháp ngoài Quyển thì mã cũ bỏ qua.
 #[test]
 #[ignore = "measurement, run in release"]
-fn measure_kind_filters_in_a_large_story() {
+fn measure_kind_filters_with_drafts_in_a_volume() {
+    measure_kind_filters(true);
+}
+
+#[test]
+#[ignore = "measurement, run in release"]
+fn measure_kind_filters_with_loose_drafts() {
+    measure_kind_filters(false);
+}
+
+fn measure_kind_filters(in_volume: bool) {
     let fixture = SearchFixture::new();
+    let volume = in_volume.then(|| fixture.volume());
     for index in 0..3_000 {
         let doc = fixture.chapter(None).doc_id;
         fixture.save(doc, if index % 3 == 0 { TERM } else { "bến vắng" }, 2);
     }
-    for (kind, count) in [(DocKind::Prose, 500), (DocKind::Body, 2_000)] {
+    for (kind, count, volume) in [(DocKind::Prose, 500, volume), (DocKind::Body, 2_000, None)] {
         for _ in 0..count {
-            fixture.save(fixture.doc("Ghi chép", kind, None), TERM, 1);
+            fixture.save(fixture.doc("Ghi chép", kind, volume), TERM, 1);
         }
     }
     fixture.index();
@@ -324,22 +336,19 @@ fn measure_kind_filters_in_a_large_story() {
         ("chapters", Some(vec![CHAPTER])),
         ("drafts", Some(vec![DRAFT])),
     ] {
-        let mut times: Vec<Duration> = (0..60)
+        let mut drafts_matched = 0;
+        let mut times: Vec<Duration> = (0..100)
             .map(|_| {
                 let started = Instant::now();
-                fixture.query(TERM, story, 100, kinds.clone());
+                let result = fixture.query(TERM, story, 100, kinds.clone());
+                drafts_matched = result.counts.drafts_matched;
                 started.elapsed()
             })
             .collect();
         times.sort_unstable();
-        eprintln!("{name}: median {:.2?}, p95 {:.2?}", times[30], times[57]);
+        eprintln!(
+            "{name}: median {:.2?}, p95 {:.2?}, {drafts_matched} drafts",
+            times[50], times[95]
+        );
     }
-    let workspace = &fixture.workspace;
-    let placed: i64 = workspace
-        .vault()
-        .read(DbFile::Workspace, |conn| {
-            Ok(conn.query_row("SELECT count(*) FROM doc_placements", [], |row| row.get(0))?)
-        })
-        .unwrap();
-    eprintln!("placed docs: {placed}");
 }

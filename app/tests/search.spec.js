@@ -377,7 +377,7 @@ test("scopes results to a chapter or the library and filters draft kinds before 
   await expect(page.locator(".tiptap")).toBeVisible();
   await page.getByRole("link", { name: "Tìm kiếm", exact: true }).click();
   await page.getByRole("searchbox", { name: "Truy vấn" }).fill("ông Sáu");
-  await pickScope(page, /^Chương ·/);
+  await pickScope(page, /^Chương 7 · Cầu Bến Gió/);
   await expect(
     page.getByText("Chương và bản thảo · 14 đoạn trong 1 Chương (trên 1)"),
   ).toBeVisible();
@@ -512,20 +512,26 @@ test("R1 density arrows select adjacent chapters and activation reveals the focu
   await strip.focus();
   await strip.press("ArrowRight");
   await expect
-    .soft(preview(page).getByRole("heading", { name: "Chương 8", exact: true }))
+    .soft(
+      preview(page).getByRole("heading", {
+        name: "Chương 8 · Chương chưa đặt tên",
+      }),
+    )
     .toBeVisible();
   await expect.soft(strip).toBeFocused();
   await expect.soft(strip).toHaveAttribute("aria-valuenow", "2");
   await page.keyboard.press("End");
   await expect
     .soft(
-      preview(page).getByRole("heading", { name: "Chương 26", exact: true }),
+      preview(page).getByRole("heading", {
+        name: "Chương 26 · Chương chưa đặt tên",
+      }),
     )
     .toBeVisible();
   await page.keyboard.press("Home");
   await page.keyboard.press("ArrowLeft");
   await expect(
-    preview(page).getByRole("heading", { name: "Cầu Bến Gió", exact: true }),
+    preview(page).getByRole("heading", { name: "Chương 7 · Cầu Bến Gió" }),
   ).toBeVisible();
   const manuscript = results(page).getByRole("button", {
     name: "Bản thảo",
@@ -648,7 +654,9 @@ test("R1 volume chapter disclosure shows the first five and reveals the remainin
   await expect(links).toHaveCount(11);
   await links.last().click();
   await expect(
-    preview(page).getByRole("heading", { name: "Chương 26", exact: true }),
+    preview(page).getByRole("heading", {
+      name: "Chương 26 · Chương chưa đặt tên",
+    }),
   ).toBeVisible();
 });
 
@@ -839,7 +847,9 @@ test("P-E13 row 21: the density strip names the story, volumes and viewed chapte
   await expect(density.locator(".density-head")).toHaveText(
     /^\s*Mùa gió chướng\s+Đoạn khớp theo Chương · 20 \/ 21 Chương có khớp · nhiều nhất 14 đoạn\s*$/,
   );
-  await expect(density.locator(".viewed")).toHaveText("Đang xem: Cầu Bến Gió");
+  await expect(density.locator(".viewed")).toHaveText(
+    "Đang xem: Chương 7 · Cầu Bến Gió",
+  );
   const bars = density.locator("[data-chapter]");
   const paint = (bar) =>
     bar.evaluate((node) => {
@@ -856,7 +866,9 @@ test("P-E13 row 21: the density strip names the story, volumes and viewed chapte
   });
   await bars.last().click();
   await page.mouse.move(10, 10);
-  await expect(density.locator(".viewed")).toHaveText("Đang xem: Chương 26");
+  await expect(density.locator(".viewed")).toHaveText(
+    "Đang xem: Chương 26 · Chương chưa đặt tên",
+  );
   // Chọn hồ sơ: không còn Chương đang xem nhưng dải giữ nguyên chiều cao, danh sách không nhảy.
   const { height } = await density.boundingBox();
   await results(page).locator("[data-search-result]").first().click();

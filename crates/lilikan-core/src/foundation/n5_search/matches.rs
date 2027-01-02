@@ -178,20 +178,20 @@ pub(super) fn docs_in_scope(
     let drafts = wants(SearchDocKind::Draft);
     let context = req.scope.context().to_bytes();
     let (sql, volume) = match req.scope {
-        // Nhận cả hai loại thì không cần đếm xem loại nào chiếm đa số.
+        // Nhận cả hai loại thì chỉ còn dàn ý, tư liệu và thân của mô-đun bị loại, để `Docs::resolve` làm.
         SearchScope::Context(_) if chapters && drafts => return Ok(None),
         SearchScope::Doc(_, id) => return Ok(Some(HashSet::from([id]))),
         SearchScope::Context(_) => {
-            // Loại chiếm đa số thì lọc trước hầu như không bớt hàng nào, chỉ thêm việc.
-            let (chapter_docs, loose_docs): (i64, i64) = workspace.query_row(
-                &format!(
-                    "SELECT (SELECT COUNT(*) FROM chapter_docs WHERE context_id = ?1),
-                            (SELECT COUNT(*) {LOOSE_PROSE})"
-                ),
-                [context],
-                |row| Ok((row.get(0)?, row.get(1)?)),
-            )?;
-            if chapters && chapter_docs >= loose_docs || drafts && loose_docs > chapter_docs {
+            // Chương chiếm đa số thì lọc trước hầu như không bớt hàng nào, chỉ thêm việc. So với mọi Doc của
+            // ngữ cảnh để khỏi đọc bảng `docs` chỉ để đếm.
+            if chapters
+                && workspace.query_row(
+                    "SELECT 2 * (SELECT COUNT(*) FROM chapter_docs WHERE context_id = ?1)
+                            >= (SELECT COUNT(*) FROM doc_heads WHERE context_id = ?1)",
+                    [context],
+                    |row| row.get(0),
+                )?
+            {
                 return Ok(None);
             }
             (

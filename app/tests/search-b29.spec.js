@@ -1069,22 +1069,15 @@ test("R2 searches the current independent draft before offering the Library scop
   page,
 }) => {
   await start(page, "library-drafts");
-  await search(page);
   const scope = page.getByRole("combobox", { name: "Trong" });
   const drafts = page.locator("[data-search-result]");
-  await pickScope(page, /^Thư viện ·/);
-  await expect(drafts).toHaveText([/Nháp Thư viện/, /Nháp thứ hai/]);
-  await preview(page)
-    .getByRole("button", { name: "Mở ở đoạn này", exact: true })
-    .click();
-  await expect(page).toHaveURL(
-    new RegExp(`#/studio/${libraryContext}/${docId}$`),
-  );
-  await expect(page.locator(".tiptap")).toBeFocused();
+  await page.goto(`/#/studio/${libraryContext}/${docId}`);
+  await expect(page.locator(".tiptap")).toBeVisible();
   const queryCount = (await calls(page, "search_query")).length;
   const storyCalls = (await calls(page, "lib_story_get")).length;
   const chapterCalls = (await calls(page, "lib_chapter_list")).length;
   await page.getByRole("link", { name: "Tìm kiếm", exact: true }).click();
+  await search(page);
   const currentScope = {
     kind: "doc",
     context_id: libraryContext,
@@ -1110,11 +1103,67 @@ test("R2 searches the current independent draft before offering the Library scop
     kind: "context",
     context_id: libraryContext,
   });
+  // P-U04 ca 7: đã chọn Thư viện thì mở một nháp rồi tìm lại vẫn là Thư viện.
+  await preview(page)
+    .getByRole("button", { name: "Mở ở đoạn này", exact: true })
+    .click();
+  await expect(page).toHaveURL(
+    new RegExp(`#/studio/${libraryContext}/${docId}$`),
+  );
+  await expect(page.locator(".tiptap")).toBeFocused();
+  await page.getByRole("link", { name: "Tìm kiếm", exact: true }).click();
+  await expect(scope).toHaveText(/Thư viện · Bản thảo độc lập/);
+  await expect(drafts).toHaveText([/Nháp Thư viện/, /Nháp thứ hai/]);
   await pickScope(page, /^Nháp$/);
   await expect(drafts).toHaveText([/Nháp Thư viện/]);
   expect((await calls(page, "search_query")).at(-1)?.req.scope).toEqual(
     currentScope,
   );
+});
+
+// P-U04: nháp trong Quyển và nháp rời đứng chung một nhóm, nên nhóm không được mang tên Quyển của nháp đầu tiên.
+test("P-U04 drafts of several places share one group and each says where it lives", async ({
+  page,
+}) => {
+  await page.addInitScript(
+    ({ hit, otherDraftId }) => {
+      const draft = { ...hit, chapter_title: null };
+      window.searchReply = (command) =>
+        command === "search_query"
+          ? Promise.resolve({
+              hits: [
+                { ...draft, source_id: "in-volume", title: "Nháp trong Quyển" },
+                {
+                  ...draft,
+                  source_id: otherDraftId,
+                  title: "",
+                  volume_title: null,
+                },
+              ],
+              counts: {
+                segments: 2,
+                chapters_matched: 0,
+                chapters_in_scope: 40,
+                drafts_matched: 2,
+              },
+            })
+          : undefined;
+    },
+    { hit, otherDraftId },
+  );
+  await start(page);
+  await search(page);
+  const rows = page.locator("[data-search-result]");
+  await expect(rows.locator("strong")).toHaveText([
+    "Nháp trong Quyển",
+    "Bản thảo chưa đặt tên",
+  ]);
+  await expect(rows.locator(".path")).toHaveText([
+    /^\s*Quyển 1\s*$/,
+    /^\s*Nháp\s*$/,
+  ]);
+  const results = page.getByRole("region", { name: "Kết quả tìm" });
+  await expect(results.locator("button.volume")).toHaveText(/^\s*▾\s*Nháp/);
 });
 
 test("R1 finds the active Story, Volume and Chapter beyond the first shelf page", async ({
@@ -1133,11 +1182,11 @@ test("R1 finds the active Story, Volume and Chapter beyond the first shelf page"
     ...Array(24).fill(/^\s*Truyện · Truyện khác/),
     /^\s*Truyện · Truyện thử/,
     /^\s*Quyển · Quyển 1/,
-    /^\s*Chương · Chương 1/,
+    /^\s*Chương 1 · Chương 1/,
     /^\s*Thư viện · Bản thảo độc lập/,
   ]);
   await scope.press("Escape");
-  await pickScope(page, /^Chương ·/);
+  await pickScope(page, /^Chương 1 · Chương 1/);
   await expect
     .poll(() => calls(page, "search_query"))
     .toContainEqual({
@@ -1241,7 +1290,7 @@ async function startVolumes(
       const chapters = titles.flatMap((title, volume) =>
         [0, 1, 2].map((offset) => ({
           doc_id: `10000000-0000-0000-0000-${String(volume * 3 + offset).padStart(12, "0")}`,
-          title: `Chương ${volume * 3 + offset + 1}`,
+          title: "",
           chapter_no: volume * 3 + offset + 1,
           position_no: volume * 3 + offset + 1,
           volume_id: title === null ? null : `volume-${volume}`,
@@ -1381,7 +1430,7 @@ test("P-E13 density strip follows the chapter of the selected segment", async ({
       preview(page).getByRole("heading", { name: `Chương ${chapter}` }),
     ).toBeVisible();
     await expect(density.locator(".viewed")).toHaveText(
-      `Đang xem: Chương ${chapter}`,
+      `Đang xem: Chương ${chapter} · Chương chưa đặt tên`,
     );
     await expect(pressed).toHaveCount(1);
     await expect(strip).toHaveAttribute(
@@ -1397,7 +1446,9 @@ test("P-E13 density strip follows the chapter of the selected segment", async ({
   await results.filter({ hasText: "Chương 5" }).click();
   await strip.focus();
   await page.keyboard.press("ArrowRight");
-  await expect(density.locator(".viewed")).toHaveText("Đang xem: Chương 6");
+  await expect(density.locator(".viewed")).toHaveText(
+    "Đang xem: Chương 6 · Chương chưa đặt tên",
+  );
   await expect(strip).toBeFocused();
 });
 
