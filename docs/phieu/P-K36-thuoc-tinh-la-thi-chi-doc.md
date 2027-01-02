@@ -62,9 +62,9 @@ Chặn ở lõi.
 
 ## Bàn giao
 
-Một phiên. Đã đọc 2/2. Đọc thêm: `extensions.ts`, `link.ts`, `content-schema.json` (thuộc tính nào đang khai), chỗ gọi `readDoc` ở `DocPane.svelte`, `doc-text.ts`, và `BodyEditor.svelte` (ca 5).
+Đã đọc 2/2. Đọc thêm: `extensions.ts`, `link.ts`, `content-schema.json` (thuộc tính nào đang khai), chỗ gọi `readDoc` ở `DocPane.svelte`, `doc-text.ts`, và `BodyEditor.svelte` (ca 5).
 
-**Đã làm:** `readDoc` ở `foreign-content.ts` xem nội dung gốc: thuộc tính khác `null` mà lược đồ không khai, ở nút, dấu hay chính `doc`, thì bài là nội dung lạ. Khóa sửa, câu báo và việc không lưu đi đường có sẵn của P-F07, không thêm chữ. Luật cho thuộc tính mới ghi ở `quy-uoc-ma.md` mục 5.
+**Đã làm:** `readDoc` ở `foreign-content.ts` xem nội dung gốc: thuộc tính khác `null` mà lược đồ không khai, ở nút, dấu hay chính `doc`, thì bài là nội dung lạ. Khóa sửa, câu báo, không lưu: đường có sẵn của P-F07. Luật cho thuộc tính mới ghi ở `quy-uoc-ma.md` mục 5.
 
 **Ca → bộ thử** (`editor-marks.spec.js`, tên bắt đầu `P-K36`)
 
@@ -83,8 +83,8 @@ Một ca giữ luật mới: thuộc tính trong lược đồ có mặc định
 **Chỗ cần biết**
 
 - Danh sách thuộc tính cũ bỏ được (`DROPPABLE`) đang trống: tìm trong lịch sử repo, kho mẫu và mã nhập không thấy bản nào ghi thuộc tính ngoài lược đồ.
-- Ý tưởng hiện nhập bằng ô chữ thường. Ghi chú gắn đoạn còn ở #1946. Ca 5 vì vậy chỉ thử bài Wiki; nơi nào mở `DocEditor` cũng qua `readDoc` nên cùng luật.
-- Bài nhập từ Word, Markdown: mã nhập còn ở #1797, nên ca 4 dùng cây có đúng các nút, dấu, thuộc tính mà nhánh đó ghi ra, không chạy lượt nhập thật.
+- Ý tưởng hiện nhập bằng ô chữ thường. Ghi chú gắn đoạn còn ở #1946. Ca 5 chỉ thử bài Wiki; mọi nơi mở `DocEditor` đều qua `readDoc`.
+- Bài nhập từ Word, Markdown: mã nhập còn ở #1797, nên ca 4 dùng cây có đúng các nút, dấu, thuộc tính mà nhánh đó ghi ra.
 - Không đổi hiển thị nên không có nợ hình.
 
 **Chạm PR khác:** #1922 ở `editor-marks.spec.js` và `quy-uoc-ma.md`, khác đoạn; bên gộp sau lấy main. Dòng mới ở `quy-uoc-ma.md` làm số dòng của `muc-luc-doc-theo-buoc.md` và P-G49 lệch một (chỉ cảnh báo); để TL chạy `--fix`, vì #1922 cũng sửa mục lục đó.
