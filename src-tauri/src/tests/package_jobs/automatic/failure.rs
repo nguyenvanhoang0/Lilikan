@@ -7,7 +7,7 @@ use super::*;
 
 impl Desk {
     /// Đếm sự kiện từ lúc gọi.
-    fn changes(&self) -> Arc<AtomicUsize> {
+    pub(super) fn changes(&self) -> Arc<AtomicUsize> {
         let count = Arc::new(AtomicUsize::new(0));
         let seen = count.clone();
         self.app

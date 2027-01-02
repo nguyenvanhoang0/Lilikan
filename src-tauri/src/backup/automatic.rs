@@ -79,6 +79,8 @@ struct Progress {
     caught_up: bool,
     waiting: VecDeque<(PackageScope, BackupPolicy)>,
     working: bool,
+    /// Lượt gần nhất dừng vì thiếu thư mục kho hay nơi lưu. Lượt chạy được kế tiếp phải báo, dù không có bản mới.
+    paused: bool,
     failures: Vec<Failure>,
     library: LibraryTurn,
     idle: IdleTurn,
@@ -449,6 +451,7 @@ impl AutomaticBackup {
     fn pause(&self, scope: PackageScope, policy: BackupPolicy) {
         let mut progress = lock(&self.0.progress);
         progress.working = false;
+        progress.paused = true;
         if !self.0.cancel.load(Ordering::Acquire)
             && !progress.waiting.iter().any(|(queued, _)| *queued == scope)
         {
@@ -570,8 +573,12 @@ impl AutomaticBackup {
             self.report_failure(started, error);
         }
         let failure_changed = self.settle(scope, destination, result);
-        lock(&self.0.progress).release_claimed(scope, result.is_err());
+        let mut progress = lock(&self.0.progress);
+        progress.release_claimed(scope, result.is_err());
+        let resumed = std::mem::take(&mut progress.paused);
+        drop(progress);
         failure_changed
+            || resumed
             || result
                 .as_ref()
                 .is_ok_and(|outcome| outcome.created || outcome.problems_changed)
