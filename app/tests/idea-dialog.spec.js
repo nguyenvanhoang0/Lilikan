@@ -1,3 +1,4 @@
+// nhóm: ideas
 // Hộp «Ghi ý»: gõ được ngay, lỡ đóng không mất chữ, mở được từ mọi màn (phiếu P-F11, Bảng ca), trên bộ lệnh mẫu.
 import { expect, test } from "@playwright/test";
 
@@ -260,7 +261,7 @@ test("case 6: the key opens the box on every screen, with the story preselected"
     ["#/library", "Thư viện", heading("Thư viện")],
     [`#/story/${id}`, "Truyện chưa đặt tên", heading("Truyện chưa đặt tên")],
     [`#/p/timeline?story=${id}`, "Truyện chưa đặt tên", heading("Timeline")],
-    ["#/p/wiki", "Thư viện", button(page, "+ Tạo hồ sơ")],
+    ["#/library?tab=wiki", "Thư viện", button(page, "+ Tạo hồ sơ")],
     ["#/settings", "Thư viện", heading("Cài đặt")],
     ["#/search", "Thư viện", heading("Tìm kiếm")],
   ];
@@ -344,6 +345,11 @@ test("case 8: with another dialog open the key does nothing", async ({
   page,
 }) => {
   await ideas(page);
+  // Trống lần đầu thì chưa có ⋯, nên ghi một ý trước.
+  await button(page, "Ghi ý").click();
+  await field(page).fill("Một ý");
+  await button(box(page), "Ghi ý").click();
+  await expect(box(page)).toBeHidden();
   await button(page, "Thêm lệnh của Ý tưởng").click();
   await page.getByRole("menuitem", { name: "Quản lý tag" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();

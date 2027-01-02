@@ -1,3 +1,4 @@
+// nhóm: workspace, ideas
 // Đóng cửa sổ, đổi màn khi còn chữ chưa lưu ở màn ngoài Soạn thảo (phiếu P-E60, Bảng ca). Ca 5, 8, 12, 13 ở mức cổng
 // nằm trong `writing-session.test.js`; ca 7 là các ca đóng cửa sổ sẵn có của `story-progress.spec.js`.
 import { expect, test } from "@playwright/test";
@@ -370,9 +371,9 @@ test("P-F28 row 2: the shared close question also stays by default", async ({
   await expect(stay).toBeFocused();
   const [danger, expected] = await dialog.evaluate((el) => {
     const probe = el.appendChild(document.createElement("i"));
-    probe.style.backgroundColor = "var(--color-error)";
+    probe.style.color = "var(--color-error)";
     const colors = [el.querySelector("footer button"), probe].map(
-      (node) => getComputedStyle(node).backgroundColor,
+      (node) => getComputedStyle(node).color,
     );
     probe.remove();
     return colors;

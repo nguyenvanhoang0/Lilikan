@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U01`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U01`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 455–490 | 455–490 | 113 |
-| 2 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 100–140 | 100–140 | 102 |
-| 3 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 250–360 | 250–360 | 212 |
+| 1 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 455–490 | 455–490 | 141 |
+| 2 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 100–140 | 100–140 | 240 |
+| 3 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 250–360 | 250–360 | 226 |
 
 ## Mục tiêu
 

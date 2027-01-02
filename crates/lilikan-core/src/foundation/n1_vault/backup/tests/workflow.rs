@@ -58,23 +58,14 @@ fn c13_dependency_stamp_change_requires_catch_up() {
     let backup = Backup::new(&fixture.vault, fixture.clock.as_ref());
     let initial = publish(&fixture, &request);
     assert_eq!(
-        backup
-            .status(&request, &CodecRegistry::default())
-            .unwrap()
-            .state,
+        backup.status(&request).unwrap().state,
         BackupState::UpToDate
     );
     assert_eq!(publish(&fixture, &request), initial);
 
     stamp.store(8, Ordering::Relaxed);
     assert_eq!(fixture.mark(), 41);
-    assert_eq!(
-        backup
-            .status(&request, &CodecRegistry::default())
-            .unwrap()
-            .state,
-        BackupState::Pending
-    );
+    assert_eq!(backup.status(&request).unwrap().state, BackupState::Pending);
     let next = publish(&fixture, &request);
     assert_ne!(initial.id, next.id);
     assert_eq!(next.commit_seq, 41);
@@ -108,7 +99,7 @@ fn c14_prunes_only_after_new_pointer_can_be_read() {
     let publication = backup.queue.publication(&root);
     let job = Uuid::new_v4();
     let mut saw_six = false;
-    let (new, status) = thread::scope(|threads| {
+    let (new, mut status) = thread::scope(|threads| {
         let (start_read, start) = channel();
         let (reader_started, ready) = channel();
         let backup = &backup;
@@ -119,9 +110,7 @@ fn c14_prunes_only_after_new_pointer_can_be_read() {
             start.recv_timeout(Duration::from_secs(10)).unwrap();
             assert!(publication.try_read().is_err());
             reader_started.send(()).unwrap();
-            Backup::new(vault, clock)
-                .status(req, &CodecRegistry::default())
-                .unwrap()
+            Backup::new(vault, clock).status(req).unwrap()
         });
         let new = backup
             .run_observed(
@@ -155,8 +144,12 @@ fn c14_prunes_only_after_new_pointer_can_be_read() {
     assert!(saw_six);
     assert!(!initial.directory.exists());
     assert_eq!(status.generations.len(), 5);
+    // Lượt hỏi được chạy ngay khi dọn xong, có thể trước lúc biên nhận ghi kết quả kiểm (P-G59).
+    status.generations.last_mut().unwrap().checked = true;
     assert_eq!(status.generations.last(), Some(&new));
     assert_eq!(status.coverage.unwrap().generation_id, new.id);
+    let settled = backup.status(&req).unwrap();
+    assert_eq!(settled.generations.last(), Some(&new));
 }
 
 // Nghiệm thu P-A16 ca 15: hỏng chỉ dấu và gói mới nhất, chọn gói hợp lệ liền trước.
@@ -175,9 +168,7 @@ fn c15_bad_pointer_skips_corrupt_newer_bundle() {
         b"invalid",
     )
     .unwrap();
-    let status = Backup::new(&fixture.vault, fixture.clock.as_ref())
-        .status(&req, &CodecRegistry::default())
-        .unwrap();
+    let status = recover(&fixture.vault, &fixture.clock, &req).unwrap();
     assert_eq!(pointer(&root).id, second.id);
     assert_eq!(status.generations, [first, second]);
     assert!(broken.directory.exists());
@@ -228,12 +219,7 @@ fn c16_serializes_same_and_different_story_jobs() {
                     .unwrap()
             });
             first_started.recv_timeout(Duration::from_secs(5)).unwrap();
-            let status = shared
-                .status(
-                    &manual(&fixture.destination, first),
-                    &CodecRegistry::default(),
-                )
-                .unwrap();
+            let status = shared.status(&manual(&fixture.destination, first)).unwrap();
             assert_eq!(status.state, BackupState::Running);
             let b = scope.spawn(move || publish(fixture, &second_request));
             let deadline = Instant::now() + Duration::from_secs(5);
@@ -348,13 +334,7 @@ fn c18_resume_returns_before_background_catch_up_finishes() {
         policy: BackupPolicy::CatchUp,
         ..manual(&fixture.destination, scope)
     };
-    assert_eq!(
-        backup
-            .status(&req, &CodecRegistry::default())
-            .unwrap()
-            .state,
-        BackupState::Pending
-    );
+    assert_eq!(backup.status(&req).unwrap().state, BackupState::Pending);
     let fixture = &fixture;
     thread::scope(|scope| {
         let req = &req;
@@ -397,13 +377,7 @@ fn c18_resume_returns_before_background_catch_up_finishes() {
         release.send(()).unwrap();
         assert_eq!(worker.join().unwrap().commit_seq, fixture.mark());
     });
-    assert_eq!(
-        backup
-            .status(&req, &CodecRegistry::default())
-            .unwrap()
-            .state,
-        BackupState::UpToDate
-    );
+    assert_eq!(backup.status(&req).unwrap().state, BackupState::UpToDate);
 }
 
 // Nghiệm thu P-A16 N4: Windows đọc cùng thế hệ qua hai dạng chữ của đích dài có dấu.
@@ -428,7 +402,7 @@ fn long_unicode_windows_paths_keep_one_generation() {
     let alias = prefix.join("ĐÍCH CÓ DẤU");
     let req = manual(&alias, scope);
     let status = Backup::new(&fixture.vault, fixture.clock.as_ref())
-        .status(&req, &CodecRegistry::default())
+        .status(&req)
         .unwrap();
     assert_eq!(status.generations, [generation]);
 }
@@ -553,10 +527,7 @@ fn review_r1_b2_managed_corruption_counts_towards_retention() {
     assert_eq!(on_disk, 5);
     assert!(saw_prior_at_prune);
     assert!(!damaged.directory.exists());
-    let verified = backup
-        .status(&req, &CodecRegistry::default())
-        .unwrap()
-        .generations;
+    let verified = backup.status(&req).unwrap().generations;
     assert_eq!(&verified[verified.len() - 2..], &[guard.clone(), newest]);
 }
 
@@ -583,7 +554,7 @@ fn review_r1_b3_running_status_keeps_verified_generation_and_coverage() {
                     Boundary::Capture(Phase::BeforeSnapshot | Phase::AfterAsset)
                         | Boundary::AfterRename
                 ) {
-                    let status = backup.status(&req, &CodecRegistry::default())?;
+                    let status = backup.status(&req)?;
                     assert_eq!(status.state, BackupState::Running);
                     assert_eq!(status.generations.as_slice(), std::slice::from_ref(&prior));
                     let verified = status.coverage.unwrap();
@@ -605,7 +576,7 @@ fn review_r1_b3_running_status_keeps_verified_generation_and_coverage() {
         )
         .unwrap();
     assert_eq!(seen, 5);
-    let status = backup.status(&req, &CodecRegistry::default()).unwrap();
+    let status = backup.status(&req).unwrap();
     assert_eq!(status.coverage.as_ref().unwrap().commit_seq, 41);
     assert_eq!(status.generations, [prior, published]);
     assert_eq!(coverage(&fixture.vault), [40, 41]);
@@ -738,7 +709,7 @@ fn review_r2_b3_cold_running_list_reads_committed_coverage_without_recovery() {
             });
             wait_for_stop.recv_timeout(Duration::from_secs(10)).unwrap();
             let phase = reopened.job_status(job).unwrap().phase;
-            let listing = backup.status(req, &CodecRegistry::default());
+            let listing = backup.status(req);
             let ptr_during_copy = fs::read(root.join("current.json")).unwrap();
             // Cùng khoảng trống công bố, sau khi ghi chỉ dấu nhưng trước khi ghi độ phủ.
             fs::write(
@@ -746,7 +717,7 @@ fn review_r2_b3_cold_running_list_reads_committed_coverage_without_recovery() {
                 serde_json::to_vec(&pending).unwrap(),
             )
             .unwrap();
-            let listing_after_pointer = backup.status(req, &CodecRegistry::default());
+            let listing_after_pointer = backup.status(req);
             fs::write(root.join("current.json"), &saved_pointer).unwrap();
             let observed = (
                 [listing, listing_after_pointer],
@@ -817,11 +788,11 @@ impl Clock for PauseClock {
     }
 }
 
-// Nghiệm thu P-A16 ca 21: đọc lạnh chờ thử lại manifest cũ nhất trước khi dọn.
+// Nghiệm thu P-A16 ca 21: lượt dọn chờ lượt hỏi đang thử lại kê khai của bản cũ nhất.
 #[test]
 fn c21_running_list_keeps_its_generations_until_read_finishes() {
     use crate::common::file_ops::{Fault, with_faults};
-    use std::{collections::BTreeMap, num::NonZeroUsize};
+    use std::num::NonZeroUsize;
 
     let fixture = Fixture::new();
     let req = manual(&fixture.destination, PackageScope::Library);
@@ -835,25 +806,6 @@ fn c21_running_list_keeps_its_generations_until_read_finishes() {
     set_mark(&fixture.vault, 42);
     let oldest = &prior[0].directory;
     let original_pointer = pointer(&root);
-    let open_counts: BTreeMap<_, _> = prior
-        .iter()
-        .map(|generation| {
-            let package =
-                open_package(&generation.package_directory(), &CodecRegistry::default()).unwrap();
-            (
-                generation.directory.clone(),
-                package.manifest.files.len() + 1,
-            )
-        })
-        .collect();
-    // Cùng thứ tự duyệt thư mục với lượt xác thực. Tiêm vào đúng manifest của bản đầu.
-    let before_oldest: usize = root
-        .read_dir()
-        .unwrap()
-        .map(|entry| entry.unwrap().path())
-        .take_while(|path| path != oldest)
-        .filter_map(|path| open_counts.get(&path))
-        .sum();
 
     let Fixture {
         vault,
@@ -907,16 +859,16 @@ fn c21_running_list_keeps_its_generations_until_read_finishes() {
             crate::foundation::n1_vault::jobs::JobPhase::Running
         );
         let reader = threads.spawn(move || {
-            let (result, visits) = with_faults(
+            let (result, _) = with_faults(
+                // Chỉ dấu là tệp đầu, kê khai của bản cũ nhất là tệp kế.
                 &[(
-                    "package.read_file",
-                    NonZeroUsize::new(before_oldest + 1).unwrap(),
+                    "backup.read_file",
+                    NonZeroUsize::new(2).unwrap(),
                     Fault::SharingViolation,
                 )],
-                || Backup::new(vault, &read_clock).status(req, &CodecRegistry::default()),
+                || Backup::new(vault, &read_clock).status(req),
             )
             .unwrap();
-            assert!(visits["package.read_file"] > before_oldest);
             result
         });
         read_stopped.recv_timeout(Duration::from_secs(10)).unwrap();
@@ -945,9 +897,7 @@ fn c21_running_list_keeps_its_generations_until_read_finishes() {
     assert_eq!(covered.commit_seq, 41);
     assert_eq!(covered.generation_id, prior[4].id);
 
-    let after = Backup::new(&reopened, clock.as_ref())
-        .status(&req, &CodecRegistry::default())
-        .unwrap();
+    let after = Backup::new(&reopened, clock.as_ref()).status(&req).unwrap();
     assert_eq!(
         after.generations,
         [&prior[1..], std::slice::from_ref(&published)].concat()

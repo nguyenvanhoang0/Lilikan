@@ -1,5 +1,7 @@
+// nhóm: library, progress, structure, toolset
 // Nghiệm thu P-F18: tab trong trang Truyện. Số ca theo Bảng ca của phiếu.
 import { expect, test } from "@playwright/test";
+import { choices } from "./support/progress-list.js";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 
 const story = "00000000-0000-0000-0000-000000000010";
@@ -51,7 +53,7 @@ async function record(page, link) {
   await button(page, "Ghi lần đăng…").click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: /Chương/ }).click();
-  await page.getByRole("option", { name: /Cầu Bến Gió/ }).click();
+  await choices(page, /Cầu Bến Gió/).click();
   await dialog.getByLabel("Liên kết").fill(link);
   await button(dialog, "Ghi lần đăng").click();
   await expect(button(page, "Hoàn tác")).toBeVisible();
@@ -449,21 +451,23 @@ test("P-F18 · 9 · Truyện tắt Timeline, một Quyển bật riêng thì li�
 });
 
 for (const width of [1100, 1440])
-  test(`P-F18 · hình · hàng tab cao 44 px, không tràn ở ${width} px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto("/" + at("progress"));
-    await shows(page, PROGRESS);
-    for (const name of [CHAPTERS, REVIEW, PROGRESS])
-      expect((await tab(page, name).boundingBox()).height).toBe(44);
-    // Tab con của màn Tiến độ giữ cỡ của nó.
-    expect((await SCREENS[PROGRESS](page).boundingBox()).height).toBeLessThan(
-      44,
-    );
-    expect(
-      await strip(page).evaluate(
-        (node) => node.scrollWidth <= node.clientWidth,
-      ),
-    ).toBe(true);
-  });
+  test(
+    `P-F18 · hình · hàng tab cao 44 px, không tràn ở ${width} px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/" + at("progress"));
+      await shows(page, PROGRESS);
+      for (const name of [CHAPTERS, REVIEW, PROGRESS])
+        expect((await tab(page, name).boundingBox()).height).toBe(44);
+      // Tab con của màn Tiến độ giữ cỡ của nó.
+      expect((await SCREENS[PROGRESS](page).boundingBox()).height).toBeLessThan(
+        44,
+      );
+      expect(
+        await strip(page).evaluate(
+          (node) => node.scrollWidth <= node.clientWidth,
+        ),
+      ).toBe(true);
+    },
+  );

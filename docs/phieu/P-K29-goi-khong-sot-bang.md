@@ -20,7 +20,7 @@
 | 5 | `docs/phat-trien/sqlite/so_chu_so_huu.toml` | dòng 1–40 | 1–40 | 142 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 141–178 | 141–178 | 99 |
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 475–484 | 475–484 | 58 |
-| 8 | `crates/lilikan-core/src/modules/m10_tr/codec.rs` | dòng 436–474 | 436–474 | 88 |
+| 8 | `crates/lilikan-core/src/modules/m10_tr/codec.rs` | dòng 436–474 | 436–474 | 102 |
 
 ## Mục tiêu
 

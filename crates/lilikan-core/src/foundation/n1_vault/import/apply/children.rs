@@ -123,6 +123,11 @@ impl ParentEffects {
         }
     }
 
+    /// Việc này đã tạo cha ở kho, kể cả ở lượt bị ngắt trước đó.
+    pub(super) fn is_new(&self, parent: Parent) -> bool {
+        self.0.get(&parent).is_some_and(|effect| effect.created)
+    }
+
     pub(super) fn grouped_unresolved(&self, parent: Parent) -> impl Iterator<Item = &str> {
         self.0
             .get(&parent)
@@ -156,6 +161,14 @@ impl ChildResults {
             child.result = "keep_local".to_owned();
             child.target = None;
         }
+    }
+
+    /// Bản ghi con này không được nạp và kho giữ như cũ.
+    pub(super) fn is_kept(&self, parent: Parent, module: &str, id: Uuid) -> bool {
+        let children = self.0.get(&parent).into_iter().flatten();
+        children
+            .filter(|child| child.module == module && child.id == id)
+            .any(|child| child.result == "keep_local")
     }
 
     pub(super) fn is_empty(&self) -> bool {

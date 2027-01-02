@@ -364,7 +364,9 @@ fn local_values_follow_catalog_and_invalid_input_never_writes() {
     );
 }
 
+mod active_gap;
 mod archived_scope;
+mod journal_scopes;
 mod kits;
 mod new_story;
 mod scope_set;

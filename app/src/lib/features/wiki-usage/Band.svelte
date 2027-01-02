@@ -29,7 +29,7 @@
 
 <style>
   .band {
-    --band-color: var(--color-warm);
+    --band-color: var(--color-warning);
     display: flex;
     align-items: center;
     gap: var(--space-3);
@@ -37,7 +37,7 @@
     border: var(--border-width) solid
       color-mix(in srgb, var(--band-color) 30%, transparent);
     border-radius: var(--radius-control);
-    background: color-mix(in srgb, var(--color-warm) 10%, var(--color-paper));
+    background: var(--color-warning-bg);
     color: var(--color-text);
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);

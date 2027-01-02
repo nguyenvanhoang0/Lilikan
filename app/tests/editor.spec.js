@@ -1,3 +1,4 @@
+// nhóm: editor
 import { expect, test } from "@playwright/test";
 import { scrollPageTo } from "./support/page-scroll.js";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
@@ -1775,36 +1776,39 @@ test("P-B25 R1 leaves the selection when a copied separator has no plain content
 });
 
 for (const width of [760, 1200]) {
-  test(`P-B25 R1 fits a pasted scene break between paragraphs at ${width}px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 950 });
-    const area = await mountEditorComponent(page, STARTING_DOC);
-    await area.click();
-    await page.keyboard.press("ControlOrMeta+a");
-    await paste(page, { "text/html": "<p>Trước</p><hr><p>Sau</p>" });
-    expect(types(await getContent(page))).toEqual([
-      "paragraph",
-      "sceneBreak",
-      "paragraph",
-    ]);
-    const geometry = await area.evaluate((element) => {
-      const [before, separator, after] = element.children;
-      const bounds = element.getBoundingClientRect();
-      const line = separator.getBoundingClientRect();
-      return {
-        centerOffset: (line.left + line.right - bounds.left - bounds.right) / 2,
-        alignment: getComputedStyle(separator, "::after").textAlign,
-        beforeGap: line.top - before.getBoundingClientRect().bottom,
-        afterGap: after.getBoundingClientRect().top - line.bottom,
-      };
-    });
-    expect(geometry.centerOffset).toBeCloseTo(0);
-    expect(geometry.alignment).toBe("center");
-    // 14 px mỗi phía theo T1 (phiếu P-E17).
-    expect(geometry.beforeGap).toBeCloseTo(14);
-    expect(geometry.afterGap).toBeCloseTo(14);
-  });
+  test(
+    `P-B25 R1 fits a pasted scene break between paragraphs at ${width}px`,
+    { tag: width === 760 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 950 });
+      const area = await mountEditorComponent(page, STARTING_DOC);
+      await area.click();
+      await page.keyboard.press("ControlOrMeta+a");
+      await paste(page, { "text/html": "<p>Trước</p><hr><p>Sau</p>" });
+      expect(types(await getContent(page))).toEqual([
+        "paragraph",
+        "sceneBreak",
+        "paragraph",
+      ]);
+      const geometry = await area.evaluate((element) => {
+        const [before, separator, after] = element.children;
+        const bounds = element.getBoundingClientRect();
+        const line = separator.getBoundingClientRect();
+        return {
+          centerOffset:
+            (line.left + line.right - bounds.left - bounds.right) / 2,
+          alignment: getComputedStyle(separator, "::after").textAlign,
+          beforeGap: line.top - before.getBoundingClientRect().bottom,
+          afterGap: after.getBoundingClientRect().top - line.bottom,
+        };
+      });
+      expect(geometry.centerOffset).toBeCloseTo(0);
+      expect(geometry.alignment).toBe("center");
+      // 14 px mỗi phía theo T1 (phiếu P-E17).
+      expect(geometry.beforeGap).toBeCloseTo(14);
+      expect(geometry.afterGap).toBeCloseTo(14);
+    },
+  );
 }
 
 for (const denied of [false, true]) {
@@ -2665,45 +2669,47 @@ test("P-B74 match case is a checkable menu item and Alt+C", async ({
 });
 
 for (const width of [1280, 480]) {
-  test(`P-B74 the bar keeps its sizes, stays inside and never covers the match at ${width}px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 600 });
-    const lines = Array.from({ length: 60 }, (_, index) =>
-      block(`p${index}`, index % 20 === 0 ? "Ông Sáu" : "Gió chướng về."),
-    );
-    await openChapter(page, docOf(...lines));
-    await page.keyboard.press("Control+h");
-    await findInput(page).fill("ông sáu");
-    const box = async (locator) => await locator.boundingBox();
-    expect((await box(findInput(page))).width).toBe(240);
-    expect((await box(replaceInput(page))).width).toBe(192);
-    for (let step = 0; step < 4; step += 1) {
-      const frame = await box(bar(page));
-      const hit = await box(page.locator(".find-current"));
-      expect(frame.y).toBeGreaterThanOrEqual(0);
-      expect(hit.y).toBeGreaterThanOrEqual(frame.y + frame.height);
-      expect(hit.y + hit.height).toBeLessThanOrEqual(600);
-      await page.keyboard.press("Enter");
-    }
-    const frame = await box(bar(page));
-    const parts = await bar(page)
-      .locator("input, button, [role=status]")
-      .evaluateAll((nodes) =>
-        nodes.map((node) => node.getBoundingClientRect().toJSON()),
+  test(
+    `P-B74 the bar keeps its sizes, stays inside and never covers the match at ${width}px`,
+    { tag: width === 480 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 600 });
+      const lines = Array.from({ length: 60 }, (_, index) =>
+        block(`p${index}`, index % 20 === 0 ? "Ông Sáu" : "Gió chướng về."),
       );
-    for (const [index, part] of parts.entries()) {
-      expect(part.left).toBeGreaterThanOrEqual(frame.x);
-      expect(part.right).toBeLessThanOrEqual(frame.x + frame.width);
-      for (const other of parts.slice(index + 1))
-        expect(
-          part.right <= other.left ||
-            other.right <= part.left ||
-            part.bottom <= other.top ||
-            other.bottom <= part.top,
-        ).toBe(true);
-    }
-  });
+      await openChapter(page, docOf(...lines));
+      await page.keyboard.press("Control+h");
+      await findInput(page).fill("ông sáu");
+      const box = async (locator) => await locator.boundingBox();
+      expect((await box(findInput(page))).width).toBe(240);
+      expect((await box(replaceInput(page))).width).toBe(192);
+      for (let step = 0; step < 4; step += 1) {
+        const frame = await box(bar(page));
+        const hit = await box(page.locator(".find-current"));
+        expect(frame.y).toBeGreaterThanOrEqual(0);
+        expect(hit.y).toBeGreaterThanOrEqual(frame.y + frame.height);
+        expect(hit.y + hit.height).toBeLessThanOrEqual(600);
+        await page.keyboard.press("Enter");
+      }
+      const frame = await box(bar(page));
+      const parts = await bar(page)
+        .locator("input, button, [role=status]")
+        .evaluateAll((nodes) =>
+          nodes.map((node) => node.getBoundingClientRect().toJSON()),
+        );
+      for (const [index, part] of parts.entries()) {
+        expect(part.left).toBeGreaterThanOrEqual(frame.x);
+        expect(part.right).toBeLessThanOrEqual(frame.x + frame.width);
+        for (const other of parts.slice(index + 1))
+          expect(
+            part.right <= other.left ||
+              other.right <= part.left ||
+              part.bottom <= other.top ||
+              other.bottom <= part.top,
+          ).toBe(true);
+      }
+    },
+  );
 }
 
 // Phiếu P-B75: thanh định dạng trên màn Soạn thảo thật với bộ lệnh mẫu.
@@ -3320,67 +3326,69 @@ test("P-B75 a command waiting for the IME is dropped when the area locks", async
 });
 
 for (const width of [760, 1100, 1440]) {
-  test(`P-B75 the bar is one row of 40 px buttons above the first line at ${width}px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 700 });
-    const lines = Array.from({ length: 60 }, (_, index) =>
-      block(`p${index}`, "Gió chướng về."),
-    );
-    await openChapter(page, docOf(...lines));
-    await scrollPageTo(page, 0);
-    const boxes = await formatBar(page)
-      .locator("button:visible")
-      .evaluateAll((nodes) =>
-        nodes.map((node) => node.getBoundingClientRect().toJSON()),
+  test(
+    `P-B75 the bar is one row of 40 px buttons above the first line at ${width}px`,
+    { tag: width === 760 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 700 });
+      const lines = Array.from({ length: 60 }, (_, index) =>
+        block(`p${index}`, "Gió chướng về."),
       );
-    expect(boxes).toHaveLength(8);
-    const frame = await formatBar(page).boundingBox();
-    for (const [index, box] of boxes.entries()) {
-      expect(box.height).toBeGreaterThanOrEqual(40);
-      expect(box.width).toBeGreaterThanOrEqual(40);
-      expect(box.top).toBe(boxes[0].top);
-      expect(box.right).toBeLessThanOrEqual(frame.x + frame.width);
-      if (index > 0)
-        expect(box.left).toBeGreaterThanOrEqual(boxes[index - 1].right);
-    }
-    const first = await writing(page).locator("p").first().boundingBox();
-    expect(first.y).toBeGreaterThanOrEqual(frame.y + frame.height);
-    // Cuộn xa thì thanh dính dưới dải khung, và con trỏ được cuộn tới không nằm dưới thanh.
-    const reveal = async (at) => {
-      await select(page, at);
-      await writing(page).evaluate((dom) =>
-        dom.editor.commands.scrollIntoView(),
+      await openChapter(page, docOf(...lines));
+      await scrollPageTo(page, 0);
+      const boxes = await formatBar(page)
+        .locator("button:visible")
+        .evaluateAll((nodes) =>
+          nodes.map((node) => node.getBoundingClientRect().toJSON()),
+        );
+      expect(boxes).toHaveLength(8);
+      const frame = await formatBar(page).boundingBox();
+      for (const [index, box] of boxes.entries()) {
+        expect(box.height).toBeGreaterThanOrEqual(40);
+        expect(box.width).toBeGreaterThanOrEqual(40);
+        expect(box.top).toBe(boxes[0].top);
+        expect(box.right).toBeLessThanOrEqual(frame.x + frame.width);
+        if (index > 0)
+          expect(box.left).toBeGreaterThanOrEqual(boxes[index - 1].right);
+      }
+      const first = await writing(page).locator("p").first().boundingBox();
+      expect(first.y).toBeGreaterThanOrEqual(frame.y + frame.height);
+      // Cuộn xa thì thanh dính dưới dải khung, và con trỏ được cuộn tới không nằm dưới thanh.
+      const reveal = async (at) => {
+        await select(page, at);
+        await writing(page).evaluate((dom) =>
+          dom.editor.commands.scrollIntoView(),
+        );
+      };
+      await reveal(900);
+      await reveal(500);
+      const stuck = await formatBar(page).boundingBox();
+      // Bài cuộn trong khung còn thanh đứng trên mọi khung (P-B95, Quyết định TL 25/12 và 28/12), kể cả khi cuộn tới
+      // cuối bài.
+      const scroller = page.locator("[data-frame-body]");
+      const edge = await scroller.boundingBox();
+      expect(stuck).toEqual(frame);
+      expect(stuck.y + stuck.height).toBe(edge.y);
+      const caret = await writing(page).evaluate(
+        (dom) => dom.editor.view.coordsAtPos(500).top,
       );
-    };
-    await reveal(900);
-    await reveal(500);
-    const stuck = await formatBar(page).boundingBox();
-    // Bài cuộn trong khung còn thanh đứng trên mọi khung (P-B95, Quyết định TL 25/12 và 28/12), kể cả khi cuộn tới
-    // cuối bài.
-    const scroller = page.locator("[data-frame-body]");
-    const edge = await scroller.boundingBox();
-    expect(stuck).toEqual(frame);
-    expect(stuck.y + stuck.height).toBe(edge.y);
-    const caret = await writing(page).evaluate(
-      (dom) => dom.editor.view.coordsAtPos(500).top,
-    );
-    expect(caret).toBeGreaterThanOrEqual(stuck.y + stuck.height);
-    await scroller.evaluate((body) => {
-      body.scrollTop = body.scrollHeight;
-    });
-    expect(await scroller.evaluate((body) => body.scrollTop)).toBeGreaterThan(
-      0,
-    );
-    expect(await formatBar(page).boundingBox()).toEqual(stuck);
-    await expect(formatBar(page)).toBeInViewport({ ratio: 1 });
-    await tool(page, "Chèn").click();
-    for (const cell of await page.getByRole("menuitem").all()) {
-      const box = await cell.boundingBox();
-      expect(box.height).toBeGreaterThanOrEqual(40);
-      expect(box.width).toBeGreaterThanOrEqual(40);
-    }
-  });
+      expect(caret).toBeGreaterThanOrEqual(stuck.y + stuck.height);
+      await scroller.evaluate((body) => {
+        body.scrollTop = body.scrollHeight;
+      });
+      expect(await scroller.evaluate((body) => body.scrollTop)).toBeGreaterThan(
+        0,
+      );
+      expect(await formatBar(page).boundingBox()).toEqual(stuck);
+      await expect(formatBar(page)).toBeInViewport({ ratio: 1 });
+      await tool(page, "Chèn").click();
+      for (const cell of await page.getByRole("menuitem").all()) {
+        const box = await cell.boundingBox();
+        expect(box.height).toBeGreaterThanOrEqual(40);
+        expect(box.width).toBeGreaterThanOrEqual(40);
+      }
+    },
+  );
 }
 
 test("P-B75 a 360 px container keeps one row and the last buttons work from ⋯ by keyboard", async ({
@@ -3448,64 +3456,66 @@ test("P-B75 a 360 px container keeps one row and the last buttons work from ⋯ 
 });
 
 for (const theme of ["sys", "giay_am", "nga", "dong_co", "dark"]) {
-  test(`P-B75 the bar and its menus keep readable colors in ${theme}`, async ({
-    page,
-  }) => {
-    await openChapter(page, THREE);
-    await page.evaluate((name) => {
-      document.documentElement.dataset.chuDe = name;
-    }, theme);
-    await select(page, 1, 4);
-    await tool(page, "Đậm").click();
-    await expect(tool(page, "Đậm")).toHaveAttribute("aria-pressed", "true");
-    await tool(page, "Chèn").click();
-    await page.mouse.move(0, 0);
-    const ratios = await page.evaluate(() => {
-      const context = document.createElement("canvas").getContext("2d");
-      const rgb = (layers) => {
-        context.clearRect(0, 0, 1, 1);
-        for (const color of layers) {
-          context.fillStyle = color;
-          context.fillRect(0, 0, 1, 1);
-        }
-        return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
-      };
-      const luminance = (color) => {
-        const [r, g, b] = color.map((part) => {
-          const value = part / 255;
-          return value <= 0.04045
-            ? value / 12.92
-            : ((value + 0.055) / 1.055) ** 2.4;
+  test(
+    `P-B75 the bar and its menus keep readable colors in ${theme}`,
+    { tag: theme === "sys" ? [] : "@lap" },
+    async ({ page }) => {
+      await openChapter(page, THREE);
+      await page.evaluate((name) => {
+        document.documentElement.dataset.chuDe = name;
+      }, theme);
+      await select(page, 1, 4);
+      await tool(page, "Đậm").click();
+      await expect(tool(page, "Đậm")).toHaveAttribute("aria-pressed", "true");
+      await tool(page, "Chèn").click();
+      await page.mouse.move(0, 0);
+      const ratios = await page.evaluate(() => {
+        const context = document.createElement("canvas").getContext("2d");
+        const rgb = (layers) => {
+          context.clearRect(0, 0, 1, 1);
+          for (const color of layers) {
+            context.fillStyle = color;
+            context.fillRect(0, 0, 1, 1);
+          }
+          return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
+        };
+        const luminance = (color) => {
+          const [r, g, b] = color.map((part) => {
+            const value = part / 255;
+            return value <= 0.04045
+              ? value / 12.92
+              : ((value + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const selectors = [
+          '[data-slot="undo"]',
+          '[data-slot="style"]',
+          '[data-slot="style"] .caret',
+          '[data-slot="bold"]',
+          '[data-slot="insert"]',
+          '[data-slot="search"]',
+          '[role="menu"] .label',
+          '[role="menu"] .heading',
+          '[role="menu"] .symbols .glyph',
+        ];
+        return selectors.map((selector) => {
+          const node = document.querySelector(selector);
+          const layers = [];
+          for (let at = node; at; at = at.parentElement)
+            layers.unshift(getComputedStyle(at).backgroundColor);
+          const back = rgb(layers);
+          const front = rgb([...layers, getComputedStyle(node).color]);
+          const [light, dark] = [luminance(back), luminance(front)].sort(
+            (a, b) => b - a,
+          );
+          return [selector, (light + 0.05) / (dark + 0.05)];
         });
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-      };
-      const selectors = [
-        '[data-slot="undo"]',
-        '[data-slot="style"]',
-        '[data-slot="style"] .caret',
-        '[data-slot="bold"]',
-        '[data-slot="insert"]',
-        '[data-slot="search"]',
-        '[role="menu"] .label',
-        '[role="menu"] .heading',
-        '[role="menu"] .symbols .glyph',
-      ];
-      return selectors.map((selector) => {
-        const node = document.querySelector(selector);
-        const layers = [];
-        for (let at = node; at; at = at.parentElement)
-          layers.unshift(getComputedStyle(at).backgroundColor);
-        const back = rgb(layers);
-        const front = rgb([...layers, getComputedStyle(node).color]);
-        const [light, dark] = [luminance(back), luminance(front)].sort(
-          (a, b) => b - a,
-        );
-        return [selector, (light + 0.05) / (dark + 0.05)];
       });
-    });
-    for (const [selector, ratio] of ratios)
-      expect(ratio, selector).toBeGreaterThanOrEqual(4.5);
-  });
+      for (const [selector, ratio] of ratios)
+        expect(ratio, selector).toBeGreaterThanOrEqual(4.5);
+    },
+  );
 }
 
 // Phiếu P-E17: hình của đoạn thường và dấu phân cảnh trên màn Soạn thảo thật (sổ nợ hình, dòng 35 và 36).

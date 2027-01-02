@@ -15,12 +15,14 @@ export const VAULT_KINDS = [
   "prop_proposition",
 ] as const satisfies readonly ItemKind[];
 
-// Tính năng phải bật thì mới hiện loại này.
-export const KIND_FEATURES: Partial<Record<ItemKind, string>> = {
-  wiki_profile: "wiki.prof",
-  tl_scene: "tl.lin",
-  idea: "idea.quick",
-  prop_proposition: "wiki.prop",
+// Công cụ của loại: tính năng lõi đòi bật mới khôi phục được, và dòng của nó ở Bộ công cụ.
+export const KIND_TOOLS: Partial<
+  Record<ItemKind, { readonly feature: string; readonly module: string }>
+> = {
+  wiki_profile: { feature: "wiki.prof", module: "m02_wiki" },
+  tl_scene: { feature: "tl.lin", module: "m04_tl" },
+  idea: { feature: "idea.quick", module: "m01_idea" },
+  prop_proposition: { feature: "wiki.prop", module: "m06_prop" },
 };
 
 export interface VaultRow extends ArchiveRow {

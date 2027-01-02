@@ -239,7 +239,7 @@ Một Doc có một vị trí chính trong mỗi nhánh, và có thể xuất hi
 | **Liên kết trích dẫn** | Tham chiếu toàn Doc mặc định mở bản chính hiện tại. Tác giả có thể ghim một mốc. Trích nguyên văn ghim revision và vùng. Cảnh mở theo ID, trích nguyên văn từ phần có neo. Kiểm lại mốc và quyền trước khi hiện. Nguồn thiếu hoặc mơ hồ có lối gắn lại |
 | **Tạo chương từ bản thảo** | Chọn Truyện hoặc Quyển, tạo Chapter và liên hệ với cùng Doc. Cập nhật vị trí chính, giữ lịch sử và đích Viết tiếp hợp lệ. Thử lại theo mã lệnh dùng kết quả đã ghi |
 
-Nhóm Dời/Cắt, Sao chép và Trích dẫn dùng chung lệnh từ các trang. Hoàn tác dời áp vị trí trước. Hoàn tác sao xem trước khi bản mới đã sửa hoặc được tham chiếu. Hoàn tác trích dẫn gỡ liên kết và lý do giữ mốc tương ứng. Dời chương trong nền theo từng mục. Dời nhóm liền hoặc rời trong cùng Truyện/nhánh theo §05.3 khi tính năng được giao.
+Nhóm Dời/Cắt, Sao chép và Trích dẫn dùng chung lệnh từ các trang. Hoàn tác dời áp vị trí trước. Hoàn tác sao bỏ hẳn bản mới khi nó còn y như lúc tạo; đã sửa, đổi tên, dời hoặc được tham chiếu thì từ chối kèm lý do, bản mới còn nguyên. Hoàn tác trích dẫn gỡ liên kết và lý do giữ mốc tương ứng. Dời chương trong nền theo từng mục. Dời nhóm liền hoặc rời trong cùng Truyện/nhánh theo §05.3 khi tính năng được giao.
 
 **Xóa, lưu trữ Quyển và đánh số (02/12).** Xóa Quyển chỉ bỏ nhóm: Quyển trống xóa ngay; Quyển có nội dung đưa mọi thứ về cấp Truyện, giữ ID, dữ liệu, liên kết, Chương hiện đúng chỗ cũ thành Chương ngoài Quyển, mốc gọi theo biên Quyển đổi thành biên Chương. Bỏ hẳn một Quyển dùng **Lưu trữ cả Quyển**: rời mạch truyện, giữ khóa thứ tự để khôi phục đúng chỗ, dữ kiện phía sau dựa vào Quyển vào Cần đối chiếu. Số Chương đánh theo cấp Truyện, theo thứ tự kể; mỗi loại Chương (Ngoại truyện, Bách khoa, Ảnh minh họa…) chọn tính hay không tính vào thứ tự kể và số theo dãy chính, dãy riêng hoặc không số. Chương đã đăng giữ số đã đăng. Chi tiết ở [đặc tả 02/12 §3](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#quyen-va-danh-so).
 
@@ -1103,7 +1103,7 @@ Báo cáo doanh thu, phản hồi và chỉ số độc giả thuộc nhu cầu 
 
 | Vị trí | Hiển thị đề xuất |
 |---|---|
-| **Trang Thư viện · cơ bản** | **Viết tiếp** ở trên cùng. Hiện tên truyện/bản thảo, chương hoặc vị trí gần nhất và một ghi chú dở dang nếu tác giả đã ghim. Dưới đó có thể hiện một mục tiêu hoặc cột mốc do tác giả chọn |
+| **Trang Thư viện · cơ bản** | **Viết tiếp** ở trên cùng. Hiện tên truyện/bản thảo, chương hoặc vị trí gần nhất và ghi chú mới nhất ở một phiên có sửa bài đó, không cần ghim; bấm thì tới phiên, ẩn được (phiếu P-F49). Dưới đó có thể hiện một mục tiêu hoặc cột mốc do tác giả chọn |
 | **Chi tiết truyện · cơ bản** | Trạng thái tác phẩm do tác giả đặt, chương đang làm và lối xem tiến độ. Khi chương có trạng thái, hiện riêng **Xong nháp**, **Đã biên tập**, **Sẵn sàng đăng**, **Đã đăng** |
 | **Thư viện nâng cao** | Một thẻ tóm tắt tùy chọn, ví dụ **3 phiên · 95 phút trong 7 ngày** hoặc **Đã biên tập 2/4 chương tuần này**. Bấm mở Hành trình viết với đúng phạm vi và kỳ xem |
 | **Chi tiết truyện đăng kỳ** · khi bật [Tiến độ và đăng kỳ](#mo-dun-tien-do) | Nếu tác giả theo dõi, hiện **chương sẵn sàng chưa đăng**, đích đăng và lịch gần nhất. Trạng thái đăng theo nền tảng nếu cùng một chương được đăng nhiều nơi |

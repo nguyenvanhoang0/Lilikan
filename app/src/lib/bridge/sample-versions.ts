@@ -178,6 +178,24 @@ export function versionTip(doc: VersionedDoc, versionId: string | null) {
   };
 }
 
+// Mốc mới nhất của bản chính, nơi nhãn tiến độ gắn vào, theo luật của `latest.rs` ở lõi: bản vừa tạo, chưa viết gì
+// thì lấy mốc mà nó tách ra.
+export function latestMainSave(
+  doc: VersionedDoc,
+): { revision_id: string; saved_utc_ms: number | null } | undefined {
+  const { list } = bookOf(doc);
+  const saveOf = (id?: string | null) =>
+    list.revisions.find((item) => item.revision_id === id);
+  let save = saveOf(versionOf(list, list.main_version_id)?.tip_revision_id);
+  while (save && !save.is_content_write)
+    save = saveOf(versionOf(list, save.version_id)?.source_revision_id);
+  if (!save) return undefined;
+  const { revision_id, saved_utc_ms } = save;
+  return revision_id === doc.revision_id
+    ? { revision_id, saved_utc_ms: doc.updated_utc_ms ?? null }
+    : { revision_id, saved_utc_ms };
+}
+
 // Lưu lên đầu của một phiên bản; có chữ mới thì đầu làm việc chuyển theo, không thì mọi đầu đứng yên.
 export function saveVersion(
   doc: VersionedDoc,

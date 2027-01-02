@@ -4,8 +4,13 @@
 import {
   pubStoryProgressGet,
   pubTargetCreate,
+  pubTargetDefaultSet,
+  pubTargetRename,
   pubRecordAdd,
+  pubRecordAddMany,
   pubRecordBind,
+  pubRecordUpdate,
+  pubRecordVoid,
   pubReadinessConfirm,
   pubReadinessRevoke,
   libProgressRevoke,
@@ -43,6 +48,10 @@ import {
   jourGoalPausedSet,
   jourSessionList,
   jourNoteList,
+  jourNoteLatestGet,
+  jourNoteAdd,
+  jourNoteEdit,
+  jourNoteDelete,
   jourOutputGet,
   jourMilestoneList,
   jourMilestoneCreate,
@@ -125,10 +134,12 @@ import {
   propTurnRemove,
   propTurnRestore,
   tlNarrativeList,
+  tlLastScenes,
   tlSceneCreate,
   tlSceneCreateFromText,
   tlSceneUpdate,
   tlSceneMove,
+  tlScenesMove,
   tlSceneArchive,
   tlSceneRestore,
   tlArcSave,
@@ -144,6 +155,7 @@ import {
   trTermSave,
   trTermStatusSet,
   wikiProfileFind,
+  wikiProfileSearch,
   wikiCitationList,
   wikiProfileGet,
   wikiProfileList,
@@ -177,6 +189,8 @@ import {
   wikiProfileTakeOverUndo,
   wikiProfileCreate,
   wikiProfileRename,
+  wikiProfileRenamePreview,
+  wikiProfileRenameUndo,
   wikiProfileTypesSet,
   wikiProfileTagSet,
   wikiAliasAdd,
@@ -227,8 +241,13 @@ export function newOpId(): OpId {
 export interface WritingCommands {
   readonly pubStoryProgressGet: typeof pubStoryProgressGet;
   readonly pubTargetCreate: typeof pubTargetCreate;
+  readonly pubTargetDefaultSet: typeof pubTargetDefaultSet;
+  readonly pubTargetRename: typeof pubTargetRename;
   readonly pubRecordAdd: typeof pubRecordAdd;
+  readonly pubRecordAddMany: typeof pubRecordAddMany;
   readonly pubRecordBind: typeof pubRecordBind;
+  readonly pubRecordUpdate: typeof pubRecordUpdate;
+  readonly pubRecordVoid: typeof pubRecordVoid;
   readonly pubReadinessConfirm: typeof pubReadinessConfirm;
   readonly pubReadinessRevoke: typeof pubReadinessRevoke;
   readonly libProgressRevoke: typeof libProgressRevoke;
@@ -263,6 +282,8 @@ export interface WritingCommands {
   readonly wikiProfileTakeOverUndo: typeof wikiProfileTakeOverUndo;
   readonly wikiProfileCreate: typeof wikiProfileCreate;
   readonly wikiProfileRename: typeof wikiProfileRename;
+  readonly wikiProfileRenamePreview: typeof wikiProfileRenamePreview;
+  readonly wikiProfileRenameUndo: typeof wikiProfileRenameUndo;
   readonly wikiProfileTypesSet: typeof wikiProfileTypesSet;
   readonly wikiProfileTagSet: typeof wikiProfileTagSet;
   readonly wikiAliasAdd: typeof wikiAliasAdd;
@@ -340,10 +361,12 @@ export interface WritingCommands {
   readonly propTurnRemove: typeof propTurnRemove;
   readonly propTurnRestore: typeof propTurnRestore;
   readonly tlNarrativeList: typeof tlNarrativeList;
+  readonly tlLastScenes: typeof tlLastScenes;
   readonly tlSceneCreate: typeof tlSceneCreate;
   readonly tlSceneCreateFromText: typeof tlSceneCreateFromText;
   readonly tlSceneUpdate: typeof tlSceneUpdate;
   readonly tlSceneMove: typeof tlSceneMove;
+  readonly tlScenesMove: typeof tlScenesMove;
   readonly tlSceneArchive: typeof tlSceneArchive;
   readonly tlSceneRestore: typeof tlSceneRestore;
   readonly tlArcSave: typeof tlArcSave;
@@ -359,6 +382,7 @@ export interface WritingCommands {
   readonly trTermSave: typeof trTermSave;
   readonly trTermStatusSet: typeof trTermStatusSet;
   readonly wikiProfileFind: typeof wikiProfileFind;
+  readonly wikiProfileSearch: typeof wikiProfileSearch;
   readonly libShelfList: typeof libShelfList;
   readonly libReviewList: typeof libReviewList;
   readonly libReviewResolve: typeof libReviewResolve;
@@ -387,6 +411,10 @@ export interface WritingCommands {
   readonly jourGoalPausedSet: typeof jourGoalPausedSet;
   readonly jourSessionList: typeof jourSessionList;
   readonly jourNoteList: typeof jourNoteList;
+  readonly jourNoteLatestGet: typeof jourNoteLatestGet;
+  readonly jourNoteAdd: typeof jourNoteAdd;
+  readonly jourNoteEdit: typeof jourNoteEdit;
+  readonly jourNoteDelete: typeof jourNoteDelete;
   readonly jourOutputGet: typeof jourOutputGet;
   readonly jourMilestoneList: typeof jourMilestoneList;
   readonly jourMilestoneCreate: typeof jourMilestoneCreate;
@@ -473,6 +501,8 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   wikiProfileTakeOverUndo,
   wikiProfileCreate,
   wikiProfileRename,
+  wikiProfileRenamePreview,
+  wikiProfileRenameUndo,
   wikiProfileTypesSet,
   wikiProfileTagSet,
   wikiAliasAdd,
@@ -550,10 +580,12 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   propTurnRemove,
   propTurnRestore,
   tlNarrativeList,
+  tlLastScenes,
   tlSceneCreate,
   tlSceneCreateFromText,
   tlSceneUpdate,
   tlSceneMove,
+  tlScenesMove,
   tlSceneArchive,
   tlSceneRestore,
   tlArcSave,
@@ -569,6 +601,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   trTermSave,
   trTermStatusSet,
   wikiProfileFind,
+  wikiProfileSearch,
   libShelfList,
   libReviewList,
   libReviewResolve,
@@ -597,6 +630,10 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   jourGoalPausedSet,
   jourSessionList,
   jourNoteList,
+  jourNoteLatestGet,
+  jourNoteAdd,
+  jourNoteEdit,
+  jourNoteDelete,
   jourOutputGet,
   jourMilestoneList,
   jourMilestoneCreate,
@@ -642,8 +679,13 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   cfgIncidentGet,
   pubStoryProgressGet,
   pubTargetCreate,
+  pubTargetDefaultSet,
+  pubTargetRename,
   pubRecordAdd,
+  pubRecordAddMany,
   pubRecordBind,
+  pubRecordUpdate,
+  pubRecordVoid,
   pubReadinessConfirm,
   pubReadinessRevoke,
   libProgressRevoke,

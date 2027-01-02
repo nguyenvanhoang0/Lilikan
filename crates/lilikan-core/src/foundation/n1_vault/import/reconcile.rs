@@ -11,6 +11,7 @@ use super::{
     ImportComparison, ImportDecision,
     parents::{self, Parent},
     records::{CompareRows, Match, is_config_kind, require_uuid, text, unreadable, uuid},
+    reference_revision,
 };
 use crate::{
     common::{
@@ -80,7 +81,10 @@ pub(super) struct Reconciliation<'a> {
     ledger_kinds: BTreeSet<&'a str>,
     source_kinds: BTreeMap<Uuid, &'a str>,
     version_source_targets: BTreeMap<(Uuid, Option<Uuid>), &'a str>,
+    /// Chương của Doc chính và các phần: chúng đi theo lựa chọn của Chương.
     chapters: BTreeMap<Uuid, Uuid>,
+    /// Chương của từng bản dịch. Bản dịch là một mục riêng, chỉ đi theo khi Chương được Sao chép.
+    translations: BTreeMap<Uuid, Uuid>,
     volume_stories: BTreeMap<Uuid, Uuid>,
     context_stories: BTreeMap<Uuid, Uuid>,
     library_contexts: BTreeSet<Uuid>,
@@ -96,9 +100,13 @@ pub(super) struct Reconciliation<'a> {
     settled_heads: BTreeSet<(Uuid, Uuid)>,
     working_heads: BTreeMap<(Uuid, Uuid), SourceWorkingHead>,
     revision_docs: BTreeMap<Uuid, (Uuid, Uuid)>,
+    revisions: BTreeMap<Uuid, &'a Value>,
+    /// Mốc của gói mà bản ghi mô-đun cần, và mốc cùng chữ ở kho thay cho nó.
+    references: BTreeMap<Uuid, Uuid>,
     version_docs: BTreeMap<Uuid, Uuid>,
     /// Phiên bản mà gói ghi là đã bỏ, theo ID nguồn.
     removed_versions: BTreeSet<Uuid>,
+    removed_chapters: BTreeSet<Uuid>,
     identity_conflicts: BTreeSet<Uuid>,
     module_ids: BTreeSet<RecordKey<'a>>,
     module_comparisons: BTreeMap<Uuid, ImportComparison>,
@@ -145,11 +153,16 @@ impl<'a> Reconciliation<'a> {
         copy_id: &impl Fn(Uuid, Option<&str>) -> Uuid,
     ) -> Result<Self, AppError> {
         let records = source.core;
-        let chapters = records
-            .iter()
-            .filter(|record| record["kind"] == "chapter_doc")
-            .filter_map(|record| Some((uuid(record, "doc_id")?, uuid(record, "chapter_id")?)))
-            .collect::<BTreeMap<_, _>>();
+        let (mut chapters, mut translations) = (BTreeMap::new(), BTreeMap::new());
+        for record in records.iter().filter(|row| row["kind"] == "chapter_doc") {
+            if let Some((doc, chapter)) = uuid(record, "doc_id").zip(uuid(record, "chapter_id")) {
+                if is_translation(record) {
+                    translations.insert(doc, chapter);
+                } else {
+                    chapters.insert(doc, chapter);
+                }
+            }
+        }
         let volume_stories = records
             .iter()
             .filter(|record| record["kind"] == "volume")
@@ -262,6 +275,7 @@ impl<'a> Reconciliation<'a> {
             source_kinds,
             version_source_targets: records.iter().filter_map(version_source_target).collect(),
             chapters,
+            translations,
             volume_stories,
             context_stories,
             library_contexts,
@@ -276,6 +290,8 @@ impl<'a> Reconciliation<'a> {
             settled_heads: BTreeSet::new(),
             working_heads: BTreeMap::new(),
             revision_docs: BTreeMap::new(),
+            revisions: BTreeMap::new(),
+            references: BTreeMap::new(),
             version_docs: records
                 .iter()
                 .filter(|record| record["kind"] == "doc_version")
@@ -285,6 +301,11 @@ impl<'a> Reconciliation<'a> {
                 .iter()
                 .filter(|record| is_removed_version(record))
                 .filter_map(|record| uuid(record, "object_id"))
+                .collect(),
+            removed_chapters: records
+                .iter()
+                .filter(|record| record["lifecycle"] == "purged_stub")
+                .filter_map(|record| chapter_of(record).filter(|_| record["kind"] == OBJECTS))
                 .collect(),
             identity_conflicts: BTreeSet::new(),
             module_ids: BTreeSet::new(),
@@ -424,7 +445,6 @@ impl<'a> Reconciliation<'a> {
                 plan.existing_modules.insert((space, id));
             }
         }
-        let mut revisions = BTreeMap::new();
         // Nhận diện xung đột trên ID nguồn trước khi xét ánh xạ sao chép.
         for record in records
             .iter()
@@ -434,7 +454,7 @@ impl<'a> Reconciliation<'a> {
             let doc = require_uuid(record, "doc_id")?;
             let context = require_uuid(record, "context_id")?;
             plan.revision_docs.insert(id, (doc, context));
-            revisions.insert(id, record);
+            plan.revisions.insert(id, record);
             if probe.compare(db, record)?.state == Match::Different {
                 plan.identity_conflicts.insert(id);
                 plan.blocked_docs.insert(doc);
@@ -457,8 +477,10 @@ impl<'a> Reconciliation<'a> {
                 probe.compare(db, record)?.key
             };
             let revision = require_uuid(record, "working_revision_id")?;
-            let incoming = revisions
+            let incoming = plan
+                .revisions
                 .get(&revision)
+                .copied()
                 .ok_or_else(|| missing_revision(revision))?;
             let kept = accepted.kept.contains(&key);
             let reused = equivalent_working_revision(
@@ -499,7 +521,8 @@ impl<'a> Reconciliation<'a> {
                         local.content_key == text(incoming, "content_key")?
                     };
                     if same_text {
-                        plan.metadata.keep_main(doc, context);
+                        let item = plan.item_of(doc);
+                        plan.metadata.keep_main(doc, context, item);
                     } else {
                         let item = plan.item_of(doc);
                         plan.metadata.offer(item);
@@ -517,9 +540,45 @@ impl<'a> Reconciliation<'a> {
             if let Some(codec) = codecs.get(name) {
                 let ids = codec.local_value_ids(db, rows, &|id| plan.remap_object(id))?;
                 plan.value_ids.extend(ids);
+                plan.find_references(db, codec, rows)?;
             }
         }
+        plan.offer_changed_children(db, source, codecs)?;
         Ok(plan)
+    }
+
+    /// Mốc của gói không có ở kho mà kho có mốc cùng chữ thay được. So và nạp cùng đi qua bảng này.
+    fn find_references(
+        &mut self,
+        db: &Connection,
+        codec: &dyn RestoreCodec,
+        rows: &[Value],
+    ) -> Result<(), AppError> {
+        for row in rows {
+            for &(_, field) in codec.reference_revisions(row) {
+                let Some(revision) = uuid(row, field) else {
+                    continue;
+                };
+                if !self.references.contains_key(&revision)
+                    && let Some(source) = self.revision_row(revision)
+                    && let Some(local) = reference_revision::find(db, &source)?
+                    && uuid(&source, "id") != Some(local)
+                {
+                    self.references.insert(revision, local);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Mốc của gói theo ID đích.
+    pub(super) fn revision_row(&self, revision: Uuid) -> Option<Value> {
+        self.revisions.get(&revision).map(|row| self.remap(row))
+    }
+
+    /// Chương của bản dịch trong gói.
+    pub(super) fn translated_chapter(&self, doc: Uuid) -> Option<Uuid> {
+        self.translations.get(&doc).copied()
     }
 
     /// Doc có chủ trong kho khác chủ trong gói đã được dời sau khi xuất gói (P-A52). Đầu của gói ở
@@ -548,7 +607,7 @@ impl<'a> Reconciliation<'a> {
     // Một đồ thị cho cả lan truyền bản sao khi nhập và truy ngược khi xem trước.
     fn copy_graph(&self, records: impl Iterator<Item = &'a Value>) -> CopyGraph<'a> {
         let mut children = BTreeMap::<RecordKey<'_>, Vec<RecordKey<'_>>>::new();
-        for (&doc, &chapter) in &self.chapters {
+        for (&doc, &chapter) in self.chapters.iter().chain(&self.translations) {
             children
                 .entry((OBJECTS, chapter))
                 .or_default()
@@ -825,6 +884,13 @@ impl<'a> Reconciliation<'a> {
         if !self.value_ids.is_empty() {
             codec.remap_values(&mut mapped, &|id| self.value_ids.get(&id).copied())?;
         }
+        if !self.references.is_empty() {
+            for &(_, field) in codec.reference_revisions(record) {
+                if let Some(local) = uuid(record, field).and_then(|id| self.references.get(&id)) {
+                    mapped[field] = Value::String(local.to_string());
+                }
+            }
+        }
         self.bindings.apply(&mut mapped, codec);
         Ok(mapped)
     }
@@ -977,7 +1043,9 @@ impl<'a> Reconciliation<'a> {
             Some("chapter_placement" | "work_progress" | "chapter_note") => {
                 self.decision_for_object(uuid(original, "chapter_id")?)
             }
-            Some("doc_placement" | "doc_head") => self.doc_decision(uuid(original, "doc_id")?),
+            Some("doc_placement" | "doc_head" | "doc_origin") => {
+                self.doc_decision(uuid(original, "doc_id")?)
+            }
             Some("provenance") => self.doc_decision(uuid(original, "dest_object_id")?),
             Some(kind) if is_config_kind(kind) => self.config_decision(original),
             _ => self
@@ -1211,6 +1279,20 @@ impl<'a> Reconciliation<'a> {
         has_other_label(db, require_uuid(target, "id")?, target["label"].as_str())
     }
 
+    /// Gói mang dấu đã bỏ của Chương mà bản ghi thuộc về.
+    pub(super) fn drops_chapter(&self, record: &Value) -> bool {
+        chapter_of(record).is_some_and(|id| self.removed_chapters.contains(&id))
+    }
+
+    /// Chương của bản ghi đã bỏ ở gói hoặc ở kho (P-G44), nên không có gì để hỏi tác giả.
+    pub(super) fn is_removed_chapter(
+        &self,
+        db: &Connection,
+        record: &Value,
+    ) -> Result<bool, AppError> {
+        Ok(self.drops_chapter(record) || removed_here(db, chapter_of(record))?)
+    }
+
     fn revision_address(&self, record: &Value) -> Option<(Uuid, Uuid)> {
         uuid(record, "revision_id").and_then(|id| self.revision_docs.get(&id).copied())
     }
@@ -1273,7 +1355,9 @@ pub(super) fn reject_moved_documents(
             records
                 .iter()
                 .find(|record| {
-                    record["kind"] == "chapter_doc" && uuid(record, "doc_id") == Some(doc)
+                    record["kind"] == "chapter_doc"
+                        && !is_translation(record)
+                        && uuid(record, "doc_id") == Some(doc)
                 })
                 .and_then(|record| decisions.get(&uuid(record, "chapter_id")?))
         })
@@ -1324,6 +1408,25 @@ fn moved_documents(
         }
     }
     Ok(moved)
+}
+
+/// Chương mà bản ghi mô tả hoặc thuộc về.
+pub(super) fn chapter_of(record: &Value) -> Option<Uuid> {
+    match record["kind"].as_str()? {
+        "chapter" => uuid(record, "id"),
+        OBJECTS if record["object_kind"] == "chapter" => uuid(record, "object_id"),
+        _ => uuid(record, "chapter_id"),
+    }
+}
+
+fn removed_here(db: &Connection, object: Option<Uuid>) -> Result<bool, AppError> {
+    let local = object.map(|id| read_object(db, id)).transpose()?.flatten();
+    Ok(local.and_then(|local| local.import_state()) == Some(ImportLocalState::Purged))
+}
+
+/// Dòng nối Chương với một bản dịch của nó.
+pub(super) fn is_translation(record: &Value) -> bool {
+    record["kind"] == "chapter_doc" && record["role"] == "translation"
 }
 
 /// Dòng sổ mang dấu đã bỏ của một phiên bản.
@@ -1438,9 +1541,8 @@ pub(super) fn copy_rule(kind: &str) -> Option<CopyRule> {
         "asset_use" | "kit_apply" => Parents(&["target_id"]),
         "archive_op" => Parents(&["root_object_id"]),
         "volume" | "chapter" => Parents(&["story_id"]),
-        "doc_note" | "doc_version" | "doc_revision" | "text_anchor" | "doc_checkpoint" => {
-            Parents(&["doc_id"])
-        }
+        "doc_note" | "doc_origin" | "doc_version" | "doc_revision" | "text_anchor"
+        | "doc_checkpoint" => Parents(&["doc_id"]),
         "provenance" => Parents(&["dest_object_id"]),
         _ => return None,
     })
@@ -1510,12 +1612,14 @@ fn core_reference_kind<'a>(record: &'a Value, field: &str) -> Option<&'a str> {
         | "object_id"
         | "root_object_id"
         | "source_object_id"
+        | "origin_doc_id"
         | "dest_object_id"
         | "link_object_id"
         | "scene_id" => OBJECTS,
         "revision_id"
         | "working_revision_id"
         | "source_revision_id"
+        | "origin_revision_id"
         | "parent_revision_id"
         | "base_revision_id" => "doc_revision",
         "anchor_id" | "fork_anchor_id" => "text_anchor",

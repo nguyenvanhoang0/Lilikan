@@ -44,6 +44,10 @@
     cursor: pointer;
   }
 
+  .card:hover:not(:has(:disabled)) {
+    background: var(--color-selected);
+  }
+
   .card:focus-within {
     outline: var(--focus-ring-width) solid var(--color-focus);
   }
@@ -66,7 +70,7 @@
     block-size: var(--space-4);
     flex: none;
     margin-block-start: calc(var(--space-1) / 2);
-    border: var(--border-width) solid var(--color-line);
+    border: var(--selected-ring-width) solid var(--color-control-line);
     border-radius: var(--radius-pill);
   }
 

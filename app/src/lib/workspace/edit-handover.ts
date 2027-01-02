@@ -43,7 +43,12 @@ export interface HandoverHost {
 function docKey(space: Workspace, frameId: string | null): string | null {
   const frame = frameId === null ? null : findFrame(space, frameId)?.frame;
   return frame
-    ? JSON.stringify([frame.id, frame.contextId, frame.docId])
+    ? JSON.stringify([
+        frame.id,
+        frame.contextId,
+        frame.docId,
+        frame.oldRevision,
+      ])
     : null;
 }
 
@@ -99,10 +104,16 @@ export class EditHandover {
   resume(): Promise<boolean> {
     return this.request((space) => {
       const main = findMain(space);
-      return space.editFrameId === null && main
+      // Khung Chính đang cho xem một kết quả Tìm kiếm thì ở lại chỉ đọc (P-F39).
+      return space.editFrameId === null && main && !main.frame.openedBy
         ? takeEdit(space, main.frame.id)
         : space;
     });
+  }
+
+  // Xong lượt chuyển đang chạy, dù thành hay không. Nơi sắp khép phiên đợi ở đây để không khép giữa lượt chuyển.
+  async settled(): Promise<void> {
+    while (this.#running !== null) await this.#running.catch(() => undefined);
   }
 
   // Rời Soạn thảo: lượt đang chờ không đụng không gian nữa.

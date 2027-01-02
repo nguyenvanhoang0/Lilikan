@@ -17,6 +17,7 @@ use lilikan_core::{
                 WikiProfileRestoreReq, WikiProfileRestoreRes, WikiProfileTypesSetReq,
                 WikiProfileTypesSetRes, WikiProfileVolumeSetReq, WikiProfileVolumeSetRes,
             },
+            search::{self, WikiProfileSearchReq, WikiProfileSearchRes},
         },
         m03_rel::{RelationMerge, SkillTakeOver},
         m04_tl::TimelineReadProvider,
@@ -25,7 +26,7 @@ use lilikan_core::{
         m10_tr::TermTakeOver,
     },
 };
-use tauri::State;
+use tauri::{State, async_runtime::spawn_blocking};
 
 /// Phần của các mô-đun trong một lượt gộp hồ sơ. Xem trước, gộp và hoàn tác dùng chung.
 const MERGE: &[&dyn ProfileMergeHook] = &[
@@ -69,12 +70,49 @@ pub(crate) fn wiki_profile_find(
     commands::wiki_profile_find(&state.session()?.vault, req)
 }
 
+/// Chạy ngoài luồng cửa sổ vì màn gọi theo từng phím gõ. Chỉ mục đang kẹt thì lượt tìm này gọi thử lại.
+#[tauri::command]
+pub(crate) async fn wiki_profile_search(
+    state: State<'_, AppState>,
+    req: WikiProfileSearchReq,
+) -> Result<WikiProfileSearchRes, AppError> {
+    let session = state.session()?;
+    spawn_blocking(move || {
+        let result = search::wiki_profile_search(&session.vault, &req);
+        session.retry_stalled_search(&req.text);
+        result
+    })
+    .await
+    .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?
+}
+
 #[tauri::command]
 pub(crate) fn wiki_profile_rename(
     state: State<'_, AppState>,
     req: WikiProfileRenameReq,
 ) -> Result<WikiProfileRenameRes, AppError> {
-    commands::wiki_profile_rename(&state.session()?.vault, req, utc_now_ms()?)
+    // Chữ trong Chương đổi thì neo của mọi phần phải dời theo, như một lượt tự lưu.
+    let session = state.session()?;
+    let hooks = session.editor.registered_anchor_hooks();
+    commands::wiki_profile_rename(&session.vault, req, &hooks, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_profile_rename_preview(
+    state: State<'_, AppState>,
+    req: commands::WikiProfileRenamePreviewReq,
+) -> Result<commands::WikiProfileRenamePreviewRes, AppError> {
+    commands::wiki_profile_rename_preview(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_profile_rename_undo(
+    state: State<'_, AppState>,
+    req: commands::WikiProfileRenameUndoReq,
+) -> Result<commands::WikiProfileRenameUndoRes, AppError> {
+    let session = state.session()?;
+    let hooks = session.editor.registered_anchor_hooks();
+    commands::wiki_profile_rename_undo(&session.vault, req, &hooks, utc_now_ms()?)
 }
 
 #[tauri::command]

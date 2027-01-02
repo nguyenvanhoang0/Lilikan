@@ -403,6 +403,7 @@ fn an_interrupted_journal_copy_resumes_with_the_same_job() {
             || {
                 restore_vault(
                     &backup.fixture.request(),
+                    &[],
                     &fixture_codecs(),
                     &backup.fixture.registry(),
                     &TestClock::new(1),

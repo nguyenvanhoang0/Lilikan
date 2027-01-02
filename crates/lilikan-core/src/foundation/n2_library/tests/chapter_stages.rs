@@ -395,7 +395,8 @@ fn latest_follows_the_main_version() {
     let v2 = f.new_version(doc);
     assert_eq!(f.latest(id), Some(first), "main version is still v1");
     f.set_main(doc, v2);
-    assert_eq!(f.latest(id), None, "v2 has no content write yet");
+    // P-K43 ca 3 thay luật để trống của ca 6: bản vừa tạo lấy mốc nó tách ra.
+    assert_eq!(f.latest(id), Some(first), "v2 has no content write yet");
     let second = f.save(doc, "Bản hai");
     assert_eq!(f.latest(id), Some(second));
     f.set_main(doc, v1);

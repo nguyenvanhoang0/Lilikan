@@ -101,6 +101,7 @@
           : "normal"}
       partial={data?.retryError !== undefined}
       {profileHref}
+      find={(text: string) => commands.wikiProfileSearch({ text })}
       oncreate={(source: WikiFilter["source"]) =>
         commands.navigate({
           page: "feature",

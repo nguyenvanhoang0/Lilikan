@@ -81,6 +81,8 @@ pub struct Filter {
     /// ở bảng câu trả lời của mệnh đề thì không khớp.
     pub standing: Option<(TurnSubject, Standing)>,
 }
+mod draft_references;
+pub use draft_references::PropositionReferences;
 mod narrative_place;
 pub use narrative_place::NarrativePlace;
 mod create_full;

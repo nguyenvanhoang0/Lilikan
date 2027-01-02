@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Timeline, Tìm kiếm.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 31/12 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md), MD-239. TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md). TL sửa 31/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1930.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/2112-timeline.md), HD-395 đến HD-397. TL sửa 1/1 theo [đối chiếu mục đích 1/1 3:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0313-timeline.md). TL sửa 1/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0430.md). [đối chiếu giao diện 2/1 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/0310-timeline.md), HD-522. TL sửa 2/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0830.md).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-F27](P-F27-xep-canh-du-kien-va-gan-arc.md) đã gộp #1557) ([P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md) đã gộp #1676); **Mở khóa** —
 
 ## Mục lục đọc
@@ -13,10 +13,10 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/timeline/ArcColumn.svelte` | dòng 80–140 | 80–140 | 115 |
-| 2 | `app/src/lib/features/timeline/LiveTimeline.svelte` | dòng 1–120 | 1–120 | 553 |
+| 1 | `app/src/lib/features/timeline/ArcColumn.svelte` | dòng 80–140 | 80–140 | 136 |
+| 2 | `app/src/lib/features/timeline/LiveTimeline.svelte` | dòng 1–120 | 1–120 | 562 |
 | 3 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 1–60 | 1–60 | 410 |
-| 4 | `app/src/lib/features/timeline/TimelineTab.svelte` | dòng 1–140 | 1–140 | 634 |
+| 4 | `app/src/lib/features/timeline/TimelineTab.svelte` | dòng 1–140 | 1–140 | 616 |
 
 ## Mục tiêu
 
@@ -79,9 +79,9 @@ Lập 30 cảnh cho Truyện mới rồi nhận ra ba cảnh cuối phải nằm
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -95,4 +95,24 @@ Chỉ mục cho cảnh ở lõi.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 4/4. Cả hai phần đã làm; canvas của bản sao A25 `1798614438-7b78`.
+
+- **Tìm cảnh:** tìm trên các cảnh đang hiện, so chữ đã bỏ dấu, tô trong chữ gốc. Gõ thì cuộn tới cảnh khớp đầu; Enter lần đầu đứng vào cảnh đó, lần hai sang cảnh kế (ca 6b). Thanh tìm dính ở đầu vùng cuộn.
+- **3.000 cảnh:** phím đầu 250 đến 315 ms, các phím sau 110 đến 170 ms, trên bản dev, mọi hàng đều khớp, máy đám mây 4 nhân. Chưa đo trên Windows. Ca thử chỉ chặn trên 2 giây.
+- **Lõi:** `tl_scenes_move` ghi sự kiện `tl.scenes_moved`; trần ở `[timeline].canh_doi_moi_luot`. Cầu mẫu và lõi chạy chung chuỗi lệnh `tl_write_cases.json`.
+- **Chọn nhiều dòng:** `app/src/lib/ui/list-reader/selection.svelte.ts`, [P-E91](P-E91-sap-lai-trang-quyen.md) Phần 3 dùng lại được.
+- **Ca 7:** màn Timeline chưa nằm trong tab Soạn thảo ([P-F19](P-F19-trang-ung-dung-thanh-tab.md)), nên ca Soạn thảo thử bằng tab Hành trình viết.
+- **Ca 14b:** mười cảnh dời làm hai mệnh đề mất chỗ thì mở hai việc, mỗi mệnh đề một việc; các mô-đun được gọi một lần. Timeline độc lập và Timeline đã cất chờ [P-G68](P-G68-timeline-doc-lap-doi-ten-cat-xoa.md): «Chuyển tới…» chưa hiện ở Timeline độc lập.
+
+**Chỗ lệch bản sao:** A25 chỉ vẽ «Tìm Arc»; ô «Tìm cảnh», thanh lệnh của cảnh đang chọn và chân cột Arc đứng yên (hàng 11) chưa có trong A25. «Loại cảnh» dời từ cột Arc ra cạnh ô tìm. Số điều khiển ở màn Timeline lên 23, trần cũ của ca đo là 20.
+
+**Ngoài Phạm vi sửa:** `app/src/lib/bridge/` và `tl_write_cases.json` (cầu mẫu của lệnh mới); `Highlight.svelte` dời từ `features/search/` sang `ui/basic/` vì hai màn cùng dùng.
+
+**Chạm** #1992 ở `features/timeline/` và `m04_tl/`: bên gộp sau lấy main.
+
+**Câu hỏi cho TL:**
+
+1. Mục tiêu viết «Enter tới cảnh kế», ca 6b viết gõ rồi Enter hai lần thì mở cảnh thứ hai. Đã theo ca 6b. Có đổi để Enter đầu tiên sang luôn cảnh thứ hai không?
+2. Ca 14b ghi «một việc ở Cần xử lý» khi hai mệnh đề đổi chỗ. Hiện là một việc cho mỗi mệnh đề. Có phải gom thành một không?
+
+**Tiêu hao:** 1 phiên.

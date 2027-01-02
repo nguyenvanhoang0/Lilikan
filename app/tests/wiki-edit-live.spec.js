@@ -1,3 +1,4 @@
+// nhóm: wiki-edit
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";
 
@@ -80,7 +81,14 @@ async function open(
           JSON.stringify({
             stories: [
               {
-                story: { story_id: story, title: "Mùa gió chướng" },
+                story: {
+                  story_id: story,
+                  title: "Mùa gió chướng",
+                  description: null,
+                  cover_asset_id: null,
+                  created_utc_ms: 0,
+                  updated_utc_ms: 0,
+                },
                 context_id: "00000000-0000-0000-0004-000000000000",
                 volumes: [],
               },
@@ -776,7 +784,7 @@ test("leaving while a save fails asks once and can stay or drop", async ({
   await expect(box(page, "Vai trong dàn")).toBeFocused();
   await leave();
   await button(dialog(page), "Bỏ và rời trang").click();
-  await expect(page).toHaveURL(/#\/p\/wiki$/);
+  await expect(page).toHaveURL(/#\/library\?tab=wiki$/);
   expect(await fieldsOf(page, "overview")).toEqual([
     ["Vai trong dàn", "Người lái đò"],
   ]);
@@ -835,7 +843,7 @@ test("starts in fields, remembers the way of writing and hides what the core can
   await expect(card(page, "overview")).toContainText("Chưa viết bài ở đây.");
   await expect(card(page, "overview")).toContainText("Người lái đò");
   await page.evaluate(() => (location.hash = "#/p/wiki"));
-  await expect(page).toHaveURL(/#\/p\/wiki$/);
+  await expect(page).toHaveURL(/#\/library\?tab=wiki$/);
   await page.evaluate((id) => (location.hash = `#/p/wiki-edit?id=${id}`), SAU);
   await expect(draft).toBeChecked();
 });
@@ -915,49 +923,51 @@ test("a merged address edits the kept profile", async ({ page }) => {
 });
 
 for (const width of [1440, 1100])
-  test(`eighteen sections and forty fields fit at ${width} px, with the full name in a tooltip`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 900 });
-    const title = "Ông Sáu ".repeat(12).trim();
-    const sections = Array.from({ length: 18 }, (_, i) =>
-      section("s" + i, "Mục số " + i, i, {
-        fields: Array.from({ length: i < 4 ? 3 : 2 }, (_, j) => ({
-          ...text(
-            uuid(1000 + i * 10 + j),
-            `f${i}_${j}`,
-            `Trường ${i}.${j}`,
-            "chữ ".repeat(20),
-          ),
-          position: j,
-        })),
-      }),
-    );
-    await open(page, { profiles: [sau({ title, sections })] });
-    await expect(page.locator("[data-field]")).toHaveCount(40);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveAttribute(
-      "title",
-      title,
-    );
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - innerWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-    const style = await page
-      .locator("[data-section] h2")
-      .first()
-      .evaluate((node) => {
-        const { fontSize, fontWeight, letterSpacing, textTransform } =
-          getComputedStyle(node);
-        return { fontSize, fontWeight, letterSpacing, textTransform };
+  test(
+    `eighteen sections and forty fields fit at ${width} px, with the full name in a tooltip`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const title = "Ông Sáu ".repeat(12).trim();
+      const sections = Array.from({ length: 18 }, (_, i) =>
+        section("s" + i, "Mục số " + i, i, {
+          fields: Array.from({ length: i < 4 ? 3 : 2 }, (_, j) => ({
+            ...text(
+              uuid(1000 + i * 10 + j),
+              `f${i}_${j}`,
+              `Trường ${i}.${j}`,
+              "chữ ".repeat(20),
+            ),
+            position: j,
+          })),
+        }),
+      );
+      await open(page, { profiles: [sau({ title, sections })] });
+      await expect(page.locator("[data-field]")).toHaveCount(40);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveAttribute(
+        "title",
+        title,
+      );
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - innerWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+      const style = await page
+        .locator("[data-section] h2")
+        .first()
+        .evaluate((node) => {
+          const { fontSize, fontWeight, letterSpacing, textTransform } =
+            getComputedStyle(node);
+          return { fontSize, fontWeight, letterSpacing, textTransform };
+        });
+      expect(style).toEqual({
+        fontSize: "12px",
+        fontWeight: "600",
+        letterSpacing: "0.48px",
+        textTransform: "uppercase",
       });
-    expect(style).toEqual({
-      fontSize: "12px",
-      fontWeight: "600",
-      letterSpacing: "0.48px",
-      textTransform: "uppercase",
-    });
-  });
+    },
+  );
 
 test("labels, boxes and the way back line up", async ({ page }) => {
   await open(page);

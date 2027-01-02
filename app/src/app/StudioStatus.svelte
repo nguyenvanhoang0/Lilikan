@@ -76,7 +76,6 @@
     onbackup,
     recovery,
     vaultFolder,
-    onconnected,
     onleave,
     onexit,
   }: Props = $props();
@@ -249,6 +248,15 @@
     return DAY.format(Date.now());
   });
   const backupAt = $derived(backup?.at ?? null);
+  const backupTime = $derived.by(() => {
+    if (backupAt === null) return null;
+    const day = DAY.format(backupAt);
+    const time = day === today ? CLOCK.format(backupAt) : day;
+    const note = backup?.note ?? null;
+    return note === null
+      ? time
+      : t("studio.status.backup_with_note", { time, note });
+  });
   const values = $derived<StatusValues>({
     writing: counts !== null,
     words: counts?.words ?? 0,
@@ -271,12 +279,7 @@
     editDoc,
     editTab,
     mainTab,
-    backupAt:
-      backupAt === null
-        ? null
-        : DAY.format(backupAt) === today
-          ? CLOCK.format(backupAt)
-          : DAY.format(backupAt),
+    backupAt: backupTime,
     backupEarlier: backupAt !== null && DAY.format(backupAt) !== today,
   });
 </script>
@@ -303,7 +306,13 @@
     ]}
     backupError={backup?.failed ?? false}
     backupPaused={backup?.paused ?? false}
-    onpaused={recovery ? () => (askRecovery = true) : undefined}
+    onpaused={recovery
+      ? () => {
+          // Đang nối lại thì mở thẻ của lượt đó, không hỏi lần nữa.
+          if (recovery.run.pending) recovery.run.minimized = false;
+          else askRecovery = true;
+        }
+      : undefined}
     {readOnly}
     ontoggle={(id: StatusItemId) => ontoggle(id)}
     onitem={(id: StatusItemId | "save") => {
@@ -320,15 +329,12 @@
 </div>
 {#if recovery}
   <VaultFolderRecovery
-    sample={recovery}
+    sample={recovery.source}
+    background={recovery.run}
     folder={vaultFolder}
     bind:ask={askRecovery}
-    onconnected={(folder: string) => {
-      onconnected(folder);
-      visit += 1;
-    }}
     onclose={() => void leaveRecovery()}
-    ondone={() => void leaveRecovery()}
+    ondone={onleave}
   />
 {/if}
 

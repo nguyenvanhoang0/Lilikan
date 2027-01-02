@@ -17,11 +17,11 @@
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/package/reader.rs` | dòng 27–140 | 27–140 | 397 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/package/reader.rs` | dòng 220–550 | 220–550 | 959 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/package/reader/references.rs` | dòng 1–322 | 1–322 | 898 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 539–582 | 539–582 | 168 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 539–582 | 539–582 | 183 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 30–172 | 30–172 | 418 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/package/revision_order.rs` | dòng 29–71 | 29–71 | 148 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/package/reader/identity.rs` | dòng 80–118 | 80–118 | 135 |
-| 9 | `crates/lilikan-core/src/foundation/n1_vault/backup/tests/failures.rs` | dòng 20–82 | 20–82 | 172 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/backup/tests/failures.rs` | dòng 20–82 | 20–82 | 179 |
 
 ## Mục tiêu
 

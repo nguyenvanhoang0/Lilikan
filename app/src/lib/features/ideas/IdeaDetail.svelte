@@ -16,6 +16,7 @@
     type UseCode,
   } from "./ideas";
   import { lifecycleLabel, scopeLabel, tagLine } from "./labels";
+  import TagChips from "./TagChips.svelte";
   import TagNameDialog from "./TagNameDialog.svelte";
   import UseList from "./UseList.svelte";
 
@@ -191,30 +192,12 @@
     </div>
   {/if}
 
-  <h3 class="group" tabindex="-1" bind:this={tagsHeading}>
-    {t("ideas.detail.tags")}
-  </h3>
-  {#if idea.tags.length === 0}
-    <p class="note">{t("ideas.detail.no_tag")}</p>
-  {:else}
-    <ul class="tags">
-      {#each idea.tags as tag (tag.id)}
-        <li>
-          <span>{tag.name}</span>
-          {#if writable}
-            <button
-              type="button"
-              aria-label={t("ideas.detail.remove_tag", { name: tag.name })}
-              title={t("ideas.detail.remove_tag", { name: tag.name })}
-              onclick={() => unlinkTag(tag.id)}
-            >
-              ×
-            </button>
-          {/if}
-        </li>
-      {/each}
-    </ul>
-  {/if}
+  <TagChips
+    tags={idea.tags}
+    {writable}
+    bind:heading={tagsHeading}
+    onremove={unlinkTag}
+  />
   {#if writable}
     <div>
       <MenuButton
@@ -309,15 +292,9 @@
   }
 
   h2,
-  h3,
-  p,
-  ul {
+  p {
     margin: 0;
     padding: 0;
-  }
-
-  ul {
-    list-style: none;
   }
 
   h2 {
@@ -326,15 +303,12 @@
     line-height: var(--line-height-heading);
   }
 
-  h2:focus,
-  h3:focus {
+  h2:focus {
     outline: none;
   }
 
   h2:focus-visible,
-  h3:focus-visible,
-  textarea:focus-visible,
-  .tags button:focus-visible {
+  textarea:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: var(--border-width);
   }
@@ -383,35 +357,6 @@
 
   .suggest span:first-child {
     flex-basis: 100%;
-  }
-
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .tags li {
-    display: flex;
-    align-items: center;
-    min-block-size: var(--space-5);
-    padding-inline: var(--space-2);
-    border-radius: var(--radius-pill);
-    background: var(--color-selected);
-    font-size: var(--font-size-label);
-  }
-
-  .tags button {
-    inline-size: var(--space-5);
-    block-size: var(--space-5);
-    margin-inline-end: calc(-1 * var(--space-2));
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-pill);
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
   }
 
   .plus {

@@ -1,5 +1,7 @@
 //! Thiết lập trên máy, lưu giá trị JSON theo danh mục N6.
 
+use std::ops::RangeInclusive;
+
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -12,11 +14,18 @@ use super::{
     scope::{Effective, ScopePath, ScopeSource, decode, scope_path},
 };
 use crate::{
-    common::{UtcMs, error::AppError, id::OpId},
+    common::{
+        UtcMs,
+        error::AppError,
+        id::{OpId, StoryId, VolumeId},
+    },
     foundation::n1_vault::storage::{DbFile, Vault},
 };
 
 pub(super) const JOURNAL_ENABLED: &str = "journal.enabled";
+const ACTIVE_GAP_MIN: &str = "journal.active_gap_min";
+// Bản sao [phien] ngung_tay_nho_nhat, ngung_tay_lon_nhat trong tham_so_mac_dinh.toml, đối chiếu trong bộ thử.
+pub(super) const ACTIVE_GAP_MINUTES: RangeInclusive<i64> = 1..=10;
 
 /// Cấp cung cấp giá trị cục bộ theo 17 §6.6.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, TS)]
@@ -75,6 +84,39 @@ pub fn cfg_local_get(vault: &Vault, req: CfgLocalGetReq) -> Result<CfgLocalGetRe
             .transpose()?;
         read_local_setting(conn, &req.key, setting, req.target, path.as_ref())
     })
+}
+
+/// Mọi Truyện, Quyển đang hoạt động có lựa chọn riêng là tắt ghi nhật ký, bằng một câu SQL (P-C47, ca 12).
+/// Quyển của Truyện đã lưu trữ hoặc đã tách khỏi mạch không tính. Không kèm phạm vi chỉ kế thừa giá trị tắt.
+pub fn cfg_journal_disabled_scopes(vault: &Vault) -> Result<Vec<ScopeTarget>, AppError> {
+    vault.read(DbFile::Workspace, read_journal_disabled_scopes)
+}
+
+pub(super) fn read_journal_disabled_scopes(
+    conn: &Connection,
+) -> Result<Vec<ScopeTarget>, AppError> {
+    let mut stmt = conn.prepare(
+        "SELECT pref.target_id, v.volume_id IS NOT NULL
+             FROM local_scope_settings pref
+             JOIN objects o ON o.object_id = pref.target_id AND o.kind = pref.target_kind
+               AND o.lifecycle = 'active' AND o.presence = 'present'
+             LEFT JOIN volumes v ON v.volume_id = pref.target_id
+             LEFT JOIN objects so ON so.object_id = v.story_id
+             WHERE pref.setting_key = ?1 AND json_type(pref.value) = 'false'
+               AND (pref.target_kind = 'story'
+                    OR (v.detached = 0 AND so.lifecycle = 'active' AND so.presence = 'present'))
+             ORDER BY pref.target_kind, pref.target_id",
+    )?;
+    Ok(stmt
+        .query_map([JOURNAL_ENABLED], |row| {
+            let id = row.get(0)?;
+            Ok(if row.get(1)? {
+                ScopeTarget::Volume(VolumeId::from_bytes(id))
+            } else {
+                ScopeTarget::Story(StoryId::from_bytes(id))
+            })
+        })?
+        .collect::<Result<_, _>>()?)
 }
 
 pub(super) fn read_journal_setting(
@@ -187,7 +229,7 @@ pub fn cfg_local_set(
 ) -> Result<CfgLocalSetRes, AppError> {
     let setting = local_setting(&req.key, req.target)?;
     let reset_journal = req.key == JOURNAL_ENABLED && req.value.is_null();
-    if !reset_journal && !matches_setting(setting, &req.value) {
+    if !reset_journal && !matches_local_setting(&req.key, setting, &req.value) {
         return Err(invalid(
             "value",
             format!("Invalid value for local setting {}", req.key),
@@ -235,6 +277,15 @@ fn local_setting(key: &str, target: Option<ScopeTarget>) -> Result<&'static Sett
         .local
         .get(key)
         .ok_or_else(|| invalid("key", format!("Unknown local setting {key}")))
+}
+
+/// Như `matches_setting`, thêm khoảng riêng của số phút ngừng tay (P-G98).
+pub(super) fn matches_local_setting(key: &str, setting: &Setting, value: &Value) -> bool {
+    matches_setting(setting, value)
+        && (key != ACTIVE_GAP_MIN
+            || value
+                .as_i64()
+                .is_some_and(|minutes| ACTIVE_GAP_MINUTES.contains(&minutes)))
 }
 
 pub(super) fn matches_setting(setting: &Setting, value: &Value) -> bool {

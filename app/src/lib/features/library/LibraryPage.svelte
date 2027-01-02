@@ -19,6 +19,7 @@
   import ErrorState from "../../ui/basic/ErrorState.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import JourneyLines from "./JourneyLines.svelte";
   import LoadError from "./LoadError.svelte";
   import type { DraftRef } from "./draft-moves";
   import DraftList from "./DraftList.svelte";
@@ -27,12 +28,12 @@
   import { coverMemory } from "./cover-memory";
   import StoredImage from "./StoredImage.svelte";
   import LibraryGroups from "../../shell/LibraryGroups.svelte";
+  import type { LibraryArrival } from "../../shell/library-arrival";
   import type { FeatureView } from "../../shell/registry";
   import { pageScroller } from "../../shell/scroll-pane";
   import Button from "../../ui/basic/Button.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
-  import TextField from "../../ui/basic/TextField.svelte";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import type { ShelfSort } from "../../types/gen/ShelfSort";
   import type { ShelfStory } from "../../types/gen/ShelfStory";
@@ -74,6 +75,9 @@
     resume?: Snippet<[Snippet<[ResumeHead]>]>;
     // Số lượt ghi đã xong, để đếm lại số trên các tab.
     writes?: number;
+    // Tab mà địa chỉ vừa mở, và lượt tác giả đổi tab (phiếu P-F97).
+    arrival?: LibraryArrival | undefined;
+    ontab?: (id: string | null) => void;
     // Các nhóm khác của Thư viện, hiện thành dải tab dưới Kệ (phiếu P-B62); rỗng thì không có dải.
     groups: readonly FeatureView[];
     // Kệ đã dựng xong lần đầu và thao tác được (mốc `library_ready` của HP-01).
@@ -120,6 +124,8 @@
     onreopen,
     resume,
     writes = 0,
+    arrival,
+    ontab,
     groups,
     onready,
     needsBackup = false,
@@ -221,6 +227,9 @@
   let loading = $state(false);
   // Nút vừa bấm có thể bị khóa hay biến mất khi trang mới hiện; nhớ lại để đưa focus tới chỗ còn dùng được.
   let pressed: "previous" | "next" | "retry" | null = null;
+  // Vừa bấm Trang trước, Trang sau: trang mới hiện thì đưa đầu khu Truyện lên đỉnh khung nhìn (phiếu P-F97).
+  let turned = false;
+  let shelfArea = $state<HTMLElement>();
   let pager = $state<HTMLElement>();
   let failure = $state<HTMLElement>();
   let searchBox = $state<HTMLElement>();
@@ -253,6 +262,8 @@
   const searchable = $derived(
     searching || searchFocused || (shelf?.total_stories ?? 0) > SEARCH_OVER,
   );
+  // Theo lượt đọc ra các thẻ đang hiện, không theo chữ vừa gõ.
+  const shownSearch = $derived(shownFilter.text.trim() !== "");
   const sortId = $derived(
     (Object.keys(SORTS) as SortId[]).find((id) => SORTS[id] === filter.sort) ??
       "shelf",
@@ -406,6 +417,10 @@
     pressed = null;
     if (from === null) return;
     await tick();
+    if (turned && error === null && staleError === null)
+      shelfArea?.scrollIntoView({ block: "start" });
+    const keepsPlace = turned;
+    turned = false;
     const doc = title?.ownerDocument;
     const active = doc?.activeElement;
     // Tác giả đã sang chỗ khác trong lúc chờ thì không kéo về.
@@ -425,13 +440,15 @@
         ? null
         : pager?.querySelector<HTMLElement>(".pages button:enabled")) ??
       title;
-    target?.focus();
+    target?.focus({ preventScroll: keepsPlace && error === null });
   }
 
   function turn(step: -1 | 1) {
     const next = page + step;
     if (next < 1 || next > pageCount) return;
     pressed = step < 0 ? "previous" : "next";
+    turned = true;
+    createError = null;
     page = next;
   }
 
@@ -443,6 +460,7 @@
   function applyFilter(next: Partial<ShelfFilter>) {
     globalThis.clearTimeout(searchTimer);
     page = 1;
+    createError = null;
     filter = { ...filter, ...next };
   }
 
@@ -577,6 +595,7 @@
     if (onpagesize) onpagesize(Number(value));
     else pageSize = Number(value);
     page = 1;
+    createError = null;
   }
 </script>
 
@@ -586,10 +605,6 @@
   aria-labelledby="library-title"
 >
   {#if resume}{@render resume(head)}{:else}{@render head(NO_RESUME)}{/if}
-  {#if createError !== null && error === null}
-    <ErrorState error={createError} />
-  {/if}
-
   {#if readOnly}
     <div id={readOnlyId}><ViewStateNotice state="read_only" /></div>
   {/if}
@@ -669,6 +684,7 @@
         {/snippet}
       </EmptyState>
     </div>
+    {@render createFailed()}
     {#if showsPlace}{@render place()}{/if}
     {#if elsewhere.length > 0}
       <div class="elsewhere">
@@ -682,13 +698,24 @@
       {#if elsewhereError !== null}<ErrorState error={elsewhereError} />{/if}
     {/if}
   {:else}
-    <section aria-labelledby="library-stories" aria-busy={loading}>
+    <section
+      class="shelf"
+      aria-labelledby="library-stories"
+      aria-busy={loading}
+      bind:this={shelfArea}
+    >
       <div class="shelf-head">
         <h2 id="library-stories">
-          {shelf === null
+          {shelf === null || shownSearch
             ? t("library.shelf.heading")
             : t("library.shelf.stories", { count: shelf.total_stories })}
         </h2>
+        <!-- Luôn có sẵn, để trình đọc màn hình đọc lên khi chữ đổi. -->
+        <span class="matches" role="status">
+          {#if shelf !== null && shownSearch}
+            {t("library.shelf.matches", { count: shelf.total_stories })}
+          {/if}
+        </span>
         {#if searchable}
           <div
             class="search"
@@ -702,8 +729,15 @@
               searchLater();
             }}
           >
-            <TextField
-              label={t("library.shelf.search")}
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z"
+              />
+            </svg>
+            <input
+              type="text"
+              aria-label={t("library.shelf.search")}
+              placeholder={t("library.shelf.search")}
               bind:value={typed}
               oninput={searchLater}
             />
@@ -719,6 +753,7 @@
         {/if}
         <span class="ghost">{@render newStory()}</span>
       </div>
+      {@render createFailed()}
       {#if error !== null}
         {@render loadError(error)}
       {:else if shelf === null}
@@ -728,8 +763,10 @@
             <li>
               <span class="card">
                 <span class="cover placeholder"></span>
-                <span class="bar"></span>
-                <span class="bar short"></span>
+                <span class="card-text">
+                  <span class="bar"></span>
+                  <span class="bar short"></span>
+                </span>
               </span>
             </li>
           {/each}
@@ -784,25 +821,27 @@
                     lazy
                   />
                 </span>
-                <span class="card-title" id={`${cardId}-title`} title={name}>
-                  {name}
+                <span class="card-text">
+                  <span class="card-title" id={`${cardId}-title`} title={name}>
+                    {name}
+                  </span>
+                  <small id={`${cardId}-size`}>
+                    {story.volume_count === 0
+                      ? t("library.shelf.card_no_volume", {
+                          chapters: story.chapter_count,
+                        })
+                      : t("library.shelf.card_volumes", {
+                          volumes: story.volume_count,
+                          chapters: story.chapter_count,
+                        })}
+                  </small>
+                  <small
+                    id={`${cardId}-edited`}
+                    title={story.last_edited.chapter?.title || undefined}
+                  >
+                    {edited(story)}
+                  </small>
                 </span>
-                <small id={`${cardId}-size`}>
-                  {story.volume_count === 0
-                    ? t("library.shelf.card_no_volume", {
-                        chapters: story.chapter_count,
-                      })
-                    : t("library.shelf.card_volumes", {
-                        volumes: story.volume_count,
-                        chapters: story.chapter_count,
-                      })}
-                </small>
-                <small
-                  id={`${cardId}-edited`}
-                  title={story.last_edited.chapter?.title || undefined}
-                >
-                  {edited(story)}
-                </small>
               </a>
             </li>
           {/each}
@@ -852,6 +891,9 @@
         views={groups}
         counts={counts ?? {}}
         settled={restKnown}
+        {arrival}
+        onchoose={ontab}
+        {readOnly}
         drafts={(drafts !== null || draftsPending) && !empty
           ? {
               label: t("library.draft.heading"),
@@ -872,7 +914,7 @@
   {/if}
 {/snippet}
 
-{#snippet head({ state: point, busy, open }: ResumeHead)}
+{#snippet head({ state: point, journey, busy, open }: ResumeHead)}
   {@const ready = error === null && shelf !== null}
   <div class="page-head">
     <div class="heading">
@@ -882,9 +924,15 @@
       {#if ready && point.kind === "loading"}
         <div class="resume pending"><LoadingState /></div>
       {:else if ready && point.kind === "point"}
+        <!-- Viết liền, vì dấu cách giữa các phần hiện đúng như trong câu dịch. -->
         <p class="resume" data-resume-line title={point.detail}>
-          {t("library.resume.line", { place: point.line })}
-          {#if point.note !== null}<span>{point.note}</span>{/if}
+          <span class="point">
+            <span class="lead">{point.lead}</span><span class="name">
+              {point.title}
+            </span><span class="lead">{point.tail}</span>
+          </span>{#if point.note !== null}<span class="note">
+              {point.note}
+            </span>{/if}
         </p>
         {@render resumeFailed(point.failed)}
       {:else if ready && point.kind === "archived"}
@@ -901,6 +949,7 @@
           <ErrorState error={point.error} onretry={point.retry} />
         </div>
       {/if}
+      {#if ready && journey}<JourneyLines {...journey} />{/if}
     </div>
     {#if ready}
       <div class="actions">
@@ -944,6 +993,14 @@
   <div class="failure" bind:this={failure}>
     <LoadError error={shown} onretry={retry} {onreopen} focusFallback={title} />
   </div>
+{/snippet}
+
+{#snippet createFailed()}
+  {#if createError !== null && error === null}
+    <div class="create-failed">
+      <ErrorState error={createError} onretry={() => void createStory()} />
+    </div>
+  {/if}
 {/snippet}
 
 {#snippet newStory()}
@@ -1029,14 +1086,32 @@
     min-inline-size: calc(var(--space-8) * 4);
   }
 
+  /* Câu ghi chú luôn đọc đủ: không vừa cùng dòng thì xuống dòng riêng. */
   .resume {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-1);
     margin: var(--space-1) 0 0;
-    overflow: hidden;
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
     color: var(--color-text-muted);
+  }
+
+  .point {
+    display: flex;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    white-space: pre;
+  }
+
+  .point > span {
+    overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
+  }
+
+  /* Tên Chương co trước; chỉ khi nó hết chỗ thì tên Truyện mới bị cắt. */
+  .point > .name {
+    flex-shrink: 1000;
   }
 
   /* Giữ đúng một dòng như khi đã có điểm. */
@@ -1046,7 +1121,7 @@
     block-size: var(--line-height-secondary);
   }
 
-  .resume span::before {
+  .note::before {
     content: "· ";
   }
 
@@ -1074,7 +1149,6 @@
   }
 
   h2 {
-    flex: 1;
     margin: 0;
     font-size: var(--font-size-heading);
     line-height: var(--line-height-heading);
@@ -1087,16 +1161,67 @@
     gap: var(--space-3);
   }
 
+  /* B1 `.sh-head`: cao 36 px (32 + 4), mọi phần canh giữa; khung chờ cũng cao như vậy. */
   .shelf-head {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: center;
     gap: var(--space-3);
+    min-block-size: calc(var(--control-height) + var(--space-1));
     margin-block-end: var(--space-3);
   }
 
+  .matches {
+    flex: 1;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .create-failed {
+    margin-block-end: var(--space-3);
+  }
+
+  /* A0 `.asb`: kính lúp nằm trong ô, cách mép 11 px. */
   .search {
+    position: relative;
     inline-size: calc(var(--space-8) * 4);
+  }
+
+  .search svg {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--space-3);
+    inline-size: var(--space-4);
+    block-size: 100%;
+    fill: none;
+    stroke: var(--color-text-muted);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    pointer-events: none;
+  }
+
+  .search input {
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: var(--control-height);
+    padding: 0 var(--space-3) 0 calc(var(--space-6) + var(--space-1));
+    border: var(--border-width) solid var(--color-control-line);
+    border-radius: var(--radius-control);
+    background: var(--color-paper);
+    color: var(--color-text);
+    font: inherit;
+  }
+
+  .search input::placeholder {
+    color: var(--color-text-muted);
+    opacity: 1;
+  }
+
+  .search input:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-width);
   }
 
   /* B1: nút phụ ở đầu khu Truyện không viền, không nền. */
@@ -1164,15 +1289,16 @@
     white-space: pre-line;
   }
 
-  .about {
-    margin-block-end: var(--space-3);
-  }
-
   .muted {
     margin: 0;
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
     color: var(--color-text-muted);
+  }
+
+  /* Sau `.muted`, vì quy tắc đó xóa mọi lề. */
+  .about {
+    margin-block-end: var(--space-3);
   }
 
   .backup-notice {
@@ -1248,10 +1374,9 @@
   .card {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
     box-sizing: border-box;
     block-size: 100%;
-    padding: var(--space-3);
+    overflow: hidden;
     border: var(--border-width) solid var(--color-line);
     border-radius: var(--radius-panel);
     background: var(--color-paper);
@@ -1273,11 +1398,26 @@
     position: relative;
     inline-size: 100%;
     aspect-ratio: 2 / 3;
-    border-radius: var(--radius-control);
   }
 
   .placeholder {
     background: var(--color-selected);
+  }
+
+  /* Tương phản cao bỏ nền, nên bìa chưa có ảnh cần một đường phân cách với phần chữ. */
+  @media (forced-colors: active) {
+    .cover {
+      box-sizing: border-box;
+      border-block-end: var(--border-width) solid CanvasText;
+    }
+  }
+
+  /* B1 `.sh-cb`: chỉ phần chữ có đệm, bìa chạm mép thẻ. */
+  .card-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3);
   }
 
   .card small {

@@ -1,3 +1,4 @@
+// nhóm: ideas, library
 // «Viết từ ý này» và «Sao chép để dùng riêng…» cho ý bất kỳ (phiếu P-F38) trên bộ lệnh mẫu.
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
@@ -202,9 +203,9 @@ test("F38-6 resends the same request after a lost reply", async ({ page }) => {
 });
 
 // Ca 7: nút và ⋯ cùng mờ, ⋯ nói lý do.
-async function expectDimmed(page, reason) {
+async function expectDimmed(page, reason, shown = detail(page)) {
   await expect(button(detail(page), WRITE)).toBeDisabled();
-  await expect(detail(page)).toContainText(reason);
+  await expect(shown).toContainText(reason);
   await more(page).click();
   await expect(entry(page, WRITE)).toHaveAttribute("aria-disabled", "true");
   await expect(entry(page, WRITE)).toContainText(reason);
@@ -217,7 +218,9 @@ test("F38-7 dims the command and says why", async ({ page }) => {
   await expect(button(detail(page), WRITE)).toBeEnabled();
   await page.goto("/?vault=read-only#/p/ideas");
   await button(page, "Mở ý").click();
-  await expectDimmed(page, "Kho đang mở chỉ đọc.");
+  // Kho chỉ đọc báo một lần ở đầu Thư viện, không nhắc lại trong cột (phiếu P-F45, hàng 7).
+  const top = page.locator("main");
+  await expectDimmed(page, "Kho đang mở chỉ đọc.", top);
   await page.goto("/#/p/ideas");
   if (!(await detail(page).isVisible())) await button(page, "Mở ý").click();
   await button(detail(page), "Lưu trữ").click();
@@ -326,7 +329,7 @@ test("F38-8b stays with the text when it cannot be saved", async ({ page }) => {
   }
   expect(await sent(page, "ideaDraftCreate")).toHaveLength(0);
   expect(await sent(page, "ideaCopy")).toHaveLength(0);
-  expect(page.url()).toContain("#/p/ideas");
+  expect(page.url()).toContain("#/library?tab=ideas");
 });
 
 // Ca 10, 11, 13: ý của Truyện sao chép được về Thư viện, mở từ ⋯; không dùng chung được.
@@ -368,6 +371,13 @@ test("F38-12 copies to the library when the vault has one story", async ({
 }) => {
   await start(page);
   await capture(page, STORY.title);
+  // Ý tưởng mở trong Thư viện nên Kệ cũng được vẽ: kho giả trả đủ số liệu của thẻ.
+  const card = {
+    ...STORY,
+    volume_count: 1,
+    chapter_count: 1,
+    last_edited: { utc_ms: 0, chapter: null },
+  };
   await page.addInitScript(
     (stories) => {
       for (let index = 0; index < 4; index += 1)
@@ -376,7 +386,7 @@ test("F38-12 copies to the library when the vault has one story", async ({
           patch: { stories, total_stories: 1 },
         });
     },
-    [STORY],
+    [card],
   );
   await page.reload();
   await button(page, "Mở ý").click();
@@ -390,19 +400,25 @@ test("F38-12 copies to the library when the vault has one story", async ({
 
 // Khung tạm: nút và ⋯ nằm trọn trong cột chi tiết, không chồng nhau.
 for (const width of [1100, 1440])
-  test(`F38 fits the detail column at ${width} px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await start(page);
-    await capture(page, STORY.title);
-    const column = await detail(page).boundingBox();
-    const [menu, close, write] = await Promise.all(
-      ["Thêm lệnh của ý", "Đóng chi tiết", WRITE].map((name) =>
-        button(detail(page), name).boundingBox(),
-      ),
-    );
-    for (const each of [menu, close, write]) {
-      expect(each.x).toBeGreaterThanOrEqual(column.x);
-      expect(each.x + each.width).toBeLessThanOrEqual(column.x + column.width);
-    }
-    expect(menu.x + menu.width).toBeLessThanOrEqual(close.x);
-  });
+  test(
+    `F38 fits the detail column at ${width} px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await start(page);
+      await capture(page, STORY.title);
+      const column = await detail(page).boundingBox();
+      const [menu, close, write] = await Promise.all(
+        ["Thêm lệnh của ý", "Đóng chi tiết", WRITE].map((name) =>
+          button(detail(page), name).boundingBox(),
+        ),
+      );
+      for (const each of [menu, close, write]) {
+        expect(each.x).toBeGreaterThanOrEqual(column.x);
+        expect(each.x + each.width).toBeLessThanOrEqual(
+          column.x + column.width,
+        );
+      }
+      expect(menu.x + menu.width).toBeLessThanOrEqual(close.x);
+    },
+  );

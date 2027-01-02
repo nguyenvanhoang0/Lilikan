@@ -1,3 +1,4 @@
+// nhóm: archive, library
 import { readFile } from "node:fs/promises";
 import { pageWidth } from "./support/page-scroll.js";
 import { expect, test } from "@playwright/test";
@@ -14,6 +15,8 @@ const { library_context_id: LIBRARY_CONTEXT } = JSON.parse(
 );
 const LIST = "vaultArchiveList";
 const RESTORE = "vaultRestore";
+// Lượt đầu là của số trên tab (phiếu P-F97), lượt sau mới là của danh sách.
+const FIRST_READ = 2;
 const NOW = Date.UTC(2026, 11, 20, 5);
 const FEATURES = ["wiki.prof", "tl.lin", "idea.quick", "wiki.prop"];
 
@@ -136,7 +139,10 @@ async function open(
     ...ipc,
     requests: async (command) =>
       (await ipc.calls())
-        .filter((call) => call.command === command)
+        .filter(
+          ({ command: name, req }) =>
+            name === command && !(name === LIST && req.limit === 1),
+        )
         .map((call) => call.req),
   };
 }
@@ -370,7 +376,7 @@ test.describe("pages", () => {
     page,
   }) => {
     await open(page, drafts(60), { hash: "#/p/archive?focus=gone" });
-    await expect(toast(page)).toContainText("Mục này đã được lấy lại.");
+    await expect(toast(page)).toContainText("Mục này không còn trong Lưu trữ.");
     await expect(steps(page)).toContainText("trang 1 / 3");
     await go(page, "#/p/archive?focus=d30");
     await expect(page.locator("[data-highlighted]")).toContainText("Nháp 30");
@@ -492,40 +498,6 @@ test.describe("kinds", () => {
     expect(await ipc.requests("libStoryGet")).toEqual([]);
   });
 
-  test("wiki off: the core skips profiles, so page 1 is still full", async ({
-    page,
-  }) => {
-    const profiles = Array.from({ length: 24 }, (_, index) =>
-      item(`w${index}`, "wiki_profile", { archived_utc_ms: NOW + 100 + index }),
-    );
-    const ipc = await open(page, [...profiles, ...drafts(30)], {
-      off: ["wiki.prof"],
-    });
-    await expect(rows(page)).toHaveCount(24);
-    await expect(names(page).first()).toHaveText("Nháp 1");
-    await expect(page.getByText("30 mục", { exact: true })).toBeVisible();
-    await expect(page.getByText("Đang tắt: Wiki.")).toBeVisible();
-    expect((await ipc.requests(LIST))[0].item_kinds).toEqual([
-      "volume",
-      "chapter",
-      "doc",
-      "tl_scene",
-      "idea",
-      "prop_proposition",
-    ]);
-    expect((await ipc.requests("cfgScopeGet"))[0].target.kind).toBe("library");
-    await page.getByRole("combobox", { name: /Loại/ }).click();
-    await expect(page.getByRole("option")).toHaveText([
-      "Tất cả",
-      "Quyển",
-      "Chương",
-      "Bản thảo",
-      "Cảnh",
-      "Ý tưởng",
-      "Mệnh đề",
-    ]);
-  });
-
   test("an unknown kind shows its name and date, nothing to press", async ({
     page,
   }) => {
@@ -551,10 +523,7 @@ test.describe("kinds", () => {
     await expect.poll(() => ipc.requests(LIST)).toHaveLength(3);
     const [, story, free] = await ipc.requests(LIST);
     expect(story.scope_id).toBe("a");
-    const [target] = (await ipc.requests("cfgScopeGet")).slice(1);
-    expect(target).toEqual({ target: { kind: "story", id: "a" } });
-    const shelf = (await ipc.requests("cfgScopeGet"))[0].target.id;
-    expect(free.scope_id).toBe(shelf);
+    expect(free.scope_id).toBe("00000000-0000-0000-0000-000000000001");
     await choose(page, "Truyện", "Chợ nổi");
     await expect(
       page.getByText("Bỏ lọc để xem mục của các Truyện khác."),
@@ -566,12 +535,12 @@ test.describe("search", () => {
   test("concludes only after every page is read", async ({ page }) => {
     const ipc = await open(page, drafts(60));
     await expect(rows(page)).toHaveCount(24);
-    await ipc.hold(LIST, 2);
+    await ipc.hold(LIST, FIRST_READ + 1);
     await search(page).fill("nhap 57");
     await expect(page.getByText("Đang đọc hết Lưu trữ để tìm…")).toBeVisible();
     await expect(page.getByText("Không có mục khớp bộ lọc.")).toHaveCount(0);
     await expect.poll(() => ipc.held()).toHaveLength(1);
-    await ipc.release(LIST, 2);
+    await ipc.release(LIST, FIRST_READ + 1);
     await expect(names(page)).toHaveText(["Nháp 57"]);
     await expect(page.getByText("1 / 60 mục")).toBeVisible();
     // Đã đọc đủ thì gõ tiếp không đọc nữa.
@@ -584,11 +553,11 @@ test.describe("search", () => {
     page,
   }) => {
     const ipc = await open(page, drafts(60));
-    await ipc.hold(LIST, 2);
+    await ipc.hold(LIST, FIRST_READ + 1);
     await button(steps(page), "Trang sau").click();
     await expect.poll(() => ipc.held()).toHaveLength(1);
     await search(page).fill("nháp 6");
-    await ipc.release(LIST, 2);
+    await ipc.release(LIST, FIRST_READ + 1);
     await expect(names(page)).toHaveText(["Nháp 6", "Nháp 60"]);
   });
 
@@ -608,12 +577,12 @@ test.describe("late and lost answers", () => {
   }) => {
     const ipc = await open(page, [...drafts(2), ...batch(NOW - 100)]);
     await expect(rows(page)).toHaveCount(6);
-    await ipc.hold(LIST, 2);
+    await ipc.hold(LIST, FIRST_READ + 1);
     await choose(page, /Loại/, "Bản thảo");
     await expect.poll(() => ipc.held()).toHaveLength(1);
     await choose(page, /Loại/, "Quyển");
     await expect(names(page)).toHaveText(["Quyển 2 · Nước rong"]);
-    await ipc.release(LIST, 2);
+    await ipc.release(LIST, FIRST_READ + 1);
     await expect
       .poll(async () => (await ipc.calls()).every((call) => call.done))
       .toBe(true);
@@ -724,11 +693,13 @@ test.describe("situations", () => {
 
   test("loading, then a read error with retry", async ({ page }) => {
     const ipc = await open(page, drafts(2), {
-      faults: [{ command: LIST, callNumber: 1, hold: true, code: "db.busy" }],
+      faults: [
+        { command: LIST, callNumber: FIRST_READ, hold: true, code: "db.busy" },
+      ],
     });
     await expect(page.getByText("Đang tải Lưu trữ…")).toBeVisible();
     await expect.poll(() => ipc.held()).toHaveLength(1);
-    await ipc.release(LIST, 1);
+    await ipc.release(LIST, FIRST_READ);
     await expect(page.getByRole("alert")).toContainText(
       "Chưa đọc được Lưu trữ. Kho đang bận.",
     );
@@ -783,19 +754,23 @@ test.describe("situations", () => {
 });
 
 for (const width of [1440, 1100])
-  test(`fits at ${width} px and works from the keyboard`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await open(page, [...batch(), ...drafts(40, NOW - 10)]);
-    await expect(rows(page)).toHaveCount(24);
-    const frame = await page.locator("[data-feature-frame]").boundingBox();
-    for (const target of [rows(page).nth(1), steps(page)]) {
-      const box = await target.boundingBox();
-      expect(box.x).toBeGreaterThanOrEqual(frame.x);
-      expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width);
-    }
-    const viewport = await page.evaluate(() => innerWidth);
-    expect(await pageWidth(page)).toBe(viewport);
-    await button(page, "Khôi phục Nháp 1").focus();
-    await page.keyboard.press("Enter");
-    await expect(button(page, "Khôi phục Nháp 2")).toBeFocused();
-  });
+  test(
+    `fits at ${width} px and works from the keyboard`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, [...batch(), ...drafts(40, NOW - 10)]);
+      await expect(rows(page)).toHaveCount(24);
+      const frame = await page.getByRole("tabpanel").boundingBox();
+      for (const target of [rows(page).nth(1), steps(page)]) {
+        const box = await target.boundingBox();
+        expect(box.x).toBeGreaterThanOrEqual(frame.x);
+        expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width);
+      }
+      const viewport = await page.evaluate(() => innerWidth);
+      expect(await pageWidth(page)).toBe(viewport);
+      await button(page, "Khôi phục Nháp 1").focus();
+      await page.keyboard.press("Enter");
+      await expect(button(page, "Khôi phục Nháp 2")).toBeFocused();
+    },
+  );

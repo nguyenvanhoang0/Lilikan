@@ -10,7 +10,7 @@ fn publication_times(
     req: &BackupRequest<'_>,
 ) -> Vec<Option<i64>> {
     Backup::new(vault, clock)
-        .status(req, &CodecRegistry::default())
+        .status(req)
         .unwrap()
         .generations
         .iter()

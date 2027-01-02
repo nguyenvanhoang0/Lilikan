@@ -12,17 +12,19 @@ import {
   applyMilestoneAction,
   DEFAULT_FILTER,
   localDay,
-  outputIn,
-  type DayWords,
-  type JourneyData,
   type JourneyFilter,
   type JourneyLink,
   type JourneyMilestone,
-  type JourneySession,
   type MilestoneAction,
   type OutputRequest,
-  type WikiDay,
 } from "./journey";
+import {
+  outputIn,
+  type DayWords,
+  type SampleData,
+  type SampleSession,
+  type WikiDay,
+} from "./sample-rules";
 
 const STORY = "00000000-0000-0000-0000-000000000010";
 const VOLUME_1 = "1d0b6a52-7c1e-5b0c-9a55-0c5f3b1e7a01";
@@ -56,8 +58,8 @@ function session(
   length: number,
   active: number | null,
   words: readonly number[],
-  extra: Partial<JourneySession> = {},
-): JourneySession {
+  extra: Partial<SampleSession> = {},
+): SampleSession {
   const local_day = localDay(started_utc_ms);
   return {
     session_id: sampleId("5e550000", no),
@@ -83,7 +85,7 @@ function session(
   };
 }
 
-const SESSIONS: readonly JourneySession[] = [
+const SESSIONS: readonly SampleSession[] = [
   session(1, BRIDGE_DOC, at(11, 21, 9, 58), 45, 38, [412], {
     note: "Đã viết xong cảnh đầu cầu.",
   }),
@@ -105,7 +107,7 @@ const SESSIONS: readonly JourneySession[] = [
 // Đủ 500 phiên của Truyện, dồn cả vào kỳ 17–23/11 để ca đo nạp thêm có nghĩa; tránh hai ngày tắt ghi. Vì vậy tình huống
 // này có số tổng khác 1.652.
 const MANY_DAYS = [17, 18, 21, 22, 23];
-function manySessions(): readonly JourneySession[] {
+function manySessions(): readonly SampleSession[] {
   const own = SESSIONS.filter(
     (item) => item.scope_id !== null && item.started_utc_ms >= at(11, 17, 0, 0),
   ).length;
@@ -140,7 +142,7 @@ const milestone = (
   pinned,
 });
 
-const DATA: JourneyData = {
+const DATA: SampleData = {
   today: TODAY,
   story_id: STORY,
   story_title:
@@ -201,7 +203,7 @@ const WIKI: readonly WikiDay[] = [
   { day: "2026-11-22", words: 300, minutes: 20 },
 ];
 
-function sampleData(situation: ViewState): JourneyData {
+function sampleData(situation: ViewState): SampleData {
   if (situation === "first")
     return { ...DATA, sessions: [], gaps: [], milestones: [], stages: [] };
   if (situation === "many") return { ...DATA, sessions: manySessions() };
@@ -226,7 +228,7 @@ export class JourneySampleStore extends Watched {
   // Các nơi màn đã nhờ mở, theo thứ tự.
   readonly opened: JourneyLink[] = [];
   readonly filter: JourneyFilter;
-  #data: JourneyData;
+  #data: SampleData;
   #situation: ViewState;
   #clock = NOW;
 
@@ -236,11 +238,11 @@ export class JourneySampleStore extends Watched {
     this.#data = sampleData(situation);
     this.filter =
       situation === "no_match"
-        ? { scope: "standalone", period: "previous" }
+        ? { scope: "standalone", through: "2026-11-16" }
         : DEFAULT_FILTER;
   }
 
-  get data(): JourneyData {
+  get data(): SampleData {
     this.track();
     return this.#data;
   }
@@ -301,6 +303,8 @@ const goal = (
   target,
   scheduled: null,
   pinned: true,
+  // Đặt từ trước hôm nay của bộ mẫu.
+  created_utc_ms: Date.parse("2026-11-01T08:00:00+07:00"),
   ...extra,
 });
 

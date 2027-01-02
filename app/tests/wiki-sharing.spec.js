@@ -1,3 +1,4 @@
+// nhóm: wiki-browse
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";
 
@@ -72,7 +73,14 @@ async function open(
           "lilikan.sample",
           JSON.stringify({
             stories: stories.map(({ id, title }, i) => ({
-              story: { story_id: id, title },
+              story: {
+                story_id: id,
+                title,
+                description: null,
+                cover_asset_id: null,
+                created_utc_ms: 0,
+                updated_utc_ms: 0,
+              },
               context_id: "00000000-0000-0000-0004-00000000000" + i,
               volumes: [],
             })),
@@ -226,6 +234,14 @@ test("copies to another story, names what was left out and keeps the old one", a
     "Hồ sơ đang ở Truyện này",
   );
   await option(picker, "Bến cũ").click();
+  // Truyện đang chọn có viền và dấu ✓, không chỉ khác màu nền (phiếu P-F42, hàng 2e).
+  expect(
+    await option(picker, "Bến cũ").evaluate((node) => [
+      node.getAttribute("aria-selected"),
+      getComputedStyle(node).boxShadow !== "none",
+      getComputedStyle(node, "::after").borderBottomWidth,
+    ]),
+  ).toEqual(["true", true, "2px"]);
   await button(picker, "Sao chép").click();
 
   const done = box(page, "Đã sao chép «Ông Sáu» sang Bến cũ");
@@ -405,35 +421,39 @@ test("creates where the list is looking and says where when it is not", async ({
 
 // Hình học: ở 1.100 và 1.440 px hộp và danh sách Truyện không tràn.
 for (const width of [1100, 1440])
-  test(`fits at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 700 });
-    await open(page, profileUrl(SAU), {
-      profiles: [
-        profile(SAU, "Ông Sáu", GIO, {
-          sections: pointing(
-            ...Array.from({ length: 30 }, (_, i) => [
-              uuid(100 + i),
-              "Người quen ở bến thứ " + i,
-            ]),
+  test(
+    `fits at ${width}px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 700 });
+      await open(page, profileUrl(SAU), {
+        profiles: [
+          profile(SAU, "Ông Sáu", GIO, {
+            sections: pointing(
+              ...Array.from({ length: 30 }, (_, i) => [
+                uuid(100 + i),
+                "Người quen ở bến thứ " + i,
+              ]),
+            ),
+          }),
+          ...Array.from({ length: 30 }, (_, i) =>
+            profile(uuid(100 + i), "Người quen ở bến thứ " + i, GIO),
           ),
-        }),
-        ...Array.from({ length: 30 }, (_, i) =>
-          profile(uuid(100 + i), "Người quen ở bến thứ " + i, GIO),
+        ],
+      });
+      await copyTo(page, "Bến cũ");
+      const done = box(page, "Đã sao chép «Ông Sáu» sang Bến cũ");
+      await expect(done.getByRole("listitem")).toHaveCount(30);
+      await expect(button(done, "Lưu trữ bản cũ")).toBeInViewport({ ratio: 1 });
+      await expect(done.getByText("Có Lưu trữ bản cũ không?")).toBeInViewport({
+        ratio: 1,
+      });
+      expect(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth <=
+            document.documentElement.clientWidth,
         ),
-      ],
-    });
-    await copyTo(page, "Bến cũ");
-    const done = box(page, "Đã sao chép «Ông Sáu» sang Bến cũ");
-    await expect(done.getByRole("listitem")).toHaveCount(30);
-    await expect(button(done, "Lưu trữ bản cũ")).toBeInViewport({ ratio: 1 });
-    await expect(done.getByText("Có Lưu trữ bản cũ không?")).toBeInViewport({
-      ratio: 1,
-    });
-    expect(
-      await page.evaluate(
-        () =>
-          document.documentElement.scrollWidth <=
-          document.documentElement.clientWidth,
-      ),
-    ).toBe(true);
-  });
+      ).toBe(true);
+    },
+  );

@@ -41,6 +41,8 @@ export interface StructureChapter {
   readonly revisions: readonly SavedRevision[];
   // Tối đa một mốc chưa thu hồi cho mỗi nhãn, như `lib_progress_get`.
   readonly progress: readonly ProgressRow[];
+  // Còn lần đăng có hiệu lực, hoặc mang mốc Đã đăng; trống khi chưa đọc được.
+  readonly published?: boolean;
   // Số mốc «độc giả biết» đặt theo thứ tự kể ở Chương này.
   readonly reader_marks: number;
 }

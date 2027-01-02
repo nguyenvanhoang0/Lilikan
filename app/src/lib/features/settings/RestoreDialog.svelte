@@ -3,9 +3,11 @@
   import type {
     BackupGeneration,
     JobReceipt,
+    LaterOutcome,
   } from "../../bridge/backup-commands";
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
+  import Checkbox from "../../ui/basic/Checkbox.svelte";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
   import SelectionCards from "../../ui/basic/SelectionCards.svelte";
   import TextField from "../../ui/basic/TextField.svelte";
@@ -18,6 +20,7 @@
     journalState,
     type RestoredVault,
   } from "./backup-text";
+  import { laterParts } from "./later-writing";
   import {
     folderStamp,
     freeFolderName,
@@ -27,6 +30,7 @@
   } from "./vault-path";
   import type { ReplaceTarget } from "./vault-damage.svelte";
   import RestoredDetails from "./RestoredDetails.svelte";
+  import RestoredLater from "./RestoredLater.svelte";
 
   interface Props {
     open: boolean;
@@ -43,8 +47,14 @@
     taken: readonly string[];
     // Mở hộp chọn thư mục, trả rỗng khi tác giả hủy. Bên gọi giữ `parent`.
     onchoose: () => Promise<string | null>;
-    onrestore: (generation: BackupGeneration, folder: string) => void;
+    onrestore: (
+      generation: BackupGeneration,
+      folder: string,
+      includeLater: boolean,
+    ) => void;
     onbackup?: () => void;
+    // Gói nằm trong thư mục kho đang mất: nói cần nối lại thay vì «chưa có gói», và mở hộp nối lại.
+    onrelink?: () => void;
     onopen: (folder: string) => void;
     onclose: () => void;
     // Thay bản làm việc hỏng của đúng một kho (phiếu P-G11): không hỏi tên và nơi đặt kho mới.
@@ -54,6 +64,8 @@
     searchProblem?: string | null;
     // Các dòng về nơi sao lưu cũ, thiết lập và bản cũ ở bước «Đã phục hồi».
     receipt?: JobReceipt | null;
+    // Phần viết sau bản đã chọn: đã lấy gì, chưa lấy được gì (phiếu P-G72).
+    later?: LaterOutcome | null;
     ready?: boolean;
     destination?: string | null;
     onkeepdestination?: () => void;
@@ -73,12 +85,14 @@
     onchoose,
     onrestore,
     onbackup,
+    onrelink,
     onopen,
     onclose,
     replacing = null,
     onsearch,
     searchProblem = null,
     receipt = null,
+    later = null,
     ready = true,
     destination = null,
     onkeepdestination,
@@ -90,6 +104,8 @@
   let details = $state<HTMLElement>();
   // Tên tác giả tự gõ cho đúng thế hệ đang chọn; đổi thế hệ thì về tên gợi ý theo ngày giờ của bản đó.
   let typed = $state.raw<{ id: string; name: string } | null>(null);
+  // Ô «Lấy cả phần viết sau bản này» tác giả đã đổi cho đúng thế hệ đang chọn.
+  let asked = $state.raw<{ id: string; take: boolean } | null>(null);
   let choosing = $state(false);
   let selector = $state<HTMLElement>();
   const selected = $derived(
@@ -97,6 +113,20 @@
       generations.find(({ directory }) => !unreadable.has(directory)) ??
       generations[0],
   );
+  // Chọn bản cũ hơn là muốn quay về lúc đó, nên không tự lấy phần viết sau (phiếu P-G72, ca 6).
+  const takeLater = $derived.by(() => {
+    if (!selected) return false;
+    // Bản mới nhất không đọc được thì tác giả buộc phải lùi, không phải muốn quay về lúc đó.
+    const newest = Math.max(
+      ...generations
+        .filter(({ directory }) => !unreadable.has(directory))
+        .map((entry) => entry.commit_seq),
+    );
+    // Không có gói mới hơn đọc được thì vẫn hỏi lõi ở bản mới nhất, để nêu Truyện chỉ còn gói hỏng.
+    return asked !== null && asked.id === selected.id
+      ? asked.take
+      : selected.commit_seq === newest;
+  });
   const name = $derived(
     typed !== null && typed.id === selected?.id
       ? typed.name
@@ -131,6 +161,7 @@
       reviewing = false;
       choice = "";
       typed = null;
+      asked = null;
     } else if (selected && choice !== selected.id) {
       choice = selected.id;
     }
@@ -169,7 +200,7 @@
 
   async function confirm(generation: BackupGeneration) {
     if (replacing !== null) {
-      onrestore(generation, replacing.folder);
+      onrestore(generation, replacing.folder, takeLater);
       close();
       return;
     }
@@ -177,8 +208,10 @@
     const place = parent ?? (await choose());
     // Hủy hộp chọn thì ở lại bước này; hộp đã đóng trong lúc chờ thì thôi.
     if (place === null || !open) return;
+    // Đóng hộp làm mới các lựa chọn, nên đọc trước.
+    const include = takeLater;
     close();
-    onrestore(generation, joinFolder(place, folder));
+    onrestore(generation, joinFolder(place, folder), include);
   }
 
   async function back() {
@@ -197,7 +230,9 @@
   const title = $derived(
     t(
       generations.length === 0
-        ? "settings.restore.empty"
+        ? onrelink
+          ? "settings.restore.unread"
+          : "settings.restore.empty"
         : reviewing
           ? "settings.restore.review"
           : "settings.restore.title",
@@ -207,7 +242,13 @@
 
 <Dialog bind:open {title} size="medium" oncancel={onclose}>
   {#if !selected}
-    <p>{t("settings.restore.empty_description")}</p>
+    <p>
+      {t(
+        onrelink
+          ? "settings.restore.unread_description"
+          : "settings.restore.empty_description",
+      )}
+    </p>
   {:else if reviewing}
     <dl class="details" bind:this={details} tabindex="-1">
       <dt>{t("settings.restore.generation")}</dt>
@@ -250,14 +291,54 @@
         </dd>
       {/if}
     </dl>
+    {#if selected.later}
+      {@const { id } = selected}
+      {@const date = backupDate(selected.published_utc_ms)}
+      <div class="later" data-later>
+        <p>
+          {t("settings.restore.later.available", {
+            date,
+            parts: laterParts(
+              selected.later.stories,
+              selected.later.library_items,
+            ),
+            latest: backupDate(selected.later.latest_utc_ms),
+          })}
+        </p>
+        <Checkbox
+          label={t("settings.restore.later.include")}
+          checked={takeLater}
+          onchange={(take: boolean) => (asked = { id, take })}
+        />
+        {#if takeLater}
+          <p>
+            {t(
+              // Thay kho hỏng thì nhật ký lấy từ bản cũ khi còn đọc được, không theo giờ này.
+              selected.journal.status === "present" && replacing === null
+                ? "settings.restore.later.library_with_journal"
+                : "settings.restore.later.library",
+              { date },
+            )}
+          </p>
+        {/if}
+      </div>
+    {/if}
     {#if replacing !== null}
       <p data-replace-loss>
-        {t(
-          replacing.lost
-            ? "settings.restore.replace.loss_no_copy"
-            : "settings.restore.replace.loss",
-          { date: backupDate(selected.published_utc_ms) },
-        )}
+        {#if selected.later && takeLater}
+          {t(
+            replacing.lost
+              ? "settings.restore.replace.loss_later_no_copy"
+              : "settings.restore.replace.loss_later",
+          )}
+        {:else}
+          {t(
+            replacing.lost
+              ? "settings.restore.replace.loss_no_copy"
+              : "settings.restore.replace.loss",
+            { date: backupDate(selected.published_utc_ms) },
+          )}
+        {/if}
       </p>
       {#if replacing.chapter !== null}
         <p>
@@ -320,15 +401,26 @@
   {#snippet footer()}
     {#if !selected}
       <Button label={t("settings.common.close")} onclick={close} />
-      <Button
-        variant="primary"
-        label={t("settings.restore.backup_library")}
-        disabled={backupDisabled}
-        onclick={() => {
-          close();
-          onbackup?.();
-        }}
-      />
+      {#if onrelink}
+        <Button
+          variant="primary"
+          label={t("settings.recovery.relink")}
+          onclick={() => {
+            close();
+            onrelink();
+          }}
+        />
+      {:else}
+        <Button
+          variant="primary"
+          label={t("settings.restore.backup_library")}
+          disabled={backupDisabled}
+          onclick={() => {
+            close();
+            onbackup?.();
+          }}
+        />
+      {/if}
     {:else if reviewing}
       {@const generation = selected}
       <Button label={t("settings.common.back")} onclick={() => void back()} />
@@ -353,6 +445,7 @@
   {@const folder = restored.folder}
   {@const journal = journalResult(restored.journal)}
   <Dialog
+    primaryOnOpen
     open
     title={t("settings.restore.complete")}
     size="medium"
@@ -385,6 +478,9 @@
       <dt>{t("settings.restore.index")}</dt>
       <dd>{t("settings.restore.index_running")}</dd>
     </dl>
+    {#if later !== null}
+      <RestoredLater {later} replaced={receipt?.replaced === true} />
+    {/if}
     {#if receipt !== null}
       <RestoredDetails
         {receipt}
@@ -423,6 +519,10 @@
     gap: var(--space-2) calc(var(--space-3) + var(--space-1) / 2);
     margin: 0 0 var(--space-3);
   }
+  .details:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--space-1);
+  }
   .search {
     display: grid;
     justify-items: start;
@@ -435,6 +535,12 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
+  }
+  .later {
+    margin: 0 0 var(--space-3);
+  }
+  .later p {
+    margin: 0;
   }
   .name {
     margin: 0 0 var(--space-3);

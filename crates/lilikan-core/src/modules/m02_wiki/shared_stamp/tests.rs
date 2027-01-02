@@ -450,7 +450,7 @@ fn backup_is_pending_when_shared_wiki_changes_at_the_same_commit() {
         .unwrap();
     assert_eq!(generation.commit_seq, commit_seq);
     assert_eq!(
-        backup.status(&request, &codecs).unwrap().state,
+        backup.status(&request).unwrap().state,
         BackupState::UpToDate
     );
 
@@ -465,7 +465,7 @@ fn backup_is_pending_when_shared_wiki_changes_at_the_same_commit() {
             .unwrap(),
         1,
     );
-    let pending = backup.status(&request, &codecs).unwrap();
+    let pending = backup.status(&request).unwrap();
     assert_eq!(pending.state, BackupState::Pending);
     assert_eq!(pending.generations[0].id, generation.id);
 }

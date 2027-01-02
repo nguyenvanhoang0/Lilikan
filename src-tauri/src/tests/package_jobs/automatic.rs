@@ -33,6 +33,7 @@ use tauri::Listener;
 use super::*;
 use crate::tests::{PANE_ID, WORKSPACE_KEY, text_content};
 
+mod changes;
 mod diagnostics;
 mod failure;
 mod idle;
@@ -51,6 +52,7 @@ struct HeldCapture {
     library_gates: Mutex<VecDeque<Gate>>,
     library_error: Mutex<Option<&'static str>>,
     library_captures: AtomicUsize,
+    story_captures: AtomicUsize,
 }
 
 impl HeldCapture {
@@ -111,6 +113,7 @@ impl PackageCodec for HeldCapture {
             }
             &self.library_gates
         } else {
+            self.story_captures.fetch_add(1, Ordering::AcqRel);
             &self.gates
         };
         let gate = gates.lock().unwrap().pop_front();
@@ -154,7 +157,7 @@ impl Desk {
         self.app.create_vault(folder);
     }
 
-    /// Giữ luồng nền ngay sau phạm vi kế tiếp, lúc nó báo giao diện đọc lại: lượt chụp, gồm cả bản chép nhật ký,
+    /// Giữ luồng nền ngay sau phạm vi kế tiếp có gì khác để hiện, lúc nó báo giao diện đọc lại: lượt chụp, gồm cả bản chép nhật ký,
     /// đã xong mà luồng chưa dừng.
     fn hold_after_next_scope(&self) -> Held {
         let (entered, wait_entered) = mpsc::channel();

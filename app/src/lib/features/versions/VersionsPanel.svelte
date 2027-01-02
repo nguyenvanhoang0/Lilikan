@@ -3,7 +3,7 @@
   Chỉ nhận dữ liệu và hàm xử lý qua props; tên «Phiên bản» là đầu bảng của ray.
 -->
 <script lang="ts">
-  import { onMount, tick } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import { t } from "../../i18n/translate";
   import type { ViewState } from "../../shell/view-state";
@@ -13,6 +13,7 @@
   import type { VerListRes } from "../../types/gen/VerListRes";
   import Button from "../../ui/basic/Button.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import { trackTitleEdit } from "../../ui/basic/title-edits";
   import DayMarks from "./DayMarks.svelte";
   import CreateVersionDialog from "./CreateVersionDialog.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
@@ -26,6 +27,7 @@
     versionNumber,
     dayMonth,
   } from "./labels";
+  import type { UnsavedName, VersionCreation } from "./live-versions.svelte";
   import type { PublishedVersion } from "./published";
   import type { OpenedRow } from "./return-focus";
   import SetMainDialog from "./SetMainDialog.svelte";
@@ -56,10 +58,11 @@
     source?: DocVersionInfo;
     // Các phiên bản đang mở dòng «Các mốc».
     expanded?: SvelteSet<string>;
-    // Tên trống thì là `null`.
-    oncreate: (label: string | null, kept?: string | null) => void;
-    // Có thì đổi được tên ngay ở hàng, bằng F2 hay ⋯.
-    onrename?: (versionId: string, label: string | null) => void;
+    oncreate: () => VersionCreation;
+    // Có thì đổi được tên ngay ở hàng, bằng F2 hay ⋯. Tên trống thì là `null`; `false` là chưa ghi được.
+    onrename?: (versionId: string, label: string | null) => Promise<boolean>;
+    // Tên vừa ghi lỗi ở hộp Tạo phiên bản: ô đổi tên của hàng đó mở sẵn.
+    unsavedName?: UnsavedName;
     // Có thì hàng của bản không đang viết có «Viết bản này».
     onwork?: (versionId: string) => void;
     // `null` là để bản chính tự theo bản viết gần nhất.
@@ -91,6 +94,7 @@
     expanded = new SvelteSet(),
     oncreate,
     onrename,
+    unsavedName,
     onwork,
     onsetmain,
     onopen,
@@ -177,11 +181,20 @@
   // Phiên bản đang sửa tên tại hàng, và tên đang gõ.
   let renaming = $state<string>();
   let draftName = $state("");
+  // Lượt ghi tên đang chạy: gọi thêm thì chờ chung, không gửi hai lần.
+  let savingName = $state.raw<Promise<boolean>>();
+  // Tên vừa ghi lỗi. Ô còn mở; «Thử lại» ở dải báo ghi được tên đó thì ô đóng.
+  let failedName = $state<string>();
 
   async function startRename(version: DocVersionInfo): Promise<void> {
     if (!onrename || readOnly || gone.has(version.version_id)) return;
-    draftName = versionLabel(version);
-    renaming = version.version_id;
+    await editName(version.version_id, versionLabel(version));
+  }
+
+  async function editName(id: string, name: string, failed?: string) {
+    draftName = name;
+    failedName = failed;
+    renaming = id;
     // Menu ⋯ trả focus về nút của nó khi đóng, nên đợi xong mới vào ô.
     await tick();
     globalThis.requestAnimationFrame(() => {
@@ -191,12 +204,47 @@
     });
   }
 
-  function endRename(version: DocVersionInfo, save: boolean): void {
-    if (renaming !== version.version_id) return;
-    renaming = undefined;
+  // Ghi lỗi thì giữ ô và chữ đã gõ, như `EditableTitle`. `true` là ô đã đóng.
+  function saveName(): Promise<boolean> {
+    return (savingName ??= sendName().finally(() => (savingName = undefined)));
+  }
+
+  async function sendName(): Promise<boolean> {
+    const id = renaming;
+    const version = versions.find(({ version_id }) => version_id === id);
     const label = draftName.trim();
-    if (save && !readOnly && label !== versionLabel(version))
-      onrename?.(version.version_id, label || null);
+    if (id && version && !readOnly && label !== versionLabel(version)) {
+      if ((await onrename?.(id, label || null)) === false) {
+        failedName = label;
+        return false;
+      }
+    }
+    if (renaming === id) renaming = undefined;
+    return true;
+  }
+
+  $effect(() => {
+    if (!unsavedName) return;
+    const { versionId, name } = unsavedName;
+    untrack(() => void editName(versionId, name, name));
+  });
+
+  // Cổng chờ lưu của cửa sổ: rời màn hay đóng cửa sổ thì ghi tên trước (phiếu P-F95, ca 4c).
+  $effect(() => {
+    if (renaming !== undefined) return trackTitleEdit(saveName);
+  });
+  $effect(() => {
+    const version = versions.find(({ version_id }) => version_id === renaming);
+    if (version && failedName === versionLabel(version)) renaming = undefined;
+  });
+
+  function leaveName(event: FocusEvent): void {
+    // Hộp hỏi vừa mở vì tên này chưa ghi được: đừng gửi lại.
+    const { ownerDocument } = event.currentTarget as HTMLElement;
+    if (failedName === draftName.trim()) return;
+    // Cửa sổ mất focus thì ô vẫn là phần tử đang chọn.
+    if (ownerDocument.activeElement === event.currentTarget) return;
+    void saveName();
   }
 
   async function onrenamekey(
@@ -207,9 +255,13 @@
     if (event.key !== "Enter" && event.key !== "Escape") return;
     event.preventDefault();
     event.stopPropagation();
-    endRename(version, event.key === "Enter");
+    if (event.key === "Enter") {
+      if (!(await saveName())) return;
+    } else if (savingName) return;
+    else renaming = undefined;
     await tick();
-    rowOf(version.version_id)?.focus();
+    const { activeElement, body } = globalThis.document;
+    if (activeElement === body) rowOf(version.version_id)?.focus();
   }
 
   function onrowkey(event: KeyboardEvent, version: DocVersionInfo): void {
@@ -305,8 +357,9 @@
                   version: versionNumber(version),
                 })}
                 bind:value={draftName}
+                readonly={savingName !== undefined}
                 onkeydown={(event) => void onrenamekey(event, version)}
-                onblur={() => endRename(version, true)}
+                onblur={leaveName}
               />
             {:else}
               <b>{versionName(version)}</b>

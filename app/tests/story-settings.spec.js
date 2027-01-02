@@ -1,3 +1,4 @@
+// nhóm: library, structure, editor, studio-tabs, command-palette
 import { expect, test } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 

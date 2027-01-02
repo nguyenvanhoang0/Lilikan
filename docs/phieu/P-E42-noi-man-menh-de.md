@@ -22,7 +22,7 @@
 | 7 | `docs/thiet-ke/van-ban/A8-Menh-de.md` | dòng 73–75 | 73–75 | 170 |
 | 8 | `app/src/lib/features/propositions/propositions.ts` | dòng 356–487 | 356–487 | 527 |
 | 9 | `app/src/app/StudioPage.svelte` | dòng 834–847 | 834–847 | 45 |
-| 10 | `app/src/lib/workspace/studio-context.ts` | dòng 24–44 | 24–44 | 152 |
+| 10 | `app/src/lib/workspace/studio-context.ts` | dòng 24–44 | 24–44 | 170 |
 | 11 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 202–241 | 202–241 | 249 |
 | 12 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 22–32 | 22–32 | 57 |
 | 13 | `app/src/lib/features/propositions/NewPropositionDialog.svelte` | dòng 268–279 | 268–279 | 72 |

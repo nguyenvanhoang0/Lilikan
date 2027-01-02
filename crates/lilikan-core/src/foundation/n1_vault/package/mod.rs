@@ -36,6 +36,7 @@ pub use codecs::{
 };
 pub(super) use held::HeldSnapshot;
 pub use holds::{with_content_cleanup, with_unheld_asset};
+pub(super) use manifest::format_version;
 pub use manifest::{
     ExternalEndpoint, HistoryPolicy, PackageFile, PackageFileKind, PackageManifest, PackageScope,
 };
@@ -43,6 +44,7 @@ pub(super) use reader::identity;
 pub(super) use reader::{
     EntrySource, RestorePackage, check_reader_version, open_package_entries,
     open_package_for_restore, open_package_with_digest, peek_manifest, verify_backup_package,
+    verify_merged_package,
 };
 pub use reader::{VerifiedPackage, open_package};
 pub(super) use staging_io::StagingIo;

@@ -15,7 +15,7 @@ use super::*;
 const HOUR_MS: i64 = 3_600_000;
 
 impl Desk {
-    fn library_id(&self) -> Uuid {
+    pub(super) fn library_id(&self) -> Uuid {
         let vault = self.state().session().unwrap().vault.clone();
         vault
             .read(DbFile::Workspace, |db| {
@@ -53,7 +53,7 @@ impl Desk {
             .collect()
     }
 
-    fn idea(&self, title: &str) {
+    pub(super) fn idea(&self, title: &str) {
         self.app.call(
             "idea_create",
             json!({"scope_id": self.library_id(), "op_id": Uuid::new_v4(), "title": title,
@@ -61,7 +61,7 @@ impl Desk {
         );
     }
 
-    fn use_module(&self, code: &str, level: ModuleLevel) {
+    pub(super) fn use_module(&self, code: &str, level: ModuleLevel) {
         cfg_module_set(
             &self.state().session().unwrap().vault,
             CfgModuleSetReq {
@@ -77,7 +77,7 @@ impl Desk {
         .unwrap();
     }
 
-    fn shared_profile(&self, title: &str) {
+    pub(super) fn shared_profile(&self, title: &str) {
         self.app.call(
             "wiki_profile_create",
             json!({"op_id": Uuid::new_v4(), "scope_id": self.library_id(), "title": title,
@@ -131,12 +131,17 @@ impl Desk {
     }
 }
 
-/// `backup/<kho>/library/<phạm vi>` ở nơi lưu chỉ có một kho.
+/// `backup/<kho>/library/<phạm vi>` ở nơi lưu chỉ có một kho. Cạnh thư mục của kho còn tệp «Đọc trước» và
+/// bộ Markdown (P-A94), không mang mã.
 fn library_root(destination: &Path) -> PathBuf {
     let only = |path: PathBuf| {
-        let entries: Vec<_> = fs::read_dir(path).unwrap().collect();
+        let entries: Vec<_> = fs::read_dir(path)
+            .unwrap()
+            .map(|entry| entry.unwrap())
+            .filter(|entry| Uuid::parse_str(entry.file_name().to_str().unwrap()).is_ok())
+            .collect();
         assert_eq!(entries.len(), 1);
-        entries[0].as_ref().unwrap().path()
+        entries[0].path()
     };
     only(only(destination.join("backup")).join("library"))
 }
@@ -155,7 +160,7 @@ pub(super) fn backed_up() -> (tempfile::TempDir, PathBuf, Desk, Chapter) {
 }
 
 /// Mở lại kho để có phiên mới.
-fn reopened(root: &Path, desk: Desk) -> Desk {
+pub(super) fn reopened(root: &Path, desk: Desk) -> Desk {
     desk.state().close_vault();
     drop(desk);
     Desk::open(root, "vault")
@@ -472,6 +477,11 @@ fn closing_inside_the_journey_leaves_the_goal_to_the_next_opening() {
 fn leaving_the_journey_during_a_comparison_still_backs_up_the_goal() {
     // Nghiệm thu P-G65 ca 1b: lượt đang chạy đã chép xong nhật ký mới tới lúc mục tiêu được đặt.
     let (root, destination, desk) = overdue_with_journey();
+    // Lượt chỉ so mà không ra bản mới thì không báo, trừ khi nó vừa thấy một bản cũ hỏng (P-G59).
+    let listed = desk.list(json!({"kind": "library"}))["generations"].clone();
+    assert_eq!(listed.as_array().unwrap().len(), 2);
+    let older = Path::new(listed[0]["directory"].as_str().unwrap());
+    fs::write(older.join("publication.json"), "{}").unwrap();
     let held = desk.hold_after_next_scope();
     desk.report("left_journey");
     held.entered();
@@ -623,7 +633,10 @@ fn closing_stops_the_library_backup_and_the_next_opening_repeats_it() {
 
     desk.switch(&root.path().join("vault"));
     assert_eq!(desk.library_policies().len(), 1);
-    assert_eq!(desk.list(json!({"kind": "library"}))["generations"], before);
+    // Gói Truyện của lượt vừa bị ngắt đã xong, nên thế hệ cũ nay có thêm `later` (P-G72).
+    let mut kept = desk.list(json!({"kind": "library"}))["generations"].clone();
+    kept[0].as_object_mut().unwrap().remove("later");
+    assert_eq!(kept, before);
     desk.report("opened");
     desk.wait_idle();
     assert_eq!(desk.library_policies(), ["session_end", "catch_up"]);

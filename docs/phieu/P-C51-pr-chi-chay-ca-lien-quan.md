@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi PR có mã giao diện hay chạm tệp sinh; đợt gộp và `main` không đổi.
 - **Bản sửa của** Không có. Chủ dự án đồng ý 1/1 22:35. TL đo ngày 1/1: nhật ký 377 lượt CI đỏ từ 22/12, tệp đã đổi của 208 PR gộp từ 29/12.
 
-- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Thường · **Dấu** CI · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Thường · **Dấu** CI · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** —
 - **Gấp** (1/1): CI là chỗ nghẽn của mọi phiếu: lượt của một PR chờ và chạy tới vài giờ.
 
@@ -14,8 +14,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `tools/ci_scope.sh` | dòng 1–150 | 1–150 | 918 |
-| 2 | `.github/workflows/kiem.yml` | dòng 266–337 | 266–337 | 351 |
+| 1 | `tools/ci_scope.sh` | dòng 1–150 | 1–150 | 928 |
+| 2 | `.github/workflows/kiem.yml` | dòng 266–337 | 266–337 | 352 |
 | 3 | `tools/test_ci_scope.py` | dòng 1–60 | 1–60 | 186 |
 
 ## Mục tiêu
@@ -89,15 +89,15 @@ Nên phần lợi lớn là loại A; với loại D chỉ bớt được nhờ 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính, đã bật bộ chọn theo Quyết định TL 2/1 03:33
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca có bộ thử ở `tools/`.
-- [ ] Bảng chạy thử ở Bàn giao, TL đã trả lời trước khi bật.
-- [ ] Một lượt đủ sau khi bật có đúng số ca như trước phiếu này.
+- [x] Mọi ca của Bảng ca có bộ thử ở `tools/`.
+- [x] Bảng chạy thử ở Bàn giao, TL đã trả lời trước khi bật.
+- [x] Một lượt đủ sau khi bật có đúng số ca như trước phiếu này.
 
 ## Không làm
 
@@ -105,4 +105,42 @@ Xóa ca vì chưa từng đỏ.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 3/3. Đọc thêm: phần còn lại của `kiem.yml` và `tools/test_ci_scope.py`, `shell/registry.ts`.
+
+**Trạng thái:** xong cả hai phần, bộ chọn **đã bật** (`ENABLED = True` ở `tools/ci_specs.py`) theo Quyết định TL trên #1922. Vòng 1: sửa cách đọc chú thích và khóa chữ ghép; trên 168 PR đếm lại, số PR mỗi loại không đổi. Đã lấy `main` mới, tệp thử mới đều có nhóm.
+
+**Chạy thử, 147 lượt PR có job Giao diện đỏ từ 22/12:** 131 vẫn đỏ, 16 lọt, cả 16 không do mã của PR:
+
+- 9 lượt xanh khi chạy lại đúng commit đó: C24, M46, A64, M89, M93, M88, A88, E39, B46.
+- 6 lượt đỏ ở ca mà nhánh khác cũng đỏ: M60, M52, K08, G37, F79, G35.
+- 1 lượt do giờ máy sang năm mới, `main` cũng đỏ: G47.
+
+**Phút máy Playwright trên Linux, 175 PR gộp từ 29/12 có chạm giao diện** (nội suy từ một lượt đủ, 83 phút):
+
+| Loại | PR | Mỗi PR |
+|---|---|---|
+| Chọn nhóm (A, B, C) | 45 | trung vị 4,6 phút |
+| D, bỏ ca lặp | 98 | 79 |
+| Chạy đủ cả ca lặp | 32 | 83 |
+
+Tổng 14.490 còn 10.838 phút, bớt 25%. Ca lặp: 171 trên 4.000 ca, khoảng 3,7 phút.
+
+**Số ca:** nhánh 4.000, `main` 4.000 (`--list`, 145 tệp); loại D chạy 3.829.
+
+**Năm tệp làm nhiều PR thành loại D nhất.** Đếm lại trên 168 PR phiếu gộp từ 29/12 có chạm `app/`, 104 PR loại D; một PR có thể tính ở nhiều tệp:
+
+| Tệp | PR |
+|---|---|
+| `bridge/sample-commands.ts` | 48 |
+| `app/App.svelte` | 37 |
+| `bridge/commands.ts` | 35 |
+| `app/StudioPage.svelte` | 27 |
+| `i18n/vi.json` | 19 |
+
+Chỉ 11 PR là loại D riêng vì năm tệp này.
+
+**Kiểm** sau khi lấy `main` (ca đỏ vòng 1: `python3 -m unittest tools.test_ci_specs` với mã cũ đỏ 4 ca): bộ thử `tools/`, mọi `check_*.py`, hợp đồng, DDL, `pnpm` check, lint, format, build, ca Node, `cargo fmt` đạt. Playwright: 474 ca của 11 tệp `main` vừa đổi đạt; cả 4.000 ca và `cargo test` theo CI của PR.
+
+**Còn mở:** không. Lượt đủ ở `2ef83a98`: 3.854 ca trên cả hai hệ, bằng `main` lúc đó. Tiêu hao: không đo được, 4 phiên.
+
+**Câu hỏi cho TL:** không có.

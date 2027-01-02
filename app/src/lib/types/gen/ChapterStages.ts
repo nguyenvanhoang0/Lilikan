@@ -5,7 +5,8 @@ import type { ProgressRow } from "./ProgressRow";
 
 /**
  * Mốc hiện hành của một Chương theo Doc chính. Chương không có Doc chính trống cả bốn trường
- * của Doc và `stages`. Bản chính chưa viết gì hoặc ở Lưu trữ thì hai trường bản lưu trống.
+ * của Doc và `stages`. Bản chính vừa tạo, chưa viết gì, lấy bản lưu mà nó tách ra; bản chính còn trắng hoặc ở
+ * Lưu trữ thì hai trường bản lưu trống.
  */
 export type ChapterStages = { chapter_id: ChapterId, doc_id: DocId | null, language_tag: string | null, latest_revision_id: string | null, latest_saved_utc_ms: number | null, 
 /**

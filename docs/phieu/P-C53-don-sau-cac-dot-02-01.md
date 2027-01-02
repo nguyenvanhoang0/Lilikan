@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/journey/MilestoneList.svelte` | dòng 1–110 | 1–110 | 463 |
-| 2 | `app/src/lib/features/journey/Journal.svelte` | dòng 150–230 | 150–230 | 292 |
+| 1 | `app/src/lib/features/journey/MilestoneList.svelte` | dòng 1–110 | 1–110 | 523 |
+| 2 | `app/src/lib/features/journey/Journal.svelte` | dòng 150–230 | 150–230 | 316 |
 
 ## Bảng ca
 

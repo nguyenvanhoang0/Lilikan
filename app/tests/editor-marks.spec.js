@@ -1,3 +1,4 @@
+// nhóm: editor
 // Gạch chân, gạch ngang, liên kết và xóa định dạng (phiếu P-F07). Số ca theo Bảng ca của phiếu.
 import { expect, test } from "@playwright/test";
 import Ajv2020 from "ajv/dist/2020.js";
@@ -474,6 +475,301 @@ test("P-F07 case 9: unknown marks and blocks open read-only with all text and ne
   expect(await content(page)).toEqual(FOREIGN);
 });
 
+// ---------- thuộc tính lạ (phiếu P-K36) ----------
+
+const quote = (attrs) => ({
+  type: "blockquote",
+  attrs,
+  content: [block("q", text("Ca dao"))],
+});
+const withAttrs = (node, attrs) => ({
+  ...node,
+  attrs: { ...node.attrs, ...attrs },
+});
+const heading = (id, value) => ({
+  type: "heading",
+  attrs: { id, level: 2 },
+  content: [text(value)],
+});
+const NEWER_ATTRS = [
+  [
+    "a paragraph",
+    docOf(
+      block("a", text("Gió")),
+      withAttrs(block("b", text("Bến")), { textAlign: "center" }),
+    ),
+    ["Gió", "Bến"],
+  ],
+  [
+    "a heading",
+    docOf(withAttrs(heading("a", "Đêm"), { textAlign: "center" })),
+    ["Đêm"],
+  ],
+  ["a quote", docOf(quote({ source: "dân gian" })), ["Ca dao"]],
+  [
+    "a scene break",
+    docOf(block("a", text("Gió")), {
+      type: "sceneBreak",
+      attrs: { sign: "***" },
+    }),
+    ["Gió"],
+  ],
+  // `false`, `0` và chuỗi rỗng vẫn là điều bản mới ghi, chỉ `null` mới nghĩa là «như cũ».
+  [
+    "a falsy value",
+    docOf(withAttrs(block("a", text("Gió")), { indent: 0 })),
+    ["Gió"],
+  ],
+  [
+    "the doc itself",
+    { ...PLAIN, attrs: { columns: 2 } },
+    ["Nghe gió chướng về."],
+  ],
+  [
+    "a link",
+    docOf(
+      block(
+        "a",
+        text("Gió", { type: "link", attrs: { href: HREF, title: "Bến" } }),
+      ),
+    ),
+    ["Gió"],
+  ],
+  [
+    "a format mark",
+    docOf(
+      block(
+        "a",
+        text("Gió "),
+        text("về", { type: "bold", attrs: { weight: 900 } }),
+      ),
+    ),
+    ["Gió về"],
+  ],
+];
+
+for (const [where, doc, lines] of NEWER_ATTRS)
+  test(`P-K36 cases 1 and 2: an unknown attribute on ${where} opens read-only and keeps the original`, async ({
+    page,
+  }) => {
+    const area = await mount(page, doc);
+    await expect(area).toHaveAttribute("contenteditable", "false");
+    await expect(area.locator("p, h2")).toHaveText(lines);
+    await page.evaluate(() => {
+      const { editor, format } = window.docEditor;
+      editor.setEditable(true);
+      editor.commands.insertContentAt(1, "x");
+      editor.commands.setTextSelection({ from: 1, to: 3 });
+      format.run({ type: "italic" }, true);
+    });
+    await expect(area).toHaveAttribute("contenteditable", "false");
+    await page.waitForTimeout(50);
+    expect(await page.evaluate(() => window.changes)).toEqual([]);
+    expect(await content(page)).toEqual(doc);
+  });
+
+test("P-K36 case 1: content of a newer version arriving later locks the editor, and older content unlocks it", async ({
+  page,
+}) => {
+  const area = await mount(page, PLAIN);
+  const load = (next) =>
+    page.evaluate((json) => window.docEditor.setContent(json), next);
+  const [, newer] = NEWER_ATTRS[0];
+  await load(newer);
+  await expect(area).toHaveAttribute("contenteditable", "false");
+  expect(await content(page)).toEqual(newer);
+  await load(PLAIN);
+  await expect(area).toHaveAttribute("contenteditable", "true");
+  expect(await content(page)).toEqual(PLAIN);
+  expect(await page.evaluate(() => window.changes)).toEqual([]);
+});
+
+const UNSET = { textAlign: null, indent: null };
+for (const [where, doc] of [
+  [
+    "one paragraph",
+    docOf(block("a", text("Gió")), withAttrs(block("b", text("Bến")), UNSET)),
+  ],
+  [
+    "every block and mark",
+    docOf(
+      withAttrs(heading("a", "Gió"), UNSET),
+      withAttrs(
+        block(
+          "b",
+          text("Bến", { type: "link", attrs: { href: HREF, title: null } }),
+          text(" cũ", { type: "bold", attrs: { weight: null } }),
+        ),
+        UNSET,
+      ),
+    ),
+  ],
+])
+  test(`P-K36 case 3: unknown attributes set to null on ${where} stay editable`, async ({
+    page,
+  }) => {
+    const area = await mount(page, doc);
+    await expect(area).toHaveAttribute("contenteditable", "true");
+    await page.waitForTimeout(50);
+    expect(await page.evaluate(() => window.changes)).toEqual([]);
+    await page.evaluate(() => {
+      window.docEditor.editor.commands.insertContentAt(1, "x");
+    });
+    await expect(area).toContainText("xGió");
+    const saved = await content(page);
+    expect(validate(saved), JSON.stringify(validate.errors)).toBe(true);
+  });
+
+// Mọi cây `doc` nằm trong một tệp mẫu.
+function docsIn(value) {
+  if (value === null || typeof value !== "object") return [];
+  if (value.type === "doc") return [value];
+  return Object.values(value).flatMap(docsIn);
+}
+
+test("P-K36 case 4: sample, imported and older docs stay editable", async ({
+  page,
+}) => {
+  const samples = docsIn(
+    JSON.parse(
+      await readFile(
+        new URL("../src/lib/samples/workspace.json", import.meta.url),
+        "utf8",
+      ),
+    ),
+  );
+  expect(samples.length).toBeGreaterThan(0);
+  // Bài nhập từ Word, Markdown chỉ có các nút, dấu và thuộc tính này.
+  const imported = docOf(
+    heading("a", "Một"),
+    block("b", text("Gió", link(), mark("bold")), { type: "hardBreak" }),
+    { type: "sceneBreak" },
+  );
+  // Bài cũ: đoạn chưa có ID, `attrs` rỗng hoặc vắng.
+  const older = docOf(
+    { type: "paragraph", content: [text("Bến")] },
+    { type: "paragraph", attrs: {} },
+  );
+  await mount(page, PLAIN);
+  const foreign = await page.evaluate(
+    (docs) =>
+      docs.filter((doc) => {
+        window.docEditor.setContent(doc);
+        return window.docEditor.isForeign();
+      }),
+    [...samples, imported, older],
+  );
+  expect(foreign).toEqual([]);
+});
+
+test("P-K36 case 4: every published attribute is declared, and new ones default to null", async ({
+  page,
+}) => {
+  const published = Object.values(schema.$defs).flatMap(({ properties }) =>
+    properties?.attrs
+      ? [[properties.type.const, Object.keys(properties.attrs.properties)]]
+      : [],
+  );
+  expect(published.length).toBeGreaterThan(0);
+  await mount(page, PLAIN);
+  const declared = await page.evaluate(() => {
+    const { nodes, marks } = window.docEditor.editor.schema;
+    return [...Object.values(nodes), ...Object.values(marks)].flatMap(
+      ({ name, spec }) =>
+        Object.entries(spec.attrs ?? {}).map(([attr, { default: value }]) => [
+          `${name}.${attr}`,
+          value ?? null,
+        ]),
+    );
+  });
+  const names = declared.map(([name]) => name);
+  expect(names).toEqual(
+    expect.arrayContaining(
+      published.flatMap(([type, attrs]) =>
+        attrs.map((attr) => `${type}.${attr}`),
+      ),
+    ),
+  );
+  // Mặc định khác `null` thì bản app cũ mở mọi bài ở chế độ chỉ đọc. `level` có từ bản đầu nên bản nào cũng biết.
+  expect(
+    declared.filter(
+      ([name, value]) => value !== null && name !== "heading.level",
+    ),
+  ).toEqual([]);
+});
+
+test("P-K36 case 5: a wiki body with an unknown attribute opens read-only", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(async (initial) => {
+    const [{ mount: render }, { default: BodyEditor }] = await Promise.all([
+      import("/@id/svelte"),
+      import("/src/lib/features/wiki-edit/BodyEditor.svelte"),
+    ]);
+    const target = document.createElement("div");
+    document.body.replaceChildren(target);
+    window.changes = [];
+    render(BodyEditor, {
+      target,
+      props: {
+        content: initial,
+        label: "Bài viết",
+        lang: "vi",
+        readOnly: false,
+        onchange: (next) => window.changes.push(next),
+      },
+    });
+  }, NEWER_ATTRS[0][1]);
+  await expect(page.getByRole("status")).toHaveText(
+    "Bài này được viết bằng bản Lilikan mới hơn nên ở đây chỉ đọc được. Cập nhật Lilikan để sửa.",
+  );
+  const area = page.getByRole("textbox", { name: "Bài viết" });
+  await expect(area).toHaveAttribute("contenteditable", "false");
+  await area.click();
+  await page.keyboard.type("x");
+  await expect(area.locator("p")).toHaveText(["Gió", "Bến"]);
+  expect(await page.evaluate(() => window.changes)).toEqual([]);
+});
+
+test("P-K36 case 6: looking for unknown attributes adds at most 5 ms to a 20,000-word chapter", async ({
+  page,
+}, testInfo) => {
+  // 1.000 đoạn, mỗi đoạn 20 từ, ba lượt định dạng.
+  const sentence = "gió chướng về sớm hơn mọi năm tre gõ vào".split(" ");
+  const chapter = docOf(
+    ...Array.from({ length: 1000 }, (_, index) =>
+      block(
+        `p${index}`,
+        text(`${sentence.join(" ")} `),
+        text(`${sentence.slice(0, 5).join(" ")} `, mark("bold")),
+        text(sentence.slice(5).join(" "), link(), mark("italic")),
+      ),
+    ),
+  );
+  await mount(page, PLAIN);
+  const added = await page.evaluate(async (doc) => {
+    const { readDoc } = await import("/src/lib/editor/foreign-content.ts");
+    const { schema: known } = window.docEditor.editor;
+    const spent = (run) => {
+      const start = performance.now();
+      run();
+      return performance.now() - start;
+    };
+    const gaps = Array.from({ length: 21 }, () => {
+      const plain = spent(() => known.nodeFromJSON(doc));
+      return spent(() => readDoc(known, doc)) - plain;
+    });
+    // Số giữa của 21 lượt: một lượt dọn rác không làm lệch.
+    return gaps.sort((a, b) => a - b)[10];
+  }, chapter);
+  testInfo.annotations.push({
+    type: "added",
+    description: `${added.toFixed(2)} ms`,
+  });
+  expect(added).toBeLessThanOrEqual(5);
+});
+
 // ---------- trong Soạn thảo ----------
 
 const writing = (page) => page.getByRole("textbox", { name: "Vùng viết" });
@@ -654,6 +950,37 @@ test("P-F07 case 4: without a selection the box asks for the text to insert", as
   ]);
 });
 
+test("P-K36 case 1: a chapter with an unknown attribute is never saved in Studio", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await expect(page.locator("[data-status-save]")).toHaveText(/đã lưu/i);
+  await page.addInitScript(
+    (patch) => {
+      for (let callNumber = 1; callNumber <= 6; callNumber += 1)
+        globalThis.lilikanSample.faults.push({
+          command: "edDocOpen",
+          callNumber,
+          patch,
+        });
+    },
+    { content: NEWER_ATTRS[0][1] },
+  );
+  await page.reload();
+  await expect(page.locator("p.foreign")).toHaveText(
+    "Bài này được viết bằng bản Lilikan mới hơn nên ở đây chỉ đọc được. Cập nhật Lilikan để sửa.",
+  );
+  const area = writing(page);
+  await expect(area).toHaveAttribute("contenteditable", "false");
+  await area.click();
+  await page.keyboard.type("ghi đè");
+  // Lâu hơn nhịp tự lưu.
+  await page.waitForTimeout(1500);
+  await expect(area.locator("p")).toHaveText(["Gió", "Bến"]);
+  const calls = await sampleIpc((fn, arg) => page.evaluate(fn, arg)).calls();
+  expect(calls.filter(({ command }) => command === "edDocSave")).toEqual([]);
+});
+
 test("P-F07 case 9: a newer chapter opens read-only in Studio and is never saved", async ({
   page,
 }) => {
@@ -711,22 +1038,24 @@ test("P-F07 case 9: a newer chapter opens read-only in Studio and is never saved
 });
 
 for (const width of [1100, 1440]) {
-  test(`P-F07 the link box and the «Thêm» menu stay inside the window at ${width}px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 700 });
-    await openChapter(page);
-    await choose(page, 5);
-    await extra(page).click();
-    const inside = async (locator) => {
-      const bounds = await locator.boundingBox();
-      expect(bounds.x).toBeGreaterThanOrEqual(0);
-      expect(bounds.y).toBeGreaterThanOrEqual(0);
-      expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
-      expect(bounds.y + bounds.height).toBeLessThanOrEqual(700);
-    };
-    await inside(page.getByRole("menu"));
-    await item(page, "Liên kết…").click();
-    await inside(box(page));
-  });
+  test(
+    `P-F07 the link box and the «Thêm» menu stay inside the window at ${width}px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 700 });
+      await openChapter(page);
+      await choose(page, 5);
+      await extra(page).click();
+      const inside = async (locator) => {
+        const bounds = await locator.boundingBox();
+        expect(bounds.x).toBeGreaterThanOrEqual(0);
+        expect(bounds.y).toBeGreaterThanOrEqual(0);
+        expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
+        expect(bounds.y + bounds.height).toBeLessThanOrEqual(700);
+      };
+      await inside(page.getByRole("menu"));
+      await item(page, "Liên kết…").click();
+      await inside(box(page));
+    },
+  );
 }

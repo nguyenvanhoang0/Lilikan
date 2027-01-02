@@ -1,8 +1,10 @@
+// nhóm: resume, search, studio-tabs
 // «Trở lại vùng viết» về Chương có lần sửa gần nhất (phiếu P-E81, Bảng ca), trên bộ lệnh mẫu. Chương «Màu mắt» là
 // Chương đang viết; kết quả Tìm kiếm mở ra «Cầu Bến Gió», Chương 1 của Truyện mẫu.
 import { expect, test } from "@playwright/test";
 import { paperName } from "./support/paper-name.js";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
+import { desktopShell } from "./support/search-shell.js";
 
 const STORY = "#/story/00000000-0000-0000-0000-000000000010";
 const FOUND =
@@ -17,103 +19,6 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(installSampleHook);
   await page.addInitScript(desktopShell);
 });
-
-// Màn Tìm kiếm mẫu không mở được kết quả, nên app chạy qua cầu Tauri như bản máy bàn: mọi lệnh giao cho bộ lệnh mẫu,
-// riêng tìm kiếm trả một đoạn khớp ở `searchFound`.
-function desktopShell() {
-  window.isTauri = true;
-  window.searchFound = {
-    context_id: "00000000-0000-0000-0000-000000000011",
-    doc_id: "00000000-0000-0000-0000-000000000014",
-    segment_key: "/content/0",
-    offset_utf16: 5,
-  };
-  const status = { updating: false, generation: 1, analyzer_version: 1 };
-  let sample;
-  const loadSample = async () => {
-    const { sampleCommands, sampleOptionsFor } =
-      await import("/src/lib/bridge/sample-commands.ts");
-    return sampleCommands(sessionStorage, sampleOptionsFor(""));
-  };
-  const invoke = async (command, args) => {
-    const found = window.searchFound;
-    const revision_id = () =>
-      JSON.parse(sessionStorage.getItem("lilikan.sample") ?? "{}").docs?.[
-        found.doc_id
-      ]?.revision_id;
-    switch (command) {
-      case "plugin:event|listen":
-        return 1;
-      case "plugin:window|is_maximized":
-        return false;
-      case "search_status":
-        return status;
-      case "search_query":
-        return {
-          hits: [
-            {
-              source_part: "n3",
-              source_kind: "doc",
-              source_id: found.doc_id,
-              context_id: found.context_id,
-              revision_id: found.revision_id ?? revision_id(),
-              segment_key: found.segment_key,
-              excerpt: "ông Sáu",
-              match_utf16: [0, 3],
-              title: "",
-              volume_title: null,
-              chapter_title: "Kết quả",
-            },
-          ],
-          counts: {
-            segments: 1,
-            chapters_matched: 1,
-            chapters_in_scope: 1,
-            drafts_matched: 0,
-          },
-        };
-      case "search_target_resolve":
-        return {
-          status: "khop",
-          doc_id: found.doc_id,
-          revision_id: args.req.hit.revision_id,
-          position: {
-            kind: "segment",
-            segment_key: found.segment_key,
-            offset_utf16: found.offset_utf16,
-          },
-          snapshot: null,
-        };
-    }
-    if (command.startsWith("plugin:")) return undefined;
-    // Bộ lệnh mẫu chưa coi Doc của Chương đã lưu trữ là không còn, như lõi (`doc_place`).
-    if (command === "lib_doc_place_get") {
-      const { archive } = JSON.parse(
-        sessionStorage.getItem("lilikan.sample") ?? "{}",
-      );
-      if (JSON.stringify(archive?.removed ?? {}).includes(args.req.doc_id))
-        throw {
-          code: "notfound.object",
-          retry: false,
-          detail: null,
-          fields: null,
-        };
-    }
-    sample ??= loadSample();
-    const name = command.replace(/_([a-z])/g, (_, letter) =>
-      letter.toUpperCase(),
-    );
-    const run = (await sample)[name];
-    if (!run) throw { code: "internal.bug", retry: false, detail: command };
-    return run(args?.req ?? {});
-  };
-  window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
-  window.__TAURI_INTERNALS__ = {
-    metadata: { currentWindow: { label: "main" } },
-    transformCallback: () => 1,
-    invoke,
-  };
-}
 
 const rail = (page) =>
   page.getByRole("navigation", { name: "Điều hướng chính" });
@@ -169,12 +74,23 @@ async function typeLines(page, count) {
 const preview = (page) =>
   page.getByRole("region", { name: "Xem nhanh", exact: true });
 
+// Cửa sổ hẹp: kết quả thay chỗ ở khung Chính, chỉ đọc (phiếu P-F39, hàng 8).
 async function openFound(page) {
+  await page.setViewportSize({ width: 1100, height: 800 });
   await railLink(page, "Tìm kiếm").click();
   await query(page).fill("ông Sáu");
   await button(preview(page), "Mở ở đoạn này").click();
   await expect.poll(() => hash(page)).toBe(FOUND);
   await expect(title(page)).toHaveText("Cầu Bến Gió");
+  await expect(page.locator(".tiptap")).toHaveAttribute(
+    "contenteditable",
+    "false",
+  );
+}
+
+async function editFound(page) {
+  await openFound(page);
+  await button(page, "Sửa ở đây").click();
   await expect(editor(page)).toBeFocused();
 }
 
@@ -221,7 +137,7 @@ test("case 2: editing the found chapter makes it the one being written", async (
   page,
 }) => {
   await writeColour(page);
-  await openFound(page);
+  await editFound(page);
   await page.keyboard.type("Sửa ");
   await railLink(page, "Tìm kiếm").click();
   await expect(write(page)).toHaveAttribute("href", FOUND);
@@ -232,7 +148,7 @@ test("case 2: a save that fails does not move the writing place", async ({
   page,
 }) => {
   const address = await writeColour(page);
-  await openFound(page);
+  await editFound(page);
   const ipc = sampleIpc(page.evaluate.bind(page));
   await ipc.fail("edDocSave", undefined, "vault.read_only");
   await page.keyboard.type("Sửa ");
@@ -378,10 +294,11 @@ test("case 7: with no edit in this run it goes to the last opened document", asy
   page,
 }) => {
   await page.goto("/");
-  await newChapter(page, "Bến", "");
+  const opened = await newChapter(page, "Bến", "");
   await openFound(page);
   await railLink(page, "Tìm kiếm").click();
-  await expect(write(page)).toHaveAttribute("href", FOUND);
+  // Kết quả Tìm kiếm chỉ để xem nên không thành tài liệu mở sau cùng (phiếu P-F39).
+  await expect(write(page)).toHaveAttribute("href", opened);
 });
 
 test("case 8: a search result has a way back to the chapter being written", async ({
@@ -401,7 +318,7 @@ test("case 8: the way back leaves once the found chapter is edited", async ({
   page,
 }) => {
   await writeColour(page);
-  await openFound(page);
+  await editFound(page);
   const back = page.getByRole("link", { name: /đang viết$/ });
   await expect(back).toBeVisible();
   await page.keyboard.type("Sửa ");
@@ -411,32 +328,34 @@ test("case 8: the way back leaves once the found chapter is edited", async ({
 
 // Hàng tab của phiếu P-F63: lối về đứng cạnh «←», không đẩy bố cục và ⋯ ra ngoài.
 for (const width of [1100, 840])
-  test(`case 8: the way back shares the tab row at ${width} px`, async ({
-    page,
-  }) => {
-    await writeColour(page);
-    await openFound(page);
-    await page.setViewportSize({ width, height: 700 });
-    const strip = page.locator("[data-tab-strip]");
-    const back = strip.locator("[data-writing-back]");
-    await expect(back).toHaveText("← Về Chương 3 đang viết");
-    expect(
-      await back.evaluate((node) => node.scrollWidth <= node.clientWidth),
-    ).toBe(true);
-    let edge = 0;
-    for (const item of [
-      strip.locator("a.back").first(),
-      back,
-      strip.getByRole("tab").first(),
-      strip.getByRole("button", { name: /^Bố cục của tab/ }),
-      strip.getByRole("button", { name: "Lệnh của tài liệu" }),
-    ]) {
-      const at = await item.boundingBox();
-      expect(at.x).toBeGreaterThanOrEqual(edge);
-      edge = at.x + at.width;
-    }
-    expect(edge).toBeLessThanOrEqual(width);
-  });
+  test(
+    `case 8: the way back shares the tab row at ${width} px`,
+    { tag: width === 840 ? [] : "@lap" },
+    async ({ page }) => {
+      await writeColour(page);
+      await openFound(page);
+      await page.setViewportSize({ width, height: 700 });
+      const strip = page.locator("[data-tab-strip]");
+      const back = strip.locator("[data-writing-back]");
+      await expect(back).toHaveText("← Về Chương 3 đang viết");
+      expect(
+        await back.evaluate((node) => node.scrollWidth <= node.clientWidth),
+      ).toBe(true);
+      let edge = 0;
+      for (const item of [
+        strip.locator("a.back").first(),
+        back,
+        strip.getByRole("tab").first(),
+        strip.getByRole("button", { name: /^Bố cục của tab/ }),
+        strip.getByRole("button", { name: "Lệnh của tài liệu" }),
+      ]) {
+        const at = await item.boundingBox();
+        expect(at.x).toBeGreaterThanOrEqual(edge);
+        edge = at.x + at.width;
+      }
+      expect(edge).toBeLessThanOrEqual(width);
+    },
+  );
 
 // Chương 3 đang được sửa ở khung phụ, khung Chính là kết quả Tìm kiếm: liên kết trùng địa chỉ đang mở.
 async function foundBesideColour(page) {
@@ -557,30 +476,33 @@ const caretPlace = (page) =>
     return {
       ratio: ((line.top + line.bottom) / 2 - box.top) / box.height,
       top: area.scrollTop,
-      text: getSelection().anchorNode.textContent,
+      // Chỗ khớp được tô riêng nên một đoạn có thể gồm nhiều nút chữ.
+      text: getSelection().anchorNode.parentElement.closest("p").textContent,
     };
   });
 
 for (const width of [1100, 1440])
-  test(`case 10: relaunching puts the line being written in the middle at ${width} px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto("/");
-    await newChapter(page, "Dài", "");
-    await typeLines(page, 60);
-    await editor(page).locator("p").nth(29).click();
-    await page.keyboard.press("End");
-    await page.keyboard.type("!");
-    await saved(page, "Đoạn 30!");
-    await relaunch(page);
-    await expect(title(page)).toHaveText("Dài");
-    await expect(editor(page)).toBeFocused();
-    const place = await caretPlace(page);
-    expect(place.text).toBe("Đoạn 30!");
-    expect(place.ratio).toBeGreaterThan(0.35);
-    expect(place.ratio).toBeLessThan(0.65);
-  });
+  test(
+    `case 10: relaunching puts the line being written in the middle at ${width} px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      await newChapter(page, "Dài", "");
+      await typeLines(page, 60);
+      await editor(page).locator("p").nth(29).click();
+      await page.keyboard.press("End");
+      await page.keyboard.type("!");
+      await saved(page, "Đoạn 30!");
+      await relaunch(page);
+      await expect(title(page)).toHaveText("Dài");
+      await expect(editor(page)).toBeFocused();
+      const place = await caretPlace(page);
+      expect(place.text).toBe("Đoạn 30!");
+      expect(place.ratio).toBeGreaterThan(0.35);
+      expect(place.ratio).toBeLessThan(0.65);
+    },
+  );
 
 test("case 10: a search result opens with the match in the middle", async ({
   page,
@@ -729,7 +651,7 @@ test("case 12: an edit after resuming moves the writing place", async ({
   await relaunch(page);
   await expect(title(page)).toHaveText("Màu mắt");
   await expect(editor(page)).toBeFocused();
-  await openFound(page);
+  await editFound(page);
   await page.keyboard.type("Sửa ");
   await railLink(page, "Tìm kiếm").click();
   await expect(write(page)).toHaveAttribute("href", FOUND);

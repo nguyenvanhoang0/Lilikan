@@ -4,7 +4,7 @@ use serde::Deserialize;
 use serde_json::json;
 use std::sync::OnceLock;
 
-use crate::common::error::AppError;
+use crate::{common::error::AppError, foundation::n1_vault::package::format_version};
 
 pub(in crate::foundation::n1_vault) const DEFAULTS: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -31,7 +31,6 @@ struct PackageDefaults {
     giai_nen_byte_toi_da: DefaultValue<u64>,
     giai_nen_so_tep_toi_da: DefaultValue<u64>,
     giai_nen_ti_le_toi_da: DefaultValue<u64>,
-    phien_ban_dinh_dang: DefaultValue<u32>,
 }
 
 #[derive(Deserialize)]
@@ -49,7 +48,7 @@ impl Limits {
                 })?;
                 let bytes = catalog.goi.giai_nen_byte_toi_da.gia_tri.checked_mul(GIB);
                 let files = catalog.goi.giai_nen_so_tep_toi_da.gia_tri;
-                let version = catalog.goi.phien_ban_dinh_dang.gia_tri;
+                let version = format_version()?;
                 let ratio = catalog.goi.giai_nen_ti_le_toi_da.gia_tri;
                 let Some(bytes) =
                     bytes.filter(|bytes| *bytes > 0 && files > 0 && version > 0 && ratio > 0)

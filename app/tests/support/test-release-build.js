@@ -91,7 +91,14 @@ test("P-B62: a release opens registered views and nothing else under #/p", async
   const sampleIds = await collectSampleIds(copy.root);
   for (const id of ["probe", "demo-library", "demo-tool"])
     assert.ok(sampleIds.includes(id), id);
-  assert.equal(parseRoute("#/p/probe-real").page, "feature");
+  assert.equal(parseRoute("#/p/probe-first").page, "feature");
+  // Tab của Thư viện không còn trang riêng: địa chỉ cũ mở Thư viện ở đúng tab (phiếu P-F97).
+  for (const id of ["probe-real", "probe-other"]) {
+    const route = parseRoute(`#/p/${id}?note=x`);
+    assert.equal(route.page, "library", id);
+    assert.equal(route.params?.get("tab"), id);
+    assert.equal(route.params?.get("note"), "x", id);
+  }
   for (const hash of ["#/p", ...sampleIds.map((id) => `#/p/${id}`)])
     assert.equal(parseRoute(hash).page, "not_found", hash);
 });

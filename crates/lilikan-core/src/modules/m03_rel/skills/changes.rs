@@ -130,7 +130,7 @@ impl Skills<'_, '_> {
         })
     }
     /// Hồ sơ đã gộp và hồ sơ hiện hành là một; ID lạ giữ nguyên để lượt ghi báo lỗi.
-    fn current(&self, profile: Option<Uuid>) -> Result<Option<Uuid>, AppError> {
+    pub(super) fn current(&self, profile: Option<Uuid>) -> Result<Option<Uuid>, AppError> {
         let Some(id) = profile else { return Ok(None) };
         match self.ranks.wiki.resolve(self.tx, ResolveRequest { id }) {
             Err(e) if e.code == "notfound.object" => Ok(Some(id)),

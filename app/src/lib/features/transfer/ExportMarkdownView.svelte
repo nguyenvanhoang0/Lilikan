@@ -1,6 +1,6 @@
 <!-- Nối màn xuất Markdown và gói Truyện với kho đang mở (phiếu P-B97, P-A90): danh sách từ Thư viện, việc nền ở `ExportSession`. -->
 <script lang="ts">
-  import { onDestroy } from "svelte";
+  import { onMount } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import { t } from "../../i18n/translate";
   import type { FeatureViewProps } from "../../shell/registry";
@@ -133,7 +133,10 @@
   }
 
   void loadStories();
-  onDestroy(() => session.leave());
+  onMount(() => {
+    session.enter();
+    return () => session.leave();
+  });
 </script>
 
 <!-- Một thành phần cho cả lúc đang tải, lỗi và đọc xong: focus và lựa chọn của tác giả không mất khi danh sách tới.

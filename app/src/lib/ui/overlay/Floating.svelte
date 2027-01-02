@@ -6,7 +6,12 @@
 <script lang="ts">
   import { untrack, type Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
-  import { placeFloating, type Box, type Placement } from "./placement";
+  import {
+    placeFloating,
+    type Box,
+    type Placement,
+    type PlacementOptions,
+  } from "./placement";
 
   interface Props extends HTMLAttributes<HTMLDivElement> {
     open: boolean;
@@ -18,6 +23,9 @@
     returnFocus: HTMLElement | undefined;
     // Rộng ít nhất bằng phần tử neo (dropdown).
     matchAnchorWidth?: boolean;
+    // Rộng tối đa 420 px và không quá hộp đang chứa neo, tên dài hơn thì nơi dùng tự cắt; cao tối đa 340 px, phần dư
+    // cuộn bên trong (phiếu P-F42).
+    capped?: boolean;
     // Rộng vừa đủ nội dung, bỏ bề rộng tối thiểu của menu (thanh nổi chỉ có vài nút).
     autoWidth?: boolean;
     // Bộ chọn thay đổi chiều cao khi lọc, cần đặt lại vị trí cạnh neo.
@@ -35,6 +43,7 @@
     onDismiss,
     returnFocus,
     matchAnchorWidth = false,
+    capped = false,
     autoWidth = false,
     trackSize = false,
     aboveFrom,
@@ -59,6 +68,23 @@
   function anchorBox(): Box | undefined {
     if (anchor instanceof HTMLElement) return anchor.getBoundingClientRect();
     return anchor;
+  }
+
+  // Neo nằm trong hộp thì danh sách canh theo nội dung của hộp, không thò ra ngoài (phiếu P-F42, hàng 6c).
+  function dialogEdges(
+    view: Window,
+    box: Box,
+  ): PlacementOptions["within"] | undefined {
+    const dialog =
+      anchor instanceof HTMLElement ? anchor.closest("dialog") : null;
+    if (!dialog) return undefined;
+    const edges = dialog.getBoundingClientRect();
+    // Lề của `Dialog`. Hộp có lề hẹp hơn thì lấy theo chính neo.
+    const padding = spacing(view, "--space-5") + dialog.clientLeft;
+    return {
+      left: Math.min(edges.left + padding, box.left),
+      right: Math.max(edges.right - padding, box.left + box.width),
+    };
   }
 
   // Cuộn của chính lớp nổi (danh sách dài) do người dùng làm và không dời neo, nên không đặt lại vị trí.
@@ -87,19 +113,38 @@
       : autoWidth
         ? "0"
         : "";
-    style.maxWidth = `${Math.max(0, viewport.width - 2 * margin)}px`;
+    const within = capped ? dialogEdges(view, box) : undefined;
+    const widest = `${Math.max(
+      0,
+      within ? within.right - within.left : viewport.width - 2 * margin,
+    )}px`;
+    // 5 × 72 + 48 + 12 = 420 px.
+    style.maxWidth = capped
+      ? `min(calc(5 * var(--space-8) + var(--space-7) + var(--space-3)), ${widest})`
+      : widest;
+    // 4 × 72 + 48 + 4 = 340 px (A21 `.dd-menu`).
+    const tallest = capped
+      ? 4 * spacing(view, "--space-8") +
+        spacing(view, "--space-7") +
+        spacing(view, "--space-1")
+      : Infinity;
     const size = {
       width: element.offsetWidth,
-      height:
+      height: Math.min(
+        tallest,
         element.scrollHeight + element.offsetHeight - element.clientHeight,
+      ),
     };
     const options = {
       gap: spacing(view, "--space-1"),
       margin,
+      // Chừa dải khung 36 px ở đỉnh cửa sổ (32 + 4 px, như `--frame-height` của vỏ).
+      topEdge: spacing(view, "--space-6") + spacing(view, "--space-1") + margin,
+      within,
       aboveFrom: aboveFrom?.(),
     };
     const natural = placeFloating(box, size, viewport, options);
-    const availableHeight = `${natural.maxHeight}px`;
+    const availableHeight = `${Math.min(tallest, natural.maxHeight)}px`;
     style.maxHeight = `min(${availableHeight}, var(--floating-height-limit, ${availableHeight}))`;
     // Khi có trần riêng, dùng chiều cao đã kẹp để menu mở lên vẫn nằm sát neo.
     const placement = trackSize

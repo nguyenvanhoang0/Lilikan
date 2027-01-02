@@ -1,0 +1,442 @@
+{
+  "steps": [
+    {
+      "command": "pub_target_create",
+      "req": {
+        "op_id": "@op1",
+        "story_id": "@story",
+        "name": "Blog"
+      },
+      "save": {
+        "@blog": "target_id"
+      }
+    },
+    {
+      "command": "pub_target_create",
+      "req": {
+        "op_id": "@op2",
+        "story_id": "@story",
+        "name": "Bản tin"
+      },
+      "save": {
+        "@news": "target_id"
+      }
+    },
+    {
+      "command": "lib_chapter_create",
+      "req": {
+        "op_id": "@op3",
+        "story_id": "@story",
+        "context_id": null,
+        "volume_id": null
+      },
+      "save": {
+        "@one": "chapter_id"
+      }
+    },
+    {
+      "command": "lib_chapter_update",
+      "req": {
+        "op_id": "@name1",
+        "story_id": "@story",
+        "chapter_id": "@one",
+        "title": "Chương 1"
+      }
+    },
+    {
+      "command": "lib_chapter_create",
+      "req": {
+        "op_id": "@op4",
+        "story_id": "@story",
+        "context_id": null,
+        "volume_id": null
+      },
+      "save": {
+        "@two": "chapter_id"
+      }
+    },
+    {
+      "command": "lib_chapter_update",
+      "req": {
+        "op_id": "@name2",
+        "story_id": "@story",
+        "chapter_id": "@two",
+        "title": "Chương 2"
+      }
+    },
+    {
+      "command": "lib_chapter_create",
+      "req": {
+        "op_id": "@op5",
+        "story_id": "@story",
+        "context_id": null,
+        "volume_id": null
+      },
+      "save": {
+        "@three": "chapter_id"
+      }
+    },
+    {
+      "command": "lib_chapter_update",
+      "req": {
+        "op_id": "@name3",
+        "story_id": "@story",
+        "chapter_id": "@three",
+        "title": "Chương 3"
+      }
+    },
+    {
+      "command": "pub_record_add",
+      "req": {
+        "op_id": "@op6",
+        "context_id": "@context",
+        "chapter_id": "@one",
+        "language_tag": "vi",
+        "target_id": "@news",
+        "revisions": [],
+        "published_utc_ms": 1728000000000,
+        "tz_offset_min": 420,
+        "published_link": null
+      },
+      "error": "conflict.state"
+    },
+    {
+      "command": "pub_record_add",
+      "req": {
+        "op_id": "@op7",
+        "context_id": "@context",
+        "chapter_id": "@one",
+        "language_tag": "vi",
+        "target_id": "@blog",
+        "revisions": [],
+        "published_utc_ms": 1728000000000,
+        "tz_offset_min": 420,
+        "published_link": null
+      },
+      "save": {
+        "@first": "publication_id"
+      }
+    },
+    {
+      "command": "lib_progress_confirm",
+      "req": {
+        "op_id": "@op8",
+        "context_id": "@context",
+        "chapter_id": "@two",
+        "language_tag": "vi",
+        "stage_code": "writing"
+      }
+    },
+    {
+      "command": "pub_story_progress_get",
+      "req": {
+        "context_id": "@context"
+      },
+      "expect": {
+        "enabled": true,
+        "language_tag": "vi",
+        "records": [
+          {
+            "publication_id": "@first",
+            "chapter_id": "@one",
+            "target_id": "@blog",
+            "language_tag": "vi",
+            "record_kind": "publish",
+            "replaces_publication_id": null,
+            "published_utc_ms": 1728000000000,
+            "local_day": 20000,
+            "published_link": null,
+            "revision_id": null
+          }
+        ],
+        "targets": [
+          {
+            "target_id": "@blog",
+            "name": "Blog",
+            "is_default": true
+          },
+          {
+            "target_id": "@news",
+            "name": "Bản tin",
+            "is_default": false
+          }
+        ],
+        "readiness": [],
+        "untargeted": [],
+        "chapters": [
+          {
+            "chapter_id": "@one",
+            "stage": null,
+            "saves": []
+          },
+          {
+            "chapter_id": "@two",
+            "stage": "writing",
+            "saves": []
+          },
+          {
+            "chapter_id": "@three",
+            "stage": null,
+            "saves": []
+          }
+        ]
+      }
+    },
+    {
+      "command": "pub_record_update",
+      "req": {
+        "op_id": "@op9",
+        "publication_id": "@first",
+        "date": {
+          "published_utc_ms": 1728086400000,
+          "tz_offset_min": 420
+        },
+        "published_link": "https://vi.du/1"
+      },
+      "expect": {}
+    },
+    {
+      "command": "pub_story_progress_get",
+      "req": {
+        "context_id": "@context"
+      },
+      "expect": {
+        "records": [
+          {
+            "chapter_id": "@one",
+            "target_id": "@blog",
+            "language_tag": "vi",
+            "record_kind": "publish",
+            "replaces_publication_id": null,
+            "published_utc_ms": 1728086400000,
+            "local_day": 20001,
+            "published_link": "https://vi.du/1",
+            "revision_id": null
+          }
+        ]
+      }
+    },
+    {
+      "command": "pub_record_add_many",
+      "req": {
+        "op_id": "@op10",
+        "context_id": "@context",
+        "language_tag": "vi",
+        "target_id": "@blog",
+        "items": [
+          {
+            "chapter_id": "@one",
+            "revisions": [],
+            "date": {
+              "published_utc_ms": 1728172800000,
+              "tz_offset_min": 420
+            }
+          },
+          {
+            "chapter_id": "@two",
+            "revisions": [],
+            "date": {
+              "published_utc_ms": 1728172800000,
+              "tz_offset_min": 420
+            }
+          }
+        ]
+      },
+      "expect": {
+        "kind": "blocked",
+        "chapters": [
+          {
+            "chapter_id": "@one"
+          }
+        ]
+      }
+    },
+    {
+      "command": "pub_story_progress_get",
+      "req": {
+        "context_id": "@context"
+      },
+      "expect": {
+        "records": [
+          {
+            "publication_id": "@first"
+          }
+        ]
+      }
+    },
+    {
+      "command": "pub_record_add_many",
+      "req": {
+        "op_id": "@batch",
+        "context_id": "@context",
+        "language_tag": "vi",
+        "target_id": "@blog",
+        "items": [
+          {
+            "chapter_id": "@two",
+            "revisions": [],
+            "date": {
+              "published_utc_ms": 1728172800000,
+              "tz_offset_min": 420
+            }
+          },
+          {
+            "chapter_id": "@three",
+            "revisions": [],
+            "date": {
+              "published_utc_ms": 1728172800000,
+              "tz_offset_min": 420
+            }
+          }
+        ]
+      },
+      "expect": {
+        "kind": "recorded",
+        "batch_id": "@batch"
+      }
+    },
+    {
+      "command": "pub_record_void",
+      "req": {
+        "op_id": "@op11",
+        "context_id": "@context",
+        "pick": {
+          "kind": "batch",
+          "id": "@batch"
+        }
+      },
+      "expect": {}
+    },
+    {
+      "command": "pub_story_progress_get",
+      "req": {
+        "context_id": "@context"
+      },
+      "expect": {
+        "records": [
+          {
+            "publication_id": "@first"
+          }
+        ]
+      }
+    },
+    {
+      "command": "pub_record_void",
+      "req": {
+        "op_id": "@op12",
+        "context_id": "@context",
+        "pick": {
+          "kind": "publication",
+          "id": "@first"
+        }
+      },
+      "expect": {}
+    },
+    {
+      "command": "pub_story_progress_get",
+      "req": {
+        "context_id": "@context"
+      },
+      "expect": {
+        "records": []
+      }
+    },
+    {
+      "command": "pub_record_update",
+      "req": {
+        "op_id": "@op13",
+        "publication_id": "@first",
+        "published_link": null
+      },
+      "error": "conflict.state"
+    },
+    {
+      "command": "pub_record_void",
+      "req": {
+        "op_id": "@op14",
+        "context_id": "@context",
+        "pick": {
+          "kind": "publication",
+          "id": "@missing"
+        }
+      },
+      "error": "notfound.object"
+    },
+    {
+      "command": "pub_target_rename",
+      "req": {
+        "op_id": "@op15",
+        "target_id": "@blog",
+        "name": " "
+      },
+      "error": "input.invalid"
+    },
+    {
+      "command": "pub_target_rename",
+      "req": {
+        "op_id": "@op16",
+        "target_id": "@blog",
+        "name": "Trang tác giả"
+      },
+      "expect": {}
+    },
+    {
+      "command": "pub_target_default_set",
+      "req": {
+        "op_id": "@op17",
+        "target_id": "@news"
+      },
+      "expect": {}
+    },
+    {
+      "command": "pub_record_add",
+      "req": {
+        "op_id": "@op18",
+        "context_id": "@context",
+        "chapter_id": "@one",
+        "language_tag": "vi",
+        "target_id": "@blog",
+        "revisions": [],
+        "published_utc_ms": 1728259200000,
+        "tz_offset_min": 420,
+        "published_link": null
+      },
+      "error": "conflict.state"
+    },
+    {
+      "command": "pub_record_add",
+      "req": {
+        "op_id": "@op19",
+        "context_id": "@context",
+        "chapter_id": "@one",
+        "language_tag": "vi",
+        "target_id": "@news",
+        "revisions": [],
+        "published_utc_ms": 1728259200000,
+        "tz_offset_min": 420,
+        "published_link": null
+      }
+    },
+    {
+      "command": "pub_story_progress_get",
+      "req": {
+        "context_id": "@context"
+      },
+      "expect": {
+        "records": [
+          {
+            "chapter_id": "@one",
+            "target_id": "@news",
+            "language_tag": "vi",
+            "record_kind": "publish",
+            "replaces_publication_id": null,
+            "published_utc_ms": 1728259200000,
+            "local_day": 20003,
+            "published_link": null,
+            "revision_id": null
+          }
+        ]
+      }
+    }
+  ]
+}

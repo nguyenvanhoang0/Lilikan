@@ -351,6 +351,51 @@ fn hanh_learns_loses_and_learns_again() {
     assert_eq!(history().len(), 3);
 }
 
+// Nghiệm thu P-G89 ca 10: cây kỹ năng tổng hỏi ai đang biết từng kỹ năng, theo tên bỏ dấu.
+#[test]
+fn a_whole_tree_tells_who_knows_each_skill() {
+    let p = Path::new();
+    let d = &p.desk;
+    let tree = p.tree();
+    let sword = p.skill(&tree, "Cầm kiếm", 0);
+    let qi = p.skill(&tree, "Kiếm khí", 1);
+    let [an, gone] = ["Ẩn", "Tổ sư"].map(|name| d.person(name));
+    for (who, node, chapter, lost) in [
+        (&p.hanh, &sword, 2, false),
+        (&an, &sword, 4, false),
+        (&gone, &sword, 1, false),
+        (&p.hanh, &sword, 6, true),
+    ] {
+        let mut record = p.record(&tree, node, chapter, lost);
+        record["learner_id"] = json!(who);
+        d.ok("rel_skill_record_add", record);
+    }
+    d.ok(
+        "wiki_profile_archive",
+        json!({"op_id":op(),"profile_id":gone}),
+    );
+    let person = |id: &str, title: &str| json!({"profile_id":id,"title":title,"archived":false});
+    let (hanh, an) = (person(&p.hanh, "Hạnh"), person(&an, "Ẩn"));
+    for (chapter, expected) in [
+        (1, json!([])),
+        (3, json!([hanh])),
+        (5, json!([an, hanh])),
+        (7, json!([an])),
+    ] {
+        let unit = at(&p.chapters[chapter - 1]);
+        let all = d.ok(
+            "rel_skill_learners_get",
+            json!({"tree_id":tree,"unit":unit}),
+        );
+        assert_eq!(
+            all,
+            json!({"skills":[{"node_id":sword,"learners":expected},{"node_id":qi,"learners":[]}],
+                   "uncertain":false}),
+            "{chapter}"
+        );
+    }
+}
+
 // Nghiệm thu P-E62: lưu kỹ năng, điều kiện so với bản đang thấy; từ chối kèm lý do đủ để hiện.
 #[test]
 fn skill_changes_say_why_they_are_refused() {
@@ -515,6 +560,10 @@ fn progress_follows_switches_and_read_only_vaults() {
             (
                 "rel_skill_at_get",
                 json!({"tree_id":tree,"learner_id":p.hanh,"unit":unit}),
+            ),
+            (
+                "rel_skill_learners_get",
+                json!({"tree_id":tree,"unit":unit}),
             ),
             (
                 "rel_skill_history_get",

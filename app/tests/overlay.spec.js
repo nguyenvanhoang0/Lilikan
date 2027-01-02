@@ -1,3 +1,4 @@
+// nhóm: ui
 import { expect, test } from "@playwright/test";
 
 // Bộ thử của lớp phủ và bộ chọn (phiếu P-B07), chạy trên trang catalog.

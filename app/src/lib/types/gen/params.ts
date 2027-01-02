@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/sqlite/tham_so_mac_dinh.toml · SHA-256 cbfc124b013eeb4e2a973486ea14ae2b156867366cad96837efcbf655ff941b0
+// docs/phat-trien/sqlite/tham_so_mac_dinh.toml · SHA-256 b4a033b8be6c22443988d6920332a80890da53e1b253f5d68f1a5054891be5bf
 
 export const PARAMS = {
   "chan_doan": {
@@ -24,6 +24,7 @@ export const PARAMS = {
     "xac_nhan_dong_toi_da": 3000, // Đơn vị: ms
   },
   "goi": {
+    "chu_ky_hoi_khi_thu_gon": 2000, // Đơn vị: ms
     "chu_ky_hoi_tien_do": 500, // Đơn vị: ms
     "giai_nen_byte_toi_da": 8, // Đơn vị: GiB
     "giai_nen_so_tep_toi_da": 100000, // Đơn vị: tệp
@@ -85,11 +86,13 @@ export const PARAMS = {
     "tu_luu_toi_da": 10000, // Đơn vị: ms
   },
   "phien": {
-    "cap_thao_tac_tich_cuc": 60, // Đơn vị: giây
+    "cap_thao_tac_tich_cuc": 180, // Đơn vị: giây
     "cua_so_sap_xep": 30, // Đơn vị: giây
     "cum_go": 5, // Đơn vị: giây
     "giu_quang_viet": "12m", // Đơn vị: lựa chọn
     "lech_ranh_gioi": 2, // Đơn vị: giây
+    "ngung_tay_lon_nhat": 10, // Đơn vị: phút
+    "ngung_tay_nho_nhat": 1, // Đơn vị: phút
     "nhip_quan_sat": 5, // Đơn vị: giây
     "phien_su_dung_ranh": 15, // Đơn vị: phút
     "tach_phien_viet": 4, // Đơn vị: giờ
@@ -116,5 +119,8 @@ export const PARAMS = {
     "lo_cap_nhat_chi_muc": 200, // Đơn vị: sự kiện
     "phien_ban_bo_phan_tich": 2, // Đơn vị: phiên bản
     "thu_lai_chi_muc_ket": 30000, // Đơn vị: ms
+  },
+  "timeline": {
+    "canh_doi_moi_luot": 100, // Đơn vị: cảnh
   },
 } as const;

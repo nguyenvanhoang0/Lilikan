@@ -36,6 +36,7 @@ giu_su_kien_nen = { gia_tri = 90, don_vi = "ngày", trang_thai = "chot", nguon =
 [goi]
 # Gói sao lưu và chia sẻ (17 §7.2)
 chu_ky_hoi_tien_do = { gia_tri = 500, don_vi = "ms", trang_thai = "thu", nguon = "TL 18/12 (P-B26 (e))", mo_ta = "Chu kỳ giao diện hỏi vault_job_status khi thẻ việc nền đang hiện; dừng hỏi khi việc xong hoặc thẻ đóng. Dùng: B26, B28" }
+chu_ky_hoi_khi_thu_gon = { gia_tri = 2000, don_vi = "ms", trang_thai = "thu", nguon = "TL 30/12, P-F42", mo_ta = "Chu kỳ giao diện hỏi vault_job_status khi thẻ việc nền đã thu gọn; cửa sổ thu nhỏ thì thôi hỏi. Dùng: F42" }
 lo_byte = { gia_tri = 16, don_vi = "MiB", trang_thai = "thu", nguon = "17 §7.2", mo_ta = "Giới hạn chưa nén mỗi lô" }
 lo_ban_ghi = { gia_tri = 512, don_vi = "bản ghi", trang_thai = "thu", nguon = "17 §7.2", mo_ta = "Giới hạn bản ghi mỗi lô; cắt tại biên bản ghi" }
 the_he_sao_luu = { gia_tri = 5, don_vi = "thế hệ", trang_thai = "thu", nguon = "đề xuất, duyệt 03/12", mo_ta = "Số thế hệ sao lưu cuối phiên giữ cho mỗi Truyện hoặc mục cấp Thư viện" }
@@ -77,7 +78,9 @@ nho_nhat_cao = { gia_tri = 620, don_vi = "px", trang_thai = "thu", nguon = "A1.2
 # Bộ ghi phiên (17 §6.6)
 phien_su_dung_ranh = { gia_tri = 15, don_vi = "phút", trang_thai = "thu", nguon = "17 §6.6", mo_ta = "Rảnh quá thì khép phiên sử dụng" }
 tach_phien_viet = { gia_tri = 4, don_vi = "giờ", trang_thai = "thu", nguon = "17 §6.6", mo_ta = "Tách phiên thống kê ở thao tác kế tiếp" }
-cap_thao_tac_tich_cuc = { gia_tri = 60, don_vi = "giây", trang_thai = "thu", nguon = "17 §6.6", mo_ta = "Hai thao tác cùng Doc cách nhau tối đa bấy nhiêu thì tính viết tích cực" }
+cap_thao_tac_tich_cuc = { gia_tri = 180, don_vi = "giây", trang_thai = "chot", nguon = "chủ dự án 01/01, P-G98; 17 §6.6", mo_ta = "Hai thao tác cùng Doc cách nhau tối đa bấy nhiêu thì tính viết tích cực, khi tác giả chưa đặt journal.active_gap_min" }
+ngung_tay_nho_nhat = { gia_tri = 1, don_vi = "phút", trang_thai = "chot", nguon = "P-G98", mo_ta = "Số nhỏ nhất của journal.active_gap_min" }
+ngung_tay_lon_nhat = { gia_tri = 10, don_vi = "phút", trang_thai = "chot", nguon = "P-G98", mo_ta = "Số lớn nhất của journal.active_gap_min; trên nữa thì chạm phien_su_dung_ranh" }
 cum_go = { gia_tri = 5, don_vi = "giây", trang_thai = "thu", nguon = "17 §6.6", mo_ta = "Ngưỡng cụm gõ" }
 cua_so_sap_xep = { gia_tri = 30, don_vi = "giây", trang_thai = "thu", nguon = "duyệt #93 B14-Q1, 08/12", mo_ta = "Adapter giữ dấu thao tác, hoạt động và tick để phát theo mốc; dấu trễ hơn thì kẹp vào mốc đã phát cuối" }
 nhip_quan_sat = { gia_tri = 5, don_vi = "giây", trang_thai = "thu", nguon = "duyệt #86 C3, 07/12", mo_ta = "Nhịp adapter gửi tick cho bộ ghi phiên để phát hiện ranh giới" }
@@ -114,6 +117,9 @@ anh_moi_luot = { gia_tri = 24, don_vi = "ảnh", trang_thai = "thu", nguon = "ch
 ban_thao_moi_lan = { gia_tri = 10, don_vi = "dòng", trang_thai = "thu", nguon = "TL 22/12 (P-B59, mô phỏng #591)", mo_ta = "Số bản thảo mỗi lượt tải ở danh sách Bản thảo của Thư viện, Truyện, Quyển; bấm Hiện thêm thì tải thêm bấy nhiêu" }
 ban_thao_doi_moi_luot = { gia_tri = 200, don_vi = "bản", trang_thai = "thu", nguon = "TL 30/12 (P-A97)", mo_ta = "Số bản thảo tối đa của một lượt dời lib_drafts_move; vượt thì input.invalid" }
 nhan_chuong_moi_luot = { gia_tri = 300, don_vi = "Chương", trang_thai = "thu", nguon = "TL 1/1 (P-G61)", mo_ta = "Số Chương tối đa của một lượt đặt nhãn lib_progress_confirm_many; vượt thì input.invalid" }
+
+[timeline]
+canh_doi_moi_luot = { gia_tri = 100, don_vi = "cảnh", trang_thai = "thu", nguon = "TL 31/12 (P-F82)", mo_ta = "Số cảnh tối đa của một lượt dời tl_scenes_move; vượt thì input.invalid" }
 
 [kiem_tra]
 # Ngưỡng của khung Kiểm tra trong lúc viết (P-B98; chủ dự án chốt theo thiết kế 24/12). Đúng bằng ngưỡng câu, đoạn thì chưa báo.

@@ -17,4 +17,8 @@ export interface TabItem {
   readonly id: string;
   // Nhãn đã dịch hoặc tên do tác giả đặt.
   readonly label: string;
+  // Nét vẽ của biểu tượng trước nhãn, khung 24 × 24.
+  readonly iconPath?: string;
+  // Số sau nhãn, chữ nhỏ màu nhạt; là một phần của tên tab.
+  readonly count?: number;
 }

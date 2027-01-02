@@ -1349,4 +1349,10 @@
     line-height: var(--line-height-label);
     color: var(--color-text-muted);
   }
+
+  @media (forced-colors: active) {
+    a.volume-cover {
+      border: var(--border-width) solid ButtonText;
+    }
+  }
 </style>

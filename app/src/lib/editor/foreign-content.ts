@@ -1,7 +1,14 @@
-// Nội dung có dấu hay khối mà bản app này không biết (phiếu P-F07, Bất biến 4). Trình soạn có sẵn bỏ cả bài rồi mở
-// trang trống, nên lượt tự lưu kế tiếp ghi đè mất bài. Ở đây dựng một cây chỉ để đọc, đủ chữ; bản gốc giữ nguyên.
+// Nội dung có dấu, khối (phiếu P-F07, Bất biến 4) hay thuộc tính (phiếu P-K36) mà bản app này không biết. Trình soạn có
+// sẵn bỏ cả bài rồi mở trang trống, hoặc bỏ riêng thuộc tính mà không báo, nên lượt tự lưu kế tiếp ghi đè mất phần đó.
+// Ở đây dựng một cây chỉ để đọc, đủ chữ; bản gốc giữ nguyên.
 import type { JSONContent } from "@tiptap/core";
-import type { Mark, Node as PmNode, Schema } from "@tiptap/pm/model";
+import type {
+  Mark,
+  MarkType,
+  Node as PmNode,
+  NodeType,
+  Schema,
+} from "@tiptap/pm/model";
 
 export interface ReadDoc {
   readonly doc: PmNode;
@@ -51,9 +58,38 @@ function blocksOf(schema: Schema, nodes: readonly JSONContent[]): PmNode[] {
   return blocks;
 }
 
+// Thuộc tính cũ bỏ được mà không mất gì, dạng `<nút hay dấu>.<thuộc tính>`, mỗi dòng kèm lý do. Còn trống: chưa bản
+// app nào ghi ra thuộc tính ngoài lược đồ hiện tại.
+const DROPPABLE: ReadonlySet<string> = new Set<string>();
+
+function hasUnknownAttr(
+  { name, spec }: NodeType | MarkType,
+  attrs: JSONContent["attrs"],
+): boolean {
+  // `null` nghĩa là «như cũ»: bản app mới hơn ghi ra cả thuộc tính còn trống.
+  return Object.entries(attrs ?? {}).some(
+    ([attr, value]) =>
+      value !== null &&
+      !Object.hasOwn(spec.attrs ?? {}, attr) &&
+      !DROPPABLE.has(`${name}.${attr}`),
+  );
+}
+
+// Xem trên nội dung gốc, vì cây đã dựng không còn thuộc tính lạ. Chỉ gọi khi mọi nút và dấu đều có trong lược đồ.
+function losesAttrs(schema: Schema, node: JSONContent): boolean {
+  return (
+    hasUnknownAttr(schema.nodes[node.type ?? ""], node.attrs) ||
+    (node.marks ?? []).some(({ type, attrs }) =>
+      hasUnknownAttr(schema.marks[type], attrs),
+    ) ||
+    (node.content ?? []).some((child) => losesAttrs(schema, child))
+  );
+}
+
 export function readDoc(schema: Schema, content: JSONContent): ReadDoc {
   try {
-    return { doc: schema.nodeFromJSON(content), foreign: false };
+    const doc = schema.nodeFromJSON(content);
+    return { doc, foreign: losesAttrs(schema, content) };
   } catch {
     const blocks = blocksOf(schema, content.content ?? []);
     const doc = schema.nodes.doc.create(

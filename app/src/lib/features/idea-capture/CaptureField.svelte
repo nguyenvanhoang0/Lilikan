@@ -19,8 +19,8 @@
     place: WritingCapturePlace | undefined;
     disabled?: boolean;
     onsaved: (captured: Captured) => void;
-    // Phần gắn vừa thử lại xong.
-    onlinked?: () => void;
+    // Phần gắn vừa thử lại xong, kèm tên các đích vừa gắn: có thể không phải nơi đang mở.
+    onlinked?: (target: string) => void;
     // Esc. Thiếu thì Esc chỉ xóa chữ đang gõ.
     oncancel?: () => void;
   }
@@ -41,6 +41,7 @@
   onMount(() => {
     capture.visible += 1;
     return () => {
+      capture.composing(false);
       capture.visible -= 1;
     };
   });
@@ -62,18 +63,35 @@
       await save();
       return;
     }
+    const targets = new Set(capture.unlinked.map(({ label }) => label));
     const linked = await capture.retryLinks();
     await tick();
-    if (linked) onlinked?.();
+    if (linked) onlinked?.([...targets].join(", "));
+  }
+
+  // Ô ở con trỏ nhận Esc ở nơi chứa nó; ở đầu cột thì Esc trên «Thử lại» hay dòng gắn bỏ lượt gắn đang chờ.
+  function onkeydown(event: KeyboardEvent): void {
+    if (
+      event.key !== "Escape" ||
+      event.defaultPrevented ||
+      oncancel ||
+      capture.unlinked.length === 0
+    )
+      return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (capture.cancel()) field?.focus();
   }
 </script>
 
-<div class="capture" data-capture>
+<div class="capture" data-capture role="presentation" {onkeydown}>
   <QuickIdea
     bind:this={field}
     bind:value={() => capture.text, (value) => capture.input(value)}
     {disabled}
-    readonly={capture.sending}
+    sending={capture.sending}
+    oncomposing={(active: boolean) => capture.composing(active)}
+    onreplacing={() => capture.replacing()}
     busy={false}
     onsave={() => {
       void save();
@@ -82,7 +100,7 @@
     oncancel={() => {
       if (capture.cancel()) oncancel?.();
     }}
-    cancelable={oncancel !== undefined}
+    cancelable={oncancel !== undefined || capture.unlinked.length > 0}
   />
   {#if capture.error || capture.unlinked.length > 0}
     <div class="problem" role="alert">
@@ -98,7 +116,7 @@
     </div>
   {/if}
   {#if place}
-    <div class="link" data-capture-link>
+    <div class="link" data-capture-link title={place.target.label}>
       <Checkbox
         label={t("idea_capture.live.attach_to", { target: place.target.label })}
         checked={capture.link}
@@ -130,11 +148,27 @@
     overflow-wrap: anywhere;
   }
 
+  /* Tên nơi gắn dài thì cắt trên một dòng, đủ chữ ở chú giải. */
+  .link {
+    flex-wrap: nowrap;
+  }
+
+  .link :global(label) {
+    min-inline-size: 0;
+  }
+
+  .link :global(label span) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .problem {
     color: var(--color-error);
   }
 
   small {
+    flex: none;
     color: var(--color-text-muted);
     font-size: var(--font-size-label);
     line-height: var(--line-height-label);

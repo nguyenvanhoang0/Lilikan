@@ -49,7 +49,8 @@ fn only(journey: &Journey<'_>, scope: OutputScope) -> WritingSession {
 }
 
 // Nghiệm thu P-G20, ca 1, 3, bất biến 1, 2, 3: phiên bắt đầu 23:50 đọc được khi còn mở, chia hai ngày
-// như lúc đã khép; đọc không khép phiên; Mục tiêu viết vẫn đợi phiên khép.
+// như lúc đã khép; đọc không khép phiên. Mục tiêu theo phút cùng số với Sản lượng từ lúc phiên còn mở (P-G98,
+// ca 9b); mục tiêu theo phiên vẫn đợi phiên khép.
 #[test]
 fn an_open_session_reads_the_same_once_it_is_closed() {
     let (_dir, vault) = open_vault();
@@ -75,7 +76,7 @@ fn an_open_session_reads_the_same_once_it_is_closed() {
     assert!(open.open && !open.end_estimated);
     assert_eq!(open.ended_utc_ms, None);
     assert_eq!(open.active_ms, Some(25 * MINUTE_MS));
-    assert_eq!(goal_values(), [Some(0.0), Some(0.0)]);
+    assert_eq!(goal_values(), [Some(10.0), Some(0.0)]);
 
     finish_session(&mut recorder);
     assert_eq!(numbers(), [split, split]);
@@ -488,4 +489,94 @@ fn three_years_of_sessions_use_a_fixed_number_of_queries() {
             .concat(),
     );
     check(finished, recent, [0, 0], nowhere);
+}
+
+// Nghiệm thu P-F49, ca 9: ghi chú mới nhất theo giờ tạo rồi số, ở mọi phiên có sửa bài kể cả phiên đang mở và
+// phiên bắt đầu ở bài khác; phiên không sửa bài thì không tính.
+#[test]
+fn the_latest_note_belongs_to_a_session_that_edited_the_doc() {
+    let (_dir, vault) = open_vault();
+    let journey = Journey::new(&vault, LIBRARY);
+    assert_eq!(journey.latest_session_note(OTHER_DOC).unwrap(), None);
+
+    let old = fixture_session(&vault, "writing", START - DAY_MS, Some(START - DAY_MS + 1));
+    let mut recorder = SessionRecorder::open(&vault).unwrap();
+    write(&mut recorder, DOC, IN_STORY, 0, 2, 1);
+    write(&mut recorder, OTHER_DOC, IN_STORY, 3 * MINUTE_MS, 2, 1);
+    recorder.flush().unwrap();
+    let open = listed(&journey, DAY, OutputScope::All)
+        .into_iter()
+        .find(|session| session.open)
+        .unwrap()
+        .session_id;
+
+    let latest = |doc| {
+        journey
+            .latest_session_note(doc)
+            .unwrap()
+            .map(|found| (found.session_id, found.note.note_no, found.note.body))
+    };
+    // Phiên cũ chỉ có bài lúc bắt đầu, không có dòng đếm.
+    journey.add_session_note(old, "older", START).unwrap();
+    assert_eq!(latest(DOC), Some((old, 1, "older".into())));
+    assert_eq!(latest(OTHER_DOC), None);
+
+    journey.add_session_note(open, "first", START + 5).unwrap();
+    journey.add_session_note(open, "second", START + 5).unwrap();
+    for doc in [DOC, OTHER_DOC] {
+        assert_eq!(latest(doc), Some((open, 2, "second".into())));
+    }
+    // Giờ tạo đứng trước số thứ tự: ghi chú được Hoàn tác mang giờ cũ nên không nhảy lên đầu.
+    journey
+        .add_session_note(open, "restored", START + 1)
+        .unwrap();
+    assert_eq!(latest(DOC), Some((open, 2, "second".into())));
+    let found = journey.latest_session_note(DOC).unwrap().unwrap();
+    assert_eq!(
+        (found.local_day.as_str(), found.note.created_utc_ms),
+        (DAY, START + 5)
+    );
+}
+
+// Nghiệm thu P-G98, ca 9c: quãng chi tiết hết hạn giữ thì phút của bản thảo độc lập vẫn còn, vì tổng theo từng bài của
+// phiên không bị dọn. Hồi quy: xanh trên mã cũ.
+#[test]
+fn draft_minutes_stay_after_the_detail_is_pruned() {
+    let (_dir, vault) = open_vault();
+    let journey = Journey::new(&vault, LIBRARY);
+    let [first, second] = ["Nháp một", "Nháp hai"].map(|title| create_standalone(&vault, title));
+    let mut recorder = SessionRecorder::open(&vault).unwrap();
+    write(&mut recorder, first, Scope::Standalone(first), 0, 3, 1);
+    let later = 4 * MINUTE_MS;
+    write(
+        &mut recorder,
+        second,
+        Scope::Standalone(second),
+        later,
+        2,
+        1,
+    );
+    finish_session(&mut recorder);
+    let read = || {
+        [OutputScope::Standalone, OutputScope::All]
+            .map(|scope| day(&journey, scope, DAY).amounts.minutes)
+    };
+    assert_eq!(read(), [Some(5.0), Some(5.0)]);
+    recorder
+        .prune_spans(observation(FIRST_CUTOFF), SpanRetention::ThreeMonths)
+        .unwrap();
+    let (spans, kept) = vault
+        .read(DbFile::Journal, |conn| {
+            let count = |sql| conn.query_row(sql, [], |row| row.get::<_, i64>(0));
+            Ok((
+                count("SELECT COUNT(*) FROM act_spans")?,
+                count(
+                    "SELECT COUNT(*) FROM act_session_day_scope_totals
+                     WHERE scope_kind = 'standalone' AND active_ms > 0",
+                )?,
+            ))
+        })
+        .unwrap();
+    assert_eq!((spans, kept), (0, 2));
+    assert_eq!(read(), [Some(5.0), Some(5.0)]);
 }

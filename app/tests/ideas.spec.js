@@ -1,3 +1,4 @@
+// nhóm: ideas
 import { expect, test } from "@playwright/test";
 
 // Trang Ý tưởng trên dữ liệu mẫu (phiếu P-B68).
@@ -501,27 +502,31 @@ test("hides commands that lead nowhere yet", async ({ page }) => {
 });
 
 for (const width of [1440, 1100])
-  test(`fits the list and a 360 px column at ${width} px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await open(page, "many");
-    await row(page, THREE_USES).getByRole("button").click();
-    const column = await detail(page).boundingBox();
-    const list = await main(page).boundingBox();
-    expect(column.width).toBe(360);
-    expect(column.x).toBeGreaterThanOrEqual(list.x + list.width);
-    expect(list.width).toBeGreaterThanOrEqual(480);
-    expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
-    for (const root of [main(page), detail(page)])
-      expect(
-        await root.evaluate((node) => node.scrollWidth - node.clientWidth),
-      ).toBeLessThanOrEqual(0);
-    const low = await page
-      .locator("[data-feature-frame]")
-      .getByRole("button")
-      .evaluateAll((items) =>
-        items
-          .filter((item) => item.getBoundingClientRect().height < 24)
-          .map((item) => item.textContent.trim()),
-      );
-    expect(low).toEqual([]);
-  });
+  test(
+    `fits the list and a 360 px column at ${width} px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, "many");
+      await row(page, THREE_USES).getByRole("button").click();
+      const column = await detail(page).boundingBox();
+      const list = await main(page).boundingBox();
+      expect(column.width).toBe(360);
+      expect(column.x).toBeGreaterThanOrEqual(list.x + list.width);
+      expect(list.width).toBeGreaterThanOrEqual(480);
+      expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
+      for (const root of [main(page), detail(page)])
+        expect(
+          await root.evaluate((node) => node.scrollWidth - node.clientWidth),
+        ).toBeLessThanOrEqual(0);
+      const low = await page
+        .locator("[data-feature-frame]")
+        .getByRole("button")
+        .evaluateAll((items) =>
+          items
+            .filter((item) => item.getBoundingClientRect().height < 24)
+            .map((item) => item.textContent.trim()),
+        );
+      expect(low).toEqual([]);
+    },
+  );

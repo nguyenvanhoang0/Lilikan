@@ -2,6 +2,6 @@
 import type { ContextId } from "./ContextId";
 
 /**
- * Ngữ cảnh chính của Truyện đang giữ các Bản thảo sau khi dời.
+ * Ngữ cảnh chính của Truyện đang giữ các Bản thảo sau khi dời, và số bản dịch đã đi cùng.
  */
-export type LibDraftsMoveRes = { context_id: ContextId, };
+export type LibDraftsMoveRes = { context_id: ContextId, translations_moved: number, };

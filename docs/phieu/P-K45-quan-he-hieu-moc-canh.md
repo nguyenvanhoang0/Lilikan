@@ -15,8 +15,8 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m03_rel/direct/coverage.rs` | dòng 1–46 | 1–46 | 276 |
 | 2 | `crates/lilikan-core/src/modules/m03_rel/direct/transfer.rs` | dòng 176–330 | 176–330 | 462 |
-| 3 | `crates/lilikan-core/src/modules/m03_rel/direct/graph.rs` | dòng 137–313 | 137–313 | 734 |
-| 4 | `crates/lilikan-core/src/modules/m03_rel/direct/places.rs` | dòng 69–123 | 69–123 | 250 |
+| 3 | `crates/lilikan-core/src/modules/m03_rel/direct/graph.rs` | dòng 137–310 | 137–310 | 725 |
+| 4 | `crates/lilikan-core/src/modules/m03_rel/direct/places.rs` | dòng 69–123 | 69–123 | 249 |
 | 5 | `crates/lilikan-core/src/modules/m03_rel/direct/places.rs` | dòng 280–389 | 280–389 | 387 |
 | 6 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 50–81 | 50–81 | 143 |
 | 7 | `crates/lilikan-core/src/modules/m03_rel/text_move.rs` | dòng 24–60 | 24–60 | 168 |

@@ -11,6 +11,7 @@
   import { errorText } from "./live";
   import NoticeBand from "./NoticeBand.svelte";
   import { PendingOp } from "../../bridge/pending-op";
+  import { retyped } from "../../workspace/pending-form.svelte";
   import ProfileDialog from "./ProfileDialog.svelte";
   import type { ProfileWriter } from "./profile-writer";
 
@@ -169,6 +170,8 @@
   title={t("wiki_browse.names.title", { name: profile.title })}
   close={t("wiki_browse.dialog.done")}
   busy={pending}
+  dirty={retyped(added) ||
+    (editing !== undefined && retyped(edited, editing.text))}
   onclosed={() => onclosed(failure !== undefined)}
 >
   <!-- svelte-ignore a11y_no_static_element_interactions -->

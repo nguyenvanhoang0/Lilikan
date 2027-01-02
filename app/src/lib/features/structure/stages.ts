@@ -53,9 +53,13 @@ export function currentMark(chapter: Marked): ProgressRow | undefined {
   );
 }
 
+// Chưa đặt nhãn: có chữ là «Đang viết», chưa có là «Dự kiến». Tiến độ theo cùng luật ở `chapterLabels`.
 export function currentStage(chapter: Marked): Stage {
   const code = currentMark(chapter)?.stage_code;
-  return STAGES.find((stage) => stage === code) ?? "planned";
+  return (
+    STAGES.find((stage) => stage === code) ??
+    (chapter.revisions.length > 0 ? "writing" : "planned")
+  );
 }
 
 export function isPublished(chapter: Marked): boolean {

@@ -2,7 +2,6 @@
   import { onMount, tick, untrack } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import { newOpId } from "../../bridge/commands";
-  import { isAppError } from "../../bridge/gen/commands";
   import { t } from "../../i18n/translate";
   import { showToast } from "../../shell/toast";
   import type { IdeaGetRes } from "../../types/gen/IdeaGetRes";
@@ -11,22 +10,32 @@
   import type { IdeaTag } from "../../types/gen/IdeaTag";
   import type { IdeaUseItem } from "../../types/gen/IdeaUseItem";
   import type { Story } from "../../types/gen/Story";
+  import type { OpId } from "../../types/gen/OpId";
   import type { LibraryId } from "../../types/gen/LibraryId";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import Button from "../../ui/basic/Button.svelte";
-  import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import EditableTitle from "../../ui/basic/EditableTitle.svelte";
   import TextField from "../../ui/basic/TextField.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import { DEFAULT_PAGE_SIZE, LIFECYCLE_FILTERS, USE_FILTERS } from "./ideas";
   import CaptureDialog from "./CaptureDialog.svelte";
+  import ChangeProblem from "./ChangeProblem.svelte";
   import { captureDesk, readScopes } from "./capture-desk.svelte";
   import IdeaDraft from "./IdeaDraft.svelte";
+  import {
+    IdeaChanges,
+    type Change,
+    type ChangeKind,
+  } from "./idea-changes.svelte";
   import { IdeaEditor, message } from "./idea-editor.svelte";
-  import { useSummaryLine } from "./labels";
+  import { ideaLines, storyName, summaryLines, useSummaryLine } from "./labels";
+  import ReadProblem from "./ReadProblem.svelte";
+  import TagChips from "./TagChips.svelte";
   import TagNameDialog from "./TagNameDialog.svelte";
   import VaultTagManager from "./VaultTagManager.svelte";
   import VaultUses from "./VaultUses.svelte";
+  import { noteOff } from "./undo";
 
   import type { FeatureViewProps } from "../../shell/registry";
   import {
@@ -34,6 +43,8 @@
     type SaveOutcome,
   } from "../../workspace/pending-saves";
   import type { Captured } from "../../workspace/idea-capture.svelte";
+  import { answered } from "../../workspace/idea-writes";
+  import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import { guardIdeas } from "./leave";
   import { paintPart } from "../../shell/first-paint.svelte";
   import { remembered } from "../../shell/session-memory";
@@ -73,6 +84,9 @@
     readonly next: IdeaCursor | null;
     readonly total: number;
     readonly updating: boolean;
+    // Bộ lọc của chính các hàng đang giữ: rời trang giữa lúc đổi bộ lọc thì hai thứ khác nhau.
+    readonly shownKey: string;
+    readonly anyArchived: boolean;
     readonly openId: string | null;
   }
   const memory = remembered<Seen>(api, "ideas.list");
@@ -96,8 +110,14 @@
     next = $state.raw<IdeaCursor | null>(seen?.next ?? null);
   let total = $state(seen?.total ?? 0),
     loading = $state(seen === null),
-    updating = $state(seen?.updating ?? false),
-    busy = $state(false);
+    updating = $state(seen?.updating ?? false);
+  let shownKey = $state(seen?.shownKey ?? "");
+  // Kho còn ý ở Lưu trữ: chưa phải «trống lần đầu», bộ lọc phải còn để tới được các ý đó.
+  let anyArchived = $state(seen?.anyArchived ?? false);
+  const changes = new IdeaChanges(api);
+  // «Viết từ ý này» đang tạo bản thảo.
+  let drafting = $state(false);
+  const busy = $derived(changes.busy || drafting);
   let editor = $state.raw<IdeaEditor>(),
     available = $state.raw<IdeaTag[]>([]),
     review = $state(false),
@@ -123,12 +143,24 @@
     generation = 0,
     selection = 0;
   const INDEX_RECHECK_MS = 1000;
-  type Failure = { target: string; problem: string; retry: () => void };
-  let failures = $state.raw<Failure[]>([]);
-  const locked = $derived(
-    failures.some((f) => f.target === editor?.data.idea.id),
-  );
-  let heading = $state<HTMLElement>();
+  // Lỗi đọc danh sách và nơi chứa: báo ở đầu danh sách. Lỗi của một ý báo trong cột.
+  type ReadFailure = {
+    readonly part: "init" | "list";
+    readonly error: unknown;
+    readonly retry: () => void;
+  };
+  let failures = $state.raw<readonly ReadFailure[]>([]);
+  // Ý vừa bấm mà chưa mở được, hoặc ý đang mở mà chưa đọc lại được.
+  type ReadIssue = {
+    readonly title: string;
+    readonly problem: string;
+    readonly retry: () => void;
+  };
+  let unread = $state.raw<ReadIssue>();
+  let heading = $state<HTMLElement>(),
+    tagsHeading = $state<HTMLElement>(),
+    lifeField = $state<HTMLElement>(),
+    archiveField = $state<HTMLElement>();
   const archived = $derived(life === "archived");
   const choices = $derived([
     ...(library
@@ -148,13 +180,30 @@
     value,
     label: t(value === "all" ? "ideas.filter.use.all" : "ideas.use." + value),
   }));
-  const writable = $derived(
+  // Ô tên không theo `busy`: đang đặt tên mà một lượt ghi khác chạy thì ô không được biến mất.
+  const editable = $derived(
     !readonly &&
       quick &&
       !!editor?.data.idea.revision_id &&
-      !editor.data.idea.archived &&
-      !busy &&
-      !locked,
+      !editor.data.idea.archived,
+  );
+  const writable = $derived(editable && !busy);
+  const filterKey = $derived(
+    JSON.stringify([scope, life, use, tag, archived ? "" : text]),
+  );
+  // Các hàng đang hiện thuộc bộ lọc trước: còn thấy, mờ, không bấm được.
+  const stale = $derived(listed && shownKey !== filterKey);
+  const unfiltered = $derived(
+    !scope && !tag && life === "all" && use === "all" && !text,
+  );
+  const first = $derived(
+    listed &&
+      !stale &&
+      !items.length &&
+      !updating &&
+      unfiltered &&
+      !anyArchived &&
+      !failures.length,
   );
   // Vì sao ý đang mở chỉ xem được; cùng những câu ở đầu cột chi tiết.
   const blocked = $derived.by(() => {
@@ -177,18 +226,23 @@
         disabled: !writable || draftRefusal !== "",
         ...reason(blocked || draftRefusal),
       },
-      {
-        id: "copy",
-        label: t("ideas.copy.open"),
-        disabled: !writable || choices.length < 2,
-        ...reason(blocked),
-      },
-      ...(own
+      // Kho chưa có Truyện: không có nơi nhận thì không có lệnh, như hàng nút cuối cột (phiếu P-F45, hàng 9i).
+      ...(choices.length > 1
+        ? [
+            {
+              id: "copy",
+              label: t("ideas.copy.open"),
+              disabled: !writable,
+              ...reason(blocked),
+            },
+          ]
+        : []),
+      ...(own && stories.length
         ? [
             {
               id: "share",
               label: t("ideas.share.open"),
-              disabled: !writable || !stories.length,
+              disabled: !writable,
               ...reason(blocked),
             },
           ]
@@ -199,14 +253,44 @@
     if (id === "draft") void draft?.start();
     else usesPanel?.pick(id === "copy" ? "copy" : "share");
   }
-  function failure(error: unknown, again: () => void, target: string) {
-    if (isAppError(error) && error.code === "module.off")
-      api.features.invalidate();
-    clearFailure(target);
-    failures = [...failures, { target, problem: message(error), retry: again }];
+  function failure(
+    part: ReadFailure["part"],
+    error: unknown,
+    retry: () => void,
+  ) {
+    noteOff(api, error);
+    clearFailure(part);
+    failures = [...failures, { part, error, retry }];
   }
-  function clearFailure(target: string) {
-    failures = failures.filter((f) => f.target !== target);
+  function clearFailure(part: ReadFailure["part"]) {
+    failures = failures.filter((f) => f.part !== part);
+  }
+  // Trang đã gỡ: lượt ghi còn dở vẫn báo kết quả, nhưng không còn chỗ đặt focus.
+  let gone = false;
+  const focusLost = () => {
+    const { activeElement, body } = globalThis.document;
+    return !gone && (activeElement === null || activeElement === body);
+  };
+  const rowButton = (id: string) =>
+    root.querySelector<HTMLElement>(
+      `[data-idea-id="${CSS.escape(id)}"] button`,
+    );
+  // Ô tìm là chỗ quay về khi hàng không còn; ở Lưu trữ ô tìm tắt thì về ô chọn đầu tiên, lúc trống lần đầu về «Ghi ý».
+  function focusTools() {
+    const main = root.querySelector("[data-ideas-main]");
+    (
+      main?.querySelector<HTMLElement>("[data-search] input:enabled") ??
+      main?.querySelector<HTMLElement>("[data-tools] button:enabled") ??
+      main?.querySelector<HTMLElement>("button:enabled")
+    )?.focus();
+  }
+  // Ý vừa rời danh sách ở hàng `index`: về hàng kế, hết hàng sau thì hàng cuối.
+  function focusRowAt(index: number) {
+    if (gone) return;
+    const rows = root.querySelectorAll<HTMLElement>("[data-idea-id] button");
+    const next = index < 0 ? undefined : rows[Math.min(index, rows.length - 1)];
+    if (next) next.focus();
+    else focusTools();
   }
   // Lượt đầu chưa lọc theo phạm vi nên hai lượt đọc không đợi nhau.
   async function init() {
@@ -216,17 +300,19 @@
       const scopes = await readScopes(api);
       settleScopes(() => ({ library, stories } = scopes));
     } catch (error) {
-      settleScopes(() => failure(error, () => void init(), "init"));
+      settleScopes(() => failure("init", error, () => void init()));
     }
     await list;
   }
-  // `quiet`: đọc lại ngầm khi bản lần trước đang hiện hay khi chỉ mục đang cập nhật, nên không đổi màn sang trạng
-  // thái đang tải. Hai việc đó dùng chung lượt đọc và số lượt này: lượt mới bỏ lượt cũ cùng hẹn đọc lại của nó.
+  // `quiet`: đọc lại ngầm khi bản lần trước đang hiện, sau một lượt ghi, hay khi chỉ mục đang cập nhật, nên không đổi
+  // màn sang trạng thái đang tải. Hai việc đó dùng chung lượt đọc và số lượt này: lượt mới bỏ lượt cũ cùng hẹn đọc lại của nó.
   async function load(cursor?: IdeaCursor, keep = 0, quiet = false) {
     clearFailure("list");
     globalThis.clearTimeout(recheck);
     const current = ++generation;
     loading = !quiet;
+    const key = filterKey;
+    const plain = unfiltered;
     try {
       const request = {
         scope_id: scope || undefined,
@@ -247,8 +333,14 @@
         res.items.push(...page.items);
         res.next = page.next;
       }
+      const old =
+        !cursor && plain && !res.items.length && !res.index_updating
+          ? await hasArchived()
+          : false;
+      if (current !== generation) return;
       settleList(() => {
         if (current !== generation) return;
+        if (plain) anyArchived = old;
         if (!cursor) {
           tags = res.tag_names ?? [];
           total = res.total ?? 0;
@@ -256,6 +348,7 @@
         items = cursor ? [...items, ...res.items] : res.items;
         next = res.next;
         listed = true;
+        shownKey = key;
         loading = false;
         updating = res.index_updating;
         if (updating)
@@ -267,10 +360,20 @@
     } catch (error) {
       settleList(() => {
         if (current !== generation) return;
-        failure(error, () => void load(cursor, keep), "list");
+        failure("list", error, () => void load(cursor, keep));
         loading = false;
         updating = false;
       });
+    }
+  }
+  // Đọc lỗi thì coi như có, để không giấu bộ lọc nhầm.
+  async function hasArchived(): Promise<boolean> {
+    try {
+      return (
+        (await api.ideaList({ archived: true, limit: 1 })).items.length > 0
+      );
+    } catch {
+      return true;
     }
   }
   function search(value: string) {
@@ -283,7 +386,6 @@
     }, 200);
   }
   async function open(id: string, discard = false): Promise<void> {
-    clearFailure("open");
     const current = ++selection;
     if (!discard && editor && !(await editor.flush())) return;
     if (current !== selection) return;
@@ -304,16 +406,25 @@
       }
       showAround(around);
       leftOpen = null;
+      unread = undefined;
       editor = editorOf(data);
       await tick();
       heading?.focus();
     } catch (error) {
-      if (current === selection)
-        failure(error, () => void open(id, discard), "open");
+      if (current !== selection) return;
+      noteOff(api, error);
+      const name = items.find((row) => row.id === id)?.display_title;
+      unread = {
+        title: name
+          ? t("ideas.live.open_failed", { title: name })
+          : t("ideas.live.open_failed_plain"),
+        problem: message(error),
+        retry: () => void open(id, discard),
+      };
     }
   }
   const editorOf = (data: IdeaGetRes) =>
-    new IdeaEditor(api, data, () => void load(undefined, items.length));
+    new IdeaEditor(api, data, () => void load(undefined, items.length, true));
   // Ý đang mở lúc rời trang: mở lại mà không lấy focus. Ý không còn hay đọc lỗi thì chỉ còn danh sách.
   async function reopen(id: string) {
     const current = ++selection;
@@ -344,6 +455,8 @@
       next,
       total,
       updating,
+      shownKey,
+      anyArchived,
       openId: editor?.data.idea.id ?? leftOpen,
     };
   });
@@ -375,7 +488,6 @@
     const current = editor;
     const { idea } = current?.data ?? {};
     if (current && idea && (id === undefined || idea.id === id)) {
-      clearFailure("open");
       try {
         const [fresh, around] = await Promise.all([
           api.ideaGet({ idea_id: idea.id }),
@@ -384,26 +496,39 @@
         if (editor === current) {
           current.adopt(fresh, idea.revision_id);
           showAround(around);
+          unread = undefined;
         }
       } catch (error) {
-        if (editor === current)
-          failure(error, () => void reload(idea.id), "open");
+        if (editor === current) {
+          noteOff(api, error);
+          unread = {
+            title: t("ideas.live.reload_failed"),
+            problem: message(error),
+            retry: () => void reload(idea.id),
+          };
+        }
       }
     }
-    await load(undefined, items.length);
+    await load(undefined, items.length, true);
   }
   async function close() {
     const old = editor;
     if (!old || !(await old.flush())) return;
     selection++;
     leftOpen = null;
+    unread = undefined;
     editor = undefined;
     await tick();
-    globalThis.document
-      .querySelector<HTMLElement>(
-        '[data-idea-id="' + CSS.escape(old.data.idea.id) + '"] button',
-      )
-      ?.focus();
+    const row = rowButton(old.data.idea.id);
+    if (row) row.focus();
+    else focusTools();
+  }
+  // Cột chỉ có câu lỗi của ý chưa mở được.
+  async function dismissUnread() {
+    selection++;
+    unread = undefined;
+    await tick();
+    if (focusLost()) focusTools();
   }
   async function showCapture() {
     if (editor && !(await editor.flush())) return;
@@ -428,7 +553,7 @@
   $effect(() => {
     if (desk.version === seenVersion) return;
     seenVersion = desk.version;
-    untrack(() => void load(undefined, items.length));
+    untrack(() => void load(undefined, items.length, true));
   });
   function typingField() {
     const { activeElement } = globalThis.document;
@@ -452,37 +577,56 @@
     if (closing) refused = true;
     return "blocked";
   }
-  async function change(
-    id: string,
-    action: () => Promise<unknown>,
-    after?: () => void,
-  ) {
+  async function change(next: Change) {
     if (busy || readonly) return;
-    busy = true;
-    try {
-      if (editor?.data.idea.id === id && !(await editor.flush())) return;
-      await action();
-      if (editor?.data.idea.id === id) {
-        if (after) editor = undefined;
-        else await open(id);
-      }
-      await load();
-      after?.();
-    } catch (error) {
-      failure(error, () => void change(id, action, after), id);
-    } finally {
-      busy = false;
-    }
-  }
-  function setLife(idea_id: string, lifecycle_code: string) {
-    const op_id = newOpId();
-    void change(idea_id, () =>
-      api.ideaLifecycleSet({ op_id, idea_id, lifecycle_code }),
+    const { ideaId } = next;
+    const outcome = await changes.run(
+      next,
+      async () => editor?.data.idea.id !== ideaId || (await editor.flush()),
     );
+    await tick();
+    if (outcome === "done") next.done?.();
+    // Nút vừa bấm đã mất hay đã mờ giữa chừng: focus ở lại nhóm điều khiển đó.
+    if (focusLost())
+      ({
+        life: lifeField?.querySelector("button"),
+        tags: tagsHeading,
+        archive: archiveField?.querySelector("button"),
+      })[next.kind]?.focus();
+    if (outcome !== "uncertain") return;
+    // Lõi có thể đã ghi: đọc lại để ô hiện đúng giá trị trong kho; đã đúng thì không còn gì để thử lại.
+    await reload(ideaId);
+    const idea = editor?.data.idea;
+    if (idea?.id === ideaId && next.reached?.(idea))
+      changes.forget(ideaId, next.kind);
+  }
+  function setLife(ideaId: string, lifecycle_code: string) {
+    const op_id = newOpId();
+    void change({
+      ideaId,
+      kind: "life",
+      failedKey: "ideas.live.life_failed",
+      lifecycle: lifecycle_code,
+      reached: (idea) => idea.lifecycle_code === lifecycle_code,
+      send: () =>
+        api.ideaLifecycleSet({ op_id, idea_id: ideaId, lifecycle_code }),
+      settle: () => reload(ideaId),
+    });
+  }
+  // Nút vừa bấm mất theo thẻ của nó, nên focus về tiêu đề «Tag» ngay.
+  function changeTags(ideaId: string, send: () => Promise<unknown>) {
+    tagsHeading?.focus();
+    void change({
+      ideaId,
+      kind: "tags",
+      failedKey: "ideas.live.tags_failed",
+      send,
+      settle: () => reload(ideaId),
+    });
   }
   function link(idea_id: string, tag_id: string, linked: boolean) {
     const op_id = newOpId();
-    void change(idea_id, () =>
+    changeTags(idea_id, () =>
       api.ideaTagLink({ op_id, idea_id, tag_id, linked }),
     );
   }
@@ -491,7 +635,7 @@
     const { id: idea_id, scope_id } = editor.data.idea;
     const op_id = newOpId(),
       linkId = newOpId();
-    void change(idea_id, async () => {
+    changeTags(idea_id, async () => {
       const { tag } = await api.ideaTagCreate({ op_id, scope_id, name });
       await api.ideaTagLink({
         idea_id,
@@ -501,25 +645,78 @@
       });
     });
   }
+  // Lưu trữ và khôi phục đều đưa ý ra khỏi danh sách đang xem: đóng cột, focus về hàng kế rồi mới báo, vì `Toast` nhớ
+  // phần tử đang có focus.
+  function leaveList(
+    ideaId: string,
+    archived: boolean,
+    failedKey: string,
+    send: () => Promise<unknown>,
+    report: () => void,
+  ) {
+    const index = items.findIndex(({ id }) => id === ideaId);
+    void change({
+      ideaId,
+      kind: "archive",
+      failedKey,
+      reached: (idea) => idea.archived === archived,
+      send,
+      settle: () => {
+        if (editor?.data.idea.id === ideaId) editor = undefined;
+        return load(undefined, items.length, true);
+      },
+      done: () => {
+        focusRowAt(index);
+        report();
+      },
+    });
+  }
   function restore(idea_id: string) {
     const op_id = newOpId();
-    void change(
+    leaveList(
       idea_id,
+      false,
+      "ideas.live.restore_failed",
       () => api.ideaRestore({ idea_id, op_id }),
       () => showToast({ message: t("ideas.live.restored") }),
     );
   }
   function archive(idea_id: string) {
     const op_id = newOpId();
-    void change(
+    leaveList(
       idea_id,
+      true,
+      "ideas.live.archive_failed",
       () => api.ideaArchive({ idea_id, op_id }),
       () =>
         showToast({
           message: t("ideas.live.archived"),
-          onundo: () => restore(idea_id),
+          onundo: undoArchive(idea_id),
         }),
     );
+  }
+  // Hoàn tác từ thông báo: ý không mở trong cột, nên lỗi báo bằng thông báo kèm Hoàn tác để gửi lại đúng lượt đó.
+  function undoArchive(idea_id: string): () => void {
+    const op_id = newOpId();
+    const undo = async (): Promise<void> => {
+      try {
+        await answered(api.ideaRestore({ idea_id, op_id }));
+      } catch (error) {
+        noteOff(api, error);
+        showToast({ message: message(error), onundo: () => void undo() });
+        return;
+      }
+      changes.forget(idea_id);
+      await reload(idea_id);
+      await tick();
+      if (focusLost()) {
+        const row = rowButton(idea_id);
+        if (row) row.focus();
+        else focusTools();
+      }
+      showToast({ message: t("ideas.live.restored") });
+    };
+    return () => void undo();
   }
   onMount(() => {
     // `?id=`: mở thẳng một ý, từ «Mở ý đầy đủ» ở cột Ý tưởng (phiếu P-E29).
@@ -551,19 +748,12 @@
       globalThis.clearTimeout(recheck);
       generation++;
       selection++;
+      gone = true;
       unregister();
       release();
     };
   });
 </script>
-
-{#snippet reading()}
-  {#if loading}
-    <LoadingState label={t("ideas.live.loading")} />
-  {:else if updating}
-    <p role="status">{t("ideas.live.updating")}</p>
-  {/if}
-{/snippet}
 
 {#snippet dots()}
   <svg class="dots" viewBox="0 0 24 24" aria-hidden="true">
@@ -571,12 +761,14 @@
   </svg>
 {/snippet}
 {#snippet captureButton()}
-  <Button
-    label={t("ideas.list.capture")}
-    variant="primary"
-    disabled={readonly || busy || !choices.length}
-    onclick={() => void showCapture()}
-  />
+  <span title={readonly ? t("loi.vault.read_only") : undefined}>
+    <Button
+      label={t("ideas.list.capture")}
+      variant="primary"
+      disabled={readonly || busy || !choices.length}
+      onclick={() => void showCapture()}
+    />
+  </span>
 {/snippet}
 {#snippet clearButton()}
   <Button
@@ -590,174 +782,230 @@
     }}
   />
 {/snippet}
+{#snippet indexing()}
+  <p role="status">{t("ideas.live.updating")}</p>
+{/snippet}
+{#snippet head()}
+  <div class="row head" aria-hidden="true">
+    <span>{t("ideas.list.head_idea")}</span><span>
+      {t("ideas.list.head_tag")}
+    </span><span>{t("ideas.list.head_use")}</span>
+  </div>
+{/snippet}
+{#snippet cross()}×{/snippet}
+{#snippet changeProblem(ideaId: string, kind: ChangeKind)}
+  {@const failed = changes.failureOf(ideaId, kind)}
+  {#if failed}
+    <ChangeProblem
+      title={t(failed.change.failedKey)}
+      problem={failed.problem}
+      {busy}
+      disabled={readonly || !quick}
+      onretry={() => void change(failed.change)}
+    />
+  {/if}
+{/snippet}
+{#snippet unreadProblem({ title, problem, retry }: ReadIssue)}
+  <ChangeProblem {title} {problem} disabled={busy} onretry={retry} />
+{/snippet}
 <div class="page" bind:this={root}>
   <div class="main" data-ideas-main>
-    {#each failures as issue (issue.target)}
-      <div role="alert">
-        {issue.problem}
+    <!-- Ở tab của Thư viện thì trang Thư viện đã có dải này. -->
+    {#if readonly && !embedded}<ViewStateNotice state="read_only" />{/if}
+    {#each failures as { part, error, retry } (part)}
+      <div>
+        <ReadProblem
+          {error}
+          onretry={() => {
+            // Nút biến mất cùng dải báo.
+            clearFailure(part);
+            focusTools();
+            retry();
+          }}
+        />
         {#if !embedded && !choices.length}<Button
             label={t("library.move.back")}
             onclick={onback}
           />{/if}
-        <Button
-          label={t("ideas.live.retry")}
-          disabled={busy}
-          onclick={() => {
-            clearFailure(issue.target);
-            issue.retry();
-          }}
-        />
       </div>
     {/each}
-    <div class="tools">
-      <div
-        class="search"
-        data-search
-        oncompositionstart={() => {
-          searching = true;
-          globalThis.clearTimeout(delay);
-        }}
-        oncompositionend={() => {
-          searching = false;
-          search(typed);
-        }}
-      >
-        <TextField
-          label={t("ideas.list.search")}
-          value={typed}
-          oninput={search}
-          disabled={archived}
-        />
-        {#if archived}<small>{t("ideas.live.disabled")}</small>{/if}
-      </div>
-      <Dropdown
-        label={t("ideas.filter.scope")}
-        options={[{ value: "", label: t("ideas.live.all") }, ...choices]}
-        value={scope}
-        onchange={(v: string) => {
-          scope = v;
-          tag = "";
-          void load();
-        }}
-      />
-      <Dropdown
-        label={t("ideas.filter.lifecycle")}
-        options={lifecycle}
-        value={life}
-        onchange={(v: string) => {
-          life = v;
-          tag = "";
-          void load();
-        }}
-      />
-      <Dropdown
-        label={t("ideas.filter.use")}
-        options={uses}
-        value={use}
-        onchange={(v: string) => {
-          use = v;
-          void load();
-        }}
-      />
-      <Dropdown
-        label={t("ideas.filter.tag")}
-        options={[
-          { value: "", label: t("ideas.filter.tag.all") },
-          ...tags.map((value) => ({ value, label: value })),
-        ]}
-        value={tag}
-        onchange={(v: string) => {
-          tag = v;
-          void load();
-        }}
-      />
-      <span class="end">
-        {@render captureButton()}
-        <MenuButton
-          label={t("ideas.list.menu")}
-          items={[
-            {
-              id: "tags",
-              label: t("ideas.list.manage_tags"),
-              disabled: !choices.length,
-            },
-          ]}
-          onselect={() => (managing = true)}
+    {#if !first}
+      <div class="tools" data-tools>
+        <div
+          class="search"
+          data-search
+          oncompositionstart={() => {
+            searching = true;
+            globalThis.clearTimeout(delay);
+          }}
+          oncompositionend={() => {
+            searching = false;
+            search(typed);
+          }}
         >
-          {@render dots()}
-        </MenuButton>
-      </span>
-    </div>
-    {#if items.length}
-      <div class="table">
-        <div class="row head" aria-hidden="true">
-          <span>{t("ideas.list.head_idea")}</span><span>
-            {t("ideas.list.head_tag")}
-          </span><span>{t("ideas.list.head_use")}</span>
+          <TextField
+            label={t("ideas.list.search")}
+            value={typed}
+            oninput={search}
+            disabled={archived}
+          />
+          {#if archived}<small>{t("ideas.live.disabled")}</small>{/if}
         </div>
-        <ul aria-label={t("ideas.list.label")}>
-          {#each items as row (row.id)}
-            <li
-              class="row"
-              class:current={row.id === editor?.data.idea.id}
-              data-idea-id={row.id}
-              aria-label={row.display_title}
-            >
-              <span class="name">
-                <b>{row.display_title}</b><small>{row.excerpt}</small>
-              </span>
-              <span>
-                {[
-                  ...row.tags.map((x) => x.name),
-                  row.source === "shared"
-                    ? t("ideas.share.label")
-                    : (row.story_title ?? t("ideas.live.library")),
-                ].join(" · ")}
-              </span>
-              <span>
-                {t(
-                  "ideas.lifecycle." +
-                    (archived ? "archived" : row.lifecycle_code),
-                )} · {useSummaryLine(row.use_summary)}
-              </span>
-              <span class="open">
-                <Button
-                  label={t("ideas.list.open")}
-                  disabled={busy}
-                  onclick={() => void open(row.id)}
-                />
-              </span>
-            </li>
-          {/each}
-        </ul>
+        <Dropdown
+          label={t("ideas.filter.scope")}
+          options={[{ value: "", label: t("ideas.live.all") }, ...choices]}
+          value={scope}
+          onchange={(v: string) => {
+            scope = v;
+            tag = "";
+            void load();
+          }}
+        />
+        <Dropdown
+          label={t("ideas.filter.lifecycle")}
+          options={lifecycle}
+          value={life}
+          onchange={(v: string) => {
+            life = v;
+            tag = "";
+            void load();
+          }}
+        />
+        <Dropdown
+          label={t("ideas.filter.use")}
+          options={uses}
+          value={use}
+          onchange={(v: string) => {
+            use = v;
+            void load();
+          }}
+        />
+        <Dropdown
+          label={t("ideas.filter.tag")}
+          options={[
+            { value: "", label: t("ideas.filter.tag.all") },
+            ...tags.map((value) => ({ value, label: value })),
+          ]}
+          value={tag}
+          onchange={(v: string) => {
+            tag = v;
+            void load();
+          }}
+        />
+        <span class="end">
+          {@render captureButton()}
+          <MenuButton
+            label={t("ideas.list.menu")}
+            items={[
+              {
+                id: "tags",
+                label: t("ideas.list.manage_tags"),
+                disabled: !choices.length,
+              },
+            ]}
+            onselect={() => (managing = true)}
+          >
+            {@render dots()}
+          </MenuButton>
+        </span>
       </div>
-      <div>
-        {t("ideas.live.count", { count: total })}
-        {#if next}<Button
-            label={t("ideas.live.more")}
-            disabled={loading}
-            onclick={() => {
-              if (next) void load(next);
-            }}
-          />{/if}
+    {/if}
+    {#if !listed && !failures.length}
+      {@render head()}
+      <div
+        class="waiting"
+        role="status"
+        aria-busy="true"
+        aria-label={t("ideas.live.loading")}
+      >
+        <span></span><span></span><span></span><span></span>
+      </div>
+    {:else if items.length}
+      <div
+        class="list"
+        class:stale
+        inert={stale}
+        aria-busy={stale && loading}
+        data-idea-list
+      >
+        <div class="table">
+          {@render head()}
+          <ul aria-label={t("ideas.list.label")}>
+            {#each items as row (row.id)}
+              {@const { title, rest } = summaryLines(row)}
+              <li
+                class="row"
+                class:current={row.id === editor?.data.idea.id}
+                data-idea-id={row.id}
+                aria-label={title}
+              >
+                <span class="name">
+                  <b>{title}</b>{#if rest}<small>{rest}</small>{/if}
+                </span>
+                <span>
+                  {[
+                    ...row.tags.map((x) => x.name),
+                    row.source === "shared"
+                      ? t("ideas.share.label")
+                      : row.story_title === null
+                        ? t("ideas.live.library")
+                        : storyName(row.story_title),
+                  ].join(" · ")}
+                </span>
+                <span>
+                  {t(
+                    "ideas.lifecycle." +
+                      (archived ? "archived" : row.lifecycle_code),
+                  )} · {useSummaryLine(row.use_summary)}
+                </span>
+                <span class="open">
+                  <Button
+                    label={t("ideas.list.open")}
+                    disabled={busy}
+                    onclick={() => void open(row.id)}
+                  />
+                </span>
+              </li>
+            {/each}
+          </ul>
+        </div>
+        <div>
+          {t("ideas.live.count", { count: total })}
+          {#if next}<Button
+              label={t("ideas.live.more")}
+              disabled={loading}
+              onclick={() => {
+                if (next) void load(next);
+              }}
+            />{/if}
+        </div>
       </div>
       <!-- Dưới danh sách, để lượt đọc lại không đẩy các hàng đang hiện (phiếu P-E79). -->
-      {@render reading()}
-    {:else if loading || updating}
-      {@render reading()}
-    {:else if !failures.length}
-      {#if scope || tag || life !== "all" || use !== "all" || text}
-        <EmptyState
-          title={t("ideas.no_match.title")}
-          description={t("ideas.no_match.description")}
-          actions={clearButton}
-        />
-      {:else}
+      {#if updating && !stale}{@render indexing()}{/if}
+    {:else if updating && !stale}
+      {@render indexing()}
+    {:else if listed && !failures.length}
+      {#if first}
         <EmptyState
           title={t("ideas.first.title")}
           description={t("ideas.first.description")}
           actions={captureButton}
         />
+      {:else if unfiltered && !stale}
+        <!-- Mọi ý đều ở Lưu trữ: bộ lọc và «Ghi ý» vẫn ở trên. -->
+        <EmptyState
+          title={t("ideas.first.title")}
+          description={t("ideas.first.description")}
+        />
+      {:else}
+        <!-- Lần đọc trước cũng không có hàng nào, nên đang đọc thì giữ nguyên câu, mờ đi. -->
+        <div class:stale inert={stale} aria-busy={stale}>
+          <EmptyState
+            title={t("ideas.no_match.title")}
+            description={t("ideas.no_match.description")}
+            actions={clearButton}
+          />
+        </div>
       {/if}
     {/if}
   </div>
@@ -768,12 +1016,33 @@
       (x) => !edit.data.tags.some((tag) => tag.id === x.id),
     )}
     <aside data-idea-detail aria-label={t("ideas.detail.label")}>
+      {#if unread}{@render unreadProblem(unread)}{/if}
       <div class="detail-head">
-        <div>
-          <h2 tabindex="-1" bind:this={heading}>
-            {idea.title || idea.body.split("\n")[0]}
-          </h2>
-          <small>{choices.find((c) => c.value === idea.scope_id)?.label}</small>
+        <div class="title">
+          <div
+            role="heading"
+            aria-level="2"
+            tabindex="-1"
+            bind:this={heading}
+            data-idea-name
+          >
+            {#key idea.id}
+              <EditableTitle
+                size="heading"
+                tag="p"
+                value={idea.title}
+                untitled={ideaLines(idea).title}
+                readOnly={!editable}
+                onsave={(opId: OpId, title: string) => edit.rename(opId, title)}
+              />
+            {/key}
+          </div>
+          <small>
+            {choices.find((c) => c.value === idea.scope_id)?.label} · {t(
+              "ideas.lifecycle." +
+                (idea.archived ? "archived" : idea.lifecycle_code),
+            )}
+          </small>
           {#if edit.data.copied_from}
             <small data-idea-origin>
               {edit.data.copied_from.title
@@ -791,15 +1060,19 @@
             {@render dots()}
           </MenuButton>
           <Button
+            iconOnly
+            icon={cross}
             label={t("ideas.detail.close")}
             disabled={busy}
             onclick={() => void close()}
           />
         </span>
       </div>
-      {#if readonly}<p>{t("loi.vault.read_only")}</p>{/if}
       {#if idea.archived}<p>{t("ideas.detail.archived")}</p>{/if}
-      {#if !quick}<p>{t("loi.module.off")}</p>{/if}
+      {#if !quick}<p>
+          {t("ideas.off.title")}
+          {t("ideas.off.description")}
+        </p>{/if}
       {#if !idea.revision_id}<p>{t("ideas.live.legacy")}</p>{/if}
       <label>
         {t("ideas.detail.body")}
@@ -829,36 +1102,35 @@
         <IdeaDraft
           bind:this={draft}
           {idea}
-          title={idea.title || (idea.body.split("\n")[0] ?? "")}
+          title={ideaLines(idea).title}
           usedIn={edit.data.used_in}
           filter={scope}
           {library}
           {writable}
           bind:refusal={draftRefusal}
-          bind:busy
+          bind:busy={drafting}
           settle={settleText}
-          onerror={(error: unknown, retry: () => void) =>
-            failure(error, retry, idea.id)}
         />
       {/key}
-      <Dropdown
-        label={t("ideas.filter.lifecycle")}
-        options={lifecycle.slice(1, -1)}
-        value={idea.lifecycle_code}
-        disabled={!review || !writable}
-        onchange={(v: string) => setLife(idea.id, v)}
-      />
+      <!-- Khối bọc giữ ô cao 32 px khi cột phải cuộn (phiếu P-F45, hàng 9e). -->
+      <div class="group" bind:this={lifeField} data-idea-life>
+        <Dropdown
+          label={t("ideas.filter.lifecycle")}
+          options={lifecycle.slice(1, -1)}
+          value={changes.lifecycleOf(idea.id) ?? idea.lifecycle_code}
+          controlled
+          disabled={!review || !writable}
+          onchange={(v: string) => setLife(idea.id, v)}
+        />
+        {@render changeProblem(idea.id, "life")}
+      </div>
       {#if !review}<small>{t("ideas.live.review")}</small>{/if}
-      <b>{t("ideas.detail.tags")}</b>
-      {#each edit.data.tags as item (item.id)}
-        <div>
-          {item.name}
-          {#if writable}<Button
-              label={t("ideas.detail.remove_tag", { name: item.name })}
-              onclick={() => link(idea.id, item.id, false)}
-            />{/if}
-        </div>
-      {:else}<small>{t("ideas.detail.no_tag")}</small>{/each}
+      <TagChips
+        tags={edit.data.tags}
+        {writable}
+        bind:heading={tagsHeading}
+        onremove={(tagId: string) => link(idea.id, tagId, false)}
+      />
       {#if writable}
         <div>
           <MenuButton
@@ -874,11 +1146,12 @@
           />
         </div>
       {/if}
+      {@render changeProblem(idea.id, "tags")}
       {#key idea.id}
         <VaultUses
           bind:this={usesPanel}
           {idea}
-          title={idea.title || (idea.body.split("\n")[0] ?? "")}
+          title={ideaLines(idea).title}
           items={places}
           usedIn={edit.data.used_in}
           stories={idea.scope_id === library
@@ -899,16 +1172,19 @@
           {reload}
         />
       {/key}
-      {#if idea.archived}<Button
-          label={t("ideas.live.restore")}
-          disabled={readonly || !quick || busy || locked || !idea.revision_id}
-          onclick={() => restore(idea.id)}
-        />
-      {:else}<Button
-          label={t("ideas.live.archive")}
-          disabled={!writable}
-          onclick={() => archive(idea.id)}
-        />{/if}
+      <div class="group" bind:this={archiveField}>
+        {@render changeProblem(idea.id, "archive")}
+        {#if idea.archived}<Button
+            label={t("ideas.live.restore")}
+            disabled={readonly || !quick || busy || !idea.revision_id}
+            onclick={() => restore(idea.id)}
+          />
+        {:else}<Button
+            label={t("ideas.live.archive")}
+            disabled={!writable}
+            onclick={() => archive(idea.id)}
+          />{/if}
+      </div>
     </aside>
     <TagNameDialog
       bind:open={naming}
@@ -918,6 +1194,18 @@
       submitLabel={t("ideas.tag_name.create")}
       onsubmit={addTag}
     />
+  {:else if unread}
+    <aside data-idea-detail aria-label={t("ideas.detail.label")}>
+      <div class="detail-head">
+        <div class="title">{@render unreadProblem(unread)}</div>
+        <Button
+          iconOnly
+          icon={cross}
+          label={t("ideas.detail.close")}
+          onclick={() => void dismissUnread()}
+        />
+      </div>
+    </aside>
   {/if}
 </div>
 <VaultTagManager
@@ -1071,15 +1359,60 @@
     justify-content: space-between;
     gap: var(--space-2);
   }
-  h2 {
-    margin: 0;
-    font-size: var(--font-size-heading);
+  .title {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .title small {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
+  }
+
+  [data-idea-name] {
+    font-weight: var(--font-weight-strong);
+  }
+
+  /* Ý không tên lấy cả dòng đầu làm tên: cắt ở hai dòng. */
+  [data-idea-name] :global(.name) {
     display: -webkit-box;
     line-clamp: 2;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
+
+  .group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .stale {
+    opacity: 0.5;
+  }
+
+  .waiting {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .waiting span {
+    block-size: var(--space-7);
+    border-radius: var(--radius-control);
+    background: var(--color-selected);
+  }
+
   textarea {
     display: block;
     box-sizing: border-box;
@@ -1087,8 +1420,8 @@
     padding: var(--space-2);
     font: inherit;
     color: inherit;
-    background: var(--color-bg);
-    border: var(--border-width) solid var(--color-line);
+    background: var(--color-paper);
+    border: var(--border-width) solid var(--color-control-line);
     border-radius: var(--radius-control);
     resize: vertical;
   }

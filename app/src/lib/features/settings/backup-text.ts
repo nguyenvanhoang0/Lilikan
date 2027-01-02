@@ -2,6 +2,7 @@ import { t } from "../../i18n/translate";
 import messages from "../../i18n/vi.json";
 import type { AppError } from "../../types/gen/AppError";
 import type { JournalRestore } from "../../types/gen/JournalRestore";
+import type { VaultBackupUnreadable } from "../../types/gen/VaultBackupUnreadable";
 import {
   isAppError,
   type BackupGeneration,
@@ -13,6 +14,63 @@ export interface RestoredVault {
   journal: JournalRestore | null;
 }
 
+// Ngày của `date`, chỉ ghi năm khi khác năm của `beside`.
+function shortDay(date: Date, beside: Date): string {
+  const day = date.toLocaleDateString("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+  // Bỏ năm bằng cách cắt chuỗi: vi-VN viết ngày tháng không năm thành «15-01».
+  return date.getFullYear() === beside.getFullYear()
+    ? day.slice(0, "dd/mm".length)
+    : day;
+}
+
+type OldBackupNote = "unchecked" | "damaged";
+const NOTE_REASON: Record<OldBackupNote, VaultBackupUnreadable["reason"]> = {
+  unchecked: "read_failed",
+  damaged: "invalid",
+};
+
+function oldBackupNote(
+  kind: OldBackupNote,
+  unreadable: readonly VaultBackupUnreadable[],
+  now: Date,
+): string | null {
+  const backups = unreadable
+    .filter(({ reason }) => reason === NOTE_REASON[kind])
+    .map(({ number, published_utc_ms }) =>
+      published_utc_ms === null
+        ? t("settings.backup.old_number", { number })
+        : shortDay(new Date(published_utc_ms), now),
+    );
+  if (backups.length === 0) return null;
+  return t(`settings.backup.${kind}_${backups.length === 1 ? "one" : "many"}`, {
+    count: backups.length,
+    backups: backups.join(", "),
+  });
+}
+
+// Câu ở thanh trạng thái về các bản cũ chưa kiểm được; `null` khi không có. Bản hỏng chỉ nói ở Cài đặt (P-G59).
+export function uncheckedNote(
+  unreadable: readonly VaultBackupUnreadable[],
+  now = new Date(),
+): string | null {
+  return oldBackupNote("unchecked", unreadable, now);
+}
+
+// Câu ở Cài đặt: bản cũ chưa kiểm được, rồi bản cũ bị hỏng; `null` khi không có bản nào.
+export function oldBackupsNote(
+  unreadable: readonly VaultBackupUnreadable[],
+  now = new Date(),
+): string | null {
+  const notes = (["unchecked", "damaged"] as const)
+    .map((kind) => oldBackupNote(kind, unreadable, now))
+    .filter((note) => note !== null);
+  return notes.length === 0 ? null : notes.join(" · ");
+}
+
 // Tình trạng nhật ký của một thế hệ. Năm chỉ ghi khi khác năm của chính bản sao lưu.
 export function journalState({
   journal,
@@ -21,16 +79,8 @@ export function journalState({
   if (journal.status !== "present")
     return t(`settings.restore.journal_${journal.status}`);
   const through = new Date(journal.through_utc_ms);
-  const day = through.toLocaleDateString("vi-VN", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
-  const sameYear =
-    through.getFullYear() === new Date(published_utc_ms).getFullYear();
   return t("settings.restore.journal_through", {
-    // Bỏ năm bằng cách cắt chuỗi: vi-VN viết ngày tháng không năm thành «15-01».
-    day: sameYear ? day.slice(0, "dd/mm".length) : day,
+    day: shortDay(through, new Date(published_utc_ms)),
     clock: through.toLocaleTimeString("vi-VN", {
       hour: "2-digit",
       minute: "2-digit",
@@ -58,6 +108,22 @@ export function backupDate(utcMs: number): string {
     year: "numeric",
   });
   return t("settings.backup.date", { clock, day });
+}
+
+// Giờ nếu là hôm nay, không thì ngày: cùng cách ghi với thanh trạng thái của Soạn thảo (P-F42).
+export function backupDay(utcMs: number): { today: boolean; time: string } {
+  const date = new Date(utcMs);
+  const today = date.toDateString() === new Date().toDateString();
+  return {
+    today,
+    time: today
+      ? date.toLocaleTimeString("vi-VN", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hourCycle: "h23",
+        })
+      : date.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" }),
+  };
 }
 
 export function asAppError(reason: unknown): AppError {
@@ -163,14 +229,23 @@ export function unansweredSubmission(error: AppError): boolean {
 }
 
 // Trạng thái lỗi trên dải trạng thái: chỉ ba lỗi có lý do ngắn đã chốt (phiếu P-E16), lỗi khác không đoán.
-export function failedState(error: AppError | undefined): string {
-  if (error?.code === "io.disk_full")
-    return t("settings.backup.state.failed.disk_full");
-  if (error?.code === "io.permission")
-    return t("settings.backup.state.failed.permission");
-  if (error?.code === "io.unreadable" && backupReason(error) === "target_lost")
-    return t("settings.backup.state.failed.target_lost");
-  return t("settings.backup.state.failed");
+// `scope`: ô của thẻ thu gọn nói thêm tên phạm vi (P-F42).
+export function failedState(
+  error: AppError | undefined,
+  scope?: string,
+): string {
+  const reason =
+    error?.code === "io.disk_full"
+      ? ".disk_full"
+      : error?.code === "io.permission"
+        ? ".permission"
+        : error?.code === "io.unreadable" &&
+            backupReason(error) === "target_lost"
+          ? ".target_lost"
+          : "";
+  return scope === undefined
+    ? t(`settings.backup.state.failed${reason}`)
+    : t(`settings.job.slot.failed${reason}`, { scope });
 }
 
 // Thư mục trùng, nằm trong hay bao ngoài thư mục của một kho đã có trên máy.

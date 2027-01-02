@@ -12,6 +12,7 @@ use serde_json::json;
 use uuid::Uuid;
 
 mod goal_steps;
+mod note_steps;
 mod open_session;
 
 // Nghiệm thu P-B44: mọi lệnh đi qua cổng phiên kho, giữ nguyên lỗi khi chưa mở.
@@ -27,6 +28,7 @@ fn journey_ipc_closed() {
             json!({"from_day":"2026-12-16","through_day":"2026-12-17","filter":"all"}),
         ),
         ("jour_note_list", json!({"session_id":id})),
+        ("jour_note_latest_get", json!({"doc_id":id})),
         (
             "jour_note_add",
             json!({"op_id":op(),"session_id":id,"body":"coffee"}),
@@ -105,6 +107,37 @@ fn journey_ipc_flow() {
         app.invoke("jour_note_edit", edit.clone()).unwrap_err()["code"],
         "notfound.object"
     );
+    // Nghiệm thu P-F49, ca 8b, 9: Hoàn tác xóa giữ giờ tạo cũ, nên ghi chú mới hơn vẫn là ghi chú mới nhất.
+    let latest = || {
+        app.call(
+            "jour_note_latest_get",
+            json!({"doc_id":sessions["sessions"][0]["doc_id"]}),
+        )["note"]
+            .clone()
+    };
+    assert_eq!(latest(), json!(null));
+    let newer = json!({"op_id":op(),"session_id":sid,"body":"newer"});
+    app.call("jour_note_add", newer);
+    let kept = latest();
+    assert_eq!(kept["body"], "newer");
+    assert_eq!(kept["session_id"], *sid);
+    assert_eq!(kept["local_day"], sessions["sessions"][0]["local_day"]);
+    app.call(
+        "jour_note_add",
+        json!({"op_id":op(),"session_id":sid,"body":"restored","created_utc_ms":1_000}),
+    );
+    assert_eq!(latest(), kept);
+    let listed = app.call("jour_note_list", notes.clone());
+    assert_eq!(
+        listed["notes"][1],
+        json!({"note_no":3,"body":"restored","created_utc_ms":1_000})
+    );
+    for note_no in [2, 3] {
+        app.call(
+            "jour_note_delete",
+            json!({"op_id":op(),"session_id":sid,"note_no":note_no}),
+        );
+    }
     let a = op();
     let b = op();
     let create = json!({"op_id":a,"scope":{"story":story.id},"name":"book"});

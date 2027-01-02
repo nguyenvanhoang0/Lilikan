@@ -29,13 +29,16 @@
     });
   });
 
-  function closed(change: GoalChange | null): void {
+  let change: GoalChange | null = null;
+
+  function closed(): void {
     open = false;
     if (change)
       showToast({
         message: goalMessage(change, TODAY),
         onundo: store.apply(change),
       });
+    change = null;
   }
 </script>
 
@@ -48,10 +51,15 @@
   <GoalDialog
     goals={store.goals}
     story_id={store.story_id}
+    story_title={store.story_title}
     today={TODAY}
     suggested={SUGGESTED_TARGET}
     readonly={situation === "read_only"}
     onlist={() => showToast({ message: t("journey.sample.opened") })}
+    onsubmit={(next: GoalChange) => {
+      change = next;
+      return Promise.resolve(null);
+    }}
     onclosed={closed}
   />
 {/if}

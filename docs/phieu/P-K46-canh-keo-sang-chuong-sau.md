@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K46`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K46`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m04_tl/chapter_scenes.rs` | dòng 50–112 | 50–112 | 307 |
 | 2 | `crates/lilikan-core/src/modules/m04_tl/chapter_scenes.rs` | dòng 239–345 | 239–345 | 346 |
-| 3 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 318–380 | 318–380 | 281 |
+| 3 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 318–380 | 318–380 | 171 |
 | 4 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 1–120 | 1–120 | 577 |
 
 ## Mục tiêu

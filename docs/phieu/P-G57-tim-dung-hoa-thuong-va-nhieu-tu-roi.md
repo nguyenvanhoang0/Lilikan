@@ -9,15 +9,15 @@
 
 ## Mục lục đọc
 
-**7 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G57`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G57`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/search/SearchPage.svelte` | dòng 1–130 | 1–130 | 456 |
+| 1 | `app/src/lib/features/search/SearchPage.svelte` | dòng 1–130 | 1–130 | 498 |
 | 2 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 1–330 | 1–330 | 1.376 |
 | 3 | `crates/lilikan-core/src/foundation/n5_search/matches.rs` | dòng 24–100 | 24–100 | 365 |
 | 4 | `src-tauri/src/search/wire.rs` | dòng 51–130 | 51–130 | 208 |
-| 5 | `app/src/lib/editor/find-match.ts` | dòng 1–117 | 1–117 | 590 |
+| 5 | `app/src/lib/editor/find-match.ts` | dòng 1–117 | 1–117 | 606 |
 | 6 | `crates/lilikan-core/src/foundation/n5_search/matches.rs` | dòng 120–157 | 120–157 | 153 |
 | 7 | `crates/lilikan-core/src/foundation/n5_search/matches.rs` | dòng 300–366 | 300–366 | 285 |
 

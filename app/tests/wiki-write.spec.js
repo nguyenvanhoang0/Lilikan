@@ -1,3 +1,4 @@
+// nhóm: wiki-browse
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";
 
@@ -80,7 +81,14 @@ async function open(
           "lilikan.sample",
           JSON.stringify({
             stories: stories.map(({ id, title }, i) => ({
-              story: { story_id: id, title },
+              story: {
+                story_id: id,
+                title,
+                description: null,
+                cover_asset_id: null,
+                created_utc_ms: 0,
+                updated_utc_ms: 0,
+              },
               context_id: contextOf(i),
               volumes: [],
             })),
@@ -161,7 +169,7 @@ test("creates, adds an alias, renames, archives and undoes with reloads in betwe
   ]);
   await expect(page).toHaveURL(/wiki-profile\?id=/);
   await button(page, "Quay lại").click();
-  await expect(page).toHaveURL(/#\/p\/wiki$/);
+  await expect(page).toHaveURL(/#\/library\?tab=wiki$/);
   await page.getByRole("link", { name: /Hạnh/ }).click();
 
   await command(page, "Tên khác…");
@@ -185,7 +193,7 @@ test("creates, adds an alias, renames, archives and undoes with reloads in betwe
   await expect(names(page)).toContainText("Hạnh");
   await page.goto("/#/p/wiki");
   await page
-    .getByRole("textbox", { name: "Tìm theo tên hoặc bí danh" })
+    .getByRole("textbox", { name: "Tìm theo tên hoặc nội dung" })
     .fill("hạnh");
   await page.getByRole("link", { name: /Hạnh Bến Gió/ }).click();
 
@@ -238,6 +246,11 @@ test("creates when leaving the fields for a blank spot, not for navigation", asy
   const ipc = await open(page, "/#/p/wiki-new");
   await nameBox(page).fill("Triều");
   await page.getByRole("link", { name: "Cài đặt", exact: true }).click();
+  // Tên đã gõ thì được hỏi, không tự tạo (phiếu P-F95, ca 4b).
+  await page
+    .getByRole("dialog", { name: "Bỏ trang hồ sơ mới?" })
+    .getByRole("button", { name: /^Bỏ/ })
+    .click();
   await expect(page).toHaveURL(/#\/settings/);
   expect(await sent(ipc, "wikiProfileCreate")).toHaveLength(0);
   await page.goto("/#/p/wiki-new");
@@ -270,7 +283,12 @@ for (const [way, leave] of [
     await button(page, "+ Tạo hồ sơ").click();
     await nameBox(page).fill("Triều");
     await leave(page);
-    await expect(page).toHaveURL(/#\/p\/wiki$/);
+    // Chỉ mới gõ tên cũng được hỏi (phiếu P-F95, ca 4b).
+    await button(
+      page.getByRole("dialog", { name: "Bỏ trang hồ sơ mới?" }),
+      "Bỏ trang mới",
+    ).click();
+    await expect(page).toHaveURL(/#\/library\?tab=wiki$/);
     await expect(page.getByRole("link", { name: /Hạnh/ })).toBeVisible();
     expect(await sent(ipc, "wikiProfileCreate")).toHaveLength(0);
   });
@@ -289,7 +307,7 @@ for (const [way, leave] of [
     ).toBeChecked();
     await backButton(page).click();
     await button(dialog, "Bỏ trang mới").click();
-    await expect(page).toHaveURL(/#\/p\/wiki$/);
+    await expect(page).toHaveURL(/#\/library\?tab=wiki$/);
     expect(await sent(ipc, "wikiProfileCreate")).toHaveLength(0);
   });
 }
@@ -559,7 +577,7 @@ test("offers no write in a read-only vault", async ({ page }) => {
   await expect(page.getByText(/Kho đang mở chỉ đọc/).first()).toBeVisible();
   await button(page, "Lệnh của hồ sơ").click();
   await expect(page.getByRole("menuitem")).toHaveText([
-    "Đổi tên…",
+    "Đổi tên… Kho đang mở chỉ đọc",
     "Nhãn…",
     "Tên khác…",
     "Gộp với hồ sơ khác…",
@@ -611,26 +629,13 @@ for (const name of ["Hạnh Bến Gió", "Hạt", "hạnh"])
     expect(await aliasesOf(page, HANH)).toEqual(["Hạt"]);
   });
 
-test("names the alias left behind when undo cannot remove it", async ({
-  page,
-}) => {
-  await open(page, profileUrl(HANH), {
-    faults: [{ command: "wikiAliasRemove", code: "db.busy" }],
-  });
-  await rename(page, "Hạnh Bến Gió");
-  await button(toast(page), "Hoàn tác").click();
-  await expect(toast(page)).toContainText(
-    "Đã đổi lại tên; tên «Hạnh Bến Gió» còn ở Tên khác",
-  );
-  await expect(title(page, "Hạnh")).toBeVisible();
-  await expect(names(page)).toContainText("Hạnh Bến Gió");
-});
-
 test("undoes a rename from the list and retries a busy undo", async ({
   page,
 }) => {
   await open(page, "/#/p/wiki", {
-    faults: [{ command: "wikiProfileRename", callNumber: 2, code: "db.busy" }],
+    faults: [
+      { command: "wikiProfileRenameUndo", callNumber: 1, code: "db.busy" },
+    ],
   });
   await page.getByRole("link", { name: /Hạnh/ }).click();
   await rename(page, "Hạnh Bến Gió");
@@ -670,7 +675,9 @@ test("opens the archived profile in the archive from the notice", async ({
   await button(page.getByRole("dialog"), "Lưu trữ").click();
   await expect(button(toast(page), "Hoàn tác")).toBeVisible();
   await button(toast(page), "Xem trong Lưu trữ").click();
-  await expect(page).toHaveURL(new RegExp(`#/p/archive\\?focus=${HANH}$`));
+  await expect(page).toHaveURL(
+    new RegExp(`#/library\\?tab=archive&focus=${HANH}$`),
+  );
   await expect(page.locator("li[data-highlighted]")).toHaveCount(1);
   await expect(page.locator("li[data-highlighted]")).toContainText("Hạnh");
   await expect(toast(page)).toHaveCount(0);

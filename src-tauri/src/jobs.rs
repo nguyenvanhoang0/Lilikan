@@ -328,11 +328,13 @@ pub(crate) fn vault_job_status(
 }
 
 fn status_from_disk(state: &AppState, job_id: Uuid) -> Result<VaultJobStatusRes, AppError> {
-    if let Some(job) = RegistryRestore(state.data_directory()).registered_job(job_id)? {
+    let registry = RegistryRestore(state.data_directory());
+    if let Some(job) = registry.registered_job(job_id)? {
         let receipt = job.vault_folder.map(|folder| {
             json!({
                 "vault_id": job.vault_id,
                 "vault_folder": folder,
+                "later": job.later.receipt(&registry.workspace(job.vault_id)),
                 "journal": job.journal,
             })
         });

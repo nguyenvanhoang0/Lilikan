@@ -29,6 +29,7 @@ pub(super) fn collect_documents(
                          d.format_set_id, d.created_utc_ms, d.updated_utc_ms
                  FROM docs d JOIN objects o ON o.object_id=d.doc_id WHERE d.doc_id IN ids ORDER BY d.doc_id"),
         ("doc_placement", "SELECT * FROM doc_placements WHERE doc_id IN ids AND context_id IN visible ORDER BY context_id,doc_id"),
+        ("doc_origin", "SELECT * FROM doc_origins WHERE doc_id IN ids ORDER BY doc_id"),
         ("chapter_doc", "SELECT context_id, chapter_id, doc_id, role_code AS role, position AS sort FROM chapter_docs
                          WHERE doc_id IN ids AND context_id IN visible ORDER BY context_id, chapter_id, doc_id"),
         ("doc_version", "SELECT version_id AS id, doc_id, version_no, label, source_revision_id, created_utc_ms

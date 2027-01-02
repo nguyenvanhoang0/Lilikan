@@ -578,3 +578,23 @@ fn rejects_revisions_from_a_different_doc_or_context() {
     );
     assert_eq!(current(&editor, id).target, branch_target);
 }
+
+// Nghiệm thu P-C44 phần 1, ca 8: một hàm đọc các đoạn kèm chữ cho neo, con trỏ và chỗ gợi ý của Wiki. Nút xuống
+// dòng là một ký tự, nút lạ không chiếm chỗ, đoạn trong khối lồng vẫn theo thứ tự đọc, đoạn không có ID thì bỏ.
+#[test]
+fn paragraph_texts_count_characters_like_anchors() {
+    let text = |text: &str| json!({"type": "text", "text": text});
+    let content = json!({"type": "doc", "content": [
+        {"type": "heading", "attrs": {"id": "a"}, "content": [text("Bến "), text("🌊Gió")]},
+        {"type": "blockquote", "content": [
+            {"type": "paragraph", "attrs": {"id": "b"}, "content": [
+                text("một"), {"type": "hardBreak"}, {"type": "image"}, text("hai")
+            ]}
+        ]},
+        {"type": "paragraph", "content": [text("không có ID")]},
+        {"type": "paragraph", "attrs": {"id": "c"}}
+    ]});
+    let found: Vec<_> = super::super::anchor::paragraph_texts(&content).collect();
+    let expected = [("a", "Bến 🌊Gió"), ("b", "một\nhai"), ("c", "")];
+    assert_eq!(found, expected.map(|(id, text)| (id, text.to_owned())));
+}

@@ -24,12 +24,6 @@
   let stayButton = $state<HTMLSpanElement>();
   // Lượt đổi màn hay đổi kho đang chờ trả lời; đóng cửa sổ trả lời qua `onstay`, `onclose`.
   let answer: ((drop: boolean) => void) | null = null;
-  // Ô chữ đang gõ lúc hộp mở, và con trỏ trong ô (ô số không có), để ở lại thì gõ tiếp được ngay.
-  let typing: {
-    field: HTMLInputElement | HTMLTextAreaElement;
-    start: number | null;
-    end: number | null;
-  } | null = null;
 
   const text = $derived(
     reason === "window"
@@ -81,12 +75,6 @@
     reason = next;
     leaving = false;
     if (!open) {
-      const field = globalThis.document.activeElement;
-      typing =
-        field instanceof HTMLInputElement ||
-        field instanceof HTMLTextAreaElement
-          ? { field, start: field.selectionStart, end: field.selectionEnd }
-          : null;
       needed = open = true;
       void tick().then(focusStay);
     } else if (dialog && !dialog.contains(dialog.ownerDocument.activeElement))
@@ -101,17 +89,6 @@
     open = false;
     if (reason === "window") onstay();
     else settle(false);
-    // Vùng viết mở lại thì tự nhận focus ở khung hình kế, nên trả ô sau nó. Trình duyệt chỉ trả focus, không trả con
-    // trỏ khi nút được bấm bằng chuột.
-    globalThis.requestAnimationFrame(backToTyping);
-  }
-
-  function backToTyping(): void {
-    if (open || !typing?.field.isConnected) return;
-    const { field, start, end } = typing;
-    typing = null;
-    field.focus();
-    if (start !== null) field.setSelectionRange(start, end);
   }
 
   function drop(): void {
@@ -129,9 +106,12 @@
   <Dialog bind:open title={text.title} busy={leaving} oncancel={stay}>
     <p>{text.note}</p>
     {#snippet footer()}
-      <span class="danger">
-        <Button label={text.drop} disabled={leaving} onclick={drop} />
-      </span>
+      <Button
+        variant="danger"
+        label={text.drop}
+        disabled={leaving}
+        onclick={drop}
+      />
       <span bind:this={stayButton}>
         <Button
           variant="primary"
@@ -143,12 +123,3 @@
     {/snippet}
   </Dialog>
 {/if}
-
-<style>
-  /* Nút bỏ chữ: màu cảnh báo tô tại chỗ, như hộp xem trước của Lưu trữ (P-F28). */
-  .danger :global(button) {
-    border-color: var(--color-error);
-    background: var(--color-error);
-    color: var(--color-paper);
-  }
-</style>

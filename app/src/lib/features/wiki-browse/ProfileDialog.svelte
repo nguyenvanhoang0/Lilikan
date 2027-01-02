@@ -6,6 +6,7 @@
   import Button from "../../ui/basic/Button.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import { showToast } from "../../shell/toast";
+  import { askAboutForm } from "../../workspace/pending-form.svelte";
   import { errorText } from "./live";
   import NoticeBand from "./NoticeBand.svelte";
   import type { Announce } from "./profile-writer";
@@ -13,11 +14,15 @@
   interface Props {
     // Chữ đã qua t().
     title: string;
+    // Hộp đổi tên: bôi sẵn tên cũ (phiếu P-F42).
+    selectOnOpen?: boolean;
     // Nút chính; không có thì hộp chỉ có nút đóng.
     primary?: string;
     close: string;
     disabled?: boolean;
     busy?: boolean;
+    // Còn chữ đã gõ mà chưa ghi: rời màn, đóng cửa sổ thì được hỏi (phiếu P-F95, ca 4).
+    dirty?: boolean;
     size?: "medium" | "preview";
     // Câu báo khi lượt ghi lỗi mà hộp đã bị gỡ cùng màn, vì lúc đó không còn chỗ hiện lỗi. Đã qua t().
     leftMessage?: string;
@@ -34,10 +39,12 @@
 
   let {
     title,
+    selectOnOpen = false,
     primary,
     close,
     disabled = false,
     busy = false,
+    dirty = false,
     size = "medium",
     leftMessage,
     closeFirst = false,
@@ -54,6 +61,13 @@
   let root: HTMLDivElement;
   let left = false;
 
+  askAboutForm({
+    open: () => open,
+    dirty: () => dirty,
+    sending: () => dirty && (pending || busy),
+    discard: () => (open = false),
+  });
+
   // Rời trang giữa lúc ghi thì hộp mất trước khi có kết quả; vẫn báo, đúng một lần (phiếu P-E30).
   function announce(): void {
     const run = after;
@@ -69,6 +83,13 @@
   // Nút đóng luôn đứng đầu, kể cả khi mang màu nút chính.
   export function focusCancel(): void {
     root.querySelector<HTMLElement>("footer button")?.focus();
+  }
+
+  // Đóng hộp mà không ghi, rồi chạy việc tiếp theo khi hộp đã đóng hẳn.
+  export function leave(next: Announce): void {
+    if (pending) return;
+    after = next;
+    open = false;
   }
 
   const intoView = (node: HTMLElement) =>
@@ -129,7 +150,7 @@
 {/snippet}
 
 <div bind:this={root}>
-  <Dialog bind:open {title} {size} busy={pending || busy}>
+  <Dialog bind:open {title} {size} busy={pending || busy} {selectOnOpen}>
     <div class="content">
       {@render children()}
       {#if error}

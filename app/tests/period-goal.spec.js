@@ -1,3 +1,4 @@
+// nhóm: journey, settings
 // Nghiệm thu P-F51 trên màn thật với cầu mẫu: mục tiêu theo phút, theo tuần, tạm dừng; lối vào hộp; chỗ nói đang tắt ghi.
 import { test, expect } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
@@ -18,6 +19,9 @@ const open = (p) => button(p, "Mục tiêu viết…");
 const box = (p) => p.getByRole("dialog");
 const pick = (p, name) =>
   box(p).getByRole("radio", { name, exact: true }).check();
+
+const COUNTED =
+  "Tính lúc gõ và sửa. Ngừng tay quá 3 phút thì khoảng đó không tính.";
 
 test.use({ timezoneId: "Asia/Ho_Chi_Minh" });
 test.beforeEach(async ({ page: p }) => {
@@ -60,16 +64,16 @@ test("cases 2, 7: words a day stay preselected, a week starts empty and is saved
   await expect(p.getByText("Tuần này 0 trên 2.143 tiếng")).toBeVisible();
 });
 
-test("case 2b: a minutes goal says when the open session counts", async ({
+// P-G98, ca 9b: phút của buổi đang viết được cộng ngay như ở Sản lượng, nên hộp không còn câu «cộng sau khi kết thúc».
+test("case 2b: a minutes goal no longer waits for the open session", async ({
   page: p,
 }) => {
   await p.goto(url);
   await open(p).click();
-  const note = box(p).getByText("Buổi đang viết được cộng sau khi kết thúc.");
-  await expect(note).toHaveCount(0);
   await pick(p, "Phút");
   await pick(p, "Tuần");
-  await expect(note).toBeVisible();
+  await expect(box(p).getByText(COUNTED)).toBeVisible();
+  await expect(box(p).getByText(/Buổi đang viết/)).toHaveCount(0);
   await box(p).getByLabel("Số phút mỗi tuần").fill("600");
   await button(box(p), "Lưu").click();
   await expect(p.getByText("Tuần này 0 trên 429 phút")).toBeVisible();
@@ -185,8 +189,13 @@ test("case 9: a refused archive during a switch says why and keeps only the old 
   await expect.poll(() => kept(p)).toEqual([["words", "week", "active"]]);
   await expect(p.getByText(WEEKLY)).toBeVisible();
   await expect(
-    p.getByText("Dữ liệu trong kho có chỗ không khớp.", { exact: false }),
+    box(p).getByText("Dữ liệu trong kho có chỗ không khớp.", { exact: false }),
   ).toBeVisible();
+  // Hộp ở lại với điều đã nhập; gửi lại là một mục tiêu mới (phiếu P-F95, ca 1).
+  const minutes = box(p).getByLabel("Số phút mỗi tuần");
+  await expect(minutes).toHaveValue("600");
+  await expect(minutes).toBeEnabled();
+  await button(box(p), "Hủy").click();
   await reopensNormally(p);
 });
 
@@ -227,6 +236,7 @@ test("case 5: a new weekly number waits for Monday", async ({ page: p }) => {
   await p.goto(url);
   await setWeekly(p, "3000");
   await open(p).click();
+  await pick(p, "Tuần sau");
   await box(p).getByLabel("Số tiếng mỗi tuần").fill("2000");
   await button(box(p), "Lưu").click();
   await expect(
@@ -386,20 +396,21 @@ test("case 5e: on Monday the week is whole; three paused days are named", async 
   );
 });
 
-const COUNTED =
-  "Tính lúc gõ và sửa. Ngừng tay quá một phút thì khoảng đó không tính.";
-
 test("cases 2c, 5f: the dialog says how minutes and words are counted", async ({
   page: p,
 }) => {
   await p.goto(url);
   await open(p).click();
-  const typed = box(p).getByText("Chỉ tính chữ gõ trong app.");
+  // MD-427: cả tiếng lẫn phút đều nói chữ ở Wiki không tính và xem ở đâu.
+  const typed = box(p).getByText(
+    "Chỉ tính chữ gõ ở bản thảo và Chương. Chữ ở hồ sơ Wiki xem ở Sản lượng.",
+    { exact: true },
+  );
   await expect(typed).toBeVisible();
   await expect(box(p).getByText(COUNTED)).toHaveCount(0);
   await pick(p, "Phút");
   await expect(box(p).getByText(COUNTED)).toBeVisible();
-  await expect(typed).toHaveCount(0);
+  await expect(typed).toBeVisible();
 });
 
 test("cases 2c, 5f: the output help says the same and explains a zero", async ({
@@ -475,6 +486,23 @@ test.describe("case 5g: the core stays silent", () => {
     await retry(p).click();
     await expect(open(p)).toBeEnabled();
     await expect(p.getByText("Không đọc được mục tiêu viết.")).toHaveCount(0);
+  });
+
+  test("reading sessions times out inside its section and can be read again", async ({
+    page: p,
+  }) => {
+    await expect(open(p)).toBeEnabled();
+    const before = (await calls(p, "jourSessionList")).length;
+    const held = await silence(p, "jourSessionList", before + 1);
+    await p.getByRole("combobox", { name: "Phạm vi" }).click();
+    await p.getByRole("option", { name: "Tất cả", exact: true }).click();
+    await held();
+    await p.clock.runFor(DEADLINE);
+    await expect(p.getByText("Không đọc được nhật ký viết.")).toBeVisible();
+    await expect(open(p)).toBeEnabled();
+    await retry(p).click();
+    await expect(p.getByText("Không đọc được nhật ký viết.")).toHaveCount(0);
+    await expect(p.locator("[data-session]").first()).toBeVisible();
   });
 
   test("a milestone times out and is sent again with the same op_id", async ({

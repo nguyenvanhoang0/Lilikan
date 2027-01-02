@@ -16,9 +16,9 @@
 | 1 | `crates/lilikan-core/src/foundation/n4_versions/retention.rs` | dòng 1–418 | 1–418 | 1.399 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/core_events.rs` | dòng 270–302 | 270–302 | 114 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/package/holds.rs` | dòng 40–114 | 40–114 | 250 |
-| 4 | `src-tauri/src/backup/automatic/idle.rs` | dòng 90–217 | 90–217 | 420 |
+| 4 | `src-tauri/src/backup/automatic/idle.rs` | dòng 90–217 | 90–217 | 423 |
 | 5 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 115–135 | 115–135 | 65 |
-| 6 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 17–46 | 17–46 | 729 |
+| 6 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 17–46 | 17–46 | 719 |
 | 7 | `crates/lilikan-core/src/foundation/n4_versions/retention/storage.rs` | dòng 1–175 | 1–175 | 755 |
 
 ## Mục tiêu

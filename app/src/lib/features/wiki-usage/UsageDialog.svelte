@@ -6,16 +6,21 @@
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
+  import { askAboutForm } from "../../workspace/pending-form.svelte";
   import Band from "./Band.svelte";
   import type { CommandOutcome, DoneOutcome, UsagePreview } from "./usage";
 
   interface Props {
     // Chữ dưới đây đều đã qua t().
     title: string;
+    // Hộp đổi tên: bôi sẵn tên cũ (phiếu P-F42).
+    selectOnOpen?: boolean;
     crumb: string;
     primary: string;
     staleMessage: string;
     disabled: boolean;
+    // Còn chữ đã gõ mà chưa ghi: rời màn, đóng cửa sổ thì được hỏi.
+    dirty?: boolean;
     // Bản chỗ dùng tác giả đang xem trong hộp, và bản mới nhất.
     seen: UsagePreview;
     preview: UsagePreview;
@@ -31,10 +36,12 @@
 
   let {
     title,
+    selectOnOpen = false,
     crumb,
     primary,
     staleMessage,
     disabled,
+    dirty = false,
     seen = $bindable(),
     preview,
     onsubmit,
@@ -54,6 +61,13 @@
   let outcome: DoneOutcome | undefined;
 
   const stale = $derived(seen.rev !== preview.rev);
+
+  askAboutForm({
+    open: () => open,
+    dirty: () => dirty,
+    sending: () => dirty && pending,
+    discard: () => (open = false),
+  });
 
   export function focusCancel(): void {
     void tick().then(() => cancelSlot?.querySelector("button")?.focus());
@@ -104,7 +118,7 @@
 </script>
 
 <div bind:this={root}>
-  <Dialog bind:open {title} size="preview">
+  <Dialog bind:open {title} size="preview" {selectOnOpen}>
     <div class="content">
       <p class="crumb">{crumb}</p>
       {@render children()}

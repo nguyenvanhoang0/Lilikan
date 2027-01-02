@@ -1,3 +1,4 @@
+// nhóm: versions
 import { expect, test } from "@playwright/test";
 
 // Cột Phiên bản, trang so sánh và đặt bản chính (phiếu P-B82), trên màn mẫu `#/p/versions-sample`.
@@ -203,34 +204,36 @@ const openWritten = async (page) => {
 };
 
 for (const width of [1440, 1100]) {
-  test(`the two panes are equal, scroll to the same paragraph and fit at ${width}px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 600 });
-    await openWritten(page);
-    const left = await box(pane(page, 0));
-    const right = await box(pane(page, 1));
-    expect(Math.abs(left.width - right.width)).toBeLessThan(1);
-    expect(left.y).toBe(right.y);
-    const overflow = () =>
-      page.evaluate(() => {
-        const { scrollWidth, clientWidth, scrollHeight, clientHeight } =
-          document.querySelector("[data-scroll-pane]");
-        return [scrollWidth - clientWidth, scrollHeight - clientHeight];
-      });
-    expect(await overflow()).toEqual([0, 0]);
+  test(
+    `the two panes are equal, scroll to the same paragraph and fit at ${width}px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 600 });
+      await openWritten(page);
+      const left = await box(pane(page, 0));
+      const right = await box(pane(page, 1));
+      expect(Math.abs(left.width - right.width)).toBeLessThan(1);
+      expect(left.y).toBe(right.y);
+      const overflow = () =>
+        page.evaluate(() => {
+          const { scrollWidth, clientWidth, scrollHeight, clientHeight } =
+            document.querySelector("[data-scroll-pane]");
+          return [scrollWidth - clientWidth, scrollHeight - clientHeight];
+        });
+      expect(await overflow()).toEqual([0, 0]);
 
-    // Chỗ 4: đoạn dời, có ở cả hai khung, giữa bản văn nên cả hai cùng cuộn được tới.
-    for (let step = 1; step < 4; step += 1) await next(page).click();
-    await expect(here(page, 0)).toContainText("Gió lặng đi một chút");
-    await expect(here(page, 1)).toContainText("Gió lặng đi một chút");
-    const tops = await Promise.all(
-      [0, 1].map(async (index) => (await box(here(page, index))).y),
-    );
-    expect(Math.abs(tops[0] - tops[1])).toBeLessThan(2);
-    expect(tops[0]).toBeGreaterThanOrEqual(left.y);
-    expect(tops[0]).toBeLessThan(left.y + left.height);
-  });
+      // Chỗ 4: đoạn dời, có ở cả hai khung, giữa bản văn nên cả hai cùng cuộn được tới.
+      for (let step = 1; step < 4; step += 1) await next(page).click();
+      await expect(here(page, 0)).toContainText("Gió lặng đi một chút");
+      await expect(here(page, 1)).toContainText("Gió lặng đi một chút");
+      const tops = await Promise.all(
+        [0, 1].map(async (index) => (await box(here(page, index))).y),
+      );
+      expect(Math.abs(tops[0] - tops[1])).toBeLessThan(2);
+      expect(tops[0]).toBeGreaterThanOrEqual(left.y);
+      expect(tops[0]).toBeLessThan(left.y + left.height);
+    },
+  );
 }
 
 test("a pane without the paragraph does not jump to the top", async ({
@@ -601,4 +604,31 @@ test("no target is under 24px on both screens", async ({ page }) => {
   await button(page, "Đóng so sánh").click();
   await expect(row(column(page), "v1")).toBeVisible();
   expect(await small()).toBe(0);
+});
+
+// HD-415 (phiếu P-F42): Tương phản cao tô viền trong suốt thành vạch, đoạn nào cũng trông như đã sửa.
+test("in high contrast only changed paragraphs have a bar, at the same indent", async ({
+  page,
+}) => {
+  await openWritten(page);
+  const blocks = pane(page, 0).locator(".block");
+  // Ở chủ đề thường, vạch của đoạn không đổi trong suốt.
+  const changed = await blocks.evaluateAll((items) =>
+    items.map(
+      (item) =>
+        getComputedStyle(item).borderInlineStartColor !== "rgba(0, 0, 0, 0)",
+    ),
+  );
+  expect(new Set(changed).size).toBe(2);
+  await page.emulateMedia({ forcedColors: "active" });
+  const bars = await blocks.evaluateAll((items) =>
+    items.map((item) => {
+      const style = getComputedStyle(item);
+      const bar = parseFloat(style.borderInlineStartWidth);
+      const { left } = item.getBoundingClientRect();
+      return { bar, text: left + bar + parseFloat(style.paddingInlineStart) };
+    }),
+  );
+  expect(bars.map(({ bar }) => bar > 0)).toEqual(changed);
+  expect(new Set(bars.map(({ text }) => text)).size).toBe(1);
 });

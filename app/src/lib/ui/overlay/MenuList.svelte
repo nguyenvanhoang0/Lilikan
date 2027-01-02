@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
   import { tick } from "svelte";
+  import { foldVi } from "../../text/fold-vi";
   import type { MenuItem, MenuStart } from "./menu";
   import {
     isComposing,
@@ -83,9 +84,9 @@
       event.preventDefault();
       focusItem(
         nextByInitial(
-          items.map((item) => item.label),
+          items.map((item) => foldVi(item.label)),
           active,
-          event.key,
+          foldVi(event.key),
           skip,
         ),
       );

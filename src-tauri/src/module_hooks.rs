@@ -8,18 +8,27 @@ use lilikan_core::{
     },
     foundation::{
         n1_vault::storage::{DbFile, Vault},
-        n2_library::{DraftChapterHook, DraftMoveHook, NarrativeChangeHook, VolumeLifecycleHook},
+        n2_library::{
+            DraftChapterHook, DraftMoveHook, DraftReferenceHook, NarrativeChangeHook,
+            VolumeLifecycleHook,
+        },
         n4_versions::VersionHook,
     },
     modules::{
-        m01_idea::{IdeaDraftMoves, IdeaTextMove, IdeaVolumeLifecycle},
-        m02_wiki::{WikiTextMove, WikiVolumeLifecycle},
-        m03_rel::{RelationTextMove, RelationsShift},
-        m04_tl::{TimelineReadProvider, TimelineTextMove, TimelineVolumeLifecycle},
+        m01_idea::{IdeaDraftMoves, IdeaReferences, IdeaTextMove, IdeaVolumeLifecycle},
+        m02_wiki::{WikiReferences, WikiTextMove, WikiVolumeLifecycle},
+        m03_rel::{RelationReferences, RelationTextMove, RelationsShift},
+        m04_tl::{
+            TimelineReadProvider, TimelineReferences, TimelineTextMove, TimelineVolumeLifecycle,
+        },
         m05_cal::{SceneTimeReviews, refresh_scene_time_reviews},
-        m06_prop::{PropositionPlaces, PropositionTextMove},
-        m07_facts::{FactsShift, FactsTextMove},
-        m10_tr::{TranslationLinks, TranslationPlaces, TranslationTextMove, TranslationVersions},
+        m06_prop::{PropositionPlaces, PropositionReferences, PropositionTextMove},
+        m07_facts::{FactReferences, FactsShift, FactsTextMove},
+        m09_pub::PublicationReferences,
+        m10_tr::{
+            TranslationDraftMoves, TranslationLinks, TranslationPlaces, TranslationTextMove,
+            TranslationVersions,
+        },
     },
 };
 
@@ -44,8 +53,9 @@ pub(crate) const VOLUME: &[&dyn VolumeLifecycleHook] = &[
 ];
 
 /// Mô-đun tự chuyển dữ liệu theo Bản thảo khi nó đổi chỗ giữa Thư viện và Truyện (P-G75). Mô-đun
-/// không có ở đây mà còn dữ liệu gắn với bản đó thì lượt dời bị từ chối.
-pub(crate) const DRAFT_MOVE: &[&dyn DraftMoveHook] = &[&IdeaDraftMoves];
+/// không có ở đây mà còn dữ liệu gắn với bản đó thì lượt dời bị từ chối. Lưu trữ và lấy lại Bản thảo cũng
+/// hỏi danh sách này bài nào đi cùng (P-G90).
+pub(crate) const DRAFT_MOVE: &[&dyn DraftMoveHook] = &[&IdeaDraftMoves, &TranslationDraftMoves];
 
 /// Mô-đun chuyển dữ liệu theo chữ khi một Chương được chia (P-A99). Chạy cả khi mô-đun tắt, để bật lại không
 /// mất neo.
@@ -108,6 +118,17 @@ pub(crate) const DOC_LANGUAGE: &[&dyn DocLanguageHook] = &[&TranslationLinks];
 
 /// Mô-đun đưa bản dịch theo Bản thảo vừa thành Chương.
 pub(crate) const DRAFT_CHAPTER: &[&dyn DraftChapterHook] = &[&TranslationPlaces];
+
+/// Mô-đun trả lời «đang trỏ tới tài liệu, tới Chương này bằng gì» khi sao chép Bản thảo và hoàn tác «Tạo Chương» (P-G44).
+pub(crate) const DRAFT_REFERENCES: &[&dyn DraftReferenceHook] = &[
+    &IdeaReferences,
+    &WikiReferences,
+    &RelationReferences,
+    &TimelineReferences,
+    &PropositionReferences,
+    &FactReferences,
+    &PublicationReferences,
+];
 
 /// Mô-đun chép dữ liệu của phiên bản sang phiên bản mới sao từ nó.
 pub(crate) const VERSION: &[&dyn VersionHook] = &[&TranslationVersions];

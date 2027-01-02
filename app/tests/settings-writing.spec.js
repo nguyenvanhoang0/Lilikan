@@ -1,3 +1,4 @@
+// nhóm: settings-writing
 import { expect, test } from "@playwright/test";
 
 // Cài đặt › Soạn thảo và Cài đặt của Truyện, trên dữ liệu mẫu (phiếu P-B78).

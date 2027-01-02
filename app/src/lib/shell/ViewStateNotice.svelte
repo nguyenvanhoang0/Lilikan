@@ -3,6 +3,7 @@
 <script lang="ts">
   import { t } from "../i18n/translate";
   import Button from "../ui/basic/Button.svelte";
+  import { readOnlyShown } from "./shown-notice";
   import type { ViewState } from "./view-state";
 
   interface Props {
@@ -20,7 +21,10 @@
     busy: "loi.db.busy",
     locked: "loi.vault.locked",
   };
-  const messageKey = $derived(MESSAGE_KEYS[state]);
+  const alreadyShown = readOnlyShown();
+  const messageKey = $derived(
+    state === "read_only" && alreadyShown() ? undefined : MESSAGE_KEYS[state],
+  );
 </script>
 
 {#if messageKey}
@@ -44,9 +48,9 @@
     gap: var(--space-3);
     padding: var(--space-2) var(--space-3);
     border: var(--border-width) solid
-      color-mix(in srgb, var(--color-warm) 28%, transparent);
+      color-mix(in srgb, var(--color-warning) 28%, transparent);
     border-radius: var(--radius-control);
-    background: color-mix(in srgb, var(--color-warm) 10%, var(--color-paper));
+    background: var(--color-warning-bg);
     color: var(--color-text);
     font-family: var(--font-ui);
     font-size: var(--font-size-secondary);
@@ -63,7 +67,7 @@
     inline-size: var(--space-4);
     block-size: var(--space-4);
     fill: none;
-    stroke: var(--color-warm);
+    stroke: var(--color-warning);
     stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;

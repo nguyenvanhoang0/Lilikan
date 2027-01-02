@@ -1,6 +1,6 @@
 <!-- Hộp «Mục tiêu viết» (phiếu P-B72; A26 `.dlg2`, A1.2 #118): một ô số cho cả Truyện, chọn sẵn tiếng mỗi ngày, đổi được
      sang phút, sang tuần; tạm dừng và tiếp tục ngay trong hộp (P-F51, ca 7).
-     Nơi dùng gắn hộp khi mở, gỡ ở `onclosed`. -->
+     Nơi dùng gắn hộp khi mở, gỡ ở `onclosed`. Hộp ở lại tới khi ghi xong; lỗi hiện dưới ô (phiếu P-F95, ca 1). -->
 <script lang="ts">
   import { onMount, tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
@@ -9,6 +9,7 @@
   import TextField from "../../ui/basic/TextField.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { activeGap } from "../../workspace/active-gap.svelte";
   import { askAboutForm, retyped } from "../../workspace/pending-form.svelte";
   import { dialogClosed } from "./dialog-closed";
   import {
@@ -18,13 +19,13 @@
     SIMPLE_MEASURES,
     SIMPLE_PERIODS,
     type GoalChange,
-    type GoalDraft,
     type JourneyGoal,
     type SimpleGoal,
     type SimpleMeasure,
     type SimplePeriod,
   } from "./goals";
-  import { nextPeriodStart } from "./journey";
+  import { applyText, firstApplyDay, type GoalDays } from "./goal-target";
+  import { localDay, nextPeriodStart } from "./journey";
   import {
     activeTimeText,
     dayLabel,
@@ -32,39 +33,37 @@
     formatNumber,
     targetText,
   } from "./labels";
+  import type { WriteProblem } from "./write-problem";
 
   interface Props {
     // Mọi mục tiêu đọc được; hộp tự chọn mục tiêu của Truyện.
     goals: readonly JourneyGoal[];
     story_id: string;
+    story_title: string;
     today: string;
+    // Kỳ đang chạy của mục tiêu, để nói trước kết quả khi đổi ngay trong kỳ.
+    days?: GoalDays;
     // Số tiếng mỗi ngày điền sẵn khi chưa có mục tiêu.
     suggested: number;
     readonly?: boolean;
     // «Mở Hành trình viết › Mục tiêu».
     onlist?: () => void;
-    // Hộp đã đóng hẳn; `null` khi không có gì phải ghi.
-    retry?: boolean;
-    // Điều đã nhập ở lượt ghi lỗi trước.
-    initial?: GoalDraft;
-    error?: string;
-    onclosed: (
-      change: GoalChange | null,
-      draft: GoalDraft,
-      resending: boolean,
-    ) => void;
+    // Ghi thay đổi; `null` là đã ghi xong, hộp đóng. Gọi lại với đúng thay đổi cũ là gửi lại lượt đó.
+    onsubmit: (change: GoalChange) => Promise<WriteProblem | null>;
+    // Hộp đã đóng hẳn.
+    onclosed: () => void;
   }
 
   let {
     goals,
     story_id,
+    story_title,
     today,
+    days = [],
     suggested,
     readonly = false,
-    initial,
-    error,
-    retry,
     onlist,
+    onsubmit,
     onclosed,
   }: Props = $props();
 
@@ -74,17 +73,22 @@
   const scheduled = goal?.scheduled ?? null;
 
   let open = $state(true);
-  // Số đang có, hoặc số gợi ý. Hộp mở lại sau lượt ghi lỗi thì `initial` là chữ chưa lưu.
+  // Số đang có, hoặc số gợi ý.
   const saved = scheduled?.target ?? goal?.target;
   const START = {
     measure: goal?.measure ?? "words",
     period: goal?.period_kind ?? "day",
   } as const;
-  let measure = $state<SimpleMeasure>(
-    untrack(() => initial?.measure ?? START.measure),
-  );
-  let period = $state<SimplePeriod>(
-    untrack(() => initial?.period ?? START.period),
+  let measure = $state<SimpleMeasure>(START.measure);
+  let period = $state<SimplePeriod>(START.period);
+  // Đặt trong chính hôm nay thì thường là sửa số vừa gõ nhầm (MD-425). Đang có lần hẹn thì ô số là số đã hẹn cho kỳ sau.
+  let now = $state(
+    untrack(
+      () =>
+        goal !== undefined &&
+        !scheduled &&
+        localDay(goal.created_utc_ms) === today,
+    ),
   );
   const same = $derived(
     goal !== undefined &&
@@ -99,20 +103,24 @@
         ? formatNumber(suggested)
         : "",
   );
-  let value = $state(untrack(() => initial?.text ?? current));
-  let failure = $state(untrack(() => error));
+  let value = $state(untrack(() => current));
+  let problem = $state.raw<WriteProblem | null>(null);
+  let sending = $state(false);
+  // Chưa rõ lượt trước đã vào kho chưa: giữ nguyên điều đã gửi tới khi thử lại hay bỏ.
+  const retry = $derived(problem?.pending === true);
   let invalid = $state(false);
-  let field = $state<HTMLDivElement>();
-  let change: GoalChange | null = null;
+  let form = $state<HTMLDivElement>();
+  let sent: GoalChange | null = null;
   let toList = false;
-  let resending = false;
 
   askAboutForm({
     open: () => open && !readonly,
     dirty: () =>
       measure !== START.measure ||
       period !== START.period ||
+      update !== null ||
       retyped(value, current),
+    sending: () => sending,
     discard: () => (open = false),
   });
 
@@ -139,10 +147,43 @@
       : null;
   });
 
-  // Số điền sẵn được bôi chọn khi mở, để gõ là thay chứ không nối vào (HD-417). Mở lại sau lỗi thì giữ con trỏ.
+  // Điều «Lưu» sẽ đổi ở mục tiêu đang có; `null` khi không đổi gì.
+  const update = $derived.by(
+    (): Extract<GoalChange, { kind: "update" }> | null => {
+      const target = parseTarget(value);
+      if (!goal || !same || target === null) return null;
+      // Đúng số đang áp mà còn lần hẹn thì chỉ là bỏ lần hẹn.
+      const keeps = target === goal.target;
+      if (now ? keeps && !scheduled : target === saved) return null;
+      if (!now || keeps)
+        return {
+          kind: "update",
+          goal: scheduleTarget(goal, target, nextPeriodStart(period, today)),
+          applied_day: null,
+        };
+      return {
+        kind: "update",
+        // Đang tạm dừng thì số mới chờ tới lúc tiếp tục.
+        goal:
+          goal.state === "paused"
+            ? scheduleTarget(goal, target, today)
+            : { ...goal, target, scheduled: null },
+        applied_day: firstApplyDay(period, days, today),
+      };
+    },
+  );
+  const applied = $derived.by(() => {
+    const target = parseTarget(value);
+    return update && goal && target !== null
+      ? applyText(goal, target, now, days, today)
+      : null;
+  });
+
+  // Số điền sẵn được bôi chọn khi mở, để gõ là thay chứ không nối vào (HD-417).
   onMount(() => {
-    if (initial !== undefined) return;
-    void tick().then(() => field?.querySelector("input")?.select());
+    void tick().then(() =>
+      form?.querySelector<HTMLInputElement>(".field input")?.select(),
+    );
   });
 
   // Chưa gõ gì thì số điền sẵn đi theo lựa chọn; đã gõ thì giữ.
@@ -152,20 +193,34 @@
     period = next.period ?? period;
     if (untouched) value = current;
     invalid = false;
-    failure = undefined;
+    problem = null;
   }
 
-  function submit(): void {
-    if (!open || readonly) return;
-    if (retry) {
-      resending = true;
+  async function send(change: GoalChange): Promise<void> {
+    if (sending) return;
+    sent = change;
+    sending = true;
+    problem = await onsubmit(change);
+    sending = false;
+    if (!problem) {
       open = false;
       return;
     }
+    // Ô đang gõ hay nút vừa bấm đã khóa thì nơi kế tiếp là «Thử lại».
+    await tick();
+    if (form?.ownerDocument.activeElement?.matches("body, :disabled"))
+      form.querySelector<HTMLElement>("[data-submit] button")?.focus();
+  }
+
+  function submit(): void {
+    if (!open || readonly || sending) return;
+    if (retry && sent) return void send(sent);
     const target = parseTarget(value);
     if (target === null) {
       invalid = true;
-      void tick().then(() => field?.querySelector("input")?.focus());
+      void tick().then(() =>
+        form?.querySelector<HTMLInputElement>(".field input")?.focus(),
+      );
       return;
     }
     if (!goal || !same) {
@@ -179,31 +234,28 @@
         target,
         scheduled: null,
         pinned: goal?.pinned ?? true,
+        created_utc_ms: Date.now(),
       };
-      change = goal
-        ? { kind: "replace", goal: created, previous: goal }
-        : { kind: "create", goal: created };
-    } else if (target !== (scheduled?.target ?? goal.target))
-      change = {
-        kind: "update",
-        goal: scheduleTarget(goal, target, nextPeriodStart(period, today)),
-      };
-    open = false;
+      void send(
+        goal
+          ? { kind: "replace", goal: created, previous: goal }
+          : { kind: "create", goal: created },
+      );
+    } else if (update) void send(update);
+    else open = false;
   }
 
   function remove(): void {
     if (!goal || readonly) return;
-    change = { kind: "archive", goal: { ...goal, state: "archived" } };
-    open = false;
+    void send({ kind: "archive", goal: { ...goal, state: "archived" } });
   }
 
   function setPaused(paused: boolean): void {
     if (!goal || readonly) return;
-    change = {
+    void send({
       kind: paused ? "pause" : "resume",
       goal: { ...goal, state: paused ? "paused" : "active" },
-    };
-    open = false;
+    });
   }
 
   function onkeydown(event: KeyboardEvent): void {
@@ -213,13 +265,19 @@
   }
 
   function closed(): void {
-    onclosed(change, { text: value, measure, period }, resending);
+    onclosed();
     if (toList) onlist?.();
   }
 </script>
 
-<div use:dialogClosed={closed}>
-  <Dialog bind:open title={t("journey.goal.title")} size="medium">
+<div bind:this={form} use:dialogClosed={closed}>
+  <Dialog
+    bind:open
+    title={t("journey.goal.title")}
+    size="medium"
+    busy={sending}
+  >
+    <p class="story">{story_title || t("library.story.untitled")}</p>
     <p>{t("journey.goal.crumb")}</p>
     {#if daily.length > 1 && !onlist}
       <p>{t("journey.goal.many", { count: daily.length })}</p>
@@ -236,7 +294,7 @@
       {#if goal?.state === "paused"}
         <p role="status">{t("journey.goal.paused")}</p>
       {/if}
-      <fieldset class="choices" disabled={readonly || !!retry}>
+      <fieldset class="choices" disabled={readonly || retry || sending}>
         <SegmentedControl
           label={t("journey.goal.measure")}
           options={SIMPLE_MEASURES.map((id) => ({
@@ -257,7 +315,7 @@
         />
       </fieldset>
       <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div class="field" bind:this={field} {onkeydown}>
+      <div class="field" {onkeydown}>
         <TextField
           label={t("journey.goal.label", {
             unit: t(`journey.goal.unit.${measure}`),
@@ -269,32 +327,52 @@
             ? t("journey.goal.invalid", {
                 unit: t(`journey.goal.unit.${measure}`),
               })
-            : failure}
-          disabled={readonly || !!retry}
+            : problem?.message}
+          disabled={readonly || retry}
+          readonly={sending}
           oninput={() => {
             invalid = false;
-            failure = undefined;
+            problem = null;
           }}
         />
       </div>
+      {#if goal && same}
+        <fieldset class="choices" disabled={readonly || retry || sending}>
+          <div class="apply">
+            <span aria-hidden="true">{t("journey.goal.apply")}</span>
+            <SegmentedControl
+              label={t("journey.goal.apply")}
+              options={[
+                { value: "now", label: t(`journey.goal.this.${period}`) },
+                {
+                  value: "next",
+                  label: t(`journey.goal.apply_from.${period}`),
+                },
+              ]}
+              value={now ? "now" : "next"}
+              onchange={(next: "now" | "next") => {
+                now = next === "now";
+                problem = null;
+              }}
+            />
+          </div>
+        </fieldset>
+        {#if applied}<p role="status">{applied}</p>{/if}
+      {/if}
       {#if firstWeek}<p role="status">{firstWeek}</p>{/if}
-      <p>
-        {measure === "minutes"
-          ? activeTimeText()
-          : t("journey.goal.typed_only")}
-      </p>
+      {#if measure === "minutes"}<p>{activeTimeText(activeGap())}</p>{/if}
+      <p>{t("journey.goal.typed_only")}</p>
       <p>{t(onlist ? "journey.goal.note" : "journey.goal.live_note")}</p>
       {#if goal && !same}
         <p role="status">
           {t("journey.goal.replace", { old: targetText(goal, goal.target) })}
         </p>
       {/if}
-      {#if measure === "minutes"}<p>{t("journey.goal.open_session")}</p>{/if}
       <div class="actions">
         {#if goal}
           <Button
             label={t("journey.goal.remove")}
-            disabled={readonly || !!retry}
+            disabled={readonly || retry || sending}
             onclick={remove}
           />
           <Button
@@ -303,18 +381,25 @@
                 ? "journey.goal.resume"
                 : "journey.goal.pause",
             )}
-            disabled={readonly || !!retry}
+            disabled={readonly || retry || sending}
             onclick={() => setPaused(goal.state !== "paused")}
           />
         {/if}
         <span class="space"></span>
-        <Button label={t("journey.cancel")} onclick={() => (open = false)} />
         <Button
-          label={t(retry ? "journey.retry" : "journey.goal.save")}
-          variant="primary"
-          disabled={readonly}
-          onclick={submit}
+          label={t("journey.cancel")}
+          disabled={sending}
+          onclick={() => (open = false)}
         />
+        <span data-submit>
+          <Button
+            label={t(retry ? "journey.retry" : "journey.goal.save")}
+            variant="primary"
+            busy={sending}
+            disabled={readonly}
+            onclick={submit}
+          />
+        </span>
       </div>
     {/if}
   </Dialog>
@@ -326,6 +411,21 @@
     color: var(--color-text-muted);
     font-size: var(--font-size-label);
     line-height: var(--line-height-label);
+  }
+
+  .story {
+    color: var(--color-text);
+    font-size: var(--font-size-body);
+    overflow-wrap: anywhere;
+  }
+
+  .apply {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
   }
 
   .choices {

@@ -1,3 +1,4 @@
+// nhóm: timeline
 // Các mục thêm ở Timeline (phiếu P-F27, Phần 2): HD-170, HD-174 đến HD-178, ba việc TL thêm, và «Đầu», «Cuối».
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";
@@ -235,7 +236,8 @@ test("HD-174 a retried first read lands on the title", async ({ page }) => {
       held: [],
       faults: [
         { command: "tlViewGet", callNumber: 1, code: "db.busy" },
-        { command: "tlTimelineAllList", callNumber: 3, code: "db.busy" },
+        // Lượt 3 đếm cho số trên tab của Thư viện (phiếu P-F97).
+        { command: "tlTimelineAllList", callNumber: 4, code: "db.busy" },
       ],
     };
   });
@@ -244,7 +246,9 @@ test("HD-174 a retried first read lands on the title", async ({ page }) => {
   await expect(title(page)).toBeFocused();
   await page.evaluate(() => (globalThis.location.hash = "#/p/timelines"));
   await button(page, "Thử lại").click();
-  await expect(page.getByRole("heading", { level: 2 }).first()).toBeFocused();
+  await expect(
+    page.getByRole("tabpanel").getByRole("heading", { level: 2 }).first(),
+  ).toBeFocused();
 });
 
 test("HD-175 a named volume also shows its number", async ({ page }) => {
@@ -338,7 +342,7 @@ const TYPED = [
   ["Chợ sớm", null, null],
 ];
 const shownScenes = (page) => page.locator("[data-scene] b");
-const filterType = (page, name) => pick(page, column(page), "Loại cảnh", name);
+const filterType = (page, name) => pick(page, main(page), "Loại cảnh", name);
 
 test("TL-1 a scene names its type, except the default one", async ({
   page,
@@ -374,10 +378,10 @@ test("TL-1 the type filter keeps the story order and joins the arc filter", asyn
   await filterType(page, "Mọi loại");
   await expect(chapter(page, 3)).toHaveCount(1);
   await expect(main(page)).not.toContainText("Không có cảnh nào");
-  // Đóng cột thì không còn chỗ bỏ lọc, nên danh sách hiện đủ.
+  // «Loại cảnh» đứng ngoài cột, nên đóng cột không bỏ lọc (phiếu P-F82, ca 4b).
   await filterType(page, "Hồi tưởng");
   await button(column(page), "Đóng Arc").click();
-  await expect(shownScenes(page)).toHaveCount(4);
+  await expect(shownScenes(page)).toHaveText(["Cha đi biển", "Đêm mưa"]);
 });
 
 test("TL-1 a scene or chapter outside the filter can still be reached", async ({

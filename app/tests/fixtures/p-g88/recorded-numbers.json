@@ -1,0 +1,44 @@
+{
+  "keys": [
+    "recorded_chapter_no",
+    "recorded_series",
+    "recorded_series_name",
+    "tz_offset_min"
+  ],
+  "cases": [
+    {
+      "name": "main sequence",
+      "kinds": ["main", "side", "main"],
+      "publish": 2,
+      "record": {
+        "recorded_series": "main",
+        "recorded_chapter_no": 2,
+        "tz_offset_min": 0
+      }
+    },
+    {
+      "name": "own sequence",
+      "kinds": ["main", "side", "side"],
+      "publish": 2,
+      "record": {
+        "recorded_series": "side",
+        "recorded_chapter_no": 2,
+        "recorded_series_name": "Ngoại truyện",
+        "tz_offset_min": 0
+      }
+    },
+    {
+      "name": "unnumbered kind",
+      "kinds": ["main", "note"],
+      "publish": 1,
+      "record": { "tz_offset_min": 0 }
+    },
+    {
+      "name": "archived chapter",
+      "kinds": ["main", "main"],
+      "publish": 1,
+      "archived": true,
+      "record": { "tz_offset_min": 0 }
+    }
+  ]
+}

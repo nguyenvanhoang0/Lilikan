@@ -7,6 +7,7 @@
   import type { JourOutputGetRes } from "../../types/gen/JourOutputGetRes";
   import Button from "../../ui/basic/Button.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import { activeGap } from "../../workspace/active-gap.svelte";
   import {
     scopeHasWiki,
     unmeasuredRanges,
@@ -118,6 +119,9 @@
     ]}
   />
   {#if share}<p>{share}</p>{/if}
+  {#if output.total.drafts_untimed}
+    <p>{t("journey.output.drafts_untimed")}</p>
+  {/if}
   <ul aria-label={t("journey.output.days")}>
     {#each output.days as item (item.day)}
       {@const words = item.amounts.words}
@@ -175,7 +179,8 @@
         })}
       {/if}
       {t("journey.output.help_text")}
-      {activeTimeText()}
+      {activeTimeText(activeGap())}
+      {t("journey.active_time.earlier")}
     </p>
     <p>{t("journey.output.help_sessions")}</p>
     {#if scopeHasWiki(request.scope)}

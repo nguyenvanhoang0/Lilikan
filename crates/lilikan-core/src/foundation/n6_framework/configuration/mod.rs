@@ -24,7 +24,7 @@ pub use kit::{CfgKitApplyReq, CfgKitApplyRes, Kit, KitAction, cfg_kit_apply};
 pub(in crate::foundation) use local::turn_recording_off;
 pub use local::{
     CfgLocalGetReq, CfgLocalGetRes, CfgLocalSetReq, CfgLocalSetRes, LocalSettingSource,
-    cfg_local_get, cfg_local_set,
+    cfg_journal_disabled_scopes, cfg_local_get, cfg_local_set,
 };
 pub use machine::{
     MachineSettings, cfg_machine_settings, cfg_machine_settings_apply, cfg_machine_settings_closed,

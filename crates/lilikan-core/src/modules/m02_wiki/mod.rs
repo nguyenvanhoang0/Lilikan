@@ -21,12 +21,14 @@ pub mod citations;
 pub mod commands;
 pub mod copy;
 pub mod definition;
+mod draft_references;
 mod edit;
 pub mod lifecycle;
 mod package;
 pub mod placement;
 pub mod profile;
 mod read_model;
+pub mod rename;
 mod restore;
 pub mod scope;
 pub mod search;
@@ -48,6 +50,7 @@ pub use adoption::{
 };
 pub use anchor_save::WikiAnchorSave;
 pub use catalog::{Gender, profile_gender};
+pub use draft_references::WikiReferences;
 pub use package::{LegacyWikiCodec, WikiPackageCodec};
 pub use placement::{WikiVolumeLifecycle, place_profile};
 pub use read_model::{

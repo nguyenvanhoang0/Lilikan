@@ -1,5 +1,11 @@
 //! Nghiệm thu P-B55 qua IPC trên kho thật.
-use super::{Harness, PANE_ID, WORKSPACE_KEY, op, package_jobs::finish, text_content};
+use super::{
+    Harness, PANE_ID, WORKSPACE_KEY,
+    idea::draft_moves::{assert_matches, real},
+    op,
+    package_jobs::finish,
+    text_content,
+};
 use crate::state::utc_now_ms;
 use lilikan_core::{
     common::id::OpId,
@@ -218,6 +224,8 @@ fn publishing_flow_through_ipc() {
         "published_utc_ms":record["published_utc_ms"],
         "tz_offset_min":420,
         "recorded_utc_ms":recorded,
+        "recorded_series":"main",
+        "recorded_chapter_no":1,
         "published_link":"https://example.com/1",
         "revisions":null
     });
@@ -509,6 +517,11 @@ fn story_progress_through_ipc() {
         .call("pub_story_progress_get", json!({"context_id":f.context}));
     assert_eq!(page["enabled"], false);
     assert_eq!(page["records"][0]["publication_id"], id);
+    // P-G88: màn Tiến độ nhận dãy, số lúc ghi, giờ ghi và độ lệch ngay trong lượt đọc này.
+    assert_eq!(page["records"][0]["recorded_series"], "main");
+    assert_eq!(page["records"][0]["recorded_chapter_no"], 1);
+    assert_eq!(page["records"][0]["tz_offset_min"], 420);
+    assert!(page["records"][0]["recorded_utc_ms"].is_i64());
     assert_eq!(page["chapters"][0]["doc_id"], chapter.revision["doc_id"]);
 }
 
@@ -586,6 +599,81 @@ fn corrections_through_ipc() {
         f.error("pub_record_void", unknown)["code"],
         "notfound.object"
     );
+}
+
+// P-F57: cùng tệp mẫu với cầu mẫu (`sample-progress.test.js`), để màn chạy đúng trên cầu mẫu cũng đúng trên kho thật.
+#[test]
+fn the_sample_bridge_steps_answer_the_same_here() {
+    let f = Fixture::new();
+    let file: Value = serde_json::from_str(include_str!(
+        "../../../app/tests/fixtures/p-f57/progress-steps.json"
+    ))
+    .unwrap();
+    let mut ids = std::collections::HashMap::from([
+        ("@story".to_owned(), f.story.clone()),
+        ("@context".to_owned(), f.context.clone()),
+    ]);
+    for (index, step) in file["steps"].as_array().unwrap().iter().enumerate() {
+        let command = step["command"].as_str().unwrap();
+        let place = format!("step {index}: {command}");
+        let answer = f.app.invoke(command, real(&step["req"], &mut ids));
+        let error = answer.as_ref().err().map(|error| &error["code"]);
+        assert_eq!(error, step.get("error"), "{place}: {answer:?}");
+        for (name, field) in step["save"].as_object().into_iter().flatten() {
+            let saved = answer.as_ref().unwrap()[field.as_str().unwrap()].clone();
+            ids.insert(name.clone(), saved);
+        }
+        if let Some(expected) = step.get("expect") {
+            assert_matches(answer.as_ref().ok(), &real(expected, &mut ids), &place);
+        }
+    }
+}
+
+// P-F57 ca 1: hai mốc đã lưu, ghi lần đăng ở mốc cũ. Ô «Bản đã lưu» của hộp lấy `saves`, nên mốc cũ phải có ở đó và lần
+// đăng phải giữ đúng mốc đã chọn, không phải mốc mới nhất.
+#[test]
+fn a_record_keeps_the_older_saved_version() {
+    let f = Fixture::new();
+    let target = f.target("Blog");
+    let chapter = f.chapter(&target);
+    let older = chapter.revision["revision_id"].clone();
+    let doc = json!({
+        "context_id":f.context,
+        "doc_id":chapter.revision["doc_id"],
+        "pane_id":PANE_ID
+    });
+    let newer = f.app.call(
+        "ed_doc_save",
+        merged(
+            &doc,
+            json!({
+                "op_id":op(),
+                "expected_rev":older,
+                "save_kind":"session_end",
+                "content":text_content("Gió lại về bến. Câu viết sau ngày đăng.")
+            }),
+        ),
+    )["revision_id"]
+        .clone();
+    let read = || {
+        f.app
+            .call("pub_story_progress_get", json!({"context_id":f.context}))
+    };
+    let before = read();
+    let saves: Vec<&Value> = before["chapters"][0]["saves"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|save| &save["revision_id"])
+        .collect();
+    assert_eq!(saves, [&newer, &older], "{before}");
+
+    let record = f.record_req(&chapter, json!([chapter.revision]));
+    f.app.call("pub_record_add", record.clone());
+    let after = read();
+    assert_eq!(after["records"].as_array().unwrap().len(), 1, "{after}");
+    assert_eq!(after["records"][0]["publication_id"], record["op_id"]);
+    assert_eq!(after["records"][0]["revision_id"], older);
 }
 
 // Nghiệm thu P-G25 ca 7: lần đăng của bản dịch ở nơi đăng tiếng Anh, Tiến độ tiếng Việt giữ nguyên.

@@ -11,6 +11,7 @@ use lilikan_core::{
     common::id::{OpId, StoryId},
     foundation::{
         n1_vault::{
+            backup::{UnreadableGeneration, UnreadableReason},
             core_events::CoreEvent,
             opening::{VaultOpenReq, vault_open},
             package::{CaptureRequest, HistoryPolicy, PackageScope, capture_package},
@@ -23,7 +24,7 @@ use lilikan_core::{
 };
 use rusqlite::Connection;
 
-use super::*;
+use super::{manual::VaultBackupUnreadable, *};
 use crate::tests::{Harness, failure_codes, finish, with_recorder};
 
 const WAIT: Duration = Duration::from_secs(15);
@@ -134,7 +135,7 @@ fn cancels_the_index_job_from_restore_receipt_and_keeps_registered_data() {
         vault_folder: &destination,
         staging_root: &staging,
     };
-    let error = restore_then_search(&request, &RejectRegistration, |_| {
+    let error = restore_then_search(&request, &[], &RejectRegistration, |_| {
         panic!("Search was started before registration");
     })
     .unwrap_err();
@@ -144,7 +145,7 @@ fn cancels_the_index_job_from_restore_receipt_and_keeps_registered_data() {
     );
     assert!(registry.registered_job(request.job_id).unwrap().is_none());
 
-    let error = restore_then_search(&request, &registry, |vault_id| {
+    let error = restore_then_search(&request, &[], &registry, |vault_id| {
         let job = registry.registered_job(request.job_id).unwrap().unwrap();
         assert_eq!(job.vault_id, vault_id);
         assert!(job.vault_folder.is_some());
@@ -193,7 +194,8 @@ fn cancels_the_index_job_from_restore_receipt_and_keeps_registered_data() {
     );
     assert!(search_status(&vault).unwrap().updating);
 
-    let (repeated, repeated_search) = restore_then_search(&request, &registry, launch).unwrap();
+    let (repeated, repeated_search) =
+        restore_then_search(&request, &[], &registry, launch).unwrap();
     assert_eq!(repeated.vault_id, vault_id);
     assert_eq!(repeated_search, Some(job));
     let rebuild_count = vault
@@ -356,6 +358,7 @@ fn a_restored_vault_without_its_index_is_not_a_failed_restore() {
             let places = Places {
                 data: &data,
                 source: &package,
+                include_later: false,
                 destination: &destination,
             };
             let error = restore(&places, None, &jobs, job, &reporter).unwrap_err();
@@ -380,4 +383,26 @@ fn fact_codec_is_registered_for_backup_and_restore() {
     ] {
         assert_eq!(result.unwrap_err().code, "input.invalid");
     }
+}
+
+// Nghiệm thu P-G59 ca 1, 3, 7: bản không dùng được đi ra giao diện đúng hình dạng mà `backup-b28.spec.js` đọc.
+#[test]
+fn unusable_packages_match_the_shared_sample() {
+    let sample: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../app/tests/fixtures/backup-unreadable.json"
+    ))
+    .unwrap();
+    let listed = [
+        (7, Some(1_766_574_000_000), UnreadableReason::ReadFailed),
+        (12, None, UnreadableReason::ReadFailed),
+        (13, Some(1_766_660_400_000), UnreadableReason::Invalid),
+    ]
+    .map(|(number, published_utc_ms, reason)| {
+        VaultBackupUnreadable::from(UnreadableGeneration {
+            number,
+            published_utc_ms,
+            reason,
+        })
+    });
+    assert_eq!(serde_json::to_value(listed).unwrap(), sample);
 }

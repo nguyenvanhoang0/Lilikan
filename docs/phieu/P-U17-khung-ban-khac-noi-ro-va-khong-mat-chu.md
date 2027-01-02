@@ -10,15 +10,15 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U17`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U17`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/DocPane.svelte` | dòng 480–530 | 480–530 | 279 |
-| 2 | `app/src/app/StudioPage.svelte` | dòng 435–480 | 435–480 | 279 |
-| 3 | `app/src/app/StudioPage.svelte` | dòng 1436–1482 | 1436–1482 | 232 |
-| 4 | `app/src/app/StudioPage.svelte` | dòng 1575–1605 | 1575–1605 | 131 |
-| 5 | `app/src/lib/features/studio-tabs/saved-layout.ts` | dòng 110–170 | 110–170 | 256 |
+| 1 | `app/src/app/DocPane.svelte` | dòng 480–530 | 480–530 | 278 |
+| 2 | `app/src/app/StudioPage.svelte` | dòng 435–480 | 435–480 | 286 |
+| 3 | `app/src/app/StudioPage.svelte` | dòng 1436–1482 | 1436–1482 | 186 |
+| 4 | `app/src/app/StudioPage.svelte` | dòng 1575–1605 | 1575–1605 | 148 |
+| 5 | `app/src/lib/features/studio-tabs/saved-layout.ts` | dòng 110–170 | 110–170 | 199 |
 
 ## Mục tiêu
 

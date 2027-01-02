@@ -16,7 +16,10 @@ mod target;
 
 pub use analyzer::{fold_accents, has_accents, keep_accents};
 pub use index::{SearchIndex, update_search_index};
-pub use objects::{SearchObject, search_objects, split_terms};
+pub use objects::{
+    LocateObjects, ObjectMatch, ObjectPlace, ObjectRow, SearchObject, locate_objects,
+    search_objects, split_terms,
+};
 pub use projectors::{
     SearchProjection, SearchProjector, SearchProjectors, SearchSegment, SearchTarget,
 };

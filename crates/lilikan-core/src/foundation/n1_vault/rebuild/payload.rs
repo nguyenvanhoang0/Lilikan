@@ -44,6 +44,7 @@ pub(super) fn populate(
     codecs: &RestoreCodecRegistry<'_>,
     id: Uuid,
     folder: &Path,
+    commit_seq: i64,
 ) -> Result<(), AppError> {
     let manifest = &source.package.manifest;
     let folder = folder.to_str().ok_or_else(|| {
@@ -52,7 +53,7 @@ pub(super) fn populate(
     codecs.check_required_targets(&source.package.records, &source.module_records)?;
     let module_objects = module_object_ids(source);
     let now = vault.utc_now_ms()?;
-    vault.initialize_restored_workspace(manifest.snapshot_commit_seq, |tx| {
+    vault.initialize_restored_workspace(commit_seq, |tx| {
         let format: i64 = tx.pragma_query_value(None, "user_version", |row| row.get(0))?;
         tx.execute(
             "INSERT INTO vault_info
@@ -66,6 +67,10 @@ pub(super) fn populate(
             if record["kind"] == "scope" {
                 library::restore_record(&mut rows, "scope", record)?;
             }
+        }
+        // Dấu đã bỏ có sẵn trong gói vào trước, để liên kết trỏ tới nó không tạo dòng sổ thứ hai.
+        for record in source.package.records.iter().filter(|record| is_purged_object(record)) {
+            rows.apply("objects", record, &[("object_kind", "kind")], &[])?;
         }
         for (name, records) in &source.module_records {
             let codec = codecs.get(name).ok_or_else(|| unreadable(format!("Missing codec: {name}")))?;
@@ -109,6 +114,7 @@ pub(super) fn verify(
     codecs: &RestoreCodecRegistry<'_>,
     id: Uuid,
     folder: &Path,
+    commit_seq: i64,
 ) -> Result<(), AppError> {
     let module_objects = module_object_ids(source);
     vault
@@ -119,10 +125,7 @@ pub(super) fn verify(
                 [],
                 |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
             )?;
-            if stored != *id.as_bytes()
-                || Path::new(&path) != folder
-                || seq != source.package.manifest.snapshot_commit_seq
-            {
+            if stored != *id.as_bytes() || Path::new(&path) != folder || seq != commit_seq {
                 return Err(unreadable(
                     "Restored vault identity, path or checkpoint differs",
                 ));
@@ -168,6 +171,10 @@ fn module_object_ids(source: &RestorePackage) -> BTreeSet<(String, Uuid)> {
         .collect()
 }
 
+fn is_purged_object(record: &Value) -> bool {
+    record["kind"] == "object" && record["lifecycle"] == "purged_stub"
+}
+
 fn seed_objects(
     tx: &Transaction<'_>,
     rows: &mut RestoreRows<'_>,
@@ -178,6 +185,7 @@ fn seed_objects(
     // Đặt dòng sổ kê khai trước để có thể đối chiếu chủ và loại khi bổ sung gói D03.
     for record in records {
         match kind(record)? {
+            "object" if is_purged_object(record) => {}
             "object" => {
                 if let Some(local) = local_ledger_object(tx, record)?
                     && local.import_state() == Some(ImportLocalState::Placeholder)

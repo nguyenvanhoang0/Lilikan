@@ -6,7 +6,8 @@
   import Button from "../../ui/basic/Button.svelte";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
   import { backupDate, middlePath } from "./backup-text";
-  import type { VaultListSource } from "./vault-list";
+  import type { VaultRegistryItem } from "../../types/gen/VaultRegistryItem";
+  import { vaultKey, type VaultListSource } from "./vault-list";
   import { folderName, shownPath } from "./vault-path";
 
   interface Props {
@@ -14,7 +15,7 @@
     // Đổi khi kho đang mở đổi hoặc vừa phục hồi xong một kho: đọc lại danh sách.
     current: string | null;
     added: string | null;
-    onopen: (folder: string) => void;
+    onopen: (item: VaultRegistryItem) => void;
   }
 
   let { source, current, added, onopen }: Props = $props();
@@ -43,7 +44,7 @@
     <ErrorState error={source.error} onretry={source.reload} />
   {/if}
   <ul aria-labelledby={titleId}>
-    {#each source.items as item (item.vault_folder)}
+    {#each source.items as item (vaultKey(item))}
       {@const name = folderName(item.vault_folder)}
       <li aria-label={name} data-current={item.is_current || undefined}>
         <div class="names">
@@ -71,7 +72,7 @@
           <Button
             label={t("settings.vault.open")}
             disabled={source.busy}
-            onclick={() => onopen(item.vault_folder)}
+            onclick={() => onopen(item)}
           />
         {/if}
       </li>

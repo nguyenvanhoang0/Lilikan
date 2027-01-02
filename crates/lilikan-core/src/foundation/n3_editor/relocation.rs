@@ -4,17 +4,8 @@ use super::*;
 
 impl Editor {
     /// Chạy một lượt dời trong giao dịch và giữ khóa quyền sửa tới khi commit xong, để không khung
-    /// nào nhận quyền giữa lúc kiểm và lúc ghi. Bên gọi nhận cờ Doc đang có khung giữ quyền.
-    pub(in crate::foundation) fn with_draft_move<T>(
-        &self,
-        doc_id: DocId,
-        relocate: impl FnOnce(&Transaction<'_>, bool) -> Result<T, AppError>,
-    ) -> Result<T, AppError> {
-        self.with_drafts_move(|tx, editing| relocate(tx, editing == Some(doc_id)))
-    }
-
-    /// Như [`Editor::with_draft_move`] cho lượt nhiều Doc. Bên gọi nhận Doc đang có khung giữ quyền
-    /// rồi tự xét trong tập của mình, vì lượt hoàn tác chỉ biết tập đó sau khi đọc lịch sử.
+    /// nào nhận quyền giữa lúc kiểm và lúc ghi. Bên gọi nhận Doc đang có khung giữ quyền rồi tự xét
+    /// trong tập của mình, vì nó chỉ biết tập đó sau khi đọc lịch sử hay hỏi mô-đun.
     pub(in crate::foundation) fn with_drafts_move<T>(
         &self,
         relocate: impl FnOnce(&Transaction<'_>, Option<DocId>) -> Result<T, AppError>,
@@ -36,6 +27,23 @@ pub(in crate::foundation) fn has_rescue_buffer(
         params![target.context_id.to_bytes(), target.doc_id.to_bytes()],
         |row| row.get(0),
     )?)
+}
+
+/// Vì sao bài chưa rời chỗ được ở phía trình soạn: `editing` khi một khung đang giữ quyền sửa (theo Doc mà
+/// [`Editor::with_drafts_move`] đưa), `rescue` khi còn phần đệm cứu. Trống là rời được.
+pub(in crate::foundation) fn busy_reasons(
+    conn: &Connection,
+    target: DocTarget,
+    editing: Option<DocId>,
+) -> Result<Vec<&'static str>, AppError> {
+    let mut reasons = Vec::new();
+    if editing == Some(target.doc_id) {
+        reasons.push("editing");
+    }
+    if has_rescue_buffer(conn, target)? {
+        reasons.push("rescue");
+    }
+    Ok(reasons)
 }
 
 /// Chuyển neo, căn cứ, ghi chú, điều bỏ qua khi kiểm tra, điểm Viết tiếp, khung và lần mở của Doc sang ngữ cảnh đích.

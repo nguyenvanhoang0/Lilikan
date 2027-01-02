@@ -32,6 +32,7 @@ mod window_state;
 
 use std::{num::NonZeroUsize, path::PathBuf, time::Instant};
 
+pub(crate) use lilikan_core::common::defaults::default_parameter;
 use lilikan_core::{
     common::error::AppError,
     foundation::n6_framework::diagnostics::{Recorder, RunKind},
@@ -40,25 +41,6 @@ use tauri::Manager;
 use tauri_plugin_dialog::DialogExt;
 
 use crate::state::{AppState, FilesPicker, FolderPicker, HomeFolders, SavePicker};
-
-const DEFAULTS: &str = include_str!("../../docs/phat-trien/sqlite/tham_so_mac_dinh.toml");
-
-/// Giá trị nguyên `gia_tri` của `[section] key` trong `tham_so_mac_dinh.toml`. Tệp tham số được nhúng
-/// lúc biên dịch; thiếu hoặc sai khóa trả `internal.bug`.
-pub(crate) fn default_parameter(section: &str, key: &str) -> Result<i64, AppError> {
-    let defaults: toml::Table = DEFAULTS.parse().map_err(|error: toml::de::Error| {
-        AppError::new("internal.bug").with_detail(error.to_string())
-    })?;
-    defaults
-        .get(section)
-        .and_then(|section| section.get(key))
-        .and_then(|entry| entry.get("gia_tri"))
-        .and_then(toml::Value::as_integer)
-        .ok_or_else(|| {
-            AppError::new("internal.bug")
-                .with_detail(format!("tham_so_mac_dinh.toml: invalid [{section}] {key}"))
-        })
-}
 
 /// Sức chứa hàng đợi của bộ ghi chẩn đoán theo `[chan_doan] hang_doi_chan_doan` (B05-Q2).
 fn diagnostics_queue_capacity() -> Result<NonZeroUsize, AppError> {
@@ -158,7 +140,10 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         wiki::wiki_profile_list,
         wiki::wiki_profile_merge,
         wiki::wiki_profile_find,
+        wiki::wiki_profile_search,
         wiki::wiki_profile_rename,
+        wiki::wiki_profile_rename_preview,
+        wiki::wiki_profile_rename_undo,
         wiki::wiki_profile_summary_set,
         wiki::wiki_profile_types_set,
         wiki::wiki_profile_tag_set,
@@ -192,10 +177,12 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         timeline::tl_timeline_list,
         timeline::tl_chapter_scenes_get,
         timeline::tl_narrative_list,
+        timeline::tl_last_scenes,
         timeline::tl_scene_create,
         timeline::tl_scene_create_from_text,
         timeline::tl_scene_update,
         timeline::tl_scene_move,
+        timeline::tl_scenes_move,
         timeline::tl_scene_archive,
         timeline::tl_scene_restore,
         timeline::tl_arc_create,
@@ -240,6 +227,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         relation::rel_skill_tree_list,
         relation::rel_skill_tree_get,
         relation::rel_skill_at_get,
+        relation::rel_skill_learners_get,
         relation::rel_skill_tree_create,
         relation::rel_skill_tree_rename,
         relation::rel_skill_tree_archive,
@@ -309,6 +297,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         proposition::prop_closing_restore,
         journey::jour_session_list,
         journey::jour_note_list,
+        journey::jour_note_latest_get,
         journey::jour_note_add,
         journey::jour_note_edit,
         journey::jour_note_delete,
@@ -403,6 +392,10 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         library::lib_drafts_move,
         library::lib_drafts_move_undo,
         library::lib_draft_to_chapter,
+        library::lib_draft_to_chapter_undo,
+        library::lib_draft_copy,
+        library::lib_draft_copy_undo,
+        library::lib_doc_origin_get,
         editor::ed_doc_create,
         editor::ed_doc_open,
         editor::ed_doc_save,

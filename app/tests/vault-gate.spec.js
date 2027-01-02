@@ -1,3 +1,4 @@
+// nhóm: app
 import { expect, test } from "@playwright/test";
 import { clipboardText } from "./support/clipboard.js";
 import { pageTop, pageWidth } from "./support/page-scroll.js";
@@ -159,7 +160,12 @@ async function start(
               // Cầu thật kiểm nơi vừa chọn bằng lượt liệt kê trước khi ghi.
               if (args.req.destination === null)
                 throw new Error(`Unexpected IPC command: ${command}`);
-              return { generations: [], coverage: null, failure: null };
+              return {
+                generations: [],
+                unreadable: [],
+                coverage: null,
+                failure: null,
+              };
             case "cfg_diag_mark":
               return { accepted: true };
             case "cfg_diag_report_get":
@@ -424,51 +430,60 @@ for (const [name, result] of [
   ["missing", opened(false)],
 ]) {
   for (const width of [1000, 360]) {
-    test(`B22 A19 geometry for ${name} at ${width} px`, async ({
-      page,
-    }, info) => {
-      await page.setViewportSize({ width, height: 600 });
-      await start(
-        page,
-        [result],
-        folder(recent),
-        folder(attempted, name === "locked"),
-      );
-      const rail = page.getByRole("navigation");
-      const screen = page.getByRole("main");
-      const badge = screen.locator("[data-vault-badge]");
-      const actions = screen.locator("[data-vault-actions]");
-      await expect(badge).toBeVisible();
-      const [nav, content, mark, buttons] = await Promise.all(
-        [rail, screen, badge, actions].map((item) => item.boundingBox()),
-      );
-      expect(nav).toMatchObject({ x: 0, y: 36, width: 52 });
-      await expect(rail.getByRole("button")).toHaveCount(2);
-      const [settings, help] = await rail.getByRole("button").all();
-      await expect(settings).toHaveAccessibleName("Cài đặt");
-      await expect(help).toHaveAccessibleName("Trợ giúp");
-      for (const item of [settings, help]) {
-        expect(await item.boundingBox()).toMatchObject({
+    test(
+      `B22 A19 geometry for ${name} at ${width} px`,
+      { tag: width === 360 ? [] : "@lap" },
+      async ({ page }, info) => {
+        await page.setViewportSize({ width, height: 600 });
+        await start(
+          page,
+          [result],
+          folder(recent),
+          folder(attempted, name === "locked"),
+        );
+        const rail = page.getByRole("navigation");
+        const screen = page.getByRole("main");
+        const badge = screen.locator("[data-vault-badge]");
+        const actions = screen.locator("[data-vault-actions]");
+        await expect(badge).toBeVisible();
+        const [nav, content, mark, buttons] = await Promise.all(
+          [rail, screen, badge, actions].map((item) => item.boundingBox()),
+        );
+        expect(nav).toMatchObject({ x: 0, y: 36, width: 52 });
+        await expect(rail.getByRole("button")).toHaveCount(2);
+        const [settings, help] = await rail.getByRole("button").all();
+        await expect(settings).toHaveAccessibleName("Cài đặt");
+        await expect(help).toHaveAccessibleName("Trợ giúp");
+        for (const item of [settings, help]) {
+          expect(await item.boundingBox()).toMatchObject({
+            width: 40,
+            height: 40,
+          });
+        }
+        const heading = await screen.getByRole("heading").boundingBox();
+        expect(heading.x).toBe(mark.x);
+        expect(heading.y).toBeGreaterThanOrEqual(mark.y + mark.height);
+        for (const item of await actions.getByRole("button").all()) {
+          expect((await item.boundingBox()).height).toBe(32);
+        }
+        expect(content.x).toBe(nav.x + nav.width);
+        expect(mark).toMatchObject({
+          x: content.x + 32,
           width: 40,
           height: 40,
         });
-      }
-      const heading = await screen.getByRole("heading").boundingBox();
-      expect(heading.x).toBe(mark.x);
-      expect(heading.y).toBeGreaterThanOrEqual(mark.y + mark.height);
-      for (const item of await actions.getByRole("button").all()) {
-        expect((await item.boundingBox()).height).toBe(32);
-      }
-      expect(content.x).toBe(nav.x + nav.width);
-      expect(mark).toMatchObject({ x: content.x + 32, width: 40, height: 40 });
-      expect(buttons.x).toBe(mark.x);
-      expect(buttons.y).toBeGreaterThan(mark.y + mark.height);
-      expect(buttons.x + buttons.width).toBeLessThanOrEqual(width - 32);
-      expect(await pageWidth(page)).toBe(width);
-      const path = info.outputPath(`vault-${name}-${width}.png`);
-      await page.screenshot({ path });
-      await info.attach(`${name}-${width}`, { path, contentType: "image/png" });
-    });
+        expect(buttons.x).toBe(mark.x);
+        expect(buttons.y).toBeGreaterThan(mark.y + mark.height);
+        expect(buttons.x + buttons.width).toBeLessThanOrEqual(width - 32);
+        expect(await pageWidth(page)).toBe(width);
+        const path = info.outputPath(`vault-${name}-${width}.png`);
+        await page.screenshot({ path });
+        await info.attach(`${name}-${width}`, {
+          path,
+          contentType: "image/png",
+        });
+      },
+    );
   }
 }
 
@@ -927,27 +942,29 @@ test("P-E76 the generic failure screen reports a picker error and keeps focus", 
 });
 
 for (const width of [1000, 360]) {
-  test(`P-E76 the generic failure actions fit at ${width} px`, async ({
-    page,
-  }, info) => {
-    await page.setViewportSize({ width, height: 600 });
-    await start(page, [error("io.unreadable", false)]);
-    const [first, second, title] = await Promise.all(
-      [
-        button(page, "Mở kho khác…"),
-        button(page, "Thử lại"),
-        page.getByRole("heading", { name: "Chưa mở được kho" }),
-      ].map((locator) => locator.boundingBox()),
-    );
-    expect(first).toMatchObject({ x: title.x, height: 32 });
-    expect(second).toMatchObject({ y: first.y, height: 32 });
-    expect(second.x - first.x - first.width).toBe(8);
-    expect(second.x + second.width).toBeLessThanOrEqual(width - 32);
-    expect(await pageWidth(page)).toBe(width);
-    const path = info.outputPath(`vault-failed-${width}.png`);
-    await page.screenshot({ path });
-    await info.attach(`failed-${width}`, { path, contentType: "image/png" });
-  });
+  test(
+    `P-E76 the generic failure actions fit at ${width} px`,
+    { tag: width === 360 ? [] : "@lap" },
+    async ({ page }, info) => {
+      await page.setViewportSize({ width, height: 600 });
+      await start(page, [error("io.unreadable", false)]);
+      const [first, second, title] = await Promise.all(
+        [
+          button(page, "Mở kho khác…"),
+          button(page, "Thử lại"),
+          page.getByRole("heading", { name: "Chưa mở được kho" }),
+        ].map((locator) => locator.boundingBox()),
+      );
+      expect(first).toMatchObject({ x: title.x, height: 32 });
+      expect(second).toMatchObject({ y: first.y, height: 32 });
+      expect(second.x - first.x - first.width).toBe(8);
+      expect(second.x + second.width).toBeLessThanOrEqual(width - 32);
+      expect(await pageWidth(page)).toBe(width);
+      const path = info.outputPath(`vault-failed-${width}.png`);
+      await page.screenshot({ path });
+      await info.attach(`failed-${width}`, { path, contentType: "image/png" });
+    },
+  );
 }
 
 for (const [name, result, primary] of [
@@ -955,76 +972,85 @@ for (const [name, result, primary] of [
   ["open-workspace", opened(false), "Chỉ chỗ mới…"],
 ]) {
   for (const width of [1000, 360]) {
-    test(`B36 4c geometry for ${name} at ${width} px`, async ({
-      page,
-    }, info) => {
-      await page.setViewportSize({ width, height: 600 });
-      await start(page, [result], folder(recent), folder(attempted, false));
-      const main = page.getByRole("main");
-      const rail = page.getByRole("navigation");
-      const mark = main.locator("[data-vault-badge]");
-      const actions = main.locator("[data-vault-actions]");
-      const action = button(page, primary);
-      const link = button(page, "Mở nơi từng đặt kho");
-      await expect(action).toBeFocused();
-      const [nav, content, badge, heading, row, control, footer] =
-        await Promise.all(
-          [rail, main, mark, missingHeading(page), actions, action, link].map(
-            (locator) => locator.boundingBox(),
-          ),
-        );
-      expect(nav).toMatchObject({ x: 0, y: 36, width: 52 });
-      expect(content.x).toBe(nav.x + nav.width);
-      expect(badge).toMatchObject({ x: content.x + 32, width: 40, height: 40 });
-      expect(heading.x).toBe(badge.x);
-      expect(heading.y).toBeGreaterThanOrEqual(badge.y + badge.height);
-      expect(row.x).toBe(badge.x);
-      expect(row.y).toBeGreaterThanOrEqual(heading.y + heading.height);
-      expect(control.height).toBe(32);
-      expect(control.x + control.width).toBeLessThanOrEqual(width - 32);
-      if (result.status !== "opened") {
-        const disabled = await button(page, "Để sau, vẫn viết").boundingBox();
-        expect(disabled).toMatchObject({ x: row.x, height: 32 });
-        if (control.y === disabled.y) {
-          expect(control.x - disabled.x - disabled.width).toBe(8);
-        } else {
-          expect(width).toBe(360);
-          expect(control).toMatchObject({
-            x: row.x,
-            y: disabled.y + disabled.height + 8,
-          });
+    test(
+      `B36 4c geometry for ${name} at ${width} px`,
+      { tag: width === 360 ? [] : "@lap" },
+      async ({ page }, info) => {
+        await page.setViewportSize({ width, height: 600 });
+        await start(page, [result], folder(recent), folder(attempted, false));
+        const main = page.getByRole("main");
+        const rail = page.getByRole("navigation");
+        const mark = main.locator("[data-vault-badge]");
+        const actions = main.locator("[data-vault-actions]");
+        const action = button(page, primary);
+        const link = button(page, "Mở nơi từng đặt kho");
+        await expect(action).toBeFocused();
+        const [nav, content, badge, heading, row, control, footer] =
+          await Promise.all(
+            [rail, main, mark, missingHeading(page), actions, action, link].map(
+              (locator) => locator.boundingBox(),
+            ),
+          );
+        expect(nav).toMatchObject({ x: 0, y: 36, width: 52 });
+        expect(content.x).toBe(nav.x + nav.width);
+        expect(badge).toMatchObject({
+          x: content.x + 32,
+          width: 40,
+          height: 40,
+        });
+        expect(heading.x).toBe(badge.x);
+        expect(heading.y).toBeGreaterThanOrEqual(badge.y + badge.height);
+        expect(row.x).toBe(badge.x);
+        expect(row.y).toBeGreaterThanOrEqual(heading.y + heading.height);
+        expect(control.height).toBe(32);
+        expect(control.x + control.width).toBeLessThanOrEqual(width - 32);
+        if (result.status !== "opened") {
+          const disabled = await button(page, "Để sau, vẫn viết").boundingBox();
+          expect(disabled).toMatchObject({ x: row.x, height: 32 });
+          if (control.y === disabled.y) {
+            expect(control.x - disabled.x - disabled.width).toBe(8);
+          } else {
+            expect(width).toBe(360);
+            expect(control).toMatchObject({
+              x: row.x,
+              y: disabled.y + disabled.height + 8,
+            });
+          }
         }
-      }
-      expect(footer.x).toBe(row.x);
-      if (result.status === "opened") {
-        // Liên kết phụ «Mở kho khác…» nối cùng dòng; cửa sổ hẹp không đủ chỗ thì xuống dòng, không tràn.
-        const other = await button(page, "Mở kho khác…").boundingBox();
-        if (other.y === footer.y) {
-          expect(other.x).toBeGreaterThan(footer.x + footer.width);
-        } else {
-          expect(width).toBe(360);
-          expect(other.x).toBe(footer.x);
-          expect(other.y).toBeGreaterThanOrEqual(footer.y + footer.height);
+        expect(footer.x).toBe(row.x);
+        if (result.status === "opened") {
+          // Liên kết phụ «Mở kho khác…» nối cùng dòng; cửa sổ hẹp không đủ chỗ thì xuống dòng, không tràn.
+          const other = await button(page, "Mở kho khác…").boundingBox();
+          if (other.y === footer.y) {
+            expect(other.x).toBeGreaterThan(footer.x + footer.width);
+          } else {
+            expect(width).toBe(360);
+            expect(other.x).toBe(footer.x);
+            expect(other.y).toBeGreaterThanOrEqual(footer.y + footer.height);
+          }
+          expect(other.x + other.width).toBeLessThanOrEqual(width - 32);
         }
-        expect(other.x + other.width).toBeLessThanOrEqual(width - 32);
-      }
-      if (result.status === "opened") {
-        // «Dựng lại…» đứng riêng một dòng giữa hàng nút và các liên kết phụ (P-E90).
-        const rebuild = await button(
-          page,
-          "Dựng lại bộ tệp từ bản làm việc…",
-        ).boundingBox();
-        expect(rebuild.x).toBe(row.x);
-        expect(rebuild.y).toBeGreaterThanOrEqual(row.y + row.height);
-        expect(footer.y - rebuild.y - rebuild.height).toBe(18);
-      } else {
-        expect(footer.y - row.y - row.height).toBe(18);
-      }
-      expect(await pageWidth(page)).toBe(width);
-      const path = info.outputPath(`vault-missing-${name}-${width}.png`);
-      await page.screenshot({ path });
-      await info.attach(`${name}-${width}`, { path, contentType: "image/png" });
-    });
+        if (result.status === "opened") {
+          // «Dựng lại…» đứng riêng một dòng giữa hàng nút và các liên kết phụ (P-E90).
+          const rebuild = await button(
+            page,
+            "Dựng lại bộ tệp từ bản làm việc…",
+          ).boundingBox();
+          expect(rebuild.x).toBe(row.x);
+          expect(rebuild.y).toBeGreaterThanOrEqual(row.y + row.height);
+          expect(footer.y - rebuild.y - rebuild.height).toBe(18);
+        } else {
+          expect(footer.y - row.y - row.height).toBe(18);
+        }
+        expect(await pageWidth(page)).toBe(width);
+        const path = info.outputPath(`vault-missing-${name}-${width}.png`);
+        await page.screenshot({ path });
+        await info.attach(`${name}-${width}`, {
+          path,
+          contentType: "image/png",
+        });
+      },
+    );
   }
 }
 
@@ -1244,6 +1270,8 @@ test("P-E71 a copied vault folder is named, restored and opened (1)", async ({
   await expect(button(dialog, "Vẫn tạo kho mới")).toHaveCount(0);
   await restoreFrom(page);
   await expect(asked(page, "Đã phục hồi")).toBeVisible();
+  // Hộp báo kết quả: Enter là đi tiếp (phiếu P-F42, hàng 6f).
+  await expect(button(page, "Mở kho mới")).toBeFocused();
   await button(page, "Mở kho mới").click();
   await expect(libraryHeading(page)).toBeVisible();
   const [restore] = await page.evaluate(() => window.restoreRequests);
@@ -1258,8 +1286,8 @@ test("P-E71 a copied vault folder is named, restored and opened (1)", async ({
   expect(requests.some((req) => req.create_new)).toBe(false);
 });
 
-for (const [name, results, lastOpened, trigger, title, primary] of [
-  ["4a", [cancelled], folder(recent), "Mở kho…", closedHeading, "Mở kho…"],
+for (const [name, results, lastOpened, trigger, title] of [
+  ["4a", [cancelled], folder(recent), "Mở kho…", closedHeading],
   [
     "4b",
     [error("vault.locked", true)],
@@ -1269,23 +1297,14 @@ for (const [name, results, lastOpened, trigger, title, primary] of [
       page.getByRole("heading", {
         name: "Kho đang bị một chương trình khác giữ",
       }),
-    "Thử lại",
   ],
-  [
-    "4c",
-    [missing],
-    folder(recent),
-    "Mở kho khác…",
-    missingHeading,
-    "Mở kho khác…",
-  ],
+  ["4c", [missing], folder(recent), "Mở kho khác…", missingHeading],
   [
     "4c with an open workspace",
     [opened(false)],
     folder(recent),
     "Mở kho khác…",
     missingHeading,
-    "Chỉ chỗ mới…",
   ],
   [
     "the general error screen",
@@ -1294,7 +1313,6 @@ for (const [name, results, lastOpened, trigger, title, primary] of [
     "Mở kho khác…",
     (page) =>
       page.getByRole("heading", { name: "Chưa mở được kho", exact: true }),
-    "Thử lại",
   ],
 ]) {
   test(`P-E71 asks before creating and cancels back to ${name} (2)`, async ({
@@ -1312,12 +1330,14 @@ for (const [name, results, lastOpened, trigger, title, primary] of [
     await button(page, trigger).click();
     const dialog = asked(page, CREATE_HERE);
     await expect(dialog).toBeVisible();
+    await expect(button(dialog, "Tạo kho mới")).toBeFocused();
     expect(await vaultCalls(page)).toHaveLength(2);
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
     await expect(title(page)).toBeVisible();
     expect(await page.locator("main").innerText()).toBe(before);
-    if (primary !== null) await expect(button(page, primary)).toBeFocused();
+    // Hủy thì về đúng nút đã bấm (phiếu P-F42, hàng 6f).
+    await expect(button(page, trigger)).toBeFocused();
     if (name === "4c with an open workspace") {
       await button(page, "Để sau, vẫn viết").click();
       await expect(libraryHeading(page)).toBeVisible();
@@ -1628,16 +1648,20 @@ for (const mode of ["mouse", "keyboard"]) {
 }
 
 for (const width of [1000, 360]) {
-  test(`P-E71 the question fits at ${width} px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 700 });
-    await page.goto("/?backup-found=library");
-    await button(page, "Tạo kho mới…").click();
-    const dialog = asked(page, FOUND);
-    for (const name of ["Hủy", "Vẫn tạo kho mới", "Phục hồi từ bản này…"]) {
-      await expect(button(dialog, name)).toBeInViewport({ ratio: 1 });
-    }
-    expect(await pageWidth(page)).toBe(width);
-  });
+  test(
+    `P-E71 the question fits at ${width} px`,
+    { tag: width === 360 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 700 });
+      await page.goto("/?backup-found=library");
+      await button(page, "Tạo kho mới…").click();
+      const dialog = asked(page, FOUND);
+      for (const name of ["Hủy", "Vẫn tạo kho mới", "Phục hồi từ bản này…"]) {
+        await expect(button(dialog, name)).toBeInViewport({ ratio: 1 });
+      }
+      expect(await pageWidth(page)).toBe(width);
+    },
+  );
 }
 
 test("P-E75 the closed screen says where the text is and what the folder holds", async ({

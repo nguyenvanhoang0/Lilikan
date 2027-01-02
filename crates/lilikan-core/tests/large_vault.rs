@@ -6,6 +6,7 @@
 //! cargo test --release -p lilikan-core --test large_vault -- --ignored --nocapture medium
 //! cargo test --release -p lilikan-core --test large_vault -- --ignored --nocapture automatic_library
 //! cargo test --release -p lilikan-core --test large_vault -- --ignored --nocapture search_two_million
+//! cargo test --release -p lilikan-core --test large_vault -- --ignored --nocapture restore_two_million
 //! ```
 //!
 //! `large` khớp cả hai biến thể cỡ lớn. Kho nằm trong thư mục tạm; đổi ổ bằng `TMPDIR`
@@ -29,6 +30,8 @@ mod corpus;
 mod measure;
 #[path = "large_vault/report.rs"]
 mod report;
+#[path = "large_vault/restore.rs"]
+mod restore;
 #[path = "large_vault/search.rs"]
 mod search;
 #[path = "large_vault/vault.rs"]
@@ -135,6 +138,8 @@ fn tiny_vault_matches_counts_and_runs_every_measurement() {
     // kho thì chờ chỉ mục bắt kịp.
     let automatic = measure::automatic_library(&large, 2, &[Duration::ZERO]);
     assert_eq!(automatic.as_slice().len(), 3);
+    // P-G72 ca 11: gói Truyện mới hơn, và gói mới hơn bị hỏng.
+    assert_eq!(restore::later_packages(&large).as_slice().len(), 4);
     check_folder_is_removed_after_a_failure(large);
 }
 
@@ -317,4 +322,33 @@ fn search_twenty_million_words_ten_stories() {
 #[ignore = "measurement, run with --release"]
 fn search_twenty_million_words_single_story() {
     measure_search(&Size::LARGE_SINGLE_STORY);
+}
+
+/// Phép đo ca 11 của P-G72: 40 Truyện có gói mới hơn gói Toàn Thư viện.
+fn measure_restore(size: &Size) {
+    let _alone = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
+    let large = build(size);
+    let groups = restore::later_packages(&large);
+    let machine = Machine::read(large.folder());
+    report::print(size, &large.audit(), groups.as_slice(), &machine);
+}
+
+#[test]
+#[ignore = "measurement, run with --release"]
+fn restore_two_million_words_forty_later_packages() {
+    measure_restore(&Size {
+        name: "medium_forty_one_stories",
+        stories: 41,
+        ..Size::MEDIUM
+    });
+}
+
+#[test]
+#[ignore = "measurement, run with --release"]
+fn restore_twenty_million_words_forty_later_packages() {
+    measure_restore(&Size {
+        name: "large_forty_one_stories",
+        stories: 41,
+        ..Size::LARGE
+    });
 }

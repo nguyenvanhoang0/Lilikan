@@ -1012,7 +1012,16 @@ fn backup_now_and_list_share_the_published_generation() {
         assert_eq!(listed["state"], "up_to_date");
         assert_eq!(listed["generations"].as_array().unwrap().len(), 1);
         assert!(listed["generations"][0]["published_utc_ms"].is_i64());
-        assert_eq!(listed["generations"][0], done["receipt"]);
+        // Biên nhận giữ nguyên các trường của thế hệ, thêm một khóa phụ cho kết quả kiểm (P-G59).
+        let mut receipt = done["receipt"].clone();
+        let checks = receipt.as_object_mut().unwrap().remove("checks").unwrap();
+        assert_eq!(
+            checks,
+            json!([{"number": 1, "id": receipt["id"], "result": "checked"}])
+        );
+        receipt["checked"] = json!(true);
+        assert_eq!(listed["generations"][0], receipt);
+        assert_eq!(listed["unreadable"], json!([]));
         assert_eq!(listed["coverage"]["generation_id"], done["receipt"]["id"]);
         assert_eq!(listed["coverage"]["source_vault_id"], opened["vault_id"]);
         assert_eq!(

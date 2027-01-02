@@ -49,7 +49,9 @@
   import { liveSettings } from "../lib/features/settings-general/live";
   import LiveWritingSettings from "../lib/features/settings-writing/LiveWritingSettings.svelte";
   import { provideTyping } from "../lib/editor/typing-settings";
+  import { RecoveryRun } from "../lib/features/settings/recovery-run.svelte";
   import SettingsPage from "../lib/features/settings/SettingsPage.svelte";
+  import { transferWork } from "../lib/features/transfer/transfer-work";
   import VaultRestore from "../lib/features/settings/VaultRestore.svelte";
   import {
     VaultDamage,
@@ -57,6 +59,7 @@
     provideVaultDamage,
   } from "../lib/features/settings/vault-damage.svelte";
   import type { VaultRegistryItem } from "../lib/types/gen/VaultRegistryItem";
+  import type { VaultRegistryListRes } from "../lib/types/gen/VaultRegistryListRes";
   import type { VaultRegistrySetPrimaryReq } from "../lib/types/gen/VaultRegistrySetPrimaryReq";
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
   import type {
@@ -102,6 +105,7 @@
   import VolumePage from "../lib/features/library/VolumePage.svelte";
   import LiveArchive from "../lib/features/archive/LiveArchive.svelte";
   import type { ArchiveRequest } from "../lib/bridge/archive-request";
+  import { readPublished } from "../lib/features/progress/published";
   import LiveChapters from "../lib/features/structure/LiveChapters.svelte";
   import type { AppError } from "../lib/types/gen/AppError";
   import { ERROR_CODE } from "../lib/types/gen/codes";
@@ -150,11 +154,16 @@
     type IncidentNotice,
   } from "../lib/workspace/incident";
   import {
+    keepOpenings,
     PROFILE_VIEW,
+    rehomeOpenings,
+    snapshotsOnly,
     type AidOpening,
     type DocHold,
     type SavedOpening,
     type SceneOpening,
+    type SearchArrival,
+    type SearchOpenings,
     type WritingSeat,
   } from "./doc-pane";
   import LeaveQuestion from "./LeaveQuestion.svelte";
@@ -162,9 +171,11 @@
   import { placeName } from "./place-name";
   import { rememberPageScroll, type PageScroll } from "./page-scroll";
   import {
+    historyKey,
     navigate,
     parseRoute,
     replaceRoute,
+    returnTo,
     routeHref,
     awaitsSampleViews,
     savedTrail,
@@ -174,6 +185,7 @@
   import LiveResumeCard from "./LiveResumeCard.svelte";
   import {
     failedName,
+    onBackupsSettled,
     readBackupFailure,
     readLastBackup,
     type StudioStatusOptions,
@@ -190,6 +202,7 @@
   import { sameDoc, WritingPlace } from "./writing-place.svelte";
   import FeatureFrame from "../lib/shell/FeatureFrame.svelte";
   import FeatureList from "../lib/shell/FeatureList.svelte";
+  import type { LibraryArrival } from "../lib/shell/library-arrival";
   import {
     findFeatureView,
     loadSampleViews,
@@ -204,7 +217,14 @@
     writeLayout,
     type ReadingPlace,
   } from "../lib/features/studio-tabs/saved-layout";
-  import { rehomeDoc, type Workspace } from "../lib/features/studio-tabs/tabs";
+  import {
+    findMain,
+    rehomeDoc,
+    rememberReplaced,
+    settleReplaced,
+    type DocRef,
+    type Workspace,
+  } from "../lib/features/studio-tabs/tabs";
   import { LayoutKeeper } from "../lib/workspace/layout-keeper";
   import {
     openLayout,
@@ -247,6 +267,11 @@
   let shelfLoad = 0;
   const library: LibraryAdapter = {
     ...shelfAdapter,
+    async createChapter(chapter) {
+      const created = await shelfAdapter.createChapter(chapter);
+      freshDoc = { context_id: chapter.context_id, doc_id: created.doc_id };
+      return created;
+    },
     async listShelf(query) {
       const load = ++shelfLoad;
       try {
@@ -399,11 +424,15 @@
     vaultFolder = folder;
     folderAvailable = true;
     openingReported = true;
+    // Thanh trạng thái đang ghi «tạm dừng»: đọc lại ngay, không chờ lượt sao lưu kế.
+    backupChanges += 1;
     reportBackup("opened");
   }
 
   // Tuyến đích đang chờ cổng kết phiên: rời Studio chỉ sau khi phiên cũ chốt xong (17 §5.2).
   let leavingTo: Route | null = null;
+  // Mục lịch sử của màn đang hiện. Bị giữ lại thì về đúng mục này (phiếu P-F95, ca 3).
+  let shownEntry: string | null = null;
   // Tăng mỗi lần đổi tuyến, để Studio mở lại kể cả khi quay về đúng Doc vừa rời.
   let routeVersion = $state(0);
   // Tab, bố cục và Doc của từng khung ở Soạn thảo, giữ suốt lần mở app nên rời đi rồi quay lại còn nguyên (P-B95).
@@ -415,13 +444,32 @@
   let studioPage = $state<{
     focusWriting(): void;
     writingName(): string | null;
+    searchText(): string;
     holdDoc(doc: DocTarget, kept: WritingSeat | null): Promise<DocHold | null>;
     rereadDoc(doc: DocTarget): void;
   }>();
 
-  function keepSpace(next: Workspace) {
-    writingPlace.spaceChanged(studioSpace, next);
+  const refOf = ({ doc_id, context_id }: DocTarget): DocRef => ({
+    docId: doc_id,
+    contextId: context_id,
+  });
+
+  function keepSpace(changed: Workspace) {
+    writingPlace.spaceChanged(studioSpace, changed);
+    const { written } = writingPlace;
+    const main = findMain(changed)?.frame;
+    // Chương vừa tạo thay chỗ bài đang viết là để viết, không phải để xem.
+    const fresh = main !== undefined && main.docId === freshDoc?.doc_id;
+    const next = rememberReplaced(
+      studioSpace,
+      changed,
+      written && !fresh ? refOf(written) : null,
+    );
     studioSpace = next;
+    searchOpenings = keepOpenings(
+      searchOpenings,
+      next.tabs.flatMap(({ frames }) => frames),
+    );
     rememberLayout(next);
   }
 
@@ -439,7 +487,11 @@
 
   function rememberLayout(space: Workspace) {
     layoutKeeper.changed(() =>
-      writeLayout({ space, reading: readingPlaces, resume: pointDoc }),
+      writeLayout({
+        space,
+        reading: readingPlaces,
+        resume: pointDoc,
+      }),
     );
   }
 
@@ -455,6 +507,8 @@
   function docWritten(target: DocTarget) {
     pointDoc = target;
     writingPlace.write(target);
+    const settled = studioSpace && settleReplaced(studioSpace, refOf(target));
+    if (settled !== studioSpace && settled) keepSpace(settled);
     // Chữ mới đầu tiên ở kho bản sao: đọc lại sổ để dải nói lần sau app vào đâu (phiếu P-F88, ca 24).
     if (currentVault?.copy_of && currentVault.last_written_utc_ms === null)
       void readVaultItems();
@@ -509,7 +563,8 @@
     copyNoticesHidden += 1;
   }
 
-  let gateView = $state<{ focusPrimary: () => void }>();
+  let gateView = $state<{ focusBack: () => void }>();
+  let gatePressed = $state<string | null>(null);
   let activeVaultAction = $state<symbol | null>(null);
   let vaultLookupError = $state<unknown>(null);
   // Hộp chọn hỏng khi đang ở màn lỗi chung; VaultGate tự giữ lỗi của các màn 4a–4c.
@@ -559,7 +614,7 @@
     return Object.fromEntries(counted) as WritingCommands;
   }
   // Lệnh cho các màn ở `register.ts` (phiếu P-B97).
-  untrack(() =>
+  const screenCommands = untrack(() =>
     provideCommands({
       navigate,
       ...countWrites(commands),
@@ -580,6 +635,16 @@
           })
         : undefined),
   );
+  // Nối lại, dựng lại thư mục kho chạy nền (phiếu P-F42). Sang kho khác thì bỏ lượt của kho trước.
+  const recoveryRun = $derived.by(() => {
+    void vaultKey;
+    return settingsBackup && new RecoveryRun(settingsBackup.commands);
+  });
+  const awayWork = $derived(
+    transferWork(screenCommands, (id) =>
+      navigate({ page: "feature", id, params: new URLSearchParams() }),
+    ),
+  );
   // Kho có bản làm việc hỏng: màn không mở được kho và khung Chương đọc lỗi cùng dùng (phiếu P-G11).
   const damage = new VaultDamage(
     (req) => commands.vaultWorkspaceCheck(req),
@@ -589,7 +654,11 @@
   // Số lượt sao lưu đã kết thúc, để thanh trạng thái và Thư viện đọc lại đúng lúc (phiếu P-E94).
   let backupChanges = $state(0);
   let backupFailure = $state.raw<BackupFailure | null>(null);
-  $effect(() => settingsBackup?.onchanged(() => (backupChanges += 1)));
+  $effect(
+    () =>
+      settingsBackup &&
+      onBackupsSettled(settingsBackup, () => (backupChanges += 1)),
+  );
   $effect(() => {
     void backupChanges;
     void vaultFolder;
@@ -674,6 +743,23 @@
   });
 
   let shelfReturn = $state<ShelfReturn | null>(null);
+  // Tab của Thư viện mà địa chỉ vừa mở (phiếu P-F97). `fresh`: vừa tới, không phải Lùi, Tiến hay tải lại trang, nên
+  // dải tab được đưa vào khung nhìn.
+  const arrivalAt = (place: Route): LibraryArrival | undefined =>
+    place.page === "library" && place.params
+      ? { params: place.params, fresh: savedTrail() === null }
+      : undefined;
+  let arrival = $state.raw(untrack(() => arrivalAt(route)));
+  // Tác giả đổi tab: ghi vào mục lịch sử đang đứng, để Lùi về đúng tab đó.
+  function keepLibraryTab(id: string | null) {
+    if (route.page !== "library") return;
+    route = {
+      page: "library",
+      ...(id !== null && { params: new URLSearchParams({ tab: id }) }),
+    };
+    replaceRoute(route, []);
+    arrival = undefined;
+  }
   // Tăng khi Hoàn tác vừa đổi Truyện từ một trang đã rời, để trang đang hiện đọc lại (phiếu P-E02).
   let storyVersion = $state(0);
   // Luồng Lưu trữ của trang Truyện hay trang Quyển đang hiện (phiếu P-E33).
@@ -704,12 +790,44 @@
   let searchReturnName = $state(placeName({ page: "library" }, null));
   let searchHint = $state<SearchHint>({});
   let searchPage = $state<{ focusQuery(): void }>();
-  let searchOpening = $state.raw<SearchOpenTarget | null>(null);
+  // Tới Tìm kiếm bằng Ctrl+Shift+F thì gõ câu mới ngay; lối khác thì về dòng đang xem (phiếu P-F39, ca 14).
+  let searchFocusRow = $state(true);
+  // Lượt kế tiếp tìm trong cả Truyện đang mở, không theo nơi đã chọn lần trước.
+  let wholeStory = false;
+
+  function searchFor(text: string) {
+    if (text === "") return;
+    searchPreferences.query = text;
+    searchPreferences.override = null;
+    searchPreferences.aliasProfile = null;
+  }
+
+  function searchStory(text: string) {
+    searchFor(text);
+    wholeStory = true;
+    searchFocusRow = false;
+    navigate({ page: "search" });
+  }
+  // Kết quả vừa chọn, chờ Soạn thảo tìm chỗ; rồi kết quả mà từng khung đang hiện, theo ID khung (phiếu P-F39).
+  let searchArrival = $state.raw<SearchArrival | null>(null);
+  let searchOpenings = $state.raw<SearchOpenings>(new Map());
+  // Chương vừa tạo: mở ra để viết, không phải ghé xem, nên không cần lối về chỗ cũ.
+  let freshDoc = $state.raw<DocTarget | null>(null);
   type StudioRoute = Extract<Route, { page: "studio" }>;
   let lastStudio = $state<StudioRoute | null>(null);
 
+  // Truyện của khung đang dùng trong Soạn thảo, và của lần ở Soạn thảo gần nhất (phiếu P-C47).
+  let studioStory = $state<StoryId | null | undefined>(undefined);
+  let lastStudioStory = $state<StoryId | null>(null);
+
+  function studioStoryKnown(story: StoryId | null | undefined) {
+    studioStory = story;
+    if (story !== undefined) lastStudioStory = story;
+  }
+
   function visitStudio(place: StudioRoute) {
     lastStudio = place;
+    if (freshDoc && !sameDoc(freshDoc, place.target)) freshDoc = null;
     writingPlace.visit(place.target);
   }
 
@@ -812,16 +930,36 @@
   const searchHref = routeHref({ page: "search" });
   const inSearch = $derived(route.page === "search");
   const inStudio = $derived(route.page === "studio");
-  // Ở Soạn thảo thì mục này là mục đang ở; ở trang khác thì dẫn về nơi đang viết.
+  // Soạn thảo có lối về Chương đang viết khi một bài khác đang che nó.
+  const writingBack = $derived.by(() => {
+    const { address, name, target } = writingPlace;
+    if (route.page !== "studio" || !address || !target) return null;
+    const fresh = freshDoc !== null && sameDoc(freshDoc, route.target);
+    if (fresh && !sameDoc(target, route.target)) return null;
+    const href = docHref(address);
+    return {
+      target,
+      href,
+      name: name?.short ?? null,
+      inPlace: href === routeHref(route),
+    };
+  });
+  // Ở Soạn thảo mà bài đang viết không còn ở khung nào, vì bài khác đã thay chỗ nó để xem (phiếu P-F39, ca 11b).
+  const writingAway = $derived(
+    inStudio &&
+      writingBack !== null &&
+      !writingPlace.isOpen(writingBack.target),
+  );
+  // Ở Soạn thảo thì mục này là mục đang ở; ở trang khác, hay khi bài đang viết đã bị thay chỗ, thì dẫn về nơi đang viết.
   const writeHref = $derived(
-    inStudio
+    inStudio && !writingAway
       ? routeHref(route)
       : writingPlace.address
         ? docHref(writingPlace.address)
         : undefined,
   );
   const writeName = $derived(
-    inStudio
+    inStudio && !writingAway
       ? (studioPage?.writingName() ?? null)
       : (writingPlace.name?.full ?? null),
   );
@@ -833,21 +971,6 @@
     if (place) return t("search.back_to", { place });
     return t(writingPlace.address ? "search.back_writing" : "search.back_page");
   });
-  // Kết quả Tìm kiếm đang che Chương đang viết: Soạn thảo có lối về Chương đó.
-  const writingBack = $derived.by(() => {
-    const { address, name, target } = writingPlace;
-    if (route.page !== "studio" || !searchOpening || !address || !target)
-      return null;
-    const href = docHref(address);
-    return sameDoc(target, searchOpening.target)
-      ? null
-      : {
-          href,
-          name: name?.short ?? null,
-          inPlace: href === routeHref(route),
-        };
-  });
-
   // Hỏi lại khi sang trang khác và khi có tài liệu vừa vào hay ra khỏi Lưu trữ. Soạn thảo tự đọc tên tài liệu của nó.
   $effect(() => {
     void routeVersion;
@@ -978,27 +1101,39 @@
 
   function openSearchResult(opening: SearchOpenTarget) {
     if (route.page !== "search" || isWindowClosing()) return;
-    searchOpening = opening;
-    openDoc(opening.target);
+    const { target: writing, address } = writingPlace;
+    // Xem kết quả không đổi chỗ đang viết, kể cả khi chỗ đó chỉ là bài mở sau cùng.
+    if (writing) writingPlace.write(writing);
+    searchArrival = { opening, writing };
+    openDoc(address ?? opening.target);
   }
 
-  async function openMainFromSnapshot() {
-    const opening = searchOpening;
+  function searchPlaced(frameId: string | null, opening: SearchOpenTarget) {
+    if (searchArrival?.opening === opening) searchArrival = null;
+    if (frameId === null) return;
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- Thay cả bảng, không sửa tại chỗ.
+    searchOpenings = new Map(searchOpenings).set(frameId, opening);
+  }
+
+  // Khung đang hiện mốc cũ thì vẫn khóa bằng mốc đó.
+  function searchLeft(doc: DocTarget) {
+    searchOpenings = new Map(
+      [...searchOpenings].filter(
+        ([, { snapshot, target }]) =>
+          snapshot !== null || !sameDoc(target, doc),
+      ),
+    );
+  }
+
+  async function openMainFromSnapshot(opening: SearchOpenTarget) {
     const adapter = searchCommands;
-    if (!opening?.snapshot || !adapter || isWindowClosing()) return;
+    if (!opening.snapshot || !adapter || isWindowClosing()) return;
     const { target, open } = await adapter.searchTargetResolve({
       hit: opening.hit,
       version: "main_tip",
     });
-    if (
-      searchOpening !== opening ||
-      route.page !== "studio" ||
-      isWindowClosing()
-    )
-      return;
-    if (!open) return target.status;
-    searchOpening = open;
-    routeVersion += 1;
+    if (route.page !== "studio" || isWindowClosing()) return;
+    return open ?? target.status;
   }
 
   // Lượt tạo bản thảo của trang đang xem; `home` trống là Thư viện. Chưa có kết quả thì bấm lại cùng chỗ gửi lại
@@ -1056,6 +1191,7 @@
         if (gated) reopenDoc();
         return;
       }
+      freshDoc = target;
       const next: Route = { page: "studio", target };
       // Bản trống được mở lại có thể chính là Doc vừa kết phiên: địa chỉ không đổi nên không có hashchange.
       if (routeHref(next) === routeHref(route)) show(next);
@@ -1078,13 +1214,17 @@
     const place: StudioRoute = { page: "studio", target };
     route = place;
     visitStudio(place);
+    // Lối về bài đang viết cần tên hiện hành của nó.
+    placeChecks += 1;
     if (leavingTo === null) replaceRoute(route, trail);
   }
 
-  // Phiên đã khép mà không có bản thảo để sang: khung đang sửa nhận lại quyền để viết tiếp. Mốc cũ mở từ Tìm kiếm ở
+  // Phiên đã khép mà không có bản thảo để sang: khung đang sửa nhận lại quyền để viết tiếp. Kết quả Tìm kiếm đang xem ở
   // khung Chính thì giữ nguyên.
+  let staying = $state(false);
   function reopenDoc() {
-    if (!searchOpening?.snapshot) searchOpening = null;
+    staying = true;
+    searchOpenings = snapshotsOnly(searchOpenings);
     startupResume = null;
     restoredPlaces = null;
     routeVersion += 1;
@@ -1121,7 +1261,7 @@
     settingsReturn = settle(settingsReturn);
     if (searchHint.target)
       searchHint = { ...searchHint, target: settled(searchHint.target) };
-    if (searchOpening?.target.doc_id === target.doc_id) searchOpening = null;
+    searchOpenings = rehomeOpenings(searchOpenings, target);
     if (route.page !== "studio" || route.target.doc_id !== target.doc_id)
       return;
     trail = [
@@ -1216,8 +1356,13 @@
       )
         return;
       void (event.isComposing ? commitWord() : Promise.resolve()).then(() => {
-        if (route.page === "search") searchPage?.focusQuery();
-        else navigate({ page: "search" });
+        if (route.page === "search") {
+          searchPage?.focusQuery();
+          return;
+        }
+        if (route.page === "studio") searchFor(studioPage?.searchText() ?? "");
+        searchFocusRow = false;
+        navigate({ page: "search" });
       });
       return;
     }
@@ -1273,9 +1418,50 @@
   // Truyện của trang đang đứng; rỗng khi trang không thuộc Truyện nào.
   function storyOf(at: Route): string {
     if (at.page === "story" || at.page === "volume") return at.storyId;
-    if (at.page !== "feature") return "";
-    return at.params.get("story") ?? "";
+    // Tab của Thư viện mở bằng địa chỉ cũng mang Truyện, như trang riêng trước đây (phiếu P-F97).
+    if (at.page !== "feature" && at.page !== "library") return "";
+    return at.params?.get("story") ?? "";
   }
+
+  // Truyện mà phần sửa ở màn đang mở thuộc về; `null` là màn chung, `undefined` là chưa biết. Trang hồ sơ, Timeline
+  // không ghi Truyện trong địa chỉ nên theo nơi đã mở trang đó.
+  const screenStory = $derived.by((): StoryId | null | undefined => {
+    if (phase !== "ready") return undefined;
+    if (route.page === "studio") return studioStory;
+    const shown = [route, ...trail].find(
+      (at) =>
+        at.page !== "feature" ||
+        at.params.has("story") ||
+        findFeatureView(at.id)?.place !== "page",
+    );
+    if (shown === undefined) return null;
+    if (shown.page === "studio") return lastStudioStory;
+    return (storyOf(shown) || null) as StoryId | null;
+  });
+  let reportedStory: StoryId | null | undefined;
+
+  // Lõi chỉ biết kho vừa đổi, không biết Truyện nào; màn đang mở nói hộ cho lượt tự sao lưu kế (phiếu P-C47).
+  $effect(() => {
+    if (phase !== "ready") {
+      reportedStory = undefined;
+      return;
+    }
+    const story = screenStory;
+    // Đổi trang trong cùng Truyện cũng xét lại, để lượt báo lỗi có lần gửi sau.
+    void route;
+    if (story === undefined || story === reportedStory) return;
+    reportedStory = story;
+    commands
+      .vaultBackupAuto({
+        op_id: newOpId(),
+        trigger: "screen_changed",
+        ...(story === null ? {} : { scope: { story_id: story } }),
+      })
+      .catch(() => {
+        // Lõi còn nhớ Truyện trước: lần đổi trang kế, kể cả trong cùng Truyện, phải báo lại.
+        if (reportedStory === story) reportedStory = undefined;
+      });
+  });
 
   // Chốt từ đang ghép (Telex, VNI) và chờ editor báo nội dung, để cổng kết phiên lưu cả từ đó (MHT-12).
   async function commitWord() {
@@ -1380,9 +1566,15 @@
     const returning = trail.some(({ page }) => page === next.page);
     trail = trailTo(next).map(settle);
     const opener = trail[0] ?? { page: "library" };
+    arrival = arrivalAt(next);
     if (next.page === "feature" || next.page === "studio")
       replaceRoute(next, trail);
-    else if (next.page === "story") {
+    else if (arrival) {
+      // Đổi địa chỉ cũ `#/p/<id>` thành địa chỉ hiện tại, và đánh dấu mục lịch sử này đã tới một lần. Lùi ngay sau khi
+      // mở thì địa chỉ đã sang nơi khác trước khi sự kiện này tới: mục đó là của nơi khác, không ghi đè.
+      const here = parseRoute(globalThis.location.hash);
+      if (routeHref(here) === routeHref(next)) replaceRoute(next, []);
+    } else if (next.page === "story") {
       // Địa chỉ cũ của một tab, hay tab vừa bị tắt, đổi thành địa chỉ hiện tại ngay trong mục lịch sử đó. Địa chỉ đã
       // sang nơi khác khi sự kiện này mới tới thì mục đó là của nơi khác, không ghi đè.
       const { hash } = globalThis.location;
@@ -1433,23 +1625,39 @@
         searchReturnName = placeName(opener, null);
       searchReturn = opener;
     }
-    if (next.page === "search" && route.page !== "search" && !returning) {
-      searchPreferences.preferCurrentDraft = route.page === "studio";
+    if (
+      next.page === "search" &&
+      route.page !== "search" &&
+      (!returning || wholeStory)
+    ) {
+      searchPreferences.preferCurrentDraft =
+        route.page === "studio" && !wholeStory;
       if (route.page === "studio") searchHint = { target: route.target };
       else if (route.page === "volume")
         searchHint = { storyId: route.storyId, volumeId: route.volumeId };
       else if (route.page === "story") searchHint = { storyId: route.storyId };
       // Chưa mở Truyện nào thì không giữ gợi ý của lần trước, để «Truyện đang mở» luôn đúng.
       else searchHint = lastStudio ? { target: lastStudio.target } : {};
-      const { kind } = searchPreferences.scope;
-      searchPreferences.scope = { kind, key: null };
+      const { kind, key, was } = searchPreferences.scope;
+      searchPreferences.scope = wholeStory
+        ? { kind: "story", key: null }
+        : { kind, key: null, was: key ?? was };
     }
-    if (
-      next.page !== "studio" ||
-      next.target.context_id !== searchOpening?.target.context_id ||
-      next.target.doc_id !== searchOpening.target.doc_id
-    )
-      searchOpening = null;
+    wholeStory = false;
+    if (next.page !== "search") searchFocusRow = true;
+    if (next.page !== "studio") searchArrival = null;
+    // Rời Soạn thảo thì chỉ khung để xem còn giữ kết quả; khung viết được mở lại ở con trỏ của nó.
+    if (next.page !== "studio" && studioSpace)
+      searchOpenings = keepOpenings(
+        searchOpenings,
+        studioSpace.tabs
+          .flatMap(({ frames }) => frames)
+          .filter(
+            ({ openedBy, oldRevision }) =>
+              openedBy === "search" || oldRevision !== undefined,
+          ),
+      );
+    staying = false;
     if (
       next.page !== "studio" ||
       sceneOpening === null ||
@@ -1466,6 +1674,7 @@
     if (next.page === "studio") visitStudio(next);
     else if (route.page === "studio") void layoutKeeper.flush();
     route = next;
+    shownEntry = historyKey();
     routeVersion += 1;
     startupResume =
       cardResume &&
@@ -1537,11 +1746,29 @@
       return;
     }
     const next = parseRoute(hash);
+    // Vừa về lại mục của màn đang hiện: không rời đi đâu. `routeHref` gộp trang không có vào Thư viện và bỏ bản đã lưu,
+    // nên xét riêng hai điều đó: đổi địa chỉ hai lần liền thì lượt sau cũng tới khi lịch sử đã đứng ở mục của nó.
+    if (
+      leavingTo === null &&
+      historyKey() === shownEntry &&
+      next.page === route.page &&
+      !(next.page === "studio" && next.saved) &&
+      routeHref(next) === routeHref(route)
+    )
+      return;
     if (isWindowClosing()) {
-      replaceRoute(route, trail);
+      void stayHere();
       return;
     }
     leaveFor(next);
+  }
+
+  // Ghi lại địa chỉ sau khi về, vì bản chính của Soạn thảo có thể đã đổi trong lúc chờ.
+  async function stayHere() {
+    await returnTo(shownEntry);
+    if (leavingTo !== null) return;
+    replaceRoute(route, trail);
+    shownEntry = historyKey();
   }
 
   function leaveFor(next: Route) {
@@ -1557,7 +1784,7 @@
       leavingTo = null;
       if (result === "left" && target !== null && !isWindowClosing())
         show(target);
-      else replaceRoute(route, trail);
+      else void stayHere();
       leaveQuestion?.finish();
     });
   }
@@ -1667,9 +1894,9 @@
     onreview: (story: StoryId) =>
       navigate({ page: "story", storyId: story, tab: "review-queue" }),
     onbackup: () => navigate({ page: "settings", group: "data" }),
-    recovery: settingsBackup,
+    recovery: settingsBackup &&
+      recoveryRun && { source: settingsBackup, run: recoveryRun },
     vaultFolder,
-    onconnected: folderConnected,
   });
 
   async function showVaultGate(
@@ -1678,12 +1905,16 @@
   ) {
     let targets: VaultLastGetRes | null = null;
     let lookupError: unknown = null;
+    let rebuilt: VaultRegistryListRes | null = null;
     try {
       targets = await commands.vaultLastGet({});
+      // Chỉ đọc số Chương của từng kho khi sổ vừa dựng lại, nên kho chưa từng mở thì mới phải hỏi.
+      if (targets.last_opened === null) rebuilt = await readRebuiltVaults();
     } catch (received) {
       lookupError = received;
     }
     if (activeVaultAction !== action) return;
+    rebuiltVaults = rebuilt;
     vaultTargets = targets;
     vaultLookupError = lookupError;
     // Nếu IPC trả sổ hợp lệ mà thiếu đích đang bị giữ, hiện lỗi mở kho chung như trước.
@@ -1695,6 +1926,19 @@
     const firstVault =
       lastOpen?.request.vault_folder === null && targets?.last_opened === null;
     phase = shown === "failed" && firstVault ? "closed" : shown;
+  }
+
+  // Sổ kho bị mất và vừa dựng lại từ các bản làm việc còn đọc được (phiếu P-C47); rỗng khi sổ còn nguyên.
+  let rebuiltVaults = $state.raw<VaultRegistryListRes | null>(null);
+
+  async function readRebuiltVaults() {
+    try {
+      const listed = await commands.vaultRegistryList({});
+      return listed.rebuilt ? listed : null;
+    } catch {
+      // Màn vẫn còn các lối mở kho khác.
+      return null;
+    }
   }
 
   async function continueStartup() {
@@ -1787,6 +2031,7 @@
       await preferences.load();
       workspaceOpened = true;
       studioSpace = null;
+      searchOpenings = new Map();
       restoredPlaces = null;
       openedLayout = await openLayout(
         commands,
@@ -1921,6 +2166,18 @@
 
   function openFolder(folder: string) {
     void start({ op_id: newOpId(), vault_folder: folder }, "library");
+  }
+
+  // Hai bản làm việc cùng trỏ một thư mục thì phải nói rõ bản nào (phiếu P-C47).
+  function openListed({ vault_folder, workspace }: VaultRegistryItem) {
+    return start(
+      {
+        op_id: newOpId(),
+        vault_folder,
+        ...(workspace === null ? {} : { workspace }),
+      },
+      "library",
+    );
   }
 
   // Mở kho vừa phục hồi, rồi ghi nơi sao lưu tác giả vừa chọn cho nó.
@@ -2071,11 +2328,11 @@
     });
   }
 
-  // Hộp vừa đóng: focus về nút chính của màn phía sau.
+  // Hộp vừa đóng: focus về nút đã mở nó ở màn phía sau.
   async function focusBehindVaultDialog() {
     await tick();
     if (vaultQuestion !== null || restoreOpen) return;
-    if (gateView) gateView.focusPrimary();
+    if (gateView) gateView.focusBack();
     else if (pane) focusPane(pane);
   }
 
@@ -2167,8 +2424,13 @@
     pageScroll?.follow();
   });
 
+  // Đổi tab trong Thư viện không phải là sang trang khác.
   const pageKey = $derived(
-    route.page === "feature" ? route.id : routeHref(route),
+    route.page === "feature"
+      ? route.id
+      : route.page === "library"
+        ? libraryHref
+        : routeHref(route),
   );
 
   $effect(() => {
@@ -2184,11 +2446,12 @@
   });
 
   onMount(() => {
+    shownEntry = historyKey();
     // Tải lại trang giữ đường quay lại đã ghi; mở thẳng bằng địa chỉ thì không có, quay lại về Thư viện.
     if (route.page === "feature" || route.page === "studio") {
       trail = savedTrail() ?? [];
       replaceRoute(route, trail);
-    }
+    } else if (arrival) replaceRoute(route, []);
     markReady(commands, "first_window");
     incidentRead = commands.cfgIncidentGet({}).then(
       (incident) => {
@@ -2247,6 +2510,7 @@
           {:else if vaultGate !== null}
             <VaultGate
               bind:this={gateView}
+              bind:pressed={gatePressed}
               screen={vaultGate}
               folder={vaultGate === "closed"
                 ? vaultTargets?.last_opened?.folder_exists
@@ -2271,7 +2535,11 @@
               unfinishedFolder={vaultTargets?.last_attempt?.vault_folder ??
                 null}
               neverOpened={vaultTargets !== null &&
-                vaultTargets.last_opened === null}
+                vaultTargets.last_opened === null &&
+                rebuiltVaults === null}
+              rebuilt={rebuiltVaults?.vaults ?? null}
+              unreadable={rebuiltVaults?.unreadable_count ?? 0}
+              openListed={(item: VaultRegistryItem) => void openListed(item)}
               open={() => chooseVaultFolder("open")}
               create={() => chooseVaultFolder("create")}
               restore={settingsBackup && (() => chooseVaultFolder("restore"))}
@@ -2305,7 +2573,9 @@
         {inStudio}
         {writeHref}
         {writeName}
-        onwrite={inStudio ? () => studioPage?.focusWriting() : undefined}
+        onwrite={inStudio && (!writingAway || writingBack?.inPlace)
+          ? () => studioPage?.focusWriting()
+          : undefined}
         {settingsHref}
         inSettings={settingsCurrent}
       />
@@ -2318,7 +2588,10 @@
       bind:this={pane}
     >
       {#if pageNotice}
-        <div class="page-notice">
+        <div
+          class="page-notice"
+          class:wide={inSettings || inSearch || inFeature}
+        >
           <IncidentBanner
             kind={pageNotice}
             unsavedMayBeLost
@@ -2405,10 +2678,18 @@
           sample={settingsBackup}
           {vaultFolder}
           {folderAvailable}
+          readOnly={vaultReadOnly}
           onconnected={folderConnected}
+          recovery={recoveryRun}
+          {awayWork}
+          onleave={() => {
+            if (inStudio) studioPage?.focusWriting();
+            else if (pane) focusPane(pane);
+          }}
           returnLabel={settingsReturnLabel}
           onreturn={() => navigate(settingsReturn)}
           onopen={openFolder}
+          onopenlisted={openListed}
           onrescan={(place: string | null) => {
             restorePlace = place;
             void chooseOtherFolder("restore", "library");
@@ -2616,6 +2897,7 @@
     {library}
     features={scopeFeatures}
     onarchive={archiveItem}
+    readpublished={(contextId: ContextId) => readPublished(commands, contextId)}
     {...block}
   />
 {/snippet}
@@ -2651,6 +2933,8 @@
       groups={libraryGroups}
       onready={libraryReady}
       writes={viewWrites}
+      {arrival}
+      ontab={keepLibraryTab}
       importPackage={openImport}
       onreopen={() =>
         void start({ op_id: newOpId(), vault_folder: vaultFolder }, "library")}
@@ -2771,6 +3055,8 @@
       bind:preferences={searchPreferences}
       hint={searchHint}
       backLabel={searchBackLabel}
+      vault={vaultKey}
+      focusRow={searchFocusRow}
       onback={() => {
         const target = writingPlace.address;
         navigate(target ? { page: "studio", target } : searchReturn);
@@ -2794,13 +3080,18 @@
         preferences.change({ ...appearance, frameGap })}
       onmain={followMain}
       onplace={reportPlace}
+      onstory={studioStoryKnown}
       onopenview={(id: string, params = new URLSearchParams()) =>
         navigate({ page: "feature", id, params })}
       {commands}
       pickExportFolder={pickExportFolder ?? pickVaultFolder}
       target={route.target}
       resume={startupResume}
-      {searchOpening}
+      {searchArrival}
+      {searchOpenings}
+      onsearchplaced={searchPlaced}
+      onsearchleft={searchLeft}
+      {staying}
       {sceneOpening}
       {savedOpening}
       {aidOpening}
@@ -2812,6 +3103,7 @@
         vaultUsable();
       }}
       onopenmain={openMainFromSnapshot}
+      onsearchstory={searchStory}
       readOnly={vaultReadOnly}
       {libraryHref}
       {docOpener}
@@ -2961,6 +3253,11 @@
     min-inline-size: 0;
     max-inline-size: var(--content-max-width);
     padding: var(--space-4) var(--space-6) 0;
+  }
+
+  /* Trang rộng hết cửa sổ thì dải cũng vậy. */
+  .page-notice.wide {
+    max-inline-size: none;
   }
 
   .draft-error {

@@ -4,7 +4,13 @@
   import { iconTip } from "../../ui/overlay/icon-tip.svelte";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import type { MenuItem } from "../../ui/overlay/menu";
-  import { STAGES, currentStage, stageAllowed, type Stage } from "./stages";
+  import {
+    STAGES,
+    currentMark,
+    currentStage,
+    stageAllowed,
+    type Stage,
+  } from "./stages";
   import type { StructureChapter } from "./structure";
 
   interface Props {
@@ -21,7 +27,14 @@
   let { chapter, name, sending, pubEnabled, readOnly, onselect }: Props =
     $props();
 
-  const stage = $derived(sending ?? currentStage(chapter));
+  // Chưa đặt nhãn mà đã đăng thì chỉ nói «Đã đăng», như Tiến độ.
+  const stage = $derived(
+    sending ??
+      (chapter.published && !currentMark(chapter)
+        ? "published"
+        : currentStage(chapter)),
+  );
+  const marked = $derived(chapter.published && stage !== "published");
   const text = $derived(t(`structure.stage.${stage}`));
   const label = $derived(
     t("structure.stage.button", { chapter: name, stage: text }),
@@ -50,24 +63,46 @@
 
 {#snippet dot()}<i class={stage}></i>{/snippet}
 
-{#if readOnly}
-  <button type="button" aria-label={label} {@attach iconTip(label)} disabled>
-    {@render dot()}{text}
-  </button>
-{:else}
-  <MenuButton
-    {items}
-    {label}
-    onselect={(id: string) => {
-      const picked = STAGES.find((item) => item === id);
-      if (picked) onselect(picked);
-    }}
-  >
-    {@render dot()}{text}
-  </MenuButton>
-{/if}
+<span class="stage">
+  {#if readOnly}
+    <button type="button" aria-label={label} {@attach iconTip(label)} disabled>
+      {@render dot()}{text}
+    </button>
+  {:else}
+    <MenuButton
+      {items}
+      {label}
+      onselect={(id: string) => {
+        const picked = STAGES.find((item) => item === id);
+        if (picked) onselect(picked);
+      }}
+    >
+      {@render dot()}{text}
+    </MenuButton>
+  {/if}
+  {#if marked}
+    <span class="mark">{t("structure.stage.published")}</span>
+  {/if}
+</span>
 
 <style>
+  .stage {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  /* Cùng hình với dấu ở Tiến độ. */
+  .mark {
+    padding: var(--focus-ring-width) var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--color-selected);
+    color: var(--color-accent);
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
+  }
+
   /* Cùng cỡ với nút của `MenuButton`, để dòng không đổi khi kho chỉ đọc. */
   button {
     display: inline-flex;

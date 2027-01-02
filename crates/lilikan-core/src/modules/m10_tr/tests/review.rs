@@ -249,16 +249,27 @@ fn a_new_binding_starts_without_reviews() {
     assert_eq!(l.count(), 1);
 }
 
-// Nghiệm thu P-M74 ca 9: có VI v2 nhưng VI v1 không đổi.
+// Nghiệm thu P-M74 ca 9, sửa theo P-K33 ca 1, 3: có VI v2 nhưng VI v1 không đổi.
 #[test]
-fn a_newer_source_version_does_not_ask_for_a_review() {
+fn a_newer_source_version_asks_for_a_review_only_once_it_is_the_main_one() {
     let l = Linked::new();
     l.f.save(l.f.vi_doc, "Mốc r7");
     l.review(20);
+    let v1 = l.f.versions(l.f.vi_doc)[0].version_id;
     l.f.add_version(l.f.vi_doc);
-    l.f.save(l.f.vi_doc, "VI v2");
-    assert_eq!(l.source().status, Some(SourceStatus::Current));
+    let expected_rev = l.f.save(l.f.vi_doc, "VI v2");
+    assert_eq!(l.source().status, Some(SourceStatus::NeedsReview));
     assert!(!l.source().review.unwrap().translation_changed);
+
+    let request = VerSetMainReq {
+        op_id: OpId::new(),
+        context_id: l.f.context_id,
+        doc_id: l.f.vi_doc,
+        expected_rev,
+        version_id: Some(v1),
+    };
+    ver_set_main(&l.f.vault, request, 21).unwrap();
+    assert_eq!(l.source().status, Some(SourceStatus::Current));
 }
 
 // Nghiệm thu P-M74 ca 10: nguồn ngoài, chưa có nguồn, Doc nguồn ở Lưu trữ.

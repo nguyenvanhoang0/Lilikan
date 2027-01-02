@@ -49,10 +49,13 @@ fn local_day(utc_ms: i64, tz_offset_min: i32) -> i64 {
 
 /// Phần vượt `retain`: gói hỏng cũ nhất, rồi bản tự động có bản tự động kế tiếp cùng ngày, rồi bản cũ nhất.
 /// Xếp theo số thế hệ nên đồng hồ lùi không làm mất bản lành mới nhất.
-pub(super) fn beyond_daily(inventory: &Inventory, retain: usize) -> Vec<Generation> {
-    let excess = inventory.managed.len().saturating_sub(retain);
-    let mut stale: Vec<_> = inventory
-        .managed
+pub(super) fn beyond_daily(
+    inventory: &Inventory,
+    countable: &[Generation],
+    retain: usize,
+) -> Vec<Generation> {
+    let excess = countable.len().saturating_sub(retain);
+    let mut stale: Vec<_> = countable
         .iter()
         .copied()
         .filter(|generation| {

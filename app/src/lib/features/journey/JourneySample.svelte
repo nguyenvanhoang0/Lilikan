@@ -4,14 +4,27 @@
   import type { FeatureViewProps } from "../../shell/registry";
   import { showToast } from "../../shell/toast";
   import { viewState } from "../../shell/view-state";
-  import type { JourneyLink, MilestoneAction, OutputRequest } from "./journey";
+  import {
+    DEFAULT_FILTER,
+    type JourneyFilter,
+    type JourneyLink,
+    type MilestoneAction,
+    type OutputRequest,
+  } from "./journey";
   import JourneyPage from "./JourneyPage.svelte";
+  import SampleSessionList from "./SampleSessionList.svelte";
   import { sampleStore } from "./sample";
 
   let { params, onback }: FeatureViewProps = $props();
 
-  const state = $derived(viewState(params));
-  const store = $derived(sampleStore(state));
+  const situation = $derived(viewState(params));
+  const store = $derived(sampleStore(situation));
+
+  let page = $state<{ resetFilter: () => Promise<void> }>();
+  let filter = $state.raw<JourneyFilter>(DEFAULT_FILTER);
+  $effect.pre(() => {
+    filter = store.filter;
+  });
 
   function open(link: JourneyLink): void {
     store.opened.push(link);
@@ -21,14 +34,29 @@
 
 {#key store}
   <JourneyPage
+    bind:this={page}
+    bind:filter
     data={store.data}
     situation={store.situation}
-    filter={store.filter}
     readOutput={(request: OutputRequest) => store.output(request)}
     now={() => store.now()}
     onaction={(action: MilestoneAction) => store.apply(action)}
     onopen={open}
     onretry={() => store.retry()}
     {onback}
-  />
+  >
+    {#snippet sessions()}
+      <!-- Đổi bộ lọc thì nạp lại từ 24 phiên đầu. -->
+      {#key filter}
+        <SampleSessionList
+          data={store.data}
+          {filter}
+          first={store.situation === "first"}
+          onopen={open}
+          onreset={() => void page?.resetFilter()}
+          {onback}
+        />
+      {/key}
+    {/snippet}
+  </JourneyPage>
 {/key}

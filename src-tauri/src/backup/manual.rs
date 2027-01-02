@@ -15,7 +15,8 @@ use lilikan_core::{
     foundation::n1_vault::{
         backup::{
             Backup, BackupCoverage, BackupGeneration, BackupPolicy, BackupRequest, BackupState,
-            DependencyStamp, GenerationJournal, JournalMark, JournalMarkReader, check_location,
+            DependencyStamp, GenerationJournal, JournalMark, JournalMarkReader, LaterWriting,
+            UnreadableGeneration, UnreadableReason, check_location, later_writing,
         },
         opening::{self, VaultStatusReq, VaultStatusRes},
         package::{CodecRegistry, PackageCodec, PackageScope},
@@ -110,7 +111,7 @@ pub(crate) fn vault_backup_now<R: Runtime>(
                     refuse_missing_vault_folder(&vault, &destination)?;
                     if picked {
                         // A16 kiểm cả đường dẫn đã phân giải trước khi N6 ghi đích mới.
-                        backup.status(request, &codecs)?;
+                        backup.status(request)?;
                         let path = destination.to_str().ok_or_else(|| {
                             AppError::new("input.invalid").with_detail("Invalid backup path")
                         })?;
@@ -195,6 +196,69 @@ pub(crate) struct VaultBackupGeneration {
     commit_seq: i64,
     published_utc_ms: i64,
     journal: VaultBackupJournal,
+    /// Phần viết sao lưu sau thế hệ Toàn Thư viện này (P-G72); vắng khi không có.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(test, ts(optional))]
+    later: Option<VaultLaterWriting>,
+    /// Lượt sao lưu gần nhất đã đọc kiểm đủ bản này. Sai thì mới chỉ đọc kê khai (P-G59).
+    checked: bool,
+}
+
+#[derive(Debug, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultLaterWriting {
+    stories: u32,
+    /// Bản thảo rời ở Thư viện.
+    library_items: u32,
+    /// Giờ công bố của gói chụp sau cùng.
+    latest_utc_ms: i64,
+}
+
+impl VaultBackupGeneration {
+    pub(crate) fn with_later(self, later: Option<LaterWriting>) -> Self {
+        Self {
+            later: later.map(|later| VaultLaterWriting {
+                stories: later.stories,
+                library_items: later.library_items,
+                latest_utc_ms: later.latest_utc_ms,
+            }),
+            ..self
+        }
+    }
+}
+
+/// Bản có ở nơi lưu mà không dùng được, theo kê khai hoặc theo lần kiểm gần nhất (P-G59).
+#[derive(Debug, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(super) struct VaultBackupUnreadable {
+    /// Số thế hệ, lấy từ tên thư mục.
+    number: u64,
+    /// Trống khi cả kê khai cũng không đọc được.
+    published_utc_ms: Option<i64>,
+    reason: VaultBackupUnreadableReason,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "snake_case")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+enum VaultBackupUnreadableReason {
+    /// Chưa đọc được nên chưa biết còn tốt hay không.
+    ReadFailed,
+    /// Đọc được mà nội dung sai.
+    Invalid,
+}
+
+impl From<UnreadableGeneration> for VaultBackupUnreadable {
+    fn from(generation: UnreadableGeneration) -> Self {
+        Self {
+            number: generation.number,
+            published_utc_ms: generation.published_utc_ms,
+            reason: match generation.reason {
+                UnreadableReason::ReadFailed => VaultBackupUnreadableReason::ReadFailed,
+                UnreadableReason::Invalid => VaultBackupUnreadableReason::Invalid,
+            },
+        }
+    }
 }
 
 /// Tình trạng nhật ký viết trong bản sao lưu lúc đọc (P-G65).
@@ -231,6 +295,8 @@ impl From<BackupGeneration> for VaultBackupGeneration {
             commit_seq: generation.commit_seq,
             published_utc_ms: generation.published_utc_ms,
             journal: generation.journal.into(),
+            later: None,
+            checked: generation.checked,
         }
     }
 }
@@ -273,6 +339,8 @@ pub(crate) struct VaultBackupListRes {
     vault_folder_unavailable: Option<VaultBackupUnavailable>,
     state: VaultBackupState,
     generations: Vec<VaultBackupGeneration>,
+    /// Bản của chính phạm vi được hỏi, không có trong `generations`.
+    unreadable: Vec<VaultBackupUnreadable>,
     coverage: Option<VaultBackupCoverage>,
     failure: Option<VaultBackupFailure>,
 }
@@ -303,7 +371,8 @@ struct VaultBackupFailure {
     error: AppError,
 }
 
-/// Đọc trạng thái và độ phủ đã xác thực của đúng phạm vi, ở đích bên gọi gửi hoặc ở nơi lưu đang dùng.
+/// Đọc trạng thái và độ phủ của đúng phạm vi, ở đích bên gọi gửi hoặc ở nơi lưu đang dùng. Chỉ đọc kê khai:
+/// không ghi, không dọn, không đọc kiểm nội dung gói (P-G59).
 /// Không gửi đích mà nơi lưu đang dùng đọc lỗi thì trả `failed` kèm lý do, để bên gọi vẫn biết nơi lưu.
 #[tauri::command(async)]
 pub(crate) fn vault_backup_list(
@@ -324,6 +393,7 @@ pub(crate) fn vault_backup_list(
         vault_folder_unavailable: active.vault_folder_unavailable,
         state,
         generations: Vec::new(),
+        unreadable: Vec::new(),
         coverage: None,
         failure,
     };
@@ -341,15 +411,12 @@ pub(crate) fn vault_backup_list(
     }
     let clock = SystemClock::default();
     let backup = Backup::new(&session.vault, &clock);
-    let (codecs, _) = super::package_codecs()?;
-    let codec = state.extra_codec();
-    let codecs = with_extra_codec(codecs, codec.as_deref())?;
     let scope = PackageScope::from(req.scope);
     let status = with_backup_request(
         Path::new(destination),
         scope,
         manual_policy(scope),
-        |request| backup.status(request, &codecs),
+        |request| backup.status(request),
     );
     // Đọc sau `status`: lệnh đó có thể đã chờ lượt vừa xóa hoặc vừa ghi lỗi.
     let failed = session.automatic.has_failed(scope, destination);
@@ -383,6 +450,12 @@ pub(crate) fn vault_backup_list(
         }
         status => status?,
     };
+    // Không dò được các Truyện thì danh sách bản sao lưu vẫn phải hiện.
+    let later = if scope == PackageScope::Library {
+        later_writing(&status.generations, &clock).unwrap_or_default()
+    } else {
+        Vec::new()
+    };
     Ok(VaultBackupListRes {
         // Hàng đợi của lõi quên lỗi khi không còn ai giữ nó, nên lỗi của lượt tự động lấy từ phiên kho.
         state: if failed && status.state != BackupState::Running {
@@ -390,7 +463,13 @@ pub(crate) fn vault_backup_list(
         } else {
             status.state.into()
         },
-        generations: status.generations.into_iter().map(Into::into).collect(),
+        generations: status
+            .generations
+            .into_iter()
+            .zip(later.into_iter().chain(std::iter::repeat(None)))
+            .map(|(generation, later)| VaultBackupGeneration::from(generation).with_later(later))
+            .collect(),
+        unreadable: status.unreadable.into_iter().map(Into::into).collect(),
         coverage: status.coverage.map(Into::into),
         ..listed(VaultBackupState::Pending, failure)
     })

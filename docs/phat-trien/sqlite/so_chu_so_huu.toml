@@ -219,6 +219,11 @@ chu = "n3"
 dong_goi = "pham_vi"
 migration = "workspace/nen/0003_n3_soan_thao.sql"
 
+[workspace.doc_origins]
+chu = "n2"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0023_n2_sao_chep_ban_thao.sql"
+
 [workspace.doc_pins]
 chu = "n4"
 dong_goi = "pham_vi"
@@ -363,6 +368,11 @@ migration = "workspace/nen/0008_n6_cau_hinh_cuc_bo_theo_pham_vi.sql"
 chu = "n6"
 dong_goi = "may"
 migration = "workspace/nen/0007_n6_cau_hinh.sql"
+
+[workspace.local_wiki_rename_ops]
+chu = "m02_wiki"
+dong_goi = "may"
+migration = "workspace/m02_wiki/0008_luot_doi_ten.sql"
 
 [workspace.local_workspace_tabs]
 chu = "n3"

@@ -4,17 +4,19 @@ import { test } from "node:test";
 import {
   ALL,
   applyAction,
+  chapterLabels,
   chapterMatches,
   chapterStatus,
+  EDITED,
   formatDay,
+  isUpdateRecord,
   nextRecordKind,
   NO_FILTER,
-  NO_VOLUME,
   parseDay,
   recordRevision,
   shownStage,
-  stageCounts,
   untargetedMark,
+  updatedRecord,
 } from "./progress.ts";
 
 const chapter = {
@@ -245,19 +247,64 @@ test("publishing after a removal is a republish linked to it", () => {
   assert.equal(stage(late, "site"), "ready");
 });
 
-test("filters use the label on screen", () => {
-  const value = data({ readiness: [ready()] });
-  const match = (extra) =>
-    chapterMatches(value, chapter, { ...NO_FILTER, ...extra });
-  assert.ok(match({}));
-  assert.ok(match({ volume: NO_VOLUME }));
-  assert.ok(!match({ volume: "v1" }));
-  assert.ok(match({ stage: "ready" }));
-  assert.ok(match({ stage: "draft_done", target: "mail" }));
+test("P-F57: the edited filter takes only what the core says was edited", () => {
+  const flags = (edited_after_published, target_id = "site") => [
+    {
+      chapter_id: "c",
+      target_id,
+      edited_after_published,
+      edited_after_ready: "no",
+    },
+  ];
+  const match = (value, extra = {}) =>
+    chapterMatches(value, chapter, { ...NO_FILTER, status: EDITED, ...extra });
+  const out = (chapter_targets) =>
+    data({ records: [record()], chapter_targets });
+  assert.ok(chapterMatches(data(), chapter, NO_FILTER));
+  assert.ok(match(out(flags("yes"))));
+  assert.ok(!match(out(flags("yes")), { target: "mail" }));
+  for (const flag of ["no", "unknown"]) assert.ok(!match(out(flags(flag))));
+  // Chưa đăng, hoặc lượt đọc không có cờ.
+  assert.ok(!match(data({ chapter_targets: flags("yes") })));
+  assert.ok(!match(data({ records: [record()] })));
+  // Đăng kỳ tắt: lõi gộp mọi nơi vào cặp không đích.
+  assert.ok(match(out(flags("yes", null))));
+});
+
+test("P-F57: a flag is dropped once its publication changes, until the next read", () => {
+  const start = data({
+    records: [record()],
+    chapter_targets: [
+      {
+        chapter_id: "c",
+        target_id: "site",
+        edited_after_published: "yes",
+        edited_after_ready: "yes",
+      },
+    ],
+  });
+  const own = { chapter_id: "c", publication_id: "p1" };
+  const flags = (action) => {
+    const [item] = applyAction(start, action).chapter_targets;
+    return [item.edited_after_published, item.edited_after_ready];
+  };
+  const later = record({ publication_id: "p2", local_day: 11 });
+  const older = record({ publication_id: "p0", local_day: 9 });
+  assert.deepEqual(flags({ kind: "record", record: later }), ["no", "yes"]);
+  assert.deepEqual(flags({ kind: "record", record: older }), ["yes", "yes"]);
+  assert.deepEqual(flags({ kind: "bind", ...own, revision_id: "r2" }), [
+    "no",
+    "yes",
+  ]);
+  assert.deepEqual(flags({ kind: "void", ...own }), ["no", "yes"]);
   assert.deepEqual(
-    stageCounts(value, ALL).map(({ count }) => count),
-    [0, 1, 0],
+    flags({ kind: "update", ...own, published_link: "https://a" }),
+    ["yes", "yes"],
   );
+  assert.deepEqual(flags({ kind: "confirm", readiness: ready() }), [
+    "yes",
+    "no",
+  ]);
 });
 
 test("dates are day first, real and never in the future", () => {
@@ -280,4 +327,93 @@ test("same local day follows insertion order", async () => {
   const late = { local_day: 1, published_utc_ms: 18 };
   const early = { local_day: 1, published_utc_ms: 9 };
   assert.deepEqual(newestFirst([late, early]), [early, late]);
+});
+
+test("editing a record keeps what was not sent", () => {
+  const before = data({ records: [record({ published_link: "https://a" })] });
+  const edit = {
+    kind: "update",
+    chapter_id: "c",
+    publication_id: "p1",
+    published_link: null,
+  };
+  assert.deepEqual(applyAction(before, edit).records, [record()]);
+  const day = Date.UTC(2026, 11, 1, 5);
+  const [moved] = applyAction(before, {
+    ...edit,
+    date: { published_utc_ms: day, tz_offset_min: 420 },
+    revision_id: null,
+  }).records;
+  assert.equal(moved.local_day, Math.floor(day / 86400000));
+  assert.equal(moved.revision_id, null);
+});
+
+test("dropping a mistaken record gives the label back", () => {
+  const value = applyAction(data({ records: [record()] }), {
+    kind: "void",
+    chapter_id: "c",
+    publication_id: "p1",
+  });
+  assert.deepEqual(value.records, []);
+  assert.equal(stage(value), "edited");
+});
+
+test("P-F57: the label is the working stage, published and ready are marks beside it", () => {
+  const enabled_stages = [
+    "planned",
+    "writing",
+    "draft_done",
+    "ready",
+    "published",
+  ];
+  const labels = (stage, more = {}, revisions = chapter.revisions) =>
+    chapterLabels(
+      data({ enabled_stages, ...more }),
+      { ...chapter, stage, revisions },
+      ALL,
+    );
+  const out = { records: [record()] };
+  assert.deepEqual(labels("draft_done", out), {
+    label: "draft_done",
+    mark: "published",
+  });
+  assert.deepEqual(labels("writing", { readiness: [ready()] }), {
+    label: "writing",
+    mark: "ready",
+  });
+  assert.deepEqual(labels(null, out), { label: null, mark: "published" });
+  assert.deepEqual(labels(null), { label: "writing", mark: null });
+  assert.deepEqual(labels(null, {}, []), { label: "planned", mark: null });
+  // Dấu bị tắt thì không hiện, nhãn vẫn là mức đang viết.
+  assert.deepEqual(
+    labels("draft_done", { ...out, enabled_stages: ["draft_done"] }),
+    {
+      label: "draft_done",
+      mark: null,
+    },
+  );
+});
+
+test("P-F57 MD-351: the second time at one place is an update, unless it was taken down", () => {
+  const first = record();
+  const second = record({ publication_id: "p2" });
+  const elsewhere = record({ publication_id: "p3", target_id: "mail" });
+  const all = data({ records: [first, second, elsewhere] });
+  assert.deepEqual(
+    [first, second, elsewhere].map((item) => isUpdateRecord(all, item)),
+    [false, true, false],
+  );
+  const down = record({ publication_id: "p4", record_kind: "unpublish" });
+  assert.equal(
+    isUpdateRecord(data({ records: [first, down, second] }), second),
+    false,
+  );
+  // `local_day` của các lần mẫu là 10.
+  const now = 12 * 86400000;
+  assert.equal(updatedRecord(all, "c", "site", now), second);
+  assert.equal(updatedRecord(all, "c", "site", 5 * 86400000), null);
+  assert.equal(
+    updatedRecord(data({ records: [first, down] }), "c", "site", now),
+    null,
+  );
 });

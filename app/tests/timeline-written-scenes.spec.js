@@ -1,3 +1,4 @@
+// nhóm: timeline, scene-forms
 import { expect, test } from "@playwright/test";
 
 // Cảnh đã có bản văn nằm dưới Chương của nó, bấm thì mở đúng chỗ (phiếu P-F26).
@@ -552,40 +553,42 @@ test("an idea can be attached to a written scene, listed before the plans", asyn
 
 // Bảng A25 `.tsc`: viền liền ở cảnh đã viết, viền đứt ở cảnh dự kiến; tên dài xuống dòng, không đẩy nút ⋯ ra ngoài.
 for (const width of [1100, 1440]) {
-  test(`rows keep their frame and stay inside at ${width} px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await open(page, {
-      written: [[12, "Một tên cảnh rất dài ".repeat(20).trim(), 1]],
-      plans: ["Chờ nước xuống"],
-    });
-    const style = (row) =>
-      row.evaluate((element) => {
-        const { borderTopStyle, borderTopWidth } = getComputedStyle(element);
-        return [borderTopStyle, borderTopWidth];
+  test(
+    `rows keep their frame and stay inside at ${width} px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, {
+        written: [[12, "Một tên cảnh rất dài ".repeat(20).trim(), 1]],
+        plans: ["Chờ nước xuống"],
       });
-    const written = scene(page, "Một tên cảnh rất dài");
-    const plan = scene(page, "Chờ nước xuống");
-    expect(await style(written)).toEqual(["solid", "1px"]);
-    expect(await style(plan)).toEqual(["dashed", "1px"]);
-    const [row, name, more, other] = await Promise.all(
-      [
-        written,
-        opener(written),
-        written.locator('button[aria-haspopup="menu"]'),
-        plan,
-      ].map((item) => item.boundingBox()),
-    );
-    expect(name.x + name.width).toBeLessThanOrEqual(more.x);
-    expect(more.x + more.width).toBeLessThanOrEqual(row.x + row.width);
-    expect([row.x, row.width]).toEqual([other.x, other.width]);
-    expect(
-      await page
-        .locator("[data-scroll-pane]")
-        .evaluate((pane) => pane.scrollWidth - pane.clientWidth),
-    ).toBeLessThanOrEqual(0);
-  });
+      const style = (row) =>
+        row.evaluate((element) => {
+          const { borderTopStyle, borderTopWidth } = getComputedStyle(element);
+          return [borderTopStyle, borderTopWidth];
+        });
+      const written = scene(page, "Một tên cảnh rất dài");
+      const plan = scene(page, "Chờ nước xuống");
+      expect(await style(written)).toEqual(["solid", "1px"]);
+      expect(await style(plan)).toEqual(["dashed", "1px"]);
+      const [row, name, more, other] = await Promise.all(
+        [
+          written,
+          opener(written),
+          written.locator('button[aria-haspopup="menu"]'),
+          plan,
+        ].map((item) => item.boundingBox()),
+      );
+      expect(name.x + name.width).toBeLessThanOrEqual(more.x);
+      expect(more.x + more.width).toBeLessThanOrEqual(row.x + row.width);
+      expect([row.x, row.width]).toEqual([other.x, other.width]);
+      expect(
+        await page
+          .locator("[data-scroll-pane]")
+          .evaluate((pane) => pane.scrollWidth - pane.clientWidth),
+      ).toBeLessThanOrEqual(0);
+    },
+  );
 }
 
 test("P-F27 deleting a written scene says its text stays, a planned one does not", async ({

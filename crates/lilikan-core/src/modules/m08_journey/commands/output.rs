@@ -63,6 +63,10 @@ pub struct JourOutputAmounts {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub wiki_minutes: Option<f64>,
+    /// `true` khi `minutes` chưa gồm phút viết lúc bài còn là bản thảo độc lập, vắng khi đủ.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub drafts_untimed: Option<bool>,
 }
 
 impl From<OutputAmounts> for JourOutputAmounts {
@@ -73,6 +77,7 @@ impl From<OutputAmounts> for JourOutputAmounts {
             sessions: value.sessions,
             wiki_words: value.wiki_words,
             wiki_minutes: value.wiki_minutes,
+            drafts_untimed: value.drafts_untimed.then_some(true),
         }
     }
 }

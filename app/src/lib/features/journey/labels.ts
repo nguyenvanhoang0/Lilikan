@@ -4,18 +4,17 @@ import type { GoalChange, SimpleGoal } from "./goals";
 import { periodCount } from "./period-count";
 import type { JourGoalDayStatus } from "../../types/gen/JourGoalDayStatus";
 import type { JourGoalProgressGetRes } from "../../types/gen/JourGoalProgressGetRes";
-import { PARAMS } from "../../types/gen/params";
 import { t } from "../../i18n/translate";
+import type { JourSession } from "../../types/gen/JourSession";
 import {
+  addDays,
   scopeVolume,
   localDay,
   nextPeriodStart,
-  sessionDoc,
   toMinutes,
   type DayRange,
   type JourneyData,
   type JourneyDoc,
-  type JourneySession,
 } from "./journey";
 
 const NUMBER = new Intl.NumberFormat("vi-VN");
@@ -27,6 +26,15 @@ export function dayLabel(day: string, today: string): string {
   const [year, month, date] = day.split("-");
   const short = `${date}/${month}`;
   return year === today.slice(0, 4) ? short : `${short}/${year}`;
+}
+
+const dayMonth = (day: string): string => dayLabel(day, day);
+
+// Kỳ đang xem: hai đầu cùng năm thì không ghi năm, khác năm thì ghi ở cả hai đầu (phiếu P-F49, ca 19).
+export function periodLabel({ from_day, through_day }: DayRange): string {
+  return from_day.slice(0, 4) === through_day.slice(0, 4)
+    ? rangeLabel({ from_day, through_day }, through_day)
+    : `${dayLabel(from_day, through_day)}–${dayLabel(through_day, from_day)}`;
 }
 
 // `17–23/11`, qua tháng thì `28/11–04/12`.
@@ -41,11 +49,10 @@ const rangeStart = (range: DayRange, today: string): string =>
     ? range.from_day.slice(8)
     : dayLabel(range.from_day, today);
 
-export const rangeSentence = (range: DayRange, today: string): string =>
-  t("journey.sessions.lead", {
-    from: rangeStart(range, today),
-    through: dayLabel(range.through_day, today),
-  });
+export function rangeSentence(range: DayRange): string {
+  const [from, through] = periodLabel(range).split("–");
+  return t("journey.sessions.lead", { from, through });
+}
 
 // Mục Phiên trống khi đang xem một ngày. Phép trừ chỉ để chọn câu, không hiện thành số.
 export function emptyDayText(amounts: JourOutputAmounts): string {
@@ -66,22 +73,36 @@ export function wikiShare(total: JourOutputAmounts): string | null {
     : t("journey.output.wiki_share", { words, minutes: formatNumber(minutes) });
 }
 
-export function sessionTime(session: JourneySession, today: string): string {
-  // local_day chỉ dùng lọc. Ngày và giờ ở cả hai đầu cùng theo múi giờ đang xem.
-  const startDay = localDay(session.started_utc_ms);
-  const start = new Date(session.started_utc_ms);
-  const time = [start.getHours(), start.getMinutes()]
+const clock = (ms: number): string => {
+  const date = new Date(ms);
+  return [date.getHours(), date.getMinutes()]
     .map((part) => String(part).padStart(2, "0"))
     .join(":");
-  // Phiên đang mở chưa có giờ kết thúc; cách hiện riêng của nó do P-F49 làm.
-  if (session.ended_utc_ms === null)
-    return `${dayLabel(startDay, today)} · ${time}`;
-  const end = new Date(session.ended_utc_ms);
-  const date = localDay(session.ended_utc_ms);
-  const until = [end.getHours(), end.getMinutes()]
-    .map((n) => String(n).padStart(2, "0"))
-    .join(":");
-  return `${dayLabel(startDay, today)} · ${time}–${date === startDay ? "" : dayLabel(date, today) + " · "}${session.end_estimated ? "~" : ""}${until}`;
+};
+
+// Giờ của hàng phiên, không ghi năm vì kỳ đã nói. `local_day` chỉ dùng lọc: ngày và giờ ở cả hai đầu cùng theo múi giờ
+// đang xem.
+export function sessionTime(
+  session: Pick<
+    JourSession,
+    "started_utc_ms" | "ended_utc_ms" | "end_estimated"
+  >,
+): string {
+  const { started_utc_ms, ended_utc_ms, end_estimated } = session;
+  const from = clock(started_utc_ms);
+  if (ended_utc_ms === null) return t("journey.sessions.open", { from });
+  const day = localDay(started_utc_ms);
+  const last = localDay(ended_utc_ms);
+  const params = {
+    day: dayMonth(day),
+    from,
+    until: (end_estimated ? "~" : "") + clock(ended_utc_ms),
+    last: dayMonth(last),
+  };
+  if (last === day) return t("journey.sessions.time", params);
+  return last === addDays(day, 1)
+    ? t("journey.sessions.time_next_day", params)
+    : t("journey.sessions.time_later_day", params);
 }
 
 export const docTitle = (doc: JourneyDoc | undefined): string => {
@@ -93,24 +114,15 @@ export const docTitle = (doc: JourneyDoc | undefined): string => {
     : t("journey.doc.chapter", { number: doc.chapter_no, title: doc.title });
 };
 
-// Dòng phụ của hàng phiên: ghi chú, lý do thiếu số, rồi mốc.
-export function sessionDetail(
-  data: JourneyData,
-  session: JourneySession,
-): string {
-  if (!session.revision.available) return t("journey.sessions.no_revision");
-  if (session.note) return session.note;
-  if (session.active_ms === 0) return t("journey.sessions.zero");
-  if (sessionDoc(data, session)?.story_id === null)
-    return t("journey.scope.standalone");
-  return session.revision.version_label
-    ? t("journey.sessions.revision", {
-        version: session.revision.version_label,
-      })
-    : t("journey.sessions.saved_revision");
-}
+// Tên gọn khi một phiên có nhiều bài: chỉ số Chương, không có số thì lấy tên.
+export const docShort = (doc: JourneyDoc): string =>
+  doc.chapter_no === null
+    ? docTitle(doc)
+    : t("library.chapter.number", { number: doc.chapter_no });
 
-export const sessionMinutes = (session: JourneySession): string =>
+export const sessionMinutes = (
+  session: Pick<JourSession, "active_ms">,
+): string =>
   session.active_ms === null
     ? t("journey.no_data")
     : t("journey.minutes", {
@@ -155,25 +167,28 @@ export function goalMessage(change: GoalChange, today: string): string {
       target: targetText(goal, goal.target),
       old: targetText(change.previous, change.previous.target),
     });
-  return goal.scheduled
-    ? t("journey.goal.scheduled_done", {
-        target: targetText(goal, goal.scheduled.target),
-        day: dayLabel(goal.scheduled.start_day, today),
+  if (goal.scheduled)
+    return t("journey.goal.scheduled_done", {
+      target: targetText(goal, goal.scheduled.target),
+      day: dayLabel(goal.scheduled.start_day, today),
+    });
+  const target = targetText(goal, goal.target);
+  return change.kind === "update" && change.applied_day !== null
+    ? t("journey.goal.changed_done", {
+        target,
+        day: dayLabel(change.applied_day, today),
       })
-    : t("journey.goal.kept_done", { target: targetText(goal, goal.target) });
+    : t("journey.goal.kept_done", { target });
 }
 
-// Phút viết được tính thế nào; ngưỡng ngừng tay lấy từ tham số, không viết cứng (P-F51, ca 2c).
-export function activeTimeText(
-  seconds: number = PARAMS.phien.cap_thao_tac_tich_cuc,
-): string {
-  const gap =
-    seconds === 60
-      ? t("journey.active_time.one_minute")
-      : seconds % 60 === 0
-        ? t("journey.active_time.minutes", { count: seconds / 60 })
-        : t("journey.active_time.seconds", { count: seconds });
-  return t("journey.active_time", { gap });
+// Phút viết được tính thế nào, theo số phút ngừng tay tác giả đang đặt (P-F51, ca 2c; P-G98, ca 2b).
+export function activeTimeText(minutes: number): string {
+  return t("journey.active_time", {
+    gap:
+      minutes === 1
+        ? t("journey.active_time.one_minute")
+        : t("journey.active_time.minutes", { count: minutes }),
+  });
 }
 
 // Tuần đầu của mục tiêu đặt giữa tuần: chỉ tiêu chia theo số ngày còn lại, làm tròn lên như lõi. Thứ Hai thì `null`.

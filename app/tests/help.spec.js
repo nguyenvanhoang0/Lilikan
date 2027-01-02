@@ -1,3 +1,4 @@
+// nhóm: settings-general, toolset
 // Trợ giúp, Thư viện chức năng và các câu của phiếu P-F70 trên bộ lệnh mẫu.
 import { expect, test } from "@playwright/test";
 import { clipboardText } from "./support/clipboard.js";
@@ -29,7 +30,7 @@ test("the guide names no missing feature and says when backups run (case 5)", as
 
 for (const [id, name, address] of [
   ["backup_place", "Mở Kho và sao lưu", null],
-  ["recover_text", "Mở Lưu trữ", "#/p/archive"],
+  ["recover_text", "Mở Lưu trữ", "#/library?tab=archive"],
   ["other_machine", "Mở Kho và sao lưu", null],
   ["more_tools", "Xem công cụ", "#/p/feature-library"],
   ["your_data", "Xem Kho và sao lưu", null],
@@ -145,7 +146,7 @@ test("the feature library finds with or without accents and opens each place (ca
   );
   await search.fill("");
   for (const [id, name, address] of [
-    ["archive", "Mở Lưu trữ", /^#\/p\/archive$/],
+    ["archive", "Mở Lưu trữ", /^#\/library\?tab=archive$/],
     ["review", "Mở Cần xử lý", /^#\/story\/.+\?tab=review-queue$/],
     ["backup", "Mở Kho và sao lưu", /^#\/settings\/data$/],
     ["library", "Mở Thư viện", /^#\/library$/],
@@ -310,16 +311,20 @@ test("a tool that is off says so and leads to its switch (case 11)", async ({
 });
 
 for (const width of [1100, 1440])
-  test(`Help and the feature library fit at ${width} px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    for (const path of ["settings/help", "p/feature-library"]) {
-      await page.goto(`/#/${path}`);
-      await expect(
-        page.getByRole("heading", { level: 1 }).first(),
-      ).toBeVisible();
-      expect(await pageWidth(page)).toBe(width);
-    }
-  });
+  test(
+    `Help and the feature library fit at ${width} px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      for (const path of ["settings/help", "p/feature-library"]) {
+        await page.goto(`/#/${path}`);
+        await expect(
+          page.getByRole("heading", { level: 1 }).first(),
+        ).toBeVisible();
+        expect(await pageWidth(page)).toBe(width);
+      }
+    },
+  );
 
 test("the search page and the empty Timeline tab say what they cover (cases 9, 10)", async ({
   page,

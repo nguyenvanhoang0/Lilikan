@@ -1,15 +1,19 @@
 {
   "restored": [
     {
+      "chapter_count": null,
       "copy_of": null,
       "folder_exists": true,
       "is_current": true,
+      "last_modified_utc_ms": null,
       "last_opened_utc_ms": 0,
       "last_written_utc_ms": null,
       "primary_folder": null,
-      "vault_folder": "main"
+      "vault_folder": "main",
+      "workspace": null
     },
     {
+      "chapter_count": null,
       "copy_of": {
         "backup_utc_ms": 0,
         "source_folder": "main",
@@ -17,23 +21,29 @@
       },
       "folder_exists": true,
       "is_current": false,
+      "last_modified_utc_ms": null,
       "last_opened_utc_ms": null,
       "last_written_utc_ms": null,
       "primary_folder": "main",
-      "vault_folder": "copy"
+      "vault_folder": "copy",
+      "workspace": null
     }
   ],
   "returned": [
     {
+      "chapter_count": null,
       "copy_of": null,
       "folder_exists": true,
       "is_current": true,
+      "last_modified_utc_ms": null,
       "last_opened_utc_ms": 0,
       "last_written_utc_ms": null,
       "primary_folder": null,
-      "vault_folder": "main"
+      "vault_folder": "main",
+      "workspace": null
     },
     {
+      "chapter_count": null,
       "copy_of": {
         "backup_utc_ms": 0,
         "source_folder": "main",
@@ -41,14 +51,17 @@
       },
       "folder_exists": true,
       "is_current": false,
+      "last_modified_utc_ms": null,
       "last_opened_utc_ms": 0,
       "last_written_utc_ms": 0,
       "primary_folder": "main",
-      "vault_folder": "copy"
+      "vault_folder": "copy",
+      "workspace": null
     }
   ],
   "written": [
     {
+      "chapter_count": null,
       "copy_of": {
         "backup_utc_ms": 0,
         "source_folder": "main",
@@ -56,19 +69,24 @@
       },
       "folder_exists": true,
       "is_current": true,
+      "last_modified_utc_ms": null,
       "last_opened_utc_ms": 0,
       "last_written_utc_ms": 0,
       "primary_folder": "main",
-      "vault_folder": "copy"
+      "vault_folder": "copy",
+      "workspace": null
     },
     {
+      "chapter_count": null,
       "copy_of": null,
       "folder_exists": true,
       "is_current": false,
+      "last_modified_utc_ms": null,
       "last_opened_utc_ms": 0,
       "last_written_utc_ms": null,
       "primary_folder": null,
-      "vault_folder": "main"
+      "vault_folder": "main",
+      "workspace": null
     }
   ]
 }

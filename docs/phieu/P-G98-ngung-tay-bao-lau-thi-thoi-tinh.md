@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Hành trình viết: số phút viết, mục tiêu theo phút.
 - **Bản sửa của** Không có. Chủ dự án chốt 1/1 20:08, câu 55 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). [đối chiếu mục đích 1/1 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0914-muc-tieu-hanh-trinh.md), MD-346. TL sửa 1/1 theo mô phỏng [#1893](https://github.com/nguyenvanhoang0/Lilikan/pull/1893). TL sửa 1/1 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2030.md). TL sửa 2/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0930.md). [kiểm định mã nguồn 2/1 9:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/0948.md), mục 1. [đối chiếu mục đích 2/1 11:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/1117-muc-tieu-hanh-trinh.md), MD-424; câu cho TL ở báo cáo duyệt [#1923](https://github.com/nguyenvanhoang0/Lilikan/pull/1923).
 
-- **Làn** D · **Bước** Đợt 5 (trước beta) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Hợp đồng, UI/UX · **Mô phỏng** #1893 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 5 (trước beta) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Hợp đồng, UI/UX · **Mô phỏng** #1893 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-F51](P-F51-muc-tieu-theo-ky.md) đã gộp #1714); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -13,13 +13,13 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 20–60 | 20–60 | 181 |
-| 2 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 330–345 | 330–345 | 59 |
-| 3 | `src-tauri/src/tests/activity.rs` | dòng 88–135 | 88–135 | 141 |
-| 4 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 74–92 | 74–92 | 459 |
-| 5 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 441–469 | 441–469 | 103 |
-| 6 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 205–221 | 205–221 | 92 |
-| 7 | `src-tauri/src/journal.rs` | dòng 265–280 | 265–280 | 87 |
+| 1 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 20–60 | 20–60 | 223 |
+| 2 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 330–345 | 330–345 | 55 |
+| 3 | `src-tauri/src/tests/activity.rs` | dòng 88–135 | 88–135 | 138 |
+| 4 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 74–92 | 74–92 | 473 |
+| 5 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 441–469 | 441–469 | 102 |
+| 6 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 205–221 | 205–221 | 77 |
+| 7 | `src-tauri/src/journal.rs` | dòng 265–280 | 265–280 | 65 |
 
 ## Mục tiêu
 
@@ -73,13 +73,13 @@ Sửa bài kiểu đọc hai phút, sửa mười giây, ngồi hai giờ: Hành
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa.
+- [x] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
 
@@ -89,4 +89,33 @@ Sửa bài kiểu đọc hai phút, sửa mười giây, ngồi hai giờ: Hành
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 7/7, và báo cáo mô phỏng #1893. PR #1991.
+
+**Cách làm**
+
+- `Observation` có thêm `active_gap_ms`. Bộ ghi so cặp theo ngưỡng của lượt gõ sau.
+- Đổi số gửi `Signal::ActiveGapChanged`. Luồng nhật ký nhớ từng mốc đổi và tra ngưỡng theo lúc gõ thật, nên dấu tới muộn vẫn theo số cũ, kể cả khi lượt sao lưu đã xả cửa sổ.
+- Khoảng 1 đến 10 kiểm ở `matches_local_setting`; lệnh đặt và lượt chép thiết lập máy cùng dùng.
+- `workspace/local-setting.ts`: đọc, ghi có hạn chờ cho hai màn Cài đặt. `workspace/active-gap.svelte.ts`: số phút dùng chung, hai câu ở ca 2b đổi ngay.
+- Ca 9b: mục tiêu theo phút gọi thẳng `output_minutes` của Sản lượng, bỏ câu truy vấn riêng.
+- Không rõ kết quả mà đọc lại thấy kho đã mang đúng giá trị vừa chọn thì coi là đã lưu, không báo.
+
+**Đổi kỳ vọng ở bộ thử cũ** (ngưỡng 1 phút thành 3 phút): `monotonic_time_controls_active_and_typing_thresholds`, `c17_day_without_an_active_pair_has_a_measured_zero`, `only_close_edits_of_the_same_profile_are_measured`, `c17_clean_session_measures_zero_for_edits_181_seconds_apart` (tên cũ có 61), `an_open_session_reads_the_same_once_it_is_closed` (ca 9b), câu ở `period-goal.spec.js`, `sample-goals.test.js`.
+
+**Ngoài Phạm vi sửa**
+
+- `m08_journey/goal_progress.rs`, `output.rs`: ca 9b.
+- `app/src/lib/editor/word-count.test.js`: ca này buộc bảng đếm tiếng bằng `rule_version` của nhật ký. Luật đếm không đổi, nên ca tra bảng «bản nhật ký → bản luật đếm»; bản mới chưa khai thì đỏ.
+- `app/src/lib/samples/workspace.json`: phiên mẫu theo bản 2.
+
+**Ca 9c chưa xong phần của P-C44.** Trên `main`, phút của bản thảo độc lập vẫn còn sau khi dọn chi tiết (ca hồi quy `draft_minutes_stay_after_the_detail_is_pruned`). Chỗ để trống phút nằm ở `DraftTime::follows_doc` của #1923, chưa gộp. Sau khi gộp: bài có hàng ở `act_session_day_scope_totals` thì theo bài, chỉ phiên cũ chưa tách mới `drafts_untimed`.
+
+**Câu hỏi cho TL**
+
+1. Ca 6b lúc mở tab: chưa ghi gì nên báo câu `op.timeout` sẵn có, không nói «chưa rõ đã lưu chưa». Câu đó chỉ dùng khi ghi. Được không?
+2. Ô số mờ theo công tắc Thư viện. Chỉ tắt riêng một Truyện thì ô vẫn đổi được, vì số dùng chung cả máy.
+3. Ca 9c: làm trong PR này sau khi #1923 gộp, hay để phiếu sau?
+
+**Chỗ lệch bản sao:** bản sao chưa vẽ ô này; dựng theo chữ của phiếu. Phần hình ở `docs/phat-trien/no-hinh/P-G98.md`.
+
+**Người kiểm còn lại:** thử trên Windows với kho thật.

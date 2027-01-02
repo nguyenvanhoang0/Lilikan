@@ -9,6 +9,7 @@ import type { VolumeId } from "../lib/types/gen/VolumeId";
 import {
   findFeatureView,
   loadSampleViews,
+  realFeatureViews,
   previewsAvailable,
   sampleViewsReady,
   storyTabViews,
@@ -16,7 +17,8 @@ import {
 import type { SavedOpening } from "./doc-pane";
 
 export type Route =
-  | { page: "library" }
+  // `params`: tham số của tab mở bằng địa chỉ, gồm cả `tab` là ID màn (phiếu P-F97). Thiếu thì Thư viện tự chọn tab.
+  | { page: "library"; params?: URLSearchParams }
   | { page: "search" }
   // `group`: nhóm mở sẵn; thiếu thì giữ nhóm đang chọn.
   | { page: "settings"; group?: SettingsGroup }
@@ -75,8 +77,10 @@ export function parseRoute(hash: string): Route {
     const place = parseRoute(path.slice(0, mark));
     const query = new URLSearchParams(path.slice(mark + 1));
     if (place.page === "studio") return withSaved(place.target, query);
-    if (place.page !== "story") return { page: "not_found" };
     const tab = query.get("tab");
+    if (place.page === "library")
+      return isLibraryTab(tab) ? { ...place, params: query } : place;
+    if (place.page !== "story") return { page: "not_found" };
     return isStoryTab(tab) ? { ...place, tab } : place;
   }
 
@@ -125,12 +129,23 @@ function isStoryTab(id: string | null): id is string {
   return storyTabViews().some((view) => view.id === id);
 }
 
+function isLibraryTab(id: string | null): boolean {
+  return realFeatureViews("library").some((view) => view.id === id);
+}
+
+// Tab của Thư viện không có trang riêng: mọi lối mở, kể cả địa chỉ cũ `#/p/<id>`, tới Thư viện ở đúng tab.
+const libraryTab = (id: string, params = new URLSearchParams()): Route => ({
+  page: "library",
+  params: new URLSearchParams([["tab", id], ...params]),
+});
+
 // `<id>?<tham số>`. Id chỉ gồm a–z, 0–9, gạch nối nên không cần giải mã; id lạ thì như trang không tồn tại.
 function parseFeature(address: string): Route {
   const mark = address.indexOf("?");
   const id = mark < 0 ? address : address.slice(0, mark);
   if (findFeatureView(id) === undefined) return { page: "not_found" };
   const params = new URLSearchParams(mark < 0 ? "" : address.slice(mark + 1));
+  if (isLibraryTab(id)) return libraryTab(id, params);
   if (!isStoryTab(id)) return { page: "feature", id, params };
   // Màn đã thành tab của trang Truyện.
   const storyId = params.get("story") as StoryId | null;
@@ -152,6 +167,23 @@ export function replaceRoute(route: Route, trail?: readonly Route[]): void {
   history.replaceState(state, "", routeHref(route));
 }
 
+// Mục lịch sử đang đứng.
+export const historyKey = (): string | null =>
+  navigation.currentEntry?.key ?? null;
+
+// Đưa lịch sử về mục `key` khi tác giả chọn ở lại màn của mục đó (phiếu P-F95, ca 3). Viết đè địa chỉ cũ lên mục đích
+// thì lịch sử có hai mục cùng màn, và lượt Lùi kế tiếp không đi đâu. `false`: mục đó không còn.
+export async function returnTo(key: string | null): Promise<boolean> {
+  if (key === null || !navigation.entries().some((entry) => entry.key === key))
+    return false;
+  try {
+    await navigation.traverseTo(key).committed;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function savedTrail(): Route[] | null {
   const state = history.state as { trail?: unknown } | null;
   return Array.isArray(state?.trail)
@@ -162,6 +194,9 @@ export function savedTrail(): Route[] | null {
 export function routeHref(route: Route): string {
   switch (route.page) {
     case "library":
+      return route.params
+        ? `#/library?${route.params.toString()}`
+        : "#/library";
     case "not_found":
       return "#/library";
     case "search":
@@ -175,6 +210,8 @@ export function routeHref(route: Route): string {
     case "studio":
       return `#/studio/${encodeURIComponent(route.target.context_id)}/${encodeURIComponent(route.target.doc_id)}`;
     case "feature": {
+      if (isLibraryTab(route.id))
+        return routeHref(libraryTab(route.id, route.params));
       const query = route.params.toString();
       return `#/${FEATURE_PATH}/${route.id}${query === "" ? "" : `?${query}`}`;
     }

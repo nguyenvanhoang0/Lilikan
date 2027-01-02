@@ -13,6 +13,8 @@ use crate::{
 mod arc;
 mod chapter_scenes;
 pub mod commands;
+mod draft_references;
+pub use draft_references::TimelineReferences;
 mod exchange;
 pub use exchange::TimelineCodec;
 pub mod parts;
@@ -20,6 +22,7 @@ mod reader;
 pub use reader::TimelineReadProvider;
 mod scene;
 mod scene_change;
+mod scene_moves;
 mod timeline;
 mod view;
 
@@ -38,6 +41,7 @@ pub use scene::{
     restore_scene_with_hooks, update_scene,
 };
 pub use scene_change::with_scene_hooks;
+pub use scene_moves::{SceneMove, move_scenes_with_hooks};
 pub use timeline::{
     SceneType, Timeline, TimelineKey, TimelineKind, create_timeline, list_timelines,
     rename_timeline, update_scene_type,

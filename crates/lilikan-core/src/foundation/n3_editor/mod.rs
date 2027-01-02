@@ -15,9 +15,11 @@ use uuid::Uuid;
 pub mod anchor;
 pub(crate) mod body;
 mod check_dismissals;
+mod copy;
 mod empty_drafts;
 mod history;
 mod language;
+pub mod prose;
 pub(super) mod rebuild_rows;
 mod relocation;
 mod rename;
@@ -31,10 +33,11 @@ pub use check_dismissals::{
     EdCheckDismissalListReq, EdCheckDismissalListRes, EdCheckDismissalRemoveReq,
     EdCheckDismissalRemoveRes,
 };
+pub(super) use copy::{create_copied_doc, has_marks, read_copy_source};
 pub use empty_drafts::is_empty_body_doc;
 pub(super) use empty_drafts::is_empty_doc;
 pub use language::{EdDocLanguageSetReq, EdDocLanguageSetRes, LanguageConflict};
-pub(super) use relocation::{has_rescue_buffer, move_doc_rows};
+pub(super) use relocation::{busy_reasons, has_rescue_buffer, move_doc_rows};
 pub use rename::*;
 pub use resume::{
     EdResumeGetReq, EdResumeGetRes, EdResumeSetReq, EdResumeSetRes, LostArchiveItem, RecentDoc,
@@ -635,6 +638,21 @@ pub(super) fn record_content_write(
     Ok(())
 }
 
+/// Doc còn nội dung và đúng loại. Loại khác, Doc thiếu hoặc đã xóa vĩnh viễn trả `notfound.object`.
+fn require_doc_kind(conn: &Connection, doc_id: DocId, kind: &str) -> Result<(), AppError> {
+    let valid: bool = conn
+        .prepare_cached(
+            "SELECT EXISTS (SELECT 1 FROM docs d JOIN objects o ON o.object_id = d.doc_id
+             WHERE d.doc_id = ?1 AND d.doc_kind = ?2 AND o.presence = 'present'
+               AND o.lifecycle <> 'purged_stub')",
+        )?
+        .query_row(params![doc_id.to_bytes(), kind], |row| row.get(0))?;
+    if !valid {
+        return Err(AppError::new("notfound.object"));
+    }
+    Ok(())
+}
+
 /// Tạo Doc trắng và ghi `doc.created` trong giao dịch của bên gọi.
 /// Lỗi `notfound.*` báo ngữ cảnh không dùng được, `conflict.state` báo dùng lại mã thao tác sai đích.
 /// Bên gọi quyết định commit hay rollback cả Doc và thay đổi đi cùng.
@@ -821,7 +839,8 @@ fn create_new_doc(
         "type": "doc",
         "content": [{"type": "paragraph", "attrs": {"id": Uuid::new_v4()}}],
     });
-    let revision = n4_versions::initialize(tx, req.context_id, doc_id, scope_id, blank, now)?;
+    let revision =
+        n4_versions::initialize(tx, req.context_id, doc_id, scope_id, blank, false, now)?;
     publish_doc_created(tx, &revision, scope_id, req.op_id, now)?;
     Ok(EdDocCreateRes {
         doc_id,

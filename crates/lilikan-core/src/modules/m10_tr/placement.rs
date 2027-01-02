@@ -70,7 +70,7 @@ pub(super) fn return_to_drafts(
     settle(tx, op_id, context_id, followers, now).map(drop)
 }
 
-fn settle(
+pub(super) fn settle(
     tx: &Transaction<'_>,
     op_id: OpId,
     context_id: ContextId,

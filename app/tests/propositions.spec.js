@@ -1,3 +1,4 @@
+// nhóm: propositions
 import { expect, test } from "@playwright/test";
 import { pageTop } from "./support/page-scroll.js";
 
@@ -1328,51 +1329,55 @@ test.describe("situations", () => {
 
 test.describe("geometry", () => {
   for (const width of [1440, 1100]) {
-    test(`fits ${width} px with targets of 24 px or more`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 });
-      const measure = async () => {
-        const result = await page.evaluate(() => ({
-          wide:
-            document.querySelector("[data-scroll-pane]").scrollWidth -
-            document.querySelector("[data-scroll-pane]").clientWidth,
-          small: [
-            ...document.querySelectorAll(
-              "[data-propositions] button, dialog[open] button, dialog[open] input[type=text]",
-            ),
-          ]
-            .map((item) => [item, item.getBoundingClientRect()])
-            .filter(([, { width, height }]) => width > 0 && height > 0)
-            .filter(([, { width, height }]) => width < 24 || height < 24)
-            .map(([item]) => item.ariaLabel || item.textContent.trim()),
-        }));
-        expect(result).toEqual({ wide: 0, small: [] });
-      };
-      await open(page);
-      await measure();
-      await button(screen(page), "Thêm mệnh đề").click();
-      await measure();
-      const overflow = await dialog(page).evaluate((node) =>
-        [node, ...node.querySelectorAll(".body, .form")].some(
-          ({ scrollWidth, clientWidth }) => scrollWidth > clientWidth,
-        ),
-      );
-      expect(overflow).toBe(false);
-      await pick(page, "Gắn hồ sơ", ["Lan"]);
-      await questionBox(page).fill("Ai?");
-      await choose(page, dialog(page), "Mẫu câu hỏi", "thật ra là ai");
-      await measure();
-      await page.keyboard.press("Escape");
-      for (const id of ["watering", "football", "sapling"]) {
-        await openClosing(page, id);
+    test(
+      `fits ${width} px with targets of 24 px or more`,
+      { tag: width === 1100 ? [] : "@lap" },
+      async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        const measure = async () => {
+          const result = await page.evaluate(() => ({
+            wide:
+              document.querySelector("[data-scroll-pane]").scrollWidth -
+              document.querySelector("[data-scroll-pane]").clientWidth,
+            small: [
+              ...document.querySelectorAll(
+                "[data-propositions] button, dialog[open] button, dialog[open] input[type=text]",
+              ),
+            ]
+              .map((item) => [item, item.getBoundingClientRect()])
+              .filter(([, { width, height }]) => width > 0 && height > 0)
+              .filter(([, { width, height }]) => width < 24 || height < 24)
+              .map(([item]) => item.ariaLabel || item.textContent.trim()),
+          }));
+          expect(result).toEqual({ wide: 0, small: [] });
+        };
+        await open(page);
         await measure();
-      }
-      await open(page);
-      await questions(page).first().click();
-      await measure();
-      await detail(page).getByRole("radio", { name: "Gọn" }).check();
-      await addPrefilledTurn(page);
-      await measure();
-    });
+        await button(screen(page), "Thêm mệnh đề").click();
+        await measure();
+        const overflow = await dialog(page).evaluate((node) =>
+          [node, ...node.querySelectorAll(".body, .form")].some(
+            ({ scrollWidth, clientWidth }) => scrollWidth > clientWidth,
+          ),
+        );
+        expect(overflow).toBe(false);
+        await pick(page, "Gắn hồ sơ", ["Lan"]);
+        await questionBox(page).fill("Ai?");
+        await choose(page, dialog(page), "Mẫu câu hỏi", "thật ra là ai");
+        await measure();
+        await page.keyboard.press("Escape");
+        for (const id of ["watering", "football", "sapling"]) {
+          await openClosing(page, id);
+          await measure();
+        }
+        await open(page);
+        await questions(page).first().click();
+        await measure();
+        await detail(page).getByRole("radio", { name: "Gọn" }).check();
+        await addPrefilledTurn(page);
+        await measure();
+      },
+    );
   }
 
   test("no-turn letter sample keeps its own people", async ({ page }) => {

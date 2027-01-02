@@ -1,3 +1,4 @@
+// nhóm: ideas
 import { expect, test } from "@playwright/test";
 
 const body = "Hạnh giấu lá thư trong mái chèo";
@@ -220,17 +221,21 @@ for (const [from, to, readOnly] of [
     await expectCapture(to);
   });
 for (const width of [840, 1280])
-  test("detail stays beside the list at " + width, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await start(page);
-    await capture(page);
-    const main = await page.locator("[data-ideas-main]").boundingBox();
-    const aside = await detail(page).boundingBox();
-    expect(aside.width).toBe(360);
-    expect(main.x + main.width).toBeLessThanOrEqual(aside.x + 1);
-    expect(aside.x + aside.width).toBeLessThanOrEqual(width);
-    expect(Math.abs(main.y - aside.y)).toBeLessThan(2);
-  });
+  test(
+    "detail stays beside the list at " + width,
+    { tag: width === 840 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await start(page);
+      await capture(page);
+      const main = await page.locator("[data-ideas-main]").boundingBox();
+      const aside = await detail(page).boundingBox();
+      expect(aside.width).toBe(360);
+      expect(main.x + main.width).toBeLessThanOrEqual(aside.x + 1);
+      expect(aside.x + aside.width).toBeLessThanOrEqual(width);
+      expect(Math.abs(main.y - aside.y)).toBeLessThan(2);
+    },
+  );
 
 test("captures in the selected story and sets review state", async ({
   page,
@@ -455,7 +460,12 @@ test("undo waits for archive refresh and ignores unrelated draft errors", async 
   await start(page);
   await capture(page);
   await capture(page, "Ý khác");
-  await fault(page, { command: "ideaList", hold: true });
+  // Không giữ lượt đếm cho số trên tab của Thư viện, chỉ giữ lượt đọc danh sách.
+  await fault(page, {
+    command: "ideaList",
+    match: { limit: 24 },
+    hold: true,
+  });
   await button(detail(page), "Lưu trữ").click();
   await expect
     .poll(() => page.evaluate(() => window.lilikanSample.held.length))
@@ -479,9 +489,7 @@ test("failed archive does not lock a different idea", async ({ page }) => {
   await capture(page, "Ý khác");
   await fault(page, { command: "ideaArchive", code: "module.off" });
   await button(detail(page), "Lưu trữ").click();
-  await expect(
-    page.locator("[data-ideas-main]").getByRole("alert"),
-  ).toBeVisible();
+  await expect(detail(page).getByRole("alert")).toBeVisible();
   await button(
     page.locator("[data-idea-id]").filter({ hasText: body }),
     "Mở ý",
@@ -528,7 +536,11 @@ test("filter supersedes failed cursor and autosave preserves expanded list", asy
 });
 test("A26 empty actions, reset and short use label", async ({ page }) => {
   await start(page);
-  await expect(button(page, "Ghi ý")).toHaveCount(2);
+  // Trống lần đầu: một nút, không bộ lọc (A1.1 §6; P-F45, hàng 7).
+  await expect(button(page, "Ghi ý")).toHaveCount(1);
+  await expect(
+    page.locator("[data-ideas-main]").getByRole("combobox"),
+  ).toHaveCount(0);
   await capture(page);
   await page.locator("[data-search] input").fill("Không khớp");
   await button(page, "Bỏ lọc").click();

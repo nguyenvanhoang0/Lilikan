@@ -21,7 +21,7 @@ use lilikan_core::{
                 CfgLocalSetReq, CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, Selection,
                 cfg_local_set, cfg_module_set,
             },
-            session_recorder::{Observation, RecordingScope},
+            session_recorder::{DEFAULT_ACTIVE_GAP_MS, Observation, RecordingScope},
         },
     },
 };
@@ -640,6 +640,7 @@ impl Pace for Schedule {
             tz_offset_min,
             monotonic_ms: at,
             recording_enabled,
+            active_gap_ms: DEFAULT_ACTIVE_GAP_MS,
         })
     }
 }
@@ -652,6 +653,7 @@ fn at(clock: fn(i64) -> (i64, i32), ms: i64) -> Observation {
         tz_offset_min,
         monotonic_ms: ms,
         recording_enabled: true,
+        active_gap_ms: DEFAULT_ACTIVE_GAP_MS,
     }
 }
 

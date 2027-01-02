@@ -9,22 +9,22 @@
 
 ## Mục lục đọc
 
-**13 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K27`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 3.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K27`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 48–175 | 48–175 | 366 |
-| 2 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 275–345 | 275–345 | 243 |
+| 1 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 48–175 | 48–175 | 353 |
+| 2 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 275–345 | 275–345 | 268 |
 | 3 | `crates/lilikan-core/src/modules/m04_tl/view.rs` | dòng 25–207 | 25–207 | 763 |
 | 4 | `crates/lilikan-core/src/modules/m04_tl/exchange/wire.rs` | dòng 70–135 | 70–135 | 141 |
-| 5 | `app/src/lib/features/timeline/ScenePlaceDialog.svelte` | dòng 1–84 | 1–84 | 224 |
-| 6 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 228–247 | 228–247 | 73 |
-| 7 | `crates/lilikan-core/src/modules/m04_tl/volume_lifecycle.rs` | dòng 45–134 | 45–134 | 306 |
+| 5 | `app/src/lib/features/timeline/ScenePlaceDialog.svelte` | dòng 1–84 | 1–84 | 341 |
+| 6 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 228–247 | 228–247 | 76 |
+| 7 | `crates/lilikan-core/src/modules/m04_tl/volume_lifecycle.rs` | dòng 45–134 | 45–134 | 308 |
 | 8 | `crates/lilikan-core/src/modules/m04_tl/parts.rs` | dòng 199–263 | 199–263 | 201 |
 | 9 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 395–422 | 395–422 | 73 |
-| 10 | `app/src/lib/features/timeline/live.ts` | dòng 112–181 | 112–181 | 251 |
-| 11 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 519–560 | 519–560 | 172 |
-| 12 | `crates/lilikan-core/src/modules/m04_tl/commands/narrative_list.rs` | dòng 172–241 | 172–241 | 212 |
+| 10 | `app/src/lib/features/timeline/live.ts` | dòng 112–181 | 112–181 | 268 |
+| 11 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 519–560 | 519–560 | 118 |
+| 12 | `crates/lilikan-core/src/modules/m04_tl/commands/narrative_list.rs` | dòng 172–241 | 172–241 | 213 |
 | 13 | `crates/lilikan-core/src/modules/m04_tl/chapter_scenes.rs` | dòng 239–258 | 239–258 | 62 |
 
 ## Mục tiêu

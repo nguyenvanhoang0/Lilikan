@@ -7,7 +7,7 @@ use super::*;
 
 impl Desk {
     /// Đếm sự kiện từ lúc gọi.
-    fn changes(&self) -> Arc<AtomicUsize> {
+    pub(super) fn changes(&self) -> Arc<AtomicUsize> {
         let count = Arc::new(AtomicUsize::new(0));
         let seen = count.clone();
         self.app
@@ -325,4 +325,120 @@ fn a_library_failure_has_no_title_and_is_announced() {
     assert_eq!(failure["scope"]["kind"], "library");
     assert_eq!(failure["title"], "");
     assert_eq!(failure["error"]["code"], "io.disk_full");
+}
+
+// P-G59 ca 10: tạo bù 3 Truyện mà chỉ một Truyện có chữ mới thì chỉ Truyện đó và Toàn Thư viện báo.
+#[test]
+fn a_scope_without_anything_new_is_not_announced() {
+    let (root, destination) = root_with_backup();
+    let desk = Desk::open(root.path(), "vault");
+    desk.choose(&destination);
+    let chapters = [desk.chapter(), desk.chapter(), desk.chapter()];
+    for chapter in &chapters {
+        desk.save(&chapter.target, "Chữ", "session_end");
+    }
+    let changes = desk.changes();
+    desk.leave();
+    assert_eq!(changes.swap(0, Ordering::AcqRel), 4);
+
+    desk.save(&chapters[1].target, "Thêm chữ", "session_end");
+    desk.report("opened");
+    desk.wait_idle();
+    assert_eq!(changes.swap(0, Ordering::AcqRel), 1);
+    // Các Truyện kia đã được so, không phải bị bỏ qua.
+    for chapter in &chapters {
+        assert_eq!(desk.list_story(&chapter.story)["state"], "up_to_date");
+    }
+    desk.leave();
+    assert_eq!(changes.load(Ordering::Acquire), 0);
+}
+
+// P-G59 ca 10, 10b: cùng một lỗi lặp lại thì không báo lần hai. Lượt sau dùng lại bản cũ vẫn báo, để dòng lỗi
+// mất ngay.
+#[test]
+fn a_failure_is_announced_when_it_appears_and_when_it_goes() {
+    let (root, destination) = root_with_backup();
+    let desk = Desk::open(root.path(), "vault");
+    desk.choose(&destination);
+    let chapter = desk.chapter();
+    desk.save(&chapter.target, "Chữ", "session_end");
+    desk.leave();
+    let scope = PackageScope::Story(id(&chapter.story));
+    desk.record_error(scope, &destination, "io.disk_full");
+    assert_eq!(desk.list_story(&chapter.story)["state"], "failed");
+
+    let changes = desk.changes();
+    let before = desk.list_story(&chapter.story)["generations"].clone();
+    let session = desk.state().session().unwrap();
+    session
+        .automatic
+        .note_session_end(serde_json::from_value(chapter.target.clone()).unwrap());
+    desk.leave();
+    let listed = desk.list_story(&chapter.story);
+    assert_eq!(listed["generations"], before);
+    assert_eq!(listed["failure"], Value::Null);
+    assert_eq!(changes.load(Ordering::Acquire), 1);
+
+    let settle = |code: &'static str| {
+        let result: Result<(), _> = Err(AppError::new(code));
+        let automatic = &session.automatic;
+        automatic.settle(scope, destination.to_str().unwrap(), &result)
+    };
+    assert!(settle("io.disk_full"));
+    assert!(!settle("io.disk_full"));
+    assert!(settle("io.permission"));
+}
+
+// P-G59 ca 1, 3: danh sách nêu riêng bản cũ không dùng được, không để lẫn vào `generations`.
+#[test]
+fn the_listing_names_an_old_package_that_cannot_be_used() {
+    let (root, destination) = root_with_backup();
+    let desk = Desk::open(root.path(), "vault");
+    desk.choose(&destination);
+    let chapter = desk.chapter();
+    let scope = story_scope(&chapter.story);
+    for text in ["Một", "Hai"] {
+        desk.save(&chapter.target, text, "auto");
+        assert_eq!(desk.back_up(&scope)["phase"], "done");
+    }
+    let listed = desk.list_story(&chapter.story);
+    let old = &listed["generations"][0];
+    assert_eq!(old["checked"], true);
+    let folder = Path::new(old["directory"].as_str().unwrap());
+    fs::write(folder.join("package").join("manifest.json"), "{}").unwrap();
+
+    let damaged = desk.list_story(&chapter.story);
+    assert_eq!(damaged["generations"], json!([listed["generations"][1]]));
+    assert_eq!(
+        damaged["unreadable"],
+        json!([{"number": 1, "published_utc_ms": old["published_utc_ms"], "reason": "invalid"}])
+    );
+    assert_eq!(desk.list_library()["unreadable"], json!([]));
+}
+
+// P-G59 ca 11: gói hỏng nội dung sau lần kiểm cuối vẫn có trong danh sách, vì danh sách chỉ đọc kê khai. Phục hồi
+// từ gói đó vẫn kiểm đủ trước, nên từ chối và không để lại kho nào.
+#[test]
+fn restoring_still_checks_a_package_the_listing_did_not() {
+    let (root, destination) = root_with_backup();
+    let desk = Desk::open(root.path(), "vault");
+    desk.choose(&destination);
+    desk.chapter();
+    assert_eq!(desk.back_up(&json!({"kind": "library"}))["phase"], "done");
+    let listed = desk.list_library();
+    let package =
+        Path::new(listed["generations"][0]["directory"].as_str().unwrap()).join("package");
+    let manifest: Value =
+        serde_json::from_slice(&fs::read(package.join("manifest.json")).unwrap()).unwrap();
+    let records = manifest["files"][0]["path"].as_str().unwrap();
+    fs::write(package.join(records), "{}\n").unwrap();
+    assert_eq!(desk.list_library()["generations"], listed["generations"]);
+
+    let target = root.path().join("phục hồi");
+    let directory = &listed["generations"][0]["directory"];
+    let failed =
+        crate::tests::vault_discovery::restore(&desk.app, Uuid::new_v4(), directory, &target);
+    assert_eq!(failed["phase"], "failed", "{failed}");
+    assert_eq!(failed["error"]["code"], "io.unreadable");
+    assert!(!target.exists());
 }

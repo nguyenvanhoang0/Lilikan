@@ -1,0 +1,15 @@
+{
+  "later": { "stories": 2, "library_items": 0 },
+  "left_out": { "merged": [], "skipped": [] },
+  "taken": {
+    "merged": [
+      { "scope": "story", "title": "Mùa gió chướng", "fell_back": false },
+      { "scope": "story", "title": "Bến cũ", "fell_back": false }
+    ],
+    "skipped": []
+  },
+  "damaged": {
+    "merged": [{ "scope": "story", "title": "Mùa gió chướng", "fell_back": true }],
+    "skipped": [{ "scope": "story", "title": "Bến cũ", "error_code": "io.unreadable" }]
+  }
+}

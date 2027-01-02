@@ -10,7 +10,7 @@ use serde::Deserialize;
 
 use crate::common::{
     error::AppError,
-    id::{ContextId, DocId},
+    id::{ChapterId, ContextId, DocId},
 };
 
 #[derive(Deserialize)]
@@ -118,4 +118,37 @@ pub(crate) fn module_references(
         }
     }
     Ok(modules)
+}
+
+/// Phần `part` còn dòng nào gắn theo chính Chương này không, kể cả khi mô-đun đang tắt. Đọc khai báo khóa
+/// ngoại như [`has_module_reference`], nên bảng thêm sau này cũng được tính.
+pub(crate) fn holds_chapter(
+    conn: &Connection,
+    part: &str,
+    chapter: ChapterId,
+) -> Result<bool, AppError> {
+    let ownership = read_ownership()?;
+    let mut keys = conn.prepare(
+        "SELECT DISTINCT s.name,
+                printf('SELECT EXISTS (SELECT 1 FROM \"%w\" WHERE \"%w\" = ?1)', s.name, f.\"from\")
+         FROM sqlite_schema s JOIN pragma_foreign_key_list(s.name) f
+         WHERE s.type = 'table'
+           AND (f.\"table\", f.\"to\") IN (VALUES ('chapters', 'chapter_id'),
+                ('chapter_placements', 'chapter_id'), ('objects', 'object_id'))",
+    )?;
+    let rows = keys.query_map([], |row| {
+        Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+    })?;
+    for row in rows {
+        let (table, sql) = row?;
+        if ownership
+            .workspace
+            .get(&table)
+            .is_some_and(|owner| owner.chu == part)
+            && conn.query_row(&sql, [chapter.to_bytes()], |row| row.get::<_, bool>(0))?
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }

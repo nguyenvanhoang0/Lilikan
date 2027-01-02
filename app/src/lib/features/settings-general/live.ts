@@ -14,7 +14,10 @@ import {
   THEMES,
 } from "../../ui/token/appearance";
 import { applyTheme } from "./theme";
-import { TIMED_OUT, toAppError, withDeadline } from "../../workspace/autosave";
+import {
+  readLocalSetting,
+  sendLocalSetting,
+} from "../../workspace/local-setting";
 import {
   DEFAULT_APPEARANCE,
   FRAME_GAPS,
@@ -142,14 +145,11 @@ export function liveSettings(
   }
   async function read(field: Field) {
     try {
-      const response = await withDeadline(
-        commands.cfgLocalGet({ key: keys[field], target: null }),
-      );
-      if (response !== TIMED_OUT) return response.value;
+      return await readLocalSetting(commands, keys[field]);
     } catch {
       // Không phân biệt giá trị lạ với lỗi bằng null: null là giá trị JSON hợp lệ.
+      return undefined;
     }
-    return undefined;
   }
   async function load() {
     unread.clear();
@@ -184,17 +184,6 @@ export function liveSettings(
     remember();
     return true;
   }
-  // Cầu IPC ánh xạ lỗi vận chuyển sang internal.bug. Lỗi xác định như đầy đĩa
-  // phải trả về ngay cả khi mã lỗi cho phép người dùng thử lại.
-  async function send(request: Parameters<WritingCommands["cfgLocalSet"]>[0]) {
-    try {
-      return (await withDeadline(commands.cfgLocalSet(request))) !== TIMED_OUT;
-    } catch (error) {
-      const { code } = toAppError(error);
-      if (code === "op.timeout" || code === "internal.bug") return false;
-      throw error;
-    }
-  }
   function change(next: AppearanceValues) {
     const changed = fields.filter((field) => next[field] !== current[field]);
     display(next);
@@ -228,8 +217,8 @@ export function liveSettings(
         let uncertain = false;
         try {
           // MHT-06: gửi lại ngay trong hàng với cùng yêu cầu và cùng op_id.
-          uncertain = !(await send(request));
-          if (!uncertain || (await send(request))) {
+          uncertain = !(await sendLocalSetting(commands, request));
+          if (!uncertain || (await sendLocalSetting(commands, request))) {
             // Thành công của lượt cũ vẫn là mốc trả về cho lượt sau.
             saved = { ...saved, [field]: next[field] };
             remember();

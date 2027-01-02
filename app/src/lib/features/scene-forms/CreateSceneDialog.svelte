@@ -1,6 +1,7 @@
 <!-- Hộp «Cảnh mới từ vùng chọn» (phiếu P-B71; A25 mục 2). Loại lấy sẵn theo cảnh trước, đổi được (phiếu
      P-F14). -->
 <script lang="ts">
+  import { untrack } from "svelte";
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
   import TextField from "../../ui/basic/TextField.svelte";
@@ -8,6 +9,7 @@
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { askAboutForm, retyped } from "../../workspace/pending-form.svelte";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
   import { anchorLabel, chapterLabel } from "./labels";
   import { hasText, type ChapterItem, type Passage } from "./scenes";
@@ -43,6 +45,19 @@
     oncancel,
     oncreate,
   }: Props = $props();
+
+  // Tên lấy sẵn lúc mở: chưa sửa thì chưa phải chữ của tác giả.
+  let given = $state(untrack(() => name));
+  $effect(() => {
+    if (open) given = untrack(() => name);
+  });
+
+  askAboutForm({
+    open: () => open,
+    dirty: () => retyped(name, given),
+    sending: () => busy,
+    discard: () => (open = false),
+  });
 
   const ready = $derived(hasText(name));
 

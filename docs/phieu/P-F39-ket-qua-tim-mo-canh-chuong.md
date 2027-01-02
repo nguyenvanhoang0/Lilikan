@@ -4,32 +4,32 @@
 - **Ảnh hưởng đến** Tìm kiếm, Soạn thảo.
 - **Bản sửa của** Không có. Tách 30/12 từ [P-E81](P-E81-tro-lai-dung-cho-dang-viet.md) (Phần 2, từ P-E86 cũ) theo mô phỏng [#1328](https://github.com/nguyenvanhoang0/Lilikan/pull/1328). Thêm mục Nên sửa của P-F10 (duyệt [#1284](https://github.com/nguyenvanhoang0/Lilikan/pull/1284)). TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 3, 4; chờ P-E25 đã gộp. TL sửa 30/12 theo [đối chiếu mục đích 19:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1914-viet-hang-ngay.md). Chủ dự án chốt 30/12 21:05. TL sửa 31/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0530.md). TL sửa 31/12 theo [đối chiếu mục đích 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1210-cai-dat.md), MD-266. TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 20:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/2016-viet-hang-ngay.md), MD-295. TL sửa 31/12 theo mô phỏng [#1686](https://github.com/nguyenvanhoang0/Lilikan/pull/1686). TL sửa 1/1 theo mô phỏng [#1703](https://github.com/nguyenvanhoang0/Lilikan/pull/1703). TL sửa 1/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2330.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0713-tim-kiem.md). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md). TL thêm ca 11d ngày 1/1 theo [đối chiếu mục đích 1/1 21:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/2113-bat-dau-viet.md), MD-381. Chủ dự án chốt 1/1 22:39, câu 60 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 2/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2330.md). TL sửa 2/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0130.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1703 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1703 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-E81](P-E81-tro-lai-dung-cho-dang-viet.md) đã gộp #1410); **Mở khóa** [P-F19](P-F19-trang-ung-dung-thanh-tab.md)
 
 ## Mục lục đọc
 
-**17 mục · khoảng 6.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F39`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
+**17 mục · khoảng 6.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F39`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 477–534 | 477–534 | 305 |
-| 2 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 410–458 | 410–458 | 215 |
-| 3 | `app/src/app/writing-place.svelte.ts` | dòng 1–182 | 1–182 | 904 |
-| 4 | `app/src/lib/editor/FindBar.svelte` | dòng 1–120 | 1–120 | 531 |
-| 5 | `app/src/lib/features/search/SearchPage.svelte` | dòng 75–130 | 75–130 | 245 |
-| 6 | `app/src/app/App.svelte` | dòng 670–720 | 670–720 | 277 |
-| 7 | `app/src/app/App.svelte` | dòng 800–832 | 800–832 | 129 |
-| 8 | `app/src/app/DocPane.svelte` | dòng 362–492 | 362–492 | 509 |
-| 9 | `app/src/app/DocPane.svelte` | dòng 560–628 | 560–628 | 304 |
-| 10 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–75 | 1–75 | 496 |
-| 11 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 600–777 | 600–777 | 874 |
-| 12 | `app/src/app/StudioPage.svelte` | dòng 320–365 | 320–365 | 266 |
-| 13 | `app/src/app/StudioPage.svelte` | dòng 1645–1670 | 1645–1670 | 118 |
-| 14 | `app/src/app/StudioPage.svelte` | dòng 2234–2268 | 2234–2268 | 126 |
-| 15 | `app/src/lib/editor/find-match.ts` | dòng 1–117 | 1–117 | 590 |
-| 16 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 474–499 | 474–499 | 141 |
-| 17 | `app/src/lib/editor/find-replace.ts` | dòng 1–120 | 1–120 | 593 |
+| 1 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 477–534 | 477–534 | 258 |
+| 2 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 410–458 | 410–458 | 202 |
+| 3 | `app/src/app/writing-place.svelte.ts` | dòng 1–182 | 1–182 | 924 |
+| 4 | `app/src/lib/editor/FindBar.svelte` | dòng 1–120 | 1–120 | 518 |
+| 5 | `app/src/lib/features/search/SearchPage.svelte` | dòng 75–130 | 75–130 | 244 |
+| 6 | `app/src/app/App.svelte` | dòng 670–720 | 670–720 | 229 |
+| 7 | `app/src/app/App.svelte` | dòng 800–832 | 800–832 | 168 |
+| 8 | `app/src/app/DocPane.svelte` | dòng 362–492 | 362–492 | 439 |
+| 9 | `app/src/app/DocPane.svelte` | dòng 560–628 | 560–628 | 288 |
+| 10 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–75 | 1–75 | 575 |
+| 11 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 600–777 | 600–777 | 888 |
+| 12 | `app/src/app/StudioPage.svelte` | dòng 320–365 | 320–365 | 284 |
+| 13 | `app/src/app/StudioPage.svelte` | dòng 1645–1670 | 1645–1670 | 115 |
+| 14 | `app/src/app/StudioPage.svelte` | dòng 2234–2268 | 2234–2268 | 194 |
+| 15 | `app/src/lib/editor/find-match.ts` | dòng 1–117 | 1–117 | 606 |
+| 16 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 474–499 | 474–499 | 150 |
+| 17 | `app/src/lib/editor/find-replace.ts` | dòng 1–120 | 1–120 | 618 |
 
 ## Mục tiêu
 
@@ -132,14 +132,14 @@ Một commit riêng. Phạm vi: `app/src/lib/features/search/`, `app/src/app/App
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1 (hàng 4 đến 7), 2, 5, 10 đỏ trước khi sửa; đi hết Mục tiêu chỉ bằng bàn phím.
-- [ ] Hai ca ở `search-b29.spec.js` («opens the resolved revision at its UTF-16 caret», «opens the actual older revision read-only») đổi theo bảng này, kể tên ở Bàn giao; ca khác không đổi kỳ vọng.
+- [x] Mọi ca của Bảng ca; ca 1 (hàng 4 đến 7), 2, 5, 10 đỏ trước khi sửa; đi hết Mục tiêu chỉ bằng bàn phím.
+- [x] Hai ca ở `search-b29.spec.js` («opens the resolved revision at its UTF-16 caret», «opens the actual older revision read-only») đổi theo bảng này, kể tên ở Bàn giao; ca khác không đổi kỳ vọng.
 - [ ] **Người kiểm:** thử trên Windows ở hai cỡ cửa sổ.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -149,4 +149,39 @@ Giữ Hoàn tác qua trang khác ([P-F19](P-F19-trang-ung-dung-thanh-tab.md)).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Đã đọc 17/17.** Đọc thêm vì phải sửa: `saved-layout.ts`, `open-layout.ts` (ca 11d đến 11g), `edit-handover.ts` (khung mốc cũ), `FrameArea.svelte` (nút «Sửa ở đây»), `caret.ts`, `scopes.ts`.
+
+**Trạng thái:** đủ ba phần, đã lấy `main` 2/1. Bảng «ô Bảng ca → bộ thử» và kết quả kiểm ở thân PR.
+
+**Điểm nối:**
+
+- `placeResult` (`studio-tabs/result-place.ts`): bảng «Chọn chỗ», hàm thuần, tính lại cho cùng kết quả. P-F19 dùng lại.
+- `Frame.openedBy` («search», «mention») và `Frame.oldRevision`: chỉ sống trong phiên app. `searchOpenings` ở `App.svelte` theo ID khung.
+- `WritingSpot` (`editor/writing-spot.svelte.ts`): chỗ trước lượt tìm, dùng chung cho hàng 2 và ca 12, 13.
+- `Frame.standsFor`: bài đang viết mà khung đã thay chỗ (Quyết định TL 1/1, ca 11d đến 11h). `rememberReplaced` ghi ở `keepSpace` nên mọi lối mở đều qua; mất khi bài đang xem có lượt lưu bền, không phải ngay phím đầu, để lưu lỗi thì vẫn về đúng bài cũ. Ghi vào bố cục là `stands` của khung; bản app cũ bỏ qua.
+- `Frame.split`: mở kết quả có chia tab thì đóng khung đó trả lại bố cục cũ (ca 5). Chỉ sống trong phiên app.
+
+**Ca cũ đổi kỳ vọng:**
+
+- `search-b29.spec.js`: **không ca nào đổi**. Hai ca phiếu nêu chạy khi chưa có gì để viết nên vào hàng 1, như cũ.
+- `writing-place.spec.js`: ca mở kết quả chạy ở 1.100 px, khung chỉ đọc nên bấm «Sửa ở đây» trước khi gõ (gồm một ca 12 mới từ `main`); ca 7: xem kết quả không đổi tài liệu mở sau cùng.
+- `studio-profiles.spec.js`: ca «Thay khung Phụ đang mở» của P-F88 dùng một Chương ở khung Phụ, vì hai hồ sơ «@» nay thay nhau mà không hỏi.
+- `studio-layout.spec.js`: ca 1b «quyền dời mà chưa gõ» đổi theo ca 11e; ba ca mở ba tab gõ thêm một câu ở Mười hai để nó là Chương đang viết.
+
+**Sửa vòng 1:** hết chỗ mà mở mốc cũ của chính Chương đang viết thì có «← Về Chương … đang viết», và nút đó cùng «Trở lại vùng viết» mở lại bản hiện hành ở con trỏ cũ. Ở 1.100 px, khung kết quả che Chương đang viết (hàng 3, 4) cũng có lối về. «@» thứ ba thay hồ sơ mở sau cùng. Thêm ca 11g cho Chương đã vào Lưu trữ. `WritingPlace.isOpen` không tính khung mốc cũ. Theo Quyết định TL 2/1 (ca 15b): ở phạm vi «Nháp» không có kết quả thì nút là «Tìm trong mọi bản thảo độc lập».
+
+**Ghép `main` 2/1 (đợt #1974, P-F89), theo Quyết định TL:** `reopenDoc` bỏ kết quả bản thường, giữ mốc cũ đang xem; `claim` mở lại đúng bản và con trỏ của lượt dời, trừ khi kết quả Tìm kiếm vừa tới; `backToWriting` và `barChapter` cùng ở lại. Thêm một chỗ không báo xung đột: `rehome` của P-F89 dùng biến P-F39 đã bỏ, nay là `rehomeOpenings` (`doc-pane.ts`): bài sang ngữ cảnh khác thì mốc cũ của nó đi theo. Ba ca mới ở `search-beside.spec.js`; hai ca về mốc cũ đỏ khi bỏ hết kết quả.
+
+**Chỗ lệch bản sao:** M06, A0 chưa vẽ khung kết quả cạnh bài, «← Về chỗ đang viết», «Tìm trong cả Truyện» ở thanh Tìm, và hai nút của ca 10 ở hàng tab. Ghi ở [nợ hình](../phat-trien/no-hinh/P-F39.md).
+
+**Câu hỏi cho TL (đã chọn cách hẹp nhất):**
+
+1. Hàng 8 ghi khung Chính «chỉ đọc» khi khung phụ đang sửa, Bất biến 3 ghi chỉ đọc trừ hàng 1. Theo Bất biến 3: hàng 8 luôn chỉ đọc.
+2. «Mở bản chính hiện tại» khi bài đó đã có khung khác: tới khung kia, khung mốc cũ giữ nguyên.
+3. Mở xong thì tiêu điểm ở khung kết quả, để cuộn đọc bằng phím; F6 hay «Trở lại vùng viết» về Chương.
+4. Ca 16, câu có một dấu nháy lẻ: chờ P-G57.
+5. «Chương mới» thay chỗ Chương đang viết thì không tính là mở để xem: không có lối về (ca 11b) và mở lại app vẫn ở Chương mới, như nay.
+
+**Người kiểm:** chưa ai thử trên Windows.
+
+**Tiêu hao:** hai phiên; không đọc được % hạn mức.

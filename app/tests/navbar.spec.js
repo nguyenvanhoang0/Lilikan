@@ -1,3 +1,4 @@
+// nhóm: app, settings-general, transfer
 import { expect, test } from "@playwright/test";
 import { composite, contrast } from "./support/contrast.js";
 
@@ -150,14 +151,18 @@ for (const path of [
     await expect(current(page)).toHaveAccessibleName("Thư viện");
     // Việc và Tiến độ của Truyện là tab của trang Truyện (P-F18): địa chỉ cũ tự đổi sang địa chỉ của tab.
     const [screen, query] = path.split("?story=");
+    // Lưu trữ, Wiki, Timeline là tab của Thư viện (phiếu P-F97).
+    const inLibrary = ["wiki", "archive", "timelines"].includes(screen);
     await expect(page).toHaveURL(
-      query === undefined
-        ? new RegExp(`#/p/${screen.split("?")[0]}`)
-        : new RegExp(`#/story/${query}\\?tab=${screen}`),
+      inLibrary
+        ? new RegExp(`#/library\\?tab=${screen}$`)
+        : query === undefined
+          ? new RegExp(`#/p/${screen.split("?")[0]}`)
+          : new RegExp(`#/story/${query}\\?tab=${screen}`),
     );
     // Trang Truyện có đường dẫn trở về «Thư viện» ở chỗ tên app.
     await expect(appName(page)).toContainText(
-      query === undefined ? "Lilikan" : "Thư viện",
+      query === undefined && !inLibrary ? "Lilikan" : "Thư viện",
     );
   });
 }

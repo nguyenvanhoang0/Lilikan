@@ -1,3 +1,4 @@
+// nhóm: ui
 import { expect, test } from "@playwright/test";
 
 function picker(page, example) {
@@ -416,50 +417,52 @@ const appearances = [
 ];
 
 for (const { theme, colorScheme, forcedColors } of appearances) {
-  test(`keeps row height and readable labels in ${theme}/${colorScheme}${forcedColors ? "/contrast" : ""}`, async ({
-    page,
-  }) => {
-    await page.emulateMedia({
-      colorScheme,
-      forcedColors: forcedColors ?? "none",
-    });
-    // Sau P-B38 chủ đề là combobox nhiều mục; đặt thẳng thuộc tính chủ đề như ca tương phản của catalog.
-    // App áp chủ đề đã lưu sau khi trang hiện; đặt trước lúc đó thì bị ghi đè và ca đo chủ đề mặc định (P-E70).
-    await expect(picker(page, "multiple").trigger).toBeVisible();
-    await page.evaluate((chuDe) => {
-      document.documentElement.dataset.chuDe = chuDe;
-    }, theme);
-    const { open, option } = picker(page, "multiple");
-    await open();
-    const row = option(/Ông Sáu/);
-    const box = await row.boundingBox();
-    expect(box.height).toBeGreaterThanOrEqual(36);
-    await expect(row.getByText("Người giữ bến")).toBeVisible();
-    await expect(row.getByText("12 lượt")).toBeVisible();
-    await row.click();
-    await expect(row).toHaveAttribute("aria-selected", "true");
-    const colors = await row.evaluate((node) => {
-      const win = node.ownerDocument.defaultView;
-      const foreground = win.getComputedStyle(
-        node.querySelector(".description"),
-      ).color;
-      const background = win.getComputedStyle(node).backgroundColor;
-      const luminance = (color) => {
-        const [r, g, b] = color.match(/[\d.]+/g).map((value) => {
-          const channel = Number(value) / 255;
-          return channel <= 0.04045
-            ? channel / 12.92
-            : ((channel + 0.055) / 1.055) ** 2.4;
-        });
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-      };
-      const text = luminance(foreground);
-      const paper = luminance(background);
-      return (Math.max(text, paper) + 0.05) / (Math.min(text, paper) + 0.05);
-    });
-    await expect(page.locator("html")).toHaveAttribute("data-chu-de", theme);
-    expect(colors).toBeGreaterThanOrEqual(4.5);
-  });
+  test(
+    `keeps row height and readable labels in ${theme}/${colorScheme}${forcedColors ? "/contrast" : ""}`,
+    { tag: theme === "sang" || forcedColors ? [] : "@lap" },
+    async ({ page }) => {
+      await page.emulateMedia({
+        colorScheme,
+        forcedColors: forcedColors ?? "none",
+      });
+      // Sau P-B38 chủ đề là combobox nhiều mục; đặt thẳng thuộc tính chủ đề như ca tương phản của catalog.
+      // App áp chủ đề đã lưu sau khi trang hiện; đặt trước lúc đó thì bị ghi đè và ca đo chủ đề mặc định (P-E70).
+      await expect(picker(page, "multiple").trigger).toBeVisible();
+      await page.evaluate((chuDe) => {
+        document.documentElement.dataset.chuDe = chuDe;
+      }, theme);
+      const { open, option } = picker(page, "multiple");
+      await open();
+      const row = option(/Ông Sáu/);
+      const box = await row.boundingBox();
+      expect(box.height).toBeGreaterThanOrEqual(36);
+      await expect(row.getByText("Người giữ bến")).toBeVisible();
+      await expect(row.getByText("12 lượt")).toBeVisible();
+      await row.click();
+      await expect(row).toHaveAttribute("aria-selected", "true");
+      const colors = await row.evaluate((node) => {
+        const win = node.ownerDocument.defaultView;
+        const foreground = win.getComputedStyle(
+          node.querySelector(".description"),
+        ).color;
+        const background = win.getComputedStyle(node).backgroundColor;
+        const luminance = (color) => {
+          const [r, g, b] = color.match(/[\d.]+/g).map((value) => {
+            const channel = Number(value) / 255;
+            return channel <= 0.04045
+              ? channel / 12.92
+              : ((channel + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const text = luminance(foreground);
+        const paper = luminance(background);
+        return (Math.max(text, paper) + 0.05) / (Math.min(text, paper) + 0.05);
+      });
+      await expect(page.locator("html")).toHaveAttribute("data-chu-de", theme);
+      expect(colors).toBeGreaterThanOrEqual(4.5);
+    },
+  );
 }
 
 test("uses Picker for groups or nine or more ungrouped multiple choices", async ({
@@ -498,45 +501,47 @@ const CONTROL_LINES = [
 ];
 
 for (const [theme, line] of CONTROL_LINES)
-  test(`draws the trigger, menu, filter and empty mark with the control line in ${theme}`, async ({
-    page,
-  }) => {
-    const { trigger, panel, filter, option, open } = picker(page, "multiple");
-    // Ứng dụng áp chủ đề đã lưu lúc dựng trang, nên chờ trang hiện rồi mới đổi.
-    await expect(trigger).toBeVisible();
-    await page.evaluate((chuDe) => {
-      document.documentElement.dataset.chuDe = chuDe;
-    }, theme);
-    await expect(trigger).toHaveCSS("border-top-color", line);
-    await open();
-    await expect(panel).toHaveCSS("border-top-color", line);
-    await expect(filter).toHaveCSS("border-top-color", line);
-    const mark = option(/Ông Sáu/).locator(".mark");
-    await expect(mark).toHaveCSS("border-top-color", line);
-    const ratio = await mark.evaluate((node) => {
-      const luminance = (color) => {
-        const [r, g, b] = color.match(/[\d.]+/g).map((value) => {
-          const channel = Number(value) / 255;
-          return channel <= 0.04045
-            ? channel / 12.92
-            : ((channel + 0.055) / 1.055) ** 2.4;
-        });
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-      };
-      const border = luminance(getComputedStyle(node).borderTopColor);
-      const paper = luminance(
-        getComputedStyle(node.closest("[data-picker-panel]")).backgroundColor,
+  test(
+    `draws the trigger, menu, filter and empty mark with the control line in ${theme}`,
+    { tag: theme === "sang" ? [] : "@lap" },
+    async ({ page }) => {
+      const { trigger, panel, filter, option, open } = picker(page, "multiple");
+      // Ứng dụng áp chủ đề đã lưu lúc dựng trang, nên chờ trang hiện rồi mới đổi.
+      await expect(trigger).toBeVisible();
+      await page.evaluate((chuDe) => {
+        document.documentElement.dataset.chuDe = chuDe;
+      }, theme);
+      await expect(trigger).toHaveCSS("border-top-color", line);
+      await open();
+      await expect(panel).toHaveCSS("border-top-color", line);
+      await expect(filter).toHaveCSS("border-top-color", line);
+      const mark = option(/Ông Sáu/).locator(".mark");
+      await expect(mark).toHaveCSS("border-top-color", line);
+      const ratio = await mark.evaluate((node) => {
+        const luminance = (color) => {
+          const [r, g, b] = color.match(/[\d.]+/g).map((value) => {
+            const channel = Number(value) / 255;
+            return channel <= 0.04045
+              ? channel / 12.92
+              : ((channel + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const border = luminance(getComputedStyle(node).borderTopColor);
+        const paper = luminance(
+          getComputedStyle(node.closest("[data-picker-panel]")).backgroundColor,
+        );
+        return (
+          (Math.max(border, paper) + 0.05) / (Math.min(border, paper) + 0.05)
+        );
+      });
+      expect(ratio).toBeGreaterThanOrEqual(3);
+      // Menu của thành phần khác giữ viền cũ.
+      await page.keyboard.press("Escape");
+      await page.getByRole("button", { name: "Thêm lệnh" }).click();
+      await expect(page.locator(".floating:popover-open")).not.toHaveCSS(
+        "border-top-color",
+        line,
       );
-      return (
-        (Math.max(border, paper) + 0.05) / (Math.min(border, paper) + 0.05)
-      );
-    });
-    expect(ratio).toBeGreaterThanOrEqual(3);
-    // Menu của thành phần khác giữ viền cũ.
-    await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: "Thêm lệnh" }).click();
-    await expect(page.locator(".floating:popover-open")).not.toHaveCSS(
-      "border-top-color",
-      line,
-    );
-  });
+    },
+  );

@@ -1,16 +1,11 @@
 //! Kiểu manifest và ngưỡng lô của bộ tệp v2.
 
-use std::{collections::BTreeMap, sync::OnceLock};
+use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::common::error::AppError;
-
-const DEFAULTS: &str = include_str!(concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../docs/phat-trien/sqlite/tham_so_mac_dinh.toml"
-));
+use crate::common::{defaults::sized_parameter, error::AppError};
 
 /// Ba phạm vi chụp của bộ tệp. Mục cấp Thư viện dùng ID của Doc độc lập.
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -105,46 +100,26 @@ pub(super) struct Limits {
     pub records: usize,
 }
 
-#[derive(Deserialize)]
-struct Catalog {
-    goi: PackageDefaults,
-}
-
-#[derive(Deserialize)]
-struct PackageDefaults {
-    lo_byte: DefaultValue<usize>,
-    lo_ban_ghi: DefaultValue<usize>,
-    phien_ban_dinh_dang: DefaultValue<u32>,
-}
-
-#[derive(Deserialize)]
-struct DefaultValue<T> {
-    gia_tri: T,
+/// `format_version` bản app này ghi, và phiên bản cao nhất nó đọc được. Chỗ duy nhất đọc tham số này.
+pub(in crate::foundation::n1_vault) fn format_version() -> Result<u32, AppError> {
+    sized_parameter("goi", "phien_ban_dinh_dang")
 }
 
 pub(super) fn limits() -> Result<Limits, AppError> {
-    static LIMITS: OnceLock<Result<Limits, AppError>> = OnceLock::new();
-    LIMITS
-        .get_or_init(|| {
-            let catalog: Catalog = toml::from_str(DEFAULTS)
-                .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
-            let goi = catalog.goi;
-            let bytes = goi.lo_byte.gia_tri.checked_mul(1024 * 1024);
-            let bytes = bytes.filter(|value| *value > 0).ok_or_else(|| {
-                AppError::new("internal.bug").with_detail("Invalid package byte limit")
-            })?;
-            if goi.lo_ban_ghi.gia_tri == 0 {
-                return Err(
-                    AppError::new("internal.bug").with_detail("Invalid package record limit")
-                );
-            }
-            Ok(Limits {
-                version: goi.phien_ban_dinh_dang.gia_tri,
-                bytes,
-                records: goi.lo_ban_ghi.gia_tri,
-            })
-        })
-        .clone()
+    let megabytes: usize = sized_parameter("goi", "lo_byte")?;
+    let bytes = megabytes.checked_mul(1024 * 1024);
+    let bytes = bytes
+        .filter(|value| *value > 0)
+        .ok_or_else(|| AppError::new("internal.bug").with_detail("Invalid package byte limit"))?;
+    let records = sized_parameter("goi", "lo_ban_ghi")?;
+    if records == 0 {
+        return Err(AppError::new("internal.bug").with_detail("Invalid package record limit"));
+    }
+    Ok(Limits {
+        version: format_version()?,
+        bytes,
+        records,
+    })
 }
 
 pub(super) fn codec_directory(name: &str) -> String {

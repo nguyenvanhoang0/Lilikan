@@ -33,6 +33,7 @@
   } from "../lib/features/transfer/transfer";
   import { t } from "../lib/i18n/translate";
   import { errorMessage } from "./shell-text";
+  import { showsCurrent } from "./writing-place.svelte";
   import { ERROR_CODE } from "../lib/types/gen/codes";
   import {
     provideSceneBook,
@@ -43,6 +44,7 @@
     LARGE_MIN,
     STRIP_HEIGHT,
     type FrameGap,
+    type Size,
   } from "../lib/features/studio-tabs/layout";
   import type {
     DocPicker,
@@ -60,10 +62,14 @@
     createDocWorkspace,
     documentName,
     findDoc,
+    findHeld,
+    leaveOldRevisions,
     findMain,
     nameFrame,
     placeDoc,
     returnToDoc,
+    revealFrame,
+    showCurrent,
     setFrameScreen,
     isWritable,
     activateTab,
@@ -128,22 +134,29 @@
     discardAndClose,
     WORKSPACE_KEY,
     endActiveSession,
+    hasActiveSession,
     type StartupResume,
   } from "../lib/workspace/writing-session";
   import type { EdResumeSetReq } from "../lib/types/gen/EdResumeSetReq";
+  import { placeResult } from "../lib/features/studio-tabs/result-place";
   import type { VerSetMainReq } from "../lib/types/gen/VerSetMainReq";
   import type { ReadingPlace } from "../lib/features/studio-tabs/saved-layout";
   import { EditHandover } from "../lib/workspace/edit-handover";
+  import { registerOutsideWrite } from "../lib/workspace/outside-write";
   import type { DocPlace } from "../lib/workspace/open-layout";
   import { provideStudio } from "../lib/workspace/studio-context";
   import type { IncidentNotice } from "../lib/workspace/incident";
   import {
+    holdsResult,
     PROFILE_VIEW,
+    revisionOf,
     type AidOpening,
     type DocHold,
     type DocPaneApi,
     type SavedOpening,
     type SceneOpening,
+    type SearchArrival,
+    type SearchOpenings,
     type WritingSeat,
   } from "./doc-pane";
   import { snapshotText } from "./doc-text";
@@ -183,6 +196,8 @@
     onmain: (target: DocTarget) => void;
     // Đường dẫn của tài liệu đang viết, cho dải khung cửa sổ; `null` khi chưa đọc xong.
     onplace: (place: string[] | null) => void;
+    // Truyện của khung đang dùng; `null` là tài liệu không thuộc Truyện nào, `undefined` khi chưa biết.
+    onstory: (story: StoryId | null | undefined) => void;
     // Khoảng cách khung là thiết lập `ui.frame_gap`; giá trị trong `space` không dùng.
     frameGap: FrameGap;
     onframegap: (frameGap: FrameGap) => void;
@@ -190,7 +205,15 @@
     onopenview: (viewId: string, params?: URLSearchParams) => void;
     // Điểm của không gian khi Studio mở từ Viết tiếp lúc khởi động, cùng đích với `target`.
     resume: StartupResume | null;
-    searchOpening: SearchOpenTarget | null;
+    // Kết quả vừa chọn ở Tìm kiếm, và kết quả mà từng khung đang hiện (phiếu P-F39).
+    searchArrival: SearchArrival | null;
+    searchOpenings: SearchOpenings;
+    // Kết quả đã có khung; `null` là không mở được.
+    onsearchplaced: (frameId: string | null, opening: SearchOpenTarget) => void;
+    // Bài này không còn theo đoạn tìm được, ở mọi khung đang mở nó.
+    onsearchleft: (doc: DocTarget) => void;
+    // Ở lại sau khi phiên viết đã khép: khung đang xem thì vẫn chỉ xem.
+    staying: boolean;
     // Cảnh vừa bấm ở Timeline: tô và cuộn tới khi Chương mở xong.
     sceneOpening: SceneOpening | null;
     // Bản đã lưu vừa bấm ở Tiến độ: mở cạnh Chương khi Chương mở xong.
@@ -201,7 +224,10 @@
     features: ScopeFeatures;
     // Trình soạn đã nhận được chữ (phiếu P-B61).
     oneditable?: () => void;
-    onopenmain: () => Promise<TargetResult["status"] | undefined>;
+    // Dò kết quả ở bản chính hiện tại.
+    onopenmain: (
+      opening: SearchOpenTarget,
+    ) => Promise<TargetResult["status"] | SearchOpenTarget | undefined>;
     // Kho chỉ đọc: không đổi tên được. Khác `can_edit`, vốn còn sai khi khung khác giữ quyền.
     readOnly: boolean;
     libraryHref: string;
@@ -211,6 +237,7 @@
     // Lối về Chương đang viết khi đang xem một kết quả Tìm kiếm; `name` trống khi chưa đọc được tên. `inPlace`: Chương
     // đó đang ở khung sửa nên địa chỉ không đổi, bấm chỉ đưa focus về vùng viết.
     writingBack: {
+      target: DocTarget;
       href: string;
       name: string | null;
       inPlace: boolean;
@@ -220,6 +247,8 @@
     draftToChapter: (draft: DraftRef, independent: boolean) => void;
     notice: IncidentNotice | null;
     onacknowledge: () => void;
+    // Sang Tìm kiếm với câu này, trong cả Truyện (phiếu P-F39, ca 16b).
+    onsearchstory: (query: string) => void;
     // Chế độ Tập trung: cờ ở vỏ app vì thanh điều hướng và dải khung cũng cất (P-E87).
     focusing: boolean;
     onfocusing: (on: boolean) => void;
@@ -268,9 +297,14 @@
     onframegap,
     onmain,
     onplace,
+    onstory,
     onopenview,
     resume,
-    searchOpening,
+    searchArrival,
+    searchOpenings,
+    onsearchplaced,
+    onsearchleft,
+    staying,
     sceneOpening,
     savedOpening,
     aidOpening,
@@ -287,6 +321,7 @@
     draftToChapter,
     notice,
     onacknowledge,
+    onsearchstory,
     focusing,
     onfocusing,
   }: Props = $props();
@@ -377,9 +412,22 @@
       : null;
   }
 
-  // Đưa focus về vùng viết, con trỏ giữ nguyên. Khung đó ở tab khác hoặc đang bị che thì tới khung đó.
+  // Chữ để điền sẵn khi sang Tìm kiếm (phiếu P-F39, ca 16).
+  export function searchText(): string {
+    return (barPane ?? editPane)?.searchText() ?? "";
+  }
+
+  // Đưa focus về vùng viết, con trỏ giữ nguyên. Khung đó ở tab khác hoặc đang bị che thì tới khung đó; chỗ của nó đang
+  // hiện mốc cũ của chính bài đó thì mở lại bài, vì địa chỉ không đổi nên không có lượt mở nào khác.
   export function focusWriting(): void {
-    if (statusFrame && statusPane?.isShown() === false)
+    if (writingBack?.inPlace && openWritten.length === 0) {
+      const doc = docFrame(writingBack.target);
+      void askEdit((now) => {
+        const placed = placeDoc(now, doc);
+        const held = findHeld(placed, doc)?.frame;
+        return held ? takeEdit(placed, held.id) : placed;
+      });
+    } else if (statusFrame && statusPane?.isShown() === false)
       studioTabs?.requestFrame(docFrame(targetOf(statusFrame)));
     else studioTabs?.focusWriting(focusedId);
   }
@@ -394,28 +442,40 @@
   const openProfilePage = (id: string) =>
     onopenview(PROFILE_VIEW, new URLSearchParams({ id }));
 
-  // Khung đã rời kết quả này, vì mở nhanh hay vì tác giả chọn phiên bản: mở lại Doc của nó là mở bản đang viết, như khi
-  // rời qua địa chỉ.
-  let leftSearch = $state.raw<SearchOpenTarget | null>(null);
-  const search = $derived(searchOpening === leftSearch ? null : searchOpening);
+  // Bản chính của một mốc cũ, trong lúc khung của nó đang đổi sang.
+  let tip = $state.raw<SearchOpenTarget | null>(null);
+  const arriving = $derived(tip ?? searchArrival?.opening ?? null);
+  const openingOf = (frame: Frame): SearchOpenTarget | null =>
+    arriving && holdsResult(frame, arriving)
+      ? arriving
+      : (searchOpenings.get(frame.id) ?? null);
+  const resultFrame = (opening: SearchOpenTarget): NewFrame => ({
+    ...docFrame(opening.target),
+    oldRevision: revisionOf(opening),
+  });
   // Từ lúc tác giả chọn bản để viết hay ghi phiên bản, khung theo lựa chọn đó chứ không theo đoạn tìm được (P-F46).
-  function leaveSearch(doc: DocTarget) {
-    if (search && docKey(search.target) === docKey(doc)) leftSearch = search;
-  }
-  // Doc của kết quả vừa rời, tới khi biết lượt mở lại nó có thành không: khung chưa tự đọc lại trong lúc đó.
-  let reopeningKey = $state<string | null>(null);
+  const leaveSearch = (doc: DocTarget) => onsearchleft(doc);
 
-  // Kết quả Tìm kiếm phải hiện đúng Doc của nó; mở lại địa chỉ của khung Chính thì về nơi đang viết, trừ khi Lùi, Tiến về
+  // Mở lại địa chỉ của khung Chính thì về nơi đang viết, trừ khi Lùi, Tiến về
   // một mục lịch sử rời đi lúc đang ở tab màn (phiếu P-E99). Mở lại bố cục đã nhớ thì không gian đã đúng chỗ.
   const openTarget: SpaceChange = (now) => {
     if (restored) return now;
-    if (search) return placeDoc(now, docFrame(target));
-    return returnToTab(returnToDoc(now, docFrame(target)));
+    const main = findMain(now)?.frame;
+    const viewing = main && (main.openedBy || main.oldRevision !== undefined);
+    if (staying && viewing && now.editFrameId === null) return now;
+    return returnToTab(returnToDoc(leaveOldRevisions(now), docFrame(target)));
   };
   // Đặt Doc của địa chỉ vào không gian ngay lúc dựng, khi chưa có phiên nào, để khung không mở hai lần.
-  const initial = untrack(() =>
-    space ? openTarget(space) : createDocWorkspace(docFrame(target)),
-  );
+  // Kết quả Tìm kiếm thì chờ đo được vùng khung rồi mới chọn chỗ.
+  const initial = untrack(() => {
+    if (!searchArrival)
+      return space ? openTarget(space) : createDocWorkspace(docFrame(target));
+    const { opening, writing } = searchArrival;
+    return (
+      space ??
+      createDocWorkspace(writing ? docFrame(writing) : resultFrame(opening))
+    );
+  });
   untrack(() => onspace(initial));
 
   const current = $derived<Workspace>({ ...(space ?? initial), frameGap });
@@ -447,10 +507,13 @@
           : null,
   );
   const allFrames = $derived(current.tabs.flatMap((tab) => tab.frames));
-  // Khung của Doc; khung mốc chỉ hiện nội dung cũ (P-E25), khung màn không có Doc (P-F15), nên không tham gia việc nào
+  // Khung của Doc; khung mốc chỉ hiện nội dung cũ (P-E25, P-F39), khung màn không có Doc (P-F15), nên không tham gia việc nào
   // dưới đây.
   const frames = $derived(
-    allFrames.filter(({ snapshot, screen }) => !snapshot && !screen),
+    allFrames.filter(
+      ({ snapshot, screen, oldRevision, role }) =>
+        !snapshot && !screen && (oldRevision === undefined || role === "main"),
+    ),
   );
 
   // ---------- dải báo của Viết tiếp và thanh trạng thái ----------
@@ -590,10 +653,16 @@
     const doc = statusTarget ?? lastWritten;
     return doc ? (places.get(docKey(doc))?.story_id ?? null) : null;
   });
+  // Đang viết bản thảo ở Thư viện, không thuộc Truyện nào.
+  const writingLoose = $derived.by(() => {
+    const doc = statusTarget ?? lastWritten;
+    return doc !== null && places.get(docKey(doc))?.story_id === null;
+  });
   const tabViews = realFeatureViews("tab");
   // Màn đang tắt với Truyện đó. `null` là chưa đọc xong: chưa có lối mở. Đọc lỗi thì vẫn cho mở, màn tự nói.
   let viewsOff = $state.raw<{
-    readonly story: StoryId;
+    // Trống khi đang viết nháp rời: chỉ biết màn nào tắt ở cả Thư viện.
+    readonly story: StoryId | null;
     readonly ids: readonly string[];
   } | null>(null);
   // Một kho có một Thư viện, và Soạn thảo dựng lại khi mở kho khác, nên chỉ hỏi ID một lần; đọc lỗi thì hỏi lại.
@@ -612,11 +681,14 @@
   }
   async function isViewOff(
     { feature, featureScope }: FeatureView,
-    story: StoryId,
+    story: StoryId | null,
   ): Promise<boolean> {
     if (feature === undefined) return false;
     if (featureScope !== "library")
-      return !(await features.isEnabled({ kind: "story", id: story }, feature));
+      return (
+        story !== null &&
+        !(await features.isEnabled({ kind: "story", id: story }, feature))
+      );
     const id = await readLibraryId();
     return (
       id !== null &&
@@ -628,7 +700,7 @@
     void current.activeId;
     void paletteMode;
     const story = writtenStory;
-    if (story === null) return;
+    if (story === null && !writingLoose) return;
     let stopped = false;
     void Promise.all(
       tabViews.map((view) => isViewOff(view, story).catch(() => false)),
@@ -791,12 +863,72 @@
   $effect(() => {
     const opening = version;
     untrack(() => {
-      void askEdit(openTarget).then((done) => {
-        if (done) viewDoc(target);
-      });
+      if (searchArrival) void openArrival(searchArrival);
+      else
+        void askEdit(openTarget).then((done) => {
+          if (done) viewDoc(target);
+        });
       requested = opening;
     });
   });
+
+  // Mở kết quả vừa chọn ở Tìm kiếm (phiếu P-F39): app tự chọn chỗ, không hỏi. Khung của Chương đang viết không mở được
+  // thì kết quả vẫn có chỗ.
+  async function openArrival({ opening, writing }: SearchArrival) {
+    const result = resultFrame(opening);
+    const size = studioTabs?.areaSize() ?? { width: 0, height: 0 };
+    await askEdit((now) =>
+      placeResult(now, writing && docFrame(writing), result, size),
+    );
+    placed(opening);
+  }
+
+  function placed(opening: SearchOpenTarget) {
+    if (!alive) return;
+    const frame = findHeld(current, resultFrame(opening))?.frame;
+    onsearchplaced(frame?.id ?? null, opening);
+    viewDoc(opening.target);
+    if (!frame || frame.id === current.editFrameId) return;
+    // Khung đang viết nhận tiêu điểm ở khung hình kế, lúc phiên viết mở xong: đọc kết quả thì tiêu điểm ở khung của nó.
+    globalThis.requestAnimationFrame(() => {
+      globalThis.requestAnimationFrame(() => {
+        if (alive)
+          globalThis.document
+            .querySelector<HTMLElement>(
+              `[data-frame="${frame.id}"] [data-frame-body]`,
+            )
+            ?.focus({ preventScroll: true });
+      });
+    });
+  }
+
+  // «Mở bản chính hiện tại» ở khung mốc cũ chỉ đổi khung đó; bài đã có khung khác thì tới khung kia.
+  async function openTip(
+    frameId: string,
+  ): Promise<TargetResult["status"] | undefined> {
+    const frame = findFrame(current, frameId)?.frame;
+    const opening = frame && openingOf(frame);
+    if (!opening) return;
+    const found = await onopenmain(opening);
+    if (found === undefined || typeof found === "string") return found;
+    if (!alive || !findFrame(current, frameId)) return;
+    tip = found;
+    await askEdit((now) => {
+      const doc = docFrame(found.target);
+      const held = findHeld(now, doc)?.frame;
+      if (!held && findFrame(now, frameId)?.frame.role !== "main")
+        return showCurrent(now, frameId);
+      return held && held.role !== "main"
+        ? revealFrame(
+            now,
+            held.id,
+            studioTabs?.areaSize() ?? { width: 0, height: 0 },
+          )
+        : placeDoc(now, doc);
+    });
+    placed(found);
+    tip = null;
+  }
 
   function register(frameId: string, api: DocPaneApi): () => void {
     panes.set(frameId, api);
@@ -1101,6 +1233,12 @@
   // Ray chỉ hiện công cụ đang bật ở Truyện đang viết (phiếu P-F14). Chưa đọc được thì giữ nút: bảng tự nói tính năng
   // đang tắt.
   const nearStory = $derived(places.get(docKey(near))?.story_id ?? null);
+  const nearKnown = $derived(places.has(docKey(near)));
+  // Đang đọc chỗ của tài liệu kế thì giữ điều đã báo.
+  $effect(() => {
+    if (nearKnown) onstory(nearStory);
+  });
+  $effect(() => () => onstory(undefined));
   let toolsOff = $state.raw<ReadonlySet<string>>(new Set());
   $effect(() => {
     const id = nearStory;
@@ -1349,6 +1487,16 @@
           null,
         chaptersError: (key !== null && chapterErrors.get(key)) || null,
         volumes: (key !== null && volumes.get(key)) || [],
+        openingLine:
+          place?.kind === "draft" && !place.title
+            ? panes
+                .get(
+                  frames.find(
+                    (frame) => docKey(targetOf(frame)) === docKey(doc),
+                  )?.id ?? "",
+                )
+                ?.openingLine()
+            : undefined,
       };
     },
     retryHome(doc) {
@@ -1428,6 +1576,37 @@
   });
 
   // ---------- phiên bản (phiếu P-E25) ----------
+
+  // Lượt ghi của màn khác làm đổi chữ trong bài đang mở (phiếu P-F21, ca 5): lưu và khép phiên trước, ghi, rồi mở lại
+  // đúng khung ở bản mới. Trình soạn dựng lại nên Ctrl+Z không lùi qua lượt thay.
+  onMount(() =>
+    registerOutsideWrite(async (run, changedDocs) => {
+      while (exclusive !== null) await exclusive.catch(() => undefined);
+      await handover.settled();
+      return runExclusive(async () => {
+        const writing = hasActiveSession();
+        if (writing) {
+          const editing = editPane;
+          await editing?.settle();
+          // Chưa lưu được chữ đang gõ thì chưa ghi gì.
+          // eslint-disable-next-line @typescript-eslint/only-throw-error -- Lỗi lưu là AppError của lõi.
+          if (!(await endActiveSession())) throw editing?.saveError();
+        }
+        try {
+          const result = await run();
+          for (const doc of changedDocs(result))
+            for (const frame of frames)
+              if (docKey(targetOf(frame)) === docKey(doc)) {
+                leaveSearch(doc);
+                panes.get(frame.id)?.textReplaced(doc.edits);
+              }
+          return result;
+        } finally {
+          if (writing) await handover.resume();
+        }
+      });
+    }),
+  );
 
   const editKey = $derived.by(() => {
     const doc = editedDoc(current);
@@ -1519,6 +1698,9 @@
         snapshot,
       });
     },
+    focus(doc) {
+      editingPane(doc)?.editor()?.commands.focus();
+    },
   });
 
   // Đóng khung mốc hay So sánh thì về nút đã mở nó (A24 mục 9 «Đóng về hàng»).
@@ -1535,13 +1717,19 @@
   provideLiveVersions(versionBook);
 
   // Khung chỉ đọc cần biết chỗ trống cạnh Chương, nên đợi Chương hiện xong (phiếu P-F46, ca 1). Mỗi lượt bấm mở một lần.
+  // Chương vừa dựng còn đặt con trỏ vào bài ở khung hình kế: chạy sau lượt ấy, để khung bản cũ giữ focus (HD-539).
   let openedSaved: SavedOpening | null = null;
   $effect(() => {
     const opening = savedOpening;
     if (opening === null || opening === openedSaved) return;
     if (docKey(opening.target) !== mainKey || !pane?.openedDoc()) return;
     openedSaved = opening;
-    untrack(() => void versionBook.openSaved(opening.target, opening));
+    globalThis.requestAnimationFrame(() => {
+      globalThis.requestAnimationFrame(() => {
+        if (alive && docKey(opening.target) === mainKey)
+          void versionBook.openSaved(opening.target, opening);
+      });
+    });
   });
   onMount(() => () => versionBook.leave());
 
@@ -1594,6 +1782,11 @@
       : null;
   });
 
+  // Đang Tập trung đúng vào khung ấy.
+  const choosesVersion = $derived(
+    otherWorking !== null && solo === otherWorking.frameId,
+  );
+
   function openWorking(frameId: string) {
     leaveSearch(near);
     panes.get(frameId)?.openResumeNext();
@@ -1601,6 +1794,8 @@
   }
   let quickIdea = $state<{ show(): Promise<void> }>();
   let canQuickIdea = $state(false);
+  // Kho chỉ đọc: lệnh còn trong ⋯ nhưng mờ, kèm lý do (phiếu P-F45, hàng 20).
+  let quickIdeaLocked = $state(false);
 
   // ---------- đầu trang ----------
 
@@ -1670,10 +1865,32 @@
           }
         : { href: libraryHref, label: t("studio.page.back") }),
   );
-  // Chỉ khi kết quả Tìm kiếm còn là bản chính trên màn.
-  const backToWriting = $derived(
-    search && docKey(search.target) === mainKey ? writingBack : null,
-  );
+  // Các khung hiện nội dung hiện hành của Chương đang viết.
+  const openWritten = $derived.by(() => {
+    if (!writingBack) return [];
+    const key = docKey(writingBack.target);
+    return allFrames.filter(
+      (frame) =>
+        !frame.screen && showsCurrent(frame) && docKey(targetOf(frame)) === key,
+    );
+  });
+  // Khung Chính đang mở bài khác hay mốc cũ của chính bài đó, hoặc kết quả Tìm kiếm vừa đưa sang tab không có Chương
+  // đang viết, hay đang che nó vì cửa sổ chỉ hiện một khung (P-F39).
+  const backToWriting = $derived.by(() => {
+    if (!writingBack || noMain) return null;
+    if (docKey(writingBack.target) !== mainKey) return writingBack;
+    // Chưa có gì để viết mà mở một mốc cũ thì bài đó không phải bài đang viết (hàng 1).
+    if (openWritten.length === 0)
+      return mainFrame?.openedBy === undefined ? null : writingBack;
+    const { frames: seen } = tabOnScreen(current);
+    const away = openWritten.every(
+      (frame) =>
+        !seen.includes(frame) || panes.get(frame.id)?.isShown() === false,
+    );
+    return away && seen.some(({ id }) => searchOpenings.has(id))
+      ? writingBack
+      : null;
+  });
   // Lõi xuất Doc chính của Chương, nên bản dịch có dòng Xuất mà không bấm được; bản thảo thì không có dòng.
   const barChapter = $derived.by(() => {
     const home = places.get(barKey);
@@ -1687,10 +1904,19 @@
   );
   // Hành trình viết tắt ở Thư viện thì không có tab để mở hộp.
   const canSetGoal = $derived(views.some(({ id }) => id === "journey"));
+  // Hộp của đúng Truyện đang viết; tab cùng loại của Truyện khác không nhận (phiếu P-U13).
   function openGoal() {
+    const story = writtenStory;
+    if (story === null) return;
     studioTabs?.showView("journey");
-    askForGoal();
+    askForGoal({ story });
   }
+  // Nháp rời chưa có phạm vi nào để đặt mục tiêu (ca 4b); Hành trình viết tắt ở Thư viện thì không nhắc tới mục tiêu.
+  const goalNeedsStory = $derived(
+    writingLoose &&
+      viewsOff?.story === null &&
+      !viewsOff.ids.includes("journey"),
+  );
   const docMenuItems = $derived<MenuItem[]>([
     {
       id: "copy_markdown",
@@ -1723,9 +1949,18 @@
             disabled: readOnly,
           },
         ]
-      : []),
+      : place !== null && goalNeedsStory
+        ? [
+            {
+              id: "goal",
+              label: t("journey.goal.open"),
+              detail: t("journey.goal.story_only"),
+              disabled: true,
+            },
+          ]
+        : []),
     // Lõi chỉ dời bản thảo ở Thư viện, nên bản thảo đã thuộc Truyện không có «Dời vào Truyện…».
-    ...(place?.kind === "draft" && !search?.snapshot
+    ...(place?.kind === "draft" && mainFrame?.oldRevision === undefined
       ? [
           ...(place.story_id === null
             ? [
@@ -1749,14 +1984,16 @@
       : []),
   ]);
   const sharedMenuItems = $derived<MenuItem[]>([
-    // Tính năng tắt, kho chỉ đọc hay không khung nào sửa được thì không có lệnh này (phiếu P-E29).
-    ...(canQuickIdea
+    // Tính năng tắt hay không khung nào sửa được thì không có lệnh này (phiếu P-E29).
+    ...(canQuickIdea || quickIdeaLocked
       ? [
           {
             id: "quick_idea",
             label: t("idea_capture.quick.title"),
             separatorBefore: true,
             shortcut: t("idea_capture.quick.shortcut"),
+            disabled: quickIdeaLocked,
+            detail: quickIdeaLocked ? t("loi.vault.read_only") : undefined,
           },
         ]
       : []),
@@ -1765,7 +2002,7 @@
           {
             id: "focus_mode",
             label: t("studio.menu.focus"),
-            separatorBefore: !canQuickIdea,
+            separatorBefore: !canQuickIdea && !quickIdeaLocked,
             shortcut: DEFAULT_BINDINGS.focus_mode,
           },
         ]
@@ -1953,6 +2190,8 @@
   // Ctrl+F, Ctrl+H của Chương thay cho tìm trong trang của WebView2, dù focus đang ở đâu trong màn (P-B74).
   // Tìm ở khung có focus, không có thì khung đang sửa rồi khung Chính; thay chỉ chạy ở khung đang sửa (P-B95).
   function findKeys(event: KeyboardEvent) {
+    // Tab đang xem là một màn: màn đó tự nghe phím, thanh Tìm không mở ở Chương đang bị ẩn (phiếu P-F82).
+    if (shownTab.viewId !== null) return;
     const key = event.key.toLowerCase();
     const focused =
       globalThis.document.activeElement?.closest<HTMLElement>("[data-frame]")
@@ -1987,6 +2226,7 @@
     runCommand(command: TabCommand, frameId: string | null): void;
     focusWriting(viewedId: string | null): void;
     requestFrame(doc: NewFrame): void;
+    areaSize(): Size;
     showView(viewId: string): void;
   }>();
   let paletteMode = $state<PaletteMode | null>(null);
@@ -2047,26 +2287,17 @@
   }
 
   // Đang mở thì tới khung đó, chưa mở thì vào khung Chính, như mở từ Thư viện (P-B95).
-  // Chọn đúng Doc của kết quả Tìm kiếm thì rời kết quả trước, để khung của nó mở bản hiện hành; không mở được thì trả
-  // lại, vì khung còn hiện mốc cũ. Chọn Doc khác thì chỉ rời khi không còn khung nào hiện kết quả đó.
+  // Đang đứng ở tab trống thì vào ô trống của tab đó, chỉ đọc, như «Chọn Chương khác…»: bài đang viết ở tab kia còn
+  // nguyên (phiếu P-F39, ca 11).
   // `resuming`: tác giả chọn dòng hay nút Viết tiếp.
   function openFromPalette(doc: DocTarget, resuming = false) {
-    const shown = search;
-    const resultKey = shown === null ? null : docKey(shown.target);
-    const reopening = resultKey === docKey(doc);
-    if (reopening) {
-      leftSearch = shown;
-      reopeningKey = resultKey;
+    const onEmptyTab =
+      activeTab?.viewId === null && activeTab.frames.length === 0;
+    if (!resuming && !noMain && onEmptyTab) {
+      outsideFocus(() => studioTabs?.requestFrame(docFrame(doc)));
+      return;
     }
     void askEdit((now) => placeDoc(now, docFrame(doc))).then(async (done) => {
-      if (reopening) {
-        reopeningKey = null;
-        if (!done && leftSearch === shown) leftSearch = null;
-      } else if (
-        shown !== null &&
-        !frames.some((frame) => docKey(targetOf(frame)) === resultKey)
-      )
-        leftSearch = shown;
       if (!done) return;
       if (resuming) onwrite(doc);
       await tick();
@@ -2614,7 +2845,7 @@
         menu={stripMenu}
         onclosed={focusOpener}
       >
-        {#snippet before()}
+        {#snippet before(crowded: boolean)}
           <a
             class="back"
             href={back.href}
@@ -2646,6 +2877,22 @@
               {label}
             </a>
           {/if}
+          {#if reopen && crowded}
+            <span class="reopen">
+              {#if reopen.resume}
+                <button type="button" onclick={reopen.resume.open}>
+                  {t("studio_tabs.empty.resume", { doc: reopen.resume.name })}
+                </button>
+              {/if}
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onclick={reopen.pick}
+              >
+                {t("studio_tabs.empty.pick_main")}
+              </button>
+            </span>
+          {/if}
         {/snippet}
         {#snippet notices()}
           {#if hasNotice}
@@ -2653,7 +2900,8 @@
               class="notices"
               class:tucked={focusing &&
                 copyError === null &&
-                versionBook.failure === null}
+                versionBook.failure === null &&
+                !choosesVersion}
               data-studio-notices
             >
               <div class="tuck" inert={focusing}>
@@ -2680,6 +2928,12 @@
                       : undefined}
                   />
                 {/if}
+              </div>
+              <!-- Khung đang Tập trung không nhận chữ thì hai lối chọn bản vẫn đứng đó (phiếu P-F95, ca 4d). -->
+              <div
+                class:tuck={!choosesVersion}
+                inert={focusing && !choosesVersion}
+              >
                 {#if otherWorking}
                   <div class="working" role="status" data-working-notice>
                     <p class="notice">
@@ -2776,7 +3030,7 @@
               opener={frame.snapshot.opener}
               onclose={() => studioTabs?.requestCloseFrame(frame.id)}
             />
-          {:else}{#key key}
+          {:else}{#key `${key}${frame.oldRevision ?? ""}`}
               <DocPane
                 {commands}
                 frameId={frame.id}
@@ -2784,7 +3038,6 @@
                 owner={editing}
                 claimed={current.editFrameId === frame.id ||
                   moving === frame.id ||
-                  reopeningKey === key ||
                   requested !== version}
                 vaultReadOnly={readOnly}
                 {shown}
@@ -2795,9 +3048,11 @@
                 resume={!resumed && resume && docKey(resume.target) === key
                   ? resume
                   : null}
-                searchOpening={search && docKey(search.target) === key
-                  ? search
-                  : null}
+                searchOpening={openingOf(frame)}
+                returnable={arriving !== null &&
+                  searchArrival?.writing != null &&
+                  docKey(searchArrival.writing) === key &&
+                  holdsResult(frame, arriving)}
                 notice={isMain ? notice : null}
                 namesError={placeErrors.get(key) ??
                   (markdownError?.key === key ? markdownError.error : null)}
@@ -2807,8 +3062,11 @@
                 findTarget={places.get(key)?.title || t("studio.find.target")}
                 focusFallback={backLink}
                 {oneditable}
-                {onopenmain}
+                onopenmain={() => openTip(frame.id)}
                 {onacknowledge}
+                onsearchstory={places.get(key)?.story_id
+                  ? onsearchstory
+                  : undefined}
                 onretrynames={() => readNamesAgain(doc)}
                 onretryedit={() =>
                   void askEdit((now) => takeEdit(now, frame.id))}
@@ -2835,7 +3093,14 @@
       />{/if}
   </div>
 
-  <LiveQuickIdea bind:this={quickIdea} bind:available={canQuickIdea} />
+  <LiveQuickIdea
+    bind:this={quickIdea}
+    bind:available={canQuickIdea}
+    bind:locked={quickIdeaLocked}
+    onview={shownTools.has("idea-panel")
+      ? () => outsideFocus(() => toolRail?.show("idea-panel"))
+      : undefined}
+  />
 
   <StudioStatus
     {commands}
@@ -2880,6 +3145,7 @@
         canSwap: paletteOnScreen && paletteCells > 1 && paletteFrames > 1,
         hasStory: writtenStory !== null,
         canSetGoal: writtenStory !== null && canSetGoal,
+        goalNeedsStory,
         hasVersions: shownTools.has("versions"),
         hasScenes:
           shownTools.has("scene-panel") &&
@@ -2897,7 +3163,12 @@
         outsideFocus(() => studioTabs?.requestFrame(docFrame(doc)))}
       onopenprofile={({ id }: ProfileItem) => openProfilePage(id)}
       onprofilebeside={({ id, title }: ProfileItem) =>
-        outsideFocus(() => studioTabs?.requestFrame(profileFrame(id, title)))}
+        outsideFocus(() =>
+          studioTabs?.requestFrame({
+            ...profileFrame(id, title),
+            openedBy: "mention",
+          }),
+        )}
       onclose={() => (paletteMode = null)}
     />
   {/if}
@@ -3025,6 +3296,11 @@
         : t("studio.close.lost_since", { time: CLOCK.format(closeSavedAt) })}
     {/if}
   </p>
+  <p>
+    <button type="button" class="copy-link" onclick={() => void copyUnsaved()}>
+      {t("studio.close.copy")}
+    </button>
+  </p>
   {#if closeCopyNotice !== null}
     <p class="notice" role="status">{closeCopyNotice}</p>
   {/if}
@@ -3032,15 +3308,13 @@
     <p class="copy-error" role="alert">{closeCopyError}</p>
   {/if}
   {#snippet footer()}
-    <span class:danger={!savedWhileAsking}>
-      <Button
-        label={savedWhileAsking
-          ? t("studio.close.close")
-          : t("studio.close.discard")}
-        onclick={() => void discard()}
-      />
-    </span>
-    <Button label={t("studio.close.copy")} onclick={() => void copyUnsaved()} />
+    <Button
+      variant={savedWhileAsking ? "secondary" : "danger"}
+      label={savedWhileAsking
+        ? t("studio.close.close")
+        : t("studio.close.discard")}
+      onclick={() => void discard()}
+    />
     <span bind:this={keepButton}>
       <Button
         variant="primary"
@@ -3131,6 +3405,34 @@
   }
 
   /* Lối về Chương đang viết ghi đủ chữ; tên dài thì cắt cuối để tab, bố cục và ⋯ còn chỗ. */
+  /* Lối mở lại khung Chính, cạnh tiêu đề khi không còn ô trống (P-F39, ca 10). */
+  .reopen {
+    display: flex;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+
+  .reopen button {
+    overflow: hidden;
+    min-inline-size: 0;
+    block-size: var(--compact-control);
+    padding-inline: var(--space-2);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-control);
+    background: none;
+    color: var(--color-accent);
+    font: inherit;
+    font-size: var(--font-size-secondary);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .reopen button:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+
   .back.writing {
     display: block;
     inline-size: auto;
@@ -3222,10 +3524,18 @@
     cursor: pointer;
   }
 
-  /* Nút bỏ chữ: màu cảnh báo tô tại chỗ, như hộp xem trước của Lưu trữ (P-F28). */
-  .danger :global(button) {
-    border-color: var(--color-error);
-    background: var(--color-error);
-    color: var(--color-paper);
+  .copy-link {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-accent);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .copy-link:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-width);
   }
 </style>

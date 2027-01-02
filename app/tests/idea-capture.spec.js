@@ -1,3 +1,4 @@
+// nhóm: idea-capture
 import { expect, test } from "@playwright/test";
 
 // Ghi ý nhanh, Duyệt nhanh và bảng Ý tưởng trên dữ liệu mẫu (phiếu P-B69).
@@ -165,18 +166,21 @@ test.describe("quick idea", () => {
   });
 
   for (const theme of ["light", "dark"])
-    test(`the hint inside the field stays readable: ${theme}`, async ({
-      page,
-    }) => {
-      await page.emulateMedia({ colorScheme: theme });
-      await open(page, "idea-panel-sample");
-      const [hint, muted] = await quickField(page).evaluate((input) => [
-        globalThis.getComputedStyle(input, "::placeholder").color,
-        globalThis.getComputedStyle(input.parentElement.querySelector("small"))
-          .color,
-      ]);
-      expect(hint).toBe(muted);
-    });
+    test(
+      `the hint inside the field stays readable: ${theme}`,
+      { tag: theme === "light" ? [] : "@lap" },
+      async ({ page }) => {
+        await page.emulateMedia({ colorScheme: theme });
+        await open(page, "idea-panel-sample");
+        const [hint, muted] = await quickField(page).evaluate((input) => [
+          globalThis.getComputedStyle(input, "::placeholder").color,
+          globalThis.getComputedStyle(
+            input.parentElement.querySelector("small"),
+          ).color,
+        ]);
+        expect(hint).toBe(muted);
+      },
+    );
 
   test("a blank line is refused at the field", async ({ page }) => {
     await open(page, "idea-quick-sample");

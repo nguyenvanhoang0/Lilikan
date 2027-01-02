@@ -30,7 +30,7 @@ pub use milestones::{Milestone, MilestonePin, MilestoneScope};
 pub use output::{
     OutputAmounts, OutputDay, OutputDayStatus, OutputQuery, OutputReport, OutputScope,
 };
-pub use session_notes::SessionNote;
+pub use session_notes::{LatestNote, SessionNote};
 pub use sessions::{SessionDoc, SessionReport, SessionTarget, WritingSession};
 
 #[cfg(test)]

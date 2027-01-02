@@ -13,11 +13,12 @@ use lilikan_core::{
         self, TlArcArchiveReq, TlArcArchiveRes, TlArcCreateReq, TlArcCreateRes, TlArcMemberAddReq,
         TlArcMemberAddRes, TlArcMemberRemoveReq, TlArcMemberRemoveRes, TlArcRestoreReq,
         TlArcRestoreRes, TlArcSaveReq, TlArcSaveRes, TlArcUpdateReq, TlArcUpdateRes,
-        TlNarrativeListReq, TlNarrativeListRes, TlSceneArchiveReq, TlSceneArchiveRes,
-        TlSceneCreateReq, TlSceneCreateRes, TlSceneMoveReq, TlSceneMoveRes, TlSceneRestoreReq,
-        TlSceneRestoreRes, TlSceneUpdateReq, TlSceneUpdateRes, TlTimelineAllListReq,
-        TlTimelineAllListRes, TlTimelineCreateReq, TlTimelineCreateRes, TlTimelineListReq,
-        TlTimelineListRes, TlTimelineRenameReq, TlTimelineRenameRes, TlViewGetReq, TlViewGetRes,
+        TlLastScenesReq, TlLastScenesRes, TlNarrativeListReq, TlNarrativeListRes,
+        TlSceneArchiveReq, TlSceneArchiveRes, TlSceneCreateReq, TlSceneCreateRes, TlSceneMoveReq,
+        TlSceneMoveRes, TlSceneRestoreReq, TlSceneRestoreRes, TlSceneUpdateReq, TlSceneUpdateRes,
+        TlScenesMoveReq, TlScenesMoveRes, TlTimelineAllListReq, TlTimelineAllListRes,
+        TlTimelineCreateReq, TlTimelineCreateRes, TlTimelineListReq, TlTimelineListRes,
+        TlTimelineRenameReq, TlTimelineRenameRes, TlViewGetReq, TlViewGetRes,
     },
 };
 use tauri::State;
@@ -54,6 +55,15 @@ pub(crate) fn tl_narrative_list(
     commands::tl_narrative_list(&state.session()?.vault, req)
 }
 
+// Trang đọc gọi mỗi lần đổi dòng, nên chạy ngoài luồng cửa sổ (P-G49).
+#[tauri::command(async)]
+pub(crate) fn tl_last_scenes(
+    state: State<'_, AppState>,
+    req: TlLastScenesReq,
+) -> Result<TlLastScenesRes, AppError> {
+    commands::tl_last_scenes(&state.session()?.vault, req)
+}
+
 #[tauri::command]
 pub(crate) fn tl_scene_create_from_text(
     state: State<'_, AppState>,
@@ -84,6 +94,14 @@ pub(crate) fn tl_scene_move(
     req: TlSceneMoveReq,
 ) -> Result<TlSceneMoveRes, AppError> {
     commands::tl_scene_move(&state.session()?.vault, req, utc_now_ms()?, SCENE)
+}
+
+#[tauri::command]
+pub(crate) fn tl_scenes_move(
+    state: State<'_, AppState>,
+    req: TlScenesMoveReq,
+) -> Result<TlScenesMoveRes, AppError> {
+    commands::tl_scenes_move(&state.session()?.vault, req, utc_now_ms()?, SCENE)
 }
 
 #[tauri::command]

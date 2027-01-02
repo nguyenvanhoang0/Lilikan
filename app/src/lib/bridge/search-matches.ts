@@ -1,5 +1,6 @@
 // Chỉ dùng cho chỉ mục mẫu. N5 xử lý văn bản thật và trả vùng tô UTF-16.
 import { foldVi } from "../text/fold-vi";
+import { placeTones } from "../text/tone-placement";
 import type { MatchMode } from "./search";
 
 const TOKEN = /[\p{L}\p{N}][\p{L}\p{N}\p{M}]*/gu;
@@ -9,7 +10,9 @@ function tokens(text: string, mode: MatchMode) {
     text:
       mode === "folded"
         ? foldVi(match[0])
-        : match[0].normalize("NFC").toLowerCase(),
+        : placeTones([...match[0].normalize("NFC")])
+            .letters.join("")
+            .toLowerCase(),
     start: match.index,
     end: match.index + match[0].length,
   }));

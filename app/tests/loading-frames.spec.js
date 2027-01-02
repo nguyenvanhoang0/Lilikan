@@ -1,3 +1,4 @@
+// nhóm: journey, library, progress, timeline, toolset, transfer
 // Sáu màn giữ khung khi đang tải hay đọc lỗi (phiếu P-F78). Lệnh đọc được giữ lại rồi mới trả, nên ca đo đúng lúc chờ.
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";
@@ -39,7 +40,7 @@ const SCREENS = [
       tab(page, "Phiên"),
       tab(page, "Sản lượng"),
       combobox(page, "Phạm vi"),
-      page.getByRole("radiogroup", { name: "Kỳ" }),
+      page.getByRole("group", { name: "Kỳ" }),
     ],
     dimmed: (page) => [combobox(page, "Phạm vi")],
     ready: (page) =>
@@ -54,11 +55,13 @@ const SCREENS = [
     frame: (page) => [
       tab(page, "Theo Chương"),
       tab(page, "Lần đăng"),
-      combobox(page, "Quyển"),
-      combobox(page, "Nhãn"),
+      page.getByRole("radiogroup", { name: "Tình trạng" }),
     ],
-    dimmed: (page) => [combobox(page, "Quyển"), button(page, "Ghi lần đăng…")],
-    ready: (page) => pane(page).getByText(/^\d+ Chương$/),
+    dimmed: (page) => [
+      page.getByRole("radio", { name: "Đã sửa sau khi đăng" }),
+      button(page, "Ghi lần đăng…"),
+    ],
+    ready: (page) => pane(page).locator("[data-list-reader]"),
     focused: (page) =>
       page.getByRole("heading", { name: "Tiến độ", exact: true }),
     // Truyện đã có nơi đăng, nên đầu màn có nút «Ghi lần đăng…».
@@ -158,29 +161,32 @@ async function release(page) {
 
 for (const width of [1100, 1440])
   for (const screen of SCREENS) {
-    test(`P-F78 cases 1 to 8: ${screen.name} keeps its frame while loading at ${width} px`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height: 800 });
-      await open(
-        page,
-        screen.url,
-        each(screen.command, { hold: true }),
-        screen.prepare,
-      );
-      for (const item of screen.frame(page)) await expect(item).toBeVisible();
-      await expect(busy(page)).toContainText("Đang tải…");
-      for (const item of screen.dimmed(page)) await expect(item).toBeDisabled();
-      // Ô lọc đứng sẵn thì phải có chữ của lựa chọn đang áp.
-      for (const box of await pane(page).getByRole("combobox").all())
-        await expect(box.locator(".value")).toHaveText(/\S/);
-      await expect(page.locator("[data-count]")).toHaveCount(0);
-      const before = await places(screen.frame(page));
-      await release(page);
-      await expect(screen.ready(page)).toBeVisible();
-      await expect(busy(page)).toHaveCount(0);
-      expect(await places(screen.frame(page))).toEqual(before);
-    });
+    test(
+      `P-F78 cases 1 to 8: ${screen.name} keeps its frame while loading at ${width} px`,
+      { tag: width === 1100 ? [] : "@lap" },
+      async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await open(
+          page,
+          screen.url,
+          each(screen.command, { hold: true }),
+          screen.prepare,
+        );
+        for (const item of screen.frame(page)) await expect(item).toBeVisible();
+        await expect(busy(page)).toContainText("Đang tải…");
+        for (const item of screen.dimmed(page))
+          await expect(item).toBeDisabled();
+        // Ô lọc đứng sẵn thì phải có chữ của lựa chọn đang áp.
+        for (const box of await pane(page).getByRole("combobox").all())
+          await expect(box.locator(".value")).toHaveText(/\S/);
+        await expect(page.locator("[data-count]")).toHaveCount(0);
+        const before = await places(screen.frame(page));
+        await release(page);
+        await expect(screen.ready(page)).toBeVisible();
+        await expect(busy(page)).toHaveCount(0);
+        expect(await places(screen.frame(page))).toEqual(before);
+      },
+    );
   }
 
 for (const screen of SCREENS)
@@ -224,11 +230,7 @@ test("P-F78 case 7: tabs and filters still change while Hành trình viết show
     each("jourPinList", { code: "db.busy" }),
   );
   await expect(retry(page)).toBeVisible();
-  await page
-    .getByRole("radiogroup", { name: "Kỳ" })
-    .getByRole("radio")
-    .nth(1)
-    .check({ force: true });
+  await page.getByRole("button", { name: "Bảy ngày trước" }).click();
   await tab(page, "Cột mốc").click();
   await expect(tab(page, "Cột mốc")).toHaveAttribute("aria-selected", "true");
   await expect(retry(page)).toBeVisible();
@@ -236,16 +238,20 @@ test("P-F78 case 7: tabs and filters still change while Hành trình viết show
     (await ipc(page).calls()).filter(
       ({ command }) => command === "jourSessionList",
     );
-  const [{ req: first }] = await reads();
   await page.evaluate(() => {
     globalThis.lilikanSample.faults.length = 0;
   });
   await retry(page).click();
   await expect(retry(page)).toHaveCount(0);
   // «Thử lại» đọc đúng kỳ vừa chọn.
-  expect(JSON.stringify((await reads()).at(-1).req)).not.toBe(
-    JSON.stringify(first),
-  );
+  const weekAgo = await page.evaluate(() => {
+    const day = new Date();
+    day.setDate(day.getDate() - 7);
+    return day.toLocaleDateString("sv");
+  });
+  await tab(page, "Phiên").click();
+  await expect.poll(async () => (await reads()).length).toBe(1);
+  expect((await reads())[0].req.through_day).toBe(weekAgo);
 });
 
 test("P-F78 case 7: tabs and filters still change while Tiến độ shows an error", async ({
@@ -257,8 +263,9 @@ test("P-F78 case 7: tabs and filters still change while Tiến độ shows an er
     each("pubStoryProgressGet", { code: "db.busy" }),
   );
   await expect(retry(page)).toBeVisible();
-  await combobox(page, "Nhãn").click();
-  await page.getByRole("option").nth(1).click();
+  const edited = page.getByRole("radio", { name: "Đã sửa sau khi đăng" });
+  await edited.click();
+  await expect(edited).toBeChecked();
   await tab(page, "Lần đăng").click();
   await expect(tab(page, "Lần đăng")).toHaveAttribute("aria-selected", "true");
   await expect(retry(page)).toBeVisible();

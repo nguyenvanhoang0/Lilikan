@@ -8,7 +8,14 @@ import type { LibStoryGetRes } from "../types/gen/LibStoryGetRes";
 import type { SearchResultHit } from "../types/gen/SearchResultHit";
 import type { ShelfStory } from "../types/gen/ShelfStory";
 import type { StoryId } from "../types/gen/StoryId";
-import { libChapterList, libShelfList, libStoryGet } from "./gen/commands";
+import {
+  cfgScopeGet,
+  libChapterList,
+  libShelfList,
+  libStoryGet,
+  wikiProfileList,
+  wikiProfileSearch,
+} from "./gen/commands";
 import {
   SEARCH_TAURI_COMMANDS,
   contextOption,
@@ -140,6 +147,7 @@ export function tauriSearchCommands(): SearchCommands {
           title,
           owner: { kind: "story", id: story_id },
           current: story_id === openStory,
+          storyId: story_id,
         }),
       );
       if (libraryContext) {
@@ -233,6 +241,21 @@ export function tauriSearchCommands(): SearchCommands {
           volumeTitle: volumeTitle(chapter.volume_id),
         })),
       };
+    },
+
+    // Mô-đun đang tắt thì Tìm kiếm không kể dữ liệu của nó; trang Wiki vẫn tìm được.
+    async findProfiles(req) {
+      const { features } = await cfgScopeGet({
+        target: { kind: "story", id: req.scope_id },
+      });
+      return features.m02_wiki?.value ? wikiProfileSearch(req) : null;
+    },
+
+    async wikiTypes(scope_id) {
+      const { types = [] } = await wikiProfileList({ scope_id, limit: 1 });
+      return types
+        .filter(({ hidden }) => !hidden)
+        .map(({ code, name }) => ({ code, title: name }));
     },
 
     async searchStatus(req) {

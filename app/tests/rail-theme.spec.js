@@ -1,3 +1,4 @@
+// nhóm: app
 import { expect, test } from "@playwright/test";
 import { composite, contrast } from "./support/contrast.js";
 
@@ -91,35 +92,37 @@ async function paint(page, background, color) {
 }
 
 for (const [theme, colors] of Object.entries(PALETTE)) {
-  test(`B40 applies the ${theme} palette to the live shell`, async ({
-    page,
-  }) => {
-    await page.emulateMedia({ colorScheme: systemScheme(theme) });
-    await page.goto("/");
-    const nav = rail(page);
-    await expect(current(nav)).toHaveAttribute("aria-current", "page");
-    await setTheme(page, theme);
+  test(
+    `B40 applies the ${theme} palette to the live shell`,
+    { tag: theme === "sang" ? [] : "@lap" },
+    async ({ page }) => {
+      await page.emulateMedia({ colorScheme: systemScheme(theme) });
+      await page.goto("/");
+      const nav = rail(page);
+      await expect(current(nav)).toHaveAttribute("aria-current", "page");
+      await setTheme(page, theme);
 
-    await expect.soft(nav).toHaveCSS("background-color", colors.rail);
-    await expect.soft(nav).toHaveCSS("color", colors.ink);
-    await expect
-      .soft(titleBar(page))
-      .toHaveCSS("background-color", colors.rail);
-    await expect.soft(titleBar(page)).toHaveCSS("color", colors.ink);
-    await expect
-      .soft(current(nav))
-      .toHaveCSS("background-color", colors.selected);
-    await expect.soft(current(nav)).toHaveCSS("color", "rgb(255, 255, 255)");
-    await expect
-      .soft(current(nav).locator("svg path.spines"))
-      .toHaveCSS("fill", "rgb(255, 255, 255)");
-    await expect
-      .soft(current(nav).locator("svg path.dots"))
-      .toHaveCSS("fill", "rgb(224, 174, 138)");
-    expect(
-      await paint(page, "var(--color-toast)", "var(--color-on-toast)"),
-    ).toEqual([colors.toast, colors.toastInk]);
-  });
+      await expect.soft(nav).toHaveCSS("background-color", colors.rail);
+      await expect.soft(nav).toHaveCSS("color", colors.ink);
+      await expect
+        .soft(titleBar(page))
+        .toHaveCSS("background-color", colors.rail);
+      await expect.soft(titleBar(page)).toHaveCSS("color", colors.ink);
+      await expect
+        .soft(current(nav))
+        .toHaveCSS("background-color", colors.selected);
+      await expect.soft(current(nav)).toHaveCSS("color", "rgb(255, 255, 255)");
+      await expect
+        .soft(current(nav).locator("svg path.spines"))
+        .toHaveCSS("fill", "rgb(255, 255, 255)");
+      await expect
+        .soft(current(nav).locator("svg path.dots"))
+        .toHaveCSS("fill", "rgb(224, 174, 138)");
+      expect(
+        await paint(page, "var(--color-toast)", "var(--color-on-toast)"),
+      ).toEqual([colors.toast, colors.toastInk]);
+    },
+  );
 }
 
 async function railItemPaint(item) {
@@ -364,68 +367,71 @@ test("B90 gives the light theme every value of sys on a light system", async ({
 });
 
 for (const theme of ["giay_am", "sang"]) {
-  test(`B40 uses system surfaces, ink and selection in forced colors (${theme})`, async ({
-    page,
-    context,
-  }) => {
-    await page.emulateMedia({ forcedColors: "active", colorScheme: "light" });
-    await page.goto("/");
-    const nav = rail(page);
-    await expect(current(nav)).toHaveAttribute("aria-current", "page");
-    await setTheme(page, theme);
-    const [canvas, ink] = await paint(page, "Canvas", "ButtonText");
-    const [highlight, onHighlight] = await paint(
-      page,
-      "Highlight",
-      "HighlightText",
-    );
+  test(
+    `B40 uses system surfaces, ink and selection in forced colors (${theme})`,
+    { tag: theme === "sang" ? [] : "@lap" },
+    async ({ page, context }) => {
+      await page.emulateMedia({ forcedColors: "active", colorScheme: "light" });
+      await page.goto("/");
+      const nav = rail(page);
+      await expect(current(nav)).toHaveAttribute("aria-current", "page");
+      await setTheme(page, theme);
+      const [canvas, ink] = await paint(page, "Canvas", "ButtonText");
+      const [highlight, onHighlight] = await paint(
+        page,
+        "Highlight",
+        "HighlightText",
+      );
 
-    await expect.soft(nav).toHaveCSS("background-color", canvas);
-    await expect.soft(nav).toHaveCSS("color", ink);
-    await expect.soft(titleBar(page)).toHaveCSS("background-color", canvas);
-    await expect.soft(titleBar(page)).toHaveCSS("color", ink);
-    await expect.soft(current(nav)).toHaveCSS("background-color", highlight);
-    await expect(current(nav)).toHaveCSS("color", onHighlight);
-    await expect
-      .soft(current(nav).locator("svg path.spines"))
-      .toHaveCSS("fill", onHighlight);
-    await expect
-      .soft(current(nav).locator("svg path.dots"))
-      .toHaveCSS("fill", onHighlight);
+      await expect.soft(nav).toHaveCSS("background-color", canvas);
+      await expect.soft(nav).toHaveCSS("color", ink);
+      await expect.soft(titleBar(page)).toHaveCSS("background-color", canvas);
+      await expect.soft(titleBar(page)).toHaveCSS("color", ink);
+      await expect.soft(current(nav)).toHaveCSS("background-color", highlight);
+      await expect(current(nav)).toHaveCSS("color", onHighlight);
+      await expect
+        .soft(current(nav).locator("svg path.spines"))
+        .toHaveCSS("fill", onHighlight);
+      await expect
+        .soft(current(nav).locator("svg path.dots"))
+        .toHaveCSS("fill", onHighlight);
 
-    const catalog = await context.newPage();
-    await catalog.emulateMedia({
-      forcedColors: "active",
-      colorScheme: "light",
-    });
-    await catalog.goto("/#/catalog");
-    const ordinary = current(
-      catalog.locator(
-        '[data-catalog-entry="Navbar"] nav[data-position="right"]',
-      ),
-    );
-    await expect(ordinary).toBeVisible();
-    await setTheme(catalog, theme);
-    await ordinary.hover();
-    await expect(ordinary).toHaveCSS("color", ink);
-    await expect
-      .soft(ordinary.locator("svg path.spines"))
-      .toHaveCSS("fill", ink);
-    await expect.soft(ordinary.locator("svg path.dots")).toHaveCSS("fill", ink);
+      const catalog = await context.newPage();
+      await catalog.emulateMedia({
+        forcedColors: "active",
+        colorScheme: "light",
+      });
+      await catalog.goto("/#/catalog");
+      const ordinary = current(
+        catalog.locator(
+          '[data-catalog-entry="Navbar"] nav[data-position="right"]',
+        ),
+      );
+      await expect(ordinary).toBeVisible();
+      await setTheme(catalog, theme);
+      await ordinary.hover();
+      await expect(ordinary).toHaveCSS("color", ink);
+      await expect
+        .soft(ordinary.locator("svg path.spines"))
+        .toHaveCSS("fill", ink);
+      await expect
+        .soft(ordinary.locator("svg path.dots"))
+        .toHaveCSS("fill", ink);
 
-    const status = await context.newPage();
-    await status.emulateMedia({
-      forcedColors: "active",
-      colorScheme: "light",
-    });
-    await status.goto("/#/vault-status");
-    const mark = titleBar(status).locator(".mark");
-    await expect(mark).toBeVisible();
-    await setTheme(status, theme);
-    await expect.soft(mark).toHaveCSS("background-color", canvas);
-    await expect.soft(mark.locator("svg path.spines")).toHaveCSS("fill", ink);
-    await expect.soft(mark.locator("svg path.dots")).toHaveCSS("fill", ink);
-  });
+      const status = await context.newPage();
+      await status.emulateMedia({
+        forcedColors: "active",
+        colorScheme: "light",
+      });
+      await status.goto("/#/vault-status");
+      const mark = titleBar(status).locator(".mark");
+      await expect(mark).toBeVisible();
+      await setTheme(status, theme);
+      await expect.soft(mark).toHaveCSS("background-color", canvas);
+      await expect.soft(mark.locator("svg path.spines")).toHaveCSS("fill", ink);
+      await expect.soft(mark.locator("svg path.dots")).toHaveCSS("fill", ink);
+    },
+  );
 }
 
 const EDGES = {

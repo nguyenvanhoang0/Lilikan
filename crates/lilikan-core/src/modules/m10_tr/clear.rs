@@ -97,7 +97,21 @@ pub fn undo_clear_source(
                  WHERE context_id = ?1 AND translated_doc_id = ?2 AND active = 1",
             )?
             .exists(key)?;
-        if is_bound || chapter_of_doc(tx, context, doc_id)?.is_some() {
+        // Bản gốc và bản dịch đã bỏ đánh dấu dời riêng được, nên có thể không còn ở cùng nơi.
+        let is_apart = tx
+            .prepare(
+                "SELECT 1 FROM tr_sources s
+                 WHERE s.context_id = ?1 AND s.translated_doc_id = ?2 AND s.cleared_op_id = ?3
+                   AND s.source_doc_id IS NOT NULL
+                   AND NOT EXISTS (SELECT 1 FROM doc_heads h
+                                   WHERE h.context_id = s.context_id AND h.doc_id = s.source_doc_id)",
+            )?
+            .exists(params![
+                context.to_bytes(),
+                doc_id.to_bytes(),
+                req.target_op_id.to_bytes()
+            ])?;
+        if is_bound || is_apart || chapter_of_doc(tx, context, doc_id)?.is_some() {
             return Err(conflict("Document changed since the clear"));
         }
         tx.execute(

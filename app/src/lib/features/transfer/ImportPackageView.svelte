@@ -1,6 +1,6 @@
 <!-- Nối màn nhập gói với kho đang mở (phiếu P-E28): gói, lựa chọn và việc nền ở `ImportSession`. -->
 <script lang="ts">
-  import { onDestroy, tick } from "svelte";
+  import { onMount, tick } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import { t } from "../../i18n/translate";
   import type { FeatureViewProps } from "../../shell/registry";
@@ -49,7 +49,10 @@
     );
   });
 
-  onDestroy(() => session.leave());
+  onMount(() => {
+    session.enter();
+    return () => session.leave();
+  });
 </script>
 
 <div bind:this={frame}>

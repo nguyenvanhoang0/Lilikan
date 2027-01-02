@@ -1,3 +1,4 @@
+// nhóm: wiki-usage
 import { expect, test } from "@playwright/test";
 import {
   addAliases,
@@ -506,56 +507,62 @@ for (const viewport of [
   { width: 1440, height: 900 },
   { width: 1100, height: 700 },
 ]) {
-  test(`fits at ${viewport.width} px`, async ({ page }) => {
-    await page.setViewportSize(viewport);
-    await open(page);
-    const smallTargets = (root) =>
-      root.evaluate((node) =>
-        [...node.querySelectorAll("button, a[href], input, [role=combobox]")]
-          .filter((item) => item.getClientRects().length > 0)
-          .map((item) => {
-            // Ô chọn bấm được trên cả nhãn.
-            const target = item.closest("label") ?? item;
-            const { width, height } = target.getBoundingClientRect();
-            return [target.textContent.trim(), width, height];
-          })
-          .filter(([, width, height]) => width < 24 || height < 24),
-      );
-    const overflow = () =>
-      page.evaluate(
-        () =>
-          document.querySelector("[data-scroll-pane]").scrollWidth -
-          document.querySelector("[data-scroll-pane]").clientWidth,
-      );
-    for (const name of GROUPS) await group(usage(page), name).click();
-    expect(await overflow()).toBe(0);
-    expect(await smallTargets(page.locator("[data-feature-frame]"))).toEqual(
-      [],
-    );
-
-    for (const [name, primary] of [
-      ["Đổi tên…", "Lưu tên"],
-      ["Gộp với hồ sơ khác…", "Gộp hai hồ sơ"],
-      ["Lưu trữ…", "Lưu trữ"],
-    ]) {
-      await command(page, name);
-      if (name === "Đổi tên…")
-        await dialog(page)
-          .getByRole("checkbox", { name: "Thay chữ trong bản văn" })
-          .check();
-      // Mở hết các nhóm để danh sách dài nhất có thể.
-      const closed = dialog(page).locator("li > button[aria-expanded=false]");
-      while ((await closed.count()) > 0) await closed.first().click();
-      const box = await dialog(page).boundingBox();
-      expect(box.width).toBeGreaterThanOrEqual(520);
-      expect(box.width).toBeLessThanOrEqual(560);
-      await expect(inDialog(page, primary)).toBeInViewport({ ratio: 1 });
-      const button = await inDialog(page, primary).boundingBox();
-      expect(button.y + button.height).toBeLessThanOrEqual(box.y + box.height);
-      expect(await smallTargets(dialog(page))).toEqual([]);
+  test(
+    `fits at ${viewport.width} px`,
+    { tag: viewport.width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await open(page);
+      const smallTargets = (root) =>
+        root.evaluate((node) =>
+          [...node.querySelectorAll("button, a[href], input, [role=combobox]")]
+            .filter((item) => item.getClientRects().length > 0)
+            .map((item) => {
+              // Ô chọn bấm được trên cả nhãn.
+              const target = item.closest("label") ?? item;
+              const { width, height } = target.getBoundingClientRect();
+              return [target.textContent.trim(), width, height];
+            })
+            .filter(([, width, height]) => width < 24 || height < 24),
+        );
+      const overflow = () =>
+        page.evaluate(
+          () =>
+            document.querySelector("[data-scroll-pane]").scrollWidth -
+            document.querySelector("[data-scroll-pane]").clientWidth,
+        );
+      for (const name of GROUPS) await group(usage(page), name).click();
       expect(await overflow()).toBe(0);
-      await page.keyboard.press("Escape");
-      await expect(dialog(page)).toHaveCount(0);
-    }
-  });
+      expect(await smallTargets(page.locator("[data-feature-frame]"))).toEqual(
+        [],
+      );
+
+      for (const [name, primary] of [
+        ["Đổi tên…", "Lưu tên"],
+        ["Gộp với hồ sơ khác…", "Gộp hai hồ sơ"],
+        ["Lưu trữ…", "Lưu trữ"],
+      ]) {
+        await command(page, name);
+        if (name === "Đổi tên…")
+          await dialog(page)
+            .getByRole("checkbox", { name: "Thay chữ trong bản văn" })
+            .check();
+        // Mở hết các nhóm để danh sách dài nhất có thể.
+        const closed = dialog(page).locator("li > button[aria-expanded=false]");
+        while ((await closed.count()) > 0) await closed.first().click();
+        const box = await dialog(page).boundingBox();
+        expect(box.width).toBeGreaterThanOrEqual(520);
+        expect(box.width).toBeLessThanOrEqual(560);
+        await expect(inDialog(page, primary)).toBeInViewport({ ratio: 1 });
+        const button = await inDialog(page, primary).boundingBox();
+        expect(button.y + button.height).toBeLessThanOrEqual(
+          box.y + box.height,
+        );
+        expect(await smallTargets(dialog(page))).toEqual([]);
+        expect(await overflow()).toBe(0);
+        await page.keyboard.press("Escape");
+        await expect(dialog(page)).toHaveCount(0);
+      }
+    },
+  );
 }

@@ -16,4 +16,8 @@ vault_folder: string | null,
 /**
  * Tác giả đã chọn «Tạo kho mới»: chỉ khi đó thư mục chưa có trong sổ mới được dựng kho (P-E71).
  */
-create_new?: boolean, };
+create_new?: boolean, 
+/**
+ * Bản làm việc lấy từ `vault_registry_list`, khi hai bản cùng trỏ một thư mục kho (P-C47).
+ */
+workspace?: string, };

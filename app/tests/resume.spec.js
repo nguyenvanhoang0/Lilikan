@@ -1,3 +1,4 @@
+// nhóm: resume, studio-tabs
 import { expect, test } from "@playwright/test";
 import { pageWidth } from "./support/page-scroll.js";
 import { PARAMS } from "../src/lib/types/gen/params.ts";
@@ -599,8 +600,10 @@ test.describe("the real studio and library", () => {
       .getByRole("navigation")
       .getByRole("link", { name: "Thư viện", exact: true })
       .click();
-    await expect(line(page)).toHaveText("Viết tiếp · Chương 1 · Bến đợi");
-    await expect(line(page)).toHaveAttribute("title", /^v1 · sửa /);
+    await expect(line(page)).toHaveText(
+      "Viết tiếp · Truyện chưa đặt tên · Chương 1 · Bến đợi",
+    );
+    await expect(line(page)).toHaveAttribute("title", /\nv1 · sửa /);
     await button(page, "Viết tiếp").click();
     await expect(heading(page)).toHaveText("Bến đợi");
     await expect(writing(page)).toBeFocused();
@@ -793,8 +796,8 @@ test.describe("the real studio and library", () => {
         .getByRole("link", { name: "Thư viện", exact: true })
         .click();
       if (sentence === null)
-        await expect(line(page)).toHaveAttribute("title", /^v1 · sửa /);
-      else await expect(line(page).locator("span")).toHaveText(sentence);
+        await expect(line(page)).toHaveAttribute("title", /\nv1 · sửa /);
+      else await expect(line(page).getByText(sentence)).toBeVisible();
       await expect(line(page)).toContainText("Bến đợi");
     });
   }
@@ -1160,17 +1163,19 @@ test.describe("the real studio and library", () => {
   });
 
   for (const width of [1440, 1100])
-    test(`the bar sits under the frames at ${width} px, nothing overflows`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height: 900 });
-      await newStory(page);
-      await newChapter(page, "Bến đợi", "Nước lên chậm.");
-      const box = await bar(page).boundingBox();
-      const frames = await page.locator("[data-frame]").first().boundingBox();
-      expect(Math.round(box.height)).toBe(34);
-      expect(box.y + box.height).toBeLessThanOrEqual(900);
-      expect(frames.y + frames.height).toBeLessThanOrEqual(box.y + 0.5);
-      expect(await pageWidth(page)).toBe(width);
-    });
+    test(
+      `the bar sits under the frames at ${width} px, nothing overflows`,
+      { tag: width === 1100 ? [] : "@lap" },
+      async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await newStory(page);
+        await newChapter(page, "Bến đợi", "Nước lên chậm.");
+        const box = await bar(page).boundingBox();
+        const frames = await page.locator("[data-frame]").first().boundingBox();
+        expect(Math.round(box.height)).toBe(34);
+        expect(box.y + box.height).toBeLessThanOrEqual(900);
+        expect(frames.y + frames.height).toBeLessThanOrEqual(box.y + 0.5);
+        expect(await pageWidth(page)).toBe(width);
+      },
+    );
 });

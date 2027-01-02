@@ -5,6 +5,7 @@
   import Checkbox from "../../ui/basic/Checkbox.svelte";
   import TextField from "../../ui/basic/TextField.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { retyped } from "../../workspace/pending-form.svelte";
   import { profileCrumb } from "./labels";
   import PlaceGroups from "./PlaceGroups.svelte";
   import {
@@ -65,6 +66,7 @@
 
 <UsageDialog
   bind:this={box}
+  selectOnOpen
   bind:seen
   {preview}
   title={t("wiki_usage.rename.title", { name: before })}
@@ -72,6 +74,7 @@
   primary={t("wiki_usage.rename.submit")}
   staleMessage={t("wiki_usage.rename.stale")}
   disabled={title === "" || sameTitle(title, before)}
+  dirty={retyped(name, before)}
   onsubmit={() =>
     onrename({
       expected_rev: seen.rev,

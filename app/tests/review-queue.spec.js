@@ -1,3 +1,4 @@
+// nhóm: review-queue
 import { expect, test } from "@playwright/test";
 import {
   commandsFor,
@@ -661,45 +662,49 @@ for (const viewport of [
   { width: 1440, height: 900 },
   { width: 1100, height: 700 },
 ]) {
-  test(`fits at ${viewport.width} px`, async ({ page }) => {
-    await page.setViewportSize(viewport);
-    await open(page, "?state=many");
-    await expect(rows(page)).toHaveCount(24);
-    // Trang dài nên có thanh cuộn dọc.
-    expect(
-      await page.evaluate(
-        () =>
-          document.querySelector("[data-scroll-pane]").scrollHeight >
-          document.querySelector("[data-scroll-pane]").clientHeight,
-      ),
-    ).toBe(true);
-    await rows(page).first().locator("[data-follow] button").click();
-    expect(await pageOverflow(page)).toBe(0);
-    expect(await smallTargets(frame(page))).toEqual([]);
-    // Cột nút nằm trọn trong hàng và không đè lên cột tình trạng.
-    const clipped = await rows(page).evaluateAll((items) =>
-      items.filter((item) => {
-        const bounds = item.getBoundingClientRect();
-        const pill = item
-          .querySelector("[data-state-label]")
-          .getBoundingClientRect();
-        const buttons = [...item.querySelectorAll(".actions button")].map(
-          (node) => node.getBoundingClientRect(),
-        );
-        return (
-          buttons.length !== 2 ||
-          buttons.some(
-            ({ left, right }) => right > bounds.right || left < pill.right,
-          )
-        );
-      }),
-    );
-    expect(clipped).toEqual([]);
+  test(
+    `fits at ${viewport.width} px`,
+    { tag: viewport.width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await open(page, "?state=many");
+      await expect(rows(page)).toHaveCount(24);
+      // Trang dài nên có thanh cuộn dọc.
+      expect(
+        await page.evaluate(
+          () =>
+            document.querySelector("[data-scroll-pane]").scrollHeight >
+            document.querySelector("[data-scroll-pane]").clientHeight,
+        ),
+      ).toBe(true);
+      await rows(page).first().locator("[data-follow] button").click();
+      expect(await pageOverflow(page)).toBe(0);
+      expect(await smallTargets(frame(page))).toEqual([]);
+      // Cột nút nằm trọn trong hàng và không đè lên cột tình trạng.
+      const clipped = await rows(page).evaluateAll((items) =>
+        items.filter((item) => {
+          const bounds = item.getBoundingClientRect();
+          const pill = item
+            .querySelector("[data-state-label]")
+            .getBoundingClientRect();
+          const buttons = [...item.querySelectorAll(".actions button")].map(
+            (node) => node.getBoundingClientRect(),
+          );
+          return (
+            buttons.length !== 2 ||
+            buttons.some(
+              ({ left, right }) => right > bounds.right || left < pill.right,
+            )
+          );
+        }),
+      );
+      expect(clipped).toEqual([]);
 
-    await open(page, "", "review-source");
-    expect(await pageOverflow(page)).toBe(0);
-    expect(await smallTargets(frame(page))).toEqual([]);
-  });
+      await open(page, "", "review-source");
+      expect(await pageOverflow(page)).toBe(0);
+      expect(await smallTargets(frame(page))).toEqual([]);
+    },
+  );
 }
 
 test("the relink window is 760 px and each pane scrolls alone", async ({

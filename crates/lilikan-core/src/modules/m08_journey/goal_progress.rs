@@ -94,7 +94,7 @@ impl Journey<'_> {
             if days.is_empty() {
                 return Ok(progress);
             }
-            let Some(query) = measure_query(goal.measure) else {
+            if goal.measure == GoalMeasure::Chapters {
                 let confirmations = self.vault.read(DbFile::Workspace, |workspace| {
                     chapter_confirmations(
                         workspace,
@@ -112,7 +112,7 @@ impl Journey<'_> {
                     })
                     .collect();
                 return Ok(progress);
-            };
+            }
 
             let volumes = match goal.scope {
                 GoalScope::Story(story) => self.vault.read(DbFile::Workspace, |workspace| {
@@ -124,26 +124,33 @@ impl Journey<'_> {
                 start: progress.start_day.clone(),
                 end: progress.end_day.clone(),
             };
-            let manual = if goal.measure == GoalMeasure::Minutes {
-                manual_minutes(journal, &range, goal.scope, &volumes)?
-            } else {
-                BTreeMap::new()
-            };
+            // Cùng hàm với Sản lượng, gồm cả phiên đang mở (P-G98, ca 9b): hai nơi cùng số, khép phiên không nhảy.
+            let minutes = (goal.measure == GoalMeasure::Minutes)
+                .then(|| {
+                    let scope = goal.scope.into();
+                    let place = self.output_place(scope)?;
+                    self.output_minutes(journal, &range, scope, &place)
+                })
+                .transpose()?;
             let gaps = tracking_gaps(journal, period_start_ms, period_end_ms, None, |kind, id| {
                 goal_gap_reach(self.library, goal.scope, &volumes, kind, id)
             })?;
-            let mut stmt = journal.prepare(query)?;
+            let mut counts = count_query(goal.measure)
+                .map(|query| journal.prepare(query))
+                .transpose()?;
             let (kind, scope_id) = goal.scope.parts();
             let mut outcomes = Vec::with_capacity(days.len());
             for day in &days {
                 let coverage = tracking_status(&gaps, day.start_ms);
                 let amount: Option<f64> = if day.paused {
                     None
+                } else if let Some(counts) = &mut counts {
+                    counts.query_row(params![day.date, kind, scope_id], |row| row.get(0))?
                 } else {
-                    stmt.query_row(params![day.date, kind, scope_id], |row| row.get(0))?
+                    minutes
+                        .as_ref()
+                        .and_then(|days| days.get(&day.date).copied().unwrap_or_default().value())
                 };
-                let amount = amount
-                    .map(|amount| amount + manual.get(&day.date).copied().unwrap_or_default());
                 // Cùng luật với Sản lượng (P-M95, phiếu P-F51): ngày có số thì giữ số dù có quãng tắt ghi;
                 // chỉ ngày không có số nào mới là tắt ghi, để quãng tắt không bao giờ đọc ra 0.
                 let (status, value) = match coverage {
@@ -290,10 +297,12 @@ fn chapter_confirmations(
 ) -> Result<BTreeMap<String, i64>, AppError> {
     // P-M50: N2 thu hồi hàng cũ đúng lúc xác nhận lại. Lần ngược từ mốc
     // còn hiệu lực trước khi lọc kỳ, kể cả khi đồng hồ chạy lùi.
+    // P-C44: nối theo Doc của mốc, không theo ngôn ngữ lúc ghi. Doc đổi ngôn ngữ thì mốc đi theo,
+    // còn bản dịch là Doc khác nên vẫn tính riêng.
     // UNION gộp các lượt trùng mili giây để không lặp vô hạn.
     let mut stmt = workspace.prepare(
         "WITH RECURSIVE drafts AS MATERIALIZED (
-             SELECT p.context_id, p.chapter_id, p.language_tag,
+             SELECT p.context_id, p.chapter_id, p.doc_id,
                     p.confirmed_utc_ms, p.revoked_utc_ms
              FROM work_progress p
              JOIN contexts c USING (context_id)
@@ -302,16 +311,16 @@ fn chapter_confirmations(
                AND (?4 = 'all' OR (?4 = 'story' AND cp.story_id = ?5)
                                OR (?4 = 'volume' AND cp.volume_id = ?5))
          ), chain AS (
-             SELECT context_id, chapter_id, language_tag, confirmed_utc_ms
+             SELECT context_id, chapter_id, doc_id, confirmed_utc_ms
              FROM drafts WHERE revoked_utc_ms IS NULL
              UNION
-             SELECT d.context_id, d.chapter_id, d.language_tag, d.confirmed_utc_ms
-             FROM chain c JOIN drafts d USING (context_id, chapter_id, language_tag)
+             SELECT d.context_id, d.chapter_id, d.doc_id, d.confirmed_utc_ms
+             FROM chain c JOIN drafts d USING (context_id, chapter_id, doc_id)
              WHERE d.revoked_utc_ms = c.confirmed_utc_ms
          ), roots AS (
              SELECT * FROM chain
              EXCEPT
-             SELECT context_id, chapter_id, language_tag, revoked_utc_ms
+             SELECT context_id, chapter_id, doc_id, revoked_utc_ms
              FROM drafts WHERE revoked_utc_ms <> confirmed_utc_ms
          ), confirmations AS (
              SELECT MIN(confirmed_utc_ms) AS first_utc_ms
@@ -330,7 +339,8 @@ fn chapter_confirmations(
     Ok(rows.collect::<Result<_, _>>()?)
 }
 
-fn measure_query(measure: GoalMeasure) -> Option<&'static str> {
+/// Câu đếm theo ngày của tiếng và phiên. Mục tiêu theo phiên vẫn đợi phiên khép.
+fn count_query(measure: GoalMeasure) -> Option<&'static str> {
     // N6 cộng chữ vào bảng ngày ngay khi ghi lô. Đọc số gộp để giữ đúng
     // phạm vi lúc làm và không cộng lại các hàng chi tiết.
     // Ngày có số trước P-C31 trống `words_typed`, giữ cách cũ gồm cả chữ dán.
@@ -352,31 +362,8 @@ fn measure_query(measure: GoalMeasure) -> Option<&'static str> {
             WHERE local_day = ?1 AND session_kind = 'writing'
               AND (?2 = 'all' OR scope_id = ?3)"
         }
-        GoalMeasure::Minutes => {
-            // Giữ tổng ngày cho toàn Thư viện và dùng phạm vi phiên cho hàng cũ chưa tách.
-            "
-            SELECT CASE
-                WHEN COUNT(*) = 0 THEN COALESCE((
-                    SELECT active_min FROM act_daily_totals
-                    WHERE day = ?1 AND scope_kind = ?2 AND scope_id = ifnull(?3, x'')
-                ), 0)
-                WHEN COUNT(active_ms) = COUNT(*) THEN SUM(active_ms) / 60000.0
-            END
-            FROM (
-                SELECT CASE WHEN parts.session_id IS NULL THEN totals.active_ms
-                            ELSE parts.active_ms END AS active_ms
-                FROM act_session_day_totals AS totals JOIN act_sessions AS sessions USING (session_id)
-                LEFT JOIN act_session_day_scope_totals AS parts
-                  ON ?2 = 'story' AND parts.session_id = totals.session_id AND parts.day = totals.day
-                WHERE totals.day = ?1 AND sessions.session_kind = 'writing'
-                  AND sessions.ended_utc_ms IS NOT NULL
-                  AND (?2 = 'all'
-                       OR (parts.session_id IS NULL AND sessions.scope_id = ?3)
-                       OR (parts.scope_kind = ?2 AND parts.scope_id = ?3))
-            )"
-        }
-        // Chương được đọc từ Workspace bên trên.
-        GoalMeasure::Chapters => return None,
+        // Phút đọc cùng hàm với Sản lượng; Chương đọc từ Workspace bên trên.
+        GoalMeasure::Minutes | GoalMeasure::Chapters => return None,
     })
 }
 

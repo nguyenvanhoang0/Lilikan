@@ -1,3 +1,4 @@
+// nhóm: journey
 // Nghiệm thu P-E07 trên màn thật với cầu mẫu.
 import { test, expect } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
@@ -34,13 +35,20 @@ const progress = (value, status = "measured", callNumber = 1) => ({
     days: [{ day: "2026-12-01", segment_target: 800, status, value }],
   },
 });
+// Mục tiêu đặt hôm nay chọn sẵn «Hôm nay» (P-U13); các ca ở đây xem lần hẹn sang ngày mai.
+const tomorrowOnly = async (p) => {
+  const later = p.getByRole("radio", { name: "Ngày mai", exact: true });
+  if ((await later.count()) > 0) await later.check();
+};
 const submit = async (p, text) => {
   await open(p).click();
+  await expect(field(p)).toBeVisible();
+  await tomorrowOnly(p);
   await field(p).fill(text);
   await button(p, "Lưu").click();
 };
 const save = async (p, text) => {
-  // Hộp đóng trước khi gửi lệnh. Không lấy thông báo Hoàn tác của lượt trước làm mốc.
+  // Chờ lượt ghi mới xong. Không lấy thông báo Hoàn tác của lượt trước làm mốc.
   const writes = async () =>
     (await ipc(p).calls()).filter(
       (c) =>
@@ -229,7 +237,9 @@ test("empty sessions, story filter and geometry at 840px", async ({
   page: p,
 }) => {
   await p.setViewportSize({ width: 840, height: 720 });
-  await faults(p, [{ command: "jourSessionList", patch: { sessions: [] } }]);
+  // Cả Truyện lẫn mọi phạm vi đều chưa có phiên nào (P-F49, ca 3).
+  const blank = { command: "jourSessionList", patch: { sessions: [] } };
+  await faults(p, [blank, blank]);
   await p.goto(url);
   await save(p, "800");
   const box = async (l) => {
@@ -521,5 +531,8 @@ test("a disabled goal button explains the read-only vault", async ({
 }) => {
   await p.goto(url.replace("/#", "/?vault=read-only#"));
   await expect(open(p)).toBeDisabled();
-  await expect(p.getByTitle(/^Kho đang mở chỉ đọc/)).toBeVisible();
+  // Nút ghi chú ở hàng phiên cũng mang câu này (P-F49, ca 11).
+  await expect(
+    p.getByTitle(/^Kho đang mở chỉ đọc/).filter({ has: open(p) }),
+  ).toBeVisible();
 });

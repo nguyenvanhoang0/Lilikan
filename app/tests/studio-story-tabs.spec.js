@@ -1,3 +1,4 @@
+// nhóm: studio-tabs, journey, translation-terms, toolset, command-palette
 // Hành trình viết và Thuật ngữ bản dịch là tab trong Soạn thảo (phiếu P-E99).
 import { expect, test } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
@@ -100,38 +101,46 @@ test.beforeEach(async ({ page }) => {
 });
 
 for (const width of [1100, 1440])
-  test(`case 1: ＋ and the palette open one tab for the story at ${width} px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await openChapter(page);
-    const address = page.url();
-    await openFromPlus(page, JOURNEY);
-    await expect(activeTab(page)).toHaveAccessibleName(JOURNEY);
-    await expect(panel(page).getByRole("tab", { name: "Phiên" })).toBeVisible();
-    await expect(panel(page).getByRole("heading", { level: 1 })).toHaveCount(0);
-    await expect(
-      panel(page).getByRole("button", { name: /^Quay lại( Truyện)?$/ }),
-    ).toHaveCount(0);
-    await expect(button(panel(page), "Mục tiêu viết…").first()).toBeVisible();
+  test(
+    `case 1: ＋ and the palette open one tab for the story at ${width} px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await openChapter(page);
+      const address = page.url();
+      await openFromPlus(page, JOURNEY);
+      await expect(activeTab(page)).toHaveAccessibleName(JOURNEY);
+      await expect(
+        panel(page).getByRole("tab", { name: "Phiên" }),
+      ).toBeVisible();
+      await expect(panel(page).getByRole("heading", { level: 1 })).toHaveCount(
+        0,
+      );
+      await expect(
+        panel(page).getByRole("button", { name: /^Quay lại( Truyện)?$/ }),
+      ).toHaveCount(0);
+      await expect(button(panel(page), "Mục tiêu viết…").first()).toBeVisible();
 
-    await openPalette(page, "thuat ngu");
-    await page.keyboard.press("Enter");
-    await expect(activeTab(page)).toHaveAccessibleName(TERMS);
-    await expect(panel(page).locator("[data-item]").first()).toBeVisible();
-    await expect(panel(page).getByRole("heading", { level: 1 })).toHaveCount(0);
-    expect(
-      await panel(page)
-        .locator(".view")
-        .evaluate((view) => view.scrollWidth <= view.clientWidth),
-    ).toBe(true);
+      await openPalette(page, "thuat ngu");
+      await page.keyboard.press("Enter");
+      await expect(activeTab(page)).toHaveAccessibleName(TERMS);
+      await expect(panel(page).locator("[data-item]").first()).toBeVisible();
+      await expect(panel(page).getByRole("heading", { level: 1 })).toHaveCount(
+        0,
+      );
+      expect(
+        await panel(page)
+          .locator(".view")
+          .evaluate((view) => view.scrollWidth <= view.clientWidth),
+      ).toBe(true);
 
-    await openPalette(page, "hanh trinh");
-    await page.keyboard.press("Enter");
-    await expect(activeTab(page)).toHaveAccessibleName(JOURNEY);
-    await expect(tabs(page)).toHaveCount(3);
-    expect(page.url()).toBe(address);
-  });
+      await openPalette(page, "hanh trinh");
+      await page.keyboard.press("Enter");
+      await expect(activeTab(page)).toHaveAccessibleName(JOURNEY);
+      await expect(tabs(page)).toHaveCount(3);
+      expect(page.url()).toBe(address);
+    },
+  );
 
 test("cases 2 and 3: one tab per story, named by story, kept when the frames are hidden", async ({
   page,
@@ -243,6 +252,23 @@ test("case 6: Escape stays in the chapter, and goes to the tab from the view", a
   await expect(writing(page)).toBeVisible();
   expect(page.url()).toBe(address);
   await expect(tabs(page)).toHaveCount(3);
+});
+
+// Phiếu P-F82, ca 7: tab đang xem là một màn thì phím thuộc về màn đó.
+test("P-F82 case 7: Ctrl+F in a view tab does not open the find bar of the hidden chapter", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await writing(page).click();
+  await page.keyboard.press("Control+f");
+  await expect(page.locator(".find-bar")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".find-bar")).toHaveCount(0);
+  await openFromPlus(page, "Hành trình viết");
+  await expect(journeyScope(page)).toBeVisible();
+  await page.keyboard.press("Control+f");
+  await page.keyboard.press("Control+h");
+  await expect(page.locator(".find-bar")).toHaveCount(0);
 });
 
 test("case 7: no way in when translation is off", async ({ page }) => {
@@ -485,6 +511,97 @@ test("the session list is read again when the journey tab comes back", async ({
   await expect(writing(page)).toBeVisible();
   await strip(page).getByRole("tab", { name: JOURNEY, exact: true }).click();
   await expect.poll(reads).toBeGreaterThan(before);
+});
+
+// Chỗ giao của P-F49 và P-F51: lượt đọc ngầm giữ kỳ đang xem và danh sách đang có, kể cả khi lượt đó hỏng.
+test("coming back to the journey tab keeps the list until the new one is read", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 8, 12));
+  await openChapter(page);
+  await openFromPlus(page, JOURNEY);
+  const rows = panel(page).locator("[data-session]");
+  const period = panel(page).getByRole("group", { name: "Kỳ" });
+  await button(period, "Bảy ngày trước").click();
+  await expect(period).toContainText("25/11–01/12");
+  await expect(rows).toHaveCount(2);
+
+  const away = async () => {
+    await strip(page).getByRole("tab").first().click();
+    await expect(writing(page)).toBeVisible();
+    const next = (await count(page, "jourSessionList")) + 1;
+    return {
+      next,
+      back: () =>
+        strip(page).getByRole("tab", { name: JOURNEY, exact: true }).click(),
+    };
+  };
+
+  const slow = await away();
+  await ipc(page).hold("jourSessionList", slow.next);
+  await slow.back();
+  await expect.poll(() => ipc(page).held()).toHaveLength(1);
+  await expect(rows).toHaveCount(2);
+  const call = (await ipc(page).calls()).findLast(
+    ({ command }) => command === "jourSessionList",
+  );
+  expect(call.req).toMatchObject({
+    from_day: "2026-11-25",
+    through_day: "2026-12-01",
+  });
+  await ipc(page).release("jourSessionList", slow.next);
+
+  const broken = await away();
+  await ipc(page).fail("jourSessionList", broken.next, "db.busy");
+  await broken.back();
+  await expect
+    .poll(() => count(page, "jourSessionList"))
+    .toBeGreaterThanOrEqual(broken.next);
+  await expect(rows).toHaveCount(2);
+  await expect(panel(page).getByRole("alert")).toHaveCount(0);
+
+  const [session] = (
+    await page.evaluate(() =>
+      fetch("/src/lib/samples/workspace.json").then((r) => r.json()),
+    )
+  ).act_sessions;
+  const fresh = await away();
+  await page.evaluate(
+    ([callNumber, sessions]) =>
+      globalThis.lilikanSample.faults.push({
+        command: "jourSessionList",
+        callNumber,
+        replace: {
+          sessions,
+          nearest_before_day: null,
+          nearest_after_day: null,
+        },
+      }),
+    [
+      fresh.next,
+      [
+        {
+          session_id: session.session_id,
+          local_day: "2026-12-01",
+          started_utc_ms: new Date(2026, 11, 1, 19, 10).getTime(),
+          ended_utc_ms: new Date(2026, 11, 1, 21, 8).getTime(),
+          open: false,
+          end_estimated: false,
+          active_ms: 118 * 60_000,
+          total_active_ms: 118 * 60_000,
+          scope_id: STORY,
+          doc_id: null,
+          targets: [],
+          docs: [],
+          note_count: 0,
+        },
+      ],
+    ],
+  );
+  await fresh.back();
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("118 phút");
+  await expect(period).toContainText("25/11–01/12");
 });
 
 // Duyệt vòng 1 #1714: số của mục tiêu đọc lại cùng lúc với danh sách Phiên, không đứng ở số cũ.

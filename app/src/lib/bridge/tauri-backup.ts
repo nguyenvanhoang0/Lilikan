@@ -5,6 +5,7 @@ import type {
   BackupSample,
   BackupSettings,
   BackupStory,
+  LaterOutcome,
 } from "./backup-commands";
 import {
   cfgLocalGet,
@@ -76,6 +77,10 @@ function parseReceipt(receipt: JsonValue | null): BackupJobStatus["receipt"] {
       settings_lost: receipt.settings_lost === true,
       replaced: receipt.replaced === true,
       old_copy_kept: receipt.old_copy_kept === true,
+      // Hình dạng do lõi giữ; ca `the_sample_bridge_reports_later_writing_alike` so với tệp mẫu.
+      ...("later" in receipt && {
+        later: receipt.later as unknown as LaterOutcome,
+      }),
       journal: journal ?? null,
     };
   }
@@ -126,6 +131,7 @@ export function tauriBackup(context: TauriBackupContext): BackupSample {
         state: res.state,
         // P-A35 trả thế hệ từ cũ tới mới; giao diện chọn phần tử đầu làm bản mới nhất.
         generations: [...res.generations].reverse(),
+        unreadable: res.unreadable,
         coverage: res.coverage
           ? {
               generation_id: res.coverage.generation_id,
@@ -142,10 +148,16 @@ export function tauriBackup(context: TauriBackupContext): BackupSample {
         op_id,
       });
     },
-    async vaultBackupRestore({ package_directory, vault_folder, op_id }) {
+    async vaultBackupRestore({
+      package_directory,
+      vault_folder,
+      include_later = false,
+      op_id,
+    }) {
       const res = await vaultBackupRestore({
         package_directory,
         vault_folder,
+        include_later,
         op_id,
       });
       return res.status === "accepted"

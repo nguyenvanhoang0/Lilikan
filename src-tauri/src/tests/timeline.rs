@@ -368,6 +368,7 @@ error_cases!(
     tl_scene_create => "module.off",
     tl_scene_update => "notfound.object",
     tl_scene_move => "notfound.object",
+    tl_scenes_move => "notfound.object",
     tl_scene_archive => "notfound.object",
     tl_scene_restore => "notfound.object",
     tl_arc_create => "module.off",
@@ -391,7 +392,8 @@ fn check_error(cmd: &str, code: &str) {
         "title":"Trả kiếm", "summary":null, "type_code":null, "color":null,
         "target":{"scene":op()}, "timeline_name":"Timeline chính",
         "fields":{"title":"Trả kiếm"}, "position":{"volume_id":null,"before_scene_id":null},
-        "add":[], "remove":[]
+        "add":[], "remove":[],
+        "moves":[{"scene_id":op(),"position":{"volume_id":null,"before_scene_id":null}}]
     });
     match cmd {
         "tl_view_get" => req["timeline_id"] = json!(op()),
@@ -483,6 +485,29 @@ fn timeline_shelf() {
         "module.off"
     );
     assert_eq!(list()["timelines"][0]["name"], "Gió");
+}
+
+// Nghiệm thu P-C44 phần 1, ca 5: ba cảnh cuối qua IPC, Timeline tắt vẫn đọc được; ngữ cảnh của nơi khác thì từ chối.
+#[test]
+fn last_scenes() {
+    let f = Fixture::new(ModuleLevel::Basic);
+    for title in ["Một", "Hai", "Ba", "Bốn"] {
+        f.scene(title);
+    }
+    f.level(ModuleLevel::Off);
+    let req = |story: Value, limit| json!({"context_id":f.context,"story_id":story,"limit":limit});
+    let found = f.app.call("tl_last_scenes", req(json!(f.story), 3));
+    let scenes = found["scenes"].as_array().unwrap();
+    let titles: Vec<_> = scenes.iter().map(|scene| &scene["title"]).collect();
+    assert_eq!(titles, ["Hai", "Ba", "Bốn"]);
+    assert!(scenes.iter().all(|scene| scene["number"].is_null()));
+    for (story, limit, code) in [
+        (json!(f.story), 0, "input.invalid"),
+        (json!(op()), 3, "notfound.object"),
+    ] {
+        let error = f.app.invoke("tl_last_scenes", req(story, limit));
+        assert_eq!(error.unwrap_err()["code"], code);
+    }
 }
 
 // P-F27 Phần 2: đổi tên, gửi lại, tên trống, Timeline lạ, tính năng tắt.

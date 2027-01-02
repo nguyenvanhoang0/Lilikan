@@ -56,15 +56,17 @@ const TABLES: [Table; 5] = [
     Table {
         kind: "pub_record",
         name: "pub_records",
-        columns: "publication_id,context_id,chapter_id,target_id,edition_id,language_tag,record_kind,replaces_publication_id,published_utc_ms,published_link,unbound,recorded_utc_ms,tz_offset_min,voided_utc_ms,batch_id",
+        columns: "publication_id,context_id,chapter_id,target_id,edition_id,language_tag,record_kind,replaces_publication_id,published_utc_ms,published_link,unbound,recorded_utc_ms,tz_offset_min,voided_utc_ms,batch_id,recorded_series,recorded_chapter_no",
     },
 ];
 // Giữ nguyên dạng gói v1 cũ khi các trường thêm sau chưa có giá trị.
-const OPTIONAL_FIELDS: [&str; 4] = [
+const OPTIONAL_FIELDS: [&str; 6] = [
     "recorded_utc_ms",
     "tz_offset_min",
     "voided_utc_ms",
     "batch_id",
+    "recorded_series",
+    "recorded_chapter_no",
 ];
 
 fn normalize_optional(row: &mut Value) {
@@ -232,6 +234,7 @@ fn validate(v: &Value) -> Result<(), AppError> {
             "published_utc_ms" | "created_utc_ms" | "recorded_utc_ms" | "voided_utc_ms" => {
                 x.is_i64()
             }
+            "recorded_chapter_no" => x.as_i64().is_some_and(|n| n >= 0),
             "tz_offset_min" => x
                 .as_i64()
                 .and_then(|n| i32::try_from(n).ok())
@@ -251,6 +254,10 @@ fn validate(v: &Value) -> Result<(), AppError> {
         return Err(invalid());
     }
     if t.kind == "pub_record" {
+        // Số không biết thuộc dãy nào, hay dãy không có số, đều không hiện đúng được.
+        if v["recorded_series"].is_null() != v["recorded_chapter_no"].is_null() {
+            return Err(invalid());
+        }
         let revs = v["revisions"].as_array().ok_or_else(invalid)?;
         if (v["unbound"] == 1 || v["record_kind"] == "unpublish") && !revs.is_empty() {
             return Err(invalid());

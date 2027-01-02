@@ -16,7 +16,7 @@ use crate::{
 
 use super::{
     super::{ImportLeftover, reconcile::AcceptedItems},
-    StagedImport,
+    StagedImport, UnsourcedTranslation,
     children::{ChildResults, ParentEffects},
 };
 
@@ -31,7 +31,12 @@ pub(super) fn complete(
     scope_id: Option<Uuid>,
     changed: bool,
     now: UtcMs,
-    (children, effects, leftovers): (&ChildResults, &ParentEffects, &[ImportLeftover]),
+    (children, effects, leftovers, unsourced): (
+        &ChildResults,
+        &ParentEffects,
+        &[ImportLeftover],
+        &[UnsourcedTranslation],
+    ),
 ) -> Result<Value, AppError> {
     if changed {
         signal_index(tx, now)?;
@@ -58,6 +63,9 @@ pub(super) fn complete(
         "unresolved_items": unresolved,
         "leftover_items": leftovers,
     });
+    if !unsourced.is_empty() {
+        report["unsourced_translations"] = json!(unsourced);
+    }
     if !children.is_empty() {
         report["parent_results"] = json!(children.report());
     }
@@ -89,7 +97,8 @@ pub(in crate::foundation::n1_vault::import) fn accepted_items(
            AND ((item.target_kind = 'doc_head' AND item.result = 'take_incoming'
                  AND item.target_id IS NOT NULL)
              OR (item.target_kind = 'doc' AND item.result IN ('take_incoming', 'keep_local'))
-             OR (item.target_kind IN ('chapter_placement', 'doc_placement', 'doc_head', 'work_progress')
+             OR (item.target_kind IN ('chapter_placement', 'doc_placement', 'doc_head', 'work_progress',
+                                      'chapter_doc')
                  AND item.result = 'keep_local')
              OR item.item_key GLOB 'binding:*')
          ORDER BY receipt.imported_utc_ms, receipt.rowid"

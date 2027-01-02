@@ -1,3 +1,4 @@
+// nhóm: timeline
 // Dàn ý xếp lại được (phiếu P-F27, Phần 1). Số trong tên ca là hàng của Bảng ca.
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";
@@ -195,8 +196,11 @@ test("2 the menu of a planned scene, with the ends dimmed", async ({
   await page.keyboard.press("Escape");
   await choose(page, "Cảnh 1", "Chuyển tới…");
   await dialog(page).getByRole("combobox", { name: "Đặt ở" }).click();
-  // Nơi đang đứng không nằm trong danh sách.
-  await expect(page.getByRole("option")).toHaveText(await volumes(page));
+  // Có cả nơi đang đứng, để «Sau cảnh…» xếp lại ngay trong nhóm (phiếu P-F82).
+  await expect(page.getByRole("option")).toHaveText([
+    ...(await volumes(page)),
+    "Chưa phân bổ",
+  ]);
 });
 
 test("3 undo puts a scene back where it was, and focus goes with it", async ({

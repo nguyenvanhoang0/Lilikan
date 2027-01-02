@@ -8,6 +8,7 @@
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { askAboutForm, retyped } from "../../workspace/pending-form.svelte";
   import {
     hasText,
     timelineOfStory,
@@ -67,6 +68,13 @@
       name = "";
     }
     wasOpen = open;
+  });
+
+  askAboutForm({
+    open: () => open,
+    dirty: () => retyped(name),
+    sending: () => busy,
+    discard: () => (open = false),
   });
 
   // Kho chưa có Truyện thì chỉ còn tên để điền: con trỏ vào ô Tên, sau khi hộp tự đặt focus (phiếu P-F88, ca 22).
@@ -224,7 +232,7 @@
     justify-content: space-between;
     padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-control);
-    background: color-mix(in srgb, var(--color-warm) 10%, var(--color-paper));
+    background: var(--color-warning-bg);
   }
 
   .taken span {

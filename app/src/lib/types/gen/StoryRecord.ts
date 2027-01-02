@@ -7,6 +7,22 @@ import type { ChapterId } from "./ChapterId";
  */
 export type StoryRecord = { publication_id: string, chapter_id: ChapterId, target_id: string, language_tag: string, record_kind: string, replaces_publication_id: string | null, published_utc_ms: number, published_link: string | null, revision_id: string | null, local_day: number, 
 /**
+ * Giờ ghi và độ lệch của ngày đăng, để nói số dưới đây là của lúc đăng hay của lúc ghi.
+ */
+recorded_utc_ms?: number, tz_offset_min?: number, 
+/**
+ * Dãy của số Chương lúc ghi: `main`, hoặc mã loại Chương của dãy riêng. Trống khi không biết số.
+ */
+recorded_series?: string, 
+/**
+ * Số của Chương lúc ghi, không đổi theo số hiện nay.
+ */
+recorded_chapter_no?: number, 
+/**
+ * Tên đang dùng của loại ở dãy riêng. Trống với dãy chính và loại đã xóa.
+ */
+recorded_series_name?: string, 
+/**
  * Có mặt khi Chương không còn trong mạch, nên `chapters` không có hàng của nó.
  */
 archived_chapter?: ArchivedChapter, };

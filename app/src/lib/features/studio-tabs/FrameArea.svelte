@@ -228,7 +228,11 @@
           {foot}
           {commands}
           alone={tab.frames.length === 1}
-          bare={alone || (bareSingle && single && frame.role === "main")}
+          bare={alone ||
+            (bareSingle &&
+              single &&
+              frame.role === "main" &&
+              frame.openedBy === undefined)}
           {readOnly}
           behind={behind?.(frame.id)}
           canSwap={cellCount > 1 && tab.frames.length > 1}
@@ -522,5 +526,20 @@
 
   [data-gap="line"] .grip:focus-visible {
     outline-offset: 0;
+  }
+
+  @media (forced-colors: active) {
+    .children button:not([aria-selected="true"]) {
+      border-bottom-color: Canvas;
+    }
+
+    .children button[aria-selected="true"] {
+      border-bottom-color: Highlight;
+    }
+
+    .dot {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
   }
 </style>

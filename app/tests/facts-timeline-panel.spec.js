@@ -1,3 +1,4 @@
+// nhóm: facts-timeline
 import { expect, test } from "@playwright/test";
 import { pageTop } from "./support/page-scroll.js";
 
@@ -127,27 +128,29 @@ test("case 2: a narrow window puts the panel over the grid, never over the chose
 });
 
 for (const width of [1100, 1440])
-  test(`case 3: stepping between changes keeps the column and the cell in sight at ${width} px`, async ({
-    page,
-  }) => {
-    await open(page, MANY, width);
-    await cell(page, FIRST_ROW, 0).click();
-    await openPanel(page);
-    // Đoạn đầu của hồ sơ này dài 17 Chương.
-    for (const chapter of [17, 34, 51]) {
-      await button(panel(page), "Biến chuyển sau ›").click();
-      await expect(cell(page, FIRST_ROW, chapter)).toHaveAttribute(
-        "aria-selected",
-        "true",
-      );
-      await expectClear(page, cell(page, FIRST_ROW, chapter));
-      await expectClear(page, head(page, chapter));
-    }
-    await button(panel(page), "‹ Biến chuyển trước").click();
-    await expectClear(page, cell(page, FIRST_ROW, 34));
-    await expectClear(page, head(page, 34));
-    expect(await pageTop(page)).toBe(0);
-  });
+  test(
+    `case 3: stepping between changes keeps the column and the cell in sight at ${width} px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await open(page, MANY, width);
+      await cell(page, FIRST_ROW, 0).click();
+      await openPanel(page);
+      // Đoạn đầu của hồ sơ này dài 17 Chương.
+      for (const chapter of [17, 34, 51]) {
+        await button(panel(page), "Biến chuyển sau ›").click();
+        await expect(cell(page, FIRST_ROW, chapter)).toHaveAttribute(
+          "aria-selected",
+          "true",
+        );
+        await expectClear(page, cell(page, FIRST_ROW, chapter));
+        await expectClear(page, head(page, chapter));
+      }
+      await button(panel(page), "‹ Biến chuyển trước").click();
+      await expectClear(page, cell(page, FIRST_ROW, 34));
+      await expectClear(page, head(page, 34));
+      expect(await pageTop(page)).toBe(0);
+    },
+  );
 
 test("case 4: dragging any part of the grid moves it, a click still selects", async ({
   page,

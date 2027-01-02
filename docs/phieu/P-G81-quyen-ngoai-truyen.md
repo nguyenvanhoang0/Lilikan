@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**11 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G81`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G81`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,10 +20,10 @@
 | 5 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 43–55 | 43–55 | 53 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 172–190 | 172–190 | 131 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/volume_undo.rs` | dòng 25–40 | 25–40 | 37 |
-| 8 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 525–536 | 525–536 | 115 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 525–536 | 525–536 | 29 |
 | 9 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 340–360 | 340–360 | 73 |
 | 10 | `crates/lilikan-core/src/modules/m04_tl/view.rs` | dòng 157–177 | 157–177 | 74 |
-| 11 | `app/src/lib/features/timeline/live.ts` | dòng 145–163 | 145–163 | 89 |
+| 11 | `app/src/lib/features/timeline/live.ts` | dòng 145–163 | 145–163 | 96 |
 
 ## Mục tiêu
 

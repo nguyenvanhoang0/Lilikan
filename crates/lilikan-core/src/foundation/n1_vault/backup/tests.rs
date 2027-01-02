@@ -11,6 +11,7 @@ use uuid::Uuid;
 
 use crate::common::{
     clock::TestClock,
+    error::AppError,
     file_ops::TempDir,
     id::{ContextId, OpId},
 };
@@ -24,10 +25,10 @@ use crate::foundation::n1_vault::{
 };
 
 use super::{
-    Backup, BackupGeneration, BackupPolicy, BackupRequest, BackupState, Boundary, publications,
-    support,
+    Backup, BackupGeneration, BackupPolicy, BackupRequest, BackupState, BackupStatus, Boundary,
+    publications, support,
 };
-use crate::foundation::n1_vault::package::{BACKUP_PACKAGE, Phase};
+use crate::foundation::n1_vault::package::{BACKUP_PACKAGE, Phase, StagingIo};
 use crate::foundation::n3_editor::{
     DocKind, DocTarget, EdDocCreateReq, EdDocOpenReq, EdDocSaveReq, Editor, SaveKind,
 };
@@ -40,7 +41,9 @@ mod interruption;
 mod journal;
 mod library;
 mod publication_time;
+mod readable;
 mod reading;
+mod unreadable;
 mod workflow;
 
 struct Fixture {
@@ -220,10 +223,29 @@ fn publish(fixture: &Fixture, req: &BackupRequest<'_>) -> BackupGeneration {
         .unwrap()
 }
 
+/// Phần đầu của lượt sao lưu kế: kiểm đủ các bản, hòa giải chỉ dấu, độ phủ và dọn; chưa chụp gì. Lượt hỏi
+/// trạng thái không làm việc này (P-G59).
+fn recover(
+    vault: &Vault,
+    clock: &TestClock,
+    req: &BackupRequest<'_>,
+) -> Result<BackupStatus, AppError> {
+    let backup = Backup::new(vault, clock);
+    let source = support::source(vault, req.scope)?;
+    let inventory = backup.recover(
+        &backup_root(vault, req),
+        source,
+        &CodecRegistry::default(),
+        StagingIo(Some(clock)),
+        |_| Ok(()),
+    )?;
+    Ok(inventory.status(source, backup.settled_state(req, &inventory)?))
+}
+
 fn backup_root(vault: &Vault, req: &BackupRequest<'_>) -> PathBuf {
     let base = req.destination.canonicalize().unwrap();
     support::root(
-        crate::foundation::n1_vault::package::StagingIo(None),
+        StagingIo(None),
         &base,
         support::source(vault, req.scope).unwrap(),
     )
@@ -251,13 +273,7 @@ fn c01_first_stop_precedes_any_destination_write() {
     );
     assert_eq!(fs::read_dir(&root).unwrap().count(), before);
     assert_eq!(coverage(&fixture.vault), [40]);
-    assert_eq!(
-        backup
-            .status(&req, &CodecRegistry::default())
-            .unwrap()
-            .generations,
-        [previous]
-    );
+    assert_eq!(backup.status(&req).unwrap().generations, [previous]);
 }
 
 // Nghiệm thu P-A16 bước nối mốc: giao dịch chụp đọc dấu Workspace, kể cả khi sự kiện còn chậm.
@@ -341,13 +357,7 @@ fn c12_uses_mark_41_after_commit_42_during_asset_copy() {
     );
     assert_eq!(generation.commit_seq, 41);
     assert_eq!(coverage(&fixture.vault), [41]);
-    assert_eq!(
-        backup
-            .status(&req, &CodecRegistry::default())
-            .unwrap()
-            .state,
-        BackupState::Pending
-    );
+    assert_eq!(backup.status(&req).unwrap().state, BackupState::Pending);
 }
 
 fn independent_doc(vault: &Vault) -> (Editor, DocTarget) {
@@ -456,12 +466,6 @@ fn c09_workspace_full_preserves_mark_and_pending_text() {
     );
     assert!(pending_text.is_some());
     let req = manual(&fixture.destination, PackageScope::Library);
-    assert_eq!(
-        backup
-            .status(&req, &CodecRegistry::default())
-            .unwrap()
-            .generations,
-        [previous]
-    );
+    assert_eq!(backup.status(&req).unwrap().generations, [previous]);
     assert_eq!(coverage(&fixture.vault), [40]);
 }

@@ -32,6 +32,16 @@ struct Slot {
     is_active: bool,
 }
 
+impl Slot {
+    fn active(doc: DocId, key: &str) -> Self {
+        Self {
+            doc,
+            key: key.to_owned(),
+            is_active: true,
+        }
+    }
+}
+
 /// Dãy Bản thảo của một chỗ chứa, mọi bản đều có khóa riêng.
 pub(super) struct DraftOrder(Vec<Slot>);
 
@@ -56,6 +66,43 @@ impl DraftOrder {
                     error
                 })?,
         };
+        self.insert_at(at, doc, true)
+    }
+
+    /// Chọn khóa để `doc` đứng trước mọi bản đang dùng. Chưa có bản nào đang dùng thì ở đầu dãy.
+    pub(super) fn insert_first(&mut self, doc: DocId) -> Result<String, AppError> {
+        let at = self.0.iter().position(|slot| slot.is_active).unwrap_or(0);
+        self.insert_at(at, doc, true)
+    }
+
+    /// Chỗ của một bản trở về với khóa cũ `key`. Khóa đó đã có bản khác giữ thì đứng ngay trước bản đó.
+    pub(super) fn put_back(&mut self, doc: DocId, key: &str) -> Result<String, AppError> {
+        if let Some(at) = self.0.iter().position(|slot| slot.key == key) {
+            return self.insert_at(at, doc, true);
+        }
+        let at = self.0.partition_point(|slot| slot.key.as_str() < key);
+        self.0.insert(at, Slot::active(doc, key));
+        Ok(key.to_owned())
+    }
+
+    pub(super) fn holds(&self, key: &str) -> bool {
+        self.0.iter().any(|slot| slot.key == key)
+    }
+
+    /// Chọn khóa cho `doc` ngay sau `previous`, không còn `previous` thì ở cuối. Bài ở Lưu trữ giữ chỗ nhưng
+    /// không làm mốc cho bài khác.
+    pub(super) fn insert_after(
+        &mut self,
+        doc: DocId,
+        previous: DocId,
+        is_active: bool,
+    ) -> Result<String, AppError> {
+        self.0.retain(|slot| slot.doc != doc);
+        let at = self.0.iter().position(|slot| slot.doc == previous);
+        self.insert_at(at.map_or(self.0.len(), |at| at + 1), doc, is_active)
+    }
+
+    fn insert_at(&mut self, at: usize, doc: DocId, is_active: bool) -> Result<String, AppError> {
         let previous = at.checked_sub(1).map(|index| self.0[index].key.as_str());
         let key = sort_key_between(previous, self.0.get(at).map(|slot| slot.key.as_str()))?;
         self.0.insert(
@@ -63,7 +110,7 @@ impl DraftOrder {
             Slot {
                 doc,
                 key: key.clone(),
-                is_active: true,
+                is_active,
             },
         );
         Ok(key)
@@ -208,15 +255,16 @@ struct RecordedKey {
     key: String,
 }
 
-/// Khóa trước và sau của Bản thảo ở mọi lượt chưa hoàn tác. Lượt tạo Chương từ bản thảo không có
-/// hoàn tác, và khóa sau của nó thuộc dãy Chương.
+/// Khóa trước và sau của Bản thảo ở mọi lượt chưa hoàn tác. Lượt tạo Chương từ bản thảo chỉ tính khóa
+/// trước, khóa sau của nó thuộc dãy Chương.
 fn recorded_keys(tx: &Transaction<'_>, shelf: Shelf) -> Result<Vec<RecordedKey>, AppError> {
     let mut found = Vec::new();
     for side in ["before", "after"] {
         let mut stmt = tx.prepare(&format!(
             "SELECT i.op_id, i.item_no, i.object_id, json_extract(i.{side}, '$.sort_key')
              FROM structure_op_items i JOIN structure_ops s USING (op_id)
-             WHERE i.object_kind = 'doc' AND s.op_kind <> 'chapter_from_doc'
+             WHERE i.object_kind = 'doc'
+               AND (s.op_kind <> 'chapter_from_doc' OR '{side}' = 'before')
                AND s.undo_of_op_id IS NULL
                AND NOT EXISTS (SELECT 1 FROM structure_ops undo WHERE undo.undo_of_op_id = s.op_id)
                AND json_extract(i.{side}, '$.context_id') = ?1

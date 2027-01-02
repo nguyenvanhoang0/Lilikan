@@ -12,7 +12,8 @@ use lilikan_core::{
     foundation::{
         n1_vault::storage::Vault,
         n6_framework::session_recorder::{
-            Edit, Observation, RecordingScope, SessionBoundary, SessionRecorder,
+            DEFAULT_ACTIVE_GAP_MS, Edit, Observation, RecordingScope, SessionBoundary,
+            SessionRecorder,
         },
     },
 };
@@ -64,7 +65,9 @@ pub(crate) fn place_mark(received: Observation, age_ms: u32, floor: Option<i64>)
 
 /// Mốc giữ trong cửa sổ `[phien] cua_so_sap_xep`.
 enum Held {
-    Edit(Edit),
+    /// Giao dịch kèm mốc đơn điệu thật lúc gõ, trước khi kẹp vào mốc đã phát cuối: ngưỡng ngừng tay lấy theo mốc này
+    /// (phiếu P-G98).
+    Edit(Edit, i64),
     Activity,
     Tick,
     /// Đổi Doc ở khung chính, kèm phạm vi đang cấp cờ ghi cho Doc mới. Đổi Doc cắt quãng và thiết lập ghi đổi
@@ -100,6 +103,9 @@ struct Worker<'a> {
     /// Mốc neo của các miền đồng hồ còn dùng được, tăng ngặt theo mốc đơn điệu bắt đầu (bất biến 10): chỉ nhịp
     /// của luồng này mở mốc neo, và nhịp được tạo theo thứ tự đơn điệu.
     anchors: Vec<Anchor>,
+    /// Ngưỡng ngừng tay (ms) và mốc đơn điệu nó bắt đầu có hiệu lực, tăng theo mốc; phần tử đầu là ngưỡng lúc mở
+    /// kho. Mỗi lần tác giả đổi số thêm một phần tử (phiếu P-G98).
+    active_gaps: Vec<(i64, i64)>,
 }
 
 impl Worker<'_> {
@@ -119,7 +125,10 @@ impl Worker<'_> {
         match signal {
             Signal::Tick { .. } => self.check_boundary(observed),
             // Mốc mở kho là mốc neo khởi tạo: luồng không tạo nhịp trước `Opened` (bất biến 10, 11 (a)).
-            Signal::Opened { .. } if self.last.is_none() => self.check_boundary(observed),
+            Signal::Opened { .. } if self.last.is_none() => {
+                self.active_gaps = vec![(observed.monotonic_ms, observed.active_gap_ms)];
+                self.check_boundary(observed);
+            }
             _ => {}
         }
         // Mọi tín hiệu lấy giờ lịch từ mốc neo của nó, không từ đồng hồ lúc quan sát (bất biến 10).
@@ -146,6 +155,14 @@ impl Worker<'_> {
             } => {
                 self.recording_enabled = now.recording_enabled;
                 self.hold(now, Held::Setting(scope, scope_enabled));
+            }
+            // Không vào cửa sổ: dấu gõ trước mốc này, kể cả dấu tới muộn, tra được ngưỡng cũ theo mốc của nó.
+            Signal::ActiveGapChanged { .. } => {
+                let index = self
+                    .active_gaps
+                    .partition_point(|&(from, _)| from <= now.monotonic_ms);
+                self.active_gaps
+                    .insert(index, (now.monotonic_ms, now.active_gap_ms));
             }
             // Mở kho và đóng kho (kèm thiết lập ghi lúc mở) đi thẳng: khoảng chưa đo bền ngay (C5, làm rõ (c)).
             Signal::Opened { disabled, .. } => {
@@ -222,7 +239,8 @@ impl Worker<'_> {
     /// ranh giới thuộc miền đồng hồ trước ranh giới đó (C4b, R2-01, R3-01).
     fn hold_mark(&mut self, received: Observation, mark: Mark) {
         let at = self.calendar(place_mark(received, mark.age_ms, self.floor));
-        self.hold(at, Held::Edit(mark.edit));
+        let typed_ms = place_mark(received, mark.age_ms, None).monotonic_ms;
+        self.hold(at, Held::Edit(mark.edit, typed_ms));
     }
 
     /// Thêm một mục vào cửa sổ, sau mọi mục có mốc đơn điệu không muộn hơn nó.
@@ -246,7 +264,11 @@ impl Worker<'_> {
     fn emit(&mut self, at: Observation, item: Held) {
         self.raise_floor(at);
         match item {
-            Held::Edit(edit) => {
+            Held::Edit(edit, typed_ms) => {
+                let at = Observation {
+                    active_gap_ms: self.active_gap_at(typed_ms),
+                    ..at
+                };
                 self.recorder.record_edit(at, edit);
             }
             Held::Activity => self.recorder.observe_activity(at),
@@ -272,6 +294,16 @@ impl Worker<'_> {
             // (bất biến 8 làm rõ (b), bất biến 10).
             Held::Boundary(reason) => self.recorder.close(reason),
         }
+    }
+
+    /// Ngưỡng ngừng tay có hiệu lực tại một mốc đơn điệu. Mốc sớm hơn lúc mở kho dùng ngưỡng lúc mở.
+    fn active_gap_at(&self, monotonic_ms: i64) -> i64 {
+        let index = self
+            .active_gaps
+            .partition_point(|&(from, _)| from <= monotonic_ms);
+        self.active_gaps
+            .get(index.saturating_sub(1))
+            .map_or(DEFAULT_ACTIVE_GAP_MS, |&(_, gap)| gap)
     }
 
     fn emit_setting(&mut self, now: Observation, scope: RecordingScope) {
@@ -391,6 +423,7 @@ pub(crate) fn run_with(vault: &Vault, pace: &mut impl Pace, timing: Timing) {
         held: Vec::new(),
         floor: None,
         anchors: Vec::new(),
+        active_gaps: Vec::new(),
     };
     let wait_ms = i64::try_from(timing.wait.as_millis()).unwrap_or(i64::MAX);
     // Hạn của nhịp kế tính từ nhịp trước, không từ tín hiệu cuối: tín hiệu đến dày hơn nhịp (lưu khi gõ liên

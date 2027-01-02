@@ -1,3 +1,4 @@
+// nhóm: studio-tabs
 // Tab và khung nói rõ trạng thái (phiếu P-F10, Bảng ca hàng 1 đến 10), trên Soạn thảo thật với bộ lệnh mẫu.
 import { expect, test } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";

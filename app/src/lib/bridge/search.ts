@@ -15,6 +15,8 @@ import type { ScopeTarget } from "../types/gen/ScopeTarget";
 import type { VerRevisionGetReq } from "../types/gen/VerRevisionGetReq";
 import type { VerRevisionGetRes } from "../types/gen/VerRevisionGetRes";
 import type { VolumeId } from "../types/gen/VolumeId";
+import type { WikiProfileSearchReq } from "../types/gen/WikiProfileSearchReq";
+import type { WikiProfileSearchRes } from "../types/gen/WikiProfileSearchRes";
 import {
   searchQuery as query,
   searchStatus as status,
@@ -45,7 +47,7 @@ export interface ScopeOption {
   owner: ScopeTarget | null;
   // Truyện, Quyển, Chương đang mở lúc vào Tìm kiếm.
   current?: boolean;
-  // Có khi tìm được hồ sơ Wiki theo tên ở phạm vi này.
+  // Có khi tìm được hồ sơ Wiki ở phạm vi này.
   storyId?: StoryId;
 }
 
@@ -170,29 +172,15 @@ export interface DraftResults {
   chapters: ScopeChapter[];
 }
 
-export interface WikiNameMatch {
-  profile_id: string;
-  matched_text: string;
-  role: "primary" | "alias";
-  exact: boolean;
-}
-
-export interface WikiProfile {
-  id: string;
+// Hồ sơ đang tìm chỗ nhắc tên và bí danh.
+export interface AliasProfile {
   title: string;
-  summary: string;
-  typeCode: string;
   aliases: readonly string[];
 }
 
 export interface WikiType {
   code: string;
   title?: string;
-}
-
-export interface WikiResults {
-  names: WikiNameMatch[];
-  profiles: WikiProfile[];
 }
 
 export type IndexStatus = SearchStatusRes;
@@ -256,15 +244,13 @@ export interface SearchCommands {
     this: void,
     req: VerRevisionGetReq,
   ): Promise<VerRevisionGetRes>;
-  findByName?(
+  // Tìm hồ sơ theo tên và nội dung; `null` khi Truyện đang tắt Wiki (phiếu P-K19).
+  findProfiles?(
     this: void,
-    req: {
-      scope_id: StoryId;
-      text: string;
-      limit: number;
-      types: readonly string[];
-    },
-  ): Promise<WikiResults>;
+    req: WikiProfileSearchReq & { scope_id: StoryId },
+  ): Promise<WikiProfileSearchRes | null>;
+  // Đọc được `aliases` ở `searchQuery`; chưa thì màn không mời tìm theo bí danh.
+  readonly searchesAliases?: boolean;
   wikiTypes?(this: void, scopeId: StoryId): Promise<WikiType[]>;
 }
 

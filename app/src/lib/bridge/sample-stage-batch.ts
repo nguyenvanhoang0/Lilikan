@@ -77,23 +77,31 @@ export function undoBatch(
     if (mark.revoked_utc_ms === null) undoMark(marks, mark.progress_id);
 }
 
-// `compare` so bản đang viết của Chương với một bản đã lưu theo nội dung, không biết bản đó thì `unknown`.
+// `compare` so một bản đã lưu của Chương với bản đang viết (`working`) hoặc bản chính (`main`) theo nội dung, không
+// biết bản đó thì `unknown`. Bản đã đăng so với bản đang viết, bản đã xác nhận sẵn sàng so với bản chính (P-K43).
 export function chapterTargets(
   page: Pick<
     PubStoryProgressGetRes,
     "records" | "readiness" | "targets" | "untargeted"
   >,
   chapterIds: readonly ChapterId[],
-  compare: (chapterId: ChapterId, revisionId: string) => EditedSince,
+  compare: (
+    chapterId: ChapterId,
+    revisionId: string,
+    against: "working" | "main",
+  ) => EditedSince,
 ): ChapterTarget[] {
   return chapterIds.flatMap((chapter_id) => {
     const own = <T extends { chapter_id: ChapterId }>(rows: readonly T[]) =>
       rows.filter((row) => row.chapter_id === chapter_id);
-    const edited = (row?: { revision_id: string | null }): EditedSince => {
+    const edited = (
+      row: { revision_id: string | null } | undefined,
+      against: "working" | "main",
+    ): EditedSince => {
       if (!row) return "no";
       return row.revision_id === null
         ? "unknown"
-        : compare(chapter_id, row.revision_id);
+        : compare(chapter_id, row.revision_id, against);
     };
     const marks = own(page.untargeted);
     const pairs = [
@@ -118,8 +126,8 @@ export function chapterTargets(
       .map(({ target_id, published, ready }) => ({
         chapter_id,
         target_id,
-        edited_after_published: edited(published),
-        edited_after_ready: edited(ready),
+        edited_after_published: edited(published, "working"),
+        edited_after_ready: edited(ready, "main"),
       }));
   });
 }

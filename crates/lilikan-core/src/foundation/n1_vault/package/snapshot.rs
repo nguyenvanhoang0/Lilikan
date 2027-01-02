@@ -260,6 +260,21 @@ pub(super) fn collect(
     } else {
         BTreeSet::new()
     };
+    // Chương đã bỏ (P-G44) cũng vậy: mục của mô-đun có thể còn trỏ tới, và thiếu dấu thì nơi nhận dựng lại Chương trống.
+    let removed_chapters = ids(
+        conn,
+        "SELECT chapter_id FROM chapters JOIN objects ON object_id = chapter_id
+         WHERE story_id IN ids AND lifecycle = 'purged_stub'",
+        &selection.scopes,
+    )?;
+    snapshot.select(
+        conn,
+        CORE,
+        "object",
+        &removed_chapters.difference(&archive_members).copied().collect(),
+        "SELECT object_id, kind AS object_kind, owner_part, owner_scope_id, lifecycle, archive_op_id,
+                presence, created_utc_ms, updated_utc_ms FROM objects WHERE object_id IN ids ORDER BY object_id",
+    )?;
     let missing_stubs: BTreeSet<_> = purged_shared
         .difference(&archive_members)
         .copied()

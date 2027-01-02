@@ -11,6 +11,8 @@
 # hai hệ điều hành chạy một lần ở đợt gộp (nhánh lam/TL-ghep-dot-*), ở main, khi chạy tay, ở PR gắn nhãn `chạy-đủ`, và ở PR đổi
 # cách dựng hay cách chạy bộ thử. Job Tauri (windows-latest) luôn chạy cùng Lõi Rust.
 #
+# PR nộp duyệt còn được chọn tệp thử giao diện theo màn đã sửa: tools/ci_specs.py (P-C51).
+#
 # PR nháp không chạy job nặng nào; chuyển sang xin duyệt thì CI tự chạy lại, đủ như trên. Muốn PR nháp chạy như PR
 # nộp duyệt thì gắn nhãn `giữ-ci`, thêm cả Windows thì `chạy-đủ`; PR đo có `[đo …]` ở tiêu đề cũng chạy.
 #
@@ -126,10 +128,14 @@ while IFS= read -r path; do
     app/tests/fixtures/p-g69/story-settings.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-f88/vault-registry.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-g75/idea-steps.json) rust=true; giao_dien=true ;;
+    app/tests/fixtures/p-c47/vault-steps.json) rust=true; giao_dien=true ;;
+    app/tests/fixtures/p-f57/progress-steps.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-g80/volume-moves.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-f51/goal-steps.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-e42/proposition-steps.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-g47/paragraph-moves.json) rust=true; giao_dien=true ;;
+    app/src/lib/editor/word-count-cases.json) rust=true; giao_dien=true ;;
+    app/tests/fixtures/p-f49/note-steps.json) rust=true; giao_dien=true ;;
     app/*) giao_dien=true ;;
     crates/*|src-tauri/*|Cargo.toml|Cargo.lock) rust=true ;;
     */*) rust=true; giao_dien=true ;;

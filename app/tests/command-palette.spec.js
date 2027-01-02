@@ -1,3 +1,4 @@
+// nhóm: command-palette
 import { expect, test } from "@playwright/test";
 
 // Bảng lệnh và Mở nhanh trên dữ liệu mẫu (phiếu P-B83).
@@ -387,45 +388,47 @@ test("each situation says its own line", async ({ page }) => {
 });
 
 for (const width of [1440, 1100, 840]) {
-  test(`the frame is centred over the page area at ${width}px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await openCommands(page, "many");
-    await input(page).fill(">");
-    const sizes = await page.evaluate(() => {
-      const rect = (node) => {
-        const { left, right, width } = node.getBoundingClientRect();
-        return { left, right, width };
-      };
-      const dialog = document.querySelector("dialog[open]");
-      return {
-        area: rect(document.querySelector("[data-feature-frame]")),
-        frame: rect(dialog),
-        rows: [...dialog.querySelectorAll("[role=option]")].map(
-          (row) => row.getBoundingClientRect().height,
-        ),
-        small: [...document.querySelectorAll("button, a, input")]
-          .map((node) => [node, node.getBoundingClientRect()])
-          .filter(([, box]) => box.width < 24 || box.height < 24)
-          .filter(([node]) => node.closest("[data-feature-frame]"))
-          .map(([node]) => node.outerHTML),
-        overflow:
-          document.querySelector("[data-scroll-pane]").scrollWidth -
-          document.querySelector("[data-scroll-pane]").clientWidth,
-      };
-    });
-    expect(sizes.frame.width).toBe(620);
-    const start = sizes.frame.left - sizes.area.left;
-    const end = sizes.area.right - sizes.frame.right;
-    expect(Math.abs(start - end)).toBeLessThanOrEqual(1);
-    expect(Math.min(start, end)).toBeGreaterThanOrEqual(16);
-    // «>» chưa có chữ hiện hết lệnh, cuộn trong khung (phiếu P-F70).
-    expect(sizes.rows.length).toBeGreaterThan(8);
-    expect(Math.min(...sizes.rows)).toBeGreaterThanOrEqual(40);
-    expect(sizes.small).toEqual([]);
-    expect(sizes.overflow).toBe(0);
-  });
+  test(
+    `the frame is centred over the page area at ${width}px`,
+    { tag: width === 840 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await openCommands(page, "many");
+      await input(page).fill(">");
+      const sizes = await page.evaluate(() => {
+        const rect = (node) => {
+          const { left, right, width } = node.getBoundingClientRect();
+          return { left, right, width };
+        };
+        const dialog = document.querySelector("dialog[open]");
+        return {
+          area: rect(document.querySelector("[data-feature-frame]")),
+          frame: rect(dialog),
+          rows: [...dialog.querySelectorAll("[role=option]")].map(
+            (row) => row.getBoundingClientRect().height,
+          ),
+          small: [...document.querySelectorAll("button, a, input")]
+            .map((node) => [node, node.getBoundingClientRect()])
+            .filter(([, box]) => box.width < 24 || box.height < 24)
+            .filter(([node]) => node.closest("[data-feature-frame]"))
+            .map(([node]) => node.outerHTML),
+          overflow:
+            document.querySelector("[data-scroll-pane]").scrollWidth -
+            document.querySelector("[data-scroll-pane]").clientWidth,
+        };
+      });
+      expect(sizes.frame.width).toBe(620);
+      const start = sizes.frame.left - sizes.area.left;
+      const end = sizes.area.right - sizes.frame.right;
+      expect(Math.abs(start - end)).toBeLessThanOrEqual(1);
+      expect(Math.min(start, end)).toBeGreaterThanOrEqual(16);
+      // «>» chưa có chữ hiện hết lệnh, cuộn trong khung (phiếu P-F70).
+      expect(sizes.rows.length).toBeGreaterThan(8);
+      expect(Math.min(...sizes.rows)).toBeGreaterThanOrEqual(40);
+      expect(sizes.small).toEqual([]);
+      expect(sizes.overflow).toBe(0);
+    },
+  );
 }
 
 test("the frame follows the page area when the window changes", async ({
@@ -451,33 +454,35 @@ test("the frame follows the page area when the window changes", async ({
 
 // Độ tương phản của chữ phụ trên nền dòng đang chọn, chỗ thấp nhất của khung.
 for (const theme of THEMES) {
-  test(`secondary text is readable on the chosen row in ${theme}`, async ({
-    page,
-  }) => {
-    await openQuick(page);
-    const ratio = await page.evaluate((value) => {
-      document.documentElement.setAttribute("data-chu-de", value);
-      const row = document.querySelector('dialog [aria-selected="true"]');
-      const context = document.createElement("canvas").getContext("2d");
-      const luminance = (color) => {
-        context.fillStyle = color;
-        context.fillRect(0, 0, 1, 1);
-        const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map(
-          (part) => {
-            const unit = part / 255;
-            return unit <= 0.04045
-              ? unit / 12.92
-              : ((unit + 0.055) / 1.055) ** 2.4;
-          },
-        );
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-      };
-      const pair = [
-        luminance(getComputedStyle(row).backgroundColor),
-        luminance(getComputedStyle(row.querySelector("small")).color),
-      ].sort((a, b) => b - a);
-      return (pair[0] + 0.05) / (pair[1] + 0.05);
-    }, theme);
-    expect(ratio).toBeGreaterThanOrEqual(4.5);
-  });
+  test(
+    `secondary text is readable on the chosen row in ${theme}`,
+    { tag: theme === "sys" ? [] : "@lap" },
+    async ({ page }) => {
+      await openQuick(page);
+      const ratio = await page.evaluate((value) => {
+        document.documentElement.setAttribute("data-chu-de", value);
+        const row = document.querySelector('dialog [aria-selected="true"]');
+        const context = document.createElement("canvas").getContext("2d");
+        const luminance = (color) => {
+          context.fillStyle = color;
+          context.fillRect(0, 0, 1, 1);
+          const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map(
+            (part) => {
+              const unit = part / 255;
+              return unit <= 0.04045
+                ? unit / 12.92
+                : ((unit + 0.055) / 1.055) ** 2.4;
+            },
+          );
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const pair = [
+          luminance(getComputedStyle(row).backgroundColor),
+          luminance(getComputedStyle(row.querySelector("small")).color),
+        ].sort((a, b) => b - a);
+        return (pair[0] + 0.05) / (pair[1] + 0.05);
+      }, theme);
+      expect(ratio).toBeGreaterThanOrEqual(4.5);
+    },
+  );
 }

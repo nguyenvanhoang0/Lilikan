@@ -24,11 +24,14 @@ use crate::{
 
 mod codec;
 mod create;
+mod draft_moves;
 mod fixture;
 mod language;
 mod places;
 mod reimport;
 mod review;
+mod status;
+mod translation_import;
 use fixture::Fixture;
 
 // Nghiệm thu P-M25: EN v2 giữ đúng mốc VI v1, kể cả khi VI v2 có nội dung mới.
@@ -39,6 +42,7 @@ fn binds_the_selected_revision_only_to_the_requested_translation_version() {
     f.add_version(f.vi_doc);
     f.save(f.vi_doc, "Nguồn ở bản hai");
     let en_v2 = f.add_version(f.en_doc);
+    f.save(f.en_doc, "Second translation");
     let vi_v1 = &f.versions(f.vi_doc)[0];
     let request = f.request(en_v2, vi_v1);
 
@@ -62,7 +66,9 @@ fn binds_the_selected_revision_only_to_the_requested_translation_version() {
         vi_v1.version_id
     );
     assert_eq!(active.version.as_ref().unwrap().version_no, 1);
-    assert_eq!(active.status, Some(SourceStatus::Current));
+    // P-K33 ca 1: VI v2 đã có chữ nên là bản chính, trạng thái so với nó; mốc đã gắn không đổi.
+    assert_eq!(active.status, Some(SourceStatus::NeedsReview));
+    assert_eq!(active.compared_version.as_ref().unwrap().version_no, 2);
 }
 
 // Nghiệm thu P-M25: lưu r2 trong đúng VI v1 chuyển EN v2 sang Cần rà và giữ r1.
@@ -72,6 +78,7 @@ fn detects_a_new_tip_in_the_same_version() {
     let r1 = f.save(f.vi_doc, "Nguồn đầu");
     let vi_v1 = &f.versions(f.vi_doc)[0];
     let en_v2 = f.add_version(f.en_doc);
+    f.save(f.en_doc, "Translated text");
     let request = f.request(en_v2, vi_v1);
     f.seed_binding(&request);
     let r2 = f.save(f.vi_doc, "Nguồn đã sửa");
@@ -242,6 +249,7 @@ fn reports_archived_version_missing_then_compares_its_restored_tip() {
         let vi_v2 = f.add_version(f.vi_doc);
         f.save(f.vi_doc, "Nguồn bản hai");
         let en_v1 = f.versions(f.en_doc)[0].version_id;
+        f.save(f.en_doc, "Translated text");
         let request = f.request(en_v1, &f.versions(f.vi_doc)[1]);
         let id = set_source(&f.vault, &request, 10).unwrap();
         if changed {

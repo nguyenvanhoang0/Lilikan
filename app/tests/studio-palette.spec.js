@@ -1,3 +1,4 @@
+// nhóm: command-palette, studio-tabs
 // Bảng lệnh và Mở nhanh trong Soạn thảo thật (phiếu P-B96), trên bộ lệnh mẫu.
 import { expect, test } from "@playwright/test";
 import { isWorkingProbe, sampleIpc } from "./support/sample-ipc.js";
@@ -776,7 +777,7 @@ for (const [typed, address] of [
   ["phim tat", "#/settings/keys"],
   ["sao lưu", "#/settings/data"],
   ["tro giup", "#/settings/help"],
-  ["lưu trữ", "#/p/archive"],
+  ["lưu trữ", "#/library?tab=archive"],
 ])
   test(`P-F70 case 1, 3: «${typed}» saves the last words, then opens ${address}`, async ({
     page,

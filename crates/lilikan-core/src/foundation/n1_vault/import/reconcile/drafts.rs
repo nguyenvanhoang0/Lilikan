@@ -4,6 +4,7 @@
 use super::{
     AcceptedItems, AppError, BTreeMap, BTreeSet, CompareRows, Connection, ImportDecision,
     ImportLocalState, Match, OBJECTS, Reconciliation, RecordKey, Reference, RestoreCodec,
+    is_translation,
     metadata::{DOC_MOVED, FIELD_CONFLICT, MetadataAction, is_present},
     read_object, record_key, require_uuid, uuid,
 };
@@ -31,13 +32,25 @@ impl<'a> Reconciliation<'a> {
         decisions: &BTreeMap<Uuid, ImportDecision>,
         accepted: &AcceptedItems,
     ) -> Result<(), AppError> {
-        for record in records.iter().filter(|row| row["kind"] == "chapter_doc") {
+        // Bản dịch là một mục riêng (P-G90): nó không tự biến Chương thành câu hỏi, chỉ đi cùng khi bài chính của
+        // Chương cũng là bản thảo ở đây. Xét sau để biết điều đó.
+        let (translations, texts): (Vec<_>, Vec<_>) = records
+            .iter()
+            .filter(|row| row["kind"] == "chapter_doc")
+            .partition(|row| is_translation(row));
+        for record in texts.into_iter().chain(translations) {
             let doc = require_uuid(record, "doc_id")?;
             let chapter = require_uuid(record, "chapter_id")?;
+            if is_translation(record)
+                && (!self.is_chapter_draft(chapter) || has_chapter(db, record)?)
+            {
+                continue;
+            }
             if self.copies_object(doc) || !is_present(db, doc)? || !is_absent(db, chapter)? {
                 continue;
             }
             self.drafts.docs.entry(chapter).or_default().insert(doc);
+            self.metadata.offer(chapter);
             if has_chapter(db, record)? {
                 self.metadata.lock(chapter, DOC_MOVED);
             }
@@ -91,7 +104,7 @@ impl<'a> Reconciliation<'a> {
             self.drafts.withheld.insert((OBJECTS, chapter), chapter);
         }
         // Bản dịch hay bài phụ chỉ có trong gói sẽ thành bản thảo lạ nếu vào mà không có Chương.
-        for (&doc, chapter) in &self.chapters {
+        for (&doc, chapter) in self.chapters.iter().chain(&self.translations) {
             if withheld.contains(chapter) && !is_present(db, doc)? {
                 self.drafts.withheld.insert((OBJECTS, doc), *chapter);
             }
@@ -220,7 +233,7 @@ impl<'a> Reconciliation<'a> {
 }
 
 /// Chưa có thân ở kho. Chương đã xóa vĩnh viễn thì theo luật riêng của nó.
-fn is_absent(db: &Connection, id: Uuid) -> Result<bool, AppError> {
+pub(super) fn is_absent(db: &Connection, id: Uuid) -> Result<bool, AppError> {
     Ok(matches!(
         read_object(db, id)?.and_then(|object| object.import_state()),
         None | Some(ImportLocalState::Placeholder)

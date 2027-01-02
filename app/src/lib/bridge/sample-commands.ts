@@ -28,6 +28,7 @@ import {
   sampleTerms,
   type TermBook,
 } from "./sample-terms";
+import type { PubRecordAddManyRes } from "../types/gen/PubRecordAddManyRes";
 import { PARAMS } from "../types/gen/params";
 import type { CfgLocalTarget } from "../types/gen/CfgLocalTarget";
 import type { TlTimeline } from "../types/gen/TlTimeline";
@@ -44,6 +45,7 @@ import {
   type ImageSampleOptions,
 } from "./sample-images";
 import type { BackupSample } from "./backup-commands";
+import { sampleRegistry } from "./sample-registry";
 import {
   backupSampleOptions,
   INITIAL_VAULT,
@@ -96,6 +98,7 @@ import {
   compareSample,
   createSampleVersion,
   labelSplit,
+  latestMainSave,
   listVersions,
   restoreSample,
   sampleRevision,
@@ -118,8 +121,10 @@ import {
 import {
   confirmMark,
   marksOf,
+  workingStage,
   SAMPLE_KINDS,
   sampleNumbers,
+  sampleRecordedNumber,
   sampleStamp,
   undoMark,
   nextVolume,
@@ -153,12 +158,14 @@ import {
 } from "./sample-story-settings";
 import { FIRST_CHAPTER_KEY } from "./story-settings";
 import { sampleWiki, type SampleWikiShare } from "./sample-wiki";
+import type { SampleRename, SampleTextPlace } from "./sample-wiki-rename";
 import type { SampleFieldBook } from "./sample-wiki-fields";
 import type { SampleWikiMerge, SampleWikiUses } from "./sample-wiki-merge";
 import type { SampleTakeOver } from "./sample-wiki-take-over";
 import type { VaultLastTarget } from "../types/gen/VaultLastTarget";
 import type { JourGoal } from "../types/gen/JourGoal";
 import type { JourMilestone } from "../types/gen/JourMilestone";
+import type { JourNote } from "../types/gen/JourNote";
 import type { JourOutputScope } from "../types/gen/JourOutputScope";
 import { newOpId, type WritingCommands } from "./commands";
 
@@ -207,10 +214,18 @@ interface SampleDoc {
 
 import type { OpId } from "../types/gen/OpId";
 import type { PubStoryProgressGetRes } from "../types/gen/PubStoryProgressGetRes";
+import type { StorySave } from "../types/gen/StorySave";
 type PublicationState = Pick<
   PubStoryProgressGetRes,
   "records" | "targets" | "readiness" | "untargeted"
->;
+> & {
+  // Mốc cuối mỗi buổi theo Chương, bộ thử đặt sẵn (phiếu P-F57).
+  saves?: Record<string, StorySave[]>;
+  // Lần đã bỏ, để bỏ lại lần nữa không thành lỗi.
+  voided?: string[];
+  // Các lần đăng của mỗi lượt ghi nhiều Chương, theo mã lượt.
+  batches?: Record<string, string[]>;
+};
 // Mục tiêu kèm các đoạn chỉ tiêu theo ngày bắt đầu, như `journey_goal_periods`; đoạn sau thay đoạn trước từ ngày của nó.
 type SampleGoal = JourGoal & {
   segments?: { start_day: string; target: number; paused: boolean }[];
@@ -235,6 +250,8 @@ interface SampleState {
   wikiUses?: SampleWikiUses;
   wikiMerges?: SampleWikiMerge[];
   wikiTakeOvers?: SampleTakeOver[];
+  wikiTextPlaces?: SampleTextPlace[];
+  wikiRenames?: Record<string, SampleRename>;
   reviews?: LibReviewItem[];
   // Quyển còn hồ sơ, ý tưởng hay cảnh dự kiến của mô-đun, nên không phải Quyển trống (phiếu P-A96).
   module_volumes?: VolumeId[];
@@ -246,6 +263,8 @@ interface SampleState {
     { story_id: StoryId; volume: Volume; index: number }
   >;
   milestones?: JourMilestone[];
+  // Ghi chú theo phiên và số đã cấp; xóa ghi chú không cấp lại số (phiếu P-F49).
+  sessionNotes?: Record<string, { last: number; notes: JourNote[] }>;
   // Trống ở bản mẫu đã lưu trước P-E04.
   tools?: SampleToolsState;
   pins?: string[];
@@ -714,6 +733,7 @@ const CATALOG_DEFAULTS: Readonly<Record<string, string | number | boolean>> = {
   "ed.auto_pair": true,
   "ed.quote_style": "curly",
   "ed.chapter_length": 2000,
+  "journal.active_gap_min": 3,
 };
 
 export function sampleCommands(
@@ -746,6 +766,48 @@ export function sampleCommands(
     empty: options.empty,
     wikiOff: options.wikiOff === true,
     stories: () => state.stories.map(({ story }) => story),
+    bodyText: (target) =>
+      paragraphsOf(findDoc(target).content).map(({ text }) => text),
+    textDocs: {
+      place(target) {
+        const doc = state.docs[target.doc_id];
+        if (!doc || doc.context_id !== target.context_id) return null;
+        const home = docPlace(target);
+        const chapter = state.chapters.find(
+          ({ doc_id }) => doc_id === target.doc_id,
+        );
+        const main = versionTip(doc, null);
+        return {
+          context_id: target.context_id,
+          doc_id: target.doc_id,
+          story_id: home.story_id ?? fail("notfound.object"),
+          story_title: home.story_title ?? "",
+          volume_title: home.volume_title,
+          chapter_id: chapter?.chapter_id ?? null,
+          chapter_no: chapter?.chapter_no ?? null,
+          title: home.title,
+          archived: (chapter?.archived ?? doc.archived) === true,
+          main_text:
+            main.version_id === doc.version_id
+              ? null
+              : sampleText(main.content),
+        };
+      },
+      order: ({ doc_id }) =>
+        state.chapters.find((chapter) => chapter.doc_id === doc_id)
+          ?.position_no ?? Infinity,
+      read: (target) => findDoc(target),
+      write(target, content) {
+        const doc = findDoc(target);
+        const revision_id = saveVersion(
+          doc,
+          { expected_rev: doc.revision_id, content, session_end: false },
+          fail,
+        );
+        doc.updated_utc_ms = Date.now();
+        return revision_id;
+      },
+    },
     read: libraryRead,
     write: writeOnce,
     fail,
@@ -852,10 +914,12 @@ export function sampleCommands(
     return id ? state.docs[id] : undefined;
   }
 
-  // Doc đã có chữ của Chương, nơi nhãn gắn vào.
-  function writtenDoc(chapterId: ChapterId) {
-    const doc = docOf(chapterId);
-    return doc && !blankDocument(doc.content) ? doc : undefined;
+  // Bản lưu của bản chính mà nhãn của Chương gắn vào, trống khi bản chính chưa có chữ.
+  function labelledSave(doc: SampleDoc | undefined) {
+    const save = doc && latestMainSave(doc);
+    return save && !blankDocument(savedContent(doc, save.revision_id) ?? null)
+      ? save
+      : undefined;
   }
 
   // Chương theo cách nhìn của lượt đặt nhãn. Ngữ cảnh lạ thì từ chối.
@@ -870,7 +934,7 @@ export function sampleCommands(
         chapter && {
           title: chapter.title,
           archived: chapter.archived === true,
-          written: writtenDoc(id) !== undefined,
+          written: labelledSave(docOf(id)) !== undefined,
         }
       );
     };
@@ -1130,6 +1194,10 @@ export function sampleCommands(
     options.backup?.missing !== undefined ||
     options.backup?.workspace !== undefined ||
     options.firstRun === true;
+  const registry = options.backup?.registry
+    ? sampleRegistry(options.backup.registry)
+    : null;
+  const backupReports = new Map<string, string>();
   const vaultTarget = (): VaultLastTarget | null =>
     hasVaultTarget
       ? {
@@ -1190,6 +1258,31 @@ export function sampleCommands(
     const item = milestones.find((m) => m.milestone_id === id);
     if (!item) fail("notfound.object");
     return item;
+  }
+
+  function noteBook(session_id: string) {
+    const known = SAMPLE_WORKSPACE.act_sessions.some(
+      (s) => s.session_id === session_id && s.session_kind === "writing",
+    );
+    if (!known) return fail("notfound.object");
+    return ((state.sessionNotes ??= {})[session_id] ??= { last: 0, notes: [] });
+  }
+
+  // Như lõi: sửa hay xóa không có biên nhận, gửi lại lượt xóa đã xong thì ghi chú không còn.
+  function changeNote(
+    session_id: string,
+    note_no: number,
+    change: (notes: JourNote[], index: number) => void,
+  ) {
+    return attempt(() => {
+      if (options.readOnly) fail("vault.read_only");
+      const { notes } = noteBook(session_id);
+      const index = notes.findIndex((note) => note.note_no === note_no);
+      if (index < 0) fail("notfound.object");
+      change(notes, index);
+      persist();
+      return {};
+    });
   }
 
   function writingSessions(scope: JourOutputScope) {
@@ -1672,6 +1765,10 @@ export function sampleCommands(
         const next = new Date(goalDays(goal, today).at(-1) ?? today);
         next.setUTCDate(next.getUTCDate() + 1);
         settleGoal(goal, today);
+        // Lõi không đổi số trước ngày đầu của đoạn đang áp.
+        const applied = goal.segments?.at(-1);
+        if (effective_day && applied && effective_day < applied.start_day)
+          fail("input.invalid");
         goal.waiting = {
           target,
           start_day: effective_day ?? next.toISOString().slice(0, 10),
@@ -1681,8 +1778,13 @@ export function sampleCommands(
     jourGoalPausedSet: ({ op_id, goal_id, today, paused }) =>
       once(op_id, () => {
         const goal = goalById(goal_id);
-        // Tiếp tục thì nhận chỉ tiêu đã tới ngày hẹn, như lõi.
-        if (!paused) goal.state = "active";
+        // Tiếp tục thì nhận chỉ tiêu đã tới ngày hẹn, như lõi; các ngày đã tạm dừng vẫn là tạm dừng.
+        if (!paused) {
+          const { waiting } = goal;
+          if (goal.state === "paused" && waiting && waiting.start_day < today)
+            goal.waiting = { ...waiting, start_day: today };
+          goal.state = "active";
+        }
         settleGoal(goal, today);
         goal.state = paused ? "paused" : "active";
         goal.segments?.push({ start_day: today, target: goal.target, paused });
@@ -1767,9 +1869,9 @@ export function sampleCommands(
     jourSessionList: ({ from_day, through_day, filter }) =>
       libraryRead(() => {
         const inScope = writingSessions(filter);
-        const listed = inScope.filter(
-          (s) => s.local_day >= from_day && s.local_day <= through_day,
-        );
+        const listed = inScope
+          .filter((s) => s.local_day >= from_day && s.local_day <= through_day)
+          .sort((a, b) => b.started_utc_ms - a.started_utc_ms);
         // Như lõi: chỉ kỳ trống mới có phiên gần nhất.
         const days = listed.length
           ? []
@@ -1802,14 +1904,52 @@ export function sampleCommands(
                   active_ms,
                 },
               ],
-              note_count: 0,
+              note_count: noteBook(s.session_id).notes.length,
             };
           }),
           nearest_before_day: days.findLast((day) => day < from_day) ?? null,
           nearest_after_day: days.find((day) => day > through_day) ?? null,
         };
       }),
-    jourNoteList: () => libraryRead(() => ({ notes: [] })),
+    jourNoteList: ({ session_id }) =>
+      libraryRead(() => ({ notes: noteBook(session_id).notes })),
+    jourNoteLatestGet: ({ doc_id }) =>
+      libraryRead(() => {
+        const [latest] = SAMPLE_WORKSPACE.act_sessions
+          .filter((s) => s.session_kind === "writing" && s.doc_id === doc_id)
+          .flatMap(({ session_id, local_day }) =>
+            noteBook(session_id).notes.map((note) => ({
+              session_id,
+              local_day,
+              ...note,
+            })),
+          )
+          .sort(
+            (a, b) =>
+              b.created_utc_ms - a.created_utc_ms || b.note_no - a.note_no,
+          );
+        return { note: latest ?? null };
+      }),
+    jourNoteAdd: ({ op_id, session_id, body, created_utc_ms }) =>
+      writeOnce(op_id, () => {
+        const book = noteBook(session_id);
+        book.last += 1;
+        book.notes.push({
+          note_no: book.last,
+          body,
+          created_utc_ms: created_utc_ms ?? Date.now(),
+        });
+        return { note_no: book.last };
+      }),
+    jourNoteEdit: ({ session_id, note_no, body }) =>
+      changeNote(session_id, note_no, (notes, index) => {
+        const note = notes[index];
+        if (note) notes[index] = { ...note, body };
+      }),
+    jourNoteDelete: ({ session_id, note_no }) =>
+      changeNote(session_id, note_no, (notes, index) => {
+        notes.splice(index, 1);
+      }),
     // Bộ mẫu không có số chữ và không có phần viết ở hồ sơ: mỗi phút của phiên tính là 20 tiếng, phần Wiki bằng 0.
     jourOutputGet: ({ scope, from, to, include_wiki }) =>
       libraryRead(() => {
@@ -1903,6 +2043,7 @@ export function sampleCommands(
       libraryRead(() => {
         const story = state.stories.find((s) => s.context_id === context_id);
         if (!story) return fail("notfound.object");
+        const { saves, ...page } = structuredClone(publications(context_id));
         const chapters = state.chapters
           .filter((c) => !c.archived && c.story_id === story.story.story_id)
           .sort((a, b) => a.sort_key.localeCompare(b.sort_key))
@@ -1910,7 +2051,8 @@ export function sampleCommands(
             const doc = c.doc_id && state.docs[c.doc_id];
             return {
               ...toChapter(c),
-              stage: null,
+              stage: workingStage(marksOf(state.marks ?? [], c.chapter_id)),
+              saves: saves?.[c.chapter_id] ?? [],
               revisions:
                 doc && doc.versions
                   ? publishableRevisions(doc.versions.list)
@@ -1925,7 +2067,6 @@ export function sampleCommands(
                     : [],
             };
           });
-        const page = structuredClone(publications(context_id));
         return {
           enabled: true,
           language_tag: "vi",
@@ -1936,11 +2077,15 @@ export function sampleCommands(
           chapter_targets: chapterTargets(
             page,
             chapters.map((item) => item.chapter_id),
-            (chapter_id, revision_id) => {
+            (chapter_id, revision_id, against) => {
               const doc = docOf(chapter_id);
               const then = doc && savedContent(doc, revision_id);
               if (!doc || then === undefined) return "unknown";
-              return JSON.stringify(then) === JSON.stringify(doc.content)
+              const now =
+                against === "main"
+                  ? versionTip(doc, null).content
+                  : doc.content;
+              return JSON.stringify(then) === JSON.stringify(now)
                 ? "no"
                 : "yes";
             },
@@ -1956,6 +2101,26 @@ export function sampleCommands(
           is_default: !page.targets.length,
         });
         return { target_id: req.op_id };
+      }),
+    pubTargetRename: (req) =>
+      once(req.op_id, () => {
+        if (!req.name.trim()) return failField("name");
+        const found = allPages()
+          .flatMap((page) => page.targets)
+          .find((t) => t.target_id === req.target_id);
+        if (!found) return fail("notfound.object");
+        found.name = req.name;
+        return {};
+      }),
+    pubTargetDefaultSet: (req) =>
+      once(req.op_id, () => {
+        const page = allPages().find((item) =>
+          item.targets.some((t) => t.target_id === req.target_id),
+        );
+        if (!page) return fail("notfound.object");
+        for (const target of page.targets)
+          target.is_default = target.target_id === req.target_id;
+        return {};
       }),
     pubRecordAdd: (req) =>
       once(req.op_id, () => {
@@ -1975,12 +2140,69 @@ export function sampleCommands(
           local_day: Math.floor(
             (req.published_utc_ms + req.tz_offset_min * 60000) / 86400000,
           ),
+          recorded_utc_ms: Date.now(),
+          ...sampleRecordedNumber(
+            state.chapters.find((c) => c.chapter_id === req.chapter_id),
+          ),
         });
         page.readiness = page.readiness.filter(
           (r) =>
             r.chapter_id !== req.chapter_id || r.target_id !== req.target_id,
         );
         return { publication_id: req.op_id };
+      }),
+    pubRecordAddMany: (req) =>
+      once(req.op_id, (): PubRecordAddManyRes => {
+        const page = publications(req.context_id);
+        if (
+          !page.targets.some(
+            (t) => t.is_default && t.target_id === req.target_id,
+          )
+        )
+          return fail("conflict.state");
+        const taken = req.items.filter((item) =>
+          page.records.some(
+            (r) =>
+              r.chapter_id === item.chapter_id &&
+              r.target_id === req.target_id &&
+              r.language_tag === req.language_tag,
+          ),
+        );
+        if (taken.length)
+          return {
+            kind: "blocked",
+            chapters: taken.map(({ chapter_id }) => ({
+              chapter_id,
+              title:
+                state.chapters.find((c) => c.chapter_id === chapter_id)
+                  ?.title ?? "",
+            })),
+          };
+        const ids = req.items.map((item) => {
+          const publication_id = crypto.randomUUID();
+          page.records.push({
+            publication_id,
+            chapter_id: item.chapter_id,
+            target_id: req.target_id,
+            language_tag: req.language_tag,
+            record_kind: "publish",
+            replaces_publication_id: null,
+            published_utc_ms: item.date.published_utc_ms,
+            published_link: null,
+            revision_id: item.revisions[0]?.revision_id ?? null,
+            local_day: Math.floor(
+              (item.date.published_utc_ms + item.date.tz_offset_min * 60000) /
+                86400000,
+            ),
+          });
+          return publication_id;
+        });
+        (page.batches ??= {})[req.op_id] = ids;
+        const written = new Set(req.items.map((item) => item.chapter_id));
+        page.readiness = page.readiness.filter(
+          (r) => !written.has(r.chapter_id) || r.target_id !== req.target_id,
+        );
+        return { kind: "recorded", batch_id: req.op_id };
       }),
     pubRecordBind: (req) =>
       once(req.op_id, () => {
@@ -1989,6 +2211,61 @@ export function sampleCommands(
           .find((r) => r.publication_id === req.publication_id);
         if (!item) return fail("notfound.object");
         item.revision_id = req.revisions[0]?.revision_id ?? null;
+        return {};
+      }),
+    pubRecordUpdate: (req) =>
+      once(req.op_id, () => {
+        const page = allPages().find((p) =>
+          p.records.some((r) => r.publication_id === req.publication_id),
+        );
+        const item = page?.records.find(
+          (r) => r.publication_id === req.publication_id,
+        );
+        if (!item)
+          return fail(
+            allPages().some((p) => p.voided?.includes(req.publication_id))
+              ? "conflict.state"
+              : "notfound.object",
+          );
+        item.published_link = req.published_link;
+        if (req.revisions)
+          item.revision_id = req.revisions[0]?.revision_id ?? null;
+        if (req.date) {
+          item.published_utc_ms = req.date.published_utc_ms;
+          item.local_day = Math.floor(
+            (req.date.published_utc_ms + req.date.tz_offset_min * 60000) /
+              86400000,
+          );
+        }
+        return {};
+      }),
+    pubRecordVoid: (req) =>
+      once(req.op_id, () => {
+        const page = publications(req.context_id);
+        const { id } = req.pick;
+        if (page.voided?.includes(id)) return {};
+        const ids =
+          req.pick.kind === "batch"
+            ? (page.batches?.[id] ?? []).filter((item) =>
+                page.records.some((r) => r.publication_id === item),
+              )
+            : [id].filter((item) =>
+                page.records.some((r) => r.publication_id === item),
+              );
+        if (!ids.length) return fail("notfound.object");
+        if (
+          page.records.some(
+            (r) =>
+              r.replaces_publication_id !== null &&
+              ids.includes(r.replaces_publication_id) &&
+              !ids.includes(r.publication_id),
+          )
+        )
+          return fail("conflict.state");
+        page.records = page.records.filter(
+          (r) => !ids.includes(r.publication_id),
+        );
+        (page.voided ??= []).push(id);
         return {};
       }),
     pubReadinessConfirm: (req) =>
@@ -2050,7 +2327,14 @@ export function sampleCommands(
         last_opened: vaultTarget(),
         last_attempt: vaultTarget(),
       }),
-    vaultRegistryList: () => Promise.resolve({ vaults: backup.vaults() }),
+    vaultRegistryList: () =>
+      Promise.resolve(
+        registry?.list() ?? {
+          vaults: backup.vaults(),
+          rebuilt: false,
+          unreadable_count: 0,
+        },
+      ),
     vaultWorkspaceCheck: ({ backup_folder }) =>
       Promise.resolve(backup.check(backup_folder)),
     vaultReplacedFolderShow: () => Promise.resolve({}),
@@ -2060,7 +2344,16 @@ export function sampleCommands(
         ? rejectWith(appError("vault.not_found"))
         : Promise.resolve(result);
     },
-    vaultOpen: ({ vault_folder, create_new }) => {
+    vaultOpen: ({ vault_folder, create_new, workspace }) => {
+      if (registry !== null && vault_folder === null && registry.waiting()) {
+        return registry.readable()
+          ? Promise.resolve({ status: "cancelled" })
+          : rejectWith(appError("io.unreadable"));
+      }
+      const listed = registry?.open({ vault_folder, workspace }) ?? false;
+      if (workspace !== undefined && !listed) {
+        return rejectWith(appError("vault.not_found"));
+      }
       if (vault_folder === null && options.backup?.found && !hasVaultTarget) {
         return Promise.resolve({ status: "cancelled" });
       }
@@ -2105,10 +2398,20 @@ export function sampleCommands(
         },
       });
     },
-    vaultBackupAuto: () =>
-      Promise.resolve({
-        no_destination: !backup.hasDestination() && state.stories.length > 0,
-      }),
+    vaultBackupAuto: ({ op_id, trigger, scope }) => {
+      const report = JSON.stringify([trigger, scope?.story_id ?? null]);
+      const earlier = backupReports.get(op_id);
+      if (earlier !== undefined && earlier !== report)
+        return rejectWith(appError("conflict.state"));
+      backupReports.set(op_id, report);
+      return Promise.resolve({
+        // Báo màn chỉ để nhớ phạm vi, không xét nơi lưu (P-C47).
+        no_destination:
+          trigger !== "screen_changed" &&
+          !backup.hasDestination() &&
+          state.stories.length > 0,
+      });
+    },
     libShelfList: (req) =>
       libraryRead(() => {
         // Như lõi: gõ không dấu thì so bỏ dấu, gõ có dấu thì giữ dấu.
@@ -2629,15 +2932,15 @@ export function sampleCommands(
           chapters: chaptersOf(req.story_id)
             .filter((item) => item.archived !== true)
             .map(({ chapter_id, doc_id }) => {
-              const doc = doc_id === null ? undefined : state.docs[doc_id];
-              const saved =
-                doc && !blankDocument(doc.content) ? doc : undefined;
+              const saved = labelledSave(
+                doc_id === null ? undefined : state.docs[doc_id],
+              );
               return {
                 chapter_id,
                 doc_id,
                 language_tag: doc_id === null ? null : "vi",
                 latest_revision_id: saved?.revision_id ?? null,
-                latest_saved_utc_ms: saved?.updated_utc_ms ?? null,
+                latest_saved_utc_ms: saved?.saved_utc_ms ?? null,
                 stages:
                   doc_id === null ? [] : marksOf(state.marks ?? [], chapter_id),
               };
@@ -2921,12 +3224,14 @@ export function sampleCommands(
             !state.chapters.some((item) => item.chapter_id === req.chapter_id)
           )
             fail("notfound.object");
-          const doc = req.doc_id ? state.docs[req.doc_id] : undefined;
+          const save = labelledSave(
+            req.doc_id ? state.docs[req.doc_id] : undefined,
+          );
           confirmMark(
             (state.marks ??= []),
             req,
-            doc?.revision_id === req.revision_id
-              ? (doc?.updated_utc_ms ?? null)
+            save?.revision_id === req.revision_id
+              ? (save?.saved_utc_ms ?? null)
               : null,
           );
           return { progress_id: req.op_id };
@@ -2975,7 +3280,7 @@ export function sampleCommands(
           })),
         );
         req.chapter_ids.forEach((chapter_id, index) => {
-          const doc = writtenDoc(chapter_id);
+          const save = labelledSave(docOf(chapter_id));
           const doc_id = state.chapters.find(
             (item) => item.chapter_id === chapter_id,
           )?.doc_id;
@@ -2987,9 +3292,9 @@ export function sampleCommands(
               chapter_id,
               language_tag: "vi",
               stage_code,
-              ...(doc_id && doc && { doc_id, revision_id: doc.revision_id }),
+              ...(doc_id && save && { doc_id, revision_id: save.revision_id }),
             },
-            doc?.updated_utc_ms ?? null,
+            save?.saved_utc_ms ?? null,
             op_id,
           );
         });
@@ -3090,7 +3395,8 @@ export function sampleCommands(
             targetKey(state.space_point.target) === targetKey(from)
           )
             state.space_point = { ...state.space_point, target: to };
-          return { context_id };
+          // Kho mẫu chưa có bản dịch của bản thảo nên không có bài nào đi cùng.
+          return { context_id, translations_moved: 0 };
         }),
       ),
     // Vị trí như `placement_key` của lõi: sau Chương mốc, không có thì sau Chương cuối cùng chỗ, rồi cuối Truyện.
@@ -3373,6 +3679,7 @@ export function sampleCommands(
       options.terms
         ? terms.wikiProfileFind(req)
         : wiki.commands.wikiProfileFind(req),
+    wikiProfileSearch: wiki.commands.wikiProfileSearch,
     wikiProfileGet: (req) =>
       options.terms
         ? terms.wikiProfileGet(req)

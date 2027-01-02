@@ -1,3 +1,4 @@
+// nhóm: wiki-browse
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";
 
@@ -97,7 +98,14 @@ async function open(
           JSON.stringify({
             stories: [
               {
-                story: { story_id: story, title: "Mùa gió chướng" },
+                story: {
+                  story_id: story,
+                  title: "Mùa gió chướng",
+                  description: null,
+                  cover_asset_id: null,
+                  created_utc_ms: 0,
+                  updated_utc_ms: 0,
+                },
                 context_id: "00000000-0000-0000-0004-000000000000",
                 volumes: [],
               },
@@ -816,7 +824,7 @@ for (const [name, fault, message] of [
     await expect(toast(page)).toHaveCount(0);
     await ipc.release("wikiProfileMerge", 1);
     await expect(toast(page)).toContainText(message);
-    await expect(page).toHaveURL(/#\/p\/wiki$/);
+    await expect(page).toHaveURL(/#\/library\?tab=wiki$/);
     expect(await page.evaluate(() => window.toasts)).toHaveLength(1);
   });
 

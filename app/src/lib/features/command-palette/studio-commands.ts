@@ -48,6 +48,8 @@ export interface StudioSituation {
   readonly inFocusMode: boolean;
   readonly hasStory: boolean;
   readonly canSetGoal: boolean;
+  // Đang viết nháp rời: lệnh vẫn hiện nhưng mờ, kèm lý do (phiếu P-U13, ca 4b).
+  readonly goalNeedsStory: boolean;
   // Cột đang có nút trên ray: công cụ đang tắt hay tác giả đã ẩn thì không có lệnh.
   readonly hasVersions: boolean;
   readonly hasScenes: boolean;
@@ -157,9 +159,14 @@ export function studioCommands(
   views: readonly FeatureView[],
   situation: StudioSituation,
 ): PaletteCommand[] {
-  const wired = COMMANDS.filter(({ code }) => {
+  const wired = COMMANDS.flatMap((command) => {
+    const { code } = command;
     const wire = Object.hasOwn(WIRES, code) ? WIRES[code] : undefined;
-    return wire && (!wire.needs || situation[wire.needs]);
+    if (!wire) return [];
+    if (!wire.needs || situation[wire.needs]) return [command];
+    return wire.needs === "canSetGoal" && situation.goalNeedsStory
+      ? [{ ...command, storyOnly: true }]
+      : [];
   });
   return [
     ...wired,

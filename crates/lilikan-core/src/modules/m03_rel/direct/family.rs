@@ -3,6 +3,7 @@ use super::{
     AppError, Bound, Lifecycle, Period, ProfileGetRequest, Ranks, Span, Transaction, Uuid,
     WikiProvider,
     coverage::{Coverage, coverage},
+    data::SPAN_COLUMNS,
     invalid, read_span, story_scope, uuid,
 };
 use crate::{
@@ -102,17 +103,16 @@ impl Graph {
             }
             None => Coverage::Certain,
         };
-        let mut q = tx.prepare(
-            "SELECT r.relation_id,s.span_id,s.start_mode,s.start_chapter_id,s.start_scene_id,
- s.start_world_min,s.end_mode,s.end_chapter_id,s.end_scene_id,s.end_world_min,s.note,s.before_story,
+        let mut q = tx.prepare(&format!(
+            "SELECT r.relation_id, {SPAN_COLUMNS},
  r.source_id,r.target_id,t.builtin_code='parent',coalesce(r.variant='nuôi',0)
  FROM rel_relations r JOIN rel_types t USING(type_id)
  JOIN objects o ON o.object_id=r.relation_id
  LEFT JOIN rel_spans s USING(context_id,relation_id)
  WHERE r.context_id=? AND o.lifecycle='active' AND o.presence='present'
  AND r.is_real=1 AND t.builtin_code IN ('parent','spouse')
- ORDER BY r.relation_id",
-        )?;
+ ORDER BY r.relation_id"
+        ))?;
         let mut ids = BTreeSet::from([ego]);
         let mut rows: Vec<Row> = vec![];
         let mut cursor = q.query([context.as_bytes()])?;
