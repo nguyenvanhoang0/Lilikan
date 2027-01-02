@@ -24,6 +24,7 @@ pub(in crate::foundation) fn restore_record(
         "chapter_status_label" => ("chapter_status_labels", &[], &[]),
         "scope_shared_ref" => ("scope_shared_refs", &[], &[]),
         "doc_placement" => ("doc_placements", &[], &[]),
+        "doc_origin" => ("doc_origins", &[], &[]),
         "chapter_doc" => (
             "chapter_docs",
             &[("role", "role_code"), ("sort", "position")],

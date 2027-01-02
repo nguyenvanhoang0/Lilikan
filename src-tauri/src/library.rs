@@ -9,12 +9,14 @@ use lilikan_core::{
             LibChapterSplitPreviewRes, LibChapterSplitReq, LibChapterSplitRes,
             LibChapterSplitUndoReq, LibChapterSplitUndoRes, LibChapterStagesGetReq,
             LibChapterStagesGetRes, LibChapterUpdateReq, LibChapterUpdateRes, LibChaptersMoveReq,
-            LibChaptersMoveRes, LibChaptersMoveUndoReq, LibChaptersMoveUndoRes, LibDocPlaceGetReq,
-            LibDocPlaceGetRes, LibDraftListReq, LibDraftListRes, LibDraftMoveReq, LibDraftMoveRes,
-            LibDraftToChapterReq, LibDraftToChapterRes, LibDraftsMoveReq, LibDraftsMoveRes,
-            LibDraftsMoveUndoReq, LibDraftsMoveUndoRes, LibShelfListReq, LibShelfListRes,
-            LibStoryCreateReq, LibStoryCreateRes, LibStoryGetReq, LibStoryGetRes,
-            LibStoryUpdateReq, LibStoryUpdateRes, LibVolumeChaptersMoveReq,
+            LibChaptersMoveRes, LibChaptersMoveUndoReq, LibChaptersMoveUndoRes, LibDocOriginGetReq,
+            LibDocOriginGetRes, LibDocPlaceGetReq, LibDocPlaceGetRes, LibDraftCopyReq,
+            LibDraftCopyRes, LibDraftCopyUndoReq, LibDraftCopyUndoRes, LibDraftListReq,
+            LibDraftListRes, LibDraftMoveReq, LibDraftMoveRes, LibDraftToChapterReq,
+            LibDraftToChapterRes, LibDraftToChapterUndoReq, LibDraftToChapterUndoRes,
+            LibDraftsMoveReq, LibDraftsMoveRes, LibDraftsMoveUndoReq, LibDraftsMoveUndoRes,
+            LibShelfListReq, LibShelfListRes, LibStoryCreateReq, LibStoryCreateRes, LibStoryGetReq,
+            LibStoryGetRes, LibStoryUpdateReq, LibStoryUpdateRes, LibVolumeChaptersMoveReq,
             LibVolumeChaptersMoveRes, LibVolumeCreateReq, LibVolumeCreateRes, LibVolumeDeleteReq,
             LibVolumeDeleteRes, LibVolumeDeleteUndoReq, LibVolumeDeleteUndoRes, LibVolumeMoveReq,
             LibVolumeMoveRes, LibVolumeUpdateReq, LibVolumeUpdateRes, VaultArchiveDocGetReq,
@@ -29,7 +31,9 @@ use tauri::State;
 
 use crate::{
     editor::{retry_with_released_rights, with_released_rights},
-    module_hooks::{DRAFT_CHAPTER, DRAFT_MOVE, NARRATIVE, TEXT_MOVE, VOLUME, narrative},
+    module_hooks::{
+        DRAFT_CHAPTER, DRAFT_MOVE, DRAFT_REFERENCES, NARRATIVE, TEXT_MOVE, VOLUME, narrative,
+    },
     state::{AppState, utc_now_ms},
     vault::fill_wiki_defaults,
 };
@@ -333,6 +337,66 @@ pub(crate) fn lib_draft_to_chapter(
         utc_now_ms()?,
         DRAFT_CHAPTER,
     )
+}
+
+/// Hoàn tác «Tạo Chương từ bản thảo» (P-G44). Doc giữ nguyên ngữ cảnh nên quyền sửa đang giữ vẫn dùng được.
+#[tauri::command]
+pub(crate) fn lib_draft_to_chapter_undo(
+    state: State<'_, AppState>,
+    req: LibDraftToChapterUndoReq,
+) -> Result<LibDraftToChapterUndoRes, AppError> {
+    n2_library::lib_draft_to_chapter_undo(
+        &state.session()?.vault,
+        req,
+        utc_now_ms()?,
+        NARRATIVE,
+        DRAFT_REFERENCES,
+    )
+}
+
+/// Sao chép Bản thảo (P-G44). Bản sao có chữ mà không qua lượt lưu nào, nên báo sao lưu tự động như vừa lưu.
+#[tauri::command]
+pub(crate) fn lib_draft_copy(
+    state: State<'_, AppState>,
+    req: LibDraftCopyReq,
+) -> Result<LibDraftCopyRes, AppError> {
+    let session = state.session()?;
+    let res = n2_library::lib_draft_copy(
+        &session.vault,
+        req,
+        utc_now_ms()?,
+        DRAFT_CHAPTER,
+        DRAFT_REFERENCES,
+    )?;
+    session.automatic.note_saved(DocTarget {
+        context_id: res.context_id,
+        doc_id: res.doc_id,
+    });
+    Ok(res)
+}
+
+/// Hoàn tác lượt sao (P-G44). Bản sao đang mở ở khung chính thì trả quyền trước; lõi vẫn từ chối khi nó đã có chữ mới.
+#[tauri::command]
+pub(crate) fn lib_draft_copy_undo(
+    state: State<'_, AppState>,
+    req: LibDraftCopyUndoReq,
+) -> Result<LibDraftCopyUndoRes, AppError> {
+    let session = state.session()?;
+    let now = utc_now_ms()?;
+    let copy: Vec<_> = n2_library::copied_draft(&session.vault, req.target_op_id)?
+        .into_iter()
+        .collect();
+    with_released_rights(&session, &copy, || {
+        n2_library::lib_draft_copy_undo(&session.editor, req, now, DRAFT_REFERENCES)
+    })
+}
+
+#[tauri::command]
+pub(crate) fn lib_doc_origin_get(
+    state: State<'_, AppState>,
+    req: LibDocOriginGetReq,
+) -> Result<LibDocOriginGetRes, AppError> {
+    n2_library::lib_doc_origin_get(&state.session()?.vault, req)
 }
 
 use lilikan_core::{

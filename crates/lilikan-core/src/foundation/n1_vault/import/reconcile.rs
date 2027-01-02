@@ -99,6 +99,7 @@ pub(super) struct Reconciliation<'a> {
     version_docs: BTreeMap<Uuid, Uuid>,
     /// Phiên bản mà gói ghi là đã bỏ, theo ID nguồn.
     removed_versions: BTreeSet<Uuid>,
+    removed_chapters: BTreeSet<Uuid>,
     identity_conflicts: BTreeSet<Uuid>,
     module_ids: BTreeSet<RecordKey<'a>>,
     module_comparisons: BTreeMap<Uuid, ImportComparison>,
@@ -285,6 +286,11 @@ impl<'a> Reconciliation<'a> {
                 .iter()
                 .filter(|record| is_removed_version(record))
                 .filter_map(|record| uuid(record, "object_id"))
+                .collect(),
+            removed_chapters: records
+                .iter()
+                .filter(|record| record["lifecycle"] == "purged_stub")
+                .filter_map(|record| chapter_of(record).filter(|_| record["kind"] == OBJECTS))
                 .collect(),
             identity_conflicts: BTreeSet::new(),
             module_ids: BTreeSet::new(),
@@ -977,7 +983,9 @@ impl<'a> Reconciliation<'a> {
             Some("chapter_placement" | "work_progress" | "chapter_note") => {
                 self.decision_for_object(uuid(original, "chapter_id")?)
             }
-            Some("doc_placement" | "doc_head") => self.doc_decision(uuid(original, "doc_id")?),
+            Some("doc_placement" | "doc_head" | "doc_origin") => {
+                self.doc_decision(uuid(original, "doc_id")?)
+            }
             Some("provenance") => self.doc_decision(uuid(original, "dest_object_id")?),
             Some(kind) if is_config_kind(kind) => self.config_decision(original),
             _ => self
@@ -1211,6 +1219,20 @@ impl<'a> Reconciliation<'a> {
         has_other_label(db, require_uuid(target, "id")?, target["label"].as_str())
     }
 
+    /// Gói mang dấu đã bỏ của Chương mà bản ghi thuộc về.
+    pub(super) fn drops_chapter(&self, record: &Value) -> bool {
+        chapter_of(record).is_some_and(|id| self.removed_chapters.contains(&id))
+    }
+
+    /// Chương của bản ghi đã bỏ ở gói hoặc ở kho (P-G44), nên không có gì để hỏi tác giả.
+    pub(super) fn is_removed_chapter(
+        &self,
+        db: &Connection,
+        record: &Value,
+    ) -> Result<bool, AppError> {
+        Ok(self.drops_chapter(record) || removed_here(db, chapter_of(record))?)
+    }
+
     fn revision_address(&self, record: &Value) -> Option<(Uuid, Uuid)> {
         uuid(record, "revision_id").and_then(|id| self.revision_docs.get(&id).copied())
     }
@@ -1326,6 +1348,20 @@ fn moved_documents(
     Ok(moved)
 }
 
+/// Chương mà bản ghi mô tả hoặc thuộc về.
+pub(super) fn chapter_of(record: &Value) -> Option<Uuid> {
+    match record["kind"].as_str()? {
+        "chapter" => uuid(record, "id"),
+        OBJECTS if record["object_kind"] == "chapter" => uuid(record, "object_id"),
+        _ => uuid(record, "chapter_id"),
+    }
+}
+
+fn removed_here(db: &Connection, object: Option<Uuid>) -> Result<bool, AppError> {
+    let local = object.map(|id| read_object(db, id)).transpose()?.flatten();
+    Ok(local.and_then(|local| local.import_state()) == Some(ImportLocalState::Purged))
+}
+
 /// Dòng sổ mang dấu đã bỏ của một phiên bản.
 pub(super) fn is_removed_version(record: &Value) -> bool {
     record["kind"] == OBJECTS
@@ -1438,9 +1474,8 @@ pub(super) fn copy_rule(kind: &str) -> Option<CopyRule> {
         "asset_use" | "kit_apply" => Parents(&["target_id"]),
         "archive_op" => Parents(&["root_object_id"]),
         "volume" | "chapter" => Parents(&["story_id"]),
-        "doc_note" | "doc_version" | "doc_revision" | "text_anchor" | "doc_checkpoint" => {
-            Parents(&["doc_id"])
-        }
+        "doc_note" | "doc_origin" | "doc_version" | "doc_revision" | "text_anchor"
+        | "doc_checkpoint" => Parents(&["doc_id"]),
         "provenance" => Parents(&["dest_object_id"]),
         _ => return None,
     })
@@ -1510,12 +1545,14 @@ fn core_reference_kind<'a>(record: &'a Value, field: &str) -> Option<&'a str> {
         | "object_id"
         | "root_object_id"
         | "source_object_id"
+        | "origin_doc_id"
         | "dest_object_id"
         | "link_object_id"
         | "scene_id" => OBJECTS,
         "revision_id"
         | "working_revision_id"
         | "source_revision_id"
+        | "origin_revision_id"
         | "parent_revision_id"
         | "base_revision_id" => "doc_revision",
         "anchor_id" | "fork_anchor_id" => "text_anchor",

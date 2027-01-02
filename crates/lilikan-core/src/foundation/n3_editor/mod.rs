@@ -15,6 +15,7 @@ use uuid::Uuid;
 pub mod anchor;
 pub(crate) mod body;
 mod check_dismissals;
+mod copy;
 mod empty_drafts;
 mod history;
 mod language;
@@ -31,6 +32,7 @@ pub use check_dismissals::{
     EdCheckDismissalListReq, EdCheckDismissalListRes, EdCheckDismissalRemoveReq,
     EdCheckDismissalRemoveRes,
 };
+pub(super) use copy::{create_copied_doc, has_marks, read_copy_source};
 pub use empty_drafts::is_empty_body_doc;
 pub(super) use empty_drafts::is_empty_doc;
 pub use language::{EdDocLanguageSetReq, EdDocLanguageSetRes, LanguageConflict};
@@ -821,7 +823,8 @@ fn create_new_doc(
         "type": "doc",
         "content": [{"type": "paragraph", "attrs": {"id": Uuid::new_v4()}}],
     });
-    let revision = n4_versions::initialize(tx, req.context_id, doc_id, scope_id, blank, now)?;
+    let revision =
+        n4_versions::initialize(tx, req.context_id, doc_id, scope_id, blank, false, now)?;
     publish_doc_created(tx, &revision, scope_id, req.op_id, now)?;
     Ok(EdDocCreateRes {
         doc_id,

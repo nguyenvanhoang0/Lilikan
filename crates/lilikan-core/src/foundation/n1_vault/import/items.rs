@@ -308,6 +308,7 @@ fn core_changes(
             continue;
         };
         if plan.is_purged_config_owner(row)
+            || plan.is_removed_chapter(db, row)?
             || plan.targets_local_library(row)
             || row["presence"] == "outside_package"
         {
@@ -464,6 +465,7 @@ impl PreviewRows<'_> {
             if matches!(kind, "story" | "volume" | "chapter" | "doc" | "asset")
                 && let Some(id) = uuid(row, "id")
                 && owner(id) == id
+                && !plan.drops_chapter(row)
             {
                 if self.scope == PackageScope::Story(id) {
                     summary.story_title = title(row)

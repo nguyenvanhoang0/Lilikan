@@ -95,6 +95,7 @@ tables! {
         "scope_shared_ref" => Table::new("scope_shared_refs"),
         "provenance" => Table::id("provenance", &[("id", "provenance_id")]),
         "doc_placement" => Table::new("doc_placements"),
+        "doc_origin" => Table::new("doc_origins"),
         "work_progress" => Table::new("work_progress"),
         "asset" => Table {
             name: "asset_items",

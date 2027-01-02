@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** bản thảo ở Thư viện, Truyện, Quyển; [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md), [P-F74](P-F74-ctrl-z-hoan-tac-luot-cau-truc.md).
 - **Bản sửa của** Không có. [đối chiếu mục đích 30/12 21:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2121-cau-truc.md), MD-193: đặc tả 09 (LIB-07) xếp Sao chép vào Cơ bản, hộp Dời còn chỉ sang lệnh này, nhưng lõi chưa có. Phần hoàn tác theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md), mục 3. TL sửa 31/12 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2230.md). TL sửa 31/12 theo mô phỏng [#1666](https://github.com/nguyenvanhoang0/Lilikan/pull/1666). TL sửa 31/12 theo mô phỏng [#1682](https://github.com/nguyenvanhoang0/Lilikan/pull/1682). TL sửa 31/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2030.md). TL sửa 1/1 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1430.md).
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N2), Hợp đồng · **Mô phỏng** #1682 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N2), Hợp đồng · **Mô phỏng** #1682 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A97](P-A97-ban-thao-doi-duoc-va-giu-thu-tu.md) đã gộp #1353); **Mở khóa** [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md)
 
 ## Mục lục đọc
@@ -84,15 +84,15 @@ Viết một ngoại truyện trong «Mùa gió chướng», nay muốn tách th
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Sao chép: ca 1 đến 8
-- [ ] Hoàn tác «Tạo Chương»: ca 9 đến 12
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Sao chép: ca 1 đến 8
+- [x] Hoàn tác «Tạo Chương»: ca 9 đến 12
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; mỗi mệnh đề «không đổi» có một ca so trước và sau.
-- [ ] Bộ thử của P-A97, P-A52 đạt, không đổi kỳ vọng.
+- [x] Mọi ca của Bảng ca; mỗi mệnh đề «không đổi» có một ca so trước và sau.
+- [x] Bộ thử của P-A97, P-A52 đạt, không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -101,4 +101,33 @@ Viết một ngoại truyện trong «Mùa gió chướng», nay muốn tách th
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Trạng thái:** xong phần lõi và bốn lệnh, xin duyệt vòng 1. Màn ở [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md). Đã đọc 8/8, hai báo cáo mô phỏng.
+
+**Đã có**
+
+- Sao chép: `n2_library/draft_copy.rs`, chữ và ID đoạn mới ở `n3_editor/copy.rs`. Dấu nguồn ở bảng `doc_origins`, đi theo gói.
+- Hoàn tác «Tạo Chương»: `n2_library/draft_to_chapter_undo.rs`. Lượt tạo nay ghi mỗi bản dịch một mục `structure_op_items` thay cho `after.translations` của [P-G25](P-G25-ban-dich-thuoc-chuong.md), để khóa cũ của nó được cấp lại cùng chỗ chứa; cũng ghi bản chính và loại Chương lúc tạo.
+- Điểm nối `DraftReferenceHook`, danh sách `DRAFT_REFERENCES` ở `module_hooks.rs`, bảy mô-đun trả lời.
+- Chương đã bỏ giữ hàng dưới dấu `purged_stub`, ra khỏi Quyển, và gói mang dấu đó, như phiên bản đã bỏ. Xóa hẳn hàng thì gói của máy khác có mục gắn vào Chương ấy làm hỏng cả lượt nhập.
+
+**Ngoài Phạm vi sửa**
+
+- `contracts/doc_references.rs`: `holds_chapter`, đọc khóa ngoại để mô-đun không phải kê từng bảng.
+- `n1_vault/import/`, `package/snapshot.rs`, `rebuild/payload.rs`: ghi, nhận và phục hồi dấu Chương đã bỏ (ca 14).
+- `m10_tr/tests/places.rs`: một câu SQL, theo chỗ ghi mới của bản dịch. `story_archive/queries.rs`: khai lệnh đọc mới.
+
+**Cách hiểu đã chọn**
+
+- `other_main` chỉ khi tác giả tự chọn bản chính khác. Bản chính tự theo chữ mới viết thì vẫn hoàn tác được (ca 10).
+- Hoàn tác sao: ý đã gỡ, điều đã bỏ qua ở cột Kiểm tra, bản dịch lấy bản sao làm nguồn đều tính là `referenced`.
+- Truyện đang ở Lưu trữ: hoàn tác «Tạo Chương» trả `notfound.archived` như các lệnh khác.
+
+**Chờ bên gộp sau**
+
+- Migration `0023` dựng lại `structure_ops` như `0021` của P-A99 (#1823): bên gộp sau bỏ phần đó.
+- Lý do `split` nhận mã `chapter_split` của P-A99, mới thử bằng hàng gieo tay.
+- #1931 (P-G90) cũng chạm chỗ của bản dịch khi tạo Chương.
+
+**Câu hỏi cho TL:** (1) Mã lượt `doc_copy` ở `structure_ops.op_kind`: tập này không nằm trong danh mục, tên như vậy được không? (2) Cách hiểu `other_main` ở trên có đúng ý không?
+
+**Tiêu hao:** một phiên.
