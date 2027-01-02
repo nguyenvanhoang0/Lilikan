@@ -1,6 +1,7 @@
 // Chữ của một Bản thảo trong danh sách và ở đầu Studio (phiếu P-B59).
 import { t } from "../../i18n/translate";
 
+export { draftStandIn } from "../../text/draft-stand-in";
 export { firstLine } from "../../text/first-line";
 
 const DAY_MS = 86_400_000;
@@ -14,11 +15,6 @@ const DATE = new Intl.DateTimeFormat("vi", {
   month: "numeric",
   year: "numeric",
 });
-
-// Chữ thay cho tên khi bản thảo chưa đặt tên; nơi dùng in mờ.
-export function draftStandIn(line: string): string {
-  return line.trim() || t("studio.page.draft_untitled");
-}
 
 // «Hôm nay», «Hôm qua», «3 ngày trước» theo ngày địa phương; từ một tuần trở đi ghi ngày.
 export function editedText(editedMs: number, now = new Date()): string {

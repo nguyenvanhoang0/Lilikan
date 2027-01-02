@@ -3,7 +3,7 @@ import { t } from "../../i18n/translate";
 import type { DocTarget } from "../../types/gen/DocTarget";
 import type { StoryId } from "../../types/gen/StoryId";
 import type { CapturePlace } from "../../workspace/idea-capture.svelte";
-import { draftStandIn } from "../library/draft-text";
+import { draftStandIn } from "../../text/draft-stand-in";
 import type { DocHome } from "../../workspace/studio-context";
 
 // `scope_id` là Truyện đang mở; bản thảo không thuộc Truyện thì là Thư viện.

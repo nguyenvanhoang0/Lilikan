@@ -5,8 +5,8 @@
   import { t } from "../../i18n/translate";
   import type { IdeaGetRes } from "../../types/gen/IdeaGetRes";
   import Button from "../../ui/basic/Button.svelte";
+  import { ideaLines } from "../../workspace/idea-text";
   import { answered, message } from "../../workspace/idea-writes";
-  import { ideaLines } from "../ideas/labels";
 
   interface Props {
     ideaId: string;

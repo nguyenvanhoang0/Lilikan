@@ -2,7 +2,10 @@
 import { t } from "../../i18n/translate";
 import type { IdeaSummary } from "../../types/gen/IdeaSummary";
 import type { IdeaUseSummary } from "../../types/gen/IdeaUseSummary";
+import { firstAndRest } from "../../workspace/idea-text";
 import { USE_CODES, type Idea, type IdeaScope, type UseCode } from "./ideas";
+
+export { ideaLines } from "../../workspace/idea-text";
 
 // Như `DISPLAY_TITLE_LENGTH` của lõi (`m01_idea/ideas.rs`).
 const DISPLAY_TITLE_LENGTH = 80;
@@ -20,21 +23,6 @@ export const scopeLabel = (
 // Truyện chưa đặt tên vẫn phải có chữ để chọn và để nhắc tới trong câu (phiếu P-F45, hàng 22b).
 export const storyName = (title: string): string =>
   title || t("library.story.untitled");
-
-// Tên hiện và phần chữ còn lại của một ý: chưa đặt tên thì lấy dòng đầu có chữ làm tên.
-export function ideaLines({ title, body }: Pick<Idea, "title" | "body">): {
-  title: string;
-  rest: string;
-} {
-  if (title) return { title, rest: body.trim() };
-  const { first, rest } = firstAndRest(body);
-  return { title: first, rest };
-}
-
-function firstAndRest(text: string): { first: string; rest: string } {
-  const [first = "", ...rest] = text.trimStart().split("\n");
-  return { first: first.trimEnd(), rest: rest.join("\n").trim() };
-}
 
 // Tên và phần chữ còn lại của một dòng danh sách (phiếu P-F45, hàng 5). Ý chưa đặt tên thì lõi lấy dòng đầu làm tên và
 // cắt ở 80 cụm tự vị, nên phần chữ bắt đầu từ dòng sau để không in hai lần.
