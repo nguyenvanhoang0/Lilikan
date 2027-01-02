@@ -57,9 +57,16 @@ impl Text {
         }
     }
 
+    /// Cột có đúng câu `text`. Trống khi không cột nào khớp.
+    pub(crate) fn language_of(&self, text: &str) -> Option<TextLanguage> {
+        [TextLanguage::Vietnamese, TextLanguage::English]
+            .into_iter()
+            .find(|language| self.get(*language) == text)
+    }
+
     /// `text` là câu này ở một trong hai cột.
     pub(crate) fn matches(&self, text: &str) -> bool {
-        self.0.iter().any(|known| known == text)
+        self.language_of(text).is_some()
     }
 }
 
@@ -245,9 +252,10 @@ mod tests {
 
     // Hộp Windows và trang Sự cố nói cùng một câu.
     #[test]
-    fn the_vietnamese_shell_text_matches_the_interface() {
-        let interface: BTreeMap<String, String> =
-            serde_json::from_str(include_str!("../../../../app/src/lib/i18n/vi.json")).unwrap();
+    fn the_shell_text_matches_the_interface() {
+        let read = |json: &str| -> BTreeMap<String, String> { serde_json::from_str(json).unwrap() };
+        let vietnamese = read(include_str!("../../../../app/src/lib/i18n/vi.json"));
+        let english = read(include_str!("../../../../app/src/lib/i18n/en.json"));
         let shell = &core_text().unwrap().shell;
         for (key, text) in [
             ("incident.window.title", &shell.incident_window),
@@ -262,7 +270,8 @@ mod tests {
             ("incident.ui_not_responding.reload", &shell.hang_reload),
             ("incident.ui_not_responding.wait", &shell.hang_wait),
         ] {
-            assert_eq!(text.get(TextLanguage::Vietnamese), interface[key], "{key}");
+            assert_eq!(text.get(TextLanguage::Vietnamese), vietnamese[key], "{key}");
+            assert_eq!(text.get(TextLanguage::English), english[key], "{key}");
         }
     }
 

@@ -522,3 +522,49 @@ test("the dialog fits a narrow window", async ({ page }) => {
     ),
   ).toBe(true);
 });
+
+// Nghiệm thu P-U06 ca 4: ô ngôn ngữ ghi ngay, lỗi thì thử lại đúng lượt đó, mở lại thấy giá trị mới.
+test("P-U06 case 4: the story language is chosen in the same dialog", async ({
+  page,
+}) => {
+  await seed(page, ["main"]);
+  await visit(page, storyUrl(1));
+  await openSettings(page);
+  const language = dialog(page).getByRole("combobox", {
+    name: "Ngôn ngữ của Truyện",
+  });
+  await expect(language).toContainText("Tiếng Việt");
+  await ipc(page).fail("cfgScopeSet", undefined, "db.busy");
+  await language.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("anh");
+  await page.keyboard.press("Enter");
+  await expect(language).toContainText("Tiếng Anh");
+  await button(dialog(page), "Thử lại").click();
+  await expect(button(dialog(page), "Thử lại")).toHaveCount(0);
+  await expect.poll(async () => (await writes(page)).length).toBe(2);
+  const [failed, again] = await writes(page);
+  expect(again).toEqual(failed);
+  expect([again.key, again.value]).toEqual(["lang.default", "en"]);
+
+  await page.keyboard.press("Escape");
+  await expect(dialog(page)).toHaveCount(0);
+  await openSettings(page);
+  await expect(language).toContainText("Tiếng Anh");
+});
+
+test("P-U06 case 4: a language outside the list stays selected", async ({
+  page,
+}) => {
+  await seed(page, ["main"], {
+    storySettings: {
+      own: { [storyId(1)]: { "lang.default": "pt-BR" } },
+      received: {},
+    },
+  });
+  await visit(page, storyUrl(1));
+  await openSettings(page);
+  await expect(
+    dialog(page).getByRole("combobox", { name: "Ngôn ngữ của Truyện" }),
+  ).toContainText("Tiếng Bồ Đào Nha");
+});

@@ -2,10 +2,63 @@
 
 use super::*;
 use crate::{
-    common::core_text::{by_code, core_text},
-    foundation::{n5_search::fold_accents, n6_framework::configuration::scope_text_language},
+    common::core_text::{RelationTypeText, TextLanguage, by_code, core_text},
+    contracts::templates::{TemplateHook, template_language},
+    foundation::n5_search::fold_accents,
 };
 use rusqlite::Transaction;
+
+/// Biến thể của một loại mẫu; chỉ `parent` có.
+fn variants(code: &str, language: TextLanguage) -> Result<Option<Vec<String>>, AppError> {
+    let words = &core_text()?.relation_variant;
+    Ok((code == "parent").then(|| {
+        [&words.biological, &words.adoptive]
+            .map(|variant| variant.get(language).into())
+            .into()
+    }))
+}
+
+/// Loại quan hệ có sẵn.
+pub struct RelationTemplates;
+
+impl TemplateHook for RelationTemplates {
+    fn translate(
+        &self,
+        tx: &Transaction<'_>,
+        scope_id: Uuid,
+        language: TextLanguage,
+    ) -> Result<(), AppError> {
+        // Loại còn nguyên khi cả tên, tên chiều ngược và biến thể đều là chữ của mẫu.
+        let mut stmt = tx.prepare(
+            "UPDATE rel_types SET name = ?3, inverse_name = ?4, variants = ?5
+             WHERE scope_id = ?1 AND builtin_code = ?2
+               AND name = ?6 AND inverse_name IS ?7 AND variants IS ?8",
+        )?;
+        let words = |code: &str, text: &'static RelationTypeText, language| {
+            let variants = variants(code, language)?
+                .map(|variants| serde_json::to_string(&variants))
+                .transpose()
+                .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
+            let inverse = text.inverse.as_ref().map(|inverse| inverse.get(language));
+            Ok::<_, AppError>((text.name.get(language), inverse, variants))
+        };
+        for (code, text) in &core_text()?.relation_type {
+            let new = words(code, text, language)?;
+            let old = words(code, text, language.other())?;
+            stmt.execute(params![
+                scope_id.as_bytes(),
+                code,
+                new.0,
+                new.1,
+                new.2,
+                old.0,
+                old.1,
+                old.2
+            ])?;
+        }
+        Ok(())
+    }
+}
 
 fn custom_name_taken(tx: &Transaction, scope: Uuid, name: &str) -> Result<bool, AppError> {
     let wanted = fold_accents(name);
@@ -24,7 +77,7 @@ pub(super) fn seed(tx: &Transaction, scope: Uuid, now: UtcMs) -> Result<(), AppE
             AND name=?3))",
     )?;
     let text = core_text()?;
-    let language = scope_text_language(tx, scope)?;
+    let language = template_language(tx, scope)?;
     for (family, code, from, to) in [
         (5, "parent", "character", "character"),
         (5, "spouse", "character", "character"),
@@ -126,12 +179,7 @@ pub(super) fn seed(tx: &Transaction, scope: Uuid, now: UtcMs) -> Result<(), AppE
             acyclic: matches!(code, "parent" | "mentor" | "inside" | "command"),
             transitive: matches!(code, "inside" | "command"),
             min_age_gap: (code == "parent").then_some(12),
-            variants: (code == "parent").then(|| {
-                let words = &text.relation_variant;
-                [&words.biological, &words.adoptive]
-                    .map(|variant| variant.get(language).into())
-                    .into()
-            }),
+            variants: variants(code, language)?,
         };
         insert_type(tx, Uuid::new_v4(), &r, family, Some(code), now)?;
     }

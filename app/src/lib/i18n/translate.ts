@@ -21,6 +21,15 @@ for (const [path, messages] of Object.entries(files)) {
 
 // Ngôn ngữ giao diện V1 mặc định là tiếng Việt; bộ đổi ngôn ngữ nối vào đây khi có thiết lập `ui.lang`.
 const DEFAULT_LOCALE = "vi";
+let locale = DEFAULT_LOCALE;
+
+// Trang Sự cố là trang riêng, nhận ngôn ngữ qua địa chỉ nên đặt một lần trước khi dựng (phiếu P-U06 ca 5). Không
+// dùng để đổi ngôn ngữ giữa chừng: chữ đã vẽ không tự đổi. Mã lạ thì giữ tiếng Việt.
+export function startInLocale(tag: string | null): void {
+  if (tag === null || !Object.hasOwn(CATALOGS, tag)) return;
+  locale = tag;
+  document.documentElement.lang = tag;
+}
 
 const PLACEHOLDER = /\{(\w+)\}/g;
 
@@ -53,5 +62,9 @@ export function lookup(
 }
 
 export function t(key: string, params?: MessageParams): string {
-  return lookup(CATALOGS[DEFAULT_LOCALE] ?? {}, key, params);
+  const own = CATALOGS[locale];
+  // Câu chưa dịch thì hiện câu Việt.
+  const messages =
+    own && Object.hasOwn(own, key) ? own : CATALOGS[DEFAULT_LOCALE];
+  return lookup(messages ?? {}, key, params);
 }

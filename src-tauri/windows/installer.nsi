@@ -794,11 +794,17 @@ Function un.onInit
     !insertmacro MULTIUSER_UNINIT
   !endif
 
-  !insertmacro MUI_UNGETLANGUAGE
-
   ${GetOptions} $CMDLINE "/P" $PassiveMode
   ${IfNot} ${Errors}
     StrCpy $PassiveMode 1
+  ${EndIf}
+
+  ; Lilikan: chưa lưu lựa chọn nào (cài bằng /S) thì MUI_UNGETLANGUAGE mở hộp hỏi và treo lượt gỡ /P (P-U06).
+  ${If} $PassiveMode = 1
+    ReadRegStr $0 "${MUI_LANGDLL_REGISTRY_ROOT}" "${MUI_LANGDLL_REGISTRY_KEY}" "${MUI_LANGDLL_REGISTRY_VALUENAME}"
+    ${IfThen} $0 != "" ${|} StrCpy $LANGUAGE $0 ${|}
+  ${Else}
+    !insertmacro MUI_UNGETLANGUAGE
   ${EndIf}
 
   ${GetOptions} $CMDLINE "/UPDATE" $UpdateMode

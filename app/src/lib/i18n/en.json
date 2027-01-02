@@ -1,0 +1,16 @@
+{
+  "shell.frame.close": "Close",
+  "incident.ui_crash_repeated.title": "Lilikan keeps failing to display",
+  "incident.ui_crash_repeated.body": "Lilikan reopened its window {count} times and it still fails. Your saved work is safe in the vault.",
+  "incident.ui_crash_repeated.detail": "This is usually caused by a damaged WebView2 or low memory. Quit and open Lilikan again. If it still fails, reinstall WebView2.",
+  "incident.ui_crash_repeated.logs": "Open error report folder",
+  "incident.ui_crash_repeated.retry": "Reopen once more",
+  "incident.ui_crash_repeated.quit": "Quit Lilikan",
+  "incident.ui_not_responding.title": "Lilikan is open but not responding",
+  "incident.ui_not_responding.body": "Waiting a little longer is usually enough. Reopening the window takes you back to the last save; anything typed after that is lost.",
+  "incident.ui_not_responding.intro": "The Lilikan window is not answering. It may be busy with heavy work. Waiting a little longer is usually enough.",
+  "incident.ui_not_responding.detail": "Reopening the window takes you back to the last save. Anything typed after that is lost.",
+  "incident.ui_not_responding.reload": "Reopen window",
+  "incident.ui_not_responding.wait": "Keep waiting",
+  "incident.window.title": "Lilikan · Problem"
+}

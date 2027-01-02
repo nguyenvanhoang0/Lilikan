@@ -189,12 +189,19 @@ fn installer_offers_vietnamese_and_english() {
     assert_eq!(english, keys(VIETNAMESE, "${LANG_VIETNAMESE}"));
     assert!(ENGLISH.contains("$LOCALAPPDATA\\${BUNDLEID}."));
 
-    // Cài lại ở chế độ /P không có ai bấm: không hỏi, và giữ ngôn ngữ của lần cài trước.
-    let start = block(&code_lines(TEMPLATE), "function .oninit", "functionend");
-    let ask = position(&start, "!insertmacro mui_langdll_display").unwrap();
-    assert_eq!(start[ask - 1], "${else}");
-    assert!(start[ask - 2].contains("strcpy $language"));
-    assert_eq!(start[ask - 4], "${if} $passivemode = 1");
+    // Cài lại và gỡ ở chế độ /P không có ai bấm: không hỏi, và giữ ngôn ngữ của lần cài trước.
+    for (header, dialog) in [
+        ("function .oninit", "!insertmacro mui_langdll_display"),
+        ("function un.oninit", "!insertmacro mui_ungetlanguage"),
+    ] {
+        let start = block(&code_lines(TEMPLATE), header, "functionend");
+        let ask = position(&start, dialog).unwrap();
+        let passive = position(&start, "strcpy $passivemode 1").unwrap();
+        assert!(passive < ask, "{header}");
+        assert_eq!(start[ask - 1], "${else}", "{header}");
+        assert!(start[ask - 2].contains("strcpy $language"), "{header}");
+        assert_eq!(start[ask - 4], "${if} $passivemode = 1", "{header}");
+    }
 }
 
 #[test]

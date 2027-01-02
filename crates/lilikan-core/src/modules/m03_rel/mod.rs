@@ -243,6 +243,7 @@ fn invalid_fields<'a>(fields: impl IntoIterator<Item = (&'a str, &'a str)>) -> A
 }
 
 mod catalog;
+pub use catalog::RelationTemplates;
 pub mod commands;
 mod direct;
 mod package;

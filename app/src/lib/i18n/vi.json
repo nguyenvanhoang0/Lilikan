@@ -306,6 +306,8 @@
   "library.settings.title": "Cài đặt của Truyện",
   "library.settings.open": "Cài đặt của Truyện…",
   "library.settings.menu": "Lệnh của Truyện",
+  "library.settings.language": "Ngôn ngữ của Truyện",
+  "library.settings.language_text": "Dùng cho Chương và hồ sơ tạo từ nay. Bài đã viết giữ nguyên.",
   "library.settings.quote": "Kiểu ngoặc kép",
   "library.settings.quote_text": "Dùng cho phím \" và phím ' khi viết Truyện này. Chữ đã viết giữ nguyên.",
   "library.settings.quote_curly": "Cong",

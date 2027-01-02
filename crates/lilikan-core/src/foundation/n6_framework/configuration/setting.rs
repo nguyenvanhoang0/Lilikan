@@ -1,18 +1,21 @@
 //! Ghi thiết lập nghiệp vụ riêng của một Truyện hoặc Quyển (P-C40).
 
-use rusqlite::{OptionalExtension, params};
+use rusqlite::{OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use ts_rs::TS;
+use uuid::Uuid;
 
 use super::{
     ScopeTarget,
     catalog::{Catalog, catalog, invalid},
+    language::translate_templates,
     local::matches_setting,
     scope::{Effective, ScopeSource, decode, scope_path, selections_at},
 };
 use crate::{
     common::{UtcMs, error::AppError, id::OpId, language::is_well_formed},
+    contracts::templates::TemplateHook,
     foundation::n1_vault::{
         core_events::{NewCoreEvent, append_core_event},
         storage::{DbFile, Vault},
@@ -56,6 +59,17 @@ pub fn cfg_scope_set(
     req: CfgScopeSetReq,
     now: UtcMs,
 ) -> Result<CfgScopeSetRes, AppError> {
+    cfg_scope_set_with_hooks(vault, req, now, &[])
+}
+
+/// Như [`cfg_scope_set`]. Đổi ngôn ngữ của Truyện chưa có hồ sơ, quan hệ nào thì `hooks` đổi chữ của mẫu còn
+/// nguyên, cùng giao dịch (P-U06).
+pub fn cfg_scope_set_with_hooks(
+    vault: &Vault,
+    req: CfgScopeSetReq,
+    now: UtcMs,
+    hooks: &[&dyn TemplateHook],
+) -> Result<CfgScopeSetRes, AppError> {
     let catalog = catalog()?;
     validate(catalog, &req)?;
     let CfgScopeSetReq {
@@ -65,7 +79,7 @@ pub fn cfg_scope_set(
         value,
     } = req;
     let id = target.id();
-    let payload = json!({ "op_id": op_id, "key": key, "value": value });
+    let payload = setting_payload(op_id, &key, &value);
     vault.write(DbFile::Workspace, |tx| {
         let path = scope_path(tx, target)?;
         let recorded: Option<(Option<[u8; 16]>, String)> = tx
@@ -82,35 +96,16 @@ pub fn cfg_scope_set(
                     .with_detail("Operation ID was used for another change"));
             }
         } else {
-            let changed = if value.is_null() {
-                tx.execute(
-                    "DELETE FROM scope_settings
-                     WHERE target_id = ?1 AND target_kind = ?2 AND setting_key = ?3",
-                    params![id.as_bytes(), target.kind(), key],
-                )?
-            } else {
-                tx.execute(
-                    "INSERT INTO scope_settings (target_id, target_kind, setting_key, value, updated_utc_ms)
-                     VALUES (?1, ?2, ?3, ?4, ?5)
-                     ON CONFLICT (target_id, setting_key) DO UPDATE SET
-                         value = excluded.value, updated_utc_ms = excluded.updated_utc_ms
-                     WHERE scope_settings.value <> excluded.value",
-                    params![id.as_bytes(), target.kind(), key, value.to_string(), now],
-                )?
+            let change = ScopeChange {
+                op_id,
+                target,
+                scope_id: path.scope_id(),
+                key: &key,
+                value: &value,
             };
-            if changed != 0 {
-                append_core_event(
-                    tx,
-                    &NewCoreEvent {
-                        event_kind: SETTING_CHANGED,
-                        scope_id: Some(path.scope_id()),
-                        context_id: None,
-                        object_id: Some(id),
-                        object_kind: Some(target.kind()),
-                        payload: Some(&payload),
-                    },
-                    now,
-                )?;
+            let changed = store_scope_setting(tx, &change, now)?;
+            if changed && key == LANG_DEFAULT && matches!(target, ScopeTarget::Story(_)) {
+                translate_templates(tx, id, hooks)?;
             }
         }
         let Effective { value, source } = selections_at(tx, catalog, &path, target, None)?
@@ -121,6 +116,67 @@ pub fn cfg_scope_set(
             })?;
         Ok(CfgScopeSetRes { value, source })
     })
+}
+
+fn setting_payload(op_id: OpId, key: &str, value: &Value) -> Value {
+    json!({ "op_id": op_id, "key": key, "value": value })
+}
+
+/// Một lượt đặt thiết lập riêng; `value` là `null` thì bỏ.
+pub(super) struct ScopeChange<'a> {
+    pub(super) op_id: OpId,
+    pub(super) target: ScopeTarget,
+    pub(super) scope_id: Uuid,
+    pub(super) key: &'a str,
+    pub(super) value: &'a Value,
+}
+
+/// Ghi dòng thiết lập và một sự kiện. Trả `false` và không ghi gì khi giá trị đã đúng.
+pub(super) fn store_scope_setting(
+    tx: &Transaction<'_>,
+    change: &ScopeChange<'_>,
+    now: UtcMs,
+) -> Result<bool, AppError> {
+    let ScopeChange {
+        op_id,
+        target,
+        scope_id,
+        key,
+        value,
+    } = *change;
+    let id = target.id();
+    let changed = if value.is_null() {
+        tx.execute(
+            "DELETE FROM scope_settings
+             WHERE target_id = ?1 AND target_kind = ?2 AND setting_key = ?3",
+            params![id.as_bytes(), target.kind(), key],
+        )?
+    } else {
+        tx.execute(
+            "INSERT INTO scope_settings (target_id, target_kind, setting_key, value, updated_utc_ms)
+             VALUES (?1, ?2, ?3, ?4, ?5)
+             ON CONFLICT (target_id, setting_key) DO UPDATE SET
+                 value = excluded.value, updated_utc_ms = excluded.updated_utc_ms
+             WHERE scope_settings.value <> excluded.value",
+            params![id.as_bytes(), target.kind(), key, value.to_string(), now],
+        )?
+    };
+    if changed == 0 {
+        return Ok(false);
+    }
+    append_core_event(
+        tx,
+        &NewCoreEvent {
+            event_kind: SETTING_CHANGED,
+            scope_id: Some(scope_id),
+            context_id: None,
+            object_id: Some(id),
+            object_kind: Some(target.kind()),
+            payload: Some(&setting_payload(op_id, key, value)),
+        },
+        now,
+    )?;
+    Ok(true)
 }
 
 /// Chỉ khóa đã có phần đọc mới ghi được. Mở thêm khóa thì thêm phép kiểm giá trị của khóa đó ở đây.

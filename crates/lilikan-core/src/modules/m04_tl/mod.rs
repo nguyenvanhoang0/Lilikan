@@ -39,8 +39,8 @@ pub use scene::{
 };
 pub use scene_change::with_scene_hooks;
 pub use timeline::{
-    SceneType, Timeline, TimelineKey, TimelineKind, create_timeline, list_timelines,
-    rename_timeline, update_scene_type,
+    SceneType, Timeline, TimelineKey, TimelineKind, TimelineTemplates, create_timeline,
+    list_timelines, rename_timeline, update_scene_type,
 };
 pub use view::{TimelineChapter, TimelineView, TimelineVolume, read_timeline};
 pub use volume_lifecycle::TimelineVolumeLifecycle;

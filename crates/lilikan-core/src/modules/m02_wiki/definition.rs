@@ -15,10 +15,8 @@ use super::{
 };
 use crate::{
     common::{UtcMs, core_text::TextLanguage, error::AppError},
-    foundation::{
-        n1_vault::storage::{DbFile, Vault},
-        n6_framework::configuration::scope_text_language,
-    },
+    contracts::templates::template_language,
+    foundation::n1_vault::storage::{DbFile, Vault},
 };
 
 /// Kiểu giá trị trường theo `[m02.attribute]` trong danh mục.
@@ -190,7 +188,7 @@ pub(super) fn create_suggested(
             .find(|field| field.code == code)
             .ok_or_else(|| invalid("suggestion"))?;
         let definitions = read_all(tx, scope, true)?;
-        let language = scope_text_language(tx, scope)?;
+        let language = template_language(tx, scope)?;
         if let Some(found) = matching_definition(&definitions, suggestion, language)? {
             return if found.hidden {
                 Err(conflict(&found.code))
@@ -230,7 +228,7 @@ pub(super) fn list_with_suggestions(
             Err(error) if error.code == "module.off" => return Ok((definitions, Vec::new())),
             result => result?,
         };
-        let language = scope_text_language(conn, scope)?;
+        let language = template_language(conn, scope)?;
         let mut suggestions = Vec::new();
         for field in field_suggestions()? {
             let enabled = field

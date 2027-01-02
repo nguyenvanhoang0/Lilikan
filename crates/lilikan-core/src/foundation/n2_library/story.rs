@@ -20,13 +20,16 @@ use crate::{
         error::AppError,
         id::{ChapterId, ContextId, LibraryId, OpId, StoryId},
     },
+    contracts::templates::TemplateHook,
     foundation::{
         n1_vault::{
             object_registry::create_object,
             storage::{DbFile, Vault},
         },
         n5_search::fold_accents,
-        n6_framework::configuration::{receive_story_defaults, refresh_story_defaults},
+        n6_framework::configuration::{
+            receive_story_defaults, refresh_story_defaults, translate_templates,
+        },
     },
 };
 
@@ -151,6 +154,17 @@ pub fn lib_story_create(
     req: LibStoryCreateReq,
     now: UtcMs,
 ) -> Result<LibStoryCreateRes, AppError> {
+    lib_story_create_with_hooks(vault, req, now, &[])
+}
+
+/// Như [`lib_story_create`]. Mở lại Truyện trống thì `hooks` đưa mẫu còn nguyên về ngôn ngữ giao diện lúc này,
+/// cùng giao dịch (P-U06).
+pub fn lib_story_create_with_hooks(
+    vault: &Vault,
+    req: LibStoryCreateReq,
+    now: UtcMs,
+    hooks: &[&dyn TemplateHook],
+) -> Result<LibStoryCreateRes, AppError> {
     let story_id = StoryId(req.op_id.0);
     vault.write(DbFile::Workspace, |tx| {
         if creation_recorded(tx, req.op_id, "story", story_id)? {
@@ -161,6 +175,7 @@ pub fn lib_story_create(
         }
         if let Some(story_id) = empty_story(tx)? {
             refresh_story_defaults(tx, story_id, now)?;
+            translate_templates(tx, story_id.0, hooks)?;
             return Ok(LibStoryCreateRes {
                 story_id,
                 reused: true,

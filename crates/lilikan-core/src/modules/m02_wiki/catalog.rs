@@ -13,13 +13,11 @@ use super::{
 use crate::{
     common::{
         UtcMs,
-        core_text::{Text, by_code, core_text},
+        core_text::{Text, TextLanguage, by_code, core_text},
         error::AppError,
     },
-    foundation::{
-        n1_vault::storage::{DbFile, Vault},
-        n6_framework::configuration::scope_text_language,
-    },
+    contracts::templates::{TemplateHook, template_language},
+    foundation::n1_vault::storage::{DbFile, Vault},
 };
 
 const CATALOG: &str = include_str!(concat!(
@@ -257,7 +255,7 @@ fn insert_defaults(
     now: UtcMs,
 ) -> Result<(), AppError> {
     let text = core_text()?;
-    let language = scope_text_language(tx, scope_id)?;
+    let language = template_language(tx, scope_id)?;
     for (sort, field) in (0_i64..).zip(DEFAULT_FIELDS) {
         let definition = NewDefinition {
             code: field.code,
@@ -297,17 +295,26 @@ fn insert_defaults(
     Ok(())
 }
 
-/// Đưa tên mẫu còn nguyên của Truyện trống vừa mở lại về ngôn ngữ hiện hành của Truyện. Tên tác giả đã đổi
-/// giữ nguyên, mã và ID không đổi.
-pub fn translate_untouched_names(vault: &Vault, scope_id: Uuid) -> Result<(), AppError> {
-    let text = core_text()?;
-    vault.write(DbFile::Workspace, |tx| {
-        let language = scope_text_language(tx, scope_id)?;
+/// Trường, lựa chọn và mục có sẵn của Wiki.
+pub struct WikiTemplates;
+
+impl TemplateHook for WikiTemplates {
+    fn translate(
+        &self,
+        tx: &Transaction<'_>,
+        scope_id: Uuid,
+        language: TextLanguage,
+    ) -> Result<(), AppError> {
+        let text = core_text()?;
         for (table, sql) in [
             (
                 &text.wiki_field,
-                "UPDATE wiki_attribute_defs SET name = ?3
-                 WHERE scope_id = ?1 AND attribute_code = ?2 AND builtin = 1 AND name = ?4",
+                // Tác giả đã có trường riêng trùng tên mới thì giữ tên cũ.
+                "UPDATE wiki_attribute_defs AS own SET name = ?3
+                 WHERE scope_id = ?1 AND attribute_code = ?2 AND builtin = 1 AND name = ?4
+                   AND NOT EXISTS (SELECT 1 FROM wiki_attribute_defs AS other
+                     WHERE other.scope_id = own.scope_id AND other.attribute_code <> own.attribute_code
+                       AND lower(other.name) = lower(?3))",
             ),
             (
                 &text.gender_option,
@@ -327,7 +334,7 @@ pub fn translate_untouched_names(vault: &Vault, scope_id: Uuid) -> Result<(), Ap
             }
         }
         Ok(())
-    })
+    }
 }
 
 /// Mã và tên các loại có sẵn, theo thứ tự trong `[wiki_type]`.

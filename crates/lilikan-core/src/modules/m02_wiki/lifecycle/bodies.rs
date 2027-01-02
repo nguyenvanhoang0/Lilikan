@@ -14,7 +14,8 @@ use super::{
 };
 use crate::{
     common::{core_text::core_text, error::AppError, id::DocId},
-    foundation::{n3_editor::is_empty_body_doc, n6_framework::configuration::scope_text_language},
+    contracts::templates::template_language,
+    foundation::n3_editor::is_empty_body_doc,
 };
 
 /// Một bài đã chuyển từ mục của nguồn sang mục của đích.
@@ -288,10 +289,7 @@ impl Pair {
         let wanted = core_text()?
             .wiki
             .merged_section
-            .get(scope_text_language(
-                tx,
-                profile_scope(tx, self.destination)?,
-            )?)
+            .get(template_language(tx, profile_scope(tx, self.destination)?)?)
             .replace("{title}", &title);
         let name = free_name(there, parent, wanted.trim());
         // Mã theo lượt gộp để chạy lại cùng lượt ra cùng mục.

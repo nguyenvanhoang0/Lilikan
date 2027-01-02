@@ -8,7 +8,7 @@ use serde_json::Value;
 use super::{
     ScopeTarget,
     catalog::{Catalog, FeatureTier, catalog},
-    language::interface_language,
+    language::chosen_interface_language,
     module::ModulePreference,
     scope::{
         RulePreference, ScopeSource, Selections, decode, library_id, scope_path, selections_at, set,
@@ -17,7 +17,6 @@ use super::{
 };
 use crate::common::{
     UtcMs,
-    core_text::TextLanguage,
     error::AppError,
     id::{LibraryId, StoryId},
 };
@@ -156,7 +155,7 @@ impl StoryDefaults {
         let path = scope_path(tx, library)?;
         let selected = selections_at(tx, catalog, &path, library, None)?;
         let mut values = BTreeMap::new();
-        let interface = interface_language(tx)?;
+        let interface = chosen_interface_language(tx)?;
         let mut save = |key: String,
                         value: Result<String, serde_json::Error>|
          -> Result<(), AppError> {
@@ -166,10 +165,9 @@ impl StoryDefaults {
             Ok(())
         };
         for (key, entry) in selected.settings {
-            // Truyện mới viết bằng ngôn ngữ của giao diện, trừ khi Thư viện đã đặt ngôn ngữ khác (P-U06 ca 4).
-            let follows_interface = key == LANG_DEFAULT && entry.source == ScopeSource::Catalog;
+            // Truyện mới viết bằng ngôn ngữ của giao diện; chưa chọn thì như Thư viện (P-U06 ca 4).
             let value = match interface {
-                TextLanguage::English if follows_interface => Value::from(interface.tag()),
+                Some(language) if key == LANG_DEFAULT => Value::from(language.tag()),
                 _ => entry.value,
             };
             save(key, Ok(value.to_string()))?;

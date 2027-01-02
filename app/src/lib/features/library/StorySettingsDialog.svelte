@@ -1,5 +1,5 @@
-<!-- Hộp «Cài đặt của Truyện» (phiếu P-G69; A0 `.a22ss`, A22 mục 3), mở từ ⋯ của trang Truyện. Mới có hai mục: kiểu
-     ngoặc kép ghi ngay khi chọn; số của Chương đầu tiên xem trước rồi mới ghi, ghi xong thì hộp đóng để bấm được
+<!-- Hộp «Cài đặt của Truyện» (phiếu P-G69; A0 `.a22ss`, A22 mục 3), mở từ ⋯ của trang Truyện. Có ba mục: kiểu
+     ngoặc kép và ngôn ngữ ghi ngay khi chọn; số của Chương đầu tiên xem trước rồi mới ghi, ghi xong thì hộp đóng để bấm được
      Hoàn tác. Nơi dùng gắn hộp khi mở và gỡ ở `onclosed`. -->
 <script lang="ts">
   import { onMount, tick, untrack } from "svelte";
@@ -18,6 +18,7 @@
   import { chapterRange, parseFirstChapter } from "./counts";
   import { turnFor, type WriteTurn } from "./draft-moves";
   import type { FirstChapterChange, LibraryAdapter } from "./library-adapter";
+  import StoryLanguage from "./StoryLanguage.svelte";
 
   interface Props {
     library: LibraryAdapter;
@@ -42,6 +43,7 @@
   let loading = $state(true);
   let loadError = $state.raw<unknown>(null);
 
+  let language = $state("");
   let quote = $state<QuoteStyle>("curly");
   let quoteError = $state.raw<unknown>(null);
   let quoteTurn: WriteTurn | null = null;
@@ -82,6 +84,7 @@
     loadError = null;
     try {
       const read = await library.readStorySettings(storyId);
+      language = read.language.value;
       quote = read.quoteStyle.value;
       first = read.firstChapter.value;
       own = read.firstChapter.own;
@@ -210,6 +213,7 @@
         {#if firstError !== null}
           <ErrorState error={firstError} onretry={() => void submit()} />
         {/if}
+        <StoryLanguage {library} {storyId} value={language} />
       {/if}
     </div>
   </Dialog>

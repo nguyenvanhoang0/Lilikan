@@ -20,10 +20,8 @@ use super::{
 };
 use crate::{
     common::{UtcMs, error::AppError, id::VolumeId},
-    foundation::{
-        n3_editor::DocTarget,
-        n6_framework::configuration::{interface_language, scope_text_language},
-    },
+    contracts::templates::template_language,
+    foundation::{n3_editor::DocTarget, n6_framework::configuration::interface_language},
 };
 
 /// Tên khác tên chính của hồ sơ.
@@ -310,7 +308,7 @@ pub(super) fn read_type_catalog(
             .or_insert(entry);
     }
     let language = match scope_id {
-        Some(scope) => scope_text_language(conn, scope)?,
+        Some(scope) => template_language(conn, scope)?,
         None => interface_language(conn)?,
     };
     let mut types: Vec<_> = builtin_types()?

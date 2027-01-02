@@ -6,13 +6,14 @@ use serde::Deserialize;
 use super::{context_scope, invalid, not_found, write_scope};
 use crate::{
     common::{
-        core_text::{by_code, core_text},
+        core_text::{TextLanguage, by_code, core_text},
         error::AppError,
         id::{ContextId, OpId},
     },
+    contracts::templates::{TemplateHook, template_language},
     foundation::{
         n1_vault::storage::{DbFile, Vault},
-        n6_framework::configuration::{ScopeTarget, scope_text_language},
+        n6_framework::configuration::ScopeTarget,
     },
 };
 use uuid::Uuid;
@@ -254,6 +255,28 @@ struct SceneTypeDefault {
     color: String,
 }
 
+/// Loại cảnh có sẵn.
+pub struct TimelineTemplates;
+
+impl TemplateHook for TimelineTemplates {
+    fn translate(
+        &self,
+        tx: &Transaction<'_>,
+        scope_id: Uuid,
+        language: TextLanguage,
+    ) -> Result<(), AppError> {
+        let mut stmt = tx.prepare(
+            "UPDATE tl_scene_types SET name = ?3
+             WHERE scope_id = ?1 AND type_code = ?2 AND builtin = 1 AND name = ?4",
+        )?;
+        for (code, name) in &core_text()?.scene_type {
+            let (new, old) = (name.get(language), name.get(language.other()));
+            stmt.execute(params![scope_id.as_bytes(), code, new, old])?;
+        }
+        Ok(())
+    }
+}
+
 fn seed_scene_types(conn: &Connection, scope_id: Uuid) -> Result<(), AppError> {
     static CATALOG: OnceLock<Result<Catalog, String>> = OnceLock::new();
     let catalog = CATALOG
@@ -271,7 +294,7 @@ fn seed_scene_types(conn: &Connection, scope_id: Uuid) -> Result<(), AppError> {
          VALUES (?1, ?2, ?3, ?4, 1) ON CONFLICT(scope_id, type_code) DO NOTHING",
     )?;
     let names = &core_text()?.scene_type;
-    let language = scope_text_language(conn, scope_id)?;
+    let language = template_language(conn, scope_id)?;
     for (code, kind) in &catalog.tl_scene_type {
         let name = by_code(names, code)?.get(language);
         stmt.execute(params![scope_id.as_bytes(), code, name, kind.color])?;

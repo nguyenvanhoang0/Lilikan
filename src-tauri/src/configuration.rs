@@ -16,6 +16,7 @@ use tauri::State;
 use crate::{
     backup::manual::DESTINATION,
     journal::RECORDING_SETTING,
+    module_hooks::TEMPLATES,
     state::{AppState, utc_now_ms},
     vault::{machine_settings, recheck_stories},
 };
@@ -64,7 +65,7 @@ pub(crate) fn cfg_local_set(
     let is_destination = req.key == DESTINATION;
     let is_recording = req.key == RECORDING_SETTING;
     let target = req.target.map(Into::into);
-    let result = configuration::cfg_local_set(
+    let result = configuration::cfg_local_set_with_hooks(
         &session.vault,
         configuration::CfgLocalSetReq {
             op_id: req.op_id,
@@ -73,6 +74,7 @@ pub(crate) fn cfg_local_set(
             value: req.value,
         },
         utc_now_ms()?,
+        TEMPLATES,
     )?;
     if is_recording && let Some(journal) = &session.journal {
         journal.setting_changed(&session.editor, &session.vault, target);
@@ -133,7 +135,7 @@ pub(crate) fn cfg_scope_set(
     state: State<'_, AppState>,
     req: configuration::CfgScopeSetReq,
 ) -> Result<configuration::CfgScopeSetRes, AppError> {
-    configuration::cfg_scope_set(&state.session()?.vault, req, utc_now_ms()?)
+    configuration::cfg_scope_set_with_hooks(&state.session()?.vault, req, utc_now_ms()?, TEMPLATES)
 }
 
 #[derive(Deserialize)]

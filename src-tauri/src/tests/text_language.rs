@@ -5,7 +5,7 @@ use std::path::Path;
 use lilikan_core::{
     common::{
         core_text::TextLanguage,
-        id::{OpId, StoryId},
+        id::{ContextId, OpId, StoryId},
     },
     foundation::{
         n1_vault::storage::{DbFile, Vault},
@@ -13,12 +13,12 @@ use lilikan_core::{
             CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, cfg_module_set,
         },
     },
-    modules::m02_wiki::definition::rename_definition,
+    modules::{m02_wiki::definition::rename_definition, m04_tl::create_timeline},
 };
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use super::{Harness, finish, op};
+use super::{Harness, PANE_ID, finish, op, text_content};
 use crate::vault::fill_wiki_defaults;
 
 fn start(root: &Path, name: &str) -> Harness {
@@ -132,10 +132,11 @@ fn character_label(app: &Harness, story: Uuid) -> Value {
 }
 
 fn language(app: &Harness, story: Uuid) -> Value {
-    let scope = app.call(
-        "cfg_scope_get",
-        json!({"target": {"kind": "story", "id": story}}),
-    );
+    language_of(app, "story", story)
+}
+
+fn language_of(app: &Harness, kind: &str, id: Uuid) -> Value {
+    let scope = app.call("cfg_scope_get", json!({"target": {"kind": kind, "id": id}}));
     scope["settings"]["lang.default"]["value"].clone()
 }
 
@@ -230,6 +231,198 @@ fn u06_1_an_empty_story_follows_the_interface_it_is_reopened_in() {
         assert_eq!(field(&app, story, "gender"), gender);
         assert_eq!(field(&app, story, "role"), "Vai diễn");
         assert_eq!(column(&app, story, SECTIONS), sections);
+    }
+}
+
+/// ID phạm vi và ngữ cảnh của Thư viện.
+fn library(app: &Harness) -> (Uuid, Value) {
+    let shelf = app.call(
+        "lib_shelf_list",
+        json!({"offset": 0, "limit": 1, "title_filter": null, "sort": null}),
+    );
+    let id = serde_json::from_value(shelf["library_id"].clone()).unwrap();
+    (id, shelf["library_context_id"].clone())
+}
+
+/// Nháp rời ở Thư viện, mở lại nháp trống nếu có.
+fn draft(app: &Harness) -> Value {
+    let (_, context) = library(app);
+    let created = app.call(
+        "ed_doc_create",
+        json!({"op_id": op(), "context_id": context, "title": "", "doc_kind": "prose", "language_tag": ""}),
+    );
+    json!({"context_id": context, "doc_id": created["doc_id"]})
+}
+
+fn write(app: &Harness, target: &Value, text: &str) {
+    let opened = app.open_main(target);
+    app.call(
+        "ed_doc_save",
+        json!({"op_id": op(), "context_id": target["context_id"], "doc_id": target["doc_id"],
+               "pane_id": PANE_ID, "expected_rev": opened["revision_id"], "save_kind": "session_end",
+               "content": text_content(text)}),
+    );
+}
+
+fn doc_language(app: &Harness, doc: &Value) -> String {
+    let doc: Uuid = serde_json::from_value(doc.clone()).unwrap();
+    vault(app)
+        .read(DbFile::Workspace, |conn| {
+            Ok(conn.query_row(
+                "SELECT language_tag FROM docs WHERE doc_id = ?1",
+                [doc.as_bytes()],
+                |row| row.get(0),
+            )?)
+        })
+        .unwrap()
+}
+
+fn set_story_language(app: &Harness, story: Uuid, tag: &Value) {
+    app.call(
+        "cfg_scope_set",
+        json!({"op_id": op(), "target": {"kind": "story", "id": story}, "key": "lang.default", "value": tag}),
+    );
+}
+
+const SCENE_TYPES: &str =
+    "SELECT name FROM tl_scene_types WHERE scope_id = ?1 ORDER BY type_code LIMIT 2";
+
+/// Ghi loại cảnh, như lúc mở Timeline lần đầu.
+fn seed_scene_types(app: &Harness, story: Uuid) {
+    let read = app.call("lib_story_get", json!({"story_id": story}));
+    let context: ContextId = serde_json::from_value(read["context_id"].clone()).unwrap();
+    create_timeline(&vault(app), context, OpId::new(), "Chính").unwrap();
+}
+
+// Ca 1b: chọn English khi kho mới chưa có chữ nào thì Thư viện, nháp rời và hồ sơ Dùng chung theo tiếng Anh, kể cả
+// khi đã có Truyện còn trống. Đổi lại lúc vẫn chưa viết thì về tiếng Việt.
+#[test]
+fn u06_1b_a_blank_vault_follows_the_interface() {
+    let root = tempfile::tempdir().unwrap();
+    let app = start(root.path(), "vault");
+    let (id, _) = library(&app);
+    create(&app);
+    for (tag, gender, sections) in [
+        ("en", "Gender", ["Overview", "Relationships"]),
+        ("vi", "Giới tính", ["Tổng quan", "Quan hệ"]),
+        ("en", "Gender", ["Overview", "Relationships"]),
+    ] {
+        speak(&app, tag);
+        assert_eq!(language_of(&app, "library", id), tag);
+        assert_eq!(field(&app, id, "gender"), gender);
+        assert_eq!(column(&app, id, SECTIONS), sections);
+    }
+    let target = draft(&app);
+    assert_eq!(doc_language(&app, &target["doc_id"]), "en");
+    profile(&app, id, "Hannah");
+    let names =
+        "SELECT n.language_tag FROM wiki_names n JOIN objects o ON o.object_id = n.profile_id
+                 WHERE o.owner_scope_id = ?1";
+    assert_eq!(column(&app, id, names), ["en"]);
+}
+
+// Ca 1c: kho đã có chữ thì Thư viện giữ tiếng Việt; Truyện mới vẫn theo giao diện.
+#[test]
+fn u06_1c_a_written_vault_keeps_the_library_vietnamese() {
+    type Author = fn(&Harness, Uuid);
+    let authors: [(&str, Author); 3] = [
+        ("draft", |app, _| write(app, &draft(app), "Nước lớn")),
+        ("story", |app, _| name(app, create(app), "Mùa gió chướng")),
+        ("profile", |app, library| {
+            profile(app, library, "Hạnh");
+        }),
+    ];
+    let root = tempfile::tempdir().unwrap();
+    for (case, author) in authors {
+        let app = start(root.path(), case);
+        let (id, _) = library(&app);
+        author(&app, id);
+        speak(&app, "en");
+        assert_eq!(language_of(&app, "library", id), "vi", "{case}");
+        assert_eq!(field(&app, id, "gender"), "Giới tính", "{case}");
+        assert_eq!(language(&app, create(&app)), "en", "{case}");
+    }
+}
+
+// Ca 4: Truyện theo giao diện lúc tạo, không theo Thư viện đã sang tiếng Anh từ trước.
+#[test]
+fn u06_4_a_new_story_follows_the_interface_not_the_library() {
+    let root = tempfile::tempdir().unwrap();
+    let app = start(root.path(), "vault");
+    speak(&app, "en");
+    write(&app, &draft(&app), "High water");
+    speak(&app, "vi");
+    assert_eq!(language_of(&app, "library", library(&app).0), "en");
+    let story = create(&app);
+    assert_eq!(language(&app, story), "vi");
+    assert_eq!(field(&app, story, "gender"), "Giới tính");
+}
+
+// Ca 4b: Truyện chưa có hồ sơ, quan hệ thì mẫu Wiki, Quan hệ, loại cảnh còn nguyên đổi theo; trường đã đổi tên và
+// trường riêng trùng tên giữ nguyên. Bỏ ngôn ngữ riêng thì mẫu về theo.
+#[test]
+fn u06_4b_templates_follow_a_story_without_profiles() {
+    let root = tempfile::tempdir().unwrap();
+    let app = start(root.path(), "vault");
+    let story = create(&app);
+    name(&app, story, "Mùa gió chướng");
+    seed_relations(&app, story);
+    seed_scene_types(&app, story);
+    rename_definition(&vault(&app), story, "role", "Vai diễn").unwrap();
+    app.call(
+        "wiki_definition_create",
+        json!({"op_id": op(), "scope_id": story, "unit": null, "suggestion": "birth_date"}),
+    );
+    let parent = relation_type(&app, story, "parent");
+
+    set_story_language(&app, story, &json!("en"));
+    let translated = relation_type(&app, story, "parent");
+    assert_eq!(translated["type_id"], parent["type_id"]);
+    assert_eq!(
+        [&translated["name"], &translated["inverse_name"]],
+        ["parent of", "child of"]
+    );
+    assert_eq!(translated["variants"], json!(["biological", "adoptive"]));
+    assert_eq!(relation_type(&app, story, "spouse")["name"], "married to");
+    assert_eq!(field(&app, story, "gender"), "Gender");
+    assert_eq!(field(&app, story, "birth_date"), "Date of birth");
+    assert_eq!(field(&app, story, "role"), "Vai diễn");
+    assert_eq!(column(&app, story, GENDERS), ["Male", "Female", "Other"]);
+    assert_eq!(column(&app, story, SCENE_TYPES), ["Action", "Dialogue"]);
+
+    set_story_language(&app, story, &Value::Null);
+    assert_eq!(relation_type(&app, story, "parent"), parent);
+    assert_eq!(field(&app, story, "gender"), "Giới tính");
+    assert_eq!(column(&app, story, SCENE_TYPES), ["Hành động", "Đối thoại"]);
+}
+
+// Ca 4b: đã có hồ sơ, kể cả ở Lưu trữ, thì giữ mọi chữ; mẫu gieo và gợi ý sau đó cũng không lẫn tiếng Anh.
+#[test]
+fn u06_4b_a_story_with_a_profile_keeps_one_language() {
+    let root = tempfile::tempdir().unwrap();
+    for archived in [false, true] {
+        let app = start(root.path(), if archived { "archived" } else { "active" });
+        let story = create(&app);
+        name(&app, story, "Mùa gió chướng");
+        let hero = profile(&app, story, "Hạnh");
+        if archived {
+            app.call(
+                "wiki_profile_archive",
+                json!({"op_id": op(), "profile_id": hero}),
+            );
+        }
+        set_story_language(&app, story, &json!("en"));
+        assert_eq!(language(&app, story), "en");
+        assert_eq!(column(&app, story, SECTIONS), ["Tổng quan", "Quan hệ"]);
+
+        seed_relations(&app, story);
+        seed_scene_types(&app, story);
+        fill_wiki_defaults(&vault(&app));
+        assert_eq!(relation_type(&app, story, "parent")["name"], "cha/mẹ của");
+        assert_eq!(column(&app, story, SCENE_TYPES), ["Hành động", "Đối thoại"]);
+        assert_eq!(field(&app, story, "gender"), "Giới tính");
+        assert_eq!(field(&app, story, "birth_date"), "Ngày sinh");
+        assert_eq!(character_label(&app, story), "Nhân vật");
     }
 }
 
