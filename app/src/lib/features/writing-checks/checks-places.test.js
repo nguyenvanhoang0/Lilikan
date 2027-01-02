@@ -1,8 +1,7 @@
 // Thứ tự, số nơi và lượt bỏ qua của Kiểm tra (phiếu P-G95).
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createTestServer } from "../../../../tests/support/vite-server.js";
 
 let server;
 let checkText;
@@ -11,11 +10,7 @@ let namedTexts;
 let CheckBook;
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../../../..", import.meta.url)),
-    logLevel: "silent",
-    server: { middlewareMode: true },
-  });
+  server = await createTestServer();
   const load = (name) =>
     server.ssrLoadModule(`/src/lib/features/writing-checks/${name}.ts`);
   ({ checkText } = await load("checks"));

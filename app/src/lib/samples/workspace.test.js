@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createTestServer } from "../../../tests/support/vite-server.js";
 
 const workspaceSql = new URL(
   "../../../../docs/phat-trien/sqlite/du_lieu_mau/workspace.sql",
@@ -41,11 +41,7 @@ let samples;
 let workspace;
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../../../", import.meta.url)),
-    configFile: false,
-    server: { middlewareMode: true, hmr: false, watch: null },
-  });
+  server = await createTestServer();
   samples = await server.ssrLoadModule("/src/lib/samples/index.ts");
   ({ SAMPLE_WORKSPACE: workspace } = await server.ssrLoadModule(
     "/src/lib/samples/workspace.ts",

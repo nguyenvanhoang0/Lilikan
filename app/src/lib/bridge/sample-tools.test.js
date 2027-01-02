@@ -2,8 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createTestServer } from "../../../tests/support/vite-server.js";
 
 const { cases } = JSON.parse(
   readFileSync(
@@ -21,14 +20,7 @@ let sample;
 let free;
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../../..", import.meta.url)),
-    logLevel: "silent",
-    server: { middlewareMode: true },
-    cacheDir: "node_modules/.cache/vite-sample-tools-test",
-    optimizeDeps: { noDiscovery: true, include: [] },
-    ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
-  });
+  server = await createTestServer();
   sample = await server.ssrLoadModule("/src/lib/bridge/sample-tools.ts");
   const { TOOL_CATALOG } = await server.ssrLoadModule(
     "/src/lib/types/gen/tool-catalog.ts",

@@ -9,7 +9,7 @@
   import type { RevisionInfo } from "../../types/gen/RevisionInfo";
   import type { VerListRes } from "../../types/gen/VerListRes";
   import { revisionName, wordGap } from "./labels";
-  import { dayMarks, type DayMarkActions } from "./version-book";
+  import { dayMarks, type DayMarkActions } from "../../workspace/version-book";
 
   interface Props {
     list: VerListRes;

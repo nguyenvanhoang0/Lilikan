@@ -1,23 +1,14 @@
 // Bộ thử mô hình tab và khung soạn thảo (phiếu P-B63; L3 mục 4–7).
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createTestServer } from "../../../tests/support/vite-server.js";
 
 let server;
 let m;
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../../../..", import.meta.url)),
-    logLevel: "silent",
-    server: { middlewareMode: true },
-    // Thư mục đệm riêng và không gom phụ thuộc: các bộ thử chạy song song tranh nhau đổi tên `deps_ssr` trên Windows.
-    cacheDir: "node_modules/.cache/vite-studio-tabs-test",
-    optimizeDeps: { noDiscovery: true, include: [] },
-    ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
-  });
-  m = await server.ssrLoadModule("/src/lib/features/studio-tabs/tabs.ts");
+  server = await createTestServer();
+  m = await server.ssrLoadModule("/src/lib/workspace/tabs.ts");
 });
 
 after(() => server.close());

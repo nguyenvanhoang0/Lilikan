@@ -1,8 +1,7 @@
 // Cầu mẫu của `tl_narrative_list` (phiếu P-E65): cùng số, thứ tự và nhóm như lõi.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createTestServer } from "../../../tests/support/vite-server.js";
 
 const STORY = "00000000-0000-0000-0000-000000000010";
 const OPTIONS = { empty: false, failLibraryWith: null };
@@ -20,11 +19,7 @@ function storage() {
 }
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../../..", import.meta.url)),
-    logLevel: "silent",
-    server: { middlewareMode: true },
-  });
+  server = await createTestServer();
   ({ sampleCommands } = await server.ssrLoadModule(
     "/src/lib/bridge/sample-commands.ts",
   ));

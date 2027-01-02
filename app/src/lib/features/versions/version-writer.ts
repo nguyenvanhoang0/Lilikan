@@ -33,7 +33,7 @@ import {
 } from "../../workspace/autosave";
 import type { Caret } from "../../workspace/caret";
 import { setResumePoint, WORKSPACE_KEY } from "../../workspace/writing-session";
-import { versionOf, workingVersionId } from "./version-book";
+import { versionOf, workingVersionId } from "../../workspace/version-book";
 
 export type VersionAction =
   // Nguồn trống là bản đang hiện trên màn; tên trống thì là `null`.

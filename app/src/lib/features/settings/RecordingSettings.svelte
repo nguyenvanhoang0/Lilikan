@@ -17,6 +17,7 @@
     toAppError,
     withDeadline,
   } from "../../workspace/autosave";
+  import { readShelfStories } from "../../workspace/shelf-pages";
 
   interface Props {
     // Hàng thiết lập của trang Dữ liệu: tên, mô tả, điều khiển.
@@ -26,7 +27,6 @@
   let { row, onhelp }: Props = $props();
 
   const KEY = "journal.enabled";
-  const PAGE = 200;
   const WHOLE = "";
   const app = appCommands();
   const readonly = app.readOnly();
@@ -55,23 +55,11 @@
     ready = false;
     try {
       library = await read(null);
-      const found: { value: string; label: string }[] = [];
-      for (;;) {
-        const page = await app.libShelfList({
-          title_filter: null,
-          sort: null,
-          offset: found.length,
-          limit: PAGE,
-        });
-        found.push(
-          ...page.stories.map((item) => ({
-            value: item.story_id,
-            label: item.title,
-          })),
-        );
-        if (!page.stories.length || found.length >= page.total_stories) break;
-      }
-      stories = found;
+      const shelf = await readShelfStories((req) => app.libShelfList(req));
+      stories = shelf.stories.map(({ story_id, title }) => ({
+        value: story_id,
+        label: title,
+      }));
       ready = true;
     } catch (error) {
       failure = { text: message(error), retry: () => void load() };

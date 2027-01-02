@@ -1,8 +1,7 @@
 // Bộ thử luật nguồn và bề rộng khung của màn Đối chiếu bản dịch (phiếu P-B86).
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createTestServer } from "../../../../tests/support/vite-server.js";
 
 let server;
 let layout;
@@ -10,15 +9,7 @@ let model;
 let sample;
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../../../..", import.meta.url)),
-    logLevel: "silent",
-    server: { middlewareMode: true },
-    // Thư mục đệm riêng và không gom phụ thuộc: các bộ thử chạy song song tranh nhau đổi tên `deps_ssr` trên Windows.
-    cacheDir: "node_modules/.cache/vite-translation-test",
-    optimizeDeps: { noDiscovery: true, include: [] },
-    ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
-  });
+  server = await createTestServer();
   const load = (name) =>
     server.ssrLoadModule(`/src/lib/features/translation/${name}.ts`);
   layout = await load("layout");

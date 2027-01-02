@@ -7,12 +7,8 @@ import {
   readLayout,
   type KnownViews,
   type ReadingPlace,
-} from "../features/studio-tabs/saved-layout";
-import {
-  findMain,
-  type Frame,
-  type Workspace,
-} from "../features/studio-tabs/tabs";
+} from "./saved-layout";
+import { findMain, type Frame, type Workspace } from "./tabs";
 import type { DocId } from "../types/gen/DocId";
 import type { DocTarget } from "../types/gen/DocTarget";
 import type { LibDocPlaceGetRes } from "../types/gen/LibDocPlaceGetRes";

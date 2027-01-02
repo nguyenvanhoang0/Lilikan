@@ -15,7 +15,7 @@ import {
   setWorking,
   versionOf,
   type VersionBook,
-} from "./version-book";
+} from "../../workspace/version-book";
 
 const BRIDGE = "00000000-0000-0000-0000-000000000014";
 const MANY = 60;

@@ -19,10 +19,14 @@
     layoutShortage,
     type LayoutId,
     type Size,
-  } from "./layout";
+  } from "../../workspace/layout";
   import LayoutIcon from "./LayoutIcon.svelte";
   import type { StripMenu } from "./strip-menu";
-  import { tabHoldsMain, type StudioTab, type Workspace } from "./tabs";
+  import {
+    tabHoldsMain,
+    type StudioTab,
+    type Workspace,
+  } from "../../workspace/tabs";
   import LineGlyph from "../../ui/basic/LineGlyph.svelte";
 
   interface Props {

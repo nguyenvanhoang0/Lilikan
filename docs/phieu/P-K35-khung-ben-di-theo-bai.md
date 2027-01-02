@@ -13,11 +13,11 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 170–196 | 170–196 | 105 |
-| 2 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 488–560 | 488–560 | 384 |
-| 3 | `app/src/lib/features/studio-tabs/saved-layout.ts` | dòng 1–105 | 1–105 | 446 |
-| 4 | `app/src/lib/features/studio-tabs/saved-layout.ts` | dòng 199–272 | 199–272 | 355 |
-| 5 | `app/src/lib/workspace/open-layout.ts` | dòng 1–156 | 1–156 | 732 |
+| 1 | `app/src/lib/workspace/tabs.ts` | dòng 170–196 | 170–196 | 105 |
+| 2 | `app/src/lib/workspace/tabs.ts` | dòng 488–560 | 488–560 | 384 |
+| 3 | `app/src/lib/workspace/saved-layout.ts` | dòng 1–105 | 1–105 | 446 |
+| 4 | `app/src/lib/workspace/saved-layout.ts` | dòng 199–272 | 199–272 | 355 |
+| 5 | `app/src/lib/workspace/open-layout.ts` | dòng 1–152 | 1–152 | 732 |
 | 6 | `app/src/lib/workspace/layout-keeper.ts` | dòng 1–82 | 1–82 | 377 |
 | 7 | `app/src/app/StudioPage.svelte` | dòng 399–415 | 399–415 | 183 |
 | 8 | `app/src/app/StudioPage.svelte` | dòng 665–687 | 665–687 | 86 |

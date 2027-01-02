@@ -9,7 +9,7 @@
   import type { MenuItem } from "../../ui/overlay/menu";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import { splitSnapshot } from "./labels";
-  import { isWritable, type Frame } from "./tabs";
+  import { isWritable, type Frame } from "../../workspace/tabs";
   import LineGlyph from "../../ui/basic/LineGlyph.svelte";
 
   interface Props {

@@ -2,8 +2,8 @@
 // mỗi thao tác nhận không gian cũ và trả không gian mới, để phiếu nối Doc thật dùng lại nguyên.
 // Hai điều luôn đúng sau mọi thao tác: tối đa một khung Chính trong cả không gian; quyền sửa là một
 // trường duy nhất (`editFrameId`) nên không thể có hai khung cùng sửa được.
-import type { ContextId } from "../../types/gen/ContextId";
-import type { StoryId } from "../../types/gen/StoryId";
+import type { ContextId } from "../types/gen/ContextId";
+import type { StoryId } from "../types/gen/StoryId";
 import {
   CELL_COUNT,
   LAYOUT_IDS,

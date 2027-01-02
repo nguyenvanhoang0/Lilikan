@@ -20,7 +20,7 @@
     type LayoutId,
     type LayoutRatios,
     type Size,
-  } from "./layout";
+  } from "../../workspace/layout";
   import PagePlaceholder from "./PagePlaceholder.svelte";
   import type {
     DocPicker,
@@ -68,7 +68,7 @@
     type StudioTab,
     type SpaceChange,
     type Workspace,
-  } from "./tabs";
+  } from "../../workspace/tabs";
   import type { StripMenu } from "./strip-menu";
   import TabStrip from "./TabStrip.svelte";
 

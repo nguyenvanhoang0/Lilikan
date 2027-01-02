@@ -1,20 +1,14 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { before, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createTestServer } from "./vite-server.js";
 
 // Cầu mẫu lọc ý theo đích như lõi (phiếu P-A88).
 
-const root = fileURLToPath(new URL("../..", import.meta.url));
 let sampleCommands;
 
 before(async () => {
-  const server = await createServer({
-    root,
-    logLevel: "silent",
-    server: { middlewareMode: true, ws: false, watch: null },
-  });
+  const server = await createTestServer();
   try {
     ({ sampleCommands } = await server.ssrLoadModule(
       "/src/lib/bridge/sample-commands.ts",

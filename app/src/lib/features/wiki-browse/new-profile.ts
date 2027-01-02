@@ -1,7 +1,7 @@
 // Phần đọc của trang tạo hồ sơ (phiếu P-E05): nơi hồ sơ thuộc về và hồ sơ trùng tên.
 import type { AppCommands } from "../../bridge/app-commands";
 import { t } from "../../i18n/translate";
-import type { Story } from "../../types/gen/Story";
+import { readShelfStories } from "../../workspace/shelf-pages";
 import { WORKSPACE_KEY } from "../../workspace/writing-session";
 import { isWikiOff } from "./live";
 
@@ -27,35 +27,14 @@ async function writingStory(commands: AppCommands): Promise<string | null> {
   }
 }
 
-// Mọi Truyện đang dùng của kho, kèm ID Thư viện.
-export async function readShelf(
-  commands: AppCommands,
-): Promise<{ stories: Story[]; libraryId: string | null }> {
-  const stories: Story[] = [];
-  let libraryId: string | null;
-  let total: number;
-  let read: number;
-  do {
-    const shelf = await commands.libShelfList({
-      offset: stories.length,
-      limit: null,
-      title_filter: null,
-      sort: null,
-    });
-    stories.push(...shelf.stories);
-    libraryId = shelf.library_id;
-    total = shelf.total_stories;
-    read = shelf.stories.length;
-  } while (read > 0 && stories.length < total);
-  return { stories, libraryId };
-}
-
 // `shared`: danh sách đang lọc «Dùng chung» thì hồ sơ mới cũng vào đó (phiếu P-F16).
 export async function readScopes(
   commands: AppCommands,
   shared: boolean,
 ): Promise<ScopeChoices> {
-  const { stories, libraryId } = await readShelf(commands);
+  const { stories, library_id: libraryId } = await readShelfStories((req) =>
+    commands.libShelfList(req),
+  );
   const writing = await writingStory(commands);
   const first =
     stories.find(({ story_id }) => story_id === writing) ?? stories[0];

@@ -9,6 +9,7 @@ export const DEFAULT_SHELF_PAGE_SIZE = 24;
 type ShelfStory = LibShelfListRes["stories"][number];
 
 export interface ShelfStories {
+  readonly library_context_id: LibShelfListRes["library_context_id"];
   readonly library_id: LibShelfListRes["library_id"];
   readonly stories: ShelfStory[];
 }
@@ -27,6 +28,7 @@ export async function readShelfStories(
     offset += page?.stories.length ?? 0;
     if (!page?.stories.length || offset >= page.total_stories)
       return {
+        library_context_id: page?.library_context_id ?? null,
         library_id: page?.library_id ?? null,
         stories: [...found.values()],
       };

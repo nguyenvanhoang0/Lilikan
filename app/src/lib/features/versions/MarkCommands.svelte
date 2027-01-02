@@ -8,7 +8,7 @@
   import CreateVersionDialog from "./CreateVersionDialog.svelte";
   import { liveVersions } from "./live-versions.svelte";
   import type { OpenedRow } from "./return-focus";
-  import { nextVersionNo, versionOf } from "./version-book";
+  import { nextVersionNo, versionOf } from "../../workspace/version-book";
 
   interface Props {
     target: DocTarget;

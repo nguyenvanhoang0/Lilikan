@@ -1,8 +1,6 @@
 // Phiên bản và so sánh theo đoạn (phiếu P-B82): đúng quy tắc của lõi, và các chỗ khác để đi qua.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
 import {
   canSetMain,
   createVersion,
@@ -14,7 +12,8 @@ import {
   setWorking,
   tipContent,
   workingVersionId,
-} from "./version-book.ts";
+} from "../../workspace/version-book.ts";
+import { createTestServer } from "../../../../tests/support/vite-server.js";
 
 // Các tệp này nhập tệp khác không kèm đuôi nên phải nạp qua Vite.
 let server;
@@ -28,14 +27,7 @@ let markNames;
 let createdText;
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../../../..", import.meta.url)),
-    logLevel: "silent",
-    server: { middlewareMode: true },
-    cacheDir: "node_modules/.cache/vite-versions-test",
-    optimizeDeps: { noDiscovery: true, include: [] },
-    ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
-  });
+  server = await createTestServer();
   ({ compareContents } = await server.ssrLoadModule(
     "/src/lib/workspace/compare.sample.ts",
   ));
@@ -484,6 +476,31 @@ test("case 8: a paragraph that is mostly new is not marked in bits", () => {
     ["ba bốn"],
     ["sáu bảy"],
   ]);
+});
+
+// Nghiệm thu P-C48, ca 6: chữ dán vào không tách đoạn.
+test("a very long rewritten paragraph is not compared word by word", () => {
+  const words = Array.from({ length: 20_000 }, (_, index) => `tiếng${index}`);
+  const long = words.join(" ");
+  // Đổi tiếng đầu và tiếng cuối nên không bỏ được phần giống nhau ở hai đầu.
+  const edited = ["khác", ...words.slice(1, -1), "khác"].join(" ");
+  const room = globalThis.Uint32Array;
+  let cells = 0;
+  globalThis.Uint32Array = class extends room {
+    constructor(size) {
+      super(size);
+      cells += size;
+    }
+  };
+  try {
+    assert.equal(changedWords(long, edited), undefined);
+  } finally {
+    globalThis.Uint32Array = room;
+  }
+  assert.equal(cells, 0);
+  // Đoạn dài chỉ đổi một tiếng ở giữa thì vẫn tô đúng tiếng đó.
+  const middle = words.with(10_000, "khác").join(" ");
+  assert.deepEqual(wordsIn(long, middle), [["tiếng10000"], ["khác"]]);
 });
 
 test("case 8: marking changed words keeps the format of each run", () => {

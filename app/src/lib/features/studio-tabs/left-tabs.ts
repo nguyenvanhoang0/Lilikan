@@ -1,7 +1,12 @@
 // Tab đang mở ở từng mục lịch sử của Soạn thảo (phiếu P-E99). Vỏ gỡ trang này mỗi khi tác giả rời đi và ghi đè
 // `history.state` khi quay lại, nên nhớ ở mô-đun theo mã mục. Nhớ màn và Truyện chứ không nhớ mã tab, vì không gian
 // mới cấp lại mã từ đầu.
-import { activateTab, activeTab, type StudioTab, type Workspace } from "./tabs";
+import {
+  activateTab,
+  activeTab,
+  type StudioTab,
+  type Workspace,
+} from "../../workspace/tabs";
 
 const left = new Map<string, Pick<StudioTab, "viewId" | "storyId">>();
 const entryKey = () => globalThis.navigation.currentEntry?.key ?? "";

@@ -3,8 +3,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createTestServer } from "../../tests/support/vite-server.js";
 
 const PREFIX = "loi.";
 // Chi tiết kỹ thuật không được lộ trong câu cho tác giả (Nghiệm thu P-B03).
@@ -16,11 +15,7 @@ let codes;
 let messages;
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../../", import.meta.url)),
-    configFile: false,
-    server: { middlewareMode: true, hmr: false, watch: null },
-  });
+  server = await createTestServer();
   ({ ERROR_CODE: codes } = await server.ssrLoadModule(
     "/src/lib/types/gen/codes.ts",
   ));

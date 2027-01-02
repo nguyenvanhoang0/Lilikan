@@ -1,10 +1,10 @@
 // Phiên bản của một Doc và ba việc ghi lên đó, theo đúng quy tắc của lõi ở `n4_versions` (phiếu P-B82). Mọi hàm là
 // hàm thuần, trả sổ mới; phiếu nối lệnh thay chúng bằng `ver_create`, `ver_set_main` và đọc lại `ver_list`.
-import type { CheckpointInfo } from "../../types/gen/CheckpointInfo";
-import type { DocVersionInfo } from "../../types/gen/DocVersionInfo";
-import type { RevisionInfo } from "../../types/gen/RevisionInfo";
-import type { VerListRes } from "../../types/gen/VerListRes";
-import type { JsonValue } from "../../types/gen/serde_json/JsonValue";
+import type { CheckpointInfo } from "../types/gen/CheckpointInfo";
+import type { DocVersionInfo } from "../types/gen/DocVersionInfo";
+import type { RevisionInfo } from "../types/gen/RevisionInfo";
+import type { VerListRes } from "../types/gen/VerListRes";
+import type { JsonValue } from "../types/gen/serde_json/JsonValue";
 
 export interface VersionBook {
   // `revisions` xếp theo thứ tự ghi, lần ghi sau đứng sau.

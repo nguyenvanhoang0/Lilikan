@@ -2,9 +2,8 @@
 // quả; lỗi thì mở lại và giữ chữ), điểm Viết tiếp cho Doc và không gian, đường đóng cửa sổ, đối chiếu SD-02.
 import assert from "node:assert/strict";
 import { after, before, mock, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
 import { nodeClock } from "../../../tests/support/sample-ipc.js";
+import { createTestServer } from "../../../tests/support/vite-server.js";
 
 let server;
 let session;
@@ -13,11 +12,7 @@ let runtime;
 let gate;
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../../..", import.meta.url)),
-    logLevel: "silent",
-    server: { middlewareMode: true },
-  });
+  server = await createTestServer();
   session = await server.ssrLoadModule("/src/lib/workspace/writing-session.ts");
   diagnostics = await server.ssrLoadModule("/src/lib/workspace/diagnostics.ts");
   runtime = await server.ssrLoadModule("/src/lib/bridge/runtime.ts");

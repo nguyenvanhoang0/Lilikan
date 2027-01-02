@@ -1,7 +1,12 @@
 // Bản mẫu của Soạn thảo nhiều tab (phiếu P-B63); không dùng trong app thật.
 import type { DocContent } from "../../editor/create-editor";
-import { createWorkspace, openFrame, setLayout, setMain } from "./tabs";
-import type { NewFrame, Workspace } from "./tabs";
+import {
+  createWorkspace,
+  openFrame,
+  setLayout,
+  setMain,
+} from "../../workspace/tabs";
+import type { NewFrame, Workspace } from "../../workspace/tabs";
 
 export interface SampleDoc extends NewFrame {
   // Dòng nhỏ trên tên tài liệu, ví dụ «Mùa gió chướng › Quyển 2».

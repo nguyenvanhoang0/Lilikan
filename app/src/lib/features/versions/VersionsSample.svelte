@@ -26,7 +26,7 @@
     SAMPLE_TITLE,
     sampleVersions,
   } from "./sample";
-  import { versionOf, workingVersionId } from "./version-book";
+  import { versionOf, workingVersionId } from "../../workspace/version-book";
   import VersionsPanel from "./VersionsPanel.svelte";
 
   let { params }: FeatureViewProps = $props();

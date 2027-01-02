@@ -1,22 +1,14 @@
 // Bộ thử lượt ghi phiên bản (phiếu P-E25, Bất biến 1, 2, 3, 5) trên kho giả theo đúng luật của lõi ở `n4_versions`.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createTestServer } from "../../../../tests/support/vite-server.js";
 
 let server;
 let VersionWriter;
 let codes;
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../../../..", import.meta.url)),
-    logLevel: "silent",
-    server: { middlewareMode: true },
-    cacheDir: "node_modules/.cache/vite-version-writer-test",
-    optimizeDeps: { noDiscovery: true, include: [] },
-    ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
-  });
+  server = await createTestServer();
   codes = await server.ssrLoadModule("/src/lib/types/gen/codes.ts");
   ({ VersionWriter } = await server.ssrLoadModule(
     "/src/lib/features/versions/version-writer.ts",

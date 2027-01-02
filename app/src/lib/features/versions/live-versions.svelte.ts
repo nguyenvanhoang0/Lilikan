@@ -27,7 +27,7 @@ import {
   sessionMarks,
   versionOf,
   workingVersionId,
-} from "./version-book";
+} from "../../workspace/version-book";
 import { newOpId } from "../../bridge/commands";
 import {
   answered,

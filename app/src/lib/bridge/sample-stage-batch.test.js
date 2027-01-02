@@ -2,8 +2,7 @@
 // `n2_library/tests/progress_batch.rs` và `m09_pub/tests/g61.rs`).
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createTestServer } from "../../../tests/support/vite-server.js";
 
 let server;
 let batch;
@@ -11,14 +10,7 @@ let structure;
 let sampleCommands;
 
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL("../../..", import.meta.url)),
-    logLevel: "silent",
-    server: { middlewareMode: true },
-    cacheDir: "node_modules/.cache/vite-sample-stage-batch-test",
-    optimizeDeps: { noDiscovery: true, include: [] },
-    ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
-  });
+  server = await createTestServer();
   batch = await server.ssrLoadModule("/src/lib/bridge/sample-stage-batch.ts");
   structure = await server.ssrLoadModule("/src/lib/bridge/sample-structure.ts");
   ({ sampleCommands } = await server.ssrLoadModule(

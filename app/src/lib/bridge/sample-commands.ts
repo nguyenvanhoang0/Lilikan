@@ -91,7 +91,7 @@ import type { Volume } from "../types/gen/Volume";
 import type { VolumeId } from "../types/gen/VolumeId";
 import type { LibReviewItem } from "../types/gen/LibReviewItem";
 import { reviewPage } from "./sample-review";
-import type { VersionBook } from "../features/versions/version-book";
+import type { VersionBook } from "../workspace/version-book";
 import {
   compareSample,
   createSampleVersion,

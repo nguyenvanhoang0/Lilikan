@@ -1,15 +1,13 @@
 import assert from "node:assert/strict";
 import { afterEach, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
 import {
   installSampleHook,
   nodeClock,
   sampleIpc,
   waitFor,
 } from "./sample-ipc.js";
+import { createTestServer } from "./vite-server.js";
 
-const root = fileURLToPath(new URL("../..", import.meta.url));
 let Autosave;
 let sampleCommands;
 let saveIdleMs;
@@ -17,11 +15,7 @@ let replyDeadlineMs;
 let busyError;
 
 before(async () => {
-  const server = await createServer({
-    root,
-    logLevel: "silent",
-    server: { middlewareMode: true, ws: false, watch: null },
-  });
+  const server = await createTestServer();
   try {
     const [autosave, sample, params, codes] = await Promise.all([
       server.ssrLoadModule("/src/lib/workspace/autosave.ts"),
