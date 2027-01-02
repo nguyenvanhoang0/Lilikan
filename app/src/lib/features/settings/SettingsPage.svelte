@@ -1003,7 +1003,7 @@
                 source={vaults}
                 current={vaultFolder}
                 added={restored?.vault_folder ?? null}
-                {onopen}
+                onopen={onopenlisted}
               />
             {/if}
           </section>

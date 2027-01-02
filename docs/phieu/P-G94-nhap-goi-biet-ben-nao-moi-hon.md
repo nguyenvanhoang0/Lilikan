@@ -21,7 +21,7 @@
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 755–800 | 755–800 | 161 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1342–1376 | 1342–1376 | 120 |
 | 8 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 245–310 | 245–310 | 253 |
-| 9 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 140–200 | 140–200 | 252 |
+| 9 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 140–200 | 140–200 | 231 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/import/records.rs` | dòng 205–262 | 205–262 | 198 |
 | 11 | `crates/lilikan-core/src/foundation/n4_versions/rebuild_rows.rs` | dòng 44–67 | 44–67 | 92 |
 

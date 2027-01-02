@@ -307,7 +307,12 @@ pub fn lib_doc_origin_get(
                          JOIN objects scope ON scope.object_id = c.scope_id
                          WHERE h.doc_id = origin.origin_doc_id AND c.context_kind IN ('library', 'main')
                            AND (d.lifecycle, d.presence) = ('active', 'present')
-                           AND (scope.lifecycle, scope.presence) = ('active', 'present')),
+                           AND (scope.lifecycle, scope.presence) = ('active', 'present')
+                           -- Chương ở Lưu trữ để nguyên trạng thái của tài liệu.
+                           AND NOT EXISTS (SELECT 1 FROM chapter_docs cd
+                                           JOIN objects ch ON ch.object_id = cd.chapter_id
+                                           WHERE cd.context_id = h.context_id AND cd.doc_id = h.doc_id
+                                             AND (ch.lifecycle, ch.presence) <> ('active', 'present'))),
                         (SELECT revision_id FROM doc_revisions
                          WHERE doc_id = origin.origin_doc_id AND revision_id = origin.origin_revision_id)
                  FROM doc_origins origin WHERE origin.doc_id = ?1",

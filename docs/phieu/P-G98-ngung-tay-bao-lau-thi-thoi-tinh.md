@@ -18,8 +18,8 @@
 | 3 | `src-tauri/src/tests/activity.rs` | dòng 88–135 | 88–135 | 141 |
 | 4 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 74–92 | 74–92 | 498 |
 | 5 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 441–469 | 441–469 | 103 |
-| 6 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 205–221 | 205–221 | 92 |
-| 7 | `src-tauri/src/journal.rs` | dòng 265–280 | 265–280 | 87 |
+| 6 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 205–221 | 205–221 | 87 |
+| 7 | `src-tauri/src/journal.rs` | dòng 265–280 | 265–280 | 82 |
 
 ## Mục tiêu
 

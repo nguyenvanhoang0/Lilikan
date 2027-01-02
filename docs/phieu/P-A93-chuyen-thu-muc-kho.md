@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/vault/relink.rs` | dòng 1–145 | 1–145 | 546 |
+| 1 | `src-tauri/src/vault/relink.rs` | dòng 1–145 | 1–145 | 575 |
 | 2 | `src-tauri/src/backup.rs` | dòng 241–399 | 241–399 | 443 |
 | 3 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 97–106 | 97–106 | 298 |
 | 4 | `docs/thiet-ke/van-ban/F7-Xoa-Quyen-gop-ho-so.md` | dòng 153–163 | 153–163 | 163 |

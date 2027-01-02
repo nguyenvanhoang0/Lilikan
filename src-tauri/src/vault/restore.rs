@@ -13,12 +13,8 @@ use lilikan_core::{
     },
     foundation::{
         n1_vault::{
-<<<<<<< HEAD
-            backup::Backup,
+            backup::{Backup, FoundBackup, check_location, discover_backup_of},
             package::PackageScope,
-=======
-            backup::{FoundBackup, check_location, discover_backup_of},
->>>>>>> refs/tmp/prx1814
             rebuild::{
                 EarlierTraces, JournalRestore, RestoreIdentity, RestoreRegistration,
                 RestoreRegistry, VerifiedWorkspace, carry_journal, is_damaged, last_commit_seq,
@@ -65,7 +61,6 @@ struct Entry {
     replaces: Option<Replacement>,
 }
 
-<<<<<<< HEAD
 /// Phần viết sau gói Toàn Thư viện: đã lấy gì, chưa lấy được gì.
 #[derive(Clone, Default, Deserialize, Serialize)]
 pub(crate) struct LaterOutcome {
@@ -141,11 +136,8 @@ impl LaterOutcome {
     }
 }
 
-/// Lượt dựng lại đúng kho có bản làm việc hỏng hoặc mất (P-G11). Mục kho trong sổ giữ nguyên.
-=======
 /// Lượt dựng lại đúng kho có bản làm việc hỏng hoặc mất (P-G11). Mục kho trong sổ giữ nguyên; kho chưa có mục vì
 /// sổ từng bị mất thì được thêm khi chốt (P-C47).
->>>>>>> refs/tmp/prx1814
 #[derive(Clone, Default, Deserialize, Serialize)]
 pub(crate) struct Replacement {
     /// Tên thư mục cất bản cũ, chọn trước khi dời để lượt làm nốt tìm đúng chỗ.

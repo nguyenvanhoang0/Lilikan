@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/VaultGate.svelte` | dòng 60–200 | 60–200 | 453 |
-| 2 | `app/src/app/VaultGate.svelte` | dòng 255–380 | 255–380 | 272 |
+| 1 | `app/src/app/VaultGate.svelte` | dòng 60–200 | 60–200 | 456 |
+| 2 | `app/src/app/VaultGate.svelte` | dòng 255–380 | 255–380 | 268 |
 | 3 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | dòng 1–60 | 1–60 | 866 |
 
 ## Mục tiêu

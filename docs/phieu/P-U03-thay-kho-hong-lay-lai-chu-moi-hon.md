@@ -13,17 +13,17 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/vault/restore.rs` | dòng 206–237 | 206–237 | 149 |
-| 2 | `src-tauri/src/vault/restore.rs` | dòng 356–446 | 356–446 | 387 |
+| 1 | `src-tauri/src/vault/restore.rs` | dòng 206–237 | 206–237 | 179 |
+| 2 | `src-tauri/src/vault/restore.rs` | dòng 356–446 | 356–446 | 317 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/replace.rs` | dòng 1–70 | 1–70 | 454 |
 | 4 | `docs/phieu/P-G11-phuc-hoi-khi-ban-lam-viec-hong.md` | dòng 30–80 | 30–80 | 1.070 |
-| 5 | `src-tauri/src/vault/restore.rs` | dòng 38–60 | 38–60 | 100 |
+| 5 | `src-tauri/src/vault/restore.rs` | dòng 38–60 | 38–60 | 107 |
 | 6 | `src-tauri/src/vault/replaced.rs` | dòng 147–209 | 147–209 | 266 |
 | 7 | `src-tauri/src/jobs.rs` | dòng 326–345 | 326–345 | 53 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/export/markdown.rs` | dòng 1–38 | 1–38 | 119 |
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/export/files.rs` | dòng 43–65 | 43–65 | 70 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/storage/probe.rs` | dòng 199–215 | 199–215 | 54 |
-| 11 | `src-tauri/src/vault/restore.rs` | dòng 590–620 | 590–620 | 85 |
+| 11 | `src-tauri/src/vault/restore.rs` | dòng 590–620 | 590–620 | 91 |
 | 12 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 1–12 | 1–12 | 42 |
 
 ## Mục tiêu

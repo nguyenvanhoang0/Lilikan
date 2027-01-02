@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/editor.rs` | dòng 156–332 | 156–332 | 796 |
-| 2 | `src-tauri/src/state.rs` | dòng 1–208 | 1–208 | 838 |
+| 1 | `src-tauri/src/editor.rs` | dòng 156–332 | 156–332 | 797 |
+| 2 | `src-tauri/src/state.rs` | dòng 1–208 | 1–208 | 823 |
 | 3 | `src-tauri/src/main.rs` | dòng 151–430 | 151–430 | 280 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/storage/writer.rs` | dòng 1–100 | 1–100 | 314 |
 | 5 | `docs/quy-trinh/quy-uoc-ma.md` | dòng 1–101 | 1–101 | 1.670 |
