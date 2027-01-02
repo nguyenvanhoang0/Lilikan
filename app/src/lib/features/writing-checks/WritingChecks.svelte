@@ -439,6 +439,7 @@
       key: finding.key,
       paragraphNos: [paragraph],
       ranges: finding.ranges,
+      others: finding.others,
       actions: [
         {
           label: t("writing_checks.dismiss"),

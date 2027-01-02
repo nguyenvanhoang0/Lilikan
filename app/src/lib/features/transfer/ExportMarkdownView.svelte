@@ -18,6 +18,7 @@
     storyName,
     type StoryEntries,
   } from "./export-source";
+  import { packageError } from "./labels";
   import type { ExportForm, ExportRequest, TransferError } from "./transfer";
 
   let { params, onback }: FeatureViewProps = $props();
@@ -120,6 +121,8 @@
   // Bảng lỗi chung viết cho nơi lưu gói; ở màn này chỗ cần chọn lại là thư mục đích.
   function exportError(error: AppError): TransferError {
     const advice = app.backupError(error);
+    const packageMessage = work.job?.package ? packageError(error) : null;
+    if (packageMessage !== null) return { ...advice, message: packageMessage };
     return advice.message === t("loi.io.unreadable.target_lost")
       ? { ...advice, label: t("settings.backup.choose_other") }
       : advice;

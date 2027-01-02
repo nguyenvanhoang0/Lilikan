@@ -241,6 +241,34 @@ fn case_8_a_newer_label_keeps_the_whole_batch() {
     }
 }
 
+// Nghiệm thu P-C50, hàng 11: nhãn đặt sau đã thu hồi thì không chặn; còn nhãn nào đặt sau có hiệu lực thì vẫn chặn,
+// kể cả khi nhãn thay trực tiếp đã bị nhãn khác thay tiếp.
+#[test]
+fn a_revoked_newer_label_does_not_block_the_batch() {
+    let f = Fixture::new();
+    let chapters = written(&f, 3);
+    let ids: Vec<_> = chapters.iter().map(|c| c.0).collect();
+    let (second, doc, rev) = chapters[1];
+    let revoke = |mark, now| {
+        f.v()
+            .write(DbFile::Workspace, |tx| revoke_progress(tx, mark, now))
+            .unwrap();
+    };
+    let named = vec![(second.0.to_string(), "newer_stage".to_owned())];
+    let req = request(&f, &ids, "edited");
+    lib_progress_confirm_many(f.v(), req.clone(), 30).unwrap();
+    f.confirm(second, "edited", "vi", Some((doc, rev)), 31);
+    let latest = f.confirm(second, "edited", "vi", Some((doc, rev)), 32);
+    assert_eq!(fields(undo(&f, req.op_id, 40).unwrap_err()), named);
+    revoke(latest, 41);
+    // Mức khác đặt sau còn hiệu lực cũng chặn.
+    let other = f.confirm(second, "writing", "vi", Some((doc, rev)), 42);
+    assert_eq!(fields(undo(&f, req.op_id, 43).unwrap_err()), named);
+    revoke(other, 44);
+    undo(&f, req.op_id, 45).unwrap();
+    assert!(f.read().chapters.iter().all(|row| row.stages.is_empty()));
+}
+
 #[test]
 fn case_8_a_chapter_undone_alone_does_not_block_the_rest() {
     let f = Fixture::new();

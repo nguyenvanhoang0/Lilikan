@@ -31,6 +31,8 @@ pub struct FoundPackage {
     /// Tên Truyện trong gói; trống khi Truyện chưa đặt tên hoặc gói không phải một Truyện.
     pub title: Option<String>,
     pub published_utc_ms: i64,
+    /// Cạnh gói này còn bản sao lưu mới hơn của cùng phạm vi nhưng không đọc được (P-C50).
+    pub newer_unreadable: bool,
 }
 
 /// Các gói nhận ra trong thư mục, gói công bố sau đứng trước.
@@ -66,6 +68,7 @@ pub fn discover_packages(
                 scope: package.scope,
                 title,
                 published_utc_ms: package.published_utc_ms,
+                newer_unreadable: package.newer_unreadable,
             },
         );
     }
@@ -78,6 +81,7 @@ pub fn discover_packages(
                     scope: manifest.scope,
                     title,
                     published_utc_ms: manifest.created_utc_ms,
+                    newer_unreadable: false,
                 },
             ),
             Err(error) => {
@@ -99,7 +103,7 @@ pub fn discover_packages(
 
 impl FoundPackages {
     // Mỗi phạm vi giữ một gói mới nhất, dù nằm trong bộ sao lưu hay là tệp rời.
-    fn add(&mut self, same_vault: bool, package: FoundPackage) {
+    fn add(&mut self, same_vault: bool, mut package: FoundPackage) {
         if package.scope == PackageScope::Library && !same_vault {
             self.other_library = true;
             return;
@@ -109,8 +113,15 @@ impl FoundPackages {
             .iter_mut()
             .find(|known| known.scope == package.scope)
         {
-            Some(known) if known.published_utc_ms < package.published_utc_ms => *known = package,
-            Some(_) => {}
+            Some(known) => {
+                // Không biết bản hỏng ra đời lúc nào, nên gói nào được chọn cũng phải nhắc tới nó.
+                package.newer_unreadable |= known.newer_unreadable;
+                if known.published_utc_ms < package.published_utc_ms {
+                    *known = package;
+                } else {
+                    known.newer_unreadable = package.newer_unreadable;
+                }
+            }
             None => self.packages.push(package),
         }
     }

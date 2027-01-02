@@ -84,6 +84,23 @@ test("undoing a batch returns the old labels unless a newer one stands", () => {
   assert.deepEqual(structure.marksOf(marks, "b"), []);
 });
 
+// P-C50, hàng 11: như lõi, nhãn đặt sau đã thu hồi thì không chặn; nhãn còn hiệu lực thì chặn, dù nhãn thay trực tiếp
+// đã bị thay tiếp.
+test("a revoked newer label does not block the batch", () => {
+  const marks = [];
+  label(marks, "one", "a", "edited", "op");
+  const rows = marks.filter((mark) => mark.batch_id === "op");
+  label(marks, "second", "a", "edited");
+  label(marks, "third", "a", "edited");
+  const blocked = [{ field: "a", reason_key: "newer_stage" }];
+  assert.deepEqual(batch.newerStages(marks, rows), blocked);
+  const third = marks.find((mark) => mark.progress_id === "third");
+  third.revoked_utc_ms = third.confirmed_utc_ms + 100;
+  assert.deepEqual(batch.newerStages(marks, rows), []);
+  label(marks, "other", "a", "writing");
+  assert.deepEqual(batch.newerStages(marks, rows), blocked);
+});
+
 test("each target compares with its own latest publication", () => {
   const record = (target_id, revision_id, record_kind = "publish") => ({
     chapter_id: "a",
@@ -109,17 +126,20 @@ test("each target compares with its own latest publication", () => {
   const compare = (_, revision) => (revision === "r2" ? "no" : "yes");
   assert.deepEqual(
     batch
-      .chapterTargets(page, ["a", "b"], compare)
+      .chapterTargets(page, ["a", "b"], compare, (_, revision) => ({
+        ready_version_no: Number(revision.slice(1)),
+      }))
       .map((row) => [
         row.target_id,
         row.edited_after_published,
         row.edited_after_ready,
+        row.ready_version_no,
       ]),
     [
-      ["site", "no", "no"],
-      ["mail", "yes", "no"],
-      ["bare", "unknown", "no"],
-      [null, "no", "yes"],
+      ["site", "no", "no", undefined],
+      ["mail", "yes", "no", undefined],
+      ["bare", "unknown", "no", undefined],
+      [null, "no", "yes", 1],
     ],
   );
 });
@@ -137,7 +157,7 @@ test("the three commands label, refuse and undo like the core", async () => {
   const op = () => crypto.randomUUID();
   const { story_id } = await commands.libStoryCreate({ op_id: op() });
   const { context_id } = await commands.libStoryGet({ story_id });
-  const { chapter_id } = await commands.libChapterCreate({
+  const { chapter_id, doc_id } = await commands.libChapterCreate({
     op_id: op(),
     story_id,
     context_id,
@@ -176,4 +196,47 @@ test("the three commands label, refuse and undo like the core", async () => {
   );
   const page = await commands.pubStoryProgressGet({ context_id });
   assert.deepEqual(page.chapter_targets, []);
+
+  // P-C50, hàng 11: bản đã xác nhận sẵn sàng trả giờ lưu, số và tên phiên bản.
+  const target = { context_id, doc_id };
+  const { revision_id } = await commands.edDocOpen({
+    ...target,
+    pane_id: "main",
+    is_main_pane: true,
+    workspace_key: "main",
+  });
+  const { target_id } = await commands.pubTargetCreate({
+    op_id: op(),
+    story_id,
+    name: "Trang truyện",
+  });
+  const ready = async () => {
+    await commands.pubReadinessConfirm({
+      op_id: op(),
+      context_id,
+      chapter_id,
+      target_id,
+      doc_id,
+      revision_id,
+      language_tag: "vi",
+    });
+    const { chapter_targets } = await commands.pubStoryProgressGet({
+      context_id,
+    });
+    assert.equal(chapter_targets.length, 1);
+    return chapter_targets[0];
+  };
+  const first = await ready();
+  assert.equal(first.ready_version_no, 1);
+  assert.equal(typeof first.ready_saved_utc_ms, "number");
+  assert.equal("ready_version_label" in first, false);
+  const { versions } = await commands.verList(target);
+  await commands.verRename({
+    op_id: op(),
+    ...target,
+    version_id: versions[0].version_id,
+    expected_label: null,
+    label: "Bản gửi chị Lam",
+  });
+  assert.equal((await ready()).ready_version_label, "Bản gửi chị Lam");
 });

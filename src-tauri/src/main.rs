@@ -500,6 +500,9 @@ fn setup_desktop<R: tauri::Runtime>(
             )
         });
     }
+    std::thread::spawn(import_export::clean_interrupted_exports(
+        state.data_directory(),
+    ));
     app.manage(state);
     window_recovery::listen(app.handle());
     #[cfg(windows)]

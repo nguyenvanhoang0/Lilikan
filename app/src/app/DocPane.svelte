@@ -324,8 +324,8 @@
     }
   }
 
-  // Chữ đã tự lưu hết thì lượt chốt phiên không gửi gì, nên bản đó chưa có mốc. Nội dung y như bản đã lưu: lõi chỉ
-  // thêm mốc, không thêm revision.
+  // Lượt chốt phiên tự gửi mốc cho chữ đã tự lưu (P-F44) nhưng bỏ qua khi mốc đó ghi lỗi, mà ở đây bản cũ phải có mốc.
+  // Nội dung y như bản đã lưu: lõi chỉ thêm mốc, không thêm revision.
   async function markSaved(): Promise<void> {
     const expected_rev = revisionId();
     const content =

@@ -216,6 +216,16 @@
     padding-inline: var(--space-2);
   }
 
+  /* Đọc một mình thì dàn đoạn như vùng viết đứng cạnh (`DocEditor`); so sánh cần chỗ cho nhãn kiểu khác. */
+  .text:not(.beside) .block {
+    margin-block-end: var(--space-2);
+    padding-block: 0;
+  }
+
+  .text:not(.beside) .paragraph > p {
+    text-indent: var(--writing-indent);
+  }
+
   .heading {
     font-weight: var(--font-weight-strong);
   }
@@ -267,6 +277,18 @@
   del {
     background: color-mix(in srgb, var(--color-error) 24%, transparent);
     box-shadow: inset 0 calc(-1 * var(--focus-ring-width)) var(--color-error);
+  }
+
+  /* Tương phản cao bỏ bóng và thay màu nền (HD-535). */
+  @media (forced-colors: active) {
+    del,
+    ins {
+      outline: var(--border-width) solid Highlight;
+    }
+
+    del {
+      outline-style: dashed;
+    }
   }
 
   /* Chỉ cho trình đọc màn hình; không theo chữ khi sao chép. */

@@ -41,6 +41,10 @@ impl Case {
         self.set(event, start);
         event
     }
+    fn main_line(&self) -> Uuid {
+        self.write(|t| Ok(t.query_row("SELECT line_id FROM cal_world_lines", [], |r| uuid(r, 0))?))
+            .unwrap()
+    }
     fn try_origins(&self, mut origins: Value) -> Result<()> {
         origins["op_id"] = json!(OpId::new());
         origins["story_id"] = json!(self.story);
@@ -254,16 +258,33 @@ fn case_5_only_certain_events_tell_the_others() {
 #[test]
 fn case_6_an_exact_time_comes_first_at_the_same_start() {
     let (c, calendar) = Case::with_calendar();
+    // Mốc đủ giờ mang ID lớn nhất: bỏ khóa xếp theo độ rộng thì nó luôn rơi xuống cuối (P-C50, hàng 9).
+    let event = |id: u128, title: &str, start| {
+        let id = OpId(Uuid::from_u128(id));
+        let event = c
+            .write(|t| create_event(t, id, c.context, title, None, 5))
+            .unwrap();
+        c.set(event, start);
+        event
+    };
     // Hai mốc cùng đầu, cùng lúc tạo thì theo ID.
-    let years = sorted([
-        c.timed_event("Vỡ đê", year(calendar, 812)),
-        c.timed_event("Mất mùa", year(calendar, 812)),
-    ]);
-    let exact = c.timed_event("Lễ đầu năm", new_year(calendar, 812));
-    let early = c.timed_event("Đắp đê", year(calendar, 811));
+    let second = event(2, "Mất mùa", year(calendar, 812));
+    let first = event(1, "Vỡ đê", year(calendar, 812));
+    let exact = event(u128::MAX, "Lễ đầu năm", new_year(calendar, 812));
+    let early = event(3, "Đắp đê", year(calendar, 811));
+    let order = vec![early, exact, first, second];
+    let (line_id, end) = (c.main_line(), c.one(exact).start_world_min);
+    let until_exact = || EventsInRangeRequest {
+        context_id: c.context,
+        line_id,
+        from_world_min: None,
+        to_world_min: end,
+    };
     for _ in 0..2 {
-        let order: Vec<_> = c.list().timed.iter().map(|e| e.event_id).collect();
-        assert_eq!(order, [early, exact, years[0], years[1]]);
+        let listed: Vec<_> = c.list().timed.iter().map(|e| e.event_id).collect();
+        let in_range = c.read(|r, t| r.events_in_range(t, until_exact())).unwrap();
+        let in_range: Vec<_> = in_range.iter().map(|e| e.event_id).collect();
+        assert_eq!((listed, in_range), (order.clone(), order.clone()));
     }
 }
 
@@ -329,9 +350,7 @@ fn case_9_and_9b_the_contract_answers_with_ranges() {
     let feast = c.event("Hội làng");
     let time = json!({"start": year(calendar, 815), "end": day(calendar, 815, 1)});
     c.try_set(feast, time).unwrap();
-    let line_id = c
-        .write(|t| Ok(t.query_row("SELECT line_id FROM cal_world_lines", [], |r| uuid(r, 0))?))
-        .unwrap();
+    let line_id = c.main_line();
     let marks = [812, 813, 815, 816].map(|n| c.timed_event("Mốc đo", new_year(calendar, n)));
     let [first, second, fourth, fifth] = marks.map(|id| c.one(id).start_world_min.unwrap());
     for id in marks {

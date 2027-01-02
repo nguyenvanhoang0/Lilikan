@@ -70,7 +70,8 @@ pub struct MergeEntry {
     /// Trống khi hồ sơ nguồn đã xóa vĩnh viễn.
     pub source_title: Option<String>,
     pub merged_utc_ms: UtcMs,
-    /// Không có lượt nào chặn, hai hồ sơ đang dùng và chưa trường đã chuyển nào bị thay.
+    /// Không có lượt nào chặn, hai hồ sơ đang dùng, chưa trường đã chuyển nào bị thay và các chỗ đã chuyển
+    /// còn chỉ hồ sơ đích; bản riêng có thể đã nhận chỗ đó (P-C50), hoàn tác lượt ấy thì gỡ gộp lại được.
     /// Dữ liệu mô-đun khác đã đổi thì chỉ biết khi hoàn tác.
     pub can_undo: bool,
     /// Lượt phải hoàn tác trước.
@@ -363,12 +364,20 @@ pub fn list_merges(vault: &Vault, profile_id: Uuid) -> Result<Vec<MergeEntry>, A
              ), entries AS (
                SELECT m.merge_id, m.merged_profile_id, m.kept_profile_id, m.merged_utc_ms,
                  json_extract(m.moved_links, '$.replaced_attribute') IS NULL AS untouched,
+                 NOT EXISTS (
+                   SELECT 1 FROM json_each(m.moved_links, '$.wiki_attribute_refs') moved
+                   WHERE NOT EXISTS (
+                     SELECT 1 FROM wiki_attribute_refs ref
+                     WHERE ref.attribute_id = unhex(replace(json_extract(moved.value, '$[0]'), '-', ''))
+                       AND ref.position = json_extract(moved.value, '$[1]')
+                       AND ref.target_id = m.kept_profile_id AND ref.target_kind = ?2)
+                 ) AS in_place,
                  {BLOCKER} AS blocker
                FROM kept JOIN wiki_merges m ON m.kept_profile_id = kept.id
                WHERE m.undone_utc_ms IS NULL
              )
              SELECT e.merge_id, e.merged_profile_id, p.title, e.merged_utc_ms, e.blocker,
-               e.untouched AND p.title IS NOT NULL
+               e.untouched AND e.in_place AND p.title IS NOT NULL
                  AND s.lifecycle = 'active' AND s.presence = 'present'
                  AND d.lifecycle = 'active' AND d.presence = 'present'
              FROM entries e
@@ -378,7 +387,7 @@ pub fn list_merges(vault: &Vault, profile_id: Uuid) -> Result<Vec<MergeEntry>, A
                AND s.lifecycle <> 'purged_stub'
              ORDER BY e.merged_utc_ms DESC, e.merge_id DESC"
         ))?;
-        let rows = query.query_map([kept.as_bytes()], |row| {
+        let rows = query.query_map(params![kept.as_bytes(), PROFILE_KIND], |row| {
             let blocked_by = row.get::<_, Option<[u8; 16]>>(4)?.map(Uuid::from_bytes);
             Ok(MergeEntry {
                 merge_id: Uuid::from_bytes(row.get(0)?),

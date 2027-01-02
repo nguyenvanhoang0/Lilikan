@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Người xuất gói Truyện; người chọn gói ở thư mục sao lưu.
 - **Bản sửa của** Không có. Các mục Nên sửa trong báo cáo duyệt của [#1698](https://github.com/nguyenvanhoang0/Lilikan/pull/1698), [#1822](https://github.com/nguyenvanhoang0/Lilikan/pull/1822), [#1836](https://github.com/nguyenvanhoang0/Lilikan/pull/1836), [#1835](https://github.com/nguyenvanhoang0/Lilikan/pull/1835). TL sửa 1/1 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2130.md). [kiểm định mã nguồn 2/1 1:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/0148.md), mục 1; [duyệt #1834](https://github.com/nguyenvanhoang0/Lilikan/pull/1834), [duyệt #1894](https://github.com/nguyenvanhoang0/Lilikan/pull/1894). TL sửa 2/1 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0230.md). [duyệt #1679](https://github.com/nguyenvanhoang0/Lilikan/pull/1679). [đối chiếu giao diện 2/1 5:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/0513-phien-ban.md), HD-530, HD-532 đến HD-535. [Duyệt #1913](https://github.com/nguyenvanhoang0/Lilikan/pull/1913). Hàng 26 từ lượt CI của [#1963](https://github.com/nguyenvanhoang0/Lilikan/pull/1963).
 
-- **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md) đã gộp #1840) ([P-G82](P-G82-ban-rieng-nhan-cho-noi-cua-truyen.md) đã gộp #1822) ([P-F98](P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md) đã gộp #1836) ([P-G84](P-G84-su-kien-chi-biet-nam.md) đã gộp #1835) ([P-G61](P-G61-chuong-da-sua-sau-khi-dang.md) đã gộp #1848) ([P-G69](P-G69-hop-cai-dat-cua-truyen.md) đã gộp #1816) ([P-G80](P-G80-doi-quyen-thi-chuong-di-theo.md) đã gộp #1834) ([P-F44](P-F44-khep-phien-luon-co-moc.md) đã gộp #1894) ([P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md) đã gộp #1679); **Mở khóa** —
 
 ## Mục lục đọc
@@ -60,13 +60,13 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi hàng đạt; hàng 3, 4, 5, 7 đỏ trước khi sửa.
+- [x] Mọi hàng đạt; hàng 3, 4, 5, 7 đỏ trước khi sửa. Hàng 26 chưa làm, TL chuyển sang phiếu dọn sau (bình luận TL 2/1 08:42).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -75,4 +75,26 @@ Chức năng mới.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 2/2; đọc thêm lời duyệt gốc và hai báo cáo nêu ở đầu phiếu, vì bảng chỉ tóm tắt.
+- **Đã xong:** hàng 1 đến 12, 14 đến 17, 19 đến 25. Bảng «hàng → bộ thử → đỏ trên mã cũ» ở thân PR.
+- **Cách làm đáng chú ý:**
+  - Hàng 3: tệp `.lilikan` rời bị hỏng thì vẫn im như trước, vì không đọc được nó thuộc Truyện nào.
+  - Hàng 4: màn mở kho và phục hồi cũng nhận ra hai bậc đó, vì dùng chung cách nhìn thư mục.
+  - Hàng 10: lượt xuất chỉ dừng khi cửa sổ thật sự đóng. Chờ dọn quá hạn thì vẫn đóng, lần mở sau dọn nốt. Nơi tệp tạm nhớ ở `package-exports/` trong dữ liệu máy; ổ đang rút ra thì giữ lời nhắn cho lần sau.
+  - Hàng 16: đóng kho khép luôn khoảng tắt ghi, nên `keep_recording_off` một mình sẽ bật ghi lại cho người đang tắt. Khoảng khép mà sau đó nhật ký chưa ghi gì được coi là đang tắt.
+  - Hàng 17: bảy lượt CI đỏ cùng một lỗi: `check({ force: true })` bỏ bước chờ nút đứng yên nên bấm trượt khi danh sách còn dời. Bỏ `force`.
+- **Sửa vòng 1** (báo cáo 2/1 14:22):
+  - Chặn A: hộp «Dừng xuất và đóng?» chỉ dựng từ lần hỏi đầu, như `LeaveQuestion`. Ba ca cũ ở `vault.spec.js`, `progress.spec.js` đỏ trước khi sửa, nay xanh, không đổi ca nào; thêm ca «the question is not in the page until it is asked».
+  - Chặn B: ca hàng 20 đến 23 chạy với hai phông. Phông thường (Segoe UI, Liberation Sans) thì một dòng như phiếu; phông rộng thì được xuống dòng, nhưng nhãn không gãy và không ra ngoài khung. Hai nhãn ở DejaVu Sans cần hơn 232 px trong hàng 221 px nên không thể chung dòng.
+  - Nên sửa: lõi không trả lời thì cửa sổ vẫn đóng sau hạn chờ; gói thiếu phần không rõ tên có câu riêng của lượt xuất. Cả hai có ca đỏ trên mã cũ.
+  - CI của vòng 1 đỏ một ca P-F89 mới gộp (`draft-move-side.spec.js` ca 5): nút ⋯ đứng trước tên trong cây HTML. Nay ⋯ đứng sau tên và nhãn, chỗ hiện không đổi; ca hàng 21 giữ thêm thứ tự này.
+- **Ngoài Phạm vi sửa:** `n1_vault/rebuild/`, `session_recorder/` (hàng 16); `app/src/app/`, `lib/bridge/unsupported-parts.ts`, `features/settings/backup-text.ts` (hàng 5, 10: hai màn không được import nhau); mô tả hai lệnh ở `lenh_nen_v0.toml`.
+- **Chỗ lệch bản sao:** A24 chưa vẽ ô đổi tên và hàng lệnh của bản cũ; B4 chưa vẽ câu về bản hỏng và hộp «Dừng xuất và đóng?». Phần hình: `docs/phat-trien/no-hinh/P-C50.md`.
+- **Kiểm:** xem thân PR.
+- **Còn mở:** hàng 26.
+- **Tiêu hao:** 2 phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL:**
+
+1. Hàng 16: bật ghi lại rồi chưa viết gì thì kho hỏng: nhật ký không phân biệt được với đang tắt. Đã chọn giữ tắt, vì ghi khi tác giả đã tắt thì khó chấp nhận hơn. Đồng ý không?
+2. Hàng 10: phiếu chỉ nói xuất gói. Xuất Markdown và nhập gói đang chạy mà đóng app thì vẫn không hỏi. Có cần hàng riêng không?

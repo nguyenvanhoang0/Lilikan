@@ -22,7 +22,9 @@ use serde_json::{Value, json};
 use uuid::Uuid;
 
 use super::{Harness, PANE_ID, WORKSPACE_KEY, finish, op, text_content};
-use crate::{state::AppState, vault::desktop::export_directory};
+use crate::{
+    import_export::clean_interrupted_exports, state::AppState, vault::desktop::export_directory,
+};
 
 struct Written {
     app: Harness,
@@ -593,4 +595,174 @@ fn several_packages_come_back_as_a_list() {
     let found = preview_folder(&other, &folder).unwrap();
     assert_eq!(found["packages"].as_array().unwrap().len(), 2, "{found}");
     assert_eq!(found["other_library"], true);
+}
+
+// Nghiệm thu P-C50: hàng 1, tệp cùng tên xuất hiện sau khi hộp lưu đóng, trước lúc ghi, thì không bị thay.
+#[test]
+fn a_file_created_after_the_dialog_closed_is_kept() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("trống.lilikan");
+    let picked = path.clone();
+    let written = write_story(root.path(), Box::new(move |_| Some(picked.clone())));
+    let session = written.app.state().session().unwrap();
+    let request = json!({"op_id": op(), "story_id": written.story_id, "path": null});
+    // Hộp đóng lúc chỗ còn trống; lời chọn được nhớ theo `op_id` nên lệnh dùng đúng lần chọn này.
+    let op_id = serde_json::from_value(request["op_id"].clone()).unwrap();
+    let target = written.app.state().pick_save(&session, op_id, "").unwrap();
+    assert!(!target.unwrap().existed);
+    drop(session);
+    fs::write(&path, "Tệp của tác giả").unwrap();
+    let accepted = written.app.call("vault_package_export", request);
+    let job_id = serde_json::from_value(accepted["job_id"].clone()).unwrap();
+    let status = finish(&written.app, job_id);
+    assert_eq!(status["error"]["code"], "conflict.state", "{status}");
+    assert_eq!(status["error"]["fields"][0]["reason_key"], "exists");
+    assert_eq!(fs::read_to_string(&path).unwrap(), "Tệp của tác giả");
+}
+
+/// Các thế hệ dưới một thư mục sao lưu, cũ đứng trước.
+fn generations(folder: &Path, kind: &str) -> Vec<PathBuf> {
+    let inside = |folder: PathBuf| {
+        let entries = fs::read_dir(folder).unwrap();
+        entries
+            .map(|entry| entry.unwrap().path())
+            .find(|path| path.is_dir())
+            .unwrap()
+    };
+    let scope = inside(inside(folder.join("backup")).join(kind));
+    let mut found: Vec<_> = fs::read_dir(scope)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.is_dir())
+        .collect();
+    found.sort_by_key(|path| {
+        let name = path.file_name().unwrap().to_str().unwrap();
+        name.split_once('-').unwrap().0.parse::<u64>().unwrap()
+    });
+    found
+}
+
+// Nghiệm thu P-C50: hàng 3, gói mới nhất hỏng bảng kê thì mở gói cũ hơn nhưng nói ra, cả khi xem trước thẳng và
+// trong danh sách. Hàng 4: chỉ vào `backup` hay `backup/<kho>` cũng nhận ra, ở màn nhập và màn mở kho.
+#[test]
+fn a_damaged_newest_package_and_the_inner_folders_are_recognised() {
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("noi-luu");
+    fs::create_dir(&folder).unwrap();
+    let written = write_story(root.path(), Box::new(|_| None));
+    let app = &written.app;
+    let scope = json!({"kind": "story", "id": written.story_id});
+    back_up(app, &folder, &scope);
+    save_text(
+        app,
+        &written.context_id,
+        &written.chapter["doc_id"],
+        "Gió đã đổi chiều.",
+    );
+    back_up(app, &folder, &scope);
+    let stored = generations(&folder, "story");
+    assert_eq!(stored.len(), 2);
+    let vault_folder = stored[0].ancestors().nth(3).unwrap();
+    let levels = [&folder, &folder.join("backup"), vault_folder];
+    for level in levels {
+        let ready = preview_folder(app, level).unwrap();
+        assert_eq!(ready["status"], "ready", "{level:?}: {ready}");
+        assert_eq!(ready["newer_unreadable"], false);
+        assert!(Path::new(ready["package_path"].as_str().unwrap()).starts_with(&stored[1]));
+    }
+
+    let manifest = stored[1].join("package").join("manifest.json");
+    assert!(manifest.is_file());
+    fs::write(&manifest, "{").unwrap();
+    for level in levels {
+        let ready = preview_folder(app, level).unwrap();
+        assert_eq!(ready["newer_unreadable"], true, "{level:?}: {ready}");
+        assert!(Path::new(ready["package_path"].as_str().unwrap()).starts_with(&stored[0]));
+    }
+
+    back_up(app, &folder, &json!({"kind": "library"}));
+    for level in levels {
+        let found = preview_folder(app, level).unwrap();
+        let rows = found["packages"].as_array().unwrap();
+        let newer: Vec<_> = rows
+            .iter()
+            .map(|row| (&row["scope"]["kind"], &row["newer_unreadable"]))
+            .collect();
+        assert_eq!(
+            newer,
+            [
+                (&json!("library"), &json!(false)),
+                (&json!("story"), &json!(true))
+            ],
+            "{level:?}"
+        );
+        let opened = app.call(
+            "vault_open",
+            json!({"op_id": op(), "vault_folder": level, "create_new": false}),
+        );
+        assert_eq!(opened["status"], "unknown", "{level:?}: {opened}");
+        assert_eq!(opened["backup"]["kind"], "library", "{level:?}: {opened}");
+    }
+}
+
+// Nghiệm thu P-C50: hàng 10, app tắt giữa lượt xuất thì lần mở sau dọn đúng tệp tạm đó, không đụng tệp khác.
+#[test]
+fn the_next_start_cleans_an_interrupted_export() {
+    let root = tempfile::tempdir().unwrap();
+    let usb = root.path().join("USB");
+    fs::create_dir(&usb).unwrap();
+    let written = write_story(root.path(), Box::new(|_| None));
+    let data = root.path().join("source-data");
+    let notes = || fs::read_dir(data.join("package-exports")).map_or(0, |found| found.count());
+    let clean = || clean_interrupted_exports(&data)();
+
+    // Chỗ của tệp tạm bị chiếm nên lượt xuất dừng mà chưa dọn được, như lúc app tắt ngang.
+    let job_id = Uuid::new_v4();
+    let temporary = usb.join(format!(".{}.tmp", job_id.simple()));
+    fs::create_dir(&temporary).unwrap();
+    written.app.call(
+        "vault_package_export",
+        json!({"op_id": job_id, "story_id": written.story_id, "path": usb.join("a.lilikan")}),
+    );
+    assert_eq!(finish(&written.app, job_id)["phase"], "failed");
+    assert_eq!(notes(), 1);
+    fs::remove_dir(&temporary).unwrap();
+    fs::write(&temporary, "gói dở").unwrap();
+    let kept = usb.join(".ghi-chú.tmp");
+    fs::write(&kept, "của tác giả").unwrap();
+
+    // USB đang rút ra: giữ lời nhắn cho lần mở sau.
+    let away = root.path().join("away");
+    fs::rename(&usb, &away).unwrap();
+    clean();
+    assert_eq!(notes(), 1);
+    fs::rename(&away, &usb).unwrap();
+    clean();
+    assert!(!temporary.exists() && kept.exists());
+    assert_eq!(notes(), 0);
+
+    // Lời nhắn hỏng không được xóa tệp của tác giả.
+    fs::write(
+        data.join("package-exports")
+            .join(Uuid::new_v4().to_string()),
+        kept.to_str().unwrap(),
+    )
+    .unwrap();
+    clean();
+    assert!(kept.exists());
+    assert_eq!(notes(), 0);
+
+    // Lượt xong hay bị từ chối không để lại lời nhắn.
+    let (_, status) = export(
+        &written.app,
+        &written.story_id,
+        Some(&usb.join("a.lilikan")),
+    );
+    assert_eq!(status["phase"], "done", "{status}");
+    export(
+        &written.app,
+        &written.story_id,
+        Some(&usb.join("a.lilikan")),
+    );
+    assert_eq!(notes(), 0);
 }

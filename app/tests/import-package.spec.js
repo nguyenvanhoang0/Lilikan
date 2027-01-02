@@ -15,9 +15,9 @@ const applyAll = (page, name) =>
   page
     .getByRole("radiogroup", { name: "Áp cho tất cả" })
     .getByRole("radio", { name });
-// Danh sách vừa vẽ còn dời thì cú bấm trượt, bấm lại; cùng cách với `transfer.spec.js`.
-const select = (radio) =>
-  expect(() => radio.check({ force: true, timeout: 2000 })).toPass();
+// Danh sách vừa vẽ còn dời. `check` tự chờ nút đứng yên rồi mới bấm; đừng thêm `force`, vì nó bỏ bước chờ đó: cú bấm
+// trượt, có khi trúng hàng kế (P-C50, hàng 17).
+const select = (radio) => radio.check();
 
 const SCREEN = "/#/p/import-package";
 const PACKAGE = "D:\\Gói\\Mua-gio-chuong.lilikan";
@@ -81,6 +81,7 @@ function ready(extra = {}) {
     conflicts: [],
     story_copy_blocked: null,
     other_library: false,
+    newer_unreadable: false,
     job_id: id(99),
     scope: { kind: "story", id: STORY },
     snapshot_commit_seq: 355,
@@ -205,6 +206,7 @@ const foundRow = (n, title, published_utc_ms, scope) => ({
   scope: scope ?? { kind: "story", id: id(n) },
   story_title: title,
   published_utc_ms,
+  newer_unreadable: false,
 });
 const TODAY = new Date().setHours(7, 10, 0, 0);
 
@@ -983,9 +985,53 @@ for (const [count, tail] of [
   });
 }
 
-test("nothing kept, or a story copied whole, lists only what was asked", async ({
+test("P-C50 row 8: nothing kept leaves no line about keeping", async ({
   page,
 }) => {
+  await openResolve(page, { preview: ready(), faults: [done()] });
+  for (const title of ["Ông Sáu", "Bến Gió", "Cô Lụa"])
+    await select(choice(page, title, "Nhận từ gói"));
+  await button(page, "Nhập").click();
+  await expect(heading(page)).toHaveText("Đã nhập 16 mục");
+  await expect(page.getByText("Giữ như máy này")).toHaveCount(0);
+});
+
+test("P-C50 row 3: a newer package that cannot be read is named in the list and in the preview", async ({
+  page,
+}) => {
+  const damaged = "Có bản mới hơn nhưng không đọc được.";
+  await open(page, {
+    faults: [
+      {
+        command: "vaultImportPreview",
+        callNumber: 1,
+        replace: found([
+          {
+            ...foundRow(2, "Mùa gió chướng", LOCAL_MS),
+            newer_unreadable: true,
+          },
+          foundRow(3, null, INCOMING_MS),
+        ]),
+      },
+      {
+        command: "vaultImportPreview",
+        callNumber: 2,
+        replace: ready({ newer_unreadable: true }),
+      },
+    ],
+  });
+  await button(page, "Chọn thư mục gói…").click();
+  const rows = page.getByRole("list", { name: "Gói trong thư mục" });
+  await expect(rows.getByRole("listitem").nth(0)).toContainText(damaged);
+  await expect(rows.getByRole("listitem").nth(1)).not.toContainText(damaged);
+  await button(page, "Chọn thư mục gói…").click();
+  await expect(heading(page)).toHaveText("Nhập gói · xem trước");
+  await expect(page.getByRole("main")).toContainText(
+    "Thư mục này có bản mới hơn của Truyện nhưng không đọc được",
+  );
+});
+
+test("a story copied whole lists only what was asked", async ({ page }) => {
   await open(page, {
     preview: ready({
       items: [item(5), profile(21, "Ông Sáu"), profile(22, "Bến Gió")],

@@ -167,7 +167,7 @@ fn an_occupied_name_needs_consent() {
     let fixture = package_fixture();
     let path = fixture.output.join("a.lilikan");
     let mut req = request(&fixture, "a.lilikan");
-    // Tệp xuất hiện sau khi đã chốt mốc, và cả khi gói tạm đã ghi xong.
+    // Tệp xuất hiện sau khi đã chốt mốc.
     let export = prepare(&fixture, &req);
     fs::write(&path, "Tệp của tác giả").unwrap();
     let error = run(export).unwrap_err();
@@ -264,13 +264,13 @@ fn cancelling_leaves_nothing_behind() {
     assert_eq!((error.code.as_str(), steps), ("op.cancelled", 2));
 }
 
-// Đồng hồ sửa một byte của tệp tạm trong lúc lượt ghi chờ thử lại, tức là sau khi đã ghi đủ gói.
-struct DamagingClock {
+// Đồng hồ đổi tệp trong lúc lượt ghi chờ thử lại ở bước đồng bộ, tức là sau khi đã ghi đủ gói.
+struct ChangingClock<F> {
     clock: SystemClock,
-    file: PathBuf,
+    change: F,
 }
 
-impl Clock for DamagingClock {
+impl<F: Fn() + Send + Sync> Clock for ChangingClock<F> {
     fn utc_now_ms(&self) -> Result<crate::common::UtcMs, AppError> {
         self.clock.utc_now_ms()
     }
@@ -280,13 +280,38 @@ impl Clock for DamagingClock {
     }
 
     fn wait(&self, _: std::time::Duration) {
-        let mut bytes = fs::read(&self.file).unwrap();
-        // Byte đầu của nội dung mục thứ nhất: sau đầu mục 30 byte, tên và phần thêm.
-        let length = |at: usize| usize::from(u16::from_le_bytes([bytes[at], bytes[at + 1]]));
-        let at = 30 + length(26) + length(28);
-        bytes[at] ^= 1;
-        fs::write(&self.file, bytes).unwrap();
+        (self.change)();
     }
+}
+
+// Sửa một byte của tệp nén.
+fn damage(file: &Path) {
+    let mut bytes = fs::read(file).unwrap();
+    // Byte đầu của nội dung mục thứ nhất: sau đầu mục 30 byte, tên và phần thêm.
+    let length = |at: usize| usize::from(u16::from_le_bytes([bytes[at], bytes[at + 1]]));
+    let at = 30 + length(26) + length(28);
+    bytes[at] ^= 1;
+    fs::write(file, bytes).unwrap();
+}
+
+fn run_changing(
+    export: PackageExport,
+    change: impl Fn() + Send + Sync,
+) -> Result<JobStatus, AppError> {
+    let clock = ChangingClock {
+        clock: SystemClock::default(),
+        change,
+    };
+    let fault = (
+        "package_export.sync",
+        NonZeroUsize::MIN,
+        Fault::SharingViolation,
+    );
+    with_faults(&[fault], || {
+        export.run_with_clock(&AtomicBool::new(false), &clock)
+    })
+    .unwrap()
+    .0
 }
 
 // Nghiệm thu P-A90: ca 9, một byte hỏng sau khi ghi thì báo lỗi, giữ tệp cũ, không để lại tệp tạm.
@@ -298,21 +323,23 @@ fn a_damaged_archive_is_never_published() {
     let mut req = request(&fixture, "a.lilikan");
     req.replace_existing = true;
     let export = prepare(&fixture, &req);
-    let clock = DamagingClock {
-        clock: SystemClock::default(),
-        file: fixture.output.join(format!(".{}.tmp", req.job_id.simple())),
-    };
-    let fault = (
-        "package_export.sync",
-        NonZeroUsize::MIN,
-        Fault::SharingViolation,
-    );
-    let (result, _) = with_faults(&[fault], || {
-        export.run_with_clock(&AtomicBool::new(false), &clock)
-    })
-    .unwrap();
+    let temporary = fixture.output.join(format!(".{}.tmp", req.job_id.simple()));
+    let result = run_changing(export, || damage(&temporary));
     assert_eq!(result.unwrap_err().code, "io.unreadable");
     assert_eq!(fs::read_to_string(&path).unwrap(), "Gói tuần trước");
+    assert_eq!(fixture.names(), ["a.lilikan"]);
+}
+
+// Nghiệm thu P-C50: hàng 2, tệp cùng tên xuất hiện sau khi gói tạm đã ghi xong thì không bị thay.
+#[test]
+fn a_file_that_appears_while_syncing_is_kept() {
+    let fixture = package_fixture();
+    let path = fixture.output.join("a.lilikan");
+    let export = prepare(&fixture, &request(&fixture, "a.lilikan"));
+    let error = run_changing(export, || fs::write(&path, "Tệp của tác giả").unwrap()).unwrap_err();
+    assert_eq!(error.code, "conflict.state");
+    assert_eq!(error.fields.unwrap()[0].reason_key, "exists");
+    assert_eq!(fs::read_to_string(&path).unwrap(), "Tệp của tác giả");
     assert_eq!(fixture.names(), ["a.lilikan"]);
 }
 

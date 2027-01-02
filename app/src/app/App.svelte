@@ -157,6 +157,7 @@
     type SceneOpening,
     type WritingSeat,
   } from "./doc-pane";
+  import ExportCloseQuestion from "./ExportCloseQuestion.svelte";
   import LeaveQuestion from "./LeaveQuestion.svelte";
   import Navbar from "./Navbar.svelte";
   import { placeName } from "./place-name";
@@ -2504,6 +2505,7 @@
   onstay={cancelWindowClose}
   onclose={() => void dropAndClose()}
 />
+<ExportCloseQuestion onclosed={() => void destroyWindow()} />
 
 {#if lossDialogNeeded}
   <Dialog

@@ -191,6 +191,27 @@ fn every_command_shows_the_same_chapter_number() {
     let sources = app.call("wiki_citation_list", json!({ "profile_id": profile }));
     assert_eq!(sources["texts"][0]["chapter"]["number"], json!(42));
 
+    // P-C50, hàng 12: tên tệp xuất ra mang đúng số đó.
+    let folder = tempfile::tempdir().unwrap();
+    let job = uuid::Uuid::new_v4();
+    app.call(
+        "vault_export",
+        json!({ "op_id": job, "story_id": story, "context_id": context, "scope": "Story",
+                "include_archived": false, "directory": folder.path() }),
+    );
+    assert_eq!(super::finish(&app, job)["phase"], "done");
+    let mut names: Vec<_> = std::fs::read_dir(folder.path())
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .filter(|name| name.ends_with(".md"))
+        .collect();
+    names.sort();
+    assert_eq!(names.len(), 2, "{names:?}");
+    assert!(
+        names[0].starts_with("041-") && names[1].starts_with("042-"),
+        "{names:?}"
+    );
+
     app.call(
         "vault_archive",
         json!({ "op_id": op(), "object_id": chapter["chapter_id"] }),

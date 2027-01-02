@@ -108,11 +108,11 @@ test("1b only dismissals hiding something in this very text are counted", () => 
   const [{ key }] = check([long]).lengths;
   assert.deepEqual(muted([long], [dismissal(key)]).lengths, 1);
   assert.deepEqual(muted(["Gió lên."], [dismissal(key)]).lengths, 0);
-  const cô = ["Cô đi. Cô về. Cô ngủ."];
-  const start = dismissal(check(cô).lengths[0].key);
-  assert.equal(muted(cô, [start]).lengths, 1);
+  const sameStart = ["Cô đi. Cô về. Cô ngủ."];
+  const start = dismissal(check(sameStart).lengths[0].key);
+  assert.equal(muted(sameStart, [start]).lengths, 1);
   // Loại đã tắt thì không kể là đã bỏ qua.
-  assert.equal(muted(cô, [start], { off: ["same_start"] }).lengths, 0);
+  assert.equal(muted(sameStart, [start], { off: ["same_start"] }).lengths, 0);
 });
 
 test("1b dismissals that hide a word through a pair are counted too", () => {
@@ -319,4 +319,17 @@ test("4 a failed dismissal points at its row, and trying again replaces it", asy
   // Gõ thêm vài chữ rồi bấm lại: số đã khác mà vẫn là dòng đó.
   await book.dismiss(dismissedRow("paragraph:p1|n=214"));
   assert.equal(book.failures.length, 1);
+});
+
+test("P-C50 row 25: runs of one start in a paragraph count the other runs", () => {
+  const run = "Anh đi. Anh về. Anh ngủ.";
+  const three = [`${run} Trời tối. ${run} Gió lên. ${run}`];
+  const others = (texts, dismissals = []) =>
+    check(texts, { dismissals }).lengths.map((finding) => finding.others);
+  assert.deepEqual(others(three), [2, 2, 2]);
+  assert.deepEqual(others([`${run} Trời tối. ${run}`]), [1, 1]);
+  assert.deepEqual(others([run, run]), [0, 0]);
+  // Cụm đã bỏ qua không còn là nơi phải sửa.
+  const [, second] = check(three).lengths;
+  assert.deepEqual(others(three, [dismissal(second.key)]), [1, 1]);
 });

@@ -37,6 +37,9 @@
           <button type="button" onclick={() => onchoose(entry.path)}>
             <strong>{entry.title}</strong>
             <span>· {entry.published}</span>
+            {#if entry.newer_unreadable}
+              <span>{t("transfer.import.newer_unreadable")}</span>
+            {/if}
           </button>
         </li>
       {/each}

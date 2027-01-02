@@ -11,7 +11,7 @@ pub(in crate::foundation) mod rows;
 
 pub use folder::{RebuildFolderRequest, vault_folder_relink, vault_rebuild_folder};
 pub use journal::JournalRestore;
-pub use replace::{carry_journal, is_damaged, move_workspace, wait_closed};
+pub use replace::{carry_journal, is_damaged, move_workspace, recording_from_journal, wait_closed};
 pub use restore::{
     RestoreIdentity, RestoreRegistration, RestoreRegistry, RestoreVaultRequest, RestoredVault,
     VerifiedWorkspace, vault_backup_restore,

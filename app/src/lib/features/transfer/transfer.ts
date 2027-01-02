@@ -54,6 +54,8 @@ export interface ImportPreview {
   } | null;
   // Gói cả Thư viện của kho khác: lõi luôn từ chối nhập.
   readonly other_library: boolean;
+  // Thư mục vừa chọn còn bản mới hơn của gói này nhưng không đọc được (phiếu P-C50).
+  readonly newer_unreadable: boolean;
   // Tên các phần của gói mà bản Lilikan này chưa hiểu.
   readonly unsupported: readonly string[];
 }
@@ -64,6 +66,8 @@ export interface FoundPackage {
   readonly title: string;
   // Giờ công bố, dạng đọc được.
   readonly published: string;
+  // Còn bản mới hơn nhưng không đọc được (phiếu P-C50).
+  readonly newer_unreadable: boolean;
 }
 
 export interface FoundPackages {

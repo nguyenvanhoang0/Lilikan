@@ -205,6 +205,21 @@ pub(super) fn open_recording_off(vault: &Vault) -> Result<Vec<(String, Uuid)>, A
     })
 }
 
+/// Khoảng tắt ghi chưa khép, hoặc khép lúc đóng kho: sau nó nhật ký chưa ghi phiên nào.
+pub(super) fn last_recording_off(vault: &Vault) -> Result<Vec<(String, Uuid)>, AppError> {
+    vault.read(DbFile::Journal, |db| {
+        let last_recorded = last_recorded_utc_ms(db)?;
+        let mut query = db.prepare(
+            "SELECT DISTINCT scope_kind, scope_id FROM act_unmeasured
+             WHERE reason_code = ?1 AND (end_utc_ms IS NULL OR ?2 IS NULL OR end_utc_ms >= ?2)",
+        )?;
+        let rows = query.query_map(params![RECORDING_OFF, last_recorded], |row| {
+            Ok((row.get(0)?, Uuid::from_bytes(row.get(1)?)))
+        })?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    })
+}
+
 pub(super) fn count_details(vault: &Vault, session_id: Uuid) -> Result<Vec<CountDetail>, AppError> {
     vault.read(DbFile::Journal, |db| {
         let mut query = db.prepare(

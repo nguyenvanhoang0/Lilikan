@@ -3,6 +3,9 @@
   "transfer.choice.keep_local": "Giữ trong kho",
   "transfer.choice.skip": "Bỏ mục này",
   "transfer.choice.take_incoming": "Nhận từ gói",
+  "transfer.close.note": "Lilikan đang ghi gói Truyện. Đóng bây giờ thì lượt xuất dừng và phần ghi dở được dọn.",
+  "transfer.close.stop": "Dừng xuất và đóng",
+  "transfer.close.title": "Dừng xuất và đóng?",
   "transfer.date.clock": "{day} {clock}",
   "transfer.date.today": "hôm nay {clock}",
   "transfer.difference.collides": "Cùng ID phiên bản nhưng khác nội dung, không dùng lại được",
@@ -87,6 +90,8 @@
   "transfer.import.lead": "Gói .lilikan của một Truyện hoặc cả Thư viện. Xem trước phạm vi và mục trùng trước khi ghi.",
   "transfer.import.missing": "Đích còn thiếu",
   "transfer.import.missing_links": "{count} liên kết tới hồ sơ Wiki không có trong gói và trong kho",
+  "transfer.import.newer_unreadable": "Có bản mới hơn nhưng không đọc được.",
+  "transfer.import.newer_unreadable_folder": "Thư mục này có bản mới hơn của Truyện nhưng không đọc được, nên Lilikan mở bản này.",
   "transfer.import.next": "Tiếp: chọn cách xử lý",
   "transfer.import.not_written": "· chưa ghi gì vào kho.",
   "transfer.import.note_kept": "Chữ đang có vẫn còn trong lịch sử; tên lấy theo gói.",
@@ -148,8 +153,11 @@
   "transfer.package.done": "Đã xuất {file}, {size}",
   "transfer.package.job_title": "Xuất gói · {title}",
   "transfer.package.lead": "Markdown để đọc ở nơi khác; gói để mở lại bằng Lilikan ở máy khác.",
+  "transfer.package.missing_part": "Chưa xuất được gói vì bản này chưa xuất được phần {parts}.",
+  "transfer.package.missing_unknown": "Chưa xuất được gói vì bản này chưa xuất được một phần của Truyện.",
   "transfer.package.note": "Gói có mọi thứ của Truyện: bản cũ, ý tưởng, hồ sơ và mục đã cất. Gửi cho người đọc thì dùng Xuất Markdown.",
   "transfer.package.running": "Đang chạy",
   "transfer.package.submit": "Xuất gói Truyện…",
-  "transfer.package.title": "Xuất gói Truyện"
+  "transfer.package.title": "Xuất gói Truyện",
+  "transfer.package.too_large": "Truyện này quá lớn để xuất thành một gói."
 }

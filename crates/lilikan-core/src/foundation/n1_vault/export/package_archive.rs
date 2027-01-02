@@ -128,6 +128,11 @@ impl Vault {
 }
 
 impl PackageExport {
+    /// Tệp tạm của lượt này, cạnh đích. Bên gọi nhớ nơi đó để dọn khi app tắt giữa lượt (P-C50).
+    pub fn temporary_path(&self) -> PathBuf {
+        self.directory.join(temporary_name(self.job_id))
+    }
+
     /// Ghi tệp tạm cạnh đích, đọc lại đối chiếu với kê khai rồi mới đổi tên.
     /// Hủy trả `op.cancelled`; tệp trùng tên chưa được thay trả `conflict.state` với `exists`;
     /// lỗi đích theo P-A23. Mọi lỗi đều giữ tệp cũ và dọn tệp tạm.
@@ -139,10 +144,7 @@ impl PackageExport {
         let io = StagingIo(Some(clock));
         let target = self.directory.join(&self.name);
         self.check_target(&target)?;
-        let temporary = Temporary(
-            self.directory
-                .join(format!(".{}.tmp", self.job_id.simple())),
-        );
+        let temporary = Temporary(self.temporary_path());
         let (mut size, total) = self.write(&temporary.0, true, io, cancel)?;
         if total > size.saturating_mul(self.limits.ratio) {
             // Bộ nhập từ chối gói nén quá chặt. Ghi lại không nén, từ đúng mốc đang giữ.
@@ -205,6 +207,11 @@ fn check_cancelled(cancel: &AtomicBool) -> Result<(), AppError> {
         return Err(AppError::new("op.cancelled"));
     }
     Ok(())
+}
+
+/// Tên tệp tạm của một lượt xuất gói; mã lượt ở trong tên nên không trùng tệp của tác giả.
+pub fn temporary_name(job_id: Uuid) -> String {
+    format!(".{}.tmp", job_id.simple())
 }
 
 /// Dọn tệp tạm ở mọi lối ra; đổi tên xong thì không còn gì để dọn.

@@ -15,7 +15,8 @@ use lilikan_core::{
         n1_vault::{
             rebuild::{
                 JournalRestore, RestoreIdentity, RestoreRegistration, RestoreRegistry,
-                VerifiedWorkspace, carry_journal, is_damaged, move_workspace, wait_closed,
+                VerifiedWorkspace, carry_journal, is_damaged, move_workspace,
+                recording_from_journal, wait_closed,
             },
             storage::Vault,
         },
@@ -237,7 +238,8 @@ impl RegistryRestore<'_> {
         if !is_damaged(&old, vault_id, &clock)? {
             return Err(conflict());
         }
-        let journal = if old.try_exists()? && carry_journal(&old, staging, &clock)? {
+        let carried = old.try_exists()? && carry_journal(&old, staging, &clock)?;
+        let journal = if carried {
             JournalRestore::Restored
         } else {
             from_package
@@ -245,6 +247,8 @@ impl RegistryRestore<'_> {
         let settings = machine_settings::rescue(self.0, &old, vault_id);
         if let Some(settings) = &settings {
             cfg_machine_settings_restore(&Vault::open(staging)?, settings, utc_now_ms()?)?;
+        } else if carried {
+            recording_from_journal(staging)?;
         }
         let replacement = Replacement {
             kept: replaced::free_kept_name(self.0, vault_id),

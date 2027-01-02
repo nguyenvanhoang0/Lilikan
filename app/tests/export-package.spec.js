@@ -342,3 +342,140 @@ test("fits windows of 1440, 1100 and 840 px", async ({ page }) => {
     expect(overflow).toBe(0);
   }
 });
+
+// Hộp lưu của Windows đã hỏi thay tệp có sẵn; lượt ghi lỗi rồi «Thử lại» thì không hỏi lần nữa.
+test("P-C50 row 6: a retry keeps the consent given in the save dialog", async ({
+  page,
+}) => {
+  const ipc = await open(page);
+  await submit(page).click();
+  await expect(heading(page)).toHaveText(DONE);
+  await button(card(page), "Đóng").click();
+  await go(page, "#/settings/data");
+  await expect(heading(page)).not.toHaveText(DONE);
+  await go(page, SCREEN.slice(2));
+  const error = {
+    code: "op.timeout",
+    retry: true,
+    detail: null,
+    fields: null,
+  };
+  await ipc.fail("vaultJobStatus", undefined, undefined, {
+    replace: { phase: "failed", item_count: 0, receipt: null, error },
+  });
+  await submit(page).click();
+  await button(card(page), "Thử lại").click();
+  await expect(heading(page)).toHaveText(DONE);
+  await expect(dialog(page)).toHaveCount(0);
+  const [, second, third] = await ipc.requests("vaultPackageExport");
+  expect(second).toMatchObject({ path: null, replace_existing: false });
+  expect(third).toMatchObject({
+    path: expect.stringMatching(FILE),
+    replace_existing: true,
+  });
+  expect(await ipc.requests("vaultSavePick")).toHaveLength(2);
+});
+
+// Câu của lượt sao lưu hay lượt lưu chữ không được hiện ở lượt xuất.
+for (const [code, fields, message] of [
+  ["input.too_large", null, "Truyện này quá lớn để xuất thành một gói."],
+  [
+    "io.unreadable",
+    [{ field: "m01_idea", reason_key: "missing_codec" }],
+    "Chưa xuất được gói vì bản này chưa xuất được phần Ý tưởng.",
+  ],
+  // Không biết tên phần thì vẫn là câu của lượt xuất, không phải câu đọc tệp.
+  ...[
+    { field: "wiki_profiles", reason_key: "missing_record" },
+    { field: "unknown_table", reason_key: "unsupported_table" },
+  ].map((field) => [
+    "io.unreadable",
+    [field],
+    "Chưa xuất được gói vì bản này chưa xuất được một phần của Truyện.",
+  ]),
+])
+  test(`P-C50 row 5: ${[code, fields?.[0].reason_key].filter(Boolean).join(" ")} has its own sentence`, async ({
+    page,
+  }) => {
+    await open(page, {
+      faults: [
+        {
+          command: "vaultJobStatus",
+          callNumber: 1,
+          replace: {
+            phase: "failed",
+            item_count: 0,
+            receipt: null,
+            error: { code, retry: false, detail: null, fields },
+          },
+        },
+      ],
+    });
+    await submit(page).click();
+    await expect(card(page)).toContainText(message);
+  });
+
+const closing = (page) =>
+  page.getByRole("dialog", { name: "Dừng xuất và đóng?" });
+const askToClose = (page) =>
+  page.evaluate(() => {
+    window.closeResult = window.lilikanSample.requestClose();
+  });
+const closed = (page) => page.evaluate(() => window.closeResult);
+
+test("P-C50 row 10: the question is not in the page until it is asked", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(submit(page)).toBeVisible();
+  await expect(page.getByText("Dừng xuất và đóng?")).toHaveCount(0);
+});
+
+test("P-C50 row 10: closing during an export asks, and staying lets it finish", async ({
+  page,
+}) => {
+  const ipc = await open(page, {
+    faults: [{ command: "vaultJobStatus", callNumber: 1, hold: true }],
+  });
+  await submit(page).click();
+  await expect.poll(ipc.held).toHaveLength(1);
+  await askToClose(page);
+  await expect(button(closing(page), "Ở lại")).toBeFocused();
+  expect(await closed(page)).toBe(false);
+  await askToClose(page);
+  await expect(closing(page)).toHaveCount(1);
+  await button(closing(page), "Ở lại").click();
+  await expect(closing(page)).toBeHidden();
+  await ipc.release("vaultJobStatus", 1);
+  await expect(heading(page)).toHaveText(DONE);
+  expect(await ipc.requests("vaultJobCancel")).toEqual([]);
+  // Xong rồi thì đóng ngay, không hỏi.
+  await askToClose(page);
+  expect(await closed(page)).toBe(true);
+});
+
+test("P-C50 row 10: stopping cancels the export and waits for it to end", async ({
+  page,
+}) => {
+  const ipc = await open(page, {
+    faults: [{ command: "vaultJobStatus", callNumber: 1, hold: true }],
+  });
+  await submit(page).click();
+  await expect.poll(ipc.held).toHaveLength(1);
+  await askToClose(page);
+  await button(closing(page), "Dừng xuất và đóng").click();
+  await expect.poll(() => ipc.requests("vaultJobCancel")).toHaveLength(1);
+  const [exported] = await ipc.requests("vaultPackageExport");
+  const [cancelled] = await ipc.requests("vaultJobCancel");
+  expect(cancelled.job_id).toBe(exported.op_id);
+  await expect(closing(page)).toBeHidden();
+  // Hỏi lại tiến độ sau lệnh hủy, tức là chờ lõi dọn xong mới đóng. Lượt hỏi của thẻ vẫn đang bị giữ.
+  await expect
+    .poll(async () => {
+      const names = (await ipc.calls()).map(({ command }) => command);
+      return (
+        names.lastIndexOf("vaultJobStatus") - names.indexOf("vaultJobCancel")
+      );
+    })
+    .toBeGreaterThan(0);
+});

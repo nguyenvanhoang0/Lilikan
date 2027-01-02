@@ -73,6 +73,8 @@ export interface LengthFinding {
   // Mấy tiếng đầu câu, hoặc tiếng mở đầu chung.
   readonly excerpt: string;
   readonly ranges: readonly TextRange[];
+  // Số dòng khác đang báo cùng một khóa gốc trong đoạn, ví dụ cụm «Anh …» thứ hai và thứ ba (phiếu P-C50).
+  readonly others: number;
 }
 
 export interface CheckTotals {
@@ -440,13 +442,15 @@ const rangeOf = (tokens: readonly Token[]): TextRange => ({
   end: tokens[tokens.length - 1].end,
 });
 
-const longestFirst = (a: LengthFinding, b: LengthFinding): number =>
+type FoundLength = Omit<LengthFinding, "others">;
+
+const longestFirst = (a: FoundLength, b: FoundLength): number =>
   b.count - a.count || a.paragraphNo - b.paragraphNo;
 
 function longSentences(
   sentences: readonly Sentence[],
   over: number,
-): LengthFinding[] {
+): FoundLength[] {
   return sentences
     .filter(({ tokens }) => tokens.length > over)
     .map(({ paragraph, tokens }) => ({
@@ -463,8 +467,8 @@ function longSentences(
     .sort(longestFirst);
 }
 
-function longParagraphs(parsed: ParsedText, over: number): LengthFinding[] {
-  const findings: LengthFinding[] = [];
+function longParagraphs(parsed: ParsedText, over: number): FoundLength[] {
+  const findings: FoundLength[] = [];
   for (const { id, no, heading } of parsed.paragraphs) {
     const tokens = parsed.byParagraph.get(id) ?? [];
     if (heading || tokens.length <= over) continue;
@@ -483,8 +487,8 @@ function longParagraphs(parsed: ParsedText, over: number): LengthFinding[] {
 function sameStarts(
   sentences: readonly Sentence[],
   minimum: number,
-): LengthFinding[] {
-  const findings: LengthFinding[] = [];
+): FoundLength[] {
+  const findings: FoundLength[] = [];
   for (let from = 0; from < sentences.length;) {
     const { paragraph, tokens } = sentences[from];
     const [first] = tokens;
@@ -511,23 +515,27 @@ function sameStarts(
 }
 
 // Hai chỗ khác nhau có thể cùng khóa (hai câu mở đầu y hệt trong một đoạn): bảng cần khóa không trùng.
-function withUniqueKeys(findings: readonly LengthFinding[]): LengthFinding[] {
+function withUniqueKeys(
+  findings: readonly FoundLength[],
+): { readonly base: string; readonly finding: FoundLength }[] {
   const seen = new Map<string, number>();
   return findings.map((finding) => {
-    const times = (seen.get(finding.key) ?? 0) + 1;
-    seen.set(finding.key, times);
-    return times === 1
-      ? finding
-      : { ...finding, key: `${finding.key}#${times}` };
+    const base = finding.key;
+    const times = (seen.get(base) ?? 0) + 1;
+    seen.set(base, times);
+    return {
+      base,
+      finding: times === 1 ? finding : { ...finding, key: `${base}#${times}` },
+    };
   });
 }
 
 // Câu, đoạn đã bỏ qua thì im tới khi dài thêm quá một ngưỡng nữa so với lúc đó (phiếu P-G95).
 function splitMuted(
-  lengths: readonly LengthFinding[],
+  lengths: ReturnType<typeof withUniqueKeys>,
   dismissals: readonly Dismissal[],
   limits: CheckLimits,
-): { open: LengthFinding[]; muted: LengthFinding[] } {
+): { open: LengthFinding[]; muted: FoundLength[] } {
   const wordsAt = new Map<string, number>();
   for (const { key } of dismissals) {
     const { row, words } = readDismissalKey(key);
@@ -539,15 +547,22 @@ function splitMuted(
     // Lượt bỏ qua của loại này không ghi số.
     same_start: 0,
   };
-  const open: LengthFinding[] = [];
-  const muted: LengthFinding[] = [];
-  for (const finding of lengths) {
+  const open: typeof lengths = [];
+  const muted: FoundLength[] = [];
+  for (const { base, finding } of lengths) {
     const words = wordsAt.get(finding.key);
     const quiet =
       words !== undefined && finding.count - words <= room[finding.kind];
-    (quiet ? muted : open).push(finding);
+    if (quiet) muted.push(finding);
+    else open.push({ base, finding });
   }
-  return { open, muted };
+  return {
+    open: open.map(({ base, finding }) => ({
+      ...finding,
+      others: open.filter((other) => other.base === base).length - 1,
+    })),
+    muted,
+  };
 }
 
 // Mọi chỗ cần tô của một dòng; undefined khi dòng đó không còn.
@@ -561,7 +576,7 @@ export function rangesOf(
   )?.ranges;
 }
 
-const kindOf = ({ kind }: LengthFinding): CheckKind =>
+const kindOf = ({ kind }: FoundLength): CheckKind =>
   kind === "same_start" ? "same_start" : "long";
 
 // Bỏ các loại báo tác giả đã tắt; các số ở Lượng chữ và số trung bình giữ nguyên.

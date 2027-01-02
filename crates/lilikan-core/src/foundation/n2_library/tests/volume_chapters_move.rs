@@ -206,14 +206,52 @@ fn empty_volumes_are_not_anchors_03() {
     let v = t.vault();
     for (count, places, (volume, target), volume_order, order) in [
         // Mọi Quyển sau chỗ mới đều trống: theo Quyển có Chương đứng ngay trước chỗ mới.
-        (4, [0, OUT, 3], (3, Some(1)), vec![0, 3, 1, 2], [0, 2, 1]),
+        (
+            4,
+            vec![0, OUT, 3],
+            (3, Some(1)),
+            vec![0, 3, 1, 2],
+            vec![0, 2, 1],
+        ),
         // Sau chỗ mới còn Quyển có Chương: bỏ qua Quyển trống mà lấy Quyển đó.
-        (4, [0, 2, 3], (3, Some(1)), vec![0, 3, 1, 2], [0, 2, 1]),
-        (3, [OUT, 0, 2], (2, Some(0)), vec![2, 0, 1], [0, 2, 1]),
+        (
+            4,
+            vec![0, 2, 3],
+            (3, Some(1)),
+            vec![0, 3, 1, 2],
+            vec![0, 2, 1],
+        ),
+        (
+            3,
+            vec![OUT, 0, 2],
+            (2, Some(0)),
+            vec![2, 0, 1],
+            vec![0, 2, 1],
+        ),
         // Đi xuống qua Quyển trống: Quyển có Chương đứng ngay trước chỗ mới, bỏ qua Quyển trống.
-        (4, [0, 1, 3], (0, Some(3)), vec![1, 2, 0, 3], [1, 0, 2]),
+        (
+            4,
+            vec![0, 1, 3],
+            (0, Some(3)),
+            vec![1, 2, 0, 3],
+            vec![1, 0, 2],
+        ),
         // Đi xuống mà trước chỗ mới không Quyển nào có Chương: theo Quyển kề sau, như chiều lên.
-        (3, [0, OUT, 2], (0, Some(2)), vec![1, 0, 2], [1, 0, 2]),
+        (
+            3,
+            vec![0, OUT, 2],
+            (0, Some(2)),
+            vec![1, 0, 2],
+            vec![1, 0, 2],
+        ),
+        // Đi lên mà hai bên chỗ mới đều có Chương: theo Quyển kề sau, nên Chương ngoài Quyển đứng trước.
+        (
+            3,
+            vec![0, OUT, 1, 2],
+            (2, Some(1)),
+            vec![0, 2, 1],
+            vec![0, 1, 3, 2],
+        ),
     ] {
         let book = Book::new(v, count, &places);
         let before = book.state();

@@ -390,3 +390,62 @@ fn a_replaced_vault_keeps_the_current_recording_choice() {
         assert_eq!(enabled["value"], expected, "{name}: {enabled}");
     }
 }
+
+// Nghiệm thu P-C50, hàng 16: kho hỏng mất luôn bản chép thiết lập mà nhật ký tại máy còn thì «Ghi hoạt động» theo
+// nhật ký đó; gói chỉ dùng khi nhật ký cũng mất.
+#[test]
+fn a_replaced_vault_without_settings_follows_the_journal_of_the_machine() {
+    for (in_backup, after, journal_lost, expected) in [
+        (json!(false), json!(true), false, true),
+        (json!(true), json!(false), false, false),
+        (json!(false), json!(false), false, false),
+        (json!(false), json!(true), true, false),
+    ] {
+        let name = format!("{in_backup} -> {after}, journal lost: {journal_lost}");
+        let root = tempfile::tempdir().unwrap();
+        let folder = root.path().join("Kho cũ");
+        fs::create_dir(&folder).unwrap();
+        let data = root.path().join("old");
+        let app = Harness::with_picker(&data, Some(folder.clone()));
+        let opened = app.open_vault();
+        let vault_id = opened["vault_id"].as_str().unwrap();
+        let written = app.create_story(1);
+        app.type_twice_in_one_save(&written.docs[0]);
+        let target = json!({ "kind": "story", "id": written.id });
+        let choose = |value: &Value| {
+            app.call(
+                "cfg_local_set",
+                json!({ "op_id": Uuid::new_v4(), "key": "journal.enabled", "target": target,
+                        "value": value }),
+            );
+        };
+        choose(&in_backup);
+        let receipt = back_up(&app, &folder);
+        choose(&after);
+        // Viết tiếp ở Truyện khác: bật lại mà chưa ghi gì thì nhật ký không phân biệt được với đang tắt.
+        let other = app.create_story(1);
+        app.type_twice_in_one_save(&other.docs[0]);
+        drop(app);
+        let workspace = data.join("vaults").join(vault_id);
+        wreck(&workspace);
+        fs::remove_file(
+            data.join("vaults.settings")
+                .join(format!("{vault_id}.json")),
+        )
+        .unwrap();
+        if journal_lost {
+            fs::write(workspace.join("journal.sqlite3"), [0xA5; 8192]).unwrap();
+        }
+
+        let app = Harness::with_picker(&data, None);
+        let done = restore(&app, Uuid::new_v4(), &receipt["directory"], &folder);
+        assert_eq!(done["receipt"]["journal"], "restored", "{name}: {done}");
+        assert_eq!(done["receipt"]["settings_lost"], true, "{name}: {done}");
+        open_restored(&app, &done["receipt"]);
+        let enabled = app.call(
+            "cfg_local_get",
+            json!({ "key": "journal.enabled", "target": target }),
+        );
+        assert_eq!(enabled["value"], expected, "{name}: {enabled}");
+    }
+}

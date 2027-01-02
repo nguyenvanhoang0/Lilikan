@@ -38,6 +38,9 @@ use crate::{
     vault::{fill_wiki_defaults, package_scope::VaultPackageScope, recheck_stories},
 };
 
+mod interrupted;
+pub(crate) use interrupted::clean_interrupted_exports;
+
 #[derive(Deserialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub(crate) struct VaultChapterMarkdownGetReq {
@@ -185,9 +188,12 @@ pub(crate) struct VaultPackageExportReq {
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub(crate) enum VaultPackageExportRes {
     /// `path` để gửi lại đúng tệp đó khi tác giả đồng ý thay tệp vừa xuất hiện.
+    /// `replace_existing` là đã được đồng ý thay tệp, kể cả ở hộp lưu của Windows: lượt thử lại cùng tệp đó không
+    /// hỏi nữa (P-C50).
     Accepted {
         job_id: Uuid,
         path: String,
+        replace_existing: bool,
     },
     Cancelled,
 }
@@ -235,6 +241,7 @@ pub(crate) fn vault_package_export(
         let (codecs, _) = crate::backup::package_codecs()?;
         // Chụp mốc ngoài khóa bảng việc: Truyện dài thì các lệnh hỏi tiến độ khác không phải chờ.
         let export = session.vault.prepare_package_export(&request, &codecs)?;
+        let data = state.data_directory().clone();
         state.jobs.start_prepared(
             job_id,
             identity,
@@ -242,10 +249,17 @@ pub(crate) fn vault_package_export(
             true,
             folder,
             || Ok(export),
-            |export, cancel| export.run(cancel),
+            move |export, cancel| {
+                let _note = interrupted::note_temporary(&data, job_id, &export.temporary_path());
+                export.run(cancel)
+            },
         )?;
     }
-    Ok(VaultPackageExportRes::Accepted { job_id, path })
+    Ok(VaultPackageExportRes::Accepted {
+        job_id,
+        path,
+        replace_existing,
+    })
 }
 
 #[derive(Deserialize)]
@@ -319,6 +333,8 @@ pub(crate) struct VaultImportReady {
     package_path: String,
     story_title: Option<String>,
     package_utc_ms: i64,
+    /// Thư mục vừa chọn còn bản mới hơn của Truyện này nhưng không đọc được (P-C50).
+    newer_unreadable: bool,
     new_count: usize,
     same_count: usize,
     kind_counts: Vec<import::ImportKindCount>,
@@ -361,6 +377,8 @@ pub(crate) struct VaultImportPackage {
     scope: VaultPackageScope,
     story_title: Option<String>,
     published_utc_ms: i64,
+    /// Còn bản mới hơn của cùng phạm vi nhưng không đọc được (P-C50).
+    newer_unreadable: bool,
 }
 
 fn found_packages(found: FoundPackages) -> Result<VaultImportPreviewRes, AppError> {
@@ -373,6 +391,7 @@ fn found_packages(found: FoundPackages) -> Result<VaultImportPreviewRes, AppErro
                 scope: package.scope.into(),
                 story_title: package.title,
                 published_utc_ms: package.published_utc_ms,
+                newer_unreadable: package.newer_unreadable,
             })
         })
         .collect::<Result<_, AppError>>()?;
@@ -403,6 +422,7 @@ pub(crate) fn vault_import_preview(
         return Ok(VaultImportPreviewRes::Cancelled);
     };
     let session = state.session()?;
+    let mut newer_unreadable = false;
     if matches!(req.source, VaultImportSource::Folder) {
         source = package_directory(source);
         if let Some(found) = discover_packages(&source, session.vault_id, &SystemClock::default())?
@@ -411,6 +431,7 @@ pub(crate) fn vault_import_preview(
                 // Đúng một Truyện thì xem trước luôn, không hỏi.
                 [package] if matches!(package.scope, PackageScope::Story(_)) => {
                     source.clone_from(&package.path);
+                    newer_unreadable = package.newer_unreadable;
                 }
                 _ => return found_packages(found),
             }
@@ -423,6 +444,7 @@ pub(crate) fn vault_import_preview(
         package_path,
         story_title: preview.story_title,
         package_utc_ms: preview.package_utc_ms,
+        newer_unreadable,
         new_count: preview.new_count,
         same_count: preview.same_count,
         kind_counts: preview.kind_counts,

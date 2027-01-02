@@ -286,8 +286,8 @@ fn save(session: &Session, req: EdDocSaveReq) -> Result<EdDocSaveRes, AppError> 
         .as_ref()
         .is_ok_and(|res| res.revision_id != req.expected_rev);
     let clock = SystemClock::default();
-    // Vòng tự lưu có thể đã ghi hết trước khi rời trang, khi đó không có lượt `session_end` nào. Vì vậy
-    // nhớ mọi lượt đã ghi bền; giao diện chỉ báo rời Studio sau khi lượt chốt thành công (P-B61).
+    // Vòng tự lưu có thể đã ghi hết trước khi rời trang: lượt `session_end` sau đó chỉ thêm mốc (P-F44), và lượt
+    // ghi mốc lỗi thì bị bỏ. Vì vậy nhớ mọi lượt đã ghi bền; giao diện chỉ báo rời Studio sau khi lượt chốt thành công (P-B61).
     let res = Backup::new(&session.vault, &clock).after_save(saved, || {
         if changed {
             session.automatic.note_saved(req.target);

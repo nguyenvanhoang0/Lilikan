@@ -15,6 +15,8 @@ use super::{
 use crate::common::{clock::Clock, error::AppError};
 use crate::foundation::n1_vault::package::{BACKUP_PACKAGE, PackageScope, StagingIo};
 
+const BACKUP_FOLDER: &str = "backup";
+
 /// Một thế hệ Toàn Thư viện đọc được kê khai.
 #[derive(Clone, Debug)]
 pub struct FoundGeneration {
@@ -72,7 +74,7 @@ fn discover(
     let mut stories = false;
     // Đếm cả kho không còn gói nào đọc được: tác giả vẫn cần biết nó có trong thư mục.
     let mut library_vaults = 0;
-    for (vault_id, vault_folder) in uuid_directories(&folder.join("backup"), io)? {
+    for (vault_id, vault_folder) in vault_folders(folder, io)? {
         let mut generations = Vec::new();
         let mut failed = Vec::new();
         let mut has_library = false;
@@ -135,6 +137,23 @@ fn discover(
     })
 }
 
+/// Thư mục `<kho>` của các bản sao lưu, dù tác giả chỉ vào nơi lưu, vào `backup` hay vào đúng một kho (P-C50).
+fn vault_folders(folder: &Path, io: StagingIo<'_>) -> Result<Vec<(Uuid, PathBuf)>, AppError> {
+    let inside = uuid_directories(&folder.join(BACKUP_FOLDER), io)?;
+    if !inside.is_empty() {
+        return Ok(inside);
+    }
+    let name = folder.file_name().and_then(|name| name.to_str());
+    if name.is_some_and(|name| name.eq_ignore_ascii_case(BACKUP_FOLDER)) {
+        return uuid_directories(folder, io);
+    }
+    Ok(name
+        .and_then(|name| Uuid::parse_str(name).ok())
+        .map(|vault_id| (vault_id, folder.to_path_buf()))
+        .into_iter()
+        .collect())
+}
+
 /// Gói mới nhất đọc được kê khai của một phạm vi.
 pub(in crate::foundation::n1_vault) struct NewestPackage {
     pub vault_id: Uuid,
@@ -142,6 +161,8 @@ pub(in crate::foundation::n1_vault) struct NewestPackage {
     pub published_utc_ms: i64,
     /// Thư mục gói, không phải thư mục thế hệ.
     pub directory: PathBuf,
+    /// Có thế hệ mới hơn nhưng không đọc được.
+    pub newer_unreadable: bool,
 }
 
 /// Gói mới nhất của từng phạm vi ở mọi kho trong `folder` (P-A90), kèm lỗi đầu tiên của thế hệ không
@@ -153,7 +174,7 @@ pub(in crate::foundation::n1_vault) fn newest_packages(
     let io = StagingIo(Some(clock));
     let mut packages = Vec::new();
     let mut unreadable = None;
-    for (vault_id, vault_folder) in uuid_directories(&folder.join("backup"), io)? {
+    for (vault_id, vault_folder) in vault_folders(folder, io)? {
         for (kind, scope) in [
             ("library", None),
             (
@@ -166,6 +187,7 @@ pub(in crate::foundation::n1_vault) fn newest_packages(
                 let scope = scope.map_or(PackageScope::Library, |scope| scope(scope_id));
                 let mut generations = generation_folders(&root, io)?.complete;
                 generations.sort_by_key(|(generation, _)| std::cmp::Reverse(*generation));
+                let mut newer_unreadable = false;
                 for (generation, path) in generations {
                     match peek_generation(&path, generation, vault_id, scope, io)? {
                         Peeked::Readable(found) => {
@@ -174,10 +196,12 @@ pub(in crate::foundation::n1_vault) fn newest_packages(
                                 scope,
                                 published_utc_ms: found.generation.published_utc_ms,
                                 directory: path.join(BACKUP_PACKAGE),
+                                newer_unreadable,
                             });
                             break;
                         }
                         Peeked::Unreadable(error) => {
+                            newer_unreadable = true;
                             unreadable.get_or_insert(error);
                         }
                     }
