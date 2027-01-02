@@ -10,15 +10,15 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G59`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G59`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 365–434 | 365–434 | 282 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 460–638 | 460–638 | 558 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 142–266 | 142–266 | 568 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/backup/runner.rs` | dòng 64–125 | 64–125 | 218 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/backup/runner.rs` | dòng 279–338 | 279–338 | 198 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 365–434 | 365–434 | 263 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 460–638 | 460–638 | 632 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 142–266 | 142–266 | 665 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/backup/runner.rs` | dòng 64–125 | 64–125 | 207 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/backup/runner.rs` | dòng 279–338 | 279–338 | 190 |
 | 6 | `src-tauri/src/backup/automatic.rs` | dòng 321–356 | 321–356 | 125 |
 
 ## Mục tiêu

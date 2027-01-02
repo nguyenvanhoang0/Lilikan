@@ -21,7 +21,7 @@
 | 6 | `crates/lilikan-core/src/modules/m09_pub/snapshot.rs` | dòng 117–175 | 117–175 | 233 |
 | 7 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 200–255 | 200–255 | 188 |
 | 8 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 620–662 | 620–662 | 182 |
-| 9 | `app/src/lib/features/progress/StoryProgress.svelte` | dòng 60–110 | 60–110 | 157 |
+| 9 | `app/src/lib/features/progress/StoryProgress.svelte` | dòng 60–110 | 60–110 | 164 |
 
 ## Mục tiêu
 

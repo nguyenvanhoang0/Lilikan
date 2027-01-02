@@ -16,11 +16,11 @@
 | 1 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 81–213 | 81–213 | 599 |
 | 2 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 535–535 | 535–535 | 89 |
 | 3 | `docs/phieu/P-E58-thay-hang-loat-khong-tinh-chu-go.md` | dòng 20–61 | 20–61 | 388 |
-| 4 | `app/src/lib/features/wiki-browse/RenameDialog.svelte` | dòng 1–49 | 1–49 | 257 |
+| 4 | `app/src/lib/features/wiki-browse/RenameDialog.svelte` | dòng 1–49 | 1–49 | 242 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 213–255 | 213–255 | 192 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/profile/names.rs` | dòng 24–265 | 24–265 | 941 |
 | 7 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 34–63 | 34–63 | 82 |
-| 8 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 413–525 | 413–525 | 416 |
+| 8 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 413–525 | 413–525 | 404 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/anchor_save.rs` | dòng 30–57 | 30–57 | 107 |
 | 10 | `app/src/lib/editor/create-editor.ts` | dòng 395–415 | 395–415 | 58 |
 

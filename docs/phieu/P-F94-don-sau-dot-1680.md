@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/backup/automatic.rs` | dòng 480–640 | 480–640 | 583 |
+| 1 | `src-tauri/src/backup/automatic.rs` | dòng 480–640 | 480–640 | 646 |
 | 2 | `src-tauri/src/backup/automatic/idle.rs` | dòng 1–90 | 1–90 | 386 |
 | 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 95–185 | 95–185 | 496 |
 

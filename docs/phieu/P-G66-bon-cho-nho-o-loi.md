@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**14 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G66`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G66`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -24,7 +24,7 @@
 | 9 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 440–530 | 440–530 | 288 |
 | 10 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 585–625 | 585–625 | 120 |
 | 11 | `crates/lilikan-core/src/modules/m01_idea/use_targets.rs` | dòng 30–55 | 30–55 | 174 |
-| 12 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 225–250 | 225–250 | 102 |
+| 12 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 225–250 | 225–250 | 94 |
 | 13 | `crates/lilikan-core/src/modules/m02_wiki/candidates/scan.rs` | dòng 180–205 | 180–205 | 72 |
 | 14 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 125–160 | 125–160 | 185 |
 

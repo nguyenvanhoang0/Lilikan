@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 63–209 | 63–209 | 446 |
+| 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 63–209 | 63–209 | 465 |
 | 2 | `crates/lilikan-core/src/foundation/n3_editor/check_dismissals.rs` | dòng 1–120 | 1–120 | 454 |
 | 3 | `app/src/lib/features/tool-rail/NotesPanel.svelte` | dòng 1–120 | 1–120 | 449 |
 | 4 | `app/src/lib/features/tool-rail/notes.ts` | dòng 1–36 | 1–36 | 186 |
@@ -21,11 +21,11 @@
 | 6 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 2171–2181 | 2171–2181 | 158 |
 | 7 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 61–64 | 61–64 | 197 |
 | 8 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 34–91 | 34–91 | 317 |
-| 9 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 67–110 | 67–110 | 344 |
-| 10 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 440–486 | 440–486 | 152 |
+| 9 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 67–110 | 67–110 | 367 |
+| 10 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 440–486 | 440–486 | 136 |
 | 11 | `src-tauri/src/editor.rs` | dòng 236–247 | 236–247 | 51 |
 | 12 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4048–4052 | 4048–4052 | 121 |
-| 13 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 488–549 | 488–549 | 253 |
+| 13 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 488–549 | 488–549 | 232 |
 
 ## Mục tiêu
 

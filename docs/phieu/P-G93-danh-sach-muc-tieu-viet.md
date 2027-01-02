@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 4.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G93`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G93`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A27-Muc-tieu-theo-ky.md` | dòng 1–207 | 1–207 | 3.406 |
-| 2 | `app/src/lib/features/journey/goals.ts` | dòng 1–76 | 1–76 | 436 |
-| 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 269–281 | 269–281 | 509 |
+| 2 | `app/src/lib/features/journey/goals.ts` | dòng 1–76 | 1–76 | 415 |
+| 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 269–281 | 269–281 | 511 |
 
 ## Mục tiêu
 

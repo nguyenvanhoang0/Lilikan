@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G92`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G92`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -21,8 +21,8 @@
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/storage/probe.rs` | dòng 115–145 | 115–145 | 160 |
 | 7 | `crates/lilikan-core/src/foundation/n4_versions/restore.rs` | dòng 44–139 | 44–139 | 319 |
 | 8 | `crates/lilikan-core/src/foundation/n4_versions/content.rs` | dòng 55–110 | 55–110 | 166 |
-| 9 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 437–462 | 437–462 | 97 |
-| 10 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 627–640 | 627–640 | 39 |
+| 9 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 437–462 | 437–462 | 98 |
+| 10 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 627–640 | 627–640 | 65 |
 | 11 | `app/src/app/DamagedChapter.svelte` | dòng 1–68 | 1–68 | 208 |
 | 12 | `src-tauri/src/vault/replaced.rs` | dòng 148–184 | 148–184 | 155 |
 

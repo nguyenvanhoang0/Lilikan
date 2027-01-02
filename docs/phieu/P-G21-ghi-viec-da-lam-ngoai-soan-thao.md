@@ -9,21 +9,21 @@
 
 ## Mục lục đọc
 
-**11 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G21`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G21`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 360–410 | 360–410 | 218 |
-| 2 | `crates/lilikan-core/src/modules/m08_journey/commands.rs` | dòng 180–300 | 180–300 | 341 |
-| 3 | `app/src/lib/features/journey/SessionList.svelte` | dòng 1–195 | 1–195 | 482 |
+| 1 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 360–410 | 360–410 | 177 |
+| 2 | `crates/lilikan-core/src/modules/m08_journey/commands.rs` | dòng 180–300 | 180–300 | 375 |
+| 3 | `app/src/lib/features/journey/SessionList.svelte` | dòng 1–195 | 1–195 | 790 |
 | 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1114–1126 | 1114–1126 | 217 |
 | 5 | `docs/phat-trien/sqlite/journal/m08_journey/0001_khoi_tao.sql` | dòng 55–68 | 55–68 | 58 |
-| 6 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 112–158 | 112–158 | 195 |
+| 6 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 112–158 | 112–158 | 207 |
 | 7 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 180–220 | 180–220 | 110 |
-| 8 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 380–470 | 380–470 | 196 |
+| 8 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 380–470 | 380–470 | 233 |
 | 9 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 20–45 | 20–45 | 152 |
-| 10 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 260–290 | 260–290 | 87 |
-| 11 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 225–270 | 225–270 | 121 |
+| 10 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 260–290 | 260–290 | 88 |
+| 11 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 225–270 | 225–270 | 99 |
 
 ## Mục tiêu
 

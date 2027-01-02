@@ -16,12 +16,12 @@
 | 1 | `app/src/lib/features/progress/RecordDialog.svelte` | dòng 30–240 | 30–240 | 772 |
 | 2 | `app/src/lib/features/progress/StoryProgress.svelte` | dòng 1–332 | 1–332 | 1.268 |
 | 3 | `app/src/lib/features/progress/progress-write.ts` | dòng 1–134 | 1–134 | 456 |
-| 4 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 706–741 | 706–741 | 97 |
+| 4 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 706–741 | 706–741 | 85 |
 | 5 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 111–133 | 111–133 | 86 |
 | 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 293–301 | 293–301 | 169 |
-| 7 | `app/src/lib/features/progress/progress.ts` | dòng 127–147 | 127–147 | 81 |
-| 8 | `app/src/lib/features/progress/progress.ts` | dòng 217–443 | 217–443 | 676 |
-| 9 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 373–433 | 373–433 | 139 |
+| 7 | `app/src/lib/features/progress/progress.ts` | dòng 127–147 | 127–147 | 95 |
+| 8 | `app/src/lib/features/progress/progress.ts` | dòng 217–443 | 217–443 | 673 |
+| 9 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 373–433 | 373–433 | 138 |
 | 10 | `app/src/lib/features/structure/stages.ts` | dòng 1–128 | 1–128 | 610 |
 | 11 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1198–1204 | 1198–1204 | 392 |
 | 12 | `docs/phieu/P-M37-tien-do-dem-theo-muc-da-dat.md` | dòng 20–60 | 20–60 | 551 |

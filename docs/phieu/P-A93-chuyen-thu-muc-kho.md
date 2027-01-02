@@ -21,8 +21,8 @@
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/folder.rs` | dòng 17–174 | 17–174 | 636 |
 | 7 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 1–316 | 1–316 | 1.072 |
 | 8 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–116 | 1–116 | 566 |
-| 9 | `src-tauri/src/backup/manual.rs` | dòng 54–130 | 54–130 | 246 |
-| 10 | `src-tauri/src/backup/manual.rs` | dòng 366–415 | 366–415 | 200 |
+| 9 | `src-tauri/src/backup/manual.rs` | dòng 54–130 | 54–130 | 245 |
+| 10 | `src-tauri/src/backup/manual.rs` | dòng 366–415 | 366–415 | 216 |
 | 11 | `src-tauri/src/vault/desktop.rs` | dòng 1–45 | 1–45 | 153 |
 
 ## Mục tiêu

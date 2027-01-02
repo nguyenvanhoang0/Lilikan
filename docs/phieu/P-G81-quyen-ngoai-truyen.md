@@ -23,7 +23,7 @@
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 525–536 | 525–536 | 29 |
 | 9 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 340–360 | 340–360 | 73 |
 | 10 | `crates/lilikan-core/src/modules/m04_tl/view.rs` | dòng 157–177 | 157–177 | 74 |
-| 11 | `app/src/lib/features/timeline/live.ts` | dòng 145–163 | 145–163 | 89 |
+| 11 | `app/src/lib/features/timeline/live.ts` | dòng 145–163 | 145–163 | 96 |
 
 ## Mục tiêu
 

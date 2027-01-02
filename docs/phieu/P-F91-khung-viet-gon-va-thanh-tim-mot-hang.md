@@ -28,7 +28,7 @@
 | 13 | `docs/thiet-ke/van-ban/T2-Quy-tac-bo-cong-cu.md` | dòng 30–60 | 30–60 | 881 |
 | 14 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 150–215 | 150–215 | 244 |
 | 15 | `app/src/lib/features/studio-tabs/TabStrip.svelte` | dòng 280–330 | 280–330 | 105 |
-| 16 | `app/src/app/StudioPage.svelte` | dòng 435–480 | 435–480 | 271 |
+| 16 | `app/src/app/StudioPage.svelte` | dòng 435–480 | 435–480 | 273 |
 | 17 | `app/src/lib/ui/overlay/Picker.svelte` | dòng 70–110 | 70–110 | 102 |
 | 18 | `app/src/lib/features/resume/status.ts` | dòng 60–110 | 60–110 | 317 |
 

@@ -14,9 +14,9 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/ui/overlay/modal.ts` | dòng 1–60 | 1–60 | 383 |
+| 1 | `app/src/lib/ui/overlay/modal.ts` | dòng 1–60 | 1–60 | 373 |
 | 2 | `app/src/lib/features/versions/CreateVersionDialog.svelte` | dòng 1–70 | 1–70 | 368 |
-| 3 | `app/src/lib/features/journey/GoalDialog.svelte` | dòng 1–60 | 1–60 | 261 |
+| 3 | `app/src/lib/features/journey/GoalDialog.svelte` | dòng 1–60 | 1–60 | 291 |
 | 4 | `docs/phieu/P-F25-hop-nhap-con-lai-qua-cong-cho.md` | dòng 24–60 | 24–60 | 697 |
 
 ## Mục tiêu

@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 1–121 | 1–121 | 405 |
-| 2 | `crates/lilikan-core/src/foundation/n3_editor/relocation.rs` | dòng 1–86 | 1–86 | 482 |
+| 2 | `crates/lilikan-core/src/foundation/n3_editor/relocation.rs` | dòng 1–86 | 1–86 | 504 |
 | 3 | `docs/phieu/P-A99-chia-chuong-loi.md` | dòng 32–95 | 32–95 | 1.660 |
 | 4 | `app/src/lib/editor/SelectionLayer.svelte` | dòng 1–120 | 1–120 | 509 |
 

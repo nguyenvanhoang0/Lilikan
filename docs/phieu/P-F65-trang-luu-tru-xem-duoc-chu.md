@@ -16,7 +16,7 @@
 | 1 | `app/src/lib/features/archive/ArchiveRowItem.svelte` | dòng 1–70 | 1–70 | 220 |
 | 2 | `app/src/lib/features/archive/VaultArchive.svelte` | dòng 1–120 | 1–120 | 560 |
 | 3 | `app/src/lib/features/archive/vault-rows.ts` | dòng 1–80 | 1–80 | 376 |
-| 4 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 400–430 | 400–430 | 106 |
+| 4 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 400–430 | 400–430 | 107 |
 | 5 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 1–89 | 1–89 | 889 |
 
 ## Mục tiêu

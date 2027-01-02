@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–89 | 1–89 | 439 |
-| 2 | `app/src/lib/features/wiki-browse/live.ts` | dòng 66–155 | 66–155 | 382 |
+| 2 | `app/src/lib/features/wiki-browse/live.ts` | dòng 66–155 | 66–155 | 418 |
 | 3 | `app/src/lib/features/ideas/CaptureDialog.svelte` | dòng 59–134 | 59–134 | 281 |
 | 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 406–469 | 406–469 | 220 |
 | 5 | `app/src/lib/features/ideas/leave.ts` | dòng 1–40 | 1–40 | 171 |
@@ -24,10 +24,10 @@
 | 9 | `app/src/lib/features/library/VolumePage.svelte` | dòng 1–69 | 1–69 | 423 |
 | 10 | `docs/thiet-ke/van-ban/B3-Chi-tiet-quyen.md` | dòng 1–37 | 1–37 | 169 |
 | 11 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 160–246 | 160–246 | 400 |
-| 12 | `app/src/lib/features/wiki-browse/live.ts` | dòng 55–155 | 55–155 | 450 |
+| 12 | `app/src/lib/features/wiki-browse/live.ts` | dòng 55–155 | 55–155 | 486 |
 | 13 | `app/src/lib/shell/registry.ts` | dòng 10–129 | 10–129 | 600 |
 | 14 | `app/src/app/router.ts` | dòng 94–110 | 94–110 | 94 |
-| 15 | `app/src/app/App.svelte` | dòng 573–638 | 573–638 | 281 |
+| 15 | `app/src/app/App.svelte` | dòng 573–638 | 573–638 | 260 |
 | 16 | `app/src/lib/features/wiki-browse/new-profile.ts` | dòng 50–82 | 50–82 | 108 |
 | 17 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–60 | 1–60 | 405 |
 

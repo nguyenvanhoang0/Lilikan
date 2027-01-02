@@ -13,11 +13,11 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 264–377 | 264–377 | 364 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 849–878 | 849–878 | 99 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 264–377 | 264–377 | 357 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 849–878 | 849–878 | 78 |
 | 3 | `crates/lilikan-core/src/modules/m02_wiki/package/placed.rs` | dòng 155–175 | 155–175 | 48 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/records.rs` | dòng 120–309 | 120–309 | 545 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 265–290 | 265–290 | 108 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 265–290 | 265–290 | 107 |
 | 6 | `crates/lilikan-core/src/modules/m04_tl/exchange/matching.rs` | dòng 60–259 | 60–259 | 674 |
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/package/mod.rs` | dòng 335–360 | 335–360 | 54 |
 

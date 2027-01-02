@@ -9,17 +9,17 @@
 
 ## Mục lục đọc
 
-**7 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G98`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G98`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 20–60 | 20–60 | 181 |
-| 2 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 330–345 | 330–345 | 59 |
-| 3 | `src-tauri/src/tests/activity.rs` | dòng 88–135 | 88–135 | 141 |
-| 4 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 74–92 | 74–92 | 498 |
-| 5 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 441–469 | 441–469 | 103 |
-| 6 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 205–221 | 205–221 | 87 |
-| 7 | `src-tauri/src/journal.rs` | dòng 265–280 | 265–280 | 82 |
+| 1 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 20–60 | 20–60 | 223 |
+| 2 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 330–345 | 330–345 | 55 |
+| 3 | `src-tauri/src/tests/activity.rs` | dòng 88–135 | 88–135 | 138 |
+| 4 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 74–92 | 74–92 | 473 |
+| 5 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 441–469 | 441–469 | 102 |
+| 6 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 205–221 | 205–221 | 77 |
+| 7 | `src-tauri/src/journal.rs` | dòng 265–280 | 265–280 | 65 |
 
 ## Mục tiêu
 

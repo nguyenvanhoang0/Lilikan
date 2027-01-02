@@ -17,9 +17,9 @@
 | 2 | `app/src/lib/features/transfer/import-source.ts` | dòng 95–193 | 95–193 | 362 |
 | 3 | `docs/phieu/P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md` | dòng 24–75 | 24–75 | 742 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/choices.rs` | dòng 40–135 | 40–135 | 317 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 575–655 | 575–655 | 292 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 575–655 | 575–655 | 303 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/package/incoming.rs` | dòng 170–186 | 170–186 | 65 |
-| 7 | `crates/lilikan-core/src/modules/m10_tr/codec.rs` | dòng 60–195 | 60–195 | 415 |
+| 7 | `crates/lilikan-core/src/modules/m10_tr/codec.rs` | dòng 60–195 | 60–195 | 445 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 1–200 | 1–200 | 973 |
 
 ## Mục tiêu

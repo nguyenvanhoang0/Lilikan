@@ -18,7 +18,7 @@
 | 3 | `docs/phieu/P-G73-giu-ban-truoc-khi-nang-cap-kho.md` | dòng 25–70 | 25–70 | 1.233 |
 | 4 | `src-tauri/src/import_export.rs` | dòng 463–538 | 463–538 | 225 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/export/package_archive.rs` | dòng 40–172 | 40–172 | 452 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 48–83 | 48–83 | 235 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 48–83 | 48–83 | 259 |
 | 7 | `src-tauri/src/jobs.rs` | dòng 62–67 | 62–67 | 13 |
 | 8 | `src-tauri/src/import_export.rs` | dòng 248–314 | 248–314 | 179 |
 | 9 | `src-tauri/src/jobs.rs` | dòng 96–218 | 96–218 | 397 |

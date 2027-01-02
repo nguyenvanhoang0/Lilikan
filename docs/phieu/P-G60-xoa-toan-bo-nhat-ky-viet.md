@@ -15,12 +15,12 @@
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/sqlite/journal/nen/0001_n6_bo_ghi_phien.sql` | dòng 1–100 | 1–100 | 578 |
 | 2 | `docs/phat-trien/sqlite/journal/m08_journey/0001_khoi_tao.sql` | dòng 1–68 | 1–68 | 375 |
-| 3 | `src-tauri/src/journal.rs` | dòng 1–140 | 1–140 | 693 |
+| 3 | `src-tauri/src/journal.rs` | dòng 1–140 | 1–140 | 741 |
 | 4 | `docs/phat-trien/sqlite/so_chu_so_huu.toml` | dòng 907–1002 | 907–1002 | 191 |
-| 5 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 290–333 | 290–333 | 1.108 |
-| 6 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 420–468 | 420–468 | 222 |
-| 7 | `src-tauri/src/journal.rs` | dòng 222–250 | 222–250 | 97 |
-| 8 | `src-tauri/src/journal/worker.rs` | dòng 65–166 | 65–166 | 696 |
+| 5 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 290–333 | 290–333 | 1.061 |
+| 6 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 420–468 | 420–468 | 239 |
+| 7 | `src-tauri/src/journal.rs` | dòng 222–250 | 222–250 | 78 |
+| 8 | `src-tauri/src/journal/worker.rs` | dòng 65–166 | 65–166 | 745 |
 
 ## Mục tiêu
 
