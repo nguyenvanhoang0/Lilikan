@@ -42,7 +42,7 @@ Cảnh «Lời hẹn ở bến» ghi 4:00 đến 4:40, cảnh kế bắt đầu 
 | 4c | Mở lại ô quy ước đã nhập «2 canh giờ»; đổi sang lịch khác | hiện lại đúng «2 canh giờ»; giữ độ dài, hiện thêm «khoảng … theo lịch này» |
 | 5 | Cuối chỉ ghi tới «ngày 278», cảnh kế «ngày 280»; cảnh kế «ngày 278» | gắn «khoảng 1 ngày sau»; không gắn |
 | 6 | Cảnh kế sớm hơn (hồi tưởng); cảnh kế là chỗ **quay về** sau hồi tưởng (P-G39 ca 10c); trùng giờ; cảnh ở dòng thời gian khác | không gắn |
-| 7 | Giữa hai cảnh có Chương chưa chia cảnh | không gắn: Lilikan không biết Chương đó kể lúc nào |
+| 7 | Giữa hai cảnh có Chương chưa chia cảnh | không gắn: Lilikan không biết Chương đó kể lúc nào. Chương chỉ có phần tiếp của cảnh trước ([P-K46](P-K46-canh-keo-sang-chuong-sau.md)) thì bỏ qua, vẫn gắn |
 | 8 | Đánh dấu bằng tay giữa hai cảnh, kể cả hai cảnh chưa có giờ nào | nhãn «Nhảy thời gian», có ô ghi thêm chữ tùy ý («ba mùa lũ sau»); có Hoàn tác |
 | 9 | «Bỏ nhãn này» ở chỗ tự gắn | không hiện nữa ở đúng chỗ đó, kể cả khi giờ đổi; ⋯ có «Để Lilikan tự xét» |
 | 10 | Đã đánh dấu tay, rồi chen một cảnh vào giữa; dời cảnh; cất một trong hai cảnh | dấu gắn với cặp cảnh: không còn liền nhau thì ẩn, liền lại thì hiện |

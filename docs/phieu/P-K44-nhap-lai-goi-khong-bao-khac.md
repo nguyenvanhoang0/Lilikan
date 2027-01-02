@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-02 03:33 (UTC+07:00)
 - **Ảnh hưởng đến** Nhập gói.
-- **Bản sửa của** Không có. Câu hỏi của người làm ở [#1914](https://github.com/nguyenvanhoang0/Lilikan/pull/1914) (câu 4) và [#1903](https://github.com/nguyenvanhoang0/Lilikan/pull/1903) (câu 2). TL sửa 1/1 theo mô phỏng [#1950](https://github.com/nguyenvanhoang0/Lilikan/pull/1950). TL sửa 1/1 theo mô phỏng [#1956](https://github.com/nguyenvanhoang0/Lilikan/pull/1956). TL sửa 2/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0430.md). TL sửa 31/12 theo mô phỏng [#1956](https://github.com/nguyenvanhoang0/Lilikan/pull/1956).
+- **Bản sửa của** Không có. Câu hỏi của người làm ở [#1914](https://github.com/nguyenvanhoang0/Lilikan/pull/1914) (câu 4) và [#1903](https://github.com/nguyenvanhoang0/Lilikan/pull/1903) (câu 2). TL sửa 1/1 theo mô phỏng [#1950](https://github.com/nguyenvanhoang0/Lilikan/pull/1950). TL sửa 1/1 theo mô phỏng [#1956](https://github.com/nguyenvanhoang0/Lilikan/pull/1956). TL sửa 2/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0430.md). TL sửa 31/12 theo mô phỏng [#1956](https://github.com/nguyenvanhoang0/Lilikan/pull/1956). TL sửa 2/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0630.md).
 
 - **Làn** A · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1956 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A86](P-A86-lay-ban-goi-mang-neo-theo.md), [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md); **Mở khóa** —
@@ -37,6 +37,7 @@ Hai máy có cùng Chương 12, cùng chữ, cùng tên đã nối. Nhập gói 
 | 1 | Ca ở Mục tiêu: hai máy cùng chữ, cùng chỗ nối, cùng hồ sơ, nhưng neo khác số lần gắn (`current_binding_no`), khác giờ gắn hay khác mã mốc; gồm tên đã nối ở Wiki và cảnh ở Timeline | — | «giống nhau»; nay báo `field_conflict` |
 | 2 | Cùng chữ nhưng một tên nối hồ sơ khác | — | là khác, hỏi, và **Nhận được** qua đường mang neo của [P-A86](P-A86-lay-ban-goi-mang-neo-theo.md); nay Chương bị khóa «trường khác» nên không lấy được |
 | 2b | Cùng chữ, gói có thêm ba tên đã nối ở máy kia | — | nhận được; chữ không đổi, không thêm mốc lịch sử trùng |
+| 2c | Gói có đủ chỗ nối của máy và thêm ba tên; hai bên khác nhau ở cùng một chỗ | — | chọn sẵn «Nhận»; chọn sẵn «Giữ» ([P-G94](P-G94-nhap-goi-biet-ben-nao-moi-hon.md): chữ giống nhau thì không có hướng) |
 | 3 | Loại cảnh của Timeline (`tl_scene_type`) khi Truyện hay Thư viện chứa nó được **Lấy**, nhập lần hai | — | «đã có sẵn»; nay lần nào cũng ghi «đã lấy» |
 | 4 | Loại cảnh cùng mã mà khác tên hay màu, kể cả loại có sẵn | — | như nay: báo khác để tác giả chọn, không âm thầm đè tên đã đổi. Loại cảnh chỉ có khóa (phạm vi, mã), không có luật ba bậc |
 | 5 | Ngắt sau một lô rồi chạy tiếp; gói cũ trước phiếu này | giữa hai lô | biên nhận đúng như lượt chạy liền; nhập được |
@@ -53,6 +54,7 @@ Hai máy có cùng Chương 12, cùng chữ, cùng tên đã nối. Nhập gói 
 - `anchor_revision` khác số lần gắn nay ra `Match::New`: `CompareRows::compare` trả `Match::Same` khi tương đương, nếu không thì lượt ghi vỡ khóa ngoại.
 - `relation_evidence` và `Adoption` (ý đưa vào hồ sơ) ngoài phiếu này.
 - **Ca 3:** `already_stored` của P-G46 nay chỉ được gọi cho bản ghi độc lập, còn loại cảnh là bản ghi **con** của Truyện: cho nhánh con ở `apply/modules.rs` gọi cùng hàm, `true` thì ghi «đã có sẵn» và không nạp; không viết luật thứ hai.
+- **Ca 2, 2b:** hai bên cùng chữ thì không có mốc mới, nên neo của gói gắn vào mốc đang dùng ở máy; không dò lại neo của máy.
 - Giờ tạo, giờ sửa của ghi chú không thuộc phiếu này.
 - #1932 (P-G44), #1931 (P-G90) cũng sửa `import/`: lấy `main` sau khi hai PR đó gộp.
 
