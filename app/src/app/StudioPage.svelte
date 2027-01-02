@@ -1616,9 +1616,12 @@
   );
   // Hành trình viết tắt ở Thư viện thì không có tab để mở hộp.
   const canSetGoal = $derived(views.some(({ id }) => id === "journey"));
+  // Hộp của đúng Truyện đang viết; tab cùng loại của Truyện khác không nhận (phiếu P-U13).
   function openGoal() {
+    const story = writtenStory;
+    if (story === null) return;
     studioTabs?.showView("journey");
-    askForGoal();
+    askForGoal(story);
   }
   const docMenuItems = $derived<MenuItem[]>([
     {

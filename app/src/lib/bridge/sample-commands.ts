@@ -1641,6 +1641,10 @@ export function sampleCommands(
         const next = new Date(goalDays(goal, today).at(-1) ?? today);
         next.setUTCDate(next.getUTCDate() + 1);
         settleGoal(goal, today);
+        // Lõi không đổi số trước ngày đầu của đoạn đang áp.
+        const applied = goal.segments?.at(-1);
+        if (effective_day && applied && effective_day < applied.start_day)
+          fail("input.invalid");
         goal.waiting = {
           target,
           start_day: effective_day ?? next.toISOString().slice(0, 10),
@@ -1650,8 +1654,13 @@ export function sampleCommands(
     jourGoalPausedSet: ({ op_id, goal_id, today, paused }) =>
       once(op_id, () => {
         const goal = goalById(goal_id);
-        // Tiếp tục thì nhận chỉ tiêu đã tới ngày hẹn, như lõi.
-        if (!paused) goal.state = "active";
+        // Tiếp tục thì nhận chỉ tiêu đã tới ngày hẹn, như lõi; các ngày đã tạm dừng vẫn là tạm dừng.
+        if (!paused) {
+          const { waiting } = goal;
+          if (goal.state === "paused" && waiting && waiting.start_day < today)
+            goal.waiting = { ...waiting, start_day: today };
+          goal.state = "active";
+        }
         settleGoal(goal, today);
         goal.state = paused ? "paused" : "active";
         goal.segments?.push({ start_day: today, target: goal.target, paused });

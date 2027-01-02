@@ -452,3 +452,6 @@ export function nextPeriodStart(period: "day" | "week", today: string): string {
   const weekday = new Date(`${today}T00:00:00Z`).getUTCDay();
   return addDays(today, weekday === 0 ? 1 : 8 - weekday);
 }
+
+export const periodStart = (period: "day" | "week", today: string): string =>
+  period === "day" ? today : addDays(nextPeriodStart(period, today), -7);

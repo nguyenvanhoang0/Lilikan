@@ -24,7 +24,8 @@
     type SimpleMeasure,
     type SimplePeriod,
   } from "./goals";
-  import { nextPeriodStart } from "./journey";
+  import { applyText, firstApplyDay, type GoalDays } from "./goal-target";
+  import { localDay, nextPeriodStart } from "./journey";
   import {
     activeTimeText,
     dayLabel,
@@ -37,7 +38,10 @@
     // Mọi mục tiêu đọc được; hộp tự chọn mục tiêu của Truyện.
     goals: readonly JourneyGoal[];
     story_id: string;
+    story_title: string;
     today: string;
+    // Kỳ đang chạy của mục tiêu, để nói trước kết quả khi đổi ngay trong kỳ.
+    days?: GoalDays;
     // Số tiếng mỗi ngày điền sẵn khi chưa có mục tiêu.
     suggested: number;
     readonly?: boolean;
@@ -58,7 +62,9 @@
   let {
     goals,
     story_id,
+    story_title,
     today,
+    days = [],
     suggested,
     readonly = false,
     initial,
@@ -86,6 +92,14 @@
   let period = $state<SimplePeriod>(
     untrack(() => initial?.period ?? START.period),
   );
+  // Đặt trong chính hôm nay thì thường là sửa số vừa gõ nhầm (MD-425). Đang có lần hẹn thì ô số là số đã hẹn cho kỳ sau.
+  const START_NOW = untrack(
+    () =>
+      goal !== undefined &&
+      !scheduled &&
+      localDay(goal.created_utc_ms) === today,
+  );
+  let now = $state(untrack(() => initial?.now ?? START_NOW));
   const same = $derived(
     goal !== undefined &&
       measure === goal.measure &&
@@ -112,6 +126,7 @@
     dirty: () =>
       measure !== START.measure ||
       period !== START.period ||
+      update !== null ||
       retyped(value, current),
     discard: () => (open = false),
   });
@@ -136,6 +151,38 @@
     const target = parseTarget(value);
     return period === "week" && !same && target !== null
       ? firstWeekText(measure, target, today)
+      : null;
+  });
+
+  // Điều «Lưu» sẽ đổi ở mục tiêu đang có; `null` khi không đổi gì.
+  const update = $derived.by(
+    (): Extract<GoalChange, { kind: "update" }> | null => {
+      const target = parseTarget(value);
+      if (!goal || !same || target === null) return null;
+      // Đúng số đang áp mà còn lần hẹn thì chỉ là bỏ lần hẹn.
+      const keeps = target === goal.target;
+      if (now ? keeps && !scheduled : target === saved) return null;
+      if (!now || keeps)
+        return {
+          kind: "update",
+          goal: scheduleTarget(goal, target, nextPeriodStart(period, today)),
+          applied_day: null,
+        };
+      return {
+        kind: "update",
+        // Đang tạm dừng thì số mới chờ tới lúc tiếp tục.
+        goal:
+          goal.state === "paused"
+            ? scheduleTarget(goal, target, today)
+            : { ...goal, target, scheduled: null },
+        applied_day: firstApplyDay(period, days, today),
+      };
+    },
+  );
+  const applied = $derived.by(() => {
+    const target = parseTarget(value);
+    return update && goal && target !== null
+      ? applyText(goal, target, now, days, today)
       : null;
   });
 
@@ -179,15 +226,12 @@
         target,
         scheduled: null,
         pinned: goal?.pinned ?? true,
+        created_utc_ms: Date.now(),
       };
       change = goal
         ? { kind: "replace", goal: created, previous: goal }
         : { kind: "create", goal: created };
-    } else if (target !== (scheduled?.target ?? goal.target))
-      change = {
-        kind: "update",
-        goal: scheduleTarget(goal, target, nextPeriodStart(period, today)),
-      };
+    } else change = update;
     open = false;
   }
 
@@ -213,13 +257,14 @@
   }
 
   function closed(): void {
-    onclosed(change, { text: value, measure, period }, resending);
+    onclosed(change, { text: value, measure, period, now }, resending);
     if (toList) onlist?.();
   }
 </script>
 
 <div use:dialogClosed={closed}>
   <Dialog bind:open title={t("journey.goal.title")} size="medium">
+    <p class="story">{story_title || t("library.story.untitled")}</p>
     <p>{t("journey.goal.crumb")}</p>
     {#if daily.length > 1 && !onlist}
       <p>{t("journey.goal.many", { count: daily.length })}</p>
@@ -277,12 +322,29 @@
           }}
         />
       </div>
+      {#if goal && same}
+        <fieldset class="choices" disabled={readonly || !!retry}>
+          <div class="apply">
+            <span aria-hidden="true">{t("journey.goal.apply")}</span>
+            <SegmentedControl
+              label={t("journey.goal.apply")}
+              options={[
+                { value: "now", label: t("journey.goal.this.day") },
+                {
+                  value: "next",
+                  label: t(`journey.goal.apply_from.${period}`),
+                },
+              ]}
+              value={now ? "now" : "next"}
+              onchange={(next: "now" | "next") => (now = next === "now")}
+            />
+          </div>
+        </fieldset>
+        {#if applied}<p role="status">{applied}</p>{/if}
+      {/if}
       {#if firstWeek}<p role="status">{firstWeek}</p>{/if}
-      <p>
-        {measure === "minutes"
-          ? activeTimeText()
-          : t("journey.goal.typed_only")}
-      </p>
+      {#if measure === "minutes"}<p>{activeTimeText()}</p>{/if}
+      <p>{t("journey.goal.typed_only")}</p>
       <p>{t(onlist ? "journey.goal.note" : "journey.goal.live_note")}</p>
       {#if goal && !same}
         <p role="status">
@@ -326,6 +388,21 @@
     color: var(--color-text-muted);
     font-size: var(--font-size-label);
     line-height: var(--line-height-label);
+  }
+
+  .story {
+    color: var(--color-text);
+    font-size: var(--font-size-body);
+    overflow-wrap: anywhere;
+  }
+
+  .apply {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
   }
 
   .choices {

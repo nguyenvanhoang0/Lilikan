@@ -185,7 +185,7 @@
     } catch {
       failed = true;
       // Như khi đọc mục tiêu lỗi: hộp không tự bật ở lượt đọc sau.
-      goalAnswered();
+      goalAnswered(story as StoryId);
     }
   }
   // Thông báo sống ở vỏ ứng dụng, còn quyền Hoàn tác chỉ sống cùng trang này.
@@ -342,6 +342,7 @@
   <DailyGoal
     bind:this={goal}
     story={story as StoryId}
+    title={frame.story_title}
     ready={!!data && !failed}
     disabled={off || app.readOnly()}
     reason={off
