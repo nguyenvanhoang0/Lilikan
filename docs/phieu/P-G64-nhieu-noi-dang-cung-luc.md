@@ -9,17 +9,17 @@
 
 ## Mục lục đọc
 
-**10 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G64`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G64`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 330–370 | 330–370 | 105 |
+| 1 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 330–370 | 330–370 | 96 |
 | 2 | `crates/lilikan-core/src/modules/m09_pub/targets.rs` | dòng 60–125 | 60–125 | 247 |
-| 3 | `crates/lilikan-core/src/modules/m09_pub/snapshot.rs` | dòng 80–240 | 80–240 | 618 |
+| 3 | `crates/lilikan-core/src/modules/m09_pub/snapshot.rs` | dòng 80–240 | 80–240 | 655 |
 | 4 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 60–126 | 60–126 | 216 |
-| 5 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 179–272 | 179–272 | 261 |
+| 5 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 179–272 | 179–272 | 332 |
 | 6 | `crates/lilikan-core/src/modules/m09_pub/corrections.rs` | dòng 112–195 | 112–195 | 326 |
-| 7 | `crates/lilikan-core/src/modules/m09_pub/summary.rs` | dòng 112–123 | 112–123 | 48 |
+| 7 | `crates/lilikan-core/src/modules/m09_pub/summary.rs` | dòng 112–123 | 112–123 | 73 |
 | 8 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 73–105 | 73–105 | 132 |
 | 9 | `docs/phat-trien/sqlite/workspace/m09_pub/0001_khoi_tao.sql` | dòng 20–45 | 20–45 | 149 |
 | 10 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 46–80 | 46–80 | 83 |

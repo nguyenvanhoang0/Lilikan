@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `app/src/lib/ui/basic/Switch.svelte` | dòng 1–108 | 1–108 | 222 |
 | 2 | `app/src/lib/ui/basic/TextField.svelte` | dòng 60–127 | 60–127 | 109 |
-| 3 | `app/src/lib/shell/ViewStateNotice.svelte` | dòng 40–70 | 40–70 | 63 |
+| 3 | `app/src/lib/shell/ViewStateNotice.svelte` | dòng 40–70 | 40–70 | 59 |
 | 4 | `app/src/lib/features/settings-writing/colors.ts` | dòng 1–11 | 1–11 | 49 |
 | 5 | `app/src/lib/features/settings-writing/ItemDialog.svelte` | dòng 315–345 | 315–345 | 65 |
 | 6 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 1–20 | 1–20 | 178 |

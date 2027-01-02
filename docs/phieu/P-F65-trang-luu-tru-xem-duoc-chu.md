@@ -9,14 +9,14 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F65`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F65`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/archive/ArchiveRowItem.svelte` | dòng 1–70 | 1–70 | 195 |
-| 2 | `app/src/lib/features/archive/VaultArchive.svelte` | dòng 1–120 | 1–120 | 597 |
-| 3 | `app/src/lib/features/archive/vault-rows.ts` | dòng 1–80 | 1–80 | 338 |
-| 4 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 400–430 | 400–430 | 97 |
+| 1 | `app/src/lib/features/archive/ArchiveRowItem.svelte` | dòng 1–70 | 1–70 | 220 |
+| 2 | `app/src/lib/features/archive/VaultArchive.svelte` | dòng 1–120 | 1–120 | 560 |
+| 3 | `app/src/lib/features/archive/vault-rows.ts` | dòng 1–80 | 1–80 | 376 |
+| 4 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 400–430 | 400–430 | 106 |
 | 5 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 1–89 | 1–89 | 889 |
 
 ## Mục tiêu

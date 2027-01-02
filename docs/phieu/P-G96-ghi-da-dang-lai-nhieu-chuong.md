@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m09_pub/batch.rs` | dòng 59–160 | 59–160 | 310 |
-| 2 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 179–272 | 179–272 | 261 |
+| 1 | `crates/lilikan-core/src/modules/m09_pub/batch.rs` | dòng 59–160 | 59–160 | 298 |
+| 2 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 179–272 | 179–272 | 332 |
 
 ## Mục tiêu
 

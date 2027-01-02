@@ -13,11 +13,11 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/router.ts` | dòng 1–111 | 1–111 | 748 |
+| 1 | `app/src/app/router.ts` | dòng 1–111 | 1–111 | 770 |
 | 2 | `app/src/app/StudioPage.svelte` | dòng 297–351 | 297–351 | 370 |
 | 3 | `app/src/app/StudioPage.svelte` | dòng 590–635 | 590–635 | 242 |
-| 4 | `app/src/app/App.svelte` | dòng 850–866 | 850–866 | 95 |
-| 5 | `app/src/app/App.svelte` | dòng 940–985 | 940–985 | 205 |
+| 4 | `app/src/app/App.svelte` | dòng 850–866 | 850–866 | 80 |
+| 5 | `app/src/app/App.svelte` | dòng 940–985 | 940–985 | 221 |
 
 ## Mục tiêu
 

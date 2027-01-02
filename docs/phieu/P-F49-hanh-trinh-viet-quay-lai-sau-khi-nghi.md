@@ -19,7 +19,7 @@
 | 4 | `app/src/lib/features/journey/journal.ts` | dòng 1–148 | 1–148 | 536 |
 | 5 | `app/src/lib/features/journey/vi.json` | dòng 1–134 | 1–134 | 1.001 |
 | 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 300–311 | 300–311 | 270 |
-| 7 | `app/src/app/LiveResumeCard.svelte` | dòng 50–112 | 50–112 | 269 |
+| 7 | `app/src/app/LiveResumeCard.svelte` | dòng 50–112 | 50–112 | 266 |
 
 ## Mục tiêu
 
