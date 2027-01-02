@@ -109,9 +109,12 @@ Hồ sơ Hạnh ghi «Đồ mang theo: con dao, đèn bão». Ở Chương 3 th�
 - **Đổi kỳ vọng:** chỉ `every_gap_carries_the_value_of_the_profile` (P-G14: trường nhiều điều nay có `base` cả ở chỗ có bản ghi). Bộ thử P-M47 không ca nào phải đổi. Ở `kiem_hop_dong.py` đổi `moc_state_at`.
 - **Ngoài Phạm vi sửa:** `docs/phat-trien/sqlite/du_lieu_mau/moc_nhieu_canh.sql` (mới): mẫu cũ chỉ có một đơn vị kể, không dựng được bản giả có Chương nhiều cảnh.
 - **Kiểm:** bộ kiểm đầy đủ ở `AGENTS.md` đạt, trừ 3 ca chỉ mục chỉ đọc của N5 (`rebuild_faults`) đỏ vì máy chạy bằng root; chạy lại bằng người dùng thường thì xanh.
-- **Tiêu hao:** không đo được % hạn mức; 1 phiên.
+- **Tiêu hao:** không đo được % hạn mức; 2 phiên.
 
-**Câu hỏi cho TL** (đã chọn cách hẹp nhất):
+**Quyết định TL 2/1, hai câu hỏi vòng đầu** (phiên 2, lấy `main` có ca 12c):
 
-1. Ca 4 khi đã có bản ghi khác bắt đầu đúng ở Chương đó: phiếu không nói. Đã làm như «Ghi từ Chương này»: điều mới thay nó, nó được đánh dấu gỡ (không phải «tác giả gỡ»), xem trước nêu ở `replaced`, một Hoàn tác trả lại. Để nguyên thì Chương đó thành «Cần đối chiếu».
-2. Ca 12 với bản ghi «từ Chương 12, chưa rõ đến đâu» mà Chương 12 có từ hai cảnh: P-M47 chỉ chắc ở đơn vị đầu, nên tra tại Chương 12 nay ra «Chưa xác định» (trước là có giá trị). Giữ đúng luật; muốn chắc hết Chương đầu thì phải đổi Bất biến 3 của P-M47.
+1. Ca 4 khi đã có bản ghi cùng mốc đầu: giữ cách đã làm.
+2. Ca 12c đã sửa ở một chỗ, `coverage_at`, nên tra tại mốc, lưới, tìm theo khoảng, Lịch sử, xem trước, chặn ghi trùng và `relations_at` cùng một luật. Ca thử: năm ca cuối `reach_cases.rs`, `relations_at::an_open_end_lasts_through_the_chapter_it_starts_in`, ba ca ở bản giả `moc.v1`. Dấu «chưa rõ đến đâu» đọc ở biên cuối `unknown` của bản ghi trong `fact_history`, như trước phiếu này; `state_at` không thêm trường.
+   Ghi tiếp ở giữa Chương đó vẫn theo P-G71 ca 11: điều để ngỏ hết ở đầu chắc chắn kế tiếp.
+
+**Câu hỏi cho TL:** không còn.

@@ -2,6 +2,7 @@
 //! điều có biên ở Lưu trữ. Ch 2 có hai cảnh, đóng vai Chương 12 của Bảng ca.
 use super::neighbour_cases::fails;
 use super::*;
+use crate::contracts::facts::v1::{FactsProvider, QueryMode, StatesQueryRequest};
 
 const LETTER: &str = r#""lá thư""#;
 const SWORD: &str = r#""kiếm gỗ""#;
@@ -158,16 +159,161 @@ fn recording_from_a_chapter_still_starts_at_its_first_scene() {
     })
 }
 
-// Nghiệm thu P-G79: 12, ca kề. Luật «cuối chưa rõ chỉ chắc ở đơn vị đầu» (P-M47 Bất biến 3) giữ nguyên, nên
-// tra hết một Chương nhiều cảnh thì đã qua chỗ chắc chắn.
+impl Fixture {
+    /// Ch 2 có ba cảnh. Trả cảnh thứ ba.
+    fn with_third_scene(&mut self, tx: &Transaction) -> Bound {
+        let scene = Uuid::new_v4();
+        let owner = readable_story(tx, self.context, None).unwrap();
+        create_object(tx, scene, "tl_scene", Some(Uuid::from_bytes(owner)), 1).unwrap();
+        self.third = Some(scene);
+        Scene(scene)
+    }
+}
+
+const UNSURE: Status = Status::Undetermined("uncertain_boundary");
+
+// Nghiệm thu P-G79: 12c. Tra tại mốc, lưới, tìm theo khoảng và Lịch sử cùng một luật.
 #[test]
-fn an_open_end_is_only_certain_at_its_first_scene() {
+fn an_open_end_is_certain_through_the_chapter_it_starts_in() {
+    check(|tx, f| {
+        let third = f.with_third_scene(tx);
+        let x = f.facts(tx);
+        let id = x.seed(CUT, f.c(2), Unknown);
+        for unit in [f.c(2), f.s(1), f.s(2), third] {
+            assert_eq!(x.at(unit), val(CUT), "{unit:?}");
+        }
+        assert_eq!(x.at(f.c(1)), Status::Empty);
+        for n in [3, 5] {
+            assert_eq!(x.at(f.c(n)), UNSURE, "chapter {n}");
+        }
+        let after = x.state_at(f.c(2), Phase::After).unwrap();
+        assert_eq!(after.status, UNSURE);
+
+        // «Chưa rõ đến đâu» đọc ở biên cuối của chính bản ghi làm căn cứ.
+        let read = f.published(tx, "nghe", f.chapter(2));
+        assert_eq!(
+            (read.value, read.fact_ids),
+            ("cụt hai ngón".into(), vec![id])
+        );
+        let listed = history(tx, f, f, f.context, f.profile, Some("nghe"), false).unwrap();
+        assert_eq!((listed[0].fact_id, listed[0].end), (id, Unknown));
+
+        let request = GridRequest {
+            context_id: f.context,
+            profile_ids: &[f.profile],
+            attribute_code: "nghe",
+            from: f.chapter(1),
+            to: f.chapter(5),
+        };
+        let grid = read_grid(tx, f, f, request).unwrap();
+        let bands = grid.rows[0].bands.iter();
+        let bands: Vec<_> = bands
+            .map(|b| (b.from, b.to, &b.reading.state.status))
+            .collect();
+        let (here, later) = (val(CUT), UNSURE);
+        assert_eq!(
+            bands,
+            [(1, 1, &Status::Empty), (2, 4, &here), (5, 7, &later)]
+        );
+
+        let query = StatesQueryRequest {
+            context_id: f.context,
+            attribute_code: "nghe".into(),
+            value: None,
+            from_chapter_id: Some(f.chapter(1)),
+            from_scene_id: None,
+            to_chapter_id: Some(f.chapter(5)),
+            to_scene_id: None,
+            mode: QueryMode::Sometime,
+        };
+        let found = f.moc().states_query(tx, query).unwrap();
+        let hits = found.hits.iter().map(|h| (h.from_index, h.to_index));
+        assert_eq!(hits.collect::<Vec<_>>(), [(2, 4)]);
+        assert_eq!(found.unresolved, [f.profile]);
+    })
+}
+
+// Nghiệm thu P-G79: 12c. Biên đầu theo cảnh thì chỉ chắc ở cảnh đó (P-M47 Bất biến 3).
+#[test]
+fn an_open_end_from_a_scene_is_certain_there_only() {
+    check(|tx, f| {
+        let x = f.facts(tx);
+        let first = x.seed(CUT, f.s(1), Unknown);
+        assert_eq!(x.at(f.s(1)), val(CUT));
+        for unit in [f.s(2), f.c(2), f.c(3)] {
+            assert_eq!(x.at(unit), UNSURE, "{unit:?}");
+        }
+        x.remove_fact(first, 6).unwrap();
+        x.seed(CUT, f.s(2), Unknown);
+        assert_eq!(x.at(f.s(1)), Status::Empty);
+        assert_eq!(x.at(f.c(2)), val(CUT));
+        assert_eq!(x.at(f.c(3)), UNSURE);
+    })
+}
+
+// Nghiệm thu P-G79: 12c, ca kề. Chương của biên đầu đã cất: chỗ chắc chắn vẫn chỉ là đơn vị kế tiếp.
+#[test]
+fn an_open_end_from_an_archived_chapter_is_certain_at_the_next_unit() {
+    check(|tx, f| {
+        let x = f.facts(tx);
+        let id = x.seed(CUT, f.c(1), Unknown);
+        recheck_cases::chapter_state(tx, f, 1, "archived");
+        let reading = x.read_at(f.s(1), Phase::During).unwrap();
+        assert_eq!(reading.state.status, val(CUT));
+        assert_eq!(reading.uncertain_fact_ids, [id]);
+        assert_eq!(x.at(f.c(2)), UNSURE);
+    })
+}
+
+// Nghiệm thu P-G79: 12c, ca kề. Ghi tiếp ở giữa Chương đó: điều để ngỏ vẫn hết ở đầu chắc chắn kế tiếp
+// (P-G71 ca 11), không chạy đè lên bản ghi đứng giữa.
+#[test]
+fn recording_inside_the_chapter_still_ends_the_open_one() {
+    check(|tx, f| {
+        let third = f.with_third_scene(tx);
+        let x = f.facts(tx);
+        let open = x.seed(CUT, f.c(2), Unknown);
+        let between = x.seed(WHOLE, f.s(2), third);
+        let change = x.mark(BARE, third);
+        assert_eq!(change.rows[0].fact_id, open);
+        assert_eq!(change.rows[0].after.end, f.s(2));
+        let read = [f.s(1), f.s(2), third].map(|unit| x.at(unit));
+        assert_eq!(read, [CUT, WHOLE, BARE].map(val));
+
+        x.undo_record(&change, 7).unwrap();
+        x.remove_fact(between, 7).unwrap();
+        let change = x.mark(BARE, third);
+        assert_eq!(change.rows[0].after.end, third);
+        let read = [f.s(1), f.s(2), third].map(|unit| x.at(unit));
+        assert_eq!(read, [CUT, CUT, BARE].map(val));
+    })
+}
+
+// Nghiệm thu P-G79: 12c, ca kề. Hai điều cùng chắc ở cảnh hai: tra, Lịch sử và xem trước cùng nêu.
+#[test]
+fn values_meeting_inside_the_chapter_are_reported_everywhere() {
     check(|tx, f| {
         let x = f.facts(tx);
         x.seed(CUT, f.c(2), Unknown);
-        let unsure = Status::Undetermined("uncertain_boundary");
+        let other = x.seed(BARE, f.s(2), Ongoing);
         assert_eq!(x.at(f.s(1)), val(CUT));
-        assert_eq!(x.at(f.c(2)), unsure);
-        assert_eq!(x.at(f.c(3)), unsure);
+        assert_eq!(x.at(f.c(2)), Status::Conflict);
+        let listed = history(tx, f, f, f.context, f.profile, Some("nghe"), false).unwrap();
+        assert!(listed.iter().all(|item| item.conflicting));
+        let edit = FactEdit {
+            value: WHOLE.into(),
+            ..x.start_edit(other, BARE, f.s(2), f.s(2), false)
+        };
+        let preview = x.preview_update(&edit).unwrap();
+        assert_eq!(preview.overlapped.len(), 1);
+    });
+    check(|tx, f| {
+        f.set_many(tx, true);
+        let x = f.health(tx);
+        let sword = x.seed(SWORD, f.c(2), Unknown);
+        let error = x.record_from(OpId::new(), SWORD, f.s(2), 6).unwrap_err();
+        assert_eq!(error.code, "conflict.state");
+        assert_eq!(error.detail, Some(sword.to_string()));
+        x.record_from(OpId::new(), SWORD, f.c(3), 6).unwrap();
     })
 }

@@ -463,6 +463,31 @@ fn a_chapter_is_read_to_its_last_scene() {
     }
 }
 
+// Nghiệm thu P-G79: 12c với quan hệ, cả khoảng tồn tại lẫn giá trị. Biên đầu theo Chương thì chắc ở mọi cảnh
+// của Chương đó, theo cảnh thì chỉ ở cảnh đó.
+#[test]
+fn an_open_end_lasts_through_the_chapter_it_starts_in() {
+    let f = Case::new();
+    let unsure = "uncertain_boundary";
+    let id = f.edge("đang giữ", CHA, THU, &[(f.e(12), Edge::Unknown)]);
+    let existence = |unit| f.holders(unit).first().map(|r| r.status);
+    for unit in [f.u(12), f.us(12, 1), f.us(12, 2)] {
+        assert_eq!(existence(unit), Some(RelationStatus::InEffect), "{unit:?}");
+    }
+    assert_eq!(existence(f.u(11)), None);
+    let undetermined = Some(RelationStatus::Undetermined(unsure));
+    assert_eq!(existence(f.u(13)), undetermined);
+    f.spans(id, &[(f.es(12, 1), Edge::Unknown)]);
+    assert_eq!(existence(f.us(12, 1)), Some(RelationStatus::InEffect));
+    assert_eq!(existence(f.u(12)), undetermined);
+
+    f.spans(id, &[]);
+    f.between(id, f.u(12), Unknown, COAT).unwrap();
+    f.held(f.u(12), CHA, Some(COAT));
+    f.held(f.us(12, 2), CHA, Some(COAT));
+    assert_eq!(f.holders(f.u(13))[0].value, Status::Undetermined(unsure));
+}
+
 // Nghiệm thu P-M68: 3
 #[test]
 fn chapter_end_covers_every_scene() {

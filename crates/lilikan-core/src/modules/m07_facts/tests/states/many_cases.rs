@@ -59,7 +59,7 @@ impl Fixture {
         };
         moc::FactsProvider::state_at(&self.moc(), tx, request).unwrap()
     }
-    fn moc(&self) -> FactsReader<'_, Self, Self> {
+    pub(super) fn moc(&self) -> FactsReader<'_, Self, Self> {
         FactsReader {
             timeline: self,
             wiki: self,

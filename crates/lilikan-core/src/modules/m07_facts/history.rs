@@ -17,7 +17,7 @@ pub struct HistoryItem {
     /// Giờ gỡ. Trống là bản ghi đang dùng.
     pub removed_utc_ms: Option<UtcMs>,
     /// Khoảng thật sự phủ, như tra tại mốc: biên ở Lưu trữ tính từ đơn vị kế tiếp.
-    covered: (Option<u64>, Option<u64>),
+    covered: Extent,
 }
 
 impl HistoryItem {
@@ -34,7 +34,7 @@ impl HistoryItem {
         self.removed_utc_ms.is_none()
             && !self.value.is_null()
             && matches!(
-                coverage_at((self.start, self.covered.0), (self.end, self.covered.1), i),
+                coverage_at((self.start, self.end), self.covered, i),
                 Coverage::Certain
             )
     }
@@ -48,7 +48,7 @@ fn mark_conflicts(group: &mut [HistoryItem], last_unit: Option<u64>) {
     let covered: BTreeMap<_, _> = group
         .iter()
         .filter(|item| item.only_here() && item.removed_utc_ms.is_none())
-        .filter_map(|item| item.covered.0.zip(item.covered.1))
+        .filter_map(|item| item.covered.start.zip(item.covered.end))
         .collect();
     let first_free = |mut i: u64| {
         while let Some((_, &end)) = covered.range(..=i).next_back().filter(|(_, end)| **end > i) {
@@ -58,9 +58,9 @@ fn mark_conflicts(group: &mut [HistoryItem], last_unit: Option<u64>) {
     };
     // Thứ tự trình bày để đầu ở Lưu trữ xuống cuối, nên ở đây xếp riêng theo khoảng thật sự phủ.
     let mut by_start: Vec<_> = (0..group.len()).collect();
-    by_start.sort_by_key(|&n| group[n].covered.0);
+    by_start.sort_by_key(|&n| group[n].covered.start);
     for (at, &n) in by_start.iter().enumerate() {
-        let Some(start) = group[n].covered.0 else {
+        let Some(start) = group[n].covered.start else {
             continue;
         };
         let here = group[n].only_here();
@@ -122,15 +122,15 @@ pub(super) fn ordered(view: &View, rows: Vec<Fact>) -> Vec<HistoryItem> {
     let mut items: Vec<_> = rows
         .into_iter()
         .map(|f| {
-            let (start_index, end_index) = view.live_span(f.start, f.end);
+            let live = view.live_span(f.start, f.end);
             HistoryItem {
                 fact_id: f.id,
                 attribute_code: f.attribute_code,
                 value: f.value,
                 start: f.start,
                 end: f.end,
-                start_index,
-                end_index,
+                start_index: live.start,
+                end_index: live.end,
                 conflicting: false,
                 removed_utc_ms: f.removed_utc_ms,
                 covered: view.span(f.start, f.end),

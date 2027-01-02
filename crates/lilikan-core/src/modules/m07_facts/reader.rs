@@ -234,8 +234,7 @@ impl Positions {
 }
 
 struct Placed {
-    start: Option<u64>,
-    end: Option<u64>,
+    extent: Extent,
     /// Đầu ở Chương, cảnh đang Lưu trữ nên đang tính từ đơn vị kế tiếp.
     moved_start: bool,
     fact: Fact,
@@ -243,7 +242,7 @@ struct Placed {
 
 impl Placed {
     fn new(fact: Fact, positions: &Positions, kept: &Kept) -> Self {
-        let (start, end) = span(
+        let extent = span(
             fact.start,
             fact.end,
             Some(kept),
@@ -251,8 +250,7 @@ impl Placed {
             |b| positions.last(b),
         );
         Self {
-            start,
-            end,
+            extent,
             moved_start: kept.spot(fact.start).is_some(),
             fact,
         }
@@ -260,21 +258,22 @@ impl Placed {
 
     // `last_unit` là đơn vị cuối của mạch kể; mốc tra có thể nằm ngay sau nó.
     fn coverage(&self, last_unit: Option<u64>, i: u64) -> Coverage {
-        if self.fact.nowhere(self.start) {
+        if self.fact.nowhere(self.extent.start) {
             return Coverage::Outside;
         }
-        let (start, end) = ((self.fact.start, self.start), (self.fact.end, self.end));
-        coverage_within(last_unit, start, end, i)
+        let bounds = (self.fact.start, self.fact.end);
+        coverage_within(last_unit, bounds, self.extent, i)
     }
 
     // Đầu còn trong mạch kể, để xếp thứ tự các điều.
     fn live_start(&self) -> Option<u64> {
-        self.start.filter(|_| !self.moved_start)
+        self.extent.start.filter(|_| !self.moved_start)
     }
 
-    // Cách phủ chỉ đổi tại đầu, ngay sau đầu (cuối chưa rõ chỉ chắc chắn ở đúng đơn vị đầu) và tại cuối.
+    // Cách phủ chỉ đổi tại đầu, ngay sau chỗ còn chắc chắn khi chưa rõ đến đâu, và tại cuối.
     fn turns(&self) -> impl Iterator<Item = u64> {
-        [self.start, self.start.map(|s| s + 1), self.end]
+        let Extent { start, end, sure } = self.extent;
+        [start, sure.map(|last| last + 1), end]
             .into_iter()
             .flatten()
     }
@@ -353,8 +352,9 @@ impl Track {
     fn emptied_by_author(&self, i: u64) -> bool {
         // Mốc trống nên khoảng nào không bắt đầu sau nó thì đã kết thúc trước nó.
         let ended_before = self.in_use.iter().any(|p| {
-            let covers_something = !p.start.zip(p.end).is_some_and(|(s, e)| s >= e);
-            !p.fact.only_here() && covers_something && p.start.is_none_or(|s| s <= i)
+            let Extent { start, end, .. } = p.extent;
+            let covers_something = !start.zip(end).is_some_and(|(s, e)| s >= e);
+            !p.fact.only_here() && covers_something && start.is_none_or(|s| s <= i)
         });
         let sure = |p: &Placed| matches!(p.coverage(self.last_unit, i), Coverage::Certain);
         ended_before && self.removed.iter().any(|p| !p.moved_start && sure(p))
@@ -405,7 +405,7 @@ fn runs(placed: &[Placed], first: u64, last: u64, many: bool) -> Vec<Run> {
         if many {
             let covered = placed
                 .iter()
-                .map(|p| (&p.fact, p.coverage(None, i), p.start));
+                .map(|p| (&p.fact, p.coverage(None, i), p.extent.start));
             StateAt::of_items(&items(covered))
         } else {
             StateAt::pick(placed.iter().map(|p| (&p.fact, p.coverage(None, i))))

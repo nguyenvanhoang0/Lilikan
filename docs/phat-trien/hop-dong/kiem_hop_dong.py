@@ -458,6 +458,8 @@ def _moc_ban_ghi(db, units, context_id, profile_id=None, attribute_code=None, go
         if _moc_tron_chuong(out[-1]) and out[-1]['start_index']:
             out[-1]['end_index'] = _moc_chi_so_cuoi(units, em, U(ec), None) + 1
         elif not _moc_tron_chuong(out[-1]):
+            # Chưa rõ đến đâu thì chắc chắn tới hết Chương của biên đầu, hoặc đúng cảnh của nó (P-G79 ca 12c).
+            out[-1]['chac_den'] = _moc_chi_so_cuoi(units, sm, U(sc), U(ss)) or cho.get(U(sc) or U(ss))
             out[-1] |= {'dau_cu': cho.get(U(sc) or U(ss)), 'cuoi_cu': cho.get(U(ec) or U(es))}
     return out
 
@@ -474,7 +476,7 @@ def _moc_tai(units, facts, i):
         ids.append(f['fact_id'])
         if (s is None and sm != 'unknown') or (e is None and em not in ('unknown', 'ongoing')):
             ly_do = ly_do or 'boundary_missing'
-        elif s is None or (em == 'unknown' and s != i):
+        elif s is None or (em == 'unknown' and i > f['chac_den']):
             ly_do = ly_do or 'uncertain_boundary'
         elif f['value'] is None:
             ly_do = ly_do or 'author_undecided'
@@ -510,7 +512,7 @@ def _moc_phu_chac(units, f, i):
     s, e, em = _moc_dau(f), _moc_cuoi(f), f['end']['mode']
     if s is None or s > i or i > units[-1]['index'] or (e and i >= e) or f['value'] is None:
         return False
-    return e is not None or em == 'ongoing' or (em == 'unknown' and s == i)
+    return e is not None or em == 'ongoing' or (em == 'unknown' and i <= f['chac_den'])
 
 
 def _moc_trong_do_go(dang_dung, da_go, units, i):
@@ -562,7 +564,7 @@ def moc_fact_history(db, context_id, profile_id, attribute_code):
             chac = [f for f in chac if f in tron] if tron else chac
             if any(not _moc_bang(f['value'], chac[0]['value']) for f in chac):
                 xung_dot.update(f['fact_id'] for f in chac)
-    return [{k: v for k, v in f.items() if k not in ('profile_id', 'dau_cu', 'cuoi_cu')} | {'conflicting': f['fact_id'] in xung_dot} for f in ds]
+    return [{k: v for k, v in f.items() if k not in ('profile_id', 'dau_cu', 'cuoi_cu', 'chac_den')} | {'conflicting': f['fact_id'] in xung_dot} for f in ds]
 
 
 def moc_states_query(db, context_id, attribute_code, value, from_chapter_id, from_scene_id, to_chapter_id, to_scene_id, mode):

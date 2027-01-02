@@ -32,6 +32,8 @@ struct Fixture {
     archived: bool,
     // Hồ sơ `old` chưa gộp vào `profile`.
     apart: bool,
+    // Cảnh thứ ba của Ch 2, khi bộ thử cần một chỗ nằm giữa Chương.
+    third: Option<Uuid>,
     extra: usize,
 }
 
@@ -220,6 +222,9 @@ impl TimelineProvider<Transaction<'_>> for Fixture {
                 if !self.deleted {
                     add(Some(self.scenes[1]))
                 }
+                if self.third.is_some() {
+                    add(self.third)
+                }
             } else {
                 add(None)
             }
@@ -347,6 +352,7 @@ fn story_fixture() -> (
             deleted: false,
             archived: false,
             apart: false,
+            third: None,
             extra: 0,
         };
         Ok(f)

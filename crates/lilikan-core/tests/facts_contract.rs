@@ -518,7 +518,7 @@ fn the_grid_matches_state_at_on_the_sample_vault() {
             tx.trace_v2(TraceEventCodes::empty(), None);
             (STATEMENTS.get(), found.unwrap())
         };
-        for code in ["hand", "carried"] {
+        for code in ["hand", "carried", "health"] {
             let (_, found) = ask(&[sau], code, chapter(0x504));
             assert_eq!(found.units.len(), 4);
             for unit in &found.units {

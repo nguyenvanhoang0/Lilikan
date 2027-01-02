@@ -221,6 +221,63 @@
       }
     },
     {
+      "phuong_thuc": "state_at",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000501",
+        "profile_id": "00000000-0000-0000-0000-000000000520",
+        "attribute_code": "health",
+        "chapter_id": "00000000-0000-0000-0000-000000000503",
+        "scene_id": null,
+        "phase": "during"
+      },
+      "ket_qua": {
+        "status": "value",
+        "value": "sốt",
+        "reason": null,
+        "fact_ids": [
+          "00000000-0000-0000-0000-000000000534"
+        ]
+      }
+    },
+    {
+      "phuong_thuc": "state_at",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000501",
+        "profile_id": "00000000-0000-0000-0000-000000000520",
+        "attribute_code": "health",
+        "chapter_id": "00000000-0000-0000-0000-000000000503",
+        "scene_id": null,
+        "phase": "after"
+      },
+      "ket_qua": {
+        "status": "undetermined",
+        "value": null,
+        "reason": "uncertain_boundary",
+        "fact_ids": [
+          "00000000-0000-0000-0000-000000000534"
+        ]
+      }
+    },
+    {
+      "phuong_thuc": "state_at",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000501",
+        "profile_id": "00000000-0000-0000-0000-000000000520",
+        "attribute_code": "health",
+        "chapter_id": "00000000-0000-0000-0000-000000000504",
+        "scene_id": null,
+        "phase": "during"
+      },
+      "ket_qua": {
+        "status": "undetermined",
+        "value": null,
+        "reason": "uncertain_boundary",
+        "fact_ids": [
+          "00000000-0000-0000-0000-000000000534"
+        ]
+      }
+    },
+    {
       "phuong_thuc": "fact_history",
       "tham_so": {
         "context_id": "00000000-0000-0000-0000-000000000011",

@@ -51,7 +51,14 @@ impl Facts<'_, '_> {
         self.record_from(OpId::new(), value, start, 5).unwrap()
     }
     // Sửa đầu của một bản ghi còn tiếp diễn.
-    fn start_edit(&self, id: Uuid, value: &str, from: Bound, to: Bound, along: bool) -> FactEdit {
+    pub(super) fn start_edit(
+        &self,
+        id: Uuid,
+        value: &str,
+        from: Bound,
+        to: Bound,
+        along: bool,
+    ) -> FactEdit {
         FactEdit {
             fact_id: id,
             seen: snap(value, from, Ongoing),

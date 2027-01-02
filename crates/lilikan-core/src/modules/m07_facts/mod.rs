@@ -152,6 +152,16 @@ fn only_here(start: Bound, end: Bound) -> bool {
     matches!((start, end), (Bound::Chapter(a), Bound::Chapter(b)) if a == b)
 }
 
+/// Khoảng nửa mở của một bản ghi, tính theo đơn vị kể. Trống là biên không có vị trí.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Extent {
+    start: Option<u64>,
+    end: Option<u64>,
+    /// Chưa rõ đến đâu thì chắc chắn tới hết đơn vị này: đơn vị cuối của Chương bắt đầu, hoặc đúng cảnh
+    /// bắt đầu.
+    sure: Option<u64>,
+}
+
 // Quy hai biên về khoảng nửa mở. `last` là đơn vị cuối của một Chương.
 // Biên ở Lưu trữ lấy chỗ trong `kept`, trừ bản ghi trọn một Chương: Chương cất thì nó không phủ đâu cả.
 fn span(
@@ -160,12 +170,22 @@ fn span(
     kept: Option<&Kept>,
     first: impl Fn(Bound) -> Option<u64>,
     last: impl Fn(Bound) -> Option<u64>,
-) -> (Option<u64>, Option<u64>) {
+) -> Extent {
+    let sure = last(start);
     if only_here(start, end) {
-        return (first(start), last(end).map(|i| i + 1));
+        return Extent {
+            start: first(start),
+            end: sure.map(|i| i + 1),
+            sure,
+        };
     }
     let at = |b| first(b).or_else(|| kept?.index(b));
-    (at(start), at(end))
+    let from = at(start);
+    Extent {
+        start: from,
+        end: at(end),
+        sure: sure.or(from),
+    }
 }
 
 impl View {
@@ -184,19 +204,14 @@ impl View {
     fn spot(&self, b: Bound) -> Option<Spot> {
         self.index(b).map(Spot::live).or_else(|| self.kept.spot(b))
     }
-    fn span(&self, start: Bound, end: Bound) -> (Option<u64>, Option<u64>) {
+    fn span(&self, start: Bound, end: Bound) -> Extent {
         self.span_with(start, end, Some(&self.kept))
     }
     /// Như [`Self::span`], biên ở Lưu trữ thì không có vị trí.
-    fn live_span(&self, start: Bound, end: Bound) -> (Option<u64>, Option<u64>) {
+    fn live_span(&self, start: Bound, end: Bound) -> Extent {
         self.span_with(start, end, None)
     }
-    fn span_with(
-        &self,
-        start: Bound,
-        end: Bound,
-        kept: Option<&Kept>,
-    ) -> (Option<u64>, Option<u64>) {
+    fn span_with(&self, start: Bound, end: Bound, kept: Option<&Kept>) -> Extent {
         span(start, end, kept, |b| self.index(b), |b| self.last_index(b))
     }
     // Chương tính tới đơn vị cuối của nó; cảnh là chính nó.
@@ -251,11 +266,11 @@ enum Coverage {
 
 impl Fact {
     fn coverage(&self, v: &View, i: u64) -> Coverage {
-        let (start, end) = v.span(self.start, self.end);
-        if self.nowhere(start) {
+        let extent = v.span(self.start, self.end);
+        if self.nowhere(extent.start) {
             return Coverage::Outside;
         }
-        coverage_within(v.last_unit(), (self.start, start), (self.end, end), i)
+        coverage_within(v.last_unit(), (self.start, self.end), extent, i)
     }
     fn only_here(&self) -> bool {
         only_here(self.start, self.end)
@@ -271,24 +286,21 @@ impl Fact {
 // không thể phủ. Thời gian thế giới không theo mạch kể nên vẫn chưa xác định.
 fn coverage_within(
     last_unit: Option<u64>,
-    start: (Bound, Option<u64>),
-    end: (Bound, Option<u64>),
+    bounds: (Bound, Bound),
+    extent: Extent,
     i: u64,
 ) -> Coverage {
-    if matches!(end.0, Bound::Chapter(_) | Bound::Scene(_))
+    if matches!(bounds.1, Bound::Chapter(_) | Bound::Scene(_))
         && last_unit.is_some_and(|last| i > last)
     {
         return Coverage::Outside;
     }
-    coverage_at(start, end, i)
+    coverage_at(bounds, extent, i)
 }
 
 // Hai đường đọc dùng chung quy tắc phủ sau khi quy biên về vị trí.
-fn coverage_at(
-    (start_mode, start): (Bound, Option<u64>),
-    (end_mode, end): (Bound, Option<u64>),
-    i: u64,
-) -> Coverage {
+fn coverage_at((start_mode, end_mode): (Bound, Bound), extent: Extent, i: u64) -> Coverage {
+    let Extent { start, end, sure } = extent;
     if start.is_some_and(|s| s > i) || end.is_some_and(|e| i >= e) {
         return Coverage::Outside;
     }
@@ -302,7 +314,7 @@ fn coverage_at(
     if start_mode == Bound::World || end_mode == Bound::World {
         return Coverage::Possible("world_time");
     }
-    if start.is_none() || (end_mode == Bound::Unknown && start != Some(i)) {
+    if start.is_none() || (end_mode == Bound::Unknown && sure.is_none_or(|sure| i > sure)) {
         return Coverage::Possible("uncertain_boundary");
     }
     Coverage::Certain

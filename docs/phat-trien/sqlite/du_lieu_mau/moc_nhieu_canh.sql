@@ -1,7 +1,8 @@
 -- Dữ liệu mẫu của moc.v1 và hai hàm theo lô của wiki.v1 (P-G79). Nạp sau workspace.sql và wiki_truong.sql.
 -- Để riêng, ở một Truyện khác, vì workspace.sql chỉ có một đơn vị kể và nhiều bản giả đã so đúng số đó.
 -- Truyện 500 có ba Chương 502, 503, 504; Chương 503 có hai cảnh 50a, 50b. Hồ sơ 520 là Ông Sáu:
--- «đủ ngón» tới hết cảnh 50a, «cụt hai ngón» từ cảnh 50b; trường nhiều điều `carried` có giá trị chung.
+-- «đủ ngón» tới hết cảnh 50a, «cụt hai ngón» từ cảnh 50b; trường nhiều điều `carried` có giá trị chung;
+-- «sốt» từ Chương 503, chưa rõ đến đâu.
 
 BEGIN;
 
@@ -66,6 +67,8 @@ INSERT INTO moc_fact_states (fact_id, context_id, profile_id, profile_kind, attr
  (X'00000000000000000000000000000532', X'00000000000000000000000000000501', X'00000000000000000000000000000520', 'wiki_profile', 'hand', '"cụt hai ngón"',
   'scene', NULL, X'0000000000000000000000000000050B', 'ongoing', NULL, 'author', 3),
  (X'00000000000000000000000000000533', X'00000000000000000000000000000501', X'00000000000000000000000000000520', 'wiki_profile', 'carried', '"lá thư"',
-  'chapter', X'00000000000000000000000000000504', NULL, 'ongoing', NULL, 'author', 3);
+  'chapter', X'00000000000000000000000000000504', NULL, 'ongoing', NULL, 'author', 3),
+ (X'00000000000000000000000000000534', X'00000000000000000000000000000501', X'00000000000000000000000000000520', 'wiki_profile', 'health', '"sốt"',
+  'chapter', X'00000000000000000000000000000503', NULL, 'unknown', NULL, 'author', 3);
 
 COMMIT;

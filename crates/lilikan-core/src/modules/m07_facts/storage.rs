@@ -465,10 +465,10 @@ impl Chain<'_, '_> {
                 continue;
             }
             match fact.coverage(v, i) {
-                Coverage::Certain => ends.push((fact, start)),
-                Coverage::Possible("uncertain_boundary") => {
+                Coverage::Certain if fact.end != Bound::Unknown => ends.push((fact, start)),
+                Coverage::Certain | Coverage::Possible("uncertain_boundary") => {
                     // Đầu chưa rõ mà hết ở ngay đầu mạch kể thì không còn phủ đơn vị nào.
-                    let covers = |end| own.is_some() || v.span(fact.start, end).1 > first_unit;
+                    let covers = |end| own.is_some() || v.span(fact.start, end).end > first_unit;
                     let next = self.next_start(facts, own);
                     let end = next.filter(|b| v.spot(*b) < at && covers(*b));
                     let end = end.unwrap_or(start);
@@ -553,13 +553,13 @@ pub(super) struct CertainUnits {
 
 impl CertainUnits {
     pub(super) fn of(v: &View, start: Bound, end: Bound) -> Option<Self> {
-        let (first, after) = v.span(start, end);
-        let first = first?;
+        let extent = v.span(start, end);
+        let first = extent.start?;
         let past = v.last_unit()? + 1;
         let after = match end {
             Bound::Ongoing => past,
-            Bound::Unknown => first + 1,
-            _ => after?,
+            Bound::Unknown => extent.sure? + 1,
+            _ => extent.end?,
         };
         Some(Self {
             first,

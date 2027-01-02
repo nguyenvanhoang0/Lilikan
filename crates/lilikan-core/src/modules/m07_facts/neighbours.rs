@@ -460,20 +460,19 @@ fn run_on<'f>(v: &View, chain: &Chain, others: &'f [Fact], start: Bound) -> Vec<
 // Các đoạn có khoảng của `before` phủ mà không khoảng nào của `after` phủ.
 fn emptied(v: &View, before: &[(Bound, Bound)], after: &[(Bound, Bound)]) -> Vec<EmptiedSpan> {
     let placed = |spans: &[(Bound, Bound)]| -> Vec<_> {
-        let all = spans.iter().map(|&(start, end)| {
-            let (first, after) = v.span(start, end);
-            ((start, first), (end, after))
-        });
+        let all = spans
+            .iter()
+            .map(|&(start, end)| ((start, end), v.span(start, end)));
         // Bản ghi trọn một Chương không còn trong mạch thì không phủ đâu cả.
-        all.filter(|((start, first), (end, _))| !only_here(*start, *end) || first.is_some())
+        all.filter(|((start, end), extent)| !only_here(*start, *end) || extent.start.is_some())
             .collect()
     };
     let (before, after) = (placed(before), placed(after));
     let last = v.last_unit();
-    type Edge = (Bound, Option<u64>);
-    let covered = |spans: &[(Edge, Edge)], i| {
-        let outside =
-            |&(start, end)| matches!(coverage_within(last, start, end, i), Coverage::Outside);
+    let covered = |spans: &[((Bound, Bound), Extent)], i| {
+        let outside = |&(bounds, extent)| {
+            matches!(coverage_within(last, bounds, extent, i), Coverage::Outside)
+        };
         !spans.iter().all(outside)
     };
     let mut found: Vec<EmptiedSpan> = vec![];
