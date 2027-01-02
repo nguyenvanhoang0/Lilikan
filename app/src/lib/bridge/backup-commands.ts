@@ -13,7 +13,9 @@ export {
 } from "./gen/commands";
 
 import type { AppError } from "../types/gen/AppError";
+import type { JournalRestore } from "../types/gen/JournalRestore";
 import type { OpId } from "../types/gen/OpId";
+import type { VaultBackupJournal } from "../types/gen/VaultBackupJournal";
 import type { VaultBackupUnavailable } from "../types/gen/VaultBackupUnavailable";
 
 // `library_item` là một bản thảo độc lập.
@@ -29,7 +31,7 @@ export interface BackupGeneration {
   id: string;
   directory: string;
   commit_seq: number;
-  journal_included: boolean;
+  journal: VaultBackupJournal;
   published_utc_ms: number;
 }
 
@@ -78,6 +80,8 @@ export interface JobReceipt {
   // Lượt này thay bản làm việc hỏng của chính kho đó, và bản cũ còn ở chỗ cất.
   replaced?: boolean;
   old_copy_kept?: boolean;
+  // Chỉ có ở lượt phục hồi; `null` là lượt của bản app cũ, chưa biết nhật ký có về không.
+  journal?: JournalRestore | null;
 }
 
 export interface BackupJobStatus {

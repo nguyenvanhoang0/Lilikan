@@ -224,7 +224,7 @@ for (const colorScheme of ["light", "dark"]) {
       await page.evaluate(() => {
         window.lilikanSample.faults.push({
           command: "edDocSave",
-          match: { save_kind: "session_end" },
+          match: { save_kind: "auto" },
           hold: true,
           code: "db.busy",
         });

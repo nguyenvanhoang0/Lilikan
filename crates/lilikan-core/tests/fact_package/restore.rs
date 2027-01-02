@@ -68,11 +68,12 @@ fn facts_at_archived_places_travel_and_line_up_again() {
     c.archive_chapter(4);
     c.archive_chapter(9);
     c.archive_scene(1);
-    let lost = Status::Undetermined("boundary_missing");
+    // Biên ở Lưu trữ tính từ đơn vị kế tiếp (P-G71), ở cả hai kho.
     let restored = c.twin();
     for c in [&c, &restored] {
-        assert_eq!(c.state(c.id.sau, JOB, 10), lost);
-        assert_eq!(c.state(c.id.sau, HOME, 5), lost);
+        assert_eq!(c.state(c.id.sau, JOB, 10), Status::Value(json!("bỏ nghề")));
+        assert_eq!(c.state(c.id.sau, HOME, 5), Status::Value(json!("Bến Gió")));
+        assert_eq!(c.state(c.id.sau, HOME, 7), Status::Empty);
     }
     assert_eq!(restored.all(), c.all());
     for c in [&c, &restored] {

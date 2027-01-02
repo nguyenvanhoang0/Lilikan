@@ -2,6 +2,7 @@ import { hasPendingSaves, sendPendingSaves } from "./pending-saves";
 // Phiên viết một Doc ở khung chính (phiếu P-B10, 09 "Mở tài liệu và Viết tiếp"): nối vòng tự lưu của P-B05 và
 // ghi điểm Viết tiếp. Đổi Chương, rời trang và đóng cửa sổ đi qua một cổng kết phiên (17 §5.2, bất biến kết phiên):
 //   1. khóa vùng viết, lấy vị trí con trỏ, chốt `session_end` và chờ kết quả; chỉ khi thành công mới rời Doc;
+//      chữ đã ghi bền mà bản cuối chưa có mốc cuối phiên thì gửi thêm đúng một lượt ghi mốc, lỗi thì bỏ (P-F44);
 //   2. lưu lỗi (kể cả lỗi có thể thử): hủy việc rời Doc, mở lại vùng viết, giữ phần đang sửa, báo lỗi;
 //   3. vị trí ghi vào điểm lấy cùng lúc với bản nội dung gửi lưu: chụp khi editor giao nội dung cho phiên
 //      (`change()`) hoặc khi chỉ đổi vùng chọn lúc không đang soạn (`moveCaret()`); không đọc lại lúc gửi hay lúc
@@ -403,7 +404,11 @@ export class WritingSession {
     const caret = this.#autosave.hasUnsaved
       ? this.#savedCaret
       : this.#editCaret;
-    await this.#recordResume(revision, caret, true);
+    // Mốc cuối phiên đi cùng lúc với điểm Viết tiếp để khép phiên không lâu hơn (P-F44).
+    await Promise.all([
+      this.#autosave.markEnd(),
+      this.#recordResume(revision, caret, true),
+    ]);
     this.dispose();
     return true;
   }

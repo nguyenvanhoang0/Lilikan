@@ -1,10 +1,12 @@
-<!-- Dùng chung và sao chép ý Thư viện (phiếu P-F12): các Truyện đang dùng, rồi hàng nút cuối cột chi tiết. -->
+<!-- Dùng chung ý Thư viện và sao chép ý bất kỳ (phiếu P-F12, P-F38): các Truyện đang dùng, rồi hàng nút cuối cột chi
+     tiết. Hai lệnh cũng mở được từ ⋯ đầu cột qua `pick`. -->
 <script lang="ts">
   import { tick, type Snippet } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import { t } from "../../i18n/translate";
   import { showToast } from "../../shell/toast";
   import type { IdeaUseItem } from "../../types/gen/IdeaUseItem";
+  import type { LibraryId } from "../../types/gen/LibraryId";
   import type { OpId } from "../../types/gen/OpId";
   import type { StoryId } from "../../types/gen/StoryId";
   import Button from "../../ui/basic/Button.svelte";
@@ -23,8 +25,13 @@
     uses: readonly IdeaUseItem[];
     // Trống khi ý thuộc một Truyện: ý đó không dùng chung.
     stories: readonly IdeaScope[];
+    // Nơi nhận bản sao: Thư viện và mọi Truyện, trừ nơi đang chứa ý.
+    copyPlaces: readonly IdeaScope[];
+    library: LibraryId | null;
     shareable: boolean;
     writable: boolean;
+    // Lưu chữ đang gõ trước khi sao chép; không lưu được thì trang đã tự báo.
+    settle: () => Promise<boolean>;
     reload: (ideaId: string) => Promise<void>;
     children: Snippet;
   }
@@ -35,8 +42,11 @@
     usedIn,
     uses,
     stories,
+    copyPlaces,
+    library,
     shareable,
     writable,
+    settle,
     reload,
     children,
   }: Props = $props();
@@ -47,6 +57,8 @@
   let root = $state<HTMLElement>();
   let mode = $state<"share" | "copy">("share");
   let picking = $state(false);
+  // Bản sao có thể về Thư viện, nên hộp nói «nơi nhận» thay cho «Truyện».
+  const kind = $derived(mode === "copy" ? "places" : "stories");
   let leaving = $state.raw<IdeaScope>();
   let confirming = $state(false);
   let sending = $state(false);
@@ -55,7 +67,9 @@
   const linked = (storyId: string): number =>
     uses.filter((use) => use.story_id === storyId).length;
 
-  function pick(next: "share" | "copy"): void {
+  export async function pick(next: "share" | "copy"): Promise<void> {
+    if (!writable) return;
+    if (next === "copy" && !(await settle())) return;
     pending.reset();
     mode = next;
     picking = true;
@@ -64,12 +78,18 @@
   async function rows() {
     const using = new Set(usedIn.map((story) => story.id));
     return Promise.all(
-      stories.map(async ({ id, label }) => {
+      (mode === "copy" ? copyPlaces : stories).map(async ({ id, label }) => {
+        const inLibrary = id === library;
         const on = await api.features.isEnabled(
-          { kind: "story", id: id as StoryId },
+          inLibrary
+            ? { kind: "library", id: id as LibraryId }
+            : { kind: "story", id: id as StoryId },
           "idea.quick",
         );
-        if (!on) return { id, label, reason: t("ideas.stories.off") };
+        const off = inLibrary
+          ? "ideas.places.off_library"
+          : "ideas.stories.off";
+        if (!on) return { id, label, reason: t(off) };
         if (mode === "share" && using.has(id))
           return { id, label, reason: t("ideas.share.taken") };
         return { id, label };
@@ -176,16 +196,16 @@
     </div>
   {/if}
   <div class="foot">
+    <Button
+      label={t("ideas.copy.open")}
+      disabled={!writable || !copyPlaces.length}
+      onclick={() => void pick("copy")}
+    />
     {#if shareable}
-      <Button
-        label={t("ideas.copy.open")}
-        disabled={!writable || !stories.length}
-        onclick={() => pick("copy")}
-      />
       <Button
         label={t("ideas.share.open")}
         disabled={!writable || !stories.length}
-        onclick={() => pick("share")}
+        onclick={() => void pick("share")}
       />
     {/if}
     {@render children()}
@@ -199,11 +219,11 @@
   hint={t(`ideas.${mode}.hint`)}
   submitLabel={t(`ideas.${mode}.submit`)}
   labels={{
-    search: t("ideas.stories.search"),
-    list: t("ideas.stories.label"),
-    loading: t("ideas.stories.loading"),
+    search: t(`ideas.${kind}.search`),
+    list: t(`ideas.${kind}.label`),
+    loading: t(`ideas.${kind}.loading`),
     empty: t("ideas.stories.empty"),
-    noMatch: t("ideas.stories.no_match"),
+    noMatch: t(`ideas.${kind}.no_match`),
     cancel: t("ideas.attach.cancel"),
     retry: t("ideas.live.retry"),
   }}

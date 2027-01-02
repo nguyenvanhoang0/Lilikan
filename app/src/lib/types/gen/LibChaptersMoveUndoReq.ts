@@ -2,6 +2,6 @@
 import type { OpId } from "./OpId";
 
 /**
- * Hoàn tác lượt `lib_chapters_move` mang mã `move_op_id`.
+ * Hoàn tác lượt `lib_chapters_move` hoặc `lib_volume_chapters_move` mang mã `move_op_id`.
  */
 export type LibChaptersMoveUndoReq = { op_id: OpId, move_op_id: OpId, };
