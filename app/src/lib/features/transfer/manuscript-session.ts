@@ -113,11 +113,16 @@ export class ManuscriptSession {
     return this.#live();
   }
 
-  // Mở màn. Trả `false` khi chưa có gì để hiện, tức là phải chọn tệp.
+  // Mở màn. Trả `false` khi chưa có gì để hiện, tức là phải chọn tệp. Mở từ ⋯ của một Truyện thì Truyện đó là đích, kể
+  // cả khi tệp đang xem dở.
   enter(storyId: StoryId | null): boolean {
     this.#shown = true;
-    const { preview, reading } = this.#live();
-    if (preview !== null || reading) return true;
+    const { preview, reading, job, target } = this.#live();
+    if (preview !== null || reading) {
+      if (storyId !== null && storyId !== target.storyId && !jobActive(job))
+        this.setTarget({ storyId, place: null });
+      return true;
+    }
     this.#update({ target: emptyTarget(storyId), error: null });
     return false;
   }
@@ -135,6 +140,7 @@ export class ManuscriptSession {
     if (before.reading || jobActive(before.job)) return true;
     const read = Symbol("manuscript read");
     this.#read = read;
+    this.#readAgain = false;
     this.#update({ reading: true, error: null });
     try {
       const res = await this.#app.vaultFileImportPreview({

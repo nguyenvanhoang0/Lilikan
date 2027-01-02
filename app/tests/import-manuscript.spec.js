@@ -757,6 +757,23 @@ test("edits wait for the author when the screen is left half way", async ({
   await expect(rowAt(page, 1)).toContainText("đã bỏ");
 });
 
+test("opening the screen from a story points the waiting file at that story", async ({
+  page,
+}) => {
+  await open(page, { manuscripts: { [md("Gió.md")]: book(1, 3) } });
+  await rowMenu(page, 1, "Bỏ");
+  await expect(combo(page, "Đưa vào")).toContainText("Truyện mới");
+  await page.evaluate(() => (location.hash = "#/library"));
+  await page
+    .getByRole("link", { name: /Mùa gió chướng/ })
+    .first()
+    .click();
+  await button(page, "Lệnh của Truyện").click();
+  await page.getByRole("menuitem", { name: "Nhập bản thảo…" }).click();
+  await expect(combo(page, "Đưa vào")).toContainText("Mùa gió chướng");
+  await expect(rowAt(page, 1)).toContainText("đã bỏ");
+});
+
 test("case 9: a file changed after the preview is read again with the edits kept", async ({
   page,
 }) => {

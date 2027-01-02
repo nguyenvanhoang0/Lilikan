@@ -139,6 +139,7 @@ test("goes from Settings to 25 exported files of the second volume", async ({
     "Mỗi Chương một tệp .md; chọn Chương, Quyển hoặc cả Truyện.",
   );
   await expect(block.getByRole("button")).toHaveText([
+    "Nhập bản thảo…",
     "Nhập gói…",
     "Xuất Markdown…",
     "Xuất gói Truyện…",
