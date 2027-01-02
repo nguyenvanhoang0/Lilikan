@@ -10,9 +10,13 @@ import type { WikiMergeCounts } from "../../types/gen/WikiMergeCounts";
 import type { WikiMergeEntry } from "../../types/gen/WikiMergeEntry";
 import type { WikiMergePreviewRes } from "../../types/gen/WikiMergePreviewRes";
 import type { WikiMergeReviewItem } from "../../types/gen/WikiMergeReviewItem";
-import type { WikiProfileSection } from "../../types/gen/WikiProfileSection";
+import type { WikiMergeChoice } from "../../types/gen/WikiMergeChoice";
+import type { WikiMergeConflict } from "../../types/gen/WikiMergeConflict";
+import type { WikiMergeContent } from "../../types/gen/WikiMergeContent";
+import type { WikiMergeField } from "../../types/gen/WikiMergeField";
 import {
   errorText,
+  fieldOf,
   isWikiOff,
   publishProfile,
   scopeOf,
@@ -36,8 +40,101 @@ export interface MergeLook {
   readonly source: MergeProfile;
   readonly kept: MergeProfile;
   readonly preview: WikiMergePreviewRes;
-  // Mục đang ẩn ở bên giữ lại sẽ làm khuất bài đang hiện của bên kia; trống khi không biết chắc là mục nào.
+  // Mọi mục đang ẩn ở bên giữ lại sẽ làm khuất bài đang hiện của bên kia.
   readonly hidden: readonly HiddenSection[];
+  // Tên các quan hệ nối thẳng hai hồ sơ; trống khi không có, hoặc không đọc được tên.
+  readonly relations: readonly string[];
+}
+
+// Lựa chọn cho một trường khác nhau: ID hồ sơ có giá trị được lấy, hoặc `both`. Theo giá trị chứ không theo bên,
+// nên đổi bên giữ lại thì lựa chọn còn đúng.
+export interface FieldPick {
+  readonly pick: string;
+  // Điều hai bên ghi lúc chọn; khác đi thì lựa chọn cũ hết hiệu lực.
+  readonly seen: string;
+}
+export type FieldPicks = Readonly<Record<string, FieldPick>>;
+
+export const fieldKey = (field: WikiMergeField): string =>
+  field.kind === "attribute"
+    ? `${field.section_code}/${field.attribute_code}`
+    : field.kind;
+
+const seenOf = (
+  { source, kept }: MergeLook,
+  conflict: WikiMergeConflict,
+): string =>
+  JSON.stringify(
+    source.id < kept.id
+      ? [conflict.source, conflict.destination]
+      : [conflict.destination, conflict.source],
+  );
+
+export const pickOf = (
+  picks: FieldPicks,
+  look: MergeLook,
+  conflict: WikiMergeConflict,
+): string | undefined => {
+  const made = picks[fieldKey(conflict.field)];
+  return made?.seen === seenOf(look, conflict) ? made.pick : undefined;
+};
+
+export const withPick = (
+  picks: FieldPicks,
+  look: MergeLook,
+  conflict: WikiMergeConflict,
+  pick: string,
+): FieldPicks => ({
+  ...picks,
+  [fieldKey(conflict.field)]: { pick, seen: seenOf(look, conflict) },
+});
+
+export const openConflicts = (
+  picks: FieldPicks,
+  look: MergeLook,
+): WikiMergeConflict[] =>
+  look.preview.conflicts.filter(
+    (conflict) => pickOf(picks, look, conflict) === undefined,
+  );
+
+function choicesOf(picks: FieldPicks, look: MergeLook): WikiMergeChoice[] {
+  const sideOf = (pick: string): WikiMergeChoice["pick"] =>
+    pick === "both" ? pick : pick === look.source.id ? "source" : "destination";
+  return look.preview.conflicts.flatMap((conflict) => {
+    const pick = pickOf(picks, look, conflict);
+    return pick === undefined
+      ? []
+      : [{ field: conflict.field, pick: sideOf(pick) }];
+  });
+}
+
+export function fieldLabel({
+  field,
+  name,
+  section_name,
+}: Pick<WikiMergeConflict, "field" | "name" | "section_name">): {
+  name: string;
+  section: string;
+} {
+  if (field.kind !== "attribute")
+    return { name: t(`wiki_browse.merge.${field.kind}`), section: "" };
+  return { name: name ?? field.attribute_code, section: section_name ?? "" };
+}
+
+// Chữ của một bên, mỗi giá trị một dòng. Trường đang ẩn vẫn theo sang nên vẫn phải nêu.
+export function contentText(content: WikiMergeContent): string {
+  if (content.kind === "summary") return content.text;
+  if (content.kind === "cover") return t("wiki_browse.merge.cover_set");
+  return content.items
+    .flatMap((item) => fieldOf({ ...item, hidden: false }))
+    .map(({ value, targets }) =>
+      targets
+        ? targets
+            .map(({ title }) => title ?? t("wiki_browse.deleted"))
+            .join(", ")
+        : value,
+    )
+    .join("\n");
 }
 
 // Một nhóm ở `PlaceGroups`. Các chữ đều đã qua t().
@@ -118,23 +215,6 @@ export function useGroups({ preview, kept }: MergeLook): UseGroup[] {
   ];
 }
 
-const at = (sections: readonly WikiProfileSection[], code: string | null) =>
-  sections.find((section) => section.code === code);
-
-// Các mục phải hiện lại để thấy bài của `section` sau khi gộp, cùng luật với lõi: mục lớn chứa bài, rồi mục nhận
-// bài. Mục nhỏ đã có bài thì bài kia sang một mục nhỏ mới, nên không tính.
-function covering(
-  from: readonly WikiProfileSection[],
-  into: readonly WikiProfileSection[],
-  section: WikiProfileSection,
-): WikiProfileSection[] {
-  if (section.hidden || at(from, section.parent_code)?.hidden) return [];
-  const target = at(into, section.code);
-  const parent = at(into, (target ?? section).parent_code);
-  const landing = target?.parent_code && target.body ? undefined : target;
-  return [parent, landing].flatMap((item) => (item?.hidden ? [item] : []));
-}
-
 export class ProfileMerger {
   readonly #commands: AppCommands;
   readonly #session: WikiSession;
@@ -154,28 +234,29 @@ export class ProfileMerger {
     return this.#commands.vaultFolder() !== this.#session.folder;
   }
 
-  // Lõi chỉ trả số bài. Trang không biết bài nào chưa có chữ, nên số bài tự tìm được lệch số của lõi thì không nêu
-  // mục nào, để «Hiện mục» không bao giờ mở nhầm mục.
-  async #hidden(
+  // Hồ sơ Dùng chung không thuộc mạch truyện nào nên không hỏi theo tên quan hệ. Không đọc được tên thì vẫn hỏi lần
+  // hai bằng câu chung, vì số quan hệ đã có ở bản xem trước.
+  async #relations(
     source: MergeProfile,
     kept: MergeProfile,
-    expected: number,
-  ): Promise<HiddenSection[]> {
-    const [from = [], into = []] = await Promise.all(
-      [source, kept].map(async ({ id }) => {
-        const found = await this.#commands.wikiProfileGet({ profile_id: id });
-        return found.sections;
-      }),
-    );
-    const covers = from
-      .filter(({ body }) => body)
-      .map((section) => covering(from, into, section))
-      .filter((sections) => sections.length > 0);
-    if (covers.length !== expected) return [];
-    return [...new Set(covers.flat())].map(({ code, name }) => ({
-      code,
-      name: name ?? code,
-    }));
+  ): Promise<string[]> {
+    if (this.#scope.kind !== "story") return [];
+    try {
+      const { context_id } = await this.#commands.libStoryGet({
+        story_id: this.#scope.id,
+      });
+      const { groups } = await this.#commands.relList({
+        context_id,
+        profile_ids: [kept.id],
+      });
+      const labels = groups
+        .flatMap((group) => group.relations)
+        .filter(({ other }) => other.profile_id === source.id)
+        .map(({ label }) => label);
+      return [...new Set(labels)];
+    } catch {
+      return [];
+    }
   }
 
   async look(source: MergeProfile, kept: MergeProfile): Promise<MergeLook> {
@@ -183,9 +264,16 @@ export class ProfileMerger {
       source_id: source.id,
       destination_id: kept.id,
     });
-    const covered = preview.counts.bodies_into_hidden;
-    const hidden = covered > 0 ? await this.#hidden(source, kept, covered) : [];
-    return { source, kept, preview, hidden };
+    const hidden = new Map(
+      preview.hidden_bodies
+        .flatMap(({ sections }) => sections)
+        .map(({ code, name }) => [code, { code, name: name ?? code }]),
+    );
+    const relations =
+      preview.counts.self_relations > 0
+        ? await this.#relations(source, kept)
+        : [];
+    return { source, kept, preview, hidden: [...hidden.values()], relations };
   }
 
   // Chưa ai chọn chiều: giữ bên có nhiều trường và liên kết hơn (A1.2 #73), bằng nhau thì giữ hồ sơ đang mở.
@@ -195,16 +283,24 @@ export class ProfileMerger {
     return total(source) > total(destination) ? this.look(opened, other) : look;
   }
 
-  async merge(ops: PendingOp, look: MergeLook): Promise<Announce> {
+  async merge(
+    ops: PendingOp,
+    look: MergeLook,
+    picks: FieldPicks,
+  ): Promise<Announce> {
     const { source, kept, preview, hidden } = look;
+    const choices = choicesOf(picks, look);
     const { merge_id, needs_review } = await this.#send(() =>
-      ops.run(`${source.id}>${kept.id}:${preview.stamp}`, (op_id) =>
-        this.#commands.wikiProfileMerge({
-          op_id,
-          source_id: source.id,
-          destination_id: kept.id,
-          stamp: preview.stamp,
-        }),
+      ops.run(
+        `${source.id}>${kept.id}:${preview.stamp}:${JSON.stringify(choices)}`,
+        (op_id) =>
+          this.#commands.wikiProfileMerge({
+            op_id,
+            source_id: source.id,
+            destination_id: kept.id,
+            stamp: preview.stamp,
+            choices,
+          }),
       ),
     );
     if (!this.#stale) {

@@ -17,6 +17,9 @@
     primary?: string;
     close: string;
     disabled?: boolean;
+    // Còn thiếu điều phải chọn: nút chính mờ và mang câu này, bấm thì gọi `onwaiting` thay vì ghi (phiếu P-K22).
+    waiting?: string;
+    onwaiting?: () => void;
     busy?: boolean;
     size?: "medium" | "preview";
     // Câu báo khi lượt ghi lỗi mà hộp đã bị gỡ cùng màn, vì lúc đó không còn chỗ hiện lỗi. Đã qua t().
@@ -37,6 +40,8 @@
     primary,
     close,
     disabled = false,
+    waiting,
+    onwaiting,
     busy = false,
     size = "medium",
     leftMessage,
@@ -75,7 +80,7 @@
     node.scrollIntoView({ block: "nearest" });
 
   export async function submit(): Promise<void> {
-    if (disabled || pending || !onsubmit) return;
+    if (disabled || waiting || pending || !onsubmit) return;
     pending = true;
     try {
       const result = await onsubmit();
@@ -145,7 +150,11 @@
         disabled={pending || busy}
         onclick={() => (open = false)}
       />
-      {#if primary}
+      {#if primary && waiting && !disabled}
+        <span class="waiting">
+          <Button label={waiting} onclick={() => onwaiting?.()} />
+        </span>
+      {:else if primary}
         <Button
           label={primary}
           variant={closeFirst ? "secondary" : "primary"}
@@ -162,6 +171,10 @@
 </div>
 
 <style>
+  .waiting {
+    opacity: 0.7;
+  }
+
   .content {
     display: flex;
     flex-direction: column;

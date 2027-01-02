@@ -377,8 +377,9 @@ export function sampleWiki(host: Host) {
         if (!key || /\p{Cc}/u.test(name)) fail("input.invalid");
         const p = active(profile_id);
         const own = p.tags.find((t) => !t.merged && tagKey(t.name) === key);
-        if (linked === (own !== undefined)) return {};
         const rest = p.tags.filter((t) => tagKey(t.name) !== key);
+        // Gỡ thì gỡ cả tag của hồ sơ đã gộp vào.
+        if (linked ? own : rest.length === p.tags.length) return {};
         // Gỡ xong thì tag vẫn nằm trong kho, lần sau dùng lại đúng cách viết đó.
         const stored = storedTag(p.scope_id, own?.name ?? name);
         p.tags = linked
