@@ -2,6 +2,9 @@
 //! Đặt ở đây vì cần cả codec Ý tưởng (M1) lẫn Wiki (M2).
 #![cfg(test)]
 
+#[path = "common/template.rs"]
+mod template;
+
 use std::{
     collections::{BTreeMap, BTreeSet},
     fs,
@@ -98,6 +101,7 @@ struct Machine {
 
 impl Machine {
     fn open(dir: Dir) -> Self {
+        template::seed(&dir.0.join("workspace"));
         let vault = Vault::open(dir.0.join("workspace")).unwrap();
         let editor = Editor::new_with_anchor_hooks(vault.clone(), vec![Box::new(WikiAnchorSave)]);
         Self { vault, editor, dir }

@@ -728,6 +728,8 @@ impl Registry {
         self.save()?;
         checkpoint(CreateStep::Pending)?;
         fs::create_dir_all(self.data.join(STAGING_DIRECTORY))?;
+        #[cfg(test)]
+        crate::tests::seed_workspace(&staging, op_id);
         let built = opening::vault_open(opening::VaultOpenReq {
             op_id,
             workspace_directory: utf8(&staging)?,

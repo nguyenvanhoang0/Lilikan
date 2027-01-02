@@ -129,6 +129,7 @@ impl Case {
     /// Truyện có Chương, cảnh, hồ sơ, chưa có mệnh đề. Các ID mệnh đề còn trống.
     pub fn plain() -> Self {
         let dir = Dir::new();
+        crate::template::seed(&dir.0.join("workspace"));
         let v = Vault::open(dir.0.join("workspace")).unwrap();
         v.write(DbFile::Workspace, |tx| {
             tx.execute(

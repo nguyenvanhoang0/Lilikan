@@ -92,8 +92,14 @@ impl Drop for RealOpen {
     }
 }
 
+static CACHE: OnceLock<Cache> = OnceLock::new();
+
+/// Chép khuôn vào thư mục trống trước khi mở, cho ca của phần lưu trữ chỉ cần kho có đủ bảng.
+pub(super) fn copy_into(directory: &Path) {
+    CACHE.get_or_init(Cache::default).seed(directory).unwrap();
+}
+
 pub(super) fn seed(directory: &Path) -> Result<(), AppError> {
-    static CACHE: OnceLock<Cache> = OnceLock::new();
     if REAL.get() != 0 || migration::limited() {
         return Ok(());
     }
@@ -101,9 +107,10 @@ pub(super) fn seed(directory: &Path) -> Result<(), AppError> {
         FIXTURE.set(Some(cache.clone()));
         return cache.seed(directory);
     }
+    // Ca của phần lưu trữ kiểm chính lượt mở, sổ và migration nên luôn dựng thật.
     if std::thread::current()
         .name()
-        .is_some_and(|n| n.starts_with("foundation::n1_vault::"))
+        .is_some_and(|n| n.starts_with("foundation::n1_vault::storage::"))
     {
         return Ok(());
     }

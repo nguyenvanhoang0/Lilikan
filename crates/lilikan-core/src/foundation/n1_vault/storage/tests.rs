@@ -94,6 +94,13 @@ impl TempDir {
         fs::create_dir(&directory).unwrap();
         Self(directory, template::RealOpen::enter())
     }
+
+    /// Thư mục có sẵn kho chép từ khuôn (P-C52), cho ca không kiểm lượt dựng, sổ hay migration.
+    fn with_vault() -> Self {
+        let directory = Self::new();
+        template::copy_into(&directory.0);
+        directory
+    }
 }
 
 impl Drop for TempDir {
@@ -125,6 +132,20 @@ fn test_row_count(vault: &Vault) -> i64 {
                 .map_err(AppError::from)
         })
         .unwrap()
+}
+
+// Nghiệm thu P-C06: bản SQLite mà lõi liên kết có bản vá đặt lại WAL (17 §5.2).
+#[test]
+fn bundled_sqlite_includes_the_wal_reset_fix() {
+    let version = rusqlite::version();
+    let components: Vec<u32> = version
+        .split('.')
+        .map(|part| part.parse().unwrap())
+        .collect();
+    assert!(
+        components.len() == 3 && components.as_slice() >= &[3, 51, 3],
+        "Expected SQLite 3.51.3 or newer, got {version}"
+    );
 }
 
 // Nghiệm thu P-A01: giao dịch rollback khi trả lỗi hoặc panic.

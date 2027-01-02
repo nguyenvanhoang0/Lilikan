@@ -1,6 +1,9 @@
 //! Nghiệm thu P-M84: quan hệ đi qua sao lưu, dựng kho và nhập thật, cùng codec Wiki và Timeline.
 #![cfg(test)]
 
+#[path = "common/template.rs"]
+mod template;
+
 use std::{
     collections::BTreeMap,
     fs,
@@ -80,6 +83,7 @@ fn new_dir() -> Dir {
 
 /// Kho trống có danh tính, đủ để nhập gói.
 fn empty_vault(dir: &Dir) -> Vault {
+    template::seed(&dir.0.join("workspace"));
     let v = Vault::open(dir.0.join("workspace")).unwrap();
     v.write(DbFile::Workspace, |tx| {
         tx.execute(
