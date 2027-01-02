@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Bảng lệnh, khung hồ sơ Wiki, Cần xử lý, Quyển, bộ thử.
 - **Bản sửa của** Không có. Không có. Các mục Nên sửa và câu ở Bàn giao của [#1401](https://github.com/nguyenvanhoang0/Lilikan/pull/1401), [#1433](https://github.com/nguyenvanhoang0/Lilikan/pull/1433), [#1434](https://github.com/nguyenvanhoang0/Lilikan/pull/1434), [#1458](https://github.com/nguyenvanhoang0/Lilikan/pull/1458), [#1475](https://github.com/nguyenvanhoang0/Lilikan/pull/1475), [#1476](https://github.com/nguyenvanhoang0/Lilikan/pull/1476), [#1473](https://github.com/nguyenvanhoang0/Lilikan/pull/1473). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 31/12 theo [kiểm định mã 1:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0148.md). TL sửa 31/12 theo [kiểm định mã 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0348.md). Hàng 8i từ duyệt [#1535](https://github.com/nguyenvanhoang0/Lilikan/pull/1535), [#1547](https://github.com/nguyenvanhoang0/Lilikan/pull/1547); làm sau khi đợt #1578 gộp. TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md). TL sửa 31/12 theo [kiểm định mã nguồn 31/12 11:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1148.md), mục 2. TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). Duyệt [#1474](https://github.com/nguyenvanhoang0/Lilikan/pull/1474) và lượt CI của #1605. TL sửa 31/12 theo [kiểm định mã nguồn 31/12 21:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/2148.md), mục 2. TL sửa 1/1 theo [kiểm định mã nguồn 1/1 1:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0148.md), mục 1. TL sửa 1/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0330.md). Hàng 8c3 từ [kiểm định mã nguồn 1/1 13:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/1348.md). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2230.md). Hàng 8c3 theo [kiểm định mã nguồn 1/1 21:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/2148.md), mục 3. TL sửa 2/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0830.md). [kiểm định mã nguồn 2/1 9:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/0948.md), mục 3.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -80,11 +80,11 @@ Mở Bảng lệnh, gõ tên một nhân vật đúng lúc đọc hồ sơ hỏn
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca, hàng 1 đến 8
-- [ ] Lõi và lệnh: hàng 3, 4, 5, 6
-- [ ] Màn và bộ thử: hàng 1, 2, 7, 8
-- [ ] Ca thêm: hàng 9 đến 12
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca, hàng 1 đến 8
+- [x] Lõi và lệnh: hàng 3, 4, 5, 6 (hàng 6 để lại, xem Bàn giao)
+- [x] Màn và bộ thử: hàng 1, 2, 7, 8
+- [x] Ca thêm: hàng 9 đến 12
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -97,4 +97,18 @@ Mở Bảng lệnh, gõ tên một nhân vật đúng lúc đọc hồ sơ hỏn
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 6/6. Đọc thêm mã của từng hàng, vì mục lục chỉ dẫn sáu đoạn.
+- **Đã xong:** hàng 1 đến 5, 7, 8, 8c, 8c2, 8c3, 8d, 8e, 8k, 8l, 8m, 8n, 8o, 8q, 8r, 8s, 9 đến 13. Hàng 8b đã hết trên `main` từ khi tìm ý đi qua `search_objects`; chỉ thêm ca hồi quy.
+- **Để lại:**
+  - Hàng 6: bảng `wiki_adoptions` không lưu mục nhận ý, suy từ trường đã ghi thì sai khi trường được sửa sau. Cần thêm cột, tức một migration, mà phiếu không cho.
+  - Hàng 8i: M2 không biết gói có mốc hay không. N1 phải đưa danh sách mốc của gói vào phép so, ngoài phạm vi.
+  - Hàng 8p: nhánh #2003 đã còn một tệp ca đếm tiếng, gộp xong thì không cần phép so.
+- **Lỗi gặp thêm, đã sửa ở hàng 4:** nhập lại đúng gói thiếu mục Dùng chung bị từ chối `db.integrity`, vì báo «lấy từ gói» mà không ghi gì.
+- **Hàng 8:** khung kéo ngược lượt cuộn khi khung đổi cỡ trước lượt vẽ kế. Chưa tái hiện được đúng lượt đỏ trên Windows; nối hai việc là suy từ cơ chế.
+- **Hàng 8s:** móc chặn bắt lượt ghi đầu tiên của kho, không riêng lượt lưu, khớp nghi vấn của phiếu. Nay chỉ giữ lượt ghi trên luồng lưu. Chưa tái hiện được lượt đỏ trên CI.
+- **Ngoài phạm vi:** `tool-rail/reading-place.ts` (hàng 8), `workspace/compare.sample.ts` (chỗ thật của tệp mẫu ở hàng 7), `LiveResumeCard.svelte` (hàng 8l), các màn đang gọi `answered`, `tools/ci_scope.sh`, số dòng ở P-F39.
+- **Kiểm:** lõi 5.172 ca đạt; ba ca `p_c13_round…` đỏ vì phiên chạy bằng root, chạy bằng người dùng thường thì đạt. Tauri 966 ca đạt. Node 897. Playwright: 592 ca trước khi lấy `main`, 444 ca sau; sáu ca hết giờ khi máy quá tải, chạy lại đạt. Ca giao diện mới lặp 10/10, hàng 8 lặp 40/40. Hàng 8l ở 20.000 Chương, bản gỡ lỗi: `lib_doc_place_get` 55 ms, cả danh sách 189 ms.
+- **Còn mở:** 46 chỗ miễn ở `tools/check_deadlines.py`, trong đó các chỗ `NOT_YET` chưa có hạn chờ (đổi tên từ trang soạn, màn Ý tưởng, Cài đặt, nút Hủy việc nền). PR đang mở mà gọi thẳng lệnh ghi sẽ đỏ HC-01 sau khi lấy `main`.
+- **Chỗ lệch bản sao:** không đổi hình.
+
+**Câu hỏi cho TL:** hàng 6 và 8i nên thành phiếu riêng, hay sửa phạm vi để làm tiếp?
