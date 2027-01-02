@@ -398,11 +398,13 @@ impl Registry {
         }
         // Lượt thay kho hỏng dùng lại đúng thư mục của kho đó, kể cả khi nó từng được dựng bằng phục hồi. Chỗ đặt
         // không đổi nên không xét lồng nhau: kho cũ nằm sẵn trong thư mục khác vẫn phải cứu được.
+        // Hai bản làm việc có thể cùng trỏ một thư mục: bản kia không chặn lượt cứu đúng kho hỏng (P-C47, ca 2c).
+        let mut owners = (self.file.vaults.iter())
+            .filter(|entry| same_folder(&entry.folder, &folder))
+            .map(|entry| Some(entry.vault_id))
+            .peekable();
         let taken = (self.file.pending.iter()).any(|entry| same_folder(&entry.folder, &folder))
-            || self.file.vaults.iter().any(|entry| {
-                same_folder(&entry.folder, &folder)
-                    && Some(entry.vault_id) != identity.source_vault_id
-            })
+            || owners.peek().is_some() && !owners.any(|owner| owner == identity.source_vault_id)
             // Lượt đã xong thì theo thư mục hiện tại của kho, vì kho có thể đã nối sang chỗ khác (P-C47, ca 5).
             || self.file.restores.blocks_folder(&folder);
         if taken {
@@ -615,13 +617,13 @@ impl RestoreRegistry for RegistryRestore<'_> {
             let own = entry.replaces.is_some() && same_folder(&entry.folder, folder);
             return Ok(own.then(|| PathBuf::from(&entry.folder)));
         }
-        let Some(entry) = registry
-            .file
-            .vaults
-            .iter()
-            .find(|entry| same_folder(&entry.folder, folder))
-            .cloned()
-        else {
+        let here = || {
+            let vaults = registry.file.vaults.iter();
+            vaults.filter(|entry| same_folder(&entry.folder, folder))
+        };
+        // Hai bản làm việc cùng trỏ thư mục này thì xét đúng bản của gói (P-C47, ca 2c).
+        let own = here().find(|entry| Some(entry.vault_id) == source_vault_id);
+        let Some(entry) = own.or_else(|| here().next()).cloned() else {
             drop(registry);
             // Thư mục còn trống đi đường kiểm đích thường; `reserve` tự nhận ra bản hỏng cần thay.
             return match source_vault_id {

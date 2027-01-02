@@ -147,3 +147,59 @@ fn only_the_damaged_copy_of_the_same_vault_is_replaced() {
     assert!(desk.kept().is_empty());
     assert!(desk.workspace().is_dir());
 }
+
+// Kề ca 2c: hai bản làm việc cùng thư mục kho. Bản còn lành không chặn lượt phục hồi bản hỏng và không bị đụng tới,
+// dù nó đã có trong sổ hay vừa được xét thêm.
+#[test]
+fn a_damaged_vault_sharing_its_folder_is_restored() {
+    for listed_first in [false, true] {
+        let desk = Desk::new();
+        let [(other, _)] = register_vaults(&desk.base(), &desk.data(), &["Kho A"])
+            .try_into()
+            .unwrap();
+        let other_file = desk.data().join("vaults").join(&other);
+        let other_file = other_file.join("workspace.sqlite3");
+        let db = rusqlite::Connection::open(&other_file).unwrap();
+        db.execute(
+            "UPDATE vault_info SET vault_folder = ?1",
+            [desk.folder.to_str().unwrap()],
+        )
+        .unwrap();
+        drop(db);
+        let mut book = desk.registry();
+        let vaults = book["vaults"].as_array_mut().unwrap();
+        if listed_first {
+            vaults.sort_by_key(|entry| entry["vault_id"] != json!(other));
+            vaults[0]["folder"] = json!(desk.folder);
+        } else {
+            vaults.retain(|entry| entry["vault_id"] != json!(other));
+        }
+        fs::write(desk.data().join("vaults.json"), book.to_string()).unwrap();
+
+        let app = desk.app();
+        assert_eq!(list(&app)["vaults"].as_array().unwrap().len(), 2);
+        // Bản của gói còn lành thì thư mục vẫn là của kho đang có.
+        let refused = desk.restore(&app);
+        assert_eq!(reason(&refused), "folder_in_use", "{refused}");
+
+        wreck(&desk.workspace());
+        let stranger = restore(&app, Uuid::new_v4(), &Desk::new().package, &desk.folder);
+        assert_eq!(stranger["phase"], "failed", "{stranger}");
+        assert!(desk.kept().is_empty());
+
+        let done = desk.restore(&app);
+        assert_eq!(done["phase"], "done", "{listed_first}: {done}");
+        assert_eq!(done["receipt"]["vault_id"], json!(desk.vault_id));
+        assert_eq!(done["receipt"]["old_copy_kept"], true);
+        assert_eq!(desk.kept().len(), 1);
+        assert_eq!(list(&app)["vaults"].as_array().unwrap().len(), 2);
+        for (workspace, stories) in [(&other, 0), (&desk.vault_id, 1)] {
+            let opened = app.call(
+                "vault_open",
+                json!({ "op_id": op(), "vault_folder": desk.folder, "workspace": workspace }),
+            );
+            assert_eq!(opened["vault_id"], json!(workspace), "{listed_first}");
+            assert_eq!(story_count(&app), stories, "{listed_first}");
+        }
+    }
+}

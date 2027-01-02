@@ -13,18 +13,18 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/vault.rs` | dòng 485–560 | 485–560 | 335 |
-| 2 | `src-tauri/src/vault/restore.rs` | dòng 160–215 | 160–215 | 224 |
-| 3 | `src-tauri/src/backup/automatic.rs` | dòng 60–150 | 60–150 | 469 |
-| 4 | `src-tauri/src/backup/automatic.rs` | dòng 355–500 | 355–500 | 549 |
+| 1 | `src-tauri/src/vault.rs` | dòng 485–560 | 485–560 | 337 |
+| 2 | `src-tauri/src/vault/restore.rs` | dòng 160–215 | 160–215 | 234 |
+| 3 | `src-tauri/src/backup/automatic.rs` | dòng 60–150 | 60–150 | 459 |
+| 4 | `src-tauri/src/backup/automatic.rs` | dòng 355–500 | 355–500 | 608 |
 | 5 | `docs/phieu/P-B11-phuc-hoi-tao-kho.md` | dòng 20–60 | 20–60 | 780 |
-| 6 | `src-tauri/src/vault.rs` | dòng 620–771 | 620–771 | 720 |
-| 7 | `src-tauri/src/vault/known.rs` | dòng 40–90 | 40–90 | 185 |
-| 8 | `src-tauri/src/backup/automatic.rs` | dòng 40–59 | 40–59 | 74 |
-| 9 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 385–435 | 385–435 | 199 |
+| 6 | `src-tauri/src/vault.rs` | dòng 620–771 | 620–771 | 605 |
+| 7 | `src-tauri/src/vault/known.rs` | dòng 40–90 | 40–90 | 195 |
+| 8 | `src-tauri/src/backup/automatic.rs` | dòng 40–59 | 40–59 | 57 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 385–435 | 385–435 | 231 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/storage/workspace_marks.rs` | dòng 1–98 | 1–98 | 287 |
 | 11 | `src-tauri/src/search/indexing.rs` | dòng 115–150 | 115–150 | 130 |
-| 12 | `src-tauri/src/journal.rs` | dòng 370–416 | 370–416 | 184 |
+| 12 | `src-tauri/src/journal.rs` | dòng 370–416 | 370–416 | 133 |
 
 ## Mục tiêu
 
@@ -98,49 +98,39 @@ Mở app rồi mất điện ngay: bật máy lại, app vẫn thấy kho và m�
 
 ## Bàn giao
 
-Đã đọc 12/12. Ba phiên.
+Đã đọc 12/12. Bốn phiên. Lịch sử các vòng sửa ở bình luận PR.
 
-**Phần 1.** `vault/registry_file.rs` ghi sổ bền, giữ bản liền trước `vaults.json.bak`, dựng lại sổ từ `vaults/`. Việc dở của một kho chỉ chặn đúng thư mục của nó. Màn `RebuiltVaults.svelte` nêu kho, lần sửa cuối, số Chương; không đọc được kho nào thì nói rõ, kèm lối Phục hồi.
+**Phần 1.** `vault/registry_file.rs` ghi sổ bền, giữ bản liền trước `vaults.json.bak`, dựng lại sổ từ `vaults/`. Lần đọc sổ nào cũng xét lại thư mục chưa có trong sổ. Việc dở của một kho chỉ chặn đúng thư mục của nó. Màn `RebuiltVaults.svelte` nêu kho, lần sửa cuối, số Chương, số kho chưa đọc được, kèm lối Phục hồi. Kho hỏng mà không có trong sổ vẫn phục hồi được, bản cũ cất như P-G11.
 
-**Phần 2.** `Vault` có nhiều nơi nghe; `observe_content_commits` bỏ qua lượt chỉ đổi bảng `local_*`. `automatic/changes.rs` nhớ phạm vi theo màn. Lượt so lỗi thì nhớ lại cho lần ngừng kế, không tự chạy lại.
+**Phần 2.** `Vault` có nhiều nơi nghe; `observe_content_commits` bỏ qua lượt chỉ đổi bảng `local_*`. `automatic/changes.rs` nhớ phạm vi theo màn. Lượt so lỗi thì nhớ lại cho lần ngừng kế.
 
 **Cách chọn hẹp nhất.**
 
-- Dấu đổi là một tập phạm vi trong bộ nhớ, không phải một số đếm.
-- Lượt lưu bản văn không tính vào dấu này, vì `note_saved` đã báo đúng Doc. Nhờ vậy lượt khép phiên không có chữ mới không hẹn giờ, như P-E97.
-- Rời Soạn thảo chỉ xếp Truyện vừa viết; phần đổi ở Truyện khác giữ hẹn giờ.
-- Giao diện chỉ báo khi Truyện của màn đổi. Hồ sơ, Timeline không ghi Truyện trong địa chỉ nên theo nơi đã mở trang đó.
-- Danh sách dựng lại chỉ ghi xuống đĩa khi một kho được mở hay một lượt phục hồi bắt đầu; còn bản làm việc không đọc được thì không tự mở kho còn lại.
-- Gộp với P-G11: lượt thay kho hỏng chưa xong cũng chỉ chặn đúng kho đó, và vẫn dùng lại được thư mục cũ.
+- Lượt lưu bản văn không tính vào dấu đổi, vì `note_saved` đã báo đúng Doc.
+- Rời Studio hay Hành trình viết chỉ nhận phần của nó; phần đổi khác giữ hẹn giờ.
+- Hồ sơ, Timeline không ghi Truyện trong địa chỉ nên theo nơi đã mở trang đó.
+- Danh sách dựng lại chỉ ghi xuống đĩa khi một kho được mở hay một lượt phục hồi bắt đầu.
 - Sổ chỉ giữ được một lượt nối dở: kho khác muốn nối nhận `conflict.state`.
 
-**Sửa theo duyệt vòng 1.**
+**Lấy `main` có P-F88, P-G65 (sau duyệt vòng 2).**
 
-- Mỗi lần đọc sổ, kể cả sổ lành, app xét lại thư mục trong `vaults/` chưa có trong sổ: kho bị giữ lúc dựng lại sổ tự hiện lại khi đọc được.
-- Kho hỏng mà không có trong sổ vẫn phục hồi được vào thư mục cũ hoặc thư mục mới; bản cũ cất như P-G11, ngắt giữa chừng thì làm nốt. Thư mục cũ không trống phải đang giữ bản sao lưu của đúng kho đó. Kho đang bị giữ trả `vault.locked`, không bị thay.
-- `vault_registry_list` trả thêm `unreadable_count`; màn chọn kho nêu số kho chưa đọc được.
-- Lượt báo màn lỗi thì lần đổi trang kế báo lại.
-- Hai ca cũ đổi theo: bản làm việc sót lại thiếu tệp chính nay được cất riêng thay vì chặn lượt phục hồi (P-G16, vẫn không trộn); kho gốc còn bản làm việc thì tự vào lại sổ (P-G43, ca 8c).
+- `journal_written` và `changes` cùng chờ trong `Progress`, `has_pending` tính cả hai. Hai cờ cùng nghĩa `requested`, `asked` gộp thành `asked`.
+- `check_free` của P-F88 thôi giữ thư mục của lượt phục hồi đã xong, vì trái ca 5.
+- Mục Nên sửa: hai kho cùng thư mục thì lượt phục hồi xét đúng bản của gói, bản kia không chặn và không bị đụng. Ca `a_damaged_vault_sharing_its_folder_is_restored`, đỏ với `folder_in_use` trên mã cũ.
 
 **Số đo ca 11** (bản debug, máy đám mây, 400 Chương, 2,3 triệu từ): so cả Truyện 8,0 giây ở luồng nền; 313 lượt lưu liền trong lúc đó, chậm nhất 68 ms; lúc nghỉ chậm nhất 8 ms. Chưa đo trên Windows.
 
-**Giới hạn.** Sửa hồ sơ Dùng chung từ màn của Truyện A: chỉ so Truyện A và Toàn Thư viện. Truyện khác đang dùng hồ sơ đó chờ lượt tạo bù lúc mở app.
+**Giới hạn.**
+
+- Sửa hồ sơ Dùng chung từ màn của Truyện A: chỉ so Truyện A và Toàn Thư viện. Truyện khác đang dùng hồ sơ đó chờ lượt tạo bù lúc mở app.
+- Hai kho cùng thư mục: phục hồi xong, app mở theo thư mục nên vào bản mở gần nhất; bản kia chọn ở danh sách kho.
 
 **Nợ hình.** Bản thiết kế chưa vẽ màn chọn kho sau khi dựng lại sổ; hàng theo khuôn danh sách kho ở Cài đặt.
 
-**Ngoài Phạm vi sửa.** `editor.rs`, `state.rs`: nối nơi nghe. `tools/ci_scope.sh`: một dòng cho tệp mẫu.
+**Ngoài Phạm vi sửa.** `editor.rs`, `state.rs`: nối nơi nghe. `tools/ci_scope.sh`: một dòng cho tệp mẫu. `p-f88/vault-registry.json`: thêm ba trường của P-C47.
 
-**Câu hỏi cho TL.**
-
-1. Dòng chẩn đoán của ca 1 dùng loại `restore_failed`, mã `io.unreadable`. Thêm loại riêng cho sổ kho không?
-2. Bản liền trước thiếu lần mở cuối: vừa mở kho B lần đầu mà sổ hỏng thì app mở kho A. Giữ vậy không?
-3. Câu mới của ca 2: «Lilikan không đọc được kho nào trên máy này. Các tệp vẫn được giữ nguyên. Bạn có thể phục hồi từ bản sao lưu.» Được không?
-4. 17 §7.3 chưa nói sửa ngoài bản văn cũng được tự sao lưu; tệp đó ngoài Phạm vi sửa nên chưa đổi.
-
-Bốn câu trên TL đã trả lời 1/1, giữ như PR. Câu mới:
-
-5. Câu ở màn chọn kho: «Còn 1 kho chưa đọc được nên chưa có ở đây. Các tệp vẫn được giữ nguyên. Kho đó sẽ hiện lại khi đọc được, hoặc bạn có thể phục hồi từ bản sao lưu.» Được không?
+**Câu hỏi cho TL.** Bốn câu đầu TL đã trả lời 1/1, giữ như PR. Còn câu ở màn chọn kho: «Còn 1 kho chưa đọc được nên chưa có ở đây. Các tệp vẫn được giữ nguyên. Kho đó sẽ hiện lại khi đọc được, hoặc bạn có thể phục hồi từ bản sao lưu.» Được không?
 
 **Người kiểm:**
 
-**Tiêu hao.** 3 phiên; không đo được phần trăm hạn mức.
+**Tiêu hao.** 4 phiên; không đo được phần trăm hạn mức.
