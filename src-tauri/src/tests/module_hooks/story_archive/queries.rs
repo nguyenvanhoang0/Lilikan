@@ -317,6 +317,11 @@ fn requests(f: &Shelf) -> Vec<(&'static str, WhenStored, Value)> {
             at(json!({"tree_id":skills,"learner_id":a,"unit":unit})),
         ),
         (
+            "rel_skill_learners_get",
+            Refuses,
+            at(json!({"tree_id":skills,"unit":unit})),
+        ),
+        (
             "rel_skill_history_get",
             Refuses,
             at(json!({"tree_id":skills,"learner_id":a})),

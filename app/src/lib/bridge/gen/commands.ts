@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 92042f72ba75e90bce2a073b4f6f9e19ff904ea9f022d44db6a86b8bd461dba0
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 96792ec47146b386f7dd33d126e53377d779db1321136890cda64d09efe28c8b
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 import { invoke } from "@tauri-apps/api/core";
@@ -423,6 +423,8 @@ import type { RelSkillAtGetReq } from "../../types/gen/RelSkillAtGetReq";
 import type { RelSkillAtGetRes } from "../../types/gen/RelSkillAtGetRes";
 import type { RelSkillHistoryGetReq } from "../../types/gen/RelSkillHistoryGetReq";
 import type { RelSkillHistoryGetRes } from "../../types/gen/RelSkillHistoryGetRes";
+import type { RelSkillLearnersGetReq } from "../../types/gen/RelSkillLearnersGetReq";
+import type { RelSkillLearnersGetRes } from "../../types/gen/RelSkillLearnersGetRes";
 import type { RelSkillPrereqsSetReq } from "../../types/gen/RelSkillPrereqsSetReq";
 import type { RelSkillPrereqsSetRes } from "../../types/gen/RelSkillPrereqsSetRes";
 import type { RelSkillRecordAddReq } from "../../types/gen/RelSkillRecordAddReq";
@@ -1607,6 +1609,10 @@ export function relSkillAtGet(req: RelSkillAtGetReq): Promise<RelSkillAtGetRes> 
 
 export function relSkillHistoryGet(req: RelSkillHistoryGetReq): Promise<RelSkillHistoryGetRes> {
   return invoke<RelSkillHistoryGetRes>("rel_skill_history_get", { req }).catch(throwAppError);
+}
+
+export function relSkillLearnersGet(req: RelSkillLearnersGetReq): Promise<RelSkillLearnersGetRes> {
+  return invoke<RelSkillLearnersGetRes>("rel_skill_learners_get", { req }).catch(throwAppError);
 }
 
 export function relSkillPrereqsSet(req: RelSkillPrereqsSetReq): Promise<RelSkillPrereqsSetRes> {

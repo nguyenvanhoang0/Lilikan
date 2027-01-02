@@ -77,6 +77,7 @@ pub_target = { bang = "pub_targets", chu = "m09_pub" }
 "wiki.profile_taken_over" = "Bản riêng của Truyện nhận chỗ nối của hồ sơ Dùng chung; giữ điều cần cho Hoàn tác (P-G82)"
 "tr.terms_copied" = "Lấy thuật ngữ từ Truyện khác, hoặc hoàn tác lượt đó; giữ điều cần cho Hoàn tác (P-G91)"
 "rel.transferred" = "Chuyển người giữ, chủ hoặc nơi ở trong một lượt, và lượt hoàn tác của nó (TL 1/1, P-G13)"
+"rel.type_removed" = "Bỏ một loại quan hệ; giữ các quan hệ đã ở chỗ vượt số hay vòng để lượt lấy lại nhận chúng (P-G89)"
 "moc.fact_changed" = "Một lượt sửa, gỡ dữ kiện kéo theo bản ghi kề bên, hoặc chuyển mốc của một Chương (P-G71)"
 "tl.scene_changed" = "Cảnh thêm, sửa, xóa"
 "tl.order_changed" = "Thứ tự kể đổi (dời cảnh, dời Chương, gắn neo)"

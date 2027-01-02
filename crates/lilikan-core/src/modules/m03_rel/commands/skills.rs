@@ -4,7 +4,9 @@ use super::{
     ranks::{already_gone, explain_shared, explained, named_uses},
     *,
 };
-use crate::modules::m03_rel::{PrereqMode, SkillCondition, SkillFields, SkillState, Skills};
+use crate::modules::m03_rel::{
+    PrereqMode, SkillCondition, SkillFields, SkillLearner, SkillState, Skills,
+};
 
 /// Cần đủ mọi kỹ năng, hay chỉ cần một.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -246,6 +248,65 @@ pub fn rel_skill_at_get(
         });
         Ok(RelSkillAtGetRes {
             learner: Names::read(tx, wiki, [req.learner_id])?.get(req.learner_id),
+            skills: skills.collect(),
+            uncertain: at.uncertain,
+        })
+    })
+}
+
+/// Yêu cầu tra ai đang biết từng kỹ năng của một cây.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct RelSkillLearnersGetReq {
+    /// Ngữ cảnh chính của Truyện.
+    pub context_id: ContextId,
+    /// ID cây.
+    pub tree_id: Uuid,
+    /// Tra tới hết Chương hoặc cảnh này.
+    pub unit: RelBound,
+}
+
+/// Một kỹ năng và những người đang biết.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct RelSkillLearners {
+    /// ID kỹ năng.
+    pub node_id: String,
+    /// Hồ sơ đang dùng, theo tên bỏ dấu.
+    pub learners: Vec<RelProfile>,
+}
+
+/// Cả cây tại mốc tra.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct RelSkillLearnersGetRes {
+    /// Mọi kỹ năng theo thứ tự trong cây, kể cả kỹ năng chưa ai biết.
+    pub skills: Vec<RelSkillLearners>,
+    /// Có hàng mất vị trí trong mạch kể nên chưa chắc.
+    pub uncertain: bool,
+}
+
+/// Tra cả cây. Lỗi như `learners_at`.
+pub fn rel_skill_learners_get(
+    vault: &Vault,
+    wiki: &impl for<'a> WikiProvider<Transaction<'a>>,
+    timeline: &impl for<'a> TimelineProvider<Transaction<'a>>,
+    req: RelSkillLearnersGetReq,
+) -> Result<RelSkillLearnersGetRes, AppError> {
+    vault.read_transaction(DbFile::Workspace, |tx| {
+        let skills = Skills::new(tx, wiki, timeline);
+        let at = skills.learners_at(req.context_id.0, req.tree_id, req.unit.into())?;
+        // Thẻ hồ sơ đã có tên, không hỏi Wiki lần hai.
+        let named = |learner: SkillLearner| RelProfile {
+            profile_id: learner.profile_id,
+            title: Some(learner.title),
+            archived: false,
+        };
+        let skills = at.skills.into_iter().map(|s| RelSkillLearners {
+            node_id: s.node_id,
+            learners: s.learners.into_iter().map(named).collect(),
+        });
+        Ok(RelSkillLearnersGetRes {
             skills: skills.collect(),
             uncertain: at.uncertain,
         })

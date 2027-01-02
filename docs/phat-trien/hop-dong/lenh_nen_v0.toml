@@ -233,6 +233,7 @@ rel_rank_holding_remove = { loai = "mutation", buoc = 7, mo_ta = "Xóa một l�
 rel_skill_tree_list = { loai = "query", buoc = 7, mo_ta = "Cây kỹ năng của một Truyện: tên, số kỹ năng, đang ở Lưu trữ; đọc được khi tắt Wiki và công tắc cấp bậc (dùng: E62, E38; TL 31/12)" }
 rel_skill_tree_get = { loai = "query", buoc = 7, mo_ta = "Một cây kèm kỹ năng, tầng, điều kiện và hồ sơ gắn với kỹ năng qua skill_tree (dùng: E62, E38; TL 31/12)" }
 rel_skill_at_get = { loai = "query", buoc = 7, mo_ta = "Trạng thái mọi kỹ năng của một người tại một Chương hoặc cảnh, kèm điều kiện còn thiếu, qua skills_at (dùng: E62, E38; TL 31/12)" }
+rel_skill_learners_get = { loai = "query", buoc = 7, mo_ta = "Mọi kỹ năng của một cây kèm người đang biết tại một Chương hoặc cảnh qua learners_at, cùng luật với skills_at (dùng: F30; P-G89)" }
 rel_skill_tree_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo cây rỗng qua create_skill_tree; op_id là ID cây (dùng: E62, E38; TL 31/12)" }
 rel_skill_tree_rename = { loai = "mutation", buoc = 7, mo_ta = "Đổi tên cây qua rename_skill_tree (dùng: E62, E38; TL 31/12)" }
 rel_skill_tree_archive = { loai = "mutation", buoc = 7, mo_ta = "Cất cây vào Lưu trữ qua set_skill_tree_archived, giữ hàng đã học; đã cất thì thành công (dùng: E62, E38; TL 31/12)" }

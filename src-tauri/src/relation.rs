@@ -17,12 +17,13 @@ use lilikan_core::{
             RelRankSystemRenameRes, RelRankSystemRestoreReq, RelRankSystemRestoreRes,
             RelRemovalPreviewReq, RelRemovalPreviewRes, RelRemoveReq, RelRemoveRes,
             RelRemovedListReq, RelRemovedListRes, RelRestoreReq, RelRestoreRes, RelSkillAtGetReq,
-            RelSkillAtGetRes, RelSkillHistoryGetReq, RelSkillHistoryGetRes, RelSkillPrereqsSetReq,
-            RelSkillPrereqsSetRes, RelSkillRecordAddReq, RelSkillRecordAddRes,
-            RelSkillRecordRemoveReq, RelSkillRecordRemoveRes, RelSkillRemoveReq, RelSkillRemoveRes,
-            RelSkillSaveReq, RelSkillSaveRes, RelSkillTreeArchiveReq, RelSkillTreeArchiveRes,
-            RelSkillTreeCreateReq, RelSkillTreeCreateRes, RelSkillTreeGetReq, RelSkillTreeGetRes,
-            RelSkillTreeListReq, RelSkillTreeListRes, RelSkillTreeRenameReq, RelSkillTreeRenameRes,
+            RelSkillAtGetRes, RelSkillHistoryGetReq, RelSkillHistoryGetRes, RelSkillLearnersGetReq,
+            RelSkillLearnersGetRes, RelSkillPrereqsSetReq, RelSkillPrereqsSetRes,
+            RelSkillRecordAddReq, RelSkillRecordAddRes, RelSkillRecordRemoveReq,
+            RelSkillRecordRemoveRes, RelSkillRemoveReq, RelSkillRemoveRes, RelSkillSaveReq,
+            RelSkillSaveRes, RelSkillTreeArchiveReq, RelSkillTreeArchiveRes, RelSkillTreeCreateReq,
+            RelSkillTreeCreateRes, RelSkillTreeGetReq, RelSkillTreeGetRes, RelSkillTreeListReq,
+            RelSkillTreeListRes, RelSkillTreeRenameReq, RelSkillTreeRenameRes,
             RelSkillTreeRestoreReq, RelSkillTreeRestoreRes, RelSpansSetReq, RelSpansSetRes,
             RelTransferReq, RelTransferRes, RelTransferUndoReq, RelTransferUndoRes,
             RelTypeCreateReq, RelTypeCreateRes, RelTypeListReq, RelTypeListRes,
@@ -424,6 +425,19 @@ pub(crate) fn rel_skill_at_get(
     req: RelSkillAtGetReq,
 ) -> Result<RelSkillAtGetRes, AppError> {
     commands::rel_skill_at_get(
+        &state.session()?.vault,
+        &WikiReadProvider,
+        &TimelineReadProvider,
+        req,
+    )
+}
+
+#[tauri::command]
+pub(crate) fn rel_skill_learners_get(
+    state: State<'_, AppState>,
+    req: RelSkillLearnersGetReq,
+) -> Result<RelSkillLearnersGetRes, AppError> {
+    commands::rel_skill_learners_get(
         &state.session()?.vault,
         &WikiReadProvider,
         &TimelineReadProvider,

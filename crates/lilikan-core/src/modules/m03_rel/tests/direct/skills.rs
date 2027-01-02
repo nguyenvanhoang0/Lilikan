@@ -886,3 +886,138 @@ fn loses_only_what_is_known() {
         Ok(())
     });
 }
+
+// Nghiệm thu P-G89 ca 8: đổi tên kỹ năng không đòi hồ sơ đang gắn còn dùng.
+#[test]
+fn renames_a_skill_whose_profile_is_archived() {
+    run(&Fixture::new(), |c| {
+        let [hanh, kept, other] = [0, 2, 3].map(|i| c.f.wiki.0[i]);
+        let save = |name: &str, profile: Option<Uuid>, seen: Option<(&str, Option<Uuid>)>| {
+            let fields = |(name, profile_id): (&str, _)| SkillFields {
+                name: name.into(),
+                profile_id,
+                sort: 1,
+            };
+            let seen = seen.map(fields);
+            c.skills
+                .save_skill(c.tree, SWORD, &fields((name, profile)), seen.as_ref())
+        };
+        let stored = || {
+            let tree = c.skills.skill_tree(c.tree).unwrap();
+            let skill = tree.skills.into_iter().find(|s| s.node_id == SWORD);
+            skill.map(|s| (s.name, s.profile_id)).unwrap()
+        };
+        save("Cầm kiếm", Some(kept), Some(("Cầm kiếm", None)))?;
+        c.archive(kept)?;
+        c.archive(other)?;
+        save("Rút kiếm", Some(kept), Some(("Cầm kiếm", Some(kept))))?;
+        assert_eq!(stored(), ("Rút kiếm".into(), Some(kept)));
+        // Đổi sang hồ sơ khác ở Lưu trữ vẫn bị từ chối; đổi sang hồ sơ đang dùng hay gỡ ra thì được.
+        let seen = Some(("Rút kiếm", Some(kept)));
+        let error = c.rejects("notfound.archived", || save("Rút kiếm", Some(other), seen));
+        assert_eq!(error.detail.as_deref(), Some("profile_id"));
+        save("Rút kiếm", Some(hanh), seen)?;
+        save("Rút kiếm", None, Some(("Rút kiếm", Some(hanh))))?;
+        c.rejects("notfound.archived", || {
+            save("Rút kiếm", Some(kept), Some(("Rút kiếm", None)))
+        });
+
+        // Hồ sơ cũ đã gộp vào hồ sơ nay ở Lưu trữ: so theo ID hiện hành.
+        let (merged, current) = (c.f.wiki.0[5], c.f.wiki.0[1]);
+        c.tx.execute(
+            "UPDATE rel_skill_nodes SET profile_id=?,profile_kind='wiki_profile' WHERE node_id=?",
+            params![merged.as_bytes(), SWORD],
+        )?;
+        c.archive(current)?;
+        save("Múa kiếm", Some(current), Some(("Rút kiếm", Some(merged))))?;
+        assert_eq!(stored(), ("Múa kiếm".into(), Some(current)));
+        Ok(())
+    });
+}
+
+// Nghiệm thu P-G89 ca 10: cùng luật với `skills_at` ở mọi mốc, kể cả hàng «chỉ trong Chương này».
+#[test]
+fn learners_of_every_skill_match_each_person() {
+    run(&Fixture::new(), |c| {
+        let people = [0, 1, 2].map(|i| c.f.wiki.0[i]);
+        let [hanh, hai, lac] = people;
+        for (who, node, from, lost) in [
+            (hanh, SWORD, c.chapter(2), false),
+            (hanh, SWORD, c.chapter(9), true),
+            (hai, SWORD, Bound::Unknown, false),
+            (hai, QI, Bound::Scene(c.scenes[1]), false),
+            (lac, LIGHT, c.chapter(5), false),
+        ] {
+            c.write(who, node, from, lost)?;
+        }
+        for (who, lost) in [(lac, false), (hai, true)] {
+            let (op, context) = (OpId::new(), c.f.context);
+            let from = c.chapter(7);
+            c.skills
+                .record_skill(op, context, c.tree, SWORD, who, from, lost, true)?;
+        }
+        let units = [1, 2, 3, 5, 7, 8, 9, 10].map(|n| c.chapter(n));
+        for unit in units.into_iter().chain(c.scenes.map(Bound::Scene)) {
+            let all = c.skills.learners_at(c.f.context, c.tree, unit.clone())?;
+            assert!(!all.uncertain);
+            let nodes: Vec<_> = all.skills.iter().map(|s| s.node_id.as_str()).collect();
+            assert_eq!(nodes, [SWORD, QI, LIGHT, FLY]);
+            for skill in all.skills {
+                let found: Vec<_> = skill.learners.iter().map(|l| l.profile_id).collect();
+                // Cổng giả đặt mọi tên như nhau nên thứ tự còn lại theo ID.
+                let mut expected: Vec<_> = people
+                    .into_iter()
+                    .filter(|who| c.of(*who, &skill.node_id, unit.clone()).0 == Learned)
+                    .collect();
+                expected.sort();
+                assert_eq!(found, expected, "{} {unit:?}", skill.node_id);
+            }
+        }
+        let refused = |unit| c.skills.learners_at(c.f.context, c.tree, unit);
+        c.rejects("input.invalid", || refused(Bound::Unknown));
+        c.rejects("notfound.object", || {
+            refused(Bound::Chapter(Uuid::new_v4()))
+        });
+
+        // Mốc mất chỗ thì chưa chắc.
+        c.archive(c.f.chapters[4])?;
+        assert!(refused(c.chapter(8))?.uncertain);
+        Ok(())
+    });
+}
+
+// Nghiệm thu P-G89 ca 10: số câu SQL không theo số người. Cổng Wiki của bộ thử không chạy SQL.
+#[test]
+fn learners_take_the_same_statements_for_one_or_many() {
+    use rusqlite::trace::TraceEventCodes;
+    use std::cell::Cell;
+    thread_local! {
+        static STATEMENTS: Cell<usize> = const { Cell::new(0) };
+    }
+    run(&Fixture::new(), |c| {
+        let count = || {
+            STATEMENTS.set(0);
+            let hook: fn(rusqlite::trace::TraceEvent<'_>) =
+                |_| STATEMENTS.set(STATEMENTS.get() + 1);
+            c.tx.trace_v2(TraceEventCodes::SQLITE_TRACE_STMT, Some(hook));
+            let all = c
+                .skills
+                .learners_at(c.f.context, c.tree, c.chapter(4))
+                .unwrap();
+            c.tx.trace_v2(TraceEventCodes::empty(), None);
+            (all.skills[0].learners.len(), STATEMENTS.get())
+        };
+        c.learn(SWORD, c.chapter(2))?;
+        let (one, base) = count();
+        for _ in 0..30 {
+            let who = Uuid::new_v4();
+            create_object(c.tx, who, "wiki_profile", Some(c.f.scope), 1)?;
+            c.write(who, SWORD, c.chapter(3), false)?;
+        }
+        let (many, full) = count();
+        assert_eq!((one, many), (1, 31));
+        assert!(base > 0);
+        assert_eq!(base, full);
+        Ok(())
+    });
+}

@@ -1,5 +1,60 @@
 //! M3 · Chuyển loại và hoàn tác bằng nhật ký của lượt lưu trữ.
 use super::*;
+use crate::foundation::n1_vault::core_events::{NewCoreEvent, append_core_event};
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeSet;
+
+/// Mã sự kiện của lượt bỏ loại.
+const TYPE_REMOVED: &str = "rel.type_removed";
+
+/// Payload của lượt bỏ loại.
+#[derive(Default, Serialize, Deserialize)]
+struct TypeRemoved {
+    op_id: Uuid,
+    /// Quan hệ đã ở chỗ vượt số hay vòng ngay lúc bỏ, nên không chặn lượt lấy lại.
+    items: BTreeSet<Uuid>,
+}
+
+fn record_removal(
+    tx: &Transaction,
+    scope: Uuid,
+    type_id: Uuid,
+    removed: &TypeRemoved,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let payload = serde_json::to_value(removed).map_err(|_| AppError::new("internal.bug"))?;
+    append_core_event(
+        tx,
+        &NewCoreEvent {
+            event_kind: TYPE_REMOVED,
+            scope_id: Some(scope),
+            context_id: None,
+            object_id: Some(type_id),
+            object_kind: Some("rel_type"),
+            payload: Some(&payload),
+        },
+        now,
+    )?;
+    Ok(())
+}
+
+// Lượt bỏ trước P-G89, sự kiện đã dọn hay kho dựng từ gói thì không có gì để nhớ.
+fn recorded_removal(
+    tx: &Transaction,
+    op_id: Uuid,
+    type_id: Uuid,
+) -> Result<BTreeSet<Uuid>, AppError> {
+    let payload: Option<String> = tx
+        .query_row(
+            "SELECT payload FROM core_events WHERE event_kind=?1 AND object_id=?2
+             AND json_extract(payload,'$.op_id')=?3",
+            params![TYPE_REMOVED, type_id.as_bytes(), op_id.to_string()],
+            |row| row.get(0),
+        )
+        .optional()?;
+    let removed: Option<TypeRemoved> = payload.and_then(|text| serde_json::from_str(&text).ok());
+    Ok(removed.unwrap_or_default().items)
+}
 
 /// Chiều phải do bên gọi chọn khi chuyển từ loại không hướng sang có hướng.
 #[derive(Clone, Debug)]
@@ -76,13 +131,18 @@ fn remove_type_in(
     }
     let source = graph::rules(tx, scope, id)?;
     let mut rows = members(tx, id)?;
+    let removed = TypeRemoved {
+        op_id: op_id.0,
+        items: batch::standing(tx, &source, &rows)?,
+    };
     let RemovalMode::Convert { to, reversed, kept } = mode else {
         let ids: HashSet<_> = rows
             .iter()
             .filter(|m| !m.archived)
             .map(|m| m.relation.id)
             .collect();
-        return archive::archive(tx, &req, &ids.into_iter().collect::<Vec<_>>());
+        archive::archive(tx, &req, &ids.into_iter().collect::<Vec<_>>())?;
+        return record_removal(tx, scope, id, &removed, now);
     };
     let target = graph::rules(tx, scope, to).map_err(|e| first_error(e, &rows))?;
     if id == to || source.half != target.half {
@@ -99,6 +159,7 @@ fn remove_type_in(
         (reversed, kept),
     )?;
     archive::archive(tx, &req, &[])?;
+    record_removal(tx, scope, id, &removed, now)?;
     let mut log = tx.prepare(
             "INSERT INTO
              rel_type_changes(op_id,context_id,relation_id,from_type_id,to_type_id,reversed,old_variant)
@@ -262,7 +323,8 @@ fn validate_conversion(
     batch::validate(tx, rules, existing, rows)
 }
 
-/// Khôi phục loại và trả số quan hệ bỏ qua. Đồ thị sai trả input.invalid, tắt trả module.off.
+/// Khôi phục loại và trả số quan hệ bỏ qua. Chỗ vượt số hay vòng có từ lúc bỏ loại thì nhận lại như cũ.
+/// Đồ thị sai thêm trả input.invalid, tắt trả module.off.
 pub fn restore_type(v: &Vault, op_id: OpId, id: Uuid, now: UtcMs) -> Result<i64, AppError> {
     v.write(DbFile::Workspace, |tx| {
         let scope = owner(tx, id)?;
@@ -288,7 +350,11 @@ pub fn restore_type(v: &Vault, op_id: OpId, id: Uuid, now: UtcMs) -> Result<i64,
                 [prior.as_bytes()],
             )?;
             let rules = graph::rules(tx, scope, id)?;
-            batch::validate(tx, &rules, &[], &members(tx, id)?)?;
+            let standing = recorded_removal(tx, prior, id)?;
+            let (standing, rows): (Vec<_>, Vec<_>) = members(tx, id)?
+                .into_iter()
+                .partition(|m| standing.contains(&m.relation.id));
+            batch::validate(tx, &rules, &standing, &rows)?;
             shift::refresh_scope(tx, scope)?;
         }
         // MHT-06: gửi lại trước lượt sửa kế tiếp, đọc kết quả theo nhật ký gốc.

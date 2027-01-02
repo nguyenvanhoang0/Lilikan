@@ -7,6 +7,7 @@ mod arc_save;
 mod chapter_scenes;
 mod narrative_list;
 mod parts;
+mod planned_order;
 mod reader;
 mod scene_change;
 mod volume_lifecycle;
@@ -95,13 +96,21 @@ impl Fixture {
     }
 
     fn scene(&self, key: TimelineKey, title: &str) -> Uuid {
+        self.scene_at(key, title, None)
+    }
+
+    fn scene_in(&self, key: TimelineKey, title: &str, volume: VolumeId) -> Uuid {
+        self.scene_at(key, title, Some(volume))
+    }
+
+    fn scene_at(&self, key: TimelineKey, title: &str, volume_id: Option<VolumeId>) -> Uuid {
         create_scene(
             &self.vault,
             key,
             OpId::new(),
             fields(title),
             ScenePosition {
-                volume_id: None,
+                volume_id,
                 before_scene_id: None,
             },
             NOW,
@@ -284,8 +293,9 @@ fn inserts_and_reorders_scenes_without_changing_neighbor_keys() {
 }
 
 #[test]
-fn legacy_scene_keys_keep_read_order_and_reject_insertion_without_a_gap() {
+fn legacy_scene_keys_keep_read_order_and_make_room_for_an_insertion() {
     // P-M20 vòng 1: giữ khóa cũ, kể cả khóa rỗng; thời điểm tạo rồi ID phá hòa.
+    // P-G89 ca 2: chèn vào giữa hai khóa bằng nhau thì cấp lại khóa, trước đó trả conflict.state.
     let fixture = Fixture::new();
     let key = fixture.timeline();
     let first = fixture.scene(key, "Cảnh cũ thứ nhất");
@@ -319,23 +329,25 @@ fn legacy_scene_keys_keep_read_order_and_reject_insertion_without_a_gap() {
                 .all(|scene| scene.plan_sort_key == old_key)
         );
 
-        let rejected = OpId::new();
         let position = ScenePosition {
             volume_id: None,
             before_scene_id: Some(tied[1]),
         };
-        let error = create_scene(
+        let added = create_scene(
             &fixture.vault,
             key,
-            rejected,
+            OpId::new(),
             fields("Chèn giữa hai khóa bằng nhau"),
             position,
             NOW,
         )
-        .unwrap_err();
-        assert_eq!(error.code, "conflict.state");
-        assert!(fixture.vault.read_object(rejected.0).unwrap().is_none());
-        assert_eq!(fixture.view(key), before);
+        .unwrap();
+        let after = fixture.view(key);
+        assert_eq!(
+            scene_ids(&after.unallocated),
+            [third, tied[0], added, tied[1]]
+        );
+        archive_scene(&fixture.vault, fixture.context, added, OpId::new(), NOW).unwrap();
     }
 }
 
