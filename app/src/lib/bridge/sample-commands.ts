@@ -19,6 +19,10 @@ import {
   type TimelineBook,
 } from "./sample-timelines";
 import {
+  samplePropositions,
+  type PropositionBook,
+} from "./sample-propositions";
+import {
   designTermBook,
   emptyTermBook,
   sampleTerms,
@@ -217,6 +221,7 @@ interface SampleState {
   checkDismissals?: { context_id: ContextId; item: CheckDismissal }[];
   timelines?: TlTimeline[];
   timelineBook?: TimelineBook;
+  propositions?: PropositionBook;
   marks?: SampleMark[];
   gathers?: Record<string, SampleGather>;
   termBook?: TermBook;
@@ -276,6 +281,10 @@ export interface SampleOptions {
   readonly readOnly?: boolean;
   readonly firstRun?: boolean;
   readonly timelineOff?: boolean;
+  // Như trên, và bộ đọc tính năng cũng báo đang tắt (phiếu P-E42).
+  readonly timelineHidden?: boolean;
+  // Tính năng Mệnh đề đang tắt.
+  readonly propositionsOff?: boolean;
   // `idea.quick` tắt (phiếu P-E29).
   readonly ideasOff?: boolean;
   // Số Chương có số của Truyện đầu, khi cần nhiều hơn bộ mẫu.
@@ -496,7 +505,9 @@ export function sampleOptionsFor(search: string): SampleOptions {
     exportConflict: params.get("export-conflict") === "1",
     readOnly: params.get("vault") === "read-only",
     firstRun: params.get("vault") === "first-run",
-    timelineOff: params.get("timeline") === "off",
+    timelineOff: ["off", "hidden"].includes(params.get("timeline") ?? ""),
+    timelineHidden: params.get("timeline") === "hidden",
+    propositionsOff: params.get("propositions") === "off",
     ideasOff: params.get("ideas") === "off",
     chapters: Number(params.get("chapters") ?? 0),
     terms:
@@ -724,7 +735,7 @@ export function sampleCommands(
         options.terms === "design" ? designTermBook() : emptyTermBook()),
     persist,
     read: libraryRead,
-    hasStory: (id) => state.stories.some(({ story }) => story.story_id === id),
+    stories: () => state.stories.map(({ story }) => story),
     enabled: options.terms !== undefined,
     wikiOff: options.wikiOff === true,
     readOnly: options.readOnly === true,
@@ -768,6 +779,7 @@ export function sampleCommands(
   const opened = [
     "jour.goal",
     "lib.pub",
+    ...(options.propositionsOff === true ? [] : ["wiki.prop"]),
     ...(options.terms === undefined ? [] : ["lang.term"]),
   ];
   const images = (state.images ??= seedImages(options.images?.count ?? 0));
@@ -1078,6 +1090,7 @@ export function sampleCommands(
       volume_title: volume?.title ?? null,
       chapter_id: chapter.chapter_id,
       title: chapter.title,
+      ...(chapter.archived || doc.archived ? { archived: true } : {}),
     };
   }
 
@@ -1419,7 +1432,7 @@ export function sampleCommands(
       paragraphs: paragraphsOf(doc.content),
     };
   }
-  const { writtenIn, ...scenes } = sampleTimelines({
+  const { writtenIn, narrative, ...scenes } = sampleTimelines({
     book: timelineBook,
     persist,
     once,
@@ -1466,6 +1479,22 @@ export function sampleCommands(
     readOnly: options.readOnly === true,
     fail,
   });
+  const propositions = samplePropositions({
+    book: () => (state.propositions ??= []),
+    once,
+    read: libraryRead,
+    narrative: (contextId) => {
+      const story = state.stories.find((s) => s.context_id === contextId);
+      return story ? narrative(story.story.story_id).chapters : null;
+    },
+    timelineOn: options.timelineOff !== true,
+    enabled: () => options.propositionsOff !== true,
+    profileTitle: (id) => wiki.get(id)?.title ?? null,
+    storyOf: (contextId) =>
+      state.stories.find((s) => s.context_id === contextId)?.story ?? null,
+    readOnly: options.readOnly === true,
+    fail,
+  });
   const archive = (state.archive ??= { rows: [], restored: {} });
   const removal = sampleRemoval<SampleChapter>({
     stories: () => state.stories,
@@ -1483,10 +1512,12 @@ export function sampleCommands(
   const commands: Omit<WritingCommands, "cfgLocalSet"> = {
     ...ideas,
     ...scenes,
+    ...propositions.commands,
     ...wiki.commands,
     ...sampleArchive({
       state: archive,
       removal,
+      propositions: propositions.links,
       ideas,
       scenes,
       read: libraryRead,
@@ -2132,7 +2163,12 @@ export function sampleCommands(
         };
       }),
     libReviewList: (req) =>
-      libraryRead(() => reviewPage(state.reviews ?? [], req)),
+      libraryRead(() =>
+        reviewPage(
+          [...(state.reviews ?? []), ...propositions.links.reviews()],
+          req,
+        ),
+      ),
     libReviewResolve: (req) =>
       attempt(() => {
         if (options.readOnly) fail("vault.read_only");
@@ -2403,6 +2439,12 @@ export function sampleCommands(
           const { volume_id } = req;
           if (!found.volumes.some((item) => item.volume_id === volume_id))
             fail("notfound.object");
+          propositions.links.leaving(
+            state.chapters
+              .filter((chapter) => chapter.volume_id === volume_id)
+              .map(({ chapter_id }) => chapter_id),
+            req.hide_turns === true,
+          );
           const { outcome } = removal.preview(volume_id) as Extract<
             VaultArchivePreviewRes,
             { item_kind: "volume" }
@@ -3365,6 +3407,8 @@ export function sampleCommands(
             if (key.startsWith("wiki."))
               features[key] = { value: false, source };
         if (options.ideasOff) features["idea.quick"] = { value: false, source };
+        if (options.timelineHidden)
+          features["tl.lin"] = { value: false, source };
         return {
           ...configuration,
           features,

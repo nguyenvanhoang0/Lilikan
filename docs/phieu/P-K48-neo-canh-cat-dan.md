@@ -15,8 +15,8 @@
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-G63-canh-giu-cho-bon-ca-con-lai.md` | dòng 27–68 | 27–68 | 666 |
 | 2 | `docs/phieu/P-G36-canh-giu-cho-theo-hai-dau.md` | dòng 25–80 | 25–80 | 1.062 |
-| 3 | `crates/lilikan-core/src/modules/m04_tl/tests/anchor_save/spans.rs` | dòng 952–1042 | 952–1042 | 350 |
-| 4 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/flow.rs` | dòng 684–775 | 684–775 | 486 |
+| 3 | `crates/lilikan-core/src/modules/m04_tl/tests/anchor_save/spans.rs` | dòng 952–1042 | 952–1042 | 383 |
+| 4 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/flow.rs` | dòng 684–775 | 684–775 | 534 |
 
 ## Mục tiêu
 

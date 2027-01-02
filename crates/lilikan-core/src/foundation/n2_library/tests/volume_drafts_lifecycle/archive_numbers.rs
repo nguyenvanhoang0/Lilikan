@@ -26,6 +26,7 @@ fn archive_one(v: &Vault, id: ChapterId) {
         object_id: id.0,
         op_id: OpId::new(),
         undo_of_op_id: None,
+        hide_turns: None,
     };
     vault_archive(v, &Editor::new(v.clone()), req, NOW, &[], &[]).unwrap();
 }

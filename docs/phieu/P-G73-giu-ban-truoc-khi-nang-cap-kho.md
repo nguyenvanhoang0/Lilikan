@@ -24,7 +24,7 @@
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/replace.rs` | dòng 20–45 | 20–45 | 207 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/storage/probe.rs` | dòng 195–218 | 195–218 | 113 |
 | 11 | `src-tauri/src/jobs.rs` | dòng 262–332 | 262–332 | 248 |
-| 12 | `src-tauri/src/state.rs` | dòng 186–200 | 186–200 | 45 |
+| 12 | `src-tauri/src/state.rs` | dòng 186–200 | 186–200 | 49 |
 
 ## Mục tiêu
 

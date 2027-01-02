@@ -29,7 +29,7 @@ use tauri::State;
 
 use crate::{
     editor::{retry_with_released_rights, with_released_rights},
-    module_hooks::{DRAFT_CHAPTER, DRAFT_MOVE, NARRATIVE, TEXT_MOVE, VOLUME},
+    module_hooks::{DRAFT_CHAPTER, DRAFT_MOVE, NARRATIVE, TEXT_MOVE, VOLUME, narrative},
     state::{AppState, utc_now_ms},
     vault::fill_wiki_defaults,
 };
@@ -91,12 +91,13 @@ pub(crate) fn lib_volume_delete(
     state: State<'_, AppState>,
     req: LibVolumeDeleteReq,
 ) -> Result<LibVolumeDeleteRes, AppError> {
+    let hooks = narrative(req.hide_turns);
     n2_library::lib_volume_delete_with_narrative_hooks(
         &state.session()?.vault,
         req,
         utc_now_ms()?,
         VOLUME,
-        NARRATIVE,
+        hooks,
     )
 }
 
@@ -563,6 +564,7 @@ mod tests {
             volume_id,
             context_id: Some(context_id),
             mode: archive.then_some(VolumeDeleteMode::Archive),
+            hide_turns: None,
         };
         let response: LibVolumeDeleteRes = get_ipc_response(
             &webview,
@@ -706,6 +708,7 @@ pub(crate) fn vault_archive(
         .as_ref()
         .map(|grant| grant.target)
         .filter(|target| target.doc_id.0 == req.object_id);
+    let hooks = narrative(req.hide_turns);
     let archive = || {
         n2_library::vault_archive(
             &session.vault,
@@ -713,7 +716,7 @@ pub(crate) fn vault_archive(
             req,
             utc_now_ms()?,
             VOLUME,
-            NARRATIVE,
+            hooks,
         )
     };
     match held {

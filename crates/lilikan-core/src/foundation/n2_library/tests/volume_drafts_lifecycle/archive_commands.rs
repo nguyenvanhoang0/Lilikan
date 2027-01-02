@@ -10,6 +10,7 @@ fn put(v: &Vault, e: &Editor, id: Uuid, op: OpId, undo: Option<OpId>) -> ResultO
             object_id: id,
             op_id: op,
             undo_of_op_id: undo,
+            hide_turns: None,
         },
         10,
         &[],

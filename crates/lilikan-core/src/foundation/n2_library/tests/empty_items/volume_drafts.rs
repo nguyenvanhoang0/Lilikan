@@ -533,6 +533,7 @@ fn preserves_existing_delete_protection_for_a_volume_with_drafts() {
             volume_id: volume,
             context_id: None,
             mode: None,
+            hide_turns: None,
         },
         20,
     )

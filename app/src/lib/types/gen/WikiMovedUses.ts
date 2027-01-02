@@ -11,4 +11,8 @@ text_links: number,
 /**
  * Chỗ trong trường của các hồ sơ thuộc Truyện.
  */
-attribute_refs: number, };
+attribute_refs: number, 
+/**
+ * Kỹ năng gắn hồ sơ ở các cây của Truyện, gồm cả cây ở Lưu trữ.
+ */
+skill_nodes: number, };

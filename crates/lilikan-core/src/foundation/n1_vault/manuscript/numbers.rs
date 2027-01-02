@@ -1,6 +1,6 @@
 //! Số Chương tác giả đã ghi trong tệp: khoảng số của từng Quyển, chỗ trùng, chỗ nhảy.
 
-use std::collections::HashSet;
+use std::collections::BTreeMap;
 
 use super::split::{ChapterKind, SplitChapter};
 
@@ -23,7 +23,7 @@ impl SourceNumber {
 }
 
 /// Số gốc của các Chương trong một Quyển, theo thứ tự trong tệp. Không tính ngoại truyện,
-/// phụ lục, Chương bỏ chọn sẵn và số không phải số nguyên.
+/// phụ lục, Chương bỏ chọn sẵn và số không nguyên như «12a»; «5-6» tính là 5 và 6.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct VolumeNumbers {
     /// Vị trí trong [`Split::volumes`](super::Split::volumes); `None` là ngoài Quyển.
@@ -45,60 +45,65 @@ pub struct NumberJump {
     pub to: u64,
 }
 
+// Số của một Chương; «5-6» là Chương gộp. Số không nguyên như «12a» thì không xét.
+fn span(number: &SourceNumber) -> Option<(u64, u64)> {
+    if let Some(value) = number.value {
+        return Some((value, value));
+    }
+    let (first, last) = number.text.split_once('-')?;
+    let (first, last) = (first.parse().ok()?, last.parse().ok()?);
+    (first <= last).then_some((first, last))
+}
+
 pub(super) fn summarize(chapters: &[SplitChapter]) -> Vec<VolumeNumbers> {
     let mut summary: Vec<VolumeNumbers> = Vec::new();
-    let mut seen = HashSet::new();
+    // Các khoảng số đã gặp, không chồng nhau: số đầu tới số cuối.
+    let mut seen: BTreeMap<u64, u64> = BTreeMap::new();
     let mut previous = 0;
     for (index, chapter) in chapters.iter().enumerate() {
-        let Some(number) = &chapter.source_number else {
-            continue;
-        };
         if chapter.kind != ChapterKind::Main || chapter.unselected {
             continue;
         }
-        let Some(value) = number.value else {
-            // «Chương 5-6» gộp hai Chương: số kế tiếp là 7.
-            if let Some((_, end)) = number.text.split_once('-')
-                && let Ok(end) = end.parse()
-                && let Some(last) = summary.last_mut()
-                && last.volume == chapter.volume
-            {
-                last.last = last.last.max(end);
-                previous = end;
-            }
+        let Some((first, last)) = chapter.source_number.as_ref().and_then(span) else {
             continue;
         };
         let current = match summary.last_mut() {
-            Some(last) if last.volume == chapter.volume => last,
+            Some(current) if current.volume == chapter.volume => current,
             _ => {
                 seen.clear();
-                seen.insert(value);
-                previous = value;
+                seen.insert(first, last);
+                previous = last;
                 summary.push(VolumeNumbers {
                     volume: chapter.volume,
-                    first: value,
-                    last: value,
+                    first,
+                    last,
                     repeated: Vec::new(),
                     jumps: Vec::new(),
                 });
                 continue;
             }
         };
-        current.first = current.first.min(value);
-        current.last = current.last.max(value);
-        if !seen.insert(value) {
-            // Số gõ lặp không làm mốc để xét số kế tiếp.
+        current.first = current.first.min(first);
+        current.last = current.last.max(last);
+        let met = seen.range(..=last).next_back().map(|(_, end)| *end);
+        if let Some(end) = met.filter(|end| *end >= first) {
             current.repeated.push(index);
+            // Số gõ lặp không làm mốc để xét số kế tiếp; phần mới của Chương gộp thì có.
+            if end < last {
+                seen.insert(end + 1, last);
+                previous = last;
+            }
             continue;
         }
-        if previous.checked_add(1) != Some(value) {
+        seen.insert(first, last);
+        if previous.checked_add(1) != Some(first) {
             current.jumps.push(NumberJump {
                 chapter: index,
                 from: previous,
-                to: value,
+                to: first,
             });
         }
-        previous = value;
+        previous = last;
     }
     summary
 }
