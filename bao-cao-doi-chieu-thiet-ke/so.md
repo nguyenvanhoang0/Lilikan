@@ -22,15 +22,15 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-12 | 🟡 | Thư viện: kệ Truyện | Nội dung dừng ở 1180 px, canh trái, trống bên phải | đã sửa 01/01 (P-E73) |
 | HD-13 | 🟠 | Trang Truyện | Không có «Viết tiếp», nút chính là «Chương mới»; chưa có phiếu | TL nhận: P-E82 |
 | HD-14 | 🟠 | Trang Truyện | Không có hàng tab; không tới được Wiki, Ý tưởng của Truyện; chưa có phiếu | TL nhận: P-E82; tab Cần xử lý, Tiến độ đã có (P-F18), Wiki và Ý tưởng chờ P-F41 |
-| HD-15 | 🟠 | Trang Truyện | Không có menu ⋯ của Truyện; chưa có phiếu | TL nhận: P-E82 |
+| HD-15 | 🟠 | Trang Truyện | Không có menu ⋯ của Truyện; chưa có phiếu | TL nhận: P-E82 (đã có ⋯ với một mục, P-G69) |
 | HD-16 | 🟠 | Trang Truyện | Không nhập được mô tả; «Chưa chọn», «Chưa có số chữ» không bao giờ đổi | TL nhận: P-E82 |
 | HD-17 | 🟠 | Trang Truyện | Quyển trên 10 Chương hiện hết, không có «Hiện thêm» | TL nhận: P-E82 |
 | HD-18 | 🟠 | Trang Truyện | «Chương ngoài Quyển» đứng trước «Quyển» | TL nhận: P-E82 |
 | HD-19 | 🟠 | Trang Truyện | Kho chỉ đọc: không có dải báo | TL nhận: P-E82 |
 | HD-20 | 🟠 | Trang Truyện | Truyện trống: ba câu «chưa có», không chỉ bước tiếp | TL nhận: P-E82 |
-| HD-21 | 🟠 | Trang Truyện | Đang tải chỉ có «Đang tải…», không có `aria-busy` | TL nhận: P-E79 |
+| HD-21 | 🟠 | Trang Truyện | Đang tải chỉ có «Đang tải…», không có `aria-busy` | mở lại 02/01: P-E79 đã đóng mà chưa làm phần này; nên vào P-E82 |
 | HD-22 | 🟡 | Trang Truyện | Bìa 216 px thay vì 184 px; số liệu dồn một dòng, thiếu lần sửa cuối | TL nhận: P-E82 |
-| HD-23 | 🟡 | Trang Truyện | Ghi «chữ» trong khi thiết kế và màn khác ghi «tiếng» | TL nhận: P-E82 |
+| HD-23 | 🟡 | Trang Truyện | Ghi «chữ» trong khi thiết kế và màn khác ghi «tiếng» | đã sửa 02/01 |
 | HD-24 | 🟠 | Trang Quyển | Không có «Viết tiếp», nút chính là «Chương mới»; P-E82 chỉ làm trang Truyện | TL nhận: P-E91 |
 | HD-25 | 🟠 | Trang Quyển | Không chỗ nào ghi «Quyển 2»; Quyển chưa đặt tên thì không biết là Quyển số mấy | TL nhận: P-E91 |
 | HD-26 | 🟠 | Trang Quyển | Không có hàng tab: bản thảo nằm dưới mọi Chương, không có lối tới Tiến độ | TL nhận: P-E91 |
@@ -575,6 +575,10 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-565 | 🟡 | Mệnh đề | Danh sách không cho biết lượt mất cảnh, ghi «Chưa có lượt»; cần `prop_list` trả thêm số; chưa phiếu nào nhận | TL nhận: P-U14 |
 | HD-566 | 🟡 | Mệnh đề | Đóng, mở lại, bỏ hay lưu đáp án, ẩn lượt mất cảnh, Thử lại, Hoàn tác tạo: focus về `body`; nên vào P-F34 | TL nhận: P-U14 |
 | HD-567 | 🟡 | Mệnh đề | Esc trong ô ghi chú, ô đáp án mới: con trỏ nhảy lên tab, ô vẫn mở; nên vào P-F34 | TL nhận: P-U14 |
-| HD-568 | 🟠 | Thư viện: kệ Truyện | Sang trang, tìm hay sắp xếp gặp lỗi: mất «Viết tiếp», «Tạo nháp», ⋯, mọi thẻ và dải tab; đọc lần đầu chậm cũng chưa có nút đầu trang; nên vào P-F94 | mở |
-| HD-569 | 🟡 | Thư viện: kệ Truyện | Dòng kho bản sao và dòng chỗ đặt kho hiện cùng lúc: Kệ xuống y 362 thay vì 224, hai nút cùng tên «Ẩn dòng nhắc»; nên vẽ thêm vào thiết kế, nên vào P-F94 | mở |
-| HD-570 | 🟡 | Thư viện: kệ Truyện | Đọc chỗ Viết tiếp lỗi: khối lỗi đẩy nút «Viết tiếp» xuống 92 px ngay sau khi bấm, dính sát dòng trên 0 px; nên vào P-F94 | mở |
+| HD-568 | 🟠 | Thư viện: kệ Truyện | Sang trang, tìm hay sắp xếp gặp lỗi: mất «Viết tiếp», «Tạo nháp», ⋯, mọi thẻ và dải tab; đọc lần đầu chậm cũng chưa có nút đầu trang; nên vào P-F94 | TL nhận: P-F94 (hàng 36) |
+| HD-569 | 🟡 | Thư viện: kệ Truyện | Dòng kho bản sao và dòng chỗ đặt kho hiện cùng lúc: Kệ xuống y 362 thay vì 224, hai nút cùng tên «Ẩn dòng nhắc»; nên vẽ thêm vào thiết kế, nên vào P-F94 | TL nhận: P-F94 (hàng 37) |
+| HD-570 | 🟡 | Thư viện: kệ Truyện | Đọc chỗ Viết tiếp lỗi: khối lỗi đẩy nút «Viết tiếp» xuống 92 px ngay sau khi bấm, dính sát dòng trên 0 px; nên vào P-F94 | TL nhận: P-F94 (hàng 38) |
+| HD-571 | 🟠 | Trang Truyện | Đang ở tab Tiến độ mà đổi số Chương đầu tiên: thông báo ghi Chương 41, bảng vẫn «Chương 1, 2, 3» tới khi đổi tab; nên vào P-C50 hàng 12 | mở |
+| HD-572 | 🟠 | Trang Truyện | Kho chỉ đọc: mục «Cài đặt của Truyện…» mờ, không lý do, không mở ra xem được; A22 cho xem và khóa nút; nên vào P-C50 hàng 12 | mở |
+| HD-573 | 🟡 | Trang Truyện | Cài đặt của Truyện: ghi kiểu ngoặc lỗi mà nút vẫn sáng ở kiểu chưa lưu, «Thử lại» xong focus về `body`; nên vào P-C50 hàng 12 | mở |
+| HD-574 | 🟡 | Trang Truyện | Vào lại trang mà đọc lại lỗi: thẻ lỗi đẩy cả trang xuống 116 px, không nói đang xem bản lần trước; nên vào P-E82 hàng 17 | mở |
