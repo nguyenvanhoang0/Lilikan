@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Mọi lượt CI có Rust; lưu và tìm kiếm.
 - **Bản sửa của** Không có. Câu hỏi của người làm ở [P-C52](P-C52-ca-rust-cham-nhat.md) và đề xuất ở báo cáo duyệt [#1930](https://github.com/nguyenvanhoang0/Lilikan/pull/1930).
 
-- **Làn** A · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Thường · **Dấu** CI · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Thường · **Dấu** CI · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Gấp** (CI là chỗ nghẽn của mọi phiếu)
 - **Cần có trước** —; **Mở khóa** —
 
