@@ -89,7 +89,15 @@ async function open(page, state = {}) {
         "lilikan.sample",
         JSON.stringify({
           stories: [
-            { story: { story_id, title: "Mùa gió chướng" }, volumes: [] },
+            {
+              story: {
+                story_id,
+                title: "Mùa gió chướng",
+                created_utc_ms: 0,
+                updated_utc_ms: 0,
+              },
+              volumes: [],
+            },
           ],
           chapters: [],
           docs: {},
