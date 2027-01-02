@@ -27,26 +27,48 @@ function shortDay(date: Date, beside: Date): string {
     : day;
 }
 
-// Câu về các bản cũ chưa kiểm được; `null` khi không có. Bản đọc được mà sai nội dung không tính: nó theo luật
-// dọn như trước, không phải thứ tác giả chờ đọc lại (phiếu P-G59).
+type OldBackupNote = "unchecked" | "damaged";
+const NOTE_REASON: Record<OldBackupNote, VaultBackupUnreadable["reason"]> = {
+  unchecked: "read_failed",
+  damaged: "invalid",
+};
+
+function oldBackupNote(
+  kind: OldBackupNote,
+  unreadable: readonly VaultBackupUnreadable[],
+  now: Date,
+): string | null {
+  const backups = unreadable
+    .filter(({ reason }) => reason === NOTE_REASON[kind])
+    .map(({ number, published_utc_ms }) =>
+      published_utc_ms === null
+        ? t("settings.backup.old_number", { number })
+        : shortDay(new Date(published_utc_ms), now),
+    );
+  if (backups.length === 0) return null;
+  return t(`settings.backup.${kind}_${backups.length === 1 ? "one" : "many"}`, {
+    count: backups.length,
+    backups: backups.join(", "),
+  });
+}
+
+// Câu ở thanh trạng thái về các bản cũ chưa kiểm được; `null` khi không có. Bản hỏng chỉ nói ở Cài đặt (P-G59).
 export function uncheckedNote(
   unreadable: readonly VaultBackupUnreadable[],
   now = new Date(),
 ): string | null {
-  const backups = unreadable
-    .filter(({ reason }) => reason === "read_failed")
-    .map(({ number, published_utc_ms }) =>
-      published_utc_ms === null
-        ? t("settings.backup.unchecked_number", { number })
-        : shortDay(new Date(published_utc_ms), now),
-    );
-  if (backups.length === 0) return null;
-  return t(
-    backups.length === 1
-      ? "settings.backup.unchecked_one"
-      : "settings.backup.unchecked_many",
-    { count: backups.length, backups: backups.join(", ") },
-  );
+  return oldBackupNote("unchecked", unreadable, now);
+}
+
+// Câu ở Cài đặt: bản cũ chưa kiểm được, rồi bản cũ bị hỏng; `null` khi không có bản nào.
+export function oldBackupsNote(
+  unreadable: readonly VaultBackupUnreadable[],
+  now = new Date(),
+): string | null {
+  const notes = (["unchecked", "damaged"] as const)
+    .map((kind) => oldBackupNote(kind, unreadable, now))
+    .filter((note) => note !== null);
+  return notes.length === 0 ? null : notes.join(" · ");
 }
 
 // Tình trạng nhật ký của một thế hệ. Năm chỉ ghi khi khác năm của chính bản sao lưu.

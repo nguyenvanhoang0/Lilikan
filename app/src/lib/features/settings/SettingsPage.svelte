@@ -32,7 +32,7 @@
     restoreError,
     failedState,
     middlePath,
-    uncheckedNote,
+    oldBackupsNote,
     type BackupErrorAction,
     type RestoredVault,
   } from "./backup-text";
@@ -872,9 +872,9 @@
                           <span role="cell"><strong>{row.title}</strong></span>
                           <span role="cell" class="when">
                             {coverageDate(row)}
-                            {#if uncheckedNote(row.listing.unreadable)}
-                              <small data-unchecked-backup>
-                                {uncheckedNote(row.listing.unreadable)}
+                            {#if oldBackupsNote(row.listing.unreadable)}
+                              <small data-old-backups>
+                                {oldBackupsNote(row.listing.unreadable)}
                               </small>
                             {/if}
                           </span>

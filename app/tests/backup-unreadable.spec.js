@@ -66,6 +66,7 @@ const time = (page) => page.locator('[data-status-item="last_backup"]');
 const settle = (page, run) =>
   page.evaluate((run) => globalThis.lilikanSample.settleBackup(run), run);
 const READ_FAILED = { reason: "read_failed" };
+const INVALID = { reason: "invalid" };
 // Ngày trong năm nay, để câu không kèm năm.
 const MONTH_DAY = new Date(new Date().getFullYear(), 0, 1, 12).getTime();
 
@@ -100,9 +101,39 @@ test("ca 1, 3, 5: the bar names unchecked packages of this story and the library
   await expect(time(page)).toHaveText(
     "Sao lưu hôm nay 00:01 · 2 bản cũ chưa kiểm được: bản số 12, 01/01",
   );
-  await settle(page, { scope, at });
+  // Bản hỏng chỉ nói ở Cài đặt (TL 2/1).
+  await settle(page, {
+    scope,
+    at,
+    rejected: [{ ...INVALID, number: 2, published_utc_ms: MONTH_DAY }],
+  });
   await settle(page, { scope: LIBRARY, at });
   await expect(time(page)).toHaveText("Sao lưu hôm nay 00:01");
+});
+
+test("Settings names damaged packages until they are gone", async ({
+  page,
+}) => {
+  await start(page);
+  const library = page.getByRole("heading", { level: 1, name: "Thư viện" });
+  await expect(library).toBeVisible();
+  const first = { ...INVALID, number: 1, published_utc_ms: MONTH_DAY };
+  const second = { ...INVALID, number: 2, published_utc_ms: null };
+  // Cài đặt đọc danh sách mỗi lần mở.
+  const expectNote = async (rejected, text) => {
+    await settle(page, { scope: LIBRARY, rejected });
+    await page.evaluate(() => (location.hash = "#/settings/data"));
+    const row = page.getByRole("row", { name: /Toàn Thư viện/ });
+    await expect(row).toBeVisible();
+    const note = row.locator("[data-old-backups]");
+    if (text === null) await expect(note).toHaveCount(0);
+    else await expect(note).toHaveText(text);
+    await page.evaluate(() => (location.hash = "#/"));
+    await expect(library).toBeVisible();
+  };
+  await expectNote([first], "Một bản cũ bị hỏng: 01/01");
+  await expectNote([first, second], "2 bản cũ bị hỏng: 01/01, bản số 2");
+  await expectNote([], null);
 });
 
 for (const width of [1440, 360])
@@ -113,17 +144,17 @@ for (const width of [1440, 360])
     );
     await settle(page, {
       scope: LIBRARY,
-      rejected: [1, 2, 3].map((number) => ({
-        ...READ_FAILED,
+      rejected: [1, 2, 3, 4].map((number) => ({
+        ...(number === 4 ? INVALID : READ_FAILED),
         number,
         published_utc_ms: null,
       })),
     });
     await page.evaluate(() => (location.hash = "#/settings/data"));
     await page.setViewportSize({ width, height: 900 });
-    const note = page.locator("[data-unchecked-backup]");
+    const note = page.locator("[data-old-backups]");
     await expect(note).toHaveText(
-      "3 bản cũ chưa kiểm được: bản số 1, bản số 2, bản số 3",
+      "3 bản cũ chưa kiểm được: bản số 1, bản số 2, bản số 3 · Một bản cũ bị hỏng: bản số 4",
     );
     const box = await note.boundingBox();
     const row = await page

@@ -108,12 +108,13 @@ Bảy tệp ở lõi và `default_parameter` ở vỏ Tauri mỗi nơi tự nhú
 - **Kiểm** ở thân PR #1982. Người kiểm (Windows) còn chờ.
 - **Ngoài phạm vi ghi** `import/limits.rs` (đọc phiên bản gói ở một nơi), `m02_wiki/shared_stamp/tests.rs` (hai chỗ gọi `status`, nay bớt một tham số).
 - **Ca cũ đổi** 12 ca lõi của P-A16, P-G15, P-G65 từng nhờ lượt hỏi trạng thái để dọn và hòa giải, nay gọi thẳng phần đầu của lượt sao lưu; `c21` tiêm lỗi vào kê khai thay vì gói. Ba ca đổi kỳ vọng vì một bản không đọc được không còn làm dừng lượt (c20, hai ca `review_r2`).
-- **Chỗ lệch bản sao** hai câu ghi chú không có trong bản sao; [nợ hình](../phat-trien/no-hinh/P-G59.md).
+- **Sửa vòng 1 (2/1)** lấy `main`, sinh lại `gen/commands.ts`; Cài đặt nói thêm «Một bản cũ bị hỏng: 24/12» ở cùng dòng, thanh trạng thái không nói (TL câu 1). Ba ca giao diện đỏ trước khi sửa.
+- **Chỗ lệch bản sao** ba câu ghi chú không có trong bản sao; [nợ hình](../phat-trien/no-hinh/P-G59.md).
 - **Xung đột** #1667, #1734, #1814, #1931, #1960: bên gộp sau lấy `main`. `Backup::status` bớt tham số `codecs`, nên ca mới của các PR đó có thể phải sửa chỗ gọi.
 - **Tiêu hao** 1 phiên; hạn mức không đo được trong phiên này.
 
 **Câu hỏi cho TL**
 
-1. Bản sai nội dung (`invalid`) có cần nói với tác giả không? Đang giữ như trước: không hiện câu nào, chỉ bản **chưa đọc được** mới có ghi chú.
-2. Ghi chú ở thanh trạng thái nằm trong mục «Sao lưu gần nhất», mục này mặc định tắt. Có cần hiện cả khi mục tắt không? Cài đặt luôn hiện.
-3. Nhịp gom báo ở giao diện dùng lại `chu_ky_hoi_tien_do` (500 ms). Có cần một tham số riêng không?
+Ba câu đầu TL đã trả lời 2/1: bản hỏng nói ở Cài đặt (đã làm); mục «Sao lưu gần nhất» tắt thì không hiện; không thêm tham số. Còn một câu:
+
+4. Gói do bản Lilikan mới hơn tạo đang được lõi xếp là sai nội dung (có từ trước phiếu này), nên Cài đặt cũng ghi là «bị hỏng» và gói đó vẫn bị dọn. Chỉ gặp khi tác giả cài lùi bản. Có cần tách riêng ở phiếu sau không?

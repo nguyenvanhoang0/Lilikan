@@ -954,7 +954,7 @@ test("reverses oldest-first generations for RestoreDialog while keeping coverage
   );
 });
 
-test("P-G59 ca 1, 3: Settings dates an unchecked old package as the real core lists it", async ({
+test("P-G59 ca 1, 3: Settings names unchecked and damaged old packages as the real core lists it", async ({
   page,
 }) => {
   await startTauri(page, {
@@ -963,13 +963,16 @@ test("P-G59 ca 1, 3: Settings dates an unchecked old package as the real core li
     generations: THREE_GENERATIONS,
     unreadable: unreadableCases,
   });
-  const day = new Date(unreadableCases[0].published_utc_ms).toLocaleDateString(
-    "vi-VN",
-    { day: "2-digit", month: "2-digit", year: "numeric" },
+  const [unchecked, , damaged] = unreadableCases.map(({ published_utc_ms }) =>
+    new Date(published_utc_ms).toLocaleDateString("vi-VN", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    }),
   );
-  // Bản đọc được mà sai nội dung không phải bản chờ kiểm.
+  // Bản đọc được mà sai nội dung là bản hỏng, không phải bản chờ kiểm.
   await expect(row(page, "Toàn Thư viện")).toContainText(
-    `2 bản cũ chưa kiểm được: ${day}, bản số 12`,
+    `2 bản cũ chưa kiểm được: ${unchecked}, bản số 12 · Một bản cũ bị hỏng: ${damaged}`,
   );
 });
 
