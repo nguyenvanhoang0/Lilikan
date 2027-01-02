@@ -106,7 +106,7 @@ BƯỚC 0 · CHỌN VIỆC (chưa đọc tài liệu khác, chưa dựng môi tr
    git fetch origin && git switch main && git pull --ff-only
    PHIEN=$(date -u +%d%H%M)-$RANDOM. gh không dùng được thì trả lời "Không có GitHub, dừng". gh báo GraphQL bị chặn thì dùng các lệnh REST ở mục 4.
    0a. python3 docs/quy-trinh/cong-cu/hang_viec.py tiep <cặp>
-       Lệnh in PR cần SỬA hoặc TIẾP mà không có ai đang làm; PR chờ duyệt mà xung đột với main cũng là SỬA, vì GitHub không chạy CI cho nó, dòng GẤP đứng trước, rồi PR mở khóa nhiều phiếu. Từ trên xuống: đọc bình luận mới nhất; PR đang chờ TL hay chủ dự án trả lời thì bỏ qua. Sang nhánh của PR, chạy python3 tools/check_phieu_doc.py --gate sua-gop-y <mã> <số> (SỬA) hoặc --gate tiep-tuc <mã> <số> (TIẾP); có DỪNG thì xét PR kế. "Commit của bạn" hiểu là commit cuối của nhánh.
+       Lệnh in PR cần SỬA hoặc TIẾP mà không có ai đang làm; PR chờ duyệt mà xung đột với main cũng là SỬA, vì GitHub không chạy CI cho nó (PR đã Đạt thì không: TL gỡ lúc gộp đợt, đừng tự lấy main), dòng GẤP đứng trước, rồi PR mở khóa nhiều phiếu. Từ trên xuống: đọc bình luận mới nhất; PR đang chờ TL hay chủ dự án trả lời thì bỏ qua. Sang nhánh của PR, chạy python3 tools/check_phieu_doc.py --gate sua-gop-y <mã> <số> (SỬA) hoặc --gate tiep-tuc <mã> <số> (TIẾP); có DỪNG thì xét PR kế. "Commit của bạn" hiểu là commit cuối của nhánh.
    0b. Không có việc ở 0a: python3 docs/quy-trinh/cong-cu/hang_viec.py lam <cặp>
        Từ trên xuống, lấy phiếu đầu tiên thỏa cả: --gate bat-dau <mã> không có DỪNG (bỏ qua dòng "phiên đầu chỉ nộp kế hoạch"); python3 tools/phieu_pr_mo.py --nhan <mã> thoát 0; git ls-remote origin "refs/heads/lam/<mã>-*" không có nhánh nào có commit trong 1 giờ qua. Phiếu sửa cùng tệp với PR đang mở thì xét phiếu kế trước; không còn phiếu khác thì vẫn nhận và ghi trong thân PR "Chạm #<số> ở <tệp>: bên gộp sau lấy main".
    Không có việc: trả lời "Không có việc" và dừng, không đổi gì trên repo.
@@ -188,6 +188,12 @@ Chủ dự án giao 28/12 23:39. TL chạy trong hội thoại của mình, mỗ
    - hoặc từ **4 đến 6** PR đã Đạt bất kỳ.
 
    Không chờ đủ ngưỡng (chủ dự án, 2/1/2027 19:51): phiếu dành cho CI gộp **riêng** ngay khi Đạt và CI xanh. PR khác đã Đạt, CI xanh, không xung đột với `main` lẫn với đợt đang chờ CI thì gộp luôn ở lượt đó. Còn xung đột thì TL gỡ trong đợt kế.
+
+   **Giữ PR đã Đạt khỏi lỗi thời** (chủ dự án, 2/1/2027 20:19; lượt CI đang chạy thì để chạy hết):
+   - Đợt đang chờ CI thì không gộp vào `main` PR mã nào xung đột với đợt đó.
+   - Đợt kế dựng **chồng lên** đợt đang chờ, không dựng lại từ `main`. Đợt trước vào `main` nguyên vẹn thì lượt CI của đợt kế vẫn dùng được.
+   - PR đã Đạt thì người làm không tự lấy `main`. TL gỡ xung đột trong đợt; chỉ trả về khi phải viết lại mã, và chỉ sau khi đợt đang chờ đã vào `main`, để lấy `main` đúng một lần.
+   - Thứ tự CI tự động: P-C56.
 
    Đây là lệnh gộp thường trực của chủ dự án cho PR đã Đạt ở commit cuối, CI xanh, không còn câu hỏi cho chủ dự án. PR còn câu hỏi, PR còn đỏ ở ca Windows, PR Dừng vá thì để chủ dự án quyết. TL đọc báo cáo duyệt trước khi gộp, không chỉ dựa vào lệnh.
 3. **Đóng phiếu, mở phiếu hết chặn**, viết hoặc tách phiếu mới trong phạm vi kế hoạch đợt đã có.
