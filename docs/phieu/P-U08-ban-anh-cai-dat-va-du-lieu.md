@@ -2,18 +2,18 @@
 
 - **Tạo lúc** 2027-01-02 10:12 (UTC+07:00)
 - **Ảnh hưởng đến** Người dùng giao diện tiếng Anh.
-- **Bản sửa của** Không có. Chủ dự án chốt 2/1 10:07: giao diện tiếng Anh có trước beta.
+- **Bản sửa của** Không có. Chủ dự án chốt 2/1 10:07: giao diện tiếng Anh có trước beta. TL sửa 2/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1130.md).
 
 - **Làn** B · **Bước** Đợt 5 (trước beta) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-U10](P-U10-soat-giao-dien-tieng-anh.md)
 
 ## Mục lục đọc
 
-**2 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U08`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+**2 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U08`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/thuat-ngu-tieng-anh.md` | dòng 1–49 | 1–49 | 614 |
+| 1 | `docs/quy-trinh/thuat-ngu-tieng-anh.md` | dòng 1–83 | 1–83 | 1.010 |
 | 2 | `app/src/lib/features/transfer/vi.json` | dòng 1–155 | 1–155 | 1.158 |
 
 ## Mục tiêu
@@ -25,7 +25,7 @@ Những màn nói về an toàn của chữ và dữ liệu, nơi dịch sai là
 | # | Tình huống | Được |
 |---|---|---|
 | 1 | Mỗi `vi.json` trong Phạm vi | có `en.json` cùng thư mục, đủ mọi khóa, đủ tham số |
-| 2 | Từ ở [bảng thuật ngữ](../quy-trinh/thuat-ngu-tieng-anh.md) | dùng đúng; cần từ chưa có thì chọn, ghi vào bảng ở Bàn giao |
+| 2 | Từ ở [bảng thuật ngữ](../quy-trinh/thuat-ngu-tieng-anh.md) | dùng đúng, nhất là §3; từ chung chưa có thì thêm hàng vào bảng ngay trong PR, lấy `main` và so bảng trước khi xin duyệt |
 | 3 | Câu có số đếm | `{count\|chapter\|chapters}`; không viết «chapter(s)» |
 | 4 | Câu về mất chữ, xóa, lưu trữ, sao lưu, phục hồi | đủ điều kiện, đúng mức cảnh báo; **liệt kê riêng ở thân PR** cặp Việt, Anh để người duyệt đọc từng câu |
 | 5 | Câu chỉ hiểu được khi thấy màn | mở màn đó rồi mới dịch; không đoán từ khóa |
@@ -34,7 +34,7 @@ Những màn nói về an toàn của chữ và dữ liệu, nơi dịch sai là
 
 ## Phạm vi sửa
 
-Chỉ tạo `en.json` ở: `app/src/lib/features/` (`settings-general/`, `settings-writing/`, `toolset/`, `transfer/`, `archive/`, `journey/`, `progress/`, `review-queue/`, `translation-terms/`). Không sửa mã, không sửa `vi.json`.
+Chỉ tạo `en.json` ở: `app/src/lib/features/` (`settings-general/`, `settings-writing/`, `toolset/`, `transfer/`, `archive/`, `journey/`, `progress/`, `review-queue/`, `translation-terms/`). Được thêm hàng vào `docs/quy-trinh/thuat-ngu-tieng-anh.md`. Không sửa mã, không sửa `vi.json`.
 
 ## Hợp đồng
 
