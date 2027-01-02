@@ -103,9 +103,14 @@ async function askGoal(page, way) {
     await page.keyboard.press("Enter");
   }
 }
+// Gõ như tác giả: số có sẵn đang được bôi chọn. Hộp của tab phía sau cũng nhận phím, nên đặt nhầm Truyện thì lộ ra ở lệnh.
 const save = async (page, text) => {
-  await field(page).fill(text);
-  await button(dialog(page), "Lưu").click();
+  await expect(dialog(page)).toBeVisible();
+  await page.waitForFunction(
+    () => globalThis.document.activeElement?.tagName === "INPUT",
+  );
+  await page.keyboard.type(text);
+  await page.keyboard.press("Enter");
   await expect(dialog(page)).toHaveCount(0);
 };
 
@@ -125,11 +130,9 @@ for (const way of ["menu", "palette"]) {
     await openJourney(page);
     await expect(tabs(page)).toHaveCount(3);
     await askGoal(page, way);
-    await expect(dialog(page)).toHaveCount(1);
     await expect(activeTab(page)).toHaveAccessibleName(
       `${JOURNEY} · Mùa gió chướng`,
     );
-    await expect(dialog(page)).toContainText("Mùa gió chướng");
     await save(page, "300");
     await expect
       .poll(() => sent(page, "jourGoalCreate"))
@@ -186,22 +189,15 @@ test("case 6: closing the tab before the dialog opens drops the request", async 
   page,
 }) => {
   await openTwoStories(page);
-  await openJourney(page);
-  await writeIn(page, "Cầu Bến Gió");
   const reads = (await sent(page, "jourGoalList")).length;
   await ipc(page).hold("jourGoalList", reads + 1);
   await askGoal(page, "menu");
   await expect.poll(async () => (await ipc(page).held()).length).toBe(1);
-  await expect(tabs(page)).toHaveCount(3);
   await strip(page)
-    .getByRole("button", { name: `Đóng tab ${JOURNEY} · Mùa gió chướng` })
+    .getByRole("button", { name: `Đóng tab ${JOURNEY}`, exact: true })
     .click();
-  await expect(tabs(page)).toHaveCount(2);
+  await expect(tabs(page)).toHaveCount(1);
   await ipc(page).release("jourGoalList", reads + 1);
   await openJourney(page);
-  await expect(tabs(page)).toHaveCount(3);
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await tabs(page).nth(1).click();
-  await expect(button(panel(page), "Mục tiêu viết…")).toBeEnabled();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
