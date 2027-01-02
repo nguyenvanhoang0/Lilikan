@@ -825,53 +825,54 @@ for (const width of [1100, 1440]) {
     `P-F28 row 3: every page keeps its place after a reload at ${width} px`,
     { tag: width === 1100 ? [] : "@lap" },
     async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    const story = await openStory(page);
-    for (const hash of [
-      "#/library",
-      story,
-      "#/search",
-      "#/settings",
-      "#/settings/data",
-      "#/library?tab=wiki",
-      "#/p/timeline",
-      "#/library?tab=archive",
-    ]) {
-      // Mục lịch sử của trang đã mở mang đường quay lại; thiếu nó thì là vừa tới tab, và trang cuộn tới dải tab.
-      await page.evaluate(
-        (to) => history.replaceState({ trail: [] }, "", to),
-        hash,
-      );
-      await setIncident(page, 1, "clean");
+      await page.setViewportSize({ width, height: 900 });
+      const story = await openStory(page);
+      for (const hash of [
+        "#/library",
+        story,
+        "#/search",
+        "#/settings",
+        "#/settings/data",
+        "#/library?tab=wiki",
+        "#/p/timeline",
+        "#/library?tab=archive",
+      ]) {
+        // Mục lịch sử của trang đã mở mang đường quay lại; thiếu nó thì là vừa tới tab, và trang cuộn tới dải tab.
+        await page.evaluate(
+          (to) => history.replaceState({ trail: [] }, "", to),
+          hash,
+        );
+        await setIncident(page, 1, "clean");
+        const notice = banner(page, restored);
+        await expect(notice, hash).toHaveCount(1);
+        await expect(notice, hash).toBeVisible();
+        await expect(notice, hash).toContainText(LOST);
+        const { hash: kept } = new URL(page.url());
+        expect(hash.startsWith("#/library") ? kept : kept.split("?")[0]).toBe(
+          hash,
+        );
+        await expect(editor(page), hash).toHaveCount(0);
+        const scroller = page.locator("[data-scroll-pane]");
+        const [box, content, pane] = await Promise.all(
+          [notice, page.getByRole("main").first(), scroller].map((locator) =>
+            locator.boundingBox(),
+          ),
+        );
+        expect(box.y, hash).toBeGreaterThanOrEqual(pane.y);
+        expect(box.y + box.height, hash).toBeLessThanOrEqual(content.y);
+        expect(box.x + box.width, hash).toBeLessThanOrEqual(
+          pane.x + pane.width,
+        );
+        expect(
+          await scroller.evaluate((el) => el.scrollWidth - el.clientWidth),
+          hash,
+        ).toBe(0);
+      }
       const notice = banner(page, restored);
-      await expect(notice, hash).toHaveCount(1);
-      await expect(notice, hash).toBeVisible();
-      await expect(notice, hash).toContainText(LOST);
-      const { hash: kept } = new URL(page.url());
-      expect(hash.startsWith("#/library") ? kept : kept.split("?")[0]).toBe(
-        hash,
-      );
-      await expect(editor(page), hash).toHaveCount(0);
-      const scroller = page.locator("[data-scroll-pane]");
-      const [box, content, pane] = await Promise.all(
-        [notice, page.getByRole("main").first(), scroller].map((locator) =>
-          locator.boundingBox(),
-        ),
-      );
-      expect(box.y, hash).toBeGreaterThanOrEqual(pane.y);
-      expect(box.y + box.height, hash).toBeLessThanOrEqual(content.y);
-      expect(box.x + box.width, hash).toBeLessThanOrEqual(pane.x + pane.width);
-      expect(
-        await scroller.evaluate((el) => el.scrollWidth - el.clientWidth),
-        hash,
-      ).toBe(0);
-    }
-    const notice = banner(page, restored);
-    await notice.getByRole("button", { name: "Đã hiểu" }).click();
-    await expect(notice).toHaveCount(0);
-  
-},
-);
+      await notice.getByRole("button", { name: "Đã hiểu" }).click();
+      await expect(notice).toHaveCount(0);
+    },
+  );
 }
 
 test("P-F28 row 3: a blank address and the editor still follow the resume point", async ({

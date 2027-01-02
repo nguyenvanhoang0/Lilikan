@@ -1554,40 +1554,39 @@ test.describe("P-E75", () => {
       `ca 7: the same drive is called out at ${width} px`,
       { tag: width === 1100 ? [] : "@lap" },
       async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 });
-      const ipc = await settings(
-        page,
-        "?backup-same-drive=1&backup-picker=cancel",
-      );
-      await expect(sameDrive(page)).toContainText(
-        "cùng ổ với dữ liệu của Lilikan, chưa chống được hỏng ổ",
-      );
-      const other = button(page, "Chọn nơi khác ổ…");
-      await other.click();
-      await expect
-        .poll(async () => (await requests(ipc, "cfgLocalSet")).length)
-        .toBe(0);
-      // Câu cảnh báo là dòng phụ của «Nơi lưu gói», đủ chữ; nút của nó đứng cạnh nút đổi nơi lưu (TL 1/1, P-F42).
-      await expect(
-        page.locator(".setting-row", { has: place(page) }),
-      ).toContainText("chưa chống được hỏng ổ");
-      expect(
-        await sameDrive(page).evaluate(
-          (line) => line.scrollWidth <= line.clientWidth,
-        ),
-      ).toBe(true);
-      const [text, action, change] = await Promise.all([
-        sameDrive(page).boundingBox(),
-        other.boundingBox(),
-        button(page, "Đổi nơi lưu…").boundingBox(),
-      ]);
-      expect(action.y).toBe(change.y);
-      expect(action.x + action.width).toBeLessThanOrEqual(change.x);
-      expect(change.y + change.height).toBeLessThanOrEqual(text.y);
-      expect(await pageWidth(page)).toBe(width);
-    
-},
-);
+        await page.setViewportSize({ width, height: 900 });
+        const ipc = await settings(
+          page,
+          "?backup-same-drive=1&backup-picker=cancel",
+        );
+        await expect(sameDrive(page)).toContainText(
+          "cùng ổ với dữ liệu của Lilikan, chưa chống được hỏng ổ",
+        );
+        const other = button(page, "Chọn nơi khác ổ…");
+        await other.click();
+        await expect
+          .poll(async () => (await requests(ipc, "cfgLocalSet")).length)
+          .toBe(0);
+        // Câu cảnh báo là dòng phụ của «Nơi lưu gói», đủ chữ; nút của nó đứng cạnh nút đổi nơi lưu (TL 1/1, P-F42).
+        await expect(
+          page.locator(".setting-row", { has: place(page) }),
+        ).toContainText("chưa chống được hỏng ổ");
+        expect(
+          await sameDrive(page).evaluate(
+            (line) => line.scrollWidth <= line.clientWidth,
+          ),
+        ).toBe(true);
+        const [text, action, change] = await Promise.all([
+          sameDrive(page).boundingBox(),
+          other.boundingBox(),
+          button(page, "Đổi nơi lưu…").boundingBox(),
+        ]);
+        expect(action.y).toBe(change.y);
+        expect(action.x + action.width).toBeLessThanOrEqual(change.x);
+        expect(change.y + change.height).toBeLessThanOrEqual(text.y);
+        expect(await pageWidth(page)).toBe(width);
+      },
+    );
   }
 
   test("ca 7: nothing is claimed when the drives differ or are unknown", async ({

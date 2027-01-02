@@ -609,33 +609,32 @@ test.describe("keyboard and geometry", () => {
       `measures at ${width} px`,
       { tag: width === 1100 ? [] : "@lap" },
       async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 });
-      await open(page);
-      const controls = frame(page).locator(
-        "button, input, a, textarea, [role='combobox']",
-      );
-      // 20 của bản thiết kế, thêm ô «Tìm cảnh» và «Thêm cảnh» ở cuối hai nhóm (phiếu P-F82).
-      expect(await controls.count()).toBeLessThanOrEqual(23);
-      await expect(page.locator("[data-chapter-map]")).toHaveCount(0);
-      await mapBar(page).click();
-      await timelineMenu(page).click();
-      await page.getByRole("menuitem", { name: "Arc…" }).click();
-      expect((await column(page).boundingBox()).width).toBe(300);
-      const small = await controls.evaluateAll((elements) =>
-        elements
-          .map((element) => element.getBoundingClientRect())
-          .filter(({ width: w, height: h }) => w < 24 || h < 24)
-          .map(({ width: w, height: h }) => `${w}×${h}`),
-      );
-      expect(small).toEqual([]);
-      const overflow = await page.evaluate(
-        () =>
-          document.querySelector("[data-scroll-pane]").scrollWidth -
-          document.querySelector("[data-scroll-pane]").clientWidth,
-      );
-      expect(overflow).toBeLessThanOrEqual(0);
-    
-},
-);
+        await page.setViewportSize({ width, height: 900 });
+        await open(page);
+        const controls = frame(page).locator(
+          "button, input, a, textarea, [role='combobox']",
+        );
+        // 20 của bản thiết kế, thêm ô «Tìm cảnh» và «Thêm cảnh» ở cuối hai nhóm (phiếu P-F82).
+        expect(await controls.count()).toBeLessThanOrEqual(23);
+        await expect(page.locator("[data-chapter-map]")).toHaveCount(0);
+        await mapBar(page).click();
+        await timelineMenu(page).click();
+        await page.getByRole("menuitem", { name: "Arc…" }).click();
+        expect((await column(page).boundingBox()).width).toBe(300);
+        const small = await controls.evaluateAll((elements) =>
+          elements
+            .map((element) => element.getBoundingClientRect())
+            .filter(({ width: w, height: h }) => w < 24 || h < 24)
+            .map(({ width: w, height: h }) => `${w}×${h}`),
+        );
+        expect(small).toEqual([]);
+        const overflow = await page.evaluate(
+          () =>
+            document.querySelector("[data-scroll-pane]").scrollWidth -
+            document.querySelector("[data-scroll-pane]").clientWidth,
+        );
+        expect(overflow).toBeLessThanOrEqual(0);
+      },
+    );
   }
 });
