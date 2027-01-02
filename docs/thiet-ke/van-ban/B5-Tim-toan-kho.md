@@ -129,7 +129,7 @@ Mỗi dòng: thứ khung hiện, dữ liệu đã có, việc còn thiếu.
 | «N đoạn trong M Chương (trên X)» | Lệnh trả từng đoạn khớp | Cần chốt | Trả thêm tổng số đoạn khớp, số Chương có khớp và số Chương của phạm vi trong cùng lần gọi (TL đặt tên trường); không thì số đếm sai khi vượt giới hạn trả về. Rủi ro tim_p95 200 ms → P-C15 hoặc P-B27. |
 | Lọc Loại bản thảo (Chương, Nháp) và Truyện | search_query chỉ nhận truy vấn, phạm vi, giới hạn | Cần chốt | Lọc ở lõi, trước khi cắt giới hạn, để số đếm đúng. Chưa kịp thì ẩn hai điều kiện này; Nguồn (Bản thảo, Hồ sơ Wiki) vẫn giữ vì hai lệnh riêng. |
 | Thư viện · Bản thảo độc lập | search_query.scope nhận ngữ cảnh Thư viện | Đủ | Thêm vào «Trong» để tìm riêng bản thảo ngoài Truyện. |
-| Toàn kho | Mỗi lần tìm một ngữ cảnh | Cần chốt | Gộp nhiều ngữ cảnh và xếp chung. Đề xuất TL 15/12: chưa làm ở đợt này vì bí mật và quyền đọc tính theo từng ngữ cảnh; giữ ở mục cuối, ghi «Cần chốt». |
+| Toàn kho | Mỗi lần tìm một ngữ cảnh | Đã chốt 2/1: làm trước beta, tên trên màn là «Mọi Truyện» ([P-U11](../../phieu/P-U11-tim-trong-moi-truyen.md)) | Gộp nhiều ngữ cảnh và xếp chung. Đề xuất TL 15/12: chưa làm ở đợt này vì bí mật và quyền đọc tính theo từng ngữ cảnh; giữ ở mục cuối, ghi «Cần chốt». |
 | «Đoạn 12» | segment_key | Cần chốt | Số thứ tự đoạn trong Doc, tính từ vị trí khối. |
 | Vùng tô trong đoạn | match_utf16: vùng tô sáng đầu tiên, gộp khi chồng nhau (#209) | Đủ | Tô đúng một vùng mỗi đoạn. |
 | «2 chỗ khớp trong đoạn này» | Chưa có số lần khớp | Cần chốt | Hẹp nhất: bỏ dòng này ở v0. Giữ thì lõi phải trả thêm độ lệch UTF-16 của từng chỗ khớp. |
