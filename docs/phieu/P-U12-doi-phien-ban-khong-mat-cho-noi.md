@@ -2,22 +2,25 @@
 
 - **Tạo lúc** 2027-01-02 10:34 (UTC+07:00)
 - **Ảnh hưởng đến** Phiên bản, tên Wiki trong bài, cảnh, Soạn thảo.
-- **Bản sửa của** Không có. [đối chiếu mục đích 2/1 10:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/1021-phien-ban.md), MD-420, MD-421, MD-423.
+- **Bản sửa của** Không có. [đối chiếu mục đích 2/1 10:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/1021-phien-ban.md), MD-420, MD-421, MD-423. TL sửa 2/1 theo mô phỏng [#1985](https://github.com/nguyenvanhoang0/Lilikan/pull/1985).
 
-- **Làn** A · **Bước** Đợt 5 (trước beta) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N4), UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (trước beta) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N4), UI/UX · **Mô phỏng** #1985 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**5 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U12`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**8 mục · khoảng 3.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U12`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n4_versions/main_version.rs` | dòng 60–145 | 60–145 | 292 |
-| 2 | `crates/lilikan-core/src/foundation/n4_versions/create.rs` | dòng 60–150 | 60–150 | 357 |
-| 3 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 425–600 | 425–600 | 541 |
-| 4 | `docs/phieu/P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md` | dòng 20–65 | 20–65 | 723 |
-| 5 | `app/src/app/DocPane.svelte` | dòng 465–530 | 465–530 | 375 |
+| 1 | `crates/lilikan-core/src/foundation/n4_versions/main_version.rs` | dòng 86–154 | 86–154 | 250 |
+| 2 | `crates/lilikan-core/src/foundation/n4_versions/create.rs` | dòng 47–174 | 47–174 | 462 |
+| 3 | `crates/lilikan-core/src/foundation/n4_versions/create_undo.rs` | dòng 59–106 | 59–106 | 133 |
+| 4 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 422–591 | 422–591 | 546 |
+| 5 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 116–232 | 116–232 | 296 |
+| 6 | `docs/phieu/P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md` | dòng 24–63 | 24–63 | 672 |
+| 7 | `src-tauri/src/version.rs` | dòng 49–186 | 49–186 | 456 |
+| 8 | `app/src/app/DocPane.svelte` | dòng 442–513 | 442–513 | 374 |
 
 - **Gấp** (TL 2/1): dữ liệu tác giả đã xác nhận bị mất chỗ mà không tự về, đúng loại lỗi chặn beta.
 
@@ -29,8 +32,8 @@ Ghim v1 làm bản chính, đang viết v2, sang Tìm kiếm rồi Esc: về đ�
 
 ## Bất biến
 
-1. Ba lối về một bản cũ («Khôi phục…», «Viết bản này», «Viết bản mới từ đây…») cho **cùng** kết quả với mọi chỗ nối: tên Wiki, cảnh, ý, ghi chú, dữ kiện.
-2. Đi v1 → v2 → v1 → v2 không mất thêm chỗ nào so với lúc rời từng bản.
+1. Ba lối về một bản cũ («Khôi phục…», «Viết bản này», «Viết bản mới từ đây…») cho **cùng** kết quả với mọi chỗ nối đang đăng ký ở `anchor_hooks()` (nay là cảnh, tên Wiki và nguồn trích Wiki). Ý, ghi chú, dữ kiện theo cùng đường khi có điểm nối.
+2. Đi v1 → v2 → v1 → v2 không mất thêm chỗ nào so với lúc rời từng bản. Về đúng bản văn mà chỗ đó đã gắn lần trước thì **luôn** về chỗ cũ, kể cả khi cuối đoạn có chữ lặp («ra Sáu Sáu»), nơi luật đoán của [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) ca 4b sẽ bỏ qua: đây là chữ cũ nguyên vẹn, không phải đoán.
 3. Đổi phiên bản và dò lại chỗ nối là một giao dịch: có đủ, hoặc chưa đổi gì.
 4. Đổi phiên bản không đổi chữ của bản nào.
 
@@ -39,26 +42,30 @@ Ghim v1 làm bản chính, đang viết v2, sang Tìm kiếm rồi Esc: về đ�
 | # | Tình huống | Ngắt | Được |
 |---|---|---|---|
 | 1 | Ca đầu ở Mục tiêu, bằng «Viết bản này» | giữa lượt ghi | như Mục tiêu; không còn việc «Cần gắn lại» của các chỗ đó |
-| 2 | Như ca 1, bằng «Viết bản mới từ đây…»; rồi Hoàn tác lượt tạo | — | như ca 1; Hoàn tác về đúng v2 cùng chỗ nối của v2 |
+| 2 | Như ca 1, bằng «Viết bản mới từ đây…»; rồi Hoàn tác lượt tạo | — | như ca 1; Hoàn tác về đúng v2 cùng chỗ nối của v2. Nay `ver_create_undo` trả `SameContent` nên không dò lại: chữ khác thì phải dò |
 | 3 | v1 → v2 → v1 → v2 | — | Bất biến 2 |
 | 4 | Tác giả đã tự gắn lại, hoặc đã từ chối một tên, khi ở v2 | — | giữ quyết định của tác giả, không ghi đè; như P-G03 |
 | 5 | Chỗ nối chỉ có ở v2, về v1 | — | mất chỗ, có việc như nay; sang v2 lại thì về |
 | 6 | Chương 20.000 tiếng, 500 cảnh, 500 tên | — | trong mức thời gian của lượt Khôi phục; ghi số đo |
 | 7 | Gửi lại cùng lượt; kho chỉ đọc; bài đang sửa ở khung khác | — | như nay |
-| 8 | Vừa Khôi phục xong, chưa gõ gì, bấm Ctrl+Z (MD-423) | — | chạy đúng Hoàn tác của lượt khôi phục; đã gõ rồi thì chỉ hoàn tác chữ vừa gõ |
+| 8 | Vừa Khôi phục xong, chưa gõ gì, bấm Ctrl+Z (MD-423) | — | chạy đúng Hoàn tác của lượt khôi phục; đã gõ rồi thì chỉ hoàn tác chữ vừa gõ. Còn hiệu lực cả khi thông báo 8 giây đã ẩn, tới lúc gõ chữ đầu tiên hay đổi bài |
 | 9 | Ca hai ở Mục tiêu, bằng «Trở lại vùng viết», Esc ở Tìm kiếm, nút lùi, từ Thư viện và Cài đặt (MD-421) | — | bản **đang viết**, đúng con trỏ, gõ được |
 | 10 | Mở Chương từ mục lục, trang Truyện, Mở nhanh khi ghim v1 | — | như nay: bản chính, có dải báo (P-F46 ca 12c) |
 | 11 | Mở một kết quả tìm ở bản chính | — | như nay |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n3_editor/`, `crates/lilikan-core/src/foundation/n4_versions/` và bộ thử; bộ thử chỗ nối ở `m02_wiki/`, `m04_tl/`; `src-tauri/src/` (truyền điểm nối vào hai lệnh); `app/src/app/` (`DocPane.svelte`, `App.svelte`, `StudioPage.svelte`), `app/src/lib/features/versions/`, `app/src/lib/editor/` (ca 8), `app/src/lib/bridge/`, `app/tests/`; tệp sinh. Không migration, không lệnh mới.
+`crates/lilikan-core/src/foundation/n3_editor/`, `crates/lilikan-core/src/foundation/n4_versions/` và bộ thử; bộ thử chỗ nối ở `m02_wiki/`, `m04_tl/`; `src-tauri/src/` (truyền điểm nối vào hai lệnh); `app/src/app/` (`DocPane.svelte`, `App.svelte`, `StudioPage.svelte`, `writing-place.svelte.ts`), `app/src/lib/features/versions/`, `app/src/lib/editor/` (ca 8), `app/src/lib/bridge/`, `app/tests/`; tệp sinh. Không migration, không lệnh mới.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4). Hai commit: lõi (ca 1 đến 7), rồi màn (ca 8 đến 11).
-- `ver_set_working` và `ver_create` gọi cùng đường dò chỗ gắn mà `Editor::with_restore` đang dùng, so bản **vừa rời** với bản vừa tới. Không viết phép dò thứ hai.
-- Điểm nối lấy từ `anchor_hooks` ở `state.rs`, như khi lưu.
+- `ver_set_working`, `ver_create`, `ver_create_undo` gọi cùng đường dò chỗ gắn mà `Editor::with_restore` đang dùng. Không viết phép dò thứ hai.
+- **Bản vừa rời phải truyền vào:** `anchor::scan_saved_doc` nay tự đọc `parent_revision_id`, tức bản lưu trước của chính v1, nên gọi thẳng thì tên vẫn không về. Thêm tham số `previous_revision_id` (lượt lưu thường để trống), hoặc `RestoreWrite::ContentChanged { from, to }`.
+- Thêm hàm nhận `&Editor` cho hai lệnh, giữ hàm `&Vault` cũ cho bộ thử; ở `src-tauri/src/version.rs` gọi bằng `session.editor` và bỏ `session.edit_grant` như `ver_restore`, giữ thứ tự khóa `session` trước `editor`. Điểm nối có sẵn ở `Editor::registered_anchor_hooks()`.
+- Ca 8: một trạng thái «việc cấp tài liệu vừa làm» ở Soạn thảo, [P-F84](P-F84-chia-chuong-tai-con-tro.md) ca 9b dùng chung.
+- Ca 9: cả nút lùi của chuột, bàn phím (`hashchange`); dùng lại nhánh `fromPoint` của nút «Mở v2».
+- Nên nhận sau khi đợt #1974 gộp: nhiều tệp trùng.
 - [P-F99](P-F99-mo-tu-cho-gan-toi-ban-dang-viet.md), [P-F39](P-F39-ket-qua-tim-mo-canh-chuong.md) sửa cùng chỗ mở bài ở `DocPane.svelte`: bên gộp sau lấy `main`.
 
 ## Miền hỗ trợ
