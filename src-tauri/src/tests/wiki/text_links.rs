@@ -390,6 +390,7 @@ fn save_time_with_one_and_two_owners() {
 
 mod candidates;
 mod citations;
+mod rename;
 
 /// Gói của cả Truyện với đúng bộ codec mà app đăng ký.
 fn package(c: &Chapter, folder: &std::path::Path) -> std::path::PathBuf {

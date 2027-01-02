@@ -495,33 +495,6 @@ pub fn wiki_profile_find(
     })
 }
 
-/// Yêu cầu đổi tên chính.
-#[derive(Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct WikiProfileRenameReq {
-    /// ID lượt ghi.
-    pub op_id: OpId,
-    /// ID hồ sơ.
-    pub profile_id: Uuid,
-    /// Tên chính.
-    pub title: String,
-}
-
-/// Kết quả đổi tên chính.
-#[derive(Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct WikiProfileRenameRes {}
-
-/// Đổi tên chính. Chuyển nguyên lỗi từ ca dùng hồ sơ.
-pub fn wiki_profile_rename(
-    vault: &Vault,
-    req: WikiProfileRenameReq,
-    now: UtcMs,
-) -> Result<WikiProfileRenameRes, AppError> {
-    profile::rename_profile(vault, req.op_id, req.profile_id, &req.title, now)?;
-    Ok(WikiProfileRenameRes {})
-}
-
 /// Yêu cầu ghi hoặc xóa tóm tắt.
 #[derive(Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -769,6 +742,8 @@ pub use citations::*;
 pub use fields::*;
 mod merge;
 pub use merge::*;
+mod rename;
+pub use rename::*;
 mod sharing;
 pub use candidates::*;
 pub use sharing::*;

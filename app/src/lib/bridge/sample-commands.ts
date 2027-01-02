@@ -153,6 +153,7 @@ import {
 } from "./sample-story-settings";
 import { FIRST_CHAPTER_KEY } from "./story-settings";
 import { sampleWiki, type SampleWikiShare } from "./sample-wiki";
+import type { SampleRename, SampleTextPlace } from "./sample-wiki-rename";
 import type { SampleFieldBook } from "./sample-wiki-fields";
 import type { SampleWikiMerge, SampleWikiUses } from "./sample-wiki-merge";
 import type { SampleTakeOver } from "./sample-wiki-take-over";
@@ -235,6 +236,8 @@ interface SampleState {
   wikiUses?: SampleWikiUses;
   wikiMerges?: SampleWikiMerge[];
   wikiTakeOvers?: SampleTakeOver[];
+  wikiTextPlaces?: SampleTextPlace[];
+  wikiRenames?: Record<string, SampleRename>;
   reviews?: LibReviewItem[];
   // Quyển còn hồ sơ, ý tưởng hay cảnh dự kiến của mô-đun, nên không phải Quyển trống (phiếu P-A96).
   module_volumes?: VolumeId[];
@@ -746,6 +749,46 @@ export function sampleCommands(
     empty: options.empty,
     wikiOff: options.wikiOff === true,
     stories: () => state.stories.map(({ story }) => story),
+    textDocs: {
+      place(target) {
+        const doc = state.docs[target.doc_id];
+        if (!doc || doc.context_id !== target.context_id) return null;
+        const home = docPlace(target);
+        const chapter = state.chapters.find(
+          ({ doc_id }) => doc_id === target.doc_id,
+        );
+        const main = versionTip(doc, null);
+        return {
+          context_id: target.context_id,
+          doc_id: target.doc_id,
+          story_id: home.story_id ?? fail("notfound.object"),
+          story_title: home.story_title ?? "",
+          volume_title: home.volume_title,
+          chapter_id: chapter?.chapter_id ?? null,
+          chapter_no: chapter?.chapter_no ?? null,
+          title: home.title,
+          archived: (chapter?.archived ?? doc.archived) === true,
+          main_text:
+            main.version_id === doc.version_id
+              ? null
+              : sampleText(main.content),
+        };
+      },
+      order: ({ doc_id }) =>
+        state.chapters.find((chapter) => chapter.doc_id === doc_id)
+          ?.position_no ?? Infinity,
+      read: (target) => findDoc(target),
+      write(target, content) {
+        const doc = findDoc(target);
+        const revision_id = saveVersion(
+          doc,
+          { expected_rev: doc.revision_id, content, session_end: false },
+          fail,
+        );
+        doc.updated_utc_ms = Date.now();
+        return revision_id;
+      },
+    },
     read: libraryRead,
     write: writeOnce,
     fail,

@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 30–72 | 30–72 | 182 |
+| 1 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 30–63 | 30–63 | 182 |
 | 2 | `app/src/lib/features/ideas/idea-editor.svelte.ts` | dòng 50–110 | 50–110 | 238 |
 
 ## Mục tiêu
