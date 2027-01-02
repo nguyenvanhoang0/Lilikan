@@ -40,14 +40,23 @@ export interface SampleData extends JourneyData {
   readonly gaps: readonly DayRange[];
 }
 
+// Phiên bắt đầu ở bản thảo độc lập mà bài nay thuộc Truyện này (P-C44).
+export const writtenAsDraft = (
+  data: SampleData,
+  session: SampleSession,
+): boolean =>
+  session.scope_id === null &&
+  sessionDoc(data, session)?.story_id === data.story_id;
+
 function inScope(
   data: SampleData,
   session: SampleSession,
   scope: string,
 ): boolean {
   if (scope === "all") return true;
-  if (scope === "standalone") return session.scope_id === null;
-  if (session.scope_id !== data.story_id) return false;
+  const moved = writtenAsDraft(data, session);
+  if (scope === "standalone") return session.scope_id === null && !moved;
+  if (session.scope_id !== data.story_id && !moved) return false;
   const volume = scopeVolume(scope);
   return volume === null || sessionDoc(data, session)?.volume_id === volume;
 }

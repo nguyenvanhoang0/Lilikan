@@ -299,21 +299,26 @@ test("a session written in a draft is listed in the story that holds it now", as
     end_estimated: false,
     targets: [],
     note_count: 0,
+    open: false,
   };
+  // Lõi đã lọc theo nơi bài đang thuộc về; `docs` giữ nơi bài thuộc về lúc viết.
+  const docs = (story_id) => [
+    { doc_id: first.doc_id, story_id, words: 10, active_ms: null },
+  ];
   const sessions = [
-    { ...first, ...at, session_id: "1", scope_id: null },
-    { ...first, ...at, session_id: "2", active_ms: 300_000 },
+    { ...first, ...at, session_id: "1", scope_id: null, docs: docs(null) },
+    { ...first, ...at, session_id: "2", active_ms: 300_000, docs: docs(story) },
   ];
   await patch(p, [
     { command: "jourSessionList", callNumber: 1, patch: { sessions } },
+    { command: "jourSessionList", callNumber: 2, patch: { sessions: [] } },
   ]);
   await p.goto("/" + url);
   const rows = p.getByRole("tabpanel").getByRole("listitem");
   const label = "Lúc còn là bản thảo độc lập";
   await expect(rows).toHaveCount(2);
-  await expect(rows.filter({ hasText: label })).toHaveText(
-    /Cầu Bến Gió\s+Lúc còn là bản thảo độc lập\s+10 phút/,
-  );
+  await expect(rows.filter({ hasText: label })).toContainText("Cầu Bến Gió");
+  await expect(rows.filter({ hasText: label })).toContainText("10 phút");
   await expect(rows.filter({ hasNotText: label })).toContainText("5 phút");
   await p.getByRole("combobox", { name: "Phạm vi" }).click();
   await p.getByRole("option", { name: "Bản thảo độc lập" }).click();

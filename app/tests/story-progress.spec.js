@@ -639,9 +639,9 @@ test("P-G88 ca 1 · lần đăng nói số lúc đăng khi Chương đã đổi 
   await expect(line).toHaveCount(0);
   const number = await renumber(page);
   await pick(page, "Cầu Bến Gió");
-  await expect(
-    reader(page).getByRole("heading", { level: 3 }),
-  ).toContainText(`Chương ${number + 2}`);
+  await expect(reader(page).getByRole("heading", { level: 3 })).toContainText(
+    `Chương ${number + 2}`,
+  );
   await expect(line).toHaveText(`Chương ${number} lúc đăng`);
 });
 // Lần chưa gắn bản: trang đọc vẫn có «Gắn bản…», thêm dòng số như lần đã gắn bản.

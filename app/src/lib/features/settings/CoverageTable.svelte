@@ -46,7 +46,9 @@
       <span role="cell" class="when">
         {latest(row)}
         {#if oldBackupsNote(row.listing.unreadable)}
-          <small data-old-backups>{oldBackupsNote(row.listing.unreadable)}</small>
+          <small data-old-backups>
+            {oldBackupsNote(row.listing.unreadable)}
+          </small>
         {/if}
       </span>
       <span

@@ -16,12 +16,11 @@ import {
   stepPeriod,
   unmeasuredRanges,
   volumeScope,
-  writtenAsDraft,
 } from "./journey.ts";
 
 // `sample-rules.ts` import tệp khác không kèm đuôi nên phải qua Vite.
 let server;
-let gapsIn, outputIn, sessionsIn;
+let gapsIn, outputIn, sessionsIn, writtenAsDraft;
 
 before(async () => {
   server = await createServer({
@@ -32,7 +31,7 @@ before(async () => {
     optimizeDeps: { noDiscovery: true, include: [] },
     ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
   });
-  ({ gapsIn, outputIn, sessionsIn } = await server.ssrLoadModule(
+  ({ gapsIn, outputIn, sessionsIn, writtenAsDraft } = await server.ssrLoadModule(
     "/src/lib/features/journey/sample-rules.ts",
   ));
 });
