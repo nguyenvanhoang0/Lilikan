@@ -242,8 +242,8 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-232 | 🟡 | Hành trình viết và Mục tiêu | Đang tải lần đầu: không tiêu đề, không tab, không `aria-busy`; nên vào P-E79 | đã sửa 02/01 (P-F78) |
 | HD-233 | 🟡 | Hành trình viết và Mục tiêu | Giờ phiên qua nửa đêm xuống hai dòng; tên Truyện dài làm ô Phạm vi rộng 722 px | TL nhận: P-F49 |
 | HD-234 | 🟠 | Tiến độ và Ghi lần đăng | Quyển, Chương chưa đặt tên hiện thành chỗ trống: «· Tiếng Việt», «Chương 3 ·», ô lọc Quyển có dòng trắng; không có số Quyển | TL nhận: P-F57 |
-| HD-235 | 🟡 | Tiến độ và Ghi lần đăng | Đang tải và đọc lỗi thì mất cả hàng tab, không `aria-busy`, thiếu câu «chưa có gì bị đổi»; P-E79 chưa kể `progress/` | TL nhận: P-F78 (tách từ P-E79) |
-| HD-236 | 🟡 | Tiến độ và Ghi lần đăng | Thêm nơi đăng đầu tiên, «Bỏ lọc», «Thử lại», «Tiếp tục»: focus về `body` | TL nhận: P-F57 |
+| HD-235 | 🟡 | Tiến độ và Ghi lần đăng | Đang tải và đọc lỗi thì mất cả hàng tab, không `aria-busy`, thiếu câu «chưa có gì bị đổi»; P-E79 chưa kể `progress/` | đã sửa 02/01 (P-F78) |
+| HD-236 | 🟡 | Tiến độ và Ghi lần đăng | Thêm nơi đăng đầu tiên, «Bỏ lọc», «Thử lại», «Tiếp tục»: focus về `body` | đã sửa một phần 02/01 (P-F78: «Thử lại»); TL nhận: P-F57 |
 | HD-237 | 🟡 | Tiến độ và Ghi lần đăng | Hộp «Thêm nơi đăng»: Enter không thêm, lỗi là chữ đen, «Thêm» là nút phụ; thiết kế chưa vẽ hộp này | TL nhận: P-F57, P-T25 (hình) |
 | HD-238 | 🟡 | Tiến độ và Ghi lần đăng | Chỉ có một nơi đăng vẫn vẽ nút đoạn một ô trông như nút bấm; chưa có nơi đăng vẫn hiện ô «Tất cả» | TL nhận: P-F57, P-T25 (hình) |
 | HD-239 | 🟡 | Tiến độ và Ghi lần đăng | Tên Chương dài: danh sách chọn rộng 765 px, tràn khỏi hộp 560 px (`Dropdown` dùng chung; thiết kế tối đa 420 px) | TL nhận: P-F42 |
@@ -543,6 +543,8 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-533 | 🟡 | Phiên bản và so sánh | Khung bản cũ ở 1.440 px: đầu khung và hai lệnh xếp nhiều dòng, mất 130 đến 174 px trước chữ | TL nhận: P-C50 (hàng 22) |
 | HD-534 | 🟡 | Phiên bản và so sánh | Bản cũ không thụt đầu dòng, đoạn cách 20 px; khung Chính cạnh đó thụt 25,9 px, cách 8 px | TL nhận: P-C50 (hàng 23) |
 | HD-535 | 🟡 | Phiên bản và so sánh | Tương phản cao: chữ khác trong đoạn «Sửa» mất cả nền lẫn gạch; nên vào P-F42 cùng HD-415 | TL nhận: P-C50 (hàng 24) |
-| HD-536 | 🟠 | Hành trình viết và Mục tiêu | Gõ dở tên cột mốc rồi bấm mục khác, × hay Ctrl+W của tab: chữ mất, không hỏi; P-F25 chỉ hỏi khi đổi màn; nên vào P-F95 | mở |
-| HD-537 | 🟠 | Hành trình viết và Mục tiêu | Một ghi chú đọc lỗi làm mất cả danh sách phiên đang xem, cả Cột mốc và Sản lượng; nên vào P-F49 ca 13 | mở |
-| HD-538 | 🟡 | Hành trình viết và Mục tiêu | Mỗi lần mở tab, ô Kỳ nhảy ngang 29 px, tên Truyện dài thì 556 px, vì «Truyện này» đổi thành tên thật; nên vào P-F49 ca 17 | mở |
+| HD-536 | 🟠 | Hành trình viết và Mục tiêu | Gõ dở tên cột mốc rồi bấm mục khác, × hay Ctrl+W của tab: chữ mất, không hỏi; P-F25 chỉ hỏi khi đổi màn; nên vào P-F95 | TL nhận: P-C53 (hàng 1) |
+| HD-537 | 🟠 | Hành trình viết và Mục tiêu | Một ghi chú đọc lỗi làm mất cả danh sách phiên đang xem, cả Cột mốc và Sản lượng; nên vào P-F49 ca 13 | TL nhận: P-C53 (hàng 2) |
+| HD-538 | 🟡 | Hành trình viết và Mục tiêu | Mỗi lần mở tab, ô Kỳ nhảy ngang 29 px, tên Truyện dài thì 556 px, vì «Truyện này» đổi thành tên thật; nên vào P-F49 ca 17 | TL nhận: P-C53 (hàng 3) |
+| HD-539 | 🟠 | Tiến độ và Ghi lần đăng | «Mở bản v1», «Mở bản đã lưu» ở 1.440, 1.920 px: con trỏ nằm ở bản đang viết, PageDown và chữ gõ rơi vào bản thảo; nên vào P-F57 ca 3 | mở |
+| HD-540 | 🟡 | Tiến độ và Ghi lần đăng | Lần đăng của Chương ở Lưu trữ mất khỏi danh sách khi lọc Quyển, hoặc khi Truyện không còn Chương nào; nên vào P-F57 Phần 2 ca 7 | mở |
