@@ -300,3 +300,63 @@ fn turned_off_or_read_only_still_lists() {
     found[0]["profile_title"] = Value::Null;
     assert_eq!(adoptions(&a, &idea), found);
 }
+
+fn sources(a: &Harness, profile: &str) -> Value {
+    a.call("wiki_citation_list", json!({"profile_id":profile}))["ideas"].clone()
+}
+
+fn main_context(a: &Harness, s: Uuid) -> String {
+    let vault = a.state().session().unwrap().vault.clone();
+    vault
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT context_id FROM contexts WHERE scope_id = ?1 AND context_kind = 'main'",
+                [s.as_bytes()],
+                |row| row.get(0).map(Uuid::from_bytes),
+            )?)
+        })
+        .unwrap()
+        .to_string()
+}
+
+// P-K50 ca 1, 2, 6: gỡ câu đưa nhầm vào Ông Sáu thì mất ở cả hai danh sách; sửa ý rồi Hoàn tác vẫn
+// đúng câu, đúng chỗ. Kho chỉ đọc và Wiki tắt thì từ chối.
+#[test]
+fn a_mistaken_adoption_is_removed_and_brought_back() {
+    let (_root, a, s) = setup_both();
+    let sau = create(&a, s, "Ông Sáu");
+    let idea = new_idea(&a, s);
+    let mut req = into_profile(&a, &idea, select(BODY, QUOTE), &sau);
+    req["aliases"] = json!(["Sáu Đò"]);
+    let id = a.call("wiki_idea_adopt", req)["adoption_id"].clone();
+    let (listed, cited) = (adoptions(&a, &idea), sources(&a, &sau));
+    assert_eq!(cited[0]["adoption_id"], id);
+    let context = main_context(&a, s);
+    let act = || json!({"op_id":op(),"context_id":context,"adoption_id":id});
+
+    let remove = act();
+    for _ in 0..2 {
+        let done = a.call("wiki_idea_adoption_remove", remove.clone());
+        assert_eq!(done, json!({}));
+        assert_eq!(adoptions(&a, &idea), json!([]));
+        assert_eq!(sources(&a, &sau), json!([]));
+    }
+    assert_eq!(get(&a, &sau)["aliases"][0]["text"], "Sáu Đò");
+    assert_eq!(idea_of(&a, &idea)["body"], BODY);
+
+    let longer = format!("Đầu ngày.\n{BODY}");
+    edit(&a, &idea, &longer);
+    assert_eq!(a.call("wiki_idea_adoption_restore", act()), json!({}));
+    assert_eq!(sources(&a, &sau), cited);
+    let mut moved = listed;
+    moved[0]["part"]["selection"] = select(&longer, QUOTE);
+    assert_eq!(adoptions(&a, &idea), moved);
+
+    disable_wiki(&a, s);
+    let code = |command| a.invoke(command, act()).unwrap_err()["code"].clone();
+    assert_eq!(code("wiki_idea_adoption_remove"), "module.off");
+    reopen_read_only(&a);
+    for command in ["wiki_idea_adoption_remove", "wiki_idea_adoption_restore"] {
+        assert_eq!(code(command), "vault.read_only");
+    }
+}

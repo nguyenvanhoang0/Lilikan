@@ -41,7 +41,7 @@ before(async () => {
 
 after(() => server.close());
 
-function start(texts) {
+function start(texts, ideas = [], options = {}, extra = {}) {
   const saved = JSON.stringify({
     stories: [],
     chapters: [],
@@ -50,12 +50,12 @@ function start(texts) {
     diagnostics: [],
     doc_points: {},
     space_point: null,
-    wiki: [profile()],
-    wikiSources: texts && { [PROFILE]: { texts, ideas: [] } },
+    wiki: [profile(extra)],
+    wikiSources: texts && { [PROFILE]: { texts, ideas } },
   });
   return sampleCommands(
     { getItem: () => saved, setItem: () => undefined },
-    { empty: true, failLibraryWith: null },
+    { empty: true, failLibraryWith: null, ...options },
   );
 }
 
@@ -89,4 +89,46 @@ test("a missing profile is refused with the core's code", async () => {
   await assert.rejects(start().wikiCitationList({ profile_id: id(99) }), {
     code: core.missing,
   });
+});
+
+// Gỡ và lấy lại lượt đưa ý (phiếu P-K50): cùng kết quả và mã lỗi với lõi.
+const idea = (i) => ({
+  adoption_id: id(300 + i),
+  idea_id: id(400 + i),
+  adopted_utc_ms: i,
+  excerpt: null,
+});
+const act = (op, i) => ({
+  op_id: id(500 + op),
+  context_id: id(11),
+  adoption_id: id(300 + i),
+});
+const ideasOf = async (commands) =>
+  (await commands.wikiCitationList({ profile_id: PROFILE })).ideas;
+
+test("a removed adoption leaves the list and comes back in place", async () => {
+  const commands = start([source(1)], [idea(1), idea(2)]);
+  for (const op of [1, 1, 2]) {
+    assert.deepEqual(await commands.wikiIdeaAdoptionRemove(act(op, 1)), {});
+    assert.deepEqual(await ideasOf(commands), [idea(2)]);
+  }
+  for (const op of [3, 3, 4]) {
+    assert.deepEqual(await commands.wikiIdeaAdoptionRestore(act(op, 1)), {});
+    assert.deepEqual(await ideasOf(commands), [idea(1), idea(2)]);
+  }
+});
+
+test("removing an adoption is refused with the core's codes", async () => {
+  for (const [code, adoption, options, extra] of [
+    ["notfound.object", 9, {}, {}],
+    ["module.off", 1, { wikiOff: true }, {}],
+    ["vault.read_only", 1, { readOnly: true }, {}],
+    ["notfound.archived", 1, {}, { archived: true }],
+  ]) {
+    const commands = start([], [idea(1)], options, extra);
+    await assert.rejects(commands.wikiIdeaAdoptionRemove(act(1, adoption)), {
+      code,
+    });
+    assert.deepEqual(await ideasOf(commands), [idea(1)]);
+  }
 });

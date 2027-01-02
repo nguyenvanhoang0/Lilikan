@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 92042f72ba75e90bce2a073b4f6f9e19ff904ea9f022d44db6a86b8bd461dba0
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 0466874b0e6620466907939b83d698778ea4e9e49ca43610bb944895de5d4e40
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 import { invoke } from "@tauri-apps/api/core";
@@ -649,6 +649,10 @@ import type { WikiIdeaAdoptReq } from "../../types/gen/WikiIdeaAdoptReq";
 import type { WikiIdeaAdoptRes } from "../../types/gen/WikiIdeaAdoptRes";
 import type { WikiIdeaAdoptionListReq } from "../../types/gen/WikiIdeaAdoptionListReq";
 import type { WikiIdeaAdoptionListRes } from "../../types/gen/WikiIdeaAdoptionListRes";
+import type { WikiIdeaAdoptionRemoveReq } from "../../types/gen/WikiIdeaAdoptionRemoveReq";
+import type { WikiIdeaAdoptionRemoveRes } from "../../types/gen/WikiIdeaAdoptionRemoveRes";
+import type { WikiIdeaAdoptionRestoreReq } from "../../types/gen/WikiIdeaAdoptionRestoreReq";
+import type { WikiIdeaAdoptionRestoreRes } from "../../types/gen/WikiIdeaAdoptionRestoreRes";
 import type { WikiMergeListReq } from "../../types/gen/WikiMergeListReq";
 import type { WikiMergeListRes } from "../../types/gen/WikiMergeListRes";
 import type { WikiMergePreviewReq } from "../../types/gen/WikiMergePreviewReq";
@@ -2075,6 +2079,14 @@ export function wikiIdeaAdopt(req: WikiIdeaAdoptReq): Promise<WikiIdeaAdoptRes> 
 
 export function wikiIdeaAdoptionList(req: WikiIdeaAdoptionListReq): Promise<WikiIdeaAdoptionListRes> {
   return invoke<WikiIdeaAdoptionListRes>("wiki_idea_adoption_list", { req }).catch(throwAppError);
+}
+
+export function wikiIdeaAdoptionRemove(req: WikiIdeaAdoptionRemoveReq): Promise<WikiIdeaAdoptionRemoveRes> {
+  return invoke<WikiIdeaAdoptionRemoveRes>("wiki_idea_adoption_remove", { req }).catch(throwAppError);
+}
+
+export function wikiIdeaAdoptionRestore(req: WikiIdeaAdoptionRestoreReq): Promise<WikiIdeaAdoptionRestoreRes> {
+  return invoke<WikiIdeaAdoptionRestoreRes>("wiki_idea_adoption_restore", { req }).catch(throwAppError);
 }
 
 export function wikiMergeList(req: WikiMergeListReq): Promise<WikiMergeListRes> {

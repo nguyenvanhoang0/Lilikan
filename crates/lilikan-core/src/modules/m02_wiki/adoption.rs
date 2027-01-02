@@ -32,7 +32,9 @@ use crate::{
 };
 
 mod reader;
+mod removal;
 pub(super) use reader::read_idea_adoptions;
+pub use removal::{AdoptionRef, remove_adoption, restore_adoption};
 
 const IDEA_KIND: &str = "idea";
 const SOURCE_ROLE: &str = "idea_source";

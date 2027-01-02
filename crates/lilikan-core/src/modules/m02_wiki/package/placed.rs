@@ -7,9 +7,10 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use super::{
+    super::lifecycle::resolve_profile_in,
     PROFILE_KIND,
     copies::child,
-    records::{ADOPTION, CITATION, IDEA_KIND, TEXT_LINK, unreadable},
+    records::{ADOPTION, CITATION, IDEA_KIND, Record, TEXT_LINK, unreadable},
 };
 use crate::{
     common::{UtcMs, error::AppError},
@@ -63,6 +64,10 @@ pub(super) struct Adoption {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source_anchor: Option<SourceAnchor>,
     pub adopted_utc_ms: UtcMs,
+    /// Có giá trị khi tác giả đã gỡ lượt này. Khi nhập, trạng thái gỡ theo lựa chọn của hồ sơ chứ
+    /// không theo ý, xem [`take_removals`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub removed_utc_ms: Option<UtcMs>,
 }
 
 impl TextLink {
@@ -244,7 +249,12 @@ impl Adoption {
         tx: &Transaction<'_>,
         ctx: Option<&ImportLoadContext>,
     ) -> Result<(), AppError> {
+        let mut removed = self.removed_utc_ms;
         if ctx.is_some_and(|ctx| ctx.takes_incoming(self.idea_id)) {
+            // Lấy ý của gói không được làm sống lại lượt đã gỡ ở máy.
+            if let Some(local) = removal(tx, self.id)? {
+                removed = local;
+            }
             tx.prepare_cached(
                 "DELETE FROM wiki_adoptions WHERE adoption_id=?1 OR operation_id=?2",
             )?
@@ -255,8 +265,8 @@ impl Adoption {
         tx.prepare_cached(
             "INSERT INTO wiki_adoptions
                 (adoption_id,idea_id,idea_kind,profile_id,context_id,operation_id,source_doc_id,
-                 source_revision_id,source_anchor_id,adopted_utc_ms)
-             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)",
+                 source_revision_id,source_anchor_id,adopted_utc_ms,removed_utc_ms)
+             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)",
         )?
         .execute(params![
             row.id.as_bytes(),
@@ -270,18 +280,32 @@ impl Adoption {
             row.source_anchor
                 .as_ref()
                 .map(|anchor| anchor.anchor_id.as_bytes()),
-            row.adopted_utc_ms
+            row.adopted_utc_ms,
+            removed
         ])?;
         Ok(())
     }
 
+    /// So khi nhập. Khác mỗi trạng thái gỡ thì vẫn là giống, để lượt nhập hỏi ở hồ sơ, không ở ý.
     pub(super) fn is_stored(&self, db: &Connection) -> Result<bool, AppError> {
+        self.matches(db, false)
+    }
+
+    /// Hậu kiểm dựng kho: trạng thái gỡ cũng phải đúng.
+    pub(super) fn is_restored(&self, db: &Connection) -> Result<bool, AppError> {
+        self.matches(db, true)
+    }
+
+    fn matches(&self, db: &Connection, with_removal: bool) -> Result<bool, AppError> {
         let stored = db
             .prepare_cached(&format!("{ADOPTIONS} WHERE w.adoption_id=?1"))?
             .query_row([self.id.as_bytes()], read_adoption)
             .optional()?;
         let mut expected = self.settled(db)?;
         expected.origin_id = expected.id;
+        if !with_removal && let Some(stored) = &stored {
+            expected.removed_utc_ms = stored.removed_utc_ms;
+        }
         Ok(stored == Some(expected))
     }
 
@@ -291,6 +315,39 @@ impl Adoption {
             .prepare_cached("SELECT 1 FROM wiki_adoptions WHERE adoption_id=?1 OR operation_id=?2")?
             .exists(params![self.id.as_bytes(), self.operation_id.as_bytes()])?)
     }
+}
+
+/// Trạng thái gỡ ở máy; `None` ngoài cùng khi máy chưa có lượt này.
+fn removal(db: &Connection, adoption: Uuid) -> Result<Option<Option<UtcMs>>, AppError> {
+    Ok(db
+        .prepare_cached("SELECT removed_utc_ms FROM wiki_adoptions WHERE adoption_id=?1")?
+        .query_row([adoption.as_bytes()], |row| row.get(0))
+        .optional()?)
+}
+
+/// Lấy hồ sơ của gói thì lượt đưa ý đã có ở máy theo trạng thái gỡ của gói, cả khi giữ ý. Lượt
+/// của hồ sơ đã gộp theo hồ sơ hiện hành, vì đó là hồ sơ tác giả thấy và chọn.
+pub(super) fn take_removals(
+    tx: &Transaction<'_>,
+    replacements: &BTreeSet<Uuid>,
+    ctx: &ImportLoadContext,
+) -> Result<(), AppError> {
+    if replacements.is_empty() {
+        return Ok(());
+    }
+    for record in ctx.module_records() {
+        if record["kind"] != ADOPTION {
+            continue;
+        }
+        let Record::Adoption(item) = Record::decode(record)? else {
+            continue;
+        };
+        if replacements.contains(&resolve_profile_in(tx, item.profile_id)?) {
+            tx.prepare_cached("UPDATE wiki_adoptions SET removed_utc_ms=?2 WHERE adoption_id=?1")?
+                .execute(params![item.id.as_bytes(), item.removed_utc_ms])?;
+        }
+    }
+    Ok(())
 }
 
 /// Hồ sơ mà bản ghi phải trỏ tới. Chỉ bản sao mới theo hồ sơ được chép: chép riêng một hồ sơ
@@ -338,7 +395,7 @@ const ADOPTIONS: &str = "SELECT w.adoption_id,w.idea_id,w.profile_id,w.context_i
         w.source_doc_id,w.source_revision_id,w.source_anchor_id,a.doc_id,
         (SELECT min(b.binding_no) FROM anchor_revisions b WHERE b.anchor_id=a.anchor_id),
         w.adopted_utc_ms,c.scope_id,s.scope_kind='library',
-        o.presence='present' AND o.lifecycle<>'purged_stub'
+        o.presence='present' AND o.lifecycle<>'purged_stub',w.removed_utc_ms
      FROM wiki_adoptions w JOIN objects o ON o.object_id=w.idea_id
      JOIN contexts c ON c.context_id=w.context_id JOIN scopes s ON s.scope_id=c.scope_id
      LEFT JOIN text_anchors a ON a.anchor_id=w.source_anchor_id";
@@ -388,6 +445,7 @@ fn read_adoption(row: &Row<'_>) -> rusqlite::Result<Adoption> {
         source_revision_id: optional_id_at(row, 6)?,
         source_anchor,
         adopted_utc_ms: row.get(10)?,
+        removed_utc_ms: row.get(14)?,
     })
 }
 
@@ -499,6 +557,10 @@ impl Candidates {
             .into_iter()
             .filter_map(|(item, idea)| {
                 let profile = profiles.contains(&item.profile_id);
+                // Lượt đã gỡ không còn là nguồn, nên thiếu đầu mút thì bỏ mà không báo.
+                if item.removed_utc_ms.is_some() && !(profile && idea) {
+                    return None;
+                }
                 let profile = present(item.profile_id, PROFILE_KIND, profile);
                 (present(item.idea_id, IDEA_KIND, idea) && profile).then_some(item)
             })

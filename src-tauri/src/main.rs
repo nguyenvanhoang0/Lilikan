@@ -185,6 +185,8 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         wiki::wiki_review_next,
         wiki::wiki_idea_adopt,
         wiki::wiki_idea_adoption_list,
+        wiki::wiki_idea_adoption_remove,
+        wiki::wiki_idea_adoption_restore,
         timeline::tl_view_get,
         timeline::tl_timeline_all_list,
         timeline::tl_timeline_create,

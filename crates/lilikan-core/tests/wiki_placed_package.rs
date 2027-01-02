@@ -45,11 +45,12 @@ use lilikan_core::{
             unshare_idea,
         },
         m02_wiki::{
-            AdoptIdea, AdoptionSource, AdoptionTarget, IdeaPart, SeenDoc, WikiAnchorSave,
-            WikiPackageCodec, WikiReadProvider, adopt_idea,
+            AdoptIdea, AdoptionRef, AdoptionSource, AdoptionTarget, IdeaPart, SeenDoc,
+            WikiAnchorSave, WikiPackageCodec, WikiReadProvider, adopt_idea,
             catalog::initialize_scope,
             lifecycle::{merge_profiles, purge_profile},
             profile::{NewProfile, add_alias, archive_profile, create_profile, remove_alias},
+            remove_adoption, restore_adoption,
             text_links::{
                 DecideTextLink, DecidedTextLink, LinkDecision, LinkPlace, PlaceDecision, TextSpan,
                 decide_text_link, list_text_links,
@@ -352,6 +353,22 @@ impl Machine {
             aliases: &[],
         };
         adopt_idea(&self.vault, &request, 4).unwrap().adoption_id
+    }
+
+    /// Gỡ hoặc lấy lại một lượt, từ Truyện đang mở.
+    fn set_removed(&self, story: Uuid, adoption_id: Uuid, removed: bool, now: i64) {
+        let context = "SELECT context_id FROM contexts WHERE scope_id=?1 AND context_kind='main'";
+        let request = AdoptionRef {
+            op_id: OpId::new(),
+            context_id: ContextId(self.id_of(context, story)),
+            adoption_id,
+        };
+        let act = if removed {
+            remove_adoption
+        } else {
+            restore_adoption
+        };
+        act(&self.vault, &request, now).unwrap();
     }
 
     fn rewrite_idea(&self, id: Uuid, body: &str) {
@@ -936,3 +953,103 @@ mod citations;
 mod take_over;
 #[path = "wiki_placed_package/taken_chapter.rs"]
 mod taken_chapter;
+
+// P-K50 ca 7: sao lưu rồi phục hồi, và nhập gói vào máy trống, lượt đã gỡ vẫn đã gỡ.
+#[test]
+fn a_removed_adoption_stays_removed_after_restore_and_import() {
+    let case = Case::new();
+    let idea = case.m.idea(case.story);
+    let wrong = case.m.adopt(idea, case.hanh);
+    let right = case.m.adopt(idea, case.sau);
+    case.m.set_removed(case.story, wrong, true, 20);
+    let empty = Machine::empty();
+    empty.import(&case.package(), &[]);
+    for here in [case.twin(), empty] {
+        assert_eq!(here.adoption_rows(), case.m.adoption_rows());
+        let [left] = <[_; 1]>::try_from(here.adoptions(idea)).unwrap();
+        assert_eq!(left.adoption_id, right);
+        // Hàng đi theo gói nên ở máy kia vẫn lấy lại được.
+        here.set_removed(case.story, wrong, false, 21);
+        assert_eq!(here.adoptions(idea).len(), 2);
+        here.assert_intact();
+    }
+}
+
+// P-K50 ca 7: gói và máy khác nhau ở trạng thái gỡ, cả hai chiều. Lượt nhập chỉ hỏi ở hồ sơ, và
+// trạng thái theo lựa chọn đó.
+#[test]
+fn a_removal_follows_the_choice_made_for_its_profile() {
+    for removed_here in [true, false] {
+        for choice in [KeepLocal, TakeIncoming] {
+            let case = Case::new();
+            let idea = case.m.idea(case.story);
+            let adoption = case.m.adopt(idea, case.hanh);
+            let here = case.twin();
+            let changed = if removed_here { &here } else { &case.m };
+            changed.set_removed(case.story, adoption, true, 20);
+            let package = case.package();
+            let asked: Vec<_> = here.preview(&package).items.iter().map(|i| i.id).collect();
+            assert_eq!(asked, [case.hanh]);
+            here.import(&package, &[(case.hanh, choice)]);
+            let removed = removed_here == (choice == KeepLocal);
+            assert_eq!(
+                here.adoptions(idea).is_empty(),
+                removed,
+                "removed here: {removed_here}, choice: {choice:?}"
+            );
+            assert_eq!(here.adoption_rows().len(), 1);
+        }
+    }
+}
+
+// Kề bên ca 7: ý trong gói cũng khác. Lấy ý mà Giữ hồ sơ thì lượt đã gỡ không sống lại; Giữ ý mà
+// Lấy hồ sơ thì lượt trở lại.
+#[test]
+fn taking_the_idea_does_not_bring_a_removed_adoption_back() {
+    for (idea_choice, profile_choice, left) in [
+        (TakeIncoming, KeepLocal, 0),
+        (KeepLocal, TakeIncoming, 1),
+        (TakeIncoming, TakeIncoming, 1),
+    ] {
+        let case = Case::new();
+        let idea = case.m.idea(case.story);
+        let adoption = case.m.adopt(idea, case.hanh);
+        let here = case.twin();
+        here.set_removed(case.story, adoption, true, 20);
+        case.m.rewrite_idea(idea, &format!("{IDEA} Gói viết thêm."));
+        here.import(
+            &case.package(),
+            &[(idea, idea_choice), (case.hanh, profile_choice)],
+        );
+        assert_eq!(
+            here.adoptions(idea).len(),
+            left,
+            "{idea_choice:?}, {profile_choice:?}"
+        );
+    }
+}
+
+// Kề bên ca 7: lượt của hồ sơ đã gộp theo lựa chọn của hồ sơ hiện hành.
+#[test]
+fn a_removal_on_a_merged_profile_follows_the_current_one() {
+    let case = Case::new();
+    let idea = case.m.idea(case.story);
+    let adoption = case.m.adopt(idea, case.hanh);
+    let me = case.m.profile(case.story, "Người mẹ");
+    merge_profiles(&case.m.vault, OpId::new(), case.hanh, me, 5).unwrap();
+    let here = case.twin();
+    case.m.set_removed(case.story, adoption, true, 20);
+    here.import(&case.package(), &[(me, TakeIncoming)]);
+    assert!(here.adoptions(idea).is_empty());
+}
+
+// Kề bên ca 7: gói Truyện thiếu một đầu của lượt đã gỡ thì không báo thiếu.
+#[test]
+fn a_removed_adoption_never_reports_a_missing_endpoint() {
+    let case = Case::new();
+    let idea = case.m.idea(case.story);
+    let adoption = case.m.adopt(idea, case.sau);
+    case.m.set_removed(case.story, adoption, true, 20);
+    case.m.unshare(case.sau);
+    assert_eq!(case.missing(), []);
+}

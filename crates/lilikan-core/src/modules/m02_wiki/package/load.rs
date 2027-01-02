@@ -14,7 +14,7 @@ use super::super::load_wiki_profile;
 use super::{
     PROFILE_KIND,
     capture::{read_attribute_defs, read_merge, read_profile, read_sections, read_types},
-    chapter_marks, cited, incoming,
+    chapter_marks, cited, incoming, placed,
     records::{
         CATALOG, Catalog, Details, MERGE, Merge, MergeLog, Placement, Profile, Record, Tag,
         unreadable,
@@ -128,6 +128,9 @@ pub(super) fn load_replacing(
         }
     }
     settle_wiki_ref_reviews(tx, &returned, true, now)?;
+    if let Some(context) = context {
+        placed::take_removals(tx, replacements, context)?;
+    }
     chapter_marks::clear_taken(tx, &records, context)?;
     // Sau mọi hồ sơ và tên của lô: liên kết và lượt đưa ý có khóa ngoại tới chúng, còn dấu ở
     // gợi ý phải biết hồ sơ nào thật sự có ở kho.
@@ -592,7 +595,9 @@ pub(super) fn verify(
                 })
             }
             Record::Link(link) => link.is_stored(db)?,
-            Record::Adoption(adoption) => adoption.is_stored(db)?,
+            // Lượt nhập để trạng thái gỡ theo lựa chọn của hồ sơ, nên không đòi giống gói.
+            Record::Adoption(adoption) if context.is_some() => adoption.is_stored(db)?,
+            Record::Adoption(adoption) => adoption.is_restored(db)?,
             Record::Citation(citation) => citation.is_stored(db)?,
             // Lượt nhập đã loại hàng bị bỏ khỏi hậu kiểm, nên ở đó phải khớp tuyệt đối.
             Record::Mark(mark) if context.is_some() => mark.is_stored(db)?,

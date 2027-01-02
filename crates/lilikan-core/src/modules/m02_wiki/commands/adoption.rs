@@ -3,11 +3,12 @@
 use rusqlite::{Connection, OptionalExtension};
 
 use super::super::{
-    AdoptIdea, AdoptedField, AdoptionSource, AdoptionTarget, FieldMode, IdeaPart, SeenDoc,
-    adoption, invalid, require_wiki_enabled, value::AttributeValue,
+    AdoptIdea, AdoptedField, AdoptionRef, AdoptionSource, AdoptionTarget, FieldMode, IdeaPart,
+    SeenDoc, adoption, invalid, require_wiki_enabled, value::AttributeValue,
 };
 use super::{AppError, Deserialize, OpId, Serialize, TS, UtcMs, Uuid, Vault, WikiAttributeInput};
 use crate::{
+    common::id::ContextId,
     contracts::wiki::v1::IdeaAdoptionsRequest,
     foundation::n3_editor::anchor::{self, Boundary},
 };
@@ -327,6 +328,77 @@ fn read_part(
             lost: true,
         },
     })
+}
+
+/// Yêu cầu gỡ một lượt đưa ý.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WikiIdeaAdoptionRemoveReq {
+    /// ID lượt ghi.
+    pub op_id: OpId,
+    /// Ngữ cảnh tác giả đang đứng: Truyện đang mở hoặc Thư viện.
+    pub context_id: ContextId,
+    /// ID lượt đưa vào.
+    pub adoption_id: Uuid,
+}
+
+/// Kết quả gỡ lượt đưa ý.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WikiIdeaAdoptionRemoveRes {}
+
+/// Gỡ lượt đưa ý, giữ chữ của trường, bí danh và ý nguồn. Giữ nguyên lỗi của
+/// [`adoption::remove_adoption`].
+pub fn wiki_idea_adoption_remove(
+    vault: &Vault,
+    req: &WikiIdeaAdoptionRemoveReq,
+    now: UtcMs,
+) -> Result<WikiIdeaAdoptionRemoveRes, AppError> {
+    adoption::remove_adoption(
+        vault,
+        &AdoptionRef {
+            op_id: req.op_id,
+            context_id: req.context_id,
+            adoption_id: req.adoption_id,
+        },
+        now,
+    )?;
+    Ok(WikiIdeaAdoptionRemoveRes {})
+}
+
+/// Yêu cầu lấy lại lượt đưa ý đã gỡ.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WikiIdeaAdoptionRestoreReq {
+    /// ID lượt ghi.
+    pub op_id: OpId,
+    /// Như lúc gỡ.
+    pub context_id: ContextId,
+    /// ID lượt đưa vào.
+    pub adoption_id: Uuid,
+}
+
+/// Kết quả lấy lại lượt đưa ý.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WikiIdeaAdoptionRestoreRes {}
+
+/// Lấy lại lượt đã gỡ, kể cả chỗ trích. Giữ nguyên lỗi của [`adoption::restore_adoption`].
+pub fn wiki_idea_adoption_restore(
+    vault: &Vault,
+    req: &WikiIdeaAdoptionRestoreReq,
+    now: UtcMs,
+) -> Result<WikiIdeaAdoptionRestoreRes, AppError> {
+    adoption::restore_adoption(
+        vault,
+        &AdoptionRef {
+            op_id: req.op_id,
+            context_id: req.context_id,
+            adoption_id: req.adoption_id,
+        },
+        now,
+    )?;
+    Ok(WikiIdeaAdoptionRestoreRes {})
 }
 
 /// Công tắc Wiki ở phạm vi của ý.

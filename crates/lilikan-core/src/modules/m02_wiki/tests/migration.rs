@@ -21,7 +21,7 @@ use crate::{
 };
 
 /// Số migration mới nhất của `m02_wiki`; phiếu thêm migration tăng ở đây.
-const LATEST: i64 = 7;
+const LATEST: i64 = 9;
 
 fn wiki_sequence(conn: &Connection) -> i64 {
     conn.query_row(
@@ -330,9 +330,13 @@ fn keeps_existing_adoptions_as_whole_ideas() {
     drop(directory.open());
     let conn = directory.workspace();
     assert_eq!(wiki_sequence(&conn), LATEST);
-    expected[0].push(Value::Null);
+    // Hai cột thêm sau: neo của phần đã đưa vào (0004) và giờ gỡ (0009), đều trống.
+    expected[0].extend([Value::Null, Value::Null]);
     assert_eq!(rows(&conn, "*"), expected);
-    assert_eq!(rows(&conn, "source_anchor_id"), [[Value::Null]]);
+    assert_eq!(
+        rows(&conn, "source_anchor_id, removed_utc_ms"),
+        [[Value::Null, Value::Null]]
+    );
     assert!(
         !conn
             .prepare("PRAGMA foreign_key_check")
