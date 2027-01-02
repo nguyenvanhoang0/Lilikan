@@ -327,7 +327,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md) | Lệnh Tauri của Dữ kiện theo mốc | B | Đợt 4 (9) | M | Thường | — | P-G79, P-M47, P-M58, P-M63, P-K06, P-A84, P-K13, P-M85, P-G14, P-K24, P-G71 |
 | [P-E44](P-E44-noi-wiki-x-timeline.md) | Wiki × Timeline trên kho thật | B | Đợt 4 (nối màn) | M | Thường | UI/UX | P-G77, P-E43, P-B47, P-E24, P-F68, P-G13 |
 | [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) | Lệnh Tauri xác nhận tên trong bản văn và đưa ý vào Wiki | B | Đợt 5 (10) | M | Thường | — | P-K04 |
-| [P-E46](P-E46-dua-y-vao-wiki-tren-man.md) | Đưa một ý tưởng vào hồ sơ Wiki từ màn Ý tưởng | B | Đợt 5 (10) | M | Thường | UI/UX | P-K50, P-T23, P-E61, P-E29, P-E45, P-E31 |
+| [P-E46](P-E46-dua-y-vao-wiki-tren-man.md) | Đưa một ý tưởng vào hồ sơ Wiki từ màn Ý tưởng | B | Đợt 5 (10) | M | Thường | UI/UX | P-K54, P-K50, P-T23, P-E61, P-E29, P-E45, P-E31 |
 | [P-E47](P-E47-ten-wiki-trong-vung-viet.md) | Tên Wiki trong vùng viết: gạch dưới, xem nhanh, đổi hồ sơ | B | Đợt 5 (10) | M | Thường | UI/UX | P-B95, P-B47, P-G03, P-E45 |
 | [P-E48](P-E48-man-duyet-wiki-sau-chuong.md) | Duyệt Wiki sau khi viết xong một Chương, có gợi ý tên hay gặp mà chưa có hồ sơ | B | Đợt 5 (10) | L | Thường | UI/UX, Hợp đồng | P-F67, P-G66, P-E47, P-E31, P-K05 |
 | [P-E49](P-E49-cong-cu-o-khung-phu.md) | Mở Wiki, Ý tưởng, Timeline ở khung Phụ; cột công cụ nhớ thứ tự, bề rộng, bảng đang mở | B | Đợt 5 (10) | L | Thường | UI/UX | P-E53, P-B95, P-E19, P-B47, P-B96, P-F14, P-E68 |
@@ -588,6 +588,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-K52](P-K52-dua-timeline-doc-lap-vao-truyen.md) | «Đưa vào Truyện…»: chép cảnh ở Timeline độc lập vào một Truyện | D | Đợt 6 (sau beta) | M | Cơ chế | Cơ chế (N6), Hợp đồng, UI/UX | P-C30, P-G68 |
 | [P-K53](P-K53-thuat-ngu-di-cung-ho-so.md) | Thuật ngữ đi cùng hồ sơ: sửa ghi chú không mất Đã duyệt, đổi tên thì nhắc, tra được bằng tên bản dịch | D | Đợt 5 (10) | M | Thường | Hợp đồng, UI/UX | P-K19 |
 | [P-K54](P-K54-hoan-tac-dung-nhu-cu-o-loi.md) | Lõi: bỏ đáp án, khôi phục Chương rồi Hoàn tác thì mọi thứ đúng như cũ; ý đưa vào hồ sơ nhớ mục đã nhận | D | Đợt 4 (lõi) | M | Cơ chế | Cơ chế (N2), Hợp đồng | — |
+| [P-K55](P-K55-viec-truoc-khi-viet.md) | Truyện mới có danh sách «Trước khi viết»: mỗi dòng là một lối tắt tới đúng chỗ đặt | B | Đợt 5 | M | Thường | UI/UX | P-E82, P-F62, P-U13 |
 | [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md) | Wiki: từ điển trường trong cơ sở dữ liệu, mục con của hồ sơ, giá trị trỏ hồ sơ khác | D | Đợt 3 (7B) | M | Đầu nhóm | Cơ chế (N10, N8) | P-T04 |
 | [P-M03](P-M03-ho-17-khac-cho-loai-quan-he.md) | Quan hệ: họ 17 «Khác» cho loại quan hệ tự đặt | D | Đợt 3 (7B) | S | Cơ chế | Cơ chế (N8) | P-T04 |
 | [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md) | Wiki: gộp hồ sơ chuyển đích `ref`, xóa vĩnh viễn để dấu và việc cần xử lý | D | Đợt 3 (7B) | M | Cơ chế | Cơ chế (N10) | P-M02 |
@@ -717,6 +718,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-U13](P-U13-muc-tieu-viet-dung-truyen.md) | «Mục tiêu viết…» đặt đúng Truyện đang viết, và sửa được số ngay hôm nay | B | Đợt 5 (trước beta) | S | Thường | UI/UX | — |
 | [P-U14](P-U14-menh-de-de-doc-khong-mat-chu.md) | Mệnh đề lượt hai: mở cột bên vẫn đọc được bảng, Esc không mất chữ, câu đúng khi Chương ở Lưu trữ | B | Đợt 5 (dọn lỗi) | M | Thường | UI/UX | — |
 | [P-U15](P-U15-lich-tieng-anh.md) | Lịch ở Truyện tiếng Anh: tên bậc, thứ, tháng và cả nhãn ngày đều là tiếng Anh | A | Đợt 5 (trước beta) | M | Thường | Hợp đồng | P-U06 |
+| [P-U16](P-U16-mo-trang-moi-tu-dau-trang.md) | Mở sang trang khác thì hiện từ đầu trang, không từ giữa danh sách | C | Đợt 5 (dọn lỗi) | S | Thường | UI/UX | — |
 | [P-W01](P-W01-khung-web.md) | Khung web chạy được, có bộ kiểm và dùng chung màu với app | W | Web đợt 1 (1a) | M | Thường | — | — |
 | [P-W02](P-W02-mau-trang-chu-ke-sach.md) | Mẫu trang chủ · Kệ sách | W | Web đợt 1 (1a) | M | Thường | — | — |
 | [P-W03](P-W03-mau-trang-chu-trang-viet.md) | Mẫu trang chủ · Trang viết | W | Web đợt 1 (1a) | M | Thường | — | — |
