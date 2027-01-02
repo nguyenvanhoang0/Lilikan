@@ -108,14 +108,14 @@ Bảng Lịch sử cấu trúc.
 
 ## Bàn giao
 
-- **Đã đọc** 4/4 mục. Đọc thêm: `LiveChapters`, `live-moves`, `LiveArchive`, `VaultArchive`, `story-reader` (các chỗ hiện nút «Hoàn tác»), `n2_library/chapter_moves.rs` (luật khóa của ca 4c).
+- **Đã đọc** 4/4 mục. Đọc thêm: các chỗ hiện nút «Hoàn tác», `n2_library/chapter_moves.rs` (luật khóa của ca 4c).
 - **Đã xong:** `shell/structure-undo.ts` là một cửa: vừa hiện thông báo có «Hoàn tác» vừa nhớ lượt; Ctrl+Z gọi đúng hàm của nút. Nhớ 20 lượt mỗi Truyện, xóa khi mở kho. Dời một Chương đi qua `lib_chapters_move`. Phần 2 đủ, trừ ca 1f.
 - **Khác trước khi hoàn tác lượt dời:** lõi chỉ so chỗ của chính Chương đã dời, nên Chương khác đổi chỗ sau đó không còn chặn Hoàn tác.
 - **Dấu chặn:** tạo Chương, Truyện, bản thảo; đưa bản thảo vào Truyện; tạo Chương từ bản thảo ([P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md), [P-G44](P-G44-sao-chep-ban-thao-hoan-tac-tao-chuong.md) thay bằng lượt hoàn tác thật); khôi phục Quyển.
-- **Chờ phiếu khác:** ca 1f chờ [P-F13](P-F13-ngoai-truyen-so-rieng.md), vì lõi chưa tạo Ngoại truyện. Ca 4f: Thư viện chưa có lệnh cất bản thảo ([P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md)); đã thử bằng khôi phục rồi Ctrl+Z, P-F65 gọi `offerUndo` với `{ story: null, inLibrary: true }`. Vế «đổi số» ở ca 1 không xảy ra: nút này luôn thêm vào cuối mạch.
-- **Ngoài Phạm vi sửa:** `bridge/sample-commands.ts`, `sample-structure.ts` (cầu mẫu chặn nhầm ca 4c, lõi thì không); `app/page-undo.ts` (tách khỏi `App.svelte`); `settings-general` (dòng giải thích ở danh sách phím); tham số `cua_so.luot_hoan_tac_nho`; `n2_library/tests/undo_steps.rs` (chỉ bộ thử, so cầu mẫu với lõi); số dòng của `live-gather.ts` ở Mục lục đọc của P-E91, vì tệp đó ngắn đi.
+- **Chờ phiếu khác:** ca 1f chờ [P-F13](P-F13-ngoai-truyen-so-rieng.md), vì lõi chưa tạo Ngoại truyện. Ca 4f: Thư viện chưa có lệnh cất bản thảo ([P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md)); đã thử bằng khôi phục rồi Ctrl+Z, P-F65 gọi `offerUndo` với `{ story: null, inLibrary: true }`.
+- **Ngoài Phạm vi sửa:** `bridge/sample-commands.ts`, `sample-structure.ts` (cầu mẫu chặn nhầm ca 4c, lõi thì không); `app/page-undo.ts` (tách khỏi `App.svelte`); `settings-general` (dòng giải thích ở danh sách phím); tham số `cua_so.luot_hoan_tac_nho`; `n2_library/tests/undo_steps.rs` (chỉ bộ thử, so cầu mẫu với lõi); số dòng ở Mục lục đọc của P-E91.
 - **Chỗ lệch bản sao** (A0, A20, A21 `1798614438-7b78`): A0 đặt Chương mới vào Quyển cuối danh sách; A21 mục 1 còn câu «Cảnh có neo không tự dời đoạn văn.» và «Sao chép ở bản thảo»; nút «+ Chương ngoài Quyển» không có trong A0. Hình ở [nợ hình](../phat-trien/no-hinh/P-F74.md).
-- **Kiểm:** kết quả ở thân PR #2030. Ba ca `p_c13_…` của lõi đỏ khi chạy bằng root, xanh bằng người dùng thường. Ca cũ tìm nút «Chương mới» ở Truyện có Quyển đã đổi theo nhãn mới. Thông báo mới nằm giữa đáy Soạn thảo 8 giây, che chỗ bấm ở đó.
+- **Kiểm:** kết quả ở thân PR #2030. Ba ca `p_c13_…` của lõi đỏ khi chạy bằng root, xanh bằng người dùng thường. Thông báo mới nằm giữa đáy Soạn thảo 8 giây, che chỗ bấm ở đó.
 - **Tiêu hao:** 1 phiên.
 
 **Câu hỏi cho TL** (đã chọn cách hẹp nhất):
