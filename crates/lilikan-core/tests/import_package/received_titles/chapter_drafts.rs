@@ -630,6 +630,7 @@ fn an_undecided_draft_is_one_leftover_chapter() {
                     op_id: OpId::new(),
                     object_id: d.chapter,
                     undo_of_op_id: None,
+                    hide_turns: None,
                 },
                 80,
                 &[],

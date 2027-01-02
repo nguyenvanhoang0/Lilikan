@@ -81,6 +81,7 @@ pub fn vault_file_import_discard(
                     context_id: None,
                     volume_id: *volume_id,
                     mode: Some(VolumeDeleteMode::Archive),
+                    hide_turns: None,
                 };
                 delete_volume(tx, &req, EmptyVolume::Archive, now, (hooks, narrative))?;
             }
