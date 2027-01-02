@@ -36,7 +36,6 @@
 | 15 | Hai chú thích ở `DocPane.svelte`, `src-tauri/src/editor.rs` còn nói không gửi mốc cuối phiên khi chữ đã tự lưu (P-F44 đã đổi) | sửa chú thích |
 | 16 | P-G65: kho hỏng mất luôn bản chép thiết lập mà nhật ký tại máy còn: việc tắt ghi hoạt động lấy theo **gói**, trong khi hộp nói «thiết lập mặc định» | lấy theo nhật ký tại máy (`keep_recording_off`); gói chỉ dùng khi nhật ký cũng mất |
 | 17 | `import-package.spec.js:143` chập chờn, làm đỏ CI của PR không liên quan | tìm nguyên nhân rồi sửa phép chờ; không tăng hạn giờ |
-| 18 | P-F42: cảnh báo «cùng ổ» hiện sau lượt đọc, đẩy các hàng dưới xuống 57 px | chừa sẵn chỗ khi nơi lưu đã đặt, hoặc đưa vào dòng phụ của hàng nơi lưu; không đẩy |
 | 19 | P-C45: bỏ `fail-fast: false` hay `!cancelled()` ở bước `--doc` mà bộ thử vẫn xanh | bộ thử phần chia job kiểm cả hai |
 | 20 | Đổi tên phiên bản: ô chỉ rộng 41 đến 100 px, gõ tên thường không đọc lại được (HD-530) | ô chiếm trọn một dòng, nhãn và ⋯ xuống dòng dưới |
 | 21 | Phiên bản có tên: ⋯ rơi xuống một dòng riêng, hàng cao 176 px (HD-532) | ⋯ ở góc phải dòng tên |
@@ -47,7 +46,7 @@
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/backup/discovery.rs`, `n1_vault/import/`, `n1_vault/export/`, `n2_library/progress_batch.rs` (hàng 11), `n2_library/tests/` (hàng 14), `src-tauri/src/vault/restore.rs` (hàng 16), `m02_wiki/` (hàng 7), bộ thử của `m02_wiki/`, `m01_idea/`, `m05_cal/`; `src-tauri/src/import_export.rs` và luồng đóng cửa sổ (hàng 10), bộ thử; `app/src/lib/bridge/`, `app/src/lib/workspace/`, `app/src/lib/features/versions/` (hàng 20 đến 24), `writing-checks/` (hàng 25), `app/src/lib/features/library/`, `app/src/app/story-quotes.svelte.ts`; `app/src/lib/features/transfer/`, `app/src/lib/i18n/vi.json`, `app/tests/`. Tệp sinh. Không migration, không lệnh mới.
+`crates/lilikan-core/src/foundation/n1_vault/backup/discovery.rs`, `n1_vault/import/`, `n1_vault/export/`, `n2_library/progress_batch.rs` (hàng 11), `n2_library/tests/` (hàng 14), `src-tauri/src/vault/restore.rs` (hàng 16), `src-tauri/src/editor.rs` và `app/src/app/DocPane.svelte` (hàng 15), `tools/test_generated_ts.py` (hàng 19, sau #1963), `m02_wiki/` (hàng 7), bộ thử của `m02_wiki/`, `m01_idea/`, `m05_cal/`; `src-tauri/src/import_export.rs` và luồng đóng cửa sổ (hàng 10), bộ thử; `app/src/lib/bridge/`, `app/src/lib/workspace/`, `app/src/lib/features/versions/` (hàng 20 đến 24), `writing-checks/` (hàng 25), `app/src/lib/features/library/`, `app/src/app/story-quotes.svelte.ts`; `app/src/lib/features/transfer/`, `app/src/lib/i18n/vi.json`, `app/tests/`. Tệp sinh. Không migration, không lệnh mới.
 
 ## Hợp đồng
 
