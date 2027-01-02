@@ -1671,6 +1671,7 @@ test("Cancel drops the draft and can be undone, a fresh start clears the box", a
   await expect(toast(page)).toHaveCount(0);
 
   await fill(page, "Ai giấu thư?", ["Dì Tư"]);
+  const { x, width } = await questionBox(page).boundingBox();
   await button(dialog(page), "Hủy").click();
   await expect(toast(page)).toContainText("Đã bỏ nháp");
   await undo(page);
@@ -1681,6 +1682,8 @@ test("Cancel drops the draft and can be undone, a fresh start clears the box", a
   await add.click();
   await expect(draftNotice(page)).toHaveText(/Nháp còn dở\s*·\s*Bắt đầu lại/);
   await expect(questionBox(page)).toHaveValue("Ai giấu thư?");
+  // Dòng báo đứng trên, không xô lệch các ô của hộp.
+  expect(await questionBox(page).boundingBox()).toMatchObject({ x, width });
   await expect(dialog(page).locator("[data-answers] li")).toHaveCount(2);
 
   await button(dialog(page), "Bắt đầu lại").click();

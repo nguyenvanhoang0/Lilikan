@@ -388,9 +388,12 @@
   busy={saving}
   oncancel={() => onkeep(now)}
 >
+  {#if resumed}
+    <!-- Ngoài lưới hai cột của hộp. -->
+    <div class="notice"><DraftNotice onrestart={restart} /></div>
+  {/if}
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="form" bind:this={form} {onkeydown}>
-    {#if resumed}<DraftNotice onrestart={restart} />{/if}
     <div class="strip" role="group" aria-label={t("propositions.add.strip")}>
       <b>{t("propositions.add.strip")}</b>
       <ol data-strip>
@@ -645,6 +648,10 @@
 </Dialog>
 
 <style>
+  .notice {
+    margin-block-end: var(--space-3);
+  }
+
   .form {
     display: grid;
     grid-template-columns: calc(var(--space-7) * 2.5) minmax(0, 1fr);
