@@ -1222,6 +1222,10 @@
     cursor: pointer;
   }
 
+  .add-chapter.outside {
+    margin-block-start: var(--space-2);
+  }
+
   .add-chapter[aria-busy="true"] {
     cursor: progress;
   }

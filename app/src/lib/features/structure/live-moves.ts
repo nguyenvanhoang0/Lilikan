@@ -147,7 +147,9 @@ export function moveSession(port: MovePort) {
     } else volume_id = request.volume;
 
     const to = { volume_id, before_chapter_id };
-    if (pending?.id !== chapter_id || !sameSpot(pending.to, to))
+    // Lượt trước chưa ghi mà thứ tự kể đã khác: lõi sẽ từ chối dấu cũ, nên đây là lượt mới.
+    const outdated = !landed && pending?.batch.stamp !== now.stamp;
+    if (pending?.id !== chapter_id || !sameSpot(pending.to, to) || outdated)
       pending = {
         id: chapter_id,
         to,

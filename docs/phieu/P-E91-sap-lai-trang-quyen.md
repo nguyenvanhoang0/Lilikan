@@ -25,7 +25,7 @@
 | 9 | `docs/thiet-ke/bang/A21-Cau-truc-Truyen.dc.html` | dòng 468–468 | 468–468 | 819 |
 | 10 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5472–5496 | 5472–5496 | 905 |
 | 11 | `app/src/lib/features/structure/GatherDialog.svelte` | dòng 1–140 | 1–140 | 404 |
-| 12 | `app/src/lib/features/structure/live-gather.ts` | dòng 1–115 | 1–115 | 497 |
+| 12 | `app/src/lib/features/structure/live-gather.ts` | dòng 1–105 | 1–105 | 497 |
 | 13 | `app/src/lib/features/structure/ChapterRows.svelte` | dòng 1–111 | 1–111 | 531 |
 
 ## Mục tiêu

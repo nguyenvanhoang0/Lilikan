@@ -830,9 +830,9 @@ test.describe("P-A96 new chapter at the end of a volume", () => {
 
     // Chương cuối Quyển 2 còn trống: mở lại, dù ngoài Quyển đã có Chương sau nó.
     await open(page, STORY_URL);
-    await add.click();
+    await page.getByRole("button", { name: "+ Chương ngoài Quyển" }).click();
     await expect(writer).toBeVisible();
-    await expect(toast(page)).toHaveCount(0);
+    await expect(toast(page)).toHaveText("Đã tạo Chương 4 ngoài Quyển.");
     const before = await stored(page);
     expect(before.chapters.at(-1)).toEqual(["", 4, null]);
     await open(page, volumeUrl(2));
