@@ -58,13 +58,6 @@ export function parseTarget(text: string): number | null {
   return Number.isSafeInteger(value) ? value : null;
 }
 
-// Điều đang nhập trong hộp; hộp mở lại sau lượt ghi lỗi nhận lại đúng như vậy.
-export interface GoalDraft {
-  readonly text: string;
-  readonly measure: SimpleMeasure;
-  readonly period: SimplePeriod;
-}
-
 // `replace`: đổi cách đo hay kỳ thì đặt mục tiêu mới rồi bỏ mục tiêu cũ; mục tiêu cũ lấy lại được.
 export type GoalChange =
   | {

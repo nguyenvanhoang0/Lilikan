@@ -238,6 +238,11 @@ test("creates when leaving the fields for a blank spot, not for navigation", asy
   const ipc = await open(page, "/#/p/wiki-new");
   await nameBox(page).fill("Triều");
   await page.getByRole("link", { name: "Cài đặt", exact: true }).click();
+  // Tên đã gõ thì được hỏi, không tự tạo (phiếu P-F95, ca 4b).
+  await page
+    .getByRole("dialog", { name: "Bỏ trang hồ sơ mới?" })
+    .getByRole("button", { name: /^Bỏ/ })
+    .click();
   await expect(page).toHaveURL(/#\/settings/);
   expect(await sent(ipc, "wikiProfileCreate")).toHaveLength(0);
   await page.goto("/#/p/wiki-new");
@@ -270,6 +275,11 @@ for (const [way, leave] of [
     await button(page, "+ Tạo hồ sơ").click();
     await nameBox(page).fill("Triều");
     await leave(page);
+    // Chỉ mới gõ tên cũng được hỏi (phiếu P-F95, ca 4b).
+    await button(
+      page.getByRole("dialog", { name: "Bỏ trang hồ sơ mới?" }),
+      "Bỏ trang mới",
+    ).click();
     await expect(page).toHaveURL(/#\/p\/wiki$/);
     await expect(page.getByRole("link", { name: /Hạnh/ })).toBeVisible();
     expect(await sent(ipc, "wikiProfileCreate")).toHaveLength(0);

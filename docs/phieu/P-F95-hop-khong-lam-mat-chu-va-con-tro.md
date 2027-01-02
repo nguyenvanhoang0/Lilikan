@@ -4,19 +4,19 @@
 - **Ảnh hưởng đến** Mọi hộp nhập, Soạn thảo.
 - **Bản sửa của** Không có. Ba việc có sẵn mà [P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md) để lại ở Bàn giao và báo cáo duyệt [#1635](https://github.com/nguyenvanhoang0/Lilikan/pull/1635), gom một phiếu. TL sửa 1/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0430.md). TL sửa 1/1 theo [kiểm định mã nguồn 1/1 7:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0748.md). TL sửa 1/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0930.md). TL sửa 1/1 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1730.md). TL sửa 2/1 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0330.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md) đã gộp #1635) ([P-F46](P-F46-cot-phien-ban-luot-hai.md) đã gộp #1678); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 - **Gấp** (1/1): hộp gửi lỗi làm mất chữ đã nhập; phải xong trước beta.
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F95`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F95`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/ui/overlay/modal.ts` | dòng 1–60 | 1–60 | 371 |
-| 2 | `app/src/lib/features/versions/CreateVersionDialog.svelte` | dòng 1–70 | 1–70 | 334 |
-| 3 | `app/src/lib/features/journey/GoalDialog.svelte` | dòng 1–60 | 1–60 | 234 |
+| 1 | `app/src/lib/ui/overlay/modal.ts` | dòng 1–60 | 1–60 | 383 |
+| 2 | `app/src/lib/features/versions/CreateVersionDialog.svelte` | dòng 1–70 | 1–70 | 368 |
+| 3 | `app/src/lib/features/journey/GoalDialog.svelte` | dòng 1–60 | 1–60 | 261 |
 | 4 | `docs/phieu/P-F25-hop-nhap-con-lai-qua-cong-cho.md` | dòng 24–60 | 24–60 | 697 |
 
 ## Mục tiêu
@@ -58,13 +58,13 @@ Gõ tên cho một phiên bản, bấm lưu, ổ vừa bị rút: hộp còn ngu
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca đạt; ca 1, 2, 3 đỏ trước khi sửa.
+- [x] Mọi ca đạt; ca 1, 2, 3 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -73,4 +73,22 @@ Gõ tên cho một phiên bản, bấm lưu, ổ vừa bị rút: hộp còn ngu
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Trạng thái:** đủ các ca của Bảng ca, kể cả 1d. Đã đọc 4/4.
+- **Đã làm**
+  - Tạo phiên bản, Mục tiêu viết: gửi khi hộp còn mở, lỗi và «Thử lại» trong hộp. Chưa rõ đã ghi chưa thì ô khóa và gửi lại đúng lượt cũ.
+  - `ModalFocus` nhớ con trỏ của ô nhập; `LeaveQuestion` bỏ phần tự làm.
+  - Chọn «Ở lại» thì lịch sử về đúng mục cũ (`returnTo` ở `router.ts`).
+  - Cổng chờ lưu nối ở `ProfileDialog`, `FormDialog`, `UsageDialog` (prop `dirty`), hộp tag, Cảnh, Timeline mới, trang Tạo hồ sơ, ô đổi tên ở hàng phiên bản.
+- **Sửa theo góp ý vòng 1:** đổi địa chỉ hai lần liền thì hiện màn sau, kể cả cùng Chương kèm bản đã lưu (hai ca «of two address changes…»); hộp đang gửi không nhận thêm chữ (bốn ca «takes no more words…»). Sáu ca đỏ trước bản sửa.
+- **Kiểm:** `dialogs-keep-words.spec.js`, 51 ca; ca mới chạy lặp 10/10. 45 ca đầu trên mã cũ: 31 đỏ, 14 hồi quy.
+- **Ca cũ đổi kỳ vọng:** `versions-live` ca 8, 9, 12c, «no frame takes the edit right»; `wiki-write` (mới gõ tên cũng được hỏi); `live-journey` P-E56 ca 7 (focus về hàng); `period-goal` «a refused archive during a switch» (lỗi trong hộp).
+- **Ngoài Phạm vi:** thuộc tính `data-title-edit` ở `EditableTitle.svelte` để ca 2a tìm nút tên; prop `readonly` ở `TextField.svelte` để khóa gõ mà con trỏ vẫn ở ô.
+- **Khác P-F51 (#1714):** đổi cách đo hay kỳ mà mục tiêu cũ không bỏ được thì hộp ở lại với điều đã nhập, thay vì đóng rồi báo ở góc.
+- **Chạm #1876** ở `journey/`: `write-problem.ts` như nhau, `MilestoneList`, `RenameDialog` khác một dòng `readonly`; `Journal`, `JourneyPage`, `DailyGoal` xung đột. Bên gộp sau lấy `main`; ở `DailyGoal` giữ `submit`, `start`, `closed` của PR này.
+- **Phần hình:** [P-F95](../phat-trien/no-hinh/P-F95.md).
+- **Tiêu hao:** ba phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL**
+
+1. Trang Tạo hồ sơ: đổi màn thì hộp «Bỏ trang hồ sơ mới?» của trang hỏi; đóng cửa sổ, đổi kho thì hộp chung hỏi. Nút «Tạo hồ sơ» trong hộp để P-F54 ca 12. Đúng ý không?
+2. «Kho đang bận» được coi là chưa rõ kết quả, như `daily-goal` đang làm, nên ô khóa tới khi thử lại hay bỏ. Có muốn cho sửa chữ ngay ở lỗi này không?

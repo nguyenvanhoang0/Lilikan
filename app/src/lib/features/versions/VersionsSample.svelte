@@ -19,6 +19,7 @@
   import { showToast } from "../../shell/toast";
   import { viewState } from "../../shell/view-state";
   import { versionNumber } from "./labels";
+  import type { VersionCreation } from "./live-versions.svelte";
   import { rememberRow, takeReturnRow, type OpenedRow } from "./return-focus";
   import {
     compareHref,
@@ -40,12 +41,22 @@
 
   $effect(() => dropUndo(situation));
 
-  function create(label: string | null): void {
-    const version = store.create(label);
-    if (version)
-      showToast({
-        message: t("versions.create.done", { version: versionNumber(version) }),
-      });
+  function creation(): VersionCreation {
+    let made: ReturnType<typeof store.create>;
+    return {
+      send(label) {
+        made = store.create(label);
+        return Promise.resolve(null);
+      },
+      closed() {
+        if (made)
+          showToast({
+            message: t("versions.create.done", {
+              version: versionNumber(made),
+            }),
+          });
+      },
+    };
   }
 
   function setMain(versionId: string | null): void {
@@ -116,7 +127,7 @@
     impact={SAMPLE_IMPACT}
     gone={store.gone}
     {returnTo}
-    oncreate={create}
+    oncreate={creation}
     onsetmain={setMain}
     onwork={(versionId: string) => {
       if (store.reach(versionId)) store.setWorking(versionId);

@@ -6,6 +6,7 @@
   import Button from "../../ui/basic/Button.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { askAboutForm } from "../../workspace/pending-form.svelte";
   import { errorText, hasCode } from "./live-profile";
 
   interface Props {
@@ -13,6 +14,8 @@
     title: string;
     confirm: string;
     disabled?: boolean;
+    // Còn chữ đã gõ mà chưa ghi: rời màn, đóng cửa sổ thì được hỏi (phiếu P-F95, ca 4b).
+    dirty: boolean;
     // Câu thay cho lỗi `conflict.state`, thường là trùng tên.
     conflict: string;
     onsubmit: () => Promise<unknown>;
@@ -25,6 +28,7 @@
     title,
     confirm,
     disabled = false,
+    dirty,
     conflict,
     onsubmit,
     onclosed,
@@ -36,6 +40,13 @@
   let error = $state<string>();
   let saved = false;
   let root: HTMLDivElement;
+
+  askAboutForm({
+    open: () => open,
+    dirty: () => dirty,
+    sending: () => pending,
+    discard: () => (open = false),
+  });
 
   async function submit(): Promise<void> {
     if (disabled || pending) return;

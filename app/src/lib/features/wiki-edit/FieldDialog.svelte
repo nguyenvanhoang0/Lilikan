@@ -6,6 +6,7 @@
   import type { WikiValueKind } from "../../types/gen/WikiValueKind";
   import TextField from "../../ui/basic/TextField.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
+  import { retyped } from "../../workspace/pending-form.svelte";
   import type { NewField } from "./edit-session.svelte";
   import FormDialog from "./FormDialog.svelte";
 
@@ -60,6 +61,7 @@
   title={t("wiki_edit.live.new_field")}
   confirm={t("wiki_edit.live.create")}
   disabled={field.name === ""}
+  dirty={[name, unit, choices].some((text) => retyped(text))}
   {conflict}
   onsubmit={() => onsubmit(ops, field)}
   {onclosed}

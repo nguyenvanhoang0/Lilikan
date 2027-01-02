@@ -1,6 +1,6 @@
 <!-- Hộp «Mục tiêu viết» (phiếu P-B72; A26 `.dlg2`, A1.2 #118): một ô số cho cả Truyện, chọn sẵn tiếng mỗi ngày, đổi được
      sang phút, sang tuần; tạm dừng và tiếp tục ngay trong hộp (P-F51, ca 7).
-     Nơi dùng gắn hộp khi mở, gỡ ở `onclosed`. -->
+     Nơi dùng gắn hộp khi mở, gỡ ở `onclosed`. Hộp ở lại tới khi ghi xong; lỗi hiện dưới ô (phiếu P-F95, ca 1). -->
 <script lang="ts">
   import { onMount, tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
@@ -18,7 +18,6 @@
     SIMPLE_MEASURES,
     SIMPLE_PERIODS,
     type GoalChange,
-    type GoalDraft,
     type JourneyGoal,
     type SimpleGoal,
     type SimpleMeasure,
@@ -32,6 +31,7 @@
     formatNumber,
     targetText,
   } from "./labels";
+  import type { WriteProblem } from "./write-problem";
 
   interface Props {
     // Mọi mục tiêu đọc được; hộp tự chọn mục tiêu của Truyện.
@@ -43,16 +43,10 @@
     readonly?: boolean;
     // «Mở Hành trình viết › Mục tiêu».
     onlist?: () => void;
-    // Hộp đã đóng hẳn; `null` khi không có gì phải ghi.
-    retry?: boolean;
-    // Điều đã nhập ở lượt ghi lỗi trước.
-    initial?: GoalDraft;
-    error?: string;
-    onclosed: (
-      change: GoalChange | null,
-      draft: GoalDraft,
-      resending: boolean,
-    ) => void;
+    // Ghi thay đổi; `null` là đã ghi xong, hộp đóng. Gọi lại với đúng thay đổi cũ là gửi lại lượt đó.
+    onsubmit: (change: GoalChange) => Promise<WriteProblem | null>;
+    // Hộp đã đóng hẳn.
+    onclosed: () => void;
   }
 
   let {
@@ -61,10 +55,8 @@
     today,
     suggested,
     readonly = false,
-    initial,
-    error,
-    retry,
     onlist,
+    onsubmit,
     onclosed,
   }: Props = $props();
 
@@ -74,18 +66,14 @@
   const scheduled = goal?.scheduled ?? null;
 
   let open = $state(true);
-  // Số đang có, hoặc số gợi ý. Hộp mở lại sau lượt ghi lỗi thì `initial` là chữ chưa lưu.
+  // Số đang có, hoặc số gợi ý.
   const saved = scheduled?.target ?? goal?.target;
   const START = {
     measure: goal?.measure ?? "words",
     period: goal?.period_kind ?? "day",
   } as const;
-  let measure = $state<SimpleMeasure>(
-    untrack(() => initial?.measure ?? START.measure),
-  );
-  let period = $state<SimplePeriod>(
-    untrack(() => initial?.period ?? START.period),
-  );
+  let measure = $state<SimpleMeasure>(START.measure);
+  let period = $state<SimplePeriod>(START.period);
   const same = $derived(
     goal !== undefined &&
       measure === goal.measure &&
@@ -99,13 +87,15 @@
         ? formatNumber(suggested)
         : "",
   );
-  let value = $state(untrack(() => initial?.text ?? current));
-  let failure = $state(untrack(() => error));
+  let value = $state(untrack(() => current));
+  let problem = $state.raw<WriteProblem | null>(null);
+  let sending = $state(false);
+  // Chưa rõ lượt trước đã vào kho chưa: giữ nguyên điều đã gửi tới khi thử lại hay bỏ.
+  const retry = $derived(problem?.pending === true);
   let invalid = $state(false);
-  let field = $state<HTMLDivElement>();
-  let change: GoalChange | null = null;
+  let form = $state<HTMLDivElement>();
+  let sent: GoalChange | null = null;
   let toList = false;
-  let resending = false;
 
   askAboutForm({
     open: () => open && !readonly,
@@ -113,6 +103,7 @@
       measure !== START.measure ||
       period !== START.period ||
       retyped(value, current),
+    sending: () => sending,
     discard: () => (open = false),
   });
 
@@ -139,10 +130,11 @@
       : null;
   });
 
-  // Số điền sẵn được bôi chọn khi mở, để gõ là thay chứ không nối vào (HD-417). Mở lại sau lỗi thì giữ con trỏ.
+  // Số điền sẵn được bôi chọn khi mở, để gõ là thay chứ không nối vào (HD-417).
   onMount(() => {
-    if (initial !== undefined) return;
-    void tick().then(() => field?.querySelector("input")?.select());
+    void tick().then(() =>
+      form?.querySelector<HTMLInputElement>(".field input")?.select(),
+    );
   });
 
   // Chưa gõ gì thì số điền sẵn đi theo lựa chọn; đã gõ thì giữ.
@@ -152,20 +144,34 @@
     period = next.period ?? period;
     if (untouched) value = current;
     invalid = false;
-    failure = undefined;
+    problem = null;
   }
 
-  function submit(): void {
-    if (!open || readonly) return;
-    if (retry) {
-      resending = true;
+  async function send(change: GoalChange): Promise<void> {
+    if (sending) return;
+    sent = change;
+    sending = true;
+    problem = await onsubmit(change);
+    sending = false;
+    if (!problem) {
       open = false;
       return;
     }
+    // Ô đang gõ hay nút vừa bấm đã khóa thì nơi kế tiếp là «Thử lại».
+    await tick();
+    if (form?.ownerDocument.activeElement?.matches("body, :disabled"))
+      form.querySelector<HTMLElement>("[data-submit] button")?.focus();
+  }
+
+  function submit(): void {
+    if (!open || readonly || sending) return;
+    if (retry && sent) return void send(sent);
     const target = parseTarget(value);
     if (target === null) {
       invalid = true;
-      void tick().then(() => field?.querySelector("input")?.focus());
+      void tick().then(() =>
+        form?.querySelector<HTMLInputElement>(".field input")?.focus(),
+      );
       return;
     }
     if (!goal || !same) {
@@ -180,30 +186,30 @@
         scheduled: null,
         pinned: goal?.pinned ?? true,
       };
-      change = goal
-        ? { kind: "replace", goal: created, previous: goal }
-        : { kind: "create", goal: created };
+      void send(
+        goal
+          ? { kind: "replace", goal: created, previous: goal }
+          : { kind: "create", goal: created },
+      );
     } else if (target !== (scheduled?.target ?? goal.target))
-      change = {
+      void send({
         kind: "update",
         goal: scheduleTarget(goal, target, nextPeriodStart(period, today)),
-      };
-    open = false;
+      });
+    else open = false;
   }
 
   function remove(): void {
     if (!goal || readonly) return;
-    change = { kind: "archive", goal: { ...goal, state: "archived" } };
-    open = false;
+    void send({ kind: "archive", goal: { ...goal, state: "archived" } });
   }
 
   function setPaused(paused: boolean): void {
     if (!goal || readonly) return;
-    change = {
+    void send({
       kind: paused ? "pause" : "resume",
       goal: { ...goal, state: paused ? "paused" : "active" },
-    };
-    open = false;
+    });
   }
 
   function onkeydown(event: KeyboardEvent): void {
@@ -213,13 +219,18 @@
   }
 
   function closed(): void {
-    onclosed(change, { text: value, measure, period }, resending);
+    onclosed();
     if (toList) onlist?.();
   }
 </script>
 
-<div use:dialogClosed={closed}>
-  <Dialog bind:open title={t("journey.goal.title")} size="medium">
+<div bind:this={form} use:dialogClosed={closed}>
+  <Dialog
+    bind:open
+    title={t("journey.goal.title")}
+    size="medium"
+    busy={sending}
+  >
     <p>{t("journey.goal.crumb")}</p>
     {#if daily.length > 1 && !onlist}
       <p>{t("journey.goal.many", { count: daily.length })}</p>
@@ -236,7 +247,7 @@
       {#if goal?.state === "paused"}
         <p role="status">{t("journey.goal.paused")}</p>
       {/if}
-      <fieldset class="choices" disabled={readonly || !!retry}>
+      <fieldset class="choices" disabled={readonly || retry || sending}>
         <SegmentedControl
           label={t("journey.goal.measure")}
           options={SIMPLE_MEASURES.map((id) => ({
@@ -257,7 +268,7 @@
         />
       </fieldset>
       <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div class="field" bind:this={field} {onkeydown}>
+      <div class="field" {onkeydown}>
         <TextField
           label={t("journey.goal.label", {
             unit: t(`journey.goal.unit.${measure}`),
@@ -269,11 +280,12 @@
             ? t("journey.goal.invalid", {
                 unit: t(`journey.goal.unit.${measure}`),
               })
-            : failure}
-          disabled={readonly || !!retry}
+            : problem?.message}
+          disabled={readonly || retry}
+          readonly={sending}
           oninput={() => {
             invalid = false;
-            failure = undefined;
+            problem = null;
           }}
         />
       </div>
@@ -294,7 +306,7 @@
         {#if goal}
           <Button
             label={t("journey.goal.remove")}
-            disabled={readonly || !!retry}
+            disabled={readonly || retry || sending}
             onclick={remove}
           />
           <Button
@@ -303,18 +315,25 @@
                 ? "journey.goal.resume"
                 : "journey.goal.pause",
             )}
-            disabled={readonly || !!retry}
+            disabled={readonly || retry || sending}
             onclick={() => setPaused(goal.state !== "paused")}
           />
         {/if}
         <span class="space"></span>
-        <Button label={t("journey.cancel")} onclick={() => (open = false)} />
         <Button
-          label={t(retry ? "journey.retry" : "journey.goal.save")}
-          variant="primary"
-          disabled={readonly}
-          onclick={submit}
+          label={t("journey.cancel")}
+          disabled={sending}
+          onclick={() => (open = false)}
         />
+        <span data-submit>
+          <Button
+            label={t(retry ? "journey.retry" : "journey.goal.save")}
+            variant="primary"
+            busy={sending}
+            disabled={readonly}
+            onclick={submit}
+          />
+        </span>
       </div>
     {/if}
   </Dialog>

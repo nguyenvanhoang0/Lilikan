@@ -64,11 +64,8 @@
       sourceWorking={false}
       markName={name}
       nextNumber={nextVersionNo(list)}
-      oncreate={(label: string | null, kept?: string | null) =>
-        void book.create(target, label, kept, {
-          revisionId,
-          versionId: opener.versionId,
-        })}
+      oncreate={() =>
+        book.creation(target, { revisionId, versionId: opener.versionId })}
     />
   {/if}
 {/if}

@@ -230,28 +230,28 @@ test("case 8: a refused write says so and the text goes on in the same version",
   await openColumn(page);
   await ipcOf(page).fail("verCreate", undefined, "io.disk_full");
   await create(page);
-  await expect(page.getByRole("alert")).toBeVisible();
+  // Hộp ở lại cùng câu lỗi (phiếu P-F95, ca 1).
+  const box = page.getByRole("dialog");
+  await expect(box.getByRole("alert")).toBeVisible();
+  await button(box, "Quay lại").click();
   await type(page, " Viết tiếp.");
   await expect(row(page, 2)).toHaveCount(0);
   await expect(writing(page)).toHaveText("Một. Viết tiếp.");
 });
 
-test("case 9: a lost answer and a retry after typing make one version", async ({
-  page,
-}) => {
+test("case 9: a lost answer and a retry make one version", async ({ page }) => {
   await openColumn(page);
   // Lệnh đã ghi xong nhưng mất phản hồi, và lượt đọc danh sách để đối chiếu ngay sau đó cũng lỗi.
   await ipcOf(page).fail("verCreate", undefined, "db.busy", { after: true });
   const lists = (await callsOf(page, "verList")).length;
   await ipcOf(page).fail("verList", lists + 2, "db.busy");
   await create(page);
-  await expect(button(page, "Thử lại")).toBeVisible();
-  await type(page, " Hai.");
-  await button(page, "Thử lại").click();
+  // Thử lại nằm trong hộp, nên không gõ xen vào bài được (phiếu P-F95, ca 1b).
+  await button(page.getByRole("dialog"), "Thử lại").click();
   await expect(row(page, 2)).toBeVisible();
   await expect(row(page, 3)).toHaveCount(0);
   await type(page, " Ba.");
-  await expect(writing(page)).toHaveText("Một. Hai. Ba.");
+  await expect(writing(page)).toHaveText("Một. Ba.");
 });
 
 test("case 10: a mark opens beside its own chapter, never editable, and never saves", async ({
@@ -320,7 +320,11 @@ test("no frame takes the edit right while a version is being written", async ({
   await create(page);
   await expect.poll(async () => (await ipcOf(page).held()).length).toBe(1);
   const opens = (await callsOf(page, "edDocOpen")).length;
-  await button(page, "Sửa ở đây").last().click();
+  // Hộp còn mở che nút; gọi thẳng để thử khóa của quyền sửa.
+  await page
+    .locator("button", { hasText: "Sửa ở đây" })
+    .last()
+    .evaluate((node) => node.click());
   await page.waitForTimeout(300);
   expect(await callsOf(page, "edDocOpen")).toHaveLength(opens);
   const [held] = await ipcOf(page).held();
@@ -1156,15 +1160,16 @@ test("P-F46 case 12c: nothing chosen leaves Continue at v2, choosing v1 makes it
   await expect(writing(page)).toHaveText("Một. Bốn.");
 });
 
-// P-E87 gộp sau: Tập trung cất dải báo, khung vẫn chỉ đọc; ra thì dải báo và hai lối đi còn nguyên.
-test("P-F46 case 12c: focus mode keeps the main version read-only and gives the choice back on leaving", async ({
+// Tập trung vào đúng khung chỉ đọc thì dải báo và hai lối đi vẫn đứng đó (phiếu P-F95, ca 4d).
+test("P-F46 case 12c: focus mode keeps the main version read-only and keeps the choice in sight", async ({
   page,
 }) => {
   await openPinned(page);
   await openFromList(page);
   await expect(notice(page)).toBeVisible();
   await page.keyboard.press("F11");
-  await expect(notice(page)).toBeHidden();
+  await expect(column(page)).toBeHidden();
+  await expect(notice(page)).toBeVisible();
   await paper(page).click();
   await page.keyboard.type("Lạc.");
   await expect(paper(page)).toHaveText("Một.");

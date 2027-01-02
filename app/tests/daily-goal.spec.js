@@ -40,7 +40,7 @@ const submit = async (p, text) => {
   await button(p, "Lưu").click();
 };
 const save = async (p, text) => {
-  // Hộp đóng trước khi gửi lệnh. Không lấy thông báo Hoàn tác của lượt trước làm mốc.
+  // Chờ lượt ghi mới xong. Không lấy thông báo Hoàn tác của lượt trước làm mốc.
   const writes = async () =>
     (await ipc(p).calls()).filter(
       (c) =>

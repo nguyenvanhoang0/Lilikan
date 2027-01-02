@@ -195,6 +195,7 @@
   bind:this={root}
   class="editable {size}"
   class:editing
+  data-title-edit
   onkeydown={nameKeys}
 >
   <div class="line">

@@ -152,6 +152,23 @@ export function replaceRoute(route: Route, trail?: readonly Route[]): void {
   history.replaceState(state, "", routeHref(route));
 }
 
+// Mục lịch sử đang đứng.
+export const historyKey = (): string | null =>
+  navigation.currentEntry?.key ?? null;
+
+// Đưa lịch sử về mục `key` khi tác giả chọn ở lại màn của mục đó (phiếu P-F95, ca 3). Viết đè địa chỉ cũ lên mục đích
+// thì lịch sử có hai mục cùng màn, và lượt Lùi kế tiếp không đi đâu. `false`: mục đó không còn.
+export async function returnTo(key: string | null): Promise<boolean> {
+  if (key === null || !navigation.entries().some((entry) => entry.key === key))
+    return false;
+  try {
+    await navigation.traverseTo(key).committed;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function savedTrail(): Route[] | null {
   const state = history.state as { trail?: unknown } | null;
   return Array.isArray(state?.trail)

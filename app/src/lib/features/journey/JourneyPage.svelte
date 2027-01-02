@@ -49,6 +49,7 @@
   import OutputView from "./OutputView.svelte";
   import SessionList from "./SessionList.svelte";
   import Stats from "./Stats.svelte";
+  import type { WriteProblem } from "./write-problem";
 
   interface Props {
     live?: {
@@ -57,7 +58,8 @@
       visible: (sessions: JourneyData["sessions"]) => void;
       change: (period: JourneyPeriodKey) => void;
       loading: boolean;
-      busy: boolean;
+      // Bỏ một lượt ghi cột mốc chưa rõ kết quả.
+      refreshMilestones: () => void;
       // Đọc lỗi: câu lỗi và «Thử lại» đứng ở chỗ danh sách, `situation` là `loading`.
       failure?: Snippet;
       openToolset: () => void;
@@ -74,7 +76,7 @@
     filter?: JourneyFilter;
     readOutput: ReadOutput;
     now: () => number;
-    onaction: (action: MilestoneAction) => void | Promise<boolean>;
+    onaction: (action: MilestoneAction) => void | Promise<WriteProblem | null>;
     // Mở bản đã ghi, tài liệu, trang Tiến độ, Cài đặt.
     onopen?: (link: JourneyLink) => void;
     onretry: () => void;
@@ -279,11 +281,10 @@
       {data}
       scope={filter.scope}
       showUndo={live?.showUndo}
-      readonly={situation === "read_only" ||
-        situation === "off" ||
-        !!live?.busy}
+      readonly={situation === "read_only" || situation === "off"}
       {now}
       {onaction}
+      onrefresh={live?.refreshMilestones}
       onscope={setScope}
       onreset={resetFilter}
     />
