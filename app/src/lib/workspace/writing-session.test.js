@@ -1509,3 +1509,68 @@ test("P-E60 a close cancelled while a screen is saving never reaches the session
   assert.equal(session.hasActiveSession(), true);
   writing.dispose();
 });
+
+// Việc nền đang chạy lúc đóng (phiếu P-C50, hàng 10). `answer` là câu trả lời «còn chạy không» của lõi.
+function backgroundWork(t, answer) {
+  session.cancelWindowClose();
+  const seen = { asked: 0, stopped: 0 };
+  const unregister = session.onWorkAsked({
+    running: () => answer,
+    ask: () => (seen.asked += 1),
+    stop: () => {
+      seen.stopped += 1;
+      return Promise.resolve();
+    },
+  });
+  t.after(() => {
+    unregister();
+    session.cancelWindowClose();
+  });
+  return seen;
+}
+
+test("P-C50 row 10: running work is asked about, work that ended is not", async (t) => {
+  const ended = backgroundWork(t, Promise.resolve(false));
+  assert.equal(await session.requestWindowClose(), true);
+  assert.deepEqual(ended, { asked: 0, stopped: 0 });
+  const running = backgroundWork(t, Promise.resolve(true));
+  assert.equal(await session.requestWindowClose(), false);
+  assert.deepEqual(running, { asked: 1, stopped: 0 });
+  assert.equal(await session.stopWorkAndClose(), true);
+  assert.deepEqual(running, { asked: 1, stopped: 1 });
+});
+
+test("P-C50 row 10: a core that never answers keeps the window at most cho_ket_qua_toi_da", async (t) => {
+  const seen = backgroundWork(t, new Promise(() => undefined));
+  mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  t.after(() => mock.timers.reset());
+  let closed = null;
+  void session.requestWindowClose().then((value) => {
+    closed = value;
+  });
+  await settle();
+  mock.timers.tick(14_999);
+  await settle();
+  assert.equal(closed, null);
+  mock.timers.tick(1);
+  await settle();
+  assert.equal(closed, true);
+  assert.deepEqual(seen, { asked: 0, stopped: 0 });
+});
+
+test("P-C50 row 10: a close cancelled while waiting for the answer neither asks nor closes", async (t) => {
+  for (const running of [true, false]) {
+    let answer;
+    const seen = backgroundWork(
+      t,
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    const closing = session.requestWindowClose();
+    session.cancelWindowClose();
+    answer(running);
+    assert.equal(await closing, false);
+    assert.deepEqual(seen, { asked: 0, stopped: 0 });
+  }
+});

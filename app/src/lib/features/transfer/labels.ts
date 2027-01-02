@@ -77,9 +77,10 @@ export function packageDone({ files, size_bytes = 0 }: ExportResult): string {
 export function packageError(error: AppError): string | null {
   if (error.code === "input.too_large") return t("transfer.package.too_large");
   const parts = unsupportedParts(error);
-  return parts !== null && parts.length > 0
+  if (parts === null) return null;
+  return parts.length > 0
     ? t("transfer.package.missing_part", { parts: parts.join(", ") })
-    : null;
+    : t("transfer.package.missing_unknown");
 }
 
 // Loại mới của lõi mà màn chưa có tên thì gọi chung.

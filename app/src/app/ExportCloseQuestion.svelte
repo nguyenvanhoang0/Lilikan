@@ -21,6 +21,8 @@
   let { onclosed }: Props = $props();
 
   const session = exportSession(appCommands());
+  // Hộp chỉ dựng từ lần hỏi đầu, như `LeaveQuestion`; sau đó giữ lại để khi đóng còn trả focus về chỗ cũ.
+  let needed = $state(false);
   let open = $state(false);
   let stayButton = $state<HTMLSpanElement>();
 
@@ -34,7 +36,7 @@
 
   // Mở thì focus vào nút chính, để Enter là ở lại. Hộp đang mở thì chỉ đưa focus về hộp.
   function ask(): void {
-    open = true;
+    needed = open = true;
     void tick().then(() => stayButton?.querySelector("button")?.focus());
   }
 
@@ -49,12 +51,18 @@
   }
 </script>
 
-<Dialog bind:open title={t("transfer.close.title")} oncancel={stay}>
-  <p>{t("transfer.close.note")}</p>
-  {#snippet footer()}
-    <Button label={t("transfer.close.stop")} onclick={() => void stop()} />
-    <span bind:this={stayButton}>
-      <Button variant="primary" label={t("studio.close.stay")} onclick={stay} />
-    </span>
-  {/snippet}
-</Dialog>
+{#if needed}
+  <Dialog bind:open title={t("transfer.close.title")} oncancel={stay}>
+    <p>{t("transfer.close.note")}</p>
+    {#snippet footer()}
+      <Button label={t("transfer.close.stop")} onclick={() => void stop()} />
+      <span bind:this={stayButton}>
+        <Button
+          variant="primary"
+          label={t("studio.close.stay")}
+          onclick={stay}
+        />
+      </span>
+    {/snippet}
+  </Dialog>
+{/if}

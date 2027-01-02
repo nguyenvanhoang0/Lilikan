@@ -452,12 +452,14 @@ const scrollbarWidths = (page) =>
 const LONG_TEXT = "Gió chướng về từ nửa đêm. ".repeat(160);
 // Phông rộng như phông của máy CI: DejaVu Sans có trên Linux, Verdana có trên Windows, hai phông gần cùng bề rộng.
 // Ca đo chỗ chạy thêm với phông này để kết quả không tùy phông của máy.
-const useWideFont = (page) =>
-  page.evaluate(() =>
-    document.documentElement.style.setProperty(
-      "--font-ui",
-      '"DejaVu Sans", Verdana',
-    ),
+const useWideFont = (page) => useFont(page, '"DejaVu Sans", Verdana');
+// Phông có bề rộng thường gặp: phông thật của app trên Windows, Liberation Sans trên Linux (đi cùng Chromium của CI).
+const useOrdinaryFont = (page) =>
+  useFont(page, '"Segoe UI", "Liberation Sans", Arial');
+const useFont = (page, family) =>
+  page.evaluate(
+    (value) => document.documentElement.style.setProperty("--font-ui", value),
+    family,
   );
 // Bề rộng thanh cuộn của vùng chứa cột Phiên bản; 0 khi cột không phải cuộn.
 const columnScrollbar = (page) =>
@@ -1449,96 +1451,116 @@ test("P-E95: opening a point pruned a moment ago says so and reads the list agai
 
 const boxOf = (locator) => locator.boundingBox();
 
-test("P-C50 row 20, 21: the name field takes a whole line, and the menu stays at the corner of a named row", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await openColumn(page);
-  await create(page);
-  await type(page, " Hai.");
-  const second = row(page, 2);
-  await expect(second).toContainText("Bản chính");
-  await expect(second).toContainText("Đang viết");
-  // Đang đổi tên thì hàng không còn chữ «v2», nên tìm hàng bằng mã.
-  const id = await second.getAttribute("data-version");
-  const renamed = column(page).locator(`[data-version="${id}"]`);
-  await second.focus();
-  await page.keyboard.press("F2");
-  const field = page.getByLabel("Tên của v2");
-  await expect(field).toBeFocused();
-  const menu = renamed.getByRole("button", { name: "Lệnh của v2" });
-  const head = await boxOf(renamed.locator(".head"));
-  const typed = await boxOf(field);
-  expect(typed.width).toBeCloseTo(head.width, 0);
-  for (const below of [renamed.locator(".tag").first(), menu])
-    expect((await boxOf(below)).y).toBeGreaterThanOrEqual(
-      typed.y + typed.height - 1,
-    );
-  await page.keyboard.type("Viết lại cảnh cầu");
-  const fits = await field.evaluate(
-    (input) => input.scrollWidth <= input.clientWidth,
-  );
-  expect(fits).toBe(true);
-  await page.keyboard.press("Enter");
-
-  const name = renamed.locator("b");
-  await expect(name).toHaveText("v2 · Viết lại cảnh cầu");
-  const [named, corner, whole] = await Promise.all(
-    [name, menu, renamed.locator(".head")].map(boxOf),
-  );
-  expect(corner.y).toBeLessThan(named.y + named.height / 2);
-  expect(corner.x + corner.width).toBeCloseTo(whole.x + whole.width, 0);
-  // Một dòng tên, một dòng có cả hai nhãn, không còn dòng nào khác.
-  const tags = await renamed.locator(".tag").all();
-  const [main, working] = await Promise.all(tags.map(boxOf));
-  expect(working.y).toBe(main.y);
-  expect(main.y).toBeGreaterThan(named.y);
-  expect(whole.y + whole.height - main.y - main.height).toBeLessThanOrEqual(4);
-});
-
-test("P-C50 row 22, 23: at 1440px an old version has one line of commands and the paragraphs of the page beside it", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await openColumn(page);
-  await writing(page).click();
-  await page.keyboard.press("Control+End");
-  for (const text of ["Đoạn hai.", "Đoạn ba."]) {
-    await page.keyboard.press("Enter");
-    await page.keyboard.type(text);
-  }
-  await create(page);
-  await type(page, " Hết.");
-  await button(row(page, 1), "Mở ở khung Phụ").click();
-  await expect(revision(page)).toHaveCount(1);
-  const compare = await boxOf(button(page, "So với bản đang viết"));
-  const writeNew = await boxOf(button(page, "Viết bản mới…"));
-  expect(writeNew.y).toBe(compare.y);
-
-  const layout = (root) =>
-    root.evaluate((element) => {
-      const blocks = [...element.querySelectorAll("p")].slice(0, 3);
-      const [first, second] = blocks.map((item) =>
-        item.getBoundingClientRect(),
+for (const wideFont of [false, true]) {
+  test(`P-C50 row 20, 21: the name field takes a whole line, and the menu stays at the corner of a named row${wideFont ? ", with a wide font" : ""}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openColumn(page);
+    await (wideFont ? useWideFont : useOrdinaryFont)(page);
+    await create(page);
+    await type(page, " Hai.");
+    const second = row(page, 2);
+    await expect(second).toContainText("Bản chính");
+    await expect(second).toContainText("Đang viết");
+    // Đang đổi tên thì hàng không còn chữ «v2», nên tìm hàng bằng mã.
+    const id = await second.getAttribute("data-version");
+    const renamed = column(page).locator(`[data-version="${id}"]`);
+    await second.focus();
+    await page.keyboard.press("F2");
+    const field = page.getByLabel("Tên của v2");
+    await expect(field).toBeFocused();
+    const menu = renamed.getByRole("button", { name: "Lệnh của v2" });
+    const head = await boxOf(renamed.locator(".head"));
+    const typed = await boxOf(field);
+    expect(typed.width).toBeCloseTo(head.width, 0);
+    for (const below of [renamed.locator(".tag").first(), menu])
+      expect((await boxOf(below)).y).toBeGreaterThanOrEqual(
+        typed.y + typed.height - 1,
       );
-      return {
-        indent: getComputedStyle(blocks[0]).textIndent,
-        gap: Math.round(second.top - first.bottom),
-      };
-    });
-  const old = await layout(revision(page));
-  expect(old).toEqual(await layout(writing(page)));
-  expect(parseFloat(old.indent)).toBeGreaterThan(20);
+    await page.keyboard.type("Viết lại cảnh cầu");
+    const fits = await field.evaluate(
+      (input) => input.scrollWidth <= input.clientWidth,
+    );
+    expect(fits).toBe(true);
+    await page.keyboard.press("Enter");
 
-  // So sánh giữ như cũ: không thụt, có chỗ cho nhãn.
-  await button(page, "So với bản đang viết").click();
-  await expect(revision(page).filter({ visible: true })).toHaveCount(2);
-  const compared = await layout(
-    revision(page).filter({ visible: true }).first(),
-  );
-  expect(compared.indent).toBe("0px");
-  expect(compared.gap).toBeGreaterThan(old.gap);
-});
+    const name = renamed.locator("b");
+    await expect(name).toHaveText("v2 · Viết lại cảnh cầu");
+    const [named, corner, whole] = await Promise.all(
+      [name, menu, renamed.locator(".head")].map(boxOf),
+    );
+    expect(corner.y).toBeLessThan(named.y + named.height / 2);
+    expect(corner.x + corner.width).toBeCloseTo(whole.x + whole.width, 0);
+    const tags = await renamed.locator(".tag").all();
+    const [main, working] = await Promise.all(tags.map(boxOf));
+    // Một dòng tên, một dòng có cả hai nhãn, không còn dòng nào khác. Phông rộng thì hai nhãn không đủ chỗ chung dòng:
+    // nhãn sau xuống dòng, mỗi nhãn vẫn nguyên một dòng và nằm trong hàng.
+    if (!wideFont) expect(working.y).toBe(main.y);
+    expect(main.y).toBeGreaterThan(named.y);
+    expect(working.height).toBe(main.height);
+    for (const tag of [main, working])
+      expect(tag.x + tag.width).toBeLessThanOrEqual(whole.x + whole.width);
+    const last = wideFont ? working : main;
+    expect(whole.y + whole.height - last.y - last.height).toBeLessThanOrEqual(
+      4,
+    );
+  });
+}
+
+for (const wideFont of [false, true]) {
+  test(`P-C50 row 22, 23: at 1440px an old version has one line of commands and the paragraphs of the page beside it${wideFont ? ", with a wide font" : ""}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openColumn(page);
+    await (wideFont ? useWideFont : useOrdinaryFont)(page);
+    await writing(page).click();
+    await page.keyboard.press("Control+End");
+    for (const text of ["Đoạn hai.", "Đoạn ba."]) {
+      await page.keyboard.press("Enter");
+      await page.keyboard.type(text);
+    }
+    await create(page);
+    await type(page, " Hết.");
+    await button(row(page, 1), "Mở ở khung Phụ").click();
+    await expect(revision(page)).toHaveCount(1);
+    const compare = await boxOf(button(page, "So với bản đang viết"));
+    const writeNew = await boxOf(button(page, "Viết bản mới…"));
+    // Phông rộng thì lệnh sau được xuống dòng, nhưng nhãn của nút không gãy dòng và không lệnh nào ra ngoài khung.
+    if (!wideFont) expect(writeNew.y).toBe(compare.y);
+    expect(writeNew.height).toBe(compare.height);
+    const pane = await boxOf(revision(page));
+    for (const command of [compare, writeNew])
+      expect(command.x + command.width).toBeLessThanOrEqual(
+        pane.x + pane.width,
+      );
+
+    const layout = (root) =>
+      root.evaluate((element) => {
+        const blocks = [...element.querySelectorAll("p")].slice(0, 3);
+        const [first, second] = blocks.map((item) =>
+          item.getBoundingClientRect(),
+        );
+        return {
+          indent: getComputedStyle(blocks[0]).textIndent,
+          gap: Math.round(second.top - first.bottom),
+        };
+      });
+    const old = await layout(revision(page));
+    expect(old).toEqual(await layout(writing(page)));
+    expect(parseFloat(old.indent)).toBeGreaterThan(20);
+
+    // So sánh giữ như cũ: không thụt, có chỗ cho nhãn.
+    await button(page, "So với bản đang viết").click();
+    await expect(revision(page).filter({ visible: true })).toHaveCount(2);
+    const compared = await layout(
+      revision(page).filter({ visible: true }).first(),
+    );
+    expect(compared.indent).toBe("0px");
+    expect(compared.gap).toBeGreaterThan(old.gap);
+  });
+}
 
 test("P-C50 row 24: in high contrast the changed words keep a mark of their own", async ({
   page,

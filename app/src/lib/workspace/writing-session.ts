@@ -231,11 +231,15 @@ async function closeWindow(): Promise<boolean> {
   const generation = closeGeneration;
   windowClosing = true;
   const working = stopsWork ? null : (closingWork?.running() ?? null);
-  if (working !== null && (await working)) {
+  if (working !== null) {
+    // Lõi không trả lời thì coi như không có việc: cửa sổ vẫn đóng được, tệp tạm được dọn ở lần mở sau.
+    const running = await withDeadline(working);
     if (generation !== closeGeneration) return false;
-    workAsked = true;
-    closingWork?.ask();
-    return false;
+    if (running === true) {
+      workAsked = true;
+      closingWork?.ask();
+      return false;
+    }
   }
   if (hasPendingSaves() && !(await settleScreens(generation, false)))
     return false;

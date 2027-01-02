@@ -83,11 +83,15 @@ Chức năng mới.
   - Hàng 10: lượt xuất chỉ dừng khi cửa sổ thật sự đóng. Chờ dọn quá hạn thì vẫn đóng, lần mở sau dọn nốt. Nơi tệp tạm nhớ ở `package-exports/` trong dữ liệu máy; ổ đang rút ra thì giữ lời nhắn cho lần sau.
   - Hàng 16: đóng kho khép luôn khoảng tắt ghi, nên `keep_recording_off` một mình sẽ bật ghi lại cho người đang tắt. Khoảng khép mà sau đó nhật ký chưa ghi gì được coi là đang tắt.
   - Hàng 17: bảy lượt CI đỏ cùng một lỗi: `check({ force: true })` bỏ bước chờ nút đứng yên nên bấm trượt khi danh sách còn dời. Bỏ `force`.
+- **Sửa vòng 1** (báo cáo 2/1 14:22):
+  - Chặn A: hộp «Dừng xuất và đóng?» chỉ dựng từ lần hỏi đầu, như `LeaveQuestion`. Ba ca cũ ở `vault.spec.js`, `progress.spec.js` đỏ trước khi sửa, nay xanh, không đổi ca nào; thêm ca «the question is not in the page until it is asked».
+  - Chặn B: ca hàng 20 đến 23 chạy với hai phông. Phông thường (Segoe UI, Liberation Sans) thì một dòng như phiếu; phông rộng thì được xuống dòng, nhưng nhãn không gãy và không ra ngoài khung. Hai nhãn ở DejaVu Sans cần hơn 232 px trong hàng 221 px nên không thể chung dòng.
+  - Nên sửa: lõi không trả lời thì cửa sổ vẫn đóng sau hạn chờ; gói thiếu phần không rõ tên có câu riêng của lượt xuất. Cả hai có ca đỏ trên mã cũ.
 - **Ngoài Phạm vi sửa:** `n1_vault/rebuild/`, `session_recorder/` (hàng 16); `app/src/app/`, `lib/bridge/unsupported-parts.ts`, `features/settings/backup-text.ts` (hàng 5, 10: hai màn không được import nhau); mô tả hai lệnh ở `lenh_nen_v0.toml`.
 - **Chỗ lệch bản sao:** A24 chưa vẽ ô đổi tên và hàng lệnh của bản cũ; B4 chưa vẽ câu về bản hỏng và hộp «Dừng xuất và đóng?». Phần hình: `docs/phat-trien/no-hinh/P-C50.md`.
 - **Kiểm:** xem thân PR.
 - **Còn mở:** hàng 26.
-- **Tiêu hao:** 1 phiên; không đo được % hạn mức.
+- **Tiêu hao:** 2 phiên; không đo được % hạn mức.
 
 **Câu hỏi cho TL:**
 

@@ -154,6 +154,7 @@
   "transfer.package.job_title": "Xuất gói · {title}",
   "transfer.package.lead": "Markdown để đọc ở nơi khác; gói để mở lại bằng Lilikan ở máy khác.",
   "transfer.package.missing_part": "Chưa xuất được gói vì bản này chưa xuất được phần {parts}.",
+  "transfer.package.missing_unknown": "Chưa xuất được gói vì bản này chưa xuất được một phần của Truyện.",
   "transfer.package.note": "Gói có mọi thứ của Truyện: bản cũ, ý tưởng, hồ sơ và mục đã cất. Gửi cho người đọc thì dùng Xuất Markdown.",
   "transfer.package.running": "Đang chạy",
   "transfer.package.submit": "Xuất gói Truyện…",

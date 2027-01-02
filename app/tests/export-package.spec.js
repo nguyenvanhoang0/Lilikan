@@ -384,8 +384,19 @@ for (const [code, fields, message] of [
     [{ field: "m01_idea", reason_key: "missing_codec" }],
     "Chưa xuất được gói vì bản này chưa xuất được phần Ý tưởng.",
   ],
+  // Không biết tên phần thì vẫn là câu của lượt xuất, không phải câu đọc tệp.
+  ...[
+    { field: "wiki_profiles", reason_key: "missing_record" },
+    { field: "unknown_table", reason_key: "unsupported_table" },
+  ].map((field) => [
+    "io.unreadable",
+    [field],
+    "Chưa xuất được gói vì bản này chưa xuất được một phần của Truyện.",
+  ]),
 ])
-  test(`P-C50 row 5: ${code} has its own sentence`, async ({ page }) => {
+  test(`P-C50 row 5: ${[code, fields?.[0].reason_key].filter(Boolean).join(" ")} has its own sentence`, async ({
+    page,
+  }) => {
     await open(page, {
       faults: [
         {
@@ -411,6 +422,14 @@ const askToClose = (page) =>
     window.closeResult = window.lilikanSample.requestClose();
   });
 const closed = (page) => page.evaluate(() => window.closeResult);
+
+test("P-C50 row 10: the question is not in the page until it is asked", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(submit(page)).toBeVisible();
+  await expect(page.getByText("Dừng xuất và đóng?")).toHaveCount(0);
+});
 
 test("P-C50 row 10: closing during an export asks, and staying lets it finish", async ({
   page,
