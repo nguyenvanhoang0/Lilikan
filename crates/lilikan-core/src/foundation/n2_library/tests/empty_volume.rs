@@ -142,6 +142,35 @@ impl Shelf {
             .chapter_id
     }
 
+    fn import(&self, volume_id: VolumeId) -> ChapterId {
+        let path = self.test.1.join("Một chương.txt");
+        std::fs::write(&path, "Nước lớn.\n").unwrap();
+        let destination = FileImportDestination::Volume {
+            story_id: self.story_id,
+            volume_id,
+        };
+        let req = FileImportPreviewReq {
+            paths: vec![path.to_str().unwrap().into()],
+            split: None,
+            drop_blank_paragraphs: None,
+            skip_volumes: false,
+            destination: Some(destination.clone()),
+        };
+        let shown = vault_file_import_preview(self.vault(), &req).unwrap();
+        let req = VaultFileImportReq {
+            op_id: OpId::new(),
+            files: shown.files,
+            split: shown.split,
+            drop_blank_paragraphs: shown.drop_blank_paragraphs,
+            skip_volumes: false,
+            edits: Vec::new(),
+            destination,
+        };
+        let cancel = std::sync::atomic::AtomicBool::new(false);
+        let status = vault_file_import(self.vault(), &req, &cancel, 5).unwrap();
+        serde_json::from_value(status.receipt.unwrap()["first_chapter_id"].clone()).unwrap()
+    }
+
     fn id(&self, name: &str) -> ChapterId {
         *self
             .names
@@ -235,6 +264,13 @@ fn the_answer_counts_the_renumbered_chapters() {
 #[test]
 fn a_draft_promoted_into_an_empty_volume_follows_the_volume_order() {
     let wrong = mismatches(|shelf, volume_id, _| shelf.promote(volume_id));
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+// Ca 9: nhập bản thảo từ tệp theo cùng luật.
+#[test]
+fn a_file_imported_into_an_empty_volume_follows_the_volume_order() {
+    let wrong = mismatches(|shelf, volume_id, _| shelf.import(volume_id));
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 

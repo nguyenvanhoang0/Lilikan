@@ -741,7 +741,7 @@ Hồ sơ có thể thuộc một truyện hoặc thuộc nguồn **Dùng chung**
 ### 2. Duyệt ý tưởng thành hồ sơ Wiki chính thức
 
 1. Từ ý tưởng hoặc thẻ duyệt, chọn **Đưa vào Wiki**. Tác giả có thể lấy toàn bộ ý hoặc chỉ phần được chọn.
-2. Chọn **Dùng chung**, một Truyện hoặc một Quyển, rồi chọn **Tạo hồ sơ mới** hay **Bổ sung hồ sơ có sẵn**. Gợi ý hồ sơ trùng tên hoặc bí danh để đối chiếu. Tác giả chọn đích.
+2. Chọn **Dùng chung**, một Truyện hoặc một Quyển, rồi chọn **Tạo hồ sơ mới** hay **Bổ sung hồ sơ có sẵn**. Bản đầu: Dùng chung hoặc Truyện; đặt vào Quyển bằng «Đổi Quyển…» ở trang hồ sơ (P-F41). Gợi ý hồ sơ trùng tên hoặc bí danh để đối chiếu. Tác giả chọn đích.
 3. Xem trước tên, loại hồ sơ và thông tin sẽ bổ sung. Khi trường đã có giá trị khác, hiện cả hai để tác giả chọn giữ, thay hoặc bổ sung tùy loại trường. Nếu còn chi tiết bỏ ngỏ, có thể ghi là **Chưa xác định**.
 4. Khi xác nhận và lưu thành công, Wiki lưu dữ kiện đã duyệt và một liên kết về ý tưởng nguồn. Ý tưởng giữ nội dung và vòng đời. Giao diện Ý tưởng hiển thị phần nào đã đưa vào Wiki và mở được hồ sơ đích. Phần đã đưa được ghi bằng một neo (`text_anchors`) trên Doc nội dung của ý, không bằng offset, để đi theo khi ý được sửa; neo trống là toàn bộ ý (cột `source_anchor_id` của `wiki_adoptions`, migration của phiếu duyệt Ý tưởng vào Wiki). Ý tưởng đọc kết quả qua hợp đồng `wiki.v1` (phương thức đọc theo ý tưởng, trả hồ sơ đích và cờ đã dùng, đi theo chuyển hướng gộp; phiếu đó thêm). Wiki tắt thì Ý tưởng hiện «Đã đưa vào Wiki» không kèm tên hồ sơ (TL 21/12).
 
@@ -1252,7 +1252,7 @@ Số phiên bản chạy riêng trong mỗi Doc. **EN v2** có thể dịch từ
 
 **Tạo phiên bản mới** dùng bản đang chọn hoặc một mốc cũ làm nguồn. Khi tác giả chọn lùi về v3 để viết tiếp, lần sửa được lưu thành công tạo v5 từ đúng mốc nguồn, chẳng hạn v3.2. Viết tiếp mở v5. Bản chính chỉ đổi khi tác giả xác nhận **Đặt làm bản chính**. Xem các [đích mở tài liệu](#dich-mo-tai-lieu).
 
-**Cần rà** xét chênh lệch với mốc nguồn thực sự đã chọn cho bản dịch. Tạo bản làm việc hoặc đổi bản chính có thể gợi ý xem lại nguồn. Đổi liên kết nguồn cần tác giả xác nhận. Các phiên bản cũ và mốc đã rà, xuất hoặc đăng vẫn mở đúng nội dung đã tham chiếu sau khi rút gọn lịch sử.
+**Cần rà** xét chênh lệch với mốc nguồn thực sự đã chọn cho bản dịch. Trạng thái so với **bản chính**; đổi bản chính sang bản có chữ khác mốc nguồn thì bản dịch thành Cần rà (P-K33, 2/1). Đổi liên kết nguồn cần tác giả xác nhận. Các phiên bản cũ và mốc đã rà, xuất hoặc đăng vẫn mở đúng nội dung đã tham chiếu sau khi rút gọn lịch sử.
 
 Nếu một chương hoặc bản thảo được chuyển quyển hay chuyển vị trí, bản dịch vẫn liên kết theo định danh. Khi phiên bản nguồn tạm thời không mở được, giữ bản dịch và báo **Thiếu bản nguồn**. Nếu bản chính mới có nội dung khác, giữ cả hai mốc để tác giả quyết định cập nhật bản dịch sang bản nào.
 

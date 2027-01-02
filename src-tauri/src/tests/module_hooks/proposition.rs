@@ -729,3 +729,136 @@ fn a_large_table_is_read_through_ipc() {
     assert_eq!(table["steps"].as_array().unwrap().len(), 200);
     assert_eq!(table["people"].as_array().unwrap().len(), 102);
 }
+
+// Nghiệm thu P-E42: hộp cất Chương hỏi trước số lượt, rồi cất và ẩn trong một giao dịch.
+#[test]
+fn archiving_a_chapter_can_hide_its_turns() {
+    let d = Desk::new();
+    let chapter = d.c.chapters[2];
+    let (shown, off) = (d.say(d.at(2, Some(1))), d.say(d.at(2, None)));
+    d.set("prop_turn_hidden_set", json!({"turn_id":off,"hidden":true}));
+    let count = |req: Value| d.ok("prop_chapter_turns_count", req);
+    assert_eq!(
+        count(json!({"chapter_id":chapter})),
+        json!({"turn_count":2,"review_count":1})
+    );
+    assert_eq!(
+        count(json!({"chapter_id":d.c.chapters[0]})),
+        json!({"turn_count":0,"review_count":0})
+    );
+    for bad in [
+        json!({}),
+        json!({"chapter_id":chapter,"volume_id":d.c.volume}),
+    ] {
+        assert_eq!(d.code("prop_chapter_turns_count", bad), "input.invalid");
+    }
+    let hidden = |turn: &Value| {
+        let turn = d.turn(turn);
+        (turn["orphan_code"].clone(), turn["orphan_hidden"].clone())
+    };
+    for (choice, hides, reviews) in [
+        (json!(true), true, 0),
+        (json!(false), false, 1),
+        // Trống thì theo thiết lập của Truyện, mặc định là không ẩn.
+        (Value::Null, false, 1),
+    ] {
+        let mut request = d.c.archive(chapter);
+        if !choice.is_null() {
+            request["hide_turns"] = choice.clone();
+        }
+        d.c.twice("vault_archive", request);
+        assert_eq!(
+            hidden(&shown),
+            (json!("chapter_archived"), json!(hides)),
+            "{choice}"
+        );
+        assert_eq!(d.reviews().len(), reviews, "{choice}");
+        // Một Hoàn tác trả cả Chương lẫn lượt.
+        d.c.twice("vault_restore", d.c.restore(chapter));
+        assert_eq!(hidden(&shown), (json!("none"), json!(false)), "{choice}");
+        assert!(d.reviews().is_empty(), "{choice}");
+    }
+    // Công cụ tắt thì không hỏi.
+    d.c.switch("wiki.prop", false);
+    assert_eq!(
+        count(json!({"chapter_id":chapter})),
+        json!({"turn_count":0,"review_count":0})
+    );
+}
+
+// Nghiệm thu P-E42: cất Quyển có 40 lượt, chọn ẩn, rồi khôi phục thì các lượt hiện lại.
+#[test]
+fn archiving_a_volume_can_hide_its_turns() {
+    let d = Desk::new();
+    for i in 0..40 {
+        d.say(d.at(2 + i % 3, None));
+    }
+    assert_eq!(
+        d.ok("prop_chapter_turns_count", json!({"volume_id":d.c.volume})),
+        json!({"turn_count":40,"review_count":40})
+    );
+    let lost = || {
+        let turns = d.turns();
+        let count = |key: &str, value: Value| turns.iter().filter(|t| t[key] == value).count();
+        (
+            count("orphan_code", json!("chapter_archived")),
+            count("orphan_hidden", json!(true)),
+        )
+    };
+    let mut request = d.c.delete_volume("archive");
+    request["hide_turns"] = json!(true);
+    d.c.twice("lib_volume_delete", request);
+    assert_eq!(lost(), (40, 40));
+    assert!(d.reviews().is_empty());
+    d.c.twice("vault_restore", d.c.restore(d.c.volume));
+    assert_eq!(lost(), (0, 0));
+    assert!(d.reviews().is_empty());
+}
+
+// Cùng tệp mẫu với cầu mẫu (`sample-propositions.test.js`), để màn chạy đúng trên cầu mẫu cũng đúng
+// trên kho thật.
+#[test]
+fn the_sample_bridge_steps_answer_the_same_here() {
+    use crate::tests::idea::draft_moves::{assert_matches, real};
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("vault");
+    std::fs::create_dir(&folder).unwrap();
+    let app = Harness::with_picker(&root.path().join("data"), Some(folder));
+    app.open_vault();
+    let story = app.call("lib_story_create", json!({"op_id":op()}))["story_id"].clone();
+    let context = app.call("lib_story_get", json!({"story_id":story}))["context_id"].clone();
+    let c = Case {
+        story: StoryId(id(&story)),
+        context: ContextId(id(&context)),
+        volume: Uuid::nil(),
+        chapters: vec![],
+        scenes: vec![],
+        app,
+        root,
+    };
+    for feature in FEATURES {
+        c.switch(feature, true);
+    }
+    let file: Value = serde_json::from_str(include_str!(
+        "../../../../app/tests/fixtures/p-e42/proposition-steps.json"
+    ))
+    .unwrap();
+    let mut ids = std::collections::HashMap::from([
+        ("@story".to_owned(), story),
+        ("@context".to_owned(), context),
+    ]);
+    for (index, step) in file["steps"].as_array().unwrap().iter().enumerate() {
+        let command = step["command"].as_str().unwrap();
+        let place = format!("step {index}: {command}");
+        let answer = c.app.invoke(command, real(&step["req"], &mut ids));
+        let error = answer.as_ref().err().map(|error| &error["code"]);
+        assert_eq!(error, step.get("error"), "{place}: {answer:?}");
+        for (name, field) in step["save"].as_object().into_iter().flatten() {
+            let saved = answer.as_ref().unwrap()[field.as_str().unwrap()].clone();
+            ids.insert(name.clone(), saved);
+        }
+        if let Some(expected) = step.get("expect") {
+            assert_matches(answer.as_ref().ok(), &real(expected, &mut ids), &place);
+        }
+    }
+}
