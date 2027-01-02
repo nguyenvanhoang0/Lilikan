@@ -132,3 +132,4 @@ Bất kỳ màn nào.
 
 1. Dấu tham chiếu dùng lại `reason_code` `review` có sẵn, vì phiếu không cho thêm mã. P-A99 vừa bỏ `CHECK` của cột này: có muốn mã riêng không?
 2. Màn nhập hiện in tên mục là số Chương và tên bản dịch; bản dịch chưa đặt tên trông như chính Chương. P-F58 có nhận phần đọc `language_tag` không?
+3. Từ duyệt vòng 1 (Đạt, một Nên sửa): `vault_archive_preview` chưa nêu số bản dịch đi cùng nháp vào Lưu trữ. Người duyệt đề xuất phiếu sau; TL có mở không?
