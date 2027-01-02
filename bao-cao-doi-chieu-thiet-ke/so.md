@@ -203,16 +203,16 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-193 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Cuối trước đầu: lưu xong ô không được tô, chữ báo xám ở cột Thời lượng; nên bổ sung thiết kế | TL nhận: P-E40 |
 | HD-194 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Viền nút «Trước mốc 0» chỉ 1,28 đến 1,61 : 1 | TL nhận: P-E40 |
 | HD-195 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Hoàn tác lưu giờ, xóa giờ xong focus về `body` | TL nhận: P-E40 |
-| HD-196 | 🟠 | Mệnh đề (mẫu) | «Cần mở lại» không thấy ở danh sách, câu lọc, đầu trang: vẫn ghi «Đã đóng»; dải báo nằm ở cuối trang | TL nhận: P-E42 |
-| HD-197 | 🟠 | Mệnh đề (mẫu) | Mở mệnh đề hay thêm lượt: cột đang xem và cột «Tại …» nằm ngoài khung, bảng không cuộn theo | TL nhận: P-E42 |
-| HD-198 | 🟠 | Mệnh đề (mẫu) | Lịch sử theo người mở dưới bảng, ở 900 px chiều cao không thấy dòng nào; bấm ô không có gì; A0 vẽ ở cột bên, bấm cả hàng | TL nhận: P-E42 |
-| HD-199 | 🟡 | Mệnh đề (mẫu) | Khung Lượt cao 665 px cạnh bảng 459 px, để trống rồi mới tới Điểm kết thúc; A1.2 #66 cao bằng bảng | TL nhận: P-E42 |
-| HD-200 | 🟡 | Mệnh đề (mẫu) | Câu lọc «Hiện … mà …» in cả tên ô nên không đọc thành câu; 1.100 px xuống hai hàng | TL nhận: P-E42 |
-| HD-201 | 🟡 | Mệnh đề (mẫu) | Chấm ở hàng danh sách: 7 lượt mà 6 chấm, không theo vị trí cảnh, không có ■ chỗ đóng | TL nhận: P-E42 |
-| HD-202 | 🟡 | Mệnh đề (mẫu) | Bộ lọc, cách xếp, nhóm không nhớ theo Truyện; chưa phiếu nào nhận | TL nhận: P-E42 |
+| HD-196 | 🟠 | Mệnh đề (mẫu) | «Cần mở lại» không thấy ở danh sách, câu lọc, đầu trang: vẫn ghi «Đã đóng»; dải báo nằm ở cuối trang | đã sửa 02/01 (P-E42) |
+| HD-197 | 🟠 | Mệnh đề (mẫu) | Mở mệnh đề hay thêm lượt: cột đang xem và cột «Tại …» nằm ngoài khung, bảng không cuộn theo | đã sửa 02/01 (P-E42; phần còn lại ở HD-560) |
+| HD-198 | 🟠 | Mệnh đề (mẫu) | Lịch sử theo người mở dưới bảng, ở 900 px chiều cao không thấy dòng nào; bấm ô không có gì; A0 vẽ ở cột bên, bấm cả hàng | đã sửa 02/01 (P-E42) |
+| HD-199 | 🟡 | Mệnh đề (mẫu) | Khung Lượt cao 665 px cạnh bảng 459 px, để trống rồi mới tới Điểm kết thúc; A1.2 #66 cao bằng bảng | đã sửa 02/01 (P-E42) |
+| HD-200 | 🟡 | Mệnh đề (mẫu) | Câu lọc «Hiện … mà …» in cả tên ô nên không đọc thành câu; 1.100 px xuống hai hàng | đã sửa 02/01 (P-E42) |
+| HD-201 | 🟡 | Mệnh đề (mẫu) | Chấm ở hàng danh sách: 7 lượt mà 6 chấm, không theo vị trí cảnh, không có ■ chỗ đóng | đã sửa 02/01 (P-E42; bỏ hàng chấm) |
+| HD-202 | 🟡 | Mệnh đề (mẫu) | Bộ lọc, cách xếp, nhóm không nhớ theo Truyện; chưa phiếu nào nhận | đã sửa 02/01 (P-E42) |
 | HD-203 | 🟡 | Mệnh đề (mẫu) | Hộp Thêm lượt cắt nhãn «Người nói» thành «Người …» (`Picker` dùng chung); chưa phiếu nào nhận | TL nhận: P-F42 |
-| HD-204 | 🟡 | Mệnh đề (mẫu) | Hoàn tác đóng, mở lại, tạo xong focus về `body`; hộp Thêm lượt mở với focus ở nút × | TL nhận: P-E42 |
-| HD-205 | 🟡 | Mệnh đề (mẫu) | Viền nút «Mở» chỉ 1,28 đến 1,62 : 1 | TL nhận: P-E42 |
+| HD-204 | 🟡 | Mệnh đề (mẫu) | Hoàn tác đóng, mở lại, tạo xong focus về `body`; hộp Thêm lượt mở với focus ở nút × | đã sửa 02/01 (P-E42; phần còn lại ở HD-566) |
+| HD-205 | 🟡 | Mệnh đề (mẫu) | Viền nút «Mở» chỉ 1,28 đến 1,62 : 1 | đã sửa 02/01 (P-E42) |
 | HD-206 | 🟠 | Wiki × Timeline (mẫu) | Khung Tại mốc nằm dưới lưới: mở khung thì hàng số Chương và ô đang chọn trôi khỏi màn hình; A5 vẽ cột phải 370 px | đã sửa 31/12 (P-F68) |
 | HD-207 | 🟠 | Wiki × Timeline (mẫu) | Hộp Ghi: Enter ở ô Giá trị không lưu, không báo; hộp Sửa thì lưu | đã sửa 31/12 (P-F68) |
 | HD-208 | 🟠 | Wiki × Timeline (mẫu) | Không kéo được lưới bằng chuột, kéo thì bôi đen chữ (A1.2 #71) | đã sửa 31/12 (P-F68) |
@@ -563,7 +563,15 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-553 | 🟡 | Kiểm tra trong lúc viết | Hồ sơ chưa gắn nhãn: dòng phụ ghi «· đoạn 1–15», thừa dấu chấm ở đầu; nên vào P-C50 cạnh hàng 25 | TL nhận: P-C53 (hàng 9) |
 | HD-554 | 🟡 | Kiểm tra trong lúc viết | Tương phản cao: dòng chỉ có một chỗ đang tô trông y như không tô; nên vào P-C50 hàng 24 | TL nhận: P-C53 (hàng 10) |
 | HD-555 | 🟡 | Kiểm tra trong lúc viết | Kho bị khóa: thẻ lỗi chỉ có «Thử lại», không có «Mở lại kho»; cùng loại HD-523, nên vào P-G68 hàng 12 | TL nhận: P-G68 (hàng 12) |
-| HD-556 | 🟡 | Thành phần chung | Hộp «Giấy phép phần mềm» mở ra với con trỏ ở ×: gõ tên không vào ô lọc, Enter thì đóng hộp; nên vào P-C53 | mở |
-| HD-557 | 🟡 | Thành phần chung | Hộp chọn Truyện: «Thử lại» khi đọc lỗi xong thì focus về `body`; đọc xong hộp nhảy từ 315 lên 511 px; nên vào P-C53, sau #1940 | mở |
-| HD-558 | 🟡 | Thành phần chung | Nhãn nổi của nút ⋯ bị cất ngay khi Shift+Tab đưa tới nút ngoài tầm nhìn, vì trang tự cuộn; nên vào P-F54 hàng 20c | mở |
-| HD-559 | 🟡 | Thành phần chung | ‹ › × của thanh Tìm, nút sang trang, thanh nổi còn dùng `title` của trình duyệt: đi bằng phím không thấy tên; nên làm sau #1667 | mở |
+| HD-556 | 🟡 | Thành phần chung | Hộp «Giấy phép phần mềm» mở ra với con trỏ ở ×: gõ tên không vào ô lọc, Enter thì đóng hộp; nên vào P-C53 | TL nhận: P-C53 (hàng 13) |
+| HD-557 | 🟡 | Thành phần chung | Hộp chọn Truyện: «Thử lại» khi đọc lỗi xong thì focus về `body`; đọc xong hộp nhảy từ 315 lên 511 px; nên vào P-C53, sau #1940 | TL nhận: P-C53 (hàng 14) |
+| HD-558 | 🟡 | Thành phần chung | Nhãn nổi của nút ⋯ bị cất ngay khi Shift+Tab đưa tới nút ngoài tầm nhìn, vì trang tự cuộn; nên vào P-F54 hàng 20c | TL nhận: P-F54 (hàng 20d) |
+| HD-559 | 🟡 | Thành phần chung | ‹ › × của thanh Tìm, nút sang trang, thanh nổi còn dùng `title` của trình duyệt: đi bằng phím không thấy tên; nên làm sau #1667 | TL nhận: P-C53 (hàng 15) |
+| HD-560 | 🟠 | Mệnh đề | Mở cột công cụ: hai cột ghim của bảng chiếm 360 px nên không còn thấy cột lượt nào (1.366, 1.440 px); 1.100 px còn đè lên nhau; nên vào P-F34 | mở |
+| HD-561 | 🟠 | Mệnh đề | Cất Chương bắt đầu: hàng và đầu trang ghi «Bắt đầu ở Ngụ ý từ mệnh đề khác»; nên vào P-F34 | mở |
+| HD-562 | 🟠 | Mệnh đề | Hộp Thêm mệnh đề, Thêm lượt: Esc hoặc × là mất điều đã nhập, không hỏi; A3 «Esc giữ nháp»; nên vào P-F34 | mở |
+| HD-563 | 🟠 | Mệnh đề | Mệnh đề tắt: dải không có nút bật lại; Wiki đang bật vẫn ghi «Mệnh đề cần Wiki»; nên vào P-F62 hoặc P-F34 | mở |
+| HD-564 | 🟡 | Mệnh đề | Trạng thái ở danh sách không theo «Tính tới»: đóng ở Chương sau vẫn «Đã đóng», chưa tới chỗ bắt đầu vẫn «Đang mở»; nên vào P-F34 | mở |
+| HD-565 | 🟡 | Mệnh đề | Danh sách không cho biết lượt mất cảnh, ghi «Chưa có lượt»; cần `prop_list` trả thêm số; chưa phiếu nào nhận | mở |
+| HD-566 | 🟡 | Mệnh đề | Đóng, mở lại, bỏ hay lưu đáp án, ẩn lượt mất cảnh, Thử lại, Hoàn tác tạo: focus về `body`; nên vào P-F34 | mở |
+| HD-567 | 🟡 | Mệnh đề | Esc trong ô ghi chú, ô đáp án mới: con trỏ nhảy lên tab, ô vẫn mở; nên vào P-F34 | mở |
