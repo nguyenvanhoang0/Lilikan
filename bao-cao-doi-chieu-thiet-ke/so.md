@@ -358,7 +358,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-348 | 🟡 | Tìm kiếm | Tương phản cao: dòng đang chọn chỉ khác màu viền 1 px; nên vào P-F42 | TL nhận: P-F42 |
 | HD-349 | 🟡 | Tìm kiếm | Tìm lỗi: nút «Thử lại» cách khối lỗi 0 px | đã sửa 01/01 (P-F43) |
 | HD-350 | 🟡 | Cài đặt chung | Tương phản cao: cột trái không cho biết đang ở nhóm nào, rê chuột không đổi gì; nên vào P-F42 | TL nhận: P-F42 (hàng 2k) |
-| HD-351 | 🟡 | Cài đặt chung | Danh sách giấy phép 362 mục không có ô lọc, gõ chữ không nhảy tới tên; A22 chưa vẽ; nên vào P-F70 Phần 3 | TL nhận: P-F88 (hàng 15b) |
+| HD-351 | 🟡 | Cài đặt chung | Danh sách giấy phép 362 mục không có ô lọc, gõ chữ không nhảy tới tên; A22 chưa vẽ; nên vào P-F70 Phần 3 | đã sửa 02/01 (P-F88; con trỏ lúc mở hộp còn ở HD-556) |
 | HD-352 | 🟡 | Cài đặt chung | Chú giải nhắc mục Ngôn ngữ không có ô nào; kho chỉ đọc vẫn ghi «Thay đổi áp dụng ngay»; nên vào P-F33 | TL nhận: P-F33 (hàng 13) |
 | HD-353 | 🟠 | Cài đặt › Dữ liệu | Mất thư mục kho: mọi Truyện ghi «Chưa có» gói, hộp phục hồi báo «Chưa có gói Toàn Thư viện»; nên vẽ thêm ở B4; nên vào P-F71 | TL nhận: P-F42 (Phần 2) |
 | HD-354 | 🟠 | Cài đặt › Dữ liệu | Dựng lại bộ tệp khóa cả app, không hủy được; nối lại rồi rời trang thì mất báo lỗi; nên bổ sung B4 mục 7; chưa có phiếu | TL nhận: P-F42 (Phần 2) |
@@ -559,7 +559,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-549 | 🟠 | Bảng lệnh và Mở nhanh | «phục hồi», «khôi phục», «chuyển kho», «xuất gói» không ra gì, A21 ghi cả ba việc có lối ở Bảng lệnh; nên vào P-F94 | TL nhận: P-F94 (hàng 14b) |
 | HD-550 | 🟡 | Bảng lệnh và Mở nhanh | Lệnh bố cục: cửa sổ hẹp thì chọn xong không đổi, không nói gì, trong khi menu ghi «Cần cửa sổ rộng hơn»; hai tên khác menu nên gõ không ra; nên vào P-F94, sửa tên ở A24, L3 | TL nhận: P-F94 (hàng 14c) |
 | HD-551 | 🟡 | Bảng lệnh và Mở nhanh | «Mục tiêu viết…» ghi nguồn «Các màn» dù nằm ở ⋯ tài liệu; menu «Thêm» nay tên «Định dạng khác», P-F94 hàng 13 còn ghi tên cũ | TL nhận: P-F94 (hàng 14d) |
-| HD-552 | 🟡 | Kiểm tra trong lúc viết | «Thu gọn» mục dài: cả mục trôi lên trên, nút đang giữ focus ở y 46, ngoài vùng cuộn (từ y 96); nên vào P-C50 cạnh hàng 25 | mở |
-| HD-553 | 🟡 | Kiểm tra trong lúc viết | Hồ sơ chưa gắn nhãn: dòng phụ ghi «· đoạn 1–15», thừa dấu chấm ở đầu; nên vào P-C50 cạnh hàng 25 | mở |
-| HD-554 | 🟡 | Kiểm tra trong lúc viết | Tương phản cao: dòng chỉ có một chỗ đang tô trông y như không tô; nên vào P-C50 hàng 24 | mở |
-| HD-555 | 🟡 | Kiểm tra trong lúc viết | Kho bị khóa: thẻ lỗi chỉ có «Thử lại», không có «Mở lại kho»; cùng loại HD-523, nên vào P-G68 hàng 12 | mở |
+| HD-552 | 🟡 | Kiểm tra trong lúc viết | «Thu gọn» mục dài: cả mục trôi lên trên, nút đang giữ focus ở y 46, ngoài vùng cuộn (từ y 96); nên vào P-C50 cạnh hàng 25 | TL nhận: P-C53 (hàng 8) |
+| HD-553 | 🟡 | Kiểm tra trong lúc viết | Hồ sơ chưa gắn nhãn: dòng phụ ghi «· đoạn 1–15», thừa dấu chấm ở đầu; nên vào P-C50 cạnh hàng 25 | TL nhận: P-C53 (hàng 9) |
+| HD-554 | 🟡 | Kiểm tra trong lúc viết | Tương phản cao: dòng chỉ có một chỗ đang tô trông y như không tô; nên vào P-C50 hàng 24 | TL nhận: P-C53 (hàng 10) |
+| HD-555 | 🟡 | Kiểm tra trong lúc viết | Kho bị khóa: thẻ lỗi chỉ có «Thử lại», không có «Mở lại kho»; cùng loại HD-523, nên vào P-G68 hàng 12 | TL nhận: P-G68 (hàng 12) |
+| HD-556 | 🟡 | Thành phần chung | Hộp «Giấy phép phần mềm» mở ra với con trỏ ở ×: gõ tên không vào ô lọc, Enter thì đóng hộp; nên vào P-C53 | mở |
+| HD-557 | 🟡 | Thành phần chung | Hộp chọn Truyện: «Thử lại» khi đọc lỗi xong thì focus về `body`; đọc xong hộp nhảy từ 315 lên 511 px; nên vào P-C53, sau #1940 | mở |
+| HD-558 | 🟡 | Thành phần chung | Nhãn nổi của nút ⋯ bị cất ngay khi Shift+Tab đưa tới nút ngoài tầm nhìn, vì trang tự cuộn; nên vào P-F54 hàng 20c | mở |
+| HD-559 | 🟡 | Thành phần chung | ‹ › × của thanh Tìm, nút sang trang, thanh nổi còn dùng `title` của trình duyệt: đi bằng phím không thấy tên; nên làm sau #1667 | mở |
