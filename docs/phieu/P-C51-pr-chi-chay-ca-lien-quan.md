@@ -14,7 +14,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `tools/ci_scope.sh` | dòng 1–150 | 1–150 | 937 |
+| 1 | `tools/ci_scope.sh` | dòng 1–150 | 1–150 | 932 |
 | 2 | `.github/workflows/kiem.yml` | dòng 266–337 | 266–337 | 352 |
 | 3 | `tools/test_ci_scope.py` | dòng 1–60 | 1–60 | 186 |
 
@@ -107,7 +107,7 @@ Xóa ca vì chưa từng đỏ.
 
 Đã đọc 3/3. Đọc thêm: phần còn lại của `kiem.yml` và `tools/test_ci_scope.py`, `shell/registry.ts`.
 
-**Trạng thái:** xong cả hai phần, bộ chọn **đã bật** (`ENABLED = True` ở `tools/ci_specs.py`) theo Quyết định TL trên #1922. Vòng 1: sửa cách đọc chú thích và khóa chữ ghép; trên 168 PR đếm lại, số PR mỗi loại không đổi. Đã lấy `main` tới #1980, tệp thử mới đều có nhóm.
+**Trạng thái:** xong cả hai phần, bộ chọn **đã bật** (`ENABLED = True` ở `tools/ci_specs.py`) theo Quyết định TL trên #1922. Vòng 1: sửa cách đọc chú thích và khóa chữ ghép; trên 168 PR đếm lại, số PR mỗi loại không đổi. Đã lấy `main` mới, tệp thử mới đều có nhóm.
 
 **Chạy thử, 147 lượt PR có job Giao diện đỏ từ 22/12:** 131 vẫn đỏ, 16 lọt, cả 16 không do mã của PR:
 
@@ -123,9 +123,9 @@ Xóa ca vì chưa từng đỏ.
 | D, bỏ ca lặp | 98 | 79 |
 | Chạy đủ cả ca lặp | 32 | 83 |
 
-Tổng 14.490 còn 10.838 phút, bớt 25%. Ca lặp: 171 trên 3.919 ca, khoảng 3,7 phút.
+Tổng 14.490 còn 10.838 phút, bớt 25%. Ca lặp: 171 trên 4.000 ca, khoảng 3,7 phút.
 
-**Số ca:** nhánh 3.919, `main` 3.919, cùng tên ca (`--list`, 142 tệp); loại D chạy 3.748.
+**Số ca:** nhánh 4.000, `main` 4.000 (`--list`, 145 tệp); loại D chạy 3.829.
 
 **Năm tệp làm nhiều PR thành loại D nhất.** Đếm lại trên 168 PR phiếu gộp từ 29/12 có chạm `app/`, 104 PR loại D; một PR có thể tính ở nhiều tệp:
 
@@ -139,8 +139,8 @@ Tổng 14.490 còn 10.838 phút, bớt 25%. Ca lặp: 171 trên 3.919 ca, khoả
 
 Chỉ 11 PR là loại D riêng vì năm tệp này; thu hẹp chúng thôi thì bớt được ít.
 
-**Kiểm** sau khi lấy `main` (ca đỏ vòng 1: `python3 -m unittest tools.test_ci_specs` với mã cũ đỏ 4 ca): bộ thử `tools/`, mọi `check_*.py`, hợp đồng, DDL, `pnpm` check, lint, format, build, 870 ca Node, `cargo fmt`, `clippy`, `cargo test` đạt (ba ca `n5_search` phải chạy không bằng root). Playwright: 342 ca của 12 tệp đạt; cả 3.919 ca theo CI của PR.
+**Kiểm** sau khi lấy `main` (ca đỏ vòng 1: `python3 -m unittest tools.test_ci_specs` với mã cũ đỏ 4 ca): bộ thử `tools/`, mọi `check_*.py`, hợp đồng, DDL, `pnpm` check, lint, format, build, ca Node, `cargo fmt` đạt. Playwright: 474 ca của 11 tệp `main` vừa đổi đạt; cả 4.000 ca và `cargo test` theo CI của PR.
 
-**Còn mở:** không. Lượt đủ ở `2ef83a98`: 3.854 ca trên cả hai hệ. Tiêu hao: không đo được, 3 phiên.
+**Còn mở:** không. Lượt đủ ở `2ef83a98`: 3.854 ca trên cả hai hệ, bằng `main` lúc đó. Tiêu hao: không đo được, 4 phiên.
 
 **Câu hỏi cho TL:** không có.

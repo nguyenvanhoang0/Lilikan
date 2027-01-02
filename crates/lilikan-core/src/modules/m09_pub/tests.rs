@@ -875,6 +875,7 @@ fn archives_and_restores_volume_progress_without_changing_publication_history() 
             volume_id: volume,
             context_id: Some(f.context_id),
             mode: Some(VolumeDeleteMode::Archive),
+            hide_turns: None,
         },
         25,
     )
@@ -1426,6 +1427,7 @@ fn progress_keeps_empty_rows_and_excludes_archived_chapters() {
             volume_id: volume,
             context_id: Some(f.context_id),
             mode: Some(VolumeDeleteMode::Archive),
+            hide_turns: None,
         },
         10,
     )

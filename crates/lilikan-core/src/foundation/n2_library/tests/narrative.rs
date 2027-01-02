@@ -25,6 +25,7 @@ pub(super) fn group(story_id: StoryId, volume_id: VolumeId) -> LibVolumeDeleteRe
         op_id: OpId::new(),
         context_id: None,
         mode: Some(VolumeDeleteMode::Archive),
+        hide_turns: None,
     }
 }
 fn setup(v: &Vault) -> (StoryId, VolumeId, ChapterId, ChapterId) {

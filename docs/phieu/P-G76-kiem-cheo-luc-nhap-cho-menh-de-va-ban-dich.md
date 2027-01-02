@@ -5,22 +5,22 @@
 - **Bản sửa của** Không có. Ba câu của lượt duyệt [#1650](https://github.com/nguyenvanhoang0/Lilikan/pull/1650) ([P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md)): phần M6, M10 chưa nối, và màn chưa đọc `pulled_items`. TL sửa 1/1 theo [kiểm định mã nguồn 1/1 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0548.md), mục 3. TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md). TL sửa 1/1 theo mô phỏng [#1873](https://github.com/nguyenvanhoang0/Lilikan/pull/1873). TL sửa 1/1 theo mô phỏng [#1882](https://github.com/nguyenvanhoang0/Lilikan/pull/1882).
 
 - **Làn** A · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, M6), Hợp đồng, UI/UX · **Mô phỏng** #1882 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G90](P-G90-ban-dich-di-theo-khi-doi-va-nhap.md), [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md) ([P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) đã gộp #1650); **Mở khóa** —
+- **Cần có trước** [P-G90](P-G90-ban-dich-di-theo-khi-doi-va-nhap.md) ([P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) đã gộp #1650) ([P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md) đã gộp #1903); **Mở khóa** —
 
 ## Mục lục đọc
 
-**8 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G76`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G76`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m06_prop/package/mod.rs` | dòng 1–120 | 1–120 | 391 |
-| 2 | `app/src/lib/features/transfer/import-source.ts` | dòng 100–308 | 100–308 | 771 |
+| 2 | `app/src/lib/features/transfer/import-source.ts` | dòng 95–193 | 95–193 | 362 |
 | 3 | `docs/phieu/P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md` | dòng 24–75 | 24–75 | 742 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/choices.rs` | dòng 40–135 | 40–135 | 316 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 575–655 | 575–655 | 247 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/choices.rs` | dòng 40–135 | 40–135 | 317 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 575–655 | 575–655 | 279 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/package/incoming.rs` | dòng 170–186 | 170–186 | 65 |
 | 7 | `crates/lilikan-core/src/modules/m10_tr/codec.rs` | dòng 60–195 | 60–195 | 415 |
-| 8 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 1–200 | 1–200 | 987 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 1–200 | 1–200 | 973 |
 
 ## Mục tiêu
 

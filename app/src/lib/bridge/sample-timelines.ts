@@ -178,6 +178,7 @@ export function sampleTimelines(source: TimelineSource): Commands & {
     contextId: ContextId,
     chapterId: ChapterId,
   ) => { id: string; title: string }[];
+  readonly narrative: (storyId: StoryId) => TlNarrativeListRes;
 } {
   const { book, once, fail } = source;
 
@@ -390,6 +391,7 @@ export function sampleTimelines(source: TimelineSource): Commands & {
 
   return {
     // Cảnh có phần văn đầu tiên ở Chương, theo thứ tự kể (P-G75).
+    narrative,
     writtenIn: (contextId, chapterId) =>
       placedIn(
         book().scenes.filter(({ context_id }) => context_id === contextId),

@@ -6,7 +6,7 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use super::{
-    super::{MarkJson, Result, decode as stored_json},
+    super::{CALENDAR_KIND, MarkJson, Result, decode as stored_json, events::EVENT_KIND},
     records::{
         Calendar, Event, Level, Naming, ORIGIN, Order, Origin, Placement, Point, Region, SceneTime,
         Telling,
@@ -32,6 +32,19 @@ pub(super) fn list<T>(
         .query_map(key, read)?
         .collect::<rusqlite::Result<_>>()?;
     Ok(rows)
+}
+
+/// Tên của lịch hay sự kiện; loại khác thì không có.
+pub(super) fn item_title(db: &Connection, kind: &str, key: Uuid) -> Result<Option<String>> {
+    let sql = match kind {
+        CALENDAR_KIND => "SELECT name FROM cal_calendars WHERE calendar_id=?",
+        EVENT_KIND => "SELECT title FROM cal_events WHERE event_id=? LIMIT 1",
+        _ => return Ok(None),
+    };
+    Ok(db
+        .prepare_cached(sql)?
+        .query_row([key.as_bytes()], |r| r.get(0))
+        .optional()?)
 }
 
 pub(super) fn calendar(db: &Connection, key: Uuid) -> Result<Option<Calendar>> {

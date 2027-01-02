@@ -442,6 +442,35 @@ test("B60-7 a lost reply is retried with the same op_id", async ({ page }) => {
   expect(second).toEqual(first);
 });
 
+test("B60-7 a lost reply in Studio gives the main frame back to write on", async ({
+  page,
+}) => {
+  await page.goto(`/${OLD_URL}`);
+  await editor(page).click();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type(" Trước.");
+  await ipc(page).fail("libDraftMove", 1, "db.busy", { after: true });
+  await docMenu(page, "Dời vào Truyện…");
+  await toPreview(page);
+  await inDialog(page, "Dời vào Quyển 1").click();
+  await expect(dialog(page)).toContainText(messages["loi.db.busy"]);
+  await inDialog(page, "Thử lại").click();
+  await expect(toast(page)).toContainText("Đã dời");
+  await expect(editor(page)).toBeFocused();
+  await page.keyboard.type(" Sau.");
+  await expect(editor(page)).toContainText("Trước. Sau.");
+  expect(await hash(page)).toBe(NEW_URL);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        ([key, id]) =>
+          JSON.stringify(JSON.parse(sessionStorage.getItem(key)).docs[id]),
+        [SAMPLE_KEY, DRAFT.doc_id],
+      ),
+    )
+    .toContain("Trước. Sau.");
+});
+
 test("B60-7 another choice after a failure is a new request", async ({
   page,
 }) => {

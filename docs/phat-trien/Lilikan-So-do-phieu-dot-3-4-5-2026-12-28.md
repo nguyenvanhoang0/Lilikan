@@ -233,6 +233,9 @@ graph LR
 | 5 | [P-U09](../phieu/P-U09-ban-anh-wiki-quan-he-timeline.md) | Bản Anh: Wiki, Quan hệ, Timeline (trước beta) | — |
 | 5 | [P-U10](../phieu/P-U10-soat-giao-dien-tieng-anh.md) | Soát giao diện tiếng Anh, mở cho bản phát hành (trước beta) | P-U05 đến P-U09 |
 | 5 | [P-U11](../phieu/P-U11-tim-trong-moi-truyen.md) | Tìm trong mọi Truyện (trước beta) | P-U04 |
+| 5 | [P-U12](../phieu/P-U12-doi-phien-ban-khong-mat-cho-noi.md) | Đổi phiên bản không mất chỗ nối, trở lại đúng bản đang viết (trước beta, Gấp) | — |
+| 5 | [P-U13](../phieu/P-U13-muc-tieu-viet-dung-truyen.md) | Mục tiêu viết đặt đúng Truyện (trước beta, Gấp) | — |
+| 5 | [P-K53](../phieu/P-K53-thuat-ngu-di-cung-ho-so.md) | Thuật ngữ đi cùng hồ sơ | — |
 | 5 | [P-K51](../phieu/P-K51-gom-vao-quyen-giu-thu-tu-ke.md) | «Gom vào Quyển…» giữ thứ tự kể (trước beta) | — |
 | 6 | [P-K52](../phieu/P-K52-dua-timeline-doc-lap-vao-truyen.md) | Chép Timeline độc lập vào Truyện (sau beta) | P-C30, P-G68 |
 | 5 | [P-U01](../phieu/P-U01-phuc-hoi-xong-khong-cuop-con-tro.md) | Phục hồi xong không cướp con trỏ (thêm 1/1, trước beta) | P-F42, P-F88 |
@@ -249,6 +252,7 @@ graph LR
 | 4 | [P-K45](../phieu/P-K45-quan-he-hieu-moc-canh.md) | Quan hệ hiểu mốc ở giữa Chương (đối chiếu mục đích 2/1 4:22) | — |
 | 3 | [P-K46](../phieu/P-K46-canh-keo-sang-chuong-sau.md) | Cảnh kéo sang Chương sau khi chia (đối chiếu mục đích 2/1 5:26) | — |
 | 5 | [P-C53](../phieu/P-C53-don-sau-cac-dot-02-01.md) | Dọn sau các đợt 2/1 | P-F49, P-G91 |
+| 5 | [P-C54](../phieu/P-C54-don-man-nhap-xuat.md) | Dọn màn nhập, xuất | P-C50 |
 | 3 | [P-K47](../phieu/P-K47-nhap-goi-lan-dang-va-ho-so-da-gop.md) | Nhập gói: lần đăng trỏ mốc cũ, hồ sơ Giữ không bị gộp (kiểm định 2/1 7:48) | P-G90, P-G46 |
 | 3 | [P-K48](../phieu/P-K48-neo-canh-cat-dan.md) | Neo cảnh khi cắt, dán, hoàn tác và nối đoạn | P-G63 |
 | 4 | [P-K49](../phieu/P-K49-luoi-va-tai-moc-doc-theo-gio.md) | Lưới và khung Tại mốc đọc theo giờ (MD-414) | P-K01, P-E44, P-F36 |

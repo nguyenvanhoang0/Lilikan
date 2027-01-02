@@ -12,6 +12,8 @@ use crate::modules::m04_tl::parts::{PartKey, Problem, Role, relink, report, unli
 use std::num::NonZeroUsize;
 use std::sync::atomic::AtomicBool;
 
+mod taken;
+
 const PANE: &str = "main";
 const BASE: &str = "Hạnh đặt kiếm xuống bàn.";
 const INSERTED: &str = "Sáng ấy, Hạnh đặt kiếm xuống bàn.";

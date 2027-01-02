@@ -66,6 +66,8 @@ export function sampleWikiTakeOver(host: Host) {
   const count = (id: string, story_id: string): WikiMovedUses => ({
     text_links: placesOf(id),
     attribute_refs: fieldsPointingTo(id, story_id).length,
+    // Bộ mẫu không có cây kỹ năng gắn hồ sơ Dùng chung (phiếu P-K41).
+    skill_nodes: 0,
   });
 
   function move(

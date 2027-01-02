@@ -965,6 +965,28 @@ async function reopenAt(page, expected, result = "right_doc_right_position") {
   await expect.poll(() => resumeResults(page)).toEqual([`automatic.${result}`]);
 }
 
+// Phiếu P-G63, Phần 2, ca 9: điểm Viết tiếp giữ nguyên đoạn khi chừa một dòng trống phía trên.
+test("P-G63 case 9: the resume point stays on the sentence after Enter before it", async ({
+  page,
+}) => {
+  await createChapter(page);
+  await page.keyboard.type("Hạnh bước lên cầu.");
+  const point = async () => (await sampleState(page)).space_point ?? null;
+  await expect.poll(async () => (await point())?.caret?.offset).toBe(18);
+  const before = await point();
+  await page.keyboard.press("Home");
+  await expect.poll(async () => (await caretInPage(page)).offset).toBe(0);
+  await page.keyboard.press("Enter");
+  await expect
+    .poll(async () => (await point()).revision_id)
+    .not.toBe(before.revision_id);
+  expect((await point()).caret).toMatchObject({
+    paragraph_id: before.caret.paragraph_id,
+    offset: 0,
+  });
+  await reopenAt(page, { text: "Hạnh bước lên cầu.", offset: 0 });
+});
+
 // C1: xóa đoạn trống làm vị trí tuyệt đối giữ nguyên (không có `selectionUpdate`), rồi soạn IME qua nhịp lưu.
 test("B18-3 deleting an empty paragraph then composing records the caret in the paragraph that remains", async ({
   page,
