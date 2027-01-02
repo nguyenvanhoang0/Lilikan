@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Hành trình viết, thanh trạng thái.
 - **Bản sửa của** Không có. Tách 1/1 từ [P-F51](P-F51-muc-tieu-theo-ky.md) ([#1714](https://github.com/nguyenvanhoang0/Lilikan/pull/1714)) để phần đã xong của phiếu đó được duyệt trước. MD-112. TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md).
 
-- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F51](P-F51-muc-tieu-theo-ky.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-F51](P-F51-muc-tieu-theo-ky.md) đã gộp #1714); **Mở khóa** —
 
 ## Mục lục đọc
 
