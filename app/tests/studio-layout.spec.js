@@ -789,3 +789,48 @@ test("P-F39 case 11g: with the setting off only the chapter being written opens"
   await expect(mainTitle(page)).toHaveText("Mười hai");
   await expect(tabs(page)).toHaveCount(1);
 });
+
+test("P-F39 case 11g: a replaced chapter that went to the archive is not brought back", async ({
+  page,
+}) => {
+  const docs = await openStory(page, "Mười một", "Mười hai");
+  await quickOpen(page, "Mười một");
+  // Lõi trả điểm về bài đang ở khung Chính, kèm lý do (P-F20).
+  await closeApp(page);
+  const reason = {
+    code: "notfound.archived",
+    retry: false,
+    detail: null,
+    fields: null,
+  };
+  const point = {
+    ...(await state(page)).space_point,
+    target: {
+      ...(await state(page)).space_point.target,
+      doc_id: docOf(docs["Mười một"]),
+    },
+    caret: null,
+  };
+  const patch = {
+    point,
+    reason,
+    point_source: "main_pane",
+    lost_archive_item: { kind: "chapter", id: "ch12" },
+  };
+  await failNextRun(page, [
+    { command: "edResumeGet", patch },
+    { command: "edResumeGet", patch },
+    {
+      command: "libDocPlaceGet",
+      code: "notfound.archived",
+      match: { doc_id: docOf(docs["Mười hai"]) },
+    },
+  ]);
+  await openApp(page);
+  await expect(mainTitle(page)).toHaveText("Mười một");
+  await expect(page.locator("[data-resume-notice]")).toContainText(
+    "đã vào Lưu trữ nên Lilikan mở",
+  );
+  await expect(tabs(page)).toHaveCount(1);
+  await expect(page.locator("[data-frame]")).toHaveCount(1);
+});

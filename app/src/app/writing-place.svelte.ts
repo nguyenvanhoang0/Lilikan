@@ -32,6 +32,10 @@ const docsIn = (space: Workspace | null): DocTarget[] =>
     .filter(({ snapshot }) => !snapshot)
     .flatMap(docOf);
 
+// Khung mốc cũ của Tìm kiếm cũng chỉ đọc: bài của nó chưa phải đang mở để viết (phiếu P-F39, hàng 1b).
+export const showsCurrent = ({ snapshot, oldRevision }: Frame) =>
+  !snapshot && oldRevision === undefined;
+
 function docOf({ contextId, docId }: Frame): DocTarget[] {
   return contextId === undefined
     ? []
@@ -113,8 +117,13 @@ export class WritingPlace {
     return this.#written;
   }
 
+  // Bài đang mở ở một khung hiện nội dung hiện hành.
   isOpen(doc: DocTarget): boolean {
-    return docsIn(this.#space()).some((open) => sameDoc(open, doc));
+    return (this.#space()?.tabs ?? [])
+      .flatMap(({ frames }) => frames)
+      .filter(showsCurrent)
+      .flatMap(docOf)
+      .some((open) => sameDoc(open, doc));
   }
 
   // Tác giả đóng khung hay tab thì số khung giảm; tài liệu bị thay khỏi khung thì số khung giữ nguyên và vẫn được nhớ.

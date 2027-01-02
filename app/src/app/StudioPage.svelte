@@ -32,6 +32,7 @@
   } from "../lib/features/transfer/transfer";
   import { t } from "../lib/i18n/translate";
   import { errorMessage } from "./shell-text";
+  import { showsCurrent } from "./writing-place.svelte";
   import { ERROR_CODE } from "../lib/types/gen/codes";
   import {
     provideSceneBook,
@@ -415,9 +416,17 @@
     return (barPane ?? editPane)?.searchText() ?? "";
   }
 
-  // Đưa focus về vùng viết, con trỏ giữ nguyên. Khung đó ở tab khác hoặc đang bị che thì tới khung đó.
+  // Đưa focus về vùng viết, con trỏ giữ nguyên. Khung đó ở tab khác hoặc đang bị che thì tới khung đó; chỗ của nó đang
+  // hiện mốc cũ của chính bài đó thì mở lại bài, vì địa chỉ không đổi nên không có lượt mở nào khác.
   export function focusWriting(): void {
-    if (statusFrame && statusPane?.isShown() === false)
+    if (writingBack && openWritten.length === 0) {
+      const doc = docFrame(writingBack.target);
+      void askEdit((now) => {
+        const placed = placeDoc(now, doc);
+        const held = findHeld(placed, doc)?.frame;
+        return held ? takeEdit(placed, held.id) : placed;
+      });
+    } else if (statusFrame && statusPane?.isShown() === false)
       studioTabs?.requestFrame(docFrame(targetOf(statusFrame)));
     else studioTabs?.focusWriting(focusedId);
   }
@@ -1709,13 +1718,28 @@
           }
         : { href: libraryHref, label: t("studio.page.back") }),
   );
-  // Khung Chính đang mở bài khác, hoặc kết quả Tìm kiếm vừa đưa sang tab không có Chương đang viết (P-F39).
+  // Các khung hiện nội dung hiện hành của Chương đang viết.
+  const openWritten = $derived.by(() => {
+    if (!writingBack) return [];
+    const key = docKey(writingBack.target);
+    return allFrames.filter(
+      (frame) =>
+        !frame.screen && showsCurrent(frame) && docKey(targetOf(frame)) === key,
+    );
+  });
+  // Khung Chính đang mở bài khác hay mốc cũ của chính bài đó, hoặc kết quả Tìm kiếm vừa đưa sang tab không có Chương
+  // đang viết, hay đang che nó vì cửa sổ chỉ hiện một khung (P-F39).
   const backToWriting = $derived.by(() => {
     if (!writingBack || noMain) return null;
-    const key = docKey(writingBack.target);
-    if (key !== mainKey) return writingBack;
+    if (docKey(writingBack.target) !== mainKey) return writingBack;
+    // Chưa có gì để viết mà mở một mốc cũ thì bài đó không phải bài đang viết (hàng 1).
+    if (openWritten.length === 0)
+      return mainFrame?.openedBy === undefined ? null : writingBack;
     const { frames: seen } = tabOnScreen(current);
-    const away = seen.every((frame) => docKey(targetOf(frame)) !== key);
+    const away = openWritten.every(
+      (frame) =>
+        !seen.includes(frame) || panes.get(frame.id)?.isShown() === false,
+    );
     return away && seen.some(({ id }) => searchOpenings.has(id))
       ? writingBack
       : null;

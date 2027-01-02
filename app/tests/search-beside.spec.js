@@ -246,6 +246,31 @@ test("row 1b: an old revision of the chapter being written leaves its frame alon
   await expect(writing).toHaveText("Mắt Hạnh màu nâu.");
 });
 
+// Hàng 1b rồi hàng 8: hết chỗ thì mốc cũ của chính Chương đang viết thay chỗ nó, hai khung cùng Doc và cùng địa chỉ.
+for (const way of ["the link beside the title", "the rail"]) {
+  test(`rows 1b and 8: at 1100 px an old revision of the chapter being written gives way from ${way}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(NARROW);
+    const docs = await setUp(page);
+    await openResult(page, docs.home, { old: "Mắt Hạnh màu đen." });
+    await expect(frames(page)).toHaveCount(1);
+    const writing = page.locator(".tiptap");
+    await expect(writing).toHaveText("Mắt Hạnh màu đen.");
+    await editable(writing, false);
+    await expect(back(page)).toHaveText(/^← Về Chương \d+ đang viết$/);
+    await (
+      way === "the rail" ? railLink(page, "Trở lại vùng viết") : back(page)
+    ).click();
+    await expect(writing).toHaveText("Mắt Hạnh màu nâu.");
+    await expect(writing).toBeFocused();
+    await expect(back(page)).toHaveCount(0);
+    await expect.poll(() => hash(page)).toBe(docs.home);
+    await page.keyboard.type("XX");
+    await expect(writing).toHaveText("Mắt Hạnh màu XXnâu.");
+  });
+}
+
 test("row 8: without room the result takes the main frame read-only, with a way back", async ({
   page,
 }) => {
@@ -262,6 +287,53 @@ test("row 8: without room the result takes the main frame read-only, with a way 
   await expect(page.locator(".tiptap")).toBeFocused();
   await page.keyboard.type("XX");
   await expect(page.locator(".tiptap")).toHaveText("Mắt Hạnh màu XXnâu.");
+});
+
+test("row 1: an old revision opened with nothing to write offers no way back", async ({
+  page,
+}) => {
+  const docs = await setUp(page, "Sương");
+  await page.keyboard.press("Control+w");
+  await button(page.locator("dialog[open]"), "Lưu và đóng tab").click();
+  await expect(page.locator("[data-frame]")).toHaveCount(0);
+  await openResult(page, docs["Sương"], { old: "Chữ cũ của Sương." });
+  await expect(page.locator(".tiptap")).toHaveText("Chữ cũ của Sương.");
+  await expect(back(page)).toHaveCount(0);
+});
+
+test("row 3: at 1100 px a result in the side frame that covers the chapter has a way back", async ({
+  page,
+}) => {
+  const docs = await setUp(page, "Sương");
+  await quickOpen(page, "Sương", "Control+Enter");
+  await expect(frames(page)).toHaveCount(2);
+  await text(page, "Màu mắt").focus();
+  await page.setViewportSize(NARROW);
+  await openResult(page, docs["Sương"]);
+  await expect(text(page, "Sương")).toHaveText("Chữ của Sương.");
+  await expect(frames(page)).toHaveCount(1);
+  await back(page).click();
+  await expect(text(page, "Màu mắt")).toBeFocused();
+  await expect(back(page)).toHaveCount(0);
+});
+
+test("row 4: at 1100 px a result that covers the chapter being written has a way back", async ({
+  page,
+}) => {
+  const docs = await setUp(page, "Sương", "Đò");
+  await openResult(page, docs["Sương"]);
+  await expect(frames(page)).toHaveCount(2);
+  await expect(back(page)).toHaveCount(0);
+  await page.setViewportSize(NARROW);
+  await openResult(page, docs["Đò"]);
+  await expect(text(page, "Đò")).toHaveText("Chữ của Đò.");
+  await expect(frames(page)).toHaveCount(1);
+  await expect(back(page)).toHaveText(/^← Về Chương \d+ đang viết$/);
+  await back(page).click();
+  await expect(text(page, "Màu mắt")).toBeFocused();
+  await expect(back(page)).toHaveCount(0);
+  await page.keyboard.type("XX");
+  await expect(text(page, "Màu mắt")).toHaveText("Mắt Hạnh màu XXnâu.");
 });
 
 test("rows 6b and 7: a third frame at 1920 px, then the newest side frame gives way", async ({

@@ -368,6 +368,25 @@ test("P-F39 case 11c: without room a second «@» profile takes the place of the
   await expect(page.locator("[data-frame]")).toHaveCount(2);
 });
 
+test("P-F39 case 11c: with two «@» profiles open, the third takes the place of the later one", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await openStudio(page);
+  await openBeside(page, "@ông sáu", "Ông Sáu");
+  await openBeside(page, "@hạnh", "Hạnh");
+  await expect(page.locator("[data-frame]")).toHaveCount(3);
+  await openPalette(page, "@con gái");
+  await expect(rows(page).first()).toContainText("Con gái Ông Sáu");
+  await page.keyboard.press("Control+Enter");
+  await expect(named(page, "Con gái Ông Sáu")).toBeVisible();
+  await expect(cells(page).getByRole("heading", { level: 2 })).toHaveText([
+    "Ông Sáu",
+    "Con gái Ông Sáu",
+  ]);
+  await expect(page.locator("[data-frame]")).toHaveCount(3);
+});
+
 for (const name of ["Hủy", "Đóng"])
   test(`P-F88 clicking «${name}» in the no-room question keeps the caret (23)`, async ({
     page,

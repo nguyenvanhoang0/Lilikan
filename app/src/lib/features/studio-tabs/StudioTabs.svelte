@@ -53,6 +53,7 @@
     renameTab,
     replaceableFrame,
     replaceFrame,
+    latestOpened,
     revealFrame,
     selectChild,
     setFrameGap,
@@ -511,10 +512,8 @@
       // Gọi «@» lần nữa thì hồ sơ mới thay hồ sơ vừa gọi, không hỏi (chủ dự án 31/12 22:03, đổi A1.2 #116).
       const earlier =
         doc.openedBy === "mention"
-          ? space.tabs
-              .find(({ id }) => id === tabId)
-              ?.frames.find(({ openedBy }) => openedBy === "mention")
-          : undefined;
+          ? latestOpened(space, tabId, "mention")
+          : null;
       if (earlier) {
         showDoc(replaceFrame(space, earlier.id, doc), doc);
         return;

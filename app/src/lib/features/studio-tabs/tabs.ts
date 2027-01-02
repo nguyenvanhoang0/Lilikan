@@ -932,6 +932,22 @@ export function replaceableFrame(
   return sides.sort((a, b) => frameOrder(b) - frameOrder(a))[0] ?? null;
 }
 
+// Khung mở gần nhất bằng cùng một lối trong tab.
+export function latestOpened(
+  space: Workspace,
+  tabId: string,
+  opener: FrameOpener,
+): Frame | null {
+  const tab = space.tabs.find((item) => item.id === tabId);
+  return (tab?.frames ?? [])
+    .filter(({ openedBy }) => openedBy === opener)
+    .reduce<Frame | null>(
+      (latest, frame) =>
+        latest && frameOrder(latest) > frameOrder(frame) ? latest : frame,
+      null,
+    );
+}
+
 // Khung mới vào đúng ô của khung cũ và chỉ đọc.
 export function replaceFrame(
   space: Workspace,

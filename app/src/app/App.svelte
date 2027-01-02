@@ -2495,7 +2495,7 @@
         {inStudio}
         {writeHref}
         {writeName}
-        onwrite={inStudio && !writingAway
+        onwrite={inStudio && (!writingAway || writingBack?.inPlace)
           ? () => studioPage?.focusWriting()
           : undefined}
         {settingsHref}
