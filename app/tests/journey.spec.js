@@ -188,7 +188,7 @@ test("standalone drafts follow the scope table in every section", async ({
   page,
 }) => {
   await open(page);
-  const period = page.getByRole("radiogroup", { name: "Kỳ" });
+  const period = page.getByRole("group", { name: "Kỳ" });
   await chooseScope(page, "Bản thảo độc lập");
   await expect(rows(page)).toHaveCount(1);
   await expect(rows(page)).toContainText("Bản thảo · Một chiều ven sông");
@@ -235,7 +235,7 @@ test("a session across midnight is one row with words on two days", async ({
   page,
 }) => {
   await open(page);
-  await page.getByRole("radio", { name: "10–16/11" }).check();
+  await button(page, "Bảy ngày trước").click();
   await expect(rows(page)).toHaveCount(2);
   await expect(rows(page).first()).toContainText("14/11 · 23:48");
   await expect(rows(page).first()).toContainText("Không còn mốc để mở lại");
@@ -260,7 +260,7 @@ test("rows ask the app to open the recorded version or the chapter", async ({
 }) => {
   await open(page);
   await button(page, "Chương 11 · Lá thư gấp tư").click();
-  await page.getByRole("radio", { name: "10–16/11" }).check();
+  await button(page, "Bảy ngày trước").click();
   await button(page, "Về Chương 9").click();
   const opened = await page.evaluate(async () => {
     const module = await import("/src/lib/features/journey/sample.ts");
@@ -382,7 +382,7 @@ test.describe("layout", () => {
     }) => {
       await page.setViewportSize({ width, height: 900 });
       await open(page);
-      await page.getByRole("radio", { name: "10–16/11" }).check();
+      await button(page, "Bảy ngày trước").click();
       const check = async () => {
         const result = await page.evaluate(() => {
           const root = document.querySelector("[data-scroll-pane]");

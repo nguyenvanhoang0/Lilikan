@@ -1,10 +1,8 @@
 // Quy tắc thuần của Hành trình viết (phiếu P-B72; A26 mục 2 và 4). Không đọc bộ mẫu, không giữ trạng thái, để phiếu
 // nối lệnh chỉ thay nguồn dữ liệu.
 import type { JourMilestone } from "../../types/gen/JourMilestone";
-import type { JourOutputAmounts } from "../../types/gen/JourOutputAmounts";
 import type { JourOutputDay } from "../../types/gen/JourOutputDay";
 import type { JourOutputGetRes } from "../../types/gen/JourOutputGetRes";
-import type { JourNote } from "../../types/gen/JourNote";
 import type { JourSession } from "../../types/gen/JourSession";
 
 // Mỗi lần nạp thêm 24 phiên: bằng mặc định của `lib.page_size` ở `danh_muc_ma.toml`.
@@ -15,20 +13,24 @@ const PERIOD_DAYS = 7;
 const DAY_MS = 86_400_000;
 const MINUTE_MS = 60_000;
 
+// Vì sao không còn thấy bài ở nơi đã viết: đang ở Lưu trữ, hoặc đã dời đi hay đã xóa (lõi không tách hai việc này).
+export type LostPlace = "archived" | "gone";
+export type DocPlace = JourneyDoc | LostPlace;
+
 export type JourneyTab = "sessions" | "milestones" | "progress" | "output";
-export type JourneyPeriodKey = "current" | "previous";
 
 export interface JourneyFilter {
   // "all", "story", "standalone" hoặc `volume:<volume_id>`.
   readonly scope: string;
-  readonly period: JourneyPeriodKey;
+  // Ngày cuối của kỳ bảy ngày; `null` là kỳ kết thúc hôm nay, qua nửa đêm thì dời theo.
+  readonly through: string | null;
   // Ngày đang xem ở mục Phiên, mở từ hàng của Sản lượng; trống là cả kỳ.
   readonly day?: JourOutputDay;
 }
 
 export const DEFAULT_FILTER: JourneyFilter = {
   scope: "story",
-  period: "current",
+  through: null,
 };
 
 export interface DayRange {
@@ -43,23 +45,8 @@ export interface JourneyDoc {
   readonly story_id: string | null;
   readonly chapter_no: number | null;
   readonly volume_id: string | null;
-}
-
-export interface DayWords {
-  readonly day: string;
-  readonly words: number;
-}
-
-// `JourSession` của lõi cộng những phần lõi chưa trả: số tiếng theo ngày và mốc của phiên.
-export interface JourneySession extends JourSession {
-  readonly notes?: readonly JourNote[];
-  // Số tiếng viết thêm theo ngày của từng lượt gõ; phiên qua nửa đêm có hai ngày.
-  readonly words: readonly DayWords[];
-  readonly revision: {
-    readonly version_label: string | null;
-    readonly available: boolean;
-  };
-  readonly note: string | null;
+  // Tên Truyện đang chứa bài, khi bài không thuộc Truyện đang xem.
+  readonly story_title?: string | null;
 }
 
 export interface JourneyMilestone extends JourMilestone {
@@ -90,9 +77,6 @@ export interface JourneyData {
   readonly current_doc_id: string | null;
   readonly volumes: readonly JourneyVolume[];
   readonly docs: readonly JourneyDoc[];
-  readonly sessions: readonly JourneySession[];
-  // Các khoảng Truyện này tắt ghi hoạt động.
-  readonly gaps: readonly DayRange[];
   readonly milestones: readonly JourneyMilestone[];
   readonly stages: readonly StageCount[];
 }
@@ -129,27 +113,47 @@ export function addDays(day: string, count: number): string {
     .slice(0, 10);
 }
 
-export function periodRange(today: string, key: JourneyPeriodKey): DayRange {
-  const through_day = key === "current" ? today : addDays(today, -PERIOD_DAYS);
+export function periodRange(today: string, through: string | null): DayRange {
+  const through_day = through ?? today;
   return { from_day: addDays(through_day, 1 - PERIOD_DAYS), through_day };
 }
 
-const within = (day: string, range: DayRange): boolean =>
+// Kỳ liền trước hoặc liền sau. Kỳ sau không vượt quá hôm nay nên có thể chồng lên kỳ đang xem.
+export function stepPeriod(
+  today: string,
+  through: string | null,
+  direction: -1 | 1,
+): string | null {
+  return periodEnding(
+    today,
+    addDays(through ?? today, direction * PERIOD_DAYS),
+  );
+}
+
+// Kỳ kết thúc ở một ngày; từ hôm nay trở đi là kỳ hiện tại.
+const periodEnding = (today: string, day: string): string | null =>
+  day >= today ? null : day;
+
+// Kỳ để thấy một ngày: kỳ hiện tại khi ngày còn nằm trong đó, không thì kỳ kết thúc đúng ngày đó.
+export const periodWith = (today: string, day: string): string | null =>
+  within(day, periodRange(today, null)) ? null : periodEnding(today, day);
+
+export const within = (day: string, range: DayRange): boolean =>
   day >= range.from_day && day <= range.through_day;
 
 // Ngày đang lọc. Qua nửa đêm kỳ dời đi, ngày rơi ra ngoài kỳ thì thôi lọc.
 export function shownDay(
   today: string,
-  { day, period }: JourneyFilter,
+  { day, through }: JourneyFilter,
 ): JourOutputDay | undefined {
-  return day && within(day.day, periodRange(today, period)) ? day : undefined;
+  return day && within(day.day, periodRange(today, through)) ? day : undefined;
 }
 
-function shownRange(today: string, filter: JourneyFilter): DayRange {
+export function shownRange(today: string, filter: JourneyFilter): DayRange {
   const day = shownDay(today, filter)?.day;
   return day
     ? { from_day: day, through_day: day }
-    : periodRange(today, filter.period);
+    : periodRange(today, filter.through);
 }
 
 const VOLUME_PREFIX = "volume:";
@@ -160,80 +164,37 @@ export const volumeScope = (volume_id: string): string =>
 export const scopeVolume = (scope: string): string | null =>
   scope.startsWith(VOLUME_PREFIX) ? scope.slice(VOLUME_PREFIX.length) : null;
 
-// Màn đọc mọi phiên của kỳ rồi lọc ở đây theo nơi bắt đầu phiên; P-F49 chuyển sang bộ lọc của lõi.
-function inScope(
-  data: JourneyData,
-  session: JourneySession,
-  scope: string,
-): boolean {
-  if (scope === "all") return true;
-  if (scope === "standalone") return session.scope_id === null;
-  if (session.scope_id !== data.story_id) return false;
-  const volume = scopeVolume(scope);
-  return volume === null || sessionDoc(data, session)?.volume_id === volume;
-}
+// Mỗi bài một lần, giữ thứ tự của lõi (viết lâu nhất trước): bài đổi nơi giữa phiên có hai mục cùng ID.
+export const sessionDocs = ({
+  docs,
+}: Pick<JourSession, "docs">): JourSession["docs"] =>
+  docs.filter(
+    (doc, index) =>
+      docs.findIndex((item) => item.doc_id === doc.doc_id) === index,
+  );
 
-export const sessionDoc = (
-  data: JourneyData,
-  session: JourneySession,
-): JourneyDoc | undefined =>
-  data.docs.find((doc) => doc.doc_id === session.doc_id);
+// Phần tối thiểu để xếp hàng; phiên của kho thật và của màn mẫu mang thêm phần riêng.
+type Placed = Pick<JourSession, "session_id" | "local_day">;
 
-// Khoảng tắt ghi nằm trong kỳ. Khoảng này của Truyện nên không hiện ở bản thảo độc lập.
-export function gapsIn(
-  data: JourneyData,
-  filter: JourneyFilter,
-): readonly DayRange[] {
-  if (filter.scope === "standalone") return [];
-  const range = shownRange(data.today, filter);
-  return data.gaps
-    .filter(
-      (gap) =>
-        gap.from_day <= range.through_day && gap.through_day >= range.from_day,
-    )
-    .map((gap) => ({
-      from_day: gap.from_day < range.from_day ? range.from_day : gap.from_day,
-      through_day:
-        gap.through_day > range.through_day
-          ? range.through_day
-          : gap.through_day,
-    }));
-}
-
-// Phiên của kỳ, mới nhất trước. Phiên qua nửa đêm tính một lần, ở ngày bắt đầu.
-export function sessionsIn(
-  data: JourneyData,
-  filter: JourneyFilter,
-): readonly JourneySession[] {
-  const range = shownRange(data.today, filter);
-  return data.sessions
-    .filter(
-      (session) =>
-        within(session.local_day, range) &&
-        inScope(data, session, filter.scope),
-    )
-    .sort((a, b) => b.started_utc_ms - a.started_utc_ms);
-}
-
-export type SessionRow =
+export type SessionRow<Session extends Placed = JourSession> =
   | {
       readonly kind: "session";
       readonly key: string;
-      readonly session: JourneySession;
+      readonly session: Session;
     }
   | { readonly kind: "gap"; readonly key: string; readonly gap: DayRange };
 
 // Xếp khoảng tắt ghi vào đúng chỗ theo ngày giữa `limit` phiên đầu. Khoảng cũ hơn phiên cuối đang hiện chờ tới khi
 // nạp hết, để hàng đã hiện không bị đẩy đi.
-export function sessionRows(
-  sessions: readonly JourneySession[],
+export function sessionRows<Session extends Placed>(
+  sessions: readonly Session[],
   gaps: readonly DayRange[],
   limit: number,
-): readonly SessionRow[] {
+): readonly SessionRow<Session>[] {
   const waiting = [...gaps].sort((a, b) =>
     b.through_day.localeCompare(a.through_day),
   );
-  const rows: SessionRow[] = [];
+  const rows: SessionRow<Session>[] = [];
   const pushGap = (gap: DayRange) =>
     rows.push({ kind: "gap", key: `gap-${gap.from_day}`, gap });
   for (const session of sessions.slice(0, limit)) {
@@ -247,9 +208,25 @@ export function sessionRows(
   return rows;
 }
 
-// Một lượt đọc Sản lượng của màn; nơi nối đổi sang yêu cầu của lõi.
-export interface OutputRequest extends DayRange {
+export interface SessionRequest extends DayRange {
   readonly scope: string;
+}
+
+// Mục Phiên của một kỳ, đã lọc theo phạm vi ở lõi.
+export interface SessionPage {
+  readonly sessions: readonly JourSession[];
+  // Các ngày chưa đo vì tắt ghi; `null` khi không đọc được, phiên vẫn hiện.
+  readonly gaps: readonly DayRange[] | null;
+  // Ngày của phiên gần nhất trước kỳ, không có thì sau kỳ; chỉ có khi kỳ không có phiên.
+  readonly nearest: string | null;
+  // Cả nhật ký chưa có phiên nào, ở mọi phạm vi.
+  readonly blank: boolean;
+}
+
+export type ReadSessions = (request: SessionRequest) => Promise<SessionPage>;
+
+// Một lượt đọc Sản lượng của màn; nơi nối đổi sang yêu cầu của lõi.
+export interface OutputRequest extends SessionRequest {
   readonly include_wiki: boolean;
 }
 
@@ -258,105 +235,6 @@ export type ReadOutput = (request: OutputRequest) => Promise<JourOutputGetRes>;
 // Hồ sơ Wiki chỉ thuộc Truyện hoặc cả Thư viện; lõi từ chối `include_wiki` ở Quyển và bản thảo độc lập.
 export const scopeHasWiki = (scope: string): boolean =>
   scope === "all" || scope === "story";
-
-export interface WikiDay {
-  readonly day: string;
-  readonly words: number;
-  readonly minutes: number;
-}
-
-// Sản lượng tính từ phiên của màn mẫu, cùng dạng và cùng quy tắc với `jour_output_get`: số tiếng theo ngày của từng
-// lượt gõ, phiên và phút theo ngày bắt đầu. `null` là chưa đo hoặc thiếu căn cứ, khác với 0.
-export function outputIn(
-  data: JourneyData,
-  request: OutputRequest,
-  wiki: readonly WikiDay[] = [],
-): JourOutputGetRes {
-  const sessions = data.sessions.filter((item) =>
-    inScope(data, item, request.scope),
-  );
-  const gaps = request.scope === "standalone" ? [] : data.gaps;
-  const days: JourOutputDay[] = [];
-  for (
-    let day = request.from_day;
-    day <= request.through_day;
-    day = addDays(day, 1)
-  ) {
-    const words = sum(
-      sessions.flatMap((item) =>
-        item.words.filter((typed) => typed.day === day),
-      ),
-      (typed) => typed.words,
-    );
-    const started = sessions.filter((item) => item.local_day === day);
-    const active = started.map((item) => item.active_ms);
-    const known = active.filter((ms) => ms !== null);
-    const minutes =
-      scopeVolume(request.scope) !== null || known.length < active.length
-        ? null
-        : sum(known, (ms) => ms) / MINUTE_MS;
-    const profile = request.include_wiki
-      ? {
-          words: 0,
-          minutes: 0,
-          ...wiki.find((item) => item.day === day),
-        }
-      : null;
-    const typed = started.filter((item) =>
-      item.words.some((count) => count.words > 0),
-    );
-    const amounts: JourOutputAmounts = {
-      words: words + (profile?.words ?? 0),
-      minutes: minutes === null ? null : minutes + (profile?.minutes ?? 0),
-      sessions: typed.length,
-      ...(profile && {
-        wiki_words: profile.words,
-        wiki_minutes: profile.minutes,
-      }),
-    };
-    const off = gaps.some((gap) => within(day, gap));
-    const empty = !amounts.words && !amounts.sessions && !amounts.minutes;
-    if (off && empty)
-      days.push({
-        day,
-        amounts: { words: null, minutes: null, sessions: null },
-        status: "unmeasured",
-      });
-    else
-      days.push({
-        day,
-        amounts,
-        status: off ? "partially_measured" : "measured",
-      });
-  }
-  const measured = days
-    .filter((item) => item.status !== "unmeasured")
-    .map((item) => item.amounts);
-  const total = (key: keyof JourOutputAmounts): number | null => {
-    const values = measured.map((item) => item[key] ?? null);
-    const known = values.filter((value) => value !== null);
-    return !values.length || known.length < values.length
-      ? null
-      : sum(known, (value) => value);
-  };
-  return {
-    days,
-    total: {
-      words: total("words"),
-      minutes: total("minutes"),
-      sessions: total("sessions"),
-      ...(request.include_wiki && {
-        wiki_words: total("wiki_words") ?? undefined,
-        wiki_minutes: total("wiki_minutes") ?? undefined,
-      }),
-    },
-  };
-}
-
-const sum = <Item>(
-  items: readonly Item[],
-  value: (item: Item) => number,
-): number => items.reduce((total, item) => total + value(item), 0);
 
 // Các ngày chưa đo liền nhau gộp thành khoảng, để câu dẫn không kể từng ngày.
 export function unmeasuredRanges(days: readonly JourOutputDay[]): DayRange[] {

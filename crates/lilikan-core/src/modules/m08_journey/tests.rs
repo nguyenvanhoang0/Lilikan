@@ -1126,6 +1126,7 @@ fn journey_safe_number_writes() {
                 op_id: OpId::new(),
                 session_id: id,
                 body: "tea".into(),
+                created_utc_ms: None,
             },
             END,
         )

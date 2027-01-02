@@ -43,6 +43,10 @@ import {
   jourGoalPausedSet,
   jourSessionList,
   jourNoteList,
+  jourNoteLatestGet,
+  jourNoteAdd,
+  jourNoteEdit,
+  jourNoteDelete,
   jourOutputGet,
   jourMilestoneList,
   jourMilestoneCreate,
@@ -387,6 +391,10 @@ export interface WritingCommands {
   readonly jourGoalPausedSet: typeof jourGoalPausedSet;
   readonly jourSessionList: typeof jourSessionList;
   readonly jourNoteList: typeof jourNoteList;
+  readonly jourNoteLatestGet: typeof jourNoteLatestGet;
+  readonly jourNoteAdd: typeof jourNoteAdd;
+  readonly jourNoteEdit: typeof jourNoteEdit;
+  readonly jourNoteDelete: typeof jourNoteDelete;
   readonly jourOutputGet: typeof jourOutputGet;
   readonly jourMilestoneList: typeof jourMilestoneList;
   readonly jourMilestoneCreate: typeof jourMilestoneCreate;
@@ -597,6 +605,10 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   jourGoalPausedSet,
   jourSessionList,
   jourNoteList,
+  jourNoteLatestGet,
+  jourNoteAdd,
+  jourNoteEdit,
+  jourNoteDelete,
   jourOutputGet,
   jourMilestoneList,
   jourMilestoneCreate,

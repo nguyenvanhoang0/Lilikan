@@ -4,7 +4,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use uuid::Uuid;
 
 use crate::{
-    common::{UtcMs, error::AppError},
+    common::{UtcMs, error::AppError, id::DocId},
     foundation::n1_vault::storage::DbFile,
 };
 
@@ -21,7 +21,50 @@ pub struct SessionNote {
     pub created_utc_ms: UtcMs,
 }
 
+/// Ghi chú mới nhất ở một phiên có sửa một bài.
+#[derive(Debug, PartialEq, Eq)]
+pub struct LatestNote {
+    /// Phiên mang ghi chú.
+    pub session_id: Uuid,
+    /// Ngày địa phương lúc phiên bắt đầu, để mở đúng kỳ.
+    pub local_day: String,
+    /// Ghi chú.
+    pub note: SessionNote,
+}
+
 impl Journey<'_> {
+    /// Ghi chú tạo sau cùng trong các phiên viết có sửa `doc_id`, cùng giờ thì số lớn hơn; không có thì trống.
+    /// Đọc được cả khi tắt Hành trình viết.
+    pub fn latest_session_note(&self, doc_id: DocId) -> Result<Option<LatestNote>, AppError> {
+        self.vault.read(DbFile::Journal, |conn| {
+            // Ghi chú ít hơn dòng đếm nhiều lần, nên đi từ ghi chú rồi mới dò bài của phiên. Phiên cũ không có dòng
+            // đếm vẫn còn bài lúc bắt đầu.
+            Ok(conn
+                .prepare(
+                    "SELECT n.session_id, s.local_day, n.note_no, n.body, n.created_utc_ms
+                     FROM journey_session_notes AS n CROSS JOIN act_sessions AS s USING (session_id)
+                     WHERE s.session_kind = 'writing'
+                       AND (s.doc_id = ?1 OR EXISTS (
+                            SELECT 1 FROM act_counts
+                            WHERE session_id = n.session_id AND doc_id = ?1))
+                     ORDER BY n.created_utc_ms DESC, n.note_no DESC, n.session_id
+                     LIMIT 1",
+                )?
+                .query_row([doc_id.to_bytes()], |row| {
+                    Ok(LatestNote {
+                        session_id: uuid_column(row, 0)?,
+                        local_day: row.get(1)?,
+                        note: SessionNote {
+                            note_no: row.get(2)?,
+                            body: row.get(3)?,
+                            created_utc_ms: row.get(4)?,
+                        },
+                    })
+                })
+                .optional()?)
+        })
+    }
+
     /// Đọc ghi chú theo thứ tự số trong phiên. Phiên thiếu hoặc sai loại trả `notfound.object`.
     pub fn list_session_notes(&self, session_id: Uuid) -> Result<Vec<SessionNote>, AppError> {
         self.vault.read(DbFile::Journal, |conn| {

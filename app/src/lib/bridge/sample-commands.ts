@@ -159,6 +159,7 @@ import type { SampleTakeOver } from "./sample-wiki-take-over";
 import type { VaultLastTarget } from "../types/gen/VaultLastTarget";
 import type { JourGoal } from "../types/gen/JourGoal";
 import type { JourMilestone } from "../types/gen/JourMilestone";
+import type { JourNote } from "../types/gen/JourNote";
 import type { JourOutputScope } from "../types/gen/JourOutputScope";
 import { newOpId, type WritingCommands } from "./commands";
 
@@ -246,6 +247,8 @@ interface SampleState {
     { story_id: StoryId; volume: Volume; index: number }
   >;
   milestones?: JourMilestone[];
+  // Ghi chú theo phiên và số đã cấp; xóa ghi chú không cấp lại số (phiếu P-F49).
+  sessionNotes?: Record<string, { last: number; notes: JourNote[] }>;
   // Trống ở bản mẫu đã lưu trước P-E04.
   tools?: SampleToolsState;
   pins?: string[];
@@ -1192,6 +1195,31 @@ export function sampleCommands(
     return item;
   }
 
+  function noteBook(session_id: string) {
+    const known = SAMPLE_WORKSPACE.act_sessions.some(
+      (s) => s.session_id === session_id && s.session_kind === "writing",
+    );
+    if (!known) return fail("notfound.object");
+    return ((state.sessionNotes ??= {})[session_id] ??= { last: 0, notes: [] });
+  }
+
+  // Như lõi: sửa hay xóa không có biên nhận, gửi lại lượt xóa đã xong thì ghi chú không còn.
+  function changeNote(
+    session_id: string,
+    note_no: number,
+    change: (notes: JourNote[], index: number) => void,
+  ) {
+    return attempt(() => {
+      if (options.readOnly) fail("vault.read_only");
+      const { notes } = noteBook(session_id);
+      const index = notes.findIndex((note) => note.note_no === note_no);
+      if (index < 0) fail("notfound.object");
+      change(notes, index);
+      persist();
+      return {};
+    });
+  }
+
   function writingSessions(scope: JourOutputScope) {
     return SAMPLE_WORKSPACE.act_sessions.filter(
       (s) =>
@@ -1767,9 +1795,9 @@ export function sampleCommands(
     jourSessionList: ({ from_day, through_day, filter }) =>
       libraryRead(() => {
         const inScope = writingSessions(filter);
-        const listed = inScope.filter(
-          (s) => s.local_day >= from_day && s.local_day <= through_day,
-        );
+        const listed = inScope
+          .filter((s) => s.local_day >= from_day && s.local_day <= through_day)
+          .sort((a, b) => b.started_utc_ms - a.started_utc_ms);
         // Như lõi: chỉ kỳ trống mới có phiên gần nhất.
         const days = listed.length
           ? []
@@ -1802,14 +1830,52 @@ export function sampleCommands(
                   active_ms,
                 },
               ],
-              note_count: 0,
+              note_count: noteBook(s.session_id).notes.length,
             };
           }),
           nearest_before_day: days.findLast((day) => day < from_day) ?? null,
           nearest_after_day: days.find((day) => day > through_day) ?? null,
         };
       }),
-    jourNoteList: () => libraryRead(() => ({ notes: [] })),
+    jourNoteList: ({ session_id }) =>
+      libraryRead(() => ({ notes: noteBook(session_id).notes })),
+    jourNoteLatestGet: ({ doc_id }) =>
+      libraryRead(() => {
+        const [latest] = SAMPLE_WORKSPACE.act_sessions
+          .filter((s) => s.session_kind === "writing" && s.doc_id === doc_id)
+          .flatMap(({ session_id, local_day }) =>
+            noteBook(session_id).notes.map((note) => ({
+              session_id,
+              local_day,
+              ...note,
+            })),
+          )
+          .sort(
+            (a, b) =>
+              b.created_utc_ms - a.created_utc_ms || b.note_no - a.note_no,
+          );
+        return { note: latest ?? null };
+      }),
+    jourNoteAdd: ({ op_id, session_id, body, created_utc_ms }) =>
+      writeOnce(op_id, () => {
+        const book = noteBook(session_id);
+        book.last += 1;
+        book.notes.push({
+          note_no: book.last,
+          body,
+          created_utc_ms: created_utc_ms ?? Date.now(),
+        });
+        return { note_no: book.last };
+      }),
+    jourNoteEdit: ({ session_id, note_no, body }) =>
+      changeNote(session_id, note_no, (notes, index) => {
+        const note = notes[index];
+        if (note) notes[index] = { ...note, body };
+      }),
+    jourNoteDelete: ({ session_id, note_no }) =>
+      changeNote(session_id, note_no, (notes, index) => {
+        notes.splice(index, 1);
+      }),
     // Bộ mẫu không có số chữ và không có phần viết ở hồ sơ: mỗi phút của phiên tính là 20 tiếng, phần Wiki bằng 0.
     jourOutputGet: ({ scope, from, to, include_wiki }) =>
       libraryRead(() => {

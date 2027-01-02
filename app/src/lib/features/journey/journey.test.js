@@ -1,20 +1,42 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { createServer } from "vite";
 import { simpleGoals, parseTarget, scheduleTarget } from "./goals.ts";
 import {
   addDays,
   applyMilestoneAction,
-  gapsIn,
   milestonesIn,
   nextPeriodStart,
-  outputIn,
   periodRange,
+  periodWith,
+  sessionDocs,
   sessionRows,
-  sessionsIn,
   stageTotals,
+  stepPeriod,
   unmeasuredRanges,
   volumeScope,
 } from "./journey.ts";
+
+// `sample-rules.ts` import tệp khác không kèm đuôi nên phải qua Vite.
+let server;
+let gapsIn, outputIn, sessionsIn;
+
+before(async () => {
+  server = await createServer({
+    root: fileURLToPath(new URL("../../../..", import.meta.url)),
+    logLevel: "silent",
+    server: { middlewareMode: true },
+    cacheDir: "node_modules/.cache/vite-journey-test",
+    optimizeDeps: { noDiscovery: true, include: [] },
+    ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
+  });
+  ({ gapsIn, outputIn, sessionsIn } = await server.ssrLoadModule(
+    "/src/lib/features/journey/sample-rules.ts",
+  ));
+});
+
+after(() => server.close());
 
 const session = (id, day, extra = {}) => ({
   session_id: id,
@@ -41,23 +63,47 @@ const data = (extra = {}) => ({
   stages: [],
   ...extra,
 });
-const current = (scope) => ({ scope, period: "current" });
-const request = (scope, period = "current") => ({
+const current = (scope) => ({ scope, through: null });
+const request = (scope, through = null) => ({
   scope,
   include_wiki: false,
-  ...periodRange("2026-11-23", period),
+  ...periodRange("2026-11-23", through),
 });
 
 test("a period is seven days, the current one ending today", () => {
-  assert.deepEqual(periodRange("2026-11-23", "current"), {
+  assert.deepEqual(periodRange("2026-11-23", null), {
     from_day: "2026-11-17",
     through_day: "2026-11-23",
   });
-  assert.deepEqual(periodRange("2026-11-23", "previous"), {
+  assert.deepEqual(periodRange("2026-11-23", "2026-11-16"), {
     from_day: "2026-11-10",
     through_day: "2026-11-16",
   });
   assert.equal(addDays("2026-12-31", 1), "2027-01-01");
+});
+
+// Nghiệm thu P-F49, ca 1, 2: lùi, tiến từng bảy ngày, kỳ sau không vượt quá hôm nay.
+test("periods step by seven days and never pass today", () => {
+  const today = "2026-12-30";
+  const week = stepPeriod(today, null, -1);
+  assert.equal(week, "2026-12-23");
+  assert.equal(stepPeriod(today, week, 1), null);
+  // Kỳ mở từ «Xem 29/11–05/12» không thẳng hàng với hôm nay.
+  assert.equal(stepPeriod(today, "2026-12-05", 1), "2026-12-12");
+  assert.equal(stepPeriod(today, "2026-12-26", 1), null);
+  assert.equal(periodWith(today, "2026-12-05"), "2026-12-05");
+  assert.equal(periodWith(today, "2026-12-24"), null);
+  assert.equal(periodWith(today, "2026-12-23"), "2026-12-23");
+});
+
+// Nghiệm thu P-F49, ca 4: bài đổi nơi giữa phiên chỉ kể tên một lần, giữ thứ tự của lõi.
+test("a doc moved during a session is named once", () => {
+  const docs = [
+    { doc_id: "b", story_id: "s" },
+    { doc_id: "a", story_id: "s" },
+    { doc_id: "b", story_id: null },
+  ];
+  assert.deepEqual(sessionDocs({ docs }), docs.slice(0, 2));
 });
 
 test("sessions are filtered by scope, newest first", () => {
@@ -86,7 +132,7 @@ test("a session across midnight is one session with words on two days", () => {
     ],
   });
   const view = data({ sessions: [night] });
-  const before = outputIn(view, request("story", "previous"));
+  const before = outputIn(view, request("story", "2026-11-16"));
   assert.equal(before.total.words, 120);
   assert.equal(before.total.sessions, 1);
   // Phần sau nửa đêm rơi vào kỳ kế, phiên vẫn thuộc ngày bắt đầu.

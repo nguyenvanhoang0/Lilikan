@@ -21,6 +21,7 @@
   } from "./journey";
   import { dayLabel } from "./labels";
   import RenameDialog from "./RenameDialog.svelte";
+  import type { WriteProblem } from "./write-problem";
 
   interface Props {
     showUndo?: (request: ToastRequest) => void;
@@ -29,7 +30,10 @@
     readonly: boolean;
     // Giờ hiện tại của nguồn dữ liệu, để cột mốc mới có đúng ngày tạo.
     now: () => number;
-    onaction: (action: MilestoneAction) => void | Promise<boolean>;
+    // Trả lỗi của lượt ghi; không trả gì là đã ghi xong.
+    onaction: (action: MilestoneAction) => void | Promise<WriteProblem | null>;
+    // Bỏ một lượt ghi chưa rõ kết quả: đọc lại để thấy đúng cái đang có.
+    onrefresh?: () => void;
     // Cột mốc vừa tạo không thuộc Phạm vi đang chọn: đổi sang Phạm vi thấy được nó.
     onscope: (scope: string) => void;
     onreset: () => void;
@@ -42,6 +46,7 @@
     readonly,
     now,
     onaction,
+    onrefresh,
     onscope,
     onreset,
   }: Props = $props();
@@ -57,10 +62,24 @@
   let blank = $state(false);
   let expanded = $state(false);
   let renaming = $state<JourneyMilestone | null>(null);
+  let busy = $state(false);
+  // Lượt ghi vừa lỗi, báo ở form (`create`) hay ở đúng hàng của cột mốc (phiếu P-F49, ca 14).
+  let failed = $state.raw<{
+    at: string;
+    problem: WriteProblem;
+    again: () => void;
+  } | null>(null);
+  const atForm = $derived(failed?.at === "create" ? failed.problem : null);
+  const unsure = $derived(atForm?.pending === true);
+  // Lượt chưa rõ kết quả phải xong trước mọi lượt khác (MHT-06).
+  const blocked = $derived(
+    readonly || busy || failed?.problem.pending === true,
+  );
 
   askAboutForm({
     open: () => creating && !readonly,
     dirty: () => retyped(name),
+    sending: () => creating && busy,
     discard: () => (creating = false),
   });
 
@@ -96,6 +115,24 @@
     target?.focus();
   }
 
+  async function send(
+    action: MilestoneAction,
+    at: string,
+    again: () => void,
+  ): Promise<WriteProblem | null> {
+    busy = true;
+    const problem = (await onaction(action)) ?? null;
+    busy = false;
+    failed = problem && { at, problem, again };
+    if (problem) {
+      await tick();
+      // Ô đang gõ vừa bị khóa thì trình duyệt chưa kịp bỏ tiêu điểm khỏi nó.
+      if (root?.ownerDocument.activeElement?.matches("body, input:disabled"))
+        root.querySelector<HTMLElement>("[data-retry] button")?.focus();
+    }
+    return problem;
+  }
+
   // Ghi, giữ focus, rồi mới hiện thông báo vì thông báo nhớ nơi đang giữ focus.
   async function run(
     action: MilestoneAction,
@@ -103,25 +140,37 @@
     milestone_id: string,
     message: string,
   ): Promise<void> {
-    if (readonly || (await onaction(action)) === false) return;
+    if (readonly || busy) return;
+    const again = () => void run(action, undo, milestone_id, message);
+    if (await send(action, milestone_id, again)) return;
     await keepFocus(milestone_id);
-    if (showUndo && action.kind === "create") {
-      showToast({
-        message: t("journey.created", { name: action.milestone.name }),
-      });
-      return;
-    }
-    (showUndo ?? showToast)({
-      message,
-      onundo: () => {
-        void Promise.resolve(onaction(undo)).then(() =>
-          keepFocus(milestone_id),
-        );
-      },
-    });
+    offerUndo(undo, milestone_id, message);
+  }
+
+  function offerUndo(
+    undo: MilestoneAction,
+    milestone_id: string,
+    message: string,
+  ): void {
+    const again = () => void back();
+    const back = async (): Promise<void> => {
+      // Lượt khác chưa rõ kết quả thì phải thử lại hoặc bỏ lượt đó trước.
+      if (busy || (failed?.problem.pending && failed.again !== again)) return;
+      if (await send(undo, milestone_id, again)) return;
+      await keepFocus(milestone_id);
+    };
+    (showUndo ?? showToast)({ message, onundo: again });
+  }
+
+  async function drop(): Promise<void> {
+    const at = failed?.at ?? "";
+    failed = null;
+    onrefresh?.();
+    await keepFocus(at);
   }
 
   function openForm(): void {
+    if (creating) return void focusInput();
     creating = true;
     name = "";
     owner = "story";
@@ -130,13 +179,15 @@
   }
 
   async function closeForm(): Promise<void> {
+    if (unsure) onrefresh?.();
+    if (failed?.at === "create") failed = null;
     creating = false;
     await tick();
     root.querySelector<HTMLElement>("[data-create] button")?.focus();
   }
 
   async function create(): Promise<void> {
-    if (!creating || readonly) return;
+    if (!creating || readonly || busy) return;
     const value = name.trim();
     if (!value) {
       blank = true;
@@ -153,15 +204,21 @@
       created_utc_ms: now(),
       pinned: false,
     };
+    if (
+      await send({ kind: "create", milestone }, "create", () => void create())
+    )
+      return;
     if (owner === "personal" && scope !== "all") onscope("all");
     else if (owner === "story" && scope === "standalone") onscope("story");
     await closeForm();
-    await run(
-      { kind: "create", milestone },
-      { kind: "undo_create", milestone_id: milestone.milestone_id },
-      milestone.milestone_id,
-      t("journey.milestones.created", { name: value }),
-    );
+    // Kho thật chưa có lệnh xóa cột mốc nên chỉ mời ẩn.
+    if (showUndo) showToast({ message: t("journey.created", { name: value }) });
+    else
+      offerUndo(
+        { kind: "undo_create", milestone_id: milestone.milestone_id },
+        milestone.milestone_id,
+        t("journey.milestones.created", { name: value }),
+      );
   }
 
   function onFormKeydown(event: KeyboardEvent): void {
@@ -215,19 +272,53 @@
     );
   }
 
-  function renamed(value: string | null): void {
+  const saveName = async (value: string): Promise<WriteProblem | null> =>
+    renaming === null
+      ? null
+      : ((await onaction({
+          kind: "rename",
+          milestone_id: renaming.milestone_id,
+          name: value,
+        })) ?? null);
+
+  async function renamed(value: string | null, unsure: boolean) {
     const milestone = renaming;
     renaming = null;
+    if (unsure) onrefresh?.();
     if (!milestone || value === null) return;
     const { milestone_id } = milestone;
-    void run(
-      { kind: "rename", milestone_id, name: value },
+    await keepFocus(milestone_id);
+    offerUndo(
       { kind: "rename", milestone_id, name: milestone.name },
       milestone_id,
       t("journey.milestones.renamed", { name: value }),
     );
   }
+
+  const listed = (milestone_id: string): boolean =>
+    shown.some((item) => item.milestone_id === milestone_id) ||
+    (expanded && hidden.some((item) => item.milestone_id === milestone_id));
 </script>
+
+{#snippet failure()}
+  {#if failed}
+    <div class="failure">
+      <span role="alert">{failed.problem.message}</span>
+      <span data-retry>
+        <Button
+          label={t("journey.retry")}
+          disabled={readonly || busy}
+          onclick={failed.again}
+        />
+      </span>
+      <Button
+        label={t("journey.drop")}
+        disabled={busy}
+        onclick={() => void drop()}
+      />
+    </div>
+  {/if}
+{/snippet}
 
 {#snippet row(milestone: JourneyMilestone)}
   <li data-milestone={milestone.milestone_id}>
@@ -235,11 +326,12 @@
     <span class="text">
       <b>{milestone.name}</b>
       <small>{detail(milestone)}</small>
+      {#if failed?.at === milestone.milestone_id}{@render failure()}{/if}
     </span>
     {#if milestone.hidden}
       <Button
         label={t("journey.milestones.show")}
-        disabled={readonly}
+        disabled={blocked}
         onclick={() => setHidden(milestone, false)}
       />
     {:else}
@@ -249,7 +341,7 @@
           {
             id: "rename",
             label: t("journey.milestones.rename"),
-            disabled: readonly,
+            disabled: blocked,
           },
           {
             id: "pin",
@@ -258,12 +350,12 @@
                 ? "journey.milestones.unpin"
                 : "journey.milestones.pin",
             ),
-            disabled: readonly,
+            disabled: blocked,
           },
           {
             id: "hide",
             label: t("journey.milestones.hide"),
-            disabled: readonly,
+            disabled: blocked,
             separatorBefore: true,
           },
         ]}
@@ -279,7 +371,7 @@
   <div class="bar" data-create>
     <Button
       label={t("journey.milestones.create")}
-      disabled={readonly}
+      disabled={readonly || (!creating && blocked) || unsure}
       onclick={openForm}
     >
       {#snippet icon()}
@@ -287,6 +379,10 @@
       {/snippet}
     </Button>
   </div>
+  <!-- Hoàn tác có thể lỗi ở hàng đang không hiện. -->
+  {#if failed && failed.at !== "create" && !listed(failed.at)}
+    {@render failure()}
+  {/if}
   {#if creating}
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <div
@@ -298,9 +394,14 @@
       <TextField
         label={t("journey.milestones.name")}
         bind:value={name}
+        disabled={unsure}
         error={blank ? t("journey.milestones.blank") : undefined}
-        oninput={() => (blank = false)}
+        oninput={() => {
+          blank = false;
+          failed = null;
+        }}
       />
+      {#if atForm}<p class="problem" role="alert">{atForm.message}</p>{/if}
       <div class="owner">
         <span aria-hidden="true">{t("journey.filter.scope")}</span>
         <span>
@@ -316,13 +417,19 @@
         </span>
       </div>
       <div class="actions">
-        <Button label={t("journey.cancel")} onclick={() => void closeForm()} />
         <Button
-          disabled={readonly}
-          label={t("journey.milestones.save")}
-          variant="primary"
-          onclick={() => void create()}
+          label={t(unsure ? "journey.drop" : "journey.cancel")}
+          onclick={() => void closeForm()}
         />
+        <span data-retry>
+          <Button
+            disabled={readonly}
+            {busy}
+            label={t(unsure ? "journey.retry" : "journey.milestones.save")}
+            variant="primary"
+            onclick={() => void create()}
+          />
+        </span>
       </div>
     </div>
   {/if}
@@ -365,7 +472,12 @@
   {/if}
 </div>
 {#if renaming}
-  <RenameDialog name={renaming.name} onclosed={renamed} />
+  <RenameDialog
+    name={renaming.name}
+    onsave={saveName}
+    onclosed={(name: string | null, unsure: boolean) =>
+      void renamed(name, unsure)}
+  />
 {/if}
 
 <style>
@@ -410,6 +522,22 @@
     gap: var(--space-2);
     color: var(--color-text-muted);
     font-size: var(--font-size-secondary);
+  }
+
+  .failure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    padding-block: var(--space-1);
+  }
+
+  .failure,
+  .problem {
+    margin: 0;
+    color: var(--color-error);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
   }
 
   .actions {

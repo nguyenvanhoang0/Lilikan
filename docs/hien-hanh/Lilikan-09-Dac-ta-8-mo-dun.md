@@ -1103,7 +1103,7 @@ Báo cáo doanh thu, phản hồi và chỉ số độc giả thuộc nhu cầu 
 
 | Vị trí | Hiển thị đề xuất |
 |---|---|
-| **Trang Thư viện · cơ bản** | **Viết tiếp** ở trên cùng. Hiện tên truyện/bản thảo, chương hoặc vị trí gần nhất và một ghi chú dở dang nếu tác giả đã ghim. Dưới đó có thể hiện một mục tiêu hoặc cột mốc do tác giả chọn |
+| **Trang Thư viện · cơ bản** | **Viết tiếp** ở trên cùng. Hiện tên truyện/bản thảo, chương hoặc vị trí gần nhất và ghi chú mới nhất ở một phiên có sửa bài đó, không cần ghim; bấm thì tới phiên, ẩn được (phiếu P-F49). Dưới đó có thể hiện một mục tiêu hoặc cột mốc do tác giả chọn |
 | **Chi tiết truyện · cơ bản** | Trạng thái tác phẩm do tác giả đặt, chương đang làm và lối xem tiến độ. Khi chương có trạng thái, hiện riêng **Xong nháp**, **Đã biên tập**, **Sẵn sàng đăng**, **Đã đăng** |
 | **Thư viện nâng cao** | Một thẻ tóm tắt tùy chọn, ví dụ **3 phiên · 95 phút trong 7 ngày** hoặc **Đã biên tập 2/4 chương tuần này**. Bấm mở Hành trình viết với đúng phạm vi và kỳ xem |
 | **Chi tiết truyện đăng kỳ** · khi bật [Tiến độ và đăng kỳ](#mo-dun-tien-do) | Nếu tác giả theo dõi, hiện **chương sẵn sàng chưa đăng**, đích đăng và lịch gần nhất. Trạng thái đăng theo nền tảng nếu cùng một chương được đăng nhiều nơi |

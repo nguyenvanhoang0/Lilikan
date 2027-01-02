@@ -21,43 +21,32 @@
   import { isComposing } from "../../ui/overlay/keyboard";
   import {
     DEFAULT_FILTER,
-    gapsIn,
     periodRange,
     scopeHasWiki,
     scopeVolume,
-    sessionsIn,
     shownDay,
     stageTotals,
     volumeScope,
     type JourneyData,
     type JourneyFilter,
     type JourneyLink,
-    type JourneyPeriodKey,
     type JourneyTab,
     type MilestoneAction,
     type ReadOutput,
   } from "./journey";
-  import {
-    dayLabel,
-    emptyDayText,
-    formatNumber,
-    rangeLabel,
-    rangeSentence,
-    scopeName,
-  } from "./labels";
+  import { dayLabel, formatNumber, scopeName } from "./labels";
   import MilestoneList from "./MilestoneList.svelte";
   import OutputView from "./OutputView.svelte";
-  import SessionList from "./SessionList.svelte";
+  import PeriodPicker from "./PeriodPicker.svelte";
   import Stats from "./Stats.svelte";
+  import type { WriteProblem } from "./write-problem";
 
   interface Props {
     live?: {
       goalButton: Snippet;
       goalLine: Snippet;
-      visible: (sessions: JourneyData["sessions"]) => void;
-      change: (period: JourneyPeriodKey) => void;
-      loading: boolean;
-      busy: boolean;
+      // Bỏ một lượt ghi cột mốc chưa rõ kết quả.
+      refreshMilestones: () => void;
       // Đọc lỗi: câu lỗi và «Thử lại» đứng ở chỗ danh sách, `situation` là `loading`.
       failure?: Snippet;
       openToolset: () => void;
@@ -72,9 +61,11 @@
     situation: ViewState;
     tab?: JourneyTab;
     filter?: JourneyFilter;
+    // Danh sách của mục Phiên: kho thật tự đọc theo bộ lọc, màn mẫu lọc trên bộ mẫu.
+    sessions: Snippet;
     readOutput: ReadOutput;
     now: () => number;
-    onaction: (action: MilestoneAction) => void | Promise<boolean>;
+    onaction: (action: MilestoneAction) => void | Promise<WriteProblem | null>;
     // Mở bản đã ghi, tài liệu, trang Tiến độ, Cài đặt.
     onopen?: (link: JourneyLink) => void;
     onretry: () => void;
@@ -89,6 +80,7 @@
     situation,
     tab = $bindable("sessions"),
     filter = $bindable(DEFAULT_FILTER),
+    sessions,
     readOutput,
     now,
     onaction,
@@ -105,7 +97,6 @@
   ];
   // Chưa có dữ liệu thì bộ lọc chưa có gì để lọc; đọc lỗi thì vẫn đổi được cho lần thử lại.
   const waiting = $derived(situation === "loading" && !live?.failure);
-  const PERIODS: readonly JourneyPeriodKey[] = ["current", "previous"];
 
   let root: HTMLDivElement;
   let heading = $state<HTMLHeadingElement>();
@@ -122,26 +113,17 @@
     })),
     { value: "standalone", label: scopeName(data, "standalone") },
   ]);
-  const periods = $derived(
-    PERIODS.map((value) => ({
-      value,
-      label: rangeLabel(periodRange(data.today, value), data.today),
-      disabled: waiting,
-    })),
-  );
   // Cột mốc và Tiến độ không theo kỳ.
   const hasPeriod = $derived(tab === "sessions" || tab === "output");
   const readable = $derived(
     !["first", "loading", "busy", "locked"].includes(situation),
   );
-  const sessions = $derived(sessionsIn(data, filter));
-  const gaps = $derived(gapsIn(data, filter));
   const day = $derived(shownDay(data.today, filter));
   // Tách riêng để dữ liệu khác của màn đổi thì không đọc lại Sản lượng.
   const today = $derived(data.today);
   const outputRequest = $derived({
     scope: filter.scope,
-    ...periodRange(today, filter.period),
+    ...periodRange(today, filter.through),
     include_wiki: withWiki && scopeHasWiki(filter.scope),
   });
   const stages = $derived(stageTotals(data, filter.scope));
@@ -175,11 +157,11 @@
 
   // Đổi phạm vi hoặc kỳ thì thôi lọc theo ngày.
   function setScope(scope: string) {
-    filter = { scope, period: filter.period };
+    filter = { scope, through: filter.through };
   }
 
   async function openDay(opened: JourOutputDay) {
-    filter = { scope: filter.scope, period: filter.period, day: opened };
+    filter = { ...filter, day: opened };
     tab = "sessions";
     // Hàng vừa bấm biến mất cùng mục Sản lượng.
     await tick();
@@ -192,9 +174,7 @@
     focusHeading();
   }
 
-  async function resetFilter() {
-    if (filter.period !== DEFAULT_FILTER.period)
-      live?.change(DEFAULT_FILTER.period);
+  export async function resetFilter(): Promise<void> {
     filter = DEFAULT_FILTER;
     // Nút vừa bấm biến mất khi danh sách hiện lại.
     await tick();
@@ -225,14 +205,6 @@
 
 <svelte:window onkeydown={onWindowKeydown} />
 
-{#snippet noMatch()}
-  <EmptyState title={t("journey.no_match.title")}>
-    {#snippet actions()}
-      <Button label={t("journey.no_match.action")} onclick={resetFilter} />
-    {/snippet}
-  </EmptyState>
-{/snippet}
-
 {#snippet content()}
   {#if tab === "sessions"}
     {#if live && filter.scope === "story"}{@render live.goalLine()}{/if}
@@ -244,46 +216,16 @@
         <Button label={t("journey.day.whole_period")} onclick={showPeriod} />
       </div>
     {/if}
-    {#if live?.loading}<div aria-busy="true"><LoadingState /></div>
-    {:else if day && !sessions.length && !gaps.length}
-      <p>{emptyDayText(day.amounts)}</p>
-    {:else if situation === "first" || (live && !data.sessions.length)}
-      <EmptyState
-        title={t("journey.first.title")}
-        description={t("journey.first.text")}
-      >
-        {#snippet actions()}<Button
-            label={t(live && !embedded ? "journey.return" : "journey.back")}
-            onclick={onback}
-          />{/snippet}
-      </EmptyState>
-    {:else if sessions.length === 0 && gaps.length === 0}
-      {@render noMatch()}
-    {:else}
-      <!-- Đổi bộ lọc thì nạp lại từ 24 phiên đầu. -->
-      {#key filter}
-        <SessionList
-          onvisible={live?.visible}
-          {data}
-          lead={day
-            ? undefined
-            : rangeSentence(periodRange(data.today, filter.period), data.today)}
-          {sessions}
-          {gaps}
-          {onopen}
-        />
-      {/key}
-    {/if}
+    {@render sessions()}
   {:else if tab === "milestones"}
     <MilestoneList
       {data}
       scope={filter.scope}
       showUndo={live?.showUndo}
-      readonly={situation === "read_only" ||
-        situation === "off" ||
-        !!live?.busy}
+      readonly={situation === "read_only" || situation === "off"}
       {now}
       {onaction}
+      onrefresh={live?.refreshMilestones}
       onscope={setScope}
       onreset={resetFilter}
     />
@@ -402,26 +344,23 @@
         </div>
       {/if}
       <div class="tools">
-        <Dropdown
-          label={t("journey.filter.scope")}
-          options={scopes}
-          value={filter.scope}
-          disabled={waiting}
-          onchange={setScope}
-        />
+        <span class="scope" title={scopeName(data, filter.scope)}>
+          <Dropdown
+            label={t("journey.filter.scope")}
+            options={scopes}
+            value={filter.scope}
+            disabled={waiting}
+            onchange={setScope}
+          />
+        </span>
         {#if hasPeriod}
-          <div class="period">
-            <span aria-hidden="true">{t("journey.filter.period")}</span>
-            <SegmentedControl
-              label={t("journey.filter.period")}
-              options={periods}
-              value={filter.period}
-              onchange={(period: JourneyPeriodKey) => {
-                if (filter.period !== period) live?.change(period);
-                filter = { scope: filter.scope, period };
-              }}
-            />
-          </div>
+          <PeriodPicker
+            {today}
+            through={filter.through}
+            disabled={waiting}
+            onchange={(through: string | null) =>
+              (filter = { scope: filter.scope, through })}
+          />
         {/if}
         {#if tab === "output" && scopeHasWiki(filter.scope)}
           <div class="period">
@@ -561,6 +500,13 @@
   .only-day {
     color: var(--color-text-muted);
     font-size: var(--font-size-secondary);
+  }
+
+  /* Tên Truyện dài không đẩy ô Kỳ xuống dòng; đủ tên ở chú giải (phiếu P-F49, ca 17). */
+  .scope {
+    display: inline-flex;
+    min-inline-size: 0;
+    max-inline-size: min(100%, calc(var(--space-8) * 5));
   }
 
   .recording-off {
