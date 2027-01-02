@@ -76,29 +76,33 @@ Danh sách mục tiêu ([P-G93](P-G93-danh-sach-muc-tieu-viet.md)).
 
 ## Bàn giao
 
-**Chờ duyệt vòng 1**, PR #1998. Đã đọc 3/3; đọc thêm `m08_journey/goals.rs`, `goal_progress.rs` để biết lõi nhận `effective_day` từ ngày nào và chia chỉ tiêu tuần ra sao (ca 8).
+**Chờ duyệt vòng 1**, PR #1998, gồm Quyết định TL 2/1 (ca 4b, 7, 7b, 8, 8b). Đã đọc 3/3; đọc thêm `m08_journey/goals.rs`, `goal_progress.rs` để biết lõi nhận `effective_day` từ ngày nào và chia chỉ tiêu tuần ra sao.
 
 **Đã xong**
 
-- Ca 1 đến 4, 6: `askForGoal(story)` mang mã Truyện, `DailyGoal` chỉ nhận yêu cầu của Truyện mình; đọc lỗi hoặc đóng tab thì yêu cầu hết hiệu lực.
+- Ca 1 đến 4, 6: `askForGoal` mang phạm vi, `DailyGoal` chỉ nhận yêu cầu của mình; đọc lỗi hoặc đóng tab thì yêu cầu hết hiệu lực.
+- Ca 4b: viết nháp rời thì «Mục tiêu viết…» ở ⋯ và Bảng lệnh mờ, ghi lý do. Hành trình viết tắt ở Thư viện thì không hiện.
 - Ca 5, 9: dòng đầu hộp là tên Truyện; câu về chữ ở hồ sơ Wiki có ở cả tiếng lẫn phút.
-- Ca 7, 8: «Áp từ» ở `goal-target.ts`. «Hôm nay» của mục tiêu tuần gửi ngày đầu tuần, nên cả tuần theo số mới, tuần đã qua giữ số cũ. Lõi không cho lùi qua ngày đặt mục tiêu hay ngày tạm dừng: khi đó số mới áp từ ngày sớm nhất được, câu xem trước nói ngày và chỉ tiêu thật của tuần. Hoàn tác trả cả số cũ lẫn lần hẹn bị thay.
+- Ca 7 đến 8b: `goal-target.ts`. Gửi ngày đầu kỳ, hoặc ngày đầu của đoạn đang áp; câu xem trước ghi số lõi sẽ tính. Tạm dừng rồi tiếp tục trong một ngày thì số đo không cho thấy đoạn mới: lõi từ chối ngày nào thì gửi ngày kế. Hoàn tác trả số cũ rồi số hẹn.
 
-**Ngoài Phạm vi sửa:** `app/src/lib/bridge/sample-commands.ts`, hai chỗ cầu mẫu trả khác lõi: đổi số lùi quá ngày đầu của đoạn đang áp phải là `input.invalid`; tiếp tục sau tạm dừng không biến ngày đã nghỉ thành ngày viết. `goal-steps.json` thêm 18 bước, lõi và cầu mẫu cùng đọc.
+**Ngoài Phạm vi sửa**
 
-**Ca cũ đã sửa theo mặc định mới:** `daily-goal.spec.js`, `period-goal.spec.js` chọn rõ «Ngày mai», «Tuần sau» khi xem lần hẹn.
+- `bridge/sample-commands.ts`: hai chỗ cầu mẫu trả khác lõi khi đổi số ngay trong kỳ. `goal-steps.json` thêm 18 bước, lõi và cầu mẫu cùng đọc.
+- `features/command-palette/`: lý do mờ của ca 4b.
+
+**Ca cũ đã sửa:** `daily-goal`, `period-goal` chọn rõ kỳ sau khi xem lần hẹn.
 
 **Chỗ lệch bản sao** (A26 `.dlg2`, A27 «Đổi chỉ tiêu…»; canvas `1798614438-7b78`)
 
-- Tên Truyện ở dòng đầu hộp: bản sao chưa có, theo ca 5.
-- «Áp từ» của A27 có «Đầu kỳ kế tiếp · Hôm nay · Ngày khác»; mã có «Hôm nay · Ngày mai/Tuần sau» theo ca 7.
-- A27: ngày trước mốc đổi giữ số cũ, kỳ bị cắt chia theo ngày; mã đổi cả tuần theo ca 8.
+- Tên Truyện ở dòng đầu hộp: bản sao chưa có (ca 5).
+- «Áp từ» của A27 có ba lựa chọn, có «Ngày khác»; mã có hai (ca 7).
+- A27: kỳ bị cắt chia theo ngày; mã đổi cả tuần (ca 8).
 
 **Kiểm:** xem thân PR. Người kiểm còn: thử hai Truyện trên Windows. Phần hình ở `docs/phat-trien/no-hinh/P-U13.md`.
 
-**Còn mở:** #1952 viết lại phần ghi của `DailyGoal.svelte`, #1876 cũng sửa tệp này: bên gộp sau lấy `main`.
+**Còn mở:** #1952, #1876 cũng sửa `DailyGoal.svelte`: bên gộp sau lấy `main`.
 
 **Câu hỏi cho TL**
 
-1. Ca 7 nêu kỳ tháng, nhưng hộp chưa đặt được mục tiêu tháng (`SIMPLE_PERIODS`), nên chưa có «tháng sau». Để P-G93 thêm cùng kỳ tháng?
-2. «Đặt trong chính hôm nay» hiểu là mục tiêu **tạo** hôm nay; lõi không trả ngày của lần đổi số, nên số cũ vừa đổi nhầm hôm nay vẫn chọn sẵn kỳ sau. Mục tiêu tạo hôm nay mà đang có lần hẹn cũng chọn sẵn kỳ sau, vì ô đang hiện số đã hẹn. Giữ vậy?
+1. Hộp chưa đặt được mục tiêu tháng (`SIMPLE_PERIODS`), nên chưa có «tháng này · tháng sau». Để P-G93 thêm cùng kỳ tháng?
+2. «Đặt trong chính hôm nay» hiểu là **tạo** hôm nay, vì lõi không trả ngày của lần đổi số. Đang có lần hẹn thì chọn sẵn kỳ sau, vì ô hiện số đã hẹn. Giữ vậy?
