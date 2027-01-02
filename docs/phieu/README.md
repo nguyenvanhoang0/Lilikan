@@ -275,6 +275,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-C52](P-C52-ca-rust-cham-nhat.md) | Bộ thử Rust: ca chậm nhất chạy nhanh hơn, ca kiểm trùng thì gộp | C | Đợt 3 (dọn CI) | M | Thường | CI | — |
 | [P-C53](P-C53-don-sau-cac-dot-02-01.md) | Dọn sau các đợt 2/1: Hành trình viết giữ chữ và giữ danh sách, Thuật ngữ giữ con trỏ | C | Đợt 5 (dọn lỗi) | M | Thường | UI/UX | P-F49, P-G91 |
 | [P-C54](P-C54-don-man-nhap-xuat.md) | Dọn màn nhập, xuất: quay lại danh sách gói, chọn Truyện tại chỗ, hai mốc giờ dễ so | B | Đợt 5 (dọn lỗi) | S | Thường | UI/UX | P-C50 |
+| [P-C55](P-C55-sqlite-bot-khoa-bo-nho.md) | SQLite bớt khóa bộ nhớ chung, bộ thử lõi chạy nhanh hơn; lỗi «locking protocol» được thử lại thay vì báo hỏng | A | Đợt 3 (dọn CI) | S | Thường | CI | — |
 | [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | — | — | P-B01 |
 | [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | — | — |
 | [P-D03](P-D03-mau-vong-sqlite-bo-tep.md) | Mẫu vòng SQLite ↔ bộ tệp | D | Đợt 2 (2a) | S | Thường | — | P-T01, P-T02 |

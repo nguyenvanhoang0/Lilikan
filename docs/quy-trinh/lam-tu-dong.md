@@ -187,6 +187,8 @@ Chủ dự án giao 28/12 23:39. TL chạy trong hội thoại của mình, mỗ
    - từ **2** PR mở khóa nhiều phiếu (mỗi PR từ 3 phiếu trở lên, tính cả gián tiếp);
    - hoặc từ **4 đến 6** PR đã Đạt bất kỳ.
 
+   Không chờ đủ ngưỡng (chủ dự án, 2/1/2027 19:51): phiếu dành cho CI gộp **riêng** ngay khi Đạt và CI xanh. PR khác đã Đạt, CI xanh, không xung đột với `main` lẫn với đợt đang chờ CI thì gộp luôn ở lượt đó. Còn xung đột thì TL gỡ trong đợt kế.
+
    Đây là lệnh gộp thường trực của chủ dự án cho PR đã Đạt ở commit cuối, CI xanh, không còn câu hỏi cho chủ dự án. PR còn câu hỏi, PR còn đỏ ở ca Windows, PR Dừng vá thì để chủ dự án quyết. TL đọc báo cáo duyệt trước khi gộp, không chỉ dựa vào lệnh.
 3. **Đóng phiếu, mở phiếu hết chặn**, viết hoặc tách phiếu mới trong phạm vi kế hoạch đợt đã có.
 4. **Mô phỏng:** kiểm bằng chứng, sửa phiếu, ghi «đã duyệt» hoặc «cần vòng 2», đóng PR mô phỏng (giữ nhánh).
