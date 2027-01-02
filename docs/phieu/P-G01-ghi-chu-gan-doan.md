@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo, sao lưu.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2210-cot-cong-cu.md), HD-57. Bảng `doc_notes` và bảng Ghi chú trên dữ liệu mẫu đã có; chưa có ca dùng ghi, lệnh hay chỗ nối nào. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 1. TL sửa 30/12 theo mô phỏng [#1359](https://github.com/nguyenvanhoang0/Lilikan/pull/1359). TL chốt 30/12 theo mô phỏng vòng 2 [#1393](https://github.com/nguyenvanhoang0/Lilikan/pull/1393). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md). TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md). TL sửa 2/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0430.md).
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1393 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1393 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md) đã gộp) ([P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) đã gộp #1462); **Mở khóa** —
 
 ## Mục lục đọc
@@ -90,14 +90,14 @@
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (không nộp riêng, `lam-tu-dong.md` §4)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 4, 8 chạy qua lưu thật và gói thật.
-- [ ] Có số đo lưu Chương với 0, 100, 500 ghi chú.
+- [x] Mọi ca của Bảng ca; ca 1, 4, 8 chạy qua lưu thật và gói thật.
+- [x] Có số đo lưu Chương với 0, 100, 500 ghi chú.
 - [ ] **Người kiểm:** Telex trong ô ghi chú, xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -107,4 +107,42 @@ Bảng Tài liệu.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 13/13. Đọc thêm vì phải sửa hoặc dùng lại: cả `anchor/scan.rs`, `scan/flow.rs`, `scan/follow.rs`; `text_move.rs`; `SceneLayer.svelte`, `DocPane.svelte`, `pending-form.svelte.ts`.
+
+**Đã làm:** sáu lệnh `ed_note_*`; điểm nối `NoteAnchorSave` thêm vào `anchor_hooks()`; luật neo đầu đoạn ở `scan/paragraph_start.rs`; bảng Ghi chú thật trên ray, dấu ở lề, số chưa xong, nút ở thanh nổi, lệnh «Ghi chú cho vùng chọn», mục trong Thư viện chức năng.
+
+**Ngoài Phạm vi sửa:** `command-palette/` và `settings-general/` (mỗi nơi một mục; bộ thử danh mục đòi mọi màn thật có mặt), `shell/registry.ts` (một mã). Lượt lấy `main` sau P-C43: `scene-forms/` chỉ đổi chỗ để hàm đọc biên neo, vì bộ kiểm ranh giới không cho màn Ghi chú import tính năng khác; hàm dùng chung nay ở `lib/editor/paragraph-place.ts`. Không đổi hành vi.
+
+**Sửa sau duyệt vòng 1** (mỗi mục có ca đỏ trên mã cũ trước khi sửa):
+
+- B1: đoạn bị xóa trùm thì ghi chú cả đoạn thành «Cần gắn lại», Hoàn tác đưa về. Ghi chú chỉ sang đoạn khác khi đoạn đó nhận ít nhất nửa số chữ của đoạn cũ, cùng ngưỡng với P-G36, P-G63.
+- Nối nhiều lần rồi Hoàn tác, từng bước hay gộp một lượt lưu, thì ghi chú về đoạn đầu tiên. Dừng ở lần tác giả tự gắn lại.
+- Nhận Chương từ gói: ghi chú cả đoạn cũng theo đoạn bị nối, tách (`scan/incoming.rs`).
+- Thêm lại ở chỗ khác sau khi mất phản hồi: ghi chú nằm ở chỗ mới, vẫn một ghi chú. Bỏ ghi chú cũ rồi thêm mới chứ không `ed_note_relink`, vì lệnh đó không nhận «cả bài».
+- Nhãn chỗ gắn cắt ở hai dòng.
+- B2 chưa sửa, chờ TL (câu 3).
+
+**Quyết định TL 2/1 (ca 6b):** đã làm ở `anchor/transfer.rs`, ca đỏ trước ở `tests/chapter_split/rows.rs`.
+
+**Ca đã có sẵn trên `main`:** dời bản thảo, Sao chép Truyện, nhập gói (ca 6, 8) do bộ thử cũ của N1, N2 giữ.
+
+**Giới hạn:**
+
+- Ghi chú ôm nhiều đoạn mà Enter ngay trước chỗ bắt đầu thì hiện «chữ đã đổi», phải gắn lại.
+- Cắt cả đoạn dán chỗ khác với ID mới: ghi chú của cả đoạn thành «Cần gắn lại». Đoạn trống bị xóa cũng vậy.
+- Xóa ghi chú ở Chương sau rồi hoàn tác chia Chương: bị từ chối, vì neo còn lại (gợi ý của người duyệt, chưa sửa).
+- Neo của ghi chú đã xóa ở lại trong kho để Hoàn tác.
+
+**Chỗ lệch bản sao** (A0 `1798520565-0dc5`): ghi ở [nợ hình](../phat-trien/no-hinh/P-G01.md).
+
+**Số đo** (Bất biến 3): lưu Chương 20.000 tiếng ở bản debug, gõ một chữ / mọi đoạn cùng đổi: 0 ghi chú 6 / 10 ms, 100 ghi chú 12 / 10 ms, 500 ghi chú 22 / 27 ms. Timeline với 500 cảnh ở cùng bản: 57 / 86 ms.
+
+**Kiểm:** xem thân PR #1946.
+
+**Câu hỏi cho TL:**
+
+1. Ca 9: khung xem mốc cũ không có dấu ở lề, vì khung đó dựng bằng `versions/VersionPane`, ngoài phạm vi. Bảng vẫn hiện đủ ghi chú khi focus ở khung đó. Đủ chưa?
+2. Ca 13, «đổi Chương»: chỉ hỏi khi bài rời hẳn Soạn thảo. Sang tab hay khung khác thì không hỏi, chữ gõ dở ở nguyên bài của nó. Đúng ý không?
+3. `tools/check_commands.py` đỏ LD-03: `ed_note_add` đã đăng ký mà còn ở `NOT_REGISTERED`. Chú thích ở đó bảo gỡ trong cùng PR, nhưng prompt ở `lam-tu-dong.md` mục 5 cấm người làm sửa `tools/`. Nhờ TL gỡ đúng dòng `'ed_note_add': 'P-G01',`, hoặc cho phép PR này gỡ.
+
+Tiêu hao: không đo được, 1 phiên.

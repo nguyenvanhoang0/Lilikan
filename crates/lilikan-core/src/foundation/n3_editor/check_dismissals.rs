@@ -309,7 +309,8 @@ fn read_row(row: &Row<'_>) -> Result<(ContextId, CheckDismissal), AppError> {
     ))
 }
 
-fn require_doc_in_context(conn: &Connection, target: DocTarget) -> Result<(), AppError> {
+/// Doc còn mở để viết và có mặt ở ngữ cảnh đó.
+pub(super) fn require_doc_in_context(conn: &Connection, target: DocTarget) -> Result<(), AppError> {
     read_context_scope(conn, target.context_id)?;
     read_doc_scope(conn, target.doc_id)?;
     if !has_doc_head(conn, target.context_id, target.doc_id)? {

@@ -121,7 +121,7 @@ fn holds(paragraph: Option<&str>, binding: &AnchorBinding) -> bool {
             .is_some_and(|at| paragraph[at..].starts_with(excerpt))
 }
 
-fn same_paragraphs(old: &Text, new: &Text) -> bool {
+pub(super) fn same_paragraphs(old: &Text, new: &Text) -> bool {
     old.nodes.len() == new.nodes.len()
         && old
             .nodes

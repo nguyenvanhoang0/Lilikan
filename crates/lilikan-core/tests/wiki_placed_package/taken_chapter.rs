@@ -1,7 +1,10 @@
 //! Nghiệm thu P-A86: lấy bản gói cho một Chương thì tên đã nối trong gói đi theo.
 
 use super::*;
-use lilikan_core::modules::m02_wiki::text_links::TextLinks;
+use lilikan_core::{
+    foundation::n3_editor::{DocNotePlace, DocNoteState, EdNoteAddReq, EdNoteListReq},
+    modules::m02_wiki::text_links::TextLinks,
+};
 
 const PACKAGE: &str =
     "Đêm xuống. Ông Sáu chống sào. Hạnh nhóm bếp, bé Hạt ngủ. Người lạ đứng nhìn.";
@@ -147,6 +150,15 @@ fn names_linked_only_here_are_found_again_or_listed_as_lost() {
     assert_eq!(here.rows(tasks), [[Cell::Integer(0)]]);
 }
 
+/// Cùng kho, lưu mà không dò neo.
+fn unhooked(m: &Machine) -> Machine {
+    Machine {
+        vault: m.vault.clone(),
+        editor: Editor::new(m.vault.clone()),
+        dir: Dir(std::env::temp_dir().join(format!("lilikan-a86-{}", Uuid::new_v4()))),
+    }
+}
+
 // Ca 7: tên lặp hai lần trong một đoạn, neo ở lần thứ hai, máy gửi không dò neo khi lưu.
 #[test]
 fn a_repeated_name_is_followed_from_the_text_it_was_linked_in() {
@@ -157,12 +169,7 @@ fn a_repeated_name_is_followed_from_the_text_it_was_linked_in() {
     here.write(case.chapter, &format!("{twice} Máy viết thêm."));
     link_in(&case.m, case.chapter, twice, "Hạnh", 1, case.hanh);
     let longer = "Hạnh nhóm bếp thổi cơm. Chiều xuống, Hạnh ngủ.";
-    let unhooked = Machine {
-        vault: case.m.vault.clone(),
-        editor: Editor::new(case.m.vault.clone()),
-        dir: Dir(std::env::temp_dir().join(format!("lilikan-a86-{}", Uuid::new_v4()))),
-    };
-    unhooked.write(case.chapter, longer);
+    unhooked(&case.m).write(case.chapter, longer);
     here.import(&case.package(), &[(case.chapter.doc_id.0, TakeIncoming)]);
 
     assert_eq!(quotes(&here, case.chapter, longer), own(&["Hạnh"]));
@@ -251,4 +258,49 @@ fn a_note_of_the_package_arrives_on_its_passage() {
             Cell::Integer(start)
         ]]
     );
+}
+
+// P-G01 ca 8: ghi chú của cả đoạn trong gói, máy gửi nối, tách hay xóa đoạn mà không dò neo khi lưu.
+#[test]
+fn a_paragraph_note_of_the_package_follows_joined_and_split_paragraphs() {
+    use DocNoteState::{Attached, Lost};
+    let (first, second) = ("Ông Sáu chống sào.", "Hạnh nhóm bếp, bé Hạt ngủ.");
+    let joined = format!("{first}{second}");
+    type Sent<'a> = &'a [(&'a str, &'a str)];
+    let cases: [(Sent<'_>, &str, DocNoteState); 4] = [
+        (
+            &[("p0", first), ("p1", second), ("p2", "Hết.")],
+            "p1",
+            Attached,
+        ),
+        (&[("p0", &joined)], "p0", Attached),
+        (&[("p0", first), ("p1", ""), ("n1", second)], "n1", Attached),
+        (&[("p0", first)], "p1", Lost),
+    ];
+    for (sent, paragraph, state) in cases {
+        let case = Case::new();
+        let target = case.chapter;
+        let start = [("p0", first), ("p1", second)];
+        case.m.write_paragraphs(target, &start);
+        let here = case.twin();
+        here.write_paragraphs(target, &[start[0], start[1], ("x", "Máy viết thêm.")]);
+        let request = EdNoteAddReq {
+            op_id: OpId::new(),
+            target,
+            revision_id: case.m.rev(target),
+            place: DocNotePlace::Paragraph {
+                paragraph_id: "p1".into(),
+            },
+            body: "Xem lại đoạn này".into(),
+        };
+        case.m.editor.ed_note_add(request).unwrap();
+        unhooked(&case.m).write_paragraphs(target, sent);
+        here.import(&case.package(), &[(target.doc_id.0, TakeIncoming)]);
+
+        let listed = here.editor.ed_note_list(EdNoteListReq { target }).unwrap();
+        let [note] = <[_; 1]>::try_from(listed.notes).unwrap();
+        let anchor = note.anchor.unwrap();
+        let found = (anchor.start.paragraph_id.as_str(), anchor.state);
+        assert_eq!(found, (paragraph, state), "{sent:?}");
+    }
 }

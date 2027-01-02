@@ -9,7 +9,8 @@ use uuid::Uuid;
 use super::{
     super::{append_binding, read_binding, read_current},
     AnchorBinding, AnchorProblem, AnchorRange, AnchorSaveChange, AnchorSaveHook, AnchorSaveNotice,
-    Outcome, Place, Sources, Text, contest_losers, follow, offsets, scan_saved_doc, span,
+    Outcome, Place, Sources, Text, contest_losers, follow, is_paragraph_start, offsets,
+    paragraph_start, scan_saved_doc, span,
 };
 use crate::{
     common::{UtcMs, error::AppError},
@@ -89,7 +90,9 @@ pub(in crate::foundation) fn take_incoming<'p>(
                 passage.at(&current.range).map(str::to_owned)
             });
         }
+        let hook = active.get(current.owner_part.as_str()).copied();
         let stays = current.attachment != Attachment::Lost
+            && !follows_start(hook, &current)
             && next
                 .between(&current.range)
                 .and_then(|passage| passage.at(&current.range))
@@ -133,6 +136,18 @@ pub(in crate::foundation) fn take_incoming<'p>(
         &ids,
     )?;
     Ok(numbers)
+}
+
+fn follows_paragraph(hook: Option<&dyn AnchorSaveHook>, binding: &AnchorBinding) -> bool {
+    hook.is_some_and(|hook| {
+        hook.paragraph_roles()
+            .contains(&binding.anchor_role.as_str())
+    })
+}
+
+/// Neo đầu đoạn không có chữ trích để biết chữ của đoạn còn ở đó, nên luôn dò từ bản mà gói gắn nó.
+fn follows_start(hook: Option<&dyn AnchorSaveHook>, binding: &AnchorBinding) -> bool {
+    is_paragraph_start(binding) && follows_paragraph(hook, binding)
 }
 
 /// Dò các neo không còn đúng chữ tại chỗ cũ, từng phần sở hữu một, theo đúng luật của lượt lưu.
@@ -253,16 +268,26 @@ fn find_quotes(
         .iter()
         .zip(&mut outcomes)
         .map(|(&index, outcome)| (&settled[index], outcome))
-        .filter(|(item, _)| {
-            item.place.is_none()
-                && hook.is_some_and(|hook| {
-                    hook.paragraph_roles()
-                        .contains(&item.current.anchor_role.as_str())
-                })
-        })
+        .filter(|(item, _)| item.place.is_none() && follows_paragraph(hook, &item.current))
         .map(|(item, outcome)| (&item.current, outcome))
         .collect();
     follow::follow_paragraphs(sources, &mut following)?;
+    // Số của gói không được lẫn với lịch sử cùng số ở máy.
+    let bindings: Vec<_> = quotes
+        .iter()
+        .map(|&index| AnchorBinding {
+            binding_no: 0,
+            ..settled[index].current.clone()
+        })
+        .collect();
+    let mut starts: Vec<_> = quotes
+        .iter()
+        .zip(&bindings)
+        .zip(&mut outcomes)
+        .filter(|((_, binding), _)| follows_start(hook, binding))
+        .map(|((&index, binding), outcome)| (settled[index].incoming.anchor_id, binding, outcome))
+        .collect();
+    paragraph_start::follow_starts(sources, &mut starts)?;
     let goals: Vec<_> = quotes
         .iter()
         .zip(&outcomes)
@@ -276,7 +301,12 @@ fn find_quotes(
         if let (None, Outcome::Found(place)) = (&item.place, outcome) {
             let range = place.range(&item.current.range, revision_id);
             let excerpt = item.current.boundary_excerpt.clone();
-            item.place = Some((range, Attachment::Relinked, excerpt));
+            let attachment = if place.is_at(&item.current.range) {
+                item.current.attachment
+            } else {
+                Attachment::Relinked
+            };
+            item.place = Some((range, attachment, excerpt));
         }
     }
     Ok(())

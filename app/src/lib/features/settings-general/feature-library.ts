@@ -74,6 +74,12 @@ const CORE: readonly Omit<FeatureEntry, "group">[] = [
     opening: { kind: "writing", aid: "versions" },
   },
   {
+    id: "notes",
+    nameKey: "tool_rail.notes.title",
+    opening: { kind: "writing", aid: "notes" },
+    words: true,
+  },
+  {
     id: "checks",
     nameKey: "writing_checks.title",
     opening: { kind: "writing", aid: "writing-checks" },

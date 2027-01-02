@@ -61,6 +61,8 @@ mod incident;
 
 // Điều đã bỏ qua ở cột Kiểm tra (P-A78).
 mod check_dismissals;
+// Ghi chú gắn đoạn (P-G01).
+mod doc_notes;
 
 // Đổi tên Truyện, Quyển, Chương và Bản thảo (P-B57).
 mod rename;

@@ -1,9 +1,7 @@
-// Đọc vùng chọn theo đoạn, đổi hai biên sang neo và tô đoạn trên editor (phiếu P-B71, P-B48). Tô bằng lớp trang trí, không đổi nội dung Doc.
+// Đọc vùng chọn theo đoạn và tô đoạn trên editor (phiếu P-B71, P-B48). Tô bằng lớp trang trí, không đổi nội dung Doc.
 import type { Editor } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
-import { scalarOffset } from "../../text/unicode-offset";
-import type { TlTextBoundary } from "../../types/gen/TlTextBoundary";
 import {
   hasText,
   passageOf,
@@ -86,24 +84,6 @@ function readRange(
     from,
     to,
   };
-}
-
-// Biên của neo: ID đoạn và số Unicode scalar từ đầu đoạn. `from`, `to` của `readSelection` đã bám đoạn có chữ.
-export function textBoundaries(
-  editor: Editor,
-  { from, to }: TextSelectionInfo,
-): { start: TlTextBoundary; end: TlTextBoundary } | null {
-  const { doc } = editor.state;
-  const boundary = (position: number): TlTextBoundary | null => {
-    const { parent, parentOffset } = doc.resolve(position);
-    const id: unknown = parent.attrs.id;
-    if (typeof id !== "string") return null;
-    const text = parent.textBetween(0, parent.content.size, "", " ");
-    return { paragraph_id: id, offset: scalarOffset(text, parentOffset) };
-  };
-  const start = boundary(from);
-  const end = boundary(to);
-  return start && end ? { start, end } : null;
 }
 
 // Các đoạn theo thứ tự; số đoạn là vị trí trong danh sách này. Đếm cùng cách với lõi: đoạn và tiêu đề.

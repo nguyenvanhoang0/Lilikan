@@ -22,7 +22,7 @@ use lilikan_core::{
     foundation::{
         n1_vault::{package::PackageCodec, storage::Vault},
         n2_library::library_scope_id,
-        n3_editor::{DocTarget, Editor, anchor::AnchorSaveHook},
+        n3_editor::{DocTarget, Editor, NoteAnchorSave, anchor::AnchorSaveHook},
         n5_search::SearchStatus,
         n6_framework::diagnostics::{
             Recorder, RunOutcome, SampleReporter, SearchIndexReporter, previous_run_outcome,
@@ -222,7 +222,11 @@ pub(crate) struct AppState {
 /// Mọi phần có neo trong bản văn. Tự lưu, sửa ý và khôi phục phiên bản đều lấy danh sách này từ
 /// `Editor` của phiên; chỗ khác không giữ danh sách riêng, kẻo lượt ghi ở đó bỏ sót một phần.
 pub(crate) fn anchor_hooks() -> Vec<Box<dyn AnchorSaveHook>> {
-    vec![Box::new(TimelineAnchorSave), Box::new(WikiAnchorSave)]
+    vec![
+        Box::new(TimelineAnchorSave),
+        Box::new(WikiAnchorSave),
+        Box::new(NoteAnchorSave),
+    ]
 }
 
 impl AppState {

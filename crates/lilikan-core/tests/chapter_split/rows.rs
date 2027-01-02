@@ -6,7 +6,10 @@ use lilikan_core::{
     contracts::facts::v1::{FactsProvider, Phase, StateAtRequest},
     foundation::{
         n1_vault::archive::{ArchiveOperation, archive},
-        n3_editor::{CheckDismissalScope, EdCheckDismissalAddReq, EdCheckDismissalListReq},
+        n3_editor::{
+            CheckDismissalScope, DocNoteBoundary, DocNotePlace, DocNoteState,
+            EdCheckDismissalAddReq, EdCheckDismissalListReq, EdNoteAddReq, EdNoteListReq,
+        },
         n4_versions::{VerCreateReq, ver_create},
         n6_framework::configuration::{CfgModuleSetReq, ModuleChange, ScopeTarget, cfg_module_set},
     },
@@ -767,4 +770,96 @@ fn translations_stay_and_their_alignment_keeps_the_old_revision() {
     assert_eq!(status(), Some(SourceStatus::NeedsReview));
     book.undo(op).unwrap();
     book.assert_same(&before.0);
+}
+
+// Nghiệm thu P-G01 ca 6b: ghi chú theo đoạn sang Chương sau, kể cả khi chữ đã đổi mà đoạn còn; ghi chú cần gắn lại và
+// ghi chú cả Chương ở Chương đầu; Hoàn tác trả đủ. Trên mã cũ, ghi chú «chữ đã đổi» ở lại Chương đầu.
+#[test]
+fn notes_follow_their_paragraphs_to_the_second_chapter() {
+    let book = Book::new();
+    let boundary = |(index, offset): (usize, i64)| DocNoteBoundary {
+        paragraph_id: format!("p{index}"),
+        offset,
+    };
+    let add = |place, body: &str| {
+        let req = EdNoteAddReq {
+            op_id: OpId::new(),
+            target: book.target,
+            revision_id: book.open(book.target).0,
+            place,
+            body: body.into(),
+        };
+        book.editor.ed_note_add(req).unwrap()
+    };
+    let range = |start, end| DocNotePlace::Range {
+        start: boundary(start),
+        end: boundary(end),
+    };
+    let whole = |index: usize| DocNotePlace::Paragraph {
+        paragraph_id: format!("p{index}"),
+    };
+    add(DocNotePlace::Doc, "cả Chương");
+    add(whole(2), "đoạn đầu");
+    add(whole(8), "đoạn sau");
+    add(range((7, 0), (7, 4)), "còn nguyên");
+    add(range((8, 0), (8, 4)), "chữ đã đổi");
+    add(range((9, 0), (9, 4)), "mất đoạn");
+    add(range((3, 0), (3, 4)), "đổi ở nửa trước");
+
+    let mut content = book.open(book.target).1;
+    let blocks = content["content"].as_array_mut().unwrap();
+    for block in blocks.iter_mut() {
+        if ["p3", "p8"].contains(&block["attrs"]["id"].as_str().unwrap_or_default()) {
+            block["content"] = json!([{ "type": "text", "text": "Viết lại cả đoạn này." }]);
+        }
+    }
+    blocks.retain(|block| block["attrs"]["id"] != "p9");
+    book.save_with_notes(content);
+
+    let notes = |doc_id| {
+        let target = DocTarget {
+            doc_id,
+            ..book.target
+        };
+        let req = EdNoteListReq { target };
+        let listed = book.editor.ed_note_list(req).unwrap().notes;
+        let mut rows: Vec<_> = listed
+            .into_iter()
+            .map(|note| (note.body, note.anchor.map(|anchor| anchor.state)))
+            .collect();
+        rows.sort_by(|a, b| a.0.cmp(&b.0));
+        rows
+    };
+    use DocNoteState::{Attached, Changed, Lost};
+    let sorted = |rows: &[(&str, Option<DocNoteState>)]| {
+        let mut rows: Vec<_> = rows
+            .iter()
+            .map(|(body, state)| ((*body).to_owned(), *state))
+            .collect();
+        rows.sort_by(|a, b| a.0.cmp(&b.0));
+        rows
+    };
+    let before = book.dump();
+    let whole_chapter = notes(book.target.doc_id);
+    let (op, res) = book.split(AT.0, AT.1);
+    assert_eq!(
+        notes(res.first_doc_id),
+        sorted(&[
+            ("cả Chương", None),
+            ("đoạn đầu", Some(Attached)),
+            ("mất đoạn", Some(Lost)),
+            ("đổi ở nửa trước", Some(Changed)),
+        ])
+    );
+    assert_eq!(
+        notes(res.second_doc_id),
+        sorted(&[
+            ("đoạn sau", Some(Attached)),
+            ("còn nguyên", Some(Attached)),
+            ("chữ đã đổi", Some(Changed)),
+        ])
+    );
+    book.undo(op).unwrap();
+    book.assert_same(&before);
+    assert_eq!(notes(book.target.doc_id), whole_chapter);
 }

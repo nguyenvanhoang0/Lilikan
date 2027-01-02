@@ -12,7 +12,7 @@ pub use lilikan_core::{
         },
         n2_library::*,
         n3_editor::{
-            DocTarget, EdDocOpenReq, EdDocSaveReq, Editor, SaveKind,
+            DocTarget, EdDocOpenReq, EdDocSaveReq, Editor, NoteAnchorSave, SaveKind,
             anchor::{self, AnchorRange, Boundary},
         },
     },
@@ -228,6 +228,27 @@ impl Book {
 
     pub fn write(&self, content: Value) -> Uuid {
         self.save(self.target, content)
+    }
+
+    /// Lưu qua điểm nối của ghi chú, như app thật.
+    pub fn save_with_notes(&self, content: Value) {
+        let edit_token = self
+            .editor
+            .acquire_edit_rights(self.target, "main")
+            .unwrap();
+        let req = EdDocSaveReq {
+            op_id: OpId::new(),
+            target: self.target,
+            pane_id: "main".into(),
+            edit_token,
+            expected_rev: self.open(self.target).0,
+            save_kind: SaveKind::Manual,
+            content,
+        };
+        self.editor
+            .ed_doc_save_with_hooks(req, &[&NoteAnchorSave])
+            .unwrap();
+        self.editor.release_edit_rights(edit_token).unwrap();
     }
 
     pub fn tx<T>(&self, write: impl FnOnce(&Transaction<'_>) -> Result<T, AppError>) -> T {

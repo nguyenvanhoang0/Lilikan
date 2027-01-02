@@ -449,7 +449,8 @@ fn requests(f: &Shelf) -> Vec<(&'static str, WhenStored, Value)> {
             Reads,
             json!({"story_id":s,"offset":null,"limit":null,"name_filter":null}),
         ),
-        ("ed_check_dismissal_list", Refuses, place),
+        ("ed_check_dismissal_list", Refuses, place.clone()),
+        ("ed_note_list", Refuses, place),
         ("tr_story_status", Refuses, at(json!({"story_id":s}))),
         (
             "lib_progress_confirm_many_preview",

@@ -17,7 +17,7 @@ use super::{
 use crate::{
     common::{UtcMs, breakpoint::breakpoint, error::AppError},
     contracts::text_move::{CutAnchor, MovedAnchor},
-    foundation::n3_editor::DocTarget,
+    foundation::n3_editor::{DocTarget, notes::is_range_note},
 };
 
 /// Một khúc của đoạn nguồn, từ `from` đến trước `to`, nay đứng ở đoạn `paragraph_id` của đích từ `at`.
@@ -35,7 +35,8 @@ pub(in crate::foundation) struct MovedText {
 pub(in crate::foundation) enum Fate {
     /// Đứng trước hoặc sau vùng chuyển, hoặc không còn tìm thấy đoạn: không đổi gì.
     Stays,
-    /// Đã mất từ trước: ở lại Doc nguồn, việc đang mở giữ nguyên.
+    /// Đã mất từ trước: ở lại Doc nguồn, việc đang mở giữ nguyên. Trừ ghi chú «chữ đã đổi» trong vùng
+    /// chuyển: nó đi theo đoạn.
     Lost,
     /// Đầu nằm trong vùng chuyển nên đi theo. Biên cuối vượt vùng thì rút về cuối vùng.
     Moves { range: Span, excerpt: String },
@@ -249,6 +250,21 @@ impl<'a> Region<'a> {
         })
     }
 
+    /// Ghi chú «chữ đã đổi» vẫn hiện ở đoạn của nó, nên đi theo đoạn đó và giữ chữ trích cũ để còn trở về được
+    /// (P-G01). Neo mất của phần khác, hay ghi chú đã mất đoạn, ở lại.
+    fn lost_fate(&self, binding: &AnchorBinding) -> Fate {
+        if !is_range_note(binding) {
+            return Fate::Lost;
+        }
+        match (self.fate(binding), &binding.boundary_excerpt) {
+            (Some(Fate::Moves { range, .. }), Some(excerpt)) => Fate::Moves {
+                range,
+                excerpt: excerpt.clone(),
+            },
+            _ => Fate::Lost,
+        }
+    }
+
     fn is_last(&self) -> bool {
         self.end.0 + 1 == self.source.ids.len() && self.end.1 == self.source.length(self.end.0)
     }
@@ -285,7 +301,7 @@ pub(in crate::foundation) fn plan(
             continue;
         };
         let fate = if binding.attachment == Attachment::Lost {
-            Fate::Lost
+            region.lost_fate(&binding)
         } else {
             region.fate(&binding).unwrap_or(Fate::Stays)
         };

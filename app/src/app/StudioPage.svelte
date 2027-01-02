@@ -77,6 +77,8 @@
   } from "../lib/features/studio-tabs/tabs";
   import LiveQuickIdea from "../lib/features/idea-capture/LiveQuickIdea.svelte";
   import { provideChecksHost } from "../lib/features/tool-rail/context";
+  import { noteShelf } from "../lib/features/tool-rail/live-notes";
+  import { guardNotes } from "../lib/features/tool-rail/studio-notes.svelte";
   import { visibleTools } from "../lib/features/tool-rail/rail";
   import { railMemory } from "../lib/features/tool-rail/rail-memory.svelte";
   import ToolRail from "../lib/features/tool-rail/ToolRail.svelte";
@@ -172,6 +174,8 @@
     // Không gian tab do vỏ giữ, trống ở lần đầu mở Doc.
     space: Workspace | null;
     onspace: (space: Workspace) => void;
+    // Còn chữ gõ dở ở ô không tự lưu mà bài sắp rời đi: hỏi một lần. `false`: tác giả ở lại (phiếu P-G01).
+    onleaveforms: () => Promise<boolean>;
     // Có khi lượt mở này trở lại bố cục của lần mở app trước (phiếu P-E68), kèm chỗ của các Doc trong đó.
     restored: readonly DocPlace[] | null;
     // Chỗ đang đọc của từng khung, do vỏ giữ (phiếu P-E68).
@@ -260,6 +264,7 @@
     version,
     space,
     onspace,
+    onleaveforms,
     restored,
     readingOf,
     onreading,
@@ -708,6 +713,15 @@
     while (exclusive !== null) await exclusive.catch(() => undefined);
     return alive ? run() : false;
   }
+  const notes = noteShelf(appCommands());
+  const leavingNotes = guardNotes({
+    shelf: notes,
+    readOnly: () => readOnly,
+    space: () => current,
+    docsOf: ({ tabs: open }) =>
+      open.flatMap(({ frames: shown }) => shown.map(targetOf)),
+    ask: async () => (await onleaveforms()) && alive,
+  });
   // Lượt chuyển quyền đang chạy, để lượt dời bài chờ tới khi biết chắc bài nào đang viết.
   let handing: Promise<unknown> | null = null;
   function handOver(turn: Promise<boolean>): Promise<boolean> {
@@ -718,9 +732,17 @@
     return done;
   }
   const askEdit = (change: SpaceChange) =>
-    exclusive === null
-      ? handOver(handover.request(change))
-      : whenFree(() => handOver(handover.request(change)));
+    leavingNotes(change, () =>
+      exclusive === null
+        ? handOver(handover.request(change))
+        : whenFree(() => handOver(handover.request(change))),
+    );
+  const askClose = (change: SpaceChange) =>
+    leavingNotes(change, () =>
+      exclusive === null
+        ? handOver(handover.close(change))
+        : whenFree(() => handOver(handover.close(change))),
+    );
 
   function runExclusive<T>(run: () => Promise<T>): Promise<T> {
     const done = run().finally(() => {
@@ -2097,6 +2119,22 @@
     new Set(visibleTools(tools, toolMemory.arrangement).map(({ id }) => id)),
   );
 
+  // Mọi lối mở ghi chú cùng đưa bảng ra; Tập trung cất ray nên phải thoát trước.
+  notes.openPanel = () => outsideFocus(() => toolRail?.show("notes"));
+  $effect(() => {
+    notes.offered = shownTools.has("notes") && !readOnly;
+  });
+  const openNotes = $derived(notes.book(near).openCount);
+  const toolCounts = $derived({
+    notes: {
+      value: openNotes,
+      label: t("tool_rail.notes.open_count", {
+        name: t("tool_rail.notes.title"),
+        count: openNotes,
+      }),
+    },
+  });
+
   // «Thư viện chức năng» đưa về nơi đang viết kèm một cột hay bảng (phiếu P-F70). Khung vừa dựng còn đặt con trỏ vào bài
   // ở khung hình kế: chạy sau lượt ấy, để ô tìm giữ focus và khung lệnh biết chỗ trả focus về.
   let aided: AidOpening | null = null;
@@ -2120,6 +2158,7 @@
     switch (aid) {
       case "versions":
       case "writing-checks":
+      case "notes":
         toolRail?.show(aid);
         break;
       case "commands":
@@ -2206,6 +2245,7 @@
     openGoal: () => outsideFocus(openGoal),
     openPlace: (place) => app.navigate(PLACE_ROUTES[place]),
     openVersions: () => toolRail?.show("versions"),
+    writeNote: () => notes.compose(),
     planScene: () => {
       toolRail?.show("scene-panel");
       scenes.planAsked = true;
@@ -2589,10 +2629,7 @@
         space={current}
         onspace={setSpace}
         request={(change: SpaceChange) => askEdit(change)}
-        close={(change: SpaceChange) =>
-          exclusive === null
-            ? handOver(handover.close(change))
-            : whenFree(() => handOver(handover.close(change)))}
+        close={askClose}
         {moving}
         {documents}
         {picker}
@@ -2828,6 +2865,7 @@
         params={NO_PARAMS}
         tucked={focusing}
         memory={toolMemory}
+        counts={openNotes > 0 ? toolCounts : undefined}
         tabId={current.activeId}
         leastRoom={LARGE_MIN}
         coverTop={STRIP_HEIGHT}
@@ -2881,6 +2919,7 @@
         hasStory: writtenStory !== null,
         canSetGoal: writtenStory !== null && canSetGoal,
         hasVersions: shownTools.has("versions"),
+        hasNotes: notes.offered && editPane?.isShown() === true,
         hasScenes:
           shownTools.has("scene-panel") &&
           places.get(docKey(near))?.kind === "chapter",

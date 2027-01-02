@@ -6,6 +6,7 @@
   import { tick, untrack } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import { newOpId } from "../../bridge/commands";
+  import { textBoundaries } from "../../editor/paragraph-place";
   import type { SelectionCommand } from "../../editor/selection";
   import { t } from "../../i18n/translate";
   import type { AppError } from "../../types/gen/AppError";
@@ -24,7 +25,6 @@
     readCaretParagraph,
     readPassage,
     readSelection,
-    textBoundaries,
     type TextSelectionInfo,
   } from "./passage-editor";
   import { sceneBook, type SceneScope } from "./scene-book.svelte";

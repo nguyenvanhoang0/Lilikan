@@ -75,7 +75,12 @@ ed_resume_get = { loai = "query", buoc = 4, mo_ta = "Điểm Viết tiếp và M
 ed_resume_set = { loai = "mutation", buoc = 4, mo_ta = "Ghi điểm Viết tiếp (Doc, revision, vị trí con trỏ, cuộn) khi đổi đích hoặc đóng; bảng local_resume_points" }
 ed_layout_get = { loai = "query", buoc = 5, mo_ta = "Bố cục tab và khung của Soạn thảo, nhớ theo máy cho kho đang mở; trả vault_id và chuỗi JSON, cả hai có thể trống (P-E68)" }
 ed_layout_set = { loai = "mutation", buoc = 5, mo_ta = "Ghi bố cục tab và khung vào một tệp ngoài kho. Req có vault_id nhận từ ed_layout_get, layout; saved = false khi quá cỡ hoặc kho đang mở đã khác, bố cục trước giữ nguyên (P-E68)" }
-ed_note_add = { loai = "mutation", buoc = 3, mo_ta = "Thêm ghi chú gắn đoạn" }
+ed_note_list = { loai = "query", buoc = 3, mo_ta = "Ghi chú của Doc đang xem, cũ trước mới sau, không phân trang; anchor.state so với bản đang viết: attached, changed (đoạn còn, chữ đã đổi), lost (cần gắn lại); anchor vắng là ghi chú cho cả Doc (P-G01)" }
+ed_note_add = { loai = "mutation", buoc = 3, mo_ta = "Thêm ghi chú gắn đoạn; op_id là ID của ghi chú. Req có context_id, doc_id, revision_id (mốc vừa lưu), place (doc, paragraph, range), body; giới hạn ở [ghi_chu]. op_id đã dùng cho nội dung khác: conflict.state; chỗ gắn không có ở mốc đó: input.invalid (P-G01)" }
+ed_note_update = { loai = "mutation", buoc = 3, mo_ta = "Sửa chữ (body) hoặc đánh dấu đã xong (done) của một ghi chú; trường vắng thì giữ nguyên (P-G01)" }
+ed_note_remove = { loai = "mutation", buoc = 3, mo_ta = "Xóa ghi chú, để lại neo; trả nguyên hàng vừa xóa kèm anchor_id cho ed_note_restore, ghi chú đã xóa thì trả null (P-G01)" }
+ed_note_restore = { loai = "mutation", buoc = 3, mo_ta = "Hoàn tác xóa ghi chú: đưa lại đúng hàng với đúng anchor_id cũ, không tạo neo mới (P-G01)" }
+ed_note_relink = { loai = "mutation", buoc = 3, mo_ta = "Gắn lại ghi chú vào place (paragraph, range) ở mốc vừa lưu revision_id (P-G01)" }
 ver_list = { loai = "query", buoc = 3, mo_ta = "Phiên bản và mốc của Doc; before_splits kê mốc ngay trước mỗi lượt chia Chương còn hiệu lực, kèm Chương giữ nửa sau và is_archived khi Chương đó ở Lưu trữ; Chương đó đã mất hay lượt chia đã hoàn tác thì không kê (P-A99)" }
 ver_create = { loai = "mutation", buoc = 3, mo_ta = "Tạo phiên bản v2 từ bản đang có" }
 ver_create_undo = { loai = "mutation", buoc = 3, mo_ta = "Hoàn tác tạo phiên bản khi chưa có chữ và chưa gì trỏ tới. Req có version_id, return_revision_id (mốc đang viết trước lúc tạo); trả mốc và phiên bản đang viết hiện tại (P-G19)" }

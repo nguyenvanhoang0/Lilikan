@@ -472,9 +472,12 @@ test("notes are listed by paragraph and follow edits of the text", async ({
   // Xóa cả bản văn: ghi chú còn nguyên, lệnh tới chỗ gắn bị tắt.
   await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.press("Delete");
-  await expect(places.filter({ hasText: "Đoạn đã bị xóa" })).not.toHaveCount(0);
+  await expect(places.filter({ hasText: "Cần gắn lại" })).not.toHaveCount(0);
   await expect(noteRows(panel(page))).toHaveCount(3);
-  await noteRows(panel(page)).last().getByRole("button").click();
+  await noteRows(panel(page))
+    .last()
+    .getByRole("button", { name: /^Lệnh/ })
+    .click();
   await expect(
     page.getByRole("menuitem", { name: "Tới chỗ gắn ghi chú" }),
   ).toHaveAttribute("aria-disabled", "true");
@@ -626,7 +629,7 @@ test("a read-only vault shows notes without any way to change them", async ({
 test("the notes tool also opens on its own in the catalogue", async ({
   page,
 }) => {
-  await page.goto("/#/p/notes");
+  await page.goto("/#/p/notes-sample");
   const frame = page.locator("[data-feature-frame]");
   await expect(noteRows(frame)).toHaveCount(3);
   await noteMenu(frame, 4).click();

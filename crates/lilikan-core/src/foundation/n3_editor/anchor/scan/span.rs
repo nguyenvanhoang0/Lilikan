@@ -405,7 +405,7 @@ fn restore_paragraphs(
     for &(index, origin) in group {
         if any_returned || edges_changed(old, next, origin) {
             earlier.extend(
-                bindings_back(sources.tx, &live[index])?
+                bindings_back(sources.tx, live[index].anchor_id, &live[index].binding)?
                     .into_iter()
                     .skip(1)
                     .filter(|binding| {
@@ -631,14 +631,15 @@ struct Back {
 /// lần tác giả tự gắn là ý mới nhất của tác giả, nên dừng ở đó.
 pub(super) fn bindings_back(
     tx: &Transaction<'_>,
-    item: &Item,
+    anchor_id: Uuid,
+    current: &AnchorBinding,
 ) -> Result<Vec<AnchorBinding>, AppError> {
-    let mut found = vec![item.binding.clone()];
-    let mut number = item.binding.binding_no;
-    let mut lost = item.binding.attachment == Attachment::Lost;
-    while number > 1 && (lost || rebind::made_by_scan(tx, item.anchor_id, number)?) {
+    let mut found = vec![current.clone()];
+    let mut number = current.binding_no;
+    let mut lost = current.attachment == Attachment::Lost;
+    while number > 1 && (lost || rebind::made_by_scan(tx, anchor_id, number)?) {
         number -= 1;
-        let Some(binding) = read_binding(tx, item.anchor_id, number)? else {
+        let Some(binding) = read_binding(tx, anchor_id, number)? else {
             break;
         };
         lost = binding.attachment == Attachment::Lost;
@@ -836,7 +837,7 @@ fn came_back(
     let mut excerpts = Vec::with_capacity(lost.len());
     let mut earlier = Vec::new();
     for (index, item) in lost.iter().enumerate() {
-        let bindings = bindings_back(sources.tx, item)?;
+        let bindings = bindings_back(sources.tx, item.anchor_id, &item.binding)?;
         excerpts.push(
             bindings
                 .iter()
@@ -1008,7 +1009,7 @@ fn makes_room(
     Ok(match give_way(next, place, &back.span) {
         None => false,
         Some(left) if left != *place => true,
-        Some(_) => bindings_back(tx, holder)?
+        Some(_) => bindings_back(tx, holder.anchor_id, &holder.binding)?
             .iter()
             .filter_map(|binding| binding.boundary_excerpt.as_deref())
             .any(|held| {

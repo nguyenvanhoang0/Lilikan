@@ -10,7 +10,10 @@ use lilikan_core::{
             EdCheckDismissalListReq, EdCheckDismissalListRes, EdCheckDismissalRemoveReq,
             EdCheckDismissalRemoveRes, EdDocCreateReq, EdDocCreateRes, EdDocLanguageSetReq,
             EdDocLanguageSetRes, EdDocOpenReq, EdDocOpenRes, EdDocRenameReq, EdDocRenameRes,
-            EdResumeGetReq, EdResumeGetRes, EdResumeSetReq, EdResumeSetRes, SaveKind,
+            EdNoteAddReq, EdNoteAddRes, EdNoteListReq, EdNoteListRes, EdNoteRelinkReq,
+            EdNoteRelinkRes, EdNoteRemoveReq, EdNoteRemoveRes, EdNoteRestoreReq, EdNoteRestoreRes,
+            EdNoteUpdateReq, EdNoteUpdateRes, EdResumeGetReq, EdResumeGetRes, EdResumeSetReq,
+            EdResumeSetRes, SaveKind,
         },
     },
 };
@@ -370,6 +373,60 @@ pub(crate) fn ed_resume_set(
     req: EdResumeSetReq,
 ) -> Result<EdResumeSetRes, AppError> {
     state.session()?.editor.ed_resume_set(req)
+}
+
+/// Đọc ghi chú của Doc đang xem.
+#[tauri::command]
+pub(crate) fn ed_note_list(
+    state: State<'_, AppState>,
+    req: EdNoteListReq,
+) -> Result<EdNoteListRes, AppError> {
+    state.session()?.editor.ed_note_list(req)
+}
+
+/// Thêm ghi chú vào đúng mốc vừa lưu.
+#[tauri::command]
+pub(crate) fn ed_note_add(
+    state: State<'_, AppState>,
+    req: EdNoteAddReq,
+) -> Result<EdNoteAddRes, AppError> {
+    state.session()?.editor.ed_note_add(req)
+}
+
+/// Sửa chữ hoặc đánh dấu đã xong.
+#[tauri::command]
+pub(crate) fn ed_note_update(
+    state: State<'_, AppState>,
+    req: EdNoteUpdateReq,
+) -> Result<EdNoteUpdateRes, AppError> {
+    state.session()?.editor.ed_note_update(req)
+}
+
+/// Xóa ghi chú, trả hàng vừa xóa.
+#[tauri::command]
+pub(crate) fn ed_note_remove(
+    state: State<'_, AppState>,
+    req: EdNoteRemoveReq,
+) -> Result<EdNoteRemoveRes, AppError> {
+    state.session()?.editor.ed_note_remove(req)
+}
+
+/// Hoàn tác xóa ghi chú.
+#[tauri::command]
+pub(crate) fn ed_note_restore(
+    state: State<'_, AppState>,
+    req: EdNoteRestoreReq,
+) -> Result<EdNoteRestoreRes, AppError> {
+    state.session()?.editor.ed_note_restore(req)
+}
+
+/// Gắn lại ghi chú vào chỗ mới.
+#[tauri::command]
+pub(crate) fn ed_note_relink(
+    state: State<'_, AppState>,
+    req: EdNoteRelinkReq,
+) -> Result<EdNoteRelinkRes, AppError> {
+    state.session()?.editor.ed_note_relink(req)
 }
 
 /// Đọc điều đã bỏ qua ở cột Kiểm tra của Doc đang xem và của cả Truyện.

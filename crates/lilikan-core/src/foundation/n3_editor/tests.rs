@@ -20,6 +20,7 @@ mod anchor;
 mod check_dismissals;
 mod empty_drafts;
 mod language;
+mod notes;
 mod resume;
 mod resume_archive;
 

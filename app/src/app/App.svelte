@@ -1511,6 +1511,15 @@
     return (await leaveQuestion?.ask(reason)) ? discard : "stay";
   }
 
+  // Thay bài ngay trong Soạn thảo: cùng câu hỏi với đổi màn, nhưng tuyến và phiên viết không đổi (phiếu P-G01).
+  async function leaveForms(): Promise<boolean> {
+    const settled = await settleScreens("screen");
+    leaveQuestion?.finish();
+    if (typeof settled === "string") return false;
+    settled();
+    return true;
+  }
+
   // Các màn đã đăng ký lưu trước, phiên viết khép sau cùng (P-E60, bất biến 4).
   async function leaveScreen(): Promise<"left" | Held> {
     const discard = hasPendingSaves()
@@ -2785,6 +2794,7 @@
       version={routeVersion}
       space={studioSpace}
       onspace={keepSpace}
+      onleaveforms={leaveForms}
       onwrite={docWritten}
       restored={restoredPlaces}
       readingOf={(frameId: string) => readingPlaces.get(frameId) ?? null}

@@ -77,7 +77,7 @@ impl<'p> Strays<'p> {
             return Ok(None);
         }
         let came = |id: &str| next.index_of(id).is_some() && old.index_of(id).is_none();
-        let earlier = bindings_back(sources.tx, &live[index])?;
+        let earlier = bindings_back(sources.tx, live[index].anchor_id, &live[index].binding)?;
         if earlier.iter().skip(1).any(|binding| {
             [Side::Start, Side::End]
                 .into_iter()
@@ -180,7 +180,7 @@ impl<'p> Strays<'p> {
         if self.held.is_none() {
             let mut held = Held::default();
             for (index, item) in self.pass.live.iter().enumerate() {
-                for binding in bindings_back(sources.tx, item)? {
+                for binding in bindings_back(sources.tx, item.anchor_id, &item.binding)? {
                     if let Some(text) = &binding.boundary_excerpt {
                         let text: Vec<_> = text.chars().collect();
                         held.by_word.add(held.texts.len(), &text);

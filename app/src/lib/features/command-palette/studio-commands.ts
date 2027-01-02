@@ -31,6 +31,8 @@ export interface StudioActions {
   // Phiếu P-F70: trang của vỏ, cột Phiên bản và hai việc của cột Timeline.
   openPlace(place: PlaceName): void;
   openVersions(): void;
+  // Ghi chú cho vùng đang bôi, không bôi thì đoạn có con trỏ (phiếu P-G01).
+  writeNote(): void;
   planScene(): void;
   attachScene(): void;
 }
@@ -50,6 +52,7 @@ export interface StudioSituation {
   readonly canSetGoal: boolean;
   // Cột đang có nút trên ray: công cụ đang tắt hay tác giả đã ẩn thì không có lệnh.
   readonly hasVersions: boolean;
+  readonly hasNotes: boolean;
   readonly hasScenes: boolean;
 }
 
@@ -134,6 +137,10 @@ const WIRES: Readonly<Record<string, Wire>> = {
   "document.versions": {
     run: (actions) => actions.openVersions(),
     needs: "hasVersions",
+  },
+  "document.note": {
+    run: (actions) => actions.writeNote(),
+    needs: "hasNotes",
   },
   "timeline.plan_scene": {
     run: (actions) => actions.planScene(),

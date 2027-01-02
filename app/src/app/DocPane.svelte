@@ -27,6 +27,7 @@
   import PaperHead from "../lib/features/studio-tabs/PaperHead.svelte";
   import { asAppError } from "../lib/features/settings/backup-text";
   import type { ReadingPlace } from "../lib/features/studio-tabs/saved-layout";
+  import NotesLayer from "../lib/features/tool-rail/NotesLayer.svelte";
   import { keepReadingPlace } from "../lib/features/tool-rail/reading-place";
   import { t } from "../lib/i18n/translate";
   import { showToast } from "../lib/shell/toast";
@@ -169,6 +170,7 @@
   let selectionLayer = $state<{ dismiss(): boolean }>();
   let finding = $state(false);
   let sceneCommand = $state.raw<SelectionCommand | null>(null);
+  let noteCommand = $state.raw<SelectionCommand | null>(null);
   let opened = $state<EdDocOpenRes | null>(null);
   let error = $state<unknown>(null);
   // Xin quyền sửa lỗi khi bài đang đọc được: bài còn trên màn, lỗi hiện phía trên.
@@ -195,6 +197,8 @@
   let opening = $state("");
   // ID đoạn của bản đã lưu sau cùng; đổi khi lượt lưu có thêm, bớt đoạn.
   let savedParagraphs = $state("");
+  // Bản đã lưu sau cùng, để ghi chú đọc lại chỗ gắn.
+  let savedRevision = $state<string>();
   let root = $state<HTMLElement>();
   let session: WritingSession | null = null;
   let prepared = false;
@@ -232,6 +236,7 @@
   function keepSaved(revision: string, content: DocContent) {
     latestSaved = { revisionId: revision, content };
     savedParagraphs = contentParagraphs(content).join();
+    savedRevision = revision;
   }
 
   const shownDocEditor = $derived(editor?.docEditor() ?? null);
@@ -954,6 +959,17 @@
           endRoom={() => endRoom}
         />
       {/key}
+      {#if shownDocEditor}
+        {#key shownDocEditor}
+          <NotesLayer
+            editor={shownDocEditor.editor}
+            {target}
+            editable={owner && shown && opened.can_edit}
+            revision={savedRevision}
+            bind:command={noteCommand}
+          />
+        {/key}
+      {/if}
     </div>
     {#if shownDocEditor}
       {@const writable = owner && shown && opened.can_edit}
@@ -964,7 +980,9 @@
           area={root}
           editable={writable}
           {finding}
-          commands={sceneCommand ? [sceneCommand] : []}
+          commands={[noteCommand, sceneCommand].filter(
+            (command) => command !== null,
+          )}
           onrefused={(action: "copy" | "paste") =>
             showToast({ message: t(`studio.selection.${action}_failed`) })}
         />
@@ -1036,6 +1054,7 @@
       calc((100% - var(--frame-gutter, 0px) - var(--writing-measure)) / 2)
     );
 
+    position: relative;
     display: flex;
     flex: 1 0 auto;
     flex-direction: column;
