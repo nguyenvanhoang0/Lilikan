@@ -3,8 +3,8 @@ import type { ChapterId } from "./ChapterId";
 import type { EditedSince } from "./EditedSince";
 
 /**
- * Một Chương ở một nơi đăng, kèm hai cờ so bản đang viết với bản đã đăng và bản đã xác nhận. Chỉ để báo,
- * tính lại mỗi lượt đọc.
+ * Một Chương ở một nơi đăng, kèm hai cờ: bản đang viết so với bản đã đăng, bản chính so với bản đã xác nhận.
+ * Chỉ để báo, tính lại mỗi lượt đọc.
  */
 export type ChapterTarget = { chapter_id: ChapterId, 
 /**
@@ -12,11 +12,11 @@ export type ChapterTarget = { chapter_id: ChapterId,
  */
 target_id: string | null, 
 /**
- * So với lần đăng gần nhất ở nơi này. `no` cả khi Chương chưa đăng ở đây.
+ * Bản đang viết so với lần đăng gần nhất ở nơi này. `no` cả khi Chương chưa đăng ở đây.
  */
 edited_after_published: EditedSince, 
 /**
- * So với bản của mốc sẵn sàng đang chờ. `no` cả khi không có mốc.
+ * Bản chính so với bản của mốc sẵn sàng đang chờ. `no` cả khi không có mốc.
  */
 edited_after_ready: EditedSince, 
 /**

@@ -24,7 +24,7 @@ pub use compare::*;
 pub use create::*;
 pub use create_undo::*;
 pub(super) use empty_history::has_empty_history;
-pub(crate) use latest::latest_main_writes;
+pub(crate) use latest::{LatestOf, latest_main_saves, latest_saves_sql};
 pub use list::*;
 pub use main_version::*;
 pub use rename::*;

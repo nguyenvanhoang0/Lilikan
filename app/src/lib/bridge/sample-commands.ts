@@ -92,6 +92,7 @@ import {
   compareSample,
   createSampleVersion,
   labelSplit,
+  latestMainSave,
   listVersions,
   restoreSample,
   sampleRevision,
@@ -840,10 +841,12 @@ export function sampleCommands(
     return id ? state.docs[id] : undefined;
   }
 
-  // Doc đã có chữ của Chương, nơi nhãn gắn vào.
-  function writtenDoc(chapterId: ChapterId) {
-    const doc = docOf(chapterId);
-    return doc && !blankDocument(doc.content) ? doc : undefined;
+  // Bản lưu của bản chính mà nhãn của Chương gắn vào, trống khi bản chính chưa có chữ.
+  function labelledSave(doc: SampleDoc | undefined) {
+    const save = doc && latestMainSave(doc);
+    return save && !blankDocument(savedContent(doc, save.revision_id) ?? null)
+      ? save
+      : undefined;
   }
 
   // Chương theo cách nhìn của lượt đặt nhãn. Ngữ cảnh lạ thì từ chối.
@@ -858,7 +861,7 @@ export function sampleCommands(
         chapter && {
           title: chapter.title,
           archived: chapter.archived === true,
-          written: writtenDoc(id) !== undefined,
+          written: labelledSave(docOf(id)) !== undefined,
         }
       );
     };
@@ -1905,11 +1908,15 @@ export function sampleCommands(
           chapter_targets: chapterTargets(
             page,
             chapters.map((item) => item.chapter_id),
-            (chapter_id, revision_id) => {
+            (chapter_id, revision_id, against) => {
               const doc = docOf(chapter_id);
               const then = doc && savedContent(doc, revision_id);
               if (!doc || then === undefined) return "unknown";
-              return JSON.stringify(then) === JSON.stringify(doc.content)
+              const now =
+                against === "main"
+                  ? versionTip(doc, null).content
+                  : doc.content;
+              return JSON.stringify(then) === JSON.stringify(now)
                 ? "no"
                 : "yes";
             },
@@ -2587,15 +2594,15 @@ export function sampleCommands(
           chapters: chaptersOf(req.story_id)
             .filter((item) => item.archived !== true)
             .map(({ chapter_id, doc_id }) => {
-              const doc = doc_id === null ? undefined : state.docs[doc_id];
-              const saved =
-                doc && !blankDocument(doc.content) ? doc : undefined;
+              const saved = labelledSave(
+                doc_id === null ? undefined : state.docs[doc_id],
+              );
               return {
                 chapter_id,
                 doc_id,
                 language_tag: doc_id === null ? null : "vi",
                 latest_revision_id: saved?.revision_id ?? null,
-                latest_saved_utc_ms: saved?.updated_utc_ms ?? null,
+                latest_saved_utc_ms: saved?.saved_utc_ms ?? null,
                 stages:
                   doc_id === null ? [] : marksOf(state.marks ?? [], chapter_id),
               };
@@ -2879,12 +2886,14 @@ export function sampleCommands(
             !state.chapters.some((item) => item.chapter_id === req.chapter_id)
           )
             fail("notfound.object");
-          const doc = req.doc_id ? state.docs[req.doc_id] : undefined;
+          const save = labelledSave(
+            req.doc_id ? state.docs[req.doc_id] : undefined,
+          );
           confirmMark(
             (state.marks ??= []),
             req,
-            doc?.revision_id === req.revision_id
-              ? (doc?.updated_utc_ms ?? null)
+            save?.revision_id === req.revision_id
+              ? (save?.saved_utc_ms ?? null)
               : null,
           );
           return { progress_id: req.op_id };
@@ -2933,7 +2942,7 @@ export function sampleCommands(
           })),
         );
         req.chapter_ids.forEach((chapter_id, index) => {
-          const doc = writtenDoc(chapter_id);
+          const save = labelledSave(docOf(chapter_id));
           const doc_id = state.chapters.find(
             (item) => item.chapter_id === chapter_id,
           )?.doc_id;
@@ -2945,9 +2954,9 @@ export function sampleCommands(
               chapter_id,
               language_tag: "vi",
               stage_code,
-              ...(doc_id && doc && { doc_id, revision_id: doc.revision_id }),
+              ...(doc_id && save && { doc_id, revision_id: save.revision_id }),
             },
-            doc?.updated_utc_ms ?? null,
+            save?.saved_utc_ms ?? null,
             op_id,
           );
         });

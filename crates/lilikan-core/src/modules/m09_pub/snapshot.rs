@@ -15,7 +15,7 @@ use crate::{
         n1_vault::storage::{DbFile, Vault},
         n2_library::{NUMBERS, mark_language_sql, read_chapters, read_volumes},
         n3_editor::default_doc_language,
-        n4_versions::{revision_write_order, session_saves},
+        n4_versions::{LatestOf, latest_saves_sql, revision_write_order, session_saves},
     },
 };
 use rusqlite::{Connection, OptionalExtension, params};
@@ -43,17 +43,17 @@ pub struct PubStoryProgressGetRes {
     /// Chương có lần đăng còn hiệu lực hoặc mốc sẵn sàng, theo thứ tự kể rồi theo nơi đăng.
     pub chapter_targets: Vec<ChapterTarget>,
 }
-/// Một Chương ở một nơi đăng, kèm hai cờ so bản đang viết với bản đã đăng và bản đã xác nhận. Chỉ để báo,
-/// tính lại mỗi lượt đọc.
+/// Một Chương ở một nơi đăng, kèm hai cờ: bản đang viết so với bản đã đăng, bản chính so với bản đã xác nhận.
+/// Chỉ để báo, tính lại mỗi lượt đọc.
 #[derive(Debug, serde::Serialize, serde::Deserialize, ts_rs::TS)]
 #[ts(export)]
 pub struct ChapterTarget {
     pub chapter_id: ChapterId,
     /// Trống với mốc không đích. Đăng kỳ tắt thì luôn trống, mỗi Chương một phần tử.
     pub target_id: Option<Uuid>,
-    /// So với lần đăng gần nhất ở nơi này. `no` cả khi Chương chưa đăng ở đây.
+    /// Bản đang viết so với lần đăng gần nhất ở nơi này. `no` cả khi Chương chưa đăng ở đây.
     pub edited_after_published: EditedSince,
-    /// So với bản của mốc sẵn sàng đang chờ. `no` cả khi không có mốc.
+    /// Bản chính so với bản của mốc sẵn sàng đang chờ. `no` cả khi không có mốc.
     pub edited_after_ready: EditedSince,
     /// Giờ lưu, số và tên phiên bản của bản đã xác nhận sẵn sàng.
     #[ts(optional)]
@@ -66,7 +66,7 @@ pub struct ChapterTarget {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ready_version_label: Option<String>,
 }
-/// Bản đang viết có khác nội dung bản đem so không. `unknown` khi không biết hay không còn bản đó.
+/// Chữ hiện nay có khác bản đem so không. `unknown` khi không biết hay không còn bản đó.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
 #[ts(export)]
@@ -435,39 +435,36 @@ fn name_archived_chapters(
     Ok(())
 }
 
-// Như latest_main_writes, đầu khôi phục có thể không phải lượt ghi nội dung. Doc khác ngôn ngữ của trang
-// chỉ có các bản mà mốc và lần đăng trỏ tới: trang gửi ngôn ngữ của Truyện nên chưa chọn đăng được bản khác.
+// Mỗi phiên bản góp bản lưu mới nhất của nó, cùng hàm với nhãn. Phiên bản phụ chưa viết gì không góp dòng nào;
+// bản chính thì góp bản lưu mà nhãn gắn vào, dù bản đó thuộc phiên bản khác, và luôn đứng cuối. Doc khác ngôn ngữ
+// của trang chỉ có các bản mà mốc và lần đăng trỏ tới: trang gửi ngôn ngữ của Truyện nên chưa chọn đăng được bản khác.
 fn revisions(
     conn: &Connection,
     context: ContextId,
     language: &str,
 ) -> Result<HashMap<DocId, Vec<StoryRevision>>, AppError> {
     let order = revision_write_order(conn)?;
+    let latest_saves = latest_saves_sql(conn, LatestOf::EveryVersion)?;
     let in_language = in_language_sql("d.language_tag");
     let mut stmt = conn.prepare(&format!(
-        "WITH chosen AS (
-            SELECT tip.doc_id, CASE WHEN tip.is_content_write = 1 THEN tip.{order} ELSE (
-                SELECT coalesce(max(w.{order}) FILTER (WHERE w.content_key = tip.content_key),
-                                max(w.{order}))
-                FROM doc_revisions w
-                WHERE w.doc_id = tip.doc_id AND w.version_id = tip.version_id
-                  AND w.is_content_write = 1 AND w.{order} < tip.{order}
-            ) END AS seq
-            FROM doc_version_tips t JOIN doc_revisions tip USING(revision_id)
-            JOIN objects o ON o.object_id = t.version_id AND o.lifecycle = 'active' AND o.presence = 'present'
-            WHERE t.context_id = ?1
+        "WITH RECURSIVE {latest_saves}, chosen AS (
+            SELECT l.revision_id, max(l.version_id = h.main_version_id) AS is_main
+            FROM latest_saves l JOIN doc_revisions r USING (revision_id)
+            JOIN doc_heads h ON h.context_id = ?1 AND h.doc_id = l.doc_id
+            WHERE l.version_id IN (r.version_id, h.main_version_id)
+            GROUP BY l.revision_id
          ), refs AS (
             SELECT revision_id FROM work_progress WHERE context_id = ?1 AND revoked_utc_ms IS NULL
             UNION
             SELECT revision_id FROM pub_record_revisions JOIN pub_records USING(publication_id)
             WHERE context_id = ?1 AND voided_utc_ms IS NULL
          )
-         SELECT r.doc_id, r.revision_id, v.version_no, c.seq IS NOT NULL AND {in_language} AS pickable
+         SELECT r.doc_id, r.revision_id, v.version_no, c.revision_id IS NOT NULL AND {in_language} AS pickable
          FROM doc_heads h JOIN docs d USING(doc_id) JOIN doc_revisions r USING(doc_id)
          JOIN doc_versions v ON v.version_id = r.version_id
-         LEFT JOIN chosen c ON c.doc_id = r.doc_id AND c.seq = r.{order}
-         WHERE h.context_id = ?1 AND ((c.seq IS NOT NULL AND {in_language}) OR r.revision_id IN refs)
-         ORDER BY pickable, v.version_id = h.main_version_id, v.version_no, r.{order}"
+         LEFT JOIN chosen c ON c.revision_id = r.revision_id
+         WHERE h.context_id = ?1 AND ((c.revision_id IS NOT NULL AND {in_language}) OR r.revision_id IN refs)
+         ORDER BY pickable, coalesce(c.is_main, v.version_id = h.main_version_id), v.version_no, r.{order}"
     ))?;
     let mut rows = stmt.query(params![context.to_bytes(), language])?;
     let mut out = HashMap::<DocId, Vec<StoryRevision>>::new();

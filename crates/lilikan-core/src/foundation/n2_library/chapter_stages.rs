@@ -20,7 +20,7 @@ use crate::{
     },
     foundation::{
         n1_vault::storage::{DbFile, Vault},
-        n4_versions::latest_main_writes,
+        n4_versions::latest_main_saves,
     },
 };
 
@@ -44,7 +44,8 @@ pub struct ChapterKindRow {
 }
 
 /// Mốc hiện hành của một Chương theo Doc chính. Chương không có Doc chính trống cả bốn trường
-/// của Doc và `stages`. Bản chính chưa viết gì hoặc ở Lưu trữ thì hai trường bản lưu trống.
+/// của Doc và `stages`. Bản chính vừa tạo, chưa viết gì, lấy bản lưu mà nó tách ra; bản chính còn trắng hoặc ở
+/// Lưu trữ thì hai trường bản lưu trống.
 #[derive(Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct ChapterStages {
@@ -80,7 +81,7 @@ pub(super) fn read_story_stages(
 ) -> Result<LibChapterStagesGetRes, AppError> {
     let context_id = story_context(conn, req.story_id, req.context_id)?;
     let languages = main_doc_languages(conn, context_id)?;
-    let latest = latest_main_writes(conn, context_id)?;
+    let latest = latest_main_saves(conn, context_id)?;
     let mut stages: HashMap<ChapterId, Vec<_>> = HashMap::new();
     for row in context_progress(conn, context_id)? {
         stages.entry(row.chapter_id).or_default().push(row);
@@ -135,7 +136,7 @@ fn read_kinds(conn: &Connection, story_id: StoryId) -> Result<Vec<ChapterKindRow
         .collect::<Result<_, _>>()?)
 }
 
-fn main_doc_languages(
+pub(super) fn main_doc_languages(
     conn: &Connection,
     context_id: ContextId,
 ) -> Result<HashMap<DocId, String>, AppError> {

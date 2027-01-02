@@ -1,7 +1,8 @@
-//! So bản đang viết với bản đã đăng và bản đã xác nhận sẵn sàng (P-G61).
+//! So bản đang viết với bản đã đăng (P-G61), bản chính với bản đã xác nhận sẵn sàng (P-K43).
 //!
-//! So theo `content_key`, không theo giờ hay số lần lưu, nên viết về đúng chữ cũ thì hết dấu. Bản đem so
-//! là đầu đang viết của Doc, không phải bản chính. Không biết bản đã đăng thì trả `unknown`, không trả `no`.
+//! So theo `content_key`, không theo giờ hay số lần lưu, nên viết về đúng chữ cũ thì hết dấu. Xác nhận sẵn sàng
+//! nói về bản sẽ đăng nên chữ đang viết ở phiên bản khác không làm nó cũ đi. Không biết bản đã đăng
+//! thì trả `unknown`, không trả `no`.
 use super::snapshot::{ChapterTarget, EditedSince, StoryChapter, StoryTarget};
 use crate::common::{
     error::AppError,
@@ -72,13 +73,13 @@ impl Compared {
         if self.pairs.is_empty() {
             return Ok(vec![]);
         }
-        let working = working_contents(conn, context)?;
+        let now = current_contents(conn, context)?;
         let saved = compared_revisions(conn, context)?;
-        let edited = |revision: Option<Uuid>| {
+        let edited = |revision: Option<Uuid>, side: fn(&CurrentContent) -> Option<&String>| {
             let Some(saved) = revision.and_then(|id| saved.get(&id)) else {
                 return EditedSince::Unknown;
             };
-            match (&saved.content_key, working.get(&saved.doc_id)) {
+            match (&saved.content_key, now.get(&saved.doc_id).and_then(side)) {
                 (Some(then), Some(now)) if then == now => EditedSince::No,
                 (Some(_), Some(_)) => EditedSince::Yes,
                 _ => EditedSince::Unknown,
@@ -101,10 +102,12 @@ impl Compared {
                     target_id,
                     edited_after_published: pair
                         .published
-                        .map_or(EditedSince::No, |(_, revision)| edited(revision)),
-                    edited_after_ready: pair
-                        .ready
-                        .map_or(EditedSince::No, |revision| edited(Some(revision))),
+                        .map_or(EditedSince::No, |(_, revision)| {
+                            edited(revision, |now| Some(&now.working))
+                        }),
+                    edited_after_ready: pair.ready.map_or(EditedSince::No, |revision| {
+                        edited(Some(revision), |now| now.main.as_ref())
+                    }),
                     ready_saved_utc_ms: ready.map(|revision| revision.saved_utc_ms),
                     ready_version_no: ready.map(|revision| revision.version_no),
                     ready_version_label: ready.and_then(|revision| revision.label.clone()),
@@ -115,18 +118,37 @@ impl Compared {
     }
 }
 
-fn working_contents(
+/// Khóa nội dung hiện nay của một Doc.
+struct CurrentContent {
+    working: String,
+    /// Trống khi bản chính không còn dùng được.
+    main: Option<String>,
+}
+
+fn current_contents(
     conn: &Connection,
     context: ContextId,
-) -> Result<HashMap<DocId, String>, AppError> {
+) -> Result<HashMap<DocId, CurrentContent>, AppError> {
     Ok(conn
         .prepare(
-            "SELECT h.doc_id, r.content_key FROM doc_heads h
-             JOIN doc_revisions r ON r.revision_id = h.working_revision_id
+            "SELECT h.doc_id, w.content_key,
+                    CASE WHEN o.lifecycle = 'active' AND o.presence = 'present' THEN m.content_key END
+             FROM doc_heads h
+             JOIN doc_revisions w ON w.revision_id = h.working_revision_id
+             JOIN doc_version_tips t ON t.context_id = h.context_id AND t.doc_id = h.doc_id
+                AND t.version_id = h.main_version_id
+             JOIN doc_revisions m ON m.revision_id = t.revision_id
+             JOIN objects o ON o.object_id = h.main_version_id
              WHERE h.context_id = ?1",
         )?
         .query_map([context.to_bytes()], |row| {
-            Ok((DocId::from_bytes(row.get(0)?), row.get(1)?))
+            Ok((
+                DocId::from_bytes(row.get(0)?),
+                CurrentContent {
+                    working: row.get(1)?,
+                    main: row.get(2)?,
+                },
+            ))
         })?
         .collect::<Result<_, _>>()?)
 }
