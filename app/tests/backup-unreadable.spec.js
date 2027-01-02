@@ -53,6 +53,8 @@ for (const place of ["Library", "Studio"]) {
     );
     if (place === "Studio") await write(page);
     await expect.poll(() => libraryReads(page)).toBeGreaterThan(0);
+    // Lúc mở app còn vài lượt hỏi của nơi khác (nơi lưu, cùng ổ đĩa): chờ chúng xong rồi mới đếm.
+    await page.waitForTimeout(2 * PARAMS.goi.chu_ky_hoi_tien_do);
     const before = await libraryReads(page);
     await settleStories(page, 24);
     await expect.poll(() => libraryReads(page)).toBe(before + 1);
