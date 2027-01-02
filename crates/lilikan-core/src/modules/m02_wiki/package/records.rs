@@ -440,6 +440,13 @@ pub(super) struct MergeLog {
 }
 
 impl MergeLog {
+    /// Cùng một lượt gộp, không kể bên nào đã hoàn tác: trạng thái đó là của từng máy.
+    pub(super) fn same_entry(&self, other: &Self) -> bool {
+        let mut other = other.clone();
+        other.undone_utc_ms = self.undone_utc_ms;
+        self.same_merge(&other)
+    }
+
     /// Cùng một lượt gộp. `replaced_attribute` là dấu mỗi máy tự ghi khi giá trị ở máy đó bị
     /// thay sau lượt gộp, `dropped` bị bỏ trống khi xóa vĩnh viễn một bên, nên cả hai không làm hai
     /// nhật ký thành khác nhau.

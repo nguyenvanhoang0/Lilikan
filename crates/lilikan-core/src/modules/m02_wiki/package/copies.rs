@@ -3,7 +3,7 @@ use super::{
     super::lifecycle::{Dropped, MovedBody, MovedProfile},
     AppError, ImportLoadContext, PROFILE_KIND, Record,
     capture::read_merge,
-    records::{CITATION, FieldOption, MergeLog, unreadable},
+    records::{CITATION, FieldOption, MERGE, MergeLog, unreadable},
 };
 use rusqlite::Connection;
 use serde_json::{Value, json};
@@ -41,7 +41,14 @@ fn kept_side(
     ctx: &ImportLoadContext,
 ) -> Result<Kept, AppError> {
     let Some(original) = ctx.copy_origin(log.kept_profile_id) else {
-        return Ok(Kept::Package);
+        // Nguồn đang riêng ở máy thì vẫn riêng: nạp nhật ký mà không dựng chuyển hướng là để
+        // một lượt gộp treo (P-G46 Bất biến 3). Bản ghi đã có thì bước nạp tự so.
+        let apart = log.undone_utc_ms.is_none()
+            && ctx.copy_origin(log.merged_profile_id).is_none()
+            && !loaded.contains(&log.merged_profile_id)
+            && !loaded.contains(&log.kept_profile_id)
+            && read_merge(db, log.id)?.is_none();
+        return Ok(if apart { Kept::Nothing } else { Kept::Package });
     };
     if ctx.copy_origin(log.merged_profile_id).is_some() {
         return Ok(Kept::Package);
@@ -52,7 +59,7 @@ fn kept_side(
     if let Some(mut local) = read_merge(db, log.id)? {
         let same_kept = local.kept_profile_id == original;
         local.kept_profile_id = log.kept_profile_id;
-        return Ok(if same_kept && local.same_merge(log) {
+        return Ok(if same_kept && local.same_entry(log) {
             Kept::Local(original)
         } else {
             Kept::Nothing
@@ -103,17 +110,22 @@ pub(super) fn decode(
         }
         if let Record::Merge(merge) = &mut record {
             match kept_side(db, &merge.log, &loaded, ctx)? {
-                Kept::Nothing => continue,
+                // Không ghi gì thì biên nhận không được nói là đã lấy.
+                Kept::Nothing => {
+                    ctx.skip_record(MERGE, merge.log.id);
+                    continue;
+                }
                 Kept::Local(original) => {
                     merge.log.kept_profile_id = original;
                     merge.kept_is_local = merge.log.undone_utc_ms.is_none();
                 }
                 Kept::Package => {
                     from_package.insert(merge.log.id);
-                    // Khi chỉ chép hồ sơ bị gộp, đích được giữ ở máy.
+                    // Đích không đi cùng lô vì máy giữ bản của mình, hoặc chỉ hồ sơ bị gộp được chép.
                     merge.kept_is_local = merge.log.undone_utc_ms.is_none()
-                        && copied(merge.log.merged_profile_id)
-                        && !copied(merge.log.kept_profile_id);
+                        && !copied(merge.log.kept_profile_id)
+                        && (copied(merge.log.merged_profile_id)
+                            || !loaded.contains(&merge.log.kept_profile_id));
                 }
             }
         }

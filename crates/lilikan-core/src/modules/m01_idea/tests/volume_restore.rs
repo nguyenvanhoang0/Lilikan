@@ -58,6 +58,7 @@ impl Shelf {
             volume_id: volume,
             context_id: None,
             mode: Some(VolumeDeleteMode::Archive),
+            hide_turns: None,
         };
         lib_volume_delete_with_hooks(&self.vault, request, NOW, HOOKS).unwrap();
     }
@@ -141,6 +142,7 @@ fn each_round_returns_its_own_ideas() {
         op_id: OpId::new(),
         object_id: shelf.volume.0,
         undo_of_op_id: Some(restored),
+        hide_turns: None,
     };
     let editor = Editor::new(shelf.vault.clone());
     vault_archive(&shelf.vault, &editor, request, NOW, HOOKS, &[]).unwrap();

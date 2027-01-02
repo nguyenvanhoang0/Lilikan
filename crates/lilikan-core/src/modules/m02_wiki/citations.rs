@@ -1,7 +1,7 @@
 //! M2 · Nguồn của hồ sơ: đoạn văn của Truyện mà tác giả gắn cho cả hồ sơ hoặc cho một trường.
 //! Chữ thuộc bản văn, neo thuộc N3, «điều này lấy từ đâu» thuộc M2 (phiếu P-K20).
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use uuid::Uuid;
@@ -217,7 +217,7 @@ pub(super) fn choose_returning(
          WHERE a.doc_id = ?1 AND a.context_id = ?2 AND a.owner_part = ?3 AND a.anchor_role = ?4
          ORDER BY a.created_utc_ms, a.anchor_id",
     )?;
-    let rows = statement
+    let mut rows = statement
         .query_map(
             params![
                 doc.doc_id.to_bytes(),
@@ -236,6 +236,17 @@ pub(super) fn choose_returning(
             },
         )?
         .collect::<Result<Vec<_>, _>>()?;
+    // Nguồn đi theo đoạn vừa dán thì xét ở chỗ sắp tới, không phải chỗ đã mất (P-G63).
+    let goals: BTreeMap<_, _> = returning
+        .iter()
+        .map(|anchor| (anchor.anchor_id, &anchor.range))
+        .collect();
+    for (id, _, (_, _, start, end)) in &mut rows {
+        if let Some(goal) = goals.get(id) {
+            *start = (goal.start.paragraph_id.clone(), goal.start.offset);
+            *end = (goal.end.paragraph_id.clone(), goal.end.offset);
+        }
+    }
     let mut taken: BTreeSet<_> = rows
         .iter()
         .filter(|(_, lost, _)| !lost)

@@ -8,6 +8,7 @@
   import { t } from "../../i18n/translate";
   import { showToast } from "../../shell/toast";
   import Button from "../../ui/basic/Button.svelte";
+  import Checkbox from "../../ui/basic/Checkbox.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import { countAll, type CommandOutcome } from "./archive";
   import GroupList from "./GroupList.svelte";
@@ -20,7 +21,7 @@
     nameOf,
     needsReview,
     newAttempt,
-    readSeen,
+    readInto,
     storyName,
     surelyRefused,
     undoArchive,
@@ -50,6 +51,7 @@
 
   let box = $state.raw<Box | null>(null);
   let seen = $state.raw<Seen | null>(null);
+  let hideTurns = $state(false);
   let readError = $state<string | null>(null);
 
   onMount(() => () => (mounted = false));
@@ -69,7 +71,7 @@
     const { request } = attempt;
     if (!attempt.seen && request.kind !== "volume") {
       try {
-        attempt.seen = await readSeen(app, request);
+        await readInto(app, attempt);
       } catch (error) {
         if (isChanged(error)) await refused(attempt, error);
         else if (mounted) await openBox(attempt, null, errorText(error));
@@ -175,6 +177,7 @@
     after = null;
     settled = null;
     seen = attempt.seen;
+    hideTurns = attempt.hideTurns ?? false;
     readError = unread;
     await new Promise<void>((close) => {
       box = { attempt, failure, close };
@@ -189,8 +192,10 @@
   async function read(attempt: Attempt): Promise<void> {
     readError = null;
     try {
-      attempt.seen = await readSeen(app, attempt.request);
-      if (box?.attempt === attempt) seen = attempt.seen;
+      await readInto(app, attempt);
+      if (box?.attempt !== attempt) return;
+      hideTurns = attempt.hideTurns ?? false;
+      seen = attempt.seen;
     } catch (error) {
       if (box?.attempt === attempt) readError = errorText(error);
     }
@@ -302,11 +307,27 @@
       <p>{leadOf(attempt, seen)}</p>
       {#if lines.length > 0}<GroupList {lines} />{/if}
       {#if note}<p class="note">{note}</p>{/if}
+      {#if seen.turns}
+        <div class="turns" data-archive-turns>
+          <p>{t("archive.turns.line", { count: seen.turns.count })}</p>
+          <Checkbox
+            label={t("archive.turns.hide")}
+            bind:checked={hideTurns}
+            onchange={(checked: boolean) => (attempt.hideTurns = checked)}
+          />
+        </div>
+      {/if}
     {/if}
   </PreviewDialog>
 {/if}
 
 <style>
+  .turns {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
   .unread {
     display: flex;
     flex-wrap: wrap;

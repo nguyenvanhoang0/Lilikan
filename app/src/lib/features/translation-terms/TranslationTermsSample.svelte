@@ -73,7 +73,7 @@
       book: () => book,
       persist: () => undefined,
       read,
-      hasStory: () => true,
+      stories: () => SAMPLE_WORKSPACE.stories,
       enabled: state !== "off",
       wikiOff,
       readOnly: state === "read_only",

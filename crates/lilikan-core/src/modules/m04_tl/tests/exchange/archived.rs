@@ -235,6 +235,7 @@ fn volume_and_scene_operations_stay_separate() {
             volume_id: volume,
             context_id: Some(c.f.context),
             mode: Some(VolumeDeleteMode::Archive),
+            hide_turns: None,
         },
         SHELVED_AT,
     )
@@ -284,6 +285,7 @@ fn restoring_a_volume_in_a_restored_vault_leaves_scenes_in_the_story() {
         volume_id: volume,
         context_id: Some(c.f.context),
         mode: Some(VolumeDeleteMode::Archive),
+        hide_turns: None,
     };
     let hooks: &[&dyn VolumeLifecycleHook] = &[&TimelineVolumeLifecycle];
     lib_volume_delete_with_hooks(&c.f.vault, request, SHELVED_AT, hooks).unwrap();

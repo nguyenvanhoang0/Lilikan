@@ -153,6 +153,87 @@ fn a_source_follows_its_paragraph() {
     assert_eq!(case.count("doc_revisions"), revisions);
 }
 
+// Nghiệm thu P-G63 ca 7: nguồn trích đi theo đoạn bị tách, nối, cắt dán như tên đã nối.
+#[test]
+fn a_source_follows_a_split_joined_or_moved_paragraph() {
+    const SAID: &str = "Bà Tư kể lại chuyện cũ.";
+    let doc = |paragraphs: &[(&str, &str)]| {
+        let nodes: Vec<_> = paragraphs
+            .iter()
+            .map(|(id, text)| {
+                json!({"type": "paragraph", "attrs": {"id": id},
+                       "content": [{"type": "text", "text": text}]})
+            })
+            .collect();
+        json!({"type": "doc", "content": nodes})
+    };
+    let both = format!("{SAID} {LOST_FINGER}");
+    let full = [("p0", both.as_str()), ("p1", "Gió lên."), ("p2", "Hết.")];
+    let said = format!("{SAID} ");
+    let split = [
+        ("p0", said.as_str()),
+        ("new", LOST_FINGER),
+        ("p1", "Gió lên."),
+        ("p2", "Hết."),
+    ];
+    let mut case = Case::with(&["Mở.", "Gió lên.", "Hết."]);
+    case.save_tree(doc(&full));
+    let (sau, other) = (case.profile("Ông Sáu"), case.profile("Bà Tư"));
+    case.cite(whole(sau), nth("p0", &both, "mất ngón út", 0));
+    case.cite(whole(other), nth("p0", &both, "kể lại", 0));
+    let places = |case: &Case| [case.only(sau).0, case.only(other).0];
+
+    // Tách, hoàn tác, rồi tách lại.
+    for (saved, found) in [(&split[..], 2), (&full, 1), (&split, 2)] {
+        case.save_tree(doc(saved));
+        assert_eq!(places(&case), [Some(found), Some(1)]);
+        assert_eq!(case.only(sau).1, "mất ngón út");
+    }
+    // Nối đoạn đó lên một đoạn khác.
+    let joined = format!("{LOST_FINGER}Gió lên.");
+    case.save_tree(doc(&[("p0", &said), ("new", &joined), ("p2", "Hết.")]));
+    assert_eq!(places(&case), [Some(2), Some(1)]);
+    // Cắt cả đoạn dán xuống cuối, đoạn dán mang ID mới; lượt tự lưu chen vào giữa thì nguồn đổi chỗ rồi trở lại.
+    case.save_tree(doc(&[("p0", &said), ("p2", "Hết."), ("moved", &joined)]));
+    assert_eq!(places(&case), [Some(3), Some(1)]);
+    case.save_tree(doc(&[("p0", &said), ("p2", "Hết.")]));
+    assert_eq!(places(&case), [None, Some(1)]);
+    case.save_tree(doc(&[("pasted", &joined), ("p0", &said), ("p2", "Hết.")]));
+    assert_eq!(places(&case), [Some(1), Some(2)]);
+}
+
+// Nghiệm thu P-G63 ca 7, kề ca 8 của P-K20: đoạn có nguồn đã mất được dán đúng vào chỗ mà nguồn khác của cùng hồ
+// sơ đang giữ thì không thành hai nguồn một chỗ.
+#[test]
+fn a_pasted_source_does_not_land_on_another_of_the_same_profile() {
+    let mut case = Case::with(&[BODY, LOST_FINGER]);
+    let sau = case.profile("Ông Sáu");
+    let doc = |id: &str| {
+        json!({"type": "doc", "content": [
+            {"type": "paragraph", "attrs": {"id": "p0"}, "content": [{"type": "text", "text": BODY}]},
+            {"type": "paragraph", "attrs": {"id": id}, "content": [{"type": "text", "text": LOST_FINGER}]}]})
+    };
+    let first = case.cite(whole(sau), nth("p1", LOST_FINGER, "mất ngón út", 0));
+    case.save(&[BODY]);
+    assert_eq!(case.only(sau).0, None);
+    case.save_tree(doc("x"));
+    assert_eq!(case.only(sau).0, Some(2));
+    // Cắt lần nữa, rồi tác giả gắn nguồn mới ở bản chép khác của câu đó.
+    case.save(&[BODY]);
+    case.save(&[LOST_FINGER]);
+    let again = nth("p0", LOST_FINGER, "mất ngón út", 0);
+    let live: Vec<_> = case
+        .cited(sau)
+        .into_iter()
+        .filter(|text| text.place.is_some())
+        .map(|text| text.citation_id)
+        .collect();
+    assert_eq!(live, [first.citation_id]);
+    // Gắn lại đúng vùng ấy là nguồn đã có.
+    assert_eq!(case.cite(whole(sau), again).citation_id, first.citation_id);
+    assert_eq!(case.cited(sau).len(), 1);
+}
+
 impl Case {
     fn save_tree(&mut self, content: Value) {
         self.text.rev = self

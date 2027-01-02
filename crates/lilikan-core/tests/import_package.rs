@@ -617,6 +617,14 @@ fn revision_identity_conflict_leaves_the_item_and_imports_independent_items() {
         )
         .unwrap();
     let receipt = result.status.receipt.unwrap();
+    // Nghiệm thu P-G46: ca 7, trùng định danh có lý do riêng và gom về Chương chứa Doc.
+    assert_eq!(
+        receipt["leftover_items"],
+        json!([{
+            "kind": "chapter", "id": package.chapter, "title": "Chương đầu", "chapter_no": 1,
+            "story_title": null, "reason": "identity",
+        }])
+    );
     assert!(
         receipt["unresolved_items"]
             .as_array()
