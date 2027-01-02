@@ -1070,7 +1070,12 @@ impl From<rusqlite::Error> for AppError {
             SQLITE_CORRUPTION.set(Some(sqlite.extended_code));
         }
         let code = match error.sqlite_error_code() {
-            Some(ErrorCode::DatabaseBusy | ErrorCode::DatabaseLocked) => "db.busy",
+            // SQLITE_PROTOCOL: đua khóa WAL hết lượt thử của SQLite. Tệp không hỏng, thử lại là được (P-C55).
+            Some(
+                ErrorCode::DatabaseBusy
+                | ErrorCode::DatabaseLocked
+                | ErrorCode::FileLockingProtocolFailed,
+            ) => "db.busy",
             Some(ErrorCode::DiskFull) => "db.disk_full",
             Some(ErrorCode::PermissionDenied) => "io.permission",
             Some(ErrorCode::ReadOnly)
