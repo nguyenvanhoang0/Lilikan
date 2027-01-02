@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Hộp Gom Chương vào Quyển.
 - **Bản sửa của** Không có. Chủ dự án chốt 2/1 10:07, câu 61 ở [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). Thay chốt 23/12 của [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md) (luôn đứng sau Chương cuối). TL sửa 2/1 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1030.md).
 
-- **Làn** B · **Bước** Đợt 5 (trước beta) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** Đợt 5 (trước beta) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -71,6 +71,7 @@ Việc ngoài các ca trên.
 - **Đã xong:** `planGather` ở `renumber.ts` tính chỗ đứng: Chương kể trước Quyển vào đầu, kể sau vào cuối, xen giữa đứng yên; `gatherVolume` chọn sẵn Quyển làm ít Chương đổi số nhất, bằng nhau thì Quyển đứng sau. Hộp Gom tính lại Quyển chọn sẵn mỗi khi đổi dấu, tới khi tác giả tự chọn. Bỏ `lastPlace` vì không còn nơi dùng. Không đổi Rust: theo `write_round`, lõi đặt từng Chương trước mốc riêng của nó, không đòi các mốc liền nhau (ca lõi có sẵn `interleaved_group_equals_single_moves`, `random_groups_equal_single_moves_and_undo_to_the_start`).
 - **Câu mới ở bước xem trước:** «{Quyển}, không đổi thứ tự» (ca 1, 4) và «{Quyển}, theo thứ tự kể» (Chương vào từ hai phía). Vào đầu Quyển dùng câu có sẵn «{Quyển}, đầu Quyển».
 - **Kiểm:** 13 ca Node, 5 ca Playwright (ca 1 đến 6c, có ghi thật vào cầu mẫu rồi Hoàn tác). Trên mã cũ: 7 ca Node đỏ vì sai thứ tự hoặc sai Quyển, 4 ca Playwright đỏ vì câu nơi đến hoặc Quyển chọn sẵn; ca 2, 7 và ca bằng nhau là hồi quy. Ca 8 dựa vào các ca có sẵn của `live-gather.spec.js`, ca 9 vào `structure.spec.js`.
+- **Bộ kiểm:** đạt đủ; ba ca P-C13 về chỉ mục chỉ đọc đỏ khi chạy bằng root, xanh khi chạy bằng người dùng thường. Playwright chạy sáu tệp liên quan (228 ca), phần còn lại để CI.
 - **Đổi kỳ vọng:** ca «gathering every kind» của `live-gather.spec.js` đổi dữ liệu mẫu: Chương đã đăng nằm ở Quyển 3 để lượt gom vẫn làm nó đổi số.
 - **Số đo:** 3.000 Chương, 100 Quyển: tính Quyển chọn sẵn khoảng 70 ms mỗi lần đổi dấu, xem trước khoảng 2 ms (Node, máy đám mây).
 - **Chỗ lệch bản sao:** A21 chỉ vẽ «cuối Quyển»; các câu khác ghi ở nợ hình.
