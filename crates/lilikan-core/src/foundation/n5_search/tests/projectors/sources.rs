@@ -268,22 +268,6 @@ fn p_b87_source_parts_filter_before_limit() {
         })
         .collect();
     super::super::save_content(&workspace.editor(), doc, json!(paragraphs));
-    // Doc của Thư viện phải có chỗ đứng thì mới tính là bản thảo rời trong số đếm.
-    workspace
-        .vault()
-        .write(DbFile::Workspace, |tx| {
-            tx.execute(
-                "INSERT OR IGNORE INTO doc_placements (context_id, doc_id, scope_id, sort_key)
-                 VALUES (?1, ?2, ?3, 'a')",
-                [
-                    doc.context_id.to_bytes(),
-                    doc.doc_id.to_bytes(),
-                    workspace.library.to_bytes(),
-                ],
-            )?;
-            Ok(())
-        })
-        .unwrap();
     for _ in 0..10 {
         seed_note(&workspace, Uuid::new_v4(), "ông Sáu");
     }

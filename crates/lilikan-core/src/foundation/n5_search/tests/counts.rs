@@ -326,7 +326,7 @@ fn drops_postings_of_archived_chapters_while_their_docs_are_active() {
 }
 
 // Nghiệm thu P-C18: dàn ý, tư liệu chỉ hiện khi không lọc và không vào số đếm. Từ P-G25 ca 10b, bản dịch
-// là kết quả ở Chương của nó, kèm ngôn ngữ, và có vào số đếm.
+// là kết quả ở Chương của nó, kèm ngôn ngữ, và có vào số đếm. Từ P-U04, nháp chưa có vị trí cũng là bản thảo.
 #[test]
 fn counts_only_prose_in_chapter_roles() {
     let fixture = SearchFixture::new();
@@ -356,16 +356,16 @@ fn counts_only_prose_in_chapter_roles() {
     for hit in &filtered.hits {
         assert_eq!(hit.language_tag.is_some(), hit.source_id == translation.0);
     }
-    let expected = SearchCounts {
-        segments: 3,
+    let counts = |segments, drafts_matched| SearchCounts {
+        segments,
         chapters_matched: 2,
         chapters_in_scope: 2,
-        drafts_matched: 0,
+        drafts_matched,
     };
-    assert_eq!(filtered.counts, expected);
+    assert_eq!(filtered.counts, counts(3, 0));
     let unfiltered = fixture.all(10, None);
     assert_eq!(unfiltered.hits.len(), 6);
-    assert_eq!(unfiltered.counts, expected);
+    assert_eq!(unfiltered.counts, counts(4, 1));
 }
 
 // Nghiệm thu P-C18: hồi quy, mã cũ trả danh sách rỗng; số đếm mới cũng phải bằng 0.

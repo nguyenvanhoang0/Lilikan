@@ -241,7 +241,7 @@ fn resolve_doc(
         "SELECT d.title, v.title, ch.title, r.content_key,
                 CASE WHEN d.doc_kind = 'prose' AND cd.role_code IN ('main', 'part', 'translation')
                      THEN cd.chapter_id END,
-                (d.doc_kind = 'prose' AND p.doc_id IS NOT NULL AND cd.chapter_id IS NULL),
+                (d.doc_kind = 'prose' AND cd.chapter_id IS NULL),
                 CASE WHEN cd.role_code = 'main' THEN ch.title ELSE d.title END
          FROM docs d JOIN doc_heads h USING (doc_id)
          JOIN doc_version_tips t ON (t.context_id, t.doc_id, t.version_id) =

@@ -36,6 +36,7 @@ mod chapter_titles;
 mod common_words;
 mod counts;
 mod index_check;
+mod loose_drafts;
 mod lost_batches;
 mod projectors;
 mod rebuild_faults;
