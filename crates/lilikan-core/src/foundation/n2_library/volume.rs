@@ -72,6 +72,10 @@ pub struct LibVolumeDeleteReq {
     pub volume_id: VolumeId,
     pub context_id: Option<ContextId>,
     pub mode: Option<VolumeDeleteMode>,
+    /// Ẩn luôn các lượt mệnh đề vừa mất chỗ (P-E42). Bỏ trống thì theo thiết lập của Truyện.
+    /// Adapter chuyển cho điểm nối của Mệnh đề, N2 không đọc.
+    #[ts(optional)]
+    pub hide_turns: Option<bool>,
 }
 
 /// Quyển đã được xử lý và trạng thái Lưu trữ của lượt này.

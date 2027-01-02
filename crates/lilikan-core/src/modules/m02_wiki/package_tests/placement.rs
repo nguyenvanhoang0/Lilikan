@@ -75,6 +75,7 @@ fn delete(f: &Fixture, s: Uuid, volume_id: VolumeId, mode: VolumeDeleteMode) -> 
         volume_id,
         context_id: None,
         mode: Some(mode),
+        hide_turns: None,
     };
     lib_volume_delete_with_hooks(&f.vault, request, 4, HOOKS).unwrap();
     op_id

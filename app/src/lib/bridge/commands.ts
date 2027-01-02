@@ -100,6 +100,30 @@ import {
   tlTimelineList,
   tlViewGet,
   tlChapterScenesGet,
+  propAnswerAdd,
+  propAnswerRemove,
+  propChapterTurnsCount,
+  propOrphanHiddenSet,
+  propTurnUpdate,
+  propAnswerFinalSet,
+  propArchive,
+  propClose,
+  propClosingGet,
+  propClosingKeep,
+  propClosingRestore,
+  propClosingSuggest,
+  propCreate,
+  propGet,
+  propList,
+  propNoteSet,
+  propReopen,
+  propRestore,
+  propTableGet,
+  propTurnCreate,
+  propTurnHiddenSet,
+  propTurnList,
+  propTurnRemove,
+  propTurnRestore,
   tlNarrativeList,
   tlSceneCreate,
   tlSceneCreateFromText,
@@ -291,6 +315,30 @@ export interface WritingCommands {
   readonly tlTimelineList: typeof tlTimelineList;
   readonly tlViewGet: typeof tlViewGet;
   readonly tlChapterScenesGet: typeof tlChapterScenesGet;
+  readonly propAnswerAdd: typeof propAnswerAdd;
+  readonly propAnswerRemove: typeof propAnswerRemove;
+  readonly propChapterTurnsCount: typeof propChapterTurnsCount;
+  readonly propOrphanHiddenSet: typeof propOrphanHiddenSet;
+  readonly propTurnUpdate: typeof propTurnUpdate;
+  readonly propAnswerFinalSet: typeof propAnswerFinalSet;
+  readonly propArchive: typeof propArchive;
+  readonly propClose: typeof propClose;
+  readonly propClosingGet: typeof propClosingGet;
+  readonly propClosingKeep: typeof propClosingKeep;
+  readonly propClosingRestore: typeof propClosingRestore;
+  readonly propClosingSuggest: typeof propClosingSuggest;
+  readonly propCreate: typeof propCreate;
+  readonly propGet: typeof propGet;
+  readonly propList: typeof propList;
+  readonly propNoteSet: typeof propNoteSet;
+  readonly propReopen: typeof propReopen;
+  readonly propRestore: typeof propRestore;
+  readonly propTableGet: typeof propTableGet;
+  readonly propTurnCreate: typeof propTurnCreate;
+  readonly propTurnHiddenSet: typeof propTurnHiddenSet;
+  readonly propTurnList: typeof propTurnList;
+  readonly propTurnRemove: typeof propTurnRemove;
+  readonly propTurnRestore: typeof propTurnRestore;
   readonly tlNarrativeList: typeof tlNarrativeList;
   readonly tlSceneCreate: typeof tlSceneCreate;
   readonly tlSceneCreateFromText: typeof tlSceneCreateFromText;
@@ -477,6 +525,30 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   tlTimelineList,
   tlViewGet,
   tlChapterScenesGet,
+  propAnswerAdd,
+  propAnswerRemove,
+  propChapterTurnsCount,
+  propOrphanHiddenSet,
+  propTurnUpdate,
+  propAnswerFinalSet,
+  propArchive,
+  propClose,
+  propClosingGet,
+  propClosingKeep,
+  propClosingRestore,
+  propClosingSuggest,
+  propCreate,
+  propGet,
+  propList,
+  propNoteSet,
+  propReopen,
+  propRestore,
+  propTableGet,
+  propTurnCreate,
+  propTurnHiddenSet,
+  propTurnList,
+  propTurnRemove,
+  propTurnRestore,
   tlNarrativeList,
   tlSceneCreate,
   tlSceneCreateFromText,

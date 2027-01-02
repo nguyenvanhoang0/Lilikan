@@ -143,6 +143,7 @@ impl Case {
             object_id,
             op_id: OpId::new(),
             undo_of_op_id: None,
+            hide_turns: None,
         };
         vault_archive(&self.editor.vault, &self.editor, req, 10, &[], &[]).unwrap();
     }
@@ -163,6 +164,7 @@ impl Case {
             volume_id,
             context_id: None,
             mode: Some(VolumeDeleteMode::Archive),
+            hide_turns: None,
         };
         lib_volume_delete(&self.editor.vault, req, 10).unwrap();
     }

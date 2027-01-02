@@ -1019,8 +1019,21 @@
   let focusedId = $state<string | null>(null);
   const seen = (id: string | null | undefined) =>
     id && panes.get(id)?.isShown() ? id : undefined;
+  // Mở một màn thì mọi khung bị ẩn: vẫn là khung vừa dùng, không lùi về bản chính (phiếu P-E42).
+  const stillOpen = (id: string | null | undefined) =>
+    frames.some((frame) => frame.id === id && !panes.get(frame.id)?.isShown())
+      ? (id ?? undefined)
+      : undefined;
+  const noneShown = $derived(
+    frames.every(({ id }) => !panes.get(id)?.isShown()),
+  );
   const nearId = $derived(
-    seen(focusedId) ?? seen(current.editFrameId) ?? mainFrame?.id,
+    seen(focusedId) ??
+      seen(current.editFrameId) ??
+      (noneShown
+        ? (stillOpen(focusedId) ?? stillOpen(current.editFrameId))
+        : undefined) ??
+      mainFrame?.id,
   );
   // Không còn khung nào thì về Doc của địa chỉ.
   const near = $derived.by(() => {

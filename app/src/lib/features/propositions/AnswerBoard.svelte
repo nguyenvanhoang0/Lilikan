@@ -38,6 +38,8 @@
     person: number;
     onpickcolumn: (key: string) => void;
     onopenhistory: () => void;
+    // Có thì cột gắn cả Chương của Chương đã chia cảnh hiện nút «Chọn cảnh…».
+    onplace?: (turnId: string) => void;
   }
 
   let {
@@ -51,6 +53,7 @@
     person = $bindable(),
     onpickcolumn,
     onopenhistory,
+    onplace,
   }: Props = $props();
 
   // Rê chưa tới ngưỡng này thì vẫn là bấm, không phải kéo.
@@ -73,6 +76,25 @@
     basis: null,
     shown: "unknown",
   };
+
+  // Mở mệnh đề, thêm hay tắt lượt xong thì cột đang xem phải nằm giữa hai cột đứng yên (HD-197).
+  $effect(() => {
+    void columns.length;
+    const key = currentKey;
+    const box = frame;
+    if (!box || key === null) return;
+    const head = box
+      .querySelector(`[data-column="${CSS.escape(key)}"]`)
+      ?.closest("th");
+    const name = box.querySelector("thead .name");
+    const now = box.querySelector("thead .now");
+    if (!head || !name || !now) return;
+    const at = head.getBoundingClientRect();
+    const left = name.getBoundingClientRect().right;
+    const right = now.getBoundingClientRect().left;
+    if (at.left < left) box.scrollLeft -= left - at.left;
+    else if (at.right > right) box.scrollLeft += at.right - right;
+  });
 
   function nowCell(index: number): Cell | undefined {
     return current ? current.step?.cells[index] : START;
@@ -241,6 +263,17 @@
                   ? (numbers.get(column.key) ?? 0) + 1
                   : name(column)}
               </button>
+              {#if onplace && column.turn && column.scene?.whole}
+                {@const turnId = column.turn.turn_id}
+                <button
+                  type="button"
+                  class="place"
+                  data-pick-scene
+                  onclick={() => onplace(turnId)}
+                >
+                  {t("propositions.place.pick_scene")}
+                </button>
+              {/if}
               {#if column.state !== "ready"}
                 <small class:hidden={compact}>
                   {t(`propositions.board.${column.state}`)}
@@ -253,10 +286,16 @@
     </thead>
     <tbody>
       {#each proposition.table.people as id, index (id)}
+        <!-- Bàn phím mở lịch sử bằng nút ở tên người; bấm chuột thì cả hàng đều được (HD-198). -->
         <tr
           class:selected={index === person}
           class:marked={index === marked?.person}
           data-person={id}
+          onclick={(event) => {
+            if (afterDrag(event)) return;
+            person = index;
+            onopenhistory();
+          }}
         >
           <th class="name" scope="row">
             <button
@@ -264,11 +303,6 @@
               data-person-button={index}
               tabindex={index === person ? 0 : -1}
               onfocus={() => (person = index)}
-              onclick={(event) => {
-                if (afterDrag(event)) return;
-                person = index;
-                onopenhistory();
-              }}
               onkeydown={(event) => onRowKeydown(event, index)}
             >
               <b>{personName(board, id)}</b>
@@ -388,6 +422,18 @@
   .now {
     min-inline-size: calc(var(--space-7) * 4);
     text-align: start;
+  }
+
+  td.now,
+  th.now {
+    position: sticky;
+    inset-inline-end: 0;
+    border-inline-start: var(--border-width) solid var(--color-line);
+  }
+
+  .turn .place {
+    min-block-size: var(--space-5);
+    color: var(--color-accent);
   }
 
   .compact .turn {

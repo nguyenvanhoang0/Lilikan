@@ -108,6 +108,7 @@ fn delete_req(story_id: StoryId, volume_id: VolumeId) -> LibVolumeDeleteReq {
         volume_id,
         context_id: None,
         mode: None,
+        hide_turns: None,
     }
 }
 

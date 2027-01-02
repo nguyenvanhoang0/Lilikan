@@ -36,6 +36,10 @@ pub struct VaultArchiveReq {
     pub op_id: OpId,
     pub object_id: Uuid,
     pub undo_of_op_id: Option<OpId>,
+    /// Ẩn luôn các lượt mệnh đề vừa mất chỗ (P-E42). Bỏ trống thì theo thiết lập của Truyện.
+    /// Adapter chuyển cho điểm nối của Mệnh đề, N2 không đọc.
+    #[ts(optional)]
+    pub hide_turns: Option<bool>,
 }
 /// Lượt Lưu trữ đã ghi bền.
 #[derive(Debug, Serialize, Deserialize, TS)]
