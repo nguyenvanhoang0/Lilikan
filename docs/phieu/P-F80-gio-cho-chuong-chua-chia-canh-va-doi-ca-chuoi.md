@@ -28,7 +28,7 @@ Truyện đăng kỳ, mỗi Chương một mạch, không chia cảnh. Ở Timel
 |---|---|---|
 | 1 | «Gắn thời gian…» ở Chương chưa chia cảnh, bằng chuột và chỉ bằng bàn phím | lưu thì có một cảnh ôm cả Chương, mang tên Chương, kèm giờ vừa ghi; Hoàn tác **một** lần thì không còn cảnh lẫn giờ |
 | 2 | Hủy hộp; ghi lỗi | không có cảnh nào được tạo |
-| 3 | Chương trống; Chương đã có cảnh | mục đó mờ kèm lý do; Chương đã có cảnh thì không có mục này, giờ ghi ở cảnh |
+| 3 | Chương trống; Chương đã có cảnh | mục đó mờ kèm lý do; Chương đã có cảnh thì không có mục này, giờ ghi ở cảnh. Cảnh kéo sang từ Chương trước cũng là đã có cảnh ([P-K46](P-K46-canh-keo-sang-chuong-sau.md)) |
 | 4 | Viết thêm vào cuối Chương sau khi gắn | theo luật neo cảnh sẵn có |
 | 5 | Đổi giờ đầu của cảnh mà các cảnh kể sau đã có giờ | hộp có ô **không chọn sẵn** «Dời cả 12 cảnh sau thêm 2 ngày»; số cảnh, khoảng dời đúng theo giờ vừa gõ |
 | 6 | Trong các cảnh sau có cảnh sớm hơn cảnh đang sửa (hồi tưởng), cảnh chưa có giờ, cảnh ghi theo lịch khác | để nguyên hai loại đầu; loại thứ ba dời đúng khoảng thật |

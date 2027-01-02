@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 14:50 (UTC+07:00)
 - **Ảnh hưởng đến** Timeline, Lưu trữ.
-- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 14:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1414-luu-tru-xoa.md), MD-273; lỗi lõi do người làm và người duyệt [#1557](https://github.com/nguyenvanhoang0/Lilikan/pull/1557) (P-F27) tìm ra và chạy lại trên kho thật. TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/2112-timeline.md), HD-398, HD-399. TL sửa 1/1 theo mô phỏng [#1730](https://github.com/nguyenvanhoang0/Lilikan/pull/1730). TL sửa 1/1 theo mô phỏng [#1741](https://github.com/nguyenvanhoang0/Lilikan/pull/1741). TL sửa 1/1 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1330.md). [đối chiếu giao diện 2/1 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/0310-timeline.md), HD-523, HD-524.
+- **Bản sửa của** Không có. [đối chiếu mục đích 31/12 14:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1414-luu-tru-xoa.md), MD-273; lỗi lõi do người làm và người duyệt [#1557](https://github.com/nguyenvanhoang0/Lilikan/pull/1557) (P-F27) tìm ra và chạy lại trên kho thật. TL sửa 31/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1530.md). TL sửa 31/12 theo [đối chiếu giao diện 31/12 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/2112-timeline.md), HD-398, HD-399. TL sửa 1/1 theo mô phỏng [#1730](https://github.com/nguyenvanhoang0/Lilikan/pull/1730). TL sửa 1/1 theo mô phỏng [#1741](https://github.com/nguyenvanhoang0/Lilikan/pull/1741). TL sửa 1/1 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1330.md). [đối chiếu giao diện 2/1 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/0310-timeline.md), HD-523, HD-524. [đối chiếu mục đích 2/1 5:26](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0526-timeline.md), MD-401.
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng, UI/UX · **Mô phỏng** #1741 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-F27](P-F27-xep-canh-du-kien-va-gan-arc.md) đã gộp #1557); **Mở khóa** —
@@ -53,6 +53,7 @@ Tạo «Biên nien Bến Gió» ở Thư viện, ghi năm sự kiện, xóa mộ
 | 11 | Tạo Timeline xong (HD-399) | con trỏ vào tên Timeline mới |
 | 12 | Kho đang bị chương trình khác giữ: Timeline và danh sách chỉ có «Thử lại» (HD-523) | có «Mở lại kho», dùng khối lỗi của Kệ Truyện |
 | 13 | Danh sách đọc lại bị lỗi: thẻ báo chạm tiêu đề, đẩy cả danh sách xuống 92 px (HD-524) | một hàng ở đúng chỗ của dải «chỉ đọc», cùng khoảng cách |
+| 14 | Kho chưa có Truyện, bấm «+ Timeline» để lập dàn ý: hộp chọn sẵn «Độc lập», ghi 30 cảnh xong mới biết không đưa vào Truyện được (MD-401) | hộp có dòng «Lập dàn ý cho một Truyện? Tạo Truyện trước», kèm nút tạo Truyện rồi mở Timeline của nó; Timeline độc lập vẫn tạo được |
 
 ## Phạm vi sửa
 
@@ -72,7 +73,7 @@ Tạo «Biên nien Bến Gió» ở Thư viện, ghi năm sự kiện, xóa mộ
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05, MHT-06; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
-- **Ngoài miền:** xóa vĩnh viễn; chép Timeline sang Truyện.
+- **Ngoài miền:** xóa vĩnh viễn; chép Timeline sang Truyện (câu 63 ở Kế hoạch đợt 5 và 6).
 
 ## Tiến độ
 
