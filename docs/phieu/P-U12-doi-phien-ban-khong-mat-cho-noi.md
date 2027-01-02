@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/foundation/n4_versions/create.rs` | dòng 47–174 | 47–174 | 462 |
 | 3 | `crates/lilikan-core/src/foundation/n4_versions/create_undo.rs` | dòng 59–106 | 59–106 | 133 |
 | 4 | `crates/lilikan-core/src/foundation/n4_versions/create_undo.rs` | dòng 170–245 | 170–245 | 348 |
-| 5 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 422–591 | 422–591 | 520 |
+| 5 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 422–591 | 422–591 | 522 |
 | 6 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 116–232 | 116–232 | 353 |
 | 7 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 511–581 | 511–581 | 295 |
 | 8 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/rebind.rs` | dòng 1–108 | 1–108 | 447 |
