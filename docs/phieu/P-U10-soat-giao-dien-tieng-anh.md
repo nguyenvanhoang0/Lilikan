@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**2 mục · khoảng 900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U10`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+**2 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U10`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/thuat-ngu-tieng-anh.md` | dòng 1–49 | 1–49 | 614 |
+| 1 | `docs/quy-trinh/thuat-ngu-tieng-anh.md` | dòng 1–83 | 1–83 | 1.010 |
 | 2 | `app/src/lib/i18n/translate.ts` | dòng 1–57 | 1–57 | 319 |
 
 ## Mục tiêu

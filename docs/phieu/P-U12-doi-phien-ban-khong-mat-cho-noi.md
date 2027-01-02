@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-02 10:34 (UTC+07:00)
 - **Ảnh hưởng đến** Phiên bản, tên Wiki trong bài, cảnh, Soạn thảo.
-- **Bản sửa của** Không có. [đối chiếu mục đích 2/1 10:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/1021-phien-ban.md), MD-420, MD-421, MD-423. TL sửa 2/1 theo mô phỏng [#1985](https://github.com/nguyenvanhoang0/Lilikan/pull/1985).
+- **Bản sửa của** Không có. [đối chiếu mục đích 2/1 10:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/1021-phien-ban.md), MD-420, MD-421, MD-423. TL sửa 2/1 theo mô phỏng [#1985](https://github.com/nguyenvanhoang0/Lilikan/pull/1985). TL sửa 2/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1130.md).
 
 - **Làn** A · **Bước** Đợt 5 (trước beta) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N4), UI/UX · **Mô phỏng** #1985 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -42,6 +42,9 @@ Ghim v1 làm bản chính, đang viết v2, sang Tìm kiếm rồi Esc: về đ�
 | # | Tình huống | Ngắt | Được |
 |---|---|---|---|
 | 1 | Ca đầu ở Mục tiêu, bằng «Viết bản này» | giữa lượt ghi | như Mục tiêu; không còn việc «Cần gắn lại» của các chỗ đó |
+| 1b | v1 có «Ông Sáu chống sào.». Ở v2: lượt lưu đầu thêm «Đêm ấy» vào trước, lượt sau đổi «Ông Sáu» thành «ông già». Về v1 | — | về đúng «Ông Sáu» ở đầu đoạn của v1 |
+| 1c | Một đoạn v1 có ba chữ «Ông Sáu»; v2 xáo thứ tự câu rồi bỏ hai chữ. Về v1 | — | đúng chữ thứ mấy như trước khi rời v1 |
+| 1d | Ở v2 tác giả tự gắn lại chỗ đã mất sang chữ khác, rồi về v1 | — | v1 theo chỗ của v1; sang lại v2 thì theo chỗ tác giả tự gắn |
 | 2 | Như ca 1, bằng «Viết bản mới từ đây…»; rồi Hoàn tác lượt tạo | — | như ca 1; Hoàn tác về đúng v2 cùng chỗ nối của v2. Nay `ver_create_undo` trả `SameContent` nên không dò lại: chữ khác thì phải dò |
 | 3 | v1 → v2 → v1 → v2 | — | Bất biến 2 |
 | 4 | Tác giả đã tự gắn lại, hoặc đã từ chối một tên, khi ở v2 | — | giữ quyết định của tác giả, không ghi đè; như P-G03 |
@@ -61,7 +64,8 @@ Ghim v1 làm bản chính, đang viết v2, sang Tìm kiếm rồi Esc: về đ�
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4). Hai commit: lõi (ca 1 đến 7), rồi màn (ca 8 đến 11).
 - `ver_set_working`, `ver_create`, `ver_create_undo` gọi cùng đường dò chỗ gắn mà `Editor::with_restore` đang dùng. Không viết phép dò thứ hai.
-- **Bản vừa rời phải truyền vào:** `anchor::scan_saved_doc` nay tự đọc `parent_revision_id`, tức bản lưu trước của chính v1, nên gọi thẳng thì tên vẫn không về. Thêm tham số `previous_revision_id` (lượt lưu thường để trống), hoặc `RestoreWrite::ContentChanged { from, to }`.
+- **Lấy chỗ từ chính bản sắp tới trước:** mỗi lần gắn ở `anchor_revisions` ghi rõ bản lưu. Khi đổi phiên bản, với mỗi chỗ nối tìm **lần gắn cuối còn chỗ** ở bản lưu thuộc phiên bản sắp tới, dò từ đó tới bản văn đang mở; không có thì mới theo luật của P-G03. Chỉ so với bản vừa rời là chưa đủ: `brings_back` tìm ở vị trí **lúc mất**, mà viết lại nhiều lượt thì vị trí đó đã khác v1 (ca 1b). Đây là thêm nguồn cho cùng phép dò, không phải phép dò thứ hai.
+- **Bản vừa rời vẫn phải truyền vào:** `anchor::scan_saved_doc` nay tự đọc `parent_revision_id`, tức bản lưu trước của chính v1, nên gọi thẳng thì tên vẫn không về. Thêm tham số `previous_revision_id` (lượt lưu thường để trống), hoặc `RestoreWrite::ContentChanged { from, to }`.
 - Thêm hàm nhận `&Editor` cho hai lệnh, giữ hàm `&Vault` cũ cho bộ thử; ở `src-tauri/src/version.rs` gọi bằng `session.editor` và bỏ `session.edit_grant` như `ver_restore`, giữ thứ tự khóa `session` trước `editor`. Điểm nối có sẵn ở `Editor::registered_anchor_hooks()`.
 - Ca 8: một trạng thái «việc cấp tài liệu vừa làm» ở Soạn thảo, [P-F84](P-F84-chia-chuong-tai-con-tro.md) ca 9b dùng chung.
 - Ca 9: cả nút lùi của chuột, bàn phím (`hashchange`); dùng lại nhánh `fromPoint` của nút «Mở v2».
