@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, bậc, kỹ năng, Cần xử lý; hộp cất Chương ở [P-E44](P-E44-noi-wiki-x-timeline.md).
-- **Bản sửa của** Không có. Phần 2 của [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md), tách 1/1 theo mô phỏng [#1738](https://github.com/nguyenvanhoang0/Lilikan/pull/1738): phần này cần hàm đọc của [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md), phần kia thì không. TL sửa 1/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0430.md). TL sửa 31/12 theo mô phỏng [#1800](https://github.com/nguyenvanhoang0/Lilikan/pull/1800). TL sửa 31/12 theo mô phỏng [#1809](https://github.com/nguyenvanhoang0/Lilikan/pull/1809). Ca 9 từ Bàn giao [#1786](https://github.com/nguyenvanhoang0/Lilikan/pull/1786) (P-G13). TL sửa 1/1 theo câu hỏi ở [#1786](https://github.com/nguyenvanhoang0/Lilikan/pull/1786) (P-G13). TL thêm ca 9d ngày 1/1 theo [đối chiếu mục đích 1/1 21:31](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/2131-can-xu-ly.md), MD-383. TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2230.md). Ca 9d chuyển sang [P-K32](P-K32-bo-qua-nho-dung-can-cu.md). TL sửa 2/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2330.md). TL sửa 2/1 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0530.md).
+- **Bản sửa của** Không có. Phần 2 của [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md), tách 1/1 theo mô phỏng [#1738](https://github.com/nguyenvanhoang0/Lilikan/pull/1738): phần này cần hàm đọc của [P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md), phần kia thì không. TL sửa 1/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0430.md). TL sửa 31/12 theo mô phỏng [#1800](https://github.com/nguyenvanhoang0/Lilikan/pull/1800). TL sửa 31/12 theo mô phỏng [#1809](https://github.com/nguyenvanhoang0/Lilikan/pull/1809). Ca 9 từ Bàn giao [#1786](https://github.com/nguyenvanhoang0/Lilikan/pull/1786) (P-G13). TL sửa 1/1 theo câu hỏi ở [#1786](https://github.com/nguyenvanhoang0/Lilikan/pull/1786) (P-G13). TL thêm ca 9d ngày 1/1 theo [đối chiếu mục đích 1/1 21:31](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/2131-can-xu-ly.md), MD-383. TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2230.md). Ca 9d chuyển sang [P-K32](P-K32-bo-qua-nho-dung-can-cu.md). TL sửa 2/1 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2330.md). TL sửa 2/1 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0530.md). TL sửa 2/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0730.md). [đối chiếu mục đích 2/1 8:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0816-du-kien-theo-moc.md), MD-412.
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1809 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-K45](P-K45-quan-he-hieu-moc-canh.md) ([P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md) đã gộp #1786) ([P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md) đã gộp #1821); **Mở khóa** [P-E44](P-E44-noi-wiki-x-timeline.md)
@@ -41,9 +41,11 @@ Hạnh lên bậc 3 ở Chương 5. Cất Chương 5: nay mọi Chương sau đ�
 | 2 | Mốc «chỉ trong Chương này» ở Chương bị cất | — | bỏ qua khi đọc, không mở việc |
 | 3 | Chuyển mốc của Chương 5 sang Chương 6 | giữa lượt ghi | hoặc xong hết, hoặc không có gì; trả số mốc đã chuyển; Hoàn tác trả đủ |
 | 3b | Bậc, kỹ năng ghi từ một **cảnh** của Chương 5 | — | tính là Chương kế và cũng chuyển; có trong cả hai số đếm |
+| 3c | Ca 3b, ca 4d khi Timeline **tắt** | — | app không biết cảnh thuộc Chương nào: mốc ở cảnh không chuyển; lệnh đếm trả cờ `scene_marks_unknown` để hộp ghi «chưa tính mốc ghi từ cảnh» |
 | 4 | «Cha Hạnh giữ Lá thư từ Chương 12», cất Chương 12 và chuyển mốc sang 13 | — | giữ từ Chương 13, không có việc «mất biên» |
 | 4b | Cha Hạnh giữ **hết** Chương 12, Ông Sáu giữ từ Chương 13; cất Chương 12; chuyển mốc | — | lần giữ của Cha Hạnh thành hết Chương **11**; Chương 13 chỉ có Ông Sáu |
 | 4c | Khoảng chỉ nằm trọn trong Chương bị cất | — | không phủ đâu cả, tính vào số «ở lại», không chuyển |
+| 4d | Quan hệ có biên ở một **cảnh** của Chương bị cất («Kinh thành từ cảnh hai Chương 9») | — | đọc, đếm và chuyển như ca 4 |
 | 5 | Chương 6 đã có mốc bậc 4 của chính Hạnh, chuyển mốc bậc 3 từ Chương 5 sang | — | giữ bậc 4 ở Chương 6; mốc bậc 3 ở lại chỗ cũ và tính vào số «ở lại» |
 | 5d | Kỹ năng đã học ở Chương 6, chuyển mốc học từ Chương 5 sang | — | như ca 5: mốc cũ ở lại, tính vào «ở lại» |
 | 5e | Cất Chương đầu Truyện có biên cuối ở đó; cất Chương cuối có bậc, kỹ năng hay biên đầu ở đó | — | không còn Chương để dời tới: tính vào «ở lại», không tự đổi thành «không rõ» |
@@ -52,14 +54,15 @@ Hạnh lên bậc 3 ở Chương 5. Cất Chương 5: nay mọi Chương sau đ�
 | 5c | Kỹ năng học ở Chương 5, mất ở Chương 6; cất Chương 5 | — | từ Chương 6 là đã mất |
 | 6 | Hỏi số mốc đang trỏ một Chương | — | hai số như [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md): chuyển được, và ở lại |
 | 7 | Gửi lại cùng `op_id`; hoàn tác sau khi mốc đã đổi tiếp; `wiki.rel` tắt; kho chỉ đọc | — | kết quả cũ; `conflict.state`; `module.off`; `vault.read_only` |
-| 9 | Việc «mất khoảng quan hệ» của P-G13 và việc mới của phiếu này ở Cần xử lý | — | nêu Chương và lý do như việc của dữ kiện: M3 có `ReviewItemPlaces`, nối ở `src-tauri/src/library.rs` |
+| 9 | Việc «mất khoảng quan hệ» của P-G13 và việc mới của phiếu này ở Cần xử lý | — | nêu Chương, lý do, và **tên loại kèm đầu kia** ở `record_label` («Ông Sáu đang giữ»; HD-541) như việc của dữ kiện: M3 có `ReviewItemPlaces`, nối ở `src-tauri/src/library.rs` |
 | 9b | Việc «mất khoảng» do app tự đóng vì cất Chương; lấy lại Chương đó | — | mở lại nếu khoảng vẫn hở; việc tác giả tự đóng thì để yên |
 | 9b2 | Hạnh 1–8, Sáu từ 9; dời 9 ra trước 14 (có việc), cất Chương 8; rồi thêm một quan hệ không liên quan, hoặc dời 9 ra trước 16; lấy lại Chương 8 | — | việc vẫn mở hoặc mở lại, vì khoảng vẫn hở (duyệt #1786) |
 | 9c | Hạnh giữ từ Chương 1 đến 8; cất Chương 8; thêm Sáu từ 3 đến 5 | — | khoảng của Hạnh vẫn được xét, không coi là mất cả khoảng vì một biên ở Lưu trữ |
+| 9d | Timeline tắt, ghi Bến Gió còn tiếp rồi Kinh thành từ một cảnh Chương 9 ([P-K45](P-K45-quan-he-hieu-moc-canh.md) ca 3b); bật Timeline | — | quan hệ có biên ở cảnh được xét lại một lượt ngay khi bật; mở một việc lý do `conflict` của P-G13; sửa xong thì việc tự đóng |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m03_rel/` (`ranks/`, `skills/`, `direct/`) và bộ thử; `commands/` của `m03_rel`; `crates/lilikan-core/src/foundation/n2_library/review.rs` (việc của bậc, kỹ năng: thêm loại đối tượng cạnh quan hệ); `src-tauri/src/relation.rs`, `library.rs`, `module_hooks.rs`, `main.rs`, `tests/relation.rs`; `docs/phat-trien/sqlite/danh_muc_ma.toml` (một loại sự kiện, và một loại việc nếu loại của P-G13 không dùng chung được), `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (ba lệnh), phiếu cho phép; `app/src/lib/features/review-queue/` (`kinds.ts`, câu dịch); tệp sinh. Không migration.
+`crates/lilikan-core/src/modules/m03_rel/` (`ranks/`, `skills/`, `direct/`) và bộ thử; `commands/` của `m03_rel`; `crates/lilikan-core/src/foundation/n2_library/review.rs` (việc của bậc, kỹ năng: thêm loại đối tượng cạnh quan hệ); `src-tauri/src/relation.rs`, `library.rs`, `module_hooks.rs`, `main.rs`, `tests/relation.rs`; `crates/lilikan-core/src/foundation/n6_framework/configuration/` (gọi lượt xét khi Timeline từ tắt sang bật, cùng chỗ [P-G39](P-G39-thieu-gio-chi-tinh-tu-luc-bat.md) đặt mốc); `docs/phat-trien/sqlite/danh_muc_ma.toml` (một loại sự kiện, và một loại việc nếu loại của P-G13 không dùng chung được), `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (ba lệnh), phiếu cho phép; `app/src/lib/features/review-queue/` (`kinds.ts`, câu dịch); tệp sinh. Không migration.
 
 ## Hợp đồng
 
@@ -77,7 +80,7 @@ Hạnh lên bậc 3 ở Chương 5. Cất Chương 5: nay mọi Chương sau đ�
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05, MHT-06; 3.000 Chương, 5.000 mốc.
-- **Ngoài miền:** hộp cất Chương (P-E44); mốc trỏ cảnh của quan hệ.
+- **Ngoài miền:** hộp cất Chương (P-E44).
 
 ## Tiến độ
 

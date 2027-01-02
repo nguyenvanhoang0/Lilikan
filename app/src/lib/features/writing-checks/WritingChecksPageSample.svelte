@@ -92,13 +92,15 @@
   });
 
   function goTo(key: string): void {
-    if (marker?.active?.key === key) {
-      marker.clear();
+    const again = marker?.active?.key === key;
+    if (again && marker?.active?.total !== 0) {
+      marker?.clear();
       return;
     }
     flushSync(() => watch?.flush());
     const ranges = report && rangesOf(report, key);
     if (ranges) marker?.start(key, ranges);
+    else if (again) marker?.clear();
   }
 </script>
 

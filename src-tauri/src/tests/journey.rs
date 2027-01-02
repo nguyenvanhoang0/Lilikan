@@ -11,6 +11,7 @@ use lilikan_core::{foundation::n1_vault::storage::DbFile, modules::m08_journey::
 use serde_json::json;
 use uuid::Uuid;
 
+mod goal_steps;
 mod open_session;
 
 // Nghiệm thu P-B44: mọi lệnh đi qua cổng phiên kho, giữ nguyên lỗi khi chưa mở.

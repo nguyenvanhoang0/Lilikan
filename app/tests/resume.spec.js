@@ -993,6 +993,36 @@ test.describe("the real studio and library", () => {
     await expect(bar(page)).toContainText("0 / 500 tiếng");
   });
 
+  // Nghiệm thu P-F51 ca 4, 8b: mục tiêu tuần đã ghim lên thanh; thanh hỏi `jour.goal` ở Thư viện như lõi.
+  test("a pinned weekly goal shows this week's count, asked at the library", async ({
+    page,
+  }) => {
+    await newStory(page);
+    await newChapter(page, "Bến đợi", "Nước lên chậm.");
+    await toggle(page, "Mục tiêu hôm nay");
+    await patchState(page, {
+      goals: [
+        {
+          goal_id: "week",
+          scope: "all",
+          target: 3000,
+          measure: "words",
+          period: "week",
+          state: "active",
+          waiting: null,
+          pinned: true,
+          created_utc_ms: 0,
+        },
+      ],
+    });
+    await reopen(page);
+    await expect(bar(page)).toContainText("0 / 3.000 tiếng tuần này");
+    const asked = (await ipcOf(page).calls()).filter(
+      ({ command }) => command === "cfgScopeGet",
+    );
+    expect(asked.map(({ req }) => req.target.kind)).toContain("library");
+  });
+
   test("lost replies end in the error, not in an endless saving state", async ({
     page,
   }) => {
