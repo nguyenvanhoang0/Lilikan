@@ -424,8 +424,8 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-414 | 🟡 | Phiên bản và so sánh | Nhãn tab cắt mất số bản: «… 1 ↔ v2», «… 18:07» | đã sửa 02/01 (P-F46); tab So sánh mở từ khung bản cũ còn tràn: HD-529 |
 | HD-415 | 🟡 | Phiên bản và so sánh | Tương phản cao: đoạn không đổi cũng có vạch như đoạn đã sửa; nên vào P-F42 | mở |
 | HD-416 | 🟠 | Hành trình viết và Mục tiêu | Quyển chưa đặt tên là một dòng trắng ở ô Phạm vi; Quyển có tên thì thiếu số; nên vào P-F49 | TL nhận: P-F49 |
-| HD-417 | 🟠 | Hành trình viết và Mục tiêu | Hộp Mục tiêu viết: gõ 1000 nối vào số có sẵn thành 8.001.000 rồi lưu luôn; P-F42 hàng 6b chỉ kể hộp đổi tên | mở |
-| HD-418 | 🟠 | Hành trình viết và Mục tiêu | ⋯ của Chương và Bảng lệnh không có «Mục tiêu viết» (A26, A27); chưa phiếu nào nhận đủ, nên vào P-F51 | mở |
+| HD-417 | 🟠 | Hành trình viết và Mục tiêu | Hộp Mục tiêu viết: gõ 1000 nối vào số có sẵn thành 8.001.000 rồi lưu luôn; P-F42 hàng 6b chỉ kể hộp đổi tên | đã sửa 02/01 (P-F51) |
+| HD-418 | 🟠 | Hành trình viết và Mục tiêu | ⋯ của Chương và Bảng lệnh không có «Mục tiêu viết» (A26, A27); chưa phiếu nào nhận đủ, nên vào P-F51 | đã sửa 02/01 (P-F51); mở nhầm Truyện: HD-548 |
 | HD-419 | 🟡 | Hành trình viết và Mục tiêu | Đọc mục tiêu lỗi: ở Cột mốc, Sản lượng, phạm vi khác thì nút «Mục tiêu viết…» mờ, không lý do, không Thử lại; nên vào P-F51 | mở |
 | HD-420 | 🟡 | Hành trình viết và Mục tiêu | Sang năm mới, giờ phiên của tháng 12 thêm năm nên xuống hai dòng; nút Kỳ ghi năm ở một đầu; nên vào P-F49 ca 17 | TL nhận: P-F49 |
 | HD-421 | 🟡 | Hành trình viết và Mục tiêu | Trong tab, nút Mục tiêu chiếm riêng một hàng: hàng mục cách mép 68 px, A26 vẽ 14 px; nên vào P-F51 | mở |
@@ -551,7 +551,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-541 | 🟠 | Cần xử lý | Việc của quan hệ chỉ ghi «Dời mốc ảnh hưởng đến quan hệ» và tên hồ sơ: nhiều dòng giống hệt, không biết quan hệ nào; nên vào P-G77 ca 9 và P-F67 | TL nhận: P-F67 (hàng 23), P-G77 (ca 9) |
 | HD-542 | 🟡 | Cần xử lý | Đang lọc theo nguồn mà lúc tải, lúc đọc lỗi ô lọc ghi «Nguồn: Chưa chọn», các nút nhảy ngang 28 px; nên vào P-F67 | TL nhận: P-F67 (hàng 24) |
 | HD-543 | 🟠 | Lưu trữ | Bấm đúp «Khôi phục» lấy lại luôn mục ngay dưới, có khi cả một Quyển không có Hoàn tác; giữ Enter một giây lấy lại 16 mục; PR #1875 chưa có, nên vào P-F65 | TL nhận: P-F65 (ca 3b) |
-| HD-544 | 🟠 | Nhập gói, Xuất Markdown | Chọn nhầm gói trong danh sách của thư mục: khung xem trước chỉ có «Hủy», rời hẳn màn, phải chọn lại thư mục từ đầu; nên vào P-C50 | mở |
-| HD-545 | 🟡 | Nhập gói, Xuất Markdown | «Xuất gói Truyện»: khối không có ô chọn Truyện, phải lên biểu mẫu Xuất Markdown; từ Cài đặt thì đứng sẵn ở Truyện đầu kệ; nên sửa thiết kế B4 | mở |
-| HD-546 | 🟡 | Nhập gói, Xuất Markdown | Danh sách gói ghi «9:05 ngày 28/12/2026», bước sau ghi «28/12/2026 09:05»; tên gói 12 px; 30 gói không có ô lọc; nên vào P-C50 | mở |
-| HD-547 | 🟡 | Nhập gói, Xuất Markdown | Cột «Khác nhau»: «22:40» rớt xuống dòng riêng ở 1.440 và 1.920 px khi mốc có năm, khó so hai giờ | mở |
+| HD-544 | 🟠 | Nhập gói, Xuất Markdown | Chọn nhầm gói trong danh sách của thư mục: khung xem trước chỉ có «Hủy», rời hẳn màn, phải chọn lại thư mục từ đầu; nên vào P-C50 | TL nhận: P-C54 (hàng 1) |
+| HD-545 | 🟡 | Nhập gói, Xuất Markdown | «Xuất gói Truyện»: khối không có ô chọn Truyện, phải lên biểu mẫu Xuất Markdown; từ Cài đặt thì đứng sẵn ở Truyện đầu kệ; nên sửa thiết kế B4 | TL nhận: P-C54 (hàng 2) |
+| HD-546 | 🟡 | Nhập gói, Xuất Markdown | Danh sách gói ghi «9:05 ngày 28/12/2026», bước sau ghi «28/12/2026 09:05»; tên gói 12 px; 30 gói không có ô lọc; nên vào P-C50 | TL nhận: P-C54 (hàng 3) |
+| HD-547 | 🟡 | Nhập gói, Xuất Markdown | Cột «Khác nhau»: «22:40» rớt xuống dòng riêng ở 1.440 và 1.920 px khi mốc có năm, khó so hai giờ | TL nhận: P-C54 (hàng 4) |
+| HD-548 | 🔴 | Bảng lệnh và Mở nhanh | Đang viết Truyện này, «Mục tiêu viết…» ở Bảng lệnh hoặc ⋯ lại đặt, sửa, bỏ mục tiêu của Truyện khác đang có tab Hành trình viết; hộp không ghi tên Truyện; chưa phiếu nào nhận | mở |
+| HD-549 | 🟠 | Bảng lệnh và Mở nhanh | «phục hồi», «khôi phục», «chuyển kho», «xuất gói» không ra gì, A21 ghi cả ba việc có lối ở Bảng lệnh; nên vào P-F94 | mở |
+| HD-550 | 🟡 | Bảng lệnh và Mở nhanh | Lệnh bố cục: cửa sổ hẹp thì chọn xong không đổi, không nói gì, trong khi menu ghi «Cần cửa sổ rộng hơn»; hai tên khác menu nên gõ không ra; nên vào P-F94, sửa tên ở A24, L3 | mở |
+| HD-551 | 🟡 | Bảng lệnh và Mở nhanh | «Mục tiêu viết…» ghi nguồn «Các màn» dù nằm ở ⋯ tài liệu; menu «Thêm» nay tên «Định dạng khác», P-F94 hàng 13 còn ghi tên cũ | mở |
