@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 5335a8fe5ab94e3f2f3658890e248b0118a7e313b314f5f3d6a3b8c8537a4b22
+// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 48baa86343cd7ba529d336214144cffa9bfa348481be59630b23241b1963c42e
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 export const KIND = {
@@ -99,6 +99,7 @@ export const EVENT_KIND = {
   "tl.order_changed": "tl.order_changed",
   "tl.scene_changed": "tl.scene_changed",
   "tl.scenes_moved": "tl.scenes_moved",
+  "tr.terms_copied": "tr.terms_copied",
   "version.created": "version.created",
   "version.removed": "version.removed",
   "version.renamed": "version.renamed",

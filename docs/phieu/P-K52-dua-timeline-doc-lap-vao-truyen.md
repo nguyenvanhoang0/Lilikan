@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K52`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K52`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m04_tl/exchange/mod.rs` | dòng 51–180 | 51–180 | 371 |
-| 2 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 457–555 | 457–555 | 299 |
+| 2 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 457–555 | 457–555 | 276 |
 | 3 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 214–242 | 214–242 | 106 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/object_registry.rs` | dòng 77–105 | 77–105 | 172 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/provenance.rs` | dòng 59–111 | 59–111 | 189 |

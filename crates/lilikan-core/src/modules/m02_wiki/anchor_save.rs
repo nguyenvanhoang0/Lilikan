@@ -34,9 +34,9 @@ impl AnchorSaveHook for WikiAnchorSave {
         &[text_links::NAME_ROLE, citations::CITATION_ROLE]
     }
 
-    // Nguồn trích giữ luật cũ: chỉ tên mới đi theo đoạn (P-G47).
+    // Tên (P-G47) và nguồn trích (P-G63) đi theo đoạn bị tách, nối hay dời.
     fn paragraph_roles(&self) -> &'static [&'static str] {
-        &[text_links::NAME_ROLE]
+        &[text_links::NAME_ROLE, citations::CITATION_ROLE]
     }
 
     fn choose_returning(

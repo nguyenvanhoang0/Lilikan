@@ -3,6 +3,7 @@
 use std::ops::Range;
 
 use super::{
+    super::export::read_prefix,
     label::{Label, LabelKind, heading_label, paragraph_label, unnumbered_name},
     limits::Limits,
     model::{Block, BlockKind, Inline, Manuscript},
@@ -52,7 +53,7 @@ impl<'a> Cutter<'a> {
             manuscript,
             prefix,
             title_limit: limits.title,
-            exported: is_exported(&manuscript.stem),
+            exported: read_prefix(&manuscript.stem).is_some(),
         }
     }
 
@@ -242,16 +243,6 @@ impl<'a> Cutter<'a> {
             })
             .collect()
     }
-}
-
-/// Tệp do Lilikan xuất (P-G29): `001-…`, `NT-001-…`, `KS-…`, `LT-…`.
-pub(super) fn is_exported(stem: &str) -> bool {
-    if stem.starts_with("KS-") || stem.starts_with("LT-") {
-        return true;
-    }
-    let numbered = stem.strip_prefix("NT-").unwrap_or(stem);
-    let digits = numbered.bytes().take_while(u8::is_ascii_digit).count();
-    digits >= 3 && numbered[digits..].starts_with('-')
 }
 
 fn heading_heads(blocks: &[Block], level: u8) -> Vec<Head> {

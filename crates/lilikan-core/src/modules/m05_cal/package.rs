@@ -4,13 +4,14 @@
 //! cảnh. Quan hệ thứ tự không có cha nên codec tự xét theo cặp sự kiện (`load`).
 
 mod capture;
+mod extras;
 mod load;
 mod records;
 mod storage;
 #[cfg(test)]
 mod tests;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use rusqlite::{Connection, Transaction};
 use serde_json::Value;
@@ -18,7 +19,7 @@ use uuid::Uuid;
 
 use super::{CALENDAR_KIND, Result, events::EVENT_KIND};
 use crate::foundation::n1_vault::{
-    import::{ImportComparison, ImportLoadContext, ImportMetadata},
+    import::{ImportComparison, ImportLoadContext, ImportMetadata, ImportParent},
     package::{IncomingSupport, ModuleRecords, PackageCodec, PackageSelection, RestoreCodec},
 };
 use records::{LINE, ORDER, ORIGIN, Record, SCENE_TIME};
@@ -98,6 +99,29 @@ impl RestoreCodec for CalendarPackageCodec {
             title: title.as_str().map(str::to_owned),
             ..Default::default()
         })
+    }
+
+    fn extra_children(
+        &self,
+        db: &Connection,
+        parents: &BTreeMap<Uuid, &str>,
+        records: &[Value],
+    ) -> Result<BTreeSet<ImportParent>> {
+        let found = extras::find(db, parents, records)?;
+        Ok(found.iter().map(extras::Extra::parent).collect())
+    }
+
+    fn drop_extra_children(
+        &self,
+        tx: &Transaction<'_>,
+        parents: &BTreeMap<Uuid, &str>,
+        records: &[Value],
+    ) -> Result<BTreeSet<ImportParent>> {
+        extras::drop(tx, parents, records)
+    }
+
+    fn item_title(&self, db: &Connection, kind: &str, id: Uuid) -> Result<Option<String>> {
+        storage::item_title(db, kind, id)
     }
 
     fn supports_incoming(

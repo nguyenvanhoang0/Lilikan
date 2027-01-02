@@ -44,8 +44,12 @@ const STUDIO = Symbol("studio");
 export const provideStudio = (studio: StudioContext) =>
   setContext(STUDIO, studio);
 
+// Màn mở được cả ngoài Soạn thảo thì nhận `undefined` ở đó.
+export const studioIfOpen = (): StudioContext | undefined =>
+  getContext<StudioContext | undefined>(STUDIO);
+
 export function studioContext(): StudioContext {
-  const studio = getContext<StudioContext | undefined>(STUDIO);
+  const studio = studioIfOpen();
   if (studio === undefined)
     throw new Error("studioContext() needs provideStudio() in a parent.");
   return studio;
