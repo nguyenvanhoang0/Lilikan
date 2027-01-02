@@ -1,16 +1,43 @@
 // Bộ thử hàm thuần đánh số và dời Chương (phiếu P-B79; đối chiếu `read_chapters`, `lib_chapter_move`).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
-import {
-  gatheredVolumeNumber,
-  lastPlace,
-  moveChapters,
-  numberChapters,
-  numberRanges,
-  planMove,
-  volumeOrderPlace,
-} from "./renumber.ts";
+import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { createServer } from "vite";
+
+let server;
+let gatheredVolumeNumber;
+let lastPlace;
+let moveChapters;
+let numberChapters;
+let numberRanges;
+let planMove;
+let volumeOrderPlace;
+
+before(async () => {
+  server = await createServer({
+    root: fileURLToPath(new URL("../../../..", import.meta.url)),
+    logLevel: "silent",
+    server: { middlewareMode: true },
+    // Thư mục đệm riêng và không gom phụ thuộc: các bộ thử chạy song song tranh nhau đổi tên `deps_ssr` trên Windows.
+    cacheDir: "node_modules/.cache/vite-renumber-test",
+    optimizeDeps: { noDiscovery: true, include: [] },
+    ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
+  });
+  ({
+    gatheredVolumeNumber,
+    lastPlace,
+    moveChapters,
+    numberChapters,
+    numberRanges,
+    planMove,
+  } = await server.ssrLoadModule("/src/lib/features/structure/renumber.ts"));
+  ({ volumeOrderPlace } = await server.ssrLoadModule(
+    "/src/lib/workspace/chapter-place.ts",
+  ));
+});
+
+after(() => server.close());
 
 const KINDS = [
   { kind_id: "main", numbering: "main_seq", counts_in_order: true },

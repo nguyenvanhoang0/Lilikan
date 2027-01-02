@@ -16,7 +16,7 @@
   import ChangeProblem from "./ChangeProblem.svelte";
   import { draftPlaces } from "./draft-places";
   import { storyName } from "./labels";
-  import { PendingOp } from "./pending-op";
+  import { PendingOp } from "../../bridge/pending-op";
   import { noteOff } from "./undo";
 
   interface Props {

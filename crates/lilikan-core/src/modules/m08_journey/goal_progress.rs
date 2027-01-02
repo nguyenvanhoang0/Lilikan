@@ -29,9 +29,9 @@ pub enum GoalDayStatus {
     Measured,
     /// Đoạn chỉ tiêu được tác giả tạm dừng.
     Paused,
-    /// Theo dõi tắt tại phạm vi mục tiêu hoặc phạm vi cha.
+    /// Theo dõi tắt tại phạm vi mục tiêu hoặc phạm vi cha và ngày không có số nào.
     RecordingOff,
-    /// Theo dõi tắt tại một phạm vi con của mục tiêu.
+    /// Có quãng tắt ghi mà ngày vẫn có số (kèm số), hoặc chỉ tắt tại một phạm vi con và không có số nào.
     PartiallyUnmeasured,
     /// Phiên chạm ngày này nhưng N6 thiếu căn cứ tính thời lượng.
     Unmeasured,
@@ -44,7 +44,7 @@ pub struct GoalDayProgress {
     pub day: String,
     /// Chỉ tiêu nguyên kỳ của đoạn chứa ngày này.
     pub segment_target: f64,
-    /// Số đo theo đơn vị của mục tiêu, rỗng khi ngày tạm dừng hoặc chưa đo đủ.
+    /// Số đo theo đơn vị của mục tiêu, rỗng khi ngày tạm dừng hoặc không có số nào đo được.
     pub value: Option<f64>,
     /// Tình trạng ngày dùng khi đánh giá kết quả.
     pub status: GoalDayStatus,
@@ -57,7 +57,7 @@ pub struct GoalProgress {
     pub start_day: String,
     /// Ngày cuối kỳ, tính cả ngày này.
     pub end_day: String,
-    /// Chỉ tiêu đã chia tỷ lệ theo các đoạn hoạt động và làm tròn lên.
+    /// Chỉ tiêu đã chia tỷ lệ theo các đoạn hoạt động, bỏ ngày tắt ghi không có số nào, và làm tròn lên.
     pub target: f64,
     /// Các ngày có đoạn chỉ tiêu, theo thứ tự tăng dần.
     pub days: Vec<GoalDayProgress>,
@@ -83,7 +83,8 @@ impl Journey<'_> {
                 |row| Ok((row.get(0)?, row.get(1)?)),
             )?;
             let days = goal_days(journal, id, &range)?;
-            let target = prorated_target(&days, (period_end_ms - period_start_ms) / DAY_MS);
+            let period_days = (period_end_ms - period_start_ms) / DAY_MS;
+            let target = prorated_target(days.iter(), period_days);
             let mut progress = GoalProgress {
                 start_day: range.start,
                 end_day: range.end,
@@ -133,23 +134,46 @@ impl Journey<'_> {
             })?;
             let mut stmt = journal.prepare(query)?;
             let (kind, scope_id) = goal.scope.parts();
-            for day in days {
-                let status = tracking_status(&gaps, day.start_ms);
-                let value = if day.paused || status != GoalDayStatus::Measured {
+            let mut outcomes = Vec::with_capacity(days.len());
+            for day in &days {
+                let coverage = tracking_status(&gaps, day.start_ms);
+                let amount: Option<f64> = if day.paused {
                     None
                 } else {
-                    let amount: Option<f64> =
-                        stmt.query_row(params![day.date, kind, scope_id], |row| row.get(0))?;
-                    amount.map(|amount| amount + manual.get(&day.date).copied().unwrap_or_default())
+                    stmt.query_row(params![day.date, kind, scope_id], |row| row.get(0))?
                 };
-                let status = if status == GoalDayStatus::Measured && value.is_none() && !day.paused
-                {
-                    GoalDayStatus::Unmeasured
-                } else {
-                    status
+                let amount = amount
+                    .map(|amount| amount + manual.get(&day.date).copied().unwrap_or_default());
+                // Cùng luật với Sản lượng (P-M95, phiếu P-F51): ngày có số thì giữ số dù có quãng tắt ghi;
+                // chỉ ngày không có số nào mới là tắt ghi, để quãng tắt không bao giờ đọc ra 0.
+                let (status, value) = match coverage {
+                    GoalDayStatus::Measured if amount.is_none() && !day.paused => {
+                        (GoalDayStatus::Unmeasured, None)
+                    }
+                    GoalDayStatus::Measured => (GoalDayStatus::Measured, amount),
+                    off => match amount.filter(|amount| *amount > 0.0) {
+                        Some(amount) => (GoalDayStatus::PartiallyUnmeasured, Some(amount)),
+                        None => (off, None),
+                    },
                 };
-                progress.days.push(day.progress(status, value));
+                outcomes.push((status, value));
             }
+            // Ngày tắt ghi không có số nào thì không tính vào chỉ tiêu tuần, tháng, như ngày tạm dừng (ca 5d).
+            // Kỳ chỉ gồm ngày như vậy giữ nguyên chỉ tiêu, để màn không hiện chỉ tiêu 0.
+            let counted = days
+                .iter()
+                .zip(&outcomes)
+                .filter(|(_, (status, _))| *status != GoalDayStatus::RecordingOff)
+                .map(|(day, _)| day);
+            let counted_target = prorated_target(counted, period_days);
+            if counted_target > 0.0 {
+                progress.target = counted_target;
+            }
+            progress.days = days
+                .into_iter()
+                .zip(outcomes)
+                .map(|(day, (status, value))| day.progress(status, value))
+                .collect();
             Ok(progress)
         })
     }
@@ -228,9 +252,9 @@ fn goal_days(
     Ok(rows.collect::<Result<_, _>>()?)
 }
 
-fn prorated_target(days: &[ScheduledDay], period_days: i64) -> f64 {
+fn prorated_target<'a>(days: impl Iterator<Item = &'a ScheduledDay>, period_days: i64) -> f64 {
     let mut segments = BTreeMap::new();
-    for day in days.iter().filter(|day| !day.paused) {
+    for day in days.filter(|day| !day.paused) {
         let (_, count) = segments.entry(day.segment_no).or_insert((day.target, 0));
         *count += 1;
     }

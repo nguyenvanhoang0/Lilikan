@@ -14,7 +14,13 @@
     type OutputRequest,
     type ReadOutput,
   } from "./journey";
-  import { dayLabel, formatNumber, rangeLabel, wikiShare } from "./labels";
+  import {
+    activeTimeText,
+    dayLabel,
+    formatNumber,
+    rangeLabel,
+    wikiShare,
+  } from "./labels";
   import Stats from "./Stats.svelte";
 
   interface Props {
@@ -169,6 +175,7 @@
         })}
       {/if}
       {t("journey.output.help_text")}
+      {activeTimeText()}
     </p>
     <p>{t("journey.output.help_sessions")}</p>
     {#if scopeHasWiki(request.scope)}

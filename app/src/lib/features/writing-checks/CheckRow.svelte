@@ -102,7 +102,9 @@
       <div class="walk" data-check-walk>
         <span role="status">
           {#if active.total === 0}
-            {t("writing_checks.walk.done")}
+            {row.left
+              ? t("writing_checks.walk.done_here", { count: row.left })
+              : t("writing_checks.walk.done")}
           {:else if active.at === null}
             {t("writing_checks.walk.left", { count: active.total })}
           {:else}

@@ -6,6 +6,7 @@ import type { ContextId } from "../../types/gen/ContextId";
 import type { Story } from "../../types/gen/Story";
 import type { StoryId } from "../../types/gen/StoryId";
 import type { VaultArchiveListRes } from "../../types/gen/VaultArchiveListRes";
+import { readShelfStories } from "../../workspace/shelf-pages";
 import type { ExportEntry } from "./transfer";
 
 export interface StoryEntries {
@@ -26,21 +27,7 @@ export function storyName(story: Story): string {
 
 // Đọc hết các trang của Kệ. `limit` trống để lõi dùng cỡ trang mặc định.
 export async function readStories(app: AppCommands): Promise<Story[]> {
-  const found = new Map<StoryId, Story>();
-  let offset = 0;
-  for (;;) {
-    const page = await app.libShelfList({
-      offset,
-      limit: null,
-      title_filter: null,
-      sort: null,
-    });
-    // Kệ đổi thứ tự giữa hai trang thì một Truyện có thể về hai lần.
-    for (const story of page.stories) found.set(story.story_id, story);
-    offset += page.stories.length;
-    if (page.stories.length === 0 || offset >= page.total_stories)
-      return [...found.values()];
-  }
+  return (await readShelfStories((req) => app.libShelfList(req))).stories;
 }
 
 function chapterEntry(chapter: Chapter): ExportEntry {

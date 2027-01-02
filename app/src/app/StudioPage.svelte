@@ -7,6 +7,7 @@
   import { onMount, tick, untrack } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
   import { appCommands } from "../lib/bridge/app-commands";
+  import { askForGoal } from "../lib/features/journey/goal-request.svelte";
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
   import type { SearchOpenTarget, TargetResult } from "../lib/bridge/search";
   import { destroyWindow, pageLanguage } from "../lib/bridge/runtime";
@@ -1622,6 +1623,15 @@
           chapterMeta?.chapter_id !== undefined
       : places.get(barKey)?.kind === "chapter",
   );
+  const views = $derived(
+    realFeatureViews().filter(({ id }) => !unavailableViews.has(id)),
+  );
+  // Hành trình viết tắt ở Thư viện thì không có tab để mở hộp.
+  const canSetGoal = $derived(views.some(({ id }) => id === "journey"));
+  function openGoal() {
+    studioTabs?.showView("journey");
+    askForGoal();
+  }
   const docMenuItems = $derived<MenuItem[]>([
     {
       id: "copy_markdown",
@@ -1642,6 +1652,15 @@
             id: "export_markdown",
             label: t("studio.menu.export_markdown"),
             detail: t("studio.menu.export_markdown.detail"),
+          },
+        ]
+      : []),
+    ...(place?.kind === "chapter" && canSetGoal
+      ? [
+          {
+            id: "goal",
+            label: t("journey.goal.open"),
+            disabled: readOnly,
           },
         ]
       : []),
@@ -1917,9 +1936,6 @@
 
   // ---------- Bảng lệnh và Mở nhanh (phiếu P-B96) ----------
 
-  const views = $derived(
-    realFeatureViews().filter(({ id }) => !unavailableViews.has(id)),
-  );
   const app = appCommands();
   // Hàm mà lệnh gọi của hai thành phần; tệp `.svelte` không cho eslint biết kiểu của hàm xuất.
   let toolRail = $state<{
@@ -2146,6 +2162,7 @@
           params: new URLSearchParams({ story: writtenStory }),
         });
     },
+    openGoal: () => outsideFocus(openGoal),
     openPlace: (place) => app.navigate(PLACE_ROUTES[place]),
     openVersions: () => toolRail?.show("versions"),
     planScene: () => {
@@ -2440,6 +2457,7 @@
     if (id === "quick_idea") void tick().then(() => quickIdea?.show());
     else if (id === "copy_markdown") void copyChapter("markdown");
     else if (id === "copy_plain") void copyChapter("plain");
+    else if (id === "goal") openGoal();
     else if (id === "export_markdown") void exportChapter();
     else if (place?.kind === "draft" && barTarget) {
       const doc = barTarget;
@@ -2842,6 +2860,7 @@
           isWritable(palettePlace.frame),
         canSwap: paletteOnScreen && paletteCells > 1 && paletteFrames > 1,
         hasStory: writtenStory !== null,
+        canSetGoal: writtenStory !== null && canSetGoal,
         hasVersions: shownTools.has("versions"),
         hasScenes:
           shownTools.has("scene-panel") &&

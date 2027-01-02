@@ -15,7 +15,7 @@
   import { message } from "./idea-editor.svelte";
   import type { AttachTarget, IdeaScope, IdeaUse, UseCode } from "./ideas";
   import { storyName } from "./labels";
-  import { PendingOp } from "./pending-op";
+  import { PendingOp } from "../../bridge/pending-op";
   import UseList from "./UseList.svelte";
   import { noteOff, offerUndo } from "./undo";
   import { readLooseDrafts, readTargets, toUse } from "./use-targets";
