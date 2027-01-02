@@ -45,7 +45,7 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 | M4 bước 3 | Làn góc nhìn (TL-06), kiểu xem Ngang; tô màu theo loại cảnh, mốc mở và khép của Arc (MD-219, 221); tới lúc đó Bộ công cụ ghi «chưa có trong bản này» (P-F62) ở `tl.multi` | 3–4 | P-F26, P-F27 |
 | Chẩn đoán | Tạo gói chẩn đoán, xem trước phần đưa vào rồi mới lưu tệp; công tắc tắt và nút xóa tệp báo lỗi (MD-180) | 1–2 | P-F28 |
 | M6 nâng cao | Mệnh đề lồng, phụ thuộc, lượng từ, Đánh giá (8C-3c); loại «Quên, thôi tin» (MD-82); «Nền» đã tách sang P-K03 | 3–4 | P-M91, P-M86 |
-| M8 bước 2 | Sản lượng theo tháng, năm; chuỗi ngày viết (mặc định tắt, có ngày nghỉ); xuất nhật ký (MD-113, MD-115) | 2–3 | P-F49, P-F51 |
+| M8 bước 2 | Sản lượng theo tháng, năm; chuỗi ngày viết (mặc định tắt, có ngày nghỉ); xuất nhật ký (MD-113, MD-115); lượt dọn quãng viết chi tiết theo `journal.span_retention` (12 tháng mặc định) cùng ô chọn 3 tháng, 12 tháng, giữ hết và dung lượng nhật ký, làm trước khi có kho đủ 12 tháng (MD-459) | 2–3 | P-F49, P-F51 |
 | M9 bước 2 | Lịch đăng theo từng nơi, gỡ và đăng lại (MD-125, TD-03, mức Nâng cao). Tới lúc đó Bộ công cụ ghi «chưa có trong bản này» (P-F62) ở «Lịch đăng» | 2–3 | P-F57 |
 | N6 bước 2 | Gợi ý công cụ đúng lúc (có «Để sau», «Bỏ gợi ý này»), mức kiểm tra trong Bộ công cụ, ô ghi lý do khi bỏ qua một việc (MD-164), «Lưu thành Bộ của tôi» (MD-138) | 2–3 | P-F62 |
 | N6 bước 3 | Đổi phím tắt (chủ dự án chốt để đợt 6, 30/12 14:09): hộp Gán phím (P-B77 đã dựng mẫu) và lệnh đọc, ghi `local_keybindings` (MD-142); giãn dòng, bề rộng cột chữ, phóng to cả giao diện (MD-141); độ dài Chương dự kiến riêng cho mỗi Truyện; ngưỡng riêng cho Kiểm tra trong lúc viết (MD-169) | 2–3 | P-F33, P-E57 |
