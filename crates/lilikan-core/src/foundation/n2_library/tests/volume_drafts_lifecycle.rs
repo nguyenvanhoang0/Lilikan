@@ -262,6 +262,7 @@ fn delete_req(
         volume_id,
         context_id: None,
         mode,
+        hide_turns: None,
     }
 }
 

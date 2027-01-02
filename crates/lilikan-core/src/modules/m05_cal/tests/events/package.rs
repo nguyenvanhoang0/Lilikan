@@ -107,3 +107,59 @@ fn resume_keeps_skipped_receipts() {
     import(&target, &package, job, Some(a)).unwrap();
     assert_eq!(state(), expected);
 }
+
+// Nghiệm thu P-G46: ca kề 4. Ngắt trước và sau lúc bỏ mốc gốc thì chạy tiếp vẫn ra một kết quả.
+#[test]
+fn resume_drops_the_origin_once() {
+    let source = Case::new();
+    let dir = TempDir::new();
+    let target = Vault::open(&dir.0).unwrap();
+    for vault in [source.vault(), &target] {
+        vault
+            .write(DbFile::Workspace, |t| {
+                t.execute(
+                    "INSERT INTO vault_info(singleton,vault_id,format_version,created_utc_ms,
+                     created_app_version) SELECT 1,randomblob(16),user_version,1,'0.1.0'
+                     FROM pragma_user_version",
+                    [],
+                )?;
+                Ok(())
+            })
+            .unwrap();
+    }
+    let package = pack(&source);
+    import(&target, &package, Uuid::new_v4(), None).unwrap();
+    target
+        .write(DbFile::Workspace, |t| {
+            t.execute(
+                "INSERT INTO cal_story_origins(story_id,gap_threshold_min) VALUES(?,60)",
+                [source.story.0.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let job = Uuid::new_v4();
+    let run = || import(&target, &package, job, Some(source.story.0));
+    let state = || {
+        target
+            .write(DbFile::Workspace, |t| {
+                let receipts: i64 = t.query_row(
+                    "SELECT count(*) FROM op_item_results
+                     WHERE job_id=? AND result='take_incoming'",
+                    [job.as_bytes()],
+                    |r| r.get(0),
+                )?;
+                Ok((count(t, "cal_story_origins"), receipts))
+            })
+            .unwrap()
+    };
+    let point = "import.after_batch_commit";
+    for expected in [(1, 0), (0, 1)] {
+        let (stopped, _) =
+            with_breakpoints(&[(point, NonZeroUsize::new(1).unwrap())], run).unwrap();
+        assert!(is_breakpoint(&stopped.unwrap_err(), point));
+        assert_eq!(state(), expected);
+    }
+    run().unwrap();
+    assert_eq!(state(), (0, 1));
+}

@@ -185,8 +185,25 @@ const WHOLE_PARAGRAPH: [(usize, Option<Named<'_>>); 3] = [
 
 #[test]
 fn enter_at_the_start_moves_the_whole_paragraph() {
-    // Ca 2.
-    run("split_at_start", &[&WHOLE_PARAGRAPH]);
+    // Ca 2. Trình soạn nay để câu văn giữ ID (P-G63, Phần 2), nên tên không phải dời.
+    run("split_at_start", &[&[]]);
+    // Dạng trước P-G63, còn trong kho đang dùng và khi khôi phục mốc: câu văn mang ID mới.
+    let body = [
+        ("p0", "Mở đầu."),
+        ("p1", "Hạnh chờ. Hạnh ngủ."),
+        ("p2", "Hết."),
+    ];
+    check(
+        &body,
+        &[("p1", "Hạnh", 0), ("p1", "Hạnh", 1)],
+        &[
+            ("p0", "Mở đầu."),
+            ("p1", ""),
+            ("new1", "Hạnh chờ. Hạnh ngủ."),
+            ("p2", "Hết."),
+        ],
+        &[Some(("new1", "Hạnh", 0)), Some(("new1", "Hạnh", 1))],
+    );
 }
 
 #[test]
@@ -343,6 +360,41 @@ fn a_split_with_other_edits_only_moves_names_it_can_place() {
         &names,
         &[("p0", "Hạnh, Hạnh"), ("a", ", Hạ"), ("b", "nh")],
         &[Some(("p0", "Hạnh", 0)), Some(("p0", "Hạnh", 1)), None],
+    );
+}
+
+// Nghiệm thu P-G63 ca 6: nối hai đoạn rồi tách ở chỗ khác, hoặc tách rồi nối phần dưới với đoạn kế, trong một lượt
+// lưu. Tên ở phần cuối theo chữ sang đoạn mới.
+#[test]
+fn moving_a_break_in_one_save_keeps_the_names_below_it() {
+    let body = [
+        ("p0", "Sáu nhìn bến sông."),
+        ("p1", "Đò sang chậm. Hạnh ngồi chờ bà Tư."),
+        ("p2", "Hết."),
+    ];
+    check(
+        &body,
+        &[("p0", "Sáu", 0), ("p1", "Hạnh", 0), ("p1", "bà Tư", 0)],
+        &[
+            ("p0", "Sáu nhìn bến sông.Đò sang chậm. "),
+            ("x", "Hạnh ngồi chờ bà Tư."),
+            ("p2", "Hết."),
+        ],
+        &[
+            Some(("p0", "Sáu", 0)),
+            Some(("x", "Hạnh", 0)),
+            Some(("x", "bà Tư", 0)),
+        ],
+    );
+    check(
+        &body,
+        &[("p0", "bến", 0), ("p1", "Hạnh", 0)],
+        &[
+            ("p0", "Sáu nhìn "),
+            ("x", "bến sông.Đò sang chậm. Hạnh ngồi chờ bà Tư."),
+            ("p2", "Hết."),
+        ],
+        &[Some(("x", "bến", 0)), Some(("x", "Hạnh", 0))],
     );
 }
 

@@ -13,6 +13,7 @@ export type ItemKind =
   | "tl_timeline"
   | "tl_scene"
   | "idea"
+  | "prop_proposition"
   | "asset"
   // Loại lõi trả mà bản app này chưa biết: chỉ hiện, không ghi được (phiếu P-E20).
   | "unknown";
@@ -28,6 +29,7 @@ export const ITEM_KINDS: readonly ItemKind[] = [
   "tl_timeline",
   "tl_scene",
   "idea",
+  "prop_proposition",
   "asset",
 ];
 

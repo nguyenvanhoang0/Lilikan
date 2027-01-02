@@ -3,7 +3,7 @@
 
     python3 docs/quy-trinh/cong-cu/hang_viec.py tiep 0-1       # PR cần sửa hoặc làm tiếp, mã có chữ số cuối 0 hoặc 1
     python3 docs/quy-trinh/cong-cu/hang_viec.py lam 0-1        # phiếu mới nhận được
-    python3 docs/quy-trinh/cong-cu/hang_viec.py duyet 0-1      # PR đang chờ duyệt
+    python3 docs/quy-trinh/cong-cu/hang_viec.py duyet 0-1      # PR đang chờ duyệt: CI xong trước, hết thì PR CI đang chạy
     python3 docs/quy-trinh/cong-cu/hang_viec.py mo-phong le    # ba phiếu nên mô phỏng (le hoặc chan)
     python3 docs/quy-trinh/cong-cu/hang_viec.py gop            # PR đã Đạt và ngưỡng gộp
 
@@ -29,12 +29,13 @@ HELD = re.compile(r"(?m)^- \*\*Tạm giữ\*\*")
 URGENT = re.compile(r"(?m)^- \*\*Gấp\*\*")
 AGAIN = re.compile(r"\*\*Mô phỏng\*\* #\d+ cần vòng 2")
 LIGHT = ("Thẳng", "Thường")  # nhận được mà không cần mô phỏng (chủ dự án 31/12 22:03)
-NOT_WORK = re.compile(r"^(TL\b|\[đo\]|\[Mô phỏng\]|.*[Bb]áo cáo|Kết quả kiểm tra)")
+NOT_WORK = re.compile(r"^(TL\b|Gộp đợt|\[đo\]|\[Mô phỏng\]|.*[Bb]áo cáo|Kết quả kiểm tra)")
 BUSY = timedelta(hours=2)  # lượt duyệt đã khai báo
 ACTIVE = timedelta(hours=1)  # người làm còn dấu hiệu đang làm
 WORKING = re.compile(r"^\**(Đang sửa|Tiếp tục phiên|Còn đang làm)")
 RELEASED = re.compile(r"^\**(Nhả việc|Không có môi trường)")
 DECISION = re.compile(r"^\**Quyết định TL")
+WAITS_CI = re.compile(r"Đạt, chờ CI")
 KEY_UNLOCKS = 3
 
 
@@ -152,8 +153,14 @@ def work_state(name, pr):
         # PR đã Đạt mà xung đột thì TL gỡ lúc gộp đợt.
         stuck = not working and review_state(name, pr)[0] == "chờ duyệt" and conflicted(name, pr)
         return "SỬA (lấy main, gỡ xung đột, xin duyệt lại)" if stuck else ""
-    last = asked[-1][1]
-    return "SỬA" if DECISION.match(last) or verdict(last) == "cần sửa" else ""
+    asked_at, last = asked[-1]
+    if DECISION.match(last) and any(n[0] > asked_at and re.match(r"\**Xin duyệt", n[1]) for n in notes):
+        return ""  # Quyết định TL không cần đổi mã, người làm đã xin duyệt lại.
+    if DECISION.match(last) or verdict(last) == "cần sửa":
+        return "SỬA"
+    # Đạt lúc CI chưa xong (chủ dự án đồng ý 2/1/2027 17:16): CI đỏ sau đó thì về người làm, không nằm quên.
+    late_red = WAITS_CI.search(last[:900]) and ci_state(name, pr).startswith("CI đỏ")
+    return "SỬA (đã Đạt, sau đó CI đỏ: xem job đỏ)" if late_red else ""
 
 
 def waits_for_lead(name, pr):
@@ -258,13 +265,22 @@ def main(argv):
     everyone = work
     work = [w for w in work if not w[2]["draft"]]
     if mode == "duyet":
-        waiting = []
+        finished, running = [], []
         for code, title, pr in work:
             state, note = review_state(name, pr)
-            if state == "chờ duyệt" and ci_state(name, pr) != "CI chưa xong":
-                waiting.append((code, title, pr, note))
-        waiting.sort(key=lambda w: (w[0] not in urgent, w[3] == "vòng 1", *rank(w)))
-        found, borrowed = pick(waiting, argv[1])
+            if state != "chờ duyệt":
+                continue
+            if work_state(name, pr):
+                continue  # còn Quyết định TL chưa làm, hoặc phải lấy main: việc của người làm
+            if ci_state(name, pr) != "CI chưa xong":
+                finished.append((code, title, pr, note))
+            else:
+                running.append((code, title, pr, note + " · CI ĐANG CHẠY"))
+        order = lambda w: (w[0] not in urgent, w[3].startswith("vòng 1"), *rank(w))
+        # CI xong trước. Hết loại đó, kể cả để mượn, mới tới PR CI đang chạy (chủ dự án đồng ý 2/1/2027 17:16).
+        found, borrowed = pick(sorted(finished, key=order), argv[1])
+        if not found:
+            found, borrowed = pick(sorted(running, key=order), argv[1])
         for code, title, pr, note in found:
             print(f"{flag(code)}#{pr['number']} · {note}{borrowed} · mở khóa {count.get(code, 0)} · {pr['head']['sha']} · {title}")
         if not found:

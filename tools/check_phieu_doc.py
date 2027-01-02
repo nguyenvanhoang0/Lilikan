@@ -314,7 +314,7 @@ GATE_REMOTE = {
     "duyet-1": [
         "Khai báo trước khi đọc: bình luận \"Đang duyệt vòng 1 · <tài khoản>\" lên PR {pr} (đã có dòng khai báo của tài khoản khác cho cùng vòng mà chưa có báo cáo thì DỪNG) (duyet-pr.md §1)",
         "PR không còn nháp: gh pr view {pr} --json isDraft (nháp thì DỪNG, duyet-pr.md §7; phiếu đã cho_duyet mà PR còn nháp thì báo chủ dự án hoặc TL số PR để chuyển sang sẵn sàng, không tự chuyển)",
-        "CI đã chạy xong: gh pr checks {pr} (đang chạy thì chờ; đỏ vẫn duyệt, ghi Chặn)",
+        "Xem CI: gh pr checks {pr} (đang chạy thì vẫn duyệt, kết luận «Đạt, chờ CI» hoặc Cần sửa; đỏ vẫn duyệt, ghi Chặn) (duyet-pr.md §1)",
         "Chưa có báo cáo duyệt vòng 1 của bạn: gh pr view {pr} --comments (đã có thì dùng bước duyet-2)",
     ],
     "duyet-2": [

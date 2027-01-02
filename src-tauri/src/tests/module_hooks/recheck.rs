@@ -198,25 +198,19 @@ fn an_import_rechecks_only_the_story_it_brought() {
 #[test]
 fn only_stories_written_by_the_package_are_chosen() {
     use crate::import_export::imported_stories;
-    use lilikan_core::foundation::n1_vault::import::{ImportDecision, ImportRequest};
 
     let [original, copy, other] = [(); 3].map(|()| StoryId(Uuid::new_v4()));
-    let known = [original, other];
+    let library = Uuid::new_v4();
     let shelf = vec![original, copy, other];
-    let choose = |scope, decision: Option<ImportDecision>| {
-        let request = ImportRequest {
-            decisions: decision
-                .map(|kind| (original.0, kind))
-                .into_iter()
-                .collect(),
-            allow_partial: false,
-        };
-        imported_stories(&known, shelf.clone(), scope, &request)
-    };
+    let choose = |scope, target| imported_stories(shelf.clone(), scope, target);
     let story = PackageScope::Story(original.0);
-    assert_eq!(choose(story, Some(ImportDecision::Copy)), [copy]);
-    assert_eq!(choose(story, None), [original, copy]);
-    assert_eq!(choose(PackageScope::LibraryItem(other.0), None), [copy]);
+    // Nghiệm thu P-G46: ca 6, theo đích lõi trả chứ không so Kệ trước và sau.
+    assert_eq!(choose(story, Some(copy.0)), [copy]);
+    assert_eq!(choose(story, Some(original.0)), [original]);
+    assert_eq!(
+        choose(PackageScope::LibraryItem(other.0), Some(library)),
+        []
+    );
     assert_eq!(choose(PackageScope::Library, None), shelf);
 }
 
