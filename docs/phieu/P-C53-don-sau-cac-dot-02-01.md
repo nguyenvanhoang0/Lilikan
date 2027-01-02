@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-02 06:34 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết, Thuật ngữ, đóng tab.
-- **Bản sửa của** Không có. [đối chiếu giao diện 2/1 6:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/0610-hanh-trinh.md), HD-536 đến HD-538. Mục Nên sửa ở báo cáo duyệt của [#1939](https://github.com/nguyenvanhoang0/Lilikan/pull/1939), [#1886](https://github.com/nguyenvanhoang0/Lilikan/pull/1886). TL sửa 2/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0730.md). TL sửa 2/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0930.md). Hàng 6, 7 từ báo cáo duyệt và Bàn giao [#1916](https://github.com/nguyenvanhoang0/Lilikan/pull/1916).
+- **Bản sửa của** Không có. [đối chiếu giao diện 2/1 6:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/0610-hanh-trinh.md), HD-536 đến HD-538. Mục Nên sửa ở báo cáo duyệt của [#1939](https://github.com/nguyenvanhoang0/Lilikan/pull/1939), [#1886](https://github.com/nguyenvanhoang0/Lilikan/pull/1886). TL sửa 2/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0730.md). TL sửa 2/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0930.md). Hàng 6, 7 từ báo cáo duyệt và Bàn giao [#1916](https://github.com/nguyenvanhoang0/Lilikan/pull/1916). [đối chiếu giao diện 2/1 12:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/1212-kiem-tra.md), HD-552 đến HD-554, HD-283.
 
 - **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F49](P-F49-hanh-trinh-viet-quay-lai-sau-khi-nghi.md), [P-G91](P-G91-lay-thuat-ngu-tu-truyen-khac.md); **Mở khóa** —
@@ -29,10 +29,14 @@
 | 5 | Thuật ngữ: lấy xong mà mất phản hồi, đóng hộp, từ chối một mục, mở lại và lấy lần nữa: báo «Đã lấy 7 thuật ngữ» nhưng không ghi gì | nhận bản xem trước mới thì dùng `op_id` mới; «Thử lại» trong hộp đang mở giữ `op_id` cũ |
 | 6 | Đưa bản thảo vào Truyện, mất phản hồi rồi bấm «Hủy»: bài đã ở Truyện, chữ còn đủ, mà khung ghi «Không tìm thấy mục này. Có thể nó đã bị xóa.» (`draft-move.svelte.ts`, P-F89) | chưa rõ kết quả thì tìm lại bài và chuyển khung tới chỗ mới |
 | 7 | `lib_doc_place_get` từ chối bài ở Lưu trữ nên cờ `archived` mà P-F89 thêm luôn vắng | bỏ cờ, xuất với `include_archived: false`; bộ lệnh mẫu và ca B51-6, B51-12 theo lõi |
+| 8 | Cột Kiểm tra: bấm «Thu gọn» thì mục vừa xem trôi lên khỏi khung nhìn, focus ở nút không thấy (HD-552) | cuộn cho nút vào khung nhìn |
+| 9 | Hồ sơ chưa có nhãn: dòng phụ ghi «· đoạn 1–15» (HD-553) | «đoạn 1–15» |
+| 10 | Tương phản cao: dòng chỉ có một chỗ đang tô mà không có dấu (HD-554) | `outline` `Highlight` cho dòng đang chọn |
+| 11 | Chấm ở mục Từ khóa Wiki một màu (HD-283) | theo màu thẻ của [P-F42](P-F42-thanh-phan-chung-cong-tac-o-nhap-dai-bao.md); phiếu đó chưa gộp thì để bên gộp sau |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/journey/`, `translation-terms/`, `studio-tabs/` (hàng 1b), `app/src/lib/workspace/pending-saves.ts`, `app/src/app/` (`StudioPage.svelte`, `App.svelte`), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+`app/src/lib/features/journey/`, `translation-terms/`, `writing-checks/` (hàng 8 đến 11), `studio-tabs/` (hàng 1b), `app/src/lib/workspace/pending-saves.ts`, `app/src/app/` (`StudioPage.svelte`, `App.svelte`), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
 
 ## Hợp đồng
 
