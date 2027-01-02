@@ -14,7 +14,7 @@
   import { toAppError } from "../../workspace/autosave";
   import { REVIEW_STATES, type ReviewFilter, type ReviewState } from "./queue";
   import { readList, type Selection } from "./live-list";
-  import { present, sourceLabel } from "./live-row";
+  import { present, shiftedPropositions, sourceLabel } from "./live-row";
   import QueuePanel from "./QueuePanel.svelte";
   import ReviewRow from "./ReviewRow.svelte";
   import { remembered } from "./queue-state";
@@ -192,12 +192,14 @@
       return;
     }
     if (row.target_kind === "prop_proposition") {
+      const turn = shiftedPropositions(row).at(0)?.turn_id;
       app.navigate({
         page: "feature",
         id: "propositions",
         params: new URLSearchParams({
           story: storyId,
           proposition: row.target_id,
+          ...(turn ? { turn } : {}),
         }),
       });
       return;

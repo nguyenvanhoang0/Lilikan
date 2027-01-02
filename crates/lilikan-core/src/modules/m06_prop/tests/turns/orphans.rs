@@ -130,7 +130,14 @@ impl Story {
     fn earlier(&self, before: ChapterId) {
         self.shift(self.chapters[2], Some(before))
     }
-    fn shift(&self, id: ChapterId, before: Option<ChapterId>) {
+    pub(super) fn shift(&self, id: ChapterId, before: Option<ChapterId>) {
+        self.try_shift(id, before).unwrap();
+    }
+    pub(super) fn try_shift(
+        &self,
+        id: ChapterId,
+        before: Option<ChapterId>,
+    ) -> Result<(), AppError> {
         let stamp = self
             .vault
             .read(DbFile::Workspace, |c| narrative_stamp(c, self.context))
@@ -148,7 +155,7 @@ impl Story {
             12,
             &[&self.hook()],
         )
-        .unwrap();
+        .map(|_| ())
     }
     fn code(&self, id: Uuid) -> String {
         self.vault

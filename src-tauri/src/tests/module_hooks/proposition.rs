@@ -1,6 +1,8 @@
 //! Nghiệm thu P-E41: mọi lệnh Mệnh đề qua IPC thật, kèm gửi lại, công tắc, kho chỉ đọc.
 use super::*;
 
+mod shift;
+
 /// Truyện có năm Chương, hai cảnh, và một mệnh đề «Ai làm vỡ chậu cây?» tạo bằng lệnh.
 struct Desk {
     c: Case,
@@ -614,6 +616,10 @@ fn writes(d: &Desk) -> Vec<(&'static str, Value)> {
         (
             "prop_close",
             json!({"at":at,"kind":"left_open","options":options}),
+        ),
+        (
+            "prop_start_set",
+            json!({"seen":d.at(0, None),"place":d.at(1, None)}),
         ),
         ("prop_reopen", json!({})),
         ("prop_closing_keep", json!({})),

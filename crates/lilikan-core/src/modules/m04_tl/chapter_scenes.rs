@@ -175,6 +175,7 @@ pub fn create_scene_from_text_with_hooks(
             context,
             now,
             hooks,
+            None,
             |tx| {
                 let timeline = ensure_timeline(tx, context, scope, Uuid::new_v4(), timeline_name)?;
                 let position = ScenePosition {

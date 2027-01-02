@@ -4,6 +4,7 @@ export const KINDS = [
   ["wiki_duplicate", "kt", "wiki.prof"],
   ["moc_shift_impact", "wt", "wiki.time"],
   ["rel_shift_impact", "wt", "wiki.rel"],
+  ["prop_shift_impact", "wt", "wiki.prop"],
   ["moc_unresolved", "wt", "wiki.time"],
   ["anchor_relink", "gl", "tl.lin"],
   ["turn_orphaned", "gl", "wiki.prop"],

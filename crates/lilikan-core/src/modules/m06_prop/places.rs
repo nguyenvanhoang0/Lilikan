@@ -1,5 +1,10 @@
 //! P-M70. Hai nguồn báo dùng cùng ảnh chụp và cùng quy tắc ưu tiên.
-use super::{turn_read::NarrativeOrder, *};
+use super::{
+    closings::ClosingMap,
+    shift::{self, Moved},
+    turn_read::NarrativeOrder,
+    *,
+};
 use crate::{
     common::id::VolumeId,
     contracts::scene_change::{SceneChange, SceneChangeHook},
@@ -11,7 +16,7 @@ use crate::{
         n6_framework::configuration::read_scope_setting,
     },
 };
-use std::collections::HashSet;
+use std::{any::Any, collections::HashSet};
 
 /// Điểm nối cho N2 và Timeline. Lựa chọn hộp xóa thắng thiết lập của Truyện.
 pub struct PropositionPlaces<'a, T> {
@@ -197,6 +202,7 @@ impl<T: for<'a> timeline::TimelineProvider<Transaction<'a>>> PropositionPlaces<'
         now: UtcMs,
     ) -> Result<(), AppError> {
         self.refresh(tx, ctx, Affected::Proposition(id), now)
+            .map(|_| ())
     }
     pub(super) fn refresh_turn(
         &self,
@@ -209,21 +215,22 @@ impl<T: for<'a> timeline::TimelineProvider<Transaction<'a>>> PropositionPlaces<'
         let rows = affected(tx, ctx, &Affected::Turn(id))?;
         self.refresh_rows(tx, ctx, rows, order, now)
     }
+    /// Trả thứ tự kể đã đọc, trống khi không lượt hay chỗ đóng nào bị động tới.
     fn refresh(
         &self,
         tx: &Transaction,
         ctx: ContextId,
         by: Affected,
         now: UtcMs,
-    ) -> Result<(), AppError> {
+    ) -> Result<Option<NarrativeOrder>, AppError> {
         let rows = affected(tx, ctx, &by)?;
         let closings = affected_closings(tx, ctx, &by)?;
         if rows.is_empty() && closings.is_empty() {
-            return Ok(());
+            return Ok(None);
         }
         let order = NarrativeOrder::load(tx, self.timeline, ctx)?;
         if order.scenes.is_none() && matches!(by, Affected::Scenes(_)) {
-            return Ok(());
+            return Ok(None);
         }
         for (proposition, stored) in closings {
             let chapter = stored.current(&order).chapter();
@@ -239,7 +246,43 @@ impl<T: for<'a> timeline::TimelineProvider<Transaction<'a>>> PropositionPlaces<'
                 ])?;
             }
         }
-        self.refresh_rows(tx, ctx, rows, &order, now)
+        self.refresh_rows(tx, ctx, rows, &order, now)?;
+        Ok(Some(order))
+    }
+
+    /// Nhãn trước khi dời, giữ tới lúc thao tác ghi xong.
+    fn hold(
+        &self,
+        tx: &Transaction,
+        ctx: ContextId,
+        moved: &Moved,
+    ) -> Result<Option<Box<dyn Any>>, AppError> {
+        let held = shift::hold(tx, self.timeline, ctx, moved)?;
+        Ok(held.map(|held| Box::new(held) as _))
+    }
+
+    /// Cập nhật lượt mất cảnh rồi mới so nhãn, vì bảng bỏ lượt mất cảnh.
+    fn settle(
+        &self,
+        tx: &Transaction,
+        ctx: ContextId,
+        moved: &Moved,
+        held: Option<Box<dyn Any>>,
+        now: UtcMs,
+    ) -> Result<(), AppError> {
+        let by = match moved {
+            Moved::Chapters(ids) => Affected::Chapters(ids.iter().copied().collect()),
+            Moved::Scenes(ids) => Affected::Scenes(ids.iter().copied().collect()),
+        };
+        let Some(order) = self.refresh(tx, ctx, by, now)? else {
+            return Ok(());
+        };
+        let map = ClosingMap {
+            order,
+            active: active_chapters(tx, ctx)?,
+        };
+        let held = held.and_then(|held| held.downcast::<shift::Kept>().ok());
+        shift::compare(tx, &map, ctx, moved, held.map(|held| *held), now)
     }
 
     fn refresh_rows(
@@ -328,28 +371,53 @@ impl<T: for<'a> timeline::TimelineProvider<Transaction<'a>>> PropositionPlaces<'
 impl<T: for<'a> timeline::TimelineProvider<Transaction<'a>>> NarrativeChangeHook
     for PropositionPlaces<'_, T>
 {
+    /// Chỉ lượt dời mới biết trước Chương, nên chỉ nó mới mở việc nhãn đổi.
+    fn before(
+        &self,
+        tx: &Transaction,
+        context: ContextId,
+        chapters: &[ChapterId],
+    ) -> Result<Option<Box<dyn Any>>, AppError> {
+        self.hold(tx, context, &Moved::Chapters(chapters))
+    }
     fn apply(&self, tx: &Transaction, change: &NarrativeChange) -> Result<(), AppError> {
+        NarrativeChangeHook::apply_after(self, tx, change, None)
+    }
+    fn apply_after(
+        &self,
+        tx: &Transaction,
+        change: &NarrativeChange,
+        held: Option<Box<dyn Any>>,
+    ) -> Result<(), AppError> {
         let (NarrativeKind::Archived(ids)
         | NarrativeKind::Restored(ids)
         | NarrativeKind::Moved(ids)) = &change.kind;
-        self.refresh(
-            tx,
-            change.context_id,
-            Affected::Chapters(ids.iter().copied().collect()),
-            change.now,
-        )
+        let moved = Moved::Chapters(ids);
+        self.settle(tx, change.context_id, &moved, held, change.now)
     }
 }
 impl<T: for<'a> timeline::TimelineProvider<Transaction<'a>>> SceneChangeHook
     for PropositionPlaces<'_, T>
 {
+    fn before(
+        &self,
+        tx: &Transaction,
+        context: ContextId,
+        scenes: Option<&[Uuid]>,
+    ) -> Result<Option<Box<dyn Any>>, AppError> {
+        self.hold(tx, context, &Moved::Scenes(scenes.unwrap_or_default()))
+    }
     fn apply(&self, tx: &Transaction, change: &SceneChange) -> Result<(), AppError> {
-        self.refresh(
-            tx,
-            change.context_id,
-            Affected::Scenes(change.scenes.iter().copied().collect()),
-            change.now,
-        )
+        SceneChangeHook::apply_after(self, tx, change, None)
+    }
+    fn apply_after(
+        &self,
+        tx: &Transaction,
+        change: &SceneChange,
+        held: Option<Box<dyn Any>>,
+    ) -> Result<(), AppError> {
+        let moved = Moved::Scenes(change.scenes);
+        self.settle(tx, change.context_id, &moved, held, change.now)
     }
 }
 

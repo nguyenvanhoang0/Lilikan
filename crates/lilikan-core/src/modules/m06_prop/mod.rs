@@ -127,6 +127,7 @@ mod turn_read;
 pub use turn_read::list_turns;
 mod places;
 mod review_places;
+mod shift;
 pub use places::{PropositionPlaces, set_orphan_hidden};
 pub use review_places::{PropositionReviewNames, PropositionReviewPlaces};
 mod turns;
@@ -465,6 +466,7 @@ pub fn revise_answer(
                     a.version
                 ],
             )?;
+            shift::forget(tx, ctx, id)?;
         }
         Ok(())
     })
@@ -497,7 +499,7 @@ pub fn set_final(
         {
             return Err(invalid("answer_id"));
         }
-        Ok(())
+        shift::forget(tx, ctx, id)
     })
 }
 
@@ -524,6 +526,7 @@ pub fn set_final_answers(
              AND answer_id=?3
              AND answer_version=?4",
         )?;
+        let mut changed = false;
         for a in current {
             let wanted = answers.contains(&a.id);
             if a.is_final != wanted {
@@ -534,7 +537,11 @@ pub fn set_final_answers(
                     a.version,
                     wanted
                 ])?;
+                changed = true;
             }
+        }
+        if changed {
+            shift::forget(tx, ctx, id)?;
         }
         Ok(())
     })
@@ -565,7 +572,7 @@ pub fn remove_answer(v: &Vault, ctx: ContextId, id: Uuid, answer: Uuid) -> Resul
              AND answer_id=?3",
             args,
         )?;
-        Ok(())
+        shift::forget(tx, ctx, id)
     })
 }
 
@@ -631,6 +638,7 @@ pub fn set_archived(
         let p = read_one(tx, ctx, op.root_object_id)?;
         if archived {
             archive::archive(tx, op, &[])?;
+            shift::forget(tx, ctx, p.id)?;
             crate::foundation::n2_library::review::close_turn_reviews(tx, ctx, p.id, op.now)
         } else {
             archive::restore(tx, op, |tx, _| unique(tx, ctx, p.id, &p.question))?;

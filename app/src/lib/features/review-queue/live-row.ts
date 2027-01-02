@@ -16,6 +16,29 @@ const destinations = new Map([
   ["volume", "review_queue.action.volume"],
   ["prop_proposition", "review_queue.action.proposition"],
 ]);
+// M6 gom mọi mệnh đề đổi nhãn vào một việc; mệnh đề đầu là đích mở (phiếu P-E51).
+export function shiftedPropositions({
+  item_kind,
+  payload,
+}: LibReviewItem): readonly { readonly turn_id: string | null }[] {
+  if (
+    item_kind !== "prop_shift_impact" ||
+    !payload ||
+    typeof payload !== "object" ||
+    Array.isArray(payload) ||
+    !Array.isArray(payload.propositions)
+  )
+    return [];
+  return payload.propositions.map((item) => ({
+    turn_id:
+      item &&
+      typeof item === "object" &&
+      !Array.isArray(item) &&
+      typeof item.turn_id === "string"
+        ? item.turn_id
+        : null,
+  }));
+}
 export function present(
   row: LibReviewItem,
   state: ReviewState,
@@ -55,6 +78,8 @@ export function present(
     if (key === "wiki_profile" || key === "idea" || key === "doc")
       title = t(`review_queue.shared.${key}`);
   }
+  const shifted = shiftedPropositions(row).length;
+  if (shifted) title = t("review_queue.row.propositions", { count: shifted });
   if (!kind && name) title = t("review_queue.row.named", { title, name });
   const subject =
     target_presence === "missing" && !name

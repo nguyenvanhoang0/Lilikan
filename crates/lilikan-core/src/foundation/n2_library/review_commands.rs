@@ -1,6 +1,6 @@
 //! N2 đọc hàng việc và kiểm trạng thái trong giao dịch của kho.
 use super::{
-    ArchiveMembers, ArchivedScene,
+    ArchiveMembers, ArchivedScene, review,
     review_places::{self, ReviewItemPlaces, ReviewVolumeFilter},
     update::invalid_field,
 };
@@ -451,6 +451,11 @@ pub fn lib_review_resolve(
                      closed_by=iif(?2 IS NULL,NULL,'author') WHERE item_id=?3",
                 params![req.state, resolved, req.item_id.as_bytes()],
             )?;
+            if req.state == "dismissed"
+                && let Some(payload) = review::remember_dismissed_labels(tx, req.item_id)?
+            {
+                item.payload = payload;
+            }
             item.state = req.state;
             item.resolved_utc_ms = resolved;
         }

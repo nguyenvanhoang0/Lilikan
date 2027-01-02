@@ -27,6 +27,7 @@ impl SceneChangeHook for Keeper<'_> {
         &self,
         tx: &Transaction<'_>,
         context_id: ContextId,
+        _: Option<&[Uuid]>,
     ) -> Result<Option<Box<dyn Any>>, AppError> {
         let (name, seen) = (self.name, pairs(&read(tx, context_id)));
         self.steps.borrow_mut().push(Step::Before {
@@ -163,6 +164,7 @@ fn an_error_in_the_first_call_skips_the_operation() {
             &self,
             _: &Transaction<'_>,
             _: ContextId,
+            _: Option<&[Uuid]>,
         ) -> Result<Option<Box<dyn Any>>, AppError> {
             Err(AppError::new("db.busy"))
         }

@@ -40,12 +40,13 @@ pub struct RelocatedScene {
 /// Timeline không xét công tắc `tl.lin` trước khi báo, bên nhận tự quyết định bỏ qua.
 pub trait SceneChangeHook {
     /// Đọc phần mô-đun cần giữ khi kho còn ở trạng thái cũ, trong cùng giao dịch. Không được ghi.
-    /// Lúc này chưa biết cảnh nào đổi. Thao tác không đổi mạch kể, kể cả lần gửi lại,
-    /// thì thứ trả về bị bỏ.
+    /// `scenes` là các cảnh thao tác sắp đụng tới, trống khi chưa có ID, như lúc tạo hay tách
+    /// cảnh. Thao tác không đổi mạch kể, kể cả lần gửi lại, thì thứ trả về bị bỏ.
     fn before(
         &self,
         _tx: &Transaction<'_>,
         _context_id: ContextId,
+        _scenes: Option<&[Uuid]>,
     ) -> Result<Option<Box<dyn Any>>, AppError> {
         Ok(None)
     }

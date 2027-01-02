@@ -135,9 +135,15 @@ impl Case {
         body: impl FnOnce(&Transaction) -> Result<T, AppError>,
     ) -> Result<T, AppError> {
         self.f.vault.write(DbFile::Workspace, |tx| {
-            with_scene_hooks(tx, self.f.context, NOW, hooks, body, |_, _| {
-                Ok(scenes.to_vec())
-            })
+            with_scene_hooks(
+                tx,
+                self.f.context,
+                NOW,
+                hooks,
+                Some(scenes),
+                body,
+                |_, _| Ok(scenes.to_vec()),
+            )
         })
     }
 
@@ -355,6 +361,7 @@ fn split_reports_both_scenes_once() {
                     c.f.context,
                     NOW,
                     &[&c.log],
+                    None,
                     |tx| {
                         let point = range(revision, 2, 4).start;
                         parts::split(tx, part, Role::Prose, point, new, NOW)
@@ -510,6 +517,7 @@ fn second_hook_error_rolls_everything_back() {
             context,
             NOW,
             hooks,
+            Some(&[scene]),
             |tx| parts::remove(tx, part),
             |_, ()| Ok(vec![scene]),
         )
@@ -954,6 +962,7 @@ fn split_includes_unchanged_source_group() {
                     c.f.context,
                     NOW,
                     &[&log],
+                    None,
                     |tx| {
                         parts::split(
                             tx,
