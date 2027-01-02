@@ -15,12 +15,12 @@
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/sqlite/workspace/m09_pub/0001_khoi_tao.sql` | dòng 25–75 | 25–75 | 310 |
 | 2 | `docs/phat-trien/sqlite/workspace/m09_pub/0003_bo_lan_dang.sql` | dòng 1–6 | 1–6 | 86 |
-| 3 | `crates/lilikan-core/src/modules/m09_pub/batch.rs` | dòng 1–140 | 1–140 | 475 |
+| 3 | `crates/lilikan-core/src/modules/m09_pub/batch.rs` | dòng 1–140 | 1–140 | 469 |
 | 4 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 74–79 | 74–79 | 174 |
-| 5 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 175–260 | 175–260 | 257 |
-| 6 | `crates/lilikan-core/src/modules/m09_pub/snapshot.rs` | dòng 117–175 | 117–175 | 228 |
-| 7 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 200–255 | 200–255 | 191 |
-| 8 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 620–662 | 620–662 | 218 |
+| 5 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 175–260 | 175–260 | 281 |
+| 6 | `crates/lilikan-core/src/modules/m09_pub/snapshot.rs` | dòng 117–175 | 117–175 | 233 |
+| 7 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 200–255 | 200–255 | 188 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 620–662 | 620–662 | 214 |
 | 9 | `app/src/lib/features/progress/StoryProgress.svelte` | dòng 60–110 | 60–110 | 157 |
 
 ## Mục tiêu
@@ -93,6 +93,7 @@ Lịch đăng.
 - **Với #1725** Bên gộp sau lấy `main`. #1725 bỏ phần chi tiết dưới hàng, thay bằng trang đọc: đưa `recordedLabel(record, chapter.chapter_no)` vào `lines` của mục; không cần giữ `direct`.
 - **Đã chọn** Lần đăng chưa gắn bản trước nay không có phần chi tiết; nay có ở ⋯ khi có số để nói. Ngày đăng sửa thành **sau** ngày ghi cũng nói «lúc ghi». Khác năm thì ngày ghi kèm năm.
 - **Kiểm** Trên mã cũ, 13 ca lõi đỏ; hai ca hồi quy (lần đăng cũ, Chương ở Lưu trữ) xanh sẵn. Bộ thử lõi, adapter, clippy, bộ kiểm tài liệu và `node --test` đạt; ba ca `n5_search::rebuild_faults` đỏ khi chạy bằng root, đạt bằng người dùng thường. Ba ca màn mới 10/10; bốn tệp Playwright của trang Tiến độ và trang Truyện 131/131, chưa chạy cả bộ Playwright.
+- **Lấy main 2/1** Xung đột chỉ ở mã băm của `commands.ts`, đã sinh lại; không đổi mã. Chạy lại bộ kiểm trên bản đã gộp: kết quả ở PR.
 - **Nợ hình** [P-G88](../phat-trien/no-hinh/P-G88.md). Chưa chạy trên Windows.
 - **Câu hỏi cho TL**
   1. Màn so **số**, không so dãy: «Ngoại truyện 2» đổi thành Chương 2 của dãy chính thì không hiện dòng nào. Muốn so cả dãy thì `StoryChapter` phải trả thêm dãy. Có cần không?
