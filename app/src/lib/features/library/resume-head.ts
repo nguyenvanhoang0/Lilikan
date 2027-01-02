@@ -19,8 +19,11 @@ export type ResumeState =
     }
   | {
       readonly kind: "point";
-      readonly line: string;
-      // Bản và lần lưu, hiện khi rê chuột.
+      // Cả dòng là `lead`, `title` rồi `tail`. Hẹp thì `title`, tên Chương hay bản thảo, co trước (phiếu P-F97).
+      readonly lead: string;
+      readonly title: string;
+      readonly tail: string;
+      // Cả dòng, rồi bản và lần lưu; hiện khi rê chuột.
       readonly detail: string;
       // Vì sao đây không phải điểm đã lưu; `null` khi đúng là điểm đã lưu.
       readonly note: string | null;

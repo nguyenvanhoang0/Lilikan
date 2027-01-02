@@ -233,14 +233,14 @@ test("row 9: Ideas and Wiki open on the words carried over", async ({
 }) => {
   await page.addInitScript(installSampleHook);
   await page.goto("/#/p/wiki?q=h%E1%BA%A3i%20%C4%91%C4%83ng");
-  const wiki = page.locator(".search input").first();
+  const wiki = page.getByRole("tabpanel").locator(".search input").first();
   await expect(wiki).toHaveValue("hải đăng");
   // Dùng xong thì địa chỉ không giữ câu, để quay lại vẫn gặp bộ lọc vừa sửa.
-  await expect(page).toHaveURL(/#\/p\/wiki$/);
+  await expect(page).toHaveURL(/#\/library\?tab=wiki$/);
   await page.goto("/#/p/ideas?q=h%E1%BA%A3i%20%C4%91%C4%83ng");
   const ideas = page.locator("[data-search] input").first();
   await expect(ideas).toHaveValue("hải đăng");
-  await expect(page).toHaveURL(/#\/p\/ideas$/);
+  await expect(page).toHaveURL(/#\/library\?tab=ideas$/);
   const ipc = sampleIpc(page.evaluate.bind(page));
   const listed = async () =>
     (await ipc.calls()).filter(({ command }) => command === "ideaList").length;

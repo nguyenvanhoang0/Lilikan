@@ -20,7 +20,12 @@ async function open(p, patch = {}, faults = [], query = "") {
     (f) => {
       globalThis.lilikanSample = { calls: [], held: [], faults: f };
     },
-    [{ command: list, callNumber: 1, patch }, ...faults],
+    // Lượt 1 đếm cho số trên tab của Thư viện, lượt 2 mới là của danh sách (phiếu P-F97).
+    [
+      { command: list, callNumber: 1, patch },
+      { command: list, callNumber: 2, patch },
+      ...faults,
+    ],
   );
   await p.goto("/" + query + "#/p/timelines");
   await expect(btn(p, "+ Timeline")).toBeVisible();
@@ -136,7 +141,7 @@ test("one call for 500 stories, 1000 rows fit 840 px", async ({ page: p }) => {
   // Chỉ vẽ các dòng nhìn thấy; tổng số đọc ở `aria-setsize`.
   await expect(rows(p).first()).toHaveAttribute("aria-setsize", "1000");
   expect(await rows(p).count()).toBeLessThan(60);
-  expect(await calls(p, list)).toHaveLength(1);
+  expect(await calls(p, list)).toHaveLength(2);
   expect(
     await rows(p).evaluateAll((rs) =>
       rs.every(
@@ -178,7 +183,11 @@ test("the Library tab retries failed reads in place", async ({ page: p }) => {
 test("a failed reread after creating closes the dialog and offers a retry", async ({
   page: p,
 }) => {
-  await open(p, {}, [{ command: list, callNumber: 2, code: "db.busy" }]);
+  // Ghi xong thì vừa đọc lại danh sách vừa đếm lại số trên tab.
+  await open(p, {}, [
+    { command: list, callNumber: 3, code: "db.busy" },
+    { command: list, callNumber: 4, code: "db.busy" },
+  ]);
   await btn(p, "+ Timeline").click();
   await independent(p).click();
   await field(p).fill("Sông");
@@ -186,7 +195,7 @@ test("a failed reread after creating closes the dialog and offers a retry", asyn
   await expect(p.getByRole("alert")).toBeVisible();
   await expect(dialog(p)).toHaveCount(0);
   await expect(btn(p, "Tạo")).toHaveCount(0);
-  await expect(p).toHaveURL(/p\/timelines$/);
+  await expect(p).toHaveURL(/library\?tab=timelines$/);
   await btn(p, "Thử lại").click();
   await expect(rows(p).filter({ hasText: "Sông" })).toHaveCount(1);
   expect(await calls(p, create)).toHaveLength(1);
@@ -219,7 +228,7 @@ test("P-F73 case 1 one click reads the last scenes, two open the timeline", asyn
   await rows(p).first().click();
   await expect(lastScenes(p)).toHaveCount(3);
   await expect(reader(p)).toContainText(/Mùa gió chướng · \d+ cảnh/);
-  await expect(p).toHaveURL(/p\/timelines$/);
+  await expect(p).toHaveURL(/library\?tab=timelines$/);
   await rows(p).first().dblclick();
   await expect(place(p)).toHaveText("Soạn thảo › Mùa gió chướng");
   await p.goBack();

@@ -72,7 +72,14 @@ async function open(
           "lilikan.sample",
           JSON.stringify({
             stories: stories.map(({ id, title }, i) => ({
-              story: { story_id: id, title },
+              story: {
+                story_id: id,
+                title,
+                description: null,
+                cover_asset_id: null,
+                created_utc_ms: 0,
+                updated_utc_ms: 0,
+              },
               context_id: "00000000-0000-0000-0004-00000000000" + i,
               volumes: [],
             })),

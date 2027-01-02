@@ -80,7 +80,14 @@ async function open(
           "lilikan.sample",
           JSON.stringify({
             stories: stories.map(({ id, title }, i) => ({
-              story: { story_id: id, title },
+              story: {
+                story_id: id,
+                title,
+                description: null,
+                cover_asset_id: null,
+                created_utc_ms: 0,
+                updated_utc_ms: 0,
+              },
               context_id: contextOf(i),
               volumes: [],
             })),
@@ -161,7 +168,7 @@ test("creates, adds an alias, renames, archives and undoes with reloads in betwe
   ]);
   await expect(page).toHaveURL(/wiki-profile\?id=/);
   await button(page, "Quay lại").click();
-  await expect(page).toHaveURL(/#\/p\/wiki$/);
+  await expect(page).toHaveURL(/#\/library\?tab=wiki$/);
   await page.getByRole("link", { name: /Hạnh/ }).click();
 
   await command(page, "Tên khác…");
@@ -270,7 +277,7 @@ for (const [way, leave] of [
     await button(page, "+ Tạo hồ sơ").click();
     await nameBox(page).fill("Triều");
     await leave(page);
-    await expect(page).toHaveURL(/#\/p\/wiki$/);
+    await expect(page).toHaveURL(/#\/library\?tab=wiki$/);
     await expect(page.getByRole("link", { name: /Hạnh/ })).toBeVisible();
     expect(await sent(ipc, "wikiProfileCreate")).toHaveLength(0);
   });
@@ -289,7 +296,7 @@ for (const [way, leave] of [
     ).toBeChecked();
     await backButton(page).click();
     await button(dialog, "Bỏ trang mới").click();
-    await expect(page).toHaveURL(/#\/p\/wiki$/);
+    await expect(page).toHaveURL(/#\/library\?tab=wiki$/);
     expect(await sent(ipc, "wikiProfileCreate")).toHaveLength(0);
   });
 }
@@ -670,7 +677,9 @@ test("opens the archived profile in the archive from the notice", async ({
   await button(page.getByRole("dialog"), "Lưu trữ").click();
   await expect(button(toast(page), "Hoàn tác")).toBeVisible();
   await button(toast(page), "Xem trong Lưu trữ").click();
-  await expect(page).toHaveURL(new RegExp(`#/p/archive\\?focus=${HANH}$`));
+  await expect(page).toHaveURL(
+    new RegExp(`#/library\\?tab=archive&focus=${HANH}$`),
+  );
   await expect(page.locator("li[data-highlighted]")).toHaveCount(1);
   await expect(page.locator("li[data-highlighted]")).toContainText("Hạnh");
   await expect(toast(page)).toHaveCount(0);

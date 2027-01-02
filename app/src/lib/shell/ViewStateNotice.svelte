@@ -3,6 +3,7 @@
 <script lang="ts">
   import { t } from "../i18n/translate";
   import Button from "../ui/basic/Button.svelte";
+  import { readOnlyShown } from "./shown-notice";
   import type { ViewState } from "./view-state";
 
   interface Props {
@@ -20,7 +21,10 @@
     busy: "loi.db.busy",
     locked: "loi.vault.locked",
   };
-  const messageKey = $derived(MESSAGE_KEYS[state]);
+  const alreadyShown = readOnlyShown();
+  const messageKey = $derived(
+    state === "read_only" && alreadyShown() ? undefined : MESSAGE_KEYS[state],
+  );
 </script>
 
 {#if messageKey}

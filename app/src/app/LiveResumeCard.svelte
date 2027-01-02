@@ -34,6 +34,9 @@
     timeStyle: "short",
   });
 
+  // Không có trong tên do tác giả đặt.
+  const TITLE_SLOT = "\u0000";
+
   // Điểm đọc được gần nhất, giữ trong phiên (phiếu P-E79). Mục ở Lưu trữ giữ mã chứ không giữ hàm mở: hàm thuộc
   // về lần dựng này.
   type Found =
@@ -45,7 +48,9 @@
       }
     | {
         readonly kind: "point";
-        readonly line: string;
+        readonly lead: string;
+        readonly title: string;
+        readonly tail: string;
         readonly detail: string;
         readonly note: string | null;
       };
@@ -105,11 +110,19 @@
     const saved = versions.revisions.find(
       (entry) => entry.revision_id === revision_id,
     );
-    let line: string;
+    const story =
+      home.story_title === null
+        ? null
+        : home.story_title.trim() || t("library.story.untitled");
+    let title: string;
+    // Câu dịch với `title` tùy chọn: một lần để nguyên chỗ trống mà cắt, một lần điền đủ cho chú giải.
+    let place: (title: string) => string;
     if (home.kind === "draft") {
-      line = t("library.resume.draft", {
-        title: home.title || (await untitled(target)),
-      });
+      title = home.title || (await untitled(target));
+      place = (title) =>
+        story === null
+          ? t("library.resume.draft", { title })
+          : t("library.resume.draft_in_story", { story, title });
     } else {
       const { chapters } = await commands.libChapterList({
         story_id: home.story_id,
@@ -120,19 +133,33 @@
       const no = chapters.find(
         ({ doc_id }) => doc_id === target.doc_id,
       )?.chapter_no;
-      const title = home.title || t("library.chapter.untitled");
-      line = no == null ? title : t("library.resume.chapter", { no, title });
+      title = home.title || t("library.chapter.untitled");
+      place = (title) =>
+        no == null
+          ? t("library.resume.chapter_unnumbered", {
+              story: story ?? "",
+              title,
+            })
+          : t("library.resume.chapter", { story: story ?? "", no, title });
     }
+    const [lead = "", tail = ""] = place(TITLE_SLOT).split(TITLE_SLOT);
     const name = version ? versionName(version) : "";
     return {
       kind: "point",
-      line,
-      detail: saved
-        ? t("library.resume.detail", {
-            version: name,
-            time: TIME.format(saved.saved_utc_ms),
-          })
-        : name,
+      lead,
+      title,
+      tail,
+      detail: [
+        place(title),
+        saved
+          ? t("library.resume.detail", {
+              version: name,
+              time: TIME.format(saved.saved_utc_ms),
+            })
+          : name,
+      ]
+        .filter(Boolean)
+        .join("\n"),
       note:
         res.point_source === "main_pane"
           ? t(

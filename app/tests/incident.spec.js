@@ -825,17 +825,24 @@ for (const width of [1100, 1440]) {
       "#/search",
       "#/settings",
       "#/settings/data",
-      "#/p/wiki",
+      "#/library?tab=wiki",
       "#/p/timeline",
-      "#/p/archive",
+      "#/library?tab=archive",
     ]) {
-      await page.evaluate((to) => history.replaceState(null, "", to), hash);
+      // Mục lịch sử của trang đã mở mang đường quay lại; thiếu nó thì là vừa tới tab, và trang cuộn tới dải tab.
+      await page.evaluate(
+        (to) => history.replaceState({ trail: [] }, "", to),
+        hash,
+      );
       await setIncident(page, 1, "clean");
       const notice = banner(page, restored);
       await expect(notice, hash).toHaveCount(1);
       await expect(notice, hash).toBeVisible();
       await expect(notice, hash).toContainText(LOST);
-      expect(new URL(page.url()).hash.split("?")[0], hash).toBe(hash);
+      const { hash: kept } = new URL(page.url());
+      expect(hash.startsWith("#/library") ? kept : kept.split("?")[0]).toBe(
+        hash,
+      );
       await expect(editor(page), hash).toHaveCount(0);
       const scroller = page.locator("[data-scroll-pane]");
       const [box, content, pane] = await Promise.all(

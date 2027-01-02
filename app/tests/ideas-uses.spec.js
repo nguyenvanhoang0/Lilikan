@@ -254,8 +254,9 @@ test("lists all 60 drafts across pages and keeps the button in the dialog", asyn
   const search = box(page).getByLabel("Tìm Chương, bản thảo, cảnh");
   await search.fill("nhap so");
   await expect(box(page).getByRole("option")).toHaveCount(60);
+  // Lượt đầu là của tab Bản thảo ở Thư viện, trang chứa tab Ý tưởng.
   expect((await calls(page, "libDraftList")).map((r) => r.offset)).toEqual([
-    0, 0, 24, 24,
+    0, 0, 0, 24, 24,
   ]);
   await search.fill("");
   await expect(box(page).getByRole("option")).toHaveCount(200);

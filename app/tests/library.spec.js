@@ -33,7 +33,7 @@ function trackWarnings(page) {
 const nav = (page) =>
   page.getByRole("navigation", { name: "Điều hướng chính" });
 const storyCards = (page) =>
-  page.getByRole("region", { name: /^Truyện · / }).getByRole("listitem");
+  page.getByRole("region", { name: /^Truyện( · |$)/ }).getByRole("listitem");
 
 test("B03-1 shell has a navbar that opens the Library and comes back", async ({
   page,
@@ -212,7 +212,10 @@ test("B03-R1 returning to the shelf restores focus and scroll position", async (
   await page.keyboard.press("Enter");
   await expect(page.getByText("Trang 2 / 3")).toBeVisible();
   await expect(storyCards(page).last().getByRole("link")).toBeFocused();
-  await expect.poll(() => pageTop(page)).toBe(scrollBefore);
+  // Chiều cao thẻ có phần lẻ nên vị trí cuộn làm tròn lệch nhiều nhất 1 px.
+  await expect
+    .poll(async () => Math.abs((await pageTop(page)) - scrollBefore))
+    .toBeLessThanOrEqual(1);
 });
 
 // B03-R2: hai ngưỡng bề rộng của vỏ — dưới 1.024 px kiểu Phẳng (quyết định P-B02 05/12),
@@ -859,7 +862,8 @@ const ipcOf = (page) => sampleIpc((run, arg) => page.evaluate(run, arg));
 const control = (page, name) => page.getByRole("button", { name, exact: true });
 const search = (page) => page.getByRole("textbox", { name: "Tìm Truyện" });
 const sorting = (page) => page.getByRole("combobox", { name: "Sắp xếp" });
-const shelfRegion = (page) => page.getByRole("region", { name: /^Truyện · / });
+const shelfRegion = (page) =>
+  page.getByRole("region", { name: /^Truyện( · |$)/ });
 const groupTabs = (page) =>
   page.getByRole("tablist", { name: "Mục khác trong Thư viện" });
 const shelfReads = async (page) =>

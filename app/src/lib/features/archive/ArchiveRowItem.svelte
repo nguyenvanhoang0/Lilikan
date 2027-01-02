@@ -10,15 +10,25 @@
     today: string;
     readOnly: boolean;
     highlighted: boolean;
+    // Chưa khôi phục được vì công cụ đang tắt: lý do đã qua t() và địa chỉ của Bộ công cụ (phiếu P-F97).
+    blocked?: { readonly reason: string; readonly href: string } | undefined;
     // Không có thì hàng chỉ để xem (loại lạ, phiếu P-E20).
     onrestore?: () => void;
     // Không có thì không vẽ nút: lõi chưa có lệnh xóa vĩnh viễn (phiếu P-E20).
     onpurge?: () => void;
   }
 
-  let { row, today, readOnly, highlighted, onrestore, onpurge }: Props =
-    $props();
+  let {
+    row,
+    today,
+    readOnly,
+    highlighted,
+    blocked,
+    onrestore,
+    onpurge,
+  }: Props = $props();
 
+  const reasonId = $props.id();
   const name = $derived(rowName(row));
 </script>
 
@@ -36,6 +46,12 @@
         · {t("archive.row.along", { number: row.carrier.number })}
       {/if}
     </small>
+    {#if blocked}
+      <small>
+        <span id={reasonId}>{blocked.reason}</span>
+        · <a href={blocked.href}>{t("archive.row.toolset")}</a>
+      </small>
+    {/if}
   </span>
   <span class="text">{kindName(row.kind)}</span>
   <span class="text" data-place>{placeText(row)}</span>
@@ -70,8 +86,9 @@
         <button
           type="button"
           data-restore
-          disabled={readOnly}
+          disabled={readOnly || blocked !== undefined}
           aria-label={t("archive.row.restore_name", { name })}
+          aria-describedby={blocked && reasonId}
           onclick={onrestore}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -134,6 +151,15 @@
   .name small,
   .day {
     color: var(--color-text-muted);
+  }
+
+  a {
+    color: var(--color-accent);
+  }
+
+  a:focus-visible {
+    border-radius: var(--radius-control);
+    outline: var(--focus-ring-width) solid var(--color-focus);
   }
 
   .name small {
