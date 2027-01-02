@@ -71,6 +71,20 @@ function idOf(value: unknown, prefix: "t" | "f"): string | null {
 
 // ---------- ghi ----------
 
+// Mốc cũ của Tìm kiếm chỉ sống trong phiên app: khung phụ thì bỏ, khung Chính thì nhớ bài của nó, trừ khi bài đó đã có
+// khung khác.
+function lasting({ tabs }: Workspace, frame: Frame): boolean {
+  return (
+    frame.oldRevision === undefined ||
+    (frame.role === "main" &&
+      !tabs.some((tab) =>
+        tab.frames.some(
+          (other) => other !== frame && other.docId === frame.docId,
+        ),
+      ))
+  );
+}
+
 export function writeLayout({ space, reading, resume }: SavedLayout): string {
   return JSON.stringify({
     v: VERSION,
@@ -87,18 +101,24 @@ export function writeLayout({ space, reading, resume }: SavedLayout): string {
       layout: tab.layout,
       ratios: tab.ratios,
       child: tab.child,
-      frames: tab.frames.map((frame) => ({
-        id: frame.id,
-        kind: frame.screen ? "screen" : frame.snapshot ? "snapshot" : "doc",
-        doc: frame.docId,
-        context: frame.contextId,
-        title: frame.title,
-        label: frame.label,
-        role: frame.role,
-        snapshot: frame.snapshot,
-        screen: frame.screen,
-        reading: reading.get(frame.id),
-      })),
+      frames: tab.frames
+        .filter((frame) => lasting(space, frame))
+        .map((frame) => ({
+          id: frame.id,
+          kind: frame.screen ? "screen" : frame.snapshot ? "snapshot" : "doc",
+          doc: frame.docId,
+          context: frame.contextId,
+          title: frame.title,
+          label: frame.label,
+          role: frame.role,
+          snapshot: frame.snapshot,
+          screen: frame.screen,
+          reading: reading.get(frame.id),
+          stands: frame.standsFor && {
+            context: frame.standsFor.contextId,
+            doc: frame.standsFor.docId,
+          },
+        })),
     })),
   });
 }
@@ -134,7 +154,18 @@ function readFrame(value: unknown, known: KnownViews): Frame | null {
   const docId = textOf(saved.doc);
   const contextId = textOf(saved.context) as ContextId | null;
   if (docId === null || contextId === null) return null;
-  if (saved.kind === "doc") return { ...names, docId, contextId, role };
+  if (saved.kind === "doc") {
+    const stands = readDoc(saved.stands);
+    return {
+      ...names,
+      docId,
+      contextId,
+      role,
+      ...(stands && {
+        standsFor: { docId: stands.doc_id, contextId: stands.context_id },
+      }),
+    };
+  }
   if (saved.kind !== "snapshot") return null;
   const snapshot = fieldsOf(saved.snapshot);
   const revisionId = textOf(snapshot.revisionId);
@@ -267,7 +298,12 @@ export function readLayout(text: string | null, known: KnownViews): LayoutRead {
     seq: Math.max(isCount(saved.seq) ? saved.seq : 0, highest + 1),
   });
   return space
-    ? { kind: "layout", space, reading, resume: readDoc(saved.resume) }
+    ? {
+        kind: "layout",
+        space,
+        reading,
+        resume: readDoc(saved.resume),
+      }
     : none;
 }
 

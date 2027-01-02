@@ -1,6 +1,8 @@
 // Phần của khung viết `DocPane` mà Studio dùng (phiếu P-B95): nhận quyền sửa, và những gì đầu trang, menu ⋯ đọc.
 import type { Editor } from "@tiptap/core";
 import type { DocEditor } from "../lib/editor/create-editor";
+import type { SearchOpenTarget } from "../lib/bridge/search";
+import type { Frame } from "../lib/features/studio-tabs/tabs";
 import type { OpenedScene, WritingAid } from "../lib/shell/registry";
 import type { AppError } from "../lib/types/gen/AppError";
 import type { DocTarget } from "../lib/types/gen/DocTarget";
@@ -27,6 +29,61 @@ export interface SavedOpening {
 export interface AidOpening {
   readonly target: DocTarget;
   readonly aid: WritingAid;
+}
+
+// Một kết quả Tìm kiếm vừa chọn, chờ Soạn thảo đo xong vùng khung rồi đặt vào chỗ (phiếu P-F39). `writing`: Chương đang
+// viết lúc đó; `null` là chưa có khung nào để viết.
+export interface SearchArrival {
+  readonly opening: SearchOpenTarget;
+  readonly writing: DocTarget | null;
+}
+
+export type SearchOpenings = ReadonlyMap<string, SearchOpenTarget>;
+
+// Mốc cũ thì khung khóa bằng cả mốc.
+export const revisionOf = ({ snapshot, revision }: SearchOpenTarget) =>
+  snapshot ? revision : undefined;
+
+// Khung đang hiện đúng kết quả đó.
+export const holdsResult = (frame: Frame, opening: SearchOpenTarget) =>
+  frame.docId === opening.target.doc_id &&
+  frame.contextId === opening.target.context_id &&
+  frame.oldRevision === revisionOf(opening) &&
+  !frame.snapshot;
+
+// Bỏ kết quả của khung đã đóng hoặc đã mở bài khác.
+export function keepOpenings(
+  openings: SearchOpenings,
+  frames: readonly Frame[],
+): SearchOpenings {
+  const kept = [...openings].filter(([id, opening]) =>
+    frames.some((frame) => frame.id === id && holdsResult(frame, opening)),
+  );
+  return kept.length === openings.size ? openings : new Map(kept);
+}
+
+// Phiên viết mở lại tại chỗ: kết quả bản thường đã xem xong nên bỏ, để con trỏ về chỗ đang viết; mốc cũ đang xem ở lại.
+export const snapshotsOnly = (openings: SearchOpenings): SearchOpenings =>
+  new Map([...openings].filter(([, { snapshot }]) => snapshot !== null));
+
+// Bài vừa sang ngữ cảnh khác (P-F89): kết quả bản thường của nó thì bỏ như trên, mốc cũ theo ngữ cảnh mới để khung
+// không hiện bản chính dưới tên mốc cũ.
+export function rehomeOpenings(
+  openings: SearchOpenings,
+  target: DocTarget,
+): SearchOpenings {
+  const { doc_id, context_id } = target;
+  const other = (opening: SearchOpenTarget) => opening.target.doc_id !== doc_id;
+  return new Map(
+    [...openings]
+      .filter(([, opening]) => other(opening) || opening.snapshot !== null)
+      .map(([id, opening]) => [
+        id,
+        other(opening)
+          ? opening
+          : { ...opening, target, hit: { ...opening.hit, context_id } },
+      ]),
+  );
 }
 
 export interface SavedBody {
@@ -91,6 +148,8 @@ export interface DocPaneApi extends EditPane {
   closeTopLayer(): boolean;
   canFind(): boolean;
   find(withReplace: boolean): Promise<void>;
+  // Chữ ở thanh tìm đang mở, không có thì chữ đang bôi trong một đoạn; rỗng khi không có cả hai (phiếu P-F39).
+  searchText(): string;
   savedBody(): Promise<SavedBody | null>;
   // Con trỏ hiện tại, kể cả khi phiên viết đã khép.
   caret(): Caret | null;

@@ -6,6 +6,9 @@ export interface ScopeChoice {
   kind: ScopeKind;
   // Mục tác giả tự chọn; trống thì theo nơi vừa mở Tìm kiếm.
   key: string | null;
+  // Quyển, Chương đã chọn ở lần mở trước: chỉ dùng lại khi chỗ đang viết còn nằm trong đó, không tự sang Quyển hay
+  // Chương khác (phiếu P-F39, ca 15).
+  was?: string | null;
   storyId?: StoryId;
 }
 
@@ -18,7 +21,7 @@ export function choiceOf(option: ScopeOption): ScopeChoice {
 
 export function pickScope(
   options: readonly ScopeOption[],
-  { kind, key, storyId }: ScopeChoice,
+  { kind, key, was, storyId }: ScopeChoice,
   preferDraft: boolean,
 ): ScopeOption | undefined {
   const first = (test: (option: ScopeOption) => boolean) => options.find(test);
@@ -32,7 +35,10 @@ export function pickScope(
       : undefined) ??
     first(
       (option) =>
-        option.kind === kind && (kind === "library" || option.current === true),
+        option.kind === kind &&
+        (kind === "library" ||
+          (option.current === true &&
+            (kind === "story" || kind === "draft" || option.key === was))),
     ) ??
     first((option) => isStory(option) && option.current === true) ??
     first(isStory) ??

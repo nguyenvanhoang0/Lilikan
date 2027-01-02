@@ -38,6 +38,7 @@ import { readDoc } from "./foreign-content";
 import { dropLinkUnderline } from "./link-paste";
 import { createFormatter, type Formatter } from "./format";
 import { INVALID_TEXT } from "./text-guard";
+import { WritingSpot } from "./writing-spot.svelte";
 
 // Cây nội dung theo content-schema.json (khung: noi_dung.schema.json).
 export type DocContent = JSONContent;
@@ -76,6 +77,8 @@ export interface DocEditor {
   readonly editor: Editor;
   // Tìm và thay trong Doc này (P-B74).
   readonly find: Finder;
+  // Chỗ đang viết trước lượt tìm, để về lại (P-F39).
+  readonly spot: WritingSpot;
   // Lệnh và trạng thái của thanh định dạng (P-B75).
   readonly format: Formatter;
   // Nội dung có dấu hay khối mà bản app này không biết: chỉ đọc, không báo thay đổi (P-F07, Bất biến 4).
@@ -445,6 +448,7 @@ export function createDocEditor(options: EditorOptions): DocEditor {
   return {
     editor,
     find: createFinder(editor),
+    spot: new WritingSpot(editor),
     format,
     isForeign: () => foreign !== null,
     getContent: () => foreign ?? editor.getJSON(),

@@ -13,6 +13,7 @@
   import { caretAfterEdits } from "../lib/editor/caret-after-edits";
   import DocEditor from "../lib/editor/DocEditor.svelte";
   import FindBar from "../lib/editor/FindBar.svelte";
+  import WritingSpotLine from "../lib/editor/WritingSpotLine.svelte";
   import { readDoc } from "../lib/editor/foreign-content";
   import type { SelectionCommand } from "../lib/editor/selection";
   import SelectionLayer from "../lib/editor/SelectionLayer.svelte";
@@ -94,6 +95,8 @@
     // Điểm của không gian khi mở từ Viết tiếp lúc khởi động, cùng đích với `target`.
     resume: StartupResume | null;
     searchOpening: SearchOpenTarget | null;
+    // Kết quả nằm ở chính Chương đang viết: có lối về con trỏ cũ.
+    returnable: boolean;
     notice: IncidentNotice | null;
     // Lỗi đọc tên và số liệu của Doc, do nơi dùng đọc.
     namesError: AppError | null;
@@ -113,6 +116,8 @@
     oneditable?: () => void;
     onopenmain: () => Promise<TargetResult["status"] | undefined>;
     onacknowledge: () => void;
+    // Bài này thuộc một Truyện: tìm câu ở thanh tìm trong cả Truyện.
+    onsearchstory?: (query: string) => void;
     onretrynames: () => void;
     // Xin lại quyền sửa cho khung này.
     onretryedit: () => void;
@@ -141,6 +146,7 @@
     onreading,
     resume,
     searchOpening,
+    returnable,
     notice,
     namesError,
     head,
@@ -151,6 +157,7 @@
     oneditable,
     onopenmain,
     onacknowledge,
+    onsearchstory,
     onretrynames,
     onretryedit,
     onresumed,
@@ -167,9 +174,14 @@
   let findBar = $state<{
     show(withReplace: boolean): Promise<void>;
     dismiss(): void;
+    text(): string;
   }>();
   let selectionLayer = $state<{ dismiss(): boolean }>();
   let finding = $state(false);
+  // Sang tab khác thì thôi nhớ chỗ trước lúc tìm (phiếu P-F39, ca 13).
+  $effect(() => {
+    if (!shown) untrack(() => shownDocEditor?.spot.forget());
+  });
   let sceneCommand = $state.raw<SelectionCommand | null>(null);
   let opened = $state<EdDocOpenRes | null>(null);
   let error = $state<unknown>(null);
@@ -354,6 +366,18 @@
     } satisfies AppError;
   }
 
+  function searchText(): string {
+    const typed = findBar?.text() ?? "";
+    const tiptap = shownEditor;
+    if (typed !== "" || !tiptap) return typed;
+    const { selection } = tiptap.state;
+    const { from, to } = selection;
+    return selection.$from.sameParent(selection.$to) &&
+      selection.$from.parent.isTextblock
+      ? tiptap.state.doc.textBetween(from, to, " ", " ").trim()
+      : "";
+  }
+
   async function screenText(): Promise<string | null> {
     await settle();
     const tiptap = editor?.docEditor()?.editor;
@@ -445,6 +469,7 @@
       },
       canFind: () => findBar !== undefined,
       find: (withReplace) => findBar?.show(withReplace) ?? Promise.resolve(),
+      searchText,
       savedBody,
       caret: currentCaret,
       markSaved,
@@ -504,7 +529,8 @@
     const shownVersion = opened?.can_edit
       ? opened.version_id
       : continued?.versionId;
-    if (!searchOpening && toWorking?.fromPoint) {
+    const arriving = searchOpening !== null && searchOpening !== shownSearch;
+    if (!arriving && toWorking?.fromPoint) {
       const [point, working] = await Promise.all([
         read(true, WORKSPACE_KEY, true),
         read(false, null),
@@ -512,7 +538,7 @@
       // Điểm Viết tiếp ở bản khác thì vẫn mở bản đang viết.
       return point.version_id === working.version_id ? point : read(true, null);
     }
-    if (!searchOpening && (toWorking !== null || shownVersion !== undefined)) {
+    if (!arriving && (toWorking !== null || shownVersion !== undefined)) {
       const working = await read(true, null);
       if (toWorking !== null || working.version_id === shownVersion)
         return working;
@@ -715,18 +741,39 @@
         tiptap,
         { paragraph_id: id, offset: position.offset_utf16 },
         "middle",
-      ) === "exact"
+      ) === "exact" &&
+      markMatch(tiptap, opening)
     );
   }
+
+  // Khung chỉ đọc không có con trỏ nháy, nên chỗ khớp phải được tô.
+  function markMatch(tiptap: Editor, { hit }: SearchOpenTarget): true {
+    const { selection } = tiptap.state;
+    const { from } = selection;
+    const [start, end] = hit.match_utf16 ?? [0, 0];
+    const to = Math.min(from + end - start, selection.$from.end());
+    if (to > from) editor?.docEditor()?.find.mark({ from, to });
+    return true;
+  }
+
+  const oldCaret = (res: EdDocOpenRes) =>
+    res.resume === null ? keptCaret : asCaret(res.resume.caret);
 
   function prepare(tiptap: Editor, res: EdDocOpenRes) {
     keepSaved(res.revision_id, res.content as DocContent);
     savedByRev.set(res.revision_id, res.content as DocContent);
     // Bản dựng để đọc của nội dung lạ không giữ thứ tự nút của revision: mở ở đầu bài thay vì báo lỗi.
+    const instance = editor?.docEditor();
+    // Kết quả ở chính Chương đang viết: nhớ con trỏ cũ rồi mới tới đoạn khớp (phiếu P-F39, hàng 2).
+    const before = returnable && res.can_edit ? oldCaret(res) : null;
+    const origin =
+      before && placeCaret(tiptap, before, "middle") !== "missing"
+        ? instance?.spot.here()
+        : undefined;
     if (
       searchOpening &&
       !placeSearchCaret(tiptap, searchOpening) &&
-      editor?.docEditor()?.isForeign() !== true
+      instance?.isForeign() !== true
     ) {
       invalidSearchPosition("Search segment is missing in the opened revision");
       return;
@@ -735,11 +782,7 @@
     // Lúc khởi động đặt theo điểm của không gian; mở thường dùng điểm của Doc do lõi trả kèm.
     // Khung phụ chỉ đọc không cuộn tới chỗ viết cũ.
     const middle = resuming !== null || (res.resume !== null && res.can_edit);
-    const caret = resuming
-      ? resuming.caret
-      : res.resume === null
-        ? keptCaret
-        : asCaret(res.resume.caret);
+    const caret = resuming ? resuming.caret : oldCaret(res);
     const placement: CaretPlacement | null =
       searchOpening || caret === null
         ? null
@@ -756,6 +799,7 @@
         session?.moveCaret(caretOf(tiptap));
       }
     });
+    if (origin) instance?.spot.offerFrom(origin);
     counts = docCounts(tiptap);
     tiptap.on("transaction", ({ transaction }) => {
       if (transaction.docChanged || transaction.selectionSet)
@@ -951,7 +995,10 @@
         bind:open={finding}
         docEditor={() => editor?.docEditor() ?? null}
         target={findTarget}
+        covered={coveredTop}
+        {onsearchstory}
       />
+      {#if !finding}<WritingSpotLine spot={shownDocEditor?.spot ?? null} />{/if}
     </div>
     <div class="paper" style:--end-room={`${endRoom}px`}>
       {#if head !== null}

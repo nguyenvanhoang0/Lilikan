@@ -186,6 +186,7 @@ test("case 1: opening again writes nothing into the chapters", async ({
   page,
 }) => {
   const docs = await openThreeTabs(page);
+  await type(page, "Mười hai", " Sau cùng.");
   await closeApp(page);
   const before = (await state(page)).docs;
   await openApp(page);
@@ -215,7 +216,7 @@ test("case 1b: a side frame that was being edited stays a side frame and keeps t
   expect(await chapterUrl(page)).toBe(docs["Mười hai"]);
 });
 
-test("case 1b: the right moved without typing also stays where it was", async ({
+test("case 1b: the right moved without typing goes back to where writing stopped (P-F39 case 11e)", async ({
   page,
 }) => {
   await openPair(page);
@@ -223,8 +224,9 @@ test("case 1b: the right moved without typing also stays where it was", async ({
   await takeEdit(page, "Mười một");
   await reopenApp(page);
   await expect(role(page, "Mười hai")).toHaveText("Chính");
-  await editable(page, "Mười một", true);
-  await editable(page, "Mười hai", false);
+  await editable(page, "Mười hai", true);
+  await editable(page, "Mười một", false);
+  await expect(text(page, "Mười hai")).toBeFocused();
   const marks = await commandsOf(page, "cfgDiagMark");
   expect(JSON.stringify(marks)).toContain("resume_editable");
 });
@@ -305,6 +307,7 @@ test("case 2: a chapter that is gone only takes its own frame, also in a hidden 
   page,
 }) => {
   const docs = await openThreeTabs(page);
+  await type(page, "Mười hai", " Sau cùng.");
   await reopenApp(page);
   await expect(tabs(page)).toHaveCount(3);
   await closeApp(page);
@@ -476,6 +479,7 @@ test("case 10 and 11: hidden tabs are named at once and only read when shown", a
   page,
 }) => {
   const docs = await openThreeTabs(page);
+  await type(page, "Mười hai", " Sau cùng.");
   await closeApp(page);
   // Đổi tên khi tab đó không mở: tên trong tệp đã cũ.
   await change(
@@ -681,4 +685,153 @@ test("the switch in Settings decides whether tabs come back", async ({
   await expect(toggle).toBeFocused();
   await page.keyboard.press("Space");
   await expect(toggle).toHaveAttribute("aria-checked", "true");
+});
+
+// Ca 11d đến 11g của phiếu P-F39: mở lại vào đúng Chương có lần sửa đã lưu sau cùng.
+const quickOpen = async (page, title) => {
+  await page.keyboard.press("Control+p");
+  await page.keyboard.type(title);
+  await expect(
+    page.locator("dialog[open] [role=option]").first(),
+  ).toContainText(title);
+  await page.keyboard.press("Enter");
+  await expect(mainTitle(page)).toHaveText(title);
+};
+
+test("P-F39 case 11d: a chapter only looked at in the main frame gives it back after relaunch", async ({
+  page,
+}) => {
+  const docs = await openStory(page, "Mười một", "Mười hai");
+  await quickOpen(page, "Mười một");
+  // Hai lần mở liền nhau: lần sau cũng như lần đầu.
+  for (let run = 0; run < 2; run += 1) {
+    await reopenApp(page);
+    await expect(mainTitle(page)).toHaveText("Mười hai");
+    await expect(writing(page)).toBeFocused();
+    await expect(tabs(page)).toHaveCount(1);
+    await expect(page.locator("[data-frame]")).toHaveCount(1);
+    expect(await chapterUrl(page)).toBe(docs["Mười hai"]);
+  }
+  await page.keyboard.type("Nối. ");
+  await expect(writing(page)).toContainText("Nối.");
+});
+
+test("P-F39 case 11d: looking at two chapters in a row still gives the written one back", async ({
+  page,
+}) => {
+  await openStory(page, "Mười", "Mười một", "Mười hai");
+  await quickOpen(page, "Mười một");
+  await page
+    .getByRole("link", { name: "Thư viện", exact: true })
+    .first()
+    .click();
+  await expect(mainTitle(page)).toHaveText("Thư viện");
+  await page.goBack();
+  await expect(mainTitle(page)).toHaveText("Mười một");
+  await quickOpen(page, "Mười");
+  await reopenApp(page);
+  await expect(mainTitle(page)).toHaveText("Mười hai");
+  await expect(writing(page)).toBeFocused();
+  await expect(tabs(page)).toHaveCount(1);
+});
+
+test("P-F39 case 11h: a chapter whose tab the author closed does not come back", async ({
+  page,
+}) => {
+  const docs = await openStory(page, "Mười một", "Mười hai");
+  await page.keyboard.press("Control+w");
+  await button(page.locator("dialog[open]"), "Lưu và đóng tab").click();
+  await expect(page.locator("[data-frame]")).toHaveCount(0);
+  await page.evaluate((hash) => (location.hash = hash), docs["Mười một"]);
+  await expect(mainTitle(page)).toHaveText("Mười một");
+  await reopenApp(page);
+  await expect(mainTitle(page)).toHaveText("Mười một");
+  await expect(tabs(page)).toHaveCount(1);
+  await expect(page.locator("[data-frame]")).toHaveCount(1);
+});
+
+test("P-F39 case 11e: a chapter only looked at in another tab stays there, read-only", async ({
+  page,
+}) => {
+  await openStory(page, "Mười một", "Mười hai");
+  await page.keyboard.press("Control+t");
+  await openBeside(page, "Mười một");
+  await expect(selectedTab(page)).toContainText("Mười một");
+  await reopenApp(page);
+  await expect(tabs(page)).toHaveCount(2);
+  await expect(selectedTab(page)).toContainText("Mười hai");
+  await expect(text(page, "Mười hai")).toBeFocused();
+  await page.keyboard.press("Control+2");
+  await expect(text(page, "Mười một")).toHaveText("Chữ của Mười một.");
+  await editable(page, "Mười một", false);
+});
+
+test("P-F39 case 11f: once the other chapter is edited it is the one that opens", async ({
+  page,
+}) => {
+  await openStory(page, "Mười một", "Mười hai");
+  await quickOpen(page, "Mười một");
+  await writing(page).click();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type(" Gõ.");
+  await reopenApp(page);
+  await expect(mainTitle(page)).toHaveText("Mười một");
+  await expect(writing(page)).toBeFocused();
+  await expect(tabs(page)).toHaveCount(1);
+});
+
+test("P-F39 case 11g: with the setting off only the chapter being written opens", async ({
+  page,
+}) => {
+  await openStory(page, "Mười một", "Mười hai");
+  await setRestoreTabs(page, false);
+  await quickOpen(page, "Mười một");
+  await reopenApp(page);
+  await expect(mainTitle(page)).toHaveText("Mười hai");
+  await expect(tabs(page)).toHaveCount(1);
+});
+
+test("P-F39 case 11g: a replaced chapter that went to the archive is not brought back", async ({
+  page,
+}) => {
+  const docs = await openStory(page, "Mười một", "Mười hai");
+  await quickOpen(page, "Mười một");
+  // Lõi trả điểm về bài đang ở khung Chính, kèm lý do (P-F20).
+  await closeApp(page);
+  const reason = {
+    code: "notfound.archived",
+    retry: false,
+    detail: null,
+    fields: null,
+  };
+  const point = {
+    ...(await state(page)).space_point,
+    target: {
+      ...(await state(page)).space_point.target,
+      doc_id: docOf(docs["Mười một"]),
+    },
+    caret: null,
+  };
+  const patch = {
+    point,
+    reason,
+    point_source: "main_pane",
+    lost_archive_item: { kind: "chapter", id: "ch12" },
+  };
+  await failNextRun(page, [
+    { command: "edResumeGet", patch },
+    { command: "edResumeGet", patch },
+    {
+      command: "libDocPlaceGet",
+      code: "notfound.archived",
+      match: { doc_id: docOf(docs["Mười hai"]) },
+    },
+  ]);
+  await openApp(page);
+  await expect(mainTitle(page)).toHaveText("Mười một");
+  await expect(page.locator("[data-resume-notice]")).toContainText(
+    "đã vào Lưu trữ nên Lilikan mở",
+  );
+  await expect(tabs(page)).toHaveCount(1);
+  await expect(page.locator("[data-frame]")).toHaveCount(1);
 });
