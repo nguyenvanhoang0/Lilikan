@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi PR có mã Rust, đợt gộp và `main`; [duyet-pr.md](../quy-trinh/duyet-pr.md) §1 (TL sửa khi đóng phiếu).
 - **Bản sửa của** Không có. Chủ dự án đồng ý 31/12 19:13. TL đo ngày 31/12 trên lượt `52948908513`. TL sửa 31/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1930.md). TL sửa 1/1 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1530.md).
 
-- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Thẳng · **Dấu** CI · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Thẳng · **Dấu** CI · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-C22](P-C22-tach-job-tauri-windows-va-dem-goi-linux.md) đã gộp #630) ([P-C23](P-C23-rut-ngan-bo-thu-loi-windows.md) đã gộp #761); **Mở khóa** —
 
 ## Mục lục đọc
@@ -91,6 +91,7 @@ Job Lõi Rust làm tuần tự mọi việc. Lượt `52948908513`, giây:
 - [x] Ca 4 thử bằng commit tạm trên PR nháp, dẫn lượt đỏ, rồi gỡ.
 - [x] Lượt có đệm: phần chậm nhất không quá 26 phút trên Linux, 38 phút trên Windows. Quá thì vẫn nộp, ghi số đo và việc nào chiếm giờ.
 - [ ] `python3 -m unittest tools/test_generated_ts.py tools/test_ci_scope.py` đạt; các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1847 đã duyệt Đạt.
 
 ## Không làm
 
@@ -119,3 +120,5 @@ Sửa ca chập chờn; đổi tối ưu biên dịch; bớt ca; chia job Tauri 
 - **Còn mở:** TL sửa `duyet-pr.md` §1 (tên job) khi đóng phiếu. Ca `import-package.spec.js:319` đỏ một lần ở lượt đo, ngoài phạm vi.
 - **Câu hỏi cho TL:** không có.
 - **Tiêu hao:** một phiên; không đo được % hạn mức.
+
+**Đóng phiếu (TL, 2/1):** PR #1847 đã gộp vào `main` qua PR ghép #1963. Bộ thử lõi chia hai phần, chạy song song ở cả hai hệ. Lượt thật của #1963: Linux 43 và 23 phút, Windows 36 và 46 phút; cân lại ở P-C50 hàng 26.

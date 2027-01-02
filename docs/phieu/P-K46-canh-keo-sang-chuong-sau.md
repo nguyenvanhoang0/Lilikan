@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-02 05:39 (UTC+07:00)
 - **Ảnh hưởng đến** Timeline, cột Timeline cạnh bài, hộp Chia Chương.
-- **Bản sửa của** Không có. [đối chiếu mục đích 2/1 5:26](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0526-timeline.md), MD-402. TL sửa 2/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0630.md).
+- **Bản sửa của** Không có. [đối chiếu mục đích 2/1 5:26](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0526-timeline.md), MD-402. TL sửa 2/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0630.md). TL sửa 2/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0730.md).
 
 - **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-F84](P-F84-chia-chuong-tai-con-tro.md)
@@ -33,7 +33,8 @@ Chương 14 là một cảnh «Bếp» dài 9.000 tiếng. Chia đôi để đă
 | 5 | Chuyển đoạn đầu cảnh sang Chương sau, giữ đoạn cuối (phần đầu đứng **sau** phần cuối; dựng bằng dữ liệu thử, lệnh chuyển đoạn ở đợt 6) | ghi «một phần ở Chương 14», không ghi «tiếp từ» |
 | 6 | Hoàn tác lượt chia | dòng mất, cảnh một phần như cũ |
 | 7 | Thứ tự kể, số cảnh, «Chương chưa chia cảnh» | thứ tự và số cảnh không đổi; Chương 15 không còn bị tính là chưa chia cảnh |
-| 8 | Nửa sau thật ra là cảnh khác: ⋯ của dòng «tiếp từ» › «Tách thành cảnh riêng…» | tạo cảnh mới từ đúng phần đó và gỡ phần đó khỏi «Bếp», một giao dịch, một Hoàn tác; ý, hồ sơ, giờ ở lại «Bếp». Chỉ cho phần đã nằm ở Chương sau |
+| 8 | Nửa sau thật ra là cảnh khác: ⋯ của dòng «tiếp từ» › «Tách thành cảnh riêng…» | tạo cảnh mới từ đúng phần đó và gỡ phần đó khỏi «Bếp», một giao dịch, một Hoàn tác; ý, hồ sơ, giờ ở lại «Bếp»; cảnh mới hỏi tên ngay (để trống được), loại và Arc để trống. Chỉ cho phần đã nằm ở Chương sau |
+| 8b | Cảnh qua ba Chương 14, 15, 16; tách ở Chương 15 | cảnh mới lấy phần ở Chương 15 **và mọi phần sau nó**: Chương 16 ghi «tiếp từ Chương 15»; Hoàn tác trả đủ |
 | 9 | Truyện 3.000 Chương | không thêm câu hỏi theo từng Chương; ghi số đo |
 
 ## Phạm vi sửa

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 06:40 (UTC+07:00)
 - **Ảnh hưởng đến** Dữ kiện theo mốc, hồ sơ, Wiki × Timeline.
-- **Bản sửa của** Không có. MD-334, MD-336 ở [đối chiếu mục đích 1/1 6:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0616-du-kien-theo-moc.md); mục 1 của [kiểm định mã nguồn 1/1 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0548.md). Gom một phiếu vì cùng sửa `m07_facts/` và đều cần trước [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md). TL sửa 31/12 theo mô phỏng [#1793](https://github.com/nguyenvanhoang0/Lilikan/pull/1793). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md). TL sửa 31/12 theo mô phỏng [#1799](https://github.com/nguyenvanhoang0/Lilikan/pull/1799). [kiểm định mã nguồn 2/1 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/0548.md), mục 1, 2.
+- **Bản sửa của** Không có. MD-334, MD-336 ở [đối chiếu mục đích 1/1 6:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0616-du-kien-theo-moc.md); mục 1 của [kiểm định mã nguồn 1/1 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0548.md). Gom một phiếu vì cùng sửa `m07_facts/` và đều cần trước [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md). TL sửa 31/12 theo mô phỏng [#1793](https://github.com/nguyenvanhoang0/Lilikan/pull/1793). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md). TL sửa 31/12 theo mô phỏng [#1799](https://github.com/nguyenvanhoang0/Lilikan/pull/1799). [kiểm định mã nguồn 2/1 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/0548.md), mục 1, 2. TL sửa 2/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0730.md).
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, M2), Hợp đồng · **Mô phỏng** #1799 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-G71](P-G71-ban-ghi-ke-ben-khi-go-sua-cat.md) đã gộp #1821); **Mở khóa** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
@@ -54,10 +54,13 @@ Hồ sơ Hạnh ghi «Đồ mang theo: con dao, đèn bão». Ở Chương 3 th�
 | 9 | Wiki tắt; gửi lại cùng `op_id` | — | như nay; một kết quả |
 | 10 | Gộp hai hồ sơ: «khỏe» từ Chương 1, «gãy tay» từ Chương 3, Chương 3 đã cất; rồi khôi phục Chương 3 | — | từ Chương 4 là «gãy tay», không «Cần đối chiếu»; khôi phục xong vẫn đúng. Lượt gộp nay coi mốc ở Chương đã cất là không có chỗ, trái luật đọc của P-G71 |
 | 11 | Trường nhiều điều: «kiếm gỗ» từ Chương 1 tới Chương 3, cất Chương 3, ghi lại «kiếm gỗ» từ Chương 1 | — | từ chối trùng như khi chưa cất: `certain_span` và `certain_units` gom thành một hàm có tính biên đã cất. Biên **đầu** ở Chương đã cất thì vẫn cho ghi lại |
+| 11b | Như ca 11 mà biên đầu ở Chương đã cất, ghi lại rồi khôi phục Chương | — | lưới hiện một điều, Lịch sử còn hai dòng, gỡ từng dòng được |
+| 12 | Tra ở mức **Chương** là tra tới **hết** Chương: «cụt hai ngón» bắt đầu ở cảnh hai của Chương 12, tra tại Chương 12; tại cảnh một; tại Chương 11 | — | «cụt hai ngón»; «đủ ngón»; «đủ ngón». Nay tại Chương 12 ra «đủ ngón», trong khi bậc và nơi ở theo [P-K45](P-K45-quan-he-hieu-moc-canh.md) đã tính tới hết Chương |
+| 12b | Hai dữ kiện một trường bắt đầu ở cảnh một và cảnh hai của Chương 12; pha trước, tại, sau của Chương 12 | — | trước: như hết Chương 11; tại: dữ kiện sau cùng; sau: như đầu Chương 13 |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m07_facts/`, `crates/lilikan-core/src/contracts/wiki.rs`, `contracts/facts.rs`, `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` và bộ thử; `docs/phat-trien/hop-dong/doc/moc.v1.toml` và `wiki.v1.toml`, cùng schema, bản giả của cả hai, `crates/lilikan-core/src/contracts/fixture.rs` (phiếu cho phép); bản `WikiProvider` giả và chỗ dựng `FactsMerge`, `FactsShift` ở bộ thử của mọi phần (chỉ thêm cho dịch được); `src-tauri/src/module_hooks.rs`, `wiki.rs` (truyền cổng Wiki). Không migration, không lệnh.
+`crates/lilikan-core/src/modules/m07_facts/`, `crates/lilikan-core/src/contracts/wiki.rs`, `contracts/facts.rs`, `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` và bộ thử; `docs/phat-trien/hop-dong/doc/moc.v1.toml` và `wiki.v1.toml`, cùng schema, bản giả của cả hai (bản giả có một Chương nhiều cảnh), `docs/phat-trien/hop-dong/kiem_hop_dong.py` (ca 12), `crates/lilikan-core/src/contracts/fixture.rs` (phiếu cho phép); bản `WikiProvider` giả và chỗ dựng `FactsMerge`, `FactsShift` ở bộ thử của mọi phần (chỉ thêm cho dịch được); `src-tauri/src/module_hooks.rs`, `wiki.rs` (truyền cổng Wiki). Không migration, không lệnh.
 
 ## Hợp đồng
 
@@ -67,6 +70,8 @@ Hồ sơ Hạnh ghi «Đồ mang theo: con dao, đèn bão». Ở Chương 3 th�
 - Cỡ lô của hai hàm dùng cận sẵn có của `wiki.v1` (`ID_BATCH_SIZE`, `ATTRIBUTE_CODE_BATCH_SIZE`), kiểm cận ở `contracts/fixture/tests.rs`.
 - Ca 8: một hàm đọc theo lô trong `m07_facts/`, để `moc_grid_get` của [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md) gọi; `moc.v1` không thêm hàm.
 - Chỗ kết thúc do app cắt và do tác giả đặt lưu ra cùng một hàng, không phân biệt được: **không đoán**, hàm nhận lựa chọn `extend_previous` như lượt gỡ.
+- **Ca 11, 11b:** hàm chung trả thêm dấu «biên đầu ở Lưu trữ»; chỉ phép chặn trùng bỏ qua bản có dấu đó.
+- **Ca 12, 12b:** với Chương c, trước = `first(c) - 1`, trong = `last(c)`, sau = `last(c) + 1`; `View::index` vẫn trả `first(c)` cho đường **ghi**; `relations_at` theo cùng luật. Cách ghi biên không đổi. Đổi kỳ vọng ở bộ thử [P-M47](P-M47-trang-thai-theo-moc.md) và ở `kiem_hop_dong.py` (`moc_state_at`), kể tên ở Bàn giao.
 - Ca 3, 4 dùng lại hàm nối bản ghi kề bên của P-G71 (ca 13, 15).
 
 ## Miền hỗ trợ

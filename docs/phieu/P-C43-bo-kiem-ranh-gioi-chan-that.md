@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** CI, công cụ kiểm, `app/src/lib/`; [P-F71](P-F71-don-sau-dot-1478.md).
 - **Bản sửa của** Không có. Không có. TL viết 31/12 theo [kiểm định mã nguồn 30/12 23:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-30/2348.md), mục 1, 3, 5 đến 8; hàng 7 của [P-F71](P-F71-don-sau-dot-1478.md) chuyển phần bộ kiểm sang đây. TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo [kiểm định mã 1:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0148.md). TL sửa 31/12 theo [kiểm định mã nguồn 31/12 21:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/2148.md), mục 3.
 
-- **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -66,8 +66,10 @@ Người làm lỡ cho màn Ý tưởng gọi thẳng vào màn Timeline, hay ch
 ## Nghiệm thu
 
 - [ ] Mọi hàng của Bảng ca; hàng 1, 2, 3, 6 đỏ trước khi sửa. (Ba chỗ của hàng 4 và phần Rust của hàng 5b sang P-C48 theo Quyết định TL.)
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1715 đã duyệt Đạt).
 - [x] Bộ thử giao diện đạt, không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1715 đã duyệt Đạt.
 
 ## Không làm
 
@@ -92,3 +94,5 @@ Người làm lỡ cho màn Ý tưởng gọi thẳng vào màn Timeline, hay ch
   1. Ba chỗ import ngược của hàng 4 để nguyên ngoại lệ; P-C48 dời nốt.
   2. Hai hàm Rust của hàng 5b giữ nguyên; P-C48 nhận.
   3. `tl_arc_list`, `search_index_rebuild` giữ ở danh sách «chưa làm» như đang ghi.
+
+**Đóng phiếu (TL, 2/1):** PR #1715 đã gộp vào `main` qua PR ghép #1963. Bộ kiểm ranh giới chặn thật: mô-đun nhập mô-đun khác hay ghi bảng của phần khác thì CI đỏ. Hai chỗ trái với main mới TL gỡ khi ghép.
