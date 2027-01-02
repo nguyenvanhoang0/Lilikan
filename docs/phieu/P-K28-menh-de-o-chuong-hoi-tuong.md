@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 1–130 | 1–130 | 515 |
 | 2 | `crates/lilikan-core/src/modules/m06_prop/narrative_place.rs` | dòng 1–61 | 1–61 | 274 |
-| 3 | `docs/phieu/P-K01-du-kien-theo-moc-the-gioi.md` | dòng 75–118 | 75–118 | 779 |
+| 3 | `docs/phieu/P-K01-du-kien-theo-moc-the-gioi.md` | dòng 75–118 | 75–118 | 814 |
 | 4 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 405–480 | 405–480 | 319 |
 | 5 | `crates/lilikan-core/src/modules/m06_prop/reader.rs` | dòng 100–130 | 100–130 | 76 |
 | 6 | `crates/lilikan-core/src/modules/m06_prop/answers.rs` | dòng 121–166 | 121–166 | 125 |
@@ -42,7 +42,7 @@ Hạnh biết ông Sáu là cha mình ở Chương 5 (ngày 300). Chương 9 k�
 | 3 | Hạnh biết **trong** hồi tưởng ở Chương 9 (ngày 10); hỏi Chương 1 (ngày 290), Chương 8 | đã biết ở cả hai: theo giờ cô biết từ ngày 10; Độc giả ở Chương 8: chưa. Nay hỏi Chương đứng trước điểm bắt đầu theo thứ tự kể thì `input.invalid`: chỉ còn giữ lỗi đó khi phần **nhân vật** của mệnh đề so theo thứ tự kể |
 | 4 | Lượt ở «Nền» | luôn sớm nhất |
 | 5 | Hai lượt cùng ngày, chưa đủ giờ | theo thứ tự kể giữa hai lượt đó, có dấu |
-| 6 | Lượt gắn cảnh; lượt gắn cả Chương | giờ của cảnh; giờ đầu của cảnh đầu tiên đã có bản văn, như Bất biến 1 của P-K01 |
+| 6 | Lượt gắn cảnh; lượt gắn cả Chương | giờ của cảnh; giờ đầu của cảnh đầu tiên đã có bản văn, cách lấy **biên đầu** ở Bất biến 1 của P-K01 (tra tại Chương thì P-K01 lấy cảnh cuối) |
 | 7 | Mệnh đề đã đóng ở Chương 20, hỏi Chương 9 hồi tưởng | lượt sau chỗ đóng không tính, như nay; phần còn lại theo giờ |
 | 8 | Tắt Thời gian thế giới; Truyện chưa cảnh nào có giờ; cảnh ở dòng thời gian khác | y như nay, không có dấu |
 | 9 | Bảng Mệnh đề theo cột Chương | mỗi ô tính theo luật này; hàng Độc giả theo thứ tự kể |
