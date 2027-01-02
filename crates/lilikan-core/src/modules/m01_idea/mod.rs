@@ -30,6 +30,7 @@ mod new_draft;
 mod package;
 mod placement;
 mod review;
+mod scene_counts;
 mod search;
 pub use review::{
     ReviewFilter, ReviewOutcome, ReviewSession, ReviewStep, ReviewView, begin_review,

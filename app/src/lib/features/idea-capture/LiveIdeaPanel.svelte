@@ -30,11 +30,11 @@
   import { PendingOp } from "../../bridge/pending-op";
   import { readTargets } from "../ideas/use-targets";
   import { toolHost } from "../tool-rail/context";
-  import { ideaBook, PlaceWatch } from "./book.svelte";
+  import { ideaBook, PlaceWatch, type PanelFilter } from "./book.svelte";
   import type { Captured } from "../../workspace/idea-capture.svelte";
   import { readShelfStories } from "../../workspace/shelf-pages";
   import CaptureField from "./CaptureField.svelte";
-  import { SCOPE_FILTERS, type ScopeFilter } from "./ideas";
+  import { SCOPE_FILTERS } from "./ideas";
   import OffNotice from "./OffNotice.svelte";
 
   // eslint-disable-next-line no-empty-pattern -- Cột không dùng tham số của tuyến.
@@ -73,19 +73,28 @@
   const place = $derived(watch.place);
   const readOnly = $derived(api.readOnly());
   const off = $derived(watch.enabled === false);
+  const scene = $derived(
+    book.scene?.doc_id === studio.target.doc_id ? book.scene : undefined,
+  );
   // Bản thảo không thuộc Truyện thì không có «Trong Truyện này».
-  const filters = $derived(
-    SCOPE_FILTERS.filter(
+  const filters = $derived<readonly PanelFilter[]>([
+    ...(scene ? (["scene"] as const) : []),
+    ...SCOPE_FILTERS.filter(
       (value) => value !== "story" || place?.story_id !== null,
     ),
-  );
+  ]);
   const filter = $derived(
     filters.includes(book.filter) ? book.filter : "draft",
   );
   const options = $derived(
     filters.map((value) => ({
       value,
-      label: t(`idea_capture.panel.scope.${value}`),
+      label:
+        value !== "scene"
+          ? t(`idea_capture.panel.scope.${value}`)
+          : scene?.title
+            ? t("idea_capture.panel.scope.scene", { scene: scene.title })
+            : t("idea_capture.panel.scope.scene_untitled"),
       description: value === "draft" ? place?.target.label : undefined,
     })),
   );
@@ -93,6 +102,13 @@
   const scopeKey = $derived.by(() => {
     if (filter === "all") return JSON.stringify({});
     if (!place) return undefined;
+    // Đúng các ý mà dòng ở cảnh đã đếm: của Truyện này, chưa Đã dùng ở cảnh.
+    if (filter === "scene")
+      return JSON.stringify({
+        scope_id: place.scope_id,
+        target_id: scene?.scene_id,
+        use_code: "unused",
+      });
     if (filter === "draft")
       return JSON.stringify({ target_id: place.target.target_id });
     const scope_id = filter === "story" ? place.scope_id : watch.library;
@@ -117,7 +133,10 @@
     }
     if (!key) return;
     const request: IdeaListReq = {
-      ...(JSON.parse(key) as Pick<IdeaListReq, "scope_id" | "target_id">),
+      ...(JSON.parse(key) as Pick<
+        IdeaListReq,
+        "scope_id" | "target_id" | "use_code"
+      >),
       archived: false,
       limit: DEFAULT_PAGE_SIZE,
     };
@@ -145,9 +164,18 @@
     }
   }
 
-  onMount(() => () => {
-    reads += 1;
+  onMount(() => {
+    if (book.arriving) {
+      book.arriving = false;
+      void tick().then(focusFilter);
+    }
+    return () => {
+      reads += 1;
+    };
   });
+
+  const focusFilter = (): void =>
+    root?.querySelector<HTMLElement>("[data-scope] button")?.focus();
 
   function retryRead(): void {
     if (watch.home?.error) studio.retryHome(studio.target);
@@ -181,6 +209,7 @@
 
   async function view(ideaId: string, linked: boolean): Promise<void> {
     if (!linked) book.filter = place?.story_id === null ? "free" : "story";
+    else if (filter === "scene") book.filter = "draft";
     await tick();
     await load();
     await focusIdea(ideaId);
@@ -192,13 +221,14 @@
     const card = root?.querySelector<HTMLElement>(
       `[data-idea="${CSS.escape(ideaId)}"] button`,
     );
-    (card ?? root?.querySelector<HTMLElement>("[data-scope] button"))?.focus();
+    if (card) card.focus();
+    else focusFilter();
   }
 
   async function showStory(): Promise<void> {
     book.filter = place?.story_id === null ? "free" : "story";
     await tick();
-    root?.querySelector<HTMLElement>("[data-scope] button")?.focus();
+    focusFilter();
   }
 
   function openFull(id: string): void {
@@ -348,7 +378,7 @@
       label={t("idea_capture.panel.scope")}
       {options}
       value={filter}
-      onchange={(value: string) => (book.filter = value as ScopeFilter)}
+      onchange={(value: string) => (book.filter = value as PanelFilter)}
     />
   </div>
   {#if placeError || failure}

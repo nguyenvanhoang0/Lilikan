@@ -1,5 +1,5 @@
 // Cầu mẫu trả đúng như lõi khi ý đi theo bản thảo vào Truyện rồi thành Chương (phiếu P-G75), và khi viết từ ý (phiếu
-// P-F38); lõi đọc cùng tệp ở `src-tauri/src/tests/idea/`.
+// P-F38), và khi đếm ý để dành của cảnh (phiếu P-K39); lõi đọc cùng tệp ở `src-tauri/src/tests/idea/`.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
@@ -110,6 +110,9 @@ test("ideas follow a draft into the story and its chapter like the core", () =>
 
 test("writing from an idea answers like the core", () =>
   runSteps(readSteps("p-f38/draft-steps.json")));
+
+test("ideas set aside for scenes are counted like the core", () =>
+  runSteps(readSteps("p-k39/scene-steps.json")));
 
 test("a blocked undo names the story idea to detach", async () => {
   const names = { a: "lá thư", b: "", c: "mái chèo" };

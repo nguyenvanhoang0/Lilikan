@@ -117,6 +117,7 @@ idea_tag_link = { loai = "mutation", buoc = 7, mo_ta = "Gắn hoặc gỡ một 
 idea_tag_rename = { loai = "mutation", buoc = 7, mo_ta = "Đổi tên thẻ qua rename_tag (dùng: E06, TL 25/12, sửa 29/12)" }
 idea_tag_remove = { loai = "mutation", buoc = 7, mo_ta = "Bỏ thẻ khỏi phạm vi và mọi ý đang gắn qua remove_tag (dùng: E06, TL 25/12, sửa 29/12)" }
 idea_use_list = { loai = "query", buoc = 7, mo_ta = "Nơi dùng của một ý qua list_idea_uses; lượt gắn vào Doc chính của một Chương trả về Chương đó (dùng: E06, TL 25/12, sửa 29/12; P-G75)" }
+idea_scene_counts = { loai = "query", buoc = 7, mo_ta = "Số ý để dành, tức chưa Đã dùng ở cảnh đó, của từng cảnh trong một ngữ cảnh; scene_ids bỏ trống thì mọi cảnh đang có ý, cảnh không có thì vắng mặt, Ý tưởng tắt thì trống; khớp idea_list lọc theo Truyện, cảnh và unused (dùng: K39)" }
 idea_use_attach = { loai = "mutation", buoc = 7, mo_ta = "Gắn ý vào bản thảo, Chương hoặc cảnh dưới dạng Tham khảo qua attach_idea_use; Chương và Doc chính của nó là một đích, đã gắn thì trả lượt đang có (dùng: E06, TL 25/12, sửa 29/12; P-G75)" }
 idea_use_set = { loai = "mutation", buoc = 7, mo_ta = "Đổi loại một lượt dùng: Tham khảo, Dự định dùng, Đã dùng, qua set_idea_use_code (dùng: E06, TL 25/12, sửa 29/12)" }
 idea_use_detach = { loai = "mutation", buoc = 7, mo_ta = "Gỡ một lượt dùng qua detach_idea_use, lấy lại được (dùng: E06, TL 25/12, sửa 29/12)" }

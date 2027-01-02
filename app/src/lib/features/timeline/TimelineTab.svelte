@@ -95,6 +95,9 @@
       scene: TlNarrativeScene | null,
       here: TabPlace,
     ) => void;
+    // Ý để dành của từng cảnh và lối mở chúng (phiếu P-K39); thiếu thì không có dòng đó.
+    ideasOf?: (sceneId: string) => number;
+    onideas?: (scene: BoardScene, here: TabPlace) => void;
     // Chỗ đang xem lúc rời màn; chỉ đọc khi màn vừa mở.
     place?: TabPlace | null;
     // Tác giả bỏ hộp sau một lượt ghi lỗi.
@@ -119,6 +122,8 @@
     onsavearc,
     onarchivearc,
     onopen,
+    ideasOf,
+    onideas,
     place = null,
     onabandon,
     readableWhenOff = false,
@@ -361,8 +366,11 @@
     chapter: BoardChapter,
     scene: TlNarrativeScene | null = null,
   ): void {
-    const row = scene?.scene_id ?? chapter.chapter_id;
-    onopen?.(chapter, scene, {
+    onopen?.(chapter, scene, placeAt(scene?.scene_id ?? chapter.chapter_id));
+  }
+
+  function placeAt(row: string): TabPlace {
+    return {
       arcOpen,
       arc: selectedArc,
       volume: volumeId,
@@ -371,10 +379,10 @@
         root?.querySelector<HTMLElement>("[data-chapter-map]")?.offsetHeight,
       row,
       top: rowOf(row)?.getBoundingClientRect().top ?? 0,
-    });
+    };
   }
 
-  // Quay lại từ Soạn thảo: dòng đã bấm về đúng chỗ cũ trên màn và giữ focus.
+  // Quay lại từ Soạn thảo hay trang Ý tưởng: dòng đã bấm về đúng chỗ cũ trên màn và giữ focus.
   let settled = left === null;
   $effect(() => {
     if (settled || !board || loading || !left || !root) return;
@@ -382,9 +390,10 @@
     const row = rowOf(left.row);
     if (!row) return;
     pageScroller(root).scrollTop += row.getBoundingClientRect().top - left.top;
-    row
-      .querySelector<HTMLElement>("[data-open]")
-      ?.focus({ preventScroll: true });
+    // Cảnh dự kiến không có nút tên khi không ghi được.
+    (row.querySelector<HTMLElement>("[data-open]") ?? row).focus({
+      preventScroll: true,
+    });
   });
 
   // Tên cảnh, tên Chương cũng là nút, nên nút ⋯ phải tìm theo loại.
@@ -765,6 +774,8 @@
     order={orderOf(scene)}
     onarcs={onmemberarcs &&
       (() => openMemberArcs({ scene: scene.scene_id }, shownName(scene.title)))}
+    ideas={ideasOf?.(scene.scene_id) ?? 0}
+    onideas={() => onideas?.(scene, placeAt(scene.scene_id))}
   />
 {/snippet}
 

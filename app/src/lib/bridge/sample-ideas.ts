@@ -47,6 +47,10 @@ export interface SampleTargets {
   readonly scenesOf: (
     chapterId: string,
   ) => readonly { readonly id: string; readonly title: string }[];
+  // Phạm vi của ngữ cảnh, và Ý tưởng có đang bật ở đó; thiếu khi ngữ cảnh lạ.
+  readonly scopeOf: (
+    contextId: ContextId,
+  ) => { readonly id: string; readonly enabled: boolean } | undefined;
   // Bản thảo mới có sẵn chữ ở ngữ cảnh gốc của phạm vi.
   readonly createDraft: (
     id: DocId,
@@ -451,6 +455,41 @@ export function sampleIdeas(
               use_code,
               created_utc_ms: created,
             })),
+        };
+      }),
+    ideaSceneCounts: (r) =>
+      Promise.resolve().then(() => {
+        const scope = targets.scopeOf(r.context_id) ?? fail("notfound.object");
+        if (!scope.enabled) return { scenes: [] };
+        // Ý của từng cảnh; một lượt Đã dùng ở cảnh là ý đó không còn để dành.
+        const kept = new Map<string, Set<string>>();
+        const linked = uses.filter((use) => !use.detached);
+        for (const { idea_id, target_id } of linked) {
+          const target = findTarget(target_id);
+          const { idea } = find(idea_id);
+          if (
+            target?.target_kind === "tl_scene" &&
+            target.context_id === r.context_id &&
+            (!r.scene_ids || r.scene_ids.includes(target_id)) &&
+            !idea.archived &&
+            (idea.scope_id === scope.id || isShared(idea_id, scope.id)) &&
+            !linked.some(
+              (use) =>
+                use.idea_id === idea_id &&
+                use.target_id === target_id &&
+                use.use_code === "used",
+            )
+          )
+            kept.set(
+              target_id,
+              (kept.get(target_id) ?? new Set()).add(idea_id),
+            );
+        }
+        return {
+          scenes: [...kept].map(([scene_id, ideas]) => ({
+            scene_id,
+            count: ideas.size,
+          })),
         };
       }),
     ideaUseAttach: (r) =>

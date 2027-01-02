@@ -39,6 +39,12 @@ export interface SceneItem {
   readonly fresh?: boolean;
 }
 
+// Dòng «2 ý để dành» của một cảnh (phiếu P-K39).
+export interface SceneIdeasEntry {
+  readonly count: number;
+  readonly open: () => void;
+}
+
 // Dải đoạn có chữ chưa thuộc cảnh nào (phiếu P-F14).
 export interface SceneGap {
   // Khóa theo ID đoạn đầu, để dải đang tô còn nhận ra được khi bài đổi số đoạn.

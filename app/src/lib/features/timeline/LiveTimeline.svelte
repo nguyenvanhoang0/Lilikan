@@ -19,6 +19,7 @@
   import type { TlNarrativeScene } from "../../types/gen/TlNarrativeScene";
   import Button from "../../ui/basic/Button.svelte";
   import { answered } from "../../workspace/idea-writes";
+  import { sceneIdeas } from "../../workspace/scene-ideas.svelte";
   import { sceneWriter, type SceneFields } from "../../workspace/scene-writer";
   import { errorText, shownName } from "./labels";
   import {
@@ -38,6 +39,7 @@
     targetKey,
     type ArcChange,
     type BoardChapter,
+    type BoardScene,
     type MemberArcs,
     type TabPlace,
   } from "./timeline";
@@ -588,6 +590,20 @@
     }
   }
 
+  // ---------- ý để dành cho cảnh (phiếu P-K39) ----------
+
+  const ideas = sceneIdeas();
+  const contextId = $derived(opened?.context_id);
+  $effect(() => {
+    const watched = contextId;
+    if (ideas && watched) return untrack(() => ideas.watch(watched));
+  });
+
+  function openIdeas({ scene_id, title }: BoardScene, here: TabPlace): void {
+    const { story_id } = current();
+    ideas?.open({ story_id, scene_id, title }, withPlace(params, here));
+  }
+
   // Bỏ hộp sau một lượt lỗi: lõi có thể đã ghi, nên đọc lại.
   function abandon(): void {
     forget();
@@ -620,6 +636,9 @@
     ? (chapter: BoardChapter, scene: TlNarrativeScene | null, here: TabPlace) =>
         void openInStudio(chapter, scene, here)
     : undefined}
+  ideasOf={(sceneId: string) =>
+    ideas && contextId ? ideas.countOf(contextId, sceneId) : 0}
+  onideas={openIdeas}
   onaddscene={addScene}
   onsavescene={saveScene}
   onarchivescene={archiveScene}

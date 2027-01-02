@@ -7,8 +7,9 @@
   import EditableTitle from "../../ui/basic/EditableTitle.svelte";
   import ContextMenu from "../../ui/overlay/ContextMenu.svelte";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
+  import SceneIdeasLine from "../../workspace/SceneIdeasLine.svelte";
   import { placeLabel } from "./labels";
-  import { placedParts, type SceneItem } from "./scenes";
+  import { placedParts, type SceneIdeasEntry, type SceneItem } from "./scenes";
 
   interface Props {
     scene: SceneItem;
@@ -23,6 +24,8 @@
     onrename?: (opId: OpId, title: string) => Promise<unknown>;
     onnamed?: () => void;
     onpick: () => void;
+    // Số ý để dành và lối mở (phiếu P-K39); thiếu thì không có dòng đó.
+    ideas?: SceneIdeasEntry;
   }
 
   let {
@@ -35,6 +38,7 @@
     onrename,
     onnamed,
     onpick,
+    ideas,
   }: Props = $props();
 
   let row = $state<HTMLElement>();
@@ -74,6 +78,12 @@
   });
 </script>
 
+{#snippet ideasLine()}
+  {#if ideas}
+    <SceneIdeasLine count={ideas.count} scene={name} onopen={ideas.open} />
+  {/if}
+{/snippet}
+
 {#snippet places()}
   {#each scene.parts ?? [scene.passage] as part, index (index)}
     {#if part !== null}<small>{placeLabel(scene, part)}</small>{/if}
@@ -86,6 +96,7 @@
       type="button"
       class="scene"
       class:fresh={scene.fresh}
+      class:with-ideas={ideas}
       aria-pressed={picked}
       data-scene={scene.scene_id}
       onclick={onpick}
@@ -93,6 +104,7 @@
       <b>{name}</b>
       {@render places()}
     </button>
+    {#if ideas}<div class="ideas">{@render ideasLine()}</div>{/if}
   {:else}
     <div
       class="scene"
@@ -130,6 +142,7 @@
       {:else}
         <small>{t("scene_forms.panel.planned")}</small>
       {/if}
+      {@render ideasLine()}
     </div>
   {/if}
   {#if hasMenu}
@@ -169,6 +182,17 @@
   /* Chừa chỗ cho nút ⋯ đứng ở góc thẻ. */
   .menu .scene {
     padding-inline-end: calc(var(--space-6) + var(--space-1));
+  }
+
+  /* Thẻ của cảnh đã viết là một nút, nên dòng ý để dành đứng ngoài thẻ mà nằm đúng chỗ thẻ chừa ra dưới cùng. */
+  .scene.with-ideas {
+    padding-block-end: calc(var(--space-2) + var(--space-5));
+  }
+
+  .ideas {
+    position: absolute;
+    inset-block-end: calc(var(--space-2) + var(--border-width));
+    inset-inline-start: calc(var(--space-3) + var(--border-width));
   }
 
   .more {

@@ -1165,5 +1165,7 @@
   "settings.vault.replaced": "kho cũ",
   "settings.vault.title": "Kho",
   "workspace.idea.unlinked": "Đã ghi ý nhưng chưa gắn được vào nơi đang viết.",
-  "workspace.idea.unsaved": "Ý đang gõ chưa ghi được. {problem}"
+  "workspace.idea.unsaved": "Ý đang gõ chưa ghi được. {problem}",
+  "workspace.scene_ideas.count": "{count} ý để dành",
+  "workspace.scene_ideas.label": "{count} ý để dành cho cảnh «{scene}»"
 }

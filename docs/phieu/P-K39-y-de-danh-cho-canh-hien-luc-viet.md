@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Người lập dàn ý cảnh rồi mới viết.
 - **Bản sửa của** Không có. [đối chiếu mục đích 2/1 1:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0120-y-tuong.md), MD-388. 09 dòng 582, 677. [P-G75](P-G75-nhap-co-y-tuong-vao-truyen-duoc.md) để lại phần này. TL sửa 2/1 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0230.md).
 
-- **Làn** D · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -51,13 +51,13 @@ Lập 30 cảnh, rải 20 ý vào đó. Hai tháng sau viết tới «Lời hẹ
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1 qua lệnh thật.
+- [x] Mọi ca của Bảng ca; ca 1 qua lệnh thật.
 - [ ] **Người kiểm:** xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -67,4 +67,14 @@ Lập 30 cảnh, rải 20 ý vào đó. Hai tháng sau viết tới «Lời hẹ
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 3/3. Thêm `m01_idea/ideas.rs`, `link_target.rs`, `uses.rs` (điều kiện lọc của `idea_list`, để số khớp danh sách), cột và trang Ý tưởng, cột và màn Timeline.
+- **Đã xong:** cảnh ở cột và màn Timeline có dòng «2 ý để dành». Ở cột, bấm thì cột Ý tưởng mở đúng hai ý ấy, có bộ lọc «Để dành cho cảnh «…»»; khung sang Doc khác thì bộ lọc mất. Ở màn Timeline, bấm thì tới trang Ý tưởng lọc theo cảnh, Lùi về đúng dòng. Tác giả đã ẩn cột Ý tưởng khỏi ray thì bấm ở cột cũng tới trang Ý tưởng.
+- **Số khớp danh sách:** `idea_scene_counts` dùng cùng điều kiện với `idea_list` lọc Truyện, cảnh và `unused`. Ý đã «Thôi dùng trong Truyện» thì không đếm, dù nơi dùng còn ghi. Truyện ở Lưu trữ trả `notfound.archived` như các lệnh Timeline.
+- **Chỗ nối:** `app/src/lib/workspace/scene-ideas.svelte.ts`; `App.svelte` đặt số đếm, `StudioPage.svelte` đổi lối mở. Đọc lại sau mỗi lượt ghi của màn đăng ký, mỗi ngữ cảnh một câu hỏi. Đọc lỗi thì giữ số cũ, không báo.
+- **Kiểm:** 4 ca lõi; một chuỗi lệnh ở `app/tests/fixtures/p-k39/` chạy cả qua IPC thật lẫn cầu mẫu; 14 ca `scene-ideas.spec.js` đỏ trên `main` cũ, lặp 10/10 (140 đạt). Ca 8: lõi đếm câu SQL với 3.000 cảnh, màn đếm lệnh với 300 cảnh.
+- **Chỗ lệch bản sao:** A25, A26 (`1798614438-7b78`) chưa vẽ dòng này và hai bộ lọc theo cảnh. Dòng đứng cuối thẻ, dưới tóm tắt hoặc «Đoạn n», chữ nhỏ màu nhấn. Trang Ý tưởng có một dòng dưới hàng bộ lọc kèm «Bỏ lọc theo cảnh». Nợ hình: `no-hinh/P-K39.md`.
+- **Ngoài Phạm vi sửa:** `tools/ci_scope.sh` một dòng cho tệp mẫu (phien-code.md §3 cho phép).
+- **Còn mở:** không.
+- **Tiêu hao:** 1 phiên.
+
+**Câu hỏi cho TL:** ở cột hẹp, nhãn bộ lọc bị cắt thành «Để dành cho cảnh «Lời…»; có rút còn «Cảnh «…»» không? Nay giữ câu đủ nghĩa.

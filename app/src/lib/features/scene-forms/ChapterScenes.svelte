@@ -16,6 +16,7 @@
   import ErrorState from "../../ui/basic/ErrorState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import { canResend, toAppError } from "../../workspace/autosave";
+  import { sceneIdeas } from "../../workspace/scene-ideas.svelte";
   import { studioContext } from "../../workspace/studio-context";
   import ArchiveDialog from "../timeline/ArchiveDialog.svelte";
   import {
@@ -42,6 +43,7 @@
     sceneItems,
     scenesOfChapter,
     type SceneGap,
+    type SceneIdeasEntry,
     type SceneItem,
     type WritingPlace,
   } from "./scenes";
@@ -301,6 +303,31 @@
         `[data-scene="${row}"], [data-scene-gap="${row}"] [aria-pressed]`,
       );
     else void show();
+  }
+
+  // ---------- ý để dành cho cảnh (phiếu P-K39) ----------
+
+  const ideas = sceneIdeas();
+  $effect(() => {
+    const watched = scope?.context_id;
+    if (ideas && watched) return untrack(() => ideas.watch(watched));
+  });
+
+  function ideasOf({
+    scene_id,
+    title,
+  }: SceneItem): SceneIdeasEntry | undefined {
+    const count = ideas?.countOf(context, scene_id) ?? 0;
+    if (!ideas || count === 0) return undefined;
+    const story_id = home.place?.story_id ?? null;
+    const open = () => ideas.open({ story_id, scene_id, title });
+    return {
+      count,
+      open: () => {
+        if (tools) tools.leaveWindow(open);
+        else open();
+      },
+    };
   }
 
   // ---------- tạo, sửa, xóa cảnh từ cột (phiếu P-F14) ----------
@@ -628,6 +655,7 @@
       {naming}
       onrename={rename}
       onnamed={() => (naming = null)}
+      {ideasOf}
     />
   {:else if problem}
     {@render trouble()}

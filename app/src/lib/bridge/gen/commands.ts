@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 92042f72ba75e90bce2a073b4f6f9e19ff904ea9f022d44db6a86b8bd461dba0
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 c656e2d814e1ed4fbae6b006ed3146ec3149f3ab016df4d38759b59db9b6df2d
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 import { invoke } from "@tauri-apps/api/core";
@@ -134,6 +134,8 @@ import type { IdeaReviewRateReq } from "../../types/gen/IdeaReviewRateReq";
 import type { IdeaReviewRateRes } from "../../types/gen/IdeaReviewRateRes";
 import type { IdeaReviewUndoReq } from "../../types/gen/IdeaReviewUndoReq";
 import type { IdeaReviewUndoRes } from "../../types/gen/IdeaReviewUndoRes";
+import type { IdeaSceneCountsReq } from "../../types/gen/IdeaSceneCountsReq";
+import type { IdeaSceneCountsRes } from "../../types/gen/IdeaSceneCountsRes";
 import type { IdeaShareReq } from "../../types/gen/IdeaShareReq";
 import type { IdeaShareRes } from "../../types/gen/IdeaShareRes";
 import type { IdeaTagCreateReq } from "../../types/gen/IdeaTagCreateReq";
@@ -1027,6 +1029,10 @@ export function ideaReviewRate(req: IdeaReviewRateReq): Promise<IdeaReviewRateRe
 
 export function ideaReviewUndo(req: IdeaReviewUndoReq): Promise<IdeaReviewUndoRes> {
   return invoke<IdeaReviewUndoRes>("idea_review_undo", { req }).catch(throwAppError);
+}
+
+export function ideaSceneCounts(req: IdeaSceneCountsReq): Promise<IdeaSceneCountsRes> {
+  return invoke<IdeaSceneCountsRes>("idea_scene_counts", { req }).catch(throwAppError);
 }
 
 export function ideaShare(req: IdeaShareReq): Promise<IdeaShareRes> {

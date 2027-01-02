@@ -559,3 +559,11 @@ fn the_sample_bridge_steps_answer_the_same_here() {
         "../../../../app/tests/fixtures/p-g75/idea-steps.json"
     ));
 }
+
+// Nghiệm thu P-K39: số ý để dành theo cảnh, cùng tệp mẫu với cầu mẫu.
+#[test]
+fn the_sample_bridge_counts_scene_ideas_like_the_vault() {
+    run_steps(include_str!(
+        "../../../../app/tests/fixtures/p-k39/scene-steps.json"
+    ));
+}

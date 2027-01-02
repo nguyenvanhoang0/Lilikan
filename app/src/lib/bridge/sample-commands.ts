@@ -1385,6 +1385,21 @@ export function sampleCommands(
           ? writtenIn(home.context_id, chapter.chapter_id)
           : [];
       },
+      scopeOf(contextId) {
+        const home = state.stories.find((s) => s.context_id === contextId);
+        if (!home && contextId !== SAMPLE_WORKSPACE.library_context_id)
+          return undefined;
+        const target: ScopeTarget = home
+          ? { kind: "story", id: home.story.story_id }
+          : { kind: "library", id: SAMPLE_WORKSPACE.library_id };
+        const quick = tools.get(target).configuration.features["idea.quick"];
+        return {
+          id: target.id,
+          enabled:
+            options.ideasOff !== true &&
+            (!tools.touched(target) || quick?.value === true),
+        };
+      },
       createDraft(id, scopeId, title, lines) {
         if (options.readOnly === true) fail("vault.read_only");
         const context_id =
