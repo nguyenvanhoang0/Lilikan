@@ -39,7 +39,12 @@ export interface SampleMark extends ProgressRow {
 export interface SampleGather {
   // Thứ tự kể của cả Truyện trước lượt gom.
   order: ChapterId[];
-  from: { chapter_id: ChapterId; volume_id: VolumeId | null }[];
+  // `moved_by`: lượt dời trước đó của Chương. Lõi so khóa thứ tự, nên Chương về chỗ cũ thì lượt trước lại hoàn tác được.
+  from: {
+    chapter_id: ChapterId;
+    volume_id: VolumeId | null;
+    moved_by?: string | undefined;
+  }[];
   created: VolumeId | null;
   // Quyển đổi chỗ trong lượt (Quyển trống mở lại, hoặc Quyển được dời cùng Chương): Quyển đứng ngay sau nó trước và sau lượt gom (`null` là cuối danh sách).
   placed: {

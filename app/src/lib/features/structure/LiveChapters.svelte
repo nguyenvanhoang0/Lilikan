@@ -4,7 +4,9 @@
   import { onMount, tick, untrack, type Snippet } from "svelte";
   import { navigate } from "../../../app/router";
   import { paintPart } from "../../shell/first-paint.svelte";
-  import { currentToast, showToast } from "../../shell/toast";
+  import { replaceNotice, type TurnHome } from "../../shell/structure-undo";
+  import { currentToast } from "../../shell/toast";
+  import { appCommands } from "../../bridge/app-commands";
   import { t } from "../../i18n/translate";
   import type { ArchiveRequest } from "../../bridge/archive-request";
   import type { ScopeFeatures } from "../../bridge/scope-features";
@@ -26,11 +28,11 @@
   import { gatherSession } from "./live-gather";
   import { stageFields, stageSession } from "./live-stages";
   import type { StageCommand, StageUndo } from "./stages";
-  import { offerUndo } from "./undo-toast";
+  import { offerMoveUndo } from "./undo-toast";
   import {
     moveSession,
     samePlaces,
-    type ChapterSpot,
+    type MoveBatch,
     type Placed,
     type StoryRead,
   } from "./live-moves";
@@ -55,12 +57,6 @@
       home: StoryHome,
       volumeId: VolumeId,
     ): Promise<boolean>;
-    moveChapter(
-      opId: OpId,
-      home: StoryHome,
-      chapterId: ChapterId,
-      to: ChapterSpot,
-    ): Promise<unknown>;
     moveChapters(req: LibChaptersMoveReq): Promise<LibChaptersMoveRes>;
     undoMoveChapters(opId: OpId, moveOpId: OpId): Promise<unknown>;
     confirmStage(req: LibProgressConfirmReq): Promise<unknown>;
@@ -185,20 +181,34 @@
   });
 
   // Giữ hàm của Truyện đang xem: Hoàn tác có thể chạy khi trang đã sang Truyện khác hoặc đã gỡ.
-  function newSession() {
+  function movePort() {
     const home = {
       story_id: story.story.story_id,
       context_id: story.context_id,
     };
     const commands = library;
     return {
-      refresh,
-      storyId: home.story_id,
-      ...moveSession({
+      home,
+      commands,
+      port: {
         read,
         show,
         refresh,
-        moveChapter: (opId, id, to) => commands.moveChapter(opId, home, id, to),
+        moveChapters: (batch: MoveBatch) =>
+          commands.moveChapters({ ...home, ...batch, moves: [...batch.moves] }),
+        undoMoveChapters: (opId: OpId, moveOpId: OpId) =>
+          commands.undoMoveChapters(opId, moveOpId),
+      },
+    };
+  }
+
+  function newSession() {
+    const { home, commands, port } = movePort();
+    return {
+      refresh,
+      storyId: home.story_id,
+      ...moveSession({
+        ...port,
         createVolume: (opId) => commands.createVolume(opId, home.story_id),
         deleteEmptyVolume: (opId, id) =>
           commands.deleteEmptyVolume(opId, home, id),
@@ -211,7 +221,6 @@
     // MoveSteps báo thành công ngay trước onclosed. Chỉ giữ Hoàn tác của lượt
     // đó nếu thông báo chưa bị dùng, đóng hay thay trong lúc đọc kho.
     const notice = currentToast();
-    const onundo = result === "done" ? notice?.onundo : undefined;
     const volumeId = await current.close(result === "failed");
     if (
       volumeId === null ||
@@ -220,8 +229,7 @@
       currentToast() !== notice
     )
       return;
-    showToast({
-      ...(onundo ? { onundo } : {}),
+    replaceNotice(result === "done" ? notice : null, {
       message: t("structure.toast.empty_volume"),
       viewLabel: t("structure.toast.open_volume"),
       onview: () =>
@@ -229,25 +237,11 @@
     });
   }
 
-  function newGather() {
-    const home = {
-      story_id: story.story.story_id,
-      context_id: story.context_id,
-    };
-    const commands = library;
-    return gatherSession({
-      read,
-      show,
-      refresh,
-      moveChapters: (batch) =>
-        commands.moveChapters({ ...home, ...batch, moves: [...batch.moves] }),
-      undoMoveChapters: (opId, moveOpId) =>
-        commands.undoMoveChapters(opId, moveOpId),
-    });
-  }
+  const newGather = () => gatherSession(movePort().port);
 
   // Theo giá trị, để lượt đọc lại Truyện không đọc lại tính năng. Chưa biết thì coi là bật: hai nhãn đăng mờ.
   const storyId = $derived(story.story.story_id);
+  const turnHome = $derived<TurnHome>({ story: storyId, inLibrary: false });
   let pubEnabled = $state(true);
   const settlePub = paintPart();
   $effect(() => {
@@ -310,10 +304,12 @@
   let gathering = $state(false);
   let gatherSlot = $state<HTMLSpanElement>();
   let gather = untrack(newGather);
+  let gatherHome: TurnHome | null = null;
   let gatherResult: MoveOutcome["kind"] | null = null;
 
   function openGather(): void {
     gather = newGather();
+    gatherHome = turnHome;
     gatherResult = null;
     gathering = true;
   }
@@ -349,7 +345,8 @@
   ): void {
     const volume = reachedVolume(structure, outcome, chosen);
     void focusGather();
-    offerUndo(
+    offerMoveUndo(
+      gatherHome,
       outcome,
       t("structure.toast.gathered", { count, volume }),
       (undone) =>
@@ -360,6 +357,15 @@
             : t("structure.toast.gather_undone"),
       focusGather,
     );
+  }
+
+  const app = appCommands();
+
+  // Đọc lỗi hay Timeline tắt thì hộp không nói gì về cảnh.
+  async function chapterHasScenes(chapter_id: ChapterId): Promise<boolean> {
+    const { context_id } = story;
+    const read = await app.tlChapterScenesGet({ context_id, chapter_id });
+    return read.enabled && read.scenes.length > 0;
   }
 
   let panel = $state<{ focusChapter: (id: ChapterId) => Promise<void> }>();
@@ -442,6 +448,8 @@
   onarchive={archiveChapter}
   {structure}
   {volumeId}
+  home={turnHome}
+  hasScenes={chapterHasScenes}
   {numbers}
   {label}
   {empty}

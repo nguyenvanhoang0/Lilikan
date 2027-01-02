@@ -2682,7 +2682,8 @@ export function sampleCommands(
             );
             rest.splice(next < 0 ? rest.length : next, 0, chapter);
             order = rest;
-            const old = { chapter_id, volume_id: chapter.volume_id };
+            const { moved_by } = chapter;
+            const old = { chapter_id, volume_id: chapter.volume_id, moved_by };
             chapter.volume_id = volume_id;
             chapter.moved_by = req.op_id;
             return old;
@@ -2868,11 +2869,11 @@ export function sampleCommands(
         return once(req.op_id, () => {
           const { story_id } = story.story;
           gather.undone = true;
-          for (const { chapter_id, volume_id } of gather.from)
+          for (const { chapter_id, volume_id, moved_by } of gather.from)
             for (const chapter of moved)
               if (chapter.chapter_id === chapter_id) {
                 chapter.volume_id = volume_id;
-                chapter.moved_by = req.op_id;
+                chapter.moved_by = moved_by ?? req.op_id;
               }
           const all = withArchived(story_id);
           // Chương đi theo Quyển lúc ở Lưu trữ cũng về, trừ khi đã lấy lại rồi dời đi.

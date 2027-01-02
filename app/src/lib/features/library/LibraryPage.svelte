@@ -15,6 +15,7 @@
   import { t } from "../../i18n/translate";
   import { firstPaint } from "../../shell/first-paint.svelte";
   import { remembered } from "../../shell/session-memory";
+  import { blockUndo } from "../../shell/structure-undo";
   import type { LibraryAdapter, ShelfPage } from "./library-adapter";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
@@ -564,6 +565,12 @@
     storyOp ??= newOpId();
     try {
       const storyId = await library.createStory(storyOp);
+      // Truyện mới mang ID bằng mã lượt; khác đi là lõi mở lại Truyện trống có sẵn.
+      if (storyId === (storyOp as string))
+        blockUndo(
+          { story: storyId, inLibrary: true },
+          t("library.page.story_no_undo"),
+        );
       storyOp = null;
       openStory(storyId);
     } catch (received) {

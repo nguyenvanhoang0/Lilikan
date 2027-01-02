@@ -5,6 +5,11 @@
   import { SvelteMap } from "svelte/reactivity";
   import { newOpId } from "../../bridge/commands";
   import { t } from "../../i18n/translate";
+  import {
+    offerUndo,
+    whileWriting,
+    type TurnHome,
+  } from "../../shell/structure-undo";
   import { showToast } from "../../shell/toast";
   import type { ChapterId } from "../../types/gen/ChapterId";
   import type { VolumeId } from "../../types/gen/VolumeId";
@@ -38,7 +43,7 @@
     StructureChapter,
     UndoResult,
   } from "./structure";
-  import { offerUndo } from "./undo-toast";
+  import { offerMoveUndo } from "./undo-toast";
 
   type Side = "before" | "after";
   type Box =
@@ -54,6 +59,8 @@
     structure: Structure;
     // `null`: các Chương ngoài Quyển.
     volumeId: VolumeId | null;
+    // Truyện nhớ các lượt ở đây cho Ctrl+Z; màn mẫu không truyền.
+    home?: TurnHome | null;
     numbers: ChapterNumbers;
     // Tên danh sách và câu khi chưa có Chương, đã qua t().
     label: string;
@@ -65,6 +72,8 @@
     name?: Snippet<[StructureChapter]> | undefined;
     onopen: (chapter: StructureChapter) => void;
     onopenaside?: ((chapter: StructureChapter) => void) | undefined;
+    // Chương có cảnh của Timeline không, để hộp xem trước nói cảnh đi theo. Không truyền thì không nói.
+    hasScenes?: ((id: ChapterId) => Promise<boolean>) | undefined;
     // Một hộp vừa mở và đang cho xem vị trí kể.
     onpreview: () => void;
     onmove: (request: MoveRequest) => Promise<MoveOutcome>;
@@ -87,6 +96,7 @@
   let {
     structure,
     volumeId,
+    home = null,
     numbers,
     label,
     empty,
@@ -96,6 +106,7 @@
     name,
     onopen,
     onopenaside,
+    hasScenes,
     onpreview,
     onmove,
     onclosed,
@@ -145,7 +156,11 @@
   let mounted = true;
   onMount(() => () => (mounted = false));
 
+  // Truyện lúc mở hộp: báo xong có thể chạy khi trang đã sang Truyện khác hoặc đã gỡ.
+  let boxHome: TurnHome | null = null;
+
   async function open(next: Box): Promise<void> {
+    boxHome = home;
     box = next;
     await tick();
     onpreview();
@@ -169,7 +184,9 @@
     undone: (result: UndoResult) => string,
   ): void {
     void focusChapter(chapterId);
-    offerUndo(outcome, message, undone, () => focusChapter(chapterId));
+    offerMoveUndo(boxHome, outcome, message, undone, () =>
+      focusChapter(chapterId),
+    );
   }
 
   function moved(
@@ -205,6 +222,7 @@
     stage: Stage,
   ): Promise<void> {
     const send = onstage;
+    const at = home;
     const fresh = applyStage(chapter, stage, newOpId);
     if (!send || fresh?.kind !== "confirm") return;
     const last = unsent.get(chapter.chapter_id);
@@ -249,35 +267,34 @@
         sending.delete(chapter.chapter_id);
     }
     unsent.delete(chapter.chapter_id);
-    const undo = async () => {
-      let result: StageUndoResult = "done";
-      try {
-        if (undoLive) result = await undoLive(chapter);
-        else
-          await send(chapter.chapter_id, undoStage(chapter, command, newOpId));
-      } catch {
+    offerUndo(
+      at,
+      { message: text("stage", stage, command.revision_id) },
+      async (again) => {
+        let result: StageUndoResult = "done";
+        try {
+          if (undoLive) result = await undoLive(chapter);
+          else
+            await send(
+              chapter.chapter_id,
+              undoStage(chapter, command, newOpId),
+            );
+        } catch {
+          again({ message: t("structure.toast.undo_failed") });
+          return;
+        }
         showToast({
-          message: t("structure.toast.undo_failed"),
-          onundo: () => void undo(),
+          message:
+            result === "outdated"
+              ? t("structure.toast.stage_undo_outdated")
+              : text(
+                  "stage_undone",
+                  currentStage(chapter),
+                  currentMark(chapter)?.revision_id,
+                ),
         });
-        return;
-      }
-      if (result === "outdated") {
-        showToast({ message: t("structure.toast.stage_undo_outdated") });
-        return;
-      }
-      showToast({
-        message: text(
-          "stage_undone",
-          currentStage(chapter),
-          currentMark(chapter)?.revision_id,
-        ),
-      });
-    };
-    showToast({
-      message: text("stage", stage, command.revision_id),
-      onundo: () => void undo(),
-    });
+      },
+    );
   }
 </script>
 
@@ -318,7 +335,7 @@
       void open({ kind: "order", chapter, side, other })}
     onstage={onstage
       ? (chapter: StructureChapter, stage: Stage) =>
-          void setStage(chapter, stage)
+          void whileWriting(setStage(chapter, stage))
       : undefined}
     sendingStage={(id: ChapterId) => sending.get(id)?.stage}
   />
@@ -344,6 +361,7 @@
     {chapter}
     {side}
     {other}
+    {hasScenes}
     {onmove}
     onclosed={closed}
     ondone={(outcome: MoveDone, to: string) =>

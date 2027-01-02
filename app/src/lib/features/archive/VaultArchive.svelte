@@ -7,7 +7,15 @@
   import type { FeatureViewProps } from "../../shell/registry";
   import { paintPart } from "../../shell/first-paint.svelte";
   import { remembered } from "../../shell/session-memory";
+  import {
+    blockUndo,
+    offerUndo,
+    whileWriting,
+    type OfferAgain,
+    type TurnHome,
+  } from "../../shell/structure-undo";
   import { showToast } from "../../shell/toast";
+  import type { StoryId } from "../../types/gen/StoryId";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import { foldVi } from "../../text/fold-vi";
   import Button from "../../ui/basic/Button.svelte";
@@ -30,7 +38,6 @@
   import { kindName, restoredText, rowName } from "./labels";
   import PageStepper from "./PageStepper.svelte";
   import RestoreDialog from "./RestoreDialog.svelte";
-  import { showUndo } from "./undo-toast";
   import {
     extendListing,
     openListing,
@@ -326,6 +333,19 @@
     }
   }
 
+  // Làm ở Thư viện, nhưng Ctrl+Z ở trang của Truyện đó cũng tới (phiếu P-F74, ca 4e).
+  const homeOf = (row: ArchiveRow): TurnHome => ({
+    story: row.story_id as StoryId | null,
+    inLibrary: true,
+  });
+
+  // Quyển chưa có đường hoàn tác an toàn (`undoStep`).
+  const noUndo = (row: ArchiveRow) =>
+    blockUndo(
+      homeOf(row),
+      t("archive.toast.restore_no_undo", { name: rowName(row) }),
+    );
+
   async function finish(
     command: RestoreCommand,
     clicked: string,
@@ -342,8 +362,14 @@
             story: row.story_title ?? "",
           })
         : restoredText(row, first?.outside_volume ?? false);
-    if (step) showUndo([row.id], { message, onundo: () => void undo(step) });
-    else showToast({ message });
+    if (step)
+      offerUndo(homeOf(row), { message }, (again) => undo(step, again), [
+        row.id,
+      ]);
+    else {
+      showToast({ message });
+      if (first) noUndo(first.row);
+    }
     const before = matches;
     dropRows(command.steps);
     await readAgain(before, clicked);
@@ -379,7 +405,7 @@
     clicked: string,
   ): Promise<void> {
     if (running || readOnly) return;
-    const error = await run(command);
+    const error = await whileWriting(run(command));
     if (error === null) await finish(command, clicked);
     else await report(command, error, clicked);
   }
@@ -437,6 +463,7 @@
         name: rowName(row),
       }),
     });
+    noUndo(first.row);
     failed = isRefused(error)
       ? null
       : { command, clicked: row.id, message: errorText(error) };
@@ -444,7 +471,7 @@
     await readAgain(matches, row.id);
   }
 
-  async function undo(step: RestoreStep): Promise<void> {
+  async function undo(step: RestoreStep, again: OfferAgain): Promise<void> {
     const name = rowName(step.row);
     try {
       await undoRestore(app, step);
@@ -453,16 +480,21 @@
         showToast({ message: t("archive.toast.undo_changed", { name }) });
       else if (isRefused(error)) showToast({ message: errorText(error) });
       else
-        showUndo([step.row.id], {
+        again({
           message: t("archive.toast.undo_failed", {
             name,
             reason: errorText(error),
           }),
-          onundo: () => void undo(step),
         });
       return;
     }
-    showToast({ message: t("archive.toast.restore_undone", { name }) });
+    const story = step.row.story_title;
+    showToast({
+      message:
+        story === null
+          ? t("archive.toast.restore_undone", { name })
+          : t("archive.toast.restore_undone_story", { name, story }),
+    });
     for (const view of views) view(step.row);
   }
 

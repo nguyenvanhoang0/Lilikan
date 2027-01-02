@@ -1,7 +1,8 @@
 <!-- Hộp «Thứ tự kể» cho Lên, Xuống và kéo thả trong một Quyển hay giữa các Chương ngoài Quyển (phiếu P-B79, P-F06; A21 mục 1). -->
 <script lang="ts">
-  import { untrack } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { t } from "../../i18n/translate";
+  import type { ChapterId } from "../../types/gen/ChapterId";
   import type { VolumeId } from "../../types/gen/VolumeId";
   import { chapterLabel, volumeLabel, volumeShort } from "./labels";
   import MovePreview from "./MovePreview.svelte";
@@ -22,6 +23,7 @@
     chapter: StructureChapter;
     side: "before" | "after";
     other: StructureChapter;
+    hasScenes?: ((id: ChapterId) => Promise<boolean>) | undefined;
     onmove: (request: MoveRequest) => Promise<MoveOutcome>;
     onclosed: () => void;
     // `to`: tên theo số mới, ví dụ «Chương 11».
@@ -34,6 +36,7 @@
     chapter,
     side,
     other,
+    hasScenes,
     onmove,
     onclosed,
     ondone,
@@ -44,6 +47,13 @@
   const seen = $derived(held.rev === structure.rev ? structure : held);
   // Tên theo số mới của lượt vừa gửi: báo xong có thể chạy khi màn đã gỡ.
   let sent = "";
+  let scenesFollow = $state(false);
+  onMount(() => {
+    hasScenes?.(chapter.chapter_id).then(
+      (found) => (scenesFollow = found),
+      () => undefined,
+    );
+  });
   const plan = $derived(
     planMove(
       seen,
@@ -84,6 +94,7 @@
       kinds={seen.kinds}
       progressRead={seen.progress_read}
       readerMarksRead={seen.reader_marks_read}
+      {scenesFollow}
     />
   {/snippet}
 </MoveSteps>

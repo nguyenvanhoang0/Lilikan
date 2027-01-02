@@ -22,7 +22,7 @@
   import ChapterRows from "./ChapterRows.svelte";
   import type { ChapterCommand } from "./chapter-command";
   import { rangeText, volumeName, volumeShort, withAttached } from "./labels";
-  import { showUndo } from "./undo-toast";
+  import { offerUndo } from "../../shell/structure-undo";
   import UngroupDialog from "./UngroupDialog.svelte";
   import type { VolumeView } from "./volume-view";
 
@@ -148,11 +148,12 @@
       showToast({ message: text.undone });
       await focusChapter(after.back);
     };
-    showUndo(ids, {
+    const notice = {
       message: text.message,
-      ...(undo ? { onundo: () => void runUndo() } : {}),
       ...(target === null ? {} : { onview: () => onarchive(target) }),
-    });
+    };
+    if (undo) offerUndo(null, notice, runUndo, ids);
+    else showToast(notice);
     void focusChapter(after.focus);
   }
 

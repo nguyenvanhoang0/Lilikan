@@ -693,7 +693,9 @@ test.describe("late and lost answers", () => {
     await undoButton(page).click();
     await expect(toast(page)).toContainText("Chưa hoàn tác được «Nháp 1».");
     await undoButton(page).click();
-    await expect(toast(page)).toContainText("«Nháp 1» trở lại Lưu trữ.");
+    await expect(toast(page)).toContainText(
+      "«Nháp 1» của Mùa gió chướng trở lại Lưu trữ.",
+    );
     await expect(rows(page)).toHaveCount(2);
     const requests = await ipc.requests("vaultArchive");
     expect(requests).toHaveLength(2);

@@ -11,12 +11,20 @@
     kinds: readonly ChapterKind[];
     progressRead: boolean;
     readerMarksRead: boolean;
+    // Chương được dời có cảnh.
+    scenesFollow?: boolean;
     // Nơi đến, đã qua t(). Thứ tự kể không có dòng này: mọi Chương đổi số hiện ngay dưới «Đổi».
     destination?: string;
   }
 
-  let { plan, kinds, progressRead, readerMarksRead, destination }: Props =
-    $props();
+  let {
+    plan,
+    kinds,
+    progressRead,
+    readerMarksRead,
+    scenesFollow = false,
+    destination,
+  }: Props = $props();
 
   let expanded = $state(false);
 
@@ -91,14 +99,14 @@
       {keptText(kinds, changes, destination ? "keep" : "keep_order")}
     </p>
   {/if}
-  {#if readerMarksRead || !destination}
+  {#if readerMarksRead || scenesFollow}
     <p class="muted">
       {#if readerMarksRead}
         {review > 0
           ? t("structure.preview.review", { count: review })
           : t("structure.preview.review_none")}
       {/if}
-      {#if !destination}{t("structure.preview.anchors")}{/if}
+      {#if scenesFollow}{t("structure.preview.scenes")}{/if}
     </p>
   {/if}
 </div>

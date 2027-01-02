@@ -4,11 +4,14 @@
   import { onMount, tick } from "svelte";
   import { t } from "../i18n/translate";
   import { PARAMS } from "../types/gen/params";
+  import { iconTip } from "../ui/overlay/icon-tip.svelte";
 
   interface Props {
     // Câu đã dịch.
     message: string;
     onundo?: () => void;
+    // Nút Hoàn tác có gợi ý phím Ctrl+Z.
+    undoKey?: boolean;
     // Có thì hiện nút xem.
     onview?: () => void;
     // Nhãn đã dịch của nút xem; không có thì là «Xem trong Lưu trữ».
@@ -16,7 +19,14 @@
     ondismiss: () => void;
   }
 
-  let { message, onundo, onview, viewLabel, ondismiss }: Props = $props();
+  let {
+    message,
+    onundo,
+    undoKey = false,
+    onview,
+    viewLabel,
+    ondismiss,
+  }: Props = $props();
 
   let root: HTMLDivElement;
   // Nút đã gọi ra thông báo, để trả focus khi nút đang bấm trong thông báo biến mất.
@@ -56,7 +66,11 @@
 <div class="toast" role="status" data-toast bind:this={root}>
   <span>{message}</span>
   {#if onundo}
-    <button type="button" onclick={() => close(onundo)}>
+    <button
+      type="button"
+      {@attach undoKey ? iconTip(t("shell.toast.undo_key")) : undefined}
+      onclick={() => close(onundo)}
+    >
       {t("shell.toast.undo")}
     </button>
   {/if}
