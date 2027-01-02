@@ -290,7 +290,6 @@
           {t("journey.goal.replace", { old: targetText(goal, goal.target) })}
         </p>
       {/if}
-      {#if measure === "minutes"}<p>{t("journey.goal.open_session")}</p>{/if}
       <div class="actions">
         {#if goal}
           <Button

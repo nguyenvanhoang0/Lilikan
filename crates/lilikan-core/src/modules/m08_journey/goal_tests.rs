@@ -197,7 +197,7 @@ fn splits_words_and_minutes_at_midnight_but_counts_one_session() {
     }
 }
 
-// Nghiệm thu P-G98, ca 9: mục tiêu theo phút tăng theo cách tính mới và không lùi khi đổi số giữa các buổi.
+// Nghiệm thu P-G98, ca 9, 9b: mục tiêu theo phút tăng theo cách tính mới và không lùi khi đổi số giữa các buổi.
 #[test]
 fn minute_progress_follows_the_chosen_pause_and_never_goes_back() {
     use crate::foundation::n6_framework::session_recorder::{
@@ -229,9 +229,12 @@ fn minute_progress_follows_the_chosen_pause_and_never_goes_back() {
                 },
             );
         }
+        let value = || progress(&journey, goal, DAY).days[0].value;
+        // Ca 9b: phiên còn mở đã có phút, khép phiên thì số đứng yên.
+        recorder.flush().unwrap();
+        assert_eq!(value(), Some(expected), "{typed:?}");
         finish_session(&mut recorder);
-        let day = journey.read_goal_progress(goal, DAY, 420).unwrap();
-        assert_eq!(day.days[0].value, Some(expected), "{typed:?}");
+        assert_eq!(value(), Some(expected), "{typed:?}");
     }
 }
 
