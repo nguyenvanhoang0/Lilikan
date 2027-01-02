@@ -170,8 +170,10 @@ export function sampleWikiRename(host: Host): Commands {
     target: DocTarget,
     texts: ReadonlyMap<string, string>,
   ): WikiChangedDoc {
-    const before = docs!.read(target);
-    const content = structuredClone(before.content);
+    // Bài mẫu đổi tại chỗ khi ghi, nên lấy mốc trước đã.
+    const { revision_id: previous_revision_id, content: before } =
+      docs!.read(target);
+    const content = structuredClone(before);
     const edits = textPlaces()
       .filter(({ anchor_id }) => texts.has(anchor_id))
       .map(({ anchor_id, paragraph_id, start, end }) => ({
@@ -210,7 +212,7 @@ export function sampleWikiRename(host: Host): Commands {
     }
     return {
       ...target,
-      previous_revision_id: before.revision_id,
+      previous_revision_id,
       revision_id,
       edits,
     };
