@@ -112,7 +112,13 @@ pub enum LibDocPlaceGetRes {
         volume_title: Option<String>,
         chapter_id: ChapterId,
         title: String,
-        /// Có khi Doc là bản dịch: `title` khi đó là tên riêng của Doc, không phải tên Chương.
+        /// `true` khi Chương, Quyển chứa nó hay chính Doc ở Lưu trữ, để lượt xuất vẫn lấy Chương đó; vắng là không.
+        /// Lệnh còn từ chối mục ở Lưu trữ (`notfound.archived`) thì cờ luôn vắng.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        archived: Option<bool>,
+        /// Vai của Doc khi Doc là bản dịch: `title` khi đó là tên riêng của Doc, không phải tên Chương. Vắng là Doc
+        /// chính, Doc duy nhất mà lượt xuất lấy.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
         role_code: Option<String>,
@@ -378,12 +384,14 @@ pub(in crate::foundation) fn doc_place(
 ) -> Result<LibDocPlaceGetRes, AppError> {
     require_active(conn, ctx.0, "context")?;
     require_active(conn, doc.0, "doc")?;
-    let (story_id, story_title, chapter_id, volume_id, title, role_code) = conn
+    let (story_id, story_title, chapter_id, volume_id, title, role_code, archived) = conn
         .query_row(
             "SELECT s.story_id,s.title,cd.chapter_id,
              CASE WHEN cd.chapter_id IS NULL THEN dp.volume_id ELSE cp.volume_id END,
              CASE WHEN cd.role_code='translation' THEN d.title ELSE COALESCE(ch.title,d.title) END,
-             CASE WHEN cd.role_code='translation' THEN cd.role_code END
+             CASE WHEN cd.role_code='translation' THEN cd.role_code END,
+             EXISTS(SELECT 1 FROM objects held WHERE held.lifecycle='archived'
+                    AND held.object_id IN (h.doc_id,cd.chapter_id,cp.volume_id))
              FROM doc_heads h JOIN contexts c USING(context_id) JOIN docs d USING(doc_id)
              JOIN objects o ON o.object_id=d.doc_id AND o.owner_scope_id=c.scope_id
              LEFT JOIN stories s ON s.story_id=c.scope_id
@@ -401,6 +409,7 @@ pub(in crate::foundation) fn doc_place(
                     r.get::<_, Option<[u8; 16]>>(3)?.map(VolumeId::from_bytes),
                     r.get::<_, String>(4)?,
                     r.get::<_, Option<String>>(5)?,
+                    r.get::<_, bool>(6)?.then_some(true),
                 ))
             },
         )
@@ -435,6 +444,7 @@ pub(in crate::foundation) fn doc_place(
             volume_title,
             chapter_id,
             title,
+            archived,
             role_code,
         })
     } else {
