@@ -184,6 +184,7 @@ fn case_1_no_change_of_structure_touches_the_recorded_number() {
             volume_id: volume,
             context_id: Some(f.context_id),
             mode: Some(VolumeDeleteMode::Archive),
+            hide_turns: None,
         },
         63,
     )
