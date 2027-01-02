@@ -90,7 +90,7 @@ pub fn history<'db>(
     attribute_code: Option<&str>,
     include_removed: bool,
 ) -> Result<Vec<HistoryItem>, AppError> {
-    let view = View::read(
+    let mut view = View::read(
         tx,
         timeline,
         wiki,
@@ -110,6 +110,11 @@ pub fn history<'db>(
             Rows::InUse
         },
     )?;
+    if attribute_code.is_none() {
+        let story = readable_story(tx, context_id, None)?;
+        let codes = rows.iter().map(|row| row.attribute_code.as_str());
+        view.many = many_codes(tx, wiki, Uuid::from_bytes(story), codes)?;
+    }
     Ok(ordered(&view, rows))
 }
 

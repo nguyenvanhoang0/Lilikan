@@ -261,7 +261,7 @@ impl Case {
             6,
             &[
                 &RelationMerge(&WikiReadProvider),
-                &facts::FactsMerge(&self.timeline),
+                &facts::FactsMerge(&self.timeline, &WikiReadProvider),
             ],
         )
     }
@@ -718,7 +718,7 @@ impl Case {
             5,
             &[
                 &RelationMerge(&WikiReadProvider),
-                &facts::FactsMerge(&self.timeline),
+                &facts::FactsMerge(&self.timeline, &WikiReadProvider),
             ],
         )
         .unwrap()
@@ -783,7 +783,10 @@ impl Case {
             &self.v,
             id,
             8,
-            &[&facts::FactsMerge(&self.timeline), &check],
+            &[
+                &facts::FactsMerge(&self.timeline, &WikiReadProvider),
+                &check,
+            ],
         );
         assert!(check.1.get());
         result
@@ -957,7 +960,7 @@ fn removed_only_source_skips_the_narrative() {
         f.p[0],
         f.p[1],
         5,
-        &[&facts::FactsMerge(&Unread)],
+        &[&facts::FactsMerge(&Unread, &WikiReadProvider)],
     )
     .unwrap();
     f.row(gone, 1, None);
@@ -1031,6 +1034,8 @@ fn restores_while_the_boundary_chapter_is_archived() {
     assert_eq!(f.at(0, 8), Status::Undetermined("boundary_missing"));
 }
 
+#[path = "profile_merge/archived_start.rs"]
+mod archived_start;
 #[path = "profile_merge/preview.rs"]
 mod preview;
 #[path = "profile_merge/review_kinds.rs"]
@@ -1236,7 +1241,7 @@ fn m82_order() {
         f.p[1],
         5,
         &[
-            &facts::FactsMerge(&f.timeline),
+            &facts::FactsMerge(&f.timeline, &WikiReadProvider),
             &RelationMerge(&WikiReadProvider),
         ],
     )

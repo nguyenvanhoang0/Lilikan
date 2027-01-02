@@ -193,6 +193,25 @@ impl<Tx: ?Sized> wiki::WikiProvider<Tx> for FixtureProvider {
         validate_batch("codes", request.codes.len(), &ATTRIBUTE_CODE_BATCH_SIZE)?;
         self.wiki.find("attribute_definitions", &request)
     }
+
+    fn many_value_codes(
+        &self,
+        _tx: &Tx,
+        request: wiki::ManyValueCodesRequest,
+    ) -> Result<Vec<String>, AppError> {
+        validate_batch("codes", request.codes.len(), &ATTRIBUTE_CODE_BATCH_SIZE)?;
+        self.wiki.find("many_value_codes", &request)
+    }
+
+    fn base_values(
+        &self,
+        _tx: &Tx,
+        request: wiki::BaseValuesRequest,
+    ) -> Result<Vec<wiki::BaseValue>, AppError> {
+        validate_id_batch("profile_ids", request.profile_ids.len())?;
+        validate_batch("codes", request.codes.len(), &ATTRIBUTE_CODE_BATCH_SIZE)?;
+        self.wiki.find("base_values", &request)
+    }
 }
 
 impl<Tx: ?Sized> timeline::TimelineProvider<Tx> for FixtureProvider {

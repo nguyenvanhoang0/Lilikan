@@ -8,7 +8,7 @@ ma = "wiki"
 phien_ban = 1
 chu = "m02_wiki"
 su_kien = ["wiki.profile_changed", "wiki.profile_merged"]
-khi_tat = "contract.provider_off; bên đọc giữ ID, hiện tên đã lưu trong bản ghi của mình nếu có, không gọi lại. Ngoại lệ: idea_adoptions vẫn trả danh sách khi Wiki tắt, vì Ý tưởng phải hiện «Đã đưa vào Wiki» không kèm tên hồ sơ (09 M2 §2)"
+khi_tat = "contract.provider_off; bên đọc giữ ID, hiện tên đã lưu trong bản ghi của mình nếu có, không gọi lại. Ngoại lệ: idea_adoptions vẫn trả danh sách khi Wiki tắt, vì Ý tưởng phải hiện «Đã đưa vào Wiki» không kèm tên hồ sơ (09 M2 §2); many_value_codes và base_values vẫn trả khi Wiki tắt, vì lượt gộp hồ sơ và lượt dời mốc của M7 chạy cả lúc đó (P-G79)"
 
 [phuong_thuc.profile_get]
 mo_ta = "Thẻ hồ sơ theo danh sách ID; ID đã gộp tự đi theo chuyển hướng, ID không có trả trong 'missing'; gender theo mã [m02.attribute].gender_code, đọc như profile_gender (P-M60), P-M71 làm"
@@ -82,3 +82,22 @@ nguon = [
     "wiki_attribute_options.scope_id", "wiki_attribute_options.attribute_code", "wiki_attribute_options.option_id",
     "wiki_attribute_options.name", "wiki_attribute_options.sort", "wiki_attribute_options.hidden",
 ]
+
+[phuong_thuc.many_value_codes]
+mo_ta = """
+Các mã trong lô là trường giữ nhiều điều cùng lúc theo mốc (many = 1) ở từ điển của đúng scope_id. Mỗi mã một lần, xếp theo mã; mã không có trong từ điển thì không trả, scope_id lạ trả []. Không xét công tắc Wiki.
+Ngoài cận lô trả input.invalid ở codes.
+"""
+tham_so = { scope_id = "Id", codes = "string[] (1–200)" }
+ket_qua = "AttributeCode[]"
+nguon = ["wiki_attribute_defs.scope_id", "wiki_attribute_defs.attribute_code", "wiki_attribute_defs.many"]
+
+[phuong_thuc.base_values]
+mo_ta = """
+Giá trị chung của từng cặp hồ sơ và mã trường trong lô: giá trị ghi ở hồ sơ, không theo mốc nào. Xếp theo profile_id rồi attribute_code; cặp chưa ghi thì không trả; trường có nhiều hàng thì lấy hàng đầu theo section_code, position, attribute_id.
+Hỏi bằng ID hiện hành: không đi theo chuyển hướng gộp, không báo ID thiếu. Không xét công tắc Wiki.
+Ngoài cận lô trả input.invalid ở profile_ids hoặc codes.
+"""
+tham_so = { profile_ids = "Id[] (1–500)", codes = "string[] (1–200)" }
+ket_qua = "BaseValue[]"
+nguon = ["wiki_attributes.profile_id", "wiki_attributes.attribute_code", "wiki_attributes.value", "wiki_attributes.section_code", "wiki_attributes.position", "wiki_attributes.attribute_id"]

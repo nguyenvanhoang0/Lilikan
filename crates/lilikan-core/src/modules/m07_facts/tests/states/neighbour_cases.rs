@@ -17,17 +17,17 @@ fn sure(values: [&str; 5]) -> [Status; 5] {
 fn unsure() -> Status {
     Status::Undetermined("uncertain_boundary")
 }
-fn snap(value: &str, start: Bound, end: Bound) -> FactSnapshot {
+pub(super) fn snap(value: &str, start: Bound, end: Bound) -> FactSnapshot {
     FactSnapshot {
         value: value.into(),
         start,
         end,
     }
 }
-fn fails<T: std::fmt::Debug>(result: Result<T, AppError>, code: &str) {
+pub(super) fn fails<T: std::fmt::Debug>(result: Result<T, AppError>, code: &str) {
     assert_eq!(result.unwrap_err().code, code);
 }
-fn events(tx: &Transaction) -> i64 {
+pub(super) fn events(tx: &Transaction) -> i64 {
     tx.query_row(
         "SELECT count(*) FROM core_events WHERE event_kind='moc.fact_changed'",
         [],
@@ -37,17 +37,17 @@ fn events(tx: &Transaction) -> i64 {
 }
 
 impl Facts<'_, '_> {
-    fn chapters(&self, f: &Fixture) -> [Status; 5] {
+    pub(super) fn chapters(&self, f: &Fixture) -> [Status; 5] {
         std::array::from_fn(|i| self.at(f.c(i + 1)))
     }
-    fn conflicts(&self, f: &Fixture) -> usize {
+    pub(super) fn conflicts(&self, f: &Fixture) -> usize {
         history(self.tx, f, f, f.context, self.profile_id, None, false)
             .unwrap()
             .iter()
             .filter(|item| item.conflicting)
             .count()
     }
-    fn mark(&self, value: &str, start: Bound) -> FactChange {
+    pub(super) fn mark(&self, value: &str, start: Bound) -> FactChange {
         self.record_from(OpId::new(), value, start, 5).unwrap()
     }
     // Sửa đầu của một bản ghi còn tiếp diễn.
@@ -59,6 +59,7 @@ impl Facts<'_, '_> {
             start: to,
             end: Ongoing,
             with_neighbour: along,
+            extend_previous: false,
         }
     }
     fn edit(&self, edit: &FactEdit) -> FactsChange {
@@ -76,7 +77,7 @@ impl Facts<'_, '_> {
 }
 impl Fixture {
     // Màn giữ thay đổi dưới dạng JSON nên Hoàn tác luôn đi qua JSON.
-    fn undo(&self, tx: &Transaction, change: &FactsChange) -> Result<(), AppError> {
+    pub(super) fn undo(&self, tx: &Transaction, change: &FactsChange) -> Result<(), AppError> {
         let text = serde_json::to_string(change).unwrap();
         let read: FactsChange = serde_json::from_str(&text).unwrap();
         assert_eq!(&read, change);

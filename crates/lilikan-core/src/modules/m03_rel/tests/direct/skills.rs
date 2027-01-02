@@ -66,6 +66,20 @@ impl WikiProvider<Transaction<'_>> for Beasts<'_> {
     ) -> Result<AttributeDefinitionsResult, AppError> {
         unreachable!()
     }
+    fn many_value_codes(
+        &self,
+        _: &Transaction,
+        _: ManyValueCodesRequest,
+    ) -> Result<Vec<String>, AppError> {
+        unreachable!()
+    }
+    fn base_values(
+        &self,
+        _: &Transaction,
+        _: BaseValuesRequest,
+    ) -> Result<Vec<BaseValue>, AppError> {
+        unreachable!()
+    }
 }
 
 struct Case<'a, 'db> {

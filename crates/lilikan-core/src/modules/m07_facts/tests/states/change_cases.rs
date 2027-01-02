@@ -373,7 +373,7 @@ fn undo_checks_the_profile_after_a_merge() {
                     destination: f.profile,
                     now: 6,
                 };
-                FactsMerge(f).merge(tx, &op).unwrap();
+                FactsMerge(f, f).merge(tx, &op).unwrap();
                 f.apart = false;
                 let mut x = f.facts(tx);
                 if from_source {
@@ -455,7 +455,7 @@ fn changes_settle_only_open_reviews() {
             volume_id: None,
             before_chapter_id: None,
         };
-        lib_chapter_move_with_hooks(vault, req, 6, &[&FactsShift(f)]).unwrap();
+        lib_chapter_move_with_hooks(vault, req, 6, &[&FactsShift(f, f)]).unwrap();
         run_write(vault, |tx| {
             let x = f.facts(tx);
             let job = |state: &str, reason: &str| vec![(state.to_string(), reason.to_string())];

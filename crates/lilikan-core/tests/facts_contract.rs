@@ -30,9 +30,12 @@ use serde_json::{Value, json};
 use uuid::Uuid;
 
 const SAMPLE: &str = include_str!("../../../docs/phat-trien/sqlite/du_lieu_mau/workspace.sql");
+/// Truyện thứ hai, có một Chương hai cảnh (P-G79).
+const SCENES: &str = include_str!("../../../docs/phat-trien/sqlite/du_lieu_mau/moc_nhieu_canh.sql");
 const CASES: &str = include_str!("../../../docs/phat-trien/hop-dong/gia/moc.v1.json");
 const SCHEMA: &str = include_str!("../../../docs/phat-trien/hop-dong/json/moc.v1.schema.json");
 const STORY: Uuid = Uuid::from_u128(0x10);
+const SCENES_STORY: Uuid = Uuid::from_u128(0x500);
 const CONTEXT: ContextId = ContextId(Uuid::from_u128(0x11));
 const CHAPTER: ChapterId = ChapterId(Uuid::from_u128(0x13));
 const HANH: Uuid = Uuid::from_u128(0x21);
@@ -60,11 +63,15 @@ impl Drop for Dir {
 }
 
 fn feature(vault: &Vault, key: &str, on: bool) {
+    feature_of(vault, STORY, key, on)
+}
+
+fn feature_of(vault: &Vault, story: Uuid, key: &str, on: bool) {
     cfg_module_set(
         vault,
         CfgModuleSetReq {
             op_id: OpId::new(),
-            target: ScopeTarget::Story(StoryId(STORY)),
+            target: ScopeTarget::Story(StoryId(story)),
             change: ModuleChange::Feature {
                 feature_key: key.into(),
                 enabled: on.into(),
@@ -149,9 +156,11 @@ fn sample() -> (Vault, Dir) {
     conn.pragma_update(None, "foreign_keys", true).unwrap();
     let key = real_content(&conn);
     let placeholder = "'k1', 'session_end'";
-    assert!(SAMPLE.contains(placeholder));
-    conn.execute_batch(&SAMPLE.replace(placeholder, &format!("'{key}', 'session_end'")))
-        .unwrap();
+    for data in [SAMPLE, SCENES] {
+        assert!(data.contains(placeholder));
+        conn.execute_batch(&data.replace(placeholder, &format!("'{key}', 'session_end'")))
+            .unwrap();
+    }
     // Bỏ khả năng N4 trong kho mẫu để kho ghi được (cùng cách với bộ thử Wiki).
     conn.execute(
         "DELETE FROM vault_capabilities WHERE capability_key = 'n4.route_merge'",
@@ -161,6 +170,7 @@ fn sample() -> (Vault, Dir) {
     drop(conn);
     for key in ["wiki.prof", "tl.lin", "wiki.time"] {
         feature(&vault, key, true);
+        feature_of(&vault, SCENES_STORY, key, true);
     }
     (vault, dir)
 }
@@ -272,7 +282,7 @@ fn a_merged_profile_never_shows_up_again() {
         OTHER,
         HANH,
         7,
-        &[&FactsMerge(&TimelineReadProvider)],
+        &[&FactsMerge(&TimelineReadProvider, &WikiReadProvider)],
     )
     .unwrap();
     let left: i64 = read(&vault, |tx| {
@@ -470,4 +480,68 @@ fn new_marks_match_the_published_schema() {
     let actual = ask(next);
     assert_eq!(actual["value"], "gãy tay");
     assert_eq!(actual["uncertain_fact_ids"], actual["fact_ids"]);
+}
+
+thread_local! {
+    static STATEMENTS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+// Nghiệm thu P-G79: 8 trên Wiki và Timeline thật. Lưới khớp `state_at` ở mọi cảnh của Chương nhiều cảnh, và
+// số câu SQL không theo số hồ sơ hay số Chương.
+#[test]
+fn the_grid_matches_state_at_on_the_sample_vault() {
+    use facts::{GridRequest, read_grid};
+    use rusqlite::trace::{TraceEvent, TraceEventCodes};
+    let (vault, _dir) = sample();
+    let context_id = ContextId(Uuid::from_u128(0x501));
+    let chapter = |n| ChapterId(Uuid::from_u128(n));
+    let sau = Uuid::from_u128(0x520);
+    read(&vault, |tx| {
+        let ask = |profile_ids: &[Uuid], attribute_code, to| {
+            STATEMENTS.set(0);
+            tx.trace_v2(
+                TraceEventCodes::SQLITE_TRACE_STMT,
+                Some(|event| {
+                    if let TraceEvent::Stmt(..) = event {
+                        STATEMENTS.set(STATEMENTS.get() + 1);
+                    }
+                }),
+            );
+            let request = GridRequest {
+                context_id,
+                profile_ids,
+                attribute_code,
+                from: chapter(0x502),
+                to,
+            };
+            let found = read_grid(tx, &TimelineReadProvider, &WikiReadProvider, request);
+            tx.trace_v2(TraceEventCodes::empty(), None);
+            (STATEMENTS.get(), found.unwrap())
+        };
+        for code in ["hand", "carried"] {
+            let (_, found) = ask(&[sau], code, chapter(0x504));
+            assert_eq!(found.units.len(), 4);
+            for unit in &found.units {
+                let request = StateAtRequest {
+                    context_id,
+                    profile_id: sau,
+                    attribute_code: code.into(),
+                    chapter_id: unit.chapter_id.filter(|_| unit.scene_id.is_none()),
+                    scene_id: unit.scene_id,
+                    phase: Phase::During,
+                };
+                let state = READER.state_at(tx, request).unwrap();
+                let i = unit.index.get();
+                let mut bands = found.rows[0].bands.iter();
+                let band = bands.find(|b| (b.from..=b.to).contains(&i)).unwrap();
+                assert_eq!(band.reading.state.fact_ids, state.fact_ids, "{code} {i}");
+                assert_eq!(band.reading.base, state.base, "{code} {i}");
+            }
+        }
+        let (few, _) = ask(&[sau], "hand", chapter(0x502));
+        let strangers: Vec<_> = (0..99).map(|_| Uuid::new_v4()).chain([sau]).collect();
+        let (all, found) = ask(&strangers, "hand", chapter(0x504));
+        eprintln!("real providers: {all} statements for 100 profiles");
+        assert_eq!((few, found.rows.len()), (all, 100));
+    });
 }

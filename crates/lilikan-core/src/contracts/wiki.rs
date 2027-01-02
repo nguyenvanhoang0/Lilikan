@@ -2,9 +2,6 @@
 
 /// Các kiểu và phương thức theo hợp đồng Wiki v1.
 pub mod v1 {
-    use std::collections::HashSet;
-
-    use rusqlite::{Connection, OptionalExtension, params};
     use serde::{Deserialize, Serialize};
     use serde_json::Value;
     use uuid::Uuid;
@@ -229,6 +226,26 @@ pub mod v1 {
             tx: &Tx,
             request: AttributeDefinitionsRequest,
         ) -> Result<AttributeDefinitionsResult, AppError>;
+
+        /// Các mã trong lô là trường «nhiều điều cùng lúc» ở đúng `scope_id`, mỗi mã một lần, xếp
+        /// theo mã. Mã không có trong từ điển thì không trả. **Không** xét công tắc Wiki: gộp hồ sơ
+        /// và xét lại mốc của M7 chạy cả khi Wiki tắt mà vẫn phải theo đúng luật của trường.
+        /// Bên cung cấp kiểm lô 1 đến 200 mã trước khi tra. Ngoài cận trả `input.invalid`.
+        fn many_value_codes(
+            &self,
+            tx: &Tx,
+            request: ManyValueCodesRequest,
+        ) -> Result<Vec<String>, AppError>;
+
+        /// Giá trị chung của từng cặp hồ sơ, mã trường trong lô, xếp theo ID hồ sơ rồi mã. Cặp mà
+        /// hồ sơ chưa ghi trường thì không trả; trường có nhiều hàng thì lấy hàng đầu theo mục, vị
+        /// trí rồi ID. Không đi theo chuyển hướng gộp. **Không** xét công tắc Wiki, như trên.
+        /// Bên cung cấp kiểm lô 1 đến 500 ID và 1 đến 200 mã. Ngoài cận trả `input.invalid`.
+        fn base_values(
+            &self,
+            tx: &Tx,
+            request: BaseValuesRequest,
+        ) -> Result<Vec<BaseValue>, AppError>;
     }
 
     /// Lô ý cần đọc, cùng một phạm vi.
@@ -375,36 +392,35 @@ pub mod v1 {
         pub many: bool,
     }
 
-    /// Các mã trường «nhiều điều cùng lúc» của một phạm vi. Đọc được cả khi Wiki đang tắt, vì
-    /// gộp hồ sơ và xét lại mốc của M7 không cầm cổng Wiki mà vẫn phải theo đúng luật của trường.
-    pub fn many_value_codes(
-        conn: &Connection,
-        scope_id: Uuid,
-    ) -> Result<HashSet<String>, AppError> {
-        Ok(conn
-            .prepare_cached(
-                "SELECT attribute_code FROM wiki_attribute_defs WHERE scope_id=? AND many=1",
-            )?
-            .query_map([scope_id.as_bytes()], |r| r.get(0))?
-            .collect::<Result<_, _>>()?)
+    /// Lô mã trường cần hỏi cờ «nhiều điều» trong một phạm vi.
+    #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ManyValueCodesRequest {
+        /// Phạm vi giữ từ điển.
+        pub scope_id: Uuid,
+        /// Từ 1 đến 200 mã trường.
+        pub codes: Vec<String>,
     }
 
-    /// Giá trị ghi ở hồ sơ, không theo mốc nào. Trống khi hồ sơ chưa có trường này.
-    pub fn base_value(
-        conn: &Connection,
-        profile_id: Uuid,
-        attribute_code: &str,
-    ) -> Result<Option<Value>, AppError> {
-        conn.prepare_cached(
-            "SELECT value FROM wiki_attributes WHERE profile_id=? AND attribute_code=?
-             ORDER BY section_code, position, attribute_id LIMIT 1",
-        )?
-        .query_row(params![profile_id.as_bytes(), attribute_code], |r| {
-            r.get::<_, String>(0)
-        })
-        .optional()?
-        .map(|value| serde_json::from_str(&value).map_err(|_| AppError::new("db.integrity")))
-        .transpose()
+    /// Lô hồ sơ và mã trường cần đọc giá trị chung.
+    #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct BaseValuesRequest {
+        /// Từ 1 đến 500 ID hồ sơ hiện hành.
+        pub profile_ids: Vec<Uuid>,
+        /// Từ 1 đến 200 mã trường.
+        pub codes: Vec<String>,
+    }
+
+    /// Giá trị chung của một trường: ghi ở hồ sơ, không theo mốc nào.
+    #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+    pub struct BaseValue {
+        /// Hồ sơ được hỏi.
+        pub profile_id: Uuid,
+        /// Mã trường.
+        pub attribute_code: String,
+        /// Giá trị như đã lưu.
+        pub value: Value,
     }
 
     /// Kết quả tra lô mã trường.

@@ -160,6 +160,22 @@ def wiki_attribute_definitions(db, scope_id, codes):
     return {'items': items, 'missing': missing}
 
 
+def wiki_many_value_codes(db, scope_id, codes):
+    return sorted({c for c in codes if db.execute('SELECT 1 FROM wiki_attribute_defs WHERE scope_id = ? AND attribute_code = ? AND many = 1',
+                                                  (B(scope_id), c)).fetchone()})
+
+
+def wiki_base_values(db, profile_ids, codes):
+    out = []
+    for profile in sorted(set(profile_ids)):
+        for code in sorted(set(codes)):
+            row = db.execute('SELECT value FROM wiki_attributes WHERE profile_id = ? AND attribute_code = ? '
+                             'ORDER BY section_code, position, attribute_id', (B(profile), code)).fetchone()
+            if row:
+                out.append({'profile_id': profile, 'attribute_code': code, 'value': json.loads(row[0])})
+    return out
+
+
 def _chuong_cua_canh(db, ctx, scene_id):
     r = db.execute('SELECT cd.chapter_id FROM tl_scene_parts sp JOIN anchor_revisions ar ON ar.anchor_id = sp.prose_anchor_id '
                    'AND ar.binding_no = sp.prose_binding_no JOIN chapter_docs cd ON cd.doc_id = ar.doc_id AND cd.context_id = sp.context_id '
@@ -508,7 +524,10 @@ def _moc_trong_do_go(dang_dung, da_go, units, i):
 
 def moc_state_at(db, context_id, profile_id, attribute_code, chapter_id, scene_id, phase):
     units = tl_narrative_units(db, context_id, None, None)
-    i = _moc_chi_so(units, 'scene' if scene_id else 'chapter', chapter_id, scene_id) + {'before': -1, 'during': 0, 'after': 1}[phase]
+    # Hỏi theo Chương là hỏi trọn Chương (P-G79): tại Chương là đơn vị cuối, trước và sau là hai đơn vị kề nó.
+    mode = 'scene' if scene_id else 'chapter'
+    first, last = (f(units, mode, chapter_id, scene_id) for f in (_moc_chi_so, _moc_chi_so_cuoi))
+    i = {'before': first - 1, 'during': last, 'after': last + 1}[phase]
     ho_so = wiki_resolve(db, profile_id)
     facts = _moc_ban_ghi(db, units, context_id, ho_so, attribute_code)
     if _moc_nhieu_dieu(db, context_id, attribute_code):
@@ -525,7 +544,8 @@ def moc_state_at(db, context_id, profile_id, attribute_code, chapter_id, scene_i
         kq['uncertain_fact_ids'] = khong_chac
     if kq['status'] == 'empty' and _moc_trong_do_go(facts, _moc_ban_ghi(db, units, context_id, ho_so, attribute_code, go=True), units, i):
         kq['empty_after_remove'] = True
-    if kq['status'] == 'empty' and nen and ('items' in kq or 'empty_after_remove' not in kq):
+    # Trường nhiều điều luôn kèm giá trị chung (P-G79).
+    if nen and ('items' in kq or (kq['status'] == 'empty' and 'empty_after_remove' not in kq)):
         kq['base'] = json.loads(nen[0])
     return kq
 
@@ -669,6 +689,7 @@ THAM_CHIEU = {
     ('wiki', 'profile_get'): wiki_profile_get, ('wiki', 'find_by_name'): wiki_find_by_name,
     ('wiki', 'profiles_list'): wiki_profiles_list, ('wiki', 'resolve'): wiki_resolve,
     ('wiki', 'attribute_definitions'): wiki_attribute_definitions,
+    ('wiki', 'many_value_codes'): wiki_many_value_codes, ('wiki', 'base_values'): wiki_base_values,
     ('timeline', 'narrative_units'): tl_narrative_units, ('timeline', 'unit_places'): tl_unit_places, ('timeline', 'scene_get'): tl_scene_get, ('timeline', 'presence'): tl_presence,
     ('lich', 'lines'): cal_lines, ('lich', 'scene_times'): cal_scene_times, ('lich', 'events_in_range'): cal_events_in_range,
     ('lich', 'events_get'): cal_events_get,
@@ -801,7 +822,7 @@ def main():
     # DDL v0 + dữ liệu mẫu
     td = tempfile.mkdtemp()
     db, _ = kt.dung('workspace', os.path.join(td, 'workspace.sqlite3'))
-    for tep in ('workspace.sql', 'wiki_truong.sql'):
+    for tep in ('workspace.sql', 'wiki_truong.sql', 'moc_nhieu_canh.sql'):
         db.executescript(open(os.path.join(SQL, 'du_lieu_mau', tep), encoding='utf-8').read())
     cot = {}
     for (b,) in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'"):

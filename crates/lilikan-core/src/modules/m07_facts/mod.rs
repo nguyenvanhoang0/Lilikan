@@ -4,6 +4,7 @@
 
 mod change;
 mod chapter_marks;
+mod grid;
 mod history;
 mod shift;
 pub use shift::FactsShift;
@@ -12,6 +13,7 @@ mod merge;
 mod neighbours;
 mod package;
 mod reader;
+use reader::{Positions, Track};
 mod relations;
 mod review_places;
 pub use review_places::FactReviewPlaces;
@@ -25,23 +27,26 @@ use crate::{
         id::{ChapterId, ContextId, OpId, StoryId},
     },
     contracts::{
+        ATTRIBUTE_CODE_BATCH_SIZE,
         timeline::v1::{
             NarrativeUnit, NarrativeUnitsRequest, TimelineProvider, UnitPlace, UnitPlacesRequest,
         },
         wiki::v1::{
-            Lifecycle, ProfileGetRequest, ResolveRequest, WikiProvider, base_value,
-            many_value_codes,
+            BaseValuesRequest, Lifecycle, ManyValueCodesRequest, ProfileGetRequest, ResolveRequest,
+            WikiProvider,
         },
     },
     foundation::n6_framework::configuration::{ScopeTarget, read_scope_features},
 };
 pub use change::{FactChange, FactSnapshot, RowChange};
 pub use chapter_marks::{ChapterFacts, count_chapter_facts, move_chapter_facts};
+pub use grid::{Grid, GridBand, GridRequest, GridRow, read_grid};
 pub use history::{HistoryItem, history};
 use line::{Kept, Spot};
 pub use merge::FactsMerge;
 pub use neighbours::{
-    FactEdit, FactGroup, FactsChange, GroupRow, OverlappedFact, UpdatePreview, undo_facts,
+    EmptiedSpan, FactEdit, FactGroup, FactsChange, GroupRow, OverlappedFact, UpdatePreview,
+    undo_facts,
 };
 pub use package::FactPackageCodec;
 pub use reader::FactsReader;
@@ -53,7 +58,7 @@ pub use text_move::FactsTextMove;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use uuid::Uuid;
 
 /// Biên lưu theo ID. Ba chế độ ngoài phạm vi chỉ dùng để báo lỗi đầu vào.
@@ -101,8 +106,8 @@ pub struct Reading {
     pub state: StateAt,
     /// Chỉ có ở trường nhiều điều: điều chắc chắn trước, rồi điều chưa rõ.
     pub items: Option<Vec<StateItem>>,
-    /// Giá trị ghi ở hồ sơ, chỉ có khi không bản ghi nào phủ mốc. Trường một giá trị ở chỗ
-    /// trống do gỡ thì không có.
+    /// Giá trị chung ghi ở hồ sơ. Trường nhiều điều: có ở mọi mốc. Trường một giá trị: chỉ có khi
+    /// không bản ghi nào phủ mốc và chỗ đó không phải trống do gỡ.
     pub base: Option<Value>,
     /// Căn cứ có đầu ở Chương, cảnh đang Lưu trữ, nên đang tính từ đơn vị kể kế tiếp. Là một phần
     /// của `state.fact_ids`.
@@ -138,7 +143,7 @@ struct View {
     units: Vec<NarrativeUnit>,
     /// Chỗ của mục ở Lưu trữ. Trống ở phép tính chỉ nhận mục đang dùng.
     kept: Kept,
-    /// Mã các trường nhiều điều của Truyện.
+    /// Mã trường nhiều điều trong số các trường của lượt đọc hay ghi này.
     many: HashSet<String>,
 }
 
@@ -192,15 +197,18 @@ impl View {
         end: Bound,
         kept: Option<&Kept>,
     ) -> (Option<u64>, Option<u64>) {
-        let last = |b| match b {
+        span(start, end, kept, |b| self.index(b), |b| self.last_index(b))
+    }
+    // Chương tính tới đơn vị cuối của nó; cảnh là chính nó.
+    fn last_index(&self, b: Bound) -> Option<u64> {
+        match b {
             Bound::Chapter(c) => self
                 .units
                 .iter()
                 .rfind(|u| u.chapter_id == Some(c))
                 .map(|u| u.index.get()),
             _ => self.index(b),
-        };
-        span(start, end, kept, |b| self.index(b), last)
+        }
     }
     fn required(&self, b: Bound, field: &str) -> Result<u64, AppError> {
         match b {
@@ -209,12 +217,15 @@ impl View {
             _ => Err(invalid(field, "mode_not_supported")),
         }
     }
+    // Tra tại một Chương là tra tới hết Chương: trước là hết Chương liền trước, sau là đầu Chương kế.
+    // Đường ghi vẫn tính Chương từ đơn vị đầu, xem `index`.
     fn phase_index(&self, unit: Bound, phase: Phase) -> Result<u64, AppError> {
-        let pos = self.required(unit, "unit_ref")?;
+        let first = self.required(unit, "unit_ref")?;
+        let last = self.last_index(unit).unwrap_or(first);
         Ok(match phase {
-            Phase::Before => pos - 1,
-            Phase::During => pos,
-            Phase::After => pos + 1,
+            Phase::Before => first - 1,
+            Phase::During => last,
+            Phase::After => last + 1,
         })
     }
     fn last_unit(&self) -> Option<u64> {
@@ -248,10 +259,6 @@ impl Fact {
     }
     fn only_here(&self) -> bool {
         only_here(self.start, self.end)
-    }
-    /// Đầu ở Chương, cảnh đang Lưu trữ nên đang tính từ đơn vị kế tiếp.
-    fn moved_start(&self, v: &View) -> bool {
-        v.kept.spot(self.start).is_some()
     }
     // Chương của bản ghi «chỉ trong Chương này» không còn trong mạch thì bản ghi không phủ đâu cả,
     // không làm Chương khác thành chưa xác định.
@@ -383,7 +390,25 @@ fn narrative_line<'db>(
     Ok(line::split(places))
 }
 
+/// Mã «nhiều điều» trong số các mã được hỏi, hỏi Wiki theo lô. Không hỏi gì khi không có mã nào.
+fn many_codes<'db, 'c>(
+    tx: &Transaction<'db>,
+    wiki: &dyn WikiProvider<Transaction<'db>>,
+    scope_id: Uuid,
+    codes: impl IntoIterator<Item = &'c str>,
+) -> Result<HashSet<String>, AppError> {
+    let codes: BTreeSet<_> = codes.into_iter().collect();
+    let codes: Vec<_> = codes.into_iter().map(String::from).collect();
+    let mut many = HashSet::new();
+    for batch in codes.chunks(*ATTRIBUTE_CODE_BATCH_SIZE.end()) {
+        let codes = batch.to_vec();
+        many.extend(wiki.many_value_codes(tx, ManyValueCodesRequest { scope_id, codes })?);
+    }
+    Ok(many)
+}
+
 impl View {
+    /// Để trống `attribute_code` thì bên gọi tự hỏi cờ «nhiều điều» của các trường nó đọc.
     fn read<'db>(
         tx: &Transaction<'db>,
         timeline: &dyn TimelineProvider<Transaction<'db>>,
@@ -418,7 +443,7 @@ impl View {
             return Err(missing());
         }
         let (units, kept) = narrative_line(tx, timeline, context_id)?;
-        let many = many_value_codes(tx, Uuid::from_bytes(story))?;
+        let many = many_codes(tx, wiki, Uuid::from_bytes(story), attribute_code)?;
         Ok(View {
             profile,
             units,
@@ -529,59 +554,28 @@ impl Facts<'_, '_> {
         Ok(self.read_at(unit, phase)?.state)
     }
 
-    /// Như [`Self::state_at`], kèm từng điều của trường nhiều điều, giá trị nền ở chỗ trống và các dấu.
+    /// Như [`Self::state_at`], kèm từng điều của trường nhiều điều, giá trị chung và các dấu.
     pub fn read_at(&self, unit: Bound, phase: Phase) -> Result<Reading, AppError> {
         let v = self.view(false)?;
         let i = v.phase_index(unit, phase)?;
-        let facts = self.load(v.profile)?;
-        let (state, items) = if v.many.contains(self.attribute_code) {
-            let items = items(
-                facts
-                    .iter()
-                    .map(|fact| (fact, fact.coverage(&v, i), v.index(fact.start))),
-            );
-            (StateAt::of_items(&items), Some(items))
-        } else {
-            let covered = facts.iter().map(|fact| (fact, fact.coverage(&v, i)));
-            (StateAt::pick(covered), None)
-        };
-        let empty = state.status == Status::Empty;
-        let empty_after_remove = empty && self.emptied_by_author(&v, &facts, i)?;
-        let base = if empty && (items.is_some() || !empty_after_remove) {
-            base_value(self.tx, v.profile, self.attribute_code)?
-        } else {
-            None
-        };
-        let uncertain_fact_ids = facts
-            .iter()
-            .filter(|fact| fact.moved_start(&v) && state.fact_ids.contains(&fact.id))
-            .map(|fact| fact.id)
-            .collect();
-        Ok(Reading {
-            state,
-            items,
-            base,
-            uncertain_fact_ids,
-            empty_after_remove,
-        })
-    }
-
-    // Ở mốc không bản ghi nào phủ: có bản ghi tác giả đã gỡ phủ chắc chắn mốc đó, và trước nó còn một
-    // khoảng đang dùng.
-    fn emptied_by_author(&self, v: &View, in_use: &[Fact], i: u64) -> Result<bool, AppError> {
-        // Mốc trống nên khoảng nào không bắt đầu sau nó thì đã kết thúc trước nó.
-        let ended_before = in_use.iter().any(|fact| {
-            let (start, end) = v.span(fact.start, fact.end);
-            let covers_something = !start.zip(end).is_some_and(|(s, e)| s >= e);
-            !fact.only_here() && covers_something && start.is_none_or(|s| s <= i)
-        });
-        if !ended_before {
-            return Ok(false);
-        }
-        let removed = self.load_removed_by_author(v.profile)?;
-        Ok(removed
-            .iter()
-            .any(|fact| !fact.moved_start(v) && matches!(fact.coverage(v, i), Coverage::Certain)))
+        let profiles = [v.profile];
+        let bases = self.wiki.base_values(
+            self.tx,
+            BaseValuesRequest {
+                profile_ids: profiles.to_vec(),
+                codes: vec![self.attribute_code.into()],
+            },
+        )?;
+        let facts = Fact::load_readable(self.tx, self.context_id, &profiles, self.attribute_code)?;
+        let track = Track::new(
+            facts,
+            &Positions::new(&v.units),
+            &v.kept,
+            v.last_unit(),
+            self.is_many(&v),
+            bases.into_iter().next().map(|base| base.value),
+        );
+        Ok(track.reading(i))
     }
 }
 

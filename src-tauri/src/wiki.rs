@@ -30,7 +30,7 @@ use tauri::State;
 const MERGE: &[&dyn ProfileMergeHook] = &[
     &RelationMerge(&WikiReadProvider),
     &PropositionMerge,
-    &FactsMerge(&TimelineReadProvider),
+    &FactsMerge(&TimelineReadProvider, &WikiReadProvider),
 ];
 
 #[tauri::command]

@@ -83,6 +83,8 @@ fn wiki_results_match_every_schema_checked_fixture() {
             "attribute_definitions" => {
                 case.check_result(provider.attribute_definitions(&(), case.request()))
             }
+            "many_value_codes" => case.check_result(provider.many_value_codes(&(), case.request())),
+            "base_values" => case.check_result(provider.base_values(&(), case.request())),
             method => panic!("Unknown Wiki fixture method: {method}"),
         }
     }
@@ -258,6 +260,7 @@ fn read_limits_match_the_contract_definitions() {
     let batch_type = format!("Id[] ({}–{})", ID_BATCH_SIZE.start(), ID_BATCH_SIZE.end());
     for (contract, method, field) in [
         (&wiki, "profile_get", "ids"),
+        (&wiki, "base_values", "profile_ids"),
         (&rel, "relation_get", "ids"),
         (&timeline, "scene_get", "ids"),
         (&calendar, "scene_times", "scene_ids"),
@@ -267,7 +270,9 @@ fn read_limits_match_the_contract_definitions() {
     }
     let codes = ATTRIBUTE_CODE_BATCH_SIZE;
     let codes = format!("string[] ({}–{})", codes.start(), codes.end());
-    assert_parameter_type(&wiki, "attribute_definitions", "codes", &codes);
+    for method in ["attribute_definitions", "many_value_codes", "base_values"] {
+        assert_parameter_type(&wiki, method, "codes", &codes);
+    }
     assert_parameter_type(
         &wiki,
         "find_by_name",
@@ -354,6 +359,41 @@ fn checks_the_attribute_code_batch_before_looking_up_fixtures() {
         if expected_code == "input.invalid" {
             assert_eq!(error.fields.unwrap()[0].field, "codes");
         }
+    }
+}
+
+#[test]
+fn checks_both_batches_of_the_fact_readers_before_looking_up_fixtures() {
+    // Nghiệm thu P-G79 ca 8: cờ «nhiều điều» và giá trị chung dùng đúng hai cận sẵn có.
+    let fixtures = FixtureProvider::new().unwrap();
+    let ask = |ids: usize, codes: usize| {
+        let codes = vec!["age".to_owned(); codes];
+        let many = wiki::ManyValueCodesRequest {
+            scope_id: Uuid::nil(),
+            codes: codes.clone(),
+        };
+        let base = wiki::BaseValuesRequest {
+            profile_ids: vec![Uuid::nil(); ids],
+            codes,
+        };
+        [
+            fixtures.many_value_codes(&(), many).unwrap_err(),
+            fixtures.base_values(&(), base).unwrap_err(),
+        ]
+        .map(|error| {
+            error
+                .fields
+                .map_or(error.code, |fields| fields[0].field.clone())
+        })
+    };
+    for codes in [0, 201] {
+        assert_eq!(ask(1, codes), ["codes", "codes"]);
+    }
+    for ids in [0, 501] {
+        assert_eq!(ask(ids, 1), ["internal.bug", "profile_ids"]);
+    }
+    for (ids, codes) in [(1, 1), (500, 200)] {
+        assert_eq!(ask(ids, codes), ["internal.bug", "internal.bug"]);
     }
 }
 

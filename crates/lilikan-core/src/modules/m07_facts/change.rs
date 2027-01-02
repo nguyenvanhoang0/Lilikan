@@ -126,7 +126,7 @@ impl Facts<'_, '_> {
         now: UtcMs,
     ) -> Result<FactChange, AppError> {
         let v = self.view(true)?;
-        let Some(fact) = self.check_update(&v, id, seen, value, (start, end))? else {
+        let Some(fact) = self.check_update(&v, id, seen, value, (start, end), false)? else {
             return self.finish(&v, id, vec![], now);
         };
         let row = self.chain(&v).rewrite(&fact, Some(value), start, end)?;
@@ -134,6 +134,8 @@ impl Facts<'_, '_> {
     }
 
     /// Kiểm một lượt sửa và trả bản ghi cần sửa. Trống là bản ghi đã đúng như muốn.
+    /// `converts` cho đổi một khoảng thành «chỉ trong Chương này»; không thì hai biên cùng một Chương
+    /// là khoảng rỗng.
     pub(super) fn check_update(
         &self,
         v: &View,
@@ -141,6 +143,7 @@ impl Facts<'_, '_> {
         seen: &FactSnapshot,
         value: &str,
         (start, end): (Bound, Bound),
+        converts: bool,
     ) -> Result<Option<Fact>, AppError> {
         let fact = self.find(v, id)?.ok_or_else(missing)?;
         if fact.removed_utc_ms.is_some() {
@@ -167,7 +170,7 @@ impl Facts<'_, '_> {
         }
         // Bản ghi «chỉ trong Chương này» chuyển được sang trọn một Chương khác.
         if (start, end) != (fact.start, fact.end)
-            && !(fact.only_here() && only_here(start, end))
+            && !((converts || fact.only_here()) && only_here(start, end))
             && matches!((v.index(start), v.index(end)), (Some(i), Some(j)) if i >= j)
         {
             return Err(invalid("end", "end_not_after_start"));

@@ -96,6 +96,20 @@ impl WikiProvider<Transaction<'_>> for Story {
     ) -> Result<AttributeDefinitionsResult, AppError> {
         unreachable!()
     }
+    fn many_value_codes(
+        &self,
+        _: &Transaction,
+        _: ManyValueCodesRequest,
+    ) -> Result<Vec<String>, AppError> {
+        unreachable!()
+    }
+    fn base_values(
+        &self,
+        _: &Transaction,
+        _: BaseValuesRequest,
+    ) -> Result<Vec<BaseValue>, AppError> {
+        unreachable!()
+    }
 }
 
 impl TimelineProvider<Transaction<'_>> for Story {

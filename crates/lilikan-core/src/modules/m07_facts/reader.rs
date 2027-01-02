@@ -69,7 +69,8 @@ where
         let to = unit(request.to_chapter_id, request.to_scene_id, "to_chapter_id")?;
         let attribute_code = Some(request.attribute_code.as_str());
         let story = readable_story(tx, request.context_id, attribute_code).map_err(provider_off)?;
-        let many = many_value_codes(tx, Uuid::from_bytes(story))?.contains(&request.attribute_code);
+        let scope = Uuid::from_bytes(story);
+        let many = !many_codes(tx, self.wiki, scope, attribute_code)?.is_empty();
         let (units, kept) =
             narrative_line(tx, self.timeline, request.context_id).map_err(provider_off)?;
         let positions = Positions::new(&units);
@@ -235,6 +236,8 @@ impl Positions {
 struct Placed {
     start: Option<u64>,
     end: Option<u64>,
+    /// Đầu ở Chương, cảnh đang Lưu trữ nên đang tính từ đơn vị kế tiếp.
+    moved_start: bool,
     fact: Fact,
 }
 
@@ -247,16 +250,145 @@ impl Placed {
             |b| positions.first(b),
             |b| positions.last(b),
         );
-        Self { start, end, fact }
+        Self {
+            start,
+            end,
+            moved_start: kept.spot(fact.start).is_some(),
+            fact,
+        }
     }
 
-    // Khoảng hỏi luôn nằm trong dãy nên không cần nhánh «sau đơn vị cuối» của `coverage_within`.
-    fn coverage(&self, i: u64) -> Coverage {
+    // `last_unit` là đơn vị cuối của mạch kể; mốc tra có thể nằm ngay sau nó.
+    fn coverage(&self, last_unit: Option<u64>, i: u64) -> Coverage {
         if self.fact.nowhere(self.start) {
             return Coverage::Outside;
         }
-        coverage_at((self.fact.start, self.start), (self.fact.end, self.end), i)
+        let (start, end) = ((self.fact.start, self.start), (self.fact.end, self.end));
+        coverage_within(last_unit, start, end, i)
     }
+
+    // Đầu còn trong mạch kể, để xếp thứ tự các điều.
+    fn live_start(&self) -> Option<u64> {
+        self.start.filter(|_| !self.moved_start)
+    }
+
+    // Cách phủ chỉ đổi tại đầu, ngay sau đầu (cuối chưa rõ chỉ chắc chắn ở đúng đơn vị đầu) và tại cuối.
+    fn turns(&self) -> impl Iterator<Item = u64> {
+        [self.start, self.start.map(|s| s + 1), self.end]
+            .into_iter()
+            .flatten()
+    }
+}
+
+/// Mọi điều cần để tra một trường của một hồ sơ. Tra tại mốc và đọc lưới cùng đi qua đây nên không thể
+/// trả khác nhau.
+pub(super) struct Track {
+    many: bool,
+    last_unit: Option<u64>,
+    in_use: Vec<Placed>,
+    /// Tác giả đã gỡ.
+    removed: Vec<Placed>,
+    base: Option<Value>,
+}
+
+impl Track {
+    /// `facts` lấy từ [`Fact::load_readable`], theo ID.
+    pub(super) fn new(
+        facts: Vec<Fact>,
+        positions: &Positions,
+        kept: &Kept,
+        last_unit: Option<u64>,
+        many: bool,
+        base: Option<Value>,
+    ) -> Self {
+        let placed = facts
+            .into_iter()
+            .map(|fact| Placed::new(fact, positions, kept));
+        let (in_use, removed) = placed.partition(|p| p.fact.removed_utc_ms.is_none());
+        Self {
+            many,
+            last_unit,
+            in_use,
+            removed,
+            base,
+        }
+    }
+
+    pub(super) fn reading(&self, i: u64) -> Reading {
+        let covered = || {
+            let facts = self.in_use.iter();
+            facts.map(|p| (&p.fact, p.coverage(self.last_unit, i), p.live_start()))
+        };
+        let (state, items) = if self.many {
+            let items = items(covered());
+            (StateAt::of_items(&items), Some(items))
+        } else {
+            let covered = covered().map(|(fact, coverage, _)| (fact, coverage));
+            (StateAt::pick(covered), None)
+        };
+        let empty = state.status == Status::Empty;
+        let empty_after_remove = empty && self.emptied_by_author(i);
+        let base = self
+            .base
+            .as_ref()
+            .filter(|_| self.many || (empty && !empty_after_remove))
+            .cloned();
+        let uncertain_fact_ids = self
+            .in_use
+            .iter()
+            .filter(|p| p.moved_start && state.fact_ids.contains(&p.fact.id))
+            .map(|p| p.fact.id)
+            .collect();
+        Reading {
+            state,
+            items,
+            base,
+            uncertain_fact_ids,
+            empty_after_remove,
+        }
+    }
+
+    // Ở mốc không bản ghi nào phủ: có bản ghi tác giả đã gỡ phủ chắc chắn mốc đó, và trước nó còn một
+    // khoảng đang dùng.
+    fn emptied_by_author(&self, i: u64) -> bool {
+        // Mốc trống nên khoảng nào không bắt đầu sau nó thì đã kết thúc trước nó.
+        let ended_before = self.in_use.iter().any(|p| {
+            let covers_something = !p.start.zip(p.end).is_some_and(|(s, e)| s >= e);
+            !p.fact.only_here() && covers_something && p.start.is_none_or(|s| s <= i)
+        });
+        let sure = |p: &Placed| matches!(p.coverage(self.last_unit, i), Coverage::Certain);
+        ended_before && self.removed.iter().any(|p| !p.moved_start && sure(p))
+    }
+
+    /// Kết quả trên cả khoảng đơn vị, tính cả hai đầu. Đơn vị kề nhau đọc ra y hệt nhau thì gộp một băng.
+    pub(super) fn bands(&self, first: u64, last: u64) -> Vec<GridBand> {
+        let starts = turning_points(self.in_use.iter().chain(&self.removed), first, last);
+        let mut bands: Vec<GridBand> = vec![];
+        for (from, to) in stretches_between(&starts, last) {
+            let reading = self.reading(from);
+            match bands.last_mut() {
+                Some(open) if open.reading == reading => open.to = to,
+                _ => bands.push(GridBand { from, to, reading }),
+            }
+        }
+        bands
+    }
+}
+
+// Các đơn vị mà từ đó cách phủ có thể đổi, gồm cả đơn vị đầu của khoảng hỏi.
+fn turning_points<'p>(placed: impl Iterator<Item = &'p Placed>, first: u64, last: u64) -> Vec<u64> {
+    let mut starts = BTreeSet::from([first]);
+    starts.extend(
+        placed
+            .flat_map(Placed::turns)
+            .filter(|i| (first..=last).contains(i)),
+    );
+    starts.into_iter().collect()
+}
+
+fn stretches_between(starts: &[u64], last: u64) -> impl Iterator<Item = (u64, u64)> {
+    let ends = starts.iter().skip(1).map(|next| next - 1);
+    starts.iter().copied().zip(ends.chain([last]))
 }
 
 /// Đoạn đơn vị liền nhau có cùng tập căn cứ, nên cùng kết quả.
@@ -266,32 +398,23 @@ struct Run {
     state: StateAt,
 }
 
-// Cách phủ chỉ đổi tại đầu, ngay sau đầu (cuối chưa rõ chỉ chắc chắn ở đúng đơn vị đầu) và tại cuối.
+// Khoảng hỏi luôn nằm trong mạch kể nên không cần đơn vị cuối.
 fn runs(placed: &[Placed], first: u64, last: u64, many: bool) -> Vec<Run> {
-    let mut starts = BTreeSet::from([first]);
-    for p in placed {
-        starts.extend(
-            [p.start, p.start.map(|s| s + 1), p.end]
-                .into_iter()
-                .flatten()
-                .filter(|i| (first..=last).contains(i)),
-        );
-    }
-    let starts: Vec<_> = starts.into_iter().collect();
+    let starts = turning_points(placed.iter(), first, last);
     let state = |i| {
         if many {
-            let covered = placed.iter().map(|p| (&p.fact, p.coverage(i), p.start));
+            let covered = placed
+                .iter()
+                .map(|p| (&p.fact, p.coverage(None, i), p.start));
             StateAt::of_items(&items(covered))
         } else {
-            StateAt::pick(placed.iter().map(|p| (&p.fact, p.coverage(i))))
+            StateAt::pick(placed.iter().map(|p| (&p.fact, p.coverage(None, i))))
         }
     };
-    starts
-        .iter()
-        .enumerate()
-        .map(|(n, &from)| Run {
+    stretches_between(&starts, last)
+        .map(|(from, to)| Run {
             from,
-            to: starts.get(n + 1).map_or(last, |next| next - 1),
+            to,
             state: state(from),
         })
         .collect()

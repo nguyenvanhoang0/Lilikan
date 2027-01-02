@@ -1,7 +1,7 @@
 {
   "hop_dong": "moc",
   "phien_ban": 1,
-  "nguon": "sqlite/du_lieu_mau/workspace.sql",
+  "nguon": "sqlite/du_lieu_mau/workspace.sql, rồi sqlite/du_lieu_mau/moc_nhieu_canh.sql",
   "ca": [
     {
       "phuong_thuc": "state_at",
@@ -74,6 +74,150 @@
         "reason": null,
         "fact_ids": [],
         "base": "nhân vật chính"
+      }
+    },
+    {
+      "phuong_thuc": "state_at",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000501",
+        "profile_id": "00000000-0000-0000-0000-000000000520",
+        "attribute_code": "hand",
+        "chapter_id": "00000000-0000-0000-0000-000000000503",
+        "scene_id": null,
+        "phase": "during"
+      },
+      "ket_qua": {
+        "status": "value",
+        "value": "cụt hai ngón",
+        "reason": null,
+        "fact_ids": [
+          "00000000-0000-0000-0000-000000000532"
+        ]
+      }
+    },
+    {
+      "phuong_thuc": "state_at",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000501",
+        "profile_id": "00000000-0000-0000-0000-000000000520",
+        "attribute_code": "hand",
+        "chapter_id": null,
+        "scene_id": "00000000-0000-0000-0000-00000000050a",
+        "phase": "during"
+      },
+      "ket_qua": {
+        "status": "value",
+        "value": "đủ ngón",
+        "reason": null,
+        "fact_ids": [
+          "00000000-0000-0000-0000-000000000531"
+        ]
+      }
+    },
+    {
+      "phuong_thuc": "state_at",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000501",
+        "profile_id": "00000000-0000-0000-0000-000000000520",
+        "attribute_code": "hand",
+        "chapter_id": "00000000-0000-0000-0000-000000000502",
+        "scene_id": null,
+        "phase": "during"
+      },
+      "ket_qua": {
+        "status": "value",
+        "value": "đủ ngón",
+        "reason": null,
+        "fact_ids": [
+          "00000000-0000-0000-0000-000000000531"
+        ]
+      }
+    },
+    {
+      "phuong_thuc": "state_at",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000501",
+        "profile_id": "00000000-0000-0000-0000-000000000520",
+        "attribute_code": "hand",
+        "chapter_id": "00000000-0000-0000-0000-000000000503",
+        "scene_id": null,
+        "phase": "before"
+      },
+      "ket_qua": {
+        "status": "value",
+        "value": "đủ ngón",
+        "reason": null,
+        "fact_ids": [
+          "00000000-0000-0000-0000-000000000531"
+        ]
+      }
+    },
+    {
+      "phuong_thuc": "state_at",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000501",
+        "profile_id": "00000000-0000-0000-0000-000000000520",
+        "attribute_code": "hand",
+        "chapter_id": "00000000-0000-0000-0000-000000000503",
+        "scene_id": null,
+        "phase": "after"
+      },
+      "ket_qua": {
+        "status": "value",
+        "value": "cụt hai ngón",
+        "reason": null,
+        "fact_ids": [
+          "00000000-0000-0000-0000-000000000532"
+        ]
+      }
+    },
+    {
+      "phuong_thuc": "state_at",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000501",
+        "profile_id": "00000000-0000-0000-0000-000000000520",
+        "attribute_code": "carried",
+        "chapter_id": "00000000-0000-0000-0000-000000000504",
+        "scene_id": null,
+        "phase": "during"
+      },
+      "ket_qua": {
+        "status": "value",
+        "value": "lá thư",
+        "reason": null,
+        "fact_ids": [
+          "00000000-0000-0000-0000-000000000533"
+        ],
+        "items": [
+          {
+            "status": "value",
+            "value": "lá thư",
+            "reason": null,
+            "fact_ids": [
+              "00000000-0000-0000-0000-000000000533"
+            ]
+          }
+        ],
+        "base": "con dao, đèn bão"
+      }
+    },
+    {
+      "phuong_thuc": "state_at",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000501",
+        "profile_id": "00000000-0000-0000-0000-000000000520",
+        "attribute_code": "carried",
+        "chapter_id": "00000000-0000-0000-0000-000000000503",
+        "scene_id": null,
+        "phase": "during"
+      },
+      "ket_qua": {
+        "status": "empty",
+        "value": null,
+        "reason": null,
+        "fact_ids": [],
+        "items": [],
+        "base": "con dao, đèn bão"
       }
     },
     {

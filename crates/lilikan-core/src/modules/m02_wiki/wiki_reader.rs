@@ -11,13 +11,14 @@ use uuid::Uuid;
 use crate::{
     common::{error::AppError, id::VolumeId},
     contracts::{
-        ATTRIBUTE_CODE_BATCH_SIZE, validate_batch,
+        ATTRIBUTE_CODE_BATCH_SIZE, validate_batch, validate_id_batch,
         wiki::v1::{
             AttributeDefinition, AttributeDefinitionsRequest, AttributeDefinitionsResult,
-            AttributeKind, AttributeOption, FindByNameRequest, Gender, IdeaAdoption,
-            IdeaAdoptionsRequest, Lifecycle, LinkedProfile, LinkedProfilesRequest, Name, NameMatch,
-            NameRole, ProfileCard, ProfileGetRequest, ProfileGetResult, ProfileListItem,
-            ProfilePage, ProfilesListRequest, ResolveRequest, WikiProvider,
+            AttributeKind, AttributeOption, BaseValue, BaseValuesRequest, FindByNameRequest,
+            Gender, IdeaAdoption, IdeaAdoptionsRequest, Lifecycle, LinkedProfile,
+            LinkedProfilesRequest, ManyValueCodesRequest, Name, NameMatch, NameRole, ProfileCard,
+            ProfileGetRequest, ProfileGetResult, ProfileListItem, ProfilePage, ProfilesListRequest,
+            ResolveRequest, WikiProvider,
         },
     },
     foundation::n5_search::{fold_accents, keep_accents},
@@ -45,7 +46,8 @@ const MAX_LIST_LIMIT: u32 = 500;
 type ProfileSortKey = (String, String, Uuid);
 
 /// Đọc Wiki từ kho thật, trong ảnh chụp dữ liệu do bên gọi giữ.
-/// Khi Wiki tắt ở phạm vi của hồ sơ hoặc yêu cầu, trả `contract.provider_off`, trừ `idea_adoptions`.
+/// Khi Wiki tắt ở phạm vi của hồ sơ hoặc yêu cầu, trả `contract.provider_off`, trừ `idea_adoptions`,
+/// `many_value_codes` và `base_values`.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct WikiReadProvider;
 
@@ -100,6 +102,22 @@ impl WikiProvider<Transaction<'_>> for WikiReadProvider {
         request: AttributeDefinitionsRequest,
     ) -> Result<AttributeDefinitionsResult, AppError> {
         <Self as WikiProvider<Connection>>::attribute_definitions(self, tx, request)
+    }
+
+    fn many_value_codes(
+        &self,
+        tx: &Transaction<'_>,
+        request: ManyValueCodesRequest,
+    ) -> Result<Vec<String>, AppError> {
+        <Self as WikiProvider<Connection>>::many_value_codes(self, tx, request)
+    }
+
+    fn base_values(
+        &self,
+        tx: &Transaction<'_>,
+        request: BaseValuesRequest,
+    ) -> Result<Vec<BaseValue>, AppError> {
+        <Self as WikiProvider<Connection>>::base_values(self, tx, request)
     }
 }
 
@@ -291,6 +309,76 @@ impl WikiProvider<Connection> for WikiReadProvider {
             }
         }
         Ok(result)
+    }
+
+    fn many_value_codes(
+        &self,
+        conn: &Connection,
+        request: ManyValueCodesRequest,
+    ) -> Result<Vec<String>, AppError> {
+        validate_batch("codes", request.codes.len(), &ATTRIBUTE_CODE_BATCH_SIZE)?;
+        Ok(conn
+            .prepare_cached(
+                "SELECT attribute_code FROM wiki_attribute_defs
+                 WHERE scope_id = ?1 AND many = 1
+                   AND attribute_code IN (SELECT value FROM json_each(?2))
+                 ORDER BY attribute_code",
+            )?
+            .query_map(
+                params![
+                    request.scope_id.as_bytes(),
+                    serde_json::json!(request.codes).to_string()
+                ],
+                |row| row.get(0),
+            )?
+            .collect::<Result<_, _>>()?)
+    }
+
+    fn base_values(
+        &self,
+        conn: &Connection,
+        request: BaseValuesRequest,
+    ) -> Result<Vec<BaseValue>, AppError> {
+        validate_id_batch("profile_ids", request.profile_ids.len())?;
+        validate_batch("codes", request.codes.len(), &ATTRIBUTE_CODE_BATCH_SIZE)?;
+        let ids: Vec<_> = request
+            .profile_ids
+            .iter()
+            .map(|id| id.simple().to_string())
+            .collect();
+        let mut query = conn.prepare_cached(
+            "SELECT profile_id, attribute_code, value FROM (
+                 SELECT profile_id, attribute_code, value, row_number() OVER (
+                     PARTITION BY profile_id, attribute_code
+                     ORDER BY section_code, position, attribute_id
+                 ) AS place
+                 FROM wiki_attributes
+                 WHERE profile_id IN (SELECT unhex(value) FROM json_each(?1))
+                   AND attribute_code IN (SELECT value FROM json_each(?2))
+             ) WHERE place = 1 ORDER BY profile_id, attribute_code",
+        )?;
+        let rows = query.query_map(
+            params![
+                serde_json::json!(ids).to_string(),
+                serde_json::json!(request.codes).to_string()
+            ],
+            |row| {
+                Ok((
+                    Uuid::from_bytes(row.get(0)?),
+                    row.get(1)?,
+                    row.get::<_, String>(2)?,
+                ))
+            },
+        )?;
+        rows.map(|row| {
+            let (profile_id, attribute_code, value) = row?;
+            Ok(BaseValue {
+                profile_id,
+                attribute_code,
+                value: serde_json::from_str(&value).map_err(|_| AppError::new("db.integrity"))?,
+            })
+        })
+        .collect()
     }
 }
 

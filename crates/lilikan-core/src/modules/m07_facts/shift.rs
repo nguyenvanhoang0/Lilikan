@@ -10,7 +10,11 @@ use crate::{
 };
 
 /// Nhận mạch kể sau khi ghi. Chuyển nguyên lỗi đọc và ghi để bên gọi quay lui.
-pub struct FactsShift<'a>(pub &'a dyn for<'db> TimelineProvider<Transaction<'db>>);
+/// Wiki chỉ cho biết trường nào giữ nhiều điều, hỏi được cả khi nó tắt.
+pub struct FactsShift<'a>(
+    pub &'a dyn for<'db> TimelineProvider<Transaction<'db>>,
+    pub &'a dyn for<'db> WikiProvider<Transaction<'db>>,
+);
 
 impl NarrativeChangeHook for FactsShift<'_> {
     fn apply(&self, tx: &Transaction, c: &NarrativeChange) -> Result<(), AppError> {
@@ -181,7 +185,12 @@ impl FactsShift<'_> {
             profile: Uuid::nil(),
             units,
             kept,
-            many: many_value_codes(tx, scope)?,
+            many: many_codes(
+                tx,
+                self.1,
+                scope,
+                groups.keys().map(|(_, code)| code.as_str()),
+            )?,
         };
         for ((profile, attribute), ids) in groups {
             view.profile = profile;

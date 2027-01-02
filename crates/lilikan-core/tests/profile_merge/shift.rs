@@ -34,7 +34,7 @@ impl Case {
                 before_chapter_id: b.map(|i| self.ch[i]),
             },
             5,
-            &[&FactsShift(&self.timeline)],
+            &[&FactsShift(&self.timeline, &WikiReadProvider)],
         )?;
         Ok(())
     }
@@ -45,7 +45,7 @@ impl Case {
             context_id: None,
             id: self.ch[n],
         };
-        let hook = FactsShift(&self.timeline);
+        let hook = FactsShift(&self.timeline, &WikiReadProvider);
         if on {
             archive_chapter(&self.v, req, 6, &[&hook])
         } else {
@@ -110,7 +110,7 @@ impl Case {
         self.v
             .write(DbFile::Workspace, |tx| {
                 SceneChangeHook::apply(
-                    &FactsShift(&self.timeline),
+                    &FactsShift(&self.timeline, &WikiReadProvider),
                     tx,
                     &SceneChange {
                         context_id: self.c,
@@ -356,7 +356,7 @@ fn unrelated_scene_18() {
         f.timeline.1,
         OpId::new(),
         7,
-        &[&FactsShift(&f.timeline)],
+        &[&FactsShift(&f.timeline, &WikiReadProvider)],
     )
     .unwrap();
     assert_eq!(f.timeline.2.get(), 0);
@@ -408,7 +408,7 @@ fn first_part_after_archive_across_batches() {
             id: f.ch[3],
         },
         7,
-        &[&FactsShift(&TimelineReadProvider)],
+        &[&FactsShift(&TimelineReadProvider, &WikiReadProvider)],
     )
     .unwrap();
     f.job(a, "open", LOST, 0);
