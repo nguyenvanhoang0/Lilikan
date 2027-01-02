@@ -159,6 +159,15 @@ const PLACES = {
     await button(page, "Ghi lần đăng…").click();
     return page.getByRole("dialog").getByLabel("Liên kết");
   },
+  "many published entries": async (page) => {
+    await visit(page, `#/story/${STORY}?tab=progress`);
+    await button(page, "Thêm nơi đăng").click();
+    await page.getByRole("dialog").getByRole("textbox").fill("Blog");
+    await button(page.getByRole("dialog"), "Thêm").click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await button(page, "Ghi nhiều Chương đã đăng…").click();
+    return page.getByRole("dialog").getByLabel("Ngày đăng");
+  },
   "a place to publish": async (page) => {
     await visit(page, `#/story/${STORY}?tab=progress`);
     await button(page, "Thêm nơi đăng").click();

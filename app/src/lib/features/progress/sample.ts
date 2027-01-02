@@ -5,6 +5,7 @@ import { SAMPLE_WORKSPACE } from "../../samples/workspace";
 import type { ViewState } from "../../shell/view-state";
 import {
   applyAction,
+  EDITED,
   localDay,
   NO_FILTER,
   type ProgressAction,
@@ -241,11 +242,9 @@ export class SampleStore {
   constructor(situation: ViewState) {
     this.#situation = situation;
     this.#data = sampleData(situation);
-    // Quyển 3 chưa có Chương nào Đã đăng.
+    // Bộ mẫu không có Chương nào đã sửa sau khi đăng.
     this.filter =
-      situation === "no_match"
-        ? { ...NO_FILTER, volume: VOLUME_3, stage: "published" }
-        : NO_FILTER;
+      situation === "no_match" ? { ...NO_FILTER, status: EDITED } : NO_FILTER;
   }
 
   get data(): ProgressData {

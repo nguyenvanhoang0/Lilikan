@@ -54,11 +54,13 @@ const SCREENS = [
     frame: (page) => [
       tab(page, "Theo Chương"),
       tab(page, "Lần đăng"),
-      combobox(page, "Quyển"),
-      combobox(page, "Nhãn"),
+      page.getByRole("radiogroup", { name: "Tình trạng" }),
     ],
-    dimmed: (page) => [combobox(page, "Quyển"), button(page, "Ghi lần đăng…")],
-    ready: (page) => pane(page).getByText(/^\d+ Chương$/),
+    dimmed: (page) => [
+      page.getByRole("radio", { name: "Đã sửa sau khi đăng" }),
+      button(page, "Ghi lần đăng…"),
+    ],
+    ready: (page) => pane(page).locator("[data-list-reader]"),
     focused: (page) =>
       page.getByRole("heading", { name: "Tiến độ", exact: true }),
     // Truyện đã có nơi đăng, nên đầu màn có nút «Ghi lần đăng…».
@@ -257,8 +259,9 @@ test("P-F78 case 7: tabs and filters still change while Tiến độ shows an er
     each("pubStoryProgressGet", { code: "db.busy" }),
   );
   await expect(retry(page)).toBeVisible();
-  await combobox(page, "Nhãn").click();
-  await page.getByRole("option").nth(1).click();
+  const edited = page.getByRole("radio", { name: "Đã sửa sau khi đăng" });
+  await edited.click();
+  await expect(edited).toBeChecked();
   await tab(page, "Lần đăng").click();
   await expect(tab(page, "Lần đăng")).toHaveAttribute("aria-selected", "true");
   await expect(retry(page)).toBeVisible();
