@@ -219,3 +219,66 @@ fn reports_a_cancelled_picker_and_a_changed_file() {
         .unwrap_err();
     assert!(refused["code"].as_str().unwrap().starts_with("io."));
 }
+
+// Nghiệm thu P-F66: cầu mẫu của giao diện trả đúng như kho thật, cả bản xem trước lẫn phần đã ghi.
+// `app/src/lib/bridge/sample-manuscript.test.js` chạy cùng tệp mẫu.
+#[test]
+fn the_sample_bridge_answers_like_the_core() {
+    let cases: Vec<Value> = serde_json::from_str(include_str!(
+        "../../../app/tests/fixtures/p-f66/file-import.json"
+    ))
+    .unwrap();
+    for case in cases {
+        let name = &case["name"];
+        let root = tempfile::tempdir().unwrap();
+        let app = app_with_files(root.path(), None);
+        let mut paths = Vec::new();
+        for file in case["files"].as_array().unwrap() {
+            let path = root.path().join(file["name"].as_str().unwrap());
+            std::fs::write(&path, file["text"].as_str().unwrap()).unwrap();
+            paths.push(path);
+        }
+        let shown = app.call(
+            "vault_file_import_preview",
+            json!({"op_id": op(), "paths": paths, "split": case["split"],
+                "drop_blank_paragraphs": case["drop_blank_paragraphs"], "skip_volumes": false,
+                "destination": case["destination"]}),
+        );
+        let mut comparable = shown.clone();
+        comparable.as_object_mut().unwrap().remove("files");
+        assert_eq!(comparable, case["preview"], "{name}");
+
+        let mut request = request(&shown, case["destination"].clone());
+        for key in ["edits", "order", "volume_titles"] {
+            request[key] = case[key].clone();
+        }
+        let status = import(&app, &request);
+        assert_eq!(status["phase"], "done", "{name}: {status}");
+        let story = &status["receipt"]["story_id"];
+        let list = app.call(
+            "lib_chapter_list",
+            json!({"story_id": story, "context_id": null, "scope": "story", "volume_id": null}),
+        );
+        let book = app.call("lib_story_get", json!({"story_id": story}));
+        let volumes = book["volumes"].as_array().unwrap();
+        let chapters: Vec<Value> = list["chapters"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|chapter| {
+                let volume = volumes
+                    .iter()
+                    .position(|volume| volume["volume_id"] == chapter["volume_id"]);
+                json!({"title": chapter["title"], "chapter_no": chapter["chapter_no"],
+                    "kind_id": chapter["kind_id"], "volume": volume})
+            })
+            .collect();
+        let titles: Vec<&Value> = volumes.iter().map(|volume| &volume["title"]).collect();
+        assert_eq!(
+            json!({"story": book["story"]["title"], "volumes": titles, "chapters": chapters,
+                "item_count": status["item_count"]}),
+            case["written"],
+            "{name}"
+        );
+    }
+}

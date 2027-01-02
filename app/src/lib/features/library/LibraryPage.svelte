@@ -68,6 +68,8 @@
     readOnly: boolean;
     // Màn nhập gói; vắng khi chưa có màn đó (phiếu P-E28).
     importPackage?: () => void;
+    // Màn nhập bản thảo từ tệp (phiếu P-F66).
+    importManuscript?: () => void;
     // Mở lại chính kho đang mở khi nó bị chương trình khác giữ.
     onreopen?: () => void;
     // Bọc đầu trang và đưa điểm Viết tiếp vào (phiếu P-E26).
@@ -117,6 +119,7 @@
     newStoryTools,
     readOnly,
     importPackage,
+    importManuscript,
     onreopen,
     resume,
     writes = 0,
@@ -273,6 +276,16 @@
   );
   const menuItems = $derived([
     { id: "backup", label: t("library.page.backup") },
+    ...(importManuscript
+      ? [
+          {
+            id: "manuscript",
+            label: t("library.page.import_manuscript"),
+            disabled: readOnly,
+            ...(readOnly ? { detail: t("loi.vault.read_only") } : {}),
+          },
+        ]
+      : []),
     ...(importPackage
       ? [{ id: "import", label: t("library.page.import") }]
       : []),
@@ -471,6 +484,7 @@
   function runMenu(id: string) {
     if (id === "backup") onchoosebackup?.();
     else if (id === "import") importPackage?.();
+    else if (id === "manuscript") importManuscript?.();
     else newStoryTools();
   }
 
@@ -666,6 +680,13 @@
             onclick={newDraft}
           />
           {@render newStory()}
+          {#if importManuscript}
+            <Button
+              label={t("library.page.import_manuscript")}
+              disabled={readOnly}
+              onclick={importManuscript}
+            />
+          {/if}
         {/snippet}
       </EmptyState>
     </div>

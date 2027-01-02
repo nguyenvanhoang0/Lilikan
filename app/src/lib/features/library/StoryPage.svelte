@@ -97,6 +97,8 @@
     // Mở hộp «Tạo Chương từ bản thảo»; `oncreated` chạy sau khi hộp đóng mà đã tạo (phiếu P-B60).
     draftToChapter: (draft: DraftRef, oncreated: () => void) => void;
     creatingDraft: boolean;
+    // Mở màn nhập bản thảo, chọn sẵn Truyện này (phiếu P-F66).
+    importManuscript?: () => void;
     // Kho chỉ đọc: không đổi tên, không tạo bản thảo được.
     readOnly: boolean;
     // Danh sách Chương ngoài Quyển có menu và Dời (phiếu P-E02); không truyền thì vẽ `ChapterList`.
@@ -130,6 +132,7 @@
     newDraft,
     draftToChapter,
     creatingDraft,
+    importManuscript,
     readOnly,
     chapterList,
     version = 0,
@@ -597,9 +600,24 @@
                   label: t("library.settings.open"),
                   disabled: readOnly,
                 },
+                ...(importManuscript
+                  ? [
+                      {
+                        id: "manuscript",
+                        label: t("library.page.import_manuscript"),
+                        disabled: readOnly,
+                        ...(readOnly
+                          ? { detail: t("loi.vault.read_only") }
+                          : {}),
+                      },
+                    ]
+                  : []),
               ]}
               label={t("library.settings.menu")}
-              onselect={() => (settingsOpen = true)}
+              onselect={(id: string) => {
+                if (id === "manuscript") importManuscript?.();
+                else settingsOpen = true;
+              }}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M6 12h.01M12 12h.01M18 12h.01" />

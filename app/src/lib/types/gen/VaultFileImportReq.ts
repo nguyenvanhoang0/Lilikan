@@ -16,4 +16,13 @@ op_id: OpId, files: Array<FileImportSource>, split: FileImportSplit, drop_blank_
 /**
  * Bỏ cấp Quyển của tệp.
  */
-skip_volumes: boolean, edits: Array<FileImportEdit>, destination: FileImportDestination, };
+skip_volumes: boolean, edits: Array<FileImportEdit>, 
+/**
+ * Thứ tự tác giả xếp lại: đủ mọi vị trí trong `chapters`, mỗi vị trí một lần. Trống là giữ thứ
+ * tự của bản xem trước. Còn cấp Quyển thì mục chỉ đổi chỗ trong Quyển của nó.
+ */
+order: Array<number>, 
+/**
+ * Tên Quyển tác giả sửa, đúng thứ tự `volumes`; `null` là giữ tên trong tệp. Trống là không sửa.
+ */
+volume_titles: Array<string | null>, destination: FileImportDestination, };

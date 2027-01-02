@@ -196,6 +196,9 @@ import {
   vaultBackupAuto,
   vaultChapterMarkdownGet,
   vaultExport,
+  vaultFileImport,
+  vaultFileImportDiscard,
+  vaultFileImportPreview,
   vaultImport,
   vaultImportPreview,
   vaultJobCancel,
@@ -282,6 +285,9 @@ export interface WritingCommands {
   readonly vaultBackupAuto: typeof vaultBackupAuto;
   readonly vaultChapterMarkdownGet: typeof vaultChapterMarkdownGet;
   readonly vaultExport: typeof vaultExport;
+  readonly vaultFileImport: typeof vaultFileImport;
+  readonly vaultFileImportDiscard: typeof vaultFileImportDiscard;
+  readonly vaultFileImportPreview: typeof vaultFileImportPreview;
   readonly vaultImport: typeof vaultImport;
   readonly vaultImportPreview: typeof vaultImportPreview;
   readonly vaultJobStatus: typeof vaultJobStatus;
@@ -492,6 +498,9 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   vaultBackupAuto,
   vaultChapterMarkdownGet,
   vaultExport,
+  vaultFileImport,
+  vaultFileImportDiscard,
+  vaultFileImportPreview,
   vaultImport,
   vaultImportPreview,
   vaultJobStatus,

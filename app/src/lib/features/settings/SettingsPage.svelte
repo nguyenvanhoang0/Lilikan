@@ -60,6 +60,10 @@
     onexportpackage?: () => void;
     // Mở màn nhập gói (phiếu P-E28).
     onimport?: () => void;
+    // Mở màn nhập bản thảo từ tệp (phiếu P-F66).
+    onimportmanuscript?: () => void;
+    // Kho chỉ đọc: lối nhập bản thảo mờ kèm lý do.
+    readOnly?: boolean;
     // «Dữ liệu của bạn» ở Trợ giúp (phiếu P-F51). Có thì trang có thêm tab «Hoạt động trên máy này».
     onhelp?: () => void;
     // Nằm trong tab của Soạn thảo: tên ở thanh tab, không có lối rời trang (A1.2 #99, phiếu P-B77).
@@ -90,6 +94,8 @@
     onexport,
     onexportpackage,
     onimport,
+    onimportmanuscript,
+    readOnly = false,
     onhelp,
     grouped = false,
     embedded = false,
@@ -1004,6 +1010,24 @@
                   aria-label={t("settings.transfer.title")}
                 >
                   <h3>{t("settings.transfer.title")}</h3>
+                  {#if onimportmanuscript}
+                    {#snippet manuscriptEntry()}
+                      <Button
+                        label={t("settings.transfer.manuscript_entry")}
+                        disabled={readOnly}
+                        onclick={onimportmanuscript}
+                      />
+                    {/snippet}
+                    {@render settingRow(
+                      t("settings.transfer.manuscript"),
+                      t(
+                        readOnly
+                          ? "loi.vault.read_only"
+                          : "settings.transfer.manuscript_description",
+                      ),
+                      manuscriptEntry,
+                    )}
+                  {/if}
                   {#if onimport}
                     {#snippet importEntry()}
                       <Button

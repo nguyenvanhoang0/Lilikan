@@ -8,6 +8,12 @@
 // `?vault=read-only` mở kho chỉ đọc: `vault_status.read_only` đúng và Doc mở không quyền sửa (P-B57).
 // `?vault=first-run` là kho vừa tự tạo ở Documents trong lần mở đầu; ghép với `?sample=empty` (P-E78).
 import { sampleImportPreview, SAMPLE_IMPORT_SIZE } from "./sample-import";
+import {
+  isSampleError,
+  SAMPLE_MANUSCRIPTS,
+  sampleManuscripts,
+  type SampleManuscripts,
+} from "./sample-manuscript";
 import { sampleArchive, type SampleArchiveState } from "./sample-archive";
 import { sampleRemoval } from "./sample-removal";
 import { sampleIdeas, type SampleUseTarget } from "./sample-ideas";
@@ -82,6 +88,7 @@ import type { ShelfStory } from "../types/gen/ShelfStory";
 import type { Story } from "../types/gen/Story";
 import type { StoryId } from "../types/gen/StoryId";
 import type { ToolsTarget } from "../types/gen/ToolsTarget";
+import type { VaultFileImportReq } from "../types/gen/VaultFileImportReq";
 import type { LibVolumeCreateRes } from "../types/gen/LibVolumeCreateRes";
 import type { LibVolumeDeleteRes } from "../types/gen/LibVolumeDeleteRes";
 import type { LibVolumeMoveRes } from "../types/gen/LibVolumeMoveRes";
@@ -151,7 +158,7 @@ import {
   sampleStorySettings,
   type SampleStorySettings,
 } from "./sample-story-settings";
-import { FIRST_CHAPTER_KEY } from "./story-settings";
+import { FIRST_CHAPTER_KEY, QUOTE_STYLE_KEY } from "./story-settings";
 import { sampleWiki, type SampleWikiShare } from "./sample-wiki";
 import type { SampleFieldBook } from "./sample-wiki-fields";
 import type { SampleWikiMerge, SampleWikiUses } from "./sample-wiki-merge";
@@ -266,6 +273,8 @@ interface SampleState {
   layouts?: Record<string, string>;
   // Kết quả theo `op_id` của mutation đã chạy, trả lại khi gửi lại.
   ops: Record<string, unknown>;
+  // Mục gốc mà từng lượt nhập bản thảo đã tạo, để bỏ cả lượt (phiếu P-F66).
+  manuscriptImports?: Record<string, string[]>;
   // Trống ở bản mẫu đã lưu trước P-G69.
   storySettings?: SampleStorySettings;
   // Mốc chẩn đoán đã nhận, để bộ thử đọc lại như dòng trong `diagnostics.sqlite3`.
@@ -570,6 +579,8 @@ interface SampleHook {
   // Kết thúc một lượt sao lưu tự động (phiếu P-E94).
   settleBackup?: (run: SampleBackupRun) => void;
   loseVaultFolder?: () => void;
+  // Các tệp mà hộp chọn bản thảo trả về, thay cho bản thảo mẫu (phiếu P-F66).
+  readonly manuscripts?: SampleManuscripts;
   // Ngôn ngữ của từng Doc; Doc vắng ở đây là tiếng Việt (phiếu P-F79).
   readonly languages?: Readonly<Record<string, string>>;
 }
@@ -704,6 +715,8 @@ interface SampleExportJob {
   // Tệp gói chỉ có thật khi việc xong.
   packagePath: string | null;
   fileNames: string[];
+  // Phần ghi của việc nhập bản thảo, chạy ở lượt hỏi cuối; trả biên nhận hoặc ném lỗi (phiếu P-F66).
+  finish?: () => { receipt: JsonValue; item_count: number };
 }
 
 // Mặc định của danh mục cho thiết lập soạn thảo (P-E57); lõi thật so cùng tệp mẫu `app/tests/fixtures/p-e57`.
@@ -1176,6 +1189,19 @@ export function sampleCommands(
       fileNames,
     });
   }
+  function finishJob(job: SampleExportJob): JsonValue | null {
+    try {
+      const done = job.finish?.();
+      if (done) job.item_count = done.item_count;
+      return done?.receipt ?? null;
+    } catch (reason) {
+      if (!isSampleError(reason)) throw reason;
+      job.phase = "failed";
+      job.item_count = 0;
+      job.error = reason;
+      return null;
+    }
+  }
   const publications = (id: string): PublicationState =>
     ((state.publications ??= {})[id] ??= {
       records: [],
@@ -1509,6 +1535,138 @@ export function sampleCommands(
   const requireInUse = ({ doc_id }: DocTarget) => {
     if (removal.holding(doc_id)) fail("notfound.archived");
   };
+  const manuscripts = sampleManuscripts({
+    files: () => sampleHook()?.manuscripts ?? SAMPLE_MANUSCRIPTS,
+    pick: () =>
+      viaHook("vaultManuscriptPick", {}, () =>
+        Promise.resolve(
+          options.backup?.picker === "cancel"
+            ? null
+            : Object.keys(sampleHook()?.manuscripts ?? SAMPLE_MANUSCRIPTS),
+        ),
+      ) as Promise<string[] | null>,
+    titlesIn: (storyId) =>
+      new Set(
+        keptChapters(findStory(storyId as StoryId).story.story_id).map(
+          ({ title }) => title.toLocaleLowerCase("vi"),
+        ),
+      ),
+    fail,
+  });
+
+  // Ghi cả lượt như `file_import/write.rs`: Quyển mới, rồi từng mục theo thứ tự.
+  function importManuscript(req: VaultFileImportReq) {
+    if (options.readOnly === true) fail("vault.read_only");
+    const { destination } = req;
+    const { volumes: titles, items, stem } = manuscripts.prepare(req);
+    const now = Date.now();
+    let found: SampleStory;
+    if (destination.kind === "new_story") {
+      const story_id = crypto.randomUUID() as StoryId;
+      found = {
+        story: {
+          story_id,
+          title: checkedTitle(destination.title ?? "") || stem,
+          description: null,
+          cover_asset_id: null,
+          created_utc_ms: now,
+          updated_utc_ms: now,
+        },
+        context_id: crypto.randomUUID() as ContextId,
+        volumes: [],
+        genre: null,
+        word_count: null,
+      };
+      state.stories.unshift(found);
+      tools.receive(story_id);
+      settings.receive(story_id);
+      for (const [key, value] of [
+        [FIRST_CHAPTER_KEY, destination.first_chapter_no],
+        [QUOTE_STYLE_KEY, destination.quote_style],
+      ] as const)
+        if (value !== null) settings.set(story_id, key, value);
+    } else found = findStory(destination.story_id);
+    const { story, context_id, volumes } = found;
+    const addVolume = (title: string): VolumeId => {
+      const volume_id = crypto.randomUUID() as VolumeId;
+      volumes.push({ volume_id, title, cover_asset_id: null });
+      return volume_id;
+    };
+    const outside =
+      destination.kind === "volume"
+        ? destination.volume_id
+        : destination.kind === "new_volume" && titles.length === 0
+          ? addVolume(checkedTitle(destination.title ?? ""))
+          : null;
+    if (
+      destination.kind === "volume" &&
+      !volumes.some(({ volume_id }) => volume_id === outside)
+    )
+      fail("notfound.object");
+    const added = titles.map(addVolume);
+    const before = chaptersOf(story.story_id);
+    const chapters: SampleChapter[] = [];
+    const drafts: DocId[] = [];
+    for (const { volume, title, kind, lines } of items) {
+      const volume_id = volume === null ? outside : (added[volume] ?? null);
+      const doc_id = crypto.randomUUID() as DocId;
+      const draft = kind === "draft";
+      state.docs[doc_id] = {
+        context_id,
+        version_id: crypto.randomUUID(),
+        revision_id: crypto.randomUUID(),
+        content: {
+          type: "doc",
+          content: (lines.length > 0 ? lines : [""]).map((text) => ({
+            type: "paragraph",
+            attrs: { id: crypto.randomUUID() },
+            ...(text === "" ? {} : { content: [{ type: "text", text }] }),
+          })),
+        },
+        updated_utc_ms: now,
+        ...(draft ? { title, draft: { volume_id } } : {}),
+      };
+      if (draft) drafts.push(doc_id);
+      else
+        chapters.push({
+          chapter_id: crypto.randomUUID() as ChapterId,
+          story_id: story.story_id,
+          volume_id,
+          title,
+          kind_id: kind === "unnumbered" ? "unnumbered" : MAIN_CHAPTER_KIND,
+          position_no: null,
+          chapter_no: null,
+          sort_key: "",
+          doc_id,
+        });
+    }
+    const at =
+      destination.kind === "volume"
+        ? volumeEnd(volumes, before, destination.volume_id)
+        : before.length;
+    placeChapters(story.story_id, before.toSpliced(at, 0, ...chapters));
+    const created =
+      destination.kind === "volume" || outside === null ? added : [outside];
+    const loose = (volume_id: VolumeId | null | undefined) =>
+      !volume_id || !created.includes(volume_id);
+    (state.manuscriptImports ??= {})[req.op_id] = [
+      ...created,
+      ...chapters
+        .filter(({ volume_id }) => loose(volume_id))
+        .map(({ chapter_id }) => chapter_id),
+      ...drafts.filter((id) => loose(state.docs[id]?.draft?.volume_id)),
+    ];
+    persist();
+    return {
+      receipt: {
+        story_id: story.story_id,
+        volume_ids: created,
+        first_chapter_id: chapters[0]?.chapter_id ?? null,
+      },
+      item_count: items.length,
+    };
+  }
+
   const commands: Omit<WritingCommands, "cfgLocalSet"> = {
     ...ideas,
     ...scenes,
@@ -3532,6 +3690,38 @@ export function sampleCommands(
         if (!job.exports || job.phase !== "done") fail("conflict.state");
         return {};
       }),
+    vaultFileImportPreview: async (req) => {
+      await attempt(() => undefined);
+      return manuscripts.preview(req);
+    },
+    vaultFileImport: (req) =>
+      attempt(() => {
+        if (!exportJobs.has(req.op_id))
+          exportJobs.set(req.op_id, {
+            phase: "queued",
+            item_count: 0,
+            receipt: null,
+            error: null,
+            polls: 0,
+            conflict: false,
+            doneReceipt: null,
+            packagePath: null,
+            exports: false,
+            fileNames: [""],
+            finish: () => importManuscript(req),
+          });
+        return { status: "accepted" as const, job_id: req.op_id };
+      }),
+    vaultFileImportDiscard: (req) =>
+      attempt(() => {
+        if (options.readOnly === true) fail("vault.read_only");
+        if (Object.hasOwn(state.ops, req.op_id)) return;
+        const ids = (state.manuscriptImports ?? {})[req.import_id];
+        if (!ids) fail("notfound.object");
+        const rows = ids.flatMap((id) => removal.remove(id) ?? []);
+        if (rows.length === 0) fail("notfound.archived");
+        archive.rows = [...archive.rows, ...rows];
+      }).then(() => once(req.op_id, () => ({}))),
     vaultImportPreview: (req) =>
       attempt(() =>
         sampleImportPreview(req, state.stories[0]?.story, state.chapters),
@@ -3587,7 +3777,7 @@ export function sampleCommands(
               job.polls > 1 && job.item_count === job.fileNames.length;
             job.phase = done ? "done" : "running";
             if (done) {
-              job.receipt = job.doneReceipt;
+              job.receipt = job.finish ? finishJob(job) : job.doneReceipt;
               if (job.packagePath !== null) savedPackages.add(job.packagePath);
             }
           }

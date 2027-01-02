@@ -10,7 +10,7 @@ export type FileImportEdit = {
  */
 chapter: number, title: string | null, kind: FileImportKind | null, selected: boolean | null, 
 /**
- * Gộp vào mục ngay trước, dòng tên của mục này thành đoạn chữ. Mục trước đã bỏ chọn, hay ở
+ * Gộp vào mục ngay trước theo thứ tự đã xếp, dòng tên của mục này thành đoạn chữ. Mục trước đã bỏ chọn, hay ở
  * Quyển khác, thì `input.invalid`.
  */
 merge_into_previous: boolean, };
