@@ -446,7 +446,7 @@ pub(super) fn peek_generation(
 }
 
 /// Vì sao không đọc được kê khai của một bản.
-enum PeekFault {
+pub(super) enum PeekFault {
     /// Đọc được mà nội dung sai.
     Invalid(AppError),
     /// Chưa đọc được nên chưa biết bản đó còn tốt hay không.
