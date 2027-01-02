@@ -128,12 +128,14 @@
     discardAndClose,
     WORKSPACE_KEY,
     endActiveSession,
+    hasActiveSession,
     type StartupResume,
   } from "../lib/workspace/writing-session";
   import type { EdResumeSetReq } from "../lib/types/gen/EdResumeSetReq";
   import type { VerSetMainReq } from "../lib/types/gen/VerSetMainReq";
   import type { ReadingPlace } from "../lib/features/studio-tabs/saved-layout";
   import { EditHandover } from "../lib/workspace/edit-handover";
+  import { registerOutsideWrite } from "../lib/workspace/outside-write";
   import type { DocPlace } from "../lib/workspace/open-layout";
   import { provideStudio } from "../lib/workspace/studio-context";
   import type { IncidentNotice } from "../lib/workspace/incident";
@@ -1357,6 +1359,37 @@
   });
 
   // ---------- phiên bản (phiếu P-E25) ----------
+
+  // Lượt ghi của màn khác làm đổi chữ trong bài đang mở (phiếu P-F21, ca 5): lưu và khép phiên trước, ghi, rồi mở lại
+  // đúng khung ở bản mới. Trình soạn dựng lại nên Ctrl+Z không lùi qua lượt thay.
+  onMount(() =>
+    registerOutsideWrite(async (run, changedDocs) => {
+      while (exclusive !== null) await exclusive.catch(() => undefined);
+      await handover.settled();
+      return runExclusive(async () => {
+        const writing = hasActiveSession();
+        if (writing) {
+          const editing = editPane;
+          await editing?.settle();
+          // Chưa lưu được chữ đang gõ thì chưa ghi gì.
+          // eslint-disable-next-line @typescript-eslint/only-throw-error -- Lỗi lưu là AppError của lõi.
+          if (!(await endActiveSession())) throw editing?.saveError();
+        }
+        try {
+          const result = await run();
+          for (const doc of changedDocs(result))
+            for (const frame of frames)
+              if (docKey(targetOf(frame)) === docKey(doc)) {
+                leaveSearch(doc);
+                panes.get(frame.id)?.textReplaced(doc.edits);
+              }
+          return result;
+        } finally {
+          if (writing) await handover.resume();
+        }
+      });
+    }),
+  );
 
   const editKey = $derived.by(() => {
     const frame = frames.find(({ id }) => id === current.editFrameId);

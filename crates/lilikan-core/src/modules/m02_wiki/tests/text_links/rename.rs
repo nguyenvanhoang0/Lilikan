@@ -64,6 +64,9 @@ impl Book {
     /// Chuyển `case.text` sang một Chương, ở bản đang viết.
     fn open(&mut self, chapter: usize) {
         let target = self.chapters[chapter];
+        // Mỗi lần mở một trình soạn mới, vì bài trước không trả quyền sửa.
+        self.case.editor =
+            Editor::new_with_anchor_hooks(self.case.vault.clone(), vec![Box::new(WikiAnchorSave)]);
         let token = self.case.editor.acquire_edit_rights(target, PANE).unwrap();
         self.case.text = Text {
             target,
@@ -490,6 +493,8 @@ fn archived_chapters_drafts_and_stories_without_wiki_stay_untouched() {
     let mut book = Book::new(&[&["Ông Sáu cười."], &["Nhớ Ông Sáu."], &["Ông Sáu đi."]]);
     let gone = chapter_of(&book, 1);
     // Bản thảo của Truyện, xác nhận rồi cất.
+    book.case.editor =
+        Editor::new_with_anchor_hooks(book.case.vault.clone(), vec![Box::new(WikiAnchorSave)]);
     let draft = open_text(
         &book.case.editor,
         context_of(&book.case.vault, book.case.story),
@@ -915,10 +920,11 @@ fn a_source_that_quotes_the_name_follows_it() {
 
 #[test]
 fn restoring_the_text_before_the_rename_brings_the_links_back() {
-    // Hợp đồng: khôi phục bản trước lượt thay, kể cả tên mới có tên cũ ở đuôi, rồi khôi phục bản sau.
-    for (title, body) in [
-        ("Ông Tám", "Ông Sáu cười, nhớ Ông Sáu"),
-        ("Bé Ông Sáu", "Ông Sáu"),
+    // Hợp đồng: khôi phục bản trước lượt thay, kể cả tên mới có tên cũ ở đuôi, rồi khôi phục bản sau. Ở
+    // tên có đuôi trùng, khôi phục bản sau thì liên kết đứng ở phần «Ông Sáu» của «Bé Ông Sáu».
+    for (title, body, again) in [
+        ("Ông Tám", "Ông Sáu cười, nhớ Ông Sáu", "Ông Tám"),
+        ("Bé Ông Sáu", "Ông Sáu", "Ông Sáu"),
     ] {
         let mut book = Book::new(&[&[body, "Đêm ấy Ông Sáu thức."]]);
         let (old, before) = (book.rev(0), book.texts(0));
@@ -926,7 +932,7 @@ fn restoring_the_text_before_the_rename_brings_the_links_back() {
         let (new, after) = (book.rev(0), book.texts(0));
         let sau = book.sau;
         let count = book.linked_words(0, sau).len();
-        for (source, texts, name) in [(old, &before, "Ông Sáu"), (new, &after, title)] {
+        for (source, texts, name) in [(old, &before, "Ông Sáu"), (new, &after, again)] {
             let target = book.chapters[0];
             ver_restore(
                 &book.case.editor,

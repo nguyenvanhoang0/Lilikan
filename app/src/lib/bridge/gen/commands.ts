@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 6216ddf58439ca7964019a6b9771f0c388b3b54a1188a893370bce4316300ecf
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 75867fa14e6a430bf005c7b6333bc8808332303a551e0fc1782bf6e75d8eed73
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 import { invoke } from "@tauri-apps/api/core";
@@ -663,6 +663,10 @@ import type { WikiProfileMergeReq } from "../../types/gen/WikiProfileMergeReq";
 import type { WikiProfileMergeRes } from "../../types/gen/WikiProfileMergeRes";
 import type { WikiProfileRenameReq } from "../../types/gen/WikiProfileRenameReq";
 import type { WikiProfileRenameRes } from "../../types/gen/WikiProfileRenameRes";
+import type { WikiProfileRenamePreviewReq } from "../../types/gen/WikiProfileRenamePreviewReq";
+import type { WikiProfileRenamePreviewRes } from "../../types/gen/WikiProfileRenamePreviewRes";
+import type { WikiProfileRenameUndoReq } from "../../types/gen/WikiProfileRenameUndoReq";
+import type { WikiProfileRenameUndoRes } from "../../types/gen/WikiProfileRenameUndoRes";
 import type { WikiProfileRestoreReq } from "../../types/gen/WikiProfileRestoreReq";
 import type { WikiProfileRestoreRes } from "../../types/gen/WikiProfileRestoreRes";
 import type { WikiProfileShareReq } from "../../types/gen/WikiProfileShareReq";
@@ -2097,6 +2101,14 @@ export function wikiProfileMerge(req: WikiProfileMergeReq): Promise<WikiProfileM
 
 export function wikiProfileRename(req: WikiProfileRenameReq): Promise<WikiProfileRenameRes> {
   return invoke<WikiProfileRenameRes>("wiki_profile_rename", { req }).catch(throwAppError);
+}
+
+export function wikiProfileRenamePreview(req: WikiProfileRenamePreviewReq): Promise<WikiProfileRenamePreviewRes> {
+  return invoke<WikiProfileRenamePreviewRes>("wiki_profile_rename_preview", { req }).catch(throwAppError);
+}
+
+export function wikiProfileRenameUndo(req: WikiProfileRenameUndoReq): Promise<WikiProfileRenameUndoRes> {
+  return invoke<WikiProfileRenameUndoRes>("wiki_profile_rename_undo", { req }).catch(throwAppError);
 }
 
 export function wikiProfileRestore(req: WikiProfileRestoreReq): Promise<WikiProfileRestoreRes> {

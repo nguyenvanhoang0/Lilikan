@@ -8,6 +8,8 @@ import type { OpId } from "../../types/gen/OpId";
 import type { ScopeTarget } from "../../types/gen/ScopeTarget";
 import type { WikiProfileCopyRes } from "../../types/gen/WikiProfileCopyRes";
 import type { WikiProfileGetRes } from "../../types/gen/WikiProfileGetRes";
+import type { WikiProfileRenamePreviewRes } from "../../types/gen/WikiProfileRenamePreviewRes";
+import { writeOutside } from "../../workspace/outside-write";
 import {
   errorText,
   isWikiOff,
@@ -16,6 +18,7 @@ import {
   session,
   type WikiSession,
 } from "./live";
+import { behindLine, formatCount, type RenamePlan } from "./rename-plan";
 import { PendingOp } from "../../bridge/pending-op";
 import { tagKey } from "../../bridge/tag-key";
 
@@ -92,56 +95,98 @@ export class ProfileWriter {
     return result;
   }
 
-  async rename(ops: PendingOp, title: string): Promise<Announce> {
-    const { title: old, aliases } = this.#profile;
-    // Tên mới vốn là tên khác thì lõi tự đưa nó về Tên khác khi đổi lại, nên không gỡ.
-    const keepsNew = aliases.some(({ text }) => text === title);
-    await this.write(ops, `rename:${title}`, (commands, op_id) =>
-      commands.wikiProfileRename({ op_id, profile_id: this.id, title }),
-    );
+  previewRename(replaced_name?: string): Promise<WikiProfileRenamePreviewRes> {
+    return this.#commands.wikiProfileRenamePreview({
+      profile_id: this.id,
+      ...(replaced_name === undefined ? {} : { replaced_name }),
+    });
+  }
+
+  // Tên và chữ trong bài đổi cùng một lượt ở lõi. Chương đang mở ở Soạn thảo phải lưu trước và mở lại sau.
+  async rename(ops: PendingOp, plan: RenamePlan): Promise<Announce> {
+    const { title, old, textOnly, keepOld, places, left } = plan;
+    const req = {
+      profile_id: this.id,
+      title,
+      ...(textOnly ? { replaced_name: old } : {}),
+      ...(keepOld ? {} : { keep_old_name: false }),
+      ...(places.length > 0 ? { places } : {}),
+    };
+    let done: OpId | undefined;
+    const send = () =>
+      this.write(ops, `rename:${JSON.stringify(req)}`, (commands, op_id) => {
+        done = op_id;
+        return commands.wikiProfileRename({ op_id, ...req });
+      });
+    const { replaced, main_behind } = await (places.length > 0
+      ? writeOutside(send, ({ docs }) => docs)
+      : send());
+    const key = textOnly
+      ? "text_replaced"
+      : replaced > 0
+        ? "renamed_replaced"
+        : "renamed";
+    const message = [
+      t(`wiki_browse.toast.${key}`, {
+        old,
+        new: title,
+        count: formatCount(replaced),
+      }),
+      left > 0
+        ? t("wiki_browse.toast.renamed_left", {
+            old,
+            count: formatCount(left),
+          })
+        : "",
+      behindLine(main_behind, old) ?? "",
+    ];
     return this.#announce(
-      t("wiki_browse.toast.renamed", { old, new: title }),
-      this.#undoRename(old, title, keepsNew),
+      message.filter((line) => line !== "").join(" "),
+      this.#undoRename(done as OpId, plan, replaced > 0),
+      left > 0 ? () => this.#replaceRest(old) : undefined,
+      t("wiki_browse.toast.replace_rest"),
     );
   }
 
-  #undoRename(old: string, title: string, keepsNew: boolean) {
+  #undoRename(target_op_id: OpId, plan: RenamePlan, changedText: boolean) {
     const ops = new PendingOp();
-    const { id } = this;
+    const { old, textOnly } = plan;
     return async () => {
-      const dropped = await this.#inTurn(async () => {
-        await ops.run("back", (op_id) =>
-          this.#commands.wikiProfileRename({
-            op_id,
-            profile_id: id,
-            title: old,
-          }),
+      const send = () =>
+        this.write(ops, "back", (commands, op_id) =>
+          commands.wikiProfileRenameUndo({ op_id, target_op_id }),
         );
-        if (keepsNew) return true;
-        try {
-          const { aliases } = await this.#commands.wikiProfileGet({
-            profile_id: id,
-          });
-          // Lõi so tên khi đổi tên bằng đúng chữ, không bỏ dấu.
-          const added = aliases.find(({ text }) => text === title);
-          if (added)
-            await this.#commands.wikiAliasRemove({
-              op_id: crypto.randomUUID() as OpId,
-              profile_id: id,
-              name_id: added.id,
-            });
-          return true;
-        } catch {
-          return false;
-        }
-      });
-      await this.refresh();
-      showToast({
-        message: dropped
-          ? t("wiki_browse.toast.rename_undone", { old })
-          : t("wiki_browse.toast.rename_undone_left", { name: title }),
-      });
+      const { restored, kept } = await (changedText
+        ? writeOutside(send, ({ docs }) => docs)
+        : send());
+      const key = textOnly
+        ? "text_undone"
+        : restored > 0
+          ? "rename_undone_replaced"
+          : "rename_undone";
+      const message = [
+        t(`wiki_browse.toast.${key}`, { old, count: formatCount(restored) }),
+        kept > 0
+          ? t("wiki_browse.toast.rename_undone_kept", {
+              count: formatCount(kept),
+            })
+          : "",
+      ];
+      showToast({ message: message.filter((line) => line !== "").join(" ") });
     };
+  }
+
+  // Trang hồ sơ đang mở thì hộp mở ngay; đã sang màn khác thì về trang đó rồi mở.
+  #replaceRest(old: string): void {
+    const { watchers } = this.#session;
+    for (const watcher of watchers)
+      if (watcher.onreplace?.(this.id, old)) return;
+    this.#session.replacing = { id: this.id, old };
+    this.#commands.navigate({
+      page: "feature",
+      id: "wiki-profile",
+      params: new URLSearchParams({ id: this.id }),
+    });
   }
 
   // Lõi tự dùng lại tag cùng tên của phạm vi, nên gửi tên là đủ cho cả tạo mới lẫn chọn tag đang có.
@@ -290,6 +335,7 @@ export class ProfileWriter {
     message: string,
     undo: () => Promise<void>,
     onview?: () => void,
+    viewLabel?: string,
   ): Announce {
     return () => {
       if (this.#stale) return;
@@ -297,6 +343,7 @@ export class ProfileWriter {
         message,
         onundo: () => this.#attempt(undo),
         ...(onview ? { onview } : {}),
+        ...(onview && viewLabel ? { viewLabel } : {}),
       });
     };
   }

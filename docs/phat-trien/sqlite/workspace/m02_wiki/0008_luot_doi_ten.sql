@@ -8,7 +8,7 @@ CREATE TABLE local_wiki_rename_ops (
   old_title     TEXT    NOT NULL,
   new_title     TEXT    NOT NULL,                              -- bằng old_title khi chỉ thay chữ
   replaced_name TEXT    NOT NULL,                              -- chữ của tên được thay trong bản văn
-  kept_old_name INTEGER NOT NULL CHECK (kept_old_name IN (0, 1)),
+  keeps_alias   INTEGER NOT NULL CHECK (keeps_alias IN (0, 1)),   -- giữ tên cũ ở Tên khác
   names         TEXT    NOT NULL CHECK (json_valid(names)),    -- hàng tên và liên kết trước lượt này
   places        TEXT    NOT NULL CHECK (json_valid(places)),   -- từng chỗ: Doc, revision trước và sau, neo, chữ cũ, chữ mới
   renamed_utc_ms INTEGER NOT NULL,

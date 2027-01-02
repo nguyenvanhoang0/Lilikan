@@ -242,9 +242,8 @@ pub struct WikiChangedText {
     /// Biên cuối.
     #[ts(type = "number")]
     pub end: i64,
-    /// Số Unicode scalar của chữ mới.
-    #[ts(type = "number")]
-    pub length: i64,
+    /// Chữ mới.
+    pub text: String,
 }
 
 /// Một bản văn vừa đổi chữ.
@@ -275,7 +274,7 @@ impl From<ChangedDoc> for WikiChangedDoc {
                     paragraph_id: edit.paragraph_id,
                     start: edit.start,
                     end: edit.end,
-                    length: edit.length,
+                    text: edit.text,
                 })
                 .collect(),
         }

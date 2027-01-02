@@ -64,6 +64,8 @@
   // Liên kết vừa bấm ở khung bên biến mất cùng hồ sơ cũ nên tiêu đề mới nhận focus. Khung mới mở thì focus vẫn ở bài.
   let followed = $state(false);
   let dialog = $state<"rename" | "names" | "types" | "merge" | "archive">();
+  // Tên cũ cần thay chữ khi hộp đổi tên mở từ «Thay chữ…» của thông báo (phiếu P-F21).
+  let replacing = $state<string>();
   let screen = $state<{ focusHeading(): void }>();
   let naming = $state(false);
   let knownTags = $state.raw<readonly string[]>([]);
@@ -157,6 +159,11 @@
       onerror(failed: string, reason: unknown) {
         if (valid() && failed === read?.profile.id) error = reason;
       },
+      onreplace(wanted: string, old: string) {
+        if (!valid() || beside || wanted !== read?.profile.id) return false;
+        openReplace(old);
+        return true;
+      },
     };
 
     async function load() {
@@ -167,7 +174,13 @@
         )
           return;
         const next = await readProfile(commands, requested);
-        if (valid()) await show(next);
+        if (!valid()) return;
+        await show(next);
+        const waiting = current.replacing;
+        if (valid() && !beside && waiting?.id === next.profile.id) {
+          current.replacing = null;
+          openReplace(waiting.old);
+        }
       } catch (reason) {
         if (
           valid() &&
@@ -202,6 +215,9 @@
       ...["rename", "types", "names"].map((command) => ({
         id: command,
         label: t(`wiki_browse.command.${command}`),
+        ...(command === "rename" && reason !== undefined
+          ? { detail: reason }
+          : {}),
         disabled: blocked || archived,
       })),
       // Hồ sơ ở Lưu trữ thì khôi phục trước đã (ca 14).
@@ -232,7 +248,13 @@
     ];
   });
 
+  function openReplace(old: string): void {
+    replacing = old;
+    dialog = "rename";
+  }
+
   function run(command: string): void {
+    replacing = undefined;
     if (command === "restore") writer?.restore();
     else if (command === "share" || command === "copy") stories?.open(command);
     else dialog = command as typeof dialog;
@@ -407,7 +429,12 @@
 
 {#if read && writer && merger}
   {#if dialog === "rename"}
-    <RenameDialog title={read.profile.title} {writer} onclosed={closed} />
+    <RenameDialog
+      title={read.profile.title}
+      {writer}
+      {replacing}
+      onclosed={closed}
+    />
   {:else if dialog === "names"}
     <NamesDialog profile={read.profile} {writer} onclosed={closed} />
   {:else if dialog === "types"}

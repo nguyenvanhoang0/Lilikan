@@ -559,7 +559,7 @@ test("offers no write in a read-only vault", async ({ page }) => {
   await expect(page.getByText(/Kho đang mở chỉ đọc/).first()).toBeVisible();
   await button(page, "Lệnh của hồ sơ").click();
   await expect(page.getByRole("menuitem")).toHaveText([
-    "Đổi tên…",
+    "Đổi tên… Kho đang mở chỉ đọc",
     "Nhãn…",
     "Tên khác…",
     "Gộp với hồ sơ khác…",
@@ -611,26 +611,13 @@ for (const name of ["Hạnh Bến Gió", "Hạt", "hạnh"])
     expect(await aliasesOf(page, HANH)).toEqual(["Hạt"]);
   });
 
-test("names the alias left behind when undo cannot remove it", async ({
-  page,
-}) => {
-  await open(page, profileUrl(HANH), {
-    faults: [{ command: "wikiAliasRemove", code: "db.busy" }],
-  });
-  await rename(page, "Hạnh Bến Gió");
-  await button(toast(page), "Hoàn tác").click();
-  await expect(toast(page)).toContainText(
-    "Đã đổi lại tên; tên «Hạnh Bến Gió» còn ở Tên khác",
-  );
-  await expect(title(page, "Hạnh")).toBeVisible();
-  await expect(names(page)).toContainText("Hạnh Bến Gió");
-});
-
 test("undoes a rename from the list and retries a busy undo", async ({
   page,
 }) => {
   await open(page, "/#/p/wiki", {
-    faults: [{ command: "wikiProfileRename", callNumber: 2, code: "db.busy" }],
+    faults: [
+      { command: "wikiProfileRenameUndo", callNumber: 1, code: "db.busy" },
+    ],
   });
   await page.getByRole("link", { name: /Hạnh/ }).click();
   await rename(page, "Hạnh Bến Gió");

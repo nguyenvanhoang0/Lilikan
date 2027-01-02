@@ -17,6 +17,6 @@ start: number,
  */
 end: number, 
 /**
- * Số Unicode scalar của chữ mới.
+ * Chữ mới.
  */
-length: number, };
+text: string, };

@@ -77,8 +77,7 @@ pub struct ChangedText {
     pub paragraph_id: String,
     pub start: i64,
     pub end: i64,
-    /// Số ký tự của chữ mới.
-    pub length: i64,
+    pub text: String,
 }
 
 /// `main_behind`: Chương vừa thay mà bản chính là bản khác và còn ghi tên cũ.
@@ -119,7 +118,7 @@ struct Logged {
     old_title: String,
     new_title: String,
     replaced_name: String,
-    kept_old_name: bool,
+    keeps_alias: bool,
     docs: Vec<LoggedDoc>,
 }
 
@@ -230,7 +229,7 @@ pub fn rename_with_text(
             old_title: head.title.clone(),
             new_title: req.title.to_owned(),
             replaced_name: name.to_owned(),
-            kept_old_name: req.keep_old_name,
+            keeps_alias: req.keep_old_name,
             docs,
         };
         save_op(tx, req.op_id, &logged, &names, now)?;
@@ -434,10 +433,10 @@ fn write_text(
         edits: edits
             .into_iter()
             .map(|edit| ChangedText {
-                length: edit.text.chars().count() as i64,
                 paragraph_id: edit.paragraph_id,
                 start: edit.start,
                 end: edit.end,
+                text: edit.text,
             })
             .collect(),
     })
@@ -462,7 +461,7 @@ fn resend(
         && req
             .replaced_name
             .is_none_or(|name| name == done.replaced_name)
-        && req.keep_old_name == done.kept_old_name
+        && req.keep_old_name == done.keeps_alias
         && anchors(
             &mut req
                 .places
@@ -504,7 +503,7 @@ fn outcome(conn: &Connection, logged: Logged) -> Result<Renamed, AppError> {
 fn find_op(conn: &Connection, op_id: OpId) -> Result<Option<Logged>, AppError> {
     let row = conn
         .query_row(
-            "SELECT profile_id, old_title, new_title, replaced_name, kept_old_name, places
+            "SELECT profile_id, old_title, new_title, replaced_name, keeps_alias, places
              FROM local_wiki_rename_ops WHERE op_id = ?1",
             [op_id.to_bytes()],
             |row| {
@@ -514,7 +513,7 @@ fn find_op(conn: &Connection, op_id: OpId) -> Result<Option<Logged>, AppError> {
                         old_title: row.get(1)?,
                         new_title: row.get(2)?,
                         replaced_name: row.get(3)?,
-                        kept_old_name: row.get(4)?,
+                        keeps_alias: row.get(4)?,
                         docs: Vec::new(),
                     },
                     row.get::<_, String>(5)?,
@@ -540,7 +539,7 @@ fn save_op(
 ) -> Result<(), AppError> {
     tx.execute(
         "INSERT INTO local_wiki_rename_ops (op_id, profile_id, old_title, new_title, replaced_name,
-                                            kept_old_name, names, places, renamed_utc_ms)
+                                            keeps_alias, names, places, renamed_utc_ms)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
         params![
             op_id.to_bytes(),
@@ -548,7 +547,7 @@ fn save_op(
             logged.old_title,
             logged.new_title,
             logged.replaced_name,
-            logged.kept_old_name,
+            logged.keeps_alias,
             to_json(names)?,
             to_json(&logged.docs)?,
             now,
