@@ -2,6 +2,9 @@
 //! codec Wiki, Quan hệ và Timeline. Ở ngoài `src` vì bộ thử cần cả bốn mô-đun.
 #![cfg(test)]
 
+#[path = "common/template.rs"]
+mod template;
+
 #[path = "fact_package/archived.rs"]
 mod archived;
 #[path = "fact_package/copy.rs"]

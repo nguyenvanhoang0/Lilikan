@@ -518,13 +518,7 @@ with zipfile.ZipFile(sys.argv[1], "x") as archive:
         AppState::new(root.path().join("target-data"), Box::new(|| None), None)
             .with_zip_picker(Box::new(move || Some(picked.clone()))),
     );
-    assert_eq!(
-        target.call(
-            "vault_open",
-            json!({"op_id": Uuid::new_v4(), "vault_folder": target_folder, "create_new": true})
-        )["status"],
-        "opened"
-    );
+    assert_eq!(target.create_vault(&target_folder)["status"], "opened");
     // P-B54: đợi worker nghỉ trước khi việc nhập gói giữ bản sao Vault.
     let active = target.state().session().unwrap();
     let before_import = super::search::drained(&active);
@@ -596,10 +590,7 @@ fn a_picked_package_folder_is_asked_for_once() {
         }),
         None,
     ));
-    target.call(
-        "vault_open",
-        json!({"op_id": Uuid::new_v4(), "vault_folder": target_folder, "create_new": true}),
-    );
+    target.create_vault(&target_folder);
     let kinds = |preview: &serde_json::Value, state: &str| -> Vec<(String, u64)> {
         preview["kind_counts"]
             .as_array()

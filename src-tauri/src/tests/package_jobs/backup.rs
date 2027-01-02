@@ -288,10 +288,7 @@ fn remembers_only_a_valid_picked_destination() {
         Box::new(move || Some(picks.lock().unwrap().pop().unwrap())),
         None,
     ));
-    app.call(
-        "vault_open",
-        json!({"op_id":Uuid::new_v4(),"vault_folder":folder,"create_new":true}),
-    );
+    app.create_vault(&folder);
     let session = app._app.state::<AppState>().session().unwrap();
     let saved = || {
         cfg_local_get(

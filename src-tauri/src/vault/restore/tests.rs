@@ -143,6 +143,7 @@ fn retry_across_publish_boundaries_keeps_one_id() {
         fs::create_dir(&directory).unwrap();
         fs::create_dir(&source_folder).unwrap();
         let workspace = root.path().join("source-workspace");
+        crate::tests::template::seed(&workspace);
         let (vault, _) = vault_open(VaultOpenReq {
             op_id: lilikan_core::common::id::OpId::new(),
             workspace_directory: utf8(&workspace).unwrap(),
@@ -243,9 +244,11 @@ fn a_leftover_workspace_with_the_same_id_is_set_aside() {
         fs::create_dir(&path).unwrap();
         path
     });
+    let workspace = root.path().join("source-workspace");
+    crate::tests::template::seed(&workspace);
     let (vault, opened) = vault_open(VaultOpenReq {
         op_id: lilikan_core::common::id::OpId::new(),
-        workspace_directory: utf8(&root.path().join("source-workspace")).unwrap(),
+        workspace_directory: utf8(&workspace).unwrap(),
         vault_folder: Some(utf8(&source_folder).unwrap()),
     })
     .unwrap();

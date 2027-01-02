@@ -2,6 +2,9 @@
 //! Hai bảng dựng bằng SQL vì chưa mã nào ghi chúng (P-K05, P-E48).
 #![cfg(test)]
 
+#[path = "common/template.rs"]
+mod template;
+
 use std::{
     collections::{BTreeMap, BTreeSet},
     fs,
@@ -83,6 +86,7 @@ struct Machine {
 
 impl Machine {
     fn open(dir: Dir) -> Self {
+        template::seed(&dir.0.join("workspace"));
         let vault = Vault::open(dir.0.join("workspace")).unwrap();
         let editor = Editor::new(vault.clone());
         Self { vault, editor, dir }

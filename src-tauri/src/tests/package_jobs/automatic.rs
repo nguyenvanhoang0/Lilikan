@@ -154,10 +154,7 @@ impl Desk {
 
     fn switch(&self, folder: &Path) {
         fs::create_dir_all(folder).unwrap();
-        self.app.call(
-            "vault_open",
-            json!({"op_id": Uuid::new_v4(), "vault_folder": folder, "create_new": true}),
-        );
+        self.app.create_vault(folder);
     }
 
     /// Giữ luồng nền ngay sau phạm vi kế tiếp, lúc nó báo giao diện đọc lại: lượt chụp, gồm cả bản chép nhật ký,

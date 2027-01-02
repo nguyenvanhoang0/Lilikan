@@ -1,6 +1,9 @@
 //! Nghiệm thu P-M89 với Timeline và Thư viện thật: việc thiếu giờ đi theo mạch kể trong cùng giao dịch.
 #![cfg(test)]
 
+#[path = "common/template.rs"]
+mod template;
+
 use lilikan_core::{
     common::{error::AppError, id::*},
     contracts::{calendar::v1 as calendar, timeline::v1::*},
@@ -50,6 +53,7 @@ const HOOK: SceneTimeReviews = SceneTimeReviews(&TimelineReadProvider);
 impl Case {
     fn new(n: usize) -> Self {
         let dir = Dir(std::env::temp_dir().join(Uuid::new_v4().to_string()));
+        template::seed(&dir.0);
         let v = Vault::open(&dir.0).unwrap();
         let story = lib_story_create(&v, LibStoryCreateReq { op_id: OpId::new() }, 1)
             .unwrap()

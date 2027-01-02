@@ -57,7 +57,7 @@ fn gif_path(directory: &Path) -> PathBuf {
 // Nghiệm thu P-A06: hai lần nhập cùng ảnh dùng một byte theo hash.
 #[test]
 fn repeated_import_reuses_one_file_and_row() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     let first = store_gif(&vault);
     assert_eq!(first, store_gif(&vault));
@@ -76,8 +76,8 @@ fn repeated_import_reuses_one_file_and_row() {
 // A06-1: giao dịch nhầm kho không đổi byte hay metadata và lần nhập đúng vẫn dùng được.
 #[test]
 fn rejects_publication_in_another_vault() {
-    let directory_a = TempDir::new();
-    let directory_b = TempDir::new();
+    let directory_a = TempDir::with_vault();
+    let directory_b = TempDir::with_vault();
     let vault_a = Vault::open(&directory_a.0).unwrap();
     let vault_b = Vault::open(&directory_b.0).unwrap();
     let staged_a = stage_gif(&vault_a);
@@ -103,7 +103,7 @@ fn rejects_publication_in_another_vault() {
 
 #[test]
 fn publication_requires_workspace_write_transaction() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     let wrong_file = stage_gif(&vault);
     let read_only = stage_gif(&vault);
@@ -123,7 +123,7 @@ fn publication_requires_workspace_write_transaction() {
 
 #[test]
 fn reading_missing_or_changed_bytes_reports_unreadable() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     let object = store_gif(&vault);
     let path = gif_path(&directory.0);
@@ -145,7 +145,7 @@ fn reading_missing_or_changed_bytes_reports_unreadable() {
 
 #[test]
 fn rejects_unverified_input_before_publishing() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     for input in [
         AssetInput {
@@ -205,7 +205,7 @@ fn recovers_after_interrupting_asset_write_or_publication() {
         return;
     }
 
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let (_, test_module) = module_path!().split_once("::").unwrap();
     let test_name =
         format!("{test_module}::recovers_after_interrupting_asset_write_or_publication");

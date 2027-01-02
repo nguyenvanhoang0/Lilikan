@@ -61,10 +61,7 @@ fn open_with(root: &Path, name: &str, pickers: impl FnOnce(AppState) -> AppState
         Box::new(|| None),
         None,
     )));
-    let opened = app.call(
-        "vault_open",
-        json!({"op_id": op(), "vault_folder": folder, "create_new": true}),
-    );
+    let opened = app.create_vault(&folder);
     assert_eq!(opened["status"], "opened");
     app
 }
