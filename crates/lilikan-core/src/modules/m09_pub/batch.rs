@@ -8,7 +8,7 @@ use uuid::Uuid;
 use super::{
     NewPublication, PublicationScope, PublishedRevision, invalid,
     language::recorded_in_sql,
-    records::{insert_publication, matches_recorded},
+    records::{ChapterNumbers, insert_publication, matches_recorded},
     replayed,
 };
 use crate::{
@@ -99,12 +99,14 @@ pub fn record_publications(
         if !blocked.is_empty() {
             return Ok(BatchOutcome::Blocked(blocked));
         }
+        let numbers = ChapterNumbers::read(tx, batch.context_id)?;
         for item in batch.items {
             insert_publication(
                 tx,
                 Uuid::new_v4(),
                 Some(batch_id),
                 &batch.publication(item),
+                &numbers,
                 now,
             )?;
         }

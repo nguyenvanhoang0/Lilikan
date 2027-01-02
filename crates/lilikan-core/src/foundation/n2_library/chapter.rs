@@ -42,6 +42,10 @@ pub struct Chapter {
     pub kind_id: String,
     pub position_no: Option<i64>,
     pub chapter_no: Option<i64>,
+    /// Dãy của `chapter_no`: `main` là dãy chính, dãy riêng là mã loại Chương. Trống khi không đánh số.
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub series: Option<String>,
     pub sort_key: String,
     /// Doc chính của Chương trong nhánh; rỗng với Chương tạo trước P-A12 chưa có Doc.
     pub doc_id: Option<DocId>,
@@ -741,7 +745,8 @@ pub(crate) fn read_chapters(
                 (SELECT d.doc_id FROM chapter_docs d
                  WHERE d.context_id = p.context_id AND d.chapter_id = c.chapter_id
                    AND d.role_code = 'main'
-                 ORDER BY d.position, d.doc_id LIMIT 1)
+                 ORDER BY d.position, d.doc_id LIMIT 1),
+                CASE k.numbering WHEN 'main_seq' THEN 'main' WHEN 'own_seq' THEN c.kind_id END
          FROM chapter_placements p
          JOIN chapters c ON c.chapter_id = p.chapter_id
          JOIN chapter_kinds k ON k.story_id = c.story_id AND k.kind_id = c.kind_id
@@ -764,6 +769,7 @@ pub(crate) fn read_chapters(
                 position_no: row.get(5)?,
                 chapter_no: row.get(6)?,
                 doc_id: row.get::<_, Option<[u8; 16]>>(7)?.map(DocId::from_bytes),
+                series: row.get(8)?,
             })
         })?
         .collect::<Result<_, _>>()?)

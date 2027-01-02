@@ -19,7 +19,12 @@
   import Tabs from "../../ui/basic/Tabs.svelte";
   import { usesDropdown } from "../../ui/overlay/choice";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
-  import { chapterName, languageName, recordLabel } from "./labels";
+  import {
+    chapterName,
+    languageName,
+    recordedLabel,
+    recordLabel,
+  } from "./labels";
   import {
     ALL,
     canConfirm,
@@ -468,11 +473,15 @@
     const unbound =
       !removed && record.revision_id === null && !record.archived_chapter;
     const target = targetName(record.target_id);
+    const recorded = recordedLabel(record, chapter.chapter_no);
+    // Nút của hàng chạy thẳng việc khác, nên phần chi tiết mở từ ⋯. Lần chưa gắn bản chỉ có chi tiết khi có số để nói.
+    const direct = (saved !== null && !removed) || unbound;
     const lines = [
       t("progress.detail.record", {
         target,
         day: formatDay(record.published_utc_ms),
       }),
+      ...(recorded ? [recorded] : []),
       ...(removed && saved && number
         ? [t("progress.detail.removed", { number })]
         : []),
@@ -526,25 +535,26 @@
           !publishing ||
           record.language_tag !== data.language_tag ||
           !chapter.revisions.some((r) => r.pickable !== false)),
-      detail: unbound
-        ? null
-        : {
-            direct: saved !== null && !removed,
-            ...(removed &&
-              saved && {
-                action: t("progress.open_version", {
-                  number: saved.version_no,
+      detail:
+        unbound && !recorded
+          ? null
+          : {
+              direct,
+              ...(removed &&
+                saved && {
+                  action: t("progress.open_version", {
+                    number: saved.version_no,
+                  }),
                 }),
+              crumb: t("progress.detail.crumb_record", {
+                name: chapterName(chapter),
+                label: recordLabel(record),
               }),
-            crumb: t("progress.detail.crumb_record", {
-              name: chapterName(chapter),
-              label: recordLabel(record),
-            }),
-            lines,
-          },
+              lines,
+            },
       opens: { kind: "bind", record },
       menu:
-        saved && !removed
+        direct && (!unbound || recorded)
           ? [{ id: DETAIL, label: t("progress.open_record") }]
           : [],
     };

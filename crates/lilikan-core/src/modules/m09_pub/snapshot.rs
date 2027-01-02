@@ -4,7 +4,7 @@ use super::{
     edited::Compared,
     language::{in_language_sql, on_page_sql, record_language_sql},
     read_scope_features,
-    summary::{ordered_publications, ready_rows},
+    summary::{RecordedNumber, ordered_publications, ready_rows, recorded_number_sql},
 };
 use crate::{
     common::{
@@ -165,6 +165,25 @@ pub struct StoryRecord {
     pub published_link: Option<String>,
     pub revision_id: Option<Uuid>,
     pub local_day: i64,
+    /// Giờ ghi và độ lệch của ngày đăng, để nói số dưới đây là của lúc đăng hay của lúc ghi.
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recorded_utc_ms: Option<i64>,
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tz_offset_min: Option<i32>,
+    /// Dãy của số Chương lúc ghi: `main`, hoặc mã loại Chương của dãy riêng. Trống khi không biết số.
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recorded_series: Option<String>,
+    /// Số của Chương lúc ghi, không đổi theo số hiện nay.
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recorded_chapter_no: Option<i64>,
+    /// Tên đang dùng của loại ở dãy riêng. Trống với dãy chính và loại đã xóa.
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recorded_series_name: Option<String>,
     /// Có mặt khi Chương không còn trong mạch, nên `chapters` không có hàng của nó.
     #[ts(optional)]
     pub archived_chapter: Option<ArchivedChapter>,
@@ -231,6 +250,7 @@ pub(super) fn read(
         .collect();
     let ordered = ordered_publications();
     let on_page = on_page_sql("p", &record_language_sql("p"), "?5");
+    let number = recorded_number_sql("p");
     let mut events = conn.prepare(&format!(
         "WITH RECURSIVE {ordered}
          SELECT p.publication_id, p.chapter_id, p.target_id, p.language_tag,
@@ -239,7 +259,8 @@ pub(super) fn read(
                  WHERE rr.publication_id = p.publication_id AND rr.doc_id = (
                     SELECT d.doc_id FROM chapter_docs d
                     WHERE d.context_id = ?1 AND d.chapter_id = p.chapter_id AND d.role_code = 'main'
-                    ORDER BY d.position, d.doc_id LIMIT 1)), o.local_day, {on_page}
+                    ORDER BY d.position, d.doc_id LIMIT 1)), o.local_day, {on_page},
+                p.recorded_utc_ms, p.tz_offset_min, {number}
          FROM ordered_publications o JOIN pub_records p USING(publication_id)
          ORDER BY o.event_order DESC"
     ))?;
@@ -253,6 +274,7 @@ pub(super) fn read(
                 language_tag
             ],
             |r| {
+                let number = RecordedNumber::from_row(r, 13)?;
                 let record = StoryRecord {
                     publication_id: Uuid::from_bytes(r.get(0)?),
                     chapter_id: ChapterId::from_bytes(r.get(1)?),
@@ -264,6 +286,11 @@ pub(super) fn read(
                     published_link: r.get(7)?,
                     revision_id: r.get::<_, Option<_>>(8)?.map(Uuid::from_bytes),
                     local_day: r.get(9)?,
+                    recorded_utc_ms: r.get(11)?,
+                    tz_offset_min: r.get(12)?,
+                    recorded_series: number.series,
+                    recorded_chapter_no: number.chapter_no,
+                    recorded_series_name: number.series_name,
                     archived_chapter: None,
                 };
                 Ok((record, r.get::<_, bool>(10)?))

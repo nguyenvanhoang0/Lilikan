@@ -120,6 +120,7 @@ import {
   marksOf,
   SAMPLE_KINDS,
   sampleNumbers,
+  sampleRecordedNumber,
   sampleStamp,
   undoMark,
   nextVolume,
@@ -1976,6 +1977,10 @@ export function sampleCommands(
           revision_id: req.revisions[0]?.revision_id ?? null,
           local_day: Math.floor(
             (req.published_utc_ms + req.tz_offset_min * 60000) / 86400000,
+          ),
+          recorded_utc_ms: Date.now(),
+          ...sampleRecordedNumber(
+            state.chapters.find((c) => c.chapter_id === req.chapter_id),
           ),
         });
         page.readiness = page.readiness.filter(

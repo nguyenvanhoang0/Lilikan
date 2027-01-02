@@ -60,6 +60,11 @@ export interface PublicationRecord {
   readonly replaces_publication_id: string | null;
   readonly local_day?: number;
   readonly tz_offset_min?: number;
+  readonly recorded_utc_ms?: number;
+  // Dãy và số của Chương lúc ghi (P-G88): `main` hoặc mã loại Chương. Vắng khi không biết.
+  readonly recorded_series?: string;
+  readonly recorded_chapter_no?: number;
+  readonly recorded_series_name?: string;
   readonly published_utc_ms: number;
   readonly published_link: string | null;
   // `null` là lần đăng chưa gắn bản, hoặc lần gỡ.

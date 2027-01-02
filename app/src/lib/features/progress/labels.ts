@@ -5,6 +5,7 @@ import {
   type ProgressChapter,
   type PublicationRecord,
 } from "./progress";
+import { recordedNumber } from "./recorded-number";
 
 const LANGUAGES = new Intl.DisplayNames("vi", { type: "language" });
 
@@ -26,4 +27,18 @@ export function recordLabel(record: PublicationRecord): string {
   return t(`progress.record.${record.record_kind}`, {
     day: formatDay(record.published_utc_ms),
   });
+}
+
+// «Chương 12 lúc đăng»; `null` khi không có gì cần nói.
+export function recordedLabel(
+  record: PublicationRecord,
+  currentNo: number | null,
+): string | null {
+  const recorded = recordedNumber(record, currentNo);
+  if (!recorded) return null;
+  const { sequence, name, number, late_day: day } = recorded;
+  const label = t(`progress.recorded.${sequence}`, { name, number });
+  return day === null
+    ? t("progress.recorded.published", { label })
+    : t("progress.recorded.late", { label, day });
 }
