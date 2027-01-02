@@ -20,9 +20,19 @@
     target: string;
     // Thanh đang mở.
     open?: boolean;
+    // Phần mép trên vùng viết bị các thanh che, để biết chỗ đang viết còn thấy không.
+    covered?: () => number;
+    // Tìm câu này trong cả Truyện; không có thì thanh không có lối đó.
+    onsearchstory?: (query: string) => void;
   }
 
-  let { docEditor, target, open = $bindable(false) }: Props = $props();
+  let {
+    docEditor,
+    target,
+    open = $bindable(false),
+    covered = () => 0,
+    onsearchstory,
+  }: Props = $props();
 
   let replacing = $state(false);
   let query = $state("");
@@ -83,6 +93,7 @@
     // Đang đứng ở thanh thì vùng chọn cũ của vùng viết không phải ý định mới.
     const seed = open && !editor.isFocused ? "" : find.start();
     if (!open) {
+      instance.spot.remember();
       open = true;
       replacing = false;
       query = "";
@@ -137,6 +148,11 @@
     if (event.key === "Enter") enterUp();
   }
 
+  // Chữ đang tìm khi thanh đang mở, để mang sang Tìm kiếm (phiếu P-F39, ca 16).
+  export function text(): string {
+    return open ? query.trim() : "";
+  }
+
   // Esc khi focus không ở thanh (P-E87).
   export function dismiss(): void {
     close();
@@ -147,6 +163,7 @@
     unsubscribe = undefined;
     open = false;
     finder()?.close();
+    docEditor()?.spot.offer(covered());
   }
 
   function toggleCase(): void {
@@ -255,6 +272,12 @@
       />
     </label>
     <span class="count" role="status">{count}</span>
+    {#if onsearchstory && query.trim() !== "" && found.total === 0}
+      <Button
+        label={t("studio.find.whole_story")}
+        onclick={() => onsearchstory(query.trim())}
+      />
+    {/if}
     <Button
       iconOnly
       label={t("studio.find.previous")}

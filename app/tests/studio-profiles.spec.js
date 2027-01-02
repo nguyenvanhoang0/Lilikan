@@ -348,6 +348,45 @@ test("case 7: a narrow window asks first, and the new tab shows the profile", as
   );
 });
 
+// Phiếu P-F39, ca 11c (chủ dự án 31/12 22:03): chỉ hồ sơ gọi bằng «@» mới thay nhau mà không hỏi.
+test("P-F39 case 11c: without room a second «@» profile takes the place of the first", async ({
+  page,
+}) => {
+  await openStudio(page);
+  await openBeside(page, "@ông sáu", "Ông Sáu");
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await expect(cells(page)).toHaveCount(1);
+  await openPalette(page, "@hạnh");
+  const next = (await rows(page).first().textContent()) ?? "";
+  expect(next).toContain("Hạnh");
+  await page.keyboard.press("Control+Enter");
+  await expect(anyPalette(page)).toHaveCount(0);
+  await expect(
+    page.getByRole("dialog", { name: "Không đủ chỗ để mở thêm khung" }),
+  ).toHaveCount(0);
+  await expect(named(page, "Hạnh")).toBeVisible();
+  await expect(page.locator("[data-frame]")).toHaveCount(2);
+});
+
+test("P-F39 case 11c: with two «@» profiles open, the third takes the place of the later one", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await openStudio(page);
+  await openBeside(page, "@ông sáu", "Ông Sáu");
+  await openBeside(page, "@hạnh", "Hạnh");
+  await expect(page.locator("[data-frame]")).toHaveCount(3);
+  await openPalette(page, "@con gái");
+  await expect(rows(page).first()).toContainText("Con gái Ông Sáu");
+  await page.keyboard.press("Control+Enter");
+  await expect(named(page, "Con gái Ông Sáu")).toBeVisible();
+  await expect(cells(page).getByRole("heading", { level: 2 })).toHaveText([
+    "Ông Sáu",
+    "Con gái Ông Sáu",
+  ]);
+  await expect(page.locator("[data-frame]")).toHaveCount(3);
+});
+
 for (const name of ["Hủy", "Đóng"])
   test(`P-F88 clicking «${name}» in the no-room question keeps the caret (23)`, async ({
     page,
@@ -367,7 +406,11 @@ test("P-F88 clicking «Thay khung Phụ đang mở» keeps the caret (23)", asyn
   page,
 }) => {
   await openStudio(page);
-  await openBeside(page, "@ông sáu", "Ông Sáu");
+  // Khung Phụ là một Chương: hồ sơ gọi bằng «@» thay hồ sơ trước thì không hỏi (phiếu P-F39, ca 11c).
+  await openPalette(page, "2");
+  await page.keyboard.press("Control+Enter");
+  await expect(cells(page)).toHaveCount(2);
+  await writing(page).focus();
   await page.setViewportSize({ width: 1280, height: 600 });
   await openPalette(page, "@hạnh");
   await page.keyboard.press("Control+Enter");
