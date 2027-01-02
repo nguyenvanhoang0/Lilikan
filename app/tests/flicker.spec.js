@@ -80,7 +80,7 @@ async function openWithCover(page, url) {
 // Chương mẫu ngoài Quyển không có Doc nên nhãn khóa; Chương mới tạo thì đặt nhãn được.
 async function addChapter(page) {
   await page.evaluate((hash) => (location.hash = hash), STORY_URL);
-  await button(page, "Chương mới").click();
+  await button(page, "+ Chương ngoài Quyển").click();
   await expect(page).toHaveURL(/#\/(studio|doc)/);
   await page.evaluate((hash) => (location.hash = hash), STORY_URL);
   await expect(stageButton(page)).toBeVisible();

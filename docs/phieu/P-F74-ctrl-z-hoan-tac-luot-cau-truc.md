@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện, trang Quyển, Lưu trữ, Thư viện.
 - **Bản sửa của** Không có. Chủ dự án chốt 22/12 (A1.2 #101): trong phiên dùng Ctrl+Z theo phạm vi đang đứng. Chưa phiếu nào nhận: [đối chiếu giao diện 30/12 20:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2013-luu-tru.md), HD-249. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). Phần 2 theo [đối chiếu mục đích 30/12 21:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2121-cau-truc.md), MD-192, MD-193. TL sửa 31/12 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2230.md). TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo [đối chiếu mục đích 2:19](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0219-timeline.md). TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2230.md). TL sửa 1/1 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1430.md). TL sửa 1/1 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1630.md).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-E33](P-E33-luu-tru-tu-trang-truyen.md) đã gộp #1247) ([P-E20](P-E20-noi-trang-luu-tru.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -92,10 +92,10 @@ Truyện có Quyển 1, Quyển 2, bấm «Chương mới» ở đầu trang Tru
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Phần 2
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Phần 2
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -108,4 +108,18 @@ Bảng Lịch sử cấu trúc.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 4/4 mục. Đọc thêm: các chỗ hiện nút «Hoàn tác», `n2_library/chapter_moves.rs` (luật khóa của ca 4c).
+- **Đã xong:** `shell/structure-undo.ts` là một cửa: vừa hiện thông báo có «Hoàn tác» vừa nhớ lượt; Ctrl+Z gọi đúng hàm của nút. Nhớ 20 lượt mỗi Truyện, xóa khi mở kho. Dời một Chương đi qua `lib_chapters_move`. Phần 2 đủ, trừ ca 1f.
+- **Khác trước khi hoàn tác lượt dời:** lõi chỉ so chỗ của chính Chương đã dời, nên Chương khác đổi chỗ sau đó không còn chặn Hoàn tác.
+- **Dấu chặn:** tạo Chương, Truyện, bản thảo; đưa bản thảo vào Truyện; tạo Chương từ bản thảo ([P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md), [P-G44](P-G44-sao-chep-ban-thao-hoan-tac-tao-chuong.md) thay bằng lượt hoàn tác thật); khôi phục Quyển.
+- **Chờ phiếu khác:** ca 1f chờ [P-F13](P-F13-ngoai-truyen-so-rieng.md), vì lõi chưa tạo Ngoại truyện. Ca 4f: Thư viện chưa có lệnh cất bản thảo ([P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md)); đã thử bằng khôi phục rồi Ctrl+Z, P-F65 gọi `offerUndo` với `{ story: null, inLibrary: true }`.
+- **Ngoài Phạm vi sửa:** `bridge/sample-commands.ts`, `sample-structure.ts` (cầu mẫu chặn nhầm ca 4c, lõi thì không); `app/page-undo.ts` (tách khỏi `App.svelte`); `settings-general` (dòng giải thích ở danh sách phím); tham số `cua_so.luot_hoan_tac_nho`; `n2_library/tests/undo_steps.rs` (chỉ bộ thử, so cầu mẫu với lõi); số dòng ở Mục lục đọc của P-E91.
+- **Chỗ lệch bản sao** (A0, A20, A21 `1798614438-7b78`): A0 đặt Chương mới vào Quyển cuối danh sách; A21 mục 1 còn câu «Cảnh có neo không tự dời đoạn văn.» và «Sao chép ở bản thảo»; nút «+ Chương ngoài Quyển» không có trong A0. Hình ở [nợ hình](../phat-trien/no-hinh/P-F74.md).
+- **Kiểm:** kết quả ở thân PR #2030. Ba ca `p_c13_…` của lõi đỏ khi chạy bằng root, xanh bằng người dùng thường. Thông báo mới nằm giữa đáy Soạn thảo 8 giây, che chỗ bấm ở đó.
+- **Tiêu hao:** 1 phiên.
+
+**Câu hỏi cho TL** (đã chọn cách hẹp nhất):
+
+1. Đổi tên chỉ nhớ cho Ctrl+Z, không hiện thông báo mới: «Quyển mới» mở ô tên ngay, thông báo đổi tên sẽ đè mất nút bỏ Quyển. Có cần thông báo không?
+2. Ở tab Tiến độ, Cần xử lý của trang Truyện, Ctrl+Z không làm gì. Đặt nhãn ở Tiến độ và đổi tên trong Soạn thảo cũng chưa vào danh sách. Có cần không?
+3. Đổi bìa không hoàn tác được và không ghi dấu chặn, vì không phải lượt cấu trúc. Đúng không?

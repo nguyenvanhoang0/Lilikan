@@ -309,7 +309,7 @@ test("B20-3 keyboard reaches the view choice and covers have readable names", as
     article.getByRole("link", { name: "Mở trang Quyển 2", exact: true }),
   ).toHaveAttribute("href", new RegExp(`${ids[1]}$`));
 
-  await page.getByRole("button", { name: "Chương mới", exact: true }).focus();
+  await page.getByRole("button", { name: "Chương mới · Quyển 1" }).focus();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "+ Bản thảo" })).toBeFocused();
   await page.keyboard.press("Tab");
@@ -323,6 +323,10 @@ test("B20-3 keyboard reaches the view choice and covers have readable names", as
   ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("tabpanel")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("button", { name: "+ Chương ngoài Quyển" }),
+  ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Quyển mới" })).toBeFocused();
   await page.keyboard.press("Tab");

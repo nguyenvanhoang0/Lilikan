@@ -5,28 +5,18 @@ import { isAppError } from "../../bridge/gen/commands";
 import type { LibChaptersMoveRes } from "../../types/gen/LibChaptersMoveRes";
 import type { MoveVolume } from "../../types/gen/MoveVolume";
 import type { OpId } from "../../types/gen/OpId";
-import { surelyUnwritten, type MovePort } from "./live-moves";
+import { surelyUnwritten, type MoveBatch, type MovePort } from "./live-moves";
 import type { MoveOutcome, MoveRequest, UndoResult } from "./structure";
 
-export interface GatherBatch {
-  readonly op_id: OpId;
-  readonly stamp: string;
-  readonly volume: MoveVolume;
-  readonly moves: MoveRequest["moves"];
-}
-
-export interface GatherPort extends Pick<
+export type GatherPort = Pick<
   MovePort,
-  "read" | "show" | "refresh"
-> {
-  moveChapters(batch: GatherBatch): Promise<LibChaptersMoveRes>;
-  undoMoveChapters(opId: OpId, moveOpId: OpId): Promise<unknown>;
-}
+  "read" | "show" | "refresh" | "moveChapters" | "undoMoveChapters"
+>;
 
 // Một hộp Gom đang mở. `stamp`: dấu của danh sách mà hộp đang cho xem.
 export function gatherSession(port: GatherPort) {
   // Lượt chưa rõ kết quả. Cùng nội dung thì gửi lại cả dấu cũ: lõi nhận ra lượt gửi lại trước khi so dấu.
-  let unsure: { batch: GatherBatch; content: string } | null = null;
+  let unsure: { batch: MoveBatch; content: string } | null = null;
 
   async function send(
     request: MoveRequest,

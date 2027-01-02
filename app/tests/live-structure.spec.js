@@ -196,7 +196,7 @@ test("a new volume, a chapter moved into it, a new chapter there and a new order
   await expect(dialog(page)).toContainText("Không Chương nào khác đổi số.");
   await expect(dialog(page)).not.toContainText("Giữ ·");
   await expect(dialog(page)).not.toContainText("Cần xem ·");
-  expect(await calls(page, "libChapterMove")).toEqual([]);
+  expect(await calls(page, "libChaptersMove")).toEqual([]);
   await submit(page);
   await expect(toast(page)).toContainText(
     "Đã dời «Tên 3» tới Quyển 1 · Mùa nước nổi, Chương 3.",
@@ -208,14 +208,14 @@ test("a new volume, a chapter moved into it, a new chapter there and a new order
   await expect(
     page.getByRole("heading", { name: "Chương ngoài Quyển" }),
   ).toBeFocused();
-  expect(await calls(page, "libChapterMove")).toEqual([
+  expect(await calls(page, "libChaptersMove")).toEqual([
     {
       op_id: expect.any(String),
       story_id: STORY,
       context_id: CONTEXT,
-      chapter_id: chapterId(3),
-      volume_id: created.op_id,
-      before_chapter_id: null,
+      stamp: expect.any(String),
+      volume: { kind: "existing", volume_id: created.op_id },
+      moves: [{ chapter_id: chapterId(3), before_chapter_id: null }],
     },
   ]);
 
@@ -423,7 +423,7 @@ test("a chapter moved elsewhere while the box is open: nothing is written until 
     "Vị trí kể đã đổi từ lúc mở hộp này.",
   );
   await expect(inDialog(page, "Dời Chương")).toBeDisabled();
-  expect(await calls(page, "libChapterMove")).toEqual([]);
+  expect(await calls(page, "libChaptersMove")).toEqual([]);
   await inDialog(page, "Xem trước lại").click();
   await expect(dialog(page).getByRole("alert")).toHaveCount(0);
   await expect(dialog(page)).toContainText("Chương 2 → 6");
@@ -437,12 +437,14 @@ test("undoing a move whose chapter has moved on writes nothing and says so", asy
   await preview(page, "Tên 1", /^Quyển 2/);
   await submit(page);
   await expect(toast(page)).toContainText("Đã dời «Tên 1»");
-  await patchNextList(page, await movedElsewhere(page, chapterId(2)));
+  // Lõi so đúng chỗ của Chương đã dời; Chương khác đổi chỗ thì vẫn hoàn tác được.
+  await ipc(page).fail("libChaptersMoveUndo", 1, "conflict.state");
+  const moved = await stored(page);
   await undo(page);
   await expect(toast(page)).toHaveText(
     "Vị trí kể đã đổi, không hoàn tác được.",
   );
-  expect(await calls(page, "libChapterMove")).toHaveLength(1);
+  expect(await stored(page)).toEqual(moved);
 });
 
 test.describe("«+ Quyển mới…» in the move box", () => {
@@ -460,8 +462,11 @@ test.describe("«+ Quyển mới…» in the move box", () => {
       "Đã dời «Tên 2» tới Quyển 4 mới, Chương 2.",
     );
     const [create] = await calls(page, "libVolumeCreate");
-    const [move] = await calls(page, "libChapterMove");
-    expect(move.volume_id).toBe(create.op_id);
+    const [move] = await calls(page, "libChaptersMove");
+    expect(move.volume).toEqual({
+      kind: "existing",
+      volume_id: create.op_id,
+    });
     expect(move.op_id).not.toBe(create.op_id);
     await undo(page);
     await expect(toast(page)).toContainText("và bỏ Quyển 4 mới");
@@ -473,7 +478,7 @@ test.describe("«+ Quyển mới…» in the move box", () => {
     await open(page, volumeUrl(1));
     const before = await stored(page);
     await toNew(page);
-    await ipc(page).fail("libChapterMove", 1, "conflict.state");
+    await ipc(page).fail("libChaptersMove", 1, "conflict.state");
     await submit(page);
     await expect(dialog(page)).toContainText(
       "Chưa làm được việc này ở trạng thái hiện tại.",
@@ -495,7 +500,7 @@ test.describe("«+ Quyển mới…» in the move box", () => {
     await seed(page, MIXED);
     await open(page, volumeUrl(1));
     await toNew(page);
-    await ipc(page).fail("libChapterMove", 1, "conflict.state");
+    await ipc(page).fail("libChaptersMove", 1, "conflict.state");
     await ipc(page).fail("libVolumeDelete", 1, "db.busy");
     await submit(page);
     await expect(dialog(page)).toContainText(
@@ -515,7 +520,7 @@ test.describe("«+ Quyển mới…» in the move box", () => {
       await open(page, volumeUrl(1));
       const before = await stored(page);
       await toNew(page);
-      await ipc(page).fail("libChapterMove", 1, "op.timeout", {
+      await ipc(page).fail("libChaptersMove", 1, "op.timeout", {
         after: landed,
       });
       await submit(page);
@@ -532,7 +537,7 @@ test.describe("«+ Quyển mới…» in the move box", () => {
       );
       await submit(page);
       await expect(dialog(page)).toHaveCount(0);
-      const moves = await calls(page, "libChapterMove");
+      const moves = await calls(page, "libChaptersMove");
       expect(moves).toHaveLength(2);
       expect(moves[1]).toEqual(moves[0]);
       expect(await calls(page, "libVolumeCreate")).toHaveLength(1);
@@ -554,7 +559,7 @@ test.describe("«+ Quyển mới…» in the move box", () => {
       "aria-busy",
       "false",
     );
-    expect(await calls(page, "libChapterMove")).toEqual([]);
+    expect(await calls(page, "libChaptersMove")).toEqual([]);
     await submit(page);
     await expect(dialog(page)).toHaveCount(0);
     const created = await calls(page, "libVolumeCreate");
@@ -607,7 +612,7 @@ test.describe("«+ Quyển mới…» in the move box", () => {
       const creates = await calls(page, "libVolumeCreate");
       expect(creates).toHaveLength(1);
       expect(await calls(page, "libVolumeDelete")).toHaveLength(0);
-      expect(await calls(page, "libChapterMove")).toHaveLength(0);
+      expect(await calls(page, "libChaptersMove")).toHaveLength(0);
       const state = await stored(page);
       expect(state.volumes).toHaveLength(mode === "before" || reused ? 3 : 4);
       if (mode !== "after") {
@@ -630,7 +635,7 @@ test.describe("«+ Quyển mới…» in the move box", () => {
       await open(page, volumeUrl(1));
       const before = await stored(page);
       await toNew(page);
-      await ipc(page).fail("libChapterMove", 1, "op.timeout");
+      await ipc(page).fail("libChaptersMove", 1, "op.timeout");
       await submit(page);
       await inDialog(page, "Quay lại").click();
       await pick(page, "Quyển", /^Quyển 2/);
@@ -668,7 +673,7 @@ test.describe("«+ Quyển mới…» in the move box", () => {
       await toNew(page);
       if (reason !== "cancel") {
         await ipc(page).fail(
-          "libChapterMove",
+          "libChaptersMove",
           1,
           reason === "cleanup" ? "conflict.state" : "op.timeout",
         );
@@ -705,7 +710,7 @@ test.describe("«+ Quyển mới…» in the move box", () => {
     await seed(page, MIXED);
     await open(page, volumeUrl(1));
     await toNew(page);
-    await ipc(page).fail("libChapterMove", 1, "op.timeout", { after: true });
+    await ipc(page).fail("libChaptersMove", 1, "op.timeout", { after: true });
     await submit(page);
     await inDialog(page, "Hủy").click();
     await expect(rows(page)).toHaveCount(2);
@@ -714,7 +719,7 @@ test.describe("«+ Quyển mới…» in the move box", () => {
   });
 
   // P-A96, duyệt vòng 1: lượt trước đã tạo Quyển 4, nơi khác đổi thứ tự rồi xem trước lại.
-  for (const lost of ["libChapterMove", "libVolumeCreate"])
+  for (const lost of ["libChaptersMove", "libVolumeCreate"])
     test(`P-A96 reviewing again after ${lost} timed out names the volume already created`, async ({
       page,
     }) => {
@@ -825,9 +830,9 @@ test.describe("P-A96 new chapter at the end of a volume", () => {
 
     // Chương cuối Quyển 2 còn trống: mở lại, dù ngoài Quyển đã có Chương sau nó.
     await open(page, STORY_URL);
-    await add.click();
+    await page.getByRole("button", { name: "+ Chương ngoài Quyển" }).click();
     await expect(writer).toBeVisible();
-    await expect(toast(page)).toHaveCount(0);
+    await expect(toast(page)).toHaveText("Đã tạo Chương 4 ngoài Quyển.");
     const before = await stored(page);
     expect(before.chapters.at(-1)).toEqual(["", 4, null]);
     await open(page, volumeUrl(2));
@@ -977,7 +982,7 @@ test("leaving while the box closes keeps the undo, and undoing refreshes the pag
   await open(page, volumeUrl(1));
   const before = await stored(page);
   await preview(page, "Tên 1", "Chương ngoài Quyển");
-  await ipc(page).hold("libChapterMove", 1);
+  await ipc(page).hold("libChaptersMove", 1);
   await submit(page);
   await expect.poll(() => ipc(page).held()).toHaveLength(1);
   // Đang ghi thì hộp không đóng được bằng Esc.
@@ -987,7 +992,7 @@ test("leaving while the box closes keeps the undo, and undoing refreshes the pag
     location.hash = hash;
   }, `/story/${STORY}`);
   await expect(rows(page)).toHaveCount(1);
-  await ipc(page).release("libChapterMove", 1);
+  await ipc(page).release("libChaptersMove", 1);
   await expect(toast(page)).toContainText("Đã dời «Tên 1»");
   await expect(rows(page)).toHaveCount(2);
   await undo(page);
@@ -1004,13 +1009,14 @@ test("a failed undo can be pressed again with the same id", async ({
   const before = await stored(page);
   await preview(page, "Tên 1", /^Quyển 2/);
   await submit(page);
-  await ipc(page).fail("libChapterMove", 2, "op.timeout");
+  await ipc(page).fail("libChaptersMoveUndo", 1, "op.timeout");
   await undo(page);
   await expect(toast(page)).toContainText("Chưa hoàn tác được.");
   await undo(page);
   await expect(toast(page)).toContainText("Đã hoàn tác.");
-  const moves = await calls(page, "libChapterMove");
-  expect(moves[2]).toEqual(moves[1]);
+  const undos = await calls(page, "libChaptersMoveUndo");
+  expect(undos).toHaveLength(2);
+  expect(undos[1]).toEqual(undos[0]);
   expect(await stored(page)).toEqual(before);
 });
 
@@ -1299,7 +1305,7 @@ test("P-F06 5: the place a chapter already has is refused under every name", asy
   await inDialog(page, "Hủy").click();
   await drag(page, "Tên 3", "Tên 3", true);
   await expect(dialog(page)).toHaveCount(0);
-  expect(await calls(page, "libChapterMove")).toEqual([]);
+  expect(await calls(page, "libChaptersMove")).toEqual([]);
 });
 
 test("P-F06 6: 300 chapters outside keep the focus after every way to move", async ({
@@ -1339,7 +1345,7 @@ test("P-F06 7: a list changed elsewhere writes nothing and keeps the box and its
   await expect(dialog(page).getByRole("alert")).toContainText(
     "Vị trí kể đã đổi từ lúc mở hộp này.",
   );
-  expect(await calls(page, "libChapterMove")).toEqual([]);
+  expect(await calls(page, "libChaptersMove")).toEqual([]);
   await inDialog(page, "Xem trước lại").click();
   await expect(dialog(page)).toContainText("sau Chương 1 · Tên 2 (Quyển 1)");
   await expect(dialog(page)).toContainText("Chương 4 → 2");
@@ -1535,11 +1541,10 @@ test("P-G74: moving into an empty volume follows the volume order unless told to
   await expect(dialog(page)).toContainText("theo thứ tự Quyển");
   await submit(page);
   await expect(toast(page)).toContainText("Chương 1.");
-  const [moved] = await calls(page, "libChapterMove");
+  const [moved] = await calls(page, "libChaptersMove");
   expect(moved).toMatchObject({
-    chapter_id: chapterId(3),
-    volume_id: volumeId(1),
-    before_chapter_id: chapterId(1),
+    volume: { kind: "existing", volume_id: volumeId(1) },
+    moves: [{ chapter_id: chapterId(3), before_chapter_id: chapterId(1) }],
   });
   await expectNumbers(page);
   await undo(page);

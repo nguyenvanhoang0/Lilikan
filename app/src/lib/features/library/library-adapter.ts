@@ -158,17 +158,7 @@ export interface LibraryAdapter {
     home: StoryHome,
     volumeId: VolumeId,
   ): Promise<boolean>;
-  // `before_chapter_id` trống là cuối Truyện.
-  moveChapter(
-    opId: OpId,
-    home: StoryHome,
-    chapterId: ChapterId,
-    to: {
-      readonly volume_id: VolumeId | null;
-      readonly before_chapter_id: ChapterId | null;
-    },
-  ): Promise<unknown>;
-  // Dời nhiều Chương trong một lượt ghi, kể cả tạo Quyển mới (phiếu P-E11).
+  // Dời một hay nhiều Chương trong một lượt ghi, kể cả tạo Quyển mới (phiếu P-E11).
   moveChapters(req: LibChaptersMoveReq): Promise<LibChaptersMoveRes>;
   undoMoveChapters(opId: OpId, moveOpId: OpId): Promise<unknown>;
   // `op_id` cũng là ID của mốc.
@@ -239,7 +229,6 @@ export function libraryAdapter(
     | "libChapterList"
     | "libStoryCreate"
     | "libChapterCreate"
-    | "libChapterMove"
     | "libChapterStagesGet"
     | "libChaptersMove"
     | "libChaptersMoveUndo"
@@ -410,8 +399,6 @@ export function libraryAdapter(
       });
       return true;
     },
-    moveChapter: (op_id, home, chapter_id, to) =>
-      commands.libChapterMove({ op_id, ...home, chapter_id, ...to }),
     moveChapters: (req) => commands.libChaptersMove(req),
     undoMoveChapters: (op_id, move_op_id) =>
       commands.libChaptersMoveUndo({ op_id, move_op_id }),

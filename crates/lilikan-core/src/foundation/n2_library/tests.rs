@@ -752,4 +752,5 @@ mod narrative;
 mod narrative_before;
 mod progress_batch;
 mod review_commands;
+mod undo_steps;
 mod updates;

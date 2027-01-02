@@ -4,6 +4,8 @@ import { createSubscriber } from "svelte/reactivity";
 export interface ToastRequest {
   readonly message: string;
   readonly onundo?: () => void;
+  // Lượt này hoàn tác được cả bằng Ctrl+Z ngoài vùng gõ; `structure-undo.ts` đặt (phiếu P-F74).
+  readonly undoKey?: boolean;
   readonly onview?: () => void;
   // Nhãn đã dịch của nút xem; không có thì là «Xem trong Lưu trữ».
   readonly viewLabel?: string;

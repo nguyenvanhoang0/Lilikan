@@ -1,0 +1,103 @@
+{
+  "cases": [
+    {
+      "name": "4c three gathered, one of them moved, both undone",
+      "volumes": 1,
+      "before": "a1 b c d",
+      "steps": [
+        {
+          "move": "b c d",
+          "to": 1,
+          "after": "a1 b1 c1 d1"
+        },
+        {
+          "move": "b",
+          "to": 1,
+          "next": "d",
+          "after": "a1 c1 b1 d1"
+        },
+        {
+          "undo": 1,
+          "after": "a1 b1 c1 d1"
+        },
+        {
+          "undo": 0,
+          "after": "a1 b c d"
+        }
+      ]
+    },
+    {
+      "name": "the older turn waits for the newer one on the same chapter",
+      "volumes": 2,
+      "before": "a1 b1 c2",
+      "steps": [
+        {
+          "move": "a",
+          "to": 2,
+          "after": "b1 c2 a2"
+        },
+        {
+          "move": "a",
+          "to": 0,
+          "next": "b",
+          "after": "a b1 c2"
+        },
+        {
+          "undo": 0,
+          "error": "conflict.state",
+          "after": "a b1 c2"
+        },
+        {
+          "undo": 1,
+          "after": "b1 c2 a2"
+        },
+        {
+          "undo": 0,
+          "after": "a1 b1 c2"
+        }
+      ]
+    },
+    {
+      "name": "another chapter moved since does not block",
+      "volumes": 1,
+      "before": "a1 b1 c1",
+      "steps": [
+        {
+          "move": "a",
+          "to": 1,
+          "after": "b1 c1 a1"
+        },
+        {
+          "move": "b",
+          "to": 1,
+          "after": "c1 a1 b1"
+        },
+        {
+          "undo": 0,
+          "after": "a1 c1 b1"
+        }
+      ]
+    },
+    {
+      "name": "a turn is undone once",
+      "volumes": 1,
+      "before": "a1 b1",
+      "steps": [
+        {
+          "move": "a",
+          "to": 0,
+          "after": "b1 a"
+        },
+        {
+          "undo": 0,
+          "after": "a1 b1"
+        },
+        {
+          "undo": 0,
+          "error": "conflict.state",
+          "after": "a1 b1"
+        }
+      ]
+    }
+  ]
+}

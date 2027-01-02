@@ -83,6 +83,7 @@
     if (command.fixed) return t("settings_general.keys.fixed");
     const warning = warningOf(keysOf(command));
     return [
+      command.id === "undo" && t("settings_general.keys.note.undo"),
       keysOf(command) !== command.keys && t("settings_general.keys.changed"),
       warning && t(`settings_general.keys.note.${warning}`),
     ]

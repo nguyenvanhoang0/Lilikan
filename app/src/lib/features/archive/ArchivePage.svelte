@@ -32,7 +32,7 @@
   import { kindName, restoredText, rowName } from "./labels";
   import PurgeDialog from "./PurgeDialog.svelte";
   import RestoreDialog from "./RestoreDialog.svelte";
-  import { dropUndo, showUndo } from "./undo-toast";
+  import { dropUndo, offerUndo } from "../../shell/structure-undo";
 
   // Bằng mặc định của `lib.page_size` trong danh_muc_ma.toml.
   const PAGE_SIZE = 24;
@@ -160,10 +160,9 @@
   ): void {
     failed = null;
     purged = null;
-    showUndo([row.id], {
-      message,
-      onundo: () => void undoWith(undos, row.id, undone),
-    });
+    offerUndo(null, { message }, () => undoWith(undos, row.id, undone), [
+      row.id,
+    ]);
     if (mounted) void focusRow(nextFocus(before, matches, clicked));
   }
 

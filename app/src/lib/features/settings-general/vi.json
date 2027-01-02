@@ -208,6 +208,7 @@
   "settings_general.keys.none": "Không có phím khớp bộ lọc.",
   "settings_general.keys.note.input_method_digit": "Trùng phím của bộ gõ",
   "settings_general.keys.note.menu": "Trùng phím truy cập menu",
+  "settings_general.keys.note.undo": "Ngoài vùng gõ: hoàn tác lượt dời, lưu trữ, đổi tên vừa làm",
   "settings_general.keys.prompt": "Nhấn tổ hợp mới. Esc để hủy.",
   "settings_general.keys.refused.altgr": "Không gán được: Ctrl+Alt là AltGr trên bàn phím Ba Lan, Đức, Pháp… và có thể gõ ra ký tự thay vì chạy lệnh.",
   "settings_general.keys.refused.fixed": "Phím cố định của «{name}», không gán cho lệnh khác được.",

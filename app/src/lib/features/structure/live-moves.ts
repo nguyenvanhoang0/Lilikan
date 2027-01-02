@@ -1,12 +1,15 @@
 // Dời Chương trên kho thật (phiếu P-E02): đọc lại ngay trước khi ghi, gửi lại cùng `op_id` khi chưa biết kết quả
-// (MHT-06), và chỉ hoàn tác khi Chương còn ở đúng chỗ vừa dời tới.
+// (MHT-06). Dời và hoàn tác đều qua lệnh dời nhóm của lõi, nên Chương về đúng khóa thứ tự cũ và lượt trước đó trên cùng
+// Chương vẫn hoàn tác được (phiếu P-F74, ca 4c).
 import { newOpId } from "../../bridge/commands";
 import { isAppError } from "../../bridge/gen/commands";
 import type { Chapter } from "../../types/gen/Chapter";
 import type { ChapterId } from "../../types/gen/ChapterId";
 import type { LibChapterStagesGetRes } from "../../types/gen/LibChapterStagesGetRes";
+import type { LibChaptersMoveRes } from "../../types/gen/LibChaptersMoveRes";
 import type { LibStoryGetRes } from "../../types/gen/LibStoryGetRes";
 import type { LibVolumeCreateRes } from "../../types/gen/LibVolumeCreateRes";
+import type { MoveVolume } from "../../types/gen/MoveVolume";
 import type { OpId } from "../../types/gen/OpId";
 import type { VolumeId } from "../../types/gen/VolumeId";
 import type { MoveOutcome, MoveRequest, UndoResult } from "./structure";
@@ -29,13 +32,22 @@ export interface ChapterSpot {
   readonly before_chapter_id: ChapterId | null;
 }
 
+// Một lượt ghi của lệnh dời nhóm, trừ Truyện và ngữ cảnh.
+export interface MoveBatch {
+  readonly op_id: OpId;
+  readonly stamp: string;
+  readonly volume: MoveVolume;
+  readonly moves: MoveRequest["moves"];
+}
+
 export interface MovePort {
   // Đọc lại mà chưa đưa lên màn.
   read(): Promise<StoryRead>;
   show(read: StoryRead): void;
   // Đọc lại rồi đưa lên màn; lỗi đọc do trang hiện, không ném ra.
   refresh(): Promise<void>;
-  moveChapter(opId: OpId, id: ChapterId, to: ChapterSpot): Promise<unknown>;
+  moveChapters(batch: MoveBatch): Promise<LibChaptersMoveRes>;
+  undoMoveChapters(opId: OpId, moveOpId: OpId): Promise<unknown>;
   createVolume(opId: OpId): Promise<LibVolumeCreateRes>;
   // `false`: Quyển đã có nội dung nên không xóa.
   deleteEmptyVolume(opId: OpId, id: VolumeId): Promise<boolean>;
@@ -93,7 +105,8 @@ export function moveSession(port: MovePort) {
   let createOp: OpId | null = null;
   let created: CreatedVolume | null = null;
   // Lượt dời chưa rõ kết quả; bấm lại cùng đích thì gửi lại cùng `op_id`.
-  let pending: { id: ChapterId; to: ChapterSpot; opId: OpId } | null = null;
+  let pending: { id: ChapterId; to: ChapterSpot; batch: MoveBatch } | null =
+    null;
 
   async function submit(
     request: MoveRequest,
@@ -134,16 +147,37 @@ export function moveSession(port: MovePort) {
     } else volume_id = request.volume;
 
     const to = { volume_id, before_chapter_id };
-    if (pending?.id !== chapter_id || !sameSpot(pending.to, to))
-      pending = { id: chapter_id, to, opId: newOpId() };
+    // Lượt trước chưa ghi mà thứ tự kể đã khác: lõi sẽ từ chối dấu cũ, nên đây là lượt mới.
+    const outdated = !landed && pending?.batch.stamp !== now.stamp;
+    if (pending?.id !== chapter_id || !sameSpot(pending.to, to) || outdated)
+      pending = {
+        id: chapter_id,
+        to,
+        batch: {
+          op_id: newOpId(),
+          // Dấu chỉ trống khi danh sách không phải cả Truyện; lõi từ chối dấu sai.
+          stamp: now.stamp ?? "",
+          volume:
+            volume_id === null
+              ? { kind: "none" }
+              : { kind: "existing", volume_id },
+          moves: [move],
+        },
+      };
+    const { batch } = pending;
     // Quyển do hộp này tạo, kể cả khi sau đó tác giả chọn nó như một Quyển có sẵn.
     const own = created?.owned && created.id === volume_id ? created : null;
     try {
-      await port.moveChapter(pending.opId, chapter_id, to);
+      await port.moveChapters(batch);
     } catch (error) {
       if (!surelyUnwritten(error))
         return { kind: "failed", error, volume_left: false };
       pending = null;
+      // Truyện vừa đổi giữa lượt đọc ở trên và lượt ghi.
+      if (isAppError(error) && error.code === "conflict.stale") {
+        port.show(await port.read());
+        return { kind: "stale" };
+      }
       const removed =
         own === null ||
         (await port.deleteEmptyVolume(own.deleteOp, own.id).catch(() => false));
@@ -156,7 +190,7 @@ export function moveSession(port: MovePort) {
     await port.refresh();
     return {
       kind: "done",
-      undo: undoMove(port, chapter_id, origin, to, own),
+      undo: undoMove(port, batch.op_id, own),
       ...(request.volume === "new" && own === null && volume_id !== null
         ? { reused_volume_id: volume_id }
         : {}),
@@ -212,41 +246,23 @@ export function moveSession(port: MovePort) {
 
 function undoMove(
   port: MovePort,
-  id: ChapterId,
-  from: ChapterSpot,
-  to: ChapterSpot,
+  moveOpId: OpId,
   created: CreatedVolume | null,
 ): () => Promise<UndoResult> {
   const opId = newOpId();
-  let sent = false;
-
-  async function run(): Promise<UndoResult> {
-    const { story, chapters } = await port.read();
-    const spot = spotOf(chapters, id);
-    // Lượt trước hết hạn chờ nhưng lõi đã trả Chương về.
-    if (!sent || !sameSpot(spot, from)) {
-      const anchored =
-        (from.before_chapter_id === null ||
-          chapters.some(
-            (item) => item.chapter_id === from.before_chapter_id,
-          )) &&
-        (from.volume_id === null ||
-          story.volumes.some((item) => item.volume_id === from.volume_id));
-      if (!sameSpot(spot, to) || !anchored) return "outdated";
-      sent = true;
-      await port.moveChapter(opId, id, from);
-    }
-    if (!created) return "done";
-    // Chương đã về chỗ cũ, nên Quyển không xóa được chỉ là còn lại, không phải hoàn tác hỏng.
-    const removed = await port
-      .deleteEmptyVolume(created.deleteOp, created.id)
-      .catch(() => false);
-    return removed ? "volume_removed" : "volume_kept";
-  }
-
   return async () => {
     try {
-      return await run();
+      await port.undoMoveChapters(opId, moveOpId);
+      if (!created) return "done";
+      // Chương đã về chỗ cũ, nên Quyển không xóa được chỉ là còn lại, không phải hoàn tác hỏng.
+      const removed = await port
+        .deleteEmptyVolume(created.deleteOp, created.id)
+        .catch(() => false);
+      return removed ? "volume_removed" : "volume_kept";
+    } catch (error) {
+      if (isAppError(error) && error.code === "conflict.state")
+        return "outdated";
+      throw error;
     } finally {
       await port.refresh();
     }

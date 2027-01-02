@@ -357,9 +357,9 @@
           <Button
             label={t("library.story.new_chapter")}
             variant="primary"
-            busy={reader.creating !== undefined}
+            busy={reader.creating !== null}
             disabled={readOnly}
-            onclick={() => void reader.createChapter(volumeId)}
+            onclick={() => void reader.createChapter(volumeId, volumeId)}
           />
           <NewDraftButton
             label={t("library.draft.new_here")}

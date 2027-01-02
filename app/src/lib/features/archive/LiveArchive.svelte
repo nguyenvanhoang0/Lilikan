@@ -6,6 +6,7 @@
   import { appCommands } from "../../bridge/app-commands";
   import type { ArchiveRequest } from "../../bridge/archive-request";
   import { t } from "../../i18n/translate";
+  import { offerUndo, whileWriting } from "../../shell/structure-undo";
   import { showToast } from "../../shell/toast";
   import Button from "../../ui/basic/Button.svelte";
   import Checkbox from "../../ui/basic/Checkbox.svelte";
@@ -31,7 +32,6 @@
     type Seen,
   } from "./live-archive";
   import PreviewDialog from "./PreviewDialog.svelte";
-  import { showUndo } from "./undo-toast";
   import { errorCode, errorText, isChanged } from "./vault-restore";
 
   interface Box {
@@ -71,7 +71,7 @@
     const { request } = attempt;
     if (!attempt.seen && request.kind !== "volume") {
       try {
-        await readInto(app, attempt);
+        await whileWriting(readInto(app, attempt));
       } catch (error) {
         if (isChanged(error)) await refused(attempt, error);
         else if (mounted) await openBox(attempt, null, errorText(error));
@@ -83,7 +83,7 @@
       if (mounted) await openBox(attempt, null, null);
       return;
     }
-    const outcome = await write(attempt);
+    const outcome = await whileWriting(write(attempt));
     if ("archived" in outcome) await finish(attempt, outcome.archived);
     else if (surelyRefused(outcome.error) || !mounted)
       await refused(attempt, outcome.error);
@@ -119,33 +119,35 @@
       : null;
     const onview = view ? { onview: view } : {};
     const send = undoArchive(app, attempt, archived);
-    const undo = async () => {
-      try {
-        await send();
-      } catch (error) {
-        if (isChanged(error)) {
-          showToast({ message: t("archive.toast.undo_elsewhere"), ...onview });
+    offerUndo(
+      { story: request.story.id, inLibrary: false },
+      { message: doneText(attempt, archived), ...onview },
+      async (again) => {
+        try {
+          await send();
+        } catch (error) {
+          if (isChanged(error)) {
+            showToast({
+              message: t("archive.toast.undo_elsewhere"),
+              ...onview,
+            });
+            return;
+          }
+          again({
+            message: t("archive.toast.archive_undo_failed", {
+              name: nameOf(attempt),
+              reason: errorText(error),
+            }),
+          });
+          // Lượt hoàn tác lỗi có thể đã tới kho, nên trang đọc lại mà không chờ bấm lần nữa.
+          await request.refresh();
           return;
         }
-        showUndo([id], {
-          message: t("archive.toast.archive_undo_failed", {
-            name: nameOf(attempt),
-            reason: errorText(error),
-          }),
-          onundo: () => void undo(),
-        });
-        // Lượt hoàn tác lỗi có thể đã tới kho, nên trang đọc lại mà không chờ bấm lần nữa.
-        await request.refresh();
-        return;
-      }
-      showToast({ message: undoneText(attempt) });
-      await onundone();
-    };
-    showUndo([id], {
-      message: doneText(attempt, archived),
-      onundo: () => void undo(),
-      ...onview,
-    });
+        showToast({ message: undoneText(attempt) });
+        await onundone();
+      },
+      [id],
+    );
     await onarchived({ archived, count: attachedCount(attempt.seen), view });
   }
 

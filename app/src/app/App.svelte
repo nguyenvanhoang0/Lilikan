@@ -159,6 +159,12 @@
   } from "./doc-pane";
   import LeaveQuestion from "./LeaveQuestion.svelte";
   import Navbar from "./Navbar.svelte";
+  import {
+    draftCreated,
+    draftMoved,
+    draftPromoted,
+    pageUndoKey,
+  } from "./page-undo";
   import { placeName } from "./place-name";
   import { rememberPageScroll, type PageScroll } from "./page-scroll";
   import {
@@ -219,6 +225,7 @@
     scrollByKey,
   } from "../lib/shell/scroll-pane";
   import Toast from "../lib/shell/Toast.svelte";
+  import { clearUndo, onUndone } from "../lib/shell/structure-undo";
   import { currentToast, dismissToast, showToast } from "../lib/shell/toast";
 
   type VaultLanding = "startup" | "library";
@@ -676,6 +683,17 @@
   let shelfReturn = $state<ShelfReturn | null>(null);
   // Tăng khi Hoàn tác vừa đổi Truyện từ một trang đã rời, để trang đang hiện đọc lại (phiếu P-E02).
   let storyVersion = $state(0);
+  // Lượt làm ở Thư viện không biết trang Truyện đang hiện để đọc lại (phiếu P-F74, ca 4e).
+  onMount(() =>
+    onUndone(({ story, inLibrary }) => {
+      if (
+        inLibrary &&
+        (route.page === "story" || route.page === "volume") &&
+        route.storyId === story
+      )
+        storyVersion += 1;
+    }),
+  );
   // Luồng Lưu trữ của trang Truyện hay trang Quyển đang hiện (phiếu P-E33).
   let archiver = $state<{ archive: (request: ArchiveRequest) => void }>();
   // Tăng khi vừa lưu trữ hay hoàn tác lưu trữ, để hỏi lại nơi đang viết (phiếu P-E81).
@@ -1037,6 +1055,7 @@
     creatingDraft = true;
     draftError = null;
     const from = routeVersion;
+    const at = route;
     const moved = () =>
       routeVersion !== from || leavingTo !== null || isWindowClosing();
     let gated = false;
@@ -1049,7 +1068,14 @@
         if (!left || moved()) return;
         gated = true;
       }
-      const target = await library.createDraft(requestDraft(home), home);
+      const opId = requestDraft(home);
+      const target = await library.createDraft(opId, home);
+      // Bản thảo mới mang ID bằng mã lượt; khác đi là lõi mở lại bản trống có sẵn.
+      if (target?.doc_id === (opId as string))
+        draftCreated({
+          story: home === null ? null : (storyOf(at) as StoryId),
+          inLibrary: home === null,
+        });
       if (moved()) return;
       if (target === null) {
         showToast({ message: t("library.draft.locked") });
@@ -1174,6 +1200,7 @@
   // Luôn chặn mặc định: WebView2 mở cửa sổ mới khi nhận Ctrl+N.
   function windowKeys(event: KeyboardEvent) {
     if (captureKey(event)) return;
+    if (inShell && !isWindowClosing() && pageUndoKey(event, route)) return;
     draftKey(event);
     // Soạn thảo cuộn trong từng khung.
     if (pane && !(inStudio && inShell)) scrollByKey(event, pane);
@@ -1819,6 +1846,7 @@
       // Phiên kho mới: bỏ lượt báo, dòng nhắc và tính năng đã nhớ của kho trước (kể cả cùng đường dẫn).
       backupReport += 1;
       scopeFeatures.invalidate();
+      clearUndo();
       if (vaultFolder !== opened.vault_status.vault_folder) {
         reviewFilters.clear();
         resetWrites();
@@ -2457,7 +2485,10 @@
       moved: DraftMoved | null,
       storyCreated: boolean,
       uncertain: boolean,
-    ) => draftMoves.moveClosed(request, moved, storyCreated, uncertain)}
+    ) => {
+      if (moved) draftMoved(moved, route);
+      draftMoves.moveClosed(request, moved, storyCreated, uncertain);
+    }}
   />
 {:else if draftMoves.dialog?.kind === "chapter"}
   {@const request = draftMoves.dialog}
@@ -2465,8 +2496,10 @@
     {library}
     draft={request.draft}
     gate={draftMoves.chapterGate}
-    onclosed={(promoted: DraftPromoted | null, uncertain: boolean) =>
-      draftMoves.chapterClosed(request, promoted, uncertain)}
+    onclosed={(promoted: DraftPromoted | null, uncertain: boolean) => {
+      if (promoted) void draftPromoted(library, request.draft, promoted);
+      draftMoves.chapterClosed(request, promoted, uncertain);
+    }}
   />
 {:else if draftMoves.dialog?.kind === "ask"}
   {@const request = draftMoves.dialog}

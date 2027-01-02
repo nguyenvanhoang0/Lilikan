@@ -35,6 +35,7 @@
   import type { VolumeId } from "../../types/gen/VolumeId";
   import { firstPaint, type Settle } from "../../shell/first-paint.svelte";
   import { remembered } from "../../shell/session-memory";
+  import { offerUndo } from "../../shell/structure-undo";
   import { showToast } from "../../shell/toast";
   import type { FeatureView } from "../../shell/registry";
   import Button from "../../ui/basic/Button.svelte";
@@ -60,6 +61,7 @@
   import NewDraftButton from "./NewDraftButton.svelte";
   import CoverField from "./CoverField.svelte";
   import { coverMemory } from "./cover-memory";
+  import { newChapterPlace } from "./new-chapter";
   import StoredImage from "./StoredImage.svelte";
   import { toAppError } from "../../workspace/autosave";
   import { serialReader } from "./serial-reader";
@@ -401,28 +403,31 @@
   ) {
     const opId = newOpId();
     const adapter = library;
-    const undo = async () => {
-      let message: string;
-      let again = false;
-      try {
-        const deleted = await adapter.deleteEmptyVolume(opId, target, volumeId);
-        message = t(
-          deleted
-            ? "library.story.volume_undone"
-            : "library.story.volume_not_empty",
-        );
-        if (deleted) volumesHeading?.focus();
-      } catch {
-        message = t("library.story.volume_undo_failed");
-        again = true;
-      }
-      await refresh();
-      showToast({ message, ...(again ? { onundo: () => void undo() } : {}) });
-    };
-    showToast({
-      message: t("library.story.volume_created"),
-      onundo: () => void undo(),
-    });
+    offerUndo(
+      { story: target.story_id, inLibrary: false },
+      { message: t("library.story.volume_created") },
+      async (again) => {
+        try {
+          const deleted = await adapter.deleteEmptyVolume(
+            opId,
+            target,
+            volumeId,
+          );
+          if (deleted) volumesHeading?.focus();
+          await refresh();
+          showToast({
+            message: t(
+              deleted
+                ? "library.story.volume_undone"
+                : "library.story.volume_not_empty",
+            ),
+          });
+        } catch {
+          await refresh();
+          again({ message: t("library.story.volume_undo_failed") });
+        }
+      },
+    );
   }
 
   const changeCover = (id: StoryId, opId: OpId, cover: CoverChange) =>
@@ -435,13 +440,7 @@
     );
 
   const renameStory = (id: StoryId, opId: OpId, title: string) =>
-    reader.write(
-      id,
-      (adapter) => adapter.renameStory(opId, id, title),
-      (read, renamed) => {
-        read.story.story = renamed;
-      },
-    );
+    reader.renameStory(id, opId, title);
 
   const renameVolume = ({ volume_id }: Volume, opId: OpId, title: string) =>
     reader.renameVolume(storyId, volume_id, opId, title);
@@ -525,6 +524,7 @@
   {:else}
     {@const shown = loaded}
     {@const story = loaded.story}
+    {@const newChapter = newChapterPlace(story.volumes, loaded.chapters)}
     {#if reader.staleError !== null}
       <ErrorState error={reader.staleError} onretry={() => reader.retry()} />
     {/if}
@@ -577,11 +577,12 @@
             <a href={termsHref}>{t("library.story.terms")}</a>
           {/if}
           <Button
-            label={t("library.story.new_chapter")}
+            label={newChapter.label}
             variant="primary"
-            busy={reader.creating === null}
+            busy={reader.creating === "page"}
             disabled={readOnly}
-            onclick={() => void reader.createChapter(null)}
+            onclick={() =>
+              void reader.createChapter(newChapter.volume_id, "page")}
           />
           <NewDraftButton
             label={t("library.draft.new_here")}
@@ -607,7 +608,7 @@
             </MenuButton>
           </span>
         </div>
-        {#if reader.createError?.volumeId === null}
+        {#if reader.createError?.spot === "page"}
           <ErrorState error={reader.createError.error} />
         {/if}
       </div>
@@ -669,6 +670,20 @@
           {readOnly}
           onrename={renameChapter}
         />
+      {/if}
+      {#if story.volumes.length > 0}
+        <button
+          type="button"
+          class="add-chapter outside"
+          aria-busy={reader.creating === "outside"}
+          disabled={readOnly}
+          onclick={() => void reader.createChapter(null, "outside")}
+        >
+          {t("library.story.add_outside_chapter")}
+        </button>
+        {#if reader.createError?.spot === "outside"}
+          <ErrorState error={reader.createError.error} />
+        {/if}
       {/if}
     </section>
 
@@ -766,11 +781,15 @@
                   class="add-chapter"
                   aria-busy={reader.creating === volume.volume_id}
                   disabled={readOnly}
-                  onclick={() => void reader.createChapter(volume.volume_id)}
+                  onclick={() =>
+                    void reader.createChapter(
+                      volume.volume_id,
+                      volume.volume_id,
+                    )}
                 >
                   {t("library.story.volume_new_chapter", { number })}
                 </button>
-                {#if reader.createError?.volumeId === volume.volume_id}
+                {#if reader.createError?.spot === volume.volume_id}
                   <ErrorState error={reader.createError.error} />
                 {/if}
               </span>
@@ -861,12 +880,16 @@
                     class="add-chapter"
                     aria-busy={reader.creating === volume.volume_id}
                     disabled={readOnly}
-                    onclick={() => void reader.createChapter(volume.volume_id)}
+                    onclick={() =>
+                      void reader.createChapter(
+                        volume.volume_id,
+                        volume.volume_id,
+                      )}
                   >
                     {t("library.story.volume_new_chapter", { number })}
                   </button>
                 </div>
-                {#if reader.createError?.volumeId === volume.volume_id}
+                {#if reader.createError?.spot === volume.volume_id}
                   <ErrorState error={reader.createError.error} />
                 {/if}
                 <ChapterList
@@ -1197,6 +1220,10 @@
     line-height: var(--line-height-label);
     text-align: start;
     cursor: pointer;
+  }
+
+  .add-chapter.outside {
+    margin-block-start: var(--space-2);
   }
 
   .add-chapter[aria-busy="true"] {

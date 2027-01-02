@@ -21,7 +21,7 @@
     MoveRequest,
     Structure,
   } from "./structure";
-  import { offerUndo } from "./undo-toast";
+  import { offerMoveUndo } from "./undo-toast";
 
   interface Props {
     structure: Structure;
@@ -91,7 +91,9 @@
     { count, volume }: { count: number; volume: string },
   ): void {
     void focusBlock();
-    offerUndo(
+    // Màn mẫu: không có Truyện thật để Ctrl+Z tới.
+    offerMoveUndo(
+      null,
       outcome,
       t("structure.toast.gathered", { count, volume }),
       (result) =>

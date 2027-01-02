@@ -6,6 +6,7 @@ import { newOpId } from "../../bridge/commands";
 import { t } from "../../i18n/translate";
 import type { Settle } from "../../shell/first-paint.svelte";
 import { remembered } from "../../shell/session-memory";
+import { blockUndo, whileWriting } from "../../shell/structure-undo";
 import { showToast } from "../../shell/toast";
 import type { ChapterId } from "../../types/gen/ChapterId";
 import type { DocTarget } from "../../types/gen/DocTarget";
@@ -14,7 +15,9 @@ import type { StoryId } from "../../types/gen/StoryId";
 import type { VolumeId } from "../../types/gen/VolumeId";
 import { toAppError } from "../../workspace/autosave";
 import type { LibraryAdapter, StoryRead } from "./library-adapter";
+import { insertedText, noUndoText, placedText } from "./new-chapter";
 import { keepChapterPlaces, placeMemory } from "./place-memory";
+import { rememberRename, type RenameTarget } from "./rename-undo";
 
 interface ReaderOptions {
   library: () => LibraryAdapter;
@@ -28,6 +31,9 @@ interface ReaderOptions {
   part: (remembered: boolean) => Settle;
 }
 
+// Nút đã bấm để tạo Chương, để báo đang tạo và báo lỗi ở đúng nút đó.
+export type CreateSpot = "page" | "outside" | VolumeId;
+
 const isGone = (error: unknown): boolean =>
   toAppError(error).code === "notfound.object";
 
@@ -38,10 +44,10 @@ export class StoryReader {
   staleError = $state.raw<unknown>(null);
   // `false`: đang hiện bản của lần trước, chưa đọc lại xong.
   fresh = $state(false);
-  // Đích của lượt tạo Chương đang chạy; một lượt một lúc. `undefined` là không có lượt nào.
-  creating = $state<VolumeId | null | undefined>(undefined);
+  // Nút của lượt tạo Chương đang chạy; một lượt một lúc.
+  creating = $state<CreateSpot | null>(null);
   createError = $state.raw<{
-    volumeId: VolumeId | null;
+    spot: CreateSpot;
     error: unknown;
   } | null>(null);
 
@@ -172,22 +178,58 @@ export class StoryReader {
       this.#readBehind(id, adapter, (show) => show?.());
   }
 
+  // Đổi tên rồi nhớ tên cũ cho Ctrl+Z.
+  #rename(
+    id: StoryId,
+    target: RenameTarget,
+    opId: OpId,
+    title: string,
+  ): Promise<void> {
+    const adapter = untrack(this.#options.library);
+    const data = this.#memory(id).data;
+    const from = (data && target.find(data)?.title) ?? "";
+    const rename = async () => {
+      let to = title;
+      await this.write(
+        id,
+        async (library) => {
+          const renamed = await target.send(library, opId, title);
+          to = renamed.title;
+          return renamed;
+        },
+        (read, renamed) => {
+          const item = target.find(read);
+          if (item) item.title = renamed.title;
+        },
+      );
+      const { refresh } = this.readerOf(id);
+      rememberRename(adapter, id, target, { from, to }, refresh);
+    };
+    return whileWriting(rename());
+  }
+
+  renameStory(id: StoryId, opId: OpId, title: string): Promise<void> {
+    const target: RenameTarget = {
+      untitled: t("library.story.untitled"),
+      find: (read) => read.story.story,
+      send: (library, op, next) => library.renameStory(op, id, next),
+    };
+    return this.#rename(id, target, opId, title);
+  }
+
   renameVolume(
     id: StoryId,
     volumeId: VolumeId,
     opId: OpId,
     title: string,
   ): Promise<void> {
-    return this.write(
-      id,
-      (library) => library.renameVolume(opId, id, volumeId, title),
-      ({ story }, renamed) => {
-        const volume = story.volumes.find(
-          (item) => item.volume_id === volumeId,
-        );
-        if (volume) volume.title = renamed.title;
-      },
-    );
+    const target: RenameTarget = {
+      untitled: t("library.story.volume_untitled"),
+      find: ({ story }) =>
+        story.volumes.find(({ volume_id }) => volume_id === volumeId),
+      send: (library, op, next) => library.renameVolume(op, id, volumeId, next),
+    };
+    return this.#rename(id, target, opId, title);
   }
 
   renameChapter(
@@ -196,46 +238,55 @@ export class StoryReader {
     opId: OpId,
     title: string,
   ): Promise<void> {
-    return this.write(
-      id,
-      (library) => library.renameChapter(opId, id, chapterId, title),
-      ({ chapters }, renamed) => {
-        const chapter = chapters.find((item) => item.chapter_id === chapterId);
-        if (chapter) chapter.title = renamed.title;
-      },
-    );
+    const target: RenameTarget = {
+      untitled: t("library.chapter.untitled"),
+      find: ({ chapters }) =>
+        chapters.find(({ chapter_id }) => chapter_id === chapterId),
+      send: (library, op, next) =>
+        library.renameChapter(op, id, chapterId, next),
+    };
+    return this.#rename(id, target, opId, title);
   }
 
-  // Chương mới ở cuối Truyện (ngoài Quyển) hoặc cuối một Quyển, rồi mở Doc chính của nó trong Studio.
-  async createChapter(volumeId: VolumeId | null): Promise<void> {
+  // Chương mới ở cuối mạch ngoài Quyển (`null`) hoặc cuối một Quyển, rồi mở Doc chính của nó trong Studio. `spot` là
+  // nút đã bấm; hai nút không đứng trong một Quyển thì thông báo nói Chương đã vào đâu.
+  async createChapter(
+    volumeId: VolumeId | null,
+    spot: CreateSpot,
+  ): Promise<void> {
     const { library, openDoc } = this.#options;
-    if (this.creating !== undefined || !this.loaded) return;
-    const { story, context_id } = this.loaded.story;
-    this.creating = volumeId;
+    if (this.creating !== null || !this.loaded) return;
+    const { story, context_id, volumes } = this.loaded.story;
+    const { story_id } = story;
+    this.creating = spot;
     this.createError = null;
     if (this.#chapterOp?.volumeId !== volumeId)
       this.#chapterOp = { volumeId, opId: newOpId() };
     try {
-      const { doc_id, chapter_no, renumbered_count } =
-        await library().createChapter({
-          op_id: this.#chapterOp.opId,
-          story_id: story.story_id,
-          context_id,
-          volume_id: volumeId,
-        });
+      const created = await library().createChapter({
+        op_id: this.#chapterOp.opId,
+        story_id,
+        context_id,
+        volume_id: volumeId,
+      });
       this.#chapterOp = null;
-      openDoc({ context_id, doc_id });
-      if (chapter_no !== null && renumbered_count > 0)
-        showToast({
-          message: t("library.story.chapter_inserted", {
-            number: chapter_no,
-            count: renumbered_count,
-          }),
-        });
+      if (!created.reused)
+        blockUndo(
+          { story: story_id, inLibrary: false },
+          noUndoText(created.chapter_no),
+        );
+      openDoc({ context_id, doc_id: created.doc_id });
+      const named = volumes.length > 0 && spot !== volumeId;
+      const volume =
+        volumes.findIndex(({ volume_id }) => volume_id === volumeId) + 1;
+      const message = named
+        ? placedText(created, volume)
+        : insertedText(created);
+      if (message !== null) showToast({ message });
     } catch (error) {
-      this.createError = { volumeId, error };
+      this.createError = { spot, error };
     } finally {
-      this.creating = undefined;
+      this.creating = null;
     }
   }
 }
