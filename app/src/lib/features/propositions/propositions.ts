@@ -192,6 +192,8 @@ export interface Proposition {
   readonly status: "open" | "closed";
   readonly created_utc_ms: number;
   readonly start_scene_id: string;
+  // Chương chứa chỗ bắt đầu, khi nguồn cho biết riêng: chỗ không còn ở danh sách cảnh vẫn ghi được tên Chương.
+  readonly start_chapter?: PlacedChapter;
   readonly participants: readonly string[];
   readonly subjects: readonly string[];
   readonly note: string | null;
@@ -211,17 +213,22 @@ export interface LostTurn extends Turn {
   readonly put_away: boolean;
 }
 
+// Một Chương theo thứ tự kể.
+export interface PlacedChapter {
+  readonly no: number;
+  readonly label: string;
+}
+
 // Phần danh sách cần của một mệnh đề. Trên kho thật đọc từ `prop_list`, không cần lượt và bảng.
 export interface Summary {
   readonly turn_count: number;
+  // Lượt mất cảnh mà tác giả chưa ẩn, không nằm trong `turn_count`.
+  readonly lost_count?: number;
   // Chỗ kể có lượt, theo thứ tự kể.
   readonly places: readonly string[];
   readonly latest: string | null;
   // Các Chương có lượt, khi nguồn chỉ cho biết tới Chương: thay `places` ở câu tóm tắt và khoảng Chương.
-  readonly chapters?: readonly {
-    readonly no: number;
-    readonly label: string;
-  }[];
+  readonly chapters?: readonly PlacedChapter[];
   // Mọi người có trong mệnh đề, và riêng người nói.
   readonly people: ReadonlySet<string>;
   readonly speakers: ReadonlySet<string>;
@@ -244,22 +251,29 @@ export interface PropositionView extends Proposition {
   readonly closable: boolean;
   // Lý do cần mở lại khi chưa đọc `closing` (hàng của danh sách trên kho thật).
   readonly reopen?: readonly ReopenReason[];
+  // So với chỗ danh sách đang tính tới: câu hỏi chưa bắt đầu, hoặc chỗ đóng còn ở phía sau.
+  readonly starts_later?: boolean;
+  readonly closes_later?: ClosingPlace | null;
   readonly lost?: readonly LostTurn[];
   // Các lượt lõi còn giữ cảnh mà Timeline đang tắt: dời sang Chương khác thì mất chỗ gắn.
   readonly held_scenes?: ReadonlyMap<string, string>;
 }
 
-// «Cần mở lại» vẫn là đã đóng ở lõi, nhưng phải thấy được ở danh sách, câu lọc và đầu trang (HD-196).
-export type ShownStatus = "open" | "closed" | "reopen";
+// «Cần mở lại» vẫn là đã đóng ở lõi, nhưng phải thấy được ở danh sách, câu lọc và đầu trang (HD-196), dù danh sách đang
+// tính tới chỗ nào. Các trạng thái khác theo chỗ đang tính tới (HD-564).
+export type ShownStatus = "open" | "closed" | "reopen" | "not_started";
 
 export function statusOf({
   status,
   closing,
   reopen,
+  starts_later,
+  closes_later,
 }: PropositionView): ShownStatus {
-  return status === "closed" && (closing?.reopen ?? reopen ?? []).length > 0
-    ? "reopen"
-    : status;
+  if (status === "closed" && (closing?.reopen ?? reopen ?? []).length > 0)
+    return "reopen";
+  if (starts_later) return "not_started";
+  return closes_later ? "open" : status;
 }
 
 export interface Board {
@@ -587,7 +601,7 @@ export function groupPropositions(
 ): readonly PropositionGroup[] {
   if (group === "none") return [{ key: "", propositions }];
   if (group === "status") {
-    return (["open", "reopen", "closed"] as const)
+    return (["not_started", "open", "reopen", "closed"] as const)
       .map((status) => ({
         key: status,
         propositions: propositions.filter((item) => statusOf(item) === status),
@@ -646,7 +660,51 @@ export type CopyProfile = (
 
 // Hàm `PropositionsTab` mở ra cho nơi gọi, dùng sau một lượt Hoàn tác.
 export interface FocusReturn {
-  readonly returnFocus: (part: "closing" | "heading") => Promise<void>;
+  readonly returnFocus: (part: FocusPart) => Promise<void>;
+}
+
+// `list`: mệnh đề đang mở không còn thì về danh sách.
+export type FocusPart = "answers" | "closing" | "heading" | "list" | "lost";
+
+// Điều đã nhập ở hộp Thêm mệnh đề, giữ khi hộp đóng mà chưa tạo (HD-562).
+export interface PropositionDraft {
+  readonly question: string;
+  readonly answers: readonly {
+    readonly text: string;
+    readonly is_final: boolean;
+  }[];
+  readonly typed: string;
+  readonly scene_id?: string;
+  readonly participants: readonly string[] | null;
+  readonly subjects: readonly string[];
+  readonly note: string;
+  readonly note_open: boolean;
+  readonly template: "" | "who" | "ident" | "happen" | "free";
+  readonly filled: {
+    readonly question: string;
+    readonly answers: readonly string[];
+  };
+  // Còn đang hỏi có thay điều đã gõ bằng mẫu không.
+  readonly asking: boolean;
+}
+
+// Như trên với hộp Thêm lượt. `answer` là giá trị của ô chọn, có dấu «Không phải».
+export interface TurnDraft {
+  readonly kind: "witness" | "say" | "pretend";
+  readonly scene_id?: string;
+  readonly from: readonly string[];
+  readonly to: readonly string[];
+  readonly reactions: Readonly<Record<string, Reaction>>;
+  readonly answer: string;
+  readonly implies_open: boolean;
+  readonly implied_id: string;
+  readonly implied_answer: string;
+}
+
+// Nháp của một mệnh đề: hộp Thêm lượt, và chỗ đã chọn ở hộp Chọn lại chỗ theo lượt.
+export interface DetailDrafts {
+  turn?: TurnDraft;
+  readonly places: Record<string, string | undefined>;
 }
 
 // Câu lọc, cách xếp và cách nhóm được nhớ theo Truyện (HD-202).

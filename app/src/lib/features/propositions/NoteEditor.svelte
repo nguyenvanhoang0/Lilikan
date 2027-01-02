@@ -4,6 +4,7 @@
   import { tick } from "svelte";
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
+  import { isComposing } from "../../ui/overlay/keyboard";
   import { message } from "../../workspace/idea-writes";
   import { askAboutForm, retyped } from "../../workspace/pending-form.svelte";
 
@@ -46,6 +47,13 @@
     root?.querySelector<HTMLElement>("[data-edit-note] button")?.focus();
   }
 
+  // Ô trống thì Esc đóng ô; còn chữ thì ở lại, và không để Esc đưa con trỏ lên tab (HD-567).
+  function onkeydown(event: KeyboardEvent): void {
+    if (event.key !== "Escape" || isComposing(event)) return;
+    event.preventDefault();
+    if (text.trim() === "" && !saving) void stop();
+  }
+
   async function save(): Promise<void> {
     if (saving || !onsave) return;
     if (!retyped(text, initial)) return stop();
@@ -66,7 +74,8 @@
 <div class="box" data-note bind:this={root}>
   {#if editing}
     <label for={id}>{t("propositions.add.note")}</label>
-    <textarea {id} rows="3" readonly={saving} bind:value={text}></textarea>
+    <textarea {id} rows="3" readonly={saving} bind:value={text} {onkeydown}
+    ></textarea>
     {#if failure}<p class="failure" role="alert">{failure}</p>{/if}
     <div class="line">
       <Button

@@ -48,7 +48,12 @@
 {/snippet}
 
 {#if lost.length > 0}
-  <section class:quiet={shown.length === 0} aria-labelledby={id} data-lost>
+  <section
+    class:quiet={shown.length === 0}
+    tabindex="-1"
+    aria-labelledby={id}
+    data-lost
+  >
     <h2 {id}>
       {shown.length > 0
         ? t("propositions.lost.title", { count: shown.length })
@@ -83,6 +88,11 @@
     padding: var(--space-3);
     border: var(--border-width) solid var(--color-warm);
     border-radius: var(--radius-control);
+  }
+
+  section:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--border-width);
   }
 
   section.quiet {

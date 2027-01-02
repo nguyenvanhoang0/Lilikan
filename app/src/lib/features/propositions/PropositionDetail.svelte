@@ -16,7 +16,7 @@
   import LostTurns from "./LostTurns.svelte";
   import NoteEditor from "./NoteEditor.svelte";
   import PlaceDialog from "./PlaceDialog.svelte";
-  import { answerText, personName, placeLabel } from "./labels";
+  import { answerText, personName, placeLabel, startText } from "./labels";
   import {
     columnsOf,
     historyOf,
@@ -28,9 +28,11 @@
     type ClosingOptions,
     type ClosingPlace,
     type ClosingSuggestion,
+    type DetailDrafts,
     type LiveActions,
     type PropositionView,
     type Turn,
+    type TurnDraft,
     type TurnFields,
   } from "./propositions";
   import TurnDialog from "./TurnDialog.svelte";
@@ -54,6 +56,8 @@
     onclose: (place: ClosingPlace, kind: ClosingKind) => void;
     onreopen: () => void;
     onkeepclosed: () => void;
+    // Nháp các hộp của mệnh đề này. Nơi gọi giữ, vì trang này mất khi về danh sách.
+    drafts: DetailDrafts;
     actions?: LiveActions;
   }
 
@@ -71,6 +75,7 @@
     onclose,
     onreopen,
     onkeepclosed,
+    drafts,
     actions,
   }: Props = $props();
 
@@ -172,6 +177,7 @@
   async function addTurn(fields: TurnFields): Promise<void> {
     const id = await onaddturn(fields);
     dialogOpen = false;
+    drafts.turn = undefined;
     // Xem ngay cột vừa thêm.
     picked = id;
   }
@@ -192,6 +198,7 @@
     const turnId = placing.turn_id;
     await actions.moveTurn(id, turnId, sceneId);
     placeOpen = false;
+    drafts.places[turnId] = undefined;
     picked = turnId;
   }
 
@@ -207,6 +214,35 @@
     root?.querySelector<HTMLElement>("[data-new-answer]")?.focus();
   }
 
+  async function stopAnswer(): Promise<void> {
+    adding = false;
+    typed = "";
+    answerFailure = "";
+    await tick();
+    const button = root?.querySelector<HTMLElement>("[data-add-answer] button");
+    if (button) button.focus();
+    else focusAnswers();
+  }
+
+  // Ô và nút của đáp án vừa lưu đã mất: về hàng đáp án, trừ khi tác giả đã sang chỗ khác.
+  function focusAnswers(): void {
+    const doc = root?.ownerDocument;
+    if (doc?.activeElement === doc?.body)
+      root?.querySelector<HTMLElement>("[data-answer-row]")?.focus();
+  }
+
+  function onAnswerKeydown(event: KeyboardEvent): void {
+    if (isComposing(event)) return;
+    if (event.key === "Enter") {
+      event.preventDefault();
+      void addAnswer();
+    } else if (event.key === "Escape") {
+      // Chặn cả khi còn chữ, để Esc không đưa con trỏ lên tab (HD-567).
+      event.preventDefault();
+      if (typed.trim() === "" && !sendingAnswer) void stopAnswer();
+    }
+  }
+
   async function addAnswer(): Promise<void> {
     const text = typed.trim();
     if (text === "" || sendingAnswer || !actions) return;
@@ -216,6 +252,8 @@
       await actions.addAnswer(id, text);
       typed = "";
       adding = false;
+      await tick();
+      focusAnswers();
     } catch (cause) {
       answerFailure = message(cause);
     } finally {
@@ -236,9 +274,7 @@
     <div class="heading">
       <h1 tabindex="-1">{proposition.question}</h1>
       <p>
-        {t("propositions.row.start", {
-          place: place(proposition.start_scene_id),
-        })}
+        {startText(board, proposition, byChapter)}
         {#if proposition.subjects.length > 0}
           · {t("propositions.subjects", {
             names: proposition.subjects
@@ -338,7 +374,12 @@
       </span>
     {/if}
   </div>
-  <ul class="answers" aria-label={t("propositions.answers.label")}>
+  <ul
+    class="answers"
+    tabindex="-1"
+    data-answer-row
+    aria-label={t("propositions.answers.label")}
+  >
     {#each proposition.answers as answer (answer.answer_id)}
       <li data-answer={answer.answer_id}>
         {answer.text}
@@ -371,11 +412,7 @@
           aria-label={t("propositions.add.answer")}
           readonly={sendingAnswer}
           bind:value={typed}
-          onkeydown={(event) => {
-            if (event.key !== "Enter" || isComposing(event)) return;
-            event.preventDefault();
-            void addAnswer();
-          }}
+          onkeydown={onAnswerKeydown}
         />
         <Button
           label={t("propositions.answers.add_save")}
@@ -387,21 +424,19 @@
         <Button
           label={t("propositions.answers.add_cancel")}
           disabled={sendingAnswer}
-          onclick={() => {
-            adding = false;
-            typed = "";
-            answerFailure = "";
-          }}
+          onclick={() => void stopAnswer()}
         />
         {#if answerFailure}
           <p class="failure" role="alert">{answerFailure}</p>
         {/if}
       {:else}
-        <Button
-          label={t("propositions.answers.add")}
-          disabled={!writable}
-          onclick={() => void startAnswer()}
-        />
+        <span data-add-answer>
+          <Button
+            label={t("propositions.answers.add")}
+            disabled={!writable}
+            onclick={() => void startAnswer()}
+          />
+        </span>
       {/if}
     </div>
   {/if}
@@ -489,6 +524,8 @@
       {board}
       {proposition}
       {byChapter}
+      kept={drafts.turn}
+      onkeep={(draft: TurnDraft | undefined) => (drafts.turn = draft)}
       onsave={addTurn}
       oncopyprofile={actions?.copyProfile}
     />
@@ -496,6 +533,7 @@
 {/if}
 
 {#if placing && placeKey > 0}
+  {@const turnId = placing.turn_id}
   {#key placeKey}
     <PlaceDialog
       bind:open={placeOpen}
@@ -503,6 +541,9 @@
       {proposition}
       turn={placing}
       {byChapter}
+      kept={drafts.places[turnId]}
+      onkeep={(sceneId: string | undefined) =>
+        (drafts.places[turnId] = sceneId)}
       onsave={savePlace}
     />
   {/key}
@@ -510,6 +551,7 @@
 
 <style>
   article {
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
@@ -546,6 +588,7 @@
   }
 
   h1:focus-visible,
+  .answers:focus-visible,
   button:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: var(--border-width);
@@ -715,11 +758,31 @@
     min-inline-size: 0;
   }
 
-  @media (width < 1280px) {
+  /* Theo bề rộng của trang mệnh đề, không theo cửa sổ: mở cột công cụ cạnh bảng cũng làm trang hẹp lại (HD-560). */
+  @container (width < 1040px) {
     .columns {
       grid-template-columns:
         minmax(0, 1fr)
         minmax(0, calc(var(--space-7) * 6));
+    }
+  }
+
+  /* Khung Lượt xuống dưới bảng, cao theo nội dung. */
+  @container (width < 900px) {
+    .columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .side {
+      min-block-size: 0;
+    }
+
+    .fill {
+      position: static;
+    }
+
+    .history {
+      max-block-size: none;
     }
   }
 </style>

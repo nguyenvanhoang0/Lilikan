@@ -35,6 +35,7 @@ export function rememberedView(
           "open",
           "closed",
           "reopen",
+          "not_started",
         ]) ?? "all",
       person: typeof saved.person === "string" ? saved.person : "",
       role:

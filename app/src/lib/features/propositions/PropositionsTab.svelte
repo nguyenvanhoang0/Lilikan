@@ -18,10 +18,13 @@
     type ClosingOptions,
     type ClosingPlace,
     type ClosingSuggestion,
+    type DetailDrafts,
     type Filters,
+    type FocusPart,
     type GroupKey,
     type ListView,
     type LiveActions,
+    type PropositionDraft,
     type PropositionFields,
     type SortKey,
     type TurnFields,
@@ -114,6 +117,13 @@
   // Mỗi lần mở là một hộp mới; hộp nằm lại sau khi đóng vì nó trả focus ở sự kiện `close`.
   let dialogKey = $state(0);
   let dialogOpen = $state(false);
+  // Hộp đóng mà chưa tạo xong thì điều đã nhập ở lại đây tới khi rời tab (HD-562). Chỉ đọc lúc mở hộp.
+  const drafts: {
+    question: PropositionDraft | null;
+    readonly details: Record<string, DetailDrafts>;
+  } = { question: null, details: {} };
+  const draftsOf = (id: string): DetailDrafts =>
+    (drafts.details[id] ??= { places: {} });
 
   $effect(() => {
     const id = openId;
@@ -138,18 +148,24 @@
     if (restored) untrack(() => onview?.(now));
   });
 
-  // Nút vừa bấm mất theo lượt Hoàn tác: đưa focus về khung Điểm kết thúc, không có thì tiêu đề trang.
-  export async function returnFocus(
-    part: "closing" | "heading",
-  ): Promise<void> {
+  const FOCUS_PARTS: Partial<Record<FocusPart, string>> = {
+    answers: "[data-answer-row]",
+    closing: "[data-closing]",
+    lost: "[data-lost]",
+  };
+
+  // Nút vừa bấm đã mất: đưa focus về phần của việc đó, không có thì tiêu đề trang.
+  export async function returnFocus(part: FocusPart): Promise<void> {
     await tick();
+    if (part === "list" && openId !== null && !opened) {
+      leave();
+      await tick();
+    }
     const doc = root?.ownerDocument;
     if (!doc || (doc.activeElement && doc.activeElement !== doc.body)) return;
-    const closing =
-      part === "closing"
-        ? root?.querySelector<HTMLElement>("[data-closing]")
-        : null;
-    if (closing) closing.focus({ preventScroll: true });
+    const selector = FOCUS_PARTS[part];
+    const target = selector && root?.querySelector<HTMLElement>(selector);
+    if (target) target.focus({ preventScroll: true });
     else focusHeading();
   }
 
@@ -190,11 +206,15 @@
     root?.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
   }
 
-  async function close(): Promise<void> {
-    const target = returnTo;
+  function leave(): void {
     openId = null;
     markedTurn = null;
     returnTo = null;
+  }
+
+  async function close(): Promise<void> {
+    const target = returnTo;
+    leave();
     await tick();
     const opener =
       target &&
@@ -279,6 +299,7 @@
             onclose(opened.proposition_id, place, kind)}
           onreopen={() => onreopen(opened.proposition_id)}
           onkeepclosed={() => onkeepclosed(opened.proposition_id)}
+          drafts={draftsOf(opened.proposition_id)}
           {actions}
         />
       {/key}
@@ -343,8 +364,13 @@
       {board}
       {byChapter}
       {currentSceneId}
-      oncreate={async (fields: PropositionFields) =>
-        openFromDialog(await oncreate(fields))}
+      draft={drafts.question}
+      onkeep={(draft: PropositionDraft | null) => (drafts.question = draft)}
+      oncreate={async (fields: PropositionFields) => {
+        const id = await oncreate(fields);
+        drafts.question = null;
+        await openFromDialog(id);
+      }}
       onopenexisting={(id: string) => void openFromDialog(id)}
       oncopyprofile={actions?.copyProfile}
     />

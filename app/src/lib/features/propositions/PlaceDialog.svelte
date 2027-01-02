@@ -21,6 +21,9 @@
     proposition: PropositionView;
     turn: Turn;
     byChapter: boolean;
+    // Chỗ đã chọn ở lần mở trước mà chưa lưu.
+    kept: string | undefined;
+    onkeep: (sceneId: string | undefined) => void;
     onsave: (sceneId: string) => Promise<void>;
   }
 
@@ -30,6 +33,8 @@
     proposition,
     turn,
     byChapter,
+    kept,
+    onkeep,
     onsave,
   }: Props = $props();
 
@@ -45,8 +50,11 @@
         )
       : at,
   );
+  const preset = untrack(() =>
+    placeOption(board.scenes, first?.scene_id ?? "", places),
+  );
   let sceneId = $state(
-    untrack(() => placeOption(board.scenes, first?.scene_id ?? "", places)),
+    untrack(() => places.find(({ value }) => value === kept)?.value ?? preset),
   );
   let saving = $state(false);
   let failure = $state("");
@@ -67,6 +75,10 @@
     heldScene !== undefined && chapterOf(sceneId) !== chapterOf(turn.scene_id),
   );
   const ready = $derived(sceneId !== "" && !early && sceneId !== turn.scene_id);
+
+  $effect(() => {
+    if (open) onkeep(sceneId === preset ? undefined : sceneId);
+  });
 
   async function submit(): Promise<void> {
     if (!ready || saving) return;

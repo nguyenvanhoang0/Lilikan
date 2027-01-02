@@ -1423,3 +1423,466 @@ test("writing one question does not read the closing of every other one again", 
     /Ai một\?/,
   );
 });
+
+// ---------- lượt hai (phiếu P-U14) ----------
+
+// Mỗi câu hỏi bắt đầu ở Chương 1, có một lượt ở mỗi Chương trong `chapters` (đánh số từ 0).
+async function seedAt(page, chapters, question = "Ai?") {
+  const all = await narrative(page);
+  const places = chapters.map((at) => ({ chapter_id: all[at].chapter_id }));
+  return { ...(await seed(page, places, { question })), all };
+}
+const closeAt = (page, proposition_id, chapter_id, kind = "left_open") =>
+  prepare(
+    page,
+    (app, op_id, { context, proposition_id, chapter_id, kind }) =>
+      app.propClose({
+        op_id: op_id(),
+        context_id: context,
+        proposition_id,
+        at: { chapter_id, scene_id: null },
+        kind,
+        options: { count_reader: true, count_lucky: true },
+      }),
+    { proposition_id, chapter_id, kind },
+  );
+const archiveChapter = (page, id) =>
+  prepare(
+    page,
+    (app, op_id, { id }) =>
+      app.vaultArchive({ op_id: op_id(), object_id: id, undo_of_op_id: null }),
+    { id },
+  );
+// Câu hỏi bắt đầu ở «Nền»: không có gì đứng ở cả Chương, nên danh sách cảnh không có dòng «cả Chương».
+const BEFORE_STORY = { before_story: true, chapter_id: null };
+const row = (page, question) => rows(page).filter({ hasText: question });
+const heading = (page) => view(page).getByRole("heading", { level: 1 });
+const ideas = (page) => page.locator('[data-tool-button="idea-panel"]');
+
+// Các khoảng ngang của bảng: cột tên, cột đang xem, cột «Tại …», và phần khung còn nhìn thấy.
+const spans = (page) =>
+  view(page)
+    .locator("[data-answer-board]")
+    .evaluate((frame) => {
+      const of = (node) => {
+        const { left, right } = node.getBoundingClientRect();
+        return { left, right };
+      };
+      const left = frame.getBoundingClientRect().left + frame.clientLeft;
+      return {
+        frame: { left, right: left + frame.clientWidth },
+        name: of(frame.querySelector("thead .name")),
+        turn: of(frame.querySelector(".turn.current")),
+        now: of(frame.querySelector("thead .now")),
+      };
+    });
+
+for (const width of [1440, 1100])
+  for (const side of ["closed", "open"])
+    test(`a ${width} px window with the side column ${side} shows the name, a turn and the answer now`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await openChapter(page, "?chapters=14");
+      await seedAt(page, [0, 0, 1, 2, 3, 4, 5, 6]);
+      await openTab(page);
+      await open(page);
+      await expect(columns(page)).toHaveCount(7);
+      if (side === "open") {
+        await ideas(page).click();
+        await expect(ideas(page)).toHaveAttribute("aria-pressed", "true");
+      }
+      const readable = async () => {
+        const { frame, name, turn, now } = await spans(page);
+        return (
+          name.left >= frame.left - 1 &&
+          turn.left >= name.right - 1 &&
+          turn.right <= now.left + 1 &&
+          now.right <= frame.right + 1
+        );
+      };
+      await expect.poll(readable).toBe(true);
+      // Cột đầu cũng đọc được trọn: không bị cột «Tại …» che.
+      await columns(page).first().focus();
+      await columns(page).first().press("Enter");
+      await expect(columns(page).first()).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      await expect
+        .poll(async () => {
+          const { frame, name, turn, now } = await spans(page);
+          const covered = now.left < turn.right && now.right > turn.left;
+          return (
+            turn.left >= name.right - 1 &&
+            turn.right <= frame.right + 1 &&
+            !covered
+          );
+        })
+        .toBe(true);
+      const pane = page.locator("[data-scroll-pane]").first();
+      if (await pane.count())
+        expect(
+          await pane.evaluate((node) => node.scrollWidth - node.clientWidth),
+        ).toBe(0);
+    });
+
+test("a narrow frame puts the turns under the board", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openChapter(page, "?chapters=14");
+  await seedAt(page, [0, 0, 1, 2]);
+  await openTab(page);
+  await open(page);
+  const board = view(page).locator("[data-answer-board]");
+  const turns = view(page).locator("[data-turns]");
+  const below = async () => {
+    const [top, bottom] = [
+      await board.boundingBox(),
+      await turns.boundingBox(),
+    ];
+    return bottom.y >= top.y + top.height;
+  };
+  expect(await below()).toBe(false);
+  await ideas(page).click();
+  await expect.poll(below).toBe(true);
+  // Mở lịch sử khi khung Lượt ở dưới: phần lịch sử phải nhìn thấy được.
+  await board.locator("[data-person] td").last().click();
+  await expect(view(page).locator("[data-history] h2")).toBeInViewport();
+});
+
+test("closing the new question box keeps what was typed until it is made", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await openTab(page);
+  await fill(page, "Ai giấu thư?", ["Dì Tư", "Lan"], ["Dì Tư"]);
+  await dialog(page).locator("[data-answer-input]").fill("Ông S");
+  await button(dialog(page), "Ghi chú").click();
+  await page.keyboard.type("Nhớ cho mưa");
+  const add = button(view(page), "Thêm mệnh đề");
+  const expectKept = async () => {
+    await expect(
+      dialog(page).getByRole("textbox", { name: "Câu hỏi" }),
+    ).toHaveValue("Ai giấu thư?");
+    await expect(dialog(page).locator("[data-answers] li")).toHaveText([
+      /Dì Tư/,
+      /Lan/,
+      /Chưa rõ/,
+    ]);
+    await expect(
+      dialog(page).getByRole("checkbox", { name: /Dì Tư/ }),
+    ).toBeChecked();
+    await expect(dialog(page).locator("[data-answer-input]")).toHaveValue(
+      "Ông S",
+    );
+    await expect(dialog(page).locator("textarea")).toHaveValue("Nhớ cho mưa");
+  };
+  await page.keyboard.press("Escape");
+  await expect(dialog(page)).toHaveCount(0);
+  await add.click();
+  await expectKept();
+  await button(dialog(page), "Đóng").click();
+  await expect(dialog(page)).toHaveCount(0);
+  await add.click();
+  await expectKept();
+  await submit(page);
+  await expect(heading(page)).toHaveText("Ai giấu thư?");
+  // Tạo xong thì lần sau là hộp trống.
+  await button(view(page), "Danh sách mệnh đề").click();
+  await add.click();
+  await expect(
+    dialog(page).getByRole("textbox", { name: "Câu hỏi" }),
+  ).toHaveValue("");
+  await expect(dialog(page).locator("[data-answers] li")).toHaveCount(1);
+});
+
+test("each question keeps its own unfinished turn", async ({ page }) => {
+  await openChapter(page);
+  await seedAt(page, [0], "Ai một?");
+  await seedAt(page, [0], "Ai hai?");
+  await openTab(page);
+  const openTurn = async (question) => {
+    await open(page, question);
+    await button(view(page), "Thêm lượt").click();
+  };
+  const speaker = dialog(page).getByRole("button", { name: /^Người nói/ });
+  const kind = (name) => dialog(page).getByRole("radio", { name, exact: true });
+  const back = () => button(view(page), "Danh sách mệnh đề").click();
+  await openTurn("Ai một?");
+  await kind("Giả vờ").click();
+  await dialog(page)
+    .getByRole("button", { name: /^Người giả vờ/ })
+    .click();
+  await page
+    .locator(".floating:popover-open [data-picker-option]")
+    .first()
+    .click();
+  await page.keyboard.press("Escape");
+  const pretender = dialog(page).getByRole("button", {
+    name: /^Người giả vờ/,
+  });
+  await expect(pretender).toContainText(/: \S/);
+  const chosen = await pretender.textContent();
+  await expect(dialog(page)).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(dialog(page)).toHaveCount(0);
+  await back();
+  await openTurn("Ai hai?");
+  await expect(kind("Giả vờ")).not.toBeChecked();
+  await expect(speaker).not.toContainText(chosen.split(": ")[1].trim());
+  await page.keyboard.press("Escape");
+  await back();
+  await openTurn("Ai một?");
+  await expect(kind("Giả vờ")).toBeChecked();
+  await expect(pretender).toHaveText(chosen);
+});
+
+test("the box that gives a turn its place back keeps the place picked", async ({
+  page,
+}) => {
+  await openChapter(page, "?chapters=4");
+  const { all } = await seedAt(page, [0, 2]);
+  await archiveChapter(page, all[2].chapter_id);
+  await openTab(page);
+  await open(page);
+  const again = button(view(page).locator("[data-lost]"), "Gắn lại…");
+  const place = combo(dialog(page), "Cảnh");
+  await again.click();
+  await pick(page, dialog(page), "Cảnh", /^Chương 3/);
+  await page.keyboard.press("Escape");
+  await expect(dialog(page)).toHaveCount(0);
+  await again.click();
+  await expect(place).toHaveText(/Chương 3/);
+  await button(dialog(page), "Lưu chỗ").click();
+  await expect(columns(page)).toHaveCount(1);
+});
+
+test("a question whose start chapter is archived says so", async ({ page }) => {
+  await openChapter(page, "?chapters=4");
+  const { all } = await seedAt(page, [2]);
+  await archiveChapter(page, all[2].chapter_id);
+  await openTab(page);
+  await expect(rows(page)).toContainText("Chương bắt đầu đang ở Lưu trữ");
+  await expect(rows(page)).not.toContainText("Ngụ ý từ");
+  await open(page);
+  await expect(view(page).locator("header").first()).toContainText(
+    "Chương bắt đầu đang ở Lưu trữ",
+  );
+  await expect(view(page)).not.toContainText("Ngụ ý từ");
+});
+
+test("a whole chapter split after closing is still named", async ({ page }) => {
+  await openChapter(page, "?chapters=3");
+  const before = await narrative(page);
+  const chapter = before.find(({ title }) => title === "Cầu Bến Gió");
+  const { proposition_id } = await seed(page, [BEFORE_STORY]);
+  await closeAt(page, proposition_id, chapter.chapter_id);
+  await splitChapter(page);
+  await openTab(page);
+  await open(page);
+  await expect(view(page).locator("[data-closed]")).toHaveText(
+    `Đã đóng ở Cả Chương ${chapter.number} · Bỏ ngỏ`,
+  );
+});
+
+test("a question closed while the timeline is off names its chapter once it is back", async ({
+  page,
+}) => {
+  await openChapter(page, "?chapters=3");
+  const split = await splitChapter(page);
+  await seed(page, [BEFORE_STORY]);
+  const { hash } = new URL(leftAt.get(page));
+  await page.goto(`/?chapters=3&timeline=hidden${hash}`);
+  await expect(page.locator(".ProseMirror").first()).toBeVisible();
+  await openTab(page);
+  await open(page);
+  const closing = view(page).locator("[data-closing]");
+  const name = `Chương ${split.number}`;
+  await pick(page, closing, "Đóng ở hết Chương", name);
+  await button(closing, "Đóng · Bỏ ngỏ").click();
+  await expect(closing.locator("[data-closed]")).toHaveText(
+    `Đã đóng ở ${name} · Bỏ ngỏ`,
+  );
+  await page.goto(`/?chapters=3${hash}`);
+  await expect(page.locator(".ProseMirror").first()).toBeVisible();
+  await openTab(page);
+  await open(page);
+  await expect(closing.locator("[data-closed]")).toHaveText(
+    `Đã đóng ở Cả ${name} · Bỏ ngỏ`,
+  );
+});
+
+test("the status is the one at the place being counted to", async ({
+  page,
+}) => {
+  await openChapter(page, "?chapters=14");
+  const closed = await seedAt(page, [0], "Ai đóng?");
+  await seedAt(page, [5], "Ai muộn?");
+  await seedAt(page, [0], "Ai mở?");
+  await closeAt(page, closed.proposition_id, closed.all[3].chapter_id);
+  await openTab(page);
+  const badge = (question) => row(page, question).locator("[data-badge]");
+  const status = (option) => pick(page, view(page), "Trạng thái", option);
+  const shown = () => rows(page).locator(".question").allTextContents();
+  // Đang viết Chương 1.
+  await expect(badge("Ai đóng?")).toHaveText("Đang mở · đóng ở Chương 4");
+  await expect(badge("Ai muộn?")).toHaveText("Chưa bắt đầu");
+  await expect(badge("Ai mở?")).toHaveText("Đang mở");
+  await status("đang mở");
+  await expect.poll(shown).toEqual(["Ai mở?", "Ai đóng?"]);
+  await status("chưa bắt đầu");
+  await expect.poll(shown).toEqual(["Ai muộn?"]);
+  await status("đã đóng");
+  await expect(rows(page)).toHaveCount(0);
+  await status("mọi mệnh đề");
+  await view(page).getByRole("radio", { name: "Trạng thái" }).click();
+  await expect(view(page).locator("[data-group]")).toHaveCount(2);
+  await expect(view(page).locator('[data-group="not_started"]')).toContainText(
+    "Ai muộn?",
+  );
+  // Tới đúng Chương đóng thì đã đóng.
+  await pick(page, view(page), "Tính tới", /Chương 4$/);
+  await expect(badge("Ai đóng?")).toHaveText("Đã đóng");
+  await pick(page, view(page), "Tính tới", "cuối truyện");
+  await expect(badge("Ai đóng?")).toHaveText("Đã đóng");
+  await expect(badge("Ai muộn?")).toHaveText("Đang mở");
+});
+
+test("the list says how many turns lost their place", async ({ page }) => {
+  await openChapter(page, "?chapters=4");
+  const { all } = await seedAt(page, [0, 2], "Ai một?");
+  await seedAt(page, [0, 0, 2], "Ai hai?");
+  await archiveChapter(page, all[2].chapter_id);
+  await openTab(page);
+  await expect(row(page, "Ai một?").locator(".track")).toHaveText(
+    /^\s*1 lượt mất cảnh\s*$/,
+  );
+  await expect(row(page, "Ai hai?").locator(".track")).toHaveText(
+    /1 lượt · Chương \d+\s*1 lượt mất cảnh/,
+  );
+});
+
+test("after each action from the keyboard the focus has a place", async ({
+  page,
+}) => {
+  await openChapter(page, "?chapters=4");
+  const { all } = await seedAt(page, [0, 2]);
+  await archiveChapter(page, all[2].chapter_id);
+  await openTab(page);
+  await open(page);
+  await expect(heading(page)).toBeFocused();
+  const press = async (target) => {
+    await target.focus();
+    await page.keyboard.press("Enter");
+  };
+  const closing = view(page).locator("[data-closing]");
+  await press(button(closing, "Đóng · Bỏ ngỏ"));
+  await expect(closing.locator("[data-closed]")).toBeVisible();
+  await expect(closing).toBeFocused();
+  await press(button(closing, "Mở lại"));
+  await expect(closing.locator("[data-closed]")).toHaveCount(0);
+  await expect(closing).toBeFocused();
+
+  const answers = view(page).getByRole("list", { name: "Các đáp án" });
+  await press(button(view(page), "Bỏ đáp án Dũng"));
+  await expect(view(page).locator("[data-answer]")).toHaveCount(1);
+  await expect(answers).toBeFocused();
+
+  const band = view(page).locator("[data-lost]");
+  await press(button(band, "Ẩn"));
+  await expect(band).toContainText("đang ẩn");
+  await expect(band).toBeFocused();
+});
+
+test("a saved answer leaves the focus on the answers", async ({ page }) => {
+  await openChapter(page);
+  await openTab(page);
+  await create(page, "Ai gọi cửa?", ["Lan"]);
+  await button(view(page), "Bỏ đáp án Lan").click();
+  await button(view(page), "Thêm đáp án…").click();
+  await page.keyboard.type("Ông Sáu");
+  await page.keyboard.press("Enter");
+  await expect(view(page).locator("[data-answer]")).toHaveText(/Ông Sáu/);
+  await expect(
+    view(page).getByRole("list", { name: "Các đáp án" }),
+  ).toBeFocused();
+});
+
+test("trying a failed read again, and undoing a new question, lead to the list", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await addFaults(page, [{ command: "propList", code: "db.busy" }]);
+  await button(strip(page), "Tab mới").click();
+  await page.getByRole("menuitem", { name: "Mệnh đề", exact: true }).click();
+  const retry = button(page.locator("[data-read-failed]"), "Thử lại");
+  await retry.focus();
+  await page.keyboard.press("Enter");
+  const title = view(page).getByRole("heading", {
+    name: "Mệnh đề",
+    exact: true,
+  });
+  await expect(title).toBeFocused();
+  await create(page, "Ai nhớ?", ["Lan"]);
+  await button(toast(page), "Hoàn tác").focus();
+  await page.keyboard.press("Enter");
+  await expect(title).toBeFocused();
+  await expect(rows(page)).toHaveCount(0);
+});
+
+test("undoing a new question leaves another one open", async ({ page }) => {
+  await openChapter(page);
+  await seedAt(page, [0], "Ai một?");
+  await openTab(page);
+  await create(page, "Ai hai?", ["Lan"]);
+  await button(view(page), "Danh sách mệnh đề").click();
+  await open(page, "Ai một?");
+  await expect(heading(page)).toHaveText("Ai một?");
+  await undo(page);
+  await expect(toast(page)).toContainText("Đã hoàn tác");
+  await expect(heading(page)).toHaveText("Ai một?");
+});
+
+test("Escape closes an empty note or answer, and stays while there are words", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await openTab(page);
+  await create(page, "Ai gọi cửa?", ["Lan"]);
+  await button(view(page), "Bỏ đáp án Lan").click();
+  await expect(view(page).locator("[data-no-answer]")).toBeVisible();
+  for (const name of ["Thêm ghi chú", "Thêm đáp án…"]) {
+    await button(view(page), name).click();
+    const field = view(page).locator("textarea, [data-new-answer]");
+    await expect(field).toBeFocused();
+    await page.keyboard.type("Gió");
+    await page.keyboard.press("Escape");
+    await expect(field).toBeFocused();
+    await page.keyboard.type(" bấc");
+    await expect(field).toHaveValue("Gió bấc");
+    await field.fill("");
+    await page.keyboard.press("Escape");
+    await expect(field).toHaveCount(0);
+    await expect(button(view(page), name)).toBeFocused();
+  }
+});
+
+test("the question about a shared profile counts its skills too", async ({
+  page,
+}) => {
+  await openChapter(page);
+  const shared = await shareProfile(page, 2);
+  await page.evaluate((id) => {
+    const state = JSON.parse(sessionStorage.getItem("lilikan.sample"));
+    state.wikiUses.skill_nodes = { [id]: 3 };
+    sessionStorage.setItem("lilikan.sample", JSON.stringify(state));
+  }, shared);
+  await openTab(page);
+  await fill(page, "Ai lái đò?", ["Lan"]);
+  const people = dialog(page).locator("[data-shared-profiles]").first();
+  await people.locator("summary").click();
+  await button(people, "Sao chép để chỉnh riêng").click();
+  await expect(people.locator("[data-take-over]")).toContainText(
+    "5 chỗ trong Truyện này đang nối với Ông Sáu chung",
+  );
+});

@@ -81,6 +81,8 @@ pub struct PropListItem {
     pub speakers: Vec<PropSubject>,
     /// Số lượt.
     pub turn_count: usize,
+    /// Số lượt mất cảnh mà tác giả chưa ẩn, không nằm trong `turn_count`.
+    pub lost_turn_count: usize,
     /// Các Chương có lượt, theo thứ tự kể.
     pub chapter_ids: Vec<ChapterId>,
     /// Lượt gần nhất.
@@ -152,6 +154,7 @@ fn list_item(s: prop::PropositionSummary) -> Result<PropListItem, AppError> {
         people: s.people.into_iter().map(Into::into).collect(),
         speakers: s.speakers.into_iter().map(Into::into).collect(),
         turn_count: s.turn_count,
+        lost_turn_count: s.lost_turn_count,
         chapter_ids: s.chapters,
         latest_turn: s.latest.map(|t| PropLatestTurn {
             turn_id: t.id,

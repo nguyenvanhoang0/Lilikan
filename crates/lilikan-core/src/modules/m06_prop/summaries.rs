@@ -33,6 +33,8 @@ pub struct PropositionSummary {
     /// Riêng người nói, giả vờ hay để lộ.
     pub speakers: Vec<TurnSubject>,
     pub turn_count: usize,
+    /// Số lượt mất cảnh mà tác giả chưa ẩn, kể cả lượt đang tắt: bằng số nổi ở dải của trang mệnh đề.
+    pub lost_turn_count: usize,
     /// Các Chương có lượt, theo thứ tự kể, mỗi Chương một lần.
     pub chapters: Vec<ChapterId>,
     pub latest: Option<LatestTurn>,
@@ -105,6 +107,7 @@ pub fn list_summaries<'a>(
             people: told.people.into_iter().collect(),
             speakers: told.speakers.into_iter().collect(),
             turn_count: told.turns,
+            lost_turn_count: told.lost,
             chapters: told.chapters,
             latest: told.latest,
             marks,
@@ -118,11 +121,12 @@ struct Told {
     people: BTreeSet<TurnSubject>,
     speakers: BTreeSet<TurnSubject>,
     turns: usize,
+    lost: usize,
     chapters: Vec<ChapterId>,
     latest: Option<LatestTurn>,
 }
 
-/// Phần lượt của mọi mệnh đề trong ngữ cảnh bằng hai câu đọc, không đọc riêng từng mệnh đề.
+/// Phần lượt của mọi mệnh đề trong ngữ cảnh bằng ba câu đọc, không đọc riêng từng mệnh đề.
 fn told(
     tx: &Transaction,
     map: &ClosingMap,
@@ -183,6 +187,17 @@ fn told(
         if r.get(2)? {
             told.speakers.insert(who);
         }
+    }
+    let mut stmt = tx.prepare_cached(
+        "SELECT proposition_id
+             FROM prop_turns
+             WHERE context_id=?1
+             AND orphan_code<>'none'
+             AND orphan_hidden=0",
+    )?;
+    let mut rows = stmt.query([ctx.to_bytes()])?;
+    while let Some(r) = rows.next()? {
+        told.entry(uuid(r, 0)?).or_default().lost += 1;
     }
     Ok(told)
 }

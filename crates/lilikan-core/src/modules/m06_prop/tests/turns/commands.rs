@@ -595,3 +595,33 @@ fn a_thousand_propositions_read_the_narrative_once() {
             .all(|s| s.turn_count == 2 && s.people.len() == 2)
     );
 }
+
+// Nghiệm thu P-U14 ca 6: danh sách biết số lượt mất cảnh tác giả chưa ẩn, không lẫn với số lượt đang tính.
+#[test]
+fn the_list_counts_turns_that_lost_their_scene() {
+    let f = Story::new();
+    let p = f.pot();
+    let in_scene = f.witness(TurnSubject::Reader).in_scene(Some(f.s20_3));
+    let lost: Vec<_> = (0..2).map(|_| f.create(p, &in_scene).unwrap()).collect();
+    f.create(p, &f.evidence(TurnSubject::Reader)).unwrap();
+    let other = f.proposition("Khác?", None, &["A"]);
+    let counts = || {
+        let list = f
+            .summaries(Filter::default(), ReadingPlace::default())
+            .unwrap();
+        [p, other].map(|id| {
+            let row = list.iter().find(|s| s.proposition.id == id).unwrap();
+            (row.turn_count, row.lost_turn_count)
+        })
+    };
+    assert_eq!(counts(), [(3, 0), (0, 0)]);
+    f.notify_scene(f.s20_3, Some(true), None).unwrap();
+    assert_eq!(counts(), [(1, 2), (0, 0)]);
+    set_orphan_hidden(&f.vault, f.context, lost[0], true, 20).unwrap();
+    assert_eq!(counts(), [(1, 1), (0, 0)]);
+    // Lượt tác giả tự tắt vẫn nằm ở dải của trang mệnh đề nên vẫn đếm.
+    f.hide(p, lost[1], true).unwrap();
+    assert_eq!(counts(), [(1, 1), (0, 0)]);
+    f.notify_scene(f.s20_3, Some(false), None).unwrap();
+    assert_eq!(counts(), [(2, 0), (0, 0)]);
+}

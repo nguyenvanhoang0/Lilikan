@@ -26,6 +26,7 @@
     findDuplicate,
     type Board,
     type CopyProfile,
+    type PropositionDraft,
     type PropositionFields,
   } from "./propositions";
 
@@ -34,6 +35,9 @@
     board: Board;
     byChapter: boolean;
     currentSceneId: string;
+    // Điều đã nhập ở lần mở trước mà chưa tạo; `onkeep` nhận `null` khi hộp chưa có gì để giữ.
+    draft: PropositionDraft | null;
+    onkeep: (draft: PropositionDraft | null) => void;
     // Chờ lõi trả lời; lỗi thì hộp ở lại với đủ điều đã nhập.
     oncreate: (fields: PropositionFields) => Promise<void>;
     onopenexisting: (id: string) => void;
@@ -45,6 +49,8 @@
     board,
     byChapter,
     currentSceneId,
+    draft,
+    onkeep,
     oncreate,
     onopenexisting,
     oncopyprofile,
@@ -54,32 +60,43 @@
   const STRIP = 6;
   // Bốn mẫu đủ dữ liệu trong bảy mẫu của A8 mục 5.
   const TEMPLATES = ["who", "ident", "happen", "free"] as const;
-  type Template = (typeof TEMPLATES)[number];
+  type Template = Exclude<PropositionDraft["template"], "">;
 
   const id = $props.id();
   const places = untrack(() => placeOptions(board.scenes, byChapter, "first"));
+  // Hồ sơ, chỗ kể đã cất trong lúc hộp đóng thì bỏ khỏi nháp.
+  const kept = untrack(() => draft);
+  const known = (ids: readonly string[]) =>
+    untrack(() =>
+      ids.filter((id) => board.profiles.some((profile) => profile.id === id)),
+    );
 
   let form = $state<HTMLElement>();
-  let question = $state("");
-  let answers = $state<{ text: string; is_final: boolean }[]>([]);
-  let typed = $state("");
+  let question = $state(kept?.question ?? "");
+  let answers = $state<{ text: string; is_final: boolean }[]>(
+    kept?.answers.map((answer) => ({ ...answer })) ?? [],
+  );
+  let typed = $state(kept?.typed ?? "");
   // Chưa chọn thì theo chỗ đoán, vì cảnh có con trỏ có thể tới sau khi hộp đã mở.
-  let pickedScene = $state<string>();
+  let pickedScene = $state(
+    places.find(({ value }) => value === kept?.scene_id)?.value,
+  );
   const sceneId = $derived(
     pickedScene ?? placeOption(board.scenes, currentSceneId, places),
   );
   // null: chưa sửa, theo người có mặt ở chỗ bắt đầu.
-  let chosen = $state<string[] | null>(null);
-  let subjects = $state<string[]>([]);
-  let noteOpen = $state(false);
-  let note = $state("");
-  let template = $state<Template | "">("");
+  let chosen = $state<string[] | null>(
+    kept?.participants ? known(kept.participants) : null,
+  );
+  let subjects = $state<string[]>(known(kept?.subjects ?? []));
+  let noteOpen = $state(kept?.note_open ?? false);
+  let note = $state(kept?.note ?? "");
+  let template = $state<Template | "">(kept?.template ?? "");
   // Nội dung mẫu đã điền, để biết ô nào tác giả đã sửa.
-  let filled = $state<{ question: string; answers: readonly string[] }>({
-    question: "",
-    answers: [],
-  });
-  let asking = $state(false);
+  let filled = $state.raw<PropositionDraft["filled"]>(
+    kept?.filled ?? { question: "", answers: [] },
+  );
+  let asking = $state(kept?.asking ?? false);
   let saving = $state(false);
   let failure = $state("");
 
@@ -161,7 +178,39 @@
       [question, typed, note].some((text) => text.trim() !== "") ||
       answers.length > 0,
     sending: () => saving,
-    discard: () => (open = false),
+    // Tác giả đã chọn bỏ thì không giữ nháp nữa.
+    discard: () => {
+      open = false;
+      onkeep(null);
+    },
+  });
+
+  // Đóng bằng đường nào (Esc, ×, Hủy) thì điều đã nhập cũng còn cho lần mở sau.
+  $effect(() => {
+    if (!open) return;
+    const empty =
+      [question, typed, note].every((text) => text.trim() === "") &&
+      answers.length === 0 &&
+      subjects.length === 0 &&
+      chosen === null &&
+      pickedScene === undefined;
+    onkeep(
+      empty
+        ? null
+        : {
+            question,
+            answers: $state.snapshot(answers),
+            typed,
+            scene_id: pickedScene,
+            participants: $state.snapshot(chosen),
+            subjects: $state.snapshot(subjects),
+            note,
+            note_open: noteOpen,
+            template,
+            filled,
+            asking,
+          },
+    );
   });
 
   // Con trỏ đặt sẵn ở câu hỏi; hộp vừa mở đưa focus vào nút × trước.

@@ -11,6 +11,7 @@
     ClosingKind,
     ClosingOptions,
     ClosingPlace,
+    FocusPart,
     FocusReturn,
     PropositionFields,
     TurnFields,
@@ -32,7 +33,7 @@
   function undoable(
     message: string,
     undo: () => void,
-    focus: "closing" | "heading" = "heading",
+    focus: FocusPart = "heading",
   ): void {
     showToast({
       message,
@@ -61,6 +62,7 @@
     undoable(
       t("propositions.toast.created", { question: fields.question }),
       undo,
+      "list",
     );
     return Promise.resolve(id);
   }

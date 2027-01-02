@@ -4,6 +4,7 @@ import type { WikiMergeCounts } from "../types/gen/WikiMergeCounts";
 import type { WikiMovedUses } from "../types/gen/WikiMovedUses";
 import type { WikiProfileGetRes } from "../types/gen/WikiProfileGetRes";
 import type { WritingCommands } from "./commands";
+import { movedUsesTotal } from "../workspace/moved-uses";
 import type { SampleWikiMerge, SampleWikiUses } from "./sample-wiki-merge";
 
 export interface SampleTakeOver {
@@ -54,6 +55,8 @@ export function sampleWikiTakeOver(host: Host) {
   const counts = () => (state.wikiUses ??= { counts: {} }).counts;
   const placesOf = (id: string) => state.wikiUses?.counts[id]?.text_places ?? 0;
 
+  const skillsOf = (id: string) => state.wikiUses?.skill_nodes?.[id] ?? 0;
+
   // Trường của chính hồ sơ ở lại với nó.
   const fieldsPointingTo = (id: string, story_id: string) =>
     host
@@ -66,8 +69,7 @@ export function sampleWikiTakeOver(host: Host) {
   const count = (id: string, story_id: string): WikiMovedUses => ({
     text_links: placesOf(id),
     attribute_refs: fieldsPointingTo(id, story_id).length,
-    // Bộ mẫu không có cây kỹ năng gắn hồ sơ Dùng chung (phiếu P-K41).
-    skill_nodes: 0,
+    skill_nodes: skillsOf(id),
   });
 
   function move(
@@ -86,6 +88,12 @@ export function sampleWikiTakeOver(host: Host) {
       all[to.id] = { ...all[to.id], text_places: total };
       all[from.id] = { ...all[from.id], text_places: 0 };
     }
+    if (moved.skill_nodes > 0 && state.wikiUses)
+      state.wikiUses.skill_nodes = {
+        ...state.wikiUses.skill_nodes,
+        [to.id]: skillsOf(to.id) + moved.skill_nodes,
+        [from.id]: 0,
+      };
     return moved;
   }
 
@@ -97,8 +105,7 @@ export function sampleWikiTakeOver(host: Host) {
   ): WikiMovedUses {
     const moved = move(shared, own, story_id);
     const was_used =
-      host.isUsing(shared.id, story_id) ||
-      moved.text_links + moved.attribute_refs > 0;
+      host.isUsing(shared.id, story_id) || movedUsesTotal(moved) > 0;
     host.unshare(shared.id, story_id);
     (state.wikiTakeOvers ??= []).push({
       id: own.id,
@@ -141,8 +148,7 @@ export function sampleWikiTakeOver(host: Host) {
         if (taken.was_used) {
           move(own, origin, taken.story_id);
           host.share(origin.id, taken.story_id);
-        } else if (uses.text_links + uses.attribute_refs > 0)
-          fail("conflict.state");
+        } else if (movedUsesTotal(uses) > 0) fail("conflict.state");
         own.archived = true;
         taken.undo_op = op_id;
         return {};

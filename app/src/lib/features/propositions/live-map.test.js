@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  closingOf,
   closingPlaceOf,
   detailView,
   listView,
@@ -250,4 +251,31 @@ test("closing at a whole chapter sends no scene", () => {
     closingPlaceOf({ chapter_no: 0, scene_id: null }, CHAPTERS),
     null,
   );
+});
+
+// Chỗ đóng tra trong danh sách Chương: danh sách cảnh không có dòng «cả Chương» khi không mục nào đứng ở đó (phiếu P-U14).
+test("a closing names its chapter however the chapter is split now", () => {
+  const closing = (chapter_id, scene_id = null) =>
+    closingOf(
+      {
+        record: {
+          placed: {
+            chapter_id,
+            scene_id,
+            kind: "left_open",
+            final_answer_ids: [],
+            closed_utc_ms: 1,
+          },
+        },
+        ignored_turn_ids: [],
+        still_wrong: [],
+        reopen: [],
+      },
+      CHAPTERS,
+    ).record.place;
+  assert.deepEqual(closing("c1"), { chapter_no: 1, scene_id: null });
+  assert.deepEqual(closing("cx"), { chapter_no: 2, scene_id: null });
+  assert.deepEqual(closing("c2"), { chapter_no: 3, scene_id: null });
+  // Cảnh đã sang Chương khác thì theo Chương hiện có cảnh đó.
+  assert.deepEqual(closing("c2", "s2"), { chapter_no: 1, scene_id: "s2" });
 });

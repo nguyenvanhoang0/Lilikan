@@ -15,6 +15,7 @@ import {
   closingOf,
   detailView,
   listView,
+  placedAt,
   placeKey,
   scenesOf,
   subjectOf,
@@ -22,6 +23,7 @@ import {
 } from "./live-map";
 import type {
   Board,
+  ClosingPlace,
   Filters,
   Person,
   PropositionView,
@@ -173,7 +175,7 @@ export async function readDetail(
     row,
     turns,
     table,
-    closing && closingOf(closing, board.scenes),
+    closing && closingOf(closing, chapters),
     new Map(
       chapters.flatMap(({ scenes }) =>
         scenes.map(({ scene_id, title }) => [scene_id, title]),
@@ -182,25 +184,28 @@ export async function readDetail(
   );
 }
 
-// Lý do cần mở lại đã đọc, theo mệnh đề. Ngoài chính điểm đóng, lý do chỉ đổi khi đáp án hoặc các chỗ trong mạch kể đổi.
-export interface KnownReopens {
-  places: string;
-  readonly read: Map<
-    string,
-    { readonly answers: string; readonly reasons: readonly ReopenReason[] }
-  >;
+// Điều danh sách cần biết về một điểm đóng: lý do cần mở lại, và chỗ đóng để so với chỗ đang tính tới.
+export interface SeenClosing {
+  readonly reasons: readonly ReopenReason[];
+  readonly place: ClosingPlace | null;
 }
 
-// `prop_list` chưa trả lý do cần mở lại, nên đọc điểm đóng của từng mệnh đề đã đóng, theo lô để không dồn lệnh. Mệnh đề
-// đã đọc mà những điều đó không đổi thì dùng lại.
+// Điểm đóng đã đọc, theo mệnh đề. Ngoài chính điểm đóng, chúng chỉ đổi khi đáp án hoặc các chỗ trong mạch kể đổi.
+export interface KnownClosings {
+  places: string;
+  readonly read: Map<string, SeenClosing & { readonly answers: string }>;
+}
+
+// `prop_list` chưa trả lý do cần mở lại và chỗ đóng, nên đọc điểm đóng của từng mệnh đề đã đóng, theo lô để không dồn
+// lệnh. Mệnh đề đã đọc mà những điều đó không đổi thì dùng lại.
 const CLOSING_BATCH = 8;
 
-export async function readReopens(
+export async function readClosings(
   app: PropositionSource,
   { context_id, board, chapters, byChapter }: Opened,
-  known: KnownReopens,
+  known: KnownClosings,
   stopped: () => boolean,
-): Promise<ReadonlyMap<string, readonly ReopenReason[]>> {
+): Promise<ReadonlyMap<string, SeenClosing>> {
   const places = JSON.stringify([
     byChapter,
     chapters.map(({ chapter_id, scenes }) => [
@@ -234,14 +239,17 @@ export async function readReopens(
             known.read.set(proposition_id, {
               answers,
               reasons: closing?.reopen ?? [],
+              place: closing?.record.placed
+                ? placedAt(closing.record.placed, chapters)
+                : null,
             });
         }),
     );
   }
   return new Map(
     closed.flatMap(({ proposition_id }) => {
-      const reasons = known.read.get(proposition_id)?.reasons ?? [];
-      return reasons.length > 0 ? [[proposition_id, reasons] as const] : [];
+      const seen = known.read.get(proposition_id);
+      return seen ? [[proposition_id, seen] as const] : [];
     }),
   );
 }

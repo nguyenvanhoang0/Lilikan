@@ -26,6 +26,10 @@ speakers: Array<PropSubject>,
  */
 turn_count: number, 
 /**
+ * Số lượt mất cảnh mà tác giả chưa ẩn, không nằm trong `turn_count`.
+ */
+lost_turn_count: number, 
+/**
  * Các Chương có lượt, theo thứ tự kể.
  */
 chapter_ids: Array<ChapterId>, 

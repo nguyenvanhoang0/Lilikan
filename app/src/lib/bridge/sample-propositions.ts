@@ -491,7 +491,8 @@ export function samplePropositions(source: PropositionSource): {
                 (closed === undefined || closed === (item.closing !== null)),
             )
             .map((item): PropListItem => {
-              const counted = ordered(item).filter(
+              const turns = ordered(item);
+              const counted = turns.filter(
                 ({ hidden, orphan_code }) => !hidden && orphan_code === "none",
               );
               const latest = counted.at(-1);
@@ -501,6 +502,10 @@ export function samplePropositions(source: PropositionSource): {
                 people,
                 speakers: counted.flatMap(({ from }) => from),
                 turn_count: counted.length,
+                lost_turn_count: turns.filter(
+                  ({ orphan_code, orphan_hidden }) =>
+                    orphan_code !== "none" && !orphan_hidden,
+                ).length,
                 chapter_ids: [
                   ...new Set(
                     counted.flatMap(({ place }) => place.chapter_id ?? []),

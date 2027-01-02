@@ -20,10 +20,12 @@
   import { message } from "../../workspace/idea-writes";
   import {
     isBeforeStart,
+    READER,
     type Board,
     type CopyProfile,
     type PropositionView,
     type Reaction,
+    type TurnDraft,
     type TurnFields,
   } from "./propositions";
 
@@ -32,6 +34,9 @@
     board: Board;
     proposition: PropositionView;
     byChapter: boolean;
+    // Điều đã chọn ở lần mở trước mà chưa thêm; `onkeep` nhận `undefined` khi hộp còn như lúc mới mở.
+    kept: TurnDraft | undefined;
+    onkeep: (draft: TurnDraft | undefined) => void;
     // Chờ lõi trả lời; lỗi thì hộp ở lại với đủ điều đã nhập.
     onsave: (fields: TurnFields) => Promise<void>;
     oncopyprofile?: CopyProfile;
@@ -42,11 +47,13 @@
     board,
     proposition,
     byChapter,
+    kept,
+    onkeep,
     onsave,
     oncopyprofile,
   }: Props = $props();
 
-  type Kind = "witness" | "say" | "pretend";
+  type Kind = TurnDraft["kind"];
 
   const NEGATED = "not:";
   const REACTIONS: readonly Reaction[] = ["believe", "doubt", "disbelieve"];
@@ -54,39 +61,51 @@
   const draft = untrack(() => proposition.draft);
   const places = untrack(() => turnPlaces(board, proposition, byChapter));
 
-  let kind = $state<Kind>(
-    draft?.kind === "witness" || draft?.kind === "pretend" ? draft.kind : "say",
-  );
-  let sceneId = $state(
-    untrack(() =>
-      placeOption(
-        board.scenes,
-        draft?.scene_id ??
-          proposition.turns.at(-1)?.scene_id ??
-          proposition.start_scene_id,
-        places,
-      ),
-    ),
-  );
-  let from = $state<string[]>([...(draft?.from ?? [])]);
-  let to = $state<string[]>(draft?.to.map(({ subject }) => subject) ?? []);
-  let reactions = $state<Record<string, Reaction>>(
-    Object.fromEntries(
+  // Hộp lúc mới mở.
+  const preset: TurnDraft = {
+    kind:
+      draft?.kind === "witness" || draft?.kind === "pretend"
+        ? draft.kind
+        : "say",
+    from: draft?.from ?? [],
+    to: draft?.to.map(({ subject }) => subject) ?? [],
+    reactions: Object.fromEntries(
       draft?.to.flatMap(({ subject, reaction }) =>
         reaction ? [[subject, reaction]] : [],
       ) ?? [],
     ),
-  );
-  let answer = $state(
-    draft?.answer
+    answer: draft?.answer
       ? `${draft.answer.negated ? NEGATED : ""}${draft.answer.answer_id}`
       : "",
+    implies_open: false,
+    implied_id: "",
+    implied_answer: "",
+  };
+  // Người, chỗ, đáp án không còn sau khi hộp đóng thì bỏ khỏi nháp.
+  const first = untrack(() => (kept ? stillThere(kept) : preset));
+  const presetScene = untrack(() =>
+    placeOption(
+      board.scenes,
+      draft?.scene_id ??
+        proposition.turns.at(-1)?.scene_id ??
+        proposition.start_scene_id,
+      places,
+    ),
   );
-  let impliesOpen = $state(false);
+
+  let kind = $state<Kind>(first.kind);
+  // Chưa chọn thì theo chỗ đoán của lần mở này.
+  let pickedScene = $state(first.scene_id);
+  const sceneId = $derived(pickedScene ?? presetScene);
+  let from = $state<string[]>([...first.from]);
+  let to = $state<string[]>([...first.to]);
+  let reactions = $state<Record<string, Reaction>>({ ...first.reactions });
+  let answer = $state(first.answer);
+  let impliesOpen = $state(first.implies_open);
   let saving = $state(false);
   let failure = $state("");
-  let impliedId = $state("");
-  let impliedAnswer = $state("");
+  let impliedId = $state(first.implied_id);
+  let impliedAnswer = $state(first.implied_answer);
 
   const scene = $derived(
     board.scenes.find(({ scene_id }) => scene_id === sceneId),
@@ -149,6 +168,50 @@
     ].filter((field) => typeof field === "string" && field !== ""),
   );
 
+  function stillThere(draft: TurnDraft): TurnDraft {
+    const person = (id: string) =>
+      id === READER || board.people.some((item) => item.id === id);
+    const has = (
+      { answers }: Pick<PropositionView, "answers">,
+      value: string,
+    ) =>
+      answers.some(
+        ({ answer_id }) => answer_id === value || NEGATED + answer_id === value,
+      );
+    const implied = board.propositions.find(
+      ({ proposition_id }) => proposition_id === draft.implied_id,
+    );
+    return {
+      ...draft,
+      scene_id: places.find(({ value }) => value === draft.scene_id)?.value,
+      from: draft.from.filter(person),
+      to: draft.to.filter(person),
+      answer: has(proposition, draft.answer) ? draft.answer : "",
+      implied_id: implied ? draft.implied_id : "",
+      implied_answer:
+        implied && has(implied, draft.implied_answer)
+          ? draft.implied_answer
+          : "",
+    };
+  }
+
+  // Đóng bằng đường nào (Esc, ×, Hủy) thì điều đã chọn cũng còn cho lần mở sau.
+  $effect(() => {
+    if (!open) return;
+    const now: TurnDraft = {
+      kind,
+      from: $state.snapshot(from),
+      to: $state.snapshot(to),
+      reactions: $state.snapshot(reactions),
+      answer,
+      implies_open: impliesOpen,
+      implied_id: impliedId,
+      implied_answer: impliedAnswer,
+      scene_id: pickedScene,
+    };
+    onkeep(JSON.stringify(now) === JSON.stringify(preset) ? undefined : now);
+  });
+
   async function submit(): Promise<void> {
     if (missing.length > 0 || early || saving) return;
     const negated = answer.startsWith(NEGATED);
@@ -210,7 +273,8 @@
           : "propositions.new_turn.place",
       )}
       options={places}
-      bind:value={sceneId}
+      value={sceneId}
+      onchange={(value: string) => (pickedScene = value)}
     />
     {#if early && start}
       <p role="status" data-before-start>

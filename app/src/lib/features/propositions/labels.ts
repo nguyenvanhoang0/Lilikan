@@ -5,6 +5,7 @@ import {
   isBeforeStart,
   READER,
   sameHeld,
+  statusOf,
   verdictCode,
   type Board,
   type Cell,
@@ -13,6 +14,7 @@ import {
   type Held,
   type HistoryEntry,
   type Proposition,
+  type PropositionView,
   type Scene,
   type Statement,
   type Turn,
@@ -53,18 +55,41 @@ export function placeTitle(scene: Scene, byChapter: boolean): string {
     : t("propositions.scene", { scene: scene.label, title: scene.title });
 }
 
-// Chỗ đóng: nhãn cảnh, hoặc Chương khi đóng ở cả Chương hay Timeline tắt.
+// Chỗ bắt đầu không tra được thì Chương của nó đang ở Lưu trữ; «Ngụ ý từ…» chỉ dành cho lượt suy ra (HD-561).
+export function startText(
+  board: Board,
+  {
+    start_scene_id,
+    start_chapter,
+  }: Pick<Proposition, "start_scene_id" | "start_chapter">,
+  byChapter: boolean,
+): string {
+  const scene = board.scenes.find(
+    ({ scene_id }) => scene_id === start_scene_id,
+  );
+  const place = scene ? placeLabel(scene, byChapter) : start_chapter?.label;
+  return place === undefined
+    ? t("propositions.row.start_archived")
+    : t("propositions.row.start", { place });
+}
+
+// Chỗ đóng: nhãn cảnh, hoặc Chương khi đóng ở cả Chương hay Timeline tắt. Chương đã chia cảnh thì ghi rõ là cả Chương.
 export function closingPlaceLabel(
   board: Board,
   { chapter_no, scene_id }: ClosingPlace,
   byChapter: boolean,
 ): string {
   const scene = board.scenes.find((item) => item.scene_id === scene_id);
-  if (scene) return placeLabel(scene, byChapter);
-  const inChapter = board.scenes.find((item) => item.chapter_no === chapter_no);
-  return inChapter
-    ? chapterLabel(inChapter)
-    : t("propositions.chapter", { chapter: chapter_no });
+  if (scene && !scene.whole) return placeLabel(scene, byChapter);
+  const inChapter = board.scenes.filter(
+    (item) => item.chapter_no === (scene?.chapter_no ?? chapter_no),
+  );
+  if (inChapter.length === 0)
+    return t("propositions.chapter", { chapter: chapter_no });
+  const chapter = chapterLabel(inChapter[0]);
+  return !byChapter && inChapter.some((item) => item.label !== chapter)
+    ? t("propositions.closing.whole_chapter", { chapter })
+    : chapter;
 }
 
 export function answerText(
@@ -168,6 +193,20 @@ export function reactionTexts(board: Board, turn: Turn): readonly string[] {
         })
       : [],
   );
+}
+
+// «Đang mở · đóng ở …» khi chỗ đóng còn ở sau chỗ danh sách đang tính tới (HD-564).
+export function statusText(
+  board: Board,
+  proposition: PropositionView,
+  byChapter: boolean,
+): string {
+  const status = statusOf(proposition);
+  return status === "open" && proposition.closes_later
+    ? t("propositions.status.open_until", {
+        place: closingPlaceLabel(board, proposition.closes_later, byChapter),
+      })
+    : t(`propositions.status.${status}`);
 }
 
 export function statementText(board: Board, statement: Statement): string {

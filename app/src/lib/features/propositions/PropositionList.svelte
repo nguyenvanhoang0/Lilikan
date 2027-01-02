@@ -85,12 +85,16 @@
       description: note || undefined,
     })),
   ]);
-  const statuses = [
+  // Có chỗ để tính tới thì mới có mệnh đề chưa bắt đầu.
+  const statuses = $derived([
     { value: "all", label: t("propositions.filter.all") },
+    ...(onreading
+      ? [{ value: "not_started", label: t("propositions.filter.not_started") }]
+      : []),
     { value: "open", label: t("propositions.filter.open") },
     { value: "reopen", label: t("propositions.filter.reopen") },
     { value: "closed", label: t("propositions.filter.closed") },
-  ];
+  ]);
   // Lõi xét «biết đúng», «tin sai» theo từng người, nên hai vai đó chỉ có khi đã chọn người.
   const asksCore = $derived(board.standing !== undefined);
   const roles = $derived(

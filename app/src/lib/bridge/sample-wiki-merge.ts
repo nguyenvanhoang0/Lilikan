@@ -14,6 +14,8 @@ type Section = WikiProfileGetRes["sections"][number];
 export interface SampleWikiUses {
   // Theo ID hồ sơ; vắng là chưa dùng ở đâu.
   counts: Record<string, Uses>;
+  // Số kỹ năng gắn hồ sơ, theo ID; bộ mẫu không có cây kỹ năng gắn hồ sơ Dùng chung (phiếu P-K41).
+  skill_nodes?: Record<string, number>;
   // Cặp hồ sơ có quan hệ nối thẳng.
   related?: [string, string][];
   // Mã tính năng đang tắt.
