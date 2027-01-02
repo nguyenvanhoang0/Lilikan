@@ -36,6 +36,7 @@
     currentSceneId: string;
     // Mở thẳng một mệnh đề.
     initialId: string | null;
+    initialTurn?: string | null;
     // Trả về ID vừa tạo.
     oncreate: (fields: PropositionFields) => Promise<string>;
     onaddturn: (id: string, fields: TurnFields) => Promise<string>;
@@ -72,6 +73,7 @@
     byChapter,
     currentSceneId,
     initialId,
+    initialTurn = null,
     oncreate,
     onaddturn,
     onremoveturn,
@@ -102,8 +104,8 @@
 
   let root = $state<HTMLElement>();
   let openId = $state(untrack(() => initialId));
-  // Lượt có đáp án xung đột cần tô khi mở từ dải báo.
-  let markedTurn = $state<string | null>(null);
+  // Lượt có đáp án xung đột cần tô khi mở từ dải báo, hoặc lượt có nhãn đổi khi mở từ Cần xử lý.
+  let markedTurn = $state(untrack(() => initialTurn));
   let filters = $state(
     untrack(() => (situation === "no_match" ? NO_MATCH : NO_FILTERS)),
   );

@@ -1825,4 +1825,5 @@ mod commands;
 mod note;
 mod orphans;
 mod quote;
+mod shift;
 mod start_chapter;

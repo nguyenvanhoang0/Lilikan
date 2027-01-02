@@ -89,6 +89,8 @@ export interface Scene {
   readonly present: readonly string[];
   // Cả Chương, trong khi Chương đã chia cảnh.
   readonly whole?: boolean;
+  // «Trước truyện»: nhận lượt khi câu hỏi cũng bắt đầu ở đó, và không đóng được tại đây.
+  readonly before_story?: boolean;
 }
 
 export interface Answer {
@@ -247,6 +249,8 @@ export interface PropositionView extends Proposition {
   readonly lost?: readonly LostTurn[];
   // Các lượt lõi còn giữ cảnh mà Timeline đang tắt: dời sang Chương khác thì mất chỗ gắn.
   readonly held_scenes?: ReadonlyMap<string, string>;
+  // Chỗ bắt đầu là một cảnh mà Timeline đang tắt: dời đi thì không trả về được.
+  readonly start_held?: boolean;
 }
 
 // «Cần mở lại» vẫn là đã đóng ở lõi, nhưng phải thấy được ở danh sách, câu lọc và đầu trang (HD-196).
@@ -654,6 +658,20 @@ export interface ListView {
   readonly filters: Filters;
   readonly sort: SortKey;
   readonly group: GroupKey;
+}
+
+// Chọn «Trước truyện» cho lượt của câu hỏi bắt đầu muộn hơn: phải chuyển chỗ bắt đầu về đó trước (P-E51).
+export function needsEarlierStart(
+  scenes: readonly Scene[],
+  sceneId: string,
+  startId: string,
+): boolean {
+  return (
+    sceneId !== startId &&
+    scenes.some(
+      ({ scene_id, before_story }) => before_story && scene_id === sceneId,
+    )
+  );
 }
 
 // Chỗ đứng trước chỗ câu hỏi bắt đầu thì chưa ghi việc được.

@@ -284,6 +284,7 @@ prop_answer_final_set = { loai = "mutation", buoc = 7, mo_ta = "Đặt cả tậ
 prop_answer_remove = { loai = "mutation", buoc = 7, mo_ta = "Bỏ đáp án không lượt nào nhắc tới qua remove_answer; đang dùng thì conflict.state (dùng: E42; P-E41)" }
 prop_participant_add = { loai = "mutation", buoc = 7, mo_ta = "Thêm một người ở một vai qua add_participant (dùng: E42; P-E41)" }
 prop_participant_remove = { loai = "mutation", buoc = 7, mo_ta = "Bỏ một vai của một người qua remove_participant (dùng: E42; P-E41)" }
+prop_start_set = { loai = "mutation", buoc = 7, mo_ta = "Dời điểm bắt đầu qua set_proposition_start, kể cả về «Nền». Req không có op_id: đang ở đúng chỗ đích thì thành công, không ghi, nên gửi lại cho cùng kết quả; seen là chỗ màn đang thấy, khác hiện trạng trả conflict.state (dùng: E51, F34; P-E51)" }
 prop_turn_list = { loai = "query", buoc = 7, mo_ta = "Mọi lượt theo thứ tự kể qua list_turns, gồm lượt đang tắt và mất cảnh; stored_place là chỗ đang lưu, có cả khi Timeline tắt, chỉ để gửi lại (dùng: E42; P-E41)" }
 prop_turn_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo lượt qua create_turn; op_id là ID lượt; một chỗ nhận nhiều việc (dùng: E42; P-E41)" }
 prop_turn_update = { loai = "mutation", buoc = 7, mo_ta = "Ghi lại đủ bộ trường của lượt qua update_turn; sort tùy chọn, Hoàn tác một lần dời gửi cả chỗ cũ lẫn sort cũ (dùng: E42; P-E41)" }

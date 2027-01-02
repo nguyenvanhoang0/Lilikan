@@ -132,6 +132,19 @@ pub(crate) fn prop_participant_remove(
 }
 
 #[tauri::command]
+pub(crate) fn prop_start_set(
+    state: State<'_, AppState>,
+    req: commands::PropStartSetReq,
+) -> Result<commands::PropStartSetRes, AppError> {
+    commands::prop_start_set(
+        &state.session()?.vault,
+        &TimelineReadProvider,
+        req,
+        utc_now_ms()?,
+    )
+}
+
+#[tauri::command]
 pub(crate) fn prop_turn_list(
     state: State<'_, AppState>,
     req: commands::PropTurnListReq,

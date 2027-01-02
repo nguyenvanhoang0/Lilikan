@@ -27,6 +27,7 @@ pub fn remove_turn(
             [id.as_bytes()],
         )?;
         tx.execute("DELETE FROM prop_turns WHERE turn_id=?1", [id.as_bytes()])?;
+        shift::forget(tx, ctx, proposition)?;
         review::sync_turn_review(
             tx,
             TurnReview {
@@ -76,6 +77,7 @@ pub fn restore_turn(
             return Err(conflict(turn.id));
         }
         insert(tx, ctx, proposition, &turn)?;
+        shift::forget(tx, ctx, proposition)?;
         let order = NarrativeOrder::load(tx, timeline, ctx)?;
         PropositionPlaces {
             timeline,

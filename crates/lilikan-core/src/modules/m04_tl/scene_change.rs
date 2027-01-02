@@ -10,7 +10,7 @@ use crate::{
 use rusqlite::Transaction;
 use uuid::Uuid;
 
-/// Gọi `before` của mỗi điểm nối, chạy `body`, rồi báo mỗi điểm nối đúng một lần nếu mạch kể của
+/// Gọi `before` của mỗi điểm nối với `known`, các cảnh biết trước khi ghi, rồi chạy `body`, rồi báo mỗi điểm nối đúng một lần nếu mạch kể của
 /// ngữ cảnh đổi. `body` tự nhận ra lần gửi lại, nên lần đó vẫn gọi `before` rồi bỏ thứ đã giữ.
 /// `scenes` trả các cảnh `body` trực tiếp đụng tới, chỉ được gọi khi cần báo và
 /// đọc được kho sau ghi: sau `parts::split`, cảnh mới lấy từ khóa phần trả về;
@@ -23,6 +23,7 @@ pub fn with_scene_hooks<T>(
     context_id: ContextId,
     now: UtcMs,
     hooks: &[&dyn SceneChangeHook],
+    known: Option<&[Uuid]>,
     body: impl FnOnce(&Transaction<'_>) -> Result<T, AppError>,
     scenes: impl FnOnce(&Transaction<'_>, &T) -> Result<Vec<Uuid>, AppError>,
 ) -> Result<T, AppError> {
@@ -43,7 +44,7 @@ pub fn with_scene_hooks<T>(
     atomic(tx, || {
         let held = hooks
             .iter()
-            .map(|hook| hook.before(tx, context_id))
+            .map(|hook| hook.before(tx, context_id, known))
             .collect::<Result<Vec<_>, _>>()?;
         let old = read()?;
         let value = body(tx)?;

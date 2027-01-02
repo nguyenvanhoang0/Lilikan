@@ -140,7 +140,12 @@ impl NarrativeChangeHook for Probe {
     }
 }
 impl SceneChangeHook for Probe {
-    fn before(&self, tx: &Transaction<'_>, _: ContextId) -> Result<Option<Box<dyn Any>>, AppError> {
+    fn before(
+        &self,
+        tx: &Transaction<'_>,
+        _: ContextId,
+        _: Option<&[Uuid]>,
+    ) -> Result<Option<Box<dyn Any>>, AppError> {
         Self::keep(tx)
     }
     fn apply_after(

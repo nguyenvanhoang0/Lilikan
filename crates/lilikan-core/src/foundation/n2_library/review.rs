@@ -11,6 +11,10 @@ use uuid::Uuid;
 use crate::common::{UtcMs, error::AppError, id::ContextId};
 use std::collections::HashMap;
 
+mod prop_shift;
+pub(super) use prop_shift::remember_dismissed_labels;
+pub(crate) use prop_shift::{ShiftedProposition, save_shifted_propositions, shifted_propositions};
+
 /// Ghi hoặc mở lại việc gắn neo cảnh của M4, giữ một ID việc cho mỗi neo.
 /// M4 chỉ gọi khi một lần gắn đang lành vừa mất, nên việc đã đóng luôn mở lại như việc mới.
 /// Trả lỗi ghi cho giao dịch bên gọi quay lui.

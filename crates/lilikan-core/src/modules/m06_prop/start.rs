@@ -73,6 +73,7 @@ pub fn set_proposition_start(
                 place.is_before_story()
             ],
         )?;
+        shift::forget(tx, ctx, id)?;
         PropositionPlaces {
             timeline,
             hide: None,

@@ -31,12 +31,12 @@ impl ReviewTargetNames for PropositionReviewNames {
     }
 }
 
-/// Chỗ của lượt mất cảnh. Cảnh do Timeline trả lời qua N2.
+/// Chỗ của lượt mất cảnh và của lượt đầu tiên đổi nhãn sau khi dời. Cảnh do Timeline trả lời qua N2.
 pub struct PropositionReviewPlaces<'a>(pub &'a dyn ReviewScenePlaces);
 
 impl ReviewItemPlaces for PropositionReviewPlaces<'_> {
     fn kinds(&self) -> &[&str] {
-        &["turn_orphaned"]
+        &["turn_orphaned", "prop_shift_impact"]
     }
     fn places(
         &self,
@@ -44,7 +44,9 @@ impl ReviewItemPlaces for PropositionReviewPlaces<'_> {
         items: &[&ReviewItemRef],
     ) -> Result<HashMap<Uuid, ReviewPlace>, AppError> {
         let turns = items.iter().filter_map(|i| {
-            let turn = Uuid::parse_str(i.payload.get("turn_id")?.as_str()?).ok()?;
+            // Việc gom nhiều mệnh đề thì đứng ở mệnh đề đầu, cũng là đích mở của nó.
+            let source = i.payload.pointer("/propositions/0").unwrap_or(&i.payload);
+            let turn = Uuid::parse_str(source.get("turn_id")?.as_str()?).ok()?;
             Some((i.item_id, i.scope_id, i.context_id, turn))
         });
         let turns = review_rows(

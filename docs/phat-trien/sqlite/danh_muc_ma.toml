@@ -229,6 +229,7 @@ wiki_ref_outside_package = { chu = "m02_wiki", ten = "Hồ sơ ở ngoài gói",
 idea_target_relink = { chu = "m01_idea", ten = "Đích của lượt dùng ý tưởng cần gắn lại", dedupe = "use:<id>" }
 moc_shift_impact = { chu = "m07_moc", ten = "Dời mốc ảnh hưởng dữ kiện", dedupe = "shift:<fact_id>" }
 rel_shift_impact = { chu = "m03_rel", ten = "Dời mốc ảnh hưởng quan hệ", dedupe = "rel_shift:<relation_id>" }
+prop_shift_impact = { chu = "m06_prop", ten = "Dời Chương, cảnh làm đổi nhãn của mệnh đề", dedupe = "prop_shift:<context_id>" }
 moc_unresolved = { chu = "m07_moc", ten = "Chưa xác định hoặc cần đối chiếu", dedupe = "fact:<id>" }
 route_merge_broken = { chu = "n4", ten = "Điểm gộp tuyến bị lệch sau khi sửa", dedupe = "merge:<context>:<id>" }
 tr_review_needed = { chu = "m10_tr", ten = "Bản dịch cần rà", dedupe = "tr:<id>" }

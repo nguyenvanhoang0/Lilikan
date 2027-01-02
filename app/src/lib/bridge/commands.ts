@@ -118,6 +118,7 @@ import {
   propNoteSet,
   propReopen,
   propRestore,
+  propStartSet,
   propTableGet,
   propTurnCreate,
   propTurnHiddenSet,
@@ -333,6 +334,7 @@ export interface WritingCommands {
   readonly propNoteSet: typeof propNoteSet;
   readonly propReopen: typeof propReopen;
   readonly propRestore: typeof propRestore;
+  readonly propStartSet: typeof propStartSet;
   readonly propTableGet: typeof propTableGet;
   readonly propTurnCreate: typeof propTurnCreate;
   readonly propTurnHiddenSet: typeof propTurnHiddenSet;
@@ -543,6 +545,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   propNoteSet,
   propReopen,
   propRestore,
+  propStartSet,
   propTableGet,
   propTurnCreate,
   propTurnHiddenSet,

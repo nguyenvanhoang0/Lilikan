@@ -270,6 +270,7 @@ pub fn move_scene_with_hooks(
             context_id,
             now,
             hooks,
+            Some(&[scene_id]),
             |tx| place_scene(tx, context_id, scene_id, position),
             |_, ()| Ok(vec![scene_id]),
         )
@@ -364,6 +365,7 @@ pub fn archive_scene_with_hooks(
             context_id,
             now,
             hooks,
+            Some(&[scene_id]),
             |tx| {
                 let scope = context_scope(tx, context_id)?;
                 let scene = require_scene(tx, context_id, scene_id)?;
@@ -414,6 +416,7 @@ pub fn restore_scene_with_hooks(
             context_id,
             now,
             hooks,
+            Some(&[scene_id]),
             |tx| {
                 let scope = context_scope(tx, context_id)?;
                 let scene = require_scene(tx, context_id, scene_id)?;

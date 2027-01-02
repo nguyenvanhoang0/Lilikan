@@ -291,6 +291,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         proposition::prop_answer_remove,
         proposition::prop_participant_add,
         proposition::prop_participant_remove,
+        proposition::prop_start_set,
         proposition::prop_turn_list,
         proposition::prop_turn_create,
         proposition::prop_turn_update,

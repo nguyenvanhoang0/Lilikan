@@ -412,6 +412,7 @@ fn save<'a>(
         [id.as_bytes()],
     )?;
     insert_people(tx, id, &people.from, &people.to)?;
+    shift::forget(tx, ctx, proposition)?;
     Ok(order)
 }
 
@@ -682,7 +683,7 @@ pub fn reorder_turns(
             update.execute(params![id.as_bytes(), sort])?;
             last = Some(sort);
         }
-        Ok(())
+        shift::forget(tx, ctx, proposition)
     })
 }
 
@@ -705,6 +706,9 @@ pub fn set_turn_hidden(
              WHERE turn_id=?1",
             params![id.as_bytes(), hidden],
         )?;
+        if turn.hidden != hidden {
+            shift::forget(tx, ctx, proposition)?;
+        }
         turn.hidden = hidden;
         places::sync_visibility(tx, ctx, story, proposition, &turn, now)
     })

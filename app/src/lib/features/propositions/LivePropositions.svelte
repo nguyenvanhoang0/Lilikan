@@ -15,6 +15,7 @@
   import type { ContextId } from "../../types/gen/ContextId";
   import type { OpId } from "../../types/gen/OpId";
   import type { PropClosingRecord } from "../../types/gen/PropClosingRecord";
+  import type { PropPlace } from "../../types/gen/PropPlace";
   import type { StoryId } from "../../types/gen/StoryId";
   import Button from "../../ui/basic/Button.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
@@ -65,9 +66,11 @@
     // Tab đang hiện. Tab ẩn vẫn sống, nên mỗi lần hiện lại thì đọc lại con trỏ và cả bảng.
     shown: boolean;
     initialId: string | null;
+    // Lượt có cột cần mở tới, khi tới từ Cần xử lý.
+    initialTurn?: string | null;
   }
 
-  let { story, shown, initialId }: Props = $props();
+  let { story, shown, initialId, initialTurn = null }: Props = $props();
 
   const app = appCommands();
   const studio = studioIfOpen();
@@ -438,18 +441,57 @@
     return proposition_id;
   }
 
+  // Chỗ bắt đầu cũ của câu hỏi vừa chuyển về «Trước truyện» mà lượt ghi sau đó chưa rõ kết quả.
+  let shifted: { readonly id: string; readonly seen: PropPlace } | undefined;
+
+  // Lượt «Trước truyện» chỉ ghi được khi câu hỏi cũng bắt đầu ở đó: dời chỗ bắt đầu trước, ghi lượt sau. Ghi lỗi thì trả
+  // chỗ cũ. Trả kèm `back` để Hoàn tác gỡ lượt xong mới trả chỗ bắt đầu.
+  async function withStart<T>(
+    id: string,
+    sceneId: string,
+    write: () => Promise<T>,
+  ): Promise<{ result: T; back?: () => Promise<unknown> }> {
+    const place = sentPlace(sceneId);
+    const seen = shifted?.id === id ? shifted.seen : current().starts.get(id);
+    if (!place.before_story || !seen || seen.before_story)
+      return { result: await write() };
+    const target = keyOf(id);
+    const back = () =>
+      answered(app.propStartSet({ ...target, seen: place, place: seen }));
+    try {
+      await answered(app.propStartSet({ ...target, seen, place }));
+      const result = await write();
+      shifted = undefined;
+      return { result, back };
+    } catch (cause) {
+      // Chưa rõ đã ghi hay chưa thì giữ chỗ mới, vì gửi lại vẫn cần nó.
+      shifted = mayBeWritten(cause, false) ? { id, seen } : undefined;
+      if (!shifted) await back().catch(() => undefined);
+      await load();
+      throw cause;
+    }
+  }
+
   async function addTurn(id: string, fields: TurnFields): Promise<string> {
     const target = keyOf(id);
-    const { turn_id } = await send([id, fields], (op_id) =>
-      app.propTurnCreate({
-        op_id,
-        ...target,
-        turn: contentOf(fields, sentPlace(fields.scene_id)),
-      }),
+    const {
+      result: { turn_id },
+      back,
+    } = await withStart(id, fields.scene_id, () =>
+      send([id, fields], (op_id) =>
+        app.propTurnCreate({
+          op_id,
+          ...target,
+          turn: contentOf(fields, sentPlace(fields.scene_id)),
+        }),
+      ),
     );
     undoable(
       t("propositions.toast.turn_added", { place: placeName(fields.scene_id) }),
-      (op_id) => app.propTurnRemove({ op_id, ...target, turn_id }),
+      async (op_id) => {
+        await app.propTurnRemove({ op_id, ...target, turn_id });
+        await back?.();
+      },
     );
     await load();
     return turn_id;
@@ -525,13 +567,15 @@
     const target = keyOf(id);
     const old = current().turns.get(turn_id);
     if (!old) return;
-    await send([id, turn_id, sceneId], (op_id) =>
-      app.propTurnUpdate({
-        op_id,
-        ...target,
-        turn_id,
-        turn: movedTo(old, sentPlace(sceneId)),
-      }),
+    const { back: startBack } = await withStart(id, sceneId, () =>
+      send([id, turn_id, sceneId], (op_id) =>
+        app.propTurnUpdate({
+          op_id,
+          ...target,
+          turn_id,
+          turn: movedTo(old, sentPlace(sceneId)),
+        }),
+      ),
     );
     const scene = detail?.held_scenes?.get(turn_id);
     const text = t("propositions.toast.turn_moved", {
@@ -554,6 +598,7 @@
             await app.propTurnRestore({ op_id: backOp, ...target, turn });
           throw cause;
         }
+        await startBack?.();
       });
     } else {
       // Timeline tắt thì lõi chỉ nhận chỗ theo Chương, nên cảnh cũ chưa gắn lại được.
@@ -562,13 +607,15 @@
         : old.stored_place;
       undoable(
         text,
-        (op_id) =>
-          app.propTurnUpdate({
+        async (op_id) => {
+          await app.propTurnUpdate({
             op_id,
             ...target,
             turn_id,
             turn: movedTo(old, back, old.sort),
-          }),
+          });
+          await startBack?.();
+        },
         scene === undefined
           ? {}
           : {
@@ -774,6 +821,7 @@
       {byChapter}
       currentSceneId={startPlace ?? ""}
       {initialId}
+      {initialTurn}
       {onopened}
       {onfilter}
       {savedView}

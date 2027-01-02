@@ -30,7 +30,7 @@ import type {
 // Như `READER` ở `propositions.ts`.
 const READER = "reader";
 // Chỗ trước mọi Chương («Nền»).
-const BEFORE = "before";
+export const BEFORE = "before";
 // Lượt mất chỗ đứng: không có cột, hiện ở dải riêng.
 const LOST = "lost";
 const CHAPTER = "chapter:";
@@ -50,7 +50,7 @@ export function placeKey(place: PropPlace): string {
   return place.chapter_id === null ? LOST : CHAPTER + place.chapter_id;
 }
 
-// Các chỗ theo thứ tự kể. Chương đã chia cảnh chỉ có thêm chỗ «cả Chương» khi có mục trong `used` đang đứng ở đó.
+// Các chỗ theo thứ tự kể, «Trước truyện» đứng đầu. Chương đã chia cảnh chỉ có thêm chỗ «cả Chương» khi có mục trong `used` đang đứng ở đó.
 export function scenesOf(
   chapters: readonly TlNarrativeChapter[],
   byChapter: boolean,
@@ -84,7 +84,6 @@ export function scenesOf(
       })),
     ];
   });
-  if (!used.has(BEFORE)) return places;
   return [
     {
       scene_id: BEFORE,
@@ -93,6 +92,7 @@ export function scenesOf(
       label: words.before,
       title: "",
       present: [],
+      before_story: true,
     },
     ...places,
   ];

@@ -1,15 +1,17 @@
 <!-- Hộp chọn lại chỗ của một lượt (phiếu P-E42): lượt gắn cả Chương mà Chương đã chia cảnh, lượt mất cảnh, hay dời sang
      chỗ khác. Nội dung lượt giữ nguyên. -->
 <script lang="ts">
-  import { untrack } from "svelte";
+  import { tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
+  import StartShift from "./StartShift.svelte";
   import { message } from "../../workspace/idea-writes";
   import { chapterLabel, placeOption, turnPlaces, turnText } from "./labels";
   import {
     isBeforeStart,
+    needsEarlierStart,
     type Board,
     type PropositionView,
     type Turn,
@@ -50,15 +52,42 @@
   );
   let saving = $state(false);
   let failure = $state("");
+  let form = $state<HTMLElement>();
 
   const start = $derived(
     board.scenes.find(
       ({ scene_id }) => scene_id === proposition.start_scene_id,
     ),
   );
-  const early = $derived(
-    isBeforeStart(board.scenes, sceneId, proposition.start_scene_id, byChapter),
+  const shifts = $derived(
+    needsEarlierStart(board.scenes, sceneId, proposition.start_scene_id),
   );
+  let agreed = $state(false);
+  // Chỗ đã chọn trước khi bấm «Trước truyện», để «Không» trả về đó.
+  let kept = untrack(() => sceneId);
+  const early = $derived(
+    shifts
+      ? proposition.start_held === true || !agreed
+      : isBeforeStart(
+          board.scenes,
+          sceneId,
+          proposition.start_scene_id,
+          byChapter,
+        ),
+  );
+
+  function pickPlace(value: string): void {
+    if (!shifts) kept = sceneId;
+    sceneId = value;
+  }
+
+  // Nút vừa bấm biến mất cùng câu hỏi, nên đưa focus về ô chỗ.
+  async function answerShift(yes: boolean): Promise<void> {
+    agreed = yes;
+    if (!yes) sceneId = kept;
+    await tick();
+    form?.querySelector<HTMLElement>('[role="combobox"]')?.focus();
+  }
   const chapterOf = (id: string) =>
     board.scenes.find(({ scene_id }) => scene_id === id)?.chapter_no;
   // Timeline tắt thì lõi không gắn lại được cảnh cũ sau khi dời.
@@ -83,7 +112,7 @@
 </script>
 
 <Dialog bind:open title={t("propositions.place.title")} busy={saving}>
-  <div class="form" data-place-dialog>
+  <div class="form" data-place-dialog bind:this={form}>
     <p>{turnText(board, proposition, turn)}</p>
     <Dropdown
       label={t(
@@ -92,9 +121,17 @@
           : "propositions.new_turn.place",
       )}
       options={places}
-      bind:value={sceneId}
+      value={sceneId}
+      onchange={pickPlace}
     />
-    {#if early && start}
+    {#if shifts}
+      <StartShift
+        held={proposition.start_held ?? false}
+        {agreed}
+        onagree={() => void answerShift(true)}
+        onkeep={() => void answerShift(false)}
+      />
+    {:else if early && start}
       <p role="status" data-before-start>
         {t("propositions.new_turn.before_start", {
           chapter: chapterLabel(start),
