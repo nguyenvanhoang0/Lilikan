@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 540–585 | 540–585 | 173 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1342–1375 | 1342–1375 | 99 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 76–107 | 76–107 | 200 |
-| 5 | `src-tauri/src/import_export.rs` | dòng 312–334 | 312–334 | 105 |
+| 5 | `src-tauri/src/import_export.rs` | dòng 312–334 | 312–334 | 109 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 152–247 | 152–247 | 255 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/receipts.rs` | dòng 52–95 | 52–95 | 206 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 226–263 | 226–263 | 108 |

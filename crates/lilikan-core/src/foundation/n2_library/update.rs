@@ -126,7 +126,7 @@ pub enum LibDocPlaceGetRes {
     },
 }
 // [thu_vien].ten_toi_da, đếm Unicode scalar. Bộ thử đối chiếu với tham số gốc.
-const TITLE_LIMIT: usize = 200;
+pub(super) const TITLE_LIMIT: usize = 200;
 
 pub(in crate::foundation) fn invalid_field(field: &str) -> AppError {
     let mut error = AppError::new("input.invalid");

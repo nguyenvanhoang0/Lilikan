@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Nhập bản thảo, Thư viện, Tìm kiếm, Sản lượng.
 - **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 31/12 theo mô phỏng [#1542](https://github.com/nguyenvanhoang0/Lilikan/pull/1542). TL sửa 31/12 theo câu hỏi của người làm P-G34 (#1461). TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [kiểm định mã 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0548.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 13:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1318-nhap-xuat.md), MD-270, MD-271. TL sửa 31/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1430.md). Chủ dự án chốt 31/12 16:06 (câu 43). TL sửa 31/12 theo mô phỏng [#1622](https://github.com/nguyenvanhoang0/Lilikan/pull/1622). TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md). TL sửa 1/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0430.md). TL sửa 1/1 theo [kiểm định mã nguồn 1/1 7:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0748.md).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9), Hợp đồng · **Mô phỏng** #1622 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9), Hợp đồng · **Mô phỏng** #1622 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-G34](P-G34-doc-tep-word-va-tach-chuong.md) đã gộp #1461); **Mở khóa** [P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)
 
 ## Mục lục đọc
@@ -14,13 +14,13 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/jobs.rs` | dòng 1–140 | 1–140 | 521 |
-| 2 | `src-tauri/src/import_export.rs` | dòng 160–355 | 160–355 | 650 |
+| 2 | `src-tauri/src/import_export.rs` | dòng 160–355 | 160–355 | 635 |
 | 3 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 616–684 | 616–684 | 308 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 113–240 | 113–240 | 517 |
-| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 39–53 | 39–53 | 1.366 |
+| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 39–53 | 39–53 | 1.355 |
 | 6 | `docs/phat-trien/sqlite/workspace/nen/0001_n1_kho.sql` | dòng 185–200 | 185–200 | 87 |
 | 7 | `docs/phat-trien/sqlite/workspace/nen/0004_n4_phien_ban.sql` | dòng 16–75 | 16–75 | 343 |
-| 8 | `src-tauri/src/state.rs` | dòng 176–325 | 176–325 | 618 |
+| 8 | `src-tauri/src/state.rs` | dòng 176–325 | 176–325 | 600 |
 
 ## Mục tiêu
 
@@ -89,13 +89,17 @@ Chọn tệp Word 60 Chương, xem trước, bấm Nhập: vài giây sau Truy�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Đọc tệp: ca 5b, 5c (phần đọc), 7c, 7d; bộ đếm tiếng đọc tệp ca mẫu của editor
+- [x] Lõi: xem trước, ghi vào kho, bỏ lượt nhập
+- [x] Ca kho chỉ đọc, hết đĩa, khung khác chờ khóa, tìm và sao lưu
+- [x] Ba lệnh, hộp chọn nhiều tệp, hợp đồng, dòng ở đặc tả 02/12 §6
+- [x] Bộ kiểm đầy đủ, Bàn giao
+- [x] Sửa vòng 1
+- [x] Lấy `main`, nối P-G74 và P-G69
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 8 ngắt ở trước, giữa và sau lượt ghi.
+- [x] Mọi ca của Bảng ca; ca 8 ngắt ở trước, giữa và sau lượt ghi.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -104,4 +108,42 @@ Giao diện ([P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 8/8. Lõi ở `n2_library/file_import/`, ba lệnh ở `src-tauri/src/import_export.rs`. Bảng ca → bộ thử ở thân PR.
+
+**Điểm nối cho P-F66**
+
+- `vault_file_import_preview`: `paths: null` thì mở hộp chọn, trả `ready` hoặc `cancelled`. Đổi cách tách, đổi đích thì gọi lại với `files[].path`.
+- `vault_file_import`: gửi lại `files`, `split`, `drop_blank_paragraphs` của bản xem trước. Lỗi của lượt (`conflict.stale`, `vault.read_only`, `io.*`) đến qua `vault_job_status`, không phải từ lệnh.
+- `item_count` đếm cả bản thảo. Biên nhận chỉ có Chương đầu; «Mở Chương cuối» lấy từ `lib_chapter_list`.
+- `quote_style` là `curly`, `straight` hoặc `null`, cùng mã với `ed.quote_style`.
+- Đích `new_story` nhận `first_chapter_no` (0 đến 99.999) và `quote_style`, ghi cùng giao dịch nhập; `null` thì theo mặc định.
+
+**Cách làm cần người duyệt để ý**
+
+- Bỏ lượt nhập: mỗi Quyển, mỗi Chương và bản thảo ngoài Quyển là một mục Lưu trữ, cùng một giao dịch. Truyện mới thì còn lại Truyện trống, vì chưa có đường lưu trữ Truyện.
+- «Phần đầu» của một Quyển thành bản thảo trong Quyển đó; ngoài Quyển thì ở cấp Truyện.
+- Gộp Chương giữ dòng tên bị gộp thành đoạn chữ.
+
+**Ngoài Phạm vi sửa**
+
+- `n6_framework/configuration/` tách `set_scope_setting` chạy trong giao dịch của bên gọi, để ghi ngôn ngữ của Truyện mới qua đúng chủ.
+- Hai chỗ gọi `setup_desktop` chỉ dựng trên Windows, thêm một dòng cho hộp chọn mới: `window_recovery/windows/environment.rs`, `tests/reopen/fixture.rs`.
+
+**Để bên gộp sau nối:** P-F13 (ngoại truyện đang là Chương thường).
+
+**Sửa vòng 1** (báo cáo 1/1 19:05). Bốn ca mới đỏ trên `9460546c` (`cargo test -p lilikan-core --lib -- file_import manuscript`), xanh sau khi sửa.
+
+- Bất biến: bỏ lượt nhập không xóa gì. `delete_volume` nhận cách xử lý Quyển trống; lượt này chọn Lưu trữ, `lib_volume_delete` vẫn xóa hẳn. Ca: `archives_the_volumes_without_chapters` (Quyển trống ở đầu, giữa, cuối; gửi lại; khôi phục), `archives_a_volume_the_author_emptied`.
+- Bản thảo đang mở để viết: xét trước khi cất mục nào (`refuses_to_discard_a_draft_being_written`).
+- `import_receipts` do N1 ghi, đọc ở `manuscript/receipt.rs`.
+- Tệp tên «Mở đầu», «00 - Vĩ thanh» là Chương không số; tệp Lilikan xuất có số (`001-`) giữ số (`files_named_as_unnumbered_chapters_take_no_number`).
+
+**Lấy `main` lần ba** (Quyết định TL 1/1 20:16 UTC, mục Nên sửa của vòng 2)
+
+- Nhập vào một Quyển đang có, kể cả Quyển trống, theo luật của [P-G74](P-G74-chuong-dau-cua-quyen-trong.md) ca 9. `key_at_volume_end` tách ra `gap_at_volume_end` để cả lượt cùng chia một khoảng. Ca: `a_file_imported_into_an_empty_volume_follows_the_volume_order` (15 ca chung của P-G74), `imports_into_an_empty_volume_before_a_written_one`. Cả hai đỏ khi trả `chapter_keys` về luật cũ.
+- Số đầu và kiểu ngoặc của Truyện mới ([P-G69](P-G69-hop-cai-dat-cua-truyen.md) ca 7b). Ca: `a_new_story_takes_the_first_number_and_the_quote_style`; qua IPC `a_new_story_starts_at_the_number_of_the_file`.
+- `Pickers` theo bản của `main`, thêm `manuscripts`.
+
+**Câu hỏi cho TL:** Quyển **mới** của lượt nhập vẫn đứng cuối mạch kể, sau cả Chương ngoài Quyển, như đã duyệt. Tạo tay một Quyển rồi thêm Chương thì Chương đứng trước các Chương ngoài Quyển ở cuối. Có cần hai đường như nhau không? Đang giữ như đã duyệt.
+
+**Tiêu hao:** sáu phiên; phần trăm hạn mức không đo được.

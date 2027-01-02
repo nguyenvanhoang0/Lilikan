@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 39f02d3d5ede873a21d96fd7e3c24dec606d6e466af8893aa5e8c26371da695d
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 ba0025271ea92d282bcbedf4008701c5eb93dbc7e37f716f8ff3a06e13858ca0
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 import { invoke } from "@tauri-apps/api/core";
@@ -565,6 +565,12 @@ import type { VaultChapterMarkdownGetReq } from "../../types/gen/VaultChapterMar
 import type { VaultChapterMarkdownGetRes } from "../../types/gen/VaultChapterMarkdownGetRes";
 import type { VaultExportReq } from "../../types/gen/VaultExportReq";
 import type { VaultExportRes } from "../../types/gen/VaultExportRes";
+import type { VaultFileImportReq } from "../../types/gen/VaultFileImportReq";
+import type { VaultFileImportRes } from "../../types/gen/VaultFileImportRes";
+import type { VaultFileImportDiscardReq } from "../../types/gen/VaultFileImportDiscardReq";
+import type { VaultFileImportDiscardRes } from "../../types/gen/VaultFileImportDiscardRes";
+import type { VaultFileImportPreviewReq } from "../../types/gen/VaultFileImportPreviewReq";
+import type { VaultFileImportPreviewRes } from "../../types/gen/VaultFileImportPreviewRes";
 import type { VaultFolderRelinkReq } from "../../types/gen/VaultFolderRelinkReq";
 import type { VaultFolderRelinkRes } from "../../types/gen/VaultFolderRelinkRes";
 import type { VaultImportReq } from "../../types/gen/VaultImportReq";
@@ -1891,6 +1897,18 @@ export function vaultChapterMarkdownGet(req: VaultChapterMarkdownGetReq): Promis
 
 export function vaultExport(req: VaultExportReq): Promise<VaultExportRes> {
   return invoke<VaultExportRes>("vault_export", { req }).catch(throwAppError);
+}
+
+export function vaultFileImport(req: VaultFileImportReq): Promise<VaultFileImportRes> {
+  return invoke<VaultFileImportRes>("vault_file_import", { req }).catch(throwAppError);
+}
+
+export function vaultFileImportDiscard(req: VaultFileImportDiscardReq): Promise<VaultFileImportDiscardRes> {
+  return invoke<VaultFileImportDiscardRes>("vault_file_import_discard", { req }).catch(throwAppError);
+}
+
+export function vaultFileImportPreview(req: VaultFileImportPreviewReq): Promise<VaultFileImportPreviewRes> {
+  return invoke<VaultFileImportPreviewRes>("vault_file_import_preview", { req }).catch(throwAppError);
 }
 
 export function vaultFolderPick(req: VaultFolderPickReq): Promise<VaultFolderPickRes> {

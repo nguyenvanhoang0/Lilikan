@@ -22,8 +22,8 @@
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 240–300 | 240–300 | 168 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/import/resume.rs` | dòng 140–182 | 140–182 | 145 |
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot/document_records.rs` | dòng 45–103 | 45–103 | 315 |
-| 10 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 109–583 | 109–583 | 1.450 |
-| 11 | `src-tauri/src/import_export.rs` | dòng 335–385 | 335–385 | 173 |
+| 10 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 109–583 | 109–583 | 1.433 |
+| 11 | `src-tauri/src/import_export.rs` | dòng 335–385 | 335–385 | 166 |
 | 12 | `crates/lilikan-core/tests/wiki_placed_package.rs` | dòng 835–875 | 835–875 | 126 |
 
 ## Mục tiêu

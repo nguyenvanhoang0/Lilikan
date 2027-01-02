@@ -40,7 +40,7 @@ fn enable_modules(app: &Harness, story: &Value) {
     }
 }
 
-fn wait_for_index(app: &Harness) {
+pub(super) fn wait_for_index(app: &Harness) {
     drained(&app.state().session().unwrap());
 }
 
@@ -94,7 +94,7 @@ fn found_ideas(app: &Harness, story: &Value, text: &str) -> Vec<Value> {
         .collect()
 }
 
-fn search(app: &Harness, context: &Value, text: &str, filters: Value) -> Value {
+pub(super) fn search(app: &Harness, context: &Value, text: &str, filters: Value) -> Value {
     let mut req = json!({"query":text,"scope":{"kind":"context","context_id":context},"limit":100});
     req.as_object_mut()
         .unwrap()
@@ -112,7 +112,7 @@ fn screen_search(app: &Harness, context: &Value, text: &str) -> Value {
     )
 }
 
-fn hits_of<'a>(result: &'a Value, kind: &str) -> Vec<&'a Value> {
+pub(super) fn hits_of<'a>(result: &'a Value, kind: &str) -> Vec<&'a Value> {
     result["hits"]
         .as_array()
         .unwrap()
@@ -122,7 +122,7 @@ fn hits_of<'a>(result: &'a Value, kind: &str) -> Vec<&'a Value> {
         .collect()
 }
 
-fn context_of(app: &Harness, story: &Value) -> Value {
+pub(super) fn context_of(app: &Harness, story: &Value) -> Value {
     app.call("lib_story_get", json!({"story_id":story}))["context_id"].clone()
 }
 
@@ -133,7 +133,7 @@ fn index_path(data: &Path, vault_id: &Value) -> PathBuf {
 }
 
 /// Sao lưu Truyện rồi trả thư mục gói.
-fn back_up(app: &Harness, root: &Path, story: &Value) -> PathBuf {
+pub(super) fn back_up(app: &Harness, root: &Path, story: &Value) -> PathBuf {
     let destination = root.join("backup");
     std::fs::create_dir(&destination).unwrap();
     let job = Uuid::new_v4();

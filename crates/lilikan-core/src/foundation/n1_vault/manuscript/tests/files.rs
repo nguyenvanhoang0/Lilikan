@@ -41,7 +41,7 @@ fn orders_files_by_number() {
             ("2-Bến", Some("Bến"), Main, false),
             ("10-Chợ", Some("Chợ"), Main, false),
             ("026-Chương 26", None, Main, false),
-            ("Ghi chú", None, Main, false),
+            ("Ghi chú", Some("Ghi chú"), Main, false),
             ("NT-001-Đêm hội đèn", Some("Đêm hội đèn"), Side, false),
             ("NT-002-Ngoại truyện 2", None, Side, false),
             ("KS-Lời tựa", Some("Lời tựa"), Main, true),
@@ -52,9 +52,74 @@ fn orders_files_by_number() {
     assert_eq!(
         all_text(&files, &split),
         squeezed(
-            "Trống. Bến Bến. Chợ Chợ. Chưa tên. Không có tên. Đêm hội đèn Hội. Hai. Lời tựa Tựa. Bỏ rồi Cũ."
+            "Trống. Bến Bến. Chợ Chợ. Chưa tên. Ghi chú Không có tên. Đêm hội đèn Hội. Hai. Lời tựa Tựa. Bỏ rồi Cũ."
         )
     );
+}
+
+// Nghiệm thu P-G35, ca 5b: tệp không có dòng tên thì tên đề sẵn từ tên tệp.
+#[test]
+fn names_untitled_files_after_the_file() {
+    use ChapterKind::{Main, Side};
+    for (stem, title, kind) in [
+        ("12 - Bến sớm", Some("Bến sớm"), Main),
+        ("03. Bến sớm", Some("Bến sớm"), Main),
+        ("03_Bến_sớm", Some("Bến_sớm"), Main),
+        ("3 ngày mưa", Some("3 ngày mưa"), Main),
+        ("12 - 3 ngày mưa", Some("3 ngày mưa"), Main),
+        ("1.5 triệu", Some("1.5 triệu"), Main),
+        ("Chương 7 - Bến sớm", Some("Bến sớm"), Main),
+        ("Chương 7_ Bến_sớm", Some("Bến_sớm"), Main),
+        ("Chương 7", None, Main),
+        ("012", None, Main),
+        ("12 -", None, Main),
+        ("001-3 ngày mưa", Some("3 ngày mưa"), Main),
+        ("NT-002-Hội đèn", Some("Hội đèn"), Side),
+        ("Ngoại truyện 2 - Hội đèn", Some("Hội đèn"), Side),
+        ("Be\u{302}\u{301}n", Some("Bến"), Main),
+    ] {
+        let files = [named(stem, "Mưa."), named("zz", "# Đề mục\n\nNắng.")];
+        let split = split_files(&files).unwrap();
+        let chapter = split.chapters.iter().find(|chapter| chapter.file == 0);
+        let chapter = chapter.unwrap();
+        assert_eq!(
+            (chapter.title.as_deref(), chapter.kind),
+            (title, kind),
+            "{stem}"
+        );
+        let other = split.chapters.iter().find(|chapter| chapter.file == 1);
+        assert_eq!(other.unwrap().title.as_deref(), Some("Đề mục"));
+    }
+    // Một tệp thì tên tệp là tên Truyện, không phải tên Chương.
+    let split = split_files(&[named("12 - Bến sớm", "Mưa.")]).unwrap();
+    assert_eq!(split.chapters[0].title, None);
+}
+
+// Báo cáo vòng 1 của #1797: tên tệp «Mở đầu», «Vĩ thanh» là Chương không số như đề mục cùng tên
+// trong tệp. Tệp Lilikan xuất có số thì giữ loại của dấu, nhập lại không đổi số Chương.
+#[test]
+fn files_named_as_unnumbered_chapters_take_no_number() {
+    use ChapterKind::{Main, Side};
+    for (stem, kind, unnumbered) in [
+        ("Mở đầu", Main, true),
+        ("00 - Mở đầu", Main, true),
+        ("99. VĨ THANH", Main, true),
+        ("KS-Kết", Main, true),
+        ("001-Mở đầu", Main, false),
+        ("NT-001-Mở đầu", Side, false),
+        ("Chương 1 - Mở đầu", Main, false),
+        ("Mở đầu câu chuyện", Main, false),
+    ] {
+        let files = [named(stem, "Mưa."), named("Chương 1 - Một", "Nắng.")];
+        let split = split_files(&files).unwrap();
+        let chapter = split.chapters.iter().find(|chapter| chapter.file == 0);
+        let chapter = chapter.unwrap();
+        assert_eq!(
+            (chapter.kind, chapter.unnumbered),
+            (kind, unnumbered),
+            "{stem}"
+        );
+    }
 }
 
 // Chữ trần của `w:t` trong thân tệp, lấy thẳng từ XML mà không qua bộ đọc.

@@ -17,7 +17,7 @@
 | 2 | `docs/phat-trien/sqlite/journal/m08_journey/0001_khoi_tao.sql` | dòng 1–68 | 1–68 | 375 |
 | 3 | `src-tauri/src/journal.rs` | dòng 1–140 | 1–140 | 695 |
 | 4 | `docs/phat-trien/sqlite/so_chu_so_huu.toml` | dòng 907–1002 | 907–1002 | 191 |
-| 5 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 290–333 | 290–333 | 1.121 |
+| 5 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 290–333 | 290–333 | 1.108 |
 | 6 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 420–468 | 420–468 | 227 |
 | 7 | `src-tauri/src/journal.rs` | dòng 222–250 | 222–250 | 99 |
 | 8 | `src-tauri/src/journal/worker.rs` | dòng 65–166 | 65–166 | 696 |
