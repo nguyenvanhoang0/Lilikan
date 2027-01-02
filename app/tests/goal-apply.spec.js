@@ -138,7 +138,7 @@ test("case 8: today in the middle of a week moves the whole week, past weeks kee
   await expect(
     line(box(p), "Tuần này vẫn 7.000. Từ 14/12 là 3.000."),
   ).toBeVisible();
-  await radio(p, "Hôm nay").check();
+  await radio(p, "Tuần này").check();
   await expect(
     line(box(p), "Cả tuần này theo 3.000. Các tuần đã qua giữ số cũ."),
   ).toBeVisible();
@@ -161,12 +161,45 @@ test("case 8: today in the middle of a week moves the whole week, past weeks kee
   ]);
 });
 
+test("cases 7b and 8b: a week set on Tuesday and fixed on Thursday counts from Tuesday, and undo brings both numbers back", async ({
+  page: p,
+}) => {
+  await at(p, "01");
+  await p.reload();
+  await create(p, "Tuần", "30.000");
+  await at(p, "03");
+  await p.reload();
+  await open(p).click();
+  await save(p, "20.000");
+  await open(p).click();
+  await radio(p, "Tuần này").check();
+  await save(p, "3.000");
+  // Sáu ngày từ thứ Ba, không phải bốn ngày từ thứ Năm.
+  await expect(p.getByText(/^Tuần này 0 trên 2\.572 tiếng/)).toBeVisible();
+  await button(p, "Hoàn tác").click();
+  await expect(p.getByText(/^Tuần này 0 trên 25\.715 tiếng/)).toBeVisible();
+  await open(p).click();
+  await expect(
+    box(p).getByText("Tuần này vẫn 30.000. Đã hẹn 20.000 từ 07/12."),
+  ).toBeVisible();
+  expect(await changes(p)).toEqual([
+    [null, 20000],
+    ["2026-12-01", 3000],
+    ["2026-12-01", 30000],
+    ["2026-12-07", 20000],
+  ]);
+  const ids = (await ipc(p).calls())
+    .filter(({ command }) => command === "jourGoalTargetSet")
+    .map(({ req }) => req.op_id);
+  expect(new Set(ids).size).toBe(ids.length);
+});
+
 test("case 8: in the first week the new number counts from the day the goal was set", async ({
   page: p,
 }) => {
   await create(p, "Tuần", "30.000");
   await open(p).click();
-  await expect(radio(p, "Hôm nay")).toBeChecked();
+  await expect(radio(p, "Tuần này")).toBeChecked();
   await field(p).fill("3.000");
   await expect(
     line(
@@ -190,7 +223,7 @@ test("case 8: paused days split the week, and the sentence gives the real total"
   await p.reload();
   await press(p, "Tiếp tục");
   await open(p).click();
-  await radio(p, "Hôm nay").check();
+  await radio(p, "Tuần này").check();
   await field(p).fill("3.500");
   // Thứ Hai theo 7.000, hai ngày nghỉ, bốn ngày còn lại theo 3.500: 1.000 + 2.000.
   await expect(
@@ -214,7 +247,7 @@ test("case 8: a pause and resume on one day, which the week does not show, still
   await at(p, "09");
   await p.reload();
   await open(p).click();
-  await radio(p, "Hôm nay").check();
+  await radio(p, "Tuần này").check();
   await save(p, "3.500");
   // Lõi chỉ nhận từ ngày đoạn đang áp bắt đầu: thông báo nói đúng ngày đó.
   await expect(toast(p)).toContainText("áp từ 08/12.");
@@ -293,7 +326,7 @@ for (const width of [1100, 1440])
     await expect(field(p)).toBeFocused();
     await p.keyboard.type("3000");
     await p.keyboard.press("Tab");
-    await expect(radio(p, "Hôm nay")).toBeFocused();
+    await expect(radio(p, "Tuần này")).toBeFocused();
     await p.keyboard.press("ArrowRight");
     await expect(radio(p, "Tuần sau")).toBeChecked();
     const [story, group, hint] = await Promise.all(

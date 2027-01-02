@@ -1,7 +1,19 @@
 // Nghiệm thu P-U13 phần 1: «Mục tiêu viết…» đặt đúng Truyện đang viết khi hai Truyện cùng có tab Hành trình viết.
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 
+const workspace = JSON.parse(
+  readFileSync(
+    new URL("../src/lib/samples/workspace.json", import.meta.url),
+    "utf8",
+  ),
+);
+// Nháp rời ở Thư viện.
+const LOOSE = {
+  context_id: workspace.library_context_id,
+  ...workspace.docs.find(({ title }) => title === "Ghi chép về Bến Gió"),
+};
 const STORY = "00000000-0000-0000-0000-000000000010";
 const JOURNEY = "Hành trình viết";
 const UNTITLED = "Truyện chưa đặt tên";
@@ -200,4 +212,37 @@ test("case 6: closing the tab before the dialog opens drops the request", async 
   await ipc(page).release("jourGoalList", reads + 1);
   await openJourney(page);
   await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("case 4b: a loose draft has no goal dialog of any story, and the entries say why", async ({
+  page,
+}) => {
+  await openTwoStories(page);
+  // Một tab Hành trình viết chạy phía sau, rồi viết một nháp rời ở khung bên.
+  await openJourney(page);
+  await page.keyboard.press("Control+1");
+  await page.evaluate(
+    (hash) => (window.location.hash = hash),
+    `#/studio/${LOOSE.context_id}/${LOOSE.doc_id}`,
+  );
+  await expect(
+    page.getByRole("heading", { level: 1, name: LOOSE.title }),
+  ).toBeVisible();
+  await expect(writing(page)).toBeVisible();
+  await expect(strip(page).getByRole("tab", { name: JOURNEY })).toHaveCount(1);
+  await button(page, "Lệnh của tài liệu").click();
+  const item = page.getByRole("menuitem", { name: "Mục tiêu viết…" });
+  await expect(item).toBeDisabled();
+  await expect(item).toContainText("Mục tiêu đặt theo Truyện");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Control+Shift+P");
+  await page.keyboard.type(">muc tieu");
+  const row = page
+    .locator("dialog[open] [role=option]")
+    .filter({ hasText: "Mục tiêu viết…" });
+  await expect(row).toContainText("Mục tiêu đặt theo Truyện");
+  await expect(row).toBeDisabled();
+  await page.keyboard.press("Enter");
+  await expect(dialog(page)).toHaveCount(0);
+  expect(await sent(page, "jourGoalCreate")).toEqual([]);
 });

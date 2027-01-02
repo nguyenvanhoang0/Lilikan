@@ -109,7 +109,7 @@
         failed = true;
         goals = undefined;
         // Yêu cầu mở hộp hết hiệu lực, để hộp không tự bật ở lượt đọc sau.
-        goalAnswered(story);
+        goalAnswered({ story });
       }
     }
   }
@@ -133,8 +133,8 @@
   }
   // Lối vào thẳng hộp (HD-418). Nút mờ thì không mở hộp; lý do đã đứng ở nút.
   $effect(() => {
-    if (!goalAsked(story) || !ready || !goals || saving || form) return;
-    goalAnswered(story);
+    if (!goalAsked({ story }) || !ready || !goals || saving || form) return;
+    goalAnswered({ story });
     if (!disabled) form = { goals };
   });
   // Trang đọc xong, kể cả đọc lại, thì mới đọc mục tiêu.
@@ -147,7 +147,7 @@
       alive = false;
       generation++;
       // Tab đóng trước khi hộp mở thì yêu cầu hết hiệu lực, không đợi lần mở sau.
-      goalAnswered(own);
+      goalAnswered({ story: own });
       globalThis.clearTimeout(timer);
     };
   });

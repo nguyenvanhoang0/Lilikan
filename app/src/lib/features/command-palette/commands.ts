@@ -19,6 +19,8 @@ export interface PaletteCommand {
   // `pane` (mặc định) ghi vào khung đang sửa của tab, dù focus ở khung khác, như nút định dạng; `focus` ghi vào đúng
   // khung có focus, như Ctrl+H; `vault` chỉ cần kho ghi được.
   writeScope?: "pane" | "focus" | "vault";
+  // Lệnh đặt theo Truyện mà đang viết nháp rời: vẫn hiện nhưng mờ.
+  storyOnly?: boolean;
   // Mã `[feature]` của danh_muc_ma.toml (một hoặc nhiều); tắt một mã bất kỳ thì lệnh không hiện.
   // `null` là lệnh luôn có.
   feature: string | readonly string[] | null;
@@ -238,15 +240,16 @@ export interface WriteAccess {
   readonly focusEditable: boolean;
 }
 
-export type WriteBlock = "read_only" | "view_only";
+export type WriteBlock = "read_only" | "view_only" | "story_only";
 
 // Vì sao lệnh mờ; `null` là chạy được. Kho chỉ đọc thì mọi khung đều chỉ xem, nên nó là lý do đứng trước.
 export function writeBlock(
-  { writes, writeScope = "pane" }: PaletteCommand,
+  { writes, writeScope = "pane", storyOnly }: PaletteCommand,
   { readOnlyVault, paneEditable, focusEditable }: WriteAccess,
 ): WriteBlock | null {
   if (!writes) return null;
   if (readOnlyVault) return "read_only";
+  if (storyOnly) return "story_only";
   const allowed = { pane: paneEditable, focus: focusEditable, vault: true };
   return allowed[writeScope] ? null : "view_only";
 }

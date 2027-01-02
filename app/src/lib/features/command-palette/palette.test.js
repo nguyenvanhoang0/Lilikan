@@ -284,6 +284,7 @@ const EVERYTHING = {
   hasVersions: true,
   hasScenes: true,
   canSetGoal: true,
+  goalNeedsStory: false,
 };
 
 test("the app lists exactly the commands that have something to run", () => {

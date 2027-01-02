@@ -329,7 +329,7 @@
             <SegmentedControl
               label={t("journey.goal.apply")}
               options={[
-                { value: "now", label: t("journey.goal.this.day") },
+                { value: "now", label: t(`journey.goal.this.${period}`) },
                 {
                   value: "next",
                   label: t(`journey.goal.apply_from.${period}`),

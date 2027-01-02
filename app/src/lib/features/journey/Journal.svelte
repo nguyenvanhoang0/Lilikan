@@ -185,7 +185,7 @@
     } catch {
       failed = true;
       // Như khi đọc mục tiêu lỗi: hộp không tự bật ở lượt đọc sau.
-      goalAnswered(story as StoryId);
+      goalAnswered({ story: story as StoryId });
     }
   }
   // Thông báo sống ở vỏ ứng dụng, còn quyền Hoàn tác chỉ sống cùng trang này.

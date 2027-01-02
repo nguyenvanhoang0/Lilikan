@@ -32,6 +32,7 @@
   "journey.goal.apply_now.week": "Cả tuần này theo {target}. Các tuần đã qua giữ số cũ.",
   "journey.goal.apply_now.week_part": "Tuần này theo {target} từ {day}, cả tuần tính {count} {unit}. Các tuần đã qua giữ số cũ.",
   "journey.goal.apply_paused": "Mục tiêu đang tạm dừng. Bấm Tiếp tục là theo {target}.",
+  "journey.goal.story_only": "Mục tiêu đặt theo Truyện",
   "journey.goal.changed_done": "Đã đổi mục tiêu thành {target}, áp từ {day}.",
   "journey.goal.archived_done": "Đã bỏ mục tiêu viết.",
   "journey.goal.error": "Không đọc được mục tiêu viết.",

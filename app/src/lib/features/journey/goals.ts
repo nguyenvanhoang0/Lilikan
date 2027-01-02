@@ -64,7 +64,7 @@ export interface GoalDraft {
   readonly text: string;
   readonly measure: SimpleMeasure;
   readonly period: SimplePeriod;
-  // «Áp từ: hôm nay».
+  // «Áp từ» kỳ này: «hôm nay», «tuần này».
   readonly now: boolean;
 }
 
