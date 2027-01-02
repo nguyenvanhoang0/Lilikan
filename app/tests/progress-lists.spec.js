@@ -1,3 +1,4 @@
+// nhóm: progress
 // Ba danh sách của Tiến độ nói đúng tình trạng, giữ chỗ và giữ focus trên đường lệnh của app (phiếu P-F57 phần 2).
 import { expect, test } from "@playwright/test";
 import { composite, contrast } from "./support/contrast.js";

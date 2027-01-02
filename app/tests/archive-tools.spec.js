@@ -1,3 +1,4 @@
+// nhóm: archive, library
 // Lưu trữ khi có công cụ đang tắt, số đếm, và mọi lối mở tab của Thư viện (phiếu P-F97, Bảng ca 1 đến 8).
 import { expect, test } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";

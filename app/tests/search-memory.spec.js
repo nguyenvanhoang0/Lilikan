@@ -1,3 +1,4 @@
+// nhóm: search
 // Tìm kiếm nhớ trang và dòng đang xem, nhận câu từ thanh Tìm trong bài (phiếu P-F39, Phần 3, ca 14 đến 16b).
 import { expect, test } from "@playwright/test";
 import { installSampleHook } from "./support/sample-ipc.js";

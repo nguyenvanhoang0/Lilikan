@@ -1,3 +1,4 @@
+// nhóm: idea-capture, ideas
 import { expect, test } from "@playwright/test";
 
 // Ghi ý nhanh và cột Ý tưởng cạnh bản văn (phiếu P-F45, Phần 2), trên bộ lệnh mẫu.

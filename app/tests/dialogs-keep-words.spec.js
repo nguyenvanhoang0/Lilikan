@@ -1,3 +1,4 @@
+// nhóm: structure, journey, wiki-browse, ui
 // Hộp gửi lỗi không mất chữ, đóng hộp thì con trỏ về đúng chỗ (phiếu P-F95, Bảng ca), trên bộ lệnh mẫu.
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";

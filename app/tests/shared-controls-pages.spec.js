@@ -1,3 +1,4 @@
+// nhóm: ui, settings
 import { expect, test } from "@playwright/test";
 import { contrast } from "./support/contrast.js";
 import { installSampleHook } from "./support/sample-ipc.js";

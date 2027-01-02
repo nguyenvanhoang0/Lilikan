@@ -1,3 +1,4 @@
+// nhóm: search, studio-tabs
 // Kết quả Tìm kiếm mở cạnh Chương đang viết (phiếu P-F39, Bảng ca), trên bộ lệnh mẫu qua cầu Tauri giả.
 import { expect, test } from "@playwright/test";
 import { paperName } from "./support/paper-name.js";

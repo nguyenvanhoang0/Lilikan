@@ -1,3 +1,4 @@
+// nhóm: settings, app
 // P-F42 Phần 2, hàng 2b, 2b2, 2c, 9b: việc nền của mọi màn có chung một ô ở góc dưới, và nối lại kho không khóa app.
 import { expect, test } from "@playwright/test";
 import {

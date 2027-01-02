@@ -1,3 +1,4 @@
+// nhóm: journey, library
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";

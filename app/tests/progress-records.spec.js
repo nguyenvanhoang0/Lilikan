@@ -1,3 +1,4 @@
+// nhóm: progress
 // Ghi lần đăng đúng bản, sửa và bỏ lần ghi nhầm trên đường lệnh của app (phiếu P-F57).
 import { expect, test } from "@playwright/test";
 import { choices, pick, reader, row, rows } from "./support/progress-list.js";

@@ -1,3 +1,4 @@
+// nhóm: progress
 // Hộp «Nơi đăng…» ở trang Tiến độ: đổi tên, thêm, đặt mặc định (phiếu P-F57, ca 5).
 import { expect, test } from "@playwright/test";
 import { groupHeads, pick, rows } from "./support/progress-list.js";

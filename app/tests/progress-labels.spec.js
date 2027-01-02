@@ -1,3 +1,4 @@
+// nhóm: progress
 // Nhãn và dấu ở Tiến độ, và câu báo Chương đã đăng (phiếu P-F57 phần 2 ca 4, 5, 6; phần 1 ca MD-351).
 import { expect, test } from "@playwright/test";
 import { choices, row, rows } from "./support/progress-list.js";

@@ -1,3 +1,4 @@
+// nhóm: progress, library, structure
 // Dấu «Đã đăng» cạnh nhãn Chương ở trang Truyện và trang Quyển (phiếu P-F57 phần 2 ca 4, 5, 6): cùng chữ với Tiến độ.
 import { expect, test } from "@playwright/test";
 import { installSampleHook } from "./support/sample-ipc.js";

@@ -1,3 +1,4 @@
+// nhóm: editor, studio-tabs
 // Ctrl+F trong bài: về lại chỗ đang viết, tìm được chữ trong ngoặc (phiếu P-F39, Phần 2, ca 12 đến 13d).
 import { expect, test } from "@playwright/test";
 

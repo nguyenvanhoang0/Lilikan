@@ -1,3 +1,4 @@
+// nhóm: settings, app
 // P-F42 Phần 2: trạng thái sao lưu nói đúng khi thẻ thu gọn, khi rời Cài đặt và khi đọc lỗi.
 import { expect, test } from "@playwright/test";
 import {

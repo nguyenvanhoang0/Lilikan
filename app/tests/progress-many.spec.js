@@ -1,3 +1,4 @@
+// nhóm: progress
 // Ghi nhiều Chương đã đăng một lượt và Hoàn tác cả lượt trên đường lệnh của app (phiếu P-F57, ca 4, 6b).
 import { expect, test } from "@playwright/test";
 import { choices, pick, rows } from "./support/progress-list.js";

@@ -1,3 +1,4 @@
+// nhóm: ideas
 import { expect, test } from "@playwright/test";
 
 // Trang Ý tưởng: lỗi báo tại chỗ, focus, tình huống trống và chỉ đọc, hộp chọn bằng bàn phím (phiếu P-F45, Phần 1).

@@ -1,3 +1,4 @@
+// nhóm: wiki-browse
 // Phiếu P-K19: tìm hồ sơ bằng điều đã ghi trong hồ sơ, ở danh sách Wiki.
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";

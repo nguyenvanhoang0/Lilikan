@@ -1,3 +1,4 @@
+// nhóm: settings
 // P-G72, phần hộp Phục hồi: phần viết sau bản sao lưu cả kho. Việc ghép ở lõi: `tests/restore_merge.rs`.
 import { expect, test } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";

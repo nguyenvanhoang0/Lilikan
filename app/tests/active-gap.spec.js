@@ -1,3 +1,4 @@
+// nhóm: journey, settings
 // Nghiệm thu P-G98 trên màn thật với cầu mẫu: ô số phút ngừng tay, câu về cách tính phút viết, và lúc lõi im lặng.
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";

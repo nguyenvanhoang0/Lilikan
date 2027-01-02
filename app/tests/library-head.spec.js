@@ -1,3 +1,4 @@
+// nhóm: library
 // Đầu trang và khu Truyện của Thư viện (phiếu P-F97, Bảng ca 9 đến 14).
 import { expect, test } from "@playwright/test";
 import { paperName } from "./support/paper-name.js";

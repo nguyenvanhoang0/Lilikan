@@ -1,3 +1,4 @@
+// nhóm: journey, studio-tabs
 // Nghiệm thu P-U13 phần 1: «Mục tiêu viết…» đặt đúng Truyện đang viết khi hai Truyện cùng có tab Hành trình viết.
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";

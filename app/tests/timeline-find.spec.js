@@ -1,3 +1,4 @@
+// nhóm: timeline
 // Ô «Tìm cảnh» và chọn nhiều cảnh ở Timeline (phiếu P-F82). Số trong tên ca là hàng của Bảng ca.
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";

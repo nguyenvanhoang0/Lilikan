@@ -1,3 +1,4 @@
+// nhóm: settings, app
 // Phiếu P-C47: màn đang mở nói hộ lõi phần vừa sửa thuộc Truyện nào (ca 6, 9c), và chọn kho sau khi sổ kho bị mất
 // (ca 2, 2b, 2c). Lượt sao lưu thật ở bộ thử Rust `tests/package_jobs/automatic/changes.rs`, `tests/registry.rs`.
 import { expect, test } from "@playwright/test";
