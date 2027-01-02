@@ -547,8 +547,9 @@ fn a_sleep_boundary_keeps_the_unmeasured_gap_on_the_monotonic_clock() {
 
 #[test]
 // Duyệt vòng 2 #86 C5 (MHT-06): lượt lưu đầu đã commit nhưng phản hồi không tới giao diện; giao diện
-// gửi lại nguyên yêu cầu cùng `op_id` sau `[luu] cho_ket_qua_toi_da`. Hai lượt trả cùng revision, và
-// lượt gửi lại không phải hoạt động mới nên mốc kết phiên sử dụng không đổi.
+// gửi lại nguyên yêu cầu cùng `op_id`. Ca gửi lại sau hai lần `lech_ranh_gioi` thay vì chờ hết
+// `[luu] cho_ket_qua_toi_da`. Hai lượt trả cùng revision, và lượt gửi lại không phải hoạt động mới
+// nên mốc kết phiên sử dụng không đổi.
 fn resending_the_same_save_keeps_the_usage_session_end() {
     let root = tempfile::tempdir().unwrap();
     let (app, vault_id) = start(root.path());

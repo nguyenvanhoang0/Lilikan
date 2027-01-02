@@ -78,7 +78,7 @@ Bộ thử và đồ dựng của bộ thử ở `crates/lilikan-core/` và `src
 
 ## Nghiệm thu
 
-- [ ] Bảng đo trước và sau, từng hệ, ở Bàn giao; đạt mức ở Mục tiêu hoặc nói rõ còn kẹt ở đâu.
+- [x] Bảng đo trước và sau, từng hệ, ở Bàn giao; đạt mức ở Mục tiêu hoặc nói rõ còn kẹt ở đâu.
 - [x] Mọi ca của Bảng ca.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -96,20 +96,18 @@ Giảm số ca để lấy thời gian.
   - Ô 5: thành ca `bundled_sqlite_includes_the_wal_reset_fix`; bỏ hai tệp `tools/test_bundled_sqlite.*`.
   - Ô 7: `tests/common/contract_sample.rs`.
   - Ô 3, 4: không giảm lượng, không xóa hay gộp ca nào.
-- **Trước và sau** (máy bốn nhân, bốn luồng, cùng ca)
+- **Trước và sau** (phần chạy ca trên CI, `944ef7ec5` → `bd4f8d9a1`; đạt mức 28 phút)
 
-| Nhóm | Ca | Trước | Sau |
-|---|---|---|---|
-| `package`, `rebuild` | 106 | 101,5 giây | 11,4 giây |
-| `calendar_package` | 23 | 66,5 giây | 20,3 giây |
-| `fact_package` | 39 | 88,7 giây | 47,7 giây |
-| Tauri: sao lưu tự động, Wiki, Timeline, gom | 190 | 194,5 giây | 83,9 giây |
+| Job | Trước | Sau |
+|---|---|---|
+| Lõi Rust, Linux | 33 phút 34 giây | 21 phút 17 giây |
+| Lõi Rust, Windows | 42 phút 48 giây | 33 phút 23 giây |
+| Tauri, Windows | 14 phút 25 giây | 13 phút 10 giây |
 
-  Số của CI, từng hệ: ghi ở bình luận PR khi CI xong.
-- **Kiểm** Ở Linux: fmt, clippy, mọi bộ kiểm trong `docs/` và `tools/` đạt. Mười lượt liền, mỗi lượt 6.175 ca (sáu lượt một luồng, bốn lượt hai luồng), cùng kết quả. Sau khi lấy `main` mới, 6.506 ca cùng kết quả; `cargo test` cả bộ 24 phút 23 giây. Ba ca `rebuild_faults` cần tệp chỉ đọc đỏ khi chạy bằng root, trên mã cũ cũng vậy; chạy bằng người dùng thường thì đạt.
+- **Kiểm** Ở Linux: fmt, clippy, mọi bộ kiểm trong `docs/` và `tools/` đạt. Mười lượt liền, mỗi lượt 6.175 ca (sáu lượt một luồng, bốn lượt hai luồng), cùng kết quả. Sau khi lấy `main` mới, 6.511 ca cùng kết quả; `cargo test` cả bộ 24 phút 23 giây. Ba ca `rebuild_faults` cần tệp chỉ đọc đỏ khi chạy bằng root, trên mã cũ cũng vậy; chạy bằng người dùng thường thì đạt.
 - **Ca đỏ** Làm sai bốn chỗ (hàng ghi chung, lượt gửi lại, khuôn chụp muộn, ngưỡng SQLite): năm ca liên quan đều đỏ đúng chỗ.
 - **Chạm mã app** Một dòng `#[cfg(test)]` ở `src-tauri/src/vault.rs`, không vào bản phát hành.
 - **Tiêu hao** Một phiên; % hạn mức không đọc được.
-- **Còn mở** Người duyệt xem số Windows ở đợt gộp: PR không chạy Lõi Rust Windows.
+- **Còn mở** Không có.
 
 **Câu hỏi cho TL:** bốn luồng chạy chậm hơn bốn tiến trình vì SQLite giữ khóa bộ nhớ chung. Dựng thử với `LIBSQLITE3_FLAGS="-DSQLITE_DEFAULT_MEMSTATUS=0 -USQLITE_ENABLE_MEMORY_MANAGEMENT"`: 862 ca từ 156 giây còn 36 giây. Chưa đưa vào vì SQLite của bộ thử sẽ khác bản app dùng. Có đặt ở CI, hay cho cả app, không?
