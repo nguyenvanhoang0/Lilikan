@@ -33,7 +33,7 @@ pub use chapter_scenes::{
     ChapterScene, ChapterScenePart, ChapterScenes, PartPlace, create_scene_from_text,
     create_scene_from_text_with_hooks, read_chapter_scenes,
 };
-pub use parts::TimelineAnchorSave;
+pub use parts::{TimelineAnchorSave, TimelineTextMove};
 pub use scene::{
     PlannedScene, SceneFields, ScenePosition, archive_scene, archive_scene_with_hooks,
     create_scene, create_story_scene, move_scene, move_scene_with_hooks, restore_scene,

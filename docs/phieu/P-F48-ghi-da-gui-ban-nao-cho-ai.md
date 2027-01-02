@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-101; chủ dự án chốt 02/12 (XN-02): ghi chú tại Chương do tác giả tự thêm. Bảng `chapter_notes` có sẵn loại `beta_read`, `feedback`, chưa lệnh nào ghi. TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 7, 13. TL sửa 31/12 theo [đối chiếu mục đích 7:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0712-phien-ban.md). TL sửa 31/12 theo mô phỏng [#1768](https://github.com/nguyenvanhoang0/Lilikan/pull/1768). TL sửa 31/12 theo mô phỏng [#1773](https://github.com/nguyenvanhoang0/Lilikan/pull/1773). TL sửa 1/1 theo [đối chiếu mục đích 1/1 8:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0817-phien-ban.md). TL sửa 1/1 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1330.md). TL sửa 1/1 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2030.md).
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX, Hợp đồng · **Mô phỏng** #1773 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F46](P-F46-cot-phien-ban-luot-hai.md), [P-G52](P-G52-xuat-dung-ban-dang-hien.md); **Mở khóa** —
+- **Cần có trước** [P-G52](P-G52-xuat-dung-ban-dang-hien.md) ([P-F46](P-F46-cot-phien-ban-luot-hai.md) đã gộp #1678); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -16,7 +16,7 @@
 | 1 | `docs/phat-trien/sqlite/workspace/nen/0006_n1_ghi_chu_chuong.sql` | dòng 1–32 | 1–32 | 275 |
 | 2 | `docs/hien-hanh/Lilikan-10-Du-lieu-va-trang-thai-can-luu.md` | dòng 85–126 | 85–126 | 4.276 |
 | 3 | `docs/thiet-ke/van-ban/A13-Phien-ban-va-luong-mo.md` | dòng 108–140 | 108–140 | 385 |
-| 4 | `docs/phieu/P-G01-ghi-chu-gan-doan.md` | dòng 30–98 | 30–98 | 1.223 |
+| 4 | `docs/phieu/P-G01-ghi-chu-gan-doan.md` | dòng 30–98 | 30–98 | 1.246 |
 
 ## Mục tiêu
 

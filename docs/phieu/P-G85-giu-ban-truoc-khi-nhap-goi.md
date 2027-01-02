@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2027-01-01 07:45 (UTC+07:00)
 - **Ảnh hưởng đến** nhập gói, Cài đặt › Dữ liệu.
-- **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 53 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). HD-435. Trước mắt [P-F98](P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md) nói rõ trên màn. TL sửa 1/1 theo mô phỏng [#1938](https://github.com/nguyenvanhoang0/Lilikan/pull/1938).
+- **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 53 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). HD-435. Trước mắt [P-F98](P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md) nói rõ trên màn. TL sửa 1/1 theo mô phỏng [#1938](https://github.com/nguyenvanhoang0/Lilikan/pull/1938). TL sửa 1/1 theo mô phỏng [#1942](https://github.com/nguyenvanhoang0/Lilikan/pull/1942).
 
-- **Làn** A · **Bước** Đợt 6 (sau beta) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng, UI/UX · **Mô phỏng** #1938 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Làn** A · **Bước** Đợt 6 (sau beta) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng, UI/UX · **Mô phỏng** #1942 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md) ([P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md) đã gộp #1698) ([P-F98](P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md) đã gộp #1836); **Mở khóa** —
 
 ## Mục lục đọc
 
-**7 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G85`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**10 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G85`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,6 +20,9 @@
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/export/package_archive.rs` | dòng 40–172 | 40–172 | 452 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 48–83 | 48–83 | 235 |
 | 7 | `src-tauri/src/jobs.rs` | dòng 62–67 | 62–67 | 13 |
+| 8 | `src-tauri/src/import_export.rs` | dòng 248–314 | 248–314 | 196 |
+| 9 | `src-tauri/src/jobs.rs` | dòng 96–218 | 96–218 | 397 |
+| 10 | `docs/phieu/P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md` | dòng 75–86 | 75–86 | 180 |
 
 ## Mục tiêu
 
@@ -48,15 +51,16 @@ Nhập gói từ máy kia, chọn nhận bản trong gói cho «Ông Sáu». Hô
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/import/` (hàm cho biết mục nào sẽ bị thay hẳn), `n1_vault/export/` (xuất cả gói Toàn Thư viện), `n1_vault/backup/support.rs` (phép đo chỗ trống) và bộ thử; `src-tauri/src/import_export.rs`, `jobs.rs`, `main.rs`; `app/src/app/App.svelte`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (trường mới của `vault_import`, một lệnh liệt kê; phiếu cho phép); `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (số bản giữ); `app/src/lib/features/transfer/`, `app/src/lib/features/settings/`, `app/src/lib/i18n/vi.json`, `app/src/lib/bridge/`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/foundation/n1_vault/import/` (hàm cho biết mục nào sẽ bị thay hẳn), `n1_vault/export/` (xuất cả gói Toàn Thư viện), `n1_vault/backup/support.rs` (phép đo chỗ trống) và bộ thử; `src-tauri/src/import_export.rs`, `jobs.rs`, `main.rs`; `app/src/app/App.svelte`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (trường mới của `vault_import`, `vault_import_preview`, `vault_job_status`, một lệnh liệt kê; phiếu cho phép); `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (số bản giữ); `app/src/lib/features/transfer/`, `app/src/lib/features/settings/`, `app/src/lib/i18n/vi.json`, `app/src/lib/bridge/`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
 
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt (`lam-tu-dong.md` §4).** Bản giữ là gói .zip thường của [P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md), đặt ở vùng dữ liệu của app, cạnh bản giữ của [P-G73](P-G73-giu-ban-truoc-khi-nang-cap-kho.md).
 - `PackageExportRequest` nhận cả phạm vi Toàn Thư viện; nay chỉ nhận một Truyện. Nhập lại gói Toàn Thư viện của chính kho đó thì lõi đã cho.
 - **Biên nhận** là tệp JSON cạnh gói giữ, ở `<dữ liệu app>/pre-import/<vault_id>/`: `op_id`, phạm vi, giờ, tên gói, và danh sách mục bị thay (mã, loại, tên) để mở lại thì chọn sẵn đúng các mục đó.
-- Hết chỗ: trả `needed_bytes` ở biên nhận của việc như P-G73, không thêm trường vào `AppError`. «Nhập mà không giữ» gửi `op_id` mới kèm `skip_keep: true`.
-- Lệnh đọc `vault_pre_import_list` cho Cài đặt › Dữ liệu; mở một bản giữ thì vào màn nhập kèm mã bản giữ, không gửi đường dẫn.
+- Hết chỗ: `vault_job_status` trả `receipt: { needed_bytes }` cả khi việc hỏng (sửa `jobs.rs`, nay việc hỏng không kèm biên nhận), không thêm trường vào `AppError`. «Nhập mà không giữ» gửi `op_id` mới kèm `skip_keep: true`.
+- Lệnh đọc `vault_pre_import_list` cho Cài đặt › Dữ liệu; mở một bản giữ thì vào màn nhập kèm mã bản giữ, không gửi đường dẫn: `vault_import_preview` và `vault_import` nhận `pre_import_id` không bắt buộc, lúc đó `package_path` để trống. `skip_keep`, `pre_import_id` nằm trong phép so «cùng `op_id`, cùng yêu cầu».
+- Mỗi gói giữ một biên nhận riêng; lượt chạy tiếp đối chiếu theo (`op_id`, phạm vi), gói nào đã kiểm đạt thì bỏ qua gói đó.
 - «Bị thay hẳn» là loại mục mà lõi ghi đè không tạo phiên bản, theo đúng bảng P-F98 đã lập ở Bàn giao; một hàm ở lõi trả lời, không liệt kê ở màn.
 - Nằm trong cùng một việc với lượt nhập; biên nhận ghi tên các bản giữ để màn kết quả nói «Đã giữ bản trước khi nhập».
 

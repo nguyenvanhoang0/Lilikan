@@ -158,6 +158,7 @@ for (const item of CASES) {
       volumes.map((volume_id) => ({ volume_id })),
       await list(),
       place,
+      1,
     );
     await commands.libDraftToChapter({
       op_id: op_id(),

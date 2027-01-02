@@ -7,7 +7,7 @@ use crate::{
     },
     foundation::n1_vault::storage::{DbFile, Vault},
 };
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -305,13 +305,8 @@ pub fn lib_draft_to_chapter_with_hooks(
         };
         insert_chapter(tx, create, context, &title, &sort_key, now)?;
         // Hai loại vị trí loại trừ nhau ngay khi INSERT, không chỉ lúc commit.
-        tx.execute(
-            "DELETE FROM doc_placements WHERE context_id=? AND doc_id=?",
-            params![ctx, doc],
-        )?;
-        invalidate_volume_undo_placement(tx, context, req.doc_id.0)?;
+        leave_draft_place(tx, context, req.doc_id, true)?;
         link_main_doc(tx, context, chapter_id, req.doc_id)?;
-        crate::foundation::n3_editor::clear_chapter_doc_title(tx, req.doc_id)?;
         let joined = DraftBecameChapter {
             op_id: req.op_id,
             context_id: context,
@@ -358,6 +353,25 @@ pub fn lib_draft_to_chapter_with_hooks(
         record_changes(tx, req.op_id, context, "chapter_from_doc", &changes, now)?;
         Ok(LibDraftToChapterRes { chapter_id })
     })
+}
+
+/// Bỏ chỗ đứng trực tiếp của Bản thảo ngay trước khi Doc thành nội dung Chương, trong giao dịch của bên gọi.
+/// Doc chính (`is_main`) để lại tên trống vì tên từ đó nằm ở Chương. Doc vắng trả `notfound.object`.
+pub(in crate::foundation) fn leave_draft_place(
+    tx: &Transaction<'_>,
+    context: ContextId,
+    doc: DocId,
+    is_main: bool,
+) -> Result<(), AppError> {
+    tx.execute(
+        "DELETE FROM doc_placements WHERE context_id=? AND doc_id=?",
+        params![context.to_bytes(), doc.to_bytes()],
+    )?;
+    invalidate_volume_undo_placement(tx, context, doc.0)?;
+    if is_main {
+        crate::foundation::n3_editor::clear_chapter_doc_title(tx, doc)?;
+    }
+    Ok(())
 }
 
 // Một Chương tạo trắng cũng dùng op_id làm ID. Phải đối chiếu cả loại lượt và đích. Lượt đã hoàn tác không còn Chương để trả.

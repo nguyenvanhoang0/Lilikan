@@ -13,6 +13,7 @@ import {
   cfgDiagMark,
   cfgIncidentGet,
   cfgScopeGet,
+  cfgScopeSet,
   cfgToolsChange,
   cfgToolsGet,
   edDocCreate,
@@ -24,10 +25,13 @@ import {
   edResumeGet,
   verCompare,
   verCreate,
+  verCreateUndo,
   verList,
+  verRename,
   verRestore,
   verRevisionGet,
   verSetMain,
+  verSetWorking,
   edResumeSet,
   jourGoalList,
   jourGoalPinList,
@@ -58,6 +62,9 @@ import {
   libProgressConfirmManyUndo,
   libChaptersMove,
   libChaptersMoveUndo,
+  libChapterSplit,
+  libChapterSplitPreview,
+  libChapterSplitUndo,
   libDocPlaceGet,
   libDraftList,
   libDraftMove,
@@ -83,6 +90,7 @@ import {
   ideaShare,
   ideaUnshare,
   ideaCopy,
+  ideaDraftCreate,
   ideaTagRename,
   ideaTagRemove,
   tlTimelineAllList,
@@ -119,6 +127,7 @@ import {
   libReviewResolve,
   libStoryGet,
   libStoryUpdate,
+  libVolumeChaptersMove,
   libVolumeCreate,
   libVolumeDelete,
   libVolumeDeleteUndo,
@@ -168,6 +177,7 @@ import {
   vaultPackageExport,
   vaultAppInfoGet,
   vaultLastGet,
+  cfgDiagReportGet,
   cfgLocalGet,
   cfgLocalSet,
   edCheckDismissalAdd,
@@ -198,6 +208,7 @@ export interface WritingCommands {
 
   readonly vaultLastGet: typeof vaultLastGet;
   readonly vaultAppInfoGet: typeof vaultAppInfoGet;
+  readonly cfgDiagReportGet: typeof cfgDiagReportGet;
   readonly cfgLocalGet: typeof cfgLocalGet;
   readonly cfgLocalSet: typeof cfgLocalSet;
   readonly edCheckDismissalAdd: typeof edCheckDismissalAdd;
@@ -268,6 +279,7 @@ export interface WritingCommands {
   readonly ideaShare: typeof ideaShare;
   readonly ideaUnshare: typeof ideaUnshare;
   readonly ideaCopy: typeof ideaCopy;
+  readonly ideaDraftCreate: typeof ideaDraftCreate;
   readonly ideaTagRename: typeof ideaTagRename;
   readonly ideaTagRemove: typeof ideaTagRemove;
   readonly tlTimelineAllList: typeof tlTimelineAllList;
@@ -304,6 +316,9 @@ export interface WritingCommands {
   readonly libChapterStagesGet: typeof libChapterStagesGet;
   readonly libChaptersMove: typeof libChaptersMove;
   readonly libChaptersMoveUndo: typeof libChaptersMoveUndo;
+  readonly libChapterSplit: typeof libChapterSplit;
+  readonly libChapterSplitPreview: typeof libChapterSplitPreview;
+  readonly libChapterSplitUndo: typeof libChapterSplitUndo;
   readonly libProgressConfirm: typeof libProgressConfirm;
   readonly libProgressUndo: typeof libProgressUndo;
   readonly libProgressConfirmManyPreview: typeof libProgressConfirmManyPreview;
@@ -328,6 +343,7 @@ export interface WritingCommands {
   readonly jourPinRemove: typeof jourPinRemove;
   readonly libChapterCreate: typeof libChapterCreate;
   readonly libStoryUpdate: typeof libStoryUpdate;
+  readonly libVolumeChaptersMove: typeof libVolumeChaptersMove;
   readonly libVolumeCreate: typeof libVolumeCreate;
   readonly libVolumeDelete: typeof libVolumeDelete;
   readonly libVolumeDeleteUndo: typeof libVolumeDeleteUndo;
@@ -347,10 +363,13 @@ export interface WritingCommands {
   readonly edDocRename: typeof edDocRename;
   readonly verCompare: typeof verCompare;
   readonly verCreate: typeof verCreate;
+  readonly verCreateUndo: typeof verCreateUndo;
   readonly verList: typeof verList;
+  readonly verRename: typeof verRename;
   readonly verRestore: typeof verRestore;
   readonly verRevisionGet: typeof verRevisionGet;
   readonly verSetMain: typeof verSetMain;
+  readonly verSetWorking: typeof verSetWorking;
   readonly edLayoutGet: typeof edLayoutGet;
   readonly edLayoutSet: typeof edLayoutSet;
   readonly edResumeGet: typeof edResumeGet;
@@ -359,6 +378,7 @@ export interface WritingCommands {
   readonly cfgIncidentGet: typeof cfgIncidentGet;
   readonly cfgActivityMark: typeof cfgActivityMark;
   readonly cfgScopeGet: typeof cfgScopeGet;
+  readonly cfgScopeSet: typeof cfgScopeSet;
   readonly cfgToolsChange: typeof cfgToolsChange;
   readonly cfgToolsGet: typeof cfgToolsGet;
   readonly wikiCitationList: typeof wikiCitationList;
@@ -371,6 +391,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   ...SEARCH_TAURI_COMMANDS,
   vaultAppInfoGet,
   vaultLastGet,
+  cfgDiagReportGet,
   cfgLocalGet,
   cfgLocalSet,
   edCheckDismissalAdd,
@@ -441,6 +462,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   ideaShare,
   ideaUnshare,
   ideaCopy,
+  ideaDraftCreate,
   ideaTagRename,
   ideaTagRemove,
   tlTimelineAllList,
@@ -477,6 +499,9 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   libChapterStagesGet,
   libChaptersMove,
   libChaptersMoveUndo,
+  libChapterSplit,
+  libChapterSplitPreview,
+  libChapterSplitUndo,
   libProgressConfirm,
   libProgressUndo,
   libProgressConfirmManyPreview,
@@ -501,6 +526,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   jourPinRemove,
   libChapterCreate,
   libStoryUpdate,
+  libVolumeChaptersMove,
   libVolumeCreate,
   libVolumeDelete,
   libVolumeDeleteUndo,
@@ -523,10 +549,13 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   edResumeGet,
   verCompare,
   verCreate,
+  verCreateUndo,
   verList,
+  verRename,
   verRestore,
   verRevisionGet,
   verSetMain,
+  verSetWorking,
   edResumeSet,
   cfgDiagMark,
   cfgIncidentGet,
@@ -539,6 +568,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   libProgressRevoke,
   cfgActivityMark,
   cfgScopeGet,
+  cfgScopeSet,
   cfgToolsChange,
   cfgToolsGet,
   wikiCitationList,

@@ -27,6 +27,7 @@ mod draft_references;
 mod ideas;
 mod lifecycle;
 mod link_target;
+mod new_draft;
 mod package;
 mod placement;
 mod review;
@@ -36,6 +37,7 @@ pub use review::{
     card_position, close_review, next_card, open_review, rate_card, undo_review, view_review,
 };
 mod tags;
+mod text_move;
 mod text_positions;
 mod use_targets;
 mod uses;
@@ -48,6 +50,7 @@ pub use ideas::{
     edit_idea, list_ideas, read_idea,
 };
 pub use lifecycle::{archive_idea, restore_idea, set_idea_lifecycle};
+pub use new_draft::{IdeaDraft, draft_from_idea};
 pub use package::IdeaPackageCodec;
 pub use placement::{IdeaVolumeLifecycle, idea_volume, place_idea_in_volume};
 pub use search::{IdeaSearchProjector, search_ideas};
@@ -55,6 +58,7 @@ pub use text_positions::{IdeaText, read_idea_text, read_seen_idea_text};
 
 pub use tags::{Tag, create_tag, link_tag, list_tags, remove_tag, rename_tag, tags_for_idea};
 
+pub use text_move::IdeaTextMove;
 pub use uses::{
     IdeaUse, IdeaUseSummary, IdeaUseTargetState, attach_idea_use, detach_idea_use, list_idea_uses,
     restore_idea_use, set_idea_use_code, summarize_idea_uses,

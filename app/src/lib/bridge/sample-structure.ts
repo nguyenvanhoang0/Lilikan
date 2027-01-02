@@ -41,12 +41,16 @@ export interface SampleGather {
   order: ChapterId[];
   from: { chapter_id: ChapterId; volume_id: VolumeId | null }[];
   created: VolumeId | null;
-  // Quyển trống được mở lại rồi đổi chỗ: Quyển đứng ngay sau nó trước và sau lượt gom (`null` là cuối danh sách).
+  // Quyển đổi chỗ trong lượt (Quyển trống mở lại, hoặc Quyển được dời cùng Chương): Quyển đứng ngay sau nó trước và sau lượt gom (`null` là cuối danh sách).
   placed: {
     volume_id: VolumeId;
     from: VolumeId | null;
     to: VolumeId | null;
   } | null;
+  // Chương đi theo Quyển lúc đang ở Lưu trữ: Hoàn tác không đòi chúng còn ở Lưu trữ hay đã lấy lại.
+  hidden?: ChapterId[];
+  // Lượt chỉ đổi chỗ Quyển không có Chương nào mang dấu đã hoàn tác.
+  undone?: boolean;
 }
 
 type Placed = Pick<Volume, "volume_id">;
@@ -87,6 +91,33 @@ export function volumeAfterGroup(
   return volumes.find((item) => first(item.volume_id) > own)?.volume_id ?? null;
 }
 
+// Mọi Chương sau khi dời Quyển `id` tới trước `before`, như `group_seat` của lõi: Chương ở Lưu trữ của Quyển đi theo
+// nhóm, Chương ở Lưu trữ của Quyển khác cũng làm mốc.
+export function toldAfterVolumeMove<T extends Chapter>(
+  volumes: readonly Placed[],
+  chapters: readonly T[],
+  id: VolumeId,
+  before: VolumeId | null,
+): T[] {
+  const place = (volume: VolumeId | null) =>
+    volumes.findIndex((item) => item.volume_id === volume);
+  const target = before === null ? volumes.length : place(before);
+  const group = chapters.filter((item) => item.volume_id === id);
+  const rest = chapters.filter((item) => item.volume_id !== id);
+  const edges = (list: readonly Placed[]) =>
+    list
+      .map(({ volume_id }) => ({
+        first: rest.findIndex((item) => item.volume_id === volume_id),
+        end: rest.findLastIndex((item) => item.volume_id === volume_id) + 1,
+      }))
+      .filter(({ end }) => end > 0);
+  const first = edges(volumes.slice(target))[0]?.first;
+  const last = edges(volumes.slice(0, target)).at(-1)?.end;
+  const index = target < place(id) ? (first ?? last) : (last ?? first);
+  if (index === undefined) return [...chapters];
+  return [...rest.slice(0, index), ...group, ...rest.slice(index)];
+}
+
 export interface MovedChapter extends Chapter {
   // Lượt dời gần nhất, để biết Chương đã bị dời tiếp sau lượt gom.
   moved_by?: string;
@@ -98,8 +129,12 @@ export function sampleStamp(chapters: readonly Chapter[]): string {
   );
 }
 
-// Số Chương theo loại: dãy chính đếm chung, loại có dãy riêng đếm riêng, loại không đánh số thì trống.
-export function sampleNumbers(chapters: readonly Chapter[]): (number | null)[] {
+// Số Chương theo loại: dãy chính đếm chung từ số đầu của Truyện, loại có dãy riêng đếm riêng từ 1, loại không đánh số
+// thì trống.
+export function sampleNumbers(
+  chapters: readonly Chapter[],
+  first: number,
+): (number | null)[] {
   const counts = new Map<string, number>();
   return chapters.map(({ kind_id }) => {
     const rule = SAMPLE_KINDS.find((kind) => kind.kind_id === kind_id);
@@ -107,7 +142,7 @@ export function sampleNumbers(chapters: readonly Chapter[]): (number | null)[] {
     const sequence = rule.numbering === "main_seq" ? "main" : `own/${kind_id}`;
     const number = (counts.get(sequence) ?? 0) + 1;
     counts.set(sequence, number);
-    return number;
+    return sequence === "main" ? first - 1 + number : number;
   });
 }
 

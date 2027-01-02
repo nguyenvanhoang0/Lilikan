@@ -10,7 +10,10 @@
   import { toAppError } from "../../workspace/autosave";
   import { buildPlaces, type Place } from "./compare";
   import { liveVersions } from "./live-versions.svelte";
-  import { versionOf } from "./version-book";
+  import MarkCommands from "./MarkCommands.svelte";
+  import { markNames } from "./labels";
+  import type { OpenedRow } from "./return-focus";
+  import { sessionMarks, versionOf } from "./version-book";
   import VersionCompare from "./VersionCompare.svelte";
 
   interface Props {
@@ -18,10 +21,21 @@
     target: DocTarget;
     revisionId: string;
     compareWith: string | null;
+    // Tên của mốc, và hàng của cột đã mở nó: có đủ thì khung có lệnh so sánh và viết tiếp từ mốc.
+    name?: string;
+    opener?: OpenedRow;
     onclose: () => void;
   }
 
-  let { commands, target, revisionId, compareWith, onclose }: Props = $props();
+  let {
+    commands,
+    target,
+    revisionId,
+    compareWith,
+    name,
+    opener,
+    onclose,
+  }: Props = $props();
 
   interface Loaded {
     readonly before: JsonValue;
@@ -99,7 +113,15 @@
       versions &&
       (versionOf(versions, id ?? "") ??
         versions.versions.find((item) => item.tip_revision_id === revision));
-    return version && { version, content };
+    if (!versions || !version) return undefined;
+    // Mốc cũ của một phiên bản mang giờ của nó, để không lẫn với bản mới nhất khi đứng cạnh nhau.
+    const marks = sessionMarks(versions, version.version_id);
+    const mark = marks.find((item) => item.revision_id === revision);
+    const name =
+      mark && revision !== version.tip_revision_id
+        ? markNames(version, marks).get(mark.checkpoint_id)
+        : undefined;
+    return { version, content, ...(name !== undefined && { name }) };
   }
 
   // Danh sách đọc lại sau khi mốc bị dọn thì bài đang đọc vẫn còn trên màn: giữ tên lấy lúc đầu.
@@ -122,13 +144,34 @@
 {#if error && !missing}
   <ErrorState {error} onretry={() => (attempt += 1)} />
 {:else}
-  <VersionCompare
-    framed
-    situation={loaded || missing ? "normal" : "loading"}
-    {before}
-    {after}
-    comparing={compareWith !== null}
-    places={loaded?.places ?? []}
-    {onclose}
-  />
+  <div class="revision">
+    {#if compareWith === null && loaded && !missing && name && opener}
+      <MarkCommands {target} {revisionId} {name} {opener} />
+    {/if}
+    <VersionCompare
+      framed
+      situation={loaded || missing ? "normal" : "loading"}
+      {before}
+      {after}
+      comparing={compareWith !== null}
+      places={loaded?.places ?? []}
+      {onclose}
+    />
+  </div>
 {/if}
+
+<style>
+  .revision {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    min-block-size: 0;
+  }
+
+  /* Phần còn lại dưới hàng lệnh là của bài. */
+  .revision > :global(.compare.framed) {
+    flex: 1;
+    block-size: auto;
+    min-block-size: 0;
+  }
+</style>

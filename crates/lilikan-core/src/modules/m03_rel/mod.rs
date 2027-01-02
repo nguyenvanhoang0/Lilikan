@@ -256,3 +256,5 @@ mod ranks;
 pub use ranks::*;
 mod skills;
 pub use skills::*;
+mod text_move;
+pub use text_move::RelationTextMove;

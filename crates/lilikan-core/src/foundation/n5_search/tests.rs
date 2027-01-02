@@ -798,7 +798,7 @@ fn follows_main_version_changes_and_retries_failed_index_write() {
     assert_eq!(workspace.cursor(), event.seq);
     assert_main("hải đăng", "mưa ngâu", v1_tip);
 
-    set_main(v2.version_id, v1_tip);
+    set_main(v2.version_id, v2_tip);
     workspace.update();
     assert_main("mưa ngâu", "hải đăng", v2_tip);
 }

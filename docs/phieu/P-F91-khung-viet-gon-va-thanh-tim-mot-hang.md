@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 18:15 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo.
-- **Bản sửa của** Không có. Gộp P-F81, P-F83 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án yêu cầu 31/12 17:59, kèm ảnh ba khung và thanh Tìm bị xuống hàng; 18:01 thêm việc bỏ viền focus của vùng viết. TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md). TL sửa 1/1 theo [kiểm định mã nguồn 1/1 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0348.md). Hàng 7c và ca 5c, 10 của Phần 2 từ [đối chiếu giao diện 1/1 13:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1313-soan-thao.md). Ca 6b, 6c của Phần 3 từ [đối chiếu giao diện 1/1 14:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1412-soan-thao-tab.md). Ca 11 của Phần 2 từ [đối chiếu giao diện 1/1 15:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1511-cot-cong-cu.md). TL sửa 1/1 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1730.md). TL sửa 1/1 theo [đối chiếu giao diện 1/1 18:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1813-khung-app.md).
+- **Bản sửa của** Không có. Gộp P-F81, P-F83 vào phiếu này 31/12 22:10 để làm trong một PR (chủ dự án 31/12 22:03). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án yêu cầu 31/12 17:59, kèm ảnh ba khung và thanh Tìm bị xuống hàng; 18:01 thêm việc bỏ viền focus của vùng viết. TL sửa 31/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1830.md). TL sửa 1/1 theo [kiểm định mã nguồn 1/1 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0348.md). Hàng 7c và ca 5c, 10 của Phần 2 từ [đối chiếu giao diện 1/1 13:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1313-soan-thao.md). Ca 6b, 6c của Phần 3 từ [đối chiếu giao diện 1/1 14:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1412-soan-thao-tab.md). Ca 11 của Phần 2 từ [đối chiếu giao diện 1/1 15:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1511-cot-cong-cu.md). TL sửa 1/1 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1730.md). TL sửa 1/1 theo [đối chiếu giao diện 1/1 18:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1813-khung-app.md). [đối chiếu giao diện 2/1 5:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/0513-phien-ban.md), HD-529, HD-531.
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -13,22 +13,22 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 35–192 | 35–192 | 477 |
-| 2 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 194–378 | 194–378 | 438 |
-| 3 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 280–340 | 280–340 | 148 |
+| 1 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 35–192 | 35–192 | 467 |
+| 2 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 194–378 | 194–378 | 451 |
+| 3 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 280–340 | 280–340 | 141 |
 | 4 | `app/src/lib/editor/FindBar.svelte` | dòng 36–75 | 36–75 | 104 |
 | 5 | `app/src/lib/editor/FindBar.svelte` | dòng 238–335 | 238–335 | 191 |
 | 6 | `app/src/lib/editor/FindBar.svelte` | dòng 378–451 | 378–451 | 133 |
 | 7 | `app/src/lib/ui/basic/LineGlyph.svelte` | dòng 1–81 | 1–81 | 363 |
-| 8 | `app/src/lib/editor/DocEditor.svelte` | dòng 145–175 | 145–175 | 79 |
+| 8 | `app/src/lib/editor/DocEditor.svelte` | dòng 145–175 | 145–175 | 70 |
 | 9 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | dòng 50–72 | 50–72 | 517 |
 | 10 | `app/src/lib/editor/SelectionBar.svelte` | dòng 1–104 | 1–104 | 392 |
 | 11 | `app/src/lib/editor/SelectionLayer.svelte` | dòng 120–220 | 120–220 | 378 |
 | 12 | `app/src/lib/ui/overlay/placement.ts` | dòng 1–84 | 1–84 | 489 |
 | 13 | `docs/thiet-ke/van-ban/T2-Quy-tac-bo-cong-cu.md` | dòng 30–60 | 30–60 | 881 |
-| 14 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 150–215 | 150–215 | 248 |
-| 15 | `app/src/lib/features/studio-tabs/TabStrip.svelte` | dòng 280–330 | 280–330 | 98 |
-| 16 | `app/src/app/StudioPage.svelte` | dòng 435–480 | 435–480 | 255 |
+| 14 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 150–215 | 150–215 | 244 |
+| 15 | `app/src/lib/features/studio-tabs/TabStrip.svelte` | dòng 280–330 | 280–330 | 105 |
+| 16 | `app/src/app/StudioPage.svelte` | dòng 435–480 | 435–480 | 272 |
 | 17 | `app/src/lib/ui/overlay/Picker.svelte` | dòng 70–110 | 70–110 | 102 |
 | 18 | `app/src/lib/features/resume/status.ts` | dòng 60–110 | 60–110 | 317 |
 
@@ -54,6 +54,8 @@ Mở ba khung ở cửa sổ 1.440 px: đầu mỗi khung là **một** hàng, c
 | 6 | Tìm chỗ khớp nằm sát mép trên | không bị thanh che, cả khi có một hàng và hai hàng |
 | 7 | Con trỏ ở vùng viết thì có viền quanh cả bài | bỏ. Ở Soạn thảo do [P-F01](P-F01-bam-giay-trong-la-viet-duoc.md) (#1606) làm; phiếu này làm nốt bài của hồ sơ Wiki và Đối chiếu bản dịch. Tương phản cao và vùng **không** sửa được (không có con trỏ nháy) vẫn giữ viền |
 | 8 | Hồ sơ Wiki mở **một mình** trong Soạn thảo cũng nằm trong tờ giấy 827 px (câu của #1606) | không có tờ giấy, dùng hết bề ngang khung (chủ dự án 31/12 22:03); ô bài viết của hồ sơ vẫn giữ bề rộng dễ đọc. Khung có Chương thì giữ tờ giấy |
+| 8c | So sánh ở tab riêng rộng 1.176 px nhưng đầu khung và tờ giấy chỉ 827 px ở giữa, đáy còn dải trắng 16 px (HD-531) | khung có So sánh không dựng tờ giấy, đầu khung rộng bằng thân |
+| 8d | Tab «v1 · tên dài ↔ đang viết»: chữ tràn qua × và ＋ (HD-529) | tên khung So sánh dùng số phiên bản («v1 ↔ v2») như nút «So sánh» ở hàng; mốc thì giữ giờ. Ô nhãn của mọi tab có `overflow: hidden` |
 | 8b | Cài đặt chọn cỡ chữ «Lớn», «Rất lớn», hay phông khác | bề rộng tờ giấy tính theo **cỡ và phông đang chọn** (`--editor-font`, `--editor-font-size`), lề hai bên giữ như cỡ Vừa. Nay tờ giấy luôn 827 px: cỡ «Rất lớn» chữ tràn ra ngoài mép. Ca đo ở bốn cỡ, ba phông |
 | 7b | Bài của hồ sơ Wiki còn trống, nhận focus | thấy con trỏ nháy và dòng gợi ý |
 | 7c | Tương phản cao: viền focus chạy ra nền bàn, cắt ngang tờ giấy (HD-468) | viền ở **tờ giấy** (`[data-sheet]`) khi bài bên trong có focus |

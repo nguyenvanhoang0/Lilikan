@@ -18,7 +18,7 @@
 | 3 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 60–160 | 60–160 | 389 |
 | 4 | `app/src/lib/features/structure/labels.ts` | dòng 15–99 | 15–99 | 356 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 43–55 | 43–55 | 53 |
-| 6 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 172–190 | 172–190 | 134 |
+| 6 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 172–190 | 172–190 | 131 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/volume_undo.rs` | dòng 25–40 | 25–40 | 37 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 525–536 | 525–536 | 115 |
 | 9 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 340–360 | 340–360 | 52 |

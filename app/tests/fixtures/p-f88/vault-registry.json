@@ -1,0 +1,74 @@
+{
+  "restored": [
+    {
+      "copy_of": null,
+      "folder_exists": true,
+      "is_current": true,
+      "last_opened_utc_ms": 0,
+      "last_written_utc_ms": null,
+      "primary_folder": null,
+      "vault_folder": "main"
+    },
+    {
+      "copy_of": {
+        "backup_utc_ms": 0,
+        "source_folder": "main",
+        "source_vault_id": "id"
+      },
+      "folder_exists": true,
+      "is_current": false,
+      "last_opened_utc_ms": null,
+      "last_written_utc_ms": null,
+      "primary_folder": "main",
+      "vault_folder": "copy"
+    }
+  ],
+  "returned": [
+    {
+      "copy_of": null,
+      "folder_exists": true,
+      "is_current": true,
+      "last_opened_utc_ms": 0,
+      "last_written_utc_ms": null,
+      "primary_folder": null,
+      "vault_folder": "main"
+    },
+    {
+      "copy_of": {
+        "backup_utc_ms": 0,
+        "source_folder": "main",
+        "source_vault_id": "id"
+      },
+      "folder_exists": true,
+      "is_current": false,
+      "last_opened_utc_ms": 0,
+      "last_written_utc_ms": 0,
+      "primary_folder": "main",
+      "vault_folder": "copy"
+    }
+  ],
+  "written": [
+    {
+      "copy_of": {
+        "backup_utc_ms": 0,
+        "source_folder": "main",
+        "source_vault_id": "id"
+      },
+      "folder_exists": true,
+      "is_current": true,
+      "last_opened_utc_ms": 0,
+      "last_written_utc_ms": 0,
+      "primary_folder": "main",
+      "vault_folder": "copy"
+    },
+    {
+      "copy_of": null,
+      "folder_exists": true,
+      "is_current": false,
+      "last_opened_utc_ms": 0,
+      "last_written_utc_ms": null,
+      "primary_folder": null,
+      "vault_folder": "main"
+    }
+  ]
+}

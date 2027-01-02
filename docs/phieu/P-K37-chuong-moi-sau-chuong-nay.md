@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 53–230 | 53–230 | 762 |
+| 1 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 53–230 | 53–230 | 765 |
 | 2 | `app/src/lib/features/structure/ChapterRows.svelte` | dòng 100–175 | 100–175 | 210 |
 
 ## Mục tiêu

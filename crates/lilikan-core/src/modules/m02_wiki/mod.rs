@@ -36,6 +36,7 @@ mod shared_stamp;
 mod summary;
 pub mod tags;
 pub mod text_links;
+mod text_move;
 pub mod value;
 mod wiki_reader;
 
@@ -57,6 +58,7 @@ pub use read_model::{
 };
 pub use restore::{WikiProfileRecord, load_wiki_profile};
 pub use shared_stamp::shared_wiki_stamp;
+pub use text_move::WikiTextMove;
 pub use wiki_reader::{WikiReadProvider, list_profiles};
 
 const OWNER_PART: &str = "m02_wiki";

@@ -234,6 +234,11 @@ graph LR
 | 4 | [P-K40](../phieu/P-K40-ban-truoc-cua-y-tuong.md) | «Bản trước…» của ý tưởng (thêm 2/1) | P-F38, P-E53 |
 | 4 | [P-K41](../phieu/P-K41-ban-rieng-keo-theo-ky-nang-thuat-ngu.md) | Bản riêng kéo theo kỹ năng, thuật ngữ (thêm 2/1) | — |
 | 4 | [P-K42](../phieu/P-K42-ho-so-wiki-luot-ba.md) | Hồ sơ Wiki lượt ba (thêm 2/1) | P-F54 |
+| 3 | [P-K43](../phieu/P-K43-nhan-gan-vao-ban-chinh.md) | Nhãn gắn vào bản chính (tách từ P-C50 2/1) | — |
+| 5 | [P-K44](../phieu/P-K44-nhap-lai-goi-khong-bao-khac.md) | Nhập gói: hai máy cùng chữ thì không báo khác (câu hỏi ở #1914, #1903) | P-A86, P-G46 |
+| 4 | [P-K45](../phieu/P-K45-quan-he-hieu-moc-canh.md) | Quan hệ hiểu mốc ở giữa Chương (đối chiếu mục đích 2/1 4:22) | — |
+| 3 | [P-K46](../phieu/P-K46-canh-keo-sang-chuong-sau.md) | Cảnh kéo sang Chương sau khi chia (đối chiếu mục đích 2/1 5:26) | — |
+| 5 | [P-C53](../phieu/P-C53-don-sau-cac-dot-02-01.md) | Dọn sau các đợt 2/1 | P-F49, P-G91, P-G63 |
 | 6 | [P-K30](../phieu/P-K30-kiem-goi-theo-luong.md) | Kiểm gói theo luồng (thêm 1/1) | P-A90, P-C30 |
 | 3 | [P-K01](../phieu/P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | P-M85 |
 | 3 | [P-K02](../phieu/P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở giữa Chương, gắn đoạn văn (lõi) | P-G36, P-M85 |
