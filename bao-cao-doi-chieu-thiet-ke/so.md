@@ -597,6 +597,9 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-587 | 🟡 | Ray và cột công cụ | Thêm hay xóa cảnh xong mà đọc lại lỗi: mất cả danh sách đã đọc; thêm cảnh thì ô tên không mở, focus về `body`; nên vào P-F94 cạnh hàng 20 | TL nhận: P-F94 |
 | HD-588 | 🟡 | Ray và cột công cụ | Cột hẹp hơn 280 px: đầu cột còn «Chư…», mất số Chương; chưa có phiếu | TL nhận: P-F94 |
 | HD-589 | 🟡 | Ray và cột công cụ | Nhãn nổi của ⋯ kèm cả tên cảnh: 861 px một dòng, che bài viết và chính tên cảnh (do P-F88); nên vào P-F54 hàng 20c | TL nhận: P-F54 |
-| HD-590 | 🟠 | Viết tiếp và thanh trạng thái | Viết Chương 2 rồi về Thư viện: dòng «Viết tiếp» còn ghi Chương 1 tới khi đọc xong, đọc lỗi thì ghi sai mãi, mà nút mở Chương 2; Kệ bị đẩy 22 px; nên vào P-F94 cạnh hàng 6, 25 | mở |
-| HD-591 | 🟡 | Viết tiếp và thanh trạng thái | Mục tiêu ở thanh trạng thái là chữ thường, bấm không mở gì (A27 dòng 136); tên «Mục tiêu hôm nay» dùng cho cả mục tiêu tuần; nên vào P-G93 | mở |
-| HD-592 | 🟡 | Viết tiếp và thanh trạng thái | Lưu gặp `conflict.stale`: câu lỗi bảo «Chọn giữ bản nào» mà không có chỗ chọn, chỉ có «Thử lại»; chưa có phiếu | mở |
+| HD-590 | 🟠 | Viết tiếp và thanh trạng thái | Viết Chương 2 rồi về Thư viện: dòng «Viết tiếp» còn ghi Chương 1 tới khi đọc xong, đọc lỗi thì ghi sai mãi, mà nút mở Chương 2; Kệ bị đẩy 22 px; nên vào P-F94 cạnh hàng 6, 25 | TL nhận: P-F94 (hàng 6b) |
+| HD-591 | 🟡 | Viết tiếp và thanh trạng thái | Mục tiêu ở thanh trạng thái là chữ thường, bấm không mở gì (A27 dòng 136); tên «Mục tiêu hôm nay» dùng cho cả mục tiêu tuần; nên vào P-G93 | TL nhận: P-G93 (hàng 13) |
+| HD-592 | 🟡 | Viết tiếp và thanh trạng thái | Lưu gặp `conflict.stale`: câu lỗi bảo «Chọn giữ bản nào» mà không có chỗ chọn, chỉ có «Thử lại»; chưa có phiếu | TL nhận: P-F94 (hàng 6c) |
+| HD-593 | 🟠 | Bộ công cụ | Đã tắt ghi nhật ký mà hộp «Tắt Hành trình viết» vẫn nói «Nhật ký vẫn được ghi»; PR #2024 chuyển ý này sang Cài đặt › Công cụ, vẫn là câu cố định; nên vào P-F62 | mở |
+| HD-594 | 🟠 | Bộ công cụ | Liên kết tới chỗ tắt, bật ghi nhật ký (hộp xem trước, dải báo ở Hành trình viết) mở nhầm tab «Kho và sao lưu»; A26 dẫn tới đúng mục; chưa có phiếu, nên vào P-F62 hoặc P-G93 | mở |
+| HD-595 | 🟡 | Bộ công cụ | Liên kết trong hộp xem trước màu xanh mặc định của trình duyệt, viền focus 1 px, lặp tên «Cài đặt › Dữ liệu»; hết khi PR #2024 gộp | mở |
