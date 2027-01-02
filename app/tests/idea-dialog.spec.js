@@ -1,3 +1,4 @@
+// nhóm: ideas
 // Hộp «Ghi ý»: gõ được ngay, lỡ đóng không mất chữ, mở được từ mọi màn (phiếu P-F11, Bảng ca), trên bộ lệnh mẫu.
 import { expect, test } from "@playwright/test";
 

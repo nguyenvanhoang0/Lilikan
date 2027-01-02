@@ -1,3 +1,4 @@
+// nhóm: transfer
 import { expect, test } from "@playwright/test";
 import { pageTop } from "./support/page-scroll.js";
 import {
@@ -623,43 +624,47 @@ test.describe("geometry", () => {
     { width: 1440, height: 900 },
     { width: 1100, height: 700 },
   ])
-    test(`500 items scroll inside the table at ${viewport.width}px`, async ({
-      page,
-    }) => {
-      await page.setViewportSize(viewport);
-      await openResolve(page, "?state=many");
-      await expect(heading(page)).toHaveText("Nhập gói · 501 mục cần bạn chọn");
-      const rows = table(page).getByRole("row");
-      await expect(rows).toHaveCount(502);
-      // Hàng ngoài khung nhìn chưa vẽ, hàng trong khung thì có.
-      const painted = (row) =>
-        row
-          .getByRole("cell")
-          .first()
-          .evaluate((node) =>
-            node.checkVisibility({ contentVisibilityAuto: true }),
-          );
-      await expect.poll(() => painted(rows.nth(1))).toBe(true);
-      expect(await painted(rows.last())).toBe(false);
-      const before = await box(rows.first());
-      const pageTopBefore = await pageTop(page);
-      await table(page).hover();
-      await page.mouse.wheel(0, 4000);
-      await expect
-        .poll(() => table(page).evaluate((node) => node.scrollTop))
-        .toBeGreaterThan(1000);
-      expect(await pageTop(page)).toBe(pageTopBefore);
-      expect(await box(rows.first())).toEqual(before);
-      await expect(rows.first()).toBeInViewport({ ratio: 1 });
-      await expect(button(page, "Nhập")).toBeInViewport({ ratio: 1 });
-      // Đầu bảng nằm trên các hàng đang cuộn qua.
-      const covered = await rows.first().evaluate((node) => {
-        const { x, y, width, height } = node.getBoundingClientRect();
-        const top = document.elementFromPoint(x + width - 40, y + height / 2);
-        return node.contains(top);
-      });
-      expect(covered).toBe(true);
-    });
+    test(
+      `500 items scroll inside the table at ${viewport.width}px`,
+      { tag: viewport.width === 1100 ? [] : "@lap" },
+      async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await openResolve(page, "?state=many");
+        await expect(heading(page)).toHaveText(
+          "Nhập gói · 501 mục cần bạn chọn",
+        );
+        const rows = table(page).getByRole("row");
+        await expect(rows).toHaveCount(502);
+        // Hàng ngoài khung nhìn chưa vẽ, hàng trong khung thì có.
+        const painted = (row) =>
+          row
+            .getByRole("cell")
+            .first()
+            .evaluate((node) =>
+              node.checkVisibility({ contentVisibilityAuto: true }),
+            );
+        await expect.poll(() => painted(rows.nth(1))).toBe(true);
+        expect(await painted(rows.last())).toBe(false);
+        const before = await box(rows.first());
+        const pageTopBefore = await pageTop(page);
+        await table(page).hover();
+        await page.mouse.wheel(0, 4000);
+        await expect
+          .poll(() => table(page).evaluate((node) => node.scrollTop))
+          .toBeGreaterThan(1000);
+        expect(await pageTop(page)).toBe(pageTopBefore);
+        expect(await box(rows.first())).toEqual(before);
+        await expect(rows.first()).toBeInViewport({ ratio: 1 });
+        await expect(button(page, "Nhập")).toBeInViewport({ ratio: 1 });
+        // Đầu bảng nằm trên các hàng đang cuộn qua.
+        const covered = await rows.first().evaluate((node) => {
+          const { x, y, width, height } = node.getBoundingClientRect();
+          const top = document.elementFromPoint(x + width - 40, y + height / 2);
+          return node.contains(top);
+        });
+        expect(covered).toBe(true);
+      },
+    );
 
   test("fits 1100 px with targets of at least 24 px", async ({ page }) => {
     await page.setViewportSize({ width: 1100, height: 900 });

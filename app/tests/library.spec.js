@@ -1,3 +1,4 @@
+// nhóm: chinh, library
 import { expect, test } from "@playwright/test";
 import { pageTop } from "./support/page-scroll.js";
 import { readFile } from "node:fs/promises";
@@ -331,26 +332,28 @@ test("B03-R1 returning after a resize keeps the focused card in view", async ({
 // B03-R2 vòng 2: thanh Gọn 56 px, vùng bấm 40 × 40 px (L3 §2, A1 quyết định 18); bấm trong vùng
 // 40 px (cách mép trái thanh 44 px) vẫn trúng mục.
 for (const width of [839, 760]) {
-  test(`B03-R2 compact navbar at ${width} px is 56 px with 40 px targets`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 600 });
-    await page.goto(`/#/story/${STORY.story_id}`);
-    await expect(page.getByRole("article")).toBeVisible();
-    const rail = await nav(page).boundingBox();
-    expect(rail.width).toBe(56);
-    for (const item of await nav(page).locator(".item").all()) {
-      const box = await item.boundingBox();
-      expect([box.width, box.height]).toEqual([40, 40]);
-    }
-    const library = await nav(page)
-      .getByRole("link", { name: "Thư viện" })
-      .boundingBox();
-    await page.mouse.click(rail.x + 44, library.y + library.height / 2);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "Thư viện",
-    );
-  });
+  test(
+    `B03-R2 compact navbar at ${width} px is 56 px with 40 px targets`,
+    { tag: width === 760 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 600 });
+      await page.goto(`/#/story/${STORY.story_id}`);
+      await expect(page.getByRole("article")).toBeVisible();
+      const rail = await nav(page).boundingBox();
+      expect(rail.width).toBe(56);
+      for (const item of await nav(page).locator(".item").all()) {
+        const box = await item.boundingBox();
+        expect([box.width, box.height]).toEqual([40, 40]);
+      }
+      const library = await nav(page)
+        .getByRole("link", { name: "Thư viện" })
+        .boundingBox();
+      await page.mouse.click(rail.x + 44, library.y + library.height / 2);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        "Thư viện",
+      );
+    },
+  );
 }
 
 // Nên sửa vòng 2: hộp thoại lỗi mở tự động khi phần tử nguồn đã rời trang; đóng thì focus về
@@ -375,41 +378,43 @@ test("dialog error falls back to a page focus target when its opener is gone", a
 // mọi cỡ thanh. Đo từng mục ở hai phía ngưỡng 840 px và ở cửa sổ rộng, rồi bấm ở mép vùng 40 px quanh
 // tâm mục Thư viện.
 for (const width of [760, 839, 840, 1280]) {
-  test(`B03-R5 every navbar target is at least 40 × 40 px at ${width} px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 600 });
-    await page.goto(`/#/story/${STORY.story_id}`);
-    await expect(page.getByRole("article")).toBeVisible();
-    const items = nav(page).locator("a, button");
-    expect(await items.count()).toBe(4);
-    for (const item of await items.all()) {
-      const box = await item.evaluate((node) => {
-        const rect = node.getBoundingClientRect();
-        return { width: rect.width, height: rect.height };
-      });
-      expect(box.width).toBeGreaterThanOrEqual(40);
-      expect(box.height).toBeGreaterThanOrEqual(40);
-    }
-    // Bấm ở trung điểm mép dưới và mép trái của vùng 40 px quanh tâm (góc vùng bấm có bo tròn).
-    for (const [dx, dy] of [
-      [0, 19],
-      [-19, 0],
-    ]) {
+  test(
+    `B03-R5 every navbar target is at least 40 × 40 px at ${width} px`,
+    { tag: [760, 840].includes(width) ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 600 });
       await page.goto(`/#/story/${STORY.story_id}`);
       await expect(page.getByRole("article")).toBeVisible();
-      const center = await nav(page)
-        .getByRole("link", { name: "Thư viện" })
-        .evaluate((node) => {
+      const items = nav(page).locator("a, button");
+      expect(await items.count()).toBe(4);
+      for (const item of await items.all()) {
+        const box = await item.evaluate((node) => {
           const rect = node.getBoundingClientRect();
-          return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+          return { width: rect.width, height: rect.height };
         });
-      await page.mouse.click(center.x + dx, center.y + dy);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-        "Thư viện",
-      );
-    }
-  });
+        expect(box.width).toBeGreaterThanOrEqual(40);
+        expect(box.height).toBeGreaterThanOrEqual(40);
+      }
+      // Bấm ở trung điểm mép dưới và mép trái của vùng 40 px quanh tâm (góc vùng bấm có bo tròn).
+      for (const [dx, dy] of [
+        [0, 19],
+        [-19, 0],
+      ]) {
+        await page.goto(`/#/story/${STORY.story_id}`);
+        await expect(page.getByRole("article")).toBeVisible();
+        const center = await nav(page)
+          .getByRole("link", { name: "Thư viện" })
+          .evaluate((node) => {
+            const rect = node.getBoundingClientRect();
+            return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+          });
+        await page.mouse.click(center.x + dx, center.y + dy);
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+          "Thư viện",
+        );
+      }
+    },
+  );
 }
 
 // P-B20 (C3 duyệt vòng 1 #116): thẻ Kệ nằm gọn trong ô lưới và hai hàng cách nhau đúng 18 px như `.sh-cards`
@@ -417,59 +422,61 @@ for (const width of [760, 839, 840, 1280]) {
 // 1280 px.
 for (const width of [760, 1280]) {
   for (const longTitle of [false, true]) {
-    test(`B20 shelf rows keep an 18 px gap at ${width} px${longTitle ? " with a long title" : ""}`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height: 800 });
-      await page.goto("/");
-      if (longTitle) {
-        await page
-          .getByRole("button", { name: "+ Tạo Truyện", exact: true })
-          .click();
-        await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-          "Truyện chưa đặt tên",
-        );
-        await page.evaluate(() => {
-          const state = JSON.parse(sessionStorage.getItem("lilikan.sample"));
-          state.stories[0].story.title =
-            "Mùa gió chướng thổi qua những cánh đồng phía nam con sông lớn nơi làng chài cũ còn giữ nghề đan lưới";
-          sessionStorage.setItem("lilikan.sample", JSON.stringify(state));
-        });
+    test(
+      `B20 shelf rows keep an 18 px gap at ${width} px${longTitle ? " with a long title" : ""}`,
+      { tag: width === 760 ? [] : "@lap" },
+      async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 });
         await page.goto("/");
-        await page.reload();
-      }
-      await expect(storyCards(page).first()).toBeVisible();
-      const cells = await storyCards(page).evaluateAll((nodes) =>
-        nodes.map((node) => {
-          const cell = node.getBoundingClientRect();
-          const card = node.querySelector(".card").getBoundingClientRect();
-          return {
-            top: cell.top,
-            bottom: cell.bottom,
-            cardTop: card.top,
-            cardBottom: card.bottom,
-          };
-        }),
-      );
-      for (const cell of cells) {
-        expect(cell.cardTop).toBeGreaterThanOrEqual(cell.top - 0.5);
-        expect(cell.cardBottom).toBeLessThanOrEqual(cell.bottom + 0.5);
-      }
-      const rows = [...new Set(cells.map((cell) => Math.round(cell.top)))];
-      expect(rows.length).toBeGreaterThan(1);
-      for (let row = 1; row < rows.length; row += 1) {
-        const above = cells.filter(
-          (cell) => Math.round(cell.top) === rows[row - 1],
+        if (longTitle) {
+          await page
+            .getByRole("button", { name: "+ Tạo Truyện", exact: true })
+            .click();
+          await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+            "Truyện chưa đặt tên",
+          );
+          await page.evaluate(() => {
+            const state = JSON.parse(sessionStorage.getItem("lilikan.sample"));
+            state.stories[0].story.title =
+              "Mùa gió chướng thổi qua những cánh đồng phía nam con sông lớn nơi làng chài cũ còn giữ nghề đan lưới";
+            sessionStorage.setItem("lilikan.sample", JSON.stringify(state));
+          });
+          await page.goto("/");
+          await page.reload();
+        }
+        await expect(storyCards(page).first()).toBeVisible();
+        const cells = await storyCards(page).evaluateAll((nodes) =>
+          nodes.map((node) => {
+            const cell = node.getBoundingClientRect();
+            const card = node.querySelector(".card").getBoundingClientRect();
+            return {
+              top: cell.top,
+              bottom: cell.bottom,
+              cardTop: card.top,
+              cardBottom: card.bottom,
+            };
+          }),
         );
-        const below = cells.filter(
-          (cell) => Math.round(cell.top) === rows[row],
-        );
-        const gap =
-          Math.min(...below.map((cell) => cell.cardTop)) -
-          Math.max(...above.map((cell) => cell.cardBottom));
-        expect(Math.abs(gap - 18)).toBeLessThan(0.5);
-      }
-    });
+        for (const cell of cells) {
+          expect(cell.cardTop).toBeGreaterThanOrEqual(cell.top - 0.5);
+          expect(cell.cardBottom).toBeLessThanOrEqual(cell.bottom + 0.5);
+        }
+        const rows = [...new Set(cells.map((cell) => Math.round(cell.top)))];
+        expect(rows.length).toBeGreaterThan(1);
+        for (let row = 1; row < rows.length; row += 1) {
+          const above = cells.filter(
+            (cell) => Math.round(cell.top) === rows[row - 1],
+          );
+          const below = cells.filter(
+            (cell) => Math.round(cell.top) === rows[row],
+          );
+          const gap =
+            Math.min(...below.map((cell) => cell.cardTop)) -
+            Math.max(...above.map((cell) => cell.cardBottom));
+          expect(Math.abs(gap - 18)).toBeLessThan(0.5);
+        }
+      },
+    );
   }
 }
 
@@ -821,40 +828,42 @@ test("P-E15 row 15: the hovered shelf card uses the control line and a soft shad
 });
 
 for (const width of [1440, 840, 360]) {
-  test(`P-E15 long names, 200 Chapters and empty Volumes stay inside the page at ${width} px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await openStoryWith(
-      page,
-      [PE15_LONG, "", "Đ".repeat(200)],
-      "?chapters=200",
-    );
-    const volumes = page.locator(".volume");
-    await expect(volumes).toHaveCount(3);
-    await expect(volumes.first().getByRole("listitem")).toHaveCount(200);
-    await expect(volumes.nth(1)).toContainText("Quyển chưa có Chương nào.");
-    expect(await hasSideScroll(page)).toBe(false);
-    // Lệnh, tên và mũi tên của mọi Quyển nằm trong khung của Quyển đó.
-    const spills = await volumes.evaluateAll(
-      (nodes) =>
-        nodes.flatMap((node) => {
-          const frame = node.getBoundingClientRect();
-          return [
-            ...node.querySelectorAll(
-              "summary, .volume-title, .volume-actions > *",
-            ),
-          ].filter((child) => {
-            const rect = child.getBoundingClientRect();
-            return rect.left < frame.left || rect.right > frame.right;
-          });
-        }).length,
-    );
-    expect(spills).toBe(0);
-    await page.getByRole("radio", { name: "Lưới" }).check();
-    await expect(page.locator(".volume-card")).toHaveCount(3);
-    expect(await hasSideScroll(page)).toBe(false);
-  });
+  test(
+    `P-E15 long names, 200 Chapters and empty Volumes stay inside the page at ${width} px`,
+    { tag: width === 360 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await openStoryWith(
+        page,
+        [PE15_LONG, "", "Đ".repeat(200)],
+        "?chapters=200",
+      );
+      const volumes = page.locator(".volume");
+      await expect(volumes).toHaveCount(3);
+      await expect(volumes.first().getByRole("listitem")).toHaveCount(200);
+      await expect(volumes.nth(1)).toContainText("Quyển chưa có Chương nào.");
+      expect(await hasSideScroll(page)).toBe(false);
+      // Lệnh, tên và mũi tên của mọi Quyển nằm trong khung của Quyển đó.
+      const spills = await volumes.evaluateAll(
+        (nodes) =>
+          nodes.flatMap((node) => {
+            const frame = node.getBoundingClientRect();
+            return [
+              ...node.querySelectorAll(
+                "summary, .volume-title, .volume-actions > *",
+              ),
+            ].filter((child) => {
+              const rect = child.getBoundingClientRect();
+              return rect.left < frame.left || rect.right > frame.right;
+            });
+          }).length,
+      );
+      expect(spills).toBe(0);
+      await page.getByRole("radio", { name: "Lưới" }).check();
+      await expect(page.locator(".volume-card")).toHaveCount(3);
+      expect(await hasSideScroll(page)).toBe(false);
+    },
+  );
 }
 
 // Phiếu P-E73: Kệ tìm và sắp được, thẻ đủ thông tin, đầu trang theo B1.

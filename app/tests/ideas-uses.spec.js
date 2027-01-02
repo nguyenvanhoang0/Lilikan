@@ -1,3 +1,4 @@
+// nhóm: ideas
 import { expect, test } from "@playwright/test";
 
 // Nơi dùng và quản lý tag của Ý tưởng qua lệnh kho (phiếu P-E06).

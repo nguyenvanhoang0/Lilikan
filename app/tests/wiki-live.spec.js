@@ -1,3 +1,4 @@
+// nhóm: wiki-browse
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";
 

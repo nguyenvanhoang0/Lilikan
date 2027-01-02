@@ -1,3 +1,4 @@
+// nhóm: versions, studio-tabs
 // Cột Phiên bản, khung mốc và So sánh trong Soạn thảo thật (phiếu P-E25, Bảng ca), trên bộ lệnh mẫu theo luật của
 // lõi. Thứ tự năm bước của một lượt ghi ở `version-writer.test.js`; ở đây kiểm chữ vào đúng bản trên màn.
 import { expect, test } from "@playwright/test";
@@ -416,26 +417,28 @@ test("the version on the status bar opens the column", async ({ page }) => {
 });
 
 for (const width of [1440, 1100]) {
-  test(`at ${width}px a comparison goes to its own tab, a mark asks first`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await openColumn(page);
-    await create(page);
-    await type(page, " Hai.");
-    await button(row(page, 1), "So sánh").click();
-    await expect(revision(page)).toHaveCount(2);
-    await expect(page.getByRole("dialog")).toHaveCount(0);
-    await expect(page.getByRole("tab")).toHaveCount(2);
-    const panes = await revision(page).evaluateAll((items) =>
-      items.map((item) => item.getBoundingClientRect().toJSON()),
-    );
-    expect(panes[0].right).toBeLessThanOrEqual(panes[1].left);
-    expect(panes[1].right).toBeLessThanOrEqual(width);
-    expect(panes[0].height).toBeGreaterThan(300);
-    expect(panes[0].bottom).toBeLessThanOrEqual(900);
-    await button(page, "Đóng so sánh").click();
-  });
+  test(
+    `at ${width}px a comparison goes to its own tab, a mark asks first`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await openColumn(page);
+      await create(page);
+      await type(page, " Hai.");
+      await button(row(page, 1), "So sánh").click();
+      await expect(revision(page)).toHaveCount(2);
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(page.getByRole("tab")).toHaveCount(2);
+      const panes = await revision(page).evaluateAll((items) =>
+        items.map((item) => item.getBoundingClientRect().toJSON()),
+      );
+      expect(panes[0].right).toBeLessThanOrEqual(panes[1].left);
+      expect(panes[1].right).toBeLessThanOrEqual(width);
+      expect(panes[0].height).toBeGreaterThan(300);
+      expect(panes[0].bottom).toBeLessThanOrEqual(900);
+      await button(page, "Đóng so sánh").click();
+    },
+  );
 }
 
 // ---------- đọc được, phím chạy ngay (phiếu P-F69) ----------
@@ -696,34 +699,38 @@ async function openDatedMarks(page) {
 }
 
 for (const width of [1600, 1900, 2560]) {
-  test(`at ${width}px the side frame header shows the whole name of a mark`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await openColumn(page);
-    await create(page);
-    await type(page, " Hai.");
-    await create(page);
-    await expect(row(page, 3)).toBeVisible();
-    await openMark(page, 1, 0);
-    await expect(frames(page)).toHaveCount(2);
-    const name = await row(page, 1).locator(".marks button").innerText();
-    expect(name).toMatch(/^v1 · \d{2}:\d{2}$/);
-    expect(await headerShows(page, name)).toBe(true);
-  });
+  test(
+    `at ${width}px the side frame header shows the whole name of a mark`,
+    { tag: width === 1600 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await openColumn(page);
+      await create(page);
+      await type(page, " Hai.");
+      await create(page);
+      await expect(row(page, 3)).toBeVisible();
+      await openMark(page, 1, 0);
+      await expect(frames(page)).toHaveCount(2);
+      const name = await row(page, 1).locator(".marks button").innerText();
+      expect(name).toMatch(/^v1 · \d{2}:\d{2}$/);
+      expect(await headerShows(page, name)).toBe(true);
+    },
+  );
 
-  test(`at ${width}px marks of the same minute stay apart in the side frame header`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await openDatedMarks(page);
-    await openMark(page, 1, 0);
-    await expect(frames(page)).toHaveCount(2);
-    expect(await headerShows(page, "v1 · 29/12 22:16:40")).toBe(true);
-    await row(page, 1).locator(".marks button").nth(1).click();
-    await expect(frames(page).last()).toContainText("v1 · 29/12 22:16:05");
-    expect(await headerShows(page, "v1 · 29/12 22:16:05")).toBe(true);
-  });
+  test(
+    `at ${width}px marks of the same minute stay apart in the side frame header`,
+    { tag: width === 1600 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await openDatedMarks(page);
+      await openMark(page, 1, 0);
+      await expect(frames(page)).toHaveCount(2);
+      expect(await headerShows(page, "v1 · 29/12 22:16:40")).toBe(true);
+      await row(page, 1).locator(".marks button").nth(1).click();
+      await expect(frames(page).last()).toContainText("v1 · 29/12 22:16:05");
+      expect(await headerShows(page, "v1 · 29/12 22:16:05")).toBe(true);
+    },
+  );
 }
 
 test("at 1600px the side frame header shows which version it holds", async ({

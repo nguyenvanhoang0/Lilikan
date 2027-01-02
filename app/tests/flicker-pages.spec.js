@@ -1,3 +1,4 @@
+// nhóm: ideas, library, settings, structure, wiki-browse
 import { expect, test } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 import {

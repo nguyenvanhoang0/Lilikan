@@ -1,3 +1,4 @@
+// nhóm: archive, library, structure
 import { expect, test } from "@playwright/test";
 import { pageWidth } from "./support/page-scroll.js";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";

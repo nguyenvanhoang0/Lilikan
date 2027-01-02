@@ -1,3 +1,4 @@
+// nhóm: scene-forms, tool-rail
 // Cảnh ở nơi đang viết trên Soạn thảo thật (phiếu P-B48), chạy trên bộ lệnh mẫu.
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";

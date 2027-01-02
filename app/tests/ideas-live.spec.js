@@ -1,3 +1,4 @@
+// nhóm: ideas
 import { expect, test } from "@playwright/test";
 
 const body = "Hạnh giấu lá thư trong mái chèo";
@@ -220,17 +221,21 @@ for (const [from, to, readOnly] of [
     await expectCapture(to);
   });
 for (const width of [840, 1280])
-  test("detail stays beside the list at " + width, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await start(page);
-    await capture(page);
-    const main = await page.locator("[data-ideas-main]").boundingBox();
-    const aside = await detail(page).boundingBox();
-    expect(aside.width).toBe(360);
-    expect(main.x + main.width).toBeLessThanOrEqual(aside.x + 1);
-    expect(aside.x + aside.width).toBeLessThanOrEqual(width);
-    expect(Math.abs(main.y - aside.y)).toBeLessThan(2);
-  });
+  test(
+    "detail stays beside the list at " + width,
+    { tag: width === 840 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await start(page);
+      await capture(page);
+      const main = await page.locator("[data-ideas-main]").boundingBox();
+      const aside = await detail(page).boundingBox();
+      expect(aside.width).toBe(360);
+      expect(main.x + main.width).toBeLessThanOrEqual(aside.x + 1);
+      expect(aside.x + aside.width).toBeLessThanOrEqual(width);
+      expect(Math.abs(main.y - aside.y)).toBeLessThan(2);
+    },
+  );
 
 test("captures in the selected story and sets review state", async ({
   page,

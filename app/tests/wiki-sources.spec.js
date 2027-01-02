@@ -1,3 +1,4 @@
+// nhóm: wiki-browse
 // Dòng «Nguồn» ở đầu hồ sơ (P-K20 ca 1, 3, 4, 5, 6c).
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";

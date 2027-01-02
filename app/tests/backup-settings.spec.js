@@ -1,3 +1,4 @@
+// nhóm: settings, settings-general
 import { expect, test } from "@playwright/test";
 import { expectClearOfRail } from "./support/job-card";
 import { pageWidth } from "./support/page-scroll.js";
@@ -1549,9 +1550,10 @@ test.describe("P-E75", () => {
   });
 
   for (const width of [1440, 1100]) {
-    test(`ca 7: the same drive is called out at ${width} px`, async ({
-      page,
-    }) => {
+    test(
+      `ca 7: the same drive is called out at ${width} px`,
+      { tag: width === 1100 ? [] : "@lap" },
+      async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       const ipc = await settings(
         page,
@@ -1583,7 +1585,9 @@ test.describe("P-E75", () => {
       expect(action.x + action.width).toBeLessThanOrEqual(change.x);
       expect(change.y + change.height).toBeLessThanOrEqual(text.y);
       expect(await pageWidth(page)).toBe(width);
-    });
+    
+},
+);
   }
 
   test("ca 7: nothing is claimed when the drives differ or are unknown", async ({
@@ -1723,18 +1727,23 @@ test.describe("P-F71", () => {
     ["no_folder", "Kho chưa có thư mục nên không dùng làm nơi sao lưu được."],
   ]) {
     for (const width of [1440, 1100]) {
-      test(`row 2: ${code} replaces the vault folder button with its reason at ${width} px`, async ({
-        page,
-      }) => {
-        await page.setViewportSize({ width, height: 900 });
-        await settings(page, `?backup-vault=${code}&backup-picker=local-other`);
-        await expect(place(page)).toHaveText("Hỏi khi sao lưu");
-        await button(page, "Đổi nơi lưu…").click();
-        await expect(place(page)).toHaveText("E:\\Sao lưu");
-        await expect(reason(page)).toHaveText(text);
-        await expect(button(page, "Dùng thư mục kho")).toHaveCount(0);
-        expect(await pageWidth(page)).toBe(width);
-      });
+      test(
+        `row 2: ${code} replaces the vault folder button with its reason at ${width} px`,
+        { tag: width === 1100 ? [] : "@lap" },
+        async ({ page }) => {
+          await page.setViewportSize({ width, height: 900 });
+          await settings(
+            page,
+            `?backup-vault=${code}&backup-picker=local-other`,
+          );
+          await expect(place(page)).toHaveText("Hỏi khi sao lưu");
+          await button(page, "Đổi nơi lưu…").click();
+          await expect(place(page)).toHaveText("E:\\Sao lưu");
+          await expect(reason(page)).toHaveText(text);
+          await expect(button(page, "Dùng thư mục kho")).toHaveCount(0);
+          expect(await pageWidth(page)).toBe(width);
+        },
+      );
     }
   }
 

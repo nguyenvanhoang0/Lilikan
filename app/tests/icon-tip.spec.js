@@ -1,3 +1,4 @@
+// nhóm: ui, editor, studio-tabs, tool-rail
 // Nhãn nổi của nút chỉ có hình trong Soạn thảo (phiếu P-F88, hàng 18), trên bộ lệnh mẫu.
 import { expect, test } from "@playwright/test";
 import { installSampleHook } from "./support/sample-ipc.js";
@@ -38,36 +39,40 @@ const focused = (page) =>
   });
 
 for (const width of [1100, 1440])
-  test(`every icon button of the Studio shows its name on keyboard focus at ${width} px`, async ({
-    page,
-  }) => {
-    await openChapter(page, width);
-    await page.getByRole("link", { name: /^Về / }).first().focus();
-    // Focus bằng lệnh chưa phải bàn phím: đi lùi rồi tới lại bằng Tab.
-    await page.keyboard.press("Shift+Tab");
-    const seen = new Map();
-    for (let step = 0; step < 60; step++) {
-      await page.keyboard.press("Tab");
-      const at = await focused(page);
-      if (!at.control || at.lettered || at.name === "") continue;
-      // Bút chì đứng sát tên bài đang hiện đủ chữ, dùng chung với trang Truyện; hàng 18 không gồm nút này.
-      if (at.name.startsWith("Đổi tên ")) continue;
-      if (seen.has(at.name)) break;
-      seen.set(at.name, at.tip);
-      expect(at.inside, at.name).toBe(true);
-    }
-    const missing = [...seen].filter(([, text]) => !text).map(([name]) => name);
-    expect(missing).toEqual([]);
-    const names = [...seen.keys()].join("\n");
-    for (const name of [
-      /^Về /m,
-      /^Tab mới$/m,
-      /^Bố cục của tab/m,
-      /^Lệnh của tài liệu$/m,
-      /thanh trạng thái/m,
-    ])
-      expect(names).toMatch(name);
-  });
+  test(
+    `every icon button of the Studio shows its name on keyboard focus at ${width} px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await openChapter(page, width);
+      await page.getByRole("link", { name: /^Về / }).first().focus();
+      // Focus bằng lệnh chưa phải bàn phím: đi lùi rồi tới lại bằng Tab.
+      await page.keyboard.press("Shift+Tab");
+      const seen = new Map();
+      for (let step = 0; step < 60; step++) {
+        await page.keyboard.press("Tab");
+        const at = await focused(page);
+        if (!at.control || at.lettered || at.name === "") continue;
+        // Bút chì đứng sát tên bài đang hiện đủ chữ, dùng chung với trang Truyện; hàng 18 không gồm nút này.
+        if (at.name.startsWith("Đổi tên ")) continue;
+        if (seen.has(at.name)) break;
+        seen.set(at.name, at.tip);
+        expect(at.inside, at.name).toBe(true);
+      }
+      const missing = [...seen]
+        .filter(([, text]) => !text)
+        .map(([name]) => name);
+      expect(missing).toEqual([]);
+      const names = [...seen.keys()].join("\n");
+      for (const name of [
+        /^Về /m,
+        /^Tab mới$/m,
+        /^Bố cục của tab/m,
+        /^Lệnh của tài liệu$/m,
+        /thanh trạng thái/m,
+      ])
+        expect(names).toMatch(name);
+    },
+  );
 
 test("the format bar names each button while arrowing, with its shortcut", async ({
   page,

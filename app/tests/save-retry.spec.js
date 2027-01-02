@@ -1,3 +1,4 @@
+// nhóm: chinh, workspace
 // Lưu lỗi thoáng qua thì tự thử lại, và chép được chữ khi chưa lưu được (phiếu P-E93, Bảng ca). Nhịp thử lại và thứ tự
 // lượt gửi ở `autosave.test.js`; ở đây kiểm câu trên màn, clipboard và hộp đóng cửa sổ, trên bộ lệnh mẫu với đồng hồ giả.
 import { expect, test } from "@playwright/test";

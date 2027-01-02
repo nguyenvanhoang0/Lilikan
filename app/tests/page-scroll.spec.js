@@ -1,3 +1,4 @@
+// nhóm: shell, ideas, search, settings, versions, wiki-browse, wiki-edit
 import { expect, test } from "@playwright/test";
 import { pageOverflow, pageTop, scrollPageTo } from "./support/page-scroll.js";
 
@@ -67,28 +68,30 @@ async function follow(page, hash) {
 }
 
 for (const width of [1440, 840, 360])
-  test(`E18-1 the frame stays put on short and long pages at ${width} px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 600 });
-    await openLibrary(page);
-    expect(await frameBoxes(page)).toEqual(flush(width));
-    expect(await gutters(page)).toEqual([
-      { top: FRAME, right: width, bottom: 600 },
-    ]);
-    await scrollPageTo(page, 400);
-    expect(await frameBoxes(page)).toEqual(flush(width));
+  test(
+    `E18-1 the frame stays put on short and long pages at ${width} px`,
+    { tag: width === 360 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 600 });
+      await openLibrary(page);
+      expect(await frameBoxes(page)).toEqual(flush(width));
+      expect(await gutters(page)).toEqual([
+        { top: FRAME, right: width, bottom: 600 },
+      ]);
+      await scrollPageTo(page, 400);
+      expect(await frameBoxes(page)).toEqual(flush(width));
 
-    // Trang không có thanh cuộn rồi quay lại trang dài.
-    await follow(page, "#/khong-co");
-    await expect(heading(page)).toHaveText("Không có trang này");
-    expect(await gutters(page)).toEqual([]);
-    expect(await frameBoxes(page)).toEqual(flush(width));
-    await page.goBack();
-    await expect(heading(page)).toHaveText("Thư viện");
-    await expect.poll(() => pageOverflow(page)).toBeGreaterThan(600);
-    expect(await frameBoxes(page)).toEqual(flush(width));
-  });
+      // Trang không có thanh cuộn rồi quay lại trang dài.
+      await follow(page, "#/khong-co");
+      await expect(heading(page)).toHaveText("Không có trang này");
+      expect(await gutters(page)).toEqual([]);
+      expect(await frameBoxes(page)).toEqual(flush(width));
+      await page.goBack();
+      await expect(heading(page)).toHaveText("Thư viện");
+      await expect.poll(() => pageOverflow(page)).toBeGreaterThan(600);
+      expect(await frameBoxes(page)).toEqual(flush(width));
+    },
+  );
 
 test("E18-1 a gate longer than the window scrolls below the frame", async ({
   page,
@@ -181,40 +184,44 @@ for (const [width, height] of [
   [800, 700],
   [360, 700],
 ])
-  test(`E18-3 search and settings show one scrollbar at ${width} × ${height}`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height });
-    const expectOne = async (name) => {
-      // Đổi nhóm thì khung cuộn đổi theo sau một nhịp vẽ: đợi yên rồi mới đếm.
-      await expect
-        .poll(async () => (await gutters(page)).length, { message: name })
-        .toBeLessThanOrEqual(1);
-      const found = await gutters(page);
-      for (const { top } of found)
-        expect(top, name).toBeGreaterThanOrEqual(FRAME);
-      expect(await frameBoxes(page), name).toEqual(flush(width));
-    };
-    await page.goto("/#/search");
-    await expect(page.getByRole("searchbox").first()).toBeVisible();
-    await expectOne("search");
-    await follow(page, "#/settings");
-    const groups = page.locator("aside nav button");
-    await expect(groups.first()).toBeVisible();
-    for (const group of await groups.all()) {
-      await group.click();
-      const name = await group.innerText();
-      await expect(group).toHaveAttribute("aria-current", "page");
-      await expectOne(name);
-      // Phần cuối trang vẫn tới được dù nhóm dài hơn cửa sổ.
-      await scrollPageTo(page, 100_000);
-      const rest = await page
-        .locator("main")
-        .evaluate((node) => node.getBoundingClientRect().bottom - innerHeight);
-      expect(rest, name).toBeLessThanOrEqual(1);
-      await scrollPageTo(page, 0);
-    }
-  });
+  test(
+    `E18-3 search and settings show one scrollbar at ${width} × ${height}`,
+    { tag: width === 360 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      const expectOne = async (name) => {
+        // Đổi nhóm thì khung cuộn đổi theo sau một nhịp vẽ: đợi yên rồi mới đếm.
+        await expect
+          .poll(async () => (await gutters(page)).length, { message: name })
+          .toBeLessThanOrEqual(1);
+        const found = await gutters(page);
+        for (const { top } of found)
+          expect(top, name).toBeGreaterThanOrEqual(FRAME);
+        expect(await frameBoxes(page), name).toEqual(flush(width));
+      };
+      await page.goto("/#/search");
+      await expect(page.getByRole("searchbox").first()).toBeVisible();
+      await expectOne("search");
+      await follow(page, "#/settings");
+      const groups = page.locator("aside nav button");
+      await expect(groups.first()).toBeVisible();
+      for (const group of await groups.all()) {
+        await group.click();
+        const name = await group.innerText();
+        await expect(group).toHaveAttribute("aria-current", "page");
+        await expectOne(name);
+        // Phần cuối trang vẫn tới được dù nhóm dài hơn cửa sổ.
+        await scrollPageTo(page, 100_000);
+        const rest = await page
+          .locator("main")
+          .evaluate(
+            (node) => node.getBoundingClientRect().bottom - innerHeight,
+          );
+        expect(rest, name).toBeLessThanOrEqual(1);
+        await scrollPageTo(page, 0);
+      }
+    },
+  );
 
 const barTop = (locator) =>
   locator.evaluate((node) => node.getBoundingClientRect().top);
@@ -408,43 +415,45 @@ for (const [name, link, open, selector, blank, sizes] of [
 ])
   for (const [width, height] of sizes)
     for (const place of ["body", "rail"])
-      test(`P-E70 scroll keys move the ${name} area at ${width} × ${height} with the focus on the ${place}`, async ({
-        page,
-      }) => {
-        await page.setViewportSize({ width, height });
-        await open(page);
-        const area = page.locator(selector);
-        await expect.poll(() => areaEnd(area)).toBeGreaterThan(100);
-        if (height === 620) {
-          // Cửa sổ thấp nhất app cho kéo (`nho_nhat_cao`): đoạn mẫu ngắn, phải đệm thì khung Xem nhanh mới tràn.
-          const preview = page.locator(".preview .body");
-          await preview.evaluate((node) => {
-            node.style.paddingBlockEnd = "200px";
-          });
-          await expect.poll(() => areaEnd(preview)).toBeGreaterThan(50);
-        }
-        expect(await pageOverflow(page)).toBe(0);
-        if (place === "body") await pressBlank(page, area, blank);
-        else
-          await page
-            .getByRole("navigation", { name: "Điều hướng chính" })
-            .getByRole("link", { name: link })
-            .focus();
-        const end = await areaEnd(area);
-        for (const [key, reached] of [
-          ["PageDown", (top) => top > 100],
-          ["PageUp", (top) => top === 0],
-          ["Space", (top) => top > 100],
-          ["Shift+Space", (top) => top === 0],
-          ["End", (top) => Math.abs(top - end) <= 1],
-          ["Home", (top) => top === 0],
-        ]) {
-          await page.keyboard.press(key);
-          await expect
-            .poll(async () => reached(await areaTop(area)), key)
-            .toBe(true);
-        }
-      });
+      test(
+        `P-E70 scroll keys move the ${name} area at ${width} × ${height} with the focus on the ${place}`,
+        { tag: width === sizes[0][0] ? [] : "@lap" },
+        async ({ page }) => {
+          await page.setViewportSize({ width, height });
+          await open(page);
+          const area = page.locator(selector);
+          await expect.poll(() => areaEnd(area)).toBeGreaterThan(100);
+          if (height === 620) {
+            // Cửa sổ thấp nhất app cho kéo (`nho_nhat_cao`): đoạn mẫu ngắn, phải đệm thì khung Xem nhanh mới tràn.
+            const preview = page.locator(".preview .body");
+            await preview.evaluate((node) => {
+              node.style.paddingBlockEnd = "200px";
+            });
+            await expect.poll(() => areaEnd(preview)).toBeGreaterThan(50);
+          }
+          expect(await pageOverflow(page)).toBe(0);
+          if (place === "body") await pressBlank(page, area, blank);
+          else
+            await page
+              .getByRole("navigation", { name: "Điều hướng chính" })
+              .getByRole("link", { name: link })
+              .focus();
+          const end = await areaEnd(area);
+          for (const [key, reached] of [
+            ["PageDown", (top) => top > 100],
+            ["PageUp", (top) => top === 0],
+            ["Space", (top) => top > 100],
+            ["Shift+Space", (top) => top === 0],
+            ["End", (top) => Math.abs(top - end) <= 1],
+            ["Home", (top) => top === 0],
+          ]) {
+            await page.keyboard.press(key);
+            await expect
+              .poll(async () => reached(await areaTop(area)), key)
+              .toBe(true);
+          }
+        },
+      );
 
 // Trang cuộn được mà bên trong còn vùng cuộn nhỏ: bấm chỗ trống ở đâu thì phím cuộn chỗ đó, như trình duyệt.
 test("P-E70 scroll keys follow the last press into a smaller area", async ({

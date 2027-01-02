@@ -1,3 +1,4 @@
+// nhóm: journey, settings
 // Nghiệm thu P-F51 trên màn thật với cầu mẫu: mục tiêu theo phút, theo tuần, tạm dừng; lối vào hộp; chỗ nói đang tắt ghi.
 import { test, expect } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";

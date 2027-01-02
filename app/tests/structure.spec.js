@@ -1,3 +1,4 @@
+// nhóm: structure
 import { expect, test } from "@playwright/test";
 
 // Dời, gom Chương và thứ tự kể ở trang Quyển, trang Truyện, trên dữ liệu mẫu (phiếu P-B79).
@@ -859,58 +860,64 @@ test("Escape closes each box and returns to the button that opened it", async ({
 });
 
 for (const width of [1440, 1100]) {
-  test(`fits at ${width} px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: width === 1440 ? 900 : 700 });
-    const overflow = () =>
-      page.evaluate(
-        () =>
-          document.querySelector("[data-scroll-pane]").scrollWidth -
-          document.querySelector("[data-scroll-pane]").clientWidth,
-      );
-    const smallTargets = (root) =>
-      root.evaluate((node) =>
-        [...node.querySelectorAll("button, a[href], input, [role=combobox]")]
-          .filter((entry) => entry.getClientRects().length > 0)
-          .map((entry) => {
-            const target = entry.closest("label") ?? entry;
-            const box = target.getBoundingClientRect();
-            return [target.textContent.trim(), box.width, box.height];
-          })
-          .filter(([, w, h]) => w < 24 || h < 24),
-      );
-    const frame = page.locator("[data-feature-frame]");
-    const checkBox = async (primary) => {
-      const box = await dialog(page).boundingBox();
-      expect(box.width).toBe(560);
-      const button = await inDialog(page, primary).boundingBox();
-      expect(button.y + button.height).toBeLessThanOrEqual(box.y + box.height);
-      await expect(inDialog(page, primary)).toBeInViewport({ ratio: 1 });
-      await expect(inDialog(page, "Hủy")).toBeInViewport({ ratio: 1 });
-      expect(await smallTargets(dialog(page))).toEqual([]);
+  test(
+    `fits at ${width} px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: width === 1440 ? 900 : 700 });
+      const overflow = () =>
+        page.evaluate(
+          () =>
+            document.querySelector("[data-scroll-pane]").scrollWidth -
+            document.querySelector("[data-scroll-pane]").clientWidth,
+        );
+      const smallTargets = (root) =>
+        root.evaluate((node) =>
+          [...node.querySelectorAll("button, a[href], input, [role=combobox]")]
+            .filter((entry) => entry.getClientRects().length > 0)
+            .map((entry) => {
+              const target = entry.closest("label") ?? entry;
+              const box = target.getBoundingClientRect();
+              return [target.textContent.trim(), box.width, box.height];
+            })
+            .filter(([, w, h]) => w < 24 || h < 24),
+        );
+      const frame = page.locator("[data-feature-frame]");
+      const checkBox = async (primary) => {
+        const box = await dialog(page).boundingBox();
+        expect(box.width).toBe(560);
+        const button = await inDialog(page, primary).boundingBox();
+        expect(button.y + button.height).toBeLessThanOrEqual(
+          box.y + box.height,
+        );
+        await expect(inDialog(page, primary)).toBeInViewport({ ratio: 1 });
+        await expect(inDialog(page, "Hủy")).toBeInViewport({ ratio: 1 });
+        expect(await smallTargets(dialog(page))).toEqual([]);
+        expect(await overflow()).toBe(0);
+      };
+
+      await open(page);
       expect(await overflow()).toBe(0);
-    };
+      expect(await smallTargets(frame)).toEqual([]);
+      await command(page, "Cầu Bến Gió", "Dời…");
+      await checkBox("Tiếp");
+      await pick(page, "Vị trí", /^Đầu Quyển 1/);
+      await inDialog(page, "Tiếp").click();
+      await shifted(page).click();
+      await checkBox("Dời Chương");
+      await page.keyboard.press("Escape");
+      await command(page, "Cầu Bến Gió", "Lên");
+      await checkBox("Áp thay đổi");
 
-    await open(page);
-    expect(await overflow()).toBe(0);
-    expect(await smallTargets(frame)).toEqual([]);
-    await command(page, "Cầu Bến Gió", "Dời…");
-    await checkBox("Tiếp");
-    await pick(page, "Vị trí", /^Đầu Quyển 1/);
-    await inDialog(page, "Tiếp").click();
-    await shifted(page).click();
-    await checkBox("Dời Chương");
-    await page.keyboard.press("Escape");
-    await command(page, "Cầu Bến Gió", "Lên");
-    await checkBox("Áp thay đổi");
-
-    await openStory(page);
-    expect(await overflow()).toBe(0);
-    expect(await smallTargets(frame)).toEqual([]);
-    await gather(page).click();
-    await checkBox("Tiếp");
-    await pick(page, "Quyển", /^Quyển 1/);
-    await inDialog(page, "Tiếp").click();
-    await shifted(page).click();
-    await checkBox("Gom 2 Chương");
-  });
+      await openStory(page);
+      expect(await overflow()).toBe(0);
+      expect(await smallTargets(frame)).toEqual([]);
+      await gather(page).click();
+      await checkBox("Tiếp");
+      await pick(page, "Quyển", /^Quyển 1/);
+      await inDialog(page, "Tiếp").click();
+      await shifted(page).click();
+      await checkBox("Gom 2 Chương");
+    },
+  );
 }

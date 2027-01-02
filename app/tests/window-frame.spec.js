@@ -1,3 +1,4 @@
+// nhóm: app
 import { expect, test } from "@playwright/test";
 import { PARAMS } from "../src/lib/types/gen/params";
 import { freezePageClock, sampleIpc } from "./support/sample-ipc.js";
@@ -211,46 +212,48 @@ const screens = [
 
 for (const screen of screens) {
   for (const width of [1280, 800]) {
-    test(`B23-4 frame controls sit flush top-right: ${screen.name}, ${width} px`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height: 720 });
-      await screen.open(page);
-      const expectFlush = async () => {
-        const { strip, buttons } = await frameBoxes(page);
-        expect(strip).toMatchObject({
-          left: 0,
-          top: 0,
-          right: width,
-          height: 36,
-        });
-        // Ba nút liền nhau, mỗi nút 46 × 36, chạm mép trên; Đóng chạm mép phải.
-        expect(buttons).toEqual([
-          {
-            left: width - 138,
+    test(
+      `B23-4 frame controls sit flush top-right: ${screen.name}, ${width} px`,
+      { tag: width === 800 ? [] : "@lap" },
+      async ({ page }) => {
+        await page.setViewportSize({ width, height: 720 });
+        await screen.open(page);
+        const expectFlush = async () => {
+          const { strip, buttons } = await frameBoxes(page);
+          expect(strip).toMatchObject({
+            left: 0,
             top: 0,
-            right: width - 92,
-            width: 46,
+            right: width,
             height: 36,
-          },
-          {
-            left: width - 92,
-            top: 0,
-            right: width - 46,
-            width: 46,
-            height: 36,
-          },
-          { left: width - 46, top: 0, right: width, width: 46, height: 36 },
-        ]);
-      };
-      await expectFlush();
-      // Phóng to: không chừa lề phải (A19 mục 1, Mép màn hình).
-      await controls(page).getByRole("button", { name: "Phóng to" }).click();
-      await expect(
-        controls(page).getByRole("button", { name: "Về cỡ cũ" }),
-      ).toBeVisible();
-      await expectFlush();
-    });
+          });
+          // Ba nút liền nhau, mỗi nút 46 × 36, chạm mép trên; Đóng chạm mép phải.
+          expect(buttons).toEqual([
+            {
+              left: width - 138,
+              top: 0,
+              right: width - 92,
+              width: 46,
+              height: 36,
+            },
+            {
+              left: width - 92,
+              top: 0,
+              right: width - 46,
+              width: 46,
+              height: 36,
+            },
+            { left: width - 46, top: 0, right: width, width: 46, height: 36 },
+          ]);
+        };
+        await expectFlush();
+        // Phóng to: không chừa lề phải (A19 mục 1, Mép màn hình).
+        await controls(page).getByRole("button", { name: "Phóng to" }).click();
+        await expect(
+          controls(page).getByRole("button", { name: "Về cỡ cũ" }),
+        ).toBeVisible();
+        await expectFlush();
+      },
+    );
   }
 }
 

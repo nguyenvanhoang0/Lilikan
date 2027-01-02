@@ -1,3 +1,4 @@
+// nhóm: search
 // Phiếu P-F32: Tìm kiếm nói thật khi mới hiện một phần, dấu đang tìm, phím không mất chỗ.
 import { expect, test } from "@playwright/test";
 import {
@@ -433,33 +434,35 @@ test("row 8: result arrows dim at both ends of the list", async ({ page }) => {
 });
 
 for (const width of [1100, 1440])
-  test(`row 9: button groups stay on one line at ${width} pixels`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await open(page);
-    await choose(page, "Nâng cao");
-    await choose(page, "Đoạn");
-    await rows(page).nth(2).click();
-    const centers = async (scope, names) => {
-      const boxes = await Promise.all(
-        names.map((name) => button(scope, name).boundingBox()),
-      );
-      return boxes.map(({ y, height }) => Math.round(y + height / 2));
-    };
-    for (const [scope, names] of [
-      [preview(page), ["Đoạn khớp trước", "Đoạn khớp sau"]],
-      [page.locator(".pager"), ["Trang trước", "Trang sau"]],
-    ]) {
-      const [first, last] = await centers(scope, names);
-      expect(last).toBe(first);
-    }
-    expect(
-      await page
-        .locator("[data-search-page]")
-        .evaluate((node) => node.scrollWidth - node.clientWidth),
-    ).toBe(0);
-  });
+  test(
+    `row 9: button groups stay on one line at ${width} pixels`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page);
+      await choose(page, "Nâng cao");
+      await choose(page, "Đoạn");
+      await rows(page).nth(2).click();
+      const centers = async (scope, names) => {
+        const boxes = await Promise.all(
+          names.map((name) => button(scope, name).boundingBox()),
+        );
+        return boxes.map(({ y, height }) => Math.round(y + height / 2));
+      };
+      for (const [scope, names] of [
+        [preview(page), ["Đoạn khớp trước", "Đoạn khớp sau"]],
+        [page.locator(".pager"), ["Trang trước", "Trang sau"]],
+      ]) {
+        const [first, last] = await centers(scope, names);
+        expect(last).toBe(first);
+      }
+      expect(
+        await page
+          .locator("[data-search-page]")
+          .evaluate((node) => node.scrollWidth - node.clientWidth),
+      ).toBe(0);
+    },
+  );
 
 test("row 10: wording for no hits, the accent switch and volume groups", async ({
   page,

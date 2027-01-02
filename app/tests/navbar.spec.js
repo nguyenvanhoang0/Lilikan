@@ -1,3 +1,4 @@
+// nhóm: app, settings-general, transfer
 import { expect, test } from "@playwright/test";
 import { composite, contrast } from "./support/contrast.js";
 

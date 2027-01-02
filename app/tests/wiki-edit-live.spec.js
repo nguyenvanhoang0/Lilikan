@@ -1,3 +1,4 @@
+// nhóm: wiki-edit
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";
 
@@ -922,49 +923,51 @@ test("a merged address edits the kept profile", async ({ page }) => {
 });
 
 for (const width of [1440, 1100])
-  test(`eighteen sections and forty fields fit at ${width} px, with the full name in a tooltip`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 900 });
-    const title = "Ông Sáu ".repeat(12).trim();
-    const sections = Array.from({ length: 18 }, (_, i) =>
-      section("s" + i, "Mục số " + i, i, {
-        fields: Array.from({ length: i < 4 ? 3 : 2 }, (_, j) => ({
-          ...text(
-            uuid(1000 + i * 10 + j),
-            `f${i}_${j}`,
-            `Trường ${i}.${j}`,
-            "chữ ".repeat(20),
-          ),
-          position: j,
-        })),
-      }),
-    );
-    await open(page, { profiles: [sau({ title, sections })] });
-    await expect(page.locator("[data-field]")).toHaveCount(40);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveAttribute(
-      "title",
-      title,
-    );
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - innerWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-    const style = await page
-      .locator("[data-section] h2")
-      .first()
-      .evaluate((node) => {
-        const { fontSize, fontWeight, letterSpacing, textTransform } =
-          getComputedStyle(node);
-        return { fontSize, fontWeight, letterSpacing, textTransform };
+  test(
+    `eighteen sections and forty fields fit at ${width} px, with the full name in a tooltip`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const title = "Ông Sáu ".repeat(12).trim();
+      const sections = Array.from({ length: 18 }, (_, i) =>
+        section("s" + i, "Mục số " + i, i, {
+          fields: Array.from({ length: i < 4 ? 3 : 2 }, (_, j) => ({
+            ...text(
+              uuid(1000 + i * 10 + j),
+              `f${i}_${j}`,
+              `Trường ${i}.${j}`,
+              "chữ ".repeat(20),
+            ),
+            position: j,
+          })),
+        }),
+      );
+      await open(page, { profiles: [sau({ title, sections })] });
+      await expect(page.locator("[data-field]")).toHaveCount(40);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveAttribute(
+        "title",
+        title,
+      );
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - innerWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+      const style = await page
+        .locator("[data-section] h2")
+        .first()
+        .evaluate((node) => {
+          const { fontSize, fontWeight, letterSpacing, textTransform } =
+            getComputedStyle(node);
+          return { fontSize, fontWeight, letterSpacing, textTransform };
+        });
+      expect(style).toEqual({
+        fontSize: "12px",
+        fontWeight: "600",
+        letterSpacing: "0.48px",
+        textTransform: "uppercase",
       });
-    expect(style).toEqual({
-      fontSize: "12px",
-      fontWeight: "600",
-      letterSpacing: "0.48px",
-      textTransform: "uppercase",
-    });
-  });
+    },
+  );
 
 test("labels, boxes and the way back line up", async ({ page }) => {
   await open(page);

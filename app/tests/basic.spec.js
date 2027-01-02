@@ -1,3 +1,4 @@
+// nhóm: ui
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
@@ -267,24 +268,26 @@ for (const scheme of ["light", "dark"]) {
     // `sang` thử khi máy tối: ở máy sáng nó luôn trùng `sys` (P-B90).
     if (theme === "sang" && scheme === "light") continue;
     if (scheme === "dark" && theme !== "sys" && theme !== "sang") continue;
-    test(`shows a visible focus ring in ${theme} (${scheme} system)`, async ({
-      page,
-    }) => {
-      await page.emulateMedia({ colorScheme: scheme });
-      await openCatalog(page);
-      await page.evaluate((value) => {
-        document.documentElement.dataset.chuDe = value;
-      }, theme);
-      const client = await devtools(page);
-      for (const [name, selector] of FOCUSABLE) {
-        const target = entry(page, name).locator(selector).first();
-        const ring = await focusRing(page, client, target);
-        expect(ring.style, `${name} ${selector}`).toBe("solid");
-        expect(ring.width).toBeGreaterThanOrEqual(2);
-        expect(contrastOf(ring.color, ring.bg)).toBeGreaterThanOrEqual(3);
-        expect(contrastOf(ring.color, ring.paper)).toBeGreaterThanOrEqual(3);
-      }
-    });
+    test(
+      `shows a visible focus ring in ${theme} (${scheme} system)`,
+      { tag: theme === "sang" ? [] : "@lap" },
+      async ({ page }) => {
+        await page.emulateMedia({ colorScheme: scheme });
+        await openCatalog(page);
+        await page.evaluate((value) => {
+          document.documentElement.dataset.chuDe = value;
+        }, theme);
+        const client = await devtools(page);
+        for (const [name, selector] of FOCUSABLE) {
+          const target = entry(page, name).locator(selector).first();
+          const ring = await focusRing(page, client, target);
+          expect(ring.style, `${name} ${selector}`).toBe("solid");
+          expect(ring.width).toBeGreaterThanOrEqual(2);
+          expect(contrastOf(ring.color, ring.bg)).toBeGreaterThanOrEqual(3);
+          expect(contrastOf(ring.color, ring.paper)).toBeGreaterThanOrEqual(3);
+        }
+      },
+    );
   }
 }
 

@@ -1,3 +1,4 @@
+// nhóm: workspace, ideas
 // Đóng cửa sổ, đổi màn khi còn chữ chưa lưu ở màn ngoài Soạn thảo (phiếu P-E60, Bảng ca). Ca 5, 8, 12, 13 ở mức cổng
 // nằm trong `writing-session.test.js`; ca 7 là các ca đóng cửa sổ sẵn có của `story-progress.spec.js`.
 import { expect, test } from "@playwright/test";

@@ -1,3 +1,4 @@
+// nhóm: settings-general
 import { test, expect } from "@playwright/test";
 import { PARAMS } from "../src/lib/types/gen/params";
 import {

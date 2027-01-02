@@ -1,3 +1,4 @@
+// nhóm: workspace, ideas, journey, library, settings, timeline, translation-terms
 // Hộp nhập tay và tên sửa tại chỗ qua cổng lưu chung (phiếu P-F25, Bảng ca), trên bộ lệnh mẫu.
 import { expect, test } from "@playwright/test";
 import { paperName } from "./support/paper-name.js";

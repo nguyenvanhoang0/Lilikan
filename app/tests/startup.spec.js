@@ -1,3 +1,4 @@
+// nhóm: app
 // Nghiệm thu P-G42: phần khởi động trong `index.html` tự mở lại trang khi tệp giao diện hỏng.
 import { spawn } from "node:child_process";
 import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
@@ -246,32 +247,34 @@ test("cửa sổ Sự cố: tệp nạp trễ hỏng cũng được thử lại"
 });
 
 for (const colorScheme of ["light", "dark"]) {
-  test(`màn báo vừa cửa sổ hẹp, theo màu hệ thống: ${colorScheme}`, async ({
-    page,
-  }) => {
-    await page.emulateMedia({ colorScheme });
-    await page.setViewportSize({ width: 520, height: 240 });
-    await page.route(/\/App\.svelte(\?|$)/, (route) =>
-      route.fulfill({
-        contentType: "text/javascript",
-        body: "throw new Error(); export default null;",
-      }),
-    );
-    await page.goto(ROUTE);
-    await expect(panel(page)).toBeVisible();
-    for (const button of [reload(page), quit(page)]) {
-      const box = await button.boundingBox();
-      expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width).toBeLessThanOrEqual(520);
-      expect(box.y + box.height).toBeLessThanOrEqual(240);
-    }
-    const background = await page
-      .locator("#startup")
-      .evaluate((node) => getComputedStyle(node).backgroundColor);
-    expect(background).toBe(
-      colorScheme === "dark" ? "rgb(25, 35, 31)" : "rgb(243, 245, 242)",
-    );
-  });
+  test(
+    `màn báo vừa cửa sổ hẹp, theo màu hệ thống: ${colorScheme}`,
+    { tag: colorScheme === "light" ? [] : "@lap" },
+    async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.setViewportSize({ width: 520, height: 240 });
+      await page.route(/\/App\.svelte(\?|$)/, (route) =>
+        route.fulfill({
+          contentType: "text/javascript",
+          body: "throw new Error(); export default null;",
+        }),
+      );
+      await page.goto(ROUTE);
+      await expect(panel(page)).toBeVisible();
+      for (const button of [reload(page), quit(page)]) {
+        const box = await button.boundingBox();
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(520);
+        expect(box.y + box.height).toBeLessThanOrEqual(240);
+      }
+      const background = await page
+        .locator("#startup")
+        .evaluate((node) => getComputedStyle(node).backgroundColor);
+      expect(background).toBe(
+        colorScheme === "dark" ? "rgb(25, 35, 31)" : "rgb(243, 245, 242)",
+      );
+    },
+  );
 }
 
 test("số lượt và nhịp chờ ở index.html khớp danh mục tham số", async () => {

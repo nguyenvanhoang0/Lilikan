@@ -93,6 +93,8 @@ Dùng đúng một từ tiếng Anh cho mỗi khái niệm; khái niệm đã c�
 - **Chữ của màn mới** (22/12): từ khi P-B62 gộp, màn đăng ký ở `app/src/lib/features/<tên>/` để chữ trong `vi.json` của chính thư mục đó, khóa bắt đầu bằng tên thư mục (gạch nối đổi thành gạch dưới). Khóa trùng giữa hai tệp làm bộ thử đỏ.
 - **Hai ngôn ngữ giao diện** (2/1): cạnh mỗi `vi.json` có `en.json` cùng bộ khóa. Từ khi [P-U05](../phieu/P-U05-chon-ngon-ngu-giao-dien.md) gộp, PR thêm hay sửa chữ thì thêm, sửa luôn câu Anh theo [bảng thuật ngữ](thuat-ngu-tieng-anh.md). Số nhiều viết `{count|chapter|chapters}`. Ngày, số, tên ngôn ngữ, xếp chữ cái lấy từ một tệp chung, không viết `"vi"` trong màn.
 - **Nhiều phiếu cùng thêm khóa** (05/12): phần chữ dùng chung và các màn có trước P-B62 vẫn giữ một tệp `app/src/lib/i18n/vi.json`. Mỗi phiếu thêm khóa trong khối tiền tố vùng của mình (`ui.basic.*`, `ui.overlay.*`…), xếp theo thứ tự chữ trong khối, không sửa khối của phiếu khác. Tham số thiếu giá trị thì giữ nguyên `{name}` và cảnh báo trong console ở bản dev.
+- **Nhóm của tệp thử Playwright** (1/1, P-C51): dòng đầu mỗi `app/tests/*.spec.js` ghi `// nhóm: <tên>, <tên>`, tên là thư mục màn trong `features/`, thư mục dùng chung (`ui`, `editor`, `shell`, `app`…) hoặc `chinh`; PR sửa màn nào thì CI chạy nhóm đó, tệp chưa ghi nhóm chạy ở mọi PR (`tools/ci_specs.py`).
+- **Ca lặp** (1/1, P-C51): vòng lặp chạy cùng một ca qua nhiều chủ đề hay bề rộng thì giữ chủ đề Sáng và bề rộng hẹp nhất, các lượt còn lại ghi `{ tag: width === 1100 ? [] : "@lap" }`; ca có nghĩa khác nhau theo bề rộng thì không ghi nhãn.
 
 ## 6. Mã sinh tự động
 

@@ -1,3 +1,4 @@
+// nhóm: propositions, archive, review-queue, structure, wiki-browse
 // Tab Mệnh đề trên cầu lệnh (phiếu P-E42).
 import { expect, test } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";

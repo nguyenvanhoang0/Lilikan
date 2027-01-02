@@ -1,3 +1,4 @@
+// nhóm: timeline
 import { expect, test } from "@playwright/test";
 
 // Tab Timeline và cột Arc trên dữ liệu mẫu (phiếu P-B70).
@@ -604,7 +605,10 @@ test.describe("keyboard and geometry", () => {
   });
 
   for (const width of [1440, 1100]) {
-    test(`measures at ${width} px`, async ({ page }) => {
+    test(
+      `measures at ${width} px`,
+      { tag: width === 1100 ? [] : "@lap" },
+      async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await open(page);
       const controls = frame(page).locator(
@@ -630,6 +634,8 @@ test.describe("keyboard and geometry", () => {
           document.querySelector("[data-scroll-pane]").clientWidth,
       );
       expect(overflow).toBeLessThanOrEqual(0);
-    });
+    
+},
+);
   }
 });

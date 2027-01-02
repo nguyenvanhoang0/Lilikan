@@ -11,6 +11,8 @@
 # hai hệ điều hành chạy một lần ở đợt gộp (nhánh lam/TL-ghep-dot-*), ở main, khi chạy tay, ở PR gắn nhãn `chạy-đủ`, và ở PR đổi
 # cách dựng hay cách chạy bộ thử. Job Tauri (windows-latest) luôn chạy cùng Lõi Rust.
 #
+# PR nộp duyệt còn được chọn tệp thử giao diện theo màn đã sửa: tools/ci_specs.py (P-C51).
+#
 # PR nháp không chạy job nặng nào; chuyển sang xin duyệt thì CI tự chạy lại, đủ như trên. Muốn PR nháp chạy như PR
 # nộp duyệt thì gắn nhãn `giữ-ci`, thêm cả Windows thì `chạy-đủ`; PR đo có `[đo …]` ở tiêu đề cũng chạy.
 #

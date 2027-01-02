@@ -1,3 +1,4 @@
+// nhóm: journey
 import { test, expect } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 import { readFileSync } from "node:fs";
@@ -861,6 +862,7 @@ test.describe("P-E34 output", () => {
   for (const width of [1440, 1100])
     test(
       "rows stay aligned and inside the page at " + width,
+      { tag: width === 1100 ? [] : "@lap" },
       async ({ page: p }) => {
         await p.setViewportSize({ width, height: 900 });
         await outputs(p, [{ replace: week }]);

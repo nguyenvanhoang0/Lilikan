@@ -1,3 +1,4 @@
+// nhóm: calendar
 import { expect, test } from "@playwright/test";
 
 // Màn Bộ lịch trên dữ liệu mẫu (phiếu P-E22).
@@ -533,37 +534,44 @@ test.describe("situations", () => {
 
   for (const query of ["", "case=greg", "state=many", "state=first"])
     for (const width of [1440, 1100])
-      test(`no sideways scroll and no small target: ${query || "normal"} at ${width}`, async ({
-        page,
-      }) => {
-        await page.setViewportSize({ width, height: 900 });
-        await open(page, query);
-        const measured = await root(page).evaluate((node) => {
-          const html = node.closest("[data-scroll-pane]");
-          const frame = node.getBoundingClientRect();
-          // Ô chọn của nhóm nút và ô đánh dấu có đích bấm là cả nhãn.
-          // Hộp hỏi đang đóng không có đích bấm nào.
-          const targets = [...node.querySelectorAll("button, input")]
-            .map((item) => item.closest("label") ?? item)
-            .filter((item) => item.getClientRects().length > 0);
-          return {
-            sideways: html.scrollWidth - html.clientWidth,
-            // Làn đủ chỗ thì hiện hết bảy cảnh, không phải cuộn.
-            lanes: [...node.querySelectorAll(".scroll")].map(
-              (box) => box.scrollWidth - box.clientWidth,
-            ),
-            small: targets
-              .map((item) => item.getBoundingClientRect())
-              .filter((box) => box.width < 24 || box.height < 24).length,
-            outside: [
-              ...node.querySelectorAll("section, .part, .level, .field"),
-            ].filter((item) => {
-              const box = item.getBoundingClientRect();
-              return box.right > frame.right + 1 || box.left < frame.left - 1;
-            }).length,
-          };
-        });
-        const lanes = query === "state=first" ? [] : [0];
-        expect(measured).toEqual({ sideways: 0, lanes, small: 0, outside: 0 });
-      });
+      test(
+        `no sideways scroll and no small target: ${query || "normal"} at ${width}`,
+        { tag: width === 1100 ? [] : "@lap" },
+        async ({ page }) => {
+          await page.setViewportSize({ width, height: 900 });
+          await open(page, query);
+          const measured = await root(page).evaluate((node) => {
+            const html = node.closest("[data-scroll-pane]");
+            const frame = node.getBoundingClientRect();
+            // Ô chọn của nhóm nút và ô đánh dấu có đích bấm là cả nhãn.
+            // Hộp hỏi đang đóng không có đích bấm nào.
+            const targets = [...node.querySelectorAll("button, input")]
+              .map((item) => item.closest("label") ?? item)
+              .filter((item) => item.getClientRects().length > 0);
+            return {
+              sideways: html.scrollWidth - html.clientWidth,
+              // Làn đủ chỗ thì hiện hết bảy cảnh, không phải cuộn.
+              lanes: [...node.querySelectorAll(".scroll")].map(
+                (box) => box.scrollWidth - box.clientWidth,
+              ),
+              small: targets
+                .map((item) => item.getBoundingClientRect())
+                .filter((box) => box.width < 24 || box.height < 24).length,
+              outside: [
+                ...node.querySelectorAll("section, .part, .level, .field"),
+              ].filter((item) => {
+                const box = item.getBoundingClientRect();
+                return box.right > frame.right + 1 || box.left < frame.left - 1;
+              }).length,
+            };
+          });
+          const lanes = query === "state=first" ? [] : [0];
+          expect(measured).toEqual({
+            sideways: 0,
+            lanes,
+            small: 0,
+            outside: 0,
+          });
+        },
+      );
 });

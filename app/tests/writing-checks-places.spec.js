@@ -1,3 +1,4 @@
+// nhóm: writing-checks
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { paperName } from "./support/paper-name.js";
@@ -391,20 +392,22 @@ test("5 failing to read the shared profiles is told inside Từ khóa Wiki", asy
 });
 
 for (const width of [1100, 1440])
-  test(`2 the longer row stays inside the column at ${width} px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await openChecks(page, THREE);
-    await go(page, "“bỗng” × 3").click();
-    for (let turn = 0; turn < 3; turn += 1) await rewrite(page, "ấy");
-    await expect(walk(page)).toContainText("Xong chỗ này");
-    const size = await checks(page).evaluate((element) => ({
-      overflow: element.scrollWidth - element.clientWidth,
-      small: [...element.querySelectorAll("button")].filter((target) => {
-        const { width, height } = target.getBoundingClientRect();
-        return width < 24 || height < 24;
-      }).length,
-    }));
-    expect(size).toEqual({ overflow: 0, small: 0 });
-  });
+  test(
+    `2 the longer row stays inside the column at ${width} px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await openChecks(page, THREE);
+      await go(page, "“bỗng” × 3").click();
+      for (let turn = 0; turn < 3; turn += 1) await rewrite(page, "ấy");
+      await expect(walk(page)).toContainText("Xong chỗ này");
+      const size = await checks(page).evaluate((element) => ({
+        overflow: element.scrollWidth - element.clientWidth,
+        small: [...element.querySelectorAll("button")].filter((target) => {
+          const { width, height } = target.getBoundingClientRect();
+          return width < 24 || height < 24;
+        }).length,
+      }));
+      expect(size).toEqual({ overflow: 0, small: 0 });
+    },
+  );

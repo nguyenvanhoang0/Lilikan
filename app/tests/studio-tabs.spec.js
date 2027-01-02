@@ -1,3 +1,4 @@
+// nhóm: studio-tabs
 // Soạn thảo nhiều tab trên dữ liệu mẫu (phiếu P-B63): tab, khung, khe và phím tắt.
 import { expect, test } from "@playwright/test";
 

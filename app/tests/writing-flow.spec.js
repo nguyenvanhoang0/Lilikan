@@ -1,3 +1,4 @@
+// nhóm: chinh, workspace
 import { expect, test } from "@playwright/test";
 import { PARAMS } from "../src/lib/types/gen/params";
 import {
@@ -587,35 +588,37 @@ test.describe("P-G40 resume read keeps failing", () => {
   });
 
   for (const width of [1100, 1440])
-    test(`case 3: both buttons fit and answer the keyboard at ${width} px`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height: 800 });
-      await writeOneChapter(page);
-      await restartWith(page, Array(2).fill(readFault));
-      const [library, again] = [
-        await openLibrary(page).boundingBox(),
-        await readAgain(page).boundingBox(),
-      ];
-      // Cùng một hàng, nút chính đứng sau, không chồng nhau, không tràn cửa sổ.
-      expect(library.y).toBe(again.y);
-      expect(library.x + library.width).toBeLessThan(again.x);
-      expect(again.x + again.width).toBeLessThanOrEqual(width);
-      expect(
-        await page.evaluate(
-          () =>
-            document.documentElement.scrollWidth <=
-            document.documentElement.clientWidth,
-        ),
-      ).toBe(true);
+    test(
+      `case 3: both buttons fit and answer the keyboard at ${width} px`,
+      { tag: width === 1100 ? [] : "@lap" },
+      async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await writeOneChapter(page);
+        await restartWith(page, Array(2).fill(readFault));
+        const [library, again] = [
+          await openLibrary(page).boundingBox(),
+          await readAgain(page).boundingBox(),
+        ];
+        // Cùng một hàng, nút chính đứng sau, không chồng nhau, không tràn cửa sổ.
+        expect(library.y).toBe(again.y);
+        expect(library.x + library.width).toBeLessThan(again.x);
+        expect(again.x + again.width).toBeLessThanOrEqual(width);
+        expect(
+          await page.evaluate(
+            () =>
+              document.documentElement.scrollWidth <=
+              document.documentElement.clientWidth,
+          ),
+        ).toBe(true);
 
-      await openLibrary(page).focus();
-      await page.keyboard.press("Tab");
-      await expect(readAgain(page)).toBeFocused();
-      await page.keyboard.press("Shift+Tab");
-      await page.keyboard.press("Enter");
-      await expect(pageTitle(page)).toHaveText("Thư viện");
-    });
+        await openLibrary(page).focus();
+        await page.keyboard.press("Tab");
+        await expect(readAgain(page)).toBeFocused();
+        await page.keyboard.press("Shift+Tab");
+        await page.keyboard.press("Enter");
+        await expect(pageTitle(page)).toHaveText("Thư viện");
+      },
+    );
 });
 
 test("B10-9 a retryable resume write is resent with the same op_id", async ({

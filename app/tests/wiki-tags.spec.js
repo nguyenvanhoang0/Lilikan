@@ -1,3 +1,4 @@
+// nhóm: wiki-browse
 import { expect, test } from "@playwright/test";
 import {
   filterRows,
@@ -486,28 +487,34 @@ test("filters 5,000 profiles with 100 tags quickly", () => {
 });
 
 for (const width of [1100, 1440])
-  test(`twenty long tags stay inside the page at ${width}px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 800 });
-    const many = Array.from({ length: 19 }, (_, i) => tag(`Phe bến sông ${i}`));
-    await open(page, profileUrl(SAU), [
-      profile(SAU, "Ông Sáu", [...many, tag("Rất".repeat(120))]),
-    ]);
-    await expect(chips(page)).toHaveCount(20);
-    const box = await tagRow(page).boundingBox();
-    for (const chip of await chips(page).all()) {
-      const inner = await chip.boundingBox();
-      expect(inner.x).toBeGreaterThanOrEqual(box.x);
-      expect(inner.x + inner.width).toBeLessThanOrEqual(box.x + box.width + 1);
-    }
-    const header = await page.locator("header.bar").boundingBox();
-    expect(box.y).toBeGreaterThanOrEqual(header.y + header.height);
-    expect(
-      await page.evaluate(
-        () =>
-          document.documentElement.scrollWidth -
-          document.documentElement.clientWidth,
-      ),
-    ).toBe(0);
-  });
+  test(
+    `twenty long tags stay inside the page at ${width}px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      const many = Array.from({ length: 19 }, (_, i) =>
+        tag(`Phe bến sông ${i}`),
+      );
+      await open(page, profileUrl(SAU), [
+        profile(SAU, "Ông Sáu", [...many, tag("Rất".repeat(120))]),
+      ]);
+      await expect(chips(page)).toHaveCount(20);
+      const box = await tagRow(page).boundingBox();
+      for (const chip of await chips(page).all()) {
+        const inner = await chip.boundingBox();
+        expect(inner.x).toBeGreaterThanOrEqual(box.x);
+        expect(inner.x + inner.width).toBeLessThanOrEqual(
+          box.x + box.width + 1,
+        );
+      }
+      const header = await page.locator("header.bar").boundingBox();
+      expect(box.y).toBeGreaterThanOrEqual(header.y + header.height);
+      expect(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth,
+        ),
+      ).toBe(0);
+    },
+  );

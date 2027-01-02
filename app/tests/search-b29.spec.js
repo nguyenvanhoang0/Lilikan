@@ -1,3 +1,4 @@
+// nhóm: search, versions
 import { expect, test } from "@playwright/test";
 import { isWorkingProbe } from "./support/sample-ipc.js";
 
@@ -1442,52 +1443,54 @@ for (const [name, titles, storyTitle] of [
   ["200 character names", [longTitle, `${longTitle}2`], longTitle],
 ]) {
   for (const width of [1440, 840, 360])
-    test(`P-E13 density strip fits ${name} at ${width} pixels`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height: 900 });
-      await startVolumes(page, titles, storyTitle);
-      const density = page.locator("[data-search-density]");
-      const labels = density.locator(".volume-label");
-      await expect(labels).toHaveText(
-        titles.map((title) => (title ?? "Ngoài Quyển").trim()),
-      );
-      await expect(labels.last()).toHaveAttribute(
-        "title",
-        titles.at(-1) ?? "Ngoài Quyển",
-      );
-      const outer = await density.boundingBox();
-      const groups = density.locator(".density-volume");
-      const boxes = await groups.evaluateAll((nodes) =>
-        nodes.map((node) => {
-          const { left, right } = node.getBoundingClientRect();
-          return { left, right };
-        }),
-      );
-      expect(boxes[0].left).toBeGreaterThanOrEqual(outer.x);
-      expect(boxes.at(-1).right).toBeLessThanOrEqual(outer.x + outer.width);
-      // Khe 4 px giữa hai Quyển; mọi nhãn nằm gọn dưới các cột của Quyển mình.
-      for (let index = 1; index < boxes.length; index += 1)
-        expect(boxes[index].left - boxes[index - 1].right).toBeCloseTo(4, 1);
-      expect(
-        await labels.evaluateAll((nodes) =>
-          nodes.every(
-            (node) =>
-              node.getBoundingClientRect().right <=
-                node.parentElement.getBoundingClientRect().right + 0.1 &&
-              getComputedStyle(node).textOverflow === "ellipsis",
+    test(
+      `P-E13 density strip fits ${name} at ${width} pixels`,
+      { tag: width === 360 ? [] : "@lap" },
+      async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await startVolumes(page, titles, storyTitle);
+        const density = page.locator("[data-search-density]");
+        const labels = density.locator(".volume-label");
+        await expect(labels).toHaveText(
+          titles.map((title) => (title ?? "Ngoài Quyển").trim()),
+        );
+        await expect(labels.last()).toHaveAttribute(
+          "title",
+          titles.at(-1) ?? "Ngoài Quyển",
+        );
+        const outer = await density.boundingBox();
+        const groups = density.locator(".density-volume");
+        const boxes = await groups.evaluateAll((nodes) =>
+          nodes.map((node) => {
+            const { left, right } = node.getBoundingClientRect();
+            return { left, right };
+          }),
+        );
+        expect(boxes[0].left).toBeGreaterThanOrEqual(outer.x);
+        expect(boxes.at(-1).right).toBeLessThanOrEqual(outer.x + outer.width);
+        // Khe 4 px giữa hai Quyển; mọi nhãn nằm gọn dưới các cột của Quyển mình.
+        for (let index = 1; index < boxes.length; index += 1)
+          expect(boxes[index].left - boxes[index - 1].right).toBeCloseTo(4, 1);
+        expect(
+          await labels.evaluateAll((nodes) =>
+            nodes.every(
+              (node) =>
+                node.getBoundingClientRect().right <=
+                  node.parentElement.getBoundingClientRect().right + 0.1 &&
+                getComputedStyle(node).textOverflow === "ellipsis",
+            ),
           ),
-        ),
-      ).toBe(true);
-      expect(
-        await page.locator("html").evaluate((node) => node.scrollWidth),
-      ).toBe(width);
-      expect(
-        await page
-          .locator("[data-search-page]")
-          .evaluate((node) => node.scrollWidth - node.clientWidth),
-      ).toBe(0);
-    });
+        ).toBe(true);
+        expect(
+          await page.locator("html").evaluate((node) => node.scrollWidth),
+        ).toBe(width);
+        expect(
+          await page
+            .locator("[data-search-page]")
+            .evaluate((node) => node.scrollWidth - node.clientWidth),
+        ).toBe(0);
+      },
+    );
 }
 
 // Cấp Đoạn: dải vẫn cho biết Chương đang xem (duyệt vòng 1 #1178).

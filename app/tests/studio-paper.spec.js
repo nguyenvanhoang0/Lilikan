@@ -1,3 +1,4 @@
+// nhóm: editor, studio-tabs
 // Tờ giấy trong Soạn thảo (phiếu P-F01, Bảng ca): bấm chỗ trống là viết được, cuối bài có khoảng trống, một khung là
 // một tờ giấy đứng giữa, chỉ có viền. Đo trên màn Soạn thảo thật với bộ lệnh mẫu.
 import { expect, test } from "@playwright/test";
@@ -125,19 +126,21 @@ const pointIn = (page, line, offset) =>
     }, offset);
 
 for (const width of [1440, 1100, 760]) {
-  test(`click on the blank paper below the text writes there at ${width}`, async ({
-    page,
-  }) => {
-    await openNewChapter(page, { width });
-    for (const at of [0.7, 0.995]) {
-      await blur(page);
-      const box = await body(page).boundingBox();
-      await page.mouse.click(box.x + box.width / 2, box.y + box.height * at);
-      await expect(editor(page)).toBeFocused();
-      await page.keyboard.type("Hạnh");
-    }
-    await expect(editor(page)).toHaveText("HạnhHạnh");
-  });
+  test(
+    `click on the blank paper below the text writes there at ${width}`,
+    { tag: width === 760 ? [] : "@lap" },
+    async ({ page }) => {
+      await openNewChapter(page, { width });
+      for (const at of [0.7, 0.995]) {
+        await blur(page);
+        const box = await body(page).boundingBox();
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height * at);
+        await expect(editor(page)).toBeFocused();
+        await page.keyboard.type("Hạnh");
+      }
+      await expect(editor(page)).toHaveText("HạnhHạnh");
+    },
+  );
 }
 
 test("click below the text puts the caret at its end", async ({ page }) => {
@@ -363,14 +366,16 @@ test("the find bar keeps focus when clicked", async ({ page }) => {
 });
 
 for (const width of [1440, 1100, 760]) {
-  test(`typing at the end keeps a third of the frame below at ${width}`, async ({
-    page,
-  }) => {
-    await openNewChapter(page, { width });
-    await typeParagraphs(page, 30);
-    const { room, height } = await roomBelowCaret(page);
-    expect(Math.abs(room - height / 3)).toBeLessThan(40);
-  });
+  test(
+    `typing at the end keeps a third of the frame below at ${width}`,
+    { tag: width === 760 ? [] : "@lap" },
+    async ({ page }) => {
+      await openNewChapter(page, { width });
+      await typeParagraphs(page, 30);
+      const { room, height } = await roomBelowCaret(page);
+      expect(Math.abs(room - height / 3)).toBeLessThan(40);
+    },
+  );
 }
 
 test("typing in the middle near the bottom edge does not jump", async ({
@@ -395,40 +400,43 @@ test("typing in the middle near the bottom edge does not jump", async ({
 });
 
 for (const width of [1440, 1100, 760]) {
-  test(`one frame is one centred sheet at ${width} in every theme`, async ({
-    page,
-  }) => {
-    await openNewChapter(page, { width });
-    await page.keyboard.type("Hạnh");
-    const measure = await measureOf(page);
-    const centre = (box) => box.x + box.width / 2;
-    const sheet = page.locator("[data-cell] [data-sheet]");
-    for (const theme of THEMES) {
-      await setTheme(page, theme);
-      const cell = await page.locator("[data-cell]").boundingBox();
-      const paper = await sheet.boundingBox();
-      const text = await paragraphs(page).first().boundingBox();
-      const roomy = cell.width > measure + SHEET_SIDES;
-      expect(roomy, theme).toBe(width > 760);
-      if (roomy) {
-        expect(
-          Math.abs(paper.width - measure - SHEET_SIDES),
-          theme,
-        ).toBeLessThan(1);
-        expect(Math.abs(text.width - measure), theme).toBeLessThan(1);
-      } else expect(Math.abs(paper.width - cell.width), theme).toBeLessThan(1);
-      expect(Math.abs(centre(paper) - centre(cell)), theme).toBeLessThan(1);
-      // Giấy chiếm hết chỗ thì thanh cuộn (8 px) nằm trong giấy.
-      expect(Math.abs(centre(text) - centre(paper)), theme).toBeLessThan(
-        roomy ? 1 : 5,
-      );
-      // Tên bài thẳng mép với chữ.
-      const title = await page.locator("[data-paper-name]").boundingBox();
-      expect(Math.abs(title.x - text.x), theme).toBeLessThan(1);
-      for (const side of ["top", "right", "bottom", "left"])
-        await expect(sheet, theme).toHaveCSS(`border-${side}-width`, "1px");
-    }
-  });
+  test(
+    `one frame is one centred sheet at ${width} in every theme`,
+    { tag: width === 760 ? [] : "@lap" },
+    async ({ page }) => {
+      await openNewChapter(page, { width });
+      await page.keyboard.type("Hạnh");
+      const measure = await measureOf(page);
+      const centre = (box) => box.x + box.width / 2;
+      const sheet = page.locator("[data-cell] [data-sheet]");
+      for (const theme of THEMES) {
+        await setTheme(page, theme);
+        const cell = await page.locator("[data-cell]").boundingBox();
+        const paper = await sheet.boundingBox();
+        const text = await paragraphs(page).first().boundingBox();
+        const roomy = cell.width > measure + SHEET_SIDES;
+        expect(roomy, theme).toBe(width > 760);
+        if (roomy) {
+          expect(
+            Math.abs(paper.width - measure - SHEET_SIDES),
+            theme,
+          ).toBeLessThan(1);
+          expect(Math.abs(text.width - measure), theme).toBeLessThan(1);
+        } else
+          expect(Math.abs(paper.width - cell.width), theme).toBeLessThan(1);
+        expect(Math.abs(centre(paper) - centre(cell)), theme).toBeLessThan(1);
+        // Giấy chiếm hết chỗ thì thanh cuộn (8 px) nằm trong giấy.
+        expect(Math.abs(centre(text) - centre(paper)), theme).toBeLessThan(
+          roomy ? 1 : 5,
+        );
+        // Tên bài thẳng mép với chữ.
+        const title = await page.locator("[data-paper-name]").boundingBox();
+        expect(Math.abs(title.x - text.x), theme).toBeLessThan(1);
+        for (const side of ["top", "right", "bottom", "left"])
+          await expect(sheet, theme).toHaveCSS(`border-${side}-width`, "1px");
+      }
+    },
+  );
 }
 
 test("no ring around the text, ring back in high contrast", async ({
@@ -467,17 +475,19 @@ for (const [width, height] of [
   [1440, 900],
   [760, 900],
 ])
-  test(`the status bar touches the page edges and the frames at ${width}`, async ({
-    page,
-  }) => {
-    await openNewChapter(page, { width, height });
-    const bar = await page.locator("[data-status-bar]").boundingBox();
-    const cell = await page.locator("[data-cell]").boundingBox();
-    const area = await page.locator(".content.studio").boundingBox();
-    expect(Math.abs(bar.x - area.x)).toBeLessThan(1);
-    expect(Math.abs(bar.width - area.width)).toBeLessThan(1);
-    expect(Math.abs(bar.y - (cell.y + cell.height))).toBeLessThan(1);
-  });
+  test(
+    `the status bar touches the page edges and the frames at ${width}`,
+    { tag: width === 760 ? [] : "@lap" },
+    async ({ page }) => {
+      await openNewChapter(page, { width, height });
+      const bar = await page.locator("[data-status-bar]").boundingBox();
+      const cell = await page.locator("[data-cell]").boundingBox();
+      const area = await page.locator(".content.studio").boundingBox();
+      expect(Math.abs(bar.x - area.x)).toBeLessThan(1);
+      expect(Math.abs(bar.width - area.width)).toBeLessThan(1);
+      expect(Math.abs(bar.y - (cell.y + cell.height))).toBeLessThan(1);
+    },
+  );
 
 test("quick open does not move the frames", async ({ page }) => {
   await openNewChapter(page);

@@ -1,3 +1,4 @@
+// nhóm: app, studio-tabs
 // Soạn thảo sát mép, chỗ đang viết ghi ở dải khung cửa sổ (phiếu P-F63, Bảng ca).
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";

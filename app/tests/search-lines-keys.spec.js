@@ -1,3 +1,4 @@
+// nhóm: search
 // Phiếu P-F43, Phần 2: dòng phạm vi, phím mũi tên, nút quay lại, câu tìm dài, dải mật độ và khoảng cách.
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
@@ -255,68 +256,70 @@ test("row 12: with a text being written both buttons name it", async ({
 
 const LONG = "Đường về Bến Gió còn xa lắm, ông Sáu ơi, ";
 for (const width of [1100, 1440])
-  test(`row 13: a long query stays inside the page at ${width} pixels`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await open(page, "", "");
-    for (const query of [41, 66, 100].flatMap((length) => [
-      LONG.repeat(3).slice(0, length - 1) + "ạ",
-      "ạ".repeat(length),
-    ])) {
-      await queryBox(page).fill(query);
-      await expect(list(page).locator(".no-hits")).toContainText(query);
-      const inside = await page
-        .locator("[data-search-page]")
-        .evaluate((node) => {
-          const over = (box, item) =>
-            item.getBoundingClientRect().right -
-            box.getBoundingClientRect().right;
-          const note = node.querySelector(".no-hits");
-          return {
-            page: node.scrollWidth - node.clientWidth,
-            list:
-              note.parentElement.scrollWidth - note.parentElement.clientWidth,
-            notes: [...note.querySelectorAll("*")].filter(
-              (item) => over(note, item) > 0.5,
-            ).length,
-            summary:
-              node.querySelector(".summary").scrollWidth -
-              node.querySelector(".summary").clientWidth,
-            controls: [...node.querySelectorAll(".controls *")].filter(
-              (item) => over(node, item) > 0.5,
-            ).length,
-          };
+  test(
+    `row 13: a long query stays inside the page at ${width} pixels`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, "", "");
+      for (const query of [41, 66, 100].flatMap((length) => [
+        LONG.repeat(3).slice(0, length - 1) + "ạ",
+        "ạ".repeat(length),
+      ])) {
+        await queryBox(page).fill(query);
+        await expect(list(page).locator(".no-hits")).toContainText(query);
+        const inside = await page
+          .locator("[data-search-page]")
+          .evaluate((node) => {
+            const over = (box, item) =>
+              item.getBoundingClientRect().right -
+              box.getBoundingClientRect().right;
+            const note = node.querySelector(".no-hits");
+            return {
+              page: node.scrollWidth - node.clientWidth,
+              list:
+                note.parentElement.scrollWidth - note.parentElement.clientWidth,
+              notes: [...note.querySelectorAll("*")].filter(
+                (item) => over(note, item) > 0.5,
+              ).length,
+              summary:
+                node.querySelector(".summary").scrollWidth -
+                node.querySelector(".summary").clientWidth,
+              controls: [...node.querySelectorAll(".controls *")].filter(
+                (item) => over(node, item) > 0.5,
+              ).length,
+            };
+          });
+        expect(inside).toEqual({
+          page: 0,
+          list: 0,
+          notes: 0,
+          summary: 0,
+          controls: 0,
         });
-      expect(inside).toEqual({
-        page: 0,
-        list: 0,
-        notes: 0,
-        summary: 0,
-        controls: 0,
-      });
-      // Phần bị cắt đọc được ở chú giải, tại câu báo và cả hai nút.
-      await expect(
-        list(page).locator(".no-hits strong [title]"),
-      ).toHaveAttribute("title", query);
-      for (const scope of [page.locator(".controls"), list(page)])
+        // Phần bị cắt đọc được ở chú giải, tại câu báo và cả hai nút.
         await expect(
-          scope
-            .locator("[title]", {
-              has: page.getByText(/^\s*Tìm không dấu/),
-            })
-            .or(scope.locator("button[title^='Tìm không dấu']"))
-            .first(),
-        ).toHaveAttribute("title", /^Tìm không dấu «.+»$/);
-    }
-    const lines = await list(page)
-      .locator(".no-hits strong [title]")
-      .evaluate((node) => ({
-        cut: node.scrollWidth > node.clientWidth,
-        overflow: getComputedStyle(node).textOverflow,
-      }));
-    expect(lines).toEqual({ cut: true, overflow: "ellipsis" });
-  });
+          list(page).locator(".no-hits strong [title]"),
+        ).toHaveAttribute("title", query);
+        for (const scope of [page.locator(".controls"), list(page)])
+          await expect(
+            scope
+              .locator("[title]", {
+                has: page.getByText(/^\s*Tìm không dấu/),
+              })
+              .or(scope.locator("button[title^='Tìm không dấu']"))
+              .first(),
+          ).toHaveAttribute("title", /^Tìm không dấu «.+»$/);
+      }
+      const lines = await list(page)
+        .locator(".no-hits strong [title]")
+        .evaluate((node) => ({
+          cut: node.scrollWidth > node.clientWidth,
+          overflow: getComputedStyle(node).textOverflow,
+        }));
+      expect(lines).toEqual({ cut: true, overflow: "ellipsis" });
+    },
+  );
 
 test("row 14: paused filters say so, and an empty box makes no claim about matching", async ({
   page,
