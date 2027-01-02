@@ -99,7 +99,7 @@ fn c14_prunes_only_after_new_pointer_can_be_read() {
     let publication = backup.queue.publication(&root);
     let job = Uuid::new_v4();
     let mut saw_six = false;
-    let (new, status) = thread::scope(|threads| {
+    let (new, mut status) = thread::scope(|threads| {
         let (start_read, start) = channel();
         let (reader_started, ready) = channel();
         let backup = &backup;
@@ -144,8 +144,12 @@ fn c14_prunes_only_after_new_pointer_can_be_read() {
     assert!(saw_six);
     assert!(!initial.directory.exists());
     assert_eq!(status.generations.len(), 5);
+    // Lượt hỏi được chạy ngay khi dọn xong, có thể trước lúc biên nhận ghi kết quả kiểm (P-G59).
+    status.generations.last_mut().unwrap().checked = true;
     assert_eq!(status.generations.last(), Some(&new));
     assert_eq!(status.coverage.unwrap().generation_id, new.id);
+    let settled = backup.status(&req).unwrap();
+    assert_eq!(settled.generations.last(), Some(&new));
 }
 
 // Nghiệm thu P-A16 ca 15: hỏng chỉ dấu và gói mới nhất, chọn gói hợp lệ liền trước.

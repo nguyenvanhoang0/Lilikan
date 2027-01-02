@@ -109,6 +109,7 @@ Bảy tệp ở lõi và `default_parameter` ở vỏ Tauri mỗi nơi tự nhú
 - **Ngoài phạm vi ghi** `import/limits.rs` (đọc phiên bản gói ở một nơi), `m02_wiki/shared_stamp/tests.rs` (hai chỗ gọi `status`, nay bớt một tham số).
 - **Ca cũ đổi** 12 ca lõi của P-A16, P-G15, P-G65 từng nhờ lượt hỏi trạng thái để dọn và hòa giải, nay gọi thẳng phần đầu của lượt sao lưu; `c21` tiêm lỗi vào kê khai thay vì gói. Ba ca đổi kỳ vọng vì một bản không đọc được không còn làm dừng lượt (c20, hai ca `review_r2`).
 - **Sửa vòng 1 (2/1)** lấy `main`, sinh lại `gen/commands.ts`; Cài đặt nói thêm «Một bản cũ bị hỏng: 24/12» ở cùng dòng, thanh trạng thái không nói (TL câu 1). Ba ca giao diện đỏ trước khi sửa.
+- **Sửa CI đỏ (2/1)** `c14_prunes_only_after_new_pointer_can_be_read` đỏ trên Windows vì lượt hỏi trong ca chạy ngay khi dọn xong, trước lúc biên nhận ghi kết quả kiểm, nên `checked` còn `false`. Chỉ sửa ca thử: không đòi `checked` ở lượt hỏi chen giữa, và hỏi lại sau khi việc xong thì phải là `true`. Giao diện chưa dùng `checked`.
 - **Chỗ lệch bản sao** ba câu ghi chú không có trong bản sao; [nợ hình](../phat-trien/no-hinh/P-G59.md).
 - **Xung đột** #1667, #1734, #1814, #1931, #1960: bên gộp sau lấy `main`. `Backup::status` bớt tham số `codecs`, nên ca mới của các PR đó có thể phải sửa chỗ gọi.
 - **Tiêu hao** 1 phiên; hạn mức không đo được trong phiên này.
