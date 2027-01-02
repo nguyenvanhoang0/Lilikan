@@ -603,13 +603,20 @@ pub(super) fn key_after(
     context_id: ContextId,
     previous: Option<&str>,
 ) -> Result<String, AppError> {
-    let next: Option<String> = conn.query_row(
+    sort_key_between(previous, next_key(conn, context_id, previous)?.as_deref())
+}
+
+fn next_key(
+    conn: &Connection,
+    context_id: ContextId,
+    previous: Option<&str>,
+) -> Result<Option<String>, AppError> {
+    Ok(conn.query_row(
         "SELECT MIN(sort_key) FROM chapter_placements
          WHERE context_id = ?1 AND (?2 IS NULL OR sort_key > ?2)",
         params![context_id.to_bytes(), previous],
         |row| row.get(0),
-    )?;
-    sort_key_between(previous, next.as_deref())
+    )?)
 }
 
 /// Chỗ của Chương mới ở cuối một Quyển.
@@ -660,14 +667,33 @@ pub(super) fn key_at_volume_end(
     volume_id: VolumeId,
     chapters: &[Chapter],
 ) -> Result<String, AppError> {
-    match volume_end(&read_volumes(conn, story_id)?, chapters, volume_id) {
-        VolumeEnd::After(last) => key_after(conn, context_id, Some(&last.sort_key)),
-        VolumeEnd::Before(first) => {
-            let previous = previous_key(conn, context_id, None, Some(&first.sort_key))?;
-            sort_key_between(previous.as_deref(), Some(&first.sort_key))
-        }
-        VolumeEnd::StoryEnd => key_at_story_end(conn, context_id),
-    }
+    let (lower, upper) = gap_at_volume_end(conn, (story_id, context_id), volume_id, chapters)?;
+    sort_key_between(lower.as_deref(), upper.as_deref())
+}
+
+/// Khoảng trống giữa hai khóa kề nhau.
+type KeyGap = (Option<String>, Option<String>);
+
+/// Khoảng trống mà [`key_at_volume_end`] lấy khóa, cho lượt chèn nhiều Chương một lúc.
+pub(super) fn gap_at_volume_end(
+    conn: &Connection,
+    (story_id, context_id): (StoryId, ContextId),
+    volume_id: VolumeId,
+    chapters: &[Chapter],
+) -> Result<KeyGap, AppError> {
+    Ok(
+        match volume_end(&read_volumes(conn, story_id)?, chapters, volume_id) {
+            VolumeEnd::After(last) => (
+                Some(last.sort_key.clone()),
+                next_key(conn, context_id, Some(&last.sort_key))?,
+            ),
+            VolumeEnd::Before(first) => (
+                previous_key(conn, context_id, None, Some(&first.sort_key))?,
+                Some(first.sort_key.clone()),
+            ),
+            VolumeEnd::StoryEnd => (previous_key(conn, context_id, None, None)?, None),
+        },
+    )
 }
 
 /// Khóa sau mọi Chương của mạch, kể cả Chương đang ở Lưu trữ.
@@ -675,7 +701,7 @@ fn key_at_story_end(conn: &Connection, context_id: ContextId) -> Result<String, 
     sort_key_between(previous_key(conn, context_id, None, None)?.as_deref(), None)
 }
 
-fn previous_key(
+pub(super) fn previous_key(
     conn: &Connection,
     context_id: ContextId,
     excluded: Option<ChapterId>,

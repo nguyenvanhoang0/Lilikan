@@ -196,6 +196,45 @@ fn a_draft_just_written_is_moved_and_written_in_its_story() {
 }
 
 #[test]
+// Nghiệm thu P-F89 ca 1 trên lõi thật: phiên khép ở chỗ cũ rồi mới dời, và bản đang viết (v2) mở lại được ở chỗ mới dù
+// bản chính là v1. Lượt lưu còn mang ngữ cảnh cũ thì bị từ chối, nên giao diện phải khép phiên trước khi dời.
+fn a_moved_draft_reopens_at_the_version_being_written() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = start(root.path());
+    let story = app.create_story(1);
+    let library = library_context(&app);
+    let doc = create(&app, &library, None)["doc_id"].clone();
+    let target = json!({ "context_id": library, "doc_id": doc });
+    let (first, revision) = write(&app, &target, "Bản một.");
+    let made = app.call(
+        "ver_create",
+        json!({ "op_id": op(), "context_id": library, "doc_id": doc, "expected_rev": revision,
+                "source_revision_id": null, "label": null }),
+    );
+    app.call(
+        "ver_set_main",
+        json!({ "op_id": op(), "context_id": library, "doc_id": doc,
+                "expected_rev": made["revision_id"], "version_id": first }),
+    );
+    let revision =
+        save(&app, &target, &made["revision_id"], "Bản hai.").unwrap()["revision_id"].clone();
+
+    let moved = app.call("lib_draft_move", move_to(&target, &story.id));
+    assert!(save(&app, &target, &revision, "Lưu muộn ở chỗ cũ.").is_err());
+
+    let there = json!({ "context_id": moved["context_id"], "doc_id": doc });
+    assert_eq!(app.open_main(&there)["version_id"], first);
+    let working = app.call(
+        "ed_doc_open",
+        json!({ "context_id": there["context_id"], "doc_id": doc, "pane_id": PANE_ID,
+                "is_main_pane": true, "workspace_key": null }),
+    );
+    assert_eq!(working["version_id"], made["version_id"]);
+    assert_eq!(working["revision_id"], revision);
+    save(&app, &there, &revision, "Viết tiếp bản hai.").unwrap();
+}
+
+#[test]
 // Nghiệm thu P-B60 ca 2: dời một bản thảo không đụng quyền của Doc khác đang mở.
 fn moving_a_draft_keeps_the_rights_of_another_open_doc() {
     let root = tempfile::tempdir().unwrap();

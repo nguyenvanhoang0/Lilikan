@@ -156,36 +156,74 @@ const PasteUndoRedo = UndoRedo.extend({
   },
 });
 
+const hasText = (node: PmNode) => /\S/.test(node.textContent);
+
+// Chữ cuối của khối có từ trước các giao dịch này, không phải vừa chèn.
+function wasThere(
+  transactions: readonly Transaction[],
+  node: PmNode,
+  pos: number,
+): boolean {
+  let end = pos + 1 + node.content.size;
+  for (const tr of [...transactions].reverse()) {
+    const before = tr.mapping.invert().mapResult(end, -1);
+    if (before.deletedBefore) return false;
+    end = before.pos;
+  }
+  return true;
+}
+
 // Trả giao dịch cấp ID cho khối chưa có hoặc trùng ID; null khi mọi khối đã có ID không trùng.
 // Khi trùng, khối mang ID đó ở trạng thái trước (theo bản đồ vị trí) giữ ID; bản sao nhận ID mới.
+// Tách ở đầu đoạn thì nửa trên trống đứng đúng chỗ của khối cũ, nửa dưới có chữ mang ID trùng hoặc chưa có ID: ID
+// chuyển sang nửa có chữ (P-G63).
 export function assignBlockIds(
   transactions: readonly Transaction[],
   oldState: EditorState | null,
   newState: EditorState,
 ): Transaction | null {
-  const owners = new Map<string, number>();
+  const owners = new Map<string, { pos: number; node: PmNode }>();
   oldState?.doc.descendants((node, pos) => {
     const id = ID_BLOCKS.includes(node.type.name) ? idOf(node) : null;
     if (id === null) return;
     let mapped = pos;
     for (const tr of transactions) mapped = tr.mapping.map(mapped, 1);
-    owners.set(id, mapped);
+    owners.set(id, { pos: mapped, node });
   });
 
-  const blocks: { pos: number; id: string | null }[] = [];
+  const blocks: { pos: number; id: string | null; node: PmNode }[] = [];
   newState.doc.descendants((node, pos) => {
     if (ID_BLOCKS.includes(node.type.name))
-      blocks.push({ pos, id: idOf(node) });
+      blocks.push({ pos, id: idOf(node), node });
   });
 
   const owns = (block: { pos: number; id: string | null }) =>
-    block.id !== null && owners.get(block.id) === block.pos;
+    block.id !== null && owners.get(block.id)?.pos === block.pos;
   const used = new Set<string>();
   for (const block of blocks) if (owns(block) && block.id) used.add(block.id);
 
   const tr = newState.tr;
+  const isPasted = transactions.some(isPaste);
   let changed = false;
-  for (const block of blocks) {
+  let movesId = false;
+  for (const [index, block] of blocks.entries()) {
+    const upper = blocks[index - 1];
+    if (
+      !isPasted &&
+      upper?.id &&
+      (block.id === null || block.id === upper.id) &&
+      owns(upper) &&
+      upper.pos + upper.node.nodeSize === block.pos &&
+      !hasText(upper.node) &&
+      hasText(block.node) &&
+      hasText(owners.get(upper.id)?.node ?? upper.node) &&
+      wasThere(transactions, block.node, block.pos)
+    ) {
+      tr.setNodeAttribute(upper.pos, "id", newBlockId());
+      tr.setNodeAttribute(block.pos, "id", upper.id);
+      changed = movesId = true;
+      continue;
+    }
     if (owns(block)) continue;
     if (block.id !== null && !used.has(block.id)) {
       used.add(block.id);
@@ -195,8 +233,9 @@ export function assignBlockIds(
     changed = true;
   }
   if (!changed) return null;
-  // ID của khối vừa dán thuộc bước dán để làm lại trả đúng cây đã báo lưu.
-  return transactions.some(isPaste) ? tr : tr.setMeta("addToHistory", false);
+  // ID của khối vừa dán thuộc bước dán để làm lại trả đúng cây đã báo lưu. ID vừa chuyển sang nửa dưới cũng thuộc
+  // bước tách: để ngoài lịch sử thì hoàn tác nối hai nửa lại sẽ giữ ID mới.
+  return isPasted || movesId ? tr : tr.setMeta("addToHistory", false);
 }
 
 // Giữ `attrs.id` có sẵn và cấp ID cho đoạn mới sau mỗi giao dịch.

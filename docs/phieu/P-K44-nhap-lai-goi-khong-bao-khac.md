@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Nhập gói.
 - **Bản sửa của** Không có. Câu hỏi của người làm ở [#1914](https://github.com/nguyenvanhoang0/Lilikan/pull/1914) (câu 4) và [#1903](https://github.com/nguyenvanhoang0/Lilikan/pull/1903) (câu 2). TL sửa 1/1 theo mô phỏng [#1950](https://github.com/nguyenvanhoang0/Lilikan/pull/1950). TL sửa 1/1 theo mô phỏng [#1956](https://github.com/nguyenvanhoang0/Lilikan/pull/1956). TL sửa 2/1 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0430.md). TL sửa 31/12 theo mô phỏng [#1956](https://github.com/nguyenvanhoang0/Lilikan/pull/1956). TL sửa 2/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0630.md).
 
-- **Làn** A · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1956 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A86](P-A86-lay-ban-goi-mang-neo-theo.md), [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md); **Mở khóa** —
+- **Làn** A · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1956 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md) đã gộp #1903) ([P-A86](P-A86-lay-ban-goi-mang-neo-theo.md) đã gộp #1914); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -13,13 +13,13 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 264–377 | 264–377 | 342 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 849–878 | 849–878 | 95 |
-| 3 | `crates/lilikan-core/src/modules/m02_wiki/package/placed.rs` | dòng 155–175 | 155–175 | 74 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 264–377 | 264–377 | 364 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 849–878 | 849–878 | 127 |
+| 3 | `crates/lilikan-core/src/modules/m02_wiki/package/placed.rs` | dòng 155–175 | 155–175 | 48 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/records.rs` | dòng 120–309 | 120–309 | 544 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 265–290 | 265–290 | 117 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 265–290 | 265–290 | 108 |
 | 6 | `crates/lilikan-core/src/modules/m04_tl/exchange/matching.rs` | dòng 60–259 | 60–259 | 674 |
-| 7 | `crates/lilikan-core/src/modules/m02_wiki/package/mod.rs` | dòng 335–360 | 335–360 | 51 |
+| 7 | `crates/lilikan-core/src/modules/m02_wiki/package/mod.rs` | dòng 335–360 | 335–360 | 54 |
 
 ## Mục tiêu
 

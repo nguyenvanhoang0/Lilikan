@@ -501,6 +501,7 @@ fn deleting_volume_releases_ideas_and_undo_restores_only_untouched_placements() 
         volume_id: volume,
         context_id: Some(context),
         mode: Some(VolumeDeleteMode::MoveToStory),
+        hide_turns: None,
     };
     for _ in 0..2 {
         let res = lib_volume_delete_with_hooks(&vault, req, NOW, IDEA_VOLUME_HOOKS).unwrap();
@@ -584,6 +585,7 @@ fn archiving_volume_releases_ideas_with_or_without_chapters() {
                 volume_id: volume,
                 context_id: Some(context),
                 mode: Some(VolumeDeleteMode::Archive),
+                hide_turns: None,
             },
             NOW,
             IDEA_VOLUME_HOOKS,

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 07:55 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-111 phần ghi tay. Bảng `journey_manual_entries` có sẵn và đã được cộng vào phút, chưa lệnh nào ghi. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 8. TL sửa 1/1 theo mô phỏng [#1832](https://github.com/nguyenvanhoang0/Lilikan/pull/1832). TL sửa 1/1 theo mô phỏng [#1845](https://github.com/nguyenvanhoang0/Lilikan/pull/1845).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-111 phần ghi tay. Bảng `journey_manual_entries` có sẵn và đã được cộng vào phút, chưa lệnh nào ghi. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 8. TL sửa 1/1 theo mô phỏng [#1832](https://github.com/nguyenvanhoang0/Lilikan/pull/1832). TL sửa 1/1 theo mô phỏng [#1845](https://github.com/nguyenvanhoang0/Lilikan/pull/1845). TL sửa 2/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1230.md). [đối chiếu mục đích 2/1 13:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/1312-ban-dich.md), MD-435.
 
 - **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX, Hợp đồng · **Mô phỏng** #1845 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F49](P-F49-hanh-trinh-viet-quay-lai-sau-khi-nghi.md); **Mở khóa** —
@@ -43,7 +43,9 @@ Ba tối vẽ sơ đồ gia tộc trên giấy. Bấm «Ghi việc đã làm…�
 | 2 | Ghi cho Truyện, cho cả Thư viện | đúng phạm vi khi lọc; việc của bản thảo độc lập ghi ở «Cả Thư viện», vì bảng không nhận phạm vi đó; xem Quyển thì không tính, như nay |
 | 3 | Ngày tương lai (theo múi giờ của máy lúc ghi); quá 24 giờ trong **một bản ghi**; số âm | `input.invalid`, nêu trường. Để trống số phút thì lưu 0 và màn hiện như ghi chú của ngày, không hiện «0 phút»; **gõ** 0 thì ô nhập báo, lõi vẫn nhận 0 |
 | 4 | Sửa, xóa, Hoàn tác xóa | số liệu và mục tiêu theo phút đổi theo; xóa là xóa hẳn, Hoàn tác tạo lại đúng dòng cũ, cùng mã |
-| 5 | Ngày tắt ghi nhật ký có bản ghi tay | có phút thì «Đo một phần», cộng vào cả Sản lượng lẫn mục tiêu theo phút; chỉ có ghi chú thì vẫn «Chưa đo». Nay `goal_progress.rs` bỏ hẳn phút ghi tay ở ngày đó. Ở mục tiêu: **giữ** trạng thái sẵn có (`RecordingOff`, `PartiallyUnmeasured`) và trả kèm số phút, không thêm giá trị mới vào `GoalDayStatus` |
+| 5 | Ngày tắt ghi nhật ký có bản ghi tay | có phút thì «Đo một phần», cộng vào cả Sản lượng lẫn mục tiêu theo phút; chỉ có ghi chú thì vẫn «Chưa đo». Từ P-F51 lõi đã trả `PartiallyUnmeasured` và giữ số phút: **không đổi lại**, chỉ thêm ca thử |
+| 5b | Ngày đã xóa nhật ký ([P-G60](P-G60-xoa-toan-bo-nhat-ky-viet.md)) mà ghi tay bù 90 phút | hiện 90 phút, «Đo một phần», không nói «tắt ghi» |
+| 9 | Gõ 300 tiếng ở bản gốc và 900 từ ở bản tiếng Anh: Sản lượng của Truyện ghi 1.200 (MD-435) | có dòng «Trong đó 900 từ ở bản dịch», theo khuôn dòng của hồ sơ Wiki. Mục tiêu giữ như nay tới khi chủ dự án chốt câu 66 |
 | 6 | Xóa vĩnh viễn Truyện | bản ghi tay của Truyện ở lại nhật ký, như phiên viết; không hiện tên Truyện đã xóa |
 | 7 | Sao lưu, phục hồi | theo công tắc đưa nhật ký vào bản sao lưu |
 | 8 | Gửi lại cùng `op_id`; kho chỉ đọc | một hàng; mờ kèm lý do |
