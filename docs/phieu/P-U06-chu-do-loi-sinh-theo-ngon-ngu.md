@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Quan hệ, Wiki, Lịch, xuất tệp, màn lỗi, bộ cài.
 - **Bản sửa của** Không có. Chủ dự án chốt 2/1 10:07: giao diện tiếng Anh có trước beta.
 
-- **Làn** A · **Bước** Đợt 5 (trước beta) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (trước beta) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** [P-U10](P-U10-soat-giao-dien-tieng-anh.md)
 
 ## Mục lục đọc
