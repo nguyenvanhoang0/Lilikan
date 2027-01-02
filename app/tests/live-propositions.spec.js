@@ -1226,7 +1226,7 @@ const LINES = ["Bến đò vắng.", "Bên sông có người.", "Trời mưa."]
 async function writeChapter(page) {
   await page.addInitScript(installSampleHook);
   await page.goto(`/#/story/${STORY}`);
-  await button(page, "Chương mới").click();
+  await button(page, "+ Chương ngoài Quyển").click();
   await expect(writing(page)).toBeFocused();
   for (const [index, line] of LINES.entries()) {
     if (index > 0) await page.keyboard.press("Enter");

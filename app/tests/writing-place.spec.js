@@ -137,7 +137,7 @@ const go = (page, address) =>
 async function newChapter(page, name, words) {
   await go(page, STORY);
   await expect(title(page)).toHaveText("Mùa gió chướng");
-  await button(page, "Chương mới").click();
+  await button(page, "+ Chương ngoài Quyển").click();
   await expect(editor(page)).toBeFocused();
   if (words) await page.keyboard.type(words);
   await paperName(page).click();

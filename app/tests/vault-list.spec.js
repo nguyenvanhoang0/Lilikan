@@ -122,7 +122,7 @@ test("the strip stays above the page while writing", async ({ page }) => {
     .getByRole("link", { name: /Mùa gió chướng/ })
     .first()
     .click();
-  await button(page, "Chương mới").click();
+  await button(page, "+ Chương ngoài Quyển").click();
   await expect(page).toHaveURL(/#\/studio/);
   await expect(page.locator(".ProseMirror").first()).toBeVisible();
   await expect(strip(page)).toBeVisible();
@@ -143,7 +143,7 @@ async function editorInCopy(page, name = "Kho cũ") {
     .getByRole("link", { name: /Mùa gió chướng/ })
     .first()
     .click();
-  await button(page, "Chương mới").click();
+  await button(page, "+ Chương ngoài Quyển").click();
   const editor = page.getByRole("textbox", { name: "Vùng viết" });
   await expect(editor).toBeFocused();
   return editor;

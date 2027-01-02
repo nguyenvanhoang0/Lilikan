@@ -12,7 +12,7 @@ const paragraphs = (page) => editor(page).locator(":scope > p");
 async function openNewChapter(page, { width = 1440, height = 900 } = {}) {
   await page.setViewportSize({ width, height });
   await page.goto(`/${STORY}`);
-  await page.getByRole("button", { name: "Chương mới", exact: true }).click();
+  await page.getByRole("button", { name: "+ Chương ngoài Quyển" }).click();
   await expect(editor(page)).toBeFocused();
 }
 
@@ -129,6 +129,10 @@ for (const width of [1440, 1100, 760]) {
     page,
   }) => {
     await openNewChapter(page, { width });
+    // Thông báo «Đã tạo Chương…» nằm giữa đáy cửa sổ, đúng chỗ bấm thứ hai (phiếu P-F74).
+    await expect(page.locator("[data-toast]")).toHaveCount(0, {
+      timeout: 12_000,
+    });
     for (const at of [0.7, 0.995]) {
       await blur(page);
       const box = await body(page).boundingBox();

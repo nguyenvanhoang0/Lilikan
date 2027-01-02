@@ -1014,7 +1014,7 @@ test("the strip of a copied vault is put away in focus mode and comes back", asy
     .getByRole("link", { name: /Mùa gió chướng/ })
     .first()
     .click();
-  await button(page, "Chương mới").click();
+  await button(page, "+ Chương ngoài Quyển").click();
   await expect(writing(page)).toBeFocused();
   const copy = page.getByRole("region", { name: "Kho bản sao" });
   await expect(copy).toBeVisible();
