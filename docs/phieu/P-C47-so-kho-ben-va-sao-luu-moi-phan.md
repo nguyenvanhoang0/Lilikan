@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/vault.rs` | dòng 485–560 | 485–560 | 337 |
-| 2 | `src-tauri/src/vault/restore.rs` | dòng 160–215 | 160–215 | 234 |
+| 2 | `src-tauri/src/vault/restore.rs` | dòng 160–215 | 160–215 | 235 |
 | 3 | `src-tauri/src/backup/automatic.rs` | dòng 60–150 | 60–150 | 459 |
 | 4 | `src-tauri/src/backup/automatic.rs` | dòng 355–500 | 355–500 | 608 |
 | 5 | `docs/phieu/P-B11-phuc-hoi-tao-kho.md` | dòng 20–60 | 20–60 | 780 |

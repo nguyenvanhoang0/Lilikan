@@ -9,15 +9,15 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U12`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U12`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n4_versions/main_version.rs` | dòng 60–145 | 60–145 | 292 |
 | 2 | `crates/lilikan-core/src/foundation/n4_versions/create.rs` | dòng 60–150 | 60–150 | 357 |
-| 3 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 425–600 | 425–600 | 541 |
+| 3 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 425–600 | 425–600 | 516 |
 | 4 | `docs/phieu/P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md` | dòng 20–65 | 20–65 | 723 |
-| 5 | `app/src/app/DocPane.svelte` | dòng 465–530 | 465–530 | 375 |
+| 5 | `app/src/app/DocPane.svelte` | dòng 465–530 | 465–530 | 343 |
 
 - **Gấp** (TL 2/1): dữ liệu tác giả đã xác nhận bị mất chỗ mà không tự về, đúng loại lỗi chặn beta.
 

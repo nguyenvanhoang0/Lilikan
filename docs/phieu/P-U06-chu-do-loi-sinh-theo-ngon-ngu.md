@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/modules/m02_wiki/catalog.rs` | dòng 30–60 | 30–60 | 71 |
 | 3 | `crates/lilikan-core/src/modules/m02_wiki/catalog.rs` | dòng 255–275 | 255–275 | 113 |
 | 4 | `src-tauri/tauri.conf.json` | dòng 14–32 | 14–32 | 43 |
-| 5 | `docs/quy-trinh/thuat-ngu-tieng-anh.md` | dòng 1–49 | 1–49 | 604 |
+| 5 | `docs/quy-trinh/thuat-ngu-tieng-anh.md` | dòng 1–49 | 1–49 | 614 |
 
 ## Mục tiêu
 

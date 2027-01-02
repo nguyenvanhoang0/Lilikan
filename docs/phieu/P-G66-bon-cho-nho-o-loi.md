@@ -19,7 +19,7 @@
 | 4 | `crates/lilikan-core/src/foundation/n5_search/analyzer.rs` | dòng 50–136 | 50–136 | 407 |
 | 5 | `crates/lilikan-core/src/modules/m06_prop/reader.rs` | dòng 400–445 | 400–445 | 127 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 140–175 | 140–175 | 106 |
-| 7 | `crates/lilikan-core/src/modules/m02_wiki/candidates.rs` | dòng 150–278 | 150–278 | 435 |
+| 7 | `crates/lilikan-core/src/modules/m02_wiki/candidates.rs` | dòng 150–278 | 150–278 | 432 |
 | 8 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 285–400 | 285–400 | 417 |
 | 9 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 440–530 | 440–530 | 288 |
 | 10 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 585–625 | 585–625 | 129 |

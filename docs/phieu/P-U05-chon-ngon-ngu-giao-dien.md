@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `app/src/lib/i18n/translate.ts` | dòng 1–57 | 1–57 | 319 |
 | 2 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | dòng 108–118 | 108–118 | 151 |
-| 3 | `docs/quy-trinh/thuat-ngu-tieng-anh.md` | dòng 1–49 | 1–49 | 604 |
+| 3 | `docs/quy-trinh/thuat-ngu-tieng-anh.md` | dòng 1–49 | 1–49 | 614 |
 
 - **Gấp** (TL 2/1): mọi phiếu có chữ sau này phụ thuộc cách viết ở đây.
 

@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/backup/discovery.rs` | dòng 100–200 | 100–200 | 351 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/backup/discovery.rs` | dòng 100–200 | 100–200 | 360 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/export/package_archive.rs` | dòng 120–200 | 120–200 | 266 |
 
 ## Bảng ca

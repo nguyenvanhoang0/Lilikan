@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 1–120 | 1–120 | 398 |
+| 1 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 1–120 | 1–120 | 399 |
 | 2 | `docs/phieu/P-M69-doi-moc-anh-huong-du-kien.md` | dòng 30–75 | 30–75 | 949 |
 | 3 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 18–32 | 18–32 | 56 |
 | 4 | `crates/lilikan-core/src/modules/m03_rel/skills/read_model.rs` | dòng 33–44 | 33–44 | 59 |

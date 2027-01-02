@@ -9,20 +9,20 @@
 
 ## Mục lục đọc
 
-**11 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A93`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 4.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A93`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/vault/relink.rs` | dòng 1–145 | 1–145 | 546 |
-| 2 | `src-tauri/src/backup.rs` | dòng 241–399 | 241–399 | 429 |
+| 2 | `src-tauri/src/backup.rs` | dòng 241–399 | 241–399 | 443 |
 | 3 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 97–106 | 97–106 | 298 |
 | 4 | `docs/thiet-ke/van-ban/F7-Xoa-Quyen-gop-ho-so.md` | dòng 153–163 | 153–163 | 163 |
 | 5 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 20–48 | 20–48 | 177 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/folder.rs` | dòng 17–174 | 17–174 | 636 |
-| 7 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 1–316 | 1–316 | 900 |
+| 7 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 1–316 | 1–316 | 1.057 |
 | 8 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–116 | 1–116 | 562 |
-| 9 | `src-tauri/src/backup/manual.rs` | dòng 54–130 | 54–130 | 247 |
-| 10 | `src-tauri/src/backup/manual.rs` | dòng 366–415 | 366–415 | 213 |
+| 9 | `src-tauri/src/backup/manual.rs` | dòng 54–130 | 54–130 | 246 |
+| 10 | `src-tauri/src/backup/manual.rs` | dòng 366–415 | 366–415 | 200 |
 | 11 | `src-tauri/src/vault/desktop.rs` | dòng 1–45 | 1–45 | 153 |
 
 ## Mục tiêu

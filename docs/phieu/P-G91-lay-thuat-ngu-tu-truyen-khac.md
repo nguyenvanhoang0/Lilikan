@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m10_tr/terms.rs` | dòng 285–345 | 285–345 | 191 |
-| 2 | `crates/lilikan-core/src/modules/m10_tr/terms.rs` | dòng 505–520 | 505–520 | 58 |
+| 1 | `crates/lilikan-core/src/modules/m10_tr/terms.rs` | dòng 285–345 | 285–345 | 188 |
+| 2 | `crates/lilikan-core/src/modules/m10_tr/terms.rs` | dòng 505–520 | 505–520 | 81 |
 | 3 | `docs/phieu/P-F96-lich-dat-ngay-va-lay-tu-truyen-khac.md` | dòng 20–60 | 20–60 | 543 |
 
 ## Mục tiêu

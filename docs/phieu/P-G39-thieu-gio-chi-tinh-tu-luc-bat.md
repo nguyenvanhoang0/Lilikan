@@ -24,7 +24,7 @@
 | 9 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tools.rs` | dòng 144–215 | 144–215 | 230 |
 | 10 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tool_history.rs` | dòng 55–110 | 55–110 | 238 |
 | 11 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 60–85 | 60–85 | 146 |
-| 12 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 290–330 | 290–330 | 163 |
+| 12 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 290–330 | 290–330 | 142 |
 | 13 | `src-tauri/src/calendar.rs` | dòng 110–165 | 110–165 | 102 |
 | 14 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tool_history.rs` | dòng 110–200 | 110–200 | 270 |
 | 15 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tools.rs` | dòng 215–260 | 215–260 | 185 |

@@ -13,14 +13,14 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 250–310 | 250–310 | 293 |
+| 1 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 250–310 | 250–310 | 311 |
 | 2 | `crates/lilikan-core/src/common/language.rs` | dòng 1–60 | 1–60 | 324 |
 | 3 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 20–60 | 20–60 | 161 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 40–75 | 40–75 | 243 |
 | 5 | `crates/lilikan-core/src/foundation/n3_editor/word_count.rs` | dòng 1–27 | 1–27 | 111 |
 | 6 | `crates/lilikan-core/src/common/words.rs` | dòng 1–68 | 1–68 | 271 |
 | 7 | `app/src/lib/features/scene-forms/last-scenes.ts` | dòng 1–20 | 1–20 | 111 |
-| 8 | `crates/lilikan-core/src/modules/m10_tr/terms.rs` | dòng 235–245 | 235–245 | 32 |
+| 8 | `crates/lilikan-core/src/modules/m10_tr/terms.rs` | dòng 235–245 | 235–245 | 43 |
 | 9 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 224–466 | 224–466 | 911 |
 
 ## Mục tiêu

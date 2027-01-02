@@ -9,21 +9,21 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U03`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U03`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/vault/restore.rs` | dòng 206–237 | 206–237 | 130 |
-| 2 | `src-tauri/src/vault/restore.rs` | dòng 356–446 | 356–446 | 260 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/replace.rs` | dòng 1–70 | 1–70 | 412 |
+| 1 | `src-tauri/src/vault/restore.rs` | dòng 206–237 | 206–237 | 149 |
+| 2 | `src-tauri/src/vault/restore.rs` | dòng 356–446 | 356–446 | 387 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/replace.rs` | dòng 1–70 | 1–70 | 454 |
 | 4 | `docs/phieu/P-G11-phuc-hoi-khi-ban-lam-viec-hong.md` | dòng 30–80 | 30–80 | 1.070 |
-| 5 | `src-tauri/src/vault/restore.rs` | dòng 38–60 | 38–60 | 123 |
+| 5 | `src-tauri/src/vault/restore.rs` | dòng 38–60 | 38–60 | 100 |
 | 6 | `src-tauri/src/vault/replaced.rs` | dòng 147–209 | 147–209 | 266 |
-| 7 | `src-tauri/src/jobs.rs` | dòng 326–345 | 326–345 | 50 |
+| 7 | `src-tauri/src/jobs.rs` | dòng 326–345 | 326–345 | 53 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/export/markdown.rs` | dòng 1–38 | 1–38 | 119 |
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/export/files.rs` | dòng 43–65 | 43–65 | 69 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/storage/probe.rs` | dòng 199–215 | 199–215 | 54 |
-| 11 | `src-tauri/src/vault/restore.rs` | dòng 590–620 | 590–620 | 86 |
+| 11 | `src-tauri/src/vault/restore.rs` | dòng 590–620 | 590–620 | 85 |
 | 12 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 1–12 | 1–12 | 35 |
 
 ## Mục tiêu

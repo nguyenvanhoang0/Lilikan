@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 1–80 | 1–80 | 263 |
+| 1 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 1–80 | 1–80 | 264 |
 | 2 | `docs/phieu/P-G68-timeline-doc-lap-doi-ten-cat-xoa.md` | dòng 25–80 | 25–80 | 1.205 |
 
 ## Mục tiêu

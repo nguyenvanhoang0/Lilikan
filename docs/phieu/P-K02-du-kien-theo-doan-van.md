@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 5.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K02`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 5.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K02`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -21,7 +21,7 @@
 | 6 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 325–385 | 325–385 | 175 |
 | 7 | `crates/lilikan-core/src/modules/m07_facts/package/rows.rs` | dòng 1–106 | 1–106 | 273 |
 | 8 | `crates/lilikan-core/src/modules/m07_facts/package/rows.rs` | dòng 485–512 | 485–512 | 90 |
-| 9 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 240–375 | 240–375 | 577 |
+| 9 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 240–375 | 240–375 | 500 |
 | 10 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 165–225 | 165–225 | 257 |
 | 11 | `crates/lilikan-core/src/modules/m07_facts/chapter_marks.rs` | dòng 18–175 | 18–175 | 645 |
 | 12 | `crates/lilikan-core/src/modules/m07_facts/line.rs` | dòng 1–74 | 1–74 | 305 |
