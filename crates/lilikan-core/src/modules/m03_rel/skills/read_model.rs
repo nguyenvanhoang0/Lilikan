@@ -1,5 +1,9 @@
 //! M3 · Đọc cây và trạng thái kỹ năng tại một mốc.
 use super::{learned::History, *};
+use crate::{
+    contracts::wiki::v1::{Lifecycle, ProfileGetRequest},
+    foundation::n5_search::fold_accents,
+};
 
 /// Một kỹ năng trong cây. `level` là đường dài nhất từ gốc, gốc ở tầng 0.
 #[derive(Debug, PartialEq, Eq)]
@@ -48,6 +52,24 @@ pub struct SkillAt {
 #[derive(Debug, PartialEq, Eq)]
 pub struct SkillsAt {
     pub skills: Vec<SkillAt>,
+    pub uncertain: bool,
+}
+/// Người đang biết một kỹ năng.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SkillLearner {
+    pub profile_id: Uuid,
+    pub title: String,
+}
+/// Một kỹ năng và những người đang biết, theo tên bỏ dấu.
+#[derive(Debug, PartialEq, Eq)]
+pub struct SkillLearners {
+    pub node_id: String,
+    pub learners: Vec<SkillLearner>,
+}
+/// Mọi kỹ năng của cây, kể cả kỹ năng chưa ai biết. `uncertain` khi có hàng đã mất vị trí.
+#[derive(Debug, PartialEq, Eq)]
+pub struct LearnersAt {
+    pub skills: Vec<SkillLearners>,
     pub uncertain: bool,
 }
 
@@ -274,6 +296,66 @@ impl Skills<'_, '_> {
         Ok(SkillsAt {
             skills,
             uncertain: history.uncertain(),
+        })
+    }
+    /// Ai đang biết từng kỹ năng tới hết mốc tra, bỏ hồ sơ lưu trữ hoặc đã gộp. Cùng luật, cùng lỗi
+    /// với `skills_at`; đọc lịch sử của mọi người trong một câu.
+    pub fn learners_at(
+        &self,
+        context: Uuid,
+        tree: Uuid,
+        unit: Bound,
+    ) -> Result<LearnersAt, AppError> {
+        let scope = self.ranks.scope(context)?;
+        if self.tree(tree, false)?.scope != scope {
+            return Err(missing());
+        }
+        self.readable(scope)?;
+        let positions = self.ranks.positions(context, scope)?;
+        let here = positions.chapter_of(&unit);
+        let limit = positions.at(unit)?;
+        let histories = self.histories(context, tree, None, &positions)?;
+        let ids: Vec<_> = histories.keys().copied().collect();
+        let mut people = vec![];
+        // Cận lô của wiki.v1.profile_get.
+        for batch in ids.chunks(500) {
+            let request = ProfileGetRequest {
+                ids: batch.to_vec(),
+            };
+            let cards = self.ranks.wiki.profile_get(self.tx, request)?.profiles;
+            people.extend(cards.into_iter().filter(|card| {
+                card.lifecycle == Lifecycle::Active && card.redirected_from.is_none()
+            }));
+        }
+        people.sort_by_cached_key(|card| (fold_accents(&card.title), card.id));
+        let people: Vec<_> = people
+            .into_iter()
+            .filter_map(|card| Some((histories.get(&card.id)?, card)))
+            .collect();
+        let skills = self
+            .tx
+            .prepare("SELECT node_id FROM rel_skill_nodes WHERE tree_id=? ORDER BY sort,node_id")?
+            .query_map([tree.as_bytes()], |r| r.get::<_, String>(0))?
+            .map(|node_id| {
+                let node_id = node_id?;
+                let knows = |history: &History| {
+                    let entry = history.at(&node_id, limit, here);
+                    entry.is_some_and(|entry| !entry.lost)
+                };
+                let learners = people
+                    .iter()
+                    .filter(|(history, _)| knows(history))
+                    .map(|(_, card)| SkillLearner {
+                        profile_id: card.id,
+                        title: card.title.clone(),
+                    })
+                    .collect();
+                Ok(SkillLearners { node_id, learners })
+            })
+            .collect::<Result<_, rusqlite::Error>>()?;
+        Ok(LearnersAt {
+            skills,
+            uncertain: people.iter().any(|(history, _)| history.uncertain()),
         })
     }
 }

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Timeline, Quan hệ.
 - **Bản sửa của** Không có. [kiểm định mã nguồn 1/1 9:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0948.md), mục 1, 2, 4. TL sửa 1/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1130.md). Ca 8, 9 từ [#1806](https://github.com/nguyenvanhoang0/Lilikan/pull/1806) và [đối chiếu mục đích 1/1 12:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1212-bo-cong-cu.md) (MD-356). TL sửa 1/1 theo mô phỏng [#1828](https://github.com/nguyenvanhoang0/Lilikan/pull/1828). TL sửa 1/1 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1430.md). TL sửa 1/1 theo mô phỏng [#1841](https://github.com/nguyenvanhoang0/Lilikan/pull/1841). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2230.md).
 
-- **Làn** D · **Bước** Đợt 4 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N1) · **Mô phỏng** #1841 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N1) · **Mô phỏng** #1841 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -72,13 +72,13 @@ Xóa Quyển 2 có hai cảnh dự kiến trong khi «Chưa phân bổ» cũng c
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2, 4, 6, 9 đỏ trước khi sửa.
+- [x] Mọi ca của Bảng ca; ca 1, 2, 4, 6, 9 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -87,4 +87,17 @@ Xóa Quyển 2 có hai cảnh dự kiến trong khi «Chưa phân bổ» cũng c
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 9/9. Đọc thêm: `taking_back.rs`, `chapter_scenes.rs` (phần đầu của cảnh), `ranks/read.rs` (khuôn ca 10), `configuration/scope.rs` (công tắc của Quyển đã cất).
+- **Đã xong:** ca 1 đến 10. Bảng ca → bộ thử ở thân [#2007](https://github.com/nguyenvanhoang0/Lilikan/pull/2007).
+  - Ca 1: nhóm rời Quyển đã đứng sau sẵn, như khi «Chưa phân bổ» trống, thì giữ khóa cũ; nhờ vậy các ca so chuỗi khóa của P-A32, P-G33 không phải sửa.
+  - Ca 2: ca `legacy_scene_keys_…` của P-M20 đòi từ chối khi trùng khóa, nay đòi chèn được.
+  - Ca 7: P-G78 đã gom ba phép tính; phiếu này thêm ca đếm. Số đo 3.000 Chương, bản debug: một lượt đọc 10,9 ms, ba lượt 27,2 ms.
+  - Ca 6: 2.000 quan hệ, bản debug: chuyển loại 40 ms, lấy lại 14 ms.
+- **Kiểm:** kết quả ở thân PR.
+- **Còn mở:**
+  - Ca 10: lõi Quan hệ dùng số câu cố định, nhưng cổng Wiki thật đọc từng hồ sơ; P-C49 ca 6 sửa chỗ đó.
+  - `recorded_removal` tìm `op_id` trong `payload`: bên gộp sau đổi sang hàm chung của P-C49.
+
+**Câu hỏi cho TL:**
+1. Ca 9, Quyển chứa Chương đã vào Lưu trữ: N6 từ chối đọc công tắc của Quyển đã cất (`notfound.archived`), nên lõi theo công tắc của Truyện, như nay. Chương ở Lưu trữ trong Quyển đang mở thì theo Quyển. Có cần đọc công tắc cũ của Quyển đã cất không?
+2. Ca 6b, loại **không hướng** có cờ chống vòng: giữ luật cũ (có sẵn vòng thì không lấy lại được). Không loại mẫu nào như vậy và màn không tạo được; chỉ có ở gói dựng tay.

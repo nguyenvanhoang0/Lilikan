@@ -240,6 +240,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         relation::rel_skill_tree_list,
         relation::rel_skill_tree_get,
         relation::rel_skill_at_get,
+        relation::rel_skill_learners_get,
         relation::rel_skill_tree_create,
         relation::rel_skill_tree_rename,
         relation::rel_skill_tree_archive,
