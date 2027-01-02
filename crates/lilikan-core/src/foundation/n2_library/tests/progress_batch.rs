@@ -117,28 +117,80 @@ fn case_1_labels_sixteen_chapters_and_undo_returns_every_old_label() {
     assert_eq!(current(&f, ids[0]).as_deref(), Some("writing"));
 }
 
+fn version_of(f: &Fixture, revision: Uuid) -> Uuid {
+    f.v()
+        .read(DbFile::Workspace, |conn| {
+            let sql = "SELECT version_id FROM doc_revisions WHERE revision_id = ?1";
+            Ok(conn.query_row(sql, [revision.as_bytes()], |r| {
+                r.get(0).map(Uuid::from_bytes)
+            })?)
+        })
+        .unwrap()
+}
+
+/// Bản mà lượt đặt nhãn gắn vào, và nó phải là bản mà lệnh đặt từng Chương nhận từ lượt đọc.
+fn batch_target(f: &Fixture, chapter: ChapterId, now: i64) -> Option<Uuid> {
+    lib_progress_confirm_many(f.v(), request(f, &[chapter], "edited"), now).unwrap();
+    let row = f.row(chapter);
+    let mark = row.stages.iter().find(|s| s.stage_code == "edited");
+    let attached = mark.unwrap().revision_id;
+    assert_eq!(attached, row.latest_revision_id, "both ways share one save");
+    attached
+}
+
+// Nghiệm thu P-K43 ca 1, 2: v1 là bản chính, viết tiếp ở v2, đặt «Đã biên tập» cho 16 Chương.
 #[test]
-fn labels_attach_to_the_version_being_written_not_the_main_one() {
+fn labels_attach_to_the_main_version_not_the_one_being_written() {
+    let f = Fixture::new();
+    let chapters = written(&f, 16);
+    // Chương cuối chỉ có một phiên bản.
+    for (_, doc, v1) in &chapters[..15] {
+        f.set_main(*doc, version_of(&f, *v1));
+        f.new_version(*doc);
+        f.save(*doc, "Viết lại ở v2");
+    }
+    let ids: Vec<_> = chapters.iter().map(|c| c.0).collect();
+    assert_eq!(blocked(&f, &ids, "edited"), []);
+    lib_progress_confirm_many(f.v(), request(&f, &ids, "edited"), 90).unwrap();
+    for (chapter, doc, v1) in &chapters {
+        let row = f.row(*chapter);
+        assert_eq!(row.latest_revision_id, Some(*v1));
+        assert_eq!(row.stages[0].revision_id, Some(*v1));
+        assert_eq!(row.stages[0].doc_id, Some(*doc));
+    }
+}
+
+// Nghiệm thu P-K43 ca 3: bản chính vừa tạo, chưa viết gì.
+#[test]
+fn an_unwritten_main_version_is_labelled_at_the_save_it_was_split_from() {
     let f = Fixture::new();
     let (chapter, doc, v1) = written(&f, 1)[0];
-    let version = |revision: Uuid| {
-        f.v()
-            .read(DbFile::Workspace, |conn| {
-                let sql = "SELECT version_id FROM doc_revisions WHERE revision_id = ?1";
-                Ok(conn.query_row(sql, [revision.as_bytes()], |r| {
-                    r.get(0).map(Uuid::from_bytes)
-                })?)
-            })
-            .unwrap()
-    };
-    f.set_main(doc, version(v1));
-    f.new_version(doc);
-    // Phiên bản vừa tạo từ bản có chữ không phải Chương trống.
-    assert_eq!(blocked(&f, &[chapter], "draft_done"), []);
-    let v2 = f.save(doc, "Viết lại ở v2");
-    assert_eq!(f.latest(chapter), Some(v1));
-    lib_progress_confirm_many(f.v(), request(&f, &[chapter], "draft_done"), 90).unwrap();
-    assert_eq!(f.row(chapter).stages[0].revision_id, Some(v2));
+    let (empty, empty_doc) = f.chapter();
+    for doc in [doc, empty_doc] {
+        let v2 = f.new_version(doc);
+        f.set_main(doc, v2);
+    }
+    assert_eq!(batch_target(&f, chapter, 90), Some(v1));
+    // Tách từ Chương trắng thì vẫn là Chương trống.
+    assert_eq!(f.latest(empty), None);
+    let named = vec![(empty, "empty".to_owned())];
+    assert_eq!(blocked(&f, &[chapter, empty], "edited"), named);
+}
+
+// Nghiệm thu P-K43 ca 5: đổi bản chính sang v2 khác chữ thì nhãn cũ thành nhãn của bản khác.
+#[test]
+fn changing_the_main_version_leaves_the_old_label_behind() {
+    let f = Fixture::new();
+    let (chapter, doc, v1) = written(&f, 1)[0];
+    f.set_main(doc, version_of(&f, v1));
+    let v2 = f.new_version(doc);
+    let rewritten = f.save(doc, "Viết lại ở v2");
+    assert_eq!(batch_target(&f, chapter, 90), Some(v1));
+    f.set_main(doc, v2);
+    let row = f.row(chapter);
+    assert_eq!(row.stages[0].revision_id, Some(v1));
+    assert_eq!(row.latest_revision_id, Some(rewritten));
+    assert_eq!(batch_target(&f, chapter, 91), Some(rewritten));
 }
 
 #[test]
