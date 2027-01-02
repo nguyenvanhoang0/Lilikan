@@ -84,6 +84,7 @@ const filled = (label) => ({
     excerpt: "Nước lên.",
     selected: true,
     title_exists: false,
+    unplaced: false,
   })),
   numbers: [],
   losses: [],
@@ -499,6 +500,90 @@ test("case 4, 4b: the second import names the chapters the story already has", a
   expect(sent[1].destination.kind).toBe("story_end");
 });
 
+test("case 4c: a second volume that restarts from one is not taken for the first", async ({
+  page,
+}) => {
+  const untitled = (text) =>
+    Array.from(
+      { length: 30 },
+      (_, at) => `# Chương ${at + 1}\n\n${text} ${at + 1}.\n\n`,
+    ).join("");
+  await open(page, {
+    manuscripts: { [md("Quyển một.md")]: untitled("Gió về bến") },
+  });
+  await button(page, "Nhập 30 Chương").click();
+  await expect(toast(page)).toContainText("Đã nhập 30 Chương");
+
+  await page.evaluate(
+    ([path, text]) => {
+      window.lilikanSample.manuscripts = { [path]: text };
+    },
+    [md("Quyển hai.md"), untitled("Nắng lên đồi")],
+  );
+  await button(page, "Lệnh của Truyện").click();
+  await page.getByRole("menuitem", { name: "Nhập bản thảo…" }).click();
+  await expect(button(page, "Nhập 30 Chương")).toBeEnabled();
+  await expect(rowAt(page, 0)).toContainText("Nắng lên đồi 1.");
+  await expect(rowAt(page, 0)).not.toContainText("có thể đã có");
+  await expect(page.locator("[data-known]")).toHaveCount(0);
+});
+
+test("case 4d: a file with volumes keeps them in a story that has none", async ({
+  page,
+}) => {
+  const ipc = await open(page, {
+    manuscripts: { [md("Gió.md")]: book(1, 2) },
+  });
+  await button(page, "Nhập 2 Chương").click();
+  await expect(toast(page)).toContainText("Đã nhập 2 Chương");
+  await page.evaluate(
+    ([path, text]) => {
+      window.lilikanSample.manuscripts = { [path]: text };
+    },
+    [
+      md("Bộ.md"),
+      "# Quyển 1: Mưa\n\n## Chương 3: Ba\n\nA.\n\n## Chương 4: Bốn\n\nB.\n",
+    ],
+  );
+  await button(page, "Lệnh của Truyện").click();
+  await page.getByRole("menuitem", { name: "Nhập bản thảo…" }).click();
+  await expect(combo(page, "Chỗ đặt")).toContainText("Quyển mới theo tệp");
+  await expect(page.getByRole("main")).not.toContainText(
+    "Bỏ cấp Quyển của tệp",
+  );
+  // Cách tách không còn Quyển thì lại là «Cuối Truyện».
+  await choose(page, "Tách Chương theo", /^Cả tệp là một Chương/);
+  await expect(combo(page, "Chỗ đặt")).toContainText("Cuối Truyện");
+  await choose(page, "Tách Chương theo", /^Đề mục cấp 2/);
+  await button(page, "Nhập 2 Chương").click();
+  await expect(page.getByRole("main")).toContainText("Mưa");
+  const sent = await ipc.requests("vaultFileImport");
+  expect(sent[1].destination).toMatchObject({
+    kind: "new_volume",
+    title: null,
+  });
+});
+
+test("case 3e: an exported chapter without a place says why it is last", async ({
+  page,
+}) => {
+  await open(page, {
+    manuscripts: {
+      [md("001-Một.md")]: "# Chương 1: Một\n\nA.\n",
+      [md("002-Hai.md")]: "# Chương 2: Hai\n\nB.\n",
+      [md("KS-Khúc giữa.md")]: "# Khúc giữa\n\nGiữa.\n",
+    },
+  });
+  await expect(rows(page)).toContainText(["Một", "Hai", "Khúc giữa"]);
+  const note = page.locator("[data-unplaced]");
+  await expect(note).toHaveText(
+    "1 Chương không số đặt ở cuối vì tên tệp không ghi vị trí: Khúc giữa.",
+  );
+  await rowMenu(page, 2, "Lên một chỗ");
+  await expect(rows(page)).toContainText(["Một", "Khúc giữa", "Hai"]);
+  await expect(note).toBeEmpty();
+});
+
 test("case 3d: a folder exported by Lilikan comes back in order", async ({
   page,
 }) => {
@@ -670,6 +755,39 @@ for (const [code, reason, sentence] of [
     await button(page, "Chọn tệp khác…").click();
     await expect(heading(page)).toHaveText(PREVIEW);
   });
+
+test("case 6c: one broken file among twelve is named, when chosen and when read again", async ({
+  page,
+}) => {
+  const files = Object.fromEntries(
+    Array.from({ length: 12 }, (_, at) => [
+      md(`Bến ${String(at + 1).padStart(2, "0")}.txt`),
+      at === 6 ? "\0" : "Nước lên.",
+    ]),
+  );
+  await open(page, { manuscripts: files });
+  const alert = page.getByRole("alert");
+  await expect(alert).toContainText("«Bến 07.txt»: Không đọc được tệp này");
+  const write = (name, text) =>
+    page.evaluate(
+      ([path, next]) => {
+        window.lilikanSample.manuscripts[path] = next;
+      },
+      [md(name), text],
+    );
+  await write("Bến 07.txt", "Nước ròng.");
+  await button(page, "Chọn tệp khác…").click();
+  await expect(list(page)).toHaveAttribute("aria-rowcount", "12");
+  await expect(alert).toHaveCount(0);
+
+  // Tệp hỏng sau khi xem trước: lượt đọc lại cũng nói tệp nào.
+  await write("Bến 03.txt", "\0");
+  await choose(page, "Tách Chương theo", "Dòng bắt đầu bằng…");
+  await page
+    .getByRole("textbox", { name: "Dòng bắt đầu bằng" })
+    .pressSequentially("N");
+  await expect(alert).toContainText("«Bến 03.txt»:");
+});
 
 test("a broken second file leaves the first one and its edits alone", async ({
   page,

@@ -38,6 +38,7 @@ const chapter = (source_number, extra = {}) => ({
   excerpt: `Chữ của ${source_number}.`,
   selected: true,
   title_exists: false,
+  unplaced: false,
   ...extra,
 });
 
@@ -260,13 +261,54 @@ test("case 4b: only chapters still being imported count as known", () => {
   assert.deepEqual(known(dropped), [1]);
 });
 
-test("case 4: a story without volumes receives the chapters at its end", () => {
+test("case 4, 4d: the end of a story is offered only when nothing has volumes", () => {
   const form = targets.emptyTarget("story");
-  const story = (volumes) => ({ volumes });
-  assert.equal(targets.placeOf(form, story([])), "story_end");
-  assert.equal(targets.placeOf(form, story([{}])), "new_volume");
-  const chosen = { ...form, place: "new_volume" };
-  assert.equal(targets.placeOf(chosen, story([])), "new_volume");
+  const place = (volumes, fileVolumes, chosen = null) =>
+    targets.placeOf({ ...form, place: chosen }, { volumes }, fileVolumes);
+  assert.equal(place([], 0), "story_end");
+  assert.equal(place([{}], 0), "new_volume");
+  assert.equal(place([], 2), "new_volume");
+  assert.equal(place([], 1), "new_volume");
+  assert.equal(place([], 0, "new_volume"), "new_volume");
+  assert.equal(place([], 2, "story_end"), "story_end");
+});
+
+test("case 3e: says which unnumbered chapters went to the end, until they are placed", () => {
+  const aside = (title) =>
+    chapter(null, { title, kind: "unnumbered", unplaced: true });
+  const shown = preview([
+    chapter(1),
+    chapter(2),
+    aside("Khúc giữa"),
+    aside("Thư"),
+    chapter(null, { title: "Vĩ thanh", kind: "unnumbered" }),
+    chapter(3, { kind: "side" }),
+  ]);
+  const note = (edits) =>
+    labels.unplacedNote(model.unplacedRows(rowsOf(shown, edits)));
+  assert.equal(
+    note(),
+    "2 Chương không số đặt ở cuối vì tên tệp không ghi vị trí: Khúc giữa, Thư.",
+  );
+  const one = "1 Chương không số đặt ở cuối vì tên tệp không ghi vị trí: Thư.";
+  const raised = model.moved(model.NO_EDITS, rowsOf(shown), 2, -1);
+  assert.equal(note(raised), one);
+  // Hai Chương chưa có chỗ đổi chỗ cho nhau thì vẫn đứng cuối.
+  const swapped = model.moved(model.NO_EDITS, rowsOf(shown), 3, -1);
+  assert.match(note(swapped), /^2 Chương .*: Thư, Khúc giữa\.$/);
+  const edit = (change) => note(model.withRow(model.NO_EDITS, 2, change));
+  assert.equal(edit({ dropped: true }), one);
+  assert.equal(edit({ kind: "main" }), one);
+  assert.equal(edit({ merged: true }), one);
+  assert.match(edit({ title: "Giữa dòng" }), /: Giữa dòng, Thư\.$/);
+  const many = preview([
+    chapter(1),
+    ...Array.from({ length: 7 }, (_, at) => aside(`K${at}`)),
+  ]);
+  assert.match(
+    labels.unplacedNote(model.unplacedRows(rowsOf(many))),
+    /: K0, K1, K2, K3, K4 và 2 Chương nữa\.$/,
+  );
 });
 
 test("case 2d: a renamed volume is sent with the import", () => {
@@ -390,6 +432,28 @@ test("case 6: every refused file says what to do next", () => {
   assert.equal(unreadable("xml_depth"), unreadable("wrong_format"));
   assert.equal(unreadable("target_lost"), null);
   assert.equal(labels.manuscriptError(error("io.unreadable", "chữ")), null);
+});
+
+test("case 6c: the sentence names the broken file when several were chosen", () => {
+  const paths = ["D:\\Sách\\Bến 1.docx", "D:\\Sách\\Bến 2.docx"];
+  const named = (field, list = paths) =>
+    labels.namingFile(
+      "Tệp hỏng.",
+      {
+        code: "io.unreadable",
+        retry: false,
+        detail: null,
+        fields: field === null ? null : [{ field, reason_key: "invalid" }],
+      },
+      list,
+    );
+  assert.equal(named("files:0"), "«Bến 1.docx»: Tệp hỏng.");
+  assert.equal(named("files:1"), "«Bến 2.docx»: Tệp hỏng.");
+  for (const other of [null, "files", "files:2", "edits"])
+    assert.equal(named(other), "Tệp hỏng.", String(other));
+  // Một tệp, hay chưa biết đã chọn gì, thì câu không đổi.
+  assert.equal(named("files:0", paths.slice(0, 1)), "Tệp hỏng.");
+  assert.equal(named("files:0", []), "Tệp hỏng.");
 });
 
 test("case 10: only the rows in view are drawn, and the focused one stays", () => {

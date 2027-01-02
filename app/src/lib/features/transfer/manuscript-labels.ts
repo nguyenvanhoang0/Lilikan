@@ -51,10 +51,20 @@ const range = ([first, last]: readonly [number, number]) =>
 const LISTED = 5;
 
 // Liệt kê vài mục đầu, còn lại nói số lượng.
-function listed(items: readonly string[]): string {
+function listed(items: readonly string[], more = "more"): string {
   const list = items.slice(0, LISTED).join(", ");
   const count = items.length - LISTED;
-  return count > 0 ? t(`${KEY}.more`, { list, count }) : list;
+  return count > 0 ? t(`${KEY}.${more}`, { list, count }) : list;
+}
+
+// Vì sao các Chương không số này đứng cuối (ca 3e); `null` khi không có Chương nào.
+export function unplacedNote(rows: readonly ManuscriptRow[]): string | null {
+  return rows.length === 0
+    ? null
+    : t(`${KEY}.unplaced`, {
+        count: countText(rows.length),
+        list: listed(rows.map(rowTitle), "more_chapters"),
+      });
 }
 
 // Số trong tệp và số trong Lilikan khác nhau ở đâu (ca 2c đến 2c5). Rỗng khi số giữ nguyên.
@@ -176,6 +186,22 @@ export function manuscriptError(error: AppError): string | null {
   if (error.code === "notfound.archived" || error.code === "notfound.object")
     return t(`${KEY}.error.destination`);
   return null;
+}
+
+// Câu lỗi kèm tên tệp bị từ chối khi chọn nhiều tệp (ca 6c). Lõi chỉ trả vị trí, ở trường `files:<vị trí>`; `paths` là danh
+// sách đã gửi, đúng thứ tự đó.
+export function namingFile(
+  message: string,
+  { fields }: AppError,
+  paths: readonly string[],
+): string {
+  const at = fields
+    ?.map(({ field }) => /^files:(\d+)$/u.exec(field)?.[1])
+    .find((found) => found !== undefined);
+  const path = at === undefined ? undefined : paths[Number(at)];
+  return path === undefined || paths.length < 2
+    ? message
+    : t(`${KEY}.error.in_file`, { file: fileName(path), message });
 }
 
 // Số của Chương đầu tiên: số nguyên từ 0, dấu chấm ngăn hàng nghìn cũng được. Sai thì `null`.

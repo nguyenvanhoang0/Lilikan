@@ -16,7 +16,7 @@
   import ImportManuscript from "./ImportManuscript.svelte";
   import JobCard from "./JobCard.svelte";
   import type { ManuscriptEdits } from "./manuscript";
-  import { manuscriptError } from "./manuscript-labels";
+  import { manuscriptError, namingFile } from "./manuscript-labels";
   import {
     manuscriptSession,
     type ManuscriptOrder,
@@ -43,12 +43,17 @@
   let storyError = $state.raw<unknown>(null);
   let alive = true;
 
-  function messageOf(error: AppError): string {
-    return manuscriptError(error) ?? app.backupError(error).message;
+  function messageOf(error: AppError, paths: readonly string[] = []): string {
+    const message = manuscriptError(error) ?? app.backupError(error).message;
+    return namingFile(message, error, paths);
   }
 
   function jobError(error: AppError): TransferError {
-    const message = messageOf(error);
+    const files = work.preview?.files ?? [];
+    const message = messageOf(
+      error,
+      files.map(({ path }) => path),
+    );
     // Mọi lỗi đều để kho như trước, nên nhập lại là lượt mới; gửi chưa có trả lời thì phiên tự gửi lại đúng lượt cũ.
     return { message, action: "retry", label: t("settings.job.restart") };
   }
@@ -130,7 +135,7 @@
     {story}
     {language}
     reading={work.reading}
-    problem={work.error ? messageOf(work.error) : null}
+    problem={work.error ? messageOf(work.error, work.errorPaths) : null}
     changed={work.changed}
     running={jobActive(work.job)}
     {readOnly}
@@ -153,7 +158,9 @@
     {#if work.reading}
       <LoadingState />
     {:else if work.error}
-      <p class="error" role="alert">{messageOf(work.error)}</p>
+      <p class="error" role="alert">
+        {messageOf(work.error, work.errorPaths)}
+      </p>
     {/if}
     {#snippet actions()}
       <Button label={t("settings.common.cancel")} onclick={onback} />

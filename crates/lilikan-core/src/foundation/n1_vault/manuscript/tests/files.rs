@@ -186,6 +186,37 @@ fn exported_unnumbered_chapters_return_to_their_place() {
     assert!(alone.chapters[0].unnumbered);
 }
 
+// Nghiệm thu P-F66, ca 3e: tên tệp `KS-` không nói vị trí thì Chương đứng sau các tệp có số và được đánh
+// dấu, để màn nói vì sao. Tên có chỗ trong danh sách, hay lượt không có tệp nào mang số, thì không.
+#[test]
+fn marks_exported_chapters_whose_place_is_unknown() {
+    let middle = || named("KS-Khúc giữa", "# Khúc giữa\n\nGiữa.");
+    let unplaced = |files: &[Manuscript]| -> Vec<String> {
+        let split = split_files(files).unwrap();
+        let marked = split.chapters.iter().filter(|chapter| chapter.unplaced);
+        marked
+            .map(|chapter| files[chapter.file].stem.clone())
+            .collect()
+    };
+    let exported = [
+        named("KS-Mở đầu", "# Mở đầu\n\nTối."),
+        middle(),
+        named("KS-Vĩ thanh", "# Vĩ thanh\n\nHết."),
+        named("001-Một", "# Chương 1: Một\n\nMột."),
+        named("Ghi chú", "Chữ."),
+        named("LT-Cũ", "# Cũ\n\nCũ."),
+    ];
+    assert_eq!(unplaced(&exported), ["KS-Khúc giữa"]);
+    assert_eq!(unplaced(&[middle(), named("Ghi chú", "Chữ.")]), [""; 0]);
+    assert_eq!(unplaced(&[middle()]), [""; 0]);
+    // Số viết trong tệp đã nói Chương ở đâu.
+    let numbered = named("KS-Khúc giữa", "# Chương 2: Khúc giữa\n\nGiữa.");
+    assert_eq!(
+        unplaced(&[numbered, named("001-Một", "# Một\n\nMột.")]),
+        [""; 0]
+    );
+}
+
 // Ca 3b: mọi tên của danh sách, kể cả tên tệp gõ hoa hay ghi dấu tách rời như macOS.
 #[test]
 fn every_unnumbered_name_has_its_place() {

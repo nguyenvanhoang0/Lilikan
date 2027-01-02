@@ -1,6 +1,10 @@
 //! Bản xem trước của một lượt nhập tệp. Không ghi gì vào kho.
 
-use std::{collections::HashSet, path::Path, sync::atomic::AtomicBool};
+use std::{
+    collections::{HashMap, HashSet},
+    path::Path,
+    sync::atomic::AtomicBool,
+};
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -14,12 +18,13 @@ use crate::{
     foundation::{
         n1_vault::{
             manuscript::{
-                Loss, QuoteStyle, SplitChapter, blank_paragraphs, main_quote_style, split_files_by,
-                suggest_split_files,
+                Loss, Manuscript, QuoteStyle, Split, SplitChapter, blank_paragraphs,
+                main_quote_style, split_files_by, suggest_split_files,
             },
             storage::{DbFile, Vault},
         },
         n2_library::{chapter::read_chapters, storage::story_context},
+        n4_versions::{first_written_line, read_content, read_working_revision},
     },
 };
 
@@ -64,8 +69,10 @@ pub struct FileImportChapter {
     pub excerpt: String,
     pub selected: bool,
     /// Chương này có thể đã có trong Truyện đích: có Chương cùng tên, hoặc cả hai chưa đặt tên và
-    /// số trong tệp là số của Chương đó.
+    /// trùng cả số lẫn dòng đầu của bài.
     pub title_exists: bool,
+    /// Chương không số đứng sau các Chương có số vì tên tệp không nói vị trí.
+    pub unplaced: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -142,17 +149,14 @@ pub struct FileImportPreview {
 }
 
 /// Đọc và tách các tệp. Lỗi như [`vault_file_import`](super::vault_file_import), trừ `conflict.*`.
+/// Không đọc được một tệp thì `fields` nói vị trí của nó trong `paths`, dạng `files:<vị trí>`.
 pub fn vault_file_import_preview(
     vault: &Vault,
     req: &FileImportPreviewReq,
 ) -> Result<FileImportPreview, AppError> {
-    let existing = match &req.destination {
-        Some(destination) => {
-            check_destination(vault, destination)?;
-            Existing::read(vault, destination)?
-        }
-        None => Existing::default(),
-    };
+    if let Some(destination) = &req.destination {
+        check_destination(vault, destination)?;
+    }
     let paths: Vec<&Path> = req.paths.iter().map(Path::new).collect();
     let batch = Batch::read(&paths, &AtomicBool::new(false))?;
     let suggestion = suggest_split_files(&batch.files)?;
@@ -161,13 +165,18 @@ pub fn vault_file_import_preview(
         None => suggestion.recommended,
     };
     let split = split_files_by(&batch.files, by.clone())?;
+    let existing = match &req.destination {
+        Some(destination) => Existing::read(vault, destination, &split)?,
+        None => Existing::default(),
+    };
     let blanks = blank_paragraphs(&batch.files, &split);
     let drop_blank = req.drop_blank_paragraphs.unwrap_or(blanks.suggest_drop);
     let chapters = split
         .chapters
         .iter()
         .map(|chapter| {
-            let content = batch.files.get(chapter.file).map(|file| {
+            let file = batch.files.get(chapter.file);
+            let content = file.map(|file| {
                 file.chapter_content(chapter, drop_blank)
                     .excerpt(EXCERPT_CHARS)
             });
@@ -183,7 +192,8 @@ pub fn vault_file_import_preview(
                 words: chapter.words,
                 excerpt: content.unwrap_or_default(),
                 selected: !chapter.unselected,
-                title_exists: existing.has(chapter),
+                title_exists: file.is_some_and(|file| existing.has(file, chapter)),
+                unplaced: chapter.unplaced,
             })
         })
         .collect::<Result<_, AppError>>()?;
@@ -265,45 +275,71 @@ pub fn vault_file_import_preview(
 struct Existing {
     // Chữ thường: «Bến Sớm» và «Bến sớm» là trùng với mắt tác giả.
     titles: HashSet<String>,
-    // Số của các Chương chưa đặt tên.
-    untitled: HashSet<i64>,
+    // Dòng đầu của các Chương chưa đặt tên, theo số.
+    untitled: HashMap<i64, String>,
 }
 
 impl Existing {
-    fn read(vault: &Vault, destination: &FileImportDestination) -> Result<Self, AppError> {
+    fn read(
+        vault: &Vault,
+        destination: &FileImportDestination,
+        split: &Split,
+    ) -> Result<Self, AppError> {
         let Some(story_id) = destination.story_id() else {
             return Ok(Self::default());
         };
-        let chapters = vault.read(DbFile::Workspace, |conn| {
-            read_chapters(conn, story_context(conn, story_id, None)?)
-        })?;
-        let mut existing = Self::default();
-        for chapter in chapters {
-            if !chapter.title.is_empty() {
-                existing.titles.insert(chapter.title.to_lowercase());
-            } else if let Some(number) = chapter.chapter_no
-                && chapter.kind_id == MAIN_KIND
-            {
-                // Ngoại truyện có dãy số riêng, trùng số không nói lên gì.
-                existing.untitled.insert(number);
+        // Chỉ mở bài của Chương có số trùng với một Chương không tên trong tệp.
+        let wanted: HashSet<i64> = split.chapters.iter().filter_map(untitled_number).collect();
+        vault.read(DbFile::Workspace, |conn| {
+            let context_id = story_context(conn, story_id, None)?;
+            let mut existing = Self::default();
+            for chapter in read_chapters(conn, context_id)? {
+                if !chapter.title.is_empty() {
+                    existing.titles.insert(chapter.title.to_lowercase());
+                } else if let (Some(number), Some(doc_id)) = (chapter.chapter_no, chapter.doc_id)
+                    // Ngoại truyện có dãy số riêng, trùng số không nói lên gì.
+                    && chapter.kind_id == MAIN_KIND
+                    && wanted.contains(&number)
+                {
+                    let revision = read_working_revision(conn, context_id, doc_id)?;
+                    let line = match read_content(conn, &revision.content_key) {
+                        Ok(content) => first_written_line(&content),
+                        // Một bài hỏng thì không so được, nhưng không chặn lượt nhập.
+                        Err(error) if error.code == "db.integrity" => None,
+                        Err(error) => return Err(error),
+                    };
+                    existing.untitled.extend(line.map(|line| (number, line)));
+                }
             }
-        }
-        Ok(existing)
+            Ok(existing)
+        })
     }
 
-    fn has(&self, chapter: &SplitChapter) -> bool {
+    fn has(&self, file: &Manuscript, chapter: &SplitChapter) -> bool {
         if chapter.front_matter {
             return false;
         }
         match &chapter.title {
             Some(title) => self.titles.contains(&title.to_lowercase()),
-            None => chapter
-                .source_number
-                .as_ref()
-                .and_then(|number| i64::try_from(number.value?).ok())
-                .is_some_and(|number| self.untitled.contains(&number)),
+            None => untitled_number(chapter)
+                .and_then(|number| self.untitled.get(&number))
+                .is_some_and(|line| first_line(file, chapter).as_ref() == Some(line)),
         }
     }
+}
+
+// Số trong tệp của Chương chưa có tên.
+fn untitled_number(chapter: &SplitChapter) -> Option<i64> {
+    if chapter.title.is_some() {
+        return None;
+    }
+    i64::try_from(chapter.source_number.as_ref()?.value?).ok()
+}
+
+// Dòng đầu lấy trên đúng nội dung sẽ ghi, cùng phép cắt với Chương đang có.
+fn first_line(file: &Manuscript, chapter: &SplitChapter) -> Option<String> {
+    let content = serde_json::to_value(file.chapter_content(chapter, false)).ok()?;
+    first_written_line(&content)
 }
 
 fn number(value: usize) -> Result<u32, AppError> {

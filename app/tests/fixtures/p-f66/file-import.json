@@ -29,6 +29,7 @@
           "source_number": "1",
           "title": "Bến 1",
           "title_exists": false,
+          "unplaced": false,
           "volume": null,
           "words": 5
         },
@@ -40,6 +41,7 @@
           "source_number": "2",
           "title": "Bến 2",
           "title_exists": false,
+          "unplaced": false,
           "volume": null,
           "words": 5
         },
@@ -51,6 +53,7 @@
           "source_number": "3",
           "title": "Bến 3",
           "title_exists": false,
+          "unplaced": false,
           "volume": null,
           "words": 5
         }
@@ -181,6 +184,7 @@
           "source_number": null,
           "title": null,
           "title_exists": false,
+          "unplaced": false,
           "volume": null,
           "words": 3
         },
@@ -192,6 +196,7 @@
           "source_number": "1-2",
           "title": "Hai bến",
           "title_exists": false,
+          "unplaced": false,
           "volume": null,
           "words": 1
         },
@@ -203,6 +208,7 @@
           "source_number": "3",
           "title": null,
           "title_exists": false,
+          "unplaced": false,
           "volume": null,
           "words": 1
         },
@@ -214,6 +220,7 @@
           "source_number": "3",
           "title": "Ba",
           "title_exists": false,
+          "unplaced": false,
           "volume": null,
           "words": 1
         },
@@ -225,6 +232,7 @@
           "source_number": "7",
           "title": "Bảy",
           "title_exists": false,
+          "unplaced": false,
           "volume": null,
           "words": 1
         },
@@ -236,6 +244,7 @@
           "source_number": null,
           "title": "Vĩ thanh",
           "title_exists": false,
+          "unplaced": false,
           "volume": null,
           "words": 1
         }
@@ -365,6 +374,7 @@
           "source_number": "1",
           "title": "Một",
           "title_exists": false,
+          "unplaced": false,
           "volume": 0,
           "words": 1
         },
@@ -376,6 +386,7 @@
           "source_number": "2",
           "title": "Hai",
           "title_exists": false,
+          "unplaced": false,
           "volume": 0,
           "words": 1
         },
@@ -387,6 +398,7 @@
           "source_number": "1",
           "title": "Ba",
           "title_exists": false,
+          "unplaced": false,
           "volume": 1,
           "words": 1
         }
@@ -531,6 +543,7 @@
           "source_number": null,
           "title": "Mở đầu",
           "title_exists": false,
+          "unplaced": false,
           "volume": null,
           "words": 1
         },
@@ -542,6 +555,7 @@
           "source_number": null,
           "title": null,
           "title_exists": false,
+          "unplaced": false,
           "volume": null,
           "words": 1
         },
@@ -553,6 +567,7 @@
           "source_number": null,
           "title": null,
           "title_exists": false,
+          "unplaced": false,
           "volume": null,
           "words": 1
         },
@@ -564,6 +579,7 @@
           "source_number": null,
           "title": "Ghi chú",
           "title_exists": false,
+          "unplaced": false,
           "volume": null,
           "words": 1
         },
@@ -575,6 +591,7 @@
           "source_number": null,
           "title": "Vĩ thanh",
           "title_exists": false,
+          "unplaced": false,
           "volume": null,
           "words": 1
         }
@@ -668,6 +685,7 @@
           "source_number": "1",
           "title": "Một",
           "title_exists": false,
+          "unplaced": false,
           "volume": null,
           "words": 2
         },
@@ -679,6 +697,7 @@
           "source_number": "2",
           "title": "Hai",
           "title_exists": false,
+          "unplaced": false,
           "volume": null,
           "words": 2
         }
@@ -776,6 +795,7 @@
           "source_number": "1",
           "title": null,
           "title_exists": false,
+          "unplaced": false,
           "volume": null,
           "words": 1
         },
@@ -787,6 +807,7 @@
           "source_number": "2",
           "title": null,
           "title_exists": false,
+          "unplaced": false,
           "volume": null,
           "words": 1
         }
@@ -869,26 +890,28 @@
     "preview": {
       "chapters": [
         {
-          "file": 0,
-          "volume": null,
-          "title": "Một",
-          "kind": "main",
-          "source_number": "1",
-          "words": 2,
           "excerpt": "A.\n\nB.",
+          "file": 0,
+          "kind": "main",
           "selected": true,
-          "title_exists": false
+          "source_number": "1",
+          "title": "Một",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 2
         },
         {
-          "file": 0,
-          "volume": null,
-          "title": "Hai",
-          "kind": "main",
-          "source_number": "2",
-          "words": 2,
           "excerpt": "C.\n\nD.",
+          "file": 0,
+          "kind": "main",
           "selected": true,
-          "title_exists": false
+          "source_number": "2",
+          "title": "Hai",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 2
         }
       ],
       "drop_blank_paragraphs": false,
@@ -973,6 +996,10 @@
       {
         "name": "LT-Cũ.md",
         "text": "# Cũ\n\nCũ.\n"
+      },
+      {
+        "name": "KS-Khúc giữa.md",
+        "text": "# Khúc giữa\n\nGiữa.\n"
       }
     ],
     "split": {
@@ -993,59 +1020,76 @@
     "preview": {
       "chapters": [
         {
-          "file": 2,
-          "volume": null,
-          "title": "Mở đầu",
-          "kind": "unnumbered",
-          "source_number": null,
-          "words": 1,
           "excerpt": "Tối.",
-          "selected": true,
-          "title_exists": false
-        },
-        {
-          "file": 0,
-          "volume": null,
-          "title": "Một",
-          "kind": "main",
-          "source_number": "1",
-          "words": 1,
-          "excerpt": "A.",
-          "selected": true,
-          "title_exists": false
-        },
-        {
-          "file": 1,
-          "volume": null,
-          "title": "Hai",
-          "kind": "main",
-          "source_number": "2",
-          "words": 1,
-          "excerpt": "B.",
-          "selected": true,
-          "title_exists": false
-        },
-        {
-          "file": 3,
-          "volume": null,
-          "title": "Vĩ thanh",
+          "file": 2,
           "kind": "unnumbered",
-          "source_number": null,
-          "words": 1,
-          "excerpt": "Hết.",
           "selected": true,
-          "title_exists": false
+          "source_number": null,
+          "title": "Mở đầu",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 1
         },
         {
-          "file": 4,
-          "volume": null,
-          "title": "Cũ",
+          "excerpt": "A.",
+          "file": 0,
           "kind": "main",
+          "selected": true,
+          "source_number": "1",
+          "title": "Một",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 1
+        },
+        {
+          "excerpt": "B.",
+          "file": 1,
+          "kind": "main",
+          "selected": true,
+          "source_number": "2",
+          "title": "Hai",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 1
+        },
+        {
+          "excerpt": "Giữa.",
+          "file": 5,
+          "kind": "unnumbered",
+          "selected": true,
           "source_number": null,
-          "words": 1,
+          "title": "Khúc giữa",
+          "title_exists": false,
+          "unplaced": true,
+          "volume": null,
+          "words": 1
+        },
+        {
+          "excerpt": "Hết.",
+          "file": 3,
+          "kind": "unnumbered",
+          "selected": true,
+          "source_number": null,
+          "title": "Vĩ thanh",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 1
+        },
+        {
           "excerpt": "Cũ.",
+          "file": 4,
+          "kind": "main",
           "selected": false,
-          "title_exists": false
+          "source_number": null,
+          "title": "Cũ",
+          "title_exists": false,
+          "unplaced": false,
+          "volume": null,
+          "words": 1
         }
       ],
       "drop_blank_paragraphs": false,
@@ -1071,20 +1115,20 @@
       ],
       "options": [
         {
-          "chapters": 5,
+          "chapters": 6,
           "split": {
             "by": "heading",
             "level": 1
           }
         },
         {
-          "chapters": 5,
+          "chapters": 6,
           "split": {
             "by": "chapter_line"
           }
         },
         {
-          "chapters": 5,
+          "chapters": 6,
           "split": {
             "by": "whole"
           }
@@ -1123,11 +1167,17 @@
         {
           "chapter_no": null,
           "kind_id": "unnumbered",
+          "title": "Khúc giữa",
+          "volume": null
+        },
+        {
+          "chapter_no": null,
+          "kind_id": "unnumbered",
           "title": "Vĩ thanh",
           "volume": null
         }
       ],
-      "item_count": 4,
+      "item_count": 5,
       "story": "",
       "volumes": []
     }

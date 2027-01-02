@@ -79,12 +79,15 @@ export async function readTarget(
   };
 }
 
-// Chỗ đặt đang hiện: tác giả chưa chọn thì Truyện đã chia Quyển nhận một Quyển mới, Truyện chưa chia thì nối vào cuối.
+// Chỗ đặt đang hiện. Tác giả chưa chọn thì nối vào cuối khi cả Truyện lẫn tệp đều không chia Quyển; một bên có Quyển thì
+// là Quyển mới, để không mất cấp Quyển của tệp (ca 4, 4d).
 export function placeOf(
   { place }: TargetForm,
   story: TargetStory | null,
+  fileVolumes: number,
 ): string {
-  return place ?? (story?.volumes.length === 0 ? STORY_END : NEW_VOLUME);
+  const flat = story?.volumes.length === 0 && fileVolumes === 0;
+  return place ?? (flat ? STORY_END : NEW_VOLUME);
 }
 
 // Chỉ Truyện mới và Quyển mới chứa được Quyển của tệp, như `takes_volumes` của lõi.

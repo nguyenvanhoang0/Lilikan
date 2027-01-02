@@ -37,6 +37,8 @@ interface ManuscriptState {
   readonly reading: boolean;
   // Lỗi của lượt đọc gần nhất; `preview` là bản của lượt đọc được trước đó.
   readonly error: AppError | null;
+  // Các tệp của lượt đọc lỗi đó, để nói tệp nào hỏng; trống khi chưa biết.
+  readonly errorPaths: readonly string[];
   readonly preview: FileImportPreview | null;
   // Cách tách đang chọn trên màn; khác `preview.split` khi lượt đọc chưa xong hoặc ô chữ còn trống.
   readonly split: FileImportSplit | null;
@@ -156,6 +158,15 @@ export class ManuscriptSession {
         this.#update({ reading: false });
         return this.#current.preview !== null;
       }
+      // Tệp vừa chọn hỏng thì tệp đang xem, cùng phần đã chỉnh, vẫn còn đó.
+      if (res.status === "refused") {
+        this.#update({
+          reading: false,
+          error: res.error,
+          errorPaths: res.paths,
+        });
+        return true;
+      }
       this.#dropBlank = null;
       this.#run = null;
       this.#update({
@@ -170,9 +181,12 @@ export class ManuscriptSession {
       // Đích đổi trong lúc hộp chọn còn mở.
       if (this.#readAgain) void this.#refresh();
     } catch (reason) {
-      // Tệp vừa chọn hỏng thì tệp đang xem, cùng phần đã chỉnh, vẫn còn đó.
       if (!this.#dropped(read))
-        this.#update({ reading: false, error: asAppError(reason) });
+        this.#update({
+          reading: false,
+          error: asAppError(reason),
+          errorPaths: [],
+        });
     }
     return true;
   }
@@ -274,6 +288,7 @@ export class ManuscriptSession {
       vault: this.#app.vaultFolder(),
       reading: false,
       error: null,
+      errorPaths: [],
       preview: null,
       split: null,
       edits: NO_EDITS,
@@ -370,7 +385,10 @@ export class ManuscriptSession {
           });
       } catch (reason) {
         if (this.#dropped(read)) return;
-        this.#update({ error: asAppError(reason) });
+        this.#update({
+          error: asAppError(reason),
+          errorPaths: preview.files.map(({ path }) => path),
+        });
       }
       // Tác giả có thể đổi lựa chọn trong lúc chờ; TypeScript không thấy phép gán đó.
     } while (this.#readAgain as boolean);

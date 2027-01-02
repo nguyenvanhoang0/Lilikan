@@ -568,6 +568,12 @@ pub(crate) struct VaultFileImportPreviewReq {
 pub(crate) enum VaultFileImportPreviewRes {
     Ready(Box<FileImportPreview>),
     Cancelled,
+    /// Tệp vừa chọn ở hộp không đọc được. Kèm đường dẫn để giao diện nói tệp nào, vì `fields` của lỗi
+    /// chỉ có vị trí.
+    Refused {
+        paths: Vec<String>,
+        error: AppError,
+    },
 }
 
 /// Đọc và tách các tệp bản thảo, không ghi gì vào kho.
@@ -576,6 +582,7 @@ pub(crate) fn vault_file_import_preview(
     state: State<'_, AppState>,
     req: VaultFileImportPreviewReq,
 ) -> Result<VaultFileImportPreviewRes, AppError> {
+    let picked = req.paths.is_none();
     let paths = match req.paths {
         Some(paths) => paths,
         None => {
@@ -595,8 +602,14 @@ pub(crate) fn vault_file_import_preview(
         skip_volumes: req.skip_volumes,
         destination: req.destination,
     };
-    let preview = n2_library::vault_file_import_preview(&state.session()?.vault, &request)?;
-    Ok(VaultFileImportPreviewRes::Ready(Box::new(preview)))
+    match n2_library::vault_file_import_preview(&state.session()?.vault, &request) {
+        Ok(preview) => Ok(VaultFileImportPreviewRes::Ready(Box::new(preview))),
+        Err(error) if picked => Ok(VaultFileImportPreviewRes::Refused {
+            paths: request.paths,
+            error,
+        }),
+        Err(error) => Err(error),
+    }
 }
 
 #[derive(Serialize)]

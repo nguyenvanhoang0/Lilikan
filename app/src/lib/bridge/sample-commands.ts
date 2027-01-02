@@ -316,9 +316,13 @@ function appError(code: ErrorCode, detail: string | null = null): AppError {
 }
 
 // Từ chối như lõi: bên gọi nhận đúng `AppError`, `attempt`/`libraryRead` đổi thành Promise bị từ chối.
-export function fail(code: ErrorCode, detail?: string): never {
+export function fail(
+  code: ErrorCode,
+  detail?: string,
+  fields: FieldError[] | null = null,
+): never {
   // eslint-disable-next-line @typescript-eslint/only-throw-error -- Lệnh mẫu từ chối bằng AppError như bridge.
-  throw appError(code, detail);
+  throw { ...appError(code, detail), fields } satisfies AppError;
 }
 
 // Từ chối nêu từng đối tượng vướng; danh sách trống thì đi tiếp.
@@ -1546,7 +1550,14 @@ export function sampleCommands(
         ),
       ) as Promise<string[] | null>,
     chaptersIn: (storyId) =>
-      keptChapters(findStory(storyId as StoryId).story.story_id),
+      keptChapters(findStory(storyId as StoryId).story.story_id).map(
+        ({ title, chapter_no, doc_id }) => {
+          const doc = doc_id === null ? undefined : state.docs[doc_id];
+          const paragraphs = doc ? paragraphsOf(doc.content) : [];
+          const text = paragraphs.map((item) => item.text).join("\n");
+          return { title, chapter_no, text };
+        },
+      ),
     fail,
   });
 

@@ -7,7 +7,7 @@ use unicode_normalization::UnicodeNormalization;
 
 use super::{FileImportKind, VaultFileImportReq, check_cancel};
 use crate::{
-    common::error::AppError,
+    common::error::{AppError, FieldError},
     foundation::{
         n1_vault::manuscript::{
             Manuscript, ManuscriptFormat, Split, SplitChapter, merged_content,
@@ -64,9 +64,10 @@ impl Batch {
             names: Vec::with_capacity(paths.len()),
             hashes: Vec::with_capacity(paths.len()),
         };
-        for path in paths {
+        for (index, path) in paths.iter().enumerate() {
             check_cancel(cancel)?;
-            let (file, hash) = read_hashed_manuscript_file(path)?;
+            let (file, hash) =
+                read_hashed_manuscript_file(path).map_err(|error| in_file(error, index))?;
             batch.files.push(file);
             batch.hashes.push(hash);
             let name = path.file_name().unwrap_or_default().to_string_lossy();
@@ -147,6 +148,15 @@ impl Batch {
             },
         })
     }
+}
+
+// Lỗi đọc kèm vị trí của tệp, để màn nói tệp nào hỏng. Tên tệp không đi theo: lỗi vào nhật ký chẩn đoán.
+fn in_file(mut error: AppError, index: usize) -> AppError {
+    error.fields = Some(vec![FieldError {
+        field: format!("files:{index}"),
+        reason_key: "invalid".into(),
+    }]);
+    error
 }
 
 fn groups(

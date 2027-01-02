@@ -166,6 +166,23 @@ export const knownRows = (
 ): readonly ManuscriptRow[] =>
   rows.filter(({ dropped, chapter }) => !dropped && chapter.title_exists);
 
+// Các Chương không số mà lõi phải đặt ở cuối vì tên tệp không nói vị trí, và vẫn còn ở đó (ca 3e). Đưa lên trước một mục
+// khác là tác giả đã chọn chỗ.
+export function unplacedRows(
+  rows: readonly ManuscriptRow[],
+): readonly ManuscriptRow[] {
+  const found: ManuscriptRow[] = [];
+  // Vị trí nhỏ nhất, theo thứ tự của bản xem trước, trong các hàng đứng sau.
+  let after = Infinity;
+  for (const row of rows.toReversed()) {
+    const { index, chapter, dropped, kind } = row;
+    if (!chapter.unplaced) after = Math.min(after, index);
+    else if (!dropped && kind === "unnumbered" && index < after)
+      found.unshift(row);
+  }
+  return found;
+}
+
 // Chọn nhiều hàng bằng Shift, Ctrl như danh sách của Windows (ca 3c). Chọn theo mã hàng, `anchor` là đầu cố định của
 // khoảng Shift.
 export interface RowSelection {

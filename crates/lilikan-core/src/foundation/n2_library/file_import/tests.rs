@@ -689,8 +689,8 @@ fn keeps_every_chapter_in_its_volume_when_reordered() {
     assert_eq!(titles(story_id), ["Ba", "Một", "Hai"]);
 }
 
-// Nghiệm thu P-F66, ca 4b: nhập năm Chương rồi nhập lại cả tệp. Chương không tên nhận ra bằng số; Chương
-// đã đặt tên mang số đó thì không.
+// Nghiệm thu P-F66, ca 4b: nhập năm Chương rồi nhập lại cả tệp. Chương không tên nhận ra bằng số và dòng
+// đầu; Chương đã đặt tên mang số đó thì không.
 #[test]
 fn marks_the_chapters_the_story_may_already_have() {
     let case = Case::new();
@@ -731,6 +731,84 @@ fn marks_the_chapters_the_story_may_already_have() {
         .unwrap();
     let end = FileImportDestination::StoryEnd { story_id };
     assert_eq!(marks(Some(end)), [false, true, false, false, false]);
+}
+
+// Nghiệm thu P-F66, ca 4c: Quyển sau cũng đánh từ Chương 1 không phải là Quyển trước. Chỉ Chương trùng cả
+// dòng đầu mới có dấu, tính theo bản đang viết; Chương trống không có gì để so.
+#[test]
+fn the_same_number_alone_does_not_mark_a_chapter() {
+    let case = Case::new();
+    let untitled = |body: &dyn Fn(usize) -> String| -> String {
+        (1..=30)
+            .map(|number| format!("# Chương {number}\n\n{}\n\n", body(number)))
+            .collect()
+    };
+    let first = case.file(
+        "Một.md",
+        &untitled(&|number| match number {
+            30 => String::new(),
+            _ => format!("Gió về bến {number}.\n\nNước lên."),
+        }),
+    );
+    let story_id = story_of(&case.run(&case.request(&[first], new_story())).unwrap());
+    let marks = |name: &str, text: &str| -> Vec<usize> {
+        let end = FileImportDestination::StoryEnd { story_id };
+        let chapters = case.preview(&[case.file(name, text)], Some(end)).chapters;
+        assert_eq!(chapters.len(), 30);
+        let marked = chapters.iter().enumerate();
+        marked
+            .filter_map(|(index, chapter)| chapter.title_exists.then_some(index + 1))
+            .collect()
+    };
+    let second = |number| match number {
+        30 => String::new(),
+        _ => format!("Nắng lên đồi {number}.\n\nNước lên."),
+    };
+    assert_eq!(marks("Hai.md", &untitled(&second)), [0; 0]);
+
+    // Sửa phần sau của Chương thì vẫn là Chương đó; dòng trống trên đầu không tính.
+    let third = |number| match number {
+        7 => "Gió về bến 7.\n\nĐã viết lại.".to_owned(),
+        8 => "Gió về bến 9.".to_owned(),
+        _ => second(number),
+    };
+    assert_eq!(marks("Ba.md", &untitled(&third)), [7]);
+}
+
+// Nghiệm thu P-F66, ca 6c: một tệp hỏng trong mười hai tệp. Lỗi nói vị trí của tệp, ở cả bản xem trước lẫn
+// lượt ghi, và phần chẩn đoán không có tên tệp.
+#[test]
+fn a_broken_file_is_named_by_its_position() {
+    let case = Case::new();
+    let paths: Vec<String> = (1..=12)
+        .map(|number| case.file(&format!("Bến {number}.txt"), "Nước lên."))
+        .collect();
+    let request = case.request(&paths, new_story());
+    let preview = || {
+        let req = FileImportPreviewReq {
+            paths: paths.clone(),
+            split: None,
+            drop_blank_paragraphs: None,
+            skip_volumes: false,
+            destination: None,
+        };
+        vault_file_import_preview(case.vault(), &req).unwrap_err()
+    };
+    let position = |error: &AppError| {
+        let fields = error.fields.as_ref().unwrap();
+        assert_eq!(fields.len(), 1);
+        fields[0].field.clone()
+    };
+    fs::write(&paths[3], [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1]).unwrap();
+    for error in [preview(), case.run(&request).unwrap_err()] {
+        assert_eq!(error.code, "io.unreadable");
+        assert_eq!(position(&error), "files:3");
+        let detail = error.detail.unwrap();
+        assert!(detail.contains("reason"), "{detail}");
+        assert!(!detail.contains("Bến"), "{detail}");
+    }
+    fs::remove_file(&paths[0]).unwrap();
+    assert_eq!(position(&preview()), "files:0");
 }
 
 // Nghiệm thu P-F66, ca 2d: hai tệp, mỗi tệp một Quyển; tên Quyển sửa ở bản xem trước được ghi cùng lượt.

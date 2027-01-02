@@ -220,6 +220,28 @@ fn reports_a_cancelled_picker_and_a_changed_file() {
     assert!(refused["code"].as_str().unwrap().starts_with("io."));
 }
 
+// Nghiệm thu P-F66, ca 6c: một tệp hỏng trong các tệp vừa chọn ở hộp. Giao diện chưa biết đã chọn gì, nên
+// câu trả lời kèm đường dẫn; lỗi chỉ nói vị trí.
+#[test]
+fn a_broken_file_from_the_picker_comes_back_with_the_list() {
+    let root = tempfile::tempdir().unwrap();
+    let paths = ["Bến 1.txt", "Bến 2.txt", "Bến 3.txt"].map(|name| root.path().join(name));
+    for path in &paths {
+        std::fs::write(path, "Nước lên.").unwrap();
+    }
+    std::fs::write(&paths[1], [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1]).unwrap();
+    let app = app_with_files(root.path(), Some(paths.to_vec()));
+    let shown = preview(&app, Value::Null, Value::Null);
+    assert_eq!(shown["status"], "refused");
+    assert_eq!(shown["paths"], json!(paths));
+    assert_eq!(shown["error"]["code"], "io.unreadable");
+    assert_eq!(shown["error"]["fields"][0]["field"], "files:1");
+    assert!(!shown["error"]["detail"].to_string().contains("Bến"));
+
+    std::fs::write(&paths[1], "Nước ròng.").unwrap();
+    assert_eq!(preview(&app, Value::Null, Value::Null)["status"], "ready");
+}
+
 // Nghiệm thu P-F66: cầu mẫu của giao diện trả đúng như kho thật, cả bản xem trước lẫn phần đã ghi.
 // `app/src/lib/bridge/sample-manuscript.test.js` chạy cùng tệp mẫu.
 #[test]

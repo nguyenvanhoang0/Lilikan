@@ -69,6 +69,8 @@ pub struct SplitChapter {
     pub front_matter: bool,
     /// Nên bỏ chọn sẵn ở bản xem trước: tệp Lilikan xuất từ Lưu trữ hoặc loại không số.
     pub unselected: bool,
+    /// Tệp Lilikan xuất của Chương không số mà tên không nói vị trí, nên đứng sau các tệp có số.
+    pub unplaced: bool,
     /// Số tiếng của thân Chương theo quy tắc đếm bản 1.
     pub words: u64,
     /// Dòng đầu của thân Chương, cắt ở giới hạn độ dài tên.
@@ -138,8 +140,12 @@ pub fn split_files_by(files: &[Manuscript], by: SplitBy) -> Result<Split, AppErr
         _ => Plan::of_batch(files, &by, limits)?,
     };
     let volumes = files.len() > 1 && plan.files.iter().all(|file| file.many);
+    let places: Vec<_> = files.iter().map(|file| file_order(&file.stem)).collect();
     let mut order: Vec<usize> = (0..files.len()).collect();
-    order.sort_by_cached_key(|index| file_order(&files[*index].stem));
+    order.sort_by_key(|index| &places[*index]);
+    let follows_numbers = places
+        .iter()
+        .any(|place| (place.0, &place.1) == (ExportGroup::Main, &FilePlace::Numbered));
     // Không tệp nào có số thì «Mở đầu» cũng chỉ là một tên, như đề mục cùng tên trong một tệp.
     let numbered = files.iter().zip(&plan.files).any(|(file, plan)| {
         plan.pieces.iter().any(|piece| piece.numbered)
@@ -180,6 +186,9 @@ pub fn split_files_by(files: &[Manuscript], by: SplitBy) -> Result<Split, AppErr
             // Tên viết trong tệp được giữ; số viết trong tệp thì thắng tên tệp.
             if unnumbered && chapter.source_number.is_none() && !chapter.front_matter {
                 chapter.unnumbered = true;
+                chapter.unplaced = follows_numbers
+                    && group == ExportGroup::Unnumbered
+                    && places[index].1 == FilePlace::Other;
             }
             match group {
                 ExportGroup::Main | ExportGroup::Unnumbered => {}
@@ -527,6 +536,7 @@ impl Builder {
             unnumbered: piece.is_some_and(|piece| piece.unnumbered),
             front_matter: piece.is_none(),
             unselected: false,
+            unplaced: false,
             words: 0,
             first_line: String::new(),
             blocks,

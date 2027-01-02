@@ -95,7 +95,7 @@ Nhập ảnh; xuất Word.
 
 ## Bàn giao
 
-Đã đọc 5/5. Đọc thêm `n2_library/file_import/`, `n1_vault/manuscript/{split,label,numbers,suggest}.rs` (ca 3b, 3d, 4b sửa ở đó), `import-session.ts` (cách giữ việc nền). Bảng ca → bộ thử ở thân PR. Làm theo Quyết định TL 2/1 16:40.
+Đã đọc 5/5. Đọc thêm `n2_library/file_import/`, `n1_vault/manuscript/{split,label,numbers,suggest}.rs` (ca 3b, 3d, 4b sửa ở đó), `import-session.ts` (cách giữ việc nền). Bảng ca → bộ thử ở thân PR. Làm theo Quyết định TL 2/1 16:40 và 18:52.
 
 **Điểm nối**
 
@@ -103,9 +103,17 @@ Nhập ảnh; xuất Word.
 - `manuscript.ts` là luật của hàng, số Chương, phần giữ lại khi đọc lại tệp; hàm thuần.
 - Cầu mẫu `sample-manuscript.ts` so với kho thật bằng `app/tests/fixtures/p-f66/file-import.json` (8 tệp mẫu).
 
+**Sửa theo Quyết định TL 2/1 18:52**
+
+- Ca 4b, 4c: so dòng đầu của bài đang viết với dòng đầu sẽ nhập, cùng một phép cắt (`first_written_line`, 80 ký tự). Chương trống không có dòng đầu nên không có dấu.
+- Ca 3e: lõi đánh dấu `unplaced`; câu chỉ kể Chương còn đứng cuối, nên «Lên một chỗ», bỏ hay đổi thành Chương thường thì Chương đó ra khỏi câu.
+- Ca 4d: `placeOf` nhìn thêm Quyển của tệp; đổi cách tách mà hết Quyển thì về «Cuối Truyện».
+- Ca 6c: lỗi có `fields` là `files:<vị trí>`, ở cả lượt xem trước lẫn lượt nhập. Ở lượt chọn đầu, giao diện chưa biết tác giả đã chọn tệp nào, nên `vault_file_import_preview` có thêm câu trả lời `refused { paths, error }`, chỉ khi tệp đến từ hộp chọn.
+
 **Ngoài Phạm vi sửa**
 
 - `n2_library/file_import/{mod,plan}.rs`, `lenh_nen_v0.toml`: `vault_file_import` nhận thêm `order` (ca 3b, «Lên một chỗ») và `volume_titles` (ca 2d); trống là như cũ. Trước đó yêu cầu không nói được hai điều này.
+- `src-tauri/src/import_export.rs`, `loi.toml`: ca 6c như trên; không mã lỗi mới.
 - `App.svelte`, `SettingsPage.svelte`: lối vào. `Toast`: nhãn riêng cho nút hoàn tác, để ghi «Bỏ lượt nhập này».
 
 **Chỗ lệch bản sao**
@@ -119,11 +127,8 @@ Nhập ảnh; xuất Word.
 - `KS-Vĩ thanh` đứng cuối nhóm Chương thường, trước ngoại truyện `NT-`, như tệp «Vĩ thanh» thường.
 - Nhãn số ở đầu tên Chương không kể vào «Không giữ được», vì app tự ghi số và câu số Chương đã nói chỗ khác.
 
-**Câu hỏi cho TL**
-
-1. Chọn nhiều tệp mà một tệp hỏng: lõi không nói tệp nào, nên câu lỗi cũng không nêu được tên. Có thêm tên tệp vào lỗi không?
-2. Truyện chưa chia Quyển mà tệp có Quyển: theo ca 4 thì chọn sẵn «Cuối Truyện», tức là bỏ cấp Quyển của tệp (có câu báo). Có nên chọn sẵn «Quyển mới theo tệp» ở riêng trường hợp này không?
+**Câu hỏi cho TL:** không còn.
 
 **Còn chờ:** Người kiểm nhập tệp Word thật trên Windows; nợ hình ở `docs/phat-trien/no-hinh/P-F66.md`.
 
-**Tiêu hao:** một phiên; phần trăm hạn mức không đo được.
+**Tiêu hao:** hai phiên; phần trăm hạn mức không đo được.

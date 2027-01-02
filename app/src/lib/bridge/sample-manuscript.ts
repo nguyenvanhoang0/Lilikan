@@ -3,6 +3,7 @@
 // `n1_vault/manuscript/`; `app/tests/fixtures/p-f66` giữ hai bên trả giống nhau ở các tệp mẫu.
 import { countWords } from "../editor/word-count";
 import type { AppError } from "../types/gen/AppError";
+import type { FieldError } from "../types/gen/FieldError";
 import type { FileImportChapter } from "../types/gen/FileImportChapter";
 import type { FileImportJump } from "../types/gen/FileImportJump";
 import type { FileImportKind } from "../types/gen/FileImportKind";
@@ -13,7 +14,7 @@ import type { VaultFileImportPreviewReq } from "../types/gen/VaultFileImportPrev
 import type { VaultFileImportPreviewRes } from "../types/gen/VaultFileImportPreviewRes";
 import type { VaultFileImportReq } from "../types/gen/VaultFileImportReq";
 
-// Đường dẫn → chữ của tệp.
+// Đường dẫn → chữ của tệp. Chữ có ký tự rỗng là tệp hỏng.
 export type SampleManuscripts = Readonly<Record<string, string>>;
 
 const EXCERPT_CHARS = 300;
@@ -187,6 +188,10 @@ function splitFiles(files: readonly SourceFile[], split: FileImportSplit) {
         unmarked(left).localeCompare(unmarked(right), "vi")
       );
     });
+  // Chương không số mà tên tệp không nói vị trí, trong lượt có tệp mang số (ca 3e).
+  const followsNumbers = files.some(
+    ({ stem }) => mark(stem) === null && numbersIn(stem).length > 0,
+  );
   const many = files.map(
     (file) => !batch || chapterCount(partsOf(file, split)) >= 2,
   );
@@ -239,6 +244,11 @@ function splitFiles(files: readonly SourceFile[], split: FileImportSplit) {
         source_number: front ? null : number,
         words: texts.reduce((sum, text) => sum + countWords(text), 0),
         selected: mark(stem) !== "LT",
+        unplaced:
+          followsNumbers &&
+          unnumbered &&
+          mark(stem) === "KS" &&
+          place(stem) === 2,
         lines: [],
         texts,
       });
@@ -246,6 +256,12 @@ function splitFiles(files: readonly SourceFile[], split: FileImportSplit) {
   }
   return { volumes, chapters };
 }
+
+// Dòng đầu có chữ, cắt như `first_written_line` của lõi.
+const writtenLine = (text: string) =>
+  Array.from(text.split("\n").find((line) => line.trim() !== "") ?? "")
+    .slice(0, 80)
+    .join("");
 
 const spanOf = (text: string | null) =>
   (text ?? "").split("-").map(Number) as [number, number?];
@@ -331,24 +347,28 @@ interface Host {
   readonly files: () => SampleManuscripts;
   // Hộp chọn: các đường dẫn, hoặc `null` khi tác giả hủy.
   readonly pick: () => Promise<readonly string[] | null>;
-  // Chương của Truyện đích: tên và số.
+  // Chương của Truyện đích: tên, số, và chữ của bài, mỗi đoạn một dòng.
   readonly chaptersIn: (storyId: string) => readonly {
     readonly title: string;
     readonly chapter_no: number | null;
+    readonly text: string;
   }[];
   readonly fail: (
     code: "conflict.stale" | "input.invalid" | "io.unreadable",
     detail?: string,
+    fields?: FieldError[],
   ) => never;
 }
 
 export function sampleManuscripts({ files, pick, chaptersIn, fail }: Host) {
   function load(paths: readonly string[]) {
     const all = files();
-    return paths.map((path) => {
-      const text =
-        all[path] ??
-        fail("io.unreadable", JSON.stringify({ reason: "wrong_format" }));
+    return paths.map((path, index) => {
+      const text = all[path];
+      if (text === undefined || text.includes("\0"))
+        fail("io.unreadable", JSON.stringify({ reason: "wrong_format" }), [
+          { field: `files:${index}`, reason_key: "invalid" },
+        ]);
       return { path, text, file: readFile(path, text) };
     });
   }
@@ -394,11 +414,25 @@ export function sampleManuscripts({ files, pick, chaptersIn, fail }: Host) {
     };
   }
 
+  // Lỗi của các tệp vừa chọn ở hộp đi kèm đường dẫn của chúng, như adapter.
   async function preview(
     req: VaultFileImportPreviewReq,
   ): Promise<VaultFileImportPreviewRes> {
-    const paths = req.paths ?? (await pick());
+    if (req.paths !== null) return ready(req, req.paths);
+    const paths = await pick();
     if (paths === null) return { status: "cancelled" };
+    try {
+      return ready(req, paths);
+    } catch (error) {
+      if (!isSampleError(error)) throw error;
+      return { status: "refused", paths: [...paths], error };
+    }
+  }
+
+  function ready(
+    req: VaultFileImportPreviewReq,
+    paths: readonly string[],
+  ): VaultFileImportPreviewRes {
     const { sources, chapters, volumes, ...read } = build(
       paths,
       req.split,
@@ -409,13 +443,15 @@ export function sampleManuscripts({ files, pick, chaptersIn, fail }: Host) {
       destination === null || destination.kind === "new_story"
         ? []
         : chaptersIn(destination.story_id);
-    // Cùng tên, hoặc cả hai chưa đặt tên mà cùng số.
-    const known = ({ title, source_number }: FileImportChapter) =>
+    // Cùng tên, hoặc cả hai chưa đặt tên mà cùng số và cùng dòng đầu.
+    const known = ({ title, source_number, excerpt }: FileImportChapter) =>
       existing.some((old) =>
         title === null
           ? old.title === "" &&
             old.chapter_no !== null &&
-            String(old.chapter_no) === source_number
+            String(old.chapter_no) === source_number &&
+            writtenLine(old.text) !== "" &&
+            writtenLine(old.text) === writtenLine(excerpt)
           : old.title.toLocaleLowerCase("vi") === title.toLocaleLowerCase("vi"),
       );
     const takes =

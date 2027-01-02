@@ -27,6 +27,7 @@
     sameSplit,
     splitKey,
     suggestedFirst,
+    unplacedRows,
     withDropped,
     type ManuscriptEdits,
   } from "./manuscript";
@@ -40,6 +41,7 @@
     splitName,
     storyTitleOf,
     submitText,
+    unplacedNote,
   } from "./manuscript-labels";
   import type { ManuscriptOrder } from "./manuscript-session";
   import {
@@ -118,7 +120,7 @@
   const DEFAULT_LANGUAGE = "default";
 
   const isNew = $derived(target.storyId === null);
-  const place = $derived(placeOf(target, story));
+  const place = $derived(placeOf(target, story, preview.volumes.length));
   const keepsVolumes = $derived(
     preview.volumes.length > 0 && takesVolumes(target, place),
   );
@@ -145,6 +147,7 @@
     chosen.filter(({ number }) => number !== null).length,
   );
   const known = $derived(knownRows(rows));
+  const unplaced = $derived(unplacedNote(unplacedRows(rows)));
   const words = $derived(
     chosen
       .flatMap(({ parts }) => parts)
@@ -354,6 +357,9 @@
         />
       </div>
     {/if}
+    <div role="status" data-unplaced>
+      {#if unplaced !== null}<p class="note">{unplaced}</p>{/if}
+    </div>
     <ManuscriptList
       bind:this={listed}
       {preview}
