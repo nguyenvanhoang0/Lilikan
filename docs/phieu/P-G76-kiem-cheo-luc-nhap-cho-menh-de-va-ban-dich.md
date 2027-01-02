@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Ba câu của lượt duyệt [#1650](https://github.com/nguyenvanhoang0/Lilikan/pull/1650) ([P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md)): phần M6, M10 chưa nối, và màn chưa đọc `pulled_items`. TL sửa 1/1 theo [kiểm định mã nguồn 1/1 5:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/0548.md), mục 3. TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md). TL sửa 1/1 theo mô phỏng [#1873](https://github.com/nguyenvanhoang0/Lilikan/pull/1873). TL sửa 1/1 theo mô phỏng [#1882](https://github.com/nguyenvanhoang0/Lilikan/pull/1882).
 
 - **Làn** A · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, M6), Hợp đồng, UI/UX · **Mô phỏng** #1882 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G90](P-G90-ban-dich-di-theo-khi-doi-va-nhap.md), [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md) ([P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) đã gộp #1650); **Mở khóa** —
+- **Cần có trước** [P-G90](P-G90-ban-dich-di-theo-khi-doi-va-nhap.md) ([P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) đã gộp #1650) ([P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md) đã gộp #1903); **Mở khóa** —
 
 ## Mục lục đọc
 

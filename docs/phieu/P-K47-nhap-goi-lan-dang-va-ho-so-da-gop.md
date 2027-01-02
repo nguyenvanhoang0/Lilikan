@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. [kiểm định mã nguồn 2/1 7:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/0748.md), mục 1; câu cho TL ở báo cáo duyệt [#1903](https://github.com/nguyenvanhoang0/Lilikan/pull/1903). TL sửa 2/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0930.md). Hàng 9 từ báo cáo duyệt [#1914](https://github.com/nguyenvanhoang0/Lilikan/pull/1914). TL sửa 2/1 theo mô phỏng [#1976](https://github.com/nguyenvanhoang0/Lilikan/pull/1976), [#1979](https://github.com/nguyenvanhoang0/Lilikan/pull/1979).
 
 - **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1979 đã duyệt 2/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A86](P-A86-lay-ban-goi-mang-neo-theo.md), [P-G90](P-G90-ban-dich-di-theo-khi-doi-va-nhap.md), [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md); **Mở khóa** —
+- **Cần có trước** [P-G90](P-G90-ban-dich-di-theo-khi-doi-va-nhap.md) ([P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md) đã gộp #1903) ([P-A86](P-A86-lay-ban-goi-mang-neo-theo.md) đã gộp #1914); **Mở khóa** —
 
 ## Mục lục đọc
 

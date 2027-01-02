@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** tên đã nối hồ sơ Wiki, cảnh, ghi chú khi nhập gói.
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 09:48, từ câu 7 của mô phỏng [#1086](https://github.com/nguyenvanhoang0/Lilikan/pull/1086): hiện chọn Lấy cho Chương đã sửa ở máy thì N1 chỉ nhận chữ, còn neo của gói bị bỏ. **Bản đầu**: TL kiểm lại số dòng trước khi chuyển `san_sang`. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 7. [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 5 (TL 29/12). TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). TL sửa 31/12 theo [kiểm định mã nguồn 31/12 11:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/1148.md), mục 1. TL sửa 31/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1330.md). TL sửa 1/1 theo mô phỏng [#1742](https://github.com/nguyenvanhoang0/Lilikan/pull/1742). TL sửa 1/1 theo mô phỏng [#1747](https://github.com/nguyenvanhoang0/Lilikan/pull/1747). TL sửa 1/1 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1730.md).
 
-- **Làn** A · **Bước** Đợt 5 (nhập gói) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Mô phỏng** #1747 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 5 (nhập gói) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Mô phỏng** #1747 đã duyệt 1/1 · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A79](P-A79-neo-khi-chu-trich-lap.md) đã gộp #1112) ([P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) đã gộp #1386) ([P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) đã gộp #1475); **Mở khóa** [P-G94](P-G94-nhap-goi-biet-ben-nao-moi-hon.md)
 
 ## Mục lục đọc
@@ -85,8 +85,11 @@ Hai máy cùng có Chương 12, mỗi máy sửa một ít. Ở máy kia, tác g
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca đạt, đỏ trước khi sửa trừ ca 6.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1914 đã duyệt Đạt).
 - [ ] Bộ thử nhập gói của N1 và codec của M1, M2, M4 đạt; ca nào của P-K04 đang chờ `keep_local` khi Lấy thì sửa kỳ vọng, nêu ở PR.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1914 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1914 đã duyệt Đạt.
 
 ## Không làm
 
@@ -103,3 +106,5 @@ Hai máy cùng có Chương 12, mỗi máy sửa một ít. Ở máy kia, tác g
 - **Kiểm:** ở thân PR. **Câu hỏi còn mở:** không có.
 - **Tiêu hao:** hai phiên; không đọc được % hạn mức trong phiên.
 - **Bước kế:** duyệt; mở khóa P-G94.
+
+**Đóng phiếu (TL, 2/1):** PR #1914 đã gộp vào `main` qua PR ghép #1974. Lấy bản gói thì cảnh, tên, ghi chú đi theo chữ. Ca thử còn thiếu ở P-K47 ca 9.

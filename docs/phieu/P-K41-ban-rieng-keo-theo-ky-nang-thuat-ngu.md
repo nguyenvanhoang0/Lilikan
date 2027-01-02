@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Hồ sơ Wiki, cây kỹ năng, Thuật ngữ.
 - **Bản sửa của** Không có. [kiểm định mã nguồn 2/1 1:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/0148.md), mục 2. Phần sót của [P-G82](P-G82-ban-rieng-nhan-cho-noi-cua-truyen.md). TL sửa 2/1 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0230.md). TL sửa 1/1 theo mô phỏng [#1943](https://github.com/nguyenvanhoang0/Lilikan/pull/1943). TL sửa 1/1 theo mô phỏng [#1951](https://github.com/nguyenvanhoang0/Lilikan/pull/1951).
 
-- **Làn** D · **Bước** Đợt 4 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1951 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 4 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1951 đã duyệt 1/1 · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md), [P-F24](P-F24-nhap-he-bac-va-ky-nang.md)
 
 ## Mục lục đọc
@@ -68,6 +68,7 @@ Cây kỹ năng của Truyện có «Kiếm pháp Bến Gió» gắn hồ sơ D�
 
 - [x] Mọi ca của Bảng ca; ca 1, 4 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1959 đã duyệt Đạt.
 
 ## Không làm
 
@@ -87,3 +88,5 @@ Cây kỹ năng của Truyện có «Kiếm pháp Bến Gió» gắn hồ sơ D�
 - **Còn mở** Nút ở `wiki-browse/` chưa làm vì P-F54 chưa gộp. Màn gửi `take_over` là [P-E38](P-E38-noi-man-quan-he.md), [P-F24](P-F24-nhap-he-bac-va-ky-nang.md).
 - **Tiêu hao** Một phiên; không có số đo hạn mức.
 - **Câu hỏi cho TL** 1) Truyện chỉ dùng bản chung ở cây kỹ năng: Hoàn tác xong thì bản chung hiện trong danh sách Wiki của Truyện, trước đó không hiện (theo luật «Truyện dùng lại bản chung» của P-G82). Giữ vậy? 2) Ý đưa vào bản riêng vẫn ghi là của bản riêng đã cất sau Hoàn tác, vì chữ đã nằm trong bản đó. Có cần chặn không?
+
+**Đóng phiếu (TL, 2/1):** PR #1959 đã gộp vào `main` qua PR ghép #1974. Hoàn tác «Dùng bản riêng» đủ mọi nơi dùng. TL trả lời: bản chung hiện trong danh sách Wiki của Truyện sau Hoàn tác là đúng luật P-G82.

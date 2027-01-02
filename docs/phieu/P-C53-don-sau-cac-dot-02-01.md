@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. [đối chiếu giao diện 2/1 6:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/0610-hanh-trinh.md), HD-536 đến HD-538. Mục Nên sửa ở báo cáo duyệt của [#1939](https://github.com/nguyenvanhoang0/Lilikan/pull/1939), [#1886](https://github.com/nguyenvanhoang0/Lilikan/pull/1886). TL sửa 2/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0730.md). TL sửa 2/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0930.md). Hàng 6, 7 từ báo cáo duyệt và Bàn giao [#1916](https://github.com/nguyenvanhoang0/Lilikan/pull/1916). [đối chiếu giao diện 2/1 12:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/1212-kiem-tra.md), HD-552 đến HD-554, HD-283. Câu cho TL ở [#1966](https://github.com/nguyenvanhoang0/Lilikan/pull/1966).
 
 - **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F49](P-F49-hanh-trinh-viet-quay-lai-sau-khi-nghi.md), [P-G91](P-G91-lay-thuat-ngu-tu-truyen-khac.md); **Mở khóa** —
+- **Cần có trước** [P-F49](P-F49-hanh-trinh-viet-quay-lai-sau-khi-nghi.md) ([P-G91](P-G91-lay-thuat-ngu-tu-truyen-khac.md) đã gộp #1939); **Mở khóa** —
 
 ## Mục lục đọc
 
