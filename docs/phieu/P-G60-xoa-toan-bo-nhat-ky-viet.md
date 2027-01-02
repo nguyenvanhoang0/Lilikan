@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Cài đặt, Hành trình viết.
 - **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:53, câu 11 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md): bản đầu có, hỏi lại trước khi xóa. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md). TL sửa 1/1 theo mô phỏng [#1853](https://github.com/nguyenvanhoang0/Lilikan/pull/1853). TL sửa 1/1 theo mô phỏng [#1862](https://github.com/nguyenvanhoang0/Lilikan/pull/1862). TL sửa 1/1 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1830.md).
 
-- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N6), Hợp đồng, UI/UX · **Mô phỏng** #1862 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F51](P-F51-muc-tieu-theo-ky.md) ([P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md) đã gộp #1679); **Mở khóa** —
+- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N6), Hợp đồng, UI/UX · **Mô phỏng** #1862 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md) đã gộp #1679) ([P-F51](P-F51-muc-tieu-theo-ky.md) đã gộp #1714); **Mở khóa** —
 
 ## Mục lục đọc
 

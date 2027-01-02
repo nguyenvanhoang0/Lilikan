@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Hành trình viết, thanh trạng thái.
 - **Bản sửa của** Không có. Gộp P-F50 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-112, MD-114. Phiếu «Mục tiêu theo kỳ» P-E07 nhắc là dự kiến. Mười một lệnh `jour_goal_*` và lõi P-M29, P-M75 đã đủ. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 6, 7, 14. TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 31/12 theo [đối chiếu mục đích 8:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0813-muc-tieu-hanh-trinh.md). Chủ dự án chốt 31/12 08:53, câu 10, 11 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 1/1 theo mô phỏng [#1704](https://github.com/nguyenvanhoang0/Lilikan/pull/1704). Thêm ca 2c, 5e, 5f, 5g theo Quyết định TL 1/1 10:40 trên #1714. Quyết định TL 1/1 12:35 trên #1714: danh sách Mục tiêu chuyển sang [P-G93](P-G93-danh-sach-muc-tieu-viet.md); bỏ ca 3, phần còn lại của ca 2 và ca 4.
 
-- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), UI/UX · **Mô phỏng** #1704 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), UI/UX · **Mô phỏng** #1704 đã duyệt 1/1 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) đã gộp #1413); **Mở khóa** [P-G60](P-G60-xoa-toan-bo-nhat-ky-viet.md), [P-G93](P-G93-danh-sach-muc-tieu-viet.md)
 
 ## Mục lục đọc
@@ -140,10 +140,13 @@ Không thích bị đếm giờ: Cài đặt › Dữ liệu › «Ghi hoạt đ
 
 - [x] Mọi ca của Bảng ca; ca 1, 5 qua lệnh thật.
 - [ ] **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [x] Phần 2: Ca 1, 1b, 3 đỏ trước khi sửa, chạy qua lệnh thật.
 - [x] Phần 2: Mọi ca của Bảng ca; ca 1, 2 qua lệnh thật.
 - [ ] Phần 2: **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1714 đã duyệt Đạt.
 
 ## Không làm
 
@@ -177,3 +180,5 @@ Không thích bị đếm giờ: Cài đặt › Dữ liệu › «Ghi hoạt đ
 **TL đã trả lời (1/1 12:35):** kỳ chỉ gồm ngày tắt ghi giữ nguyên chỉ tiêu; chữ gõ lúc tắt mà lượt lưu tới sau khi bật lại vài giây được tính. Nút bật ở ca 8b giữ như đang làm, P-F62 hàng 12d đổi sau.
 
 **Người kiểm còn lại:** xem hình trên Windows; phần hình ở nợ hình `docs/phat-trien/no-hinh/P-F51.md`.
+
+**Đóng phiếu (TL, 2/1):** PR #1714 đã gộp vào `main` qua PR ghép #1963. Mục tiêu viết theo Chương, tiếng, phút có thật; đổi mục tiêu hỏi trước khi bỏ mốc cũ. Nút «Thử lại» khi kho bận ở P-C53 hàng 7.
