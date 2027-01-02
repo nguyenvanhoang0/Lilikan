@@ -3,6 +3,7 @@
 import type { AppCommands } from "../../bridge/app-commands";
 import type { LibraryId } from "../../types/gen/LibraryId";
 import type { Story } from "../../types/gen/Story";
+import { storyName } from "./labels";
 import { IdeaCapture } from "../../workspace/idea-capture.svelte";
 import { readShelfStories } from "../../workspace/shelf-pages";
 
@@ -29,7 +30,7 @@ export function captureDesk(api: AppCommands): CaptureDesk {
   return desk;
 }
 
-// Mọi nơi chứa được ý: Thư viện và mọi Truyện, đọc hết các trang.
+// Mọi nơi chứa được ý: Thư viện và mọi Truyện, đọc hết các trang. Truyện chưa đặt tên mang tên thay.
 export async function readScopes(
   api: AppCommands,
 ): Promise<{ library: LibraryId | null; stories: Story[] }> {
@@ -37,5 +38,11 @@ export async function readScopes(
     (req) => api.libShelfList(req),
     "title_asc",
   );
-  return { library: library_id, stories };
+  return {
+    library: library_id,
+    stories: stories.map((story) => ({
+      ...story,
+      title: storyName(story.title),
+    })),
+  };
 }

@@ -479,9 +479,7 @@ test("failed archive does not lock a different idea", async ({ page }) => {
   await capture(page, "Ý khác");
   await fault(page, { command: "ideaArchive", code: "module.off" });
   await button(detail(page), "Lưu trữ").click();
-  await expect(
-    page.locator("[data-ideas-main]").getByRole("alert"),
-  ).toBeVisible();
+  await expect(detail(page).getByRole("alert")).toBeVisible();
   await button(
     page.locator("[data-idea-id]").filter({ hasText: body }),
     "Mở ý",
@@ -528,7 +526,11 @@ test("filter supersedes failed cursor and autosave preserves expanded list", asy
 });
 test("A26 empty actions, reset and short use label", async ({ page }) => {
   await start(page);
-  await expect(button(page, "Ghi ý")).toHaveCount(2);
+  // Trống lần đầu: một nút, không bộ lọc (A1.1 §6; P-F45, hàng 7).
+  await expect(button(page, "Ghi ý")).toHaveCount(1);
+  await expect(
+    page.locator("[data-ideas-main]").getByRole("combobox"),
+  ).toHaveCount(0);
   await capture(page);
   await page.locator("[data-search] input").fill("Không khớp");
   await button(page, "Bỏ lọc").click();

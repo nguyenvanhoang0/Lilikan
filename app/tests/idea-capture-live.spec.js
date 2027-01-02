@@ -85,7 +85,8 @@ test("keyboard only: writes an idea at the caret, attached, and types on", async
   await page.keyboard.type(LINE);
   await page.keyboard.press("Enter");
   await expect(box(page)).toBeHidden();
-  await expect(toast(page)).toContainText("Đã ghi ý, gắn vào Chương 1.");
+  await expect(toast(page)).toContainText("Đã ghi ý vào Truyện chưa đặt tên.");
+  await expect(button(toast(page), "Xem ý vừa ghi")).toBeVisible();
   await expect(writing(page)).toBeFocused();
   await page.keyboard.type(" Chữ sau.");
   await expect(writing(page)).toHaveText("Chữ đầu. Chữ sau.");
@@ -137,7 +138,7 @@ test("the column field attaches too; without the link the idea stays free", asyn
   await button(toast(page), "Xem ý vừa ghi").click();
   await expect(cards(page)).toHaveCount(2);
   await expect(
-    page.locator(`[data-idea="${second.op_id}"]`).getByRole("button"),
+    button(page.locator(`[data-idea="${second.op_id}"]`), "Đọc ý «Ý tự do»"),
   ).toBeFocused();
 });
 
@@ -286,7 +287,10 @@ test("text remembered in chapter 1 attaches to chapter 2 when reopened there", a
   await expect(field(box(page))).toHaveValue(LINE);
   await expect(link(box(page), "Gắn vào Chương 2")).toBeChecked();
   await page.keyboard.press("Enter");
-  await expect(toast(page)).toContainText("Đã ghi ý, gắn vào Chương 2.");
+  await expect(toast(page)).toContainText("Đã ghi ý vào");
+  const [attached] = await calls(page, "ideaUseAttach");
+  const [created] = await calls(page, "ideaCreate");
+  expect(attached.idea_id).toBe(created.op_id);
 });
 
 test("a slow read for the old chapter never covers the new one", async ({
@@ -385,7 +389,7 @@ test("the feature off hides the box and dims attaching, the list stays", async (
   await expect(field(panel(page))).toHaveCount(0);
   await button(cards(page), `Lệnh của ý «${LINE}»`).click();
   await expect(
-    page.getByRole("menuitem", { name: /^Gắn vào Chương…/ }),
+    page.getByRole("menuitem", { name: /^Gắn nơi dùng…/ }),
   ).toBeDisabled();
   await page.keyboard.press("Escape");
   await writing(page).click();
@@ -479,6 +483,19 @@ test("commits a syllable being composed before the box opens", async ({
   await openChapter(page);
   await openBox(page);
   await page.keyboard.press("Escape");
+  // Ô phải mở sau khi bộ gõ chốt: mở trước thì từ đang ghép chốt muộn, trên Windows rơi vào ô ghi ý.
+  await page.evaluate(() => {
+    window.order = [];
+    addEventListener("compositionend", () => window.order.push("committed"), {
+      capture: true,
+    });
+    new MutationObserver(() => {
+      if (document.querySelector("[data-capture]")) window.order.push("box");
+    }).observe(document.querySelector("[data-quick-idea]"), {
+      childList: true,
+      subtree: true,
+    });
+  });
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Input.imeSetComposition", {
     text: "gió",
@@ -488,5 +505,9 @@ test("commits a syllable being composed before the box opens", async ({
   await page.keyboard.press("Control+Shift+I");
   await expect(field(box(page))).toBeFocused();
   await expect(writing(page)).toHaveText("Chữ đầu.gió");
+  expect(await page.evaluate(() => window.order.slice(0, 2))).toEqual([
+    "committed",
+    "box",
+  ]);
   await expect(field(box(page))).toHaveValue("");
 });

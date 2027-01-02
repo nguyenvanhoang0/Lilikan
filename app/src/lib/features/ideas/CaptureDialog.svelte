@@ -158,24 +158,26 @@
 <!-- Vỏ app luôn mang hộp này: chưa mở lần nào thì không dựng gì. -->
 {#if choices.length > 0}
   <Dialog bind:open title={t("ideas.list.capture")} busy={capture.sending}>
-    {#if left}<p id={`${id}-left`}>{t("ideas.capture.left")}</p>{/if}
-    <label>
-      {t("ideas.detail.body")}<textarea
-        rows="5"
-        bind:this={field}
-        bind:value={() => capture.text, (value) => capture.input(value)}
-        readonly={capture.sending}
-        aria-describedby={left ? `${id}-left` : undefined}
-        {onkeydown}></textarea>
-    </label>
-    <Dropdown
-      label={t("ideas.live.scope")}
-      value={capture.place?.scope_id ?? ""}
-      options={choices}
-      disabled={capture.sending || capture.uncertain}
-      onchange={aim}
-    />
-    {#if capture.error}<p role="alert">{capture.error}</p>{/if}
+    <div class="form">
+      {#if left}<p id={`${id}-left`}>{t("ideas.capture.left")}</p>{/if}
+      <label>
+        {t("ideas.detail.body")}<textarea
+          rows="5"
+          bind:this={field}
+          bind:value={() => capture.text, (value) => capture.input(value)}
+          readonly={capture.sending}
+          aria-describedby={left ? `${id}-left` : undefined}
+          {onkeydown}></textarea>
+      </label>
+      <Dropdown
+        label={t("ideas.live.scope")}
+        value={capture.place?.scope_id ?? ""}
+        options={choices}
+        disabled={capture.sending || capture.uncertain}
+        onchange={aim}
+      />
+      {#if capture.error}<p role="alert">{capture.error}</p>{/if}
+    </div>
     {#snippet footer()}
       <Button
         label={t("ideas.live.cancel")}
@@ -194,6 +196,21 @@
 {/if}
 
 <style>
+  .form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  label {
+    inline-size: 100%;
+  }
+
   textarea {
     display: block;
     box-sizing: border-box;
@@ -201,8 +218,8 @@
     padding: var(--space-2);
     font: inherit;
     color: inherit;
-    background: var(--color-bg);
-    border: var(--border-width) solid var(--color-line);
+    background: var(--color-paper);
+    border: var(--border-width) solid var(--color-control-line);
     border-radius: var(--radius-control);
     resize: vertical;
   }

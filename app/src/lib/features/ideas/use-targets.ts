@@ -7,6 +7,7 @@ import type { LibStoryGetRes } from "../../types/gen/LibStoryGetRes";
 import type { StoryId } from "../../types/gen/StoryId";
 import { writtenSceneLabel } from "../../text/scene-label";
 import type { AttachTarget, IdeaUse, TargetKind, UseCode } from "./ideas";
+import { storyName } from "./labels";
 
 const KINDS: Readonly<Record<string, TargetKind>> = {
   chapter: "chapter",
@@ -50,7 +51,7 @@ export function toUse(
       : {}),
     place:
       item.story_id !== null && item.story_id !== ideaScope
-        ? (item.story_title ?? undefined)
+        ? storyName(item.story_title ?? "")
         : undefined,
   };
 }

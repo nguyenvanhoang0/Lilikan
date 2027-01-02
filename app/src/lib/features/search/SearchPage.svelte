@@ -756,6 +756,8 @@
 
   function searchKeys(event: KeyboardEvent) {
     if (event.isComposing || event.defaultPrevented) return;
+    // Hộp đang mở trên trang (như «Ghi ý») tự nhận phím của nó; Esc chỉ đóng hộp, trang ở lại (phiếu P-F45).
+    if (globalThis.document.querySelector("dialog[open]")) return;
     if (event.key === "Escape") {
       if (embedded) return;
       event.preventDefault();

@@ -25,6 +25,9 @@
     disabled?: boolean;
     // `field`: nhãn nằm ngoài nút, nút chỉ hiện giá trị và mang viền điều khiển (B5 «Trong», phiếu P-E13).
     variant?: "labelled" | "field";
+    // Nơi gọi giữ giá trị: chọn xong chỉ báo ra ngoài, nút vẫn hiện `value` nhận vào. Dùng khi lượt ghi có thể bị
+    // từ chối và ô phải trở lại giá trị cũ (phiếu P-F45).
+    controlled?: boolean;
   }
 
   let {
@@ -34,6 +37,7 @@
     onchange,
     disabled = false,
     variant = "labelled",
+    controlled = false,
   }: Props = $props();
 
   const id = $props.id();
@@ -86,7 +90,7 @@
   function choose(option: ChoiceOption | undefined): void {
     if (!option) return;
     if (option.value !== value) {
-      value = option.value;
+      if (!controlled) value = option.value;
       onchange?.(option.value);
     }
     close();

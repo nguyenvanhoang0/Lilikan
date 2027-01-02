@@ -7,6 +7,7 @@
   import { nextIndex } from "../basic/roving";
   import TextField from "../basic/TextField.svelte";
   import Dialog from "./Dialog.svelte";
+  import { SearchPick } from "./search-pick";
 
   interface Story {
     readonly id: string;
@@ -62,6 +63,8 @@
   let loadError = $state("");
   let error = $state("");
   let list = $state<HTMLElement>();
+  let search = $state<HTMLElement>();
+  const searchPick = new SearchPick();
   let generation = 0;
 
   const visible = $derived.by(() => {
@@ -86,6 +89,7 @@
   async function read(): Promise<void> {
     const current = ++generation;
     rows = [];
+    searchPick.reset();
     query = chosen = loadError = error = "";
     loading = true;
     try {
@@ -104,8 +108,32 @@
     error = "";
   }
 
+  const firstRow = (): number => visible.findIndex((row) => !row.reason);
+
+  function focusRow(index: number): void {
+    list?.querySelectorAll<HTMLElement>('[role="option"]')[index]?.focus();
+  }
+
+  function onSearchKeydown(event: KeyboardEvent): void {
+    searchPick.onkeydown(event, {
+      enter: () => focusRow(firstRow()),
+      pick: () => {
+        const row = visible[firstRow()];
+        if (row) choose(row);
+        return row !== undefined;
+      },
+      submit: () => void submit(),
+    });
+  }
+
   function onKeydown(event: KeyboardEvent, index: number): void {
     const row = visible[index];
+    // Enter ở dòng đã chọn là nút chính.
+    if (row && event.key === "Enter" && target?.id === row.id) {
+      event.preventDefault();
+      if (!event.repeat) void submit();
+      return;
+    }
     if (row && (event.key === "Enter" || event.key === " ")) {
       event.preventDefault();
       choose(row);
@@ -114,7 +142,7 @@
     const next = nextIndex(event.key, index, visible.length, "vertical");
     if (next === null) return;
     event.preventDefault();
-    list?.querySelectorAll<HTMLElement>('[role="option"]')[next]?.focus();
+    focusRow(next);
   }
 
   async function submit(): Promise<void> {
@@ -126,6 +154,10 @@
     sending = false;
     if (typeof outcome === "string") {
       error = outcome;
+      await tick();
+      // Gửi bằng Enter ở ô tìm: ô bị khóa lúc gửi nên đã mất focus.
+      if (globalThis.document.activeElement === globalThis.document.body)
+        search?.querySelector("input")?.focus();
       return;
     }
     open = false;
@@ -136,10 +168,17 @@
 
 <Dialog bind:open {title} size="medium" busy={sending}>
   <div class="body">
-    <p class="crumb">{crumb}</p>
+    <p class="crumb" title={crumb}>{crumb}</p>
     <p>{hint}</p>
     {#if note}<p>{note}</p>{/if}
-    <TextField label={labels.search} bind:value={query} disabled={sending} />
+    <div role="presentation" bind:this={search} onkeydown={onSearchKeydown}>
+      <TextField
+        label={labels.search}
+        bind:value={query}
+        disabled={sending}
+        oninput={() => searchPick.reset()}
+      />
+    </div>
     {#if loading}
       <p role="status">{labels.loading}</p>
     {:else if loadError}
@@ -198,7 +237,11 @@
     overflow-wrap: anywhere;
   }
 
+  /* Tên dài (ý không tên lấy cả đoạn đầu) vẫn chỉ một dòng; đủ chữ ở chú giải. */
   .crumb {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     color: var(--color-text-muted);
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);

@@ -1349,6 +1349,16 @@
           null,
         chaptersError: (key !== null && chapterErrors.get(key)) || null,
         volumes: (key !== null && volumes.get(key)) || [],
+        openingLine:
+          place?.kind === "draft" && !place.title
+            ? panes
+                .get(
+                  frames.find(
+                    (frame) => docKey(targetOf(frame)) === docKey(doc),
+                  )?.id ?? "",
+                )
+                ?.openingLine()
+            : undefined,
       };
     },
     retryHome(doc) {
@@ -1601,6 +1611,8 @@
   }
   let quickIdea = $state<{ show(): Promise<void> }>();
   let canQuickIdea = $state(false);
+  // Kho chỉ đọc: lệnh còn trong ⋯ nhưng mờ, kèm lý do (phiếu P-F45, hàng 20).
+  let quickIdeaLocked = $state(false);
 
   // ---------- đầu trang ----------
 
@@ -1749,14 +1761,16 @@
       : []),
   ]);
   const sharedMenuItems = $derived<MenuItem[]>([
-    // Tính năng tắt, kho chỉ đọc hay không khung nào sửa được thì không có lệnh này (phiếu P-E29).
-    ...(canQuickIdea
+    // Tính năng tắt hay không khung nào sửa được thì không có lệnh này (phiếu P-E29).
+    ...(canQuickIdea || quickIdeaLocked
       ? [
           {
             id: "quick_idea",
             label: t("idea_capture.quick.title"),
             separatorBefore: true,
             shortcut: t("idea_capture.quick.shortcut"),
+            disabled: quickIdeaLocked,
+            detail: quickIdeaLocked ? t("loi.vault.read_only") : undefined,
           },
         ]
       : []),
@@ -1765,7 +1779,7 @@
           {
             id: "focus_mode",
             label: t("studio.menu.focus"),
-            separatorBefore: !canQuickIdea,
+            separatorBefore: !canQuickIdea && !quickIdeaLocked,
             shortcut: DEFAULT_BINDINGS.focus_mode,
           },
         ]
@@ -2835,7 +2849,14 @@
       />{/if}
   </div>
 
-  <LiveQuickIdea bind:this={quickIdea} bind:available={canQuickIdea} />
+  <LiveQuickIdea
+    bind:this={quickIdea}
+    bind:available={canQuickIdea}
+    bind:locked={quickIdeaLocked}
+    onview={shownTools.has("idea-panel")
+      ? () => outsideFocus(() => toolRail?.show("idea-panel"))
+      : undefined}
+  />
 
   <StudioStatus
     {commands}

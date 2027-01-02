@@ -202,9 +202,9 @@ test("F38-6 resends the same request after a lost reply", async ({ page }) => {
 });
 
 // Ca 7: nút và ⋯ cùng mờ, ⋯ nói lý do.
-async function expectDimmed(page, reason) {
+async function expectDimmed(page, reason, shown = detail(page)) {
   await expect(button(detail(page), WRITE)).toBeDisabled();
-  await expect(detail(page)).toContainText(reason);
+  await expect(shown).toContainText(reason);
   await more(page).click();
   await expect(entry(page, WRITE)).toHaveAttribute("aria-disabled", "true");
   await expect(entry(page, WRITE)).toContainText(reason);
@@ -217,7 +217,9 @@ test("F38-7 dims the command and says why", async ({ page }) => {
   await expect(button(detail(page), WRITE)).toBeEnabled();
   await page.goto("/?vault=read-only#/p/ideas");
   await button(page, "Mở ý").click();
-  await expectDimmed(page, "Kho đang mở chỉ đọc.");
+  // Kho chỉ đọc báo một lần ở đầu trang, không nhắc lại trong cột (phiếu P-F45, hàng 7).
+  const top = page.locator("[data-ideas-main]");
+  await expectDimmed(page, "Kho đang mở chỉ đọc.", top);
   await page.goto("/#/p/ideas");
   if (!(await detail(page).isVisible())) await button(page, "Mở ý").click();
   await button(detail(page), "Lưu trữ").click();
