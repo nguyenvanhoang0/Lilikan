@@ -1,4 +1,4 @@
-// Hai thiết lập riêng của một Truyện (phiếu P-G69): kiểu ngoặc kép và số của Chương đầu tiên. Đọc, ghi qua
+// Ba thiết lập riêng của một Truyện (phiếu P-G69, P-U06): ngôn ngữ, kiểu ngoặc kép và số của Chương đầu tiên. Đọc, ghi qua
 // `cfg_scope_get`, `cfg_scope_set`, và báo cho màn đang mở khi vừa đổi.
 import { createSubscriber } from "svelte/reactivity";
 import {
@@ -11,8 +11,11 @@ import type { StoryId } from "../types/gen/StoryId";
 import type { JsonValue } from "../types/gen/serde_json/JsonValue";
 import type { WritingCommands } from "./commands";
 
+export const LANGUAGE_KEY = "lang.default";
 export const QUOTE_STYLE_KEY = "ed.quote_style";
 export const FIRST_CHAPTER_KEY = "lib.first_chapter_no";
+// Mặc định của danh mục; lõi cũng dùng khi giá trị rỗng.
+export const DEFAULT_LANGUAGE = "vi";
 // Cùng giới hạn với `MAX_FIRST_CHAPTER_NO` của lõi.
 export const MAX_FIRST_CHAPTER = 99_999;
 
@@ -23,6 +26,8 @@ export interface StorySetting<T> {
 }
 
 export interface StorySettings {
+  // Thẻ BCP 47 của bài mới trong Truyện.
+  readonly language: StorySetting<string>;
   readonly quoteStyle: StorySetting<QuoteStyle>;
   readonly firstChapter: StorySetting<number>;
 }
@@ -40,6 +45,9 @@ export async function readStorySettings(
     return { value, own: entry?.source.kind === "scope" ? value : null };
   }
   return {
+    language: setting(LANGUAGE_KEY, (value) =>
+      typeof value === "string" && value !== "" ? value : DEFAULT_LANGUAGE,
+    ),
     quoteStyle: setting(
       QUOTE_STYLE_KEY,
       (value) =>
@@ -70,7 +78,7 @@ export async function writeStorySetting(
   commands: Pick<WritingCommands, "cfgScopeSet">,
   op_id: OpId,
   id: StoryId,
-  key: typeof QUOTE_STYLE_KEY | typeof FIRST_CHAPTER_KEY,
+  key: typeof LANGUAGE_KEY | typeof QUOTE_STYLE_KEY | typeof FIRST_CHAPTER_KEY,
   value: JsonValue,
 ): Promise<void> {
   try {

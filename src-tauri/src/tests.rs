@@ -102,6 +102,7 @@ mod restore_journal;
 mod resume_archive;
 mod search;
 mod search_sources;
+mod text_language;
 mod timeline;
 mod vault_discovery;
 mod wiki;

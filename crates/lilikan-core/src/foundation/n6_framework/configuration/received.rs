@@ -3,14 +3,17 @@
 use std::collections::BTreeMap;
 
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
+use serde_json::Value;
 
 use super::{
     ScopeTarget,
     catalog::{Catalog, FeatureTier, catalog},
+    language::chosen_interface_language,
     module::ModulePreference,
     scope::{
         RulePreference, ScopeSource, Selections, decode, library_id, scope_path, selections_at, set,
     },
+    setting::LANG_DEFAULT,
 };
 use crate::common::{
     UtcMs,
@@ -152,6 +155,7 @@ impl StoryDefaults {
         let path = scope_path(tx, library)?;
         let selected = selections_at(tx, catalog, &path, library, None)?;
         let mut values = BTreeMap::new();
+        let interface = chosen_interface_language(tx)?;
         let mut save = |key: String,
                         value: Result<String, serde_json::Error>|
          -> Result<(), AppError> {
@@ -161,7 +165,12 @@ impl StoryDefaults {
             Ok(())
         };
         for (key, entry) in selected.settings {
-            save(key, Ok(entry.value.to_string()))?;
+            // Truyện mới viết bằng ngôn ngữ của giao diện; chưa chọn thì như Thư viện (P-U06 ca 4).
+            let value = match interface {
+                Some(language) if key == LANG_DEFAULT => Value::from(language.tag()),
+                _ => entry.value,
+            };
+            save(key, Ok(value.to_string()))?;
         }
         for (key, entry) in selected.module_choices {
             save(key, serde_json::to_string(&entry.value.level()))?;

@@ -47,7 +47,7 @@ pub use adoption::{
     SeenDoc, adopt_idea,
 };
 pub use anchor_save::WikiAnchorSave;
-pub use catalog::{Gender, profile_gender};
+pub use catalog::{Gender, WikiTemplates, profile_gender};
 pub use package::{LegacyWikiCodec, WikiPackageCodec};
 pub use placement::{WikiVolumeLifecycle, place_profile};
 pub use read_model::{

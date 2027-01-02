@@ -7,13 +7,14 @@ use std::{
     thread,
 };
 
+use lilikan_core::common::core_text::{ShellText, TextLanguage, core_text};
 use native_windows_gui as nwg;
 use rfd::{MessageButtons, MessageDialog, MessageDialogResult, MessageLevel};
-use serde::Deserialize;
 use tauri::{AppHandle, Manager, Runtime};
 
 use super::{dress_incident, perform};
 use crate::{
+    shell_language,
     state::AppState,
     window_recovery::{
         MAIN_WINDOW, WindowRecovery,
@@ -26,39 +27,6 @@ use crate::{
 use super::ReplacementControl;
 
 const UNRESPONSIVE_PREFIX: &str = "incident-unresponsive-";
-const VI: &str = include_str!("../../../../app/src/lib/i18n/vi.json");
-
-#[derive(Deserialize)]
-struct IncidentText {
-    #[serde(rename = "incident.ui_crash_repeated.title")]
-    title: String,
-    #[serde(rename = "incident.ui_crash_repeated.body")]
-    body: String,
-    #[serde(rename = "incident.ui_crash_repeated.quit")]
-    quit: String,
-    #[serde(rename = "incident.ui_crash_repeated.retry")]
-    retry: String,
-    #[serde(rename = "incident.ui_crash_repeated.logs")]
-    logs: String,
-    #[serde(rename = "incident.ui_crash_repeated.detail")]
-    detail: String,
-    #[serde(rename = "incident.window.title")]
-    window_title: String,
-}
-
-#[derive(Deserialize)]
-struct UnresponsiveText {
-    #[serde(rename = "incident.ui_not_responding.title")]
-    title: String,
-    #[serde(rename = "incident.ui_not_responding.body")]
-    body: String,
-    #[serde(rename = "incident.ui_not_responding.wait")]
-    wait: String,
-    #[serde(rename = "incident.ui_not_responding.reload")]
-    reload: String,
-    #[serde(rename = "incident.window.title")]
-    window_title: String,
-}
 
 type IncidentChoice = Box<dyn FnOnce(bool)>;
 
@@ -90,12 +58,15 @@ pub(in crate::window_recovery) fn show_unresponsive<R: Runtime>(
     before_show: impl Fn(&mut dyn FnMut()) + Send + 'static,
     on_choice: impl Fn(bool) + Clone + Send + Sync + 'static,
 ) {
-    let Ok(text) = serde_json::from_str::<UnresponsiveText>(VI) else {
+    let Ok(text) = core_text() else {
         on_choice(false);
         return;
     };
+    let text = &text.shell;
     let app = app.clone();
     thread::spawn(move || {
+        // Đọc thiết lập ngoài luồng UI: lúc app đang kẹt thì kho cũng có thể trả lời chậm.
+        let language = shell_language(&app);
         let notify = on_choice.clone();
         let label = format!("{UNRESPONSIVE_PREFIX}{id}");
         let (query, background) = dress_incident(&app, "incident=unresponsive");
@@ -103,7 +74,7 @@ pub(in crate::window_recovery) fn show_unresponsive<R: Runtime>(
             &app,
             &label,
             &query,
-            &text.window_title,
+            text.incident_window.get(language),
             background,
             move |app, label, choice| {
                 if choice != Choice::Logs
@@ -139,7 +110,7 @@ pub(in crate::window_recovery) fn show_unresponsive<R: Runtime>(
                     return;
                 }
             }
-            show_native_unresponsive(&handle, id, before_show, on_choice);
+            show_native_unresponsive(&handle, id, text, language, before_show, on_choice);
         });
     });
 }
@@ -148,10 +119,12 @@ pub(in crate::window_recovery) fn show_unresponsive<R: Runtime>(
 fn show_native_unresponsive<R: Runtime>(
     app: &AppHandle<R>,
     id: u32,
+    text: &ShellText,
+    language: TextLanguage,
     before_show: impl FnOnce(&mut dyn FnMut()),
     on_choice: impl FnOnce(bool) + 'static,
 ) {
-    let Some(dialog) = prepare_unresponsive(app, id) else {
+    let Some(dialog) = prepare_unresponsive(app, id, text, language) else {
         on_choice(false);
         return;
     };
@@ -169,14 +142,18 @@ fn show_native_unresponsive<R: Runtime>(
     before_show(&mut show);
 }
 
-fn prepare_unresponsive<R: Runtime>(app: &AppHandle<R>, id: u32) -> Option<Rc<UnresponsiveDialog>> {
+fn prepare_unresponsive<R: Runtime>(
+    app: &AppHandle<R>,
+    id: u32,
+    text: &ShellText,
+    language: TextLanguage,
+) -> Option<Rc<UnresponsiveDialog>> {
     if !NATIVE_CONTROLS.with(|ready| *ready.get_or_init(|| nwg::init().is_ok())) {
         return None;
     }
-    let text: UnresponsiveText = serde_json::from_str(VI).ok()?;
     let mut window = nwg::Window::default();
     nwg::Window::builder()
-        .title(&text.title)
+        .title(text.hang_title.get(language))
         .flags(nwg::WindowFlags::WINDOW)
         .size((520, 170))
         .center(true)
@@ -184,7 +161,7 @@ fn prepare_unresponsive<R: Runtime>(app: &AppHandle<R>, id: u32) -> Option<Rc<Un
         .ok()?;
     let mut body = nwg::Label::default();
     nwg::Label::builder()
-        .text(&text.body)
+        .text(text.hang_body.get(language))
         .position((20, 20))
         .size((464, 48))
         .parent(&window)
@@ -192,7 +169,7 @@ fn prepare_unresponsive<R: Runtime>(app: &AppHandle<R>, id: u32) -> Option<Rc<Un
         .ok()?;
     let mut reload = nwg::Button::default();
     nwg::Button::builder()
-        .text(&text.reload)
+        .text(text.hang_reload.get(language))
         .position((228, 78))
         .size((142, 32))
         .parent(&window)
@@ -200,7 +177,7 @@ fn prepare_unresponsive<R: Runtime>(app: &AppHandle<R>, id: u32) -> Option<Rc<Un
         .ok()?;
     let mut wait = nwg::Button::default();
     nwg::Button::builder()
-        .text(&text.wait)
+        .text(text.hang_wait.get(language))
         .position((382, 78))
         .size((110, 32))
         .parent(&window)
@@ -302,20 +279,22 @@ pub(super) fn show_dialog<R: Runtime>(app: &AppHandle<R>) {
         (control.incident)();
         return;
     }
-    let Ok(text) = serde_json::from_str::<IncidentText>(VI) else {
+    let Ok(text) = core_text() else {
         quit_after_crash(app);
         return;
     };
+    let text = &text.shell;
     let count = app.state::<WindowRecovery>().reloaded();
     let app = app.clone();
     thread::spawn(move || {
+        let language = shell_language(&app);
         let label = format!("incident-crash-{count}");
         let (query, background) = dress_incident(&app, &format!("incident=crash&count={count}"));
         let window = incident_window::build(
             &app,
             &label,
             &query,
-            &text.window_title,
+            text.incident_window.get(language),
             background,
             choose_after_crash,
         );
@@ -336,7 +315,7 @@ pub(super) fn show_dialog<R: Runtime>(app: &AppHandle<R>) {
                 }
                 let _ = window.destroy();
             }
-            show_native_crash(handle, text, count);
+            show_native_crash(handle, text, language, count);
         });
     });
 }
@@ -363,25 +342,39 @@ fn choose_after_crash<R: Runtime>(app: &AppHandle<R>, label: &str, choice: Choic
     }
 }
 
-fn show_native_crash<R: Runtime>(app: AppHandle<R>, text: IncidentText, count: u32) {
+fn show_native_crash<R: Runtime>(
+    app: AppHandle<R>,
+    text: &'static ShellText,
+    language: TextLanguage,
+    count: u32,
+) {
     thread::spawn(move || {
-        let body = text.body.replace("{count}", &count.to_string());
+        let [title, body, detail, quit, retry_label, logs] = [
+            &text.crash_title,
+            &text.crash_body,
+            &text.crash_detail,
+            &text.crash_quit,
+            &text.crash_retry,
+            &text.crash_logs,
+        ]
+        .map(|text| text.get(language));
+        let body = body.replace("{count}", &count.to_string());
         let retry = loop {
             let result = MessageDialog::new()
-                .set_title(&text.title)
-                .set_description(format!("{body}\n\n{}", text.detail))
+                .set_title(title)
+                .set_description(format!("{body}\n\n{detail}"))
                 .set_level(MessageLevel::Error)
                 .set_buttons(MessageButtons::YesNoCancelCustom(
-                    text.quit.clone(),
-                    text.retry.clone(),
-                    text.logs.clone(),
+                    quit.to_owned(),
+                    retry_label.to_owned(),
+                    logs.to_owned(),
                 ))
                 .show();
             match result {
-                MessageDialogResult::Custom(button) if button == text.logs => {
+                MessageDialogResult::Custom(button) if button == logs => {
                     open_logs(&app);
                 }
-                MessageDialogResult::Custom(button) if button == text.retry => break true,
+                MessageDialogResult::Custom(button) if button == retry_label => break true,
                 _ => break false,
             }
         };

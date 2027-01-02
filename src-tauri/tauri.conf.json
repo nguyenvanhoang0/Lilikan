@@ -24,8 +24,12 @@
         "compression": "zlib",
         "installerIcon": "icons/icon.ico",
         "uninstallerIcon": "icons/icon.ico",
-        "languages": ["Vietnamese"],
-        "customLanguageFiles": { "Vietnamese": "windows/Vietnamese.nsh" }
+        "languages": ["English", "Vietnamese"],
+        "displayLanguageSelector": true,
+        "customLanguageFiles": {
+          "English": "windows/English.nsh",
+          "Vietnamese": "windows/Vietnamese.nsh"
+        }
       }
     }
   }

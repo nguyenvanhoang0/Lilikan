@@ -1,0 +1,160 @@
+# Mọi chữ do lõi Rust và vỏ Windows sinh ra (P-U06): ["tiếng Việt", "tiếng Anh"]. Mã Rust không viết chữ cho tác giả.
+# Khóa là mã trong `danh_muc_ma.toml` hoặc mã của loại mẫu; cột tiếng Việt khớp danh mục và `vi.json`, có bộ thử giữ.
+# Chữ tiếng Anh theo `docs/quy-trinh/thuat-ngu-tieng-anh.md`.
+
+[relation_type]
+parent = { name = ["cha/mẹ của", "parent of"], inverse = ["con của", "child of"] }
+spouse = { name = ["vợ chồng", "married to"] }
+mentor = { name = ["sư phụ của", "master of"], inverse = ["đệ tử của", "disciple of"] }
+sworn = { name = ["kết nghĩa", "sworn siblings with"] }
+craft = { name = ["chế tác", "made"] }
+found = { name = ["sáng lập", "founded"] }
+origin = { name = ["xuất thân từ", "comes from"] }
+inside = { name = ["nằm trong", "inside"], inverse = ["bao gồm", "contains"] }
+adjacent = { name = ["giáp", "next to"] }
+route = { name = ["đường đi tới", "route to"] }
+located = { name = ["đặt tại", "located in"] }
+stay = { name = ["đang ở", "staying in"] }
+identity = { name = ["là một với", "same person as"] }
+protect = { name = ["bảo hộ", "protects"] }
+command = { name = ["chỉ huy trực tiếp", "directly commands"], inverse = ["dưới quyền", "reports to"] }
+govern = { name = ["cai quản", "governs"], inverse = ["thuộc quyền", "governed by"] }
+control = { name = ["khống chế ngầm", "secretly controls"] }
+member = { name = ["thành viên của", "member of"] }
+loyal = { name = ["trung thành với", "loyal to"] }
+own = { name = ["sở hữu", "owns"] }
+hold = { name = ["đang giữ", "holds"] }
+ally = { name = ["liên minh", "allied with"] }
+oppose = { name = ["đối đầu", "opposed to"] }
+promise = { name = ["hứa / thề với", "promised / swore to"] }
+love = { name = ["yêu", "loves"] }
+like = { name = ["thích", "likes"] }
+respect = { name = ["kính trọng", "respects"] }
+dislike = { name = ["ác cảm", "dislikes"] }
+hate = { name = ["hận", "hates"] }
+fear = { name = ["sợ", "fears"] }
+suspect = { name = ["nghi ngờ", "suspects"] }
+envy = { name = ["ganh tị", "envies"] }
+friend = { name = ["bạn của", "friend of"] }
+sibling = { name = ["anh chị em của", "sibling of"] }
+
+[relation_variant]
+# Biến thể của `parent` chỉ lưu chữ, không có mã: chữ ở cả hai cột đều được nhận ra.
+biological = ["ruột", "biological"]
+adoptive = ["nuôi", "adoptive"]
+
+[wiki_type]
+character = ["Nhân vật", "Character"]
+creature = ["Sinh vật", "Creature"]
+item = ["Vật phẩm", "Item"]
+place = ["Địa điểm", "Place"]
+organization = ["Tổ chức", "Organization"]
+term = ["Thuật ngữ", "Term"]
+system = ["Hệ thống, quy tắc", "System, rules"]
+
+[wiki_section]
+overview = ["Tổng quan", "Overview"]
+relations = ["Quan hệ", "Relationships"]
+knowledge = ["Ai biết gì", "Who knows what"]
+trail = ["Hành trình và dấu vết", "Journey and traces"]
+sources = ["Nguồn và ghi chú", "Sources and notes"]
+status = ["Tình trạng", "State"]
+abilities = ["Chỉ số và năng lực", "Stats and abilities"]
+personality = ["Tính cách và động cơ", "Personality and motives"]
+habitat = ["Tập tính và môi trường", "Behavior and habitat"]
+properties = ["Đặc tính và công dụng", "Properties and uses"]
+owners = ["Chủ sở hữu", "Owners"]
+geography = ["Vị trí và địa lý", "Location and geography"]
+governance = ["Dân cư và cai quản", "People and government"]
+structure = ["Cơ cấu và chức vụ", "Structure and positions"]
+goals_rules = ["Mục tiêu và quy tắc", "Goals and rules"]
+definition = ["Định nghĩa và cách dùng", "Definition and usage"]
+system_rules = ["Quy tắc và giới hạn", "Rules and limits"]
+ranks = ["Thang bậc", "Ranks"]
+
+[wiki_field]
+role = ["Vai trong dàn", "Role in the cast"]
+gender = ["Giới tính", "Gender"]
+birth_date = ["Ngày sinh", "Date of birth"]
+age = ["Tuổi", "Age"]
+open_question = ["Vấn đề mở", "Open question"]
+appearance = ["Ngoại hình", "Appearance"]
+health = ["Sức khỏe", "Health"]
+existence = ["Tồn tại", "Existence"]
+occupation = ["Nghề", "Occupation"]
+limits = ["Giới hạn", "Limits"]
+skills = ["Năng lực và kỹ năng", "Abilities and skills"]
+belongings = ["Đồ mang theo", "Belongings"]
+traits = ["Tính cách", "Personality"]
+voice = ["Giọng nói", "Voice"]
+desire = ["Ham muốn", "Desire"]
+fear = ["Nỗi sợ", "Fear"]
+habitat = ["Môi trường sống", "Habitat"]
+behavior = ["Tập tính", "Behavior"]
+diet = ["Thức ăn", "Diet"]
+material = ["Chất liệu và hình dạng", "Material and shape"]
+purpose = ["Công dụng", "Use"]
+usage_condition = ["Điều kiện dùng", "Conditions of use"]
+terrain = ["Địa hình và khí hậu", "Terrain and climate"]
+population = ["Dân cư", "Population"]
+goal = ["Mục tiêu", "Goal"]
+internal_rule = ["Quy tắc nội bộ", "Internal rule"]
+meaning = ["Định nghĩa", "Definition"]
+example = ["Ví dụ trong truyện", "Example in the story"]
+rule = ["Quy tắc", "Rule"]
+cost = ["Giới hạn và cái giá", "Limits and cost"]
+exception = ["Ngoại lệ", "Exception"]
+
+[gender_option]
+male = ["Nam", "Male"]
+female = ["Nữ", "Female"]
+other = ["Khác", "Other"]
+
+[scene_type]
+action = ["Hành động", "Action"]
+dialogue = ["Đối thoại", "Dialogue"]
+rest = ["Lắng, nghỉ", "Quiet, rest"]
+info = ["Thông tin", "Information"]
+flashback = ["Hồi tưởng", "Flashback"]
+transition = ["Chuyển cảnh", "Transition"]
+
+[chapter_kind]
+unnumbered = ["Không số", "Unnumbered"]
+
+[wiki]
+merged_section = ["Từ hồ sơ {title}", "From profile {title}"]
+
+[calendar]
+before_anchor = [" trước mốc", " before year 1"]
+leap_name = ["{name} nhuận", "{name} (leap)"]
+thousands_mark = [".", ","]
+
+[export]
+numbered_chapter = ["Chương {number}", "Chapter {number}"]
+untitled = ["Chưa đặt tên", "Untitled"]
+unreadable_title = ["Chương", "Chapter"]
+# Đầu tên tệp của Ngoại truyện, Chương không số và Chương ở Lưu trữ.
+side_prefix = ["NT", "SS"]
+unnumbered_prefix = ["KS", "UN"]
+archived_prefix = ["LT", "AR"]
+missing_target_name = ["(Chưa có tên đích)", "(No target name yet)"]
+
+[import]
+# Tên mốc đầu của bài nhập từ tệp.
+version_label = ["Nhập từ {name}", "Imported from {name}"]
+
+[shell]
+package_or_zip_filter = ["Gói Lilikan (.lilikan, .zip)", "Lilikan package (.lilikan, .zip)"]
+package_filter = ["Gói Lilikan (.lilikan)", "Lilikan package (.lilikan)"]
+manuscript_filter = ["Bản thảo (.docx, .md, .txt)", "Draft (.docx, .md, .txt)"]
+incident_window = ["Lilikan · Sự cố", "Lilikan · Problem"]
+crash_title = ["Giao diện Lilikan gặp lỗi lặp lại", "Lilikan keeps failing to display"]
+crash_body = ["Lilikan đã mở lại giao diện {count} lần nhưng vẫn lỗi. Phần đã lưu vẫn an toàn trong kho.", "Lilikan reopened its window {count} times and it still fails. Your saved work is safe in the vault."]
+crash_detail = ["Thường do WebView2 hỏng hoặc thiếu bộ nhớ. Thoát rồi mở lại. Nếu vẫn lỗi, hãy cài lại WebView2.", "This is usually caused by a damaged WebView2 or low memory. Quit and open Lilikan again. If it still fails, reinstall WebView2."]
+crash_logs = ["Mở thư mục báo lỗi", "Open error report folder"]
+crash_retry = ["Mở lại một lần nữa", "Reopen once more"]
+crash_quit = ["Thoát Lilikan", "Quit Lilikan"]
+hang_title = ["Lilikan đang mở nhưng không phản hồi", "Lilikan is open but not responding"]
+hang_body = ["Đợi thêm thường là đủ. Mở lại giao diện sẽ đưa bạn về lần lưu gần nhất; phần gõ sau đó không giữ được.", "Waiting a little longer is usually enough. Reopening the window takes you back to the last save; anything typed after that is lost."]
+hang_reload = ["Mở lại giao diện", "Reopen window"]
+hang_wait = ["Đợi thêm", "Keep waiting"]

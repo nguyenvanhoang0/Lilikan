@@ -20,7 +20,8 @@ use super::{
 };
 use crate::{
     common::{UtcMs, error::AppError, id::VolumeId},
-    foundation::n3_editor::DocTarget,
+    contracts::templates::template_language,
+    foundation::{n3_editor::DocTarget, n6_framework::configuration::interface_language},
 };
 
 /// Tên khác tên chính của hồ sơ.
@@ -306,12 +307,16 @@ pub(super) fn read_type_catalog(
             .and_modify(|old| old.hidden &= entry.hidden)
             .or_insert(entry);
     }
+    let language = match scope_id {
+        Some(scope) => template_language(conn, scope)?,
+        None => interface_language(conn)?,
+    };
     let mut types: Vec<_> = builtin_types()?
         .iter()
         .map(|(code, name)| {
             stored.remove(code).unwrap_or_else(|| WikiTypeEntry {
                 code: code.clone(),
-                name: name.clone(),
+                name: name.get(language).to_owned(),
                 builtin: true,
                 hidden: false,
             })

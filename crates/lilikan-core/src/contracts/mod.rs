@@ -21,6 +21,8 @@ pub mod prop;
 pub mod rel;
 /// Điểm nối nhận báo khi cảnh đổi chỗ trong mạch kể.
 pub mod scene_change;
+/// Mẫu có sẵn đã gieo vào phạm vi và điểm nối đổi chữ của mẫu.
+pub mod templates;
 /// Điểm nối nhận báo khi chữ cùng neo sang Doc khác.
 pub mod text_move;
 /// Hợp đồng đọc Timeline.

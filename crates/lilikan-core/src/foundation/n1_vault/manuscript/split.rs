@@ -119,7 +119,8 @@ pub(super) fn split_with_limits(
 }
 
 /// Mỗi tệp một Chương, xếp theo số ở tên tệp rồi tới tên. Dấu của tệp Lilikan xuất
-/// (P-G29): `NT-` là ngoại truyện, xếp sau; `KS-`, `LT-` xếp cuối và bỏ chọn sẵn.
+/// (P-G29): `NT-` là ngoại truyện, xếp sau; `KS-`, `LT-` xếp cuối và bỏ chọn sẵn. Truyện tiếng Anh
+/// mang `SS-`, `UN-`, `AR-` (P-U06).
 pub fn split_files(files: &[Manuscript]) -> Result<Split, AppError> {
     split_files_by(files, SplitBy::Whole)
 }

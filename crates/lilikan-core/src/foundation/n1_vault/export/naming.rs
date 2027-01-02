@@ -6,14 +6,16 @@ use std::{
 };
 
 use rusqlite::{Connection, params};
+use uuid::Uuid;
 
 use super::files::file_name;
 use crate::{
     common::{
+        core_text::{ExportText, Text, TextLanguage, core_text},
         error::AppError,
         id::{ChapterId, ContextId},
     },
-    foundation::n2_library::read_chapters,
+    foundation::{n2_library::read_chapters, n6_framework::configuration::scope_text_language},
 };
 
 /// Chỗ đứng của Chương trong Truyện, quyết định tiền tố tên tệp.
@@ -30,6 +32,9 @@ enum Place {
 pub(super) struct ChapterLabel {
     title: String,
     place: Place,
+    /// Ngôn ngữ của bài chính; Chương chưa có bài thì theo Truyện.
+    language: TextLanguage,
+    words: &'static ExportText,
 }
 
 impl ChapterLabel {
@@ -39,9 +44,11 @@ impl ChapterLabel {
             return self.title.clone();
         }
         match &self.place {
-            Place::Main(number) => format!("Chương {number}"),
+            Place::Main(number) => self
+                .word(&self.words.numbered_chapter)
+                .replace("{number}", &number.to_string()),
             Place::Side(number, kind) => format!("{kind} {number}"),
-            Place::Unnumbered | Place::Archived => "Chưa đặt tên".to_owned(),
+            Place::Unnumbered | Place::Archived => self.word(&self.words.untitled).to_owned(),
         }
     }
 
@@ -52,10 +59,16 @@ impl ChapterLabel {
     fn prefix(&self) -> String {
         match &self.place {
             Place::Main(number) => format!("{number:03}-"),
-            Place::Side(number, _) => format!("NT-{number:03}-"),
-            Place::Unnumbered => "KS-".to_owned(),
-            Place::Archived => "LT-".to_owned(),
+            Place::Side(number, _) => {
+                format!("{}-{number:03}-", self.word(&self.words.side_prefix))
+            }
+            Place::Unnumbered => format!("{}-", self.word(&self.words.unnumbered_prefix)),
+            Place::Archived => format!("{}-", self.word(&self.words.archived_prefix)),
         }
+    }
+
+    fn word(&self, text: &'static Text) -> &'static str {
+        text.get(self.language)
     }
 }
 
@@ -68,15 +81,22 @@ pub(in crate::foundation::n1_vault) enum ExportGroup {
     Archived,
 }
 
-/// Đọc lại dấu do [`ChapterLabel::prefix`] ghi: nhóm và phần tên sau dấu. Tệp khác thì `None`.
+/// Đọc lại dấu do [`ChapterLabel::prefix`] ghi ở cả hai ngôn ngữ: nhóm và phần tên sau dấu. Tệp khác thì `None`.
 pub(in crate::foundation::n1_vault) fn read_prefix(stem: &str) -> Option<(ExportGroup, &str)> {
-    if let Some(name) = stem.strip_prefix("KS-") {
+    // Bảng chữ nhúng trong app; bảng hỏng thì lượt xuất đã báo lỗi.
+    let words = &core_text().ok()?.export;
+    let after = |mark: &Text| {
+        [TextLanguage::Vietnamese, TextLanguage::English]
+            .into_iter()
+            .find_map(|language| stem.strip_prefix(mark.get(language))?.strip_prefix('-'))
+    };
+    if let Some(name) = after(&words.unnumbered_prefix) {
         return Some((ExportGroup::Unnumbered, name));
     }
-    if let Some(name) = stem.strip_prefix("LT-") {
+    if let Some(name) = after(&words.archived_prefix) {
         return Some((ExportGroup::Archived, name));
     }
-    let (group, numbered) = match stem.strip_prefix("NT-") {
+    let (group, numbered) = match after(&words.side_prefix) {
         Some(rest) => (ExportGroup::Side, rest),
         None => (ExportGroup::Main, stem),
     };
@@ -95,8 +115,20 @@ pub(super) fn chapter_labels(
         .into_iter()
         .map(|chapter| (chapter.chapter_id, chapter.chapter_no))
         .collect();
+    let words = &core_text()?.export;
+    let story: [u8; 16] = conn.query_row(
+        "SELECT scope_id FROM contexts WHERE context_id = ?1",
+        [context_id.to_bytes()],
+        |row| row.get(0),
+    )?;
+    let story_language = scope_text_language(conn, Uuid::from_bytes(story))?;
+    // Bài chính chọn như lượt xuất: `main` đứng đầu theo vị trí rồi ID.
     let mut stmt = conn.prepare(
-        "SELECT c.chapter_id, c.title, k.name, k.numbering = 'own_seq'
+        "SELECT c.chapter_id, c.title, k.name, k.numbering = 'own_seq',
+                (SELECT d.language_tag FROM chapter_docs link JOIN docs d ON d.doc_id = link.doc_id
+                 WHERE link.context_id = p.context_id AND link.chapter_id = c.chapter_id
+                   AND link.role_code = 'main'
+                 ORDER BY link.position, link.doc_id LIMIT 1)
          FROM chapter_placements p
          JOIN chapters c ON c.chapter_id = p.chapter_id
          JOIN chapter_kinds k ON k.story_id = c.story_id AND k.kind_id = c.kind_id
@@ -113,7 +145,14 @@ pub(super) fn chapter_labels(
             None => Place::Archived,
         };
         let title = row.get(1)?;
-        Ok((id, ChapterLabel { title, place }))
+        let language: Option<String> = row.get(4)?;
+        let label = ChapterLabel {
+            title,
+            place,
+            language: language.map_or(story_language, |tag| TextLanguage::of_tag(&tag)),
+            words,
+        };
+        Ok((id, label))
     })?
     .collect::<Result<_, _>>()
     .map_err(Into::into)
@@ -141,11 +180,13 @@ fn unique_name(
     copies: &mut HashMap<String, usize>,
 ) -> Result<String, AppError> {
     let (prefix, heading) = (label.prefix(), label.heading());
-    let mut name = file_name(directory, &prefix, &heading, "")?;
+    let unreadable = label.word(&label.words.unreadable_title);
+    let mut name = file_name(directory, &prefix, &heading, "", unreadable)?;
     let copy = copies.entry(folded(&name)).or_insert(1);
     while !used.insert(folded(&name)) {
         *copy += 1;
-        name = file_name(directory, &prefix, &heading, &format!(" ({copy})"))?;
+        let suffix = format!(" ({copy})");
+        name = file_name(directory, &prefix, &heading, &suffix, unreadable)?;
     }
     Ok(name)
 }
@@ -159,7 +200,7 @@ pub(super) fn folded(name: &str) -> String {
 mod tests {
     use super::*;
 
-    // Nghiệm thu P-G35, ca 7d: dấu do lượt xuất đặt thì đọc lại đủ bốn loại.
+    // Nghiệm thu P-G35, ca 7d: dấu do lượt xuất đặt thì đọc lại đủ bốn loại, ở cả hai ngôn ngữ (P-U06, ca 6).
     #[test]
     fn reads_back_every_prefix_it_writes() {
         let cases = [
@@ -170,7 +211,13 @@ mod tests {
             (Place::Archived, ExportGroup::Archived),
         ];
         for (place, group) in cases {
-            for title in ["Bến sớm", "3-4 giờ sáng", "NT-001-Hội"] {
+            for (title, language) in [
+                ("Bến sớm", TextLanguage::Vietnamese),
+                ("3-4 giờ sáng", TextLanguage::Vietnamese),
+                ("NT-001-Hội", TextLanguage::Vietnamese),
+                ("Early ferry", TextLanguage::English),
+                ("SS-001-Fair", TextLanguage::English),
+            ] {
                 let label = ChapterLabel {
                     title: title.into(),
                     place: match &place {
@@ -179,6 +226,8 @@ mod tests {
                         Place::Unnumbered => Place::Unnumbered,
                         Place::Archived => Place::Archived,
                     },
+                    language,
+                    words: &core_text().unwrap().export,
                 };
                 let directory = Path::new("out");
                 let (mut used, mut copies) = (HashSet::new(), HashMap::new());
@@ -187,7 +236,14 @@ mod tests {
                 assert_eq!(read_prefix(stem), Some((group, title)), "{name}");
             }
         }
-        for stem in ["12-Bến", "NT-Hội", "NT-12-Hội", "001 Bến", "Bến sớm"] {
+        for stem in [
+            "12-Bến",
+            "NT-Hội",
+            "NT-12-Hội",
+            "SS-Fair",
+            "001 Bến",
+            "Bến sớm",
+        ] {
             assert_eq!(read_prefix(stem), None, "{stem}");
         }
     }

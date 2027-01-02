@@ -114,5 +114,26 @@
     "value": null,
     "result": [1, "received"]
   },
-  { "do": "numbers", "story": "a", "result": [1, 2, 3], "first": 1 }
+  { "do": "numbers", "story": "a", "result": [1, 2, 3], "first": 1 },
+  {
+    "do": "set",
+    "story": "a",
+    "key": "lang.default",
+    "value": "en",
+    "result": ["en", "scope"]
+  },
+  {
+    "do": "set",
+    "story": "a",
+    "key": "lang.default",
+    "value": null,
+    "result": ["vi", "received"]
+  },
+  {
+    "do": "set",
+    "story": "a",
+    "key": "lang.default",
+    "value": "",
+    "error": ["input.invalid", "value"]
+  }
 ]

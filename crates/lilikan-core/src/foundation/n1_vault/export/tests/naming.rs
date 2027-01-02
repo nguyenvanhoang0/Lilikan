@@ -414,3 +414,76 @@ fn g29_09_lost_destination_keeps_its_reason() {
     assert_eq!(rejected.code, "input.invalid");
     assert_eq!(rejected.fields.unwrap()[0].reason_key, "path_rejected");
 }
+
+// Nghiệm thu P-U06 ca 6: số, đầu tên tệp và dòng đầu theo ngôn ngữ của từng bài, kể cả khi Truyện tiếng Việt.
+#[test]
+fn u06_06_added_words_follow_the_language_of_the_chapter() {
+    let fixture = StoryFixture::new();
+    let first = &fixture.first;
+    let speak = |doc: crate::common::id::DocId| {
+        fixture.sql(
+            "UPDATE docs SET language_tag = ?2 WHERE doc_id = ?1",
+            ChapterId(doc.0),
+            "en-US",
+        );
+    };
+    for chapter in [first, &fixture.second, &fixture.third] {
+        fixture.rename(chapter.chapter_id, "");
+    }
+    speak(fixture.second.doc_id);
+    fixture.export(ExportScope::Story, false, false);
+    assert_eq!(
+        fixture.names(),
+        ["001-Chương 1.md", "002-Chapter 2.md", "003-Chương 3.md"]
+    );
+    let file = fixture.body("002-Chapter 2.md");
+    assert!(file.starts_with("# Chapter 2\n"), "{file}");
+    let revision = main_revision(&fixture, &fixture.second);
+    assert_eq!(copied(&fixture, &fixture.second, revision), file);
+
+    // Ngoại truyện, Chương không số, Chương ở Lưu trữ và tên toàn ký tự Windows cấm.
+    for chapter in [first, &fixture.third] {
+        speak(chapter.doc_id);
+    }
+    fixture.set_kind(first.chapter_id, "Side story", "own_seq");
+    fixture.set_kind(fixture.second.chapter_id, "Appendix", "none");
+    fixture.rename(first.chapter_id, "???");
+    fixture.archive(fixture.third.chapter_id.0, &[fixture.third.doc_id.0]);
+    fixture.export(ExportScope::Story, true, false);
+    let names = fixture.names();
+    for name in ["SS-001-Chapter.md", "UN-Untitled.md", "AR-Untitled.md"] {
+        assert!(names.iter().any(|known| known == name), "{name}: {names:?}");
+    }
+}
+
+// Nghiệm thu P-U06 ca 6: tên gợi ý của gói theo ngôn ngữ của Truyện.
+#[test]
+fn u06_06_package_name_follows_the_language_of_the_story() {
+    let fixture = StoryFixture::new();
+    fixture
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute("UPDATE stories SET title = ''", [])?;
+            Ok(())
+        })
+        .unwrap();
+    let name = || {
+        fixture
+            .vault
+            .package_file_name(fixture.story_id, 0)
+            .unwrap()
+    };
+    assert_eq!(name(), "Chưa đặt tên · 1970-01-01.lilikan");
+    fixture
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "INSERT INTO scope_settings (target_id, target_kind, setting_key, value, updated_utc_ms)
+                 VALUES (?1, 'story', 'lang.default', '\"en\"', 1)",
+                [fixture.story_id.to_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(name(), "Untitled · 1970-01-01.lilikan");
+}

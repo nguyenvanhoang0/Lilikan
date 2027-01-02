@@ -11,7 +11,7 @@ use crate::{
     },
     foundation::{
         n1_vault::object_registry::{has_chapter_notes, has_other_story_objects, read_object},
-        n3_editor::is_empty_doc,
+        n3_editor::{is_empty_body_doc, is_empty_doc},
         n6_framework::configuration::has_story_overrides,
     },
 };
@@ -48,6 +48,31 @@ pub(super) fn empty_story(conn: &Connection) -> Result<Option<StoryId>, AppError
         }
     }
     Ok(None)
+}
+
+/// Kho chưa có chữ nào của tác giả: chỉ có Truyện, Quyển, Chương chưa đặt tên và bài trống. Mục ở Lưu trữ hay đã
+/// xóa cũng là từng có chữ.
+pub(in crate::foundation) fn is_unwritten(conn: &Connection) -> Result<bool, AppError> {
+    let written: bool = conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM stories
+                        WHERE title <> '' OR description IS NOT NULL OR cover_asset_id IS NOT NULL)
+             OR EXISTS (SELECT 1 FROM volumes WHERE title <> '' OR cover_asset_id IS NOT NULL)
+             OR EXISTS (SELECT 1 FROM chapters WHERE title <> '')
+             OR EXISTS (SELECT 1 FROM objects WHERE kind NOT IN
+                        ('library', 'story', 'context', 'volume', 'chapter', 'doc', 'doc_version'))",
+        [],
+        |row| row.get(0),
+    )?;
+    if written {
+        return Ok(false);
+    }
+    let mut docs = conn.prepare("SELECT object_id FROM objects WHERE kind = 'doc'")?;
+    for doc in docs.query_map([], |row| row.get(0).map(DocId::from_bytes))? {
+        if !is_empty_body_doc(conn, doc?)? {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
 
 /// Quyển chưa đặt tên, bìa và chưa chứa gì của N2, ở mọi nhánh.

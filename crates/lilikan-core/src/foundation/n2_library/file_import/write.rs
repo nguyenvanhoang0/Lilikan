@@ -14,9 +14,11 @@ use crate::{
     common::{
         UtcMs,
         breakpoint::breakpoint,
+        core_text::{TextLanguage, by_code, core_text},
         error::AppError,
         id::{ChapterId, ContextId, OpId, StoryId, VolumeId},
     },
+    contracts::templates::template_language,
     foundation::{
         n1_vault::{
             jobs::JobBatch,
@@ -130,13 +132,19 @@ pub(super) fn write(
         if let std::collections::hash_map::Entry::Vacant(entry) = languages.entry(volume_id) {
             entry.insert(default_doc_language(tx, context_id, volume_id)?);
         }
+        let language_tag = languages.get(&volume_id).map_or("", String::as_str);
+        let label = core_text()?
+            .import
+            .version_label
+            .get(TextLanguage::of_tag(language_tag))
+            .replace("{name}", &item.source_name);
         let doc = ImportedDoc {
             context_id,
             scope_id: story_id.0,
             title: if is_draft(item.kind) { &item.title } else { "" },
-            language_tag: languages.get(&volume_id).map_or("", String::as_str),
+            language_tag,
             content: &item.content,
-            label: &item.label,
+            label: &limited(&label),
         };
         let (doc_id, revision_id) = create_imported_doc(tx, &doc, request.op_id, now)?;
         if is_draft(item.kind) {
@@ -218,7 +226,7 @@ fn new_story(
             key: key.to_owned(),
             value,
         };
-        set_scope_setting(tx, setting, now)?;
+        set_scope_setting(tx, setting, now, &[])?;
     }
     Ok((story_id, story_context(tx, story_id, None)?))
 }
@@ -267,16 +275,39 @@ fn set_unnumbered(
     story_id: StoryId,
     chapter_id: ChapterId,
 ) -> Result<(), AppError> {
+    let name = by_code(&core_text()?.chapter_kind, UNNUMBERED)?;
+    let name = name.get(template_language(tx, story_id.0)?);
     tx.execute(
         "INSERT INTO chapter_kinds (story_id, kind_id, name, counts_in_order, numbering, builtin)
-         VALUES (?1, ?2, 'Không số', 1, 'none', 1)
+         VALUES (?1, ?2, ?3, 1, 'none', 1)
          ON CONFLICT (story_id, kind_id) DO NOTHING",
-        params![story_id.to_bytes(), UNNUMBERED],
+        params![story_id.to_bytes(), UNNUMBERED, name],
     )?;
     tx.execute(
         "UPDATE chapters SET kind_id = ?2 WHERE chapter_id = ?1",
         params![chapter_id.to_bytes(), UNNUMBERED],
     )?;
+    Ok(())
+}
+
+/// Đưa tên loại Chương có sẵn sang `language`, cùng lượt đổi chữ mẫu của các mô-đun (P-U06, ca 4b).
+pub(in crate::foundation) fn translate_chapter_kinds(
+    tx: &Transaction<'_>,
+    scope_id: Uuid,
+    language: TextLanguage,
+) -> Result<(), AppError> {
+    for (kind_id, name) in &core_text()?.chapter_kind {
+        tx.execute(
+            "UPDATE chapter_kinds SET name = ?3
+             WHERE story_id = ?1 AND kind_id = ?2 AND builtin = 1 AND name = ?4",
+            params![
+                scope_id.as_bytes(),
+                kind_id,
+                name.get(language),
+                name.get(language.other())
+            ],
+        )?;
+    }
     Ok(())
 }
 

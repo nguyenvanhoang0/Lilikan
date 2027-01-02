@@ -896,6 +896,29 @@ for (const [query, theme] of [
   });
 }
 
+// Nghiệm thu P-U06 ca 5: trang Sự cố nói ngôn ngữ adapter gửi qua địa chỉ. Mã lạ hay thiếu thì tiếng Việt.
+for (const [query, lang, crash, hang] of [
+  ["&lang=en", "en", "Quit Lilikan", "Keep waiting"],
+  ["&lang=vi", "vi", "Thoát Lilikan", "Đợi thêm"],
+  ["&lang=la_mat", "vi", "Thoát Lilikan", "Đợi thêm"],
+  ["", "vi", "Thoát Lilikan", "Đợi thêm"],
+]) {
+  test(`P-U06 case 5: the incident windows speak ${lang} for "${query}"`, async ({
+    page,
+  }) => {
+    for (const [kind, primary] of [
+      ["crash", crash],
+      ["unresponsive", hang],
+    ]) {
+      await page.goto(`/?incident=${kind}&count=2&theme=dark${query}`);
+      await expect(page.getByRole("button", { name: primary })).toBeFocused();
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      const text = await page.getByRole("dialog").innerText();
+      expect(/[ạảấầậắặẹếềệịọốồộớợụứừựỳ]/i.test(text)).toBe(lang === "vi");
+    }
+  });
+}
+
 // Nền adapter tô trước khi trang tải (`BACKGROUNDS` ở `window_recovery/theme.rs`), ghi cố định vì tệp trong `app/`
 // không đọc mã Rust. Đổi `--color-bg` thì sửa cả hai nơi.
 test("P-F28 row 7: the theme backgrounds match what the adapter paints first", async ({

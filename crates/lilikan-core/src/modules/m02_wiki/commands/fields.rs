@@ -451,9 +451,9 @@ pub fn wiki_definition_list(
         .collect();
     let suggestions = suggestions
         .into_iter()
-        .map(|field| WikiFieldSuggestion {
+        .map(|(field, name)| WikiFieldSuggestion {
             code: field.code.clone(),
-            name: field.name.clone(),
+            name: name.to_owned(),
             section_code: field.section_code.clone(),
         })
         .collect();

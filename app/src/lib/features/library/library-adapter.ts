@@ -6,6 +6,7 @@ import { isAppError } from "../../bridge/gen/commands";
 import {
   FIRST_CHAPTER_KEY,
   QUOTE_STYLE_KEY,
+  LANGUAGE_KEY,
   readStorySettings,
   writeStorySetting,
   type StorySettings,
@@ -208,8 +209,9 @@ export interface LibraryAdapter {
   ): Promise<LibImageListRes>;
   // Mở hộp chọn tệp. Gửi lại cùng `op_id` dùng lại tệp đã chọn, không mở hộp lần nữa.
   importImage(opId: OpId): Promise<LibImageImportRes>;
-  // Hai thiết lập riêng của Truyện (phiếu P-G69).
+  // Ba thiết lập riêng của Truyện (phiếu P-G69, P-U06).
   readStorySettings(storyId: StoryId): Promise<StorySettings>;
+  setLanguage(opId: OpId, storyId: StoryId, value: string): Promise<void>;
   // `null` bỏ giá trị riêng, Truyện theo lại bộ đã nhận hoặc theo máy.
   setQuoteStyle(
     opId: OpId,
@@ -432,6 +434,8 @@ export function libraryAdapter(
       commands.libImageList({ story_id, offset, limit: null, name_filter }),
     importImage: (op_id) => commands.libImageImport({ op_id }),
     readStorySettings: (storyId) => readStorySettings(commands, storyId),
+    setLanguage: (opId, storyId, value) =>
+      writeStorySetting(commands, opId, storyId, LANGUAGE_KEY, value),
     setQuoteStyle: (opId, storyId, value) =>
       writeStorySetting(commands, opId, storyId, QUOTE_STYLE_KEY, value),
     setFirstChapter: (opId, storyId, value) =>

@@ -7,7 +7,10 @@ use super::{
     extent::checked_length,
     *,
 };
-use crate::contracts::calendar::v1::LabelStyle;
+use crate::{
+    common::core_text::{TextLanguage, core_text},
+    contracts::calendar::v1::LabelStyle,
+};
 use std::sync::LazyLock;
 
 /// Bốn mẫu có sẵn, đọc một lần. Tệp mẫu hỏng thì trống; `template` báo lỗi đó khi tạo lịch.
@@ -79,6 +82,8 @@ pub(super) struct LabelForm {
     style: LabelStyle,
     /// Bỏ năm ở dạng ngắn, khi nhãn còn bậc khác.
     pub omit_year: bool,
+    /// Ngôn ngữ của chữ do lõi thêm vào. Tên bậc, tên tháng là dữ liệu của lịch nên không đổi.
+    pub language: TextLanguage,
 }
 
 impl LabelForm {
@@ -96,6 +101,7 @@ impl LabelForm {
             length_min: checked_length(length_min, "length_min")?,
             style: style.unwrap_or_default(),
             omit_year: false,
+            language: TextLanguage::default(),
         })
     }
 }
@@ -124,7 +130,8 @@ impl Calendar {
             (None, None) => None,
         };
         let template = self.pattern(level, short, short && form.omit_year)?;
-        Ok((self.render(&template, self.base_unit(w)?, &parts)?, parts))
+        let text = self.render(&template, self.base_unit(w)?, &parts, form.language)?;
+        Ok((text, parts))
     }
 
     /// Mẫu nhãn dừng ở `level`; trống là mốc chính xác.
@@ -231,7 +238,13 @@ impl Calendar {
     }
 
     /// Thay từng thẻ `{…}` rồi dọn khoảng trắng. Thẻ lạ giữ nguyên chữ.
-    pub(super) fn render(&self, template: &str, x: i128, parts: &Position) -> Result<String> {
+    pub(super) fn render(
+        &self,
+        template: &str,
+        x: i128,
+        parts: &Position,
+        language: TextLanguage,
+    ) -> Result<String> {
         let mut out = String::new();
         let mut rest = template;
         while let Some(open) = rest.find('{') {
@@ -246,7 +259,7 @@ impl Calendar {
             };
             let (tag, after) = tail.split_at(end);
             let value = match tag.strip_prefix('{').and_then(|tag| tag.strip_suffix('}')) {
-                Some(tag) => self.tag(tag, x, parts)?,
+                Some(tag) => self.tag(tag, x, parts, language)?,
                 None => None,
             };
             out.push_str(value.as_deref().unwrap_or(tag));
@@ -257,7 +270,13 @@ impl Calendar {
     }
 
     /// Chữ của một thẻ, trống khi lịch không có thẻ đó.
-    fn tag(&self, tag: &str, x: i128, parts: &Position) -> Result<Option<String>> {
+    fn tag(
+        &self,
+        tag: &str,
+        x: i128,
+        parts: &Position,
+        language: TextLanguage,
+    ) -> Result<Option<String>> {
         let (name, width) = match tag.split_once(':') {
             None => (tag, 0),
             Some((name, width)) => match width.as_bytes() {
@@ -266,7 +285,7 @@ impl Calendar {
             },
         };
         if let Some(naming) = self.data.names.iter().find(|naming| naming.id == name) {
-            return self.name_at(naming, x).map(Some);
+            return self.name_at(naming, x, language).map(Some);
         }
         if let Some(id) = name.strip_suffix(".ten") {
             return Ok(self.level_word(id));
@@ -289,19 +308,22 @@ impl Calendar {
         } else {
             self.place_in_parent(id, k)?.0
         };
+        let words = &core_text()?.calendar;
         let (value, before) = match place + first {
-            year if id == YEAR_LEVEL && year <= 0 => (year_before_anchor(year), " trước mốc"),
+            year if id == YEAR_LEVEL && year <= 0 => {
+                (year_before_anchor(year), words.before_anchor.get(language))
+            }
             value => (value, ""),
         };
         let text = if grouped {
-            thousands(value)
+            thousands(value, words.thousands_mark.get(language))
         } else {
             number(value, width)
         };
         Ok(Some(text + before))
     }
 
-    fn name_at(&self, naming: &Naming, x: i128) -> Result<String> {
+    fn name_at(&self, naming: &Naming, x: i128, language: TextLanguage) -> Result<String> {
         let k = self.count_at(&naming.level, x)?;
         let (mut i, siblings) = match naming.scope.as_str() {
             "parent" => self.place_in_parent(&naming.level, k)?,
@@ -318,7 +340,9 @@ impl Calendar {
             && siblings > names.max(regular)
         {
             if i == leap + 1 {
-                return Ok(format!("{} nhuận", self.listed_name(naming, leap)));
+                let name = self.listed_name(naming, leap);
+                let words = &core_text()?.calendar;
+                return Ok(words.leap_name.get(language).replace("{name}", &name));
             }
             if i > leap + 1 {
                 i -= 1;
@@ -377,13 +401,13 @@ fn number(value: i128, width: usize) -> String {
     format!("{}{:0width$}", minus(value), value.unsigned_abs())
 }
 
-/// Số có dấu chấm nhóm nghìn.
-fn thousands(value: i128) -> String {
+/// Số có dấu `mark` nhóm nghìn.
+fn thousands(value: i128, mark: &str) -> String {
     let digits = value.unsigned_abs().to_string();
     let mut out = String::from(minus(value));
     for (i, digit) in digits.chars().enumerate() {
         if i > 0 && (digits.len() - i).is_multiple_of(3) {
-            out.push('.');
+            out.push_str(mark);
         }
         out.push(digit);
     }

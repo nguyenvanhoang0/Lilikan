@@ -21,16 +21,20 @@ use crate::{
     common::{
         breakpoint::breakpoint,
         clock::{Clock, SystemClock},
+        core_text::core_text,
         error::AppError,
         id::StoryId,
     },
-    foundation::n1_vault::{
-        import::{limits::Limits, verify_archive},
-        jobs::{JobPhase, JobStatus},
-        package::{
-            CaptureRequest, CodecRegistry, HeldSnapshot, HistoryPolicy, PackageScope, StagingIo,
+    foundation::{
+        n1_vault::{
+            import::{limits::Limits, verify_archive},
+            jobs::{JobPhase, JobStatus},
+            package::{
+                CaptureRequest, CodecRegistry, HeldSnapshot, HistoryPolicy, PackageScope, StagingIo,
+            },
+            storage::{DbFile, Vault},
         },
-        storage::{DbFile, Vault},
+        n6_framework::configuration::scope_text_language,
     },
 };
 
@@ -67,12 +71,14 @@ impl Vault {
         story_id: StoryId,
         local_utc_ms: i64,
     ) -> Result<String, AppError> {
-        let (title, day) = self.read(DbFile::Workspace, |conn| {
+        let untitled = &core_text()?.export.untitled;
+        let (title, day, language) = self.read(DbFile::Workspace, |conn| {
             require_active_story(conn, story_id)?;
+            let language = scope_text_language(conn, story_id.0)?;
             Ok(conn.query_row(
                 "SELECT title, date(?2, 'unixepoch') FROM stories WHERE story_id = ?1",
                 (story_id.to_bytes(), local_utc_ms.div_euclid(1000)),
-                |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)),
+                |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?, language)),
             )?)
         })?;
         safe_name(
@@ -80,7 +86,7 @@ impl Vault {
             "",
             &title,
             &format!(" · {day}.{EXTENSION}"),
-            "Chưa đặt tên",
+            untitled.get(language),
         )
     }
 

@@ -4,7 +4,8 @@
 use lilikan_core::{
     common::{UtcMs, error::AppError, id::ContextId},
     contracts::{
-        doc_language::DocLanguageHook, scene_change::SceneChangeHook, text_move::TextMoveHook,
+        doc_language::DocLanguageHook, scene_change::SceneChangeHook, templates::TemplateHook,
+        text_move::TextMoveHook,
     },
     foundation::{
         n1_vault::storage::{DbFile, Vault},
@@ -13,9 +14,11 @@ use lilikan_core::{
     },
     modules::{
         m01_idea::{IdeaDraftMoves, IdeaTextMove, IdeaVolumeLifecycle},
-        m02_wiki::{WikiTextMove, WikiVolumeLifecycle},
-        m03_rel::{RelationTextMove, RelationsShift},
-        m04_tl::{TimelineReadProvider, TimelineTextMove, TimelineVolumeLifecycle},
+        m02_wiki::{WikiTemplates, WikiTextMove, WikiVolumeLifecycle},
+        m03_rel::{RelationTemplates, RelationTextMove, RelationsShift},
+        m04_tl::{
+            TimelineReadProvider, TimelineTemplates, TimelineTextMove, TimelineVolumeLifecycle,
+        },
         m05_cal::{SceneTimeReviews, refresh_scene_time_reviews},
         m06_prop::{PropositionPlaces, PropositionTextMove},
         m07_facts::{FactsShift, FactsTextMove},
@@ -102,6 +105,10 @@ pub(crate) const SCENE: &[&dyn SceneChangeHook] = &[
     #[cfg(test)]
     &Probe,
 ];
+
+/// Mô-đun gieo mẫu vào Truyện, Thư viện và đổi chữ của mẫu khi phạm vi đổi ngôn ngữ.
+pub(crate) const TEMPLATES: &[&dyn TemplateHook] =
+    &[&WikiTemplates, &RelationTemplates, &TimelineTemplates];
 
 /// Mô-đun được hỏi trước khi đổi ngôn ngữ của một Doc.
 pub(crate) const DOC_LANGUAGE: &[&dyn DocLanguageHook] = &[&TranslationLinks];

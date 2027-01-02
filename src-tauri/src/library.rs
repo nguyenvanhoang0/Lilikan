@@ -29,7 +29,7 @@ use tauri::State;
 
 use crate::{
     editor::{retry_with_released_rights, with_released_rights},
-    module_hooks::{DRAFT_CHAPTER, DRAFT_MOVE, NARRATIVE, TEXT_MOVE, VOLUME, narrative},
+    module_hooks::{DRAFT_CHAPTER, DRAFT_MOVE, NARRATIVE, TEMPLATES, TEXT_MOVE, VOLUME, narrative},
     state::{AppState, utc_now_ms},
     vault::fill_wiki_defaults,
 };
@@ -48,7 +48,8 @@ pub(crate) fn lib_story_create(
     req: LibStoryCreateReq,
 ) -> Result<LibStoryCreateRes, AppError> {
     let session = state.session()?;
-    let res = n2_library::lib_story_create(&session.vault, req, utc_now_ms()?)?;
+    let res =
+        n2_library::lib_story_create_with_hooks(&session.vault, req, utc_now_ms()?, TEMPLATES)?;
     // Bù cả kho, vì phạm vi Thư viện cũng có thể còn thiếu.
     fill_wiki_defaults(&session.vault);
     Ok(res)

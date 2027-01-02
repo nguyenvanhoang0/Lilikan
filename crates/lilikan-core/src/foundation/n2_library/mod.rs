@@ -72,6 +72,7 @@ pub use chapter::*;
 pub(in crate::foundation) use draft_placement::{
     draft_sort_key, draft_volume, place_draft, require_draft_volume,
 };
+pub(super) use empty_items::is_unwritten;
 pub use images::*;
 pub(crate) use numbering::{chapter_no_sql, main_offset_sql};
 pub use progress::*;

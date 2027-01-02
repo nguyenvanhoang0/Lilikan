@@ -1,4 +1,4 @@
-// Kiểu ngoặc kép và số của Chương đầu tiên theo Truyện trong cầu mẫu (phiếu P-G69), cùng thứ tự lớp với N6: tự đặt,
+// Ngôn ngữ, kiểu ngoặc kép và số của Chương đầu tiên theo Truyện trong cầu mẫu (phiếu P-G69, P-U06), cùng thứ tự lớp với N6: tự đặt,
 // bộ đã nhận lúc tạo, máy (chỉ kiểu ngoặc), danh mục. `app/tests/fixtures/p-g69` giữ hai bên trả giống nhau.
 import { QUOTE_STYLES } from "../editor/auto-pair";
 import type { CfgScopeGetRes } from "../types/gen/CfgScopeGetRes";
@@ -7,7 +7,9 @@ import type { ScopeSource } from "../types/gen/ScopeSource";
 import type { StoryId } from "../types/gen/StoryId";
 import type { JsonValue } from "../types/gen/serde_json/JsonValue";
 import {
+  DEFAULT_LANGUAGE,
   FIRST_CHAPTER_KEY,
+  LANGUAGE_KEY,
   MAX_FIRST_CHAPTER,
   QUOTE_STYLE_KEY,
 } from "./story-settings";
@@ -26,9 +28,25 @@ export const emptyStorySettings = (): SampleStorySettings => ({
 });
 
 const CATALOG: Values = {
+  [LANGUAGE_KEY]: DEFAULT_LANGUAGE,
   [QUOTE_STYLE_KEY]: "curly",
   [FIRST_CHAPTER_KEY]: 1,
 };
+
+function accepts(key: string, value: JsonValue): boolean {
+  if (key === LANGUAGE_KEY)
+    return (
+      typeof value === "string" && /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(value)
+    );
+  if (key === QUOTE_STYLE_KEY)
+    return QUOTE_STYLES.some((style) => style === value);
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= 0 &&
+    value <= MAX_FIRST_CHAPTER
+  );
+}
 
 // Trường bị lõi từ chối, hoặc `null` khi yêu cầu hợp lệ.
 export function refusedField({
@@ -36,18 +54,11 @@ export function refusedField({
   target,
   value,
 }: CfgScopeSetReq): "key" | "target" | "value" | null {
-  // `lang.default` chưa màn nào gọi nên cầu mẫu chưa có.
   if (!Object.hasOwn(CATALOG, key)) return "key";
+  // Lõi còn nhận ngôn ngữ riêng của Quyển; chưa màn nào gọi nên cầu mẫu chưa có.
   if (target.kind !== "story") return "target";
   if (value === null) return null;
-  const valid =
-    key === QUOTE_STYLE_KEY
-      ? QUOTE_STYLES.some((style) => style === value)
-      : typeof value === "number" &&
-        Number.isInteger(value) &&
-        value >= 0 &&
-        value <= MAX_FIRST_CHAPTER;
-  return valid ? null : "value";
+  return accepts(key, value) ? null : "value";
 }
 
 export function sampleStorySettings(
@@ -88,6 +99,8 @@ export function sampleStorySettings(
     // Truyện mới, hoặc Truyện trống được mở lại, chụp lại bộ mặc định.
     receive(story: StoryId): void {
       state.received[story] = {
+        // Lõi lấy ngôn ngữ giao diện; `ui.lang` là «sys» vẫn là tiếng Việt tới khi có P-U05.
+        [LANGUAGE_KEY]: machine("ui.lang") === "en" ? "en" : DEFAULT_LANGUAGE,
         [QUOTE_STYLE_KEY]: effective(null, QUOTE_STYLE_KEY).value,
         [FIRST_CHAPTER_KEY]: 1,
       };

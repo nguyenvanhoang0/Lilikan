@@ -16,16 +16,23 @@ use lilikan_core::foundation::n6_framework::{
 use lilikan_core::{
     common::{
         UtcMs,
+        core_text::TextLanguage,
         error::AppError,
         id::{LibraryId, OpId},
     },
     foundation::{
-        n1_vault::{package::PackageCodec, storage::Vault},
+        n1_vault::{
+            package::PackageCodec,
+            storage::{DbFile, Vault},
+        },
         n2_library::library_scope_id,
         n3_editor::{DocTarget, Editor, anchor::AnchorSaveHook},
         n5_search::SearchStatus,
-        n6_framework::diagnostics::{
-            Recorder, RunOutcome, SampleReporter, SearchIndexReporter, previous_run_outcome,
+        n6_framework::{
+            configuration::interface_language,
+            diagnostics::{
+                Recorder, RunOutcome, SampleReporter, SearchIndexReporter, previous_run_outcome,
+            },
         },
     },
     modules::{m02_wiki::WikiAnchorSave, m04_tl::TimelineAnchorSave},
@@ -279,11 +286,24 @@ impl AppState {
         Ok(run())
     }
 
+    /// Ngôn ngữ của hộp Windows và cửa sổ Sự cố (P-U06): theo giao diện của kho đang mở. Chưa mở kho, đọc lỗi
+    /// hoặc phiên đang bị giữ thì theo `system`, ngôn ngữ hiển thị của Windows: lúc giao diện kẹt thì không chờ khóa.
+    pub(crate) fn shell_language(&self, system: &str) -> TextLanguage {
+        self.idle_vault()
+            .and_then(|vault| vault.read(DbFile::Workspace, interface_language).ok())
+            .unwrap_or_else(|| TextLanguage::of_tag(system))
+    }
+
+    /// Kho đang mở nếu phiên không bị giữ.
+    fn idle_vault(&self) -> Option<Vault> {
+        Some(self.session.try_lock().ok()?.as_ref()?.vault.clone())
+    }
+
     /// Mã `ui.theme` của kho đang mở, cho cửa sổ Sự cố. Rỗng khi chưa mở kho, đọc lỗi hoặc phiên đang bị giữ:
     /// lúc giao diện kẹt thì không chờ khóa (P-F28).
     #[cfg(any(test, windows))]
     pub(crate) fn chosen_theme(&self) -> Option<String> {
-        let vault = self.session.try_lock().ok()?.as_ref()?.vault.clone();
+        let vault = self.idle_vault()?;
         let setting = configuration::cfg_local_get(
             &vault,
             configuration::CfgLocalGetReq {

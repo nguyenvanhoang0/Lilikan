@@ -5,6 +5,7 @@
 ;   1. Bộ gỡ không có ô xóa dữ liệu và không xóa thư mục dữ liệu: bản thảo đang viết nằm ở đó.
 ;   2. App đang mở thì chờ tác giả tự đóng, không tắt tiến trình. Chạy im lặng thì thoát trước khi đổi tệp.
 ;   3. WebView2 ghi phiên bản 0.0.0.0 tính là chưa cài.
+;   4. Hộp chọn ngôn ngữ hiện đủ mọi ngôn ngữ; chạy /P thì không hỏi.
 Unicode true
 ManifestDPIAware true
 ; Add in `dpiAwareness` `PerMonitorV2` to manifest for Windows 10 1607+ (note this should not affect lower versions since they should be able to ignore this and pick up `dpiAware` `true` set by `ManifestDPIAware true`)
@@ -215,6 +216,8 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 !define MUI_LANGDLL_REGISTRY_ROOT "HKCU"
 !define MUI_LANGDLL_REGISTRY_KEY "${MANUPRODUCTKEY}"
 !define MUI_LANGDLL_REGISTRY_VALUENAME "Installer Language"
+; Lilikan: hiện đủ hai ngôn ngữ trên mọi bảng mã của Windows (P-U06).
+!define MUI_LANGDLL_ALLLANGUAGES
 
 ; Installer pages, must be ordered as they appear
 ; 1. Welcome Page
@@ -510,7 +513,13 @@ Function .onInit
   !insertmacro QuitUnattendedIfAppIsRunning
 
   !if "${DISPLAYLANGUAGESELECTOR}" == "true"
-    !insertmacro MUI_LANGDLL_DISPLAY
+    ; Lilikan: chế độ /P không có ai bấm, nên lấy lựa chọn của lần cài trước, chưa có thì theo Windows (P-U06).
+    ${If} $PassiveMode = 1
+      ReadRegStr $0 "${MUI_LANGDLL_REGISTRY_ROOT}" "${MUI_LANGDLL_REGISTRY_KEY}" "${MUI_LANGDLL_REGISTRY_VALUENAME}"
+      ${IfThen} $0 != "" ${|} StrCpy $LANGUAGE $0 ${|}
+    ${Else}
+      !insertmacro MUI_LANGDLL_DISPLAY
+    ${EndIf}
   !endif
 
   !insertmacro SetContext
@@ -785,11 +794,17 @@ Function un.onInit
     !insertmacro MULTIUSER_UNINIT
   !endif
 
-  !insertmacro MUI_UNGETLANGUAGE
-
   ${GetOptions} $CMDLINE "/P" $PassiveMode
   ${IfNot} ${Errors}
     StrCpy $PassiveMode 1
+  ${EndIf}
+
+  ; Lilikan: chưa lưu lựa chọn nào (cài bằng /S) thì MUI_UNGETLANGUAGE mở hộp hỏi và treo lượt gỡ /P (P-U06).
+  ${If} $PassiveMode = 1
+    ReadRegStr $0 "${MUI_LANGDLL_REGISTRY_ROOT}" "${MUI_LANGDLL_REGISTRY_KEY}" "${MUI_LANGDLL_REGISTRY_VALUENAME}"
+    ${IfThen} $0 != "" ${|} StrCpy $LANGUAGE $0 ${|}
+  ${Else}
+    !insertmacro MUI_UNGETLANGUAGE
   ${EndIf}
 
   ${GetOptions} $CMDLINE "/UPDATE" $UpdateMode

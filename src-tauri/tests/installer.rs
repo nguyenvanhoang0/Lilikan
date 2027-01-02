@@ -7,6 +7,7 @@ use serde_json::Value;
 
 const TEMPLATE: &str = include_str!("../windows/installer.nsi");
 const VIETNAMESE: &str = include_str!("../windows/Vietnamese.nsh");
+const ENGLISH: &str = include_str!("../windows/English.nsh");
 const CONFIG: &str = include_str!("../tauri.conf.json");
 
 fn code_lines(source: &str) -> Vec<String> {
@@ -159,6 +160,48 @@ fn uninstall_page_says_where_the_writing_stays() {
     assert!(sentence.contains("$LOCALAPPDATA\\${BUNDLEID}."));
     assert!(!sentence.contains("$INSTDIR"));
     assert!(sentence.contains("Bộ gỡ không đụng tới bản sao lưu."));
+}
+
+/// Nghiệm thu P-U06 ca 9: chọn được tiếng Việt hoặc tiếng Anh, chọn sẵn theo Windows, hai bản đủ cùng bộ câu.
+#[test]
+fn installer_offers_vietnamese_and_english() {
+    let config: Value = serde_json::from_str(CONFIG).unwrap();
+    let nsis = &config["bundle"]["windows"]["nsis"];
+    // NSIS lấy ngôn ngữ đứng đầu khi Windows không phải tiếng Việt hay tiếng Anh.
+    assert_eq!(
+        nsis["languages"],
+        serde_json::json!(["English", "Vietnamese"])
+    );
+    assert_eq!(nsis["displayLanguageSelector"], true);
+
+    let keys = |source: &'static str, tag: &str| -> BTreeSet<&'static str> {
+        source
+            .lines()
+            .filter(|line| line.starts_with("LangString "))
+            .map(|line| {
+                let words: Vec<_> = line.splitn(4, ' ').collect();
+                assert_eq!(words[2], tag, "{line}");
+                words[1]
+            })
+            .collect()
+    };
+    let english = keys(ENGLISH, "${LANG_ENGLISH}");
+    assert_eq!(english, keys(VIETNAMESE, "${LANG_VIETNAMESE}"));
+    assert!(ENGLISH.contains("$LOCALAPPDATA\\${BUNDLEID}."));
+
+    // Cài lại và gỡ ở chế độ /P không có ai bấm: không hỏi, và giữ ngôn ngữ của lần cài trước.
+    for (header, dialog) in [
+        ("function .oninit", "!insertmacro mui_langdll_display"),
+        ("function un.oninit", "!insertmacro mui_ungetlanguage"),
+    ] {
+        let start = block(&code_lines(TEMPLATE), header, "functionend");
+        let ask = position(&start, dialog).unwrap();
+        let passive = position(&start, "strcpy $passivemode 1").unwrap();
+        assert!(passive < ask, "{header}");
+        assert_eq!(start[ask - 1], "${else}", "{header}");
+        assert!(start[ask - 2].contains("strcpy $language"), "{header}");
+        assert_eq!(start[ask - 4], "${if} $passivemode = 1", "{header}");
+    }
 }
 
 #[test]

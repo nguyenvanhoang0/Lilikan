@@ -9,10 +9,12 @@ use uuid::Uuid;
 use super::{
     ScopeTarget,
     catalog::{Setting, SettingKind, catalog, invalid},
+    language::{INTERFACE_LANGUAGE, interface_changed},
     scope::{Effective, ScopePath, ScopeSource, decode, scope_path},
 };
 use crate::{
     common::{UtcMs, error::AppError, id::OpId},
+    contracts::templates::TemplateHook,
     foundation::n1_vault::storage::{DbFile, Vault},
 };
 
@@ -185,6 +187,17 @@ pub fn cfg_local_set(
     req: CfgLocalSetReq,
     now: UtcMs,
 ) -> Result<CfgLocalSetRes, AppError> {
+    cfg_local_set_with_hooks(vault, req, now, &[])
+}
+
+/// Như [`cfg_local_set`]. Đổi `ui.lang` khi kho chưa có chữ nào thì Thư viện đổi ngôn ngữ theo và `hooks` đổi chữ
+/// của mẫu, cùng giao dịch (P-U06).
+pub fn cfg_local_set_with_hooks(
+    vault: &Vault,
+    req: CfgLocalSetReq,
+    now: UtcMs,
+    hooks: &[&dyn TemplateHook],
+) -> Result<CfgLocalSetRes, AppError> {
     let setting = local_setting(&req.key, req.target)?;
     let reset_journal = req.key == JOURNAL_ENABLED && req.value.is_null();
     if !reset_journal && !matches_setting(setting, &req.value) {
@@ -199,7 +212,7 @@ pub fn cfg_local_set(
         }
         let scoped = req.target.filter(|target| !matches!(target, ScopeTarget::Library(_)));
         let encoded = req.value.to_string();
-        match (scoped, req.value.is_null()) {
+        let changed = match (scoped, req.value.is_null()) {
             (Some(scope), true) => tx.execute(
                 "DELETE FROM local_scope_settings WHERE setting_key = ?1 AND target_kind = ?2 AND target_id = ?3",
                 params![req.key, scope.kind(), scope.id().as_bytes()],
@@ -219,6 +232,9 @@ pub fn cfg_local_set(
                 params![req.key, encoded, now],
             )?,
         };
+        if req.key == INTERFACE_LANGUAGE && changed != 0 {
+            interface_changed(tx, req.op_id, hooks, now)?;
+        }
         Ok(CfgLocalSetRes { value: req.value })
     })
 }

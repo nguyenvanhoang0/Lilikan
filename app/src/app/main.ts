@@ -19,6 +19,7 @@ import {
 } from "../lib/bridge/sample-commands";
 import { sampleSearchCommands } from "../lib/bridge/sample-search";
 import { tauriSearchCommands } from "../lib/bridge/tauri-search";
+import { startInLocale } from "../lib/i18n/translate";
 import { requestWindowClose } from "../lib/workspace/writing-session";
 import App from "./App.svelte";
 import { listenForWindowActivation } from "./window-activation";
@@ -61,6 +62,8 @@ if (startup?.failing()) {
   const sent = THEMES.find((theme) => theme === params.get("theme"));
   if (sent) applyAppearance(sent, DEFAULT_LAYOUT_STYLE);
   applyScrollbar(initialAppearance.scrollbar);
+  // Trang này cũng không đọc được `ui.lang`, nên ngôn ngữ đi cùng đường với chủ đề (P-U06).
+  startInLocale(params.get("lang"));
   try {
     const { default: IncidentWindow } = await import("./IncidentWindow.svelte");
     mount(IncidentWindow, {

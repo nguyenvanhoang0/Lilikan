@@ -114,7 +114,7 @@ while IFS= read -r path; do
     app/tests/support/idea-search-cases.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/versions-last-day.json) rust=true; giao_dien=true ;;
     app/src/lib/editor/word-count-cases.json) rust=true; giao_dien=true ;;
-    app/src/lib/i18n/vi.json|app/src/lib/samples/workspace.json|app/src/lib/editor/content-schema.json) rust=true; giao_dien=true ;;
+    app/src/lib/i18n/vi.json|app/src/lib/i18n/en.json|app/src/lib/samples/workspace.json|app/src/lib/editor/content-schema.json) rust=true; giao_dien=true ;;
     app/tests/backup-journal.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-e57/local-settings.json) rust=true; giao_dien=true ;;
     app/tests/fixtures/p-k20/citation-list.json) rust=true; giao_dien=true ;;

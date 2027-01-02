@@ -2,6 +2,7 @@
 
 mod catalog;
 mod kit;
+mod language;
 mod local;
 mod machine;
 mod module;
@@ -21,10 +22,13 @@ use uuid::Uuid;
 use crate::common::id::{LibraryId, StoryId, VolumeId};
 
 pub use kit::{CfgKitApplyReq, CfgKitApplyRes, Kit, KitAction, cfg_kit_apply};
+pub use language::interface_language;
+pub(crate) use language::scope_text_language;
+pub(in crate::foundation) use language::translate_templates;
 pub(in crate::foundation) use local::turn_recording_off;
 pub use local::{
     CfgLocalGetReq, CfgLocalGetRes, CfgLocalSetReq, CfgLocalSetRes, LocalSettingSource,
-    cfg_local_get, cfg_local_set,
+    cfg_local_get, cfg_local_set, cfg_local_set_with_hooks,
 };
 pub use machine::{
     MachineSettings, cfg_machine_settings, cfg_machine_settings_apply, cfg_machine_settings_closed,
@@ -43,7 +47,7 @@ pub use scope::{
     CfgScopeGetReq, CfgScopeGetRes, Effective, RulePreference, ScopeSource, cfg_scope_get,
 };
 pub(in crate::foundation) use setting::set_scope_setting;
-pub use setting::{CfgScopeSetReq, CfgScopeSetRes, cfg_scope_set};
+pub use setting::{CfgScopeSetReq, CfgScopeSetRes, cfg_scope_set, cfg_scope_set_with_hooks};
 
 pub use tools::{
     AppliedKit, ChangeToolsReq, ChangeToolsRes, ReadToolsRes, ToolsAction, ToolsEdit, ToolsState,

@@ -43,8 +43,8 @@ pub(super) struct Item {
     pub title: String,
     pub kind: FileImportKind,
     pub content: PackedBlob,
-    /// Tên của mốc đầu.
-    pub label: String,
+    /// Tệp nguồn, ghi ở tên của mốc đầu.
+    pub source_name: String,
 }
 
 // Một mục sẽ ghi và các Chương của tệp gộp vào nó.
@@ -106,7 +106,7 @@ impl Batch {
                 title: group.title,
                 kind: group.kind,
                 content: ContentBlob::from_content(content)?.pack()?,
-                label: limited(&format!("Nhập từ {}", name.map_or("", String::as_str))),
+                source_name: name.cloned().unwrap_or_default(),
             });
         }
         if items.is_empty() {

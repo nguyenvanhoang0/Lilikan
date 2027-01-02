@@ -12,4 +12,9 @@ calendar_id: string,
 /**
  * 1 đến 500 mốc.
  */
-items: Array<CalConvertItem>, };
+items: Array<CalConvertItem>, 
+/**
+ * Ngôn ngữ giao diện đang hiện, thẻ BCP 47, cho phần chữ lõi thêm vào nhãn («trước mốc», «nhuận»).
+ * Thiếu thì theo `ui.lang` của máy. Tên bậc, tên tháng là dữ liệu của lịch nên giữ nguyên.
+ */
+language_tag?: string, };

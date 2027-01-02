@@ -1,13 +1,19 @@
 //! Nhãn của một phút. Giá trị chuẩn chép từ bản thử A16 (`X.render`) chạy trên cùng bốn mẫu.
 use super::*;
-use crate::modules::m05_cal::label::LabelForm;
+use crate::{common::core_text::TextLanguage, modules::m05_cal::label::LabelForm};
 
 fn label(c: &Calendar, w: f64) -> String {
     c.label(w, &LabelForm::default()).unwrap().0
 }
 fn render(c: &Calendar, template: &str, w: f64) -> String {
     let parts = from_world_min(c, w).unwrap();
-    c.render(template, c.base_unit(w).unwrap(), &parts).unwrap()
+    c.render(
+        template,
+        c.base_unit(w).unwrap(),
+        &parts,
+        TextLanguage::default(),
+    )
+    .unwrap()
 }
 
 // Nghiệm thu P-M98: tháng nhuận chỉ có ở năm dài hơn danh sách tên, can chi ngày và năm.

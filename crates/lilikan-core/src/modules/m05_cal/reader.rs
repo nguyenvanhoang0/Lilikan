@@ -1,7 +1,11 @@
 //! Bên cung cấp hợp đồng đọc `lich.v1` (phiếu P-M98).
 use super::{event_list, events::context_story, label::LabelForm, scene_times::SWITCHES, *};
-use crate::contracts::{
-    MAX_SAFE_INTEGER, calendar::v1 as contract, timeline::v1::TimelineProvider, validate_id_batch,
+use crate::{
+    contracts::{
+        MAX_SAFE_INTEGER, calendar::v1 as contract, timeline::v1::TimelineProvider,
+        validate_id_batch,
+    },
+    foundation::n6_framework::configuration::interface_language,
 };
 use std::collections::{HashMap, HashSet};
 
@@ -214,7 +218,8 @@ where
             Some("archived") => return Err(AppError::new("notfound.archived")),
             _ => return Err(AppError::new("notfound.object")),
         }
-        let form = LabelForm::new(request.min_level, request.length_min, request.style)?;
+        let mut form = LabelForm::new(request.min_level, request.length_min, request.style)?;
+        form.language = interface_language(tx)?;
         let minute = || invalid("world_min", "out_of_range");
         calendar
             .base_unit(request.world_min)

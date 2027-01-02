@@ -11,7 +11,12 @@ use super::{
     require_scope,
 };
 use crate::{
-    common::{UtcMs, error::AppError},
+    common::{
+        UtcMs,
+        core_text::{Text, TextLanguage, by_code, core_text},
+        error::AppError,
+    },
+    contracts::templates::{TemplateHook, template_language},
     foundation::n1_vault::storage::{DbFile, Vault},
 };
 
@@ -20,37 +25,32 @@ const CATALOG: &str = include_str!(concat!(
     "/../../docs/phat-trien/sqlite/danh_muc_ma.toml"
 ));
 
+/// Trường tạo sẵn ở mọi phạm vi. Tên theo mã ở `core_text.toml`.
+struct DefaultField {
+    section: &'static str,
+    code: &'static str,
+    kind: ValueKind,
+}
+
 // Danh sách v0 do M2 sở hữu. TL đã chốt role để kho 0001 đọc lại được giá trị hiện có.
-const DEFAULT_DEFINITIONS: &[(&str, NewDefinition<'_>)] = &[
-    (
-        "overview",
-        NewDefinition {
-            code: "role",
-            name: "Vai trong dàn",
-            kind: ValueKind::Text,
-            unit: None,
-            time_varying: false,
-            sort: 0,
-        },
-    ),
-    (
-        "overview",
-        NewDefinition {
-            code: "gender",
-            name: "Giới tính",
-            kind: ValueKind::Option,
-            unit: None,
-            time_varying: false,
-            sort: 1,
-        },
-    ),
+const DEFAULT_FIELDS: [DefaultField; 2] = [
+    DefaultField {
+        section: "overview",
+        code: "role",
+        kind: ValueKind::Text,
+    },
+    DefaultField {
+        section: "overview",
+        code: "gender",
+        kind: ValueKind::Option,
+    },
 ];
 
 /// Mục của trường có sẵn: trường mặc định, rồi trường tạo từ gợi ý.
 pub(super) fn builtin_section(code: &str) -> Option<&'static str> {
-    DEFAULT_DEFINITIONS
+    DEFAULT_FIELDS
         .iter()
-        .find_map(|(section, definition)| (definition.code == code).then_some(*section))
+        .find_map(|field| (field.code == code).then_some(field.section))
         .or_else(|| {
             field_suggestions()
                 .ok()?
@@ -59,10 +59,11 @@ pub(super) fn builtin_section(code: &str) -> Option<&'static str> {
         })
 }
 
-/// Trường gợi ý của danh mục. Tách khỏi `DEFAULT_DEFINITIONS` vì chỉ ghi vào kho khi tác giả chọn.
+/// Trường gợi ý của danh mục. Tách khỏi `DEFAULT_FIELDS` vì chỉ ghi vào kho khi tác giả chọn.
 pub(super) struct FieldSuggestion {
     pub code: String,
-    pub name: String,
+    /// Tên theo ngôn ngữ của Truyện.
+    pub name: &'static Text,
     pub section_code: String,
     /// Tính năng của mục, tắt thì không gợi ý.
     pub feature: Option<String>,
@@ -76,8 +77,6 @@ pub(super) fn field_suggestions() -> Result<&'static [FieldSuggestion], AppError
     struct Field {
         #[serde(rename = "muc")]
         section: String,
-        #[serde(rename = "ten")]
-        name: String,
         #[serde(rename = "nhieu_dieu", default)]
         many: bool,
     }
@@ -93,20 +92,21 @@ pub(super) fn field_suggestions() -> Result<&'static [FieldSuggestion], AppError
                 .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
             let mut fields: Vec<_> = source.wiki_field_suggestion.into_iter().collect();
             fields.sort_by_key(|(_, field)| field.span().start);
-            Ok(fields
+            let names = &core_text()?.wiki_field;
+            fields
                 .into_iter()
                 .map(|(code, field)| {
                     let field = field.into_inner();
                     let section = source.wiki_section.get(&field.section);
-                    FieldSuggestion {
+                    Ok(FieldSuggestion {
+                        name: by_code(names, &code)?,
                         code,
-                        name: field.name,
                         feature: section.and_then(|section| section.feature.clone()),
                         section_code: field.section,
                         many: field.many,
-                    }
+                    })
                 })
-                .collect())
+                .collect()
         })
         .as_ref()
         .map(Vec::as_slice)
@@ -121,8 +121,6 @@ struct CatalogSource {
 
 #[derive(Deserialize)]
 struct SectionSource {
-    #[serde(rename = "ten")]
-    name: String,
     #[serde(rename = "ap_dung")]
     applies_to: Vec<String>,
     feature: Option<String>,
@@ -144,7 +142,7 @@ struct Defaults {
 
 struct SectionSeed {
     code: String,
-    name: String,
+    name: &'static Text,
     applies_to_json: String,
     feature: Option<String>,
 }
@@ -162,13 +160,14 @@ fn parse_defaults() -> Result<Defaults, AppError> {
         .map_err(|err| AppError::new("internal.bug").with_detail(err.to_string()))?;
     let mut sections: Vec<_> = source.wiki_section.into_iter().collect();
     sections.sort_by_key(|(_, section)| section.span().start);
+    let names = &core_text()?.wiki_section;
     let sections = sections
         .into_iter()
         .map(|(code, section)| {
             let source = section.into_inner();
             Ok(SectionSeed {
+                name: by_code(names, &code)?,
                 code,
-                name: source.name,
                 applies_to_json: serde_json::to_string(&source.applies_to)
                     .map_err(|err| AppError::new("internal.bug").with_detail(err.to_string()))?,
                 feature: source.feature,
@@ -216,10 +215,7 @@ pub fn initialize_missing_scopes(vault: &Vault, now: UtcMs) -> Result<usize, App
 /// có sẵn đã đổi tên, đổi kiểu hoặc ẩn không tính là thiếu. Lựa chọn Giới tính chỉ xét khi trường
 /// còn là mặc định và còn kiểu lựa chọn. Bỏ qua Truyện đã xóa vĩnh viễn.
 fn missing_scopes(conn: &Connection, defaults: &Defaults) -> Result<Vec<Uuid>, AppError> {
-    let definition_codes: Vec<_> = DEFAULT_DEFINITIONS
-        .iter()
-        .map(|(_, definition)| definition.code)
-        .collect();
+    let definition_codes = DEFAULT_FIELDS.map(|field| field.code);
     let section_codes: Vec<_> = defaults
         .sections
         .iter()
@@ -258,12 +254,22 @@ fn insert_defaults(
     defaults: &Defaults,
     now: UtcMs,
 ) -> Result<(), AppError> {
-    for (_, definition) in DEFAULT_DEFINITIONS {
-        insert_definition(tx, scope_id, definition, true, now)?;
+    let text = core_text()?;
+    let language = template_language(tx, scope_id)?;
+    for (sort, field) in (0_i64..).zip(DEFAULT_FIELDS) {
+        let definition = NewDefinition {
+            code: field.code,
+            name: by_code(&text.wiki_field, field.code)?.get(language),
+            kind: field.kind,
+            unit: None,
+            time_varying: false,
+            sort,
+        };
+        insert_definition(tx, scope_id, &definition, true, now)?;
     }
     // Chỉ bù lựa chọn cho trường mặc định còn đúng kiểu.
-    let names = ["Nam", "Nữ", "Khác"];
-    for (sort, (name, code)) in (0_i64..).zip(names.into_iter().zip(&defaults.gender_codes)) {
+    for (sort, code) in (0_i64..).zip(&defaults.gender_codes) {
+        let name = by_code(&text.gender_option, code)?.get(language);
         tx.execute(
             "INSERT INTO wiki_attribute_options (option_id, scope_id, attribute_code, name, sort, builtin, builtin_code)
              SELECT ?1, scope_id, attribute_code, ?3, ?4, 1, ?5 FROM wiki_attribute_defs
@@ -280,7 +286,7 @@ fn insert_defaults(
         stmt.execute(params![
             scope_id.as_bytes(),
             section.code,
-            section.name,
+            section.name.get(language),
             section.applies_to_json,
             section.feature,
             sort
@@ -289,23 +295,69 @@ fn insert_defaults(
     Ok(())
 }
 
+/// Trường, lựa chọn và mục có sẵn của Wiki.
+pub struct WikiTemplates;
+
+impl TemplateHook for WikiTemplates {
+    fn translate(
+        &self,
+        tx: &Transaction<'_>,
+        scope_id: Uuid,
+        language: TextLanguage,
+    ) -> Result<(), AppError> {
+        let text = core_text()?;
+        for (table, sql) in [
+            (
+                &text.wiki_field,
+                // Tác giả đã có trường riêng trùng tên mới thì giữ tên cũ.
+                "UPDATE wiki_attribute_defs AS own SET name = ?3
+                 WHERE scope_id = ?1 AND attribute_code = ?2 AND builtin = 1 AND name = ?4
+                   AND NOT EXISTS (SELECT 1 FROM wiki_attribute_defs AS other
+                     WHERE other.scope_id = own.scope_id AND other.attribute_code <> own.attribute_code
+                       AND lower(other.name) = lower(?3))",
+            ),
+            (
+                &text.gender_option,
+                "UPDATE wiki_attribute_options SET name = ?3
+                 WHERE scope_id = ?1 AND builtin_code = ?2 AND attribute_code = 'gender' AND name = ?4",
+            ),
+            (
+                &text.wiki_section,
+                "UPDATE wiki_section_catalog SET name = ?3
+                 WHERE scope_id = ?1 AND section_code = ?2 AND builtin = 1 AND name = ?4",
+            ),
+        ] {
+            let mut stmt = tx.prepare(sql)?;
+            for (code, name) in table {
+                let (new, old) = (name.get(language), name.get(language.other()));
+                stmt.execute(params![scope_id.as_bytes(), code, new, old])?;
+            }
+        }
+        Ok(())
+    }
+}
+
 /// Mã và tên các loại có sẵn, theo thứ tự trong `[wiki_type]`.
-pub(super) fn builtin_types() -> Result<&'static [(String, String)], AppError> {
+pub(super) fn builtin_types() -> Result<&'static [(String, &'static Text)], AppError> {
     #[derive(Deserialize)]
     struct Source {
         wiki_type: BTreeMap<String, toml::Spanned<String>>,
     }
-    static TYPES: OnceLock<Result<Vec<(String, String)>, AppError>> = OnceLock::new();
+    static TYPES: OnceLock<Result<Vec<(String, &'static Text)>, AppError>> = OnceLock::new();
     TYPES
         .get_or_init(|| {
             let source: Source = toml::from_str(CATALOG)
                 .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
             let mut types: Vec<_> = source.wiki_type.into_iter().collect();
             types.sort_by_key(|(_, name)| name.span().start);
-            Ok(types
+            let names = &core_text()?.wiki_type;
+            types
                 .into_iter()
-                .map(|(code, name)| (code, name.into_inner()))
-                .collect())
+                .map(|(code, _)| {
+                    let name = by_code(names, &code)?;
+                    Ok((code, name))
+                })
+                .collect()
         })
         .as_ref()
         .map(Vec::as_slice)

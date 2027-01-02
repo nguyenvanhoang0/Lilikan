@@ -18,6 +18,7 @@ pub use preview::{
     FileImportChapter, FileImportJump, FileImportLoss, FileImportNumbers, FileImportOption,
     FileImportPreview, FileImportPreviewReq, FileImportQuoteStyle, vault_file_import_preview,
 };
+pub(in crate::foundation) use write::translate_chapter_kinds;
 
 use std::{
     path::Path,
