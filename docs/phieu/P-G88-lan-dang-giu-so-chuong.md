@@ -93,7 +93,7 @@ Lịch đăng.
 - **Với #1725** Bên gộp sau lấy `main`. #1725 bỏ phần chi tiết dưới hàng, thay bằng trang đọc: đưa `recordedLabel(record, chapter.chapter_no)` vào `lines` của mục; không cần giữ `direct`.
 - **Đã chọn** Lần đăng chưa gắn bản trước nay không có phần chi tiết; nay có ở ⋯ khi có số để nói. Ngày đăng sửa thành **sau** ngày ghi cũng nói «lúc ghi». Khác năm thì ngày ghi kèm năm.
 - **Kiểm** Trên mã cũ, 13 ca lõi đỏ; hai ca hồi quy (lần đăng cũ, Chương ở Lưu trữ) xanh sẵn. Bộ thử lõi, adapter, clippy, bộ kiểm tài liệu và `node --test` đạt; ba ca `n5_search::rebuild_faults` đỏ khi chạy bằng root, đạt bằng người dùng thường. Ba ca màn mới 10/10; bốn tệp Playwright của trang Tiến độ và trang Truyện 131/131, chưa chạy cả bộ Playwright.
-- **Lấy main 2/1** Xung đột chỉ ở mã băm của `commands.ts`, đã sinh lại; không đổi mã. Chạy lại bộ kiểm trên bản đã gộp: kết quả ở PR.
+- **Lấy main 2/1** Xung đột chỉ ở mã băm của `commands.ts`, đã sinh lại; không đổi mã của phiếu. Thêm ca chung so cầu mẫu với lõi (mục Nên sửa của vòng 1): `app/tests/fixtures/p-g88/recorded-numbers.json`. Kết quả kiểm ở PR.
 - **Nợ hình** [P-G88](../phat-trien/no-hinh/P-G88.md). Chưa chạy trên Windows.
 - **Câu hỏi cho TL**
   1. Màn so **số**, không so dãy: «Ngoại truyện 2» đổi thành Chương 2 của dãy chính thì không hiện dòng nào. Muốn so cả dãy thì `StoryChapter` phải trả thêm dãy. Có cần không?

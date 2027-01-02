@@ -91,6 +91,18 @@ pub(super) fn as_kind(f: &Fixture, kind: &str, numbering: &str, ids: &[ChapterId
         .unwrap();
 }
 
+fn archive_chapter(f: &Fixture, chapter: ChapterId) {
+    let request = ArchiveOperation {
+        op_id: OpId::new(),
+        root_object_id: chapter.0,
+        reason: None,
+        now: 30,
+    };
+    f.vault
+        .write(DbFile::Workspace, |tx| archive(tx, &request, &[]))
+        .unwrap();
+}
+
 fn set_first(f: &Fixture, value: i64) {
     let req = CfgScopeSetReq {
         op_id: OpId::new(),
@@ -435,15 +447,50 @@ fn case_8_a_resend_keeps_the_first_number() {
 fn an_archived_chapter_is_recorded_without_a_number() {
     let (f, scope, _) = setup();
     f.chapter();
-    let request = ArchiveOperation {
-        op_id: OpId::new(),
-        root_object_id: scope.chapter_id.0,
-        reason: None,
-        now: 30,
-    };
-    f.vault
-        .write(DbFile::Workspace, |tx| archive(tx, &request, &[]))
-        .unwrap();
+    archive_chapter(&f, scope.chapter_id);
     let id = record(&f, scope, None, DEC_1, DEC_1);
     assert_eq!(recorded(&f, scope, id), json!([null, null, null]));
+}
+
+// Cùng tệp mẫu với cầu mẫu (`sample-recorded-number.test.js`), để màn chạy đúng trên cầu mẫu cũng đúng trên kho thật.
+#[test]
+fn recorded_numbers_answer_like_the_sample_bridge() {
+    let file: Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../app/tests/fixtures/p-g88/recorded-numbers.json"
+    )))
+    .unwrap();
+    let keys = file["keys"].as_array().unwrap();
+    for case in file["cases"].as_array().unwrap() {
+        let name = &case["name"];
+        let (f, scope, _) = setup();
+        let mut chapters = vec![scope.chapter_id];
+        for kind in &case["kinds"].as_array().unwrap()[1..] {
+            let id = f.chapter().0;
+            match kind.as_str().unwrap() {
+                "main" => {}
+                "side" => as_kind(&f, "side", "own_seq", &[id]),
+                "note" => as_kind(&f, "note", "none", &[id]),
+                other => unreachable!("unknown kind {other}"),
+            }
+            chapters.push(id);
+        }
+        let index = usize::try_from(case["publish"].as_u64().unwrap()).unwrap();
+        let scope = f.scope(chapters[index], scope.target_id, "vi");
+        if case["archived"] == true {
+            archive_chapter(&f, scope.chapter_id);
+        }
+        let id = record(&f, scope, None, DEC_1, DEC_1);
+        let check = || {
+            let rows = records(&f.vault, f.context_id);
+            let row = rows.iter().find(|row| row["publication_id"] == json!(id));
+            let mut row = row.unwrap().as_object().unwrap().clone();
+            assert!(row["recorded_utc_ms"].is_i64(), "{name}");
+            row.retain(|key, _| keys.contains(&json!(key)));
+            assert_eq!(Value::Object(row), case["record"], "{name}");
+        };
+        check();
+        add_first(&f, chapters[0]);
+        check();
+    }
 }
