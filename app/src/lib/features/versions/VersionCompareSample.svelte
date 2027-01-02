@@ -5,7 +5,7 @@
   import type { FeatureViewProps } from "../../shell/registry";
   import { viewState } from "../../shell/view-state";
   import { buildPlaces } from "./compare";
-  import { compareContents } from "./compare.sample";
+  import { compareContents } from "../../workspace/compare.sample";
   import { setComparing } from "./return-focus";
   import { sampleVersions } from "./sample";
   import { tipContent, versionOf } from "./version-book";

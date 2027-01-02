@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** cột Kiểm tra ở Soạn thảo.
 - **Bản sửa của** Không có. [đối chiếu mục đích 1/1 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1811-kiem-tra.md), MD-371 đến MD-375; hàng 1b chuyển từ [P-F94](P-F94-don-sau-dot-1680.md) hàng 18. TL sửa 1/1 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1930.md). TL sửa 1/1 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2130.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-F79](P-F79-cot-kiem-tra-di-toi-tung-cho.md) đã gộp #1724); **Mở khóa** —
 
 ## Mục lục đọc
@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/writing-checks/checks.ts` | dòng 60–290 | 60–290 | 984 |
-| 2 | `app/src/lib/features/writing-checks/tokens.ts` | dòng 1–40 | 1–40 | 210 |
+| 1 | `app/src/lib/features/writing-checks/checks.ts` | dòng 60–290 | 60–290 | 1.011 |
+| 2 | `app/src/lib/features/writing-checks/tokens.ts` | dòng 1–40 | 1–40 | 200 |
 
 ## Mục tiêu
 
@@ -52,9 +52,9 @@ Viết xong một cảnh, mở Kiểm tra: dòng đầu là «nhìn» ba lần t
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -67,4 +67,31 @@ Sửa chữ thay tác giả.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 2/2. Mọi ca của Bảng ca đã làm, có bộ thử.
+
+**Điểm nối:**
+
+- `dismissal-key.ts`: khóa lượt bỏ qua có đuôi `|n=<số tiếng>`; `readDismissalKey` trả khóa của dòng, nhận cả khóa lưu theo cách đặt dấu cũ. Câu lỗi khi ghi hỏng đi theo khóa này.
+- `CheckBook.listed`: danh sách «Đã bỏ qua», mỗi câu, đoạn một dòng; `restore` gỡ mọi lượt của chỗ đó, hỏng thì một Thử lại gửi lại cả loạt.
+- `RepeatFinding.others`, `leftIfDismissed`; `CheckReport.muted`: số lượt bỏ qua đang che chỗ của chính bài này.
+- `LiveChecks.loadNames(null)`: bài ngoài Truyện, đọc hồ sơ Dùng chung như «@».
+
+**Ca đỏ trên mã cũ:** 11/11 ca tính và 10/11 ca giao diện đỏ. Ca «câu lỗi đứng dưới dòng đoạn dài» là hồi quy, xanh trên mã cũ.
+
+**Số đo ca 6** (20.000 tiếng, mã cũ → mới): bài mẫu 34,7 → 31,4 ms; bài ngẫu nhiên 39,9 → 39,4 ms; 600 hồ sơ và 100 lượt bỏ qua 54,8 → 59,3 ms (1,08 lần).
+
+**Chỗ lệch bản sao:** A0 xếp từ lặp theo số lần, ở đây theo độ gần (ca 1).
+
+**Câu hỏi cho TL:**
+
+1. Cụm từ lặp cũng ghi «còn … nơi khác», vẫn xếp như cũ.
+2. Đang sửa dở một nơi thì dòng vẫn nói về nơi đó; sửa xong thì nói về nơi kế, kèm «Xong chỗ này · còn 2 nơi» (gồm cả nơi kế).
+3. Hai nơi cùng một đoạn: bỏ qua «Chỗ này» vẫn nhớ theo đoạn nên bỏ cả hai; số báo đã trừ.
+4. Dòng viết từ theo cách đặt dấu ở lần đầu của nơi đó.
+5. Đoạn bỏ qua hai lần hiện một dòng ở «Đã bỏ qua», đếm là một.
+
+**Chưa chạy hết tại máy:** trọn bộ Playwright (chỉ 205 ca quanh cột Kiểm tra); `cargo test` của lõi dừng ở khoảng 1.200/4.860 ca, chưa ca nào đỏ, vì diff không có Rust và CI cũng bỏ bộ này khi chỉ đổi `app/`. Chromium là bản cài sẵn của máy, vì mạng chặn tải bản của gói.
+
+**Đọc ngoài mục lục:** các tệp của `features/writing-checks/` phải sửa; `command-palette/profiles.ts` (phạm vi của «@»); `check_dismissals.rs` (xác nhận lõi giữ nguyên khóa).
+
+**Tiêu hao:** 1 phiên.

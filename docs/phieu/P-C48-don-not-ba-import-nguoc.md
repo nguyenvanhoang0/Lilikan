@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**1 mục · khoảng 400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C48`; không mở cả tệp. Đọc đủ 1/1 mục trước khi sửa, ghi "Đã đọc 1/1" vào Bàn giao.
+**1 mục · khoảng 500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C48`; không mở cả tệp. Đọc đủ 1/1 mục trước khi sửa, ghi "Đã đọc 1/1" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `tools/check_boundaries.py` | dòng 1–84 | 1–84 | 411 |
+| 1 | `tools/check_boundaries.py` | dòng 1–84 | 1–84 | 496 |
 
 ## Mục tiêu
 

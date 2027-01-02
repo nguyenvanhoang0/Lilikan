@@ -14,8 +14,8 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A27-Muc-tieu-theo-ky.md` | dòng 1–207 | 1–207 | 3.406 |
-| 2 | `app/src/lib/features/journey/goals.ts` | dòng 1–76 | 1–76 | 366 |
-| 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 269–281 | 269–281 | 394 |
+| 2 | `app/src/lib/features/journey/goals.ts` | dòng 1–76 | 1–76 | 412 |
+| 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 269–281 | 269–281 | 398 |
 
 ## Mục tiêu
 

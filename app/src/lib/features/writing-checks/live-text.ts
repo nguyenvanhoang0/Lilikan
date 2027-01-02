@@ -136,6 +136,8 @@ export interface ActiveWalk {
   readonly at: number | null;
   // Dòng chỉ có một chỗ thì không có lượt đi.
   readonly many: boolean;
+  // Các chỗ còn tô, theo đoạn.
+  readonly ranges: readonly TextRange[];
 }
 
 const walkKey = new PluginKey<Walk | null>("writing-check");
@@ -293,6 +295,14 @@ export class CheckMarker {
       total: places.length,
       at: at === -1 ? null : at + 1,
       many: walk.started > 1,
+      ranges: places.map(({ from, to }) => {
+        const start = this.#editor.state.doc.resolve(from);
+        return {
+          paragraphId: String(start.parent.attrs.id),
+          start: start.parentOffset,
+          end: start.parentOffset + to - from,
+        };
+      }),
     };
   }
 

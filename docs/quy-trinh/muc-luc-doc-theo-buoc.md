@@ -41,7 +41,7 @@ Công cụ kiểm phần có trong repo (trạng thái phiếu, phiếu cần c�
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
+| 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 317 |
 | 2 | `AGENTS.md` | Lệnh | 41–54 | 159 |
 | 3 | `AGENTS.md` | Nhánh, commit, PR | 55–59 | 43 |
 | 4 | `docs/quy-trinh/phien-code.md` | 1. Bắt đầu | 9–41 | 1.474 |
@@ -90,7 +90,7 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
+| 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 317 |
 | 2 | `AGENTS.md` | Lệnh | 41–54 | 159 |
 | 3 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 56–75 | 793 |
 | 4 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 76–101 | 296 |
@@ -114,7 +114,7 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
+| 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 317 |
 | 2 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–28 | 801 |
 | 3 | `docs/quy-trinh/duyet-pr.md` | 2. Phạm vi | 29–34 | 54 |
 | 4 | `docs/quy-trinh/duyet-pr.md` | 3. Dữ liệu | 35–41 | 80 |
@@ -146,7 +146,7 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
+| 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 317 |
 | 2 | `AGENTS.md` | Lệnh | 41–54 | 159 |
 | 3 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 76–101 | 296 |
 | 4 | `docs/quy-trinh/phien-code.md` | 6. Sửa sau khi duyệt | 111–126 | 299 |
@@ -159,7 +159,7 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
+| 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 317 |
 | 2 | `AGENTS.md` | Lệnh | 41–54 | 159 |
 | 3 | `AGENTS.md` | Nhánh, commit, PR | 55–59 | 43 |
 | 4 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 56–75 | 793 |
@@ -186,7 +186,7 @@ Thay bước `bat-dau` cho phiếu có dấu «UI/UX (thiết kế trên canvas)
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
+| 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 317 |
 | 2 | `docs/quy-trinh/phien-code.md` | 1. Bắt đầu | 9–41 | 1.474 |
 | 3 | `docs/quy-trinh/phien-code.md` | 5. Bàn giao | 102–110 | 277 |
 
