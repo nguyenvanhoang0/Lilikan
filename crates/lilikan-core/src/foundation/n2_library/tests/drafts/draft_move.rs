@@ -515,8 +515,8 @@ fn holds_edit_rights_until_the_move_commits() {
     let (send, receive) = mpsc::channel();
     thread::scope(|scope| {
         case.editor()
-            .with_draft_move(case.source.doc_id, |_, is_editing| {
-                assert!(!is_editing);
+            .with_drafts_move(|_, editing| {
+                assert_eq!(editing, None);
                 scope.spawn(|| {
                     let result = case.editor().acquire_edit_rights(case.source, "other");
                     send.send(result.is_ok()).unwrap();

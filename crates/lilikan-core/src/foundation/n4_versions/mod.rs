@@ -274,6 +274,28 @@ pub(super) fn record_session_end(
     Ok(())
 }
 
+/// Ghim mốc theo lý do `(mã, phần)` của bên gọi, để lượt dọn lịch sử giữ lại. `reference` là ID mà lý do trỏ tới.
+pub(super) fn pin_revision(
+    tx: &Transaction<'_>,
+    revision_id: Uuid,
+    (code, part): (&str, &str),
+    reference: Uuid,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    tx.execute(
+        "INSERT INTO doc_pins (revision_id, reason_code, reason_part, reason_ref, pinned_utc_ms)
+         VALUES (?1, ?2, ?3, ?4, ?5)",
+        params![
+            revision_id.as_bytes(),
+            code,
+            part,
+            reference.as_bytes(),
+            now
+        ],
+    )?;
+    Ok(())
+}
+
 fn advance_revision(
     tx: &Transaction<'_>,
     head: &Head,

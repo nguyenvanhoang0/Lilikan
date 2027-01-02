@@ -19,7 +19,10 @@ use lilikan_core::{
         m05_cal::{SceneTimeReviews, refresh_scene_time_reviews},
         m06_prop::{PropositionPlaces, PropositionTextMove},
         m07_facts::{FactsShift, FactsTextMove},
-        m10_tr::{TranslationLinks, TranslationPlaces, TranslationTextMove, TranslationVersions},
+        m10_tr::{
+            TranslationDraftMoves, TranslationLinks, TranslationPlaces, TranslationTextMove,
+            TranslationVersions,
+        },
     },
 };
 
@@ -44,8 +47,9 @@ pub(crate) const VOLUME: &[&dyn VolumeLifecycleHook] = &[
 ];
 
 /// Mô-đun tự chuyển dữ liệu theo Bản thảo khi nó đổi chỗ giữa Thư viện và Truyện (P-G75). Mô-đun
-/// không có ở đây mà còn dữ liệu gắn với bản đó thì lượt dời bị từ chối.
-pub(crate) const DRAFT_MOVE: &[&dyn DraftMoveHook] = &[&IdeaDraftMoves];
+/// không có ở đây mà còn dữ liệu gắn với bản đó thì lượt dời bị từ chối. Lưu trữ và lấy lại Bản thảo cũng
+/// hỏi danh sách này bài nào đi cùng (P-G90).
+pub(crate) const DRAFT_MOVE: &[&dyn DraftMoveHook] = &[&IdeaDraftMoves, &TranslationDraftMoves];
 
 /// Mô-đun chuyển dữ liệu theo chữ khi một Chương được chia (P-A99). Chạy cả khi mô-đun tắt, để bật lại không
 /// mất neo.

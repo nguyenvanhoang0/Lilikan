@@ -7,6 +7,7 @@ import type { VolumeId } from "./VolumeId";
 
 /**
  * Dời các Bản thảo của Thư viện hoặc của chính Truyện tới một Quyển, hay ra ngoài Quyển. Các bước
- * chạy lần lượt, nên bản đứng sau có thể là bản vừa dời ở bước trước.
+ * chạy lần lượt, nên bản đứng sau có thể là bản vừa dời ở bước trước. Bản dịch được chọn cùng bản gốc thì
+ * đi cùng bản gốc, không tính vào trần.
  */
 export type LibDraftsMoveReq = { op_id: OpId, from_context_id: ContextId, story_id: StoryId, volume_id: VolumeId | null, moves: Array<DraftMove>, };

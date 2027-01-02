@@ -62,9 +62,9 @@ fn takes_the_link_and_marks_documents_of_the_same_language() {
     let link = set_source(&f.vault, &f.request(translated, source), 10).unwrap();
     let package = export(&linked_dir);
 
-    // Bản dịch nay thuộc Chương nên mục để chọn là Chương (P-G25). Hai bài khác ngôn ngữ: không có dấu nào.
+    // Bản dịch thuộc Chương mà là một mục riêng (P-G90 ca 7, đổi lại kỳ vọng của P-G25). Hai bài khác ngôn ngữ: không có dấu nào.
     let item = only_item(&home, &package);
-    assert_eq!((item.id, item.kept_local), (f.chapter_id.0, vec![]));
+    assert_eq!((item.id, item.kept_local), (f.en_doc.0, vec![]));
 
     // Ở nhà chưa có liên kết nên đổi được bản dịch sang tiếng Việt.
     change_language(&home, f.context_id, f.en_doc, "vi-VN");
@@ -73,7 +73,7 @@ fn takes_the_link_and_marks_documents_of_the_same_language() {
     assert_eq!(item.kept_local, ["language", "same_language"]);
 
     let take = ImportRequest {
-        decisions: [(f.chapter_id.0, ImportDecision::TakeIncoming)].into(),
+        decisions: [(f.en_doc.0, ImportDecision::TakeIncoming)].into(),
         ..Default::default()
     };
     import_with_m10(&home, &package, &take).unwrap();

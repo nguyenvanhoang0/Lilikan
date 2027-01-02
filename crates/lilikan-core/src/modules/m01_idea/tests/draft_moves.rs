@@ -1,10 +1,24 @@
 //! Nghiệm thu P-G75: phần lõi không dựng được qua lệnh (điểm ngắt, neo, dữ liệu mô-đun khác).
-use std::num::NonZeroUsize;
+use std::{
+    num::NonZeroUsize,
+    path::{Path, PathBuf},
+};
 
-use super::{m17::draft, *};
+use super::{
+    m17::draft,
+    package::{backup, capture_codecs, restore_codecs},
+    *,
+};
 use crate::{
     common::breakpoint::{is_breakpoint, with_breakpoints},
     foundation::{
+        n1_vault::{
+            import::{
+                ImportDecision, ImportRequest, stage_import_package, vault_import,
+                vault_import_preview,
+            },
+            package::PackageScope,
+        },
         n2_library::{
             DraftMove, DraftMoveHook, LibDraftMoveReq, LibDraftsMoveReq, LibDraftsMoveUndoReq,
             lib_draft_move, lib_drafts_move, lib_drafts_move_undo,
@@ -253,4 +267,157 @@ fn case_09_other_modules_still_block_and_ideas_are_not_named() {
     let error = lib_drafts_move(&d.editor, d.req(&[doc]), 200, HOOKS).unwrap_err();
     assert_eq!(error.fields.unwrap()[0].reason_key, "in_use");
     assert_eq!(d.rows(), before);
+}
+
+fn package(d: &Desk) -> (TempDir, PathBuf) {
+    d.vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "INSERT OR IGNORE INTO vault_info
+                 (singleton, vault_id, format_version, created_utc_ms, created_app_version)
+                 VALUES (1, ?1, 1, 1, 'test')",
+                [Uuid::new_v4().as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let out = TempDir::new();
+    let path = backup(&d.vault, &out.0, PackageScope::Library).unwrap();
+    (out, path)
+}
+
+/// Các ý mà lượt nhập hỏi.
+fn asked(d: &Desk, path: &Path) -> Vec<Uuid> {
+    vault_import_preview(&d.vault, path, &capture_codecs(), &restore_codecs())
+        .unwrap()
+        .items
+        .iter()
+        .filter(|item| item.kind == "idea")
+        .map(|item| item.id)
+        .collect()
+}
+
+fn take(d: &Desk, path: &Path, decisions: &[(Uuid, ImportDecision)]) {
+    let codecs = restore_codecs();
+    let staged = stage_import_package(&d.vault, path, Uuid::new_v4(), &codecs).unwrap();
+    let request = ImportRequest {
+        decisions: decisions.iter().copied().collect(),
+        ..ImportRequest::default()
+    };
+    let receipt = vault_import(&d.vault, staged, &codecs, &request)
+        .unwrap()
+        .status
+        .receipt
+        .unwrap();
+    assert_eq!(receipt["unresolved_items"], serde_json::json!([]));
+}
+
+fn rename(d: &Desk, idea: Uuid) {
+    d.vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE ideas SET title = 'Tên ở máy này' WHERE idea_id = ?1",
+                [idea.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+}
+
+/// Nơi của từng lượt dùng ở bài, và số ý Truyện đang dùng chung.
+fn uses(d: &Desk, doc: Uuid) -> (Vec<ContextId>, i64) {
+    d.vault
+        .read(DbFile::Workspace, |db| {
+            let contexts = db
+                .prepare("SELECT context_id FROM idea_uses WHERE target_id = ?1")?
+                .query_map([doc.as_bytes()], |row| {
+                    row.get(0).map(ContextId::from_bytes)
+                })?
+                .collect::<Result<_, _>>()?;
+            let shared = db.query_row("SELECT count(*) FROM scope_shared_refs", [], |row| {
+                row.get(0)
+            })?;
+            Ok((contexts, shared))
+        })
+        .unwrap()
+}
+
+// Nghiệm thu P-G90 ca 12: xuất gói, đưa nháp có mười ý vào Truyện, nhập lại gói cũ; và chiều ngược lại.
+#[test]
+fn an_older_package_does_not_pull_ideas_back() {
+    let d = Desk::new();
+    let doc = d.draft();
+    let ideas: Vec<_> = (0..10).map(|_| d.linked(doc).0).collect();
+    let (_before, in_library) = package(&d);
+    let req = d.req(&[doc]);
+    lib_drafts_move(&d.editor, req.clone(), 200, HOOKS).unwrap();
+    assert!(asked(&d, &in_library).is_empty());
+    rename(&d, ideas[0]);
+    assert_eq!(asked(&d, &in_library), [ideas[0]]);
+    take(
+        &d,
+        &in_library,
+        &[
+            (ideas[0], ImportDecision::TakeIncoming),
+            (doc, ImportDecision::KeepLocal),
+        ],
+    );
+    assert_eq!(uses(&d, doc), (vec![d.context; 10], 10));
+    assert!(asked(&d, &in_library).is_empty());
+
+    let own = create(&d.vault, d.story.0, None, "Ý của Truyện");
+    let link = attach_idea_use(&d.vault, OpId::new(), own, doc, NOW).unwrap();
+    let (_after, in_story) = package(&d);
+    detach_idea_use(&d.vault, OpId::new(), link, NOW + 1).unwrap();
+    let undo = LibDraftsMoveUndoReq {
+        op_id: OpId::new(),
+        move_op_id: req.op_id,
+    };
+    lib_drafts_move_undo(&d.editor, undo, 300, HOOKS).unwrap();
+    // Chỉ ý của Truyện vừa bị gỡ sau khi xuất gói là thật sự khác.
+    assert_eq!(asked(&d, &in_story), [own]);
+    rename(&d, ideas[1]);
+    take(
+        &d,
+        &in_story,
+        &[
+            (ideas[1], ImportDecision::TakeIncoming),
+            (own, ImportDecision::TakeIncoming),
+            (doc, ImportDecision::KeepLocal),
+        ],
+    );
+    let (contexts, _) = uses(&d, doc);
+    assert_eq!(contexts.iter().filter(|at| **at == d.shelf).count(), 10);
+    // Lượt đã gỡ của ý thuộc Truyện ở lại lịch sử của Truyện.
+    assert_eq!(contexts.iter().filter(|at| **at == d.context).count(), 1);
+}
+
+// Ca 12 kề bên: ý mới gắn ở máy kia khi nháp ở đây đã vào Truyện thì vào đúng Truyện và được dùng chung.
+#[test]
+fn a_new_idea_of_the_package_follows_the_moved_draft() {
+    let d = Desk::new();
+    let doc = d.draft();
+    let (idea, _) = d.linked(doc);
+    let (_out, path) = package(&d);
+    d.vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "DELETE FROM idea_uses WHERE idea_id = ?1",
+                [idea.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    lib_drafts_move(&d.editor, d.req(&[doc]), 200, HOOKS).unwrap();
+    assert_eq!(uses(&d, doc), (vec![], 0));
+    assert_eq!(asked(&d, &path), [idea]);
+    take(
+        &d,
+        &path,
+        &[
+            (idea, ImportDecision::TakeIncoming),
+            (doc, ImportDecision::KeepLocal),
+        ],
+    );
+    assert_eq!(uses(&d, doc), (vec![d.context], 1));
 }

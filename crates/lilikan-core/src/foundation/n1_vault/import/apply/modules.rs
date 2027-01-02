@@ -9,6 +9,7 @@ use super::{
     super::{
         ImportLoadContext, Remapped,
         records::{require_uuid, text, uuid},
+        reference_revision,
     },
     ImportDecision, ImportRun, Reconciliation,
     children::{Action, ChildResult},
@@ -235,6 +236,15 @@ impl ImportRun<'_> {
                 // Con có cha khai riêng vẫn dùng quyết định của cha.
                 if parent.is_none() {
                     note_copy(&mut context, plan, record, &mapped)?;
+                }
+                // Mốc nguồn không vào kho cùng lô lõi khi Doc của nó giữ bản máy hay chỉ nhận chữ.
+                for &(_, field) in codec.reference_revisions(record) {
+                    if let Some(revision) = uuid(record, field)
+                        && let Some(local) =
+                            reference_revision::ensure(tx, plan, self.source, revision, now)?
+                    {
+                        mapped[field] = Value::String(local.to_string());
+                    }
                 }
                 codec.validate(&mapped)?;
                 to_load.push(mapped);

@@ -19,9 +19,13 @@ kind: string,
  */
 title: string | null, 
 /**
- * Số chương đang hiển thị ở kho.
+ * Số chương đang hiển thị ở kho. Bản dịch mang số của Chương nó thuộc về.
  */
 chapter_no: number | null, 
+/**
+ * Ngôn ngữ của bản dịch, chỉ có khi mục là bản dịch của một Chương, để phân biệt với chính Chương đó.
+ */
+language_tag?: string, 
 /**
  * Mục này giống hệt, chỉ phải chọn khi một trong các mục nêu ở đây được Sao chép, vì nó
  * trỏ vào phần được chép. Lựa chọn sẵn là giữ bản máy. Trống khi chính mục này đã khác.

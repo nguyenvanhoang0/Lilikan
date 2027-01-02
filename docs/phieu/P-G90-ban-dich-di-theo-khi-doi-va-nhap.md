@@ -4,26 +4,26 @@
 - **Ảnh hưởng đến** bản dịch, dời bản thảo, nhập gói.
 - **Bản sửa của** Không có. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1030.md), mục 1, 2. Ca 12, 13 từ [kiểm định mã nguồn 1/1 11:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/1148.md). TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md). TL sửa 1/1 theo mô phỏng [#1846](https://github.com/nguyenvanhoang0/Lilikan/pull/1846). TL sửa 1/1 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2030.md).
 
-- **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N7) · **Mô phỏng** #1846 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N7) · **Mô phỏng** #1846 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-G75](P-G75-nhap-co-y-tuong-vao-truyen-duoc.md) đã gộp #1752) ([P-G28](P-G28-nhap-goi-nhan-chuong-doi-ten.md) đã gộp #1652) ([P-G25](P-G25-ban-dich-thuoc-chuong.md) đã gộp #1726); **Mở khóa** [P-F58](P-F58-noi-mo-va-tao-ban-dich.md)
 
 ## Mục lục đọc
 
-**12 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G90`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G90`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n2_library/draft_move.rs` | dòng 1–140 | 1–140 | 462 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 90–140 | 90–140 | 264 |
+| 1 | `crates/lilikan-core/src/foundation/n2_library/draft_move.rs` | dòng 1–140 | 1–140 | 537 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 90–140 | 90–140 | 270 |
 | 3 | `crates/lilikan-core/src/modules/m01_idea/draft_moves.rs` | dòng 1–120 | 1–120 | 445 |
 | 4 | `crates/lilikan-core/src/contracts/doc_references.rs` | dòng 1–80 | 1–80 | 325 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1000–1040 | 1000–1040 | 112 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1225–1290 | 1225–1290 | 256 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/metadata.rs` | dòng 1–120 | 1–120 | 539 |
-| 8 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 1–89 | 1–89 | 331 |
-| 9 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 209–280 | 209–280 | 327 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1000–1040 | 1000–1040 | 149 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1225–1290 | 1225–1290 | 240 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/metadata.rs` | dòng 1–120 | 1–120 | 580 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 1–89 | 1–89 | 351 |
+| 9 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 209–280 | 209–280 | 306 |
 | 10 | `crates/lilikan-core/src/contracts/doc_references.rs` | dòng 75–121 | 75–121 | 204 |
-| 11 | `crates/lilikan-core/src/modules/m10_tr/codec.rs` | dòng 606–665 | 606–665 | 160 |
+| 11 | `crates/lilikan-core/src/modules/m10_tr/codec.rs` | dòng 606–665 | 606–665 | 154 |
 | 12 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 321–350 | 321–350 | 105 |
 
 ## Mục tiêu
@@ -86,14 +86,14 @@ Sửa bản tiếng Việt ở máy nhà, dịch tiếng Anh ở máy xách tay,
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 1b, 4, 5b, 7, 7b, 7c, 8, 12 đỏ trước khi sửa.
-- [ ] Bộ thử của P-G75, P-G28, P-G25 đạt; đổi kỳ vọng chỉ ở ca coi bản dịch và Chương là một mục, kể tên ở Bàn giao.
+- [x] Mọi ca của Bảng ca; ca 1, 1b, 4, 5b, 7, 7b, 7c, 8, 12 đỏ trước khi sửa.
+- [x] Bộ thử của P-G75, P-G28, P-G25 đạt; đổi kỳ vọng chỉ ở ca coi bản dịch và Chương là một mục, kể tên ở Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -102,4 +102,37 @@ Bất kỳ màn nào.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Trạng thái:** đủ ba phần, đã sửa theo duyệt vòng 2, xin duyệt vòng 3. Đã đọc 12/12, mô phỏng #1846. Không có màn nào.
+
+**Lấy main 2/1:** hai lượt đầu (sau #1949, #1988) chỉ xung đột ở tệp sinh `commands.ts`. Lượt ba (tới #2010) xung đột ở mã với P-A86, P-G46, P-E42 (`n1_vault/import/`, `src-tauri/src/library.rs`). Giữ đủ cả hai bên: biên nhận có cả `leftover_items` lẫn `unsourced_translations`; bản ghi được đổi mốc nguồn rồi đổi số lần gắn neo; `vault_archive` truyền cả `hide_turns` lẫn `DRAFT_MOVE`. Không đổi hành vi của bên nào.
+
+**Sửa vòng 2:** câu ghi `doc_pins` ở `import/reference_revision.rs` chuyển sang `n4_versions::pin_revision`, gọi trong cùng giao dịch. Hành vi không đổi.
+
+**Đã có**
+
+- **Dời:** `DraftMoveHook` thêm `followers`, `leader`, `restored` (có sẵn cài đặt trống). N2 gom nhóm ở `draft_companions.rs`; M10 đăng ký `TranslationDraftMoves`. Lưu trữ, lấy lại Bản thảo cũng hỏi danh sách này (`vault_archive_with_hooks`, `vault_restore_with_hooks`).
+- **Nhập gói:** mục bản dịch có `chapter_no` của Chương và `language_tag`, để màn ghi «Chương 12 · Tiếng Anh».
+- **Mốc nguồn, cho P-F48 và P-G94:** `import/reference_revision.rs`, hàm `ensure`. Dấu «chỉ để tham chiếu» là hằng `REFERENCE_ONLY`: dòng `doc_pins` có `reason_code` `review`, `reason_part` `n1_reference`, `reason_ref` là ID mốc trong gói.
+- Biên nhận và `ImportResult` có `unsourced_translations` (`doc_id`, `title`, `language_tag`).
+
+**Cách hiểu đã chọn**
+
+- Ca 7d chưa làm: P-G94 chưa gộp, bên gộp sau nối.
+- Ca 7b: phiên bản của mốc chưa có ở kho thì mốc vào phiên bản đang viết, mang ID mới.
+- Ca 10 áp dụng khi bản gốc không có trong kho. Tác giả bỏ qua mục bản gốc mà nó vẫn có ở kho thì bản dịch giữ nguồn, như ca 7b.
+- Hoàn tác về Thư viện bị giữ (`in_use`) khi Truyện đã có bản dịch tạo sau lượt dời. Hoàn tác trong cùng Truyện thì bản mới đó về theo.
+- Bỏ đánh dấu rồi dời riêng hai bài: không hoàn tác được việc bỏ đánh dấu tới khi chúng ở cùng nơi.
+- Chương mới của gói có bài chính còn là bản thảo ở kho (P-C46): bản dịch đi theo lựa chọn của Chương.
+
+**Đổi kỳ vọng:** `takes_the_link_and_marks_documents_of_the_same_language` (P-G28) chọn bản dịch thay vì Chương; `a_package_from_before_the_clear…` (P-G25) nay Nhận được (ca 8); `c05_moved_documents_stay_locked…`, `c06_takes_the_titles…` (P-G28, `tests/import_package/`) liệt kê bản dịch thành mục riêng.
+
+**Ngoài Phạm vi sửa:** `n1_vault/package/codecs.rs` (một điểm nối chỉ đọc), `n4_versions/mod.rs` (hàm ghim mốc, sửa vòng 2), `n3_editor/relocation.rs` (gom phép kiểm bài đang bận).
+
+**Kiểm:** bộ kiểm ở `AGENTS.md` đạt tại máy, chi tiết ở thân PR. Ba ca `n5_search … read_only_index…` cần chạy bằng người dùng thường: quyền root ghi được tệp chỉ đọc nên chúng đỏ, cả trên mã cũ.
+
+**Câu hỏi cho TL**
+
+1. Dấu tham chiếu dùng lại `reason_code` `review` có sẵn, vì phiếu không cho thêm mã. P-A99 vừa bỏ `CHECK` của cột này: có muốn mã riêng không?
+2. Màn nhập hiện in tên mục là số Chương và tên bản dịch; bản dịch chưa đặt tên trông như chính Chương. P-F58 có nhận phần đọc `language_tag` không?
+3. Từ duyệt vòng 1 (Đạt, một Nên sửa): `vault_archive_preview` chưa nêu số bản dịch đi cùng nháp vào Lưu trữ. Người duyệt đề xuất phiếu sau; TL có mở không?
+4. `vault_file_import_discard` (P-G35, mới vào main) cất bản thảo ngoài Quyển mà không hỏi bản dịch. Có bản dịch rồi bỏ lượt nhập thì bản gốc vào Lưu trữ, bản dịch ở lại, trái Bất biến 1 (đọc mã thấy, chưa dựng ca, chưa sửa). Cất cả bản dịch, hay từ chối như khi Quyển có thêm mục khác?

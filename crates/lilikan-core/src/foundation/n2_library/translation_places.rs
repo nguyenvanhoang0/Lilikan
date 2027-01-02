@@ -133,6 +133,27 @@ pub fn attach_translation(
     }))
 }
 
+/// Đặt bản dịch của gói làm Bản thảo ngoài Quyển khi Chương của nó không còn trong kho. Doc đã có chỗ thì
+/// không ghi và trả `false`.
+pub(in crate::foundation) fn place_without_chapter(
+    tx: &Transaction<'_>,
+    context_id: ContextId,
+    doc_id: DocId,
+) -> Result<bool, AppError> {
+    if chapter_of_doc(tx, context_id, doc_id)?.is_some()
+        || read_placement(tx, context_id, doc_id)?.is_some()
+    {
+        return Ok(false);
+    }
+    let story = tx.query_row(
+        "SELECT scope_id FROM contexts WHERE context_id = ?1",
+        [context_id.to_bytes()],
+        |row| row.get(0).map(StoryId::from_bytes),
+    )?;
+    place_draft(tx, context_id, doc_id, story, None)?;
+    Ok(true)
+}
+
 /// Đưa bản dịch về cuối Bản thảo ở Quyển của Chương nó vừa rời. Quyển đã cất thì về ngoài Quyển. Doc
 /// không giữ vai bản dịch thì không ghi. Chương ở Lưu trữ trả `notfound.archived`.
 pub fn detach_translation(

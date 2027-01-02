@@ -21,6 +21,8 @@ mod archive_preview;
 pub use archive_preview::*;
 mod narrative;
 pub use narrative::*;
+mod draft_companions;
+pub use draft_companions::draft_with_companions;
 mod draft_move;
 mod draft_move_hook;
 mod draft_moves;
@@ -78,6 +80,7 @@ pub use progress::*;
 pub(super) use storage::ensure_library_scope;
 pub use storage::library_scope_id;
 pub use story::*;
+pub(in crate::foundation) use translation_places::place_without_chapter;
 pub use translation_places::{
     DraftBecameChapter, DraftChapterHook, JoinedTranslation, attach_translation, chapter_of_doc,
     detach_translation,

@@ -14,12 +14,14 @@ use uuid::Uuid;
 
 use super::{
     chapter_moves::{conflict, undo_recorded, update_field, update_optional},
+    draft_companions::{companions, group_moves, leader, recorded_companions},
     draft_move::{
-        SharedByMove, carried_modules, change_context, enter_story, require_library_draft,
+        SharedByMove, carried_modules, change_context, count, enter_story, require_library_draft,
     },
     draft_move_hook::{DraftMoveHook, DraftRelocation},
     draft_order::{Shelf, place, prepare_order},
     draft_placement::{read_placement, require_draft_volume},
+    empty_items::is_active,
     storage::{require_active, require_volume, story_context},
     structure::{Change, publish_draft_move, record_changes},
     translation_places::{chapter_of_doc, translation_conflict},
@@ -39,7 +41,7 @@ use crate::{
             object_registry::read_object,
             storage::{DbFile, Vault},
         },
-        n3_editor::{DocTarget, Editor, has_rescue_buffer},
+        n3_editor::{DocTarget, Editor, busy_reasons},
         n4_versions::has_doc_head,
     },
 };
@@ -56,7 +58,8 @@ pub struct DraftMove {
 }
 
 /// Dời các Bản thảo của Thư viện hoặc của chính Truyện tới một Quyển, hay ra ngoài Quyển. Các bước
-/// chạy lần lượt, nên bản đứng sau có thể là bản vừa dời ở bước trước.
+/// chạy lần lượt, nên bản đứng sau có thể là bản vừa dời ở bước trước. Bản dịch được chọn cùng bản gốc thì
+/// đi cùng bản gốc, không tính vào trần.
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct LibDraftsMoveReq {
@@ -67,11 +70,12 @@ pub struct LibDraftsMoveReq {
     pub moves: Vec<DraftMove>,
 }
 
-/// Ngữ cảnh chính của Truyện đang giữ các Bản thảo sau khi dời.
+/// Ngữ cảnh chính của Truyện đang giữ các Bản thảo sau khi dời, và số bản dịch đã đi cùng.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct LibDraftsMoveRes {
     pub context_id: ContextId,
+    pub translations_moved: u32,
 }
 
 /// Hoàn tác cả lượt `lib_drafts_move` mang mã `move_op_id`.
@@ -93,7 +97,8 @@ pub struct LibDraftsMoveUndoRes {}
 /// Danh sách trống, trùng bản, quá trần, sai nguồn hoặc Quyển trả `input.invalid`; mục không còn
 /// dùng được trả `notfound.*`; bản đứng sau đã đi chỗ khác trả `conflict.stale`. Rời Thư viện khi có
 /// bản đang mở để viết trả `conflict.edit_rights`, còn bản cứu hay dữ liệu mô-đun trả
-/// `conflict.state`; cả hai nêu mọi bản vướng ở `fields`.
+/// `conflict.state`; cả hai nêu mọi bản vướng ở `fields`. Bài mà mô-đun nói là đi theo thì dời cùng, đứng
+/// liền sau bài gốc; bài đi theo mà chọn riêng trả `conflict.state`, lý do `translation`.
 pub fn lib_drafts_move(
     editor: &Editor,
     req: LibDraftsMoveReq,
@@ -103,7 +108,6 @@ pub fn lib_drafts_move(
     let docs: HashSet<_> = req.moves.iter().map(|step| step.doc_id).collect();
     if docs.is_empty()
         || docs.len() != req.moves.len()
-        || docs.len() > DRAFTS_PER_MOVE
         || req
             .moves
             .iter()
@@ -115,21 +119,49 @@ pub fn lib_drafts_move(
     editor.with_drafts_move(|tx, editing| {
         // Lượt đã xong phải nhận lại được cả khi có bản đang mở để viết ở chỗ mới.
         if let Some(context_id) = replay(tx, req.op_id, &fingerprint)? {
-            return Ok(LibDraftsMoveRes { context_id });
+            return Ok(LibDraftsMoveRes {
+                context_id,
+                translations_moved: recorded_companions(tx, req.op_id)?,
+            });
         }
+        let from = req.from_context_id;
         let to = story_context(tx, req.story_id, None)?;
         if let Some(volume) = req.volume_id {
             require_draft_volume(tx, to, volume)?;
         }
-        let library = if req.from_context_id == to {
-            for step in &req.moves {
+        let (groups, alone) = group_moves(tx, from, &req.moves, hooks)?;
+        if groups.len() > DRAFTS_PER_MOVE {
+            return Err(invalid_field("moves"));
+        }
+        for step in &req.moves {
+            let source = DocTarget {
+                context_id: from,
+                doc_id: step.doc_id,
+            };
+            if from == to {
                 require_story_draft(tx, to, step.doc_id)
-                    .map_err(|error| name_draft(error, step.doc_id))?;
+            } else {
+                require_library_draft(tx, source).map(drop)
             }
+            .map_err(|error| name_draft(error, step.doc_id))?;
+        }
+        let mut blocked = Blocked::default();
+        for doc in alone {
+            blocked.add(doc, "translation");
+        }
+        let library = if from == to {
             None
         } else {
-            Some(require_free_drafts(tx, &req, editing, hooks)?)
+            for doc_id in groups.iter().flat_map(|group| group.docs()) {
+                let source = DocTarget {
+                    context_id: from,
+                    doc_id,
+                };
+                check_free(tx, source, editing, hooks, &mut blocked)?;
+            }
+            Some(context_scope(tx, from)?)
         };
+        blocked.finish()?;
         let shelf = Shelf {
             context: to,
             story: req.story_id,
@@ -137,8 +169,8 @@ pub fn lib_drafts_move(
         };
         if library.is_none() {
             // Nơi đi chưa xếp thì cấp khóa trước, để lượt này ghi được chỗ cũ mà trả về.
-            for step in &req.moves {
-                if read_placement(tx, to, step.doc_id)?.is_none() {
+            for doc in groups.iter().flat_map(|group| group.docs()) {
+                if read_placement(tx, to, doc)?.is_none() {
                     prepare_order(
                         tx,
                         Shelf {
@@ -153,64 +185,81 @@ pub fn lib_drafts_move(
         let mut order = prepare_order(tx, shelf)?;
 
         let mut changes = Vec::with_capacity(req.moves.len());
-        for step in &req.moves {
-            let from = req.from_context_id;
-            let old = read_placement(tx, from, step.doc_id)?;
-            let sort_key = order.insert(step.doc_id, step.before_doc_id)?;
-            let mut shared = SharedByMove::new();
-            if let Some(library) = library {
-                change_context(tx, step.doc_id, (from, library), (to, req.story_id.0), now)?;
-                let draft = DraftRelocation {
-                    doc_id: step.doc_id,
-                    from,
-                    to,
-                    story_id: req.story_id,
-                    now,
+        let mut carried = Vec::new();
+        for group in &groups {
+            let mut previous = None;
+            for doc_id in group.docs() {
+                let old = read_placement(tx, from, doc_id)?;
+                let sort_key = match previous {
+                    None => order.insert(doc_id, group.before)?,
+                    Some(previous) => {
+                        carried.push(doc_id);
+                        order.insert_after(doc_id, previous, is_active(tx, doc_id.0, "doc")?)?
+                    }
                 };
-                shared = enter_story(tx, &draft, hooks)?;
-            } else {
-                invalidate_volume_undo_placement(tx, to, step.doc_id.0)?;
+                let mut shared = SharedByMove::new();
+                if let Some(library) = library {
+                    change_context(tx, doc_id, (from, library), (to, req.story_id.0), now)?;
+                    let draft = DraftRelocation {
+                        doc_id,
+                        from,
+                        to,
+                        story_id: req.story_id,
+                        now,
+                    };
+                    shared = enter_story(tx, &draft, hooks)?;
+                } else {
+                    invalidate_volume_undo_placement(tx, to, doc_id.0)?;
+                }
+                place(tx, shelf, doc_id, &sort_key)?;
+                publish_draft_move(
+                    tx,
+                    req.op_id,
+                    req.story_id.0,
+                    doc_id,
+                    (from, to),
+                    req.volume_id,
+                    now,
+                )?;
+                let (volume_id, old_key) = old.unzip();
+                changes.push(draft_change(
+                    doc_id,
+                    &Place {
+                        context_id: from,
+                        volume_id: volume_id.flatten(),
+                        sort_key: old_key,
+                        shared: SharedByMove::new(),
+                        carried: false,
+                    },
+                    &Place {
+                        context_id: to,
+                        volume_id: req.volume_id,
+                        sort_key: Some(sort_key),
+                        shared,
+                        carried: previous.is_some(),
+                    },
+                ));
+                previous = Some(doc_id);
             }
-            place(tx, shelf, step.doc_id, &sort_key)?;
-            publish_draft_move(
-                tx,
-                req.op_id,
-                req.story_id.0,
-                step.doc_id,
-                (from, to),
-                req.volume_id,
-                now,
-            )?;
-            let (volume_id, old_key) = old.unzip();
-            changes.push(draft_change(
-                step.doc_id,
-                &Place {
-                    context_id: from,
-                    volume_id: volume_id.flatten(),
-                    sort_key: old_key,
-                    shared: SharedByMove::new(),
-                },
-                &Place {
-                    context_id: to,
-                    volume_id: req.volume_id,
-                    sort_key: Some(sort_key),
-                    shared,
-                },
-            ));
         }
         if let Some(first) = changes.first_mut().and_then(|first| first.after.as_mut()) {
             first["request"] = json!(fingerprint);
         }
         record_changes(tx, req.op_id, to, "group_move", &changes, now)?;
         breakpoint!("n2.drafts_move.before_commit");
-        Ok(LibDraftsMoveRes { context_id: to })
+        Ok(LibDraftsMoveRes {
+            context_id: to,
+            translations_moved: count(&carried)?,
+        })
     })
 }
 
 /// Đưa mọi Bản thảo của lượt `move_op_id` về đúng nơi và chỗ xếp cũ. Kiểm hết rồi mới trả: một bản
 /// vướng thì không bản nào về, `fields` nêu từng bản (`field` là `doc_id`) kèm lý do: `moved` đã đi
 /// chỗ khác, vào Lưu trữ hay thành Chương; `volume_gone` Quyển cũ không còn; `edited` đã có mốc viết
-/// trong Truyện; `in_use` còn dữ liệu của Truyện; `rescue` còn bản cứu; `editing` đang mở để viết.
+/// trong Truyện; `in_use` còn dữ liệu của Truyện, hay có bản dịch tạo sau lượt dời; `translation` nay dịch từ
+/// bài khác nên đi theo bài đó; `rescue` còn bản cứu; `editing` đang mở để viết. Dời trong cùng Truyện thì bản
+/// dịch tạo sau lượt dời cũng về theo bản gốc.
 /// Mô-đun có điểm nối nêu thẳng đối tượng phải gỡ, ví dụ `story_idea` với `field` là ID của ý.
 ///
 /// Có bản `editing` thì trả `conflict.edit_rights`, còn lại `conflict.state`. Gửi lại cùng `op_id`
@@ -232,9 +281,10 @@ pub fn lib_drafts_move_undo(
         for draft in &origin.drafts {
             check_return(tx, story, draft, editing, hooks, now, &mut blocked)?;
         }
+        let added = check_followers(tx, &origin, hooks, &mut blocked)?;
         blocked.finish()?;
 
-        let mut changes = Vec::with_capacity(origin.drafts.len());
+        let mut changes = Vec::with_capacity(origin.drafts.len() + added.len());
         for RecordedDraft { doc, before, after } in &origin.drafts {
             let scope = if before.context_id == after.context_id {
                 invalidate_volume_undo_placement(tx, after.context_id, doc.0)?;
@@ -273,6 +323,9 @@ pub fn lib_drafts_move_undo(
             )?;
             changes.push(draft_change(*doc, after, before));
         }
+        for (source, doc) in added {
+            changes.push(follow_back(tx, req.op_id, story, source, doc, now)?);
+        }
         // Sau khi mọi bản đã về: hai bản cùng gắn một ý thì bản về trước vẫn còn thấy bản kia dùng nó.
         for hook in hooks {
             let shared: Vec<_> = origin
@@ -301,26 +354,29 @@ pub fn lib_drafts_move_undo(
     })
 }
 
-/// Các Doc sẽ đổi ngữ cảnh ở lượt dời này, để adapter trả quyền sửa trước. Dời trong cùng Truyện
-/// không đụng Doc nên trả rỗng. Lỗi đọc theo kho.
+/// Các Doc sẽ đổi ngữ cảnh ở lượt dời này, gồm bài đi cùng, để adapter trả quyền sửa trước. Dời trong cùng
+/// Truyện không đụng Doc nên trả rỗng. Lỗi đọc theo kho.
 pub fn drafts_leaving_library(
     vault: &Vault,
     req: &LibDraftsMoveReq,
+    hooks: &[&dyn DraftMoveHook],
 ) -> Result<Vec<DocTarget>, AppError> {
-    let from_library = vault.read(DbFile::Workspace, |conn| {
-        Ok(conn.query_row(
+    let context_id = req.from_context_id;
+    vault.read(DbFile::Workspace, |conn| {
+        let from_library = conn.query_row(
             "SELECT EXISTS (SELECT 1 FROM contexts WHERE context_id = ?1 AND context_kind = 'library')",
-            [req.from_context_id.to_bytes()],
+            [context_id.to_bytes()],
             |row| row.get::<_, bool>(0),
-        )?)
-    })?;
-    let docs = req.moves.iter().filter(|_| from_library);
-    Ok(docs
-        .map(|step| DocTarget {
-            context_id: req.from_context_id,
-            doc_id: step.doc_id,
-        })
-        .collect())
+        )?;
+        if !from_library {
+            return Ok(Vec::new());
+        }
+        let (groups, _) = group_moves(conn, context_id, &req.moves, hooks)?;
+        let docs = groups.iter().flat_map(|group| group.docs());
+        Ok(docs
+            .map(|doc_id| DocTarget { context_id, doc_id })
+            .collect())
+    })
 }
 
 /// Chỗ ở Truyện và chỗ ở Thư viện của từng Doc mà lượt hoàn tác sẽ trả về Thư viện. Mã không phải
@@ -388,28 +444,6 @@ impl Blocked {
     }
 }
 
-/// Mọi bản phải là Bản thảo của Thư viện, không ai đang viết và không còn dữ liệu chưa chuyển được.
-/// Trả phạm vi Thư viện.
-fn require_free_drafts(
-    tx: &Transaction<'_>,
-    req: &LibDraftsMoveReq,
-    editing: Option<DocId>,
-    hooks: &[&dyn DraftMoveHook],
-) -> Result<Uuid, AppError> {
-    let library = context_scope(tx, req.from_context_id)?;
-    let mut blocked = Blocked::default();
-    for step in &req.moves {
-        let source = DocTarget {
-            context_id: req.from_context_id,
-            doc_id: step.doc_id,
-        };
-        require_library_draft(tx, source).map_err(|error| name_draft(error, step.doc_id))?;
-        check_free(tx, source, editing, hooks, &mut blocked)?;
-    }
-    blocked.finish()?;
-    Ok(library)
-}
-
 /// Phần kiểm chung của hai chiều đổi ngữ cảnh.
 fn check_free(
     conn: &Connection,
@@ -418,11 +452,8 @@ fn check_free(
     hooks: &[&dyn DraftMoveHook],
     blocked: &mut Blocked,
 ) -> Result<(), AppError> {
-    if editing == Some(source.doc_id) {
-        blocked.add(source.doc_id, "editing");
-    }
-    if has_rescue_buffer(conn, source)? {
-        blocked.add(source.doc_id, "rescue");
+    for reason in busy_reasons(conn, source, editing)? {
+        blocked.add(source.doc_id, reason);
     }
     let carried = carried_modules(hooks);
     if !module_references(conn, source.context_id, source.doc_id, &carried)?.is_empty() {
@@ -445,7 +476,12 @@ fn check_return(
     let is_there = place.is_some_and(|(volume, key)| {
         volume == after.volume_id && Some(&key) == after.sort_key.as_ref()
     });
-    if !is_there || require_story_draft(tx, after.context_id, *doc).is_err() {
+    let is_usable = match require_story_draft(tx, after.context_id, *doc) {
+        // Bài đi cùng ở Lưu trữ vẫn về theo và vẫn ở Lưu trữ.
+        Err(error) => after.carried && error.code == "notfound.archived",
+        Ok(()) => true,
+    };
+    if !is_there || !is_usable {
         blocked.add(*doc, "moved");
         return Ok(());
     }
@@ -496,6 +532,80 @@ fn check_return(
         blocked.add(*doc, "in_use");
     }
     Ok(())
+}
+
+/// Xét các bài đi theo nhau đã đổi sau lượt dời. Bài nay đi theo một bài ngoài lượt thì không tách ra được.
+/// Bài mới đi theo một bài của lượt: dời trong cùng Truyện thì trả về để đi cùng, kèm bài nó theo; còn về Thư
+/// viện thì vướng, vì bài tạo trong Truyện không về đó được.
+fn check_followers<'a>(
+    tx: &Transaction<'_>,
+    origin: &'a RecordedMove,
+    hooks: &[&dyn DraftMoveHook],
+    blocked: &mut Blocked,
+) -> Result<Vec<(&'a RecordedDraft, DocId)>, AppError> {
+    let mut known: HashSet<_> = origin.drafts.iter().map(|draft| draft.doc).collect();
+    for draft in &origin.drafts {
+        let found = leader(tx, draft.after.context_id, draft.doc, hooks)?;
+        if found.is_some_and(|leader| !known.contains(&leader)) {
+            blocked.add(draft.doc, "translation");
+        }
+    }
+    let mut added = Vec::new();
+    for draft in &origin.drafts {
+        let context = draft.after.context_id;
+        for doc in companions(tx, context, draft.doc, hooks)? {
+            if !known.insert(doc) {
+                continue;
+            }
+            if draft.before.context_id == context {
+                added.push((draft, doc));
+            } else {
+                blocked.add_object(draft.doc.0, "in_use");
+            }
+        }
+    }
+    Ok(added)
+}
+
+/// Đưa bài tạo sau lượt dời về liền sau bài nó theo, khi bài đó đã về chỗ cũ trong cùng Truyện.
+fn follow_back(
+    tx: &Transaction<'_>,
+    op_id: OpId,
+    story: StoryId,
+    source: &RecordedDraft,
+    doc: DocId,
+    now: UtcMs,
+) -> Result<Change, AppError> {
+    let context_id = source.before.context_id;
+    let shelf = Shelf {
+        context: context_id,
+        story,
+        volume: source.before.volume_id,
+    };
+    let (volume_id, old_key) = read_placement(tx, context_id, doc)?.unzip();
+    invalidate_volume_undo_placement(tx, context_id, doc.0)?;
+    let is_active = is_active(tx, doc.0, "doc")?;
+    let sort_key = prepare_order(tx, shelf)?.insert_after(doc, source.doc, is_active)?;
+    place(tx, shelf, doc, &sort_key)?;
+    let places = (context_id, context_id);
+    publish_draft_move(tx, op_id, story.0, doc, places, shelf.volume, now)?;
+    Ok(draft_change(
+        doc,
+        &Place {
+            context_id,
+            volume_id: volume_id.flatten(),
+            sort_key: old_key,
+            shared: SharedByMove::new(),
+            carried: false,
+        },
+        &Place {
+            context_id,
+            volume_id: shelf.volume,
+            sort_key: Some(sort_key),
+            shared: SharedByMove::new(),
+            carried: true,
+        },
+    ))
 }
 
 /// Đường về Thư viện của một bản, để mô-đun chuyển dữ liệu theo.
@@ -569,6 +679,9 @@ struct Place {
     sort_key: Option<String>,
     #[serde(default, skip_serializing_if = "SharedByMove::is_empty")]
     shared: SharedByMove,
+    /// Bài đi theo một bài khác của lượt, không phải bài tác giả chọn.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    carried: bool,
 }
 
 fn draft_change(doc: DocId, before: &Place, after: &Place) -> Change {
