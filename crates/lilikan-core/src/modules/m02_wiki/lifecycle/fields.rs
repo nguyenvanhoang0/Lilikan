@@ -741,13 +741,26 @@ impl Writer<'_> {
     }
 
     fn add_missing(&mut self, group: &Group) -> Result<(), AppError> {
-        for row in group.missing() {
-            self.copy(row, &group.code, &row.json, None)?;
+        self.copy_from(group, &group.code, None, |row| row.json.clone())
+    }
+
+    /// Chép mọi hàng còn thiếu, nối nhau từ `first` để giữ thứ tự của nguồn. Không dời hàng nào
+    /// khác, vì hoàn tác không biết chỗ cũ của chúng.
+    fn copy_from(
+        &mut self,
+        group: &Group,
+        code: &str,
+        first: Option<i64>,
+        json: impl Fn(&StoredField) -> String,
+    ) -> Result<(), AppError> {
+        for (row, offset) in group.missing().into_iter().zip(0..) {
+            let position = first.map(|first| first + offset);
+            self.copy(row, code, &json(row), position)?;
         }
         Ok(())
     }
 
-    /// Hàng của nguồn thay các hàng khác nó ở đích, tại đúng chỗ của hàng đầu bị thay.
+    /// Hàng của nguồn thay các hàng khác nó ở đích, từ đúng chỗ của hàng đầu bị thay.
     fn replace(&mut self, group: &Group) -> Result<(), AppError> {
         let mut position = None;
         for row in &group.destination {
@@ -756,10 +769,7 @@ impl Writer<'_> {
                 self.drop_destination(row)?;
             }
         }
-        for row in group.missing() {
-            self.copy(row, &group.code, &row.json, position)?;
-        }
-        Ok(())
+        self.copy_from(group, &group.code, position, |row| row.json.clone())
     }
 
     /// Nối đích chưa có vào hàng đầu của trường. Chạy sau khi mọi chỗ trỏ tới nguồn đã sang đích.
@@ -834,14 +844,10 @@ impl Writer<'_> {
             self.log.created_fields.push(code.clone());
         }
         let beside = group.destination.last().map(|row| row.field.position);
-        for row in group.missing() {
-            let json = match &row.field.value {
-                Some(WikiFieldValue::Option { id, .. }) => format!("\"{}\"", option_id(*id)),
-                _ => row.json.clone(),
-            };
-            self.copy(row, &code, &json, beside)?;
-        }
-        Ok(())
+        self.copy_from(group, &code, beside, |row| match &row.field.value {
+            Some(WikiFieldValue::Option { id, .. }) => format!("\"{}\"", option_id(*id)),
+            _ => row.json.clone(),
+        })
     }
 
     fn group(

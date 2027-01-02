@@ -636,6 +636,33 @@ fn keeping_both_copies_the_choices_of_an_option_field_and_numbers_a_taken_name()
 }
 
 #[test]
+fn several_rows_of_one_field_keep_their_order() {
+    let jobs = [
+        "Lái đò",
+        "Chài lưới",
+        "Đan lát",
+        "Thợ mộc",
+        "Gác cổng",
+        "Bốc vác",
+    ];
+    for pick in [Source, Both] {
+        let case = Case::new();
+        for (position, job) in (0..).zip(jobs) {
+            case.set(case.from, "job", position, &text(job));
+        }
+        case.set(case.to, "job", 0, &text("Dạy học"));
+        let before = case.state();
+        let merge = case.merge(&[choose("job", pick)]);
+        let shown = case.page(case.to).into_iter().map(|(_, _, value)| value);
+        let copied = shown.filter(|value| value != "Dạy học");
+        assert_eq!(copied.collect::<Vec<_>>(), jobs, "{pick:?}");
+        case.undo(merge).unwrap();
+        let left = case.state();
+        assert!(before.iter().all(|row| left.contains(row)), "{pick:?}");
+    }
+}
+
+#[test]
 fn a_field_changed_after_the_merge_blocks_undo() {
     // Bất biến 2.
     for remove in [false, true] {

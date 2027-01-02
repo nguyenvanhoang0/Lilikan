@@ -245,7 +245,8 @@ pub(super) fn prepare(
             (field.attribute_id, refs.collect())
         })
         .collect();
-    // Như sửa tay: giá trị `ref` bị thay thì hoàn tác gộp không được đổi nó nữa.
+    // Như sửa tay: trường bị gỡ, hay danh sách hồ sơ bị thay, thì hoàn tác gộp không được đổi nó
+    // nữa. Giá trị khác đi thì bước nạp ghi, vì lựa chọn chỉ so được sau khi đổi ID.
     for (field, refs) in &local {
         if incoming.get(field) != Some(refs) {
             record_replacement(tx, *field)?;
@@ -335,23 +336,24 @@ fn release_placements(
     Ok(())
 }
 
-/// Trường → các hàng (vị trí, hồ sơ đích) đang có ở máy.
+/// Mọi trường của hồ sơ ở máy → các hàng (vị trí, hồ sơ đích); trường khác kiểu thì trống.
 fn local_refs(
     db: &Connection,
     id: Uuid,
 ) -> Result<BTreeMap<Uuid, BTreeSet<(i64, Uuid)>>, AppError> {
     let mut query = db.prepare_cached(
-        "SELECT r.attribute_id,r.position,r.target_id FROM wiki_attribute_refs r
-         JOIN wiki_attributes a ON a.attribute_id=r.attribute_id WHERE a.profile_id=?1",
+        "SELECT a.attribute_id,r.position,r.target_id FROM wiki_attributes a
+         LEFT JOIN wiki_attribute_refs r ON r.attribute_id=a.attribute_id WHERE a.profile_id=?1",
     )?;
     let rows = query.query_map([id.as_bytes()], |row| {
-        let id = |i| row.get(i).map(Uuid::from_bytes);
-        Ok((id(0)?, (row.get(1)?, id(2)?)))
+        let position = row.get::<_, Option<i64>>(1)?;
+        let target = row.get::<_, Option<[u8; 16]>>(2)?.map(Uuid::from_bytes);
+        Ok((Uuid::from_bytes(row.get(0)?), position.zip(target)))
     })?;
     let mut fields = BTreeMap::<_, BTreeSet<_>>::new();
     for row in rows {
         let (field, link) = row?;
-        fields.entry(field).or_default().insert(link);
+        fields.entry(field).or_default().extend(link);
     }
     Ok(fields)
 }

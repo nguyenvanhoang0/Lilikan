@@ -7,6 +7,7 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use super::{
+    super::super::lifecycle::record_replacement,
     super::records::{
         Attribute, AttributeDef, Definition, FieldOption, Profile, RefState, Reference,
     },
@@ -47,6 +48,17 @@ pub(super) fn load(
         ),
         None => field.value.clone(),
     };
+    // Nhận bản của gói cũng là sửa: giá trị khác đi thì hoàn tác gộp không được đổi nó nữa.
+    let replaced = tx
+        .prepare_cached("SELECT value FROM wiki_attributes WHERE attribute_id=?1")?
+        .query_row([field.attribute_id.as_bytes()], |row| {
+            row.get::<_, String>(0)
+        })
+        .optional()?
+        .is_some_and(|local| serde_json::from_str::<Value>(&local).ok().as_ref() != Some(&value));
+    if replaced {
+        record_replacement(tx, field.attribute_id)?;
+    }
     let written = tx.execute(
         "INSERT INTO wiki_attributes (attribute_id,profile_id,section_code,attribute_code,value,position,updated_utc_ms)
          VALUES (?1,?2,?3,?4,?5,?6,?7)
