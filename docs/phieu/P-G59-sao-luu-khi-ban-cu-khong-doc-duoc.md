@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 08:50 (UTC+07:00)
 - **Ảnh hưởng đến** Sao lưu tự động, Cài đặt, thanh trạng thái.
-- **Bản sửa của** Không có. [Kiểm định mã 31/12 7:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0748.md), mục 1, 2, 3. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 31/12 theo mô phỏng [#1760](https://github.com/nguyenvanhoang0/Lilikan/pull/1760). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md). TL sửa 1/1 theo mô phỏng [#1957](https://github.com/nguyenvanhoang0/Lilikan/pull/1957). TL sửa 31/12 theo mô phỏng [#1957](https://github.com/nguyenvanhoang0/Lilikan/pull/1957).
+- **Bản sửa của** Không có. [Kiểm định mã 31/12 7:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0748.md), mục 1, 2, 3. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 31/12 theo mô phỏng [#1760](https://github.com/nguyenvanhoang0/Lilikan/pull/1760). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md). TL sửa 1/1 theo mô phỏng [#1957](https://github.com/nguyenvanhoang0/Lilikan/pull/1957). TL sửa 31/12 theo mô phỏng [#1957](https://github.com/nguyenvanhoang0/Lilikan/pull/1957). TL sửa 2/1 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0530.md).
 
 - **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7), Hợp đồng · **Mô phỏng** #1957 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -50,6 +50,7 @@ USB có một chỗ hỏng, đúng ở tệp của bản sao lưu tuần trướ
 | 9 | 24 Truyện báo «đã đổi» liền nhau | — | giao diện hỏi lại Toàn Thư viện **một** lần |
 | 8b | Ngắt ngay sau khi công bố, mở lại | ngay sau công bố | lượt sao lưu kế ghi độ phủ đúng một lần |
 | 8c | Bản **mới nhất** sai băm, đóng app, mở lại | — | giờ «Sao lưu gần nhất» lấy ở bản tốt gần nhất, không lấy bản đã biết là hỏng |
+| 8d | Hỏi trạng thái mười lần; gói có nhật ký 62 MB; gói đã biết nhật ký hỏng, mở lại app | — | không đọc tệp nhật ký nào, chỉ xem còn hay mất; «hỏng» lấy từ kết quả kiểm gần nhất ở biên nhận, cùng chỗ với `checked`. Nay mỗi lần hỏi lõi đọc hết nhật ký của từng gói để so băm (P-G65) |
 | 10 | Truyện không có gì mới, trạng thái lỗi, tạm dừng, ghi chú cũng không đổi | — | không báo «đã đổi» |
 | 10b | Lượt trước lỗi đầy ổ, lượt này dùng lại bản cũ vì không có chữ mới | — | báo «đã đổi»: dòng lỗi mất ngay |
 | 11 | Phục hồi từ bản chưa kiểm | — | kiểm đủ trước khi phục hồi, như nay |

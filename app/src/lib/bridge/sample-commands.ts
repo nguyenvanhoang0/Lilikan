@@ -26,6 +26,7 @@ import {
   type TermBook,
 } from "./sample-terms";
 import { PARAMS } from "../types/gen/params";
+import type { CfgLocalTarget } from "../types/gen/CfgLocalTarget";
 import type { TlTimeline } from "../types/gen/TlTimeline";
 import { foldVi } from "../text/fold-vi";
 import type { CoverChange } from "../types/gen/CoverChange";
@@ -134,9 +135,9 @@ import {
   type SampleSplit,
 } from "./sample-split";
 import { countWords } from "../editor/word-count";
-import { firstLine } from "../features/library/draft-text";
-import { placeIndex, volumeOrderPlace } from "../features/structure/renumber";
-import { DEFAULT_SHELF_PAGE_SIZE } from "../features/library/library-adapter";
+import { firstLine } from "../text/first-line";
+import { placeIndex, volumeOrderPlace } from "../workspace/chapter-place";
+import { DEFAULT_SHELF_PAGE_SIZE } from "../workspace/shelf-pages";
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
 import type { WikiCitationListRes } from "../types/gen/WikiCitationListRes";
 import type { WikiProfileGetRes } from "../types/gen/WikiProfileGetRes";
@@ -207,6 +208,11 @@ type PublicationState = Pick<
   PubStoryProgressGetRes,
   "records" | "targets" | "readiness" | "untargeted"
 >;
+// Mục tiêu kèm các đoạn chỉ tiêu theo ngày bắt đầu, như `journey_goal_periods`; đoạn sau thay đoạn trước từ ngày của nó.
+type SampleGoal = JourGoal & {
+  segments?: { start_day: string; target: number; paused: boolean }[];
+};
+
 interface SampleState {
   // Ghi chú gắn đoạn (phiếu P-G01).
   notes?: NoteState;
@@ -217,7 +223,7 @@ interface SampleState {
   marks?: SampleMark[];
   gathers?: Record<string, SampleGather>;
   termBook?: TermBook;
-  goals?: JourGoal[];
+  goals?: SampleGoal[];
   goalPins?: string[];
   wiki?: WikiProfileGetRes[];
   wikiShares?: SampleWikiShare[];
@@ -1271,13 +1277,18 @@ export function sampleCommands(
   }
   const openVaultId = () =>
     backup.folder() === INITIAL_VAULT ? SAMPLE_VAULT_ID : OTHER_VAULT_ID;
-  const settingKey = (key: string) =>
-    JSON.stringify([STORAGE_KEY, backup.folder(), key]);
+  const settingKey = (key: string, target: CfgLocalTarget | null = null) =>
+    JSON.stringify([
+      STORAGE_KEY,
+      backup.folder(),
+      key,
+      ...(target && target.kind !== "library" ? [target.id] : []),
+    ]);
   // C1: móc thử có thể giữ cả hai lượt tới sau khi đổi kho. Chốt đích lúc gửi,
   // trước viaHook. Lượt gửi lại dùng cùng op_id, lựa chọn mới thay nó chỉ ở đúng đích.
   const latestSetting = new Map<string, string>();
   const cfgLocalSet: WritingCommands["cfgLocalSet"] = (req) => {
-    const destination = settingKey(req.key);
+    const destination = settingKey(req.key, req.target);
     latestSetting.set(destination, req.op_id);
     const apply: WritingCommands["cfgLocalSet"] = ({ op_id, value }) => {
       if (options.readOnly) return rejectWith(appError("vault.read_only"));
@@ -1291,18 +1302,60 @@ export function sampleCommands(
   };
   const goals = (state.goals ??= []);
   const goalPins = (state.goalPins ??= []);
-  function goalById(id: string): JourGoal {
+  function goalById(id: string): SampleGoal {
     const item = goals.find((g) => g.goal_id === id);
     if (!item) fail("notfound.object");
     return item;
   }
-  // Cầu mẫu chỉ phục vụ ô tiếng mỗi ngày. Đọc không chốt đoạn đã hẹn.
-  function goalAt(goal: JourGoal, day: string): JourGoal {
+  // Kỳ của lõi: tuần từ thứ Hai tới Chủ nhật, tháng theo lịch.
+  function goalDays({ period }: JourGoal, day: string): string[] {
+    const at = new Date(`${day}T00:00:00Z`);
+    const shift = (days: number) => at.setUTCDate(at.getUTCDate() + days);
+    if (period === "week") shift(-((at.getUTCDay() + 6) % 7));
+    else if (period === "month") at.setUTCDate(1);
+    const month = at.getUTCMonth();
+    const days: string[] = [];
+    do {
+      days.push(at.toISOString().slice(0, 10));
+      shift(1);
+    } while (
+      (period === "week" && days.length < 7) ||
+      (period === "month" && at.getUTCMonth() === month)
+    );
+    return days;
+  }
+  // Đọc không chốt đoạn đã hẹn.
+  function goalAt(stored: SampleGoal, day: string): JourGoal {
+    const goal = { ...stored };
+    delete goal.segments;
     return goal.state === "active" &&
       goal.waiting &&
       goal.waiting.start_day <= day
       ? { ...goal, target: goal.waiting.target, waiting: null }
       : goal;
+  }
+  // Các ngày của kỳ có mục tiêu, kèm đoạn chỉ tiêu đang áp; ngày trước khi đặt mục tiêu không có, như lõi.
+  function scheduledDays(goal: SampleGoal, period: readonly string[]) {
+    const { waiting, state: goalState, segments } = goal;
+    const due =
+      waiting && goalState === "active" ? [{ ...waiting, paused: false }] : [];
+    // Mục tiêu dựng sẵn không kèm đoạn thì coi như đã có từ trước kỳ.
+    const applied = segments ?? [
+      { start_day: "", target: goal.target, paused: goalState === "paused" },
+    ];
+    return period.flatMap((day) => {
+      const segment = [...applied, ...due].findLast(
+        ({ start_day }) => start_day <= day,
+      );
+      return segment ? [{ day, ...segment }] : [];
+    });
+  }
+  // Chốt đoạn đã tới ngày hẹn trước một lượt ghi, như lõi.
+  function settleGoal(goal: SampleGoal, today: string): void {
+    const { waiting } = goal;
+    if (goal.state === "active" && waiting && waiting.start_day <= today)
+      goal.segments?.push({ ...waiting, paused: false });
+    Object.assign(goal, goalAt(goal, today));
   }
   const { draftEntered, ...ideas } = sampleIdeas(
     storage,
@@ -1444,10 +1497,29 @@ export function sampleCommands(
       wiki: wiki.commands,
       fail,
     }),
-    cfgLocalGet({ key }) {
-      const stored = JSON.parse(
-        storage.getItem(settingKey(key)) ?? "null",
-      ) as Awaited<ReturnType<WritingCommands["cfgLocalGet"]>>["value"];
+    cfgLocalGet({ key, target }) {
+      // Như lõi: Quyển, rồi Truyện chứa nó, rồi Thư viện.
+      const home =
+        target?.kind === "volume"
+          ? state.stories.find(({ volumes }) =>
+              volumes.some(({ volume_id }) => volume_id === target.id),
+            )
+          : undefined;
+      const chain: (CfgLocalTarget | null)[] = [
+        target,
+        home ? { kind: "story", id: home.story.story_id } : null,
+        null,
+      ];
+      const stored = chain
+        .map(
+          (scope) =>
+            JSON.parse(
+              storage.getItem(settingKey(key, scope)) ?? "null",
+            ) as unknown,
+        )
+        .find((value) => value !== null) as
+        | Awaited<ReturnType<WritingCommands["cfgLocalGet"]>>["value"]
+        | undefined;
       // Như lõi: chưa đặt thì trả mặc định của danh mục.
       return Promise.resolve({
         value: stored ?? CATALOG_DEFAULTS[key] ?? null,
@@ -1534,23 +1606,34 @@ export function sampleCommands(
       })),
     jourGoalProgressGet: ({ goal_id, day }) =>
       libraryRead(() => {
-        const { target, state } = goalAt(goalById(goal_id), day);
-        const paused = state === "paused";
+        const goal = goalById(goal_id);
+        const period = goalDays(goal, day);
+        const days = scheduledDays(goal, period);
+        // Chỉ tiêu chia theo số ngày có mục tiêu và không tạm dừng, làm tròn lên một lần (`prorated_target`).
+        const weighted = days
+          .filter(({ paused }) => !paused)
+          .reduce((sum, { target }) => sum + target, 0);
         return {
-          start_day: day,
-          end_day: day,
-          target,
-          days: [
-            {
-              day,
-              segment_target: target,
-              value: paused ? null : 0,
-              status: paused ? ("paused" as const) : ("measured" as const),
-            },
-          ],
+          start_day: period[0] ?? day,
+          end_day: period.at(-1) ?? day,
+          target: Math.ceil(weighted / period.length),
+          days: days.map(({ day: item, target, paused }) => ({
+            day: item,
+            segment_target: target,
+            value: paused ? null : 0,
+            status: paused ? ("paused" as const) : ("measured" as const),
+          })),
         };
       }),
-    jourGoalCreate: ({ op_id, measure, period, scope, target, pin }) =>
+    jourGoalCreate: ({
+      op_id,
+      start_day,
+      measure,
+      period,
+      scope,
+      target,
+      pin,
+    }) =>
       once(op_id, () => {
         goals.push({
           goal_id: op_id,
@@ -1562,6 +1645,7 @@ export function sampleCommands(
           state: "active",
           waiting: null,
           created_utc_ms: Date.now(),
+          segments: [{ start_day, target, paused: false }],
         });
         if (pin) goalPins.push(op_id);
         return { goal_id: op_id };
@@ -1569,14 +1653,23 @@ export function sampleCommands(
     jourGoalTargetSet: ({ op_id, goal_id, target, today, effective_day }) =>
       once(op_id, () => {
         const goal = goalById(goal_id);
-        const next = new Date(today);
+        const next = new Date(goalDays(goal, today).at(-1) ?? today);
         next.setUTCDate(next.getUTCDate() + 1);
-        Object.assign(goal, goalAt(goal, today), {
-          waiting: {
-            target,
-            start_day: effective_day ?? next.toISOString().slice(0, 10),
-          },
-        });
+        settleGoal(goal, today);
+        goal.waiting = {
+          target,
+          start_day: effective_day ?? next.toISOString().slice(0, 10),
+        };
+        return {};
+      }),
+    jourGoalPausedSet: ({ op_id, goal_id, today, paused }) =>
+      once(op_id, () => {
+        const goal = goalById(goal_id);
+        // Tiếp tục thì nhận chỉ tiêu đã tới ngày hẹn, như lõi.
+        if (!paused) goal.state = "active";
+        settleGoal(goal, today);
+        goal.state = paused ? "paused" : "active";
+        goal.segments?.push({ start_day: today, target: goal.target, paused });
         return {};
       }),
     jourGoalArchive: ({ op_id, goal_id }) =>
@@ -1586,7 +1679,10 @@ export function sampleCommands(
       }),
     jourGoalRestore: ({ op_id, goal_id }) =>
       once(op_id, () => {
-        goalById(goal_id).state = "active";
+        // Như lõi: đang dùng hay tạm dừng thì giữ nguyên; lấy lại từ Lưu trữ thì về đúng trạng thái trước đó.
+        const goal = goalById(goal_id);
+        if (goal.state === "archived")
+          goal.state = goal.segments?.at(-1)?.paused ? "paused" : "active";
         return {};
       }),
     tlTimelineAllList: () =>

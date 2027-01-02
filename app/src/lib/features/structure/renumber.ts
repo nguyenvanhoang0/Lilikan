@@ -1,6 +1,7 @@
 // Đánh số Chương và đổi chỗ kể, tính y như `read_chapters` và `lib_chapter_move` của lõi (phiếu P-B79).
 // Hàm thuần: không đọc bộ mẫu, không ghi gì.
 import type { ChapterId } from "../../types/gen/ChapterId";
+import { placeIndex, type Place } from "../../workspace/chapter-place";
 import type {
   ChapterKind,
   MoveRequest,
@@ -11,13 +12,6 @@ import type {
 
 type Placed = Pick<StructureChapter, "chapter_id" | "volume_id" | "kind_id">;
 export type ChapterNumbers = ReadonlyMap<ChapterId, number | null>;
-
-// Chỗ đặt trong thứ tự kể. `keep` chỉ đổi Quyển, `end` là cuối Truyện.
-export type Place =
-  | "keep"
-  | "end"
-  | { readonly before: ChapterId }
-  | { readonly after: ChapterId };
 
 // Dãy chính liền từ số đầu của Truyện theo cả Truyện, kể cả Chương ngoài Quyển; loại có dãy riêng đếm riêng từ 1;
 // loại không đánh số thì trống.
@@ -64,19 +58,6 @@ export function moveChapters<T extends Placed>(
   return [...rest.slice(0, at), ...moved, ...rest.slice(at)];
 }
 
-// Vị trí chen vào `rest`, danh sách không còn Chương đang dời.
-export function placeIndex(
-  rest: readonly Pick<Placed, "chapter_id">[],
-  place: Place,
-): number {
-  if (typeof place === "string") return rest.length;
-  const anchor = "before" in place ? place.before : place.after;
-  const index = rest.findIndex((item) => item.chapter_id === anchor);
-  // Mốc không còn thì xuống cuối, như lõi khi không có mốc.
-  if (index < 0) return rest.length;
-  return "before" in place ? index : index + 1;
-}
-
 // Chỗ mặc định khi đưa vào một Quyển: sau Chương cuối; Quyển trống hoặc Quyển mới giữ chỗ kể; ra ngoài Quyển
 // thì cuối Truyện.
 export function lastPlace(
@@ -89,29 +70,6 @@ export function lastPlace(
     (item) => item.volume_id === volume && !ids.includes(item.chapter_id),
   );
   return last ? { after: last.chapter_id } : "keep";
-}
-
-// Chỗ của Chương trong một Quyển theo thứ tự Quyển, y như `volume_end` của lõi (phiếu P-G74): sau Chương cuối của
-// chính Quyển đó; Quyển trống thì sau Chương cuối của Quyển gần nhất phía trước đã có Chương, không có thì ngay
-// trước Chương đầu của Quyển gần nhất phía sau, mọi Quyển đều trống thì cuối Truyện. «Cuối», «đầu» tính theo thứ
-// tự kể; `chapters` là các Chương không ở Lưu trữ, `ids` là các Chương đang dời.
-export function volumeOrderPlace(
-  volumes: readonly { readonly volume_id: string }[],
-  chapters: readonly Pick<Placed, "chapter_id" | "volume_id">[],
-  ids: readonly ChapterId[],
-  volume: string,
-): Place {
-  const rest = chapters.filter((item) => !ids.includes(item.chapter_id));
-  const at = volumes.findIndex((item) => item.volume_id === volume);
-  for (const { volume_id } of volumes.slice(0, at + 1).reverse()) {
-    const last = rest.findLast((item) => item.volume_id === volume_id);
-    if (last) return { after: last.chapter_id };
-  }
-  for (const { volume_id } of volumes.slice(at + 1)) {
-    const first = rest.find((item) => item.volume_id === volume_id);
-    if (first) return { before: first.chapter_id };
-  }
-  return "end";
 }
 
 export interface NumberChange {

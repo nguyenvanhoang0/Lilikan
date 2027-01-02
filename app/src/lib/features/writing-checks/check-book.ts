@@ -8,6 +8,7 @@ import {
   type CheckSectionId,
 } from "./check-items";
 import type { CheckReport, Dismissal } from "./checks";
+import { lengthPlace, readDismissalKey } from "./dismissal-key";
 
 export { CHECK_SECTIONS, type CheckSectionId } from "./check-items";
 
@@ -34,6 +35,11 @@ interface Write {
   readonly doc: string;
   readonly row: DismissedRow;
   readonly kind: "add" | "remove";
+  // Lượt «Báo lại» gỡ luôn các lượt bỏ qua trước của cùng câu, cùng đoạn (phiếu P-G95).
+  readonly earlier?: readonly {
+    readonly opId: string;
+    readonly row: DismissedRow;
+  }[];
   // Có khi lượt gửi gần nhất hỏng.
   readonly error?: unknown;
 }
@@ -42,7 +48,7 @@ export interface FailedWrite {
   readonly id: string;
   readonly kind: "add" | "remove";
   readonly title: string;
-  // Dòng mà tác giả đã bấm: `key` của điều được báo, hoặc ID ở «Đã bỏ qua».
+  // Dòng mà tác giả đã bấm: khóa của dòng báo, không có số tiếng ở đuôi, hoặc ID ở «Đã bỏ qua».
   readonly rowKey: string;
   readonly error: unknown;
 }
@@ -65,6 +71,11 @@ interface BookState extends CheckItems {
   readonly leaving: readonly string[];
   readonly expanded: readonly CheckSectionId[];
 }
+
+const rowsOf = ({ row, earlier = [] }: Write): DismissedRow[] => [
+  row,
+  ...earlier.map((item) => item.row),
+];
 
 let localIds = 0;
 
@@ -117,7 +128,9 @@ export class CheckBook {
     const { saved, leaving } = this.#read();
     const going = this.#writesHere().filter(({ error }) => error === undefined);
     const gone = new Set(
-      going.filter(({ kind }) => kind === "remove").map(({ row }) => row.id),
+      going
+        .filter(({ kind }) => kind === "remove")
+        .flatMap((write) => rowsOf(write).map(({ id }) => id)),
     );
     return [
       ...saved.filter(({ id }) => !gone.has(id)),
@@ -125,6 +138,15 @@ export class CheckBook {
         .filter(({ kind, opId }) => kind === "add" && !leaving.includes(opId))
         .map(({ row }) => row),
     ];
+  }
+
+  // Danh sách «Đã bỏ qua»: một câu, một đoạn bỏ qua nhiều lần thì chỉ hiện lần sau cùng.
+  get listed(): readonly DismissedRow[] {
+    const rows = this.dismissed;
+    const places = rows.map(({ key }) => lengthPlace(key));
+    return rows.filter(
+      (_, at) => places[at] === null || places.lastIndexOf(places[at]) === at,
+    );
   }
 
   get failures(): readonly FailedWrite[] {
@@ -136,7 +158,7 @@ export class CheckBook {
               id: opId,
               kind,
               title: row.title,
-              rowKey: kind === "add" ? row.key : row.id,
+              rowKey: kind === "add" ? readDismissalKey(row.key).row : row.id,
               error,
             },
           ],
@@ -217,8 +239,24 @@ export class CheckBook {
       row = added;
     }
     if (!row) return { ok: true };
-    const opId = store?.newOpId() ?? `restored-${(localIds += 1)}`;
-    return this.#send({ opId, store, doc, kind: "remove", row });
+    const place = lengthPlace(row.key);
+    const newOpId = () => store?.newOpId() ?? `restored-${(localIds += 1)}`;
+    const earlier =
+      place !== null && this.#state.doc === doc
+        ? this.#state.saved
+            .filter(
+              ({ id, key }) => id !== row.id && lengthPlace(key) === place,
+            )
+            .map((item) => ({ opId: newOpId(), row: item }))
+        : [];
+    return this.#send({
+      opId: newOpId(),
+      store,
+      doc,
+      kind: "remove",
+      row,
+      earlier,
+    });
   }
 
   // Gửi lại đúng lượt đã hỏng, cùng `op_id`.
@@ -246,6 +284,7 @@ export class CheckBook {
     const others = () =>
       this.#state.writes.filter(({ opId }) => opId !== write.opId);
     const { store, row, kind, doc } = write;
+    const rowKey = (item: DismissedRow) => readDismissalKey(item.key).row;
     // Bỏ qua lại cùng chỗ thì lượt hỏng trước đó hết nghĩa.
     this.#write({
       writes: [
@@ -254,7 +293,7 @@ export class CheckBook {
             other.error === undefined ||
             other.doc !== doc ||
             other.kind !== kind ||
-            other.row.key !== row.key,
+            rowKey(other.row) !== rowKey(row),
         ),
         write,
       ],
@@ -262,7 +301,8 @@ export class CheckBook {
     const finish = (done: DismissedRow | null): DismissedRow => {
       this.settled += 1;
       const { saved } = this.#state;
-      const rest = saved.filter(({ id }) => id !== (done ?? row).id);
+      const left = done ? [done] : rowsOf(write);
+      const rest = saved.filter(({ id }) => left.every((own) => own.id !== id));
       this.#write({
         writes: others(),
         ...(this.#state.doc === doc && {
@@ -274,7 +314,12 @@ export class CheckBook {
     if (!store) return finish(kind === "add" ? row : null);
     try {
       if (kind === "add") return finish(await store.add(row, write.opId));
-      await store.remove(row.id, write.opId);
+      // Gửi lại cả loạt cùng `opId` cũ thì dòng đã gỡ vẫn báo thành công.
+      await Promise.all(
+        [{ opId: write.opId, row }, ...(write.earlier ?? [])].map((item) =>
+          store.remove(item.row.id, item.opId),
+        ),
+      );
       return finish(null);
     } catch (error) {
       const shown = this.#watchers > 0 && this.#state.doc === doc;

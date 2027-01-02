@@ -151,6 +151,7 @@ test("the writing commands of the ticket are the ones marked as writes", () => {
       "timeline.attach_scene",
       "wiki.create_profile",
       "side_frame.make_main",
+      "story.goal",
     ],
   );
 });
@@ -284,6 +285,7 @@ const EVERYTHING = {
   hasVersions: true,
   hasNotes: true,
   hasScenes: true,
+  canSetGoal: true,
 };
 
 test("the app lists exactly the commands that have something to run", () => {
