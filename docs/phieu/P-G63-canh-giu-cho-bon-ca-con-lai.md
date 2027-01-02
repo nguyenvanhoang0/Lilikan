@@ -9,18 +9,18 @@
 
 ## Mục lục đọc
 
-**10 mục · khoảng 5.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G63`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 5.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G63`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-G36-canh-giu-cho-theo-hai-dau.md` | dòng 24–80 | 24–80 | 1.062 |
-| 2 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 1–202 | 1–202 | 645 |
-| 3 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 1–200 | 1–200 | 851 |
+| 2 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 1–202 | 1–202 | 644 |
+| 3 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 1–200 | 1–200 | 873 |
 | 4 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/edit.rs` | dòng 1–200 | 1–200 | 915 |
 | 5 | `app/tests/editor.spec.js` | dòng 379–400 | 379–400 | 131 |
 | 6 | `docs/phieu/P-B04-editor-toi-thieu.md` | dòng 30–60 | 30–60 | 344 |
 | 7 | `app/src/lib/editor/extensions.ts` | dòng 139–235 | 139–235 | 449 |
-| 8 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/span.rs` | dòng 600–695 | 600–695 | 434 |
+| 8 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/span.rs` | dòng 600–695 | 600–695 | 439 |
 | 9 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/flow.rs` | dòng 545–687 | 545–687 | 568 |
 | 10 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/verbatim.rs` | dòng 50–131 | 50–131 | 350 |
 

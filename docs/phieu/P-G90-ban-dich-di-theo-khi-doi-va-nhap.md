@@ -17,8 +17,8 @@
 | 2 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 90–140 | 90–140 | 264 |
 | 3 | `crates/lilikan-core/src/modules/m01_idea/draft_moves.rs` | dòng 1–120 | 1–120 | 445 |
 | 4 | `crates/lilikan-core/src/contracts/doc_references.rs` | dòng 1–80 | 1–80 | 325 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1000–1040 | 1000–1040 | 111 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1225–1290 | 1225–1290 | 242 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1000–1040 | 1000–1040 | 112 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1225–1290 | 1225–1290 | 256 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/metadata.rs` | dòng 1–120 | 1–120 | 539 |
 | 8 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 1–89 | 1–89 | 331 |
 | 9 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 209–280 | 209–280 | 327 |

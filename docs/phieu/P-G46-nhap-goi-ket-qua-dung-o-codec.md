@@ -9,21 +9,21 @@
 
 ## Mục lục đọc
 
-**11 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G46`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G46`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 80–128 | 80–128 | 236 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 277–319 | 277–319 | 149 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 390–429 | 390–429 | 146 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 80–128 | 80–128 | 268 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 277–319 | 277–319 | 114 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 390–429 | 390–429 | 148 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/resume.rs` | dòng 150–185 | 150–185 | 119 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 280–295 | 280–295 | 37 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 420–448 | 420–448 | 135 |
 | 7 | `src-tauri/src/import_export.rs` | dòng 320–390 | 320–390 | 254 |
 | 8 | `docs/phieu/P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md` | dòng 78–125 | 78–125 | 1.063 |
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 144–215 | 144–215 | 234 |
-| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 215–260 | 215–260 | 149 |
-| 11 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/receipts.rs` | dòng 24–70 | 24–70 | 120 |
+| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 215–260 | 215–260 | 156 |
+| 11 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/receipts.rs` | dòng 24–70 | 24–70 | 123 |
 
 ## Mục tiêu
 

@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**20 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F13`; không mở cả tệp. Đọc đủ 20/20 mục trước khi sửa, ghi "Đã đọc 20/20" vào Bàn giao.
+**20 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F13`; không mở cả tệp. Đọc đủ 20/20 mục trước khi sửa, ghi "Đã đọc 20/20" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,12 +20,12 @@
 | 5 | `app/src/lib/features/archive/vault-rows.ts` | dòng 28–50 | 28–50 | 94 |
 | 6 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 75–78 | 75–78 | 174 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 55–125 | 55–125 | 361 |
-| 8 | `app/src/app/StudioPage.svelte` | dòng 713–820 | 713–820 | 473 |
+| 8 | `app/src/app/StudioPage.svelte` | dòng 713–820 | 713–820 | 557 |
 | 9 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 47–56 | 47–56 | 65 |
 | 10 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 105–125 | 105–125 | 113 |
 | 11 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 386–466 | 386–466 | 294 |
 | 12 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 30–62 | 30–62 | 175 |
-| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 448–464 | 448–464 | 76 |
+| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 448–464 | 448–464 | 69 |
 | 14 | `crates/lilikan-core/tests/import_package/reconciliation.rs` | dòng 143–195 | 143–195 | 177 |
 | 15 | `app/src/lib/features/propositions/propositions.ts` | dòng 305–320 | 305–320 | 77 |
 | 16 | `app/src/lib/features/propositions/propositions.ts` | dòng 455–464 | 455–464 | 29 |

@@ -14,9 +14,9 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m09_pub/codec/load.rs` | dòng 1–190 | 1–190 | 621 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 780–860 | 780–860 | 273 |
-| 3 | `crates/lilikan-core/src/modules/m02_wiki/package/placed.rs` | dòng 200–240 | 200–240 | 146 |
-| 4 | `crates/lilikan-core/src/modules/m02_wiki/package/placed.rs` | dòng 420–470 | 420–470 | 198 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 780–860 | 780–860 | 233 |
+| 3 | `crates/lilikan-core/src/modules/m02_wiki/package/placed.rs` | dòng 200–240 | 200–240 | 166 |
+| 4 | `crates/lilikan-core/src/modules/m02_wiki/package/placed.rs` | dòng 420–470 | 420–470 | 190 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 1–120 | 1–120 | 495 |
 
 ## Mục tiêu

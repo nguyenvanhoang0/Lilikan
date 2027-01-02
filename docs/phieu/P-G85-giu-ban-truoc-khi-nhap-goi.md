@@ -16,7 +16,7 @@
 | 1 | `docs/phieu/P-F98-nhap-goi-noi-that-ve-ban-bi-thay.md` | dòng 24–55 | 24–55 | 467 |
 | 2 | `docs/phieu/P-A90-xuat-mot-truyen-thanh-goi-zip.md` | dòng 25–70 | 25–70 | 838 |
 | 3 | `docs/phieu/P-G73-giu-ban-truoc-khi-nang-cap-kho.md` | dòng 25–70 | 25–70 | 1.233 |
-| 4 | `src-tauri/src/import_export.rs` | dòng 463–538 | 463–538 | 200 |
+| 4 | `src-tauri/src/import_export.rs` | dòng 463–538 | 463–538 | 225 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/export/package_archive.rs` | dòng 40–172 | 40–172 | 452 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 48–83 | 48–83 | 235 |
 | 7 | `src-tauri/src/jobs.rs` | dòng 62–67 | 62–67 | 13 |

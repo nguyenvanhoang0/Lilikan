@@ -17,13 +17,13 @@
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/export/snapshot.rs` | dòng 310–460 | 310–460 | 555 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 46–136 | 46–136 | 369 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 150–270 | 150–270 | 407 |
-| 5 | `app/src/app/StudioPage.svelte` | dòng 1238–1410 | 1238–1410 | 687 |
-| 6 | `app/src/app/StudioPage.svelte` | dòng 1731–1945 | 1731–1945 | 805 |
+| 5 | `app/src/app/StudioPage.svelte` | dòng 1238–1410 | 1238–1410 | 647 |
+| 6 | `app/src/app/StudioPage.svelte` | dòng 1731–1945 | 1731–1945 | 722 |
 | 7 | `src-tauri/src/import_export.rs` | dòng 41–158 | 41–158 | 278 |
 | 8 | `crates/lilikan-core/src/foundation/n4_versions/relocation.rs` | dòng 15–55 | 15–55 | 199 |
 | 9 | `app/src/lib/features/command-palette/studio-commands.ts` | dòng 90–120 | 90–120 | 75 |
-| 10 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 105–125 | 105–125 | 64 |
-| 11 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 326–406 | 326–406 | 322 |
+| 10 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 105–125 | 105–125 | 110 |
+| 11 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 326–406 | 326–406 | 325 |
 
 ## Mục tiêu
 

@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/modules/m07_facts/change.rs` | dòng 1–80 | 1–80 | 348 |
 | 3 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 1–120 | 1–120 | 508 |
 | 4 | `docs/phieu/P-K20-nguon-cua-ho-so.md` | dòng 26–75 | 26–75 | 905 |
-| 5 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 70–97 | 70–97 | 237 |
+| 5 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 70–97 | 70–97 | 227 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/anchor_save.rs` | dòng 18–60 | 18–60 | 169 |
 | 7 | `crates/lilikan-core/src/modules/m07_facts/package/mod.rs` | dòng 1–38 | 1–38 | 167 |
 | 8 | `crates/lilikan-core/src/modules/m02_wiki/package/cited.rs` | dòng 74–179 | 74–179 | 357 |

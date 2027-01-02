@@ -13,18 +13,18 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1342–1385 | 1342–1385 | 117 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 125–232 | 125–232 | 589 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 152–169 | 152–169 | 122 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1342–1385 | 1342–1385 | 134 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 125–232 | 125–232 | 596 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 152–169 | 152–169 | 123 |
 | 4 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 63–201 | 63–201 | 395 |
 | 5 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 33–63 | 33–63 | 169 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 680–745 | 680–745 | 217 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 680–745 | 680–745 | 204 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 240–300 | 240–300 | 167 |
-| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/resume.rs` | dòng 140–182 | 140–182 | 145 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/resume.rs` | dòng 140–182 | 140–182 | 156 |
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot/document_records.rs` | dòng 45–103 | 45–103 | 315 |
-| 10 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 109–583 | 109–583 | 1.436 |
-| 11 | `src-tauri/src/import_export.rs` | dòng 335–385 | 335–385 | 173 |
-| 12 | `crates/lilikan-core/tests/wiki_placed_package.rs` | dòng 835–875 | 835–875 | 145 |
+| 10 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 109–583 | 109–583 | 1.437 |
+| 11 | `src-tauri/src/import_export.rs` | dòng 335–385 | 335–385 | 166 |
+| 12 | `crates/lilikan-core/tests/wiki_placed_package.rs` | dòng 835–875 | 835–875 | 151 |
 
 ## Mục tiêu
 
