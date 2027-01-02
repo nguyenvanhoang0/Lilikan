@@ -236,7 +236,9 @@ test("empty sessions, story filter and geometry at 840px", async ({
   page: p,
 }) => {
   await p.setViewportSize({ width: 840, height: 720 });
-  await faults(p, [{ command: "jourSessionList", patch: { sessions: [] } }]);
+  // Cả Truyện lẫn mọi phạm vi đều chưa có phiên nào (P-F49, ca 3).
+  const blank = { command: "jourSessionList", patch: { sessions: [] } };
+  await faults(p, [blank, blank]);
   await p.goto(url);
   await save(p, "800");
   const box = async (l) => {
@@ -528,5 +530,8 @@ test("a disabled goal button explains the read-only vault", async ({
 }) => {
   await p.goto(url.replace("/#", "/?vault=read-only#"));
   await expect(open(p)).toBeDisabled();
-  await expect(p.getByTitle(/^Kho đang mở chỉ đọc/)).toBeVisible();
+  // Nút ghi chú ở hàng phiên cũng mang câu này (P-F49, ca 11).
+  await expect(
+    p.getByTitle(/^Kho đang mở chỉ đọc/).filter({ has: open(p) }),
+  ).toBeVisible();
 });

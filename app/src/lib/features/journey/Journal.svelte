@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { SvelteSet } from "svelte/reactivity";
   import {
     showToast,
     dismissToast,
@@ -9,6 +8,7 @@
   import { appCommands } from "../../bridge/app-commands";
   import { isAppError } from "../../bridge/gen/commands";
   import { PendingOp } from "../../bridge/pending-op";
+  import type { JourSessionDoc } from "../../types/gen/JourSessionDoc";
   import type { OpId } from "../../types/gen/OpId";
   import type { StoryId } from "../../types/gen/StoryId";
   import { t } from "../../i18n/translate";
@@ -18,39 +18,50 @@
   import JourneyPage from "./JourneyPage.svelte";
   import {
     applyMilestoneAction,
-    DEFAULT_FILTER,
     localDay,
+    shownDay,
+    shownRange,
     type JourneyData,
     type JourneyFilter,
     type JourneyTab,
-    type JourneySession,
-    type JourneyPeriodKey,
     type MilestoneAction,
     type OutputRequest,
+    type SessionRequest,
   } from "./journey";
   import { openJournal } from "./journal";
   import { goalAnswered } from "./goal-request.svelte";
+  import type { JourneyPlace } from "./journey-link";
+  import { SessionNotes } from "./session-notes.svelte";
+  import SessionList from "./SessionList.svelte";
   import { writeProblem, type WriteProblem } from "./write-problem";
   import { inStudioTab } from "../../shell/tab-host";
   // `onback` chỉ dùng trong tab của Soạn thảo; trang riêng về trang Truyện.
-  let { story, onback }: { story: string | null; onback: () => void } =
+  // `place`: tab, phạm vi, kỳ và phiên cần tới, khi mở từ Thư viện.
+  let {
+    story,
+    place,
+    onback,
+  }: { story: string | null; place: JourneyPlace; onback: () => void } =
     $props();
   const embedded = inStudioTab();
   const app = appCommands();
-  let journal: Awaited<ReturnType<typeof openJournal>>;
+  let journal = $state.raw() as Awaited<ReturnType<typeof openJournal>>;
   let data = $state.raw<JourneyData>();
   let missing = $state(false),
     failed = $state(false),
-    off = $state(false),
-    loading = $state(false);
+    off = $state(false);
   let recordingOff = $state<"library" | "story" | null>(null);
-  let page = $state<{ focusHeading: () => void }>();
+  let page = $state<{
+    focusHeading: () => void;
+    resetFilter: () => Promise<void>;
+  }>();
   let failure = $state<HTMLDivElement>();
   let goal = $state<{ refresh: () => Promise<void> }>();
-  let period: JourneyPeriodKey = "current";
+  let list = $state<{ refresh: () => Promise<void> }>();
   // Giữ ở đây để lỗi rồi «Thử lại» không đưa tác giả về mục Phiên và kỳ này.
-  let tab = $state<JourneyTab>("sessions");
-  let filter = $state.raw<JourneyFilter>(DEFAULT_FILTER);
+  let tab = $state<JourneyTab>(untrack(() => place.tab));
+  let filter = $state.raw<JourneyFilter>(untrack(() => place.filter));
+  let target = $state(untrack(() => place.session));
   // Khung của trang khi chưa có dữ liệu (phiếu P-F78): lần đọc lại giữ tên Truyện và các Quyển của lần đọc trước.
   let frame = $state.raw<JourneyData>({
     today: localDay(Date.now()),
@@ -58,15 +69,30 @@
     story_title: "",
     volumes: [],
     docs: [],
-    sessions: [],
     milestones: [],
     current_doc_id: null,
-    gaps: [],
     stages: [],
   });
-  let version = 0;
   let alive = true;
-  let seen = new SvelteSet<string>();
+  const notes = new SessionNotes(app, { showUndo, onoff: turnedOff });
+  const locked = $derived(
+    off
+      ? t("loi.module.off")
+      : app.readOnly()
+        ? t("loi.vault.read_only")
+        : undefined,
+  );
+  // Tách riêng để cột mốc đổi thì không đọc lại Phiên.
+  const today = $derived((data ?? frame).today);
+  const sessionRequest = $derived<SessionRequest>({
+    scope: filter.scope,
+    ...shownRange(today, filter),
+  });
+
+  function turnedOff() {
+    app.features.invalidate(journal.target);
+    off = true;
+  }
   // Nút «Thử lại» biến mất khi đọc lại: tiêu điểm về tiêu đề, hoặc về nút mới nếu lại lỗi. Tác giả đã sang chỗ khác
   // thì không kéo về.
   async function refocus() {
@@ -102,23 +128,13 @@
     }
   }
 
-  // Tab hiện ra lại thì đọc lại phiên, kể cả trong cùng ngày; danh sách đang có vẫn đứng yên tới khi đọc xong.
-  async function reappear() {
-    if (!data || failed || loading) return;
+  // Tab hiện ra lại thì đọc lại phiên, kể cả trong cùng ngày. Sang ngày mới thì kỳ đổi theo `today`, mục Phiên tự đọc.
+  function reappear() {
+    if (!data || failed) return;
     void readRecording(data.story_id as StoryId);
     void goal?.refresh();
-    const today = localDay(Date.now());
-    if (data.today !== today) return void change(period);
-    const token = version;
-    try {
-      const sessions = await journal.sessions(today, period);
-      if (token === version && data) {
-        seen = new SvelteSet();
-        data = { ...data, sessions };
-      }
-    } catch {
-      // Lượt đọc ngầm hỏng thì giữ danh sách đang có.
-    }
+    if (data.today === localDay(Date.now())) void list?.refresh();
+    else focus();
   }
 
   // Tab khuất của Soạn thảo vẫn gắn và mang `inert`; bỏ `inert` là tab vừa hiện ra.
@@ -129,7 +145,7 @@
     let hidden = panel.hasAttribute("inert");
     const observer = new globalThis.MutationObserver(() => {
       const now = panel.hasAttribute("inert");
-      if (hidden && !now) void reappear();
+      if (hidden && !now) reappear();
       hidden = now;
     });
     observer.observe(panel, { attributeFilter: ["inert"] });
@@ -137,8 +153,6 @@
   });
 
   async function load() {
-    version++;
-    loading = false;
     failed = false;
     data = undefined;
     if (!story || !/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(story)) {
@@ -149,34 +163,37 @@
       const result = await answered(
         app.libStoryGet({ story_id: story as StoryId }),
       ).catch((e) => {
-        if (isAppError(e) && e.code === "notfound.object") missing = true;
+        // Cột mốc ghim có thể thuộc một Truyện đã vào Lưu trữ.
+        if (isAppError(e) && e.code.startsWith("notfound.")) missing = true;
         throw e;
       });
       journal = await answered(openJournal(app, result));
       const today = localDay(Date.now());
-      const [enabled, sessions, milestones] = await answered(
+      const [enabled, milestones] = await answered(
         Promise.all([
           app.features.isEnabled(journal.target, "jour.goal"),
-          journal.sessions(today, period),
           journal.milestones(),
         ]),
       );
       off = !enabled;
       void readRecording(result.story.story_id);
-      seen = new SvelteSet();
       data = {
         today,
         story_id: result.story.story_id,
         story_title: result.story.title,
-        volumes: result.volumes,
+        // Cùng cách gọi với trang Truyện, kể cả Quyển chưa đặt tên.
+        volumes: result.volumes.map(({ volume_id, title }, index) => ({
+          volume_id,
+          title: title
+            ? t("library.story.volume_full", { number: index + 1, title })
+            : t("library.story.volume_full_untitled", { number: index + 1 }),
+        })),
         docs: journal.docs,
-        sessions,
         milestones,
         current_doc_id: null,
-        gaps: [],
         stages: [],
       };
-      frame = { ...data, docs: [], sessions: [], milestones: [] };
+      frame = { ...data, docs: [], milestones: [] };
     } catch {
       failed = true;
       // Như khi đọc mục tiêu lỗi: hộp không tự bật ở lượt đọc sau.
@@ -193,60 +210,13 @@
     return () => {
       alive = false;
       if (undoToast) dismissToast(undoToast);
-      version++;
     };
   });
-  async function change(next: JourneyPeriodKey) {
-    period = next;
-    // Đang báo lỗi thì chỉ nhớ kỳ, «Thử lại» đọc kỳ đó.
-    if (!data || failed) return;
-    const token = ++version;
-    loading = true;
-    const today = localDay(Date.now());
-    try {
-      const sessions = await answered(journal.sessions(today, next));
-      if (token === version && data) {
-        seen = new SvelteSet();
-        data = { ...data, today, sessions };
-      }
-    } catch {
-      if (token === version) failed = true;
-    } finally {
-      if (token === version) loading = false;
-    }
-  }
   function focus() {
-    if (data && !failed && !loading && data.today !== localDay(Date.now()))
-      void change(period);
+    const now = localDay(Date.now());
+    if (data && data.today !== now) data = { ...data, today: now };
   }
-  function visible(rows: readonly JourneySession[]) {
-    const token = version;
-    for (const row of rows) {
-      if (seen.has(row.session_id)) continue;
-      seen.add(row.session_id);
-      if (!row.note_count && (!row.doc_id || row.scope_id === story)) continue;
-      void journal
-        .details(row)
-        .then(([doc, notes]) => {
-          if (token !== version || !data) return;
-          const docs =
-            doc && !data.docs.some((d) => d.doc_id === doc.doc_id)
-              ? [...data.docs, doc]
-              : data.docs;
-          if (docs !== data.docs || notes)
-            data = {
-              ...data,
-              docs,
-              sessions: notes
-                ? data.sessions.map((s) => (s === row ? { ...s, notes } : s))
-                : data.sessions,
-            };
-        })
-        .catch(() => {
-          if (token === version) failed = true;
-        });
-    }
-  }
+
   const writes = new PendingOp();
   function send(action: MilestoneAction, op_id: OpId): Promise<unknown> {
     if (action.kind === "create") {
@@ -263,11 +233,7 @@
       : app.jourPinRemove(req);
   }
   async function write(action: MilestoneAction): Promise<WriteProblem | null> {
-    if (off || app.readOnly())
-      return {
-        message: t(off ? "loi.module.off" : "loi.vault.read_only"),
-        pending: false,
-      };
+    if (locked) return { message: locked, pending: false };
     // Gửi lại cùng tên và phạm vi sau khi mất phản hồi vẫn là lượt đó, dù form tạo lại mã và giờ.
     const key = JSON.stringify(
       action.kind === "create"
@@ -285,10 +251,7 @@
         return answered(send(action, op_id));
       });
     } catch (e) {
-      if (isAppError(e) && e.code === "module.off") {
-        app.features.invalidate(journal.target);
-        off = true;
-      }
+      if (isAppError(e) && e.code === "module.off") turnedOff();
       return writeProblem(e);
     }
     // Đã ghi xong: hiện ngay, rồi mới đọc lại. Lượt đọc lại hỏng thì không báo như lượt ghi hỏng.
@@ -307,6 +270,40 @@
     } catch {
       // Giữ danh sách đang có.
     }
+  }
+
+  async function openDoc(doc: JourSessionDoc, title: string) {
+    try {
+      const found = await answered(journal.find(doc));
+      if (!alive) return;
+      if (typeof found !== "string")
+        return void app.navigate({ page: "studio", target: found });
+      showToast({
+        message: t(`journey.sessions.doc_${found}`, { title }),
+        onview:
+          found === "archived"
+            ? () =>
+                app.navigate({
+                  page: "feature",
+                  id: "archive",
+                  params: new URLSearchParams(),
+                })
+            : undefined,
+      });
+    } catch (e) {
+      if (alive) showToast({ message: writeProblem(e).message });
+    }
+  }
+
+  function leave() {
+    if (embedded) onback();
+    else globalThis.location.hash = "#/story/" + story;
+  }
+
+  function reached(found: boolean) {
+    // Bài có thể đã dời khỏi Truyện sau phiên đó: tìm ở mọi phạm vi một lần rồi thôi.
+    if (!found && filter.scope !== "all") filter = { ...filter, scope: "all" };
+    else target = undefined;
   }
 </script>
 
@@ -328,17 +325,10 @@
     title={frame.story_title}
     ready={!!data && !failed}
     disabled={off || app.readOnly()}
-    reason={off
-      ? t("loi.module.off")
-      : app.readOnly()
-        ? t("loi.vault.read_only")
-        : undefined}
+    reason={locked}
     {showUndo}
     onday={focus}
-    onoff={() => {
-      app.features.invalidate(journal.target);
-      off = true;
-    }}
+    onoff={turnedOff}
   >
     {#snippet children(goalButton: Snippet, goalLine: Snippet)}
       <JourneyPage
@@ -359,8 +349,7 @@
           goalButton,
           goalLine,
           showUndo,
-          visible,
-          change,
+          refreshMilestones: () => void refreshMilestones(),
           openToolset: () =>
             app.navigate({
               page: "feature",
@@ -371,19 +360,42 @@
           recordingOff,
           openRecording: () =>
             app.navigate({ page: "settings", group: "data" }),
-          loading,
-          refreshMilestones: () => void refreshMilestones(),
           failure: failed ? readFailure : undefined,
         }}
         now={Date.now}
         onaction={write}
         onretry={() => void reread()}
         {embedded}
-        onback={() => {
-          if (embedded) onback();
-          else globalThis.location.hash = "#/story/" + story;
-        }}
-      />
+        onback={leave}
+      >
+        {#snippet sessions()}
+          <SessionList
+            bind:this={list}
+            request={sessionRequest}
+            read={(request: SessionRequest) =>
+              answered(
+                journal.sessions(request, -new Date().getTimezoneOffset()),
+              )}
+            {today}
+            day={shownDay(today, filter)}
+            docs={journal.docs}
+            story_title={(data ?? frame).story_title}
+            place={(doc: JourSessionDoc) => journal.place(doc)}
+            {notes}
+            {locked}
+            {target}
+            ontarget={reached}
+            onopendoc={(doc: JourSessionDoc, title: string) =>
+              void openDoc(doc, title)}
+            onperiod={(through: string | null) =>
+              (filter = { scope: filter.scope, through })}
+            onreset={() => void page?.resetFilter()}
+            backLabel={t(embedded ? "journey.back" : "journey.return")}
+            onback={leave}
+            onrestored={() => page?.focusHeading()}
+          />
+        {/snippet}
+      </JourneyPage>
     {/snippet}
   </DailyGoal>
 {/if}

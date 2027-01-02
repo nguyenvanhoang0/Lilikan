@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 d95bbdb93b4c2acc6397c11749856db9ce5827c9a5f2d0b0b4aaa53758235e68
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 c38c487f9f92d212ce3fbf15de0ed9b790711d4935e982a19eaf0371c445468d
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 import { invoke } from "@tauri-apps/api/core";
@@ -198,6 +198,8 @@ import type { JourNoteDeleteReq } from "../../types/gen/JourNoteDeleteReq";
 import type { JourNoteDeleteRes } from "../../types/gen/JourNoteDeleteRes";
 import type { JourNoteEditReq } from "../../types/gen/JourNoteEditReq";
 import type { JourNoteEditRes } from "../../types/gen/JourNoteEditRes";
+import type { JourNoteLatestGetReq } from "../../types/gen/JourNoteLatestGetReq";
+import type { JourNoteLatestGetRes } from "../../types/gen/JourNoteLatestGetRes";
 import type { JourNoteListReq } from "../../types/gen/JourNoteListReq";
 import type { JourNoteListRes } from "../../types/gen/JourNoteListRes";
 import type { JourOutputGetReq } from "../../types/gen/JourOutputGetReq";
@@ -1175,6 +1177,10 @@ export function jourNoteDelete(req: JourNoteDeleteReq): Promise<JourNoteDeleteRe
 
 export function jourNoteEdit(req: JourNoteEditReq): Promise<JourNoteEditRes> {
   return invoke<JourNoteEditRes>("jour_note_edit", { req }).catch(throwAppError);
+}
+
+export function jourNoteLatestGet(req: JourNoteLatestGetReq): Promise<JourNoteLatestGetRes> {
+  return invoke<JourNoteLatestGetRes>("jour_note_latest_get", { req }).catch(throwAppError);
 }
 
 export function jourNoteList(req: JourNoteListReq): Promise<JourNoteListRes> {

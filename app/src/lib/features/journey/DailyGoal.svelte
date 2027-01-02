@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, untrack, type Snippet } from "svelte";
+  import { onMount, tick, untrack, type Snippet } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import { newOpId } from "../../bridge/commands";
   import { isAppError } from "../../bridge/gen/commands";
@@ -59,6 +59,7 @@
   let line = $state("");
   let failed = $state(false);
   let saving = $state(false);
+  let opener = $state<HTMLSpanElement>();
   let alive = true;
   let today = $state(localDay(Date.now()));
   // Mục tiêu lúc mở hộp.
@@ -293,6 +294,12 @@
     goal.state === "active"
       ? { ...goal, target: goal.scheduled.target, scheduled: null }
       : goal;
+  // Nút «Hoàn tác» hay «Thử lại» vừa bấm đã biến mất, còn nút mở hộp vừa hết mờ (phiếu P-F49, ca 16).
+  async function refocus() {
+    await tick();
+    if (globalThis.document.activeElement === globalThis.document.body)
+      opener?.querySelector("button")?.focus();
+  }
   // Đặt xong mà thanh trạng thái chưa bật mục này thì thông báo có lối bật (P-F51, ca 6).
   function showWhileWriting(kind: GoalChange["kind"]) {
     const bar = goalOnStatusBar();
@@ -344,16 +351,18 @@
               onview: () => void send(),
               viewLabel: t("journey.retry"),
             });
-          void refresh();
+          void refresh().then(refocus);
           return false;
         }
         if (alive) showUndo({ message: text });
         await reloadAfterWrite();
+        await refocus();
         return false;
       }
       if (change.kind === "update" && change.applied_day === null && previous)
         sayLaterTarget(previous, req.today, date);
       await reloadAfterWrite();
+      await refocus();
       return true;
     };
     return send();
@@ -438,10 +447,16 @@
   {#if failed && ready}
     <div class="failed" role="alert">
       <span>{t("journey.goal.error")}</span>
-      <Button label={t("journey.retry")} onclick={() => void refresh()} />
+      <Button
+        label={t("journey.retry")}
+        onclick={() => void refresh().then(refocus)}
+      />
     </div>
   {/if}
-  <span title={reason ?? (failed ? t("journey.goal.error") : undefined)}>
+  <span
+    bind:this={opener}
+    title={reason ?? (failed ? t("journey.goal.error") : undefined)}
+  >
     <Button
       label={t("journey.goal.open")}
       disabled={disabled || saving || !ready || !goals}

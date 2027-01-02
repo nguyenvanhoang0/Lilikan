@@ -297,6 +297,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         proposition::prop_closing_restore,
         journey::jour_session_list,
         journey::jour_note_list,
+        journey::jour_note_latest_get,
         journey::jour_note_add,
         journey::jour_note_edit,
         journey::jour_note_delete,

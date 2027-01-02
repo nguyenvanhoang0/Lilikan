@@ -44,16 +44,13 @@ test("story opens a week and preserves hidden pin across undo and reload", async
     p.getByRole("listitem").filter({ hasText: "Cầu Bến Gió" }).last(),
   ).toContainText("22 phút");
   expect(await calls(p, "jourSessionList")).toEqual([
-    { filter: "all", from_day: "2026-11-25", through_day: "2026-12-01" },
+    { filter: { story }, from_day: "2026-11-25", through_day: "2026-12-01" },
   ]);
   await expect(p.getByRole("tab")).toHaveText([
     "Phiên",
     "Cột mốc",
     "Sản lượng",
   ]);
-  await expect(
-    p.getByRole("tabpanel").getByRole("button", { name: /Cầu Bến Gió/ }),
-  ).toHaveCount(0);
   await expect(p.getByRole("tabpanel").getByRole("link")).toHaveCount(0);
   await milestones(p);
   await create(p);
@@ -137,6 +134,17 @@ test("500 sessions resolve only visible contexts and notes", async ({
 
     end_estimated: true,
     targets: [],
+    docs: i
+      ? [
+          {
+            doc_id: i === 24 ? deleted : w.act_sessions[0].doc_id,
+            story_id: other,
+            words: 1,
+            active_ms: null,
+          },
+        ]
+      : [],
+    open: false,
     note_count: i ? 0 : 2,
   }));
   await p.addInitScript(
@@ -168,11 +176,16 @@ test("500 sessions resolve only visible contexts and notes", async ({
     },
   );
   await patch(p, [
-    { command: "jourSessionList", callNumber: 1, patch: { sessions } },
+    {
+      command: "jourSessionList",
+      callNumber: 1,
+      patch: { sessions: sessions.slice(0, 1) },
+    },
+    { command: "jourSessionList", callNumber: 2, patch: { sessions } },
     {
       command: "jourNoteList",
       callNumber: 1,
-      patch: {
+      replace: {
         notes: [
           { note_no: 1, body: "Một" },
           { note_no: 2, body: "Hai" },
@@ -183,10 +196,9 @@ test("500 sessions resolve only visible contexts and notes", async ({
   await p.goto("/" + url);
   const first = p
     .getByRole("listitem")
-    .filter({ hasText: "Tài liệu không còn trong kho" })
+    .filter({ hasText: "Bài đã dời đi hoặc đã xóa" })
     .first();
-  await expect(first).toContainText("30/11 · 23:48");
-  await expect(first).toContainText("01/12 · ~00:13");
+  await expect(first).toContainText("30/11 · 23:48–~00:13 hôm sau");
   await expect(first).toContainText("Chưa đo");
   await expect(first).toContainText("Hai");
   await expect(first.locator("small")).toHaveText(["Một", "Hai"]);
@@ -210,7 +222,7 @@ test("500 sessions resolve only visible contexts and notes", async ({
   const rows = p.getByRole("tabpanel").getByRole("listitem");
   await expect(rows.nth(23)).toContainText("Tài liệu Truyện kia");
   await expect(rows.nth(23)).toContainText("1 phút");
-  await expect(rows.nth(24)).toContainText("Tài liệu không còn trong kho");
+  await expect(rows.nth(24)).toContainText("Bài đã dời đi hoặc đã xóa");
   await expect(rows.nth(24)).toContainText("2 phút");
   expect(await calls(p, "libDocPlaceGet")).toEqual([
     { context_id: w.stories[1].context_id, doc_id: w.act_sessions[0].doc_id },
@@ -220,13 +232,16 @@ test("500 sessions resolve only visible contexts and notes", async ({
   expect(
     (await calls(p, "libStoryGet")).filter((r) => r.story_id === other),
   ).toHaveLength(1);
-  expect(await calls(p, "jourSessionList")).toHaveLength(1);
+  expect((await calls(p, "jourSessionList")).map((r) => r.filter)).toEqual([
+    { story },
+    "all",
+  ]);
   expect(
     await first.evaluate(
       (el) =>
         el.scrollWidth <= el.clientWidth &&
         el.offsetHeight >= 50 &&
-        el.children[0].offsetWidth === 120 &&
+        el.children[0].offsetWidth >= 192 &&
         el.children[1].getBoundingClientRect().left -
           el.children[0].getBoundingClientRect().right ===
           12 &&
@@ -252,13 +267,11 @@ for (const mode of ["empty", "off", "read-only", "error"])
               },
             ]
           : mode === "empty"
-            ? [
-                {
-                  command: "jourSessionList",
-                  callNumber: 1,
-                  patch: { sessions: [] },
-                },
-              ]
+            ? [1, 2].map((callNumber) => ({
+                command: "jourSessionList",
+                callNumber,
+                patch: { sessions: [] },
+              }))
             : [],
     );
     await p.goto((mode === "read-only" ? "/?vault=read-only" : "/") + url);
@@ -381,6 +394,8 @@ test.describe("display zone", () => {
       end_estimated: !!i,
       active_ms: null,
       targets: [],
+      docs: [],
+      open: false,
       note_count: 0,
     }));
     await patch(p, [
@@ -389,7 +404,7 @@ test.describe("display zone", () => {
     await p.goto("/" + url);
     await expect(p.getByRole("tabpanel")).toContainText("30/11 · 17:05–17:20");
     await expect(p.getByRole("tabpanel")).toContainText(
-      "30/11 · 23:55–01/12 · ~00:10",
+      "30/11 · 23:55–~00:10 hôm sau",
     );
     expect((await calls(p, "jourSessionList"))[0].from_day).toBe("2026-12-01");
   });
@@ -480,10 +495,15 @@ test.describe("P-E34 output", () => {
     ],
     sum(1250, 94.8, 4),
   );
+  // Mục Phiên mở trước và đọc một lượt để biết ngày tắt ghi, nên lượt đầu của Sản lượng là lượt thứ hai.
   const outputs = (p, items) =>
     patch(
       p,
-      items.map((item) => ({ command: "jourOutputGet", ...item })),
+      items.map(({ callNumber, ...item }, index) => ({
+        command: "jourOutputGet",
+        ...item,
+        ...(!item.match && { callNumber: (callNumber ?? index + 1) + 1 }),
+      })),
     );
   const open = (p) => p.getByRole("tab", { name: "Sản lượng" }).click();
   const panel = (p) => p.getByRole("tabpanel");
@@ -494,7 +514,8 @@ test.describe("P-E34 output", () => {
     await p.getByRole("combobox", { name: "Phạm vi" }).click();
     await p.getByRole("option", { name }).click();
   };
-  const previous = (p) => p.getByRole("radio", { name: "18–24/11" });
+  const previous = (p) => button(p, "Bảy ngày trước");
+  const period = (p) => p.getByRole("group", { name: "Kỳ" });
   const view = (p) => p.getByRole("radiogroup", { name: "Cách xem" });
   const last = async (p) => (await calls(p, "jourOutputGet")).at(-1);
 
@@ -613,6 +634,7 @@ test.describe("P-E34 output", () => {
     const requests = await calls(p, "jourOutputGet");
     expect(requests).toEqual([
       { ...range, scope: { story } },
+      { ...range, scope: { story } },
       { ...range, scope: "all" },
       { ...range, scope: { volume: w.volumes[0].volume_id } },
       { ...range, scope: "standalone" },
@@ -631,11 +653,11 @@ test.describe("P-E34 output", () => {
     ]);
     await p.goto("/" + url);
     await open(p);
-    await previous(p).check();
+    await previous(p).click();
     await scope(p, "Tất cả");
     await view(p).getByRole("radio", { name: "Truyện và Wiki" }).check();
     await expect(stats(p)).toContainText("444");
-    for (const n of [3, 1, 2]) await ipc(p).release("jourOutputGet", n);
+    for (const n of [4, 2, 3]) await ipc(p).release("jourOutputGet", n);
     await expect
       .poll(() =>
         p.evaluate(
@@ -645,7 +667,7 @@ test.describe("P-E34 output", () => {
             ).length,
         ),
       )
-      .toBe(4);
+      .toBe(5);
     await expect(stats(p)).toContainText("444");
   });
 
@@ -672,7 +694,7 @@ test.describe("P-E34 output", () => {
 
     for (const change of [
       () => scope(p, "Tất cả"),
-      () => previous(p).check(),
+      () => previous(p).click(),
     ]) {
       await open(p);
       await days(p).getByRole("button").last().click();
@@ -688,10 +710,15 @@ test.describe("P-E34 output", () => {
     const wiki = (words, wiki_words) =>
       typed(words, 10, 0, { wiki_words, wiki_minutes: 5 });
     await patch(p, [
-      // Kỳ không có phiên nào: câu của ngày đứng trước «Chưa có phiên được ghi.».
-      { command: "jourSessionList", callNumber: 1, patch: { sessions: [] } },
-      ...Array.from({ length: 4 }, () => ({
+      // Cả nhật ký chưa có phiên nào: câu của ngày đứng trước «Chưa có phiên được ghi.».
+      ...[1, 2].map((callNumber) => ({
+        command: "jourSessionList",
+        callNumber,
+        patch: { sessions: [], nearest_before_day: null },
+      })),
+      ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((callNumber) => ({
         command: "jourOutputGet",
+        callNumber,
         replace: report(
           [wiki(300, 300), wiki(350, 300), wiki(0, 0), typed(130, 30, 0)],
           sum(780, 30, 0),
@@ -716,8 +743,9 @@ test.describe("P-E34 output", () => {
 
   test("a failed read stays inside the output view", async ({ page: p }) => {
     await outputs(p, [
+      // Lượt giữa là của mục Phiên khi tác giả ghé qua.
       { callNumber: 1, code: "db.busy" },
-      { callNumber: 2, code: "db.busy" },
+      { callNumber: 3, code: "db.busy" },
     ]);
     await p.goto("/" + url);
     await open(p);
@@ -738,20 +766,15 @@ test.describe("P-E34 output", () => {
   test("a failed period keeps the view and the period after retrying", async ({
     page: p,
   }) => {
-    await patch(p, [
-      { command: "jourSessionList", callNumber: 2, code: "db.busy" },
-    ]);
+    await outputs(p, [{ callNumber: 2, code: "db.busy" }]);
     await p.goto("/" + url);
     await open(p);
-    // Màn biến mất ngay khi đọc lỗi nên không chờ được dấu chọn.
+    await expect(days(p)).toBeVisible();
     await previous(p).click();
     await button(p, "Thử lại").click();
     await expect(days(p)).toBeVisible();
-    await expect(previous(p)).toBeChecked();
+    await expect(period(p)).toContainText("18–24/11");
     expect((await last(p)).from).toBe("2026-11-18");
-    expect((await calls(p, "jourSessionList")).at(-1).from_day).toBe(
-      "2026-11-18",
-    );
   });
 
   test("the wiki view is remembered and never sent to a volume", async ({

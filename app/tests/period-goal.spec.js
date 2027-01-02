@@ -487,6 +487,23 @@ test.describe("case 5g: the core stays silent", () => {
     await expect(p.getByText("Không đọc được mục tiêu viết.")).toHaveCount(0);
   });
 
+  test("reading sessions times out inside its section and can be read again", async ({
+    page: p,
+  }) => {
+    await expect(open(p)).toBeEnabled();
+    const before = (await calls(p, "jourSessionList")).length;
+    const held = await silence(p, "jourSessionList", before + 1);
+    await p.getByRole("combobox", { name: "Phạm vi" }).click();
+    await p.getByRole("option", { name: "Tất cả", exact: true }).click();
+    await held();
+    await p.clock.runFor(DEADLINE);
+    await expect(p.getByText("Không đọc được nhật ký viết.")).toBeVisible();
+    await expect(open(p)).toBeEnabled();
+    await retry(p).click();
+    await expect(p.getByText("Không đọc được nhật ký viết.")).toHaveCount(0);
+    await expect(p.locator("[data-session]").first()).toBeVisible();
+  });
+
   test("a milestone times out and is sent again with the same op_id", async ({
     page: p,
   }) => {

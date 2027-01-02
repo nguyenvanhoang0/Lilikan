@@ -19,6 +19,7 @@
   import ErrorState from "../../ui/basic/ErrorState.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import JourneyLines from "./JourneyLines.svelte";
   import LoadError from "./LoadError.svelte";
   import type { DraftRef } from "./draft-moves";
   import DraftList from "./DraftList.svelte";
@@ -913,7 +914,7 @@
   {/if}
 {/snippet}
 
-{#snippet head({ state: point, busy, open }: ResumeHead)}
+{#snippet head({ state: point, journey, busy, open }: ResumeHead)}
   {@const ready = error === null && shelf !== null}
   <div class="page-head">
     <div class="heading">
@@ -948,6 +949,7 @@
           <ErrorState error={point.error} onretry={point.retry} />
         </div>
       {/if}
+      {#if ready && journey}<JourneyLines {...journey} />{/if}
     </div>
     {#if ready}
       <div class="actions">

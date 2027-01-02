@@ -504,6 +504,97 @@ test("the session list is read again when the journey tab comes back", async ({
   await expect.poll(reads).toBeGreaterThan(before);
 });
 
+// Chỗ giao của P-F49 và P-F51: lượt đọc ngầm giữ kỳ đang xem và danh sách đang có, kể cả khi lượt đó hỏng.
+test("coming back to the journey tab keeps the list until the new one is read", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 8, 12));
+  await openChapter(page);
+  await openFromPlus(page, JOURNEY);
+  const rows = panel(page).locator("[data-session]");
+  const period = panel(page).getByRole("group", { name: "Kỳ" });
+  await button(period, "Bảy ngày trước").click();
+  await expect(period).toContainText("25/11–01/12");
+  await expect(rows).toHaveCount(2);
+
+  const away = async () => {
+    await strip(page).getByRole("tab").first().click();
+    await expect(writing(page)).toBeVisible();
+    const next = (await count(page, "jourSessionList")) + 1;
+    return {
+      next,
+      back: () =>
+        strip(page).getByRole("tab", { name: JOURNEY, exact: true }).click(),
+    };
+  };
+
+  const slow = await away();
+  await ipc(page).hold("jourSessionList", slow.next);
+  await slow.back();
+  await expect.poll(() => ipc(page).held()).toHaveLength(1);
+  await expect(rows).toHaveCount(2);
+  const call = (await ipc(page).calls()).findLast(
+    ({ command }) => command === "jourSessionList",
+  );
+  expect(call.req).toMatchObject({
+    from_day: "2026-11-25",
+    through_day: "2026-12-01",
+  });
+  await ipc(page).release("jourSessionList", slow.next);
+
+  const broken = await away();
+  await ipc(page).fail("jourSessionList", broken.next, "db.busy");
+  await broken.back();
+  await expect
+    .poll(() => count(page, "jourSessionList"))
+    .toBeGreaterThanOrEqual(broken.next);
+  await expect(rows).toHaveCount(2);
+  await expect(panel(page).getByRole("alert")).toHaveCount(0);
+
+  const [session] = (
+    await page.evaluate(() =>
+      fetch("/src/lib/samples/workspace.json").then((r) => r.json()),
+    )
+  ).act_sessions;
+  const fresh = await away();
+  await page.evaluate(
+    ([callNumber, sessions]) =>
+      globalThis.lilikanSample.faults.push({
+        command: "jourSessionList",
+        callNumber,
+        replace: {
+          sessions,
+          nearest_before_day: null,
+          nearest_after_day: null,
+        },
+      }),
+    [
+      fresh.next,
+      [
+        {
+          session_id: session.session_id,
+          local_day: "2026-12-01",
+          started_utc_ms: new Date(2026, 11, 1, 19, 10).getTime(),
+          ended_utc_ms: new Date(2026, 11, 1, 21, 8).getTime(),
+          open: false,
+          end_estimated: false,
+          active_ms: 118 * 60_000,
+          total_active_ms: 118 * 60_000,
+          scope_id: STORY,
+          doc_id: null,
+          targets: [],
+          docs: [],
+          note_count: 0,
+        },
+      ],
+    ],
+  );
+  await fresh.back();
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("118 phút");
+  await expect(period).toContainText("25/11–01/12");
+});
+
 // Duyệt vòng 1 #1714: số của mục tiêu đọc lại cùng lúc với danh sách Phiên, không đứng ở số cũ.
 test("the goal line is read again when the journey tab comes back", async ({
   page,

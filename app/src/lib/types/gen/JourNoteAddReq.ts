@@ -4,4 +4,8 @@ import type { OpId } from "./OpId";
 /**
  * Yêu cầu thêm ghi chú một lần.
  */
-export type JourNoteAddReq = { op_id: OpId, session_id: string, body: string, };
+export type JourNoteAddReq = { op_id: OpId, session_id: string, body: string, 
+/**
+ * Giờ tạo cũ của ghi chú vừa xóa, chỉ dùng khi Hoàn tác; vắng là lấy giờ lúc ghi.
+ */
+created_utc_ms?: number, };

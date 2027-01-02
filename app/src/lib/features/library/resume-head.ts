@@ -30,8 +30,23 @@ export type ResumeState =
       readonly failed: ResumeFailure | null;
     };
 
+// Ghi chú lúc dừng và cột mốc đã ghim (phiếu P-F49). `open` trống khi chưa có Truyện nào để mở Hành trình viết.
+export interface ResumeJourney {
+  readonly note: {
+    readonly text: string;
+    readonly open: (() => void) | null;
+    readonly hide: () => void;
+  } | null;
+  readonly pin: {
+    readonly text: string;
+    readonly open: (() => void) | null;
+  } | null;
+}
+
 export interface ResumeHead {
   readonly state: ResumeState;
+  // Vắng ở vỏ không nối Hành trình viết.
+  readonly journey?: ResumeJourney;
   readonly busy: boolean;
   readonly open: () => void;
 }

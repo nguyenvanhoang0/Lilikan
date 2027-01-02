@@ -39,7 +39,7 @@ const SCREENS = [
       tab(page, "Phiên"),
       tab(page, "Sản lượng"),
       combobox(page, "Phạm vi"),
-      page.getByRole("radiogroup", { name: "Kỳ" }),
+      page.getByRole("group", { name: "Kỳ" }),
     ],
     dimmed: (page) => [combobox(page, "Phạm vi")],
     ready: (page) =>
@@ -226,11 +226,7 @@ test("P-F78 case 7: tabs and filters still change while Hành trình viết show
     each("jourPinList", { code: "db.busy" }),
   );
   await expect(retry(page)).toBeVisible();
-  await page
-    .getByRole("radiogroup", { name: "Kỳ" })
-    .getByRole("radio")
-    .nth(1)
-    .check({ force: true });
+  await page.getByRole("button", { name: "Bảy ngày trước" }).click();
   await tab(page, "Cột mốc").click();
   await expect(tab(page, "Cột mốc")).toHaveAttribute("aria-selected", "true");
   await expect(retry(page)).toBeVisible();
@@ -238,16 +234,20 @@ test("P-F78 case 7: tabs and filters still change while Hành trình viết show
     (await ipc(page).calls()).filter(
       ({ command }) => command === "jourSessionList",
     );
-  const [{ req: first }] = await reads();
   await page.evaluate(() => {
     globalThis.lilikanSample.faults.length = 0;
   });
   await retry(page).click();
   await expect(retry(page)).toHaveCount(0);
   // «Thử lại» đọc đúng kỳ vừa chọn.
-  expect(JSON.stringify((await reads()).at(-1).req)).not.toBe(
-    JSON.stringify(first),
-  );
+  const weekAgo = await page.evaluate(() => {
+    const day = new Date();
+    day.setDate(day.getDate() - 7);
+    return day.toLocaleDateString("sv");
+  });
+  await tab(page, "Phiên").click();
+  await expect.poll(async () => (await reads()).length).toBe(1);
+  expect((await reads())[0].req.through_day).toBe(weekAgo);
 });
 
 test("P-F78 case 7: tabs and filters still change while Tiến độ shows an error", async ({

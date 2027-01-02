@@ -4,22 +4,22 @@
 - **Ảnh hưởng đến** Hành trình viết, Thư viện, thẻ Viết tiếp.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-107, MD-109, MD-110, MD-111 phần ghi chú. TL gom vào một phiếu để chạy CI một lần. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 3, 10, 11, 12. TL sửa 30/12 theo [đối chiếu giao diện 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1710-hanh-trinh.md). TL sửa 31/12 theo [đối chiếu mục đích 8:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0813-muc-tieu-hanh-trinh.md). Hợp đồng đã đổi ở [#1474](https://github.com/nguyenvanhoang0/Lilikan/pull/1474) (P-G20). TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1730.md). TL sửa 31/12 theo mô phỏng [#1697](https://github.com/nguyenvanhoang0/Lilikan/pull/1697). TL sửa 1/1 theo [đối chiếu thiết kế 2:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/0211-hanh-trinh.md). Ca 9, 10: «thẻ Viết tiếp» nay là một dòng dưới tiêu đề Thư viện ([P-E73](P-E73-ke-tim-sap-xep-the-du-thong-tin.md)); ghi chú và cột mốc đã ghim đặt ngay dưới dòng đó. TL sửa 1/1 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1430.md).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1697 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1697 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-E34](P-E34-noi-san-luong.md) đã gộp #1295) ([P-G20](P-G20-phien-dang-viet-va-phien-gan-nhat.md) đã gộp #1474); **Mở khóa** [P-G21](P-G21-ghi-viec-da-lam-ngoai-soan-thao.md)
 
 ## Mục lục đọc
 
-**7 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F49`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 4.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F49`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 80–301 | 80–301 | 664 |
-| 2 | `app/src/lib/features/journey/SessionList.svelte` | dòng 1–195 | 1–195 | 482 |
-| 3 | `app/src/lib/features/journey/journey.ts` | dòng 1–220 | 1–220 | 966 |
-| 4 | `app/src/lib/features/journey/journal.ts` | dòng 1–148 | 1–148 | 536 |
-| 5 | `app/src/lib/features/journey/vi.json` | dòng 1–134 | 1–134 | 1.052 |
+| 1 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 80–301 | 80–301 | 642 |
+| 2 | `app/src/lib/features/journey/SessionList.svelte` | dòng 1–195 | 1–195 | 790 |
+| 3 | `app/src/lib/features/journey/journey.ts` | dòng 1–220 | 1–220 | 1.101 |
+| 4 | `app/src/lib/features/journey/journal.ts` | dòng 1–148 | 1–148 | 625 |
+| 5 | `app/src/lib/features/journey/vi.json` | dòng 1–134 | 1–134 | 988 |
 | 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 300–311 | 300–311 | 270 |
-| 7 | `app/src/app/LiveResumeCard.svelte` | dòng 50–112 | 50–112 | 266 |
+| 7 | `app/src/app/LiveResumeCard.svelte` | dòng 50–112 | 50–112 | 287 |
 
 ## Mục tiêu
 
@@ -74,13 +74,13 @@ Bệnh ba tuần, mở lại Hành trình viết: «Kỳ này không có phiên.
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 4, 5, 10 đỏ trước khi sửa.
+- [x] Mọi ca của Bảng ca; ca 1, 4, 5, 10 đỏ trước khi sửa.
 - [ ] **Người kiểm:** xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -90,4 +90,15 @@ Sản lượng (P-E34).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Trạng thái:** đủ các ca của Bảng ca. Đã đọc 7/7.
+- **Đã làm:** mục Phiên tự đọc theo bộ lọc của lõi (`SessionList.svelte`), nên lỗi của nó không chạm mục khác; phép lọc theo nơi bắt đầu chỉ còn ở `sample-rules.ts` của màn mẫu. Lượt ghi cột mốc và ghi chú trả lỗi về đúng ô, đúng hàng. Lõi: `jour_note_latest_get`; `jour_note_add` nhận `created_utc_ms`. Hai dòng ở Thư viện: `app/src/app/journey-lines.ts`.
+- **Điểm nối:** mở Hành trình viết ở đúng chỗ bằng `journeyParams()` (`journey-link.ts`). P-F61 nối `params: null` của `journey-lines.ts` khi kho chưa có Truyện.
+- **Chạm P-U13 (#1998)** ở `features/journey/`: bên gộp sau lấy `main`. `change(period)`, `visible`, `loading` của `Journal.svelte` không còn; đọc lại Phiên là đổi `request`.
+- **Chỗ lệch bản sao (A26):** ô Kỳ là nút lùi, tiến thay hai đoạn; cột giờ từ 192 px và nở theo chữ, thay 120 px, để giờ qua đêm ở một dòng; «Thêm ghi chú…» và ghi chú ở hàng; hai dòng ở Thư viện. Hình vào [nợ hình](../phat-trien/no-hinh/P-F49.md).
+- **Sửa vòng 1, 2:** cột giờ nở theo chữ; tên bài đọc lỗi được đọc lại; bộ thử không phụ thuộc phông.
+- **Sửa vòng 3:** lấy `main`, viết lại chỗ giao với P-F51. Tab hiện ra lại thì `SessionList.refresh()` đọc ngầm đúng kỳ đang xem, danh sách cũ đứng yên, lượt hỏng thì giữ nguyên. Đọc Phiên, ghi cột mốc có hạn chờ (ca 5g). `journey-lines.ts` dời sang `app/src/app/` vì luật RG-06. Ba ca mới, mỗi ca đỏ khi bỏ đúng phần của nó.
+- **Câu hỏi cho TL:**
+  1. Ca 11 «kho chỉ đọc»: hiểu là nút ghi mờ, còn hai dòng ở Thư viện chỉ ẩn khi tắt công cụ. Đúng không?
+  2. Ngày tắt ghi lấy từ `jour_output_get`, vì chỉ lệnh đó biết. Lệnh này lỗi thì phiên vẫn hiện, kèm một câu.
+  3. Bài đã dời sang Truyện khác sau phiên: lõi chưa có lệnh tìm nơi mới, nên màn nói «đã dời sang Truyện khác hoặc đã xóa», không mở. Bài ở Lưu trữ thì nói riêng.
+- **Tiêu hao:** một phiên; không đo được % hạn mức.
