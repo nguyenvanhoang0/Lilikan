@@ -1,3 +1,4 @@
+// nhóm: tool-rail, scene-forms, transfer
 // Cột công cụ nhớ chỗ, không bóp vùng viết; cột Timeline sửa, xóa được cảnh (phiếu P-F14). Số trong tên ca là hàng của
 // Bảng ca.
 import { expect, test } from "@playwright/test";
@@ -391,33 +392,39 @@ test("8 focus goes to the top of the column after a retry", async ({
 });
 
 for (const width of [280, 420])
-  test(`9 one 16 px margin and a one-line header at ${width} px`, async ({
-    page,
-  }) => {
-    await openTwo(page);
-    await tool(page).click();
-    if (width === 420) await grip(page).press("End");
-    const frame = await column(page).boundingBox();
-    expect(Math.round(frame.width)).toBeGreaterThanOrEqual(width - 2);
-    const left = await button(column(page), "Chương trước").boundingBox();
-    const right = await addPlan(page).boundingBox();
-    expect(Math.round(left.x - frame.x)).toBe(16);
-    expect(Math.round(frame.x + frame.width - right.x - right.width)).toBe(16);
-    expect(Math.abs(left.y - right.y)).toBeLessThan(2);
-    // Nhãn của lệnh ở dải chưa gắn cảnh không bị cắt.
-    const cut = await button(column(page), "Tạo cảnh từ các đoạn này").evaluate(
-      (node) =>
+  test(
+    `9 one 16 px margin and a one-line header at ${width} px`,
+    { tag: width === 280 ? [] : "@lap" },
+    async ({ page }) => {
+      await openTwo(page);
+      await tool(page).click();
+      if (width === 420) await grip(page).press("End");
+      const frame = await column(page).boundingBox();
+      expect(Math.round(frame.width)).toBeGreaterThanOrEqual(width - 2);
+      const left = await button(column(page), "Chương trước").boundingBox();
+      const right = await addPlan(page).boundingBox();
+      expect(Math.round(left.x - frame.x)).toBe(16);
+      expect(Math.round(frame.x + frame.width - right.x - right.width)).toBe(
+        16,
+      );
+      expect(Math.abs(left.y - right.y)).toBeLessThan(2);
+      // Nhãn của lệnh ở dải chưa gắn cảnh không bị cắt.
+      const cut = await button(
+        column(page),
+        "Tạo cảnh từ các đoạn này",
+      ).evaluate((node) =>
         [node, ...node.querySelectorAll("*")].some(
           (part) => part.scrollWidth > part.clientWidth + 1 && part.clientWidth,
         ),
-    );
-    expect(cut).toBeFalsy();
-    expect(
-      await column(page).evaluate(
-        (node) => node.scrollWidth - node.clientWidth,
-      ),
-    ).toBe(0);
-  });
+      );
+      expect(cut).toBeFalsy();
+      expect(
+        await column(page).evaluate(
+          (node) => node.scrollWidth - node.clientWidth,
+        ),
+      ).toBe(0);
+    },
+  );
 
 test("10 picking the marked scene again clears it; the bar stands below the list", async ({
   page,

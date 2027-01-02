@@ -1,3 +1,4 @@
+// nhóm: versions, studio-tabs
 // Mốc cuối phiên trong Soạn thảo thật (phiếu P-F44, Bảng ca): chữ đã tự lưu hết rồi mới rời thì cột Phiên bản vẫn có mốc
 // của buổi đó. Chuỗi lượt lưu và ca lỗi ở `session-end.test.js`; lõi thật ở `src-tauri/src/tests/session_end.rs`.
 import { expect, test } from "@playwright/test";

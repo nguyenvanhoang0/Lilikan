@@ -1,3 +1,4 @@
+// nhóm: library, structure
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
@@ -285,41 +286,46 @@ for (const [shape, number, ratio] of [
   ["portrait", 2, 0.25],
 ]) {
   for (const width of [1000, 360]) {
-    test(`B58-2 ${shape} image fits a ${width} × 600 window`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width: 1000, height: 600 });
-      await open(page, STORY_URL);
-      await setCover(page, number);
-      await page.setViewportSize({ width, height: 600 });
-      await viewCover(page).click();
-      await expect(viewerImage(page)).toBeVisible();
-      const seen = await viewerImage(page).evaluate((image) => {
-        const { left, top, right, bottom } = image.getBoundingClientRect();
-        const viewer = image.closest("dialog");
-        return {
-          left,
-          top,
-          right,
-          bottom,
-          scrolls: [viewer, document.querySelector("[data-scroll-pane]")].some(
-            (node) =>
-              node.scrollWidth > node.clientWidth ||
-              (node === viewer && node.scrollHeight > node.clientHeight),
-          ),
-        };
-      });
-      expect(seen.left).toBeGreaterThanOrEqual(0);
-      expect(seen.top).toBeGreaterThanOrEqual(0);
-      expect(seen.right).toBeLessThanOrEqual(width);
-      expect(seen.bottom).toBeLessThanOrEqual(600);
-      const shown = (seen.right - seen.left) / (seen.bottom - seen.top);
-      expect(Math.abs(shown / ratio - 1)).toBeLessThan(0.02);
-      expect(seen.scrolls).toBe(false);
-      await expect(
-        dialog(page).getByRole("button", { name: "Đóng" }),
-      ).toBeInViewport({ ratio: 1 });
-    });
+    test(
+      `B58-2 ${shape} image fits a ${width} × 600 window`,
+      { tag: width === 360 ? [] : "@lap" },
+      async ({ page }) => {
+        await page.setViewportSize({ width: 1000, height: 600 });
+        await open(page, STORY_URL);
+        await setCover(page, number);
+        await page.setViewportSize({ width, height: 600 });
+        await viewCover(page).click();
+        await expect(viewerImage(page)).toBeVisible();
+        const seen = await viewerImage(page).evaluate((image) => {
+          const { left, top, right, bottom } = image.getBoundingClientRect();
+          const viewer = image.closest("dialog");
+          return {
+            left,
+            top,
+            right,
+            bottom,
+            scrolls: [
+              viewer,
+              document.querySelector("[data-scroll-pane]"),
+            ].some(
+              (node) =>
+                node.scrollWidth > node.clientWidth ||
+                (node === viewer && node.scrollHeight > node.clientHeight),
+            ),
+          };
+        });
+        expect(seen.left).toBeGreaterThanOrEqual(0);
+        expect(seen.top).toBeGreaterThanOrEqual(0);
+        expect(seen.right).toBeLessThanOrEqual(width);
+        expect(seen.bottom).toBeLessThanOrEqual(600);
+        const shown = (seen.right - seen.left) / (seen.bottom - seen.top);
+        expect(Math.abs(shown / ratio - 1)).toBeLessThan(0.02);
+        expect(seen.scrolls).toBe(false);
+        await expect(
+          dialog(page).getByRole("button", { name: "Đóng" }),
+        ).toBeInViewport({ ratio: 1 });
+      },
+    );
   }
 }
 

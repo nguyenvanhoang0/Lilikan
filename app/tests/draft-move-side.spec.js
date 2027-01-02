@@ -1,3 +1,4 @@
+// nhóm: library, transfer, idea-capture, studio-tabs, versions
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";

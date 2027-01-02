@@ -1,3 +1,4 @@
+// nhóm: facts-timeline
 import { expect, test } from "@playwright/test";
 
 // Tab Wiki × Timeline trên dữ liệu mẫu (phiếu P-E24).
@@ -427,23 +428,27 @@ test.describe("situations", () => {
 });
 
 for (const width of [1100, 1440]) {
-  test(`fits ${width} px with targets of at least 24 px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    for (const query of ["", "state=many"]) {
-      await open(page, query);
-      await button(screen(page), "Xem tại mốc").click();
-      const report = await screen(page).evaluate((node) => {
-        const root = node.closest("[data-scroll-pane]");
-        return {
-          overflow: root.scrollWidth - root.clientWidth,
-          small: [...node.querySelectorAll("button, input")]
-            // Lớp nổi đang đóng vẫn nằm trong trang nhưng không có hình.
-            .filter((item) => item.getClientRects().length > 0)
-            .map((item) => item.getBoundingClientRect())
-            .filter((box) => box.width < 24 || box.height < 24).length,
-        };
-      });
-      expect(report).toEqual({ overflow: 0, small: 0 });
-    }
-  });
+  test(
+    `fits ${width} px with targets of at least 24 px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      for (const query of ["", "state=many"]) {
+        await open(page, query);
+        await button(screen(page), "Xem tại mốc").click();
+        const report = await screen(page).evaluate((node) => {
+          const root = node.closest("[data-scroll-pane]");
+          return {
+            overflow: root.scrollWidth - root.clientWidth,
+            small: [...node.querySelectorAll("button, input")]
+              // Lớp nổi đang đóng vẫn nằm trong trang nhưng không có hình.
+              .filter((item) => item.getClientRects().length > 0)
+              .map((item) => item.getBoundingClientRect())
+              .filter((box) => box.width < 24 || box.height < 24).length,
+          };
+        });
+        expect(report).toEqual({ overflow: 0, small: 0 });
+      }
+    },
+  );
 }

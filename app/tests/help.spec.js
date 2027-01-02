@@ -1,3 +1,4 @@
+// nhóm: settings-general, toolset
 // Trợ giúp, Thư viện chức năng và các câu của phiếu P-F70 trên bộ lệnh mẫu.
 import { expect, test } from "@playwright/test";
 import { clipboardText } from "./support/clipboard.js";
@@ -310,16 +311,20 @@ test("a tool that is off says so and leads to its switch (case 11)", async ({
 });
 
 for (const width of [1100, 1440])
-  test(`Help and the feature library fit at ${width} px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    for (const path of ["settings/help", "p/feature-library"]) {
-      await page.goto(`/#/${path}`);
-      await expect(
-        page.getByRole("heading", { level: 1 }).first(),
-      ).toBeVisible();
-      expect(await pageWidth(page)).toBe(width);
-    }
-  });
+  test(
+    `Help and the feature library fit at ${width} px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      for (const path of ["settings/help", "p/feature-library"]) {
+        await page.goto(`/#/${path}`);
+        await expect(
+          page.getByRole("heading", { level: 1 }).first(),
+        ).toBeVisible();
+        expect(await pageWidth(page)).toBe(width);
+      }
+    },
+  );
 
 test("the search page and the empty Timeline tab say what they cover (cases 9, 10)", async ({
   page,

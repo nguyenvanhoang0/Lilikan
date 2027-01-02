@@ -1,3 +1,4 @@
+// nhóm: journey
 // Nghiệm thu P-E07 trên màn thật với cầu mẫu.
 import { test, expect } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";

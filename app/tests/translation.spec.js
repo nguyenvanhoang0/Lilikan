@@ -1,3 +1,4 @@
+// nhóm: translation
 // Đối chiếu bản dịch trên dữ liệu mẫu (phiếu P-B86): hai khung, trạng thái nguồn, các hộp và tình huống.
 import { expect, test } from "@playwright/test";
 import { pageTop } from "./support/page-scroll.js";

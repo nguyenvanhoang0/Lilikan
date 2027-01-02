@@ -1,3 +1,4 @@
+// nhóm: timeline
 import { expect, test } from "@playwright/test";
 
 // Tab Timeline và cột Arc trên dữ liệu mẫu (phiếu P-B70).
@@ -603,31 +604,35 @@ test.describe("keyboard and geometry", () => {
   });
 
   for (const width of [1440, 1100]) {
-    test(`measures at ${width} px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 });
-      await open(page);
-      const controls = frame(page).locator(
-        "button, input, a, textarea, [role='combobox']",
-      );
-      expect(await controls.count()).toBeLessThanOrEqual(20);
-      await expect(page.locator("[data-chapter-map]")).toHaveCount(0);
-      await mapBar(page).click();
-      await timelineMenu(page).click();
-      await page.getByRole("menuitem", { name: "Arc…" }).click();
-      expect((await column(page).boundingBox()).width).toBe(300);
-      const small = await controls.evaluateAll((elements) =>
-        elements
-          .map((element) => element.getBoundingClientRect())
-          .filter(({ width: w, height: h }) => w < 24 || h < 24)
-          .map(({ width: w, height: h }) => `${w}×${h}`),
-      );
-      expect(small).toEqual([]);
-      const overflow = await page.evaluate(
-        () =>
-          document.querySelector("[data-scroll-pane]").scrollWidth -
-          document.querySelector("[data-scroll-pane]").clientWidth,
-      );
-      expect(overflow).toBeLessThanOrEqual(0);
-    });
+    test(
+      `measures at ${width} px`,
+      { tag: width === 1100 ? [] : "@lap" },
+      async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await open(page);
+        const controls = frame(page).locator(
+          "button, input, a, textarea, [role='combobox']",
+        );
+        expect(await controls.count()).toBeLessThanOrEqual(20);
+        await expect(page.locator("[data-chapter-map]")).toHaveCount(0);
+        await mapBar(page).click();
+        await timelineMenu(page).click();
+        await page.getByRole("menuitem", { name: "Arc…" }).click();
+        expect((await column(page).boundingBox()).width).toBe(300);
+        const small = await controls.evaluateAll((elements) =>
+          elements
+            .map((element) => element.getBoundingClientRect())
+            .filter(({ width: w, height: h }) => w < 24 || h < 24)
+            .map(({ width: w, height: h }) => `${w}×${h}`),
+        );
+        expect(small).toEqual([]);
+        const overflow = await page.evaluate(
+          () =>
+            document.querySelector("[data-scroll-pane]").scrollWidth -
+            document.querySelector("[data-scroll-pane]").clientWidth,
+        );
+        expect(overflow).toBeLessThanOrEqual(0);
+      },
+    );
   }
 });

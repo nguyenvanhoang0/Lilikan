@@ -1,3 +1,4 @@
+// nhóm: settings
 import { expect, test } from "@playwright/test";
 import journalCases from "./backup-journal.json" with { type: "json" };
 import {

@@ -1,3 +1,4 @@
+// nhóm: library, progress, structure, toolset
 // Nghiệm thu P-F18: tab trong trang Truyện. Số ca theo Bảng ca của phiếu.
 import { expect, test } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
@@ -449,21 +450,23 @@ test("P-F18 · 9 · Truyện tắt Timeline, một Quyển bật riêng thì li�
 });
 
 for (const width of [1100, 1440])
-  test(`P-F18 · hình · hàng tab cao 44 px, không tràn ở ${width} px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto("/" + at("progress"));
-    await shows(page, PROGRESS);
-    for (const name of [CHAPTERS, REVIEW, PROGRESS])
-      expect((await tab(page, name).boundingBox()).height).toBe(44);
-    // Tab con của màn Tiến độ giữ cỡ của nó.
-    expect((await SCREENS[PROGRESS](page).boundingBox()).height).toBeLessThan(
-      44,
-    );
-    expect(
-      await strip(page).evaluate(
-        (node) => node.scrollWidth <= node.clientWidth,
-      ),
-    ).toBe(true);
-  });
+  test(
+    `P-F18 · hình · hàng tab cao 44 px, không tràn ở ${width} px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/" + at("progress"));
+      await shows(page, PROGRESS);
+      for (const name of [CHAPTERS, REVIEW, PROGRESS])
+        expect((await tab(page, name).boundingBox()).height).toBe(44);
+      // Tab con của màn Tiến độ giữ cỡ của nó.
+      expect((await SCREENS[PROGRESS](page).boundingBox()).height).toBeLessThan(
+        44,
+      );
+      expect(
+        await strip(page).evaluate(
+          (node) => node.scrollWidth <= node.clientWidth,
+        ),
+      ).toBe(true);
+    },
+  );

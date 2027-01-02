@@ -41,6 +41,8 @@ jobs:
       rust_windows: ${{ steps.pv.outputs.rust_windows }}
       giao_dien_windows: ${{ steps.pv.outputs.giao_dien_windows }}
       nhap: ${{ steps.pv.outputs.nhap }}
+      specs: ${{ steps.ca.outputs.specs }}
+      skip: ${{ steps.ca.outputs.skip }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,6 +52,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: bash tools/ci_scope.sh
+      # Chỉ ở PR nộp duyệt: lượt có cả Windows (đợt gộp, main, nhãn `chạy-đủ`) không chọn nên chạy mọi ca.
+      # Bước này hỏng thì hai kết quả rỗng, job Giao diện cũng chạy mọi ca.
+      - name: Chọn tệp thử giao diện
+        id: ca
+        if: github.event_name == 'pull_request' && steps.pv.outputs.giao_dien == 'true' && steps.pv.outputs.giao_dien_windows == 'false'
+        continue-on-error: true
+        run: python3 tools/ci_specs.py --base HEAD^1
 
   # Dấu cho người đọc và `hang_viec.py`: các job nặng bị bỏ qua vì PR còn nháp, không phải vì không cần chạy.
   nhap:
@@ -91,7 +100,9 @@ jobs:
       - name: Bộ thử sinh và kiểm tên kiểu lệnh
         run: python3 -m unittest tools/test_generated_ts.py
       - name: Bộ thử xếp loại thay đổi của CI
-        run: python3 -m unittest tools/test_ci_scope.py
+        run: python3 -m unittest tools/test_ci_scope.py tools/test_ci_specs.py
+      - name: Nhóm của tệp thử giao diện
+        run: python3 tools/ci_specs.py --check
       - name: Bộ thử kiểm phiếu sẵn sàng
         run: python3 -m unittest tools/test_check_phieu_doc.py
       - name: Bộ thử của bộ kiểm ranh giới và danh sách lệnh
@@ -356,4 +367,14 @@ jobs:
       - name: Bộ thử Playwright
         if: steps.co.outputs.co == 'true'
         working-directory: app
-        run: pnpm test --browser=chromium --shard=${{ matrix.shard }}
+        shell: bash
+        env:
+          SHARD: ${{ matrix.shard }}
+          SPECS: ${{ needs.pham-vi.outputs.specs }}
+          SKIP: ${{ needs.pham-vi.outputs.skip }}
+        # Rỗng là mọi tệp, mọi ca (tools/ci_specs.py). Chọn ít tệp thì một phần có thể không có ca nào, vẫn tính là đạt.
+        run: |
+          args=(--browser=chromium "--shard=$SHARD")
+          if [ -n "$SKIP" ]; then args+=(--grep-invert "$SKIP"); fi
+          if [ -n "$SPECS" ]; then read -ra specs <<< "$SPECS"; args+=(--pass-with-no-tests "${specs[@]}"); fi
+          pnpm test "${args[@]}"

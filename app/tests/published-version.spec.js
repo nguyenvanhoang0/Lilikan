@@ -1,3 +1,4 @@
+// nhóm: progress, versions, studio-tabs
 // Mở lại đúng bản đã đăng, từ Tiến độ và từ cột Phiên bản (phiếu P-F46, ca 1, 2, 3, 6, 7), trên bộ lệnh mẫu.
 import { expect, test } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";

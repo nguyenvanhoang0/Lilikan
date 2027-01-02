@@ -1,3 +1,4 @@
+// nhóm: library, structure
 import { expect, test } from "@playwright/test";
 
 // Mục Quyển của trang Truyện theo canvas A0 09/12 (phiếu P-B20), trên bộ lệnh mẫu.
@@ -347,69 +348,71 @@ const LONG_VOLUME =
 const LONG_STORY =
   "Mùa gió chướng thổi qua những cánh đồng phía nam con sông lớn nơi làng chài cũ còn giữ nghề đan lưới";
 for (const width of [760, 1280]) {
-  test(`B20-4 volume covers keep 2:3 with long names at ${width} px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 800 });
-    const titles = ["", "Bến cũ", LONG_VOLUME, "Đ".repeat(120)];
-    await storyWithVolumes(page, titles, LONG_STORY);
-    const article = page.getByRole("article");
+  test(
+    `B20-4 volume covers keep 2:3 with long names at ${width} px`,
+    { tag: width === 760 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      const titles = ["", "Bến cũ", LONG_VOLUME, "Đ".repeat(120)];
+      await storyWithVolumes(page, titles, LONG_STORY);
+      const article = page.getByRole("article");
 
-    const ratios = (selector) =>
-      article.locator(selector).evaluateAll((nodes) =>
+      const ratios = (selector) =>
+        article.locator(selector).evaluateAll((nodes) =>
+          nodes.map((node) => {
+            const rect = node.getBoundingClientRect();
+            return { width: rect.width, height: rect.height };
+          }),
+        );
+      const expectTwoByThree = (boxes) => {
+        expect(boxes).toHaveLength(titles.length);
+        for (const box of boxes) {
+          expect(box.width).toBeGreaterThan(0);
+          expect(Math.abs(box.height - (box.width * 3) / 2)).toBeLessThan(1);
+        }
+      };
+
+      expectTwoByThree(await ratios(".volume-thumb"));
+      await page.getByRole("radio", { name: "Lưới" }).check();
+      await expect(volumeCards(page)).toHaveCount(titles.length);
+      expectTwoByThree(await ratios(".volume-cover"));
+
+      // Chữ không tràn ra ngoài bìa, và tên đầy đủ đọc được qua tên truy cập của bìa.
+      const spills = await article.locator(".volume-cover").evaluateAll(
+        (nodes) =>
+          nodes.filter((node) => {
+            const cover = node.getBoundingClientRect();
+            return [...node.children].some((child) => {
+              const rect = child.getBoundingClientRect();
+              return (
+                rect.top < cover.top - 0.5 || rect.bottom > cover.bottom + 0.5
+              );
+            });
+          }).length,
+      );
+      expect(spills).toBe(0);
+      await expect(
+        volumeCards(page)
+          .nth(2)
+          .getByRole("link", { name: `Mở trang Quyển 3 · ${LONG_VOLUME}` }),
+      ).toBeVisible();
+
+      // Thẻ cùng hàng không chồng nhau theo chiều dọc với hàng sau.
+      const cards = await volumeCards(page).evaluateAll((nodes) =>
         nodes.map((node) => {
           const rect = node.getBoundingClientRect();
-          return { width: rect.width, height: rect.height };
+          return { top: rect.top, bottom: rect.bottom };
         }),
       );
-    const expectTwoByThree = (boxes) => {
-      expect(boxes).toHaveLength(titles.length);
-      for (const box of boxes) {
-        expect(box.width).toBeGreaterThan(0);
-        expect(Math.abs(box.height - (box.width * 3) / 2)).toBeLessThan(1);
+      const rows = [...new Set(cards.map((card) => Math.round(card.top)))];
+      for (let row = 1; row < rows.length; row += 1) {
+        const above = cards.filter(
+          (card) => Math.round(card.top) === rows[row - 1],
+        );
+        expect(
+          Math.max(...above.map((card) => card.bottom)),
+        ).toBeLessThanOrEqual(rows[row]);
       }
-    };
-
-    expectTwoByThree(await ratios(".volume-thumb"));
-    await page.getByRole("radio", { name: "Lưới" }).check();
-    await expect(volumeCards(page)).toHaveCount(titles.length);
-    expectTwoByThree(await ratios(".volume-cover"));
-
-    // Chữ không tràn ra ngoài bìa, và tên đầy đủ đọc được qua tên truy cập của bìa.
-    const spills = await article.locator(".volume-cover").evaluateAll(
-      (nodes) =>
-        nodes.filter((node) => {
-          const cover = node.getBoundingClientRect();
-          return [...node.children].some((child) => {
-            const rect = child.getBoundingClientRect();
-            return (
-              rect.top < cover.top - 0.5 || rect.bottom > cover.bottom + 0.5
-            );
-          });
-        }).length,
-    );
-    expect(spills).toBe(0);
-    await expect(
-      volumeCards(page)
-        .nth(2)
-        .getByRole("link", { name: `Mở trang Quyển 3 · ${LONG_VOLUME}` }),
-    ).toBeVisible();
-
-    // Thẻ cùng hàng không chồng nhau theo chiều dọc với hàng sau.
-    const cards = await volumeCards(page).evaluateAll((nodes) =>
-      nodes.map((node) => {
-        const rect = node.getBoundingClientRect();
-        return { top: rect.top, bottom: rect.bottom };
-      }),
-    );
-    const rows = [...new Set(cards.map((card) => Math.round(card.top)))];
-    for (let row = 1; row < rows.length; row += 1) {
-      const above = cards.filter(
-        (card) => Math.round(card.top) === rows[row - 1],
-      );
-      expect(Math.max(...above.map((card) => card.bottom))).toBeLessThanOrEqual(
-        rows[row],
-      );
-    }
-  });
+    },
+  );
 }

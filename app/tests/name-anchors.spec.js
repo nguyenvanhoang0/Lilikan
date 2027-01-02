@@ -1,3 +1,4 @@
+// nhóm: editor
 // Bản văn của P-G47: trình soạn thật chạy từng thao tác, tệp mẫu giữ các đoạn ở mỗi lượt lưu, lõi đọc đúng tệp đó
 // (`crates/lilikan-core/src/modules/m02_wiki/tests/text_links/moves.rs`) để dời tên đã gắn.
 import { expect, test } from "@playwright/test";

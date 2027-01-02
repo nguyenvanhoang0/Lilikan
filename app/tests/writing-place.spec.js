@@ -1,3 +1,4 @@
+// nhóm: resume, search, studio-tabs
 // «Trở lại vùng viết» về Chương có lần sửa gần nhất (phiếu P-E81, Bảng ca), trên bộ lệnh mẫu. Chương «Màu mắt» là
 // Chương đang viết; kết quả Tìm kiếm mở ra «Cầu Bến Gió», Chương 1 của Truyện mẫu.
 import { expect, test } from "@playwright/test";
@@ -411,32 +412,34 @@ test("case 8: the way back leaves once the found chapter is edited", async ({
 
 // Hàng tab của phiếu P-F63: lối về đứng cạnh «←», không đẩy bố cục và ⋯ ra ngoài.
 for (const width of [1100, 840])
-  test(`case 8: the way back shares the tab row at ${width} px`, async ({
-    page,
-  }) => {
-    await writeColour(page);
-    await openFound(page);
-    await page.setViewportSize({ width, height: 700 });
-    const strip = page.locator("[data-tab-strip]");
-    const back = strip.locator("[data-writing-back]");
-    await expect(back).toHaveText("← Về Chương 3 đang viết");
-    expect(
-      await back.evaluate((node) => node.scrollWidth <= node.clientWidth),
-    ).toBe(true);
-    let edge = 0;
-    for (const item of [
-      strip.locator("a.back").first(),
-      back,
-      strip.getByRole("tab").first(),
-      strip.getByRole("button", { name: /^Bố cục của tab/ }),
-      strip.getByRole("button", { name: "Lệnh của tài liệu" }),
-    ]) {
-      const at = await item.boundingBox();
-      expect(at.x).toBeGreaterThanOrEqual(edge);
-      edge = at.x + at.width;
-    }
-    expect(edge).toBeLessThanOrEqual(width);
-  });
+  test(
+    `case 8: the way back shares the tab row at ${width} px`,
+    { tag: width === 840 ? [] : "@lap" },
+    async ({ page }) => {
+      await writeColour(page);
+      await openFound(page);
+      await page.setViewportSize({ width, height: 700 });
+      const strip = page.locator("[data-tab-strip]");
+      const back = strip.locator("[data-writing-back]");
+      await expect(back).toHaveText("← Về Chương 3 đang viết");
+      expect(
+        await back.evaluate((node) => node.scrollWidth <= node.clientWidth),
+      ).toBe(true);
+      let edge = 0;
+      for (const item of [
+        strip.locator("a.back").first(),
+        back,
+        strip.getByRole("tab").first(),
+        strip.getByRole("button", { name: /^Bố cục của tab/ }),
+        strip.getByRole("button", { name: "Lệnh của tài liệu" }),
+      ]) {
+        const at = await item.boundingBox();
+        expect(at.x).toBeGreaterThanOrEqual(edge);
+        edge = at.x + at.width;
+      }
+      expect(edge).toBeLessThanOrEqual(width);
+    },
+  );
 
 // Chương 3 đang được sửa ở khung phụ, khung Chính là kết quả Tìm kiếm: liên kết trùng địa chỉ đang mở.
 async function foundBesideColour(page) {
@@ -562,25 +565,27 @@ const caretPlace = (page) =>
   });
 
 for (const width of [1100, 1440])
-  test(`case 10: relaunching puts the line being written in the middle at ${width} px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto("/");
-    await newChapter(page, "Dài", "");
-    await typeLines(page, 60);
-    await editor(page).locator("p").nth(29).click();
-    await page.keyboard.press("End");
-    await page.keyboard.type("!");
-    await saved(page, "Đoạn 30!");
-    await relaunch(page);
-    await expect(title(page)).toHaveText("Dài");
-    await expect(editor(page)).toBeFocused();
-    const place = await caretPlace(page);
-    expect(place.text).toBe("Đoạn 30!");
-    expect(place.ratio).toBeGreaterThan(0.35);
-    expect(place.ratio).toBeLessThan(0.65);
-  });
+  test(
+    `case 10: relaunching puts the line being written in the middle at ${width} px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      await newChapter(page, "Dài", "");
+      await typeLines(page, 60);
+      await editor(page).locator("p").nth(29).click();
+      await page.keyboard.press("End");
+      await page.keyboard.type("!");
+      await saved(page, "Đoạn 30!");
+      await relaunch(page);
+      await expect(title(page)).toHaveText("Dài");
+      await expect(editor(page)).toBeFocused();
+      const place = await caretPlace(page);
+      expect(place.text).toBe("Đoạn 30!");
+      expect(place.ratio).toBeGreaterThan(0.35);
+      expect(place.ratio).toBeLessThan(0.65);
+    },
+  );
 
 test("case 10: a search result opens with the match in the middle", async ({
   page,

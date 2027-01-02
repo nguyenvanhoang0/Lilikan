@@ -1,3 +1,4 @@
+// nhóm: text
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 

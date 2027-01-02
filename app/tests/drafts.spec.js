@@ -1,3 +1,4 @@
+// nhóm: library, studio-tabs
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { PARAMS } from "../src/lib/types/gen/params";

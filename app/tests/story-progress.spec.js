@@ -1,3 +1,4 @@
+// nhóm: progress, library
 // Nghiệm thu P-E09 trên đường lệnh của app.
 import { PARAMS } from "../src/lib/types/gen/params.ts";
 import { expect, test } from "@playwright/test";

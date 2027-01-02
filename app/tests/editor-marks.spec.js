@@ -1,3 +1,4 @@
+// nhóm: editor
 // Gạch chân, gạch ngang, liên kết và xóa định dạng (phiếu P-F07). Số ca theo Bảng ca của phiếu.
 import { expect, test } from "@playwright/test";
 import Ajv2020 from "ajv/dist/2020.js";
@@ -711,22 +712,24 @@ test("P-F07 case 9: a newer chapter opens read-only in Studio and is never saved
 });
 
 for (const width of [1100, 1440]) {
-  test(`P-F07 the link box and the «Thêm» menu stay inside the window at ${width}px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 700 });
-    await openChapter(page);
-    await choose(page, 5);
-    await extra(page).click();
-    const inside = async (locator) => {
-      const bounds = await locator.boundingBox();
-      expect(bounds.x).toBeGreaterThanOrEqual(0);
-      expect(bounds.y).toBeGreaterThanOrEqual(0);
-      expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
-      expect(bounds.y + bounds.height).toBeLessThanOrEqual(700);
-    };
-    await inside(page.getByRole("menu"));
-    await item(page, "Liên kết…").click();
-    await inside(box(page));
-  });
+  test(
+    `P-F07 the link box and the «Thêm» menu stay inside the window at ${width}px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 700 });
+      await openChapter(page);
+      await choose(page, 5);
+      await extra(page).click();
+      const inside = async (locator) => {
+        const bounds = await locator.boundingBox();
+        expect(bounds.x).toBeGreaterThanOrEqual(0);
+        expect(bounds.y).toBeGreaterThanOrEqual(0);
+        expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
+        expect(bounds.y + bounds.height).toBeLessThanOrEqual(700);
+      };
+      await inside(page.getByRole("menu"));
+      await item(page, "Liên kết…").click();
+      await inside(box(page));
+    },
+  );
 }

@@ -1,3 +1,4 @@
+// nhóm: translation-terms, wiki-browse
 // «Tên theo ngôn ngữ» ở hồ sơ Wiki, đọc và ghi vào bảng Thuật ngữ (phiếu P-F76 Phần 2).
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";
@@ -235,14 +236,18 @@ test("changed text after a timeout does not add a second name", async ({
 });
 
 for (const width of [1100, 1440])
-  test(`the line stays inside the card at ${width} px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await open(page, SWORD);
-    const line = await names(page).boundingBox();
-    const card = await page
-      .locator("section.card")
-      .filter({ has: names(page) })
-      .boundingBox();
-    expect(line.x + line.width).toBeLessThanOrEqual(card.x + card.width);
-    await expect(items(page)).toHaveCount(2);
-  });
+  test(
+    `the line stays inside the card at ${width} px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, SWORD);
+      const line = await names(page).boundingBox();
+      const card = await page
+        .locator("section.card")
+        .filter({ has: names(page) })
+        .boundingBox();
+      expect(line.x + line.width).toBeLessThanOrEqual(card.x + card.width);
+      await expect(items(page)).toHaveCount(2);
+    },
+  );

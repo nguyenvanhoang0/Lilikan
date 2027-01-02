@@ -1,3 +1,4 @@
+// nhóm: idea-capture, ideas, library
 // Ý đi theo bản thảo vào Truyện, thành Chương, và ý của cảnh ở cột Ý tưởng (phiếu P-G75) trên bộ lệnh mẫu.
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";

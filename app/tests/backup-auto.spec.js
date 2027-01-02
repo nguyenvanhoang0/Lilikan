@@ -1,3 +1,4 @@
+// nhóm: settings, journey, library
 import { expect, test } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 

@@ -1,3 +1,4 @@
+// nhóm: wiki-browse, command-palette, studio-tabs, toolset
 // Hồ sơ Wiki từ Bảng lệnh và ở khung bên của Soạn thảo (phiếu P-F15), trên bộ lệnh mẫu.
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";

@@ -1,3 +1,4 @@
+// nhóm: library, structure, timeline
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";

@@ -1,3 +1,4 @@
+// nhóm: settings
 import { expect, test } from "@playwright/test";
 import { PARAMS } from "../src/lib/types/gen/params.ts";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";

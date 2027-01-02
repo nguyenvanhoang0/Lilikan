@@ -1,3 +1,4 @@
+// nhóm: ideas
 import { expect, test } from "@playwright/test";
 
 // Ý Thư viện đưa vào Truyện, sao chép và gắn vào nháp rời qua lệnh kho (phiếu P-F12).
@@ -302,30 +303,36 @@ test("dims sharing in a read-only vault and gives the reason", async ({
 
 // Khung tạm: ba nút cuối cột không tràn, nút gắn đứng cuối; hộp dùng được bằng bàn phím.
 for (const width of [1100, 1440])
-  test(`fits the detail column at ${width} px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await start(page);
-    await capture(page);
-    await button(detail(page), "Dùng trong Truyện…").focus();
-    await page.keyboard.press("Enter");
-    const row = option(picker(page), STORY);
-    await row.focus();
-    await page.keyboard.press("Enter");
-    await expect(row).toHaveAttribute("aria-selected", "true");
-    await button(picker(page), "Dùng").press("Enter");
-    await expect(using(page)).toContainText(STORY);
-    const column = await detail(page).boundingBox();
-    const boxes = [];
-    for (const name of [
-      "Sao chép để dùng riêng…",
-      "Dùng trong Truyện…",
-      "Gắn nơi dùng…",
-    ]) {
-      const each = await button(detail(page), name).boundingBox();
-      expect(each.x).toBeGreaterThanOrEqual(column.x);
-      expect(each.x + each.width).toBeLessThanOrEqual(column.x + column.width);
-      boxes.push(each);
-    }
-    const [copy, , attach] = boxes;
-    expect(attach.y > copy.y || attach.x > copy.x).toBe(true);
-  });
+  test(
+    `fits the detail column at ${width} px`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await start(page);
+      await capture(page);
+      await button(detail(page), "Dùng trong Truyện…").focus();
+      await page.keyboard.press("Enter");
+      const row = option(picker(page), STORY);
+      await row.focus();
+      await page.keyboard.press("Enter");
+      await expect(row).toHaveAttribute("aria-selected", "true");
+      await button(picker(page), "Dùng").press("Enter");
+      await expect(using(page)).toContainText(STORY);
+      const column = await detail(page).boundingBox();
+      const boxes = [];
+      for (const name of [
+        "Sao chép để dùng riêng…",
+        "Dùng trong Truyện…",
+        "Gắn nơi dùng…",
+      ]) {
+        const each = await button(detail(page), name).boundingBox();
+        expect(each.x).toBeGreaterThanOrEqual(column.x);
+        expect(each.x + each.width).toBeLessThanOrEqual(
+          column.x + column.width,
+        );
+        boxes.push(each);
+      }
+      const [copy, , attach] = boxes;
+      expect(attach.y > copy.y || attach.x > copy.x).toBe(true);
+    },
+  );

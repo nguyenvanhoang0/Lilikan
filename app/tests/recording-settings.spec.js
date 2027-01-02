@@ -1,3 +1,4 @@
+// nhóm: settings
 // Nghiệm thu P-F51 phần 2 ở Cài đặt › Dữ liệu › Hoạt động trên máy này, trên màn thật với cầu mẫu.
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";

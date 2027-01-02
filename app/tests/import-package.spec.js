@@ -1,3 +1,4 @@
+// nhóm: transfer
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";
@@ -746,38 +747,43 @@ test("every kind that is overwritten is named, an unknown one too", async ({
 });
 
 for (const width of [1440, 1100]) {
-  test(`the overwrite warning sits by the button that takes all at ${width}`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await openResolve(page, {
-      preview: ready({
-        items: [...Array.from({ length: 30 }, (_, n) => item(n + 1)), idea(31)],
-      }),
-    });
-    const box = (locator) => locator.boundingBox();
-    const buttons = await box(
-      page.getByRole("radiogroup", { name: "Áp cho tất cả" }),
-    );
-    const warning = page.getByText(REPLACES);
-    await expect(warning).toBeInViewport({ ratio: 1 });
-    const note = await box(warning);
-    const gap = note.y - (buttons.y + buttons.height);
-    expect(gap).toBeGreaterThanOrEqual(0);
-    expect(gap).toBeLessThanOrEqual(16);
-    expect(note.x).toBeLessThan(buttons.x + buttons.width);
-    expect(note.x + note.width).toBeGreaterThan(buttons.x);
-    expect((await box(page.getByRole("table"))).y).toBeGreaterThanOrEqual(
-      note.y + note.height,
-    );
-    expect(
-      await page.evaluate(
-        () =>
-          document.documentElement.scrollWidth -
-          document.documentElement.clientWidth,
-      ),
-    ).toBe(0);
-  });
+  test(
+    `the overwrite warning sits by the button that takes all at ${width}`,
+    { tag: width === 1100 ? [] : "@lap" },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await openResolve(page, {
+        preview: ready({
+          items: [
+            ...Array.from({ length: 30 }, (_, n) => item(n + 1)),
+            idea(31),
+          ],
+        }),
+      });
+      const box = (locator) => locator.boundingBox();
+      const buttons = await box(
+        page.getByRole("radiogroup", { name: "Áp cho tất cả" }),
+      );
+      const warning = page.getByText(REPLACES);
+      await expect(warning).toBeInViewport({ ratio: 1 });
+      const note = await box(warning);
+      const gap = note.y - (buttons.y + buttons.height);
+      expect(gap).toBeGreaterThanOrEqual(0);
+      expect(gap).toBeLessThanOrEqual(16);
+      expect(note.x).toBeLessThan(buttons.x + buttons.width);
+      expect(note.x + note.width).toBeGreaterThan(buttons.x);
+      expect((await box(page.getByRole("table"))).y).toBeGreaterThanOrEqual(
+        note.y + note.height,
+      );
+      expect(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth,
+        ),
+      ).toBe(0);
+    },
+  );
 }
 
 test("copying the whole story only warns about shared profiles", async ({
