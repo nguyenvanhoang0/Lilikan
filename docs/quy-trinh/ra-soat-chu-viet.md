@@ -22,7 +22,7 @@ Nhánh `bao-cao-chu-viet`, **một PR nháp thường trực, không gộp**. Tr
 - `<thư mục>/tong-hop/YYYY-MM-DD.md`: bản của lượt B. **Chủ dự án điền ô Chốt ở đây**; cách điền ghi ở đầu tệp.
 - `<thư mục>/so.md`: sổ mọi câu đã chốt, lệnh ghi, không sửa tay.
 
-TL đưa câu trong `so.md` vào `vi.json` bằng một PR riêng, nhiều nhất mỗi ngày một lần, vì sửa tệp này chạy cả CI giao diện lẫn Rust. Bản tiếng Anh dịch mọi câu, không đợi `so.md` (chủ dự án chốt 2/1: giao diện tiếng Anh có trước beta); câu Việt đổi sau thì sửa câu Anh trong cùng PR.
+TL đưa câu trong `so.md` vào `vi.json` bằng một PR riêng, nhiều nhất mỗi ngày một lần, vì sửa tệp này chạy cả CI giao diện lẫn Rust. Bản tiếng Anh dịch mọi câu, không đợi `so.md` (TL chọn 2/1 để kịp beta, vì chủ dự án chốt giao diện tiếng Anh có trước beta; chủ dự án đổi được); câu Việt đổi sau thì sửa câu Anh trong cùng PR.
 
 ## 2. Nhãn và quy tắc gợi ý
 
