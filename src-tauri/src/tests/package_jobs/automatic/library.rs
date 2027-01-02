@@ -131,12 +131,17 @@ impl Desk {
     }
 }
 
-/// `backup/<kho>/library/<phạm vi>` ở nơi lưu chỉ có một kho.
+/// `backup/<kho>/library/<phạm vi>` ở nơi lưu chỉ có một kho. Cạnh thư mục của kho còn tệp «Đọc trước» và
+/// bộ Markdown (P-A94), không mang mã.
 fn library_root(destination: &Path) -> PathBuf {
     let only = |path: PathBuf| {
-        let entries: Vec<_> = fs::read_dir(path).unwrap().collect();
+        let entries: Vec<_> = fs::read_dir(path)
+            .unwrap()
+            .map(|entry| entry.unwrap())
+            .filter(|entry| Uuid::parse_str(entry.file_name().to_str().unwrap()).is_ok())
+            .collect();
         assert_eq!(entries.len(), 1);
-        entries[0].as_ref().unwrap().path()
+        entries[0].path()
     };
     only(only(destination.join("backup")).join("library"))
 }
