@@ -1,6 +1,8 @@
 <!-- Cột Arc (phiếu P-B70; A25 `.vcol`): phạm vi, tìm, danh sách, tạo mới. Bấm một Arc để tô danh sách theo Arc đó. -->
 <script lang="ts">
+  import { onMount } from "svelte";
   import { t } from "../../i18n/translate";
+  import { pageScroller } from "../../shell/scroll-pane";
   import type { TlArc } from "../../types/gen/TlArc";
   import Button from "../../ui/basic/Button.svelte";
   import Switch from "../../ui/basic/Switch.svelte";
@@ -22,9 +24,6 @@
     // Danh sách chỉ hiện thành viên của Arc đang chọn (phiếu P-F27).
     only: boolean;
     ononly: (on: boolean) => void;
-    // Mã loại cảnh đang lọc; rỗng là mọi loại.
-    type: string;
-    ontype: (typeCode: string) => void;
     onscope: (volumeId: string | null) => void;
     onselect: (arcId: string) => void;
     oncreate: () => void;
@@ -42,8 +41,6 @@
     writable,
     only,
     ononly,
-    type,
-    ontype,
     onscope,
     onselect,
     oncreate,
@@ -64,13 +61,6 @@
       label: title,
     })),
   ]);
-  const types = $derived([
-    { value: "", label: t("timeline.scene.type_any") },
-    ...board.scene_types.map(({ type_code, name }) => ({
-      value: type_code,
-      label: name,
-    })),
-  ]);
   const menu = $derived([
     { id: "edit", label: t("timeline.arc.edit") },
     {
@@ -80,9 +70,35 @@
       separatorBefore: true,
     },
   ]);
+
+  // Cột dính ở đầu vùng cuộn nhưng bắt đầu dưới hàng «Quay lại»: cao tới đúng đáy vùng nhìn thấy thì chân cột mới luôn
+  // trên màn hình.
+  let aside = $state<HTMLElement>();
+  onMount(() => {
+    if (!aside) return;
+    const column = aside;
+    const pane = pageScroller(column);
+    const page = column.ownerDocument;
+    const fit = () => {
+      const top = column.getBoundingClientRect().top;
+      const bottom =
+        pane === page.documentElement
+          ? pane.clientHeight
+          : pane.getBoundingClientRect().top + pane.clientHeight;
+      column.style.blockSize = `${String(Math.max(0, bottom - top))}px`;
+    };
+    const sizes = new ResizeObserver(fit);
+    sizes.observe(pane);
+    fit();
+    page.addEventListener("scroll", fit, { capture: true, passive: true });
+    return () => {
+      sizes.disconnect();
+      page.removeEventListener("scroll", fit, { capture: true });
+    };
+  });
 </script>
 
-<aside aria-label={t("timeline.arc.title")} data-arc-column>
+<aside aria-label={t("timeline.arc.title")} data-arc-column bind:this={aside}>
   <div class="head">
     <div>
       <h2>{t("timeline.arc.title")}</h2>
@@ -100,12 +116,14 @@
     </span>
   </div>
   {#if inStory && board.volumes.length > 0}
-    <Dropdown
-      label={t("timeline.arc.scope")}
-      options={volumes}
-      value={scope ?? ""}
-      onchange={(value: string) => onscope(value || null)}
-    />
+    <div class="scope">
+      <Dropdown
+        label={t("timeline.arc.scope")}
+        options={volumes}
+        value={scope ?? ""}
+        onchange={(value: string) => onscope(value || null)}
+      />
+    </div>
   {/if}
   <input
     type="search"
@@ -141,16 +159,10 @@
       </li>
     {/each}
   </ul>
-  {#if board.scene_types.length > 0}
-    <Dropdown
-      label={t("timeline.scene.type")}
-      options={types}
-      value={type}
-      onchange={ontype}
-    />
-  {/if}
   {#if current}
-    <Switch label={t("timeline.arc.only")} checked={only} onchange={ononly} />
+    <div class="only">
+      <Switch label={t("timeline.arc.only")} checked={only} onchange={ononly} />
+    </div>
   {/if}
   <div class="foot">
     <span>
@@ -195,7 +207,16 @@
     padding: var(--space-4) var(--space-3);
     border-inline-start: var(--border-width) solid var(--color-line);
     background: var(--color-chrome);
-    overflow: auto;
+    overflow: hidden;
+  }
+
+  /* Nhiều Arc thì chỉ danh sách cuộn; phạm vi ở trên, công tắc và «+ Arc» ở chân luôn thấy (HD-397). */
+  .head,
+  .scope,
+  .only,
+  .foot,
+  p {
+    flex: none;
   }
 
   .head,
@@ -267,6 +288,9 @@
   }
 
   ul {
+    flex: 1;
+    min-block-size: 0;
+    overflow: auto;
     display: flex;
     flex-direction: column;
     gap: calc(var(--space-1) + var(--space-1) / 2);
@@ -285,6 +309,11 @@
   li.selected {
     border-color: var(--color-accent);
     background: var(--color-selected);
+  }
+
+  /* Dòng không co lại khi danh sách phải cuộn. */
+  li {
+    flex: none;
   }
 
   .pick {
@@ -314,6 +343,13 @@
 
   .foot {
     align-items: center;
+  }
+
+  /* Chế độ tương phản bỏ màu viền tự đặt (HD-522). */
+  @media (forced-colors: active) {
+    li.selected {
+      border-color: Highlight;
+    }
   }
 
   svg {

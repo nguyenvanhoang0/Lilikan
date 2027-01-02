@@ -8,7 +8,7 @@
   import { isAppError } from "../../bridge/gen/commands";
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
-  import Highlight from "./Highlight.svelte";
+  import Highlight from "../../ui/basic/Highlight.svelte";
   import type { VerRevisionGetReq } from "../../types/gen/VerRevisionGetReq";
   import { previewPassages, readPassages, type Passage } from "./passages";
   import {

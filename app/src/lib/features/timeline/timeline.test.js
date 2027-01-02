@@ -14,13 +14,17 @@ import {
   boardGroups,
   chapterRange,
   groupsOf,
+  isPlaced,
   memberChange,
   mergeMembers,
   numberSpan,
   placeOfScene,
   placeScene,
+  placeScenes,
   sortedArcs,
   stepPosition,
+  stepsBack,
+  stepsTo,
 } from "./timeline.ts";
 
 const chapter = (no, volume_id, chapter_no = no) => ({
@@ -395,4 +399,39 @@ test("amended members start from what the lost turn wrote", () => {
     ),
     { added: chapters("d", "e"), removed: chapters("b") },
   );
+});
+
+// Nghiệm thu P-F82, Phần 2: mười cảnh cùng đi vẫn đứng liền nhau và về đúng chỗ.
+test("a batch keeps its order wherever it goes, and the steps back restore every place", () => {
+  const board = readBoard(
+    {
+      ...book(),
+      scenes: [
+        ...["a", "b", "c", "d"].map((id) => scene(id, "v1")),
+        ...["e", "f"].map((id) => scene(id, null)),
+      ],
+    },
+    "tl",
+  );
+  const ids = ["b", "c", "e"];
+  const order = (now) => [
+    now.volumes[0].planned_scenes.map(({ scene_id }) => scene_id).join(""),
+    now.unallocated.map(({ scene_id }) => scene_id).join(""),
+  ];
+  const back = stepsBack(board, ids);
+  for (const [volume, spot, wanted] of [
+    ["v1", "start", ["bcead", "f"]],
+    ["v1", "end", ["adbce", "f"]],
+    ["v1", { after: "a" }, ["abced", "f"]],
+    [null, { after: "f" }, ["ad", "fbce"]],
+    [null, "start", ["ad", "bcef"]],
+  ]) {
+    const steps = stepsTo(board, ids, volume, spot);
+    const moved = placeScenes(board, steps);
+    assert.deepEqual(order(moved), wanted);
+    assert.equal(isPlaced(board, steps), false);
+    assert.equal(isPlaced(moved, steps), true);
+    assert.deepEqual(order(placeScenes(moved, back)), order(board));
+  }
+  assert.equal(stepsBack(board, ["a", "gone"]), null);
 });

@@ -1898,6 +1898,8 @@
   // Ctrl+F, Ctrl+H của Chương thay cho tìm trong trang của WebView2, dù focus đang ở đâu trong màn (P-B74).
   // Tìm ở khung có focus, không có thì khung đang sửa rồi khung Chính; thay chỉ chạy ở khung đang sửa (P-B95).
   function findKeys(event: KeyboardEvent) {
+    // Tab đang xem là một màn: màn đó tự nghe phím, thanh Tìm không mở ở Chương đang bị ẩn (phiếu P-F82).
+    if (shownTab.viewId !== null) return;
     const key = event.key.toLowerCase();
     const focused =
       globalThis.document.activeElement?.closest<HTMLElement>("[data-frame]")

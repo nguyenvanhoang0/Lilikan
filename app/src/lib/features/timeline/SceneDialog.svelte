@@ -1,6 +1,6 @@
 <!-- Hộp thêm cảnh dự kiến và sửa cảnh (phiếu P-B70, P-F14, P-F27): Tên, nơi đặt, Loại, Tóm tắt. Gửi lại đủ cả ba vì lõi ghi đè cả ba. -->
 <script lang="ts">
-  import { untrack } from "svelte";
+  import { tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
   import type { TlSceneType } from "../../types/gen/TlSceneType";
   import Button from "../../ui/basic/Button.svelte";
@@ -28,6 +28,8 @@
     places?: readonly ChoiceOption[];
     place?: string;
     onsave: (fields: SceneFields, place: string) => void;
+    // Có thì hộp thêm cảnh có nút «Thêm và tiếp» (phiếu P-F82): trả `true` khi đã thêm, hộp ở lại với ô tên trống.
+    onmore?: (fields: SceneFields, place: string) => Promise<boolean>;
   }
 
   let {
@@ -40,6 +42,7 @@
     places = [],
     place = "",
     onsave,
+    onmore,
   }: Props = $props();
 
   const NO_TYPE = "";
@@ -73,17 +76,26 @@
   const heading = $derived(scene ? t("timeline.scene.edit_title") : newTitle);
   const ready = $derived(!busy && hasText(title));
 
+  let form = $state<HTMLFormElement>();
+  const fields = (): SceneFields => ({
+    title: title.trim(),
+    summary: hasText(summary) ? summary.trim() : null,
+    type_code: typeCode === NO_TYPE ? null : typeCode,
+  });
+
   function submit(event?: Event): void {
     event?.preventDefault();
-    if (!ready) return;
-    onsave(
-      {
-        title: title.trim(),
-        summary: hasText(summary) ? summary.trim() : null,
-        type_code: typeCode === NO_TYPE ? null : typeCode,
-      },
-      chosenPlace,
-    );
+    if (ready) onsave(fields(), chosenPlace);
+  }
+
+  // Giữ nơi đứng; chữ và loại là của cảnh vừa thêm.
+  async function addAnother(): Promise<void> {
+    if (!ready || !(await onmore?.(fields(), chosenPlace))) return;
+    title = "";
+    summary = "";
+    typeCode = NO_TYPE;
+    await tick();
+    form?.querySelector("input")?.focus();
   }
 
   // Enter khi đang ghép chữ thuộc bộ gõ, không gửi hộp.
@@ -94,7 +106,7 @@
 
 <Dialog {busy} bind:open title={heading} size="medium">
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <form inert={busy} onsubmit={submit} {onkeydown}>
+  <form bind:this={form} inert={busy} onsubmit={submit} {onkeydown}>
     <TextField label={t("timeline.scene.name")} bind:value={title} required />
     {#if places.length > 0}
       <div>
@@ -130,6 +142,13 @@
       disabled={busy}
       onclick={() => (open = false)}
     />
+    {#if onmore && !scene}
+      <Button
+        label={t("timeline.scene.create_more")}
+        disabled={!ready}
+        onclick={() => void addAnother()}
+      />
+    {/if}
     <Button
       label={t(scene ? "timeline.scene.save" : "timeline.scene.create")}
       variant="primary"

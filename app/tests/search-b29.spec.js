@@ -1700,6 +1700,7 @@ test("P-F43 row 9: the words go to the tools that are on for the chosen story", 
           features: {
             m01_idea: { value: true },
             m02_wiki: { value: wiki },
+            "tl.lin": { value: true },
           },
         });
       }
@@ -1712,12 +1713,16 @@ test("P-F43 row 9: the words go to the tools that are on for the chosen story", 
   const found = page.getByRole("region", { name: "Kết quả tìm", exact: true });
   const ideas = found.getByRole("button", { name: "Tìm trong Ý tưởng" });
   const wiki = found.getByRole("button", { name: "Tìm trong Wiki" });
+  const timeline = found.getByRole("button", { name: "Tìm trong Timeline" });
   await expect(ideas).toBeVisible();
   await expect(wiki).toBeVisible();
   await pickScope(page, /^Truyện · Truyện thử/);
   await expect(wiki).toHaveCount(0);
   await expect(ideas).toBeVisible();
+  // Timeline của chính Truyện đó, mang theo câu đang gõ (phiếu P-F82).
+  await expect(timeline).toBeVisible();
   await pickScope(page, /^Thư viện/);
+  await expect(timeline).toHaveCount(0);
   await expect
     .poll(async () => (await calls(page, "cfg_scope_get")).at(-1)?.req.target)
     .toEqual({ kind: "library", id: "library" });
