@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-02 10:12 (UTC+07:00)
 - **Ảnh hưởng đến** Mọi màn của app.
-- **Bản sửa của** Không có. Chủ dự án chốt 2/1 10:07: giao diện tiếng Anh có trước beta. Thiết kế: L3 mục 9. TL sửa 2/1 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1030.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 2/1 10:07: giao diện tiếng Anh có trước beta. Thiết kế: L3 mục 9. TL sửa 2/1 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1030.md). TL sửa 2/1 theo [kiểm định mã nguồn 15:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/1548.md), mục 1.
 
 - **Làn** C · **Bước** Đợt 5 (trước beta) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-U10](P-U10-soat-giao-dien-tieng-anh.md)
@@ -34,16 +34,18 @@ Cài đặt › Giao diện › «Ngôn ngữ giao diện»: Theo hệ thống, 
 | 5 | Câu Anh còn thiếu | hiện câu Việt, cảnh báo khi dev; không bao giờ hiện mã khóa |
 | 6 | `{count\|chapter\|chapters}` với 1, 0, 2 | «1 chapter», «0 chapters», «2 chapters»; câu Việt không đổi cách viết |
 | 7 | Ngày, giờ, số, «2 ngày trước», tên ngôn ngữ, xếp A–Z ở khoảng 25 chỗ đang ghi cứng `"vi"` | theo ngôn ngữ giao diện, qua **một** tệp chung; xếp tên truyện, hồ sơ vẫn đúng với chữ Việt |
+| 7b | **Đọc** số tác giả gõ ở năm nơi chỉ hiểu dấu chấm kiểu Việt (`parseTarget`, `parseFirstChapter`, `parseLength`, `readNumber`, `numberProblem`): giao diện tiếng Anh điền sẵn «1,000» rồi báo số sai, hay hiểu «1,440» là 1,44 | một hàm đọc đặt cạnh hàm viết ở tệp chung, cả năm nơi gọi. Ca: số nào app viết ra thì đọc lại đúng số đó, ở cả hai ngôn ngữ. Ô trường của Wiki vẫn không đoán «1.500» |
 | 8 | Chữ của tác giả, `lang` của vùng viết, bộ đếm, cột Kiểm tra | theo ngôn ngữ tài liệu, không đổi |
 | 9 | Chữ viết cứng trong màn, ngoài `t()` | không còn; phép kiểm đỏ khi có chỗ mới |
 | 10 | Chữ tính sẵn một lần lúc nạp tệp (hằng ngoài thành phần) | đổi theo khi đổi ngôn ngữ; phép kiểm đỏ khi gọi `t()` ở cấp tệp |
 | 11 | Bảng lệnh, Mở nhanh khi giao diện là tiếng Anh | tìm được bằng cả tên Anh lẫn tên Việt không dấu |
 | 12 | Hai cửa sổ; kho chỉ đọc | đổi cùng lúc; kho chỉ đọc thì đổi được trong lần mở app này, không ghi, có dòng nói rõ (thiết lập «của máy» nằm trong tệp của kho); ô này không khóa cùng các ô khác |
 | 12b | Màn mở kho, màn lỗi, lúc chưa có kho nào mở | theo bản chép trên máy, như chủ đề |
+| 13 | Nháp rời còn **trống** tạo từ trước khi đổi ngôn ngữ của Thư viện, nay mở lại (câu hỏi ở [#1983](https://github.com/nguyenvanhoang0/Lilikan/pull/1983)) | lấy ngôn ngữ hiện hành, như Truyện trống; nháp đã có chữ thì giữ nguyên |
 
 ## Phạm vi sửa
 
-`app/src/lib/i18n/`, `app/src/lib/text/` (tệp định dạng chung), `app/src/lib/features/settings-general/`, mọi tệp `app/src/` có `"vi"` ghi cứng hay chữ ngoài `t()` (chỉ đúng chỗ đó), `app/index.html`, `app/tests/`; `tools/check_i18n.py` mới (phiếu cho phép); `crates/lilikan-core/src/foundation/n6_framework/configuration/` nếu ca 3 cần; một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Khóa `ui.lang` đã có trong `danh_muc_ma.toml`. Không migration.
+`crates/lilikan-core/src/foundation/n2_library/` và bộ thử (ca 13); `app/src/lib/i18n/`, `app/src/lib/text/` (tệp định dạng chung), `app/src/lib/features/settings-general/`, mọi tệp `app/src/` có `"vi"` ghi cứng hay chữ ngoài `t()` (chỉ đúng chỗ đó), `app/index.html`, `app/tests/`; `tools/check_i18n.py` mới (phiếu cho phép); `crates/lilikan-core/src/foundation/n6_framework/configuration/` nếu ca 3 cần; một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Khóa `ui.lang` đã có trong `danh_muc_ma.toml`. Không migration.
 
 ## Hợp đồng
 
