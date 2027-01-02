@@ -117,4 +117,6 @@ Hồ sơ Hạnh ghi «Đồ mang theo: con dao, đèn bão». Ở Chương 3 th�
 2. Ca 12c đã sửa ở một chỗ, `coverage_at`, nên tra tại mốc, lưới, tìm theo khoảng, Lịch sử, xem trước, chặn ghi trùng và `relations_at` cùng một luật. Ca thử: năm ca cuối `reach_cases.rs`, `relations_at::an_open_end_lasts_through_the_chapter_it_starts_in`, ba ca ở bản giả `moc.v1`. Dấu «chưa rõ đến đâu» đọc ở biên cuối `unknown` của bản ghi trong `fact_history`, như trước phiếu này; `state_at` không thêm trường.
    Ghi tiếp ở giữa Chương đó vẫn theo P-G71 ca 11: điều để ngỏ hết ở đầu chắc chắn kế tiếp.
 
+**Lấy `main` lần hai** (phiên 3): xung đột chỉ ở `tests/facts_contract.rs`, vì P-C52 đã dời khuôn kho mẫu sang `tests/common/contract_sample.rs`. Giữ khuôn chung, Truyện nhiều cảnh nạp thêm ở `facts_contract.rs`; khuôn chung thêm `feature_of`, mở `Dir::workspace`. Không đổi mã sản phẩm.
+
 **Câu hỏi cho TL:** không còn.

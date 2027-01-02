@@ -2,13 +2,16 @@
 
 use std::num::NonZeroU32;
 
-use crate::foundation::n5_search::{
-    SearchHit, SearchQueryReq, SearchQueryRes, SearchScope, SearchSources, search_query,
-    start_search_after_restore,
+use crate::foundation::{
+    n1_vault::jobs::JobPhase,
+    n5_search::{
+        SearchHit, SearchQueryReq, SearchQueryRes, SearchScope, SearchSources, search_query,
+        start_search_after_restore,
+    },
 };
 use serde_json::json;
 
-use super::super::save;
+use super::super::{rebuild_jobs::wait_until_idle, save};
 use super::{
     AppError, Arc, AtomicBool, AtomicUsize, BATCH_LIMIT, Connection, CoreEvent, DbFile,
     ModuleLevel, Mutex, NOW, NoteProjector, Notes, SearchIndex, SearchProjection, SearchProjector,
@@ -154,16 +157,23 @@ fn p_b87_old_index_rebuilds_once_for_added_sources() {
 fn p_b87_restore_start_rebuilds_an_index_missing_sources() {
     let (workspace, note) = old_index(false);
     let index = bind(&workspace, &notes(), true);
-    assert!(
-        start_search_after_restore(&index, BATCH_LIMIT, NOW)
-            .unwrap()
-            .is_some()
-    );
+    let job = start_search_after_restore(&index, BATCH_LIMIT, NOW)
+        .unwrap()
+        .unwrap();
+    // Việc chỉ báo xong sau khi công bố, nên chờ theo việc thì không mở Index trong lúc thay tệp: mở đúng
+    // lúc đó, SQLite trên Windows có thể trả «locking protocol» (P-C19, P-C52).
     let started = std::time::Instant::now();
-    while search_status(workspace.vault()).unwrap().updating {
+    loop {
+        match workspace.vault().job_status(job).unwrap().phase {
+            JobPhase::Done => break,
+            JobPhase::Queued | JobPhase::Running => {}
+            phase => panic!("index rebuild ended as {phase:?}"),
+        }
         assert!(started.elapsed() < WAIT, "index rebuild is stuck");
         thread::yield_now();
     }
+    wait_until_idle(&index);
+    assert!(!search_status(workspace.vault()).unwrap().updating);
     assert_eq!(stored_notes(&workspace, note), 1);
 }
 

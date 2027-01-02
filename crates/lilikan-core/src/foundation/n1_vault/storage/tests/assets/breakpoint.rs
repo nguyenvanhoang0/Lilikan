@@ -19,7 +19,7 @@ fn assert_gif_published(vault: &Vault, object: &AssetObject) {
 // Nghiệm thu P-A14, ca 4: ngắt sau khi tệp tạm đã đồng bộ, trước đổi tên.
 #[test]
 fn stops_after_the_staged_bytes_are_written() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     let staged = stage_gif(&vault);
     let mut entries = fs::read_dir(vault.directory().join("assets")).unwrap();
@@ -54,7 +54,7 @@ fn stops_after_the_staged_bytes_are_written() {
 // Nghiệm thu P-A27, việc 1: ngắt trước khi dùng lại tệp đích còn sau rollback.
 #[test]
 fn stops_before_reusing_a_published_file_without_a_row() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     let destination = gif_path(vault.directory());
     let rollback = vault.write::<()>(DbFile::Workspace, |tx| {
@@ -99,7 +99,7 @@ fn stops_before_reusing_a_published_file_without_a_row() {
 // Nghiệm thu P-A14, ca 5: đi qua điểm một lần không đáp ứng lịch ngắt lần hai.
 #[test]
 fn reports_the_requested_occurrence_was_not_reached() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     let error = with_breakpoints(&[(AFTER_TMP_WRITE, NonZeroUsize::new(2).unwrap())], || {
         assert_gif_published(&vault, &store_gif(&vault));
@@ -115,7 +115,7 @@ fn reports_the_requested_occurrence_was_not_reached() {
 // Nghiệm thu P-A14, ca 6: đi qua điểm trong ca không hẹn ngắt.
 #[test]
 fn records_the_visit_without_interrupting() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     let (_, visits) = with_breakpoints(&[], || {
         assert_gif_published(&vault, &store_gif(&vault));
@@ -127,7 +127,7 @@ fn records_the_visit_without_interrupting() {
 // Nghiệm thu P-A14, ca 6: hồi quy, xanh trên mã cũ.
 #[test]
 fn publishes_without_a_breakpoint_scope() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     assert_gif_published(&vault, &store_gif(&vault));
 }
@@ -136,7 +136,7 @@ fn publishes_without_a_breakpoint_scope() {
 #[test]
 fn preserves_publication_order_with_an_empty_file_fault_schedule() {
     let publish = || {
-        let directory = TempDir::new();
+        let directory = TempDir::with_vault();
         let vault = Vault::open(&directory.0).unwrap();
         let staged = stage_gif(&vault);
         let temporary = fs::read_dir(vault.directory().join("assets"))
@@ -212,7 +212,7 @@ fn interprets_raw_access_denied_using_the_host_error_mapping() {
 
 fn asset_rename_failure(fault: Fault) -> AppError {
     const RENAME: &str = "vault.rename_tmp";
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     let staged = stage_gif(&vault);
     let ((result, breakpoints), faults) =

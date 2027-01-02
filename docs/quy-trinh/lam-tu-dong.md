@@ -106,7 +106,7 @@ BƯỚC 0 · CHỌN VIỆC (chưa đọc tài liệu khác, chưa dựng môi tr
    git fetch origin && git switch main && git pull --ff-only
    PHIEN=$(date -u +%d%H%M)-$RANDOM. gh không dùng được thì trả lời "Không có GitHub, dừng". gh báo GraphQL bị chặn thì dùng các lệnh REST ở mục 4.
    0a. python3 docs/quy-trinh/cong-cu/hang_viec.py tiep <cặp>
-       Lệnh in PR cần SỬA hoặc TIẾP mà không có ai đang làm; PR chờ duyệt mà xung đột với main cũng là SỬA, vì GitHub không chạy CI cho nó, dòng GẤP đứng trước, rồi PR mở khóa nhiều phiếu. Từ trên xuống: đọc bình luận mới nhất; PR đang chờ TL hay chủ dự án trả lời thì bỏ qua. Sang nhánh của PR, chạy python3 tools/check_phieu_doc.py --gate sua-gop-y <mã> <số> (SỬA) hoặc --gate tiep-tuc <mã> <số> (TIẾP); có DỪNG thì xét PR kế. "Commit của bạn" hiểu là commit cuối của nhánh.
+       Lệnh in PR cần SỬA hoặc TIẾP mà không có ai đang làm; PR chờ duyệt mà xung đột với main cũng là SỬA, vì GitHub không chạy CI cho nó (PR đã Đạt thì không: TL gỡ lúc gộp đợt, đừng tự lấy main), dòng GẤP đứng trước, rồi PR mở khóa nhiều phiếu. Từ trên xuống: đọc bình luận mới nhất; PR đang chờ TL hay chủ dự án trả lời thì bỏ qua. Sang nhánh của PR, chạy python3 tools/check_phieu_doc.py --gate sua-gop-y <mã> <số> (SỬA) hoặc --gate tiep-tuc <mã> <số> (TIẾP); có DỪNG thì xét PR kế. "Commit của bạn" hiểu là commit cuối của nhánh.
    0b. Không có việc ở 0a: python3 docs/quy-trinh/cong-cu/hang_viec.py lam <cặp>
        Từ trên xuống, lấy phiếu đầu tiên thỏa cả: --gate bat-dau <mã> không có DỪNG (bỏ qua dòng "phiên đầu chỉ nộp kế hoạch"); python3 tools/phieu_pr_mo.py --nhan <mã> thoát 0; git ls-remote origin "refs/heads/lam/<mã>-*" không có nhánh nào có commit trong 1 giờ qua. Phiếu sửa cùng tệp với PR đang mở thì xét phiếu kế trước; không còn phiếu khác thì vẫn nhận và ghi trong thân PR "Chạm #<số> ở <tệp>: bên gộp sau lấy main".
    Không có việc: trả lời "Không có việc" và dừng, không đổi gì trên repo.
@@ -145,15 +145,16 @@ Bạn là người duyệt tự động của repo nguyenvanhoang0/Lilikan, CẶ
 
 1. git fetch origin && git switch main && git pull --ff-only
    python3 docs/quy-trinh/cong-cu/hang_viec.py duyet <cặp>
-   Lệnh in PR đã sẵn sàng, CI đã xong, chưa có báo cáo cho commit đầu nhánh, chưa ai khai báo trong 2 giờ; dòng GẤP đứng trước, rồi PR vòng sau, rồi PR mở khóa nhiều phiếu. Lấy PR đầu tiên. Rỗng thì trả lời "Không có việc" và dừng.
+   Lệnh in PR đã sẵn sàng, chưa có báo cáo cho commit đầu nhánh, chưa ai khai báo trong 2 giờ: PR CI đã xong trước, hết loại đó mới tới PR ghi "CI ĐANG CHẠY"; trong mỗi loại dòng GẤP đứng trước, rồi PR vòng sau, rồi PR mở khóa nhiều phiếu. Lấy PR đầu tiên. Rỗng thì trả lời "Không có việc" và dừng.
 2. Sang nhánh của PR (gh pr checkout <số>); python3 tools/check_phieu_doc.py --gate duyet-1 (hoặc duyet-2 ở vòng sau) <mã> <số>. Có DỪNG thì xét PR kế. Phiếu có hai PR mở: làm theo duyet-pr.md mục 9.
    PHIEN=$(date -u +%d%H%M)-$RANDOM; bình luận "Đang duyệt vòng N · <tài khoản> · <PHIEN>", chờ 30 giây rồi đọc lại bình luận: đã có dòng khai báo khác sớm hơn trong 2 giờ thì xét PR kế.
 3. Đọc --print-step duyet-1 hoặc duyet-2, --print <mã>, thân PR, mọi Quyết định TL và báo cáo trước. Chạy bash tools/setup_env.sh nếu cần, rồi tự chạy bộ kiểm.
    Đối chiếu từng ô Bảng ca và từng dòng Nghiệm thu với bộ thử thật; ca đỏ phải bắt đúng lỗi riêng của nó. Từ vòng 2 chỉ xem lỗi cũ và phần đã đổi. Lỗi Chặn phải đủ bốn điều kiện ở duyet-pr.md mục 7.
    Phiếu UI/UX: duyệt cấu trúc, trạng thái, bàn phím và ca đo theo bản sao docs/thiet-ke (khung tạm); ghi "Phần hình: chưa xem trên canvas" để vào nợ hình, không kết luận phần hình Đạt.
    CI đỏ chỉ ở ca nhiễu đã biết (duyet-pr.md mục 1) hoặc một ca hết giờ chờ ngoài phạm vi PR: chạy lại job đỏ một lần (gh run rerun <id> --failed), không tính là Chặn; ghi vào báo cáo.
+   CI còn chạy thì không chờ: không có lỗi Chặn thì kết luận "Đạt, chờ CI", nêu job chưa xong; có lỗi Chặn đủ bốn điều kiện thì hủy lượt CI của đúng PR, đúng commit đang duyệt (gh run list --commit <sha> rồi gh run cancel <id>) và ghi một dòng vào báo cáo.
 4. Kiểm lại commit đầu nhánh: đã đổi so với lúc khai báo thì không đăng Đạt, ghi "Có commit mới, sẽ duyệt lại" và dừng.
-   Đăng một báo cáo theo mau-duyet.md bằng gh pr review --comment (GraphQL bị chặn thì theo lệnh REST ở mục 4), có "**Ý chính:**" ở đầu, kết luận Đạt hoặc Cần sửa, vòng, commit đủ 40 ký tự.
+   Đăng một báo cáo theo mau-duyet.md bằng gh pr review --comment (GraphQL bị chặn thì theo lệnh REST ở mục 4), có "**Ý chính:**" ở đầu, kết luận Đạt, "Đạt, chờ CI" hoặc Cần sửa, vòng, commit đủ 40 ký tự.
 
 Không bao giờ: gộp PR; đóng PR; tick ô "Người kiểm"; ghi Đạt khi chưa chạy bộ thử.
 5. Trả lời ngắn: PR, kết luận, số Chặn, câu hỏi cho chủ dự án.
@@ -185,6 +186,14 @@ Chủ dự án giao 28/12 23:39. TL chạy trong hội thoại của mình, mỗ
 2. **Gộp theo ngưỡng.** `hang_viec.py gop` in PR nào gộp được. Đủ một trong hai ngưỡng thì gộp **mọi** PR đang gộp được thành một đợt ([duyet-pr.md](duyet-pr.md), Gộp nhanh PR đã Đạt), CI chạy một lần, đủ cả Windows:
    - từ **2** PR mở khóa nhiều phiếu (mỗi PR từ 3 phiếu trở lên, tính cả gián tiếp);
    - hoặc từ **4 đến 6** PR đã Đạt bất kỳ.
+
+   Không chờ đủ ngưỡng (chủ dự án, 2/1/2027 19:51): phiếu dành cho CI gộp **riêng** ngay khi Đạt và CI xanh. PR khác đã Đạt, CI xanh, không xung đột với `main` lẫn với đợt đang chờ CI thì gộp luôn ở lượt đó. Còn xung đột thì TL gỡ trong đợt kế.
+
+   **Giữ PR đã Đạt khỏi lỗi thời** (chủ dự án, 2/1/2027 20:19; lượt CI đang chạy thì để chạy hết):
+   - Đợt đang chờ CI thì không gộp vào `main` PR mã nào xung đột với đợt đó.
+   - Đợt kế dựng **chồng lên** đợt đang chờ, không dựng lại từ `main`. Đợt trước vào `main` nguyên vẹn thì lượt CI của đợt kế vẫn dùng được.
+   - PR đã Đạt thì người làm không tự lấy `main`. TL gỡ xung đột trong đợt; chỉ trả về khi phải viết lại mã, và chỉ sau khi đợt đang chờ đã vào `main`, để lấy `main` đúng một lần.
+   - Thứ tự CI tự động: P-C56.
 
    Đây là lệnh gộp thường trực của chủ dự án cho PR đã Đạt ở commit cuối, CI xanh, không còn câu hỏi cho chủ dự án. PR còn câu hỏi, PR còn đỏ ở ca Windows, PR Dừng vá thì để chủ dự án quyết. TL đọc báo cáo duyệt trước khi gộp, không chỉ dựa vào lệnh.
 3. **Đóng phiếu, mở phiếu hết chặn**, viết hoặc tách phiếu mới trong phạm vi kế hoạch đợt đã có.
