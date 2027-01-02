@@ -769,7 +769,7 @@
                   <VaultList
                     source={vaults}
                     current={vaultFolder}
-                  added={restored?.vault_folder ?? null}
+                    added={restored?.vault_folder ?? null}
                     {onopen}
                   />
                 {/if}

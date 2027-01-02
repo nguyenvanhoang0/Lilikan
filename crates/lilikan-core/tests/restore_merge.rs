@@ -780,6 +780,7 @@ fn moved_and_archived_chapters_follow_the_newer_package() {
         op_id: OpId::new(),
         object_id: chapters[3].0,
         undo_of_op_id: None,
+        hide_turns: None,
     };
     vault_archive(&old.vault, &old.editor, req, 7, &[], &[]).unwrap();
     let packages = [newer(story_scope(story), &[&old.story_package(story)])];
