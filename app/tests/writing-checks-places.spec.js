@@ -408,3 +408,21 @@ for (const width of [1100, 1440])
     }));
     expect(size).toEqual({ overflow: 0, small: 0 });
   });
+
+test("P-C50 row 25: fixing one run of sentences with the same start counts the runs left", async ({
+  page,
+}) => {
+  const run = "Anh đi. Anh về. Anh ngủ.";
+  await openChecks(page, [`${run} Trời tối. ${run} Gió lên. ${run}`]);
+  const rows = section(page, "length").locator("li");
+  await expect(rows).toHaveCount(3);
+  await page.clock.install();
+  await rows.first().getByRole("button").first().click();
+  await expect(walk(page)).toContainText("1 / 3");
+  await rewrite(page, "Cô");
+  await rewrite(page, "Họ");
+  await rewrite(page, "Em");
+  await expect(walk(page)).toContainText("Xong chỗ này · còn 2 nơi");
+  await page.clock.runFor(1000);
+  await expect(walk(page)).toContainText("Xong chỗ này · còn 2 nơi");
+});

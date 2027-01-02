@@ -450,4 +450,13 @@ test("P-C50 row 10: stopping cancels the export and waits for it to end", async 
   const [cancelled] = await ipc.requests("vaultJobCancel");
   expect(cancelled.job_id).toBe(exported.op_id);
   await expect(closing(page)).toBeHidden();
+  // Hỏi lại tiến độ sau lệnh hủy, tức là chờ lõi dọn xong mới đóng. Lượt hỏi của thẻ vẫn đang bị giữ.
+  await expect
+    .poll(async () => {
+      const names = (await ipc.calls()).map(({ command }) => command);
+      return (
+        names.lastIndexOf("vaultJobStatus") - names.indexOf("vaultJobCancel")
+      );
+    })
+    .toBeGreaterThan(0);
 });

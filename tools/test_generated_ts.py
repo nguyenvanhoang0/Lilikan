@@ -243,6 +243,16 @@ class GeneratedTypeScriptTest(unittest.TestCase):
         ])
         self.assertEqual(job.count("cargo test"), len(steps))
 
+    def test_a_failed_rust_step_keeps_the_other_steps_running(self):
+        # Nghiệm thu P-C50, hàng 19: một phần đỏ không hủy phần kia, và ca trong tài liệu vẫn chạy sau ca đỏ.
+        workflow = (ROOT / ".github/workflows/kiem.yml").read_text(encoding="utf-8")
+        job = self.workflow_job(workflow, "rust")
+        self.assertIn("\n    strategy:\n      fail-fast: false\n", job)
+        conditions = re.findall(r"run: cargo test[^\n]* --doc\n +if: ([^\n]+)\n", job)
+        self.assertEqual(len(conditions), len(RUST_TEST_SCOPES))
+        for condition in conditions:
+            self.assertIn("!cancelled() && steps.clippy.outcome == 'success'", condition)
+
     def test_rust_shards_check_generated_types_and_cache_separately(self):
         # Nghiệm thu P-C45: phần này không sinh lại kiểu của phần kia, và hai phần không dùng chung đệm.
         workflow = (ROOT / ".github/workflows/kiem.yml").read_text(encoding="utf-8")

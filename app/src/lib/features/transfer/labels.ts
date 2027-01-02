@@ -2,7 +2,7 @@
 import { t } from "../../i18n/translate";
 import messages from "../../i18n/vi.json";
 import type { AppError } from "../../types/gen/AppError";
-import { unsupportedParts } from "../settings/backup-text";
+import { unsupportedParts } from "../../bridge/unsupported-parts";
 import own from "./vi.json";
 import {
   takenKinds,
