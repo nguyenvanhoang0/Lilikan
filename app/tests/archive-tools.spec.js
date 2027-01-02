@@ -90,7 +90,7 @@ async function open(
     { kind: "story", id: "b" },
   ].flatMap((target) => {
     const features = Object.fromEntries(
-      ["wiki.prof", "tl.lin", "idea.quick"].map((key) => [
+      ["wiki.prof", "wiki.prop", "tl.lin", "idea.quick"].map((key) => [
         key,
         {
           value: !(off[target.id] ?? []).includes(key),

@@ -217,8 +217,8 @@ test("F38-7 dims the command and says why", async ({ page }) => {
   await expect(button(detail(page), WRITE)).toBeEnabled();
   await page.goto("/?vault=read-only#/p/ideas");
   await button(page, "Mở ý").click();
-  // Kho chỉ đọc báo một lần ở đầu trang, không nhắc lại trong cột (phiếu P-F45, hàng 7).
-  const top = page.locator("[data-ideas-main]");
+  // Kho chỉ đọc báo một lần ở đầu Thư viện, không nhắc lại trong cột (phiếu P-F45, hàng 7).
+  const top = page.locator("main");
   await expectDimmed(page, "Kho đang mở chỉ đọc.", top);
   await page.goto("/#/p/ideas");
   if (!(await detail(page).isVisible())) await button(page, "Mở ý").click();

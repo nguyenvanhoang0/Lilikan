@@ -220,7 +220,8 @@ test("row 3: the first read draws waiting rows under the toolbar", async ({
 }) => {
   await page.addInitScript(() => {
     window.lilikanSample = {
-      faults: [{ command: "ideaList", hold: true }],
+      // Tab của Thư viện cũng đọc `ideaList` với `limit: 1` để lấy số: chỉ giữ lượt đọc danh sách.
+      faults: [{ command: "ideaList", match: { limit: 24 }, hold: true }],
       held: [],
       calls: [],
     };
@@ -354,7 +355,8 @@ test("row 7: a read-only vault says so once at the top", async ({ page }) => {
   await capture(page, "Ý một");
   await page.goto("/?vault=read-only#/p/ideas");
   const reason = "Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được.";
-  await expect(main(page).getByText(reason)).toBeVisible();
+  // Trang mở trong tab của Thư viện (phiếu P-F97), câu này đứng ở đầu Thư viện.
+  await expect(page.getByText(reason)).toBeVisible();
   await expect(button(page, "Ghi ý")).toBeDisabled();
   await expect(page.getByTitle(reason)).toHaveCount(1);
   await button(page, "Mở ý").click();

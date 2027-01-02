@@ -1316,8 +1316,9 @@
   // Truyện của trang đang đứng; rỗng khi trang không thuộc Truyện nào.
   function storyOf(at: Route): string {
     if (at.page === "story" || at.page === "volume") return at.storyId;
-    if (at.page !== "feature") return "";
-    return at.params.get("story") ?? "";
+    // Tab của Thư viện mở bằng địa chỉ cũng mang Truyện, như trang riêng trước đây (phiếu P-F97).
+    if (at.page !== "feature" && at.page !== "library") return "";
+    return at.params?.get("story") ?? "";
   }
 
   // Truyện mà phần sửa ở màn đang mở thuộc về; `null` là màn chung, `undefined` là chưa biết. Trang hồ sơ, Timeline

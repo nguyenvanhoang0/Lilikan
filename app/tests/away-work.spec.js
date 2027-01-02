@@ -200,11 +200,14 @@ for (const [name, result, label, state] of [
     "items left over",
     status({
       receipt: {
-        unresolved_items: [
+        leftover_items: [
           {
-            item_key:
-              'chapter:{"chapter_id":"0195c000-0000-7000-8000-000000000007"}',
-            outcome: { code: "conflict.state" },
+            kind: "chapter",
+            id: "0195c000-0000-7000-8000-000000000007",
+            title: null,
+            chapter_no: null,
+            story_title: "Mùa gió chướng",
+            reason: "conflict.state",
           },
         ],
       },
