@@ -239,6 +239,7 @@ graph LR
 | 5 | [P-U14](../phieu/P-U14-menh-de-de-doc-khong-mat-chu.md) | Mệnh đề lượt hai | — |
 | 5 | [P-U15](../phieu/P-U15-lich-tieng-anh.md) | Lịch ở Truyện tiếng Anh (trước beta) | P-U06 |
 | 5 | [P-K55](../phieu/P-K55-viec-truoc-khi-viet.md) | Truyện mới có danh sách «Trước khi viết» | P-E82, P-F62, P-U13 |
+| 5 | [P-U16](../phieu/P-U16-mo-trang-moi-tu-dau-trang.md) | Mở trang mới từ đầu trang (trước beta, Gấp) | — |
 | 4 | [P-K54](../phieu/P-K54-hoan-tac-dung-nhu-cu-o-loi.md) | Hoàn tác đúng như cũ ở lõi | — |
 | 5 | [P-K51](../phieu/P-K51-gom-vao-quyen-giu-thu-tu-ke.md) | «Gom vào Quyển…» giữ thứ tự kể (trước beta) | — |
 | 6 | [P-K52](../phieu/P-K52-dua-timeline-doc-lap-vao-truyen.md) | Chép Timeline độc lập vào Truyện (sau beta) | P-C30, P-G68 |
