@@ -3,7 +3,10 @@
 use rusqlite::{OptionalExtension, Transaction, params};
 use uuid::Uuid;
 
-use super::{SCENE_KIND, context_scope, scene::require_volume};
+use super::{
+    SCENE_KIND, context_scope,
+    scene::{queue_after_unallocated, require_volume},
+};
 use crate::{
     common::{error::AppError, id::VolumeId},
     foundation::{
@@ -15,7 +18,8 @@ use crate::{
     },
 };
 
-/// M4 dời cảnh theo Quyển trong cùng giao dịch của N2, giữ nguyên khóa và Arc.
+/// M4 dời cảnh theo Quyển trong cùng giao dịch của N2, giữ nguyên Arc. Cảnh rời Quyển đứng sau các cảnh
+/// «Chưa phân bổ» sẵn có và giữ thứ tự với nhau, nên lúc về lại Quyển vẫn đúng thứ tự.
 pub struct TimelineVolumeLifecycle;
 
 impl VolumeLifecycleHook for TimelineVolumeLifecycle {
@@ -82,6 +86,7 @@ fn release_scenes(
         scenes.push(id);
     }
     if !scenes.is_empty() {
+        queue_after_unallocated(tx, operation.context_id, operation.volume_id)?;
         tx.execute(
             "UPDATE tl_scenes SET volume_id = NULL WHERE context_id = ?1 AND volume_id = ?2",
             params![context, volume],

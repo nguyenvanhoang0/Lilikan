@@ -183,7 +183,8 @@ impl<'a, 'db> Skills<'a, 'db> {
         }
     }
     /// Thêm kỹ năng bằng UUID của bên gọi, hoặc sửa kỹ năng đã có, kể cả mã chữ cũ.
-    /// Không đổi cờ gốc nhánh và màu. Hồ sơ phải đang dùng, cùng phạm vi hoặc của Thư viện.
+    /// Không đổi cờ gốc nhánh và màu. Hồ sơ mới gắn phải đang dùng, cùng phạm vi hoặc của Thư viện;
+    /// hồ sơ đang gắn sẵn thì giữ được cả khi đã vào Lưu trữ.
     pub fn upsert_skill(
         &self,
         tree: Uuid,
@@ -193,14 +194,26 @@ impl<'a, 'db> Skills<'a, 'db> {
         sort: i64,
     ) -> Result<(), AppError> {
         let scope = self.tree(tree, true)?.scope;
+        let stored = self
+            .tx
+            .query_row(
+                "SELECT profile_id FROM rel_skill_nodes WHERE tree_id=? AND node_id=?",
+                params![tree.as_bytes(), node],
+                |r| Ok(r.get::<_, Option<[u8; 16]>>(0)?.map(Uuid::from_bytes)),
+            )
+            .optional()?;
         // Chỉ nhận dạng chuẩn để một UUID không thành hai mã chữ khác nhau.
-        if !self.has_node(tree, node)?
-            && !Uuid::try_parse(node).is_ok_and(|uuid| uuid.to_string() == node)
-        {
+        if stored.is_none() && !Uuid::try_parse(node).is_ok_and(|uuid| uuid.to_string() == node) {
             return Err(invalid("node_id"));
         }
         required(name, "name")?;
-        let profile = profile.map(|p| self.skill_profile(scope, p)).transpose()?;
+        let current = self.current(profile)?;
+        let profile = match profile {
+            Some(given) if current != self.current(stored.flatten())? => {
+                Some(self.skill_profile(scope, given)?)
+            }
+            _ => current,
+        };
         self.tx.execute(
             "INSERT INTO rel_skill_nodes(tree_id,node_id,name,profile_id,profile_kind,sort)
              VALUES(?,?,?,?,?,?) ON CONFLICT(tree_id,node_id) DO UPDATE SET name=excluded.name,

@@ -4,6 +4,7 @@ use crate::modules::m03_rel::ranks::{
     holdings::constraint,
     read::{Positions, bound, in_effect, is_chapter, moment_order},
 };
+use rusqlite::params_from_iter;
 
 /// Kết quả ghi. `missing` chỉ để báo, không chặn lượt ghi.
 #[derive(Debug, PartialEq, Eq)]
@@ -40,6 +41,7 @@ impl Entry {
 }
 
 /// Hàng của một người trong một cây, mỗi kỹ năng xếp theo thứ tự kể.
+#[derive(Default)]
 pub(super) struct History(HashMap<String, Vec<Entry>>);
 impl History {
     /// Hàng quyết định trạng thái. Có `chapter` thì hàng «chỉ trong Chương này» của đúng Chương đó
@@ -85,17 +87,39 @@ impl Skills<'_, '_> {
         learner: Uuid,
         positions: &Positions,
     ) -> Result<History, AppError> {
-        let mut nodes: HashMap<String, Vec<Entry>> = HashMap::new();
-        let mut stmt = self.tx.prepare(
+        let mut found = self.histories(context, tree, Some(learner), positions)?;
+        Ok(found.remove(&learner).unwrap_or_default())
+    }
+    /// Hàng của một người, hoặc của mọi người từng có hàng trong cây, đọc bằng một câu.
+    pub(super) fn histories(
+        &self,
+        context: Uuid,
+        tree: Uuid,
+        learner: Option<Uuid>,
+        positions: &Positions,
+    ) -> Result<HashMap<Uuid, History>, AppError> {
+        let mut found: HashMap<Uuid, History> = HashMap::new();
+        let only = if learner.is_some() {
+            " AND learner_id=?"
+        } else {
+            ""
+        };
+        let mut stmt = self.tx.prepare(&format!(
             "SELECT node_id,learn_id,lost,from_mode,from_chapter_id,from_scene_id,from_world_min,
-                    only_here
-             FROM rel_skill_learned WHERE learner_id=? AND context_id=? AND tree_id=?",
-        )?;
+                    only_here,learner_id
+             FROM rel_skill_learned WHERE context_id=? AND tree_id=?{only}"
+        ))?;
         for row in stmt.query_map(
-            params![learner.as_bytes(), context.as_bytes(), tree.as_bytes()],
+            params_from_iter(
+                [context, tree]
+                    .into_iter()
+                    .chain(learner)
+                    .map(Uuid::into_bytes),
+            ),
             |r| {
                 let from = bound(r, 3)?;
                 Ok((
+                    id(r, 8)?,
                     r.get::<_, String>(0)?,
                     Entry {
                         learn_id: id(r, 1)?,
@@ -107,13 +131,17 @@ impl Skills<'_, '_> {
                 ))
             },
         )? {
-            let (node, entry) = row?;
-            nodes.entry(node).or_default().push(entry);
+            let (learner, node, entry) = row?;
+            let history = found.entry(learner).or_default();
+            history.0.entry(node).or_default().push(entry);
         }
-        for rows in nodes.values_mut() {
+        for rows in found
+            .values_mut()
+            .flat_map(|history| history.0.values_mut())
+        {
             rows.sort_by_key(|e| (moment_order(&e.from, e.position), e.learn_id));
         }
-        Ok(History(nodes))
+        Ok(found)
     }
     /// Mọi hàng của một người trong một cây theo thứ tự kể, đọc bằng một câu.
     /// Cây hoặc nhánh của Truyện khác trả notfound.object.
