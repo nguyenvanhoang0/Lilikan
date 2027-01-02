@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. [đối chiếu mục đích 2/1 13:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/1312-ban-dich.md), MD-432, MD-433, MD-434. Câu 15, 44 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md): chủ dự án đã chốt không phải duyệt lại. TL sửa 2/1 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1430.md).
 
 - **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-K19](P-K19-tim-ho-so-theo-noi-dung.md) —; **Mở khóa** —
+- **Cần có trước** [P-K19](P-K19-tim-ho-so-theo-noi-dung.md); **Mở khóa** —
 
 ## Mục lục đọc
 
